@@ -9802,6 +9802,41 @@ static void Startcheck_Step(StepType const &)
 }
 
 
+// What a house has on the map: its structures, its harvesters, and its other vehicles, soldiers and aircraft.
+struct HouseTallyType {
+	int Buildings = 0;
+	int Harvesters = 0;
+	int Army = 0;
+};
+
+
+static HouseTallyType Tally_House(HouseClass const * owner)
+{
+	HouseTallyType tally;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const * techno = Technos[index];
+		if (techno->House != owner || techno->IsInLimbo || techno->Strength <= 0) {
+			continue;
+		}
+		if (techno->What_Am_I() == RTTI_BUILDING) {
+			tally.Buildings++;
+		} else if (techno->TClass->IsResourceGatherer) {
+			tally.Harvesters++;
+		} else {
+			tally.Army++;
+		}
+	}
+	return(tally);
+}
+
+
+static int Total_Kills(HouseClass const * owner)
+{
+	return(std::accumulate(std::begin(owner->UnitsKilled), std::end(owner->UnitsKilled), 0)
+		+ std::accumulate(std::begin(owner->BuildingsKilled), std::end(owner->BuildingsKilled), 0));
+}
+
+
 // aisummary: one line per computer house with its base, power, harvesters, army, kills, losses and the structure it builds.
 static void Aisummary_Step(StepType const &)
 {
@@ -9810,30 +9845,31 @@ static void Aisummary_Step(StepType const &)
 		if (owner->Is_Human_Player() || owner->Class->IsMultiplayPassive || owner->Base.Nodes.Count() == 0) {
 			continue;
 		}
-		int buildings = 0, harvesters = 0, army = 0;
-		for (int index = 0; index < Technos.Count(); index++) {
-			TechnoClass const * techno = Technos[index];
-			if (techno->House != owner || techno->IsInLimbo || techno->Strength <= 0) {
-				continue;
-			}
-			if (techno->What_Am_I() == RTTI_BUILDING) {
-				buildings++;
-			} else if (techno->TClass->IsResourceGatherer) {
-				harvesters++;
-			} else {
-				army++;
-			}
-		}
-		int kills = 0;
-		for (int victim = 0; victim < ARRAY_SIZE(owner->UnitsKilled); victim++) {
-			kills += owner->UnitsKilled[victim] + owner->BuildingsKilled[victim];
-		}
+		HouseTallyType const tally = Tally_House(owner);
 		int const next = owner->Base.Next_Buildable_Index(STRUCT_NONE);
 		int const nexttype = next >= 0 ? owner->Base.Nodes[next].Type : STRUCT_NONE;
 		DebugString("AUTOTEST   aisummary %s defeated %d buildings %d power %d/%d harvesters %d army %d kills %d lost %d builds %s next %s of %d nodes\n",
-			owner->Class->Name(), (int)owner->IsDefeated, buildings, owner->Power, owner->Drain, harvesters, army, kills, owner->UnitsLost + owner->BuildingsLost,
+			owner->Class->Name(), (int)owner->IsDefeated, tally.Buildings, owner->Power, owner->Drain, tally.Harvesters, tally.Army, Total_Kills(owner), owner->UnitsLost + owner->BuildingsLost,
 			owner->BuildStructure != STRUCT_NONE ? BuildingTypes[owner->BuildStructure]->Name() : "-",
 			nexttype >= STRUCT_FIRST ? BuildingTypes[nexttype]->Name() : (next >= 0 ? std::to_string(nexttype).c_str() : "-"), owner->Base.Nodes.Count());
+	}
+}
+
+
+// aiscore: the frame with the milliseconds this run has taken, then one line per computer house with its Computer AI and what
+// a match runner counts. Earned is what the house has spent and still holds, so it includes its starting credits.
+static void Aiscore_Step(StepType const &)
+{
+	DebugString("AUTOTEST aiscore frame %d ms %u\n", Frame, timeGetTime());
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass * owner = Houses[index];
+		if (owner->Is_Human_Player() || owner->Class->IsMultiplayPassive) {
+			continue;
+		}
+		HouseTallyType const tally = Tally_House(owner);
+		DebugString("AUTOTEST aiscore house %d %s %s defeated %d buildings %d harvesters %d army %d kills %d lost %d earned %d\n", index,
+			owner->Class->Name(), Computer_AI_Name(owner->ComputerAI), (int)owner->IsDefeated, tally.Buildings, tally.Harvesters, tally.Army,
+			Total_Kills(owner), owner->UnitsLost + owner->BuildingsLost, (int)owner->CreditsSpent + owner->Available_Money());
 	}
 }
 
@@ -12987,6 +13023,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"seq", Seq_Step},
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
+		{"aiscore", Aiscore_Step},
 		{"startcheck", Startcheck_Step},
 		{"team", Team_Step},
 		{"teamtrace", Teamtrace_Step},

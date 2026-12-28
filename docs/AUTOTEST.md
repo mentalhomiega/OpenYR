@@ -514,6 +514,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `seq <TypeID>` | writes an infantry type's art sequences |
 | `plan` | writes each computer house's base plan |
 | `aisummary` | writes one line per computer house: whether it is defeated, its structures, power and drain, harvesters, other vehicles, soldiers and aircraft (`army`), the objects it has destroyed and lost, the structure it is building and the first base node it has not built |
+| `aiscore` | writes the frame and a clock in milliseconds, then one line per computer house: its Computer AI, whether it is defeated, its structures, harvesters and army, the objects it has destroyed and lost, and the credits it has spent and holds. The clock differs from run to run |
 | `startcheck` | logs one `AUTOTEST   startcheck` line per playing house with its waypoint, start cell, land type, whether it holds a construction yard and a refinery and its structure count, then a total line with the houses, yards, refineries, houses on water or rock and houses that sat out for want of room. `tests/autotest/more-players-16.txt` uses it |
 | `fps` | writes the game frames counted in the last whole second, which the game's FPS readout shows |
 | `uploadverify <0\|1>` | 1 checks each present that the copy kept of every uploaded texture matches the picture it came from; 0 writes the counts of checks and mismatches |
