@@ -69,9 +69,11 @@ Types whose weapons do no ordinary damage, such as mind controllers and spawners
 
 ## Attack plans
 
-The army gathers at a rally point in front of the base. The computer player picks a plan, builds the army toward it and sends an attack when the plan's conditions are met. An attack goes around known defenses, stops on the way until everyone has caught up, closes up in front of the target and looks again before it strikes. It turns back when the odds fall below the plan's `Retreat`, and joins the army at the rally point again. While the fights of the last minutes destroyed more than they cost, it goes on against worse odds, down to a third of `Retreat`.
+The army gathers at a rally point in front of the base, on open ground within 10 cells of the way to the enemy. Its soldiers stay off ore, off the straight way between a refinery and the nearest ore, and away from the exits of factories. The rally point stays where it is for at least 3 minutes, unless structures or ore leave it less than half of the ground around it. The computer player picks a plan, builds the army toward it and sends an attack when the plan's conditions are met. An attack goes around known defenses, stops on the way until everyone has caught up, closes up in front of the target and looks again before it strikes. It turns back when the odds fall below the plan's `Retreat`, and joins the army at the rally point again. While the fights of the last minutes destroyed more than they cost, it goes on against worse odds, down to a third of `Retreat`.
 
 - The army waits and marches in lines: vehicles that fight armor in front, soldiers behind them, weapons of 9 cells or more last.
+- The more soldiers an attack has, the wider its lines are, from three columns below 12 soldiers to eleven from 160 on.
+- Those who are more than 18 cells behind when an attack strikes do not walk into the fight one by one. Five or more follow as a group of their own, and fewer go back to the rally point.
 - An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
 - When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
 - Soldiers that fly attack as a group of their own and go around defenses against aircraft only.

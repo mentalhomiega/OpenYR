@@ -73,6 +73,7 @@ constexpr int START_WAYPOINTS = 8;
 
 // One survey at a time is enough, as each search starts with its own.
 static RouteMapClass Routes;
+static HomeGroundClass HomeGround;
 
 
 AdvancedAISkillType const & AdvancedAISkillType::Of(HouseClass const & house)
@@ -485,9 +486,23 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 	if (rally == Cell(0, 0)) {
 		rally = Routes.Reachable_Near(center);
 	}
+	// The army needs room there, and must not stand in the way of harvesters and of what leaves the factories.
+	constexpr int LEAST_ROOM = 45;
+	HomeGround.Survey(house);
+	int const zone = Map.Get_Cell_Zone(rally, MZONE_NORMAL, Map[rally].Is_Bridge_Here());
+	Cell const open = HomeGround.Open_Place_Near(rally, zone);
+	rally = open != Cell(0, 0) ? open : rally;
 	// A small change is not worth moving everyone.
-	if (Rally == Cell(0, 0) || Cells_Between(Rally, rally) > CLOSE) {
+	bool const is_cramped = Rally != Cell(0, 0) && HomeGround.Openness(Rally, zone) < LEAST_ROOM && HomeGround.Openness(rally, zone) > LEAST_ROOM;
+	// Two ways to the enemy that are about as good take turns at being the better one, and the army must not walk to and fro between them.
+	constexpr int STAY_FRAMES = 3 * TICKS_PER_MINUTE;
+	bool const is_settled = Frame - RallyFrame < STAY_FRAMES && Cells_Between(Rally, center) <= 2 * radius;
+	if (Rally == Cell(0, 0) || (Cells_Between(Rally, rally) > CLOSE && !is_settled) || is_cramped) {
+		if (Rally != rally) {
+			AUTOTEST_LOG("aireason %s gathers its army at %d,%d with %d percent room, frame %d\n", house.Class->Name(), rally.X, rally.Y, HomeGround.Openness(rally, zone), Frame);
+		}
 		Rally = rally;
+		RallyFrame = Frame;
 	}
 	auto const beyond = std::find_if(way.begin(), way.end(), [&](Cell const & cell) { return(Cells_Between(cell, center) > Cells_Between(Rally, center) + CLOSE); });
 	Front = beyond != way.end() ? *beyond : enemy;
@@ -695,7 +710,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		// The nearest who are enough for it go, and the others stay ready.
 		int const strength = static_cast<int>(reserve.size());
 		SoldiersType const idle = place != Cell(0, 0) ? Split_Off_Unneeded(reserve, threat, place) : SoldiersType();
-		Stand_By(idle, strength);
+		Stand_By(house, idle, strength);
 		for (FootClass * soldier : reserve) {
 			bool const against_air = air_place != Cell(0, 0) && AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::ANTI_AIR);
 			if (place != Cell(0, 0)) {
@@ -713,21 +728,24 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 			Go(*engineer, Rally, false);
 		}
 	}
-	Stand_By(reserve, static_cast<int>(reserve.size()));
+	Stand_By(house, reserve, static_cast<int>(reserve.size()));
 }
 
 
 // Keeps soldiers in their places at the rally point.
-void ArmyClass::Stand_By(SoldiersType soldiers, int strength)
+void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int strength)
 {
 	Take_Turns(soldiers);
+	HomeGround.Survey(house);
 	for (FootClass * soldier : soldiers) {
 		// The attacks need orders too.
 		if (OrdersLeft <= Rule->AdvancedAIOrders / 2) {
 			return;
 		}
-		Cell const place = Place_In_Line(*soldier, Rally, Front, strength);
-		if (Cells_Between(soldier->Get_Cell(), place) > Elbow_Room(strength)) {
+		Cell const place = Place_In_Line(*soldier, Rally, Front, strength, &HomeGround);
+		Cell const present = soldier->Get_Cell();
+		bool const is_in_the_way = present != place && soldier->NavCom == NULL && (HomeGround.Is_Lane(present) || Map[present].Tiberium_Value() > 0);
+		if (Cells_Between(present, place) > Elbow_Room(strength) || is_in_the_way) {
 			Go(*soldier, place, true);
 		}
 	}
@@ -793,14 +811,17 @@ static bool Is_Without_Future(HouseClass const & house)
 /// Gives a soldier its place in a formation around a point: armor in front, soldiers and light vehicles behind it, long-range weapons
 /// last, spread to both sides. The place follows from the soldier alone, so nobody moves when others come and go.
 /// </summary>
-Cell ArmyClass::Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength) const
+Cell ArmyClass::Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength, HomeGroundClass const * ground) const
 {
-	int const wide = strength < 12 ? 3 : strength < 40 ? 5 : 7;
+	using AdvancedAIRules::LineType;
+	constexpr int ASIDE = 5;
+
+	int const wide = AdvancedAIRules::Columns_For(strength);
 	int const column = soldier.ID % wide - wide / 2;
-	int const rank = soldier.ID / wide % 2;
+	int const rank = soldier.ID / wide % AdvancedAIRules::Ranks_For(strength);
 	bool const is_siege = AdvancedAIRoles::Has_Role(*soldier.TClass, RoleType::SIEGE);
 	bool const is_armor = soldier.RTTI == RTTI_UNIT && AdvancedAIRoles::Has_Role(*soldier.TClass, RoleType::ANTI_ARMOR);
-	int const forward = (is_siege ? -5 : is_armor ? 2 : -1) - rank;
+	int const forward = AdvancedAIRules::Cells_Forward(is_siege ? LineType::BACK : is_armor ? LineType::FRONT : LineType::MIDDLE, rank, strength);
 
 	int const dx = front.X - anchor.X;
 	int const dy = front.Y - anchor.Y;
@@ -810,7 +831,13 @@ Cell ArmyClass::Place_In_Line(FootClass const & soldier, Cell const & anchor, Ce
 	for (int share = 3; share > 0; share--) {
 		Cell const place(anchor.X + (dx * forward - dy * column * 2) * share / (3 * length), anchor.Y + (dy * forward + dx * column * 2) * share / (3 * length));
 		if (Map.In_Local_Radar(place) && Map.Get_Cell_Zone(place, MZONE_NORMAL, Map[place].Is_Bridge_Here()) == zone) {
-			return(place);
+			if (ground == NULL || ground->Is_Free(place)) {
+				return(place);
+			}
+			Cell const free = ground->Free_Near(place, zone, ASIDE);
+			if (free != Cell(0, 0)) {
+				return(free);
+			}
 		}
 	}
 	return(anchor);
@@ -950,7 +977,8 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		PlanFrame = Frame;
 		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan()->Name.c_str(), Frame);
 	}
-	if (static_cast<int>(Squads.size()) >= skill.Attacks || Frame < NextAttackFrame || IsPressed) {
+	int const attacks = static_cast<int>(std::count_if(Squads.begin(), Squads.end(), [](SquadType const & squad) { return(!squad.IsLate); }));
+	if (attacks >= skill.Attacks || Frame < NextAttackFrame || IsPressed) {
 		return;
 	}
 
@@ -1105,6 +1133,8 @@ void ArmyClass::Lead_Attacks(HouseClass & house, KnowledgeClass const & knowledg
 		left -= share - OrdersLeft;
 	}
 	OrdersLeft = left;
+	Squads.insert(Squads.end(), Followers.begin(), Followers.end());
+	Followers.clear();
 	std::erase_if(Squads, [](SquadType const & squad) { return(squad.Members.empty()); });
 	Join_Attacks(house);
 }
@@ -1154,6 +1184,42 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 		March(house, knowledge, squad, members, middle);
 	}
 	Lead_Engineers(house, knowledge, squad, engineers, middle);
+}
+
+
+void ArmyClass::Leave_Late_Behind(HouseClass const & house, SquadType & squad, SoldiersType const & members, Cell const & middle)
+{
+	constexpr int BEHIND = BATTLE + 5;
+	constexpr int GROUP = 5;
+
+	SoldiersType late;
+	for (FootClass * soldier : members) {
+		if (Cells_Between(soldier->Get_Cell(), middle) > BEHIND) {
+			late.push_back(soldier);
+		}
+	}
+	if (late.empty() || squad.IsFlying) {
+		return;
+	}
+	std::vector<int> const ids = IDs_Of(late);
+	std::erase_if(squad.Members, [&](int id) { return(std::binary_search(ids.begin(), ids.end(), id)); });
+	bool const is_group = static_cast<int>(late.size()) >= GROUP;
+	AUTOTEST_LOG("aireason %s leaves %d of %d behind, who %s, frame %d\n", house.Class->Name(), (int)late.size(), (int)members.size(), is_group ? "follow together" : "go home", Frame);
+	if (!is_group) {
+		return;
+	}
+	SquadType follower = squad;
+	follower.Members = ids;
+	follower.Engineers.clear();
+	follower.Strength = static_cast<int>(ids.size());
+	follower.Stage = StageType::MARCH;
+	follower.StageFrame = Frame;
+	follower.IsLate = true;
+	// From the point of the way they have come to.
+	Cell const place = Middle_Of(late);
+	auto const nearest = std::min_element(squad.Way.begin(), squad.Way.end(), [&](Cell const & left, Cell const & right) { return(Cells_Between(left, place) < Cells_Between(right, place)); });
+	follower.Leg = static_cast<int>(nearest - squad.Way.begin());
+	Followers.push_back(follower);
 }
 
 
@@ -1293,17 +1359,19 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 
 	int const last = static_cast<int>(squad.Way.size()) - 1;
 	int const count = static_cast<int>(members.size());
+	int const together = AdvancedAIRules::Formation_Reach(count);
 	Cell const leg = squad.Way[std::min(squad.Leg, last)];
-	bool const is_there = Count_Near(members, leg, CLOSE) * 100 >= count * 60;
+	bool const is_there = Count_Near(members, leg, together) * 100 >= count * 60;
 
 	if (squad.Stage == StageType::BOMBARD) {
 		bool const has_target = Frame - squad.StageFrame < BOMBARD_FRAMES && Bombard(members, knowledge, squad.Target);
 		if (!has_target) {
 			Set_Stage(house, squad, StageType::ASSAULT, "nothing left to bombard", 0);
+			Leave_Late_Behind(house, squad, members, middle);
 			return;
 		}
 	} else if (squad.Stage == StageType::GATHER) {
-		if (Count_Near(members, leg, CLOSE) * 100 >= count * 75 || Frame - squad.StageFrame > GATHER_FRAMES) {
+		if (Count_Near(members, leg, together) * 100 >= count * 75 || Frame - squad.StageFrame > GATHER_FRAMES) {
 			// Those who outrange a defense shoot first.
 			if (!squad.IsFlying && Bombard(members, knowledge, squad.Target)) {
 				Set_Stage(house, squad, StageType::BOMBARD, "it outranges a defense", 0);
@@ -1316,6 +1384,9 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 			// Waits for others to join before it gives up.
 			if (odds >= needed || Frame - squad.StageFrame > WAIT_FRAMES) {
 				Set_Stage(house, squad, odds >= needed ? StageType::ASSAULT : StageType::WITHDRAW, odds >= needed ? "in place" : "too well guarded", odds);
+				if (odds >= needed) {
+					Leave_Late_Behind(house, squad, members, middle);
+				}
 				return;
 			}
 		}

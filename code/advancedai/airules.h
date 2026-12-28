@@ -152,4 +152,37 @@ constexpr long long Square_Root(long long value)
 	return(guess);
 }
 
+
+// The three lines of a formation: armor, then soldiers and light vehicles, then weapons with a long reach.
+enum class LineType {
+	FRONT,
+	MIDDLE,
+	BACK,
+};
+
+// How many columns and ranks a line of an army of so many has. The columns are two cells apart.
+constexpr int Columns_For(int strength)
+{
+	return(strength < 12 ? 3 : strength < 40 ? 5 : strength < 80 ? 7 : strength < 160 ? 9 : 11);
+}
+
+constexpr int Ranks_For(int strength)
+{
+	return(strength < 80 ? 2 : 3);
+}
+
+// How many cells before the middle of the formation a rank of a line stands, less than 0 for behind it.
+constexpr int Cells_Forward(LineType line, int rank, int strength)
+{
+	int const ranks = Ranks_For(strength);
+	int const first = line == LineType::FRONT ? ranks : line == LineType::MIDDLE ? -1 : -ranks - 3;
+	return(first - rank);
+}
+
+// How far from the middle of a formation its members may be and still be in place, in cells.
+constexpr int Formation_Reach(int strength)
+{
+	return(std::max(7, Columns_For(strength) + 2));
+}
+
 } // namespace AdvancedAIRules

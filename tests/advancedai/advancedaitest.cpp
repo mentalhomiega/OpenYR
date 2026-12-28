@@ -122,6 +122,27 @@ void Test_Retreat(void)
 	Check(Retreat_Odds(45, 0, 1000000) == 67, "one that does not ends earlier");
 }
 
+
+
+void Test_Formation(void)
+{
+	using namespace AdvancedAIRules;
+	bool in_order = true;
+	bool in_reach = true;
+	int places = 0;
+	for (int strength = 1; strength <= 300; strength++) {
+		int const last = Ranks_For(strength) - 1;
+		in_order = in_order && Cells_Forward(LineType::FRONT, last, strength) > 0 && Cells_Forward(LineType::MIDDLE, 0, strength) < 0
+			&& Cells_Forward(LineType::MIDDLE, last, strength) > Cells_Forward(LineType::BACK, 0, strength);
+		int const side = Columns_For(strength) / 2 * 2;
+		in_reach = in_reach && Cells_Between(0, 0, side, Cells_Forward(LineType::FRONT, 0, strength)) <= Formation_Reach(strength);
+		in_order = in_order && Columns_For(strength) * Ranks_For(strength) >= places;
+		places = Columns_For(strength) * Ranks_For(strength);
+	}
+	Check(in_order, "armor stands in front of soldiers, long-range weapons behind both, and a larger army has no fewer places");
+	Check(in_reach, "who stands in the front line counts as in place");
+}
+
 } // namespace
 
 
@@ -134,6 +155,7 @@ int main(void)
 	Test_Square_Root();
 	Test_Learning();
 	Test_Retreat();
+	Test_Formation();
 
 	if (Failures != 0) {
 		std::printf("%d of %d checks failed\n", Failures, Checked);

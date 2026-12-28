@@ -623,6 +623,7 @@ a default and returns it when the section or entry is missing.
 | `HouseClass::Can_Build_By_The_Rules(type)` | `house.h` | Whether a house may start an object under the prerequisites and build limits a person has. `Can_Build` does not hold a computer player to them. |
 | `KnowledgeClass` (`Sightings()`, `Looked_At(cell)`) | `advancedai/knowledge.h` | What an advanced computer player has seen of its enemies. Its decisions read this and never the enemies' objects. |
 | `AdvancedAIRoles::Damage_Rate`, `Has_Role`, `Trade_Value`, `Odds` | `advancedai/roles.h` | What a type is good for and how two forces compare, from the types' weapons alone. |
+| `HomeGroundClass` (`Survey(house)`, `Is_Lane`, `Is_Free`, `Free_Near`, `Open_Place_Near`) | `advancedai/homeground.h` | Which ground around a base must stay clear for harvesters and for what leaves the factories, and where near a cell a group has room. Call `Survey` first. |
 | `ComputerAIChoiceType` (`For_Seat(seat)`, `To_Text()`, `From_Text(text)`) | `computerai.h` | The Computer AI of a whole match: one value for all computer players, and a seat's own where it differs. The text is what the rooms send. |
 | `Computer_Player_Names(ais)`, `Number_Shared_Names(names)` | `computerai.h` | The names of a lobby's computer players, numbered only where an AI is there more than once. The second numbers any list of names that way. |
 | `ComputerSeatType`, `Computer_Seats_To_Text`, `Computer_Seats_From_Text` | `computerseats.h` | A computer player's level, country, color, team and start as a room keeps and sends them. |

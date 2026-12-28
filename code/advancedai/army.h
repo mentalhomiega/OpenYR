@@ -13,6 +13,7 @@
 #include "coord.h"
 
 #include "advancedai/attackplan.h"
+#include "advancedai/homeground.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
 
@@ -75,6 +76,7 @@ class ArmyClass
 			stream.Serialize(IsInCommand);
 			stream.Serialize(WantsReach);
 			stream.Serialize(Rally);
+			stream.Serialize(RallyFrame);
 			stream.Serialize(Front);
 			stream.Serialize(Squads);
 			stream.Serialize(Scouts);
@@ -133,6 +135,7 @@ class ArmyClass
 			int ProgressMark = 0;	// The lowest strength its targets had together, and how many they were.
 			int ProgressCount = 0;
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
+			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
 
 			template<typename S>
 			void Serialize(S & stream)
@@ -150,6 +153,7 @@ class ArmyClass
 				stream.Serialize(ProgressMark);
 				stream.Serialize(ProgressCount);
 				stream.Serialize(IsFlying);
+				stream.Serialize(IsLate);
 			}
 		};
 
@@ -172,14 +176,17 @@ class ArmyClass
 		bool Can_Hit_From_Land(SightingType const & sighting, int reach) const;
 
 		SoldiersType Reserve(HouseClass const & house) const;
-		Cell Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength) const;
+		// With the ground of the base given, the place is kept off its lanes and ore.
+		Cell Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength, HomeGroundClass const * ground = NULL) const;
 		SoldiersType Soldiers_Of(HouseClass const & house, std::vector<int> const & ids) const;
 		bool Is_Assigned(int id) const;
 
 		void Post_Garrison(SoldiersType const & reserve, int worth);
 		void Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad);
+		// Takes those far behind out of an attack that begins its assault. Enough of them follow as a group, and few go home.
+		void Leave_Late_Behind(HouseClass const & house, SquadType & squad, SoldiersType const & members, Cell const & middle);
 		void Take_Turns(SoldiersType & soldiers) const;
-		void Stand_By(SoldiersType soldiers, int strength);
+		void Stand_By(HouseClass const & house, SoldiersType soldiers, int strength);
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
@@ -205,8 +212,10 @@ class ArmyClass
 		bool IsInCommand = false;
 		bool WantsReach = false;
 		Cell Rally = Cell(0, 0);
+		int RallyFrame = 0;				// When the rally point last moved.
 		Cell Front = Cell(0, 0);		// Where the reserve looks: the next point on the way to the enemy.
 		std::vector<SquadType> Squads;
+		std::vector<SquadType> Followers;	// Groups that split off this moment. They join the attacks at once.
 		std::vector<ScoutType> Scouts;
 		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
 		std::vector<int> OutOfReach;	// Enemy structures an attack could not hit, by ID.
