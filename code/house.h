@@ -1079,7 +1079,6 @@ class HouseClass : public AbstractClass
 		// Shows the sidebar button for a super weapon. It does not test the house; callers check for the local player first.
 		void Add_Super_Cameo(int s);
 
-		// The cost of the armed objects the house's enemies have in play, by what stops them.
 		// The cost of armed objects, by what stops them, and of the flyers by the side of this house's base they are on (as As_Dir4 numbers it).
 		struct EnemyForceType {
 			long long Infantry = 0;
