@@ -147,6 +147,16 @@ static int Worth_Of(std::vector<FootClass *> const & soldiers)
 }
 
 
+static int Worth_Of(ForceList const & force)
+{
+	int worth = 0;
+	for (AdvancedAIRoles::ForceType const & entry : force) {
+		worth += entry.Type->Raw_Cost() * entry.Amount / 100;
+	}
+	return(worth);
+}
+
+
 // What the known enemies that can move and shoot are worth.
 static int Known_Army_Worth(KnowledgeClass const & knowledge)
 {
@@ -251,6 +261,37 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 	soldier.Assign_Mission(soldier.Respond_Mega_Mission(MISSION_ATTACK, &target, NULL));
 	soldier.Assign_Target(&target);
 	soldier.Assign_Destination(NULL);
+}
+
+
+bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
+{
+	if (!Stances.Is_Better_Dug_In(soldier)) {
+		return(false);
+	}
+	bool const is_digging_in = soldier.CurrentMission == MISSION_UNLOAD || soldier.MissionQueue == MISSION_UNLOAD;
+	if (is_digging_in || AdvancedAIRoles::Mode_Of(soldier) == AdvancedAIRoles::ModeType::DUG_IN) {
+		return(true);
+	}
+	// Nobody digs in where the others have to pass.
+	Cell const cell = soldier.Get_Cell();
+	if (Is_Near_Base(house, cell, BASE_MARGIN)) {
+		HomeGround.Survey(house);
+		if (HomeGround.Is_Lane(cell)) {
+			return(false);
+		}
+	}
+	if (OrdersLeft <= 0 || Map[cell].Is_Bridge_Here()) {
+		return(false);
+	}
+	OrdersLeft--;
+	soldier.ArchiveTarget = NULL;
+	soldier.Clear_Navigation_List();
+	soldier.Clear_Mega_Mission();
+	soldier.Assign_Destination(NULL);
+	soldier.Assign_Target(NULL);
+	soldier.Assign_Mission(MISSION_UNLOAD);
+	return(true);
 }
 
 
@@ -674,6 +715,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	}
 
 	Mend(house);
+	Stances.Look(house, knowledge);
 	SoldiersType reserve = Reserve(house);
 	SoldiersType const garrison = Soldiers_Of(house, Garrison);
 	Garrison = IDs_Of(garrison);
@@ -709,6 +751,9 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		reserve = Stop_Intruders(house, knowledge, reserve);
 		SoldiersType posted;
 		for (FootClass * soldier : Stop_Intruders(house, knowledge, garrison)) {
+			if (Holds_Dug_In(house, *soldier)) {
+				continue;
+			}
 			if (place != Cell(0, 0) && Cells_Between(soldier->Get_Cell(), place) <= BATTLE) {
 				Go(*soldier, place, true);
 			} else {
@@ -721,6 +766,9 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		SoldiersType const idle = place != Cell(0, 0) ? Split_Off_Unneeded(reserve, threat, place) : SoldiersType();
 		Stand_By(house, idle, strength);
 		for (FootClass * soldier : reserve) {
+			if (Holds_Dug_In(house, *soldier)) {
+				continue;
+			}
 			bool const against_air = air_place != Cell(0, 0) && AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::ANTI_AIR);
 			if (place != Cell(0, 0)) {
 				Go(*soldier, against_air && nearest_air < nearest ? air_place : stand, true);
@@ -752,6 +800,9 @@ void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int st
 			return;
 		}
 		Cell const place = Place_In_Line(*soldier, Rally, Front, strength, &HomeGround);
+		if (Holds_Dug_In(house, *soldier)) {
+			continue;
+		}
 		Cell const present = soldier->Get_Cell();
 		bool const is_in_the_way = present != place && soldier->NavCom == NULL && (HomeGround.Is_Lane(present) || Map[present].Tiberium_Value() > 0);
 		if (Cells_Between(present, place) > Elbow_Room(strength) || is_in_the_way) {
@@ -1132,6 +1183,7 @@ void ArmyClass::Lead_Attacks(HouseClass & house, KnowledgeClass const & knowledg
 	if (!IsInCommand) {
 		return;
 	}
+	Stances.Look(house, knowledge);
 	// Each attack gets its share of the orders, and what one leaves goes to the next.
 	int left = OrdersLeft;
 	int waiting = static_cast<int>(Squads.size());
@@ -1183,6 +1235,10 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	}
 	ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE);
 	int const odds = AdvancedAIRoles::Odds(Force_Of(fighting), enemies);
+	if (!enemies.empty() && Frame % (5 * TICKS_PER_SECOND) <= TICKS_PER_SECOND) {
+		AUTOTEST_LOG("aireason %s fights at %d,%d in stage %d with %d of %d soldiers, worth %d against %d: odds %d, frame %d\n", house.Class->Name(), middle.X, middle.Y, static_cast<int>(squad.Stage), (int)fighting.size(), (int)members.size(),
+			Worth_Of(Force_Of(fighting)), Worth_Of(enemies), odds, Frame);
+	}
 	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Rule->AttackPlans[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
 		Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
 		return;
@@ -1413,6 +1469,9 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 	Cell const goal = squad.Way[std::min(squad.Leg, last)];
 	Cell const front = squad.Leg < last ? squad.Way[squad.Leg + 1] : squad.Target;
 	for (FootClass * soldier : members) {
+		if (squad.Stage != StageType::MARCH && Holds_Dug_In(house, *soldier)) {
+			continue;
+		}
 		// Who bombards goes by the target alone.
 		if (squad.Stage == StageType::BOMBARD && soldier->TarCom != NULL) {
 			continue;
@@ -1520,6 +1579,9 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 	}
 
 	for (FootClass * soldier : members) {
+		if (Holds_Dug_In(house, *soldier)) {
+			continue;
+		}
 		TechnoClass const * const current = soldier->TarCom != NULL ? soldier->TarCom->As_TechnoClass() : NULL;
 		bool const shoots_back = current != NULL && current->Is_Weapon_Equipped();
 		if (enemy != Cell(0, 0)) {

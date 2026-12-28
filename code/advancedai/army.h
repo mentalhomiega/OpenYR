@@ -16,6 +16,7 @@
 #include "advancedai/homeground.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
+#include "advancedai/stances.h"
 
 #include <vector>
 
@@ -91,6 +92,7 @@ class ArmyClass
 			stream.Serialize(ThreatFrame);
 			stream.Serialize(IsPressed);
 			stream.Serialize(LastAlarmFrame);
+			stream.Serialize(Stances);
 			stream.Serialize(OrdersLeft);
 			stream.Serialize(Destroyed);
 			stream.Serialize(Lost);
@@ -190,6 +192,8 @@ class ArmyClass
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
+		// Whether the soldier is better off dug in where it is, and so takes no other order. It digs in here.
+		bool Holds_Dug_In(HouseClass const & house, FootClass & soldier);
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
 		void Attack(FootClass & soldier, TechnoClass & target);
 
@@ -228,6 +232,7 @@ class ArmyClass
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
 		bool IsPressed = false;			// Whether that threat takes more than a small part of the reserve.
 		int LastAlarmFrame = 0;
+		StancesClass Stances;
 		int OrdersLeft = 0;
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;

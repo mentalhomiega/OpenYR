@@ -93,6 +93,7 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "advancedai/advancedai.h"
 #include "aircraft.h"
 #include "anim.h"
 #include "armortypes.h"
@@ -5806,6 +5807,10 @@ int InfantryClass::Do_Guard_Deploy(void)
 	// A human's soldier never digs in on its own. A computer's soldier digs in once the AI's frame delay
 	// has passed since its mission started, and only when it has no destination and stays in its archive cell.
 	if (House->Is_Human_Player() || Class->UndeployDelay >= 0 || !Class->IsDeployFire || Class->IsImmuneToRadiation || NavCom != NULL) {
+		return(-1);
+	}
+	// The advanced computer player tells its soldiers itself when to dig in.
+	if (House->AdvancedAI != nullptr && House->AdvancedAI->Leads_Army() && Team == NULL) {
 		return(-1);
 	}
 	if (Rule->AIAutoDeployFrameDelay.Pick((int)House->Difficulty) + MissionStartFrame >= Frame) {

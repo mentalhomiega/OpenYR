@@ -124,6 +124,17 @@ void Test_Retreat(void)
 
 
 
+void Test_Digging_In(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Is_Dug_In_Better(120, 100, false) && !Is_Dug_In_Better(119, 100, false), "a soldier digs in for a clear gain only");
+	Check(Is_Dug_In_Better(90, 100, true) && !Is_Dug_In_Better(89, 100, true), "one that is dug in stays until it is clearly worse off");
+	Check(Is_Dug_In_Better(1, 0, false) && !Is_Dug_In_Better(0, 0, false) && !Is_Dug_In_Better(0, 0, true), "without an enemy in reach there is no use in it");
+	Check(Is_Blast_Worth_It(1000, 0, 600) && Is_Blast_Worth_It(1000, 333, 600) && !Is_Blast_Worth_It(1000, 334, 600), "a blast has to take three times as much from the enemies as from friends");
+	Check(!Is_Blast_Worth_It(299, 0, 600), "a blast is not worth it against a few cheap soldiers");
+}
+
+
 void Test_Stretches(void)
 {
 	using AdvancedAIRules::Stretches;
@@ -164,6 +175,7 @@ int main(void)
 	Test_Learning();
 	Test_Retreat();
 	Test_Formation();
+	Test_Digging_In();
 	Test_Stretches();
 
 	if (Failures != 0) {

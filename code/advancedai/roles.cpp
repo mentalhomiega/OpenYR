@@ -67,6 +67,12 @@ bool Is_Blast_When_Dug_In(TechnoTypeClass const & type)
 }
 
 
+bool Is_Safe_From_Tanks_Dug_In(TechnoTypeClass const & type)
+{
+	return(type.RTTI == RTTI_INFANTRYTYPE && type.IsCrushable && !static_cast<InfantryTypeClass const &>(type).IsDeployedCrushable);
+}
+
+
 int Blast_Reach(TechnoTypeClass const & type)
 {
 	return(Is_Blast_When_Dug_In(type) ? static_cast<int>(Dug_In_Weapon(type)->WarheadPtr->CellSpread) : 0);

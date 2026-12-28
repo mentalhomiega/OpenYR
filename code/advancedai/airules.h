@@ -131,6 +131,24 @@ constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
 }
 
 
+// The longest reach of a soldier's weapon worth a look, in cells.
+constexpr int LONGEST_REACH = 20;
+
+
+// Whether a soldier does better dug in, by the damage it does in each mode. Getting down needs a clear gain, and staying down only that it is not clearly worse.
+constexpr bool Is_Dug_In_Better(long long dug_in, long long walking, bool is_dug_in)
+{
+	return(dug_in > 0 && dug_in * 100 >= walking * (is_dug_in ? 90 : 120));
+}
+
+
+// Whether a blast that takes so much from the enemies is worth what it takes from friends. A soldier of that price would do more with its other weapon against a few.
+constexpr bool Is_Blast_Worth_It(long long gain, long long harm, int price)
+{
+	return(gain >= price / 2 && gain > harm * 3);
+}
+
+
 // What a type's MaxSpeed is for a Speed= of the rules.
 constexpr int Leptons_For_Speed(int speed)
 {

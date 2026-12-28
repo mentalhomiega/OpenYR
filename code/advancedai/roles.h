@@ -55,6 +55,9 @@ bool Can_Dig_In(TechnoTypeClass const & type);
 // Whether the weapon of a dug-in soldier strikes the ground around it, and with it everyone who stands there.
 bool Is_Blast_When_Dug_In(TechnoTypeClass const & type);
 
+// Whether vehicles can crush the soldier as it walks, but not once it is dug in.
+bool Is_Safe_From_Tanks_Dug_In(TechnoTypeClass const & type);
+
 // How far that blast reaches, in cells.
 int Blast_Reach(TechnoTypeClass const & type);
 
