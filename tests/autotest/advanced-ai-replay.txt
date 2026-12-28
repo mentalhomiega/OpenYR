@@ -1,0 +1,7 @@
+; Plays back the recording of advanced-ai-record.txt.
+; Expected: "computerai Advanced, computer 2 Improved frame 20", then REPLAY result MATCH.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-replay.txt -Seconds 180 -Uncapped -Filter "AUTOTEST computerai|REPLAY|Exception"
+; Manual: needs the recording advanced-ai-record.txt leaves in the Replays folder.
+0 playreplay advancedai.rep
+20 computerai
+12040 quit
