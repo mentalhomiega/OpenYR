@@ -36,9 +36,9 @@ class BasePlannerClass
 		int Refineries_Wanted(HouseClass const & house) const;
 
 		UnitTypeClass const * Base_Unit_To_Build(HouseClass & house) const;
-		void Deploy_Base_Units(HouseClass & house) const;
+		void Deploy_Base_Units(HouseClass & house);
 
-		void Look_For_Ore(HouseClass const & house);
+		void Look_For_Ore(HouseClass & house, KnowledgeClass const & knowledge);
 
 		template<typename S>
 		void Serialize(S & stream)
@@ -49,6 +49,8 @@ class BasePlannerClass
 			stream.Serialize(PlanFrame);
 			stream.Serialize(OreInReach);
 			stream.Serialize(OreCell);
+			stream.Serialize(NewField);
+			stream.Serialize(NewFieldFrame);
 			stream.Serialize(NoPlace);
 		}
 
@@ -57,6 +59,10 @@ class BasePlannerClass
 			int Type = STRUCT_NONE;		// STRUCT_NONE for a base defense, which the house picks.
 			char const * Reason = nullptr;	// NULL while nothing is needed.
 			bool IsUrgent = false;
+		};
+		struct OreFieldType {
+			int Credits = 0;
+			Cell Middle = Cell(0, 0);
 		};
 		// A structure the base had no room for. It is not wanted again for a while.
 		struct NoPlaceType {
@@ -71,7 +77,9 @@ class BasePlannerClass
 			}
 		};
 
+		static OreFieldType Ore_Around(Cell const & center);
 		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge) const;
+		void Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;
 
 		bool IsStarted = false;
@@ -80,5 +88,7 @@ class BasePlannerClass
 		int PlanFrame = 0;
 		int OreInReach = 0;				// Credits.
 		Cell OreCell = Cell(0, 0);
+		Cell NewField = Cell(0, 0);		// Where the next construction yard goes, or 0,0.
+		int NewFieldFrame = 0;
 		std::vector<NoPlaceType> NoPlace;
 };

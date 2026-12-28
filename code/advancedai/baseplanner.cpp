@@ -30,11 +30,20 @@
 #include "unittype.h"
 
 #include <algorithm>
+#include <array>
 #include <vector>
 
 
 // How far from the center of the base ore counts as in reach, in cells.
 constexpr int ORE_REACH = 32;
+// With less ore than this in reach, in credits, the house looks for another field, which must hold at least as much as FIELD_LEAST.
+constexpr int ORE_LOW = 14000;
+constexpr int FIELD_LEAST = 7000;
+// A refinery this near to a field serves it, and an enemy structure this near to one keeps the house away, in cells.
+constexpr int FIELD_REACH = 18;
+constexpr int FIELD_DANGER = 28;
+// How long the house tries to settle at a field.
+constexpr int SETTLE_FRAMES = 6 * TICKS_PER_MINUTE;
 // An enemy this near to it threatens the base.
 constexpr int THREAT_REACH = 28;
 // A plan that has not been started after this long is made anew.
@@ -169,6 +178,31 @@ BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeCl
 }
 
 
+// The construction yard closest to a cell, or NULL.
+BuildingClass const * Closest_Yard(HouseClass const & house, Cell const & cell)
+{
+	BuildingClass const * closest = NULL;
+	for (int index = 0; index < house.ConYards.Count(); index++) {
+		BuildingClass const * const yard = house.ConYards[index];
+		if (closest == NULL || AdvancedAIRules::Cells_Between(yard->Get_Cell(), cell) < AdvancedAIRules::Cells_Between(closest->Get_Cell(), cell)) {
+			closest = yard;
+		}
+	}
+	return(closest);
+}
+
+
+int Refineries_Near(HouseClass const & house, Cell const & cell)
+{
+	int count = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		count += building.House == &house && !building.IsInLimbo && Rule->BuildRefinery.Is_In_List(building.Class) && AdvancedAIRules::Cells_Between(building.Get_Cell(), cell) <= FIELD_REACH ? 1 : 0;
+	}
+	return(count);
+}
+
+
 int Weight_By_Ore(HouseClass const & house, Cell const & cell, int tie_breaker, int context)
 {
 	Cell const ore(context % MAP_CELL_W, context / MAP_CELL_W);
@@ -201,7 +235,8 @@ UnitTypeClass const * BasePlannerClass::Base_Unit_To_Build(HouseClass & house) c
 {
 	UnitTypeClass const * const type = house.Country_Unit(Rule->BaseUnit);
 	int const money = house.Available_Money();
-	if (type == NULL || house.ConYards.Count() >= (money > 4 * RICH ? 3 : money > RICH ? 2 : 1)) {
+	int const yards = std::max(money > 4 * RICH ? 3 : money > RICH ? 2 : 1, NewField != Cell(0, 0) ? 2 : 1);
+	if (type == NULL || house.ConYards.Count() >= yards) {
 		return(NULL);
 	}
 	if (house.Count_Owned(house.UQuantity, Rule->BaseUnit) > 0 || house.Factory_Producing_This(type) != NULL || !house.Can_Build_By_The_Rules(*type)) {
@@ -212,28 +247,125 @@ UnitTypeClass const * BasePlannerClass::Base_Unit_To_Build(HouseClass & house) c
 
 
 /// <summary>
-/// Has the vehicles that become a construction yard do so. One that is the house's only hope of a yard does it by itself.
+/// Has the vehicles that become a construction yard do so, at the next ore field when the house needs one. One that is the house's only
+/// hope of a yard does it by itself.
 /// </summary>
-void BasePlannerClass::Deploy_Base_Units(HouseClass & house) const
+void BasePlannerClass::Deploy_Base_Units(HouseClass & house)
 {
 	if (house.ConYards.Count() == 0) {
 		return;
 	}
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass & unit = *Units[index];
-		if (unit.House == &house && unit.IsActive && !unit.IsInLimbo && Rule->BaseUnit.Is_In_List(unit.Class) && unit.CurrentMission != MISSION_UNLOAD && unit.MissionQueue != MISSION_UNLOAD) {
-			unit.Assign_Mission(MISSION_UNLOAD);
+		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.CurrentMission == MISSION_UNLOAD || unit.MissionQueue == MISSION_UNLOAD) {
+			continue;
 		}
+		if (NewField != Cell(0, 0) && AdvancedAIRules::Cells_Between(unit.Get_Cell(), NewField) > 4) {
+			if (unit.NavCom == NULL) {
+				unit.Assign_Mission(MISSION_MOVE);
+				unit.Assign_Destination(&Map[NewField]);
+			}
+			continue;
+		}
+		unit.Assign_Mission(MISSION_UNLOAD);
 	}
 }
 
 
 /// <summary>
-/// Adds up the ore the house's harvesters can reach from the base, and finds where most of it lies.
+/// Adds up the ore the house's harvesters can reach from its construction yards, and finds the place that needs a refinery most. When the
+/// ore runs low, looks for another field.
 /// </summary>
-void BasePlannerClass::Look_For_Ore(HouseClass const & house)
+void BasePlannerClass::Look_For_Ore(HouseClass & house, KnowledgeClass const & knowledge)
 {
-	Cell const center = house.Base.PlacementCenter;
+	// The oldest yard is home. A new one elsewhere does not move the base there.
+	if (house.ConYards.Count() > 0) {
+		house.Base.PlacementCenter = house.ConYards[0]->Get_Cell();
+	}
+	OreInReach = 0;
+	OreCell = Cell(0, 0);
+	int best = 0;
+	for (int index = 0; index < std::max(1, house.ConYards.Count()); index++) {
+		Cell const center = house.ConYards.Count() > 0 ? house.ConYards[index]->Get_Cell() : house.Base.PlacementCenter;
+		// A second yard at home has nothing to add.
+		if (index > 0 && AdvancedAIRules::Cells_Between(center, house.Base.PlacementCenter) <= FIELD_REACH) {
+			continue;
+		}
+		OreFieldType const field = Ore_Around(center);
+		OreInReach += field.Credits;
+		int const need = field.Credits / (Refineries_Near(house, field.Middle) + 1);
+		if (need > best) {
+			best = need;
+			OreCell = field.Middle;
+		}
+	}
+	Look_For_New_Field(house, knowledge);
+}
+
+
+/// <summary>
+/// Picks the field for the next construction yard when the ore in reach runs low: much ore, near the base, and no known enemy structure
+/// beside it. A yard that stands there, or too much time, ends it.
+/// </summary>
+void BasePlannerClass::Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge)
+{
+	constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
+	constexpr int WIDE = KnowledgeClass::BLOCKS_WIDE;
+
+	BuildingClass const * const yard = Closest_Yard(house, NewField);
+	if (NewField != Cell(0, 0) && (yard == NULL || AdvancedAIRules::Cells_Between(yard->Get_Cell(), NewField) <= FIELD_REACH / 2 || Frame - NewFieldFrame > SETTLE_FRAMES)) {
+		NewField = Cell(0, 0);
+	}
+	if (NewField != Cell(0, 0) || house.ConYards.Count() == 0 || OreInReach >= ORE_LOW || house.Available_Money() > RICH || Frame - NewFieldFrame < SETTLE_FRAMES) {
+		return;
+	}
+
+	static std::array<int, WIDE * WIDE> credits;
+	credits.fill(0);
+	for (int y = 0; y < WIDE * BLOCK; y++) {
+		for (int x = 0; x < WIDE * BLOCK; x++) {
+			Cell const cell(x, y);
+			if (Map.In_Local_Radar(cell)) {
+				credits[y / BLOCK * WIDE + x / BLOCK] += Map[cell].Tiberium_Value();
+			}
+		}
+	}
+
+	Cell const home = house.Base.PlacementCenter;
+	int const zone = Map.Get_Cell_Zone(Map.Nearby_Location(home, SPEED_TRACK), MZONE_NORMAL, false);
+	Cell choice(0, 0);
+	int best = 0;
+	for (int row = 1; row < WIDE - 1; row++) {
+		for (int column = 1; column < WIDE - 1; column++) {
+			int total = 0;
+			for (int side = 0; side < 9; side++) {
+				total += credits[(row + side / 3 - 1) * WIDE + column + side % 3 - 1];
+			}
+			Cell const middle(column * BLOCK + BLOCK / 2, row * BLOCK + BLOCK / 2);
+			int const value = std::min(total, 3 * ORE_LOW) / (AdvancedAIRules::Cells_Between(middle, home) + 25);
+			if (total < FIELD_LEAST || value <= best || Refineries_Near(house, middle) > 0) {
+				continue;
+			}
+			bool const is_taken = std::any_of(knowledge.Sightings().begin(), knowledge.Sightings().end(), [&](SightingType const & sighting) {
+				return(sighting.Is_Building() && AdvancedAIRules::Cells_Between(sighting.Place, middle) <= FIELD_DANGER);
+			});
+			Cell const place = is_taken ? Cell(0, 0) : Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
+			if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, middle) <= FIELD_REACH / 2) {
+				best = value;
+				choice = place;
+			}
+		}
+	}
+	if (choice != Cell(0, 0)) {
+		NewField = choice;
+		NewFieldFrame = Frame;
+		AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), choice.X, choice.Y, OreInReach, Frame);
+	}
+}
+
+
+BasePlannerClass::OreFieldType BasePlannerClass::Ore_Around(Cell const & center)
+{
 	long long total = 0;
 	long long sum_x = 0;
 	long long sum_y = 0;
@@ -257,8 +389,10 @@ void BasePlannerClass::Look_For_Ore(HouseClass const & house)
 			weights += weight;
 		}
 	}
-	OreInReach = static_cast<int>(std::min(total, 1000000LL));
-	OreCell = weights > 0 ? Cell(static_cast<int>(sum_x / weights), static_cast<int>(sum_y / weights)) : Cell(0, 0);
+	OreFieldType field;
+	field.Credits = static_cast<int>(std::min(total, 1000000LL));
+	field.Middle = weights > 0 ? Cell(static_cast<int>(sum_x / weights), static_cast<int>(sum_y / weights)) : center;
+	return(field);
 }
 
 
@@ -345,6 +479,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
 	want(refineries == 0, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
+	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
 	guard(holdings.Defenses < std::min(2, defenses_wanted), "first defenses");
@@ -432,7 +567,12 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 	if (choice.Type >= STRUCT_FIRST) {
 		BuildingTypeClass * const type = BuildingTypes[choice.Type];
 		if (Rule->BuildRefinery.Is_In_List(type) && OreCell != Cell(0, 0)) {
+			// The search takes only ground about as high as the center, which is the yard at that ore here.
+			Cell const home = house.Base.PlacementCenter;
+			BuildingClass const * const yard = Closest_Yard(house, OreCell);
+			house.Base.PlacementCenter = yard != NULL ? yard->Get_Cell() : home;
 			place = house.Where_To_Place_Building(type, Weight_By_Ore, OreCell.X + OreCell.Y * MAP_CELL_W);
+			house.Base.PlacementCenter = home;
 		} else if (type->PowersUpBuilding.empty()) {
 			place = house.Where_To_Place_Building(type, HouseClass::Base_Cell_Weight_By_Distance, -1);
 		}
