@@ -22,11 +22,19 @@ The computer player keeps a record of each enemy object it has seen: the type, t
 
 - A cloaked object is not seen unless a sensor covers its cell, and neither is a disguised one.
 - A structure stays on the record until its place is in sight again and it is gone.
+- What stands under an enemy's gap generator is seen only by an object that looks at it, even with a spy satellite.
 - A unit counts in full for 30 seconds after it was last seen, then less and less until it is forgotten after 6 minutes.
 
-Decisions about the base, the units and the attacks read this record and not the enemies' real objects. Superweapons still pick their targets as with Improved.
+Decisions about the base, the units, the attacks, the superweapons and the main enemy read this record and not the enemies' real objects. This is all it knows without having seen it:
 
-The computer player knows the map: where the ore lies, where units can drive, and the starting places of the map, though not who started where.
+| What | Used for |
+| --- | --- |
+| The ore on the map, how much is left of it included | Where refineries and further construction yards go. |
+| The ground, bridges included | Ways for the army, room for structures. |
+| The starting places of the map, though not who started where | Where to scout and to look for the enemy. |
+| Which players are its enemies, and which of them are defeated | Whom to fight. |
+
+The main enemy is the one with the most known structures, those near the base before others, and stays the same until another is clearly ahead.
 
 ## The base
 
@@ -35,15 +43,19 @@ The next structure is the first of these needs that is not met. The house builds
 1. Power, when the base draws more than it makes. A plant also comes before any structure that would cause that.
 2. A barracks, when more than 5,000 credits are at hand, and two base defenses when enemies are near.
 3. A refinery, a war factory, and a second refinery.
-4. Two base defenses in any case, and a second barracks and more war factories while those it has are busy and much money is left.
-5. A third refinery while there is ore for it, the radar and a second war factory. With more than 30,000 credits, the radar and the technology center come first.
+4. Two base defenses in any case.
+5. A third refinery while there is ore for it, the radar and a second war factory, and more factories while those it has are busy and much money is left.
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
 8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five.
 9. The technology center, then more war factories and barracks when all of them are busy and money is left.
 10. Everything else its side can build, the cheapest first, when it can be paid at once.
 
-A house that lost its last construction yard builds an MCV as soon as it can. With more than 30,000 credits it builds one for a second yard.
+With more than 30,000 credits, the time to build is what is short. The house then builds no refineries beyond the first, and after the first two defenses come a second war factory, what the MCV needs, a second barracks, four war factories and three barracks in all, the radar and the technology center.
+
+A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
+
+When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows.
 
 A structure that finds no room in the base is left out for two minutes.
 
@@ -51,15 +63,30 @@ Refineries go to the side of the base where the most ore lies. The kind and the 
 
 ## The units
 
-Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. Prerequisites and build limits hold as they do for a person.
+Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 40 percent of its rating, and one that does well more, up to 160 percent. Prerequisites and build limits hold as they do for a person.
 
 Types whose weapons do no ordinary damage, such as mind controllers and spawners, are not rated and not built, and neither are flying transports.
 
 ## Attack plans
 
-The army gathers at a rally point in front of the base. The computer player picks a plan, builds the army toward it and sends an attack when the plan's conditions are met. An attack goes around known defenses, stops on the way until everyone has caught up, closes up in front of the target and looks again before it strikes. It turns back when the odds fall below the plan's `Retreat`, and joins the army at the rally point again.
+The army gathers at a rally point in front of the base. The computer player picks a plan, builds the army toward it and sends an attack when the plan's conditions are met. An attack goes around known defenses, stops on the way until everyone has caught up, closes up in front of the target and looks again before it strikes. It turns back when the odds fall below the plan's `Retreat`, and joins the army at the rally point again. While the fights of the last minutes destroyed more than they cost, it goes on against worse odds, down to a third of `Retreat`.
 
-While the enemies are known to have an army, a fifth of the reserve stays at home, and a plan with a `MaxValue` takes half of it at most. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak.
+- The army waits and marches in lines: vehicles that fight armor in front, soldiers behind them, weapons of 9 cells or more last.
+- An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
+- When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
+- Soldiers that fly attack as a group of their own and go around defenses against aircraft only.
+- Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
+- Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
+
+## Defense
+
+While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak.
+
+Up to twelve cheap soldiers stand at the construction yards and factories. The four nearest soldiers go after each engineer, spy, thief or loaded transport that is seen within 18 cells of the base.
+
+A house without a construction yard and with no way to get one sends out everyone it has.
+
+## The plans
 
 `[AdvancedAIPlans]` lists the plans, and a section of the same name describes each. Without the list, the built-in plans `Raid`, `Push` and `Strike` apply. A listed plan that is built in keeps the values its section does not set.
 
@@ -89,9 +116,10 @@ Mix.Raider=50
 | `MaxValue` | `0` | The most it takes along, in credits; `0` for everything but the home guard. |
 | `MinSpeed` | `0` | The lowest [`Speed`](/keys/speed/) that may come along. |
 | `Odds` | `130` | What the force must be worth against the known enemies at the target, in percent. |
-| `Retreat` | `60` | The odds at which it turns back. |
+| `Retreat` | `45` | The odds at which it turns back. |
 | `Patience` | `240` | The seconds it waits for these odds. After that, even odds will do, and each further wait of this length lowers them by 10, down to 70. |
 | `Pause` | `30` | The seconds until the next attack can set out. |
+| `Engineers` | `0` | The engineers to train for the attack. `Push` and `Strike` have `3`. |
 | `Mix.AntiArmor`, `Mix.AntiInfantry`, `Mix.AntiAir`, `Mix.Siege`, `Mix.Raider` | `0` | How much more a type of that role is worth while the army is built for this plan, in percent. |
 
 The roles come from the types: anti-armor and anti-infantry from the `Verses` of its weapons against heavy and no armor, anti-air from a projectile with [`AA`](/keys/aa/), siege from a range of 9 cells or more, raider from a `Speed` of 8 or more.
