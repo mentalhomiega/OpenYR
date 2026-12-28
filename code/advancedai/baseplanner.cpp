@@ -338,19 +338,24 @@ void BasePlannerClass::Look_For_New_Field(HouseClass & house, KnowledgeClass con
 
 	static std::array<int, WIDE * WIDE> credits;
 	credits.fill(0);
-	for (int y = 0; y < WIDE * BLOCK; y++) {
-		for (int x = 0; x < WIDE * BLOCK; x++) {
+	// Every second cell each way will do. The whole map at once takes too long for one frame.
+	constexpr int STEP = 2;
+	for (int y = 0; y < WIDE * BLOCK; y += STEP) {
+		for (int x = 0; x < WIDE * BLOCK; x += STEP) {
 			Cell const cell(x, y);
 			if (Map.In_Local_Radar(cell)) {
-				credits[y / BLOCK * WIDE + x / BLOCK] += Map[cell].Tiberium_Value();
+				credits[y / BLOCK * WIDE + x / BLOCK] += Map[cell].Tiberium_Value() * STEP * STEP;
 			}
 		}
 	}
 
 	Cell const home = house.Base.PlacementCenter;
 	int const zone = Map.Get_Cell_Zone(Map.Nearby_Location(home, SPEED_TRACK), MZONE_NORMAL, false);
-	Cell choice(0, 0);
-	int best = 0;
+	struct FieldType {
+		int Value;
+		Cell Middle;
+	};
+	std::vector<FieldType> fields;
 	for (int row = 1; row < WIDE - 1; row++) {
 		for (int column = 1; column < WIDE - 1; column++) {
 			int total = 0;
@@ -359,24 +364,30 @@ void BasePlannerClass::Look_For_New_Field(HouseClass & house, KnowledgeClass con
 			}
 			Cell const middle(column * BLOCK + BLOCK / 2, row * BLOCK + BLOCK / 2);
 			int const value = std::min(total, 3 * ORE_LOW) / (AdvancedAIRules::Cells_Between(middle, home) + 25);
-			if (total < FIELD_LEAST || value <= best || Refineries_Near(house, middle) > 0) {
+			if (total < FIELD_LEAST || value <= 0 || Refineries_Near(house, middle) > 0) {
 				continue;
 			}
 			bool const is_taken = std::any_of(knowledge.Sightings().begin(), knowledge.Sightings().end(), [&](SightingType const & sighting) {
 				return(sighting.Is_Building() && AdvancedAIRules::Cells_Between(sighting.Place, middle) <= FIELD_DANGER);
 			});
-			Cell const place = is_taken ? Cell(0, 0) : Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
-			if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, middle) <= FIELD_REACH / 2) {
-				best = value;
-				choice = place;
+			if (!is_taken) {
+				fields.push_back({value, middle});
 			}
 		}
 	}
-	if (choice != Cell(0, 0)) {
-		NewField = choice;
-		NewFieldFrame = Frame;
-		AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), choice.X, choice.Y, OreInReach, Frame);
+	// The search for a place takes long, so it starts with the best field.
+	std::stable_sort(fields.begin(), fields.end(), [](FieldType const & left, FieldType const & right) { return(left.Value > right.Value); });
+	for (FieldType const & field : fields) {
+		Cell const place = Map.Nearby_Location(field.Middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
+		if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, field.Middle) <= FIELD_REACH / 2) {
+			NewField = place;
+			NewFieldFrame = Frame;
+			AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), place.X, place.Y, OreInReach, Frame);
+			return;
+		}
 	}
+	// None is free now, so it looks again in a minute.
+	NewFieldFrame = Frame - SETTLE_FRAMES + TICKS_PER_MINUTE;
 }
 
 

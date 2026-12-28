@@ -50,11 +50,24 @@ struct PresentType {
 static std::vector<PresentType> Enemies;
 static std::vector<PresentType> Friends;
 
+// What a type of soldier does to each of the enemies in one mode, and from how far, in leptons.
+struct ShotType {
+	int Rate;
+	long long Reach;
+};
+struct TypeShotsType {
+	TechnoTypeClass const * Type;
+	std::vector<ShotType> Walking;	// By the place in Enemies.
+	std::vector<ShotType> DugIn;
+};
+static std::vector<TypeShotsType> Shots;
+
 
 void StancesClass::Look(HouseClass const & house, KnowledgeClass const & knowledge)
 {
 	Enemies.clear();
 	Friends.clear();
+	Shots.clear();
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		bool const is_wall = sighting.Is_Building() && static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall;
 		if (sighting.IsPlaceKnown && !is_wall && (sighting.Is_Building() || Frame - sighting.SeenFrame <= NOW)) {
@@ -92,18 +105,31 @@ static int Harm(TechnoTypeClass const & type, Cell const & cell, std::vector<Pre
 }
 
 
-// Whether an enemy is in reach of the weapon the type fires at it in a mode.
-static bool Is_In_Reach(TechnoTypeClass const & type, ModeType mode, Cell const & cell, PresentType const & enemy)
+static ShotType Shot_At(TechnoTypeClass const & type, ModeType mode, PresentType const & enemy)
 {
 	WeaponTypeClass const * const weapon = AdvancedAIRoles::Weapon_Against(type, mode, *enemy.Type);
 	if (weapon == NULL) {
-		return(false);
+		return{0, 0};
 	}
 	int const spare = enemy.Type->RTTI == RTTI_BUILDINGTYPE ? CELL_LEPTON_W : 0;
-	long long const reach = static_cast<int>(weapon->Range) + spare;
-	long long const dx = (enemy.Place.X - cell.X) * CELL_LEPTON_W;
-	long long const dy = (enemy.Place.Y - cell.Y) * CELL_LEPTON_W;
-	return(dx * dx + dy * dy <= reach * reach);
+	return{AdvancedAIRoles::Damage_Rate(type, *enemy.Type, mode, enemy.Mode), static_cast<int>(weapon->Range) + spare};
+}
+
+
+// Many soldiers of a type ask in the same round, so the answers are kept until the next.
+static TypeShotsType const & Shots_Of(TechnoTypeClass const & type)
+{
+	auto const found = std::find_if(Shots.begin(), Shots.end(), [&](TypeShotsType const & shots) { return(shots.Type == &type); });
+	if (found != Shots.end()) {
+		return(*found);
+	}
+	TypeShotsType & shots = Shots.emplace_back();
+	shots.Type = &type;
+	for (PresentType const & enemy : Enemies) {
+		shots.Walking.push_back(Shot_At(type, ModeType::WALKING, enemy));
+		shots.DugIn.push_back(Shot_At(type, ModeType::DUG_IN, enemy));
+	}
+	return(shots);
 }
 
 
@@ -122,7 +148,9 @@ static bool Is_Useful(TechnoTypeClass const & type, Cell const & cell, bool is_d
 	int unarmed_dug_in = 0;
 	bool is_in_danger = false;
 	bool is_near_crusher = false;
-	for (PresentType const & enemy : Enemies) {
+	TypeShotsType const & shots = Shots_Of(type);
+	for (std::size_t index = 0; index < Enemies.size(); index++) {
+		PresentType const & enemy = Enemies[index];
 		int const distance = Cells_Between(enemy.Place, cell);
 		if (distance > AdvancedAIRules::LONGEST_REACH) {
 			continue;
@@ -131,11 +159,14 @@ static bool Is_Useful(TechnoTypeClass const & type, Cell const & cell, bool is_d
 		is_near_crusher |= enemy.Type->IsCrusher && distance <= CRUSH;
 		int & best_walking = enemy.IsArmed ? walking : unarmed_walking;
 		int & best_dug_in = enemy.IsArmed ? dug_in : unarmed_dug_in;
-		if (Is_In_Reach(type, ModeType::WALKING, cell, enemy)) {
-			best_walking = std::max(best_walking, AdvancedAIRoles::Damage_Rate(type, *enemy.Type, ModeType::WALKING, enemy.Mode));
+		long long const dx = (enemy.Place.X - cell.X) * CELL_LEPTON_W;
+		long long const dy = (enemy.Place.Y - cell.Y) * CELL_LEPTON_W;
+		long long const square = dx * dx + dy * dy;
+		if (square <= shots.Walking[index].Reach * shots.Walking[index].Reach) {
+			best_walking = std::max(best_walking, shots.Walking[index].Rate);
 		}
-		if (Is_In_Reach(type, ModeType::DUG_IN, cell, enemy)) {
-			best_dug_in = std::max(best_dug_in, AdvancedAIRoles::Damage_Rate(type, *enemy.Type, ModeType::DUG_IN, enemy.Mode));
+		if (square <= shots.DugIn[index].Reach * shots.DugIn[index].Reach) {
+			best_dug_in = std::max(best_dug_in, shots.DugIn[index].Rate);
 		}
 	}
 	if (walking == 0 && dug_in == 0 && !is_in_danger) {
