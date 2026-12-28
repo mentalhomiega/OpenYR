@@ -376,7 +376,7 @@ Cell ArmyClass::Place_To_Search(HouseClass const & house, KnowledgeClass const &
 	int best_distance = INT_MAX;
 	for (int index = 0; index < START_WAYPOINTS; index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
-		if (start == CELL_NONE || start == Cell(0, 0) || index == house.SpawnWaypoint || knowledge.Looked_At(start) >= 0) {
+		if (start == CELL_NONE || index == house.SpawnWaypoint || knowledge.Looked_At(start) >= 0) {
 			continue;
 		}
 		Cell const place = Routes.Reachable_Near(start);
@@ -435,7 +435,7 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 	}
 	for (int index = 0; index < START_WAYPOINTS; index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
-		if (start != CELL_NONE && start != Cell(0, 0) && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
+		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
 			consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
 		}
 	}

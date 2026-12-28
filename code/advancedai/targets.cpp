@@ -120,7 +120,7 @@ static Cell Place_To_Reveal(HouseClass const & house, KnowledgeClass const & kno
 	int oldest = INT_MAX;
 	for (int index = 0; index < START_WAYPOINTS; index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
-		if (start != CELL_NONE && start != Cell(0, 0) && index != house.SpawnWaypoint && knowledge.Looked_At(start) < oldest) {
+		if (start != CELL_NONE && index != house.SpawnWaypoint && knowledge.Looked_At(start) < oldest) {
 			oldest = knowledge.Looked_At(start);
 			best_place = start;
 		}
