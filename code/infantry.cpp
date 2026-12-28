@@ -97,6 +97,7 @@
 #include "anim.h"
 #include "armortypes.h"
 #include "astar.h"
+#include "autotest.h"
 #include "bench.h"
 #include "building.h"
 #include "builtype.h"
@@ -3324,10 +3325,12 @@ bool InfantryClass::Do_Action(DoType todo, bool force, bool randomize)
 
 			case DO_DEPLOY:
 				IsProne = false;
+				AutoTest_Note_Stance_Change(House);
 				Sound_Effect(Class->DeploySound, PositionCoord);
 				break;
 
 			case DO_UNDEPLOY:
+				AutoTest_Note_Stance_Change(House);
 				Sound_Effect(Class->UndeploySound, PositionCoord);
 				break;
 
