@@ -950,7 +950,7 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.RoomChannel = TheRoom.Channel();
 	state.RoomTip = "Room channel " + TheRoom.Channel();
 	state.StartNote = Start_Note(self, map_ready);
-	state.LeaveLabel = TheRoom.Is_Host() ? "Close room" : "Leave room";
+	state.LeaveLabel = TheRoom.Is_Host() ? "Close Room" : "Leave Room";
 	state.LeaveTip = TheRoom.Is_Host() ? "Close this room and go back to the CnCNet lobby. Everyone in it is sent back too."
 		: "Leave this room and go back to the CnCNet lobby.";
 }

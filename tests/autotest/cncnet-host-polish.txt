@@ -22,7 +22,7 @@ ui shot ch-3-map
 ui key escape
 ui wait 1000
 ui shot ch-4-room-back
-ui press Close room
+ui press Close Room
 ui wait 2000
 ui shot ch-5-closed
 ui quit

@@ -22,7 +22,7 @@ ui shot room-screens-2-browser-selected
 ui press Join
 ui wait 12000
 ui shot room-screens-3-guest
-ui press Leave room
+ui press Leave Room
 ui wait 2500
 ui press Host Game
 ui wait 20000
@@ -37,7 +37,7 @@ ui wait 2500
 ui shot room-screens-6-map
 ui key escape
 ui wait 1000
-ui press Close room
+ui press Close Room
 ui wait 2000
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

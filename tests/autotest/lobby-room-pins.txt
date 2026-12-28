@@ -44,6 +44,6 @@ ui count .pin.taken
 ui attr #pin1 tip
 ui attr #pin2 tip
 ui shot lobby-room-pins-cncnet
-ui press Close room
+ui press Close Room
 ui wait 1000
 ui quit

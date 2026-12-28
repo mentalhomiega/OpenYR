@@ -79,7 +79,7 @@ ui click go
 ui wait 90000
 ui text #startnote
 ui shot coop-host-after
-ui press Close room
+ui press Close Room
 ui wait 1500
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

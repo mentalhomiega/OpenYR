@@ -29,6 +29,6 @@ ui hover pick
 ui text #lobbytip
 ui hover chat
 ui text #lobbytip
-ui press Close room
+ui press Close Room
 ui wait 1000
 ui quit

@@ -22,7 +22,7 @@ ui text #mapname
 ui text #startnote
 ui disabled accept
 ui shot cncnet-room-map-missing
-ui press Leave room
+ui press Leave Room
 ui wait 2500
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

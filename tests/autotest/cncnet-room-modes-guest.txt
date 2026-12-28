@@ -29,7 +29,7 @@ ui wait 3000
 ui shot modes-guest-ready
 ui wait 100000
 ui shot modes-guest-after
-ui press Leave room
+ui press Leave Room
 ui wait 1500
 ui press Back
 ui wait 1500

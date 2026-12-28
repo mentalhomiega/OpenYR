@@ -72,7 +72,7 @@ ui text #seats
 ui count #seats .computer
 ui disabled addcomputer
 ui shot cncnet-room-coop-open
-ui press Close room
+ui press Close Room
 ui wait 2000
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

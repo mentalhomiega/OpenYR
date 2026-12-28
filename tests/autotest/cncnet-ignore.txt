@@ -59,7 +59,7 @@ ui shot ignore-5-room-hidden
 ui press Unignore
 ui wait 1000
 ui text #ignore
-ui press Close room
+ui press Close Room
 ui wait 2000
 ui count #users .item.ignored
 ui text #users .item.ignored

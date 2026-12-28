@@ -21,7 +21,7 @@ ui text #chat
 ui text #seats .seat:nth-child(2)
 ui disabled accept
 ui shot cncnet-room-other-build
-ui press Leave room
+ui press Leave Room
 ui wait 2500
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

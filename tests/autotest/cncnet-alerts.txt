@@ -21,7 +21,7 @@ ui press Host Game
 ui wait 24000
 ui text #chat
 ui count #seats .seat
-ui press Close room
+ui press Close Room
 ui wait 2000
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

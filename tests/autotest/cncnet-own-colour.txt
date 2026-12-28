@@ -26,6 +26,6 @@ ui text #seats .seat:nth-child(2) .col-color
 ui text #swatch0 .colour-name
 ui value side0
 ui text #seats .seat:nth-child(2) .col-side
-ui press Leave room
+ui press Leave Room
 ui wait 2500
 ui quit

@@ -38,7 +38,7 @@ ui wait 5000
 ui shot modes-host-waiting
 ui wait 90000
 ui shot modes-host-after
-ui press Close room
+ui press Close Room
 ui wait 1500
 ui press Back
 ui wait 1500
