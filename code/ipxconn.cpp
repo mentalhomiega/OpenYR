@@ -48,6 +48,7 @@
 #include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
+#include "packetlog.h"
 #include "utf8.h"
 #include "wsproto.h"
 
@@ -250,6 +251,7 @@ int IPXConnClass::Send(char *buf, int buflen, void *, int)
 	/*------------------------------------------------------------------------
 	Invoke our own Send_To routine, filling in our Address as the destination.
 	------------------------------------------------------------------------*/
+	Packet_Log_Send(ID, buf, buflen);
 	return(Send_To (buf, buflen, &Address));
 
 }	/* end of Send */

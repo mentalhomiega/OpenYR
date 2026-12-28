@@ -21,6 +21,7 @@ Relay, one socket on 127.0.0.1:--relay-port:
   - Drops an envelope shorter than 8 bytes, an envelope longer than --relay-buffer (1024 bytes by
     default, the size the CnCNet server source reads into), and an envelope whose peer id it has not learned.
   - --latency-ms, --jitter-ms and --loss apply to this relay hop only. Each datagram crosses it once.
+  - --drop-log writes a line for each connection packet that --loss dropped, for packet_waits.py --drops.
 
 With no --player, only the relay runs. OpenYR's built-in lobby uses it that way, since each copy
 of the game then runs its own bridge.
@@ -50,14 +51,18 @@ ENVELOPE_BYTES = 8
 GAME_HEADER_BYTES = 4
 RELAY_BUFFER_BYTES = 1024
 MAX_DATAGRAM = 65535
+# After the envelope, the game's tunnel header and its CRC: the connection header's magic number, code and packet number.
+CONNECTION_HEADER = struct.Struct("<HBI")
+CONNECTION_HEADER_AT = ENVELOPE_BYTES + GAME_HEADER_BYTES + 4
 
 
 class Tunnel:
     def __init__(self, players, relay_port, latency_ms=0.0, jitter_ms=0.0, loss_percent=0.0, seed=1,
-                 relay_buffer=RELAY_BUFFER_BYTES):
+                 relay_buffer=RELAY_BUFFER_BYTES, drop_log=None):
         # players is a list of (tunnel id, bridge port). A bridge port is never the relay port.
         self.relay_addr = (LOOPBACK, relay_port)
         self.relay_buffer = relay_buffer
+        self.drop_log = drop_log
         self.ids = [pid & 0xFFFFFFFF for pid, _ in players]
         self.ids16 = [pid & 0xFFFF for pid, _ in players]
         self.latency_ms = latency_ms
@@ -172,6 +177,9 @@ class Tunnel:
             return
         if self.loss_percent > 0 and self.rng.random() * 100.0 < self.loss_percent:
             self.counts["relay_lost"] += 1
+            if self.drop_log and len(data) >= CONNECTION_HEADER_AT + CONNECTION_HEADER.size:
+                _, code, number = CONNECTION_HEADER.unpack_from(data, CONNECTION_HEADER_AT)
+                print(time.perf_counter_ns() // 1000, local_id, peer_id, code, number, file=self.drop_log, flush=True)
             return
         jitter = self.rng.uniform(-self.jitter_ms, self.jitter_ms) if self.jitter_ms > 0 else 0.0
         delay = max(0.0, (self.latency_ms + jitter) / 1000.0)
@@ -239,8 +247,13 @@ def _run(args):
         return 1
 
     try:
+        drop_log = open(args.drop_log, "w", encoding="ascii") if args.drop_log else None
+    except OSError as error:
+        print(f"relay: cannot write the drop log ({error})", flush=True)
+        return 1
+    try:
         tunnel = Tunnel(players, args.relay_port, args.latency_ms, args.jitter_ms, args.loss, args.seed,
-                        args.relay_buffer)
+                        args.relay_buffer, drop_log)
     except OSError as error:
         print(f"relay: cannot bind 127.0.0.1 ({error})", flush=True)
         return 1
@@ -266,6 +279,8 @@ def _run(args):
     print(f"relay: stopped after {time.monotonic() - started:.1f}s; {tunnel.summary()}", flush=True)
     print(f"relay: game datagram lengths {tunnel.size_report()}", flush=True)
     tunnel.close()
+    if drop_log:
+        drop_log.close()
     return 0
 
 
@@ -415,6 +430,7 @@ def main(argv):
     parser.add_argument("--seed", type=int, default=1, help="seed for jitter and loss")
     parser.add_argument("--relay-buffer", type=int, default=RELAY_BUFFER_BYTES,
                         help="largest envelope the relay accepts; the CnCNet server reads into 1024 bytes")
+    parser.add_argument("--drop-log", help="file that receives a line for each packet --loss dropped")
     parser.add_argument("--duration", type=float, default=0.0, help="seconds to run; 0 runs until stopped")
     parser.add_argument("--stats-interval", type=float, default=10.0, help="seconds between stats lines")
     args = parser.parse_args(argv)

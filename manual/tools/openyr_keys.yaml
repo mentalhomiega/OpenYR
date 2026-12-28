@@ -26,6 +26,7 @@ records:
   added-ring1glow: OpenYR
   added-bodyframefromidle: OpenYR
   added-synclog: OpenYR
+  added-packetlog: OpenYR
   added-turretbob: OpenYR
   added-voxelshadescale: OpenYR
   added-voxelspecularfromview: OpenYR
@@ -225,6 +226,7 @@ examples:
     MenuStyle=Classic
     SidebarRows=4
     SyncLog=no
+    PacketLog=no
 
     [Video]
     InterfaceScale=Auto

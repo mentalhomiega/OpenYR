@@ -87,6 +87,7 @@
 #include "nametable.h"
 #include "numparse.h"
 #include "optionsettings.h"
+#include "packetlog.h"
 #include "playerdisplay.h"
 #include "rules.h"
 #include "session.h"
@@ -731,6 +732,12 @@ void OptionsClass::Load_Settings(void)
 		Debug_SyncLog = true;
 	}
 	DebugString("SyncLog is %s\n", On_Off(Debug_SyncLog));
+
+	// Turns on the packet time record, as -PACKETLOG does; a false or absent value leaves the switch as it was.
+	if (ConfigINI.Get_Bool("Options", "PacketLog", false)) {
+		Debug_PacketLog = true;
+	}
+	DebugString("PacketLog is %s\n", On_Off(Debug_PacketLog));
 
 	// Turns on the once-a-second Perf lines, as the perflog autotest step does.
 	if (ConfigINI.Get_Bool("Options", "PerfLog", false)) {

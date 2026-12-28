@@ -738,6 +738,17 @@ launch_options:
     availability: *all
     sites:
       - { file: code/init.cpp, function: Parse_Debug_Option, expression: 'literal:-SYNCLOG' }
+  - id: launch:packet-log
+    title: Packet log
+    syntax: -PACKETLOG
+    description: >-
+      Records when each packet, game frame and wait of a network match happens, in a file in the
+      Debug folder that scripts/packet_waits.py reads to say what caused each wait. The same
+      setting is read from the PacketLog key in RA2MD.INI.
+    audience: developer
+    availability: *all
+    sites:
+      - { file: code/init.cpp, function: Parse_Debug_Option, expression: 'literal:-PACKETLOG' }
   - id: launch:seed
     title: Random seed
     syntax: -SEED<number>
