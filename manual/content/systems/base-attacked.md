@@ -59,7 +59,7 @@ A `ToProtect=yes` object calls for help only on a hit that damages it without ch
 - takes it below the [`ConditionRed`](/keys/conditionred/) threshold;
 - destroys it.
 
-A protected structure still calls for help on those hits through the structure rule.
+A protected structure still calls for help on those hits through the structure rule. [The Improved Computer AI](#the-improved-computer-ai) also answers the second and third kind.
 :::
 
 ### What the house announces
@@ -339,6 +339,7 @@ With the [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-optio
 - An aircraft provokes the call-up like a vehicle. A craft that another object launched, such as a carrier's Hornet or a missile, still does not.
 - The budget counts a flyer's `ThreatPosed` as at least `1`, so an attacker without a rating, such as a Siege Chopper, is answered too.
 - A defender qualifies by the weapon it would use on this attacker rather than by its first weapon. Against a flyer that weapon's projectile must be [`AA=yes`](/keys/aa/).
+- A `ToProtect=yes` object, such as a harvester, also calls for help on a hit that takes it below half strength or below `ConditionRed`.
 - Defenders called against a flyer always take Area Guard. They fight near the damaged object and do not chase the flyer to where it came from.
 
 ### The attacker's cooldown

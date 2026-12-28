@@ -8723,6 +8723,12 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			break;
 	}
 
+	// The switch above calls for help on ordinary damage only. The Improved Computer AI also does so when the hit halves the
+	// object's strength or leaves it critical, which a harvester's attacker often does in its first hits.
+	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
+		Base_Is_Attacked(source);
+	}
+
 	// A destroyed object sets off its RevengeWeapon keys on the object that destroyed it (Phobos).
 	if (result == RESULT_DESTROYED) {
 		AttachedEffects.Phobos.Revenge(this, source, warhead);
