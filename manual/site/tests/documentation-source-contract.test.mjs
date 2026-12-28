@@ -374,7 +374,7 @@ test('The computer builds under the campaign rules by game mode alone', () => {
 	const house = source('code/house.cpp');
 
 	assert.match(
-		functionBody(house, 'bool HouseClass::Can_Build_Here(BuildingTypeClass *building, Cell const & cell)'),
+		functionBody(house, 'bool HouseClass::Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const'),
 		/if \(Session\.Type == GAME_NORMAL\) \{\s*return\(true\);/,
 		'the compactness test passes in a campaign',
 	);

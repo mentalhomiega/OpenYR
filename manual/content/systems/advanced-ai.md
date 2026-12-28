@@ -57,7 +57,7 @@ A house that lost its last construction yard builds an MCV as soon as it can. It
 
 When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows. An MCV that finds no room within 4 cells drives on to the nearest place that has it.
 
-A structure that finds no room in the base is left out for two minutes.
+A structure on land goes where a free border around it is left. When there is no such place, it goes on any free ground that touches the base. The house does not pick a place in front of a factory's exit, on the straight way between a refinery and the nearest ore, or where the structure would cut the free ground around it in two. A factory also needs free ground in front of its own exit, and a refinery where its harvesters unload. A structure without a place is left out for two minutes.
 
 Refineries go to the side of the base where the most ore lies. The kind and the place of a base defense are picked [as with Improved](/systems/ai-base-building/#the-computer-ai-option). A structure the house lost is not rebuilt by itself: it comes back when it is needed.
 

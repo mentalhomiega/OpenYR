@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <vector>
 
 
 // Arithmetic of the advanced computer player that needs no game object, so a test can run it on its own. Whole numbers only: every
@@ -150,6 +151,18 @@ constexpr long long Square_Root(long long value)
 		next = (guess + value / guess) / 2;
 	}
 	return(guess);
+}
+
+
+// How many stretches of true a closed ring has.
+inline int Stretches(std::vector<bool> const & ring)
+{
+	int starts = 0;
+	for (std::size_t index = 0; index < ring.size(); index++) {
+		starts += ring[index] && !ring[(index + ring.size() - 1) % ring.size()] ? 1 : 0;
+	}
+	bool const is_whole = starts == 0 && !ring.empty() && ring[0];
+	return(is_whole ? 1 : starts);
 }
 
 

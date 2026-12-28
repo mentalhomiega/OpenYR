@@ -1271,7 +1271,7 @@ class HouseClass : public AbstractClass
 		bool Is_Player_Control(void) const;
 		bool Is_Human_Player(void) const;
 
-		bool Can_Build_Here(BuildingTypeClass *building,  Cell const & cell);
+		bool Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const;
 
 		/*
 		**	File I/O.

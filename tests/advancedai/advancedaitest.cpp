@@ -124,6 +124,14 @@ void Test_Retreat(void)
 
 
 
+void Test_Stretches(void)
+{
+	using AdvancedAIRules::Stretches;
+	Check(Stretches({true, true, true, true}) == 1 && Stretches({false, false, false}) == 0 && Stretches({}) == 0, "an open ring is one stretch, a closed one none");
+	Check(Stretches({true, false, true, true}) == 1 && Stretches({true, false, true, false}) == 2, "a stretch goes on over the end of the ring");
+}
+
+
 void Test_Formation(void)
 {
 	using namespace AdvancedAIRules;
@@ -156,6 +164,7 @@ int main(void)
 	Test_Learning();
 	Test_Retreat();
 	Test_Formation();
+	Test_Stretches();
 
 	if (Failures != 0) {
 		std::printf("%d of %d checks failed\n", Failures, Checked);

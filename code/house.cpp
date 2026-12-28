@@ -145,6 +145,7 @@
 #include "aircraft.h"
 #include "airctype.h"
 #include "advancedai/advancedai.h"
+#include "advancedai/buildsite.h"
 #include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
@@ -9599,6 +9600,11 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 	int const full_spacing = Rule->AIBaseSpacing + ((buildingtype->ProtectWithWall || buildingtype->WantsExtraSpace) ? 1 : 0);
 
+	bool const keeps_lanes = Is_Advanced_AI();
+	if (keeps_lanes) {
+		AdvancedAISites::Survey(*this);
+	}
+
 	{
 		for (int index = 0; index < sorted_cells.Count(); index++) {
 			base_cell = sorted_cells[index];
@@ -9676,7 +9682,8 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 					rect.Height = buildingtype->Height(false) + 2 * spacing;
 
 					if (Map.Is_Area_Available(rect, this) && buildingtype->Legal_Placement(pos, this) &&
-						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
+						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos) &&
+						(!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos))) {
 						return(pos);
 					}
 
@@ -9688,7 +9695,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		}
 	}
 
-	return(Cell(0, 0));
+	return(keeps_lanes ? AdvancedAISites::Tight_Place(*this, *buildingtype, func, context) : Cell(0, 0));
 }
 
 
@@ -12476,7 +12483,7 @@ bool HouseClass::Is_Human_Player(void) const
 /// </summary>
 /// <param name="cell">The upper left cell of the proposed building location.</param>
 /// <returns>bool; Is the location acceptable to build at?</returns>
-bool HouseClass::Can_Build_Here(BuildingTypeClass *building, Cell const & cell)
+bool HouseClass::Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const
 {
 	// gamemd returns true on the game mode alone (0x50B760).
 	if (Session.Type == GAME_NORMAL) {
