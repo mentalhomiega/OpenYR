@@ -138,7 +138,7 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
-void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind)
+void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, bool wants_reach)
 {
 	std::vector<RankType> & ranks = Ranks[kind];
 	ranks.clear();
@@ -154,6 +154,10 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 				extra += AdvancedAIRoles::Has_Role(type, static_cast<RoleType>(role)) ? plan->Mix[role] : 0;
 			}
 			value = value * (100 + extra) / 100;
+		}
+		// Only these can still get at the enemy.
+		if (wants_reach && (type.Is_Flyer() || AdvancedAIRoles::Has_Role(type, RoleType::SIEGE))) {
+			value *= 3;
 		}
 		if (value > 0) {
 			ranks.push_back({&type, value});

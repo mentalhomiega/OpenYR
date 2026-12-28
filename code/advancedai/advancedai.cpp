@@ -71,7 +71,7 @@ void AdvancedAIClass::AI(void)
 
 		case 12:
 			if (round % 5 < RecruiterClass::KIND_COUNT) {
-				Recruiter.Rank(House, Knowledge, Army.Current_Plan(), static_cast<RecruiterClass::KindType>(round % 5));
+				Recruiter.Rank(House, Knowledge, Army.Current_Plan(), static_cast<RecruiterClass::KindType>(round % 5), Army.Wants_Reach());
 			}
 			break;
 

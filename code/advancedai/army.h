@@ -57,6 +57,9 @@ class ArmyClass
 		// The engineer to train for the next attack, or NULL when there are enough.
 		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
 
+		// Whether all known enemy structures lie on water where only aircraft and long-range weapons reach them.
+		bool Wants_Reach(void) const {return(WantsReach);}
+
 		// The plan the army is being built for, or NULL.
 		AttackPlanType const * Current_Plan(void) const;
 
@@ -69,6 +72,7 @@ class ArmyClass
 		void Serialize(S & stream)
 		{
 			stream.Serialize(IsInCommand);
+			stream.Serialize(WantsReach);
 			stream.Serialize(Rally);
 			stream.Serialize(Front);
 			stream.Serialize(Squads);
@@ -175,7 +179,7 @@ class ArmyClass
 		void Lead_Engineers(HouseClass const & house, KnowledgeClass const & knowledge, SquadType const & squad, SoldiersType const & engineers, Cell const & middle);
 		void March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
 		void Assault(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
-		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target, Cell const & elsewhere = Cell(0, 0)) const;
+		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, Cell const & elsewhere = Cell(0, 0)) const;
 		Cell Place_To_Search(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
 		Cell Fallback_Place(HouseClass const & house) const;
 		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
@@ -186,6 +190,7 @@ class ArmyClass
 		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);
 
 		bool IsInCommand = false;
+		bool WantsReach = false;
 		Cell Rally = Cell(0, 0);
 		Cell Front = Cell(0, 0);		// Where the reserve looks: the next point on the way to the enemy.
 		std::vector<SquadType> Squads;

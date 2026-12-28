@@ -29,7 +29,7 @@ class RecruiterClass
 		enum KindType {VEHICLES, SOLDIERS, AIRCRAFT_KIND, KIND_COUNT};
 
 		// Works out anew what the types of one kind are worth.
-		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind);
+		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, bool wants_reach);
 
 		// Notes what soldiers of a type destroyed or were lost, in credits.
 		void Remember(TechnoTypeClass const & type, int destroyed, int lost);

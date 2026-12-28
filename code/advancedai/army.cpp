@@ -299,6 +299,28 @@ AttackPlanType const * ArmyClass::Current_Plan(void) const
 }
 
 
+// How far the soldiers with the longest reach shoot, in cells.
+static int Longest_Reach(std::vector<FootClass *> const & soldiers)
+{
+	int reach = 0;
+	for (FootClass const * soldier : soldiers) {
+		reach = std::max(reach, AdvancedAIRoles::Ground_Reach(*soldier->TClass));
+	}
+	return(reach);
+}
+
+
+// Whether soldiers on the ground can hit an enemy from land. Only structures on water are ever too far away.
+static bool Is_In_Reach_From_Land(SightingType const & sighting, int reach)
+{
+	if (!sighting.Is_Building() || !static_cast<BuildingTypeClass const *>(sighting.Type)->IsNaval) {
+		return(true);
+	}
+	Cell const shore = Map.Nearby_Location(sighting.Place, SPEED_TRACK);
+	return(shore != Cell(0, 0) && Cells_Between(shore, sighting.Place) <= reach);
+}
+
+
 // Finds the ways from a cell, with what the house knows of enemies that shoot at ground units.
 void ArmyClass::Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying) const
 {
@@ -382,6 +404,17 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start != CELL_NONE && start != Cell(0, 0) && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
 			consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
+		}
+	}
+
+	constexpr int COMMON_REACH = 5;
+	WantsReach = false;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (sighting.Is_Building()) {
+			WantsReach = !Is_In_Reach_From_Land(sighting, COMMON_REACH);
+			if (!WantsReach) {
+				break;
+			}
 		}
 	}
 
@@ -786,8 +819,10 @@ static int Kind_Value(AttackPlanType::TargetType target, SightingType const & si
 /// Picks the known enemy object that fits the plan best: the right kind, near by, and not too well guarded.
 /// </summary>
 /// <returns>bool; Was there one the army can reach?</returns>
-bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target, Cell const & elsewhere) const
+bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, Cell const & elsewhere) const
 {
+	int const own_worth = Worth_Of(soldiers);
+	int const reach = Longest_Reach(soldiers);
 	// Without any structure left, what was seen lately will do.
 	bool const has_structures = std::any_of(knowledge.Sightings().begin(), knowledge.Sightings().end(), [](SightingType const & sighting) { return(sighting.Is_Building()); });
 	long long best = 0;
@@ -803,7 +838,7 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 			continue;
 		}
 		Cell const place = Routes.Reachable_Near(sighting.Place);
-		if (place == Cell(0, 0) || Cells_Between(place, sighting.Place) > REACH) {
+		if (!is_flying && (place == Cell(0, 0) || Cells_Between(place, sighting.Place) > REACH || !Is_In_Reach_From_Land(sighting, reach))) {
 			continue;
 		}
 		int guards = 0;
@@ -939,14 +974,14 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType joint = force;
 	// A house that is clearly ahead opens a second front instead.
 	bool const is_ahead = battle != Squads.end() && worth > enemy_army * 2 && worth >= plan.MinValue;
-	if (is_ahead && Find_Target(house, knowledge, plan, Rally, worth, is_flying, target, battle->Target)) {
+	if (is_ahead && Find_Target(house, knowledge, plan, Rally, force, is_flying, target, battle->Target)) {
 		reason = "a second front";
 	} else if (battle != Squads.end()) {
 		target = battle->Target;
 		reason = "to help the attack";
 		SoldiersType const fighting = Soldiers_Of(house, battle->Members);
 		joint.insert(joint.end(), fighting.begin(), fighting.end());
-	} else if (!Find_Target(house, knowledge, plan, Rally, worth, is_flying, target)) {
+	} else if (!Find_Target(house, knowledge, plan, Rally, force, is_flying, target)) {
 		if (is_flying) {
 			return(false);
 		}
@@ -986,6 +1021,9 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	squad.Plan = Plan;
 	squad.Target = target;
 	squad.Way = Routes.Way_To(Rally, target, worth);
+	if (squad.Way.empty() && is_flying) {
+		squad.Way.push_back(target);
+	}
 	if (squad.Way.empty()) {
 		return(false);
 	}
@@ -1244,6 +1282,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 
 	// What is left to destroy around the group, the nearest first for each soldier, and a structure that shoots before one that does not.
 	std::vector<SightingType const *> structures;
+	int const reach = Longest_Reach(members);
 	Cell enemy(0, 0);
 	int nearest = INT_MAX;
 	for (SightingType const & sighting : knowledge.Sightings()) {
@@ -1252,7 +1291,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		int const distance = Cells_Between(sighting.Place, middle);
 		if (sighting.Is_Building()) {
-			if (distance <= NEXT_TARGET && !static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall) {
+			if (distance <= NEXT_TARGET && !static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall && (squad.IsFlying || Is_In_Reach_From_Land(sighting, reach))) {
 				structures.push_back(&sighting);
 			}
 		} else if (sighting.Is_Armed() && !sighting.Type->Is_Flyer() && Frame - sighting.SeenFrame <= 3 * TICKS_PER_SECOND && distance < std::min(nearest, BATTLE)) {
@@ -1277,7 +1316,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		Survey(house, knowledge, middle, squad.IsFlying);
 		Cell target(0, 0);
-		bool const is_known = Find_Target(house, knowledge, plan, middle, worth, squad.IsFlying, target);
+		bool const is_known = Find_Target(house, knowledge, plan, middle, members, squad.IsFlying, target);
 		if (!is_known) {
 			target = Place_To_Search(house, knowledge, middle);
 		}
