@@ -9,6 +9,8 @@
 #
 # Expects OPENTS_SOURCE_DIR to be set. Run with `cmake -DOPENTS_SOURCE_DIR=<root> -P`.
 
+cmake_policy(SET CMP0057 NEW)
+
 if(NOT DEFINED OPENTS_SOURCE_DIR)
     message(FATAL_ERROR "CheckSimMath.cmake: OPENTS_SOURCE_DIR is not set.")
 endif()
