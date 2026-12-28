@@ -287,6 +287,13 @@ bool ArmyClass::Is_Assigned(int id) const
 }
 
 
+// After a load the list of all objects is in another order than before it, and the army must not depend on that.
+static void Sort_By_ID(std::vector<FootClass *> & soldiers)
+{
+	std::sort(soldiers.begin(), soldiers.end(), [](FootClass const * left, FootClass const * right) { return(left->ID < right->ID); });
+}
+
+
 // The soldiers of a sorted list of IDs who are still there.
 ArmyClass::SoldiersType ArmyClass::Soldiers_Of(HouseClass const & house, std::vector<int> const & ids) const
 {
@@ -296,6 +303,7 @@ ArmyClass::SoldiersType ArmyClass::Soldiers_Of(HouseClass const & house, std::ve
 			soldiers.push_back(static_cast<FootClass *>(Technos[index]));
 		}
 	}
+	Sort_By_ID(soldiers);
 	return(soldiers);
 }
 
@@ -319,6 +327,7 @@ ArmyClass::SoldiersType ArmyClass::Reserve(HouseClass const & house) const
 			soldiers.push_back(static_cast<FootClass *>(Technos[index]));
 		}
 	}
+	Sort_By_ID(soldiers);
 	return(soldiers);
 }
 
