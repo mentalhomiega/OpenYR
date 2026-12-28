@@ -1359,7 +1359,9 @@ void Object_Order_Put_Back(ObjectOrder const & order)
 {
 	std::size_t place = 0;
 	For_Each_Mixed_List([&order, &place](auto & list) {
-		Put_In_Order(list, order.Lists[place++]);
+		if (place < order.Lists.size()) {
+			Put_In_Order(list, order.Lists[place++]);
+		}
 	});
 
 	ObjectHolderRtti.assign(ObjectPtrTracker.Count(), RTTI_NONE);
