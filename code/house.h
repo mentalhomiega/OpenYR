@@ -1079,12 +1079,20 @@ class HouseClass : public AbstractClass
 		// Shows the sidebar button for a super weapon. It does not test the house; callers check for the local player first.
 		void Add_Super_Cameo(int s);
 
-		// The cost of armed objects, by what stops them, and of the flyers by the side of this house's base they are on (as As_Dir4 numbers it).
-		struct EnemyForceType {
+		// A cost, split by what stops the objects it stands for.
+		struct ForceKindsType {
 			long long Infantry = 0;
 			long long Armor = 0;
 			long long Air = 0;
-			std::array<long long, 4> AirFrom = {};
+
+			// The share of one of the three kinds, in 300ths. At least a sixth of each is always expected, and a third while the enemies have nothing.
+			int Share(long long kind) const
+			{
+				long long const total = Infantry + Armor + Air;
+				return(total > 0 ? 50 + (int)(kind * 150 / total) : 100);
+			}
+
+			long long Total(void) const {return(Infantry + Armor + Air);}
 
 			template<typename S>
 			void Serialize(S & stream)
@@ -1092,12 +1100,30 @@ class HouseClass : public AbstractClass
 				stream.Serialize(Infantry);
 				stream.Serialize(Armor);
 				stream.Serialize(Air);
+			}
+		};
+
+		// The cost of armed objects, and of the flyers by the side of this house's base they are on (as As_Dir4 numbers it).
+		struct EnemyForceType : ForceKindsType {
+			std::array<long long, 4> AirFrom = {};
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				ForceKindsType::Serialize(stream);
 				stream.Serialize(AirFrom);
 			}
 		};
 
 		// The most the enemies had lately, for the Improved Computer AI: it fades by half in about five minutes.
 		EnemyForceType RecentEnemyForce;
+
+		// The cost of the base's structures destroyed lately, by the side of the base and by the kind of attacker, for the Improved
+		// Computer AI. It fades as RecentEnemyForce does.
+		std::array<ForceKindsType, 4> RecentBaseLosses;
+
+		void Remember_Base_Loss(BuildingClass const & building, TechnoClass const & killer);
+		int Base_Side(Cell cell) const;
 
 		void Remember_Enemy_Force(bool fade);
 		EnemyForceType Enemy_Force(void) const;

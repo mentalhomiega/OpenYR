@@ -470,6 +470,12 @@ Before it picks the next structure, Improved compares the cost of the anti-aircr
 
 It picks the defense with the most [`AntiAirValue`](/keys/antiairvalue/) for its price that it has the prerequisites for. The defense goes to the side of the base where the enemies' flyers outweigh the anti-aircraft defenses the most.
 
+### The attacked side
+
+Classic gives each new defense to [the weakest quadrant](#base-defenses). Improved first looks at the structures it lost lately. It adds up their [`Cost`](/keys/cost/) by the side of the base they stood on and by what destroyed them: infantry, vehicles or ships, or flyers. A missile counts as the object that launched it, and losses to structures are left out. These figures fade by half in about five minutes, like those of the enemies' army.
+
+The next defense goes to the side that lost the most for what its defenses cost. There, what destroyed the structures counts as much as [what the enemies own](#what-the-enemies-own) when the house picks the kind of defense. While no loss is remembered, the weakest quadrant gets the defense as with Classic. The extra anti-aircraft defenses keep their own rule for the side.
+
 ### Defenders
 
 Improved also [calls defenders back against flyers](/systems/base-attacked/#the-improved-computer-ai), and a harvester calls for help on heavy hits as well.

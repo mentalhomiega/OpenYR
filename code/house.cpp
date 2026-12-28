@@ -8625,9 +8625,13 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(ComputerAI);
 		RecentEnemyForce.Serialize(stream);
+		for (ForceKindsType & losses : RecentBaseLosses) {
+			losses.Serialize(stream);
+		}
 	} else {
 		ComputerAI = ComputerAIType::CLASSIC;
 		RecentEnemyForce = EnemyForceType();
+		RecentBaseLosses = {};
 	}
 }
 
@@ -9975,11 +9979,42 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 		}
 	}
 
+	// The Improved Computer AI first covers the side that lost the most structures lately for what its defenses cost.
+	bool attacked_side = false;
+	if (Is_Improved_AI()) {
+		long long guarded[4] = {1000, 1000, 1000, 1000};
+		for (i = 0; i < Buildings.Count(); i++) {
+			BuildingClass * building = Buildings[i];
+			int const side = Base_Side(building->PositionCell);
+			if (building->House == this && side >= 0 && building->Anti_Air_Defense_Value() + building->Anti_Armor_Defense_Value() + building->Anti_Infantry_Defense_Value() > 0) {
+				guarded[side] += building->Class->Cost_Of(this);
+			}
+		}
+		long long most = 0;
+		for (i = 0; i < 4; i++) {
+			long long const exposed = RecentBaseLosses[i].Total() * 1000 / guarded[i];
+			if (exposed > most && (cells == NULL || cells2[i].Count() > 0)) {
+				most = exposed;
+				bestidx = i;
+				bestval = types[i];
+				attacked_side = true;
+			}
+		}
+	}
+
 	int air_value = aair_arr[bestidx];
 	int armor_value = aarr_arr[bestidx];
 	int ground_value = agrnd_arr[bestidx];
 
 	Calculate_Enemy_Predictions();
+	if (attacked_side) {
+		// What destroyed the structures there counts as much as what the enemies own.
+		ForceKindsType const & losses = RecentBaseLosses[bestidx];
+		EnemyInfantryForcePrediction = (EnemyInfantryForcePrediction + losses.Share(losses.Infantry) / 300.0f) / 2;
+		EnemyAirForcePrediction = (EnemyAirForcePrediction + losses.Share(losses.Air) / 300.0f) / 2;
+		EnemyArmorForcePrediction = (EnemyArmorForcePrediction + losses.Share(losses.Armor) / 300.0f) / 2;
+		AUTOTEST_LOG("aidefenseside %s side %d lost to infantry %d armor %d air %d frame %d\n", Class->Name(), bestidx, (int)losses.Infantry, (int)losses.Armor, (int)losses.Air, Frame);
+	}
 
 	/*
 	 * Build the list of non-defense building types we own. This serves as the
@@ -10291,7 +10326,36 @@ void HouseClass::Remember_Enemy_Force(bool fade)
 	remember(RecentEnemyForce.Air, now.Air);
 	for (std::size_t side = 0; side < now.AirFrom.size(); side++) {
 		remember(RecentEnemyForce.AirFrom[side], now.AirFrom[side]);
+		remember(RecentBaseLosses[side].Infantry, 0);
+		remember(RecentBaseLosses[side].Armor, 0);
+		remember(RecentBaseLosses[side].Air, 0);
 	}
+}
+
+
+/// <summary>
+/// Gives the side of the base a cell lies on, as DirType::As_Dir4 numbers it, or -1 for the center.
+/// </summary>
+int HouseClass::Base_Side(Cell cell) const
+{
+	Cell const offset = cell - Base.PlacementCenter;
+	return(offset == Cell(0, 0) ? -1 : DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4());
+}
+
+
+/// <summary>
+/// Records a destroyed structure of this house by its side of the base and by the kind of attacker. A missile
+/// counts as its launcher, and a structure that fires, such as a Grand Cannon, is left out because no defense stops it.
+/// </summary>
+void HouseClass::Remember_Base_Loss(BuildingClass const & building, TechnoClass const & killer)
+{
+	TechnoClass const & attacker = killer.TClass->IsMissileSpawn && killer.SpawnOwner != NULL ? *killer.SpawnOwner : killer;
+	int const side = Base_Side(building.PositionCell);
+	if (!Is_Improved_AI() || side < 0 || attacker.RTTI == RTTI_BUILDING || Is_Ally(attacker.House)) {
+		return;
+	}
+	ForceKindsType & losses = RecentBaseLosses[side];
+	(attacker.TClass->Is_Flyer() ? losses.Air : attacker.RTTI == RTTI_INFANTRY ? losses.Infantry : losses.Armor) += building.Class->Raw_Cost();
 }
 
 
@@ -10312,14 +10376,12 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 
 	Remember_Enemy_Force(false);
 	EnemyForceType const & force = RecentEnemyForce;
-	long long const total = force.Infantry + force.Armor + force.Air;
-	if (total <= 0) {
+	if (force.Infantry + force.Armor + force.Air <= 0) {
 		return;
 	}
-	auto share = [total](long long cost) {return((50 + (int)(cost * 150 / total)) / 300.0f);};
-	EnemyInfantryForcePrediction = share(force.Infantry);
-	EnemyAirForcePrediction = share(force.Air);
-	EnemyArmorForcePrediction = share(force.Armor);
+	EnemyInfantryForcePrediction = force.Share(force.Infantry) / 300.0f;
+	EnemyAirForcePrediction = force.Share(force.Air) / 300.0f;
+	EnemyArmorForcePrediction = force.Share(force.Armor) / 300.0f;
 }
 
 
