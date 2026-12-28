@@ -60,18 +60,27 @@ inline ComputerAIType Computer_AI_From_Name(std::string_view name, ComputerAITyp
 }
 
 
+// Numbers the names that more than one of the list has, in its order: "Classic 1", "Classic 2" and "Improved".
+inline std::vector<std::string> Number_Shared_Names(std::vector<std::string> const & names)
+{
+	std::vector<std::string> numbered = names;
+	for (std::size_t index = 0; index < names.size(); index++) {
+		if (std::count(names.begin(), names.end(), names[index]) > 1) {
+			numbered[index] += " " + std::to_string(std::count(names.begin(), names.begin() + index + 1, names[index]));
+		}
+	}
+	return(numbered);
+}
+
+
 // The names of a match's computer players in seat order: the name of the AI, with a number after it when several share it.
 inline std::vector<std::string> Computer_Player_Names(std::vector<ComputerAIType> const & seats)
 {
 	std::vector<std::string> names;
-	for (std::size_t seat = 0; seat < seats.size(); seat++) {
-		std::string name = Computer_AI_Name(seats[seat]);
-		if (std::count(seats.begin(), seats.end(), seats[seat]) > 1) {
-			name += " " + std::to_string(std::count(seats.begin(), seats.begin() + seat + 1, seats[seat]));
-		}
-		names.push_back(name);
+	for (ComputerAIType const seat : seats) {
+		names.push_back(Computer_AI_Name(seat));
 	}
-	return(names);
+	return(Number_Shared_Names(names));
 }
 
 

@@ -940,3 +940,9 @@ body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whispe
 	color: #ffffff;
 	border-color: #d29bff;
 }
+
+/* The room screen: its boxes are lower than the stock drop-downs, and its names take one font. */
+body.room select selectvalue { padding-top: 1dp; }
+body.room select selectarrow { height: 18dp; margin: 0; }
+body.room .seat input[type='text'] { font-family: dlgsys; }
+body.room #mapname { font-size: 14dp; }

@@ -66,7 +66,7 @@ namespace ReplayList
 	// A length as "m:ss", or "h:mm:ss" from an hour on.
 	std::string Format_Length(std::uint32_t seconds);
 
-	// The seats of a match as "Tester vs Hard AI, Easy AI": the people, then the computers. A match without computers
-	// lists its people alone. Spectators are left out.
+	// The seats of a match as "Tester vs Classic 1, Classic 2": the people, then the computers, numbered as in the match. A match
+	// without computers lists its people alone. Spectators are left out.
 	std::string Describe_Players(ReplayFile::HeaderType const & header);
 }

@@ -138,6 +138,9 @@ int main(void)
 	Check(ReplayList::Scan((folder / "missing").string()).empty(), "a folder that is not there lists nothing");
 
 	Check(entries.size() == 4 && ReplayList::Describe_Players(entries[0].Header) == "Tester vs Hard AI, Easy AI", "the seats name the people, then the computers");
+	ReplayFile::HeaderType shared = entries[0].Header;
+	shared.Players = {{"Tester", false}, {"Classic", true}, {"Improved", true}, {"Classic", true}};
+	Check(ReplayList::Describe_Players(shared) == "Tester vs Classic 1, Improved, Classic 2", "computers that share a name are numbered");
 	ReplayFile::HeaderType alone;
 	alone.Players = {{"Solo", false}};
 	Check(ReplayList::Describe_Players(alone) == "Solo", "a game with no computer lists the person alone");

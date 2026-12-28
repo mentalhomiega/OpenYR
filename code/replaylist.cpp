@@ -9,6 +9,8 @@
 
 
 #include "replaylist.h"
+
+#include "computerai.h"
 #include "strutil.h"
 #include "wallclock.h"
 
@@ -139,13 +141,20 @@ std::string Format_Length(std::uint32_t seconds)
 std::string Describe_Players(ReplayFile::HeaderType const & header)
 {
 	std::string people;
-	std::string computers;
+	std::vector<std::string> names;
 	for (ReplayFile::PlayerType const & player : header.Players) {
 		if (player.IsSpectator) {
 			continue;
 		}
-		std::string & list = player.IsComputer ? computers : people;
-		list += (list.empty() ? "" : ", ") + player.Name;
+		if (player.IsComputer) {
+			names.push_back(player.Name);
+		} else {
+			people += (people.empty() ? "" : ", ") + player.Name;
+		}
+	}
+	std::string computers;
+	for (std::string const & name : Number_Shared_Names(names)) {
+		computers += (computers.empty() ? "" : ", ") + name;
 	}
 
 	if (people.empty()) {
