@@ -33,6 +33,7 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -1079,17 +1080,34 @@ class HouseClass : public AbstractClass
 		void Add_Super_Cameo(int s);
 
 		// The cost of the armed objects the house's enemies have in play, by what stops them.
+		// The cost of armed objects, by what stops them, and of the flyers by the side of this house's base they are on (as As_Dir4 numbers it).
 		struct EnemyForceType {
 			long long Infantry = 0;
 			long long Armor = 0;
 			long long Air = 0;
-			long long AirFrom[4] = {};	// The flyers' cost by the quadrant of the base they are in, numbered as DirType::As_Dir4.
+			std::array<long long, 4> AirFrom = {};
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Infantry);
+				stream.Serialize(Armor);
+				stream.Serialize(Air);
+				stream.Serialize(AirFrom);
+			}
 		};
+
+		// The most the enemies had lately, for the Improved Computer AI: it fades by half in about five minutes.
+		EnemyForceType RecentEnemyForce;
+
+		void Remember_Enemy_Force(bool fade);
 		EnemyForceType Enemy_Force(void) const;
 		bool Is_Improved_AI(void) const;
 		void Calculate_Enemy_Predictions(void);
 		bool AI_Build_Defense(int nodeid, DynamicVectorClass<Cell> * cells);
 		bool AI_Build_Protective_Walls(int nodeindex);
+		DynamicVectorClass<BuildingTypeClass const *> Defense_Prerequisites(void) const;
+		void AI_Plan_Anti_Air(void);
 		void AI_Build_Wall(void);
 
 		void Clear_Anger(HouseClass const * house);

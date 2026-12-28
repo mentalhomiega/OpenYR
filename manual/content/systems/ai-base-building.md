@@ -456,7 +456,23 @@ An object counts as a **flyer** when it is an aircraft, when its type sets [`Con
 
 ### What the enemies own
 
-The planner compares the shares of anti-air, anti-armor and anti-infantry value in a quadrant with the shares of the enemy army it expects. Classic expects a third of each, whatever the enemies have. Improved adds up the [`Cost`](/keys/cost/) of the armed infantry, vehicles and flyers that all its enemies have on the map. Harvesters, unarmed objects and craft launched by another object do not count. A quarter of the expectation is still split evenly, so each category keeps at least a twelfth, and the other three quarters follow what was counted. Until an enemy has an army, Improved expects a third of each too.
+The planner compares the shares of anti-air, anti-armor and anti-infantry value in a quadrant with the shares of the enemy army it expects. Classic expects a third of each, whatever the enemies have. Improved adds up the [`Cost`](/keys/cost/) of the armed infantry, vehicles and flyers that all its enemies have in play. Harvesters, unarmed objects and craft launched by another object do not count.
+
+An army lost in an attack is soon replaced, so Improved remembers the highest figures it has seen. They fade by half in about five minutes. Half of the expectation is still split evenly, so each category keeps at least a sixth, and the other half follows the remembered figures. Until an enemy has an army, Improved expects a third of each too.
+
+### Extra anti-aircraft defenses
+
+Before it picks the next structure, Improved compares the cost of the anti-aircraft defenses it has planned with the remembered cost of the enemies' flyers. While the flyers cost more, it plans another anti-aircraft defense ahead of that structure, under these limits:
+
+- One is planned at a time, and an ordinary structure comes between two of them.
+- There are never more of them than the side's defense count for the difficulty, such as [`AlliedBaseDefenseCounts`](/keys/alliedbasedefensecounts/). Each one takes the place of a defense the house has not chosen yet, so the total does not grow while such places are left.
+- The house must be able to make money and hold the price of the defense.
+
+It picks the defense with the most [`AntiAirValue`](/keys/antiairvalue/) for its price that it has the prerequisites for. The defense goes to the side of the base where the enemies' flyers outweigh the anti-aircraft defenses the most.
+
+### Defenders
+
+Improved also [calls defenders back against flyers](/systems/base-attacked/#the-improved-computer-ai), and a harvester calls for help on heavy hits as well.
 
 ## Parsed settings without effect
 

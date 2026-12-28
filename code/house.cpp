@@ -5130,6 +5130,10 @@ int HouseClass::Expert_AI(void)
 	bool stop = false;
 	int time = TICKS_PER_SECOND * 10;
 
+	if (Is_Improved_AI()) {
+		Remember_Enemy_Force(true);
+	}
+
 	/*
 	**	If there is no enemy assigned to this house, then assign one now. The
 	**	first house that is not this one, not passive, not defeated and not an ally is picked.
@@ -5655,6 +5659,7 @@ int HouseClass::AI_Building(void)
 
 	if (ConYards.Count() == 0) return(TICKS_PER_SECOND);
 
+	AI_Plan_Anti_Air();
 	BaseNodeClass * node = Next_Buildable_Node();
 
 	if (node == NULL) return(TICKS_PER_SECOND);
@@ -8619,8 +8624,10 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLowPowerAnnounced);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(ComputerAI);
+		RecentEnemyForce.Serialize(stream);
 	} else {
 		ComputerAI = ComputerAIType::CLASSIC;
+		RecentEnemyForce = EnemyForceType();
 	}
 }
 
@@ -9748,6 +9755,129 @@ bool HouseClass::AI_Build_Protective_Walls(int nodeindex)
 
 
 /// <summary>
+/// Lists the structures that count when the prerequisites of a base defense are tested: the house's own ones
+/// other than defenses and wall towers, and every wall tower of its side.
+/// </summary>
+DynamicVectorClass<BuildingTypeClass const *> HouseClass::Defense_Prerequisites(void) const
+{
+	DynamicVectorClass<BuildingTypeClass const *> owned;
+	for (int i = 0; i < Buildings.Count(); i++) {
+		BuildingClass const * building = Buildings[i];
+		if (building->House == this && !building->Class->IsBaseDefense && !Is_Acted_Tower(building->Class)) {
+			owned.Add(building->Class);
+		}
+	}
+	SideClass const * side = Acted_Side();
+	if (side != NULL) {
+		for (int i = 0; i < side->AIWallTowers.Count(); i++) {
+			owned.Add(side->AIWallTowers[i]);
+		}
+	}
+	return(owned);
+}
+
+
+/// <summary>
+/// Plans one more anti-aircraft defense when the enemies' flyers cost more than those the house has planned.
+/// The Improved Computer AI calls this before it picks what to build. The defense goes in front of the next
+/// structure, on the side of the base with the most enemy flyers per defense there, and takes the place of a
+/// defense that has no type yet. Structures and these defenses take turns, so the base still grows. The house's
+/// money must cover the defense, and there are never more of them than the rules' defense count for its difficulty.
+/// </summary>
+void HouseClass::AI_Plan_Anti_Air(void)
+{
+	if (!Is_Improved_AI() || !Can_Make_Money()) {
+		return;
+	}
+	Remember_Enemy_Force(false);
+	EnemyForceType const & force = RecentEnemyForce;
+	if (force.Air == 0) {
+		return;
+	}
+
+	auto against_air = [](BaseNodeClass const & node) {
+		return(node.Type >= STRUCT_FIRST && BuildingTypes[node.Type]->IsBaseDefense && BuildingTypes[node.Type]->AntiAirValue > 0);
+	};
+
+	BaseNodeClass * const pending = Next_Buildable_Node();
+	int const next = pending != NULL ? Base.Nodes.ID(pending) : Base.Nodes.Count();
+	if (next == 0 || (pending != NULL && against_air(Base.Nodes[next - 1]))) {
+		return;
+	}
+
+	int defenses = 0;
+	int count = 0;
+	long long spent = 0;
+	for (int i = 0; i < Base.Nodes.Count(); i++) {
+		BaseNodeClass const & node = Base.Nodes[i];
+		if (against_air(node)) {
+			// One is planned at a time. A power plant for it may have to come first.
+			if (!Base.Is_Built(i)) {
+				return;
+			}
+			count++;
+			spent += BuildingTypes[node.Type]->Cost_Of(this);
+		}
+		if (node.Type == STRUCT_NONE || (node.Type >= STRUCT_FIRST && BuildingTypes[node.Type]->IsBaseDefense)) {
+			defenses++;
+		}
+	}
+	TypeList<int> const * counts = Side_Base_Defense_Counts(Planning_Side());
+	int const limit = counts != NULL && counts->Count() > 0 ? EconomyRules::Difficulty_Entry(*counts, Difficulty) : defenses;
+	if (spent >= force.Air || count >= limit) {
+		return;
+	}
+
+	// The one with the most anti-air value for its price.
+	DynamicVectorClass<BuildingTypeClass const *> owned = Defense_Prerequisites();
+	DynamicVectorClass<BuildingTypeClass *> const candidates = Get_Anti_Air_Defense_Buildings(owned);
+	BuildingTypeClass * choice = NULL;
+	long long best = 0;
+	for (int i = 0; i < candidates.Count(); i++) {
+		BuildingTypeClass * type = candidates[i];
+		int const cost = std::max(1, type->Cost_Of(this));
+		long long const worth = type->AntiAirValue * 100000LL / cost;
+		if (type->PowersUpBuilding.empty() && cost <= Available_Money() && worth > best) {
+			choice = type;
+			best = worth;
+		}
+	}
+	if (choice == NULL) {
+		return;
+	}
+
+	std::vector<int> cover(std::max(0, Base.BaseAreaRect.Width * Base.BaseAreaRect.Height));
+	long long needed[4] = {force.AirFrom[0], force.AirFrom[1], force.AirFrom[2], force.AirFrom[3]};
+	for (int i = 0; i < Buildings.Count(); i++) {
+		BuildingClass * building = Buildings[i];
+		Cell const offset = building->PositionCell - Base.PlacementCenter;
+		if (building->House != this || building->Anti_Air_Defense_Value() <= 0 || offset == Cell(0, 0)) {
+			continue;
+		}
+		Calculate_Defense_Values(building, building->Anti_Air_Defense_Value(), cover.data(), Base.BaseAreaRect);
+		needed[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] -= building->Class->Cost_Of(this);
+	}
+	int const quadrant = (int)(std::max_element(needed, needed + ARRAY_SIZE(needed)) - needed);
+
+	BaseAreaMap = cover.data();
+	Cell const cell = Where_To_Place_Building(choice, Base_Cell_Weight_By_Defense_Coverage, 2 * quadrant);
+	BaseAreaMap = NULL;
+	if (cell == Cell(0, 0)) {
+		return;
+	}
+
+	for (int i = next; i < Base.Nodes.Count(); i++) {
+		if (Base.Nodes[i].Type == STRUCT_NONE) {
+			Base.Nodes.Delete_Index(i);
+			break;
+		}
+	}
+	Base.Nodes.Insert(next, BaseNodeClass(choice->HeapID, cell));
+	AUTOTEST_LOG("aiantiair %s plans %s at %d,%d quadrant %d, %d of at most %d, frame %d\n", Class->Name(), choice->Name(), cell.X, cell.Y, quadrant, count + 1, limit, Frame);
+}
+
+
+/// <summary>
 /// Settles a base defense structure onto a base node.
 /// This routine is called by the base building logic when the next node of the plan calls
 /// for a defense. It finds the weakest defended quadrant of the base, decides whether air,
@@ -9795,8 +9925,6 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 	memset(aair, 0, size * sizeof(int));
 	memset(aarmor, 0, size * sizeof(int));
 	memset(aground, 0, size * sizeof(int));
-
-	SideClass const * side = Acted_Side();
 
 	/*
 	 * Bucket the incoming threat cells into the four quadrants around the
@@ -9857,21 +9985,7 @@ bool HouseClass::AI_Build_Defense(int nodeindex, DynamicVectorClass<Cell> * cell
 	 * Build the list of non-defense building types we own. This serves as the
 	 * prerequisite basis for the defense candidates.
 	 */
-	DynamicVectorClass<BuildingTypeClass const *> owned;
-	for (i = 0; i < Buildings.Count(); i++) {
-		BuildingClass * building = Buildings[i];
-		if (building->House == this) {
-			BuildingTypeClass * type = building->Class;
-			if (!type->IsBaseDefense && !Is_Acted_Tower(type)) {
-				owned.Add(building->Class);
-			}
-		}
-	}
-	if (side != NULL) {
-		for (i = 0; i < side->AIWallTowers.Count(); i++) {
-			owned.Add(side->AIWallTowers[i]);
-		}
-	}
+	DynamicVectorClass<BuildingTypeClass const *> owned = Defense_Prerequisites();
 
 	StructType type_id = Base.Nodes[nodeindex].Type;
 	BuildingTypeClass * pending = NULL;
@@ -10162,10 +10276,30 @@ HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
 
 
 /// <summary>
+/// Raises the enemies' recent force to what they have now. An army that was lost in an attack is soon replaced, so
+/// the house keeps counting on it for some minutes.
+/// </summary>
+/// <param name="fade">Take a share off the old figures first, as the periodic call does.</param>
+void HouseClass::Remember_Enemy_Force(bool fade)
+{
+	EnemyForceType const now = Enemy_Force();
+	auto remember = [fade](long long & recent, long long current) {
+		recent = std::max(fade ? recent - (recent + 63) / 64 : recent, current);
+	};
+	remember(RecentEnemyForce.Infantry, now.Infantry);
+	remember(RecentEnemyForce.Armor, now.Armor);
+	remember(RecentEnemyForce.Air, now.Air);
+	for (std::size_t side = 0; side < now.AirFrom.size(); side++) {
+		remember(RecentEnemyForce.AirFrom[side], now.AirFrom[side]);
+	}
+}
+
+
+/// <summary>
 /// Predicts the makeup of the enemy's forces.
 /// The base defense planner consults these predictions to judge whether it is short of
 /// anti-air, anti-armor or anti-infantry cover. Yuri's Revenge expects a third of each. The Improved
-/// Computer AI follows what the enemies own, and always expects at least a twelfth of each.
+/// Computer AI follows what the enemies had lately, and always expects at least a sixth of each.
 /// </summary>
 void HouseClass::Calculate_Enemy_Predictions(void)
 {
@@ -10176,12 +10310,13 @@ void HouseClass::Calculate_Enemy_Predictions(void)
 		return;
 	}
 
-	EnemyForceType const force = Enemy_Force();
+	Remember_Enemy_Force(false);
+	EnemyForceType const & force = RecentEnemyForce;
 	long long const total = force.Infantry + force.Armor + force.Air;
 	if (total <= 0) {
 		return;
 	}
-	auto share = [total](long long cost) {return((25 + (int)(cost * 225 / total)) / 300.0f);};
+	auto share = [total](long long cost) {return((50 + (int)(cost * 150 / total)) / 300.0f);};
 	EnemyInfantryForcePrediction = share(force.Infantry);
 	EnemyAirForcePrediction = share(force.Air);
 	EnemyArmorForcePrediction = share(force.Armor);

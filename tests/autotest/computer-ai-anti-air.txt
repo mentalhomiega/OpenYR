@@ -1,0 +1,26 @@
+; The Improved Computer AI plans more defenses against aircraft while the enemy's aircraft cost more than those it has planned. The player keeps six
+; Kirovs (ZEP) and six Rocketeers (JUMPJET) near the computer's base and builds nothing else.
+; Expected with ComputerAI=Improved: "aiantiair" lines, none past "of at most", and an aidefense line at frame 9000 with more against air than Classic
+; plans.
+; Expected with ComputerAI=Classic: no aiantiair line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-anti-air.txt -AICountries 5 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Improved" -Filter "aiantiair|AUTOTEST aidefense|aisummary|Exception"
+10 command CenterBase
+30 own ZEP 60 78
+30 own ZEP 62 78
+30 own ZEP 64 78
+30 own ZEP 60 80
+30 own ZEP 62 80
+30 own ZEP 64 80
+30 own JUMPJET 66 78
+30 own JUMPJET 67 78
+30 own JUMPJET 68 78
+30 own JUMPJET 66 80
+30 own JUMPJET 67 80
+30 own JUMPJET 68 80
+3000 aidefense
+6000 aidefense
+9000 aidefense
+9000 aisummary
+12000 aidefense
+12000 aisummary
+12010 quit
