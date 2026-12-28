@@ -15,7 +15,19 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 3000
-ui value computerai
+ui text #seats
+ui text #changelist
+ui count #seats select
+ui disabled kind2
+ui click options-open
+ui wait 500
+ui shown options-window
+ui shown options-defaults
+ui disabled crates
+ui checked crates
+ui shot computer-ai-lan-guest-options
+ui click options-done
+ui wait 500
 ui shot computer-ai-lan-guest
 ui click accept
 

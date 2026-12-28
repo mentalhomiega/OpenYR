@@ -15,4 +15,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A Computer AI option in the skirmish lobby and in LAN and online rooms sets how the computer players think. Classic, the default, plays them as before. Improved fixes blind spots of the original computer player. The host of a room decides, a launch file can set it for each computer player, and replays and saves keep the choice. Campaign missions and co-op maps play Classic.
+A Computer AI choice in the skirmish lobby and in LAN and online rooms sets how each computer player thinks. Classic, the default, plays them as before. Improved fixes blind spots of the original computer player. The host of a room decides, a launch file can set it too, and replays and saves keep the choice. Campaign missions and co-op maps play Classic.

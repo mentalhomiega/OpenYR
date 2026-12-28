@@ -15,10 +15,14 @@ ui set password test
 ui wait 500
 ui press Host Game
 ui wait 8000
-ui gap switch-fog go 20
+ui click options-open
+ui wait 500
+ui gap fog options-done 12
+ui click options-done
+ui wait 500
 ui inside go reveal
-ui samefont #color-pick .colour-name | #side
-ui text #player-head .head-color
+ui samefont #swatch0 .colour-name | #side0
+ui text #headings .col-color
 ui shot room
 ui press Close room
 ui wait 2000

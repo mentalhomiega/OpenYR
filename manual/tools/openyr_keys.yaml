@@ -312,6 +312,7 @@ spawn_ini: |
   Settings | SkipScoreScreen | no | what-a-player-is-shown | `yes` ends a skirmish or network match without its score screen.
   Settings | CustomLoadScreen | (none) | what-a-player-is-shown | The picture shown while the scenario loads.
   Settings | CustomLoadScreenPos | (none) | what-a-player-is-shown | Places the loading bars at `x,y` within the picture.
+  Settings | ComputerAINames | no | what-a-player-is-shown | Names each computer player after its AI, `Classic` or `Improved`.
   Settings | DifficultyBasedAINames | no | what-a-player-is-shown | Names each computer player `Hard AI`, `Medium AI` or `Easy AI`.
   Settings | QuickMatch | no | what-a-player-is-shown | Shows every player as `Player 1` to `Player 8` instead of by name.
   HouseColors | Multi1 | -1 | who-is-playing | The color, `0` to `7`, a computer seat plays. `Multi1` to `Multi8` name the seats. `-1` leaves the choice to the game.

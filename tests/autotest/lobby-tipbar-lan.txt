@@ -10,17 +10,21 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 1500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
 ui text #lobbytip
 ui box lobbytip
-ui hover switch-crates
+ui click options-open
+ui wait 500
+ui hover crates
 ui text #lobbytip
-ui hover row-credits
+ui hover credits-row
 ui text #lobbytip
+ui click options-done
+ui wait 500
 ui hover pick
 ui text #lobbytip
-ui hover color-pick
+ui hover swatch0
 ui text #lobbytip
 ui hover chat
 ui text #lobbytip

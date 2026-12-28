@@ -28,7 +28,7 @@ ui inside pin1 map
 ui inside pin2 map
 ui click pin2
 ui wait 2500
-ui value start
+ui value start0
 ui count .pin.taken
 ui attr #pin1 tip
 ui attr #pin2 tip
@@ -36,10 +36,10 @@ ui hover pin1
 ui text #lobbytip
 ui click pin2
 ui wait 1500
-ui value start
+ui value start0
 ui click pin1
 ui wait 2500
-ui value start
+ui value start0
 ui count .pin.taken
 ui attr #pin1 tip
 ui attr #pin2 tip

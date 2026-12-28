@@ -10,7 +10,7 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 1500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
 ui count .pin
 ui count .pin.free

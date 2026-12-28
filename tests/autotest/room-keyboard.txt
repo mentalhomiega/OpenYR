@@ -1,0 +1,52 @@
+; The room screen by keyboard alone, in the skirmish lobby: Tab walks the buttons and the rows, Enter opens the computer window, which keeps the
+; focus until it closes, and Escape leaves.
+; Expected: every count of a focused element is 1: Remove after Add Computer, the status button after the start box, then the parts of the window in
+; turn and the first again after the last, the status button once the window is closed, Done in the options window and Game Options after it.
+; Two computer players after the first Enter, and the second becomes "Improved".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/room-keyboard.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor addcomputer 60
+ui wait 1500
+ui focus addcomputer
+ui wkey return
+ui wait 400
+ui count #seats .computer
+ui key tab
+ui count #remove:focus
+ui focus start2
+ui key tab
+ui count #kind2:focus
+ui wkey return
+ui wait 500
+ui count #computer-ai:focus
+ui key down
+ui wait 300
+ui text #name2
+ui key tab
+ui count #computer-level:focus
+ui key tab
+ui count #computer-copy:focus
+ui key tab
+ui count #computer-done:focus
+ui key tab
+ui count #computer-ai:focus
+ui shot room-keyboard-window
+ui key escape
+ui wait 400
+ui count #kind2:focus
+ui focus options-open
+ui wkey return
+ui wait 400
+ui count #options-done:focus
+ui wkey return
+ui wait 400
+ui count #options-open:focus
+ui shown options-window
+ui key escape
+ui wait 1500
+ui shown addcomputer
+ui quit

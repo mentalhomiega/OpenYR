@@ -21,15 +21,15 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 4000
-ui click side
+ui click side0
 ui wait 600
-ui choose side|Spectator
+ui choose side0|Spectator
 ui wait 1500
-ui text #players
+ui text #seats
 ui wait 2500
 ui press Accept
 ui wait 3000
-ui text #players
+ui text #seats
 ui shot lan-spectator-watch-room
 ui wait 65000
 

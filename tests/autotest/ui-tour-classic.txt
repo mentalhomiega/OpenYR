@@ -45,11 +45,11 @@ ui wait 1500
 ui shot TOUR-lan-list
 ui audit lan-list
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
 ui shot TOUR-lan-room
 ui audit lan-room
-ui click color-pick
+ui click swatch0
 ui wait 800
 ui shot TOUR-lan-colour
 ui audit lan-colour

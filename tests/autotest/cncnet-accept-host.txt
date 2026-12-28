@@ -11,9 +11,9 @@ ui set password test
 ui wait 500
 ui press Host Game
 ui waitfor go 60
-ui waittext players|Guesty 200
+ui waittext seats|Guesty 200
 ui wait 30000
-ui text #players
+ui text #seats
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
 30 quit

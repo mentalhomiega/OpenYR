@@ -11,7 +11,7 @@ ui waitfor new 60
 ui click new
 ui waitfor go 60
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
 ui wait 1000
 ui click go
 

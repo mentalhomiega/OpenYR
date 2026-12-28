@@ -17,10 +17,10 @@ ui choose Hosty's game
 ui wait 1000
 ui press Join
 ui wait 8000
-ui text #players
+ui text #seats
 ui text #startnote
 ui wait 25000
-ui text #players
+ui text #seats
 ui text #startnote
 ui press Accept
 ui wait 2000
@@ -28,19 +28,19 @@ ui text #startnote
 ui shot coop-guest-three
 ui wait 29000
 ui text #mapname
-ui text #players
-ui value aiplayers
-ui disabled aiplayers
-ui set side 1
+ui text #seats
+ui count #seats .computer
+ui disabled addcomputer
+ui set side0 1
 ui wait 1500
-ui set team 1
+ui set team0 1
 ui wait 1500
-ui set start 2
+ui set start0 2
 ui wait 2000
-ui text #players
-ui set start 1
+ui text #seats
+ui set start0 1
 ui wait 2000
-ui text #players
+ui text #seats
 ui press Accept
 ui wait 2000
 ui text #startnote

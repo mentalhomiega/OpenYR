@@ -8,9 +8,9 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor switch-allies 60
+ui waitfor allies 60
 ui wait 1500
-ui attr #switch-allies input checked
+ui attr #allies checked
 ui click cancel
 ui wait 1200
 ui quit

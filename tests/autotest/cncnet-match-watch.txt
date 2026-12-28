@@ -15,7 +15,7 @@ ui choose Player's game
 ui wait 1000
 ui press Join
 ui wait 6000
-ui set side 10
+ui set side0 10
 ui wait 2500
 ui press Accept
 ui wait 3000

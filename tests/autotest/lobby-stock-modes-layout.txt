@@ -50,7 +50,7 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
 ui set lobby-mode 1
 ui wait 800

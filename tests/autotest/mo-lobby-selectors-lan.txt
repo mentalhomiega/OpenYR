@@ -13,11 +13,11 @@ ui click new
 ui waitfor side 60
 ui wait 1500
 ui shot lan-selectors
-ui set side 13
+ui set side0 13
 ui wait 1500
-ui value side
+ui value side0
 ui shot lan-selectors-picked
-ui set side 14
+ui set side0 14
 ui wait 1500
-ui value side
+ui value side0
 ui quit

@@ -45,15 +45,15 @@ ui wait 500
 ui press Host Game
 ui wait 24000
 ui text #chat
-ui count #players .item
-ui count #players .item.ignored
+ui count #seats .seat
+ui count #seats .seat.ignored
 ui shot ignore-4-room
 ui choose Dasha_Guest
 ui wait 600
 ui press Ignore
 ui wait 1500
 ui text #chat
-ui count #players .item.ignored
+ui count #seats .seat.ignored
 ui text #ignore
 ui shot ignore-5-room-hidden
 ui press Unignore

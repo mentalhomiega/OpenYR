@@ -12,13 +12,21 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor ok 60
 ui wait 1500
-ui set kind1 3
-ui set kind2 3
-ui set kind3 3
-ui set kind4 3
-ui set kind5 0
-ui set kind6 0
-ui set kind7 0
+ui click kind1
+ui set computer-level 1
+ui click computer-done
+ui click addcomputer
+ui click kind2
+ui set computer-level 1
+ui click computer-done
+ui click addcomputer
+ui click kind3
+ui set computer-level 1
+ui click computer-done
+ui click addcomputer
+ui click kind4
+ui set computer-level 1
+ui click computer-done
 ui wait 500
 ui click side0
 ui wait 600

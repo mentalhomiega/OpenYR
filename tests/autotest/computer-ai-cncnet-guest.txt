@@ -14,7 +14,11 @@ ui choose Hosty's game
 ui wait 1000
 ui press Join
 ui wait 8000
-ui value computerai
+ui text #seats
+ui text #changelist
+ui count #seats select
+ui disabled kind2
+ui shot computer-ai-cncnet-guest-room
 ui press Accept
 ui wait 3000
 ui shot computer-ai-cncnet-guest

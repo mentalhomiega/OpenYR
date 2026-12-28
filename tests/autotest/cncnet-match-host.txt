@@ -21,7 +21,7 @@ ui set password test
 ui wait 500
 ui press Host Game
 ui wait 3000
-ui set team 1
+ui set team0 1
 ui wait 33000
 ui shot match-host-room
 ui press Start

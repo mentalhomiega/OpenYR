@@ -16,10 +16,10 @@ ui wait 500
 ui press Join
 ui waitfor accept 30
 ui wait 12000
-ui attr #latewatchbox checked
-ui attr #latewatchbox disabled
-ui attr #latemorebox checked
-ui attr #latemorebox disabled
+ui attr #late-spectators checked
+ui attr #late-spectators disabled
+ui attr #unlimited-spectators checked
+ui attr #unlimited-spectators disabled
 ui shot lan-unlimited-guest
 ui press Accept
 

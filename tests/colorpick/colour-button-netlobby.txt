@@ -12,14 +12,14 @@ ui wait 2500
 ui press Host Game
 ui wait 3000
 ui shot netgame-stock
-ui click color-pick
+ui click swatch0
 ui wait 1500
 ui press Safe yellow
 ui wait 800
 ui click picker-use
 ui wait 1500
 ui shot netgame-preset
-ui click color-pick
+ui click swatch0
 ui wait 1000
 ui pointer colorfield 0.22 0.35
 ui wait 800

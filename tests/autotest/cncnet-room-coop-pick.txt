@@ -1,9 +1,9 @@
-; The host of a CnCNet room, alone, under the tests/autotest/cncnet-room-coop test mod. On the normal map it sets one AI
-; player, then picks the two-person co-op map with Change Map: the room lists the map's ally and enemy as locked rows, locks
-; AI Players at 2 and says the map needs 2 people, so Start is off. The Co-Op Three mode says 3. Going back to Battle, and
-; picking the normal map with Change Map, gives the host its own one AI player back and takes the locked rows away.
+; The host of a CnCNet room, alone, under the tests/autotest/cncnet-room-coop test mod. On the normal map it adds one computer
+; player, then picks the two-person co-op map with Change Map: the room lists the map's ally and enemy as locked rows, turns
+; Add Computer off and says the map needs 2 people, so Start is off. The Co-Op Three mode says 3. Going back to Battle, and
+; picking the normal map with Change Map, gives the host its own computer player back and takes the locked rows away.
 ; Expected: "room layout co-op ... ally 5/2/1 enemy 6/1/2", "#startnote This map needs 2 people. ...", "disabled go 1",
-; "disabled aiplayers 1", "needs 3 people", then "disabled aiplayers 0" and value aiplayers 1.
+; "disabled addcomputer 1", "needs 3 people", then "disabled addcomputer 0" and count #seats .computer 1.
 ; Start the stand-in first (no live server is used): python -I scripts/cncnet_irc_standin.py --port 16733 --bots 0 --game-version 9.3.5
 ; Run: scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/cncnet-room-coop-pick.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent133/tests/autotest/cncnet-room-coop -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16733`nHostMap=XMP29U2.MAP`nNick=Hosty" -Filter "AUTOTEST (text|value|disabled|room layout)|Exception"
 ; Manual: needs the local CnCNet stand-in started by hand (see above).
@@ -22,10 +22,10 @@ ui waitfor go 60
 ui wait 4000
 ui set lobby-mode 0
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
 ui wait 1000
 ui text #mapname
-ui value aiplayers
+ui count #seats .computer
 ui press Change Map
 ui waitfor search 20
 ui wait 800
@@ -34,24 +34,24 @@ ui wait 800
 ui key return
 ui wait 2000
 ui text #mapname
-ui text #players
-ui value aiplayers
-ui disabled aiplayers
+ui text #seats
+ui count #seats .computer
+ui disabled addcomputer
 ui text #startnote
 ui disabled go
 ui shot cncnet-room-coop-duo
 ui set lobby-mode 1
 ui wait 2000
 ui text #mapname
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui set lobby-mode 0
 ui wait 2000
 ui text #mapname
-ui text #players
-ui value aiplayers
-ui disabled aiplayers
+ui text #seats
+ui count #seats .computer
+ui disabled addcomputer
 ui press Change Map
 ui waitfor search 20
 ui wait 800
@@ -59,7 +59,7 @@ ui set search duo
 ui wait 800
 ui key return
 ui wait 2000
-ui value aiplayers
+ui count #seats .computer
 ui press Change Map
 ui waitfor search 20
 ui wait 800
@@ -68,9 +68,9 @@ ui wait 800
 ui key return
 ui wait 2000
 ui text #mapname
-ui text #players
-ui value aiplayers
-ui disabled aiplayers
+ui text #seats
+ui count #seats .computer
+ui disabled addcomputer
 ui shot cncnet-room-coop-open
 ui press Close room
 ui wait 2000

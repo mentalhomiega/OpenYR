@@ -29,7 +29,7 @@ ui waitfor go 60
 ui wait 4000
 ui set lobby-mode 0
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
 ui wait 1000
 ui press Change Map
 ui waitfor search 20
@@ -38,7 +38,7 @@ ui set search duo
 ui wait 800
 ui key return
 ui wait 2000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui shot coop-host-alone
@@ -46,7 +46,7 @@ ui wait 40000
 ui set lobby-mode 1
 ui wait 2000
 ui wait 18000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui shot coop-host-three
@@ -60,9 +60,9 @@ ui wait 800
 ui key return
 ui wait 3000
 ui text #mapname
-ui text #players
-ui value aiplayers
-ui disabled aiplayers
+ui text #seats
+ui count #seats .computer
+ui disabled addcomputer
 ui press Change Map
 ui waitfor search 20
 ui wait 800
@@ -70,10 +70,10 @@ ui set search duo
 ui wait 800
 ui key return
 ui wait 48000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
-ui value aiplayers
+ui count #seats .computer
 ui shot coop-host-room
 ui click go
 ui wait 90000

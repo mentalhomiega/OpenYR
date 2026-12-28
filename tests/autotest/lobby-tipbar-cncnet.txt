@@ -17,10 +17,14 @@ ui set password test
 ui wait 500
 ui press Host Game
 ui wait 15000
-ui hover switch-crates
+ui click options-open
+ui wait 500
+ui hover crates
 ui text #lobbytip
-ui hover row-credits
+ui hover credits-row
 ui text #lobbytip
+ui click options-done
+ui wait 500
 ui hover pick
 ui text #lobbytip
 ui hover chat

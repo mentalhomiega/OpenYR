@@ -34,7 +34,9 @@ ui attr #pin2 tip
 ui click pin2
 ui wait 500
 ui value start0
-ui set kind1 3
+ui click kind1
+ui set computer-level 1
+ui click computer-done
 ui set start1 1
 ui wait 800
 ui value start0

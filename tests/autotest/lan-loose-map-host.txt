@@ -12,9 +12,9 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 90
+ui waitfor swatch0 90
 ui wait 60000
-ui text #players
+ui text #seats
 ui disabled go
 ui click go
 

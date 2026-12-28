@@ -14,11 +14,11 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
-ui click switch-allies
-ui click switch-superweapons
-ui click switch-buildoffally
+ui click allies
+ui click superweapons
+ui click buildoffally
 ui wait 60000
 ui shot lan-switches-host
 ui click go

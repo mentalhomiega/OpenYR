@@ -1,5 +1,6 @@
-; The host of a two-player LAN game picks the Improved Computer AI (computer-ai-lan-guest.txt joins) with one computer player seated.
-; Expected: both copies log "AUTOTEST value computerai 1" in the room, "Computer AI: Improved" with the start state and frame 900, and no copy
+; The host of a two-player LAN game (computer-ai-lan-guest.txt joins) seats three computer players, one of them Improved, with the
+; computer window, a team and a country.
+; Expected: both copies log the same list in the room (Classic 1, Improved, Classic 2), "Computer AI: Classic, computer 2 Improved" with the start state and frame 900, and no copy
 ; reports an out-of-sync game.
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-lan-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 260 -Filter "AUTOTEST (value|frame 900)|StartState|out of sync|Exception" -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP03T4.MAP"
 ; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
@@ -12,13 +13,33 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor computerai 60
+ui waitfor addcomputer 60
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
 ui wait 500
-ui set computerai 1
+ui click kind2
+ui wait 500
+ui set computer-ai 1
+ui set computer-level 2
+ui wait 300
+ui shot computer-ai-lan-window
+ui click computer-done
+ui set team2 2
+ui set side3 1
+ui click options-open
+ui wait 500
+ui click crates
+ui wait 300
+ui click options-done
+ui wait 500
+ui text #name1
+ui text #name2
+ui text #name3
 ui wait 60000
-ui value computerai
+ui text #seats
+ui text #changelist
 ui shot computer-ai-lan-host
 ui problems
 ui click go

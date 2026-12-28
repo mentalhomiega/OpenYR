@@ -17,12 +17,12 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 50000
-ui text #players
+ui text #seats
 ui text #startnote
 ui shot lan-spectator-host-one-side
-ui set aiplayers 1
+ui click addcomputer
 ui wait 3000
 ui text #startnote
 ui shot lan-spectator-host-room

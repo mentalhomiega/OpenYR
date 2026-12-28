@@ -1,6 +1,6 @@
-; The Computer AI drop-down of the skirmish lobby. The lobby opens on Classic, Improved is picked, and the match that starts plays it. The
+; The computer window of the skirmish lobby. The computer player opens on Classic, Improved is picked, and the match that starts plays it. The
 ; lobby comes back after the match and keeps the pick; a cancel keeps it too.
-; Expected: "AUTOTEST value computerai 0", then "AUTOTEST computerai Improved frame 10", then "AUTOTEST value computerai 1" twice.
+; Expected: "AUTOTEST text #name1 Classic", then "AUTOTEST computerai Improved frame 10", then "AUTOTEST text #name1 Improved" twice.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-lobby.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Settings "[Skirmish]`r`nMap=XMP03T4.MAP`r`nSlot1=0,-1,0,0,0,0`r`nSlot2=4,2,1,2,0,0" -Filter "AUTOTEST (value|computerai)|AUTOTEST frame|Exception"
 ; Regress: capped the game plays at normal speed, as the lobby's own launch does; the menu waits for the lobby to come back
 0 continuewin
@@ -10,30 +10,34 @@ ui waitbutton Single Player 60
 ui press Single Player
 ui waitbutton Skirmish 60
 ui press Skirmish
-ui waitfor computerai 60
+ui waitfor kind1 60
 ui wait 1000
-ui value computerai
+ui text #name1
 ui shot computer-ai-skirmish-classic
-ui set computerai 1
+ui click kind1
+ui wait 500
+ui set computer-ai 1
 ui wait 800
-ui hover computerai
+ui hover computer-ai
 ui wait 800
 ui text #lobbytip
 ui shot computer-ai-skirmish-improved
 ui problems
+ui click computer-done
+ui wait 300
 ui click ok
 10 computerai
 60 killhouse Spawn2 0
 ui wait 3000
-ui waitfor computerai 300
+ui waitfor kind1 300
 ui wait 1000
-ui value computerai
+ui text #name1
 ui click cancel
 ui wait 2000
 ui press Skirmish
-ui waitfor computerai 60
+ui waitfor kind1 60
 ui wait 1000
-ui value computerai
+ui text #name1
 ui click cancel
 ui wait 1000
 ui quit

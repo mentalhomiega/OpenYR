@@ -9,9 +9,9 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor color-pick 60
-ui click latewatchbox
-ui waittext players|Guest2 200
+ui waitfor swatch0 60
+ui click late-spectators
+ui waittext seats|Guest2 200
 ui wait 9000
 ui click go
 ui wait 2000

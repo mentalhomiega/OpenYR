@@ -8,10 +8,10 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor lobby-mode 60
 ui wait 1000
-ui attr #switch-truce input checked
-ui click switch-truce
+ui attr #truce checked
+ui click truce
 ui wait 300
-ui attr #switch-truce input checked
+ui attr #truce checked
 ui shot skirmish-harvester-truce
 ui click ok
 ui wait 1000
@@ -26,8 +26,8 @@ ui waitfor abort
 ui click abort
 ui waitfor lobby-mode 120
 ui wait 1000
-ui attr #switch-truce input checked
-ui click switch-truce
+ui attr #truce checked
+ui click truce
 ui wait 300
 ui click ok
 ui wait 1000

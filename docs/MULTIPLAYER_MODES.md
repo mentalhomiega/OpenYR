@@ -187,7 +187,7 @@ What the mode changes in a match is its rules file and `AlliesAllowed=no`, both 
 
 ## Matches of more than eight players
 
-A skirmish takes one person and up to fifteen computer players. A LAN game takes up to 16 houses, people and computer players in any mix. A room of the built-in CnCNet lobby takes up to 16 too, with Add Seat and Remove Seat, but a room above eight players needs everyone in it on the host's build; the CnCNet client's own rooms stay at eight.
+A skirmish takes one person and up to fifteen computer players. A LAN game takes up to 16 houses, people and computer players in any mix. A room of the built-in CnCNet lobby takes up to 16 too, but a room above eight players needs everyone in it on the host's build; the CnCNet client's own rooms stay at eight.
 
 A map names its numbered start positions with the waypoints `0` to `7`. A map made for more players may say how many of its waypoints are starts with `StartWaypoints=` in `[Basic]`, from 1 to 16; it is 8 when the map says nothing. Waypoints past that count stay ordinary waypoints, because the maps that exist use them for scripts.
 

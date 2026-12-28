@@ -10,12 +10,14 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor lobby-mode 60
 ui wait 1000
+ui click options-open
+ui wait 500
 ui count .lock
 ui set lobby-mode 1
 ui wait 1000
 ui count .lock
-ui text #lobby-options .lock
-ui text #lobby-options .note
+ui text #options-list .lock
+ui text #options-list .note
 ui checked lobby-optionchk-no-refinery
 ui disabled lobby-optionchk-no-refinery
 ui hover lobby-optionchk-no-refinery
@@ -24,7 +26,8 @@ ui disabled lobby-optionchk-short
 ui set lobby-mode 0
 ui wait 1000
 ui count .lock
-ui hover headings
 ui hover lobby-optionchk-no-refinery
 ui text #lobbytip
+ui click options-done
+ui wait 500
 ui quit

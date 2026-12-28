@@ -9,13 +9,13 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
-ui samefont #color-pick .colour-name | #side
-ui text #player-head .head-color
-ui text #player-head .head-status
-ui text #players .item:nth-child(1) .cell-color
-ui text #players .item:nth-child(1) .cell-status
+ui samefont #swatch0 .colour-name | #side0
+ui text #headings .col-color
+ui text #headings .col-status
+ui text #seats .seat:nth-child(1) .col-color
+ui text #seats .seat:nth-child(1) .col-status
 ui shot columns
 ui click cancel
 ui wait 1200

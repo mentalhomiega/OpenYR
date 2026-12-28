@@ -22,10 +22,10 @@ ui wait 1000
 ui press Join
 ui wait 12000
 ui shot own-colour-guest
-ui text #players .item:nth-child(2) .cell-color
-ui text #color-pick .colour-name
-ui value side
-ui text #players .item:nth-child(2) .cell-side
+ui text #seats .seat:nth-child(2) .col-color
+ui text #swatch0 .colour-name
+ui value side0
+ui text #seats .seat:nth-child(2) .col-side
 ui press Leave room
 ui wait 2500
 ui quit

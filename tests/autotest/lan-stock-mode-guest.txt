@@ -17,7 +17,7 @@ ui waitfor accept 30
 ui wait 3000
 ui value lobby-mode
 ui text #mapname
-ui text #players
+ui text #seats
 ui shot lan-stock-mode-guest
 ui click accept
 10 allies #0

@@ -15,9 +15,9 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 3000
-ui attr #switch-allies input checked
-ui attr #switch-superweapons input checked
-ui attr #switch-buildoffally input checked
+ui attr #allies checked
+ui attr #superweapons checked
+ui attr #buildoffally checked
 ui shot lan-switches-guest
 ui click accept
 

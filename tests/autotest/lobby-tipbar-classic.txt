@@ -6,16 +6,24 @@ ui waitbutton Single Player 60
 ui press Single Player
 ui waitbutton Skirmish 60
 ui press Skirmish
-ui waitfor setting-units 60
+ui waitfor units 60
 ui wait 1000
 ui text #lobbytip
-ui hover setting-units
+ui click options-open
+ui wait 500
+ui hover units
 ui text #lobbytip
+ui click options-done
+ui wait 500
 ui hover pick
 ui text #lobbytip
 ui hover headings
 ui text #lobbytip
+ui click options-open
+ui wait 500
 ui focus credits
 ui text #lobbytip
 ui box lobbytip
+ui click options-done
+ui wait 500
 ui quit

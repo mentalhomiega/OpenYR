@@ -9,11 +9,11 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor color-pick 60
-ui waittext players|Guest2 240
+ui waitfor swatch0 60
+ui waittext seats|Guest2 240
 ui wait 3000
 ui stall 40000
 ui wait 4000
-ui count #players .item
+ui count #seats .seat
 ui shot lan-lost-host-host
 ui quit

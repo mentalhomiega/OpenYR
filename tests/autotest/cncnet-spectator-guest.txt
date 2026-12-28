@@ -14,14 +14,14 @@ ui choose Hosty's game
 ui wait 1000
 ui press Join
 ui wait 6000
-ui set team 2
+ui set team0 2
 ui wait 1500
 ui press Accept
 ui wait 3000
-ui text #players
+ui text #seats
 ui shot spectator-guest-room
 ui wait 110000
-ui text #players
+ui text #seats
 ui shot spectator-guest-after
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

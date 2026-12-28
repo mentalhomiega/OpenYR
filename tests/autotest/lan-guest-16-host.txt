@@ -12,21 +12,20 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 500
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
-ui click moreseats
 ui wait 800
-ui set aiplayers 11
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
 ui wait 70000
 ui shot host-guest-accepted
 ui click go

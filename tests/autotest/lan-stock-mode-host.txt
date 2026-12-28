@@ -12,18 +12,18 @@ ui waitfor new 60
 ui set handle Modey
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
 ui shot lan-stock-mode-battle
 ui set lobby-mode 7
 ui wait 500
-ui set aiplayers 1
+ui click addcomputer
 ui wait 500
 ui text #mapname
-ui attr #switch-allies input checked
-ui attr #switch-allies input disabled
+ui attr #allies checked
+ui attr #allies disabled
 ui wait 60000
-ui text #players
+ui text #seats
 ui shot lan-stock-mode-host
 ui click go
 ui wait 3000

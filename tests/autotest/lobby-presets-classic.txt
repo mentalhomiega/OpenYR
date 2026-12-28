@@ -11,7 +11,9 @@ ui press Skirmish
 ui waitfor presetsave 60
 ui wait 1000
 ui count #presetlist option
-ui set kind1 4
+ui click kind1
+ui set computer-level 2
+ui click computer-done
 ui set team1 2
 ui set credits 7000
 ui set presetname Hard duel
@@ -20,17 +22,19 @@ ui wait 800
 ui text #notice
 ui count #presetlist option
 ui value presetlist
-ui set kind1 2
+ui click kind1
+ui set computer-level 0
+ui click computer-done
 ui set team1 0
 ui set credits 3000
 ui wait 500
-ui value kind1
+ui text #kind1 .level
 ui value team1
 ui value credits
 ui shot lobby-presets-classic-before
 ui click presetload
 ui wait 1000
-ui value kind1
+ui text #kind1 .level
 ui value team1
 ui value credits
 ui shot lobby-presets-classic-after

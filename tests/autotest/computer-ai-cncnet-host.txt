@@ -2,7 +2,7 @@
 ; Improved, waits for computer-ai-cncnet-guest.txt to join and accept, and presses Start. Each copy plays the match in a child copy that
 ; runs computer-ai-cncnet-child.txt.
 ; Set up and run both copies as cncnet-room-stock-mode-host.txt describes, with these scripts and HostMap=XMP03T4.MAP.
-; Expected: the guest logs "AUTOTEST value computerai 1", and both children log "Computer AI: Improved" with their start state.
+; Expected: the guest logs the names Classic 1, Improved and Classic 2 of the host's room, and both children log "Computer AI: Classic, computer 2 Improved" with their start state.
 ; Manual: needs the local CnCNet stand-ins started by hand and a second copy of the build folder.
 ui waitfor backdrop
 ui wait 2000
@@ -17,12 +17,21 @@ ui wait 500
 ui press Host Game
 ui waitfor go 60
 ui wait 2000
-ui value computerai
-ui set aiplayers 1
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
 ui wait 500
-ui set computerai 1
+ui click kind2
+ui wait 500
+ui set computer-ai 1
+ui set computer-level 2
+ui wait 300
+ui click computer-done
+ui set team2 2
+ui wait 500
 ui wait 50000
-ui value computerai
+ui text #seats
+ui text #changelist
 ui shot computer-ai-cncnet-host
 ui click go
 ui wait 60000

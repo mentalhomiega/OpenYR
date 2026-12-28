@@ -18,38 +18,38 @@ ui wait 1000
 ui press Join
 ui waitfor accept 60
 ui wait 9000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
-ui set team 1
+ui set team0 1
 ui wait 300
-ui set team 2
+ui set team0 2
 ui wait 300
-ui set team 1
+ui set team0 1
 ui wait 300
-ui set team 2
+ui set team0 2
 ui wait 300
 ui pointer accept 0.5 0.5
 ui wait 50
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
 ui shot accept-asked
 ui wait 500
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
 ui wait 1000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
 ui wait 1500
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
 ui wait 3000
 ui wait 5000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled accept
 ui shot accept-confirmed

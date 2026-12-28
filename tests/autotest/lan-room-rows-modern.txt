@@ -8,14 +8,18 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
-ui samesize switch-fog switch-engineer
+ui click options-open
+ui wait 500
+ui samesize fog engineer
+ui click options-done
+ui wait 500
 ui samesize cancel go
-ui gap switch-engineer go 20
+ui gap changes go 4
 ui inside go reveal
 ui inside cancel reveal
-ui inside kick reveal
+ui inside remove reveal
 ui click cancel
 ui wait 1200
 ui quit

@@ -14,8 +14,8 @@ ui choose Hosty's Game
 ui wait 500
 ui press Join
 ui waitfor accept 30
-ui waittext players|Guest2 200
-ui waittext players|Guest3 200
+ui waittext seats|Guest2 200
+ui waittext seats|Guest3 200
 ui wait 3000
 ui pointer accept 0.5 0.5
 ui wait 5000

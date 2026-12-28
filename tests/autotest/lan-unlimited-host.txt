@@ -11,27 +11,27 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor latemorebox 60
+ui waitfor unlimited-spectators 60
 ui wait 1000
-ui attr #latemorebox disabled
-ui click latemorebox
+ui attr #unlimited-spectators disabled
+ui click unlimited-spectators
 ui wait 500
-ui attr #latemorebox checked
-ui click latewatchbox
+ui attr #unlimited-spectators checked
+ui click late-spectators
 ui wait 500
-ui attr #latemorebox disabled
-ui click latemorebox
+ui attr #unlimited-spectators disabled
+ui click unlimited-spectators
 ui wait 500
-ui attr #latemorebox checked
-ui click latewatchbox
+ui attr #unlimited-spectators checked
+ui click late-spectators
 ui wait 500
-ui attr #latemorebox checked
-ui click latewatchbox
+ui attr #unlimited-spectators checked
+ui click late-spectators
 ui wait 500
-ui attr #latemorebox checked
-ui waittext players|Guesty 200
+ui attr #unlimited-spectators checked
+ui waittext seats|Guesty 200
 ui wait 8000
-ui click latemorebox
+ui click unlimited-spectators
 ui wait 6000
 ui shot lan-unlimited-host
 ui wait 4000

@@ -8,7 +8,10 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor lobby-mode 60
 ui wait 1000
-ui set kind2 3
+ui click addcomputer
+ui click kind2
+ui set computer-level 1
+ui click computer-done
 ui wait 500
 ui set team0 1
 ui set team1 1

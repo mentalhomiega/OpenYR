@@ -8,11 +8,15 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1500
 ui box latewatch
-ui box lobby-options
+ui click options-open
+ui wait 500
+ui box options-list
 ui shot lan-room-options-classic-mo
+ui click options-done
+ui wait 500
 ui click cancel
 ui wait 1200
 ui quit

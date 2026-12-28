@@ -15,13 +15,12 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
-ui press Add Seat
 ui wait 500
-ui set team 1
+ui set team0 1
 ui wait 32000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui shot lan-one-team-not-accepted
@@ -29,16 +28,16 @@ ui wait 20000
 ui text #startnote
 ui disabled go
 ui shot lan-one-team-accepted
-ui set aiplayers 1
+ui click addcomputer
 ui wait 2000
 ui text #startnote
 ui disabled go
-ui set aiplayers 0
+ui click remove
 ui wait 2000
 ui text #startnote
 ui disabled go
 ui wait 20000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui click go

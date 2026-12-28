@@ -1,0 +1,62 @@
+; The computer window of the room screen, in the skirmish lobby. Three computer players are named after their AI, with a number only while the
+; AI is there more than once; the window changes one of them, and Copy To All the rest. Remove takes out the one picked.
+; Expected: the names Classic 1, Classic 2, Classic 3; then Classic 1, Improved, Classic 2; then Improved 1, Improved 2, Improved 3 with every
+; level Hard; then two rows after Remove. The names in the match are the ones of the lobby.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/room-computer-window.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor addcomputer 60
+ui wait 1500
+ui text #name1
+ui shot room-skirmish-start
+ui click addcomputer
+ui click addcomputer
+ui wait 500
+ui text #name1
+ui text #name2
+ui text #name3
+ui click kind2
+ui wait 600
+ui set computer-ai 1
+ui set computer-level 2
+ui wait 600
+ui text #computer-name
+ui inside computer-window reveal
+ui text #name1
+ui text #name2
+ui text #name3
+ui text #kind2 .level
+ui shot room-computer-window
+ui click computer-copy
+ui wait 400
+ui text #name1
+ui text #name3
+ui text #kind1 .level
+ui text #kind3 .level
+ui click computer-cover
+ui wait 400
+ui shown computer-window
+ui click kind1
+ui wait 400
+ui set computer-ai 0
+ui key escape
+ui wait 400
+ui shown computer-window
+ui click name2
+ui wait 400
+ui count #seats .seat.selected
+ui click remove
+ui wait 400
+ui count #seats .computer
+ui text #name1
+ui text #name2
+ui problems
+ui audit room
+ui click ok
+ui wait 1000
+10 houses
+10 computerai
+30 quit

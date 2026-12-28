@@ -38,12 +38,11 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
-ui set aiplayers 1
-ui waittext players|Guesty 240
+ui waittext seats|Guesty 240
 ui wait 12000
-ui text #players
+ui text #seats
 ui click go
 ui wait 3000
 900 log after game frame 900

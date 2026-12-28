@@ -13,12 +13,12 @@ ui waitfor new 60
 ui set handle Lhost
 ui wait 500
 ui click new
-ui waitfor latewatchbox 60
+ui waitfor late-spectators 60
 ui wait 1000
 ui shot lan-late-room-off
-ui click latewatchbox
+ui click late-spectators
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
 ui wait 3000
 ui shot lan-late-room-on
 ui click go

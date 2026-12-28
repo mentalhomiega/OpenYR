@@ -2,7 +2,7 @@
 ; so Start is off and the start note says so. A computer player is a second side; without it the note returns. The host then
 ; moves to team B and Start lights up again.
 ; Expected: "#startnote A match needs at least two sides that can fight; there is only one." with "disabled go 1", another note
-; with "disabled go 0" after AI Players is 1, the sides note again with "disabled go 1", then "disabled go 0" for team B.
+; with "disabled go 0" after a computer player is added, the sides note again with "disabled go 1", then "disabled go 0" for team B.
 ; Start the stand-in first, with the game's build id (the "[CnCNet] Room build id" line in its debug log):
 ;   python -I scripts/cncnet_irc_standin.py --port 16733 --bots 3 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --guest-team 0
 ; Run: scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/cncnet-room-one-team.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16733`nHostMap=XMP29U2.MAP`nNick=Hosty" -Filter "AUTOTEST (text|disabled)|Exception"
@@ -20,25 +20,24 @@ ui wait 500
 ui press Host Game
 ui waitfor go 60
 ui wait 4000
-ui press Add Seat
 ui wait 500
-ui set team 1
+ui set team0 1
 ui wait 15000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui shot cncnet-room-one-team
-ui set aiplayers 1
+ui click addcomputer
 ui wait 6000
 ui text #startnote
 ui disabled go
-ui set aiplayers 0
+ui click remove
 ui wait 6000
 ui text #startnote
 ui disabled go
-ui set team 2
+ui set team0 2
 ui wait 6000
-ui text #players
+ui text #seats
 ui text #startnote
 ui disabled go
 ui press Close room

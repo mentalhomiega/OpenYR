@@ -14,12 +14,12 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor latewatchbox 60
+ui waitfor late-spectators 60
 ui wait 1000
-ui click latewatchbox
-ui waittext players|Guesty 240
+ui click late-spectators
+ui waittext seats|Guesty 240
 ui wait 12000
-ui text #players
+ui text #seats
 ui shot second-room-one
 ui click go
 ui wait 3000
@@ -36,9 +36,9 @@ ui shot second-after-abort
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor latewatchbox 60
+ui waitfor late-spectators 60
 ui wait 1000
-ui set aiplayers 1
+ui click addcomputer
 ui wait 1500
 ui shot second-room-two
 ui click go

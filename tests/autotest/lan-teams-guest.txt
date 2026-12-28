@@ -15,14 +15,14 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 3000
-ui set team 1
+ui set team0 1
 ui wait 1500
-ui set start 1
+ui set start0 1
 ui wait 2000
-ui text #players
-ui set start 2
+ui text #seats
+ui set start0 2
 ui wait 2000
-ui text #players
+ui text #seats
 ui shot lan-teams-guest
 ui click accept
 

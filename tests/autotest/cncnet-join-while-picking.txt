@@ -15,13 +15,13 @@ ui set password test
 ui wait 500
 ui press Host Game
 ui waitfor go 60
-ui count #players .item
+ui count #seats .seat
 ui press Change Map
 ui wait 30000
 ui shot cncnet-join-while-picking
 ui key escape
 ui wait 300
-ui count #players .item
+ui count #seats .seat
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
 30 quit

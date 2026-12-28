@@ -11,7 +11,7 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
 ui click pick
 ui waitfor random 20
@@ -27,7 +27,7 @@ ui shot lan-random-map-picker
 ui click ok
 ui wait 4000
 ui text #mapname
-ui waittext players|Guesty 200
+ui waittext seats|Guesty 200
 ui wait 4000
 ui click pick
 ui waitfor random 20

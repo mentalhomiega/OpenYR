@@ -15,15 +15,15 @@ ui wait 800
 ui press Join
 ui waitfor accept 30
 ui wait 2000
-ui set team 1
+ui set team0 1
 ui wait 22000
 ui click accept
 ui wait 28000
-ui set team 2
+ui set team0 2
 ui wait 3000
 ui click accept
 ui wait 2000
-ui text #players
+ui text #seats
 
 300 log oneteam frame 300
 900 quit

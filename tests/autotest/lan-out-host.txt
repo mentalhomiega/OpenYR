@@ -10,9 +10,9 @@ ui press Local network (LAN)
 ui waitfor new 60
 ui wait 500
 ui click new
-ui waitfor color-pick 60
-ui waittext players|Guest2 200
-ui waittext players|Guest3 200
+ui waitfor swatch0 60
+ui waittext seats|Guest2 200
+ui waittext seats|Guest3 200
 ui wait 9000
 ui click go
 ui wait 2000

@@ -13,7 +13,7 @@ ui shot netlobby-start
 ui press Host Game
 ui wait 3000
 ui shot netgame-start
-ui click color-pick
+ui click swatch0
 ui wait 1500
 ui shot netgame-picker-open
 ui press Safe yellow

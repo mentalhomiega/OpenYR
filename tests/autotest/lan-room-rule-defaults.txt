@@ -9,13 +9,13 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor switch-short 60
+ui waitfor short 60
 ui wait 1500
-ui text #row-speed .trough
-ui attr #switch-short input checked
-ui attr #switch-redeploy input checked
-ui attr #switch-fog input checked
-ui attr #switch-engineer input checked
+ui text #value-speed
+ui attr #short checked
+ui attr #redeploy checked
+ui attr #fog checked
+ui attr #engineer checked
 ui click cancel
 ui wait 1200
 ui quit

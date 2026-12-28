@@ -23,12 +23,12 @@ ui press Host Game
 ui waitfor go 60
 ui wait 2000
 ui value lobby-mode
-ui click switch-bases
+ui click bases
 ui wait 500
 ui set lobby-mode 2
 ui wait 1500
-ui attr #switch-bases input checked
-ui attr #switch-bases input disabled
+ui attr #bases checked
+ui attr #bases disabled
 ui wait 50000
 ui shot room-stock-mode-host
 ui click go

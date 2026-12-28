@@ -14,15 +14,35 @@ ui wait 800
 ui key return
 ui wait 1500
 ui shot sk-1b-8map
-ui set kind1 2
-ui set kind2 3
-ui set kind3 4
+ui click kind1
+ui set computer-level 0
+ui click computer-done
+ui click addcomputer
+ui click kind2
+ui set computer-level 1
+ui click computer-done
+ui click addcomputer
+ui click kind3
+ui set computer-level 2
+ui click computer-done
 ui wait 800
 ui shot sk-2-four
-ui set kind4 2
-ui set kind5 3
-ui set kind6 4
-ui set kind7 2
+ui click addcomputer
+ui click kind4
+ui set computer-level 0
+ui click computer-done
+ui click addcomputer
+ui click kind5
+ui set computer-level 1
+ui click computer-done
+ui click addcomputer
+ui click kind6
+ui set computer-level 2
+ui click computer-done
+ui click addcomputer
+ui click kind7
+ui set computer-level 0
+ui click computer-done
 ui wait 800
 ui shot sk-3-eight
 ui click swatch0

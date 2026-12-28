@@ -30,7 +30,7 @@ ui click lobby-optionchk-crates
 ui wait 800
 ui set lobby-optioncmb-credits 2
 ui wait 800
-ui set team 1
+ui set team0 1
 ui wait 25000
 ui shot modes-host-room
 ui press Start

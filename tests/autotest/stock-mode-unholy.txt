@@ -8,12 +8,12 @@ ui waitbutton Skirmish 60
 ui press Skirmish
 ui waitfor lobby-mode 60
 ui wait 1000
-ui click switch-bases
+ui click bases
 ui wait 500
 ui set lobby-mode 2
 ui wait 1000
-ui attr #switch-bases input checked
-ui attr #switch-bases input disabled
+ui attr #bases checked
+ui attr #bases disabled
 ui text #mapname
 ui shot stock-mode-unholy
 ui click ok

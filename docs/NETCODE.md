@@ -391,7 +391,7 @@ The match size is the smaller of the rules [Maximums] Players (default 16) and t
 
 ### CnCNet rooms above eight players
 
-A room of the built-in lobby seats the map's numbered starts plus the seats the host added with Add Seat, up to 16, people and computer players together, with the same `Seat_Counts` as the LAN lobby. The host's added seats travel in the room options as `ExtraSeats` (absent when none), so every guest shows the same Add Seat count and the same open-ground note. The note is a line in the room's chat, since the CnCNet room has no free line under its players. The AI Players slider reaches `CnCNet_Max_AI_Players(seats)`: 6 up to 8 seats, as before, and the seats left after two people above that.
+A room of the built-in lobby seats the map's numbered starts plus the seats the host added, up to 16, people and computer players together, with the same `Seat_Counts` as the LAN lobby. The host's added seats travel in the room options as `ExtraSeats` (absent when none), so every guest shows the same open-ground note. Add Computer adds such a seat once the others are taken. The computer players reach `CnCNet_Max_AI_Players(seats)`: 6 up to 8 seats, as before, and the seats left after two people above that.
 
 What a room of 8 or fewer seats sends is unchanged: the same `OYRPLAYERS` and `OYRSTART` lines with the same queue keys, the same `+klnNs` mode with the limit 8, and a `GAME` listing as before. The `ExtraSeats` option is the one addition, and only once the host adds a seat.
 

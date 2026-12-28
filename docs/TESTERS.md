@@ -153,7 +153,7 @@ two they are and who has to update.
 ### Local network
 
 Choose Multiplayer > Local network (LAN). A match seats up to 16 players, computer players included.
-The host adds and removes seats with Add Seat and Remove Seat. Choose Spectator as your side to
+The host adds computer players with Add Computer, past the starts of the map as well. Choose Spectator as your side to
 watch. If someone has joined but not pressed Accept, the host's Start reads Force start. A match
 needs two sides: Start stays off while everyone is on one team and there is no computer player.
 

@@ -15,7 +15,7 @@ ui wait 1000
 ui press Join
 ui wait 8000
 ui value lobby-mode
-ui attr #switch-bases input checked
+ui attr #bases checked
 ui press Accept
 ui wait 3000
 ui shot room-stock-mode-guest

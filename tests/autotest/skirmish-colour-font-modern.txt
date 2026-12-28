@@ -6,6 +6,6 @@ ui press Single Player
 ui wait 1500
 ui press Skirmish
 ui wait 3000
-ui samefont .slot .colour-name | .slot select.side
-ui samefont .slot .colour-name | .slot select.start
+ui samefont .seat .colour-name | .seat .col-side select
+ui samefont .seat .colour-name | .seat .col-start select
 ui quit

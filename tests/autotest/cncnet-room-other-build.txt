@@ -18,7 +18,7 @@ ui press Join
 ui wait 12000
 ui text #startnote
 ui text #chat
-ui text #players .item:nth-child(2)
+ui text #seats .seat:nth-child(2)
 ui disabled accept
 ui shot cncnet-room-other-build
 ui press Leave room

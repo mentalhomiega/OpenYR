@@ -14,14 +14,13 @@ ui waitfor new 60
 ui set handle Hosty
 ui wait 500
 ui click new
-ui waitfor color-pick 60
+ui waitfor swatch0 60
 ui wait 1000
-ui press Add Seat
 ui wait 500
-ui set aiplayers 1
-ui set team 1
+ui click addcomputer
+ui set team0 1
 ui wait 500
-ui set start 1
+ui set start0 1
 ui wait 60000
 ui shot lan-teams-host
 ui click go

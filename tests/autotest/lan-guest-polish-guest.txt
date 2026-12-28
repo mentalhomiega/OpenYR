@@ -18,9 +18,11 @@ ui press Join
 ui waitfor accept 30
 ui wait 2500
 ui shot guest-3-room
-ui set aiplayers 3
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
 ui set speed 2
-ui click switch-bases
+ui click bases
 ui wait 800
 ui shot guest-4-tried-host-options
 ui press Accept

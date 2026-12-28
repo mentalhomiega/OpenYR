@@ -63,8 +63,9 @@ restart applies the same overlays. The choice is part of the session identity on
 
 ## The skirmish screen
 
-The lobby lists the declared modes in place of its sliders, apart from `MultiplayerOnly` modes, and the options as
-rows of the declared settings pattern (`code/ui/uisettingrows.*`, `ui/setting-rows.rml`) in place of its switches.
+The lobby lists the declared modes under Game Mode, apart from `MultiplayerOnly` modes. Its Game Options window shows the
+options as rows of the declared settings pattern (`code/ui/uisettingrows.*`, `ui/setting-rows.rml`) in place of the stock
+ones: drop-downs under Match, switches under Rules.
 A drop-down is the `CHOICE` row kind. A forced row is greyed and says "Set by <mode>" or "Set by the map" next to it,
 and its tip says the same. A `[RandomSelectors]` entry (`Any Soviets=3,4,5`) adds a name to each row's country list after Random that stands for the listed countries, counted from 0 in the list's order. A match picks one of them for the row when it starts, away from the game's random numbers, and the lobby remembers the name. The room and the LAN lobby list the same selectors after the countries (after Spectator in the room and the LAN lobby). Choosing one there settles on one of its countries at once, away from the game's random numbers, so the other players see that country; the box keeps showing the selector while that country is the player's own. The map picker lists the maps the mode offers: those whose `GameModes` name it, and the maps
 the list does not name when the mode is in `CustomMapModes`. Choosing a mode the shown map is not in moves the lobby
@@ -84,7 +85,8 @@ section, whose game speed drop-down and the like differ from the skirmish's. Its
 that lists every declared mode, `MultiplayerOnly` ones too, and sets the options as rows. A mode whose
 `HumanPlayersOnly` is true takes the AI players away. The map picker lists the maps the mode offers, and choosing a mode
 the shown map is not in moves the room to the first map on hand that the mode offers, as the skirmish lobby does. The
-declared options replace the room's own switches and the speed, units, tech and credits sliders; the AI sliders stay.
+declared options replace the room's own switches and the speed, units, tech and credits sliders; Extra Seats and the
+spectator options stay.
 A guest sees the host's mode and the rows greyed with "Set by the host". A co-op or challenge map fixes the room's seats too
 ([Co-op and challenge seats](#co-op-and-challenge-seats)).
 
@@ -283,7 +285,7 @@ The lobbies then show:
 A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team instead of one team of allies.
 
 The Gedo Edition's "Co-Op MO2Easy" and "Co-Op MO2Hard" write `HHumanPlayersOnly` in their sections; the client reads
-nothing from that key, so we do not either, and those modes leave the AI slider where the seats put it.
+nothing from that key, so we do not either, and those modes leave the computer players as they are.
 
 A LAN or CnCNet host with fewer people than the map's `MinPlayers` cannot start: Start is off and the note reads "This map needs 2 people.
 Computer players cannot take their place." Every Mental Omega co-op map has `MinPlayers=2`, and its challenge maps have 1. The
