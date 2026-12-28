@@ -494,6 +494,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		// The host's own computer players, given back after a map that seats its own.
 		int OwnAIPlayers;
 		DiffType OwnAIDifficulty;
+		ComputerAIType OwnComputerAI;
 		// The map, mode and fixed seats the room's limits were last made from.
 		std::string SeatLayout;
 		std::string ClosedReason;
@@ -517,7 +518,8 @@ CnCNetRoomServiceClass::CnCNetRoomServiceClass(CnCNetSessionClass & session, CnC
 	TheRoom(std::move(room)),
 	Setup(setup),
 	OwnAIPlayers(Session.Options.AIPlayers),
-	OwnAIDifficulty(Session.Options.AIDifficulty)
+	OwnAIDifficulty(Session.Options.AIDifficulty),
+	OwnComputerAI(Session.Options.ComputerAI)
 {
 	NextBroadcast = CnCNet_Clock() + CNCNET_GAME_BROADCAST_FIRST * 1000ull;
 	// What is left from before this room, such as an earlier lost connection, is not about it.
@@ -680,6 +682,9 @@ std::map<std::string, std::string> Session_Options(void)
 		{CNCNET_OPTION_TECH_LEVEL, std::to_string(BuildLevel)},
 		{CNCNET_OPTION_CREDITS, std::to_string(options.Credits)},
 	};
+	if (options.ComputerAI != ComputerAIType::CLASSIC) {
+		values[CNCNET_OPTION_COMPUTER_AI] = std::to_string(static_cast<int>(options.ComputerAI));
+	}
 	if (Session.ExtraSeats > 0) {
 		values[CNCNET_OPTION_EXTRA_SEATS] = std::to_string(Session.ExtraSeats);
 	}
@@ -726,6 +731,7 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	Session.ExtraSeats = CnCNet_Option_Number(values, CNCNET_OPTION_EXTRA_SEATS, 0, 0, MAX_MATCH_HOUSES);
 	options.AIPlayers = CnCNet_Option_Number(values, CNCNET_OPTION_AI_PLAYERS, options.AIPlayers, 0, CNCNET_MAX_AI_PLAYERS);
 	options.AIDifficulty = static_cast<DiffType>(CnCNet_Option_Number(values, CNCNET_OPTION_AI_DIFFICULTY, options.AIDifficulty, 0, CNCNET_MAX_AI_DIFFICULTY));
+	options.ComputerAI = CnCNet_Computer_AI(values);
 	options.UnitCount = CnCNet_Option_Number(values, CNCNET_OPTION_UNIT_COUNT, options.UnitCount, CNCNET_MIN_UNIT_COUNT, CNCNET_MAX_UNIT_COUNT);
 	BuildLevel = CnCNet_Option_Number(values, CNCNET_OPTION_TECH_LEVEL, BuildLevel, CNCNET_MIN_TECH_LEVEL, MPLAYER_BUILD_LEVEL_MAX);
 	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Rule->MPMaxMoney));
@@ -1422,6 +1428,7 @@ void CnCNetRoomServiceClass::Change_Setup(std::function<void(void)> const & chan
 	if (!was_fixed) {
 		OwnAIPlayers = Session.Options.AIPlayers;
 		OwnAIDifficulty = Session.Options.AIDifficulty;
+		OwnComputerAI = Session.Options.ComputerAI;
 	}
 	change();
 	if (was_fixed && !Room_Layout().Coop) {
@@ -1437,6 +1444,7 @@ void CnCNetRoomServiceClass::Restore_Own_Computers(void)
 	int const mode = Lobby_Mode_Of(Lobby_Choice());
 	Session.Options.AIPlayers = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly ? 0 : OwnAIPlayers;
 	Session.Options.AIDifficulty = OwnAIDifficulty;
+	Session.Options.ComputerAI = OwnComputerAI;
 }
 
 

@@ -229,6 +229,7 @@ void PumpGameopts(bool force, bool now)
 	static bool _last_crap_engineers = false;
 	static bool _last_super_weapons = false;
 	static bool _last_build_off_ally = false;
+	static ComputerAIType _last_computer_ai = ComputerAIType::CLASSIC;
 
 	static char _last_scenario_description[DESCRIP_MAX];
 	static std::string _last_scenario_file_name;
@@ -279,6 +280,7 @@ void PumpGameopts(bool force, bool now)
 		if (_last_crap_engineers != Session.Options.CrapEngineers) do_pump = true;
 		if (_last_super_weapons != Session.Options.SWAllowed) do_pump = true;
 		if (_last_build_off_ally != Session.Options.BuildOffAlly) do_pump = true;
+		if (_last_computer_ai != Session.Options.ComputerAI) do_pump = true;
 		if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_pump = true;
 		if (_last_allies_allowed != Session.Options.AlliesAllowed) do_pump = true;
 		if (_last_harvester_truce != Session.Options.HarvTruce) do_pump = true;
@@ -313,6 +315,7 @@ void PumpGameopts(bool force, bool now)
 			_last_crap_engineers = Session.Options.CrapEngineers;
 			_last_super_weapons = Session.Options.SWAllowed;
 			_last_build_off_ally = Session.Options.BuildOffAlly;
+			_last_computer_ai = Session.Options.ComputerAI;
 			_last_allies_allowed = Session.Options.AlliesAllowed;
 			_last_harvester_truce = Session.Options.HarvTruce;
 			_last_capture_the_flag = Session.Options.CTF;
@@ -329,7 +332,7 @@ void PumpGameopts(bool force, bool now)
 			Net2EncodeGameopt(buffer, sizeof(buffer));
 
 			SendPublicGameopts(buffer);
-			SendPublicGameopts(Net2Spectators_Allowed() ? "S1" : "S0");
+			SendPublicGameopts(NetGlobal::Room_Switch_Text(Net2Spectators_Allowed(), Session.Options.ComputerAI).c_str());
 			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Choice()).c_str());
 			Lan_Lobby_Send();
 		}
@@ -451,7 +454,14 @@ bool DecodePubGameopt(char * options, char * name)
 	}
 
 	if (token[0] == 'S') {
-		Net2Take_Spectators(atol(&token[1]) != 0);
+		bool spectators = false;
+		ComputerAIType ai = ComputerAIType::CLASSIC;
+		NetGlobal::Read_Room_Switch_Text(token, spectators, ai);
+		Net2Take_Spectators(spectators);
+		if (Session.Options.ComputerAI != ai) {
+			Session.Options.ComputerAI = ai;
+			Take_Back_Accept();
+		}
 		free(string);
 		return(false);
 	}

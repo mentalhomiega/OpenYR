@@ -136,6 +136,7 @@ bool UI_Net_Apply_Slider(UINetSlider which, int value)
 		case UI_NET_SPEED: Session.Options.GameSpeed = OptionsClass::Speed_From_Slider(value); break;
 		case UI_NET_AI_PLAYERS: Session.Options.AIPlayers = value; break;
 		case UI_NET_AI_LEVEL: Session.Options.AIDifficulty = (DiffType)value; break;
+		case UI_NET_COMPUTER_AI: Session.Options.ComputerAI = Computer_AI_From_Number(value); break;
 		case UI_NET_UNITS: Session.Options.UnitCount = value; break;
 		case UI_NET_TECH: BuildLevel = value; break;
 		case UI_NET_CREDITS: Session.Options.Credits = value; break;
@@ -286,6 +287,7 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 	state.AIPlayers = options.AIPlayers;
 	state.AIPlayersMax = ai_players_max;
 	state.AILevel = options.AIDifficulty;
+	state.ComputerAI = static_cast<int>(options.ComputerAI);
 	state.UnitCountMin = 1;
 	state.UnitCountMax = 10;
 	state.UnitCount = options.UnitCount;

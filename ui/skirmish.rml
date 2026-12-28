@@ -61,6 +61,11 @@
 				<button id="moreseats" class="seatbutton" data-if="rows < 16" desc="Adds a seat, for a match of more players than the map has numbered starts. The extra players start on open ground." data-event-click="queue('moreseats')">Add Seat</button>
 				<button id="fewerseats" class="seatbutton" data-if="extrarows > 0" desc="Takes the last added seat away." data-event-click="queue('fewerseats')">Remove Seat</button>
 				<span id="startnote">{{startnote}}</span>
+				<span class="caption" id="cap-computerai">Computer AI<span class="colon">:</span></span>
+				<select id="computerai" data-attrif-disabled="ailocked" desc="How the computer players think. Improved ones defend against aircraft and answer what their enemies own." data-event-change="queue('computerai', ev.value)">
+					<option value="0" data-attrif-selected="computerai == 0 || ailocked">Classic</option>
+					<option value="1" data-attrif-selected="computerai == 1 && !ailocked">Improved</option>
+				</select>
 			</div>
 			<div id="presetbar" data-if="presetson">
 				<span class="caption" id="presetcap">Presets<span class="colon">:</span></span>

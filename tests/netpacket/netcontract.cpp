@@ -1242,6 +1242,20 @@ void Test_Gameopt_Text(void)
 	Check_Text("1,2,3,0,0,1,0,1,0,1,0,7,6,2,1,0,0,6,1,0,Desc,0,1000,SCU01EA.MAP,ABCDEF:Alpha,1,2,-1,16,",
 		NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat with a start past the last one is refused");
 	Check_Text("A1", NetGlobal::DecodeError::NONE, "an accept status is passed to its own handler");
+	auto const switches = [](char const * text) {
+		std::pair<bool, ComputerAIType> read{false, ComputerAIType::IMPROVED};
+		NetGlobal::Read_Room_Switch_Text(text, read.first, read.second);
+		return(read);
+	};
+	std::string const improved = NetGlobal::Room_Switch_Text(true, ComputerAIType::IMPROVED);
+	Check(NetGlobal::Room_Switch_Text(true, ComputerAIType::CLASSIC) == "S1" && NetGlobal::Room_Switch_Text(false, ComputerAIType::CLASSIC) == "S0",
+		"a room with the Classic Computer AI sends the text it always has");
+	Check(improved == "S1,1" && std::atol(&improved[1]) == 1, "an older build reads the spectator switch in front of the Computer AI");
+	Check_Text(improved.c_str(), NetGlobal::DecodeError::NONE, "the switches with a Computer AI are understood");
+	Check(switches(improved.c_str()) == std::pair(true, ComputerAIType::IMPROVED) && switches("S0,1") == std::pair(false, ComputerAIType::IMPROVED),
+		"both switches reach the guests");
+	Check(switches("S1") == std::pair(true, ComputerAIType::CLASSIC) && switches("S1,7,x") == std::pair(true, ComputerAIType::CLASSIC),
+		"a host that does not say, or names a later Computer AI, gives Classic");
 	Check_Text("W0", NetGlobal::DecodeError::NONE, "a host without late spectators is understood");
 	Check_Text(NetGlobal::Late_Spectator_Text({true, false, 180}), NetGlobal::DecodeError::NONE, "and so is one with them");
 	for (char const * text : {"W", "W1", "W1,", "W2", "W1,-5", "W1,3601", "W1,99999999999999999999", "W1,5x", "W0,5", "W1, 5", "W1,3601,1", "W1,,1"}) {

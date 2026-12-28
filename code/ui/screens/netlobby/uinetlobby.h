@@ -66,6 +66,7 @@ enum UINetSlider
 	UI_NET_SPEED,
 	UI_NET_AI_PLAYERS,
 	UI_NET_AI_LEVEL,
+	UI_NET_COMPUTER_AI,
 	UI_NET_UNITS,
 	UI_NET_TECH,
 	UI_NET_CREDITS
@@ -229,6 +230,8 @@ struct UINetLobbyState
 	bool CanRemoveSeat = false;
 	std::string SeatNote;
 	int AILevel = 0;
+	/// How the computer players think (computerai.h).
+	int ComputerAI = 0;
 	/// The mode sets the Bases or the Allies allowed switch.
 	bool BasesLocked = false;
 	bool AlliesLocked = false;

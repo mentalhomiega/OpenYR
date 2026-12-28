@@ -90,7 +90,24 @@
 
 #startnote
 {
+	flex: 1;
+	min-width: 0;
+	max-height: 26dp;
+	overflow: hidden;
 	color: #ffcc66;
+}
+
+#cap-computerai
+{
+	flex: none;
+	margin: 0 6dp;
+}
+
+#computerai
+{
+	flex: none;
+	width: 104dp;
+	margin: 0;
 }
 
 #headings, .slot

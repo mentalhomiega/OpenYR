@@ -10,11 +10,13 @@
 
 #pragma once
 
+#include "computerai.h"
 #include "house.hh"
 #include "playerlimits.h"
 #include "nettiming.h"
 
 #include <array>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -124,6 +126,8 @@ class SpawnerConfigClass
 		int UnitCount = 0;
 		int AIPlayers = 0;
 		int AIDifficulty = 1;
+		// Unset when the file does not say, which plays Classic. A lobby choice that does not say leaves the lobby's own setting.
+		std::optional<ComputerAIType> ComputerAI;
 		bool AlliesAllowed = false;
 		// The MPModesMD.ini index of the multiplayer mode the match plays; 1 is Battle.
 		int GameMode = 1;

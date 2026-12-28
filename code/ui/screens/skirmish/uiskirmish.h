@@ -153,6 +153,8 @@ struct UISkirmishState
 	bool SuperWeapons = true;
 	bool HarvesterTruce = false;
 	bool BuildOffAlly = false;
+	/// How the computer players think (computerai.h). A layout that seats its own plays Classic.
+	int ComputerAI = 0;
 
 	int UnitCount = 0;
 	int UnitCountMin = 0;

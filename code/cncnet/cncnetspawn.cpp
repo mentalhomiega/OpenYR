@@ -356,6 +356,9 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	line("GameSpeed", Number_Option(options, CNCNET_OPTION_GAME_SPEED, 0, 0, CNCNET_MAX_GAME_SPEED));
 	line("AIPlayers", Number_Option(options, CNCNET_OPTION_AI_PLAYERS, 0, 0, CNCNET_MAX_AI_PLAYERS));
 	line("AIDifficulty", Number_Option(options, CNCNET_OPTION_AI_DIFFICULTY, 1, 0, CNCNET_MAX_AI_DIFFICULTY));
+	if (ComputerAIType const ai = CnCNet_Computer_AI(options); ai != ComputerAIType::CLASSIC) {
+		line("ComputerAI", Computer_AI_Name(ai));
+	}
 	line("Bases", Yes_No(options, CNCNET_OPTION_BASES, true));
 	line("ShortGame", Yes_No(options, CNCNET_OPTION_SHORT_GAME, false));
 	line("Crates", Yes_No(options, CNCNET_OPTION_CRATES, false));

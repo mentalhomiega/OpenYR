@@ -475,6 +475,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `killcounts` | writes, for each house with a kill, the units and buildings it has killed of each other house, by the houses' numbers |
 | `houseobjects <house>` | writes the units, infantry, aircraft and buildings the house owns outside limbo, its objects in limbo, the objects it originally owns, and the living vehicles it owns |
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
+| `computerai [Classic\|Improved]` | sets how the computer players think on this copy, and writes the setting in force |
 | `matchoptions` | writes the match options the session holds: credits, unit count, tech level, game speed, bases, crates, short game, MCV redeploy, build off ally, allies allowed, superweapons, fog of war, bridge destruction and the engineer option |
 | `statics` | writes how many sounds that Play Sound Effect At started are still going |
 | `garrisons` | writes every structure that can be garrisoned |

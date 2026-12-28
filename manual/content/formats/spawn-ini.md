@@ -119,11 +119,14 @@ These `[Settings]` keys set the rules of a skirmish or a game against other mach
 | `CoachMode` | `yes` or `no` | `no` |
 | `AutoSurrender` | `yes` or `no` | `yes` |
 | `BuildOffAlly` | `yes` or `no` | `no` |
+| `ComputerAI` | `Classic` or `Improved` | `Classic` |
 | `AttackNeutralUnits` | `yes` or `no` | `no` |
 | `ScrapMetal` | `yes` or `no` | `no` |
 | `PlayMoviesInMultiplayer` | `yes` or `no` | `no` |
 
 A computer player plays at the slot opposite `AIDifficulty`, as [Difficulty settings](/systems/difficulty/#from-the-setting-to-a-slot) describes, unless its seat sets its own difficulty under [Who is playing](#who-is-playing).
+
+`ComputerAI` sets how the computer players think, as the Computer AI option of the lobbies does; [the Computer AI option](/systems/ai-base-building/#the-computer-ai-option) covers what `Improved` changes. Any other word plays `Classic`. A file that leaves the key out plays the value of [`ComputerAI`](/keys/computerai/) in the rules, and a campaign mission always plays `Classic`.
 
 `Firestorm=yes` plays the expansion only when it is installed, which takes a file named by `RulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/). Without one, the game is played as the base game whatever `Firestorm` says.
 

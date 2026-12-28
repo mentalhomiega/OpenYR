@@ -56,6 +56,8 @@ With every row after the first set to Open or Closed, the person plays alone. No
 
 Each computer player plays at the difficulty its row names. Hard AI gives the house the `[Easy]` section of the rules, Medium AI `[Normal]` and Easy AI `[Difficult]`, which are the [slots](/systems/difficulty/#from-the-setting-to-a-slot) a computer house reads at the Hard, Medium and Easy settings. The person plays at the middle slot.
 
+The Computer AI option under the player list sets how every computer player thinks: Classic plays the original computer player, and Improved plays it [with its blind spots fixed](/systems/ai-base-building/#the-computer-ai-option). A co-op map plays Classic.
+
 ## What the game remembers
 
 Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish]` in `RA2MD.INI`:
@@ -63,13 +65,13 @@ Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish
 - `Map` holds the file name of the chosen map.
 - `Slot1` to `Slot16` hold the rows. Each value holds six numbers separated by commas: the choice for the seat (0 Open, 1 Closed, 2 Easy AI, 3 Medium AI, 4 Hard AI), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, and the free color, which is `0` for the lobby color.
 - `ExtraSeats` holds the number of seats added past the map's start positions. A setup saved without it gets as many added seats as reach its last computer player.
-- `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`.
+- `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`, and `ComputerAI` holds the Computer AI option, `0` for Classic and `1` for Improved.
 
 The screen reads these keys each time it opens. The setup therefore comes back after a game started from the screen ends, after a cancel, and after the game is closed and started again. A switch or number the file lacks leaves that setting at the rules' value.
 
 The remembered map is used only while its file is on hand; otherwise the first map that is on hand takes its place. A map with fewer start positions than the saved players keeps the rows it can seat, and the rows past its last start position stay in the file. A country or start that the lists no longer hold becomes Random. A kind past the end of the list is held at the last kind.
 
-Until the screen has written its options, Fog Of War, Re-Deployable MCV, Multi Engineer, Superweapons, Build Off Ally, Short Game and Game Speed show the values of the `[MultiplayerDialogSettings]` section in the rules, as [multiplayer rules](/formats/multiplayer-rules/) describes.
+Until the screen has written its options, Fog Of War, Re-Deployable MCV, Multi Engineer, Superweapons, Build Off Ally, Short Game, Game Speed and Computer AI show the values of the `[MultiplayerDialogSettings]` section in the rules, as [multiplayer rules](/formats/multiplayer-rules/) describes.
 
 The first row's name, country and color are the multiplayer preferences kept under [`Handle`](/keys/handle/), [`Side`](/keys/side/) and [`Color`](/keys/color/), which the network lobby shares.
 

@@ -93,6 +93,7 @@ struct SkirmishMemory
 	int MultiEngineer = -1;
 	int SuperWeapons = -1;
 	int BuildOffAlly = -1;
+	int ComputerAI = -1;
 	int HarvesterTruce = -1;
 
 	// The rows added past the map's numbered starts.
@@ -253,6 +254,9 @@ static SkirmishOption const SKIRMISH_OPTIONS[] = {
 	{ "BuildOffAlly", &SkirmishMemory::BuildOffAlly,
 		[](UISkirmishState const & state) { return state.BuildOffAlly ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.BuildOffAlly = saved != 0; } },
+	{ "ComputerAI", &SkirmishMemory::ComputerAI,
+		[](UISkirmishState const & state) { return state.ComputerAI; },
+		[](UISkirmishState & state, int saved) { state.ComputerAI = static_cast<int>(Computer_AI_From_Number(saved)); } },
 	{ "HarvesterTruce", &SkirmishMemory::HarvesterTruce,
 		[](UISkirmishState const & state) { return state.HarvesterTruce ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.HarvesterTruce = saved != 0; } },
@@ -479,6 +483,7 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
 	Session.Options.SWAllowed = state.SuperWeapons;
 	Session.Options.BuildOffAlly = state.BuildOffAlly;
+	Session.Options.ComputerAI = state.Layout.Coop ? ComputerAIType::CLASSIC : Computer_AI_From_Number(state.ComputerAI);
 
 	// A declared lobby's options replace the screen's own, as the launch file the client writes would.
 	Session.Options.LobbyChoice.clear();
@@ -1028,6 +1033,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
 	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
 	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
+	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI);
 }
 
 

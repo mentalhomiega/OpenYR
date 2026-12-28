@@ -1221,6 +1221,9 @@ body.netgame #settings input[type='range'] { margin: 3dp 0 0 8dp; width: 128dp; 
 /* Drawn over the panel: behind it the value was too dim to read. */
 body.netgame #settings .trough { margin: 3dp 0 0 -1dp; width: 62dp; height: 22dp; border-bottom: 1dp var(--t-edge-dim, #4d3d6b); line-height: 20dp; z-index: 0; }
 body.netgame #settings .trough-edge { display: none; }
+body.netgame #settings > #row-computerai { left: auto; top: auto; width: 100%; }
+body.netgame #settings > #row-computerai > .caption { width: 104dp; }
+body.netgame #computerai { width: 190dp; height: 26dp; margin: 0 0 0 8dp; }
 
 body.netgame #switches > label
 {
@@ -1242,8 +1245,8 @@ body.netgame #lobby > * { position: relative; left: auto; top: auto; }
 body.netgame #cap-mode { display: inline-block; width: 90dp; height: var(--row-form); line-height: var(--row-form); text-align: left; }
 body.netgame #lobby-mode { display: inline-block; width: 262dp; height: var(--row-form); margin: 0; }
 body.netgame.stockmodes #lobby { margin-top: var(--gap-2); }
-body.netgame.stockmodes #map { height: 106dp; }
-body.netgame.stockmodes #preview { height: 105dp; }
+body.netgame.stockmodes #map { height: 92dp; }
+body.netgame.stockmodes #preview { height: 91dp; }
 body.netgame #lobby-options
 {
 	width: 364dp;

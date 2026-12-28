@@ -51,12 +51,12 @@ class SaveVersionInfo
 		 * change to what a save holds, such as a member added to a Serialize or a saved array
 		 * resized; a build refuses a save of a revision it does not read before reading its state.
 		 */
-		static constexpr int REVISION = 190;
+		static constexpr int REVISION = 191;
 
-		// Whether this build loads a save of the revision: its own, and 189, which differs in how many houses the kill
-		// counts cover (Serialize_House_Counts) and holds none of the rule data that RulesClass::Serialize reads from 190
-		// on. Another raise of REVISION ends that unless this says otherwise.
-		static constexpr bool Reads_Revision(int revision) {return(revision == REVISION || (REVISION == 190 && revision == 189));}
+		// Whether this build loads a save of the revision: its own; 190, which holds no Computer AI setting; and 189, which
+		// also differs in how many houses the kill counts cover (Serialize_House_Counts) and holds none of the rule data
+		// that RulesClass::Serialize reads from 190 on. Another raise of REVISION ends that unless this says otherwise.
+		static constexpr bool Reads_Revision(int revision) {return(revision == REVISION || (REVISION == 191 && (revision == 190 || revision == 189)));}
 
 		SaveVersionInfo(void);
 

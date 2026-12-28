@@ -10489,6 +10489,14 @@ static void Shortgame_Step(StepType const & step)
 }
 
 
+// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the setting in force.
+static void Computerai_Step(StepType const & step)
+{
+	Session.Options.ComputerAI = Computer_AI_From_Name(step.Argument, Session.Options.ComputerAI);
+	DebugString("AUTOTEST computerai %s frame %d\n", Computer_AI_Name(Session.Options.ComputerAI), Frame);
+}
+
+
 // matchoptions: the match options the session holds, as a lobby or a launch file set them.
 static void Matchoptions_Step(StepType const &)
 {
@@ -12966,6 +12974,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"defeat", Defeat_Step},
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
+		{"computerai", Computerai_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
 		{"replayskip", Replayskip_Step},

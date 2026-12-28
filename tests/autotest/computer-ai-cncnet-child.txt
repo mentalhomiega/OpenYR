@@ -1,0 +1,3 @@
+; The match a computer-ai-cncnet-host.txt test starts in its child copy.
+300 log frame 300
+900 quit

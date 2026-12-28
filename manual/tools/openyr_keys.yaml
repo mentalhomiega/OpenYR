@@ -19,6 +19,7 @@ records:
   added-usecameosortorder: OpenYR
   added-stockartfixes: OpenYR
   effects-over-buildings: OpenYR
+  computer-ai-option: OpenYR
   added-rmgvegetationmaptype: OpenYR
   animation-fires-key: OpenYR
   added-barrelanimzadjust: OpenYR
@@ -288,6 +289,7 @@ spawn_ini: |
   Settings | CoachMode | no | the-options-every-house-plays-under | Decides what a defeated player keeps.
   Settings | AutoSurrender | yes | the-options-every-house-plays-under | `yes` destroys the base of a player who leaves; `no` hands it to the computer.
   Settings | BuildOffAlly | no | the-options-every-house-plays-under | `yes` lets a player place buildings next to an ally's buildings whose type allows it.
+  Settings | ComputerAI | Classic | the-options-every-house-plays-under | How the computer players think: `Classic` or `Improved`.
   Settings | AttackNeutralUnits | no | the-options-every-house-plays-under | `yes` lets a target scan consider a neutral house.
   Settings | ScrapMetal | no | the-options-every-house-plays-under | `yes` makes a wreck play its `ScrapExplosion` animations instead of `Explosion`.
   Settings | PlayMoviesInMultiplayer | no | the-options-every-house-plays-under | `yes` plays the scenario's movies in a skirmish or a game against other machines.

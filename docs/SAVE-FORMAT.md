@@ -153,10 +153,11 @@ does not read (`SaveVersionInfo::Reads_Revision`) before it reads the content.
 The load dialog lists such a save when its internal version matches, marked as
 incompatible, and refuses to load it.
 
-A build reads its own revision. Revision 190 reads 189 as well, which held a
-house's kill counts for the first twenty houses only; the class that changed
-asks `SaveStreamClass::Revision` and reads the old layout. A further raise of
-`REVISION` stops reading 189 unless `Reads_Revision` says otherwise.
+A build reads its own revision. Revision 191 reads 190 as well, which held no
+Computer AI setting, and 189, which held a house's kill counts for the first
+twenty houses only; the class that changed asks `SaveStreamClass::Revision` and
+reads the old layout. A further raise of `REVISION` stops reading both unless
+`Reads_Revision` says otherwise.
 
 The format version moves only when the layout in this document changes, the
 internal version moves with every release, and the save revision moves with
@@ -216,7 +217,7 @@ write above each limit that leaves the earlier save in place. It reads no game
 data.
 
 `tests/saverevision` builds `code/savever.cpp` with the file code and checks
-that a save stamped with `REVISION` or 189 reads back as readable, from the
+that a save stamped with `REVISION`, 190 or 189 reads back as readable, from the
 field table and from a file on disk, and that a save without the field, with
 any other revision, or with the field stored as text is not. It reads no game
 data either.

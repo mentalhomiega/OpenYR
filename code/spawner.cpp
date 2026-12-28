@@ -254,6 +254,7 @@ static void Spawner_Bind_Match_Options(SpawnerConfigClass const & config)
 	Session.Options.AttackNeutralUnits = config.AttackNeutralUnits;
 	Session.Options.ScrapMetal = config.ScrapMetal;
 	Session.Options.ParallelPaths = config.ParallelPaths;
+	Session.Options.ComputerAI = config.ComputerAI.value_or(ComputerAIType::CLASSIC);
 
 	// AutoSurrender=no hands a departing player's base to the computer.
 	Session.Options.AITakeover = !config.AutoSurrender;
@@ -650,7 +651,9 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 {
 	SpawnerConfigClass const config = Lobby_Launch_Config(choice, map, network);
 	Spawner_Log_Unread(config);
+	ComputerAIType const ai = config.ComputerAI.value_or(Session.Options.ComputerAI);
 	Spawner_Bind_Match_Options(config);
+	Session.Options.ComputerAI = ai;
 	Options.GameSpeed = config.GameSpeed;
 
 	bool found = false;
@@ -730,6 +733,9 @@ std::string Spawner_Describe_Session(void)
 	config.MultiEngineer = Session.Options.CrapEngineers;
 	config.UnitCount = Session.Options.UnitCount;
 	config.AIDifficulty = (int)Session.Options.AIDifficulty;
+	if (Session.Options.ComputerAI != ComputerAIType::CLASSIC) {
+		config.ComputerAI = Session.Options.ComputerAI;
+	}
 	config.AlliesAllowed = Session.Options.AlliesAllowed;
 	config.HarvesterTruce = Session.Options.HarvTruce;
 	config.FogOfWar = Session.Options.FogOfWar;

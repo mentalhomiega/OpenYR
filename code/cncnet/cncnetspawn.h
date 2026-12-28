@@ -14,6 +14,7 @@
 #pragma once
 
 #include "cncnet/cncnetroom.h"
+#include "computerai.h"
 #include "nettiming.h"
 
 #include <cstdint>
@@ -44,6 +45,8 @@ inline constexpr char const * CNCNET_OPTION_AI_DIFFICULTY = "AIDifficulty";
 inline constexpr char const * CNCNET_OPTION_UNIT_COUNT = "UnitCount";
 inline constexpr char const * CNCNET_OPTION_TECH_LEVEL = "TechLevel";
 inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
+// The number of the Computer AI setting (computerai.h); absent for Classic, so such a room sends the text it always has.
+inline constexpr char const * CNCNET_OPTION_COMPUTER_AI = "ComputerAI";
 // The seats the host added past the map's numbered starts; absent when none, so a room that adds none sends the text it always has.
 inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
 // 0 when the host keeps spectators out of the room; absent (the text a room always had) allows them.
@@ -59,6 +62,13 @@ inline constexpr char const * CNCNET_OPTION_LOBBY_SIGNATURE = "LobbySig";
 
 // The longest player name a start message may hold, in bytes: the most the game keeps of a name.
 inline constexpr std::size_t CNCNET_MAX_SEAT_NAME = 63;
+
+
+// The Computer AI setting of the room's options. Classic without one, and for a number this build does not know.
+inline ComputerAIType CnCNet_Computer_AI(std::map<std::string, std::string> const & options)
+{
+	return(Computer_AI_From_Number(CnCNet_Option_Number(options, CNCNET_OPTION_COMPUTER_AI, 0, 0, COMPUTER_AI_COUNT)));
+}
 
 
 // What a mod's declared lobby adds to a match: the launch keys the host's choice writes for the map, which replace the

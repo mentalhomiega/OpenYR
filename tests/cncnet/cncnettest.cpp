@@ -1655,6 +1655,9 @@ void Test_Spawn(void)
 	Check(Has(ini, "[Tunnel]\nIp=127.0.0.1\nPort=40000\n"), "spawn: tunnel section names the local bridge");
 	Check(Has(ini, "SuperWeapons=yes\n") && Has(ini, "BuildOffAlly=no\n"), "spawn: a room without the two switches writes the defaults");
 	std::string const switched = CnCNet_Spawn_Ini(teams, {{"Map", "lake.map"}, {"SuperWeapons", "0"}, {"BuildOffAlly", "1"}}, "GUEST", 40000, rules);
+	Check(!Has(ini, "ComputerAI") && !Has(CnCNet_Spawn_Ini(teams, {{"ComputerAI", "9"}}, "GUEST", 40000, rules), "ComputerAI"),
+		"spawn: a room without the Computer AI option, or with one this build does not know, writes none");
+	Check(Has(CnCNet_Spawn_Ini(teams, {{"ComputerAI", "1"}}, "GUEST", 40000, rules), "ComputerAI=Improved\n"), "spawn: the Improved Computer AI reaches the launch file");
 	Check(Has(switched, "SuperWeapons=no\n") && Has(switched, "BuildOffAlly=yes\n"), "spawn: the two switches reach the launch file");
 	Check(Has(ini, "[SpawnLocations]\nMulti1=" + std::to_string(match.Seats[0].Start) + "\nMulti2=3\n"), "spawn: starts in colour order");
 	Check(Has(ini, "[Multi1_Alliances]\nHouseAllyOne=1\n") && Has(ini, "[Multi2_Alliances]\nHouseAllyOne=0\n"), "spawn: team mates allied by sorted seat");

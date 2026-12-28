@@ -8,6 +8,7 @@
  ******************************************************************************/
 
 #include "ui/screens/skirmish/uiskirmish.h"
+#include "computerai.h"
 #include "spectators.h"
 
 #include "ui/rml/rmlsettingrows.h"
@@ -451,6 +452,8 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		State.SuperWeapons = intent.Value != 0;
 	} else if (intent.Name == "buildoffally") {
 		State.BuildOffAlly = intent.Value != 0;
+	} else if (intent.Name == "computerai") {
+		State.ComputerAI = Clamp_Low_Wins(intent.Value, 0, COMPUTER_AI_COUNT - 1);
 	} else if (intent.Name == "units") {
 		State.UnitCount = Clamp_Low_Wins(intent.Value, State.UnitCountMin, State.UnitCountMax);
 	} else if (intent.Name == "credits") {
@@ -732,6 +735,7 @@ class UISkirmishViewClass : public UIColorPickViewClass
 
 			// A mode or a map can change a lobby drop-down's value, which leaves the old text showing in the same way.
 			UI_Rml_Show_Selection(document, "lobby-mode", LobbyChosen);
+			UI_Rml_Show_Selection(document, "computerai", LobbyChosen);
 			UI_Rml_Show_Selection(document, "presetlist", LobbyChosen);
 			for (UISettingRow const & row : Data.State.LobbyRows) {
 				if (row.Kind == UISettingRowKind::CHOICE) {
@@ -825,6 +829,8 @@ class UISkirmishViewClass : public UIColorPickViewClass
 				&& live("engineer", &state.MultiEngineer)
 				&& live("superweapons", &state.SuperWeapons)
 				&& live("buildoffally", &state.BuildOffAlly)
+				&& live("computerai", &state.ComputerAI)
+				&& live("ailocked", &state.Layout.Coop)
 				&& live("units", &state.UnitCount)
 				&& model.Bind("unitsmin", &state.UnitCountMin)
 				&& model.Bind("unitsmax", &state.UnitCountMax)

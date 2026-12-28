@@ -1,0 +1,23 @@
+; The guest half of computer-ai-lan-host.txt. Joins Hosty's LAN game, reads the Computer AI the host set, presses Accept and plays the
+; match. Start it about 6 seconds after the host, from a copy of the build folder.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -BinDir <copy of bin\Release> -Script src-agent148/tests/autotest/computer-ai-lan-guest.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 260 -Filter "AUTOTEST (value|frame 900)|StartState|out of sync|Exception" -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP03T4.MAP"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1.
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Guesty
+ui wait 30000
+ui choose Hosty's Game
+ui wait 800
+ui press Join
+ui waitfor accept 30
+ui wait 3000
+ui value computerai
+ui shot computer-ai-lan-guest
+ui click accept
+
+900 log frame 900
+910 quit

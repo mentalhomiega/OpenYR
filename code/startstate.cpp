@@ -99,6 +99,10 @@ static std::uint32_t Options_Checksum(void)
 	crc(options.AIPlayers);
 	crc(static_cast<int>(options.AIDifficulty));
 	crc(BuildLevel);
+	// Counted only when it is not Classic, so every other match keeps the value earlier builds gave it.
+	if (options.ComputerAI != ComputerAIType::CLASSIC) {
+		crc(static_cast<int>(options.ComputerAI));
+	}
 	return(static_cast<std::uint32_t>(crc()));
 }
 
@@ -153,6 +157,9 @@ static std::string Describe_Details(void)
 		options.HarvTruce, options.CTF, options.FogOfWar, options.MCVRedeploy, options.CoachMode, options.AITakeover, options.BuildOffAlly,
 		options.AutoDeployMCV, options.AttackNeutralUnits, options.ScrapMetal, options.ParallelPaths, options.SWAllowed);
 	std::string text = line;
+	if (options.ComputerAI != ComputerAIType::CLASSIC) {
+		text += std::string("Computer AI: ") + Computer_AI_Name(options.ComputerAI) + "\n";
+	}
 
 	for (int index = 0; index < Houses.Count(); index++) {
 		HouseClass const & house = *Houses[index];

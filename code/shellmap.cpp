@@ -476,6 +476,7 @@ bool Prepare_Battle(char * file, int file_size)
 	Battle.Options.AITakeover = false;
 	Battle.Options.BuildOffAlly = false;
 	Battle.Options.AutoDeployMCV = true;
+	Battle.Options.ComputerAI = ComputerAIType::CLASSIC;
 	Battle.Options.SWAllowed = ConfigINI.Get_Bool("MenuBattle", "SuperWeapons", false);
 	Battle.PlayerHouse = (HousesType)observer_house;
 	Battle.ScenarioActive = false;

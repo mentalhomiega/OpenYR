@@ -33,6 +33,7 @@
 #pragma once
 
 #include "ccini.h"
+#include "computerai.h"
 #include "face.h"
 #include "flyingtext.h"
 #include "mission.hh"
@@ -3347,6 +3348,7 @@ class RulesClass
 		bool IsMPMultiEngineer;
 		bool IsMPSuperWeapons;
 		int MPGameSpeed;
+		ComputerAIType MPComputerAI;
 
 
 		/*

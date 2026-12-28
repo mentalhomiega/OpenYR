@@ -111,9 +111,9 @@
 .guest #cap-map { left: 223dp; top: 11dp; }
 .guest #mapname { left: 264dp; top: 11dp; width: 349dp; }
 
-#map { left: 421dp; top: 224dp; width: 191dp; height: 120dp; }
+#map { left: 421dp; top: 224dp; width: 191dp; height: 94dp; }
 
-#preview { position: absolute; left: -1dp; top: -1dp; width: 190dp; height: 119dp; }
+#preview { position: absolute; left: -1dp; top: -1dp; width: 190dp; height: 93dp; }
 
 #cap-players { left: 27dp; top: 67dp; }
 
@@ -248,6 +248,10 @@ body.teams.seatrow #cap-chat { display: none; }
 #row-aiplayers { top: 69dp; }
 #row-ailevel { top: 95dp; }
 #row-units { top: 121dp; }
+/* The Computer AI drop-down takes the strip under the map, which gives up its height for it. */
+#settings > #row-computerai { left: 421dp; top: 321dp; width: 191dp; }
+#settings > #row-computerai > .caption { width: 82dp; text-align: left; margin-right: 0; }
+#computerai { box-sizing: border-box; display: inline-block; margin: 0; width: 107dp; height: 22dp; vertical-align: top; }
 #row-tech { top: 147dp; }
 #row-credits { top: 173dp; }
 

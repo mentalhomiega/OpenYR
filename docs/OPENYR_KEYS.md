@@ -494,6 +494,7 @@ Credits=10000
 | [`[Settings] CoachMode`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | Decides what a defeated player keeps. |
 | [`[Settings] AutoSurrender`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `yes` | `yes` destroys the base of a player who leaves; `no` hands it to the computer. |
 | [`[Settings] BuildOffAlly`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` lets a player place buildings next to an ally's buildings whose type allows it. |
+| [`[Settings] ComputerAI`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `Classic` | How the computer players think: `Classic` or `Improved`. |
 | [`[Settings] AttackNeutralUnits`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` lets a target scan consider a neutral house. |
 | [`[Settings] ScrapMetal`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` makes a wreck play its `ScrapExplosion` animations instead of `Explosion`. |
 | [`[Settings] PlayMoviesInMultiplayer`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` plays the scenario's movies in a skirmish or a game against other machines. |

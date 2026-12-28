@@ -118,23 +118,23 @@ int main(int argc, char ** argv)
 	}
 
 	/*
-	 * A save of revision 189 is still read. A build that raises REVISION again either reads 189
-	 * too and says so in Reads_Revision, or gives up those saves and changes this check.
+	 * Saves of revisions 189 and 190 are still read. A build that raises REVISION again either reads
+	 * them too and says so in Reads_Revision, or gives up those saves and changes this check.
 	 */
-	{
+	for (int revision : {189, 190}) {
 		SaveFileClass file;
 		Fill_Listing(file);
-		file.Set_Int(PIDSI_SAVE_REVISION, 189);
+		file.Set_Int(PIDSI_SAVE_REVISION, revision);
 
 		SaveVersionInfo back;
 		back.Load(file);
-		Check(back.Is_Readable_Revision() && back.Can_Load(0x00020000), "a save of revision 189 loads");
+		Check(back.Is_Readable_Revision() && back.Can_Load(0x00020000), "a save of an earlier released revision loads");
 	}
 
 	/*
 	 * Any other revision, earlier or later, is not readable.
 	 */
-	for (int offset : {-2, 1, 1000}) {
+	for (int offset : {-3, 1, 1000}) {
 		SaveFileClass file;
 		Fill_Listing(file);
 		file.Set_Int(PIDSI_SAVE_REVISION, SaveVersionInfo::REVISION + offset);

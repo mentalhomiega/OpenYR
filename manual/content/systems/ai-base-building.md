@@ -446,6 +446,12 @@ When a structure that matches a node is taken off the map, every other node on i
 - In a skirmish or multiplayer game, the house turns an `IsBaseDefense=yes` node back into a `-1` placeholder, so the planner picks a fresh type and cell. A map that sets `UseMPAIBaseNodes=yes` does not change this.
 - In a campaign game, the house keeps the node and rebuilds the same defense on the same cell.
 
+## The Computer AI option
+
+The Computer AI option of the lobbies sets how every computer player of a match thinks. **Classic**, the default, plays as the rest of this page describes. **Improved** plays the same computer player with some of its blind spots fixed. It gets no extra money, builds at the same speed, and difficulty changes nothing more than it does with Classic.
+
+The option comes from the lobby, from `ComputerAI` in a [launch file](/formats/spawn-ini/#the-options-every-house-plays-under), or from [`ComputerAI`](/keys/computerai/) in the rules when neither names one. It is the same for every computer player of the match, and replays and saves keep it. A campaign mission always plays Classic, and so does a co-op map that seats its own computer players.
+
 ## Parsed settings without effect
 
 `[AI]` holds a block of ratio and limit settings that no decision reads: [`RefineryRatio`](/keys/refineryratio/), [`RefineryLimit`](/keys/refinerylimit/), [`BarracksRatio`](/keys/barracksratio/), [`BarracksLimit`](/keys/barrackslimit/), [`WarRatio`](/keys/warratio/), [`WarLimit`](/keys/warlimit/), [`DefenseRatio`](/keys/defenseratio/), [`DefenseLimit`](/keys/defenselimit/), [`AARatio`](/keys/aaratio/), [`AALimit`](/keys/aalimit/), [`TeslaRatio`](/keys/teslaratio/), [`TeslaLimit`](/keys/teslalimit/), [`HelipadRatio`](/keys/helipadratio/), [`HelipadLimit`](/keys/helipadlimit/), [`AirstripRatio`](/keys/airstripratio/), [`AirstripLimit`](/keys/airstriplimit/), [`BaseSizeAdd`](/keys/basesizeadd/), [`InfantryReserve`](/keys/infantryreserve/), [`InfantryBaseMult`](/keys/infantrybasemult/) and [`PowerEmergency`](/keys/poweremergency/).

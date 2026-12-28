@@ -571,6 +571,19 @@ int main(void)
 		Check(one.Session_Identity_CRC() != ally.Session_Identity_CRC(),
 			"building next to an ally moves the identity");
 
+		SpawnerConfigClass ai = Read(_Skirmish, sizeof(_Skirmish) - 1);
+		Check(!ai.ComputerAI.has_value() && ai.Write_INI().find("ComputerAI") == std::string::npos,
+			"a file that does not name the Computer AI leaves it unset, and none is written");
+		ai.ComputerAI = ComputerAIType::CLASSIC;
+		Check(one.Session_Identity_CRC() == ai.Session_Identity_CRC(), "naming the Classic Computer AI keeps the identity");
+		ai.ComputerAI = ComputerAIType::IMPROVED;
+		Check(one.Session_Identity_CRC() != ai.Session_Identity_CRC(), "the Improved Computer AI moves the identity");
+		std::string const written = ai.Write_INI();
+		Check(Read(written.c_str(), static_cast<int>(written.size())).ComputerAI == ComputerAIType::IMPROVED,
+			"the Computer AI written to a launch file is the one read back");
+		static char const later[] = "[Settings]\nComputerAI=Later\n";
+		Check(Read(later, sizeof(later) - 1).ComputerAI == ComputerAIType::CLASSIC, "a Computer AI of a later build plays Classic");
+
 		SpawnerConfigClass deploy = Read(_Skirmish, sizeof(_Skirmish) - 1);
 		deploy.AutoDeployMCV = !deploy.AutoDeployMCV;
 		Check(one.Session_Identity_CRC() != deploy.Session_Identity_CRC(),

@@ -7219,6 +7219,12 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "short", 1);
 	Check(presenter.State.Bases && presenter.State.ShortGame, "asking for a short game brings bases back");
 
+	Drive(presenter, "computerai", 1);
+	Check(presenter.State.ComputerAI == 1, "the host picks the Improved Computer AI");
+	Drive(presenter, "computerai", 9);
+	Check(presenter.State.ComputerAI == 1, "a Computer AI past the last is held at the last");
+	Drive(presenter, "computerai", 0);
+
 	Drive(presenter, "kick");
 	Check(service.Kicked.empty(), "the kick button does nothing while nobody is picked");
 	Check(!presenter.State.CanKick && !presenter.State.KickTip.empty(), "and it is off, with a tip that says to pick a player first");
@@ -7743,6 +7749,10 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 			return(false);
 		};
 		bool const superweapons = presenter.State.SuperWeapons;
+		Drive(presenter, "computerai", 1);
+		Check(presenter.State.ComputerAI == 1, "the skirmish lobby picks the Improved Computer AI");
+		Drive(presenter, "computerai", 0);
+
 		bool const buildoffally = presenter.State.BuildOffAlly;
 		presenter.State.SuperWeapons = !superweapons;
 		presenter.State.BuildOffAlly = !buildoffally;

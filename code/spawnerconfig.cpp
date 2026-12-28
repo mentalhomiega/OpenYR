@@ -49,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip", "AutoSaveKeep",
+	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI",
 };
 
 
@@ -335,6 +335,9 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 	if (ParallelPaths) {
 		crc(ParallelPaths);
 	}
+	if (ComputerAI.value_or(ComputerAIType::CLASSIC) != ComputerAIType::CLASSIC) {
+		crc(static_cast<int>(*ComputerAI));
+	}
 	crc(CoachMode);
 	crc(PlayMoviesInMultiplayer);
 
@@ -611,6 +614,9 @@ void SpawnerConfigClass::Read_INI(INIClass const & ini)
 	UnitCount = ini.Get_Int(SETTINGS, "UnitCount", UnitCount);
 	AIPlayers = ini.Get_Int(SETTINGS, "AIPlayers", AIPlayers);
 	AIDifficulty = ini.Get_Int(SETTINGS, "AIDifficulty", AIDifficulty);
+	if (std::string const ai = Read_Text(ini, SETTINGS, "ComputerAI", ""); !ai.empty()) {
+		ComputerAI = Computer_AI_From_Name(ai, ComputerAIType::CLASSIC);
+	}
 	AlliesAllowed = Spawn_Bool(ini, SETTINGS, "AlliesAllowed", AlliesAllowed);
 	GameMode = ini.Get_Int(SETTINGS, "GameMode", GameMode);
 	HarvesterTruce = Spawn_Bool(ini, SETTINGS, "HarvesterTruce", HarvesterTruce);
@@ -750,6 +756,9 @@ std::string SpawnerConfigClass::Write_INI(void) const
 	out << "UnitCount=" << UnitCount << "\n";
 	out << "AIPlayers=" << AIPlayers << "\n";
 	out << "AIDifficulty=" << AIDifficulty << "\n";
+	if (ComputerAI.has_value()) {
+		out << "ComputerAI=" << Computer_AI_Name(*ComputerAI) << "\n";
+	}
 	out << "AlliesAllowed=" << Yes_No(AlliesAllowed) << "\n";
 	out << "GameMode=" << GameMode << "\n";
 	out << "HarvesterTruce=" << Yes_No(HarvesterTruce) << "\n";

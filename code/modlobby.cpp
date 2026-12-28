@@ -326,6 +326,8 @@ int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool compu
 void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout)
 {
 	Session.Options.AIPlayers = (int)layout.Computers().size();
+	// The map's own triggers lead these computer players, as a mission's do.
+	Session.Options.ComputerAI = ComputerAIType::CLASSIC;
 	if (layout.Difficulty >= 0) {
 		Session.Options.AIDifficulty = (DiffType)Opposite_Difficulty(layout.Difficulty);
 	}

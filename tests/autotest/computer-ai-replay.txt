@@ -1,0 +1,7 @@
+; Plays back the recording of computer-ai-record.txt, whose launch file here does not name a Computer AI: the replay brings it.
+; Expected: "computerai Improved frame 20", then REPLAY result MATCH.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-replay.txt -Seconds 120 -Uncapped -Filter "AUTOTEST computerai|REPLAY|Exception"
+; Manual: needs the recording computer-ai-record.txt leaves in the Replays folder.
+0 playreplay computerai.rep
+20 computerai
+3040 quit

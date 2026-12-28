@@ -9,6 +9,7 @@
 
 #include "ui/screens/netlobby/uinetlobby.h"
 
+#include "computerai.h"
 #include "spectators.h"
 #include "strutil.h"
 #include "ui/rml/rmlsettingrows.h"
@@ -267,6 +268,8 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		Move(UI_NET_AI_PLAYERS, intent.Value);
 	} else if (intent.Name == "ailevel") {
 		Move(UI_NET_AI_LEVEL, intent.Value);
+	} else if (intent.Name == "computerai") {
+		Move(UI_NET_COMPUTER_AI, intent.Value);
 	} else if (intent.Name == "units") {
 		Move(UI_NET_UNITS, intent.Value);
 	} else if (intent.Name == "tech") {
@@ -368,6 +371,7 @@ void UINetLobbyPresenterClass::Move(UINetSlider which, int value)
 		case UI_NET_SPEED: State.GameSpeed = Clamp_Low_Wins(value, 0, 6); break;
 		case UI_NET_AI_PLAYERS: State.AIPlayers = State.AILocked ? State.AIPlayers : Clamp_Low_Wins(value, 0, State.AIPlayersMax); break;
 		case UI_NET_AI_LEVEL: State.AILevel = State.AILocked ? State.AILevel : Clamp_Low_Wins(value, 0, 2); break;
+		case UI_NET_COMPUTER_AI: State.ComputerAI = State.AILocked ? State.ComputerAI : Clamp_Low_Wins(value, 0, COMPUTER_AI_COUNT - 1); break;
 		case UI_NET_UNITS: State.UnitCount = Clamp_Low_Wins(value, State.UnitCountMin, State.UnitCountMax); break;
 		case UI_NET_TECH: State.TechLevel = Clamp_Low_Wins(value, 1, State.TechLevelMax); break;
 		case UI_NET_CREDITS: State.Credits = Clamp_Low_Wins(value, State.CreditsMin, State.CreditsMax); break;
@@ -386,6 +390,7 @@ int UINetLobbyPresenterClass::Reading(UINetSlider which) const
 		case UI_NET_SPEED: return(State.GameSpeed);
 		case UI_NET_AI_PLAYERS: return(State.AIPlayers);
 		case UI_NET_AI_LEVEL: return(State.AILevel);
+		case UI_NET_COMPUTER_AI: return(State.ComputerAI);
 		case UI_NET_UNITS: return(State.UnitCount);
 		case UI_NET_TECH: return(State.TechLevel);
 		case UI_NET_CREDITS: return(State.Credits);
@@ -711,7 +716,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 			Sync_Shared();
 			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorswatch",
 				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "superweapons", "buildoffally", "laterow", "latespectators", "latetip", "unlimitedspectators", "unlimitedtip", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
+				"redeploy", "superweapons", "buildoffally", "laterow", "latespectators", "latetip", "unlimitedspectators", "unlimitedtip", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "computerai", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
 				"declared", "modeson", "baseslocked", "allieslocked", "modes", "mode", "modetip", "settingrows", "pins"});
 			Dirty_Color_Picker(Model);
 
@@ -733,6 +738,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				UI_Rml_Show_Selection(Document(), id, LobbyChosen);
 			}
 			UI_Rml_Show_Selection(Document(), "lobby-mode", LobbyChosen);
+			UI_Rml_Show_Selection(Document(), "computerai", LobbyChosen);
 			for (UISettingRow const & row : Data.State.LobbyRows) {
 				if (row.Kind == UISettingRowKind::CHOICE) {
 					UI_Rml_Show_Selection(Document(), row.ElementId, LobbyChosen);
@@ -785,6 +791,7 @@ class UINetSetupViewClass : public UINetLobbyViewClass
 				&& model.Bind("aiplayers", &state.AIPlayers)
 				&& model.Bind("aiplayersmax", &state.AIPlayersMax)
 				&& model.Bind("ailevel", &state.AILevel)
+				&& model.Bind("computerai", &state.ComputerAI)
 				&& model.Bind("ailocked", &state.AILocked)
 				&& model.Bind("units", &state.UnitCount)
 				&& model.Bind("unitsmin", &state.UnitCountMin)

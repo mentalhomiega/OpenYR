@@ -242,6 +242,7 @@ RulesClass::RulesClass(void) :
 	IsMPMultiEngineer(false),
 	IsMPSuperWeapons(true),
 	MPGameSpeed(6),
+	MPComputerAI(ComputerAIType::CLASSIC),
 	DropZoneRadius(4*CELL_LEPTON_W),
 	MessageDelay(.6),
 	SavourDelay(.03),
@@ -2720,6 +2721,8 @@ bool RulesClass::MPlayer(CCINIClass const & ini)
 		IsMPSuperWeapons = ini.Get_Bool(MPDIALOG, "SuperWeaponsAllowed", IsMPSuperWeapons);
 		MPGameSpeed = ini.Get_Int(MPLAYER, "GameSpeed", MPGameSpeed);
 		MPGameSpeed = ini.Get_Int(MPDIALOG, "GameSpeed", MPGameSpeed);
+		MPComputerAI = Computer_AI_From_Name(ini.Get_String(MPLAYER, "ComputerAI"), MPComputerAI);
+		MPComputerAI = Computer_AI_From_Name(ini.Get_String(MPDIALOG, "ComputerAI"), MPComputerAI);
 		return(true);
 	}
 	return(false);
@@ -4493,6 +4496,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsMPMultiEngineer);
 	stream.Serialize(IsMPSuperWeapons);
 	stream.Serialize(MPGameSpeed);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(MPComputerAI);
+	}
 	stream.Serialize(AlliesAllowed);
 	stream.Serialize(AllyChangeAllowed);
 	stream.Serialize(NodAIBuildsWalls);

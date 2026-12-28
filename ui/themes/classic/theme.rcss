@@ -961,8 +961,31 @@ body.lobby #presetbar
 	margin-top: 4dp;
 }
 
-/* The classic skirmish lobby keeps its eight seats; more players come with the modern menus. */
+/* The classic skirmish lobby keeps its eight seats; more players come with the modern menus. Of the seat bar only the Computer AI
+   drop-down shows, in the strip under the sliders. */
 body[data-model="skirmish"] #seatbar
 {
+	position: absolute;
+	left: 498dp;
+	top: 395dp;
+	width: 254dp;
+	height: 22dp;
+	margin: 0;
+}
+
+body[data-model="skirmish"] .seatbutton, body[data-model="skirmish"] #startnote
+{
 	display: none;
+}
+
+body[data-model="skirmish"] #cap-computerai
+{
+	flex: 1;
+	margin: 0;
+}
+
+body[data-model="skirmish"] #computerai
+{
+	width: 154dp;
+	height: 20dp;
 }
