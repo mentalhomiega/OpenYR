@@ -50,7 +50,7 @@ bool AutoTest_Fire_Logging(void);
 // True after a logicailog 1 step: LogicClass::AI writes an "AUTOTEST logicai" line for each object whose AI it runs.
 bool AutoTest_Logic_AI_Logging(void);
 
-// True for a team an airteams step keeps its house from picking: any attack team with a member that does not fly.
+// True for a team an airteams step keeps its house from picking: any team with a member that does not fly.
 bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team);
 
 bool AutoTest_Key_Held(int virtualkey);

@@ -339,7 +339,7 @@ bool AITriggerTypeClass::Process(HouseClass *house, HouseClass *enemy, bool skip
 	if (basedefense && skip_base_defense) {
 		return(false);
 	}
-	if (!basedefense && (AutoTest_Refuses_Team(house, TeamTypeOne) || AutoTest_Refuses_Team(house, TeamTypeTwo))) {
+	if (AutoTest_Refuses_Team(house, TeamTypeOne) || AutoTest_Refuses_Team(house, TeamTypeTwo)) {
 		return(false);
 	}
 

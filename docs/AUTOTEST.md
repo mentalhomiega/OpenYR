@@ -92,6 +92,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `desynccontinue` | From then on the out-of-sync window chooses Continue by itself three seconds after it opens, on the copy that decides |
 | `desynctest` | This copy's next sync check gives a wrong value, as `-DESYNCTEST=` does, so the players fall out of sync. The game state does not change. `tests/autotest/lan-timed-saves-guest.txt` uses it |
 | `houseunit <TypeID>@<House> x y` | Like `spawn`, but the object belongs to the named house, on Guard. `<House>` is a spawn name such as `Spawn2` (an underscore stands for a space), or `#<n>` for the house at position `n` in the house list, which reaches a computer house with no spawn name. The log says `no such house` or `no such type` when a name does not resolve |
+| `airraid <TypeID>@<House> <count>` | that many objects of a flying type, owned by the house as `houseunit` names it, appear over the house's start and go hunting, as the attack of a player who masses aircraft |
 | `exactvoxelcheck <0\|1>` | `1` makes each draw that uses a kept body picture of a type with `DisableVoxelCache=yes` render the body again, and logs an `EXACT VOXEL CHECK DIFFERENCE` line when the two differ ([PERFORMANCE.md](PERFORMANCE.md#kept-pictures-of-uncached-voxel-types)). `0` stops. `OPENYR_EXACT_VOXEL_CHECK=1` in the environment turns the check on from the start |
 | `exactvoxels` | Logs whether such a picture is kept now, whether a draw has used one since the game started, and how many comparisons failed |
 | `keptgroundcheck <0\|1>` | `1` makes the tile layer draw the ground under a building that is redrawn every frame in full, compare it with the copy it would have used, and log a `KEPT GROUND CHECK DIFFERENCE` line when the two differ ([PERFORMANCE.md](PERFORMANCE.md#the-ground-under-a-building-redrawn-every-frame)). `0` stops. `OPENYR_KEPT_GROUND_CHECK=1` in the environment turns the check on from the start |
@@ -477,7 +478,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
 | `computerai [Classic\|Improved]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
 | `aidefense` | writes, for each computer house, the shares of infantry, armor and air it expects of its enemies, and the base defenses it has planned and built, with those against aircraft |
-| `airteams <house>` | that computer house picks no attack team with a member that does not fly; its base defense teams stay |
+| `airteams <house>` | that computer house picks no team with a member that does not fly, so its army is aircraft |
 | `matchoptions` | writes the match options the session holds: credits, unit count, tech level, game speed, bases, crates, short game, MCV redeploy, build off ally, allies allowed, superweapons, fog of war, bridge destruction and the engineer option |
 | `statics` | writes how many sounds that Play Sound Effect At started are still going |
 | `garrisons` | writes every structure that can be garrisoned |

@@ -6563,6 +6563,26 @@ static void Houseunit_Step(StepType const & step)
 }
 
 
+// airraid <TypeID>@<House> <count>: that many objects of the type, which should fly, appear over the start of that house and hunt.
+static void Airraid_Step(StepType const & step)
+{
+	std::size_t const at = step.Argument.find('@');
+	TechnoTypeClass const * type = Find_Type(step.Argument.substr(0, at));
+	HouseClass * owner = at != std::string::npos ? Named_House(step.Argument.substr(at + 1)) : NULL;
+	int const count = step.Words.size() > 3 ? std::atoi(step.Words[3].c_str()) : 1;
+	int placed = 0;
+	for (int index = 0; type != NULL && owner != NULL && index < count; index++) {
+		Cell const home = Scen->Get_Waypoint_Cell((WAYPOINT)owner->SpawnWaypoint);
+		TechnoClass * raider = Place_New(type, owner, Cell(home.X + index % 5 - 2, home.Y + index / 5 % 5 - 2));
+		if (raider != NULL) {
+			raider->Assign_Mission(MISSION_HUNT);
+			placed++;
+		}
+	}
+	DebugString("AUTOTEST airraid %s %d of %d frame %d\n", step.Argument.c_str(), placed, count, Frame);
+}
+
+
 // own <TypeID> x y: puts an object of the type, owned by the player, on that cell. neutral does the
 // same for the house of the Civilian side. enemy does it for the first computer house with a
 // construction yard that the player is not allied with.
@@ -10549,7 +10569,7 @@ static void Computerai_Step(StepType const & step)
 static std::vector<int> AirTeamHouses;		// The houses airteams steps named.
 
 
-// airteams <house>: that computer house picks no attack team with a member that does not fly.
+// airteams <house>: that computer house picks no team with a member that does not fly, so its army is aircraft.
 static void Airteams_Step(StepType const & step)
 {
 	HouseClass const * house = Named_House(step.Argument);
@@ -12829,6 +12849,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"spawn", [](StepType const & step) {Spawn_Object(step, false);}},
 		{"grantunit", [](StepType const & step) {Spawn_Object(step, true);}},
 		{"houseunit", Houseunit_Step},
+		{"airraid", Airraid_Step},
 		{"own", [](StepType const & step) {Own_Step(step, PlayerPtr, "no player house");}},
 		{"neutral", [](StepType const & step) {Own_Step(step, Civilian_House(), "no civilian house");}},
 		{"enemy", [](StepType const & step) {Own_Step(step, First_Computer_House(true), "no enemy house");}},
