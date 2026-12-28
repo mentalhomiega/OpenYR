@@ -52,7 +52,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
 	"windowdouble", "windowpress", "windowrelease", "windowcell", "windowobject", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
-	"hudclick", "windowrightclick", "takeover", "closewindow",
+	"hudclick", "huddrag", "windowrightclick", "takeover", "closewindow",
 };
 
 static std::string_view const STATE_STEPS[] = {

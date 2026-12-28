@@ -2463,8 +2463,8 @@ registered_commands:
   route_id: replaygoto
   kind: registered
   title: Go to time
-  description: Asks for a time of the match and goes to it in a replay. While a skip runs it cancels
-    the skip. It does nothing in any other game.
+  description: Asks for a time of the match and goes to it in a replay. While a skip runs it cancels the
+    skip. It does nothing in any other game.
   category: Interface
   audience: player
   availability:
