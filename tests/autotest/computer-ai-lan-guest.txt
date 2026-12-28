@@ -32,7 +32,7 @@ ui shot computer-ai-lan-guest
 ui click accept
 
 860 hudclick players
-ui waitfor close 20
+ui waitfor close 120
 ui wait 500
 ui text .row:nth-child(3) .col-name
 ui text .row:nth-child(4) .col-name

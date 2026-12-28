@@ -81,6 +81,7 @@ RGBClass UI_Stock_Color_RGB(int index);
 int UI_Stock_Color_Count(void);
 std::string UI_Stock_Color_Name(int index);
 std::string UI_Color_CSS(RGBClass const & rgb);
+std::string UI_Color_Readable(std::string const & css);
 RGBClass UI_Color_Pick_Color(UIColorPickState const & state);
 std::string UI_Color_Name(std::string const & stock_label, unsigned int custom);
 std::string UI_Color_Button_Name(std::string const & stock_label, unsigned int custom);

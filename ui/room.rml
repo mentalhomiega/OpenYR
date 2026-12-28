@@ -145,7 +145,7 @@
 			</div>
 		</div>
 	</div>
-	<div id="options" data-class-open="optionsopen">
+	<div id="options" data-class-open="optionsopen" data-class-guest="!host">
 		<div id="options-window">
 			<div class="bar"><span class="title">Game Options</span><span class="fill"></span><span id="options-note" data-if="!host">Set by the host</span></div>
 			<div id="options-list" class="box">

@@ -704,6 +704,12 @@ body
 	flex: none;
 }
 
+/* The note in the title bar says it once for every option. */
+#options.guest .lock
+{
+	display: none;
+}
+
 #options-window > #options-list
 {
 	display: flex;

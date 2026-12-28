@@ -462,6 +462,9 @@ void UINetLobbyPresenterClass::Show_Room(void)
 	Room.Changes = UI_Room_Changes(Room.Columns);
 
 	Room.Chat = State.Chat;
+	for (auto & line : Room.Chat) {
+		line.Color = UI_Color_Readable(line.Color);
+	}
 	Room.Say = State.Say;
 	Room.NetworkLine = State.NetworkLine;
 	Room.NetworkTip = State.NetworkTip;
@@ -494,7 +497,7 @@ void UINetLobbyPresenterClass::Show_People(void)
 	for (UINetPlayerRow const & player : State.Players) {
 		UIRoomRow row;
 		row.Name = player.Name;
-		row.Color = player.Color;
+		row.Color = UI_Color_Readable(player.Color);
 		row.Computer = player.Computer;
 		row.Ignored = player.Ignored;
 		row.SideName = player.Hint;
@@ -583,7 +586,7 @@ void UINetLobbyPresenterClass::Show_Computers(void)
 		row.ColorName = listed ? State.Colors[chosen.Color].Label : std::string("Random");
 		row.ColorTip = listed ? row.ColorName : std::string("The game picks a color when it starts.");
 		row.Swatch = listed ? State.Colors[chosen.Color].Color : std::string(RandomSwatch);
-		row.Color = listed ? row.Swatch : std::string();
+		row.Color = listed ? UI_Color_Readable(row.Swatch) : std::string();
 		Room.Rows.push_back(row);
 	}
 }

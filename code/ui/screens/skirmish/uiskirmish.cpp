@@ -293,7 +293,7 @@ void UISkirmishPresenterClass::Show_Row(int slot)
 	UIRoomRow row;
 	row.Key = std::to_string(slot);
 	row.Edit = true;
-	row.Color = held.Swatch;
+	row.Color = UI_Color_Readable(held.Swatch);
 	row.Side = held.Side;
 	row.Team = held.Team;
 	row.Start = held.Start;

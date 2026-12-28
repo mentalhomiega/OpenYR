@@ -30,17 +30,22 @@ void Load_HSV(UIColorPickState & state, unsigned int packed)
 	state.Value = hsv.Get_Value();
 }
 
-// Picks the label color with the higher WCAG contrast against a swatch: black or white.
-std::string Label_Color(RGBClass const & rgb)
+// The WCAG contrast of a color against black, from 1 to 21.
+double Black_Contrast(RGBClass const & rgb)
 {
 	auto const linear = [](int value) {
 		double const channel = value / 255.0;
 		return(channel <= 0.03928 ? channel / 12.92 : std::pow((channel + 0.055) / 1.055, 2.4));
 	};
 	double const luminance = 0.2126 * linear(rgb.Get_Red()) + 0.7152 * linear(rgb.Get_Green()) + 0.0722 * linear(rgb.Get_Blue());
-	double const with_black = (luminance + 0.05) / 0.05;
-	double const with_white = 1.05 / (luminance + 0.05);
-	return(with_black >= with_white ? "#000000" : "#ffffff");
+	return((luminance + 0.05) / 0.05);
+}
+
+// Picks the label color with the higher WCAG contrast against a swatch: black or white.
+std::string Label_Color(RGBClass const & rgb)
+{
+	double const with_black = Black_Contrast(rgb);
+	return(with_black >= 21.0 / with_black ? "#000000" : "#ffffff");
 }
 
 // Moves the marker to the hue and saturation. The square's 1 dp border comes before the first step.
@@ -187,6 +192,30 @@ std::string UI_Color_CSS(RGBClass const & rgb)
 	char text[16];
 	std::snprintf(text, sizeof(text), "#%02x%02x%02x", (unsigned)rgb.Get_Red(), (unsigned)rgb.Get_Green(), (unsigned)rgb.Get_Blue());
 	return(std::string(text));
+}
+
+
+/// <summary>
+/// Lightens a "#rrggbb" color as far as text in it needs to be read on a dark panel, and no further. Any other text comes back as it is.
+/// </summary>
+std::string UI_Color_Readable(std::string const & css)
+{
+	unsigned int packed = 0;
+	if (css.size() != 7 || std::sscanf(css.c_str(), "#%6x", &packed) != 1) {
+		return(css);
+	}
+	int const red = packed >> 16 & 0xFF;
+	int const green = packed >> 8 & 0xFF;
+	int const blue = packed & 0xFF;
+	constexpr double LEAST_CONTRAST = 5.5;
+	for (int percent = 0; percent < 100; percent += 2) {
+		auto const lighter = [percent](int value) { return(value + (255 - value) * percent / 100); };
+		RGBClass const shade(lighter(red), lighter(green), lighter(blue));
+		if (Black_Contrast(shade) >= LEAST_CONTRAST) {
+			return(UI_Color_CSS(shade));
+		}
+	}
+	return("#ffffff");
 }
 
 

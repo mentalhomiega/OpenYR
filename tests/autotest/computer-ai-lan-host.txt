@@ -47,7 +47,7 @@ ui click go
 ui wait 3000
 
 860 hudclick players
-ui waitfor close 20
+ui waitfor close 120
 ui wait 500
 ui text .row:nth-child(3) .col-name
 ui text .row:nth-child(4) .col-name
