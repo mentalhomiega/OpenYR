@@ -23,6 +23,7 @@ class FootClass;
 class HouseClass;
 class KnowledgeClass;
 class TechnoClass;
+class TechnoTypeClass;
 struct SightingType;
 
 
@@ -53,6 +54,9 @@ class ArmyClass
 		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
 		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
 
+		// The engineer to train for the next attack, or NULL when there are enough.
+		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
+
 		// The plan the army is being built for, or NULL.
 		AttackPlanType const * Current_Plan(void) const;
 
@@ -63,6 +67,7 @@ class ArmyClass
 		{
 			stream.Serialize(IsInCommand);
 			stream.Serialize(Rally);
+			stream.Serialize(Front);
 			stream.Serialize(Squads);
 			stream.Serialize(Scouts);
 			stream.Serialize(Garrison);
@@ -97,9 +102,10 @@ class ArmyClass
 			WITHDRAW,		// Back to the rally point, where it joins the reserve again.
 		};
 
-		// One attack. Its soldiers are kept by AbstractClass::ID.
+		// One attack. Its soldiers are kept by AbstractClass::ID, the lowest first.
 		struct SquadType {
 			std::vector<int> Members;
+			std::vector<int> Engineers;		// They follow the members and take structures.
 			StageType Stage = StageType::MARCH;
 			int StageFrame = 0;
 			int Plan = 0;
@@ -107,11 +113,13 @@ class ArmyClass
 			std::vector<Cell> Way;
 			int Leg = 0;
 			int Strength = 0;		// Members it set out with.
+			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 
 			template<typename S>
 			void Serialize(S & stream)
 			{
 				stream.Serialize(Members);
+				stream.Serialize(Engineers);
 				stream.Serialize(Stage);
 				stream.Serialize(StageFrame);
 				stream.Serialize(Plan);
@@ -119,6 +127,7 @@ class ArmyClass
 				stream.Serialize(Way);
 				stream.Serialize(Leg);
 				stream.Serialize(Strength);
+				stream.Serialize(IsFlying);
 			}
 		};
 
@@ -139,10 +148,11 @@ class ArmyClass
 		using SoldiersType = std::vector<FootClass *>;
 
 		SoldiersType Reserve(HouseClass const & house) const;
-		SoldiersType Soldiers_Of(HouseClass const & house, std::vector<int> & ids) const;
+		Cell Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength) const;
+		SoldiersType Soldiers_Of(HouseClass const & house, std::vector<int> const & ids) const;
 		bool Is_Assigned(int id) const;
 
-		void Post_Garrison(HouseClass const & house, SoldiersType const & reserve);
+		void Post_Garrison(SoldiersType const & reserve, int worth);
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
@@ -150,18 +160,23 @@ class ArmyClass
 		void Attack(FootClass & soldier, TechnoClass & target);
 
 		void Set_Stage(HouseClass const & house, SquadType & squad, StageType stage, char const * reason, int odds);
+		void Join_Attacks(HouseClass const & house);
+		SoldiersType Engineers_Of(HouseClass const & house, SquadType const * squad) const;
+		void Lead_Engineers(HouseClass const & house, KnowledgeClass const & knowledge, SquadType const & squad, SoldiersType const & engineers, Cell const & middle);
 		void March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
 		void Assault(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
-		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, Cell & target) const;
+		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, bool is_flying, Cell & target) const;
 		Cell Place_To_Search(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
 		Cell Fallback_Place(HouseClass const & house) const;
-		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
+		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
+		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);
 
 		bool IsInCommand = false;
 		Cell Rally = Cell(0, 0);
+		Cell Front = Cell(0, 0);		// Where the reserve looks: the next point on the way to the enemy.
 		std::vector<SquadType> Squads;
 		std::vector<ScoutType> Scouts;
-		std::vector<int> Garrison;		// The IDs of the soldiers who stay at the yards and factories of the base.
+		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
 		int Plan = -1;
 		int PlanFrame = 0;
 		int NextAttackFrame = 0;

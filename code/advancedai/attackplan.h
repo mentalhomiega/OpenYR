@@ -42,6 +42,7 @@ struct AttackPlanType {
 	int Retreat = 60;				// Percent of the same at which it withdraws.
 	int Patience = 240;				// Seconds to wait for the odds before it settles for even ones.
 	int Pause = 30;					// Seconds until the next attack may be prepared.
+	int Engineers = 0;				// Engineers that follow the attack and take the factories it reaches.
 	std::array<int, static_cast<int>(AdvancedAIRoles::RoleType::COUNT)> Mix = {};	// Extra percent for each role when the army is built.
 
 	int Mix_For(AdvancedAIRoles::RoleType role) const {return(Mix[static_cast<int>(role)]);}
@@ -64,6 +65,7 @@ struct AttackPlanType {
 		stream.Serialize(Retreat);
 		stream.Serialize(Patience);
 		stream.Serialize(Pause);
+		stream.Serialize(Engineers);
 		stream.Serialize(Mix);
 	}
 };

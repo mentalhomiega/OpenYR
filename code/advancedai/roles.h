@@ -41,6 +41,9 @@ void Add_Force(ForceList & force, TechnoTypeClass const & type, int amount);
 bool Is_Fighter(TechnoTypeClass const & type);
 bool Has_Role(TechnoTypeClass const & type, RoleType role);
 
+// How far the type shoots at the ground, in cells; 0 when it does not.
+int Ground_Reach(TechnoTypeClass const & type);
+
 // The strength one object of the first type takes off the second in a second, in hundredths; 0 when it cannot hit it.
 int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target);
 

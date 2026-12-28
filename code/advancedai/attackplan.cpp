@@ -44,6 +44,7 @@ std::vector<AttackPlanType> Built_In_Attack_Plans(void)
 	push.MinTime = 360;
 	push.MinValue = 9000;
 	push.Odds = 150;
+	push.Engineers = 3;
 
 	AttackPlanType & strike = plans[2];
 	strike.Name = "Strike";
@@ -52,6 +53,7 @@ std::vector<AttackPlanType> Built_In_Attack_Plans(void)
 	strike.MinTime = 720;
 	strike.MinValue = 12000;
 	strike.Odds = 150;
+	strike.Engineers = 3;
 	strike.Mix[static_cast<int>(RoleType::SIEGE)] = 25;
 	return(plans);
 }
@@ -90,6 +92,7 @@ static void Read_Plan(CCINIClass const & ini, AttackPlanType & plan)
 	read("Retreat", plan.Retreat);
 	read("Patience", plan.Patience);
 	read("Pause", plan.Pause);
+	read("Engineers", plan.Engineers);
 	for (int index = 0; index < ARRAY_SIZE(_mixes); index++) {
 		read(_mixes[index], plan.Mix[index]);
 	}

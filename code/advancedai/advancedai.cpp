@@ -108,5 +108,9 @@ UnitTypeClass const * AdvancedAIClass::Base_Unit_To_Build(void)
 TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindType kind)
 {
 	PerfScope scope(PERF_FRAME_ADVANCED_AI);
-	return(Planner.Is_Saving(House) ? NULL : Recruiter.Choose(House, kind));
+	if (Planner.Is_Saving(House)) {
+		return(NULL);
+	}
+	TechnoTypeClass const * const engineer = kind == RecruiterClass::SOLDIERS ? Army.Engineer_To_Train(House) : NULL;
+	return(engineer != NULL ? engineer : Recruiter.Choose(House, kind));
 }

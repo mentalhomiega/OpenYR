@@ -110,9 +110,22 @@ static int Best_Share(TechnoTypeClass const & type, ArmorType armor)
 }
 
 
+int Ground_Reach(TechnoTypeClass const & type)
+{
+	int reach = 0;
+	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
+		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
+		if (Does_Damage(weapon) && weapon->Bullet->IsAntiGround) {
+			reach = std::max(reach, static_cast<int>(weapon->Range) / CELL_LEPTON_W);
+		}
+	}
+	return(reach);
+}
+
+
 bool Has_Role(TechnoTypeClass const & type, RoleType role)
 {
-	constexpr int SIEGE_RANGE = 9 * CELL_LEPTON_W;
+	constexpr int SIEGE_REACH = 9;
 	constexpr int RAIDER_SPEED = 20;
 
 	switch (role) {
@@ -132,13 +145,7 @@ bool Has_Role(TechnoTypeClass const & type, RoleType role)
 			return(false);
 
 		case RoleType::SIEGE:
-			for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
-				WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
-				if (Does_Damage(weapon) && weapon->Bullet->IsAntiGround && static_cast<int>(weapon->Range) >= SIEGE_RANGE) {
-					return(true);
-				}
-			}
-			return(false);
+			return(Ground_Reach(type) >= SIEGE_REACH);
 
 		case RoleType::RAIDER:
 			return(static_cast<int>(type.MaxSpeed) >= RAIDER_SPEED);
