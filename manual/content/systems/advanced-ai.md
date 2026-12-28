@@ -80,7 +80,7 @@ The army gathers at a rally point in front of the base. The computer player pick
 
 ## Defense
 
-While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak.
+While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak. When eight or more of its nearest soldiers are sure to win, only these go and the others attack as planned.
 
 Up to twelve cheap soldiers stand at the construction yards and factories. The four nearest soldiers go after each engineer, spy, thief or loaded transport that is seen within 18 cells of the base.
 
@@ -123,6 +123,8 @@ Mix.Raider=50
 | `Mix.AntiArmor`, `Mix.AntiInfantry`, `Mix.AntiAir`, `Mix.Siege`, `Mix.Raider` | `0` | How much more a type of that role is worth while the army is built for this plan, in percent. |
 
 The roles come from the types: anti-armor and anti-infantry from the `Verses` of its weapons against heavy and no armor, anti-air from a projectile with [`AA`](/keys/aa/), siege from a range of 9 cells or more, raider from a `Speed` of 8 or more.
+
+When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. The ships attack these structures. A structure that took no damage from an attack for a minute counts as out of reach too.
 
 When no enemy can be reached by land, as on an island map, the house makes [AI teams](/systems/ai-team-production/) as Improved does and the plans have no effect. An empty plan list does the same.
 
