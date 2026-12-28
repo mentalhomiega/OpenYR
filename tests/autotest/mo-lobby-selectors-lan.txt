@@ -10,7 +10,7 @@ ui waitbutton Local network (LAN) 60
 ui press Local network (LAN)
 ui waitfor new 60
 ui click new
-ui waitfor side 60
+ui waitfor side0 60
 ui wait 1500
 ui shot lan-selectors
 ui set side0 13

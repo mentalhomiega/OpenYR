@@ -7317,6 +7317,19 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "pickrandom");
 	Check(service.Model.Computers[0].Seat.Color == ComputerSeatType::RANDOM && presenter.Room.Rows[2].ColorName == "Random", "and Random leaves it to the game");
 
+	// A person who joins moves the computer players' rows down one place.
+	Show_Again(*view, context);
+	service.Model.Players.push_back(Net_Player("Late"));
+	presenter.Refresh();
+	Show_Again(*view, context);
+	Rml::ElementFormControl * const moved = rmlui_dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("team1"));
+	Rml::ElementFormControl * const next = rmlui_dynamic_cast<Rml::ElementFormControl *>(document->GetElementById("team2"));
+	presenter.Drain();
+	Check(moved != nullptr && moved->GetValue() == "2" && next != nullptr && next->GetValue() == "0" && service.Model.Computers[0].Seat.Team == 1 && service.Model.Computers[1].Seat.Team == -1,
+		"a moved row's boxes show its own choices, and nothing changes");
+	service.Model.Players.pop_back();
+	presenter.Refresh();
+
 	Drive(presenter, "pick", 2);
 	Drive(presenter, "remove");
 	presenter.Refresh();

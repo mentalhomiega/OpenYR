@@ -1,4 +1,4 @@
-; Fills the skirmish lobby to 2, 4 and 8 seats and checks the switches frame (and the player list) stay inside the panel with room to spare.
+; Fills the skirmish lobby to 2, 4 and 8 seats and checks the player list and the Changed Options list stay inside the panel with room to spare.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent58 -Script src-agent58/tests/autotest/skirmish-lobby-fit.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST inside"
 ui waitfor backdrop
 ui wait 2000
@@ -13,7 +13,8 @@ ui wait 800
 ui key return
 ui wait 1500
 ui shot fit-2seats
-ui inside switches content
+ui inside seats chrome
+ui inside changes chrome
 ui click kind1
 ui set computer-level 0
 ui click computer-done
@@ -27,7 +28,8 @@ ui set computer-level 2
 ui click computer-done
 ui wait 800
 ui shot fit-4seats
-ui inside switches content
+ui inside seats chrome
+ui inside changes chrome
 ui click addcomputer
 ui click kind4
 ui set computer-level 0
@@ -46,5 +48,6 @@ ui set computer-level 0
 ui click computer-done
 ui wait 800
 ui shot fit-8seats
-ui inside switches content
+ui inside seats chrome
+ui inside changes chrome
 ui quit

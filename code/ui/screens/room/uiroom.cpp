@@ -20,7 +20,6 @@
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <algorithm>
-#include <map>
 #include <string_view>
 
 
@@ -124,7 +123,8 @@ UISettingRow Row_Of(UIRoomSetup const & setup, RoomOptionType const & option)
 	row.Tip = option.Tip;
 	if (option.Switch != nullptr) {
 		row.Kind = UISettingRowKind::SWITCH;
-		row.Value = setup.*option.Switch ? 1 : 0;
+		// A mode that forces bases shows them on and leaves the choice alone for the next mode.
+		row.Value = setup.*option.Switch || (option.Switch == &UIRoomOptions::Bases && setup.BasesLocked) ? 1 : 0;
 		row.Default = setup.Defaults.*option.Switch ? 1 : 0;
 	} else {
 		row.Kind = UISettingRowKind::SLIDER;
@@ -421,17 +421,17 @@ class UIRoomViewClass : public UIColorPickViewClass
 			for (UIRoomRow const & row : Room.Rows) {
 				for (char const * box : {"side", "team", "start"}) {
 					if (!row.Key.empty()) {
-						UI_Rml_Show_Selection(Document(), box + row.Key, Chosen);
+						UI_Rml_Show_Selection(Document(), box + row.Key);
 					}
 				}
 			}
 			for (char const * box : {"lobby-mode", "presetlist", "computer-ai", "computer-level"}) {
-				UI_Rml_Show_Selection(Document(), box, Chosen);
+				UI_Rml_Show_Selection(Document(), box);
 			}
 			for (std::vector<UISettingRow> const & column : Room.Columns) {
 				for (UISettingRow const & row : column) {
 					if (row.Kind == UISettingRowKind::CHOICE) {
-						UI_Rml_Show_Selection(Document(), row.ElementId, Chosen);
+						UI_Rml_Show_Selection(Document(), row.ElementId);
 					}
 				}
 			}
@@ -502,8 +502,6 @@ class UIRoomViewClass : public UIColorPickViewClass
 		UIMapPreviewImage const & Preview;
 		// The names of the bound values, which Sync marks as changed.
 		std::vector<char const *> Live;
-		// The chosen option of each drop-down by element id, for UI_Rml_Show_Selection.
-		std::map<std::string, int> Chosen;
 		int Shown = -1;
 		// Where the pins' layer lies over the preview (see Fit_Overlay).
 		int PinFit[4] = {-1, -1, -1, -1};

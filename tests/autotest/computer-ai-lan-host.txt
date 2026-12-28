@@ -1,8 +1,8 @@
 ; The host of a two-player LAN game (computer-ai-lan-guest.txt joins) seats three computer players, one of them Improved, with the
 ; computer window, a team and a country.
-; Expected: both copies log the same list in the room (Classic 1, Improved, Classic 2), "Computer AI: Classic, computer 2 Improved" with the start state and frame 900, and no copy
+; Expected: both copies log the same list in the room (Classic 1, Improved, Classic 2), "Computer AI: Classic, computer 2 Improved" with the start state, the same three names in the Players window and frame 2400, and no copy
 ; reports an out-of-sync game.
-; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-lan-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 260 -Filter "AUTOTEST (value|frame 900)|StartState|out of sync|Exception" -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP03T4.MAP"
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-lan-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 260 -Filter "AUTOTEST (value|frame 2400)|StartState|out of sync|Exception" -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP22S8.MAP"
 ; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
 ui waitfor backdrop
 ui waitbutton Multiplayer 60
@@ -40,10 +40,19 @@ ui text #name3
 ui wait 60000
 ui text #seats
 ui text #changelist
+ui count #openseat
 ui shot computer-ai-lan-host
 ui problems
 ui click go
 ui wait 3000
 
-900 log frame 900
-910 quit
+860 hudclick players
+ui waitfor close 20
+ui wait 500
+ui text .row:nth-child(3) .col-name
+ui text .row:nth-child(4) .col-name
+ui text .row:nth-child(5) .col-name
+ui shot computer-ai-lan-host-players
+ui click close
+2400 log frame 2400
+2410 quit

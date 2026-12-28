@@ -99,9 +99,9 @@ body
 }
 
 /* While a window is open, the keyboard stays in it. */
-#room.covered button, #room.covered input, #room.covered select
+#room.covered
 {
-	tab-index: none;
+	focus: none;
 }
 
 .box
@@ -372,8 +372,15 @@ body
 	color: var(--room-dim);
 }
 
+/* Text that sits directly in a flex box is not drawn. */
+.seat.open > *
+{
+	display: block;
+}
+
 .col-wait
 {
+	color: var(--room-text);
 	padding-left: 6dp;
 }
 

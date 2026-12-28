@@ -1,7 +1,7 @@
 ; The host half of a CnCNet room with the Improved Computer AI on the local stand-ins. It hosts a room with one computer player, picks
 ; Improved, waits for computer-ai-cncnet-guest.txt to join and accept, and presses Start. Each copy plays the match in a child copy that
 ; runs computer-ai-cncnet-child.txt.
-; Set up and run both copies as cncnet-room-stock-mode-host.txt describes, with these scripts and HostMap=XMP03T4.MAP.
+; Set up and run both copies as cncnet-room-stock-mode-host.txt describes, with these scripts and HostMap=XMP22S8.MAP.
 ; Expected: the guest logs the names Classic 1, Improved and Classic 2 of the host's room, and both children log "Computer AI: Classic, computer 2 Improved" with their start state.
 ; Manual: needs the local CnCNet stand-ins started by hand and a second copy of the build folder.
 ui waitfor backdrop

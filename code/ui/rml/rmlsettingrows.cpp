@@ -48,19 +48,12 @@ bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * na
 }
 
 
-void UI_Rml_Show_Selection(Rml::ElementDocument * document, std::string const & id, std::map<std::string, int> & seen)
+void UI_Rml_Show_Selection(Rml::ElementDocument * document, std::string const & id)
 {
 	Rml::ElementFormControlSelect * select = document != nullptr ? rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById(id)) : nullptr;
-	if (select == nullptr) {
-		seen.erase(id);
-		return;
-	}
-	int const chosen = select->GetSelection();
-	auto const known = seen.find(id);
-	if (known == seen.end() || known->second != chosen) {
-		seen[id] = chosen;
-		if (chosen >= 0) {
-			select->SetSelection(chosen);
-		}
+	int const chosen = select != nullptr ? select->GetSelection() : -1;
+	Rml::Element * const option = chosen >= 0 ? select->GetOption(chosen) : nullptr;
+	if (option != nullptr && option->GetAttribute<Rml::String>("value", "") != select->GetValue()) {
+		select->SetSelection(chosen);
 	}
 }

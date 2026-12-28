@@ -501,8 +501,9 @@ void UINetLobbyPresenterClass::Show_People(void)
 		row.ColorName = player.ColorName;
 		row.ColorTip = player.ColorName;
 		row.Swatch = player.ColorName.empty() ? std::string() : player.ColorName == "Random" ? std::string(RandomSwatch) : player.Color;
-		row.TeamName = player.Team >= 0 ? UI_Room_Team_Name(player.Team) : std::string();
-		row.StartName = player.Start > 0 ? std::to_string(player.Start) : std::string();
+		bool const plays = !player.ColorName.empty();
+		row.TeamName = plays ? UI_Room_Team_Name(player.Team) : std::string();
+		row.StartName = player.Start > 0 ? std::to_string(player.Start) : std::string(plays ? "Random" : "");
 		row.StartNumber = player.Start;
 		row.Level = player.Level;
 		row.Status = player.Status;

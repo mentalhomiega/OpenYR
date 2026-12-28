@@ -842,10 +842,13 @@ body.room #addcomputer { width: 140dp; }
 body.room #remove { width: 107dp; margin-left: 3dp; }
 body.room #pick { width: 115dp; }
 body.room .seat button.name { font-size: 14dp; }
+body.room .seat.open > * { font-size: 14dp; }
 body.room .seat .value { font-size: 14dp; color: var(--t-caption, #d9c8ff); }
 body.room #headings { color: var(--t-caption, #d9c8ff); }
 body.room select selectvalue { padding-left: 6dp; }
 body.room #say, body.room #presetname { line-height: 26dp; }
+body.room #options-list .choice-row selectvalue { padding-top: 2dp; }
+body.room #options-list .choice-row selectarrow { height: 18dp; }
 body.room #options-list .slider-row sliderbar { height: 18dp; margin-top: 0; }
 
 /* The color button reads as the drop-downs beside it do, with the player's color as a stripe at its left. */

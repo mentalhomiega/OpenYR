@@ -31,7 +31,7 @@ ui wait 500
 ui pointer lobby-optioncmb-tech 0.5 0.5
 ui wait 500
 ui shot option-list-lobby
-ui pointer lobby-optioncmb-tech 0.4 2.9
+ui pointer lobby-optioncmb-tech 0.4 3.4
 ui wait 500
 ui value lobby-optioncmb-tech
 ui click options-done
