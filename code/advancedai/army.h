@@ -80,6 +80,7 @@ class ArmyClass
 			stream.Serialize(NextAttackFrame);
 			stream.Serialize(NextScoutFrame);
 			stream.Serialize(ThreatFrame);
+			stream.Serialize(IsPressed);
 			stream.Serialize(LastAlarmFrame);
 			stream.Serialize(OrdersLeft);
 			stream.Serialize(Destroyed);
@@ -161,6 +162,7 @@ class ArmyClass
 		bool Is_Assigned(int id) const;
 
 		void Post_Garrison(SoldiersType const & reserve, int worth);
+		void Stand_By(SoldiersType const & soldiers, int strength);
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
@@ -195,6 +197,7 @@ class ArmyClass
 		int NextAttackFrame = 0;
 		int NextScoutFrame = 0;
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
+		bool IsPressed = false;			// Whether that threat takes more than a small part of the reserve.
 		int LastAlarmFrame = 0;
 		int OrdersLeft = 0;
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.

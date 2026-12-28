@@ -65,6 +65,8 @@ constexpr int RAID_DEFENSES = 2;
 constexpr int POOR = 1000;
 // The worst odds a house settles for after a long wait, in percent.
 constexpr int LEAST_ODDS = 70;
+// Odds that leave no doubt, in percent.
+constexpr int CERTAIN_ODDS = 300;
 
 constexpr int START_WAYPOINTS = 8;
 
@@ -504,6 +506,25 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 }
 
 
+// Leaves the soldiers nearest to a threat who are sure to beat it, and returns the others.
+static std::vector<FootClass *> Split_Off_Unneeded(std::vector<FootClass *> & soldiers, ForceList const & threat, Cell const & place)
+{
+	std::stable_sort(soldiers.begin(), soldiers.end(), [&](FootClass const * left, FootClass const * right) {
+		return(Cells_Between(left->Get_Cell(), place) < Cells_Between(right->Get_Cell(), place));
+	});
+	std::vector<FootClass *> unneeded;
+	for (std::size_t count = 8; count < soldiers.size(); count *= 2) {
+		std::vector<FootClass *> const nearest(soldiers.begin(), soldiers.begin() + count);
+		if (AdvancedAIRoles::Odds(Force_Of(nearest), threat) >= CERTAIN_ODDS) {
+			unneeded.assign(soldiers.begin() + count, soldiers.end());
+			soldiers = nearest;
+			break;
+		}
+	}
+	return(unneeded);
+}
+
+
 /// <summary>
 /// Sends the reserve against enemies near the base, calls attacks back that have not begun when the reserve is too weak, and otherwise
 /// keeps the reserve at the rally point.
@@ -557,6 +578,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	Garrison = IDs_Of(garrison);
 	Post_Garrison(reserve, Worth_Of(garrison));
 	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || has_intruders;
+	IsPressed = false;
 	if (!is_threatened) {
 		ThreatFrame = -1;
 	} else if (ThreatFrame < 0) {
@@ -572,6 +594,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 				from_air ? " against aircraft" : place == Cell(0, 0) ? " against intruders" : "", (int)(reserve.size() + garrison.size()), odds, Frame);
 			LastAlarmFrame = Frame;
 		}
+		IsPressed = odds < CERTAIN_ODDS;
 		if (odds < 110) {
 			for (SquadType & squad : Squads) {
 				if (squad.Stage == StageType::MARCH || squad.Stage == StageType::GATHER) {
@@ -592,6 +615,10 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 			}
 		}
 		Stand_Guard(house, posted);
+		// The nearest who are enough for it go, and the others stay ready.
+		int const strength = static_cast<int>(reserve.size());
+		SoldiersType const idle = place != Cell(0, 0) ? Split_Off_Unneeded(reserve, threat, place) : SoldiersType();
+		Stand_By(idle, strength);
 		for (FootClass * soldier : reserve) {
 			bool const against_air = air_place != Cell(0, 0) && AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::ANTI_AIR);
 			if (place != Cell(0, 0)) {
@@ -609,8 +636,15 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 			Go(*engineer, Rally, false);
 		}
 	}
-	for (FootClass * soldier : reserve) {
-		Cell const place = Place_In_Line(*soldier, Rally, Front, static_cast<int>(reserve.size()));
+	Stand_By(reserve, static_cast<int>(reserve.size()));
+}
+
+
+// Keeps soldiers in their places at the rally point.
+void ArmyClass::Stand_By(SoldiersType const & soldiers, int strength)
+{
+	for (FootClass * soldier : soldiers) {
+		Cell const place = Place_In_Line(*soldier, Rally, Front, strength);
 		if (Cells_Between(soldier->Get_Cell(), place) > 3) {
 			Go(*soldier, place, true);
 		}
@@ -831,7 +865,7 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		PlanFrame = Frame;
 		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan()->Name.c_str(), Frame);
 	}
-	if (static_cast<int>(Squads.size()) >= skill.Attacks || Frame < NextAttackFrame || ThreatFrame >= 0) {
+	if (static_cast<int>(Squads.size()) >= skill.Attacks || Frame < NextAttackFrame || IsPressed) {
 		return;
 	}
 
