@@ -31,7 +31,8 @@
 namespace {
 
 // The colors a UI file can list after the eight stock ones: the swatch, the color scheme the
-// player is drawn in and the label of the name.
+// player is drawn in, the label of the name and the name shown when the string table lacks that
+// label. No name is one of a stock color's, which the schemes Green and Red would be.
 struct ExtraColorType
 {
 	unsigned char Red;
@@ -39,17 +40,18 @@ struct ExtraColorType
 	unsigned char Blue;
 	char const * Scheme;
 	char const * Label;
+	char const * Name;
 };
 
 ExtraColorType const EXTRA_COLORS[PLAYER_COLOR_LISTED_MAX - PLAYER_COLOR_SEATS] = {
-	{148, 93, 239, "NeonBlue", "STT:PlayerColorLilac"},
-	{115, 255, 231, "LightBlue", "STT:PlayerColorLightBlue"},
-	{255, 239, 99, "Yellow", "STT:PlayerColorLime"},
-	{8, 195, 90, "Green", "STT:PlayerColorTeal"},
-	{189, 85, 0, "Red", "STT:PlayerColorBrown"},
-	{128, 128, 128, "Grey", "STT:PlayerColorCharcoal"},
-	{255, 255, 255, "LightGrey", ""},
-	{40, 70, 170, "DarkBlue", ""},
+	{148, 93, 239, "NeonBlue", "STT:PlayerColorLilac", "Lilac"},
+	{115, 255, 231, "LightBlue", "STT:PlayerColorLightBlue", "Light Blue"},
+	{255, 239, 99, "Yellow", "STT:PlayerColorLime", "Yellow"},
+	{8, 195, 90, "Green", "STT:PlayerColorTeal", "Emerald"},
+	{189, 85, 0, "Red", "STT:PlayerColorBrown", "Brown"},
+	{128, 128, 128, "Grey", "STT:PlayerColorCharcoal", "Grey"},
+	{255, 255, 255, "LightGrey", "", "Light Grey"},
+	{40, 70, 170, "DarkBlue", "", "Dark Blue"},
 };
 
 // The colors the declaring mod lists in its options file's [MPColors], or none when it lists fewer than the eight stock ones.
@@ -226,7 +228,7 @@ std::string Lobby_Color_Name(int index)
 	}
 	ExtraColorType const & extra = EXTRA_COLORS[index - PLAYER_COLOR_SEATS];
 	std::string const text = extra.Label[0] != '\0' ? StringTable.Find_UTF8(extra.Label) : std::string();
-	return(text.empty() ? Spaced(extra.Scheme) : text);
+	return(text.empty() ? extra.Name : text);
 }
 
 

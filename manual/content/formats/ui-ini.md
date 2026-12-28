@@ -111,7 +111,7 @@ Color.Disabled=159,0,0
 | `SlotN.DisplayColor` | The swatch the lobby shows, as red, green and blue from 0 to 255. |
 | `SlotN.Tooltip` | A string table label for the name the lobby shows. |
 
-`Observer.ColorScheme` sets the scheme of a spectator. A key left out keeps the default for its slot. The first eight slots default to the stock colors, their swatches and their names. Slots 9 to 14 default to the schemes `NeonBlue`, `LightBlue`, `Yellow`, `Green`, `Red` and `Grey`, and slots 15 and 16 to `LightGrey`. A slot with a scheme and no tooltip is named after the scheme, with its words apart, so `LightBlue` shows as Light Blue. A scheme the rules do not define leaves the slot in the stock scheme for its position.
+`Observer.ColorScheme` sets the scheme of a spectator. A key left out keeps the default for its slot. The first eight slots default to the stock colors, their swatches and their names. Slots 9 to 14 default to the schemes `NeonBlue`, `LightBlue`, `Yellow`, `Green`, `Red` and `Grey`, and slots 15 and 16 to `LightGrey`. Without a tooltip or a scheme of their own, slots 9 to 16 are named Lilac, Light blue, Yellow, Emerald, Brown, Grey, Light grey and Dark blue. A slot with a scheme and no tooltip is named after the scheme, with its words apart, so `LightBlue` shows as Light Blue. A scheme the rules do not define leaves the slot in the stock scheme for its position.
 
 ```ini title="UIMD.INI"
 [Colors]
