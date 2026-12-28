@@ -11557,6 +11557,12 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 
 	bool const improved = House->Is_Improved_AI();
 
+	// A missile or a spawned craft is gone before a defender gets there, so the Improved Computer AI answers the object that launched it.
+	bool const launched = improved && enemy->SpawnOwner != NULL && !enemy->SpawnOwner->IsInLimbo && !House->Is_Ally(enemy->SpawnOwner);
+	if (launched) {
+		enemy = enemy->SpawnOwner;
+	}
+
 	int desired = enemy->Risk() * Rule->ComputerBaseDefenseResponse;
 
 	// The Improved Computer AI also answers aircraft. One with no ThreatPosed, as the Siege Chopper, still gets an answer.
@@ -11639,6 +11645,9 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		**	Don't try to help if the building is on another planet.
 		*/
 		if (!Map.Is_Same_Cell_Zone(foot->Destination_Coord().As_Cell(), Destination_Coord().As_Cell(), foot->TClass->MZone, foot->Is_Moving_Onto_Bridge(), false, false)) return;
+
+		// A launcher fires from afar, so the defender must be able to drive up to it. A ship is out of reach of a tank.
+		if (launched && !flyer && !Map.Is_Same_Cell_Zone(foot->Destination_Coord().As_Cell(), enemy->Destination_Coord().As_Cell(), foot->TClass->MZone, foot->Is_Moving_Onto_Bridge(), false, false)) return;
 
 		/*
 		**	Find the amount of threat that this unit can apply to the

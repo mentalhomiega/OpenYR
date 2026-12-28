@@ -476,9 +476,9 @@ Classic gives each new defense to [the weakest quadrant](#base-defenses). Improv
 
 The next defense goes to the side that lost the most for what its defenses cost. There, what destroyed the structures counts as much as [what the enemies own](#what-the-enemies-own) when the house picks the kind of defense. While no loss is remembered, the weakest quadrant gets the defense as with Classic. The extra anti-aircraft defenses keep their own rule for the side.
 
-### Defenders
+### Defenders and teams
 
-Improved also [calls defenders back against flyers](/systems/base-attacked/#the-improved-computer-ai), and a harvester calls for help on heavy hits as well.
+Improved also [calls defenders back against flyers and launchers](/systems/base-attacked/#the-improved-computer-ai), and a harvester calls for help on heavy hits as well. It [forms teams earlier while a factory is idle](/systems/ai-team-production/#the-improved-computer-ai), and [its teams go on under fire from a flyer](/systems/ai-team-execution/#the-improved-computer-ai).
 
 ## Parsed settings without effect
 

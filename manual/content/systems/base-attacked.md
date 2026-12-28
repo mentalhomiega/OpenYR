@@ -336,7 +336,8 @@ For these points, the base radius counts as at least 3 and at most 8 cells.
 
 With the [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-option), a computer player also answers a [flyer](/systems/ai-base-building/#the-computer-ai-option), and it picks defenders by the weapon they would use:
 
-- An aircraft provokes the call-up like a vehicle. Against any flyer the teams are not emptied, so only units without a team or in an `IsBaseDefense=yes` team are called. A craft that another object launched, such as a carrier's Hornet or a missile, still does not.
+- An aircraft provokes the call-up like a vehicle. Against any flyer the teams are not emptied, so only units without a team or in an `IsBaseDefense=yes` team are called.
+- A craft or missile that another object launched, such as a carrier's Hornet or a V3 rocket, provokes a call-up against the object that launched it. Only units that can move to the launcher are called, so a tank does not answer a ship.
 - The budget counts a flyer's `ThreatPosed` as at least `1`, so an attacker without a rating, such as a Siege Chopper, is answered too.
 - A defender qualifies by the weapon it would use on this attacker rather than by its first weapon. Against a flyer that weapon's projectile must be [`AA=yes`](/keys/aa/).
 - A `ToProtect=yes` object, such as a harvester, also calls for help on a hit that takes it below half strength or below `ConditionRed`.
