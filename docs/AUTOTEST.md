@@ -160,6 +160,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `panview <dx> <dy>` | Moves the view by that many map pixels, as scrolling does, and writes the view position before and after |
 | `follow <TypeID>` | Keeps the view centred on one of the player's objects of that type, until the next `view` |
 | `record <frames>` | Saves a screenshot every that many frames; `record 0` stops |
+| `film <pictures> <name>` | Sends every game frame from then on to the named pipe `\\.\pipe\<name>` as raw BGRA, that many pictures a frame, evenly spaced on the way from the frame before. A program such as ffmpeg reads them there, so no picture is saved. The game waits up to two minutes for the reader and then for every picture; `film off` ends it |
 | `dump` | Writes the player's credits, structures and units, with their missions and movement, to the debug log |
 | `enemies` | Writes the other houses' structures and their unit and infantry counts to the debug log |
 | `iq` | Writes each house's base IQ (the map's `IQ=`, 0 for a skirmish computer), its effective IQ, and whether each [IQ] gate is open for it |
@@ -797,7 +798,7 @@ at 0, so raise the ones a test needs with `volume`.
 | Command | Effect |
 | --- | --- |
 | `sounds <0\|1\|2>` | `1` writes each sound effect played to the log. `2` also copies each audio log line into the log with an `AUDIOLOG ` prefix; `0` stops both |
-| `audiocapture <name>` | Records the mix to `AudioTest\<name>.wav` in the user folder and writes the audio log to `AudioTest\<name>.log`. The recording follows game frames, and the run stays silent |
+| `audiocapture <name> [rate]` | Records the mix to `AudioTest\<name>.wav` in the user folder and writes the audio log to `AudioTest\<name>.log`. The recording follows game frames, and the run stays silent. The rate is the game frames of one second of sound, the speed setting's own when left out |
 | `audiocapture stop` | Ends the recording and the log, and writes the sounds and streams it used, decoded, into `AudioTest\<name>.sounds\` |
 | `audiodump <sound\|eva\|file> <name\|*>` | Writes decoded copies into `AudioTest\library\`: a sound list entry's sounds, an announcer line's sample in the current voice, or a stream file. `*` takes every sound or line. The log gets how many were written and how many were not found |
 | `volume <sound\|voice\|unitvoice\|music\|movie> <level>` | Sets that volume option, from 0 to 1, as its slider does |
