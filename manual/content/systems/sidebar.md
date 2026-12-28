@@ -196,7 +196,7 @@ With [`SidebarCameoText=yes`](/keys/sidebarcameotext/), each cameo is captioned 
 
 The tooltip carries the price. It shows the price alone while captions are on, and the name and price while they are off. A superweapon's tooltip shows only its name.
 
-In the modern interface the tooltip has a line each for the name, the price, a structure's power, and the build time in minutes and seconds. The build time is the one production would take now, with the country's multiplier, the power, the number of factories and the type's own build time keys counted in, at 15 game frames to the second, as the superweapon timers count. A darkened cameo with no production of its own has one more line:
+In the modern interface the tooltip has a line each for the name, the price, a structure's power, and the build time in minutes and seconds. The build time is the one production would take now, with the country's multiplier, the power, the number of factories and the type's own build time keys counted in, at the game speed the match runs at. The superweapon timers count 15 game frames to the second at every speed, as in the original game. A darkened cameo with no production of its own has one more line:
 
 | Line | Why the cameo is dark |
 | --- | --- |

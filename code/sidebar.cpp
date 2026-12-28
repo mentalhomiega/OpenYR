@@ -113,6 +113,7 @@
 #include "incdec.h"
 #include "init.h"
 #include "language/language.h"
+#include "mainloop.h"
 #include "map.h"
 #include "mixfile.h"
 #include "movie.h"
@@ -141,6 +142,7 @@
 #include "color.hh"
 
 #include <algorithm>
+#include <cmath>
 #include <compare>
 
 ShapeSet const * SidebarClass::SidebarShape = NULL;
@@ -2505,11 +2507,11 @@ static std::string Cameo_Block_Line(TechnoTypeClass const & type)
 }
 
 
-// The build time as the superweapon timers count time: 15 frames to the second.
+// The build time at the game speed the match runs at now, rounded up to a second.
 static std::string Build_Time_Line(TechnoTypeClass const & type)
 {
 	int const frames = FactoryClass::Frames_For_Time(type.Time_To_Build_For(*PlayerPtr));
-	int const seconds = (frames + TICKS_PER_SECOND - 1) / TICKS_PER_SECOND;
+	int const seconds = (int)std::ceil(frames * Game_Frame_Milliseconds() / 1000.0 - 1e-6);
 	char line[32];
 	std::snprintf(line, sizeof(line), "Build Time %d:%02d", seconds / 60, seconds % 60);
 	return(line);

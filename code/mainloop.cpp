@@ -258,8 +258,31 @@ void Pacing_Set_Extra(double milliseconds)
 
 
 /// <summary>
-/// How long a game frame lasts, or zero for no limit. A campaign or skirmish takes it from the game speed in the
-/// network table, or with ClassicGameSpeeds from gamemd's solo table, where a campaign runs at one length.
+/// How long a game frame lasts at the game speed, or zero for no limit. A campaign or skirmish takes it from the game speed
+/// in the network table, or with ClassicGameSpeeds from gamemd's solo table, where a campaign runs at one length.
+/// </summary>
+static NetTiming::FramePeriod Speed_Frame_Period(void)
+{
+	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
+	}
+	return(NetTiming::Frame_Period_For_Rate(Target_Frame_Rate()));
+}
+
+
+/// <summary>
+/// The length of a game frame at the game speed, in milliseconds, to show a number of frames as a time. Fast-forward does
+/// not change it, and a speed without a limit counts as the fastest one with a limit.
+/// </summary>
+double Game_Frame_Milliseconds(void)
+{
+	double const rate = NetTiming::Frames_Per_Second(Speed_Frame_Period());
+	return(1000.0 / (rate > 0.0 ? rate : NetTiming::Game_Speed_Frame_Rate(0)));
+}
+
+
+/// <summary>
+/// How long the main loop holds a game frame, or zero for no limit.
 /// </summary>
 static NetTiming::FramePeriod Target_Frame_Period(void)
 {
@@ -271,9 +294,9 @@ static NetTiming::FramePeriod Target_Frame_Period(void)
 		if (Debug_Cheat_Active(DebugCheat::FAST_FORWARD) || AutoTest_Uncapped()) {
 			return(NetTiming::FramePeriod());
 		}
-		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
+		return(Speed_Frame_Period());
 	}
-	NetTiming::FramePeriod period = NetTiming::Frame_Period_For_Rate(Target_Frame_Rate());
+	NetTiming::FramePeriod period = Speed_Frame_Period();
 	period.Nanoseconds += PacingExtra * period.Frames;
 	return(period);
 }
