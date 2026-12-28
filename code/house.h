@@ -1124,6 +1124,7 @@ class HouseClass : public AbstractClass
 
 		void Remember_Base_Loss(BuildingClass const & building, TechnoClass const & killer);
 		int Base_Side(Cell cell) const;
+		bool Has_Idle_Army_Production(void);
 
 		void Remember_Enemy_Force(bool fade);
 		EnemyForceType Enemy_Force(void) const;

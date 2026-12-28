@@ -161,6 +161,16 @@ A computer house that starts a skirmish or multiplayer game with a base already 
 
 The begin action works on a human house as well. That house then raises teams from AI triggers like a computer house, but orders no production to fill them.
 
+### The Improved Computer AI
+
+The [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-option) looks every ten seconds of game time whether its factories have work. It runs the pass before the countdown ends when all of these hold:
+
+- at least a quarter of `TeamDelays` has gone by since the last pass;
+- no team wants another vehicle, or none wants another soldier;
+- the house has at least [`AIAlternateProductionCreditCutoff`](/keys/aialternateproductioncreditcutoff/) credits.
+
+The countdown then starts again. Every other rule on this page holds for the early pass too, the team limits included, and the house pays and waits for its units as always.
+
 ## The team budget
 
 Before examining any trigger, the house counts the teams it owns and how many of them come from [`IsBaseDefense=yes`](/keys/isbasedefense/#scope-teamtype) TeamTypes. Every team the house owns is counted, however it was created.

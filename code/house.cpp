@@ -1694,7 +1694,7 @@ void HouseClass::AI(void)
 	**	Create teams for this house if necessary.
 	** (Use the same timer for some extra capture-the-flag logic.)
 	*/
-	if (/*!IsAlerted &&*/ !TeamTime && !Debug_Ai_Stopped(this, true)) {
+	if (/*!IsAlerted &&*/ (!TeamTime || Has_Idle_Army_Production()) && !Debug_Ai_Stopped(this, true)) {
 
 		SUGGESTED_TEAM_LIST team = Suggested_New_Team(false);
 		if (team.Count() > 0) {
@@ -10330,6 +10330,22 @@ void HouseClass::Remember_Enemy_Force(bool fade)
 		remember(RecentBaseLosses[side].Armor, 0);
 		remember(RecentBaseLosses[side].Air, 0);
 	}
+}
+
+
+/// <summary>
+/// Tells whether the Improved Computer AI forms its next team now rather than wait out TeamDelays: its war factories or its
+/// barracks have nothing to build, and there is money for it. It is looked at every ten seconds, after the first quarter of the delay.
+/// </summary>
+bool HouseClass::Has_Idle_Army_Production(void)
+{
+	if (!Is_Improved_AI() || (Frame + HeapID * TICKS_PER_SECOND) % (TICKS_PER_SECOND * 10) != 0) {
+		return(false);
+	}
+	if (TeamTime > Rule->TeamDelays[Difficulty] - Rule->TeamDelays[Difficulty] / 4) {
+		return(false);
+	}
+	return((BuildUnit == UNIT_NONE || BuildInfantry == INFANTRY_NONE) && Available_Money() >= Rule->AIAlternateProductionCreditCutoff);
 }
 
 
