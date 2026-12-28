@@ -65,6 +65,7 @@ class ArmyClass
 			stream.Serialize(Rally);
 			stream.Serialize(Squads);
 			stream.Serialize(Scouts);
+			stream.Serialize(Garrison);
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
 			stream.Serialize(NextAttackFrame);
@@ -83,6 +84,7 @@ class ArmyClass
 				crc(static_cast<int>(squad.Stage));
 				crc(squad.StageFrame);
 			}
+			crc(static_cast<int>(Garrison.size()));
 			crc(Plan);
 			crc(OrdersLeft);
 		}
@@ -137,7 +139,12 @@ class ArmyClass
 		using SoldiersType = std::vector<FootClass *>;
 
 		SoldiersType Reserve(HouseClass const & house) const;
+		SoldiersType Soldiers_Of(HouseClass const & house, std::vector<int> & ids) const;
 		bool Is_Assigned(int id) const;
+
+		void Post_Garrison(HouseClass const & house, SoldiersType const & reserve);
+		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
+		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
 		void Attack(FootClass & soldier, TechnoClass & target);
@@ -154,6 +161,7 @@ class ArmyClass
 		Cell Rally = Cell(0, 0);
 		std::vector<SquadType> Squads;
 		std::vector<ScoutType> Scouts;
+		std::vector<int> Garrison;		// The IDs of the soldiers who stay at the yards and factories of the base.
 		int Plan = -1;
 		int PlanFrame = 0;
 		int NextAttackFrame = 0;

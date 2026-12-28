@@ -33,6 +33,8 @@ struct SightingType {
 
 	bool Is_Building(void) const;
 	bool Is_Armed(void) const;
+	// Whether it takes or harms structures by walking in, or carries others who may.
+	bool Is_Intruder(void) const;
 	int Confidence(void) const;
 	// The cost that still counts: less for a damaged object and for one unseen for long.
 	int Worth(void) const;

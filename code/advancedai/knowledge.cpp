@@ -18,6 +18,7 @@
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
+#include "infatype.h"
 #include "techno.h"
 #include "techtype.h"
 
@@ -33,6 +34,16 @@ bool SightingType::Is_Building(void) const
 bool SightingType::Is_Armed(void) const
 {
 	return(Type->Get_Weapon(0)->Weapon != NULL || Type->Get_Weapon(1)->Weapon != NULL);
+}
+
+
+bool SightingType::Is_Intruder(void) const
+{
+	if (Type->RTTI == RTTI_INFANTRYTYPE) {
+		InfantryTypeClass const & soldier = static_cast<InfantryTypeClass const &>(*Type);
+		return(soldier.IsEngineer || soldier.IsAgent || soldier.IsThief || soldier.IsCapture || soldier.IsIvan || soldier.IsBomber);
+	}
+	return(!Is_Building() && Type->Max_Passengers() > 0);
 }
 
 

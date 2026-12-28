@@ -200,7 +200,8 @@ bool BasePlannerClass::Has_No_Place(BuildingTypeClass const & type) const
 UnitTypeClass const * BasePlannerClass::Base_Unit_To_Build(HouseClass & house) const
 {
 	UnitTypeClass const * const type = house.Country_Unit(Rule->BaseUnit);
-	if (type == NULL || house.ConYards.Count() >= (house.Available_Money() > RICH ? 2 : 1)) {
+	int const money = house.Available_Money();
+	if (type == NULL || house.ConYards.Count() >= (money > 4 * RICH ? 3 : money > RICH ? 2 : 1)) {
 		return(NULL);
 	}
 	if (house.Count_Owned(house.UQuantity, Rule->BaseUnit) > 0 || house.Factory_Producing_This(type) != NULL || !house.Can_Build_By_The_Rules(*type)) {
@@ -278,6 +279,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	HoldingsType holdings = Holdings(house);
 	int const money = house.Available_Money();
 	int const minutes = Frame / TICKS_PER_MINUTE;
+	// Then the time to build things is what is short, and more ore would not help.
+	bool const is_rich = money > RICH;
+	UnitTypeClass const * const base_unit = house.Country_Unit(Rule->BaseUnit);
 
 	auto step = [&](BuildingTypeClass const * wanted, char const * reason, bool urgent) {
 		ChoiceType choice;
@@ -341,25 +345,28 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
 	want(refineries == 0, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
-	want(refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
+	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
 	guard(holdings.Defenses < std::min(2, defenses_wanted), "first defenses");
+	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
+	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
+		want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
+	}
 	want(soldiers.Are_Busy() && soldiers.Count < 2 && money > 15000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, much money unspent", false);
 	want(vehicles.Are_Busy() && vehicles.Count < 4 && money > 5000 + vehicles.Count * 3000, weapons, "war factories busy, much money unspent", false);
-	want(money > RICH && radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
-	want(money > RICH && tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
-	want(refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", true);
+	want(is_rich && radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
+	want(is_rich && tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
+	want(!is_rich && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", true);
 	want(radar != NULL && !holdings.Has(*radar), radar, "no radar", false);
 	want(vehicles.Count < 2, weapons, "second war factory", false);
-	UnitTypeClass const * const base_unit = house.Country_Unit(Rule->BaseUnit);
 	if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(minutes >= 5, Missing_Step_To(house, *base_unit, holdings), "for another construction yard", false);
 	}
 	guard(holdings.Defenses < defenses_wanted, "enemies about");
-	want(refineries < refineries_wanted, refinery, "ore to harvest", false);
+	want(!is_rich && refineries < refineries_wanted, refinery, "ore to harvest", false);
 	want(tech != NULL && !holdings.Has(*tech), tech, "no tech center", false);
-	want(vehicles.Are_Busy() && vehicles.Count < (money > RICH ? 8 : 5) && money > 2500 + vehicles.Count * 500, weapons, "war factories busy, money unspent", false);
-	want(soldiers.Are_Busy() && soldiers.Count < (money > RICH ? 5 : 3) && money > 4000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, money unspent", false);
+	want(vehicles.Are_Busy() && vehicles.Count < (is_rich ? 8 : 5) && money > 2500 + vehicles.Count * 500, weapons, "war factories busy, money unspent", false);
+	want(soldiers.Are_Busy() && soldiers.Count < (is_rich ? 5 : 3) && money > 4000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, money unspent", false);
 	if (choice.Reason != NULL) {
 		return(choice);
 	}
