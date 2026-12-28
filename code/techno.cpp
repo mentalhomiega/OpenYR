@@ -11575,9 +11575,12 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 
 	/*
 	**	We will need units to defend our base.  We need to suspend teams until
-	**	the situation has been dealt with.
+	**	the situation has been dealt with. A flyer is left to the free units: few team
+	**	members could shoot at it, and one raider must not stop every attack.
 	*/
-	TeamClass::Suspend_Teams(Rule->SuspendPriority, House);
+	if (!flyer) {
+		TeamClass::Suspend_Teams(Rule->SuspendPriority, House);
+	}
 
 	// Considers one foot soldier or vehicle as a defender. Its threat is multiplied by `boost` when this
 	// building's own ArchiveTarget is this building, and only a positive threat is when `boost_positive_only` is set.
