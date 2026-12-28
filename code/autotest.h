@@ -19,6 +19,9 @@
 **	game.
 */
 
+class HouseClass;
+class TeamTypeClass;
+
 bool AutoTest_Active(void);
 
 // An unattended run shows no message box; its script's boxanswer yes|no line answers them, no without one.
@@ -46,6 +49,12 @@ bool AutoTest_Fire_Logging(void);
 
 // True after a logicailog 1 step: LogicClass::AI writes an "AUTOTEST logicai" line for each object whose AI it runs.
 bool AutoTest_Logic_AI_Logging(void);
+
+// True for a house a classicai step named: it plays the Classic Computer AI whatever the match says, so that both play in one match.
+bool AutoTest_Plays_Classic_AI(HouseClass const * house);
+
+// True for a team an airteams step keeps its house from picking: any attack team with a member that does not fly.
+bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team);
 
 bool AutoTest_Key_Held(int virtualkey);
 

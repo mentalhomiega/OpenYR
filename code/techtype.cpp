@@ -615,6 +615,17 @@ int TechnoTypeClass::Raw_Cost(void) const
 }
 
 
+/// <summary>
+/// Tells whether objects of this type fight from the air, whatever their kind: aircraft, jumpjet soldiers
+/// and flying vehicles. Only the type's own keys decide.
+/// </summary>
+bool TechnoTypeClass::Is_Flyer(void) const
+{
+	return(RTTI == RTTI_AIRCRAFTTYPE || IsConsideredAircraft || IsJumpJet || IsBalloonHover
+		|| Locomotor == ClassID_FlyerLocomotion || Locomotor == ClassID_JumpjetLocomotion);
+}
+
+
 /***********************************************************************************************
  * TechnoTypeClass::Get_Ownable -- Fetches the ownable bits for this object type.              *
  *                                                                                             *

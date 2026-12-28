@@ -452,6 +452,12 @@ The Computer AI option of the lobbies sets how every computer player of a match 
 
 The option comes from the lobby, from `ComputerAI` in a [launch file](/formats/spawn-ini/#the-options-every-house-plays-under), or from [`ComputerAI`](/keys/computerai/) in the rules when neither names one. It is the same for every computer player of the match, and replays and saves keep it. A campaign mission always plays Classic, and so does a co-op map that seats its own computer players.
 
+An object counts as a **flyer** when it is an aircraft, when its type sets [`ConsideredAircraft`](/keys/consideredaircraft/), [`JumpJet`](/keys/jumpjet/) or [`BalloonHover`](/keys/balloonhover/), or when it moves with the fly or jumpjet locomotor. No list of names is involved, so the rule holds for any mod.
+
+### What the enemies own
+
+The planner compares the shares of anti-air, anti-armor and anti-infantry value in a quadrant with the shares of the enemy army it expects. Classic expects a third of each, whatever the enemies have. Improved adds up the [`Cost`](/keys/cost/) of the armed infantry, vehicles and flyers that all its enemies have on the map. Harvesters, unarmed objects and craft launched by another object do not count. A quarter of the expectation is still split evenly, so each category keeps at least a twelfth, and the other three quarters follow what was counted. Until an enemy has an army, Improved expects a third of each too.
+
 ## Parsed settings without effect
 
 `[AI]` holds a block of ratio and limit settings that no decision reads: [`RefineryRatio`](/keys/refineryratio/), [`RefineryLimit`](/keys/refinerylimit/), [`BarracksRatio`](/keys/barracksratio/), [`BarracksLimit`](/keys/barrackslimit/), [`WarRatio`](/keys/warratio/), [`WarLimit`](/keys/warlimit/), [`DefenseRatio`](/keys/defenseratio/), [`DefenseLimit`](/keys/defenselimit/), [`AARatio`](/keys/aaratio/), [`AALimit`](/keys/aalimit/), [`TeslaRatio`](/keys/teslaratio/), [`TeslaLimit`](/keys/teslalimit/), [`HelipadRatio`](/keys/helipadratio/), [`HelipadLimit`](/keys/helipadlimit/), [`AirstripRatio`](/keys/airstripratio/), [`AirstripLimit`](/keys/airstriplimit/), [`BaseSizeAdd`](/keys/basesizeadd/), [`InfantryReserve`](/keys/infantryreserve/), [`InfantryBaseMult`](/keys/infantrybasemult/) and [`PowerEmergency`](/keys/poweremergency/).

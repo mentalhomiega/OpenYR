@@ -1076,6 +1076,15 @@ class HouseClass : public AbstractClass
 		// Shows the sidebar button for a super weapon. It does not test the house; callers check for the local player first.
 		void Add_Super_Cameo(int s);
 
+		// The cost of the armed objects the house's enemies have in play, by what stops them.
+		struct EnemyForceType {
+			long long Infantry = 0;
+			long long Armor = 0;
+			long long Air = 0;
+			long long AirFrom[4] = {};	// The flyers' cost by the quadrant of the base they are in, numbered as DirType::As_Dir4.
+		};
+		EnemyForceType Enemy_Force(void) const;
+		bool Is_Improved_AI(void) const;
 		void Calculate_Enemy_Predictions(void);
 		bool AI_Build_Defense(int nodeid, DynamicVectorClass<Cell> * cells);
 		bool AI_Build_Protective_Walls(int nodeindex);

@@ -10113,15 +10113,73 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Ground_Defense_Buil
 
 
 /// <summary>
+/// Tells whether this house plays the Improved Computer AI. A campaign mission always plays Classic.
+/// </summary>
+bool HouseClass::Is_Improved_AI(void) const
+{
+	return(Session.Options.ComputerAI == ComputerAIType::IMPROVED && Session.Type != GAME_NORMAL && !Is_Human_Player()
+		&& !AutoTest_Plays_Classic_AI(this));
+}
+
+
+/// <summary>
+/// Adds up what the house's enemies have in play. Gatherers, unarmed objects and spawned craft are left out;
+/// a spawned craft is part of the object that launches it.
+/// </summary>
+HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
+{
+	EnemyForceType force;
+	auto count = [&](FootClass const & foot) {
+		HouseClass const & owner = *foot.House;
+		TechnoTypeClass const & type = *foot.TClass;
+		if (!foot.IsActive || foot.IsInLimbo || owner.IsDefeated || owner.Class->IsMultiplayPassive || Is_Ally(&owner)
+			|| type.IsSpawned || type.IsResourceGatherer || !foot.Is_Weapon_Equipped()) {
+			return;
+		}
+		int const cost = type.Raw_Cost();
+		if (type.Is_Flyer()) {
+			force.Air += cost;
+			Cell const offset = foot.Get_Coord().As_Cell() - Base.PlacementCenter;
+			if (offset != Cell(0, 0)) {
+				force.AirFrom[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] += cost;
+			}
+		} else if (foot.RTTI == RTTI_INFANTRY) {
+			force.Infantry += cost;
+		} else {
+			force.Armor += cost;
+		}
+	};
+	for (int index = 0; index < Infantry.Count(); index++) count(*Infantry[index]);
+	for (int index = 0; index < Units.Count(); index++) count(*Units[index]);
+	for (int index = 0; index < Aircraft.Count(); index++) count(*Aircraft[index]);
+	return(force);
+}
+
+
+/// <summary>
 /// Predicts the makeup of the enemy's forces.
 /// The base defense planner consults these predictions to judge whether it is short of
-/// anti-air, anti-armor or anti-infantry cover.
+/// anti-air, anti-armor or anti-infantry cover. Yuri's Revenge expects a third of each. The Improved
+/// Computer AI follows what the enemies own, and always expects at least a twelfth of each.
 /// </summary>
 void HouseClass::Calculate_Enemy_Predictions(void)
 {
 	EnemyInfantryForcePrediction = 0.33f;
 	EnemyAirForcePrediction = 0.33f;
 	EnemyArmorForcePrediction = 0.33f;
+	if (!Is_Improved_AI()) {
+		return;
+	}
+
+	EnemyForceType const force = Enemy_Force();
+	long long const total = force.Infantry + force.Armor + force.Air;
+	if (total <= 0) {
+		return;
+	}
+	auto share = [total](long long cost) {return((25 + (int)(cost * 225 / total)) / 300.0f);};
+	EnemyInfantryForcePrediction = share(force.Infantry);
+	EnemyAirForcePrediction = share(force.Air);
+	EnemyArmorForcePrediction = share(force.Armor);
 }
 
 

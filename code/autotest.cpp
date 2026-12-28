@@ -10497,6 +10497,58 @@ static void Computerai_Step(StepType const & step)
 }
 
 
+static std::vector<int> ClassicAIHouses;	// The houses classicai steps named.
+static std::vector<int> AirTeamHouses;		// The houses airteams steps named.
+
+
+// classicai <house>: that computer house plays the Classic Computer AI in a match of Improved ones.
+static void Classicai_Step(StepType const & step)
+{
+	HouseClass const * house = Named_House(step.Argument);
+	if (house == NULL) return;
+	ClassicAIHouses.push_back(house->HeapID);
+	DebugString("AUTOTEST classicai %s\n", house->Class->Name());
+}
+
+
+// airteams <house>: that computer house picks no attack team with a member that does not fly.
+static void Airteams_Step(StepType const & step)
+{
+	HouseClass const * house = Named_House(step.Argument);
+	if (house == NULL) return;
+	AirTeamHouses.push_back(house->HeapID);
+	DebugString("AUTOTEST airteams %s\n", house->Class->Name());
+}
+
+
+// aidefense: for each computer house, what it expects of its enemies and the base defenses it has planned and built.
+static void Aidefense_Step(StepType const &)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass * house = Houses[index];
+		if (house->Is_Human_Player() || house->Class->IsMultiplayPassive || house->IsDefeated) continue;
+		int planned = 0;
+		int antiair = 0;
+		for (int node = 0; node < house->Base.Nodes.Count(); node++) {
+			int const type = house->Base.Nodes[node].Type;
+			if (type == -1 || (type >= STRUCT_FIRST && BuildingTypes[type]->IsBaseDefense)) planned++;
+			if (type >= STRUCT_FIRST && BuildingTypes[type]->IsBaseDefense && BuildingTypes[type]->AntiAirValue > 0) antiair++;
+		}
+		int built = 0;
+		int antiair_built = 0;
+		for (int building = 0; building < Buildings.Count(); building++) {
+			BuildingClass * object = Buildings[building];
+			if (object->House != house || object->IsInLimbo || !object->Class->IsBaseDefense) continue;
+			built++;
+			if (object->Anti_Air_Defense_Value() > 0) antiair_built++;
+		}
+		house->Calculate_Enemy_Predictions();
+		DebugString("AUTOTEST aidefense %s expects infantry %.2f armor %.2f air %.2f, defenses planned %d built %d, against air planned %d built %d\n",
+			house->Class->Name(), house->EnemyInfantryForcePrediction, house->EnemyArmorForcePrediction, house->EnemyAirForcePrediction, planned, built, antiair, antiair_built);
+	}
+}
+
+
 // matchoptions: the match options the session holds, as a lobby or a launch file set them.
 static void Matchoptions_Step(StepType const &)
 {
@@ -12975,6 +13027,9 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
+		{"aidefense", Aidefense_Step},
+		{"classicai", Classicai_Step},
+		{"airteams", Airteams_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
 		{"replayskip", Replayskip_Step},
@@ -13173,6 +13228,26 @@ bool AutoTest_Fire_Logging(void)
 bool AutoTest_Desync_Continue(void)
 {
 	return(DesyncContinue);
+}
+
+
+bool AutoTest_Plays_Classic_AI(HouseClass const * house)
+{
+	return(std::find(ClassicAIHouses.begin(), ClassicAIHouses.end(), house->HeapID) != ClassicAIHouses.end());
+}
+
+
+bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team)
+{
+	if (team == NULL || team->TaskForce == NULL || std::find(AirTeamHouses.begin(), AirTeamHouses.end(), house->HeapID) == AirTeamHouses.end()) {
+		return(false);
+	}
+	for (int index = 0; index < team->TaskForce->ClassCount; index++) {
+		if (!team->TaskForce->Members[index].Class->Is_Flyer()) {
+			return(true);
+		}
+	}
+	return(false);
 }
 
 

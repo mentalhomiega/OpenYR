@@ -1696,6 +1696,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		virtual bool Is_Immune_To_EMP(void) const;
 		virtual bool Legal_Placement(Cell const & pos, HouseClass * house) const;
 		virtual int Raw_Cost(void) const;
+		bool Is_Flyer(void) const;	// True for anything that fights from the air: aircraft, jumpjet soldiers and hovering vehicles.
 		int Max_Passengers(void) const {return(MaxPassengers);}
 		TypeList<AnimTypeClass const *> const & Explosion_Set(void) const;
 		virtual int Repair_Cost(void) const;
