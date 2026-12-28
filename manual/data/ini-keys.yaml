@@ -7936,7 +7936,7 @@ BehavesLike:
       source: code/ptype.cpp
       guard: null
     level: ParticleTypeClass
-  - applies_to: &id058
+  - applies_to: &id060
     - ParticleSystemType
     file: rules.ini
     section:
@@ -10234,7 +10234,7 @@ Bunkerable:
 Burn:
   key: Burn
   scopes:
-  - applies_to: &id039
+  - applies_to: &id041
     - SmudgeType
     file: rules.ini
     section:
@@ -10437,7 +10437,7 @@ C4Warhead:
 CD:
   key: CD
   scopes:
-  - applies_to: &id043
+  - applies_to: &id045
     - Campaign
     file: battle.ini
     section:
@@ -13345,7 +13345,7 @@ Color:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
-  - applies_to: &id042
+  - applies_to: &id044
     - Tiberium
     file: rules.ini
     section:
@@ -13819,18 +13819,18 @@ CompEasyBonus:
 ComputerAI:
   key: ComputerAI
   scopes:
-  - applies_to: &idcomputerai1
+  - applies_to: &id039
     - global rules
     file: rules.ini
-    section: &idcomputerai2
+    section: &id040
       kind: literal
       name: MultiplayerDialogSettings
     value_type: string
-    status: needs_review
+    status: generated
     _provenance:
-      default_candidate: 'Classic'
+      default_candidate: null
       declared_in: RulesClass
-      member: MPComputerAI
+      member: null
       source: code/rules.cpp
       guard: null
     read_from:
@@ -13839,11 +13839,11 @@ ComputerAI:
         kind: literal
         name: MultiplayerDefaults
       value_type: string
-      applies_to: *idcomputerai1
+      applies_to: *id039
     - file: rules.ini
-      section: *idcomputerai2
+      section: *id040
       value_type: string
-      applies_to: *idcomputerai1
+      applies_to: *id039
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 ComputerBaseDefenseResponse:
@@ -14844,7 +14844,7 @@ Crater:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
-  - applies_to: *id039
+  - applies_to: *id041
     file: rules.ini
     section:
       kind: identifier
@@ -14897,10 +14897,10 @@ Craters:
 Crates:
   key: Crates
   scopes:
-  - applies_to: &id040
+  - applies_to: &id042
     - global rules
     file: rules.ini
-    section: &id041
+    section: &id043
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -14917,11 +14917,11 @@ Crates:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id040
+      applies_to: *id042
     - file: rules.ini
-      section: *id041
+      section: *id043
       value_type: boolean
-      applies_to: *id040
+      applies_to: *id042
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Crawls:
@@ -17047,7 +17047,7 @@ Damage:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -17622,7 +17622,7 @@ DeathWeaponDamageModifier:
 Debris:
   key: Debris
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -17639,7 +17639,7 @@ Debris:
 Debris.Chance:
   key: Debris.Chance
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -17771,7 +17771,7 @@ DebugMode:
 DebugOnly:
   key: DebugOnly
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -18851,7 +18851,7 @@ DeploysInto:
 Description:
   key: Description
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -21033,10 +21033,10 @@ DrawType:
 DropPod:
   key: DropPod
   scopes:
-  - applies_to: &id044
+  - applies_to: &id046
     - global rules
     file: rules.ini
-    section: &id045
+    section: &id047
       kind: literal
       name: General
     value_type: typelist
@@ -21053,11 +21053,11 @@ DropPod:
         kind: literal
         name: AudioVisual
       value_type: typelist
-      applies_to: *id044
+      applies_to: *id046
     - file: rules.ini
-      section: *id045
+      section: *id047
       value_type: typelist
-      applies_to: *id044
+      applies_to: *id046
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   case_collides_with:
@@ -21331,10 +21331,10 @@ DropPodWeapon:
 DropZoneAnim:
   key: DropZoneAnim
   scopes:
-  - applies_to: &id046
+  - applies_to: &id048
     - global rules
     file: rules.ini
-    section: &id047
+    section: &id049
       kind: literal
       name: General
     value_type: class
@@ -21351,11 +21351,11 @@ DropZoneAnim:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id046
+      applies_to: *id048
     - file: rules.ini
-      section: *id047
+      section: *id049
       value_type: class
-      applies_to: *id046
+      applies_to: *id048
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 DropZoneRadius:
@@ -21864,10 +21864,10 @@ EMPulseProjectile:
 EMPulseSparkles:
   key: EMPulseSparkles
   scopes:
-  - applies_to: &id048
+  - applies_to: &id050
     - global rules
     file: rules.ini
-    section: &id049
+    section: &id051
       kind: literal
       name: General
     value_type: class
@@ -21884,11 +21884,11 @@ EMPulseSparkles:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id048
+      applies_to: *id050
     - file: rules.ini
-      section: *id049
+      section: *id051
       value_type: class
-      applies_to: *id048
+      applies_to: *id050
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 EMPulseWarhead:
@@ -24220,7 +24220,7 @@ Explosion:
 ExplosionDamage:
   key: ExplosionDamage
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -24237,7 +24237,7 @@ ExplosionDamage:
 ExplosionWarhead:
   key: ExplosionWarhead
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -25199,7 +25199,7 @@ FinalDamageState:
 FinalMovie:
   key: FinalMovie
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -25253,7 +25253,7 @@ FireAngle:
   scopes:
   - applies_to: *id003
     file: art.ini
-    section: &id050
+    section: &id052
       kind: image
       fallback: object-type
     value_type: angle
@@ -25272,7 +25272,7 @@ FireAngle:
       value_type: integer
       applies_to: *id003
     - file: art.ini
-      section: *id050
+      section: *id052
       value_type: angle
       applies_to: *id003
     precedence: read more than once -- the art.ini value is applied last and overrides the others
@@ -25826,10 +25826,10 @@ Flamer:
 FlamingInfantry:
   key: FlamingInfantry
   scopes:
-  - applies_to: &id051
+  - applies_to: &id053
     - global rules
     file: rules.ini
-    section: &id052
+    section: &id054
       kind: literal
       name: General
     value_type: class
@@ -25846,11 +25846,11 @@ FlamingInfantry:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id051
+      applies_to: *id053
     - file: rules.ini
-      section: *id052
+      section: *id054
       value_type: class
-      applies_to: *id051
+      applies_to: *id053
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Flash.Duration:
@@ -26040,10 +26040,10 @@ FlyBy:
 FogOfWar:
   key: FogOfWar
   scopes:
-  - applies_to: &id053
+  - applies_to: &id055
     - global rules
     file: rules.ini
-    section: &id054
+    section: &id056
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -26060,11 +26060,11 @@ FogOfWar:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id053
+      applies_to: *id055
     - file: rules.ini
-      section: *id054
+      section: *id056
       value_type: boolean
-      applies_to: *id053
+      applies_to: *id055
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -26684,7 +26684,7 @@ Foundation:
     level: BuildingTypeClass
   - applies_to: *id004
     file: art.ini
-    section: &id055
+    section: &id057
       kind: image
       fallback: object-type
     value_type: string
@@ -26703,7 +26703,7 @@ Foundation:
       value_type: string
       applies_to: *id004
     - file: art.ini
-      section: *id055
+      section: *id057
       value_type: string
       applies_to: *id004
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -27258,10 +27258,10 @@ GameMode:
 GameSpeed:
   key: GameSpeed
   scopes:
-  - applies_to: &id056
+  - applies_to: &id058
     - global rules
     file: rules.ini
-    section: &id057
+    section: &id059
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -27278,11 +27278,11 @@ GameSpeed:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id056
+      applies_to: *id058
     - file: rules.ini
-      section: *id057
+      section: *id059
       value_type: integer
-      applies_to: *id056
+      applies_to: *id058
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -28074,7 +28074,7 @@ Groups:
 Growth:
   key: Growth
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -28091,7 +28091,7 @@ Growth:
 GrowthPercentage:
   key: GrowthPercentage
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -28923,7 +28923,7 @@ HasTurretTooltips:
 Heal.Delay:
   key: Heal.Delay
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -28940,7 +28940,7 @@ Heal.Delay:
 Heal.IStep:
   key: Heal.IStep
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -28957,7 +28957,7 @@ Heal.IStep:
 Heal.Step:
   key: Heal.Step
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -28974,7 +28974,7 @@ Heal.Step:
 Heal.UStep:
   key: Heal.UStep
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -29040,7 +29040,7 @@ Height:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
-  - applies_to: *id039
+  - applies_to: *id041
     file: rules.ini
     section:
       kind: identifier
@@ -29191,7 +29191,7 @@ High:
 HighRadarBrightness:
   key: HighRadarBrightness
   scopes:
-  - applies_to: &id059
+  - applies_to: &id061
     - Theater
     file: rules.ini
     section:
@@ -29335,7 +29335,7 @@ HitFlash.Red:
 HoldsWhat:
   key: HoldsWhat
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -30668,7 +30668,7 @@ Image:
       source: code/objtype.cpp
       guard: null
     level: ObjectTypeClass
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -30701,7 +30701,7 @@ Image:
 ImageLetter:
   key: ImageLetter
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -31188,10 +31188,10 @@ InfantryBlinkDisguiseTime:
 InfantryBrute:
   key: InfantryBrute
   scopes:
-  - applies_to: &id060
+  - applies_to: &id062
     - global rules
     file: rules.ini
-    section: &id061
+    section: &id063
       kind: literal
       name: General
     value_type: class
@@ -31208,11 +31208,11 @@ InfantryBrute:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id060
+      applies_to: *id062
     - file: rules.ini
-      section: *id061
+      section: *id063
       value_type: class
-      applies_to: *id060
+      applies_to: *id062
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryCostBonus:
@@ -31253,10 +31253,10 @@ InfantryElectrocuted:
 InfantryExplode:
   key: InfantryExplode
   scopes:
-  - applies_to: &id062
+  - applies_to: &id064
     - global rules
     file: rules.ini
-    section: &id063
+    section: &id065
       kind: literal
       name: General
     value_type: class
@@ -31273,11 +31273,11 @@ InfantryExplode:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id062
+      applies_to: *id064
     - file: rules.ini
-      section: *id063
+      section: *id065
       value_type: class
-      applies_to: *id062
+      applies_to: *id064
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryGainSelfHeal:
@@ -31318,10 +31318,10 @@ InfantryGroupNumberOffset:
 InfantryHeadPop:
   key: InfantryHeadPop
   scopes:
-  - applies_to: &id064
+  - applies_to: &id066
     - global rules
     file: rules.ini
-    section: &id065
+    section: &id067
       kind: literal
       name: General
     value_type: class
@@ -31338,20 +31338,20 @@ InfantryHeadPop:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id064
+      applies_to: *id066
     - file: rules.ini
-      section: *id065
+      section: *id067
       value_type: class
-      applies_to: *id064
+      applies_to: *id066
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryMutate:
   key: InfantryMutate
   scopes:
-  - applies_to: &id066
+  - applies_to: &id068
     - global rules
     file: rules.ini
-    section: &id067
+    section: &id069
       kind: literal
       name: General
     value_type: class
@@ -31368,20 +31368,20 @@ InfantryMutate:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id066
+      applies_to: *id068
     - file: rules.ini
-      section: *id067
+      section: *id069
       value_type: class
-      applies_to: *id066
+      applies_to: *id068
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryNuked:
   key: InfantryNuked
   scopes:
-  - applies_to: &id068
+  - applies_to: &id070
     - global rules
     file: rules.ini
-    section: &id069
+    section: &id071
       kind: literal
       name: General
     value_type: class
@@ -31398,11 +31398,11 @@ InfantryNuked:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id068
+      applies_to: *id070
     - file: rules.ini
-      section: *id069
+      section: *id071
       value_type: class
-      applies_to: *id068
+      applies_to: *id070
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryReserve:
@@ -31426,10 +31426,10 @@ InfantryReserve:
 InfantryVirus:
   key: InfantryVirus
   scopes:
-  - applies_to: &id070
+  - applies_to: &id072
     - global rules
     file: rules.ini
-    section: &id071
+    section: &id073
       kind: literal
       name: General
     value_type: class
@@ -31446,11 +31446,11 @@ InfantryVirus:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id070
+      applies_to: *id072
     - file: rules.ini
-      section: *id071
+      section: *id073
       value_type: class
-      applies_to: *id070
+      applies_to: *id072
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 InfantryWithPipGroupNumberOffset:
@@ -32431,10 +32431,10 @@ IonAmbient:
 IonBeam:
   key: IonBeam
   scopes:
-  - applies_to: &id072
+  - applies_to: &id074
     - global rules
     file: rules.ini
-    section: &id073
+    section: &id075
       kind: literal
       name: General
     value_type: class
@@ -32451,20 +32451,20 @@ IonBeam:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id072
+      applies_to: *id074
     - file: rules.ini
-      section: *id073
+      section: *id075
       value_type: class
-      applies_to: *id072
+      applies_to: *id074
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 IonBlast:
   key: IonBlast
   scopes:
-  - applies_to: &id074
+  - applies_to: &id076
     - global rules
     file: rules.ini
-    section: &id075
+    section: &id077
       kind: literal
       name: General
     value_type: class
@@ -32481,11 +32481,11 @@ IonBlast:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id074
+      applies_to: *id076
     - file: rules.ini
-      section: *id075
+      section: *id077
       value_type: class
-      applies_to: *id074
+      applies_to: *id076
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 IonBlue:
@@ -33214,7 +33214,7 @@ IsAnimatedTiberium:
 IsArctic:
   key: IsArctic
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -33495,7 +33495,7 @@ IsHouseColor:
 IsIceGrowthEnabled:
   key: IsIceGrowthEnabled
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -34135,7 +34135,7 @@ IsWebImmune:
 IsoRoot:
   key: IsoRoot
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -34972,7 +34972,7 @@ LargeVisceroid:
 Laser:
   key: Laser
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -34989,7 +34989,7 @@ Laser:
 LaserColor:
   key: LaserColor
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -35163,7 +35163,7 @@ LaserTrail.Types:
   scopes:
   - applies_to: *id001
     file: art.ini
-    section: &id076
+    section: &id078
       kind: identifier
       source: object-type
     value_type: laser trail type list
@@ -35181,7 +35181,7 @@ LaserTrail.Types:
       value_type: laser trail type list
       applies_to: *id001
     - file: art.ini
-      section: *id076
+      section: *id078
       value_type: laser trail type list
       applies_to: *id001
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -35609,7 +35609,7 @@ Level:
 Lifetime:
   key: Lifetime
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -35779,7 +35779,7 @@ LightRedTint:
 LightSize:
   key: LightSize
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -36421,7 +36421,7 @@ LineMultiplier:
 LineTrailColor:
   key: LineTrailColor
   scopes:
-  - applies_to: &id077
+  - applies_to: &id079
     - AircraftType
     - AnimType
     - BuildingType
@@ -36450,7 +36450,7 @@ LineTrailColor:
 LineTrailColorDecrement:
   key: LineTrailColorDecrement
   scopes:
-  - applies_to: *id077
+  - applies_to: *id079
     file: art.ini
     section:
       kind: image
@@ -37082,7 +37082,7 @@ LowPowerZAdjust:
 LowRadarBrightness:
   key: LowRadarBrightness
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -37134,10 +37134,10 @@ MCVDeploy:
 MCVRedeploys:
   key: MCVRedeploys
   scopes:
-  - applies_to: &id078
+  - applies_to: &id080
     - global rules
     file: rules.ini
-    section: &id079
+    section: &id081
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -37154,11 +37154,11 @@ MCVRedeploys:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id078
+      applies_to: *id080
     - file: rules.ini
-      section: *id079
+      section: *id081
       value_type: boolean
-      applies_to: *id078
+      applies_to: *id080
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MMRampBase:
@@ -37182,7 +37182,7 @@ MMRampBase:
 MMSuffix:
   key: MMSuffix
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -37611,10 +37611,10 @@ MaxLowPowerProductionSpeed:
 MaxMoney:
   key: MaxMoney
   scopes:
-  - applies_to: &id080
+  - applies_to: &id082
     - global rules
     file: rules.ini
-    section: &id081
+    section: &id083
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -37631,11 +37631,11 @@ MaxMoney:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id080
+      applies_to: *id082
     - file: rules.ini
-      section: *id081
+      section: *id083
       value_type: integer
-      applies_to: *id080
+      applies_to: *id082
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MaxNumberOccupants:
@@ -38354,10 +38354,10 @@ MessageTextColor:
 MetallicDebris:
   key: MetallicDebris
   scopes:
-  - applies_to: &id082
+  - applies_to: &id084
     - global rules
     file: rules.ini
-    section: &id083
+    section: &id085
       kind: literal
       name: General
     value_type: typelist
@@ -38374,11 +38374,11 @@ MetallicDebris:
         kind: literal
         name: AudioVisual
       value_type: typelist
-      applies_to: *id082
+      applies_to: *id084
     - file: rules.ini
-      section: *id083
+      section: *id085
       value_type: typelist
-      applies_to: *id082
+      applies_to: *id084
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Meteorites:
@@ -39387,10 +39387,10 @@ Mods:
 Money:
   key: Money
   scopes:
-  - applies_to: &id084
+  - applies_to: &id086
     - global rules
     file: rules.ini
-    section: &id085
+    section: &id087
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -39407,11 +39407,11 @@ Money:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id084
+      applies_to: *id086
     - file: rules.ini
-      section: *id085
+      section: *id087
       value_type: integer
-      applies_to: *id084
+      applies_to: *id086
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Money.Amount:
@@ -39664,7 +39664,7 @@ MovementLineThick:
 MovementPerturbationCoefficient:
   key: MovementPerturbationCoefficient
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -39751,10 +39751,10 @@ MovieVolume:
 MultiEngineer:
   key: MultiEngineer
   scopes:
-  - applies_to: &id086
+  - applies_to: &id088
     - global rules
     file: rules.ini
-    section: &id087
+    section: &id089
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -39771,11 +39771,11 @@ MultiEngineer:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id086
+      applies_to: *id088
     - file: rules.ini
-      section: *id087
+      section: *id089
       value_type: boolean
-      applies_to: *id086
+      applies_to: *id088
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 MultiMCV:
@@ -40420,7 +40420,7 @@ NSGates:
 Name:
   key: Name
   scopes:
-  - applies_to: &id110
+  - applies_to: &id112
     - AITriggerType
     - AircraftType
     - AnimType
@@ -40806,7 +40806,7 @@ NewTheater:
     level: ObjectTypeClass
   - applies_to: *id009
     file: art.ini
-    section: &id088
+    section: &id090
       kind: identifier
       source: object-type
     value_type: boolean
@@ -40825,7 +40825,7 @@ NewTheater:
       value_type: boolean
       applies_to: *id009
     - file: art.ini
-      section: *id088
+      section: *id090
       value_type: boolean
       applies_to: *id009
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -42142,108 +42142,6 @@ Official:
 OffsetX:
   key: OffsetX
   scopes:
-  - applies_to: &id089
-    - client settings
-    file: ra2md.ini
-    section: &id090
-      kind: literal
-      name: HudPerfOverlay
-    value_type: integer
-    status: generated
-    _provenance:
-      default_candidate: '0'
-      declared_in: HudElementSettings
-      member: OffsetX
-      source: code/hudlayout.cpp
-      guard: null
-    read_from:
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudBuildPanel
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudButtonRow
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudRadar
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudReadouts
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudCredits
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudBuildArea
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudSidebar
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudCommandBar
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudTimers
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudMessages
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudFps
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudFrameGraph
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section:
-        kind: literal
-        name: HudReplayLabel
-      value_type: integer
-      applies_to: *id089
-    - file: ra2md.ini
-      section: *id090
-      value_type: integer
-      applies_to: *id089
-    precedence: accepted under more than one entry heading; the last one the engine reads wins
-    level: HudElementSettings
-OffsetY:
-  key: OffsetY
-  scopes:
   - applies_to: &id091
     - client settings
     file: ra2md.ini
@@ -42255,7 +42153,7 @@ OffsetY:
     _provenance:
       default_candidate: '0'
       declared_in: HudElementSettings
-      member: OffsetY
+      member: OffsetX
       source: code/hudlayout.cpp
       guard: null
     read_from:
@@ -42341,6 +42239,108 @@ OffsetY:
       section: *id092
       value_type: integer
       applies_to: *id091
+    precedence: accepted under more than one entry heading; the last one the engine reads wins
+    level: HudElementSettings
+OffsetY:
+  key: OffsetY
+  scopes:
+  - applies_to: &id093
+    - client settings
+    file: ra2md.ini
+    section: &id094
+      kind: literal
+      name: HudPerfOverlay
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: HudElementSettings
+      member: OffsetY
+      source: code/hudlayout.cpp
+      guard: null
+    read_from:
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildPanel
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudButtonRow
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudRadar
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReadouts
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCredits
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudBuildArea
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudSidebar
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudCommandBar
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudTimers
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudMessages
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFps
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudFrameGraph
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section:
+        kind: literal
+        name: HudReplayLabel
+      value_type: integer
+      applies_to: *id093
+    - file: ra2md.ini
+      section: *id094
+      value_type: integer
+      applies_to: *id093
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: HudElementSettings
 OmniCrushResistant:
@@ -42466,7 +42466,7 @@ OnTransOnly:
 OneFrameLight:
   key: OneFrameLight
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -42518,10 +42518,10 @@ OnlyTargetHouseEnemy:
 Opacity:
   key: Opacity
   scopes:
-  - applies_to: &id093
+  - applies_to: &id095
     - client settings
     file: ra2md.ini
-    section: &id094
+    section: &id096
       kind: literal
       name: HudPerfOverlay
     value_type: integer
@@ -42538,83 +42538,83 @@ Opacity:
         kind: literal
         name: HudBuildPanel
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudButtonRow
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudRadar
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReadouts
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCredits
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudBuildArea
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudSidebar
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCommandBar
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudTimers
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudMessages
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFps
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFrameGraph
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReplayLabel
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     - file: ra2md.ini
-      section: *id094
+      section: *id096
       value_type: integer
-      applies_to: *id093
+      applies_to: *id095
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: HudElementSettings
 OpenTopped:
@@ -43611,10 +43611,10 @@ ParaDrop.Types:
 Parachute:
   key: Parachute
   scopes:
-  - applies_to: &id095
+  - applies_to: &id097
     - global rules
     file: rules.ini
-    section: &id096
+    section: &id098
       kind: literal
       name: General
     value_type: class
@@ -43631,11 +43631,11 @@ Parachute:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id095
+      applies_to: *id097
     - file: rules.ini
-      section: *id096
+      section: *id098
       value_type: class
-      applies_to: *id095
+      applies_to: *id097
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 Parachute.Anim:
@@ -43869,7 +43869,7 @@ Particle:
 ParticleCap:
   key: ParticleCap
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -43886,7 +43886,7 @@ ParticleCap:
 ParticlesPerCoord:
   key: ParticlesPerCoord
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -45348,7 +45348,7 @@ PoseDir:
 PositionPerturbationCoefficient:
   key: PositionPerturbationCoefficient
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -45414,7 +45414,7 @@ Power:
       source: code/builtype.cpp
       guard: null
     level: BuildingTypeClass
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -50248,7 +50248,7 @@ RequiredAddOn:
 RequiredAddon:
   key: RequiredAddon
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -50936,7 +50936,7 @@ RoofDeployingAnim:
 Root:
   key: Root
   scopes:
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -52063,10 +52063,10 @@ Scalable:
 Scale:
   key: Scale
   scopes:
-  - applies_to: &id097
+  - applies_to: &id099
     - client settings
     file: ra2md.ini
-    section: &id098
+    section: &id100
       kind: literal
       name: HudPerfOverlay
     value_type: integer
@@ -52083,83 +52083,83 @@ Scale:
         kind: literal
         name: HudBuildPanel
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudButtonRow
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudRadar
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReadouts
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCredits
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudBuildArea
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudSidebar
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCommandBar
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudTimers
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudMessages
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFps
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFrameGraph
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReplayLabel
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     - file: ra2md.ini
-      section: *id098
+      section: *id100
       value_type: integer
-      applies_to: *id097
+      applies_to: *id099
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: HudElementSettings
 ScaleMode:
@@ -52234,7 +52234,7 @@ ScatterSound:
 Scenario:
   key: Scenario
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -53684,10 +53684,10 @@ ShadowCaster:
 ShadowGrow:
   key: ShadowGrow
   scopes:
-  - applies_to: &id099
+  - applies_to: &id101
     - global rules
     file: rules.ini
-    section: &id100
+    section: &id102
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -53704,11 +53704,11 @@ ShadowGrow:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id099
+      applies_to: *id101
     - file: rules.ini
-      section: *id100
+      section: *id102
       value_type: boolean
-      applies_to: *id099
+      applies_to: *id101
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 ShadowIndex:
@@ -54761,10 +54761,10 @@ ShorePieces:
 ShortGame:
   key: ShortGame
   scopes:
-  - applies_to: &id101
+  - applies_to: &id103
     - global rules
     file: rules.ini
-    section: &id102
+    section: &id104
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -54781,11 +54781,11 @@ ShortGame:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id101
+      applies_to: *id103
     - file: rules.ini
-      section: *id102
+      section: *id104
       value_type: boolean
-      applies_to: *id101
+      applies_to: *id103
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 ShouldFogRemove:
@@ -55757,7 +55757,7 @@ SlopeSetPieces2:
 Slowdown:
   key: Slowdown
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56420,7 +56420,7 @@ Soylent:
 SparkSpawnFrames:
   key: SparkSpawnFrames
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56485,7 +56485,7 @@ SpawnCount:
 SpawnCutoff:
   key: SpawnCutoff
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56532,7 +56532,7 @@ SpawnDelay:
 SpawnDirection:
   key: SpawnDirection
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56549,7 +56549,7 @@ SpawnDirection:
 SpawnFrames:
   key: SpawnFrames
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56566,7 +56566,7 @@ SpawnFrames:
 SpawnRadius:
   key: SpawnRadius
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56617,7 +56617,7 @@ SpawnReloadRate:
 SpawnSparkPercentage:
   key: SpawnSparkPercentage
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56634,7 +56634,7 @@ SpawnSparkPercentage:
 SpawnTranslucencyCutoff:
   key: SpawnTranslucencyCutoff
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -56713,7 +56713,7 @@ Spawns:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -57832,7 +57832,7 @@ SpeedUnitsMult:
 SpiralDeltaPerCoord:
   key: SpiralDeltaPerCoord
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -57849,7 +57849,7 @@ SpiralDeltaPerCoord:
 SpiralRadius:
   key: SpiralRadius
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -58204,7 +58204,7 @@ Spread:
       source: code/warhead.cpp
       guard: null
     level: WarheadTypeClass
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -58221,7 +58221,7 @@ Spread:
 SpreadPercentage:
   key: SpreadPercentage
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -59639,7 +59639,7 @@ Suffix:
       source: code/houstype.cpp
       guard: null
     level: HouseTypeClass
-  - applies_to: *id059
+  - applies_to: *id061
     file: rules.ini
     section:
       kind: identifier
@@ -59687,7 +59687,7 @@ Suicide:
 Summary:
   key: Summary
   scopes:
-  - applies_to: *id043
+  - applies_to: *id045
     file: battle.ini
     section:
       kind: identifier
@@ -61020,10 +61020,10 @@ SuperWeapons:
 SuperWeaponsAllowed:
   key: SuperWeaponsAllowed
   scopes:
-  - applies_to: &id103
+  - applies_to: &id105
     - global rules
     file: rules.ini
-    section: &id104
+    section: &id106
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -61040,11 +61040,11 @@ SuperWeaponsAllowed:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id103
+      applies_to: *id105
     - file: rules.ini
-      section: *id104
+      section: *id106
       value_type: boolean
-      applies_to: *id103
+      applies_to: *id105
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 SupportPowersTab:
@@ -62069,10 +62069,10 @@ TechLevel:
       source: code/teamtype.cpp
       guard: null
     level: TeamTypeClass
-  - applies_to: &id105
+  - applies_to: &id107
     - global rules
     file: rules.ini
-    section: &id106
+    section: &id108
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -62089,11 +62089,11 @@ TechLevel:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id105
+      applies_to: *id107
     - file: rules.ini
-      section: *id106
+      section: *id108
       value_type: integer
-      applies_to: *id105
+      applies_to: *id107
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -62546,7 +62546,7 @@ Theater:
     level: ObjectTypeClass
   - applies_to: *id009
     file: art.ini
-    section: &id107
+    section: &id109
       kind: identifier
       source: object-type
     value_type: boolean
@@ -62565,7 +62565,7 @@ Theater:
       value_type: boolean
       applies_to: *id009
     - file: art.ini
-      section: *id107
+      section: *id109
       value_type: boolean
       applies_to: *id009
     precedence: accepted under more than one entry heading; the last one the engine reads wins
@@ -62989,10 +62989,10 @@ TiberiumExplosiveWarhead:
 TiberiumGrows:
   key: TiberiumGrows
   scopes:
-  - applies_to: &id108
+  - applies_to: &id110
     - global rules
     file: rules.ini
-    section: &id109
+    section: &id111
       kind: literal
       name: MultiplayerDialogSettings
     value_type: boolean
@@ -63009,11 +63009,11 @@ TiberiumGrows:
         kind: literal
         name: MultiplayerDefaults
       value_type: boolean
-      applies_to: *id108
+      applies_to: *id110
     - file: rules.ini
-      section: *id109
+      section: *id111
       value_type: boolean
-      applies_to: *id108
+      applies_to: *id110
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
   - applies_to:
@@ -64909,7 +64909,7 @@ UC.PassThrough:
 UIName:
   key: UIName
   scopes:
-  - applies_to: *id110
+  - applies_to: *id112
     file: rules.ini
     section:
       kind: identifier
@@ -65183,10 +65183,10 @@ UnitActionLines:
 UnitCount:
   key: UnitCount
   scopes:
-  - applies_to: &id111
+  - applies_to: &id113
     - global rules
     file: rules.ini
-    section: &id112
+    section: &id114
       kind: literal
       name: MultiplayerDialogSettings
     value_type: integer
@@ -65203,11 +65203,11 @@ UnitCount:
         kind: literal
         name: MultiplayerDefaults
       value_type: integer
-      applies_to: *id111
+      applies_to: *id113
     - file: rules.ini
-      section: *id112
+      section: *id114
       value_type: integer
-      applies_to: *id111
+      applies_to: *id113
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 UnitCrateType:
@@ -65679,7 +65679,7 @@ UseIonStorms:
 UseLineTrail:
   key: UseLineTrail
   scopes:
-  - applies_to: *id077
+  - applies_to: *id079
     file: art.ini
     section:
       kind: image
@@ -66158,7 +66158,7 @@ VSync:
 Value:
   key: Value
   scopes:
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -66526,7 +66526,7 @@ Velocity:
 VelocityPerturbationCoefficient:
   key: VelocityPerturbationCoefficient
   scopes:
-  - applies_to: *id058
+  - applies_to: *id060
     file: rules.ini
     section:
       kind: identifier
@@ -66924,10 +66924,10 @@ Visceroids:
 Visible:
   key: Visible
   scopes:
-  - applies_to: &id113
+  - applies_to: &id115
     - client settings
     file: ra2md.ini
-    section: &id114
+    section: &id116
       kind: literal
       name: HudPerfOverlay
     value_type: boolean
@@ -66944,83 +66944,83 @@ Visible:
         kind: literal
         name: HudBuildPanel
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudButtonRow
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudRadar
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReadouts
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCredits
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudBuildArea
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudSidebar
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudCommandBar
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudTimers
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudMessages
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFps
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudFrameGraph
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
       section:
         kind: literal
         name: HudReplayLabel
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     - file: ra2md.ini
-      section: *id114
+      section: *id116
       value_type: boolean
-      applies_to: *id113
+      applies_to: *id115
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: HudElementSettings
 VisibleLoad:
@@ -67517,7 +67517,7 @@ Volume:
 Voxel:
   key: Voxel
   scopes:
-  - applies_to: *id077
+  - applies_to: *id079
     file: art.ini
     section:
       kind: image
@@ -67707,10 +67707,10 @@ VoxelSpecularStrength:
 Wake:
   key: Wake
   scopes:
-  - applies_to: &id115
+  - applies_to: &id117
     - global rules
     file: rules.ini
-    section: &id116
+    section: &id118
       kind: literal
       name: General
     value_type: class
@@ -67727,11 +67727,11 @@ Wake:
         kind: literal
         name: AudioVisual
       value_type: class
-      applies_to: *id115
+      applies_to: *id117
     - file: rules.ini
-      section: *id116
+      section: *id118
       value_type: class
-      applies_to: *id115
+      applies_to: *id117
     precedence: accepted under more than one entry heading; the last one the engine reads wins
     level: RulesClass
 WalkFrames:
@@ -67995,7 +67995,7 @@ Warhead:
       source: code/weapon.cpp
       guard: null
     level: WeaponTypeClass
-  - applies_to: *id042
+  - applies_to: *id044
     file: rules.ini
     section:
       kind: identifier
@@ -69617,7 +69617,7 @@ Whiner:
 Width:
   key: Width
   scopes:
-  - applies_to: *id039
+  - applies_to: *id041
     file: rules.ini
     section:
       kind: identifier
