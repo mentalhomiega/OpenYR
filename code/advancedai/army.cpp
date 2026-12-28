@@ -48,6 +48,7 @@ constexpr int CLOSE = 7;				// Members this near to a point are there.
 constexpr int BATTLE = 13;				// Enemies this near to a group are in its battle.
 constexpr int STAND_OFF = 16;			// Where a group closes up before the assault.
 constexpr int BASE_MARGIN = 9;			// Enemies this far outside the base threaten it.
+constexpr int INTRUDER_MARGIN = 18;		// The same for those who come to take a structure.
 constexpr int REACH = 10;				// A target may lie this far from the ground the army reaches.
 
 // The share of the reserve that stays at home while the enemies are known to have an army, in percent.
@@ -55,8 +56,8 @@ constexpr int HOME_GUARD = 20;
 constexpr int EARLY_GUARD = 40;
 constexpr int EARLY = 9 * 60;			// Seconds.
 // What the soldiers who guard the factories may cost, in percent of the reserve, and how many there are at most.
-constexpr int GARRISON_SHARE = 20;
-constexpr int GARRISON_MOST = 8;
+constexpr int GARRISON_SHARE = 25;
+constexpr int GARRISON_MOST = 12;
 // The base defenses a base needs before raids leave it.
 constexpr int RAID_DEFENSES = 2;
 // A house with less money than this, and an army worth as little, still attacks when the odds are good.
@@ -468,12 +469,12 @@ void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garri
 /// <returns>The soldiers who are not needed for that.</returns>
 ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers)
 {
-	constexpr int CATCHERS = 3;
+	constexpr int CATCHERS = 4;
 	constexpr int HELP_REACH = 25;
 
 	std::vector<TechnoClass *> intruders;
 	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.Is_Intruder() && sighting.IsPlaceKnown && Frame - sighting.SeenFrame <= 2 * TICKS_PER_SECOND && Is_Near_Base(house, sighting.Place, BASE_MARGIN)) {
+		if (sighting.Is_Intruder() && sighting.IsPlaceKnown && Frame - sighting.SeenFrame <= 2 * TICKS_PER_SECOND && Is_Near_Base(house, sighting.Place, INTRUDER_MARGIN)) {
 			TechnoClass * const intruder = Techno_By_ID(sighting.ID);
 			if (intruder != NULL && !intruder->IsInLimbo) {
 				intruders.push_back(intruder);
@@ -521,11 +522,11 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	int nearest_air = INT_MAX;
 	Cell const center = house.Base.PlacementCenter;
 	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.Is_Building() || !sighting.IsPlaceKnown || Frame - sighting.SeenFrame > 6 * TICKS_PER_SECOND || !Is_Near_Base(house, sighting.Place, BASE_MARGIN)) {
+		if (sighting.Is_Building() || !sighting.IsPlaceKnown || Frame - sighting.SeenFrame > 6 * TICKS_PER_SECOND) {
 			continue;
 		}
-		has_intruders |= sighting.Is_Intruder();
-		if (!sighting.Is_Armed() || (sighting.Is_Intruder() && !AdvancedAIRoles::Is_Fighter(*sighting.Type))) {
+		has_intruders |= sighting.Is_Intruder() && Is_Near_Base(house, sighting.Place, INTRUDER_MARGIN);
+		if (!Is_Near_Base(house, sighting.Place, BASE_MARGIN) || !sighting.Is_Armed() || (sighting.Is_Intruder() && !AdvancedAIRoles::Is_Fighter(*sighting.Type))) {
 			continue;
 		}
 		int const distance = Cells_Between(sighting.Place, center);

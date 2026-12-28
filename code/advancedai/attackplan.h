@@ -39,7 +39,7 @@ struct AttackPlanType {
 	int MaxValue = 0;				// Credits of army it takes along at most, 0 for all.
 	int MinSpeed = 0;				// The slowest Speed= that may come along.
 	int Odds = 130;					// Percent the force must be worth against what is known at the target.
-	int Retreat = 60;				// Percent of the same at which it withdraws.
+	int Retreat = 45;				// Percent of the same at which it withdraws.
 	int Patience = 240;				// Seconds to wait for the odds before it settles for even ones.
 	int Pause = 30;					// Seconds until the next attack may be prepared.
 	int Engineers = 0;				// Engineers that follow the attack and take the factories it reaches.
