@@ -144,7 +144,7 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 	ranks.clear();
 	ForceList const enemies = Expected_Enemies(house, knowledge);
 	For_Each_Type(kind, [&](TechnoTypeClass const & type) {
-		if (type.IsNaval || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
+		if ((type.IsNaval && !wants_reach) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
@@ -155,14 +155,15 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 			}
 			value = value * (100 + extra) / 100;
 		}
-		// Only these can still get at the enemy.
-		if (wants_reach && (type.Is_Flyer() || AdvancedAIRoles::Has_Role(type, RoleType::SIEGE))) {
-			value *= 3;
-		}
+		bool const has_long_arm = type.IsNaval || type.Is_Flyer() || AdvancedAIRoles::Has_Role(type, RoleType::SIEGE);
 		if (value > 0) {
-			ranks.push_back({&type, value});
+			ranks.push_back({&type, wants_reach && !has_long_arm ? 0 : value});
 		}
 	});
+	// Only types that can still get at the enemy are made, and the money is kept while there is none.
+	if (wants_reach) {
+		std::erase_if(ranks, [](RankType const & rank) { return(rank.Value == 0); });
+	}
 	std::stable_sort(ranks.begin(), ranks.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
 	if (AutoTest_Active() && Frame % TICKS_PER_MINUTE < 6 * TICKS_PER_SECOND && !ranks.empty()) {
 		std::string best;

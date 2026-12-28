@@ -53,11 +53,12 @@ class ArmyClass
 		void Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge);
 		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
 		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
+		void Sail(HouseClass const & house, KnowledgeClass const & knowledge);
 
 		// The engineer to train for the next attack, or NULL when there are enough.
 		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
 
-		// Whether all known enemy structures lie on water where only aircraft and long-range weapons reach them.
+		// Whether the soldiers on land can reach none of the known enemy structures, so that it takes ships, aircraft or longer weapons.
 		bool Wants_Reach(void) const {return(WantsReach);}
 
 		// The plan the army is being built for, or NULL.
@@ -78,6 +79,7 @@ class ArmyClass
 			stream.Serialize(Squads);
 			stream.Serialize(Scouts);
 			stream.Serialize(Garrison);
+			stream.Serialize(OutOfReach);
 			stream.Serialize(Patients);
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
@@ -126,6 +128,8 @@ class ArmyClass
 			std::vector<Cell> Way;
 			int Leg = 0;
 			int Strength = 0;		// Members it set out with.
+			int ProgressFrame = 0;	// When its assault last did any damage.
+			int ProgressMark = 0;
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 
 			template<typename S>
@@ -140,6 +144,8 @@ class ArmyClass
 				stream.Serialize(Way);
 				stream.Serialize(Leg);
 				stream.Serialize(Strength);
+				stream.Serialize(ProgressFrame);
+				stream.Serialize(ProgressMark);
 				stream.Serialize(IsFlying);
 			}
 		};
@@ -159,6 +165,8 @@ class ArmyClass
 		};
 
 		using SoldiersType = std::vector<FootClass *>;
+
+		bool Can_Hit_From_Land(SightingType const & sighting, int reach) const;
 
 		SoldiersType Reserve(HouseClass const & house) const;
 		Cell Place_In_Line(FootClass const & soldier, Cell const & anchor, Cell const & front, int strength) const;
@@ -196,6 +204,7 @@ class ArmyClass
 		std::vector<SquadType> Squads;
 		std::vector<ScoutType> Scouts;
 		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
+		std::vector<int> OutOfReach;	// Enemy structures an attack could not hit, by ID.
 		std::vector<int> Patients;		// Those on the way to a depot or in it, by ID.
 		int Plan = -1;
 		int PlanFrame = 0;

@@ -408,7 +408,7 @@ bool BasePlannerClass::Is_Saving(HouseClass & house) const
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
-BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge) const
+BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const
 {
 	HoldingsType holdings = Holdings(house);
 	int const money = house.Available_Money();
@@ -438,6 +438,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	BuildingTypeClass const * const weapons = house.Get_First_Acted(Rule->BuildWeapons);
 	BuildingTypeClass const * const radar = house.Get_First_Acted(Rule->BuildRadar);
 	BuildingTypeClass const * const tech = house.Get_First_Acted(Rule->BuildTech);
+	BuildingTypeClass const * const shipyard = house.Get_First_Acted(Rule->Shipyard);
 
 	// What the enemies' army is worth above ours calls for defenses, and so does each structure lost lately.
 	long long enemy_army = 0;
@@ -479,6 +480,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
 	want(refineries == 0, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
+	want(wants_ships && shipyard != NULL && !holdings.Has(*shipyard), shipyard, "only ships reach the enemy", false);
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
@@ -527,7 +529,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 /// <summary>
 /// Puts the next structure on the base plan. What the house lost is not rebuilt by itself: the plan starts from what stands now.
 /// </summary>
-void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge)
+void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships)
 {
 	HoldingsType const holdings = Holdings(house);
 	std::vector<int> yards = holdings.InProduction;
@@ -559,7 +561,7 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 
 	IsStarted = true;
 	PlanFrame = Frame;
-	ChoiceType const choice = Choose(house, knowledge);
+	ChoiceType const choice = Choose(house, knowledge, wants_ships);
 	Wanted = choice.Type;
 	IsUrgent = choice.IsUrgent;
 	if (choice.Reason == NULL) {

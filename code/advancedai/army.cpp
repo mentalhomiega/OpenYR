@@ -310,9 +310,13 @@ static int Longest_Reach(std::vector<FootClass *> const & soldiers)
 }
 
 
-// Whether soldiers on the ground can hit an enemy from land. Only structures on water are ever too far away.
-static bool Is_In_Reach_From_Land(SightingType const & sighting, int reach)
+// Whether soldiers on the ground can hit an enemy from land. Only structures on water are ever too far away, and those an attack has
+// tried in vain.
+bool ArmyClass::Can_Hit_From_Land(SightingType const & sighting, int reach) const
 {
+	if (std::find(OutOfReach.begin(), OutOfReach.end(), sighting.ID) != OutOfReach.end()) {
+		return(false);
+	}
 	if (!sighting.Is_Building() || !static_cast<BuildingTypeClass const *>(sighting.Type)->IsNaval) {
 		return(true);
 	}
@@ -411,7 +415,7 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 	WantsReach = false;
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		if (sighting.Is_Building()) {
-			WantsReach = !Is_In_Reach_From_Land(sighting, COMMON_REACH);
+			WantsReach = !Can_Hit_From_Land(sighting, COMMON_REACH);
 			if (!WantsReach) {
 				break;
 			}
@@ -838,7 +842,7 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 			continue;
 		}
 		Cell const place = Routes.Reachable_Near(sighting.Place);
-		if (!is_flying && (place == Cell(0, 0) || Cells_Between(place, sighting.Place) > REACH || !Is_In_Reach_From_Land(sighting, reach))) {
+		if (!is_flying && (place == Cell(0, 0) || Cells_Between(place, sighting.Place) > REACH || !Can_Hit_From_Land(sighting, reach))) {
 			continue;
 		}
 		int guards = 0;
@@ -872,7 +876,8 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 	int const seconds = Frame / TICKS_PER_SECOND;
 	bool const is_last_stand = Is_Without_Future(house);
 	bool const may_raid = !is_last_stand && Is_Base_Guarded(house);
-	if (Current_Plan() != NULL && Current_Plan()->Is_Raid() && !may_raid) {
+	auto const is_out_of_time = [seconds](AttackPlanType const & plan) { return(plan.MaxTime != 0 && seconds >= plan.MaxTime); };
+	if (Current_Plan() != NULL && ((Current_Plan()->Is_Raid() && !may_raid) || is_out_of_time(*Current_Plan()))) {
 		Plan = -1;
 	}
 	if (Current_Plan() == NULL) {
@@ -881,7 +886,7 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 			if (plan.Is_Raid() && !may_raid) {
 				return(0);
 			}
-			return(seconds >= plan.MinTime && (plan.MaxTime == 0 || seconds < plan.MaxTime) ? plan.Weight : 0);
+			return(seconds >= plan.MinTime && !is_out_of_time(plan) ? plan.Weight : 0);
 		};
 		for (AttackPlanType const & plan : plans) {
 			total += weight(plan);
@@ -965,6 +970,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	// While an attack is under way, the next one goes to its help rather than somewhere else.
 	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Rule->AttackPlans[squad.Plan].Is_Raid()); });
 	if (battle != Squads.end() && plan.Is_Raid()) {
+		Plan = is_patient ? Plan : -1;
 		return(false);
 	}
 
@@ -1293,13 +1299,30 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		int const distance = Cells_Between(sighting.Place, middle);
 		if (sighting.Is_Building()) {
-			if (distance <= NEXT_TARGET && !static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall && (squad.IsFlying || Is_In_Reach_From_Land(sighting, reach))) {
+			if (distance <= NEXT_TARGET && !static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall && (squad.IsFlying || Can_Hit_From_Land(sighting, reach))) {
 				structures.push_back(&sighting);
 			}
 		} else if (sighting.Is_Armed() && !sighting.Type->Is_Flyer() && Frame - sighting.SeenFrame <= 3 * TICKS_PER_SECOND && distance < std::min(nearest, BATTLE)) {
 			nearest = distance;
 			enemy = sighting.Place;
 		}
+	}
+
+	// Structures that take no damage for this long are out of reach, whatever the map says.
+	constexpr int VAIN_FRAMES = 60 * TICKS_PER_SECOND;
+	int mark = 0;
+	for (SightingType const * sighting : structures) {
+		mark += sighting->Health + 1000;
+	}
+	if (mark != squad.ProgressMark || enemy != Cell(0, 0) || Cells_Between(middle, squad.Target) > BATTLE) {
+		squad.ProgressMark = mark;
+		squad.ProgressFrame = Frame;
+	} else if (!structures.empty() && Frame - squad.ProgressFrame > VAIN_FRAMES) {
+		for (SightingType const * sighting : structures) {
+			AUTOTEST_LOG("aireason %s cannot reach %s at %d,%d, frame %d\n", house.Class->Name(), sighting->Type->Name(), sighting->Place.X, sighting->Place.Y, Frame);
+			OutOfReach.push_back(sighting->ID);
+		}
+		structures.clear();
 	}
 
 	if (structures.empty() && enemy == Cell(0, 0)) {
@@ -1377,14 +1400,17 @@ void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & 
 	constexpr int WALK = 14;
 	constexpr int BESIDE = 4;
 
+	auto const is_capturing = [](FootClass const & engineer) {
+		return((engineer.CurrentMission == MISSION_CAPTURE || engineer.MissionQueue == MISSION_CAPTURE) && engineer.TarCom != NULL);
+	};
 	std::vector<AbstractClass const *> taken;
 	for (FootClass const * engineer : engineers) {
-		if (engineer->CurrentMission == MISSION_CAPTURE) {
+		if (is_capturing(*engineer)) {
 			taken.push_back(engineer->TarCom);
 		}
 	}
 	for (FootClass * engineer : engineers) {
-		if (engineer->CurrentMission == MISSION_CAPTURE && engineer->TarCom != NULL) {
+		if (is_capturing(*engineer)) {
 			continue;
 		}
 		BuildingClass * choice = NULL;
@@ -1476,6 +1502,33 @@ void ArmyClass::Scout(HouseClass & house, KnowledgeClass const & knowledge)
 		}
 		if (scout.Goal != Cell(0, 0)) {
 			Go(soldier, scout.Goal, false);
+		}
+	}
+}
+
+
+/// <summary>
+/// Sends the ships against the nearest enemy structures that the soldiers cannot reach.
+/// </summary>
+void ArmyClass::Sail(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass & ship = *Units[index];
+		if (ship.House != &house || !ship.Class->IsNaval || !ship.IsActive || ship.IsInLimbo || ship.Team != NULL || ship.TarCom != NULL || !AdvancedAIRoles::Is_Fighter(*ship.Class)) {
+			continue;
+		}
+		SightingType const * choice = NULL;
+		int nearest = INT_MAX;
+		for (SightingType const & sighting : knowledge.Sightings()) {
+			int const distance = Cells_Between(sighting.Place, ship.Get_Cell());
+			if (sighting.Is_Building() && distance < nearest && !Can_Hit_From_Land(sighting, 0)) {
+				nearest = distance;
+				choice = &sighting;
+			}
+		}
+		BuildingClass * const target = choice != NULL ? Building_By_ID(choice->ID) : NULL;
+		if (target != NULL && !target->IsInLimbo) {
+			Attack(ship, *target);
 		}
 	}
 }

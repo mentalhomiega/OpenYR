@@ -78,6 +78,7 @@ void AdvancedAIClass::AI(void)
 		case 14:
 			if (round % 4 == 0) {
 				Army.Fly(House, Knowledge);
+				Army.Sail(House, Knowledge);
 			}
 			break;
 
@@ -90,7 +91,7 @@ void AdvancedAIClass::AI(void)
 void AdvancedAIClass::Plan_Structure(void)
 {
 	PerfScope scope(PERF_FRAME_ADVANCED_AI);
-	Planner.Plan(House, Knowledge);
+	Planner.Plan(House, Knowledge, Army.Wants_Reach());
 }
 
 

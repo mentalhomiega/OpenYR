@@ -28,7 +28,7 @@ class BasePlannerClass
 {
 	public:
 		// Puts the next structure on the base plan when a construction yard is free.
-		void Plan(HouseClass & house, KnowledgeClass const & knowledge);
+		void Plan(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships);
 
 		// Whether the house saves its money for the structure on order instead of its army.
 		bool Is_Saving(HouseClass & house) const;
@@ -78,7 +78,7 @@ class BasePlannerClass
 		};
 
 		static OreFieldType Ore_Around(Cell const & center);
-		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge) const;
+		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const;
 		void Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;
 
