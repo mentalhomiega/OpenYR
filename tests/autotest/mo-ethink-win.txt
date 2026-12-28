@@ -1,17 +1,1219 @@
-; Mental Omega Epsilon A1 Think Different [ETHINK]: the player's win by a scripted play.
-; Forced: DebugInvulnerable, two engineers placed beside the Grand Tech (the walk through the Pacific base is skipped) and the Pacific gate GAGATE_C at 123,29 destroyed (engineers cannot break it and it keeps them out). Not forced: the capture, the objective, ALL_DESTROYED Pacific and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ethink-win.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 2395 by trigger 01000066 [WIN]/3.End Scenario.
-; ETHINK (Epsilon 2, Think Different): FORCED: DebugInvulnerable, and two engineers are placed beside the GATECH (the walk through the Pacific base is skipped). The capture, the objective and the win run for real.
+; Mental Omega Epsilon Think Different [ETHINK]: won by the player's orders alone.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ethink-win.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
+; The way: an engineer captures the Chinese construction yard at 110,196, which gives a base and money. Qilin tanks built there break the gate at 122,29, engineers capture the Grand Tech at 122,27 (trigger 01000046), and the tanks then destroy the Pacific base (01000056).
+; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
+; Expected: Game end: win between frames 32000 and 38000 by trigger 01000066 [WIN]/3.End Scenario. Some waits time out while the tanks look for the last buildings.
 1 triggerlog 1
-3 command DebugInvulnerable
 2 detaillog 0
-1204 grantunit SENGINEER 120 31
-1206 grantunit SENGINEER 121 31
-1490 kill GAGATE_C
-1500 capture SENGINEER 122 27
-1502 waittrigger 01000046 3000
-1504 killhouse Pacific_House 0
-1506 waittrigger 01000062 1500
-1508 waittrigger 01000066 6000
-1510 quit
+3 command DebugInvulnerable
+800 capture SENGINEER 110 196 1
+1450 waitowns player NACNST 1 3000
+1451 produce NAPOWR
+1452 place NAPOWR
+1512 place NAPOWR
+1572 place NAPOWR
+1632 place NAPOWR
+1692 place NAPOWR
+1752 place NAPOWR
+1812 place NAPOWR
+1872 place NAPOWR
+1932 place NAPOWR
+1992 place NAPOWR
+2052 place NAPOWR
+2112 place NAPOWR
+2172 place NAPOWR
+2232 place NAPOWR
+2292 place NAPOWR
+2352 waitowns player NAPOWR 1 5
+2353 produce NAREFN
+2354 place NAREFN
+2414 place NAREFN
+2474 place NAREFN
+2534 place NAREFN
+2594 place NAREFN
+2654 place NAREFN
+2714 place NAREFN
+2774 place NAREFN
+2834 place NAREFN
+2894 place NAREFN
+2954 place NAREFN
+3014 place NAREFN
+3074 place NAREFN
+3134 place NAREFN
+3194 place NAREFN
+3254 place NAREFN
+3314 place NAREFN
+3374 place NAREFN
+3434 place NAREFN
+3494 place NAREFN
+3554 place NAREFN
+3614 place NAREFN
+3674 place NAREFN
+3734 place NAREFN
+3794 place NAREFN
+3854 place NAREFN
+3914 place NAREFN
+3974 place NAREFN
+4034 place NAREFN
+4094 place NAREFN
+4154 waitowns player NAREFN 1 5
+4155 produce NAHAND
+4156 place NAHAND
+4216 place NAHAND
+4276 place NAHAND
+4336 place NAHAND
+4396 place NAHAND
+4456 place NAHAND
+4516 place NAHAND
+4576 place NAHAND
+4636 place NAHAND
+4696 place NAHAND
+4756 place NAHAND
+4816 place NAHAND
+4876 place NAHAND
+4936 place NAHAND
+4996 place NAHAND
+5056 waitowns player NAHAND 1 5
+5057 produce NAWEAP
+5058 place NAWEAP
+5118 place NAWEAP
+5178 place NAWEAP
+5238 place NAWEAP
+5298 place NAWEAP
+5358 place NAWEAP
+5418 place NAWEAP
+5478 place NAWEAP
+5538 place NAWEAP
+5598 place NAWEAP
+5658 place NAWEAP
+5718 place NAWEAP
+5778 place NAWEAP
+5838 place NAWEAP
+5898 place NAWEAP
+5958 place NAWEAP
+6018 place NAWEAP
+6078 place NAWEAP
+6138 place NAWEAP
+6198 place NAWEAP
+6258 place NAWEAP
+6318 place NAWEAP
+6378 place NAWEAP
+6438 place NAWEAP
+6498 place NAWEAP
+6558 place NAWEAP
+6618 place NAWEAP
+6678 place NAWEAP
+6738 place NAWEAP
+6798 place NAWEAP
+6858 waitowns player NAWEAP 1 5
+6859 produce SENGINEER
+6860 place SENGINEER
+6920 place SENGINEER
+6980 place SENGINEER
+7040 place SENGINEER
+7100 place SENGINEER
+7160 place SENGINEER
+7220 place SENGINEER
+7260 produce SENGINEER
+7261 place SENGINEER
+7321 place SENGINEER
+7381 place SENGINEER
+7441 place SENGINEER
+7501 place SENGINEER
+7561 place SENGINEER
+7621 place SENGINEER
+7661 place CTNK
+7661 produce CTNK
+7721 place CTNK
+7721 produce CTNK
+7781 place CTNK
+7781 produce CTNK
+7841 place CTNK
+7841 produce CTNK
+7901 place CTNK
+7901 produce CTNK
+7961 place CTNK
+7961 produce CTNK
+8021 place CTNK
+8021 produce CTNK
+8081 place CTNK
+8081 produce CTNK
+8141 place CTNK
+8141 produce CTNK
+8201 place CTNK
+8201 produce CTNK
+8261 place CTNK
+8261 produce CTNK
+8321 place CTNK
+8321 produce CTNK
+8381 place CTNK
+8381 produce CTNK
+8441 place CTNK
+8441 produce CTNK
+8501 place CTNK
+8501 produce CTNK
+8561 place CTNK
+8561 produce CTNK
+8621 place CTNK
+8621 produce CTNK
+8681 place CTNK
+8681 produce CTNK
+8741 place CTNK
+8741 produce CTNK
+8801 place CTNK
+8801 produce CTNK
+8861 place CTNK
+8861 produce CTNK
+8921 place CTNK
+8921 produce CTNK
+8981 place CTNK
+8981 produce CTNK
+9041 place CTNK
+9041 produce CTNK
+9101 place CTNK
+9101 produce CTNK
+9161 place CTNK
+9161 produce CTNK
+9221 place CTNK
+9221 produce CTNK
+9281 place CTNK
+9281 produce CTNK
+9341 place CTNK
+9341 produce CTNK
+9401 place CTNK
+9401 produce CTNK
+9461 place CTNK
+9461 produce CTNK
+9521 place CTNK
+9521 produce CTNK
+9581 place CTNK
+9581 produce CTNK
+9641 place CTNK
+9641 produce CTNK
+9701 place CTNK
+9701 produce CTNK
+9761 place CTNK
+9761 produce CTNK
+9821 place CTNK
+9821 produce CTNK
+9881 place CTNK
+9881 produce CTNK
+9941 place CTNK
+9941 produce CTNK
+10001 place CTNK
+10001 produce CTNK
+10061 place CTNK
+10061 produce CTNK
+10121 place CTNK
+10121 produce CTNK
+10181 place CTNK
+10181 produce CTNK
+10241 place CTNK
+10241 produce CTNK
+10301 place CTNK
+10301 produce CTNK
+10361 place CTNK
+10361 produce CTNK
+10421 place CTNK
+10421 produce CTNK
+10481 place CTNK
+10481 produce CTNK
+10541 place CTNK
+10541 produce CTNK
+10601 place CTNK
+10601 produce CTNK
+10661 place CTNK
+10661 produce CTNK
+10721 place CTNK
+10721 produce CTNK
+10781 place CTNK
+10781 produce CTNK
+10841 place CTNK
+10841 produce CTNK
+10901 place CTNK
+10901 produce CTNK
+10961 place CTNK
+10961 produce CTNK
+11021 place CTNK
+11021 produce CTNK
+11081 place CTNK
+11081 produce CTNK
+11141 place CTNK
+11141 produce CTNK
+11161 strikeobj GAGATE_C 123 30 5 all
+11161 place CTNK
+11161 produce CTNK
+11461 strikeobj GAGATE_C 123 30 5 all
+11461 place CTNK
+11461 produce CTNK
+11761 strikeobj GAGATE_C 123 30 5 all
+11761 place CTNK
+11761 produce CTNK
+12061 strikeobj GAGATE_C 123 30 5 all
+12061 place CTNK
+12061 produce CTNK
+12361 strikeobj GAGATE_C 123 30 5 all
+12361 place CTNK
+12361 produce CTNK
+12661 strikeobj GAGATE_C 123 30 5 all
+12661 place CTNK
+12661 produce CTNK
+12961 strikeobj GAGATE_C 123 30 5 all
+12961 place CTNK
+12961 produce CTNK
+13261 strikeobj GAGATE_C 123 30 5 all
+13261 place CTNK
+13261 produce CTNK
+13561 strikeobj GAGATE_C 123 30 5 all
+13561 place CTNK
+13561 produce CTNK
+13861 strikeobj GAGATE_C 123 30 5 all
+13861 place CTNK
+13861 produce CTNK
+14161 strikeobj GAGATE_C 123 30 5 all
+14161 place CTNK
+14161 produce CTNK
+14461 strikeobj GAGATE_C 123 30 5 all
+14461 place CTNK
+14461 produce CTNK
+14761 strikeobj GAGATE_C 123 30 5 all
+14761 place CTNK
+14761 produce CTNK
+15061 strikeobj GAGATE_C 123 30 5 all
+15061 place CTNK
+15061 produce CTNK
+15361 strikeobj GAGATE_C 123 30 5 all
+15361 place CTNK
+15361 produce CTNK
+15661 strikeobj GAGATE_C 123 30 5 all
+15661 place CTNK
+15661 produce CTNK
+15961 strikeobj GAGATE_C 123 30 5 all
+15961 place CTNK
+15961 produce CTNK
+16161 waitgone GAGATE_C 122 29 1 9000
+16163 capture SENGINEER 122 27
+16163 place CTNK
+16163 produce CTNK
+16463 capture SENGINEER 122 27
+16463 place CTNK
+16463 produce CTNK
+16763 capture SENGINEER 122 27
+16763 place CTNK
+16763 produce CTNK
+17063 capture SENGINEER 122 27
+17063 place CTNK
+17063 produce CTNK
+17363 capture SENGINEER 122 27
+17363 place CTNK
+17363 produce CTNK
+17663 capture SENGINEER 122 27
+17663 place CTNK
+17663 produce CTNK
+17963 capture SENGINEER 122 27
+17963 place CTNK
+17963 produce CTNK
+18263 capture SENGINEER 122 27
+18263 place CTNK
+18263 produce CTNK
+18563 capture SENGINEER 122 27
+18563 place CTNK
+18563 produce CTNK
+18863 capture SENGINEER 122 27
+18863 place CTNK
+18863 produce CTNK
+19163 waittrigger 01000046 6000
+19165 waittrigger 01000060 2000
+19166 place CTNK
+19166 produce CTNK
+19166 strikeobj GAPOWR 115 25 1 all
+19196 waitgone GAPOWR 115 25 1 700
+19197 place CTNK
+19197 produce CTNK
+19197 strikeobj GAPOWR 115 25 1 all
+19227 waitgone GAPOWR 115 25 1 700
+19228 place CTNK
+19228 produce CTNK
+19228 strikeobj GAPOWR 112 25 1 all
+19258 waitgone GAPOWR 112 25 1 700
+19259 place CTNK
+19259 produce CTNK
+19259 strikeobj GAPOWR 112 25 1 all
+19289 waitgone GAPOWR 112 25 1 700
+19290 place CTNK
+19290 produce CTNK
+19290 strikeobj GAPOWR 108 37 1 all
+19320 waitgone GAPOWR 108 37 1 700
+19321 place CTNK
+19321 produce CTNK
+19321 strikeobj GAPOWR 108 37 1 all
+19351 waitgone GAPOWR 108 37 1 700
+19352 place CTNK
+19352 produce CTNK
+19352 strikeobj GAPOWR 105 37 1 all
+19382 waitgone GAPOWR 105 37 1 700
+19383 place CTNK
+19383 produce CTNK
+19383 strikeobj GAPOWR 105 37 1 all
+19413 waitgone GAPOWR 105 37 1 700
+19414 place CTNK
+19414 produce CTNK
+19414 strikeobj GAWEAP 105 41 1 all
+19444 waitgone GAWEAP 105 41 1 700
+19445 place CTNK
+19445 produce CTNK
+19445 strikeobj GAWEAP 105 41 1 all
+19475 waitgone GAWEAP 105 41 1 700
+19476 place CTNK
+19476 produce CTNK
+19476 strikeobj GAPOWR 101 45 1 all
+19506 waitgone GAPOWR 101 45 1 700
+19507 place CTNK
+19507 produce CTNK
+19507 strikeobj GAPOWR 101 45 1 all
+19537 waitgone GAPOWR 101 45 1 700
+19538 place CTNK
+19538 produce CTNK
+19538 strikeobj GACNST 99 49 1 all
+19568 waitgone GACNST 99 49 1 700
+19569 place CTNK
+19569 produce CTNK
+19569 strikeobj GACNST 99 49 1 all
+19599 waitgone GACNST 99 49 1 700
+19600 place CTNK
+19600 produce CTNK
+19600 strikeobj GAPOWR 96 48 1 all
+19630 waitgone GAPOWR 96 48 1 700
+19631 place CTNK
+19631 produce CTNK
+19631 strikeobj GAPOWR 96 48 1 all
+19661 waitgone GAPOWR 96 48 1 700
+19662 place CTNK
+19662 produce CTNK
+19662 strikeobj GAPOWR 96 51 1 all
+19692 waitgone GAPOWR 96 51 1 700
+19693 place CTNK
+19693 produce CTNK
+19693 strikeobj GAPOWR 96 51 1 all
+19723 waitgone GAPOWR 96 51 1 700
+19724 place CTNK
+19724 produce CTNK
+19724 strikeobj GAREFN 106 48 1 all
+19754 waitgone GAREFN 106 48 1 700
+19755 place CTNK
+19755 produce CTNK
+19755 strikeobj GAREFN 106 48 1 all
+19785 waitgone GAREFN 106 48 1 700
+19786 place CTNK
+19786 produce CTNK
+19786 strikeobj GAREFN 106 56 1 all
+19816 waitgone GAREFN 106 56 1 700
+19817 place CTNK
+19817 produce CTNK
+19817 strikeobj GAREFN 106 56 1 all
+19847 waitgone GAREFN 106 56 1 700
+19848 place CTNK
+19848 produce CTNK
+19848 strikeobj GAPOWR 111 61 1 all
+19878 waitgone GAPOWR 111 61 1 700
+19879 place CTNK
+19879 produce CTNK
+19879 strikeobj GAPOWR 111 61 1 all
+19909 waitgone GAPOWR 111 61 1 700
+19910 place CTNK
+19910 produce CTNK
+19910 strikeobj GAPOWR 117 61 1 all
+19940 waitgone GAPOWR 117 61 1 700
+19941 place CTNK
+19941 produce CTNK
+19941 strikeobj GAPOWR 117 61 1 all
+19971 waitgone GAPOWR 117 61 1 700
+19972 place CTNK
+19972 produce CTNK
+19972 strikeobj GAPOWR 137 55 1 all
+20002 waitgone GAPOWR 137 55 1 700
+20003 place CTNK
+20003 produce CTNK
+20003 strikeobj GAPOWR 137 55 1 all
+20033 waitgone GAPOWR 137 55 1 700
+20034 place CTNK
+20034 produce CTNK
+20034 strikeobj GAPOWR 140 56 1 all
+20064 waitgone GAPOWR 140 56 1 700
+20065 place CTNK
+20065 produce CTNK
+20065 strikeobj GAPOWR 140 56 1 all
+20095 waitgone GAPOWR 140 56 1 700
+20096 place CTNK
+20096 produce CTNK
+20096 strikeobj GAPOWR 140 53 1 all
+20126 waitgone GAPOWR 140 53 1 700
+20127 place CTNK
+20127 produce CTNK
+20127 strikeobj GAPOWR 140 53 1 all
+20157 waitgone GAPOWR 140 53 1 700
+20158 place CTNK
+20158 produce CTNK
+20158 strikeobj GAPOWR 143 53 1 all
+20188 waitgone GAPOWR 143 53 1 700
+20189 place CTNK
+20189 produce CTNK
+20189 strikeobj GAPOWR 143 53 1 all
+20219 waitgone GAPOWR 143 53 1 700
+20220 place CTNK
+20220 produce CTNK
+20220 strikeobj GAPOWR 142 50 1 all
+20250 waitgone GAPOWR 142 50 1 700
+20251 place CTNK
+20251 produce CTNK
+20251 strikeobj GAPOWR 142 50 1 all
+20281 waitgone GAPOWR 142 50 1 700
+20282 place CTNK
+20282 produce CTNK
+20282 strikeobj GAAIRC 140 38 1 all
+20312 waitgone GAAIRC 140 38 1 700
+20313 place CTNK
+20313 produce CTNK
+20313 strikeobj GAAIRC 140 38 1 all
+20343 waitgone GAAIRC 140 38 1 700
+20344 place CTNK
+20344 produce CTNK
+20344 strikeobj GAPOWR 139 30 1 all
+20374 waitgone GAPOWR 139 30 1 700
+20375 place CTNK
+20375 produce CTNK
+20375 strikeobj GAPOWR 139 30 1 all
+20405 waitgone GAPOWR 139 30 1 700
+20406 place CTNK
+20406 produce CTNK
+20406 strikeobj GAPOWR 139 26 1 all
+20436 waitgone GAPOWR 139 26 1 700
+20437 place CTNK
+20437 produce CTNK
+20437 strikeobj GAPOWR 139 26 1 all
+20467 waitgone GAPOWR 139 26 1 700
+20468 place CTNK
+20468 produce CTNK
+20468 strikeobj GAPOWR 136 27 1 all
+20498 waitgone GAPOWR 136 27 1 700
+20499 place CTNK
+20499 produce CTNK
+20499 strikeobj GAPOWR 136 27 1 all
+20529 waitgone GAPOWR 136 27 1 700
+20530 place CTNK
+20530 produce CTNK
+20530 strikeobj GAPOWR 136 23 1 all
+20560 waitgone GAPOWR 136 23 1 700
+20561 place CTNK
+20561 produce CTNK
+20561 strikeobj GAPOWR 136 23 1 all
+20591 waitgone GAPOWR 136 23 1 700
+20592 place CTNK
+20592 produce CTNK
+20592 strikeobj GAPILE 132 23 1 all
+20622 waitgone GAPILE 132 23 1 700
+20623 place CTNK
+20623 produce CTNK
+20623 strikeobj GAPILE 132 23 1 all
+20653 waitgone GAPILE 132 23 1 700
+20654 place CTNK
+20654 produce CTNK
+20654 strikeobj GAPOWR 136 116 1 all
+20684 waitgone GAPOWR 136 116 1 700
+20685 place CTNK
+20685 produce CTNK
+20685 strikeobj GAPOWR 136 116 1 all
+20715 waitgone GAPOWR 136 116 1 700
+20716 place CTNK
+20716 produce CTNK
+20716 strikeobj GAPOWR 139 116 1 all
+20746 waitgone GAPOWR 139 116 1 700
+20747 place CTNK
+20747 produce CTNK
+20747 strikeobj GAPOWR 139 116 1 all
+20777 waitgone GAPOWR 139 116 1 700
+20778 place CTNK
+20778 produce CTNK
+20778 strikeobj GADEPO 138 123 1 all
+20808 waitgone GADEPO 138 123 1 700
+20809 place CTNK
+20809 produce CTNK
+20809 strikeobj GADEPO 138 123 1 all
+20839 waitgone GADEPO 138 123 1 700
+20840 place CTNK
+20840 produce CTNK
+20840 strikeobj GAPILE 138 127 1 all
+20870 waitgone GAPILE 138 127 1 700
+20871 place CTNK
+20871 produce CTNK
+20871 strikeobj GAPILE 138 127 1 all
+20901 waitgone GAPILE 138 127 1 700
+20902 place CTNK
+20902 produce CTNK
+20902 strikeobj GAPOWR 130 129 1 all
+20932 waitgone GAPOWR 130 129 1 700
+20933 place CTNK
+20933 produce CTNK
+20933 strikeobj GAPOWR 130 129 1 all
+20963 waitgone GAPOWR 130 129 1 700
+20964 place CTNK
+20964 produce CTNK
+20964 strikeobj GAPOWR 127 129 1 all
+20994 waitgone GAPOWR 127 129 1 700
+20995 place CTNK
+20995 produce CTNK
+20995 strikeobj GAPOWR 127 129 1 all
+21025 waitgone GAPOWR 127 129 1 700
+21026 place CTNK
+21026 produce CTNK
+21026 strikeobj GAWEAP 127 118 1 all
+21056 waitgone GAWEAP 127 118 1 700
+21057 place CTNK
+21057 produce CTNK
+21057 strikeobj GAWEAP 127 118 1 all
+21087 waitgone GAWEAP 127 118 1 700
+21088 place CTNK
+21088 produce CTNK
+21088 strikeobj GAWEAP 104 113 1 all
+21118 waitgone GAWEAP 104 113 1 700
+21119 place CTNK
+21119 produce CTNK
+21119 strikeobj GAWEAP 104 113 1 all
+21149 waitgone GAWEAP 104 113 1 700
+21150 place CTNK
+21150 produce CTNK
+21150 strikeobj GAAIRC 94 154 1 all
+21180 waitgone GAAIRC 94 154 1 700
+21181 place CTNK
+21181 produce CTNK
+21181 strikeobj GAAIRC 94 154 1 all
+21211 waitgone GAAIRC 94 154 1 700
+21212 place CTNK
+21212 produce CTNK
+21212 strikeobj GAAIRC 89 154 1 all
+21242 waitgone GAAIRC 89 154 1 700
+21243 place CTNK
+21243 produce CTNK
+21243 strikeobj GAAIRC 89 154 1 all
+21273 waitgone GAAIRC 89 154 1 700
+21274 place CTNK
+21274 produce CTNK
+21274 strikeobj GAPOWR 67 155 1 all
+21304 waitgone GAPOWR 67 155 1 700
+21305 place CTNK
+21305 produce CTNK
+21305 strikeobj GAPOWR 67 155 1 all
+21335 waitgone GAPOWR 67 155 1 700
+21336 place CTNK
+21336 produce CTNK
+21336 strikeobj GAPOWR 67 152 1 all
+21366 waitgone GAPOWR 67 152 1 700
+21367 place CTNK
+21367 produce CTNK
+21367 strikeobj GAPOWR 67 152 1 all
+21397 waitgone GAPOWR 67 152 1 700
+21398 place CTNK
+21398 produce CTNK
+21398 strikeobj GAPOWR 58 151 1 all
+21428 waitgone GAPOWR 58 151 1 700
+21429 place CTNK
+21429 produce CTNK
+21429 strikeobj GAPOWR 58 151 1 all
+21459 waitgone GAPOWR 58 151 1 700
+21460 place CTNK
+21460 produce CTNK
+21460 strikeobj GAPOWR 58 154 1 all
+21490 waitgone GAPOWR 58 154 1 700
+21491 place CTNK
+21491 produce CTNK
+21491 strikeobj GAPOWR 58 154 1 all
+21521 waitgone GAPOWR 58 154 1 700
+21522 place CTNK
+21522 produce CTNK
+21522 strikeobj GAPOWR 58 160 1 all
+21552 waitgone GAPOWR 58 160 1 700
+21553 place CTNK
+21553 produce CTNK
+21553 strikeobj GAPOWR 58 160 1 all
+21583 waitgone GAPOWR 58 160 1 700
+21584 place CTNK
+21584 produce CTNK
+21584 strikeobj GAPOWR 58 163 1 all
+21614 waitgone GAPOWR 58 163 1 700
+21615 place CTNK
+21615 produce CTNK
+21615 strikeobj GAPOWR 58 163 1 all
+21645 waitgone GAPOWR 58 163 1 700
+21646 place CTNK
+21646 produce CTNK
+21646 strikeobj GASCPF 38 126 1 all
+21676 waitgone GASCPF 38 126 1 700
+21677 place CTNK
+21677 produce CTNK
+21677 strikeobj GASCPF 38 126 1 all
+21707 waitgone GASCPF 38 126 1 700
+21708 place CTNK
+21708 produce CTNK
+21708 strikeobj GAPOWR 46 122 1 all
+21738 waitgone GAPOWR 46 122 1 700
+21739 place CTNK
+21739 produce CTNK
+21739 strikeobj GAPOWR 46 122 1 all
+21769 waitgone GAPOWR 46 122 1 700
+21770 place CTNK
+21770 produce CTNK
+21770 strikeobj GAPOWR 46 118 1 all
+21800 waitgone GAPOWR 46 118 1 700
+21801 place CTNK
+21801 produce CTNK
+21801 strikeobj GAPOWR 46 118 1 all
+21831 waitgone GAPOWR 46 118 1 700
+21832 place CTNK
+21832 produce CTNK
+21832 strikeobj GAPOWR 46 114 1 all
+21862 waitgone GAPOWR 46 114 1 700
+21863 place CTNK
+21863 produce CTNK
+21863 strikeobj GAPOWR 46 114 1 all
+21893 waitgone GAPOWR 46 114 1 700
+21894 place CTNK
+21894 produce CTNK
+21894 strikeobj GAWEAP 36 113 1 all
+21924 waitgone GAWEAP 36 113 1 700
+21925 place CTNK
+21925 produce CTNK
+21925 strikeobj GAWEAP 36 113 1 all
+21955 waitgone GAWEAP 36 113 1 700
+21956 place CTNK
+21956 produce CTNK
+21956 strikeobj GAOREP 28 130 1 all
+21986 waitgone GAOREP 28 130 1 700
+21987 place CTNK
+21987 produce CTNK
+21987 strikeobj GAOREP 28 130 1 all
+22017 waitgone GAOREP 28 130 1 700
+22018 place CTNK
+22018 produce CTNK
+22018 strikeobj GAPOWR 111 180 1 all
+22048 waitgone GAPOWR 111 180 1 700
+22049 place CTNK
+22049 produce CTNK
+22049 strikeobj GAPOWR 111 180 1 all
+22079 waitgone GAPOWR 111 180 1 700
+22080 place CTNK
+22080 produce CTNK
+22080 strikeobj GAPOWR 115 180 1 all
+22110 waitgone GAPOWR 115 180 1 700
+22111 place CTNK
+22111 produce CTNK
+22111 strikeobj GAPOWR 115 180 1 all
+22141 waitgone GAPOWR 115 180 1 700
+22142 place CTNK
+22142 produce CTNK
+22142 strikeobj GAPOWR 119 180 1 all
+22172 waitgone GAPOWR 119 180 1 700
+22173 place CTNK
+22173 produce CTNK
+22173 strikeobj GAPOWR 119 180 1 all
+22203 waitgone GAPOWR 119 180 1 700
+22204 place CTNK
+22204 produce CTNK
+22204 strikeobj GAPOWR 123 180 1 all
+22234 waitgone GAPOWR 123 180 1 700
+22235 place CTNK
+22235 produce CTNK
+22235 strikeobj GAPOWR 123 180 1 all
+22265 waitgone GAPOWR 123 180 1 700
+22266 place CTNK
+22266 produce CTNK
+22266 strikeobj GAPILE 116 193 1 all
+22296 waitgone GAPILE 116 193 1 700
+22297 place CTNK
+22297 produce CTNK
+22297 strikeobj GAPILE 116 193 1 all
+22327 waitgone GAPILE 116 193 1 700
+22328 place CTNK
+22328 produce CTNK
+22328 strikeobj GACNST 110 80 300 all
+22329 waitgone GACNST 110 80 300 500
+22330 place CTNK
+22330 produce CTNK
+22330 strikeobj GAPILE 110 80 300 all
+22331 waitgone GAPILE 110 80 300 500
+22332 place CTNK
+22332 produce CTNK
+22332 strikeobj GAWEAP 110 80 300 all
+22333 waitgone GAWEAP 110 80 300 500
+22334 place CTNK
+22334 produce CTNK
+22334 strikeobj GAAIRC 110 80 300 all
+22335 waitgone GAAIRC 110 80 300 500
+22336 place CTNK
+22336 produce CTNK
+22336 strikeobj GAYARD 110 80 300 all
+22337 waitgone GAYARD 110 80 300 500
+22338 place CTNK
+22338 produce CTNK
+22338 strikeobj GAREFN 110 80 300 all
+22339 waitgone GAREFN 110 80 300 500
+22340 place CTNK
+22340 produce CTNK
+22340 strikeobj GAOREP 110 80 300 all
+22341 waitgone GAOREP 110 80 300 500
+22342 place CTNK
+22342 produce CTNK
+22342 strikeobj GASCPF 110 80 300 all
+22343 waitgone GASCPF 110 80 300 500
+22344 place CTNK
+22344 produce CTNK
+22344 strikeobj GADEPO 110 80 300 all
+22345 waitgone GADEPO 110 80 300 500
+22346 place CTNK
+22346 produce CTNK
+22346 strikeobj GAPOWR 110 80 300 all
+22347 waitgone GAPOWR 110 80 300 500
+22348 place CTNK
+22348 produce CTNK
+22348 strikeobj GACNST 110 80 300 all
+22349 waitgone GACNST 110 80 300 500
+22350 place CTNK
+22350 produce CTNK
+22350 strikeobj GAPILE 110 80 300 all
+22351 waitgone GAPILE 110 80 300 500
+22352 place CTNK
+22352 produce CTNK
+22352 strikeobj GAWEAP 110 80 300 all
+22353 waitgone GAWEAP 110 80 300 500
+22354 place CTNK
+22354 produce CTNK
+22354 strikeobj GAAIRC 110 80 300 all
+22355 waitgone GAAIRC 110 80 300 500
+22356 place CTNK
+22356 produce CTNK
+22356 strikeobj GAYARD 110 80 300 all
+22357 waitgone GAYARD 110 80 300 500
+22358 place CTNK
+22358 produce CTNK
+22358 strikeobj GAREFN 110 80 300 all
+22359 waitgone GAREFN 110 80 300 500
+22360 place CTNK
+22360 produce CTNK
+22360 strikeobj GAOREP 110 80 300 all
+22361 waitgone GAOREP 110 80 300 500
+22362 place CTNK
+22362 produce CTNK
+22362 strikeobj GASCPF 110 80 300 all
+22363 waitgone GASCPF 110 80 300 500
+22364 place CTNK
+22364 produce CTNK
+22364 strikeobj GADEPO 110 80 300 all
+22365 waitgone GADEPO 110 80 300 500
+22366 place CTNK
+22366 produce CTNK
+22366 strikeobj GAPOWR 110 80 300 all
+22367 waitgone GAPOWR 110 80 300 500
+22368 place CTNK
+22368 produce CTNK
+22368 strikeobj GACNST 110 80 300 all
+22369 waitgone GACNST 110 80 300 500
+22370 place CTNK
+22370 produce CTNK
+22370 strikeobj GAPILE 110 80 300 all
+22371 waitgone GAPILE 110 80 300 500
+22372 place CTNK
+22372 produce CTNK
+22372 strikeobj GAWEAP 110 80 300 all
+22373 waitgone GAWEAP 110 80 300 500
+22374 place CTNK
+22374 produce CTNK
+22374 strikeobj GAAIRC 110 80 300 all
+22375 waitgone GAAIRC 110 80 300 500
+22376 place CTNK
+22376 produce CTNK
+22376 strikeobj GAYARD 110 80 300 all
+22377 waitgone GAYARD 110 80 300 500
+22378 place CTNK
+22378 produce CTNK
+22378 strikeobj GAREFN 110 80 300 all
+22379 waitgone GAREFN 110 80 300 500
+22380 place CTNK
+22380 produce CTNK
+22380 strikeobj GAOREP 110 80 300 all
+22381 waitgone GAOREP 110 80 300 500
+22382 place CTNK
+22382 produce CTNK
+22382 strikeobj GASCPF 110 80 300 all
+22383 waitgone GASCPF 110 80 300 500
+22384 place CTNK
+22384 produce CTNK
+22384 strikeobj GADEPO 110 80 300 all
+22385 waitgone GADEPO 110 80 300 500
+22386 place CTNK
+22386 produce CTNK
+22386 strikeobj GAPOWR 110 80 300 all
+22387 waitgone GAPOWR 110 80 300 500
+22388 place CTNK
+22388 produce CTNK
+22388 strikeobj GACNST 110 80 300 all
+22389 waitgone GACNST 110 80 300 500
+22390 place CTNK
+22390 produce CTNK
+22390 strikeobj GAPILE 110 80 300 all
+22391 waitgone GAPILE 110 80 300 500
+22392 place CTNK
+22392 produce CTNK
+22392 strikeobj GAWEAP 110 80 300 all
+22393 waitgone GAWEAP 110 80 300 500
+22394 place CTNK
+22394 produce CTNK
+22394 strikeobj GAAIRC 110 80 300 all
+22395 waitgone GAAIRC 110 80 300 500
+22396 place CTNK
+22396 produce CTNK
+22396 strikeobj GAYARD 110 80 300 all
+22397 waitgone GAYARD 110 80 300 500
+22398 place CTNK
+22398 produce CTNK
+22398 strikeobj GAREFN 110 80 300 all
+22399 waitgone GAREFN 110 80 300 500
+22400 place CTNK
+22400 produce CTNK
+22400 strikeobj GAOREP 110 80 300 all
+22401 waitgone GAOREP 110 80 300 500
+22402 place CTNK
+22402 produce CTNK
+22402 strikeobj GASCPF 110 80 300 all
+22403 waitgone GASCPF 110 80 300 500
+22404 place CTNK
+22404 produce CTNK
+22404 strikeobj GADEPO 110 80 300 all
+22405 waitgone GADEPO 110 80 300 500
+22406 place CTNK
+22406 produce CTNK
+22406 strikeobj GAPOWR 110 80 300 all
+22407 waitgone GAPOWR 110 80 300 500
+22408 place CTNK
+22408 produce CTNK
+22408 strikeobj GACNST 110 80 300 all
+22409 waitgone GACNST 110 80 300 500
+22410 place CTNK
+22410 produce CTNK
+22410 strikeobj GAPILE 110 80 300 all
+22411 waitgone GAPILE 110 80 300 500
+22412 place CTNK
+22412 produce CTNK
+22412 strikeobj GAWEAP 110 80 300 all
+22413 waitgone GAWEAP 110 80 300 500
+22414 place CTNK
+22414 produce CTNK
+22414 strikeobj GAAIRC 110 80 300 all
+22415 waitgone GAAIRC 110 80 300 500
+22416 place CTNK
+22416 produce CTNK
+22416 strikeobj GAYARD 110 80 300 all
+22417 waitgone GAYARD 110 80 300 500
+22418 place CTNK
+22418 produce CTNK
+22418 strikeobj GAREFN 110 80 300 all
+22419 waitgone GAREFN 110 80 300 500
+22420 place CTNK
+22420 produce CTNK
+22420 strikeobj GAOREP 110 80 300 all
+22421 waitgone GAOREP 110 80 300 500
+22422 place CTNK
+22422 produce CTNK
+22422 strikeobj GASCPF 110 80 300 all
+22423 waitgone GASCPF 110 80 300 500
+22424 place CTNK
+22424 produce CTNK
+22424 strikeobj GADEPO 110 80 300 all
+22425 waitgone GADEPO 110 80 300 500
+22426 place CTNK
+22426 produce CTNK
+22426 strikeobj GAPOWR 110 80 300 all
+22427 waitgone GAPOWR 110 80 300 500
+22428 place CTNK
+22428 produce CTNK
+22428 strikeobj GACNST 110 80 300 all
+22429 waitgone GACNST 110 80 300 500
+22430 place CTNK
+22430 produce CTNK
+22430 strikeobj GAPILE 110 80 300 all
+22431 waitgone GAPILE 110 80 300 500
+22432 place CTNK
+22432 produce CTNK
+22432 strikeobj GAWEAP 110 80 300 all
+22433 waitgone GAWEAP 110 80 300 500
+22434 place CTNK
+22434 produce CTNK
+22434 strikeobj GAAIRC 110 80 300 all
+22435 waitgone GAAIRC 110 80 300 500
+22436 place CTNK
+22436 produce CTNK
+22436 strikeobj GAYARD 110 80 300 all
+22437 waitgone GAYARD 110 80 300 500
+22438 place CTNK
+22438 produce CTNK
+22438 strikeobj GAREFN 110 80 300 all
+22439 waitgone GAREFN 110 80 300 500
+22440 place CTNK
+22440 produce CTNK
+22440 strikeobj GAOREP 110 80 300 all
+22441 waitgone GAOREP 110 80 300 500
+22442 place CTNK
+22442 produce CTNK
+22442 strikeobj GASCPF 110 80 300 all
+22443 waitgone GASCPF 110 80 300 500
+22444 place CTNK
+22444 produce CTNK
+22444 strikeobj GADEPO 110 80 300 all
+22445 waitgone GADEPO 110 80 300 500
+22446 place CTNK
+22446 produce CTNK
+22446 strikeobj GAPOWR 110 80 300 all
+22447 waitgone GAPOWR 110 80 300 500
+22448 place CTNK
+22448 produce CTNK
+22448 strikeobj GACNST 110 80 300 all
+22449 waitgone GACNST 110 80 300 500
+22450 place CTNK
+22450 produce CTNK
+22450 strikeobj GAPILE 110 80 300 all
+22451 waitgone GAPILE 110 80 300 500
+22452 place CTNK
+22452 produce CTNK
+22452 strikeobj GAWEAP 110 80 300 all
+22453 waitgone GAWEAP 110 80 300 500
+22454 place CTNK
+22454 produce CTNK
+22454 strikeobj GAAIRC 110 80 300 all
+22455 waitgone GAAIRC 110 80 300 500
+22456 place CTNK
+22456 produce CTNK
+22456 strikeobj GAYARD 110 80 300 all
+22457 waitgone GAYARD 110 80 300 500
+22458 place CTNK
+22458 produce CTNK
+22458 strikeobj GAREFN 110 80 300 all
+22459 waitgone GAREFN 110 80 300 500
+22460 place CTNK
+22460 produce CTNK
+22460 strikeobj GAOREP 110 80 300 all
+22461 waitgone GAOREP 110 80 300 500
+22462 place CTNK
+22462 produce CTNK
+22462 strikeobj GASCPF 110 80 300 all
+22463 waitgone GASCPF 110 80 300 500
+22464 place CTNK
+22464 produce CTNK
+22464 strikeobj GADEPO 110 80 300 all
+22465 waitgone GADEPO 110 80 300 500
+22466 place CTNK
+22466 produce CTNK
+22466 strikeobj GAPOWR 110 80 300 all
+22467 waitgone GAPOWR 110 80 300 500
+22468 place CTNK
+22468 produce CTNK
+22468 strikeobj GACNST 110 80 300 all
+22469 waitgone GACNST 110 80 300 500
+22470 place CTNK
+22470 produce CTNK
+22470 strikeobj GAPILE 110 80 300 all
+22471 waitgone GAPILE 110 80 300 500
+22472 place CTNK
+22472 produce CTNK
+22472 strikeobj GAWEAP 110 80 300 all
+22473 waitgone GAWEAP 110 80 300 500
+22474 place CTNK
+22474 produce CTNK
+22474 strikeobj GAAIRC 110 80 300 all
+22475 waitgone GAAIRC 110 80 300 500
+22476 place CTNK
+22476 produce CTNK
+22476 strikeobj GAYARD 110 80 300 all
+22477 waitgone GAYARD 110 80 300 500
+22478 place CTNK
+22478 produce CTNK
+22478 strikeobj GAREFN 110 80 300 all
+22479 waitgone GAREFN 110 80 300 500
+22480 place CTNK
+22480 produce CTNK
+22480 strikeobj GAOREP 110 80 300 all
+22481 waitgone GAOREP 110 80 300 500
+22482 place CTNK
+22482 produce CTNK
+22482 strikeobj GASCPF 110 80 300 all
+22483 waitgone GASCPF 110 80 300 500
+22484 place CTNK
+22484 produce CTNK
+22484 strikeobj GADEPO 110 80 300 all
+22485 waitgone GADEPO 110 80 300 500
+22486 place CTNK
+22486 produce CTNK
+22486 strikeobj GAPOWR 110 80 300 all
+22487 waitgone GAPOWR 110 80 300 500
+22488 place CTNK
+22488 produce CTNK
+22488 strikeobj GACNST 110 80 300 all
+22489 waitgone GACNST 110 80 300 500
+22490 place CTNK
+22490 produce CTNK
+22490 strikeobj GAPILE 110 80 300 all
+22491 waitgone GAPILE 110 80 300 500
+22492 place CTNK
+22492 produce CTNK
+22492 strikeobj GAWEAP 110 80 300 all
+22493 waitgone GAWEAP 110 80 300 500
+22494 place CTNK
+22494 produce CTNK
+22494 strikeobj GAAIRC 110 80 300 all
+22495 waitgone GAAIRC 110 80 300 500
+22496 place CTNK
+22496 produce CTNK
+22496 strikeobj GAYARD 110 80 300 all
+22497 waitgone GAYARD 110 80 300 500
+22498 place CTNK
+22498 produce CTNK
+22498 strikeobj GAREFN 110 80 300 all
+22499 waitgone GAREFN 110 80 300 500
+22500 place CTNK
+22500 produce CTNK
+22500 strikeobj GAOREP 110 80 300 all
+22501 waitgone GAOREP 110 80 300 500
+22502 place CTNK
+22502 produce CTNK
+22502 strikeobj GASCPF 110 80 300 all
+22503 waitgone GASCPF 110 80 300 500
+22504 place CTNK
+22504 produce CTNK
+22504 strikeobj GADEPO 110 80 300 all
+22505 waitgone GADEPO 110 80 300 500
+22506 place CTNK
+22506 produce CTNK
+22506 strikeobj GAPOWR 110 80 300 all
+22507 waitgone GAPOWR 110 80 300 500
+22508 place CTNK
+22508 produce CTNK
+22508 strikeobj GACNST 110 80 300 all
+22509 waitgone GACNST 110 80 300 500
+22510 place CTNK
+22510 produce CTNK
+22510 strikeobj GAPILE 110 80 300 all
+22511 waitgone GAPILE 110 80 300 500
+22512 place CTNK
+22512 produce CTNK
+22512 strikeobj GAWEAP 110 80 300 all
+22513 waitgone GAWEAP 110 80 300 500
+22514 place CTNK
+22514 produce CTNK
+22514 strikeobj GAAIRC 110 80 300 all
+22515 waitgone GAAIRC 110 80 300 500
+22516 place CTNK
+22516 produce CTNK
+22516 strikeobj GAYARD 110 80 300 all
+22517 waitgone GAYARD 110 80 300 500
+22518 place CTNK
+22518 produce CTNK
+22518 strikeobj GAREFN 110 80 300 all
+22519 waitgone GAREFN 110 80 300 500
+22520 place CTNK
+22520 produce CTNK
+22520 strikeobj GAOREP 110 80 300 all
+22521 waitgone GAOREP 110 80 300 500
+22522 place CTNK
+22522 produce CTNK
+22522 strikeobj GASCPF 110 80 300 all
+22523 waitgone GASCPF 110 80 300 500
+22524 place CTNK
+22524 produce CTNK
+22524 strikeobj GADEPO 110 80 300 all
+22525 waitgone GADEPO 110 80 300 500
+22526 place CTNK
+22526 produce CTNK
+22526 strikeobj GAPOWR 110 80 300 all
+22527 waitgone GAPOWR 110 80 300 500
+22528 place CTNK
+22528 produce CTNK
+22528 strikeobj GACNST 110 80 300 all
+22529 waitgone GACNST 110 80 300 500
+22530 place CTNK
+22530 produce CTNK
+22530 strikeobj GAPILE 110 80 300 all
+22531 waitgone GAPILE 110 80 300 500
+22532 place CTNK
+22532 produce CTNK
+22532 strikeobj GAWEAP 110 80 300 all
+22533 waitgone GAWEAP 110 80 300 500
+22534 place CTNK
+22534 produce CTNK
+22534 strikeobj GAAIRC 110 80 300 all
+22535 waitgone GAAIRC 110 80 300 500
+22536 place CTNK
+22536 produce CTNK
+22536 strikeobj GAYARD 110 80 300 all
+22537 waitgone GAYARD 110 80 300 500
+22538 place CTNK
+22538 produce CTNK
+22538 strikeobj GAREFN 110 80 300 all
+22539 waitgone GAREFN 110 80 300 500
+22540 place CTNK
+22540 produce CTNK
+22540 strikeobj GAOREP 110 80 300 all
+22541 waitgone GAOREP 110 80 300 500
+22542 place CTNK
+22542 produce CTNK
+22542 strikeobj GASCPF 110 80 300 all
+22543 waitgone GASCPF 110 80 300 500
+22544 place CTNK
+22544 produce CTNK
+22544 strikeobj GADEPO 110 80 300 all
+22545 waitgone GADEPO 110 80 300 500
+22546 place CTNK
+22546 produce CTNK
+22546 strikeobj GAPOWR 110 80 300 all
+22547 waitgone GAPOWR 110 80 300 500
+22548 place CTNK
+22548 produce CTNK
+22548 strikeobj GACNST 110 80 300 all
+22549 waitgone GACNST 110 80 300 500
+22550 place CTNK
+22550 produce CTNK
+22550 strikeobj GAPILE 110 80 300 all
+22551 waitgone GAPILE 110 80 300 500
+22552 place CTNK
+22552 produce CTNK
+22552 strikeobj GAWEAP 110 80 300 all
+22553 waitgone GAWEAP 110 80 300 500
+22554 place CTNK
+22554 produce CTNK
+22554 strikeobj GAAIRC 110 80 300 all
+22555 waitgone GAAIRC 110 80 300 500
+22556 place CTNK
+22556 produce CTNK
+22556 strikeobj GAYARD 110 80 300 all
+22557 waitgone GAYARD 110 80 300 500
+22558 place CTNK
+22558 produce CTNK
+22558 strikeobj GAREFN 110 80 300 all
+22559 waitgone GAREFN 110 80 300 500
+22560 place CTNK
+22560 produce CTNK
+22560 strikeobj GAOREP 110 80 300 all
+22561 waitgone GAOREP 110 80 300 500
+22562 place CTNK
+22562 produce CTNK
+22562 strikeobj GASCPF 110 80 300 all
+22563 waitgone GASCPF 110 80 300 500
+22564 place CTNK
+22564 produce CTNK
+22564 strikeobj GADEPO 110 80 300 all
+22565 waitgone GADEPO 110 80 300 500
+22566 place CTNK
+22566 produce CTNK
+22566 strikeobj GAPOWR 110 80 300 all
+22567 waitgone GAPOWR 110 80 300 500
+22568 waittrigger 01000056 3000
+22569 waittrigger 01000062 3000
+22570 waittrigger 01000066 1000
+22873 quit
