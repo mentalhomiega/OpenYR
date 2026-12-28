@@ -24,6 +24,8 @@ constexpr int GAP_CLOSE_FRAMES = 120;
 void Close_Unwatched_Gap_Cells(void);
 void Lift_Gaps_For(HouseClass const * house);
 void Restore_Gaps_For(HouseClass const * house);
+// Whether a working gap generator of an enemy keeps the cell from a house that has no object looking at it.
+bool Is_Gap_Hiding(Cell const & cell, HouseClass const * house);
 bool Is_Under_Friendly_Gap(Coord const & coord);
 void Invalidate_Friendly_Gaps(void);
 void Gap_Post_Load_Game(void);

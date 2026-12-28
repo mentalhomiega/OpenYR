@@ -114,3 +114,13 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 	TechnoTypeClass const * const engineer = kind == RecruiterClass::SOLDIERS ? Army.Engineer_To_Train(House) : NULL;
 	return(engineer != NULL ? engineer : Recruiter.Choose(House, kind));
 }
+
+
+Cell AdvancedAIClass::Place_To_Aim(AdvancedAITargets::AimType aim) const
+{
+	Cell const place = AdvancedAITargets::Place_To_Aim(House, Knowledge, aim);
+	if (place != CELL_NONE) {
+		AUTOTEST_LOG("aireason %s aims a superweapon of kind %d at %d,%d, frame %d\n", House.Class->Name(), static_cast<int>(aim), place.X, place.Y, Frame);
+	}
+	return(place);
+}

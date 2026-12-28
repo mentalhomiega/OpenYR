@@ -14,6 +14,7 @@
 #include "advancedai/baseplanner.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/recruiter.h"
+#include "advancedai/targets.h"
 
 class HouseClass;
 class TechnoClass;
@@ -37,6 +38,10 @@ class AdvancedAIClass
 		bool Leads_Army(void) const {return(Army.Is_In_Command());}
 		// What a factory makes next, or NULL for nothing now.
 		TechnoTypeClass const * Choose_Production(RecruiterClass::KindType kind);
+
+		// Where to aim a superweapon, or CELL_NONE to hold it.
+		Cell Place_To_Aim(AdvancedAITargets::AimType aim) const;
+		HouseClass * Main_Enemy(HouseClass * present) const {return(AdvancedAITargets::Main_Enemy(House, Knowledge, present));}
 
 		void Shot_By(TechnoClass const & shooter) {Knowledge.Shot_By(House, shooter);}
 

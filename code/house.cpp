@@ -5185,6 +5185,11 @@ int HouseClass::Expert_AI(void)
 		}
 	}
 
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		HouseClass const * const main_enemy = AdvancedAI->Main_Enemy(Enemy != HOUSE_NONE ? Houses[Enemy] : NULL);
+		Enemy = main_enemy != NULL ? static_cast<HousesType>(main_enemy->HeapID) : HOUSE_NONE;
+	}
+
 	if (Session.Type != GAME_NORMAL || IQ >= Rule->IQSuperWeapons) {
 		AI_Super_Weapons();
 	}
@@ -8845,6 +8850,10 @@ void HouseClass::Add_Anger(int level, HouseClass const * house)
 		}
 	}
 
+	// The advanced computer player settles by what it knows who its main enemy is.
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return;
+	}
 	if (mostangry != NULL) {
 		Enemy = mostangry->HeapID;
 	} else {
@@ -11300,6 +11309,11 @@ void HouseClass::AI_Super_Weapons(void)
 					case SUPER_AMER_PARA_DROP:
 					case SUPER_SPY_PLANE:
 					case SUPER_PSYCHIC_REVEAL: {
+						bool const reveals = super->Class->Type == SUPER_SPY_PLANE || super->Class->Type == SUPER_PSYCHIC_REVEAL;
+						if (reveals && Is_Advanced_AI() && AdvancedAI != nullptr) {
+							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::REVEAL));
+							break;
+						}
 						Fire_Super_At(super, Pick_Drop_Target());
 						break;
 					}
@@ -11566,6 +11580,9 @@ AircraftTypeClass const * Paradrop_Plane_Type(HouseClass const * house)
 /// A house with no base has the origin as its starting cell, as gamemd's Fire_ParaDrop does.</returns>
 Cell HouseClass::Pick_Drop_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::DROP));
+	}
 	if (PreferredTarget != QUARRY_ANYTHING) {
 		return(Pick_Target_By_Type(PreferredTarget));
 	}
@@ -11613,6 +11630,9 @@ static Cell Best_Cell_By_Count(DynamicVectorClass<T *> const & objects, CountFn 
 /// infantryman.</returns>
 Cell HouseClass::Pick_Mutator_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SOLDIERS));
+	}
 	static Cell const _offsets[10] = {
 		Cell(0, 0), Cell(0, -1), Cell(-1, 0), Cell(1, 0), Cell(0, 1),
 		Cell(-1, -1), Cell(1, -1), Cell(-1, 1), Cell(1, 1), Cell(0, -2)
@@ -11644,6 +11664,9 @@ Cell HouseClass::Pick_Mutator_Target(void)
 /// <returns>Returns with the cell to aim at, or CELL_NONE when no such unit is near anything.</returns>
 Cell HouseClass::Pick_Dominator_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::UNITS));
+	}
 	return(Best_Cell_By_Count(Technos, [this](TechnoClass *, Cell const & center) {
 		int count = 0;
 		for (int spread = 0; spread < 38; spread++) {
@@ -11696,6 +11719,9 @@ Cell HouseClass::Pick_Target_By_Type(QuarryType quarry)
 /// <returns>Returns with the cell to strike, or CELL_NONE when there is none.</returns>
 Cell HouseClass::Pick_Strike_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
+	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
 	if (PreferredTarget == QUARRY_ANYTHING) return(Pick_Ion_Cannon_Target());
 	return(Pick_Target_By_Type(PreferredTarget));
@@ -11713,6 +11739,9 @@ Cell HouseClass::Pick_Strike_Target(void)
 /// enemy has nothing to strike.</returns>
 Cell HouseClass::Pick_Ion_Cannon_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
+	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
 	HouseClass * enemy = Houses[Enemy];
 
@@ -12790,10 +12819,17 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 
 		case AITarget::EnemyBase:
 			if (Enemy == HOUSE_NONE) return(false);
-			cell = Map.Nearby_Location(Houses[Enemy]->Starting_Cell_Or_Default(), SPEED_FOOT);
+			cell = Houses[Enemy]->Starting_Cell_Or_Default();
+			if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+				cell = AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::BASE);
+				if (cell == CELL_NONE) return(false);
+			}
+			cell = Map.Nearby_Location(cell, SPEED_FOOT);
 			break;
 
 		case AITarget::Stealth:
+			// What is cloaked is not on the record of the advanced computer player.
+			if (Is_Advanced_AI()) return(false);
 			for (int index = 0; index < Technos.Count(); index++) {
 				TechnoClass const * techno = Technos[index];
 				if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && (techno->Cloak == CLOAKED) && !Is_Ally(techno)) {

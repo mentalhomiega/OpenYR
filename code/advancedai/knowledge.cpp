@@ -15,6 +15,7 @@
 #include "_map.h"
 #include "_rtti.h"
 #include "cell.h"
+#include "gapshroud.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -111,7 +112,7 @@ void KnowledgeClass::Look(HouseClass const & house)
 
 	for (TechnoClass const * techno : hostile) {
 		Cell const cell = techno->Get_Cell();
-		if ((house.IsSpySatActive || sight.Is_Seen(cell.X, cell.Y)) && Is_Noticeable(house, *techno, cell)) {
+		if ((sight.Is_Seen(cell.X, cell.Y) || (house.IsSpySatActive && !Is_Gap_Hiding(cell, &house))) && Is_Noticeable(house, *techno, cell)) {
 			Note(*techno);
 		}
 	}
@@ -123,7 +124,7 @@ void KnowledgeClass::Look(HouseClass const & house)
 		if (sighting.Owner->IsDefeated || house.Is_Ally(sighting.Owner) || sighting.Confidence() <= 0) {
 			return(true);
 		}
-		if (!house.IsSpySatActive && !sight.Is_Seen(sighting.Place.X, sighting.Place.Y)) {
+		if (!sight.Is_Seen(sighting.Place.X, sighting.Place.Y) && (!house.IsSpySatActive || Is_Gap_Hiding(sighting.Place, &house))) {
 			return(false);
 		}
 		sighting.IsPlaceKnown = false;
