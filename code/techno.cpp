@@ -8561,7 +8561,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 	ResultType result = (ResultType)ObjectClass::Take_Damage(damage, distance, warhead, source, forced, no_crew, sourcehouse);
 	trace("taken");
 	if (AutoTest_Active() && !negative && ((source != NULL ? source->House : sourcehouse) == House || (source == NULL && warhead != NULL && warhead == Rule->RadSiteWarhead))) {
-		AutoTest_Note_Own_Damage(House, strength_before - Strength);
+		AutoTest_Note_Own_Damage(House, std::max(0, strength_before - Strength));
 	}
 
 	if (!negative && damage > 0 && result != RESULT_ALREADY_DESTROYED) {

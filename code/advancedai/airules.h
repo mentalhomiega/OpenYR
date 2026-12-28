@@ -131,6 +131,29 @@ constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
 }
 
 
+// The enemies an attack meets against those that were known at its target, in percent, after one more attack. Each counts a quarter.
+constexpr int Learn_Surprise(int surprise, long long met, long long expected)
+{
+	constexpr long long LEAST = 1000;		// Credits; a guard or two more is no surprise.
+	return(static_cast<int>((surprise * 3LL + std::clamp((met + LEAST) * 100 / (expected + LEAST), 50LL, 300LL)) / 4));
+}
+
+
+// What is left of that guess after some rounds of patience. The enemies grow as well, so an army that only ever waited would not win.
+constexpr int Bold_Surprise(int surprise, int rounds)
+{
+	return(100 + (surprise - 100) / (1 + rounds));
+}
+
+
+// Whether an attack has lost so many that the rest should save itself, unless it is clearly ahead. A small group is not worth the way back.
+constexpr bool Is_Spent(int left, int strength, int odds)
+{
+	constexpr int LARGE = 20;
+	return(strength >= LARGE && left * 100 < strength * 40 && odds < 200);
+}
+
+
 // The longest reach of a soldier's weapon worth a look, in cells.
 constexpr int LONGEST_REACH = 20;
 
