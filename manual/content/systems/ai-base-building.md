@@ -448,9 +448,9 @@ When a structure that matches a node is taken off the map, every other node on i
 
 ## The Computer AI option
 
-The Computer AI option of the lobbies sets how every computer player of a match thinks. **Classic**, the default, plays as the rest of this page describes. **Improved** plays the same computer player with some of its blind spots fixed. It gets no extra money, builds at the same speed, and difficulty changes nothing more than it does with Classic.
+The Computer AI option of the lobbies sets how the computer players of a match think. **Classic**, the default, plays as the rest of this page describes. **Improved** plays the same computer player with some of its blind spots fixed. It gets no extra money, builds at the same speed, and difficulty changes nothing more than it does with Classic.
 
-The option comes from the lobby, from `ComputerAI` in a [launch file](/formats/spawn-ini/#the-options-every-house-plays-under), or from [`ComputerAI`](/keys/computerai/) in the rules when neither names one. It is the same for every computer player of the match, and replays and saves keep it. A campaign mission always plays Classic, and so does a co-op map that seats its own computer players.
+The option comes from the lobby, from `ComputerAI` in a [launch file](/formats/spawn-ini/#the-options-every-house-plays-under), or from [`ComputerAI`](/keys/computerai/) in the rules when neither names one. The lobbies set it for all computer players together; a launch file can also [set it for one seat](/formats/spawn-ini/#who-is-playing). Replays and saves keep it. A campaign mission always plays Classic, and so does a co-op map that seats its own computer players.
 
 An object counts as a **flyer** when it is an aircraft, when its type sets [`ConsideredAircraft`](/keys/consideredaircraft/), [`JumpJet`](/keys/jumpjet/) or [`BalloonHover`](/keys/balloonhover/), or when it moves with the fly or jumpjet locomotor. No list of names is involved, so the rule holds for any mod.
 

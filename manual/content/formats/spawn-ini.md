@@ -126,7 +126,7 @@ These `[Settings]` keys set the rules of a skirmish or a game against other mach
 
 A computer player plays at the slot opposite `AIDifficulty`, as [Difficulty settings](/systems/difficulty/#from-the-setting-to-a-slot) describes, unless its seat sets its own difficulty under [Who is playing](#who-is-playing).
 
-`ComputerAI` sets how the computer players think, as the Computer AI option of the lobbies does; [the Computer AI option](/systems/ai-base-building/#the-computer-ai-option) covers what `Improved` changes. Any other word plays `Classic`. A file that leaves the key out plays the value of [`ComputerAI`](/keys/computerai/) in the rules, and a campaign mission always plays `Classic`.
+`ComputerAI` sets how the computer players think, as the Computer AI option of the lobbies does; [the Computer AI option](/systems/ai-base-building/#the-computer-ai-option) covers what `Improved` changes. Any other word plays `Classic`. A seat can set its own under [Who is playing](#who-is-playing). A file that leaves the key out plays the value of [`ComputerAI`](/keys/computerai/) in the rules, and a campaign mission always plays `Classic`.
 
 `Firestorm=yes` plays the expansion only when it is installed, which takes a file named by `RulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/). Without one, the game is played as the base game whatever `Firestorm` says.
 
@@ -197,8 +197,9 @@ The file positions that no person's section claims are for computer players. The
 | `[HouseColors]` | `Multi1`–`Multi16` | The color that seat plays, in the same range as `Color`, or `-1` for the game's choice. |
 | `[HouseCountries]` | `Multi1`–`Multi16` | The country that seat plays, or `-1` for the game's choice. |
 | `[HouseHandicaps]` | `Multi1`–`Multi16` | The difficulty slot that seat plays at, or `-1` to follow `AIDifficulty`. |
+| `[HouseComputerAI]` | `Multi1`–`Multi16` | `Classic` or `Improved` for that seat. |
 
-An entry omitted from these three sections means `-1`, and an entry at a person's file position is ignored.
+An entry omitted from the first three sections means `-1`, one omitted from `[HouseComputerAI]` follows `ComputerAI` in `[Settings]`, and an entry at a person's file position is ignored.
 
 An entry of `-1` leaves the choice to the game, as in a game set up from the menu. The game picks a country the rules offer in multiplayer, and a color not already taken by a person or by an earlier computer player. A color the file writes is used as given, so a computer player can share a color with a person or with another computer player.
 
@@ -276,7 +277,7 @@ Each machine writes its own file, with itself in `[Settings]` and the other peop
 - the same `Scenario`, and the same scenario file on every machine;
 - the same [match options](#the-options-every-house-plays-under) and `AutoSaveGame` (or `AutoSaveInterval`);
 - the same people, with the same `Name`, `Side` and `Color`;
-- the same entries in `[HouseColors]`, `[HouseCountries]`, `[HouseHandicaps]`, `[SpawnLocations]`, the `[MultiN_Alliances]` sections and `[IsSpectator]`, and the same `IsSpectator` in each person's section;
+- the same entries in `[HouseColors]`, `[HouseCountries]`, `[HouseHandicaps]`, `[HouseComputerAI]`, `[SpawnLocations]`, the `[MultiN_Alliances]` sections and `[IsSpectator]`, and the same `IsSpectator` in each person's section;
 - the same `[Tunnel]` section, when the match is played through a tunnel.
 - the same `FrameSendRate`, `MaxAhead` and `Protocol`, when the host chose them;
 - the same `MeasuredMaxAhead` and `StartRoundTrip`, when the first is `yes`.

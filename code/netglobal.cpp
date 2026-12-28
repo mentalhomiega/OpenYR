@@ -634,21 +634,21 @@ namespace NetGlobal
 	}
 
 
-	std::string Room_Switch_Text(bool spectators, ComputerAIType ai)
+	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai)
 	{
 		std::string text = spectators ? "S1" : "S0";
-		if (ai != ComputerAIType::CLASSIC) {
-			text += "," + std::to_string(static_cast<int>(ai));
+		if (!ai.Is_Classic()) {
+			text += "," + ai.To_Text();
 		}
 		return(text);
 	}
 
 
-	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIType & ai)
+	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai)
 	{
 		spectators = std::atol(&text[1]) != 0;
 		char const * const field = std::strchr(text, ',');
-		ai = Computer_AI_From_Number(field != NULL ? std::atoi(field + 1) : 0);
+		ai = field != NULL ? ComputerAIChoiceType::From_Text(field + 1) : ComputerAIChoiceType();
 	}
 
 

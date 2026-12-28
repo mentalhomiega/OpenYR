@@ -41,6 +41,7 @@
 #include "base.h"
 #include "builtype.h"
 #include "cargo.h"
+#include "computerai.h"
 #include "coord.h"
 #include "counter.h"
 #include "credits.h"
@@ -673,6 +674,7 @@ class HouseClass : public AbstractClass
 		*/
 		Coord Center;			// Center of the base.
 		int SpawnWaypoint;		// starting waypoint this house was placed at; -1 = never placed
+		ComputerAIType ComputerAI;	// How it thinks while a computer plays it. A mission's houses are Classic.
 		int Radius;				// Average building distance from center (leptons).
 		struct {
 			int AirDefense;

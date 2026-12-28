@@ -229,7 +229,7 @@ void PumpGameopts(bool force, bool now)
 	static bool _last_crap_engineers = false;
 	static bool _last_super_weapons = false;
 	static bool _last_build_off_ally = false;
-	static ComputerAIType _last_computer_ai = ComputerAIType::CLASSIC;
+	static ComputerAIChoiceType _last_computer_ai;
 
 	static char _last_scenario_description[DESCRIP_MAX];
 	static std::string _last_scenario_file_name;
@@ -455,7 +455,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 	if (token[0] == 'S') {
 		bool spectators = false;
-		ComputerAIType ai = ComputerAIType::CLASSIC;
+		ComputerAIChoiceType ai;
 		NetGlobal::Read_Room_Switch_Text(token, spectators, ai);
 		Net2Take_Spectators(spectators);
 		if (Session.Options.ComputerAI != ai) {

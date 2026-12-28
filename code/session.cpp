@@ -913,7 +913,7 @@ bool SessionClass::Log_To_File(FILE *out)
 	fprintf(out,"Options.UnitCount = %d\n", Options.UnitCount);
 	fprintf(out,"Options.AIPlayers = %d\n", Options.AIPlayers);
 	fprintf(out,"Options.AIDifficulty = %d\n", Options.AIDifficulty);
-	fprintf(out,"Options.ComputerAI = %s\n", Computer_AI_Name(Options.ComputerAI));
+	fprintf(out,"Options.ComputerAI = %s\n", Options.ComputerAI.Describe().c_str());
 	fprintf(out,"Options.CoachMode = %d\n", Options.CoachMode);
 	fprintf(out,"Options.AITakeover = %d\n", Options.AITakeover);
 	fprintf(out,"Options.BuildOffAlly = %d\n", Options.BuildOffAlly);
@@ -2189,9 +2189,10 @@ void GameOptionsType::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ScenarioDescription);
 	stream.Serialize(LobbyChoice);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
-		stream.Serialize(ComputerAI);
+		stream.Serialize(ComputerAI.All);
+		stream.Serialize(ComputerAI.Seats);
 	} else {
-		ComputerAI = ComputerAIType::CLASSIC;
+		ComputerAI = ComputerAIChoiceType();
 	}
 }
 

@@ -1,0 +1,10 @@
+; Each computer player has its own Computer AI. The launch file plays Improved and gives the second computer player Classic, and a save keeps both.
+; Expected: at frame 20 and again after the load, "computerai Improved, computer 2
+; Classic" with house 1 Improved and house 2 Classic; at frame 40 both houses Classic.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/computer-ai-seats.txt -SpawnIni src-agent148/tests/autotest/computer-ai-seats-spawn.ini -Seconds 90 -Uncapped -Filter "AUTOTEST computerai|loadfile|Exception"
+20 computerai
+30 command QuickSave
+40 computerai Classic
+50 loadfile QUICKSAVE_SKIRMISH.SAV
+60 computerai
+70 quit

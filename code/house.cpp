@@ -368,6 +368,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	WhoLastHurtMe(HOUSE_NONE),
 	Center(0,0,0),
 	SpawnWaypoint(-1),
+	ComputerAI(ComputerAIType::CLASSIC),
 	Radius(0),
 	LATime(0),
 	LAEnemy(HOUSE_NONE),
@@ -8616,6 +8617,11 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(PowerSurplus);
 	stream.Serialize(SpawnWaypoint);
 	stream.Serialize(IsLowPowerAnnounced);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(ComputerAI);
+	} else {
+		ComputerAI = ComputerAIType::CLASSIC;
+	}
 }
 
 
@@ -10117,8 +10123,7 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Ground_Defense_Buil
 /// </summary>
 bool HouseClass::Is_Improved_AI(void) const
 {
-	return(Session.Options.ComputerAI == ComputerAIType::IMPROVED && Session.Type != GAME_NORMAL && !Is_Human_Player()
-		&& !AutoTest_Plays_Classic_AI(this));
+	return(ComputerAI == ComputerAIType::IMPROVED && !Is_Human_Player());
 }
 
 

@@ -1033,7 +1033,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
 	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
 	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
-	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI);
+	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI.All);
 }
 
 

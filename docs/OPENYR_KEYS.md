@@ -521,6 +521,7 @@ Credits=10000
 | [`[Settings] QuickMatch`](../manual/content/formats/spawn-ini.md#what-a-player-is-shown) | `no` | Shows every player as `Player 1` to `Player 8` instead of by name. |
 | [`[HouseColors] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The color, `0` to `7`, a computer seat plays. `Multi1` to `Multi8` name the seats. `-1` leaves the choice to the game. |
 | [`[HouseCountries] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The country a computer seat plays. `Multi1` to `Multi8` name the seats. |
+| [`[HouseComputerAI] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | follows `[Settings]` | `Classic` or `Improved` for a computer seat. `Multi1` to `Multi16` name the seats. Without one the seat follows `[Settings] ComputerAI`. |
 | [`[HouseHandicaps] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The difficulty slot a computer seat plays at. `Multi1` to `Multi8` name the seats. `-1` follows `AIDifficulty`. |
 | [`[SpawnLocations] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The map start position, `0` to `7`, a seat begins at. `Multi1` to `Multi8` name the seats. |
 | [`[IsSpectator] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `no` | `yes` makes the person in a seat watch instead of play. `Multi1` to `Multi8` name the seats. |

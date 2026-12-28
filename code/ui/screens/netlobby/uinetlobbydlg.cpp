@@ -287,7 +287,7 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 	state.AIPlayers = options.AIPlayers;
 	state.AIPlayersMax = ai_players_max;
 	state.AILevel = options.AIDifficulty;
-	state.ComputerAI = static_cast<int>(options.ComputerAI);
+	state.ComputerAI = static_cast<int>(options.ComputerAI.All);
 	state.UnitCountMin = 1;
 	state.UnitCountMax = 10;
 	state.UnitCount = options.UnitCount;

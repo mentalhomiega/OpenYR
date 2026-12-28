@@ -69,6 +69,8 @@ class SpawnerConfigClass
 			unsigned int CustomColor = 0;
 			int Country = -1;
 			int Handicap = -1;
+			// Unset, the seat plays the match's own ComputerAI.
+			std::optional<ComputerAIType> ComputerAI;
 			bool IsSpectator = false;
 			int StartingPosition = -1;
 			std::array<int, SLOT_COUNT> Alliances;
@@ -97,6 +99,9 @@ class SpawnerConfigClass
 		bool Humans_Need_Wide_Colors(void) const;
 
 		static int Playable_Handicap(int asked);
+
+		// How each computer player thinks, with the fallback for a file that does not name the match's own ComputerAI.
+		ComputerAIChoiceType Computer_AI_Choice(ComputerAIType fallback) const;
 
 		// What kind of game to start.
 		bool IsCampaign = false;

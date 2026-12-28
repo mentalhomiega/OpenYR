@@ -82,6 +82,14 @@ std::string Read_Text(INIClass const & ini, char const * section, char const * e
 }
 
 
+/// <summary>Reads a Computer AI entry. A word this build does not know plays Classic.</summary>
+std::optional<ComputerAIType> Read_Computer_AI(INIClass const & ini, char const * section, char const * entry)
+{
+	std::string const name = Read_Text(ini, section, entry, "");
+	return(name.empty() ? std::nullopt : std::optional(Computer_AI_From_Name(name, ComputerAIType::CLASSIC)));
+}
+
+
 /// <summary>
 /// Brings a wait written in a launch file within the bounds the game accepts.
 /// </summary>
@@ -210,6 +218,8 @@ void SpawnerConfigClass::Read_Slots(INIClass const & ini)
 			slot.Color = Read_Slot_Int(ini, "HouseColors", index, -1);
 			slot.Country = Read_Slot_Int(ini, "HouseCountries", index, -1);
 			slot.Handicap = Read_Slot_Int(ini, "HouseHandicaps", index, -1);
+			std::string const entry = "Multi" + std::to_string(index + 1);
+			slot.ComputerAI = Read_Computer_AI(ini, "HouseComputerAI", entry.c_str());
 		}
 	}
 
@@ -335,8 +345,8 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 	if (ParallelPaths) {
 		crc(ParallelPaths);
 	}
-	if (ComputerAI.value_or(ComputerAIType::CLASSIC) != ComputerAIType::CLASSIC) {
-		crc(static_cast<int>(*ComputerAI));
+	if (ComputerAIChoiceType const choice = Computer_AI_Choice(ComputerAIType::CLASSIC); !choice.Is_Classic()) {
+		crc(choice.To_Text().c_str());
 	}
 	crc(CoachMode);
 	crc(PlayMoviesInMultiplayer);
@@ -392,6 +402,26 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 	}
 
 	return(crc());
+}
+
+
+/// <summary>
+/// Collects the computer seats' Computer AI in the order the houses are created.
+/// </summary>
+ComputerAIChoiceType SpawnerConfigClass::Computer_AI_Choice(ComputerAIType fallback) const
+{
+	ComputerAIChoiceType choice(ComputerAI.value_or(fallback));
+	int seat = 0;
+	for (SlotType const & slot : Slots) {
+		if (slot.Occupancy != OccupancyType::Computer) {
+			continue;
+		}
+		if (slot.ComputerAI.has_value()) {
+			choice.Seats[seat] = static_cast<int>(*slot.ComputerAI);
+		}
+		seat++;
+	}
+	return(choice);
 }
 
 
@@ -614,9 +644,7 @@ void SpawnerConfigClass::Read_INI(INIClass const & ini)
 	UnitCount = ini.Get_Int(SETTINGS, "UnitCount", UnitCount);
 	AIPlayers = ini.Get_Int(SETTINGS, "AIPlayers", AIPlayers);
 	AIDifficulty = ini.Get_Int(SETTINGS, "AIDifficulty", AIDifficulty);
-	if (std::string const ai = Read_Text(ini, SETTINGS, "ComputerAI", ""); !ai.empty()) {
-		ComputerAI = Computer_AI_From_Name(ai, ComputerAIType::CLASSIC);
-	}
+	ComputerAI = Read_Computer_AI(ini, SETTINGS, "ComputerAI");
 	AlliesAllowed = Spawn_Bool(ini, SETTINGS, "AlliesAllowed", AlliesAllowed);
 	GameMode = ini.Get_Int(SETTINGS, "GameMode", GameMode);
 	HarvesterTruce = Spawn_Bool(ini, SETTINGS, "HarvesterTruce", HarvesterTruce);
@@ -811,6 +839,14 @@ std::string SpawnerConfigClass::Write_INI(void) const
 	computer_section("HouseCountries", &SlotType::Country);
 	computer_section("HouseColors", &SlotType::Color);
 	computer_section("HouseHandicaps", &SlotType::Handicap);
+	if (!Computer_AI_Choice(ComputerAIType::CLASSIC).Is_Classic()) {
+		out << "\n[HouseComputerAI]\n";
+		for (int index = 0; index < SLOT_COUNT; index++) {
+			if (Slots[index].Occupancy == OccupancyType::Computer && Slots[index].ComputerAI.has_value()) {
+				out << "Multi" << index + 1 << "=" << Computer_AI_Name(*Slots[index].ComputerAI) << "\n";
+			}
+		}
+	}
 	out << "\n[SpawnLocations]\n";
 	for (int index = 0; index < SLOT_COUNT; index++) {
 		if (Slots[index].Occupancy != OccupancyType::Empty) {

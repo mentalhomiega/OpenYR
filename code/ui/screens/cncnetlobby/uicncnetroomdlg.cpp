@@ -494,7 +494,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		// The host's own computer players, given back after a map that seats its own.
 		int OwnAIPlayers;
 		DiffType OwnAIDifficulty;
-		ComputerAIType OwnComputerAI;
+		ComputerAIChoiceType OwnComputerAI;
 		// The map, mode and fixed seats the room's limits were last made from.
 		std::string SeatLayout;
 		std::string ClosedReason;
@@ -682,8 +682,8 @@ std::map<std::string, std::string> Session_Options(void)
 		{CNCNET_OPTION_TECH_LEVEL, std::to_string(BuildLevel)},
 		{CNCNET_OPTION_CREDITS, std::to_string(options.Credits)},
 	};
-	if (options.ComputerAI != ComputerAIType::CLASSIC) {
-		values[CNCNET_OPTION_COMPUTER_AI] = std::to_string(static_cast<int>(options.ComputerAI));
+	if (!options.ComputerAI.Is_Classic()) {
+		values[CNCNET_OPTION_COMPUTER_AI] = options.ComputerAI.To_Text();
 	}
 	if (Session.ExtraSeats > 0) {
 		values[CNCNET_OPTION_EXTRA_SEATS] = std::to_string(Session.ExtraSeats);

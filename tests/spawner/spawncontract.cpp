@@ -581,6 +581,15 @@ int main(void)
 		std::string const written = ai.Write_INI();
 		Check(Read(written.c_str(), static_cast<int>(written.size())).ComputerAI == ComputerAIType::IMPROVED,
 			"the Computer AI written to a launch file is the one read back");
+		static char const mixed[] = "[Settings]\nName=A\nSide=0\nColor=0\nAIPlayers=3\nComputerAI=Improved\n\n[HouseComputerAI]\nMulti1=Improved\nMulti3=Classic\nMulti4=Later\n";
+		SpawnerConfigClass const seats = Read(mixed, sizeof(mixed) - 1);
+		ComputerAIChoiceType const choice = seats.Computer_AI_Choice(ComputerAIType::CLASSIC);
+		Check(choice.Describe() == "Improved, computer 2 Classic, computer 3 Classic", "a computer seat's own Computer AI is read by file position");
+		std::string const rewritten = seats.Write_INI();
+		SpawnerConfigClass const again = Read(rewritten.c_str(), static_cast<int>(rewritten.size()));
+		Check(again.Computer_AI_Choice(ComputerAIType::CLASSIC) == choice && again.Session_Identity_CRC() == seats.Session_Identity_CRC(),
+			"the seats' Computer AI written to a launch file is the one read back");
+		Check(one.Computer_AI_Choice(ComputerAIType::IMPROVED).All == ComputerAIType::IMPROVED, "a file that names none plays the rules' Computer AI");
 		static char const later[] = "[Settings]\nComputerAI=Later\n";
 		Check(Read(later, sizeof(later) - 1).ComputerAI == ComputerAIType::CLASSIC, "a Computer AI of a later build plays Classic");
 

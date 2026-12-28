@@ -164,10 +164,10 @@ namespace NetGlobal
 
 	// The host's word on spectators and on how the computer players think: "S1" or "S0", with "," and the number of the
 	// setting after it for one that is not Classic. Beta 37 reads the first number and skips the rest.
-	std::string Room_Switch_Text(bool spectators, ComputerAIType ai);
+	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai);
 
 	// Reads it back, giving Classic when the text does not say or names a setting this build does not know.
-	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIType & ai);
+	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai);
 
 	// How the options text carries it: "W0", or "W1," and the delay, and ",1" after that without a limit.
 	std::string Late_Spectator_Text(LateSpectators const & choice);

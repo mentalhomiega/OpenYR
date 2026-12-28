@@ -547,7 +547,7 @@ struct GameOptionsType {
 	bool		ScrapMetal;			// A wreck leaves the animations its type names in ScrapExplosion.
 	bool		ParallelPaths;		// Unit paths are searched in batches on several threads (docs/PERFORMANCE.md).
 	bool		SWAllowed;			// Off, the superweapon buildings the shell can disable cannot be built or granted.
-	ComputerAIType ComputerAI = ComputerAIType::CLASSIC;	// How the computer players think. A mission always plays Classic.
+	ComputerAIChoiceType ComputerAI;	// How the computer players think. A mission always plays Classic.
 	char		ScenarioDescription [DESCRIP_MAX];	//Used on client machines only
 	// The mod lobby's mode and options as LobbyChoiceType text (docs/LOBBY_MODES.md); empty when the match has none.
 	std::string	LobbyChoice;

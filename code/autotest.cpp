@@ -10489,26 +10489,28 @@ static void Shortgame_Step(StepType const & step)
 }
 
 
-// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the setting in force.
+// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
-	Session.Options.ComputerAI = Computer_AI_From_Name(step.Argument, Session.Options.ComputerAI);
-	DebugString("AUTOTEST computerai %s frame %d\n", Computer_AI_Name(Session.Options.ComputerAI), Frame);
+	bool const change = !step.Argument.empty();
+	if (change) {
+		Session.Options.ComputerAI = Computer_AI_From_Name(step.Argument, Session.Options.ComputerAI.All);
+	}
+	DebugString("AUTOTEST computerai %s frame %d\n", Session.Options.ComputerAI.Describe().c_str(), Frame);
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass & house = *Houses[index];
+		if (house.Is_Human_Player() || house.Class->IsMultiplayPassive) {
+			continue;
+		}
+		if (change) {
+			house.ComputerAI = Session.Options.ComputerAI.All;
+		}
+		DebugString("AUTOTEST computerai house %d %s %s\n", index, house.Class->Name(), Computer_AI_Name(house.ComputerAI));
+	}
 }
 
 
-static std::vector<int> ClassicAIHouses;	// The houses classicai steps named.
 static std::vector<int> AirTeamHouses;		// The houses airteams steps named.
-
-
-// classicai <house>: that computer house plays the Classic Computer AI in a match of Improved ones.
-static void Classicai_Step(StepType const & step)
-{
-	HouseClass const * house = Named_House(step.Argument);
-	if (house == NULL) return;
-	ClassicAIHouses.push_back(house->HeapID);
-	DebugString("AUTOTEST classicai %s\n", house->Class->Name());
-}
 
 
 // airteams <house>: that computer house picks no attack team with a member that does not fly.
@@ -13028,7 +13030,6 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
 		{"aidefense", Aidefense_Step},
-		{"classicai", Classicai_Step},
 		{"airteams", Airteams_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
@@ -13228,12 +13229,6 @@ bool AutoTest_Fire_Logging(void)
 bool AutoTest_Desync_Continue(void)
 {
 	return(DesyncContinue);
-}
-
-
-bool AutoTest_Plays_Classic_AI(HouseClass const * house)
-{
-	return(std::find(ClassicAIHouses.begin(), ClassicAIHouses.end(), house->HeapID) != ClassicAIHouses.end());
 }
 
 

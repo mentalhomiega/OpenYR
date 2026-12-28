@@ -356,9 +356,8 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	line("GameSpeed", Number_Option(options, CNCNET_OPTION_GAME_SPEED, 0, 0, CNCNET_MAX_GAME_SPEED));
 	line("AIPlayers", Number_Option(options, CNCNET_OPTION_AI_PLAYERS, 0, 0, CNCNET_MAX_AI_PLAYERS));
 	line("AIDifficulty", Number_Option(options, CNCNET_OPTION_AI_DIFFICULTY, 1, 0, CNCNET_MAX_AI_DIFFICULTY));
-	if (ComputerAIType const ai = CnCNet_Computer_AI(options); ai != ComputerAIType::CLASSIC) {
-		line("ComputerAI", Computer_AI_Name(ai));
-	}
+	ComputerAIChoiceType const computer_ai = CnCNet_Computer_AI(options);
+	line("ComputerAI", Computer_AI_Name(computer_ai.All));
 	line("Bases", Yes_No(options, CNCNET_OPTION_BASES, true));
 	line("ShortGame", Yes_No(options, CNCNET_OPTION_SHORT_GAME, false));
 	line("Crates", Yes_No(options, CNCNET_OPTION_CRATES, false));
@@ -433,6 +432,14 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	computer_section("HouseCountries", [](LobbyEnemyType const & seat) { return(seat.Side); });
 	computer_section("HouseColors", [](LobbyEnemyType const & seat) { return(seat.Color); });
 	computer_section("HouseHandicaps", [&lobby](LobbyEnemyType const &) { return(lobby.ComputerHandicap); });
+	if (computer_ai != ComputerAIChoiceType(computer_ai.All)) {
+		ini += "\n[HouseComputerAI]\n";
+		for (std::size_t seat = 0; seat + sorted.size() < computer_ai.Seats.size(); ++seat) {
+			if (computer_ai.Seats[seat] != ComputerAIChoiceType::FOLLOW_ALL) {
+				line("Multi" + std::to_string(sorted.size() + seat + 1), Computer_AI_Name(computer_ai.For_Seat(static_cast<int>(seat))));
+			}
+		}
+	}
 
 	for (std::size_t index = 0; index < sorted.size(); ++index) {
 		if (sorted[index]->Team < 0) {

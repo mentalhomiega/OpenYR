@@ -45,7 +45,7 @@ inline constexpr char const * CNCNET_OPTION_AI_DIFFICULTY = "AIDifficulty";
 inline constexpr char const * CNCNET_OPTION_UNIT_COUNT = "UnitCount";
 inline constexpr char const * CNCNET_OPTION_TECH_LEVEL = "TechLevel";
 inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
-// The number of the Computer AI setting (computerai.h); absent for Classic, so such a room sends the text it always has.
+// The Computer AI setting as ComputerAIChoiceType text; absent for Classic, so such a room sends the text it always has.
 inline constexpr char const * CNCNET_OPTION_COMPUTER_AI = "ComputerAI";
 // The seats the host added past the map's numbered starts; absent when none, so a room that adds none sends the text it always has.
 inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
@@ -64,10 +64,11 @@ inline constexpr char const * CNCNET_OPTION_LOBBY_SIGNATURE = "LobbySig";
 inline constexpr std::size_t CNCNET_MAX_SEAT_NAME = 63;
 
 
-// The Computer AI setting of the room's options. Classic without one, and for a number this build does not know.
-inline ComputerAIType CnCNet_Computer_AI(std::map<std::string, std::string> const & options)
+// The Computer AI setting of the room's options, which is Classic without one.
+inline ComputerAIChoiceType CnCNet_Computer_AI(std::map<std::string, std::string> const & options)
 {
-	return(Computer_AI_From_Number(CnCNet_Option_Number(options, CNCNET_OPTION_COMPUTER_AI, 0, 0, COMPUTER_AI_COUNT)));
+	auto const found = options.find(CNCNET_OPTION_COMPUTER_AI);
+	return(found == options.end() ? ComputerAIChoiceType() : ComputerAIChoiceType::From_Text(found->second));
 }
 
 

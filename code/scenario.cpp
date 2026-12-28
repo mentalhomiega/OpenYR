@@ -3193,6 +3193,8 @@ void Assign_Houses(void)
 		housep->Assign_Handicap(DIFF_NORMAL);
 
 		housep->SpawnWaypoint = player->Player.SpawnChoice;
+		// A computer may take the house over.
+		housep->ComputerAI = Session.Options.ComputerAI.All;
 
 		if (player->Player.IsObserver) {
 			housep->IsObserver = true;
@@ -3304,6 +3306,7 @@ void Assign_Houses(void)
 			difficulty = (DiffType)(difficulty - 1);
 		}
 		housep->Assign_Handicap(difficulty);
+		housep->ComputerAI = Session.Options.ComputerAI.For_Seat(seatnum);
 
 		if (seat != NULL) {
 			housep->SpawnWaypoint = seat->Player.SpawnChoice;
