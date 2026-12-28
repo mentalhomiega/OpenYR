@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-Beta 37.2 (experimental), 24 December 2026
+Beta 37.3 (experimental), 28 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It plays Yuri's Revenge
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
@@ -130,6 +130,9 @@ Accessibility, Performance and Mods.
   that comes at the wrong time or not at all.
 - Complete an objective in a mission, lose it and load the last save from the Mission Failed window.
 - Host a LAN or online match with teams and start positions, and open the Players window in it.
+- Open the drop-down lists in a room with the mouse, above all a mod's own options.
+- Switch on Late Spectators in a LAN room and let somebody join to watch after the start.
+- Order several hundred units at once, and move the map along fences and walls.
 - Harrier and Black Eagle attacks, landing after an airfield is destroyed, and ore unloading.
 - Building and infantry animations that look stuck, flicker or play at the wrong time.
 - Turn a mod on, restart, and check that it is still on and loaded.
@@ -279,7 +282,7 @@ ScreenHeight=1080
 
 ## Known issues
 
-These are the known issues of Beta 37.2.
+These are the known issues of Beta 37.3.
 
 Not finished:
 
@@ -287,9 +290,7 @@ Not finished:
   behaves differently from the original, tell us its name and what it should do.
 - The classic menus are hidden until we rework them.
 - Start positions on a random map are not numbered in the lobby.
-- Thin fences can flicker while the map moves, and an order to several hundred units at once can make
-  the game stutter. Fixes for both are being tested.
-- A match that people only watch can end when the first computer player is defeated.
+- The timeline of a replay keeps a state of the match once a minute, which can cost a short hitch.
 
 Mental Omega:
 
@@ -299,6 +300,7 @@ Mental Omega:
   late Epsilon and Foehn missions.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
   The map's own timers cause it, in the original too. Restart the mission.
+- Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
 - We have not seen two players win co-op Blut Royale on Normal in our own tests.
 - Epsilon 22: Unthinkable [ETOTAL] is harder than before, because all of the enemy's landings now arrive.
 
@@ -308,7 +310,7 @@ Other problems:
   with the map name.
 - After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
   in our Discord instead.
-- Saves from Beta 36.3 to 37.1 load. Older saves do not.
+- Saves from Beta 36.3 to 37.2 load. Older saves do not.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
 
@@ -335,54 +337,65 @@ With each problem, tell us:
 
 - what you did, step by step, and the map or mission;
 - what you expected and what happened;
-- the version text at the bottom left of the title menu, such as `Beta 37.2 (a1b2c3d, x64)`.
+- the version text at the bottom left of the title menu, such as `Beta 37.3 (a1b2c3d, x64)`.
 
 Attach a screenshot if you can, and the zip from Report Problem. Without the zip, attach the newest
 file in the `Debug` folder next to `OpenYRGame.exe`, and after a crash the newest folder in
 `Exceptions` beside it.
 
-## What changed in Beta 37.2
+## What changed in Beta 37.3
 
-Every player in a match needs 37.2; it does not play with 37.1. Replays play only in the build that
+Every player in a match needs 37.3; it does not play with 37.2. Replays play only in the build that
 recorded them.
 
-Missions:
+Multiplayer and lobbies:
 
-- A mission saves itself when an objective is completed, under the objective's name.
-- After a loss, load the last save, restart, or change the difficulty first.
-- The mission score is a window with Replay Mission and Main Menu.
-- Quick Save is on Ctrl+F5 and Quick Load on Ctrl+F9. Save names give the side and mission number.
-- The game no longer crashes when an airfield is destroyed under a team's aircraft.
-- Fixed Mental Omega missions where Libra died early, support powers disappeared, triggers repeated or
-  a prisoner joined too soon, among them Allied Hamartia.
+- The drop-down lists of a mod's game options open with the mouse. Before, a click set the first or
+  second choice, such as a game speed of 5 or 6.
+- A LAN match on a map that is a separate file starts for every player.
+- Others on the network can watch a LAN match that is already running, three minutes behind.
+- Skirmish, LAN and online rooms offer the stock game modes, such as Free For All, Megawealth and
+  Naval War.
+- Skirmish has a Harvester Truce switch.
+- A color shows as a stripe on its button, and computer players have names that tell them apart.
+- The LAN game list shows each game's mods. A player whose game is gone leaves the room, and you can
+  host again after a match.
+- A match cannot start with everyone on one team.
+- A beaten player sees that they are out and watching. Computer players fight on when only spectators
+  are left.
 
-Multiplayer:
+Replays:
 
-- LAN rooms have teams and start positions, and the pins on the map can be clicked.
-- Online rooms can play a mod's co-op and challenge maps.
-- LAN and online matches save themselves. After an out-of-sync match the host can load a save made
-  before it.
-- A Players window lists everyone in a match and offers alliances.
-- Rooms start with Short Game, Re-Deployable MCV and alliances on, and have Superweapons and Build Off
-  Ally switches.
-- The game lists say why they show no games.
+- A timeline at the bottom goes to any moment, earlier or later.
+- A replay shows the whole map from the start.
+
+Graphics and speed:
+
+- Explosions and smoke on a building are drawn whole, without boxes or cut edges. Graphics > Whole
+  effects on buildings turns this off.
+- Thin fences no longer flicker while the map moves.
+- The pause after an order to a very large group is much shorter, and very large selections and
+  pulsing buildings cost less to draw.
+- The player's screenshot key saves the map instead of a magenta or black picture.
+
+Gameplay:
+
+- Infantry scatter without a delay.
+- Fixed Chrono Miners waiting before they unload, aircraft that ignored orders after leaving a pad,
+  units that dropped their next order and trains that could put a match out of sync.
+- A computer Yuri no longer builds Slave Miners without end, and computer players build at the
+  original's pace.
+- Fixed crashes with teleporting soldiers and with searchlight towers that change owner.
+- Fixed Mental Omega teams, EMP effects, superweapon rules and co-op partners that stopped missions.
 
 Menus and sound:
 
-- The result window after a skirmish or online match answers the mouse and keyboard again.
-- Audio has a Master Volume and a Mute switch.
-- Report Problem is one window, also after a crash or an out-of-sync match, and says whether the report
-  arrived.
-- The title screen shows the mods in force.
-- Every button that starts a game reads Start. New Campaign is now Campaign.
-- The replay list has a Record switch, and the map screen an Open Maps Folder button.
-- Some settings moved to the page where they belong.
-
-Other changes:
-
-- A replay can no longer open files outside the game's folders.
-- Random maps keep rocks away from start points.
-- Looping sounds of animations return after a load.
+- The arrow keys walk the menus, Escape goes back one menu, and the pause menu lists the keys.
+- A build button's tooltip shows the build time and what a dark button waits for.
+- Accessibility > Announcer text writes what the announcer says. The in-game messages are larger on
+  screens up to 1920x1080.
+- The window's close button closes the game.
+- The Mods page fills the window, and the map list opens at once.
 
 Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 

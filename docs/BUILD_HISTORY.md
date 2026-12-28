@@ -1,7 +1,50 @@
 # Build history
 
-What changed in each play-test build before Beta 37.2, newest first. Current notes are in
+What changed in each play-test build before Beta 37.3, newest first. Current notes are in
 [TESTERS.md](TESTERS.md). An entry describes its own build, and later builds may have changed it.
+
+## New in Beta 37.2
+
+Every player in a match needs 37.2; it does not play with 37.1. Replays play only in the build that
+recorded them.
+
+Missions:
+
+- A mission saves itself when an objective is completed, under the objective's name.
+- After a loss, load the last save, restart, or change the difficulty first.
+- The mission score is a window with Replay Mission and Main Menu.
+- Quick Save is on Ctrl+F5 and Quick Load on Ctrl+F9. Save names give the side and mission number.
+- The game no longer crashes when an airfield is destroyed under a team's aircraft.
+- Fixed Mental Omega missions where Libra died early, support powers disappeared, triggers repeated or
+  a prisoner joined too soon, among them Allied Hamartia.
+
+Multiplayer:
+
+- LAN rooms have teams and start positions, and the pins on the map can be clicked.
+- Online rooms can play a mod's co-op and challenge maps.
+- LAN and online matches save themselves. After an out-of-sync match the host can load a save made
+  before it.
+- A Players window lists everyone in a match and offers alliances.
+- Rooms start with Short Game, Re-Deployable MCV and alliances on, and have Superweapons and Build Off
+  Ally switches.
+- The game lists say why they show no games.
+
+Menus and sound:
+
+- The result window after a skirmish or online match answers the mouse and keyboard again.
+- Audio has a Master Volume and a Mute switch.
+- Report Problem is one window, also after a crash or an out-of-sync match, and says whether the report
+  arrived.
+- The title screen shows the mods in force.
+- Every button that starts a game reads Start. New Campaign is now Campaign.
+- The replay list has a Record switch, and the map screen an Open Maps Folder button.
+- Some settings moved to the page where they belong.
+
+Other changes:
+
+- A replay can no longer open files outside the game's folders.
+- Random maps keep rocks away from start points.
+- Looping sounds of animations return after a load.
 
 ## New in Beta 37.1
 
