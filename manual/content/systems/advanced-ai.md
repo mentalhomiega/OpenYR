@@ -84,7 +84,7 @@ The army gathers at a rally point in front of the base, on open ground within 10
 
 While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak. When eight or more of its nearest soldiers are sure to win, only these go and the others attack as planned.
 
-Up to twelve cheap soldiers stand at the construction yards and factories. The four nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base.
+Up to twelve cheap soldiers stand at the construction yards and factories, two at each yard and one at each factory before any gets more. The four nearest soldiers within 25 cells go after each engineer, spy or thief that is seen within 18 cells of the base. After a transport go at least four and as many as together cost three times its price, up to fourteen.
 
 A house without a construction yard and with no way to get one sends out everyone it has.
 
