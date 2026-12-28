@@ -1,8 +1,11 @@
 ---
 title: Fix a crash when a teleporting soldier is placed on the cell it jumps to
-category: bug-fix
+category: fix
 release: 0.2.0
-targets: []
+targets:
+- type: key
+  id: Teleporter
+  effect: changed
 credit: [MentalHomiega]
 ---
 
