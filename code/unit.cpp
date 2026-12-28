@@ -2966,8 +2966,7 @@ bool UnitClass::Is_Composite_Fudged(void) const
 	if (Is_Z_Fudge_Bridge() && Get_Z_Fudge_Column() == 0) {
 		return(true);
 	}
-	RadioClass * radio = Contact_With_Whom();
-	return(NavCom != NULL && radio != NULL && radio->RTTI == RTTI_BUILDING && ((BuildingClass *)radio)->Class->IsWeaponsFactory);
+	return(Is_Leaving_War_Factory());
 }
 
 

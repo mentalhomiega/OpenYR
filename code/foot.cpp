@@ -1679,15 +1679,31 @@ bool FootClass::Stop_Driver(void)
 
 
 /// <summary>
+/// Whether the object is on its way out of the war factory that has just built it.
+/// </summary>
+bool FootClass::Is_Leaving_War_Factory(void) const
+{
+	BuildingClass const * factory = dynamic_cast<BuildingClass const *>(Contact_With_Whom());
+	return(NavCom != NULL && factory != NULL && factory->Class->IsWeaponsFactory);
+}
+
+
+/// <summary>
 /// Drops a destination the locomotor no longer heads for and the path to it, as an EMP leaves them: the stun stops the
 /// locomotor and turns new moves away. A drive locomotor with a path but no destination never starts, and a team sends
 /// only a member with no destination on its way, so the object would stand for good. An unloading object keeps its order.
+/// One that is leaving a war factory goes on to the door cell, because it takes no other order before it is out and the
+/// factory builds nothing more until then.
 /// </summary>
 void FootClass::Forget_Stopped_Order(void)
 {
 	if (NavCom != NULL && Mission != MISSION_UNLOAD && Coord(Locomotion->Destination()) == COORD_NONE) {
 		Path[0] = FACING_NONE;
-		Assign_Destination(NULL);
+		if (Is_Leaving_War_Factory()) {
+			Locomotion->Move_To(NavCom->Destination_Coord_For(this));
+		} else {
+			Assign_Destination(NULL);
+		}
 	}
 }
 

@@ -1,0 +1,30 @@
+; An EMP that catches a vehicle on its way out of the war factory (GAWEAP at 62,46, door cell 66,47) holds it for the length of the stun only.
+; A Robot Tank (Hover locomotor) and after it a Grizzly Tank (Drive locomotor) are built, and each takes a warhead with EMP.Duration=100
+; and no damage while it drives out (run with the mod ares-weapon-keys). The stun stops the locomotor; a vehicle in contact with its
+; factory takes no new destination, so it has to go on to the door cell by itself when the stun ends.
+; Expected: at frame 650 the Robot Tank stands at 65,47, on Move, and at frame 800 it is out at 67,48, on Guard. At frame 1700 the Grizzly is out
+; of the factory as well. Before the fix the Robot Tank stood at 65,47 for the rest of the game and the Grizzly was never let out, so no line names it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/factory-exit-emp.txt -Mods src-agent120/tests/autotest/ares-weapon-keys -Seconds 180 -Uncapped -Filter "AUTOTEST   (where|factory)|Exception"
+30 command DebugInfiniteMoney
+31 command DebugUnlockAll
+32 command DebugInstantBuild
+35 reveal
+40 own GACNST 50 30
+41 own GAPOWR 56 44
+42 own GAPOWR 56 48
+43 own GAROBO 50 44
+44 own GATECH 44 38
+45 own GAWEAP 62 46
+60 produce ROBO
+600 where ROBO
+600 hit ROBO:EmpSet 0
+650 where ROBO
+701 produce MTNK
+800 where ROBO
+1405 where MTNK
+1405 hit MTNK:EmpSet 0
+1450 where MTNK
+1700 where ROBO
+1700 where MTNK
+1700 factories
+1710 quit

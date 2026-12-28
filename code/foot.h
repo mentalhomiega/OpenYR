@@ -582,6 +582,7 @@ class FootClass : public TechnoClass
 		*/
 		virtual bool Start_Driver(Coord & headto);
 		virtual bool Stop_Driver(void);
+		bool Is_Leaving_War_Factory(void) const;
 		void Forget_Stopped_Order(void);
 
 		// Puts the object at a place on the map at once, dropping the move it was making.
