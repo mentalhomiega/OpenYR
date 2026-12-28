@@ -146,6 +146,17 @@ static int Worth_Of(std::vector<FootClass *> const & soldiers)
 }
 
 
+// What the known enemies that can move and shoot are worth.
+static int Known_Army_Worth(KnowledgeClass const & knowledge)
+{
+	int worth = 0;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		worth += !sighting.Is_Building() && sighting.Is_Armed() ? sighting.Worth() : 0;
+	}
+	return(worth);
+}
+
+
 static ForceList Force_Of(std::vector<FootClass *> const & soldiers)
 {
 	ForceList force;
@@ -421,6 +432,13 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 			}
 		}
 	}
+	// The base needs its soldiers first: a scout may well see a naval yard before anything else.
+	constexpr int SAFE_ARMY = 8000;
+	int own_army = 0;
+	for (int index = 0; index < Technos.Count(); index++) {
+		own_army += Is_Soldier(house, *Technos[index]) ? Technos[index]->TClass->Raw_Cost() : 0;
+	}
+	WantsReach = WantsReach && own_army >= SAFE_ARMY && own_army >= Known_Army_Worth(knowledge) * 2;
 
 	bool const command = enemy != Cell(0, 0);
 	if (command != IsInCommand) {
@@ -937,10 +955,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	bool const is_patient = Frame - PlanFrame < plan.Patience * TICKS_PER_SECOND;
 
 	SoldiersType force;
-	int enemy_army = 0;
-	for (SightingType const & sighting : knowledge.Sightings()) {
-		enemy_army += !sighting.Is_Building() && sighting.Is_Armed() ? sighting.Worth() : 0;
-	}
+	int const enemy_army = Known_Army_Worth(knowledge);
 	int const reserve_worth = Worth_Of(soldiers);
 	int const guard = is_last_stand || enemy_army == 0 ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
 	int most = reserve_worth * (100 - guard) / 100;
