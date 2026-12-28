@@ -267,6 +267,12 @@ With [`TeamRetaliate=yes`](/keys/teamretaliate/) in `[General]`, an Ares key, a 
 
 [`Suicide=yes`](/keys/suicide/#scope-teamtype) switches the whole response off.
 
+### The Improved Computer AI
+
+With the [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-option), a team of a computer player answers a [flyer](/systems/ai-base-building/#the-computer-ai-option) differently, unless it is a `Suicide=yes` team. The flyer makes no team reform or take it as a target. Each member that can shoot the flyer from where it stands, with a projectile of [`AA=yes`](/keys/aa/), does so, whichever member was hit. A member that already has an armed target in reach keeps that one, and aircraft in the team stay out of it.
+
+The others go on with the script. In a team that is under way, the member that was hit does not follow a flyer that is out of its reach; with Classic it leaves the team's way to chase it.
+
 ## Leaving the map
 
 A team carries a mark recording that it has left the map. [Leaves map (team)](/mapping/events/tevent-leaves-map/) requires both that mark and an empty team. The two steps that delete an empty team, steps 2 and 7, spring the event before deleting it.

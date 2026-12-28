@@ -84,6 +84,7 @@
 #include "airctype.h"
 #include "aitrig.h"
 #include "anim.h"
+#include "autotest.h"
 #include "building.h"
 #include "cell.h"
 #include "crc.h"
@@ -1725,6 +1726,27 @@ void TeamClass::Calc_Center(AbstractClass *& center, AbstractClass *& close_memb
  *=============================================================================================*/
 void TeamClass::Took_Damage(FootClass * , ResultType result, TechnoClass * source)
 {
+	// Members of the Improved Computer AI that can shoot a flyer from where they are do so. The team goes on.
+	if (source != NULL && result != RESULT_NONE && !Class->IsSuicide && House->Is_Improved_AI() && source->TClass->Is_Flyer() && !House->Is_Ally(source)) {
+		for (FootClass * unit = Member; unit != NULL; unit = unit->Member) {
+			if (unit->TarCom == source || !_Is_It_Playing(unit) || !unit->Is_Weapon_Equipped() || unit->TClass->Is_Flyer()) {
+				continue;
+			}
+			// One that already fights an armed object in its reach keeps to it.
+			TechnoClass const * const current = dynamic_cast<TechnoClass const *>(unit->TarCom);
+			if (current != NULL && current->Is_Weapon_Equipped() && unit->Is_Close_Enough(unit->TarCom, unit->What_Weapon_Should_I_Use(unit->TarCom))) {
+				continue;
+			}
+			int const slot = unit->What_Weapon_Should_I_Use(source);
+			FireErrorType const fire = unit->Can_Fire(source, slot);
+			if (unit->Has_Anti_Air_Weapon(slot) && fire != FIRE_ILLEGAL && fire != FIRE_CANT && fire != FIRE_RANGE && unit->Is_Close_Enough(source, slot)) {
+				unit->Override_Mission(MISSION_ATTACK, source, NULL);
+				AUTOTEST_LOG("aiteamfires %s at %s frame %d\n", unit->TClass->Name(), source->TClass->Name(), Frame);
+			}
+		}
+		return;
+	}
+
 	if ((source != NULL) && (result != RESULT_NONE) && (!Class->IsSuicide)) {
 		if (!IsMoving) {
 

@@ -1006,6 +1006,7 @@ class TechnoClass :	public RadioClass,
 		*/
 		double Area_Modify(Cell const & cell) const;
 		void Base_Is_Attacked(TechnoClass const * enemy);
+		bool Has_Anti_Air_Weapon(int slot) const;
 		void Kill_Cargo(TechnoClass * source);
 		bool Abduct(AbstractClass * target, WeaponTypeClass const * weapon);
 		bool Can_Fit_Passenger(ObjectClass const * passenger) const;

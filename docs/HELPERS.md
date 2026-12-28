@@ -535,6 +535,7 @@ a default and returns it when the section or entry is missing.
 | `InfantryTypeClass::Sequence_From_Name(name)` | `infatype.h` | The infantry sequence (`DoType`) with an art sequence name such as `Walk`, or `DO_NOTHING`. |
 | `TechnoClass::FLH_Coord(flh, on_turret)` | `techno.h` | The world point at a forward, lateral, height offset from an object as drawn, turned with its turret too when asked. `Turret_Coord` adds the weapon mounting and burst side to it. |
 | `TechnoClass::Targeting_Armor(warhead)` | `techno.h` | The armor a warhead meets when aimed at an object: an active Phobos shield's, else the type's. Use it in targeting tests, not for damage. |
+| `TechnoClass::Has_Anti_Air_Weapon(slot)` | `techno.h` | Whether the weapon in a slot fires projectiles that hit flyers (`AA=yes`). Pair it with `What_Weapon_Should_I_Use`. |
 | `TechnoClass::Detonate_Weapon_On_Self(weapon, damage)` | `techno.h` | Sets off a weapon's projectile at the object's centre with the object as firer, as a death weapon or a shield's break weapon goes off. |
 | `BulletClass::Detonate_Lone_Warhead(coord, target, warhead, damage, full, bright)` | `bullet.h` | Sets off a warhead alone for a projectile's firer: a full detonation bursts an Invisible projectile, otherwise it deals blast damage only. Extra warheads and Crit.Warhead use it. |
 | `Detonate_Warhead_At(coord, target, warhead, damage, firer, house, full, bright, projectile)` | `bullet.h` | The same for any firer and house, with no projectile needed; the firer may be null. |

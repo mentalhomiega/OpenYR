@@ -8806,7 +8806,9 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 						if (House->Is_Human_Player()) {
 							retaliate = ((double)(int)Distance(target->Center_Coord()) <= ((double)TClass->SightRange + 0.5) * CELL_LEPTON);
 						} else {
-							retaliate = true;
+							// A team of the Improved Computer AI that is under way does not follow a flyer that is out of its reach.
+							FootClass const * const member = As_FootClass();
+							retaliate = !(member != NULL && member->Team != NULL && member->Team->IsMoving && House->Is_Improved_AI() && target == source && source->TClass->Is_Flyer());
 						}
 					}
 					if (retaliate) {
@@ -11505,6 +11507,16 @@ bool TechnoClass::Is_In_Same_Zone(Coord const & coord) const
 }
 
 
+/// <summary>
+/// Tells whether the weapon in a slot of this object fires projectiles that hit flyers.
+/// </summary>
+bool TechnoClass::Has_Anti_Air_Weapon(int slot) const
+{
+	WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(slot)->Weapon;
+	return(weapon != NULL && weapon->Bullet != NULL && weapon->Bullet->IsAntiAircraft);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::Base_Is_Attacked -- Handle panic response to base being attacked.              *
  *                                                                                             *
@@ -11543,10 +11555,11 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		return;
 	}
 
+	bool const improved = House->Is_Improved_AI();
+
 	int desired = enemy->Risk() * Rule->ComputerBaseDefenseResponse;
 
 	// The Improved Computer AI also answers aircraft. One with no ThreatPosed, as the Siege Chopper, still gets an answer.
-	bool const improved = House->Is_Improved_AI();
 	bool const flyer = improved && enemy->TClass->Is_Flyer();
 	if (flyer) {
 		desired = std::max(enemy->Risk(), 1) * Rule->ComputerBaseDefenseResponse;
@@ -11618,11 +11631,8 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 		if (foot->Can_Fire((AbstractClass *)enemy, slot) == FIRE_ILLEGAL) {
 			return;
 		}
-		if (flyer) {
-			WeaponTypeClass const * weapon = foot->Get_Class_Weapon_Data(slot)->Weapon;
-			if (weapon == NULL || weapon->Bullet == NULL || !weapon->Bullet->IsAntiAircraft) {
-				return;
-			}
+		if (flyer && !foot->Has_Anti_Air_Weapon(slot)) {
+			return;
 		}
 
 		/*
