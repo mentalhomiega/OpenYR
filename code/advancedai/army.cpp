@@ -544,13 +544,10 @@ void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garri
 			posts.push_back(&building);
 		}
 	}
-	auto const yards_end = std::stable_partition(posts.begin(), posts.end(), [](BuildingClass const * post) { return(post->Class->ToBuild == RTTI_BUILDINGTYPE); });
+	std::stable_partition(posts.begin(), posts.end(), [](BuildingClass const * post) { return(post->Class->ToBuild == RTTI_BUILDINGTYPE); });
 	if (posts.empty()) {
 		return;
 	}
-	// Two at each yard.
-	std::vector<BuildingClass const *> const yards(posts.begin(), yards_end);
-	posts.insert(posts.begin(), yards.begin(), yards.end());
 	for (std::size_t index = 0; index < garrison.size(); index++) {
 		FootClass & soldier = *garrison[index];
 		Cell const post = posts[index % posts.size()]->Get_Cell();
@@ -568,7 +565,6 @@ void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garri
 ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers)
 {
 	constexpr int CATCHERS = 4;
-	constexpr int CATCHERS_MOST = 14;
 	constexpr int HELP_REACH = 25;
 
 	std::vector<TechnoClass *> intruders;
@@ -583,39 +579,20 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 	SoldiersType free = soldiers;
 	for (TechnoClass * intruder : intruders) {
 		// Those who are after one already stay on it.
-		int sent = 0;
-		int worth = 0;
-		auto const count_in = [&](FootClass const & soldier) {
-			sent++;
-			worth += soldier.TClass->Raw_Cost();
-		};
-		std::erase_if(free, [&](FootClass const * soldier) {
-			if (soldier->TarCom == intruder) {
-				count_in(*soldier);
-			}
-			return(soldier->TarCom == intruder);
-		});
-		// A transport has armor, and must be stopped before it lets out those inside.
-		bool has_new = false;
-		int const needed = intruder->TClass->Max_Passengers() > 0 ? 3 * intruder->TClass->Raw_Cost() : 0;
+		int sent = static_cast<int>(std::erase_if(free, [&](FootClass const * soldier) { return(soldier->TarCom == intruder); }));
 		Cell const place = intruder->Get_Cell();
 		std::stable_sort(free.begin(), free.end(), [&](FootClass const * left, FootClass const * right) {
 			return(Cells_Between(left->Get_Cell(), place) < Cells_Between(right->Get_Cell(), place));
 		});
 		std::erase_if(free, [&](FootClass * soldier) {
 			bool const is_after_another = std::find(intruders.begin(), intruders.end(), soldier->TarCom) != intruders.end();
-			bool const are_enough = sent >= CATCHERS_MOST || (sent >= CATCHERS && worth >= needed);
-			if (are_enough || is_after_another || Cells_Between(soldier->Get_Cell(), place) > HELP_REACH || AdvancedAIRoles::Damage_Rate(*soldier->TClass, *intruder->TClass) <= 0) {
+			if (sent >= CATCHERS || is_after_another || Cells_Between(soldier->Get_Cell(), place) > HELP_REACH || AdvancedAIRoles::Damage_Rate(*soldier->TClass, *intruder->TClass) <= 0) {
 				return(false);
 			}
 			Attack(*soldier, *intruder);
-			count_in(*soldier);
-			has_new = true;
+			sent++;
 			return(true);
 		});
-		if (has_new && needed > 0) {
-			AUTOTEST_LOG("aireason %s has %d soldiers worth %d after %s, frame %d\n", house.Class->Name(), sent, worth, intruder->TClass->Name(), Frame);
-		}
 	}
 	return(free);
 }
