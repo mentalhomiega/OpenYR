@@ -11,6 +11,8 @@
 #include "coord.h"
 #include "sun.h"
 
+#include <vector>
+
 class HouseClass;
 
 
@@ -91,6 +93,10 @@ class BeaconManagerClass
 
 		// Removes every beacon. A new scenario starts with none.
 		void Clear(void);
+
+		// Every beacon there is, and putting them back in place of those there are, without a word or a sound. None is selected then.
+		std::vector<BeaconClass> Copy(void) const;
+		void Put_Back(std::vector<BeaconClass> const & beacons);
 
 	private:
 		BeaconClass * Slots[MAX_MATCH_HOUSES][BEACONS_PER_HOUSE];

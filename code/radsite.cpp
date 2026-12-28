@@ -255,3 +255,22 @@ void RadSiteClass::Serialize_All(SaveStreamClass & stream)
 		Sites[index]->Serialize(stream);
 	}
 }
+
+
+std::vector<std::pair<int, int>> RadSiteClass::Copy_Timers(void)
+{
+	std::vector<std::pair<int, int>> timers;
+	for (int index = 0; index < Sites.Count(); index++) {
+		timers.emplace_back(Sites[index]->LevelTimer, Sites[index]->LightTimer);
+	}
+	return(timers);
+}
+
+
+void RadSiteClass::Put_Back_Timers(std::vector<std::pair<int, int>> const & timers)
+{
+	for (int index = 0; index < Sites.Count() && index < (int)timers.size(); index++) {
+		Sites[index]->LevelTimer = timers[index].first;
+		Sites[index]->LightTimer = timers[index].second;
+	}
+}

@@ -66,6 +66,7 @@ enum HudElementId : int
 	HUD_WATCH_CARD,
 	HUD_WATCH_OUT,
 	HUD_WATCH_SKIP,
+	HUD_WATCH_TIMELINE,
 	HUD_ELEMENT_COUNT
 };
 
@@ -125,7 +126,8 @@ enum class HudMeasure : unsigned char
 	WATCH_VALUES_HEIGHT,
 	WATCH_CARD_HEIGHT,
 	WATCH_OUT_HEIGHT,	// The notice for a player who is out of the match.
-	WATCH_SKIP_WIDTH	// The buttons that skip ahead in a replay, as many as find room.
+	WATCH_SKIP_WIDTH,	// The buttons that skip in a replay, as many as find room.
+	WATCH_TIMELINE_WIDTH
 };
 
 
@@ -157,6 +159,7 @@ enum class HudTip : unsigned char
 	NONE,			// The element has no tooltips.
 	LEFT_OF_PANEL,	// On the map left of the build panel, level with the pointer.
 	ABOVE_ELEMENT,	// Just above the element, centred on the pointer.
+	ABOVE_HOVER_TEXT,	// The same, one height of the element further up: clear of the text it shows over the pointer.
 	UNDER_POINTER	// Under the pointer, or above it near the bottom of its area.
 };
 
@@ -261,6 +264,7 @@ struct HudWatchInput
 	int CardHeight = 0;
 	int OutHeight = 0;
 	int SkipWidth = 0;
+	int TimelineWidth = 0;
 	int TextTop = 0;		// How far the messages and counts at the top left move down, at the HUD size in force.
 };
 

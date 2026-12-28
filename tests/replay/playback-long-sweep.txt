@@ -1,0 +1,32 @@
+; Goes back once to every snapshot of Replays/replay-long.rep (record-long.txt) and plays on past the next one, so each state a snapshot holds is shown to go on as the match did.
+; Expected: a "REPLAY jump ... to the snapshot of frame" line for each step, no "REPLAY mismatch" and no "match starts again" line, and exit 0. The last line says MISMATCH with 0 mismatches,
+; because the run stops before the recorded end.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-long-sweep.txt -Build agent125 -Map XMP22S8.MAP -Uncapped -Seconds 900 -Filter "REPLAY|Exception"
+0 playreplay replay-long.rep
+0 detaillog 0
+2710 replayskip to 0:00
+5410 replayskip to 1:00
+8110 replayskip to 2:00
+10810 replayskip to 3:00
+13510 replayskip to 4:00
+16210 replayskip to 5:00
+18910 replayskip to 6:00
+21610 replayskip to 7:00
+24310 replayskip to 8:00
+27010 replayskip to 9:00
+29710 replayskip to 10:00
+32410 replayskip to 11:00
+35110 replayskip to 12:00
+37810 replayskip to 13:00
+40510 replayskip to 14:00
+43210 replayskip to 15:00
+45910 replayskip to 16:00
+48610 replayskip to 17:00
+51310 replayskip to 18:00
+54010 replayskip to 19:00
+56710 replayskip to 20:00
+59410 replayskip to 21:00
+62110 replayskip to 22:00
+64810 replayskip to 23:00
+67510 replayskip to 24:00
+67510 quit

@@ -782,6 +782,7 @@ int HudLayoutClass::Measured(HudMeasure measure) const
 		case HudMeasure::WATCH_CARD_HEIGHT: return(Input.Watch.CardHeight);
 		case HudMeasure::WATCH_OUT_HEIGHT: return(Input.Watch.OutHeight);
 		case HudMeasure::WATCH_SKIP_WIDTH: return(Input.Watch.SkipWidth);
+		case HudMeasure::WATCH_TIMELINE_WIDTH: return(Input.Watch.TimelineWidth);
 		default: break;
 	}
 	if (measure == HudMeasure::COMMAND_BAR_WIDTH) {

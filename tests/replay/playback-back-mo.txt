@@ -1,0 +1,11 @@
+; Goes back in Replays/replay-mo.rep (record-mo.txt), eight minutes of eight computer players in Mental Omega.
+; Expected: a "REPLAY jump ... to the snapshot" line for each step back and "REPLAY result: MATCH" with 722 hashes, as many as without the steps back.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-back-mo.txt -Build agent125 -Mods MentalOmega -Map XMP22S8.MAP -Uncapped -Seconds 900 -Filter "REPLAY|AUTOTEST replayskip|Exception"
+0 playreplay replay-mo.rep
+0 detaillog 0
+100 replayskip to 4:30
+12150 replayskip -60
+14000 replayskip to 7:30
+20250 replayskip to 5:10
+13950 replayskip to 0:40
+1800 replayskip 3600

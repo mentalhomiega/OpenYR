@@ -1,0 +1,15 @@
+; Goes back in Replays/replay-long.rep (record-long.txt), 26 minutes of eight computer players, and so measures what a snapshot costs and how long a jump back takes.
+; Expected: about 26 "REPLAY snapshot" lines with their time and memory, a "REPLAY jump" and a "REPLAY skip done" line for each step back, no snapshot of the same
+; frame twice, and "REPLAY result: MATCH" with as many hashes as playback-long-skip.txt.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-long-back.txt -Build agent125 -Map XMP22S8.MAP -Seconds 3600 -Width 1920 -Height 1080 -Filter "REPLAY|AUTOTEST replayskip|Exception"
+0 playreplay replay-long.rep
+0 detaillog 0
+100 replayskip to 5
+13500 replayskip -60
+13501 replayskip to 20
+54000 replayskip -60
+54001 replayskip to 3
+54002 replayskip to 25:30
+68850 replayskip -60
+68851 replayskip to 0
+0 replayskip 3600

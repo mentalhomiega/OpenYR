@@ -465,6 +465,121 @@
 	margin-right: 4em;
 }
 
+/* The timeline of a replay: a thin line as far as the match has run, a thick one as far as it is played, a white marker there, a
+   hollow one where a skip goes, and a notch above the line for each moment the recording names. */
+#watch-timeline
+{
+	display: flex;
+}
+
+.timeline-side
+{
+	position: relative;
+	flex: 0 0 auto;
+	height: 100%;
+}
+
+#timeline-track
+{
+	position: relative;
+	flex: 1 1 0;
+	height: 100%;
+}
+
+#timeline-grab
+{
+	position: absolute;
+	left: -4em;
+	right: -4em;
+	top: 0;
+	bottom: 0;
+	cursor: pointer;
+}
+
+#timeline-well,
+#timeline-far,
+#timeline-done,
+#timeline-marker,
+#timeline-goal,
+.timeline-mark
+{
+	position: absolute;
+	display: block;
+	pointer-events: none;
+}
+
+#timeline-well
+{
+	left: 0;
+	right: 0;
+	top: 9em;
+	height: 8em;
+	background-color: #000000;
+}
+
+#timeline-far
+{
+	left: 0;
+	top: 12em;
+	height: 2em;
+	background-color: #9aa2ac;
+}
+
+#timeline-done
+{
+	left: 0;
+	top: 10em;
+	height: 6em;
+	background-color: #d0d6de;
+}
+
+#timeline-marker,
+#timeline-goal
+{
+	top: 4em;
+	width: 6em;
+	height: 18em;
+	margin-left: -3em;
+	box-sizing: border-box;
+	border-width: 1em;
+	border-color: #000000;
+	background-color: #ffffff;
+}
+
+#timeline-goal
+{
+	border-color: #ffffff;
+	background-color: #000000;
+}
+
+.timeline-mark
+{
+	top: 3em;
+	width: 4em;
+	height: 6em;
+	margin-left: -2em;
+	background-color: #ffffff;
+}
+
+/* The box stands over the moment, whatever its width: the text is centred in a room far wider than it. */
+#timeline-tip
+{
+	position: absolute;
+	display: block;
+	bottom: 30em;
+	width: 300em;
+	margin-left: -150em;
+	text-align: center;
+	pointer-events: none;
+}
+
+#timeline-tip .t
+{
+	display: inline-block;
+	padding: 0.2em 0.5em;
+	background-color: #000000d0;
+}
+
 /* The replay label stands right of the clock, so that a wide table under the top row never meets it. */
 #watch-replay
 {

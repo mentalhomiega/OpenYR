@@ -13,6 +13,7 @@
 
 #include <lzo/lzo1x.h>
 
+#include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <new>
@@ -353,11 +354,9 @@ SaveFileClass::ResultType SaveFileClass::Parse_Fields(unsigned char const * tabl
 }
 
 
-// The file lands under its final name only once every byte is on disk, so a save
-// interrupted at any point leaves the previous file untouched.
-SaveFileClass::ResultType SaveFileClass::Write(char const * path) const
+SaveFileClass::ResultType SaveFileClass::Pack(std::vector<unsigned char> & image) const
 {
-	if (path == nullptr) return(RESULT_WRITE_FAILED);
+	image.clear();
 
 	// The reader's limits bind the writer too, so a save this build writes is one it reads,
 	// and one it cannot write leaves the file on disk alone.
@@ -370,8 +369,7 @@ SaveFileClass::ResultType SaveFileClass::Write(char const * path) const
 	Serialize_Fields(table);
 	if (table.size() > MAX_TABLE_LENGTH) return(RESULT_TOO_LARGE);
 
-	// The compressed block is kept only when it is smaller than the content; otherwise
-	// the content is written where it already sits, rather than copied to be written.
+	// The compressed block is kept only when it is smaller than the content.
 	std::vector<unsigned char> compressed;
 	unsigned char const * payload = Content.data();
 	std::uint32_t payload_length = (std::uint32_t)Content.size();
@@ -407,15 +405,31 @@ SaveFileClass::ResultType SaveFileClass::Write(char const * path) const
 	// The header checksum covers everything before itself, so it is filled in last.
 	Put_U32(header + 28, Header_CRC(header, table.data(), (std::uint32_t)table.size()));
 
+	if (!Reserve(image, HEADER_SIZE + table.size() + payload_length)) return(RESULT_NO_MEMORY);
+	memcpy(image.data(), header, HEADER_SIZE);
+	std::copy(table.begin(), table.end(), image.begin() + HEADER_SIZE);
+	std::copy(payload, payload + payload_length, image.begin() + HEADER_SIZE + table.size());
+	return(RESULT_OK);
+}
+
+
+// The file lands under its final name only once every byte is on disk, so a save
+// interrupted at any point leaves the previous file untouched.
+SaveFileClass::ResultType SaveFileClass::Write(char const * path) const
+{
+	if (path == nullptr) return(RESULT_WRITE_FAILED);
+
+	std::vector<unsigned char> image;
+	ResultType const result = Pack(image);
+	if (result != RESULT_OK) return(result);
+
 	std::string const temporary = std::string(path) + ".tmp";
 
 	HANDLE const file = CreateFileA(temporary.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
 		FILE_ATTRIBUTE_NORMAL, nullptr);
 	if (file == INVALID_HANDLE_VALUE) return(RESULT_WRITE_FAILED);
 
-	bool ok = Write_Range(file, header, HEADER_SIZE);
-	if (ok && !table.empty()) ok = Write_Range(file, table.data(), (std::uint32_t)table.size());
-	if (ok && payload_length > 0) ok = Write_Range(file, payload, payload_length);
+	bool ok = Write_Range(file, image.data(), (std::uint32_t)image.size());
 	if (ok) ok = (FlushFileBuffers(file) != FALSE);
 	if (!CloseHandle(file)) ok = false;
 
@@ -462,7 +476,20 @@ SaveFileClass::ResultType SaveFileClass::Read(char const * path)
 		}
 	}
 	CloseHandle(file);
+
+	return(result == RESULT_OK ? Unpack(image) : result);
+}
+
+
+SaveFileClass::ResultType SaveFileClass::Unpack(std::vector<unsigned char> const & image)
+{
+	Fields.clear();
+	Content.clear();
+
+	HeaderType header;
+	ResultType result = Parse_Header(image.data(), (std::uint32_t)image.size(), header);
 	if (result != RESULT_OK) return(result);
+	if (image.size() != header.ContentOffset + header.StoredLength) return(RESULT_CORRUPT);
 
 	if (Header_CRC(image.data(), image.data() + HEADER_SIZE, header.TableLength) != header.HeaderCRC) {
 		return(RESULT_CORRUPT);

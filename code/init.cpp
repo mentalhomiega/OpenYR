@@ -333,8 +333,6 @@ static TitleMenuType ReopenMenu = TITLE_MENU_MAIN;
 static void Init_Threads(void);
 void Version_Dialog(void);
 
-void Init_Random(void);
-
 #define ATTRACT_MODE_TIMEOUT	TIMER_MINUTE		// timeout for attract mode
 
 bool Load_Recording_Values(CCFileClass & file);
@@ -6733,6 +6731,28 @@ class ReplayFastCommandClass : public CommandClass
 };
 
 
+class ReplayBackOneCommandClass : public CommandClass
+{
+	public:
+		virtual char const * Get_Unique_Name(void) const {
+			return("ReplayBackOne");
+		}
+		virtual char const * Get_Display_Name(void) const {
+			return("Back 1 minute");
+		}
+		virtual char const * Get_Category(void) const {
+			return(Fetch_String((TXT_INTERFACE)));
+		}
+		virtual char const * Get_Description(void) const {
+			return("Goes back 1 minute in a replay, or takes 1 minute off a skip that runs. It does nothing in any other game.");
+		}
+
+		virtual void Execute(void) const {
+			Watch_Hud_Press_Skip(WatchSkip::BACK);
+		}
+};
+
+
 class ReplaySkipOneCommandClass : public CommandClass
 {
 	public:
@@ -6790,7 +6810,7 @@ class ReplayGoToCommandClass : public CommandClass
 			return(Fetch_String((TXT_INTERFACE)));
 		}
 		virtual char const * Get_Description(void) const {
-			return("Asks for a time of the match and skips ahead to it in a replay. While a skip runs it cancels the skip. It does nothing in any other game.");
+			return("Asks for a time of the match and goes to it in a replay. While a skip runs it cancels the skip. It does nothing in any other game.");
 		}
 
 		virtual void Execute(void) const {
@@ -7952,6 +7972,7 @@ static void Init_Commands(void)
 
 	AllCommands.Add(new ReplayPauseCommandClass);
 	AllCommands.Add(new ReplayFastCommandClass);
+	AllCommands.Add(new ReplayBackOneCommandClass);
 	AllCommands.Add(new ReplaySkipOneCommandClass);
 	AllCommands.Add(new ReplaySkipFiveCommandClass);
 	AllCommands.Add(new ReplayGoToCommandClass);

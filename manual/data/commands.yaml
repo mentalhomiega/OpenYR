@@ -2411,6 +2411,22 @@ registered_commands:
     source: code/init.cpp
     class: ReplayFastCommandClass
     guard: null
+- id: ReplayBackOne
+  route_id: replaybackone
+  kind: registered
+  title: Back 1 minute
+  description: Goes back 1 minute in a replay, or takes 1 minute off a skip that runs. It does nothing
+    in any other game.
+  category: Interface
+  audience: player
+  availability:
+    builds:
+    - release
+    - debug
+  _provenance:
+    source: code/init.cpp
+    class: ReplayBackOneCommandClass
+    guard: null
 - id: ReplaySkipOne
   route_id: replayskipone
   kind: registered
@@ -2447,7 +2463,7 @@ registered_commands:
   route_id: replaygoto
   kind: registered
   title: Go to time
-  description: Asks for a time of the match and skips ahead to it in a replay. While a skip runs it cancels
+  description: Asks for a time of the match and goes to it in a replay. While a skip runs it cancels
     the skip. It does nothing in any other game.
   category: Interface
   audience: player

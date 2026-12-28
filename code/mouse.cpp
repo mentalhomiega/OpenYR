@@ -518,6 +518,11 @@ bool MouseClass::Load(SaveStreamClass & stream)
 			if (cell == nullptr) {
 				return(false);
 			}
+			// The save holds the passability of a cell with its zone, which copies it each time it changes.
+			int const slot = Cell_Zone_Slot(cell->CellID);
+			if (slot >= 0 && slot < CellZoneCount) {
+				cell->Passability = (PassabilityType)CellZones[slot].Passability;
+			}
 			// The cell put itself into the map's array as it finished loading, and the map
 			// is what deletes it from here on.
 			cell.release();

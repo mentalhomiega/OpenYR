@@ -12,6 +12,9 @@
 #include "coord.h"
 #include "vector.h"
 
+#include <utility>
+#include <vector>
+
 class LightSourceClass;
 class SaveStreamClass;
 
@@ -29,6 +32,10 @@ class RadSiteClass
 		static void Update_All(void);
 		static void Clear_All(void);
 		static void Serialize_All(SaveStreamClass & stream);
+
+		// The frames until the radiation and the light of each site fade next, which a load of a saved game starts anew.
+		static std::vector<std::pair<int, int>> Copy_Timers(void);
+		static void Put_Back_Timers(std::vector<std::pair<int, int>> const & timers);
 		static void Detach_All(void const * target);
 
 		void Serialize(SaveStreamClass & stream);

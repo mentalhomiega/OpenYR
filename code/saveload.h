@@ -66,6 +66,10 @@ bool Save_Game(const char *file_name, char const * descr);
 bool Build_Save_File(SaveFileClass & file, char const * descr);
 bool Write_Save_File(SaveFileClass const & file, std::string const & path);
 bool Load_Game(const char *file_name);
+
+// Puts the game the file object holds in place of the running one, without a word to the player. False when it cannot; then
+// Load_Left_Game_Unplayable says whether the running game is gone.
+bool Restore_Save_File(SaveFileClass & file);
 bool Load_Left_Game_Unplayable(void);
 void Load_Forget_Unplayable(void);
 bool Dump_Game_State(char const * path);

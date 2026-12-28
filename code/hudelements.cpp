@@ -400,9 +400,15 @@ constexpr HudElementType Elements[] = {
 		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
 	},
 	{
-		// The buttons of a replay that skip ahead, left of the match clock.
+		// The buttons of a replay that skip, left of the match clock.
 		.Id = HUD_WATCH_SKIP, .Name = "watch-skip", .Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_WATCH_CLOCK, START, END, -WATCH_GAP, Measured(HudMeasure::WATCH_SKIP_WIDTH)), At(HUD_WATCH_CLOCK, START, START, 0, Fixed(WATCH_BAR_HEIGHT))),
+		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
+	},
+	{
+		// The timeline of a replay, between the bottom corners, where the card of the selection stands in the right one.
+		.Id = HUD_WATCH_TIMELINE, .Name = "watch-timeline", .Kind = HudKind::DOCUMENT,
+		.Modern = Laid_Out(At(HUD_SCREEN, CENTER, CENTER, 0, Measured(HudMeasure::WATCH_TIMELINE_WIDTH)), At(HUD_SCREEN, END, END, -HUD_MARGIN, Fixed(WATCH_BAR_HEIGHT)), HudTip::ABOVE_HOVER_TEXT),
 		.FollowsHudScale = true, .Layer = LAYER_PANEL, .TakesClicks = true, .Audience = HudAudience::SPECTATOR,
 	},
 };

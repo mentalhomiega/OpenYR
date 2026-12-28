@@ -1297,3 +1297,83 @@ void Forget_Object_Holders(void)
 	SortedHolders = 0;
 	ObjectHolderChanges++;
 }
+
+
+static ObjectOrder::KeyType Order_Key(AbstractClass const * object)
+{
+	return(ObjectOrder::KeyType((int)object->RTTI, object->AbstractClass::Fetch_ID()));
+}
+
+
+// Calls the function with each list of objects of several kinds.
+template<class Function>
+static void For_Each_Mixed_List(Function function)
+{
+	function(Objects);
+	function(Technos);
+	function(Feet);
+	for (DynamicVectorClass<AbstractClass *> * tracker : {&ObjectPtrTracker, &TagPtrTracker, &TriggerPtrTracker, &AnimPtrTracker,
+		&FactoryPtrTracker, &TeamPtrTracker, &HousePtrTracker}) {
+		function(*tracker);
+	}
+}
+
+
+ObjectOrder Object_Order_Copy(void)
+{
+	ObjectOrder order;
+	For_Each_Mixed_List([&order](auto const & list) {
+		std::vector<ObjectOrder::KeyType> & keys = order.Lists.emplace_back();
+		for (int index = 0; index < list.Count(); index++) {
+			keys.push_back(Order_Key(list[index]));
+		}
+	});
+	return(order);
+}
+
+
+// Entries of one key keep the order they have, and those the order does not name come last.
+template<class T>
+static void Put_In_Order(DynamicVectorClass<T *> & list, std::vector<ObjectOrder::KeyType> const & order)
+{
+	std::map<ObjectOrder::KeyType, std::vector<int>> places;
+	for (int place = (int)order.size() - 1; place >= 0; place--) {
+		places[order[place]].push_back(place);
+	}
+	std::vector<std::pair<int, T *>> entries;
+	for (int index = 0; index < list.Count(); index++) {
+		std::vector<int> & free = places[Order_Key(list[index])];
+		entries.emplace_back(free.empty() ? (int)order.size() : free.back(), list[index]);
+		if (!free.empty()) {
+			free.pop_back();
+		}
+	}
+	std::stable_sort(entries.begin(), entries.end(), [](auto const & left, auto const & right) {return(left.first < right.first);});
+	for (int index = 0; index < list.Count(); index++) {
+		list[index] = entries[index].second;
+	}
+}
+
+
+void Object_Order_Put_Back(ObjectOrder const & order)
+{
+	std::size_t place = 0;
+	For_Each_Mixed_List([&order, &place](auto & list) {
+		Put_In_Order(list, order.Lists[place++]);
+	});
+
+	ObjectHolderRtti.assign(ObjectPtrTracker.Count(), RTTI_NONE);
+	ObjectHolderOrders.clear();
+	FewObjectHolders.clear();
+	SortedHolders = 0;
+	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+		ObjectPtrTracker[index]->HolderOrder = 0;
+	}
+	for (int index = 0; index < ObjectPtrTracker.Count(); index++) {
+		ObjectHolderOrders.push_back(++LastHolderOrder);
+		if (ObjectPtrTracker[index]->HolderOrder == 0) {
+			ObjectPtrTracker[index]->HolderOrder = LastHolderOrder;
+		}
+	}
+	ObjectHolderChanges++;
+}

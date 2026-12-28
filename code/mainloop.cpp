@@ -606,7 +606,7 @@ bool Main_Loop(void)
 
 	if (!GameActive) {return(!GameActive);}
 
-	if (PlayerWins || PlayerLoses) {
+	if ((PlayerWins || PlayerLoses) && !Replay_Is_Held_At_End()) {
 		if (UIShell.Screen_Shown()) {
 			return(true);
 		}
@@ -800,7 +800,7 @@ bool Main_Loop(void)
 		} else if (!Scen->IsInputLocked) {
 			Lock_Scenario_Input();
 		}
-	} else if (PlayerWins || PlayerLoses || PlayerRestarts || PlayerAborts) {
+	} else if (((PlayerWins || PlayerLoses) && !Replay_Is_Held_At_End()) || PlayerRestarts || PlayerAborts) {
 		if (PlayerWins || PlayerLoses) {
 			if (UIShell.Screen_Shown()) {
 				BEnd(BENCH_GAME_FRAME);

@@ -37,6 +37,20 @@
 	</div>
 	<div id="watch-clock" class="box" data-style-left="clock.left" data-style-top="clock.top" data-style-width="clock.width" data-style-height="clock.height"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div><div class="face-glow"></div></div><div class="t middle big">{{time}}</div></div>
 	<div id="watch-skip" class="box" data-style-left="skip.left" data-style-top="skip.top" data-style-width="skip.width" data-style-height="skip.height"><div class="skip takes button" data-for="entry : skip_list" data-event-click="queue('skip', entry.value)"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div><div class="face-glow"></div></div><div class="t middle">{{entry.label}}</div></div></div>
+	<div id="watch-timeline" class="box" data-if="timeline_on" data-style-left="timeline.left" data-style-top="timeline.top" data-style-width="timeline.width" data-style-height="timeline.height"><div class="face" data-style-font-size="line"><div class="face-fill" data-style-image-color="face"></div><div class="face-line" data-style-image-color="border"></div></div>
+		<div class="timeline-side" data-style-width="timeline_side"><div class="t middle">{{time}}</div></div>
+		<div id="timeline-track">
+			<div id="timeline-well"></div>
+			<div id="timeline-far" data-style-width="timeline_far"></div>
+			<div id="timeline-done" data-style-width="timeline_at"></div>
+			<div class="timeline-mark" data-for="mark : timeline_marks" data-style-left="mark.label"></div>
+			<div id="timeline-goal" data-if="timeline_goal != ''" data-style-left="timeline_goal"></div>
+			<div id="timeline-marker" data-style-left="timeline_at"></div>
+			<div id="timeline-grab" class="takes"></div>
+			<div id="timeline-tip" data-if="timeline_tip != ''" data-style-left="timeline_tip_left"><div class="t">{{timeline_tip}}</div></div>
+		</div>
+		<div class="timeline-side" data-style-width="timeline_side"><div class="t middle">{{timeline_end}}</div></div>
+	</div>
 	<div id="watch-replay" class="box" data-if="replay != ''" data-style-left="replay_left" data-style-top="clock.top" data-style-height="clock.height"><div class="t">{{replay}}</div></div>
 	<div id="watch-panel" class="box" data-style-left="panel.left" data-style-top="panel.top" data-style-width="panel.width" data-style-height="panel.height"><div class="frame chrome" data-style-font-size="line"><div class="chrome-fill" data-style-image-color="fill"></div><div class="chrome-edge" data-style-image-color="border"></div></div></div>
 	<div id="watch-bezel" class="box" data-style-left="radar.left" data-style-top="radar.top" data-style-width="radar.width" data-style-height="radar.height"><div class="edge" data-style-border-color="border" data-style-font-size="line"></div></div>

@@ -4557,8 +4557,7 @@ void CellClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Tag);
 	stream.Serialize(Overlay);
 	stream.Serialize(Smudge);
-	// Passability -- no save has ever carried it either; derived from the terrain and whatever is
-	// standing here.
+	// Passability -- the load of the map takes it from the cell's zone.
 	stream.Serialize(Owner);
 	stream.Serialize(InfType);
 	stream.Serialize(BridgeInfType);

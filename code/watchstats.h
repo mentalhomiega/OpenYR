@@ -15,6 +15,7 @@
 #include "houseset.h"
 #include "watchtable.h"
 
+#include <any>
 #include <string>
 #include <vector>
 
@@ -41,6 +42,10 @@ void Watch_Stats_Update(bool now = false);
 
 // Forgets every figure, before the houses are deleted.
 void Watch_Stats_Reset(void);
+
+// The counts behind the figures, which a saved game does not hold, and putting them back.
+std::any Watch_Stats_Copy(void);
+void Watch_Stats_Put_Back(std::any const & counts);
 
 // The match clock in seconds. It follows the frames in a skirmish and in a replay, so a replay played fast or paused shows the
 // time of the match, and the time played in a network game.

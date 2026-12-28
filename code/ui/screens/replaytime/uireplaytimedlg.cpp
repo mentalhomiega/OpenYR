@@ -40,7 +40,7 @@ std::string Go_To(std::string const & text)
 
 void UI_Replay_Time_Dialog(void)
 {
-	if (!Replay_Can_Skip()) {
+	if (!Replay_Can_Skip() && !Replay_Can_Go_Back()) {
 		return;
 	}
 	UIReplayTimePresenterClass presenter(Place_Text, Go_To);

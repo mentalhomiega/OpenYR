@@ -1156,7 +1156,7 @@ Each axis key starts with `X.` or `Y.`:
 `Absent=yes` takes the element out of that style. It works for an element the game draws as a document in that style and
 the layout places, such as `messages`, `timers`, `fps`, `replay-label` and the modern `command-bar`; a settings page
 lists it with the reason "This interface style does not show this element". `Absent=no` puts back the built-in placement. `Tip` is `none`,
-`left-of-panel`, `above-element` or `under-pointer`.
+`left-of-panel`, `above-element`, `above-hover-text` (one height of the element further up) or `under-pointer`.
 
 Only an element the built-in table places by the layout in a style takes axis keys there, and only such an element can be
 a `Target` or `SizeTarget`. The classic sidebar element (kind `game`, placed by the table) takes axis keys in `[sidebar.Classic]` like any other, and so does the classic command strip in `[command-bar.Classic]` and the classic credits in `[credits.Classic]`; the elements the old code places, such as the other parts of the sidebar, keep their placement. `Absent=yes` is refused for the sidebar, since `Absent` works only for document elements, and for the classic command strip and the classic credits, since the game draws them when their documents are not up.
@@ -1207,7 +1207,8 @@ A person who watches gets an interface of their own in the modern interface styl
 | Page picker | `watch-pages` | Right of the Options button. |
 | Table | `watch-table` | Under both, one row for each player. |
 | Match clock | `watch-clock` | Top centre, with the replay label at its right while a replay plays. |
-| Skip buttons | `watch-skip` | Left of the match clock while a replay plays: `+1 min`, `+5 min` and `Go to`, which reads `Cancel` during a skip. Those that find no room right of the page picker are left out, `Go to` last. [REPLAYS.md](REPLAYS.md#skipping-ahead) says what they do. |
+| Skip buttons | `watch-skip` | Left of the match clock while a replay plays: `-1 min`, `+1 min`, `+5 min` and `Go to`, which reads `Cancel` during a skip. Those that find no room right of the page picker are left out, `Go to` last. [REPLAYS.md](REPLAYS.md#skipping-ahead) says what they do. |
+| Timeline | `watch-timeline` | Bottom centre while a recording plays: the time played, a track that a click or a drag sends to another moment, and the length of the match. [REPLAYS.md](REPLAYS.md#going-back) says what its parts are. A match watched live has none. |
 | Minimap | `watch-panel`, `watch-radar` | Top right. The radar is always on. |
 | View menu | `watch-views` | Under the minimap: Whole map, or one player. A list that would run past the bottom of the frame shows what fits, and the wheel scrolls the rest. |
 | Values | `watch-values` | Under the view menu: what the selected objects cost, for each owner. |

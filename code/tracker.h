@@ -15,6 +15,9 @@
 
 #include "rtti.hh"
 
+#include <utility>
+#include <vector>
+
 class AbstractClass;
 template<class T> class DynamicVectorClass;
 
@@ -38,6 +41,19 @@ void Untrack_Object_Holder(AbstractClass * holder);
 
 // Drops every tracked holder at once, for objects that were abandoned without their destructors.
 void Forget_Object_Holders(void);
+
+// The order in which the game's objects were made, for each list that holds objects of several kinds. Of two targets that are worth
+// the same, the first in the list is taken, and an object that is removed tells the others in this order, of which some draw a random
+// number then. A load makes the objects anew in the order of the save, so the order has to be put back for the match to go on as it
+// would have without the save. A key is the kind and the ID of an object.
+struct ObjectOrder
+{
+	using KeyType = std::pair<int, int>;
+	std::vector<std::vector<KeyType>> Lists;
+};
+ObjectOrder Object_Order_Copy(void);
+void Object_Order_Put_Back(ObjectOrder const & order);
+
 extern DynamicVectorClass<AbstractClass *> AbstractTypePtrTracker;
 extern DynamicVectorClass<AbstractClass *> TagPtrTracker;
 extern DynamicVectorClass<AbstractClass *> TriggerPtrTracker;

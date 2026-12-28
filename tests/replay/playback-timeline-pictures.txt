@@ -1,0 +1,24 @@
+; Pictures of the timeline of a replay in Replays/replay-long.rep (record-long.txt): while it plays, with the mouse over it, during a drag, after a step back and at the end.
+; Expected: the bar at the bottom between the corners, clear of the clock, the table, the labels and the card of the selection. A click at 60% goes ahead to 15:34 and one at 20%
+; goes back to 5:11. The marker follows a drag held at 40%, and the replay goes there when the button is let go. After the step back the thin line runs further than the marker.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-timeline-pictures.txt -Build agent125 -Map XMP22S8.MAP -Width 1280 -Height 720 -Seconds 600 -Filter "REPLAY|AUTOTEST (replayskip|  )|Exception"
+; Also at 3840x2160.
+0 playreplay replay-long.rep
+0 detaillog 0
+60 hudclick timeline 10
+61 select MCV
+7000 hudmove timeline 60 50
+7020 windowshot timeline-hover
+7021 tooltip timeline
+7022 windowshot timeline-tip
+7030 hudclick timeline 60 50
+42100 hudclick timeline 20 50
+14020 huddrag timeline 21 50 40 50 hold
+14050 windowshot timeline-drag
+14060 hudclick timeline 40 50
+28000 replayskip 60
+28100 windowshot timeline-skip
+30900 replayskip -60
+28300 hudmove watch-pages
+28310 windowshot timeline-back
+28320 quit

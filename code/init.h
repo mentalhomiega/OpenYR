@@ -64,6 +64,8 @@ bool Campaign_Is_Offered(CampaignClass * campaign);
 void Prepare_Theater_Roster(void);
 void Prepare_Side_Roster(void);
 
+void Init_Random(void);
+
 void Delete_All_Objects(void);
 void Forget_Failed_Load_Objects(void);
 

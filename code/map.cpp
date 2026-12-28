@@ -9679,6 +9679,55 @@ void MapClass::Reset_All_Subzones(void)
 }
 
 
+std::vector<int> MapClass::Copy_Subzones(void) const
+{
+	static_assert(sizeof(CellSubzoneStruct) % sizeof(int) == 0);
+	int const * const cells = reinterpret_cast<int const *>(CellSubzones);
+	std::vector<int> copy(cells, cells + CellZoneCount * sizeof(CellSubzoneStruct) / sizeof(int));
+	for (int level = 0; level < SUBZONE_COUNT; level++) {
+		copy.push_back(SubzoneTrackingEntryCount[level]);
+		copy.push_back(SubzoneTracking[level].Count());
+		for (int index = 0; index < SubzoneTracking[level].Count(); index++) {
+			SubzoneTrackingStruct const & subzone = SubzoneTracking[level][index];
+			copy.insert(copy.end(), {subzone.ParentSubzoneID, subzone.Passability, subzone.ThreatRegion, subzone.Connections.Count()});
+			for (int link = 0; link < subzone.Connections.Count(); link++) {
+				copy.push_back(subzone.Connections[link].SubzoneID * 2 + subzone.Connections[link].IsCrossBlock);
+			}
+		}
+	}
+	return(copy);
+}
+
+
+void MapClass::Put_Back_Subzones(std::vector<int> const & copy)
+{
+	int const * next = copy.data();
+	std::size_t const cells = CellZoneCount * sizeof(CellSubzoneStruct) / sizeof(int);
+	std::memcpy(CellSubzones, next, cells * sizeof(int));
+	next += cells;
+	for (int level = 0; level < SUBZONE_COUNT; level++) {
+		SubzoneTrackingEntryCount[level] = *next++;
+		int const count = *next++;
+		SubzoneTracking[level].Clear();
+		for (int index = 0; index < count; index++) {
+			SubzoneTracking[level].Add(SubzoneTrackingStruct());
+			SubzoneTrackingStruct & subzone = SubzoneTracking[level][index];
+			subzone.ParentSubzoneID = *next++;
+			subzone.Passability = static_cast<PassabilityType>(*next++);
+			subzone.ThreatRegion = *next++;
+			subzone.Connections.Set_Growth_Step(16);
+			for (int links = *next++; links > 0; links--) {
+				SubzoneConnectionStruct link;
+				link.IsCrossBlock = (*next & 1) != 0;
+				link.SubzoneID = *next++ / 2;
+				subzone.Connections.Add(link);
+			}
+		}
+	}
+	Search.Reset();
+}
+
+
 /// <summary>
 /// Rebuilds one level of the subzone graph from scratch.
 /// Every cell of the play area is sorted into a fresh subzone and the bridge and tunnel links

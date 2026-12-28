@@ -56,6 +56,7 @@ constexpr NameEntry Tip_Names[] = {
 	{ "none", int(HudTip::NONE) },
 	{ "left-of-panel", int(HudTip::LEFT_OF_PANEL) },
 	{ "above-element", int(HudTip::ABOVE_ELEMENT) },
+	{ "above-hover-text", int(HudTip::ABOVE_HOVER_TEXT) },
 	{ "under-pointer", int(HudTip::UNDER_POINTER) },
 };
 
@@ -356,7 +357,7 @@ void HudModFileClass::Apply_Style(HudElementId id, bool modern, char const * sec
 			} else if (Equals_No_Case(key, "Tip")) {
 				int const tip = Enum_From_Name(Tip_Names, value.c_str(), -1);
 				if (tip < 0) {
-					Finding(section, key, value, "expected none, left-of-panel, above-element or under-pointer");
+					Finding(section, key, value, "expected none, left-of-panel, above-element, above-hover-text or under-pointer");
 				} else {
 					rule.Tip = HudTip(tip);
 					Data.Used = true;

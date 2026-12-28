@@ -372,6 +372,10 @@ void UIRmlViewClass::Release(void)
 		Doc->RemoveEventListener(Rml::EventId::Mousemove, this, true);
 		Doc->RemoveEventListener(Rml::EventId::Mouseover, this, true);
 		Doc->RemoveEventListener(Rml::EventId::Focus, this, true);
+		// A view that has something to drag listens for the button's release as well. The document outlives the view at the
+		// game's end, so it must not keep that listener.
+		Doc->RemoveEventListener(Rml::EventId::Mouseup, this, true);
+		Doc->RemoveEventListener(Rml::EventId::Mouseup, this);
 	}
 
 

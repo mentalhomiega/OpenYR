@@ -33,6 +33,10 @@
 #include "watchstats.h"
 #include "watchview.h"
 
+#include <RmlUi/Core/Element.h>
+#include <RmlUi/Core/ElementDocument.h>
+#include <RmlUi/Core/Event.h>
+
 #include <algorithm>
 #include <cmath>
 
@@ -133,6 +137,16 @@ struct WatchState
 	WatchBox Out;
 	WatchBox Skip;
 	std::vector<WatchEntry> SkipList;
+	WatchBox Timeline;
+	bool TimelineOn = false;
+	std::string TimelineSide;
+	std::string TimelineEnd;
+	std::string TimelineAt;		// The marker's place on the track.
+	std::string TimelineFar;	// How far the match has run.
+	std::string TimelineGoal;	// Where a skip goes. Empty for none.
+	std::string TimelineTip;	// The moment the mouse is over, and what the recording names there.
+	std::string TimelineTipLeft;
+	std::vector<WatchEntry> TimelineMarks;
 	bool IsOut = false;
 	std::string Page;
 	std::string View;
@@ -226,6 +240,7 @@ class UIHudWatchClass : public UIHudElementClass
 			changed |= Assign(State.Time, Watch_Clock_Text(Watch_Clock_Seconds()), "time");
 			changed |= Assign(State.Replay, Replay_Label_Text(), "replay");
 			changed |= Show_Selection();
+			changed |= Show_Timeline();
 			return(changed);
 		}
 
@@ -261,6 +276,17 @@ class UIHudWatchClass : public UIHudElementClass
 			return(true);
 		}
 
+		// The marker of the timeline goes to a press on the track and follows the mouse, also off the track, until the button is up.
+		virtual void ProcessEvent(Rml::Event & event) override
+		{
+			if (event.GetId() == Rml::EventId::Mouseup) {
+				Watch_Timeline_Drop();
+			} else if (event.GetId() == Rml::EventId::Mousedown && event.GetParameter<int>("button", 0) == 0 && event.GetTargetElement()->GetId() == "timeline-grab") {
+				Watch_Timeline_Grab();
+			}
+			UIHudElementClass::ProcessEvent(event);
+		}
+
 		virtual void Note_Press(void) override
 		{
 			Watch_Hud_Note_Press(Point2D(Get_Mouse_X(), Get_Mouse_Y()));
@@ -285,6 +311,7 @@ class UIHudWatchClass : public UIHudElementClass
 		virtual void Loaded(void) override
 		{
 			UIHudElementClass::Loaded();
+			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
 			Radar.Attach(Surface_Element(Radar.Id));
 			Watch.Forget();
 		}
@@ -366,6 +393,16 @@ class UIHudWatchClass : public UIHudElementClass
 				&& model.Bind("out", &State.Out)
 				&& model.Bind("skip", &State.Skip)
 				&& model.Bind("skip_list", &State.SkipList)
+				&& model.Bind("timeline", &State.Timeline)
+				&& model.Bind("timeline_on", &State.TimelineOn)
+				&& model.Bind("timeline_side", &State.TimelineSide)
+				&& model.Bind("timeline_end", &State.TimelineEnd)
+				&& model.Bind("timeline_at", &State.TimelineAt)
+				&& model.Bind("timeline_far", &State.TimelineFar)
+				&& model.Bind("timeline_goal", &State.TimelineGoal)
+				&& model.Bind("timeline_tip", &State.TimelineTip)
+				&& model.Bind("timeline_tip_left", &State.TimelineTipLeft)
+				&& model.Bind("timeline_marks", &State.TimelineMarks)
 				&& model.Bind("is_out", &State.IsOut)
 				&& model.Bind("page", &State.Page)
 				&& model.Bind("view", &State.View)
@@ -444,6 +481,7 @@ class UIHudWatchClass : public UIHudElementClass
 				skips.push_back({(int)button.Skip, button.Label});
 			}
 			changed |= Assign(State.SkipList, skips, "skip_list");
+			changed |= Assign(State.Timeline, box(HUD_WATCH_TIMELINE), "timeline");
 			return(changed);
 		}
 
@@ -558,6 +596,39 @@ class UIHudWatchClass : public UIHudElementClass
 			return(changed);
 		}
 
+		bool Show_Timeline(void)
+		{
+			int const track = Watch_Hud_Input().TimelineWidth - WATCH_TIMELINE_SIDE * 2;
+			bool changed = Assign(State.TimelineOn, track > 0, "timeline_on");
+			if (track <= 0) {
+				return(changed);
+			}
+
+			int const end = std::max(1, Replay_End_Seconds());
+			auto place = [&](int seconds) {return((int)((long long)std::clamp(seconds, 0, end) * track / end));};
+			int const held = Watch_Timeline_Held();
+			int const pointed = held >= 0 ? held : Watch_Timeline_Pointed();
+			int const goal = Replay_Skip_Target_Seconds();
+			std::string tip = pointed >= 0 ? Watch_Clock_Text(pointed) : "";
+			std::vector<WatchEntry> marks;
+			for (ReplayMarkType const & mark : Replay_Marks()) {
+				marks.push_back({mark.Seconds, Ems(place(mark.Seconds))});
+				if (pointed >= 0 && std::abs(place(mark.Seconds) - place(pointed)) <= MARK_REACH) {
+					tip = Watch_Clock_Text(mark.Seconds) + " " + mark.Text;
+				}
+			}
+			changed |= Assign(State.TimelineSide, Ems(WATCH_TIMELINE_SIDE), "timeline_side");
+			changed |= Assign(State.TimelineEnd, Watch_Clock_Text(end), "timeline_end");
+			changed |= Assign(State.TimelineAt, Ems(place(held >= 0 ? held : Replay_Match_Seconds())), "timeline_at");
+			changed |= Assign(State.TimelineFar, Ems(place(Replay_Furthest_Seconds())), "timeline_far");
+			changed |= Assign(State.TimelineGoal, goal >= 0 ? Ems(place(goal)) : "", "timeline_goal");
+			changed |= Assign(State.TimelineTip, tip, "timeline_tip");
+			changed |= Assign(State.TimelineTipLeft, Ems(place(std::max(pointed, 0))), "timeline_tip_left");
+			changed |= Assign(State.TimelineMarks, marks, "timeline_marks");
+			return(changed);
+		}
+
+		static constexpr int MARK_REACH = 5;			// How near the mouse has to be to a mark to show its text.
 		static constexpr char const * WHOLE_MAP = "Whole map";
 		static constexpr int FACE_LEAST_OPACITY = 70;	// As the wells of the build panel.
 		static constexpr int MENU_LEAST_OPACITY = 92;

@@ -417,6 +417,21 @@ void Watch_Stats_Reset(void)
 }
 
 
+std::any Watch_Stats_Copy(void)
+{
+	return(std::vector<Counts>(std::begin(Counted), std::end(Counted)));
+}
+
+
+void Watch_Stats_Put_Back(std::any const & counts)
+{
+	if (std::vector<Counts> const * const kept = std::any_cast<std::vector<Counts>>(&counts)) {
+		std::copy(kept->begin(), kept->end(), std::begin(Counted));
+	}
+	NextRead = 0;
+}
+
+
 void Watch_Stats_Update(bool now_wanted)
 {
 	if (!Is_Watching_Match()) {

@@ -1,0 +1,14 @@
+; Plays back net-a.rep as net-playback-a.txt does, and goes back in it across the change of the game speed from 45 frames a second to 30.
+; Expected: the clock at the end of each step back is the target's, and "REPLAY result: MATCH" names as many hashes as net-playback-a.txt does.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/net-playback-back.txt -Build agent125 -Seconds 300 -Filter "REPLAY|AUTOTEST|Exception"
+0 playreplay net-a.rep
+1 hash 300
+200 replayskip to 0:30
+1400 replayskip to 0:10
+0 replayskip state
+460 replayskip state
+461 replayskip to 0:33
+1200 replayskip state
+1300 replayskip -5
+0 replayskip state
+1300 replayskip 60

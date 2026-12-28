@@ -41,6 +41,9 @@ constexpr int TEXT_GAP = 4;
 
 // The tooltip regions of the skip buttons, between those of the map and those of the build cameos.
 constexpr unsigned SKIP_TIP_FIRST = 950;
+constexpr unsigned TIMELINE_TIP = SKIP_TIP_FIRST + (unsigned)WatchSkip::COUNT;
+constexpr int TIMELINE_LEAST_WIDTH = 240;
+constexpr int TIMELINE_MOST_WIDTH = 1200;
 constexpr int REFUSAL_SECONDS = 4;
 
 HudWatchInput Input;
@@ -49,6 +52,7 @@ WatchMenu Menu = WatchMenu::NONE;
 int TopRow = 0;
 int ViewRows = 0;
 int TopView = 0;
+bool IsTimelineHeld = false;
 
 
 int View_Entries(void)
@@ -57,41 +61,70 @@ int View_Entries(void)
 }
 
 
+// The buttons the replay has a use for, without their places.
+std::vector<WatchSkipButton> Skip_Choices(void)
+{
+	std::vector<WatchSkipButton> buttons;
+	if (Replay_Can_Go_Back()) {
+		buttons.push_back({WatchSkip::BACK, "skip-back", "-1 min", Rect(0, 0, 0, 0)});
+	}
+	if (Replay_Can_Go_Back() || Replay_Can_Skip()) {
+		buttons.push_back({WatchSkip::ONE, "skip-one", "+1 min", Rect(0, 0, 0, 0)});
+		buttons.push_back({WatchSkip::FIVE, "skip-five", "+5 min", Rect(0, 0, 0, 0)});
+		buttons.push_back({WatchSkip::TIME, "skip-time", Replay_Is_Skipping() ? "Cancel" : "Go to", Rect(0, 0, 0, 0)});
+	}
+	return(buttons);
+}
+
+
 // The width of the skip buttons that find room between the page picker and the clock.
 int Skip_Width(int scale)
 {
-	if (!Replay_Can_Skip()) {
-		return(0);
-	}
 	Rect const pages = Hud_Drawn_Place(HUD_WATCH_PAGES).Box;
 	int const room = (Hud_Drawn_Place(HUD_WATCH_CLOCK).Box.X - pages.X - pages.Width) * 100 / scale - WATCH_SKIP_BUTTON_GAP;
 	int const step = WATCH_SKIP_BUTTON_WIDTH + WATCH_SKIP_BUTTON_GAP;
-	int const count = std::clamp(room / step, 0, (int)WatchSkip::COUNT);
+	int const count = std::clamp(room / step, 0, (int)Skip_Choices().size());
 	return(std::max(count * step - WATCH_SKIP_BUTTON_GAP, 0));
 }
 
 
-void Place_Skip_Tips(void)
+// The timeline has the same distance to both sides, so that it clears the card of the selection at the bottom right.
+int Timeline_Width(int scale)
+{
+	int const width = VisibleRect.Width * 100 / scale - 2 * (HUD_PANEL_WIDTH + HUD_MARGIN);
+	return(Replay_Can_Go_Back() && width >= TIMELINE_LEAST_WIDTH ? std::min(width, TIMELINE_MOST_WIDTH) : 0);
+}
+
+
+// Keeps one tooltip region where its part stands. An empty box takes it away.
+void Place_Tip(unsigned id, Rect const & box)
+{
+	ToolTip placed;
+	bool const is_placed = ToolTips->Find(id, &placed);
+	if (!box.Is_Valid()) {
+		if (is_placed) {
+			ToolTips->Remove(id);
+		}
+	} else if (!is_placed || placed.Region != box) {
+		ToolTip tip;
+		tip.ID = id;
+		tip.Region = box;
+		ToolTips->Replace(&tip);
+	}
+}
+
+
+void Place_Tips(void)
 {
 	if (ToolTips == NULL) {
 		return;
 	}
 	std::vector<WatchSkipButton> const buttons = Watch_Skip_Buttons();
 	for (int skip = 0; skip < (int)WatchSkip::COUNT; skip++) {
-		ToolTip tip;
-		tip.ID = SKIP_TIP_FIRST + skip;
 		auto const button = std::find_if(buttons.begin(), buttons.end(), [skip](WatchSkipButton const & each) {return((int)each.Skip == skip);});
-		ToolTip placed;
-		bool const is_placed = ToolTips->Find(tip.ID, &placed);
-		if (button == buttons.end()) {
-			if (is_placed) {
-				ToolTips->Remove(tip.ID);
-			}
-		} else if (!is_placed || placed.Region != button->Box) {
-			tip.Region = button->Box;
-			ToolTips->Replace(&tip);
-		}
+		Place_Tip(SKIP_TIP_FIRST + skip, button != buttons.end() ? button->Box : Rect(0, 0, 0, 0));
 	}
+	Place_Tip(TIMELINE_TIP, Watch_Timeline_Track());
 }
 
 
@@ -111,7 +144,8 @@ void Watch_Hud_Update(void)
 	if (!Spectator_View_On()) {
 		if (Input.On) {
 			Input = HudWatchInput();
-			Place_Skip_Tips();
+			IsTimelineHeld = false;
+			Place_Tips();
 		}
 		Menu = WatchMenu::NONE;
 		TopRow = 0;
@@ -142,8 +176,9 @@ void Watch_Hud_Update(void)
 	Input.CardHeight = values > 0 ? CARD_HEIGHT : 0;
 	Input.OutHeight = Is_Out_Of_Match() ? OUT_HEIGHT : 0;
 	Input.SkipWidth = Skip_Width(scale);
+	Input.TimelineWidth = Timeline_Width(scale);
 	Input.TextTop = (HUD_MARGIN + BAR_HEIGHT + TEXT_GAP + (Table.Height > 0 ? Table.Height + TEXT_GAP : 0)) * scale / 100;
-	Place_Skip_Tips();
+	Place_Tips();
 }
 
 
@@ -224,13 +259,9 @@ void Watch_Hud_Scroll_Views(int rows)
 
 std::vector<WatchSkipButton> Watch_Skip_Buttons(void)
 {
-	std::vector<WatchSkipButton> buttons = {
-		{WatchSkip::ONE, "skip-one", "+1 min", Rect(0, 0, 0, 0)},
-		{WatchSkip::FIVE, "skip-five", "+5 min", Rect(0, 0, 0, 0)},
-		{WatchSkip::TIME, "skip-time", Replay_Is_Skipping() ? "Cancel" : "Go to", Rect(0, 0, 0, 0)},
-	};
+	std::vector<WatchSkipButton> buttons = Skip_Choices();
 	int const step = WATCH_SKIP_BUTTON_WIDTH + WATCH_SKIP_BUTTON_GAP;
-	int const count = (Input.SkipWidth + WATCH_SKIP_BUTTON_GAP) / step;
+	int const count = std::min((Input.SkipWidth + WATCH_SKIP_BUTTON_GAP) / step, (int)buttons.size());
 	buttons.erase(buttons.begin(), buttons.end() - count);
 	if (buttons.empty()) {
 		return(buttons);
@@ -246,9 +277,18 @@ std::vector<WatchSkipButton> Watch_Skip_Buttons(void)
 }
 
 
+// Says why a replay cannot go where the watcher sent it. Nothing for an empty text.
+static void Tell_Refusal(std::string const & refusal)
+{
+	if (!refusal.empty()) {
+		Post_Player_Message(refusal.c_str(), TICKS_PER_SECOND * REFUSAL_SECONDS);
+	}
+}
+
+
 void Watch_Hud_Press_Skip(WatchSkip skip)
 {
-	if (!Replay_Can_Skip()) {
+	if (!Replay_Can_Skip() && !Replay_Can_Go_Back()) {
 		return;
 	}
 	if (skip == WatchSkip::TIME) {
@@ -259,22 +299,81 @@ void Watch_Hud_Press_Skip(WatchSkip skip)
 		}
 		return;
 	}
-	std::string const refusal = Replay_Skip_Ahead(skip == WatchSkip::ONE ? 60 : 300);
-	if (!refusal.empty()) {
-		Post_Player_Message(refusal.c_str(), TICKS_PER_SECOND * REFUSAL_SECONDS);
+	Tell_Refusal(Replay_Skip_Ahead(skip == WatchSkip::BACK ? -60 : skip == WatchSkip::ONE ? 60 : 300));
+}
+
+
+Rect Watch_Timeline_Track(void)
+{
+	if (Input.TimelineWidth <= WATCH_TIMELINE_SIDE * 2) {
+		return(Rect(0, 0, 0, 0));
 	}
+	Rect const bar = Hud_Drawn_Place(HUD_WATCH_TIMELINE).Box;
+	int const side = bar.Width * WATCH_TIMELINE_SIDE / Input.TimelineWidth;
+	return(Rect(bar.X + side, bar.Y, bar.Width - side * 2, bar.Height));
+}
+
+
+static int Time_At_Mouse(Rect const & track)
+{
+	int const across = std::clamp(Get_Mouse_X() - track.X, 0, track.Width);
+	return((int)((long long)Replay_End_Seconds() * across / track.Width));
+}
+
+
+void Watch_Timeline_Grab(void)
+{
+	IsTimelineHeld = Watch_Timeline_Track().Is_Valid();
+}
+
+
+void Watch_Timeline_Drop(void)
+{
+	int const seconds = Watch_Timeline_Held();
+	IsTimelineHeld = false;
+	if (seconds >= 0) {
+		Tell_Refusal(Replay_Skip_To(seconds));
+	}
+}
+
+
+int Watch_Timeline_Held(void)
+{
+	Rect const track = Watch_Timeline_Track();
+	return(IsTimelineHeld && track.Is_Valid() ? Time_At_Mouse(track) : -1);
+}
+
+
+int Watch_Timeline_Pointed(void)
+{
+	Rect const track = Watch_Timeline_Track();
+	return(track.Is_Valid() && track.Is_Point_Within(Point2D(Get_Mouse_X(), Get_Mouse_Y())) ? Time_At_Mouse(track) : -1);
+}
+
+
+bool Is_Watch_Hud_Tip(unsigned id)
+{
+	return(id >= SKIP_TIP_FIRST && id <= TIMELINE_TIP);
 }
 
 
 char const * Watch_Hud_Tip(unsigned id)
 {
-	if (id < SKIP_TIP_FIRST || id >= SKIP_TIP_FIRST + (unsigned)WatchSkip::COUNT) {
+	if (!Is_Watch_Hud_Tip(id)) {
 		return(NULL);
+	}
+	if (id == TIMELINE_TIP) {
+		return(IsTimelineHeld ? "" : "Click or drag to go to another moment of the match.");
 	}
 
 	char const * command = NULL;
 	static std::string _text;
 	switch ((WatchSkip)(id - SKIP_TIP_FIRST)) {
+		case WatchSkip::BACK:
+			command = "ReplayBackOne";
+			_text = "Goes back 1 minute of the match. Press again to go back 1 more.";
+			break;
+
 		case WatchSkip::ONE:
 			command = "ReplaySkipOne";
 			_text = "Skips 1 minute of the match. Press again to add 1 more.";
@@ -291,7 +390,7 @@ char const * Watch_Hud_Tip(unsigned id)
 				return(_text.c_str());
 			}
 			command = "ReplayGoTo";
-			_text = "Skips to a time of the match that you type.";
+			_text = "Goes to a time of the match that you type.";
 			break;
 	}
 	for (HotkeyEntry const & entry : HotkeyBindings) {

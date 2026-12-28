@@ -2146,7 +2146,8 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 
 	Init_Radar();
 
-	Map.Set_Local_Dimensions(Map.LocalRect);
+	// Only the radar is fitted: the objects keep the lock to the map area that the save holds, so an aircraft outside it can come back.
+	Fit_Radar_To_Local();
 	Compute_Radar_Image();
 
 	// The saved radar pixels belong to the picture the game was saved with, which may have had another size (the radar at
@@ -2576,6 +2577,9 @@ void RadarClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RadarAnimFrame);
 	// RadarAnimTimer -- it paces the activation animation off the system clock, so a saved value
 	// would carry the time of the save into the loaded game.
+	if (stream.Is_Loading()) {
+		RadarAnimTimer = 0;
+	}
 	// RadarAnim -- artwork fetched by Init_For_House.
 }
 

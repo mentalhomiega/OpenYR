@@ -72,8 +72,12 @@ bool CCToolTip::Update(ToolTipText * text)
 				return(true);
 			}
 
-			// One for the command bar sits just above the bar.
-			Rect const bar = Hud_Tip_Box(HudTip::ABOVE_ELEMENT, at);
+			// One for the command bar sits just above the bar, one for a replay's timeline above the time that shows there.
+			Rect bar = Hud_Tip_Box(HudTip::ABOVE_ELEMENT, at);
+			if (!bar.Is_Valid()) {
+				bar = Hud_Tip_Box(HudTip::ABOVE_HOVER_TEXT, at);
+				bar.Y -= bar.Height;
+			}
 			if (bar.Is_Valid()) {
 				text->Pos.X = std::clamp(text->Pos.X - text->TextWidth / 2, 0, std::max(0, int(ScreenTacticalRect.Width) - text->TextWidth - HUD_TIP_PADDING * 2));
 				text->Pos.Y = std::max(0, bar.Y - text->TextHeight - HUD_TIP_PADDING - HUD_MARGIN);

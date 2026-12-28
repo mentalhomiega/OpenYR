@@ -118,10 +118,11 @@ int Replay_End_Seconds(void);
 // True while a replay plays that is still arriving from the host of its match.
 bool Replay_Is_Live(void);
 
-// Skipping ahead: every frame up to the target runs, as in catching up, and then the replay goes on playing or stays paused as
-// it was. The first adds that many seconds to the frame played, or to the target of a skip that runs. The second goes to a
-// time of the match. Neither goes past the end of the recording, or past what has arrived of a live match. Both return why
-// they cannot, or an empty string.
+// Skipping: every frame up to the target runs, as in catching up, and then the replay goes on playing or stays paused as it was.
+// The first adds that many seconds to the frame played, or to the target of a skip that runs; the seconds may be negative. The
+// second goes to a time of the match. Neither goes past the end of the recording, or past what has arrived of a live match. Both
+// return why they cannot, or an empty string. A recording also goes back: the match returns to a snapshot taken on the way, or
+// starts again, and runs from there. A live match only goes ahead.
 bool Replay_Can_Skip(void);
 bool Replay_Is_Skipping(void);
 std::string Replay_Skip_Ahead(int seconds);
@@ -129,6 +130,33 @@ std::string Replay_Skip_To(int seconds);
 
 // Ends the skip at the frame it has reached.
 void Replay_Cancel_Skip(void);
+
+// Whether the replay can go to a time that has passed, also once it has ended.
+bool Replay_Can_Go_Back(void);
+
+// True while a recording that has ended stands still at its last frame, where a match that is won or lost does not end yet.
+bool Replay_Is_Held_At_End(void);
+
+// The time of the last frame that has run so far, which is ahead of the frame played after a jump back, and the time a skip goes
+// to, or -1.
+int Replay_Furthest_Seconds(void);
+int Replay_Skip_Target_Seconds(void);
+
+// The moments of the match that the recording names, in the order they came.
+struct ReplayMarkType
+{
+	int Seconds;
+	std::string Text;
+};
+std::vector<ReplayMarkType> const & Replay_Marks(void);
+
+// True from the order to go back until the match stands at the earlier frame, which is before the next frame runs.
+bool Replay_Is_Jump_Waiting(void);
+
+// For scripted tests: drops the snapshots, so that the next jump back starts the match again, and lets a scripted run go on that
+// many times when the recording ends.
+void Replay_Forget_Snapshots(void);
+void Replay_Pass_Ends(int count);
 
 // The reason a recording cannot be played by this game, judged before a match starts; empty when it can.
 std::string Replay_Playability(ReplayFile::HeaderType const & recorded);

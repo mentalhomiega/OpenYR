@@ -106,8 +106,9 @@ Accessibility, Performance and Mods.
   work beside the credits.
 - **Replays:** turn on Record under Replays in the main menu to save every skirmish and network match
   you start, then play or delete them there. Campaign missions and loaded games are not recorded.
-  While one plays, `+1 min`, `+5 min` and `Go to` beside the match clock skip ahead. The keys are Shift
-  or Ctrl with the numeric keypad's plus, and Ctrl+G; the original interface has the keys only.
+  While one plays, click or drag the timeline at the bottom to go to any moment, earlier or later.
+  `-1 min`, `+1 min`, `+5 min` and `Go to` stand beside the match clock. The keys are Shift with the
+  numeric keypad's minus or plus, Ctrl with plus, and Ctrl+G; the original interface has the keys only.
 - **Saving:** Ctrl+F5 saves and Ctrl+F9 loads. A mission also saves itself when you complete an objective;
   Game > Objective saves turns that off.
 - **Volume:** Audio has a Master Volume and a Mute switch over all sound.
@@ -135,8 +136,8 @@ Accessibility, Performance and Mods.
 - Loading screens at your normal resolution, and your own custom maps.
 - To add a downloaded map, press Open Maps Folder on the Select Map screen, put the .yrm or .mpr
   file there, then open Skirmish or LAN again.
-- Skip ahead in a replay, pause it, cancel a skip and leave during one. Does the match still look right
-  after the skip?
+- Go back and ahead in a replay on the timeline, also while it is paused and after it has ended. Does the
+  match still look right after it?
 - The intro and campaign briefing movies. We decode them ourselves, so report stutter, lost sound or
   wrong colors.
 - The sidebar with Graphics > Modern interface on and off.

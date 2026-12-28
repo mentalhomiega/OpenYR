@@ -51,17 +51,18 @@ A label at the top of the view, right of the clock in the modern interface style
 | --- | --- | --- |
 | `ReplayPause` | Pause | Stops the frames; the view and the menus keep working |
 | `ReplayFast` | Numeric keypad plus | Plays without the frame limit of the game speed; a second press returns to the game speed |
+| `ReplayBackOne` | Shift and numeric keypad minus | Goes back 1 minute of the match |
 | `ReplaySkipOne` | Shift and numeric keypad plus | Skips 1 minute of the match |
 | `ReplaySkipFive` | Ctrl and numeric keypad plus | Skips 5 minutes of the match |
-| `ReplayGoTo` | Ctrl+G | Asks for a time of the match and skips to it; cancels a skip that runs |
+| `ReplayGoTo` | Ctrl+G | Asks for a time of the match and goes to it; cancels a skip that runs |
 
-Keyboard files saved before version 6 gain the first two keys, and files before version 9 the other three, when they name no other command on them.
+Keyboard files saved before version 6 gain the first two keys, files before version 9 the keys that skip ahead, and files before version 10 `ReplayBackOne`, when they name no other command on them.
 
 ### Skipping ahead
 
-In the modern interface style the buttons `+1 min`, `+5 min` and `Go to` stand left of the match clock and do what the three keys do. A frame too narrow for all three shows the ones nearest the clock, `Go to` last to go: at 640x480 none fits, and the keys remain. The classic interface style has the keys.
+In the modern interface style the buttons `-1 min`, `+1 min`, `+5 min` and `Go to` stand left of the match clock and do what the keys do. A frame too narrow for all of them shows the ones nearest the clock, `Go to` last to go: at 640x480 none fits, and the keys remain. The classic interface style has the keys.
 
-`Go to` opens a small box that says where the replay is and where it ends, and takes a time as minutes (`12`), minutes and seconds (`12:30`) or hours, minutes and seconds (`1:02:05`). The match stands still while the box is open. A time that has passed is refused in the box, because a replay only goes forward. A time past the end goes to the end.
+`Go to` opens a small box that says where the replay is and where it ends, and takes a time as minutes (`12`), minutes and seconds (`12:30`) or hours, minutes and seconds (`1:02:05`). The match stands still while the box is open. A time that has passed [goes back](#going-back). A time past the end goes to the end.
 
 A skip runs every frame up to its target, so each recorded hash on the way is compared as in a playback without skips. It uses the path on which a late spectator catches up: no frame limit, ten pictures a second and no sounds. It ends before the target frame runs, and the replay then goes on playing or stays paused, as it was before. Meanwhile:
 
@@ -72,7 +73,7 @@ A skip runs every frame up to its target, so each recorded hash on the way is co
 
 The match clock shows the time of the frame at the game speed or the network frame rate the recording holds, whatever the speed of the playback. `MatchTimeClass` in `code/matchtime.h` turns frames into times and back. The debug log gets a `REPLAY skip from frame` line for each press and one with the frame, the number of frames and the time it took when the skip ends.
 
-A late spectator of a live match has the same buttons. A skip goes at most to 4 seconds before the end of what has arrived, which is what a spectator who caught up has in hand. The host sends nothing before its delay has passed, so a skip shows nothing early.
+A late spectator of a live match has the same buttons but `-1 min`, and cannot go back. A skip goes at most to 4 seconds before the end of what has arrived, which is what a spectator who caught up has in hand. The host sends nothing before its delay has passed, so a skip shows nothing early.
 
 How long a skip takes depends on how much is on the map. We measured it at 1920x1080 on one PC (26 December 2026):
 
@@ -84,6 +85,38 @@ How long a skip takes depends on how much is on the map. We measured it at 1920x
 In the second match 5 minutes took 3.5 seconds at the start and 7.7 seconds from minute 5 on. The match itself (`Logic.AI`) is 77% of that time, the ten pictures a second about 8%, and the comparison of the hashes does not show. The interface's documents are brought up to date only in the passes that draw. Before that they took another 15%.
 
 `tests/replay/playback-skip.txt`, `playback-skip-paused.txt` and `playback-skip-leave.txt` prove the skips, `playback-long-skip.txt` measures them, `net-playback-skip.txt` skips in the recording of a network match and `net-late-skip.txt` as a late spectator. `tests/autotest/replay-skip-absent.txt` checks that a match has none of it, and `tests/matchtime` pins the times.
+
+### Going back
+
+A recording goes back to any moment: with `-1 min` and its key, with a time in the `Go to` box, or on the timeline. No frame runs backward. While a recording plays, the game keeps the state of the match in memory at intervals, returns to the last state before the target and skips from there. The replay then goes on playing or stays paused, as it was. The view, the zoom and the player whose view is shown stay. After the end of the recording `-1 min` and the timeline still work, and the replay goes on playing from there.
+
+The timeline is the bar at the bottom of the frame in the modern interface style. The time played stands at its left end and the length of the match at its right end. The white marker is the moment played, the thick line behind it the part played, and the thin line runs as far as the match has run so far. During a skip a hollow marker shows where it goes. A notch above the line is a moment the recording names: a person who left, or the frame the players' games went apart. A click goes to that moment, and a drag goes to where the marker is let go. The time under the mouse, and the text of a notch, show above the bar. The bar keeps the same distance to both sides, so that it clears the card of the selection, and is up to 1200 frame pixels wide at a HUD size of 100. A frame less than 752 wide has none. The classic interface style has the keys only.
+
+| Part | Where |
+| --- | --- |
+| The snapshots: which are kept, their memory and the thread that packs them | `code/replaysnaps.h` |
+| Taking a snapshot, going back to one, and starting the match again: `Serve_Snapshots`, `Make_Jump` | `code/replay.cpp` |
+| The state itself: `Build_Save_File` and `Restore_Save_File`, the code of a saved game, without a file | `code/saveload.cpp` |
+| The timeline: `Watch_Timeline_Track`, `Watch_Timeline_Grab`, `Watch_Timeline_Drop` | `code/watchhud.*`, `ui/hudwatch.*` |
+
+- **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.
+- **What is kept beside the state.** A saved game does not hold the place in the recording's events and hashes, the network timing, the game speed, the counts of the spectator's table, the beacons, the target of an EM pulse, the frames until radiation fades next, the order in which the objects were made and the subzones the path search uses. A loaded saved game goes on with a fade at once, with the objects in the order of the file and with subzones that are built anew, so it can go another way than the match would have: of two targets worth the same a unit takes the first in the order, objects that lose a target draw random numbers in that order, and two paths of the same cost differ by the numbers of the subzones. `Collect_Beside` and `Put_Back_Beside` hold all of it but the subzones, which are large and are packed with the state.
+- **Memory.** A state is 9 to 32 MB and packs to 0.7 to 2.5 MB. When the packed ones take more than 256 MB, every second one goes and the next ones come twice as far apart. They are in memory only and never in the list of saved games.
+- **Checks.** After going back the state hash has to be that of the snapshot. Each recorded hash on the way is compared again but counted once, since the counts go back with the match. If a frame differs that did not differ in a run from the start, the snapshots are dropped, the match starts again from frame 0 and runs to the moment asked for. The same happens when no snapshot can be used. The debug log has a `REPLAY snapshot`, a `REPLAY jump` and, for this, a `REPLAY frame ... differs after a jump back` line.
+
+Measured on one PC (one run each):
+
+| Match | Take a snapshot | State, packed | Go back to a snapshot |
+| --- | --- | --- | --- |
+| 2 minutes, 2 players | 29 ms | 9 MB, 0.7 MB | 0.1 s |
+| 25 minutes, 8 computer players | 50 to 63 ms | 15 to 16 MB, 1.9 MB | 0.3 s |
+| 8 minutes, 8 computer players, Mental Omega | 97 to 119 ms | 32 MB, 2.5 MB | 0.4 to 0.6 s |
+
+The frames from the snapshot to the moment asked for come on top: up to a minute of the match, 1.3 seconds in the 25-minute one. A snapshot is taken in one go, so in a large match the picture stands still for a few frames once a minute.
+
+A match that is won or lost ends the game with the score screen. In a recording the last frame comes first: the replay pauses there, so that it can still go back, and the score screen follows when it is resumed.
+
+`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-timeline-pictures.txt` shows the bar, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
 
 ## Playback
 

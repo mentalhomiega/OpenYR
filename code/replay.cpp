@@ -16,7 +16,10 @@
 
 #include "_map.h"
 #include "_rules.h"
+#include "_tactica.h"
 #include "autotest.h"
+#include "beacon.h"
+#include "building.h"
 #include "ccfile.h"
 #include "data.h"
 #include "crc.h"
@@ -27,6 +30,7 @@
 #include "goptions.h"
 #include "house.h"
 #include "houstype.h"
+#include "init.h"
 #include "language/language.h"
 #include "mapgen.h"
 #include "matchtime.h"
@@ -41,18 +45,25 @@
 #include "opents_build.h"
 #include "planning.h"
 #include "playerdisplay.h"
+#include "radsite.h"
 #include "replaylist.h"
+#include "replaysnaps.h"
 #include "rules.h"
+#include "saveload.h"
 #include "scenario.h"
 #include "session.h"
 #include "spawner.h"
 #include "statehash.h"
 #include "strutil.h"
+#include "tactical.h"
+#include "tracker.h"
 #include "watchlive.h"
+#include "watchstats.h"
 #include "watchtable.h"
 #include "watchview.h"
 
 #include <algorithm>
+#include <any>
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
@@ -96,17 +107,25 @@ bool IsPaused = false;
 bool IsFast = false;
 std::string PlaybackFault;
 ReplayFile::ReplayType Playback;
-std::size_t NextEvent = 0;
-std::size_t NextHash = 0;
-std::size_t NextTiming = 0;
-std::set<int> DepartedShown;
-unsigned int HashesChecked = 0;
-unsigned int HashMismatches = 0;
-int FirstMismatchFrame = -1;
-unsigned int EventsRun = 0;
 unsigned int OrdersIgnored = 0;
 bool VerdictGiven = false;
-int LastFrameRun = -1;
+
+// How far the playback has come in the recording. A snapshot holds a copy, so a frame that plays again is not counted twice.
+struct PlaceType
+{
+	std::size_t NextEvent = 0;
+	std::size_t NextHash = 0;
+	std::size_t NextTiming = 0;
+	std::set<int> DepartedShown;
+	unsigned int HashesChecked = 0;
+	unsigned int HashMismatches = 0;
+	int FirstMismatchFrame = -1;
+	unsigned int EventsRun = 0;
+	unsigned int EventsSkipped = 0;
+	int LastFrameRun = -1;
+};
+
+PlaceType Place;
 
 // A match in progress that arrives from its host while it is watched. LivePort is set until the host was asked.
 std::string LiveHost;
@@ -127,6 +146,45 @@ int SkipTarget = -1;
 int SkipBegin = -1;
 std::int64_t SkipClock = 0;
 
+// What goes with a saved state of the match: the values of the playback and of the match that a saved game does not hold.
+struct BesideType
+{
+	PlaceType Place;
+	SimStateHash Hash = {};
+	int FrameSendRate = 0;
+	int MaxAhead = 0;
+	int DesiredFrameRate = 0;
+	int GameSpeed = 0;
+	std::size_t StateBytes = 0;		// The saved game ends here in the content of a snapshot. The subzones of the map follow it.
+	std::any Counts;
+	std::vector<BeaconClass> Beacons;
+	ObjectOrder Order;
+	std::vector<std::pair<int, int>> RadiationTimers;
+	std::vector<std::pair<int, Cell>> PulseTargets;		// The place of each EM pulse cannon that is about to fire, and its cell.
+};
+
+// Where the watcher of a recording can go back to. The match can also start again, from Start and the options it had.
+ReplaySnapshotsClass<BesideType> Snapshots;
+BesideType Start;
+GameOptionsType StartOptions;
+
+// A jump waits for the next pass of the main loop, where no frame is under way.
+bool IsJumpWaiting = false;
+bool IsRestartWanted = false;
+
+// The last frame that has run, the first recorded hash that differs in a run from the start, and whether this run began from a snapshot.
+int FurthestFrame = 0;
+std::size_t FirstTrueMismatch = SIZE_MAX;
+bool IsFromSnapshot = false;
+
+// A snapshot ahead of the frame played is used only when it saves at least this many frames; fewer run faster than a load.
+constexpr int FRAMES_WORTH_A_LOAD = 900;
+
+std::vector<ReplayMarkType> Marks;
+
+// How many times a scripted run goes on after the end of the recording.
+int EndsToPass = 0;
+
 // A spectator with nothing left to show waits for this many seconds of the match, and one further behind than the
 // host's delay by CATCH_UP_SECONDS runs without the frame limit until CAUGHT_UP_SECONDS are left.
 constexpr int REFILL_SECONDS = 2;
@@ -135,7 +193,6 @@ constexpr int CAUGHT_UP_SECONDS = 4;
 
 // Mismatches beyond this many are counted and not described, and so are events that cannot be restored.
 constexpr unsigned int MISMATCHES_LOGGED = 3;
-unsigned int EventsSkipped = 0;
 
 // Whether the match that is recorded has stayed in step with the other machines.
 bool IsInSync = true;
@@ -360,18 +417,26 @@ void Hash_Now(ReplayFile::HashType & hash)
 }
 
 
-void Compare_Hash(ReplayFile::HashType const & expected, ReplayFile::HashType const & actual)
+/// <param name="index">The hash's place in the recording. The closing one comes after the others.</param>
+void Compare_Hash(ReplayFile::HashType const & expected, ReplayFile::HashType const & actual, std::size_t index)
 {
-	HashesChecked++;
+	Place.HashesChecked++;
 	if (expected.State == actual.State && expected.Targets == actual.Targets) {
 		return;
 	}
 
-	HashMismatches++;
-	if (FirstMismatchFrame < 0) {
-		FirstMismatchFrame = static_cast<int>(expected.Frame);
+	// The snapshot this run began from may have gone another way than the match. Only a run from the start can tell.
+	if (!IsFromSnapshot) {
+		FirstTrueMismatch = std::min(FirstTrueMismatch, index);
+	} else if (index < FirstTrueMismatch) {
+		IsRestartWanted = true;
 	}
-	if (HashMismatches <= MISMATCHES_LOGGED) {
+
+	Place.HashMismatches++;
+	if (Place.FirstMismatchFrame < 0) {
+		Place.FirstMismatchFrame = static_cast<int>(expected.Frame);
+	}
+	if (Place.HashMismatches <= MISMATCHES_LOGGED) {
 		DebugString("REPLAY mismatch frame %u: state %08X expected %08X, targets %08X expected %08X\n",
 			expected.Frame, actual.State, expected.State, actual.Targets, expected.Targets);
 	}
@@ -462,19 +527,29 @@ void End_Skip(char const * how)
 		(Monotonic_Nanoseconds() - SkipClock) / 1e9, IsPaused ? "paused" : "playing");
 	SkipTarget = -1;
 	SkipBegin = -1;
+	IsJumpWaiting = false;
 	Map.Flag_To_Redraw(GS_REDRAW_ALL);
 }
 
 
-/// <summary>Skips to that frame, or as far as the recording goes.</summary>
+// Only a recording is there from its start; a match watched live keeps no snapshots.
+bool Can_Go_Back(void)
+{
+	return(IsPlaying && GameActive && !IsLive);
+}
+
+
+/// <summary>Skips to that frame, or as far as the recording goes. A frame that has passed is reached from a snapshot before it.</summary>
 /// <returns>Why it cannot, or an empty string.</returns>
 std::string Skip_To_Frame(int frame)
 {
-	int const target = std::min(frame, Skip_Limit());
-	if (target <= Frame) {
-		return("Nothing more of the match is here yet.");
+	int const target = std::min(std::max(frame, 0), Skip_Limit());
+	if (target == Frame || (target < Frame && !Can_Go_Back())) {
+		return(Frame == 0 && target == 0 ? "This is the start of the match." : frame < Frame ? "That time has passed." : "Nothing more of the match is here yet.");
 	}
-	if (SkipTarget < 0) {
+	auto const * const snapshot = Snapshots.Newest_At(target);
+	IsJumpWaiting = target < Frame || (snapshot != nullptr && snapshot->Frame - Frame >= FRAMES_WORTH_A_LOAD);
+	if (SkipTarget < 0 || IsJumpWaiting) {
 		SkipBegin = Frame;
 		SkipClock = Monotonic_Nanoseconds();
 	}
@@ -496,10 +571,10 @@ void Give_Verdict(void)
 	}
 	VerdictGiven = true;
 
-	bool const reached_end = LastFrameRun >= Playback_End();
-	bool const matched = HashMismatches == 0 && HashesChecked > 0 && reached_end;
+	bool const reached_end = Place.LastFrameRun >= Playback_End();
+	bool const matched = Place.HashMismatches == 0 && Place.HashesChecked > 0 && reached_end;
 	DebugString("REPLAY result: %s frames %d events %u hashes %u mismatches %u first mismatch frame %d ignored orders %u%s\n",
-		matched ? "MATCH" : "MISMATCH", LastFrameRun, EventsRun, HashesChecked, HashMismatches, FirstMismatchFrame, OrdersIgnored,
+		matched ? "MATCH" : "MISMATCH", Place.LastFrameRun, Place.EventsRun, Place.HashesChecked, Place.HashMismatches, Place.FirstMismatchFrame, OrdersIgnored,
 		reached_end ? "" : " (stopped before the recorded end)");
 	if (Playback.OutOfSyncFrame != 0) {
 		DebugString("REPLAY this recording's match was found out of sync at frame %u, houses %08X differed from house %d\n",
@@ -513,8 +588,8 @@ void End_Playback(void)
 {
 	End_Skip("ended with the recording");
 	Give_Verdict();
-	if (AutoTest_Active()) {
-		std::exit(HashMismatches == 0 ? 0 : 1);
+	if (AutoTest_Active() && EndsToPass-- <= 0) {
+		std::exit(Place.HashMismatches == 0 ? 0 : 1);
 	}
 	if (IsLive && LiveState != WatchLiveState::COMPLETE) {
 		Post_Player_Message(LiveState == WatchLiveState::LOST ? "The connection to the host was lost."
@@ -540,20 +615,17 @@ void Start_Playback(void)
 	IsPlaying = true;
 	IsPaused = false;
 	IsFast = false;
-	NextEvent = 0;
-	NextHash = 0;
-	NextTiming = 0;
-	DepartedShown.clear();
-	HashesChecked = 0;
-	HashMismatches = 0;
-	FirstMismatchFrame = -1;
-	EventsRun = 0;
-	EventsSkipped = 0;
+	Place = PlaceType();
 	OrdersIgnored = 0;
 	VerdictGiven = false;
-	LastFrameRun = -1;
 	SkipTarget = -1;
 	SkipBegin = -1;
+	IsJumpWaiting = false;
+	IsRestartWanted = false;
+	Snapshots.Begin(Playback_End());
+	FurthestFrame = 0;
+	FirstTrueMismatch = SIZE_MAX;
+	IsFromSnapshot = false;
 	Register_At_Exit();
 }
 
@@ -663,9 +735,9 @@ void Extend_Match_Time(void)
 /// </summary>
 void Apply_Timings(void)
 {
-	while (NextTiming < Playback.Timings.size() && Playback.Timings[NextTiming].BeforeEvent <= NextEvent
-		&& Playback.Timings[NextTiming].Frame <= static_cast<std::uint32_t>(Frame)) {
-		ReplayFile::TimingType const & timing = Playback.Timings[NextTiming++];
+	while (Place.NextTiming < Playback.Timings.size() && Playback.Timings[Place.NextTiming].BeforeEvent <= Place.NextEvent
+		&& Playback.Timings[Place.NextTiming].Frame <= static_cast<std::uint32_t>(Frame)) {
+		ReplayFile::TimingType const & timing = Playback.Timings[Place.NextTiming++];
 		Session.FrameSendRate = std::clamp<int>(static_cast<int>(timing.FrameSendRate), 1, 1000);
 		Session.MaxAhead = std::clamp<int>(static_cast<int>(timing.MaxAhead), 1, 1000);
 		Session.DesiredFrameRate = std::clamp<int>(static_cast<int>(timing.FrameRate), 1, 60);
@@ -681,7 +753,7 @@ void Show_Departure(EventClass const & event)
 {
 	int const index = event.Data.General.Value;
 	if (event.Type != EventClass::REMOVEPLAYER || index < 0 || index >= Houses.Count() || Houses[index] == NULL
-		|| !Houses[index]->IsHuman || !DepartedShown.insert(index).second) {
+		|| !Houses[index]->IsHuman || !Place.DepartedShown.insert(index).second) {
 		return;
 	}
 	char text[128];
@@ -689,6 +761,208 @@ void Show_Departure(EventClass const & event)
 	Session.Messages.Add_Message(NULL, 0, text, House_Display_Scheme(Houses[index]),
 		TextPrintType(TPF_6PT_GRAD | TPF_FULLSHADOW | TPF_USE_GRAD_PAL), static_cast<int>(Rule->MessageDelay * TICKS_PER_MINUTE));
 	Map.Flag_To_Redraw();
+}
+
+
+/// <summary>
+/// The moments the recording itself names: when a person left the match, and when the players' games were found to differ.
+/// </summary>
+void Collect_Marks(void)
+{
+	Marks.clear();
+	std::set<int> gone;
+	for (ReplayFile::EventType const & saved : Playback.Events) {
+		EventClass event;
+		if (saved.Type != EventClass::REMOVEPLAYER || !Restore_Event(saved, event) || !gone.insert(event.Data.General.Value).second) {
+			continue;
+		}
+		for (ReplayFile::PlayerType const & player : Playback.Header.Players) {
+			if (player.House == event.Data.General.Value && !player.IsComputer) {
+				Marks.push_back({static_cast<int>(MatchTime.Seconds_At(static_cast<int>(saved.Frame))), player.Name + " left"});
+			}
+		}
+	}
+	if (Playback.OutOfSyncFrame != 0) {
+		Marks.push_back({static_cast<int>(MatchTime.Seconds_At(static_cast<int>(Playback.OutOfSyncFrame))), "Out of sync"});
+	}
+}
+
+
+BesideType Collect_Beside(void)
+{
+	BesideType beside;
+	beside.Place = Place;
+	beside.Hash = Compute_Sim_State_Hash();
+	beside.FrameSendRate = Session.FrameSendRate;
+	beside.MaxAhead = Session.MaxAhead;
+	beside.DesiredFrameRate = Session.DesiredFrameRate;
+	beside.GameSpeed = Options.GameSpeed;
+	beside.Counts = Watch_Stats_Copy();
+	beside.Beacons = Beacons.Copy();
+	beside.Order = Object_Order_Copy();
+	beside.RadiationTimers = RadSiteClass::Copy_Timers();
+	for (int index = 0; index < Buildings.Count(); index++) {
+		if (Buildings[index]->EMPulseTarget != CELL_NONE) {
+			beside.PulseTargets.emplace_back(index, Buildings[index]->EMPulseTarget);
+		}
+	}
+	return(beside);
+}
+
+
+/// <returns>bool; Is the match now in the state the values were collected in?</returns>
+bool Put_Back_Beside(BesideType const & beside)
+{
+	Place = beside.Place;
+	Session.FrameSendRate = beside.FrameSendRate;
+	Session.MaxAhead = beside.MaxAhead;
+	Session.DesiredFrameRate = beside.DesiredFrameRate;
+	Options.GameSpeed = beside.GameSpeed;
+	Watch_Stats_Put_Back(beside.Counts);
+	Beacons.Put_Back(beside.Beacons);
+	Object_Order_Put_Back(beside.Order);
+	RadSiteClass::Put_Back_Timers(beside.RadiationTimers);
+	for (auto const & [index, cell] : beside.PulseTargets) {
+		if (index < Buildings.Count()) {
+			Buildings[index]->EMPulseTarget = cell;
+		}
+	}
+	SimStateHash const hash = Compute_Sim_State_Hash();
+	return(hash.State == beside.Hash.State && hash.Targets == beside.Hash.Targets);
+}
+
+
+void Take_Snapshot(void)
+{
+	std::int64_t const begin = Monotonic_Nanoseconds();
+	SaveFileClass state;
+	if (!Build_Save_File(state, "Replay")) {
+		return;
+	}
+	BesideType beside = Collect_Beside();
+	beside.StateBytes = state.Content.size();
+	std::vector<int> const subzones = Map.Copy_Subzones();
+	unsigned char const * const bytes = reinterpret_cast<unsigned char const *>(subzones.data());
+	state.Content.insert(state.Content.end(), bytes, bytes + subzones.size() * sizeof(int));
+	std::size_t const size = state.Content.size();
+	Snapshots.Add(Frame, std::move(state), std::move(beside));
+	DebugString("REPLAY snapshot of frame %d in %.1f ms, %.1f MB, now %u with %.1f MB packed, one in %d frames\n", Frame, (Monotonic_Nanoseconds() - begin) / 1e6,
+		size / 1048576.0, static_cast<unsigned int>(Snapshots.Count()), Snapshots.Bytes() / 1048576.0, Snapshots.Frames_Between());
+}
+
+
+/// <returns>bool; Does the match stand at the frame of the last snapshot at or before that frame?</returns>
+bool Restore_Snapshot(int frame)
+{
+	auto const * const snapshot = Snapshots.Newest_At(frame);
+	if (snapshot == nullptr) {
+		return(false);
+	}
+	SaveFileClass state;
+	bool whole = state.Unpack(snapshot->Image.get()) == SaveFileClass::RESULT_OK;
+	if (whole) {
+		std::size_t const length = snapshot->Extra.StateBytes;
+		std::vector<int> subzones((state.Content.size() - length) / sizeof(int));
+		std::memcpy(subzones.data(), state.Content.data() + length, subzones.size() * sizeof(int));
+		state.Content.resize(length);
+		whole = Restore_Save_File(state);
+		if (whole) {
+			Map.Put_Back_Subzones(subzones);
+			whole = Put_Back_Beside(snapshot->Extra);
+		}
+	}
+	if (!whole) {
+		DebugString("REPLAY the snapshot of frame %d cannot be used\n", snapshot->Frame);
+		Snapshots.Drop_From(snapshot->Frame);
+	}
+	return(whole);
+}
+
+
+/// <summary>Reads the scenario again and stands at its first frame, as at the beginning of the playback.</summary>
+bool Restart_Match(void)
+{
+	Session.Options = StartOptions;
+	Options.GameSpeed = Start.GameSpeed;
+	// The match that is taken down draws random numbers, so it has to be gone before the generator gets its seed.
+	Clear_Scenario();
+	Init_Random();
+	if (!Start_Scenario(Scen->ScenarioName, false, CAMPAIGN_NONE)) {
+		return(false);
+	}
+	Load_Forget_Unplayable();
+	if (!Put_Back_Beside(Start)) {
+		DebugString("REPLAY the match did not start again in the state it started in\n");
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Puts the match at a frame before the target of the skip, from where it runs on to the target. The watcher keeps the place they
+/// look at, the zoom and the player whose view they have.
+/// </summary>
+void Make_Jump(void)
+{
+	std::int64_t const begin = Monotonic_Nanoseconds();
+	int const from = Frame;
+	int const watched = Watched_House() != NULL ? Watched_House()->HeapID : -1;
+	Point2D const view = TacticalMap->Get_Tactical_Position();
+	if (Scen->IsInputLocked) {
+		Unlock_Scenario_Input();
+	}
+
+	// The end of the recording paused the playback, not the watcher.
+	if (VerdictGiven) {
+		VerdictGiven = false;
+		IsPaused = false;
+	}
+	PlayerWins = false;
+	PlayerLoses = false;
+
+	IsJumpWaiting = false;
+	// A snapshot that cannot be used is dropped, so the second try takes the one before it.
+	IsFromSnapshot = !IsRestartWanted && (Restore_Snapshot(SkipTarget) || Restore_Snapshot(SkipTarget));
+	IsRestartWanted = false;
+	if (!IsFromSnapshot && !Restart_Match()) {
+		DebugString("REPLAY the match cannot start again\n");
+		SkipTarget = -1;
+		GameActive = false;
+		return;
+	}
+
+	if (Scen->IsInputLocked) {
+		Scen->IsInputLocked = false;
+		Lock_Scenario_Input();
+	}
+	SkipBegin = Frame;
+	Watch_Set_View(watched >= 0 && watched < Houses.Count() ? Houses[watched] : NULL);
+	TacticalMap->Set_Tactical_Position(view);
+	DebugString("REPLAY jump from frame %d to the %s of frame %d in %.1f ms\n", from, IsFromSnapshot ? "snapshot" : "start", Frame, (Monotonic_Nanoseconds() - begin) / 1e6);
+}
+
+
+/// <summary>Keeps the snapshots of a recording coming, and makes the jump that waits. Called between two frames.</summary>
+void Serve_Snapshots(void)
+{
+	if (!Can_Go_Back() || SpecialDialog != SDLG_NONE) {
+		return;
+	}
+	if (IsRestartWanted) {
+		DebugString("REPLAY frame %d differs after a jump back, so the match starts again\n", Frame);
+		Snapshots.Begin(Playback_End());
+		if (SkipTarget < 0) {
+			SkipClock = Monotonic_Nanoseconds();
+		}
+		SkipTarget = std::max(Frame, SkipTarget);
+		IsJumpWaiting = true;
+	}
+	if (IsJumpWaiting) {
+		Make_Jump();
+	}
+	if (!VerdictGiven && Frame <= Playback_End() && Snapshots.Is_Due(Frame)) {
+		Take_Snapshot();
+	}
 }
 
 }
@@ -915,6 +1189,9 @@ bool Replay_Begin(void)
 		IsFast = false;
 		Start_Match_Time();
 		Extend_Match_Time();
+		Start = Collect_Beside();
+		StartOptions = Session.Options;
+		Collect_Marks();
 		return(true);
 	}
 
@@ -1003,18 +1280,18 @@ void Replay_Run_Frame(void)
 {
 	Replay_Serve_Watcher();
 
-	while (NextEvent < Playback.Events.size() && Playback.Events[NextEvent].Frame <= static_cast<std::uint32_t>(Frame)) {
+	while (Place.NextEvent < Playback.Events.size() && Playback.Events[Place.NextEvent].Frame <= static_cast<std::uint32_t>(Frame)) {
 		Apply_Timings();
 		EventClass event;
-		if (Restore_Event(Playback.Events[NextEvent], event)) {
+		if (Restore_Event(Playback.Events[Place.NextEvent], event)) {
 			Show_Departure(event);
 			event.Execute();
-			EventsRun++;
-		} else if (++EventsSkipped <= MISMATCHES_LOGGED) {
+			Place.EventsRun++;
+		} else if (++Place.EventsSkipped <= MISMATCHES_LOGGED) {
 			DebugString("REPLAY skipped an event of type %u at frame %u that it cannot restore\n",
-				static_cast<unsigned int>(Playback.Events[NextEvent].Type), Playback.Events[NextEvent].Frame);
+				static_cast<unsigned int>(Playback.Events[Place.NextEvent].Type), Playback.Events[Place.NextEvent].Frame);
 		}
-		NextEvent++;
+		Place.NextEvent++;
 	}
 	Apply_Timings();
 	Planning_Flush_Frame_Cue();
@@ -1060,19 +1337,20 @@ void Replay_Frame_End(void)
 		return;
 	}
 
-	LastFrameRun = Frame;
+	Place.LastFrameRun = Frame;
+	FurthestFrame = std::max(FurthestFrame, Frame);
 
 	ReplayFile::HashType actual;
 	bool computed = false;
-	while (NextHash < Playback.Hashes.size() && Playback.Hashes[NextHash].Frame <= static_cast<std::uint32_t>(Frame)) {
-		if (Playback.Hashes[NextHash].Frame == static_cast<std::uint32_t>(Frame)) {
+	while (Place.NextHash < Playback.Hashes.size() && Playback.Hashes[Place.NextHash].Frame <= static_cast<std::uint32_t>(Frame)) {
+		if (Playback.Hashes[Place.NextHash].Frame == static_cast<std::uint32_t>(Frame)) {
 			if (!computed) {
 				Hash_Now(actual);
 				computed = true;
 			}
-			Compare_Hash(Playback.Hashes[NextHash], actual);
+			Compare_Hash(Playback.Hashes[Place.NextHash], actual, Place.NextHash);
 		}
-		NextHash++;
+		Place.NextHash++;
 	}
 
 	bool const at_end = !IsLive || LiveState != WatchLiveState::OPEN;
@@ -1081,9 +1359,11 @@ void Replay_Frame_End(void)
 			if (!computed) {
 				Hash_Now(actual);
 			}
-			Compare_Hash(Playback.End, actual);
+			Compare_Hash(Playback.End, actual, Playback.Hashes.size());
 		}
-		End_Playback();
+		if (!IsRestartWanted) {
+			End_Playback();
+		}
 	}
 }
 
@@ -1095,7 +1375,8 @@ void Replay_Frame_End(void)
 /// <returns>bool; false when the next frame has not arrived.</returns>
 bool Replay_Serve_Playback(void)
 {
-	if (Replay_Is_Skipping() && Frame >= SkipTarget) {
+	Serve_Snapshots();
+	if (Replay_Is_Skipping() && Frame >= SkipTarget && !IsJumpWaiting) {
 		End_Skip("done");
 	}
 	if (!IsPlaying || !IsLive || VerdictGiven) {
@@ -1190,6 +1471,9 @@ void Replay_Release(void)
 	IsCatchingUp = false;
 	SkipTarget = -1;
 	SkipBegin = -1;
+	IsJumpWaiting = false;
+	IsRestartWanted = false;
+	Snapshots.Begin(0);
 	LivePort = 0;
 	PlaybackFault.clear();
 	Playback = ReplayFile::ReplayType();
@@ -1252,6 +1536,54 @@ bool Replay_Can_Skip(void)
 }
 
 
+bool Replay_Can_Go_Back(void)
+{
+	return(Can_Go_Back());
+}
+
+
+bool Replay_Is_Held_At_End(void)
+{
+	return(Can_Go_Back() && VerdictGiven && IsPaused);
+}
+
+
+int Replay_Furthest_Seconds(void)
+{
+	return(static_cast<int>(MatchTime.Seconds_At(std::max(FurthestFrame, Frame))));
+}
+
+
+int Replay_Skip_Target_Seconds(void)
+{
+	return(Replay_Is_Skipping() ? static_cast<int>(MatchTime.Seconds_At(SkipTarget)) : -1);
+}
+
+
+std::vector<ReplayMarkType> const & Replay_Marks(void)
+{
+	return(Marks);
+}
+
+
+bool Replay_Is_Jump_Waiting(void)
+{
+	return(IsJumpWaiting);
+}
+
+
+void Replay_Forget_Snapshots(void)
+{
+	Snapshots.Begin(Playback_End());
+}
+
+
+void Replay_Pass_Ends(int count)
+{
+	EndsToPass = count;
+}
+
+
 bool Replay_Is_Skipping(void)
 {
 	return(IsPlaying && SkipTarget >= 0);
@@ -1260,20 +1592,20 @@ bool Replay_Is_Skipping(void)
 
 std::string Replay_Skip_Ahead(int seconds)
 {
-	if (!Replay_Can_Skip()) {
+	if (!Replay_Can_Skip() && (seconds > 0 || !Can_Go_Back())) {
 		return("The replay has ended.");
 	}
-	return(Skip_To_Frame(MatchTime.Frame_At(MatchTime.Seconds_At(std::max(Frame, SkipTarget)) + seconds)));
+	return(Skip_To_Frame(MatchTime.Frame_At(std::max(MatchTime.Seconds_At(SkipTarget >= 0 ? SkipTarget : Frame) + seconds, 0.0))));
 }
 
 
 std::string Replay_Skip_To(int seconds)
 {
-	if (!Replay_Can_Skip()) {
-		return("The replay has ended.");
-	}
 	int const frame = MatchTime.Frame_At(seconds);
-	return(frame <= Frame ? "That time has passed." : Skip_To_Frame(frame));
+	if (!Can_Go_Back()) {
+		return(!Replay_Can_Skip() ? "The replay has ended." : frame <= Frame ? "That time has passed." : Skip_To_Frame(frame));
+	}
+	return(VerdictGiven && frame >= Playback_End() ? "The replay has ended." : Skip_To_Frame(frame));
 }
 
 
@@ -1294,7 +1626,7 @@ std::string Replay_Label_Text(void)
 		return(std::string());
 	}
 	if (Replay_Is_Skipping()) {
-		long long const done = Frame - SkipBegin;
+		long long const done = IsJumpWaiting ? 0 : Frame - SkipBegin;
 		// The spectator interface has the time reached on the clock beside the label.
 		return((Spectator_View_On() ? "Skip to " : "Skipping " + Watch_Clock_Text(Replay_Match_Seconds()) + " to ")
 			+ Watch_Clock_Text(static_cast<int>(MatchTime.Seconds_At(SkipTarget))) + " - " + std::to_string(done * 100 / std::max(SkipTarget - SkipBegin, 1)) + "%");

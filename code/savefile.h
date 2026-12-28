@@ -51,6 +51,10 @@ class SaveFileClass
 		bool Get_Time(int id, FILETIME * time) const;
 		void Clear_Fields(void);
 
+		// The bytes of the whole file, as Write puts them on disk and Read takes them from it.
+		ResultType Pack(std::vector<unsigned char> & image) const;
+		ResultType Unpack(std::vector<unsigned char> const & image);
+
 		ResultType Write(char const * path) const;
 		ResultType Read(char const * path);
 		ResultType Read_Fields(char const * path);

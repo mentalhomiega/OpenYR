@@ -576,7 +576,8 @@ a default and returns it when the section or entry is missing.
 | `AutoTest_Active()` | `autotest.h` | An unattended test run. |
 | `Spawner_Is_Active()`, `Spawner_Is_Requested()` | `spawner.h` | Whether the game was started by the spawner. |
 | `Replay_Is_Playing()` | `replay.h` | A replay is playing back. |
-| `Replay_Skip_Ahead(seconds)`, `Replay_Skip_To(seconds)`, `Replay_Is_Skipping()`, `Replay_Cancel_Skip()` | `replay.h` | Skips ahead in a replay and tells why it cannot. |
+| `Replay_Skip_Ahead(seconds)`, `Replay_Skip_To(seconds)`, `Replay_Is_Skipping()`, `Replay_Cancel_Skip()`, `Replay_Can_Go_Back()` | `replay.h` | Skips in a replay, ahead or back, and tells why it cannot. |
+| `Build_Save_File(file, description)`, `Restore_Save_File(file)`, `SaveFileClass::Pack`, `SaveFileClass::Unpack` | `saveload.h`, `savefile.h` | The state of the running game in memory and back again, without a file. `Object_Order_Copy()` and `Object_Order_Put_Back()` (`tracker.h`), `Map.Copy_Subzones()`, `RadSiteClass::Copy_Timers()`, `Watch_Stats_Copy()` and `Beacons.Copy()` carry what a save does not hold. |
 | `MatchTimeClass`, `Parse_Match_Time(text)` | `matchtime.h` | The match time of a frame and the frame of a match time when the frame rate changes on the way; and the seconds of a time a person typed (`12`, `12:30`, `1:02:05`). `Watch_Clock_Text` writes such a time. |
 | `Session.Has_Peers()` | `session.h` | The match is played against other machines. False while a replay of a network match plays, although `Session.Type` still says LAN or online. Ask this before any use of `Ipx` or a wait for other players, and `Session.Type` for a rule of the match. |
 | `Shellmap_Running()`, `Shellmap_In_Scope()`, `Shellmap_Silent()` | `shellmap.h` | The menu battle is loaded, its session state is swapped in, and its sounds are off. |

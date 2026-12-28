@@ -1213,6 +1213,87 @@ void Load_Forget_Unplayable(void)
 }
 
 
+/// <summary>
+/// Takes the running game down and puts the one of a checked save in its place. Load_Left_Game_Unplayable is true after a failure.
+/// </summary>
+static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)
+{
+	LoadedSaveVersion = info.Get_Internal_Version();
+	LoadedSaveRevision = info.Get_Revision();
+	Session.Type = (GameType)info.Get_Game_Type();
+	Debug_Cheats_Reset();
+
+	Swizzler.Discard();
+	// From here the running game is gone, so a failure leaves nothing to go back to.
+	LoadLeftGameUnplayable = true;
+
+	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_LOAD);
+	bool res = false;
+	// The catch sits here rather than around the whole routine because what was already
+	// loaded still has to be abandoned below. Both of the ways a count read from the file
+	// can end an allocation are refused here; anything else still raises.
+	try {
+		res = Get_All(stream, info);
+	} catch (std::bad_alloc const &) {
+		DebugString("\t***** FAILED! (out of memory at %u of %u bytes)\n", stream.Offset(), stream.Size());
+	} catch (std::length_error const &) {
+		DebugString("\t***** FAILED! (a count no container can hold at %u of %u bytes)\n",
+			stream.Offset(), stream.Size());
+	}
+	if (!res) {
+		DebugString("\t***** FAILED! (at %u of %u bytes)\n", stream.Offset(), stream.Size());
+		// What was loaded stays in the heaps until the next teardown, so the requests it
+		// registered must not be answered into it once the game that follows has moved on.
+		Swizzler.Discard();
+		// Its objects were never given their pointers, so the next teardown must not run their destructors.
+		Forget_Failed_Load_Objects();
+		return(false);
+	}
+	if (stream.Offset() != stream.Size()) {
+		DebugString("Save carries %u bytes past its last record\n", stream.Size() - stream.Offset());
+	}
+
+	Load_Progress_Step("Preparing the battlefield...", SAVE_STEP_BATTLEFIELD);
+	std::string unresolved;
+	if (!Swizzler.Try_Resolve(unresolved)) {
+		DebugString("\t***** FAILED! (%s)\n", unresolved.c_str());
+		Forget_Failed_Load_Objects();
+		return(false);
+	}
+
+	/*
+	**	Fixup any expediency data that can be inferred from the physical
+	**	data loaded.
+	*/
+	Post_Load_Game();
+	Rebuild_Referrers();
+
+	// The next mission of a resumed campaign is played at the pair the save carries.
+	Session.CampaignDifficulty = Scen->Difficulty;
+	Session.CampaignCDifficulty = Scen->CDifficulty;
+
+	// Planned orders are not saved, so the loaded game starts with planning mode off.
+	Map.Reset_Planning_Mode();
+	Map.Init_IO();
+	Map.Activate(1);
+	Map.Reposition_Sidebar();
+	Map.Complete_Radar_Refresh();
+	ScenarioActive = true;
+	TacticalActive = true;
+	Sync_Recorder_Arm();
+	Sync_Report_Reset();
+	LoadLeftGameUnplayable = false;
+	return(true);
+}
+
+
+bool Restore_Save_File(SaveFileClass & file)
+{
+	SaveVersionInfo info;
+	return(info.Load(file) && Restore_State(file, info));
+}
+
+
 /***************************************************************************
  * Load_Game -- loads a saved game                                         *
  *                                                                         *
@@ -1285,74 +1366,12 @@ bool Load_Game(const char *file_name)
 		return(false);
 	}
 
-	LoadedSaveVersion = info.Get_Internal_Version();
-	LoadedSaveRevision = info.Get_Revision();
-	Session.Type = (GameType)info.Get_Game_Type();
-	Debug_Cheats_Reset();
-
-	Swizzler.Discard();
-	// From here the running game is gone, so a failure leaves nothing to go back to.
-	LoadLeftGameUnplayable = true;
-
-	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_LOAD);
-	bool res = false;
-	// The catch sits here rather than around the whole routine because what was already
-	// loaded still has to be abandoned below. Both of the ways a count read from the file
-	// can end an allocation are refused here; anything else still raises.
-	try {
-		res = Get_All(stream, info);
-	} catch (std::bad_alloc const &) {
-		DebugString("\t***** FAILED! (out of memory at %u of %u bytes)\n", stream.Offset(), stream.Size());
-	} catch (std::length_error const &) {
-		DebugString("\t***** FAILED! (a count no container can hold at %u of %u bytes)\n",
-			stream.Offset(), stream.Size());
-	}
-	if (!res) {
-		DebugString("\t***** FAILED! (at %u of %u bytes)\n", stream.Offset(), stream.Size());
-		// What was loaded stays in the heaps until the next teardown, so the requests it
-		// registered must not be answered into it once the game that follows has moved on.
-		Swizzler.Discard();
-		// Its objects were never given their pointers, so the next teardown must not run their destructors.
-		Forget_Failed_Load_Objects();
+	if (!Restore_State(file, info)) {
 		return(false);
 	}
-	if (stream.Offset() != stream.Size()) {
-		DebugString("Save carries %u bytes past its last record\n", stream.Size() - stream.Offset());
-	}
-
-	Load_Progress_Step("Preparing the battlefield...", SAVE_STEP_BATTLEFIELD);
-	std::string unresolved;
-	if (!Swizzler.Try_Resolve(unresolved)) {
-		DebugString("\t***** FAILED! (%s)\n", unresolved.c_str());
-		Forget_Failed_Load_Objects();
-		return(false);
-	}
-
-	/*
-	**	Fixup any expediency data that can be inferred from the physical
-	**	data loaded.
-	*/
-	Post_Load_Game();
-	Rebuild_Referrers();
-
-	// The next mission of a resumed campaign is played at the pair the save carries.
-	Session.CampaignDifficulty = Scen->Difficulty;
-	Session.CampaignCDifficulty = Scen->CDifficulty;
-
-	// Planned orders are not saved, so the loaded game starts with planning mode off.
-	Map.Reset_Planning_Mode();
-	Map.Init_IO();
-	Map.Activate(1);
-	Map.Reposition_Sidebar();
-	Map.Complete_Radar_Refresh();
-	ScenarioActive = true;
-	TacticalActive = true;
-	Sync_Recorder_Arm();
-	Sync_Report_Reset();
 	UI_Stats_Match_Started();
 	SaveManager.Autosave.Schedule(Frame);
 	SaveManager.Begin_Objective_Saves(false);
-	LoadLeftGameUnplayable = false;
 
 	// Only a save that records its mods is compared; a load under a different list goes
 	// ahead and tells the player.

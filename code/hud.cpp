@@ -512,6 +512,10 @@ Rect Hud_Strip_Shown_Rect(Rect const & laid)
 
 Rect Hud_Tooltip_Shown_Rect(unsigned id, Rect const & laid)
 {
+	// The spectator's parts are not on the build panel, and a spectator of everybody has none.
+	if (Is_Watch_Hud_Tip(id)) {
+		return(laid);
+	}
 	return(TabClass::Is_Command_Button_Id(id) ? Hud_Strip_Shown_Rect(laid) : Hud_Panel_Shown_Rect(laid));
 }
 

@@ -175,6 +175,14 @@ static void Test_Round_Trip(void)
 	Check_Fields("round trip", read);
 	Check("round trip: content reads back whole", read.Content == content);
 
+	std::vector<unsigned char> packed;
+	Check_Result("round trip: pack", written.Pack(packed), SaveFileClass::RESULT_OK);
+	SaveFileClass unpacked;
+	Check_Result("round trip: unpack", unpacked.Unpack(image), SaveFileClass::RESULT_OK);
+	Check("round trip: memory holds what the file does", packed.size() == image.size() && unpacked.Content == content);
+	packed.resize(packed.size() / 2);
+	Check("round trip: half an image is refused", unpacked.Unpack(packed) != SaveFileClass::RESULT_OK);
+
 	SaveFileClass listed;
 	Check_Result("round trip: fields alone", listed.Read_Fields(path.c_str()), SaveFileClass::RESULT_OK);
 	Check_Fields("fields alone", listed);

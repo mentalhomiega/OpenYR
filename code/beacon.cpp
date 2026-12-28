@@ -252,6 +252,31 @@ void BeaconManagerClass::Clear(void)
 }
 
 
+std::vector<BeaconClass> BeaconManagerClass::Copy(void) const
+{
+	std::vector<BeaconClass> beacons;
+	for (auto const & house : Slots) {
+		for (BeaconClass const * slot : house) {
+			if (slot != NULL) {
+				beacons.push_back(*slot);
+			}
+		}
+	}
+	return(beacons);
+}
+
+
+void BeaconManagerClass::Put_Back(std::vector<BeaconClass> const & beacons)
+{
+	Clear();
+	for (BeaconClass const & beacon : beacons) {
+		BeaconClass * const placed = new BeaconClass(beacon);
+		placed->IsSelected = false;
+		Slots[beacon.House][beacon.Slot] = placed;
+	}
+}
+
+
 /*
  * The owner reads the two messages, hears the placement line and plays the placement sound. A
  * visible beacon of an ally raises a radar ping, and the ally hears the detection line only when

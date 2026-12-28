@@ -190,6 +190,11 @@ class MapClass: public GScreenClass
 		 * Zone / subzone connection graph
 		 */
 		void Reset_All_Subzones(void);
+
+		// The subzones and their links as they are, in one row of numbers. Patches of changed terrain number them in another order than
+		// a rebuild does, and paths of equal cost go by that order.
+		std::vector<int> Copy_Subzones(void) const;
+		void Put_Back_Subzones(std::vector<int> const & copy);
 		void Reset_Subzone(int subzone);
 		int Subzone_Span(CellSubzoneStruct * seed, int subzone_level, int subzone_id, Rect const & bounds, Cell const & cell);
 		void Register_Subzone_Zone_Connections(int subzone);

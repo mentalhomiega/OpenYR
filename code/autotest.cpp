@@ -5848,6 +5848,9 @@ static std::vector<PanelPart> Pointer_Parts(void)
 	for (WatchSkipButton const & button : Watch_Skip_Buttons()) {
 		parts.push_back(PanelPart{button.Name, button.Box, false});
 	}
+	if (Rect const track = Watch_Timeline_Track(); track.Is_Valid()) {
+		parts.push_back(PanelPart{"timeline", track, false});
+	}
 	return(parts);
 }
 
@@ -5910,6 +5913,35 @@ static void Hudclick_Step(StepType const & step)
 	event.Button = right ? WINDOW_BUTTON_RIGHT : WINDOW_BUTTON_LEFT;
 	event.Clicks = 1;
 	Send_Click(event, ScriptReceiver::GAME_WINDOW);
+}
+
+
+// huddrag <part> <x%> <y%> <to x%> <to y%> [hold]: presses the left button on the part, as hudclick does, moves the pointer to the
+// second point and lets go there, or keeps the button down with "hold" until the next hudclick or huddrag.
+static void Huddrag_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 2);
+	Point2D from;
+	Point2D to;
+	if (!Part_Point(step, name, 3, from) || !Part_Point(step, name, 5, to)) {
+		DebugString("AUTOTEST   huddrag %s: no such part\n", name.c_str());
+		return;
+	}
+	DebugString("AUTOTEST   huddrag %s from %d,%d to %d,%d\n", name.c_str(), from.X, from.Y, to.X, to.Y);
+	Game_Point_To_Window(from);
+	Game_Point_To_Window(to);
+	WindowEvent event = Move_Pointer(from.X, from.Y);
+	event.Button = WINDOW_BUTTON_LEFT;
+	event.Clicks = 1;
+	event.Type = WINDOW_EVENT_MOUSE_DOWN;
+	Send_Window_Event(event, ScriptReceiver::GAME_WINDOW);
+	Move_Pointer(to.X, to.Y);
+	if (Word(step.Words, 7) != "hold") {
+		event.X = to.X;
+		event.Y = to.Y;
+		event.Type = WINDOW_EVENT_MOUSE_UP;
+		Send_Window_Event(event, ScriptReceiver::GAME_WINDOW);
+	}
 }
 
 
@@ -10468,8 +10500,9 @@ static void Matchoptions_Step(StepType const &)
 }
 
 
-// replayskip <seconds>|to <time>|cancel|state: skips ahead in a replay, as the spectator interface's buttons and the box for a time
-// do, cancels the skip, or only writes how it stands.
+// replayskip <seconds>|to <time>|cancel|state|forget|pass <count>: skips in a replay, as the spectator interface's buttons and the box
+// for a time do, cancels the skip, or only writes how it stands. forget drops the snapshots, and pass has the run go on that many
+// times when the recording ends.
 static void Replayskip_Step(StepType const & step)
 {
 	std::string const & argument = step.Argument;
@@ -10479,6 +10512,10 @@ static void Replayskip_Step(StepType const & step)
 	} else if (argument == "to") {
 		std::optional<int> const seconds = Parse_Match_Time(step.Words.back());
 		refusal = seconds ? Replay_Skip_To(*seconds) : "no match time";
+	} else if (argument == "forget") {
+		Replay_Forget_Snapshots();
+	} else if (argument == "pass") {
+		Replay_Pass_Ends(std::atoi(step.Words.back().c_str()));
 	} else if (argument != "state") {
 		refusal = Replay_Skip_Ahead(step.Argument_Int());
 	}
@@ -12749,6 +12786,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"panelparts", Panelparts_Step},
 		{"panelframes", Panelframes_Step},
 		{"hudclick", Hudclick_Step},
+		{"huddrag", Huddrag_Step},
 		{"hudmove", Hudmove_Step},
 		{"hudpreview", Hudpreview_Step},
 		{"hudrevert", Hudrevert_Step},
@@ -13789,8 +13827,9 @@ void AutoTest_Frame(void)
 			Run(step);
 		}
 		Next++;
-		// A capture step ends the frame's steps, so the capture shows the game as that step left it.
-		if (!PendingCaptures.empty()) {
+		// A capture step ends the frame's steps, so the capture shows the game as that step left it. A step that sends a replay back
+		// does too, so the next one runs where the replay has gone.
+		if (!PendingCaptures.empty() || Replay_Is_Jump_Waiting()) {
 			break;
 		}
 	}
