@@ -60,6 +60,7 @@
 #include "audio/audioengine.h"
 #include "audio/audiotrace.h"
 #include "audio/audiowav.h"
+#include "advancedai/advancedai.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
@@ -9888,7 +9889,7 @@ static void Aiscore_Step(StepType const &)
 		}
 		HouseTallyType const tally = Tally_House(owner);
 		DebugString("AUTOTEST aiscore house %d %s %s defeated %d buildings %d harvesters %d army %d kills %d lost %d earned %d\n", index,
-			owner->Class->Name(), Computer_AI_Name(owner->ComputerAI), (int)owner->IsDefeated, tally.Buildings, tally.Harvesters, tally.Army,
+			owner->Class->Name(), Computer_AI_Key(owner->ComputerAI), (int)owner->IsDefeated, tally.Buildings, tally.Harvesters, tally.Army,
 			Total_Kills(owner), owner->UnitsLost + owner->BuildingsLost, (int)owner->CreditsSpent + owner->Available_Money());
 	}
 }
@@ -10545,12 +10546,45 @@ static void Shortgame_Step(StepType const & step)
 }
 
 
+// aiknows [list]: one line for each computer house that plays the advanced AI, with the enemy objects it has a record of and how
+// many of those are gone from the map or stand elsewhere; with list, one more line for each object.
+static void Aiknows_Step(StepType const & step)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		if (house.AdvancedAI == nullptr) {
+			continue;
+		}
+		int buildings = 0;
+		int lost = 0;
+		int stale = 0;
+		int worth = 0;
+		for (SightingType const & sighting : house.AdvancedAI->What_It_Knows().Sightings()) {
+			TechnoClass const * real = NULL;
+			for (int techno = 0; techno < Technos.Count() && real == NULL; techno++) {
+				real = Technos[techno]->ID == sighting.ID ? Technos[techno] : NULL;
+			}
+			buildings += sighting.Is_Building() ? 1 : 0;
+			lost += sighting.IsPlaceKnown ? 0 : 1;
+			stale += real == NULL || real->Get_Cell() != sighting.Place ? 1 : 0;
+			worth += sighting.Worth();
+			if (step.Argument == "list") {
+				DebugString("AUTOTEST   aiknows %s of %s at %d,%d seen %d health %d known %d\n", sighting.Type->Name(), sighting.Owner->Class->Name(), sighting.Place.X, sighting.Place.Y,
+					sighting.SeenFrame, sighting.Health, (int)sighting.IsPlaceKnown);
+			}
+		}
+		DebugString("AUTOTEST aiknows house %d %s objects %d buildings %d lost %d stale %d worth %d frame %d\n", index, house.Class->Name(),
+			(int)house.AdvancedAI->What_It_Knows().Sightings().size(), buildings, lost, stale, worth, Frame);
+	}
+}
+
+
 // computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();
 	if (change) {
-		Session.Options.ComputerAI = Computer_AI_From_Name(step.Argument, Session.Options.ComputerAI.All);
+		Session.Options.ComputerAI = Computer_AI_From_Key(step.Argument, Session.Options.ComputerAI.All);
 	}
 	DebugString("AUTOTEST computerai %s frame %d\n", Session.Options.ComputerAI.Describe().c_str(), Frame);
 	for (int index = 0; index < Houses.Count(); index++) {
@@ -10561,7 +10595,7 @@ static void Computerai_Step(StepType const & step)
 		if (change) {
 			house.ComputerAI = Session.Options.ComputerAI.All;
 		}
-		DebugString("AUTOTEST computerai house %d %s %s\n", index, house.Class->Name(), Computer_AI_Name(house.ComputerAI));
+		DebugString("AUTOTEST computerai house %d %s %s\n", index, house.Class->Name(), Computer_AI_Key(house.ComputerAI));
 	}
 }
 
@@ -13108,6 +13142,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
+		{"aiknows", Aiknows_Step},
 		{"aidefense", Aidefense_Step},
 		{"airteams", Airteams_Step},
 		{"groundteams", Groundteams_Step},

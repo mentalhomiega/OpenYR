@@ -1,0 +1,112 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * Follows ideas of the Advanced AI by Rampastring in Vinifera (GPL-3.0-or-later).
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "always.h"
+
+#include "advancedai/advancedai.h"
+
+#include "autotest.h"
+#include "dbgprint.h"
+#include "globals.h"
+#include "house.h"
+#include "houstype.h"
+#include "perfstat.h"
+#include "unittype.h"
+
+
+void AdvancedAIClass::AI(void)
+{
+	PerfScope scope(PERF_FRAME_ADVANCED_AI);
+	// The houses take their turns in different frames, and each frame of a house has one duty at most.
+	int const turn = Frame + House.HeapID * 5;
+	int const round = turn / ROUND_FRAMES;
+	switch (turn % ROUND_FRAMES) {
+		case 0:
+			Knowledge.Look(House);
+			break;
+
+		// The ore changes slowly, so every 16th round is enough.
+		case 1:
+			if (round % 16 == 0 || Frame < 2 * ROUND_FRAMES) {
+				Planner.Look_For_Ore(House);
+			}
+			break;
+
+		case 2:
+			if (round % 16 == 0 || !Army.Is_In_Command()) {
+				Army.Look_For_Ways(House, Knowledge);
+			}
+			break;
+
+		case 3:
+			if (round % 8 == 0) {
+				Planner.Deploy_Base_Units(House);
+			}
+			break;
+
+		case 4:
+			Army.Defend(House, Knowledge);
+			break;
+
+		case 6:
+			Army.Lead_Attacks(House, Knowledge);
+			break;
+
+		case 8:
+			if (round % AdvancedAISkillType::Of(House).Decision == 0) {
+				Army.Prepare_Attack(House, Knowledge);
+			}
+			break;
+
+		case 10:
+			Army.Scout(House, Knowledge);
+			break;
+
+		case 12:
+			if (round % 5 < RecruiterClass::KIND_COUNT) {
+				Recruiter.Rank(House, Knowledge, Army.Current_Plan(), static_cast<RecruiterClass::KindType>(round % 5));
+			}
+			break;
+
+		case 14:
+			if (round % 4 == 0) {
+				Army.Fly(House, Knowledge);
+			}
+			break;
+
+		default:
+			break;
+	}
+}
+
+
+void AdvancedAIClass::Plan_Structure(void)
+{
+	PerfScope scope(PERF_FRAME_ADVANCED_AI);
+	Planner.Plan(House, Knowledge);
+}
+
+
+UnitTypeClass const * AdvancedAIClass::Base_Unit_To_Build(void)
+{
+	PerfScope scope(PERF_FRAME_ADVANCED_AI);
+	UnitTypeClass const * const type = Planner.Base_Unit_To_Build(House);
+	if (type != NULL) {
+		AUTOTEST_LOG("aireason %s builds %s: %s, frame %d\n", House.Class->Name(), type->Name(), House.ConYards.Count() == 0 ? "no construction yard" : "much money for one yard", Frame);
+	}
+	return(type);
+}
+
+
+TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindType kind)
+{
+	PerfScope scope(PERF_FRAME_ADVANCED_AI);
+	return(Planner.Is_Saving(House) ? NULL : Recruiter.Choose(House, kind));
+}

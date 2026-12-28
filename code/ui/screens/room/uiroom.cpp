@@ -600,6 +600,8 @@ bool UIRoomViewClass::Bind(Rml::DataModelConstructor & model)
 	live("computercolor", &Room.Computer.Color);
 	live("computerai", &Room.Computer.AI);
 	live("computerlevel", &Room.Computer.Level);
+	live("advancedname", &Room.Computer.AdvancedName);
+	live("computerhelp", &Room.Computer.Help);
 	live("cancopy", &Room.Computer.CanCopy);
 	live("mapname", &Room.MapName);
 	live("pins", &Room.Pins);

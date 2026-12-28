@@ -186,6 +186,10 @@ struct UIRoomComputerWindow
 	int AI = 0;
 	int Level = 0;
 	bool CanCopy = false;
+	/// The shown name of ComputerAIType::ADVANCED, and what the AI choice says when pointed at.
+	std::string AdvancedName = ADVANCED_AI_NAME;
+	std::string Help = "How this computer player thinks. Improved defends against aircraft and answers what its enemies own. " + AdvancedName
+		+ " scouts, plans its base by need and gathers its army before it attacks.";
 };
 
 

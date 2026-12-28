@@ -1,0 +1,124 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+// Holds the arithmetic of the advanced computer player to what manual/content/systems/advanced-ai.md describes. Needs no game data.
+
+#include "always.h"
+
+#include "advancedai/airules.h"
+
+#include <cstdio>
+
+namespace {
+
+int Failures = 0;
+int Checked = 0;
+
+
+void Check(bool passed, char const * what)
+{
+	Checked++;
+	if (!passed) {
+		Failures++;
+		std::printf("FAILED: %s\n", what);
+	}
+}
+
+
+void Test_Sight(void)
+{
+	using AdvancedAIRules::SightMapClass;
+	static SightMapClass sight;
+	sight.Mark_Circle(100, 60, 5);
+	int wrong = 0;
+	for (int y = 40; y < 80; y++) {
+		for (int x = 80; x < 120; x++) {
+			bool const inside = (x - 100) * (x - 100) + (y - 60) * (y - 60) <= 25;
+			wrong += sight.Is_Seen(x, y) != inside ? 1 : 0;
+		}
+	}
+	Check(wrong == 0, "a circle marks the cells within its radius and no others");
+
+	sight.Clear();
+	Check(!sight.Is_Seen(100, 60), "a cleared map sees nothing");
+	sight.Mark_Circle(0, 0, 70);
+	sight.Mark_Circle(SightMapClass::SIZE - 1, SightMapClass::SIZE - 1, 3);
+	Check(sight.Is_Seen(0, 0) && sight.Is_Seen(70, 0) && !sight.Is_Seen(71, 0), "a circle over the edge is cut there");
+	Check(sight.Is_Seen(SightMapClass::SIZE - 1, SightMapClass::SIZE - 1) && !sight.Is_Seen(-1, 0) && !sight.Is_Seen(0, SightMapClass::SIZE),
+		"nothing off the map is seen");
+}
+
+
+void Test_Confidence(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Confidence(0) == 100 && Confidence(FRESH_FRAMES) == 100, "a fresh sighting counts in full");
+	Check(Confidence((FRESH_FRAMES + FORGET_FRAMES) / 2) == 50, "it fades evenly");
+	Check(Confidence(FORGET_FRAMES) == 0 && Confidence(FORGET_FRAMES * 10) == 0, "and is forgotten");
+}
+
+
+void Test_Distance(void)
+{
+	using AdvancedAIRules::Cells_Between;
+	Check(Cells_Between(10, 10, 10, 10) == 0 && Cells_Between(10, 10, 30, 10) == 20 && Cells_Between(10, 10, 10, 4) == 6, "straight distances are exact");
+	int worst = 0;
+	for (int x = 0; x <= 40; x++) {
+		for (int y = 0; y <= 40; y++) {
+			int const guess = Cells_Between(0, 0, x, y);
+			int const square = x * x + y * y;
+			// Within a twelfth and one cell of the true distance.
+			int const low = guess * 12 / 13 - 1;
+			int const high = guess * 13 / 12 + 2;
+			worst += (low > 0 && low * low > square) || high * high < square ? 1 : 0;
+		}
+	}
+	Check(worst == 0, "slanted distances are near enough");
+}
+
+
+void Test_Needs(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Refineries_For_Ore(0) == 1 && Refineries_For_Ore(3000) == 2 && Refineries_For_Ore(13000) == 3 && Refineries_For_Ore(1000000) == 5,
+		"refineries follow the ore in reach");
+	Check(Defenses_Wanted(0, 0, 0) == 0 && Defenses_Wanted(6, 0, 0) == 2 && Defenses_Wanted(60, 0, 0) == 4, "a quiet match wants few defenses");
+	Check(Defenses_Wanted(6, 8000, 0) == 4 && Defenses_Wanted(6, 0, 3000) == 4 && Defenses_Wanted(6, 10000000, 0) == 40, "an army and losses want more");
+}
+
+
+void Test_Square_Root(void)
+{
+	using AdvancedAIRules::Square_Root;
+	bool exact = Square_Root(-4) == 0 && Square_Root(0) == 0;
+	for (long long root = 1; root < 3000; root++) {
+		exact = exact && Square_Root(root * root) == root && Square_Root(root * root + 2 * root) == root;
+	}
+	Check(exact, "the square root is rounded down");
+	Check(Square_Root(4000000000000000000LL) == 2000000000LL, "a large number has one as well");
+}
+
+} // namespace
+
+
+int main(void)
+{
+	Test_Sight();
+	Test_Confidence();
+	Test_Distance();
+	Test_Needs();
+	Test_Square_Root();
+
+	if (Failures != 0) {
+		std::printf("%d of %d checks failed\n", Failures, Checked);
+		return(1);
+	}
+	std::printf("%d checks passed\n", Checked);
+	return(0);
+}

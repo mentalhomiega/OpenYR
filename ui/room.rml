@@ -130,9 +130,10 @@
 		<div id="computer-cover" data-event-click="queue('computerdone')"></div>
 		<div id="computer-window">
 			<span id="computer-name" data-style-color="computercolor != '' ? computercolor : '#cccccc'">{{computername}}</span>
-			<div class="line"><span class="label">AI</span><select id="computer-ai" desc="How this computer player thinks. Improved defends against aircraft and answers what its enemies own." data-event-change="queue('computerai', ev.value)">
+			<div class="line"><span class="label">AI</span><select id="computer-ai" data-attr-desc="computerhelp" data-event-change="queue('computerai', ev.value)">
 				<option value="0" data-attrif-selected="computerai == 0">Classic</option>
 				<option value="1" data-attrif-selected="computerai == 1">Improved</option>
+				<option value="2" data-attrif-selected="computerai == 2">{{advancedname}}</option>
 			</select></div>
 			<div class="line"><span class="label">Difficulty</span><select id="computer-level" desc="How hard this computer player plays." data-event-change="queue('computerlevel', ev.value)">
 				<option value="0" data-attrif-selected="computerlevel == 0">Easy</option>

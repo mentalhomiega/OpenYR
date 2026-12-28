@@ -24,6 +24,7 @@
 enum class ComputerAIType : int {
 	CLASSIC,	// As in Yuri's Revenge.
 	IMPROVED,	// The same computer player, which also sees aircraft and follows what its enemies own.
+	ADVANCED,	// Plays from what it has seen, with decisions of its own (advancedai/advancedai.h).
 	COUNT
 };
 
@@ -34,10 +35,21 @@ constexpr int COMPUTER_AI_REVISION = 191;
 constexpr int COMPUTER_AI_COUNT = static_cast<int>(ComputerAIType::COUNT);
 
 
-// The word for it in rules, launch files and lobbies.
+// The name players see for ComputerAIType::ADVANCED. It may still change, so nothing is stored or sent under it.
+inline constexpr char const * ADVANCED_AI_NAME = "Tactician";
+
+
+// The word for it in rules, launch files and test scripts.
+constexpr char const * Computer_AI_Key(ComputerAIType ai)
+{
+	return(ai == ComputerAIType::ADVANCED ? "Advanced" : ai == ComputerAIType::IMPROVED ? "Improved" : "Classic");
+}
+
+
+// The name players see in rooms, matches and replays.
 constexpr char const * Computer_AI_Name(ComputerAIType ai)
 {
-	return(ai == ComputerAIType::IMPROVED ? "Improved" : "Classic");
+	return(ai == ComputerAIType::ADVANCED ? ADVANCED_AI_NAME : Computer_AI_Key(ai));
 }
 
 
@@ -49,10 +61,10 @@ constexpr ComputerAIType Computer_AI_From_Number(int number)
 
 
 // Any other word gives the fallback.
-inline ComputerAIType Computer_AI_From_Name(std::string_view name, ComputerAIType fallback)
+inline ComputerAIType Computer_AI_From_Key(std::string_view key, ComputerAIType fallback)
 {
 	for (int index = 0; index < COMPUTER_AI_COUNT; index++) {
-		if (Equals_No_Case(name, Computer_AI_Name(static_cast<ComputerAIType>(index)))) {
+		if (Equals_No_Case(key, Computer_AI_Key(static_cast<ComputerAIType>(index)))) {
 			return(static_cast<ComputerAIType>(index));
 		}
 	}
@@ -155,10 +167,10 @@ struct ComputerAIChoiceType {
 	// Such as "Improved", or "Classic, computer 2 Improved".
 	std::string Describe(void) const
 	{
-		std::string text = Computer_AI_Name(All);
+		std::string text = Computer_AI_Key(All);
 		for (int seat = 0; seat < MAX_MATCH_HOUSES; seat++) {
 			if (Seats[seat] != FOLLOW_ALL) {
-				text += ", computer " + std::to_string(seat + 1) + " " + Computer_AI_Name(For_Seat(seat));
+				text += ", computer " + std::to_string(seat + 1) + " " + Computer_AI_Key(For_Seat(seat));
 			}
 		}
 		return(text);

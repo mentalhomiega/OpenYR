@@ -42,6 +42,7 @@ enum PerfPhase : unsigned char {
 	PERF_FRAME_TACTICAL,        // TacticalMap->AI()
 	PERF_FRAME_FACTORIES,       // factory AI
 	PERF_FRAME_HOUSES,          // house AI, including the computer houses
+	PERF_FRAME_ADVANCED_AI,     // the decisions of the advanced computer players; nested in HOUSES
 	PERF_FRAME_QUEUE,           // Queue_AI(): player and network orders
 	PERF_FRAME_SCENE,           // RenderScene_Fill(): the render items the draws read
 	PERF_FRAME_DETACH,          // Detach_This_From_All; nested in whatever removed the object

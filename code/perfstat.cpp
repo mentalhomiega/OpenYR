@@ -108,6 +108,7 @@ constexpr PerfPhaseInfo Phase_Table[PERF_PHASE_COUNT] = {
 	{"tactical", PERF_FRAME_LOGIC, false},
 	{"factories", PERF_FRAME_LOGIC, false},
 	{"houses", PERF_FRAME_LOGIC, false},
+	{"advancedai", PERF_FRAME_HOUSES, false},
 	{"queue", NO_PARENT, false},
 	{"scene", NO_PARENT, false},
 	{"detach", NO_PARENT, true},

@@ -243,6 +243,8 @@ RulesClass::RulesClass(void) :
 	IsMPSuperWeapons(true),
 	MPGameSpeed(6),
 	MPComputerAI(ComputerAIType::CLASSIC),
+	AttackPlans(Built_In_Attack_Plans()),
+	AdvancedAIOrders(40),
 	DropZoneRadius(4*CELL_LEPTON_W),
 	MessageDelay(.6),
 	SavourDelay(.03),
@@ -2721,8 +2723,8 @@ bool RulesClass::MPlayer(CCINIClass const & ini)
 		IsMPSuperWeapons = ini.Get_Bool(MPDIALOG, "SuperWeaponsAllowed", IsMPSuperWeapons);
 		MPGameSpeed = ini.Get_Int(MPLAYER, "GameSpeed", MPGameSpeed);
 		MPGameSpeed = ini.Get_Int(MPDIALOG, "GameSpeed", MPGameSpeed);
-		MPComputerAI = Computer_AI_From_Name(ini.Get_String(MPLAYER, "ComputerAI"), MPComputerAI);
-		MPComputerAI = Computer_AI_From_Name(ini.Get_String(MPDIALOG, "ComputerAI"), MPComputerAI);
+		MPComputerAI = Computer_AI_From_Key(ini.Get_String(MPLAYER, "ComputerAI"), MPComputerAI);
+		MPComputerAI = Computer_AI_From_Key(ini.Get_String(MPDIALOG, "ComputerAI"), MPComputerAI);
 		return(true);
 	}
 	return(false);
@@ -3177,7 +3179,9 @@ bool RulesClass::Do_Tiberiums(CCINIClass const & ini)
 bool RulesClass::AI(CCINIClass const & ini)
 {
 	static char const * const AI = "AI";
+	Read_Attack_Plans(ini, AttackPlans);
 	if (ini.Is_Present(AI)) {
+		AdvancedAIOrders = std::clamp(ini.Get_Int(AI, "AdvancedAIOrders", AdvancedAIOrders), 1, 1000);
 		BuildConst = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildConst", BuildConst);
 		BuildPower = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildPower", BuildPower);
 		BuildRefinery = TGet_TypeList<BuildingTypeClass>(ini, AI, "BuildRefinery", BuildRefinery);
@@ -4546,6 +4550,10 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AircraftWaypointReload);
 	stream.Serialize(WaypointAttackFromFirst);
 	stream.Serialize(PathUnrestrictedFallback);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(AttackPlans);
+		stream.Serialize(AdvancedAIOrders);
+	}
 }
 
 

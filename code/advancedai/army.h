@@ -1,0 +1,164 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * Follows ideas of the Advanced AI by Rampastring in Vinifera (GPL-3.0-or-later).
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "coord.h"
+
+#include "advancedai/attackplan.h"
+#include "advancedai/roles.h"
+#include "advancedai/routemap.h"
+
+#include <vector>
+
+class BuildingClass;
+class FootClass;
+class HouseClass;
+class KnowledgeClass;
+class TechnoClass;
+struct SightingType;
+
+
+// What difficulty changes for the advanced computer player. Money, speed, sight and strength stay the same.
+struct AdvancedAISkillType {
+	int Attacks;				// Attacks at once.
+	int Reaction;				// Seconds between a threat at the base and the answer.
+	int Decision;				// Seconds between two looks at the attack plans.
+	int Scouts;
+	int SecondBest;				// Percent of the choices that take the second best.
+
+	static AdvancedAISkillType const & Of(HouseClass const & house);
+};
+
+
+// The army of the advanced computer player: a reserve that gathers in front of the base and defends it, the attacks sent out from it,
+// scouts, and aircraft. Its orders are those a person can give, and only so many a second.
+class ArmyClass
+{
+	public:
+		// Whether the ground army can reach an enemy. If not, the house plays with its teams instead.
+		bool Is_In_Command(void) const {return(IsInCommand);}
+		void Look_For_Ways(HouseClass & house, KnowledgeClass const & knowledge);
+
+		void Defend(HouseClass & house, KnowledgeClass const & knowledge);
+		void Lead_Attacks(HouseClass & house, KnowledgeClass const & knowledge);
+		void Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge);
+		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
+		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
+
+		// The plan the army is being built for, or NULL.
+		AttackPlanType const * Current_Plan(void) const;
+
+		void Refill_Orders(void);
+
+		template<typename S>
+		void Serialize(S & stream)
+		{
+			stream.Serialize(IsInCommand);
+			stream.Serialize(Rally);
+			stream.Serialize(Squads);
+			stream.Serialize(Scouts);
+			stream.Serialize(Plan);
+			stream.Serialize(PlanFrame);
+			stream.Serialize(NextAttackFrame);
+			stream.Serialize(NextScoutFrame);
+			stream.Serialize(ThreatFrame);
+			stream.Serialize(LastAlarmFrame);
+			stream.Serialize(OrdersLeft);
+		}
+
+		template<typename C>
+		void Compute_CRC(C & crc) const
+		{
+			crc(static_cast<int>(Squads.size()));
+			for (SquadType const & squad : Squads) {
+				crc(static_cast<int>(squad.Members.size()));
+				crc(static_cast<int>(squad.Stage));
+				crc(squad.StageFrame);
+			}
+			crc(Plan);
+			crc(OrdersLeft);
+		}
+
+	private:
+		enum class StageType {
+			MARCH,			// On its way, leg by leg, so that nobody arrives alone.
+			GATHER,			// Closing up in front of the target.
+			ASSAULT,
+			WITHDRAW,		// Back to the rally point, where it joins the reserve again.
+		};
+
+		// One attack. Its soldiers are kept by AbstractClass::ID.
+		struct SquadType {
+			std::vector<int> Members;
+			StageType Stage = StageType::MARCH;
+			int StageFrame = 0;
+			int Plan = 0;
+			Cell Target = Cell(0, 0);
+			std::vector<Cell> Way;
+			int Leg = 0;
+			int Strength = 0;		// Members it set out with.
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Members);
+				stream.Serialize(Stage);
+				stream.Serialize(StageFrame);
+				stream.Serialize(Plan);
+				stream.Serialize(Target);
+				stream.Serialize(Way);
+				stream.Serialize(Leg);
+				stream.Serialize(Strength);
+			}
+		};
+
+		struct ScoutType {
+			int ID = 0;
+			Cell Goal = Cell(0, 0);
+			int GoalFrame = 0;
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(ID);
+				stream.Serialize(Goal);
+				stream.Serialize(GoalFrame);
+			}
+		};
+
+		using SoldiersType = std::vector<FootClass *>;
+
+		SoldiersType Reserve(HouseClass const & house) const;
+		bool Is_Assigned(int id) const;
+
+		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
+		void Attack(FootClass & soldier, TechnoClass & target);
+
+		void Set_Stage(HouseClass const & house, SquadType & squad, StageType stage, char const * reason, int odds);
+		void March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
+		void Assault(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
+		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, int own_worth, Cell & target) const;
+		Cell Place_To_Search(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
+		Cell Fallback_Place(HouseClass const & house) const;
+		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
+
+		bool IsInCommand = false;
+		Cell Rally = Cell(0, 0);
+		std::vector<SquadType> Squads;
+		std::vector<ScoutType> Scouts;
+		int Plan = -1;
+		int PlanFrame = 0;
+		int NextAttackFrame = 0;
+		int NextScoutFrame = 0;
+		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
+		int LastAlarmFrame = 0;
+		int OrdersLeft = 0;
+};
