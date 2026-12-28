@@ -1,64 +1,472 @@
-; Mental Omega Epsilon 09 Killing Fields [EFIELDS]: the player's win by a scripted play.
-; Forced: the NASPOT watch towers, the Pacific house with the CAPP (objective 4) and the Latin structures destroyed without an attacker, the Riot Police, Latin, LC2 and LC3 units that hunt Rashidi killed in two sweeps (the escort an army would give), and two E1 placed beside the Rashidi building. Not forced: objectives 1 and 2, Rashidi's walk to the airfield, the plane's change of house, boarding (clickon: Enter) and the win by the lift-off fuse.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-efields-win.txt -Mods MentalOmega -Map EFIELDS.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 3643 by trigger 01000054 [Win]Escape Plane 5: Victory Fuse.
-; EFIELDS (Epsilon 09, Killing Fields): clickon needs the engine to order objects of the PlayerControl house RashidiPlayer (autotest fix in this commit series); a killhouse of the Latin units would also kill the CIVP plane, so the sweeps are by type. Script steps run on a clock that stops during waits, so the frames here are not game frames.
+; Mental Omega Epsilon Killing Fields [EFIELDS]: won by the player's orders alone.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-efields-win.txt -Mods MentalOmega -Map EFIELDS.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
+; The way: the Initiates destroy the four watch towers of the main camp, are seen, and reach Rashidi at 38,99 before he is taken away (trigger 01000049). The tanks of the last reinforcements destroy the three Coal Plants, everybody destroys the anti-air units on the airstrip (01000360), and Rashidi boards the cargo plane near 76,114 (01000127).
+; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
+; Expected: Game end: win at about frame 28000 to 36000 by trigger 01000054 [Win]Escape Plane 5: Victory Fuse. Some waits time out while the units look for the last anti-air soldiers.
 1 triggerlog 1
 2 detaillog 0
-3 damagetrace RHAD
-500 kill NASPOTA
-500 kill NASPOTB
-500 kill NASPOTC
-500 kill NASPOTD
-500 kill NASPOTE
-500 kill NASPOTF
-500 kill NASPOTG
-500 kill NASPOTH
-500 kill NASPOTI
-500 kill NASPOTJ
-500 kill NASPOTK
-500 kill NASPOTL
-500 kill NASPOTM
-502 waittrigger 01000027 600
-504 waittrigger 01000366 1500
-1100 grantunit E1 36 100
-1101 grantunit E1 36 101
-1131 planmove E1 38 102
-1132 waittrigger 01000049 1500
-1700 killhouse Pacific_House 0
-1700 kill CAPP
-1701 killhouse Latin_House 1
-1702 move RHAD 75 112
-1750 kill SHK
-1750 kill E2
-1750 kill E1
-1750 kill JTNK
-1750 kill RIOT
-1750 kill DOG
-1750 kill TERROR
-1750 kill FLAMER
-1750 kill ENGINEER
-1750 kill SNIPE
-1750 kill FLAKT
-1750 kill SCHP
-1750 kill NCHF
-1750 kill HTNK
-2300 kill SHK
-2300 kill E2
-2300 kill E1
-2300 kill JTNK
-2300 kill RIOT
-2300 kill DOG
-2300 kill TERROR
-2300 kill FLAMER
-2300 kill ENGINEER
-2300 kill SNIPE
-2300 kill FLAKT
-2300 kill SCHP
-2300 kill NCHF
-2300 kill HTNK
-2400 waittrigger 01000064 1500
-2402 clickon RHAD 76 114
-2403 waittrigger 01000127 1500
-2404 waittrigger 01000054 2000
-2405 quit
+3 command DebugInvulnerable
+700 selectowners
+702 strikeobj NASPOTA 56 120 2 all INIT
+722 waitgone NASPOTA 56 120 2 2500
+723 strikeobj NASPOTA 56 120 2 all INIT
+743 waitgone NASPOTA 56 120 2 2500
+744 strikeobj NASPOTA 56 120 2 all INIT
+764 waitgone NASPOTA 56 120 2 2500
+765 strikeobj NASPOTM 28 120 2 all INIT
+785 waitgone NASPOTM 28 120 2 2500
+786 strikeobj NASPOTM 28 120 2 all INIT
+806 waitgone NASPOTM 28 120 2 2500
+807 strikeobj NASPOTM 28 120 2 all INIT
+827 waitgone NASPOTM 28 120 2 2500
+828 strikeobj NASPOTC 42 105 2 all INIT
+848 waitgone NASPOTC 42 105 2 2500
+849 strikeobj NASPOTC 42 105 2 all INIT
+869 waitgone NASPOTC 42 105 2 2500
+870 strikeobj NASPOTC 42 105 2 all INIT
+890 waitgone NASPOTC 42 105 2 2500
+891 strikeobj NASPOTB 54 84 2 all INIT
+911 waitgone NASPOTB 54 84 2 2500
+912 strikeobj NASPOTB 54 84 2 all INIT
+932 waitgone NASPOTB 54 84 2 2500
+933 strikeobj NASPOTB 54 84 2 all INIT
+953 waitgone NASPOTB 54 84 2 2500
+954 waittrigger 01000366 1500
+955 move INIT 38 100
+1255 move INIT 38 100
+1555 move INIT 38 100
+1855 move INIT 38 100
+2155 move INIT 38 100
+2455 waittrigger 01000049 1500
+2457 attackmovecell INIT 38 101
+2757 attackmovecell INIT 38 101
+3057 attackmovecell INIT 38 101
+3357 attackmovecell INIT 38 101
+3657 attackmovecell INIT 38 101
+3957 attackmovecell INIT 38 101
+4257 attackmovecell INIT 38 101
+4557 attackmovecell INIT 38 101
+4858 strikeobj CAPP 107 92 1 all LTNK
+4888 waitgone CAPP 107 92 1 1500
+4889 strikeobj CAPP 107 92 1 all LTNK
+4919 waitgone CAPP 107 92 1 1500
+4920 strikeobj CAPP 107 92 1 all LTNK
+4950 waitgone CAPP 107 92 1 1500
+4951 strikeobj CAPP 107 92 1 all LTNK
+4981 waitgone CAPP 107 92 1 1500
+4982 strikeobj CAPP 107 84 1 all LTNK
+5012 waitgone CAPP 107 84 1 1500
+5013 strikeobj CAPP 107 84 1 all LTNK
+5043 waitgone CAPP 107 84 1 1500
+5044 strikeobj CAPP 107 84 1 all LTNK
+5074 waitgone CAPP 107 84 1 1500
+5075 strikeobj CAPP 107 84 1 all LTNK
+5105 waitgone CAPP 107 84 1 1500
+5106 strikeobj CAPP 107 88 1 all LTNK
+5136 waitgone CAPP 107 88 1 1500
+5137 strikeobj CAPP 107 88 1 all LTNK
+5167 waitgone CAPP 107 88 1 1500
+5168 strikeobj CAPP 107 88 1 all LTNK
+5198 waitgone CAPP 107 88 1 1500
+5199 strikeobj CAPP 107 88 1 all LTNK
+5229 waitgone CAPP 107 88 1 1500
+5230 strikeobj HTK 98 116 300 all LTNK
+5231 strikeobj HTK 98 116 300 all YTNK
+5232 strikeobj HTK 98 116 300 all STING
+5233 strikeobj HTK 98 116 300 all SHK
+5234 strikeobj HTK 98 116 300 all FLAKT
+5235 strikeobj HTK 98 116 300 all FLAMER
+5236 strikeobj HTK 98 116 300 all VIRUS
+5237 strikeobj HTK 98 116 300 all E1
+5238 strikeobj HTK 98 116 300 all SAPC
+5239 waitgone HTK 98 116 300 900
+5240 strikeobj SCHP 98 116 300 all LTNK
+5241 strikeobj SCHP 98 116 300 all YTNK
+5242 strikeobj SCHP 98 116 300 all STING
+5243 strikeobj SCHP 98 116 300 all SHK
+5244 strikeobj SCHP 98 116 300 all FLAKT
+5245 strikeobj SCHP 98 116 300 all FLAMER
+5246 strikeobj SCHP 98 116 300 all VIRUS
+5247 strikeobj SCHP 98 116 300 all E1
+5248 strikeobj SCHP 98 116 300 all SAPC
+5249 waitgone SCHP 98 116 300 900
+5250 strikeobj AERO 98 116 300 all LTNK
+5251 strikeobj AERO 98 116 300 all YTNK
+5252 strikeobj AERO 98 116 300 all STING
+5253 strikeobj AERO 98 116 300 all SHK
+5254 strikeobj AERO 98 116 300 all FLAKT
+5255 strikeobj AERO 98 116 300 all FLAMER
+5256 strikeobj AERO 98 116 300 all VIRUS
+5257 strikeobj AERO 98 116 300 all E1
+5258 strikeobj AERO 98 116 300 all SAPC
+5259 waitgone AERO 98 116 300 900
+5260 strikeobj FLAKT 98 116 300 all LTNK
+5261 strikeobj FLAKT 98 116 300 all YTNK
+5262 strikeobj FLAKT 98 116 300 all STING
+5263 strikeobj FLAKT 98 116 300 all SHK
+5264 strikeobj FLAKT 98 116 300 all FLAKT
+5265 strikeobj FLAKT 98 116 300 all FLAMER
+5266 strikeobj FLAKT 98 116 300 all VIRUS
+5267 strikeobj FLAKT 98 116 300 all E1
+5268 strikeobj FLAKT 98 116 300 all SAPC
+5269 waitgone FLAKT 98 116 300 900
+5270 strikeobj GGI 98 116 300 all LTNK
+5271 strikeobj GGI 98 116 300 all YTNK
+5272 strikeobj GGI 98 116 300 all STING
+5273 strikeobj GGI 98 116 300 all SHK
+5274 strikeobj GGI 98 116 300 all FLAKT
+5275 strikeobj GGI 98 116 300 all FLAMER
+5276 strikeobj GGI 98 116 300 all VIRUS
+5277 strikeobj GGI 98 116 300 all E1
+5278 strikeobj GGI 98 116 300 all SAPC
+5279 waitgone GGI 98 116 300 900
+5280 strikeobj HTK 98 116 300 all LTNK
+5281 strikeobj HTK 98 116 300 all YTNK
+5282 strikeobj HTK 98 116 300 all STING
+5283 strikeobj HTK 98 116 300 all SHK
+5284 strikeobj HTK 98 116 300 all FLAKT
+5285 strikeobj HTK 98 116 300 all FLAMER
+5286 strikeobj HTK 98 116 300 all VIRUS
+5287 strikeobj HTK 98 116 300 all E1
+5288 strikeobj HTK 98 116 300 all SAPC
+5289 waitgone HTK 98 116 300 900
+5290 strikeobj SCHP 98 116 300 all LTNK
+5291 strikeobj SCHP 98 116 300 all YTNK
+5292 strikeobj SCHP 98 116 300 all STING
+5293 strikeobj SCHP 98 116 300 all SHK
+5294 strikeobj SCHP 98 116 300 all FLAKT
+5295 strikeobj SCHP 98 116 300 all FLAMER
+5296 strikeobj SCHP 98 116 300 all VIRUS
+5297 strikeobj SCHP 98 116 300 all E1
+5298 strikeobj SCHP 98 116 300 all SAPC
+5299 waitgone SCHP 98 116 300 900
+5300 strikeobj AERO 98 116 300 all LTNK
+5301 strikeobj AERO 98 116 300 all YTNK
+5302 strikeobj AERO 98 116 300 all STING
+5303 strikeobj AERO 98 116 300 all SHK
+5304 strikeobj AERO 98 116 300 all FLAKT
+5305 strikeobj AERO 98 116 300 all FLAMER
+5306 strikeobj AERO 98 116 300 all VIRUS
+5307 strikeobj AERO 98 116 300 all E1
+5308 strikeobj AERO 98 116 300 all SAPC
+5309 waitgone AERO 98 116 300 900
+5310 strikeobj FLAKT 98 116 300 all LTNK
+5311 strikeobj FLAKT 98 116 300 all YTNK
+5312 strikeobj FLAKT 98 116 300 all STING
+5313 strikeobj FLAKT 98 116 300 all SHK
+5314 strikeobj FLAKT 98 116 300 all FLAKT
+5315 strikeobj FLAKT 98 116 300 all FLAMER
+5316 strikeobj FLAKT 98 116 300 all VIRUS
+5317 strikeobj FLAKT 98 116 300 all E1
+5318 strikeobj FLAKT 98 116 300 all SAPC
+5319 waitgone FLAKT 98 116 300 900
+5320 strikeobj GGI 98 116 300 all LTNK
+5321 strikeobj GGI 98 116 300 all YTNK
+5322 strikeobj GGI 98 116 300 all STING
+5323 strikeobj GGI 98 116 300 all SHK
+5324 strikeobj GGI 98 116 300 all FLAKT
+5325 strikeobj GGI 98 116 300 all FLAMER
+5326 strikeobj GGI 98 116 300 all VIRUS
+5327 strikeobj GGI 98 116 300 all E1
+5328 strikeobj GGI 98 116 300 all SAPC
+5329 waitgone GGI 98 116 300 900
+5330 strikeobj HTK 98 116 300 all LTNK
+5331 strikeobj HTK 98 116 300 all YTNK
+5332 strikeobj HTK 98 116 300 all STING
+5333 strikeobj HTK 98 116 300 all SHK
+5334 strikeobj HTK 98 116 300 all FLAKT
+5335 strikeobj HTK 98 116 300 all FLAMER
+5336 strikeobj HTK 98 116 300 all VIRUS
+5337 strikeobj HTK 98 116 300 all E1
+5338 strikeobj HTK 98 116 300 all SAPC
+5339 waitgone HTK 98 116 300 900
+5340 strikeobj SCHP 98 116 300 all LTNK
+5341 strikeobj SCHP 98 116 300 all YTNK
+5342 strikeobj SCHP 98 116 300 all STING
+5343 strikeobj SCHP 98 116 300 all SHK
+5344 strikeobj SCHP 98 116 300 all FLAKT
+5345 strikeobj SCHP 98 116 300 all FLAMER
+5346 strikeobj SCHP 98 116 300 all VIRUS
+5347 strikeobj SCHP 98 116 300 all E1
+5348 strikeobj SCHP 98 116 300 all SAPC
+5349 waitgone SCHP 98 116 300 900
+5350 strikeobj AERO 98 116 300 all LTNK
+5351 strikeobj AERO 98 116 300 all YTNK
+5352 strikeobj AERO 98 116 300 all STING
+5353 strikeobj AERO 98 116 300 all SHK
+5354 strikeobj AERO 98 116 300 all FLAKT
+5355 strikeobj AERO 98 116 300 all FLAMER
+5356 strikeobj AERO 98 116 300 all VIRUS
+5357 strikeobj AERO 98 116 300 all E1
+5358 strikeobj AERO 98 116 300 all SAPC
+5359 waitgone AERO 98 116 300 900
+5360 strikeobj FLAKT 98 116 300 all LTNK
+5361 strikeobj FLAKT 98 116 300 all YTNK
+5362 strikeobj FLAKT 98 116 300 all STING
+5363 strikeobj FLAKT 98 116 300 all SHK
+5364 strikeobj FLAKT 98 116 300 all FLAKT
+5365 strikeobj FLAKT 98 116 300 all FLAMER
+5366 strikeobj FLAKT 98 116 300 all VIRUS
+5367 strikeobj FLAKT 98 116 300 all E1
+5368 strikeobj FLAKT 98 116 300 all SAPC
+5369 waitgone FLAKT 98 116 300 900
+5370 strikeobj GGI 98 116 300 all LTNK
+5371 strikeobj GGI 98 116 300 all YTNK
+5372 strikeobj GGI 98 116 300 all STING
+5373 strikeobj GGI 98 116 300 all SHK
+5374 strikeobj GGI 98 116 300 all FLAKT
+5375 strikeobj GGI 98 116 300 all FLAMER
+5376 strikeobj GGI 98 116 300 all VIRUS
+5377 strikeobj GGI 98 116 300 all E1
+5378 strikeobj GGI 98 116 300 all SAPC
+5379 waitgone GGI 98 116 300 900
+5380 strikeobj HTK 98 116 300 all LTNK
+5381 strikeobj HTK 98 116 300 all YTNK
+5382 strikeobj HTK 98 116 300 all STING
+5383 strikeobj HTK 98 116 300 all SHK
+5384 strikeobj HTK 98 116 300 all FLAKT
+5385 strikeobj HTK 98 116 300 all FLAMER
+5386 strikeobj HTK 98 116 300 all VIRUS
+5387 strikeobj HTK 98 116 300 all E1
+5388 strikeobj HTK 98 116 300 all SAPC
+5389 waitgone HTK 98 116 300 900
+5390 strikeobj SCHP 98 116 300 all LTNK
+5391 strikeobj SCHP 98 116 300 all YTNK
+5392 strikeobj SCHP 98 116 300 all STING
+5393 strikeobj SCHP 98 116 300 all SHK
+5394 strikeobj SCHP 98 116 300 all FLAKT
+5395 strikeobj SCHP 98 116 300 all FLAMER
+5396 strikeobj SCHP 98 116 300 all VIRUS
+5397 strikeobj SCHP 98 116 300 all E1
+5398 strikeobj SCHP 98 116 300 all SAPC
+5399 waitgone SCHP 98 116 300 900
+5400 strikeobj AERO 98 116 300 all LTNK
+5401 strikeobj AERO 98 116 300 all YTNK
+5402 strikeobj AERO 98 116 300 all STING
+5403 strikeobj AERO 98 116 300 all SHK
+5404 strikeobj AERO 98 116 300 all FLAKT
+5405 strikeobj AERO 98 116 300 all FLAMER
+5406 strikeobj AERO 98 116 300 all VIRUS
+5407 strikeobj AERO 98 116 300 all E1
+5408 strikeobj AERO 98 116 300 all SAPC
+5409 waitgone AERO 98 116 300 900
+5410 strikeobj FLAKT 98 116 300 all LTNK
+5411 strikeobj FLAKT 98 116 300 all YTNK
+5412 strikeobj FLAKT 98 116 300 all STING
+5413 strikeobj FLAKT 98 116 300 all SHK
+5414 strikeobj FLAKT 98 116 300 all FLAKT
+5415 strikeobj FLAKT 98 116 300 all FLAMER
+5416 strikeobj FLAKT 98 116 300 all VIRUS
+5417 strikeobj FLAKT 98 116 300 all E1
+5418 strikeobj FLAKT 98 116 300 all SAPC
+5419 waitgone FLAKT 98 116 300 900
+5420 strikeobj GGI 98 116 300 all LTNK
+5421 strikeobj GGI 98 116 300 all YTNK
+5422 strikeobj GGI 98 116 300 all STING
+5423 strikeobj GGI 98 116 300 all SHK
+5424 strikeobj GGI 98 116 300 all FLAKT
+5425 strikeobj GGI 98 116 300 all FLAMER
+5426 strikeobj GGI 98 116 300 all VIRUS
+5427 strikeobj GGI 98 116 300 all E1
+5428 strikeobj GGI 98 116 300 all SAPC
+5429 waitgone GGI 98 116 300 900
+5430 strikeobj HTK 98 116 300 all LTNK
+5431 strikeobj HTK 98 116 300 all YTNK
+5432 strikeobj HTK 98 116 300 all STING
+5433 strikeobj HTK 98 116 300 all SHK
+5434 strikeobj HTK 98 116 300 all FLAKT
+5435 strikeobj HTK 98 116 300 all FLAMER
+5436 strikeobj HTK 98 116 300 all VIRUS
+5437 strikeobj HTK 98 116 300 all E1
+5438 strikeobj HTK 98 116 300 all SAPC
+5439 waitgone HTK 98 116 300 900
+5440 strikeobj SCHP 98 116 300 all LTNK
+5441 strikeobj SCHP 98 116 300 all YTNK
+5442 strikeobj SCHP 98 116 300 all STING
+5443 strikeobj SCHP 98 116 300 all SHK
+5444 strikeobj SCHP 98 116 300 all FLAKT
+5445 strikeobj SCHP 98 116 300 all FLAMER
+5446 strikeobj SCHP 98 116 300 all VIRUS
+5447 strikeobj SCHP 98 116 300 all E1
+5448 strikeobj SCHP 98 116 300 all SAPC
+5449 waitgone SCHP 98 116 300 900
+5450 strikeobj AERO 98 116 300 all LTNK
+5451 strikeobj AERO 98 116 300 all YTNK
+5452 strikeobj AERO 98 116 300 all STING
+5453 strikeobj AERO 98 116 300 all SHK
+5454 strikeobj AERO 98 116 300 all FLAKT
+5455 strikeobj AERO 98 116 300 all FLAMER
+5456 strikeobj AERO 98 116 300 all VIRUS
+5457 strikeobj AERO 98 116 300 all E1
+5458 strikeobj AERO 98 116 300 all SAPC
+5459 waitgone AERO 98 116 300 900
+5460 strikeobj FLAKT 98 116 300 all LTNK
+5461 strikeobj FLAKT 98 116 300 all YTNK
+5462 strikeobj FLAKT 98 116 300 all STING
+5463 strikeobj FLAKT 98 116 300 all SHK
+5464 strikeobj FLAKT 98 116 300 all FLAKT
+5465 strikeobj FLAKT 98 116 300 all FLAMER
+5466 strikeobj FLAKT 98 116 300 all VIRUS
+5467 strikeobj FLAKT 98 116 300 all E1
+5468 strikeobj FLAKT 98 116 300 all SAPC
+5469 waitgone FLAKT 98 116 300 900
+5470 strikeobj GGI 98 116 300 all LTNK
+5471 strikeobj GGI 98 116 300 all YTNK
+5472 strikeobj GGI 98 116 300 all STING
+5473 strikeobj GGI 98 116 300 all SHK
+5474 strikeobj GGI 98 116 300 all FLAKT
+5475 strikeobj GGI 98 116 300 all FLAMER
+5476 strikeobj GGI 98 116 300 all VIRUS
+5477 strikeobj GGI 98 116 300 all E1
+5478 strikeobj GGI 98 116 300 all SAPC
+5479 waitgone GGI 98 116 300 900
+5480 strikeobj HTK 98 116 300 all LTNK
+5481 strikeobj HTK 98 116 300 all YTNK
+5482 strikeobj HTK 98 116 300 all STING
+5483 strikeobj HTK 98 116 300 all SHK
+5484 strikeobj HTK 98 116 300 all FLAKT
+5485 strikeobj HTK 98 116 300 all FLAMER
+5486 strikeobj HTK 98 116 300 all VIRUS
+5487 strikeobj HTK 98 116 300 all E1
+5488 strikeobj HTK 98 116 300 all SAPC
+5489 waitgone HTK 98 116 300 900
+5490 strikeobj SCHP 98 116 300 all LTNK
+5491 strikeobj SCHP 98 116 300 all YTNK
+5492 strikeobj SCHP 98 116 300 all STING
+5493 strikeobj SCHP 98 116 300 all SHK
+5494 strikeobj SCHP 98 116 300 all FLAKT
+5495 strikeobj SCHP 98 116 300 all FLAMER
+5496 strikeobj SCHP 98 116 300 all VIRUS
+5497 strikeobj SCHP 98 116 300 all E1
+5498 strikeobj SCHP 98 116 300 all SAPC
+5499 waitgone SCHP 98 116 300 900
+5500 strikeobj AERO 98 116 300 all LTNK
+5501 strikeobj AERO 98 116 300 all YTNK
+5502 strikeobj AERO 98 116 300 all STING
+5503 strikeobj AERO 98 116 300 all SHK
+5504 strikeobj AERO 98 116 300 all FLAKT
+5505 strikeobj AERO 98 116 300 all FLAMER
+5506 strikeobj AERO 98 116 300 all VIRUS
+5507 strikeobj AERO 98 116 300 all E1
+5508 strikeobj AERO 98 116 300 all SAPC
+5509 waitgone AERO 98 116 300 900
+5510 strikeobj FLAKT 98 116 300 all LTNK
+5511 strikeobj FLAKT 98 116 300 all YTNK
+5512 strikeobj FLAKT 98 116 300 all STING
+5513 strikeobj FLAKT 98 116 300 all SHK
+5514 strikeobj FLAKT 98 116 300 all FLAKT
+5515 strikeobj FLAKT 98 116 300 all FLAMER
+5516 strikeobj FLAKT 98 116 300 all VIRUS
+5517 strikeobj FLAKT 98 116 300 all E1
+5518 strikeobj FLAKT 98 116 300 all SAPC
+5519 waitgone FLAKT 98 116 300 900
+5520 strikeobj GGI 98 116 300 all LTNK
+5521 strikeobj GGI 98 116 300 all YTNK
+5522 strikeobj GGI 98 116 300 all STING
+5523 strikeobj GGI 98 116 300 all SHK
+5524 strikeobj GGI 98 116 300 all FLAKT
+5525 strikeobj GGI 98 116 300 all FLAMER
+5526 strikeobj GGI 98 116 300 all VIRUS
+5527 strikeobj GGI 98 116 300 all E1
+5528 strikeobj GGI 98 116 300 all SAPC
+5529 waitgone GGI 98 116 300 900
+5530 strikeobj HTK 98 116 300 all LTNK
+5531 strikeobj HTK 98 116 300 all YTNK
+5532 strikeobj HTK 98 116 300 all STING
+5533 strikeobj HTK 98 116 300 all SHK
+5534 strikeobj HTK 98 116 300 all FLAKT
+5535 strikeobj HTK 98 116 300 all FLAMER
+5536 strikeobj HTK 98 116 300 all VIRUS
+5537 strikeobj HTK 98 116 300 all E1
+5538 strikeobj HTK 98 116 300 all SAPC
+5539 waitgone HTK 98 116 300 900
+5540 strikeobj SCHP 98 116 300 all LTNK
+5541 strikeobj SCHP 98 116 300 all YTNK
+5542 strikeobj SCHP 98 116 300 all STING
+5543 strikeobj SCHP 98 116 300 all SHK
+5544 strikeobj SCHP 98 116 300 all FLAKT
+5545 strikeobj SCHP 98 116 300 all FLAMER
+5546 strikeobj SCHP 98 116 300 all VIRUS
+5547 strikeobj SCHP 98 116 300 all E1
+5548 strikeobj SCHP 98 116 300 all SAPC
+5549 waitgone SCHP 98 116 300 900
+5550 strikeobj AERO 98 116 300 all LTNK
+5551 strikeobj AERO 98 116 300 all YTNK
+5552 strikeobj AERO 98 116 300 all STING
+5553 strikeobj AERO 98 116 300 all SHK
+5554 strikeobj AERO 98 116 300 all FLAKT
+5555 strikeobj AERO 98 116 300 all FLAMER
+5556 strikeobj AERO 98 116 300 all VIRUS
+5557 strikeobj AERO 98 116 300 all E1
+5558 strikeobj AERO 98 116 300 all SAPC
+5559 waitgone AERO 98 116 300 900
+5560 strikeobj FLAKT 98 116 300 all LTNK
+5561 strikeobj FLAKT 98 116 300 all YTNK
+5562 strikeobj FLAKT 98 116 300 all STING
+5563 strikeobj FLAKT 98 116 300 all SHK
+5564 strikeobj FLAKT 98 116 300 all FLAKT
+5565 strikeobj FLAKT 98 116 300 all FLAMER
+5566 strikeobj FLAKT 98 116 300 all VIRUS
+5567 strikeobj FLAKT 98 116 300 all E1
+5568 strikeobj FLAKT 98 116 300 all SAPC
+5569 waitgone FLAKT 98 116 300 900
+5570 strikeobj GGI 98 116 300 all LTNK
+5571 strikeobj GGI 98 116 300 all YTNK
+5572 strikeobj GGI 98 116 300 all STING
+5573 strikeobj GGI 98 116 300 all SHK
+5574 strikeobj GGI 98 116 300 all FLAKT
+5575 strikeobj GGI 98 116 300 all FLAMER
+5576 strikeobj GGI 98 116 300 all VIRUS
+5577 strikeobj GGI 98 116 300 all E1
+5578 strikeobj GGI 98 116 300 all SAPC
+5579 waitgone GGI 98 116 300 900
+5580 waitlocal 6 1 3000
+5583 move RHAD 75 112
+5583 move INIT 73 112
+5883 move RHAD 75 112
+5883 move INIT 73 112
+6183 move RHAD 75 112
+6183 move INIT 73 112
+6483 move RHAD 75 112
+6483 move INIT 73 112
+6783 move RHAD 75 112
+6783 move INIT 73 112
+7083 clickon RHAD 76 114
+7083 clickon RHAD 76 115
+7083 clickon RHAD 76 113
+7083 clickon RHAD 77 114
+7083 clickon RHAD 75 114
+7083 clickon RHAD 77 115
+7083 clickon RHAD 75 115
+7383 clickon RHAD 76 114
+7383 clickon RHAD 76 115
+7383 clickon RHAD 76 113
+7383 clickon RHAD 77 114
+7383 clickon RHAD 75 114
+7383 clickon RHAD 77 115
+7383 clickon RHAD 75 115
+7683 clickon RHAD 76 114
+7683 clickon RHAD 76 115
+7683 clickon RHAD 76 113
+7683 clickon RHAD 77 114
+7683 clickon RHAD 75 114
+7683 clickon RHAD 77 115
+7683 clickon RHAD 75 115
+7983 clickon RHAD 76 114
+7983 clickon RHAD 76 115
+7983 clickon RHAD 76 113
+7983 clickon RHAD 77 114
+7983 clickon RHAD 75 114
+7983 clickon RHAD 77 115
+7983 clickon RHAD 75 115
+8283 clickon RHAD 76 114
+8283 clickon RHAD 76 115
+8283 clickon RHAD 76 113
+8283 clickon RHAD 77 114
+8283 clickon RHAD 75 114
+8283 clickon RHAD 77 115
+8283 clickon RHAD 75 115
+8583 waittrigger 01000127 1500
+8584 waittrigger 01000054 2000
+8885 quit

@@ -1,19 +1,1016 @@
-; Mental Omega Epsilon 15 Memory Dealer [EBREED]: the player's win by a scripted play.
-; Forced: the starting engineer replaced by two placed beside the Russia2 conyard (the 100-cell walk through the Soviet base is skipped) and the Soviet laser turrets (NALASR) next to the conyard killed (they kill an engineer in 80 frames). Not forced: the capture, the sellout trigger 01000312, the objective chain and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ebreed-win.txt -Mods MentalOmega -Map EBREED.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 1279 by trigger 01000229 [Win] - End Scenario.
-; EBREED (Epsilon 15, Memory Dealer): the capture of the PsiCorps2 conyard (trigger 01000139) enables the USSR sellout trigger, which needs every USSR factory gone; the YATECH junction exists from the start, so the win follows 10 s later.
+; Mental Omega Epsilon Memory Dealer [EBREED]: won by the player's orders alone.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ebreed-win.txt -Mods MentalOmega -Map EBREED.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
+; The way: the Mastermind takes the airfield near 137,48, which brings Stingers with engineers (trigger 01000092; on Hard that is the only engineer). It then goes ahead and takes the Soviet tank crews on the way, and the engineer follows and captures the construction yard at 65,66 (01000139). That gives a base and money, and Lasher tanks built there destroy the Soviet factories and the buildings that trigger 01000312 names.
+; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
+; Expected: Game end: win at about frame 20000 to 27000 by trigger 01000229 [Win] - End Scenario. Some waits time out while the tanks look for the last buildings.
 1 triggerlog 1
 2 detaillog 0
-10 kill YENGINEER 1
-990 kill NALASR
-1000 grantunit YENGINEER 64 68
-1002 grantunit YENGINEER 65 68
-1100 capture YENGINEER 65 66
-1102 waittrigger 01000139 1500
-1104 waittrigger 01000159 300
-1106 killhouse USSR_House 0
-1108 waittrigger 01000312 600
-1110 waittrigger 01000183 600
-1112 waittrigger 01000229 600
-1114 quit
+3 command DebugInvulnerable
+1000 move MIND 137 58
+1300 move MIND 137 58
+1600 move MIND 137 58
+1900 strikeobj HTNK 137 48 14 all
+1901 waitgone HTNK 137 48 14 500
+1902 strikeobj SCAR 137 48 14 all
+1903 waitgone SCAR 137 48 14 500
+1904 strikeobj SHOCK 137 48 14 all
+1905 waitgone SHOCK 137 48 14 500
+1906 strikeobj E2 137 48 14 all
+1907 waitgone E2 137 48 14 500
+1908 strikeobj FLAKT 137 48 14 all
+1909 waitgone FLAKT 137 48 14 500
+1910 strikeobj NALASR 137 48 14 all
+1911 waitgone NALASR 137 48 14 500
+1912 strikeobj HTNK 137 48 14 all
+1913 waitgone HTNK 137 48 14 500
+1914 strikeobj SCAR 137 48 14 all
+1915 waitgone SCAR 137 48 14 500
+1916 strikeobj SHOCK 137 48 14 all
+1917 waitgone SHOCK 137 48 14 500
+1918 strikeobj E2 137 48 14 all
+1919 waitgone E2 137 48 14 500
+1920 strikeobj FLAKT 137 48 14 all
+1921 waitgone FLAKT 137 48 14 500
+1922 strikeobj NALASR 137 48 14 all
+1923 waitgone NALASR 137 48 14 500
+1924 strikeobj HTNK 137 48 14 all
+1925 waitgone HTNK 137 48 14 500
+1926 strikeobj SCAR 137 48 14 all
+1927 waitgone SCAR 137 48 14 500
+1928 strikeobj SHOCK 137 48 14 all
+1929 waitgone SHOCK 137 48 14 500
+1930 strikeobj E2 137 48 14 all
+1931 waitgone E2 137 48 14 500
+1932 strikeobj FLAKT 137 48 14 all
+1933 waitgone FLAKT 137 48 14 500
+1934 strikeobj NALASR 137 48 14 all
+1935 waitgone NALASR 137 48 14 500
+1936 strikeobj HTNK 137 48 14 all
+1937 waitgone HTNK 137 48 14 500
+1938 strikeobj SCAR 137 48 14 all
+1939 waitgone SCAR 137 48 14 500
+1940 strikeobj SHOCK 137 48 14 all
+1941 waitgone SHOCK 137 48 14 500
+1942 strikeobj E2 137 48 14 all
+1943 waitgone E2 137 48 14 500
+1944 strikeobj FLAKT 137 48 14 all
+1945 waitgone FLAKT 137 48 14 500
+1946 strikeobj NALASR 137 48 14 all
+1947 waitgone NALASR 137 48 14 500
+1948 waittrigger 01000092 1500
+2549 unload 135 36
+2850 unload STING
+3052 move MIND 128 66
+3052 strikeobj HTNK 100 73 14 all MIND
+3202 move MIND 128 66
+3202 strikeobj HTNK 100 73 14 all MIND
+3352 move MIND 128 66
+3352 strikeobj HTNK 100 73 14 all MIND
+3502 move MIND 128 66
+3502 strikeobj HTNK 100 73 14 all MIND
+3652 move MIND 128 66
+3652 strikeobj HTNK 100 73 14 all MIND
+3802 move MIND 128 66
+3802 strikeobj HTNK 100 73 14 all MIND
+3952 move MIND 128 66
+3952 strikeobj HTNK 100 73 14 all MIND
+4052 move MIND 100 75
+4052 strikeobj HTNK 100 73 14 all MIND
+4202 move MIND 100 75
+4202 strikeobj HTNK 100 73 14 all MIND
+4352 move MIND 100 75
+4352 strikeobj HTNK 100 73 14 all MIND
+4502 move MIND 100 75
+4502 strikeobj HTNK 100 73 14 all MIND
+4652 move MIND 100 75
+4652 strikeobj HTNK 100 73 14 all MIND
+4802 move MIND 100 75
+4802 strikeobj HTNK 100 73 14 all MIND
+4952 move MIND 100 75
+4952 strikeobj HTNK 100 73 14 all MIND
+5102 move MIND 100 75
+5102 strikeobj HTNK 100 73 14 all MIND
+5152 move MIND 88 74
+5152 strikeobj HTNK 85 72 12 all MIND
+5302 move MIND 88 74
+5302 strikeobj HTNK 85 72 12 all MIND
+5452 move MIND 88 74
+5452 strikeobj HTNK 85 72 12 all MIND
+5602 move MIND 88 74
+5602 strikeobj HTNK 85 72 12 all MIND
+5752 move MIND 88 74
+5752 strikeobj HTNK 85 72 12 all MIND
+5902 move MIND 88 74
+5902 strikeobj HTNK 85 72 12 all MIND
+6052 move MIND 88 74
+6052 strikeobj HTNK 85 72 12 all MIND
+6202 move MIND 88 74
+6202 strikeobj HTNK 85 72 12 all MIND
+6352 move MIND 88 74
+6352 strikeobj HTNK 85 72 12 all MIND
+6502 move MIND 88 74
+6502 strikeobj HTNK 85 72 12 all MIND
+6653 capture YENGINEER 65 66
+6853 capture YENGINEER 65 66
+7053 capture YENGINEER 65 66
+7253 capture YENGINEER 65 66
+7453 capture YENGINEER 65 66
+7653 capture YENGINEER 65 66
+7853 capture YENGINEER 65 66
+8053 capture YENGINEER 65 66
+8253 capture YENGINEER 65 66
+8453 capture YENGINEER 65 66
+8653 capture YENGINEER 65 66
+8853 capture YENGINEER 65 66
+9053 capture YENGINEER 65 66
+9253 capture YENGINEER 65 66
+9453 capture YENGINEER 65 66
+9653 waittrigger 01000139 6000
+9655 place LTNK
+9655 produce LTNK
+9715 place LTNK
+9715 produce LTNK
+9775 place LTNK
+9775 produce LTNK
+9835 place LTNK
+9835 produce LTNK
+9895 place LTNK
+9895 produce LTNK
+9955 place LTNK
+9955 produce LTNK
+10015 place LTNK
+10015 produce LTNK
+10075 place LTNK
+10075 produce LTNK
+10135 place LTNK
+10135 produce LTNK
+10195 place LTNK
+10195 produce LTNK
+10255 place LTNK
+10255 produce LTNK
+10315 place LTNK
+10315 produce LTNK
+10375 place LTNK
+10375 produce LTNK
+10435 place LTNK
+10435 produce LTNK
+10495 place LTNK
+10495 produce LTNK
+10555 place LTNK
+10555 produce LTNK
+10615 place LTNK
+10615 produce LTNK
+10675 place LTNK
+10675 produce LTNK
+10735 place LTNK
+10735 produce LTNK
+10795 place LTNK
+10795 produce LTNK
+10855 place LTNK
+10855 produce LTNK
+10915 place LTNK
+10915 produce LTNK
+10975 place LTNK
+10975 produce LTNK
+11035 place LTNK
+11035 produce LTNK
+11095 place LTNK
+11095 produce LTNK
+11155 place LTNK
+11155 produce LTNK
+11215 place LTNK
+11215 produce LTNK
+11275 place LTNK
+11275 produce LTNK
+11335 place LTNK
+11335 produce LTNK
+11395 place LTNK
+11395 produce LTNK
+11455 place LTNK
+11455 produce LTNK
+11515 place LTNK
+11515 produce LTNK
+11575 place LTNK
+11575 produce LTNK
+11635 place LTNK
+11635 produce LTNK
+11695 place LTNK
+11695 produce LTNK
+11755 place LTNK
+11755 produce LTNK
+11815 place LTNK
+11815 produce LTNK
+11875 place LTNK
+11875 produce LTNK
+11935 place LTNK
+11935 produce LTNK
+11995 place LTNK
+11995 produce LTNK
+12055 place LTNK
+12055 produce LTNK
+12115 place LTNK
+12115 produce LTNK
+12175 place LTNK
+12175 produce LTNK
+12235 place LTNK
+12235 produce LTNK
+12295 place LTNK
+12295 produce LTNK
+12355 place LTNK
+12355 produce LTNK
+12415 place LTNK
+12415 produce LTNK
+12475 place LTNK
+12475 produce LTNK
+12535 place LTNK
+12535 produce LTNK
+12595 place LTNK
+12595 produce LTNK
+12656 place LTNK
+12656 produce LTNK
+12656 strikeobj NAIRON 73 134 1 all
+12686 waitgone NAIRON 73 134 1 1500
+12687 place LTNK
+12687 produce LTNK
+12687 strikeobj NAIRON 73 134 1 all
+12717 waitgone NAIRON 73 134 1 1500
+12718 place LTNK
+12718 produce LTNK
+12718 strikeobj NAHAND 63 142 1 all
+12748 waitgone NAHAND 63 142 1 1500
+12749 place LTNK
+12749 produce LTNK
+12749 strikeobj NAHAND 63 142 1 all
+12779 waitgone NAHAND 63 142 1 1500
+12780 place LTNK
+12780 produce LTNK
+12780 strikeobj NAAIR 66 146 1 all
+12810 waitgone NAAIR 66 146 1 1500
+12811 place LTNK
+12811 produce LTNK
+12811 strikeobj NAAIR 66 146 1 all
+12841 waitgone NAAIR 66 146 1 1500
+12842 place LTNK
+12842 produce LTNK
+12842 strikeobj NAINDP 53 157 1 all
+12872 waitgone NAINDP 53 157 1 1500
+12873 place LTNK
+12873 produce LTNK
+12873 strikeobj NAINDP 53 157 1 all
+12903 waitgone NAINDP 53 157 1 1500
+12904 place LTNK
+12904 produce LTNK
+12904 strikeobj NAWEAP 47 138 1 all
+12934 waitgone NAWEAP 47 138 1 1500
+12935 place LTNK
+12935 produce LTNK
+12935 strikeobj NAWEAP 47 138 1 all
+12965 waitgone NAWEAP 47 138 1 1500
+12966 place LTNK
+12966 produce LTNK
+12966 strikeobj NARADR 39 142 1 all
+12996 waitgone NARADR 39 142 1 1500
+12997 place LTNK
+12997 produce LTNK
+12997 strikeobj NARADR 39 142 1 all
+13027 waitgone NARADR 39 142 1 1500
+13028 place LTNK
+13028 produce LTNK
+13028 strikeobj NANRCT 70 169 1 all
+13058 waitgone NANRCT 70 169 1 1500
+13059 place LTNK
+13059 produce LTNK
+13059 strikeobj NANRCT 70 169 1 all
+13089 waitgone NANRCT 70 169 1 1500
+13090 place LTNK
+13090 produce LTNK
+13090 strikeobj NAPRIS 92 143 1 all
+13120 waitgone NAPRIS 92 143 1 1500
+13121 place LTNK
+13121 produce LTNK
+13121 strikeobj NAPRIS 92 143 1 all
+13151 waitgone NAPRIS 92 143 1 1500
+13153 place LTNK
+13153 produce LTNK
+13153 strikeobj YAWEAP 70 140 300 all
+13154 waitgone YAWEAP 70 140 300 500
+13155 place LTNK
+13155 produce LTNK
+13155 strikeobj YABRCK 70 140 300 all
+13156 waitgone YABRCK 70 140 300 500
+13157 place LTNK
+13157 produce LTNK
+13157 strikeobj YACNST 70 140 300 all
+13158 waitgone YACNST 70 140 300 500
+13159 place LTNK
+13159 produce LTNK
+13159 strikeobj NAFIST 70 140 300 all
+13160 waitgone NAFIST 70 140 300 500
+13161 place LTNK
+13161 produce LTNK
+13161 strikeobj NARADR 70 140 300 all
+13162 waitgone NARADR 70 140 300 500
+13163 place LTNK
+13163 produce LTNK
+13163 strikeobj NATECHR 70 140 300 all
+13164 waitgone NATECHR 70 140 300 500
+13165 place LTNK
+13165 produce LTNK
+13165 strikeobj NAINDP 70 140 300 all
+13166 waitgone NAINDP 70 140 300 500
+13167 place LTNK
+13167 produce LTNK
+13167 strikeobj NANRCT 70 140 300 all
+13168 waitgone NANRCT 70 140 300 500
+13169 place LTNK
+13169 produce LTNK
+13169 strikeobj NAIRON 70 140 300 all
+13170 waitgone NAIRON 70 140 300 500
+13171 place LTNK
+13171 produce LTNK
+13171 strikeobj NAPRIS 70 140 300 all
+13172 waitgone NAPRIS 70 140 300 500
+13173 place LTNK
+13173 produce LTNK
+13173 strikeobj NAYARD 70 140 300 all
+13174 waitgone NAYARD 70 140 300 500
+13175 place LTNK
+13175 produce LTNK
+13175 strikeobj NAAIR 70 140 300 all
+13176 waitgone NAAIR 70 140 300 500
+13177 place LTNK
+13177 produce LTNK
+13177 strikeobj NAWEAP 70 140 300 all
+13178 waitgone NAWEAP 70 140 300 500
+13179 place LTNK
+13179 produce LTNK
+13179 strikeobj NAHAND 70 140 300 all
+13180 waitgone NAHAND 70 140 300 500
+13181 place LTNK
+13181 produce LTNK
+13181 strikeobj NACNST 70 140 300 all
+13182 waitgone NACNST 70 140 300 500
+13183 place LTNK
+13183 produce LTNK
+13183 strikeobj YAWEAP 70 140 300 all
+13184 waitgone YAWEAP 70 140 300 500
+13185 place LTNK
+13185 produce LTNK
+13185 strikeobj YABRCK 70 140 300 all
+13186 waitgone YABRCK 70 140 300 500
+13187 place LTNK
+13187 produce LTNK
+13187 strikeobj YACNST 70 140 300 all
+13188 waitgone YACNST 70 140 300 500
+13189 place LTNK
+13189 produce LTNK
+13189 strikeobj NAFIST 70 140 300 all
+13190 waitgone NAFIST 70 140 300 500
+13191 place LTNK
+13191 produce LTNK
+13191 strikeobj NARADR 70 140 300 all
+13192 waitgone NARADR 70 140 300 500
+13193 place LTNK
+13193 produce LTNK
+13193 strikeobj NATECHR 70 140 300 all
+13194 waitgone NATECHR 70 140 300 500
+13195 place LTNK
+13195 produce LTNK
+13195 strikeobj NAINDP 70 140 300 all
+13196 waitgone NAINDP 70 140 300 500
+13197 place LTNK
+13197 produce LTNK
+13197 strikeobj NANRCT 70 140 300 all
+13198 waitgone NANRCT 70 140 300 500
+13199 place LTNK
+13199 produce LTNK
+13199 strikeobj NAIRON 70 140 300 all
+13200 waitgone NAIRON 70 140 300 500
+13201 place LTNK
+13201 produce LTNK
+13201 strikeobj NAPRIS 70 140 300 all
+13202 waitgone NAPRIS 70 140 300 500
+13203 place LTNK
+13203 produce LTNK
+13203 strikeobj NAYARD 70 140 300 all
+13204 waitgone NAYARD 70 140 300 500
+13205 place LTNK
+13205 produce LTNK
+13205 strikeobj NAAIR 70 140 300 all
+13206 waitgone NAAIR 70 140 300 500
+13207 place LTNK
+13207 produce LTNK
+13207 strikeobj NAWEAP 70 140 300 all
+13208 waitgone NAWEAP 70 140 300 500
+13209 place LTNK
+13209 produce LTNK
+13209 strikeobj NAHAND 70 140 300 all
+13210 waitgone NAHAND 70 140 300 500
+13211 place LTNK
+13211 produce LTNK
+13211 strikeobj NACNST 70 140 300 all
+13212 waitgone NACNST 70 140 300 500
+13213 place LTNK
+13213 produce LTNK
+13213 strikeobj YAWEAP 70 140 300 all
+13214 waitgone YAWEAP 70 140 300 500
+13215 place LTNK
+13215 produce LTNK
+13215 strikeobj YABRCK 70 140 300 all
+13216 waitgone YABRCK 70 140 300 500
+13217 place LTNK
+13217 produce LTNK
+13217 strikeobj YACNST 70 140 300 all
+13218 waitgone YACNST 70 140 300 500
+13219 place LTNK
+13219 produce LTNK
+13219 strikeobj NAFIST 70 140 300 all
+13220 waitgone NAFIST 70 140 300 500
+13221 place LTNK
+13221 produce LTNK
+13221 strikeobj NARADR 70 140 300 all
+13222 waitgone NARADR 70 140 300 500
+13223 place LTNK
+13223 produce LTNK
+13223 strikeobj NATECHR 70 140 300 all
+13224 waitgone NATECHR 70 140 300 500
+13225 place LTNK
+13225 produce LTNK
+13225 strikeobj NAINDP 70 140 300 all
+13226 waitgone NAINDP 70 140 300 500
+13227 place LTNK
+13227 produce LTNK
+13227 strikeobj NANRCT 70 140 300 all
+13228 waitgone NANRCT 70 140 300 500
+13229 place LTNK
+13229 produce LTNK
+13229 strikeobj NAIRON 70 140 300 all
+13230 waitgone NAIRON 70 140 300 500
+13231 place LTNK
+13231 produce LTNK
+13231 strikeobj NAPRIS 70 140 300 all
+13232 waitgone NAPRIS 70 140 300 500
+13233 place LTNK
+13233 produce LTNK
+13233 strikeobj NAYARD 70 140 300 all
+13234 waitgone NAYARD 70 140 300 500
+13235 place LTNK
+13235 produce LTNK
+13235 strikeobj NAAIR 70 140 300 all
+13236 waitgone NAAIR 70 140 300 500
+13237 place LTNK
+13237 produce LTNK
+13237 strikeobj NAWEAP 70 140 300 all
+13238 waitgone NAWEAP 70 140 300 500
+13239 place LTNK
+13239 produce LTNK
+13239 strikeobj NAHAND 70 140 300 all
+13240 waitgone NAHAND 70 140 300 500
+13241 place LTNK
+13241 produce LTNK
+13241 strikeobj NACNST 70 140 300 all
+13242 waitgone NACNST 70 140 300 500
+13243 place LTNK
+13243 produce LTNK
+13243 strikeobj YAWEAP 70 140 300 all
+13244 waitgone YAWEAP 70 140 300 500
+13245 place LTNK
+13245 produce LTNK
+13245 strikeobj YABRCK 70 140 300 all
+13246 waitgone YABRCK 70 140 300 500
+13247 place LTNK
+13247 produce LTNK
+13247 strikeobj YACNST 70 140 300 all
+13248 waitgone YACNST 70 140 300 500
+13249 place LTNK
+13249 produce LTNK
+13249 strikeobj NAFIST 70 140 300 all
+13250 waitgone NAFIST 70 140 300 500
+13251 place LTNK
+13251 produce LTNK
+13251 strikeobj NARADR 70 140 300 all
+13252 waitgone NARADR 70 140 300 500
+13253 place LTNK
+13253 produce LTNK
+13253 strikeobj NATECHR 70 140 300 all
+13254 waitgone NATECHR 70 140 300 500
+13255 place LTNK
+13255 produce LTNK
+13255 strikeobj NAINDP 70 140 300 all
+13256 waitgone NAINDP 70 140 300 500
+13257 place LTNK
+13257 produce LTNK
+13257 strikeobj NANRCT 70 140 300 all
+13258 waitgone NANRCT 70 140 300 500
+13259 place LTNK
+13259 produce LTNK
+13259 strikeobj NAIRON 70 140 300 all
+13260 waitgone NAIRON 70 140 300 500
+13261 place LTNK
+13261 produce LTNK
+13261 strikeobj NAPRIS 70 140 300 all
+13262 waitgone NAPRIS 70 140 300 500
+13263 place LTNK
+13263 produce LTNK
+13263 strikeobj NAYARD 70 140 300 all
+13264 waitgone NAYARD 70 140 300 500
+13265 place LTNK
+13265 produce LTNK
+13265 strikeobj NAAIR 70 140 300 all
+13266 waitgone NAAIR 70 140 300 500
+13267 place LTNK
+13267 produce LTNK
+13267 strikeobj NAWEAP 70 140 300 all
+13268 waitgone NAWEAP 70 140 300 500
+13269 place LTNK
+13269 produce LTNK
+13269 strikeobj NAHAND 70 140 300 all
+13270 waitgone NAHAND 70 140 300 500
+13271 place LTNK
+13271 produce LTNK
+13271 strikeobj NACNST 70 140 300 all
+13272 waitgone NACNST 70 140 300 500
+13273 place LTNK
+13273 produce LTNK
+13273 strikeobj YAWEAP 70 140 300 all
+13274 waitgone YAWEAP 70 140 300 500
+13275 place LTNK
+13275 produce LTNK
+13275 strikeobj YABRCK 70 140 300 all
+13276 waitgone YABRCK 70 140 300 500
+13277 place LTNK
+13277 produce LTNK
+13277 strikeobj YACNST 70 140 300 all
+13278 waitgone YACNST 70 140 300 500
+13279 place LTNK
+13279 produce LTNK
+13279 strikeobj NAFIST 70 140 300 all
+13280 waitgone NAFIST 70 140 300 500
+13281 place LTNK
+13281 produce LTNK
+13281 strikeobj NARADR 70 140 300 all
+13282 waitgone NARADR 70 140 300 500
+13283 place LTNK
+13283 produce LTNK
+13283 strikeobj NATECHR 70 140 300 all
+13284 waitgone NATECHR 70 140 300 500
+13285 place LTNK
+13285 produce LTNK
+13285 strikeobj NAINDP 70 140 300 all
+13286 waitgone NAINDP 70 140 300 500
+13287 place LTNK
+13287 produce LTNK
+13287 strikeobj NANRCT 70 140 300 all
+13288 waitgone NANRCT 70 140 300 500
+13289 place LTNK
+13289 produce LTNK
+13289 strikeobj NAIRON 70 140 300 all
+13290 waitgone NAIRON 70 140 300 500
+13291 place LTNK
+13291 produce LTNK
+13291 strikeobj NAPRIS 70 140 300 all
+13292 waitgone NAPRIS 70 140 300 500
+13293 place LTNK
+13293 produce LTNK
+13293 strikeobj NAYARD 70 140 300 all
+13294 waitgone NAYARD 70 140 300 500
+13295 place LTNK
+13295 produce LTNK
+13295 strikeobj NAAIR 70 140 300 all
+13296 waitgone NAAIR 70 140 300 500
+13297 place LTNK
+13297 produce LTNK
+13297 strikeobj NAWEAP 70 140 300 all
+13298 waitgone NAWEAP 70 140 300 500
+13299 place LTNK
+13299 produce LTNK
+13299 strikeobj NAHAND 70 140 300 all
+13300 waitgone NAHAND 70 140 300 500
+13301 place LTNK
+13301 produce LTNK
+13301 strikeobj NACNST 70 140 300 all
+13302 waitgone NACNST 70 140 300 500
+13303 place LTNK
+13303 produce LTNK
+13303 strikeobj YAWEAP 70 140 300 all
+13304 waitgone YAWEAP 70 140 300 500
+13305 place LTNK
+13305 produce LTNK
+13305 strikeobj YABRCK 70 140 300 all
+13306 waitgone YABRCK 70 140 300 500
+13307 place LTNK
+13307 produce LTNK
+13307 strikeobj YACNST 70 140 300 all
+13308 waitgone YACNST 70 140 300 500
+13309 place LTNK
+13309 produce LTNK
+13309 strikeobj NAFIST 70 140 300 all
+13310 waitgone NAFIST 70 140 300 500
+13311 place LTNK
+13311 produce LTNK
+13311 strikeobj NARADR 70 140 300 all
+13312 waitgone NARADR 70 140 300 500
+13313 place LTNK
+13313 produce LTNK
+13313 strikeobj NATECHR 70 140 300 all
+13314 waitgone NATECHR 70 140 300 500
+13315 place LTNK
+13315 produce LTNK
+13315 strikeobj NAINDP 70 140 300 all
+13316 waitgone NAINDP 70 140 300 500
+13317 place LTNK
+13317 produce LTNK
+13317 strikeobj NANRCT 70 140 300 all
+13318 waitgone NANRCT 70 140 300 500
+13319 place LTNK
+13319 produce LTNK
+13319 strikeobj NAIRON 70 140 300 all
+13320 waitgone NAIRON 70 140 300 500
+13321 place LTNK
+13321 produce LTNK
+13321 strikeobj NAPRIS 70 140 300 all
+13322 waitgone NAPRIS 70 140 300 500
+13323 place LTNK
+13323 produce LTNK
+13323 strikeobj NAYARD 70 140 300 all
+13324 waitgone NAYARD 70 140 300 500
+13325 place LTNK
+13325 produce LTNK
+13325 strikeobj NAAIR 70 140 300 all
+13326 waitgone NAAIR 70 140 300 500
+13327 place LTNK
+13327 produce LTNK
+13327 strikeobj NAWEAP 70 140 300 all
+13328 waitgone NAWEAP 70 140 300 500
+13329 place LTNK
+13329 produce LTNK
+13329 strikeobj NAHAND 70 140 300 all
+13330 waitgone NAHAND 70 140 300 500
+13331 place LTNK
+13331 produce LTNK
+13331 strikeobj NACNST 70 140 300 all
+13332 waitgone NACNST 70 140 300 500
+13333 place LTNK
+13333 produce LTNK
+13333 strikeobj YAWEAP 70 140 300 all
+13334 waitgone YAWEAP 70 140 300 500
+13335 place LTNK
+13335 produce LTNK
+13335 strikeobj YABRCK 70 140 300 all
+13336 waitgone YABRCK 70 140 300 500
+13337 place LTNK
+13337 produce LTNK
+13337 strikeobj YACNST 70 140 300 all
+13338 waitgone YACNST 70 140 300 500
+13339 place LTNK
+13339 produce LTNK
+13339 strikeobj NAFIST 70 140 300 all
+13340 waitgone NAFIST 70 140 300 500
+13341 place LTNK
+13341 produce LTNK
+13341 strikeobj NARADR 70 140 300 all
+13342 waitgone NARADR 70 140 300 500
+13343 place LTNK
+13343 produce LTNK
+13343 strikeobj NATECHR 70 140 300 all
+13344 waitgone NATECHR 70 140 300 500
+13345 place LTNK
+13345 produce LTNK
+13345 strikeobj NAINDP 70 140 300 all
+13346 waitgone NAINDP 70 140 300 500
+13347 place LTNK
+13347 produce LTNK
+13347 strikeobj NANRCT 70 140 300 all
+13348 waitgone NANRCT 70 140 300 500
+13349 place LTNK
+13349 produce LTNK
+13349 strikeobj NAIRON 70 140 300 all
+13350 waitgone NAIRON 70 140 300 500
+13351 place LTNK
+13351 produce LTNK
+13351 strikeobj NAPRIS 70 140 300 all
+13352 waitgone NAPRIS 70 140 300 500
+13353 place LTNK
+13353 produce LTNK
+13353 strikeobj NAYARD 70 140 300 all
+13354 waitgone NAYARD 70 140 300 500
+13355 place LTNK
+13355 produce LTNK
+13355 strikeobj NAAIR 70 140 300 all
+13356 waitgone NAAIR 70 140 300 500
+13357 place LTNK
+13357 produce LTNK
+13357 strikeobj NAWEAP 70 140 300 all
+13358 waitgone NAWEAP 70 140 300 500
+13359 place LTNK
+13359 produce LTNK
+13359 strikeobj NAHAND 70 140 300 all
+13360 waitgone NAHAND 70 140 300 500
+13361 place LTNK
+13361 produce LTNK
+13361 strikeobj NACNST 70 140 300 all
+13362 waitgone NACNST 70 140 300 500
+13363 place LTNK
+13363 produce LTNK
+13363 strikeobj YAWEAP 70 140 300 all
+13364 waitgone YAWEAP 70 140 300 500
+13365 place LTNK
+13365 produce LTNK
+13365 strikeobj YABRCK 70 140 300 all
+13366 waitgone YABRCK 70 140 300 500
+13367 place LTNK
+13367 produce LTNK
+13367 strikeobj YACNST 70 140 300 all
+13368 waitgone YACNST 70 140 300 500
+13369 place LTNK
+13369 produce LTNK
+13369 strikeobj NAFIST 70 140 300 all
+13370 waitgone NAFIST 70 140 300 500
+13371 place LTNK
+13371 produce LTNK
+13371 strikeobj NARADR 70 140 300 all
+13372 waitgone NARADR 70 140 300 500
+13373 place LTNK
+13373 produce LTNK
+13373 strikeobj NATECHR 70 140 300 all
+13374 waitgone NATECHR 70 140 300 500
+13375 place LTNK
+13375 produce LTNK
+13375 strikeobj NAINDP 70 140 300 all
+13376 waitgone NAINDP 70 140 300 500
+13377 place LTNK
+13377 produce LTNK
+13377 strikeobj NANRCT 70 140 300 all
+13378 waitgone NANRCT 70 140 300 500
+13379 place LTNK
+13379 produce LTNK
+13379 strikeobj NAIRON 70 140 300 all
+13380 waitgone NAIRON 70 140 300 500
+13381 place LTNK
+13381 produce LTNK
+13381 strikeobj NAPRIS 70 140 300 all
+13382 waitgone NAPRIS 70 140 300 500
+13383 place LTNK
+13383 produce LTNK
+13383 strikeobj NAYARD 70 140 300 all
+13384 waitgone NAYARD 70 140 300 500
+13385 place LTNK
+13385 produce LTNK
+13385 strikeobj NAAIR 70 140 300 all
+13386 waitgone NAAIR 70 140 300 500
+13387 place LTNK
+13387 produce LTNK
+13387 strikeobj NAWEAP 70 140 300 all
+13388 waitgone NAWEAP 70 140 300 500
+13389 place LTNK
+13389 produce LTNK
+13389 strikeobj NAHAND 70 140 300 all
+13390 waitgone NAHAND 70 140 300 500
+13391 place LTNK
+13391 produce LTNK
+13391 strikeobj NACNST 70 140 300 all
+13392 waitgone NACNST 70 140 300 500
+13393 place LTNK
+13393 produce LTNK
+13393 strikeobj YAWEAP 70 140 300 all
+13394 waitgone YAWEAP 70 140 300 500
+13395 place LTNK
+13395 produce LTNK
+13395 strikeobj YABRCK 70 140 300 all
+13396 waitgone YABRCK 70 140 300 500
+13397 place LTNK
+13397 produce LTNK
+13397 strikeobj YACNST 70 140 300 all
+13398 waitgone YACNST 70 140 300 500
+13399 place LTNK
+13399 produce LTNK
+13399 strikeobj NAFIST 70 140 300 all
+13400 waitgone NAFIST 70 140 300 500
+13401 place LTNK
+13401 produce LTNK
+13401 strikeobj NARADR 70 140 300 all
+13402 waitgone NARADR 70 140 300 500
+13403 place LTNK
+13403 produce LTNK
+13403 strikeobj NATECHR 70 140 300 all
+13404 waitgone NATECHR 70 140 300 500
+13405 place LTNK
+13405 produce LTNK
+13405 strikeobj NAINDP 70 140 300 all
+13406 waitgone NAINDP 70 140 300 500
+13407 place LTNK
+13407 produce LTNK
+13407 strikeobj NANRCT 70 140 300 all
+13408 waitgone NANRCT 70 140 300 500
+13409 place LTNK
+13409 produce LTNK
+13409 strikeobj NAIRON 70 140 300 all
+13410 waitgone NAIRON 70 140 300 500
+13411 place LTNK
+13411 produce LTNK
+13411 strikeobj NAPRIS 70 140 300 all
+13412 waitgone NAPRIS 70 140 300 500
+13413 place LTNK
+13413 produce LTNK
+13413 strikeobj NAYARD 70 140 300 all
+13414 waitgone NAYARD 70 140 300 500
+13415 place LTNK
+13415 produce LTNK
+13415 strikeobj NAAIR 70 140 300 all
+13416 waitgone NAAIR 70 140 300 500
+13417 place LTNK
+13417 produce LTNK
+13417 strikeobj NAWEAP 70 140 300 all
+13418 waitgone NAWEAP 70 140 300 500
+13419 place LTNK
+13419 produce LTNK
+13419 strikeobj NAHAND 70 140 300 all
+13420 waitgone NAHAND 70 140 300 500
+13421 place LTNK
+13421 produce LTNK
+13421 strikeobj NACNST 70 140 300 all
+13422 waitgone NACNST 70 140 300 500
+13423 place LTNK
+13423 produce LTNK
+13423 strikeobj YAWEAP 70 140 300 all
+13424 waitgone YAWEAP 70 140 300 500
+13425 place LTNK
+13425 produce LTNK
+13425 strikeobj YABRCK 70 140 300 all
+13426 waitgone YABRCK 70 140 300 500
+13427 place LTNK
+13427 produce LTNK
+13427 strikeobj YACNST 70 140 300 all
+13428 waitgone YACNST 70 140 300 500
+13429 place LTNK
+13429 produce LTNK
+13429 strikeobj NAFIST 70 140 300 all
+13430 waitgone NAFIST 70 140 300 500
+13431 place LTNK
+13431 produce LTNK
+13431 strikeobj NARADR 70 140 300 all
+13432 waitgone NARADR 70 140 300 500
+13433 place LTNK
+13433 produce LTNK
+13433 strikeobj NATECHR 70 140 300 all
+13434 waitgone NATECHR 70 140 300 500
+13435 place LTNK
+13435 produce LTNK
+13435 strikeobj NAINDP 70 140 300 all
+13436 waitgone NAINDP 70 140 300 500
+13437 place LTNK
+13437 produce LTNK
+13437 strikeobj NANRCT 70 140 300 all
+13438 waitgone NANRCT 70 140 300 500
+13439 place LTNK
+13439 produce LTNK
+13439 strikeobj NAIRON 70 140 300 all
+13440 waitgone NAIRON 70 140 300 500
+13441 place LTNK
+13441 produce LTNK
+13441 strikeobj NAPRIS 70 140 300 all
+13442 waitgone NAPRIS 70 140 300 500
+13443 place LTNK
+13443 produce LTNK
+13443 strikeobj NAYARD 70 140 300 all
+13444 waitgone NAYARD 70 140 300 500
+13445 place LTNK
+13445 produce LTNK
+13445 strikeobj NAAIR 70 140 300 all
+13446 waitgone NAAIR 70 140 300 500
+13447 place LTNK
+13447 produce LTNK
+13447 strikeobj NAWEAP 70 140 300 all
+13448 waitgone NAWEAP 70 140 300 500
+13449 place LTNK
+13449 produce LTNK
+13449 strikeobj NAHAND 70 140 300 all
+13450 waitgone NAHAND 70 140 300 500
+13451 place LTNK
+13451 produce LTNK
+13451 strikeobj NACNST 70 140 300 all
+13452 waitgone NACNST 70 140 300 500
+13453 place LTNK
+13453 produce LTNK
+13453 strikeobj YAWEAP 70 140 300 all
+13454 waitgone YAWEAP 70 140 300 500
+13455 place LTNK
+13455 produce LTNK
+13455 strikeobj YABRCK 70 140 300 all
+13456 waitgone YABRCK 70 140 300 500
+13457 place LTNK
+13457 produce LTNK
+13457 strikeobj YACNST 70 140 300 all
+13458 waitgone YACNST 70 140 300 500
+13459 place LTNK
+13459 produce LTNK
+13459 strikeobj NAFIST 70 140 300 all
+13460 waitgone NAFIST 70 140 300 500
+13461 place LTNK
+13461 produce LTNK
+13461 strikeobj NARADR 70 140 300 all
+13462 waitgone NARADR 70 140 300 500
+13463 place LTNK
+13463 produce LTNK
+13463 strikeobj NATECHR 70 140 300 all
+13464 waitgone NATECHR 70 140 300 500
+13465 place LTNK
+13465 produce LTNK
+13465 strikeobj NAINDP 70 140 300 all
+13466 waitgone NAINDP 70 140 300 500
+13467 place LTNK
+13467 produce LTNK
+13467 strikeobj NANRCT 70 140 300 all
+13468 waitgone NANRCT 70 140 300 500
+13469 place LTNK
+13469 produce LTNK
+13469 strikeobj NAIRON 70 140 300 all
+13470 waitgone NAIRON 70 140 300 500
+13471 place LTNK
+13471 produce LTNK
+13471 strikeobj NAPRIS 70 140 300 all
+13472 waitgone NAPRIS 70 140 300 500
+13473 place LTNK
+13473 produce LTNK
+13473 strikeobj NAYARD 70 140 300 all
+13474 waitgone NAYARD 70 140 300 500
+13475 place LTNK
+13475 produce LTNK
+13475 strikeobj NAAIR 70 140 300 all
+13476 waitgone NAAIR 70 140 300 500
+13477 place LTNK
+13477 produce LTNK
+13477 strikeobj NAWEAP 70 140 300 all
+13478 waitgone NAWEAP 70 140 300 500
+13479 place LTNK
+13479 produce LTNK
+13479 strikeobj NAHAND 70 140 300 all
+13480 waitgone NAHAND 70 140 300 500
+13481 place LTNK
+13481 produce LTNK
+13481 strikeobj NACNST 70 140 300 all
+13482 waitgone NACNST 70 140 300 500
+13483 place LTNK
+13483 produce LTNK
+13483 strikeobj YAWEAP 70 140 300 all
+13484 waitgone YAWEAP 70 140 300 500
+13485 place LTNK
+13485 produce LTNK
+13485 strikeobj YABRCK 70 140 300 all
+13486 waitgone YABRCK 70 140 300 500
+13487 place LTNK
+13487 produce LTNK
+13487 strikeobj YACNST 70 140 300 all
+13488 waitgone YACNST 70 140 300 500
+13489 place LTNK
+13489 produce LTNK
+13489 strikeobj NAFIST 70 140 300 all
+13490 waitgone NAFIST 70 140 300 500
+13491 place LTNK
+13491 produce LTNK
+13491 strikeobj NARADR 70 140 300 all
+13492 waitgone NARADR 70 140 300 500
+13493 place LTNK
+13493 produce LTNK
+13493 strikeobj NATECHR 70 140 300 all
+13494 waitgone NATECHR 70 140 300 500
+13495 place LTNK
+13495 produce LTNK
+13495 strikeobj NAINDP 70 140 300 all
+13496 waitgone NAINDP 70 140 300 500
+13497 place LTNK
+13497 produce LTNK
+13497 strikeobj NANRCT 70 140 300 all
+13498 waitgone NANRCT 70 140 300 500
+13499 place LTNK
+13499 produce LTNK
+13499 strikeobj NAIRON 70 140 300 all
+13500 waitgone NAIRON 70 140 300 500
+13501 place LTNK
+13501 produce LTNK
+13501 strikeobj NAPRIS 70 140 300 all
+13502 waitgone NAPRIS 70 140 300 500
+13503 place LTNK
+13503 produce LTNK
+13503 strikeobj NAYARD 70 140 300 all
+13504 waitgone NAYARD 70 140 300 500
+13505 place LTNK
+13505 produce LTNK
+13505 strikeobj NAAIR 70 140 300 all
+13506 waitgone NAAIR 70 140 300 500
+13507 place LTNK
+13507 produce LTNK
+13507 strikeobj NAWEAP 70 140 300 all
+13508 waitgone NAWEAP 70 140 300 500
+13509 place LTNK
+13509 produce LTNK
+13509 strikeobj NAHAND 70 140 300 all
+13510 waitgone NAHAND 70 140 300 500
+13511 place LTNK
+13511 produce LTNK
+13511 strikeobj NACNST 70 140 300 all
+13512 waitgone NACNST 70 140 300 500
+13529 waittrigger 01000312 3000
+13530 waittrigger 01000229 1500
+13833 quit

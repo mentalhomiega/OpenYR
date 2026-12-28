@@ -1,27 +1,71 @@
-; Mental Omega Epsilon A1 Human Shield [EHUMAN]: the player's win by a scripted play.
-; Forced: DebugInvulnerable, one engineer placed beside each of the three USSR NAWEAP, and the Yuris' move re-issued when a closed USSR gate at 138,112 stops it at 137,114 (see mo-ehuman-gate-stops-yuri.txt). Not forced: the three entries, the objective chain and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-ehuman-win.txt -Mods MentalOmega -Map EHUMAN.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 5042 by trigger 01000145 [WIN]/2.Mission Accomplished.
-; EHUMAN (Epsilon 6, Human Shield): FORCED: DebugInvulnerable; one engineer placed beside each of the three USSR NAWEAP (122,44 / 161,77 / 141,118), outside their sandbags. The Yuris (they keep the Borillo team tag) walk to waypoint 56 (148,132) for real; the move is given again when it stops at 137,114 (engine lead). The three entries (tag ENTERED_BY), the objective chain and the win run for real.
+; Mental Omega Epsilon A1 Human Shield [EHUMAN]: won by the player's orders alone.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ehuman-win.txt -Mods MentalOmega -Map EHUMAN.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
+; The way: deployed Yuris clear the gap at 56,111 with their psychic wave, then take one Pacific spy after the other under control, and each spy enters one of the three Soviet war factories (triggers 01000122, 01000124, 01000126). Afterwards the Yuris walk to 148,132.
+; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
+; Expected: Game end: win at about frame 19100 by trigger 01000145 [WIN]/2.Mission Accomplished.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
-1500 grantunit SENGINEER 126 47
-1502 capture SENGINEER 122 44
-1504 waittrigger 01000122 1500
-1506 grantunit SENGINEER 161 81
-1508 capture SENGINEER 161 77
-1510 waittrigger 01000124 1500
-1512 grantunit SENGINEER 146 119
-1514 capture SENGINEER 141 118
-1516 waittrigger 01000126 1500
-1518 waittrigger 01000139 3000
-1520 move YURI 148 132
-1521 waitcell YURI 148 132 4 2500
-1522 move YURI 148 132
-1523 waitcell YURI 148 132 4 2500
-1524 move YURI 148 132
-1525 waitcell YURI 148 132 4 2500
-1530 waittrigger 01000143 600
-1531 waittrigger 01000145 3000
-1532 quit
+1300 move YURI 44 137
+1310 waitcell YURI 44 137 2 3000
+1320 select YURI
+1322 command DeployObject
+1520 move YURI 55 109
+1530 waitcell YURI 55 109 2 3000
+1560 select YURI
+1562 command DeployObject
+1710 waittrigger 01000071 100
+1720 strikeobj SPY 47 115 6 all YURI
+1920 strikeobj SPY 47 115 6 all YURI
+2000 spy SPY 122 44
+2300 spy SPY 122 44
+2600 spy SPY 122 44
+2900 spy SPY 122 44
+3100 waittrigger 01000122 4000
+3110 strikeobj SPY 42 119 6 all YURI
+3310 strikeobj SPY 42 119 6 all YURI
+3510 strikeobj SPY 42 119 6 all YURI
+3610 spy SPY 161 77
+3910 spy SPY 161 77
+4210 spy SPY 161 77
+4510 spy SPY 161 77
+4810 spy SPY 161 77
+5000 spy SPY 161 77
+5300 spy SPY 161 77
+5600 spy SPY 161 77
+5900 spy SPY 161 77
+6200 spy SPY 161 77
+6500 spy SPY 161 77
+6800 spy SPY 161 77
+7100 spy SPY 161 77
+7400 spy SPY 161 77
+7700 spy SPY 161 77
+8000 spy SPY 161 77
+8300 spy SPY 161 77
+8600 spy SPY 161 77
+8900 spy SPY 161 77
+9010 waittrigger 01000124 100
+9110 strikeobj SPY 40 127 6 all YURI
+9310 strikeobj SPY 40 127 6 all YURI
+9510 strikeobj SPY 40 127 6 all YURI
+9710 strikeobj SPY 40 127 6 all YURI
+9810 spy SPY 141 118
+10110 spy SPY 141 118
+10410 spy SPY 141 118
+10710 spy SPY 141 118
+11010 spy SPY 141 118
+11310 spy SPY 141 118
+11610 spy SPY 141 118
+11910 spy SPY 141 118
+12210 spy SPY 141 118
+12510 spy SPY 141 118
+12810 spy SPY 141 118
+13110 spy SPY 141 118
+13410 spy SPY 141 118
+13710 spy SPY 141 118
+14010 waittrigger 01000126 100
+14020 move YURI 148 132
+14021 waitcell YURI 148 132 4 6000
+14022 waittrigger 01000145 1000
+14623 quit
