@@ -104,6 +104,24 @@ void Test_Square_Root(void)
 	Check(Square_Root(4000000000000000000LL) == 2000000000LL, "a large number has one as well");
 }
 
+
+void Test_Learning(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Experience(0, 0, 500) == 100 && Experience(9000, 9000, 500) == 100, "a type without fights or with even ones keeps its rating");
+	Check(Experience(0, 500, 500) == 90 && Experience(0, 100000, 500) == 40, "losses lower it, slowly at first and never below 40 percent");
+	Check(Experience(5000, 0, 500) == 160 && Experience(2000, 0, 500) == 140, "what it destroyed raises it, up to 160 percent");
+}
+
+
+void Test_Retreat(void)
+{
+	using AdvancedAIRules::Retreat_Odds;
+	Check(Retreat_Odds(45, 0, 0) == 45 && Retreat_Odds(45, 30000, 30000) == 45, "an even fight keeps the plan's odds");
+	Check(Retreat_Odds(45, 4000, 1000) == 22 && Retreat_Odds(45, 1000000, 0) == 15, "a fight that pays goes on, down to a third of them");
+	Check(Retreat_Odds(45, 0, 1000000) == 67, "one that does not ends earlier");
+}
+
 } // namespace
 
 
@@ -114,6 +132,8 @@ int main(void)
 	Test_Distance();
 	Test_Needs();
 	Test_Square_Root();
+	Test_Learning();
+	Test_Retreat();
 
 	if (Failures != 0) {
 		std::printf("%d of %d checks failed\n", Failures, Checked);

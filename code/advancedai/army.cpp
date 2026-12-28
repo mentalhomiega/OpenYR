@@ -1185,18 +1185,20 @@ void ArmyClass::Mend(HouseClass const & house)
 		}
 		bool const is_patient = std::binary_search(Patients.begin(), Patients.end(), static_cast<int>(unit.ID));
 		int const health = Health_Percent(unit);
-		if (is_patient ? health >= WELL : health > DAMAGED || static_cast<int>(patients.size()) >= MOST_PATIENTS || unit.TClass->Raw_Cost() < LEAST_PRICE || unit.TClass->Is_Flyer() || !Is_Soldier(house, unit)) {
+		// The depot lets it go when it is done; one that is called away before returns there.
+		bool const is_under_way = unit.CurrentMission == MISSION_ENTER || unit.MissionQueue == MISSION_ENTER || unit.IsTethered || unit.In_Radio_Contact();
+		if (is_patient ? health >= WELL && !is_under_way : health > DAMAGED || static_cast<int>(patients.size()) >= MOST_PATIENTS || unit.TClass->Raw_Cost() < LEAST_PRICE || unit.TClass->Is_Flyer() || !Is_Soldier(house, unit)) {
 			continue;
 		}
-		bool const is_under_way = unit.CurrentMission == MISSION_REPAIR || unit.MissionQueue == MISSION_REPAIR || unit.CurrentMission == MISSION_ENTER || unit.MissionQueue == MISSION_ENTER || unit.IsTethered || unit.In_Radio_Contact();
 		if (!is_under_way) {
 			// A depot in use is asked again later, on the way there.
-			if (unit.Find_Docking_Bay(Rule->RepairBay, false, true) != NULL && OrdersLeft > 0) {
+			BuildingClass * const depot = unit.Find_Docking_Bay(Rule->RepairBay, false, true);
+			if (depot != NULL && OrdersLeft > 0) {
 				OrdersLeft--;
 				unit.Clear_Navigation_List();
 				unit.Assign_Target(NULL);
-				unit.Assign_Destination(NULL);
-				unit.Assign_Mission(MISSION_REPAIR);
+				unit.Assign_Mission(MISSION_ENTER);
+				unit.Assign_Destination(depot);
 				AUTOTEST_LOG("aireason %s sends %s at %d percent to the depot, frame %d\n", house.Class->Name(), unit.TClass->Name(), health, Frame);
 			} else if (!is_patient) {
 				continue;
