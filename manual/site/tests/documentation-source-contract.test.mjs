@@ -527,7 +527,7 @@ test('A resume is judged before it is loaded, and the save answers for the rest'
 		);
 	}
 
-	assertOrdered(functionBody(source('code/saveload.cpp'), 'bool Load_Game(const char *file_name)'), [
+	assertOrdered(functionBody(source('code/saveload.cpp'), 'static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)'), [
 		'Session.Type = (GameType)info.Get_Game_Type();',
 		'Post_Load_Game();',
 		'Session.CampaignDifficulty = Scen->Difficulty;',
@@ -1539,9 +1539,14 @@ test('A game played alone is paced by its own speed table', () => {
 	const mainloop = source('code/mainloop.cpp');
 
 	assert.match(
-		functionBody(definitionFrom(mainloop, 'static NetTiming::FramePeriod Target_Frame_Period(void)'), 'static NetTiming::FramePeriod Target_Frame_Period(void)'),
+		functionBody(definitionFrom(mainloop, 'static NetTiming::FramePeriod Speed_Frame_Period(void)'), 'static NetTiming::FramePeriod Speed_Frame_Period(void)'),
 		/if \(Session\.Type == GAME_NORMAL \|\| Session\.Type == GAME_SKIRMISH\) \{[\s\S]*NetTiming::Solo_Frame_Period\(Options\.GameSpeed, Session\.Type == GAME_NORMAL, Options\.ClassicGameSpeeds\)/,
 		'a campaign or skirmish takes its frame length from the solo period for its game speed',
+	);
+	assert.match(
+		functionBody(definitionFrom(mainloop, 'static NetTiming::FramePeriod Target_Frame_Period(void)'), 'static NetTiming::FramePeriod Target_Frame_Period(void)'),
+		/if \(Session\.Type == GAME_NORMAL \|\| Session\.Type == GAME_SKIRMISH\) \{[\s\S]*return\(Speed_Frame_Period\(\)\);/,
+		'a game played alone is held to that length',
 	);
 	assert.match(
 		functionBody(source('code/nettiming.cpp'), 'FramePeriod Solo_Frame_Period(int game_speed, bool campaign, bool classic)'),
