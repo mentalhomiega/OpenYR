@@ -162,7 +162,7 @@ static ForceList Force_Of(std::vector<FootClass *> const & soldiers)
 {
 	ForceList force;
 	for (FootClass const * soldier : soldiers) {
-		Add_Force(force, *soldier->TClass, Health_Percent(*soldier));
+		Add_Force(force, *soldier->TClass, Health_Percent(*soldier), AdvancedAIRoles::Mode_Of(*soldier));
 	}
 	return(force);
 }
@@ -174,7 +174,7 @@ static ForceList Enemies_Around(KnowledgeClass const & knowledge, Cell const & c
 	ForceList force;
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		if (sighting.IsPlaceKnown && sighting.Is_Armed() && Cells_Between(sighting.Place, cell) <= radius) {
-			Add_Force(force, *sighting.Type, sighting.Health * sighting.Confidence() / 100);
+			Add_Force(force, *sighting.Type, sighting.Health * sighting.Confidence() / 100, sighting.Mode());
 		}
 	}
 	return(force);
@@ -666,7 +666,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 			}
 			continue;
 		}
-		Add_Force(threat, *sighting.Type, sighting.Health);
+		Add_Force(threat, *sighting.Type, sighting.Health, sighting.Mode());
 		if (distance < nearest) {
 			nearest = distance;
 			place = sighting.Place;

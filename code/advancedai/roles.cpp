@@ -14,8 +14,11 @@
 
 #include "advancedai/airules.h"
 #include "_rtti.h"
+#include "_rules.h"
 #include "bullettype.h"
+#include "infantry.h"
 #include "infatype.h"
+#include "rules.h"
 #include "techtype.h"
 #include "unittype.h"
 #include "warhead.h"
@@ -37,15 +40,117 @@ static bool Does_Damage(WeaponTypeClass const * weapon)
 }
 
 
-static int Weapon_Rate(WeaponTypeClass const & weapon, TechnoTypeClass const & target)
+// The share of a fight a soldier who can dig in is dug in, in percent. The rest it walks.
+constexpr int DUG_IN_SHARE = 50;
+
+
+// The weapon of a soldier who is dug in, or NULL when its type has none.
+static WeaponTypeClass const * Dug_In_Weapon(TechnoTypeClass const & type)
 {
-	if (target.Is_Flyer() ? !weapon.Bullet->IsAntiAircraft : !weapon.Bullet->IsAntiGround) {
+	if (type.RTTI != RTTI_INFANTRYTYPE || !type.IsDeployFire || type.DeployFireWeapon < 0 || type.UndeployDelay >= 0 || !static_cast<InfantryTypeClass const &>(type).IsDeployer) {
+		return(NULL);
+	}
+	return(type.Get_Weapon(type.DeployFireWeapon)->Weapon);
+}
+
+
+ModeType Mode_Of(TechnoClass const & techno)
+{
+	return(techno.RTTI == RTTI_INFANTRY && static_cast<InfantryClass const &>(techno).Is_Deployed() ? ModeType::DUG_IN : ModeType::EITHER);
+}
+
+
+bool Is_Blast_When_Dug_In(TechnoTypeClass const & type)
+{
+	WeaponTypeClass const * const weapon = Dug_In_Weapon(type);
+	return(weapon != NULL && weapon->IsAreaFire);
+}
+
+
+int Blast_Reach(TechnoTypeClass const & type)
+{
+	return(Is_Blast_When_Dug_In(type) ? static_cast<int>(Dug_In_Weapon(type)->WarheadPtr->CellSpread) : 0);
+}
+
+
+bool Can_Dig_In(TechnoTypeClass const & type)
+{
+	return(Does_Damage(Dug_In_Weapon(type)));
+}
+
+
+// The modes a type may fight in when the caller leaves it open. A blast hits friends as well, so nobody counts on it.
+static bool Has_Mode(TechnoTypeClass const & type, ModeType mode)
+{
+	return(mode == ModeType::WALKING || (Can_Dig_In(type) && !Is_Blast_When_Dug_In(type)));
+}
+
+
+/// <summary>
+/// Picks the weapon as TechnoClass::What_Weapon_Should_I_Use does, as far as the types alone settle it.
+/// </summary>
+WeaponTypeClass const * Weapon_Against(TechnoTypeClass const & type, ModeType mode, TechnoTypeClass const & target)
+{
+	WeaponTypeClass const * const first = type.Get_Weapon(0)->Weapon;
+	WeaponTypeClass const * const second = type.Get_Weapon(1)->Weapon;
+	auto const usable = [&](WeaponTypeClass const * weapon) {
+		return(Does_Damage(weapon) && (target.Is_Flyer() ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround) ? weapon : NULL);
+	};
+	if (mode == ModeType::DUG_IN) {
+		return(usable(Dug_In_Weapon(type)));
+	}
+	// A soldier with a weapon for digging in fires only the first one as it walks, and so does an object with several turrets.
+	if ((type.RTTI == RTTI_INFANTRYTYPE && type.IsDeployFire) || (type.Has_Multiple_Turrets() && !type.IsGattling)) {
+		return(usable(first));
+	}
+	if (first == NULL || second == NULL || second->IsNeverUse || first->WarheadPtr == NULL || second->WarheadPtr == NULL) {
+		return(usable(first));
+	}
+	bool const is_against_air = second->Bullet != NULL && second->Bullet->IsAntiAircraft && target.Is_Flyer();
+	if (type.IsGattling) {
+		return(usable(is_against_air ? second : first));
+	}
+	if (second->WarheadPtr->Versus(target.Armor) == 0.0) {
+		return(usable(first));
+	}
+	bool const is_second = first->WarheadPtr->Versus(target.Armor) == 0.0 || is_against_air || (!target.Is_Flyer() && type.LandTargeting == 2);
+	return(usable(is_second ? second : first));
+}
+
+
+// The share of a hit a soldier takes: lying down once it is under fire, or dug in.
+static double Cover(WarheadTypeClass const & warhead, TechnoTypeClass const & target, ModeType target_mode)
+{
+	if (target.RTTI != RTTI_INFANTRYTYPE) {
+		return(1.0);
+	}
+	if (target_mode == ModeType::DUG_IN) {
+		return(warhead.DeployedDamage);
+	}
+	return(static_cast<InfantryTypeClass const &>(target).IsCrawling ? warhead.ProneDamage : 1.0);
+}
+
+
+// What the radiation a weapon leaves does in a second to one who stands somewhere in it.
+static int Radiation_Rate(WeaponTypeClass const & weapon, TechnoTypeClass const & target)
+{
+	if (weapon.RadLevel <= 0 || Rule->RadSiteWarhead == NULL || Rule->RadApplicationDelay <= 0 || target.RTTI == RTTI_BUILDINGTYPE || target.IsImmuneToRadiation || target.Is_Flyer()) {
 		return(0);
 	}
-	int const share = static_cast<int>(weapon.WarheadPtr->Versus(target.Armor) * 100.0);
+	// It fades toward the edge and with the time.
+	int const level = std::min(weapon.RadLevel, Rule->RadLevelMax) / 3;
+	int const hit = static_cast<int>(level * Rule->RadLevelFactor * Rule->RadSiteWarhead->Versus(target.Armor));
+	return(hit * 100 * TICKS_PER_SECOND / Rule->RadApplicationDelay);
+}
+
+
+static int Weapon_Rate(WeaponTypeClass const & weapon, TechnoTypeClass const & target, ModeType target_mode)
+{
+	int const share = static_cast<int>(weapon.WarheadPtr->Versus(target.Armor) * Cover(*weapon.WarheadPtr, target, target_mode) * 100.0);
 	int const volley = weapon.Attack * std::max(1, weapon.Burst) * share / 100;
+	int const radiation = Radiation_Rate(weapon, target);
 	if (volley <= 0) {
-		return(0);
+		return(radiation);
 	}
 	int const strength = std::max(1, target.MaxStrength);
 	int const volleys = (strength + volley - 1) / volley;
@@ -56,24 +161,51 @@ static int Weapon_Rate(WeaponTypeClass const & weapon, TechnoTypeClass const & t
 		rate = rate * 3 / 2;
 	}
 	int const range = std::clamp(static_cast<int>(weapon.Range) / CELL_LEPTON_W, 1, 16);
-	return(static_cast<int>(std::min(rate * (4 + range) / 10, 1000000LL)));
+	return(static_cast<int>(std::min(rate * (4 + range) / 10, 1000000LL)) + radiation);
 }
 
 
-int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target)
+int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target, ModeType mode, ModeType target_mode)
 {
-	int best = 0;
-	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
-		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
-		if (Does_Damage(weapon)) {
-			best = std::max(best, Weapon_Rate(*weapon, target));
+	if (mode == ModeType::EITHER) {
+		int const walking = Damage_Rate(type, target, ModeType::WALKING, target_mode);
+		if (!Has_Mode(type, ModeType::DUG_IN)) {
+			return(walking);
+		}
+		int const dug_in = Damage_Rate(type, target, ModeType::DUG_IN, target_mode);
+		return(std::max(walking, (walking * (100 - DUG_IN_SHARE) + dug_in * DUG_IN_SHARE) / 100));
+	}
+	if (target_mode == ModeType::EITHER) {
+		int const walking = Damage_Rate(type, target, mode, ModeType::WALKING);
+		return(Has_Mode(target, ModeType::DUG_IN) ? (walking * (100 - DUG_IN_SHARE) + Damage_Rate(type, target, mode, ModeType::DUG_IN) * DUG_IN_SHARE) / 100 : walking);
+	}
+	WeaponTypeClass const * const weapon = Weapon_Against(type, mode, target);
+	int rate = weapon != NULL ? Weapon_Rate(*weapon, target, target_mode) : 0;
+	// A tank also drives over soldiers, about one every eight seconds.
+	bool const is_crushable = target.RTTI == RTTI_INFANTRYTYPE && target.IsCrushable && (target_mode != ModeType::DUG_IN || static_cast<InfantryTypeClass const &>(target).IsDeployedCrushable);
+	if (rate > 0 && type.IsCrusher && is_crushable) {
+		rate += target.MaxStrength * 100 / 8;
+	}
+	return(rate);
+}
+
+
+// Hands each weapon the type fires in one of the modes to a function: both slots as it walks unless the type fires only the first, and the one for digging in.
+template<typename F>
+static void For_Each_Weapon(TechnoTypeClass const & type, ModeType mode, F && fn)
+{
+	if (mode != ModeType::DUG_IN) {
+		bool const has_one = (type.RTTI == RTTI_INFANTRYTYPE && type.IsDeployFire) || (type.Has_Multiple_Turrets() && !type.IsGattling);
+		for (int slot = 0; slot < (has_one ? 1 : WEAPON_SLOTS); slot++) {
+			WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
+			if (Does_Damage(weapon)) {
+				fn(*weapon);
+			}
 		}
 	}
-	// A tank also drives over soldiers, about one every eight seconds.
-	if (best > 0 && type.IsCrusher && target.RTTI == RTTI_INFANTRYTYPE && target.IsCrushable) {
-		best += target.MaxStrength * 100 / 8;
+	if (mode != ModeType::WALKING && Has_Mode(type, ModeType::DUG_IN)) {
+		fn(*Dug_In_Weapon(type));
 	}
-	return(best);
 }
 
 
@@ -92,7 +224,9 @@ bool Is_Fighter(TechnoTypeClass const & type)
 			return(false);
 		}
 	}
-	return(Does_Damage(type.Get_Weapon(0)->Weapon) || Does_Damage(type.Get_Weapon(1)->Weapon));
+	bool has_weapon = false;
+	For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const &) { has_weapon = true; });
+	return(has_weapon);
 }
 
 
@@ -100,25 +234,23 @@ bool Is_Fighter(TechnoTypeClass const & type)
 static int Best_Share(TechnoTypeClass const & type, ArmorType armor)
 {
 	int best = 0;
-	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
-		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
-		if (Does_Damage(weapon) && weapon->Bullet->IsAntiGround) {
-			best = std::max(best, static_cast<int>(weapon->WarheadPtr->Versus(armor) * 100.0));
+	For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const & weapon) {
+		if (weapon.Bullet->IsAntiGround) {
+			best = std::max(best, static_cast<int>(weapon.WarheadPtr->Versus(armor) * 100.0));
 		}
-	}
+	});
 	return(best);
 }
 
 
-int Ground_Reach(TechnoTypeClass const & type)
+int Ground_Reach(TechnoTypeClass const & type, ModeType mode)
 {
 	int reach = 0;
-	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
-		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
-		if (Does_Damage(weapon) && weapon->Bullet->IsAntiGround) {
-			reach = std::max(reach, static_cast<int>(weapon->Range) / CELL_LEPTON_W);
+	For_Each_Weapon(type, mode, [&](WeaponTypeClass const & weapon) {
+		if (weapon.Bullet->IsAntiGround) {
+			reach = std::max(reach, static_cast<int>(weapon.Range) / CELL_LEPTON_W);
 		}
-	}
+	});
 	return(reach);
 }
 
@@ -135,14 +267,11 @@ bool Has_Role(TechnoTypeClass const & type, RoleType role)
 		case RoleType::ANTI_INFANTRY:
 			return(Best_Share(type, ARMOR_NONE) >= 90);
 
-		case RoleType::ANTI_AIR:
-			for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
-				WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
-				if (Does_Damage(weapon) && weapon->Bullet->IsAntiAircraft) {
-					return(true);
-				}
-			}
-			return(false);
+		case RoleType::ANTI_AIR: {
+			bool is_against_air = false;
+			For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const & weapon) { is_against_air |= weapon.Bullet->IsAntiAircraft; });
+			return(is_against_air);
+		}
 
 		case RoleType::SIEGE:
 			return(Ground_Reach(type) >= SIEGE_REACH);
@@ -156,13 +285,13 @@ bool Has_Role(TechnoTypeClass const & type, RoleType role)
 }
 
 
-void Add_Force(ForceList & force, TechnoTypeClass const & type, int amount)
+void Add_Force(ForceList & force, TechnoTypeClass const & type, int amount, ModeType mode)
 {
-	auto const found = std::find_if(force.begin(), force.end(), [&](ForceType const & entry) { return(entry.Type == &type); });
+	auto const found = std::find_if(force.begin(), force.end(), [&](ForceType const & entry) { return(entry.Type == &type && entry.Mode == mode); });
 	if (found != force.end()) {
 		found->Amount += amount;
 	} else {
-		force.push_back({&type, amount});
+		force.push_back({&type, mode, amount});
 	}
 }
 
@@ -179,8 +308,8 @@ int Trade_Value(TechnoTypeClass const & type, ForceList const & enemies)
 		if (share <= 0) {
 			continue;
 		}
-		long long const kills = Damage_Rate(type, *enemy.Type);
-		long long const losses = Damage_Rate(*enemy.Type, type);
+		long long const kills = Damage_Rate(type, *enemy.Type, ModeType::EITHER, enemy.Mode);
+		long long const losses = Damage_Rate(*enemy.Type, type, enemy.Mode);
 		long long trade = kills > 0 ? BEST_TRADE : 0;
 		if (kills > 0 && losses > 0) {
 			// How many of the enemy one object beats, for what both cost. Cheap objects gain by their number, but less than in full.
@@ -202,7 +331,7 @@ static long long Force_Rate(ForceList const & force, ForceList const & targets, 
 	for (ForceType const & entry : force) {
 		long long sum = 0;
 		for (ForceType const & target : targets) {
-			sum += static_cast<long long>(Damage_Rate(*entry.Type, *target.Type)) * target.Amount * target.Type->MaxStrength / 100;
+			sum += static_cast<long long>(Damage_Rate(*entry.Type, *target.Type, entry.Mode, target.Mode)) * target.Amount * target.Type->MaxStrength / 100;
 		}
 		rate += sum / target_strength * entry.Amount / 100;
 	}
