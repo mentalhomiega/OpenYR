@@ -80,6 +80,7 @@ class ArmyClass
 			stream.Serialize(Scouts);
 			stream.Serialize(Garrison);
 			stream.Serialize(OutOfReach);
+			stream.Serialize(OutOfReachFrame);
 			stream.Serialize(Patients);
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
@@ -129,7 +130,8 @@ class ArmyClass
 			int Leg = 0;
 			int Strength = 0;		// Members it set out with.
 			int ProgressFrame = 0;	// When its assault last did any damage.
-			int ProgressMark = 0;
+			int ProgressMark = 0;	// The lowest strength its targets had together, and how many they were.
+			int ProgressCount = 0;
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 
 			template<typename S>
@@ -146,6 +148,7 @@ class ArmyClass
 				stream.Serialize(Strength);
 				stream.Serialize(ProgressFrame);
 				stream.Serialize(ProgressMark);
+				stream.Serialize(ProgressCount);
 				stream.Serialize(IsFlying);
 			}
 		};
@@ -174,7 +177,9 @@ class ArmyClass
 		bool Is_Assigned(int id) const;
 
 		void Post_Garrison(SoldiersType const & reserve, int worth);
-		void Stand_By(SoldiersType const & soldiers, int strength);
+		void Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad);
+		void Take_Turns(SoldiersType & soldiers) const;
+		void Stand_By(SoldiersType soldiers, int strength);
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
@@ -205,6 +210,7 @@ class ArmyClass
 		std::vector<ScoutType> Scouts;
 		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
 		std::vector<int> OutOfReach;	// Enemy structures an attack could not hit, by ID.
+		int OutOfReachFrame = 0;		// When the last of them was added.
 		std::vector<int> Patients;		// Those on the way to a depot or in it, by ID.
 		int Plan = -1;
 		int PlanFrame = 0;

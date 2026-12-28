@@ -55,7 +55,7 @@ With more than 30,000 credits, the time to build is what is short. The house the
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
 
-When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows.
+When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows. An MCV that finds no room within 4 cells drives on to the nearest place that has it.
 
 A structure that finds no room in the base is left out for two minutes.
 
@@ -63,7 +63,7 @@ Refineries go to the side of the base where the most ore lies. The kind and the 
 
 ## The units
 
-Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 40 percent of its rating, and one that does well more, up to 160 percent. Prerequisites and build limits hold as they do for a person.
+Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 40 percent of its rating, and one that does well more, up to 160 percent. Prerequisites and build limits hold as they do for a person. With 300 soldiers and vehicles the house makes no more until some are lost.
 
 Types whose weapons do no ordinary damage, such as mind controllers and spawners, are not rated and not built, and neither are flying transports.
 
@@ -117,14 +117,14 @@ Mix.Raider=50
 | `MinSpeed` | `0` | The lowest [`Speed`](/keys/speed/) that may come along. |
 | `Odds` | `130` | What the force must be worth against the known enemies at the target, in percent. |
 | `Retreat` | `45` | The odds at which it turns back. |
-| `Patience` | `240` | The seconds it waits for these odds. After that, even odds will do, and each further wait of this length lowers them by 10, down to 70. |
+| `Patience` | `240` | The seconds it waits for these odds. After that, even odds will do, and each further wait of this length lowers them by 10, down to 70. A plan with a `MaxValue` gives way to another one instead. |
 | `Pause` | `30` | The seconds until the next attack can set out. |
 | `Engineers` | `0` | The engineers to train for the attack. `Push` and `Strike` have `3`. |
 | `Mix.AntiArmor`, `Mix.AntiInfantry`, `Mix.AntiAir`, `Mix.Siege`, `Mix.Raider` | `0` | How much more a type of that role is worth while the army is built for this plan, in percent. |
 
 The roles come from the types: anti-armor and anti-infantry from the `Verses` of its weapons against heavy and no armor, anti-air from a projectile with [`AA`](/keys/aa/), siege from a range of 9 cells or more, raider from a `Speed` of 8 or more.
 
-When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. The ships attack these structures. A structure that took no damage from an attack for a minute counts as out of reach too.
+When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. The ships attack these structures. Structures that an attack could not wear down for a minute count as out of reach too, for the next 6 minutes.
 
 When no enemy can be reached by land, as on an island map, the house makes [AI teams](/systems/ai-team-production/) as Improved does and the plans have no effect. An empty plan list does the same.
 

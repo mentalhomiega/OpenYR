@@ -259,6 +259,24 @@ void ArmyClass::Refill_Orders(void)
 }
 
 
+// Puts others first each second, so that in a large group everyone gets orders in turn.
+void ArmyClass::Take_Turns(SoldiersType & soldiers) const
+{
+	int const count = static_cast<int>(soldiers.size());
+	if (count > Rule->AdvancedAIOrders) {
+		int const turn = Frame / TICKS_PER_SECOND % count;
+		std::rotate(soldiers.begin(), soldiers.begin() + turn * Rule->AdvancedAIOrders % count, soldiers.end());
+	}
+}
+
+
+// How far from its place a soldier may stand: a large crowd does not fit around it.
+static int Elbow_Room(int strength)
+{
+	return(std::max(3, static_cast<int>(AdvancedAIRules::Square_Root(strength)) - 7));
+}
+
+
 bool ArmyClass::Is_Assigned(int id) const
 {
 	auto const is_member = [id](SquadType const & squad) { return(std::binary_search(squad.Members.begin(), squad.Members.end(), id)); };
@@ -422,6 +440,10 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 		}
 	}
 
+	// What was out of reach once is tried again later: something may only have stood in the way.
+	if (Frame - OutOfReachFrame > 6 * TICKS_PER_MINUTE) {
+		OutOfReach.clear();
+	}
 	constexpr int COMMON_REACH = 5;
 	WantsReach = false;
 	for (SightingType const & sighting : knowledge.Sightings()) {
@@ -696,11 +718,16 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 
 
 // Keeps soldiers in their places at the rally point.
-void ArmyClass::Stand_By(SoldiersType const & soldiers, int strength)
+void ArmyClass::Stand_By(SoldiersType soldiers, int strength)
 {
+	Take_Turns(soldiers);
 	for (FootClass * soldier : soldiers) {
+		// The attacks need orders too.
+		if (OrdersLeft <= Rule->AdvancedAIOrders / 2) {
+			return;
+		}
 		Cell const place = Place_In_Line(*soldier, Rally, Front, strength);
-		if (Cells_Between(soldier->Get_Cell(), place) > 3) {
+		if (Cells_Between(soldier->Get_Cell(), place) > Elbow_Room(strength)) {
 			Go(*soldier, place, true);
 		}
 	}
@@ -965,7 +992,8 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	int worth = 0;
 	for (FootClass * soldier : soldiers) {
 		int const price = soldier->TClass->Raw_Cost();
-		if (Cells_Between(soldier->Get_Cell(), Rally) > 2 * CLOSE || soldier->TClass->MaxSpeed < AdvancedAIRules::Leptons_For_Speed(plan.MinSpeed) || worth + price > most) {
+		bool const is_home = Cells_Between(soldier->Get_Cell(), Rally) <= 2 * CLOSE || Is_Near_Base(house, soldier->Get_Cell(), BASE_MARGIN);
+		if (!is_home || soldier->TClass->MaxSpeed < AdvancedAIRules::Leptons_For_Speed(plan.MinSpeed) || worth + price > most) {
 			continue;
 		}
 		force.push_back(soldier);
@@ -1029,6 +1057,10 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	int const rounds = (Frame - PlanFrame) / std::max(1, plan.Patience * TICKS_PER_SECOND);
 	int const needed = is_last_stand ? LEAST_ODDS : is_patient ? plan.Odds : std::max(std::min(plan.Odds, 110 - rounds * 10), LEAST_ODDS);
 	if (odds < needed) {
+		// A raid stays small, so waiting does not improve its odds.
+		if (plan.Is_Raid() && !is_patient) {
+			Plan = -1;
+		}
 		return(false);
 	}
 
@@ -1063,51 +1095,65 @@ void ArmyClass::Lead_Attacks(HouseClass & house, KnowledgeClass const & knowledg
 	if (!IsInCommand) {
 		return;
 	}
+	// Each attack gets its share of the orders, and what one leaves goes to the next.
+	int left = OrdersLeft;
+	int waiting = static_cast<int>(Squads.size());
 	for (SquadType & squad : Squads) {
-		SoldiersType const members = Soldiers_Of(house, squad.Members);
-		SoldiersType const engineers = Engineers_Of(house, &squad);
-		squad.Members = IDs_Of(members);
-		squad.Engineers = IDs_Of(engineers);
-		if (members.empty()) {
-			AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Rule->AttackPlans[squad.Plan].Name.c_str(), Frame);
-			continue;
-		}
-
-		Cell const middle = Middle_Of(members);
-		if (squad.Stage == StageType::WITHDRAW) {
-			for (FootClass * soldier : members) {
-				Go(*soldier, Rally, false);
-			}
-			for (FootClass * engineer : engineers) {
-				Go(*engineer, Rally, false);
-			}
-			if (Count_Near(members, Rally, 2 * CLOSE) * 2 >= static_cast<int>(members.size()) || Frame - squad.StageFrame > 60 * TICKS_PER_SECOND) {
-				squad.Members.clear();
-			}
-			continue;
-		}
-
-		SoldiersType fighting;
-		for (FootClass * soldier : members) {
-			if (Cells_Between(soldier->Get_Cell(), middle) <= BATTLE) {
-				fighting.push_back(soldier);
-			}
-		}
-		ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE);
-		int const odds = AdvancedAIRoles::Odds(Force_Of(fighting), enemies);
-		if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Rule->AttackPlans[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
-			Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
-			continue;
-		}
-		if (squad.Stage == StageType::ASSAULT) {
-			Assault(house, knowledge, squad, members, middle);
-		} else {
-			March(house, knowledge, squad, members, middle);
-		}
-		Lead_Engineers(house, knowledge, squad, engineers, middle);
+		int const share = left / waiting--;
+		OrdersLeft = share;
+		Lead_Attack(house, knowledge, squad);
+		left -= share - OrdersLeft;
 	}
+	OrdersLeft = left;
 	std::erase_if(Squads, [](SquadType const & squad) { return(squad.Members.empty()); });
 	Join_Attacks(house);
+}
+
+
+void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad)
+{
+	SoldiersType members = Soldiers_Of(house, squad.Members);
+	SoldiersType const engineers = Engineers_Of(house, &squad);
+	squad.Members = IDs_Of(members);
+	Take_Turns(members);
+	squad.Engineers = IDs_Of(engineers);
+	if (members.empty()) {
+		AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Rule->AttackPlans[squad.Plan].Name.c_str(), Frame);
+		return;
+	}
+
+	Cell const middle = Middle_Of(members);
+	if (squad.Stage == StageType::WITHDRAW) {
+		for (FootClass * soldier : members) {
+			Go(*soldier, Rally, false);
+		}
+		for (FootClass * engineer : engineers) {
+			Go(*engineer, Rally, false);
+		}
+		if (Count_Near(members, Rally, 2 * CLOSE) * 2 >= static_cast<int>(members.size()) || Frame - squad.StageFrame > 60 * TICKS_PER_SECOND) {
+			squad.Members.clear();
+		}
+		return;
+	}
+
+	SoldiersType fighting;
+	for (FootClass * soldier : members) {
+		if (Cells_Between(soldier->Get_Cell(), middle) <= BATTLE) {
+			fighting.push_back(soldier);
+		}
+	}
+	ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE);
+	int const odds = AdvancedAIRoles::Odds(Force_Of(fighting), enemies);
+	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Rule->AttackPlans[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
+		Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
+		return;
+	}
+	if (squad.Stage == StageType::ASSAULT) {
+		Assault(house, knowledge, squad, members, middle);
+	} else {
+		March(house, knowledge, squad, members, middle);
+	}
+	Lead_Engineers(house, knowledge, squad, engineers, middle);
 }
 
 
@@ -1292,7 +1338,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 			continue;
 		}
 		Cell const place = Place_In_Line(*soldier, goal, front, count);
-		if (Cells_Between(soldier->Get_Cell(), place) > 3) {
+		if (Cells_Between(soldier->Get_Cell(), place) > Elbow_Room(count)) {
 			Go(*soldier, place, true);
 		}
 	}
@@ -1332,17 +1378,21 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 
 	// Structures that take no damage for this long are out of reach, whatever the map says.
 	constexpr int VAIN_FRAMES = 60 * TICKS_PER_SECOND;
+	int const count = static_cast<int>(structures.size());
 	int mark = 0;
 	for (SightingType const * sighting : structures) {
-		mark += sighting->Health + 1000;
+		mark += sighting->Health;
 	}
-	if (mark != squad.ProgressMark || enemy != Cell(0, 0) || Cells_Between(middle, squad.Target) > BATTLE) {
+	// What the enemy repairs again is no progress.
+	if (count != squad.ProgressCount || mark < squad.ProgressMark || enemy != Cell(0, 0)) {
+		squad.ProgressCount = count;
 		squad.ProgressMark = mark;
 		squad.ProgressFrame = Frame;
-	} else if (!structures.empty() && Frame - squad.ProgressFrame > VAIN_FRAMES) {
+	} else if (count > 0 && Frame - std::max(squad.ProgressFrame, squad.StageFrame) > VAIN_FRAMES) {
 		for (SightingType const * sighting : structures) {
 			AUTOTEST_LOG("aireason %s cannot reach %s at %d,%d, frame %d\n", house.Class->Name(), sighting->Type->Name(), sighting->Place.X, sighting->Place.Y, Frame);
 			OutOfReach.push_back(sighting->ID);
+			OutOfReachFrame = Frame;
 		}
 		structures.clear();
 	}

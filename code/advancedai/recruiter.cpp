@@ -191,15 +191,23 @@ static int Aircraft_Berths(HouseClass const & house)
 
 TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind) const
 {
+	// More than this many only stand in each other's way.
+	constexpr int MOST = 300;
 	int const money = house.Available_Money();
 	int soldiers_worth = 0;
 	int army_worth = 0;
+	int army = 0;
 	for (std::vector<RankType> const & ranks : Ranks) {
 		for (RankType const & rank : ranks) {
 			int const worth = Count_Of(house, *rank.Type) * rank.Type->Raw_Cost();
 			army_worth += worth;
+			army += Count_Of(house, *rank.Type);
 			soldiers_worth += &ranks == &Ranks[SOLDIERS] ? worth : 0;
 		}
+	}
+
+	if (army >= MOST) {
+		return(NULL);
 	}
 
 	// Vehicles come first when money is short; soldiers are slower and die to every blast.
