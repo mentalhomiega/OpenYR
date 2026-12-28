@@ -206,7 +206,8 @@ bool JumpjetLocomotionClass::Process(void)
 		}
 	}
 
-	if (In_Which_Layer() != layer) {
+	// A passenger of an open-topped transport moves in limbo. In a layer it would be drawn, and stay there once it is deleted.
+	if (In_Which_Layer() != layer && !LinkedTo->IsInLimbo) {
 		Map.Submit(LinkedTo);
 	}
 
