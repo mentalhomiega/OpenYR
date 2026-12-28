@@ -122,6 +122,12 @@ void Check_AI(void)
 	Check(ComputerAIChoiceType::From_Text(mixed.To_Text()) == mixed, "the rooms' text carries the mix");
 	Check(Computer_Player_Names({CLASSIC, IMPROVED, CLASSIC}) == std::vector<std::string>({"Classic 1", "Improved", "Classic 2"}),
 		"a computer player is named after its AI, with a number only when it is there twice");
+	Check(Computer_Player_Names({ADVANCED, CLASSIC}) == std::vector<std::string>({ADVANCED_AI_NAME, "Classic"}), "the advanced AI goes by its shown name");
+	Check(Computer_AI_From_Key("advanced", CLASSIC) == ADVANCED && Computer_AI_From_Key(ADVANCED_AI_NAME, CLASSIC) == CLASSIC,
+		"files name it by its key, which its shown name never is");
+	ComputerAIChoiceType const three = ComputerAIChoiceType::From_Seats({ADVANCED, IMPROVED}, CLASSIC);
+	Check(ComputerAIChoiceType::From_Text(three.To_Text()) == three && three.Describe() == "Classic, computer 1 Advanced, computer 2 Improved",
+		"the rooms' text and the description carry it");
 }
 
 }

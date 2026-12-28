@@ -1,0 +1,39 @@
+; The host of a two-player LAN game (advanced-ai-lan-guest.txt joins) seats two computer players of the advanced Computer AI.
+; Expected: both copies log "Advanced" for both computer players with the start state, attacks of the computer players, and frame 12000, and no copy
+; reports an out-of-sync game.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-lan-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 600 -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP03T4.MAP" -Filter "Computer AI|aireason .* marches|out of sync|frame 12000|Exception"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor addcomputer 60
+ui wait 1000
+ui click addcomputer
+ui click addcomputer
+ui wait 500
+ui click kind1
+ui wait 500
+ui set computer-ai 2
+ui wait 300
+ui shot advanced-ai-lan-window
+ui click computer-done
+ui wait 300
+ui click kind2
+ui wait 500
+ui set computer-ai 2
+ui wait 300
+ui click computer-done
+ui wait 60000
+ui text #seats
+ui problems
+ui click go
+ui wait 3000
+
+12000 log frame 12000
+12010 quit

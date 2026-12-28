@@ -270,6 +270,21 @@ bool Is_Friendly_Gap_Cell(Cell const & cell)
 }		// namespace
 
 
+bool Is_Gap_Hiding(Cell const & cell, HouseClass const * house)
+{
+	bool is_hiding = false;
+	For_Each_Working_Gap([&](BuildingClass const & gap) {
+		if (!Is_Friendly_Gap(gap, house)) {
+			GapCircleClass const circle(gap);
+			int const dx = cell.X - circle.Center.X;
+			int const dy = cell.Y - circle.Center.Y;
+			is_hiding |= dx * dx + dy * dy < (circle.Radius + 1) * (circle.Radius + 1);
+		}
+	});
+	return(is_hiding);
+}
+
+
 /// <summary>
 /// Puts this gap generator's shroud in place (TechnoClass::CreateGap, 0x6FB170) for each human house that is still in the game
 /// and is neither its owner nor an ally of its owner. Cells that an object of such a house has in sight stay open for it.

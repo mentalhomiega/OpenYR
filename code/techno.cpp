@@ -148,6 +148,7 @@
 #include "_tactica.h"
 #include "_uicontrol.h"
 #include "actionline.h"
+#include "advancedai/advancedai.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
@@ -8723,6 +8724,10 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 			break;
 	}
 
+	if (source != NULL && result != RESULT_NONE && House->AdvancedAI != nullptr) {
+		House->AdvancedAI->Shot_By(*source);
+	}
+
 	// The switch above calls for help on ordinary damage only. The Improved Computer AI also does so when the hit halves the
 	// object's strength or leaves it critical, which a harvester's attacker often does in its first hits.
 	if ((result == RESULT_HALF || result == RESULT_MAJOR) && source != NULL && (TClass->IsToProtect || IsNeedingRescue) && House->Is_Improved_AI()) {
@@ -8905,6 +8910,12 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
 		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
 			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
+	}
+	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {
+		House->AdvancedAI->Remember_Loss(*TClass, TClass->Raw_Cost());
+	}
+	if (source != NULL && source->House->AdvancedAI != nullptr && !source->House->Is_Ally(House)) {
+		source->House->AdvancedAI->Remember_Kill(*(source->SpawnOwner != NULL ? source->SpawnOwner : source)->TClass, TClass->Raw_Cost());
 	}
 	if (source != NULL && RTTI == RTTI_BUILDING) {
 		House->Remember_Base_Loss(*(BuildingClass *)this, *source);
@@ -11551,7 +11562,7 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 	/*
 	**	Humans have to deal with their own base is attacked problems.
 	*/
-	if (enemy == NULL || House->Is_Ally(enemy) || House->Is_Human_Player()) {
+	if (enemy == NULL || House->Is_Ally(enemy) || House->Is_Human_Player() || House->Leads_Own_Army()) {
 		return;
 	}
 

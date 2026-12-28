@@ -86,7 +86,7 @@ std::string Read_Text(INIClass const & ini, char const * section, char const * e
 std::optional<ComputerAIType> Read_Computer_AI(INIClass const & ini, char const * section, char const * entry)
 {
 	std::string const name = Read_Text(ini, section, entry, "");
-	return(name.empty() ? std::nullopt : std::optional(Computer_AI_From_Name(name, ComputerAIType::CLASSIC)));
+	return(name.empty() ? std::nullopt : std::optional(Computer_AI_From_Key(name, ComputerAIType::CLASSIC)));
 }
 
 
@@ -786,7 +786,7 @@ std::string SpawnerConfigClass::Write_INI(void) const
 	out << "AIPlayers=" << AIPlayers << "\n";
 	out << "AIDifficulty=" << AIDifficulty << "\n";
 	if (ComputerAI.has_value()) {
-		out << "ComputerAI=" << Computer_AI_Name(*ComputerAI) << "\n";
+		out << "ComputerAI=" << Computer_AI_Key(*ComputerAI) << "\n";
 	}
 	out << "AlliesAllowed=" << Yes_No(AlliesAllowed) << "\n";
 	out << "GameMode=" << GameMode << "\n";
@@ -847,7 +847,7 @@ std::string SpawnerConfigClass::Write_INI(void) const
 		out << "\n[HouseComputerAI]\n";
 		for (int index = 0; index < SLOT_COUNT; index++) {
 			if (Slots[index].Occupancy == OccupancyType::Computer && Slots[index].ComputerAI.has_value()) {
-				out << "Multi" << index + 1 << "=" << Computer_AI_Name(*Slots[index].ComputerAI) << "\n";
+				out << "Multi" << index + 1 << "=" << Computer_AI_Key(*Slots[index].ComputerAI) << "\n";
 			}
 		}
 	}

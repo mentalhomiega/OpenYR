@@ -200,6 +200,7 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`AdvancedAIOrders`](../manual/content/keys/advancedaiorders.md) | `40` | Orders that an advanced computer player may give its army each second. | OpenYR |
 | [`FireSaleKeepThreshold`](../manual/content/keys/firesalekeepthreshold.md) | `8` | How strong a house must be for a Short Game fire sale to leave one structure standing. | OpenTS |
 | [`FireSaleStructureWeight`](../manual/content/keys/firesalestructureweight.md) | `2` | What each structure adds to a house's forces when a Short Game fire sale decides whether to keep one. | OpenTS |
 
@@ -494,7 +495,7 @@ Credits=10000
 | [`[Settings] CoachMode`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | Decides what a defeated player keeps. |
 | [`[Settings] AutoSurrender`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `yes` | `yes` destroys the base of a player who leaves; `no` hands it to the computer. |
 | [`[Settings] BuildOffAlly`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` lets a player place buildings next to an ally's buildings whose type allows it. |
-| [`[Settings] ComputerAI`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `Classic` | How the computer players think: `Classic` or `Improved`. |
+| [`[Settings] ComputerAI`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `Classic` | How the computer players think: `Classic`, `Improved` or `Advanced`. |
 | [`[Settings] AttackNeutralUnits`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` lets a target scan consider a neutral house. |
 | [`[Settings] ScrapMetal`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` makes a wreck play its `ScrapExplosion` animations instead of `Explosion`. |
 | [`[Settings] PlayMoviesInMultiplayer`](../manual/content/formats/spawn-ini.md#the-options-every-house-plays-under) | `no` | `yes` plays the scenario's movies in a skirmish or a game against other machines. |
@@ -521,7 +522,7 @@ Credits=10000
 | [`[Settings] QuickMatch`](../manual/content/formats/spawn-ini.md#what-a-player-is-shown) | `no` | Shows every player as `Player 1` to `Player 8` instead of by name. |
 | [`[HouseColors] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The color, `0` to `7`, a computer seat plays. `Multi1` to `Multi8` name the seats. `-1` leaves the choice to the game. |
 | [`[HouseCountries] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The country a computer seat plays. `Multi1` to `Multi8` name the seats. |
-| [`[HouseComputerAI] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | follows `[Settings]` | `Classic` or `Improved` for a computer seat. `Multi1` to `Multi16` name the seats. Without one the seat follows `[Settings] ComputerAI`. |
+| [`[HouseComputerAI] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | follows `[Settings]` | `Classic`, `Improved` or `Advanced` for a computer seat. `Multi1` to `Multi16` name the seats. Without one the seat follows `[Settings] ComputerAI`. |
 | [`[HouseHandicaps] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The difficulty slot a computer seat plays at. `Multi1` to `Multi8` name the seats. `-1` follows `AIDifficulty`. |
 | [`[SpawnLocations] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The map start position, `0` to `7`, a seat begins at. `Multi1` to `Multi8` name the seats. |
 | [`[IsSpectator] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `no` | `yes` makes the person in a seat watch instead of play. `Multi1` to `Multi8` name the seats. |

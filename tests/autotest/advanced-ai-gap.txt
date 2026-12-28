@@ -1,0 +1,22 @@
+; The advanced Computer AI does not see through an enemy gap generator, even with a spy satellite (GASPYSAT). The war factory (GAWEAP) of the player,
+; worth more, stands under its gap generator (GAGAP), and a barracks (GAPILE) with a power plant (GAPOWR) stand in the open.
+; The missile is granted several times, as a house without a silo loses it with its next structure; it is only aimed, as it takes a silo to fly.
+; Expected with ComputerAI=Advanced: the aiknows lines name the GAPILE and the GAPOWR, never the GAWEAP or the GAGAP, and
+; the superweapon of kind 0 is aimed at the MCV of the player at 65,20, never at 62,40 or 62,44.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-gap.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* aims|aiknows|Exception"
+10 command CenterBase
+20 reveal
+32 own GAPOWR 58 78
+34 own GAPILE 62 74
+36 own GAGAP 62 40
+38 own GAWEAP 62 44
+200 enemy GAPOWR 60 100
+202 enemy GAPOWR 64 100
+204 enemy GASPYSAT 60 104
+400 aiknows list
+410 grantai NukeSpecial
+470 grantai NukeSpecial
+530 grantai NukeSpecial
+590 grantai NukeSpecial
+650 grantai NukeSpecial
+900 quit

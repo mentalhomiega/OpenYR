@@ -60,6 +60,7 @@
 #include "audio/audioengine.h"
 #include "audio/audiotrace.h"
 #include "audio/audiowav.h"
+#include "advancedai/advancedai.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
@@ -9888,9 +9889,72 @@ static void Aiscore_Step(StepType const &)
 		}
 		HouseTallyType const tally = Tally_House(owner);
 		DebugString("AUTOTEST aiscore house %d %s %s defeated %d buildings %d harvesters %d army %d kills %d lost %d earned %d\n", index,
-			owner->Class->Name(), Computer_AI_Name(owner->ComputerAI), (int)owner->IsDefeated, tally.Buildings, tally.Harvesters, tally.Army,
+			owner->Class->Name(), Computer_AI_Key(owner->ComputerAI), (int)owner->IsDefeated, tally.Buildings, tally.Harvesters, tally.Army,
 			Total_Kills(owner), owner->UnitsLost + owner->BuildingsLost, (int)owner->CreditsSpent + owner->Available_Money());
 	}
+}
+
+
+// aiorder: one line per computer house with how its army stands: the ground soldiers outside teams, those on ore, the average number of
+// others within one cell of each, those out in a fight with fewer than four others near, and the harvesters that have somewhere to
+// go but stand where they stood at the last aiorder.
+static void Aiorder_Step(StepType const &)
+{
+	constexpr int OUTSIDE = 20;
+	constexpr int FIGHT = 12;
+	constexpr int BESIDE = 8;
+	static std::map<int, Cell> _harvesters;
+
+	std::map<int, Cell> harvesters;
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		if (house.Is_Human_Player() || house.Class->IsMultiplayPassive || house.IsDefeated) {
+			continue;
+		}
+		std::vector<Cell> soldiers;
+		std::vector<Cell> enemies;
+		int gatherers = 0;
+		int stuck = 0;
+		for (int techno = 0; techno < Technos.Count(); techno++) {
+			TechnoClass const & object = *Technos[techno];
+			if (object.IsInLimbo || object.Strength <= 0 || object.House->Class->IsMultiplayPassive) {
+				continue;
+			}
+			Cell const cell = object.Get_Cell();
+			if (object.House != &house) {
+				if (!house.Is_Ally(object.House) && object.Is_Weapon_Equipped()) {
+					enemies.push_back(cell);
+				}
+			} else if (object.TClass->IsResourceGatherer && object.RTTI == RTTI_UNIT) {
+				gatherers++;
+				harvesters[object.ID] = cell;
+				auto const before = _harvesters.find(object.ID);
+				stuck += before != _harvesters.end() && before->second == cell && static_cast<FootClass const &>(object).NavCom != NULL ? 1 : 0;
+			} else if (object.RTTI == RTTI_UNIT || object.RTTI == RTTI_INFANTRY) {
+				if (object.Is_Weapon_Equipped() && !object.TClass->Is_Flyer()) {
+					soldiers.push_back(cell);
+				}
+			}
+		}
+		auto const count_near = [](std::vector<Cell> const & cells, Cell const & cell, int radius) {
+			return(static_cast<int>(std::count_if(cells.begin(), cells.end(), [&](Cell const & other) { return(AdvancedAIRules::Cells_Between(other, cell) <= radius); })));
+		};
+		int on_ore = 0;
+		int crowd = 0;
+		int fighting = 0;
+		int alone = 0;
+		for (Cell const & cell : soldiers) {
+			on_ore += Map[cell].Tiberium_Value() > 0 ? 1 : 0;
+			crowd += count_near(soldiers, cell, 1) - 1;
+			if (AdvancedAIRules::Cells_Between(cell, house.Base.PlacementCenter) > OUTSIDE && count_near(enemies, cell, FIGHT) > 0) {
+				fighting++;
+				alone += count_near(soldiers, cell, BESIDE) <= 4 ? 1 : 0;
+			}
+		}
+		DebugString("AUTOTEST aiorder house %d %s soldiers %d ore %d crowd %d fighting %d alone %d harvesters %d stuck %d frame %d\n", index, Computer_AI_Key(house.ComputerAI),
+			(int)soldiers.size(), on_ore, crowd * 100 / std::max(1, (int)soldiers.size()), fighting, alone, gatherers, stuck, Frame);
+	}
+	_harvesters = harvesters;
 }
 
 
@@ -10545,12 +10609,45 @@ static void Shortgame_Step(StepType const & step)
 }
 
 
+// aiknows [list]: one line for each computer house that plays the advanced AI, with the enemy objects it has a record of and how
+// many of those are gone from the map or stand elsewhere; with list, one more line for each object.
+static void Aiknows_Step(StepType const & step)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		if (house.AdvancedAI == nullptr) {
+			continue;
+		}
+		int buildings = 0;
+		int lost = 0;
+		int stale = 0;
+		int worth = 0;
+		for (SightingType const & sighting : house.AdvancedAI->What_It_Knows().Sightings()) {
+			TechnoClass const * real = NULL;
+			for (int techno = 0; techno < Technos.Count() && real == NULL; techno++) {
+				real = Technos[techno]->ID == sighting.ID ? Technos[techno] : NULL;
+			}
+			buildings += sighting.Is_Building() ? 1 : 0;
+			lost += sighting.IsPlaceKnown ? 0 : 1;
+			stale += real == NULL || real->Get_Cell() != sighting.Place ? 1 : 0;
+			worth += sighting.Worth();
+			if (step.Argument == "list") {
+				DebugString("AUTOTEST   aiknows %s of %s at %d,%d seen %d health %d known %d\n", sighting.Type->Name(), sighting.Owner->Class->Name(), sighting.Place.X, sighting.Place.Y,
+					sighting.SeenFrame, sighting.Health, (int)sighting.IsPlaceKnown);
+			}
+		}
+		DebugString("AUTOTEST aiknows house %d %s objects %d buildings %d lost %d stale %d worth %d frame %d\n", index, house.Class->Name(),
+			(int)house.AdvancedAI->What_It_Knows().Sightings().size(), buildings, lost, stale, worth, Frame);
+	}
+}
+
+
 // computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();
 	if (change) {
-		Session.Options.ComputerAI = Computer_AI_From_Name(step.Argument, Session.Options.ComputerAI.All);
+		Session.Options.ComputerAI = Computer_AI_From_Key(step.Argument, Session.Options.ComputerAI.All);
 	}
 	DebugString("AUTOTEST computerai %s frame %d\n", Session.Options.ComputerAI.Describe().c_str(), Frame);
 	for (int index = 0; index < Houses.Count(); index++) {
@@ -10561,7 +10658,7 @@ static void Computerai_Step(StepType const & step)
 		if (change) {
 			house.ComputerAI = Session.Options.ComputerAI.All;
 		}
-		DebugString("AUTOTEST computerai house %d %s %s\n", index, house.Class->Name(), Computer_AI_Name(house.ComputerAI));
+		DebugString("AUTOTEST computerai house %d %s %s\n", index, house.Class->Name(), Computer_AI_Key(house.ComputerAI));
 	}
 }
 
@@ -13066,6 +13163,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
 		{"aiscore", Aiscore_Step},
+		{"aiorder", Aiorder_Step},
 		{"startcheck", Startcheck_Step},
 		{"team", Team_Step},
 		{"teamtrace", Teamtrace_Step},
@@ -13108,6 +13206,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
+		{"aiknows", Aiknows_Step},
 		{"aidefense", Aidefense_Step},
 		{"airteams", Airteams_Step},
 		{"groundteams", Groundteams_Step},

@@ -1,0 +1,201 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * Follows ideas of the Advanced AI by Rampastring in Vinifera (GPL-3.0-or-later).
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "coord.h"
+
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <vector>
+
+
+// Arithmetic of the advanced computer player that needs no game object, so a test can run it on its own. Whole numbers only: every
+// machine of a match must reach the same decision.
+namespace AdvancedAIRules
+{
+
+// The cells one computer player sees at one moment, a bit for each.
+class SightMapClass
+{
+	public:
+		static constexpr int SIZE = 512;
+
+		void Clear(void) {Rows = {};}
+
+		// Marks every cell at most radius cells from the center.
+		void Mark_Circle(int x, int y, int radius)
+		{
+			for (int dy = -radius; dy <= radius; dy++) {
+				int reach = 0;
+				while ((reach + 1) * (reach + 1) + dy * dy <= radius * radius) {
+					reach++;
+				}
+				Mark_Row(y + dy, x - reach, x + reach);
+			}
+		}
+
+		bool Is_Seen(int x, int y) const
+		{
+			return(x >= 0 && x < SIZE && y >= 0 && y < SIZE && (Rows[y][x / 64] >> (x % 64) & 1) != 0);
+		}
+
+	private:
+		void Mark_Row(int y, int from, int to)
+		{
+			from = std::max(from, 0);
+			to = std::min(to, SIZE - 1);
+			if (y < 0 || y >= SIZE || from > to) {
+				return;
+			}
+			for (int word = from / 64; word <= to / 64; word++) {
+				std::uint64_t bits = ~std::uint64_t(0);
+				if (word == from / 64) {
+					bits &= ~std::uint64_t(0) << (from % 64);
+				}
+				if (word == to / 64) {
+					bits &= ~std::uint64_t(0) >> (63 - to % 64);
+				}
+				Rows[y][word] |= bits;
+			}
+		}
+
+		std::array<std::array<std::uint64_t, SIZE / 64>, SIZE> Rows = {};
+};
+
+
+// How much an enemy that moves still counts, in percent, after it was last seen: in full for FRESH_FRAMES, then less until it is
+// forgotten at FORGET_FRAMES.
+constexpr int FRESH_FRAMES = 30 * 15;
+constexpr int FORGET_FRAMES = 6 * 60 * 15;
+
+constexpr int Confidence(int frames_unseen)
+{
+	if (frames_unseen <= FRESH_FRAMES) {
+		return(100);
+	}
+	return(std::max(0, 100 - (frames_unseen - FRESH_FRAMES) * 100 / (FORGET_FRAMES - FRESH_FRAMES)));
+}
+
+
+// Distance in cells, near enough for ranges and never above the true one by more than a twelfth.
+constexpr int Cells_Between(int x1, int y1, int x2, int y2)
+{
+	int const dx = x1 > x2 ? x1 - x2 : x2 - x1;
+	int const dy = y1 > y2 ? y1 - y2 : y2 - y1;
+	return(dx > dy ? dx + dy * 3 / 8 : dy + dx * 3 / 8);
+}
+
+inline int Cells_Between(Cell const & from, Cell const & to)
+{
+	return(Cells_Between(from.X, from.Y, to.X, to.Y));
+}
+
+
+// How many refineries the ore around a base feeds, given its worth in credits.
+constexpr int Refineries_For_Ore(int credits)
+{
+	return(std::clamp((credits + 17000) / 10000, 1, 5));
+}
+
+
+// How many base defenses the house wants after so many minutes, against what it knows of the enemies' army and what it lost lately.
+constexpr int Defenses_Wanted(int minutes, long long enemy_army, long long structures_lost)
+{
+	long long const by_time = std::min(minutes / 3, 4);
+	return(static_cast<int>(std::min(by_time + enemy_army / 4000 + structures_lost / 1500, 40LL)));
+}
+
+
+// How well a type did so far, in percent of a type that destroys as much as it costs. Few fights say little.
+constexpr int Experience(long long destroyed, long long lost, int price)
+{
+	long long const doubt = 4LL * price + 3000;
+	return(static_cast<int>(std::clamp((destroyed + doubt) * 100 / (lost + doubt), 40LL, 160LL)));
+}
+
+
+// The odds at which an attack gives up, in percent. One that destroys more than it loses fights on against worse odds.
+constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
+{
+	constexpr long long DOUBT = 2000;
+	return(static_cast<int>(std::clamp(usual * (lost + DOUBT) / (destroyed + DOUBT), usual / 3LL, usual * 3LL / 2)));
+}
+
+
+// What a type's MaxSpeed is for a Speed= of the rules.
+constexpr int Leptons_For_Speed(int speed)
+{
+	return(speed * 256 / 100);
+}
+
+
+// The whole part of the square root, 0 for a negative number.
+constexpr long long Square_Root(long long value)
+{
+	if (value <= 0) {
+		return(0);
+	}
+	long long guess = value;
+	long long next = (guess + 1) / 2;
+	while (next < guess) {
+		guess = next;
+		next = (guess + value / guess) / 2;
+	}
+	return(guess);
+}
+
+
+// How many stretches of true a closed ring has.
+inline int Stretches(std::vector<bool> const & ring)
+{
+	int starts = 0;
+	for (std::size_t index = 0; index < ring.size(); index++) {
+		starts += ring[index] && !ring[(index + ring.size() - 1) % ring.size()] ? 1 : 0;
+	}
+	bool const is_whole = starts == 0 && !ring.empty() && ring[0];
+	return(is_whole ? 1 : starts);
+}
+
+
+// The three lines of a formation: armor, then soldiers and light vehicles, then weapons with a long reach.
+enum class LineType {
+	FRONT,
+	MIDDLE,
+	BACK,
+};
+
+// How many columns and ranks a line of an army of so many has. The columns are two cells apart.
+constexpr int Columns_For(int strength)
+{
+	return(strength < 12 ? 3 : strength < 40 ? 5 : strength < 80 ? 7 : strength < 160 ? 9 : 11);
+}
+
+constexpr int Ranks_For(int strength)
+{
+	return(strength < 80 ? 2 : 3);
+}
+
+// How many cells before the middle of the formation a rank of a line stands, less than 0 for behind it.
+constexpr int Cells_Forward(LineType line, int rank, int strength)
+{
+	int const ranks = Ranks_For(strength);
+	int const first = line == LineType::FRONT ? ranks : line == LineType::MIDDLE ? -1 : -ranks - 3;
+	return(first - rank);
+}
+
+// How far from the middle of a formation its members may be and still be in place, in cells.
+constexpr int Formation_Reach(int strength)
+{
+	return(std::max(7, Columns_For(strength) + 2));
+}
+
+} // namespace AdvancedAIRules

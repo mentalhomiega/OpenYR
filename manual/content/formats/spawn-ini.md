@@ -119,14 +119,14 @@ These `[Settings]` keys set the rules of a skirmish or a game against other mach
 | `CoachMode` | `yes` or `no` | `no` |
 | `AutoSurrender` | `yes` or `no` | `yes` |
 | `BuildOffAlly` | `yes` or `no` | `no` |
-| `ComputerAI` | `Classic` or `Improved` | `Classic` |
+| `ComputerAI` | `Classic`, `Improved` or `Advanced` | `Classic` |
 | `AttackNeutralUnits` | `yes` or `no` | `no` |
 | `ScrapMetal` | `yes` or `no` | `no` |
 | `PlayMoviesInMultiplayer` | `yes` or `no` | `no` |
 
 A computer player plays at the slot opposite `AIDifficulty`, as [Difficulty settings](/systems/difficulty/#from-the-setting-to-a-slot) describes, unless its seat sets its own difficulty under [Who is playing](#who-is-playing).
 
-`ComputerAI` sets how the computer players think, as the AI choice of the lobbies does; [the Computer AI option](/systems/ai-base-building/#the-computer-ai-option) covers what `Improved` changes. Any other word plays `Classic`. A seat can set its own under [Who is playing](#who-is-playing). A file that leaves the key out plays the value of [`ComputerAI`](/keys/computerai/) in the rules, and a campaign mission always plays `Classic`.
+`ComputerAI` sets how the computer players think, as the AI choice of the lobbies does; [the Computer AI option](/systems/ai-base-building/#the-computer-ai-option) covers what `Improved` changes, and [the advanced computer player](/systems/advanced-ai/) describes `Advanced`. Any other word plays `Classic`. A seat can set its own under [Who is playing](#who-is-playing). A file that leaves the key out plays the value of [`ComputerAI`](/keys/computerai/) in the rules, and a campaign mission always plays `Classic`.
 
 `Firestorm=yes` plays the expansion only when it is installed, which takes a file named by `RulesExpansion=` in [`OPENTS.INI`](/formats/opents-ini/). Without one, the game is played as the base game whatever `Firestorm` says.
 
@@ -197,7 +197,7 @@ The file positions that no person's section claims are for computer players. The
 | `[HouseColors]` | `Multi1`–`Multi16` | The color that seat plays, in the same range as `Color`, or `-1` for the game's choice. |
 | `[HouseCountries]` | `Multi1`–`Multi16` | The country that seat plays, or `-1` for the game's choice. |
 | `[HouseHandicaps]` | `Multi1`–`Multi16` | The difficulty slot that seat plays at, or `-1` to follow `AIDifficulty`. |
-| `[HouseComputerAI]` | `Multi1`–`Multi16` | `Classic` or `Improved` for that seat. |
+| `[HouseComputerAI]` | `Multi1`–`Multi16` | `Classic`, `Improved` or `Advanced` for that seat. |
 
 An entry omitted from the first three sections means `-1`, one omitted from `[HouseComputerAI]` follows `ComputerAI` in `[Settings]`, and an entry at a person's file position is ignored.
 
@@ -268,7 +268,7 @@ A saved game keeps the picture and the bar position. The first restart after the
 
 `DifficultyBasedAINames=yes` names each computer player `Hard AI`, `Medium AI` or `Easy AI` instead of `Computer`. The name follows the seat's `[HouseHandicaps]` entry: `0` is Hard, `1` Medium, and `2` to `6` Easy. A seat without an entry is named after `AIDifficulty`, so `AIDifficulty=2` names it Hard. The name does not reflect the [bonus](/systems/difficulty/#the-computers-bonus-with-more-than-one-human) a computer player can get in a match with more than one person.
 
-`ComputerAINames=yes` names each computer player after its AI, `Classic` or `Improved`, and takes precedence over `DifficultyBasedAINames`. Online rooms write it. Computer players who share a name are numbered in [house order](#who-is-playing).
+`ComputerAINames=yes` names each computer player after its AI, with the name the lobby shows for it, and takes precedence over `DifficultyBasedAINames`. Online rooms write it. Computer players who share a name are numbered in [house order](#who-is-playing).
 
 `QuickMatch=yes` shows every player, computer players included, as `Player 1` to `Player 16` instead of by name. This covers the loading screen, the radar's name list, chat, the messages about alliances, defeats, changed settings and players leaving, the reconnect and out-of-sync dialogs, the vote to skip a movie, the score screen, and the [`-MPDEBUG`](/using/command-line/multiplayer-debug/) overlay. A player's number is their seat's place in [house order](#who-is-playing), so it is the same on every machine and does not change when others leave. The real names stay in this file and still appear in the game's log.
 

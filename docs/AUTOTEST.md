@@ -476,7 +476,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `killcounts` | writes, for each house with a kill, the units and buildings it has killed of each other house, by the houses' numbers |
 | `houseobjects <house>` | writes the units, infantry, aircraft and buildings the house owns outside limbo, its objects in limbo, the objects it originally owns, and the living vehicles it owns |
 | `shortgame <0\|1>` | sets the Short Game option on this copy, as the setup screen does |
-| `computerai [Classic\|Improved]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
+| `computerai [Classic\|Improved\|Advanced]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
 | `aidefense` | writes, for each computer house, the shares of infantry, armor and air it expects of its enemies, and the base defenses it has planned and built, with those against aircraft |
 | `airteams <house>` | that computer house picks no team with a member that does not fly, so its army is aircraft |
 | `groundteams <house>` | that computer house picks no team with a member that flies |
@@ -518,6 +518,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `plan` | writes each computer house's base plan |
 | `aisummary` | writes one line per computer house: whether it is defeated, its structures, power and drain, harvesters, other vehicles, soldiers and aircraft (`army`), the objects it has destroyed and lost, the structure it is building and the first base node it has not built |
 | `aiscore` | writes the frame and a clock in milliseconds, then one line per computer house: its Computer AI, whether it is defeated, its structures, harvesters and army, the objects it has destroyed and lost, and the credits it has spent and holds. The clock differs from run to run |
+| `aiorder` | writes one line per computer house on how its army stands: the ground soldiers with a weapon, those on ore, the average number of others within one cell of each times 100, those in a fight more than 20 cells from the base, those of them with at most three others near, its harvesters, and the harvesters under way that have not moved since the last `aiorder` |
+| `aiknows [list]` | writes what each computer house with the Advanced Computer AI knows of its enemies: the objects it has a record of, how many are structures, how many it has lost track of, how many no longer stand where it believes, and what they are worth to it. With `list`, one more line for each object. A test game also writes a line `aireason <house> …` for each decision of that Computer AI: the structure it builds and why, the attack plan it prepares, marches or withdraws with, and the odds it saw |
 | `startcheck` | logs one `AUTOTEST   startcheck` line per playing house with its waypoint, start cell, land type, whether it holds a construction yard and a refinery and its structure count, then a total line with the houses, yards, refineries, houses on water or rock and houses that sat out for want of room. `tests/autotest/more-players-16.txt` uses it |
 | `fps` | writes the game frames counted in the last whole second, which the game's FPS readout shows |
 | `uploadverify <0\|1>` | 1 checks each present that the copy kept of every uploaded texture matches the picture it came from; 0 writes the counts of checks and mismatches |
@@ -626,7 +628,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `receivemap <file> [own]` | stores a small file under that map's name as a finished download from a LAN host does. Writes whether the name then finds the host's file, whether the player's own folder is as it was, whether a guest finds the received map again, and whether the name finds the player's map again once another map is chosen. With `own`, the player's folder gets a file of that name first and loses it at the end |
 | `smudgeline <value>` | reads a `[Smudge]` line with that value, such as `CR1,60,60,0`, as a map's is read |
 | `timedsave` | asks for a timed save on the next frame, as when the interval runs out |
-| `loadfile <file>` | loads that file of the `Saved Games` folder and writes whether it loaded and whether the scenario's input is locked |
+| `loadfile <file>` | loads that file of the `Saved Games` folder and writes whether it loaded and whether the scenario's input is locked. The game does not run the rest of that frame, so what follows is not the same as in the game that was saved; use `command QuickLoad` to compare the two |
 | `missionsave [load]` | writes the file and name of the save that the lost mission window offers for the mission being played, or `none`; with `load` it loads that save and writes the frame the game goes on from. `tests/autotest/objective-saves-sov01.txt` |
 | `refusedload` | loads a damaged copy of the quick save through the load dialog's code and writes whether it was refused and whether the scenario and the map are still active, so the running game takes input |
 | `alphashapes` | Logs `AUTOTEST alphashapes <n>`: the number of light shapes. An animation whose type has an alpha image owns one, and it must be gone once the animation is (`tests/autotest/alpha-shape-anim-gone.txt`) |

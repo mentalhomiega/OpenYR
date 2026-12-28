@@ -32,6 +32,7 @@
 
 #pragma once
 
+#include "advancedai/attackplan.h"
 #include "ccini.h"
 #include "computerai.h"
 #include "face.h"
@@ -3349,6 +3350,10 @@ class RulesClass
 		bool IsMPSuperWeapons;
 		int MPGameSpeed;
 		ComputerAIType MPComputerAI;
+
+		// The attack plans of the advanced computer player, and how many orders a second each of them may give its army.
+		std::vector<AttackPlanType> AttackPlans;
+		int AdvancedAIOrders;
 
 
 		/*

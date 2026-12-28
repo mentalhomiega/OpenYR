@@ -374,7 +374,7 @@ test('The computer builds under the campaign rules by game mode alone', () => {
 	const house = source('code/house.cpp');
 
 	assert.match(
-		functionBody(house, 'bool HouseClass::Can_Build_Here(BuildingTypeClass *building, Cell const & cell)'),
+		functionBody(house, 'bool HouseClass::Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const'),
 		/if \(Session\.Type == GAME_NORMAL\) \{\s*return\(true\);/,
 		'the compactness test passes in a campaign',
 	);
@@ -879,7 +879,7 @@ test('One resolver answers which type of a role a house builds, against the coun
 	assert.doesNotMatch(house, /HouseTypes\.ID\(Class\)/, 'no site shifts by the house\'s own country');
 	assert.equal((house.match(/Acted_Mask\(\)/g) ?? []).length, 2, 'the harvester scan (Country_Unit) and the shared defense scan (Collect_Anti_Defenses) ask the seam');
 	assert.match(header, /inline bool HouseClass::Is_Acted_Candidate\(T const \* type\) const\r?\n\{\r?\n\tint mask = Acted_Mask\(\);/, 'the availability test and the buildable scan ask the seam through Is_Acted_Candidate');
-	assert.match(house, /Is_Acted_Candidate\(builtype\)/, 'the availability test uses the shared candidate test');
+	assert.match(house, /Is_Acted_Candidate\(&type\)/, 'the availability test uses the shared candidate test');
 	assert.match(house, /Allows_Country_Mask\(Own_Mask\(\)\)/, 'RequiredHouses and ForbiddenHouses test the house\'s own country');
 	assert.match(functionBody(house, 'int HouseClass::Acted_Mask(void) const'), /1 << ActLike/, 'the seam answers for the acted country');
 });

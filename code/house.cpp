@@ -144,6 +144,8 @@
 #include "_tactica.h"
 #include "aircraft.h"
 #include "airctype.h"
+#include "advancedai/advancedai.h"
+#include "advancedai/buildsite.h"
 #include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
@@ -1694,7 +1696,7 @@ void HouseClass::AI(void)
 	**	Create teams for this house if necessary.
 	** (Use the same timer for some extra capture-the-flag logic.)
 	*/
-	if (/*!IsAlerted &&*/ (!TeamTime || Has_Idle_Army_Production()) && !Debug_Ai_Stopped(this, true)) {
+	if (/*!IsAlerted &&*/ (!TeamTime || Has_Idle_Army_Production()) && !Debug_Ai_Stopped(this, true) && !Leads_Own_Army()) {
 
 		SUGGESTED_TEAM_LIST team = Suggested_New_Team(false);
 		if (team.Count() > 0) {
@@ -1870,6 +1872,13 @@ void HouseClass::AI(void)
 //		Do_All_To_Hunt();
 //	}
 
+	if (Is_Advanced_AI() && !Debug_Ai_Stopped(this, true)) {
+		if (AdvancedAI == nullptr) {
+			AdvancedAI = std::make_unique<AdvancedAIClass>(*this);
+		}
+		AdvancedAI->AI();
+	}
+
 	Run_Computer_Production();
 
 	Refresh_Production_Options();
@@ -1989,7 +1998,7 @@ void HouseClass::Run_Computer_Production(void)
 	if ((Frame % 8) != 0) return;
 
 	if (!Is_Human_Player() && !Class->IsMultiplayPassive) {
-		if (ProductionMode == EVERYTHING || Session.Type == GAME_NORMAL) {
+		if (ProductionMode == EVERYTHING || Session.Type == GAME_NORMAL || Leads_Own_Army()) {
 			AI_Building();
 			AI_Unit();
 			AI_Infantry();
@@ -5177,6 +5186,11 @@ int HouseClass::Expert_AI(void)
 		}
 	}
 
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		HouseClass const * const main_enemy = AdvancedAI->Main_Enemy(Enemy != HOUSE_NONE ? Houses[Enemy] : NULL);
+		Enemy = main_enemy != NULL ? static_cast<HousesType>(main_enemy->HeapID) : HOUSE_NONE;
+	}
+
 	if (Session.Type != GAME_NORMAL || IQ >= Rule->IQSuperWeapons) {
 		AI_Super_Weapons();
 	}
@@ -5630,6 +5644,81 @@ BaseNodeClass * HouseClass::Next_Buildable_Node(void)
 }
 
 
+/// <summary>
+/// Picks the power structure the computer builds next: a turbine for a plant that has room for one, by chance, else the side's
+/// advanced plant when its prerequisites stand, else the regular one. The country's AI.PowerPlants come first.
+/// </summary>
+/// <returns>Returns with the structure type, or NULL when the house has none to build.</returns>
+BuildingTypeClass const * HouseClass::AI_Power_Structure(void)
+{
+	SideClass const * side = Acted_Side();
+	BuildingTypeClass const * regular = side != NULL ? side->RegularPowerPlant : NULL;
+	BuildingTypeClass const * advanced = side != NULL ? side->AdvancedPowerPlant : NULL;
+	BuildingTypeClass const * turbine = side != NULL ? side->PowerTurbine : NULL;
+	BuildingTypeClass const * choice = NULL;
+
+	// The country's AI.PowerPlants (Ares) replace the side's pair: the first is the regular plant and the computer
+	// builds the last one it has the prerequisites for. An upgrade in the list counts only while a structure it fits
+	// has room for it, so that a plant with no host is not started and abandoned over and over.
+	TypeList<BuildingTypeClass const *> const * listed = NULL;
+	if (ActLike >= HOUSE_FIRST && ActLike < HouseTypes.Count() && HouseTypes[ActLike]->AIPowerPlants.Count() > 0) {
+		listed = &HouseTypes[ActLike]->AIPowerPlants;
+		regular = (*listed)[0];
+		advanced = NULL;
+	}
+
+	if (turbine != NULL && regular != NULL) {
+		bool can_build_turbine = false;
+		for (int i = 0; i < Buildings.Count(); i++) {
+			BuildingClass * owned_b = Buildings[i];
+			if (owned_b->House == this && owned_b->Class == regular && owned_b->UpgradeLevel < owned_b->Class->Upgrades) {
+				can_build_turbine = true;
+				break;
+			}
+		}
+
+		if (can_build_turbine && (Random_Pick(0, INT_MAX-1) / (double)(INT_MAX-1)) < Rule->AIUseTurbineUpgradeChance) {
+			choice = turbine;
+		}
+	}
+
+	if (choice == NULL && advanced != NULL) {
+		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+		for (int i = 0; i < Buildings.Count(); i++) {
+			BuildingClass * b2 = Buildings[i];
+			if (b2->House == this) {
+				owned_buildings.Add(b2->Class);
+			}
+		}
+
+		if (AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
+			choice = advanced;
+		}
+	}
+
+	if (choice == NULL && listed != NULL) {
+		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+		for (int i = 0; i < Buildings.Count(); i++) {
+			if (Buildings[i]->House == this) {
+				owned_buildings.Add(Buildings[i]->Class);
+			}
+		}
+		for (int i = 0; i < listed->Count(); i++) {
+			BuildingTypeClass const * plant = (*listed)[i];
+			bool const placeable = plant != NULL && (plant->PowersUpBuilding.empty() || Where_To_Place_Upgrade(plant) != CELL_NONE);
+			if (placeable && AI_Has_Prerequisites(plant, owned_buildings, owned_buildings.Count())) {
+				choice = plant;
+			}
+		}
+	}
+
+	if (choice == NULL) {
+		choice = regular != NULL ? regular : Get_First_Acted(Rule->BuildPower);
+	}
+	return(choice);
+}
+
+
 /***********************************************************************************************
  * HouseClass::AI_Building -- Determines what building to build.                               *
  *                                                                                             *
@@ -5660,6 +5749,9 @@ int HouseClass::AI_Building(void)
 	if (ConYards.Count() == 0) return(TICKS_PER_SECOND);
 
 	AI_Plan_Anti_Air();
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		AdvancedAI->Plan_Structure();
+	}
 	BaseNodeClass * node = Next_Buildable_Node();
 
 	if (node == NULL) return(TICKS_PER_SECOND);
@@ -5739,70 +5831,7 @@ int HouseClass::AI_Building(void)
 	*/
 	if (b->Drain + Drain > Power - PowerSurplus && !Rule->BuildConst.Is_In_List(b) && b->Drain > 0 && !Is_Power_Blackout() && !Is_Being_Drained()) {
 
-		SideClass const * side = Acted_Side();
-		BuildingTypeClass const * regular = side != NULL ? side->RegularPowerPlant : NULL;
-		BuildingTypeClass const * advanced = side != NULL ? side->AdvancedPowerPlant : NULL;
-		BuildingTypeClass const * turbine = side != NULL ? side->PowerTurbine : NULL;
-		BuildingTypeClass const * choice = NULL;
-
-		// The country's AI.PowerPlants (Ares) replace the side's pair: the first is the regular plant and the computer
-		// builds the last one it has the prerequisites for. An upgrade in the list counts only while a structure it fits
-		// has room for it, so that a plant with no host is not started and abandoned over and over.
-		TypeList<BuildingTypeClass const *> const * listed = NULL;
-		if (ActLike >= HOUSE_FIRST && ActLike < HouseTypes.Count() && HouseTypes[ActLike]->AIPowerPlants.Count() > 0) {
-			listed = &HouseTypes[ActLike]->AIPowerPlants;
-			regular = (*listed)[0];
-			advanced = NULL;
-		}
-
-		if (turbine != NULL && regular != NULL) {
-			bool can_build_turbine = false;
-			for (int i = 0; i < Buildings.Count(); i++) {
-				BuildingClass * owned_b = Buildings[i];
-				if (owned_b->House == this && owned_b->Class == regular && owned_b->UpgradeLevel < owned_b->Class->Upgrades) {
-					can_build_turbine = true;
-					break;
-				}
-			}
-
-			if (can_build_turbine && (Random_Pick(0, INT_MAX-1) / (double)(INT_MAX-1)) < Rule->AIUseTurbineUpgradeChance) {
-				choice = turbine;
-			}
-		}
-
-		if (choice == NULL && advanced != NULL) {
-			DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
-			for (int i = 0; i < Buildings.Count(); i++) {
-				BuildingClass * b2 = Buildings[i];
-				if (b2->House == this) {
-					owned_buildings.Add(b2->Class);
-				}
-			}
-
-			if (AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
-				choice = advanced;
-			}
-		}
-
-		if (choice == NULL && listed != NULL) {
-			DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
-			for (int i = 0; i < Buildings.Count(); i++) {
-				if (Buildings[i]->House == this) {
-					owned_buildings.Add(Buildings[i]->Class);
-				}
-			}
-			for (int i = 0; i < listed->Count(); i++) {
-				BuildingTypeClass const * plant = (*listed)[i];
-				bool const placeable = plant != NULL && (plant->PowersUpBuilding.empty() || Where_To_Place_Upgrade(plant) != CELL_NONE);
-				if (placeable && AI_Has_Prerequisites(plant, owned_buildings, owned_buildings.Count())) {
-					choice = plant;
-				}
-			}
-		}
-
-		if (choice == NULL) {
-			choice = regular != NULL ? regular : Get_First_Acted(Rule->BuildPower);
-		}
+		BuildingTypeClass const * choice = AI_Power_Structure();
 
 		/*
 		 * Build our chosen power structure before building whatever else we're trying to build.
@@ -5893,12 +5922,21 @@ int HouseClass::AI_Unit(void)
 	}
 	if (BuildUnit != UNIT_NONE) return(TICKS_PER_SECOND);
 
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		if (UnitTypeClass const * base_unit = AdvancedAI->Base_Unit_To_Build()) {
+			BuildUnit = base_unit->HeapID;
+			return(TICKS_PER_SECOND);
+		}
+	}
+
 	int ref = Count_Owned(ABQuantity, Rule->BuildRefinery);
 
 	// A computer house keeps HarvestersPerRefinery gatherers for each refinery it owns, or
 	// AISlaveMinerNumber when no refinery type is buildable (HouseClass::AI_VehicleConstructionUpdate, 0x4FEA60).
-	int const target = EconomyRules::Harvester_Target(EconomyRules::Difficulty_Entry(Rule->HarvestersPerRefinery, Difficulty), ref,
-		Get_First_Acted(Rule->BuildRefinery) != NULL, EconomyRules::Difficulty_Entry(Rule->AISlaveMinerNumber, Difficulty));
+	// The advanced computer player keeps the count of the Hard one at every difficulty.
+	int const level = Is_Advanced_AI() ? 0 : Difficulty;
+	int const target = EconomyRules::Harvester_Target(EconomyRules::Difficulty_Entry(Rule->HarvestersPerRefinery, level), ref,
+		Get_First_Acted(Rule->BuildRefinery) != NULL, EconomyRules::Difficulty_Entry(Rule->AISlaveMinerNumber, level));
 	int const gatherers = Count_Resource_Gatherers();
 
 	/*
@@ -5924,6 +5962,12 @@ int HouseClass::AI_Unit(void)
 			BuildUnit = refinery->UndeploysInto->HeapID;
 			return(TICKS_PER_SECOND);
 		}
+	}
+
+	if (Leads_Own_Army()) {
+		TechnoTypeClass const * type = AdvancedAI->Choose_Production(RecruiterClass::VEHICLES);
+		BuildUnit = type != NULL ? static_cast<UnitTypeClass const *>(type)->HeapID : UNIT_NONE;
+		return(TICKS_PER_SECOND);
 	}
 
 	std::vector<int> counter(UnitTypes.Count(), 0);
@@ -6025,6 +6069,12 @@ int HouseClass::AI_Infantry(void)
 
 	if (BuildInfantry != INFANTRY_NONE) return(TICKS_PER_SECOND);
 
+	if (Leads_Own_Army()) {
+		TechnoTypeClass const * type = AdvancedAI->Choose_Production(RecruiterClass::SOLDIERS);
+		BuildInfantry = type != NULL ? static_cast<InfantryTypeClass const *>(type)->HeapID : INFANTRY_NONE;
+		return(TICKS_PER_SECOND);
+	}
+
 	std::vector<int> counter(InfantryTypes.Count(), 0);
 	std::vector<int> value(InfantryTypes.Count(), 0x7FFFFFFF);
 
@@ -6122,6 +6172,12 @@ int HouseClass::AI_Aircraft(void)
 	if (Debug_Ai_Stopped(this, false)) return(TICKS_PER_SECOND);
 
 	if (BuildAircraft != AIRCRAFT_NONE) return(TICKS_PER_SECOND);
+
+	if (Leads_Own_Army()) {
+		TechnoTypeClass const * type = AdvancedAI->Choose_Production(RecruiterClass::AIRCRAFT_KIND);
+		BuildAircraft = type != NULL ? static_cast<AircraftTypeClass const *>(type)->HeapID : AIRCRAFT_NONE;
+		return(TICKS_PER_SECOND);
+	}
 
 	std::vector<int> counter(AircraftTypes.Count(), 0);
 	std::vector<int> value(AircraftTypes.Count(), 0x7FFFFFFF);
@@ -8369,6 +8425,9 @@ void HouseClass::Compute_CRC(CRCEngine & crc) const
 	crc(BaseSpawnCell.Y);
 	Allies.Compute_CRC(crc);
 	Base.Compute_CRC(crc);
+	if (AdvancedAI != nullptr) {
+		AdvancedAI->Compute_CRC(crc);
+	}
 }
 
 
@@ -8628,6 +8687,14 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 		for (ForceKindsType & losses : RecentBaseLosses) {
 			losses.Serialize(stream);
 		}
+		bool advanced = AdvancedAI != nullptr;
+		stream.Serialize(advanced);
+		if (advanced) {
+			if (AdvancedAI == nullptr) {
+				AdvancedAI = std::make_unique<AdvancedAIClass>(*this);
+			}
+			stream.Serialize(*AdvancedAI);
+		}
 	} else {
 		ComputerAI = ComputerAIType::CLASSIC;
 		RecentEnemyForce = EnemyForceType();
@@ -8784,6 +8851,10 @@ void HouseClass::Add_Anger(int level, HouseClass const * house)
 		}
 	}
 
+	// The advanced computer player settles by what it knows who its main enemy is.
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return;
+	}
 	if (mostangry != NULL) {
 		Enemy = mostangry->HeapID;
 	} else {
@@ -9107,6 +9178,27 @@ static TypeList<int> const * Side_Base_Defense_Counts(int side)
 }
 
 
+/// <summary>
+/// Whether the house may start one of these now under the rules a person plays by. Can_Build does not hold a computer player to
+/// prerequisites and build limits.
+/// </summary>
+bool HouseClass::Can_Build_By_The_Rules(TechnoTypeClass const & type) const
+{
+	return(Can_Build(&type, false, false) == 1 && (Any_Prerequisite_List_Met(*this, type) || Owns_Prerequisite_Override(&type))
+		&& Build_Limit_Result(*this, &type, false) == 1 && type.Who_Can_Build_Me(true, true, true, const_cast<HouseClass *>(this)) != NULL);
+}
+
+
+/// <summary>
+/// How many base defenses the rules plan for this house's side at its difficulty, 0 when they give no count.
+/// </summary>
+int HouseClass::Base_Defense_Limit(void) const
+{
+	TypeList<int> const * counts = Side_Base_Defense_Counts(Planning_Side());
+	return(counts != NULL && counts->Count() > 0 ? EconomyRules::Difficulty_Entry(*counts, Difficulty) : 0);
+}
+
+
 // Negative entries from -3 to -1 are placeholder structure types, not building types.
 static void Add_Plan_Nodes(DynamicVectorClass<BaseNodeClass> & nodes, DynamicVectorClass<BuildingTypeClass const *> const & plan)
 {
@@ -9172,6 +9264,16 @@ static void Add_Defense_Placeholder(DynamicVectorClass<BuildingTypeClass const *
 
 
 /// <summary>
+/// Whether the structure belongs into a base plan of this house, its prerequisites aside.
+/// </summary>
+bool HouseClass::May_Plan_Structure(BuildingTypeClass const & type) const
+{
+	return(Is_Acted_Candidate(&type) && type.CanAIBuildThis && type.Level <= Control.TechLevel
+		&& (!type.IsWeeder || VeinholeMonsterClass::VeinholeMonsters.Count() > 0) && !Is_Withheld_Superweapon_Building(&type));
+}
+
+
+/// <summary>
 /// Builds the computer's base construction plan.
 /// This routine fills the base node list with everything this house is allowed and able to
 /// build, ordered so that a prerequisite is always queued ahead of whatever needs it. Extra
@@ -9206,12 +9308,7 @@ void HouseClass::Make_Base_Nodes(void)
 
 	for (index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const * builtype = BuildingTypes[index];
-		if (Is_Acted_Candidate(builtype) &&
-			builtype->CanAIBuildThis &&
-			builtype->Level <= Control.TechLevel &&
-			(!builtype->IsWeeder || VeinholeMonsterClass::VeinholeMonsters.Count() > 0) &&
-			builtype != plug &&
-			!Is_Withheld_Superweapon_Building(builtype)) {
+		if (May_Plan_Structure(*builtype) && builtype != plug) {
 
 			buildables.Add(builtype);
 			isadded.Add(false);
@@ -9503,6 +9600,11 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 	int const full_spacing = Rule->AIBaseSpacing + ((buildingtype->ProtectWithWall || buildingtype->WantsExtraSpace) ? 1 : 0);
 
+	bool const keeps_lanes = Is_Advanced_AI();
+	if (keeps_lanes) {
+		AdvancedAISites::Survey(*this);
+	}
+
 	{
 		for (int index = 0; index < sorted_cells.Count(); index++) {
 			base_cell = sorted_cells[index];
@@ -9580,7 +9682,8 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 					rect.Height = buildingtype->Height(false) + 2 * spacing;
 
 					if (Map.Is_Area_Available(rect, this) && buildingtype->Legal_Placement(pos, this) &&
-						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
+						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos) &&
+						(!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos))) {
 						return(pos);
 					}
 
@@ -9592,7 +9695,7 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		}
 	}
 
-	return(Cell(0, 0));
+	return(keeps_lanes ? AdvancedAISites::Tight_Place(*this, *buildingtype, func, context) : Cell(0, 0));
 }
 
 
@@ -9827,7 +9930,7 @@ void HouseClass::AI_Plan_Anti_Air(void)
 		}
 	}
 	TypeList<int> const * counts = Side_Base_Defense_Counts(Planning_Side());
-	int const limit = counts != NULL && counts->Count() > 0 ? EconomyRules::Difficulty_Entry(*counts, Difficulty) : defenses;
+	int const limit = counts != NULL && counts->Count() > 0 ? Base_Defense_Limit() : defenses;
 	if (spent >= force.Air || count >= limit) {
 		return;
 	}
@@ -10268,21 +10371,57 @@ DynamicVectorClass<BuildingTypeClass *> HouseClass::Get_Anti_Ground_Defense_Buil
 
 
 /// <summary>
-/// Tells whether this house plays the Improved Computer AI. A campaign mission always plays Classic.
+/// Tells whether this house plays the Improved Computer AI or the advanced one, which rests on it. A campaign mission always plays Classic.
 /// </summary>
 bool HouseClass::Is_Improved_AI(void) const
 {
-	return(ComputerAI == ComputerAIType::IMPROVED && !Is_Human_Player());
+	return(ComputerAI != ComputerAIType::CLASSIC && !Is_Human_Player());
+}
+
+
+bool HouseClass::Is_Advanced_AI(void) const
+{
+	return(ComputerAI == ComputerAIType::ADVANCED && !Is_Human_Player());
 }
 
 
 /// <summary>
-/// Adds up what the house's enemies have in play. Gatherers, unarmed objects and spawned craft are left out;
-/// a spawned craft is part of the object that launches it.
+/// Whether the advanced computer player builds and leads the army of this house, which then makes no teams.
+/// </summary>
+bool HouseClass::Leads_Own_Army(void) const
+{
+	return(Is_Advanced_AI() && AdvancedAI != nullptr && AdvancedAI->Leads_Army());
+}
+
+
+/// <summary>
+/// Adds up what the house's enemies have in play, or for the advanced computer player what it has seen of that. Gatherers,
+/// unarmed objects and spawned craft are left out; a spawned craft is part of the object that launches it.
 /// </summary>
 HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
 {
 	EnemyForceType force;
+	auto add = [&](TechnoTypeClass const & type, Cell const & cell, int worth) {
+		if (type.Is_Flyer()) {
+			force.Air += worth;
+			Cell const offset = cell - Base.PlacementCenter;
+			if (offset != Cell(0, 0)) {
+				force.AirFrom[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] += worth;
+			}
+		} else if (type.RTTI == RTTI_INFANTRYTYPE) {
+			force.Infantry += worth;
+		} else {
+			force.Armor += worth;
+		}
+	};
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		for (SightingType const & sighting : AdvancedAI->What_It_Knows().Sightings()) {
+			if (!sighting.Is_Building() && sighting.Is_Armed() && !sighting.Type->IsSpawned && !sighting.Type->IsResourceGatherer) {
+				add(*sighting.Type, sighting.Place, sighting.Worth());
+			}
+		}
+		return(force);
+	}
 	auto count = [&](FootClass const & foot) {
 		HouseClass const & owner = *foot.House;
 		TechnoTypeClass const & type = *foot.TClass;
@@ -10290,18 +10429,7 @@ HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
 			|| type.IsSpawned || type.IsResourceGatherer || !foot.Is_Weapon_Equipped()) {
 			return;
 		}
-		int const cost = type.Raw_Cost();
-		if (type.Is_Flyer()) {
-			force.Air += cost;
-			Cell const offset = foot.Get_Coord().As_Cell() - Base.PlacementCenter;
-			if (offset != Cell(0, 0)) {
-				force.AirFrom[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] += cost;
-			}
-		} else if (foot.RTTI == RTTI_INFANTRY) {
-			force.Infantry += cost;
-		} else {
-			force.Armor += cost;
-		}
+		add(type, foot.Get_Coord().As_Cell(), type.Raw_Cost());
 	};
 	for (int index = 0; index < Infantry.Count(); index++) count(*Infantry[index]);
 	for (int index = 0; index < Units.Count(); index++) count(*Units[index]);
@@ -11188,6 +11316,11 @@ void HouseClass::AI_Super_Weapons(void)
 					case SUPER_AMER_PARA_DROP:
 					case SUPER_SPY_PLANE:
 					case SUPER_PSYCHIC_REVEAL: {
+						bool const reveals = super->Class->Type == SUPER_SPY_PLANE || super->Class->Type == SUPER_PSYCHIC_REVEAL;
+						if (reveals && Is_Advanced_AI() && AdvancedAI != nullptr) {
+							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::REVEAL));
+							break;
+						}
 						Fire_Super_At(super, Pick_Drop_Target());
 						break;
 					}
@@ -11454,6 +11587,9 @@ AircraftTypeClass const * Paradrop_Plane_Type(HouseClass const * house)
 /// A house with no base has the origin as its starting cell, as gamemd's Fire_ParaDrop does.</returns>
 Cell HouseClass::Pick_Drop_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::DROP));
+	}
 	if (PreferredTarget != QUARRY_ANYTHING) {
 		return(Pick_Target_By_Type(PreferredTarget));
 	}
@@ -11501,6 +11637,9 @@ static Cell Best_Cell_By_Count(DynamicVectorClass<T *> const & objects, CountFn 
 /// infantryman.</returns>
 Cell HouseClass::Pick_Mutator_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SOLDIERS));
+	}
 	static Cell const _offsets[10] = {
 		Cell(0, 0), Cell(0, -1), Cell(-1, 0), Cell(1, 0), Cell(0, 1),
 		Cell(-1, -1), Cell(1, -1), Cell(-1, 1), Cell(1, 1), Cell(0, -2)
@@ -11532,6 +11671,9 @@ Cell HouseClass::Pick_Mutator_Target(void)
 /// <returns>Returns with the cell to aim at, or CELL_NONE when no such unit is near anything.</returns>
 Cell HouseClass::Pick_Dominator_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::UNITS));
+	}
 	return(Best_Cell_By_Count(Technos, [this](TechnoClass *, Cell const & center) {
 		int count = 0;
 		for (int spread = 0; spread < 38; spread++) {
@@ -11584,6 +11726,9 @@ Cell HouseClass::Pick_Target_By_Type(QuarryType quarry)
 /// <returns>Returns with the cell to strike, or CELL_NONE when there is none.</returns>
 Cell HouseClass::Pick_Strike_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
+	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
 	if (PreferredTarget == QUARRY_ANYTHING) return(Pick_Ion_Cannon_Target());
 	return(Pick_Target_By_Type(PreferredTarget));
@@ -11601,6 +11746,9 @@ Cell HouseClass::Pick_Strike_Target(void)
 /// enemy has nothing to strike.</returns>
 Cell HouseClass::Pick_Ion_Cannon_Target(void)
 {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
+	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
 	HouseClass * enemy = Houses[Enemy];
 
@@ -12335,7 +12483,7 @@ bool HouseClass::Is_Human_Player(void) const
 /// </summary>
 /// <param name="cell">The upper left cell of the proposed building location.</param>
 /// <returns>bool; Is the location acceptable to build at?</returns>
-bool HouseClass::Can_Build_Here(BuildingTypeClass *building, Cell const & cell)
+bool HouseClass::Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const
 {
 	// gamemd returns true on the game mode alone (0x50B760).
 	if (Session.Type == GAME_NORMAL) {
@@ -12678,10 +12826,17 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 
 		case AITarget::EnemyBase:
 			if (Enemy == HOUSE_NONE) return(false);
-			cell = Map.Nearby_Location(Houses[Enemy]->Starting_Cell_Or_Default(), SPEED_FOOT);
+			cell = Houses[Enemy]->Starting_Cell_Or_Default();
+			if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+				cell = AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::BASE);
+				if (cell == CELL_NONE) return(false);
+			}
+			cell = Map.Nearby_Location(cell, SPEED_FOOT);
 			break;
 
 		case AITarget::Stealth:
+			// What is cloaked is not on the record of the advanced computer player.
+			if (Is_Advanced_AI()) return(false);
 			for (int index = 0; index < Technos.Count(); index++) {
 				TechnoClass const * techno = Technos[index];
 				if (techno->IsActive && !techno->IsInLimbo && techno->Strength > 0 && (techno->Cloak == CLOAKED) && !Is_Ally(techno)) {

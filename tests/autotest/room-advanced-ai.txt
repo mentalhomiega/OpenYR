@@ -1,0 +1,27 @@
+; The advanced Computer AI in the computer window of the room screen: a computer player set to it carries its shown name in the room, and plays it.
+; Expected: the name Classic, then Tactician (ADVANCED_AI_NAME) after the change, in the row and in the window; no ui problems; in the match
+; "computerai house 1 … Advanced" and an "aireason … leads its army itself" line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/room-advanced-ai.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor addcomputer 60
+ui wait 1500
+ui text #name1
+ui click kind1
+ui wait 600
+ui set computer-ai 2
+ui wait 600
+ui text #computer-name
+ui text #name1
+ui inside computer-window reveal
+ui shot room-advanced-ai
+ui click computer-cover
+ui wait 400
+ui problems
+ui click ok
+ui wait 1000
+10 computerai
+100 quit

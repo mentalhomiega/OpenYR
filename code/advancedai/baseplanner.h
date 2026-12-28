@@ -1,0 +1,94 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * Follows ideas of the Advanced AI by Rampastring in Vinifera (GPL-3.0-or-later).
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#pragma once
+
+#include "coord.h"
+
+#include "struct.hh"
+
+#include <vector>
+
+class BuildingTypeClass;
+class HouseClass;
+class KnowledgeClass;
+class UnitTypeClass;
+
+
+// Decides the next structure of the advanced computer player by what the house needs now. It keeps at most one structure for each
+// construction yard on the base plan, and the house's own code places it.
+class BasePlannerClass
+{
+	public:
+		// Puts the next structure on the base plan when a construction yard is free.
+		void Plan(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships);
+
+		// Whether the house saves its money for the structure on order instead of its army.
+		bool Is_Saving(HouseClass & house) const;
+
+		int Refineries_Wanted(HouseClass const & house) const;
+
+		UnitTypeClass const * Base_Unit_To_Build(HouseClass & house) const;
+		void Deploy_Base_Units(HouseClass & house);
+
+		void Look_For_Ore(HouseClass & house, KnowledgeClass const & knowledge);
+
+		template<typename S>
+		void Serialize(S & stream)
+		{
+			stream.Serialize(IsStarted);
+			stream.Serialize(Wanted);
+			stream.Serialize(IsUrgent);
+			stream.Serialize(PlanFrame);
+			stream.Serialize(OreInReach);
+			stream.Serialize(OreCell);
+			stream.Serialize(NewField);
+			stream.Serialize(NewFieldFrame);
+			stream.Serialize(NoPlace);
+		}
+
+	private:
+		struct ChoiceType {
+			int Type = STRUCT_NONE;		// STRUCT_NONE for a base defense, which the house picks.
+			char const * Reason = nullptr;	// NULL while nothing is needed.
+			bool IsUrgent = false;
+		};
+		struct OreFieldType {
+			int Credits = 0;
+			Cell Middle = Cell(0, 0);
+		};
+		// A structure the base had no room for. It is not wanted again for a while.
+		struct NoPlaceType {
+			int Type = STRUCT_NONE;
+			int Frame = 0;
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Type);
+				stream.Serialize(Frame);
+			}
+		};
+
+		static OreFieldType Ore_Around(Cell const & center);
+		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const;
+		void Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge);
+		bool Has_No_Place(BuildingTypeClass const & type) const;
+
+		bool IsStarted = false;
+		int Wanted = STRUCT_NONE;
+		bool IsUrgent = false;
+		int PlanFrame = 0;
+		int OreInReach = 0;				// Credits.
+		Cell OreCell = Cell(0, 0);
+		Cell NewField = Cell(0, 0);		// Where the next construction yard goes, or 0,0.
+		int NewFieldFrame = 0;
+		std::vector<NoPlaceType> NoPlace;
+};

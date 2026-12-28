@@ -448,7 +448,7 @@ When a structure that matches a node is taken off the map, every other node on i
 
 ## The Computer AI option
 
-The AI of a computer player, set in the lobby, decides how it thinks. **Classic**, the default, plays as the rest of this page describes. **Improved** plays the same computer player with some of its blind spots fixed. It gets no extra money, builds at the same speed, and difficulty changes nothing more than it does with Classic.
+The AI of a computer player, set in the lobby, decides how it thinks. **Classic**, the default, plays as the rest of this page describes. **Improved** plays the same computer player with some of its blind spots fixed. It gets no extra money, builds at the same speed, and difficulty changes nothing more than it does with Classic. **Tactician**, `Advanced` in the files, decides by itself what to build and when to attack; [its own page](/systems/advanced-ai/) covers it.
 
 The AI comes from the lobby, from `ComputerAI` in a [launch file](/formats/spawn-ini/#the-options-every-house-plays-under), or from [`ComputerAI`](/keys/computerai/) in the rules when neither names one. The lobbies and a [launch file](/formats/spawn-ini/#who-is-playing) can give each computer player its own. Replays and saves keep it. A campaign mission always plays Classic, and so does a co-op map that seats its own computer players.
 

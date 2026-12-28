@@ -1,0 +1,250 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * Follows ideas of the Advanced AI by Rampastring in Vinifera (GPL-3.0-or-later).
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+#include "always.h"
+
+#include "advancedai/recruiter.h"
+
+#include "_rtti.h"
+#include "_rules.h"
+#include "advancedai/army.h"
+#include "advancedai/attackplan.h"
+#include "advancedai/knowledge.h"
+#include "advancedai/airules.h"
+#include "advancedai/roles.h"
+#include "aircraft.h"
+#include "autotest.h"
+#include "dbgprint.h"
+#include "airctype.h"
+#include "building.h"
+#include "builtype.h"
+#include "ccrand.h"
+#include "globals.h"
+#include "house.h"
+#include "houstype.h"
+#include "infatype.h"
+#include "rules.h"
+#include "unittype.h"
+
+#include <algorithm>
+
+using AdvancedAIRoles::Add_Force;
+using AdvancedAIRoles::ForceList;
+using AdvancedAIRoles::RoleType;
+
+// What the house expects of enemies it has not seen, in credits, against what it has seen.
+constexpr int EXPECTED_WORTH = 3000;
+
+
+template<typename F>
+static void For_Each_Type(RecruiterClass::KindType kind, F && fn)
+{
+	auto walk = [&](auto const & types) {
+		for (int index = 0; index < types.Count(); index++) {
+			fn(*types[index]);
+		}
+	};
+	switch (kind) {
+		case RecruiterClass::VEHICLES:
+			walk(UnitTypes);
+			break;
+
+		case RecruiterClass::SOLDIERS:
+			walk(InfantryTypes);
+			break;
+
+		default:
+			walk(AircraftTypes);
+			break;
+	}
+}
+
+
+static int Count_Of(HouseClass const & house, TechnoTypeClass const & type)
+{
+	int const id = type.Fetch_Heap_ID();
+	switch (static_cast<RTTIType>(type.RTTI)) {
+		case RTTI_UNITTYPE:
+			return(house.UQuantity.Value(id));
+
+		case RTTI_INFANTRYTYPE:
+			return(house.IQuantity.Value(id));
+
+		default:
+			return(house.AQuantity.Value(id));
+	}
+}
+
+
+// The enemies to arm against: those seen, and in place of those not seen yet what this house could field itself.
+static ForceList Expected_Enemies(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	ForceList enemies;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		int const amount = sighting.Health * sighting.Confidence() / 100;
+		if (amount > 0 && (sighting.Is_Building() || sighting.Is_Armed())) {
+			Add_Force(enemies, *sighting.Type, amount);
+		}
+	}
+
+	std::vector<TechnoTypeClass const *> mirror;
+	for (RecruiterClass::KindType kind : {RecruiterClass::VEHICLES, RecruiterClass::SOLDIERS}) {
+		For_Each_Type(kind, [&](TechnoTypeClass const & type) {
+			if (!type.IsNaval && AdvancedAIRoles::Is_Fighter(type) && house.Can_Build_By_The_Rules(type)) {
+				mirror.push_back(&type);
+			}
+		});
+	}
+	if (BuildingTypeClass const * plant = house.Get_First_Acted(Rule->BuildPower)) {
+		mirror.push_back(plant);
+	}
+	for (TechnoTypeClass const * type : mirror) {
+		Add_Force(enemies, *type, std::max(1, EXPECTED_WORTH * 100 / static_cast<int>(mirror.size()) / std::max(1, type->Raw_Cost())));
+	}
+	return(enemies);
+}
+
+
+void RecruiterClass::Remember(TechnoTypeClass const & type, int destroyed, int lost)
+{
+	// Once a record is this long, the older half of it fades.
+	constexpr int LONG_RECORD = 40000;
+
+	auto found = std::find_if(Records.begin(), Records.end(), [&](RecordType const & record) { return(record.Type == &type); });
+	if (found == Records.end()) {
+		Records.push_back({&type, 0, 0});
+		found = Records.end() - 1;
+	}
+	found->Destroyed += destroyed;
+	found->Lost += lost;
+	if (std::max(found->Destroyed, found->Lost) > LONG_RECORD) {
+		found->Destroyed /= 2;
+		found->Lost /= 2;
+	}
+}
+
+
+int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
+{
+	auto const found = std::find_if(Records.begin(), Records.end(), [&](RecordType const & record) { return(record.Type == &type); });
+	return(found != Records.end() ? AdvancedAIRules::Experience(found->Destroyed, found->Lost, type.Raw_Cost()) : 100);
+}
+
+
+void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, bool wants_reach)
+{
+	std::vector<RankType> & ranks = Ranks[kind];
+	ranks.clear();
+	ForceList const enemies = Expected_Enemies(house, knowledge);
+	For_Each_Type(kind, [&](TechnoTypeClass const & type) {
+		if ((type.IsNaval && !wants_reach) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
+			return;
+		}
+		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
+		if (plan != NULL) {
+			int extra = 0;
+			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {
+				extra += AdvancedAIRoles::Has_Role(type, static_cast<RoleType>(role)) ? plan->Mix[role] : 0;
+			}
+			value = value * (100 + extra) / 100;
+		}
+		bool const has_long_arm = type.IsNaval || type.Is_Flyer() || AdvancedAIRoles::Has_Role(type, RoleType::SIEGE);
+		if (value > 0) {
+			ranks.push_back({&type, wants_reach && !has_long_arm ? 0 : value});
+		}
+	});
+	// Only types that can still get at the enemy are made, and the money is kept while there is none.
+	if (wants_reach) {
+		std::erase_if(ranks, [](RankType const & rank) { return(rank.Value == 0); });
+	}
+	std::stable_sort(ranks.begin(), ranks.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
+	if (AutoTest_Active() && Frame % TICKS_PER_MINUTE < 6 * TICKS_PER_SECOND && !ranks.empty()) {
+		std::string best;
+		for (std::size_t index = 0; index < ranks.size() && index < 5; index++) {
+			best += " " + std::string(ranks[index].Type->Name()) + " " + std::to_string(ranks[index].Value);
+		}
+		AUTOTEST_LOG("aireason %s rates%s, frame %d\n", house.Class->Name(), best.c_str(), Frame);
+	}
+}
+
+
+// How many aircraft the house's pads can hold.
+static int Aircraft_Berths(HouseClass const & house)
+{
+	int berths = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		if (building.House == &house && !building.IsInLimbo && building.Class->IsHelipad) {
+			berths += std::max(1, building.Class->NumberOfDocks);
+		}
+	}
+	return(berths);
+}
+
+
+TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind) const
+{
+	// More than this many only stand in each other's way.
+	constexpr int MOST = 300;
+	int const money = house.Available_Money();
+	int soldiers_worth = 0;
+	int army_worth = 0;
+	int army = 0;
+	for (std::vector<RankType> const & ranks : Ranks) {
+		for (RankType const & rank : ranks) {
+			int const worth = Count_Of(house, *rank.Type) * rank.Type->Raw_Cost();
+			army_worth += worth;
+			army += Count_Of(house, *rank.Type);
+			soldiers_worth += &ranks == &Ranks[SOLDIERS] ? worth : 0;
+		}
+	}
+
+	if (army >= MOST) {
+		return(NULL);
+	}
+
+	// Vehicles come first when money is short; soldiers are slower and die to every blast.
+	int const most_soldiers = money > 10000 ? 70 : 40;
+	if (kind == SOLDIERS && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
+		return(NULL);
+	}
+	if (kind == AIRCRAFT_KIND) {
+		int craft = 0;
+		for (RankType const & rank : Ranks[AIRCRAFT_KIND]) {
+			craft += Count_Of(house, *rank.Type);
+		}
+		if (money < 2000 || craft >= Aircraft_Berths(house)) {
+			return(NULL);
+		}
+	}
+
+	TechnoTypeClass const * best = NULL;
+	TechnoTypeClass const * second = NULL;
+	int best_value = 0;
+	int second_value = 0;
+	for (RankType const & rank : Ranks[kind]) {
+		if (rank.Type->Cost_Of(&house) > money) {
+			continue;
+		}
+		// Another one adds less the more of its type there are.
+		int const share = army_worth > 0 ? static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth) : 0;
+		int const value = rank.Value * 10000 / (100 + share);
+		if (value > best_value) {
+			second = best;
+			second_value = best_value;
+			best = rank.Type;
+			best_value = value;
+		} else if (value > second_value) {
+			second = rank.Type;
+			second_value = value;
+		}
+	}
+	return(second != NULL && Percent_Chance(AdvancedAISkillType::Of(house).SecondBest) ? second : best);
+}

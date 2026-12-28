@@ -23,7 +23,7 @@ Every row has a country, a color, a team and a start position, and the last colu
 
 | Choice | Effect |
 | --- | --- |
-| AI | Classic plays the original computer player. Improved plays it [with its blind spots fixed](/systems/ai-base-building/#the-computer-ai-option). |
+| AI | Classic plays the original computer player. Improved plays it [with its blind spots fixed](/systems/ai-base-building/#the-computer-ai-option). Tactician [plans its own base, army and attacks](/systems/advanced-ai/). |
 | Difficulty | Easy, Medium or Hard. |
 | Copy To All | Gives every computer player this one's AI and difficulty. |
 
@@ -71,7 +71,7 @@ Each computer player plays at the difficulty its row names. Hard gives the house
 Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish]` in `RA2MD.INI`:
 
 - `Map` holds the file name of the chosen map.
-- `Slot1` to `Slot16` hold the rows. Each value holds seven numbers separated by commas: who holds the seat (0 or 1 nobody, 2 an Easy, 3 a Medium and 4 a Hard computer player), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, the free color, which is `0` for the lobby color, and the AI, `0` for Classic and `1` for Improved. A row saved without an AI takes the one under `ComputerAI`.
+- `Slot1` to `Slot16` hold the rows. Each value holds seven numbers separated by commas: who holds the seat (0 or 1 nobody, 2 an Easy, 3 a Medium and 4 a Hard computer player), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, the free color, which is `0` for the lobby color, and the AI, `0` for Classic, `1` for Improved and `2` for Tactician. A row saved without an AI takes the one under `ComputerAI`.
 - `ExtraSeats` holds the number of seats added past the map's start positions. A setup saved without it gets as many added seats as reach its last computer player.
 - `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`, and `ComputerAI` holds the AI picked last, which the first computer player added gets.
 

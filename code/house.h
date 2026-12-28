@@ -34,6 +34,7 @@
 
 #include <algorithm>
 #include <array>
+#include <memory>
 #include <string>
 #include <type_traits>
 #include <vector>
@@ -88,6 +89,7 @@ class WaypointPathClass;
 class WaypointClass;
 class SuperClass;
 class AbstractClass;
+class AdvancedAIClass;
 class UnitClass;
 class CCINIClass;
 class ObjectTypeClass;
@@ -676,6 +678,7 @@ class HouseClass : public AbstractClass
 		Coord Center;			// Center of the base.
 		int SpawnWaypoint;		// starting waypoint this house was placed at; -1 = never placed
 		ComputerAIType ComputerAI;	// How it thinks while a computer plays it. A mission's houses are Classic.
+		std::unique_ptr<AdvancedAIClass> AdvancedAI;	// Made when ComputerAIType::ADVANCED first plays the house.
 		int Radius;				// Average building distance from center (leptons).
 		struct {
 			int AirDefense;
@@ -1055,6 +1058,10 @@ class HouseClass : public AbstractClass
 		static int Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, Cell const & cell, int tie_breaker, int context);
 		Cell Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const;
 		BaseNodeClass * Next_Buildable_Node(void);
+		bool May_Plan_Structure(BuildingTypeClass const & type) const;
+		bool Can_Build_By_The_Rules(TechnoTypeClass const & type) const;
+		int Base_Defense_Limit(void) const;
+		BuildingTypeClass const * AI_Power_Structure(void);
 		Cell Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*func)(HouseClass const &, Cell const &, int, int), int context);
 		void Calculate_Defense_Values(BuildingClass const * building, int value, int * values, Rect const & area) const;
 		DynamicVectorClass<BuildingTypeClass *> Get_Anti_Air_Defense_Buildings(DynamicVectorClass<BuildingTypeClass const *> & owned) const;
@@ -1129,6 +1136,8 @@ class HouseClass : public AbstractClass
 		void Remember_Enemy_Force(bool fade);
 		EnemyForceType Enemy_Force(void) const;
 		bool Is_Improved_AI(void) const;
+		bool Is_Advanced_AI(void) const;
+		bool Leads_Own_Army(void) const;
 		void Calculate_Enemy_Predictions(void);
 		bool AI_Build_Defense(int nodeid, DynamicVectorClass<Cell> * cells);
 		bool AI_Build_Protective_Walls(int nodeindex);
@@ -1262,7 +1271,7 @@ class HouseClass : public AbstractClass
 		bool Is_Player_Control(void) const;
 		bool Is_Human_Player(void) const;
 
-		bool Can_Build_Here(BuildingTypeClass *building,  Cell const & cell);
+		bool Can_Build_Here(BuildingTypeClass const *building, Cell const & cell) const;
 
 		/*
 		**	File I/O.
