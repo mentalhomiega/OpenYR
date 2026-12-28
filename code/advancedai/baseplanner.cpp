@@ -247,27 +247,43 @@ UnitTypeClass const * BasePlannerClass::Base_Unit_To_Build(HouseClass & house) c
 
 
 /// <summary>
-/// Has the vehicles that become a construction yard do so, at the next ore field when the house needs one. One that is the house's only
-/// hope of a yard does it by itself.
+/// Has the vehicles that become a construction yard do so, at the next ore field when the house needs one. The hunt mission looks for a
+/// clear spot and tries again, where a base is too crowded to unfold on the spot.
 /// </summary>
 void BasePlannerClass::Deploy_Base_Units(HouseClass & house)
 {
-	if (house.ConYards.Count() == 0) {
+	// The first one of the match unfolds by itself.
+	bool const is_only_hope = house.ConYards.Count() == 0;
+	if (is_only_hope && Frame < TICKS_PER_MINUTE) {
 		return;
 	}
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass & unit = *Units[index];
-		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.CurrentMission == MISSION_UNLOAD || unit.MissionQueue == MISSION_UNLOAD) {
+		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.IsDeploying || (unit.NavCom != NULL && unit.CurrentMission != MISSION_HUNT)) {
 			continue;
 		}
-		if (NewField != Cell(0, 0) && AdvancedAIRules::Cells_Between(unit.Get_Cell(), NewField) > 4) {
-			if (unit.NavCom == NULL) {
-				unit.Assign_Mission(MISSION_MOVE);
-				unit.Assign_Destination(&Map[NewField]);
+		if (!is_only_hope && NewField != Cell(0, 0) && unit.CurrentMission != MISSION_HUNT && AdvancedAIRules::Cells_Between(unit.Get_Cell(), NewField) > 4) {
+			unit.Assign_Mission(MISSION_MOVE);
+			unit.Assign_Destination(&Map[NewField]);
+			continue;
+		}
+		// The hunt mission finds a clear spot within 4 cells and unfolds there. Without one it only shuffles about, so the vehicle is sent to
+		// where there is room.
+		if (unit.CurrentMission != MISSION_HUNT) {
+			if (unit.MissionQueue != MISSION_HUNT) {
+				unit.Assign_Mission(MISSION_HUNT);
 			}
 			continue;
 		}
-		unit.Assign_Mission(MISSION_UNLOAD);
+		constexpr int NEAR_SPOT = 4;
+		constexpr int ROOM = 5;
+		Cell const corner = Map.Nearby_Location(unit.Get_Cell(), SPEED_TRACK, -1, MZONE_NORMAL, false, Point2D(ROOM, ROOM));
+		Cell const spot(corner.X + ROOM / 2, corner.Y + ROOM / 2);
+		if (corner != Cell(0, 0) && AdvancedAIRules::Cells_Between(unit.Get_Cell(), spot) > NEAR_SPOT) {
+			AUTOTEST_LOG("aireason %s finds no room for its %s, and sends it to %d,%d, frame %d\n", house.Class->Name(), unit.Class->Name(), spot.X, spot.Y, Frame);
+			unit.Assign_Mission(MISSION_MOVE);
+			unit.Assign_Destination(&Map[spot]);
+		}
 	}
 }
 
