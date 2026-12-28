@@ -7290,7 +7290,7 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Show_Again(*view, context);
 	Check(Is_Shown(document->GetElementById("computer-window")) && context.GetFocusElement() == document->GetElementById("computer-ai"), "the status button opens the computer window, which takes the focus");
 	Rml::ElementFormControlSelect * ai = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("computer-ai"));
-	Check(ai != nullptr && ai->GetNumOptions() == 2, "the window offers two AIs");
+	Check(ai != nullptr && ai->GetNumOptions() == 3, "the window offers three AIs");
 	ai->SetSelection(1);
 	presenter.Drain();
 	Check(service.Model.Computers[1].AI == ComputerAIType::IMPROVED && service.Model.Computers[0].AI == ComputerAIType::CLASSIC, "a pick in the window changes that computer player alone");
