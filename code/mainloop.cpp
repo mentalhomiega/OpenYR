@@ -1073,6 +1073,11 @@ void Sync_Delay(void)
 	*/
 	SpareTicks += (int)std::max(Frame_Time_Left(), 0.0);
 
+	if (AutoTest_Film_Frame()) {
+		Call_Back();
+		return;
+	}
+
 	// With RenderFrameRate set, the wait is filled with redraws at that rate, each drawing moving
 	// objects further along their move from the previous game frame.
 	int const render_frame_rate = Options.Render_Frame_Rate();

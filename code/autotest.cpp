@@ -69,6 +69,7 @@
 #include "building.h"
 #include "utf8.h"
 #include "factory.h"
+#include "framepipe.h"
 #include "ccfile.h"
 #include "ccini.h"
 #include "data.h"
@@ -367,6 +368,9 @@ std::size_t Next = 0;
 
 // Frames between the screenshots of a recording, or 0 when not recording.
 int RecordInterval = 0;
+// The pictures the film step sends of each game frame, or 0 when not filming, and how many it sent.
+int FilmPictures = 0;
+unsigned int FilmCount = 0;
 int HashInterval = 0;
 int StateCRCInterval = 0;
 // The frames between the hashcheck step's lines, and the state hash it took at each frame, kept through loads and new games.
@@ -10897,6 +10901,32 @@ static void Record_Step(StepType const & step)
 }
 
 
+// film <pictures> <name>: from this frame on, sends every game frame as that many pictures, evenly spaced on the way from the frame before, to
+// the named pipe \\.\pipe\<name> as raw BGRA. A program such as ffmpeg reads them there. film off ends it.
+static void Film_Step(StepType const & step)
+{
+	constexpr unsigned int READER_WAIT_MS = 120000;
+
+	if (FilmPictures > 0) {
+		DebugString("AUTOTEST film off after %u pictures\n", FilmCount);
+		FilmPictures = 0;
+		Frame_Pipe_Close();
+	}
+	int const pictures = std::clamp(step.Argument_Int(), 0, 16);
+	if (pictures == 0) {
+		return;
+	}
+	std::string const name = "\\\\.\\pipe\\" + (step.Words.size() > 3 ? step.Words[3] : std::string("openyr-film"));
+	if (!Frame_Pipe_Open(name.c_str(), READER_WAIT_MS)) {
+		DebugString("AUTOTEST film FAILED no reader on %s\n", name.c_str());
+		return;
+	}
+	FilmPictures = pictures;
+	FilmCount = 0;
+	DebugString("AUTOTEST film %d pictures a frame to %s\n", pictures, name.c_str());
+}
+
+
 // fps: the game frames counted in the last whole second, which the game's FPS readout shows.
 static void Fps_Step(StepType const &)
 {
@@ -10988,6 +11018,10 @@ static void Audiocapture_Step(StepType const & step)
 	unsigned num = 0;
 	unsigned den = 0;
 	Paced_Frame_Rate(num, den);
+	if (int const rate = std::atoi(Word(step.Words, 3).c_str()); rate > 0) {
+		num = rate;
+		den = 1;
+	}
 	AudioTrace.Open_File(Audio_Test_Name((name + ".log").c_str()));
 	AudioEngine.Trace_Changed();
 	if (!AudioEngine.Start_Capture(Audio_Test_Name((name + ".wav").c_str()), num, den)) {
@@ -13163,6 +13197,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"holdmove", Holdmove_Step},
 		{"combatfirst", Combatfirst_Step},
 		{"record", Record_Step},
+		{"film", Film_Step},
 		{"fps", Fps_Step},
 		{"dump", Dump_Step},
 		{"sounds", Sounds_Step},
@@ -13516,6 +13551,36 @@ void AutoTest_Frame_Dump_Present(void)
 	}
 	FrameDumpCount++;
 	FrameDumpLast = now;
+}
+
+
+bool AutoTest_Film_Frame(void)
+{
+	if (!Active || FilmPictures == 0) {
+		return(false);
+	}
+	TacticalMap->AI();
+	for (int picture = 1; picture <= FilmPictures; picture++) {
+		RenderBlend = double(picture) / FilmPictures;
+		Map.Render();
+		RenderBlend = 1.0;
+		if (!Backend_Request_Window_Capture(FRAME_PIPE_CAPTURE)) {
+			return(false);
+		}
+		// The picture arrives a frame or two after it is shown, so it is shown again until the reader has it.
+		unsigned int const started = timeGetTime();
+		while (Backend_Window_Capture_Pending()) {
+			Video_Present();
+			if (timeGetTime() - started > Capture_Timeout) {
+				DebugString("AUTOTEST film FAILED no picture in %u ms\n", Capture_Timeout);
+				FilmPictures = 0;
+				Frame_Pipe_Close();
+				return(false);
+			}
+		}
+		FilmCount++;
+	}
+	return(true);
 }
 
 

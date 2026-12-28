@@ -110,6 +110,8 @@ void AutoTest_Load_Progress_Shown(char const * text, double fraction);
 // AutoTest_Frame_Dump takes "<fps|all|0> [name]"; the present calls AutoTest_Frame_Dump_Present as it hands a frame over.
 void AutoTest_Frame_Dump(char const * argument);
 void AutoTest_Frame_Dump_Present(void);
+// Draws the pictures the film step wants of this game frame. True when it did, and the frame then needs no wait and no other redraw.
+bool AutoTest_Film_Frame(void);
 // Every map draw calls this before it draws, for the drawnpath step.
 void AutoTest_Note_Map_Draw(void);
 void AutoTest_Load_Pace(void);

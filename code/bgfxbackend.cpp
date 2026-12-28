@@ -16,6 +16,7 @@
 
 #include "dbgprint.h"
 #include "except.h"
+#include "framepipe.h"
 #include "gpumap.h"
 
 #include "hdrcolour.h"
@@ -272,9 +273,20 @@ static void Write_Tga_Header(FILE * file, uint32_t width, uint32_t height, bool 
 
 
 // Writes a capture of the window: a PNG when the path ends in .png, otherwise a 32-bit TGA. The pixels are BGRA. A picture
-// that cannot be written whole leaves no file.
+// that cannot be written whole leaves no file. With the path FRAME_PIPE_CAPTURE the pixels go to the frame pipe, the top row first.
 static void Write_Capture_File(char const * path, uint32_t width, uint32_t height, uint32_t pitch, void const * pixels, bool yflip)
 {
+	if (std::strcmp(path, FRAME_PIPE_CAPTURE) == 0) {
+		if (pitch == width * 4 && !yflip) {
+			Frame_Pipe_Write(pixels, (size_t)pitch * height);
+			return;
+		}
+		bool is_delivered = true;
+		for (uint32_t row = 0; row < height && is_delivered; row++) {
+			is_delivered = Frame_Pipe_Write((unsigned char const *)pixels + (size_t)(yflip ? height - 1 - row : row) * pitch, (size_t)width * 4);
+		}
+		return;
+	}
 	if (Ends_With_No_Case(path, ".png")) {
 		RawFileClass file(path);
 		if (!Write_PNG_File(file, (int)width, (int)height, (int)pitch, (unsigned char const *)pixels, yflip)) {
