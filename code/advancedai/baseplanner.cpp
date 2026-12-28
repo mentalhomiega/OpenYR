@@ -487,6 +487,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 	}
+	want(is_rich && soldiers.Count < 2, house.Get_First_Acted(Rule->BuildBarracks), "second barracks, much money unspent", false);
+	want(is_rich && vehicles.Count < 4, weapons, "more war factories, much money unspent", false);
+	want(is_rich && soldiers.Count < 3, house.Get_First_Acted(Rule->BuildBarracks), "more barracks, much money unspent", false);
 	want(soldiers.Are_Busy() && soldiers.Count < 2 && money > 15000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, much money unspent", false);
 	want(vehicles.Are_Busy() && vehicles.Count < 4 && money > 5000 + vehicles.Count * 3000, weapons, "war factories busy, much money unspent", false);
 	want(is_rich && radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);

@@ -62,6 +62,9 @@ class ArmyClass
 
 		void Refill_Orders(void);
 
+		// Notes what the army destroyed or lost, in credits.
+		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost;}
+
 		template<typename S>
 		void Serialize(S & stream)
 		{
@@ -79,6 +82,9 @@ class ArmyClass
 			stream.Serialize(ThreatFrame);
 			stream.Serialize(LastAlarmFrame);
 			stream.Serialize(OrdersLeft);
+			stream.Serialize(Destroyed);
+			stream.Serialize(Lost);
+			stream.Serialize(BalanceFrame);
 		}
 
 		template<typename C>
@@ -191,4 +197,7 @@ class ArmyClass
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
 		int LastAlarmFrame = 0;
 		int OrdersLeft = 0;
+		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
+		int Lost = 0;
+		int BalanceFrame = 0;
 };

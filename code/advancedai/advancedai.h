@@ -45,8 +45,8 @@ class AdvancedAIClass
 
 		void Shot_By(TechnoClass const & shooter) {Knowledge.Shot_By(House, shooter);}
 
-		void Remember_Kill(TechnoTypeClass const & killer, int worth) {Recruiter.Remember(killer, worth, 0);}
-		void Remember_Loss(TechnoTypeClass const & victim, int worth) {Recruiter.Remember(victim, 0, worth);}
+		void Remember_Kill(TechnoTypeClass const & killer, int worth) {Recruiter.Remember(killer, worth, 0); Army.Remember(worth, 0);}
+		void Remember_Loss(TechnoTypeClass const & victim, int worth) {Recruiter.Remember(victim, 0, worth); Army.Remember(0, worth);}
 
 		KnowledgeClass const & What_It_Knows(void) const {return(Knowledge);}
 

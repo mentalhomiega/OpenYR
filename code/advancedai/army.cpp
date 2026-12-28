@@ -511,6 +511,12 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 {
 	Refill_Orders();
+	// The balance of the fights fades by half each minute.
+	if (Frame - BalanceFrame >= TICKS_PER_MINUTE) {
+		BalanceFrame = Frame;
+		Destroyed /= 2;
+		Lost /= 2;
+	}
 	if (!IsInCommand) {
 		return;
 	}
@@ -996,7 +1002,7 @@ void ArmyClass::Lead_Attacks(HouseClass & house, KnowledgeClass const & knowledg
 		}
 		ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE);
 		int const odds = AdvancedAIRoles::Odds(Force_Of(fighting), enemies);
-		if (!enemies.empty() && odds < Rule->AttackPlans[squad.Plan].Retreat && !Is_Near_Base(house, middle, BASE_MARGIN)) {
+		if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Rule->AttackPlans[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
 			Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
 			continue;
 		}
@@ -1141,6 +1147,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 {
 	constexpr int LEG_FRAMES = 40 * TICKS_PER_SECOND;
 	constexpr int GATHER_FRAMES = 25 * TICKS_PER_SECOND;
+	constexpr int WAIT_FRAMES = 80 * TICKS_PER_SECOND;
 	constexpr int BOMBARD_FRAMES = 90 * TICKS_PER_SECOND;
 
 	int const last = static_cast<int>(squad.Way.size()) - 1;
@@ -1165,8 +1172,11 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 			ForceList const enemies = Enemies_Around(knowledge, squad.Target, BATTLE);
 			int const odds = AdvancedAIRoles::Odds(Force_Of(members), enemies);
 			int const needed = (Rule->AttackPlans[squad.Plan].Odds + Rule->AttackPlans[squad.Plan].Retreat) / 2;
-			Set_Stage(house, squad, odds >= needed ? StageType::ASSAULT : StageType::WITHDRAW, odds >= needed ? "in place" : "too well guarded", odds);
-			return;
+			// Waits for others to join before it gives up.
+			if (odds >= needed || Frame - squad.StageFrame > WAIT_FRAMES) {
+				Set_Stage(house, squad, odds >= needed ? StageType::ASSAULT : StageType::WITHDRAW, odds >= needed ? "in place" : "too well guarded", odds);
+				return;
+			}
 		}
 	} else if (Cells_Between(middle, squad.Target) <= STAND_OFF || (squad.Leg >= last && is_there) || (is_there && !squad.IsFlying && Is_Under_Guns(knowledge, squad.Way[std::min(squad.Leg + 1, last)]))) {
 		// Closes up where its middle is now.

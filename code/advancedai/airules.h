@@ -122,6 +122,14 @@ constexpr int Experience(long long destroyed, long long lost, int price)
 }
 
 
+// The odds at which an attack gives up, in percent. One that destroys more than it loses fights on against worse odds.
+constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
+{
+	constexpr long long DOUBT = 2000;
+	return(static_cast<int>(std::clamp(usual * (lost + DOUBT) / (destroyed + DOUBT), usual / 3LL, usual * 3LL / 2)));
+}
+
+
 // What a type's MaxSpeed is for a Speed= of the rules.
 constexpr int Leptons_For_Speed(int speed)
 {
