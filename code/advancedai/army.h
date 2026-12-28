@@ -196,6 +196,7 @@ class ArmyClass
 		bool Holds_Dug_In(HouseClass const & house, FootClass & soldier);
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
 		void Attack(FootClass & soldier, TechnoClass & target);
+		bool Is_Packing_Up(FootClass & vehicle);
 
 		void Set_Stage(HouseClass const & house, SquadType & squad, StageType stage, char const * reason, int odds);
 		void Join_Attacks(HouseClass const & house);
@@ -208,7 +209,7 @@ class ArmyClass
 		Cell Fallback_Place(HouseClass const & house) const;
 		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
 		// Whether the soldiers with the longest reach have a known defense to shoot at that cannot answer. They get their orders here.
-		bool Bombard(SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
+		bool Bombard(HouseClass const & house, SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
 		// Sends damaged vehicles to the depot and forgets those that are well again.
 		void Mend(HouseClass const & house);
 		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);

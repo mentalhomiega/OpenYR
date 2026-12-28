@@ -223,6 +223,21 @@ static AbstractClass const * Heading(FootClass const & soldier)
 }
 
 
+// Whether a vehicle has to pack up before it can go anywhere. It gets the order here. Soldiers do that by themselves.
+bool ArmyClass::Is_Packing_Up(FootClass & vehicle)
+{
+	if (vehicle.RTTI != RTTI_UNIT || AdvancedAIRoles::Mode_Of(vehicle) != AdvancedAIRoles::ModeType::DUG_IN) {
+		return(false);
+	}
+	if (vehicle.CurrentMission != MISSION_UNLOAD && vehicle.MissionQueue != MISSION_UNLOAD) {
+		OrdersLeft--;
+		vehicle.Assign_Target(NULL);
+		vehicle.Assign_Mission(MISSION_UNLOAD);
+	}
+	return(true);
+}
+
+
 /// <summary>
 /// Sends a soldier to a cell, by attack-move when it is to fight on the way. A soldier that is on its way there, or that fights when it
 /// may, is left alone, and so is everyone once the orders of this second are spent.
@@ -237,7 +252,7 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 	if (is_fighting && soldier.TarCom != NULL && soldier.CurrentMission == MISSION_ATTACK && soldier.Is_Close_Enough_With_Selected_Weapon(soldier.TarCom)) {
 		return;
 	}
-	if (OrdersLeft <= 0) {
+	if (OrdersLeft <= 0 || Is_Packing_Up(soldier)) {
 		return;
 	}
 	OrdersLeft--;
@@ -252,7 +267,7 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 
 void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
-	if (soldier.TarCom == &target || OrdersLeft <= 0 || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL) {
+	if (soldier.TarCom == &target || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL) {
 		return;
 	}
 	OrdersLeft--;
@@ -281,7 +296,9 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 			return(false);
 		}
 	}
-	if (OrdersLeft <= 0 || Map[cell].Is_Bridge_Here()) {
+	// A flyer lands for it.
+	bool const has_room = !soldier.TClass->Is_Flyer() || (Map[cell].Is_Clear_To_Build(SPEED_TRACK) && (Map[cell].Cell_Occupier() == NULL || Map[cell].Cell_Occupier() == &soldier));
+	if (OrdersLeft <= 0 || Map[cell].Is_Bridge_Here() || !has_room) {
 		return(false);
 	}
 	OrdersLeft--;
@@ -1328,7 +1345,7 @@ static bool Is_Under_Guns(KnowledgeClass const & knowledge, Cell const & cell)
 }
 
 
-bool ArmyClass::Bombard(SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place)
+bool ArmyClass::Bombard(HouseClass const & house, SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place)
 {
 	constexpr int LEAST_GUNS = 3;
 	constexpr int ADVANTAGE = 2;
@@ -1359,7 +1376,7 @@ bool ArmyClass::Bombard(SoldiersType const & members, KnowledgeClass const & kno
 			is_shooting = true;
 		}
 		bool const has_target = soldier->TarCom != NULL && soldier->TarCom->As_TechnoClass() != NULL && soldier->TarCom->As_TechnoClass()->Is_Weapon_Equipped();
-		if (!has_target) {
+		if (!has_target && !Holds_Dug_In(house, *soldier)) {
 			Attack(*soldier, *target);
 		}
 	}
@@ -1429,7 +1446,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 	bool const is_there = Count_Near(members, leg, together) * 100 >= count * 60;
 
 	if (squad.Stage == StageType::BOMBARD) {
-		bool const has_target = Frame - squad.StageFrame < BOMBARD_FRAMES && Bombard(members, knowledge, squad.Target);
+		bool const has_target = Frame - squad.StageFrame < BOMBARD_FRAMES && Bombard(house, members, knowledge, squad.Target);
 		if (!has_target) {
 			Set_Stage(house, squad, StageType::ASSAULT, "nothing left to bombard", 0);
 			Leave_Late_Behind(house, squad, members, middle);
@@ -1438,7 +1455,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 	} else if (squad.Stage == StageType::GATHER) {
 		if (Count_Near(members, leg, together) * 100 >= count * 75 || Frame - squad.StageFrame > GATHER_FRAMES) {
 			// Those who outrange a defense shoot first.
-			if (!squad.IsFlying && Bombard(members, knowledge, squad.Target)) {
+			if (!squad.IsFlying && Bombard(house, members, knowledge, squad.Target)) {
 				Set_Stage(house, squad, StageType::BOMBARD, "it outranges a defense", 0);
 				return;
 			}

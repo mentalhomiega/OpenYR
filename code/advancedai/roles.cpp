@@ -20,6 +20,7 @@
 #include "infatype.h"
 #include "rules.h"
 #include "techtype.h"
+#include "unit.h"
 #include "unittype.h"
 #include "warhead.h"
 #include "weapon.h"
@@ -44,19 +45,37 @@ static bool Does_Damage(WeaponTypeClass const * weapon)
 constexpr int DUG_IN_SHARE = 50;
 
 
-// The weapon of a soldier who is dug in, or NULL when its type has none.
+// Whether the type fires its weapon for digging in only while it is dug in, or deployed as a vehicle calls it. One that becomes another type then is not meant.
+static bool Has_Dug_In_Weapon(TechnoTypeClass const & type)
+{
+	if (!type.IsDeployFire || type.DeployFireWeapon < 0) {
+		return(false);
+	}
+	if (type.RTTI == RTTI_UNITTYPE) {
+		UnitTypeClass const & vehicle = static_cast<UnitTypeClass const &>(type);
+		return(vehicle.IsSimpleDeployer && vehicle.ConvertDeploy == NULL);
+	}
+	return(type.RTTI == RTTI_INFANTRYTYPE && type.UndeployDelay < 0 && static_cast<InfantryTypeClass const &>(type).IsDeployer);
+}
+
+
 static WeaponTypeClass const * Dug_In_Weapon(TechnoTypeClass const & type)
 {
-	if (type.RTTI != RTTI_INFANTRYTYPE || !type.IsDeployFire || type.DeployFireWeapon < 0 || type.UndeployDelay >= 0 || !static_cast<InfantryTypeClass const &>(type).IsDeployer) {
-		return(NULL);
-	}
-	return(type.Get_Weapon(type.DeployFireWeapon)->Weapon);
+	return(Has_Dug_In_Weapon(type) ? type.Get_Weapon(type.DeployFireWeapon)->Weapon : NULL);
+}
+
+
+// Whether it fires only its first weapon as it moves: one with a weapon for digging in, and one with several turrets.
+static bool Has_One_Weapon_Walking(TechnoTypeClass const & type)
+{
+	return((type.RTTI == RTTI_INFANTRYTYPE && type.IsDeployFire) || Has_Dug_In_Weapon(type) || (type.Has_Multiple_Turrets() && !type.IsGattling));
 }
 
 
 ModeType Mode_Of(TechnoClass const & techno)
 {
-	return(techno.RTTI == RTTI_INFANTRY && static_cast<InfantryClass const &>(techno).Is_Deployed() ? ModeType::DUG_IN : ModeType::EITHER);
+	bool const is_dug_in = techno.RTTI == RTTI_INFANTRY ? static_cast<InfantryClass const &>(techno).Is_Deployed() : techno.RTTI == RTTI_UNIT && static_cast<UnitClass const &>(techno).IsSimpleDeployed;
+	return(is_dug_in ? ModeType::DUG_IN : ModeType::EITHER);
 }
 
 
@@ -105,8 +124,7 @@ WeaponTypeClass const * Weapon_Against(TechnoTypeClass const & type, ModeType mo
 	if (mode == ModeType::DUG_IN) {
 		return(usable(Dug_In_Weapon(type)));
 	}
-	// A soldier with a weapon for digging in fires only the first one as it walks, and so does an object with several turrets.
-	if ((type.RTTI == RTTI_INFANTRYTYPE && type.IsDeployFire) || (type.Has_Multiple_Turrets() && !type.IsGattling)) {
+	if (Has_One_Weapon_Walking(type)) {
 		return(usable(first));
 	}
 	if (first == NULL || second == NULL || second->IsNeverUse || first->WarheadPtr == NULL || second->WarheadPtr == NULL) {
@@ -196,13 +214,13 @@ int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target, Mo
 }
 
 
-// Hands each weapon the type fires in one of the modes to a function: both slots as it walks unless the type fires only the first, and the one for digging in.
+// Hands each weapon the type fires in one of the modes to a function.
 template<typename F>
 static void For_Each_Weapon(TechnoTypeClass const & type, ModeType mode, F && fn)
 {
 	if (mode != ModeType::DUG_IN) {
-		bool const has_one = (type.RTTI == RTTI_INFANTRYTYPE && type.IsDeployFire) || (type.Has_Multiple_Turrets() && !type.IsGattling);
-		for (int slot = 0; slot < (has_one ? 1 : WEAPON_SLOTS); slot++) {
+		int const slots = Has_One_Weapon_Walking(type) ? 1 : WEAPON_SLOTS;
+		for (int slot = 0; slot < slots; slot++) {
 			WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
 			if (Does_Damage(weapon)) {
 				fn(*weapon);
