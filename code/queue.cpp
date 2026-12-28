@@ -134,6 +134,7 @@
 #include "opents_build.h"
 #include "overlay.h"
 #include "overtype.h"
+#include "packetlog.h"
 #include "particle.h"
 #include "partsys.h"
 #include "planning.h"
@@ -689,6 +690,27 @@ static void Log_Sync_Frame(void)
 }
 
 
+static void Open_Packet_Log(void)
+{
+	if (!Debug_PacketLog) {
+		return;
+	}
+
+	SYSTEMTIME now;
+	GetLocalTime(&now);
+
+	// The process number keeps two copies that share the folder apart.
+	char path[MAX_PATH];
+	snprintf(path, sizeof(path), "%s\\PACKETS_%02u-%02u-%04u_%02u-%02u-%02u_%lu.BIN", Debug_Directory(),
+		now.wDay, now.wMonth, now.wYear, now.wHour, now.wMinute, now.wSecond, GetCurrentProcessId());
+	if (Packet_Log_Open(path, PlayerPtr->HeapID, (unsigned int)Seed, Frame)) {
+		DebugString("Recording packet times to %s\n", path);
+	} else {
+		DebugString("Cannot record packet times to %s\n", path);
+	}
+}
+
+
 // Stores the current frame's checksum for the frame info packets and records its parts for the sync log.
 static void Store_Frame_Checksum(void)
 {
@@ -929,6 +951,7 @@ static void Queue_AI_Multiplayer(void)
 		//.....................................................................
 		// Send our initial FRAMESYNC packet
 		//.....................................................................
+		Open_Packet_Log();
 		SentFrameSyncCount = 0;
 		SentFrameSyncTimer = BasicTimerClass<SystemTimerClass>();
 		Send_FrameSync(net, SentCommandCount);
@@ -1003,6 +1026,8 @@ static void Queue_AI_Multiplayer(void)
 	else if (Session.CommProtocol == COMM_PROTOCOL_MULTI_E_COMP && Frame > 0 && NetTiming::Report_Is_Due(network_timing_frame)) {
 		Generate_Network_Report_Event(net);
 	}
+
+	Packet_Log_Frame(Frame, Session.MaxAhead, Session.FrameSendRate, Session.DesiredFrameRate);
 
 	int const timing_master = Session.Master_Player_ID();
 	// gamemd evaluates on absolute frames that are multiples of 256; the adaptive policy counts from its own origin.
@@ -1358,6 +1383,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 	KeyNumType input;   // for user input
 	int x,y;            // for map input
 	RetcodeType rc;
+	PacketLogWaitClass wait_log;
 
 	//------------------------------------------------------------------------
 	// Wait to hear from all other players
@@ -1570,6 +1596,8 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 			if (Can_Advance(net, Session.MaxAhead, their, &frame_stall, &count_stall)) {
 				break;
 			}
+			wait_log.Blocked(frame_stall != -1 ? net->Connection_ID(frame_stall) : -1,
+				count_stall != -1 ? net->Connection_ID(count_stall) : -1);
 
 			/*
 			 * ..................................................................
@@ -1624,6 +1652,7 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 
 	}	/* end of while */
 
+	wait_log.Finish();
 	if (!first_time && (int)timer > Session.WorstStallTicks) {
 		Session.WorstStallTicks = (int)timer;
 	}

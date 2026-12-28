@@ -40,6 +40,7 @@ opents_add_test(GlobalPackets
         netsocket_win32.cpp
         nettime.cpp
         nettiming.cpp
+        packetlog.cpp
         utf8.cpp
         wsproto.cpp
     INCLUDES ${OPENTS_GENERATED_DIR}

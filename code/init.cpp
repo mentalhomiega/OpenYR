@@ -185,6 +185,7 @@
 #include "overtype.h"
 #include "ovrlight.h"
 #include "ownrdraw.h"
+#include "packetlog.h"
 #include "partsys.h"
 #include "planning.h"
 #include "png.h"
@@ -1067,6 +1068,7 @@ restart:
 	Session.ProcessFrames = 0;
 	Session.WorstStallTicks = 0;
 	Session.PreviousWorstStallTicks = 0;
+	Packet_Log_Close();
 	Session.DesiredFrameRate = 30;
 	NewMaxAheadFrame1 = 0;
 	NewMaxAheadFrame2 = 0;
@@ -1777,6 +1779,14 @@ static bool Parse_Debug_Option(char const * string)
 	 */
 	if (stricmp(string, "-SYNCLOG") == 0) {
 		Debug_SyncLog = true;
+		return(true);
+	}
+
+	/*
+	 * Records when each packet, frame and wait of a network match happens, for scripts/packet_waits.py.
+	 */
+	if (stricmp(string, "-PACKETLOG") == 0) {
+		Debug_PacketLog = true;
 		return(true);
 	}
 

@@ -277,7 +277,7 @@ These come from the host's log of a two-player match through the built-in lobby,
 - 71 of the 834 reports carried a longest wait of 50 ms or more, up to 366 ms. A report carries the larger of its own and the previous report's longest wait, so each wait shows in two reports: about 36 waits in 14 minutes. Player 0, the host, reported 52 of the 71.
 - Waits are whole ticks of 1/60 second: 50 ms is 3 ticks and 133 ms is 8.
 - Player 0 reported a wait of 16 or 33 ms in 306 of its 417 reports. It ran a little faster than player 1 and sat at the look-ahead's edge, waiting a tick or two at most send frames. A machine at that edge has no slack, so every late frame or late packet from the other machine becomes a wait of its full length, whatever the look-ahead.
-- The waits of 50 ms or more are therefore most likely player 1's frames running long (a hitch on that machine) or a lost datagram waiting for its retransmission. A one-way trip of 40 ms cannot by itself account for a wait at a 250 ms look-ahead. The log has no packet timing, so it does not separate the two. The relay runs below with 20 ms of jitter and 1% loss show waits of 116 and 133 ms at gamemd's 15 frames.
+- The waits of 50 ms or more are therefore most likely player 1's frames running long (a hitch on that machine) or a lost datagram waiting for its retransmission. A one-way trip of 40 ms cannot by itself account for a wait at a 250 ms look-ahead. That log has no packet timing, so it does not separate the two; a match played with the [packet record](#packet-record) does. The relay runs below with 20 ms of jitter and 1% loss show waits of 116 and 133 ms at gamemd's 15 frames.
 - The wait loop draws the map on each pass (`Wait_For_Players`), so a wait ends only after a draw, which can lengthen it by one draw at a high resolution.
 
 A lower look-ahead does not remove the slack that the leading machine never had, so these waits do not grow with it, except where jitter passes the margin.
@@ -624,6 +624,44 @@ Under `-SYNCLOG`, the copies write three kinds of line to their debug logs:
 
 All three need `-SYNCLOG`. The order lines skip frame-sync, frame-info, response-time, process-time,
 timing and network-report events.
+
+## Packet record
+
+`-PACKETLOG`, or `PacketLog=yes` under `[Options]` in `RA2MD.INI`, writes a `PACKETS_*.BIN` file to the `Debug` folder
+for each network match. It holds the time of each game frame, each packet sent to or read from another player (a resend
+and an acknowledgement included) and each wait in `Wait_For_Players`. The record is written to disk about once a second.
+It does not change a packet, the session identity or the simulation, so one player can use it alone.
+
+```powershell
+python -I scripts/packet_waits.py <player A's file> <player B's file>
+```
+
+The script names one cause for each wait of 16 ms or more after frame 60:
+
+| Cause | Meaning |
+| --- | --- |
+| lost packet | The first copy of the packet that ended the wait never arrived. |
+| late packet | It arrived later than the packets sent around the same time. |
+| late read | This machine did not read its socket for a while, so the packet may have been waiting there. |
+| slow frame | The other player sent it late, after one long frame. |
+| slow frames | The other player sent it late, after several frames that ran over their time. |
+| close pace | The other player sent it late with no slow frame: this machine runs ahead, at the look-ahead's edge. |
+| slow redraw | The packet had been read, and the wait went on until this machine finished a pass of its wait loop. |
+| unknown | The file of the player it waited for is missing, or does not hold the packet. |
+
+When the other player was itself waiting, the wait gets the cause of that wait, marked "through player N". When two causes
+overlap, the script names the one that took the larger part of the wait.
+
+A frame's time runs from its network step to the next frame's. Work the game does early in frame 600, before that step,
+therefore counts as frame 599.
+
+The machines' clocks need not agree. The script compares each packet's trip with the median trip of up to 101 packets
+sent around it, so a delay that lasts longer than those packets counts as the usual trip and is not reported as late.
+
+A packet without orders is never resent, and the next packet replaces it. A lost one therefore holds the other player up
+for about one send period when it has no slack. A lost packet with orders holds it up until the resend arrives.
+
+`scripts/run_netsync.ps1 -PacketLog` records and explains a test match.
 
 ## Proposal: adaptive policy, order delay that follows measured ping
 

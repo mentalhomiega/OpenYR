@@ -73,6 +73,7 @@
 #include "globals.h"
 #include "house.h"
 #include "netglobal.h"
+#include "packetlog.h"
 #include "playerdisplay.h"
 #include "queue.h"
 #include "scheme.h"
@@ -1053,6 +1054,7 @@ int IPXManagerClass::Service(void)
 
 	if ( PacketTransport ) {
 
+		Packet_Log_Socket_Read();
 		PacketTransport->Service();
 
 		do {
@@ -1097,6 +1099,7 @@ int IPXManagerClass::Service(void)
 							}
 						}
 						if (found_address) {
+							Packet_Log_Receive(Connection[i]->ID, temp_receive_buffer, packetlen);
 							if (!Connection[i]->Receive_Packet (temp_receive_buffer, packetlen)) {
 								ReceiveOverflows++;
 								DebugString("Recive buffer overflow %d\n", ReceiveOverflows);

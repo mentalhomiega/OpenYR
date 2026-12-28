@@ -36,7 +36,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "missiontext", "glyphs",
-	"showfps", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
+	"showfps", "slowframe", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
 	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps", "loadpace", "framedump",
 	"typesread", "desynctest", "quit",
 	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudmove", "hudpreview",
@@ -90,7 +90,7 @@ static std::string_view const STATE_STEPS[] = {
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
-	"gamespeed", "speedorder", "classicspeeds", "slowframe", "framelength", "syncrec", "stall", "loadstall", "rounding",
+	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "loadstall", "rounding",
 	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
 };
 

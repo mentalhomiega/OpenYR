@@ -262,6 +262,7 @@ static void Init_Locked(void)
 		&& (CreateDirectory(DebugDirectory, NULL) || GetLastError() == ERROR_ALREADY_EXISTS)) {
 
 		Delete_Files_Older_Than(DebugDirectory, "DEBUG_*.LOG", DEBUG_LOG_MAX_AGE_DAYS);
+		Delete_Files_Older_Than(DebugDirectory, "PACKETS_*.BIN", DEBUG_LOG_MAX_AGE_DAYS);
 
 		snprintf(DebugFileName, sizeof(DebugFileName), "%s\\DEBUG_%s.LOG", DebugDirectory, timestamp);
 		DebugFile = CreateFile(DebugFileName, GENERIC_WRITE, FILE_SHARE_READ, NULL,

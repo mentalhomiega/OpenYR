@@ -3476,6 +3476,19 @@ launch_options:
   _provenance:
     source: code/init.cpp
     guard: null
+- id: launch:packet-log
+  route_id: packet-log
+  kind: launch
+  title: Packet log
+  description: Records when each packet, game frame and wait of a network match happens, in a file in
+    the Debug folder that scripts/packet_waits.py reads to say what caused each wait. The same setting
+    is read from the PacketLog key in RA2MD.INI.
+  audience: developer
+  availability: *id001
+  syntax: -PACKETLOG
+  _provenance:
+    source: code/init.cpp
+    guard: null
 - id: launch:seed
   route_id: seed
   kind: launch

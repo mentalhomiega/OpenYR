@@ -117,6 +117,9 @@ param(
     # estimate for the start look-ahead; 0 writes no key.
     [switch]$MeasuredMaxAhead,
     [ValidateRange(0, 5000)][int]$StartRoundTripMs = 0,
+    # Starts the copies with -PACKETLOG and ends the run with what scripts/packet_waits.py says caused each wait. With
+    # -Tunnel the answers are also checked against the packets the relay dropped.
+    [switch]$PacketLog,
     # A mod folder only side B loads (-MOD=), so the two copies run different mods. Side B then differs from side A
     # in its mod list and its rules, which the launch-file peer check refuses.
     [string]$ModB = '',
@@ -482,12 +485,14 @@ if ($ThirdSeat) {
 # Old logs go, so that only this run's logs remain.
 Remove-Item (Join-Path $logs 'DEBUG_*.LOG') -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $logs 'SYNC_*.LOG') -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $logs 'PACKETS_*.BIN') -ErrorAction SilentlyContinue
 
 function New-GameArgs([string]$user, [string]$script, [int]$forceDesync = 0, [string]$mod = '') {
     # The CnCNet style adds only the harness switches; its sync log comes from RA2MD.INI.
     $gameArgs = @("-DATADIR=`"$DataDir`"", "-USERDIR=`"$user`"", '-SPAWN', '-WIN', '-MULTIINSTANCE',
       "-AUTOTEST=`"$script`"")
     if ($SpawnStyle -eq 'Runner') { $gameArgs += '-SYNCLOG' }
+    if ($PacketLog) { $gameArgs += '-PACKETLOG' }
     if ($forceDesync -gt 0) { $gameArgs += "-DESYNCTEST=$forceDesync" }
     if ($mod) { $gameArgs += "-MOD=`"$mod`"" }
     return $gameArgs
@@ -500,6 +505,7 @@ function New-GameArgs([string]$user, [string]$script, [int]$forceDesync = 0, [st
 # stats and its final summary go to a log beside the runner's copy folders.
 $relayProc = $null
 $relayLog = Join-Path $WorkDir 'relay.log'
+$dropLog = Join-Path $WorkDir 'relay-drops.txt'
 if ($Tunnel) {
     Remove-Item $relayLog, "$relayLog.err" -ErrorAction SilentlyContinue
     # Start-Process joins the arguments without quotes, so the script path is quoted here.
@@ -508,6 +514,7 @@ if ($Tunnel) {
         '--latency-ms', "$LatencyMs", '--jitter-ms', "$JitterMs", '--loss', "$LossPercent", '--seed', "$RelaySeed",
         '--relay-buffer', "$RelayBuffer",
         '--duration', "$($Seconds + 3)", '--stats-interval', '30')
+    if ($PacketLog) { $relayArgs += @('--drop-log', "`"$dropLog`"") }
     $relayProc = Start-Process -FilePath 'python' -ArgumentList $relayArgs -WorkingDirectory $root -PassThru `
         -WindowStyle Hidden -RedirectStandardOutput $relayLog -RedirectStandardError "$relayLog.err"
     $readyDeadline = (Get-Date).AddSeconds(15)
@@ -744,12 +751,34 @@ if ($bindFailures.Count -gt 0) {
     $exitCode = 0
 }
 
+# Each record's name ends in the process number of the copy that wrote it.
+$packetLogs = @()
+if ($PacketLog) {
+    foreach ($p in $procs) {
+        $packetLogs += @(Get-ChildItem (Join-Path $logs "PACKETS_*_$($p.Id).BIN") -ErrorAction SilentlyContinue |
+            Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName)
+    }
+    if ($packetLogs.Count -lt $procs.Count) {
+        "netsync: only $($packetLogs.Count) of $($procs.Count) copies wrote a packet record"
+    } else {
+        $waitArgs = @('-I', (Join-Path $root 'scripts\packet_waits.py')) + $packetLogs
+        if ($Tunnel) { $waitArgs += @('--drops', $dropLog) }
+        & python @waitArgs
+    }
+}
+
 if ($KeepDir) {
     New-Item -ItemType Directory -Force $KeepDir | Out-Null
     $stamp = $start.ToString('yyyyMMdd-HHmmss')
     if ($logA) { Copy-Item $logA (Join-Path $KeepDir "netsync-$stamp-A.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-A.log")" }
     if ($logB) { Copy-Item $logB (Join-Path $KeepDir "netsync-$stamp-B.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-B.log")" }
     if ($Tunnel -and (Test-Path -LiteralPath $relayLog)) { Copy-Item $relayLog (Join-Path $KeepDir "netsync-$stamp-relay.log") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-relay.log")" }
+    for ($n = 0; $n -lt $packetLogs.Count; $n++) {
+        $kept = Join-Path $KeepDir "netsync-$stamp-$(@('A', 'B', 'C')[$n]).packets.bin"
+        Copy-Item $packetLogs[$n] $kept -Force
+        "netsync: kept $kept"
+    }
+    if ($PacketLog -and $Tunnel -and (Test-Path -LiteralPath $dropLog)) { Copy-Item $dropLog (Join-Path $KeepDir "netsync-$stamp-drops.txt") -Force; "netsync: kept $(Join-Path $KeepDir "netsync-$stamp-drops.txt")" }
     foreach ($r in $reportFiles) {
         $path = $r -replace '^side [AB]: ', ''
         if (Test-Path -LiteralPath $path) {
