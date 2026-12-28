@@ -20,6 +20,10 @@ The causes:
   slow redraw    the packet was in, and the wait went on until this machine finished a pass of its wait loop
   unknown        the file of the player it waited for is missing, or does not hold the packet
 
+The record also holds what each slow frame spent its time on. A slow frame's line names the largest part, and a list at
+the end adds the slow frames up by that part. "untimed" is time in none of the parts the game measures, and "wait" means
+Windows woke the game late from its sleep at the end of the frame.
+
 When the other player was itself waiting, the wait takes the cause of that wait, shown as "through player N".
 
 --drops checks the answers against a relay's list of the packets it dropped (cncnet_tunnel_relay.py --drop-log).
@@ -37,7 +41,7 @@ HEADER = struct.Struct("<8sIIIIQ")
 RECORD = struct.Struct("<QBBBBIiI")
 MAGIC = b"OYRPKTLG"
 VERSION = 1
-FRAME, SEND, RECEIVE, WAIT, FLUSH = 1, 2, 3, 4, 5
+FRAME, SEND, RECEIVE, WAIT, FLUSH, PART, PART_NAME = 1, 2, 3, 4, 5, 6, 7
 NOBODY = 0xFF
 DATA_ACK, DATA_NOACK, ACK = 0, 1, 2
 NEIGHBOURS = 50
@@ -46,6 +50,8 @@ CAUSES = ["lost packet", "late packet", "late read", "slow frame", "slow frames"
 FrameMark = collections.namedtuple("FrameMark", "time frame max_ahead send_period rate")
 Wait = collections.namedtuple("Wait", "time frame length longest_pass frame_peer order_peer")
 Answer = collections.namedtuple("Answer", "cause detail through packet")
+PartName = collections.namedtuple("PartName", "name parent group shared")
+SlowFrame = collections.namedtuple("SlowFrame", "work part took processor")
 
 
 class Log:
@@ -58,6 +64,8 @@ class Log:
         self.frames = []
         self.waits = []
         self.flushes = []
+        self.part_names = {}
+        self.parts = collections.defaultdict(dict)
         # By peer, then (code, packet number): when each copy was sent, or (when it was read, time since the last read).
         self.sent = collections.defaultdict(lambda: collections.defaultdict(list))
         self.read = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -77,6 +85,50 @@ class Log:
             self.waits.append(Wait(time, frame, number, value, peer, order_peer))
         elif kind == FLUSH:
             self.flushes.append(value)
+        elif kind == PART:
+            self.parts[frame][code] = value / 1000
+        elif kind == PART_NAME:
+            name = struct.pack("<IiI", number, frame, value).rstrip(b"\0").decode("ascii", "replace")
+            self.part_names[code] = PartName(name, order_peer if order_peer != NOBODY else None, peer & 0x7F, bool(peer & 0x80))
+
+    def slow_frame(self, frame):
+        """What a recorded slow frame spent its time on, in milliseconds, or None."""
+        took = self.parts.get(frame)
+        if not took:
+            return None
+        named = {(self.part_names[part].group, self.part_names[part].name): part for part in took if part in self.part_names}
+
+        def time(group, name):
+            return took.get(named.get((group, name)), 0.0)
+
+        waited = time(0, "netwait")
+        work = time(0, "frame") - waited
+        tops = {}
+        for (group, name), part in named.items():
+            info = self.part_names[part]
+            if info.parent is None and not info.shared and group < 2 and (group, name) not in ((0, "frame"), (0, "cpu"), (0, "netwait")):
+                tops[part] = took[part] - (waited if name == "queue" else 0)
+        untimed = work - sum(tops.values())
+        if not tops or untimed >= max(tops.values()):
+            return SlowFrame(work, "untimed", untimed, time(0, "cpu"))
+        part = max(tops, key=tops.get)
+        value = tops[part]
+        path = []
+        while part is not None:
+            info = self.part_names[part]
+            path.append(info.name if info.name != "total" else ("draw", "present")[info.group - 1])
+            inner = [other for other in took if other in self.part_names and not self.part_names[other].shared
+                     and self.part_names[other].parent == part]
+            if (info.group, info.name) == (1, "total") and (2, "total") in named:
+                inner.append(named[2, "total"])
+            best = max(inner, key=took.get, default=None)
+            part = best if best is not None and took[best] >= 0.6 * value else None
+            if part is not None:
+                value = took[part]
+        for (group, name), other in named.items():
+            if self.part_names[other].shared and self.part_names[other].parent is not None and path[0] == "logic" and took[other] >= 0.5 * value:
+                path.append(f"with {name}")
+        return SlowFrame(work, " > ".join(path), value, time(0, "cpu"))
 
 
 def read_log(path):
@@ -258,7 +310,15 @@ class Match:
             if inner.cause != "close pace":
                 return Answer(inner.cause, inner.detail, peer, inner.packet)
         if worst >= late / 2:
-            return Answer("slow frame", f"player {peer}'s frame {worst_frame} took {(worst + period) / 1000:.0f} ms", None, culprit)
+            detail = f"player {peer}'s frame {worst_frame} took {(worst + period) / 1000:.0f} ms"
+            # A frame's record runs to the end of its loop, so the time after the network step of frame N can be in N or N + 1.
+            slow = [entry for entry in (log.slow_frame(worst_frame), log.slow_frame(worst_frame + 1)) if entry]
+            if slow:
+                slow = max(slow, key=lambda entry: entry.work)
+                detail += f", {slow.took:.0f} ms in {slow.part}"
+                if slow.processor < slow.work / 2:
+                    detail += f", with the processor for only {slow.processor:.0f} ms"
+            return Answer("slow frame", detail, None, culprit)
         if total >= late / 2:
             return Answer("slow frames", f"player {peer} ran {total / 1000:.0f} ms over in {last - first} frames", None, culprit)
         return Answer("close pace", f"player {peer} was {late / 1000:.0f} ms behind", None, culprit)
@@ -363,6 +423,20 @@ def report(match, least, from_frame, drops, out=print):
             late = [trip - link.usual(time) for time, trip in zip(link.clean_times, link.trips)]
             line += f"; against the usual trip, 95% within {percentile(late, 95) / 1000:.0f} ms and 99% within {percentile(late, 99) / 1000:.0f} ms"
         out(line)
+
+    for player, log in sorted(match.logs.items()):
+        slow = collections.defaultdict(list)
+        starved = 0
+        for frame in log.parts:
+            entry = log.slow_frame(frame)
+            if frame >= from_frame and entry:
+                slow[entry.part].append((entry.work, frame))
+                starved += entry.processor < entry.work / 2
+        if slow:
+            out(f"\nslow frames of player {player}, by the part that took the most time ({starved} had the processor for under half of their work):")
+            for part, entries in sorted(slow.items(), key=lambda item: -sum(entry[0] for entry in item[1])):
+                worst = max(entries)
+                out(f"  {part}: {len(entries)} frames, longest {worst[0]:.0f} ms at frame {worst[1]}")
 
     out(f"\nwaits of {least:g} ms or more from frame {from_frame}: {len(answers)}")
     totals = collections.defaultdict(list)
@@ -472,6 +546,26 @@ def self_test():
     check("one file shows a lost frame packet", Match([alone]).explain(0, alone.waits[-1]).cause == "lost packet")
     alone = pair(one_slow_frame).logs[0]
     check("one file cannot tell a slow player", Match([alone]).explain(0, alone.waits[-1]).cause == "unknown")
+
+    log = Log(0, 7, 0)
+    names = [("logic", None, 0, False), ("objects", 0, 0, False), ("pathfind", 0, 0, True), ("queue", None, 0, False), ("wait", None, 0, False),
+             ("total", None, 1, False), ("total", None, 2, False), ("frame", None, 0, False), ("netwait", None, 0, False), ("cpu", None, 0, False)]
+    for part, (name, parent, group, shared) in enumerate(names):
+        number, frame, value = struct.unpack("<IiI", name.encode().ljust(12, b"\0"))
+        log.add(0, PART_NAME, group | (0x80 if shared else 0), NOBODY if parent is None else parent, part, number, frame, value)
+
+    def slow(at, **took):
+        for name, value in took.items():
+            log.add(0, PART, NOBODY, NOBODY, {"draw": 5, "present": 6}.get(name, next((n for n, entry in enumerate(names) if entry[0] == name), 0)),
+                    0, at, value * 1000)
+        return log.slow_frame(at)
+
+    entry = slow(10, frame=100, logic=60, objects=50, pathfind=40, queue=35, netwait=30, wait=2, cpu=70)
+    check("a slow frame goes down to its largest part", entry.part == "logic > objects > with pathfind" and entry.took == 50 and entry.work == 70)
+    entry = slow(11, frame=90, logic=5, draw=80, present=75, cpu=10)
+    check("a present counts as part of the draw", entry.part == "draw > present")
+    entry = slow(12, frame=300, logic=5, draw=6, cpu=12)
+    check("time in no part is untimed", entry.part == "untimed" and entry.took == 289)
 
     match = pair(lost_frame)
     check("the loss is counted once", link_losses(match.links[1, 0]) == {(DATA_NOACK, 100): 1} and not link_losses(match.links[0, 1]))

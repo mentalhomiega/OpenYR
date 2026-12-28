@@ -69,6 +69,7 @@
 #include "scenario.h"
 #include "scheme.h"
 #include "session.h"
+#include "slowframe.h"
 #include "stats.h"
 #include "stimer.h"
 #include "syncrechook.h"
@@ -274,7 +275,7 @@ static NetTiming::FramePeriod Target_Frame_Period(void)
 		return(NetTiming::Solo_Frame_Period(Options.GameSpeed, Session.Type == GAME_NORMAL, Options.ClassicGameSpeeds));
 	}
 	NetTiming::FramePeriod period = NetTiming::Frame_Period_For_Rate(Target_Frame_Rate());
-	period.Nanoseconds += PacingExtra * period.Frames;
+	period.Nanoseconds += (PacingExtra + Network_Even_Pacing_Wait() * 1000000LL) * period.Frames;
 	return(period);
 }
 
@@ -519,6 +520,7 @@ static void Process_Player_Input(void)
 		UIShell.Tick();
 	}
 
+	PerfScope input_scope(PERF_FRAME_INPUT);
 	KeyNumType input;
 	int x;
 	int y;
@@ -653,14 +655,16 @@ bool Main_Loop(void)
 	**	Setup the timer so that the Main_Loop function processes at the correct rate.
 	*/
 	static NetTiming::FrameDeadline deadline;
+	double frame_length = Pacing_Target_Milliseconds();
 	if (Session.Has_Peers() && !Session.NetworkTimingAdaptive) {
 		// gamemd arms each network frame for 1000 / rate whole milliseconds. Online games (mode 4) add 10 ms per pacing threshold.
 		NetTiming::Milliseconds wait = NetTiming::Gamemd_Frame_Wait(Target_Frame_Rate());
 		if (Session.Type == GAME_INTERNET) {
 			wait += NetTiming::Gamemd_Local_Pacing(Session.MaxAhead, Session.NetworkPeerLag);
 		}
-		wait += static_cast<NetTiming::Milliseconds>(PacingExtra / 1000000);
+		wait += static_cast<NetTiming::Milliseconds>(PacingExtra / 1000000) + Network_Even_Pacing_Wait();
 		FrameTimer = wait;
+		frame_length = wait;
 		FineFrame = false;
 	} else {
 		FineDeadline = deadline.Arm(Monotonic_Nanoseconds(), Target_Frame_Period());
@@ -745,7 +749,10 @@ bool Main_Loop(void)
 	Sync_Leave_Frame_Logic();
 	RenderScene_Fill();
 
-	Call_Back();
+	{
+		PerfScope service_scope(PERF_FRAME_SERVICE);
+		Call_Back();
+	}
 
 	bool done = false;
 	if (Cinematic_Active()) {
@@ -814,7 +821,9 @@ bool Main_Loop(void)
 		Sync_Delay();
 		Perf_Frame_End();
 		Process_Deferred_Deletion();
+		std::int64_t const save_start = Monotonic_Nanoseconds();
 		SaveManager.Service();
+		Slow_Frame_End(Frame - 1, frame_length, (Monotonic_Nanoseconds() - save_start) / 1e6);
 	}
 
 	BEnd(BENCH_GAME_FRAME);

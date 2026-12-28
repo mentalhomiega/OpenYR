@@ -232,6 +232,7 @@ namespace NetTiming
 	constexpr unsigned int GAMEMD_LATENCY_STAGE = 1;
 	constexpr unsigned int GAMEMD_PACING_MIN_MAX_AHEAD = 31;
 	constexpr Milliseconds GAMEMD_PACING_STEP = 10;
+	constexpr Milliseconds EVEN_PACING_LIMIT = 4;
 
 	// Frame-send period for a frame rate: 10 at 31 frames per second and up, otherwise 5.
 	unsigned int Gamemd_Frame_Send_Rate(unsigned int frame_rate);
@@ -340,6 +341,12 @@ namespace NetTiming
 	Milliseconds Gamemd_Frame_Wait(unsigned int rate);
 	// Extra milliseconds a frame waits for a peer that lags by lag_frames, at look-ahead 31 and up.
 	Milliseconds Gamemd_Local_Pacing(unsigned int max_ahead, unsigned int lag_frames);
+	// Even pacing. The frames this machine is surely ahead of a peer: what is left of the lag after the one-way trip,
+	// rounded up, and the send period a packet can be old. Two machines are both ahead only while packets are late or
+	// lost, or when the round trip is measured too short.
+	unsigned int Certain_Lead(unsigned int lag_frames, Milliseconds round_trip, unsigned int frame_rate, unsigned int frame_send_rate);
+	// Extra milliseconds a frame waits at that lead, so that the machines come level.
+	Milliseconds Even_Pacing(unsigned int lead_frames);
 	// Round trip in whole ticks, as gamemd's response time counts it.
 	unsigned int Round_Trip_Ticks(Milliseconds round_trip);
 

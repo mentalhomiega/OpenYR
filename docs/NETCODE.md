@@ -282,6 +282,43 @@ These come from the host's log of a two-player match through the built-in lobby,
 
 A lower look-ahead does not remove the slack that the leading machine never had, so these waits do not grow with it, except where jitter passes the margin.
 
+A local match with one slower machine shows the same pattern; see [Even pacing](#even-pacing) for the runs and the setting that removes it.
+
+## Even pacing
+
+`EvenPacing=yes` under `[Options]` in `RA2MD.INI` slows a machine down a little while it runs ahead of the others. It is off by default.
+
+Two machines never run at exactly the same speed. Without the setting, the faster one moves ahead until it reaches the look-ahead's edge and stays there. gamemd's own pacing holds a leading machine back only in online games at a look-ahead of 31 frames or more ([Frame wait](#frame-wait)), and matches usually play below that. At the edge, each long frame or lost packet of the other machine is a wait of about its full length.
+
+After each network step the machine works out how far it is surely ahead (`NetTiming::Certain_Lead`): its lag to the most-behind player, less half the worst round trip in frames, rounded up, and less the send period minus one frame. With no round trip measured yet the lead is 0. Each frame then waits longer by `1 + lead / 4` ms, up to 4 ms (`NetTiming::Even_Pacing`), and by nothing at a lead of 0.
+
+The setting changes only when frames happen. It is not sent, is not part of the session identity and does not touch the simulation, so one player can use it alone. It helps the machine that is ahead, so it does the most when every player has it on.
+
+Measured on one PC, two copies on `XMP29U2`, speed 0, FSR 3, look-ahead 15 after the start, relay with 40 ms and 5 ms of jitter each way. "Slower" means that side B ran each frame 1 ms longer and stopped for 120 ms every 300 frames.
+
+| Run | Pacing | Waits of 16 ms or more | Of 50 ms or more | Longest |
+| --- | --- | --- | --- | --- |
+| Side B slower, about 55 s | off | 403 | 9 | 141 ms |
+| | on | 5 | 2 | 67 ms |
+| Side B slower, 1% of packets lost | off | 364 | 17 | 185 ms |
+| | on | 0 | 0 | under 16 ms |
+| Equal speed, side B stops for 300 ms three times | off | 16 | 3 | 287 ms |
+| | on | 3 | 3 | 140 ms |
+
+In the slower runs both settings played the same number of frames, within 0.2%, because the slower machine sets the speed either way. All six runs stayed in sync. A Mental Omega match with six computer players gave the same check value on all 8,581 frames with the setting off and on. We have not measured it between two PCs.
+
+## Causes of long waits
+
+The [packet record](#packet-record) of local matches names these causes for a frame or wait of 50 ms or more. The November match has no record, so its share of each is not known.
+
+| Cause | Measured | Remedy |
+| --- | --- | --- |
+| The leading machine sits at the look-ahead's edge | It adds no wait of 50 ms by itself, but makes every cause below cost its full length. | Built: [even pacing](#even-pacing), off by default. |
+| A lost packet | At the edge, 59 to 77 ms for a packet without orders, and 185 ms for one lost beside a 120 ms hitch. A packet with orders waits for its resend, 100 ms or more. With even pacing on, no wait of 16 ms or more in the run above. | Even pacing. Proposal: repeat unacknowledged orders in the next packet, so that losing one costs a send period and not a resend. |
+| A [timed save](#timed-saves) | One frame of 187 to 245 ms in Mental Omega with four copies on one PC. Every machine saves at the same frame, so machines that are level see a hitch and no wait. | Proposal: find which parts of the types never change during a match and write those ahead, over several frames. |
+| The local player is defeated while the match goes on | One frame of 67 to 80 ms that reveals the map on that player's machine, then one of 40 to 58 ms that redraws it. | Proposal: reveal every cell in one pass and work out the shroud edges once, instead of checking the neighbours of each cell. |
+| The system gives the game's thread no processor time | Frames of 50 to 76 ms in which the thread ran for 3 to 14 ms, with four copies on one PC. | None built. Even pacing keeps about 100 ms in reserve at a look-ahead of 15 on this link, which covers these. |
+
 ## Launch file keys
 
 | Key (`[Settings]`) | Effect |
@@ -651,6 +688,11 @@ The script names one cause for each wait of 16 ms or more after frame 60:
 
 When the other player was itself waiting, the wait gets the cause of that wait, marked "through player N". When two causes
 overlap, the script names the one that took the larger part of the wait.
+
+A game frame that ran more than 3 ms over its time, its wait for other players left out, is also recorded with the time of each part of
+it: the phases of `code/perfstat.h`, the save, and the processor time the game's thread got (`code/slowframe.cpp`). The script names the
+largest part of a slow frame, as in `logic > houses`, and ends with each player's slow frames added up by that part. `wait` means the
+system woke the game late from its sleep at the end of the frame. `untimed` is time in none of the parts.
 
 A frame's time runs from its network step to the next frame's. Work the game does early in frame 600, before that step,
 therefore counts as frame 599.

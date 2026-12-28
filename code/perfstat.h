@@ -9,7 +9,7 @@
 
 // Timing and counts for the game frame, the draw and the present. Recording is off
 // unless a user turns it on: the Perf log lines ([Options] PerfLog=yes or the perflog
-// autotest step) or the performance overlay. While it is off, a scope costs one flag
+// autotest step), the performance overlay or the packet record. While it is off, a scope costs one flag
 // test. With the log on, once a second the log gets Perf lines with the average, 95th
 // percentile and worst time of each phase.
 //
@@ -47,6 +47,8 @@ enum PerfPhase : unsigned char {
 	PERF_FRAME_DETACH,          // Detach_This_From_All; nested in whatever removed the object
 	PERF_FRAME_WAIT,            // sleeping between game frames in Sync_Delay
 	PERF_FRAME_UI,              // UIShell.Tick: the HUD documents' data and RmlUi's update passes
+	PERF_FRAME_INPUT,           // the player's keys and mouse, once per game frame
+	PERF_FRAME_SERVICE,         // Call_Back in Main_Loop: window messages, sound and network upkeep
 	PERF_DRAW_TOTAL,            // one GScreenClass::Render, including any present it makes
 	PERF_DRAW_TERRAIN,          // rebuild of the cached terrain pass, when the view needs one
 	PERF_DRAW_SHROUD,           // shroud layer; nested in DRAW_TERRAIN
@@ -142,6 +144,7 @@ enum PerfDomain : unsigned char {
 enum PerfUser : unsigned char {
 	PERF_USER_LOG = 1,          // the once-a-second Perf lines
 	PERF_USER_OVERLAY = 2,      // the performance overlay
+	PERF_USER_PACKETS = 4,      // the slow frames in the packet record
 };
 
 // A phase's name in the Perf lines and the phase it runs inside, PERF_PHASE_COUNT for none. A phase

@@ -67,6 +67,7 @@ class PacketLogFileClass
 		int Frame = 0;
 		std::uint64_t LastSocketRead = 0;
 		std::uint64_t SocketReadGap = 0;
+		std::uint64_t Waited = 0;
 
 	private:
 		bool Write(void);
@@ -104,6 +105,7 @@ bool PacketLogFileClass::Open(char const * path, int local_player, unsigned int 
 	LastFlush = time;
 	LastSocketRead = time;
 	SocketReadGap = 0;
+	Waited = 0;
 	return(true);
 }
 
@@ -261,6 +263,56 @@ void Packet_Log_Receive(int peer, void const * packet, int length)
 }
 
 
+/// <summary>Records how long one part of a slow frame took.</summary>
+void Packet_Log_Part(int part, unsigned int microseconds, int frame)
+{
+	if (!LogFile.Is_Open()) {
+		return;
+	}
+
+	PacketLogRecord record{};
+	record.Time = Now();
+	record.Kind = PacketLogKind::PART;
+	record.Peer = PACKET_LOG_NOBODY;
+	record.OrderPeer = PACKET_LOG_NOBODY;
+	record.Code = static_cast<std::uint8_t>(part);
+	record.Frame = frame;
+	record.Value = microseconds;
+	LogFile.Add(record);
+}
+
+
+/// <summary>Names a part, so that a reader needs no list of them. A parent of -1 means none; a name is cut to 12 characters.</summary>
+void Packet_Log_Part_Name(int part, int parent, int group, bool is_shared, char const * name)
+{
+	if (!LogFile.Is_Open()) {
+		return;
+	}
+
+	char text[12] = {};
+	std::memcpy(text, name, std::min(std::strlen(name), sizeof(text)));
+
+	PacketLogRecord record{};
+	record.Time = Now();
+	record.Kind = PacketLogKind::PART_NAME;
+	record.Peer = static_cast<std::uint8_t>(group | (is_shared ? 0x80 : 0));
+	record.OrderPeer = Player_Number(parent);
+	record.Code = static_cast<std::uint8_t>(part);
+	std::memcpy(&record.PacketID, text, 4);
+	std::memcpy(&record.Frame, text + 4, 4);
+	std::memcpy(&record.Value, text + 8, 4);
+	LogFile.Add(record);
+}
+
+
+std::uint64_t Packet_Log_Take_Wait(void)
+{
+	std::uint64_t const waited = LogFile.Waited;
+	LogFile.Waited = 0;
+	return(waited);
+}
+
+
 PacketLogWaitClass::PacketLogWaitClass(void)
 {
 	if (LogFile.Is_Open()) {
@@ -302,5 +354,6 @@ void PacketLogWaitClass::Finish(void)
 	record.PacketID = Clamp_Interval(Start, time);
 	record.Frame = LogFile.Frame;
 	record.Value = Clamp_Interval(0, std::max(LongestPass, time - LastPass));
+	LogFile.Waited += time - Start;
 	LogFile.Add(record);
 }

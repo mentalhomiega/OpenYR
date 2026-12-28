@@ -58,6 +58,9 @@ void Add_CRC(unsigned int *crc, unsigned int val);
 
 void Wait_For_End_Of_Queue(void);
 
+extern bool NetworkEvenPacing;
+unsigned int Network_Even_Pacing_Wait(void);
+
 namespace NetGlobal { enum class DecodeError; }
 
 NetGlobal::DecodeError Kick_Packet_Received(int kicker, int kickee);

@@ -686,6 +686,27 @@ namespace
 		Expect_Equal("look-ahead 31 steps at 7, 15 and 23", Gamemd_Local_Pacing(31, 7), 10u);
 		Expect_Equal("look-ahead 31 gives two steps at 15", Gamemd_Local_Pacing(31, 15), 20u);
 		Expect_Equal("look-ahead 31 gives three steps at 23", Gamemd_Local_Pacing(31, 23), 30u);
+
+		Expect_Equal("a lag the trip and the send period explain is no lead", Certain_Lead(5, 80, 60, 3), 0u);
+		Expect_Equal("the lag past them is the lead", Certain_Lead(12, 80, 60, 3), 7u);
+		Expect_Equal("without a trip or a send period the lag is the lead", Certain_Lead(4, 0, 60, 1), 4u);
+		bool both_ahead = false;
+		for (unsigned int send_period = 1; send_period <= 10; send_period++) {
+			for (Milliseconds round_trip = 0; round_trip <= 600; round_trip += 7) {
+				// Added up, two machines' lags are the round trip in frames and less than two send periods.
+				unsigned int const most = (round_trip * 60 + 999) / 1000 + 2 * send_period - 1;
+				for (unsigned int lag = 0; lag <= most; lag++) {
+					unsigned int const mine = lag / send_period * send_period;
+					unsigned int const theirs = (most - lag) / send_period * send_period;
+					both_ahead = both_ahead || (Certain_Lead(mine, round_trip, 60, send_period) > 0 && Certain_Lead(theirs, round_trip, 60, send_period) > 0);
+				}
+			}
+		}
+		Expect("two machines are never both ahead while packets are on time", !both_ahead);
+		Expect_Equal("no lead adds no wait", Even_Pacing(0), 0u);
+		Expect_Equal("the smallest lead adds 1 ms", Even_Pacing(1), 1u);
+		Expect_Equal("a lead of 9 frames adds 3 ms", Even_Pacing(9), 3u);
+		Expect_Equal("a large lead adds no more than 4 ms", Even_Pacing(200), 4u);
 	}
 
 

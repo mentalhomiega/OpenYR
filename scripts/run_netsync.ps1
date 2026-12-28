@@ -120,6 +120,10 @@ param(
     # Starts the copies with -PACKETLOG and ends the run with what scripts/packet_waits.py says caused each wait. With
     # -Tunnel the answers are also checked against the packets the relay dropped.
     [switch]$PacketLog,
+    # Game frames between timed saves (AutoSaveInterval in the Runner style's launch file); 0 makes no timed saves.
+    [ValidateRange(0, 100000)][int]$AutoSaveFrames = 0,
+    # Writes EvenPacing=yes into the copies' RA2MD.INI, so a copy that runs ahead slows down a little.
+    [switch]$EvenPacing,
     # A mod folder only side B loads (-MOD=), so the two copies run different mods. Side B then differs from side A
     # in its mod list and its rules, which the launch-file peer check refuses.
     [string]$ModB = '',
@@ -275,6 +279,7 @@ if ($MaxAhead -gt 0) { $timingLines += "MaxAhead=$MaxAhead`r`n" }
 if ($Protocol -ge 0) { $timingLines += "Protocol=$Protocol`r`n" }
 if ($MeasuredMaxAhead) { $timingLines += "MeasuredMaxAhead=yes`r`n" }
 if ($StartRoundTripMs -gt 0) { $timingLines += "StartRoundTrip=$StartRoundTripMs`r`n" }
+if ($AutoSaveFrames -gt 0) { $timingLines += "AutoSaveInterval=$AutoSaveFrames`r`n" }
 $cncnetFrameSendRate = if ($FrameSendRate -gt 0) { $FrameSendRate } else { 7 }
 $cncnetMaxAheadLine = if ($MaxAhead -gt 0) { "MaxAhead=$MaxAhead`r`n" } else { '' }
 $cncnetProtocol = if ($Protocol -ge 0) { $Protocol } else { 2 }
@@ -423,6 +428,7 @@ MenuStyle=Modern
 InterfaceStyle=$InterfaceStyle
 HudFramework=$(if ($HudFramework) { 'yes' } else { 'no' })
 ReportUpload=never
+EvenPacing=$(if ($EvenPacing) { 'yes' } else { 'no' })
 $syncLogLine
 
 [Video]
