@@ -169,7 +169,10 @@ void TeleportLocomotionClass::Move_To(Coord to)
 	}
 	// A soldier ordered to jump while it is being set down on the map moves everything off the cell it jumps to first (0x71816F).
 	if (LinkedTo->IsBeingPlaced && LinkedTo->RTTI == RTTI_INFANTRY) {
+		// The soldier may stand on that cell itself, and is then moved off by an order that ends here again. That order clears nothing.
+		LinkedTo->IsBeingPlaced = false;
 		Map[to.As_Cell()].Incoming(COORD_NONE, true, true, false);
+		LinkedTo->IsBeingPlaced = true;
 	}
 	DestinationCoord = Choose_Destination(to);
 	if (AutoTest_Active()) {
