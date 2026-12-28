@@ -1,6 +1,7 @@
 ; Fills the skirmish lobby from 2 seats up to 16 on a map with few numbered starts. Add Computer adds a row past the map's starts, the list scrolls,
 ; and the screen says how many players start on open ground.
-; Expected: ui count #seats .seat reads 2, then 4, then 16; the start note appears once more play than the map has starts.
+; Expected: ui count #seats .seat reads 2, then 4, then 16; the start note appears once more play than the map has starts; the last eight
+; seats read Lilac, Light blue, Yellow, Emerald, Brown, Grey, Light grey and Dark blue, none of them a name of the first eight.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/skirmish-lobby-16.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (count|text)"
 ui waitfor backdrop
 ui wait 2000
@@ -84,5 +85,13 @@ ui click computer-done
 ui wait 800
 ui count #seats .seat
 ui text #startnote
+ui text #swatch8 .colour-name
+ui text #swatch9 .colour-name
+ui text #swatch10 .colour-name
+ui text #swatch11 .colour-name
+ui text #swatch12 .colour-name
+ui text #swatch13 .colour-name
+ui text #swatch14 .colour-name
+ui text #swatch15 .colour-name
 ui shot lobby16-16
 ui quit
