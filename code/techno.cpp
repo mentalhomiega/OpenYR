@@ -8899,6 +8899,12 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 {
 	int points = TClass->Cost_Of(House);
 
+	if (AutoTest_Active() && AutoTest_Loss_Logging()) {
+		TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
+		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
+			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
+	}
+
 	/*
 	**	Handle any trigger event associated with this object.
 	*/

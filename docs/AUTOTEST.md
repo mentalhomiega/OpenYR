@@ -479,6 +479,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `computerai [Classic\|Improved]` | sets how every computer player thinks on this copy, and writes the match's setting and each computer house's |
 | `aidefense` | writes, for each computer house, the shares of infantry, armor and air it expects of its enemies, and the base defenses it has planned and built, with those against aircraft |
 | `airteams <house>` | that computer house picks no team with a member that does not fly, so its army is aircraft |
+| `groundteams <house>` | that computer house picks no team with a member that flies |
+| `losslog <0\|1>` | `1` writes `AUTOTEST loss <house> <type> cost <n> at x,y by <house> <type> frame <n>` for each object that is destroyed, with the houses as their numbers. The attacker is the launcher when a spawned craft or missile did it, and `-1 -` without one. `0` stops the lines |
 | `matchoptions` | writes the match options the session holds: credits, unit count, tech level, game speed, bases, crates, short game, MCV redeploy, build off ally, allies allowed, superweapons, fog of war, bridge destruction and the engineer option |
 | `statics` | writes how many sounds that Play Sound Effect At started are still going |
 | `garrisons` | writes every structure that can be garrisoned |

@@ -10567,6 +10567,7 @@ static void Computerai_Step(StepType const & step)
 
 
 static std::vector<int> AirTeamHouses;		// The houses airteams steps named.
+static std::vector<int> GroundTeamHouses;	// The houses groundteams steps named.
 
 
 // airteams <house>: that computer house picks no team with a member that does not fly, so its army is aircraft.
@@ -10576,6 +10577,16 @@ static void Airteams_Step(StepType const & step)
 	if (house == NULL) return;
 	AirTeamHouses.push_back(house->HeapID);
 	DebugString("AUTOTEST airteams %s\n", house->Class->Name());
+}
+
+
+// groundteams <house>: that computer house picks no team with a member that flies.
+static void Groundteams_Step(StepType const & step)
+{
+	HouseClass const * house = Named_House(step.Argument);
+	if (house == NULL) return;
+	GroundTeamHouses.push_back(house->HeapID);
+	DebugString("AUTOTEST groundteams %s\n", house->Class->Name());
 }
 
 
@@ -10866,6 +10877,16 @@ static bool FireLogging = false;
 static void Firelog_Step(StepType const & step)
 {
 	FireLogging = step.Argument_Int() != 0;
+}
+
+
+// losslog <0|1>: 1 writes "AUTOTEST loss" for each object that is destroyed, with its house and what destroyed it; 0 stops.
+static bool LossLogging = false;
+
+
+static void Losslog_Step(StepType const & step)
+{
+	LossLogging = step.Argument_Int() != 0;
 }
 
 
@@ -13089,6 +13110,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"computerai", Computerai_Step},
 		{"aidefense", Aidefense_Step},
 		{"airteams", Airteams_Step},
+		{"groundteams", Groundteams_Step},
+		{"losslog", Losslog_Step},
 		{"matchoptions", Matchoptions_Step},
 		{"observer", Observer_Step},
 		{"replayskip", Replayskip_Step},
@@ -13292,15 +13315,24 @@ bool AutoTest_Desync_Continue(void)
 
 bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team)
 {
-	if (team == NULL || team->TaskForce == NULL || std::find(AirTeamHouses.begin(), AirTeamHouses.end(), house->HeapID) == AirTeamHouses.end()) {
+	auto named = [house](std::vector<int> const & houses) {return(std::find(houses.begin(), houses.end(), house->HeapID) != houses.end());};
+	bool const air_only = named(AirTeamHouses);
+	bool const ground_only = named(GroundTeamHouses);
+	if (team == NULL || team->TaskForce == NULL || (!air_only && !ground_only)) {
 		return(false);
 	}
 	for (int index = 0; index < team->TaskForce->ClassCount; index++) {
-		if (!team->TaskForce->Members[index].Class->Is_Flyer()) {
+		if (team->TaskForce->Members[index].Class->Is_Flyer() ? ground_only : air_only) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+bool AutoTest_Loss_Logging(void)
+{
+	return(LossLogging);
 }
 
 
