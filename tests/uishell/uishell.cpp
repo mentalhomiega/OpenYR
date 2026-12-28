@@ -6529,8 +6529,8 @@ class RecordingNetServiceClass : public UINetLobbyServiceClass
 		std::vector<std::string> Said;
 		std::vector<std::string> Kicked;
 		int Accepts = 0;
-		std::vector<int> Switches;
-		int Sliders = 0;
+		int OptionCalls = 0;
+		UIRoomOptions Options;
 
 		virtual void Read(UINetLobbyState & state) override
 		{
@@ -6543,6 +6543,11 @@ class RecordingNetServiceClass : public UINetLobbyServiceClass
 			state.Chat = Model.Chat;
 			state.Sides = Model.Sides;
 			state.Colors = Model.Colors;
+			state.Starts = Model.Starts;
+			state.Teams = Model.Teams;
+			state.HasTeams = Model.HasTeams;
+			state.Computers = Model.Computers;
+			state.CanAddComputer = Model.CanAddComputer;
 		}
 
 		virtual void Set_Handle(char const *) override {}
@@ -6550,8 +6555,10 @@ class RecordingNetServiceClass : public UINetLobbyServiceClass
 		virtual void Say(char const * text) override { Said.push_back(text); }
 		virtual void Set_Side(int) override {}
 		virtual void Set_Color(int, unsigned int) override {}
-		virtual void Set_Switch(UINetSwitch which, bool) override { Switches.push_back((int)which); }
-		virtual void Set_Slider(UINetSlider, int) override { Sliders++; }
+		virtual void Set_Options(UIRoomOptions const & options) override { OptionCalls++; Options = options; }
+		virtual void Set_Computers(std::vector<RoomComputerType> const & computers) override { Model.Computers = computers; }
+		virtual void Add_Computer(void) override { Model.Computers.push_back(Model.Computers.empty() ? RoomComputerType() : Model.Computers.back()); }
+		virtual void Remove_Computer(int seat) override { Model.Computers.erase(Model.Computers.begin() + seat); }
 		int ModePicks = 0;
 		int LastMode = -1;
 		int RowCalls = 0;
@@ -6580,7 +6587,6 @@ static UINetPlayerRow Net_Player(char const * name)
 	UINetPlayerRow row;
 	row.Name = name;
 	row.Color = "#ffd800";
-	row.House = "gdii.pcx";
 	row.Hint = "GDI";
 	return(row);
 }
@@ -7172,85 +7178,173 @@ void Test_Net_Browser_Screen(Rml::Context & context, CountingSystemInterfaceClas
 }
 
 
+// A data-if that is false sets display to none, which Element::IsVisible does not look at.
+static bool Is_Shown(Rml::Element * element)
+{
+	for (Rml::Element * at = element; at != nullptr; at = at->GetParentNode()) {
+		if (at->GetComputedValues().display() == Rml::Style::Display::None) {
+			return(false);
+		}
+	}
+	return(element != nullptr);
+}
+
+
+static UINetOption Room_Choice(char const * label, int value, char const * color = "")
+{
+	UINetOption option;
+	option.Label = label;
+	option.Value = value;
+	option.Color = color;
+	return(option);
+}
+
+
+// A room of a host and a guest on a map with four starts. The lists are what the services give.
+static void Fill_Net_Room(RecordingNetServiceClass & service, bool host)
+{
+	service.Model.Kind = host ? UI_NET_LOBBY_HOST : UI_NET_LOBBY_GUEST;
+	service.Model.Host = host;
+	service.Model.Players = {Net_Player("Host"), Net_Player("Guest")};
+	service.Model.Players[host ? 0 : 1].Own = true;
+	service.Model.Players[0].Kickable = false;
+	service.Model.Players[1].Kickable = host;
+	service.Model.Sides = {Room_Choice("GDI", 0), Room_Choice("Nod", 1)};
+	service.Model.Colors = {Room_Choice("Gold", 0, "#ffd800"), Room_Choice("Red", 1, "#ff1818"), Room_Choice("Blue", 2, "#2040ff")};
+	service.Model.Teams = UI_Room_Teams();
+	service.Model.Starts = {Room_Choice("Random", -1), Room_Choice("1", 0), Room_Choice("2", 1), Room_Choice("3", 2), Room_Choice("4", 3)};
+	service.Model.HasTeams = true;
+	service.Model.CanAddComputer = host;
+}
+
+
+static void Show_Again(UIViewClass & view, Rml::Context & context)
+{
+	view.Sync();
+	context.Update();
+	view.Placed();
+	context.Update();
+}
+
+
 void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	int problems = system.Problems;
 
 	RecordingNetServiceClass service;
-	service.Model.Kind = UI_NET_LOBBY_HOST;
-	service.Model.Host = true;
-	service.Model.Players.push_back(Net_Player("Host"));
-	service.Model.Players.push_back(Net_Player("Guest"));
-	UINetOption side;
-	side.Label = "GDI";
-	service.Model.Sides.push_back(side);
-	UINetOption color;
-	color.Label = "Gold";
-	color.Color = "#ffd800";
-	service.Model.Colors.push_back(color);
+	Fill_Net_Room(service, true);
 
 	UINetLobbyState state = service.Model;
 	state.Bases = true;
 	state.ShortGame = true;
+	state.Crates = false;
+	state.CreditsMax = 10000;
+	state.UnitCountMax = 10;
+	state.TechLevelMax = 10;
+	state.Defaults = state;
 
 	UINetLobbyPresenterClass presenter(service, state);
-	std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+	std::unique_ptr<UIViewClass> view = UI_Net_Room_View(presenter);
 
-	Check(Rml(*view).Prepare(context), "the setup prepares against the test context");
+	Check(Rml(*view).Prepare(context), "the room prepares against the test context");
 	view->Show(false);
-	view->Sync();
-	context.Update();
+	Show_Again(*view, context);
 	context.Render();
-	Check(system.Problems == problems, "the setup raises no RmlUi warning or error");
+	Check(system.Problems == problems, "the room raises no RmlUi warning or error");
 
 	Rml::ElementDocument * document = Rml(*view).Document();
 	Rml::Element * dialog = document->GetElementById("reveal");
-	Check(dialog != nullptr && dialog->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(640.0f, 391.0f), "the setup is the size its template comes to");
-
-	Rml::Element * players = document->GetElementById("players");
-	Check(players != nullptr && players->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(226.0f, 110.0f), "the player list is its template's rect");
-
-	Check(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(document->GetElementById("preview")) != nullptr, "the setup holds a surface for the map's picture");
-	Rml::Element * colour = document->GetElementById("color-pick");
+	Check(dialog != nullptr && dialog->GetBox().GetSize(Rml::BoxArea::Border) == Rml::Vector2f(780.0f, 472.0f), "the room is the size of the skirmish setup");
+	Check(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(document->GetElementById("preview")) != nullptr, "the room holds a surface for the map's picture");
+	Rml::Element * colour = document->GetElementById("swatch0");
 	Check(colour != nullptr && colour->GetInnerRML().find("Gold") != std::string::npos, "the color button names the player's color");
+	Check(Is_Shown(document->GetElementById("addcomputer")) && Is_Shown(document->GetElementById("go")) && !Is_Shown(document->GetElementById("accept")) && Is_Shown(document->GetElementById("chat")),
+		"the host has the buttons of a host and the chat");
 
 	Drive(presenter, "bases", 0);
-	Check(!presenter.State.Bases && !presenter.State.ShortGame, "clearing bases clears the short game with it");
+	Check(!service.Options.Bases && !service.Options.ShortGame && service.OptionCalls == 1, "clearing bases clears the short game with it");
+	Check(presenter.Room.Changes.size() == 2, "the changed options list what differs from the defaults");
 	Drive(presenter, "short", 1);
-	Check(presenter.State.Bases && presenter.State.ShortGame, "asking for a short game brings bases back");
+	Check(service.Options.Bases && service.Options.ShortGame && presenter.Room.Changes.empty(), "asking for a short game brings bases back");
+	Drive(presenter, "crates", 1);
+	Drive(presenter, "optiondefaults");
+	Check(!service.Options.Crates && presenter.Room.Changes.empty(), "Defaults takes a change back");
 
-	Drive(presenter, "computerai", 1);
-	Check(presenter.State.ComputerAI == 1, "the host picks the Improved Computer AI");
-	Drive(presenter, "computerai", 9);
-	Check(presenter.State.ComputerAI == 1, "a Computer AI past the last is held at the last");
-	Drive(presenter, "computerai", 0);
-
-	Drive(presenter, "kick");
-	Check(service.Kicked.empty(), "the kick button does nothing while nobody is picked");
-	Check(!presenter.State.CanKick && !presenter.State.KickTip.empty(), "and it is off, with a tip that says to pick a player first");
+	Check(!presenter.Room.CanRemove, "Remove is off with nobody picked and no computer player");
+	Drive(presenter, "remove");
+	Check(service.Kicked.empty(), "and does nothing");
+	Drive(presenter, "pick", 0);
+	Check(!presenter.Room.CanRemove && !presenter.Room.RemoveTip.empty(), "the host cannot remove themselves, and the tip says so");
 	Drive(presenter, "pick", 1);
-	Check(presenter.State.Players[1].Selected && presenter.State.CanKick, "a picked row is marked and turns the kick button on");
-	Drive(presenter, "kick");
-	Check(service.Kicked.size() == 1 && service.Kicked[0] == "Guest", "the kick button reports who was picked");
-	Check(!presenter.State.Players[1].Selected, "and lets them go again");
+	Check(presenter.Room.Rows[1].Selected && presenter.Room.CanRemove, "a picked player is marked and turns Remove on");
+	Drive(presenter, "remove");
+	Check(service.Kicked.size() == 1 && service.Kicked[0] == "Guest" && !presenter.Room.Rows[1].Selected, "Remove takes the picked player out and lets the pick go");
+
+	// The computer players.
+	Drive(presenter, "addcomputer");
+	Drive(presenter, "addcomputer");
+	Drive(presenter, "addcomputer");
+	presenter.Refresh();
+	Check(presenter.Room.Rows.size() == 5 && presenter.Room.Rows[2].Name == "Classic 1" && presenter.Room.Rows[4].Name == "Classic 3", "added computer players are numbered while they share an AI");
+	Drive(presenter, "computeropen", 3);
+	Show_Again(*view, context);
+	Check(Is_Shown(document->GetElementById("computer-window")) && context.GetFocusElement() == document->GetElementById("computer-ai"), "the status button opens the computer window, which takes the focus");
+	Rml::ElementFormControlSelect * ai = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("computer-ai"));
+	Check(ai != nullptr && ai->GetNumOptions() == 2, "the window offers two AIs");
+	ai->SetSelection(1);
+	presenter.Drain();
+	Check(service.Model.Computers[1].AI == ComputerAIType::IMPROVED && service.Model.Computers[0].AI == ComputerAIType::CLASSIC, "a pick in the window changes that computer player alone");
+	Check(presenter.Room.Rows[2].Name == "Classic 1" && presenter.Room.Rows[3].Name == "Improved" && presenter.Room.Rows[4].Name == "Classic 2", "a number follows only an AI that is there more than once");
+	Drive(presenter, "computerlevel", 2);
+	Check(service.Model.Computers[1].Seat.Level == 2 && presenter.Room.Rows[3].Level == "Hard", "the difficulty shows in the row");
+	Drive(presenter, "computercopy");
+	Check(service.Model.Computers[0].AI == ComputerAIType::IMPROVED && service.Model.Computers[2].Seat.Level == 2 && presenter.Room.Rows[2].Name == "Improved 1", "Copy To All gives every computer player the same AI and difficulty");
+	Drive(presenter, "cancel");
+	Show_Again(*view, context);
+	Check(!presenter.Room.Computer.Open && !presenter.Result.has_value() && context.GetFocusElement() == document->GetElementById("kind2"), "Escape closes the window, keeps the room and returns the focus");
+
+	Drive(presenter, "slotside", 2, "2");
+	Check(service.Model.Computers[0].Seat.Country == 1 && presenter.Room.Rows[2].SideName == "Nod", "the host sets a computer player's country");
+	Drive(presenter, "slotteam", 2, "2");
+	Drive(presenter, "slotstart", 2, "3");
+	Drive(presenter, "slotstart", 3, "3");
+	Check(service.Model.Computers[0].Seat.Team == 1 && service.Model.Computers[1].Seat.Start == 2 && service.Model.Computers[0].Seat.Start == ComputerSeatType::RANDOM, "a start one computer player takes is no longer another's");
+	Drive(presenter, "pickopen", 2);
+	Drive(presenter, "pickpreset", 1);
+	Drive(presenter, "pickok");
+	Check(service.Model.Computers[0].Seat.Color == 1 && presenter.Room.Rows[2].ColorName == "Red", "the picker gives a computer player a listed color");
+	Drive(presenter, "pickopen", 2);
+	Drive(presenter, "pickrandom");
+	Check(service.Model.Computers[0].Seat.Color == ComputerSeatType::RANDOM && presenter.Room.Rows[2].ColorName == "Random", "and Random leaves it to the game");
+
+	Drive(presenter, "pick", 2);
+	Drive(presenter, "remove");
+	presenter.Refresh();
+	Check(service.Model.Computers.size() == 2, "Remove takes the picked computer player out");
+	Drive(presenter, "optionsopen");
+	Show_Again(*view, context);
+	Check(Is_Shown(document->GetElementById("options-window")) && context.GetFocusElement() == document->GetElementById("options-done"), "Game Options opens the window with the focus on Done");
+	Drive(presenter, "ok");
+	Show_Again(*view, context);
+	Check(!presenter.Room.OptionsOpen && !presenter.Result.has_value() && context.GetFocusElement() == document->GetElementById("options-open"), "Enter closes it and starts no match");
 
 	Drive(presenter, "pick", 1);
 	Drive(presenter, "go");
 	presenter.Refresh();
-	Check(service.Starts == 1 && !presenter.Result.has_value() && presenter.State.Players[1].Selected, "a start the game refuses keeps the setup up with its pick");
+	Check(service.Starts == 1 && !presenter.Result.has_value() && presenter.Room.Rows[1].Selected, "a start the game refuses keeps the room up with its pick");
 	service.Startable = true;
 	Drive(presenter, "go");
-	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Choice == UI_NET_GO, "a start the game allows closes the setup with the go answer");
+	Check(presenter.Result.has_value() && *presenter.Result == UI_RESULT_ACCEPTED && presenter.Choice == UI_NET_GO, "a start the game allows closes the room with the go answer");
 
 	{
 		RecordingNetServiceClass room;
-		room.Model.Kind = UI_NET_LOBBY_HOST;
+		Fill_Net_Room(room, true);
 		UINetLobbyState hosting = room.Model;
 		UINetLobbyPresenterClass host(room, hosting);
-		Drive(host, "pickopen");
+		Drive(host, "pickopen", 0);
 		Drive(host, "cancel");
 		Check(!host.State.Picker.Open && !host.Result.has_value(), "Escape closes the picker and keeps the room open");
-		Drive(host, "pickopen");
+		Drive(host, "pickopen", 0);
 		Drive(host, "ok");
 		Check(!host.State.Picker.Open && !host.Result.has_value(), "Enter takes the picked color in a room");
 
@@ -7258,7 +7352,7 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 		host.State.Colors.resize(8);
 		host.State.Color = -1;
 		host.State.CustomColor = 0;
-		Drive(host, "pickopen");
+		Drive(host, "pickopen", 0);
 		Drive(host, "pickfield", 96, "0");
 		Drive(host, "pickok");
 		Check(host.State.Picker.Open && !host.State.Picker.Notice.empty() && host.State.Color == -1 && host.State.CustomColor == 0,
@@ -7278,15 +7372,50 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 }
 
 
-// A data-if that is false sets display to none, which Element::IsVisible does not look at.
-static bool Is_Shown(Rml::Element * element)
+// A guest sees the computer players and the options but changes neither.
+void Test_Net_Guest_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
-	for (Rml::Element * at = element; at != nullptr; at = at->GetParentNode()) {
-		if (at->GetComputedValues().display() == Rml::Style::Display::None) {
-			return(false);
-		}
-	}
-	return(element != nullptr);
+	int const problems = system.Problems;
+	RecordingNetServiceClass service;
+	Fill_Net_Room(service, false);
+	RoomComputerType computer;
+	computer.Seat.Level = 2;
+	service.Model.Computers = {computer};
+	UINetLobbyState state = service.Model;
+	state.Defaults.Crates = false;
+	UINetLobbyPresenterClass presenter(service, state);
+	std::unique_ptr<UIViewClass> view = UI_Net_Room_View(presenter);
+	Check(Rml(*view).Prepare(context), "the guest's room prepares against the test context");
+	view->Show(false);
+	Show_Again(*view, context);
+
+	Rml::ElementDocument * document = Rml(*view).Document();
+	Check(!Is_Shown(document->GetElementById("addcomputer")) && !Is_Shown(document->GetElementById("remove")) && !Is_Shown(document->GetElementById("pick")) && Is_Shown(document->GetElementById("accept")),
+		"a guest has none of the host's buttons");
+	Check(document->GetElementById("side0") != nullptr && document->GetElementById("side1") == nullptr && document->GetElementById("kind1") == nullptr, "only the guest's own row has boxes");
+	Check(presenter.Room.Rows[2].Name == "Classic" && presenter.Room.Rows[2].Level == "Hard", "the computer player's name and difficulty show");
+
+	Drive(presenter, "addcomputer");
+	Drive(presenter, "computeropen", 2);
+	Drive(presenter, "computerai", 1);
+	Drive(presenter, "computercopy");
+	Drive(presenter, "slotside", 2, "1");
+	Drive(presenter, "map");
+	Drive(presenter, "crates", 0);
+	Drive(presenter, "optiondefaults");
+	Check(!presenter.Room.Computer.Open && service.Model.Computers.size() == 1 && service.Model.Computers[0].AI == ComputerAIType::CLASSIC && service.Picked == 0 && service.OptionCalls == 0,
+		"a guest's attempt to change the computer players, the map or the options does nothing");
+
+	Drive(presenter, "optionsopen");
+	Show_Again(*view, context);
+	Rml::Element * crates = document->GetElementById("crates");
+	Check(Is_Shown(document->GetElementById("options-window")) && !Is_Shown(document->GetElementById("options-defaults")) && crates != nullptr && crates->HasAttribute("disabled") && crates->HasAttribute("checked"),
+		"a guest reads the options in the window, with every control off");
+	Check(presenter.Room.Changes.size() == 1 && presenter.Room.Changes[0].Label == "Crates" && presenter.Room.Changes[0].Value == "On", "and the changed options tell what the host set");
+
+	Check(system.Problems == problems, "the guest's room raises no RmlUi warning or error");
+	view->Release();
+	context.Update();
 }
 
 
@@ -7314,6 +7443,7 @@ void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfa
 			mode.Label = label;
 			state.Modes.push_back(mode);
 		}
+		state.HasModes = true;
 		state.Mode = 1;
 		UISettingRow check;
 		check.Kind = UISettingRowKind::SWITCH;
@@ -7330,7 +7460,7 @@ void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfa
 		UI_Setting_Rows_Refresh(state.LobbyRows, [](SettingCondition) { return(true); });
 
 		UINetLobbyPresenterClass presenter(service, state);
-		std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+		std::unique_ptr<UIViewClass> view = UI_Net_Room_View(presenter);
 		Check(Rml(*view).Prepare(context), "the declared lobby's setup prepares against the test context");
 		view->Show(false);
 		view->Sync();
@@ -7338,13 +7468,12 @@ void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfa
 		context.Render();
 		Check(system.Problems == problems, "the declared lobby's setup raises no RmlUi warning or error");
 
+		Drive(presenter, "optionsopen");
+		Show_Again(*view, context);
 		Rml::ElementDocument * document = Rml(*view).Document();
-		Rml::Element * mode = document->GetElementById("lobby-mode");
-		Check(mode != nullptr && mode->IsVisible(), "the mode drop-down is on the screen");
-		Check(document->GetElementById("lobby-options") != nullptr && document->GetElementById("lobby-optionchk-crates") != nullptr
-			&& document->GetElementById("lobby-optioncmb-credits") != nullptr, "the declared options are rows of the lobby frame");
-		Check(!Is_Shown(document->GetElementById("row-units")) && !Is_Shown(document->GetElementById("switch-bases"))
-			&& Is_Shown(document->GetElementById("row-aiplayers")), "the declared options take the place of the sliders and switches but the AI ones");
+		Check(Is_Shown(document->GetElementById("lobby-mode")), "the mode drop-down is on the screen");
+		Check(Is_Shown(document->GetElementById("lobby-optionchk-crates")) && Is_Shown(document->GetElementById("lobby-optioncmb-credits")), "the declared options are rows of the options window");
+		Check(document->GetElementById("units") == nullptr && document->GetElementById("bases") == nullptr, "and take the place of the stock ones");
 
 		Drive(presenter, "lobbymode", 2);
 		Drive(presenter, "lobbyoptioncmbcredits", 1);
@@ -7366,14 +7495,16 @@ void Test_Net_Setup_Declared_Lobby(Rml::Context & context, CountingSystemInterfa
 	plain.Model.Host = true;
 	UINetLobbyState state = plain.Model;
 	UINetLobbyPresenterClass presenter(plain, state);
-	std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+	std::unique_ptr<UIViewClass> view = UI_Net_Room_View(presenter);
 	Check(Rml(*view).Prepare(context), "the plain setup prepares");
 	view->Show(false);
 	view->Sync();
 	context.Update();
 	Rml::ElementDocument * document = Rml(*view).Document();
-	Check(Is_Shown(document->GetElementById("row-units")) && Is_Shown(document->GetElementById("switch-bases")) && !Is_Shown(document->GetElementById("lobby-mode")),
-		"without a declared lobby the setup keeps its sliders and switches and has no mode drop-down");
+	Drive(presenter, "optionsopen");
+	Show_Again(*view, context);
+	Check(Is_Shown(document->GetElementById("units")) && Is_Shown(document->GetElementById("bases")) && !Is_Shown(document->GetElementById("lobby-mode")),
+		"without a declared lobby the room keeps its own options and has no mode drop-down");
 	view->Release();
 	context.Update();
 }
@@ -7522,14 +7653,6 @@ void Test_List_Scrolling(Rml::Context & context, CountingSystemInterfaceClass & 
 
 static void Fill_Skirmish_Lists(UISkirmishState & state)
 {
-	char const * const kinds[UI_SKIRMISH_SLOT_KINDS] = {"Open", "Closed", "Easy AI", "Medium AI", "Hard AI"};
-	for (int index = 0; index < UI_SKIRMISH_SLOT_KINDS; index++) {
-		UISkirmishOption kind;
-		kind.Label = kinds[index];
-		kind.Value = index;
-		state.Kinds.push_back(kind);
-	}
-
 	UISkirmishOption random;
 	random.Label = "Random";
 	random.Value = -1;
@@ -7655,63 +7778,74 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 
 	Rml::ElementList everyone;
 	Rml::ElementList slots;
-	document->GetElementsByClassName(everyone, "slot");
+	document->GetElementById("seats")->GetElementsByClassName(everyone, "seat");
 	for (Rml::Element * row : everyone) {
-		if (row->IsVisible()) {
+		if (Is_Shown(row)) {
 			slots.push_back(row);
 		}
 	}
-	Check(slots.size() == 4, "the player list holds a row for each start position the map has");
-	if (slots.size() == 4) {
+	Check(slots.size() == 2, "the player list holds a row for each player and none for an open seat");
+	if (slots.size() == 2) {
 		auto visible = [](Rml::Element * row, char const * tag) {
 			Rml::ElementList found;
 			row->GetElementsByTagName(found, tag);
 			int count = 0;
 			for (Rml::Element * element : found) {
-				count += element->IsVisible() ? 1 : 0;
+				count += Is_Shown(element) ? 1 : 0;
 			}
 			return(count);
 		};
 		Check(visible(slots[0], "select") == 3 && visible(slots[0], "input") == 1 && visible(slots[0], "button") == 1, "the first row holds the person's name field, three drop-downs and a color button");
-		Check(visible(slots[1], "select") == 4 && visible(slots[1], "input") == 0 && visible(slots[1], "button") == 1, "a computer's row adds a drop-down for what plays it, and no drop-down for its color");
-		Check(slots[2]->IsClassSet("off") && !slots[1]->IsClassSet("off"), "a seat nobody plays is marked as off");
+		Check(visible(slots[1], "select") == 3 && visible(slots[1], "input") == 0 && visible(slots[1], "button") == 3, "a computer's row has the same boxes, its name and its status as buttons");
 	}
-
-	Check(document->GetElementById("kind1") != nullptr && document->GetElementById("side0") != nullptr && document->GetElementById("swatch3") != nullptr
-		&& document->GetElementById("start2") != nullptr && document->GetElementById("team1") != nullptr, "each row's drop-downs and color button carry an id of their field and row, so a script can open one");
-
-	Rml::Element * switches = document->GetElementById("switches");
-	Check(switches != nullptr && switches->GetBox().GetSize(Rml::BoxArea::Border).x == 484.0f, "the switch frame spans the player list");
-
-	Rml::Element * settings = document->GetElementById("settings");
-	Check(settings != nullptr && settings->GetBox().GetSize(Rml::BoxArea::Border).x == 254.0f, "the setting frame fills the right column");
-
+	Check(document->GetElementById("kind1") != nullptr && document->GetElementById("side0") != nullptr && document->GetElementById("swatch1") != nullptr
+		&& document->GetElementById("start0") != nullptr && document->GetElementById("team1") != nullptr, "each row's boxes carry an id of their field and row, so a script can open one");
+	Check(!Is_Shown(document->GetElementById("chat")) && !Is_Shown(document->GetElementById("go")) && Is_Shown(document->GetElementById("ok")), "a skirmish has no chat, and a Start button of its own");
 	Check(rmlui_dynamic_cast<UIRmlSurfaceElementClass *>(document->GetElementById("preview")) != nullptr, "the setup holds a surface for the map preview");
-	Rml::Element * caption = document->GetElementById("preview-caption");
-	Check(caption != nullptr && !caption->IsVisible(), "the map picture covers the preview caption");
 
 	// A drop-down's change reaches the presenter with its row and the chosen position.
-	Rml::ElementFormControlSelect * kind = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("kind2"));
 	Rml::ElementFormControlSelect * team = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("team1"));
-	Check(kind != nullptr && team != nullptr, "the drop-downs are select elements");
-	if (kind != nullptr && team != nullptr) {
-		kind->SetSelection(UI_SKIRMISH_SLOT_HARD);
+	Check(team != nullptr, "the drop-downs are select elements");
+	if (team != nullptr) {
 		team->SetSelection(3);
 		presenter.Drain();
-		Check(presenter.State.Slots[2].Kind == UI_SKIRMISH_SLOT_HARD && presenter.State.Slots[1].Team == 3, "choosing in a row's drop-down changes that row");
-		Choose_Slot(presenter, "slotkind", 2, UI_SKIRMISH_SLOT_OPEN);
+		Check(presenter.State.Slots[1].Team == 3, "choosing in a row's drop-down changes that row");
 		Choose_Slot(presenter, "slotteam", 1, 0);
 	}
 
-	// Seats and what they hold.
-	Choose_Slot(presenter, "slotkind", 2, UI_SKIRMISH_SLOT_HARD);
-	Check(presenter.State.Slots[2].Active && presenter.State.Computer_Count() == 2, "a computer taken into an open seat plays");
-	Choose_Slot(presenter, "slotkind", 2, UI_SKIRMISH_SLOT_CLOSED);
-	Check(!presenter.State.Slots[2].Active && presenter.State.Computer_Count() == 1, "a closed seat does not");
-	Choose_Slot(presenter, "slotkind", 0, UI_SKIRMISH_SLOT_HARD);
-	Check(presenter.State.Slots[0].Active && presenter.State.Computer_Count() == 1, "the person's row cannot be given to a computer");
-	Choose_Slot(presenter, "slotkind", 7, UI_SKIRMISH_SLOT_HARD);
-	Check(!presenter.State.Slots[7].Active && presenter.State.Slots[7].Kind == UI_SKIRMISH_SLOT_OPEN, "a row the map does not hold cannot be filled");
+	// The computer players come and go.
+	Check(presenter.Room.Rows[1].Name == "Classic" && presenter.Room.Rows[1].Level == "Medium", "a computer player is named after its AI");
+	Drive(presenter, "computeropen", 1);
+	Drive(presenter, "computerlevel", 2);
+	Drive(presenter, "computerai", 1);
+	Drive(presenter, "computerdone");
+	Drive(presenter, "addcomputer");
+	Check(presenter.State.Computer_Count() == 2 && presenter.State.Slots[2].Kind == UI_SKIRMISH_SLOT_HARD && presenter.Room.Rows[2].Name == "Improved 2", "an added computer player takes the AI and difficulty of the last");
+	Drive(presenter, "computeropen", 2);
+	Drive(presenter, "computerai", 0);
+	Drive(presenter, "computerlevel", 0);
+	Check(presenter.Room.Rows[1].Name == "Improved" && presenter.Room.Rows[2].Name == "Classic", "two AIs need no numbers");
+	Drive(presenter, "computercopy");
+	Check(presenter.State.Slots[1].AI == 0 && presenter.State.Slots[1].Kind == UI_SKIRMISH_SLOT_EASY, "Copy To All reaches every computer player");
+	Drive(presenter, "cancel");
+	Check(!presenter.Room.Computer.Open && !presenter.Result.has_value(), "Escape closes the window and not the lobby");
+	for (int added = 0; added < UI_SKIRMISH_MAX_SLOTS; added++) {
+		Drive(presenter, "addcomputer");
+	}
+	Check(presenter.State.Computer_Count() == UI_SKIRMISH_MAX_SLOTS - 1 && !presenter.Room.CanAdd, "computer players past the map's starts are added up to sixteen players");
+	view->Sync();
+	context.Update();
+	Check(system.Problems == problems, "sixteen rows raise no RmlUi warning or error");
+	Drive(presenter, "pick", 1);
+	Drive(presenter, "computerai", 1);
+	Drive(presenter, "remove");
+	Check(presenter.State.Computer_Count() == UI_SKIRMISH_MAX_SLOTS - 2 && presenter.State.Rows == UI_SKIRMISH_MAX_SLOTS - 1, "Remove takes the picked one out and the seat past the starts with it");
+	while (presenter.State.Computer_Count() > 1) {
+		Drive(presenter, "remove");
+	}
+	Check(presenter.State.Rows == 4, "and the list ends at the map's starts again");
+	presenter.State.Slots[1].Kind = UI_SKIRMISH_SLOT_MEDIUM;
+	Drive(presenter, "pick", 0);
 
 	// Escape and Enter act on an open picker, not on the lobby.
 	Drive(presenter, "pickopen", 0);
@@ -7736,38 +7870,20 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 
 	// A setting the code changes shows on its check box at the next Sync, as the other settings do.
 	{
-		auto checked = [&](char const * label) {
-			Rml::ElementList labels;
-			document->GetElementsByClassName(labels, "check");
-			for (Rml::Element * check : labels) {
-				if (check->GetInnerRML().find(label) != std::string::npos) {
-					Rml::ElementList inputs;
-					check->GetElementsByTagName(inputs, "input");
-					return(!inputs.empty() && inputs[0]->HasAttribute("checked"));
-				}
-			}
-			return(false);
-		};
 		bool const superweapons = presenter.State.SuperWeapons;
-		Drive(presenter, "computerai", 1);
-		Check(presenter.State.ComputerAI == 1, "the skirmish lobby picks the Improved Computer AI");
-		Drive(presenter, "computerai", 0);
-
-		bool const buildoffally = presenter.State.BuildOffAlly;
-		presenter.State.SuperWeapons = !superweapons;
-		presenter.State.BuildOffAlly = !buildoffally;
-		view->Sync();
-		context.Update();
-		Check(checked("Superweapons") == !superweapons, "the Superweapons check box follows a change made in code");
-		Check(checked("Build Off Ally") == !buildoffally, "the Build Off Ally check box follows a change made in code");
-		presenter.State.SuperWeapons = superweapons;
-		presenter.State.BuildOffAlly = buildoffally;
-		view->Sync();
-		context.Update();
+		Drive(presenter, "superweapons", superweapons ? 0 : 1);
+		Drive(presenter, "optionsopen");
+		Show_Again(*view, context);
+		Rml::Element * check = document->GetElementById("superweapons");
+		Check(check != nullptr && check->HasAttribute("checked") == !superweapons, "the Superweapons check box shows the option");
+		Check(std::any_of(presenter.Room.Changes.begin(), presenter.Room.Changes.end(), [](UIRoomChange const & change) { return(change.Label == "Superweapons"); }), "and the changed options list it");
+		Drive(presenter, "superweapons", superweapons ? 1 : 0);
+		Drive(presenter, "optionsdone");
+		Show_Again(*view, context);
 	}
 
 	// Numbered starts are the same, and Random may repeat.
-	Choose_Slot(presenter, "slotkind", 2, UI_SKIRMISH_SLOT_EASY);
+	Drive(presenter, "addcomputer");
 	Choose_Slot(presenter, "slotstart", 0, 3);
 	Choose_Slot(presenter, "slotstart", 1, 4);
 	Choose_Slot(presenter, "slotstart", 1, 3);
@@ -7787,7 +7903,7 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	// What the settings file keeps.
 	UISkirmishState reread = presenter.State;
 	std::string const kept = UI_Skirmish_Slot_Text(reread, 1);
-	Check(kept.rfind("3,12,", 0) == 0 && kept.size() > 5 && kept.compare(kept.size() - 4, 4, ",2,0") == 0, "a row's text holds its kind, its country's value, its color, its start, its team and its free color");
+	Check(kept.rfind("3,12,", 0) == 0 && kept.size() > 5 && kept.compare(kept.size() - 6, 6, ",2,0,0") == 0, "a row's text holds its kind, its country's value, its color, its start, its team, its free color and its AI");
 	reread.Slots[1].Custom = Player_Color_Pack(HSVClass(10, 200, 200));
 	std::string const freed = UI_Skirmish_Slot_Text(reread, 1);
 	reread.Slots[1] = UISkirmishSlot();
@@ -7798,6 +7914,9 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Check(UI_Skirmish_Slot_Text(reread, 1) == kept, "a row's text reads back as it was written");
 	UI_Skirmish_Slot_Parse(reread, 1, "4,99,1,9,3");
 	Check(reread.Slots[1].Kind == UI_SKIRMISH_SLOT_HARD && reread.Slots[1].Side == 0 && reread.Slots[1].Start == 0, "a country or start the lists no longer hold reads back as Random");
+	reread.ComputerAI = 1;
+	UI_Skirmish_Slot_Parse(reread, 1, "4,12,1,0,3,0");
+	Check(reread.Slots[1].AI == 1, "text of before each computer player had its AI takes the one the lobby had");
 	UI_Skirmish_Slot_Parse(reread, 1, "garbage");
 	Check(reread.Slots[1].Kind == UI_SKIRMISH_SLOT_HARD, "text that is not a row's leaves the row alone");
 
@@ -7809,7 +7928,6 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Check(presenter.State.Slots[1].Start <= 2 && !presenter.State.Slots[2].Active, "a start the new map lacks becomes Random and rows past the new count do not play");
 
 	// A game with computer players needs one who is not an ally of everyone.
-	Choose_Slot(presenter, "slotkind", 1, UI_SKIRMISH_SLOT_MEDIUM);
 	Choose_Slot(presenter, "slotteam", 0, 1);
 	Choose_Slot(presenter, "slotteam", 1, 1);
 	Drive(presenter, "ok");
@@ -7991,12 +8109,12 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 	}
 
 	Rml::ElementList everyone;
-	document->GetElementsByClassName(everyone, "slot");
+	document->GetElementById("seats")->GetElementsByClassName(everyone, "seat");
 	float bottom = -1.0f;
 	int shown = 0;
 	bool stacked = true;
 	for (Rml::Element * row : everyone) {
-		if (!row->IsVisible()) {
+		if (!Is_Shown(row)) {
 			continue;
 		}
 
@@ -8007,11 +8125,20 @@ static void Check_Skirmish_Layout(Rml::Context & context, CountingSystemInterfac
 	}
 	Check(stacked && shown == DEFAULT_START_WAYPOINTS, (name + " stacks the eight rows without overlap").c_str());
 
-	Rml::Element * switches = document->GetElementById("switches");
-	Rml::Element * players = document->GetElementById("players");
-	Check(switches != nullptr && players != nullptr
-		&& switches->GetAbsoluteOffset(Rml::BoxArea::Border).y >= players->GetAbsoluteOffset(Rml::BoxArea::Border).y + players->GetBox().GetSize(Rml::BoxArea::Border).y,
-		(name + " puts the switches under the player list").c_str());
+	for (char const * window : {"optionsopen", "computeropen"}) {
+		Drive(presenter, window, 1);
+		Show_Again(*view, context);
+		Rml::Element * const box = document->GetElementById(std::string(window) == "optionsopen" ? "options-window" : "computer-window");
+		Rml::Vector2f const low = reveal->GetAbsoluteOffset(Rml::BoxArea::Border);
+		std::vector<std::string> outside;
+		Collect_Outside(box->GetParentNode(), low, low + reveal->GetBox().GetSize(Rml::BoxArea::Border), outside);
+		for (std::string const & lost : outside) {
+			std::printf("  outside the panel: %s\n", lost.c_str());
+		}
+		Check(Is_Shown(box) && outside.empty(), (name + " keeps the open window inside the panel").c_str());
+		Drive(presenter, "cancel");
+	}
+	Check(system.Problems == problems, (name + " opens the windows without an RmlUi warning or error").c_str());
 
 	view->Release();
 	context.Update();
@@ -8221,7 +8348,7 @@ void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & sy
 void Test_Skirmish_Layouts(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	Check_Skirmish_Layout(context, system, "classic", 800, 600, Rml::Vector2f(780.0f, 472.0f));
-	Check_Skirmish_Layout(context, system, "modern", 1280, 720, Rml::Vector2f(1040.0f, 640.0f));
+	Check_Skirmish_Layout(context, system, "modern", 1280, 720, Rml::Vector2f(1200.0f, 672.0f));
 }
 
 
@@ -8382,9 +8509,8 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 
 	Rml::ElementDocument * document = Rml(*view).Document();
 	Rml::Element * first_button = document->GetElementById("swatch0");
-	Rml::Element * open_button = document->GetElementById("swatch2");
 	Check(first_button != nullptr && first_button->GetInnerRML().find("Safe blue") != std::string::npos, "a free color's button shows the name of its preset");
-	Check(open_button != nullptr && open_button->HasAttribute("disabled") && !document->GetElementById("swatch1")->HasAttribute("disabled"), "a seat nobody plays has its color button disabled, and a seat that plays does not");
+	Check(document->GetElementById("swatch1") != nullptr && !document->GetElementById("swatch1")->HasAttribute("disabled"), "a computer player's color button is on");
 
 	Drive(presenter, "pickopen", 1);
 	view->Sync();
@@ -9070,6 +9196,7 @@ void Test_Documents(void)
 		Test_Skirmish_Presets();
 		Test_Net_Browser_Screen(*context, system);
 		Test_Net_Setup_Screen(*context, system);
+		Test_Net_Guest_Screen(*context, system);
 		Test_Net_Setup_Declared_Lobby(*context, system);
 		Test_Version_Screen(*context, system);
 		Test_Credits_Screen(*context, system);
@@ -10262,14 +10389,14 @@ void Test_Shell(void)
 
 		UINetLobbyState state = service.Model;
 		UINetLobbyPresenterClass presenter(service, state);
-		std::unique_ptr<UIViewClass> view = UI_Net_Setup_View(presenter);
+		std::unique_ptr<UIViewClass> view = UI_Net_Room_View(presenter);
 		Check(shell.Show_Modeless(*view), "the lobby shows");
 		shell.Tick();
 
 		Rml::Element * tip = Rml(*view).Document()->GetElementById("tip");
 		Rml::ElementList cells;
-		Rml(*view).Document()->GetElementsByClassName(cells, "cell-house");
-		Check(tip != nullptr && !cells.empty(), "the lobby carries a tip and a country cell");
+		Rml(*view).Document()->GetElementsByClassName(cells, "name");
+		Check(tip != nullptr && !cells.empty(), "the lobby carries a tip and a name cell");
 
 		if (tip != nullptr && !cells.empty()) {
 			Check(!tip->IsClassSet("up"), "no tip shows before the pointer rests anywhere");
@@ -10278,7 +10405,7 @@ void Test_Shell(void)
 			host.Now = 10000;
 			Move(shell, Element_Point(host, cells[0]));
 			shell.Tick();
-			Check(tip->GetInnerRML() == "GDI", "the tip reads the country the cell names");
+			Check(tip->GetInnerRML() == "Host", "the tip reads the whole name");
 			Check(!tip->IsClassSet("up"), "the tip waits while the pointer has only just arrived");
 
 			host.Now += 999;
@@ -10293,7 +10420,7 @@ void Test_Shell(void)
 			cells[0]->SetAttribute("tip", Rml::String("a<b>x & \"co\""));
 			shell.Tick();
 			Check(tip->GetInnerRML() == "a&lt;b&gt;x &amp; &quot;co&quot;", "a tip shows the signs of markup as they are written");
-			cells[0]->SetAttribute("tip", Rml::String("GDI"));
+			cells[0]->SetAttribute("tip", Rml::String("Host"));
 			shell.Tick();
 
 			Rml::Vector2f at = tip->GetAbsoluteOffset(Rml::BoxArea::Border);
@@ -10325,7 +10452,7 @@ void Test_Shell(void)
 			shell.Tick();
 			host.Now += 1001;
 			shell.Tick();
-			Check(tip->IsClassSet("up"), "the tip comes back over the country cell");
+			Check(tip->IsClassSet("up"), "the tip comes back over the name cell");
 
 			cells[0]->GetParentNode()->RemoveChild(cells[0]).reset();
 			shell.Tick();

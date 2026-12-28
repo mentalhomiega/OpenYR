@@ -1688,6 +1688,28 @@ void Test_Spawn(void)
 	Check(Has(lobby_ini, "[LobbyChoice]\nMode=Unholy Alliance\nchkCrates=1\ncmbCredits=2\n"), "spawn: the lobby's choice is written as [LobbyChoice]");
 	Check(!Has(ini, "LobbyChoice"), "spawn: no lobby, no [LobbyChoice]");
 
+	// The computer players' own choices: a random person avoids their colors and starts, and the launch file seats them after the people.
+	ComputerSeatType first;
+	first.Level = 2;
+	first.Country = 1;
+	first.Color = 1;
+	first.Team = 1;
+	first.Start = 0;
+	ComputerSeatType second;
+	second.Level = 0;
+	std::map<std::string, std::string> const seating = {{CNCNET_OPTION_COMPUTER_SEATS, Computer_Seats_Text({first, second})}, {CNCNET_OPTION_AI_PLAYERS, "2"}};
+	CnCNetMatchType const mixed = CnCNet_Settle_Match({host, guest}, {0, 1, 2}, 8, {0, 1, 2, 3}, "127.0.0.1", 50000, random, {}, CnCNet_Computer_Seats(seating));
+	Check(mixed.Seats[1].Color != 1 && mixed.Seats[0].Start != 0, "spawn: nobody draws the color or the start a computer player has");
+	CnCNetLobbyLaunchType computers;
+	computers.Computers = {first, second};
+	teams.Seats[0].Team = 0;
+	std::string const mixed_ini = CnCNet_Spawn_Ini(teams, seating, "Guest", 40000, rules, true, computers);
+	Check(Has(mixed_ini, "ComputerAINames=yes\n"), "spawn: the launch file names the computer players after their AI");
+	Check(Has(mixed_ini, "[HouseCountries]\nMulti3=1\n") && Has(mixed_ini, "[HouseColors]\nMulti3=1\n") && Has(mixed_ini, "[HouseHandicaps]\nMulti3=0\nMulti4=2\n"),
+		"spawn: a computer player's country, color and level are written at its place");
+	Check(Has(mixed_ini, "[Multi2_Alliances]\nHouseAllyOne=2\n") && Has(mixed_ini, "[Multi3_Alliances]\nHouseAllyOne=1\n") && !Has(mixed_ini, "[Multi1_Alliances]"),
+		"spawn: a person and a computer player of one team are allied");
+
 	std::map<std::string, std::string> chosen = options;
 	chosen["FrameSendRate"] = "6";
 	chosen["MaxAhead"] = "40";

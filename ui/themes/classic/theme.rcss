@@ -878,12 +878,6 @@ body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whispe
 	width: 120dp;
 }
 
-/* The Skirmish setup panel starts below the title art. Its stock place covered the lower part of the logo. */
-body[data-model="skirmish"] #reveal
-{
-	margin-top: -190dp;
-}
-
 /* The Settings screen (opened from the classic options page's More settings button) keeps its column of tabs at the
    left, in the classic purple, as the modern style shows it. */
 #tabs
@@ -945,47 +939,4 @@ body[data-model="skirmish"] #reveal
 {
 	color: #ffffff;
 	border-color: #d29bff;
-}
-
-/* The skirmish player's name box takes the drop-downs' font, so a row reads as one size. */
-body.lobby .cell > .handle
-{
-	font-family: dlgsys;
-	font-size: 16dp;
-}
-
-/* The classic skirmish lobby has no title row, so the preset bar takes its own row above the options. */
-body.lobby #presetbar
-{
-	position: static;
-	margin-top: 4dp;
-}
-
-/* The classic skirmish lobby keeps its eight seats; more players come with the modern menus. Of the seat bar only the Computer AI
-   drop-down shows, in the strip under the sliders. */
-body[data-model="skirmish"] #seatbar
-{
-	position: absolute;
-	left: 498dp;
-	top: 395dp;
-	width: 254dp;
-	height: 22dp;
-	margin: 0;
-}
-
-body[data-model="skirmish"] .seatbutton, body[data-model="skirmish"] #startnote
-{
-	display: none;
-}
-
-body[data-model="skirmish"] #cap-computerai
-{
-	flex: 1;
-	margin: 0;
-}
-
-body[data-model="skirmish"] #computerai
-{
-	width: 154dp;
-	height: 20dp;
 }

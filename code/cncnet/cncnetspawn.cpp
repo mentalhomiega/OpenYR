@@ -13,6 +13,7 @@
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnettext.h"
 #include "cncnet/spawnkeys.h"
+#include "diff.hh"
 #include "objectkeyrules.h"
 #include "playercolor.h"
 #include "strutil.h"
@@ -93,7 +94,7 @@ int Spawn_Side(CnCNetMatchSeatType const & seat)
 
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
 	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
-	std::vector<int> const & side_weights)
+	std::vector<int> const & side_weights, ComputerSeatListType const & computers)
 {
 	int const weight_total = side_weights.size() == sides.size() ? ObjectKeyRules::Weight_Total(side_weights) : 0;
 	CnCNetMatchType match;
@@ -107,6 +108,10 @@ CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & pl
 	for (CnCNetRoomPlayerType const & player : players) {
 		if (player.Color >= 0) taken_colors.insert(player.Color);
 		if (player.Start >= 0) taken_starts.insert(player.Start);
+	}
+	for (ComputerSeatType const & computer : computers) {
+		if (computer.Color >= 0) taken_colors.insert(computer.Color);
+		if (computer.Start >= 0) taken_starts.insert(computer.Start);
 	}
 
 	for (CnCNetRoomPlayerType const & player : players) {
@@ -379,8 +384,7 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	}
 	if (!lobby.Computers.empty()) {
 		Put_Setting(ini, "AIPlayers", std::to_string(lobby.Computers.size()));
-		// A computer player is named after its level, as in a LAN game.
-		Put_Setting(ini, "DifficultyBasedAINames", "yes");
+		Put_Setting(ini, "ComputerAINames", "yes");
 	}
 
 	int other = 0;
@@ -416,7 +420,7 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 		line("Multi" + std::to_string(index + 1), std::to_string(sorted[index]->Start));
 	}
 
-	// The computer players take the seats after the people, as the CnCNet client writes a co-op map's.
+	// The computer players take the seats after the people, as in the files the CnCNet client writes.
 	for (std::size_t index = 0; index < lobby.Computers.size(); ++index) {
 		line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(lobby.Computers[index].Start));
 	}
@@ -429,9 +433,11 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 			line("Multi" + std::to_string(sorted.size() + index + 1), std::to_string(get(lobby.Computers[index])));
 		}
 	};
-	computer_section("HouseCountries", [](LobbyEnemyType const & seat) { return(seat.Side); });
-	computer_section("HouseColors", [](LobbyEnemyType const & seat) { return(seat.Color); });
-	computer_section("HouseHandicaps", [&lobby](LobbyEnemyType const &) { return(lobby.ComputerHandicap); });
+	computer_section("HouseCountries", [](ComputerSeatType const & seat) { return(seat.Country); });
+	computer_section("HouseColors", [](ComputerSeatType const & seat) { return(seat.Color); });
+	computer_section("HouseHandicaps", [](ComputerSeatType const & seat) {
+		return(seat.Level == ComputerSeatType::LEVEL_OF_MATCH ? -1 : Opposite_Difficulty(seat.Level));
+	});
 	if (computer_ai != ComputerAIChoiceType(computer_ai.All)) {
 		ini += "\n[HouseComputerAI]\n";
 		for (std::size_t seat = 0; seat + sorted.size() < computer_ai.Seats.size(); ++seat) {
@@ -441,14 +447,21 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 		}
 	}
 
-	for (std::size_t index = 0; index < sorted.size(); ++index) {
-		if (sorted[index]->Team < 0) {
+	std::vector<int> teams;
+	for (CnCNetMatchSeatType const * seat : sorted) {
+		teams.push_back(seat->Team);
+	}
+	for (ComputerSeatType const & seat : lobby.Computers) {
+		teams.push_back(seat.Team);
+	}
+	for (std::size_t index = 0; index < teams.size(); ++index) {
+		if (teams[index] < 0) {
 			continue;
 		}
 		int ally = 0;
 		std::string section;
-		for (std::size_t friend_index = 0; friend_index < sorted.size() && ally < static_cast<int>(std::size(SPAWN_ALLY_KEYS)); ++friend_index) {
-			if (friend_index != index && sorted[friend_index]->Team == sorted[index]->Team) {
+		for (std::size_t friend_index = 0; friend_index < teams.size() && ally < static_cast<int>(std::size(SPAWN_ALLY_KEYS)); ++friend_index) {
+			if (friend_index != index && teams[friend_index] == teams[index]) {
 				section += std::string(SPAWN_ALLY_KEYS[ally++]) + "=" + std::to_string(friend_index) + "\n";
 			}
 		}

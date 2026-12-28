@@ -33,6 +33,8 @@
 	btn-focus-inner: 577px 27px 36px 36px;
 	btn-stripe: 734px 0px 22px 90px;
 	btn-stripe-inner: 742px 27px 6px 36px;
+	window: 758px 0px 180px 180px;
+	window-inner: 818px 60px 60px 60px;
 }
 
 body
@@ -47,7 +49,7 @@ body
 }
 
 /* Panels: the cut-corner frame in place of the border and the fill. */
-body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper,
+body.titlemenu #wallpaper, body.room #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper,
 body.waitbox #wallpaper, body.cncnet #wallpaper, body.netlobby #wallpaper, #wallpaper, #profile, #update
 {
 	border: 0dp #00000000;
@@ -63,8 +65,7 @@ body.waitbox #wallpaper, body.cncnet #wallpaper, body.netlobby #wallpaper, #wall
 }
 
 /* The boxes inside a panel: a quieter frame of the same shape. */
-body.lobby #players, body.lobby #switches, body.lobby #settings, body.lobby #lobby-options, body.lobby #lobby-mode-frame,
-body.netgame #lobby-options, body.netgame #settings, body.netgame #switches, body.missionbrowser #briefing, body.page-mods #about
+body.missionbrowser #briefing, body.page-mods #about
 {
 	border-radius: 0dp;
 	background-color: transparent;
@@ -73,8 +74,8 @@ body.netgame #lobby-options, body.netgame #settings, body.netgame #switches, bod
 }
 
 /* Headings: tracked capitals in the caption colour over the rule. */
-body.titlemenu #title, body.lobby #title, body.dlg #title, body.missionbrowser #list-caption, body.page-mods #title,
-body.cncnet #title, body.page-settings .section, body.page-settings #side-title, body.lobby #headings > .caption,
+body.titlemenu #title, body.dlg #title, body.missionbrowser #list-caption, body.page-mods #title,
+body.cncnet #title, body.page-settings .section, body.page-settings #side-title,
 body.dlg-scenario .heading, body[data-model="cncnetlobby"] #title, body.netlobby #title, body.netlobby #cap-chat, body.netlobby #cap-games, body.netlobby #cap-players, body.dlg #heads > span
 {
 	font-size: 12dp;
@@ -86,8 +87,7 @@ body.dlg-scenario .heading, body[data-model="cncnetlobby"] #title, body.netlobby
 
 /* Buttons: the small cut-corner frame. Its colour and fill change with the state, and the confirming button has a
    bright fill and a solid bar at its left. */
-button, button.wide, button.tall, button.big, button.mid, body.titlemenu #content > button, #tabs button.tab,
-body.netgame #kick, body.netgame #kick:active
+button, button.wide, button.tall, button.big, button.mid, body.titlemenu #content > button, #tabs button.tab
 {
 	border-color: transparent;
 	border-radius: 0dp;
@@ -95,8 +95,7 @@ body.netgame #kick, body.netgame #kick:active
 	image-color: var(--t-edge);
 }
 
-button:hover, button.wide:hover, button.tall:hover, button.big:hover, button.mid:hover, #tabs button.tab:hover,
-body.netgame #kick:hover
+button:hover, button.wide:hover, button.tall:hover, button.big:hover, button.mid:hover, #tabs button.tab:hover
 {
 	border-color: transparent;
 	decorator: ninepatch(btn, btn-inner);
@@ -113,7 +112,7 @@ button:active, button.wide:active, button.tall:active, button.big:active, button
 button.disabled, button:disabled, button.wide.disabled, button.wide:disabled, button.tall.disabled, button.tall:disabled,
 button.disabled:active, button:disabled:active, button.wide.disabled:active, button.wide:disabled:active,
 button.tall.disabled:active, button.tall:disabled:active, button.big.disabled, button.big:disabled, button.mid.disabled,
-button.mid:disabled, body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #kick.disabled:hover
+button.mid:disabled
 {
 	border-color: transparent;
 	decorator: ninepatch(btn-on, btn-on-inner);
@@ -206,33 +205,42 @@ body.titlemenu.keys #content > button:focus
 	image-color: var(--t-accent-strong);
 }
 
-/* The color stripe of a lobby's color button: the inside of the button's frame, up to where the cut corner ends. */
-body.lobby .colour-button .stripe, body.netgame #color-pick .stripe
+/* The color stripe of a room's color button: a bar whose lower left corner is cut. */
+body.room .colour-button .stripe
 {
-	display: block;
-	position: absolute;
-	left: 0;
-	top: 0;
-	bottom: 0;
-	width: 7.333dp;
 	decorator: ninepatch(btn-stripe, btn-stripe-inner);
 }
 
+/* The windows over the room stand in the panel's frame with a solid fill, so the room behind does not show through. */
+body.room #computer-window, body.room #options-window, body.room #force-panel
+{
+	border: 0dp #00000000;
+	background-color: transparent;
+	decorator: ninepatch(window, window-inner);
+	image-color: var(--t-edge);
+}
+
+/* A name in the list is text, whatever its state. */
+body.room .seat button.name, body.room .seat button.name:hover, body.room .seat button.name:active
+{
+	decorator: none;
+}
+
 /* Square corners on the small parts. */
-input[type='checkbox'], input[type='range'] sliderbar, scrollbarvertical sliderbar, body.lobby .chip
+input[type='checkbox'], input[type='range'] sliderbar, scrollbarvertical sliderbar
 {
 	border-radius: 0dp;
 }
 
-/* The colour picker's panel is a cut-corner panel like the dialogs, over a dark fill so the lobby behind does not show through. */
+/* The colour picker's panel is a cut-corner panel like the dialogs, with a solid fill so the lobby behind does not show through. */
 body #picker-panel
 {
 	padding: 18dp;
 	width: 560dp;
 	margin: -219dp 0 0 -280dp;
 	border: 0dp #00000000;
-	background-color: var(--t-ink);
-	decorator: ninepatch(panel, panel-inner);
+	background-color: transparent;
+	decorator: ninepatch(window, window-inner);
 	image-color: var(--t-edge);
 }
 

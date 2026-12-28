@@ -49,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI",
+	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI", "ComputerAINames",
 };
 
 
@@ -688,6 +688,7 @@ void SpawnerConfigClass::Read_INI(INIClass const & ini)
 	QuickMatch = Spawn_Bool(ini, SETTINGS, "QuickMatch", QuickMatch);
 	SkipScoreScreen = Spawn_Bool(ini, SETTINGS, "SkipScoreScreen", SkipScoreScreen);
 	AINamesByDifficulty = Spawn_Bool(ini, SETTINGS, "DifficultyBasedAINames", AINamesByDifficulty);
+	ComputerAINames = Spawn_Bool(ini, SETTINGS, "ComputerAINames", ComputerAINames);
 	CoachMode = Spawn_Bool(ini, SETTINGS, "CoachMode", CoachMode);
 	AutoSurrender = Spawn_Bool(ini, SETTINGS, "AutoSurrender", AutoSurrender);
 	AttackNeutralUnits = Spawn_Bool(ini, SETTINGS, "AttackNeutralUnits", AttackNeutralUnits);
@@ -802,6 +803,9 @@ std::string SpawnerConfigClass::Write_INI(void) const
 	out << "ScrapMetal=" << Yes_No(ScrapMetal) << "\n";
 	out << "ParallelPaths=" << Yes_No(ParallelPaths) << "\n";
 	out << "DifficultyBasedAINames=" << Yes_No(AINamesByDifficulty) << "\n";
+	if (ComputerAINames) {
+		out << "ComputerAINames=" << Yes_No(ComputerAINames) << "\n";
+	}
 	for (auto const & entry : UnreadSettings) {
 		out << entry.first << "=" << entry.second << "\n";
 	}

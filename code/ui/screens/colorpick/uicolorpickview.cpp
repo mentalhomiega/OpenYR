@@ -40,6 +40,30 @@ bool UI_Register_Color_Structs(Rml::DataModelConstructor & model)
 }
 
 
+bool UI_Bind_Color_Picker(Rml::DataModelConstructor & model, UIColorPickState & picker, std::vector<char const *> & names)
+{
+	bool good = UI_Register_Color_Structs(model)
+		&& model.RegisterArray<std::vector<UIColorPresetOption>>()
+		&& model.RegisterArray<std::vector<UIColorRampStep>>();
+	auto bind = [&](char const * name, auto * value) {
+		names.push_back(name);
+		good = good && model.Bind(name, value);
+	};
+	bind("pickopen", &picker.Open);
+	bind("pickswatch", &picker.Swatch);
+	bind("picknotice", &picker.Notice);
+	bind("pickvalue", &picker.Value);
+	bind("pickstyle", &picker.MarkerStyle);
+	bind("pickpresets", &picker.Presets);
+	bind("pickrgb", &picker.ReadRGB);
+	bind("pickhsv", &picker.ReadHSV);
+	bind("picknear", &picker.Nearest);
+	bind("pickramp", &picker.Ramp);
+	bind("pickrandom", &picker.CanRandom);
+	return(good);
+}
+
+
 UIColorPickViewClass::UIColorPickViewClass(UIPresenterClass & presenter, char const * document, char const * model) :
 	UIRmlViewClass(presenter, document, model)
 {

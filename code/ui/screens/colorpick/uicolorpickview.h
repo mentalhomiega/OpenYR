@@ -11,6 +11,7 @@
 #include "ui/rml/rmlview.h"
 
 #include <string>
+#include <vector>
 
 namespace Rml
 {
@@ -21,6 +22,10 @@ struct UIColorPickState;
 
 // Registers the picker's preset and ramp-step structs with a document model. Returns false when RmlUi refuses either.
 bool UI_Register_Color_Structs(Rml::DataModelConstructor & model);
+
+// Registers the structs, binds the picker's values under the names ui/room.rml uses, and adds those names to names, for the
+// view to mark as changed.
+bool UI_Bind_Color_Picker(Rml::DataModelConstructor & model, UIColorPickState & picker, std::vector<char const *> & names);
 
 // The view of a screen that offers the free color picker. It routes the color field's pointer input into the
 // picker and shows the picker's swatch, brightness strip and field.

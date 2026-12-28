@@ -42,19 +42,11 @@ class NoServiceClass : public UISkirmishServiceClass
 };
 
 
-/// The lists the lobby builds: the five kinds, Random and three countries, eight colors, teams
+/// The lists the lobby builds: Random and three countries, eight colors, teams
 /// None to four, and Random followed by one numbered start for each of the map's start spots.
 UISkirmishState Lobby_State(int start_spots)
 {
 	UISkirmishState state;
-
-	char const * const kinds[UI_SKIRMISH_SLOT_KINDS] = {"Open", "Closed", "Easy AI", "Medium AI", "Hard AI"};
-	for (int index = 0; index < UI_SKIRMISH_SLOT_KINDS; index++) {
-		UISkirmishOption kind;
-		kind.Label = kinds[index];
-		kind.Value = index;
-		state.Kinds.push_back(kind);
-	}
 
 	UISkirmishOption random;
 	random.Label = "Random";
@@ -118,7 +110,7 @@ UISkirmishPresenterClass Restore(int start_spots, char const * const (&texts)[UI
 
 
 char const * const FOUR_PLAYERS[UI_SKIRMISH_MAX_SLOTS] = {
-	"0,-1,0,0,0,0", "3,11,1,2,1,0", "4,10,2,3,1,0", "2,-1,3,4,2,0", "", "", "", "",
+	"0,-1,0,0,0,0,0", "3,11,1,2,1,0,1", "4,10,2,3,1,0,0", "2,-1,3,4,2,0,1", "", "", "", "",
 };
 
 }
@@ -151,14 +143,14 @@ int main(void)
 	{
 		char const * texts[UI_SKIRMISH_MAX_SLOTS] = {"0,-1,0,0,0,0", "3,77,1,2,1,0", "", "", "", "", "", ""};
 		UISkirmishPresenterClass presenter = Restore(4, texts);
-		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,-1,1,2,1,0", "a country that is gone becomes Random");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,-1,1,2,1,0,0", "a country that is gone becomes Random");
 	}
 
 	// A start the map does not have becomes Random.
 	{
 		char const * texts[UI_SKIRMISH_MAX_SLOTS] = {"0,-1,0,0,0,0", "3,11,1,9,1,0", "", "", "", "", "", ""};
 		UISkirmishPresenterClass presenter = Restore(4, texts);
-		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,11,1,0,1,0", "a start the map lacks becomes Random");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,11,1,0,1,0,0", "a start the map lacks becomes Random");
 	}
 
 	// A kind outside the list is held at the last kind.
@@ -218,7 +210,7 @@ int main(void)
 		Check(presenter.State.Slots[0].Start == 0 && presenter.State.Slots[0].Team == 0 && !presenter.State.Slots[0].Playing,
 			"a spectator keeps no start or team");
 		Check(presenter.State.Slots[0].ColorName == "Spectator" && presenter.State.Slots[0].Swatch.empty(), "a spectator's row shows no colour");
-		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0", "a spectator is not remembered for the next lobby");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0,0", "a spectator is not remembered for the next lobby");
 		presenter.Execute(UIIntent{"ok", 0, ""});
 		Check(presenter.Choice == UI_SKIRMISH_START && presenter.State.Notice.empty(), "three computers on two teams can start with a spectator");
 

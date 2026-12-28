@@ -230,6 +230,7 @@ void PumpGameopts(bool force, bool now)
 	static bool _last_super_weapons = false;
 	static bool _last_build_off_ally = false;
 	static ComputerAIChoiceType _last_computer_ai;
+	static ComputerSeatListType _last_computer_seats;
 
 	static char _last_scenario_description[DESCRIP_MAX];
 	static std::string _last_scenario_file_name;
@@ -281,6 +282,7 @@ void PumpGameopts(bool force, bool now)
 		if (_last_super_weapons != Session.Options.SWAllowed) do_pump = true;
 		if (_last_build_off_ally != Session.Options.BuildOffAlly) do_pump = true;
 		if (_last_computer_ai != Session.Options.ComputerAI) do_pump = true;
+		if (_last_computer_seats != Session.ComputerSeats) do_pump = true;
 		if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_pump = true;
 		if (_last_allies_allowed != Session.Options.AlliesAllowed) do_pump = true;
 		if (_last_harvester_truce != Session.Options.HarvTruce) do_pump = true;
@@ -316,6 +318,7 @@ void PumpGameopts(bool force, bool now)
 			_last_super_weapons = Session.Options.SWAllowed;
 			_last_build_off_ally = Session.Options.BuildOffAlly;
 			_last_computer_ai = Session.Options.ComputerAI;
+			_last_computer_seats = Session.ComputerSeats;
 			_last_allies_allowed = Session.Options.AlliesAllowed;
 			_last_harvester_truce = Session.Options.HarvTruce;
 			_last_capture_the_flag = Session.Options.CTF;
@@ -334,6 +337,7 @@ void PumpGameopts(bool force, bool now)
 			SendPublicGameopts(buffer);
 			SendPublicGameopts(NetGlobal::Room_Switch_Text(Net2Spectators_Allowed(), Session.Options.ComputerAI).c_str());
 			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Choice()).c_str());
+			SendPublicGameopts(("C" + Computer_Seats_Text(Session.ComputerSeats)).c_str());
 			Lan_Lobby_Send();
 		}
 	}
@@ -460,6 +464,16 @@ bool DecodePubGameopt(char * options, char * name)
 		Net2Take_Spectators(spectators);
 		if (Session.Options.ComputerAI != ai) {
 			Session.Options.ComputerAI = ai;
+			Take_Back_Accept();
+		}
+		free(string);
+		return(false);
+	}
+
+	if (token[0] == 'C') {
+		ComputerSeatListType seats;
+		if (Computer_Seats_From_Text(token + 1, seats) && seats != Session.ComputerSeats) {
+			Session.ComputerSeats = seats;
 			Take_Back_Accept();
 		}
 		free(string);

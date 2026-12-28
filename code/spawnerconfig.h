@@ -200,6 +200,9 @@ class SpawnerConfigClass
 		bool QuickMatch = false;
 		bool SkipScoreScreen = false;
 		bool AINamesByDifficulty = false;
+		// A lobby seated the computer players: each is named after its AI, whatever AINamesByDifficulty says, and has only the
+		// alliances the file gives it.
+		bool ComputerAINames = false;
 		std::string CustomLoadScreen;
 		int CustomLoadScreenX = 0;
 		int CustomLoadScreenY = 0;

@@ -37,17 +37,17 @@ JoinRole Join_Role(int playing, int watching, int seats, bool spectators_allowed
 // Whether a person may take a seat as a player: their own seat is not counted while they are already playing.
 bool Seat_Free(int others_playing, int seats);
 
-// How many sides the players and computer players make. A team id of 0 or more joins everyone who shares it into one side;
-// a negative id is a side of its own. Each computer player is a side of its own.
-int Fighting_Sides(std::vector<int> const & player_teams, int computers);
+// How many sides the players, computer players among them, make. A team id of 0 or more joins everyone who shares it into
+// one side; a negative id is a side of its own.
+int Fighting_Sides(std::vector<int> const & player_teams);
 
 // "A match needs at least two sides that can fight." with what is missing, or empty when there are enough. The count of
 // people who watch is named so a room of spectators and one player is not left wondering.
 std::string Sides_Problem(int sides, int watching);
 
-// Why the teams and computer players of a LAN game or CnCNet room cannot start a match, or empty when they can. One person
+// Why the teams of the people and computer players of a LAN game or CnCNet room cannot start a match, or empty when they can. One person
 // alone is left to the room's own message. A co-op map clears the teams, so its people count one by one.
-std::string Room_Sides_Problem(std::vector<int> const & player_teams, int computers, int watching);
+std::string Room_Sides_Problem(std::vector<int> const & player_teams, int watching);
 
 // "Watching: Alpha, Beta and 2 others", or empty for nobody. Reads like the Force start names.
 std::string Watching_Line(std::vector<std::string> const & names);

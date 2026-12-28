@@ -35,6 +35,7 @@
 #include "buildidentity.h"
 #include "ccfile.h"
 #include "computerai.h"
+#include "computerseats.h"
 #include "connect.h"
 #include "event.h"
 #include "house.h" /// needed for HOUSE_NAME_MAX
@@ -724,6 +725,11 @@ class SessionClass
 
 		// Seats the host of a LAN game added past the map's numbered starts; those players start on open ground.
 		int ExtraSeats;
+
+		// What the host of a LAN game or room chose for each computer player (roomcomputers.h).
+		ComputerSeatListType ComputerSeats;
+		// Set when a lobby seated the match's computer players: each is named after its AI and has the team the lobby gave it.
+		bool ComputersFromLobby = false;
 
 		//.....................................................................
 		// Frame-sync'ing timing variables

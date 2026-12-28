@@ -1,0 +1,863 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* The room: the players, the map and the options of a skirmish, of a LAN game and of an online room. The sizes are
+   variables, so a theme moves the whole screen from one body rule. The ones below fit the classic style's 800x600. */
+body
+{
+	--room-width: 780dp;
+	--room-height: 472dp;
+	--room-top: -190dp;
+	--room-pad: 10dp;
+	--room-inner: 450dp;
+	--room-gap: 10dp;
+	--room-right: 218dp;
+	--room-bar: 26dp;
+	--room-title: 16dp;
+	--room-row: 28dp;
+	--room-head: 20dp;
+	--room-field: 22dp;
+	--room-box: 20dp;
+	--room-font: 14dp;
+	--room-small: 12dp;
+	--room-players: 252dp;
+	--room-edge: #4eb6dc;
+	--room-rule: #2b5a6c;
+	--room-back: #000000b4;
+	--room-window: #06090cff;
+	--room-picked: #22506180;
+	--room-text: #70ff00;
+	--room-dim: #a0b8a0;
+	--col-name: 100dp;
+	--col-side: 88dp;
+	--col-color: 96dp;
+	--col-team: 52dp;
+	--col-start: 64dp;
+	--col-status: 92dp;
+	--col-gap: 4dp;
+	--options-width: 700dp;
+	--options-height: 430dp;
+	--options-left: -350dp;
+	--options-top: -215dp;
+}
+
+#title
+{
+	display: none;
+}
+
+#reveal
+{
+	width: var(--room-width);
+	height: var(--room-height);
+	top: 50%;
+	margin-top: var(--room-top);
+}
+
+#content
+{
+	padding: var(--room-pad);
+}
+
+#room
+{
+	display: flex;
+	box-sizing: border-box;
+	height: var(--room-inner);
+	gap: var(--room-gap);
+	font-size: var(--room-font);
+}
+
+#left, #right
+{
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+#left
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+#right
+{
+	flex: none;
+	width: var(--room-right);
+}
+
+#left > *, #right > *
+{
+	flex: none;
+}
+
+/* While a window is open, the keyboard stays in it. */
+#room.covered button, #room.covered input, #room.covered select
+{
+	tab-index: none;
+}
+
+.box
+{
+	box-sizing: border-box;
+	border: 1dp var(--room-edge);
+	background-color: var(--room-back);
+}
+
+.bar
+{
+	display: flex;
+	align-items: center;
+	height: var(--room-bar);
+	margin-bottom: 6dp;
+	gap: 8dp;
+}
+
+.bar > *
+{
+	flex: none;
+}
+
+.bar .title
+{
+	font-size: var(--room-title);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.fill
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+#roomtitle
+{
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--room-dim);
+}
+
+#lockstate
+{
+	white-space: nowrap;
+}
+
+/* The player list. Every row has the same columns, whoever plays in it. */
+#players
+{
+	display: flex;
+	flex-direction: column;
+	height: var(--room-players);
+}
+
+.skirmish #players, .skirmish #changes
+{
+	flex: 1 1 0;
+	min-height: 0;
+}
+
+#headings
+{
+	flex: none;
+	height: var(--room-head);
+	font-size: var(--room-small);
+	color: var(--room-dim);
+}
+
+#seats
+{
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.seat
+{
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	padding: 0 6dp;
+	gap: var(--col-gap);
+}
+
+#seats > .seat
+{
+	height: var(--room-row);
+	border-top: 1dp transparent;
+	border-bottom: 1dp transparent;
+}
+
+#seats > .seat.selected
+{
+	border-color: var(--room-edge);
+	background-color: var(--room-picked);
+}
+
+.seat > *
+{
+	display: flex;
+	flex: none;
+	align-items: center;
+	box-sizing: border-box;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.col-name { width: var(--col-name); }
+.col-side { width: var(--col-side); }
+.col-color { width: var(--col-color); }
+.col-team { width: var(--col-team); }
+.col-start { width: var(--col-start); }
+.col-status { width: var(--col-status); }
+
+.seat select, .seat input[type='text']
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-box);
+	margin: 0;
+	font-size: var(--room-font);
+}
+
+.seat input[type='text'], #presetname, #say
+{
+	padding: 0 4dp;
+	line-height: var(--room-box);
+}
+
+.seat .value
+{
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.seat .value, #headings > *
+{
+	padding-left: 6dp;
+}
+
+#headings > *
+{
+	display: block;
+	line-height: var(--room-head);
+}
+
+#headings > .col-name
+{
+	padding-left: 0;
+}
+
+/* The name is a button that picks the player. It looks like text, and the picked row carries the frame. */
+.seat button.name, .seat button.name:hover, .seat button.name:active
+{
+	display: block;
+	position: static;
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-field);
+	padding: 0;
+	border: 0dp #00000000;
+	line-height: var(--room-field);
+	text-align: left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--room-font);
+	background-color: transparent;
+	decorator: none;
+}
+
+.seat button.name:hover, .keys .seat button.name:focus
+{
+	text-decoration: underline;
+}
+
+.ignored button.name
+{
+	text-decoration: line-through;
+}
+
+.seat .mark
+{
+	display: inline-block;
+	width: 10dp;
+	height: 14dp;
+	margin-right: 5dp;
+	border: 1dp #00000099;
+	vertical-align: middle;
+}
+
+.colour-button, .computer-button
+{
+	display: flex;
+	position: relative;
+	flex: 1 1 0;
+	align-items: center;
+	min-width: 0;
+	height: var(--room-field);
+	margin: 0;
+	padding: 0 5dp;
+	text-align: left;
+	font-size: var(--room-font);
+}
+
+.colour-button:active, .computer-button:active
+{
+	position: relative;
+	top: 0;
+	padding: 0 5dp;
+}
+
+.colour-button .chip
+{
+	flex: none;
+	width: 10dp;
+	height: 14dp;
+	margin-right: 4dp;
+	border: 1dp #00000099;
+}
+
+.colour-button .stripe, .colour-button .arrow
+{
+	display: none;
+}
+
+.colour-name, .computer-button .level
+{
+	flex: 1 1 0;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.computer-button .style
+{
+	flex: none;
+	color: var(--room-dim);
+}
+
+.col-status .note
+{
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 11dp;
+	line-height: 12dp;
+	color: #ffcc66;
+}
+
+.col-status .noted .status
+{
+	display: block;
+	line-height: 13dp;
+}
+
+.seat.open
+{
+	color: var(--room-dim);
+}
+
+.col-wait
+{
+	padding-left: 6dp;
+}
+
+/* The chat and the line to type in */
+#chat
+{
+	flex: 1 1 0;
+	min-height: 0;
+	margin-top: 6dp;
+	overflow-y: auto;
+}
+
+#chat > .rows
+{
+	padding: 4dp 6dp;
+}
+
+#chat .line
+{
+	line-height: 1.3em;
+	white-space: normal;
+}
+
+#netline
+{
+	color: var(--room-dim);
+}
+
+#saybar
+{
+	display: flex;
+	align-items: center;
+	height: var(--room-field);
+	margin-top: 6dp;
+	gap: 6dp;
+}
+
+#say
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-box);
+	margin: 0;
+}
+
+#tools
+{
+	display: flex;
+	flex: none;
+	align-items: center;
+	gap: 6dp;
+}
+
+#tools button, #presetbar button
+{
+	height: var(--room-field);
+}
+
+#autostart
+{
+	white-space: nowrap;
+}
+
+#presetbar
+{
+	display: flex;
+	align-items: center;
+	height: var(--room-field);
+	margin-top: 6dp;
+	gap: 6dp;
+}
+
+#presetname, #presetlist
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-box);
+	margin: 0;
+}
+
+/* What the room waits for, and the tip of what the pointer or the keyboard is on. The height stays, so nothing jumps. */
+#notes
+{
+	height: 40dp;
+	margin-top: 4dp;
+	overflow: hidden;
+	font-size: var(--room-small);
+	line-height: 1.2em;
+}
+
+#notes p
+{
+	margin: 0;
+}
+
+#notice, #startnote, #seatnote
+{
+	color: #ffcc66;
+}
+
+#notes #lobbytip
+{
+	height: auto;
+	padding: 0;
+	line-height: 1.2em;
+}
+
+/* The map */
+#mapname
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+#map
+{
+	position: relative;
+	height: 130dp;
+	overflow: hidden;
+}
+
+#preview
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 100%;
+	height: 100%;
+}
+
+#moderow
+{
+	display: flex;
+	align-items: center;
+	margin-top: 8dp;
+	gap: 8dp;
+}
+
+#cap-mode
+{
+	flex: none;
+	white-space: nowrap;
+}
+
+#lobby-mode
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-box);
+	margin: 0;
+	font-size: var(--room-font);
+}
+
+#options-open
+{
+	width: 100%;
+	margin-top: 8dp;
+}
+
+#changes
+{
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+	min-height: 0;
+	margin: 8dp 0;
+	padding: 6dp 8dp;
+}
+
+#changes > .heading
+{
+	flex: none;
+	padding-bottom: 3dp;
+	border-bottom: 1dp var(--room-rule);
+}
+
+#changelist
+{
+	flex: 1 1 0;
+	min-height: 0;
+	margin-top: 4dp;
+	overflow-y: auto;
+}
+
+.change
+{
+	display: flex;
+	padding-right: 2dp;
+	line-height: 1.4em;
+	gap: 8dp;
+}
+
+.change > .label
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.change > .to
+{
+	flex: none;
+	text-align: right;
+}
+
+#buttons
+{
+	display: flex;
+	gap: 10dp;
+}
+
+#buttons button
+{
+	flex: 1 1 0;
+	margin: 0;
+}
+
+/* The windows over the room */
+#computer, #options, #force
+{
+	display: none;
+	position: absolute;
+	z-index: 8;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+#computer.open, #options.open, #force.open
+{
+	display: block;
+}
+
+#options, #force
+{
+	background-color: #000000c0;
+}
+
+#computer-cover
+{
+	position: absolute;
+	left: 0;
+	top: 0;
+	right: 0;
+	bottom: 0;
+}
+
+#computer-window, #options-window, #force-panel
+{
+	position: absolute;
+	box-sizing: border-box;
+	border: 2dp var(--room-edge);
+	background-color: var(--room-window);
+	font-size: var(--room-font);
+}
+
+#computer-window
+{
+	width: 270dp;
+	padding: 10dp 12dp 12dp 12dp;
+}
+
+#computer-name
+{
+	display: block;
+	margin-bottom: 8dp;
+	font-size: var(--room-title);
+}
+
+#computer-window .line
+{
+	display: flex;
+	align-items: center;
+	height: 32dp;
+}
+
+#computer-window .label
+{
+	flex: none;
+	width: 80dp;
+}
+
+#computer-window select
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: var(--room-box);
+	margin: 0;
+	font-size: var(--room-font);
+}
+
+#computer-window .buttons
+{
+	display: flex;
+	margin-top: 12dp;
+	gap: 12dp;
+}
+
+#computer-window .buttons button
+{
+	flex: 1 1 0;
+}
+
+#options-window
+{
+	display: flex;
+	flex-direction: column;
+	left: 50%;
+	top: 50%;
+	width: var(--options-width);
+	height: var(--options-height);
+	margin-left: var(--options-left);
+	margin-top: var(--options-top);
+	padding: 12dp 16dp;
+}
+
+#options-window > *
+{
+	flex: none;
+}
+
+#options-window > #options-list
+{
+	display: flex;
+	flex: 1 1 0;
+	min-height: 0;
+	padding: 6dp 12dp;
+	overflow-y: auto;
+	gap: 20dp;
+}
+
+#options-list > .column
+{
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+#options-window .buttons
+{
+	display: flex;
+	align-items: center;
+	margin-top: 10dp;
+	gap: 14dp;
+}
+
+#options-window .buttons button
+{
+	flex: none;
+	width: 130dp;
+}
+
+#options-window #description
+{
+	display: block;
+	flex: 1 1 0;
+	min-width: 0;
+	max-height: 32dp;
+	overflow: hidden;
+	font-size: var(--room-small);
+	line-height: 1.25em;
+	color: var(--room-dim);
+}
+
+#options-done
+{
+	margin-left: auto;
+}
+
+/* The options: sliders and lists on a line each, switches two to a line. */
+#options-list label
+{
+	box-sizing: border-box;
+}
+
+#options-list .section
+{
+	display: block;
+	margin: 6dp 0 4dp 0;
+	padding-bottom: 3dp;
+	border-bottom: 1dp var(--room-rule);
+}
+
+#options-list .setting
+{
+	display: flex;
+	align-items: center;
+	min-height: 28dp;
+	margin: 0;
+}
+
+#options-list label.check.setting
+{
+	display: inline-block;
+	position: relative;
+	width: 50%;
+	min-height: 25dp;
+	padding: 4dp 4dp 0 26dp;
+	line-height: 17dp;
+	vertical-align: top;
+}
+
+#options-list label.check.setting > input
+{
+	position: absolute;
+	left: 0;
+	top: 3dp;
+	margin: 0;
+}
+
+#options-list .folded, #options-list label.check.setting > .note
+{
+	display: none;
+}
+
+#options-list .setting > .caption
+{
+	white-space: normal;
+}
+
+#options-list .slider-row > .caption, #options-list .choice-row > .caption
+{
+	flex: none;
+	width: 34%;
+}
+
+#options-list .slider-row > input
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: 18dp;
+	margin: 0;
+}
+
+#options-list .slider-row > .value
+{
+	flex: none;
+	width: 60dp;
+	height: 20dp;
+	border: 1dp var(--room-edge);
+	border-left-width: 0;
+	line-height: 18dp;
+	text-align: center;
+}
+
+#options-list .choice-row > select
+{
+	flex: 1 1 0;
+	min-width: 0;
+	height: 20dp;
+	margin: 0;
+}
+
+#options-list .setting > .note
+{
+	flex: none;
+	margin-left: 6dp;
+	font-size: 11dp;
+	color: var(--room-dim);
+}
+
+#options-list .setting.disabled > .caption, #options-list .setting.disabled > .value
+{
+	color: var(--room-dim);
+}
+
+#force
+{
+	z-index: 10;
+}
+
+#force-panel
+{
+	left: 50%;
+	top: 50%;
+	width: 400dp;
+	margin: -70dp 0 0 -200dp;
+	padding: 12dp;
+}
+
+#force-panel > .caption { display: block; margin-bottom: 8dp; }
+#force-text { display: block; min-height: 32dp; line-height: 16dp; font-size: 14dp; }
+#force-note { display: block; margin-top: 6dp; line-height: 14dp; font-size: 11dp; }
+#force-buttons { display: flex; flex-direction: row-reverse; justify-content: flex-start; margin-top: 12dp; }
+#force-yes { width: 130dp; margin-left: 12dp; }
+#force-no { width: 90dp; }

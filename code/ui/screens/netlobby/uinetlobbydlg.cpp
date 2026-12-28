@@ -16,6 +16,7 @@
 #include "lobbycolor.h"
 #include "conquer.h"
 #include "data.h"
+#include "computerai.h"
 #include "diff.hh"
 #include "globals.h"
 #include "houstype.h"
@@ -39,6 +40,7 @@
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/screens/netlobby/uinetlobby.h"
+#include "ui/screens/room/uiroomdlg.h"
 #include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
 #include "ui/uipreview.h"
@@ -70,16 +72,11 @@ static UINetLobbyKind Kind_Of(Net2LobbyPhaseType phase)
 }
 
 
-/// <summary>
-/// Gives a player row the picture of the country's side and the name of the country.
-/// </summary>
-static void Show_House(UINetPlayerRow & row, int country)
+/// The country's name, as the country box shows it.
+static std::string Country_Name(int country)
 {
 	bool const known = country >= HOUSE_FIRST && country < HouseTypes.Count();
-	SideType side = known ? HouseTypes[country]->Side : SIDE_NONE;
-	row.House = side == SIDE_GDI ? "gdii.pcx" : "nodi.pcx";
-	// The country, as the side drop-down and the room's side column name it.
-	row.Hint = known ? (char const *)HouseTypes[country]->Full_Name() : Fetch_String(TXT_NOD);
+	return(known ? (char const *)HouseTypes[country]->Full_Name() : Fetch_String(TXT_NOD));
 }
 
 
@@ -88,7 +85,7 @@ static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & la
 	if (!AutoTest_Active()) {
 		return;
 	}
-	std::string text = layout.Describe() + " map " + Session.ScenarioFileName + " ai " + std::to_string(state.AIPlayers);
+	std::string text = layout.Describe() + " map " + Session.ScenarioFileName + " ai " + std::to_string(Session.Options.AIPlayers);
 	for (UINetPlayerRow const & row : state.Players) {
 		text += "|row " + row.Name + " color " + row.Color + " " + row.Hint + (row.Note.empty() ? "" : " " + row.Note);
 	}
@@ -102,54 +99,6 @@ static void Log_Layout(UINetLobbyState const & state, LobbyLayoutType const & la
 }
 
 
-/// <summary>
-/// Writes a lobby switch into Session.Options and returns false for a switch that has no option.
-/// The caller sends the change to the other machines.
-/// </summary>
-bool UI_Net_Apply_Switch(UINetSwitch which, bool on)
-{
-	switch (which) {
-		case UI_NET_BASES: Session.Options.Bases = on; break;
-		case UI_NET_CRATES: Session.Options.Goodies = on; break;
-		case UI_NET_SHORT_GAME: Session.Options.ShortGame = on; break;
-		case UI_NET_ALLIES: Session.Options.AlliesAllowed = on; break;
-		case UI_NET_HARVESTER_TRUCE: Session.Options.HarvTruce = on; break;
-		case UI_NET_FOG_OF_WAR: Session.Options.FogOfWar = on; break;
-		case UI_NET_BRIDGES: Session.Options.BridgeDestruction = on; break;
-		case UI_NET_ENGINEER: Session.Options.CrapEngineers = on; break;
-		case UI_NET_REDEPLOY: Session.Options.MCVRedeploy = on; break;
-		case UI_NET_SUPERWEAPONS: Session.Options.SWAllowed = on; break;
-		case UI_NET_BUILD_OFF_ALLY: Session.Options.BuildOffAlly = on; break;
-		default: return(false);
-	}
-	return(true);
-}
-
-
-/// <summary>
-/// Writes a lobby slider into Session.Options (the tech level into BuildLevel) and returns false for a
-/// slider that has no option. The caller sends the change to the other machines.
-/// </summary>
-bool UI_Net_Apply_Slider(UINetSlider which, int value)
-{
-	switch (which) {
-		case UI_NET_SPEED: Session.Options.GameSpeed = OptionsClass::Speed_From_Slider(value); break;
-		case UI_NET_AI_PLAYERS: Session.Options.AIPlayers = value; break;
-		case UI_NET_AI_LEVEL: Session.Options.AIDifficulty = (DiffType)value; break;
-		case UI_NET_COMPUTER_AI: Session.Options.ComputerAI = Computer_AI_From_Number(value); break;
-		case UI_NET_UNITS: Session.Options.UnitCount = value; break;
-		case UI_NET_TECH: BuildLevel = value; break;
-		case UI_NET_CREDITS: Session.Options.Credits = value; break;
-		default: return(false);
-	}
-	return(true);
-}
-
-
-/// <summary>
-/// Fills the option switches and sliders of a lobby state from Session.Options. The most computer
-/// players and the least credits the lobby offers are its own.
-/// </summary>
 void UI_Net_Add_Selectors(UINetLobbyState & state)
 {
 	std::vector<std::string> names;
@@ -230,13 +179,7 @@ std::vector<int> const & Map_Starts(char const * name)
 void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start)
 {
 	state.HasTeams = true;
-	state.Teams.clear();
-	for (int index = -1; index < UI_NET_TEAMS; index++) {
-		UINetOption option;
-		option.Label = index < 0 ? std::string("None") : std::string(1, static_cast<char>('A' + index));
-		option.Value = index;
-		state.Teams.push_back(option);
-	}
+	state.Teams = UI_Room_Teams();
 	state.Team = (team >= 0 && team < UI_NET_TEAMS) ? team + 1 : 0;
 	state.Starts.clear();
 	state.Start = 0;
@@ -256,47 +199,12 @@ void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start)
 }
 
 
-void UI_Net_Add_Team_Start(UINetPlayerRow & row, int team, int start)
+void UI_Net_Fill_Options(UINetLobbyState & state, int credits_min)
 {
-	if (team >= 0 && team < UI_NET_TEAMS) {
-		row.Detail = std::string(1, static_cast<char>('A' + team));
-	}
-	row.Start = start >= 0 ? start + 1 : 0;
-	if (start >= 0) {
-		row.Detail += (row.Detail.empty() ? "#" : " #") + std::to_string(start + 1);
-	}
-}
-
-
-void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credits_min)
-{
-	GameOptionsType const & options = Session.Options;
-	state.Bases = options.Bases;
-	state.Crates = options.Goodies;
-	state.ShortGame = options.ShortGame;
-	state.Allies = options.AlliesAllowed;
-	state.HarvesterTruce = options.HarvTruce;
-	state.FogOfWar = options.FogOfWar;
-	state.Bridges = options.BridgeDestruction;
-	state.MultiEngineer = options.CrapEngineers;
-	state.Redeploy = options.MCVRedeploy;
-	state.SuperWeapons = options.SWAllowed;
-	state.BuildOffAlly = options.BuildOffAlly;
-
-	state.GameSpeed = OptionsClass::Slider_From_Speed(options.GameSpeed);
-	state.AIPlayers = options.AIPlayers;
-	state.AIPlayersMax = ai_players_max;
-	state.AILevel = options.AIDifficulty;
-	state.ComputerAI = static_cast<int>(options.ComputerAI.All);
-	state.UnitCountMin = 1;
-	state.UnitCountMax = 10;
-	state.UnitCount = options.UnitCount;
-	state.TechLevelMax = MPLAYER_BUILD_LEVEL_MAX;
-	state.TechLevel = BuildLevel;
-	state.CreditsMin = credits_min;
-	state.CreditsMax = Rule->MPMaxMoney;
-	state.CreditsStep = 100;
-	state.Credits = options.Credits;
+	UI_Room_Read_Session(state, credits_min, 100);
+	state.AlliesRow = true;
+	state.SeatsRow = true;
+	state.Computers = Room_Computers();
 }
 
 
@@ -322,6 +230,26 @@ void UI_Net_Fill_Lobby(UINetLobbyState & state, LobbyDeclarationsClass const & l
 	state.Mode = mode;
 	int const locked = UI_Lobby_Build_Rows(lobby, choice, Session.ScenarioFileName, UI_NET_LOBBY_KEY, read_only, state.LobbyRows);
 	state.ModeTip = UI_Lobby_Mode_Tip(lobby, mode, locked);
+}
+
+
+/// <summary>
+/// Fills the seats of the room for the state: how many the host may add, whether another computer player or person fits, and
+/// whether players start on open ground. people counts those who play.
+/// </summary>
+void UI_Net_Fill_Seats(UINetLobbyState & state, SeatCounts const & seats, int numbered_starts, int people)
+{
+	int const playing = people + Session.Options.AIPlayers;
+	state.ExtraSeats = seats.Extra;
+	state.ExtraSeatsMax = seats.ExtraMax;
+	state.CanAddComputer = state.Host && seats.ComputersMax + seats.ExtraMax - seats.Extra > Session.Options.AIPlayers && !seats.HumansOnly;
+	state.SeatFree = playing < seats.Total;
+	state.SeatNote.clear();
+	int const open_ground = Open_Ground_Starts(numbered_starts, playing);
+	if (open_ground > 0 && playing <= seats.Total) {
+		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(playing) + " players start on open ground: the map has "
+			+ std::to_string(numbered_starts) + " numbered starts.";
+	}
 }
 
 
@@ -355,21 +283,25 @@ void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout,
 	if (!layout.Coop) {
 		return;
 	}
-	std::size_t seat = 0;
-	for (LobbyEnemyType const & enemy : layout.Computers()) {
+	std::vector<LobbyEnemyType> const seats = layout.Computers();
+	std::vector<std::string> const names = Computer_Player_Names(std::vector<ComputerAIType>(seats.size(), ComputerAIType::CLASSIC));
+	for (std::size_t seat = 0; seat < seats.size(); seat++) {
+		LobbyEnemyType const & enemy = seats[seat];
 		UINetPlayerRow row;
-		int const level = Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL);
-		row.Name = Computer_Difficulty_Name(level);
+		row.Name = names[seat];
+		row.Level = UI_Room_Level_Name(Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL));
 		row.Color = UI_Color_Text(Lobby_Color_Ref(enemy.Color));
-		Show_House(row, enemy.Side);
-		row.Note = std::string("Set by the map, ") + (seat++ < layout.Allies.size() ? "on your team, " : "") + "start " + std::to_string(enemy.Start + 1);
+		row.ColorName = UI_Stock_Color_Name(enemy.Color);
+		row.Hint = Country_Name(enemy.Side);
+		row.Team = seat < layout.Allies.size() ? 0 : -1;
+		row.Note = seat < layout.Allies.size() ? "Set by the map, on your team" : "Set by the map";
 		row.Start = enemy.Start + 1;
 		row.Kickable = false;
 		row.Computer = true;
 		state.Players.push_back(row);
 	}
-	state.AILocked = true;
-	state.AIPlayersMax = (int)layout.Computers().size();
+	state.Computers.clear();
+	state.CanAddComputer = false;
 	state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
 	Log_Layout(state, layout, room);
 }
@@ -391,9 +323,10 @@ class UINetLobbyEngineServiceClass : public UINetLobbyServiceClass
 		virtual void Set_Start(int index) override;
 		virtual int Resolve_Side(UINetLobbyState & state, int row) override { return(UI_Net_Resolve_Side(state, row)); }
 		virtual void Set_Color(int index, unsigned int custom) override;
-		virtual void Set_Switch(UINetSwitch which, bool on) override;
-		virtual void Set_Slider(UINetSlider which, int value) override;
-		virtual void Set_Extra_Seats(int seats) override;
+		virtual void Set_Options(UIRoomOptions const & options) override;
+		virtual void Set_Computers(std::vector<RoomComputerType> const & computers) override;
+		virtual void Add_Computer(void) override;
+		virtual void Remove_Computer(int seat) override;
 		virtual void Set_Lobby_Mode(int index) override;
 		virtual void Set_Lobby_Rows(std::vector<UISettingRow> const & rows) override;
 		virtual void Kick(std::vector<std::string> const & names) override;
@@ -437,7 +370,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		return(one_side);
 	}
 	if (people < 2 && computers == 0) {
-		return("Start waits for another player to join, or for AI Players above 0.");
+		return("Start waits for another player to join, or for a computer player.");
 	}
 	std::string const too_few = Lan_Lobby_Layout(true).People_Problem(people);
 	if (!too_few.empty()) {
@@ -451,7 +384,7 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		who += ". ";
 		if (seats.Extra < seats.ExtraMax) {
 			return("This map has " + std::to_string(starts) + " numbered start positions, too few for " + who
-				+ "Add Seat starts more players on open ground, or pick a larger map.");
+				+ "Extra Seats in the game options starts more players on open ground, or pick a larger map.");
 		}
 		return("This map seats " + std::to_string(seats.Total) + " players, too few for " + who + "Pick a larger map.");
 	}
@@ -559,13 +492,12 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			row.Name = who->Name;
 			row.Color = Player_Color_Is_Custom(who->Player.CustomColor) ? UI_Color_CSS(Player_Color_Preview(who->Player.CustomColor)) : UI_Color_Text(Lobby_Color_Ref(who->Player.Color));
 
-			Show_House(row, who->Player.House);
+			row.Hint = Country_Name(who->Player.House);
 			int const stock = who->Player.Color;
 			row.ColorName = UI_Color_Button_Name(Index_In_Range(stock, state.Colors.size()) ? state.Colors[stock].Label : std::string(), who->Player.CustomColor);
 			if (who->Player.IsObserver) {
 				// A spectator holds a colour out of sight so the houses stay in the same order on every machine.
 				row.Hint = Spectator_Word();
-				row.Detail = Spectator_Word();
 				row.ColorName.clear();
 				row.Color = UI_NET_PLAIN;
 			}
@@ -600,7 +532,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 			UI_Net_Fill_Teams_Starts(state, self->Player.Team, self->Player.SpawnChoice);
 		}
 		for (int index = 0; index < static_cast<int>(state.Players.size()) && index < Session.Players.Count(); index++) {
-			UI_Net_Add_Team_Start(state.Players[index], Session.Players[index]->Player.Team, Session.Players[index]->Player.SpawnChoice);
+			state.Players[index].Team = Session.Players[index]->Player.Team;
+			state.Players[index].Start = Session.Players[index]->Player.SpawnChoice + 1;
 		}
 	}
 
@@ -627,6 +560,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 		UINetOption watch;
 		watch.Label = Spectator_Word();
 		watch.Value = LOBBY_SPECTATOR_SIDE;
+		watch.Watch = true;
 		watch.Disabled = !watching && !Net2Spectators_Allowed();
 		if (watching) {
 			state.Side = static_cast<int>(state.Sides.size());
@@ -674,28 +608,16 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	// them, and a mod's player limit caps the whole match.
 	int const starts = Map_Start_Count();
 	int const playing = Net2Playing_Count();
-	int const watching_count = Session.Players.Count() - playing;
 	SeatCounts const seats = Seat_Counts(starts, Session.ExtraSeats, Session.MaxPlayers, playing, humans_only);
 	if (state.Host) {
 		Session.ExtraSeats = seats.Extra;
 	}
-	int const computers_max = state.Host ? seats.ComputersMax : std::max(seats.ComputersMax, Session.Options.AIPlayers);
-	state.SeatRow = true;
-	state.ExtraSeats = seats.Extra;
-	state.CanAddSeat = state.Host && seats.Extra < seats.ExtraMax;
-	state.CanRemoveSeat = state.Host && seats.Extra > 0;
-	state.SeatNote.clear();
-	int const open_ground = Open_Ground_Starts(starts, playing + Session.Options.AIPlayers);
-	if (open_ground > 0 && playing + Session.Options.AIPlayers <= seats.Total) {
-		state.SeatNote = std::to_string(open_ground) + " of " + std::to_string(playing + Session.Options.AIPlayers)
-			+ " players start on open ground: the map has " + std::to_string(starts) + " numbered starts.";
-	}
-	if (state.Host && !layout.Coop && Session.Options.AIPlayers > computers_max) {
-		Session.Options.AIPlayers = computers_max;
+	if (state.Host && !layout.Coop && Session.Options.AIPlayers > seats.ComputersMax) {
+		Session.Options.AIPlayers = seats.ComputersMax;
 		PumpGameopts(1, 0);
 	}
-	UI_Net_Fill_Options(state, computers_max, UI_NET_MIN_MONEY);
-	state.AILocked = false;
+	UI_Net_Fill_Options(state, UI_NET_MIN_MONEY);
+	UI_Net_Fill_Seats(state, seats, starts, playing);
 	UI_Net_Show_Layout(state, layout, "lan");
 
 	state.CanAccept = state.Kind == UI_NET_LOBBY_GUEST && Session.Players.Count() > 0 && Session.Players[0]->Player.Status == 0
@@ -807,44 +729,57 @@ void UINetLobbyEngineServiceClass::Set_Color(int index, unsigned int custom)
 }
 
 
-void UINetLobbyEngineServiceClass::Set_Switch(UINetSwitch which, bool on)
-{
-	if (which == UI_NET_LATE_SPECTATORS || which == UI_NET_UNLIMITED_SPECTATORS) {
-		if (Net2LobbyPhase == NET2_LOBBY_HOST) {
-			if (which == UI_NET_LATE_SPECTATORS) {
-				Watch_Live_Allow(on);
-			} else {
-				Watch_Live_Lift_Limit(on);
-			}
-			PumpGameopts(1, 0);
-		}
-		return;
-	}
-	if (!UI_Net_Apply_Switch(which, on)) {
-		return;
-	}
-
-	PumpGameopts(1, 0);
-}
-
-
-void UINetLobbyEngineServiceClass::Set_Slider(UINetSlider which, int value)
-{
-	if (!UI_Net_Apply_Slider(which, value)) {
-		return;
-	}
-
-	PumpGameopts(1, 0);
-}
-
-
-void UINetLobbyEngineServiceClass::Set_Extra_Seats(int seats)
+void UINetLobbyEngineServiceClass::Set_Options(UIRoomOptions const & options)
 {
 	if (Net2LobbyPhase != NET2_LOBBY_HOST) {
 		return;
 	}
-	Session.ExtraSeats = std::max(0, seats);
+	UI_Room_Write_Session(options);
+	Session.ExtraSeats = options.ExtraSeats;
+	NetGlobal::LateSpectators const late = Watch_Live_Choice();
+	if (late.Allowed != options.LateSpectators) {
+		Watch_Live_Allow(options.LateSpectators);
+	}
+	if (late.Unlimited != options.UnlimitedSpectators) {
+		Watch_Live_Lift_Limit(options.UnlimitedSpectators);
+	}
 	PumpGameopts(1, 0);
+}
+
+
+void UINetLobbyEngineServiceClass::Set_Computers(std::vector<RoomComputerType> const & computers)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+		Room_Computers_Take(computers);
+		PumpGameopts(1, 0);
+	}
+}
+
+
+// The seats of the host's LAN game now.
+static SeatCounts Lan_Seat_Counts(void)
+{
+	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
+	int const mode = Lan_Lobby_Offered() ? lobby.Find_Mode(Lan_Lobby_Host_Choice().Mode) : -1;
+	return(Seat_Counts(Map_Start_Count(), Session.ExtraSeats, Session.MaxPlayers, Net2Playing_Count(), mode >= 0 && lobby.Modes[mode].HumanPlayersOnly));
+}
+
+
+void UINetLobbyEngineServiceClass::Add_Computer(void)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+		Room_Computers_Add(Lan_Seat_Counts());
+		PumpGameopts(1, 0);
+	}
+}
+
+
+void UINetLobbyEngineServiceClass::Remove_Computer(int seat)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+		Room_Computers_Remove(seat, Lan_Seat_Counts());
+		PumpGameopts(1, 0);
+	}
 }
 
 
@@ -942,7 +877,7 @@ UINetChoice UI_Net_Lobby_Run(void)
 	UINetLobbyPresenterClass presenter(UI_Net_Lobby_Service(), std::move(state));
 	std::unique_ptr<UIViewClass> view = (presenter.State.Kind == UI_NET_LOBBY_GAMES)
 		? UI_Net_Browser_View(presenter)
-		: UI_Net_Setup_View(presenter);
+		: UI_Net_Room_View(presenter);
 
 	if (UIShell.Run_Modal(*view, Net2_Service_Lobby) == UI_RESULT_FAILED_TO_OPEN) {
 		return(UI_NET_CANCEL);

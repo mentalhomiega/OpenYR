@@ -1,0 +1,204 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Room</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/template" href="setting-rows.rml"/>
+	<link type="text/rcss" href="room.rcss"/>
+	<link type="text/rcss" href="lobbyextras.rcss"/>
+	<link type="text/rcss" href="colorpick.rcss"/>
+</head>
+<body class="room" template="dialog" data-model="room">
+	<div id="room" data-class-covered="optionsopen || computeropen || pickopen || forceopen">
+		<div id="left">
+			<div class="bar">
+				<span class="title">Players</span>
+				<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
+				<span id="lockstate" data-if="locked">Room locked</span>
+				<span class="fill"></span>
+				<button id="addcomputer" class="mid" data-if="host" data-class-disabled="!canadd" desc="Adds a computer player. With every start of the map taken, it starts on open ground." data-event-click="queue('addcomputer')">Add Computer</button>
+				<button id="remove" class="mid" data-if="host" data-class-disabled="!canremove" data-attr-desc="removetip" data-event-click="queue('remove')">Remove</button>
+			</div>
+			<div id="players" class="box">
+				<div id="headings" class="seat">
+					<span class="col-name">Player</span><span class="col-side">Country</span><span class="col-color">Color</span><span class="col-team">Team</span><span class="col-start">Start</span><span class="col-status">Status</span>
+				</div>
+				<div id="seats">
+					<div class="seat" data-for="row, place : rows" data-class-selected="place &lt; rows.size ? row.selected : false" data-class-ignored="place &lt; rows.size ? row.ignored : false" data-class-computer="place &lt; rows.size ? row.computer : false">
+						<div class="col-name">
+							<input type="text" data-attr-id="row.nameedit ? 'handle' : ''" data-if="row.nameedit" maxlength="11" desc="Your name, as it shows in the game." data-value="handle" data-style-color="row.color != '' ? row.color : '#cccccc'" data-event-change="queue('handle', ev.value)"/>
+							<button class="name" data-attr-id="row.nameedit ? '' : 'name' + place" data-if="!row.nameedit" data-attr-tip="row.name" desc="Click to pick this player for the buttons above and below the list." data-style-color="row.color != '' ? row.color : '#cccccc'" data-event-click="queue('pick', place)">{{row.name}}</button>
+						</div>
+						<div class="col-side">
+							<select data-attr-id="row.edit ? 'side' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.sidelocked" data-attr-tip="row.sidetip" data-attr-desc="row.sidelocked ? row.note : 'The country of this player. Random picks one when the game starts.'" data-event-change="queue('slotside', place, ev.value)">
+								<option data-for="entry : sides" data-attr-value="it_index" data-if="it_index &lt; sides.size ? (row.computer ? !entry.watch : !entry.computeronly) : false" data-attrif-selected="it_index == row.side" data-attrif-disabled="it_index &lt; sides.size ? entry.disabled : false">{{entry.label}}</option>
+							</select>
+							<span class="value" data-if="!row.edit">{{row.sidename}}</span>
+						</div>
+						<div class="col-color">
+							<button class="colour-button" data-attr-id="row.edit ? 'swatch' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.colorlocked" data-attr-tip="row.colortip" data-attr-desc="row.colorlocked ? row.note : 'The color of this player. Opens the color picker.'" data-event-click="queue('pickopen', place)"><span class="stripe" data-if="row.swatch != ''" data-style-image-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="chip" data-if="row.swatch != ''" data-style-background-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="colour-name">{{row.colorname}}</span><span class="arrow"></span></button>
+							<span class="value" data-if="!row.edit"><span class="mark" data-if="row.swatch != ''" data-style-background-color="row.swatch != '' ? row.swatch : 'transparent'"></span>{{row.colorname}}</span>
+						</div>
+						<div class="col-team">
+							<select data-attr-id="row.edit ? 'team' + row.key : ''" data-if="row.edit && teams.size > 0" data-attrif-disabled="row.teamlocked" data-attr-desc="row.teamlocked ? row.note : 'Players on the same team are allies.'" data-event-change="queue('slotteam', place, ev.value)">
+								<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == row.team" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
+							</select>
+							<span class="value" data-if="!row.edit || teams.size == 0">{{row.teamname}}</span>
+						</div>
+						<div class="col-start">
+							<select data-attr-id="row.edit ? 'start' + row.key : ''" data-if="row.edit && starts.size > 0" data-attrif-disabled="row.startlocked" data-attr-desc="row.startlocked ? row.note : 'Where this player starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', place, ev.value)">
+								<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == row.start" data-attrif-disabled="it_index &lt; starts.size ? entry.disabled : false">{{entry.label}}</option>
+							</select>
+							<span class="value" data-if="!row.edit || starts.size == 0">{{row.startname}}</span>
+						</div>
+						<div class="col-status">
+							<button class="computer-button" data-attr-id="row.canopen ? 'kind' + row.key : ''" data-if="row.computer" data-class-disabled="!row.canopen" data-attr-tip="row.note" data-attr-desc="row.canopen ? 'Change how this computer player plays.' : (row.note != '' ? row.note : 'The host sets how this computer player plays.')" data-event-click="queue('computeropen', place)"><span class="level">{{row.level}}</span><span class="style">{{row.style}}</span></button>
+							<span class="value" data-if="!row.computer" data-class-noted="row.note != ''" data-attr-tip="row.note != '' ? row.note : row.statustip"><span class="status">{{row.status}}</span><span class="note" data-if="row.note != ''">{{row.note}}</span></span>
+						</div>
+					</div>
+					<div class="seat open" id="openseat" data-if="waiting"><span class="col-name">Open</span><span class="col-wait">Waiting for a player</span></div>
+				</div>
+			</div>
+			<div id="chat" class="box log" data-if="!skirmish"><div class="rows">
+				<p class="line" id="netline" data-if="networkline != ''" data-attr-tip="networktip">{{networkline}}</p>
+				<p class="line" data-for="line : chat" data-style-color="line.color">{{line.text}}</p>
+			</div></div>
+			<div id="saybar" data-if="!skirmish">
+				<input type="text" id="say" maxlength="255" tip="Type here, then press Enter to send your message to everyone in the room." data-value="say" data-event-change="queue('say', ev.linebreak, ev.value)"/>
+				<div id="tools" data-if="online">
+					<label class="check" id="autostart" data-if="hosttools" desc="Start the game by itself as soon as every player is ready."><input type="checkbox" id="autostartbox" data-attrif-checked="autostart" data-event-click="queue('autostart', autostart ? 0 : 1)"/>Auto-start</label>
+					<button id="lock" class="mid" data-if="hosttools" data-attr-desc="locked ? 'Open the room again so new players can join.' : 'Lock the room so nobody new can join. Players in it stay.'" data-event-click="queue('lock')">{{locked ? 'Unlock' : 'Lock'}}</button>
+					<button id="ban" class="mid" data-if="hosttools" data-class-disabled="!canban" data-attr-desc="bantip" data-event-click="queue('ban')">Ban</button>
+					<button id="ignore" class="mid" data-class-disabled="!canignore" data-attr-desc="ignoretip" data-event-click="queue('ignore')">{{ignorelabel}}</button>
+				</div>
+			</div>
+			<div id="presetbar" data-if="presetson">
+				<span id="presetcap">Presets</span>
+				<input type="text" id="presetname" maxlength="32" desc="The name to save the current setup under: the map, the game mode and options, and each player with the country, color, start and team." data-value="presetname" data-event-change="queue('presetname', 0, ev.value)"/>
+				<button id="presetsave" class="mid" desc="Saves the current setup as a preset with the name you typed. A preset with that name is replaced." data-event-click="queue('presetsave')">Save</button>
+				<select id="presetlist" desc="Your saved presets." data-event-change="queue('presetpick', ev.value)">
+					<option data-for="entry : presetlist" data-attr-value="it_index" data-attrif-selected="it_index == presetpick">{{entry.label}}</option>
+				</select>
+				<button id="presetload" class="mid" desc="Puts the chosen preset into the lobby." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetload')">Load</button>
+				<button id="presetdelete" class="mid" desc="Deletes the chosen preset." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetdelete')">Delete</button>
+			</div>
+			<div id="notes">
+				<p id="notice" data-if="notice != ''">{{notice}}</p>
+				<p id="startnote" data-if="startnote != ''">{{startnote}}</p>
+				<p id="seatnote" data-if="seatnote != ''">{{seatnote}}</p>
+				<p id="lobbytip"></p>
+			</div>
+		</div>
+		<div id="right">
+			<div class="bar">
+				<span class="title" id="mapname" data-attr-tip="mapname">{{mapname}}</span>
+				<button id="pick" class="mid" data-if="host" desc="Choose another map to play on." data-event-click="queue('map')">Change Map</button>
+			</div>
+			<div id="map" class="box"><surface id="preview"/><div id="pins"><div data-for="pin : pins"><span class="pin" data-attr-id="'pin' + pin.number" data-class-taken="pin.taken" data-class-free="!pin.taken" data-class-fixed="pin.choice < 0 && !pin.taken" data-style-left="pin.left" data-style-top="pin.top" data-style-background-color="pin.color" data-style-color="pin.textcolor" data-attr-tip="pin.tip" data-attr-desc="pin.tip" data-event-click="queue('pinstart', pin.choice)">{{pin.number}}</span></div></div></div>
+			<div id="moderow" data-if="modeson">
+				<span id="cap-mode">Game Mode</span>
+				<select id="lobby-mode" data-attrif-disabled="!host" data-attr-tip="modetip" data-attr-desc="modetip != '' ? modetip : 'The rules of the match. Some modes set options for you.'" data-event-change="queue('lobbymode', ev.value)">
+					<option data-for="entry : modes" data-attr-value="it_index" data-attrif-selected="it_index == mode" data-attrif-disabled="it_index &lt; modes.size ? entry.disabled : false">{{entry.label}}</option>
+				</select>
+			</div>
+			<button id="options-open" class="mid" data-attr-desc="host ? 'Opens the options of the match.' : 'Shows the options of the match. The host sets them.'" data-event-click="queue('optionsopen')">Game Options</button>
+			<div id="changes" class="box">
+				<span class="heading">Changed Options</span>
+				<div id="changelist">
+					<div class="change" data-for="change : changes"><span class="label" data-attr-desc="change.tip">{{change.label}}</span><span class="to">{{change.value}}</span></div>
+					<div class="change" id="nochanges" data-if="changes.size == 0"><span class="label">None</span></div>
+				</div>
+			</div>
+			<div id="buttons">
+				<button id="cancel" class="big" data-if="leavelabel == ''" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
+				<button id="leave" class="big" data-if="leavelabel != ''" data-attr-desc="leavetip" data-event-click="queue('cancel')">{{leavelabel}}</button>
+				<button id="ok" class="big primary" data-if="skirmish" data-event-click="queue('ok')">Start</button>
+				<button id="go" class="big primary" data-if="host && !skirmish" data-class-disabled="!cango" data-class-force="goforces" data-attr-tip="startnote" data-event-click="queue('go')">{{goforces ? 'Force Start' : 'Start'}}</button>
+				<button id="accept" class="big primary" data-if="!host" data-class-disabled="!canaccept" data-attr-tip="startnote" data-event-click="queue('accept')">Accept</button>
+			</div>
+		</div>
+	</div>
+	<div id="computer" data-class-open="computeropen">
+		<div id="computer-cover" data-event-click="queue('computerdone')"></div>
+		<div id="computer-window">
+			<span id="computer-name" data-style-color="computercolor != '' ? computercolor : '#cccccc'">{{computername}}</span>
+			<div class="line"><span class="label">AI</span><select id="computer-ai" desc="How this computer player thinks. Improved defends against aircraft and answers what its enemies own." data-event-change="queue('computerai', ev.value)">
+				<option value="0" data-attrif-selected="computerai == 0">Classic</option>
+				<option value="1" data-attrif-selected="computerai == 1">Improved</option>
+			</select></div>
+			<div class="line"><span class="label">Difficulty</span><select id="computer-level" desc="How hard this computer player plays." data-event-change="queue('computerlevel', ev.value)">
+				<option value="0" data-attrif-selected="computerlevel == 0">Easy</option>
+				<option value="1" data-attrif-selected="computerlevel == 1">Medium</option>
+				<option value="2" data-attrif-selected="computerlevel == 2">Hard</option>
+			</select></div>
+			<div class="buttons">
+				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" desc="Gives every computer player the AI and the difficulty of this one." data-event-click="queue('computercopy')">Copy To All</button>
+				<button id="computer-done" class="mid" data-event-click="queue('computerdone')">Done</button>
+			</div>
+		</div>
+	</div>
+	<div id="options" data-class-open="optionsopen">
+		<div id="options-window">
+			<div class="bar"><span class="title">Game Options</span><span class="fill"></span><span id="options-note" data-if="!host">Set by the host</span></div>
+			<div id="options-list" class="box">
+				<div class="column" data-for="settingrows : optioncolumns">
+					<template src="setting-rows"/>
+				</div>
+			</div>
+			<div class="buttons">
+				<button id="options-defaults" class="big" data-if="host" desc="Gives every option its default value." data-event-click="queue('optiondefaults')">Defaults</button>
+				<p id="description"></p>
+				<button id="options-done" class="big primary" data-event-click="queue('optionsdone')">Done</button>
+			</div>
+		</div>
+	</div>
+	<div id="force" data-class-open="forceopen">
+		<div id="force-panel" class="frame">
+			<span class="caption">Force start?</span>
+			<span id="force-text">{{forcetext}}</span>
+			<span id="force-note">Their current country, color, start and team are kept.</span>
+			<div id="force-buttons">
+				<button id="force-yes" class="big primary" data-event-click="queue('forceyes')">Start</button>
+				<button id="force-no" class="big" data-event-click="queue('forceno')">Wait</button>
+			</div>
+		</div>
+	</div>
+	<div id="picker" data-class-open="pickopen">
+		<div id="picker-panel" class="frame">
+			<span class="caption">Choose a color</span>
+			<div id="picker-body">
+				<surface id="colorfield"/>
+				<span id="field-marker" data-attr-style="pickstyle"><span id="field-marker-core"></span></span>
+				<div id="picker-side">
+					<input type="range" id="picker-value" min="96" max="255" data-attr-value="351 - pickvalue" data-event-change="queue('pickvalue', 351 - ev.value)" desc="Brightness of the color. Bright is at the top."/>
+					<span class="chip big" id="picker-chip" style="background-color: #000000"></span>
+				</div>
+				<div id="picker-info">
+					<span class="info-line">{{pickrgb}}</span>
+					<span class="info-line">{{pickhsv}}</span>
+					<span class="info-line">{{picknear}}</span>
+					<span class="info-line">Unit remap ramp</span>
+					<div id="picker-ramp"><span class="ramp-step" data-for="step : pickramp" data-style-background-color="step.color"></span></div>
+				</div>
+			</div>
+			<div id="presets" class="grid">
+				<button class="preset" data-for="preset : pickpresets" data-class-taken="preset.taken" data-class-wraps="preset.wraps" data-style-background-color="preset.color" data-style-color="preset.textcolor" data-event-click="queue('pickpreset', preset.value)">{{preset.caption}}</button>
+			</div>
+			<span id="picker-notice">{{picknotice}}</span>
+			<div id="picker-buttons">
+				<button id="picker-use" class="big primary" data-event-click="queue('pickok')">[[TXT_OK]]</button>
+				<button id="picker-random" class="big" data-if="pickrandom" desc="Leaves the color to the game, which picks one when the match starts." data-event-click="queue('pickrandom')">Random</button>
+				<button id="picker-back" class="big" data-event-click="queue('pickcancel')">[[TXT_CANCEL]]</button>
+			</div>
+		</div>
+	</div>
+</body>
+</rml>

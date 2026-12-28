@@ -51,6 +51,7 @@
 #include "playercolor.h"
 #include "nettiming.h"
 #include "newmenu.h"
+#include "roomcomputers.h"
 #include "rules.h"
 #include "savemgr.h"
 #include "scenario.h"
@@ -440,32 +441,54 @@ bool Net2_Settle_Teams_Starts(LobbyLayoutType const & layout)
 			changed = true;
 		}
 	}
-	return(changed);
+	return(Room_Computers_Settle(Net2_Seat_Limits(), layout) || changed);
 }
 
 
 // Allies the players who chose the same team. Houses are made for people in the order of their colours, so a player's
-// house number, which an alliance mask counts in, is their place in that order.
+// house number, which an alliance mask counts in, is their place in that order. The computer players' houses follow.
 static void Net2_Apply_Teams(void)
 {
+	struct SeatType {
+		NodeNameType * Node;
+		int House;
+	};
+	std::vector<SeatType> seats;
 	for (int index = 0; index < Session.Players.Count(); index++) {
-		NodeNameType * who = Session.Players[index];
-		who->Player.AlliesMask = 0;
-		if (who->Player.IsObserver || who->Player.Team < 0) {
+		int house = 0;
+		for (int before = 0; before < Session.Players.Count(); before++) {
+			house += Session.Players[before]->Player.Color < Session.Players[index]->Player.Color;
+		}
+		seats.push_back({Session.Players[index], house});
+	}
+	for (int index = 0; index < Session.Computers.Count(); index++) {
+		seats.push_back({Session.Computers[index], Session.Players.Count() + index});
+	}
+
+	for (SeatType const & seat : seats) {
+		seat.Node->Player.AlliesMask = 0;
+		if (seat.Node->Player.IsObserver || seat.Node->Player.Team < 0) {
 			continue;
 		}
-		for (int other = 0; other < Session.Players.Count(); other++) {
-			NodeNameType const * mate = Session.Players[other];
-			if (other == index || mate->Player.IsObserver || mate->Player.Team != who->Player.Team) {
-				continue;
+		for (SeatType const & mate : seats) {
+			if (mate.House != seat.House && !mate.Node->Player.IsObserver && mate.Node->Player.Team == seat.Node->Player.Team) {
+				seat.Node->Player.AlliesMask |= 1u << mate.House;
 			}
-			int house = 0;
-			for (int before = 0; before < Session.Players.Count(); before++) {
-				house += Session.Players[before]->Player.Color < mate->Player.Color;
-			}
-			who->Player.AlliesMask |= 1u << house;
 		}
 	}
+}
+
+
+ComputerSeatLimitsType Net2_Seat_Limits(void)
+{
+	ComputerSeatLimitsType limits;
+	limits.Colors = Lobby_Color_Count();
+	limits.Starts = Map_Starts(Session.ScenarioFileName);
+	for (int index = 0; index < Session.Players.Count(); index++) {
+		limits.HeldColors.push_back(Session.Players[index]->Player.Color);
+		limits.HeldStarts.push_back(Session.Players[index]->Player.SpawnChoice);
+	}
+	return(limits);
 }
 
 
@@ -910,7 +933,11 @@ std::string Net2_Sides_Problem(void)
 			teams.push_back(Session.Players[index]->Player.Team);
 		}
 	}
-	return(Room_Sides_Problem(teams, Session.Options.AIPlayers, Session.Players.Count() - static_cast<int>(teams.size())));
+	int const watching = Session.Players.Count() - static_cast<int>(teams.size());
+	for (RoomComputerType const & computer : Room_Computers()) {
+		teams.push_back(computer.Seat.Team);
+	}
+	return(Room_Sides_Problem(teams, watching));
 }
 
 
@@ -1624,8 +1651,8 @@ bool Net2Remote_Connect(void)
 			MultiplayerMapPreview = NULL;
 
 			Net2_Set_Start_Timing();
-			Net2_Apply_Teams();
 			Lan_Lobby_Commit(false);
+			Net2_Apply_Teams();
 
 			break;
 		}
@@ -1641,8 +1668,8 @@ bool Net2Remote_Connect(void)
 			}
 
 			Net2_Set_Start_Timing();
-			Net2_Apply_Teams();
 			Lan_Lobby_Commit(true);
+			Net2_Apply_Teams();
 
 			Ipx.Set_Timing(std::max<unsigned>(TIMER_SECOND / 2, (unsigned int)Ipx.Global_Response_Time() + 2), (unsigned int)-1, 10 * TIMER_SECOND);
 

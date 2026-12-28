@@ -56,6 +56,8 @@ struct UISettingRow
 	int SwitchOn = 1;
 	int Min = 0;
 	int Max = 0;
+	// How far one notch of a slider moves the value.
+	int Step = 1;
 	std::string Unit;
 	std::string ZeroText;
 	std::vector<std::string> Items;

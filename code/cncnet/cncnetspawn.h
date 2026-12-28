@@ -15,6 +15,7 @@
 
 #include "cncnet/cncnetroom.h"
 #include "computerai.h"
+#include "computerseats.h"
 #include "nettiming.h"
 
 #include <cstdint>
@@ -47,6 +48,8 @@ inline constexpr char const * CNCNET_OPTION_TECH_LEVEL = "TechLevel";
 inline constexpr char const * CNCNET_OPTION_CREDITS = "Credits";
 // The Computer AI setting as ComputerAIChoiceType text; absent for Classic, so such a room sends the text it always has.
 inline constexpr char const * CNCNET_OPTION_COMPUTER_AI = "ComputerAI";
+// The computer players' difficulties, countries, colors, teams and starts as Computer_Seats_Text; absent when all are at the default.
+inline constexpr char const * CNCNET_OPTION_COMPUTER_SEATS = "AISeats";
 // The seats the host added past the map's numbered starts; absent when none, so a room that adds none sends the text it always has.
 inline constexpr char const * CNCNET_OPTION_EXTRA_SEATS = "ExtraSeats";
 // 0 when the host keeps spectators out of the room; absent (the text a room always had) allows them.
@@ -80,10 +83,9 @@ struct CnCNetLobbyLaunchType
 	std::vector<std::pair<std::string, std::string>> Keys;
 	std::string Mode;
 	std::vector<std::pair<std::string, int>> Values;
-	// The computer players a co-op or challenge map seats, the people's allies first, and their difficulty. The launch
-	// file seats them after the people, in place of the room's AI players.
-	std::vector<LobbyEnemyType> Computers;
-	int ComputerHandicap = -1;
+	// The computer players as the match plays them, on a co-op or challenge map the ones it fixes, the people's allies
+	// first. The launch file seats them after the people, in place of the room's AI players.
+	ComputerSeatListType Computers;
 };
 
 
@@ -109,13 +111,25 @@ struct CnCNetMatchType
 };
 
 
-// Settles the room's random sides, colours and starts and draws a seed and a
+// The computer players' own choices in the room's options.
+inline ComputerSeatListType CnCNet_Computer_Seats(std::map<std::string, std::string> const & options)
+{
+	ComputerSeatListType seats;
+	auto const found = options.find(CNCNET_OPTION_COMPUTER_SEATS);
+	if (found != options.end()) {
+		Computer_Seats_From_Text(found->second, seats);
+	}
+	return(seats);
+}
+
+
+// Settles the room's random sides, colours and starts, none of them one a computer player holds, and draws a seed and a
 // tunnel number per player. sides lists the countries a random side may
 // become; starts lists the map's start positions.
 // side_weights, when it has one entry for each side, weights the pick for a Random seat (Ares RandomSelectionWeight).
 CnCNetMatchType CnCNet_Settle_Match(std::vector<CnCNetRoomPlayerType> const & players, std::vector<int> const & sides,
 	int colors, std::vector<int> const & starts, std::string const & tunnel_host, uint16_t tunnel_port, std::mt19937 & random,
-	std::vector<int> const & side_weights = {});
+	std::vector<int> const & side_weights = {}, ComputerSeatListType const & computers = {});
 
 std::map<std::string, std::string> CnCNet_Match_Info(CnCNetMatchType const & match);
 

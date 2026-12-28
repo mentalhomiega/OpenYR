@@ -18,6 +18,7 @@
 #include "autotest.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "globals.h"
@@ -39,6 +40,7 @@
 #include "strutil.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 #include "ui/screens/scenario/uiscenario.h"
+#include "ui/screens/room/uiroomdlg.h"
 #include "ui/screens/skirmish/uiskirmish.h"
 #include "ui/uiclamp.h"
 #include "ui/uienginehost.h"
@@ -234,8 +236,8 @@ static SkirmishOption const SKIRMISH_OPTIONS[] = {
 		[](UISkirmishState const & state) { return state.Crates ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.Crates = saved != 0; } },
 	{ "Fog", &SkirmishMemory::Fog,
-		[](UISkirmishState const & state) { return state.Fog ? 1 : 0; },
-		[](UISkirmishState & state, int saved) { state.Fog = saved != 0; } },
+		[](UISkirmishState const & state) { return state.FogOfWar ? 1 : 0; },
+		[](UISkirmishState & state, int saved) { state.FogOfWar = saved != 0; } },
 	{ "Bridges", &SkirmishMemory::Bridges,
 		[](UISkirmishState const & state) { return state.Bridges ? 1 : 0; },
 		[](UISkirmishState & state, int saved) { state.Bridges = saved != 0; } },
@@ -416,6 +418,7 @@ static void Seat_Players(UISkirmishState const & state)
 	}
 
 	int first = -1;
+	std::vector<ComputerAIType> ais;
 	for (int row = 1; row < state.Rows; row++) {
 		UISkirmishSlot const & slot = state.Slots[row];
 		if (seat[row] < 0) {
@@ -432,7 +435,9 @@ static void Seat_Players(UISkirmishState const & state)
 			first = level;
 		}
 
-		std::snprintf(node->Name, sizeof(node->Name), "%s", state.Kinds[slot.Kind].Label.c_str());
+		ComputerAIType const ai = state.Layout.Coop ? ComputerAIType::CLASSIC : Computer_AI_From_Number(slot.AI);
+		ais.push_back(ai);
+		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_AI_Name(ai));
 
 		// A Random country stays -1 for the game to pick, and a selector is settled here; the list has already kept colors apart.
 		node->Player.House = Slot_Side(state, slot);
@@ -449,6 +454,8 @@ static void Seat_Players(UISkirmishState const & state)
 	}
 
 	Session.Options.AIPlayers = Session.Computers.Count();
+	Session.Options.ComputerAI = ComputerAIChoiceType::From_Seats(ais, ComputerAIType::CLASSIC);
+	Session.ComputersFromLobby = true;
 	Session.Options.AIDifficulty = (DiffType)(first < 0 ? DIFF_NORMAL : first);
 }
 
@@ -463,27 +470,12 @@ static void Commit(UISkirmishState const & state)
 		strcpy(Scen->ScenarioName, Session.ScenarioFileName);
 	}
 
-	Session.Options.UnitCount = state.UnitCount;
-	BuildLevel = state.TechLevel;
-	Session.Options.Credits = state.Credits;
-	Session.Options.GameSpeed = OptionsClass::Speed_From_Slider(state.GameSpeed);
+	UI_Room_Write_Session(state);
+	// A skirmish has no switch for this and keeps the rules' own answer.
+	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
 	Options.GameSpeed = Session.Options.GameSpeed;
 
 	Seat_Players(state);
-
-	Session.Options.Bases = state.Bases;
-	Session.Options.Goodies = state.Crates;
-	Session.Options.FogOfWar = state.Fog;
-	Session.Options.BridgeDestruction = state.Bridges;
-	Session.Options.MCVRedeploy = state.Redeploy;
-	Session.Options.ShortGame = state.ShortGame;
-	Session.Options.HarvTruce = state.HarvesterTruce;
-	Session.Options.CrapEngineers = state.MultiEngineer;
-	// A skirmish has no switch for this and keeps the rules' own answer.
-	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
-	Session.Options.SWAllowed = state.SuperWeapons;
-	Session.Options.BuildOffAlly = state.BuildOffAlly;
-	Session.Options.ComputerAI = state.Layout.Coop ? ComputerAIType::CLASSIC : Computer_AI_From_Number(state.ComputerAI);
 
 	// A declared lobby's options replace the screen's own, as the launch file the client writes would.
 	Session.Options.LobbyChoice.clear();
@@ -801,6 +793,7 @@ static void Default_Slots(UISkirmishState & state)
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		state.Slots[row].Kind = row == 1 ? UI_SKIRMISH_SLOT_MEDIUM : UI_SKIRMISH_SLOT_OPEN;
 		state.Slots[row].Color = row;
+		state.Slots[row].AI = state.ComputerAI;
 	}
 }
 
@@ -967,20 +960,10 @@ class UISkirmishEngineServiceClass : public UISkirmishServiceClass
 
 static void Fill_Choice_Tables(UISkirmishState & state)
 {
-	static char const * const kinds[UI_SKIRMISH_SLOT_KINDS] = {
-		"Open", "Closed", Computer_Difficulty_Name(DIFF_EASY), Computer_Difficulty_Name(DIFF_NORMAL), Computer_Difficulty_Name(DIFF_HARD)};
-	state.Kinds.clear();
-	for (int kind = 0; kind < UI_SKIRMISH_SLOT_KINDS; kind++) {
-		UISkirmishOption option;
-		option.Label = kinds[kind];
-		option.Value = kind;
-		state.Kinds.push_back(option);
-	}
-
 	state.Teams.clear();
 	for (int team = 0; team <= UI_SKIRMISH_MAX_TEAMS; team++) {
 		UISkirmishOption option;
-		option.Label = team == 0 ? "None" : std::to_string(team);
+		option.Label = UI_Room_Team_Name(team - 1);
 		option.Value = team;
 		state.Teams.push_back(option);
 	}
@@ -1007,32 +990,19 @@ static void Fill_Choice_Tables(UISkirmishState & state)
 
 static void Fill_Rule_Options(UISkirmishState & state)
 {
-	state.UnitCountMin = SessionClass::CountMin[1];
-	state.UnitCountMax = SessionClass::CountMax[1];
-	state.UnitCount = Session.Options.UnitCount;
-
-	state.TechLevelMax = MPLAYER_BUILD_LEVEL_MAX;
-	state.TechLevel = BuildLevel;
-
-	state.CreditsMin = UI_SKIRMISH_MIN_MONEY;
-	state.CreditsMax = Rule->MPMaxMoney;
-	state.CreditsStep = 250;
-	state.Credits = Session.Options.Credits;
-
+	UI_Room_Read_Session(state, UI_SKIRMISH_MIN_MONEY, 250);
 	// Until a match starts from this screen, these options take the values of [MultiplayerDialogSettings].
 	bool const rules_defaults = !Options_Started;
-	state.GameSpeed = OptionsClass::Slider_From_Speed(rules_defaults ? Rule->MPGameSpeed : Session.Options.GameSpeed);
-
-	state.Bases = Session.Options.Bases;
-	state.Crates = Session.Options.Goodies;
-	state.Fog = rules_defaults ? Rule->IsMPFogOfWar : Session.Options.FogOfWar;
-	state.Bridges = Session.Options.BridgeDestruction;
-	state.Redeploy = rules_defaults ? Rule->IsMPMCVRedeploys : Session.Options.MCVRedeploy;
-	state.ShortGame = rules_defaults ? Rule->IsMPShortGame : Session.Options.ShortGame;
-	state.MultiEngineer = rules_defaults ? Rule->IsMPMultiEngineer : Session.Options.CrapEngineers;
-	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
-	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
-	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
+	if (rules_defaults) {
+		state.GameSpeed = state.Defaults.GameSpeed;
+		state.FogOfWar = state.Defaults.FogOfWar;
+		state.Redeploy = state.Defaults.Redeploy;
+		state.ShortGame = state.Defaults.ShortGame;
+		state.MultiEngineer = state.Defaults.MultiEngineer;
+		state.SuperWeapons = state.Defaults.SuperWeapons;
+		state.BuildOffAlly = state.Defaults.BuildOffAlly;
+		state.HarvesterTruce = state.Defaults.HarvesterTruce;
+	}
 	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI.All);
 }
 
@@ -1123,7 +1093,7 @@ static void Log_Lobby_Setup(UISkirmishState const & state)
 {
 	DebugString("AUTOTEST lobby map %s rows %d units %d credits %d tech %d speed %d bases %d crates %d fog %d bridges %d redeploy %d shortgame %d engineer %d superweapons %d buildoffally %d truce %d\n",
 		Session.ScenarioFileName, state.Rows, state.UnitCount, state.Credits, state.TechLevel, state.GameSpeed,
-		state.Bases, state.Crates, state.Fog, state.Bridges, state.Redeploy, state.ShortGame, state.MultiEngineer,
+		state.Bases, state.Crates, state.FogOfWar, state.Bridges, state.Redeploy, state.ShortGame, state.MultiEngineer,
 		state.SuperWeapons, state.BuildOffAlly, state.HarvesterTruce);
 	if (state.Declared || state.Mode > 0) {
 		DebugString("AUTOTEST lobby mode %s choice %s\n", state.Lobby.Mode.c_str(), state.Lobby.To_Text().c_str());

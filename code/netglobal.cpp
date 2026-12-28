@@ -14,6 +14,7 @@
 #include "deploymentconfig.h"
 #include "mapgen.h"
 #include "mpload.h"
+#include "computerseats.h"
 #include "playercolor.h"
 #include "spectators.h"
 
@@ -568,6 +569,11 @@ namespace NetGlobal
 		// An accept status, or the host's word on spectators, is a single number with no fields to check.
 		if (text[0] == 'A' || text[0] == 'S') {
 			return(DecodeError::NONE);
+		}
+
+		if (text[0] == 'C') {
+			ComputerSeatListType seats;
+			return(Computer_Seats_From_Text(text + 1, seats) ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
 		}
 
 		if (text[0] == 'W') {

@@ -213,7 +213,7 @@ int Stock_Lobby_Mode(std::string_view choice)
 
 bool Stock_Lobby_Allies_Computers(void)
 {
-	int const mode = Session.Type == GAME_SKIRMISH ? -1 : Stock_Lobby_Mode(Session.Options.LobbyChoice);
+	int const mode = Session.Type == GAME_SKIRMISH || Session.ComputersFromLobby ? -1 : Stock_Lobby_Mode(Session.Options.LobbyChoice);
 	return(mode >= 0 && Stock_Lobby().Modes[mode].Teams == LobbyTeamRule::REQUIRED);
 }
 
@@ -303,7 +303,7 @@ std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & hou
 }
 
 
-int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer)
+int Mod_Lobby_Weighted_House(std::vector<int> const & pool, int fallback, unsigned int roll, bool computer)
 {
 	if (pool.empty()) {
 		return(fallback);
@@ -314,12 +314,20 @@ int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool compu
 		HouseTypeClass const * type = house < HouseTypes.Count() ? HouseTypes[house] : nullptr;
 		weights.push_back(type == nullptr ? 1 : (computer && type->AIRandomSelectionWeight >= 0 ? type->AIRandomSelectionWeight : type->RandomSelectionWeight));
 	}
+	int const total = ObjectKeyRules::Weight_Total(weights);
+	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(roll % (unsigned)total))] : pool[roll % pool.size()]);
+}
+
+
+int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer)
+{
+	if (pool.empty()) {
+		return(fallback);
+	}
 	// An autotest run draws from a fixed sequence, so a test's countries do not change between runs.
 	static std::mt19937 scripted(1);
 	std::random_device real;
-	unsigned const roll = AutoTest_Active() ? (unsigned)scripted() : real();
-	int const total = ObjectKeyRules::Weight_Total(weights);
-	return(total > 0 ? pool[ObjectKeyRules::Weighted_Index(weights, (int)(roll % (unsigned)total))] : pool[roll % pool.size()]);
+	return(Mod_Lobby_Weighted_House(pool, fallback, AutoTest_Active() ? (unsigned)scripted() : real(), computer));
 }
 
 

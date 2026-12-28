@@ -183,7 +183,11 @@ std::string CnCNetRoomClass::Sides_Note(void) const
 	}
 	auto const computers = OptionList.find(CNCNET_OPTION_AI_PLAYERS);
 	int const ai = computers == OptionList.end() ? 0 : std::max(0, To_Int(computers->second, 0));
-	return(Room_Sides_Problem(teams, ai, Watching_Count()));
+	ComputerSeatListType const seats = CnCNet_Computer_Seats(OptionList);
+	for (int seat = 0; seat < ai; seat++) {
+		teams.push_back(Computer_Seat_At(seats, seat).Team);
+	}
+	return(Room_Sides_Problem(teams, Watching_Count()));
 }
 
 

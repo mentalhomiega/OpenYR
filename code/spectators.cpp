@@ -40,10 +40,10 @@ bool Seat_Free(int others_playing, int seats)
 }
 
 
-int Fighting_Sides(std::vector<int> const & player_teams, int computers)
+int Fighting_Sides(std::vector<int> const & player_teams)
 {
 	std::set<int> teams;
-	int sides = std::max(computers, 0);
+	int sides = 0;
 	for (int team : player_teams) {
 		if (team < 0) {
 			sides++;
@@ -69,12 +69,12 @@ std::string Sides_Problem(int sides, int watching)
 }
 
 
-std::string Room_Sides_Problem(std::vector<int> const & player_teams, int computers, int watching)
+std::string Room_Sides_Problem(std::vector<int> const & player_teams, int watching)
 {
-	if (watching == 0 && static_cast<int>(player_teams.size()) + std::max(computers, 0) < 2) {
+	if (watching == 0 && player_teams.size() < 2) {
 		return(std::string());
 	}
-	return(Sides_Problem(Fighting_Sides(player_teams, computers), watching));
+	return(Sides_Problem(Fighting_Sides(player_teams), watching));
 }
 
 

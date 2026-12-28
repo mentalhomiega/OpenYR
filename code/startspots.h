@@ -39,6 +39,7 @@ struct SeatCounts
 	int Extra = 0;			// Seats added past the numbered starts, as the host asked, kept within what the limit allows.
 	int ExtraMax = 0;		// The most seats the host may add.
 	int ComputersMax = 0;	// The computer players the host may seat beside the people.
+	bool HumansOnly = false;	// The mode takes no computer players.
 };
 
 // numbered_starts is the map's count, or -1 when it is not known. rules_players is the Rules/Session MaxPlayers limit

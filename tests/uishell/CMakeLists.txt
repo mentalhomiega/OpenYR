@@ -69,6 +69,7 @@ opents_add_test(UIShell
         ui/screens/scenario/uiscenario.cpp
         ui/screens/missionscore/uimissionscore.cpp
         ui/screens/score/uiscore.cpp
+        ui/screens/room/uiroom.cpp
         ui/screens/skirmish/uiskirmish.cpp
         ui/uimappins.cpp
         ui/screens/hudsettings/uihudsettings.cpp

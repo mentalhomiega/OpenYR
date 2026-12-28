@@ -23,6 +23,7 @@
 #include "netdlg2.h"
 #include "netshare.h"
 #include "playercolor.h"
+#include "roomcomputers.h"
 #include "session.h"
 #include "spawner.h"
 
@@ -196,19 +197,17 @@ namespace
 void Seat_Layout_Computers(LobbyLayoutType const & layout)
 {
 	Clear_Vector(&Session.Computers);
-	if (!layout.Coop) {
-		return;
-	}
 	for (LobbyEnemyType const & enemy : layout.Computers()) {
 		NodeNameType * node = new NodeNameType;
 		node->Player.House = enemy.Side;
 		node->Player.Color = enemy.Color;
 		node->Player.SpawnChoice = enemy.Start;
 		node->Player.Handicap = layout.Difficulty;
-		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_Difficulty_Name(Opposite_Difficulty(layout.Difficulty >= 0 ? layout.Difficulty : DIFF_NORMAL)));
+		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_AI_Name(Session.Options.ComputerAI.For_Seat(Session.Computers.Count())));
 		Session.Computers.Add(node);
 	}
 	Session.Options.AIPlayers = (int)layout.Computers().size();
+	Session.ComputersFromLobby = true;
 	DebugString("[Lobby] Co-op layout: %d computer players seated from the map.\n", (int)layout.Computers().size());
 }
 
@@ -220,12 +219,15 @@ void Lan_Lobby_Commit(bool host)
 	LobbyChoiceType const & choice = host ? HostChoice : GuestChoice;
 	if (!Lan_Lobby_Offered() || choice.Is_Empty() || (!host && !GuestProblem.empty())) {
 		Session.Options.LobbyChoice.clear();
-		return;
-	}
-	if (Match_Lobby(true).Stock) {
+	} else if (Match_Lobby(true).Stock) {
 		Spawner_Commit_Stock_Mode(choice);
-		return;
+	} else {
+		Spawner_Commit_Lobby_Choice(choice, Session.ScenarioFileName, true);
+		LobbyLayoutType const layout = Lan_Lobby_Layout(host);
+		if (layout.Coop) {
+			Seat_Layout_Computers(layout);
+			return;
+		}
 	}
-	Spawner_Commit_Lobby_Choice(choice, Session.ScenarioFileName, true);
-	Seat_Layout_Computers(Lan_Lobby_Layout(host));
+	Room_Computers_Seat_Session(Net2_Seat_Limits());
 }

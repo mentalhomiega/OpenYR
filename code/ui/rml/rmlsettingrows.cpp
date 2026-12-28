@@ -15,7 +15,7 @@
 #include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 
 
-bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * name, std::vector<UISettingRow> & rows)
+bool UI_Rml_Setting_Rows_Register(Rml::DataModelConstructor & model)
 {
 	Rml::StructHandle<UISettingRow> row = model.RegisterStruct<UISettingRow>();
 	if (!row || !model.RegisterArray<std::vector<std::string>>() || !model.RegisterArray<std::vector<UISettingRow>>()) {
@@ -37,7 +37,14 @@ bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * na
 	row.RegisterMember("items", &UISettingRow::Items);
 	row.RegisterMember("note", &UISettingRow::Note);
 	row.RegisterMember("locked", &UISettingRow::Locked);
-	return(model.Bind(name, &rows));
+	row.RegisterMember("step", &UISettingRow::Step);
+	return(true);
+}
+
+
+bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * name, std::vector<UISettingRow> & rows)
+{
+	return(UI_Rml_Setting_Rows_Register(model) && model.Bind(name, &rows));
 }
 
 
@@ -45,6 +52,7 @@ void UI_Rml_Show_Selection(Rml::ElementDocument * document, std::string const & 
 {
 	Rml::ElementFormControlSelect * select = document != nullptr ? rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById(id)) : nullptr;
 	if (select == nullptr) {
+		seen.erase(id);
 		return;
 	}
 	int const chosen = select->GetSelection();

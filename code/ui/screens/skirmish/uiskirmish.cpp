@@ -11,19 +11,13 @@
 #include "computerai.h"
 #include "spectators.h"
 
-#include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
 #include "ui/screens/colorpick/uicolorpick.h"
-#include "ui/screens/colorpick/uicolorpickview.h"
 
-#include <RmlUi/Core/Element.h>
-#include <RmlUi/Core/ElementDocument.h>
-#include <RmlUi/Core/Elements/ElementFormControlSelect.h>
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
-#include <map>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -32,12 +26,8 @@
 namespace
 {
 
-/// <summary>The drop-downs of a player row: kind, side, start and team. The color is a button of its own.</summary>
-int const FIELDS = 4;
-
 enum SlotField
 {
-	FIELD_KIND,
 	FIELD_SIDE,
 	FIELD_START,
 	FIELD_TEAM,
@@ -118,6 +108,7 @@ UISkirmishPresenterClass::UISkirmishPresenterClass(UISkirmishServiceClass & serv
 {
 	Take_Presets("");
 	Settle_Slots();
+	Show_Room();
 }
 
 
@@ -145,14 +136,17 @@ void UISkirmishPresenterClass::Take_Presets(std::string const & pick)
 
 
 /// <summary>
-/// Brings the player list in line with the lists the choices point into and with the map: every
-/// choice is in range, no two rows share a color, and no two playing rows share a numbered start.
+/// Brings the player list in line with the lists the choices point into and with the map: the computer
+/// players take the first rows, every choice is in range, no two rows share a color, and no two playing rows share a numbered start.
 /// </summary>
 void UISkirmishPresenterClass::Settle_Slots(void)
 {
 	UISkirmishState & state = State;
 
 	state.Slots.resize(UI_SKIRMISH_MAX_SLOTS);
+	if (!state.Layout.Coop) {
+		std::stable_partition(state.Slots.begin() + 1, state.Slots.end(), [](UISkirmishSlot const & slot) { return(slot.Kind >= UI_SKIRMISH_SLOT_EASY); });
+	}
 	state.Rows = state.Starts.size() > 1 ? (int)state.Starts.size() - 1 : state.Rows;
 
 	// A match of more players than the map has numbered starts adds rows by hand, up to sixteen.
@@ -163,6 +157,7 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 	for (int row = 0; row < UI_SKIRMISH_MAX_SLOTS; row++) {
 		UISkirmishSlot & slot = state.Slots[row];
 		slot.Kind = Clamp_Low_Wins(slot.Kind, 0, UI_SKIRMISH_SLOT_KINDS - 1);
+		slot.AI = static_cast<int>(Computer_AI_From_Number(slot.AI));
 		slot.Side = Clamp_Low_Wins(slot.Side, 0, state.Sides.empty() ? 0 : (int)state.Sides.size() - 1);
 		slot.Color = Clamp_Low_Wins(slot.Color, 0, state.Colors.empty() ? 0 : (int)state.Colors.size() - 1);
 		slot.Start = Clamp_Low_Wins(slot.Start, 0, state.Starts.empty() ? 0 : (int)state.Starts.size() - 1);
@@ -234,32 +229,188 @@ void UISkirmishPresenterClass::Settle_Slots(void)
 		state.StartNote = "This map is made for " + std::to_string(state.Layout.MinPeople) + " people.";
 	}
 
-	Settle_Pins();
+}
+
+
+int UISkirmishPresenterClass::Slot_Of(int row) const
+{
+	UIRoomRow const * const shown = Room.Row_At(row);
+	return(shown != nullptr ? std::atoi(shown->Key.c_str()) : -1);
 }
 
 
 /// <summary>
-/// Builds the pins over the map preview: one for each numbered start, taken by the playing row that holds it, in that row's
-/// colour, and free otherwise. A row set to Random holds no pin until the game starts.
+/// Makes what the room screen shows from the state: a row for the person and one for each computer player.
 /// </summary>
-void UISkirmishPresenterClass::Settle_Pins(void)
+void UISkirmishPresenterClass::Show_Room(void)
 {
-	UISkirmishState & state = State;
-	state.Pins.clear();
-	for (UIMapPinSpot const & spot : state.PinSpots) {
-		std::string occupant;
-		std::string color;
-		for (int row = 0; row < state.Rows && occupant.empty(); row++) {
-			UISkirmishSlot const & slot = state.Slots[row];
-			if (state.Is_Playing(row) && slot.Start > 0 && slot.Start < (int)state.Starts.size() && state.Starts[slot.Start].Value == spot.Number) {
-				occupant = row == 0 ? (state.Handle.empty() ? std::string("You") : state.Handle) : state.Kinds[slot.Kind].Label + " computer";
-				color = slot.Swatch;
+	State.BasesLocked = State.Layout.ForceBases;
+	Room.Host = true;
+	Room.Skirmish = true;
+	Room.Handle = State.Handle;
+	Room.Sides = State.Sides;
+	Room.Teams = State.Teams;
+	Room.Starts = State.Starts;
+	Room.Rows.clear();
+	for (int slot = 0; slot < State.Rows && slot < static_cast<int>(State.Slots.size()); slot++) {
+		if (State.Is_Active(slot)) {
+			Show_Row(slot);
+		}
+	}
+	bool const own_seats = !State.Layout.Coop;
+	int const computers = State.Computer_Count();
+	Room.CanAdd = own_seats && computers + 1 < UI_SKIRMISH_MAX_SLOTS;
+	Room.CanRemove = own_seats && computers > 0;
+	Room.RemoveTip = "Removes the computer player you picked with a click on the name, or the last one.";
+
+	int const slot = Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
+	if (slot > 0) {
+		UI_Room_Settle_Window(Room, static_cast<ComputerAIType>(State.Slots[slot].AI), State.Slots[slot].Kind - UI_SKIRMISH_SLOT_EASY);
+	} else {
+		Room.Computer.Open = false;
+	}
+
+	Room.MapName = State.MapName;
+	Room.Pins = UI_Room_Pins(State.PinSpots, Room);
+	Room.HasModes = State.HasModes;
+	Room.Modes = State.Modes;
+	Room.Mode = State.Mode;
+	Room.ModeTip = State.ModeTip;
+	Room.Columns = UI_Room_Option_Columns(State, State.Declared, State.LobbyRows, false);
+	Room.Changes = UI_Room_Changes(Room.Columns);
+	Room.Notice = State.Notice;
+	Room.StartNote = State.StartNote;
+	Room.PresetsOn = State.PresetsOn;
+	Room.PresetList = State.PresetList;
+	Room.PresetPick = State.PresetPick;
+	Room.PresetName = State.PresetName;
+}
+
+
+void UISkirmishPresenterClass::Show_Row(int slot)
+{
+	UISkirmishSlot const & held = State.Slots[slot];
+	UIRoomRow row;
+	row.Key = std::to_string(slot);
+	row.Edit = true;
+	row.Color = held.Swatch;
+	row.Side = held.Side;
+	row.Team = held.Team;
+	row.Start = held.Start;
+	row.StartNumber = held.Playing && Index_In_Range(held.Start, State.Starts.size()) ? State.Starts[held.Start].Value : 0;
+	row.SideLocked = held.Locked;
+	row.ColorLocked = held.Locked || !held.Playing;
+	row.TeamLocked = held.Locked || !held.Playing || State.TeamsLocked;
+	row.StartLocked = held.Locked || !held.Playing || State.StartsLocked;
+	row.ColorName = held.ColorName;
+	row.ColorTip = held.ColorTip;
+	row.Swatch = held.Swatch;
+	row.Note = held.Note;
+	UI_Room_Name_Choices(Room, row);
+	if (slot == 0) {
+		row.Own = true;
+		row.NameEdit = true;
+		row.Name = State.Handle.empty() ? std::string("You") : State.Handle;
+		row.Status = "You";
+	} else {
+		std::vector<ComputerAIType> ais;
+		for (int other = 1; other < State.Rows; other++) {
+			if (State.Is_Active(other)) {
+				ais.push_back(State.Layout.Coop ? ComputerAIType::CLASSIC : static_cast<ComputerAIType>(State.Slots[other].AI));
 			}
 		}
-		UIMapPin pin = UI_Map_Pin_Make(spot, occupant, color);
-		pin.Choice = UI_Skirmish_Option_Index(state.Starts, spot.Number);
-		state.Pins.push_back(pin);
+		row.Computer = true;
+		row.Name = Computer_Player_Names(ais)[Room.Rows.size() - 1];
+		row.Level = UI_Room_Level_Name(held.Kind - UI_SKIRMISH_SLOT_EASY);
+		row.CanOpen = !held.Locked;
+		row.Selected = slot == Picked;
 	}
+	Room.Rows.push_back(row);
+}
+
+
+/// <summary>
+/// Seats another computer player like the last one. Past the map's numbered starts it brings a row for a seat on open ground.
+/// </summary>
+void UISkirmishPresenterClass::Add_Computer(void)
+{
+	int const slot = State.Computer_Count() + 1;
+	if (!Room.CanAdd) {
+		return;
+	}
+	if (slot >= State.Rows) {
+		State.ExtraRows++;
+	}
+	// A smaller map hides rows without emptying them, so the row may still hold its player.
+	UISkirmishSlot & added = State.Slots[slot];
+	if (added.Kind < UI_SKIRMISH_SLOT_EASY) {
+		added.Kind = slot > 1 ? State.Slots[slot - 1].Kind : static_cast<int>(UI_SKIRMISH_SLOT_MEDIUM);
+		added.AI = slot > 1 ? State.Slots[slot - 1].AI : State.ComputerAI;
+		added.Side = 0;
+		added.Start = 0;
+		added.Team = State.Layout.Teams == LobbyTeamRule::REQUIRED ? UI_SKIRMISH_MAX_TEAMS : 0;
+	}
+	State.Notice.clear();
+	Settle_Slots();
+}
+
+
+void UISkirmishPresenterClass::Remove_Computer(void)
+{
+	if (!Room.CanRemove) {
+		return;
+	}
+	int const slot = State.Is_Active(Picked) && Picked > 0 ? Picked : State.Computer_Count();
+	if (State.ExtraRows > 0 && State.Computer_Count() + 1 == State.Rows) {
+		State.ExtraRows--;
+	}
+	State.Slots[slot].Kind = UI_SKIRMISH_SLOT_OPEN;
+	// The players a smaller map hides must not move up into the seat.
+	for (int hidden = State.Rows; hidden < UI_SKIRMISH_MAX_SLOTS; hidden++) {
+		State.Slots[hidden].Kind = UI_SKIRMISH_SLOT_OPEN;
+	}
+	State.Notice.clear();
+	Settle_Slots();
+	Picked = Picked > 0 ? std::min(Picked, State.Computer_Count()) : 0;
+}
+
+
+/// <summary>
+/// Handles the changes to the list of computer players and to what the computer window sets.
+/// </summary>
+bool UISkirmishPresenterClass::Execute_Computers(UIIntent const & intent)
+{
+	bool const ai = intent.Name == "computerai";
+	bool const level = intent.Name == "computerlevel";
+	bool const copy = intent.Name == "computercopy";
+	if (intent.Name == "addcomputer") {
+		Add_Computer();
+	} else if (intent.Name == "remove") {
+		Remove_Computer();
+	} else if (intent.Name == "pick") {
+		Picked = std::max(0, Slot_Of(intent.Value));
+	} else if (!ai && !level && !copy) {
+		return(false);
+	}
+	int const slot = (ai || level || copy) && Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
+	if (slot <= 0 || State.Slots[slot].Locked) {
+		return(true);
+	}
+	UISkirmishSlot & computer = State.Slots[slot];
+	if (ai) {
+		computer.AI = static_cast<int>(Computer_AI_From_Number(intent.Value));
+		State.ComputerAI = computer.AI;
+	} else if (level) {
+		computer.Kind = UI_SKIRMISH_SLOT_EASY + Clamp_Low_Wins(intent.Value, 0, 2);
+	} else {
+		for (int other = 1; other < State.Rows; other++) {
+			if (State.Is_Active(other)) {
+				State.Slots[other].AI = computer.AI;
+				State.Slots[other].Kind = computer.Kind;
+			}
+		}
+	}
+	return(true);
 }
 
 
@@ -270,20 +421,14 @@ void UISkirmishPresenterClass::Settle_Pins(void)
 void UISkirmishPresenterClass::Choose(int row, int field, int index)
 {
 	UISkirmishState & state = State;
-	if (row < 0 || row >= state.Rows || (field == FIELD_KIND && row == 0) || state.Slots[row].Locked) {
+	if (row < 0 || row >= state.Rows || state.Slots[row].Locked) {
 		return;
 	}
 
 	UISkirmishSlot & slot = state.Slots[row];
 	switch (field) {
-		case FIELD_KIND:
-			if (index >= 0 && index < UI_SKIRMISH_SLOT_KINDS) {
-				slot.Kind = index;
-			}
-			break;
-
 		case FIELD_SIDE:
-			if (Index_In_Range(index, state.Sides.size()) && !state.Sides[index].Disabled) {
+			if (Index_In_Range(index, state.Sides.size()) && !state.Sides[index].Disabled && (row == 0 || !state.Sides[index].Watch)) {
 				slot.Side = index;
 			}
 			break;
@@ -353,7 +498,7 @@ bool UISkirmishPresenterClass::Judge_Setup(void)
 				teams.push_back(state.Slots[row].Team == 0 ? -1 : state.Slots[row].Team);
 			}
 		}
-		state.Notice = Sides_Problem(Fighting_Sides(teams, 0), 1);
+		state.Notice = Sides_Problem(Fighting_Sides(teams), 1);
 		return(state.Notice.empty());
 	}
 
@@ -387,11 +532,34 @@ bool UISkirmishPresenterClass::Judge_Setup(void)
 
 void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 {
-	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)) {
+	Execute_Intent(intent);
+	Show_Room();
+}
+
+
+void UISkirmishPresenterClass::Execute_Intent(UIIntent const & intent)
+{
+	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)
+		|| (!State.Picker.Open && UI_Room_Window_Execute(Room, intent)) || Execute_Computers(intent)) {
+		if (intent.Name == "computeropen") {
+			Picked = std::max(0, Slot_Of(intent.Value));
+		}
 		return;
 	}
-	if (UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
+	if (State.Declared && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
 		Take_Lobby_Rows();
+		return;
+	}
+	State.BasesLocked = State.Layout.ForceBases;
+	if (intent.Name == "optiondefaults") {
+		UI_Room_Options_Reset(State);
+		if (State.Declared) {
+			UI_Setting_Rows_Reset(State.LobbyRows);
+			Take_Lobby_Rows();
+		}
+		return;
+	}
+	if (UI_Room_Option_Execute(State, intent.Name, intent.Value)) {
 		return;
 	}
 	if (intent.Name == "lobbymode") {
@@ -400,68 +568,21 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 			Service.Settle_Lobby(State, true);
 			Settle_Slots();
 		}
-	} else if (intent.Name == "moreseats" || intent.Name == "fewerseats") {
-		if (intent.Name == "fewerseats" && State.ExtraRows > 0) {
-			State.Slots[State.Rows - 1].Kind = UI_SKIRMISH_SLOT_OPEN;
-			State.ExtraRows--;
-		} else if (intent.Name == "moreseats") {
-			State.ExtraRows++;
-		}
-		Settle_Slots();
 	} else if (intent.Name == "handle") {
 		State.Handle = intent.Text;
-	} else if (intent.Name == "slotkind") {
-		Choose(intent.Value, FIELD_KIND, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "slotside") {
-		Choose(intent.Value, FIELD_SIDE, std::atoi(intent.Text.c_str()));
+		Choose(Slot_Of(intent.Value), FIELD_SIDE, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "slotstart") {
-		Choose(intent.Value, FIELD_START, std::atoi(intent.Text.c_str()));
+		Choose(Slot_Of(intent.Value), FIELD_START, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "pinstart") {
 		// A click on a free pin gives the person's own seat that start; a pin another seat holds is left alone.
-		for (UIMapPin const & pin : State.Pins) {
+		for (UIMapPin const & pin : Room.Pins) {
 			if (pin.Choice == intent.Value && !pin.Taken) {
 				Choose(0, FIELD_START, intent.Value);
 			}
 		}
 	} else if (intent.Name == "slotteam") {
-		Choose(intent.Value, FIELD_TEAM, std::atoi(intent.Text.c_str()));
-	} else if (intent.Name == "bases") {
-		State.Bases = intent.Value != 0 || State.Layout.ForceBases;
-
-		if (!State.Bases) {
-			State.ShortGame = false;
-		}
-	} else if (intent.Name == "short") {
-		State.ShortGame = intent.Value != 0;
-		if (State.ShortGame) {
-			State.Bases = true;
-		}
-	} else if (intent.Name == "crates") {
-		State.Crates = intent.Value != 0;
-	} else if (intent.Name == "fog") {
-		State.Fog = intent.Value != 0;
-	} else if (intent.Name == "bridges") {
-		State.Bridges = intent.Value != 0;
-	} else if (intent.Name == "redeploy") {
-		State.Redeploy = intent.Value != 0;
-	} else if (intent.Name == "engineer") {
-		State.MultiEngineer = intent.Value != 0;
-	} else if (intent.Name == "truce") {
-		State.HarvesterTruce = intent.Value != 0;
-	} else if (intent.Name == "superweapons") {
-		State.SuperWeapons = intent.Value != 0;
-	} else if (intent.Name == "buildoffally") {
-		State.BuildOffAlly = intent.Value != 0;
-	} else if (intent.Name == "computerai") {
-		State.ComputerAI = Clamp_Low_Wins(intent.Value, 0, COMPUTER_AI_COUNT - 1);
-	} else if (intent.Name == "units") {
-		State.UnitCount = Clamp_Low_Wins(intent.Value, State.UnitCountMin, State.UnitCountMax);
-	} else if (intent.Name == "credits") {
-		State.Credits = Clamp_Low_Wins(intent.Value, State.CreditsMin, State.CreditsMax);
-	} else if (intent.Name == "tech") {
-		State.TechLevel = Clamp_Low_Wins(intent.Value, 1, State.TechLevelMax);
-	} else if (intent.Name == "speed") {
-		State.GameSpeed = Clamp_Low_Wins(intent.Value, 0, 6);
+		Choose(Slot_Of(intent.Value), FIELD_TEAM, std::atoi(intent.Text.c_str()));
 	} else if (intent.Name == "presetname") {
 		State.PresetName = intent.Text;
 	} else if (intent.Name == "presetpick") {
@@ -501,7 +622,7 @@ void UISkirmishPresenterClass::Execute(UIIntent const & intent)
 		State.Notice.clear();
 		Settle_Slots();
 	} else if (intent.Name == "pickopen") {
-		Open_Picker(intent.Value);
+		Open_Picker(Slot_Of(intent.Value));
 	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
 		Apply_Picker();
 	} else if (intent.Name == "ok") {
@@ -610,7 +731,7 @@ void UISkirmishPresenterClass::Apply_Picker(void)
 
 /// <summary>
 /// Writes a row's choices as the text kept in the settings file: the kind, the side's value, the
-/// color, the start's value and the team, separated by commas.
+/// color, the start's value, the team, the free color and the AI, separated by commas.
 /// </summary>
 std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row)
 {
@@ -624,14 +745,14 @@ std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row)
 	int const start = slot.Start < (int)state.Starts.size() ? state.Starts[slot.Start].Value : 0;
 
 	char text[64];
-	std::snprintf(text, sizeof(text), "%d,%d,%d,%d,%d,%u", slot.Kind, side, slot.Color, start, slot.Team, slot.Custom);
+	std::snprintf(text, sizeof(text), "%d,%d,%d,%d,%d,%u,%d", slot.Kind, side, slot.Color, start, slot.Team, slot.Custom, slot.AI);
 	return(text);
 }
 
 
 /// <summary>
 /// Takes a row's choices from text written by UI_Skirmish_Slot_Text. A part that is missing or
-/// names something the lists no longer hold leaves the row's own choice, or Random.
+/// names something the lists no longer hold leaves the row's own choice, or Random. Text saved without an AI takes the state's.
 /// </summary>
 void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const & text)
 {
@@ -641,13 +762,15 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 
 	int values[5];
 	unsigned int custom = 0;
-	int const read = std::sscanf(text.c_str(), "%d,%d,%d,%d,%d,%u", &values[0], &values[1], &values[2], &values[3], &values[4], &custom);
+	int ai = state.ComputerAI;
+	int const read = std::sscanf(text.c_str(), "%d,%d,%d,%d,%d,%u,%d", &values[0], &values[1], &values[2], &values[3], &values[4], &custom, &ai);
 	if (read < 5) {
 		return;
 	}
 
 	UISkirmishSlot & slot = state.Slots[row];
 	slot.Kind = values[0];
+	slot.AI = ai;
 
 	int index = UI_Skirmish_Option_Index(state.Sides, values[1]);
 	slot.Side = index >= 0 ? index : 0;
@@ -655,7 +778,7 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 	index = UI_Skirmish_Option_Index(state.Starts, values[3]);
 	slot.Start = index >= 0 ? index : 0;
 	slot.Team = values[4];
-	slot.Custom = (read == 6 && Player_Color_Is_Custom(custom)) ? Player_Color_Pack(Player_Color_Unpack(custom)) : 0;
+	slot.Custom = (read >= 6 && Player_Color_Is_Custom(custom)) ? Player_Color_Pack(Player_Color_Unpack(custom)) : 0;
 }
 
 
@@ -676,199 +799,7 @@ int UI_Skirmish_Extra_Rows(UISkirmishState const & state, int saved)
 }
 
 
-namespace
-{
-
-class UISkirmishViewClass : public UIColorPickViewClass
-{
-	public:
-		explicit UISkirmishViewClass(UISkirmishPresenterClass & presenter) :
-			UIColorPickViewClass(presenter, "skirmish.rml", "skirmish"),
-			Data(presenter),
-			Shown(-1)
-		{
-			for (auto & row : Chosen) {
-				for (int & chosen : row) {
-					chosen = -2;
-				}
-			}
-		}
-
-		virtual void Sync(void) override
-		{
-			for (char const * name : Live) {
-				Model.DirtyVariable(name);
-			}
-
-			Show_Surface("preview", Shown, Data.State.Preview);
-			Fit_Overlay("preview", "pins", Data.State.Preview, PinFit);
-			Show_Picker(Data.State.Picker);
-		}
-
-		/// <summary>
-		/// Keeps each drop-down's shown text with its chosen option. A row the presenter gives
-		/// another start moves the option's selected attribute behind the drop-down's back, which
-		/// leaves the old text showing, so a drop-down whose option moved is told.
-		/// </summary>
-		virtual void Placed(void) override
-		{
-			UIRmlViewClass::Placed();
-
-			static char const * const fields[FIELDS] = {"kind", "side", "start", "team"};
-			Rml::ElementDocument * document = Document();
-			for (int row = 0; document != nullptr && row < UI_SKIRMISH_MAX_SLOTS; row++) {
-				for (int field = 0; field < FIELDS; field++) {
-					Rml::ElementFormControlSelect * select = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById(fields[field] + std::to_string(row)));
-					if (select == nullptr) {
-						continue;
-					}
-
-					int const chosen = select->GetSelection();
-					if (chosen != Chosen[row][field]) {
-						Chosen[row][field] = chosen;
-						if (chosen >= 0) {
-							select->SetSelection(chosen);
-						}
-					}
-				}
-			}
-
-			// A mode or a map can change a lobby drop-down's value, which leaves the old text showing in the same way.
-			UI_Rml_Show_Selection(document, "lobby-mode", LobbyChosen);
-			UI_Rml_Show_Selection(document, "computerai", LobbyChosen);
-			UI_Rml_Show_Selection(document, "presetlist", LobbyChosen);
-			for (UISettingRow const & row : Data.State.LobbyRows) {
-				if (row.Kind == UISettingRowKind::CHOICE) {
-					UI_Rml_Show_Selection(document, row.ElementId, LobbyChosen);
-				}
-			}
-		}
-
-	protected:
-		virtual bool Bind(Rml::DataModelConstructor & model) override
-		{
-			Rml::StructHandle<UISkirmishOption> option = model.RegisterStruct<UISkirmishOption>();
-			Rml::StructHandle<UISkirmishSlot> slot = model.RegisterStruct<UISkirmishSlot>();
-			if (!option || !slot) {
-				return(false);
-			}
-			option.RegisterMember("label", &UISkirmishOption::Label);
-			option.RegisterMember("value", &UISkirmishOption::Value);
-			option.RegisterMember("color", &UISkirmishOption::Color);
-			option.RegisterMember("tip", &UISkirmishOption::Tip);
-			option.RegisterMember("disabled", &UISkirmishOption::Disabled);
-			option.RegisterMember("watch", &UISkirmishOption::Watch);
-
-			slot.RegisterMember("kind", &UISkirmishSlot::Kind);
-			slot.RegisterMember("playing", &UISkirmishSlot::Playing);
-			slot.RegisterMember("side", &UISkirmishSlot::Side);
-			slot.RegisterMember("color", &UISkirmishSlot::Color);
-			slot.RegisterMember("start", &UISkirmishSlot::Start);
-			slot.RegisterMember("team", &UISkirmishSlot::Team);
-			slot.RegisterMember("locked", &UISkirmishSlot::Locked);
-			slot.RegisterMember("note", &UISkirmishSlot::Note);
-			slot.RegisterMember("shown", &UISkirmishSlot::Shown);
-			slot.RegisterMember("active", &UISkirmishSlot::Active);
-			slot.RegisterMember("swatch", &UISkirmishSlot::Swatch);
-			slot.RegisterMember("colorname", &UISkirmishSlot::ColorName);
-			slot.RegisterMember("colortip", &UISkirmishSlot::ColorTip);
-
-			if (!UI_Register_Map_Pin(model)) {
-				return(false);
-			}
-
-			if (!UI_Register_Color_Structs(model)) {
-				return(false);
-			}
-
-			UISkirmishState & state = Data.State;
-			// A value the presenter changes is bound through live, so Sync dirties exactly the names bound here.
-			Live.clear();
-			auto live = [&](char const * name, auto * value) {
-				Live.push_back(name);
-				return(model.Bind(name, value));
-			};
-			Live.push_back("settingrows");
-			return(UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
-				&& model.RegisterArray<std::vector<UISkirmishOption>>()
-				&& model.RegisterArray<std::vector<UISkirmishSlot>>()
-				&& model.RegisterArray<std::vector<UIMapPin>>()
-				&& live("pins", &state.Pins)
-				&& live("presetson", &state.PresetsOn)
-				&& live("presetlist", &state.PresetList)
-				&& live("presetpick", &state.PresetPick)
-				&& live("presetname", &state.PresetName)
-				&& model.RegisterArray<std::vector<UIColorPresetOption>>()
-				&& model.RegisterArray<std::vector<UIColorRampStep>>()
-				&& live("handle", &state.Handle)
-				&& model.Bind("kinds", &state.Kinds)
-				&& live("sides", &state.Sides)
-				&& live("starts", &state.Starts)
-				&& live("teamslocked", &state.TeamsLocked)
-				&& live("startslocked", &state.StartsLocked)
-				&& live("teams", &state.Teams)
-				&& model.Bind("declared", &state.Declared)
-				&& model.Bind("modeson", &state.HasModes)
-				&& model.Bind("modes", &state.Modes)
-				&& live("mode", &state.Mode)
-				&& live("modetip", &state.ModeTip)
-				&& live("slots", &state.Slots)
-				&& live("rows", &state.Rows)
-				&& live("extrarows", &state.ExtraRows)
-				&& live("notice", &state.Notice)
-				&& live("startnote", &state.StartNote)
-				&& live("mapname", &state.MapName)
-				&& live("bases", &state.Bases)
-				&& live("baseslocked", &state.Layout.ForceBases)
-				&& live("crates", &state.Crates)
-				&& live("fog", &state.Fog)
-				&& live("bridges", &state.Bridges)
-				&& live("truce", &state.HarvesterTruce)
-				&& live("redeploy", &state.Redeploy)
-				&& live("shortgame", &state.ShortGame)
-				&& live("engineer", &state.MultiEngineer)
-				&& live("superweapons", &state.SuperWeapons)
-				&& live("buildoffally", &state.BuildOffAlly)
-				&& live("computerai", &state.ComputerAI)
-				&& live("ailocked", &state.Layout.Coop)
-				&& live("units", &state.UnitCount)
-				&& model.Bind("unitsmin", &state.UnitCountMin)
-				&& model.Bind("unitsmax", &state.UnitCountMax)
-				&& live("credits", &state.Credits)
-				&& model.Bind("creditsmin", &state.CreditsMin)
-				&& model.Bind("creditsmax", &state.CreditsMax)
-				&& model.Bind("creditsstep", &state.CreditsStep)
-				&& live("tech", &state.TechLevel)
-				&& model.Bind("techmax", &state.TechLevelMax)
-				&& live("speed", &state.GameSpeed)
-				&& live("pickopen", &state.Picker.Open)
-				&& live("pickswatch", &state.Picker.Swatch)
-				&& live("picknotice", &state.Picker.Notice)
-				&& live("pickvalue", &state.Picker.Value)
-				&& live("pickstyle", &state.Picker.MarkerStyle)
-				&& live("pickpresets", &state.Picker.Presets)
-				&& live("pickrgb", &state.Picker.ReadRGB)
-				&& live("pickhsv", &state.Picker.ReadHSV)
-				&& live("picknear", &state.Picker.Nearest)
-				&& live("pickramp", &state.Picker.Ramp));
-		}
-
-	private:
-		UISkirmishPresenterClass & Data;
-		// The names of the bound values Sync dirties, filled in by Bind.
-		std::vector<char const *> Live;
-		int Shown;
-		// Where the pins' layer lies over the preview (see Fit_Overlay).
-		int PinFit[4] = {-1, -1, -1, -1};
-		int Chosen[UI_SKIRMISH_MAX_SLOTS][FIELDS];
-		// The same for the lobby's drop-downs, by element id.
-		std::map<std::string, int> LobbyChosen;
-};
-
-}
-
-
 std::unique_ptr<UIViewClass> UI_Skirmish_View(UISkirmishPresenterClass & presenter)
 {
-	return(std::make_unique<UISkirmishViewClass>(presenter));
+	return(UI_Room_View(presenter, presenter.Room, presenter.State.Picker, presenter.State.Preview));
 }

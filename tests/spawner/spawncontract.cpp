@@ -1490,6 +1490,7 @@ int main(void)
 		built.AIDifficulty = 2;
 		built.Seed = 123456;
 		built.AINamesByDifficulty = true;
+		built.ComputerAINames = true;
 		built.HumanCount = 1;
 		built.Slots[0].Occupancy = OccupancyType::Human;
 		built.Slots[0].Name = "Tester";
@@ -1513,7 +1514,7 @@ int main(void)
 		std::string const built_text = built.Write_INI();
 		SpawnerConfigClass const again = Read(built_text.c_str(), (int)built_text.size());
 		Check(again.Session_Identity_CRC() == built.Session_Identity_CRC(), "a match built in code is the same match when read again");
-		Check(again.ScenarioName == "XMP29U2.MAP" && again.MapName == "The Alamo (2)" && again.Seed == 123456 && again.AINamesByDifficulty,
+		Check(again.ScenarioName == "XMP29U2.MAP" && again.MapName == "The Alamo (2)" && again.Seed == 123456 && again.AINamesByDifficulty && again.ComputerAINames,
 			"the map, its title, the seed and the naming of computers come back");
 		Check(again.Slots[0].Name == "Tester" && again.Slots[0].CustomColor != 0 && again.Slots[1].Country == -1 && again.Slots[2].Alliances[0] == 0
 			&& again.Slots[0].Alliances[0] == 2 && again.Slots[1].Occupancy == OccupancyType::Computer, "the seats keep their kinds, countries and alliances");

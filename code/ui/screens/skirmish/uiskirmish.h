@@ -14,6 +14,7 @@
 #include "ui/uimappins.h"
 #include "ui/uipreview.h"
 #include "ui/screens/colorpick/uicolorpick.h"
+#include "ui/screens/room/uiroom.h"
 #include "ui/uiscreen.h"
 #include "ui/uisettingrows.h"
 
@@ -33,7 +34,7 @@ enum UISkirmishChoice
 
 /// <summary>
 /// What a row of the player list holds. The first row is always the person at the keyboard;
-/// the others are empty seats or a computer player at one of three levels.
+/// the others are empty seats, which the screen does not list, or a computer player at one of three levels.
 /// </summary>
 enum UISkirmishSlotKind
 {
@@ -49,7 +50,7 @@ int const UI_SKIRMISH_MAX_SLOTS = MAX_MATCH_HOUSES;
 
 // A lobby row's key is this followed by the declared option's name, which keeps its intent apart from the screen's own.
 inline constexpr char UI_SKIRMISH_LOBBY_KEY[] = "LobbyOption";
-int const UI_SKIRMISH_MAX_TEAMS = 4;
+int const UI_SKIRMISH_MAX_TEAMS = MAX_ROOM_TEAMS;
 
 
 struct UISkirmishState;
@@ -71,18 +72,7 @@ class UISkirmishServiceClass
 };
 
 
-struct UISkirmishOption
-{
-	std::string Label;
-	int Value = 0;
-	std::string Color;
-	/// The tip shown while the pointer rests on the box that holds the option; empty for none.
-	std::string Tip;
-	/// Shown but not pickable, such as a game mode whose files the mod lacks.
-	bool Disabled = false;
-	/// The country box's Spectator choice, which only the person's own row offers.
-	bool Watch = false;
-};
+using UISkirmishOption = UIRoomOption;
 
 
 /// <summary>
@@ -92,6 +82,8 @@ struct UISkirmishOption
 struct UISkirmishSlot
 {
 	int Kind = UI_SKIRMISH_SLOT_OPEN;
+	/// How a computer player thinks (computerai.h).
+	int AI = 0;
 	int Side = 0;
 	int Color = 0;
 	unsigned int Custom = 0;
@@ -116,12 +108,11 @@ struct UISkirmishSlot
 };
 
 
-struct UISkirmishState
+struct UISkirmishState : UIRoomSetup
 {
 	std::string Handle;
 
 	/// The first side is Random, and the first start position is Random.
-	std::vector<UISkirmishOption> Kinds;
 	std::vector<UISkirmishOption> Sides;
 	std::vector<UISkirmishOption> Colors;
 	std::vector<UISkirmishOption> Starts;
@@ -138,34 +129,11 @@ struct UISkirmishState
 
 	std::string MapName;
 	UIMapPreviewImage Preview;
-	/// Where the map's numbered starts lie on the preview (set with Starts), and the pins the lobby draws there: free, or
-	/// taken by the seat that holds the start. The presenter keeps the pins in step with the rows.
+	/// Where the map's numbered starts lie on the preview, set with Starts.
 	std::vector<UIMapPinSpot> PinSpots;
-	std::vector<UIMapPin> Pins;
 
-	bool Bases = true;
-	bool Crates = true;
-	bool Fog = false;
-	bool Bridges = true;
-	bool Redeploy = true;
-	bool ShortGame = false;
-	bool MultiEngineer = false;
-	bool SuperWeapons = true;
-	bool HarvesterTruce = false;
-	bool BuildOffAlly = false;
-	/// How the computer players think (computerai.h). A layout that seats its own plays Classic.
+	/// The AI of a computer player added when there is none, and of one from a setup saved without an AI of its own.
 	int ComputerAI = 0;
-
-	int UnitCount = 0;
-	int UnitCountMin = 0;
-	int UnitCountMax = 0;
-	int Credits = 0;
-	int CreditsMin = 0;
-	int CreditsMax = 0;
-	int CreditsStep = 1;
-	int TechLevel = 1;
-	int TechLevelMax = 1;
-	int GameSpeed = 0;
 
 	/// The free color picker, open over the lobby when Picker.Open is set.
 	UIColorPickState Picker;
@@ -220,11 +188,20 @@ class UISkirmishPresenterClass : public UIPresenterClass
 		virtual void Refresh(void) override;
 
 		UISkirmishState State;
+		/// What the room screen shows, made from State.
+		UIRoomState Room;
 		UISkirmishChoice Choice = UI_SKIRMISH_CANCEL;
 
 	private:
 		void Settle_Slots(void);
-		void Settle_Pins(void);
+		void Execute_Intent(UIIntent const & intent);
+		bool Execute_Computers(UIIntent const & intent);
+		void Add_Computer(void);
+		void Remove_Computer(void);
+		void Show_Room(void);
+		void Show_Row(int slot);
+		/// The slot of a row of the room, or -1.
+		int Slot_Of(int row) const;
 		void Take_Presets(std::string const & pick);
 		void Take_Lobby_Rows(void);
 		void Choose(int row, int field, int index);
@@ -235,6 +212,8 @@ class UISkirmishPresenterClass : public UIPresenterClass
 		std::vector<UIColorPickRival> Rivals(int row) const;
 
 		UISkirmishServiceClass & Service;
+		/// The slot of the computer player picked in the list, or 0.
+		int Picked = 0;
 };
 
 

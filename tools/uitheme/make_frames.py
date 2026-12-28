@@ -35,6 +35,10 @@ FRAMES = {
 }
 
 
+# The panel's frame over a solid fill, for a window that stands on a panel. It follows the stripe on the sheet, so the boxes above keep their places.
+WINDOW = (60, 16, 2, 1, 0.075, 1.0, 0)
+
+
 # The color stripe at a button's left: the inside of the 'btn' frame up to where the cut corner ends, in white. Sheet pixels.
 STRIPE_WIDTH = 22
 
@@ -78,7 +82,7 @@ def draw_stripe():
 def main():
     default = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ui', 'pframes.png')
     output = sys.argv[1] if len(sys.argv) > 1 else default
-    width = sum(frame[0] for frame in FRAMES.values()) * SCALE + len(FRAMES) * 2 + STRIPE_WIDTH
+    width = sum(frame[0] for frame in FRAMES.values()) * SCALE + len(FRAMES) * 2 + STRIPE_WIDTH + 2 + WINDOW[0] * SCALE
     height = max(frame[0] for frame in FRAMES.values()) * SCALE
     sheet = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     left = 0
@@ -89,6 +93,9 @@ def main():
     stripe = draw_stripe()
     sheet.paste(stripe, (left, 0))
     print('btn-stripe: %dpx %dpx %dpx %dpx' % (left, 0, stripe.width, stripe.height))
+    left += stripe.width + 2
+    sheet.paste(draw(*WINDOW), (left, 0))
+    print('window: %dpx %dpx %dpx %dpx' % (left, 0, WINDOW[0] * SCALE, WINDOW[0] * SCALE))
     sheet.save(output, optimize=True)
 
 

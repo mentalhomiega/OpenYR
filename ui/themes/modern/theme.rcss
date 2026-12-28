@@ -721,7 +721,7 @@ body.titlemenu.main.count-8 #backdrop #reveal
 	height: 424dp;
 }
 
-body.titlemenu #wallpaper, body.lobby #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper
+body.titlemenu #wallpaper, body.room #wallpaper, body.missionbrowser #wallpaper, body.dlg #wallpaper
 {
 	border-width: 1dp 1dp 1dp 3dp;
 	border-color: var(--t-edge-dim, #4d3d6b) var(--t-edge-dim, #4d3d6b) var(--t-edge-dim, #4d3d6b) var(--t-accent, #b46bff);
@@ -787,22 +787,120 @@ body.titlemenu.main #title
 	display: none;
 }
 
-/* The skirmish lobby fills most of the screen: the player list on the left, the map and the game
-   settings on the right. Its rows keep their order and the columns share the width. */
-body.lobby #backdrop #reveal
+/* The room fills most of the screen: the players and the chat on the left, the map and the options on the right. */
+body.room
 {
-	width: 1040dp;
-	height: 640dp;
+	--room-width: 1200dp;
+	--room-height: 672dp;
+	--room-top: -336dp;
+	--room-pad: 12dp 21dp 14dp 21dp;
+	--room-inner: 641dp;
+	--room-gap: 16dp;
+	--room-right: 334dp;
+	--room-bar: 30dp;
+	--room-title: 17.333dp;
+	--room-row: 36dp;
+	--room-head: 24dp;
+	--room-field: 25.333dp;
+	--room-box: 23.333dp;
+	--room-font: 12.667dp;
+	--room-small: 12dp;
+	--room-players: 320dp;
+	--room-edge: var(--t-edge-dim, #4d3d6b);
+	--room-rule: var(--t-edge-dim, #4d3d6b);
+	--room-back: var(--t-field-list, #0b0812a0);
+	--room-window: var(--t-ink, #05040a);
+	--room-picked: var(--t-rule, #2e2640);
+	--room-text: var(--t-text, #ece6f7);
+	--room-dim: var(--t-muted, #a99bc9);
+	--col-name: 153dp;
+	--col-side: 140dp;
+	--col-color: 113dp;
+	--col-team: 60dp;
+	--col-start: 87dp;
+	--col-status: 193dp;
+	--col-gap: 5.333dp;
+	--options-width: 746dp;
+	--options-height: 440dp;
+	--options-left: -373dp;
+	--options-top: -220dp;
+}
+
+body.room #backdrop #reveal
+{
+	width: var(--room-width);
+	height: var(--room-height);
 	top: 50%;
-	margin-top: -320dp;
+	margin-top: var(--room-top);
 }
 
-body.lobby #content
+body.room #content { padding: var(--room-pad); }
+body.room .seat { padding: 0 8dp; }
+body.room .bar { margin-bottom: 9dp; }
+body.room .bar button { height: 29.333dp; padding-top: 6dp; }
+body.room #addcomputer { width: 140dp; }
+body.room #remove { width: 107dp; margin-left: 3dp; }
+body.room #pick { width: 115dp; }
+body.room .seat button.name { font-size: 14dp; }
+body.room .seat .value { font-size: 14dp; color: var(--t-caption, #d9c8ff); }
+body.room #headings { color: var(--t-caption, #d9c8ff); }
+body.room select selectvalue { padding-left: 6dp; }
+body.room #say, body.room #presetname { line-height: 26dp; }
+body.room #options-list .slider-row sliderbar { height: 18dp; margin-top: 0; }
+
+/* The color button reads as the drop-downs beside it do, with the player's color as a stripe at its left. */
+body.room .colour-button, body.room .colour-button:hover, body.room .colour-button:active, body.room .colour-button:disabled
 {
-	padding: 22dp 28dp 0 28dp;
+	padding: 0 0 0 12dp;
+	border: 1dp var(--t-edge-dim, #4d3d6b);
+	background-color: var(--t-field, #0b0812d0);
+	decorator: none;
 }
 
-body.lobby #title, body.dlg #title, body.dlg-desync #header, body.missionbrowser #list-caption, body.page-mods #title
+body.room .colour-button:hover { border-color: var(--t-accent-strong, #d29bff); }
+body.room .colour-button .chip { display: none; }
+body.room .colour-button .stripe { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 6dp; background-color: transparent; }
+body.room .colour-button .arrow { display: block; flex: none; width: 18dp; height: 100%; background-color: var(--t-face-top, #2e2640); decorator: image(arrow-down.png fill); }
+body.room .computer-button, body.room .computer-button:active { padding: 0 11dp; }
+
+body.room #chat { margin-top: 13dp; font-size: 12.667dp; }
+body.room #chat > .rows { padding: 6dp 8dp; }
+body.room #saybar, body.room #presetbar { height: 28dp; margin-top: 8dp; }
+body.room #say, body.room #presetname, body.room #presetlist { height: 26dp; }
+body.room #tools button, body.room #presetbar button { width: 80dp; height: 28dp; padding: 5dp 4dp 0 4dp; }
+body.room #tools input[type='checkbox'] { margin-right: 6dp; vertical-align: middle; }
+body.room #notes { height: 36dp; margin-top: 9dp; }
+body.room #notice, body.room #startnote, body.room #seatnote { color: var(--t-accent-strong, #d29bff); }
+
+body.room #map { height: 267dp; }
+body.room #moderow { margin-top: 14dp; gap: 14dp; font-size: 14dp; }
+body.room #options-open { height: 33.333dp; margin-top: 14dp; padding-top: 8dp; }
+body.room #changes { margin: 14dp 0 12dp 0; padding: 9dp 13dp; }
+body.room #changes > .heading { height: 18dp; font-size: 14dp; color: var(--t-caption, #d9c8ff); }
+body.room #changelist { margin-top: 6dp; }
+body.room .change { height: 24dp; line-height: 24dp; }
+body.room .change > .to { color: var(--t-caption, #d9c8ff); }
+body.room #buttons { gap: 13dp; }
+body.room #buttons button { height: 36dp; padding-top: 9dp; }
+
+body.room #computer-window { width: 300dp; padding: 12dp 18dp 14dp 18dp; }
+body.room #computer-window .line { height: 34.667dp; font-size: 14dp; }
+body.room #computer-window .label { width: 86dp; }
+body.room #computer-window button { height: 29.333dp; padding-top: 6dp; }
+body.room #computer-name { font-size: 15.333dp; }
+
+body.room #options-window { padding: 13dp 23dp 15dp 23dp; }
+body.room #options-window > #options-list { padding: 8dp 17dp; gap: 24dp; }
+body.room #options-window .buttons { margin-top: 18dp; }
+body.room #options-window .buttons button { width: 133dp; height: 33.333dp; padding-top: 8dp; }
+body.room #options-list .section { font-size: 14dp; line-height: 20dp; color: var(--t-caption, #d9c8ff); }
+body.room #options-list > .column .section { margin-top: 10dp; }
+body.room #options-list > .column .section:first-child { margin-top: 2dp; }
+body.room #options-list .setting > .caption { color: var(--t-text, #ece6f7); }
+body.room #options-list .setting.disabled > .caption, body.room #options-list .setting.disabled > .value { color: var(--t-muted, #a99bc9); }
+body.room #options-list .slider-row > .value { color: var(--t-text, #ece6f7); }
+
+body.dlg #title, body.dlg-desync #header, body.missionbrowser #list-caption, body.page-mods #title
 {
 	display: block;
 	height: 28dp;
@@ -816,530 +914,11 @@ body.lobby #title, body.dlg #title, body.dlg-desync #header, body.missionbrowser
 	border-bottom: 1dp var(--t-edge-dim, #4d3d6b);
 }
 
-/* The preset bar stands in the title row above the rule under it, its controls centred on the heading's line. */
-body.lobby #presetbar
-{
-	top: -42dp;
-	height: 26dp;
-}
-
-body.lobby #presetbar button
-{
-	height: 22dp;
-}
-
-body.lobby #left
-{
-	width: 668dp;
-	margin-right: 28dp;
-}
-
-body.lobby #right
-{
-	width: 288dp;
-}
-
-body.lobby #players
-{
-	padding: 10dp 12dp 8dp 12dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.lobby #headings
-{
-	height: 24dp;
-}
-
-body.lobby #headings > .caption
-{
-	height: 24dp;
-	line-height: 24dp;
-	font-size: 12dp;
-	color: var(--t-muted, #a99bc9);
-}
-
-/* Eight seats and the switches under them fit the 640dp panel, with the panel's side padding below the switches. */
-body.lobby .slot
-{
-	height: 40dp;
-	border-top: 1dp var(--t-rule, #2e2640);
-}
-
-body.lobby .col-player { width: 196dp; margin-right: 8dp; }
-body.lobby .col-side { width: 132dp; margin-right: 8dp; }
-body.lobby .col-color { width: 128dp; margin-right: 8dp; }
-body.lobby .col-start { width: 84dp; margin-right: 8dp; }
-body.lobby .col-team { width: 72dp; }
-
-body.lobby .cell
-{
-	height: 32dp;
-}
-
-body.lobby .chip
-{
-	width: 14dp;
-	height: 20dp;
-	margin-right: 6dp;
-	border-radius: 2dp;
-}
-
-/* The player's color is a stripe at the button's left that follows the cut corner (its shape is in frames.rcss). */
-body.lobby .colour-button, body.netgame #color-pick
-{
-	padding: 0 8dp 0 14dp;
-}
-
-body.lobby .colour-button
-{
-	position: relative;
-}
-
-body.lobby .colour-button .chip, body.netgame #color-pick .chip
-{
-	display: none;
-}
-
-body.lobby .colour-name, body.netgame #color-pick .colour-name
-{
-	top: 0;
-}
-
-body.lobby #switches
-{
-	margin-top: 12dp;
-	padding: 12dp 14dp 8dp 14dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.lobby #switches > label.check
-{
-	height: 28dp;
-	margin-bottom: 0;
-	line-height: 24dp;
-}
-
-body.lobby #switches > label.check > input
-{
-	margin-right: 8dp;
-	vertical-align: middle;
-}
-
-body.lobby #columns
-{
-	height: 556dp;
-}
-
-body.lobby #lobby-options
-{
-	margin-top: 12dp;
-	padding: 10dp 14dp 6dp 14dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.lobby #lobby-options label.setting
-{
-	height: 26dp;
-	line-height: 24dp;
-}
-
-/* The caption takes the row's line height, so it stands level with its box. */
-body.lobby #lobby-options label.check > .caption, body.netgame #lobby-options label.check > .caption
-{
-	line-height: 24dp;
-}
-
-body.lobby #lobby-options label.check > input
-{
-	top: 4dp;
-}
-
-body.lobby #lobby-options .setting.disabled > .caption, body.lobby #lobby-options .note
-{
-	color: var(--t-muted, #a99bc9);
-}
-
-body.lobby #lobby-mode-frame
-{
-	width: 288dp;
-	margin-top: 12dp;
-	padding: 10dp 12dp 8dp 12dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.lobby #lobby-mode
-{
-	width: 264dp;
-}
-
-body.lobby.stockmodes #lobby-mode-frame { padding: 6dp 12dp; }
-body.lobby.stockmodes #lobby-mode { width: auto; }
-
-body.lobby #map
-{
-	width: 288dp;
-	height: 162dp;
-}
-
-body.lobby.stockmodes #map { height: 120dp; }
-body.lobby.stockmodes #preview { height: 118dp; }
-body.lobby.stockmodes #preview-caption { top: 47dp; }
-
-body.lobby #preview
-{
-	width: 286dp;
-	height: 160dp;
-}
-
-body.lobby #preview-caption
-{
-	width: 286dp;
-	top: 68dp;
-}
-
-body.lobby #mapname
-{
-	width: 288dp;
-	height: 22dp;
-	margin-top: 8dp;
-	line-height: 22dp;
-}
-
-body.lobby #pick
-{
-	width: 288dp;
-	margin-top: 6dp;
-}
-
-body.lobby #settings
-{
-	width: 288dp;
-	margin-top: 12dp;
-	padding: 10dp 0 4dp 12dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.lobby .setting
-{
-	height: 52dp;
-}
-
-body.lobby .setting input[type='range']
-{
-	width: 180dp;
-}
-
-body.lobby #notice
-{
-	height: 20dp;
-	margin-top: 8dp;
-	line-height: 20dp;
-	color: var(--t-accent-strong, #d29bff);
-}
-
-body.lobby #buttons
-{
-	margin-top: 6dp;
-	flex-direction: row-reverse;
-	justify-content: flex-start;
-}
-
-body.lobby #ok, body.lobby #cancel
-{
-	width: var(--btn-pair-w);
-}
-
-body.lobby #ok
-{
-	margin-left: var(--gap-3);
-	margin-right: 0;
-}
-
-body.lobby #pick
-{
-	height: var(--btn-mid);
-}
-
-/* The network game room is as big as the skirmish lobby. The players, the chat and the line to type in
-   take the left column; the map, the game settings and the switches take the right, laid out as flow like the
-   skirmish lobby's, with the same row heights and gaps. The button row stands under both, 20dp or more below
-   the last switch. The guest sees the same places, with the settings and switches greyed. */
-body.netgame #backdrop #reveal
-{
-	width: 1040dp;
-	height: 664dp;
-	top: 50%;
-	margin-top: -332dp;
-}
-
-body.netgame .caption
-{
-	height: 20dp;
-	line-height: 20dp;
-}
-
-body.netgame #cap-side { left: 28dp; top: 29dp; }
-body.netgame #side { left: 110dp; top: 24dp; width: 180dp; height: var(--btn-mid); }
-body.netgame #cap-color { left: 306dp; top: 29dp; }
-body.netgame #color-pick { left: 380dp; top: 24dp; width: 240dp; height: var(--btn-mid); }
-
-body.netgame #cap-players { left: 28dp; top: 64dp; }
-body.netgame #players { left: 28dp; top: 102dp; width: 592dp; height: 208dp; }
-body.netgame.teams #players { height: 168dp; }
-body.netgame #players .item { height: 24dp; line-height: 24dp; }
-body.netgame.seatrow #players { height: 208dp; }
-/* With team and start choices the list is shorter, and the LAN room's seat note takes the line of the Chat caption. */
-body.netgame.teams.seatrow #players { height: 168dp; }
-body.netgame.teams.seatrow #seatnote { top: 314dp; }
-body.netgame.teams.seatrow #cap-chat { display: none; }
-body.netgame #seatbar { left: 110dp; top: 61dp; width: 400dp; height: 24dp; }
-body.netgame #latewatch, body.netgame #latemore { top: 64dp; }
-body.netgame #latewatch { left: 318dp; width: 136dp; }
-body.netgame #latemore { left: 462dp; width: 160dp; }
-body.netgame #latewatch input[type='checkbox'], body.netgame #latemore input[type='checkbox'] { margin-right: 6dp; }
-body.netgame #seatbar button { height: 24dp; width: auto; padding: 4dp 14dp 0 14dp; margin: 0 var(--gap-2) 0 0; font-size: var(--font-small); }
-/* A room with a title (the CnCNet room) shows its title where the LAN room's seat buttons sit, so the buttons move to the
-   right end of that row and the channel name, which the title's tip also gives, makes way for them. */
-body.netgame.titled #seatbar { left: 392dp; top: 62dp; width: 228dp; height: 22dp; }
-body.netgame.titled #seatbar button { height: 22dp; }
-body.netgame.titled.seatrow.host #roomchannel { display: none; }
-body.netgame #seatnote { left: 28dp; top: 311dp; width: 592dp; height: 15dp; line-height: 15dp; font-size: var(--font-small); }
-body.netgame #players .cell-mark { width: 24dp; margin-left: 6dp; }
-body.netgame #players .cell-house { width: 26dp; }
-
-/* Every room has a column for everything a player has chosen, spelled out, under headings: the host's and
-   the ready mark are pictures, and the name's color is not the only way to tell the players apart. The LAN room
-   has no team or start, so its Team / Start column stays empty. */
-body.netgame #roomtitle { left: 100dp; top: 64dp; width: 290dp; height: 20dp; line-height: 20dp; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--t-text-hot, #ffffff); }
-body.netgame #roomchannel { display: block; left: 392dp; top: 64dp; width: 228dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
-body.netgame #player-head { display: block; left: 32dp; top: 86dp; width: 584dp; height: 16dp; line-height: 16dp; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
-body.netgame #player-head span { display: inline-block; vertical-align: top; overflow: hidden; white-space: nowrap; }
-body.netgame #player-head .head-mark { width: 24dp; margin-left: 6dp; }
-body.netgame #player-head .head-house { width: 26dp; }
-body.netgame #player-head .head-name, body.netgame #players .cell-name { width: 150dp; }
-body.netgame #player-head .head-side, body.netgame #players .cell-side { display: inline-block; vertical-align: top; width: 100dp; overflow: hidden; white-space: nowrap; }
-body.netgame #player-head .head-color, body.netgame #players .cell-color { display: inline-block; vertical-align: top; width: 84dp; overflow: hidden; white-space: nowrap; }
-body.netgame #player-head .head-status, body.netgame #players .cell-status { display: inline-block; vertical-align: top; width: 80dp; overflow: hidden; white-space: nowrap; }
-body.netgame #player-head .head-detail, body.netgame #players .cell-detail { width: 100dp; text-align: left; }
-
-body.netgame #cap-team { left: 28dp; top: 287dp; }
-body.netgame #team { left: 76dp; top: 282dp; width: 120dp; height: 28dp; }
-body.netgame #cap-start { left: 220dp; top: 287dp; }
-body.netgame #start { left: 270dp; top: 282dp; width: 180dp; height: 28dp; }
-body.netgame.teams #cap-team { top: 283dp; }
-body.netgame.teams #team { top: 278dp; }
-body.netgame.teams #cap-start { top: 283dp; }
-body.netgame.teams #start { top: 278dp; }
-
-body.netgame #chat { left: 28dp; top: 326dp; width: 592dp; height: 214dp; }
-body.netgame #chat .line { line-height: 18dp; }
-body.netgame.teams #cap-chat { display: block; left: 28dp; top: 314dp; }
-body.netgame.teams #netline { display: block; left: 200dp; top: 314dp; width: 420dp; height: 20dp; line-height: 20dp; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--font-small); color: var(--t-muted, #a99bc9); }
-body.netgame.teams #chat { top: 336dp; height: 204dp; }
-body.netgame #tools
-{
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	left: 28dp;
-	top: 508dp;
-	width: 592dp;
-	height: 34dp;
-}
-
-body.netgame #tools > * { position: relative; left: auto; top: auto; flex: none; }
-body.netgame #tools button { width: 92dp; height: var(--btn-mid); margin: 0 var(--gap-2) 0 0; padding: 7dp 0 0 0; }
-body.netgame #tools #ignore { width: 110dp; }
-body.netgame #tools #autostart { margin-right: var(--gap-3); white-space: nowrap; }
-body.netgame #tools #lockstate { white-space: nowrap; font-size: var(--font-small); }
-body.netgame.tools.teams #chat { height: 168dp; }
-
-body.netgame #say { left: 28dp; top: 548dp; width: 592dp; height: var(--row-form); padding: 0 4dp; }
-
-/* The right column is a wrapping row of blocks: the map button and its name, the preview, the settings and the switches
-   (or the declared game mode and options), each as wide as the column. */
-body.netgame #rightcol
-{
-	left: 648dp;
-	top: 24dp;
-	width: 364dp;
-	height: auto;
-	display: flex;
-	flex-direction: row;
-	flex-wrap: wrap;
-}
-
-body.netgame #rightcol > *, body.netgame #roombar > *
-{
-	position: relative;
-	left: auto;
-	top: auto;
-}
-
-body.netgame #pick { width: 156dp; height: var(--btn-mid); margin: 0 var(--gap-2) var(--gap-2) 0; }
-body.netgame #mapname { width: 200dp; height: var(--btn-mid); line-height: var(--btn-mid); margin: 0 0 var(--gap-2) 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-body.netgame.guest #cap-map { width: 44dp; height: var(--btn-mid); line-height: var(--btn-mid); margin: 0 0 var(--gap-2) 0; }
-body.netgame.guest #mapname { width: 320dp; }
-
-body.netgame #map { width: 364dp; height: 150dp; margin: 0; }
-body.netgame #preview { width: 363dp; height: 149dp; }
-
-body.netgame #settings, body.netgame #switches, body.netgame #lobby
-{
-	width: 364dp;
-	height: auto;
-	margin-top: var(--gap-3);
-	pointer-events: auto;
-}
-
-body.netgame #settings, body.netgame #switches
-{
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-
-body.netgame #settings { padding: var(--gap-2) var(--gap-3) var(--gap-1) var(--gap-3); }
-body.netgame #switches { padding: var(--gap-3) var(--gap-3) var(--gap-2) var(--gap-3); }
-
-body.netgame #settings > .row
-{
-	position: relative;
-	left: auto;
-	top: auto;
-	width: 100%;
-	height: var(--row-form);
-}
-
-body.netgame #settings > .row > .caption { width: 104dp; height: 20dp; line-height: 20dp; margin: 4dp 0 0 0; text-align: left; }
-body.netgame #settings > #row-credits > .caption { margin-top: 4dp; }
-body.netgame #settings input[type='range'] { margin: 3dp 0 0 8dp; width: 128dp; }
-/* Drawn over the panel: behind it the value was too dim to read. */
-body.netgame #settings .trough { margin: 3dp 0 0 -1dp; width: 62dp; height: 22dp; border-bottom: 1dp var(--t-edge-dim, #4d3d6b); line-height: 20dp; z-index: 0; }
-body.netgame #settings .trough-edge { display: none; }
-body.netgame #settings > #row-computerai { left: auto; top: auto; width: 100%; }
-body.netgame #settings > #row-computerai > .caption { width: 104dp; }
-body.netgame #computerai { width: 190dp; height: 26dp; margin: 0 0 0 8dp; }
-
-body.netgame #switches > label
-{
-	position: relative;
-	left: auto;
-	top: auto;
-	display: inline-block;
-	width: 50%;
-	height: 24dp;
-	margin: 0;
-	line-height: 24dp;
-}
-
-body.netgame #switches > label > input { margin-right: var(--gap-2); vertical-align: middle; }
-
-/* The declared game mode and options take the place of the sliders and switches but the AI ones: the mode drop-down on
-   a row of its own, then the options as rows, one to a line. */
-body.netgame #lobby > * { position: relative; left: auto; top: auto; }
-body.netgame #cap-mode { display: inline-block; width: 90dp; height: var(--row-form); line-height: var(--row-form); text-align: left; }
-body.netgame #lobby-mode { display: inline-block; width: 262dp; height: var(--row-form); margin: 0; }
-body.netgame.stockmodes #lobby { margin-top: var(--gap-2); }
-body.netgame.stockmodes #map { height: 92dp; }
-body.netgame.stockmodes #preview { height: 91dp; }
-body.netgame #lobby-options
-{
-	width: 364dp;
-	height: 176dp;
-	margin-top: var(--gap-2);
-	padding: 6dp 10dp 4dp 10dp;
-	background-color: var(--t-field-list, #0b0812a0);
-	border-radius: var(--radius-field);
-}
-body.netgame #lobby-options label.setting { height: 26dp; line-height: 24dp; }
-body.netgame #lobby-options label.check > input { top: 4dp; }
-body.netgame #lobby-options .setting.disabled > .caption, body.netgame #lobby-options .note { color: var(--t-muted, #a99bc9); }
-
-body.lobby #lobbytip, body.netgame #lobbytip { height: 32dp; margin-top: 6dp; line-height: 16dp; }
-body.netgame #lobbytip { width: 356dp; }
-
-/* The kick button says what it does instead of showing the boot. It kicks the player picked in the list. */
-body.netgame #kick, body.netgame #kick:active
-{
-	width: var(--btn-pair-w);
-	height: var(--btn-mid);
-	flex: none;
-	border: 1dp var(--t-edge-dim, #4d3d6b);
-	padding: 7dp 8dp 0 8dp;
-	decorator: vertical-gradient(var(--t-face-top, #2e2640) var(--t-face-bottom, #18131f));
-}
-
-body.netgame #kick:hover
-{
-	border-color: var(--t-accent, #b46bff);
-	decorator: vertical-gradient(var(--t-hover-top, #3d2f57) var(--t-hover-bottom, #1f1829));
-}
-
-body.netgame #kick .label
-{
-	display: inline;
-}
-
-/* The values a guest cannot change keep the quiet box of the host's screen; the classic art's red edge read as an error. */
-body.netgame.guest #settings .trough, body.netgame.guest #settings .trough-edge
-{
-	decorator: none;
-	border-color: var(--t-disabled-edge, #2c2638);
-}
-
-/* A guest's slider grip takes the disabled slider colour; the classic grip art's red outline read as an error. */
-body.netgame.guest #settings input[type='range'] sliderbar
-{
-	decorator: none;
-	background-color: var(--t-disabled-check, #5f4a80);
-}
-
 /* The CnCNet lobby's and the map picker's column headings start where the rows' text does: the row's 8dp padding and 3dp edge. */
 body[data-model="cncnetlobby"] .heading, body[data-model="scenario"] .heading
 {
 	padding-left: 12dp;
 }
-
-body.netgame #kick.disabled, body.netgame #kick.disabled:active, body.netgame #kick.disabled:hover
-{
-	border-color: var(--t-disabled-edge, #2c2638);
-	color: var(--t-disabled-text, #5f5873);
-	background-color: var(--t-disabled-top, #1c1825);
-	decorator: none;
-}
-
-/* The button row: Kick at the left, what Start or Accept is waiting for in words in the gap, then the pair. */
-body.netgame #roombar
-{
-	left: 28dp;
-	top: 604dp;
-	width: 984dp;
-	height: var(--btn-big);
-	display: flex;
-	flex-direction: row;
-	align-items: center;
-	justify-content: flex-end;
-	pointer-events: auto;
-}
-
-/* Without the start note between them, Kick Player still stays at the left and the other buttons at the right. */
-body.netgame #kick { margin-right: auto; }
-
-body.netgame #startnote { display: block; flex: 1 1 0; width: auto; height: var(--btn-big); margin-left: var(--gap-3); line-height: 15dp; overflow: hidden; font-size: var(--font-small); }
-
-body.netgame #cancel, body.netgame #leave, body.netgame #go, body.netgame #accept
-{
-	flex: none;
-	width: var(--btn-pair-w);
-	margin-left: var(--gap-3);
-}
-
-body.netgame.guest #startnote { margin-left: 0; }
 
 /* The Settings screen: a column of tabs down the left, with the page to its right. The whole screen is one
    translucent tinted backdrop, the .settings-backdrop class, so the game behind it shows through. The
@@ -2946,11 +2525,6 @@ body.missionbrowser #back, body.missionbrowser #play
 {
 	width: var(--btn-pair-w);
 	height: var(--btn-big);
-}
-
-body.lobby .trough
-{
-	z-index: 0;
 }
 
 /* The CnCNet page: a status card, one highlighted action, and the paths and edits folded under Details. The

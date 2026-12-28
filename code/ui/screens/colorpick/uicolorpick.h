@@ -71,6 +71,8 @@ struct UIColorPickState
 	// The sixteen steps of the remap ramp that units are drawn with, lightest first.
 	std::vector<UIColorRampStep> Ramp;
 	std::string Notice;
+	// Whether the row may leave its color to the game, with the picker's Random button (the intent pickrandom).
+	bool CanRandom = false;
 	std::vector<UIColorPresetOption> Presets;
 	int Generation = 0;
 };

@@ -164,7 +164,7 @@ fuzz_add_target(FuzzLzo NAME fuzz_lzo
 fuzz_add_target(FuzzNet NAME fuzz_net
     STAMP
     SOURCES fuzz_net.cpp
-    ENGINE netglobal.cpp mpload.cpp playercolor.cpp hsv.cpp rgb.cpp
+    ENGINE computerseats.cpp netglobal.cpp mpload.cpp playercolor.cpp hsv.cpp rgb.cpp
 )
 
 fuzz_add_target(FuzzCsf NAME fuzz_csf

@@ -40,8 +40,8 @@ LobbyDeclarationsClass const & Match_Lobby(bool network);
 // without a choice, and for any other text.
 int Stock_Lobby_Mode(std::string_view choice);
 
-// Whether the running match keeps its computer players on one team, as Team Alliance does in a network match, where the
-// lobby gives them no teams of their own.
+// Whether the running match keeps its computer players on one team, as Team Alliance does in a network match recorded by a
+// build whose host could not give them teams.
 bool Stock_Lobby_Allies_Computers(void);
 
 // The launch keys a choice writes for a map, as the CnCNet client writes them into its launch file. A network room's
@@ -85,6 +85,9 @@ std::vector<int> Mod_Lobby_Selector_Pool(int value, std::vector<int> const & hou
 // sets one, as the game's own pick for a computer does. It uses std::random_device, so the game's own random numbers stay
 // as they were. An empty pool gives back fallback.
 int Mod_Lobby_Pick_House(std::vector<int> const & pool, int fallback, bool computer = false);
+
+// The same pick for a random number the caller drew, so machines that share the number agree.
+int Mod_Lobby_Weighted_House(std::vector<int> const & pool, int fallback, unsigned int roll, bool computer);
 
 // Gives the session the computer players of a co-op or challenge map's layout: their number and their level.
 void Mod_Lobby_Settle_Computers(LobbyLayoutType const & layout);

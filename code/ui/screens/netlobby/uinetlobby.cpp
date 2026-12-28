@@ -12,21 +12,15 @@
 #include "computerai.h"
 #include "spectators.h"
 #include "strutil.h"
-#include "ui/rml/rmlsettingrows.h"
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
 #include "ui/screens/colorpick/uicolorpick.h"
-#include "ui/screens/colorpick/uicolorpickview.h"
 
 #include <RmlUi/Core/Element.h>
 #include <RmlUi/Core/ElementDocument.h>
 #include <algorithm>
 #include <cstdlib>
-#include <map>
 #include <utility>
-
-
-static void Settle_Colour(UINetLobbyState & state);
 
 
 UINetLobbyPresenterClass::UINetLobbyPresenterClass(UINetLobbyServiceClass & service, UINetLobbyState state) :
@@ -34,73 +28,231 @@ UINetLobbyPresenterClass::UINetLobbyPresenterClass(UINetLobbyServiceClass & serv
 	Service(service),
 	Opened(State.Kind)
 {
-	Settle_Colour(State);
-	Mark_Picked();
+	Show_Room();
 }
 
 
-/// The swatch of a player without a color: Random, or a spectator.
-static char const * const NoSwatch = "transparent";
+int UINetLobbyPresenterClass::Seat_Of(int row) const
+{
+	UIRoomRow const * const shown = Room.Row_At(row);
+	return(State.Host && shown != nullptr && shown->Computer && shown->Edit ? std::atoi(shown->Key.c_str()) - 1 : -1);
+}
 
 
 /// <summary>
-/// Brings the color button's name and swatch in line with the player's color.
+/// The colors the picker holds a new one against: those of every player but the one whose color it is. Row 0 is the player at
+/// this machine and the others are the computer players' seats, from 1.
 /// </summary>
-static void Settle_Colour(UINetLobbyState & state)
+std::vector<UIColorPickRival> UINetLobbyPresenterClass::Rivals(int row) const
 {
-	state.SideTip = state.Side >= 0 && state.Side < (int)state.Sides.size() ? state.Sides[state.Side].Tip : std::string();
-	bool const listed = Index_In_Range(state.Color, state.Colors.size());
-	std::string const stock = listed ? state.Colors[state.Color].Label : std::string();
-	// A room can leave a player's color open (Random, picked when the game starts), as its player row says.
-	bool const open = !listed && state.CustomColor == 0;
-	state.ColorName = open ? std::string("Random") : UI_Color_Button_Name(stock, state.CustomColor);
-	state.ColorTip = open ? std::string("Random: a color is picked when the game starts.") : UI_Color_Name(stock, state.CustomColor);
-
-	std::string const swatch = state.CustomColor != 0 ? UI_Color_CSS(Player_Color_Preview(state.CustomColor))
-		: (listed ? state.Colors[state.Color].Color : std::string());
-	state.ColorSwatch = swatch.empty() ? NoSwatch : swatch;
-	if (state.Watching) {
-		state.ColorName = Spectator_Word();
-		state.ColorTip = "A spectator takes no color.";
-		state.ColorSwatch = NoSwatch;
+	std::vector<UIColorPickRival> rivals = State.Rivals;
+	auto const add = [&rivals](int color, unsigned int custom) {
+		if (color >= 0 || custom != 0) {
+			UIColorPickRival rival;
+			rival.Custom = custom != 0;
+			rival.Color = rival.Custom ? Player_Color_Preview(custom) : UI_Stock_Color_RGB(color);
+			rivals.push_back(rival);
+		}
+	};
+	if (row != 0 && !State.Watching) {
+		add(State.Color, State.CustomColor);
 	}
+	for (int seat = 0; seat < static_cast<int>(State.Computers.size()); seat++) {
+		if (seat != row - 1) {
+			add(State.Computers[seat].Seat.Color, 0);
+		}
+	}
+	return(rivals);
+}
+
+
+void UINetLobbyPresenterClass::Open_Picker(int row)
+{
+	UIRoomRow const * const shown = Room.Row_At(row);
+	if (shown == nullptr || !shown->Edit || shown->ColorLocked) {
+		return;
+	}
+	int const seat = Seat_Of(row);
+	if (seat < 0) {
+		UI_Color_Pick_Open(State.Picker, 0, State.CustomColor, State.Color, Rivals(0));
+	} else {
+		UI_Color_Pick_Open(State.Picker, seat + 1, 0, std::max(0, State.Computers[seat].Seat.Color), Rivals(seat + 1));
+	}
+	State.Picker.CanRandom = seat >= 0;
 }
 
 
 /// <summary>
 /// Applies the free color picker. A color too close to another player keeps the picker open.
 /// </summary>
-static void Apply_Net_Picker(UINetLobbyState & state, UINetLobbyServiceClass & service)
+void UINetLobbyPresenterClass::Apply_Picker(void)
 {
-	UIColorPickState & picker = state.Picker;
+	UIColorPickState & picker = State.Picker;
 	if (!picker.Open) {
 		return;
 	}
-	if (state.ListedColorsOnly && (picker.Custom != 0 || picker.Seat >= (int)state.Colors.size())) {
-		picker.Notice = "This room takes only its listed colors.";
+	int const seat = picker.Row - 1;
+	if ((seat >= 0 || State.ListedColorsOnly) && (picker.Custom != 0 || picker.Seat >= (int)State.Colors.size())) {
+		picker.Notice = seat >= 0 ? "A computer player takes only a listed color." : "This room takes only its listed colors.";
 		return;
 	}
-	if (UI_Color_Pick_Clashes(picker, state.Rivals)) {
+	if (UI_Color_Pick_Clashes(picker, Rivals(picker.Row))) {
 		picker.Notice = "Another player has a color too close to this one.";
 		return;
 	}
 
-	state.Color = picker.Seat;
-	state.CustomColor = picker.Custom;
-	service.Set_Color(state.Color, state.CustomColor);
+	if (seat < 0) {
+		State.Color = picker.Seat;
+		State.CustomColor = picker.Custom;
+		Service.Set_Color(State.Color, State.CustomColor);
+	} else if (Index_In_Range(seat, State.Computers.size())) {
+		State.Computers[seat].Seat.Color = picker.Seat;
+		Service.Set_Computers(State.Computers);
+	}
 	picker.Open = false;
 	picker.Notice.clear();
-	Settle_Colour(state);
+}
+
+
+/// <summary>
+/// Handles a change to a row's boxes: the player's own, or a computer player's for the host.
+/// </summary>
+bool UINetLobbyPresenterClass::Execute_Row(UIIntent const & intent)
+{
+	bool const side = intent.Name == "slotside";
+	bool const team = intent.Name == "slotteam";
+	if (!side && !team && intent.Name != "slotstart") {
+		return(false);
+	}
+	UIRoomRow const * const row = Room.Row_At(intent.Value);
+	std::vector<UIRoomOption> const & choices = side ? Room.Sides : team ? Room.Teams : Room.Starts;
+	int const place = std::atoi(intent.Text.c_str());
+	if (row == nullptr || !row->Edit || !Index_In_Range(place, choices.size()) || (side ? row->SideLocked : team ? row->TeamLocked : row->StartLocked)) {
+		return(true);
+	}
+
+	UIRoomOption const & choice = choices[place];
+	if (int const seat = Seat_Of(intent.Value); seat >= 0) {
+		if (choice.Watch || choice.Disabled) {
+			return(true);
+		}
+		ComputerSeatType & chosen = State.Computers[seat].Seat;
+		(side ? chosen.Country : team ? chosen.Team : chosen.Start) = choice.Value;
+		for (int other = 0; !side && !team && choice.Value >= 0 && other < static_cast<int>(State.Computers.size()); other++) {
+			if (other != seat && State.Computers[other].Seat.Start == choice.Value) {
+				State.Computers[other].Seat.Start = ComputerSeatType::RANDOM;
+			}
+		}
+		Service.Set_Computers(State.Computers);
+		return(true);
+	}
+
+	if (side) {
+		int const own = place - (static_cast<int>(Room.Sides.size()) - static_cast<int>(State.Sides.size()));
+		int const country = own >= 0 ? Service.Resolve_Side(State, own) : -1;
+		if (country >= 0) {
+			State.Side = own;
+			Service.Set_Side(country);
+		}
+	} else if (team) {
+		State.Team = place;
+		Service.Set_Team(place);
+	} else {
+		State.Start = place;
+		Service.Set_Start(place);
+	}
+	return(true);
+}
+
+
+/// <summary>
+/// Handles the host's changes to the list of computer players and to what the computer window sets.
+/// </summary>
+bool UINetLobbyPresenterClass::Execute_Computers(UIIntent const & intent)
+{
+	bool const ai = intent.Name == "computerai";
+	bool const level = intent.Name == "computerlevel";
+	bool const copy = intent.Name == "computercopy";
+	if (intent.Name == "addcomputer") {
+		if (Room.CanAdd) {
+			Service.Add_Computer();
+		}
+		return(true);
+	}
+	if (!ai && !level && !copy) {
+		return(false);
+	}
+	int const seat = Room.Computer.Open ? Seat_Of(Room.Computer.Row) : -1;
+	if (seat < 0) {
+		return(true);
+	}
+	RoomComputerType & computer = State.Computers[seat];
+	if (ai) {
+		computer.AI = Computer_AI_From_Number(intent.Value);
+	} else if (level) {
+		computer.Seat.Level = Clamp_Low_Wins(intent.Value, 0, 2);
+	} else {
+		for (RoomComputerType & other : State.Computers) {
+			other.AI = computer.AI;
+			other.Seat.Level = computer.Seat.Level;
+		}
+	}
+	Service.Set_Computers(State.Computers);
+	return(true);
+}
+
+
+/// <summary>
+/// Removes the player picked in the list, or the last computer player when none is picked.
+/// </summary>
+void UINetLobbyPresenterClass::Remove_Picked(void)
+{
+	if (!Room.CanRemove) {
+		return;
+	}
+	if (!Picked.empty()) {
+		Service.Kick({Picked});
+		Picked.clear();
+		return;
+	}
+	int const last = static_cast<int>(State.Computers.size()) - 1;
+	Service.Remove_Computer(PickedSeat >= 0 ? PickedSeat : last);
+	PickedSeat = PickedSeat >= 0 ? std::min(PickedSeat, last - 1) : -1;
 }
 
 
 void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 {
-	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)) {
+	Execute_Intent(intent);
+	Show_Room();
+}
+
+
+void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
+{
+	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)
+		|| (!State.Picker.Open && !Ask.Is_Open() && UI_Room_Window_Execute(Room, intent))
+		|| Execute_Row(intent) || Execute_Computers(intent)) {
 		return;
 	}
-	if (State.Host && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
+	if (State.Host && State.Declared && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
 		Service.Set_Lobby_Rows(State.LobbyRows);
+		return;
+	}
+	if (State.Host && intent.Name == "optiondefaults") {
+		UI_Room_Options_Reset(State);
+		Service.Set_Options(State);
+		if (State.Declared) {
+			UI_Setting_Rows_Reset(State.LobbyRows);
+			Service.Set_Lobby_Rows(State.LobbyRows);
+		}
+		return;
+	}
+	UIRoomOptions const before = State;
+	if (State.Host && UI_Room_Option_Execute(State, intent.Name, intent.Value)) {
+		if (before != State) {
+			Service.Set_Options(State);
+		}
 		return;
 	}
 	if (intent.Name == "lobbymode") {
@@ -128,76 +280,35 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 			}
 			State.Say.clear();
 		}
-	} else if (intent.Name == "side") {
-		if (Index_In_Range(intent.Value, State.Sides.size())) {
-			int const country = Service.Resolve_Side(State, intent.Value);
-			if (country < 0) {
-				return;
-			}
-			State.Side = intent.Value;
-			Service.Set_Side(country);
-			Settle_Colour(State);
-		}
-	} else if (intent.Name == "team") {
-		if (Index_In_Range(intent.Value, State.Teams.size())) {
-			State.Team = intent.Value;
-			Service.Set_Team(State.Team);
-		}
-	} else if (intent.Name == "start") {
-		if (Index_In_Range(intent.Value, State.Starts.size())) {
-			State.Start = intent.Value;
-			Service.Set_Start(State.Start);
-		}
 	} else if (intent.Name == "pinstart") {
 		// A click on a free pin asks for that start; a pin another player holds, or one of a lobby that cannot choose, is left alone.
-		for (UIMapPin const & pin : State.Pins) {
-			if (pin.Choice == intent.Value && pin.Choice >= 0 && !pin.Taken && Index_In_Range(pin.Choice, State.Starts.size())) {
+		for (UIMapPin const & pin : Room.Pins) {
+			if (pin.Choice == intent.Value && pin.Choice >= 0 && !pin.Taken && State.HasTeams && Index_In_Range(pin.Choice, State.Starts.size())) {
 				State.Start = pin.Choice;
 				Service.Set_Start(State.Start);
 			}
 		}
 	} else if (intent.Name == "pickopen") {
-		UI_Color_Pick_Open(State.Picker, 0, State.CustomColor, State.Color, State.Rivals);
+		Open_Picker(intent.Value);
+	} else if (intent.Name == "pickrandom") {
+		if (State.Picker.Open && Index_In_Range(State.Picker.Row - 1, State.Computers.size())) {
+			State.Computers[State.Picker.Row - 1].Seat.Color = ComputerSeatType::RANDOM;
+			State.Picker.Open = false;
+			Service.Set_Computers(State.Computers);
+		}
 	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
-		Apply_Net_Picker(State, Service);
+		Apply_Picker();
 	} else if (intent.Name == "pick") {
-		if (Index_In_Range(intent.Value, State.Players.size())) {
-			std::string const & name = State.Players[intent.Value].Name;
-			std::vector<std::string>::iterator found = std::find(Picked.begin(), Picked.end(), name);
-			if (found != Picked.end()) {
-				Picked.erase(found);
-			} else {
-				Picked.push_back(name);
-			}
-			Mark_Picked();
+		if (UIRoomRow const * const row = Room.Row_At(intent.Value)) {
+			PickedSeat = Seat_Of(intent.Value);
+			Picked = row->Computer ? std::string() : row->Name;
 		}
-	} else if (intent.Name == "kick") {
-		std::vector<std::string> kicking;
-		for (std::string const & name : Picked) {
-			std::vector<UINetPlayerRow>::const_iterator const row = std::find_if(State.Players.begin(), State.Players.end(),
-				[&name](UINetPlayerRow const & entry) { return(entry.Name == name); });
-			if (row != State.Players.end() && row->Kickable) {
-				kicking.push_back(name);
-			}
-		}
-		if (!kicking.empty()) {
-			Service.Kick(kicking);
-			Picked.clear();
-			Mark_Picked();
-		}
+	} else if (intent.Name == "remove") {
+		Remove_Picked();
 	} else if (intent.Name == "ban") {
-		std::vector<std::string> banning;
-		for (std::string const & name : Picked) {
-			std::vector<UINetPlayerRow>::const_iterator const row = std::find_if(State.Players.begin(), State.Players.end(),
-				[&name](UINetPlayerRow const & entry) { return(entry.Name == name); });
-			if (State.HostTools && row != State.Players.end() && row->Kickable) {
-				banning.push_back(name);
-			}
-		}
-		if (!banning.empty()) {
-			Service.Ban(banning);
+		if (Room.CanBan) {
+			Service.Ban({Picked});
 			Picked.clear();
-			Mark_Picked();
 		}
 	} else if (intent.Name == "lock") {
 		if (State.HostTools) {
@@ -210,74 +321,18 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 			Service.Set_Auto_Start(State.AutoStart);
 		}
 	} else if (intent.Name == "ignore") {
-		if (State.RoomTools && State.CanIgnore) {
-			bool const on = State.IgnoreLabel == "Ignore";
-			std::vector<std::string> const names = Picked;
-			for (std::string const & name : names) {
-				std::vector<UINetPlayerRow>::const_iterator const row = std::find_if(State.Players.begin(), State.Players.end(),
-					[&name](UINetPlayerRow const & entry) { return(entry.Name == name); });
-				if (row != State.Players.end() && !row->Own && !row->Computer) {
-					Service.Set_Ignored(name, on);
-				}
-			}
+		if (Room.CanIgnore) {
+			Service.Set_Ignored(Picked, Room.IgnoreLabel == "Ignore");
 		}
 	} else if (intent.Name == "accept") {
 		if (State.CanAccept) {
 			State.CanAccept = false;
 			Service.Accept();
 		}
-	} else if (intent.Name == "bases") {
-		Toggle(UI_NET_BASES, intent.Value != 0);
-	} else if (intent.Name == "crates") {
-		Toggle(UI_NET_CRATES, intent.Value != 0);
-	} else if (intent.Name == "short") {
-		Toggle(UI_NET_SHORT_GAME, intent.Value != 0);
-	} else if (intent.Name == "allies") {
-		Toggle(UI_NET_ALLIES, intent.Value != 0);
-	} else if (intent.Name == "truce") {
-		Toggle(UI_NET_HARVESTER_TRUCE, intent.Value != 0);
-	} else if (intent.Name == "fog") {
-		Toggle(UI_NET_FOG_OF_WAR, intent.Value != 0);
-	} else if (intent.Name == "bridges") {
-		Toggle(UI_NET_BRIDGES, intent.Value != 0);
-	} else if (intent.Name == "engineer") {
-		Toggle(UI_NET_ENGINEER, intent.Value != 0);
-	} else if (intent.Name == "redeploy") {
-		Toggle(UI_NET_REDEPLOY, intent.Value != 0);
-	} else if (intent.Name == "superweapons") {
-		Toggle(UI_NET_SUPERWEAPONS, intent.Value != 0);
-	} else if (intent.Name == "buildoffally") {
-		Toggle(UI_NET_BUILD_OFF_ALLY, intent.Value != 0);
-	} else if (intent.Name == "latespectators") {
-		Toggle(UI_NET_LATE_SPECTATORS, intent.Value != 0);
-	} else if (intent.Name == "unlimitedspectators") {
-		if (State.LateSpectators) {
-			Toggle(UI_NET_UNLIMITED_SPECTATORS, intent.Value != 0);
-		}
-	} else if (intent.Name == "speed") {
-		Move(UI_NET_SPEED, intent.Value);
-	} else if (intent.Name == "moreseats") {
-		if (State.CanAddSeat) {
-			Service.Set_Extra_Seats(State.ExtraSeats + 1);
-		}
-	} else if (intent.Name == "fewerseats") {
-		if (State.CanRemoveSeat) {
-			Service.Set_Extra_Seats(State.ExtraSeats - 1);
-		}
-	} else if (intent.Name == "aiplayers") {
-		Move(UI_NET_AI_PLAYERS, intent.Value);
-	} else if (intent.Name == "ailevel") {
-		Move(UI_NET_AI_LEVEL, intent.Value);
-	} else if (intent.Name == "computerai") {
-		Move(UI_NET_COMPUTER_AI, intent.Value);
-	} else if (intent.Name == "units") {
-		Move(UI_NET_UNITS, intent.Value);
-	} else if (intent.Name == "tech") {
-		Move(UI_NET_TECH, intent.Value);
-	} else if (intent.Name == "credits") {
-		Move(UI_NET_CREDITS, intent.Value);
 	} else if (intent.Name == "map") {
-		Service.Pick_Map();
+		if (State.Host) {
+			Service.Pick_Map();
+		}
 	} else if (intent.Name == "new") {
 		Service.Host();
 	} else if (intent.Name == "join") {
@@ -288,8 +343,6 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		if (State.CanGo && Service.Can_Start()) {
 			if (State.GoForces) {
 				Ask.Open(State.NotReady);
-				State.ForceOpen = Ask.Is_Open();
-				State.ForceText = Ask.Text();
 			} else {
 				Choice = UI_NET_GO;
 				Result = UI_RESULT_ACCEPTED;
@@ -300,18 +353,15 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 		if (Ask.Is_Open() && State.GoForces && State.CanGo && Service.Can_Start()) {
 			Forced = Ask.Names();
 			Ask.Close();
-			State.ForceOpen = false;
 			Choice = UI_NET_GO;
 			Result = UI_RESULT_ACCEPTED;
 		}
 	} else if (intent.Name == "forceno") {
 		Ask.Close();
-		State.ForceOpen = false;
 	} else if (intent.Name == "cancel") {
 		// Cancel closes the question first; it leaves the room only from the room itself.
 		if (Ask.Is_Open()) {
 			Ask.Close();
-			State.ForceOpen = false;
 			return;
 		}
 		Choice = UI_NET_CANCEL;
@@ -320,104 +370,20 @@ void UINetLobbyPresenterClass::Execute(UIIntent const & intent)
 }
 
 
-void UINetLobbyPresenterClass::Toggle(UINetSwitch which, bool on)
-{
-	switch (which) {
-		case UI_NET_BASES:
-			State.Bases = on;
-
-			if (!on) {
-				State.ShortGame = false;
-			}
-			break;
-
-		case UI_NET_SHORT_GAME:
-			State.ShortGame = on;
-			if (on) {
-				State.Bases = true;
-			}
-			break;
-
-		case UI_NET_CRATES: State.Crates = on; break;
-		case UI_NET_ALLIES: State.Allies = on; break;
-		case UI_NET_HARVESTER_TRUCE: State.HarvesterTruce = on; break;
-		case UI_NET_FOG_OF_WAR: State.FogOfWar = on; break;
-		case UI_NET_BRIDGES: State.Bridges = on; break;
-		case UI_NET_ENGINEER: State.MultiEngineer = on; break;
-		case UI_NET_REDEPLOY: State.Redeploy = on; break;
-		case UI_NET_SUPERWEAPONS: State.SuperWeapons = on; break;
-		case UI_NET_BUILD_OFF_ALLY: State.BuildOffAlly = on; break;
-		case UI_NET_LATE_SPECTATORS:
-			State.LateSpectators = on;
-			State.UnlimitedSpectators = State.UnlimitedSpectators && on;
-			break;
-		case UI_NET_UNLIMITED_SPECTATORS: State.UnlimitedSpectators = on; break;
-		default: return;
-	}
-
-	Service.Set_Switch(which, on);
-	if (which == UI_NET_BASES || which == UI_NET_SHORT_GAME) {
-		Service.Set_Switch(UI_NET_BASES, State.Bases);
-		Service.Set_Switch(UI_NET_SHORT_GAME, State.ShortGame);
-	}
-}
-
-
-void UINetLobbyPresenterClass::Move(UINetSlider which, int value)
-{
-	int const before = Reading(which);
-
-	switch (which) {
-		case UI_NET_SPEED: State.GameSpeed = Clamp_Low_Wins(value, 0, 6); break;
-		case UI_NET_AI_PLAYERS: State.AIPlayers = State.AILocked ? State.AIPlayers : Clamp_Low_Wins(value, 0, State.AIPlayersMax); break;
-		case UI_NET_AI_LEVEL: State.AILevel = State.AILocked ? State.AILevel : Clamp_Low_Wins(value, 0, 2); break;
-		case UI_NET_COMPUTER_AI: State.ComputerAI = State.AILocked ? State.ComputerAI : Clamp_Low_Wins(value, 0, COMPUTER_AI_COUNT - 1); break;
-		case UI_NET_UNITS: State.UnitCount = Clamp_Low_Wins(value, State.UnitCountMin, State.UnitCountMax); break;
-		case UI_NET_TECH: State.TechLevel = Clamp_Low_Wins(value, 1, State.TechLevelMax); break;
-		case UI_NET_CREDITS: State.Credits = Clamp_Low_Wins(value, State.CreditsMin, State.CreditsMax); break;
-		default: return;
-	}
-
-	if (Reading(which) != before) {
-		Service.Set_Slider(which, Reading(which));
-	}
-}
-
-
-int UINetLobbyPresenterClass::Reading(UINetSlider which) const
-{
-	switch (which) {
-		case UI_NET_SPEED: return(State.GameSpeed);
-		case UI_NET_AI_PLAYERS: return(State.AIPlayers);
-		case UI_NET_AI_LEVEL: return(State.AILevel);
-		case UI_NET_COMPUTER_AI: return(State.ComputerAI);
-		case UI_NET_UNITS: return(State.UnitCount);
-		case UI_NET_TECH: return(State.TechLevel);
-		case UI_NET_CREDITS: return(State.Credits);
-		default: return(0);
-	}
-}
-
-
 void UINetLobbyPresenterClass::Refresh(void)
 {
 	Service.Read(State);
-	Settle_Colour(State);
 	if (State.Picker.Open) {
-		UI_Color_Pick_Mark_Taken(State.Picker, State.Rivals);
+		UI_Color_Pick_Mark_Taken(State.Picker, Rivals(State.Picker.Row));
 	}
 
 	if (!Result.has_value() && (State.Kind != Opened || State.Answered)) {
 		Result = UI_RESULT_ACCEPTED;
 	}
 
-	Mark_Picked();
-	Settle_Pins();
-
 	// The question names the players who are not ready now, and closes when nobody is left or the start can no longer be forced.
 	Ask.Update(State.NotReady, State.GoForces && State.CanGo);
-	State.ForceOpen = Ask.Is_Open();
-	State.ForceText = Ask.Text();
+	Show_Room();
 
 	// A host who asked for it starts the match the moment everyone is ready, as a press of Start does.
 	if (State.AutoStartDue && !Result.has_value() && State.CanGo && Service.Can_Start()) {
@@ -450,130 +416,245 @@ void UINetLobbyPresenterClass::Refresh(void)
 
 
 /// <summary>
-/// Builds the pins over the map preview: one for each numbered start, taken by the player who holds it, in that player's
-/// colour, and free otherwise. A pin can be clicked only where the lobby lets a player choose a start.
+/// Makes what the room screen shows from the state.
 /// </summary>
-void UINetLobbyPresenterClass::Settle_Pins(void)
+void UINetLobbyPresenterClass::Show_Room(void)
 {
-	State.Pins.clear();
-	for (UIMapPinSpot const & spot : State.PinSpots) {
-		UINetPlayerRow const * holder = nullptr;
-		for (UINetPlayerRow const & row : State.Players) {
-			if (row.Start == spot.Number) {
-				holder = &row;
-				break;
+	if (Opened == UI_NET_LOBBY_GAMES) {
+		return;
+	}
+	Room.Host = State.Host;
+	Room.Online = State.RoomTools;
+	Room.RoomTitle = State.RoomTitle;
+	Room.RoomTip = State.RoomTip;
+	Room.Teams = State.Teams;
+	Room.Starts = State.Starts;
+	Room.Sides = State.Sides;
+	if (State.Sides.empty() || State.Sides.front().Value != ComputerSeatType::RANDOM) {
+		// A LAN player always has a country, so only the computer players may leave theirs to the game.
+		UIRoomOption random;
+		random.Label = "Random";
+		random.Value = ComputerSeatType::RANDOM;
+		random.ComputerOnly = true;
+		Room.Sides.insert(Room.Sides.begin(), random);
+	}
+
+	Room.Rows.clear();
+	Show_People();
+	Show_Computers();
+	Room.Waiting = State.SeatFree;
+	Room.CanAdd = State.Host && State.CanAddComputer;
+	Mark_Picked();
+	int const seat = Seat_Of(Room.Computer.Row);
+	if (seat >= 0) {
+		UI_Room_Settle_Window(Room, State.Computers[seat].AI, State.Computers[seat].Seat.Level);
+	} else {
+		Room.Computer.Open = false;
+	}
+
+	Room.MapName = State.MapName;
+	Room.Pins = UI_Room_Pins(State.PinSpots, Room);
+	Room.HasModes = State.HasModes;
+	Room.Modes = State.Modes;
+	Room.Mode = State.Mode;
+	Room.ModeTip = State.ModeTip;
+	Room.Columns = UI_Room_Option_Columns(State, State.Declared, State.LobbyRows, !State.Host);
+	Room.Changes = UI_Room_Changes(Room.Columns);
+
+	Room.Chat = State.Chat;
+	Room.Say = State.Say;
+	Room.NetworkLine = State.NetworkLine;
+	Room.NetworkTip = State.NetworkTip;
+	Room.StartNote = State.StartNote;
+	Room.SeatNote = State.SeatNote;
+	Room.LeaveLabel = State.LeaveLabel;
+	Room.LeaveTip = State.LeaveTip;
+	Room.CanGo = State.CanGo;
+	Room.GoForces = State.GoForces;
+	Room.CanAccept = State.CanAccept;
+	Room.ForceOpen = Ask.Is_Open();
+	Room.ForceText = Ask.Text();
+	Room.HostTools = State.HostTools;
+	Room.Locked = State.Locked;
+	Room.AutoStart = State.AutoStart;
+}
+
+
+/// The stripe of a color left to the game: grey, beside the word Random.
+static char const * const RandomSwatch = "#777777";
+
+
+/// <summary>
+/// Adds the people's rows, and the locked ones of the computer players a co-op map seats. Only the row of the player at this
+/// machine has boxes.
+/// </summary>
+void UINetLobbyPresenterClass::Show_People(void)
+{
+	bool found = false;
+	for (UINetPlayerRow const & player : State.Players) {
+		UIRoomRow row;
+		row.Name = player.Name;
+		row.Color = player.Color;
+		row.Computer = player.Computer;
+		row.Ignored = player.Ignored;
+		row.SideName = player.Hint;
+		row.ColorName = player.ColorName;
+		row.ColorTip = player.ColorName;
+		row.Swatch = player.ColorName.empty() ? std::string() : player.ColorName == "Random" ? std::string(RandomSwatch) : player.Color;
+		row.TeamName = player.Team >= 0 ? UI_Room_Team_Name(player.Team) : std::string();
+		row.StartName = player.Start > 0 ? std::to_string(player.Start) : std::string();
+		row.StartNumber = player.Start;
+		row.Level = player.Level;
+		row.Status = player.Status;
+		row.StatusTip = player.MarkHint;
+		row.Note = player.Note;
+
+		if (!found && !player.Computer && (player.Own || player.Name == State.Handle)) {
+			found = true;
+			row.Own = true;
+			row.Edit = true;
+			row.Key = "0";
+			row.Side = State.Side + static_cast<int>(Room.Sides.size() - State.Sides.size());
+			row.Team = State.Team;
+			row.Start = State.Start;
+			row.TeamLocked = State.Watching || !State.HasTeams;
+			row.StartLocked = row.TeamLocked;
+			row.ColorLocked = State.Watching;
+			std::string const team = row.TeamName;
+			std::string const start = row.StartName;
+			UI_Room_Name_Choices(Room, row);
+			if (!State.HasTeams) {
+				row.TeamName = team;
+				row.StartName = start;
+			}
+			bool const listed = Index_In_Range(State.Color, State.Colors.size());
+			std::string const stock = listed ? State.Colors[State.Color].Label : std::string();
+			if (State.Watching) {
+				row.ColorName = Spectator_Word();
+				row.ColorTip = "A spectator takes no color.";
+				row.Swatch.clear();
+			} else if (listed || State.CustomColor != 0) {
+				row.ColorName = UI_Color_Button_Name(stock, State.CustomColor);
+				row.ColorTip = UI_Color_Name(stock, State.CustomColor);
+				row.Swatch = State.CustomColor != 0 ? UI_Color_CSS(Player_Color_Preview(State.CustomColor)) : State.Colors[State.Color].Color;
+			} else {
+				// A room can leave a player's color open; it is picked when the game starts.
+				row.ColorName = "Random";
+				row.ColorTip = "The game picks a color when it starts.";
+				row.Swatch = RandomSwatch;
 			}
 		}
-		UIMapPin pin = UI_Map_Pin_Make(spot, holder != nullptr ? holder->Name : std::string(), holder != nullptr ? holder->Color : std::string());
-		for (size_t index = 0; index < State.Starts.size(); index++) {
-			if (State.Starts[index].Value == spot.Number - 1 && !State.Starts[index].Disabled) {
-				pin.Choice = static_cast<int>(index);
-			}
-		}
-		State.Pins.push_back(pin);
+		Room.Rows.push_back(row);
 	}
 }
 
 
-void UINetLobbyPresenterClass::Mark_Picked(void)
+void UINetLobbyPresenterClass::Show_Computers(void)
 {
-	// A player who has left the list is no longer picked.
-	Picked.erase(std::remove_if(Picked.begin(), Picked.end(), [this](std::string const & name) {
-		return(std::none_of(State.Players.begin(), State.Players.end(), [&name](UINetPlayerRow const & row) { return(row.Name == name); }));
-	}), Picked.end());
-
-	std::string removable;
-	bool host_picked = false;
-	int others = 0;
-	int others_ignored = 0;
-	for (UINetPlayerRow & row : State.Players) {
-		row.Selected = std::find(Picked.begin(), Picked.end(), row.Name) != Picked.end();
-		if (row.Selected) {
-			if (!row.Own && !row.Computer) {
-				++others;
-				others_ignored += row.Ignored ? 1 : 0;
-			}
-			if (row.Kickable) {
-				removable += (removable.empty() ? "" : ", ") + row.Name;
-			} else {
-				host_picked = true;
+	std::vector<ComputerAIType> ais;
+	for (RoomComputerType const & computer : State.Computers) {
+		ais.push_back(computer.AI);
+	}
+	std::vector<std::string> const names = Computer_Player_Names(ais);
+	for (int seat = 0; seat < static_cast<int>(State.Computers.size()); seat++) {
+		ComputerSeatType const & chosen = State.Computers[seat].Seat;
+		UIRoomRow row;
+		row.Key = std::to_string(seat + 1);
+		row.Name = names[seat];
+		row.Computer = true;
+		row.Edit = State.Host;
+		row.CanOpen = State.Host;
+		row.Level = UI_Room_Level_Name(chosen.Level);
+		for (int side = 0; side < static_cast<int>(Room.Sides.size()); side++) {
+			if (Room.Sides[side].Value == chosen.Country && !Room.Sides[side].Watch) {
+				row.Side = side;
 			}
 		}
+		row.Team = Clamp_Low_Wins(chosen.Team + 1, 0, static_cast<int>(Room.Teams.size()) - 1);
+		for (int start = 0; start < static_cast<int>(Room.Starts.size()); start++) {
+			if (Room.Starts[start].Value == chosen.Start) {
+				row.Start = start;
+			}
+		}
+		row.StartNumber = chosen.Start + 1;
+		UI_Room_Name_Choices(Room, row);
+		bool const listed = Index_In_Range(chosen.Color, State.Colors.size());
+		row.ColorName = listed ? State.Colors[chosen.Color].Label : std::string("Random");
+		row.ColorTip = listed ? row.ColorName : std::string("The game picks a color when it starts.");
+		row.Swatch = listed ? State.Colors[chosen.Color].Color : std::string(RandomSwatch);
+		row.Color = listed ? row.Swatch : std::string();
+		Room.Rows.push_back(row);
+	}
+}
+
+
+/// <summary>
+/// Marks the picked row and says what Remove, Ban and Ignore would do with it.
+/// </summary>
+void UINetLobbyPresenterClass::Mark_Picked(void)
+{
+	Room.Picked = -1;
+	UINetPlayerRow const * person = nullptr;
+	for (int index = 0; index < static_cast<int>(Room.Rows.size()); index++) {
+		UIRoomRow & row = Room.Rows[index];
+		row.Selected = row.Computer ? PickedSeat >= 0 && Seat_Of(index) == PickedSeat : !Picked.empty() && row.Name == Picked;
+		if (row.Selected) {
+			Room.Picked = index;
+			person = row.Computer ? nullptr : &State.Players[index];
+		}
+	}
+	if (Room.Picked < 0) {
+		// A player who has left the list is no longer picked.
+		Picked.clear();
+		PickedSeat = -1;
 	}
 
-	// The kick button is on only when it has someone to remove, and its tip says what it will do or what to do first.
-	State.CanKick = !removable.empty();
-	if (State.CanKick) {
-		State.KickTip = "Remove " + removable + " from the game.";
-	} else if (host_picked) {
-		State.KickTip = "You cannot remove yourself. Pick another player, or use the leave button.";
+	bool const kickable = person != nullptr && person->Kickable;
+	Room.CanRemove = State.Host && (person != nullptr ? kickable : !State.Computers.empty());
+	if (kickable) {
+		Room.RemoveTip = "Removes " + person->Name + " from the game.";
+	} else if (person != nullptr) {
+		Room.RemoveTip = "You cannot remove yourself. Click another name.";
 	} else {
-		State.KickTip = "Click a player in the list first, then use this to remove that player from the game.";
+		Room.RemoveTip = "Removes the player you picked with a click on the name, or the last computer player.";
 	}
 
-	// Ban is Kick that also keeps the player out of this room until it closes.
-	State.CanBan = State.HostTools && State.CanKick;
-	State.BanTip = State.CanBan ? "Remove " + removable + " and refuse them if they try to join this room again."
-		: "Click a player in the list first, then use this to remove that player and keep them out of this room.";
+	// Ban also keeps the player out of this room until it closes.
+	Room.CanBan = State.HostTools && kickable;
+	Room.BanTip = Room.CanBan ? "Remove " + person->Name + " and refuse them if they try to join this room again."
+		: "Click a name in the list first, then use this to remove that player and keep them out of this room.";
 
-	// Ignore hides the chat of the players picked; it reads Unignore when every one of them is ignored already.
-	State.CanIgnore = State.RoomTools && others > 0;
-	State.IgnoreLabel = others > 0 && others_ignored == others ? "Unignore" : "Ignore";
-	State.IgnoreTip = !State.CanIgnore ? "Click another player in the list first, then use this to hide that player's chat."
-		: State.IgnoreLabel == "Ignore" ? "Hide the chat of the player picked, in the lobby and in rooms."
-		: "Show the chat of the player picked again.";
+	bool const own = person != nullptr && Room.Rows[Room.Picked].Own;
+	Room.CanIgnore = State.RoomTools && person != nullptr && !own;
+	Room.IgnoreLabel = Room.CanIgnore && person->Ignored ? "Unignore" : "Ignore";
+	Room.IgnoreTip = !Room.CanIgnore ? "Click the name of another player first, then use this to hide the chat of that player."
+		: person->Ignored ? "Show the chat of the player picked again." : "Hide the chat of the player picked, in the lobby and in rooms.";
 }
 
 
 namespace
 {
 
-/// <summary>Registers the free color picker's presets and binds its variables into a document model.</summary>
-static bool Bind_Color_Picker(Rml::DataModelConstructor & model, UIColorPickState & picker)
-{
-	return(UI_Register_Color_Structs(model)
-		&& model.RegisterArray<std::vector<UIColorPresetOption>>()
-		&& model.RegisterArray<std::vector<UIColorRampStep>>()
-		&& model.Bind("pickopen", &picker.Open)
-		&& model.Bind("pickswatch", &picker.Swatch)
-		&& model.Bind("picknotice", &picker.Notice)
-		&& model.Bind("pickvalue", &picker.Value)
-		&& model.Bind("pickstyle", &picker.MarkerStyle)
-		&& model.Bind("pickpresets", &picker.Presets)
-		&& model.Bind("pickrgb", &picker.ReadRGB)
-		&& model.Bind("pickhsv", &picker.ReadHSV)
-		&& model.Bind("picknear", &picker.Nearest)
-		&& model.Bind("pickramp", &picker.Ramp));
-}
-
-/// <summary>Marks the picker's variables as changed in a document model.</summary>
-static void Dirty_Color_Picker(Rml::DataModelHandle model)
-{
-	model.DirtyVariable("pickopen");
-	model.DirtyVariable("pickswatch");
-	model.DirtyVariable("picknotice");
-	model.DirtyVariable("pickvalue");
-	model.DirtyVariable("pickstyle");
-	model.DirtyVariable("pickpresets");
-	model.DirtyVariable("pickrgb");
-	model.DirtyVariable("pickhsv");
-	model.DirtyVariable("picknear");
-	model.DirtyVariable("pickramp");
-}
-
-
-class UINetLobbyViewClass : public UIColorPickViewClass
+class UINetBrowserViewClass : public UIRmlViewClass
 {
 	public:
-		UINetLobbyViewClass(UINetLobbyPresenterClass & presenter, char const * document) :
-			UIColorPickViewClass(presenter, document, "netlobby"),
-			Data(presenter),
-			Shown(-1)
+		explicit UINetBrowserViewClass(UINetLobbyPresenterClass & presenter) :
+			UIRmlViewClass(presenter, "netlobby.rml", "netlobby"),
+			Data(presenter)
 		{
 		}
 
+		virtual void Sync(void) override
+		{
+			Dirty({"players", "chat", "say", "games", "game", "canjoin", "jointip", "joinlabel", "handle"});
+			Rml::Element * const chat = (Document() != nullptr) ? Document()->GetElementById("chat") : nullptr;
+			if (chat != nullptr) {
+				chat->SetScrollTop(chat->GetScrollHeight());
+			}
+		}
+
 	protected:
-		bool Bind_Shared(Rml::DataModelConstructor & model)
+		virtual bool Bind(Rml::DataModelConstructor & model) override
 		{
 			Rml::StructHandle<UINetOption> option = model.RegisterStruct<UINetOption>();
 			Rml::StructHandle<UINetChatLine> line = model.RegisterStruct<UINetChatLine>();
@@ -587,100 +668,17 @@ class UINetLobbyViewClass : public UIColorPickViewClass
 			option.RegisterMember("color", &UINetOption::Color);
 			option.RegisterMember("tip", &UINetOption::Tip);
 			option.RegisterMember("note", &UINetOption::Note);
-			option.RegisterMember("disabled", &UINetOption::Disabled);
 			line.RegisterMember("text", &UINetChatLine::Text);
 			line.RegisterMember("color", &UINetChatLine::Color);
 			row.RegisterMember("name", &UINetPlayerRow::Name);
-			row.RegisterMember("color", &UINetPlayerRow::Color);
-			row.RegisterMember("house", &UINetPlayerRow::House);
-			row.RegisterMember("hint", &UINetPlayerRow::Hint);
-			row.RegisterMember("mark", &UINetPlayerRow::Mark);
-			row.RegisterMember("markhint", &UINetPlayerRow::MarkHint);
-			row.RegisterMember("colorname", &UINetPlayerRow::ColorName);
-			row.RegisterMember("status", &UINetPlayerRow::Status);
-			row.RegisterMember("detail", &UINetPlayerRow::Detail);
-			row.RegisterMember("note", &UINetPlayerRow::Note);
-			row.RegisterMember("selected", &UINetPlayerRow::Selected);
-			row.RegisterMember("ignored", &UINetPlayerRow::Ignored);
-
-			if (!UI_Register_Map_Pin(model)) {
-				return(false);
-			}
 
 			UINetLobbyState & state = Data.State;
 			return(model.RegisterArray<std::vector<UINetOption>>()
 				&& model.RegisterArray<std::vector<UINetChatLine>>()
 				&& model.RegisterArray<std::vector<UINetPlayerRow>>()
-				&& model.RegisterArray<std::vector<UIMapPin>>()
 				&& model.Bind("players", &state.Players)
 				&& model.Bind("chat", &state.Chat)
 				&& model.Bind("say", &state.Say)
-				&& model.Bind("roomtitle", &state.RoomTitle)
-				&& model.Bind("roomchannel", &state.RoomChannel)
-				&& model.Bind("roomtip", &state.RoomTip)
-				&& model.Bind("networkline", &state.NetworkLine)
-				&& model.Bind("networktip", &state.NetworkTip)
-				&& model.Bind("startnote", &state.StartNote)
-				&& model.Bind("leavelabel", &state.LeaveLabel)
-				&& model.Bind("leavetip", &state.LeaveTip)
-				&& model.Bind("cankick", &state.CanKick)
-				&& model.Bind("kicktip", &state.KickTip)
-				&& model.Bind("roomtools", &state.RoomTools)
-				&& model.Bind("hosttools", &state.HostTools)
-				&& model.Bind("locked", &state.Locked)
-				&& model.Bind("autostart", &state.AutoStart)
-				&& model.Bind("canban", &state.CanBan)
-				&& model.Bind("bantip", &state.BanTip)
-				&& model.Bind("canignore", &state.CanIgnore)
-				&& model.Bind("ignorelabel", &state.IgnoreLabel)
-				&& model.Bind("ignoretip", &state.IgnoreTip));
-		}
-
-		void Sync_Shared(void)
-		{
-			Dirty({"players", "chat"});
-
-			Dirty({"say", "roomtitle", "roomchannel", "roomtip", "networkline", "networktip", "startnote",
-				"leavelabel", "leavetip", "cankick", "kicktip", "roomtools", "hosttools", "locked", "autostart", "canban", "bantip",
-				"canignore", "ignorelabel", "ignoretip"});
-
-			Show_Newest_Chat();
-		}
-
-		void Show_Newest_Chat(void)
-		{
-			Rml::Element * chat = (Document() != nullptr) ? Document()->GetElementById("chat") : nullptr;
-			if (chat != nullptr) {
-				chat->SetScrollTop(chat->GetScrollHeight());
-			}
-		}
-
-		UINetLobbyPresenterClass & Data;
-
-	protected:
-		int Shown;
-};
-
-
-class UINetBrowserViewClass : public UINetLobbyViewClass
-{
-	public:
-		explicit UINetBrowserViewClass(UINetLobbyPresenterClass & presenter) :
-			UINetLobbyViewClass(presenter, "netlobby.rml")
-		{
-		}
-
-		virtual void Sync(void) override
-		{
-			Sync_Shared();
-			Dirty({"games", "game", "canjoin", "canwatch", "joinlabel", "handle"});
-		}
-
-	protected:
-		virtual bool Bind(Rml::DataModelConstructor & model) override
-		{
-			UINetLobbyState & state = Data.State;
-			return(Bind_Shared(model)
 				&& model.Bind("games", &state.Games)
 				&& model.Bind("game", &state.Game)
 				&& model.Bind("canjoin", &state.CanJoin)
@@ -688,140 +686,9 @@ class UINetBrowserViewClass : public UINetLobbyViewClass
 				&& model.Bind("joinlabel", &state.JoinLabel)
 				&& model.Bind("handle", &state.Handle));
 		}
-};
-
-
-class UINetSetupViewClass : public UINetLobbyViewClass
-{
-	public:
-		explicit UINetSetupViewClass(UINetLobbyPresenterClass & presenter) :
-			UINetLobbyViewClass(presenter, "netgame.rml")
-		{
-		}
-
-		virtual void Loaded(void) override
-		{
-			UINetLobbyViewClass::Loaded();
-			if (Document() != nullptr) {
-				Document()->SetClass("host", Data.State.Kind == UI_NET_LOBBY_HOST);
-				Document()->SetClass("guest", Data.State.Kind != UI_NET_LOBBY_HOST);
-				Document()->SetClass("teams", Data.State.HasTeams);
-				Document()->SetClass("seatrow", Data.State.SeatRow);
-				Document()->SetClass("titled", !Data.State.RoomTitle.empty());
-			}
-		}
-
-		virtual void Sync(void) override
-		{
-			Sync_Shared();
-			Dirty({"host", "side", "sidetip", "teams", "team", "starts", "start", "colorname", "colortip", "colorswatch",
-				"mapname", "bases", "crates", "shortgame", "allies", "truce", "fog", "bridges", "engineer",
-				"redeploy", "superweapons", "buildoffally", "laterow", "latespectators", "latetip", "unlimitedspectators", "unlimitedtip", "speed", "seatrow", "seatnote", "extraseats", "canaddseat", "canremoveseat", "aiplayersmax", "aiplayers", "ailevel", "computerai", "ailocked", "sides", "units", "tech", "credits", "canaccept", "cango", "goforces", "forceopen", "forcetext",
-				"declared", "modeson", "baseslocked", "allieslocked", "modes", "mode", "modetip", "settingrows", "pins"});
-			Dirty_Color_Picker(Model);
-
-			Show_Surface("preview", Shown, Data.State.Preview);
-			Fit_Overlay("preview", "pins", Data.State.Preview, PinFit);
-			Show_Picker(Data.State.Picker);
-		}
-
-		/// <summary>
-		/// A mode or a map can change a lobby drop-down's value, which leaves the old text showing, so the drop-downs
-		/// are kept with their chosen option.
-		/// </summary>
-		virtual void Placed(void) override
-		{
-			UINetLobbyViewClass::Placed();
-
-			// A room can move our side, team or start behind the drop-down (the host seats us, or answers our request).
-			for (char const * id : {"side", "team", "start"}) {
-				UI_Rml_Show_Selection(Document(), id, LobbyChosen);
-			}
-			UI_Rml_Show_Selection(Document(), "lobby-mode", LobbyChosen);
-			UI_Rml_Show_Selection(Document(), "computerai", LobbyChosen);
-			for (UISettingRow const & row : Data.State.LobbyRows) {
-				if (row.Kind == UISettingRowKind::CHOICE) {
-					UI_Rml_Show_Selection(Document(), row.ElementId, LobbyChosen);
-				}
-			}
-		}
-
-	protected:
-		virtual bool Bind(Rml::DataModelConstructor & model) override
-		{
-			UINetLobbyState & state = Data.State;
-			return(Bind_Shared(model)
-				&& model.Bind("host", &state.Host)
-				&& model.Bind("sides", &state.Sides)
-				&& model.Bind("side", &state.Side)
-				&& model.Bind("hasteams", &state.HasTeams)
-				&& model.Bind("teams", &state.Teams)
-				&& model.Bind("team", &state.Team)
-				&& model.Bind("starts", &state.Starts)
-				&& model.Bind("start", &state.Start)
-				&& model.Bind("sidetip", &state.SideTip)
-				&& model.Bind("colorname", &state.ColorName)
-				&& model.Bind("colortip", &state.ColorTip)
-				&& model.Bind("colorswatch", &state.ColorSwatch)
-				&& Bind_Color_Picker(model, state.Picker)
-				&& model.Bind("mapname", &state.MapName)
-				&& model.Bind("pins", &state.Pins)
-				&& model.Bind("bases", &state.Bases)
-				&& model.Bind("crates", &state.Crates)
-				&& model.Bind("shortgame", &state.ShortGame)
-				&& model.Bind("allies", &state.Allies)
-				&& model.Bind("truce", &state.HarvesterTruce)
-				&& model.Bind("fog", &state.FogOfWar)
-				&& model.Bind("bridges", &state.Bridges)
-				&& model.Bind("engineer", &state.MultiEngineer)
-				&& model.Bind("redeploy", &state.Redeploy)
-				&& model.Bind("superweapons", &state.SuperWeapons)
-				&& model.Bind("buildoffally", &state.BuildOffAlly)
-				&& model.Bind("laterow", &state.LateRow)
-				&& model.Bind("latespectators", &state.LateSpectators)
-				&& model.Bind("latetip", &state.LateTip)
-				&& model.Bind("unlimitedspectators", &state.UnlimitedSpectators)
-				&& model.Bind("unlimitedtip", &state.UnlimitedTip)
-				&& model.Bind("speed", &state.GameSpeed)
-				&& model.Bind("seatrow", &state.SeatRow)
-				&& model.Bind("seatnote", &state.SeatNote)
-				&& model.Bind("extraseats", &state.ExtraSeats)
-				&& model.Bind("canaddseat", &state.CanAddSeat)
-				&& model.Bind("canremoveseat", &state.CanRemoveSeat)
-				&& model.Bind("aiplayers", &state.AIPlayers)
-				&& model.Bind("aiplayersmax", &state.AIPlayersMax)
-				&& model.Bind("ailevel", &state.AILevel)
-				&& model.Bind("computerai", &state.ComputerAI)
-				&& model.Bind("ailocked", &state.AILocked)
-				&& model.Bind("units", &state.UnitCount)
-				&& model.Bind("unitsmin", &state.UnitCountMin)
-				&& model.Bind("unitsmax", &state.UnitCountMax)
-				&& model.Bind("tech", &state.TechLevel)
-				&& model.Bind("techmax", &state.TechLevelMax)
-				&& model.Bind("credits", &state.Credits)
-				&& model.Bind("creditsmin", &state.CreditsMin)
-				&& model.Bind("creditsmax", &state.CreditsMax)
-				&& model.Bind("creditsstep", &state.CreditsStep)
-				&& model.Bind("canaccept", &state.CanAccept)
-				&& model.Bind("cango", &state.CanGo)
-				&& model.Bind("goforces", &state.GoForces)
-				&& model.Bind("forceopen", &state.ForceOpen)
-				&& model.Bind("forcetext", &state.ForceText)
-				&& UI_Rml_Setting_Rows_Bind(model, "settingrows", state.LobbyRows)
-				&& model.Bind("declared", &state.Declared)
-				&& model.Bind("modeson", &state.HasModes)
-				&& model.Bind("baseslocked", &state.BasesLocked)
-				&& model.Bind("allieslocked", &state.AlliesLocked)
-				&& model.Bind("modes", &state.Modes)
-				&& model.Bind("mode", &state.Mode)
-				&& model.Bind("modetip", &state.ModeTip));
-		}
 
 	private:
-		// The lobby's drop-downs' chosen options by element id, for UI_Rml_Show_Selection.
-		std::map<std::string, int> LobbyChosen;
-		// Where the pins' layer lies over the preview (see Fit_Overlay).
-		int PinFit[4] = {-1, -1, -1, -1};
+		UINetLobbyPresenterClass & Data;
 };
 
 }
@@ -833,7 +700,7 @@ std::unique_ptr<UIViewClass> UI_Net_Browser_View(UINetLobbyPresenterClass & pres
 }
 
 
-std::unique_ptr<UIViewClass> UI_Net_Setup_View(UINetLobbyPresenterClass & presenter)
+std::unique_ptr<UIViewClass> UI_Net_Room_View(UINetLobbyPresenterClass & presenter)
 {
-	return(std::make_unique<UINetSetupViewClass>(presenter));
+	return(UI_Room_View(presenter, presenter.Room, presenter.State.Picker, presenter.State.Preview));
 }

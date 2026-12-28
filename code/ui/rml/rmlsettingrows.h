@@ -25,6 +25,9 @@
 
 namespace Rml { class ElementDocument; }
 
+// Registers UISettingRow and a list of rows in the model, for a page that binds more than one list.
+bool UI_Rml_Setting_Rows_Register(Rml::DataModelConstructor & model);
+
 // Registers UISettingRow in the model and binds the rows under the name given. The markup in ui/graphics.rml lists them.
 bool UI_Rml_Setting_Rows_Bind(Rml::DataModelConstructor & model, char const * name, std::vector<UISettingRow> & rows);
 

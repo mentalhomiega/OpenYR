@@ -16,6 +16,7 @@ opents_add_test(CnCNetTest
         cncnet/cncnettunnel.cpp
         cncnet/cncnettunnellist.cpp
         cncnet/tcpstream.cpp
+        computerseats.cpp
         forcestart.cpp
         spectators.cpp
 )

@@ -65,6 +65,7 @@ SeatCounts Seat_Counts(int numbered_starts, int extra_asked, int rules_players, 
 	counts.ExtraMax = std::max(0, limit - starts);
 	counts.Extra = std::clamp(extra_asked, 0, counts.ExtraMax);
 	counts.Total = std::min(limit, starts + counts.Extra);
+	counts.HumansOnly = humans_only;
 	counts.ComputersMax = humans_only ? 0 : std::max(0, counts.Total - people);
 	return(counts);
 }

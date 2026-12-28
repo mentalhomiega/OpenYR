@@ -63,6 +63,7 @@ opents_add_test(SkirmishSetup
         spectators.cpp
         ui/screens/savegame/uisavegame.cpp
         ui/screens/scenario/uiscenario.cpp
+        ui/screens/room/uiroom.cpp
         ui/screens/skirmish/uiskirmish.cpp
         ui/uimappins.cpp
         ui/screens/sound/uisound.cpp

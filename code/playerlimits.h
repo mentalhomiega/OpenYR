@@ -22,6 +22,8 @@
 #define	CHAT_HOTKEY_COUNT				8
 // Playing houses in one match: the people and the computer players together.
 #define	MAX_MATCH_HOUSES				16
+// Teams a lobby offers, A to D.
+#define	MAX_ROOM_TEAMS					4
 // Numbered start waypoints a map offers unless its [Basic] StartWaypoints says more, and the most it may say.
 #define	DEFAULT_START_WAYPOINTS			8
 #define	MAX_START_WAYPOINTS				16

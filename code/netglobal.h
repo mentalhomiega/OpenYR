@@ -76,7 +76,7 @@ namespace NetGlobal
 	constexpr long GAMEOPT_MAX_UNIT_COUNT = 100;
 	constexpr long GAMEOPT_MAX_CREDITS = 100000000;
 	// Teams a seat may name, from 0; -1 is none.
-	constexpr long GAMEOPT_TEAM_COUNT = 4;
+	constexpr long GAMEOPT_TEAM_COUNT = MAX_ROOM_TEAMS;
 
 	// Limits on the map preview a host sends: the compressed file's decompressed size, and the
 	// preview picture's sides. The picture holds one palette index per pixel.

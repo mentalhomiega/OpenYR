@@ -9,6 +9,7 @@ opents_add_test(EventPayload
         _event.cpp
         mpload.cpp
         netadmit.cpp
+        computerseats.cpp
         netglobal.cpp
         netpacket.cpp
         netreader.cpp

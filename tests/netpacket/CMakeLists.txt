@@ -6,6 +6,7 @@ opents_add_test(NetContract
     SOURCES netcontract.cpp
     ENGINE
         _event.cpp
+        computerseats.cpp
         mpload.cpp
         netadmit.cpp
         netglobal.cpp

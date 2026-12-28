@@ -1263,7 +1263,12 @@ void Test_Gameopt_Text(void)
 		"a Computer AI for one seat reaches the guests, and an older build still reads the spectator switch");
 	Check(switches("S1,1/0.4/9").second.Describe() == "Improved, computer 1 Classic, computer 2 Classic",
 		"what a later build says about a seat is skipped, and a Computer AI it names plays Classic");
-Check_Text("W0", NetGlobal::DecodeError::NONE, "a host without late spectators is understood");
+Check_Text("C", NetGlobal::DecodeError::NONE, "computer players at the default are understood");
+	Check_Text("C2b331-----", NetGlobal::DecodeError::NONE, "and so are chosen ones");
+	Check_Text("C2b33", NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat cut short is refused");
+	Check_Text("C9----", NetGlobal::DecodeError::INVALID_GAMEOPT, "and so is a difficulty that does not exist");
+
+	Check_Text("W0", NetGlobal::DecodeError::NONE, "a host without late spectators is understood");
 	Check_Text(NetGlobal::Late_Spectator_Text({true, false, 180}), NetGlobal::DecodeError::NONE, "and so is one with them");
 	for (char const * text : {"W", "W1", "W1,", "W2", "W1,-5", "W1,3601", "W1,99999999999999999999", "W1,5x", "W0,5", "W1, 5", "W1,3601,1", "W1,,1"}) {
 		Check_Text(text, NetGlobal::DecodeError::INVALID_GAMEOPT, text);

@@ -9,10 +9,12 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "playerlimits.h"
 #include "strutil.h"
@@ -58,6 +60,21 @@ inline ComputerAIType Computer_AI_From_Name(std::string_view name, ComputerAITyp
 }
 
 
+// The names of a match's computer players in seat order: the name of the AI, with a number after it when several share it.
+inline std::vector<std::string> Computer_Player_Names(std::vector<ComputerAIType> const & seats)
+{
+	std::vector<std::string> names;
+	for (std::size_t seat = 0; seat < seats.size(); seat++) {
+		std::string name = Computer_AI_Name(seats[seat]);
+		if (std::count(seats.begin(), seats.end(), seats[seat]) > 1) {
+			name += " " + std::to_string(std::count(seats.begin(), seats.begin() + seat + 1, seats[seat]));
+		}
+		names.push_back(name);
+	}
+	return(names);
+}
+
+
 // How each computer player of a match thinks: one value for all of them, and for a seat that differs its own.
 struct ComputerAIChoiceType {
 	static constexpr int FOLLOW_ALL = -1;
@@ -76,6 +93,28 @@ struct ComputerAIChoiceType {
 	{
 		bool const own = seat >= 0 && seat < MAX_MATCH_HOUSES && Seats[seat] != FOLLOW_ALL;
 		return(own ? Computer_AI_From_Number(Seats[seat]) : All);
+	}
+
+	// The choice that gives each computer player, in seat order, the AI listed. The people's own seats play whichever AI is
+	// All when a computer takes one over: the one every computer shares, or usual when they differ or there are none.
+	static ComputerAIChoiceType From_Seats(std::vector<ComputerAIType> const & seats, ComputerAIType usual)
+	{
+		bool const shared = !seats.empty() && std::all_of(seats.begin(), seats.end(), [&](ComputerAIType ai) { return(ai == seats[0]); });
+		ComputerAIChoiceType choice(shared ? seats[0] : usual);
+		for (std::size_t seat = 0; seat < seats.size() && seat < choice.Seats.size(); seat++) {
+			choice.Seats[seat] = seats[seat] == choice.All ? FOLLOW_ALL : static_cast<int>(seats[seat]);
+		}
+		return(choice);
+	}
+
+	// What each of the first count computer players plays.
+	std::vector<ComputerAIType> To_Seats(int count) const
+	{
+		std::vector<ComputerAIType> seats;
+		for (int seat = 0; seat < count; seat++) {
+			seats.push_back(For_Seat(seat));
+		}
+		return(seats);
 	}
 
 	// The form the rooms send: the number for all, then one for each seat, such as "0/1/-1/1". Seats at the end that follow are left out.

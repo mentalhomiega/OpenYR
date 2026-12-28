@@ -40,18 +40,18 @@ int main(void)
 	Check(Join_Role(4, 11, 4, true) == JoinRole::WATCH && Join_Role(4, 12, 4, true) == JoinRole::FULL, "people in all stop at 16");
 	Check(Seat_Free(3, 4) && !Seat_Free(4, 4), "a spectator takes a seat only when the other players leave one");
 
-	Check(Fighting_Sides({-1, -1}, 0) == 2, "two players with no team are two sides");
-	Check(Fighting_Sides({0, 0}, 0) == 1, "two players on one team are one side");
-	Check(Fighting_Sides({0, 0, 1}, 0) == 2, "two teams are two sides");
-	Check(Fighting_Sides({-1}, 3) == 4, "each computer player is a side");
-	Check(Fighting_Sides({}, 0) == 0, "nobody is no side");
+	Check(Fighting_Sides({-1, -1}) == 2, "two players with no team are two sides");
+	Check(Fighting_Sides({0, 0}) == 1, "two players on one team are one side");
+	Check(Fighting_Sides({0, 0, 1}) == 2, "two teams are two sides");
+	Check(Fighting_Sides({-1, -1, -1, 1, 1}) == 4, "each player without a team is a side");
+	Check(Fighting_Sides({}) == 0, "nobody is no side");
 
-	Check(!Room_Sides_Problem({0, 0}, 0, 0).empty(), "a room of two on one team cannot start");
-	Check(!Room_Sides_Problem({0, 0}, 0, 1).empty(), "a watcher does not make two allies two sides");
-	Check(Room_Sides_Problem({0, 0}, 1, 0).empty(), "a computer player is the second side of a team");
-	Check(Room_Sides_Problem({0, 1}, 0, 0).empty() && Room_Sides_Problem({-1, -1}, 0, 0).empty(), "two teams, or no teams, can start");
-	Check(Room_Sides_Problem({-1}, 0, 0).empty() && Room_Sides_Problem({0}, 0, 0).empty(), "one person alone is left to the room's message");
-	Check(!Room_Sides_Problem({-1}, 0, 1).empty() && !Room_Sides_Problem({}, 1, 1).empty(), "a watched room with one side cannot start");
+	Check(!Room_Sides_Problem({0, 0}, 0).empty(), "a room of two on one team cannot start");
+	Check(!Room_Sides_Problem({0, 0}, 1).empty(), "a watcher does not make two allies two sides");
+	Check(Room_Sides_Problem({0, 0, -1}, 0).empty(), "a computer player is the second side of a team");
+	Check(Room_Sides_Problem({0, 1}, 0).empty() && Room_Sides_Problem({-1, -1}, 0).empty(), "two teams, or no teams, can start");
+	Check(Room_Sides_Problem({-1}, 0).empty() && Room_Sides_Problem({0}, 0).empty(), "one person alone is left to the room's message");
+	Check(!Room_Sides_Problem({-1}, 1).empty() && !Room_Sides_Problem({-1}, 1).empty(), "a watched room with one side cannot start");
 
 	Check(Sides_Problem(2, 3).empty(), "two sides are enough");
 	Check(Sides_Problem(1, 0) == "A match needs at least two sides that can fight; there is only one.", "one side, nobody watching");

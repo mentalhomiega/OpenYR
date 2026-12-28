@@ -196,6 +196,9 @@ static void Spawner_Seat_Humans(void)
 /// </summary>
 static void Spawner_Seat_Computers(void)
 {
+	ComputerAIChoiceType const ai = SpawnConfig.Computer_AI_Choice(Rule->MPComputerAI);
+	Session.ComputersFromLobby = SpawnConfig.ComputerAINames;
+
 	for (int index = SpawnConfig.HumanCount; index < SpawnerConfigClass::SLOT_COUNT; index++) {
 		SpawnerConfigClass::SlotType const & seat = SpawnConfig.Slots[index];
 		if (seat.Occupancy != SpawnerConfigClass::OccupancyType::Computer) {
@@ -210,7 +213,9 @@ static void Spawner_Seat_Computers(void)
 		node->Player.AlliesMask = Spawner_Allies_Mask(seat);
 
 		// Session difficulty is numbered the opposite way round from a seat's handicap.
-		if (SpawnConfig.AINamesByDifficulty) {
+		if (SpawnConfig.ComputerAINames) {
+			std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_AI_Name(ai.For_Seat(Session.Computers.Count())));
+		} else if (SpawnConfig.AINamesByDifficulty) {
 			int played = node->Player.Handicap >= 0
 				? node->Player.Handicap
 				: Opposite_Difficulty(SpawnConfig.AIDifficulty);
@@ -750,13 +755,14 @@ std::string Spawner_Describe_Session(void)
 	config.ScrapMetal = Session.Options.ScrapMetal;
 	config.ParallelPaths = Session.Options.ParallelPaths;
 	config.AINamesByDifficulty = true;
+	config.ComputerAINames = Session.ComputersFromLobby;
 	config.GameMode = MPMode_Has_Current() ? MPMode_Current().Index : NO_GAME_MODE;
 	config.LobbyChoice = Session.Options.LobbyChoice;
 	if (!config.LobbyChoice.empty()) {
 		config.UnreadSettings = Lobby_Launch_Config(LobbyChoiceType::From_Text(config.LobbyChoice), Scen->ScenarioName, Session.Type == GAME_IPX).UnreadSettings;
 	}
 
-	// The LAN lobby gives only a number of computer players, whose seats stay open for the game to fill.
+	// A computer player no lobby seated leaves its seat open for the game to fill.
 	int const humans = std::min(Session.Players.Count(), SpawnerConfigClass::SLOT_COUNT);
 	int const computers = std::min(std::max(Session.Computers.Count(), Session.Options.AIPlayers), SpawnerConfigClass::SLOT_COUNT - humans);
 	config.HumanCount = humans;
