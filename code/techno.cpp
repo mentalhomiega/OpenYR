@@ -8911,6 +8911,12 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
 			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
 	}
+	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {
+		House->AdvancedAI->Remember_Loss(*TClass, TClass->Raw_Cost());
+	}
+	if (source != NULL && source->House->AdvancedAI != nullptr && !source->House->Is_Ally(House)) {
+		source->House->AdvancedAI->Remember_Kill(*(source->SpawnOwner != NULL ? source->SpawnOwner : source)->TClass, TClass->Raw_Cost());
+	}
 	if (source != NULL && RTTI == RTTI_BUILDING) {
 		House->Remember_Base_Loss(*(BuildingClass *)this, *source);
 	}

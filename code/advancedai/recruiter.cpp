@@ -17,6 +17,7 @@
 #include "advancedai/army.h"
 #include "advancedai/attackplan.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/airules.h"
 #include "advancedai/roles.h"
 #include "aircraft.h"
 #include "autotest.h"
@@ -111,6 +112,32 @@ static ForceList Expected_Enemies(HouseClass const & house, KnowledgeClass const
 }
 
 
+void RecruiterClass::Remember(TechnoTypeClass const & type, int destroyed, int lost)
+{
+	// Once a record is this long, the older half of it fades.
+	constexpr int LONG_RECORD = 40000;
+
+	auto found = std::find_if(Records.begin(), Records.end(), [&](RecordType const & record) { return(record.Type == &type); });
+	if (found == Records.end()) {
+		Records.push_back({&type, 0, 0});
+		found = Records.end() - 1;
+	}
+	found->Destroyed += destroyed;
+	found->Lost += lost;
+	if (std::max(found->Destroyed, found->Lost) > LONG_RECORD) {
+		found->Destroyed /= 2;
+		found->Lost /= 2;
+	}
+}
+
+
+int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
+{
+	auto const found = std::find_if(Records.begin(), Records.end(), [&](RecordType const & record) { return(record.Type == &type); });
+	return(found != Records.end() ? AdvancedAIRules::Experience(found->Destroyed, found->Lost, type.Raw_Cost()) : 100);
+}
+
+
 void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind)
 {
 	std::vector<RankType> & ranks = Ranks[kind];
@@ -120,7 +147,7 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 		if (type.IsNaval || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
 			return;
 		}
-		int value = AdvancedAIRoles::Trade_Value(type, enemies);
+		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {

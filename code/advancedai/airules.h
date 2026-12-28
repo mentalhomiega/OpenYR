@@ -114,6 +114,14 @@ constexpr int Defenses_Wanted(int minutes, long long enemy_army, long long struc
 }
 
 
+// How well a type did so far, in percent of a type that destroys as much as it costs. Few fights say little.
+constexpr int Experience(long long destroyed, long long lost, int price)
+{
+	long long const doubt = 4LL * price + 3000;
+	return(static_cast<int>(std::clamp((destroyed + doubt) * 100 / (lost + doubt), 40LL, 160LL)));
+}
+
+
 // What a type's MaxSpeed is for a Speed= of the rules.
 constexpr int Leptons_For_Speed(int speed)
 {

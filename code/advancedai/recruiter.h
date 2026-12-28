@@ -31,6 +31,9 @@ class RecruiterClass
 		// Works out anew what the types of one kind are worth.
 		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind);
 
+		// Notes what soldiers of a type destroyed or were lost, in credits.
+		void Remember(TechnoTypeClass const & type, int destroyed, int lost);
+
 		// The type to make next, or NULL to make nothing now.
 		TechnoTypeClass const * Choose(HouseClass & house, KindType kind) const;
 
@@ -40,6 +43,7 @@ class RecruiterClass
 			for (std::vector<RankType> & ranks : Ranks) {
 				stream.Serialize(ranks);
 			}
+			stream.Serialize(Records);
 		}
 
 	private:
@@ -55,5 +59,23 @@ class RecruiterClass
 			}
 		};
 
+		// What became of the soldiers of a type.
+		struct RecordType {
+			TechnoTypeClass const * Type = nullptr;
+			int Destroyed = 0;
+			int Lost = 0;
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Type);
+				stream.Serialize(Destroyed);
+				stream.Serialize(Lost);
+			}
+		};
+
+		int Experience_With(TechnoTypeClass const & type) const;
+
+		std::vector<RecordType> Records;
 		std::array<std::vector<RankType>, KIND_COUNT> Ranks;	// The best first.
 };
