@@ -125,31 +125,45 @@ bool Is_Candidate(HouseClass const & house, BuildingTypeClass const & type)
 }
 
 
-// The structure to start now for the prerequisites of a type, NULL when there is none to start.
-BuildingTypeClass const * Missing_Step_To(HouseClass const & house, TechnoTypeClass const & wanted, HoldingsType & holdings)
+// The structure to start now for the prerequisites of a type, NULL when none is missing or the house cannot have it. A prerequisite counts
+// even when the rules leave it out of AIBuildThis.
+BuildingTypeClass const * Missing_Step_To(HouseClass const & house, TechnoTypeClass const & wanted, HoldingsType const & holdings, int depth = 0)
 {
-	BuildingTypeClass const * cheapest = NULL;
-	for (int index = 0; index < BuildingTypes.Count(); index++) {
-		BuildingTypeClass const * type = BuildingTypes[index];
-		if (!Is_Candidate(house, *type) || type->IsBaseDefense || holdings.Has(*type) || !house.Can_Build_By_The_Rules(*type)) {
+	constexpr int MAX_DEPTH = 4;
+	for (int index = 0; index < wanted.Prerequisite.Count(); index++) {
+		int const entry = wanted.Prerequisite[index];
+		TypeList<int> const * const group = entry < 0 ? Rule->Prerequisite_Group_Buildings(entry) : NULL;
+		std::vector<BuildingTypeClass const *> choices;
+		for (int member = 0; member < (group != NULL ? group->Count() : 1); member++) {
+			int const type = group != NULL ? (*group)[member] : entry;
+			if (type >= 0 && type < BuildingTypes.Count()) {
+				choices.push_back(BuildingTypes[type]);
+			}
+		}
+		if (std::any_of(choices.begin(), choices.end(), [&](BuildingTypeClass const * type) { return(holdings.Has(*type)); })) {
 			continue;
 		}
-		holdings.Owned.Add(type);
-		bool const enough = house.AI_Has_Prerequisites(&wanted, holdings.Owned, holdings.Owned.Count());
-		holdings.Owned.Delete_Index(holdings.Owned.Count() - 1);
-		if (enough) {
-			return(type);
+		BuildingTypeClass const * cheapest = NULL;
+		for (BuildingTypeClass const * type : choices) {
+			if (!house.Is_Acted_Candidate(type)) {
+				continue;
+			}
+			BuildingTypeClass const * step = type;
+			if (!house.Can_Build_By_The_Rules(*type)) {
+				step = depth < MAX_DEPTH ? Missing_Step_To(house, *type, holdings, depth + 1) : NULL;
+			}
+			if (step != NULL && (cheapest == NULL || step->Raw_Cost() < cheapest->Raw_Cost())) {
+				cheapest = step;
+			}
 		}
-		if (cheapest == NULL || type->Raw_Cost() < cheapest->Raw_Cost()) {
-			cheapest = type;
-		}
+		return(cheapest);
 	}
-	return(cheapest);
+	return(NULL);
 }
 
 
 // The structure to start now on the way to a wanted one: the wanted one itself, or a missing prerequisite of it.
-BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeClass const * wanted, HoldingsType & holdings)
+BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeClass const * wanted, HoldingsType const & holdings)
 {
 	return(wanted == NULL || house.Can_Build_By_The_Rules(*wanted) ? wanted : Missing_Step_To(house, *wanted, holdings));
 }
@@ -339,7 +353,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(vehicles.Count < 2, weapons, "second war factory", false);
 	UnitTypeClass const * const base_unit = house.Country_Unit(Rule->BaseUnit);
 	if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
-		want(minutes >= 5, Missing_Step_To(house, *base_unit, holdings), "to replace a lost construction yard", false);
+		want(minutes >= 5, Missing_Step_To(house, *base_unit, holdings), "for another construction yard", false);
 	}
 	guard(holdings.Defenses < defenses_wanted, "enemies about");
 	want(refineries < refineries_wanted, refinery, "ore to harvest", false);
