@@ -1,6 +1,6 @@
 ---
 title: Name computer players after their AI
-category: change
+category: feature
 release: 0.2.0
 targets:
 - type: system

@@ -9,7 +9,7 @@
 60 zoom 2
 61 gamespeed 5
 62 viewstate
-150 killhouse Medium_AI 0
+150 killhouse Classic 0
 400 viewstate
 410 quit
 ui waitfor backdrop
