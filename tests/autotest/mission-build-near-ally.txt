@@ -1,0 +1,15 @@
+; A mission lets the player build next to an allied construction yard when the rules allow it (BuildOffAlly, on by default), as gamemd does.
+; The Alliance house, an ally of the player, gets a construction yard at 110,120, about 20 cells from the player's own at 110,100.
+; Expected: buildoffally 1, "queued" for the Pillbox at 114,122, a Pillbox of the player standing there, and "not legal" for the
+; same cell before the ally's yard stands. Before the change buildoffally was 0 and both answers were "not legal".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/mission-build-near-ally.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 90 -Uncapped -Filter "AUTOTEST (matchoptions|place|ally)|AUTOTEST   where|Exception"
+20 matchoptions
+20 credits 20000
+22 reveal
+60 own GACNST 110 100
+70 produce GAPILL
+600 placeat GAPILL 114 122
+610 ally GACNST 110 120
+620 placeat GAPILL 114 122
+660 where GAPILL
+670 quit

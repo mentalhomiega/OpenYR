@@ -1469,10 +1469,10 @@ restart:
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
 		}
 
-		// A mission has its superweapons and no building off an ally, whatever a lobby last chose.
+		// A mission has its superweapons, and builds off an ally as the rules say, whatever a lobby last chose.
 		if (Session.Type == GAME_NORMAL) {
 			Session.Options.SWAllowed = true;
-			Session.Options.BuildOffAlly = false;
+			Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
 		}
 
 		Replay_Note_Menu_Match();
