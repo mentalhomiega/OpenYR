@@ -1,0 +1,19 @@
+; A Kirov (ZEP) of the advanced Computer AI does not bomb a Rhino (HTNK) of the player that stands among its own Conscripts (E2) and beside its
+; construction yard (NACNST).
+; Expected with ComputerAI=Advanced: both aiorder lines say "owndamage 0", and no loss line says "loss 1" and "by 1 ZEP".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-kirov.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "AUTOTEST (loss|aiorder)|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+590 enemy ZEP 53 100
+592 own HTNK 54 100
+594 enemy E2 53 99
+595 enemy E2 55 99
+596 enemy E2 53 101
+597 enemy E2 55 101
+598 enemy E2 54 99
+599 enemy E2 54 101
+900 aiorder
+901 own HTNK 70 100
+1500 aiorder
+1510 quit

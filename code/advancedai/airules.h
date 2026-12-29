@@ -165,10 +165,21 @@ constexpr bool Is_Dug_In_Better(long long dug_in, long long walking, bool is_dug
 }
 
 
+// How much more a blast has to take from the enemies than from friends.
+constexpr int BLAST_MARGIN = 3;
+
+
 // Whether a blast that takes so much from the enemies is worth what it takes from friends. A soldier of that price would do more with its other weapon against a few.
 constexpr bool Is_Blast_Worth_It(long long gain, long long harm, int price)
 {
-	return(gain >= price / 2 && gain > harm * 3);
+	return(gain >= price / 2 && gain > harm * BLAST_MARGIN);
+}
+
+
+// The same for a shot. Without another target to choose, it has to take as much from the enemies as from friends.
+constexpr bool Is_Shot_Unwise(long long gain, long long harm, bool has_choice)
+{
+	return(harm > 0 && gain < harm * (has_choice ? BLAST_MARGIN : 1));
 }
 
 

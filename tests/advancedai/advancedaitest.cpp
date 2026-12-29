@@ -137,6 +137,9 @@ void Test_Digging_In(void)
 	Check(Is_Dug_In_Better(1, 0, false) && !Is_Dug_In_Better(0, 0, false) && !Is_Dug_In_Better(0, 0, true), "without an enemy in reach there is no use in it");
 	Check(Is_Blast_Worth_It(1000, 0, 600) && Is_Blast_Worth_It(1000, 333, 600) && !Is_Blast_Worth_It(1000, 334, 600), "a blast has to take three times as much from the enemies as from friends");
 	Check(!Is_Blast_Worth_It(299, 0, 600), "a blast is not worth it against a few cheap soldiers");
+	Check(!Is_Shot_Unwise(0, 0, true) && !Is_Shot_Unwise(10, 0, false), "a shot that hits no friend is never refused");
+	Check(Is_Shot_Unwise(299, 100, true) && !Is_Shot_Unwise(300, 100, true), "with a choice of targets, a shot takes three times as much from the enemies as from friends");
+	Check(Is_Shot_Unwise(99, 100, false) && !Is_Shot_Unwise(100, 100, false), "without one, it takes at least as much");
 }
 
 

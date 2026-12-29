@@ -149,6 +149,7 @@
 #include "_uicontrol.h"
 #include "actionline.h"
 #include "advancedai/advancedai.h"
+#include "advancedai/blast.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
@@ -3121,6 +3122,10 @@ bool TechnoClass::Evaluate_Object(ThreatType method, int mask, int range, Techno
 	}
 
 	if (!Passes_After_Disguise_Roll(method, object, engineer)) {
+		return(false);
+	}
+
+	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING && AdvancedAIBlasts::Is_Unwise(*this, *object)) {
 		return(false);
 	}
 

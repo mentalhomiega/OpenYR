@@ -254,6 +254,30 @@ bool Is_Fighter(TechnoTypeClass const & type)
 }
 
 
+bool Is_Biter(TechnoTypeClass const & type)
+{
+	if (type.RTTI != RTTI_INFANTRYTYPE || type.MaxSpeed <= 0) {
+		return(false);
+	}
+	WeaponTypeClass const * const weapon = type.Get_Weapon(0)->Weapon;
+	return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->Attack > 0 && weapon->IsLimboLaunch && weapon->WarheadPtr->IsParasite && weapon->WarheadPtr->Versus(ARMOR_NONE) > 0);
+}
+
+
+int Hunter_Value(TechnoTypeClass const & type)
+{
+	for (int index = 0; index < InfantryTypes.Count(); index++) {
+		InfantryTypeClass const & prey = *InfantryTypes[index];
+		if (prey.IsEngineer) {
+			// A bite kills at once.
+			long long const rate = Is_Biter(type) ? prey.MaxStrength * 100LL : Is_Fighter(type) ? Damage_Rate(type, prey, ModeType::WALKING) : 0;
+			return(static_cast<int>(rate * static_cast<int>(type.MaxSpeed) / (type.Raw_Cost() + 100)));
+		}
+	}
+	return(0);
+}
+
+
 // The part of its damage the type's best weapon keeps against an armor, in percent, 0 for a weapon that cannot hit the ground.
 static int Best_Share(TechnoTypeClass const & type, ArmorType armor)
 {

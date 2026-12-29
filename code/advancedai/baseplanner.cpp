@@ -30,7 +30,6 @@
 #include "unittype.h"
 
 #include <algorithm>
-#include <array>
 #include <vector>
 
 
@@ -50,6 +49,8 @@ constexpr int THREAT_REACH = 28;
 constexpr int PLAN_FRAMES = 90 * TICKS_PER_SECOND;
 // How long a structure is left out after the base had no room for it.
 constexpr int NO_PLACE_FRAMES = 2 * TICKS_PER_MINUTE;
+constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
+constexpr int BLOCKS_WIDE = KnowledgeClass::BLOCKS_WIDE;
 // With this much money the technology comes before more of the same, and there may be more factories.
 constexpr int RICH = 30000;
 
@@ -292,7 +293,7 @@ void BasePlannerClass::Deploy_Base_Units(HouseClass & house)
 /// Adds up the ore the house's harvesters can reach from its construction yards, and finds the place that needs a refinery most. When the
 /// ore runs low, looks for another field.
 /// </summary>
-void BasePlannerClass::Look_For_Ore(HouseClass & house, KnowledgeClass const & knowledge)
+void BasePlannerClass::Look_For_Ore(HouseClass & house)
 {
 	// The oldest yard is home. A new one elsewhere does not move the base there.
 	if (house.ConYards.Count() > 0) {
@@ -315,52 +316,88 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house, KnowledgeClass const & k
 			OreCell = field.Middle;
 		}
 	}
-	Look_For_New_Field(house, knowledge);
+	Look_For_New_Field(house);
 }
 
 
 /// <summary>
-/// Picks the field for the next construction yard when the ore in reach runs low: much ore, near the base, and no known enemy structure
-/// beside it. A yard that stands there, or too much time, ends it.
+/// Starts the search for the field of the next construction yard when the ore in reach runs low. A yard that stands at the last one, or
+/// too much time, ends that one.
 /// </summary>
-void BasePlannerClass::Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge)
+void BasePlannerClass::Look_For_New_Field(HouseClass & house)
 {
-	constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
-	constexpr int WIDE = KnowledgeClass::BLOCKS_WIDE;
-
 	BuildingClass const * const yard = Closest_Yard(house, NewField);
 	if (NewField != Cell(0, 0) && (yard == NULL || AdvancedAIRules::Cells_Between(yard->Get_Cell(), NewField) <= FIELD_REACH / 2 || Frame - NewFieldFrame > SETTLE_FRAMES)) {
 		NewField = Cell(0, 0);
 	}
-	if (NewField != Cell(0, 0) || house.ConYards.Count() == 0 || OreInReach >= ORE_LOW || house.Available_Money() > RICH || Frame - NewFieldFrame < SETTLE_FRAMES) {
+	if (SearchRow >= 0 || NewField != Cell(0, 0) || house.ConYards.Count() == 0 || OreInReach >= ORE_LOW || house.Available_Money() > RICH || Frame - NewFieldFrame < SETTLE_FRAMES) {
+		return;
+	}
+	SearchRow = 0;
+	BlockCredits.assign(BLOCKS_WIDE * BLOCKS_WIDE, 0);
+	Fields.clear();
+}
+
+
+/// <summary>
+/// Does a part of the search for a new field: adds up the ore of some rows of the map, ranks the fields once that is done, and then tries one
+/// of them at a time, the best first. The whole search takes too long for one frame.
+/// </summary>
+void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & knowledge)
+{
+	constexpr int ROWS_AT_ONCE = 8;
+
+	if (SearchRow < 0) {
+		return;
+	}
+	if (SearchRow < BLOCKS_WIDE) {
+		// Every second cell each way will do.
+		constexpr int STEP = 2;
+		for (int y = SearchRow * BLOCK; y < (SearchRow + ROWS_AT_ONCE) * BLOCK; y += STEP) {
+			for (int x = 0; x < BLOCKS_WIDE * BLOCK; x += STEP) {
+				Cell const cell(x, y);
+				if (Map.In_Local_Radar(cell)) {
+					BlockCredits[y / BLOCK * BLOCKS_WIDE + x / BLOCK] += Map[cell].Tiberium_Value() * STEP * STEP;
+				}
+			}
+		}
+		SearchRow += ROWS_AT_ONCE;
+		if (SearchRow >= BLOCKS_WIDE) {
+			Rank_Fields(house, knowledge);
+		}
 		return;
 	}
 
-	static std::array<int, WIDE * WIDE> credits;
-	credits.fill(0);
-	// Every second cell each way will do. The whole map at once takes too long for one frame.
-	constexpr int STEP = 2;
-	for (int y = 0; y < WIDE * BLOCK; y += STEP) {
-		for (int x = 0; x < WIDE * BLOCK; x += STEP) {
-			Cell const cell(x, y);
-			if (Map.In_Local_Radar(cell)) {
-				credits[y / BLOCK * WIDE + x / BLOCK] += Map[cell].Tiberium_Value() * STEP * STEP;
-			}
-		}
+	if (Fields.empty()) {
+		// None is free now, so it looks again in a minute.
+		NewFieldFrame = Frame - SETTLE_FRAMES + TICKS_PER_MINUTE;
+		SearchRow = -1;
+		return;
 	}
+	Cell const middle = Fields.back().Middle;
+	Fields.pop_back();
+	int const zone = Map.Get_Cell_Zone(Map.Nearby_Location(house.Base.PlacementCenter, SPEED_TRACK), MZONE_NORMAL, false);
+	Cell const place = Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
+	if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, middle) <= FIELD_REACH / 2) {
+		NewField = place;
+		NewFieldFrame = Frame;
+		SearchRow = -1;
+		AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), place.X, place.Y, OreInReach, Frame);
+	}
+}
 
+
+/// <summary>
+/// Lists the ore fields for another yard, the best last: much ore, near the base, and no known enemy structure beside it.
+/// </summary>
+void BasePlannerClass::Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge)
+{
 	Cell const home = house.Base.PlacementCenter;
-	int const zone = Map.Get_Cell_Zone(Map.Nearby_Location(home, SPEED_TRACK), MZONE_NORMAL, false);
-	struct FieldType {
-		int Value;
-		Cell Middle;
-	};
-	std::vector<FieldType> fields;
-	for (int row = 1; row < WIDE - 1; row++) {
-		for (int column = 1; column < WIDE - 1; column++) {
+	for (int row = 1; row < BLOCKS_WIDE - 1; row++) {
+		for (int column = 1; column < BLOCKS_WIDE - 1; column++) {
 			int total = 0;
 			for (int side = 0; side < 9; side++) {
-				total += credits[(row + side / 3 - 1) * WIDE + column + side % 3 - 1];
+				total += BlockCredits[(row + side / 3 - 1) * BLOCKS_WIDE + column + side % 3 - 1];
 			}
 			Cell const middle(column * BLOCK + BLOCK / 2, row * BLOCK + BLOCK / 2);
 			int const value = std::min(total, 3 * ORE_LOW) / (AdvancedAIRules::Cells_Between(middle, home) + 25);
@@ -371,23 +408,13 @@ void BasePlannerClass::Look_For_New_Field(HouseClass & house, KnowledgeClass con
 				return(sighting.Is_Building() && AdvancedAIRules::Cells_Between(sighting.Place, middle) <= FIELD_DANGER);
 			});
 			if (!is_taken) {
-				fields.push_back({value, middle});
+				Fields.push_back({value, middle});
 			}
 		}
 	}
-	// The search for a place takes long, so it starts with the best field.
-	std::stable_sort(fields.begin(), fields.end(), [](FieldType const & left, FieldType const & right) { return(left.Value > right.Value); });
-	for (FieldType const & field : fields) {
-		Cell const place = Map.Nearby_Location(field.Middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
-		if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, field.Middle) <= FIELD_REACH / 2) {
-			NewField = place;
-			NewFieldFrame = Frame;
-			AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), place.X, place.Y, OreInReach, Frame);
-			return;
-		}
-	}
-	// None is free now, so it looks again in a minute.
-	NewFieldFrame = Frame - SETTLE_FRAMES + TICKS_PER_MINUTE;
+	std::reverse(Fields.begin(), Fields.end());
+	std::stable_sort(Fields.begin(), Fields.end(), [](FieldType const & left, FieldType const & right) { return(left.Value < right.Value); });
+	BlockCredits.clear();
 }
 
 
@@ -511,7 +538,8 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
-	guard(holdings.Defenses < std::min(2, defenses_wanted), "first defenses");
+	// Money does not limit them, and a yard is done with one long before the next factory.
+	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
 	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);

@@ -38,7 +38,9 @@ class BasePlannerClass
 		UnitTypeClass const * Base_Unit_To_Build(HouseClass & house) const;
 		void Deploy_Base_Units(HouseClass & house);
 
-		void Look_For_Ore(HouseClass & house, KnowledgeClass const & knowledge);
+		void Look_For_Ore(HouseClass & house);
+		// Goes on with the search for a new ore field, if there is one.
+		void Search_On(HouseClass & house, KnowledgeClass const & knowledge);
 
 		template<typename S>
 		void Serialize(S & stream)
@@ -52,6 +54,9 @@ class BasePlannerClass
 			stream.Serialize(NewField);
 			stream.Serialize(NewFieldFrame);
 			stream.Serialize(NoPlace);
+			stream.Serialize(SearchRow);
+			stream.Serialize(BlockCredits);
+			stream.Serialize(Fields);
 		}
 
 	private:
@@ -63,6 +68,18 @@ class BasePlannerClass
 		struct OreFieldType {
 			int Credits = 0;
 			Cell Middle = Cell(0, 0);
+		};
+		// An ore field that may get a construction yard.
+		struct FieldType {
+			int Value = 0;
+			Cell Middle = Cell(0, 0);
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Value);
+				stream.Serialize(Middle);
+			}
 		};
 		// A structure the base had no room for. It is not wanted again for a while.
 		struct NoPlaceType {
@@ -79,7 +96,8 @@ class BasePlannerClass
 
 		static OreFieldType Ore_Around(Cell const & center);
 		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const;
-		void Look_For_New_Field(HouseClass & house, KnowledgeClass const & knowledge);
+		void Look_For_New_Field(HouseClass & house);
+		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;
 
 		bool IsStarted = false;
@@ -91,4 +109,7 @@ class BasePlannerClass
 		Cell NewField = Cell(0, 0);		// Where the next construction yard goes, or 0,0.
 		int NewFieldFrame = 0;
 		std::vector<NoPlaceType> NoPlace;
+		int SearchRow = -1;				// The next row of blocks the search for a new field adds up, or -1 while there is none.
+		std::vector<int> BlockCredits;	// The ore of each block so far.
+		std::vector<FieldType> Fields;	// Those not tried yet, the best last.
 };

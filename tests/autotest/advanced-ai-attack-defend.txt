@@ -1,0 +1,65 @@
+; The advanced Computer AI attacks with the soldiers its defense does not need. Its plan is ready for 40 Rhinos (HTNK) when 16 Rhinos of the player stand
+; 8 cells from its construction yard (NACNST) at 51,96.
+; Expected with ComputerAI=Advanced: "Early marches to 68,20 with 13 of 13" and "defends at 50,89 with 27 soldiers", both before frame 500.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-attack-defend.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* (defends|Early marches|holds)|AUTOTEST loss|Exception"
+5 rules advanced-ai-attack-plan.ini
+5 losslog 1
+10 command CenterBase
+20 reveal
+380 enemy HTNK 44 98
+381 enemy HTNK 45 98
+382 enemy HTNK 46 98
+383 enemy HTNK 47 98
+384 enemy HTNK 48 98
+385 enemy HTNK 49 98
+386 enemy HTNK 50 98
+387 enemy HTNK 51 98
+388 enemy HTNK 44 99
+389 enemy HTNK 45 99
+390 enemy HTNK 46 99
+391 enemy HTNK 47 99
+392 enemy HTNK 48 99
+393 enemy HTNK 49 99
+394 enemy HTNK 50 99
+395 enemy HTNK 51 99
+396 enemy HTNK 44 100
+397 enemy HTNK 45 100
+398 enemy HTNK 46 100
+399 enemy HTNK 47 100
+400 enemy HTNK 48 100
+401 enemy HTNK 49 100
+402 enemy HTNK 50 100
+403 enemy HTNK 51 100
+404 enemy HTNK 44 101
+405 enemy HTNK 45 101
+406 enemy HTNK 46 101
+407 enemy HTNK 47 101
+408 enemy HTNK 48 101
+409 enemy HTNK 49 101
+410 enemy HTNK 50 101
+411 enemy HTNK 51 101
+412 enemy HTNK 44 102
+413 enemy HTNK 45 102
+414 enemy HTNK 46 102
+415 enemy HTNK 47 102
+416 enemy HTNK 48 102
+417 enemy HTNK 49 102
+418 enemy HTNK 50 102
+419 enemy HTNK 51 102
+425 own HTNK 50 86
+426 own HTNK 51 86
+427 own HTNK 52 86
+428 own HTNK 53 86
+429 own HTNK 50 87
+430 own HTNK 51 87
+431 own HTNK 52 87
+432 own HTNK 53 87
+433 own HTNK 50 88
+434 own HTNK 51 88
+435 own HTNK 52 88
+436 own HTNK 53 88
+437 own HTNK 50 89
+438 own HTNK 51 89
+439 own HTNK 52 89
+440 own HTNK 53 89
+1500 quit

@@ -63,6 +63,13 @@ int Blast_Reach(TechnoTypeClass const & type);
 
 // Whether the type can be ordered into a battle: it moves by itself, and has a weapon that does ordinary damage.
 bool Is_Fighter(TechnoTypeClass const & type);
+
+// Whether the type kills soldiers with a bite, as a dog does, and nothing else.
+bool Is_Biter(TechnoTypeClass const & type);
+
+// How well a soldier keeps those out who walk into structures, for its price: it has to be there in time and kill at once.
+int Hunter_Value(TechnoTypeClass const & type);
+
 bool Has_Role(TechnoTypeClass const & type, RoleType role);
 
 // How far the type shoots at the ground, in cells; 0 when it does not.

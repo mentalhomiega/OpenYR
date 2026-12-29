@@ -35,7 +35,7 @@ void AdvancedAIClass::AI(void)
 		// The ore changes slowly, so every 16th round is enough.
 		case 1:
 			if (round % 16 == 0 || Frame < 2 * ROUND_FRAMES) {
-				Planner.Look_For_Ore(House, Knowledge);
+				Planner.Look_For_Ore(House);
 			}
 			break;
 
@@ -53,6 +53,10 @@ void AdvancedAIClass::AI(void)
 
 		case 4:
 			Army.Defend(House, Knowledge);
+			break;
+
+		case 5:
+			Planner.Search_On(House, Knowledge);
 			break;
 
 		case 6:
@@ -112,8 +116,14 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 	if (Planner.Is_Saving(House)) {
 		return(NULL);
 	}
-	TechnoTypeClass const * const engineer = kind == RecruiterClass::SOLDIERS ? Army.Engineer_To_Train(House) : NULL;
-	return(engineer != NULL ? engineer : Recruiter.Choose(House, kind));
+	if (kind == RecruiterClass::SOLDIERS) {
+		TechnoTypeClass const * const hunter = Army.Hunter_To_Train(House);
+		TechnoTypeClass const * const special = hunter != NULL ? hunter : Army.Engineer_To_Train(House);
+		if (special != NULL) {
+			return(special);
+		}
+	}
+	return(Recruiter.Choose(House, kind));
 }
 
 
