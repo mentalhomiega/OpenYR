@@ -9,6 +9,8 @@ opents_add_test(ModSyncContract
         buildidentity.cpp
         lanjoin.cpp
         modsync.cpp
+        lobbymodes.cpp
+        utf8.cpp
         peercheck.cpp
         cncnet/cncnettext.cpp
     INCLUDES ${OPENTS_GENERATED_DIR}

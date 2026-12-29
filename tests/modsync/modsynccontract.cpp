@@ -236,7 +236,7 @@ int main(void)
 	}
 
 	/*
-	 * The hash follows the contents of mod.ini and of the overlays it names, and nothing else.
+	 * The hash follows the file, archive and lobby keys of mod.ini and the contents of the overlays it names, and nothing else.
 	 */
 	{
 		std::uint32_t const before = ModSync::Hash_Mod(alpha);
@@ -249,7 +249,20 @@ int main(void)
 		Check(edited == ModSync::Hash_Mod(alpha), "line endings do not change the hash");
 
 		Write_File(root / "Alpha" / "mod.ini", "[Mod]\nName=Other\nRules=rules.ini\n");
-		Check(edited != ModSync::Hash_Mod(alpha), "changing mod.ini changes the hash");
+		Check(edited == ModSync::Hash_Mod(alpha), "a new name in mod.ini does not change the hash");
+
+		Write_File(root / "Alpha" / "mod.ini", "[Mod]\nName=Alpha\nVersion=3.3.6\nType=total\nRules=rules.ini\n\n[Menu]\nFollowMenuButtons=no\n");
+		Check(edited == ModSync::Hash_Mod(alpha), "a version, a type and menu keys in mod.ini do not change the hash");
+
+		Write_File(root / "Alpha" / "mod.ini", "[Mod]\nRules=rules.ini\n\n[Files]\nRules=RULESMO.INI\nArt=ARTMO.INI\n");
+		std::uint32_t const files = ModSync::Hash_Mod(alpha);
+		Check(files != edited, "a replaced base file changes the hash");
+
+		Write_File(root / "Alpha" / "mod.ini", "; written by hand\n[Files]\nart = ARTMO.INI\nrules = RULESMO.INI\n\n[Mod]\nRules=rules.ini\n");
+		Check(files == ModSync::Hash_Mod(alpha), "comments, spaces and the order of the keys do not change the hash");
+
+		Write_File(root / "Alpha" / "mod.ini", "[Mod]\nRules=rules.ini\n\n[Files]\nRules=RULESMO.INI\nArt=ARTMO.INI\n\n[Lobby]\nCoopEnemiesAllied=no\n");
+		Check(files != ModSync::Hash_Mod(alpha), "a lobby key changes the hash");
 
 		Write_File(root / "Alpha" / "picture.png", "not hashed");
 		std::uint32_t const with_picture = ModSync::Hash_Mod(alpha);

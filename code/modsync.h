@@ -18,7 +18,7 @@
 #include <vector>
 
 /*
- * A mod signature names the mod folders in force, in order, each with a hash of its mod.ini and
+ * A mod signature names the mod folders in force, in order, each with a hash of what its mod.ini sets for a match and
  * the overlay files that mod.ini names. A joining player sends his signature to the host, who
  * refuses a player whose signature differs from his own. The empty signature means no mods, and
  * is what a build that predates this check sends.

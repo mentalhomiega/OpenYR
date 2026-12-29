@@ -12,6 +12,8 @@ opents_add_test(FnvTest
         cncnetcopy.cpp
         cncnet/cncnettext.cpp
         modsync.cpp
+        lobbymodes.cpp
+        utf8.cpp
     INCLUDES ${CMAKE_CURRENT_SOURCE_DIR} ${OPENTS_GENERATED_DIR}
     DEFINITIONS WIN32 _WINDOWS _MBCS NOMINMAX
     LIBRARIES miniaudio advapi32
