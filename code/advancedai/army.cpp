@@ -658,8 +658,8 @@ void ArmyClass::Post_Garrison(HouseClass const & house, SoldiersType const & res
 
 
 /// <summary>
-/// Spreads the garrison over the structures that make things, the construction yards first. It stands in front of them, on the side the
-/// enemies come from, to see them early.
+/// Spreads the garrison over the structures that make things, the construction yards first. Those of one structure stand on its different
+/// sides, the front first, to see enemies early wherever these come from.
 /// </summary>
 void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garrison)
 {
@@ -680,8 +680,12 @@ void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garri
 		FootClass & soldier = *garrison[index];
 		Cell post = posts[index % posts.size()]->Get_Cell();
 		int const way = Cells_Between(post, Rally);
-		if (Rally != Cell(0, 0) && way > AHEAD) {
-			post = Cell(post.X + (Rally.X - post.X) * AHEAD / way, post.Y + (Rally.Y - post.Y) * AHEAD / way);
+		if (Rally != Cell(0, 0) && way > 0) {
+			int const ahead_x = (Rally.X - post.X) * AHEAD / way;
+			int const ahead_y = (Rally.Y - post.Y) * AHEAD / way;
+			Cell const sides[] = {Cell(ahead_x, ahead_y), Cell(-ahead_y, ahead_x), Cell(ahead_y, -ahead_x), Cell(-ahead_x, -ahead_y)};
+			Cell const & side = sides[index / posts.size() % ARRAY_SIZE(sides)];
+			post = Cell(post.X + side.X, post.Y + side.Y);
 		}
 		if (Cells_Between(soldier.Get_Cell(), post) > 4) {
 			Go(soldier, Map.Nearby_Location(post, SPEED_FOOT), true);
