@@ -1,0 +1,19 @@
+; A Desolator (DESO) of the advanced Computer AI does not dig in while its own Conscripts (E2) stand beside it, though five GIs (E1) of the player come near.
+; Expected with ComputerAI=Advanced: the aiorder line says "changes 0 owndamage 0". Without the four E2 lines it says "changes 1" or more, and the GIs die
+; with "by -1 -", which is the radiation.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-blast.txt -AICountries 6 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "AUTOTEST (loss|aiorder)|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+590 enemy DESO 53 99
+591 enemy E2 54 99
+592 enemy E2 53 100
+593 enemy E2 52 99
+594 enemy E2 54 100
+700 own E1 58 99
+700 own E1 58 100
+700 own E1 59 99
+701 own E1 59 101
+702 own E1 58 101
+1000 aiorder
+1010 quit

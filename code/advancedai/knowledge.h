@@ -13,6 +13,7 @@
 #include "coord.h"
 
 #include "advancedai/airules.h"
+#include "advancedai/roles.h"
 
 #include <vector>
 
@@ -30,8 +31,10 @@ struct SightingType {
 	int SeenFrame = 0;
 	int Health = 100;				// Percent.
 	bool IsPlaceKnown = true;		// Cleared when the place is in sight again and the object is not there.
+	bool IsDugIn = false;
 
 	bool Is_Building(void) const;
+	AdvancedAIRoles::ModeType Mode(void) const {return(IsDugIn ? AdvancedAIRoles::ModeType::DUG_IN : AdvancedAIRoles::ModeType::EITHER);}
 	bool Is_Armed(void) const;
 	// Whether it takes or harms structures by walking in, or carries others who may.
 	bool Is_Intruder(void) const;
@@ -49,6 +52,7 @@ struct SightingType {
 		stream.Serialize(SeenFrame);
 		stream.Serialize(Health);
 		stream.Serialize(IsPlaceKnown);
+		stream.Serialize(IsDugIn);
 	}
 };
 

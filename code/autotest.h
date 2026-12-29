@@ -53,6 +53,10 @@ bool AutoTest_Logic_AI_Logging(void);
 // True after a losslog 1 step: each object that is destroyed writes an "AUTOTEST loss" line.
 bool AutoTest_Loss_Logging(void);
 
+// Count for the aiorder step what a house's soldiers dig in and pack up, and the damage it takes from its own side or from radiation.
+void AutoTest_Note_Stance_Change(HouseClass const * house);
+void AutoTest_Note_Own_Damage(HouseClass const * house, int damage);
+
 // True for a team an airteams or groundteams step keeps its house from picking: any with a member that does not fly, or that does.
 bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team);
 

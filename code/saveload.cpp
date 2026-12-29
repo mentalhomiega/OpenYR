@@ -71,6 +71,7 @@
 #include "bullet.h"
 #include "bullettype.h"
 #include "classfactory.h"
+#include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
 #include "debugmode.h"
@@ -124,6 +125,7 @@
 #include "swizzle.h"
 #include "syncrechook.h"
 #include "syncreport.h"
+#include "tracker.h"
 #include "tactical.h"
 #include "taction.h"
 #include "tag.h"
@@ -638,6 +640,8 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 		}
 	}
 
+	if (!Save_Section(stream, "Object order", [&]() {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());})) return(false);
+
 	return(!stream.Was_Error());
 }
 
@@ -942,6 +946,15 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 			DebugString("\t***** FAILED!\n");
 			return(false);
 		}
+	}
+
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		ObjectOrder order;
+		stream.Serialize(order);
+		if (stream.Was_Error()) {
+			return(false);
+		}
+		Object_Order_Put_Back(order);
 	}
 
 	// The types read their art as they load, so the probe listings stay until every record is in.

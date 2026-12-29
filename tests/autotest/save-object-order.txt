@@ -1,0 +1,42 @@
+; A match plays on after a load as it would have without the save: the objects keep the order they were made in, in which a destroyed
+; object tells the others, and in which these draw the random time to their next look for a target. Soldiers and tanks are made in turns here.
+; Expected: 644 hashcheck lines "same" after the load at frame 700, and none with "DIFFERS". Without the saved order frame 379 differs.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/save-object-order.txt -Seconds 90 -Uncapped -Filter "hashcheck frame .* (same|DIFFERS)|Exception"
+5 command CenterBase
+10 reveal
+20 own E1 52 40
+21 own HTNK 53 40
+22 enemy E1 52 45
+23 enemy HTNK 53 45
+24 own E1 54 40
+25 own HTNK 55 40
+26 enemy E1 54 45
+27 enemy HTNK 55 45
+28 own E1 56 40
+29 own HTNK 57 40
+30 enemy E1 56 45
+31 enemy HTNK 57 45
+32 own E1 58 40
+33 own HTNK 59 40
+34 enemy E1 58 45
+35 enemy HTNK 59 45
+36 own E1 60 40
+37 own HTNK 61 40
+38 enemy E1 60 45
+39 enemy HTNK 61 45
+40 own E1 62 40
+41 own HTNK 63 40
+42 enemy E1 62 45
+43 enemy HTNK 63 45
+44 own E1 64 40
+45 own HTNK 65 40
+46 enemy E1 64 45
+47 enemy HTNK 65 45
+48 own E1 66 40
+49 own HTNK 67 40
+50 enemy E1 66 45
+51 enemy HTNK 67 45
+56 hashcheck 1
+57 command QuickSave
+700 command QuickLoad
+703 quit

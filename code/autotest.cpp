@@ -9899,9 +9899,15 @@ static void Aiscore_Step(StepType const &)
 }
 
 
+static std::map<HouseClass const *, int> StanceChanges;
+static std::map<HouseClass const *, int> OwnDamage;
+
+
 // aiorder: one line per computer house with how its army stands: the ground soldiers outside teams, those on ore, the average number of
 // others within one cell of each, those out in a fight with fewer than four others near, and the harvesters that have somewhere to
-// go but stand where they stood at the last aiorder.
+// go but stand where they stood at the last aiorder. Then the soldiers that can fire dug in, those with an enemy in reach of that
+// weapon and how many of these are dug in; a weapon that strikes the ground around its soldier is left out. Last, how often its
+// soldiers dug in or packed up and what damage its ground units took from their own side and from radiation since the match began.
 static void Aiorder_Step(StepType const &)
 {
 	constexpr int OUTSIDE = 20;
@@ -9917,6 +9923,8 @@ static void Aiorder_Step(StepType const &)
 		}
 		std::vector<Cell> soldiers;
 		std::vector<Cell> enemies;
+		std::vector<InfantryClass const *> diggers;
+		std::vector<TechnoClass *> targets;
 		int gatherers = 0;
 		int stuck = 0;
 		for (int techno = 0; techno < Technos.Count(); techno++) {
@@ -9929,6 +9937,9 @@ static void Aiorder_Step(StepType const &)
 				if (!house.Is_Ally(object.House) && object.Is_Weapon_Equipped()) {
 					enemies.push_back(cell);
 				}
+				if (!house.Is_Ally(object.House) && object.Cloak != CLOAKED && (object.Is_Weapon_Equipped() || object.RTTI == RTTI_BUILDING)) {
+					targets.push_back(Technos[techno]);
+				}
 			} else if (object.TClass->IsResourceGatherer && object.RTTI == RTTI_UNIT) {
 				gatherers++;
 				harvesters[object.ID] = cell;
@@ -9937,6 +9948,13 @@ static void Aiorder_Step(StepType const &)
 			} else if (object.RTTI == RTTI_UNIT || object.RTTI == RTTI_INFANTRY) {
 				if (object.Is_Weapon_Equipped() && !object.TClass->Is_Flyer()) {
 					soldiers.push_back(cell);
+				}
+				if (object.RTTI == RTTI_INFANTRY) {
+					InfantryClass const & soldier = static_cast<InfantryClass const &>(object);
+					WeaponTypeClass const * const weapon = soldier.Class->IsDeployer && soldier.Class->IsDeployFire && soldier.Class->UndeployDelay < 0 ? soldier.Get_Class_Weapon_Data(soldier.Class->DeployFireWeapon)->Weapon : NULL;
+					if (weapon != NULL && !weapon->IsAreaFire && weapon->Bullet != NULL && weapon->WarheadPtr != NULL) {
+						diggers.push_back(&soldier);
+					}
 				}
 			}
 		}
@@ -9955,8 +9973,19 @@ static void Aiorder_Step(StepType const &)
 				alone += count_near(soldiers, cell, BESIDE) <= 4 ? 1 : 0;
 			}
 		}
-		DebugString("AUTOTEST aiorder house %d %s soldiers %d ore %d crowd %d fighting %d alone %d harvesters %d stuck %d frame %d\n", index, Computer_AI_Key(house.ComputerAI),
-			(int)soldiers.size(), on_ore, crowd * 100 / std::max(1, (int)soldiers.size()), fighting, alone, gatherers, stuck, Frame);
+		int in_reach = 0;
+		int dug_in = 0;
+		for (InfantryClass const * soldier : diggers) {
+			int const slot = soldier->Class->DeployFireWeapon;
+			WeaponTypeClass const & weapon = *soldier->Get_Class_Weapon_Data(slot)->Weapon;
+			bool const has_target = std::any_of(targets.begin(), targets.end(), [&](TechnoClass * target) {
+				return((target->In_Air() ? weapon.Bullet->IsAntiAircraft : weapon.Bullet->IsAntiGround) && weapon.WarheadPtr->Versus(target->TClass->Armor) > 0.0 && soldier->Is_Close_Enough(target, slot));
+			});
+			in_reach += has_target ? 1 : 0;
+			dug_in += has_target && soldier->Is_Deployed() ? 1 : 0;
+		}
+		DebugString("AUTOTEST aiorder house %d %s soldiers %d ore %d crowd %d fighting %d alone %d harvesters %d stuck %d diggers %d reach %d dugin %d changes %d owndamage %d frame %d\n", index, Computer_AI_Key(house.ComputerAI),
+			(int)soldiers.size(), on_ore, crowd * 100 / std::max(1, (int)soldiers.size()), fighting, alone, gatherers, stuck, (int)diggers.size(), in_reach, dug_in, StanceChanges[&house], OwnDamage[&house], Frame);
 	}
 	_harvesters = harvesters;
 }
@@ -13461,6 +13490,20 @@ bool AutoTest_Refuses_Team(HouseClass const * house, TeamTypeClass const * team)
 		}
 	}
 	return(false);
+}
+
+
+void AutoTest_Note_Stance_Change(HouseClass const * house)
+{
+	if (AutoTest_Active()) {
+		StanceChanges[house]++;
+	}
+}
+
+
+void AutoTest_Note_Own_Damage(HouseClass const * house, int damage)
+{
+	OwnDamage[house] += damage;
 }
 
 

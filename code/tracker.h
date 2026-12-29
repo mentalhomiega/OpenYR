@@ -50,6 +50,12 @@ struct ObjectOrder
 {
 	using KeyType = std::pair<int, int>;
 	std::vector<std::vector<KeyType>> Lists;
+
+	template<typename S>
+	void Serialize(S & stream)
+	{
+		stream.Serialize(Lists);
+	}
 };
 ObjectOrder Object_Order_Copy(void);
 void Object_Order_Put_Back(ObjectOrder const & order);

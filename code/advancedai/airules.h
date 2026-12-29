@@ -131,6 +131,47 @@ constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
 }
 
 
+// The enemies an attack meets against those that were known at its target, in percent, after one more attack. Each counts a quarter.
+constexpr int Learn_Surprise(int surprise, long long met, long long expected)
+{
+	constexpr long long LEAST = 1000;		// Credits; a guard or two more is no surprise.
+	return(static_cast<int>((surprise * 3LL + std::clamp((met + LEAST) * 100 / (expected + LEAST), 50LL, 300LL)) / 4));
+}
+
+
+// What is left of that guess after some rounds of patience. The enemies grow as well, so an army that only ever waited would not win.
+constexpr int Bold_Surprise(int surprise, int rounds)
+{
+	return(100 + (surprise - 100) / (1 + rounds));
+}
+
+
+// Whether an attack has lost so many that the rest should save itself, unless it is clearly ahead. A small group is not worth the way back.
+constexpr bool Is_Spent(int left, int strength, int odds)
+{
+	constexpr int LARGE = 20;
+	return(strength >= LARGE && left * 100 < strength * 40 && odds < 200);
+}
+
+
+// The longest reach of a soldier's weapon worth a look, in cells.
+constexpr int LONGEST_REACH = 20;
+
+
+// Whether a soldier does better dug in, by the damage it does in each mode. Getting down needs a clear gain, and staying down only that it is not clearly worse.
+constexpr bool Is_Dug_In_Better(long long dug_in, long long walking, bool is_dug_in)
+{
+	return(dug_in > 0 && dug_in * 100 >= walking * (is_dug_in ? 90 : 120));
+}
+
+
+// Whether a blast that takes so much from the enemies is worth what it takes from friends. A soldier of that price would do more with its other weapon against a few.
+constexpr bool Is_Blast_Worth_It(long long gain, long long harm, int price)
+{
+	return(gain >= price / 2 && gain > harm * 3);
+}
+
+
 // What a type's MaxSpeed is for a Speed= of the rules.
 constexpr int Leptons_For_Speed(int speed)
 {

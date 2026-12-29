@@ -65,6 +65,8 @@ Refineries go to the side of the base where the most ore lies. The kind and the 
 
 Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 40 percent of its rating, and one that does well more, up to 160 percent. Prerequisites and build limits hold as they do for a person. With 300 soldiers and vehicles the house makes no more until some are lost.
 
+A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for half of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
+
 Types whose weapons do no ordinary damage, such as mind controllers and spawners, are not rated and not built, and neither are flying transports.
 
 ## Attack plans
@@ -75,18 +77,32 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - The more soldiers an attack has, the wider its lines are, from three columns below 12 soldiers to eleven from 160 on.
 - Those who are more than 18 cells behind when an attack strikes do not walk into the fight one by one. Five or more follow as a group of their own, and fewer go back to the rally point.
 - An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
+- An attack usually meets more enemies than were known at its target. The computer player counts those known there at first half as many again, and corrects that after each attack by what it met, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
+- An attack of 20 soldiers or more turns back when fewer than 40 percent of them are left, unless its odds are still 200 or better.
 - When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
 - Soldiers that fly attack as a group of their own and go around defenses against aircraft only.
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
 
+## Deployed soldiers
+
+Soldiers and vehicles whose deployed weapon is the better one against the enemies in its reach deploy while they wait, guard the base, close up in front of a target, shoot at a defense from afar or attack. They pack up when nothing has been in reach for 4 seconds, and before the army moves on.
+
+- The deployed weapon has to do at least a fifth more damage than the other one, counted against each enemy in reach. Who is deployed stays so until it does a tenth less.
+- Nobody deploys within 4 seconds of packing up, or packs up within 6 seconds of deploying, except to move on.
+- A soldier that tanks can crush only while it walks, by [`DeployedCrushable`](/keys/deployedcrushable--infantrytype/), deploys earlier when one is near.
+- A weapon that strikes the ground around the soldier, such as radiation, is used only when it takes three times as much from the enemies as from friends within 4 cells of its reach.
+- Nobody deploys on a bridge, in front of a factory's exit or on the way between a refinery and the ore.
+
+Vehicles that become another type when they deploy, by [`Convert.Deploy`](/keys/convert.deploy/), and soldiers that fire once and stand up again, by [`UndeployDelay`](/keys/undeploydelay/), do not do this by themselves.
+
 ## Defense
 
-While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and attacks that have not begun turn back when it is too weak. When eight or more of its nearest soldiers are sure to win, only these go and the others attack as planned.
+While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and when it is too weak, attacks that have not begun turn back, except from enemies worth less than a fifth of them. When eight or more of its nearest soldiers are sure to win, only these go and the others attack as planned.
 
-Up to twelve cheap soldiers stand at the construction yards and factories. The four nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base.
+Up to twelve cheap soldiers stand at the construction yards and factories. The six nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base.
 
-A house without a construction yard and with no way to get one sends out everyone it has.
+A house without a construction yard and with no way to get one sends out everyone it has, and does not call them back.
 
 ## The plans
 

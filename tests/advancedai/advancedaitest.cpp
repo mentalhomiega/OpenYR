@@ -110,18 +110,34 @@ void Test_Learning(void)
 	using namespace AdvancedAIRules;
 	Check(Experience(0, 0, 500) == 100 && Experience(9000, 9000, 500) == 100, "a type without fights or with even ones keeps its rating");
 	Check(Experience(0, 500, 500) == 90 && Experience(0, 100000, 500) == 40, "losses lower it, slowly at first and never below 40 percent");
+	Check(Learn_Surprise(100, 5000, 5000) == 100 && Learn_Surprise(100, 11000, 5000) == 125, "an attack that meets more than was known raises the guess");
+	Check(Learn_Surprise(300, 10000000, 0) == 300 && Learn_Surprise(50, 0, 10000000) == 50, "the guess stays between half and three times what is known");
+	Check(Bold_Surprise(300, 0) == 300 && Bold_Surprise(300, 1) == 200 && Bold_Surprise(100, 5) == 100, "each round of patience leaves less of the guess");
 	Check(Experience(5000, 0, 500) == 160 && Experience(2000, 0, 500) == 140, "what it destroyed raises it, up to 160 percent");
 }
 
 
 void Test_Retreat(void)
 {
-	using AdvancedAIRules::Retreat_Odds;
+	using namespace AdvancedAIRules;
 	Check(Retreat_Odds(45, 0, 0) == 45 && Retreat_Odds(45, 30000, 30000) == 45, "an even fight keeps the plan's odds");
 	Check(Retreat_Odds(45, 4000, 1000) == 22 && Retreat_Odds(45, 1000000, 0) == 15, "a fight that pays goes on, down to a third of them");
 	Check(Retreat_Odds(45, 0, 1000000) == 67, "one that does not ends earlier");
+	Check(Is_Spent(7, 20, 100) && !Is_Spent(8, 20, 100), "a large group turns back below 40 percent of its soldiers");
+	Check(!Is_Spent(7, 20, 200) && !Is_Spent(1, 19, 100), "one that is clearly ahead goes on, and so does a small one");
 }
 
+
+
+void Test_Digging_In(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Is_Dug_In_Better(120, 100, false) && !Is_Dug_In_Better(119, 100, false), "a soldier digs in for a clear gain only");
+	Check(Is_Dug_In_Better(90, 100, true) && !Is_Dug_In_Better(89, 100, true), "one that is dug in stays until it is clearly worse off");
+	Check(Is_Dug_In_Better(1, 0, false) && !Is_Dug_In_Better(0, 0, false) && !Is_Dug_In_Better(0, 0, true), "without an enemy in reach there is no use in it");
+	Check(Is_Blast_Worth_It(1000, 0, 600) && Is_Blast_Worth_It(1000, 333, 600) && !Is_Blast_Worth_It(1000, 334, 600), "a blast has to take three times as much from the enemies as from friends");
+	Check(!Is_Blast_Worth_It(299, 0, 600), "a blast is not worth it against a few cheap soldiers");
+}
 
 
 void Test_Stretches(void)
@@ -164,6 +180,7 @@ int main(void)
 	Test_Learning();
 	Test_Retreat();
 	Test_Formation();
+	Test_Digging_In();
 	Test_Stretches();
 
 	if (Failures != 0) {

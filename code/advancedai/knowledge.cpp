@@ -167,4 +167,5 @@ void KnowledgeClass::Note(TechnoClass const & techno)
 	found->SeenFrame = Frame;
 	found->Health = std::clamp(techno.Strength * 100 / std::max(1, techno.TClass->MaxStrength), 1, 100);
 	found->IsPlaceKnown = true;
+	found->IsDugIn = AdvancedAIRoles::Mode_Of(techno) == AdvancedAIRoles::ModeType::DUG_IN;
 }

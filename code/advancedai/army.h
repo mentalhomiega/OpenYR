@@ -16,6 +16,7 @@
 #include "advancedai/homeground.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
+#include "advancedai/stances.h"
 
 #include <vector>
 
@@ -91,6 +92,8 @@ class ArmyClass
 			stream.Serialize(ThreatFrame);
 			stream.Serialize(IsPressed);
 			stream.Serialize(LastAlarmFrame);
+			stream.Serialize(Stances);
+			stream.Serialize(Surprise);
 			stream.Serialize(OrdersLeft);
 			stream.Serialize(Destroyed);
 			stream.Serialize(Lost);
@@ -134,6 +137,10 @@ class ArmyClass
 			int ProgressFrame = 0;	// When its assault last did any damage.
 			int ProgressMark = 0;	// The lowest strength its targets had together, and how many they were.
 			int ProgressCount = 0;
+			std::vector<int> Met;	// The armed enemies its assault met, by ID, and what they are worth.
+			int MetWorth = 0;
+			int ExpectedWorth = 0;	// What was known at the target before.
+			int Surprise = 100;		// The enemies it reckons with there against these, in percent.
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
 
@@ -152,6 +159,10 @@ class ArmyClass
 				stream.Serialize(ProgressFrame);
 				stream.Serialize(ProgressMark);
 				stream.Serialize(ProgressCount);
+				stream.Serialize(Met);
+				stream.Serialize(MetWorth);
+				stream.Serialize(ExpectedWorth);
+				stream.Serialize(Surprise);
 				stream.Serialize(IsFlying);
 				stream.Serialize(IsLate);
 			}
@@ -190,9 +201,14 @@ class ArmyClass
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
+		// Whether the soldier is better off dug in where it is, and so takes no other order. It digs in here.
+		bool Holds_Dug_In(HouseClass const & house, FootClass & soldier);
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
 		void Attack(FootClass & soldier, TechnoClass & target);
+		bool Is_Packing_Up(FootClass & vehicle);
 
+		void Meet_Enemies(KnowledgeClass const & knowledge, SquadType & squad, Cell const & middle) const;
+		void Learn_From(HouseClass const & house, SquadType & squad);
 		void Set_Stage(HouseClass const & house, SquadType & squad, StageType stage, char const * reason, int odds);
 		void Join_Attacks(HouseClass const & house);
 		SoldiersType Engineers_Of(HouseClass const & house, SquadType const * squad) const;
@@ -204,7 +220,7 @@ class ArmyClass
 		Cell Fallback_Place(HouseClass const & house) const;
 		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
 		// Whether the soldiers with the longest reach have a known defense to shoot at that cannot answer. They get their orders here.
-		bool Bombard(SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
+		bool Bombard(HouseClass const & house, SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
 		// Sends damaged vehicles to the depot and forgets those that are well again.
 		void Mend(HouseClass const & house);
 		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);
@@ -228,6 +244,8 @@ class ArmyClass
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
 		bool IsPressed = false;			// Whether that threat takes more than a small part of the reserve.
 		int LastAlarmFrame = 0;
+		StancesClass Stances;
+		int Surprise = 150;				// The enemies its attacks meet against those that were known before, in percent.
 		int OrdersLeft = 0;
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;
