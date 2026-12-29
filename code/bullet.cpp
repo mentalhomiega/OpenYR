@@ -67,6 +67,7 @@
 #include "ccrand.h"
 #include "_rand.h"
 #include "cell.h"
+#include "custompalette.h"
 #include "combat.h"
 #include "crit.h"
 #include "convert.h"
@@ -566,8 +567,6 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 */
 	static const int _limit = 4 * TICKS_PER_SECOND;
 
-	bool is_aircraft = false;
-
 	double speed = Velocity.Speed();
 	int max_speed = MaxSpeed;
 
@@ -647,13 +646,12 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	Coord old_coord = coord;
 
 	/*
-	 * A projectile chasing an aircraft or anything else in the air flies straight at its quarry rather
+	 * A projectile chasing an aircraft flies straight at its quarry rather
 	 * than hugging the terrain on the way, since there is no ground between
-	 * the two of them that needs clearing.
+	 * the two of them that needs clearing. A flying vehicle or soldier does
+	 * not count (BulletClass::Update, 0x466CD6).
 	 */
-	if (Target_Is_Airborne()) {
-		is_aircraft = true;
-	}
+	bool const is_aircraft = TarCom != NULL && TarCom->RTTI == RTTI_AIRCRAFT;
 
 	int distance = Projectile_Motion(coord, velocity, target_coord, DirType((Dir256)(IsLaunching == false ? rot : 0)), is_aircraft, Class->IsAirburst, Class->IsVeryHigh, Class->IsLevel);
 	CellClass * cellptr = &Map[coord];
@@ -1060,6 +1058,28 @@ int BulletClass::Shape_Number(void) const
 }
 
 
+// The drawer of the projectile's body: its image's CustomPalette (Ares), the animation palette, the firer's colors or the
+// unit palette, whichever the type asks for first. A palette file that is missing counts as none.
+ConvertClass * BulletClass::Body_Drawer(void) const
+{
+	AnimTypeClass const * image = Class->Image_Anim();
+	ConvertClass * custom = image != NULL ? Custom_Palette_Drawer(image->CustomPalette) : NULL;
+	if (custom != NULL) {
+		return(custom);
+	}
+	if (Class->IsAnimPalette) {
+		return(AnimDrawer);
+	}
+	if (Class->IsFirersPalette) {
+		HouseClass const * firer = FirerHouse >= 0 && FirerHouse < Houses.Count() ? Houses[FirerHouse] : PlayerPtr;
+		if (firer != NULL) {
+			return(ColorSchemes[House_Display_Scheme(firer)]->Converter);
+		}
+	}
+	return(NormalDrawer);
+}
+
+
 /***********************************************************************************************
  * BulletClass::Draw_It -- Displays the bullet at location specified.                          *
  *                                                                                             *
@@ -1120,9 +1140,9 @@ void BulletClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 
 		/*
 		**	For flying projectiles, draw the shadow and adjust the actual projectile body
-		**	render position.
+		**	render position. Shadow=no draws none (BulletClass::DrawIt, 0x46830E).
 		*/
-		if (height_agl > 0) {
+		if (height_agl > 0 && Class->IsShadow) {
 			Point2D shadowpoint = point + Point2D(0, TacticalMap->Z_Lepton_To_Pixel(height_agl));
 			Draw_Shape(*LogicalSurface, *NormalDrawer, shapeptr, shapenum, shadowpoint, cliprect, ShapeFlags_Type(SHAPE_DARKEN|SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ZGRAD), 0, -10 - TacticalMap->Z_Lepton_To_Pixel(height_gl));
 		}
@@ -1130,16 +1150,7 @@ void BulletClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		/*
 		**	Draw the main body of the projectile.
 		*/
-		ConvertClass * drawer = NormalDrawer;
-		if (Class->IsAnimPalette) {
-			drawer = AnimDrawer;
-		} else if (Class->IsFirersPalette) {
-			HouseClass const * firer = FirerHouse >= 0 && FirerHouse < Houses.Count() ? Houses[FirerHouse] : PlayerPtr;
-			if (firer != NULL) {
-				drawer = ColorSchemes[House_Display_Scheme(firer)]->Converter;
-			}
-		}
-		Draw_Shape(*LogicalSurface, *drawer, shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height));
+		Draw_Shape(*LogicalSurface, *Body_Drawer(), shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height));
 	}
 }
 
@@ -2303,6 +2314,7 @@ void BulletClass::Split(void)
 			const BulletTypeClass * btype = weapon->Bullet;
 			BulletClass * bullet = Create_Bullet(btype, target, Payback, Bomblet_Damage(Class, weapon, Payback), weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
 			if (bullet != NULL) {
+				bullet->Weapon = weapon;
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
 				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, target), velocity);
 			}

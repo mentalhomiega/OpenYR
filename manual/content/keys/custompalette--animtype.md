@@ -15,7 +15,7 @@ The setting replaces the shared animation palette and takes precedence over [`Al
 - an animation drawn in a player's, an owner's or Tiberium's colors, such as a structure's animation unless it sets [`ShouldUseCellDrawer=no`](/keys/shouldusecelldrawer/)
 - a [`Tiled=yes`](/keys/tiled/) animation
 
-If the file is not found, the animation is drawn through its normal palette and one line naming the file is written to the debug log. Projectiles have no such setting; particles are described under [Particles](/keys/custompalette/#scope-particletype).
+If the file is not found, the animation is drawn through its normal palette and one line naming the file is written to the debug log. A projectile whose [`Image=`](/keys/image/) names the animation is drawn through the same palette, which then takes precedence over [`AnimPalette=yes`](/keys/animpalette/) and [`FirersPalette=yes`](/keys/firerspalette/); the image must be in the `[Animations]` list. The projectile's shadow does not change. Particles are described under [Particles](/keys/custompalette/#scope-particletype).
 
 ```ini title="artmd.ini"
 [MYFLASH] ; example AnimType

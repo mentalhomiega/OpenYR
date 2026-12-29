@@ -1,0 +1,11 @@
+; The pieces of a Splits=yes projectile carry their AirburstWeapon, as those of an Airburst=yes one do, so its ProjectileRange (Ares) and other keys
+; reach them. A Tesla Tank's homing shell splits a cell away from it into two pieces with fuel for two cells, aimed at a power plant ten cells away.
+; Expected: the shell splits at frame 225, bulletrange shows both pieces with range 512, and they detonate at frames 243 and 244 about 550 leptons from
+; the split. Without the weapon they had no range and flew all the way to the power plant, detonating at frames 272 and 273.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/split-piece-range.txt -Mods src-agent141/tests/autotest/split-piece-range -Seconds 90 -Filter "AUTOTEST (split|detonate)|AUTOTEST   bulletrange|Exception|: quit"
+30 command CenterBase
+100 own TTNK 56 36
+101 spawn GAPOWR 66 36
+200 strike TTNK 66 36
+240 bulletrange
+400 quit

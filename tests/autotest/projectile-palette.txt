@@ -1,0 +1,20 @@
+; A projectile's body is drawn through the CustomPalette of its image's art section (Ares; the image must also be in [Animations]), and a
+; projectile with Shadow=no has no shadow (BulletClass::DrawIt, 0x46830E). The mod makes a Grizzly (upper) and a Rhino (lower) lob the ring
+; RING1, which greenpal.pal draws in one green. The Rhino's ring has a shadow and the Grizzly's has none. Stock data has no such palette.
+; Expected: bulletpalette lists both with custom 1, RingShotP with shadow 0 and RingShotDarkP with shadow 1. ground-shadow is
+; dark (mean 87) and ground-no-shadow is bare road (mean 129; 65 with a shadow drawn). ring-no-shadow and ring-shadow are green (red under 25, green
+; over 230); without the palette they are gray (red 110 to 115, green 121).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/projectile-palette.txt -Mods src-agent141/tests/autotest/projectile-palette -Width 1600 -Height 1000 -Seconds 90 -Filter "AUTOTEST   bulletpalette|AUTOTEST window(red|dark) |Exception|: quit"
+30 command CenterBase
+60 reveal
+100 own MTNK 50 50
+101 own HTNK 50 54
+110 view 54 52
+130 forceattack MTNK 58 50
+130 forceattack HTNK 58 54
+150 bulletpalette
+150 windowdark ground-shadow 718 514 12 12
+151 windowdark ground-no-shadow 850 460 12 12
+152 windowred ring-no-shadow 860 433 12 8
+153 windowred ring-shadow 754 501 12 8
+160 quit

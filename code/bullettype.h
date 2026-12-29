@@ -286,6 +286,10 @@ class BulletTypeClass : public ObjectTypeClass
 		 */
 		AnimTypeClass *Trailer;
 
+		// The animation type of the projectile's image, which holds the image's CustomPalette (Ares), or NULL when no
+		// animation has that name. It is looked up on the first call and kept.
+		AnimTypeClass const * Image_Anim(void) const;
+
 		// AttachedSystem (Ares): a smoke particle system that trails each projectile of this type in flight.
 		ParticleSystemTypeClass const * AttachedSystem;
 
@@ -395,4 +399,8 @@ class BulletTypeClass : public ObjectTypeClass
 		virtual Coord const Coord_Fixup(Coord const & coord) const override;
 		virtual bool Create_And_Place(Cell const & cell, HouseClass * house) const override {return(false);};
 		virtual ObjectClass * Create_One_Of(HouseClass * house) const override {return(NULL);};
+
+	private:
+		mutable AnimTypeClass const * ImageAnim;
+		mutable bool IsImageAnimKnown;
 };
