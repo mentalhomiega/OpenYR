@@ -8309,8 +8309,14 @@ bool Hotkey_Grid_Press(int key)
 /// <returns>bool; Does the key have a binding?</returns>
 bool Hotkey_Route(int key)
 {
+	// Ctrl with Shift gives attack-moves, so the planning key also works while they are held, unless that combination has a binding.
+	int const plain = key & ~(WWKEY_SHIFT_BIT|WWKEY_ALT_BIT|WWKEY_CTRL_BIT);
 	if (!Key_Has_Binding(key)) {
-		return(false);
+		CommandClass const * const command = HotkeyCommands[plain];
+		if (command == NULL || std::string_view(command->Get_Unique_Name()) != "PlanningMode") {
+			return(false);
+		}
+		key = plain;
 	}
 	Run_Hotkey_Fires(HotkeyTiming.Press(key, timeGetTime()));
 	Sync_Grid_Labels();
