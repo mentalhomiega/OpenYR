@@ -2060,7 +2060,7 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 			continue;
 		}
 		int const kind = sighting.Type->IsResourceGatherer ? 3 : Kind_Value(AttackPlanType::TargetType::FACTORIES, sighting);
-		long long const value = kind * static_cast<long long>(sighting.Type->Raw_Cost()) * 1000 / std::max(1, sighting.Type->MaxStrength) * 1000 / (worth + guards * 3);
+		long long const value = kind * static_cast<long long>(sighting.Type->Raw_Cost()) * 1000 / std::max(1, sighting.Type->MaxStrength) * 1000 / std::max(1, worth + guards * 3);
 		if (value > best) {
 			best = value;
 			choice = &sighting;
