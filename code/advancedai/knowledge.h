@@ -28,6 +28,7 @@ struct SightingType {
 	TechnoTypeClass const * Type = nullptr;
 	HouseClass * Owner = nullptr;
 	Cell Place = Cell(0, 0);
+	Cell Before = Cell(0, 0);		// The last other cell it was seen in, or 0,0.
 	int SeenFrame = 0;
 	int Health = 100;				// Percent.
 	bool IsPlaceKnown = true;		// Cleared when the place is in sight again and the object is not there.
@@ -49,6 +50,7 @@ struct SightingType {
 		stream.Serialize(Type);
 		stream.Serialize(Owner);
 		stream.Serialize(Place);
+		stream.Serialize(Before);
 		stream.Serialize(SeenFrame);
 		stream.Serialize(Health);
 		stream.Serialize(IsPlaceKnown);

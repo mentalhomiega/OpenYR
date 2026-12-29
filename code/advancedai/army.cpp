@@ -18,6 +18,7 @@
 #include "advancedai/blast.h"
 #include "advancedai/forces.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/lostbuildings.h"
 #include "aircraft.h"
 #include "autotest.h"
 #include "building.h"
@@ -742,6 +743,86 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 }
 
 
+/// <summary>
+/// Sends some soldiers against each enemy who is on its way to take a structure but still far from the base, when they beat those who go
+/// with it.
+/// </summary>
+/// <returns>The soldiers who are not needed for that.</returns>
+ArmyClass::SoldiersType ArmyClass::Meet_On_The_Way(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers)
+{
+	constexpr int OUTER_MARGIN = 40;
+	constexpr int HELP_REACH = 35;
+	constexpr int ESCORT = 10;			// Enemies this near go with it.
+	constexpr int LEAST_ODDS_THERE = 200;
+	constexpr std::size_t FEW = 2;
+	constexpr std::size_t MANY = 8;
+
+	SoldiersType free = soldiers;
+	Cell const center = house.Base.PlacementCenter;
+	bool const is_awake = Frame / TICKS_PER_SECOND % AdvancedAISkillType::Of(house).Reaction == 0;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (!sighting.Is_Intruder() || !sighting.IsPlaceKnown || Frame - sighting.SeenFrame > 2 * TICKS_PER_SECOND || Is_Near_Base(house, sighting.Place, INTRUDER_MARGIN) || !Is_Near_Base(house, sighting.Place, OUTER_MARGIN)) {
+			continue;
+		}
+		TechnoClass * const intruder = Techno_By_ID(sighting.ID);
+		bool const is_hunted = std::any_of(free.begin(), free.end(), [&](FootClass const * soldier) { return(Is_After(*soldier, intruder)); });
+		bool const comes_closer = sighting.Before != Cell(0, 0) && Cells_Between(sighting.Place, center) < Cells_Between(sighting.Before, center);
+		if (intruder == NULL || intruder->IsInLimbo || (!is_hunted && (!comes_closer || !is_awake))) {
+			continue;
+		}
+		SoldiersType able;
+		for (FootClass * soldier : free) {
+			if (Cells_Between(soldier->Get_Cell(), sighting.Place) <= HELP_REACH && AdvancedAIRoles::Damage_Rate(*soldier->TClass, *sighting.Type) > 0) {
+				able.push_back(soldier);
+			}
+		}
+		// Those who are after it already stay on it, then the nearest.
+		std::stable_sort(able.begin(), able.end(), [&](FootClass const * left, FootClass const * right) {
+			bool const is_left_after = Is_After(*left, intruder);
+			bool const is_right_after = Is_After(*right, intruder);
+			return(is_left_after != is_right_after ? is_left_after : Cells_Between(left->Get_Cell(), sighting.Place) < Cells_Between(right->Get_Cell(), sighting.Place));
+		});
+		ForceList const escort = Enemies_Around(knowledge, sighting.Place, ESCORT, false);
+		SoldiersType hunters;
+		for (std::size_t count = FEW; count <= std::min(MANY, able.size()) && hunters.empty(); count++) {
+			SoldiersType const nearest(able.begin(), able.begin() + count);
+			if (AdvancedAIRoles::Odds(Force_Of(nearest), escort) >= LEAST_ODDS_THERE) {
+				hunters = nearest;
+			}
+		}
+		if (!hunters.empty() && !is_hunted) {
+			AUTOTEST_LOG("aireason %s sends %d soldiers to meet %s at %d,%d, frame %d\n", house.Class->Name(), (int)hunters.size(), sighting.Type->Name(), sighting.Place.X, sighting.Place.Y, Frame);
+		}
+		for (FootClass * hunter : hunters) {
+			Attack(*hunter, *intruder);
+			std::erase(free, hunter);
+		}
+	}
+	return(free);
+}
+
+
+/// <summary>
+/// Sells a structure that an engineer is sure to take, for half its price instead of nothing. Each engineer makes the house sell one at most,
+/// so nobody clears a base by walking about in it.
+/// </summary>
+void ArmyClass::Sell_What_Is_Lost(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (std::binary_search(SoldFor.begin(), SoldFor.end(), sighting.ID)) {
+			continue;
+		}
+		BuildingClass * const building = AdvancedAILostBuildings::Sure_To_Be_Taken(house, sighting);
+		if (building == NULL) {
+			continue;
+		}
+		AUTOTEST_LOG("aireason %s sells %s at %d,%d before an engineer takes it, frame %d\n", house.Class->Name(), building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y, Frame);
+		SoldFor.insert(std::lower_bound(SoldFor.begin(), SoldFor.end(), sighting.ID), sighting.ID);
+		building->Assign_Planning_Path();
+	}
+}
+
+
 // Leaves the soldiers nearest to a threat who beat it at the given odds, and returns the others.
 static std::vector<FootClass *> Split_Off_Unneeded(std::vector<FootClass *> & soldiers, ForceList const & threat, Cell const & place, int odds)
 {
@@ -845,6 +926,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	Garrison = IDs_Of(garrison);
 	Spare_Friends(reserve);
 	Post_Garrison(house, reserve, Worth_Of(garrison));
+	reserve = Meet_On_The_Way(house, knowledge, reserve);
 	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || present.HasIntruders;
 	if (!is_threatened) {
 		ThreatFrame = -1;
@@ -854,6 +936,9 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 
 	if (is_threatened && Frame - ThreatFrame >= AdvancedAISkillType::Of(house).Reaction * TICKS_PER_SECOND) {
 		int const odds = place != Cell(0, 0) ? AdvancedAIRoles::Odds(Force_Of(reserve), threat) : 1000;
+		if (present.HasIntruders) {
+			Sell_What_Is_Lost(house, knowledge);
+		}
 		if (Frame - LastAlarmFrame > 30 * TICKS_PER_SECOND) {
 			bool const from_air = place == Cell(0, 0) && air_place != Cell(0, 0);
 			Cell const shown = from_air ? air_place : place;

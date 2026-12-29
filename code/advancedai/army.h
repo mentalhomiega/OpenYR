@@ -102,6 +102,7 @@ class ArmyClass
 			stream.Serialize(Destroyed);
 			stream.Serialize(Lost);
 			stream.Serialize(BalanceFrame);
+			stream.Serialize(SoldFor);
 		}
 
 		template<typename C>
@@ -210,6 +211,9 @@ class ArmyClass
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
+		SoldiersType Meet_On_The_Way(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
+		void Sell_What_Is_Lost(HouseClass const & house, KnowledgeClass const & knowledge);
+
 		// Whether the soldier is better off dug in where it is, and so takes no other order. It digs in here.
 		bool Holds_Dug_In(HouseClass const & house, FootClass & soldier);
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
@@ -266,4 +270,5 @@ class ArmyClass
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;
 		int BalanceFrame = 0;
+		std::vector<int> SoldFor;		// The engineers the house sold a structure for, by ID.
 };

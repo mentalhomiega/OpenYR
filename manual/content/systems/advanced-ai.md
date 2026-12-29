@@ -107,6 +107,10 @@ While the enemies are known to have an army, a fifth of the reserve stays at hom
 
 Up to twelve soldiers stand 6 cells from the construction yards and factories, on different sides of each. Those who kill an engineer soonest for their price come first. The house trains one of these for each yard, war factory and barracks and one more, at most six; for most sides that is a dog. Between two and six of the nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base, fewer when there are several of them.
 
+Soldiers also go to meet engineers, spies, thieves and loaded transports that come closer while they are still 18 to 40 cells outside the base. Two to eight of those within 35 cells go, and only when they are worth twice the enemies who come along.
+
+When an engineer that walks closer is within 2 cells of a structure it can take, and no soldier or defense near can kill it in time, the house sells the structure. It sells one structure for each engineer.
+
 A house without a construction yard and with no way to get one sends out everyone it has, and does not call them back.
 
 ## The plans

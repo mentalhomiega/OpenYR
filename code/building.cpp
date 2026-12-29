@@ -5481,6 +5481,9 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 	if (newowner == House) {
 		return(false);
 	}
+	if (capture) {
+		AUTOTEST_LOG("capture %s of house %d by house %d at %d,%d frame %d\n", Class->Name(), (int)House->HeapID, (int)newowner->HeapID, Get_Cell().X, Get_Cell().Y, Frame);
+	}
 
 	// A structure that changes hands loses an Ivan bomb, unless soldiers can garrison it (BuildingClass::SetOwningHouse, 0x448260). Ares keeps the bomb.
 	if (BombDetonateFrame != -1 && !Class->IsCanBeOccupied && !Are_Ares_Rules()) {
