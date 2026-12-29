@@ -90,7 +90,7 @@ static std::string_view const STATE_STEPS[] = {
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump",
-	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "loadstall", "rounding",
+	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "loadstall", "exitstall", "rounding",
 	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
 };
 

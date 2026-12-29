@@ -1,0 +1,7 @@
+; The hang watchdog ends when the game begins to close. The script quits and keeps the main thread busy for 4 seconds after everything is shut
+; down, with the watchdog set to 1 second.
+; Expected: "AUTOTEST exitstall 4000" and no "HANG" line; no new exception-hang folder in Exceptions beside the program. Before the fix the
+; watchdog reported a hang of the program that was closing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/hang-watchdog-exit.txt -Seconds 60 -Settings "[Debug]`nHangSeconds=1" -Filter "AUTOTEST exitstall|HANG|Exception"
+30 exitstall 4000
+40 quit

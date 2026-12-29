@@ -83,6 +83,7 @@
 #include "fog.h"
 #include "gamedirs.h"
 #include "gamewindow.h"
+#include "hangwatch.h"
 #include "hudlayout.h"
 #include "globals.h"
 #include "goptions.h"
@@ -807,6 +808,8 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 		Main_Game(argc, argv);
 
+		Hang_Watchdog_Stop();
+
 		HiddenSurface->Fill(0);
 		Update_Visible_Surface(HiddenSurface);
 
@@ -1058,6 +1061,8 @@ void __cdecl Prog_End(void)
  *=============================================================================================*/
 void Emergency_Exit(void)
 {
+	Hang_Watchdog_Stop();
+
 	AudioEngine.End();
 
 	Windows_Message_Handler();

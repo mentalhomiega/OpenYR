@@ -12093,6 +12093,31 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
+// Holds the main thread at the very end of the program, after the exit handlers.
+class ExitStallClass
+{
+	public:
+		~ExitStallClass(void)
+		{
+			if (Milliseconds > 0) {
+				Hang_Watchdog_Test_Stall(Milliseconds);
+			}
+		}
+
+		unsigned int Milliseconds = 0;
+};
+
+static ExitStallClass ExitStall;
+
+
+// exitstall <ms>: keeps the main thread busy for <ms> while the program closes. The hang watchdog must not report it.
+static void Exitstall_Step(StepType const & step)
+{
+	DebugString("AUTOTEST exitstall %s\n", step.Argument.c_str());
+	ExitStall.Milliseconds = (unsigned int)std::max(0, step.Argument_Int());
+}
+
+
 // orphanload [again|end]: loads the quick save, then loads it again with one pointer that nothing answers, as a save with an orphan has.
 // With "again" it then loads the save a third time; with "end" it deletes what the failed load left, as closing the program does. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
 static void Orphanload_Step(StepType const & step)
@@ -13088,6 +13113,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
+		{"exitstall", Exitstall_Step},
 		{"orphanload", Orphanload_Step},
 		{"rounding", Rounding_Step},
 		{"quit", Quit_Step},
