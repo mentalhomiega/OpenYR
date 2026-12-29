@@ -1,0 +1,35 @@
+; The message list stays on the frame surface while nothing in it changes: the map layer key is filled in around it and it is not printed again.
+; With heldmessagescheck on, a list left in place is still printed over itself, and a pixel of the map view that changes is logged.
+; Messages come and go, one of them longer than the view is wide; the view scrolls, zooms and goes under a dialog while they stand, a line is typed, and blasts
+; go off under the text. From frame 420 the check is off and windowcompare compares the top left of the window, where the list is, with one drawn afresh.
+; Expected: each heldmessages line reads "used yes differences 0", no HELD MESSAGES CHECK DIFFERENCE line, and windowcompare lines with "differing 0".
+; The list is printed by the code only at the message size 100, which is what a 4K screen gets.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/held-messages.txt -Width 1280 -Height 720 -Seconds 120 -Settings "[Video]`nGpuRender=yes`n[Options]`nMessageSize=100" -Filter "AUTOTEST   heldmessages|HELD MESSAGES|windowcompare|Exception"
+5 heldmessagescheck 1
+10 command CenterBase
+20 reveal
+40 message 400 The first message stays for most of the test
+90 message 60 A short one
+110 panview 90 0
+130 panview -60 40
+160 message 100 A line that is a good deal longer than the others, so that it wraps or is cut off where the view of the map ends on a small screen, whichever it is
+200 zoom 0.5
+230 zoom 1
+240 blast HE:20 57 42
+270 message 30 Another
+290 message 30 Another
+300 panview 0 -60
+410 heldmessages
+420 heldmessagescheck 0
+430 message 600 A message for the comparison
+470 windowcompare first 0 0 600 90
+480 message 200 A second message for the comparison
+670 windowcompare second 0 0 600 90
+690 windowcompare gone 0 0 600 90
+700 message 200 A third message for the comparison
+880 panview 40 30
+890 windowcompare scrolled 0 0 600 90
+920 windowcompare again 0 0 600 90
+1050 windowcompare empty 0 0 600 90
+1060 heldmessages
+1070 quit

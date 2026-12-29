@@ -75,6 +75,7 @@
 #include "renderscene.h"
 #include "gadget.h"
 #include "globals.h"
+#include "heldmessages.h"
 #include "hud.h"
 #include "hudlayout.h"
 #include "sidecounters.h"
@@ -236,18 +237,38 @@ static bool Take_Composite_Rows(CompositeRows * first, CompositeRows * second)
 /// <summary>
 /// Fills dest on the composite with the map layer key. Rows nothing has written since the last fill of
 /// the same rectangle still hold the key and are left alone; the emissive values under all of dest are cleared.
+/// The message list keeps its pixels while it stays as it was printed (heldmessages.h).
 /// </summary>
-static void Fill_Map_Layer_Key(Rect const & dest)
+/// <param name="has_messages">Does this frame draw the message list?</param>
+static void Fill_Map_Layer_Key(Rect const & dest, bool has_messages)
 {
+	// The rectangle the last fill left the messages in, whose rows are not listed as written since.
+	static Rect left_before;
 	bool const listed = Take_Composite_Rows(&_SinceKeyFill, &_SinceCopy);
-	if (!_SinceKeyFill.Known || dest != _KeyFillRect) {
-		CompositeSurface->Fill_Rect(dest, VIDEO_LAYER_KEY);
-	} else {
-		_SinceKeyFill.For_Each_Rect(dest, [](Rect const & rect) {
+	Rect const left = Held_Messages_Keep(*CompositeSurface, dest, has_messages);
+	auto const fill = [&](Rect const & rect) {
+		Rect const hole = Intersect(rect, left);
+		if (!hole.Is_Valid()) {
 			CompositeSurface->Fill_Rect(rect, VIDEO_LAYER_KEY);
-		});
-		Emissive_After_Fill(*CompositeSurface, Intersect(dest, CompositeSurface->Get_Rect()));
+			return;
+		}
+		int const right = hole.X + hole.Width;
+		int const bottom = hole.Y + hole.Height;
+		CompositeSurface->Fill_Rect(Rect(rect.X, rect.Y, rect.Width, hole.Y - rect.Y), VIDEO_LAYER_KEY);
+		CompositeSurface->Fill_Rect(Rect(rect.X, hole.Y, hole.X - rect.X, hole.Height), VIDEO_LAYER_KEY);
+		CompositeSurface->Fill_Rect(Rect(right, hole.Y, rect.X + rect.Width - right, hole.Height), VIDEO_LAYER_KEY);
+		CompositeSurface->Fill_Rect(Rect(rect.X, bottom, rect.Width, rect.Y + rect.Height - bottom), VIDEO_LAYER_KEY);
+	};
+	if (!_SinceKeyFill.Known || dest != _KeyFillRect) {
+		fill(dest);
+	} else {
+		_SinceKeyFill.For_Each_Rect(dest, fill);
+		if (left_before.Is_Valid() && left_before != left) {
+			fill(Intersect(left_before, dest));
+		}
 	}
+	Emissive_After_Fill(*CompositeSurface, Intersect(dest, CompositeSurface->Get_Rect()));
+	left_before = left;
 	_KeyFillRect = dest;
 	// The rows just filled go to the copy only; counting them for the next fill would refill them every frame.
 	Take_Composite_Rows(NULL, &_SinceCopy);
@@ -870,9 +891,12 @@ void GScreenClass::Render(void)
 	Video_Draw_Probe_Target(NULL);
 	Video_Note_Draw_Digest(*CompositeSurface, zoomed ? Shown_Map_Rect() : TacticalRect);
 	use_map_surfaces(false);
+	bool const draws_messages = hud && !complete && !UIHud.Replaces("messages");
+	Rect keyed;
 	if (gpu_drawn) {
 		Rect const dest = zoomed ? ScreenTacticalRect : TacticalRect;
-		Fill_Map_Layer_Key(dest);
+		Fill_Map_Layer_Key(dest, draws_messages);
+		keyed = dest;
 		Video_Set_Gpu_Map_Layer(gpu_area, zoomed ? Shown_Map_Rect() : gpu_area, dest);
 		// The new map pass is shown at the next present even when nothing in the frame changed.
 		Video_Mark_Dirty();
@@ -922,7 +946,7 @@ void GScreenClass::Render(void)
 			Super_Bar_Draw(*LogicalSurface);
 			Sidebar_Counters_Draw_Panel(*LogicalSurface);
 			if (!UIHud.Replaces("messages")) {
-				Session.Messages.Draw();
+				Held_Messages_Draw(*LogicalSurface, keyed);
 			}
 			Super_Bar_Draw_Hover(*LogicalSurface);
 			if (!UIHud.Replaces("timers")) {

@@ -162,6 +162,13 @@ class MessageListClass {
 		char * Get_Overflow_Buf (void) {return(OverflowBuf);}
 		void Clear_Overflow_Buf (void) {OverflowBuf[0] = 0;}
 		int Is_Edit(void) {return(IsEdit);}
+
+		// Everything the picture of the list depends on as one string, or an empty one while a line is being typed,
+		// there is no message or the picture is not plain lines of text.
+		std::string Picture_Key(void);
+
+		// The rectangle the plain lines of the list print in, with a small margin for the shadow.
+		Rect Picture_Area(void) const;
 		void Set_Edit_Color(int color);
 
 		//.....................................................................

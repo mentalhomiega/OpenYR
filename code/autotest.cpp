@@ -29,6 +29,7 @@
 #include "chat.h"
 #include "combat.h"
 #include "ebolt.h"
+#include "heldmessages.h"
 #include "keptground.h"
 #include "laser.h"
 #include "lobbycolor.h"
@@ -4136,6 +4137,14 @@ static void Exactvoxels_Step(StepType const &)
 {
 	ExactVoxelStats const stats = Exact_Voxel_Stats();
 	DebugString("AUTOTEST   exactvoxels kept %s used %s differences %d\n", stats.Kept > 0 ? "yes" : "no", stats.Hits > 0 ? "yes" : "no", stats.Differences);
+}
+
+
+// heldmessages: whether the message list has been left in place, and how many heldmessagescheck comparisons failed.
+static void Heldmessages_Step(StepType const &)
+{
+	HeldMessagesStats const stats = Held_Messages_Stats();
+	DebugString("AUTOTEST   heldmessages used %s differences %d\n", stats.Uses > 0 ? "yes" : "no", stats.Differences);
 }
 
 
@@ -12800,6 +12809,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"uploadcheck", [](StepType const & step) {GpuMap_Set_Upload_Check(step.Argument_Int() != 0);}},
 		{"exactvoxelcheck", [](StepType const & step) {Exact_Voxel_Check_Set(step.Argument_Int() != 0);}},
 		{"exactvoxels", Exactvoxels_Step},
+		{"heldmessagescheck", [](StepType const & step) {Held_Messages_Check_Set(step.Argument_Int() != 0);}},
+		{"heldmessages", Heldmessages_Step},
 		{"keptgroundcheck", [](StepType const & step) {Kept_Ground_Check_Set(step.Argument_Int() != 0);}},
 		{"keptground", Keptground_Step},
 		{"maskcheck", [](StepType const & step) {GpuDraw_Set_Mask_Check(step.Argument_Int() != 0);}},

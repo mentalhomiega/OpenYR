@@ -55,19 +55,24 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_timer.h"
+#include "_uicontrol.h"
 #include "_xmouse.h"
+#include "convert.h"
 #include "dbgprint.h"
 #include "dialog.h"
 #include "font.h"
+#include "goptions.h"
 #include "hud.h"
 #include "hudlayout.h"
 #include "keyboard.h"
+#include "lightcon.h"
 #include "msgwrap.h"
 #include "rules.h"
 #include "scheme.h"
 #include "superbar.h"
 #include "surface.h"
 #include "txtlabel.h"
+#include "uicontrol.h"
 #include "ui/hud/uihud.h"
 #include "utf8.h"
 #include "vector.h"
@@ -75,6 +80,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -1421,6 +1428,50 @@ void MessageListClass::Draw(void)
 	}
 
 }	// end of Draw
+
+
+std::string MessageListClass::Picture_Key(void)
+{
+	if (IsEdit || MessageList == NULL) {
+		return(std::string());
+	}
+	Place_Labels();
+	std::string key;
+	auto const add = [&](int value) {key.append((char const *)&value, sizeof(value));};
+	add(Options.TextBackgroundColor);
+	for (GadgetClass const * gadg = MessageList; gadg != NULL; gadg = (GadgetClass const *)gadg->Get_Next()) {
+		TextLabelClass const & label = *(TextLabelClass const *)gadg;
+		if ((label.Style & (TPF_CENTER|TPF_RIGHT)) != 0 || strpbrk(label.Text, "\t\r\n") != NULL) {
+			return(std::string());
+		}
+		ColorScheme const * const scheme = Text_Scheme(ColorSchemes[label.Color]);
+		std::optional<RGBClass> const color = UIControls.DialogColors.Print_Color_For(UI_CONTROL_LABEL, label.Is_Disabled());
+		add(label.X);
+		add(label.Y);
+		add(label.PixWidth);
+		add(label.Style);
+		add(scheme->Converter->Convert_Pixel(scheme->Color));
+		add(scheme->Converter->Convert_Pixel(scheme->Bright));
+		add(color ? color->Get_Red() << 16 | color->Get_Green() << 8 | color->Get_Blue() : -1);
+		// The text's end mark parts it from the next label.
+		key.append(label.Text, strlen(label.Text) + 1);
+	}
+	return(key);
+}
+
+
+Rect MessageListClass::Picture_Area(void) const
+{
+	int const margin = 2;
+	Rect area;
+	for (GadgetClass const * gadg = MessageList; gadg != NULL; gadg = (GadgetClass const *)gadg->Get_Next()) {
+		TextLabelClass const & label = *(TextLabelClass const *)gadg;
+		FontClass const * const font = Font_From_TPF(label.Style);
+		int const width = std::min(font->String_Pixel_Width(label.Text), label.PixWidth);
+		area = Union(area, Rect(label.X, label.Y, width + margin, font->Get_Height() + margin));
+	}
+	return(area);
+}
 
 
 /***************************************************************************
