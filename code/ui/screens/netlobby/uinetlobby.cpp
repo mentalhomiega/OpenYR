@@ -445,6 +445,9 @@ void UINetLobbyPresenterClass::Show_Room(void)
 	Room.Waiting = State.SeatFree;
 	Room.CanAdd = State.Host && State.CanAddComputer;
 	Mark_Picked();
+	// The people stand above the computer players, so one who joins or leaves moves the row the window was opened from.
+	auto const opened = std::find_if(Room.Rows.begin(), Room.Rows.end(), [this](UIRoomRow const & row) { return(row.Computer && row.Key == Room.Computer.Key); });
+	Room.Computer.Row = opened != Room.Rows.end() ? static_cast<int>(opened - Room.Rows.begin()) : -1;
 	int const seat = Seat_Of(Room.Computer.Row);
 	if (seat >= 0) {
 		UI_Room_Settle_Window(Room, State.Computers[seat].AI, State.Computers[seat].Seat.Level);
