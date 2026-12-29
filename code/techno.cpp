@@ -7612,12 +7612,15 @@ bool TechnoClass::Is_Weapon_Equipped(void) const
 /// <summary>
 /// Reports whether a selection box should treat this object as a fighter.
 /// An object is one when it has a weapon and is not an ore or vein harvester or an engineer; a
-/// harvester that carries a gun is still a miner to the player. Gamemd has no such test: this is
+/// harvester that carries a gun is still a miner to the player. A vehicle whose weapon comes with
+/// the structure it deploys into is a fighter too. Gamemd has no such test: this is
 /// OpenYR's own rule for the CombatSelectionFirst option.
 /// </summary>
 bool TechnoClass::Is_Combat_Unit(void) const
 {
-	if (!Is_Weapon_Equipped()) {
+	BuildingTypeClass const * const deployed = Is_Foot() ? TClass->DeploysInto : NULL;
+	bool const is_armed_deployed = deployed != NULL && !deployed->IsConstructionYard && deployed->Get_Weapon(0)->Weapon != NULL;
+	if (!Is_Weapon_Equipped() && !is_armed_deployed) {
 		return(false);
 	}
 	if (RTTI == RTTI_UNIT) {
