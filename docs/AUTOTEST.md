@@ -816,6 +816,8 @@ A Red Alert 2 campaign mission does open the briefing page, after the loading sc
 
 `ui waitfor <id> [seconds]` waits until a visible screen holds an element with that id, for 20 seconds unless it is given another number, and logs `UISCRIPT waitfor <id>: found` or `not found after N seconds`. Use it, or `ui briefing`, in place of a fixed `ui wait` in front of a click on a screen that opens by itself. `ui waitbutton <label> [seconds]` does the same for a visible button, found by its label (or `#3`, as `ui press` finds it), for a menu whose buttons have no id. `ui waittext <text> [seconds]` waits for text on the screen, found as `ui choose` finds it, such as a game in the LAN list or a player in the room.
 
+`ui waitgame <frame> [seconds]` waits until the match has reached that frame, for 120 seconds unless it is given another number. A match already past the frame when the step begins does not count, so after a click that starts or restarts a mission the step waits for the new one. `ui wait <milliseconds>` also waits until the interface has been drawn once for every 50 milliseconds, so a slow machine gets as far in it as a fast one.
+
 `ui measure <name> <x> <y> <w> <h>` logs the same `AUTOTEST windowdark` line as the game script's step of that name, for the window as it shows with a menu open. With `maskprobe 2` the window shows the emissive mask, so the line tells whether a menu zeroes the mask under it (`tests/autotest/hdr-mask-menu.txt`).
 
 `tests/campaign/win-<mission>.txt` holds one script for each of the fourteen missions. Each forces what the map's triggers wait for, with `killhouse`, `killtag`, `own` and
