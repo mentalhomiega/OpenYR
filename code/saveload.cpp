@@ -1208,8 +1208,8 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 	DumpRecords = &records;
 	QuietSnapshot = quiet;
 	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
-	stream.Begin_Block(0);
 	stream.Set_Trace(trace);
+	stream.Begin_Block(0);
 	stream.Set_Steady(true);
 	bool const result = Put_All(stream, 0);
 	QuietSnapshot = false;
