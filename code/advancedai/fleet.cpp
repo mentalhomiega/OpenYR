@@ -425,8 +425,10 @@ bool FleetClass::Meet_Raiders(HouseClass const & house, KnowledgeClass const & k
 /// <summary>
 /// Sends the ships at home out once they are worth it and the odds are good. The longer they wait, the less will do.
 /// </summary>
-void FleetClass::Gather(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType const & ships)
+void FleetClass::Gather(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType ships)
 {
+	// One that turned back comes home first; it would meet the same enemies again where it is.
+	std::erase_if(ships, [&](FootClass const * ship) { return(Cells_Between(ship->Get_Cell(), Anchorage) > 2 * TOGETHER); });
 	int const worth = Worth_Of(ships);
 	int const rounds = (Frame - LastAttackFrame) / PATIENCE_FRAMES;
 	if (ships.empty() || worth < (rounds > 1 ? LEAST_FLEET / 2 : LEAST_FLEET) || (Need == NeedType::ANSWER && worth < LEAST_FLEET)) {

@@ -162,7 +162,7 @@ When neither a known enemy structure nor another starting place of the map can b
 
 A naval yard works beside the war factories. Ships are rated like all other units, and those with a reach of 12 cells or more count twice on an island. Ships that launch aircraft or missiles are rated by what these do. A ship that [`LandTargeting`](/keys/landtargeting/) keeps from firing at land is not rated against what stands there.
 
-The ships wait off the naval yard and meet enemies that come within 26 cells of it or of the base. From 3,500 credits on they set out together when their odds are 130 or better, against what enough of them can hit from the water, and otherwise to look for the enemy. Each 3 minutes of waiting lower the odds they want by 15, down to 70. At odds below 50 they turn back. Structures they could not harm for 70 seconds are left alone for 6 minutes.
+The ships wait off the naval yard and meet enemies that come within 26 cells of it or of the base. From 3,500 credits on they set out together when their odds are 130 or better, against what enough of them can hit from the water, and otherwise to look for the enemy. Each 3 minutes of waiting lower the odds they want by 15, down to 70. At odds below 50 they turn back, and set out again only from home. Structures they could not harm for 70 seconds are left alone for 6 minutes.
 
 Where the enemies can be reached by land, the house builds a naval yard only once it has seen armed enemy ships within 40 cells of its base, and then only as many ships as it takes to stay half as strong again as those it has seen.
 

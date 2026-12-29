@@ -89,7 +89,7 @@ class FleetClass
 
 		ShipsType Ships(HouseClass const & house) const;
 		bool Meet_Raiders(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType const & ships, int & orders) const;
-		void Gather(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType const & ships);
+		void Gather(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType ships);
 		void Lead(HouseClass const & house, KnowledgeClass const & knowledge, ShipsType const & members, int & orders);
 		// Whether there was a target; the ships that can hit it from the water are the ones to go.
 		bool Find_Target(KnowledgeClass const & knowledge, ShipsType const & ships, Cell const & from, Cell & target) const;
