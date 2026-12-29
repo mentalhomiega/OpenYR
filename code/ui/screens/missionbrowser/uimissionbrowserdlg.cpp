@@ -38,12 +38,15 @@
 #include "ui/uimissionprogress.h"
 #include "ui/uiview.h"
 #include "winstub.h"
+#include "xstraw.h"
 
 #include <algorithm>
 #include <cstring>
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
+#include <vector>
 
 
 namespace
@@ -122,6 +125,35 @@ UIBrowserGroupType Group_Of(CampaignClass const & campaign)
 
 
 /// <summary>
+/// Copies the lines of a map's [Basic] and [#include] sections out of its text. A mission map runs to a million characters, nearly
+/// all of them objects and terrain that the browser does not show.
+/// </summary>
+std::string Basic_Lines(std::string_view text)
+{
+	std::string lines;
+	bool wanted = false;
+	while (!text.empty()) {
+		std::size_t const end = std::min(text.find('\n'), text.size() - 1) + 1;
+		std::string_view const line = text.substr(0, end);
+		text.remove_prefix(end);
+
+		std::size_t const start = line.find_first_not_of(" \t");
+		if (start != std::string_view::npos && line[start] == '[') {
+			std::size_t const close = line.find(']', start);
+			if (close != std::string_view::npos) {
+				std::string_view const name = line.substr(start + 1, close - start - 1);
+				wanted = Equals_No_Case(name, "Basic") || Equals_No_Case(name, "#include");
+			}
+		}
+		if (wanted) {
+			lines.append(line);
+		}
+	}
+	return(lines);
+}
+
+
+/// <summary>
 /// Reads the map's [Basic] section, which names the map and says whether it ends the game. A map that cannot be read gives
 /// an empty name and no ending.
 /// </summary>
@@ -130,11 +162,14 @@ void Read_Map_Basic(char const * map, std::string & name, bool & ending)
 	name.clear();
 	ending = false;
 	CCFileClass file(map);
-	if (!file.Is_Available()) {
+	std::vector<unsigned char> bytes;
+	if (!Read_File_Bytes(file, bytes)) {
 		return;
 	}
+	std::string const lines = Basic_Lines(std::string_view((char const *)bytes.data(), bytes.size()));
+	BufferStraw straw(lines.data(), (int)lines.size());
 	CCINIClass ini;
-	ini.Load(file, false);
+	ini.Load(straw, false, false, map);
 	name = ini.Get_String("Basic", "Name");
 	ending = ini.Get_Bool("Basic", "EndOfGame", false);
 }
