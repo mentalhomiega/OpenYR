@@ -2303,6 +2303,7 @@ void BulletClass::Split(void)
 			const BulletTypeClass * btype = weapon->Bullet;
 			BulletClass * bullet = Create_Bullet(btype, target, Payback, Bomblet_Damage(Class, weapon, Payback), weapon->WarheadPtr, weapon->MaxSpeed, weapon->IsBright);
 			if (bullet != NULL) {
+				bullet->Weapon = weapon;
 				TVelocity3D<double> velocity = Random_Bomblet_Velocity(weapon);
 				bullet->Unlimbo(Bomblet_Source(Class, PositionCoord, target), velocity);
 			}
