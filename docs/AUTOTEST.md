@@ -224,6 +224,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `cameopcx <TypeID>` | writes the PCX cameo name the sidebar draws for the type, and whether its alternate cameo is showing |
 | `wrench <TypeID> <House>` | writes each structure of that type, whoever owns it, with its owner, whether it is repairing, and whether the named house sees its repair wrench when the cell is not shrouded (`EnemyWrench`) |
 | `radial <TypeID>` | writes each structure of that type with its owner and whether the player sees its radial indicator (`BuildingClass::Is_Radial_Indicator_Shown`) and the ring's radius in cells |
+| `radialtype <TypeID>` | writes the radius in cells of the ring shown while a structure of that type is placed |
 | `canmove <TypeID>` | writes whether each of the player's objects of that type on the map takes a move order from the player (`TechnoClass::Can_Player_Move`); for a structure, whether it can undeploy |
 | `attackvoice <TypeID> x y` | writes the weapon-specific reply each of the player's objects of that type gives to an order to attack what stands on the cell (`VoiceIFVRepair`, the weapon attack voices), or `none` when its `VoiceAttack` answers |
 | `exp <TypeID>` | writes the experience of the player's objects of that type |

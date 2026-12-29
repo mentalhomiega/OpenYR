@@ -13538,10 +13538,7 @@ void BuildingClass::Plot_On_Radar(void) const
 /// <returns>Returns with the radius in cells, or 0 for no ring.</returns>
 double BuildingClass::Radial_Indicator_Radius(void) const
 {
-	if (Class->RadialIndicatorRadius > 0.0) {
-		return(Class->RadialIndicatorRadius);
-	}
-	if (Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
+	if (Class->RadialIndicatorRadius == 0.0 && Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
 		return(Class->SuperGapRadiusInCells);
 	}
 	return(Class->Radial_Indicator_Range());

@@ -691,7 +691,9 @@ class TechnoTypeClass : public ObjectTypeClass
 		bool IsDigInSoundSet;
 		bool IsDigOutSoundSet;
 
-		// The radius in cells of the ring drawn around this object while it is selected, or 0 for none (Ares RadialIndicatorRadius).
+		// The radius in cells of the ring drawn around this object while it is selected or placed (Ares RadialIndicatorRadius):
+		// 0 while the key is not set, and RADIAL_INDICATOR_NONE where it asks for no ring.
+		static constexpr double RADIAL_INDICATOR_NONE = -1.0;
 		double RadialIndicatorRadius;
 
 		// The vehicle type this object is drawn as while it is on water, or NULL (Ares WaterImage).

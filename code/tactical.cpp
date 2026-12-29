@@ -2010,7 +2010,7 @@ void Tactical::Draw_Placement_Range(void)
 	}
 
 	BuildingTypeClass const * type = (BuildingTypeClass const *)Map.PendingObject;
-	int range = type->Radial_Indicator_Range();
+	double const range = type->Radial_Indicator_Range();
 	if (range < 1) {
 		return;
 	}

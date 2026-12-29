@@ -2921,11 +2921,14 @@ Dir256 BuildingTypeClass::Deploy_Facing(void) const
 /// A psychic detector uses its detection radius, a gap generator its uncharged gap radius,
 /// a cloak generator its cloak radius, and a sensor array the SensorsSight it senses over, as in Ares
 /// (gamemd rings a sensor array with its cloak radius). Any other type uses the range of its
-/// primary weapon, rounded down to whole cells.
+/// primary weapon, rounded down to whole cells. RadialIndicatorRadius (Ares) overrides them all.
 /// </summary>
 /// <returns>Returns with the radius in cells, or 0 when this type shows no ring.</returns>
-int BuildingTypeClass::Radial_Indicator_Range(void) const
+double BuildingTypeClass::Radial_Indicator_Range(void) const
 {
+	if (RadialIndicatorRadius != 0.0) {
+		return(std::max(RadialIndicatorRadius, 0.0));
+	}
 	if (PsychicDetectionRadius > 0) {
 		return(PsychicDetectionRadius);
 	}

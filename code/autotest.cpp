@@ -12222,6 +12222,17 @@ static void Radial_Step(StepType const & step)
 }
 
 
+// radialtype <TypeID>: writes the radius of the ring shown while a structure of that type is placed.
+static void Radial_Type_Step(StepType const & step)
+{
+	StructType const index = BuildingTypeClass::From_Name(step.Argument.c_str());
+	if (index != STRUCT_NONE) {
+		BuildingTypeClass const * type = BuildingTypes[index];
+		DebugString("AUTOTEST   radialtype %s cells %.1f\n", type->Name(), type->Radial_Indicator_Range());
+	}
+}
+
+
 static void Exp_Step(StepType const & step)
 {
 	for (int index = 0; index < Technos.Count(); index++) {
@@ -12450,6 +12461,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
 		{"radial", Radial_Step},
+		{"radialtype", Radial_Type_Step},
 		{"canmove", Canmove_Step},
 		{"attackvoice", Attackvoice_Step},
 		{"exp", Exp_Step},

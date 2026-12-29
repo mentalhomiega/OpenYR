@@ -1386,7 +1386,7 @@ class BuildingTypeClass : public TechnoTypeClass
 		Dir256 Deploy_Facing(void) const;
 
 		// Radius in cells of this type's range ring while placed or nearby; 0 when it has none (BuildingClass::GetRadialIndicatorRange, 0x4566B0).
-		int Radial_Indicator_Range(void) const;
+		double Radial_Indicator_Range(void) const;
 
 	public:
 
