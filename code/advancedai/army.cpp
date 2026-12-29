@@ -1795,7 +1795,9 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 	}
 
 	if (structures.empty() && enemy == Cell(0, 0)) {
-		if (Cells_Between(middle, squad.Target) > CLOSE && Frame - squad.StageFrame < 40 * TICKS_PER_SECOND) {
+		// A group that finds nothing looks around for a moment, or it would change its mind each second.
+		int const look_frames = (Cells_Between(middle, squad.Target) > CLOSE ? 40 : 6) * TICKS_PER_SECOND;
+		if (Frame - squad.StageFrame < look_frames) {
 			for (FootClass * soldier : members) {
 				Go(*soldier, squad.Target, true);
 			}
