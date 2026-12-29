@@ -178,12 +178,19 @@ static ForceList Force_Of(std::vector<FootClass *> const & soldiers)
 }
 
 
+// Whether an enemy can hurt an attack. Flyers only have to fear guns against aircraft.
+static bool Is_Dangerous(SightingType const & sighting, bool is_flying)
+{
+	return(is_flying ? AdvancedAIRoles::Has_Role(*sighting.Type, RoleType::ANTI_AIR) : sighting.Is_Armed());
+}
+
+
 // The enemies known around a place that can fight, by how sure it is that they are still there.
-static ForceList Enemies_Around(KnowledgeClass const & knowledge, Cell const & cell, int radius)
+static ForceList Enemies_Around(KnowledgeClass const & knowledge, Cell const & cell, int radius, bool is_flying)
 {
 	ForceList force;
 	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.IsPlaceKnown && sighting.Is_Armed() && Cells_Between(sighting.Place, cell) <= radius) {
+		if (sighting.IsPlaceKnown && Is_Dangerous(sighting, is_flying) && Cells_Between(sighting.Place, cell) <= radius) {
 			Add_Force(force, *sighting.Type, sighting.Health * sighting.Confidence() / 100, sighting.Mode());
 		}
 	}
@@ -435,7 +442,7 @@ void ArmyClass::Survey(HouseClass const & house, KnowledgeClass const & knowledg
 {
 	Routes.Survey(from);
 	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.IsPlaceKnown && sighting.Is_Armed() && !Is_Near_Base(house, sighting.Place, 0) && (!is_flying || AdvancedAIRoles::Has_Role(*sighting.Type, RoleType::ANTI_AIR))) {
+		if (sighting.IsPlaceKnown && Is_Dangerous(sighting, is_flying) && !Is_Near_Base(house, sighting.Place, 0)) {
 			Routes.Add_Danger(sighting.Place, sighting.Worth());
 		}
 	}
@@ -673,16 +680,16 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 }
 
 
-// Leaves the soldiers nearest to a threat who are sure to beat it, and returns the others.
-static std::vector<FootClass *> Split_Off_Unneeded(std::vector<FootClass *> & soldiers, ForceList const & threat, Cell const & place)
+// Leaves the soldiers nearest to a threat who beat it at the given odds, and returns the others.
+static std::vector<FootClass *> Split_Off_Unneeded(std::vector<FootClass *> & soldiers, ForceList const & threat, Cell const & place, int odds)
 {
 	std::stable_sort(soldiers.begin(), soldiers.end(), [&](FootClass const * left, FootClass const * right) {
 		return(Cells_Between(left->Get_Cell(), place) < Cells_Between(right->Get_Cell(), place));
 	});
 	std::vector<FootClass *> unneeded;
-	for (std::size_t count = 8; count < soldiers.size(); count *= 2) {
+	for (std::size_t count = 8; count < soldiers.size(); count += count / 2) {
 		std::vector<FootClass *> const nearest(soldiers.begin(), soldiers.begin() + count);
-		if (AdvancedAIRoles::Odds(Force_Of(nearest), threat) >= CERTAIN_ODDS) {
+		if (AdvancedAIRoles::Odds(Force_Of(nearest), threat) >= odds) {
 			unneeded.assign(soldiers.begin() + count, soldiers.end());
 			soldiers = nearest;
 			break;
@@ -698,6 +705,53 @@ static bool Is_Without_Future(HouseClass const & house)
 	UnitTypeClass const * const base_unit = house.Country_Unit(Rule->BaseUnit);
 	return(house.ConYards.Count() == 0 && house.Count_Owned(house.UQuantity, Rule->BaseUnit) == 0 && (base_unit == NULL || !house.Can_Build_By_The_Rules(*base_unit)));
 }
+
+
+namespace {
+
+// The enemies near a base now.
+struct BaseThreatType {
+	ForceList Force;							// Those on the ground.
+	Cell Place = Cell(0, 0);					// The nearest of them, or 0,0.
+	Cell AirPlace = Cell(0, 0);					// The same for flyers.
+	int Nearest = INT_MAX;						// How far they are from the middle of the base, in cells.
+	int NearestAir = INT_MAX;
+	HouseClass const * Raider = NULL;			// Whose the nearest on the ground is.
+	bool HasIntruders = false;
+};
+
+
+BaseThreatType Threat_To(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	BaseThreatType threat;
+	Cell const center = house.Base.PlacementCenter;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (sighting.Is_Building() || !sighting.IsPlaceKnown || Frame - sighting.SeenFrame > 6 * TICKS_PER_SECOND) {
+			continue;
+		}
+		threat.HasIntruders |= sighting.Is_Intruder() && Is_Near_Base(house, sighting.Place, INTRUDER_MARGIN);
+		if (!Is_Near_Base(house, sighting.Place, BASE_MARGIN) || !sighting.Is_Armed() || (sighting.Is_Intruder() && !AdvancedAIRoles::Is_Fighter(*sighting.Type))) {
+			continue;
+		}
+		int const distance = Cells_Between(sighting.Place, center);
+		if (sighting.Type->Is_Flyer()) {
+			if (distance < threat.NearestAir) {
+				threat.NearestAir = distance;
+				threat.AirPlace = sighting.Place;
+			}
+			continue;
+		}
+		Add_Force(threat.Force, *sighting.Type, sighting.Health, sighting.Mode());
+		if (distance < threat.Nearest) {
+			threat.Nearest = distance;
+			threat.Place = sighting.Place;
+			threat.Raider = sighting.Owner;
+		}
+	}
+	return(threat);
+}
+
+} // namespace
 
 
 /// <summary>
@@ -717,35 +771,10 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		return;
 	}
 
-	ForceList threat;
-	bool has_intruders = false;
-	Cell place(0, 0);
-	Cell air_place(0, 0);
-	int nearest = INT_MAX;
-	int nearest_air = INT_MAX;
-	Cell const center = house.Base.PlacementCenter;
-	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.Is_Building() || !sighting.IsPlaceKnown || Frame - sighting.SeenFrame > 6 * TICKS_PER_SECOND) {
-			continue;
-		}
-		has_intruders |= sighting.Is_Intruder() && Is_Near_Base(house, sighting.Place, INTRUDER_MARGIN);
-		if (!Is_Near_Base(house, sighting.Place, BASE_MARGIN) || !sighting.Is_Armed() || (sighting.Is_Intruder() && !AdvancedAIRoles::Is_Fighter(*sighting.Type))) {
-			continue;
-		}
-		int const distance = Cells_Between(sighting.Place, center);
-		if (sighting.Type->Is_Flyer()) {
-			if (distance < nearest_air) {
-				nearest_air = distance;
-				air_place = sighting.Place;
-			}
-			continue;
-		}
-		Add_Force(threat, *sighting.Type, sighting.Health, sighting.Mode());
-		if (distance < nearest) {
-			nearest = distance;
-			place = sighting.Place;
-		}
-	}
+	BaseThreatType const present = Threat_To(house, knowledge);
+	ForceList const & threat = present.Force;
+	Cell const place = present.Place;
+	Cell const air_place = present.AirPlace;
 
 	Mend(house);
 	Stances.Look(house, knowledge);
@@ -753,8 +782,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	SoldiersType const garrison = Soldiers_Of(house, Garrison);
 	Garrison = IDs_Of(garrison);
 	Post_Garrison(reserve, Worth_Of(garrison));
-	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || has_intruders;
-	IsPressed = false;
+	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || present.HasIntruders;
 	if (!is_threatened) {
 		ThreatFrame = -1;
 	} else if (ThreatFrame < 0) {
@@ -770,7 +798,6 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 				from_air ? " against aircraft" : place == Cell(0, 0) ? " against intruders" : "", (int)(reserve.size() + garrison.size()), odds, Frame);
 			LastAlarmFrame = Frame;
 		}
-		IsPressed = odds < CERTAIN_ODDS;
 		if (odds < 110 && !Is_Without_Future(house)) {
 			// A few enemies are no reason to call a whole army back.
 			int const threat_worth = Worth_Of(threat);
@@ -799,7 +826,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 		Stand_Guard(house, posted);
 		// The nearest who are enough for it go, and the others stay ready.
 		int const strength = static_cast<int>(reserve.size());
-		SoldiersType const idle = place != Cell(0, 0) ? Split_Off_Unneeded(reserve, threat, place) : SoldiersType();
+		SoldiersType const idle = place != Cell(0, 0) ? Split_Off_Unneeded(reserve, threat, place, CERTAIN_ODDS) : SoldiersType();
 		Stand_By(house, idle, strength);
 		for (FootClass * soldier : reserve) {
 			if (Holds_Dug_In(house, *soldier)) {
@@ -807,7 +834,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 			}
 			bool const against_air = air_place != Cell(0, 0) && AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::ANTI_AIR);
 			if (place != Cell(0, 0)) {
-				Go(*soldier, against_air && nearest_air < nearest ? air_place : stand, true);
+				Go(*soldier, against_air && present.NearestAir < present.Nearest ? air_place : stand, true);
 			} else if (against_air) {
 				Go(*soldier, air_place, true);
 			}
@@ -1013,7 +1040,7 @@ static int Kind_Value(AttackPlanType::TargetType target, SightingType const & si
 /// Picks the known enemy object that fits the plan best: the right kind, near by, and not too well guarded.
 /// </summary>
 /// <returns>bool; Was there one the army can reach?</returns>
-bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, Cell const & elsewhere) const
+bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, WishType const & wish) const
 {
 	int const own_worth = Worth_Of(soldiers);
 	int const reach = Longest_Reach(soldiers);
@@ -1025,10 +1052,14 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 		if (!has_structures && !plan.Is_Raid() && sighting.IsPlaceKnown && Frame - sighting.SeenFrame < 20 * TICKS_PER_SECOND) {
 			kind = std::max(kind, 1);
 		}
+		// Those at its own base are up to the defense.
+		if (!sighting.Is_Building() && Is_Near_Base(house, sighting.Place, BASE_MARGIN)) {
+			kind = 0;
+		}
 		if (kind == 0 || (sighting.Is_Building() && static_cast<BuildingTypeClass const *>(sighting.Type)->IsWall)) {
 			continue;
 		}
-		if (elsewhere != Cell(0, 0) && Cells_Between(elsewhere, sighting.Place) <= BATTLE) {
+		if (wish.Elsewhere != Cell(0, 0) && Cells_Between(wish.Elsewhere, sighting.Place) <= BATTLE) {
 			continue;
 		}
 		Cell const place = Routes.Reachable_Near(sighting.Place);
@@ -1037,18 +1068,31 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 		}
 		int guards = 0;
 		for (SightingType const & other : knowledge.Sightings()) {
-			if (other.IsPlaceKnown && other.Is_Armed() && Cells_Between(other.Place, sighting.Place) <= BATTLE && (!is_flying || AdvancedAIRoles::Has_Role(*other.Type, RoleType::ANTI_AIR))) {
+			if (other.IsPlaceKnown && Is_Dangerous(other, is_flying) && Cells_Between(other.Place, sighting.Place) <= BATTLE) {
 				guards += other.Worth();
 			}
 		}
 		int const distance = Cells_Between(sighting.Place, from) + 20;
-		long long const value = kind * 100000000LL / distance / (100 + guards * 100LL / std::max(1, own_worth));
+		// Who sent a raid has the fewer soldiers at home.
+		kind *= sighting.Owner == wish.Raider ? 3 : 2;
+		long long const value = kind * 100000000LL / distance / (100 + guards * (wish.IsSoft ? 1000LL : 100LL) / std::max(1, own_worth));
 		if (value > best) {
 			best = value;
 			target = sighting.Place;
 		}
 	}
 	return(best > 0);
+}
+
+
+// Logs why no attack sets out now, about twice a minute.
+static void Log_Wait(HouseClass const & house, AttackPlanType const & plan, char const * reason, int worth, int wanted, int odds, int needed)
+{
+	constexpr int EVERY = 10;
+	constexpr int DECISION_FRAMES = 16;
+	if (Frame / DECISION_FRAMES / AdvancedAISkillType::Of(house).Decision % EVERY == 0) {
+		AUTOTEST_LOG("aireason %s holds %s back: %s, worth %d of %d, odds %d of %d, frame %d\n", house.Class->Name(), plan.Name.c_str(), reason, worth, wanted, odds, needed, Frame);
+	}
 }
 
 
@@ -1093,10 +1137,12 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 			}
 		}
 		PlanFrame = Frame;
+		LastAttackFrame = LastAttackFrame < 0 ? Frame : LastAttackFrame;
 		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan()->Name.c_str(), Frame);
 	}
 	int const attacks = static_cast<int>(std::count_if(Squads.begin(), Squads.end(), [](SquadType const & squad) { return(!squad.IsLate); }));
-	if (attacks >= skill.Attacks || Frame < NextAttackFrame || IsPressed) {
+	if (attacks >= skill.Attacks || Frame < NextAttackFrame) {
+		Log_Wait(house, *Current_Plan(), attacks > 0 ? "enough attacks" : "the pause", 0, 0, 0, 0);
 		return;
 	}
 
@@ -1109,28 +1155,44 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		}
 		return(soldier->TClass->Is_Flyer());
 	});
-	if (!flyers.empty() && !Current_Plan()->Is_Raid() && Send_Attack(house, knowledge, flyers, true)) {
+	if (!flyers.empty() && !Current_Plan()->Is_Raid() && Send_Attack(house, knowledge, flyers, true, NULL)) {
 		return;
 	}
-	Send_Attack(house, knowledge, walkers, false);
+	// Those who beat the enemies at the base stay, and the others are free.
+	constexpr int ENOUGH_ODDS = 180;
+	BaseThreatType const threat = Threat_To(house, knowledge);
+	if (threat.Place != Cell(0, 0)) {
+		walkers = Split_Off_Unneeded(walkers, threat.Force, threat.Place, ENOUGH_ODDS);
+		if (walkers.empty()) {
+			Log_Wait(house, *Current_Plan(), "it defends", 0, 0, 0, 0);
+			return;
+		}
+	}
+	Send_Attack(house, knowledge, walkers, false, threat.Raider);
 }
 
 
 /// <summary>
 /// Sends out an attack by the current plan when the soldiers are up to it.
 /// </summary>
+/// <param name="raider">The house whose soldiers are at the base now, or NULL. The home guard has stayed behind then.</param>
 /// <returns>bool; Did it set out?</returns>
-bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying)
+bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying, HouseClass const * raider)
 {
 	int const seconds = Frame / TICKS_PER_SECOND;
 	bool const is_last_stand = Is_Without_Future(house);
 	AttackPlanType const & plan = *Current_Plan();
 	bool const is_patient = Frame - PlanFrame < plan.Patience * TICKS_PER_SECOND;
+	int const rounds = (Frame - LastAttackFrame) / std::max(1, plan.Patience * TICKS_PER_SECOND);
+	// An army that has waited this long takes what it is up to.
+	constexpr int MODEST_FRAMES = 3 * TICKS_PER_MINUTE;
+	constexpr int MODEST_WORTH = 3000;
+	bool const is_modest = Frame - LastAttackFrame >= MODEST_FRAMES;
 
 	SoldiersType force;
 	int const enemy_army = Known_Army_Worth(knowledge);
 	int const reserve_worth = Worth_Of(soldiers);
-	int const guard = is_last_stand || enemy_army == 0 ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
+	int const guard = is_last_stand || enemy_army == 0 || raider != NULL ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
 	int most = reserve_worth * (100 - guard) / 100;
 	if (plan.Is_Raid()) {
 		most = std::min({most, plan.MaxValue, reserve_worth / 2});
@@ -1148,7 +1210,9 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	// A house that cannot grow its army any more goes with what it has.
 	bool const is_poor = house.Available_Money() < POOR;
 	int const wanted = is_flying ? plan.MinValue / 3 : is_patient ? plan.MinValue : is_poor ? POOR : plan.MinValue / 2;
-	if (worth < wanted || force.empty()) {
+	bool const is_small = worth < wanted;
+	if ((is_small && (!is_modest || worth < MODEST_WORTH)) || force.empty()) {
+		Log_Wait(house, plan, is_flying ? "too few flyers" : "too few soldiers", worth, wanted, 0, reserve_worth);
 		if (!is_patient && !is_flying) {
 			// The army does not suit this plan, so another one gets its turn.
 			Plan = -1;
@@ -1158,8 +1222,8 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 
 	// While an attack is under way, the next one goes to its help rather than somewhere else.
 	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Rule->AttackPlans[squad.Plan].Is_Raid()); });
-	if (battle != Squads.end() && plan.Is_Raid()) {
-		Plan = is_patient ? Plan : -1;
+	if (battle != Squads.end() && (plan.Is_Raid() || is_small)) {
+		Plan = is_patient || is_flying ? Plan : -1;
 		return(false);
 	}
 
@@ -1169,18 +1233,22 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType joint = force;
 	// A house that is clearly ahead opens a second front instead.
 	bool const is_ahead = battle != Squads.end() && worth > enemy_army * 2 && worth >= plan.MinValue;
-	if (is_ahead && Find_Target(house, knowledge, plan, Rally, force, is_flying, target, battle->Target)) {
+	WishType wish;
+	wish.Raider = raider;
+	wish.IsSoft = is_small;
+	wish.Elsewhere = battle != Squads.end() ? battle->Target : Cell(0, 0);
+	if (is_ahead && Find_Target(house, knowledge, plan, Rally, force, is_flying, target, wish)) {
 		reason = "a second front";
 	} else if (battle != Squads.end()) {
 		target = battle->Target;
 		reason = "to help the attack";
 		SoldiersType const fighting = Soldiers_Of(house, battle->Members);
 		joint.insert(joint.end(), fighting.begin(), fighting.end());
-	} else if (!Find_Target(house, knowledge, plan, Rally, force, is_flying, target)) {
+	} else if (!Find_Target(house, knowledge, plan, Rally, force, is_flying, target, wish)) {
 		if (is_flying) {
 			return(false);
 		}
-		if (plan.Is_Raid()) {
+		if (plan.Is_Raid() || is_small) {
 			Plan = is_patient ? Plan : -1;
 			return(false);
 		}
@@ -1188,25 +1256,41 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 		reason = "to look for the enemy";
 	}
 	if (target == Cell(0, 0)) {
+		Log_Wait(house, plan, "no target", worth, wanted, 0, 0);
 		return(false);
 	}
 
 	// The army that is known but elsewhere may come to help in part.
-	int const rounds = (Frame - PlanFrame) / std::max(1, plan.Patience * TICKS_PER_SECOND);
 	int const surprise = AdvancedAIRules::Bold_Surprise(Surprise, rounds);
-	ForceList enemies = Enemies_Around(knowledge, target, BATTLE);
-	Scale(enemies, surprise);
-	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (!sighting.Is_Building() && sighting.Is_Armed() && (!sighting.IsPlaceKnown || Cells_Between(sighting.Place, target) > BATTLE)) {
-			Add_Force(enemies, *sighting.Type, sighting.Health * sighting.Confidence() / 300);
+	auto const odds_at = [&](Cell const & place) {
+		ForceList enemies = Enemies_Around(knowledge, place, BATTLE, is_flying);
+		Scale(enemies, surprise);
+		for (SightingType const & sighting : knowledge.Sightings()) {
+			if (!sighting.Is_Building() && Is_Dangerous(sighting, is_flying) && (!sighting.IsPlaceKnown || Cells_Between(sighting.Place, place) > BATTLE)) {
+				Add_Force(enemies, *sighting.Type, sighting.Health * sighting.Confidence() / 300);
+			}
+		}
+		return(AdvancedAIRoles::Odds(Force_Of(joint), enemies));
+	};
+	int odds = odds_at(target);
+	// Each further round of patience settles for a little less.
+	int const needed = is_last_stand ? LEAST_ODDS : rounds == 0 ? plan.Odds : std::max(std::min(plan.Odds, 110 - rounds * 10), LEAST_ODDS);
+	if (odds < needed && is_modest && !is_small && battle == Squads.end()) {
+		Cell place(0, 0);
+		wish.IsSoft = true;
+		if (Find_Target(house, knowledge, plan, Rally, force, is_flying, place, wish) && Cells_Between(place, target) > BATTLE) {
+			int const soft_odds = odds_at(place);
+			if (soft_odds > odds) {
+				odds = soft_odds;
+				target = place;
+				reason = "a softer target";
+			}
 		}
 	}
-	int const odds = AdvancedAIRoles::Odds(Force_Of(joint), enemies);
-	// Each further round of patience settles for a little less.
-	int const needed = is_last_stand ? LEAST_ODDS : is_patient ? plan.Odds : std::max(std::min(plan.Odds, 110 - rounds * 10), LEAST_ODDS);
 	if (odds < needed) {
-		// A raid stays small, so waiting does not improve its odds.
-		if (plan.Is_Raid() && !is_patient) {
+		Log_Wait(house, plan, is_flying ? "bad odds by air" : "bad odds", worth, enemy_army, odds, needed);
+		// A raid stays small, so waiting does not improve its odds. An army that is too small may suit another plan.
+		if ((plan.Is_Raid() || (is_small && !is_flying)) && !is_patient) {
 			Plan = -1;
 		}
 		return(false);
@@ -1233,6 +1317,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	Squads.push_back(squad);
 	NextAttackFrame = Frame + plan.Pause * TICKS_PER_SECOND;
 	if (!is_flying) {
+		LastAttackFrame = Frame;
 		Plan = -1;
 	}
 	return(true);
@@ -1295,7 +1380,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 			fighting.push_back(soldier);
 		}
 	}
-	ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE);
+	ForceList const enemies = Enemies_Around(knowledge, middle, BATTLE, squad.IsFlying);
 	int const odds = AdvancedAIRoles::Odds(Force_Of(fighting), enemies);
 	if (!enemies.empty() && Frame % (5 * TICKS_PER_SECOND) <= TICKS_PER_SECOND) {
 		AUTOTEST_LOG("aireason %s fights at %d,%d in stage %d with %d of %d soldiers, worth %d against %d: odds %d, frame %d\n", house.Class->Name(), middle.X, middle.Y, static_cast<int>(squad.Stage), (int)fighting.size(), (int)members.size(),
@@ -1510,7 +1595,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 				return;
 			}
 			// The last look before the assault: scouts and the march may have shown more than was known at the start.
-			ForceList enemies = Enemies_Around(knowledge, squad.Target, BATTLE);
+			ForceList enemies = Enemies_Around(knowledge, squad.Target, BATTLE, squad.IsFlying);
 			squad.ExpectedWorth = Worth_Of(enemies);
 			Scale(enemies, squad.Surprise);
 			int const odds = AdvancedAIRoles::Odds(Force_Of(members), enemies);
@@ -1630,12 +1715,12 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		Survey(house, knowledge, middle, squad.IsFlying);
 		Cell target(0, 0);
-		bool const is_known = Find_Target(house, knowledge, plan, middle, members, squad.IsFlying, target);
+		bool const is_known = Find_Target(house, knowledge, plan, middle, members, squad.IsFlying, target, WishType());
 		if (!is_known) {
 			target = Place_To_Search(house, knowledge, middle);
 		}
 		std::vector<Cell> const way = target != Cell(0, 0) ? Routes.Way_To(middle, target, worth) : std::vector<Cell>();
-		int const odds = AdvancedAIRoles::Odds(Force_Of(members), Enemies_Around(knowledge, target, BATTLE));
+		int const odds = AdvancedAIRoles::Odds(Force_Of(members), Enemies_Around(knowledge, target, BATTLE, squad.IsFlying));
 		if (way.empty() || odds < plan.Odds) {
 			Set_Stage(house, squad, StageType::WITHDRAW, "no target it is up to", odds);
 			return;

@@ -88,9 +88,9 @@ class ArmyClass
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
 			stream.Serialize(NextAttackFrame);
+			stream.Serialize(LastAttackFrame);
 			stream.Serialize(NextScoutFrame);
 			stream.Serialize(ThreatFrame);
-			stream.Serialize(IsPressed);
 			stream.Serialize(LastAlarmFrame);
 			stream.Serialize(Stances);
 			stream.Serialize(Surprise);
@@ -184,6 +184,13 @@ class ArmyClass
 
 		using SoldiersType = std::vector<FootClass *>;
 
+		// What else an attack looks for in its target.
+		struct WishType {
+			Cell Elsewhere = Cell(0, 0);			// A place to keep away from, or 0,0.
+			HouseClass const * Raider = nullptr;	// The enemy to answer first, or NULL.
+			bool IsSoft = false;					// Whether few guards count for more than anything else.
+		};
+
 		bool Can_Hit_From_Land(SightingType const & sighting, int reach) const;
 
 		SoldiersType Reserve(HouseClass const & house) const;
@@ -215,7 +222,7 @@ class ArmyClass
 		void Lead_Engineers(HouseClass const & house, KnowledgeClass const & knowledge, SquadType const & squad, SoldiersType const & engineers, Cell const & middle);
 		void March(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
 		void Assault(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad, SoldiersType const & members, Cell const & middle);
-		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, Cell const & elsewhere = Cell(0, 0)) const;
+		bool Find_Target(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const & plan, Cell const & from, SoldiersType const & soldiers, bool is_flying, Cell & target, WishType const & wish) const;
 		Cell Place_To_Search(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from) const;
 		Cell Fallback_Place(HouseClass const & house) const;
 		void Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying = false) const;
@@ -223,7 +230,7 @@ class ArmyClass
 		bool Bombard(HouseClass const & house, SoldiersType const & members, KnowledgeClass const & knowledge, Cell const & place);
 		// Sends damaged vehicles to the depot and forgets those that are well again.
 		void Mend(HouseClass const & house);
-		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying);
+		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying, HouseClass const * raider);
 
 		bool IsInCommand = false;
 		bool WantsReach = false;
@@ -240,9 +247,9 @@ class ArmyClass
 		int Plan = -1;
 		int PlanFrame = 0;
 		int NextAttackFrame = 0;
+		int LastAttackFrame = -1;		// When the last attack on the ground set out, at first when the first plan was picked.
 		int NextScoutFrame = 0;
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
-		bool IsPressed = false;			// Whether that threat takes more than a small part of the reserve.
 		int LastAlarmFrame = 0;
 		StancesClass Stances;
 		int Surprise = 150;				// The enemies its attacks meet against those that were known before, in percent.
