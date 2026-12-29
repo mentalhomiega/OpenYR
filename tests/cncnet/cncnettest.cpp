@@ -2181,8 +2181,9 @@ void Test_Wide_Room(void)
 	CnCNetRoomClass small = Full_Host(const_cast<std::vector<std::string> &>(few), true);
 	std::vector<CnCNetRoomSendType> sent = small.Take_Outgoing();
 	std::vector<CnCNetRoomSendType> roster = Last_Roster(sent, "OYRPLAYERS");
-	Check(roster.size() == 1 && roster[0].Text == CnCNetRoomClass::Encode_Players(small.Players()) && roster[0].QueueKey == std::string("oyrplayers:") + ROOM,
-		"wide room: eight players send one OYRPLAYERS line with its old queue key");
+	Check(roster.size() == 1 && roster[0].Text == CnCNetRoomClass::Encode_Players(small.Players()) && roster[0].QueueKey == std::string("oyrplayers:") + ROOM + ":0",
+		"wide room: eight players send one OYRPLAYERS line");
+	std::string const small_key = roster.empty() ? std::string() : roster[0].QueueKey;
 	Check(!Sent_Command(sent, "OYRPLAYERP") && !Sent_Command(sent, "OYRSTARTP"), "wide room: eight players send no pieces");
 	std::vector<CnCNetRoomPlayerType> two(2);
 	two[0].Name = "Host";
@@ -2228,6 +2229,9 @@ void Test_Wide_Room(void)
 	for (CnCNetRoomSendType const & piece : roster) {
 		within = within && CnCNet_Room_Line_Length(ROOM, piece.Command, piece.Text) <= CNCNET_ROOM_LINE_LIMIT;
 	}
+	// A list still waiting in the send queue is replaced by the line with the same key, so both forms have to share one. Without that,
+	// a room that shrinks from nine players to eight and then sends the old pieces last leaves its guests with nine.
+	Check(!roster.empty() && roster[0].QueueKey == small_key, "wide room: the single line and the first piece replace each other in the send queue");
 	Check(roster.size() >= 2 && within && !Sent_Command(host.Take_Outgoing(), "OYRPLAYERS"), "wide room: 16 long nicks split into several lines within the limit");
 
 	// A guest puts the roster together whatever order the pieces arrive in.
