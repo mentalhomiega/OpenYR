@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
@@ -41,6 +42,21 @@ std::string Folder_Stamp(std::string const & name)
 {
 	std::size_t const prefix_length = name.starts_with(HANG_FOLDER_PREFIX) ? sizeof(HANG_FOLDER_PREFIX) - 1 : sizeof(EXCEPTION_FOLDER_PREFIX) - 1;
 	return(name.substr(prefix_length));
+}
+
+
+// The start of a session as YYYYMMDD-HHMMSS, from its log's name DEBUG_DD-MM-YYYY_HH-MM-SS.LOG, which may have a process id
+// after the time. Empty for any other name.
+std::string Log_Stamp(std::string const & name)
+{
+	int day, month, year, hour, minute, second;
+	if (Lower(fs::path(name).extension().string()) != ".log"
+		|| std::sscanf(name.c_str(), "DEBUG_%2d-%2d-%4d_%2d-%2d-%2d", &day, &month, &year, &hour, &minute, &second) != 6) {
+		return(std::string());
+	}
+	char stamp[80];
+	std::snprintf(stamp, sizeof(stamp), "%04d%02d%02d-%02d%02d%02d", year, month, day, hour, minute, second);
+	return(stamp);
 }
 
 
@@ -320,6 +336,46 @@ std::vector<ReportFileType> Report_Folder_Files(fs::path const & folder)
 		}
 	}
 	std::sort(files.begin(), files.end(), [](ReportFileType const & a, ReportFileType const & b) { return(a.Name < b.Name); });
+	return(files);
+}
+
+
+fs::path Report_Session_Log(fs::path const & logs, fs::path const & folder)
+{
+	// A session writes its log to the end, so a log left alone this long before the folder was written belongs to another.
+	constexpr std::chrono::minutes QUIET_LIMIT{5};
+
+	std::error_code error;
+	fs::file_time_type const written = fs::last_write_time(folder, error);
+	if (error) {
+		return(fs::path());
+	}
+	std::string const time = Folder_Stamp(folder.filename().string()).substr(0, 15);
+
+	fs::path found;
+	std::string found_stamp;
+	for (fs::directory_iterator it(logs, error), end; !error && it != end; it.increment(error)) {
+		std::string const stamp = Log_Stamp(it->path().filename().string());
+		std::error_code time_error;
+		if (stamp.empty() || stamp > time || stamp < found_stamp
+			|| fs::last_write_time(it->path(), time_error) + QUIET_LIMIT < written || time_error) {
+			continue;
+		}
+		found = it->path();
+		found_stamp = stamp;
+	}
+	return(found);
+}
+
+
+std::vector<ReportFileType> Report_Folder_Files_With_Log(fs::path const & folder, fs::path const & logs)
+{
+	std::vector<ReportFileType> files = Report_Folder_Files(folder);
+	ReportFileType log;
+	if (!files.empty() && Report_File_Entry(Report_Session_Log(logs, folder), log)) {
+		bool const hang = Report_Kind_From_Folder(folder) == ReportKind::Hang;
+		files.insert(hang ? files.begin() : files.end(), log);
+	}
 	return(files);
 }
 

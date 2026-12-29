@@ -152,6 +152,14 @@ bool Report_File_Entry(std::filesystem::path const & path, ReportFileType & out)
 // The files of a crash or hang folder that go in a report, in name order.
 std::vector<ReportFileType> Report_Folder_Files(std::filesystem::path const & folder);
 
+// The debug log of the session that wrote a crash or hang folder: the last DEBUG_*.LOG of the logs folder that was begun by
+// the time in the folder's name and written to until about then. Empty when that log is gone.
+std::filesystem::path Report_Session_Log(std::filesystem::path const & logs, std::filesystem::path const & folder);
+
+// The files of a crash or hang folder with its session's debug log. The log comes before the minidump of a hang and after
+// that of a crash, so that a report which is too large loses the less useful one.
+std::vector<ReportFileType> Report_Folder_Files_With_Log(std::filesystem::path const & folder, std::filesystem::path const & logs);
+
 // The zip entry for what the player typed, or nothing when it is blank.
 std::optional<ReportFileType> Report_Words_Entry(std::string const & words);
 

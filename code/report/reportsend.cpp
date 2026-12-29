@@ -443,8 +443,9 @@ bool Offer_Report(SettingsType const & settings, ReportKind kind, std::vector<Re
 
 void Offer_Folders(SettingsType const & settings)
 {
+	fs::path const logs = fs::path(Debug_Log_File_Name()).parent_path();
 	for (fs::path const & folder : Report_Undecided_Folders(Exceptions_Folder())) {
-		bool const queued = Offer_Report(settings, Report_Kind_From_Folder(folder), Report_Folder_Files(folder), std::string());
+		bool const queued = Offer_Report(settings, Report_Kind_From_Folder(folder), Report_Folder_Files_With_Log(folder, logs), std::string());
 		// With no receiver set the folder is left unanswered, so that setting one later still
 		// offers it.
 		if (settings.Decision != ReportDecision::Skip) {
