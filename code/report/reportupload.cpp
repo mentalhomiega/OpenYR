@@ -45,6 +45,21 @@ std::string Folder_Stamp(std::string const & name)
 }
 
 
+// The local time in a folder's name, or -1 when the name holds none.
+std::time_t Folder_Time(std::string const & name)
+{
+	std::tm parts{};
+	if (std::sscanf(Folder_Stamp(name).c_str(), "%4d%2d%2d-%2d%2d%2d", &parts.tm_year, &parts.tm_mon, &parts.tm_mday,
+			&parts.tm_hour, &parts.tm_min, &parts.tm_sec) != 6) {
+		return(-1);
+	}
+	parts.tm_year -= 1900;
+	parts.tm_mon -= 1;
+	parts.tm_isdst = -1;
+	return(std::mktime(&parts));
+}
+
+
 // The start of a session as YYYYMMDD-HHMMSS, from its log's name DEBUG_DD-MM-YYYY_HH-MM-SS.LOG, which may have a process id
 // after the time. Empty for any other name.
 std::string Log_Stamp(std::string const & name)
@@ -57,6 +72,25 @@ std::string Log_Stamp(std::string const & name)
 	char stamp[80];
 	std::snprintf(stamp, sizeof(stamp), "%04d%02d%02d-%02d%02d%02d", year, month, day, hour, minute, second);
 	return(stamp);
+}
+
+
+// The crash and hang folders under the Exceptions folder, oldest first.
+std::vector<fs::path> Exception_Folders(fs::path const & exceptions)
+{
+	std::vector<fs::path> folders;
+	std::error_code error;
+	for (fs::directory_iterator it(exceptions, error), end; !error && it != end; it.increment(error)) {
+		if (it->is_directory(error) && Lower(it->path().filename().string()).starts_with(EXCEPTION_FOLDER_PREFIX)) {
+			folders.push_back(it->path());
+		}
+	}
+	// The folder names carry the time as YYYYMMDD-HHMMSS, so their order is the order the
+	// reports were written, apart from crash and hang folders of the same second.
+	std::sort(folders.begin(), folders.end(), [](fs::path const & a, fs::path const & b) {
+		return(Folder_Stamp(a.filename().string()) < Folder_Stamp(b.filename().string()));
+	});
+	return(folders);
 }
 
 
@@ -275,21 +309,10 @@ ReportKind Report_Kind_From_Folder(fs::path const & folder)
 
 std::vector<fs::path> Report_Undecided_Folders(fs::path const & exceptions)
 {
-	std::vector<fs::path> folders;
-	std::error_code error;
-	for (fs::directory_iterator it(exceptions, error), end; !error && it != end; it.increment(error)) {
-		if (!it->is_directory(error) || !Lower(it->path().filename().string()).starts_with(EXCEPTION_FOLDER_PREFIX)) {
-			continue;
-		}
-		if (fs::exists(it->path() / REPORT_DECIDED_MARKER, error)) {
-			continue;
-		}
-		folders.push_back(it->path());
-	}
-	// The folder names carry the time as YYYYMMDD-HHMMSS, so their order is the order the
-	// reports were written, apart from crash and hang folders of the same second.
-	std::sort(folders.begin(), folders.end(), [](fs::path const & a, fs::path const & b) {
-		return(Folder_Stamp(a.filename().string()) < Folder_Stamp(b.filename().string()));
+	std::vector<fs::path> folders = Exception_Folders(exceptions);
+	std::erase_if(folders, [](fs::path const & folder) {
+		std::error_code error;
+		return(fs::exists(folder / REPORT_DECIDED_MARKER, error));
 	});
 	return(folders);
 }
@@ -377,6 +400,38 @@ std::vector<ReportFileType> Report_Folder_Files_With_Log(fs::path const & folder
 		files.insert(hang ? files.begin() : files.end(), log);
 	}
 	return(files);
+}
+
+
+ReportKind Report_Add_Run_Folders(std::vector<ReportFileType> & files, fs::path const & exceptions, std::time_t run_start, std::time_t now)
+{
+	// The time in the name is used because answering for a folder writes a file into it.
+	fs::path recent;
+	std::vector<fs::path> folders;
+	for (fs::path const & folder : Exception_Folders(exceptions)) {
+		std::time_t const time = Folder_Time(folder.filename().string());
+		if (time == -1 || time < run_start) {
+			continue;
+		}
+		folders.push_back(folder);
+		if (now - time <= REPORT_RECENT_SECONDS) {
+			recent = folder;
+		}
+	}
+
+	for (fs::path const & folder : folders) {
+		for (ReportFileType file : Report_Folder_Files(folder)) {
+			if (folder != recent) {
+				fs::path const name(file.Name);
+				if (Lower(name.extension().string()) != ".txt") {
+					continue;
+				}
+				file.Name = name.stem().string() + "-" + Folder_Stamp(folder.filename().string()) + name.extension().string();
+			}
+			files.push_back(file);
+		}
+	}
+	return(recent.empty() ? ReportKind::Crash : Report_Kind_From_Folder(recent));
 }
 
 
