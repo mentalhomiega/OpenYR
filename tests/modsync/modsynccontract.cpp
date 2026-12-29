@@ -136,6 +136,9 @@ void Test_Lan_Join(void)
 	Check(Lan_Judge_Join(room, 8, "Host", host, same).Answer == LanJoinAnswer::NAME_TAKEN, "nobody joins under the host's name");
 	room[1].IsJoiner = false;
 	Check(Lan_Judge_Join(room, 8, "Two", host, same).Answer == LanJoinAnswer::NAME_TAKEN, "nobody joins under a name from another address");
+	for (char const * name : {"", "One,Two", "One:1"}) {
+		Check(Lan_Judge_Join(room, 8, name, host, same).Answer == LanJoinAnswer::NAME_TAKEN, "nobody joins under a name that breaks the options text");
+	}
 
 	PeerCheck::Facts beta37 = same;
 	beta37.Build = PeerCheck::Network_Build(0x000200u, 0, "x64");

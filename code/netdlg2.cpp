@@ -156,8 +156,11 @@ static bool Lobby_Packet_Allowed(void)
 	sender.WeAreHost = Net2LobbyPhase == NET2_LOBBY_HOST;
 	sender.IsHost = Lobby_Host_Known && Session.GAddress == Lobby_Host_Address;
 	sender.AcceptOnly = Session.GPacket.Options.Buf[0] == 'A';
+	// A request for the preview carries no name.
+	bool const is_named = Session.GPacket.Command != NET_REQ_PREVIEW;
 	for (int index = 0; index < Session.Players.Count(); index++) {
-		if (strcmp(Session.Players[index]->Name, Session.GPacket.Name) == 0 && Session.Players[index]->Address == Session.GAddress) {
+		if (Session.Players[index]->Address == Session.GAddress
+			&& (!is_named || strcmp(Session.Players[index]->Name, Session.GPacket.Name) == 0)) {
 			sender.IsMember = true;
 			break;
 		}
@@ -1662,6 +1665,14 @@ bool Net2Remote_Connect(void)
 
 			PumpGameopts(true, true);
 
+			// The global channel keeps no order, and a guest ignores options that arrive after the start order. So a change made
+			// just before the start has to reach every guest first.
+			CDTimerClass<SystemTimerClass> options_timer = TIMER_SECOND * 3;
+			while (Ipx.Global_Num_Send() > 0 && options_timer) {
+				Call_Back();
+				Sleep(1);
+			}
+
 			if (MultiplayerMapPreview != NULL) {
 				delete MultiplayerMapPreview;
 				MultiplayerMapPreview = NULL;
@@ -1682,11 +1693,6 @@ bool Net2Remote_Connect(void)
 			Set_Match_Autosave(gpacket.ResponseTime.AutosaveFrames);
 			for (int i = 1; i < Session.Players.Count(); i++) {
 				Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &(Session.Players[i]->Address));
-			}
-
-			CDTimerClass<SystemTimerClass> timeout = TIMER_SECOND * 20;
-			while (Ipx.Global_Num_Send() > 0 && !timeout) {
-				Call_Back();
 			}
 
 			int responses[MAX_NETWORK_PLAYERS];
@@ -2359,7 +2365,7 @@ static void Get_Join_Responses(void)
 		}
 
 		if (Session.GPacket.Command==NET_REQ_PREVIEW) {
-			if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+			if (Net2LobbyPhase == NET2_LOBBY_HOST && Lobby_Packet_Allowed()) {
 				Send_Preview_To_Guests();
 			}
 			continue;
@@ -2604,6 +2610,9 @@ static void Get_Join_Responses(void)
 		// the dialog state to its first pop-up state.
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_REJECT_JOIN) {
+			if (!Lobby_Packet_Allowed()) {
+				continue;
+			}
 			why = REJECT_DUPLICATE_NAME;
 			//.....................................................................
 			// If we're confirmed in a game, broadcast a sign-off to tell all other

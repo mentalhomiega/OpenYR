@@ -151,6 +151,7 @@
 #include "slowframe.h"
 #include "smudge.h"
 #include "smudtype.h"
+#include "spawnpeers.h"
 #include "startstate.h"
 #include "stats.h"
 #include "stimer.h"
@@ -1425,6 +1426,14 @@ static RetcodeType Wait_For_Players(int first_time, ConnManClass *net,
 
 	while (1) {
 		Keyboard->Check();
+
+		// A player whose network opened late reports while this machine waits here for the first frame.
+		if (first_time && Peers_Refuse_Late()) {
+			if (reconnect_dlg) {
+				Close_Reconnect_Dialog();
+			}
+			return(RC_CANCEL);
+		}
 
 		// A load every machine agreed on ends the wait; the main loop performs it.
 		if (SaveManager.Multiplayer_Load_Is_Pending()) {

@@ -1,0 +1,7 @@
+; Side B of peer-check-box-side-a.txt, which describes the run.
+1 log netsync side B: a match that must not start
+ui waittext The match did not start* 60
+ui wait 2500
+ui shot peer-check-box-b
+ui wait 500
+ui press OK

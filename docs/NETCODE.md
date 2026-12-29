@@ -365,7 +365,7 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 | Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
 | Roster | The roster never holds more than `MAX_NETWORK_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
 | Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |
-| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`. |
+| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE`, `NET_REJECT_JOIN` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`, and it answers `NET_REQ_PREVIEW` only for the address of a player in the room. |
 
 A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
 
@@ -620,6 +620,8 @@ After the scenario has loaded and before the connections are created, each machi
 | Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
 
 A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
+
+A player whose machine opens its network late may miss the others' reports, because an unanswered global packet is dropped after ten seconds. So each machine answers the first report it gets from a player with its own, and a report that arrives after the check is judged while the machine waits for the first frame, with the same message.
 
 `PeerCheck` in `[Settings]` is each machine's own choice and is left out of the session identity:
 

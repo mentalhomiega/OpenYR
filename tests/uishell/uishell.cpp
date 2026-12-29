@@ -7327,6 +7327,17 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	presenter.Drain();
 	Check(moved != nullptr && moved->GetValue() == "2" && next != nullptr && next->GetValue() == "0" && service.Model.Computers[0].Seat.Team == 1 && service.Model.Computers[1].Seat.Team == -1,
 		"a moved row's boxes show its own choices, and nothing changes");
+	Drive(presenter, "computeropen", 3);
+	service.Model.Players.pop_back();
+	presenter.Refresh();
+	Drive(presenter, "computerlevel", 1);
+	Check(presenter.Room.Computer.Open && presenter.Room.Computer.Row == 2 && service.Model.Computers[0].Seat.Level == 1 && service.Model.Computers[1].Seat.Level == 2,
+		"the computer window stays with its computer player when a person leaves");
+	Drive(presenter, "cancel");
+	service.Model.Players.push_back(Net_Player("Late"));
+	presenter.Refresh();
+	Show_Again(*view, context);
+	presenter.Drain();
 	Check(UI_Color_Readable("#ffe15a") == "#ffe15a" && UI_Color_Readable("") == "" && UI_Color_Readable("#000000") != "#000000",
 		"a bright player color writes a name as it is, and a dark one is lightened");
 	service.Model.Players.pop_back();

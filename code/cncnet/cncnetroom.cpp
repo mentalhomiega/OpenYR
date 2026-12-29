@@ -1378,7 +1378,8 @@ void CnCNetRoomClass::Send_Players(void)
 		return;
 	}
 	PlayersTooLong = false;
-	Send_CTCP(PLAYERS, arguments, "oyrplayers:" + Config.Channel);
+	// The key of the first piece, so that this list and the pieces of a larger room replace each other while they wait to be sent.
+	Send_CTCP(PLAYERS, arguments, "oyrplayers:" + Config.Channel + ":0");
 }
 
 
