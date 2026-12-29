@@ -11,9 +11,11 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <concepts>
 #include <cstdint>
+#include <cstring>
 
 class HouseClass;
 
@@ -187,24 +189,39 @@ class HouseArray
 		template<typename S>
 		void Serialize(S & stream)
 		{
-			std::uint64_t present = 0;
-			if (stream.Is_Saving()) {
-				for (int slot = 0; slot < HOUSE_MAX; slot++) {
-					if (!(Values[slot] == T{})) {
-						present |= std::uint64_t(1) << slot;
-					}
-				}
-			}
+			std::uint64_t present = stream.Is_Saving() ? Used_Slots() : 0;
 			stream.Serialize(present);
-			for (int slot = 0; slot < HOUSE_MAX; slot++) {
-				if ((present & (std::uint64_t(1) << slot)) != 0) {
-					stream.Serialize(Values[slot]);
-				} else if (stream.Is_Loading()) {
-					Values[slot] = T{};
-				}
+			if (stream.Is_Loading()) {
+				Values.fill(T{});
+			}
+			for (std::uint64_t left = present; left != 0; left &= left - 1) {
+				stream.Serialize(Values[std::countr_zero(left)]);
 			}
 		}
 
 	private:
+		// The slots that hold something other than the default value, one bit each.
+		std::uint64_t Used_Slots(void) const
+		{
+			// A save asks this for three arrays of every cell, so whole numbers are passed over eight bytes at a time.
+			constexpr int STEP = std::integral<T> ? (int)(sizeof(std::uint64_t) / sizeof(T)) : 1;
+			std::uint64_t used = 0;
+			for (int first = 0; first < HOUSE_MAX; first += STEP) {
+				if constexpr (STEP > 1) {
+					std::uint64_t group;
+					std::memcpy(&group, &Values[first], sizeof(group));
+					if (group == 0) {
+						continue;
+					}
+				}
+				for (int slot = first; slot < first + STEP; slot++) {
+					if (!(Values[slot] == T{})) {
+						used |= std::uint64_t(1) << slot;
+					}
+				}
+			}
+			return(used);
+		}
+
 		std::array<T, HOUSE_MAX> Values;
 };

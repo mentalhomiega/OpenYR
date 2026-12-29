@@ -189,8 +189,20 @@ static double const SAVE_STEP_MAP = 0.37;
 static double const SAVE_STEP_OBJECTS = 0.68;
 static double const SAVE_STEP_BATTLEFIELD = 0.99;
 
+// The room set aside for the content of a save. A stock match takes 15 MB and a Mental Omega one 32 MB; a larger save grows it.
+static std::size_t const SAVE_ROOM = 48 << 20;
+
 // While Snapshot_Game_State runs, the parts and object records it writes.
 static std::vector<SaveRecordMark> * DumpRecords = nullptr;
+
+// While Time_Save_File runs, when each part of the save starts.
+struct SectionStart
+{
+	char const * Name;
+	unsigned int Offset;
+	std::chrono::steady_clock::time_point Time;
+};
+static std::vector<SectionStart> * SectionStarts = nullptr;
 
 // Whether the snapshot being taken keeps the save's section lines out of the log.
 static bool QuietSnapshot = false;
@@ -204,6 +216,9 @@ void Dump_Mark(SaveStreamClass const & stream, char const * name)
 {
 	if (DumpRecords != nullptr) {
 		DumpRecords->push_back({stream.Offset(), 0, name, nullptr});
+	}
+	if (SectionStarts != nullptr) {
+		SectionStarts->push_back({name, stream.Offset(), std::chrono::steady_clock::now()});
 	}
 }
 
@@ -1056,11 +1071,37 @@ bool Build_Save_File(SaveFileClass & file, char const * descr)
 
 	DebugString("Calling Put_All()\n");
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_SAVE);
+	stream.Begin_Block(SAVE_ROOM);
 	bool const res = Put_All(stream, 0);
+	stream.End_Block();
 	if (!res) {
 		DebugString("\t***** FAILED!\n");
 	}
 	return(res);
+}
+
+
+/// <summary>
+/// Builds a save as Build_Save_File does and tells how long each of its parts took, in the order they are saved.
+/// </summary>
+/// <returns>bool; Was the whole game taken?</returns>
+bool Time_Save_File(SaveFileClass & file, std::vector<SaveSectionTime> & sections)
+{
+	std::vector<SectionStart> starts;
+	starts.reserve(256);
+	SectionStarts = &starts;
+	QuietSnapshot = true;
+	bool const result = Build_Save_File(file, "Timed");
+	QuietSnapshot = false;
+	SectionStarts = nullptr;
+
+	starts.push_back({nullptr, (unsigned int)file.Content.size(), std::chrono::steady_clock::now()});
+	sections.clear();
+	for (std::size_t index = 0; index + 1 < starts.size(); index++) {
+		std::chrono::duration<double, std::milli> const elapsed = starts[index + 1].Time - starts[index].Time;
+		sections.push_back({starts[index].Name, starts[index + 1].Offset - starts[index].Offset, elapsed.count()});
+	}
+	return(result);
 }
 
 
@@ -1167,6 +1208,7 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 	DumpRecords = &records;
 	QuietSnapshot = quiet;
 	SaveStreamClass stream(content, SaveStreamClass::MODE_SAVE);
+	stream.Begin_Block(0);
 	stream.Set_Trace(trace);
 	stream.Set_Steady(true);
 	bool const result = Put_All(stream, 0);

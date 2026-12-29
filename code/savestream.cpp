@@ -20,6 +20,9 @@
 unsigned int LoadedSaveVersion = 0;
 int LoadedSaveRevision = SaveVersionInfo::REVISION;
 
+// The spare room a block keeps ahead of its bytes, small enough to stay in the processor's cache while it is filled.
+static std::size_t const BLOCK_STEP = 0x10000;
+
 
 /// <summary>
 /// Builds a save stream over the buffer given, appending to it when saving and reading
@@ -44,6 +47,30 @@ SaveStreamClass::SaveStreamClass(std::vector<unsigned char> & buffer, ModeType m
 void SaveStreamClass::Fail(void)
 {
 	Failed = true;
+	PutEnd = Put;
+}
+
+
+void SaveStreamClass::Begin_Block(std::size_t room)
+{
+	if (Mode != MODE_SAVE || Failed || Trace != nullptr || Visitor != nullptr || Put != nullptr) {
+		return;
+	}
+	Buffer->reserve(Cursor + room + BLOCK_STEP);
+	Buffer->resize(Cursor + BLOCK_STEP);
+	Put = Buffer->data() + Cursor;
+	PutEnd = Buffer->data() + Buffer->size();
+}
+
+
+void SaveStreamClass::End_Block(void)
+{
+	if (Put != nullptr) {
+		Cursor = Offset();
+		Buffer->resize(Cursor);
+		Put = nullptr;
+		PutEnd = nullptr;
+	}
 }
 
 
@@ -53,13 +80,13 @@ void SaveStreamClass::Fail(void)
 /// hand back a partly read value, and every later call is ignored. A negative length is
 /// a count that wrapped, and fails the same way.
 /// </summary>
-void SaveStreamClass::Serialize_Bytes(void * data, int length, std::source_location const & where)
+void SaveStreamClass::Serialize_Checked(void * data, int length, std::source_location const & where)
 {
 	if (Failed) {
 		return;
 	}
 	if (length < 0) {
-		Failed = true;
+		Fail();
 		return;
 	}
 	if (length == 0) {
@@ -68,7 +95,14 @@ void SaveStreamClass::Serialize_Bytes(void * data, int length, std::source_locat
 
 	unsigned char * const bytes = (unsigned char *)data;
 
-	if (Mode == MODE_SAVE) {
+	if (Put != nullptr) {
+		std::size_t const at = Offset();
+		Buffer->resize(at + (std::size_t)length + BLOCK_STEP);
+		Put = Buffer->data() + at;
+		PutEnd = Buffer->data() + Buffer->size();
+		memcpy(Put, bytes, (std::size_t)length);
+		Put += length;
+	} else if (Mode == MODE_SAVE) {
 		if (Trace != nullptr) {
 			Trace->push_back({Cursor, where.file_name(), where.line(), MemberFile, MemberLine});
 		}
@@ -94,8 +128,9 @@ void SaveStreamClass::Overwrite_Bytes(unsigned int offset, void const * data, in
 	if (Failed || Mode != MODE_SAVE || length <= 0) {
 		return;
 	}
-	if (offset > Buffer->size() || (unsigned int)length > Buffer->size() - offset) {
-		Failed = true;
+	unsigned int const written = Offset();
+	if (offset > written || (unsigned int)length > written - offset) {
+		Fail();
 		return;
 	}
 	memcpy(Buffer->data() + offset, data, (std::size_t)length);

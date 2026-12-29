@@ -17,6 +17,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <deque>
 #include <new>
 #include <optional>
@@ -89,6 +90,14 @@ class SaveStreamClass
 		};
 
 		SaveStreamClass(std::vector<unsigned char> & buffer, ModeType mode);
+		~SaveStreamClass(void) {End_Block();}
+		SaveStreamClass(SaveStreamClass const &) = delete;
+		SaveStreamClass & operator=(SaveStreamClass const &) = delete;
+
+		// Makes a saving stream collect its bytes quickly, with room for that many before the buffer has to move. The
+		// buffer carries spare bytes at its end until End_Block or the end of the stream. A trace or a visitor ends the block.
+		void Begin_Block(std::size_t room);
+		void End_Block(void);
 
 		bool Is_Saving(void) const {return(Mode == MODE_SAVE);}
 		bool Is_Loading(void) const {return(Mode == MODE_LOAD);}
@@ -132,7 +141,7 @@ class SaveStreamClass
 		/*
 		 * Where the next byte goes or comes from, so a record can be framed by its length.
 		 */
-		unsigned int Offset(void) const {return(Cursor);}
+		unsigned int Offset(void) const {return(Put != nullptr ? (unsigned int)(Put - Buffer->data()) : Cursor);}
 
 		/*
 		 * Holds a load to one record while it is read, so that a member reading more than
@@ -159,7 +168,7 @@ class SaveStreamClass
 				SaveStreamClass & Stream;
 				unsigned int Previous;
 		};
-		unsigned int Size(void) const {return((unsigned int)Buffer->size());}
+		unsigned int Size(void) const {return(Put != nullptr ? Offset() : (unsigned int)Buffer->size());}
 
 		/*
 		 * Makes a saving stream hand every pointer to a game object to the visitor and
@@ -169,17 +178,27 @@ class SaveStreamClass
 		typedef void (*PointerVisitor)(void * context, AbstractClass const * pointee, std::source_location const & where);
 		void Visit_Pointers(PointerVisitor visitor, void * context)
 		{
+			End_Block();
 			Visitor = visitor;
 			VisitorContext = context;
 		}
 		bool Is_Inspecting(void) const {return(Visitor != nullptr);}
 		void Overwrite_Bytes(unsigned int offset, void const * data, int length);
 
-		void Serialize_Bytes(void * data, int length, std::source_location const & where = std::source_location::current());
+		void Serialize_Bytes(void * data, int length, std::source_location const & where = std::source_location::current())
+		{
+			// Only a block has room here, so a load, a failed stream and a negative length all go the checked way.
+			if ((std::size_t)(PutEnd - Put) > (std::size_t)(unsigned int)length) {
+				std::memcpy(Put, data, (std::size_t)(unsigned int)length);
+				Put += length;
+				return;
+			}
+			Serialize_Checked(data, length, where);
+		}
 
 		// While saving, each Serialize_Bytes call adds where its bytes start and the source line that asked for
 		// them, so a byte of the save can be traced to the member it holds. NULL stops the trace.
-		void Set_Trace(std::vector<SaveTraceEntry> * trace) {Trace = trace;}
+		void Set_Trace(std::vector<SaveTraceEntry> * trace) {End_Block(); Trace = trace;}
 
 		// A steady stream holds a snapshot of the game state that is compared and never loaded. A class leaves out of
 		// it what follows the computer's clock and what belongs to the player's view (the map view, the radar, the
@@ -250,6 +269,25 @@ class SaveStreamClass
 			Serialize_Bytes(&value, sizeof(value), where);
 		}
 
+		// A pointer and the numbers after it, as if each were handed to Serialize in turn. In a block they share one check for
+		// room, which counts for a group saved many thousand times.
+		template<SwizzleTarget P, typename... T> requires ((std::is_arithmetic_v<T> || std::is_enum_v<T>) && ...)
+		void Serialize_Group(P * & pointer, T &... values)
+		{
+			constexpr std::size_t length = (sizeof(SwizzleIDType) + ... + sizeof(T));
+			if ((std::size_t)(PutEnd - Put) > length) {
+				SwizzleIDType const id = pointer != nullptr ? Swizzler.ID_Of(pointer) : 0;
+				unsigned char * to = Put;
+				std::memcpy(to, &id, sizeof(id));
+				to += sizeof(id);
+				((std::memcpy(to, &values, sizeof(T)), to += sizeof(T)), ...);
+				Put = to;
+				return;
+			}
+			Serialize(pointer);
+			(Serialize(values), ...);
+		}
+
 		/*
 		 * A pointer travels as the identity the object it names announces on the way back
 		 * in. Loading leaves the slot with the swizzle manager until the object says where
@@ -267,7 +305,7 @@ class SaveStreamClass
 				return;
 			}
 
-			SwizzleIDType id = Is_Loading() ? 0 : Swizzler.ID_Of(pointer);
+			SwizzleIDType id = Is_Loading() || pointer == nullptr ? 0 : Swizzler.ID_Of(pointer);
 			Serialize_Bytes(&id, sizeof(id), where);
 
 			if (Is_Loading() && !Was_Error()) {
@@ -526,6 +564,13 @@ class SaveStreamClass
 				Serialize(element);
 			}
 		}
+
+		void Serialize_Checked(void * data, int length, std::source_location const & where);
+
+		// Where the next byte of a block goes and where the room for it ends; both null outside a block, and equal once the
+		// stream has failed.
+		unsigned char * Put = nullptr;
+		unsigned char * PutEnd = nullptr;
 
 		std::vector<unsigned char> * Buffer;
 		std::vector<SaveTraceEntry> * Trace = nullptr;

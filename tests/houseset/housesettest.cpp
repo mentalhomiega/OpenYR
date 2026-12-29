@@ -244,6 +244,40 @@ void Check_Save(void)
 }
 
 
+// Saves an array with these slots filled and compares the bytes with the format: one bit for each slot, then the values.
+template<typename T>
+void Check_Array_Bytes(std::uint64_t slots, T value, char const * what)
+{
+	HouseArray<T> array;
+	ByteStream expected(true);
+	expected.Serialize_Bytes(&slots, sizeof(slots));
+	for (int slot = 0; slot < HOUSE_MAX; slot++) {
+		if ((slots >> slot & 1) != 0) {
+			array[&House[slot]] = value;
+			expected.Serialize_Bytes(&value, sizeof(value));
+		}
+	}
+
+	ByteStream out(true);
+	array.Serialize(out);
+	Check(out.Bytes == expected.Bytes, what);
+}
+
+
+void Check_Array_Format(void)
+{
+	std::uint64_t const patterns[] = {0, 1, 1ull << 63, 1ull << 8 | 1ull << 7, 0x8000000180000001ull, 0x5555555555555555ull, ~0ull};
+	for (std::uint64_t const slots : patterns) {
+		Check_Array_Bytes<bool>(slots, true, "an array of flags is saved in the format");
+		Check_Array_Bytes<signed char>(slots, -1, "an array of signed bytes is saved in the format");
+		Check_Array_Bytes<std::uint16_t>(slots, 0x0100, "an array of 16-bit counts is saved in the format");
+		Check_Array_Bytes<int>(slots, -5, "an array of signed numbers is saved in the format");
+		Check_Array_Bytes<std::uint64_t>(slots, 1ull << 40, "an array of 64-bit numbers is saved in the format");
+		Check_Array_Bytes<double>(slots, 0.5, "an array of fractions is saved in the format");
+	}
+}
+
+
 void Check_Country_Save(void)
 {
 	CountrySet spied;
@@ -347,6 +381,7 @@ int main(void)
 	Check_Country();
 	Check_Array();
 	Check_Save();
+	Check_Array_Format();
 	Check_Country_Save();
 	Check_Kill_Counts();
 	Check_CRC();
