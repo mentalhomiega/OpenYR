@@ -1,0 +1,10 @@
+; The alliance step names the reason when the game refuses an alliance or gives no message for it. With three computer players the first two alliances
+; get their message; the third is refused, as no enemy would be left (HouseClass::Is_Allowed_To_Ally). House 4 is Neutral, which gets no message.
+; Expected: "queued" for 1 and 2, "queued, refused as no enemy would be left" for 3, "no message for a house that does not play" for 4, and two message lines.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/alliance-last-enemy.txt -Map XMP22S8.MAP -AIPlayers 3 -AICountries "0,6,9" -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST alliance|AUTOTEST   messageline|Exception"
+90 alliance 4
+100 alliance 1
+102 alliance 2
+110 alliance 3
+120 messagelines
+130 quit

@@ -4368,8 +4368,17 @@ static void Alliance_Step(StepType const & step)
 		DebugString("AUTOTEST alliance %s: no such house other than the player\n", step.Argument.c_str());
 		return;
 	}
+	HouseClass const * const house = Houses[index];
+	char const * note = "";
+	if (!PlayerPtr->Is_Ally(house) && !PlayerPtr->Is_Allowed_To_Ally(house)) {
+		note = house->IsObserver ? ", refused for an observer" : PlayerPtr->IsDefeated ? ", refused for a defeated player" : ", refused as no enemy would be left";
+	} else if (house->Class->IsMultiplayPassive) {
+		note = ", no message for a house that does not play";
+	} else if (Session.Type == GAME_NORMAL) {
+		note = ", no message in a campaign";
+	}
 	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, index));
-	DebugString("AUTOTEST alliance %s %s queued\n", step.Argument.c_str(), Houses[index]->Class->Name());
+	DebugString("AUTOTEST alliance %s %s queued%s\n", step.Argument.c_str(), house->Class->Name(), note);
 }
 
 
@@ -5307,7 +5316,7 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
-// embark <TransportTypeID> <PassengerTypeID>: puts a new passenger of that type, owned by the transport's house, straight into
+// embark <TransportTypeID> <PassengerTypeID> [here]: puts a new passenger of that type, owned by the transport's house, straight into
 // each of the player's transports of the first type, whatever the passenger's size or terrain.
 static void Embark_Step(StepType const & step)
 {
@@ -5319,7 +5328,19 @@ static void Embark_Step(StepType const & step)
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
 		[&](TechnoClass * techno) {
-			FootClass * passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			FootClass * passenger = NULL;
+			if (Word(step.Words, 4) == "here") {
+				for (int index = 0; index < Technos.Count() && passenger == NULL; index++) {
+					if (Technos[index] != techno && Technos[index]->Is_Foot() && Is_Player_Techno_Named(Technos[index], passenger_type->Name())) {
+						passenger = static_cast<FootClass *>(Technos[index]);
+					}
+				}
+				if (passenger != NULL) {
+					passenger->Limbo();
+				}
+			} else {
+				passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			}
 			if (passenger != NULL) {
 				techno->Cargo.Attach(passenger);
 				passenger->Hidden();
@@ -12117,6 +12138,31 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
+// Holds the main thread at the very end of the program, after the exit handlers.
+class ExitStallClass
+{
+	public:
+		~ExitStallClass(void)
+		{
+			if (Milliseconds > 0) {
+				Hang_Watchdog_Test_Stall(Milliseconds);
+			}
+		}
+
+		unsigned int Milliseconds = 0;
+};
+
+static ExitStallClass ExitStall;
+
+
+// exitstall <ms>: keeps the main thread busy for <ms> while the program closes. The hang watchdog must not report it.
+static void Exitstall_Step(StepType const & step)
+{
+	DebugString("AUTOTEST exitstall %s\n", step.Argument.c_str());
+	ExitStall.Milliseconds = (unsigned int)std::max(0, step.Argument_Int());
+}
+
+
 // orphanload [again|end]: loads the quick save, then loads it again with one pointer that nothing answers, as a save with an orphan has.
 // With "again" it then loads the save a third time; with "end" it deletes what the failed load left, as closing the program does. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
 static void Orphanload_Step(StepType const & step)
@@ -13125,6 +13171,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
+		{"exitstall", Exitstall_Step},
 		{"orphanload", Orphanload_Step},
 		{"rounding", Rounding_Step},
 		{"quit", Quit_Step},

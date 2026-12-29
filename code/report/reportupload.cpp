@@ -17,9 +17,11 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <string_view>
 #include <sstream>
 #include <system_error>
 
@@ -41,6 +43,72 @@ std::string Folder_Stamp(std::string const & name)
 {
 	std::size_t const prefix_length = name.starts_with(HANG_FOLDER_PREFIX) ? sizeof(HANG_FOLDER_PREFIX) - 1 : sizeof(EXCEPTION_FOLDER_PREFIX) - 1;
 	return(name.substr(prefix_length));
+}
+
+
+// Whether text has a digit wherever pattern has a #, and the pattern's own character everywhere else. Text may go on after it.
+bool Matches(std::string const & text, std::string_view pattern)
+{
+	if (text.size() < pattern.size()) {
+		return(false);
+	}
+	for (std::size_t index = 0; index < pattern.size(); index++) {
+		bool const digit = std::isdigit(static_cast<unsigned char>(text[index])) != 0;
+		if (pattern[index] == '#' ? !digit : text[index] != pattern[index]) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
+// The local time in a folder's name, or -1 when the name holds none.
+std::time_t Folder_Time(std::string const & name)
+{
+	std::string const stamp = Folder_Stamp(name);
+	if (!Matches(stamp, "########-######")) {
+		return(-1);
+	}
+	auto part = [&](int at, int length) {return(std::stoi(stamp.substr(at, length)));};
+	std::tm parts{};
+	parts.tm_year = part(0, 4) - 1900;
+	parts.tm_mon = part(4, 2) - 1;
+	parts.tm_mday = part(6, 2);
+	parts.tm_hour = part(9, 2);
+	parts.tm_min = part(11, 2);
+	parts.tm_sec = part(13, 2);
+	parts.tm_isdst = -1;
+	return(std::mktime(&parts));
+}
+
+
+// The start of a session as YYYYMMDD-HHMMSS, from its log's name DEBUG_DD-MM-YYYY_HH-MM-SS.LOG, which may have a process id
+// after the time. Empty for any other name.
+std::string Log_Stamp(std::string const & name)
+{
+	if (Lower(fs::path(name).extension().string()) != ".log" || !Matches(name, "DEBUG_##-##-####_##-##-##")) {
+		return(std::string());
+	}
+	return(name.substr(12, 4) + name.substr(9, 2) + name.substr(6, 2) + "-" + name.substr(17, 2) + name.substr(20, 2) + name.substr(23, 2));
+}
+
+
+// The crash and hang folders under the Exceptions folder, oldest first.
+std::vector<fs::path> Exception_Folders(fs::path const & exceptions)
+{
+	std::vector<fs::path> folders;
+	std::error_code error;
+	for (fs::directory_iterator it(exceptions, error), end; !error && it != end; it.increment(error)) {
+		if (it->is_directory(error) && Lower(it->path().filename().string()).starts_with(EXCEPTION_FOLDER_PREFIX)) {
+			folders.push_back(it->path());
+		}
+	}
+	// The folder names carry the time as YYYYMMDD-HHMMSS, so their order is the order the
+	// reports were written, apart from crash and hang folders of the same second.
+	std::sort(folders.begin(), folders.end(), [](fs::path const & a, fs::path const & b) {
+		return(Folder_Stamp(a.filename().string()) < Folder_Stamp(b.filename().string()));
+	});
+	return(folders);
 }
 
 
@@ -259,21 +327,10 @@ ReportKind Report_Kind_From_Folder(fs::path const & folder)
 
 std::vector<fs::path> Report_Undecided_Folders(fs::path const & exceptions)
 {
-	std::vector<fs::path> folders;
-	std::error_code error;
-	for (fs::directory_iterator it(exceptions, error), end; !error && it != end; it.increment(error)) {
-		if (!it->is_directory(error) || !Lower(it->path().filename().string()).starts_with(EXCEPTION_FOLDER_PREFIX)) {
-			continue;
-		}
-		if (fs::exists(it->path() / REPORT_DECIDED_MARKER, error)) {
-			continue;
-		}
-		folders.push_back(it->path());
-	}
-	// The folder names carry the time as YYYYMMDD-HHMMSS, so their order is the order the
-	// reports were written, apart from crash and hang folders of the same second.
-	std::sort(folders.begin(), folders.end(), [](fs::path const & a, fs::path const & b) {
-		return(Folder_Stamp(a.filename().string()) < Folder_Stamp(b.filename().string()));
+	std::vector<fs::path> folders = Exception_Folders(exceptions);
+	std::erase_if(folders, [](fs::path const & folder) {
+		std::error_code error;
+		return(fs::exists(folder / REPORT_DECIDED_MARKER, error));
 	});
 	return(folders);
 }
@@ -321,6 +378,78 @@ std::vector<ReportFileType> Report_Folder_Files(fs::path const & folder)
 	}
 	std::sort(files.begin(), files.end(), [](ReportFileType const & a, ReportFileType const & b) { return(a.Name < b.Name); });
 	return(files);
+}
+
+
+fs::path Report_Session_Log(fs::path const & logs, fs::path const & folder)
+{
+	// A session writes its log to the end, so a log left alone this long before the folder was written belongs to another.
+	constexpr std::chrono::minutes QUIET_LIMIT{5};
+
+	std::error_code error;
+	fs::file_time_type const written = fs::last_write_time(folder, error);
+	if (error) {
+		return(fs::path());
+	}
+	std::string const time = Folder_Stamp(folder.filename().string()).substr(0, 15);
+
+	fs::path found;
+	std::string found_stamp;
+	for (fs::directory_iterator it(logs, error), end; !error && it != end; it.increment(error)) {
+		std::string const stamp = Log_Stamp(it->path().filename().string());
+		std::error_code time_error;
+		if (stamp.empty() || stamp > time || stamp < found_stamp
+			|| fs::last_write_time(it->path(), time_error) + QUIET_LIMIT < written || time_error) {
+			continue;
+		}
+		found = it->path();
+		found_stamp = stamp;
+	}
+	return(found);
+}
+
+
+std::vector<ReportFileType> Report_Folder_Files_With_Log(fs::path const & folder, fs::path const & logs)
+{
+	std::vector<ReportFileType> files = Report_Folder_Files(folder);
+	ReportFileType log;
+	if (!files.empty() && Report_File_Entry(Report_Session_Log(logs, folder), log)) {
+		bool const hang = Report_Kind_From_Folder(folder) == ReportKind::Hang;
+		files.insert(hang ? files.begin() : files.end(), log);
+	}
+	return(files);
+}
+
+
+ReportKind Report_Add_Run_Folders(std::vector<ReportFileType> & files, fs::path const & exceptions, std::time_t run_start, std::time_t now)
+{
+	// The time in the name is used because answering for a folder writes a file into it.
+	fs::path recent;
+	std::vector<fs::path> folders;
+	for (fs::path const & folder : Exception_Folders(exceptions)) {
+		std::time_t const time = Folder_Time(folder.filename().string());
+		if (time == -1 || time < run_start) {
+			continue;
+		}
+		folders.push_back(folder);
+		if (now - time <= REPORT_RECENT_SECONDS) {
+			recent = folder;
+		}
+	}
+
+	for (fs::path const & folder : folders) {
+		for (ReportFileType file : Report_Folder_Files(folder)) {
+			if (folder != recent) {
+				fs::path const name(file.Name);
+				if (Lower(name.extension().string()) != ".txt") {
+					continue;
+				}
+				file.Name = name.stem().string() + "-" + Folder_Stamp(folder.filename().string()) + name.extension().string();
+			}
+			files.push_back(file);
+		}
+	}
+	return(recent.empty() ? ReportKind::Crash : Report_Kind_From_Folder(recent));
 }
 
 

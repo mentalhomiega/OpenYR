@@ -5,32 +5,41 @@
 ; in the mission. The in-game checks run at frames 60 to 180: the idle test player loses at frame 240, so the
 ; script quits at frame 200, before that.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent18 -Script src-agent18/tests/autotest/mission-browser-ra2.txt -Menus -MenuStyle Modern -Mods tests/autotest/ra2-campaigns -Width 1920 -Height 1080 -Seconds 200 -Filter "AUTOTEST|UISCRIPT|Exception|Mission browser|Movie .* not"
-ui waitfor backdrop
+ui waitfor backdrop 60
 ui wait 1500
+ui waitbutton Single Player 60
 ui press Single Player
 ui wait 1200
+ui waitbutton Campaign 60
 ui press Campaign
-ui waitfor missions
+ui waitfor missions 60
 ui wait 800
 ui shot mission-browser-default
+ui waittext [-] Red Alert 2: Allied (0 / 12 completed) 60
 ui choose [-] Red Alert 2: Allied (0 / 12 completed)
 ui wait 600
 ui shot mission-browser-group-closed
+ui waittext [+] Red Alert 2: Allied (0 / 12 completed) 60
 ui choose [+] Red Alert 2: Allied (0 / 12 completed)
 ui wait 600
 ui shot mission-browser-ra2-names
+ui waittext Operation: Lone Guardian 60
 ui choose Operation: Lone Guardian
 ui wait 800
 ui shot mission-browser-ra2-selected
+ui waittext Allied Campaign - Strength of Patriots 60
 ui choose Allied Campaign - Strength of Patriots
 ui wait 800
 ui shot mission-browser-art-yr-allied
+ui waittext Soviet Campaign - March of Destruction 60
 ui choose Soviet Campaign - March of Destruction
 ui wait 800
 ui shot mission-browser-art-yr-soviet
+ui waittext Operation: Red Dawn 60
 ui choose Operation: Red Dawn
 ui wait 800
 ui shot mission-browser-art-ra2-soviet
+ui waittext Operation: Lone Guardian 60
 ui choose Operation: Lone Guardian
 ui wait 800
 ui press Start

@@ -43,13 +43,14 @@ UIHudLine UI_Hud_Line(std::string text, RGBClass const & rgb);
 struct UIHudLinesState
 {
 	std::vector<UIHudLine> Rows;
-	std::string FontSize;
-	std::string LineHeight;
-	std::string Left;
-	std::string Right;
-	std::string Top;
-	std::string Bottom;
-	std::string Width;		// "auto", or the element's width when its text is centred in it.
+	// A document reads its model once as it loads, before the first Update, so every length starts as valid CSS.
+	std::string FontSize = "1px";
+	std::string LineHeight = "1px";
+	std::string Left = "auto";
+	std::string Right = "auto";
+	std::string Top = "auto";
+	std::string Bottom = "auto";
+	std::string Width = "auto";		// "auto", or the element's width when its text is centred in it.
 };
 
 

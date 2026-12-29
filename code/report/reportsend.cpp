@@ -58,7 +58,7 @@ std::string PendingDesyncPath;
 std::vector<fs::path> RunDesyncPaths;
 
 // When this run began, to tell its crash and freeze folders from older ones.
-fs::file_time_type const RunStart = fs::file_time_type::clock::now();
+std::time_t const RunStart = std::time(nullptr);
 
 // These are never freed: the sender thread may still be inside an upload when the game exits.
 
@@ -443,8 +443,9 @@ bool Offer_Report(SettingsType const & settings, ReportKind kind, std::vector<Re
 
 void Offer_Folders(SettingsType const & settings)
 {
+	fs::path const logs = fs::path(Debug_Log_File_Name()).parent_path();
 	for (fs::path const & folder : Report_Undecided_Folders(Exceptions_Folder())) {
-		bool const queued = Offer_Report(settings, Report_Kind_From_Folder(folder), Report_Folder_Files(folder), std::string());
+		bool const queued = Offer_Report(settings, Report_Kind_From_Folder(folder), Report_Folder_Files_With_Log(folder, logs), std::string());
 		// With no receiver set the folder is left unanswered, so that setting one later still
 		// offers it.
 		if (settings.Decision != ReportDecision::Skip) {
@@ -584,19 +585,9 @@ void Report_Problem(void)
 	Log_Sound_Counts(true);
 
 	std::vector<ReportFileType> files;
-	ReportKind kind = ReportKind::Crash;
 	std::string session_key;
 	Report_Add_File(files, fs::path(Debug_Log_File_Name()));
-	std::error_code error;
-	for (fs::directory_iterator it(Exceptions_Folder(), error), end; !error && it != end; it.increment(error)) {
-		std::error_code time_error;
-		if (it->is_directory(time_error) && it->last_write_time(time_error) >= RunStart && !time_error) {
-			kind = Report_Kind_From_Folder(it->path());
-			for (ReportFileType const & file : Report_Folder_Files(it->path())) {
-				files.push_back(file);
-			}
-		}
-	}
+	ReportKind kind = Report_Add_Run_Folders(files, Exceptions_Folder(), RunStart, std::time(nullptr));
 	for (fs::path const & path : RunDesyncPaths) {
 		Report_Add_File(files, path);
 	}

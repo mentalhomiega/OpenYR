@@ -149,6 +149,27 @@ set(CMAKE_DISABLE_FIND_PACKAGE_Freetype ON)
 
 add_subdirectory(RmlUi)
 
+# A data-for view and the bindings of the elements it made are siblings, which RmlUi updates in no fixed order. When the
+# list got shorter, a binding could read past its end before the data-for view removed the element. This build compiles a
+# copy of the file in which a data-for view updates before its siblings.
+set(rmlui_view_source "${CMAKE_CURRENT_SOURCE_DIR}/RmlUi/Source/Core/DataViewDefault.cpp")
+set(rmlui_view_copy "${CMAKE_CURRENT_BINARY_DIR}/rmlui-patched/DataViewDefault.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${rmlui_view_source}")
+file(READ "${rmlui_view_source}" rmlui_view_text)
+set(rmlui_for_view "DataViewFor::DataViewFor(Element* element) : DataView(element, 0) {}")
+string(FIND "${rmlui_view_text}" "${rmlui_for_view}" rmlui_for_place)
+if(rmlui_for_place EQUAL -1)
+    message(FATAL_ERROR "RmlUi's DataViewFor constructor changed; check whether the data-for order still needs this copy.")
+endif()
+string(REPLACE "${rmlui_for_view}" "DataViewFor::DataViewFor(Element* element) : DataView(element, -1000) {}"
+    rmlui_view_text "${rmlui_view_text}")
+file(CONFIGURE OUTPUT "${rmlui_view_copy}" CONTENT "${rmlui_view_text}" @ONLY)
+get_target_property(rmlui_sources rmlui_core SOURCES)
+list(FILTER rmlui_sources EXCLUDE REGEX "DataViewDefault\\.cpp$")
+set_target_properties(rmlui_core PROPERTIES SOURCES "${rmlui_sources}")
+target_sources(rmlui_core PRIVATE "${rmlui_view_copy}")
+target_include_directories(rmlui_core PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/RmlUi/Source/Core")
+
 #
 # ---------------------------------------------------------
 # Dear ImGui (developer overlays)

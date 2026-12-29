@@ -187,7 +187,7 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	StartSoundVoc(VOC_NONE)
 {
 	Create_ID();
-	Sync_Record_Anim(*this, coord, (unsigned)(uintptr_t)_ReturnAddress());
+	Sync_Record_Anim(*this, coord, (uintptr_t)_ReturnAddress());
 
 	// An animation with no type dies at once, as in gamemd (0x421EA0), and never joins the animation list.
 	if (Class == NULL) {

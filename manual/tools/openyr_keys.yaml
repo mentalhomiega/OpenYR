@@ -109,6 +109,329 @@ records:
   totable: OpenYR
   scripted-camera-zoom: OpenYR
   menu-battle-same-view-area: OpenYR
+  # Sorted on 2026-12-29. gamemd.exe has no string for these keys, or reads the name in another section only. The source
+  # is the one whose tag list in docs/research/tools/data holds the keys, or that the record names.
+  added-chronoerasedsuperweapons: OpenYR
+  added-classicgamespeeds: OpenYR
+  added-cloningfacilityignoresfactories: OpenYR
+  added-combatselectionfirst: OpenYR
+  added-culling-belowhealth: OpenYR
+  added-custommusic: OpenYR
+  added-emeffectpulse: OpenYR
+  added-fastestgpu: OpenYR
+  added-flatplacementgrid: OpenYR
+  added-glyphfallback: OpenYR
+  added-gpublitgrouping: OpenYR
+  added-gpukeptdraws: OpenYR
+  added-gpukeptframes: OpenYR
+  added-gputerrain: OpenYR
+  added-gpuvoxelbatching: OpenYR
+  added-gpuvoxelcloak: OpenYR
+  added-gpuvoxelcull: OpenYR
+  added-gpuvoxelpath: OpenYR
+  added-gpuvoxels: OpenYR
+  added-gpuvoxelscale: OpenYR
+  added-gpuvoxelsmooth: OpenYR
+  added-gpuvoxelsubpixel: OpenYR
+  added-gpuvoxelvisiblesets: OpenYR
+  added-hudframework: OpenYR
+  added-hudscale: OpenYR
+  added-hudseparateparts: OpenYR
+  added-keepwarheadverses: OpenYR
+  added-lightningrodrange: OpenYR
+  added-lobbysounds: OpenYR
+  added-messagesize: OpenYR
+  added-movetocellwide: OpenYR
+  added-originalgamefont: OpenYR
+  added-parallelpaths: OpenYR
+  added-perflog: OpenYR
+  added-perfoverlay: OpenYR
+  added-prismsupportscale: OpenYR
+  added-renderitems: OpenYR
+  added-renderthread: OpenYR
+  added-shadowstacking: OpenYR
+  added-sidebar-counter-option: OpenYR
+  added-spectator-view: OpenYR
+  added-steadyvoxelplacement: OpenYR
+  added-undeployscattersinfantry: OpenYR
+  ai-attack-modes-fire: OpenYR
+  ai-drop-unplaceable-node: OpenYR
+  airstrike-recharge-cue: OpenYR
+  announcer-text: OpenYR
+  audio-master-volume: OpenYR
+  autosave-minutes: OpenYR
+  blocked-placement-cross: OpenYR
+  crush-speed-key: OpenYR
+  fps-frame-graph: OpenYR
+  keep-movies-playing: OpenYR
+  live-menu-background: OpenYR
+  modern-interface-side-colors: OpenYR
+  objective-saves: OpenYR
+  paradrop-usable-area: OpenYR
+  reduce-motion-option: OpenYR
+  replay-recording-and-playback: OpenYR
+  shift-click-queues-five: OpenYR
+  types-named-late-read-sections: OpenYR
+  v3-launch-hold: OpenYR
+  waypoint-attack-from-first: OpenYR
+  zoom-out-view-limit: OpenYR
+  produce-cash-buildings: OpenTS
+  theaters-declared-in-rules: OpenTS
+  vehicle-transports: OpenTS
+  added-abductor: Ares
+  added-abductor-maxhealth: Ares
+  added-abductor-temporal: Ares
+  added-affectsenemies: Ares
+  added-ai-powerplants: Ares
+  added-aibasenormal: Ares
+  added-aibuildcounts: Ares
+  added-altcameopcx: Ares
+  added-ammo: Ares
+  added-attachedsystem-bullettype: Ares
+  added-berserkrofmultiplier: Ares
+  added-builduptime: Ares
+  added-cloakable-allowed: Ares
+  added-cloned-at: Ares
+  added-cloningfacility: Ares
+  added-combatlightsize: Ares
+  added-convert-script: Ares
+  added-crash-spin: Ares
+  added-crushdamage: Ares
+  added-deathweapon-suppress: Ares
+  added-drain-local: Ares
+  added-droppodtrailer: Ares
+  added-effectsrequire: Ares
+  added-emp-duration: Ares
+  added-empairecovermission: Ares
+  added-enemywrench: Ares
+  added-engineeralwayscapturetech: Ares
+  added-forceshield-modifier: Ares
+  added-hunterseeker-ignore: Ares
+  added-immunetoabduction: Ares
+  added-infdeathanim: Ares
+  added-ioncannon-ripple: Ares
+  added-ironcurtain-flash: Ares
+  added-ironcurtain-modifier: Ares
+  added-ironcurtainflash: Ares
+  added-iscow: Ares
+  added-isdesolator: Ares
+  added-ivanbomb-keys: Ares
+  added-killdriver: Ares
+  added-malicious: Ares
+  added-mindcontrol-permanent: Ares
+  added-no-self-guard-area: Ares
+  added-nuke-psiwarning: Ares
+  added-nuke-takeoff: Ares
+  added-nukeflash-duration: Ares
+  added-operator: Ares
+  added-passengerturret: Ares
+  added-poweredby: Ares
+  added-preimpactanim: Ares
+  added-preventscatter: Ares
+  added-promote-flash: Ares
+  added-railgun-detached: Ares
+  added-randomcratemoney: Ares
+  added-reloadrate: Ares
+  added-repairstoponinsufficientfunds: Ares
+  added-ripple-radius: Ares
+  added-selfhealing-amount: Ares
+  added-selfhealing-combatdelay: Ares
+  added-selfhealing-eliteamount: Ares
+  added-selfhealing-elitemax: Ares
+  added-selfhealing-max: Ares
+  added-selfhealing-rookieamount: Ares
+  added-selfhealing-rookiemax: Ares
+  added-selfhealing-veteranamount: Ares
+  added-selfhealing-veteranmax: Ares
+  added-selltime: Ares
+  added-sonar-duration: Ares
+  added-spyeffect-revealradar: Ares
+  added-startinmultiplayer-withconst: Ares
+  added-subjecttobuildings: Ares
+  added-sw-aitargeting-preference: Ares
+  added-sw-timervisibility: Ares
+  added-togglepowerallowed: Ares
+  added-urban-combat: Ares
+  added-vehicle-thief-keys: Ares
+  added-voiceairstrikeattack: Ares
+  added-voiceifvrepair: Ares
+  ares-ai-base-defenses: Ares
+  ares-airandomselectionweight: Ares
+  ares-anim-length: Ares
+  ares-auto-repel: Ares
+  ares-beam-house-color: Ares
+  ares-berserk-keys: Ares
+  ares-bolt-particle-system: Ares
+  ares-bridge-absolute-destroyer: Ares
+  ares-build-time-keys: Ares
+  ares-cameo-palette: Ares
+  ares-campaign-list-size: Ares
+  ares-campaign-score-themes: Ares
+  ares-campaign-summary: Ares
+  ares-carryall-allowed: Ares
+  ares-carryall-size-limit: Ares
+  ares-cloak-guard-and-gattling-keys: Ares
+  ares-cloak-states: Ares
+  ares-clonedas: Ares
+  ares-convert-deploy: Ares
+  ares-country-interface-keys: Ares
+  ares-country-lobby-keys: Ares
+  ares-culling: Ares
+  ares-damage-air-consider-bridges: Ares
+  ares-damage-deployed: Ares
+  ares-damagesmokeparticlesystems: Ares
+  ares-damagesparks: Ares
+  ares-damagesparksparticlesystems: Ares
+  ares-debris-chance: Ares
+  ares-debug-keys: Ares
+  ares-degrade-amount: Ares
+  ares-degrade-amountconsumer: Ares
+  ares-degrade-amountnormal: Ares
+  ares-degrade-enabled: Ares
+  ares-degrade-percentage: Ares
+  ares-degrades: Ares
+  ares-dig-keys: Ares
+  ares-dock-unload-keys: Ares
+  ares-droppod-maximum: Ares
+  ares-droppod-minimum: Ares
+  ares-droppod-types: Ares
+  ares-eva-keys: Ares
+  ares-explosiondamage: Ares
+  ares-explosionwarhead: Ares
+  ares-factory-plant-multiplier: Ares
+  ares-factoryowners-permanent: Ares
+  ares-graphicaltext-image: Ares
+  ares-graphicaltext-palette: Ares
+  ares-harvester-kickdelay: Ares
+  ares-harvester-longscan: Ares
+  ares-harvester-scancorrection: Ares
+  ares-harvester-shortscan: Ares
+  ares-harvester-toofardistance: Ares
+  ares-heal-delay: Ares
+  ares-heal-istep: Ares
+  ares-heal-step: Ares
+  ares-heal-ustep: Ares
+  ares-hunter-seeker-ascentspeed: Ares
+  ares-hunter-seeker-descendproximity: Ares
+  ares-hunter-seeker-descentspeed: Ares
+  ares-hunter-seeker-detonateproximity: Ares
+  ares-hunter-seeker-emergespeed: Ares
+  ares-infantry-electrocuted: Ares
+  ares-ion-cannon-beam: Ares
+  ares-ion-cannon-blast: Ares
+  ares-ion-cannon-damage: Ares
+  ares-ion-cannon-rock: Ares
+  ares-ion-cannon-warhead: Ares
+  ares-ion-cannon-warhead-key: Ares
+  ares-ivan-death-bomb: Ares
+  ares-ivan-death-bomb-allies: Ares
+  ares-ivan-detonate-death-bomb: Ares
+  ares-ivan-flicker-rate: Ares
+  ares-lobby-colors: Ares
+  ares-message-color: Ares
+  ares-more-mo-keys: Ares
+  ares-overlayexplodethreshold: Ares
+  ares-player-auto-repel: Ares
+  ares-preimpact-moves: Ares
+  ares-prism-forwarding: Ares
+  ares-promote-include-passengers: Ares
+  ares-promote-types: Ares
+  ares-randomselectionweight: Ares
+  ares-refinery-storage: Ares
+  ares-relative-damage-terrain: Ares
+  ares-rubble-destroyed: Ares
+  ares-secret-lab-keys: Ares
+  ares-sensorarray-warn: Ares
+  ares-show-debug-campaigns: Ares
+  ares-show-summary: Ares
+  ares-side-interface-keys: Ares
+  ares-side-score-screen-keys: Ares
+  ares-side-survivor-keys: Ares
+  ares-sidebar-palette: Ares
+  ares-small-keys-e: Ares
+  ares-small-keys-f: Ares
+  ares-spawnsparticle-rangemaximum: Ares
+  ares-spawnsparticle-rangeminimum: Ares
+  ares-spy-effect-keys: Ares
+  ares-spy-keep-radar: Ares
+  ares-spyeffect-sabotagedelay: Ares
+  ares-spyeffect-superweapon: Ares
+  ares-spyeffect-superweaponpermanent: Ares
+  ares-stealth-speak-delay: Ares
+  ares-subterranean-speak-delay: Ares
+  ares-superweapon-keys: Ares
+  ares-survivor-keys: Ares
+  ares-team-script-lines: Ares
+  ares-tiberium-damage: Ares
+  ares-tiberium-warhead: Ares
+  ares-tiberiumdamageenabled: Ares
+  ares-tiberiumexplosiveanim: Ares
+  ares-tiberiumexplosivewarhead: Ares
+  ares-tiberiumhealenabled: Ares
+  ares-tiberiumremains: Ares
+  ares-trigger-actions: Ares
+  ares-tunnel-networks: Ares
+  ares-type-cursor-keys: Ares
+  ares-type-presentation-keys: Ares
+  ares-type-select-use-deploy: Ares
+  ares-units-unsellable: Ares
+  ares-vehicle-thief-kill-pilots: Ares
+  ares-voice-airstrike-abort: Ares
+  ares-warhead-effect-keys: Ares
+  ares-wave-house-color: Ares
+  ares-wave-laser: Ares
+  paradrop-country-side-lists: Ares
+  turret-reload-range-missile-keys: Ares
+  added-airburstspread: Ares, Phobos
+  added-anim-damage-delay: Ares, Phobos
+  added-ballisticscatter-range: Ares, Phobos
+  added-bolt-beam-colors: Ares, Phobos
+  added-veteranbuildings: Ares, Phobos
+  added-approach-target-keys: Phobos
+  added-areafire-target: Phobos
+  added-autodeath: Phobos
+  added-boarding-keys: Phobos
+  added-buildingproductionqueue: Phobos
+  added-buildingtypeselectable: Phobos
+  added-burst-delays: Phobos
+  added-cameopriority: Phobos
+  added-cantarget: Phobos
+  added-clusterscatter: Phobos
+  added-combatalert: Phobos
+  added-createunit: Phobos
+  added-decloakdamagedtargets: Phobos
+  added-explodes-killpassengers: Phobos
+  added-extended-aircraft-missions: Phobos
+  added-extrawarheads: Phobos
+  added-harvesterscanafterunload: Phobos
+  added-issinglecolor: Phobos
+  added-launchsw: Phobos
+  added-mind-control-enhancements: Phobos
+  added-nomanualmove: Phobos
+  added-opentopped-ignorerangefinding: Phobos
+  added-phobos-airburst-keys: Phobos
+  added-phobos-attached-effect-drawing: Phobos
+  added-phobos-attached-effect-types: Phobos
+  added-phobos-country-effects: Phobos
+  added-phobos-critical-hits: Phobos
+  added-phobos-effect-requirements-revenge-reflect: Phobos
+  added-phobos-forced-weapons: Phobos
+  added-phobos-interception: Phobos
+  added-phobos-laser-trails: Phobos
+  added-phobos-passenger-deletion: Phobos
+  added-phobos-shield-drawing: Phobos
+  added-phobos-shields: Phobos
+  added-phobos-sidebar-counters: Phobos
+  added-phobos-superweapon-sidebar: Phobos
+  added-radialindicatorvisibility: Phobos
+  added-retargetself: Phobos
+  added-shrapnel-ground-buildings: Phobos
+  added-strafing-shots: Phobos
+  added-subjecttoground: Phobos
+  added-unload-keys: Phobos
+  added-warhead-disguise-mind-control-removal: Phobos
+  floating-credit-text: Phobos
+  phobos-more-mo-keys: Phobos
 
 # Records whose keys gamemd reads. The index leaves them out.
 gamemd_records:
@@ -197,13 +520,36 @@ gamemd_records:
   - unloading-class
   - water-crate-setting
   - warhead-debris
+  - added-aiforcepredictionfudge
+  - added-campaignmoneydeltaeasy
+  - added-campaignmoneydeltahard
+  - added-deployfacing
+  - added-distributedweaponfire
+  - added-jumpjetturn
+  - added-radarcolor
+  - building-die-sound-plays
+  - damage-smoke-screen-offset
+  - destroy-particle-systems
+  - magnetron-let-go-falls
+  - mission-par-time-keys
+  - roof-exit-deploying-anim
+  - rubble-art-key
+  - target-coord-offset
+  - voiceselectdeactivated
 
 # Records whose keys we could not place. The index leaves them out until
 # someone with the gamemd rules decides.
-undecided_records:
-  - produce-cash-buildings
-  - theaters-declared-in-rules
-  - vehicle-transports
+undecided_records: []
+
+# Keys that gamemd reads although their record above adds other keys that it
+# does not. The index leaves them out.
+gamemd_keys:
+  ares-ivan-detonate-death-bomb: [CanDetonateDeathBomb]
+  ares-tiberiumdamageenabled: [TiberiumProof, TiberiumTransmogrify]
+  ares-units-unsellable: [Unsellable]
+  produce-cash-buildings: [ProduceCashAmount, ProduceCashDelay, ProduceCashStartup]
+  turret-reload-range-missile-keys: [CMislAcceleration, CMislAltitude, CMislBodyLength, CMislDamage, CMislEliteDamage, CMislLazyCurve, CMislPauseFrames, CMislPitchFinal, CMislPitchInitial, CMislRaiseRate, CMislTiltFrames, CMislTurnRate, CMislType, DMislAcceleration, DMislAltitude, DMislBodyLength, DMislDamage, DMislEliteDamage, DMislLazyCurve, DMislPauseFrames, DMislPitchFinal, DMislPitchInitial, DMislRaiseRate, DMislTiltFrames, DMislTurnRate, DMislType, V3RocketAcceleration, V3RocketAltitude, V3RocketBodyLength, V3RocketDamage, V3RocketEliteDamage, V3RocketLazyCurve, V3RocketPauseFrames, V3RocketPitchFinal, V3RocketPitchInitial, V3RocketRaiseRate, V3RocketTiltFrames, V3RocketTurnRate, V3RocketType]
+  vehicle-transports: [Size, SizeLimit]
 
 # Examples for the main groups. Every key an example sets must be a key the
 # group lists; the script refuses an example that sets any other.
@@ -317,7 +663,7 @@ spawn_ini: |
   HouseHandicaps | Multi1 | -1 | who-is-playing | The difficulty slot a computer seat plays at. `Multi1` to `Multi8` name the seats. `-1` follows `AIDifficulty`.
   SpawnLocations | Multi1 | -1 | who-is-playing | The map start position, `0` to `7`, a seat begins at. `Multi1` to `Multi8` name the seats.
   IsSpectator | Multi1 | no | who-is-playing | `yes` makes the person in a seat watch instead of play. `Multi1` to `Multi8` name the seats.
-  Multi1_Alliances | HouseAllyOne | -1 | who-is-playing | One seat this seat allies with. `HouseAllyOne` to `HouseAllyEight` hold up to eight, and `[Multi1_Alliances]` to `[Multi8_Alliances]` name the seats.
+  Multi1_Alliances | HouseAllyOne | -1 | who-is-playing | One seat this seat allies with. `HouseAllyOne` to `HouseAllySixteen` hold up to sixteen, and `[Multi1_Alliances]` to `[Multi8_Alliances]` name the seats.
   GlobalFlags | GlobalFlag0 | no | a-campaign-mission | A scenario flag a campaign mission starts with set. `GlobalFlag0` to `GlobalFlag49`.
 
 # What each OPENTS.INI key does. The script reads the key names and the
@@ -394,3 +740,101 @@ opents_ini:
   Palettes/Game:
     effect: "The palette the game is drawn with until a theater loads."
     anchor: the-palettes-it-starts-with
+  Files/RA2Rules:
+    effect: "Red Alert 2's rules, whose `[Countries]` order numbers the houses its missions name."
+    anchor: the-files-it-reads
+  Files/RA2Eva:
+    effect: "Red Alert 2's announcer lines, which its missions speak."
+    anchor: the-files-it-reads
+  Files/RA2Audio:
+    effect: "Red Alert 2's sample archive, read for a sample that no Yuri's Revenge archive holds."
+    anchor: the-files-it-reads
+  Files/Mission:
+    effect: "The campaign mission list, which names each briefing and loading screen."
+    anchor: the-files-it-reads
+  Files/MapSelect:
+    effect: "The campaign map selection file."
+    anchor: the-files-it-reads
+  Files/TheaterSuffix:
+    effect: "The suffix after a theater's root name in the name of its tile set file."
+    anchor: the-files-it-reads
+  Archives/ExpandPrefix:
+    effect: "The prefixes of the numbered expansion archives, separated by commas."
+    anchor: the-files-it-reads
+  Archives/CachePrefix:
+    effect: "The prefixes of the numbered cache archives, separated by commas."
+    anchor: the-files-it-reads
+  Archives/Theme:
+    effect: "A score archive mounted before `THEMEMD.MIX`, so its music is found first."
+    anchor: null
+    page: mod-ini
+  Menu/FollowMenuButtons:
+    effect: "`no` keeps every title menu button although the UI file hides, disables or redirects some."
+    anchor: null
+    page: mod-ini
+  Display/OriginalGameFont:
+    effect: "Forces the player's Original game font setting on or off."
+    default: "the player's choice"
+    anchor: null
+    page: mod-ini
+  Display/GlyphFallback:
+    effect: "Forces the player's Glyph fallback setting on or off."
+    default: "the player's choice"
+    anchor: null
+    page: mod-ini
+  Lobby/Sounds:
+    effect: "Forces the sounds of the player's Lobby alerts setting on or off."
+    default: "the player's choice"
+    anchor: null
+    page: mod-ini
+  Lobby/MapFavorites:
+    effect: "`no` hides the stars and the Favourites and Recent lists in the map picker."
+    default: "yes"
+    anchor: null
+    page: mod-ini
+  Lobby/Presets:
+    effect: "`no` hides the preset bar of the skirmish lobby."
+    default: "yes"
+    anchor: null
+    page: mod-ini
+  Lobby/Spectators:
+    effect: "`no` stops people joining a LAN game or CnCNet room to watch; `yes` keeps it on."
+    default: "the host's choice"
+    anchor: null
+    page: mod-ini
+  LoadScreen/SideFill:
+    effect: "`no` leaves the bars beside the loading picture black in the modern style."
+    anchor: null
+    page: mod-ini
+  LoadScreen/HiResPictures:
+    effect: "`no` stops the loading screen looking for high-resolution copies of its picture."
+    anchor: null
+    page: mod-ini
+  LoadScreen/NativeBars:
+    effect: "`no` keeps the original title bar, progress strip and player bars in the modern style."
+    anchor: null
+    page: mod-ini
+  LoadScreen/NativeFlags:
+    effect: "`no` enlarges the flag pictures with the rest of the loading screen in the modern style."
+    anchor: null
+    page: mod-ini
+  Missions/Progress:
+    effect: "`no` hides the count of won missions in the mission list."
+    default: "yes"
+    anchor: null
+    page: mod-ini
+  Missions/RedAlert2:
+    effect: "`yes` lists the Red Alert 2 missions, `no` leaves them out."
+    default: "listed with Yuri's Revenge's own rules and campaign list"
+    anchor: null
+    page: mod-ini
+  Missions/YurisRevenge:
+    effect: "`yes` lists the Yuri's Revenge missions after the first of each side, `no` leaves them out."
+    default: "listed with Yuri's Revenge's own rules and campaign list"
+    anchor: null
+    page: mod-ini
+  Missions/RedAlert2Rules:
+    effect: "`yes` gives a Red Alert 2 mission the changes in `ui/ra2rules.ini`, `no` does not."
+    default: "yes with Yuri's Revenge's own rules"
+    anchor: null
+    page: mod-ini
