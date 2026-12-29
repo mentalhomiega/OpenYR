@@ -220,7 +220,7 @@ namespace NetGlobal
 	{
 		bool WeAreHost = false;			// this machine runs the game
 		bool IsHost = false;			// the packet came from the address of the host we joined
-		bool IsMember = false;			// a roster player with the packet's name and the packet's address
+		bool IsMember = false;			// a roster player with the packet's address, and its name where the command carries one
 		bool AcceptOnly = false;		// the packet is an accept status, which every player sends
 	};
 

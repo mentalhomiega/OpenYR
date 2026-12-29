@@ -1406,7 +1406,7 @@ void Test_Lobby_Input_Limits(void)
 		sender.AcceptOnly = accept_only;
 		return(NetGlobal::Lobby_Sender_Allowed(command, sender));
 	};
-	NetCommandType const host_commands[] = {NET_CONFIRM_JOIN, NET_GO, NET_LOADGAME, NET_PREVIEW_MODE};
+	NetCommandType const host_commands[] = {NET_CONFIRM_JOIN, NET_GO, NET_LOADGAME, NET_PREVIEW_MODE, NET_REJECT_JOIN};
 	for (NetCommandType const command : host_commands) {
 		Check(Allowed(command, false, true, true), "a guest obeys the host's address");
 		Check(!Allowed(command, false, false, true), "a guest ignores a host command from another address, member or not");
@@ -1421,6 +1421,8 @@ void Test_Lobby_Input_Limits(void)
 	Check(Allowed(NET_PRIV_GAMEOPT, true, false, true) && !Allowed(NET_PRIV_GAMEOPT, true, false, false) && !Allowed(NET_PRIV_GAMEOPT, false, true, true),
 		"private options reach only a host, from the address of the player named");
 	Check(Allowed(NET_QUERY_JOIN, true, false, false) && !Allowed(NET_QUERY_JOIN, false, false, false), "only a host takes a request to join");
+	Check(Allowed(NET_REQ_PREVIEW, true, false, true) && !Allowed(NET_REQ_PREVIEW, true, false, false) && !Allowed(NET_REQ_PREVIEW, false, true, true),
+		"only a host sends the preview, and only to a player in the room");
 	Check(Allowed(NET_CHAT_ANNOUNCE, false, false, false), "other lobby commands are not gated");
 }
 

@@ -805,10 +805,11 @@ namespace NetGlobal
 	/// <summary>
 	/// Decides whether a lobby packet may act on our lobby, from who sent it.
 	/// </summary>
-	/// <remarks>Packets from the host (the start order, the join confirmation, the full game options,
-	/// the preview) must come from the host's address; the host's own lobby ignores them. Packets
+	/// <remarks>Packets from the host (the start order, the join confirmation or refusal, the full game
+	/// options, the preview) must come from the host's address; the host's own lobby ignores them. Packets
 	/// that speak for a player (private options, an accept status) must come from that player's
-	/// address, not just carry the name. A request to join goes to the host only.</remarks>
+	/// address, not just carry the name. A request to join goes to the host only, and only a player in
+	/// the room is sent the preview.</remarks>
 	bool Lobby_Sender_Allowed(NetCommandType command, LobbySender const & sender) noexcept
 	{
 		switch (command) {
@@ -816,6 +817,7 @@ namespace NetGlobal
 			case NET_GO:
 			case NET_LOADGAME:
 			case NET_PREVIEW_MODE:
+			case NET_REJECT_JOIN:
 				return(!sender.WeAreHost && sender.IsHost);
 
 			case NET_PUB_GAMEOPT:
@@ -827,8 +829,10 @@ namespace NetGlobal
 			case NET_PRIV_GAMEOPT:
 				return(sender.WeAreHost && sender.IsMember);
 
-			case NET_QUERY_JOIN:
 			case NET_REQ_PREVIEW:
+				return(sender.WeAreHost && sender.IsMember);
+
+			case NET_QUERY_JOIN:
 				return(sender.WeAreHost);
 
 			default:
