@@ -20,6 +20,7 @@
 #include "globals.h"
 #include "goptions.h"
 #include "perfstat.h"
+#include "scenario.h"
 #include "shellmap.h"
 #include "surface.h"
 #include "ui/rml/rmlfontgame.h"
@@ -280,7 +281,8 @@ bool Match_On_Screen(void)
 
 // The game's state may be read: a scenario is in play and none is being started, loaded or torn down. A load takes the
 // scenario out of play before it replaces the houses, objects and map, and a start or end does the same around its work, yet
-// each of their progress steps lets the interface run. The documents then keep what they last showed and read nothing.
+// each of their progress steps lets the interface run. The documents then read nothing: they come down for a loading screen
+// and otherwise keep what they last showed.
 bool Game_State_Readable(void)
 {
 	return(ScenarioActive && ScenarioInit == 0);
@@ -341,6 +343,12 @@ bool Update_Console(HudLayoutClass & layout)
 void UIHudClass::Update(void)
 {
 	if (Match_On_Screen() && !Game_State_Readable()) {
+		// A loading screen covers the match, so what the match before it showed comes down.
+		if (Scen->IsReadingScenario && Shown_Count() > 0) {
+			DebugString("UIHud: %d documents hidden for the loading screen\n", Shown_Count());
+			Hide_All();
+			Video_Mark_Overlay_Dirty();
+		}
 		return;
 	}
 	if (Match_On_Screen()) {
@@ -500,7 +508,7 @@ bool UIHudClass::Replaces(char const * name) const
 }
 
 
-void UIHudClass::Shutdown(void)
+void UIHudClass::Hide_All(void)
 {
 	for (UIHudSlot & slot : Slots) {
 		if (slot.Shown) {
@@ -512,5 +520,11 @@ void UIHudClass::Shutdown(void)
 		UIShell.Hide_Hud(*ConsoleSlot.Element);
 	}
 	ConsoleSlot = UIHudSlot();
+}
+
+
+void UIHudClass::Shutdown(void)
+{
+	Hide_All();
 	GameFontReady = false;
 }
