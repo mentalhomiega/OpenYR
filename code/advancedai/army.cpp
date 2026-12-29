@@ -2012,6 +2012,12 @@ void ArmyClass::Sail(HouseClass const & house, KnowledgeClass const & knowledge)
 		BuildingClass * const target = choice != NULL ? Building_By_ID(choice->ID) : NULL;
 		if (target != NULL && !target->IsInLimbo) {
 			Attack(ship, *target);
+		} else if (choice != NULL) {
+			// The house does not know that the structure is gone until it looks at the place.
+			Cell const place = Map.Nearby_Location(choice->Place, ship.Class->Speed, Map.Get_Cell_Zone(ship.Get_Cell(), ship.Class->MZone), ship.Class->MZone);
+			if (place != CELL_NONE) {
+				Go(ship, place, true);
+			}
 		}
 	}
 }
@@ -2073,11 +2079,13 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 	for (int index = 0; index < Technos.Count() && target == NULL; index++) {
 		target = Technos[index]->ID == choice->ID ? Technos[index] : NULL;
 	}
-	if (target == NULL || target->IsInLimbo) {
-		return;
-	}
 	AUTOTEST_LOG("aireason %s sends %d aircraft against %s at %d,%d, frame %d\n", house.Class->Name(), (int)ready.size(), choice->Type->Name(), choice->Place.X, choice->Place.Y, Frame);
 	for (AircraftClass * craft : ready) {
-		Attack(*craft, *target);
+		// As with ships, a target that is gone is looked for where it was.
+		if (target != NULL && !target->IsInLimbo) {
+			Attack(*craft, *target);
+		} else {
+			Go(*craft, choice->Place, true);
+		}
 	}
 }

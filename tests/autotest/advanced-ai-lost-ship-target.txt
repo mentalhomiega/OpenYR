@@ -1,0 +1,15 @@
+; The advanced Computer AI remembers a naval yard (GAYARD) of the player that is gone, as the dog (DOG) that saw it is dead. Its ship (HYD) sails to
+; the place and looks, where it stayed where it was before.
+; Expected with ComputerAI=Advanced: the last aiknows line counts one structure less than the first.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/advanced-ai-lost-ship-target.txt -Map XMP08T2.MAP -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aiknows|Exception"
+10 command CenterBase
+20 reveal
+100 own GAYARD 62 58
+110 enemy DOG 56 57
+160 kill DOG
+170 kill GAYARD 1
+180 aiknows
+190 enemy HYD 62 68
+1000 where HYD
+1001 aiknows
+1010 quit
