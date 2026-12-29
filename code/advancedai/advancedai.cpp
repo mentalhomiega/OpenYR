@@ -35,7 +35,7 @@ void AdvancedAIClass::AI(void)
 		// The ore changes slowly, so every 16th round is enough.
 		case 1:
 			if (round % 16 == 0 || Frame < 2 * ROUND_FRAMES) {
-				Planner.Look_For_Ore(House, Knowledge);
+				Planner.Look_For_Ore(House);
 			}
 			break;
 
@@ -53,6 +53,10 @@ void AdvancedAIClass::AI(void)
 
 		case 4:
 			Army.Defend(House, Knowledge);
+			break;
+
+		case 5:
+			Planner.Search_On(House, Knowledge);
 			break;
 
 		case 6:

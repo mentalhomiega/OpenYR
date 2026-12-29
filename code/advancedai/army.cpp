@@ -1135,6 +1135,13 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 	int const reach = Longest_Reach(soldiers);
 	// Without any structure left, what was seen lately will do.
 	bool const has_structures = std::any_of(knowledge.Sightings().begin(), knowledge.Sightings().end(), [](SightingType const & sighting) { return(sighting.Is_Building()); });
+	// The guards are listed once, because every target asks for those around it.
+	std::vector<std::pair<Cell, int>> dangers;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (sighting.IsPlaceKnown && Is_Dangerous(sighting, is_flying)) {
+			dangers.emplace_back(sighting.Place, sighting.Worth());
+		}
+	}
 	long long best = 0;
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		int kind = sighting.IsPlaceKnown ? Kind_Value(plan.Target, sighting) : 0;
@@ -1156,10 +1163,8 @@ bool ArmyClass::Find_Target(HouseClass const & house, KnowledgeClass const & kno
 			continue;
 		}
 		int guards = 0;
-		for (SightingType const & other : knowledge.Sightings()) {
-			if (other.IsPlaceKnown && Is_Dangerous(other, is_flying) && Cells_Between(other.Place, sighting.Place) <= BATTLE) {
-				guards += other.Worth();
-			}
+		for (auto const & [danger, worth] : dangers) {
+			guards += Cells_Between(danger, sighting.Place) <= BATTLE ? worth : 0;
 		}
 		int const distance = Cells_Between(sighting.Place, from) + 20;
 		// Who sent a raid has the fewer soldiers at home.
