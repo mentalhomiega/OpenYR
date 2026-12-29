@@ -97,6 +97,7 @@ class ArmyClass
 			stream.Serialize(LastAlarmFrame);
 			stream.Serialize(Stances);
 			stream.Serialize(Surprise);
+			stream.Serialize(IsTested);
 			stream.Serialize(OrdersLeft);
 			stream.Serialize(Destroyed);
 			stream.Serialize(Lost);
@@ -140,9 +141,8 @@ class ArmyClass
 			int ProgressFrame = 0;	// When its assault last did any damage.
 			int ProgressMark = 0;	// The lowest strength its targets had together, and how many they were.
 			int ProgressCount = 0;
-			std::vector<int> Met;	// The armed enemies its assault met, by ID, and what they are worth.
-			int MetWorth = 0;
-			int ExpectedWorth = 0;	// What was known at the target before.
+			int MetWorth = 0;		// The most enemies its assault had around it at one time, in credits.
+			int ExpectedWorth = 0;	// What it reckoned to meet at the target.
 			int Surprise = 100;		// The enemies it reckons with there against these, in percent.
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
@@ -162,7 +162,6 @@ class ArmyClass
 				stream.Serialize(ProgressFrame);
 				stream.Serialize(ProgressMark);
 				stream.Serialize(ProgressCount);
-				stream.Serialize(Met);
 				stream.Serialize(MetWorth);
 				stream.Serialize(ExpectedWorth);
 				stream.Serialize(Surprise);
@@ -261,7 +260,8 @@ class ArmyClass
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
 		int LastAlarmFrame = 0;
 		StancesClass Stances;
-		int Surprise = 150;				// The enemies its attacks meet against those that were known before, in percent.
+		int Surprise = 100;				// The enemies its attacks meet against those that were known before, in percent.
+		bool IsTested = false;			// Whether an attack of its own has met the enemies yet.
 		int OrdersLeft = 0;
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;

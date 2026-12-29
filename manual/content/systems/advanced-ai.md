@@ -77,7 +77,7 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - The more soldiers an attack has, the wider its lines are, from three columns below 12 soldiers to eleven from 160 on.
 - Those who are more than 18 cells behind when an attack strikes do not walk into the fight one by one. Five or more follow as a group of their own, and fewer go back to the rally point.
 - An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
-- An attack usually meets more enemies than were known at its target. The computer player counts those known there at first half as many again, and corrects that after each attack by what it met, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
+- The odds of an attack count the enemies known at its target and a third of the known ones elsewhere, as some of those come to help. Until its first attack on the ground has arrived, the computer player takes the enemies to have at least three quarters of what its own army is worth, and three fifths of what is missing to stand at the target. After each attack it corrects its estimate by the most enemies that were around its soldiers at one time, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
 - An army that has not attacked for 3 minutes also takes a target with few guards when the odds at the other one are too low, and goes with less than the plan's `MinValue`, down to 3,000 credits.
 - An attack of 20 soldiers or more turns back when fewer than 40 percent of them are left, unless its odds are still 200 or better.
 - When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
@@ -140,7 +140,7 @@ Mix.Raider=50
 | `MinSpeed` | `0` | The lowest [`Speed`](/keys/speed/) that may come along. |
 | `Odds` | `130` | What the force must be worth against the known enemies at the target, in percent. |
 | `Retreat` | `45` | The odds at which it turns back. |
-| `Patience` | `240` | The seconds it waits for these odds, counted from the last attack on the ground. After that, even odds will do, and each further wait of this length lowers them by 10, down to 70. A plan with a `MaxValue` gives way to another one instead. |
+| `Patience` | `240` | The seconds it waits for these odds, counted from the last attack on the ground. After that, odds of 120 will do, and each further wait of this length lowers them by 10, down to 100. A plan with a `MaxValue` gives way to another one instead. |
 | `Pause` | `30` | The seconds until the next attack can set out. |
 | `Engineers` | `0` | The engineers to train for the attack. `Push` and `Strike` have `3`. |
 | `Mix.AntiArmor`, `Mix.AntiInfantry`, `Mix.AntiAir`, `Mix.Siege`, `Mix.Raider` | `0` | How much more a type of that role is worth while the army is built for this plan, in percent. |

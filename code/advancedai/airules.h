@@ -139,6 +139,26 @@ constexpr int Learn_Surprise(int surprise, long long met, long long expected)
 }
 
 
+// The worst odds a house settles for after a long wait, in percent.
+constexpr int LEAST_ODDS = 70;
+
+// The odds it still asks for after some rounds of patience: those of its plan at first, then less with each round. It never settles for less than
+// even ones, because such attacks cost more than they destroy.
+constexpr int Odds_After_Waiting(int odds, int rounds)
+{
+	constexpr int EVEN = 100;
+	return(rounds == 0 ? odds : std::min(odds, std::max(130 - rounds * 10, EVEN)));
+}
+
+
+// What the enemies still unseen at a place are worth, in credits. Until an attack has met them, the enemies are taken to have an army of at
+// least three quarters of the house's own, and three fifths of that at the place.
+constexpr int Unseen_Defenders(long long known, long long own)
+{
+	return(static_cast<int>(std::max(own * 3 / 4 - known, 0LL) * 3 / 5));
+}
+
+
 // What is left of that guess after some rounds of patience. The enemies grow as well, so an army that only ever waited would not win.
 constexpr int Bold_Surprise(int surprise, int rounds)
 {

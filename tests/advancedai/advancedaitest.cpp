@@ -117,6 +117,18 @@ void Test_Learning(void)
 }
 
 
+void Test_Unseen(void)
+{
+	using AdvancedAIRules::Unseen_Defenders;
+	Check(Unseen_Defenders(0, 10000) == 4500 && Unseen_Defenders(3000, 10000) == 2700, "of an enemy army nobody met yet, a part is still unseen");
+	Check(Unseen_Defenders(7500, 10000) == 0 && Unseen_Defenders(20000, 10000) == 0, "an enemy army known to be large holds nothing more");
+
+	using AdvancedAIRules::Odds_After_Waiting;
+	Check(Odds_After_Waiting(130, 0) == 130 && Odds_After_Waiting(130, 1) == 120 && Odds_After_Waiting(130, 3) == 100, "patience that runs out lowers the odds step by step");
+	Check(Odds_After_Waiting(130, 50) == 100 && Odds_After_Waiting(90, 50) == 90, "odds worse than even are only taken by a plan that asks for them");
+}
+
+
 void Test_Retreat(void)
 {
 	using namespace AdvancedAIRules;
@@ -181,6 +193,7 @@ int main(void)
 	Test_Needs();
 	Test_Square_Root();
 	Test_Learning();
+	Test_Unseen();
 	Test_Retreat();
 	Test_Formation();
 	Test_Digging_In();
