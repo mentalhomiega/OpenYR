@@ -13442,10 +13442,20 @@ void TechnoClass::Rocking_AI(void)
 		AngleRotatedForwards = 0.0f;
 	}
 
-	// A unit tipped past a half turn in either direction is destroyed (TechnoClass::vt_entry_41C, 0x70BC23). An unlinked unit is clamped to 45 degrees first, so only a linked unit reaches this.
+	// A unit tipped past a half turn in either direction is destroyed (TechnoClass::vt_entry_41C, 0x70BC23). An unlinked unit gets here when further blasts rock it on from the 45 degree limit.
 	if (AngleRotatedSideways > 3.1415927f || AngleRotatedSideways < -3.1415927f || AngleRotatedForwards > 3.1415927f || AngleRotatedForwards < -3.1415927f) {
 		int damage = TClass->MaxStrength;
 		Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false);
+
+		// The debug mode's invulnerable cheat and an Unkillable effect keep the unit alive. It then stands level again, where its tilt
+		// would otherwise grow faster every frame for the rest of the game.
+		if (IsActive && Strength > 0) {
+			Clear_Direct_Rocker_Link();
+			AngleRotatedSideways = 0.0f;
+			AngleRotatedForwards = 0.0f;
+			RockingSidewaysPerFrame = 0.0f;
+			RockingForwardsPerFrame = 0.0f;
+		}
 	}
 }
 

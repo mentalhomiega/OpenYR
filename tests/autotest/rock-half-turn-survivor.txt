@@ -1,0 +1,16 @@
+; A Rhino (HTNK) tipped 170 degrees under the debug mode's invulnerable cheat. Yuri's Revenge destroys a unit past a half turn; the cheat
+; refuses the kill, and the tilt then grew faster every frame, so the tank spun where it stood for the rest of the game.
+; Expected: both tilts and both rates are 0 on the rock lines at 90 and 200, with full strength. Tipped again at 210 with the
+; cheat off, the Rhino is destroyed: `where HTNK` at 230 lists nothing.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/rock-half-turn-survivor.txt -Settings "[Options]<newline>DebugMode=yes" -AIPlayers 0 -Seconds 60 -Uncapped -Filter "AUTOTEST   (rock|where)|AUTOTEST frame 230|DEBUG|Exception"
+10 grantunit HTNK 62 62
+50 command DebugInvulnerable
+60 settilt HTNK 170 20
+62 rock HTNK
+90 rock HTNK
+200 rock HTNK
+205 command DebugInvulnerable
+210 settilt HTNK 170 20
+212 rock HTNK
+230 where HTNK
+240 quit
