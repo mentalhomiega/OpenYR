@@ -71,7 +71,7 @@ The table lists every entry a sequence section may have and the action each one 
 | `FireFly` | Firing while flying |
 | `Struggle` | Struggling inside a web |
 | `Tread`, `Swim`, `WetIdle1`, `WetIdle2`, `WetDie1`, `WetDie2`, `WetAttack` | Water forms for a [`MovementZone=AmphibiousDestroyer`](/keys/movementzone/) soldier in water. `Tread` replaces `Ready` and `Prone`, `Swim` replaces `Walk` and `Crawl`, `WetIdle1` and `WetIdle2` replace the two idles, `WetDie1` and `WetDie2` replace `Die1` and `Die2`, and `WetAttack` replaces `FireUp` and `FireProne`. The dry sequence plays when the water form is empty |
-| `Deploy` | Deploying, for a [`Deployer=yes`](/keys/deployer/#scope-infantrytype) type |
+| `Deploy` | Deploying, for a [`Deployer=yes`](/keys/deployer/) type |
 | `Deployed` | Standing deployed |
 | `DeployedFire` | Firing while deployed |
 | `DeployedIdle` | Idling while deployed; never played |

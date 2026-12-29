@@ -16,4 +16,4 @@ Deployer=yes
 DeployedCrushable=no
 ```
 
-The key only matters for a soldier whose type sets [`Deployer=yes`](/keys/deployer/#scope-infantrytype), since only such a soldier can be deployed.
+The key only matters for a soldier whose type sets [`Deployer=yes`](/keys/deployer/), since only such a soldier can be deployed.

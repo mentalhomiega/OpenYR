@@ -4053,15 +4053,6 @@ bool UnitClass::Do_Special_Unload(int & delay)
 		return(true);
 	}
 
-	// A Deployer=yes vehicle, such as the Chaos Drone, fires its AreaFire weapon where it stands. One that also has
-	// DeploysInto (a Mental Omega Scorpion Miner, Quad or Boid) still unfolds into its building.
-	if (Class->IsDeployer && Class->DeploysInto == NULL) {
-		Assign_Destination(NULL);
-		Assign_Target(&Map[Get_Cell()]);
-		Assign_Mission(MISSION_ATTACK);
-		delay = 1;
-		return(true);
-	}
 	return(false);
 }
 
@@ -5394,7 +5385,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 					if (Charge < Class->MaxCharge) {
 						action = ACTION_NO_DEPLOY;
 					}
-				} else if (!Class->IsSimpleDeployer && !Class->IsDeployer && !Class->IsDeployFire) {
+				} else if (!Class->IsSimpleDeployer && !Class->IsDeployFire) {
 					// UnitClass::MouseOverObject (0x73FD50) offers the self action to a DeployFire=yes vehicle.
 					action = ACTION_NONE;
 				}

@@ -7,7 +7,7 @@ when_omitted:
   value: "-1"
 ---
 
-A [`Deployer=yes`](/keys/deployer/#scope-infantrytype) soldier with `UndeployDelay` set to a number of frames stays dug in for that many frames after it deploys, then packs up on its own. A negative value, the default, leaves packing up to orders and to the computer player rules in [Deployer](/keys/deployer/#scope-infantrytype).
+A [`Deployer=yes`](/keys/deployer/) soldier with `UndeployDelay` set to a number of frames stays dug in for that many frames after it deploys, then packs up on its own. A negative value, the default, leaves packing up to orders and to the computer player rules in [Deployer](/keys/deployer/).
 
 ```ini title="rulesmd.ini"
 [MYPSYCHIC] ; example InfantryType

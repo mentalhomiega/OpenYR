@@ -114,7 +114,7 @@ UnitTypeClass::UnitTypeClass(char const * ininame) :
 	ConvertScript(NULL),
 	IsVoiceIFVRepairSet(false),
 	VoiceIFVRepair(VOC_NONE),
-	IsDeployer(false),
+	UnusedUTypeBool1(false),
 	DeployingAnim(NULL),
 	IsToHarvest(false),
 	IsToVeinHarvest(false),
@@ -405,7 +405,6 @@ bool UnitTypeClass::Read_INI(CCINIClass const & ini)
 			IsVoiceIFVRepairSet = true;
 			VoiceIFVRepair = ini.Get_VocType(Name(), "VoiceIFVRepair", VoiceIFVRepair);
 		}
-		IsDeployer = ini.Get_Bool(Name(), "Deployer", IsDeployer);
 		AuxSound1 = ini.Get_VocType(Name(), "DeploySound", AuxSound1);
 		AuxSound2 = ini.Get_VocType(Name(), "UndeploySound", AuxSound2);
 		DeployingAnim = TGet_Class(ini, Name(), "DeployingAnim", DeployingAnim);
@@ -699,7 +698,7 @@ void UnitTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ConvertScript);
 	stream.Serialize(IsVoiceIFVRepairSet);
 	stream.Serialize(VoiceIFVRepair);
-	stream.Serialize(IsDeployer);
+	stream.Serialize(UnusedUTypeBool1);
 	stream.Serialize(DeployingAnim);
 	stream.Serialize(IsToHarvest);
 	stream.Serialize(IsToVeinHarvest);

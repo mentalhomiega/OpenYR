@@ -83,8 +83,8 @@ class UnitTypeClass : public TechnoTypeClass
 		bool IsVoiceIFVRepairSet;
 		VocType VoiceIFVRepair;
 
-		// A Deployer=yes vehicle answers the deploy command by firing its AreaFire weapon where it stands.
-		bool IsDeployer;
+		// Unused. It held the vehicle's Deployer=, which Yuri's Revenge reads for soldiers only; saved games keep its place.
+		bool UnusedUTypeBool1;
 		AnimTypeClass * DeployingAnim;
 
 		/*

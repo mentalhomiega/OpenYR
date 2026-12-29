@@ -1,0 +1,23 @@
+; Deployer= is a key of soldiers: Yuri's Revenge reads it in InfantryTypeClass only. Mental Omega also writes it on aircraft-like vehicles that
+; cannot deploy, such as the Wolfhound (WOLF) and the Warhawk (COMA); they showed the deploy cursor and fired at their own cell when told
+; to deploy. The Chaos Drone (CAOS) deploys through DeployFire=yes and must keep doing so.
+; Expected: `cursor` over the selected WOLF and COMA gives no Self action, and after DeployObject they stay on Guard with no target;
+; over CAOS it gives Self.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/mo-vehicle-deployer.txt -Mods MentalOmega -Country 3 -AIPlayers 0 -Seconds 90 -Uncapped -Filter "AUTOTEST   (cursor|where)|Exception"
+10 reveal
+20 grantunit WOLF 56 44
+21 grantunit COMA 60 48
+22 grantunit CAOS 64 44
+60 view 60 46
+80 cursor WOLF 56 44
+82 cursor COMA 60 48
+84 cursor CAOS 64 44
+100 select WOLF
+101 command DeployObject
+102 select COMA
+103 command DeployObject
+110 where WOLF
+110 where COMA
+140 where WOLF
+140 where COMA
+150 quit
