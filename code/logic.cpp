@@ -71,6 +71,7 @@
 #include "object.h"
 #include "ovrlight.h"
 #include "partsys.h"
+#include "prefetch.h"
 #include "rules.h"
 #include "scenario.h"
 #include "session.h"
@@ -90,7 +91,6 @@
 #include "bench.hh"
 #include "tracker.h"
 
-#include <xmmintrin.h>
 #include "perfstat.h"
 #include "psydom.h"
 
@@ -330,28 +330,6 @@ static int Pick_Ambient_Change_Timer(void)
 		return(Scen->DominatorAmbientChangeRate);
 	}
 	return(TICKS_PER_MINUTE * Rule->AmbientLightChangeRate);
-}
-
-
-// Asks the processor to load the cache lines of some memory, from a byte offset to the end, ahead of their use.
-static void Prefetch_Lines(void const * memory, size_t from, size_t size)
-{
-	for (size_t offset = from; offset < size; offset += 64) {
-		_mm_prefetch((char const *)memory + offset, _MM_HINT_T0);
-	}
-}
-
-
-// The part of an object that Prefetch_Object_Start asks for: what tells its kind and where it is.
-static size_t const OBJECT_START_BYTES = sizeof(ObjectClass);
-
-
-/// <summary>
-/// Starts the load of the first part of an object two turns before its AI.
-/// </summary>
-static void Prefetch_Object_Start(ObjectClass const * object)
-{
-	Prefetch_Lines(object, 0, OBJECT_START_BYTES);
 }
 
 

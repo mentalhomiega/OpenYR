@@ -66,6 +66,7 @@
 #include "font.h"
 #include "foot.h"
 #include "planning.h"
+#include "prefetch.h"
 #include "globals.h"
 #include "gmmath.h"
 #include "goptions.h"
@@ -3568,6 +3569,9 @@ void Tactical::Draw_Objects(bool forced)
 
 	for (int layer = LAYER_FIRST; layer < LAYER_COUNT; layer++) {
 		for (int index = 0; index < DisplayClass::Layer[layer].Count(); index++) {
+			if (index + WALK_LOADS_AHEAD < DisplayClass::Layer[layer].Count()) {
+				Prefetch_Object_Start(DisplayClass::Layer[layer][index + WALK_LOADS_AHEAD]);
+			}
 			ObjectClass * obj = DisplayClass::Layer[layer][index];
 			RTTIType rtti = obj->RTTI;
 			if (rtti != RTTI_TERRAIN) {

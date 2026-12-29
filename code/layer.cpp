@@ -37,6 +37,7 @@
 
 #include "layer.h"
 
+#include "prefetch.h"
 #include "savestream.h"
 
 
@@ -89,14 +90,23 @@ bool LayerClass::Submit(ObjectClass const * object, bool sort)
  *=============================================================================================*/
 void LayerClass::Sort(void)
 {
-	for (int index = 0; index < Count()-1; index++) {
-		ObjectClass *o1 = (*this)[index+1];
-		ObjectClass *o2 = (*this)[index];
-		int t1 = o1->Sort_Y();
-		int t2 = o2->Sort_Y();
-		if (t1 < t2) {
-			(*this)[index+1] = o2;
-			(*this)[index] = o1;
+	int const count = Count();
+	if (count < 2) {
+		return;
+	}
+	// The sort value of the object at the index, carried from step to step so that each object is asked once.
+	int value = (*this)[0]->Sort_Y();
+	for (int index = 0; index < count - 1; index++) {
+		if (index + WALK_LOADS_AHEAD < count) {
+			Prefetch_Object_Start((*this)[index + WALK_LOADS_AHEAD]);
+		}
+		ObjectClass * const next = (*this)[index + 1];
+		int const next_value = next->Sort_Y();
+		if (next_value < value) {
+			(*this)[index + 1] = (*this)[index];
+			(*this)[index] = next;
+		} else {
+			value = next_value;
 		}
 	}
 }
