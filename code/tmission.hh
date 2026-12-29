@@ -90,6 +90,8 @@ enum TeamMissionType {
 	TMISSION_KILL_DRIVERS,					/// Ares 66: the team's vehicles lose their drivers and go to Special.
 	TMISSION_TAKE_VEHICLES,					/// Ares 67: each soldier that can take a vehicle leaves the team for the nearest one.
 	TMISSION_CONVERT_TYPE,					/// Ares 68: team members convert to their Convert.Script type.
+	TMISSION_SONAR_REVEAL,					/// Ares 69: team members cannot cloak for the line's number of frames.
+	TMISSION_DISABLE_WEAPONS,				/// Ares 70: team members cannot fire for the line's number of frames.
 
 	TMISSION_COUNT,
 	TMISSION_FIRST=0
