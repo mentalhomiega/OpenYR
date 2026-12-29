@@ -1125,7 +1125,7 @@ The out-of-sync comparison is positional: it compares line N of one report with 
 
 ### Different mods and the peer check
 
-`-ModB <folder>` starts side B with `-MOD=<folder>`, so the two copies run different mods. `-PeerCheckA` and `-PeerCheckB` write the `PeerCheck` key (`Refuse`, `Warn` or `Off`) into a copy's launch file; `Off` makes that copy behave like a build without the [peer check](NETCODE.md#peer-check). The `[PeerCheck]` lines in each copy's debug log show what it learned. `tests/autotest/peer-check-mod` is a mod whose rules overlay changes one cost. With `-ModB tests/autotest/peer-check-mod`, side A refuses the start and both copies exit without playing a frame; with `-PeerCheckB Off` as well, side A logs side B as unknown and the match runs.
+`-ModB <folder>` starts side B with `-MOD=<folder>`, so the two copies run different mods. `-PeerCheckA` and `-PeerCheckB` write the `PeerCheck` key (`Refuse`, `Warn` or `Off`) into a copy's launch file; `Off` makes that copy behave like a build without the [peer check](NETCODE.md#peer-check). The `[PeerCheck]` lines in each copy's debug log show what it learned. `tests/autotest/peer-check-mod` is a mod whose rules overlay changes one cost. `-DelayB <seconds>` starts side B that much later, as a slower PC opens its network later. A copy whose script has `ui` steps shows the message box of a refused launch, so `tests/netsync/peer-check-box-side-a.txt` and `-side-b.txt` can press its OK. With `-ModB tests/autotest/peer-check-mod`, side A refuses the start and both copies exit without playing a frame; with `-PeerCheckB Off` as well, side A logs side B as unknown and the match runs.
 
 ### CnCNet style and tunnels
 

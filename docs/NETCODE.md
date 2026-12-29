@@ -621,6 +621,8 @@ After the scenario has loaded and before the connections are created, each machi
 
 A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
 
+A player whose machine opens its network late may miss the others' reports, because an unanswered global packet is dropped after ten seconds. So each machine answers the first report it gets from a player with its own, and a report that arrives after the check is judged while the machine waits for the first frame, with the same message.
+
 `PeerCheck` in `[Settings]` is each machine's own choice and is left out of the session identity:
 
 | Value | Effect |
