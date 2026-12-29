@@ -8579,6 +8579,56 @@ void Test_Raster_Font(void)
 }
 
 
+struct ListRowType
+{
+	Rml::String Text;
+	bool Chosen = false;
+};
+
+
+// The bindings of a list's elements must not read the rows a shorter list no longer has.
+void Test_Shrinking_List(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::vector<ListRowType> rows;
+	Rml::DataModelConstructor constructor = context.CreateDataModel("shrinkinglist");
+	Rml::StructHandle<ListRowType> row = constructor.RegisterStruct<ListRowType>();
+	row.RegisterMember("text", &ListRowType::Text);
+	row.RegisterMember("chosen", &ListRowType::Chosen);
+	constructor.RegisterArray<std::vector<ListRowType>>();
+	constructor.Bind("rows", &rows);
+	Rml::DataModelHandle model = constructor.GetModelHandle();
+
+	// RmlUi updates views of one depth in the order of their addresses. The holes these blocks leave put the rows' views before the list's.
+	std::vector<std::vector<char>> blocks;
+	for (int index = 0; index < 20000; index++) {
+		blocks.emplace_back(32 + index % 24 * 16);
+	}
+
+	Rml::ElementDocument * document = context.LoadDocumentFromMemory(
+		"<rml><head><style>body { width: 400px; height: 300px; }</style></head><body data-model=\"shrinkinglist\">"
+		"<div data-for=\"row : rows\" data-class-chosen=\"row.chosen\" data-class-first=\"it_index == 0\" data-attr-title=\"row.text\"></div></body></rml>");
+	Check(document != nullptr, "a document with a list loads");
+	if (document == nullptr) {
+		return;
+	}
+
+	blocks.clear();
+	int const problems = system.Problems;
+	for (int round = 0; round < 10; round++) {
+		for (int count : {60, 57, 3, 40, 1, 60, 0}) {
+			rows.assign(count, ListRowType{"row", true});
+			model.DirtyVariable("rows");
+			context.Update();
+		}
+	}
+	Check(system.Problems == problems, "a list that gets shorter reads no row past its end");
+
+	document->Close();
+	context.Update();
+	context.RemoveDataModel("shrinkinglist");
+}
+
+
 void Test_Surface_Element(Rml::Context & context, RecordingRenderInterfaceClass & render, CountingSystemInterfaceClass & system)
 {
 	std::uint16_t const source[] = { 0x0000, 0xFFFF, 0xF800, 0x07E0, 0x001F, 0x8410 };
@@ -9048,6 +9098,7 @@ void Test_Documents(void)
 		Test_Effects_Documents(*context, render, system);
 		Test_Raster_Font();
 		Test_Surface_Element(*context, render, system);
+		Test_Shrinking_List(*context, system);
 		Test_Skirmish_Screen(*context, system);
 		Test_Skirmish_Solo(*context, system);
 		Test_Skirmish_Layouts(*context, system);
