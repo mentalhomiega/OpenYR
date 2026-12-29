@@ -43,6 +43,10 @@ struct RenderItem
 
 	// The object asked for a redraw since the fill before. The fill clears the object's own request.
 	bool IsToDisplay = false;
+
+	// The object was out of the view at the fill, so of the values below only its place is filled. The fill is made
+	// up when a draw asks for the item with the place in view (RenderScene_Anim, RenderScene_Infantry).
+	bool IsPlaceOnly = false;
 };
 
 // What the draws of a terrain object read (TerrainClass::Fill_Render).

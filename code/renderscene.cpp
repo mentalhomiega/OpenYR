@@ -11,6 +11,7 @@
 
 #include "renderscene.h"
 
+#include "_tactica.h"
 #include "anim.h"
 #include "dbgprint.h"
 #include "globals.h"
@@ -20,10 +21,12 @@
 #include "object.h"
 #include "perfstat.h"
 #include "rendercheck.h"
+#include "tactical.h"
 #include "terrain.h"
 #include "vector.h"
 
 #include <cstdint>
+#include <type_traits>
 
 namespace {
 
@@ -57,6 +60,38 @@ long long ZAdjustKept = 0;
 long long ZAdjustWorked = 0;
 
 
+bool Is_Place_In_View(Coord const & place)
+{
+	Point2D pixel;
+	return(TacticalMap == NULL || TacticalMap->Coord_To_Pixel(place, pixel));
+}
+
+
+// Whether an object that is filled in every frame is left with its place alone, since no draw of the view reads more.
+template <typename Object, typename Item>
+bool Fill_Place_Only(Object const & object, Item & item)
+{
+	if (object.IsInLimbo || RenderCheck_Is_On()) {
+		return(false);
+	}
+	item.Place = object.Render_Coord();
+	return(!Is_Place_In_View(item.Place));
+}
+
+
+// The item for a draw, with the rest of the values filled when the view has moved over the object since the fill.
+template <typename Object, typename Item>
+Item const * Item_To_Draw(ObjectClass const & object, RenderItemList<Item> & items)
+{
+	Item * const item = items.Find(object);
+	if (item != NULL && item->IsPlaceOnly && Is_Place_In_View(item->Place)) {
+		item->IsPlaceOnly = false;
+		static_cast<Object const &>(object).Fill_Render(*item);
+	}
+	return(item);
+}
+
+
 // Fills the items of the objects whose draws read a changed value, or of every object, and gives a new object
 // its item.
 template <typename Objects, typename Item>
@@ -76,7 +111,12 @@ void Fill_Kind(Objects const & objects, RenderItemList<Item> & items, bool every
 			item->IsToDisplay = object.IsToDisplay;
 			object.IsToDisplay = false;
 			object.IsRenderChanged = false;
-			object.Fill_Render(*item);
+			if constexpr (!std::is_same_v<Item, TerrainRenderItem>) {
+				item->IsPlaceOnly = Fill_Place_Only(object, *item);
+			}
+			if (!item->IsPlaceOnly) {
+				object.Fill_Render(*item);
+			}
 			ItemsFilled++;
 		} else {
 			item->IsToDisplay = false;
@@ -243,13 +283,13 @@ TerrainRenderItem const * RenderScene_Terrain(ObjectClass const & object)
 
 AnimRenderItem const * RenderScene_Anim(ObjectClass const & object)
 {
-	return(Scene.Anim.Find(object));
+	return(Item_To_Draw<AnimClass>(object, Scene.Anim));
 }
 
 
 InfantryRenderItem const * RenderScene_Infantry(ObjectClass const & object)
 {
-	return(Scene.Infantry.Find(object));
+	return(Item_To_Draw<InfantryClass>(object, Scene.Infantry));
 }
 
 

@@ -232,6 +232,7 @@ fixed-point class.
 | `RadarTrackingClass::For_Each_Pixel(visit)` | `radar.h` | Visits each occupied radar pixel once, with the object drawn on it. |
 | `Detach_This_From_All(target, all)` | `tracker.h` | Removes every reference to `target` before it dies. Pass `all` false for a cloaking object that stays in the game. |
 | `ObjectTeardown::Is_Active()` | `tracker.h` | True while `Delete_All_Objects` runs. Skip work that walks cell occupier chains or reassigns missions when it is true. |
+| `Prefetch_Object_Start(object)`, `Prefetch_Lines(memory, from, size)` | `prefetch.h` | Ask the processor to load an object, or some memory, ahead of its use. A walk that asks little of each object calls the first `WALK_LOADS_AHEAD` objects ahead. |
 | `DynamicVectorClass<T>` | `vector.h` | The growable array. `Add`, `Delete(object)`, `Delete_Index`, `Count()`, `ID(object)`, which returns -1 when absent. |
 | `TypeList<T>::Is_In_List(object)` | `typelist.h` | Membership test on a `DynamicVectorClass`. |
 | `TFind_Or_Make(name, vector)` | `findmake.h` | The type with that INI name, or a new one. `none` and `<none>` give `NULL`. |

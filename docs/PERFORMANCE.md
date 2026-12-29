@@ -2201,6 +2201,73 @@ the upload check finds no difference over the whole opening.
   first renders of vehicle poses are 42% of their draw and the shroud its sight uncovers is 21% of their logic.
 - The message list fills a background rectangle for each glyph (6% of the draw phase's own time).
 
+## Object walks and the message list, December 2026
+
+Measured on the opening of Unthinkable (`ETOTAL`) and on `SARCHE`, frames 1,400 to 4,000, and on an eight-player
+match on `octagonymega`, frames 9,000 to 13,000, all with no input at 3840x2160 and the furthest zoom. Other work ran
+on the machine, so frame times say little. We counted the game thread's cycles for each part of a frame
+(`QueryThreadCycleTime`) and ran the old and the new code at the same moment, in 3 to 6 pairs (2 for the eight-player match). What the rest of the
+machine does moves all parts of a frame alike, by 2 to 3% from pair to pair, so the figures are the change against
+the game logic of the same run, which none of these steps touches. The error is the standard error over the pairs.
+
+| Step | `ETOTAL` | `SARCHE` | Eight players |
+|---|---|---|---|
+| one sort value for each object, and the fill of out-of-view objects | -2.1% +/- 0.1 | -3.2% +/- 0.3 | |
+| of these, the fill | -1.4% +/- 0.3 | | |
+| loads ahead of the sort and of the draw walk | -0.9% +/- 0.2 | -2.8% +/- 0.1 | |
+| messages left in place | -1.5% +/- 0.4 | -3.3% +/- 0.9 | |
+| all of them | -4.5% +/- 0.3 | -8.6% +/- 0.9 | -2.9% +/- 0.2 |
+
+### The walks over the object layers
+
+`LayerClass::Sort` asked both objects of each neighbouring pair for their sort value, so each object was asked twice.
+It now carries the value of the object it holds from one pair to the next. The order comes out the same. Most of the
+time left in this loop, and in the walk of `Tactical::Draw_Objects`, was the wait for an object's memory: both read a
+few values of thousands of objects that lie all over the heap. They now ask for the object six places ahead
+(`prefetch.h`), as the logic loop has done for the next two.
+
+### The render scene's fill
+
+Soldiers and animations are filled into the render scene again after every game frame. A draw of one out of the
+view reads its place and stops there. The fill therefore works out the place first and leaves the rest when the place
+is out of view (`RenderItem::IsPlaceOnly`). When the view moves over the object before the next fill, the draw makes
+the fill up. The render item check compares every value, so the fill is whole while it is on.
+
+### The message list is left in place
+
+A message at the top left of the map was printed in every frame. With the map drawn by the GPU the frame surface holds
+the map layer key there, and each of those frames filled the rows of the text with the key, printed a rectangle and a
+glyph for each letter, copied the rows to the window's surface and compared them with the last upload. On `SARCHE` this
+was up to 14% of the profile's samples.
+
+The list now stays on the surface (`heldmessages.cpp`). After printing it over nothing but the key, we keep a copy of
+its pixels and a string of all that the picture depends on: the texts, places, styles and colours. While the string is
+the same and the pixels still equal the copy, the key is filled in around the list and it is not printed. A typed
+line, a full redraw or something else drawn there prints the list as before, and so does every 120th frame.
+
+This is for the list that the code draws, at `MessageSize` 100, which Auto gives a 4K screen. At other sizes the list
+is an interface document. `OPENYR_HELD_MESSAGES_CHECK=1`, or the `heldmessagescheck 1` step, prints the list over
+itself in each frame that leaves it in place and logs any pixel that changes.
+
+The hash lines of all three scenes equal the build before. So do window pictures at 14 frames of the two missions, at
+rest and while the view moves, but for messages that ran out in one run and not in the other: a message stands for a
+time by the clock, and two runs of the old build differ in the same way.
+
+### Tried and left out
+
+- `TechnoClass::Is_Radar_Visible` asking for the height last: no change on `ETOTAL` (0.1% +/- 0.2).
+- Loads four objects ahead in the fill of the render scene: 0.1% +/- 0.1 on `ETOTAL`, nothing on `SARCHE`.
+- Loads further ahead in the logic loop (five and three, or eight and four, objects in place of two and one): no
+  change on `SARCHE` and no clear one on `ETOTAL`.
+- Skipping the redraw of a structure under the Iron Curtain: its brightness does change in nearly every frame.
+
+### Open after this round
+
+- `MapClass::Nearby_Location` for a unit that cannot reach its target reads about 1,150 cells in every frame of
+  `ETOTAL` (2%).
+- The comparison of the frame surface with the last upload (`TileDiffClass::Compare`) and the write watch are each
+  2 to 6% of a frame.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source
