@@ -1,0 +1,15 @@
+; A homing missile flies straight at an aircraft, and at any other target, a flying vehicle included, it cruises at its height above the ground until it is within
+; three cells (BulletClass::Update, 0x466CD6 to 0x466CE9, tests for the class Aircraft only). A Patriot shoots a Kirov ten cells away.
+; Expected: the first missile climbs to z 715 by frame 336, holds it until about frame 354 and meets the Kirov at z 958 on frame 366. Flying straight, as at an
+; aircraft, it rose evenly instead, to z 363 on frame 336 and z 634 on frame 354.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/projectile-air-vehicle.txt -Seconds 90 -Filter "AUTOTEST bullet frame|AUTOTEST detonate|Exception|: quit"
+30 command CenterBase
+35 reveal
+40 spawn GAPOWR 46 50
+41 spawn GAPOWR 46 54
+42 spawn NASAM 50 50
+43 grantunit ZEP 63 50
+130 airborne ZEP
+131 samplebullets 2
+132 move ZEP 56 50
+380 quit

@@ -566,8 +566,6 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	 */
 	static const int _limit = 4 * TICKS_PER_SECOND;
 
-	bool is_aircraft = false;
-
 	double speed = Velocity.Speed();
 	int max_speed = MaxSpeed;
 
@@ -647,13 +645,12 @@ void BulletClass::Fly_Homing(Coord & coord, bool & forced, ImpactType & impact)
 	Coord old_coord = coord;
 
 	/*
-	 * A projectile chasing an aircraft or anything else in the air flies straight at its quarry rather
+	 * A projectile chasing an aircraft flies straight at its quarry rather
 	 * than hugging the terrain on the way, since there is no ground between
-	 * the two of them that needs clearing.
+	 * the two of them that needs clearing. A flying vehicle or soldier does
+	 * not count (BulletClass::Update, 0x466CD6).
 	 */
-	if (Target_Is_Airborne()) {
-		is_aircraft = true;
-	}
+	bool const is_aircraft = TarCom != NULL && TarCom->RTTI == RTTI_AIRCRAFT;
 
 	int distance = Projectile_Motion(coord, velocity, target_coord, DirType((Dir256)(IsLaunching == false ? rot : 0)), is_aircraft, Class->IsAirburst, Class->IsVeryHigh, Class->IsLevel);
 	CellClass * cellptr = &Map[coord];
