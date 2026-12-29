@@ -1,0 +1,8 @@
+; Phobos's Save Game trigger action (500), read from a line as a map writes it, saves the game as Create Autosave (160) does. The line's
+; text label is not used.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/trigaction-save-game.txt -Uncapped -Seconds 90 -Filter "trigactionline|SAVING GAME|does not know|Exception"
+; Expected: "action 160, value 0, extra 0, done", then "SAVING GAME [...] - Complete". Before the action was known the log said "map uses
+; action 500, which this engine does not know" and no game was saved.
+30 command CenterBase
+100 trigactionline 1,500,4,GUI:Ok,0,0,0,0,A
+200 quit
