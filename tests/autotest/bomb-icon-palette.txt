@@ -1,0 +1,13 @@
+; The bomb icon is drawn in the mouse pointer's palette, MOUSEPAL.PAL, as TechnoClass::DrawExtras (0x6F5190) does. It had the colours of
+; PALETTE.PAL, which speckled it with blue and orange.
+; Expected: the window shot shows red sticks of dynamite with a pale spark over the tank ("windowred" red 87.16, reddish 87; 87.13 and 61 before the fix).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/bomb-icon-palette.txt -Mods tests/autotest/ares-bomb-keys -Width 800 -Height 600 -Seconds 60 -Filter "AUTOTEST +plantbomb|AUTOTEST windowred|Exception|: quit"
+30 command CenterBase
+101 own E1 56 36
+102 own HTNK 62 40
+105 reveal
+110 view 62 40
+120 plantbomb HTNK:BombB
+125 windowred icon 340 240 120 90
+126 windowshot bombicon
+150 quit
