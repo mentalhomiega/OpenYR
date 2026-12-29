@@ -37,7 +37,6 @@ constexpr int BLAST = 4;				// The reach of a blast, in cells.
 constexpr int GUARD = 12;				// A guard this near to a place defends it.
 constexpr int LEAST_CROWD = 2500;		// Credits of units that are worth a shot.
 constexpr int NOW = 2 * TICKS_PER_SECOND;	// A unit seen this lately is where it was seen.
-constexpr int START_WAYPOINTS = 8;
 
 
 // What the loss of an object is worth to its enemies, in credits.
@@ -118,7 +117,7 @@ static Cell Place_To_Reveal(HouseClass const & house, KnowledgeClass const & kno
 	}
 	Cell best_place = CELL_NONE;
 	int oldest = INT_MAX;
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start != CELL_NONE && index != house.SpawnWaypoint && knowledge.Looked_At(start) < oldest) {
 			oldest = knowledge.Looked_At(start);

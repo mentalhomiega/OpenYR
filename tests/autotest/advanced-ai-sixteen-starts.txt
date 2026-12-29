@@ -1,0 +1,11 @@
+; The advanced Computer AI looks for its enemy at every numbered start of a map with 16 of them. It stands at start 1 (40,266), and the nearest
+; other start is number 15 (90,320); start 7 (161,311) is the nearest of the first eight.
+; Expected with ComputerAI=Advanced: "marches to" a place beside 90,320 first.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/advanced-ai-sixteen-starts.txt -Mods src-agent142/tests/autotest/rmg-maps -Map RMGBIG16.MAP -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "startcheck Computer|wpcell|aireason .* marches|Exception"
+5 rules advanced-ai-attack-plan.ini
+10 command CenterBase
+11 startcheck
+20 wpcell 7
+21 wpcell 13
+22 wpcell 15
+4500 quit

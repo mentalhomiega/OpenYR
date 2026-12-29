@@ -69,8 +69,6 @@ constexpr int LEAST_ODDS = 70;
 // Odds that leave no doubt, in percent.
 constexpr int CERTAIN_ODDS = 300;
 
-constexpr int START_WAYPOINTS = 8;
-
 
 // One survey at a time is enough, as each search starts with its own.
 static RouteMapClass Routes;
@@ -496,7 +494,7 @@ Cell ArmyClass::Place_To_Search(HouseClass const & house, KnowledgeClass const &
 {
 	Cell best(0, 0);
 	int best_distance = INT_MAX;
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start == CELL_NONE || index == house.SpawnWaypoint || knowledge.Looked_At(start) >= 0) {
 			continue;
@@ -555,7 +553,7 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 			consider(sighting.Place, 0);
 		}
 	}
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
 			consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
