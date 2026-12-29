@@ -15,6 +15,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "advancedai/airules.h"
+#include "advancedai/blast.h"
 #include "advancedai/knowledge.h"
 #include "aircraft.h"
 #include "autotest.h"
@@ -304,7 +305,7 @@ static bool Is_After(FootClass const & soldier, AbstractClass const * target)
 
 void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
-	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL) {
+	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL || AdvancedAIBlasts::Is_Unwise(soldier, target)) {
 		return;
 	}
 	OrdersLeft--;
@@ -346,6 +347,18 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	soldier.Assign_Target(NULL);
 	soldier.Assign_Mission(MISSION_UNLOAD);
 	return(true);
+}
+
+
+// Takes targets away that friends have come too close to since.
+static void Spare_Friends(std::vector<FootClass *> const & soldiers)
+{
+	for (FootClass * soldier : soldiers) {
+		TechnoClass const * const target = soldier->TarCom != NULL ? soldier->TarCom->As_TechnoClass() : NULL;
+		if (target != NULL && AdvancedAIBlasts::Is_Unwise(*soldier, *target)) {
+			soldier->Assign_Target(NULL);
+		}
+	}
 }
 
 
@@ -829,6 +842,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	SoldiersType reserve = Reserve(house);
 	SoldiersType const garrison = Soldiers_Of(house, Garrison);
 	Garrison = IDs_Of(garrison);
+	Spare_Friends(reserve);
 	Post_Garrison(house, reserve, Worth_Of(garrison));
 	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || present.HasIntruders;
 	if (!is_threatened) {
@@ -1428,6 +1442,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType const engineers = Engineers_Of(house, &squad);
 	squad.Members = IDs_Of(members);
 	Take_Turns(members);
+	Spare_Friends(members);
 	squad.Engineers = IDs_Of(engineers);
 	if (members.empty()) {
 		Learn_From(house, squad);
@@ -1826,7 +1841,12 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		int best = INT_MAX;
 		for (SightingType const * sighting : structures) {
 			int const distance = Cells_Between(sighting->Place, soldier->Get_Cell()) + (sighting->Is_Armed() ? 0 : 8);
-			if (distance < best) {
+			if (distance >= best) {
+				continue;
+			}
+			// The aircraft of an army have the time to look for a structure without friends beside it.
+			BuildingClass const * const building = squad.IsFlying ? Building_By_ID(sighting->ID) : NULL;
+			if (building == NULL || !AdvancedAIBlasts::Is_Unwise(*soldier, *building)) {
 				best = distance;
 				choice = sighting;
 			}

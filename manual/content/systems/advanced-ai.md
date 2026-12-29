@@ -85,6 +85,10 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
 
+## Weapons that hit friends
+
+A shot that strikes an area of a cell or more is not fired at a target on the ground when it would take too much from the shooter's own side. The computer player adds up the credits it takes from each object in its [`CellSpread`](/keys/cellspread/), at that object's distance. An aircraft, and a weapon of 9 cells or more, has to take three times as much from the enemies as from friends; any other weapon has to take at least as much. Friends whom the warhead spares, by [`AffectsAllies`](/keys/affectsallies/) or [`AffectsOwner`](/keys/affectsowner--warheadtype/), do not count, and base defenses always fire.
+
 ## Deployed soldiers
 
 Soldiers and vehicles whose deployed weapon is the better one against the enemies in its reach deploy while they wait, guard the base, close up in front of a target, shoot at a defense from afar or attack. They pack up when nothing has been in reach for 4 seconds, and before the army moves on.
