@@ -2739,7 +2739,7 @@ void BuildingClass::Leave_Rubble_Structure(void)
 /// <summary>
 /// Handles the destruction of the building.
 /// This routine performs everything that must happen the moment a structure is reduced
-/// to rubble. The occupants die with it, the ground is scorched, fire and explosions are
+/// to rubble. Absorbed soldiers and vehicles get out, anyone else inside dies, the ground is scorched, fire and explosions are
 /// strewn across the footprint, any stored tiberium spills back onto the map, the screen
 /// is shaken, and the survivors are turned loose.
 /// </summary>
@@ -2752,10 +2752,6 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	int shakes;
 	int i;
 
-	/*
-	**	Destroy all attached objects.
-	*/
-	Kill_Cargo(source);
 	Release_Tunnel_On_Loss(source, false);
 
 	/*
@@ -2870,6 +2866,9 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	}
 
 	Drop_Debris(WhomToRepay);
+
+	// Whoever the debris did not let out dies with the structure (0x441F27).
+	Kill_Cargo(source);
 }
 
 
@@ -3237,6 +3236,8 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 {
 	Cell const * offset;
 	Cell cell;
+
+	Release_Passengers_On_Loss();
 
 	/*
 	**	Generate random survivors from the destroyed building.
@@ -11159,6 +11160,40 @@ void BuildingClass::Release_Passengers_On_Sale(Cell const * foundation, int cell
 			}
 		} else {
 			Kill_Passenger(passenger, NULL);
+		}
+	}
+	House->RecalcPower = true;
+}
+
+
+/// <summary>
+/// Lets everyone in an InfantryAbsorb or UnitAbsorb structure out as it is destroyed, as gamemd's survivor routine
+/// (0x442D90) does: each passenger is set down at the structure's own cell, facing the way the structure faces, and
+/// scatters from there. The passengers of a computer player's structure go hunting. Nobody leaves a structure that is
+/// destroyed without survivors, and a passenger with no room stays inside; the caller kills those.
+/// </summary>
+void BuildingClass::Release_Passengers_On_Loss(void)
+{
+	if (IsSurvivorless || !Class->Is_Absorber() || Class->Is_Tunnel_Entrance() || !Held_Cargo().Is_Something_Attached()) {
+		return;
+	}
+	Dir256 const facing = (Dir256)((((unsigned)PrimaryFacing.Current().Raw >> 7) + 1) >> 1 & 255);
+	Coord coord = PositionCoord;
+	coord.Z = Map[PositionCell].Center_Coord().Z;
+	for (int left = Held_Cargo().How_Many(); left > 0; left--) {
+		Held_Cargo().Attached_Object()->Remove_From_Team();
+		FootClass * passenger = Held_Cargo().Detach_Object();
+		ScenarioInitScope const scope;
+		passenger->IsOnBridge = IsOnBridge;
+		if (!passenger->Unlimbo(coord, facing)) {
+			Held_Cargo().Attach(passenger);
+			break;
+		}
+		passenger->IsToEnterBioReactor = false;
+		passenger->House->Tracking_Release(passenger);
+		passenger->Scatter(COORD_NONE, true);
+		if (!House->Is_Human_Player()) {
+			passenger->Assign_Mission(MISSION_HUNT);
 		}
 	}
 	House->RecalcPower = true;

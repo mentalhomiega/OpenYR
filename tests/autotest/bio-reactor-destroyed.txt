@@ -1,0 +1,20 @@
+; A Yuri Bio Reactor (YAPOWR) with five soldiers inside is destroyed. gamemd's survivor routine (0x442D90) sets every passenger down
+; at the reactor's cell and scatters it before the structure's cargo is killed (0x441F27).
+; Expected: the where lines at frame 420 show the five E1 in limbo, and those at 560 show at least five on the map near 60,20 (the crew may add one).
+; A forced destruction (the kill step) leaves nobody, as in gamemd. Before the fix only the crew was left at 560.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent151 -Script src-agent151/tests/autotest/bio-reactor-destroyed.txt -Width 1280 -Height 720 -Seconds 60 -Uncapped -Filter "AUTOTEST +(where|enter|damage)|Exception"
+10 command CenterBase
+20 reveal
+25 view 60 22
+30 own YAPOWR 60 20
+41 own E1 58 20
+42 own E1 58 21
+43 own E1 57 20
+44 own E1 57 21
+45 own E1 59 22
+100 enter E1 60 20
+420 where E1
+430 damage YAPOWR 5000
+470 windowshot reactor-destroyed
+560 where E1
+570 quit

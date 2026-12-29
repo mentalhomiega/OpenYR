@@ -16,6 +16,6 @@ Passengers=5
 ExtraPower=100
 ```
 
-The owner lets them out with the Deploy command while the structure is selected, or by clicking the structure while it is the only object selected. They come out one at a time onto free cells next to the structure. Selling the structure lets everyone out at once; destroying it kills everyone inside. A vehicle with no room to stand when it comes out is removed from the game.
+The owner lets them out with the Deploy command while the structure is selected, or by clicking the structure while it is the only object selected. They come out one at a time onto free cells next to the structure. Selling or destroying the structure lets everyone out at once. A vehicle with no room to stand when it comes out is removed from the game.
 
 Several of them can be sent at the same time. Any that find the structure full give up the order.
