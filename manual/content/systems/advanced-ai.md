@@ -172,6 +172,24 @@ Where the enemies can be reached by land, the house builds a naval yard only onc
 
 The house does not load its other soldiers into transports, and does not settle or take structures on other islands.
 
+## Playing styles
+
+A style changes what the computer player prefers, and nothing about money, speed, strength or sight. Each style changes the values of the attack plans, those of mods included. The game has no setting for it yet: the test step `aistyle` sets it, and every computer player is balanced otherwise.
+
+| | Balanced | Rusher | Defender | Raider |
+| --- | --- | --- | --- | --- |
+| Base defenses | 100% | 60% | 200% | 100% |
+| Soldiers kept at home | 100% | 50% | 150% | 100% |
+| `MinTime` | 100% | 60% | 150% | 75% |
+| `MinValue` | 100% | 60% | 150% | 100% |
+| `Odds` | 100% | 85% | 115% | 100% |
+| `Retreat` | 100% | 80% | 120% | 100% |
+| `Patience` | 100% | 60% | 130% | 100% |
+| `Pause` | 100% | 70% | 100% | 60% |
+| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400% |
+
+A rusher builds its second war factory before its third refinery. The raids of a raider have no `MaxTime`.
+
 ## Difficulty
 
 Difficulty changes how well the computer player carries this out, and nothing about money, speed or strength.

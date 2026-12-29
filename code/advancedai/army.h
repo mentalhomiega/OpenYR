@@ -66,7 +66,7 @@ class ArmyClass
 		bool Wants_Reach(void) const {return(WantsReach);}
 
 		// The plan the army is being built for, or NULL.
-		AttackPlanType const * Current_Plan(void) const;
+		AttackPlanType const * Current_Plan(HouseClass const & house) const;
 
 		void Refill_Orders(void);
 

@@ -371,6 +371,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Center(0,0,0),
 	SpawnWaypoint(-1),
 	ComputerAI(ComputerAIType::CLASSIC),
+	PlayStyle(PlayStyleType::BALANCED),
 	Radius(0),
 	LATime(0),
 	LAEnemy(HOUSE_NONE),
@@ -8444,6 +8445,7 @@ void HouseClass::Compute_CRC(CRCEngine & crc) const
 	Allies.Compute_CRC(crc);
 	Base.Compute_CRC(crc);
 	if (AdvancedAI != nullptr) {
+		crc(static_cast<int>(PlayStyle));
 		AdvancedAI->Compute_CRC(crc);
 	}
 }
@@ -8701,6 +8703,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLowPowerAnnounced);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(ComputerAI);
+		stream.Serialize(PlayStyle);
 		RecentEnemyForce.Serialize(stream);
 		for (ForceKindsType & losses : RecentBaseLosses) {
 			losses.Serialize(stream);
@@ -8715,6 +8718,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 		}
 	} else {
 		ComputerAI = ComputerAIType::CLASSIC;
+		PlayStyle = PlayStyleType::BALANCED;
 		RecentEnemyForce = EnemyForceType();
 		RecentBaseLosses = {};
 	}

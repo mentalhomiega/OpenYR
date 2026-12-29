@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "advancedai/airules.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/style.h"
 #include "autotest.h"
 #include "building.h"
 #include "builtype.h"
@@ -528,7 +529,8 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		lost += losses.Total();
 	}
 	int const limit = std::max(house.Base_Defense_Limit(), 6);
-	int const defenses_wanted = std::min(limit, AdvancedAIRules::Defenses_Wanted(minutes, enemy_army, lost));
+	PlayStyleWeightsType const & style = Play_Style_Weights(house.PlayStyle);
+	int const defenses_wanted = std::min(limit, AdvancedAIRules::Defenses_Wanted(minutes, enemy_army, lost) * style.Defenses / 100);
 
 	auto defense = [&](char const * reason) {
 		ChoiceType choice;
@@ -573,6 +575,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(vehicles.Are_Busy() && vehicles.Count < 4 && money > 5000 + vehicles.Count * 3000, weapons, "war factories busy, much money unspent", false);
 	want(is_rich && radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
 	want(is_rich && tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
+	want(style.IsFactoryFirst && vehicles.Count < 2 && refineries >= std::min(2, refineries_wanted), weapons, "second war factory, by its style", false);
 	want(!is_rich && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", true);
 	want(radar != NULL && !holdings.Has(*radar), radar, "no radar", false);
 	want(vehicles.Count < 2, weapons, "second war factory", false);

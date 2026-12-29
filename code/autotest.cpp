@@ -61,6 +61,7 @@
 #include "audio/audiotrace.h"
 #include "audio/audiowav.h"
 #include "advancedai/advancedai.h"
+#include "advancedai/style.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "animtype.h"
@@ -10696,6 +10697,17 @@ static void Computerai_Step(StepType const & step)
 }
 
 
+// aistyle <house> <style>: the style of an advanced computer player: Balanced, Rusher, Defender or Raider. Every copy of a network match has to
+// set the same one in the same frame.
+static void Aistyle_Step(StepType const & step)
+{
+	HouseClass * house = Named_House(step.Argument);
+	if (house == NULL) return;
+	house->PlayStyle = Play_Style_From_Key(Word(step.Words, 3), house->PlayStyle);
+	DebugString("AUTOTEST aistyle %s %s frame %d\n", house->Class->Name(), Play_Style_Weights(house->PlayStyle).Key, Frame);
+}
+
+
 static std::vector<int> AirTeamHouses;		// The houses airteams steps named.
 static std::vector<int> GroundTeamHouses;	// The houses groundteams steps named.
 
@@ -13294,6 +13306,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
 		{"aiknows", Aiknows_Step},
+		{"aistyle", Aistyle_Step},
 		{"aidefense", Aidefense_Step},
 		{"airteams", Airteams_Step},
 		{"groundteams", Groundteams_Step},

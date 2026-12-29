@@ -19,6 +19,7 @@
 #include "advancedai/forces.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/lostbuildings.h"
+#include "advancedai/style.h"
 #include "aircraft.h"
 #include "autotest.h"
 #include "building.h"
@@ -39,6 +40,7 @@
 #include "waypoint.hh"
 
 #include <algorithm>
+#include <array>
 #include <climits>
 
 using AdvancedAIRoles::Add_Force;
@@ -86,6 +88,27 @@ AdvancedAISkillType const & AdvancedAISkillType::Of(HouseClass const & house)
 		{1, 6, 12, 1, 35},
 	};
 	return(_skills[std::clamp(static_cast<int>(house.Difficulty), 0, ARRAY_SIZE(_skills) - 1)]);
+}
+
+
+// The attack plans as the house's style has them.
+static std::vector<AttackPlanType> const & Plans_Of(HouseClass const & house)
+{
+	struct StyledType {
+		std::vector<AttackPlanType> Source;
+		std::vector<AttackPlanType> Plans;
+	};
+	static std::array<StyledType, static_cast<int>(PlayStyleType::COUNT)> _styled;
+
+	StyledType & styled = _styled[static_cast<int>(house.PlayStyle)];
+	if (styled.Source != Rule->AttackPlans) {
+		styled.Source = Rule->AttackPlans;
+		styled.Plans.clear();
+		for (AttackPlanType const & plan : styled.Source) {
+			styled.Plans.push_back(Styled_Plan(plan, Play_Style_Weights(house.PlayStyle)));
+		}
+	}
+	return(styled.Plans);
 }
 
 
@@ -386,9 +409,10 @@ ArmyClass::SoldiersType ArmyClass::Reserve(HouseClass const & house) const
 }
 
 
-AttackPlanType const * ArmyClass::Current_Plan(void) const
+AttackPlanType const * ArmyClass::Current_Plan(HouseClass const & house) const
 {
-	return(Plan >= 0 && Plan < static_cast<int>(Rule->AttackPlans.size()) ? &Rule->AttackPlans[Plan] : NULL);
+	std::vector<AttackPlanType> const & plans = Plans_Of(house);
+	return(Plan >= 0 && Plan < static_cast<int>(plans.size()) ? &plans[Plan] : NULL);
 }
 
 
@@ -1047,7 +1071,7 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 
 TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 {
-	AttackPlanType const * const plan = Current_Plan();
+	AttackPlanType const * const plan = Current_Plan(house);
 	if (!IsInCommand || IsMarooned || plan == NULL || static_cast<int>(Engineers_Of(house, NULL).size()) >= plan->Engineers || house.Available_Money() < 2 * POOR) {
 		return(NULL);
 	}
@@ -1173,7 +1197,7 @@ void ArmyClass::Set_Stage(HouseClass const & house, SquadType & squad, StageType
 	Learn_From(house, squad);
 	squad.Stage = stage;
 	squad.StageFrame = Frame;
-	AUTOTEST_LOG("aireason %s %s %s to %d,%d with %d of %d%s: %s, odds %d, frame %d\n", house.Class->Name(), Rule->AttackPlans[squad.Plan].Name.c_str(), _names[static_cast<int>(stage)],
+	AUTOTEST_LOG("aireason %s %s %s to %d,%d with %d of %d%s: %s, odds %d, frame %d\n", house.Class->Name(), Plans_Of(house)[squad.Plan].Name.c_str(), _names[static_cast<int>(stage)],
 		squad.Target.X, squad.Target.Y, (int)squad.Members.size(), squad.Strength, squad.IsFlying ? " by air" : "", reason, odds, Frame);
 }
 
@@ -1278,7 +1302,7 @@ static void Log_Wait(HouseClass const & house, AttackPlanType const & plan, char
 void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge)
 {
 	AdvancedAISkillType const & skill = AdvancedAISkillType::Of(house);
-	std::vector<AttackPlanType> const & plans = Rule->AttackPlans;
+	std::vector<AttackPlanType> const & plans = Plans_Of(house);
 	if (!IsInCommand || Rally == Cell(0, 0) || plans.empty()) {
 		return;
 	}
@@ -1287,10 +1311,10 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 	bool const is_last_stand = Is_Without_Future(house);
 	bool const may_raid = !is_last_stand && Is_Base_Guarded(house);
 	auto const is_out_of_time = [seconds](AttackPlanType const & plan) { return(plan.MaxTime != 0 && seconds >= plan.MaxTime); };
-	if (Current_Plan() != NULL && ((Current_Plan()->Is_Raid() && !may_raid) || is_out_of_time(*Current_Plan()))) {
+	if (Current_Plan(house) != NULL && ((Current_Plan(house)->Is_Raid() && !may_raid) || is_out_of_time(*Current_Plan(house)))) {
 		Plan = -1;
 	}
-	if (Current_Plan() == NULL) {
+	if (Current_Plan(house) == NULL) {
 		int total = 0;
 		auto weight = [&](AttackPlanType const & plan) {
 			if (plan.Is_Raid() && !may_raid) {
@@ -1314,11 +1338,11 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		}
 		PlanFrame = Frame;
 		LastAttackFrame = LastAttackFrame < 0 ? Frame : LastAttackFrame;
-		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan()->Name.c_str(), Frame);
+		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan(house)->Name.c_str(), Frame);
 	}
 	int const attacks = static_cast<int>(std::count_if(Squads.begin(), Squads.end(), [](SquadType const & squad) { return(!squad.IsLate); }));
 	if (attacks >= skill.Attacks || Frame < NextAttackFrame) {
-		Log_Wait(house, *Current_Plan(), attacks > 0 ? "enough attacks" : "the pause", 0, 0, 0, 0);
+		Log_Wait(house, *Current_Plan(house), attacks > 0 ? "enough attacks" : "the pause", 0, 0, 0, 0);
 		return;
 	}
 
@@ -1332,7 +1356,7 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		return(soldier->TClass->Is_Flyer());
 	});
 	std::erase_if(walkers, [&](FootClass const * soldier) { return(!May_Attack(*soldier)); });
-	if (!flyers.empty() && !Current_Plan()->Is_Raid() && Send_Attack(house, knowledge, flyers, true, NULL)) {
+	if (!flyers.empty() && !Current_Plan(house)->Is_Raid() && Send_Attack(house, knowledge, flyers, true, NULL)) {
 		return;
 	}
 	// Those who beat the enemies at the base stay, and the others are free.
@@ -1341,7 +1365,7 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 	if (threat.Place != Cell(0, 0)) {
 		walkers = Split_Off_Unneeded(walkers, threat.Force, threat.Place, ENOUGH_ODDS);
 		if (walkers.empty()) {
-			Log_Wait(house, *Current_Plan(), "it defends", 0, 0, 0, 0);
+			Log_Wait(house, *Current_Plan(house), "it defends", 0, 0, 0, 0);
 			return;
 		}
 	}
@@ -1358,7 +1382,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 {
 	int const seconds = Frame / TICKS_PER_SECOND;
 	bool const is_last_stand = Is_Without_Future(house);
-	AttackPlanType const & plan = *Current_Plan();
+	AttackPlanType const & plan = *Current_Plan(house);
 	bool const is_patient = Frame - PlanFrame < plan.Patience * TICKS_PER_SECOND;
 	int const rounds = (Frame - LastAttackFrame) / std::max(1, plan.Patience * TICKS_PER_SECOND);
 	// An army that has waited this long takes what it is up to.
@@ -1369,7 +1393,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType force;
 	int const enemy_army = Known_Army_Worth(knowledge);
 	int const reserve_worth = Worth_Of(soldiers);
-	int const guard = is_last_stand || IsMarooned || enemy_army == 0 || raider != NULL ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
+	int const guard = is_last_stand || IsMarooned || enemy_army == 0 || raider != NULL ? 0 : (seconds < EARLY ? EARLY_GUARD : HOME_GUARD) * Play_Style_Weights(house.PlayStyle).Garrison / 100;
 	int most = reserve_worth * (100 - guard) / 100;
 	if (plan.Is_Raid()) {
 		most = std::min({most, plan.MaxValue, reserve_worth / 2});
@@ -1398,7 +1422,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	}
 
 	// While an attack is under way, the next one goes to its help rather than somewhere else.
-	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Rule->AttackPlans[squad.Plan].Is_Raid()); });
+	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Plans_Of(house)[squad.Plan].Is_Raid()); });
 	if (battle != Squads.end() && (plan.Is_Raid() || is_small)) {
 		Plan = is_patient || is_flying ? Plan : -1;
 		return(false);
@@ -1528,7 +1552,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	squad.Engineers = IDs_Of(engineers);
 	if (members.empty()) {
 		Learn_From(house, squad);
-		AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Rule->AttackPlans[squad.Plan].Name.c_str(), Frame);
+		AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Plans_Of(house)[squad.Plan].Name.c_str(), Frame);
 		return;
 	}
 
@@ -1558,7 +1582,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 		AUTOTEST_LOG("aireason %s fights at %d,%d in stage %d with %d of %d soldiers, worth %d against %d: odds %d, frame %d\n", house.Class->Name(), middle.X, middle.Y, static_cast<int>(squad.Stage), (int)fighting.size(), (int)members.size(),
 			Worth_Of(Force_Of(fighting)), Worth_Of(enemies), odds, Frame);
 	}
-	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Rule->AttackPlans[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
+	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Plans_Of(house)[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
 		Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
 		return;
 	}
@@ -1772,7 +1796,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 			squad.ExpectedWorth = Worth_Of(enemies);
 			Scale(enemies, squad.Surprise);
 			int const odds = AdvancedAIRoles::Odds(Force_Of(members), enemies);
-			int const needed = (Rule->AttackPlans[squad.Plan].Odds + Rule->AttackPlans[squad.Plan].Retreat) / 2;
+			int const needed = (Plans_Of(house)[squad.Plan].Odds + Plans_Of(house)[squad.Plan].Retreat) / 2;
 			// Waits for others to join before it gives up.
 			if (odds >= needed || Frame - squad.StageFrame > WAIT_FRAMES) {
 				Set_Stage(house, squad, odds >= needed ? StageType::ASSAULT : StageType::WITHDRAW, odds >= needed ? "in place" : "too well guarded", odds);
@@ -1883,7 +1907,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		// The place is taken. The attack goes on while enough of it is left.
 		int const worth = Worth_Of(members);
-		AttackPlanType const & plan = Rule->AttackPlans[squad.Plan];
+		AttackPlanType const & plan = Plans_Of(house)[squad.Plan];
 		if (static_cast<int>(members.size()) * 2 < squad.Strength) {
 			Set_Stage(house, squad, StageType::WITHDRAW, "the target is gone, and half the group", 0);
 			return;

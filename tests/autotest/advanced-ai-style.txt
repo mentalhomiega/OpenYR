@@ -1,0 +1,6 @@
+; A playing style changes when the advanced Computer AI starts to attack: with Rusher it prepares its first plan before frame 3600, where the
+; balanced style picks none, and with Defender not before frame 5400. Set the style in the aistyle line.
+; Expected with ComputerAI=Advanced: "aistyle ... Rusher", then "prepares Raid" or "prepares Push" between frames 2160 and 3600.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/advanced-ai-style.txt -AICountries 5 -Seconds 120 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aistyle|aireason .* prepares|Exception"
+5 aistyle #1 Rusher
+6000 quit

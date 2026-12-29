@@ -39,6 +39,7 @@
 #include <type_traits>
 #include <vector>
 
+#include "advancedai/style.h"
 #include "_house.h"
 #include "base.h"
 #include "builtype.h"
@@ -678,6 +679,7 @@ class HouseClass : public AbstractClass
 		Coord Center;			// Center of the base.
 		int SpawnWaypoint;		// starting waypoint this house was placed at; -1 = never placed
 		ComputerAIType ComputerAI;	// How it thinks while a computer plays it. A mission's houses are Classic.
+		PlayStyleType PlayStyle;	// What it prefers, when ComputerAIType::ADVANCED plays it.
 		std::unique_ptr<AdvancedAIClass> AdvancedAI;	// Made when ComputerAIType::ADVANCED first plays the house.
 		int Radius;				// Average building distance from center (leptons).
 		struct {
