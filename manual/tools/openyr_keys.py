@@ -207,8 +207,11 @@ def collect_rows(root, data, problems):
             continue
         if origin in ("gamemd", "undecided"):
             continue
+        original = data.get("gamemd_keys", {}).get(slug, [])
         for target in targets:
             name = target["id"]
+            if name in original:
+                continue
             entry = catalog.get(name)
             if entry is None:
                 if (name, target.get("scope")) not in removed and (name, None) not in removed:
@@ -256,7 +259,7 @@ def spawn_rows(root, data, problems):
     anchors = {heading_anchor(h) for h in re.findall(r"^#+\s+(.+)$", page.read_text(encoding="utf-8"), re.M)}
     code = "".join(
         (root / "code" / name).read_text(encoding="utf-8", errors="replace")
-        for name in ("spawnerconfig.cpp", "spawner.cpp", "mpmode.cpp", "mpmodeparse.cpp")
+        for name in ("spawnerconfig.cpp", "spawner.cpp", "mpmode.cpp", "mpmodeparse.cpp", "cncnet/spawnkeys.h")
         if (root / "code" / name).exists())
     rows = []
     for line in data.get("spawn_ini", "").splitlines():
@@ -304,7 +307,7 @@ def opents_rows(root, data, problems):
             raw = "yes" if raw == "true" else "no"
         rows.append({
             "section": section, "key": key, "default": entry.get("default") or raw or "(none)",
-            "effect": entry["effect"], "anchor": entry["anchor"],
+            "effect": entry["effect"], "anchor": entry["anchor"], "page": entry.get("page", "opents-ini"),
         })
     if not rows:
         problems.add("opents_ini: found no keys in code/deploymentconfig.cpp")
@@ -473,7 +476,7 @@ def build(root=ROOT, data_file=DATA_FILE):
     out.append("")
     lines = []
     for row in opents:
-        link = "../manual/content/formats/opents-ini.md" + (f"#{row['anchor']}" if row["anchor"] else "")
+        link = f"../manual/content/formats/{row['page']}.md" + (f"#{row['anchor']}" if row["anchor"] else "")
         lines.append([f"[`[{row['section']}] {row['key']}`]({link})", show_default(row["default"]), row["effect"]])
     for row in launcher:
         link = f"LAUNCHER.md#{heading_anchor('Settings in OPENTS.INI')}"
