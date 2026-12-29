@@ -46,8 +46,10 @@ struct AdvancedAISkillType {
 class ArmyClass
 {
 	public:
-		// Whether the ground army can reach an enemy. If not, the house plays with its teams instead.
+		// Whether the army has a plan list to go by. If not, the house plays with its teams instead.
 		bool Is_In_Command(void) const {return(IsInCommand);}
+		// Whether no enemy can be reached by land, so that only what crosses the water or flies can attack.
+		bool Is_Marooned(void) const {return(IsMarooned);}
 		void Look_For_Ways(HouseClass & house, KnowledgeClass const & knowledge);
 
 		void Defend(HouseClass & house, KnowledgeClass const & knowledge);
@@ -55,7 +57,6 @@ class ArmyClass
 		void Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge);
 		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
 		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
-		void Sail(HouseClass const & house, KnowledgeClass const & knowledge);
 
 		// The engineer to train for the next attack, or NULL when there are enough.
 		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
@@ -76,6 +77,7 @@ class ArmyClass
 		void Serialize(S & stream)
 		{
 			stream.Serialize(IsInCommand);
+			stream.Serialize(IsMarooned);
 			stream.Serialize(WantsReach);
 			stream.Serialize(Rally);
 			stream.Serialize(RallyFrame);
@@ -233,7 +235,13 @@ class ArmyClass
 		void Mend(HouseClass const & house);
 		bool Send_Attack(HouseClass & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers, bool is_flying, HouseClass const * raider);
 
+		// Whether a soldier can take part in an attack: anyone, or those who get over the water.
+		bool May_Attack(FootClass const & soldier) const;
+		// Finds the place for the army on an island, on its shore toward the enemy.
+		Cell Place_Ashore(Cell const & center, Cell const & enemy, int radius) const;
+
 		bool IsInCommand = false;
+		bool IsMarooned = false;
 		bool WantsReach = false;
 		Cell Rally = Cell(0, 0);
 		int RallyFrame = 0;				// When the rally point last moved.

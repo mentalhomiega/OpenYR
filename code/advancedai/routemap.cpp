@@ -29,8 +29,15 @@ bool RouteMapClass::Is_Inside(Cell const & cell)
 }
 
 
+// The zone of a cell. Over water, only those who keep to the land go by the bridge.
+static int Zone_At(Cell const & cell, MZoneType movement)
+{
+	return(Map.Get_Cell_Zone(cell, movement, movement == MZONE_NORMAL && Map[cell].Is_Bridge_Here()));
+}
+
+
 // The zone most of the open ground around a cell belongs to. The cell itself may lie under a structure or on a cliff.
-static int Common_Zone(Cell const & from)
+static int Common_Zone(Cell const & from, MZoneType movement)
 {
 	constexpr int RADIUS = 8;
 
@@ -38,8 +45,12 @@ static int Common_Zone(Cell const & from)
 	for (int y = from.Y - RADIUS; y <= from.Y + RADIUS; y++) {
 		for (int x = from.X - RADIUS; x <= from.X + RADIUS; x++) {
 			Cell const cell(x, y);
-			if (Map.In_Local_Radar(cell) && Ground[Map[cell].Land_Type()].Cost[SPEED_TRACK] > 0) {
-				count[Map.Get_Cell_Zone(cell, MZONE_NORMAL, Map[cell].Is_Bridge_Here())]++;
+			if (!Map.In_Local_Radar(cell)) {
+				continue;
+			}
+			bool const is_passable = movement == MZONE_NORMAL ? Ground[Map[cell].Land_Type()].Cost[SPEED_TRACK] > 0 : MZonePassability[movement][Map[cell].Passability] == TRAVERSAL_PASSABLE;
+			if (is_passable) {
+				count[Zone_At(cell, movement)]++;
 			}
 		}
 	}
@@ -55,18 +66,18 @@ static int Common_Zone(Cell const & from)
 }
 
 
-void RouteMapClass::Survey(Cell const & from)
+void RouteMapClass::Survey(Cell const & from, MZoneType movement)
 {
 	// The middle of a block first, then cells around it.
 	static Cell const _spots[] = {Cell(4, 4), Cell(2, 2), Cell(6, 2), Cell(2, 6), Cell(6, 6), Cell(4, 1), Cell(1, 4), Cell(7, 4), Cell(4, 7)};
 
 	Spots.fill(Cell(0, 0));
 	Danger.fill(0);
-	int const zone = Common_Zone(from);
+	int const zone = Common_Zone(from, movement);
 	for (int block = 0; block < WIDE * WIDE; block++) {
 		for (Cell const & spot : _spots) {
 			Cell const cell(block % WIDE * KnowledgeClass::BLOCK_CELLS + spot.X, block / WIDE * KnowledgeClass::BLOCK_CELLS + spot.Y);
-			if (Map.In_Local_Radar(cell) && Map.Get_Cell_Zone(cell, MZONE_NORMAL, Map[cell].Is_Bridge_Here()) == zone) {
+			if (Map.In_Local_Radar(cell) && Zone_At(cell, movement) == zone) {
 				Spots[block] = cell;
 				break;
 			}
@@ -105,6 +116,21 @@ int RouteMapClass::Closest_Block(Cell const & cell) const
 		}
 	}
 	return(best);
+}
+
+
+int RouteMapClass::Distance_From(Cell const & cell, int limit) const
+{
+	constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
+	int const around = limit / BLOCK + 1;
+	int best = INT_MAX;
+	for (int row = std::max(0, cell.Y / BLOCK - around); row <= std::min(WIDE - 1, cell.Y / BLOCK + around); row++) {
+		for (int column = std::max(0, cell.X / BLOCK - around); column <= std::min(WIDE - 1, cell.X / BLOCK + around); column++) {
+			Cell const & spot = Spots[row * WIDE + column];
+			best = spot != Cell(0, 0) ? std::min(best, AdvancedAIRules::Cells_Between(spot, cell)) : best;
+		}
+	}
+	return(best <= limit ? best : INT_MAX);
 }
 
 

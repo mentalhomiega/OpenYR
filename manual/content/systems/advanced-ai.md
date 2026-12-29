@@ -147,9 +147,26 @@ Mix.Raider=50
 
 The roles come from the types: anti-armor and anti-infantry from the `Verses` of its weapons against heavy and no armor, anti-air from a projectile with [`AA`](/keys/aa/), siege from a range of 9 cells or more, raider from a `Speed` of 8 or more.
 
-When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. The ships attack these structures. Structures that an attack could not wear down for a minute count as out of reach too, for the next 6 minutes.
+When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. Structures that an attack could not wear down for a minute count as out of reach too, for the next 6 minutes.
 
-When no enemy can be reached by land, as on an island map, the house makes [AI teams](/systems/ai-team-production/) as Improved does and the plans have no effect. An empty plan list does the same.
+With an empty plan list the house makes [AI teams](/systems/ai-team-production/) as Improved does.
+
+## Islands and ships
+
+When neither a known enemy structure nor another starting place of the map can be reached by land, the house is on an island. It looks again every 17 seconds, so a bridge that is destroyed or repaired changes this.
+
+- Only soldiers and vehicles that cross the water by themselves, by [`MovementZone`](/keys/movementzone/), and those that fly join the attack plans and scout. They have to harm structures, which a dog does not. The ways of an attack lead over land and water.
+- Of all others the house keeps a guard worth about 5,000 credits. It trains no engineers for attacks.
+- It builds a naval yard after the first war factory, on the water within [`AINavalYardAdjacency`](/keys/ainavalyardadjacency/) of the base that has the most enemy places on its shores. A pond that leads nowhere gets none. With more than 15,000 and 30,000 credits it builds a second and a third. One that does not fit when it is finished is tried again 2 minutes later.
+- It builds what its first ship with a reach of 12 cells or more needs, such as the technology center, before further factories.
+
+A naval yard works beside the war factories. Ships are rated like all other units, and those with a reach of 12 cells or more count twice on an island. Ships that launch aircraft or missiles are rated by what these do. A ship that [`LandTargeting`](/keys/landtargeting/) keeps from firing at land is not rated against what stands there.
+
+The ships wait off the naval yard and meet enemies that come within 26 cells of it or of the base. From 3,500 credits on they set out together when their odds are 130 or better, against what enough of them can hit from the water, and otherwise to look for the enemy. Each 3 minutes of waiting lower the odds they want by 15, down to 70. At odds below 50 they turn back, and set out again only from home. Structures they could not harm for 70 seconds are left alone for 6 minutes.
+
+Where the enemies can be reached by land, the house builds a naval yard only once it has seen armed enemy ships within 40 cells of its base, and then only as many ships as it takes to stay half as strong again as those it has seen.
+
+The house does not load its other soldiers into transports, and does not settle or take structures on other islands.
 
 ## Difficulty
 

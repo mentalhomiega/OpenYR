@@ -1,0 +1,9 @@
+; The advanced Computer AI on a map without a way by land, Tsunami: it notices that it is on an island, builds a naval yard on the water that
+; leads to the player, makes ships and sends them out together. It builds fast by advanced-ai-base.ini.
+; Expected with ComputerAI=Advanced: "is on an island", "takes to the sea", "builds ... : ships are needed", then "fleet sails" and "fleet
+; strikes", and no "leaves the army to teams".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/advanced-ai-island.txt -Map tsunami.mmx -AICountries 0 -Seconds 240 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "island|the sea|ships are needed|fleet|teams|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+14000 census
+14010 quit

@@ -39,6 +39,12 @@ void AdvancedAIClass::AI(void)
 			}
 			break;
 
+		case 7:
+			if (round % 16 == 1) {
+				Fleet.Look_For_Waters(House, Knowledge, Army.Is_Marooned() || Army.Wants_Reach());
+			}
+			break;
+
 		case 2:
 			if (round % 16 == 0 || !Army.Is_In_Command()) {
 				Army.Look_For_Ways(House, Knowledge);
@@ -75,15 +81,15 @@ void AdvancedAIClass::AI(void)
 
 		case 12:
 			if (round % 5 < RecruiterClass::KIND_COUNT) {
-				Recruiter.Rank(House, Knowledge, Army.Current_Plan(), static_cast<RecruiterClass::KindType>(round % 5), Army.Wants_Reach());
+				Recruiter.Rank(House, Knowledge, Army.Current_Plan(), static_cast<RecruiterClass::KindType>(round % 5), Reach_Wanted());
 			}
 			break;
 
 		case 14:
 			if (round % 4 == 0) {
 				Army.Fly(House, Knowledge);
-				Army.Sail(House, Knowledge);
 			}
+			Fleet.Sail(House, Knowledge);
 			break;
 
 		default:
@@ -92,10 +98,17 @@ void AdvancedAIClass::AI(void)
 }
 
 
+RecruiterClass::ReachType AdvancedAIClass::Reach_Wanted(void) const
+{
+	using enum RecruiterClass::ReachType;
+	return(Army.Is_Marooned() ? OVERSEAS : Army.Wants_Reach() ? DISTANT : ANY);
+}
+
+
 void AdvancedAIClass::Plan_Structure(void)
 {
 	PerfScope scope(PERF_FRAME_ADVANCED_AI);
-	Planner.Plan(House, Knowledge, Army.Wants_Reach());
+	Planner.Plan(House, Knowledge, {Fleet.Yards_Wanted(House.Available_Money()), Fleet.Is_Main_Force()});
 }
 
 
@@ -114,6 +127,9 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 {
 	PerfScope scope(PERF_FRAME_ADVANCED_AI);
 	if (Planner.Is_Saving(House)) {
+		return(NULL);
+	}
+	if (kind == RecruiterClass::SHIPS && !Fleet.Wants_Ships(House, Knowledge)) {
 		return(NULL);
 	}
 	if (kind == RecruiterClass::SOLDIERS) {

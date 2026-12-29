@@ -13,11 +13,13 @@
 #include "advancedai/roles.h"
 
 #include "advancedai/airules.h"
+#include "airctype.h"
 #include "_rtti.h"
 #include "_rules.h"
 #include "bullettype.h"
 #include "infantry.h"
 #include "infatype.h"
+#include "navalweapon.h"
 #include "rules.h"
 #include "techtype.h"
 #include "unit.h"
@@ -38,6 +40,13 @@ static bool Does_Damage(WeaponTypeClass const * weapon)
 	return(weapon != NULL && weapon->Bullet != NULL && weapon->WarheadPtr != NULL && weapon->Attack > 0 && weapon->Applies_Damage()
 		&& !weapon->IsSpawner && !weapon->IsLimboLaunch && !weapon->IsSuicide && !weapon->IsNeverUse
 		&& !weapon->WarheadPtr->IsMindControl && !weapon->WarheadPtr->IsTemporal && !weapon->WarheadPtr->IsParasite && !weapon->WarheadPtr->IsIvanBomb);
+}
+
+
+// Whether a ship fights by the craft or missiles it launches, as a carrier does.
+static bool Is_Launcher(TechnoTypeClass const & type, WeaponTypeClass const * weapon)
+{
+	return(type.IsNaval && weapon != NULL && weapon->IsSpawner && weapon->Bullet != NULL && weapon->Bullet->IsAntiGround && type.Spawns != NULL && type.SpawnsNumber > 0);
 }
 
 
@@ -111,6 +120,18 @@ static bool Has_Mode(TechnoTypeClass const & type, ModeType mode)
 }
 
 
+// The weapon slot the type uses against something on water, or -1 when it may not fire at it.
+static int Slot_Against_Ship(TechnoTypeClass const & type, TechnoTypeClass const & target)
+{
+	NavalTargetFacts facts;
+	facts.IsUnderwater = target.IsUnderwater;
+	facts.IsOrganic = target.IsOrganic;
+	facts.IsUnnatural = target.IsUnnatural;
+	facts.IsHover = target.Speed == SPEED_HOVER;
+	return(Naval_Weapon_Choice(type.NavalTargeting, facts));
+}
+
+
 /// <summary>
 /// Picks the weapon as TechnoClass::What_Weapon_Should_I_Use does, as far as the types alone settle it.
 /// </summary>
@@ -118,6 +139,13 @@ WeaponTypeClass const * Weapon_Against(TechnoTypeClass const & type, ModeType mo
 {
 	WeaponTypeClass const * const first = type.Get_Weapon(0)->Weapon;
 	WeaponTypeClass const * const second = type.Get_Weapon(1)->Weapon;
+	if (Is_Ship(target)) {
+		WeaponTypeClass const * const weapon = Slot_Against_Ship(type, target) == 0 ? first : Slot_Against_Ship(type, target) == 1 ? second : NULL;
+		return(Does_Damage(weapon) && (weapon->Bullet->IsAntiGround || type.IsNaval) ? weapon : NULL);
+	}
+	if (type.IsNaval && type.LandTargeting == 1 && !target.Is_Flyer() && !target.IsNaval) {
+		return(NULL);
+	}
 	auto const usable = [&](WeaponTypeClass const * weapon) {
 		return(Does_Damage(weapon) && (target.Is_Flyer() ? weapon->Bullet->IsAntiAircraft : weapon->Bullet->IsAntiGround) ? weapon : NULL);
 	};
@@ -189,6 +217,29 @@ static int Weapon_Rate(WeaponTypeClass const & weapon, TechnoTypeClass const & t
 }
 
 
+// The strength the craft or missiles of a ship take off the target in a second, in hundredths.
+static int Launch_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target)
+{
+	constexpr int FLIGHT_FRAMES = 8 * TICKS_PER_SECOND;
+
+	bool const may_fire = target.IsNaval ? Slot_Against_Ship(type, target) >= 0 : type.LandTargeting != 1;
+	if (target.Is_Flyer() || !may_fire || (!Is_Launcher(type, type.Get_Weapon(0)->Weapon) && !Is_Launcher(type, type.Get_Weapon(1)->Weapon))) {
+		return(0);
+	}
+	AircraftTypeClass const & craft = *type.Spawns;
+	WeaponTypeClass const * const weapon = craft.Get_Weapon(0)->Weapon;
+	int hit = 0;
+	if (craft.IsMissileSpawn) {
+		RulesClass::RocketTypeStruct const * const rocket = Rule->Rocket_Of(&craft);
+		WarheadTypeClass const * const warhead = Rule->Rocket_Warhead(&craft, false);
+		hit = rocket != NULL && warhead != NULL ? static_cast<int>(rocket->Damage * warhead->Versus(target.Armor)) : 0;
+	} else if (Does_Damage(weapon)) {
+		hit = static_cast<int>(weapon->Attack * std::max(1, weapon->Burst) * std::max(1, craft.MaxAmmo) * weapon->WarheadPtr->Versus(target.Armor));
+	}
+	return(static_cast<int>(std::min(hit * 100LL * type.SpawnsNumber * TICKS_PER_SECOND / (std::max(0, type.SpawnReloadRate) + FLIGHT_FRAMES), 1000000LL)));
+}
+
+
 int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target, ModeType mode, ModeType target_mode)
 {
 	if (mode == ModeType::EITHER) {
@@ -204,7 +255,7 @@ int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target, Mo
 		return(Has_Mode(target, ModeType::DUG_IN) ? (walking * (100 - DUG_IN_SHARE) + Damage_Rate(type, target, mode, ModeType::DUG_IN) * DUG_IN_SHARE) / 100 : walking);
 	}
 	WeaponTypeClass const * const weapon = Weapon_Against(type, mode, target);
-	int rate = weapon != NULL ? Weapon_Rate(*weapon, target, target_mode) : 0;
+	int rate = weapon != NULL ? Weapon_Rate(*weapon, target, target_mode) : Launch_Rate(type, target);
 	// A tank also drives over soldiers, about one every eight seconds.
 	bool const is_crushable = target.RTTI == RTTI_INFANTRYTYPE && target.IsCrushable && (target_mode != ModeType::DUG_IN || static_cast<InfantryTypeClass const &>(target).IsDeployedCrushable);
 	if (rate > 0 && type.IsCrusher && is_crushable) {
@@ -250,7 +301,29 @@ bool Is_Fighter(TechnoTypeClass const & type)
 	}
 	bool has_weapon = false;
 	For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const &) { has_weapon = true; });
-	return(has_weapon);
+	return(has_weapon || Is_Launcher(type, type.Get_Weapon(0)->Weapon));
+}
+
+
+bool Crosses_Water(TechnoTypeClass const & type)
+{
+	return(type.MZone == MZONE_AMPHIBIOUS || type.MZone == MZONE_AMPHIBIOUS_CRUSHER || type.MZone == MZONE_AMPHIBIOUS_DESTROYER);
+}
+
+
+bool Harms_Structures(TechnoTypeClass const & type)
+{
+	bool does_harm = Is_Launcher(type, type.Get_Weapon(0)->Weapon);
+	For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const & weapon) {
+		does_harm |= weapon.Bullet->IsAntiGround && (weapon.WarheadPtr->Versus(ARMOR_WOOD) > 0.0 || weapon.WarheadPtr->Versus(ARMOR_STEEL) > 0.0 || weapon.WarheadPtr->Versus(ARMOR_CONCRETE) > 0.0);
+	});
+	return(does_harm);
+}
+
+
+bool Is_Ship(TechnoTypeClass const & type)
+{
+	return(type.IsNaval && type.RTTI != RTTI_BUILDINGTYPE && (!Crosses_Water(type) || type.Max_Passengers() > 0));
 }
 
 
@@ -299,6 +372,10 @@ int Ground_Reach(TechnoTypeClass const & type, ModeType mode)
 			reach = std::max(reach, static_cast<int>(weapon.Range) / CELL_LEPTON_W);
 		}
 	});
+	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
+		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
+		reach = Is_Launcher(type, weapon) ? std::max(reach, static_cast<int>(weapon->Range) / CELL_LEPTON_W) : reach;
+	}
 	return(reach);
 }
 

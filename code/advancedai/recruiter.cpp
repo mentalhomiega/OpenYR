@@ -41,6 +41,8 @@ using AdvancedAIRoles::RoleType;
 
 // What the house expects of enemies it has not seen, in credits, against what it has seen.
 constexpr int EXPECTED_WORTH = 3000;
+// The soldiers who cannot leave an island are only worth their price as its guard, in credits.
+constexpr int ISLAND_GUARD = 5000;
 
 
 template<typename F>
@@ -53,6 +55,7 @@ static void For_Each_Type(RecruiterClass::KindType kind, F && fn)
 	};
 	switch (kind) {
 		case RecruiterClass::VEHICLES:
+		case RecruiterClass::SHIPS:
 			walk(UnitTypes);
 			break;
 
@@ -138,13 +141,14 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
-void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, bool wants_reach)
+void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
 {
+	bool const wants_reach = reach == ReachType::DISTANT;
 	std::vector<RankType> & ranks = Ranks[kind];
 	ranks.clear();
 	ForceList const enemies = Expected_Enemies(house, knowledge);
 	For_Each_Type(kind, [&](TechnoTypeClass const & type) {
-		if ((type.IsNaval && !wants_reach) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
+		if (type.IsNaval != (kind == SHIPS) || (kind == SHIPS && reach == ReachType::ANY && !AdvancedAIRoles::Is_Ship(type)) || (kind == SHIPS && type.Max_Passengers() > 0) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
@@ -155,9 +159,14 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 			}
 			value = value * (100 + extra) / 100;
 		}
+		// Only a long reach harms what stands inland.
+		constexpr int INLAND = 12;
+		value = kind == SHIPS && reach != ReachType::ANY && AdvancedAIRoles::Ground_Reach(type) >= INLAND ? value * 2 : value;
 		bool const has_long_arm = type.IsNaval || type.Is_Flyer() || AdvancedAIRoles::Has_Role(type, RoleType::SIEGE);
 		if (value > 0) {
-			ranks.push_back({&type, wants_reach && !has_long_arm ? 0 : value});
+			// One that swims but harms no structure, as a dog does, has nothing to do on the other side.
+			bool const is_homebound = reach == ReachType::OVERSEAS && !type.IsNaval && !type.Is_Flyer() && (!AdvancedAIRoles::Crosses_Water(type) || !AdvancedAIRoles::Harms_Structures(type));
+			ranks.push_back({&type, wants_reach && !has_long_arm ? 0 : value, is_homebound});
 		}
 	});
 	// Only types that can still get at the enemy are made, and the money is kept while there is none.
@@ -195,12 +204,14 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 	constexpr int MOST = 300;
 	int const money = house.Available_Money();
 	int soldiers_worth = 0;
+	int guard_worth = 0;
 	int army_worth = 0;
 	int army = 0;
 	for (std::vector<RankType> const & ranks : Ranks) {
 		for (RankType const & rank : ranks) {
 			int const worth = Count_Of(house, *rank.Type) * rank.Type->Raw_Cost();
 			army_worth += worth;
+			guard_worth += rank.IsHomebound ? worth : 0;
 			army += Count_Of(house, *rank.Type);
 			soldiers_worth += &ranks == &Ranks[SOLDIERS] ? worth : 0;
 		}
@@ -230,7 +241,7 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 	int best_value = 0;
 	int second_value = 0;
 	for (RankType const & rank : Ranks[kind]) {
-		if (rank.Type->Cost_Of(&house) > money) {
+		if (rank.Type->Cost_Of(&house) > money || (rank.IsHomebound && guard_worth >= ISLAND_GUARD)) {
 			continue;
 		}
 		// Another one adds less the more of its type there are.

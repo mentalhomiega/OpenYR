@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "advancedai/airules.h"
 #include "advancedai/blast.h"
+#include "advancedai/forces.h"
 #include "advancedai/knowledge.h"
 #include "aircraft.h"
 #include "autotest.h"
@@ -43,6 +44,7 @@ using AdvancedAIRoles::Add_Force;
 using AdvancedAIRoles::ForceList;
 using AdvancedAIRoles::RoleType;
 using AdvancedAIRules::Cells_Between;
+using namespace AdvancedAIForces;
 
 
 // The distances of the army, in cells.
@@ -96,7 +98,7 @@ static bool Is_Free_Foot(HouseClass const & house, TechnoClass const & techno)
 		return(false);
 	}
 	FootClass const & foot = static_cast<FootClass const &>(techno);
-	return(foot.Team == NULL && foot.SlaveOwner == NULL && foot.SpawnOwner == NULL && !foot.IsTethered && !foot.TClass->IsNaval);
+	return(foot.Team == NULL && foot.SlaveOwner == NULL && foot.SpawnOwner == NULL && !foot.IsTethered && !AdvancedAIRoles::Is_Ship(*foot.TClass));
 }
 
 
@@ -121,75 +123,6 @@ static FootClass * Soldier_By_ID(HouseClass const & house, int id)
 		}
 	}
 	return(NULL);
-}
-
-
-static TechnoClass * Techno_By_ID(int id)
-{
-	for (int index = 0; index < Technos.Count(); index++) {
-		if (Technos[index]->ID == id) {
-			return(Technos[index]);
-		}
-	}
-	return(NULL);
-}
-
-
-static BuildingClass * Building_By_ID(int id)
-{
-	for (int index = 0; index < Buildings.Count(); index++) {
-		if (Buildings[index]->ID == id) {
-			return(Buildings[index]);
-		}
-	}
-	return(NULL);
-}
-
-
-static int Health_Percent(TechnoClass const & techno)
-{
-	return(std::clamp(techno.Strength * 100 / std::max(1, techno.TClass->MaxStrength), 1, 100));
-}
-
-
-static int Worth_Of(std::vector<FootClass *> const & soldiers)
-{
-	int worth = 0;
-	for (FootClass const * soldier : soldiers) {
-		worth += soldier->TClass->Raw_Cost();
-	}
-	return(worth);
-}
-
-
-static int Worth_Of(ForceList const & force)
-{
-	int worth = 0;
-	for (AdvancedAIRoles::ForceType const & entry : force) {
-		worth += entry.Type->Raw_Cost() * entry.Amount / 100;
-	}
-	return(worth);
-}
-
-
-// What the known enemies that can move and shoot are worth.
-static int Known_Army_Worth(KnowledgeClass const & knowledge)
-{
-	int worth = 0;
-	for (SightingType const & sighting : knowledge.Sightings()) {
-		worth += !sighting.Is_Building() && sighting.Is_Armed() ? sighting.Worth() : 0;
-	}
-	return(worth);
-}
-
-
-static ForceList Force_Of(std::vector<FootClass *> const & soldiers)
-{
-	ForceList force;
-	for (FootClass const * soldier : soldiers) {
-		Add_Force(force, *soldier->TClass, Health_Percent(*soldier), AdvancedAIRoles::Mode_Of(*soldier));
-	}
-	return(force);
 }
 
 
@@ -218,25 +151,6 @@ static void Scale(ForceList & force, int percent)
 	for (AdvancedAIRoles::ForceType & entry : force) {
 		entry.Amount = entry.Amount * percent / 100;
 	}
-}
-
-
-static Cell Middle_Of(std::vector<FootClass *> const & soldiers)
-{
-	long long x = 0;
-	long long y = 0;
-	for (FootClass const * soldier : soldiers) {
-		x += soldier->Get_Cell().X;
-		y += soldier->Get_Cell().Y;
-	}
-	int const count = std::max(1, static_cast<int>(soldiers.size()));
-	return(Cell(static_cast<int>(x / count), static_cast<int>(y / count)));
-}
-
-
-static int Count_Near(std::vector<FootClass *> const & soldiers, Cell const & cell, int radius)
-{
-	return(static_cast<int>(std::count_if(soldiers.begin(), soldiers.end(), [&](FootClass const * soldier) { return(Cells_Between(soldier->Get_Cell(), cell) <= radius); })));
 }
 
 
@@ -286,12 +200,7 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 		return;
 	}
 	OrdersLeft--;
-	CellClass * const destination = &Map[cell];
-	soldier.ArchiveTarget = NULL;
-	soldier.Clear_Navigation_List();
-	soldier.Assign_Mission(soldier.Respond_Mega_Mission(is_fighting ? MISSION_ATTACK_MOVE : MISSION_MOVE, NULL, destination));
-	soldier.Assign_Target(NULL);
-	soldier.Assign_Destination(destination);
+	Send_To(soldier, cell, is_fighting);
 }
 
 
@@ -309,11 +218,7 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 		return;
 	}
 	OrdersLeft--;
-	soldier.ArchiveTarget = NULL;
-	soldier.Clear_Navigation_List();
-	soldier.Assign_Mission(soldier.Respond_Mega_Mission(MISSION_ATTACK, &target, NULL));
-	soldier.Assign_Target(&target);
-	soldier.Assign_Destination(NULL);
+	Send_Against(soldier, target);
 }
 
 
@@ -416,17 +321,6 @@ ArmyClass::SoldiersType ArmyClass::Soldiers_Of(HouseClass const & house, std::ve
 }
 
 
-static std::vector<int> IDs_Of(std::vector<FootClass *> const & soldiers)
-{
-	std::vector<int> ids;
-	for (FootClass const * soldier : soldiers) {
-		ids.push_back(soldier->ID);
-	}
-	std::sort(ids.begin(), ids.end());
-	return(ids);
-}
-
-
 ArmyClass::SoldiersType ArmyClass::Reserve(HouseClass const & house) const
 {
 	SoldiersType soldiers;
@@ -475,12 +369,26 @@ bool ArmyClass::Can_Hit_From_Land(SightingType const & sighting, int reach) cons
 // Finds the ways from a cell, with what the house knows of enemies that shoot at ground units.
 void ArmyClass::Survey(HouseClass const & house, KnowledgeClass const & knowledge, Cell const & from, bool is_flying) const
 {
-	Routes.Survey(from);
+	Routes.Survey(from, IsMarooned ? MZONE_AMPHIBIOUS : MZONE_NORMAL);
 	for (SightingType const & sighting : knowledge.Sightings()) {
 		if (sighting.IsPlaceKnown && Is_Dangerous(sighting, is_flying) && !Is_Near_Base(house, sighting.Place, 0)) {
 			Routes.Add_Danger(sighting.Place, sighting.Worth());
 		}
 	}
+}
+
+
+// The start of the map nearest to a cell that is not the house's own, or 0,0.
+static Cell Nearest_Start(HouseClass const & house, Cell const & from)
+{
+	Cell best(0, 0);
+	for (int index = 0; index < START_WAYPOINTS; index++) {
+		Cell const start = Scen->Get_Waypoint_Cell(index);
+		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, from) >= STAND_OFF && (best == Cell(0, 0) || Cells_Between(start, from) < Cells_Between(best, from))) {
+			best = start;
+		}
+	}
+	return(best);
 }
 
 
@@ -527,12 +435,34 @@ Cell ArmyClass::Place_To_Search(HouseClass const & house, KnowledgeClass const &
 }
 
 
+bool ArmyClass::May_Attack(FootClass const & soldier) const
+{
+	return(!IsMarooned || soldier.TClass->Is_Flyer() || (AdvancedAIRoles::Crosses_Water(*soldier.TClass) && AdvancedAIRoles::Harms_Structures(*soldier.TClass)));
+}
+
+
+Cell ArmyClass::Place_Ashore(Cell const & center, Cell const & enemy, int radius) const
+{
+	int const length = std::max(1, Cells_Between(center, enemy));
+	int const zone = Map.Get_Cell_Zone(Map.Nearby_Location(center, SPEED_TRACK), MZONE_NORMAL);
+	for (int away = radius; away > 4; away--) {
+		Cell const place(center.X + (enemy.X - center.X) * away / length, center.Y + (enemy.Y - center.Y) * away / length);
+		if (Map.In_Local_Radar(place) && Map[place].Passability == PASSABLE_LAND && Map.Get_Cell_Zone(place, MZONE_NORMAL) == zone) {
+			return(place);
+		}
+	}
+	return(Map.Nearby_Location(center, SPEED_TRACK, zone));
+}
+
+
 /// <summary>
 /// Settles whether the ground army has anywhere to go, and puts the rally point in front of the base on the way to the enemy.
 /// </summary>
 void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowledge)
 {
 	Cell const center = house.Base.PlacementCenter != Cell(0, 0) ? house.Base.PlacementCenter : house.Starting_Cell_Or_Default();
+	bool const was_marooned = IsMarooned;
+	IsMarooned = false;
 	Survey(house, knowledge, center);
 
 	// A known structure first, then a start of the map that was not looked at yet, then any other start.
@@ -546,16 +476,26 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 			enemy = place;
 		}
 	};
-	for (SightingType const & sighting : knowledge.Sightings()) {
-		if (sighting.Is_Building()) {
-			consider(sighting.Place, 0);
+	auto consider_all = [&](void) {
+		for (SightingType const & sighting : knowledge.Sightings()) {
+			if (sighting.Is_Building()) {
+				consider(sighting.Place, 0);
+			}
 		}
-	}
-	for (int index = 0; index < START_WAYPOINTS; index++) {
-		Cell const start = Scen->Get_Waypoint_Cell(index);
-		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
-			consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
+		for (int index = 0; index < START_WAYPOINTS; index++) {
+			Cell const start = Scen->Get_Waypoint_Cell(index);
+			if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
+				consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
+			}
 		}
+	};
+	consider_all();
+	if (enemy == Cell(0, 0)) {
+		// By sea there may be a way for some.
+		IsMarooned = true;
+		Survey(house, knowledge, center);
+		consider_all();
+		enemy = enemy != Cell(0, 0) ? enemy : Nearest_Start(house, center);
 	}
 
 	// What was out of reach once is tried again later: something may only have stood in the way.
@@ -578,11 +518,15 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 	for (int index = 0; index < Technos.Count(); index++) {
 		own_army += Is_Soldier(house, *Technos[index]) ? Technos[index]->TClass->Raw_Cost() : 0;
 	}
-	WantsReach = WantsReach && own_army >= SAFE_ARMY && own_army >= Known_Army_Worth(knowledge) * 2;
+	WantsReach = WantsReach && !IsMarooned && own_army >= SAFE_ARMY && own_army >= Known_Army_Worth(knowledge) * 2;
 
-	bool const command = enemy != Cell(0, 0);
+	bool const command = enemy != Cell(0, 0) && !Rule->AttackPlans.empty();
+	if (IsMarooned != was_marooned) {
+		AUTOTEST_LOG("aireason %s %s, frame %d\n", house.Class->Name(), IsMarooned ? "is on an island: no enemy can be reached by land" : "has a way to the enemy by land again", Frame);
+		Squads.clear();
+	}
 	if (command != IsInCommand) {
-		AUTOTEST_LOG("aireason %s %s, frame %d\n", house.Class->Name(), command ? "leads its army itself: the enemy can be reached by land" : "leaves the army to teams: no enemy can be reached by land", Frame);
+		AUTOTEST_LOG("aireason %s %s, frame %d\n", house.Class->Name(), !command ? "leaves the army to teams" : IsMarooned ? "leads its army itself: the enemy is across the water" : "leads its army itself: the enemy can be reached by land", Frame);
 		IsInCommand = command;
 		Squads.clear();
 	}
@@ -600,7 +544,9 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 			break;
 		}
 	}
-	if (rally == Cell(0, 0)) {
+	if (IsMarooned) {
+		rally = Place_Ashore(center, enemy, radius);
+	} else if (rally == Cell(0, 0)) {
 		rally = Routes.Reachable_Near(center);
 	}
 	// The army needs room there, and must not stand in the way of harvesters and of what leaves the factories.
@@ -838,7 +784,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 
 	BaseThreatType const present = Threat_To(house, knowledge);
 	ForceList const & threat = present.Force;
-	Cell const place = present.Place;
+	Cell place = present.Place;
 	Cell const air_place = present.AirPlace;
 
 	Mend(house);
@@ -873,6 +819,10 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 					Set_Stage(house, squad, StageType::WITHDRAW, "the base needs it", odds);
 				}
 			}
+		}
+		// Those on the ground wait on the shore for enemies at sea.
+		if (place != Cell(0, 0) && Map[place].Passability == PASSABLE_WATER) {
+			place = Map.Nearby_Location(place, SPEED_TRACK);
 		}
 		// A hopeless fight waits near the base's own defenses.
 		bool const inside = place != Cell(0, 0) && Is_Near_Base(house, place, 2);
@@ -962,7 +912,7 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 {
 	AttackPlanType const * const plan = Current_Plan();
-	if (!IsInCommand || plan == NULL || static_cast<int>(Engineers_Of(house, NULL).size()) >= plan->Engineers || house.Available_Money() < 2 * POOR) {
+	if (!IsInCommand || IsMarooned || plan == NULL || static_cast<int>(Engineers_Of(house, NULL).size()) >= plan->Engineers || house.Available_Money() < 2 * POOR) {
 		return(NULL);
 	}
 	InfantryTypeClass const * choice = NULL;
@@ -1034,11 +984,13 @@ Cell ArmyClass::Place_In_Line(FootClass const & soldier, Cell const & anchor, Ce
 	int const dx = front.X - anchor.X;
 	int const dy = front.Y - anchor.Y;
 	int const length = std::max(1, static_cast<int>(AdvancedAIRules::Square_Root(static_cast<long long>(dx) * dx + static_cast<long long>(dy) * dy)));
-	int const zone = Map.Get_Cell_Zone(anchor, MZONE_NORMAL, Map[anchor].Is_Bridge_Here());
+	// An attack across the water has places at sea too.
+	MZoneType const movement = IsMarooned && ground == NULL ? MZONE_AMPHIBIOUS : MZONE_NORMAL;
+	int const zone = Map.Get_Cell_Zone(anchor, movement, Map[anchor].Is_Bridge_Here());
 	// Where the ground does not allow it, closer to the point.
 	for (int share = 3; share > 0; share--) {
 		Cell const place(anchor.X + (dx * forward - dy * column * 2) * share / (3 * length), anchor.Y + (dy * forward + dx * column * 2) * share / (3 * length));
-		if (Map.In_Local_Radar(place) && Map.Get_Cell_Zone(place, MZONE_NORMAL, Map[place].Is_Bridge_Here()) == zone) {
+		if (Map.In_Local_Radar(place) && Map.Get_Cell_Zone(place, movement, Map[place].Is_Bridge_Here()) == zone) {
 			if (ground == NULL || ground->Is_Free(place)) {
 				return(place);
 			}
@@ -1253,6 +1205,7 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		}
 		return(soldier->TClass->Is_Flyer());
 	});
+	std::erase_if(walkers, [&](FootClass const * soldier) { return(!May_Attack(*soldier)); });
 	if (!flyers.empty() && !Current_Plan()->Is_Raid() && Send_Attack(house, knowledge, flyers, true, NULL)) {
 		return;
 	}
@@ -1290,7 +1243,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType force;
 	int const enemy_army = Known_Army_Worth(knowledge);
 	int const reserve_worth = Worth_Of(soldiers);
-	int const guard = is_last_stand || enemy_army == 0 || raider != NULL ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
+	int const guard = is_last_stand || IsMarooned || enemy_army == 0 || raider != NULL ? 0 : seconds < EARLY ? EARLY_GUARD : HOME_GUARD;
 	int most = reserve_worth * (100 - guard) / 100;
 	if (plan.Is_Raid()) {
 		most = std::min({most, plan.MaxValue, reserve_worth / 2});
@@ -1949,7 +1902,7 @@ void ArmyClass::Scout(HouseClass & house, KnowledgeClass const & knowledge)
 		FootClass * choice = NULL;
 		int best = 0;
 		for (FootClass * soldier : Reserve(house)) {
-			int const fitness = static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
+			int const fitness = !May_Attack(*soldier) ? 0 : static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
 			if (fitness > best) {
 				best = fitness;
 				choice = soldier;
@@ -1985,33 +1938,6 @@ void ArmyClass::Scout(HouseClass & house, KnowledgeClass const & knowledge)
 		}
 		if (scout.Goal != Cell(0, 0)) {
 			Go(soldier, scout.Goal, false);
-		}
-	}
-}
-
-
-/// <summary>
-/// Sends the ships against the nearest enemy structures that the soldiers cannot reach.
-/// </summary>
-void ArmyClass::Sail(HouseClass const & house, KnowledgeClass const & knowledge)
-{
-	for (int index = 0; index < Units.Count(); index++) {
-		UnitClass & ship = *Units[index];
-		if (ship.House != &house || !ship.Class->IsNaval || !ship.IsActive || ship.IsInLimbo || ship.Team != NULL || ship.TarCom != NULL || !AdvancedAIRoles::Is_Fighter(*ship.Class)) {
-			continue;
-		}
-		SightingType const * choice = NULL;
-		int nearest = INT_MAX;
-		for (SightingType const & sighting : knowledge.Sightings()) {
-			int const distance = Cells_Between(sighting.Place, ship.Get_Cell());
-			if (sighting.Is_Building() && distance < nearest && !Can_Hit_From_Land(sighting, 0)) {
-				nearest = distance;
-				choice = &sighting;
-			}
-		}
-		BuildingClass * const target = choice != NULL ? Building_By_ID(choice->ID) : NULL;
-		if (target != NULL && !target->IsInLimbo) {
-			Attack(ship, *target);
 		}
 	}
 }

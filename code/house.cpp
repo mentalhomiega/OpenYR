@@ -9567,6 +9567,9 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 	// A naval structure goes on open water near the base, no further from the first construction yard
 	// than AINavalYardAdjacency (0x5060B0).
 	if (buildingtype->IsNaval) {
+		if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+			return(AdvancedAI->Place_For_Yard(*buildingtype));
+		}
 		BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
 		if (yard == NULL) {
 			yard = buildingtype;

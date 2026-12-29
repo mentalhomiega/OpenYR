@@ -26,10 +26,17 @@ struct AttackPlanType;
 class RecruiterClass
 {
 	public:
-		enum KindType {VEHICLES, SOLDIERS, AIRCRAFT_KIND, KIND_COUNT};
+		enum KindType {VEHICLES, SOLDIERS, AIRCRAFT_KIND, SHIPS, KIND_COUNT};
+
+		// What the army has to be able to do.
+		enum class ReachType {
+			ANY,
+			DISTANT,			// Ships, aircraft and long-range weapons only.
+			OVERSEAS,		// Ships, aircraft, those who cross the water, and a guard for the island.
+		};
 
 		// Works out anew what the types of one kind are worth.
-		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, bool wants_reach);
+		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach);
 
 		// Notes what soldiers of a type destroyed or were lost, in credits.
 		void Remember(TechnoTypeClass const & type, int destroyed, int lost);
@@ -50,12 +57,14 @@ class RecruiterClass
 		struct RankType {
 			TechnoTypeClass const * Type = nullptr;
 			int Value = 0;
+			bool IsHomebound = false;		// It cannot leave the island.
 
 			template<typename S>
 			void Serialize(S & stream)
 			{
 				stream.Serialize(Type);
 				stream.Serialize(Value);
+				stream.Serialize(IsHomebound);
 			}
 		};
 
