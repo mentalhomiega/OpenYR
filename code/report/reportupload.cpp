@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <fstream>
 #include <iterator>
+#include <string_view>
 #include <sstream>
 #include <system_error>
 
@@ -45,16 +46,37 @@ std::string Folder_Stamp(std::string const & name)
 }
 
 
+// Whether text has a digit wherever pattern has a #, and the pattern's own character everywhere else. Text may go on after it.
+bool Matches(std::string const & text, std::string_view pattern)
+{
+	if (text.size() < pattern.size()) {
+		return(false);
+	}
+	for (std::size_t index = 0; index < pattern.size(); index++) {
+		bool const digit = std::isdigit(static_cast<unsigned char>(text[index])) != 0;
+		if (pattern[index] == '#' ? !digit : text[index] != pattern[index]) {
+			return(false);
+		}
+	}
+	return(true);
+}
+
+
 // The local time in a folder's name, or -1 when the name holds none.
 std::time_t Folder_Time(std::string const & name)
 {
-	std::tm parts{};
-	if (std::sscanf(Folder_Stamp(name).c_str(), "%4d%2d%2d-%2d%2d%2d", &parts.tm_year, &parts.tm_mon, &parts.tm_mday,
-			&parts.tm_hour, &parts.tm_min, &parts.tm_sec) != 6) {
+	std::string const stamp = Folder_Stamp(name);
+	if (!Matches(stamp, "########-######")) {
 		return(-1);
 	}
-	parts.tm_year -= 1900;
-	parts.tm_mon -= 1;
+	auto part = [&](int at, int length) {return(std::stoi(stamp.substr(at, length)));};
+	std::tm parts{};
+	parts.tm_year = part(0, 4) - 1900;
+	parts.tm_mon = part(4, 2) - 1;
+	parts.tm_mday = part(6, 2);
+	parts.tm_hour = part(9, 2);
+	parts.tm_min = part(11, 2);
+	parts.tm_sec = part(13, 2);
 	parts.tm_isdst = -1;
 	return(std::mktime(&parts));
 }
@@ -64,14 +86,10 @@ std::time_t Folder_Time(std::string const & name)
 // after the time. Empty for any other name.
 std::string Log_Stamp(std::string const & name)
 {
-	int day, month, year, hour, minute, second;
-	if (Lower(fs::path(name).extension().string()) != ".log"
-		|| std::sscanf(name.c_str(), "DEBUG_%2d-%2d-%4d_%2d-%2d-%2d", &day, &month, &year, &hour, &minute, &second) != 6) {
+	if (Lower(fs::path(name).extension().string()) != ".log" || !Matches(name, "DEBUG_##-##-####_##-##-##")) {
 		return(std::string());
 	}
-	char stamp[80];
-	std::snprintf(stamp, sizeof(stamp), "%04d%02d%02d-%02d%02d%02d", year, month, day, hour, minute, second);
-	return(stamp);
+	return(name.substr(12, 4) + name.substr(9, 2) + name.substr(6, 2) + "-" + name.substr(17, 2) + name.substr(20, 2) + name.substr(23, 2));
 }
 
 
