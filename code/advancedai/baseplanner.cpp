@@ -179,6 +179,25 @@ BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeCl
 }
 
 
+// The structure to start now for the first ship that can shoot far inland; NULL when the house can make one, or never will.
+BuildingTypeClass const * Step_To_Siege_Ship(HouseClass const & house, HoldingsType const & holdings)
+{
+	constexpr int SIEGE_REACH = 12;
+	UnitTypeClass const * cheapest = NULL;
+	for (int index = 0; index < UnitTypes.Count(); index++) {
+		UnitTypeClass const & type = *UnitTypes[index];
+		if (!AdvancedAIRoles::Is_Ship(type) || AdvancedAIRoles::Ground_Reach(type) < SIEGE_REACH || !AdvancedAIRoles::Is_Fighter(type) || house.Can_Build(&type, false, false) != 1) {
+			continue;
+		}
+		if (house.Can_Build_By_The_Rules(type)) {
+			return(NULL);
+		}
+		cheapest = cheapest == NULL || type.Raw_Cost() < cheapest->Raw_Cost() ? &type : cheapest;
+	}
+	return(cheapest != NULL ? Missing_Step_To(house, *cheapest, holdings) : NULL);
+}
+
+
 // The construction yard closest to a cell, or NULL.
 BuildingClass const * Closest_Yard(HouseClass const & house, Cell const & cell)
 {
@@ -462,7 +481,7 @@ bool BasePlannerClass::Is_Saving(HouseClass & house) const
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
-BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const
+BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const
 {
 	HoldingsType holdings = Holdings(house);
 	int const money = house.Available_Money();
@@ -485,6 +504,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 
 	int const refineries = holdings.Count(Rule->BuildRefinery);
 	int const barracks = holdings.Count(Rule->BuildBarracks);
+	int const shipyards = holdings.Count(Rule->Shipyard);
 	FactoriesType const vehicles = Factories_For(house, RTTI_UNITTYPE);
 	FactoriesType const soldiers = Factories_For(house, RTTI_INFANTRYTYPE);
 	int const refineries_wanted = Refineries_Wanted(house);
@@ -534,16 +554,18 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
 	want(refineries == 0, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
-	want(wants_ships && shipyard != NULL && !holdings.Has(*shipyard), shipyard, "only ships reach the enemy", false);
+	want(shipyards < std::min(naval.Yards, 1), shipyard, "ships are needed", false);
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
 	// Money does not limit them, and a yard is done with one long before the next factory.
 	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
+	want(naval.IsMainForce && shipyards > 0, Step_To_Siege_Ship(house, holdings), "for ships with a long reach", false);
 	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 	}
+	want(vehicles.Count >= 2 && shipyards < naval.Yards, shipyard, "ships are the main force, money unspent", false);
 	want(is_rich && soldiers.Count < 2, house.Get_First_Acted(Rule->BuildBarracks), "second barracks, much money unspent", false);
 	want(is_rich && vehicles.Count < 4, weapons, "more war factories, much money unspent", false);
 	want(is_rich && soldiers.Count < 3, house.Get_First_Acted(Rule->BuildBarracks), "more barracks, much money unspent", false);
@@ -584,7 +606,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 /// <summary>
 /// Puts the next structure on the base plan. What the house lost is not rebuilt by itself: the plan starts from what stands now.
 /// </summary>
-void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships)
+void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval)
 {
 	HoldingsType const holdings = Holdings(house);
 	std::vector<int> yards = holdings.InProduction;
@@ -616,7 +638,7 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 
 	IsStarted = true;
 	PlanFrame = Frame;
-	ChoiceType const choice = Choose(house, knowledge, wants_ships);
+	ChoiceType const choice = Choose(house, knowledge, naval);
 	Wanted = choice.Type;
 	IsUrgent = choice.IsUrgent;
 	if (choice.Reason == NULL) {

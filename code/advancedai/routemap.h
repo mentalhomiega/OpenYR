@@ -11,6 +11,7 @@
 #pragma once
 
 #include "coord.h"
+#include "mzone.hh"
 
 #include "advancedai/airules.h"
 #include "advancedai/knowledge.h"
@@ -27,8 +28,8 @@ class RouteMapClass
 	public:
 		static constexpr int WIDE = KnowledgeClass::BLOCKS_WIDE;
 
-		// Finds the blocks a ground unit can reach from a cell.
-		void Survey(Cell const & from);
+		// Finds the blocks a unit can reach from a cell by its kind of movement.
+		void Survey(Cell const & from, MZoneType movement = MZONE_NORMAL);
 
 		// Adds danger, in credits of enemy worth, to a cell's block and those beside it.
 		void Add_Danger(Cell const & cell, int worth);
@@ -39,6 +40,8 @@ class RouteMapClass
 
 		// A cell that ground units reach in the block of a cell, or 0,0.
 		Cell Spot_In_Block(Cell const & cell) const {return(Is_Inside(cell) ? Spots[Block(cell)] : Cell(0, 0));}
+		// How far a cell is from the closest of these, in cells; INT_MAX when it is farther than the limit.
+		int Distance_From(Cell const & cell, int limit) const;
 		// The same for the closest block that has one.
 		Cell Reachable_Near(Cell const & cell) const;
 

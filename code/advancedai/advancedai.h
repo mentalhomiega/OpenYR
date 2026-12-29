@@ -12,6 +12,7 @@
 
 #include "advancedai/army.h"
 #include "advancedai/baseplanner.h"
+#include "advancedai/fleet.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/recruiter.h"
 #include "advancedai/targets.h"
@@ -38,6 +39,8 @@ class AdvancedAIClass
 		bool Leads_Army(void) const {return(Army.Is_In_Command());}
 		// What a factory makes next, or NULL for nothing now.
 		TechnoTypeClass const * Choose_Production(RecruiterClass::KindType kind);
+		// Where a naval yard goes, or 0,0.
+		Cell Place_For_Yard(BuildingTypeClass const & type) const {return(Fleet.Place_For_Yard(House, type));}
 
 		// Where to aim a superweapon, or CELL_NONE to hold it.
 		Cell Place_To_Aim(AdvancedAITargets::AimType aim) const;
@@ -57,6 +60,7 @@ class AdvancedAIClass
 			stream.Serialize(Planner);
 			stream.Serialize(Recruiter);
 			stream.Serialize(Army);
+			stream.Serialize(Fleet);
 		}
 
 		template<typename C>
@@ -64,6 +68,7 @@ class AdvancedAIClass
 		{
 			Knowledge.Compute_CRC(crc);
 			Army.Compute_CRC(crc);
+			Fleet.Compute_CRC(crc);
 		}
 
 	private:
@@ -75,4 +80,7 @@ class AdvancedAIClass
 		BasePlannerClass Planner;
 		RecruiterClass Recruiter;
 		ArmyClass Army;
+		FleetClass Fleet;
+
+		RecruiterClass::ReachType Reach_Wanted(void) const;
 };

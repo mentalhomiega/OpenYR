@@ -27,8 +27,14 @@ class UnitTypeClass;
 class BasePlannerClass
 {
 	public:
+		// What the fleet asks for.
+		struct NavalNeedType {
+			int Yards = 0;
+			bool IsMainForce = false;		// No enemy can be reached by land.
+		};
+
 		// Puts the next structure on the base plan when a construction yard is free.
-		void Plan(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships);
+		void Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval);
 
 		// Whether the house saves its money for the structure on order instead of its army.
 		bool Is_Saving(HouseClass & house) const;
@@ -95,7 +101,7 @@ class BasePlannerClass
 		};
 
 		static OreFieldType Ore_Around(Cell const & center);
-		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, bool wants_ships) const;
+		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const;
 		void Look_For_New_Field(HouseClass & house);
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;

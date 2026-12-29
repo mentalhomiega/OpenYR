@@ -116,6 +116,7 @@
 #include "_rules.h"
 #include "_surface.h"
 #include "_tactica.h"
+#include "advancedai/advancedai.h"
 #include "aircraft.h"
 #include "airctype.h"
 #include "anim.h"
@@ -9170,7 +9171,9 @@ void BuildingClass::Factory_AI(void)
 				**	production can never complete -- don't bother starting it.
 				*/
 				if (House->IsStarted && House->Available_Money() > 10 && !Other_Factory_Producing()) {
-					TechnoTypeClass const * techno = House->Suggest_New_Object(Class->ToBuild, false);
+					// The advanced computer player keeps its naval yards at work beside the war factories.
+					bool const makes_ships = Class->IsNaval && House->Leads_Own_Army();
+					TechnoTypeClass const * techno = makes_ships ? House->AdvancedAI->Choose_Production(RecruiterClass::SHIPS) : House->Suggest_New_Object(Class->ToBuild, false);
 
 					// A naval factory builds only naval units, and any other factory only other units.
 					if (techno != NULL && techno->What_Am_I() == RTTI_UNITTYPE && techno->IsNaval != Class->IsNaval) {

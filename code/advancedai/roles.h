@@ -64,6 +64,15 @@ int Blast_Reach(TechnoTypeClass const & type);
 // Whether the type can be ordered into a battle: it moves by itself, and has a weapon that does ordinary damage.
 bool Is_Fighter(TechnoTypeClass const & type);
 
+// Whether the type moves over land and water alike by itself.
+bool Crosses_Water(TechnoTypeClass const & type);
+
+// Whether a weapon of the type harms structures, which a dog's bite does not.
+bool Harms_Structures(TechnoTypeClass const & type);
+
+// Whether the type belongs to a fleet: it is made in a naval yard, and never fights on land.
+bool Is_Ship(TechnoTypeClass const & type);
+
 // Whether the type kills soldiers with a bite, as a dog does, and nothing else.
 bool Is_Biter(TechnoTypeClass const & type);
 
