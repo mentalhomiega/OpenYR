@@ -603,6 +603,13 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 }
 
 
+void BasePlannerClass::Note_No_Place(int type)
+{
+	std::erase_if(NoPlace, [&](NoPlaceType const & entry) { return(entry.Type == type); });
+	NoPlace.push_back({type, Frame});
+}
+
+
 /// <summary>
 /// Puts the next structure on the base plan. What the house lost is not rebuilt by itself: the plan starts from what stands now.
 /// </summary>
@@ -615,6 +622,8 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 	}
 
 	bool const outdated = !IsStarted || Frame >= PlanFrame + PLAN_FRAMES;
+	bool const is_yard_blocked = !house.IsNavalPlaceable;
+	house.IsNavalPlaceable = true;
 	bool pending = false;
 	for (int index = house.Base.Nodes.Count() - 1; index >= 0; index--) {
 		BaseNodeClass const & node = house.Base.Nodes[index];
@@ -626,7 +635,13 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 			yards.erase(working);
 			continue;
 		}
-		if (outdated || node.Placed) {
+		bool const is_blocked = is_yard_blocked && node.Type >= STRUCT_FIRST && BuildingTypes[node.Type]->IsNaval;
+		if (is_blocked) {
+			// The finished yard did not fit where the plan has it. Everything else goes on meanwhile.
+			AUTOTEST_LOG("aireason %s cannot place its %s, frame %d\n", house.Class->Name(), BuildingTypes[node.Type]->Name(), Frame);
+			Note_No_Place(node.Type);
+		}
+		if (outdated || node.Placed || is_blocked) {
 			house.Base.Nodes.Delete_Index(index);
 		} else {
 			pending = true;
@@ -660,8 +675,7 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 		}
 		if (place == Cell(0, 0) && type->PowersUpBuilding.empty()) {
 			AUTOTEST_LOG("aireason %s has no place for %s, frame %d\n", house.Class->Name(), type->Name(), Frame);
-			std::erase_if(NoPlace, [&](NoPlaceType const & entry) { return(entry.Type == choice.Type); });
-			NoPlace.push_back({choice.Type, Frame});
+			Note_No_Place(choice.Type);
 			Wanted = STRUCT_NONE;
 			return;
 		}

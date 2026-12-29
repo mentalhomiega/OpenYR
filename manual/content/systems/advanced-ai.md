@@ -157,7 +157,7 @@ When neither a known enemy structure nor another starting place of the map can b
 
 - Only soldiers and vehicles that cross the water by themselves, by [`MovementZone`](/keys/movementzone/), and those that fly join the attack plans and scout. They have to harm structures, which a dog does not. The ways of an attack lead over land and water.
 - Of all others the house keeps a guard worth about 5,000 credits. It trains no engineers for attacks.
-- It builds a naval yard after the first war factory, on the water within [`AINavalYardAdjacency`](/keys/ainavalyardadjacency/) of the base that has the most enemy places on its shores. A pond that leads nowhere gets none. With more than 15,000 and 30,000 credits it builds a second and a third.
+- It builds a naval yard after the first war factory, on the water within [`AINavalYardAdjacency`](/keys/ainavalyardadjacency/) of the base that has the most enemy places on its shores. A pond that leads nowhere gets none. With more than 15,000 and 30,000 credits it builds a second and a third. One that does not fit when it is finished is tried again 2 minutes later.
 - It builds what its first ship with a reach of 12 cells or more needs, such as the technology center, before further factories.
 
 A naval yard works beside the war factories. Ships are rated like all other units, and those with a reach of 12 cells or more count twice on an island. Ships that launch aircraft or missiles are rated by what these do. A ship that [`LandTargeting`](/keys/landtargeting/) keeps from firing at land is not rated against what stands there.

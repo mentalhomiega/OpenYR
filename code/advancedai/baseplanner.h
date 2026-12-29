@@ -105,6 +105,7 @@ class BasePlannerClass
 		void Look_For_New_Field(HouseClass & house);
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;
+		void Note_No_Place(int type);
 
 		bool IsStarted = false;
 		int Wanted = STRUCT_NONE;

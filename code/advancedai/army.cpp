@@ -526,7 +526,7 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 		Squads.clear();
 	}
 	if (command != IsInCommand) {
-		AUTOTEST_LOG("aireason %s %s, frame %d\n", house.Class->Name(), command ? "leads its army itself" : "leaves the army to teams", Frame);
+		AUTOTEST_LOG("aireason %s %s, frame %d\n", house.Class->Name(), !command ? "leaves the army to teams" : IsMarooned ? "leads its army itself: the enemy is across the water" : "leads its army itself: the enemy can be reached by land", Frame);
 		IsInCommand = command;
 		Squads.clear();
 	}

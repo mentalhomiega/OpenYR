@@ -143,8 +143,6 @@ void FleetClass::Look_For_Waters(HouseClass & house, KnowledgeClass const & know
 		Waters.Survey(harbor, MZONE_WATER);
 		places = Places_On_Shore(house, knowledge);
 	} else {
-		// A place that did not work out may do later.
-		house.IsNavalPlaceable = true;
 		int const reach = Rule->AINavalYardAdjacency;
 		struct WaterType {
 			int Cells = 0;
