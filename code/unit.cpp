@@ -501,11 +501,11 @@ void UnitClass::Tunnel_AI(void)
 
 	if (finished) {
 		CellClass * cellptr = &Map[Get_Coord()];
-		ObjectClass * occupier = cellptr->Cell_Occupier();
 		bool was_down = true;
 		bool was_marked = true;
 
-		while (occupier) {
+		// A list of its own: an object that scatters may move to the head of the cell's chain.
+		for (ObjectClass * occupier : cellptr->Occupiers()) {
 			if (occupier == this) {
 				was_marked = false;
 			} else {
@@ -517,7 +517,6 @@ void UnitClass::Tunnel_AI(void)
 					was_down = false;
 				}
 			}
-			occupier = occupier->Next;
 		}
 
 		if (was_down) {
