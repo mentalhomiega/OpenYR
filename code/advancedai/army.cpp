@@ -305,6 +305,10 @@ static bool Is_After(FootClass const & soldier, AbstractClass const * target)
 
 void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
+	// What was just captured or taken over is still remembered as an enemy until the next look.
+	if (soldier.House->Is_Ally(&target)) {
+		return;
+	}
 	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL || AdvancedAIBlasts::Is_Unwise(soldier, target)) {
 		return;
 	}
@@ -1911,7 +1915,7 @@ void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & 
 				return(!other.Is_Building() && other.Is_Armed() && other.IsPlaceKnown && Frame - other.SeenFrame <= 3 * TICKS_PER_SECOND && Cells_Between(other.Place, sighting.Place) <= BESIDE);
 			});
 			BuildingClass * const building = is_held ? NULL : Building_By_ID(sighting.ID);
-			if (building != NULL && !building->IsInLimbo && std::find(taken.begin(), taken.end(), building) == taken.end()) {
+			if (building != NULL && !building->IsInLimbo && !house.Is_Ally(building) && std::find(taken.begin(), taken.end(), building) == taken.end()) {
 				choice = building;
 				best = value * 100 / (distance + 10);
 			}
