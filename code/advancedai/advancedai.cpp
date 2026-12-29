@@ -112,8 +112,14 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 	if (Planner.Is_Saving(House)) {
 		return(NULL);
 	}
-	TechnoTypeClass const * const engineer = kind == RecruiterClass::SOLDIERS ? Army.Engineer_To_Train(House) : NULL;
-	return(engineer != NULL ? engineer : Recruiter.Choose(House, kind));
+	if (kind == RecruiterClass::SOLDIERS) {
+		TechnoTypeClass const * const hunter = Army.Hunter_To_Train(House);
+		TechnoTypeClass const * const special = hunter != NULL ? hunter : Army.Engineer_To_Train(House);
+		if (special != NULL) {
+			return(special);
+		}
+	}
+	return(Recruiter.Choose(House, kind));
 }
 
 

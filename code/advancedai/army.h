@@ -59,6 +59,7 @@ class ArmyClass
 
 		// The engineer to train for the next attack, or NULL when there are enough.
 		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
+		TechnoTypeClass const * Hunter_To_Train(HouseClass & house) const;
 
 		// Whether the soldiers on land can reach none of the known enemy structures, so that it takes ships, aircraft or longer weapons.
 		bool Wants_Reach(void) const {return(WantsReach);}
@@ -199,7 +200,7 @@ class ArmyClass
 		SoldiersType Soldiers_Of(HouseClass const & house, std::vector<int> const & ids) const;
 		bool Is_Assigned(int id) const;
 
-		void Post_Garrison(SoldiersType const & reserve, int worth);
+		void Post_Garrison(HouseClass const & house, SoldiersType const & reserve, int worth);
 		void Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge, SquadType & squad);
 		// Takes those far behind out of an attack that begins its assault. Enough of them follow as a group, and few go home.
 		void Leave_Late_Behind(HouseClass const & house, SquadType & squad, SoldiersType const & members, Cell const & middle);

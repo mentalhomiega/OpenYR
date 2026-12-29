@@ -88,13 +88,27 @@ AdvancedAISkillType const & AdvancedAISkillType::Of(HouseClass const & house)
 }
 
 
-static bool Is_Soldier(HouseClass const & house, TechnoClass const & techno)
+// Whether an object is the house's to order about, and can move.
+static bool Is_Free_Foot(HouseClass const & house, TechnoClass const & techno)
 {
 	if (techno.House != &house || techno.RTTI == RTTI_BUILDING || techno.RTTI == RTTI_AIRCRAFT || !techno.IsActive || techno.IsInLimbo || techno.Strength <= 0) {
 		return(false);
 	}
 	FootClass const & foot = static_cast<FootClass const &>(techno);
-	return(foot.Team == NULL && foot.SlaveOwner == NULL && foot.SpawnOwner == NULL && !foot.IsTethered && !foot.TClass->IsNaval && AdvancedAIRoles::Is_Fighter(*foot.TClass));
+	return(foot.Team == NULL && foot.SlaveOwner == NULL && foot.SpawnOwner == NULL && !foot.IsTethered && !foot.TClass->IsNaval);
+}
+
+
+static bool Is_Soldier(HouseClass const & house, TechnoClass const & techno)
+{
+	return(Is_Free_Foot(house, techno) && AdvancedAIRoles::Is_Fighter(*techno.TClass));
+}
+
+
+// Whether an object is of use in the garrison only, as a dog is.
+static bool Is_Watchdog(HouseClass const & house, TechnoClass const & techno)
+{
+	return(Is_Free_Foot(house, techno) && AdvancedAIRoles::Is_Biter(*techno.TClass) && !AdvancedAIRoles::Is_Fighter(*techno.TClass));
 }
 
 
@@ -280,9 +294,17 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 }
 
 
+// Whether a soldier fights a target or is on its way to it. One that only noticed it on guard or on another way may stay out of reach.
+static bool Is_After(FootClass const & soldier, AbstractClass const * target)
+{
+	bool const is_on_order = soldier.CurrentMission == MISSION_ATTACK || soldier.MissionQueue == MISSION_ATTACK;
+	return(target != NULL && soldier.TarCom == target && (is_on_order || soldier.Is_Close_Enough_With_Selected_Weapon(soldier.TarCom)));
+}
+
+
 void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
-	if (soldier.TarCom == &target || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL) {
+	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL) {
 		return;
 	}
 	OrdersLeft--;
@@ -372,7 +394,7 @@ ArmyClass::SoldiersType ArmyClass::Soldiers_Of(HouseClass const & house, std::ve
 {
 	SoldiersType soldiers;
 	for (int index = 0; index < Technos.Count(); index++) {
-		if (std::binary_search(ids.begin(), ids.end(), static_cast<int>(Technos[index]->ID)) && Is_Soldier(house, *Technos[index])) {
+		if (std::binary_search(ids.begin(), ids.end(), static_cast<int>(Technos[index]->ID)) && (Is_Soldier(house, *Technos[index]) || Is_Watchdog(house, *Technos[index]))) {
 			soldiers.push_back(static_cast<FootClass *>(Technos[index]));
 		}
 	}
@@ -595,30 +617,41 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 /// Keeps some cheap soldiers against infantry at the yards and factories, for as long as the army can spare them. Whoever walks in there
 /// takes or destroys more than any battle costs.
 /// </summary>
-void ArmyClass::Post_Garrison(SoldiersType const & reserve, int worth)
+void ArmyClass::Post_Garrison(HouseClass const & house, SoldiersType const & reserve, int worth)
 {
+	auto const add = [&](FootClass const & soldier) { Garrison.insert(std::lower_bound(Garrison.begin(), Garrison.end(), static_cast<int>(soldier.ID)), soldier.ID); };
+	for (int index = 0; index < Infantry.Count(); index++) {
+		if (Is_Watchdog(house, *Infantry[index]) && !Is_Assigned(Infantry[index]->ID)) {
+			add(*Infantry[index]);
+		}
+	}
 	int const allowed = Worth_Of(reserve) * GARRISON_SHARE / 100;
 	if (static_cast<int>(Garrison.size()) >= GARRISON_MOST || reserve.size() < 4) {
 		return;
 	}
 	FootClass const * choice = NULL;
+	int best = 0;
 	for (FootClass const * soldier : reserve) {
-		if (soldier->RTTI == RTTI_INFANTRY && AdvancedAIRoles::Has_Role(*soldier->TClass, RoleType::ANTI_INFANTRY) && !soldier->TClass->Is_Flyer()
-			&& (choice == NULL || soldier->TClass->Raw_Cost() < choice->TClass->Raw_Cost())) {
+		int const value = soldier->RTTI == RTTI_INFANTRY && !soldier->TClass->Is_Flyer() ? AdvancedAIRoles::Hunter_Value(*soldier->TClass) : 0;
+		if (value > best) {
+			best = value;
 			choice = soldier;
 		}
 	}
 	if (choice != NULL && worth + choice->TClass->Raw_Cost() <= allowed) {
-		Garrison.insert(std::lower_bound(Garrison.begin(), Garrison.end(), static_cast<int>(choice->ID)), choice->ID);
+		add(*choice);
 	}
 }
 
 
 /// <summary>
-/// Spreads the garrison over the structures that make things, the construction yards first.
+/// Spreads the garrison over the structures that make things, the construction yards first. It stands in front of them, on the side the
+/// enemies come from, to see them early.
 /// </summary>
 void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garrison)
 {
+	constexpr int AHEAD = 6;
+
 	std::vector<BuildingClass const *> posts;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const & building = *Buildings[index];
@@ -632,8 +665,12 @@ void ArmyClass::Stand_Guard(HouseClass const & house, SoldiersType const & garri
 	}
 	for (std::size_t index = 0; index < garrison.size(); index++) {
 		FootClass & soldier = *garrison[index];
-		Cell const post = posts[index % posts.size()]->Get_Cell();
-		if (Cells_Between(soldier.Get_Cell(), post) > 5) {
+		Cell post = posts[index % posts.size()]->Get_Cell();
+		int const way = Cells_Between(post, Rally);
+		if (Rally != Cell(0, 0) && way > AHEAD) {
+			post = Cell(post.X + (Rally.X - post.X) * AHEAD / way, post.Y + (Rally.Y - post.Y) * AHEAD / way);
+		}
+		if (Cells_Between(soldier.Get_Cell(), post) > 4) {
 			Go(soldier, Map.Nearby_Location(post, SPEED_FOOT), true);
 		}
 	}
@@ -658,21 +695,32 @@ ArmyClass::SoldiersType ArmyClass::Stop_Intruders(HouseClass const & house, Know
 			}
 		}
 	}
+	if (intruders.empty()) {
+		return(soldiers);
+	}
+	// They come in groups, and each of them can take a structure, so each gets its share of the soldiers near by.
+	Cell const first = intruders.front()->Get_Cell();
+	int const helpers = static_cast<int>(std::count_if(soldiers.begin(), soldiers.end(), [&](FootClass const * soldier) { return(Cells_Between(soldier->Get_Cell(), first) <= HELP_REACH); }));
+	int const share = std::clamp(helpers / static_cast<int>(intruders.size()), 2, CATCHERS);
 	SoldiersType free = soldiers;
-	for (TechnoClass * intruder : intruders) {
-		// Those who are after one already stay on it.
-		int sent = static_cast<int>(std::erase_if(free, [&](FootClass const * soldier) { return(soldier->TarCom == intruder); }));
-		Cell const place = intruder->Get_Cell();
+	std::vector<int> sent(intruders.size(), 0);
+	// Those who are after one already stay on it.
+	std::erase_if(free, [&](FootClass const * soldier) {
+		auto const target = std::find(intruders.begin(), intruders.end(), soldier->TarCom);
+		return(target != intruders.end() && Is_After(*soldier, *target) && sent[target - intruders.begin()]++ < share);
+	});
+	for (std::size_t index = 0; index < intruders.size(); index++) {
+		TechnoClass & intruder = *intruders[index];
+		Cell const place = intruder.Get_Cell();
 		std::stable_sort(free.begin(), free.end(), [&](FootClass const * left, FootClass const * right) {
 			return(Cells_Between(left->Get_Cell(), place) < Cells_Between(right->Get_Cell(), place));
 		});
 		std::erase_if(free, [&](FootClass * soldier) {
-			bool const is_after_another = std::find(intruders.begin(), intruders.end(), soldier->TarCom) != intruders.end();
-			if (sent >= CATCHERS || is_after_another || Cells_Between(soldier->Get_Cell(), place) > HELP_REACH || AdvancedAIRoles::Damage_Rate(*soldier->TClass, *intruder->TClass) <= 0) {
+			if (sent[index] >= share || Cells_Between(soldier->Get_Cell(), place) > HELP_REACH || (!Is_Watchdog(house, *soldier) && AdvancedAIRoles::Damage_Rate(*soldier->TClass, *intruder.TClass) <= 0) || (Is_Watchdog(house, *soldier) && intruder.RTTI != RTTI_INFANTRY)) {
 				return(false);
 			}
-			Attack(*soldier, *intruder);
-			sent++;
+			Attack(*soldier, intruder);
+			sent[index]++;
 			return(true);
 		});
 	}
@@ -781,7 +829,7 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 	SoldiersType reserve = Reserve(house);
 	SoldiersType const garrison = Soldiers_Of(house, Garrison);
 	Garrison = IDs_Of(garrison);
-	Post_Garrison(reserve, Worth_Of(garrison));
+	Post_Garrison(house, reserve, Worth_Of(garrison));
 	bool const is_threatened = place != Cell(0, 0) || air_place != Cell(0, 0) || present.HasIntruders;
 	if (!is_threatened) {
 		ThreatFrame = -1;
@@ -907,6 +955,33 @@ TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 		}
 	}
 	return(choice);
+}
+
+
+/// <summary>
+/// Returns the soldier to train for the garrison: the one who is best at catching engineers, until there is one for each structure that
+/// makes things and one more.
+/// </summary>
+TechnoTypeClass const * ArmyClass::Hunter_To_Train(HouseClass & house) const
+{
+	constexpr int MOST_HUNTERS = 6;
+	constexpr int DEAREST = 400;
+
+	if (!IsInCommand || house.Available_Money() < POOR) {
+		return(NULL);
+	}
+	InfantryTypeClass const * choice = NULL;
+	int best = 0;
+	for (int index = 0; index < InfantryTypes.Count(); index++) {
+		InfantryTypeClass const & type = *InfantryTypes[index];
+		int const value = type.Raw_Cost() <= DEAREST && !type.Is_Flyer() ? AdvancedAIRoles::Hunter_Value(type) : 0;
+		if (value > best && house.Can_Build_By_The_Rules(type)) {
+			best = value;
+			choice = &type;
+		}
+	}
+	int const wanted = std::min(house.ConYards.Count() + house.UnitFactories + house.InfantryFactories + 1, MOST_HUNTERS);
+	return(choice != NULL && house.IQuantity.Value(choice->Fetch_Heap_ID()) < wanted ? choice : NULL);
 }
 
 

@@ -511,7 +511,8 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
-	guard(holdings.Defenses < std::min(2, defenses_wanted), "first defenses");
+	// Money does not limit them, and a yard is done with one long before the next factory.
+	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
 	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);

@@ -43,7 +43,7 @@ The next structure is the first of these needs that is not met. The house builds
 1. Power, when the base draws more than it makes. A plant also comes before any structure that would cause that.
 2. A barracks, when more than 5,000 credits are at hand, and two base defenses when enemies are near.
 3. A refinery, a war factory, and a second refinery.
-4. Two base defenses in any case.
+4. Two base defenses in any case, and four with more than 30,000 credits.
 5. A third refinery while there is ore for it, the radar and a second war factory, and more factories while those it has are busy and much money is left.
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
@@ -51,7 +51,7 @@ The next structure is the first of these needs that is not met. The house builds
 9. The technology center, then more war factories and barracks when all of them are busy and money is left.
 10. Everything else its side can build, the cheapest first, when it can be paid at once.
 
-With more than 30,000 credits, the time to build is what is short. The house then builds no refineries beyond the first, and after the first two defenses come a second war factory, what the MCV needs, a second barracks, four war factories and three barracks in all, the radar and the technology center.
+With more than 30,000 credits, the time to build is what is short. The house then builds no refineries beyond the first, and after the first four defenses come a second war factory, what the MCV needs, a second barracks, four war factories and three barracks in all, the radar and the technology center.
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
 
@@ -101,7 +101,7 @@ Vehicles that become another type when they deploy, by [`Convert.Deploy`](/keys/
 
 While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and when it is too weak, attacks that have not begun turn back, except from enemies worth less than a fifth of them. When eight or more of its nearest soldiers are sure to win, only these go. As long as the nearest ones who stay have odds of 180, the others are free to attack at the same time. They leave no home guard then, and prefer the structures of the player whose soldiers are at the base.
 
-Up to twelve cheap soldiers stand at the construction yards and factories. The six nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base.
+Up to twelve soldiers stand on the enemy's side of the construction yards and factories, those first who kill an engineer soonest for their price. The house trains one of these for each yard, war factory and barracks and one more, at most six; for most sides that is a dog. Between two and six of the nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base, fewer when there are several of them.
 
 A house without a construction yard and with no way to get one sends out everyone it has, and does not call them back.
 
