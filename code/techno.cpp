@@ -7490,7 +7490,7 @@ bool TechnoClass::Can_Deploy_Now(void) const
 	if (unit != NULL) {
 		blocked = unit->Is_Immobilized() || unit->CurrentTube >= TUBE_FIRST;
 		// A DeployFire=yes vehicle fires where it stands, so a vehicle with no seats is not blocked for it.
-		if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsMobileEMP && !unit->Class->IsSimpleDeployer && !unit->Class->IsDeployer && !unit->Class->IsDeployFire && !Is_Bunkered()) {
+		if (unit->Class->DeploysInto == NULL && unit->Class->Max_Passengers() == 0 && !unit->Class->IsMobileEMP && !unit->Class->IsSimpleDeployer && !unit->Class->IsDeployFire && !Is_Bunkered()) {
 			blocked = true;
 		}
 		// A vehicle that deploys into a structure cannot deploy while a parasite is inside it (TechnoClass::CanDeploySlashUnload, 0x700EB4).
@@ -13512,10 +13512,20 @@ void TechnoClass::Rocking_AI(void)
 		AngleRotatedForwards = 0.0f;
 	}
 
-	// A unit tipped past a half turn in either direction is destroyed (TechnoClass::vt_entry_41C, 0x70BC23). An unlinked unit is clamped to 45 degrees first, so only a linked unit reaches this.
+	// A unit tipped past a half turn in either direction is destroyed (TechnoClass::vt_entry_41C, 0x70BC23). An unlinked unit gets here when further blasts rock it on from the 45 degree limit.
 	if (AngleRotatedSideways > 3.1415927f || AngleRotatedSideways < -3.1415927f || AngleRotatedForwards > 3.1415927f || AngleRotatedForwards < -3.1415927f) {
 		int damage = TClass->MaxStrength;
 		Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, false);
+
+		// The debug mode's invulnerable cheat and an Unkillable effect keep the unit alive. It then stands level again, where its tilt
+		// would otherwise grow faster every frame for the rest of the game.
+		if (IsActive && Strength > 0) {
+			Clear_Direct_Rocker_Link();
+			AngleRotatedSideways = 0.0f;
+			AngleRotatedForwards = 0.0f;
+			RockingSidewaysPerFrame = 0.0f;
+			RockingForwardsPerFrame = 0.0f;
+		}
 	}
 }
 

@@ -1,0 +1,21 @@
+; Shift with a left click on a unit cameo queues five in the classic interface too under Ares rules, as Ares does. Before, only the
+; modern interface did, so a Mental Omega player with the classic interface got one unit per click.
+; Expected: queuestate E2 reads pending 5 at 190 and pending 0 at 220, after the Shift right click.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/mo-classic-shift-queue.txt -Mods MentalOmega -Country 3 -Width 1280 -Height 720 -Seconds 90 -Uncapped -Filter "AUTOTEST   queuestate|Exception"
+5 interfacestyle classic
+30 command CenterBase
+35 reveal
+40 credits 50000
+45 own NACNST 40 40
+50 own NAPOWR 46 40
+51 own NAPOWR 46 44
+80 own NAHAND 52 40
+120 cameos
+160 hold 16
+165 cameopress E2 left
+190 queuestate E2
+200 cameopress E2 right
+210 cameopress E2 right
+220 queuestate E2
+225 release 16
+230 quit

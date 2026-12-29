@@ -1,0 +1,95 @@
+; A hand-written map for the test of a house whose Country= is in no list of countries. It is not a game map and holds no game data.
+[Basic]
+Name=Unlisted country test
+Player=Player House
+NewINIFormat=4
+Percent=0
+IsSinglePlayer=yes
+SkipScore=yes
+
+[Map]
+Theater=TEMPERATE
+Size=0,0,60,60
+LocalSize=2,4,56,50
+
+[Houses]
+0=Player House
+1=Raider House
+
+[Player House]
+Country=Russians
+IQ=0
+Edge=West
+Color=DarkRed
+Allies=Player House
+Credits=20
+TechLevel=10
+PlayerControl=yes
+PercentBuilt=0
+NodeCount=0
+
+[Raider House]
+Country=RAIDER
+IQ=0
+Edge=East
+Color=DarkBlue
+Allies=Raider House
+Credits=20
+TechLevel=10
+PlayerControl=no
+PercentBuilt=0
+NodeCount=0
+
+[Waypoints]
+0=60060
+1=70062
+98=60060
+
+[Units]
+0=Player House,HTNK,256,58,60,0,Guard,None,0,0,0,0
+1=Raider House,MTNK,256,66,60,0,Sleep,None,0,0,0,0
+
+[TaskForces]
+0=01000021
+
+[01000021]
+Name=One tank
+0=1,MTNK
+Group=-1
+
+[ScriptTypes]
+0=01000022
+
+[01000022]
+Name=Guard
+0=5,100
+
+[TeamTypes]
+0=01000023
+
+[01000023]
+Name=Raider team
+House=RAIDER
+Script=01000022
+TaskForce=01000021
+Max=1
+Group=-1
+Waypoint=B
+Priority=5
+TechLevel=0
+
+[Triggers]
+01000001=RAIDER,<none>,Raider reinforcements,0,1,1,1,0
+01000002=Russians,<none>,Raider is beaten,0,1,1,1,0
+
+[Events]
+01000001=1,13,0,2
+01000002=1,11,0,14
+
+[Actions]
+01000001=1,7,1,01000023,0,0,0,0,B
+01000002=1,1,0,8,0,0,0,0,A
+
+[Tags]
+01000011=0,Tag 1,01000001
+01000012=0,Tag 2,01000002

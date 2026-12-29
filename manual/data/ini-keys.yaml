@@ -18803,20 +18803,6 @@ Deployer:
       source: code/infatype.cpp
       guard: null
     level: InfantryTypeClass
-  - applies_to: *id025
-    file: rules.ini
-    section:
-      kind: identifier
-      source: object-type
-    value_type: boolean
-    status: needs_review
-    _provenance:
-      default_candidate: 'no'
-      declared_in: UnitTypeClass
-      member: IsDeployer
-      source: code/unittype.cpp
-      guard: null
-    level: UnitTypeClass
 DeployingAnim:
   key: DeployingAnim
   scopes:

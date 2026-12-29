@@ -1,0 +1,15 @@
+; The type select key (T, code 84) picks a type's whole GroupAs group. Mental Omega gives its heroes Fin (SIBFIN) and Alize (SICALI)
+; GroupAs=Siblings, so a tap with Fin selected must select both. The T key looked at the type names only, while Select Same Type on
+; the command bar used the group. E2 stands beside them and must stay out.
+; Expected: `selected` lists SIBFIN alone at 80, then SIBFIN and SICALI at 100, and E2 never.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/mo-type-select-group.txt -Mods MentalOmega -Country 3 -Seconds 90 -Uncapped -Filter "AUTOTEST   selected|Exception"
+10 reveal
+20 grantunit SIBFIN 56 44
+21 grantunit SICALI 58 46
+22 grantunit E2 54 46
+60 view 56 45
+70 select SIBFIN
+80 selected
+90 key 84
+100 selected
+110 quit

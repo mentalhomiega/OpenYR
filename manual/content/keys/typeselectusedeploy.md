@@ -7,7 +7,7 @@ when_omitted:
   value: "yes"
 ---
 
-`TypeSelectUseDeploy` goes in `[General]` and applies when the rules declare [`[ArmorTypes]`](/systems/armor-types/). With `yes`, the type select command picks, besides every object grouped with a selected object's type, every object grouped with that type's [`DeploysInto`](/keys/deploysinto/) or [`UndeploysInto`](/keys/undeploysinto/) type, so a Slave Miner and a deployed Slave Miner are selected together. With `no` they are told apart; give them one [`GroupAs`](/keys/groupas/) name to keep them together. Rules without `[ArmorTypes]` select by group alone. An Ares key.
+`TypeSelectUseDeploy` goes in `[General]` and applies when the rules declare [`[ArmorTypes]`](/systems/armor-types/). With `yes`, the type select command picks, besides every object grouped with a selected object's type, every object grouped with that type's [`DeploysInto`](/keys/deploysinto/) or [`UndeploysInto`](/keys/undeploysinto/) type, so a Slave Miner and a deployed Slave Miner are selected together. With `no` they are told apart; give them one [`GroupAs`](/keys/groupas/) name to keep them together. Rules without `[ArmorTypes]` select by group alone with [Select Same Type](/commands/selecttype/), and always add the deploy forms with [Select Type On Screen](/commands/typeselect/), as Yuri's Revenge does. An Ares key.
 
 ```ini title="rulesmd.ini"
 [General]

@@ -88,6 +88,7 @@
 #include "_rtti.h"
 #include "_rules.h"
 #include "_surface.h"
+#include "armortypes.h"
 #include "_tooltip.h"
 #include "_ui.h"
 #include "_uicontrol.h"
@@ -3190,14 +3191,15 @@ void SidebarClass::StripClass::SelectClass::Press_Right(void)
 
 
 /// <summary>
-/// Returns how many PRODUCE events a left click on a unit or infantry cameo sends. Shift held in the modern
-/// interface sends Options.ShiftQueueCount of them, limited to the places left in the factory's queue.
+/// Returns how many PRODUCE events a left click on a unit or infantry cameo sends. Shift held sends Options.ShiftQueueCount
+/// of them, limited to the places left in the factory's queue. The classic interface does so under Ares rules only, since
+/// Ares queues five units on such a click and Yuri's Revenge queues one.
 /// </summary>
 /// <param name="factory">The factory that builds the type, or NULL when none is making anything yet.</param>
 /// <returns>Returns the number of events to send, never less than one.</returns>
 static int Cameo_Produce_Count(FactoryClass const * factory)
 {
-	if (!Modern_Interface() || Options.ShiftQueueCount <= 1 || !Keyboard->Down(KN_LSHIFT)) {
+	if ((!Modern_Interface() && !Are_Ares_Rules()) || Options.ShiftQueueCount <= 1 || !Keyboard->Down(KN_LSHIFT)) {
 		return(1);
 	}
 

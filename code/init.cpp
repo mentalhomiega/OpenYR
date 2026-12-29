@@ -7558,14 +7558,11 @@ class TypeSelectCommandClass : public CommandClass
 		}
 
 	private:
-		static std::string Type_Name(TechnoTypeClass const * type)
-		{
-			return(Upper(type->Name()));
-		}
-
-		// The names the selection sought: each selected type, and the types it deploys into or undeploys from (0x732D10).
+		// The groups the selection sought: that of each selected type (GroupAs, or the type's own name), and those of the types
+		// it deploys into or undeploys from (0x732D10). Under Ares rules TypeSelectUseDeploy=no leaves the deploy forms out.
 		static std::set<std::string> Sought_Types(void)
 		{
+			bool const use_deploy = !Are_Ares_Rules() || Rule->IsTypeSelectUseDeploy;
 			std::set<std::string> names;
 			for (int index = 0; index < CurrentObject.Count(); index++) {
 				ObjectClass const * obj = CurrentObject[index];
@@ -7573,23 +7570,23 @@ class TypeSelectCommandClass : public CommandClass
 					continue;
 				}
 				TechnoTypeClass const * type = obj->TClass;
-				names.insert(Type_Name(type));
-				if (type->DeploysInto != NULL) {
-					names.insert(Type_Name(type->DeploysInto));
+				names.insert(type->Select_Group());
+				if (use_deploy && type->DeploysInto != NULL) {
+					names.insert(type->DeploysInto->Select_Group());
 				}
-				if (type->UndeploysInto != NULL) {
-					names.insert(Type_Name(type->UndeploysInto));
+				if (use_deploy && type->UndeploysInto != NULL) {
+					names.insert(type->UndeploysInto->Select_Group());
 				}
 			}
 			return(names);
 		}
 
-		// A sought name matches a unit that can be selected now, or a structure that undeploys (0x732C30). gamemd never
+		// A sought group matches a unit that can be selected now, or a structure that undeploys (0x732C30). gamemd never
 		// counts another structure as selectable here (BuildingClass::CanBeSelectedNow, 0x459C00); with
 		// BuildingTypeSelectable (Phobos) every structure that can be selected matches.
 		static bool Matches(TechnoClass const * techno, std::set<std::string> const & sought)
 		{
-			if (sought.count(Type_Name(techno->TClass)) == 0) {
+			if (sought.count(techno->TClass->Select_Group()) == 0) {
 				return(false);
 			}
 			bool const can_select = techno->Transporter == NULL && !techno->IsAttackedByLocomotor && techno->Class_Of()->IsSelectable;

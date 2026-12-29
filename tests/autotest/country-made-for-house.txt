@@ -1,0 +1,13 @@
+; MADECTRY.MAP has a house whose Country= is RAIDER, which neither the rules nor the map list. Yuri's Revenge makes that country as it makes
+; the house (0x475540), so a trigger and a team that belong to RAIDER belong to the house, and RAIDER has the first number after the
+; countries of the rules (14). Here the name found no house: the team had no owner and never came, and the trigger that waits for house 14 to
+; lose everything waited for the player instead, so the mission could not be won.
+; Expected: the trigger at 10 has the owner Raider House, `where MTNK` at 150 lists two tanks of Raider House, and the game ends as won after
+; `kill` at 160.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/country-made-for-house.txt -Mods src-agent149/tests/autotest/hostile-maps -Campaign -Map MADECTRY.MAP -Width 800 -Height 600 -Seconds 60 -Uncapped -Filter "trigger 0100|where MTNK|no house of|AUTOTEST game over|Game end:|Exception"
+ui briefing
+10 triggers all
+150 where MTNK
+160 kill MTNK
+170 where MTNK
+400 quit
