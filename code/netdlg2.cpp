@@ -1635,6 +1635,14 @@ bool Net2Remote_Connect(void)
 
 			PumpGameopts(true, true);
 
+			// The global channel keeps no order, and a guest ignores options that arrive after the start order. So a change made
+			// just before the start has to reach every guest first.
+			CDTimerClass<SystemTimerClass> options_timer = TIMER_SECOND * 3;
+			while (Ipx.Global_Num_Send() > 0 && options_timer) {
+				Call_Back();
+				Sleep(1);
+			}
+
 			if (MultiplayerMapPreview != NULL) {
 				delete MultiplayerMapPreview;
 				MultiplayerMapPreview = NULL;
@@ -1655,11 +1663,6 @@ bool Net2Remote_Connect(void)
 			Set_Match_Autosave(gpacket.ResponseTime.AutosaveFrames);
 			for (int i = 1; i < Session.Players.Count(); i++) {
 				Ipx.Send_Global_Message(&gpacket, sizeof(gpacket), 1, &(Session.Players[i]->Address));
-			}
-
-			CDTimerClass<SystemTimerClass> timeout = TIMER_SECOND * 20;
-			while (Ipx.Global_Num_Send() > 0 && !timeout) {
-				Call_Back();
 			}
 
 			int responses[MAX_NETWORK_PLAYERS];
