@@ -156,8 +156,11 @@ static bool Lobby_Packet_Allowed(void)
 	sender.WeAreHost = Net2LobbyPhase == NET2_LOBBY_HOST;
 	sender.IsHost = Lobby_Host_Known && Session.GAddress == Lobby_Host_Address;
 	sender.AcceptOnly = Session.GPacket.Options.Buf[0] == 'A';
+	// A request for the preview carries no name.
+	bool const is_named = Session.GPacket.Command != NET_REQ_PREVIEW;
 	for (int index = 0; index < Session.Players.Count(); index++) {
-		if (strcmp(Session.Players[index]->Name, Session.GPacket.Name) == 0 && Session.Players[index]->Address == Session.GAddress) {
+		if (Session.Players[index]->Address == Session.GAddress
+			&& (!is_named || strcmp(Session.Players[index]->Name, Session.GPacket.Name) == 0)) {
 			sender.IsMember = true;
 			break;
 		}
@@ -2362,7 +2365,7 @@ static void Get_Join_Responses(void)
 		}
 
 		if (Session.GPacket.Command==NET_REQ_PREVIEW) {
-			if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+			if (Net2LobbyPhase == NET2_LOBBY_HOST && Lobby_Packet_Allowed()) {
 				Send_Preview_To_Guests();
 			}
 			continue;
@@ -2607,6 +2610,9 @@ static void Get_Join_Responses(void)
 		// the dialog state to its first pop-up state.
 		//------------------------------------------------------------------------
 		if (Session.GPacket.Command==NET_REJECT_JOIN) {
+			if (!Lobby_Packet_Allowed()) {
+				continue;
+			}
 			why = REJECT_DUPLICATE_NAME;
 			//.....................................................................
 			// If we're confirmed in a game, broadcast a sign-off to tell all other
