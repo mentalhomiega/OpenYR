@@ -67,6 +67,7 @@
 #include "ccrand.h"
 #include "_rand.h"
 #include "cell.h"
+#include "custompalette.h"
 #include "combat.h"
 #include "crit.h"
 #include "convert.h"
@@ -1057,6 +1058,28 @@ int BulletClass::Shape_Number(void) const
 }
 
 
+// The drawer of the projectile's body: its image's CustomPalette (Ares), the animation palette, the firer's colors or the
+// unit palette, whichever the type asks for first. A palette file that is missing counts as none.
+ConvertClass * BulletClass::Body_Drawer(void) const
+{
+	AnimTypeClass const * image = Class->Image_Anim();
+	ConvertClass * custom = image != NULL ? Custom_Palette_Drawer(image->CustomPalette) : NULL;
+	if (custom != NULL) {
+		return(custom);
+	}
+	if (Class->IsAnimPalette) {
+		return(AnimDrawer);
+	}
+	if (Class->IsFirersPalette) {
+		HouseClass const * firer = FirerHouse >= 0 && FirerHouse < Houses.Count() ? Houses[FirerHouse] : PlayerPtr;
+		if (firer != NULL) {
+			return(ColorSchemes[House_Display_Scheme(firer)]->Converter);
+		}
+	}
+	return(NormalDrawer);
+}
+
+
 /***********************************************************************************************
  * BulletClass::Draw_It -- Displays the bullet at location specified.                          *
  *                                                                                             *
@@ -1127,16 +1150,7 @@ void BulletClass::Draw_It(Point2D const & point, Rect const & cliprect) const
 		/*
 		**	Draw the main body of the projectile.
 		*/
-		ConvertClass * drawer = NormalDrawer;
-		if (Class->IsAnimPalette) {
-			drawer = AnimDrawer;
-		} else if (Class->IsFirersPalette) {
-			HouseClass const * firer = FirerHouse >= 0 && FirerHouse < Houses.Count() ? Houses[FirerHouse] : PlayerPtr;
-			if (firer != NULL) {
-				drawer = ColorSchemes[House_Display_Scheme(firer)]->Converter;
-			}
-		}
-		Draw_Shape(*LogicalSurface, *drawer, shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height));
+		Draw_Shape(*LogicalSurface, *Body_Drawer(), shapeptr, shapenum, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL|SHAPE_ALPHA|SHAPE_ZGRAD), 0, -30 - TacticalMap->Z_Lepton_To_Pixel(Height));
 	}
 }
 

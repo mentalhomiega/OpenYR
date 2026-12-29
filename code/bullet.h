@@ -44,6 +44,7 @@
 #include <vector>
 
 
+class ConvertClass;
 class BulletTypeClass;
 class TechnoTypeClass;
 class TechnoClass;
@@ -112,6 +113,7 @@ class BulletClass : public ObjectClass
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
+		ConvertClass * Body_Drawer(void) const;
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
 		virtual void AI(void) override;
 		virtual Cell const * Occupy_List(bool = false) const override;

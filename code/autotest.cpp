@@ -9640,6 +9640,21 @@ static void Bullets_Step(StepType const &)
 }
 
 
+// bulletpalette: each live projectile with the CustomPalette of its image, whether that palette's converter draws it, and its type's Shadow flag.
+static void Bulletpalette_Step(StepType const &)
+{
+	for (int index = 0; index < Bullets.Count(); index++) {
+		BulletClass const * bullet = Bullets[index];
+		if (bullet->Class == NULL) continue;
+		AnimTypeClass const * image = bullet->Class->Image_Anim();
+		std::string const palette = image != NULL ? image->CustomPalette : std::string();
+		ConvertClass const * custom = Custom_Palette_Drawer(palette);
+		DebugString("AUTOTEST   bulletpalette frame %d %s palette [%s] custom %d shadow %d\n", Frame, bullet->Class->Name(), palette.c_str(),
+			custom != NULL && bullet->Body_Drawer() == custom ? 1 : 0, (int)bullet->Class->IsShadow);
+	}
+}
+
+
 // bulletrange: each live projectile with its position, how far it has flown from where it was fired and its weapon's ProjectileRange, all in leptons.
 static void Bulletrange_Step(StepType const &)
 {
@@ -12914,6 +12929,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sensors", Sensors_Step},
 		{"partsys", Partsys_Step},
 		{"bullets", Bullets_Step},
+		{"bulletpalette", Bulletpalette_Step},
 		{"bulletrange", Bulletrange_Step},
 		{"radbeams", Radbeams_Step},
 		{"radlevel", Radlevel_Step},

@@ -142,7 +142,9 @@ BulletTypeClass::BulletTypeClass(char const * name) :
 	AnimLow(0),
 	AnimHigh(0),
 	AnimRate(0),
-	AnimLength(1)
+	AnimLength(1),
+	ImageAnim(NULL),
+	IsImageAnimKnown(false)
 {
 	Create_ID();
 
@@ -294,6 +296,7 @@ bool BulletTypeClass::Read_INI(CCINIClass const & ini)
 			ShrapnelAffectsBuildings = ini.Get_Bool(Name(), "Shrapnel.AffectsBuildings", false) ? 1 : 0;
 		}
 
+		IsImageAnimKnown = false;
 		AnimLow = ArtINI.Get_Int(Graphic_Name(), "AnimLow", AnimLow);
 		AnimHigh = ArtINI.Get_Int(Graphic_Name(), "AnimHigh", AnimHigh);
 		AnimRate = ArtINI.Get_Int(Graphic_Name(), "AnimRate", AnimRate);
@@ -456,6 +459,18 @@ void BulletTypeClass::Post_Load(void)
 }
 
 
+AnimTypeClass const * BulletTypeClass::Image_Anim(void) const
+{
+	if (!IsImageAnimKnown) {
+		// A projectile without an Image key keeps its art under its own name.
+		AnimType const anim = AnimTypeClass::From_Name(Graphic_Name()[0] != 0 ? Graphic_Name() : Name());
+		ImageAnim = anim != ANIM_NONE ? AnimTypes[anim] : NULL;
+		IsImageAnimKnown = true;
+	}
+	return(ImageAnim);
+}
+
+
 // Whether interceptors may shoot at the projectile: its Interceptable, else [CombatDamage] ProjectileInterceptable (Phobos).
 bool BulletTypeClass::Is_Interceptable(void) const
 {
@@ -584,6 +599,10 @@ void BulletTypeClass::Detach(AbstractClass const * target, bool all)
 	}
 	if (target == AttachedSystem) {
 		AttachedSystem = NULL;
+	}
+	if (target == ImageAnim) {
+		ImageAnim = NULL;
+		IsImageAnimKnown = false;
 	}
 }
 
