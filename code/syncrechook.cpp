@@ -35,18 +35,17 @@
 
 static uintptr_t ModuleBase = 0;
 static uint32_t ModuleSize = 0;
-static uint32_t MapImageBase = 0;
+static uint64_t MapImageBase = 0;
 
 // Word-wise hash of the scenario draws (value and call site) since the last SYNC_DRAWS line; see Draw_Digest_Mix.
 static uint32_t Scenario_Draw_Digest = FNV_BASIS;
 static unsigned Scenario_Draw_Count = 0;
 
 
-static uint32_t Sync_Caller_RVA(unsigned caller)
+static uint32_t Sync_Caller_RVA(uintptr_t caller)
 {
-	uintptr_t const address = caller;
-	if (ModuleBase != 0 && address >= ModuleBase && address < ModuleBase + ModuleSize) {
-		uint32_t const rva = (uint32_t)(address - ModuleBase);
+	if (ModuleBase != 0 && caller >= ModuleBase && caller < ModuleBase + ModuleSize) {
+		uint32_t const rva = (uint32_t)(caller - ModuleBase);
 		// The flag bit is only free because the image is far smaller than two gigabytes, so an
 		// offset that reached it would be read back as an address outside the image.
 		if ((rva & SYNC_CALLER_EXTERN) == 0) {
@@ -55,7 +54,7 @@ static uint32_t Sync_Caller_RVA(unsigned caller)
 	}
 	// The image is large address aware, so an address outside it can carry the flag bit itself
 	// and loses it here. Such an address only says the call came from elsewhere.
-	return(SYNC_CALLER_EXTERN | ((uint32_t)address & ~SYNC_CALLER_EXTERN));
+	return(SYNC_CALLER_EXTERN | ((uint32_t)caller & ~SYNC_CALLER_EXTERN));
 }
 
 
@@ -116,7 +115,7 @@ namespace {
 /// randomization makes the normal case, so the answer only survives in the file itself.
 /// </summary>
 /// <returns>The preferred base, or zero when the header could not be read.</returns>
-static uint32_t Sync_Preferred_Image_Base(void)
+static uint64_t Sync_Preferred_Image_Base(void)
 {
 	std::string const path = Executable_Path();
 	if (path.empty()) {
@@ -129,7 +128,7 @@ static uint32_t Sync_Preferred_Image_Base(void)
 		return(0);
 	}
 
-	uint32_t base = 0;
+	uint64_t base = 0;
 	IMAGE_DOS_HEADER dos = {};
 	DWORD read = 0;
 
@@ -137,10 +136,10 @@ static uint32_t Sync_Preferred_Image_Base(void)
 		&& dos.e_magic == IMAGE_DOS_SIGNATURE
 		&& SetFilePointer(file, dos.e_lfanew, nullptr, FILE_BEGIN) != INVALID_SET_FILE_POINTER) {
 
-		IMAGE_NT_HEADERS32 nt = {};
+		IMAGE_NT_HEADERS nt = {};
 		if (ReadFile(file, &nt, sizeof(nt), &read, nullptr) && read == sizeof(nt)
 			&& nt.Signature == IMAGE_NT_SIGNATURE
-			&& nt.OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR32_MAGIC) {
+			&& nt.OptionalHeader.Magic == IMAGE_NT_OPTIONAL_HDR_MAGIC) {
 
 			base = nt.OptionalHeader.ImageBase;
 		}
@@ -186,7 +185,7 @@ static uint32_t Draw_Digest_Mix(uint32_t digest, uint32_t word)
 }
 
 
-void Sync_Record_Random_Impl(Random2Class const & gen, int value, int minval, int maxval, bool ranged, unsigned caller)
+void Sync_Record_Random_Impl(Random2Class const & gen, int value, int minval, int maxval, bool ranged, uintptr_t caller)
 {
 	SyncRandomEntryType entry {};
 	entry.Frame = Frame;
@@ -220,7 +219,7 @@ uint32_t Sync_Take_Draw_Digest(unsigned & count)
 }
 
 
-void Sync_Record_Facing_Impl(DirType const & facing, unsigned caller)
+void Sync_Record_Facing_Impl(DirType const & facing, uintptr_t caller)
 {
 	SyncFacingEntryType entry {};
 	entry.Frame = Frame;
@@ -232,7 +231,7 @@ void Sync_Record_Facing_Impl(DirType const & facing, unsigned caller)
 }
 
 
-void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const * target, unsigned caller)
+void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const * target, uintptr_t caller)
 {
 	SyncTargetEntryType entry {};
 	entry.Frame = Frame;
@@ -246,7 +245,7 @@ void Sync_Record_Target_Impl(AbstractClass const & subject, AbstractClass const 
 }
 
 
-void Sync_Record_Mission_Impl(ObjectClass const & subject, int before, int after, int kind, unsigned caller)
+void Sync_Record_Mission_Impl(ObjectClass const & subject, int before, int after, int kind, uintptr_t caller)
 {
 	SyncMissionEntryType entry {};
 	entry.Frame = Frame;
@@ -261,7 +260,7 @@ void Sync_Record_Mission_Impl(ObjectClass const & subject, int before, int after
 }
 
 
-void Sync_Record_Anim_Impl(AnimClass const & anim, Coord const & coord, unsigned caller)
+void Sync_Record_Anim_Impl(AnimClass const & anim, Coord const & coord, uintptr_t caller)
 {
 	SyncAnimEntryType entry {};
 	entry.Frame = Frame;

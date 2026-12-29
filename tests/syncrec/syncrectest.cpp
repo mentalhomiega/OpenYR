@@ -98,6 +98,12 @@ void Test_Caller_Format(void)
 	Sync_Format_Caller(buffer, sizeof(buffer), 0x0012ab34);
 	Check(std::strcmp(buffer, "+0012ab34 (map 1012ab34)") == 0, "the map address follows the image base given");
 
+	context.MapImageBase = 0x140000000ull;
+	Sync_Set_Caller_Context(context);
+
+	Sync_Format_Caller(buffer, sizeof(buffer), 0x0012ab34);
+	Check(std::strcmp(buffer, "+0012ab34 (map 14012ab34)") == 0, "the base of a 64-bit image is kept whole");
+
 	context.MapImageBase = 0x00400000u;
 	context.Describe = Stub_Describe;
 	Sync_Set_Caller_Context(context);

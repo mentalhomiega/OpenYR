@@ -31,7 +31,7 @@ void TrueColour_Forget_Range(void const *, std::size_t) {}
 void const * TrueColour_Png_Only_Shape(char const *) {return(nullptr);}
 void TrueColour_Note_Shape(void const *, char const *) {}
 RandomStraw CryptRandom;
-void Sync_Record_Random_Impl(Random2Class const &, int, int, int, bool, unsigned) {}
+void Sync_Record_Random_Impl(Random2Class const &, int, int, int, bool, uintptr_t) {}
 
 namespace {
 

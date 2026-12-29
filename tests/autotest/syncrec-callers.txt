@@ -1,0 +1,8 @@
+; The desync recorder names the code that made each draw, facing, target, mission and animation. The step writes the records of 200 frames.
+; Expected: "syncrec syncrec-callers.txt: written". In that file, beside the program, each line has an offset, a map address and with symbols a
+; name, such as "+003fe97c (map 1403fe97c) HouseClass::AI_Aircraft()", and none reads "extern:". The 64-bit build wrote "extern:" for every line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/syncrec-callers.txt -Seconds 60 -Filter "syncrec|Exception"
+2 syncrec on
+10 command CenterBase
+200 syncrec syncrec-callers.txt
+220 quit
