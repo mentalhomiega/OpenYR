@@ -4368,8 +4368,17 @@ static void Alliance_Step(StepType const & step)
 		DebugString("AUTOTEST alliance %s: no such house other than the player\n", step.Argument.c_str());
 		return;
 	}
+	HouseClass const * const house = Houses[index];
+	char const * note = "";
+	if (!PlayerPtr->Is_Ally(house) && !PlayerPtr->Is_Allowed_To_Ally(house)) {
+		note = house->IsObserver ? ", refused for an observer" : PlayerPtr->IsDefeated ? ", refused for a defeated player" : ", refused as no enemy would be left";
+	} else if (house->Class->IsMultiplayPassive) {
+		note = ", no message for a house that does not play";
+	} else if (Session.Type == GAME_NORMAL) {
+		note = ", no message in a campaign";
+	}
 	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, index));
-	DebugString("AUTOTEST alliance %s %s queued\n", step.Argument.c_str(), Houses[index]->Class->Name());
+	DebugString("AUTOTEST alliance %s %s queued%s\n", step.Argument.c_str(), house->Class->Name(), note);
 }
 
 

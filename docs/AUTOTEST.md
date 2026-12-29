@@ -430,7 +430,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `binding <Key> [Double\|Hold\|Held]` | writes the command the key's binding of that trigger runs, with the modifier words |
 | `camera` | writes the tactical position the view is centred on, in leptons |
 | `wintype <text>` | types the text through the game window, one character at a time, each as a press, its text event and a release |
-| `alliance <house>` | queues the alliance toggle for the house with that index, so every copy of a match makes it on one frame |
+| `alliance <house>` | queues the alliance toggle for the house with that index, so every copy of a match makes it on one frame. The line says when the game will refuse the alliance, such as with the last enemy, or gives no message for it |
 | `tab` | writes the sidebar tab shown, how many items each tab lists, and the object pending placement |
 | `placement` | writes the object pending placement, the cell its cursor is on, how many cells of its footprint are marked, and whether the pointer is over the tactical view and over the map |
 | `placementmarks` | writes whether the placement squares are drawn flat and at which height level, then for each marked cell of the footprint its own height and slope and the height level its square is drawn at |
