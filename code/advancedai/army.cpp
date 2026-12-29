@@ -71,8 +71,6 @@ constexpr int LEAST_ODDS = 70;
 // Odds that leave no doubt, in percent.
 constexpr int CERTAIN_ODDS = 300;
 
-constexpr int START_WAYPOINTS = 8;
-
 
 // One survey at a time is enough, as each search starts with its own.
 static RouteMapClass Routes;
@@ -214,6 +212,10 @@ static bool Is_After(FootClass const & soldier, AbstractClass const * target)
 
 void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
+	// What was just captured or taken over is still remembered as an enemy until the next look.
+	if (soldier.House->Is_Ally(&target)) {
+		return;
+	}
 	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL || AdvancedAIBlasts::Is_Unwise(soldier, target)) {
 		return;
 	}
@@ -382,7 +384,7 @@ void ArmyClass::Survey(HouseClass const & house, KnowledgeClass const & knowledg
 static Cell Nearest_Start(HouseClass const & house, Cell const & from)
 {
 	Cell best(0, 0);
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, from) >= STAND_OFF && (best == Cell(0, 0) || Cells_Between(start, from) < Cells_Between(best, from))) {
 			best = start;
@@ -400,7 +402,7 @@ Cell ArmyClass::Place_To_Search(HouseClass const & house, KnowledgeClass const &
 {
 	Cell best(0, 0);
 	int best_distance = INT_MAX;
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start == CELL_NONE || index == house.SpawnWaypoint || knowledge.Looked_At(start) >= 0) {
 			continue;
@@ -482,7 +484,7 @@ void ArmyClass::Look_For_Ways(HouseClass & house, KnowledgeClass const & knowled
 				consider(sighting.Place, 0);
 			}
 		}
-		for (int index = 0; index < START_WAYPOINTS; index++) {
+		for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 			Cell const start = Scen->Get_Waypoint_Cell(index);
 			if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, center) >= STAND_OFF) {
 				consider(start, knowledge.Looked_At(start) < 0 ? 1000 : 2000);
@@ -1864,7 +1866,7 @@ void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & 
 				return(!other.Is_Building() && other.Is_Armed() && other.IsPlaceKnown && Frame - other.SeenFrame <= 3 * TICKS_PER_SECOND && Cells_Between(other.Place, sighting.Place) <= BESIDE);
 			});
 			BuildingClass * const building = is_held ? NULL : Building_By_ID(sighting.ID);
-			if (building != NULL && !building->IsInLimbo && std::find(taken.begin(), taken.end(), building) == taken.end()) {
+			if (building != NULL && !building->IsInLimbo && !house.Is_Ally(building) && std::find(taken.begin(), taken.end(), building) == taken.end()) {
 				choice = building;
 				best = value * 100 / (distance + 10);
 			}
@@ -1986,7 +1988,7 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 			continue;
 		}
 		int const kind = sighting.Type->IsResourceGatherer ? 3 : Kind_Value(AttackPlanType::TargetType::FACTORIES, sighting);
-		long long const value = kind * static_cast<long long>(sighting.Type->Raw_Cost()) * 1000 / std::max(1, sighting.Type->MaxStrength) * 1000 / (worth + guards * 3);
+		long long const value = kind * static_cast<long long>(sighting.Type->Raw_Cost()) * 1000 / std::max(1, sighting.Type->MaxStrength) * 1000 / std::max(1, worth + guards * 3);
 		if (value > best) {
 			best = value;
 			choice = &sighting;
@@ -1999,11 +2001,13 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 	for (int index = 0; index < Technos.Count() && target == NULL; index++) {
 		target = Technos[index]->ID == choice->ID ? Technos[index] : NULL;
 	}
-	if (target == NULL || target->IsInLimbo) {
-		return;
-	}
 	AUTOTEST_LOG("aireason %s sends %d aircraft against %s at %d,%d, frame %d\n", house.Class->Name(), (int)ready.size(), choice->Type->Name(), choice->Place.X, choice->Place.Y, Frame);
 	for (AircraftClass * craft : ready) {
-		Attack(*craft, *target);
+		// As with ships, a target that is gone is looked for where it was.
+		if (target != NULL && !target->IsInLimbo) {
+			Attack(*craft, *target);
+		} else {
+			Go(*craft, choice->Place, true);
+		}
 	}
 }

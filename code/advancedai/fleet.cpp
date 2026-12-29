@@ -58,8 +58,6 @@ constexpr int LEAST_ODDS = 70;
 constexpr int TURN_BACK = 50;
 constexpr int PATIENCE_FRAMES = 3 * TICKS_PER_MINUTE;
 
-constexpr int START_WAYPOINTS = 8;
-
 
 static RouteMapClass Waters;
 
@@ -111,7 +109,7 @@ static int Places_On_Shore(HouseClass const & house, KnowledgeClass const & know
 			count += is_on_shore(sighting.Place, SHORE) ? 1 : 0;
 		}
 	}
-	for (int index = 0; index < START_WAYPOINTS && known == 0; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit() && known == 0; index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		if (start != CELL_NONE && index != house.SpawnWaypoint && Cells_Between(start, house.Base.PlacementCenter) > START_REACH) {
 			count += is_on_shore(start, START_REACH) ? 1 : 0;
@@ -331,7 +329,7 @@ Cell FleetClass::Waters_To_Search(KnowledgeClass const & knowledge, Cell const &
 			best = place;
 		}
 	};
-	for (int index = 0; index < START_WAYPOINTS; index++) {
+	for (int index = 0; index < Start_Waypoint_Limit(); index++) {
 		Cell const start = Scen->Get_Waypoint_Cell(index);
 		Cell const water = start != CELL_NONE ? Waters.Reachable_Near(start) : Cell(0, 0);
 		if (water != Cell(0, 0) && knowledge.Looked_At(start) < 0 && Cells_Between(water, start) <= START_REACH && Cells_Between(start, Harbor) > START_REACH) {
@@ -381,7 +379,8 @@ static void Go(FootClass & ship, Cell const & cell, bool is_fighting, int & orde
 
 static void Strike(FootClass & ship, TechnoClass & target, int & orders)
 {
-	if (orders > 0 && (ship.TarCom != &target || (ship.CurrentMission != MISSION_ATTACK && ship.MissionQueue != MISSION_ATTACK)) && ship.Can_Fire(&target, ship.What_Weapon_Should_I_Use(&target)) != FIRE_ILLEGAL) {
+	// What was just captured or taken over is still remembered as an enemy until the next look.
+	if (orders > 0 && !ship.House->Is_Ally(&target) && (ship.TarCom != &target || (ship.CurrentMission != MISSION_ATTACK && ship.MissionQueue != MISSION_ATTACK)) && ship.Can_Fire(&target, ship.What_Weapon_Should_I_Use(&target)) != FIRE_ILLEGAL) {
 		orders--;
 		Send_Against(ship, target);
 	}

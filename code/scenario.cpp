@@ -100,6 +100,7 @@
 #include "cinematic.h"
 #include "ccfile.h"
 #include "ccrand.h"
+#include "computerai.h"
 #include "cctooltip.h"
 #include "cell.h"
 #include "conquer.h"
@@ -4552,6 +4553,13 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(UnderParMessage);
 	stream.Serialize(OverParTitle);
 	stream.Serialize(OverParMessage);
+	int starts = stream.Is_Loading() ? DEFAULT_START_WAYPOINTS : StartWaypointLimit;
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(starts);
+	}
+	if (stream.Is_Loading()) {
+		StartWaypointLimit = starts;
+	}
 }
 
 
