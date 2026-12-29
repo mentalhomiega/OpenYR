@@ -1532,7 +1532,7 @@ bool TechnoClass::Pips_Visible_To_Player(void) const
 
 /// <summary>
 /// Draws the bomb icon that counts down over an object carrying a bomb the player sees
-/// (TechnoClass::DrawExtras, 0x6F5190).
+/// (TechnoClass::DrawExtras, 0x6F5190), in the mouse pointer's palette, MOUSEPAL.PAL.
 /// </summary>
 void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) const
 {
@@ -1561,7 +1561,7 @@ void TechnoClass::Draw_Bomb_Icon(Point2D const & point, Rect const & cliprect) c
 				frame = IvanBombRules::Icon_Frame(Frame - BombPlantFrame, Bomb_Delay(), blocks, flicker, Frame);
 			}
 			if (frame >= 0) {
-				Draw_Shape(*LogicalSurface, *NormalDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
+				Draw_Shape(*LogicalSurface, *MouseDrawer, icons, frame, point, cliprect, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL));
 			}
 		}
 	}

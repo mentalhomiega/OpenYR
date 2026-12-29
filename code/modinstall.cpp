@@ -17,6 +17,7 @@
 #include "buildname.h"
 #include "dbgprint.h"
 #include "gamedirs.h"
+#include "hangwatch.h"
 #include "launcher_content.h"
 #include "launcher_core.h"
 #include "launcher_modlist.h"
@@ -673,6 +674,7 @@ std::string Mod_Pick_Source(bool folder)
 			dialog->SetFileTypes(2, types);
 		}
 
+		HangWatchDialogScope const waiting;
 		IShellItem * item = nullptr;
 		if (SUCCEEDED(dialog->Show(MainWindow)) && SUCCEEDED(dialog->GetResult(&item))) {
 			PWSTR name = nullptr;

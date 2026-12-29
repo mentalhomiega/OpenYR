@@ -1,0 +1,17 @@
+; The range ring of a selected object is drawn on the graphics card. Before the fix the card drew no part of a picture with a ring,
+; so the whole map was drawn in software while an object with a ring was selected. The Gap Generator (GAGAP) and the Guardian GI have
+; rings with the mod type-keys-d-rules; the first shot has nothing selected, the second the Guardian GI.
+; Expected: "GPU_FALLBACKS 0" for the second and third count, before and while the Guardian GI is selected, then the quit line. The second shot shows the
+; ring, and with GpuRender=no the same ring. Before the fix the third count was one for each picture drawn.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/gpu-ring-selected.txt -Mods tests/autotest/type-keys-d-rules -Width 1280 -Height 720 -Seconds 120 -Settings "[Video]`nGpuRender=yes" -Filter "GPU_FALLBACKS|Exception|: quit"
+30 command CenterBase
+35 reveal
+40 own GGI 66 24
+50 view 66 24
+80 windowshot ring-off
+85 gpufallbacks
+88 gpufallbacks
+90 select GGI
+120 windowshot ring-on
+300 gpufallbacks
+310 quit
