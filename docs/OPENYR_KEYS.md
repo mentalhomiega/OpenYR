@@ -1255,7 +1255,7 @@ Bounty.Value=200
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
-| [`AIPlacementSearchFailures`](../manual/content/keys/aiplacementsearchfailures--global-rules.md) | `3` | The number of times the placement search may find no place for a computer house's structure before its base node is removed from the plan. | OpenYR |
+| [`AIPlacementSearchFailures`](../manual/content/keys/aiplacementsearchfailures--global-rules.md) | `3` | The number of times the placement search may find no place for a computer house's structure before its base node is removed from the plan, or passed over in a campaign. | OpenYR |
 | [`FireSaleKeepThreshold`](../manual/content/keys/firesalekeepthreshold.md) | `8` | How strong a house must be for a Short Game fire sale to leave one structure standing. | OpenTS |
 | [`FireSaleStructureWeight`](../manual/content/keys/firesalestructureweight.md) | `2` | What each structure adds to a house's forces when a Short Game fire sale decides whether to keep one. | OpenTS |
 
