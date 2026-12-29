@@ -1,0 +1,19 @@
+; A Chrono Legionnaire comes out of a barracks whose rally point is the cell it is placed on. The jump it is ordered to make while it is being placed
+; moves everything off that cell first, itself included, and that order asked for the same again until the stack ran out and the game crashed.
+; The rules overlay teleport-own-cell.ini makes the Legionnaire cheap, so that it is ready at once.
+; Expected: the Legionnaire stands on the map on frame 300 and the script comes to its end; no Exception line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/teleport-own-cell.txt -Map XMP29U2.MAP -Seconds 100 -Filter "AUTOTEST   spawns|AUTOTEST quit|Exception"
+5 rules teleport-own-cell.ini
+10 command CenterBase
+20 command DebugInfiniteMoney
+21 command DebugInstantBuild
+22 command DebugUnlockAll
+23 reveal
+40 own GAPOWR 52 30
+41 own GAPILE 56 34
+42 own GATECH 62 30
+60 rally GAPILE 57 37
+100 produce CLEG
+200 place CLEG
+300 spawns CLEG
+400 quit

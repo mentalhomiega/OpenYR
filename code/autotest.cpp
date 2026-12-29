@@ -5316,7 +5316,7 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
-// embark <TransportTypeID> <PassengerTypeID>: puts a new passenger of that type, owned by the transport's house, straight into
+// embark <TransportTypeID> <PassengerTypeID> [here]: puts a new passenger of that type, owned by the transport's house, straight into
 // each of the player's transports of the first type, whatever the passenger's size or terrain.
 static void Embark_Step(StepType const & step)
 {
@@ -5328,7 +5328,19 @@ static void Embark_Step(StepType const & step)
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
 		[&](TechnoClass * techno) {
-			FootClass * passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			FootClass * passenger = NULL;
+			if (Word(step.Words, 4) == "here") {
+				for (int index = 0; index < Technos.Count() && passenger == NULL; index++) {
+					if (Technos[index] != techno && Technos[index]->Is_Foot() && Is_Player_Techno_Named(Technos[index], passenger_type->Name())) {
+						passenger = static_cast<FootClass *>(Technos[index]);
+					}
+				}
+				if (passenger != NULL) {
+					passenger->Limbo();
+				}
+			} else {
+				passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			}
 			if (passenger != NULL) {
 				techno->Cargo.Attach(passenger);
 				passenger->Hidden();
