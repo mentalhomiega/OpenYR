@@ -132,6 +132,8 @@ param(
     # A mod folder only side B loads (-MOD=), so the two copies run different mods. Side B then differs from side A
     # in its mod list and its rules, which the launch-file peer check refuses.
     [string]$ModB = '',
+    # Starts side B this many seconds after side A, as a slower PC opens its network later.
+    [ValidateRange(0, 120)][int]$DelayB = 0,
     # The PeerCheck key written into each copy's launch file: Refuse, Warn or Off. Empty writes no key (Refuse).
     [string]$PeerCheckA = '',
     [string]$PeerCheckB = '',
@@ -565,6 +567,7 @@ if ($Tunnel) {
 
 $start = Get-Date
 $procA = Start-Process -FilePath $exe -WorkingDirectory $bin -PassThru -ArgumentList (New-GameArgs $userA $scriptPathA)
+if ($DelayB -gt 0) { Start-Sleep -Seconds $DelayB }
 $procB = Start-Process -FilePath $exe -WorkingDirectory $bin -PassThru -ArgumentList (New-GameArgs $userB $scriptPathB $ForceDesyncB $ModB)
 if ($ForceDesyncB -gt 0) { "netsync: side B checksum is corrupted on frame $ForceDesyncB (positive control)" }
 "netsync: started side A (pid $($procA.Id)) and side B (pid $($procB.Id))"

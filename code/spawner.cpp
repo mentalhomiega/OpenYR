@@ -44,6 +44,7 @@
 #include "scenario.h"
 #include "session.h"
 #include "stimer.h"
+#include "ui/uiscript.h"
 
 #include <algorithm>
 #include <cstdarg>
@@ -85,9 +86,12 @@ bool Spawner_Refuse(char const * fault, ...)
 	va_end(args);
 
 	DebugString("[Spawner] Refusing to launch: %s\n", buffer);
-	// An unattended test run has nobody to press OK, so the log line is the report there.
-	if (!AutoTest_Active()) {
+	// An unattended test run has nobody to press OK, so the log line is the report there, unless its script has menu steps.
+	if (!AutoTest_Active() || UIScript_Pending()) {
+		// The scenario may have loaded already, and the match must not run behind the message.
+		Session.Suspended++;
 		WWMessageBox().Process(buffer, TXT_OK);
+		Session.Suspended--;
 	}
 
 	return(false);

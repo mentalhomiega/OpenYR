@@ -1,0 +1,13 @@
+; The message of the peer check, on both sides, for scripts/run_netsync.ps1 with side B loading a mod that side A does not have.
+; Each copy must show the message and leave after OK, whether side B opens its network with side A or long after it. Side A's first
+; report is dropped after ten seconds, so with -DelayB 14 side B gets it only as the answer to its own.
+; Expected: both logs hold "[PeerCheck] ... differs" and "Refusing to launch", then the press of OK, and neither copy plays a frame
+; (the runner ends with NO COMMON TICKS).
+; Run: scripts/run_netsync.ps1 -Map XMP29U2.MAP -ModB tests/autotest/peer-check-mod -DelayB 14 -Seconds 60
+;      -ScriptA tests/netsync/peer-check-box-side-a.txt -ScriptB tests/netsync/peer-check-box-side-b.txt
+1 log netsync side A: a match that must not start
+ui waittext The match did not start* 60
+ui wait 2500
+ui shot peer-check-box-a
+ui wait 500
+ui press OK
