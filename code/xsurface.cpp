@@ -52,6 +52,7 @@
 #include "blit.h"
 #include "blitblit.h"
 
+#include <algorithm>
 #include <cassert>
 #include <utility>
 #include <vector>
@@ -976,20 +977,9 @@ bool XSurface::Fill_Rect_Trans(Rect const & rect, RGBClass const & color, unsign
 /// <returns>bool; Was the ellipse drawn?</returns>
 bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, int color)
 {
-	int pitch = Stride() >> 1;
-
-	/*
-	 * Plot the bottom and top points of the ellipse if they are visible.
-	 */
-	int bottom = point.Y + rady;
-	if (point.X >= cliprect.X && point.X < cliprect.X + cliprect.Width && bottom >= cliprect.Y && bottom < cliprect.Y + cliprect.Height) {
-		Put_Pixel(Point2D(point.X, bottom), color);
-	}
-
-	int top = point.Y - rady;
-	if (point.X >= cliprect.X && point.X < cliprect.X + cliprect.Width && top >= cliprect.Y && top < cliprect.Y + cliprect.Height) {
-		Put_Pixel(Point2D(point.X, top), color);
-	}
+	// The curve of one quarter from its vertical to its horizontal extreme point, as distances from the center.
+	std::vector<Point2D> curve;
+	curve.push_back(Point2D(0, rady));
 
 	/*
 	 * Set up the decision variables for the flat (low slope) arcs of the
@@ -998,21 +988,11 @@ bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, in
 	int rady_squared = rady * rady;
 	int radx_squared = radx * radx;
 	int product = rady * radx_squared;
+	int x = 0;
 	int y = rady;
 	int xterm = 0;
 	int yterm = 2 * product;
 	int decision = radx_squared / 4 - product;
-
-	short * buffer = (short *)Lock();
-
-	int bottom_offset = pitch * bottom;
-	int top_offset = pitch * top;
-	int xleft = point.X;
-	short * bottom_right = &buffer[bottom_offset + point.X];
-	short * top_left = &buffer[top_offset + point.X];
-	short * top_right = top_left;
-	int xright = point.X;
-	short * bottom_left = &buffer[bottom_offset + point.X];
 
 	while (true) {
 		decision += rady_squared + xterm;
@@ -1020,123 +1000,74 @@ bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, in
 			yterm -= 2 * radx_squared;
 			decision -= yterm;
 			y--;
-
-			bottom_right -= pitch;
-			top_left += pitch;
-			top_right += pitch;
-			bottom_left -= pitch;
 		}
 		xterm += 2 * rady_squared;
-
-		bottom_right++;
-		top_left--;
-		top_right++;
-		bottom_left--;
-
-		xright++;
-		xleft--;
+		x++;
 
 		if (xterm >= yterm) {
 			break;
 		}
-		int ypos = y + point.Y;
-		if (xright >= cliprect.X && xright < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*bottom_right = color;
-		}
-		ypos = point.Y - y;
-		if (xleft >= cliprect.X && xleft < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*top_left = color;
-		}
-		ypos = point.Y - y;
-		if (xright >= cliprect.X && xright < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*top_right = color;
-		}
-		ypos = point.Y + y;
-		if (xleft >= cliprect.X && xleft < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*bottom_left = color;
-		}
+		curve.push_back(Point2D(x, y));
 	}
 
-	/*
-	 * Plot the right and left points of the ellipse if they are visible.
-	 */
-	Point2D pixel;
-
-	xright = point.X + radx;
-	if (xright >= cliprect.X && xright < cliprect.X + cliprect.Width && point.Y >= cliprect.Y && point.Y < cliprect.Y + cliprect.Height) {
-		pixel.X = xright;
-		pixel.Y = point.Y;
-		Put_Pixel(pixel, color);
-	}
-
-	xleft = point.X - radx;
-	if (xleft >= cliprect.X && xleft < cliprect.X + cliprect.Width && point.Y >= cliprect.Y && point.Y < cliprect.Y + cliprect.Height) {
-		pixel.X = xleft;
-		pixel.Y = point.Y;
-		Put_Pixel(pixel, color);
-	}
+	std::size_t const flat = curve.size();
+	curve.push_back(Point2D(radx, 0));
 
 	/*
 	 * Set up the decision variables for the steep (high slope) arcs of the
 	 * ellipse that extend away from the horizontal extreme points.
 	 */
+	x = radx;
 	y = 0;
 	yterm = 0;
 	product = radx * rady_squared;
 	xterm = 2 * product;
-	int x = radx;		/// This value is never used.
 	decision = rady_squared / 4 - product;
-
-	int left_offset = pitch * point.Y - radx;
-	int center_offset = pitch * point.Y;
-	xleft = point.X - radx;
-	bottom_right = &buffer[point.X + center_offset + radx];
-	top_left = &buffer[point.X + center_offset - radx];
-	top_right = &buffer[point.X + center_offset + radx];
-	xright = point.X + radx;
-	bottom_left = &buffer[point.X + left_offset];
 
 	while (true) {
 		decision += radx_squared + yterm;
 		if (decision >= 0) {
 			xterm -= 2 * rady_squared;
 			decision -= xterm;
-			bottom_right--;
-			xright--;
-			top_left++;
-			xleft++;
-			top_right--;
-			bottom_left++;
+			x--;
 		}
 		yterm += 2 * radx_squared;
 		y++;
 
-		bottom_right += pitch;
-		top_left -= pitch;
-		top_right -= pitch;
-		bottom_left += pitch;
-
 		if (yterm > xterm) {
 			break;
 		}
-		int ypos = y + point.Y;
-		if (xright >= cliprect.X && xright < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*bottom_right = color;
-		}
-		ypos = point.Y - y;
-		if (xleft >= cliprect.X && xleft < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*top_left = color;
-		}
-		ypos = point.Y - y;
-		if (xright >= cliprect.X && xright < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*top_right = color;
-		}
-		ypos = point.Y + y;
-		if (xleft >= cliprect.X && xleft < cliprect.X + cliprect.Width && ypos >= cliprect.Y && ypos < cliprect.Y + cliprect.Height) {
-			*bottom_left = color;
-		}
+		curve.push_back(Point2D(x, y));
 	}
 
+	std::reverse(curve.begin() + flat, curve.end());
+
+	// Around the ellipse in one go, so that a GPU map pass, which records the pixels in short runs, gets small rectangles.
+	std::vector<Point2D> pixels;
+	auto const add = [&](Point2D const & offset, int right, int down) {
+		Point2D const pixel(point.X + offset.X * right, point.Y + offset.Y * down);
+		if (cliprect.Is_Point_Within(pixel)) {
+			pixels.push_back(pixel);
+		}
+	};
+	std::for_each(curve.begin(), curve.end(), [&](Point2D const & offset) { add(offset, 1, -1); });
+	std::for_each(curve.rbegin(), curve.rend(), [&](Point2D const & offset) { add(offset, 1, 1); });
+	std::for_each(curve.begin(), curve.end(), [&](Point2D const & offset) { add(offset, -1, 1); });
+	std::for_each(curve.rbegin(), curve.rend(), [&](Point2D const & offset) { add(offset, -1, -1); });
+	if (pixels.empty()) {
+		return(true);
+	}
+
+	unsigned short * const buffer = (unsigned short *)Lock();
+	if (buffer == NULL) {
+		return(false);
+	}
+	LinePixelSink sink(*this, color, buffer, Point2D(0, 0), Bytes_Per_Pixel());
+	int const pitch = Stride() / 2;
+	for (Point2D const & pixel : pixels) {
+		sink.Put(buffer + pixel.Y * pitch + pixel.X);
+	}
+	sink.Flush();
 	return(Unlock());
 }
 
