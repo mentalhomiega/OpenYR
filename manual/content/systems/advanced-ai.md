@@ -90,7 +90,7 @@ Soldiers and vehicles whose deployed weapon is the better one against the enemie
 
 - The deployed weapon has to do at least a fifth more damage than the other one, counted against each enemy in reach. Who is deployed stays so until it does a tenth less.
 - Nobody deploys within 4 seconds of packing up, or packs up within 6 seconds of deploying, except to move on.
-- A soldier that tanks can crush only while it walks, by [`DeployedCrushable`](/keys/deployedcrushable--infantrytype/), deploys earlier when one is near.
+- A soldier that tanks can crush only while it walks, by [`DeployedCrushable`](/keys/deployedcrushable/#scope-infantrytype), deploys earlier when one is near.
 - A weapon that strikes the ground around the soldier, such as radiation, is used only when it takes three times as much from the enemies as from friends within 4 cells of its reach.
 - Nobody deploys on a bridge, in front of a factory's exit or on the way between a refinery and the ore.
 
