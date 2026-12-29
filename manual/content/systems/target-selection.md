@@ -251,7 +251,7 @@ The engine tests each candidate against these rows in order and rejects it at th
 | It is a [`Disguised=yes`](/keys/disguised/) infantry, or a spy that looks like a friend | Unless this object's type sets [`DetectDisguise=yes`](/keys/detectdisguise/), or [`AIDetectDisguise=yes`](/keys/aidetectdisguise/) is set and the scanning house is computer-controlled |
 | The scan asked for civilians | |
 | The scan is limited to capturable buildings and this is not a [`Capturable=yes`](/keys/capturable/) building | |
-| A human-owned object outside a team is looking at a building that cannot shoot back | That is a building with no weapon in its first slot, or one whose weapon has no range. Engineers are exempt, and so is a building that can undeploy into a vehicle |
+| A human-owned object outside a team is looking at a building that cannot shoot back | That is a building with no weapon in its first slot, or one that poses no threat: its [`ThreatPosed`](/keys/threatposed/) is `0` and no soldier is inside. A vehicle in a tank bunker counts with its own figure. Engineers are exempt, and so is a building that can undeploy into a vehicle |
 | This object is an engineer and the candidate is not a building, or is an ally above [`ConditionRed`](/keys/conditionred/), or is an ally that costs nothing | |
 | The scan is limited to Tiberium processors and the candidate's [`Storage`](/keys/storage/) is zero | |
 | Both stand in bridge cells, and only one of the two is up on the bridge | |
@@ -454,16 +454,16 @@ A hit from a [`PreventScatter=yes`](/keys/preventscatter/) warhead causes none o
 
 ## Threat ratings that are not target selection
 
-Two settings named for threat play no part in choosing a target.
+Two settings named for threat play no part in scoring a target.
 
-[`ThreatPosed`](/keys/threatposed/) measures how dangerous an object is, not how attractive it is as a target. It sets the object's value when a team weighs its members, and feeds the per-region threat map each house keeps. It also sizes a computer house's [base defense response](/systems/base-attacked/#the-strength-budget), which multiplies the attacker's value by [`ComputerBaseDefenseResponse`](/keys/computerbasedefenseresponse/) in `[AI]`.
+[`ThreatPosed`](/keys/threatposed/) measures how dangerous an object is, not how attractive it is as a target. It sets the object's value when a team weighs its members, and feeds the per-region threat map each house keeps. It also sizes a computer house's [base defense response](/systems/base-attacked/#the-strength-budget), which multiplies the attacker's value by [`ComputerBaseDefenseResponse`](/keys/computerbasedefenseresponse/) in `[AI]`. Its one effect on targets is that a player's units leave an enemy building with a value of `0` [alone](#why-a-candidate-is-rejected).
 
 [`ThreatAvoidanceCoefficient`](/keys/threatavoidancecoefficient/) is used only for pathfinding, where it scales how much of the threat map a route may cross. A team's [`AvoidThreats=yes`](/keys/avoidthreats/) raises it to `1` for its members.
 
 ## Campaign and skirmish differences
 
 - The undiscovered-target rejection applies only in campaigns.
-- The `MultiplayPassive` rejection applies only outside campaigns. A [launch file](/formats/spawn-ini/) can lift it, and a neutral house is then scanned like any other. A player's units outside a team still ignore buildings that cannot shoot back, so they attack the armed part of a neutral base and leave the rest.
+- The `MultiplayPassive` rejection applies only outside campaigns. A [launch file](/formats/spawn-ini/) can lift it, and a neutral house is then scanned like any other. A player's units outside a team still ignore buildings that cannot shoot back or pose no threat, so they attack the armed part of a neutral base and leave the rest.
 - An aircraft on Hunt first scans for Tiberium processors only outside campaigns.
 - Harvester immunity comes from the multiplayer lobby's harvester truce outside campaigns, and from a scenario's `HarvesterImmune` setting in campaigns.
 - Outside campaigns, [`MPLAYER.INI`](/formats/multiplayer-rules/) can rewrite a warhead's `Verses`, which changes every effectiveness term that uses that warhead.
