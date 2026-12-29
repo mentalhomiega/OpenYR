@@ -1805,9 +1805,9 @@ static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const 
 /// </summary>
 static bool Present_With_Layer(void const * pixels, int pitch, int destx, int desty, int destwidth, int destheight, BackendScaleMode mode, BackendLayer const & layer, BackendEmissive const * emissive)
 {
-	bgfx::TextureHandle layertexture = _LayerTexture;
-	int layerwidth = _LayerWidth;
-	int layerheight = _LayerHeight;
+	bgfx::TextureHandle layertexture = BGFX_INVALID_HANDLE;
+	int layerwidth = 0;
+	int layerheight = 0;
 	// The map pass has no picture between a restart after a lost device and the next map draw. The frame then holds the
 	// key colour over the map, so it is still drawn keyed, over black.
 	bool layer_missing = false;
@@ -1828,6 +1828,12 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 		}
 	} else if (!_LayerUploaded) {
 		return(false);
+	}
+	if (!layer.Gpu) {
+		// Read after the upload, which makes a new texture when the layer's size changed. The old one would show the old picture.
+		layertexture = _LayerTexture;
+		layerwidth = _LayerWidth;
+		layerheight = _LayerHeight;
 	}
 
 	if (pixels != NULL) {

@@ -1,0 +1,20 @@
+; The first picture of the classic interface after each zoom shows the map at the new zoom. Before, a zoom that changed the size of
+; the map layer showed the last picture once more, spread over the view, and black at the first zoom away from 1.
+; Expected: each first-* windowred line has the colours of the settled-* line after it, to a tenth (thin lines are drawn smoother
+; for a moment after a zoom, so the settled lines wait for that to end).
+; Run: scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/zoom-first-picture.txt -Map XMP22S8.MAP -AIPlayers 0 -Width 1920 -Height 1080 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic" -Filter "AUTOTEST (windowred|zoomlevel)|Exception"
+2 reveal
+100 zoom 1.0
+160 zoom 0.8
+160 windowred first-out 100 100 800 500 first
+280 windowred settled-out 100 100 800 500
+281 zoomlevel
+300 zoom 1.9
+300 windowred first-in 100 100 800 500 first
+420 windowred settled-in 100 100 800 500
+421 zoomlevel
+440 zoom 1.2
+440 windowred first-back 100 100 800 500 first
+560 windowred settled-back 100 100 800 500
+561 zoomlevel
+570 quit
