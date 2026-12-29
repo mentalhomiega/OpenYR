@@ -64,6 +64,15 @@ std::unique_ptr<T> Load_Object_As(SaveStreamClass & stream)
 bool Get_Savefile_Info(char const * name, SaveVersionInfo * info);
 bool Save_Game(const char *file_name, char const * descr);
 bool Build_Save_File(SaveFileClass & file, char const * descr);
+
+// How many bytes a part of a save took, and how long it took to collect them.
+struct SaveSectionTime
+{
+	char const * Name;
+	unsigned int Bytes;
+	double Milliseconds;
+};
+bool Time_Save_File(SaveFileClass & file, std::vector<SaveSectionTime> & sections);
 bool Write_Save_File(SaveFileClass const & file, std::string const & path);
 bool Load_Game(const char *file_name);
 

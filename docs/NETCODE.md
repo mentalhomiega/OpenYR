@@ -315,7 +315,7 @@ The [packet record](#packet-record) of local matches names these causes for a fr
 | --- | --- | --- |
 | The leading machine sits at the look-ahead's edge | It adds no wait of 50 ms by itself, but makes every cause below cost its full length. | Built: [even pacing](#even-pacing), off by default. |
 | A lost packet | At the edge, 59 to 77 ms for a packet without orders, and 185 ms for one lost beside a 120 ms hitch. A packet with orders waits for its resend, 100 ms or more. With even pacing on, no wait of 16 ms or more in the run above. | Even pacing. Proposal: repeat unacknowledged orders in the next packet, so that losing one costs a send period and not a resend. |
-| A [timed save](#timed-saves) | One frame of 187 to 245 ms in Mental Omega with four copies on one PC. Every machine saves at the same frame, so machines that are level see a hitch and no wait. | Proposal: find which parts of the types never change during a match and write those ahead, over several frames. |
+| A [timed save](#timed-saves) | One frame of 187 to 245 ms in Mental Omega with four copies on one PC when this was recorded, 31 to 39 ms since the state is collected faster. Every machine saves at the same frame, so machines that are level see a hitch and no wait. | None needed at this size; [What a save costs](#timed-saves) lists what is left. |
 | The local player is defeated while the match goes on | One frame of 67 to 80 ms that reveals the map on that player's machine, then one of 40 to 58 ms that redraws it. | Proposal: reveal every cell in one pass and work out the shroud edges once, instead of checking the neighbours of each cell. |
 | The system gives the game's thread no processor time | Frames of 50 to 76 ms in which the thread ran for 3 to 14 ms, with four copies on one PC. | None built. Even pacing keeps about 100 ms in reserve at a look-ahead of 15 on this link, which covers these. |
 
@@ -462,15 +462,24 @@ The load request carries the frame and the checksum, and each machine loads its 
 
 A match cannot be resumed from the LAN lobby or a room after everyone has left it: `NET_LOADGAME` is read but nothing sends it, and a launch file refuses a save of a LAN match. A saved match can only be loaded while its players are still connected.
 
-**What a save costs.** Measured with two copies on one PC, the time the match stands still for one save:
+**What a save costs.** The match stands still for 17 to 23 ms in a large Yuri's Revenge match and for 28 to 39 ms in Mental Omega. In Beta 37.3 the same saves took about five times as long. Measured in Release on a Ryzen 5 5600X (2026-12-29), on `XMP22S8.MAP` with eight players:
 
-| Match | Saves | Pause |
+| Match | Before | After |
 |---|---|---|
-| Yuri's Revenge, The Alamo, two players, first 6000 frames, a save every 600 | 9 on each side | 27 to 40 ms |
-| Yuri's Revenge, `XMP22S8.MAP`, two players and six computer players, up to frame 37000, a save every 6000 | 6 on each side | 51 to 72 ms |
-| Mental Omega, the same map and players, up to frame 36800, a save every 6000 | 6 on each side | 114 to 182 ms |
+| Yuri's Revenge, two copies, saves at frames 900 to 3600 | 83 to 87 ms | 17 to 20 ms |
+| Mental Omega, two copies, saves at frames 900 to 4500 | 154 to 183 ms, one of 269 ms | 31 to 39 ms |
+| Yuri's Revenge, one copy, frames 20000 and 37000 | 87 to 92 ms | 17 to 23 ms |
+| Mental Omega, one copy, frame 20000 | 149 to 151 ms | 28 to 31 ms |
 
-The types and the map take most of it, so the pause depends on the rules and the map size more than on how far the match has come. At normal speed a game frame lasts 17 to 67 ms, so a save is a hitch of a few frames, once in ten minutes by default. The 37000 frames of the Yuri's Revenge match and the 36800 of the Mental Omega match stayed in sync, and the same match with and without saves gave the same checksums on the 92 frames both logged.
+The two network matches of a row ran beside each other, four copies on the PC. The Yuri's Revenge match with one copy ran beside a Mental Omega match; the Mental Omega times with one copy are from a match on its own. The `savetime` step of an [autotest script](AUTOTEST.md) measures one copy and lists the parts of a save.
+
+The types and the map take most of the time, so the pause depends on the rules and the map size more than on how far the match has come. In Mental Omega at frame 20000 the types take 17.5 ms, the map cells 9.6 ms and the rest 2 ms. A save is mostly small members written one at a time, so what each write costs decides the total: `Build_Save_File` therefore collects them in a block (`SaveStreamClass::Begin_Block`), and the pointers are numbered in a flat table (`PointerIDTable`).
+
+The content is unchanged. During development the old code and the new wrote the same frame one after the other at five frames of each game: the snapshots without clocks were equal byte for byte, and the full saves differed only where two saves by the old code differ, in the clocks. Beta 37.3 and this code load each other's saves.
+
+Two ways to shorten it further were left out. Writing the types ahead over several frames needs proof that no type changes during a match, for at most 17.5 ms. Setting the memory aside on another thread saved 2 to 3 ms.
+
+At normal speed a game frame lasts 17 to 67 ms, so a save is a hitch of one or two frames, once in ten minutes by default. In an earlier test the 37000 frames of the Yuri's Revenge match and the 36800 of the Mental Omega match stayed in sync, and the same match with and without saves gave the same checksums on the 92 frames both logged.
 
 ## Measurements
 

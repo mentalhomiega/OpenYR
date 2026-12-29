@@ -543,6 +543,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `reload` | Reads the rules, art and map overrides again, as the Reload rules command does. |
 | `rockerlink <TypeID>` | Logs, for each object of that type, the house and cell of the unit it is `DirectRocker`-linked to (or `-`) and whether its type is `Pushy`. |
 | `settilt <TypeID> <degrees> <thousandths>` | Tips each object of that type sideways by that angle with that rocking rate per frame, as a blast that rocked it past the limit would leave it. |
+| `savetime <count> [path]` | Builds a save that many times (1 to 100) on this frame without storing it as a saved game. It logs the time, size and checksum of each, and the time and size of each part of the last one. With a path, the content of each goes to `<path>.1`, `<path>.2` and so on; two saves of one frame still differ in the clocks they hold. |
 | `sidecounters` | Logs the text and colour each sidebar counter shows, as the last count left them. |
 | `statedump <path>` | Writes the game state a save would hold, and an index of its records, for comparing two runs. The player's view (the map view, the radar, the credit readout) and the scenario's elapsed timer are left out, since they differ between two runs of the same game. |
 | `superbar` | Logs whether the superweapon sidebar is on and shown, and the weapons it lists in order. |

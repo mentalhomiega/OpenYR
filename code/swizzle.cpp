@@ -16,11 +16,11 @@
 #include "dbgprint.h"
 #include "map.h"
 #include "msgbox.h"
+#include "pointerids.h"
 
 #include <algorithm>
 #include <stdio.h>
 #include <stdlib.h>
-#include <unordered_map>
 
 
 SwizzleManagerClass Swizzler;
@@ -49,12 +49,7 @@ static char const * Base_Name(char const * path)
 }
 
 
-namespace {
-
-std::unordered_map<void const *, SwizzleIDType> IDTable;
-SwizzleIDType NextID = 1;
-
-}	// namespace
+static PointerIDTable IDTable;
 
 
 /// <summary>
@@ -76,8 +71,7 @@ SwizzleManagerClass::SwizzleManagerClass(void)
 /// calls this before it writes the first record.</remarks>
 void SwizzleManagerClass::Begin_Save(void)
 {
-	IDTable.clear();
-	NextID = 1;
+	IDTable.Restart();
 }
 
 
@@ -102,14 +96,7 @@ SwizzleIDType SwizzleManagerClass::ID_Of(void const * pointer)
 		return(SCRATCH_CELL_ID);
 	}
 
-	auto found = IDTable.find(pointer);
-	if (found != IDTable.end()) {
-		return(found->second);
-	}
-
-	SwizzleIDType const id = NextID++;
-	IDTable.emplace(pointer, id);
-	return(id);
+	return(IDTable.ID_Of(pointer));
 }
 
 

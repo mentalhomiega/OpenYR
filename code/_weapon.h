@@ -41,9 +41,6 @@ struct WeaponDataStruct {
 	template<typename S>
 	void Serialize(S & stream)
 	{
-		stream.Serialize(Weapon);
-		stream.Serialize(FireFLH);
-		stream.Serialize(BarrelLength);
-		stream.Serialize(BarrelThickness);
+		stream.Serialize_Group(Weapon, FireFLH.X, FireFLH.Y, FireFLH.Z, BarrelLength, BarrelThickness);
 	}
 };

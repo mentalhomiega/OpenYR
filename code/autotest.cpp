@@ -11654,6 +11654,30 @@ static void Statedump_Step(StepType const & step)
 }
 
 
+// savetime <count> [path]: builds that many saves on this frame without storing them as saved games, and logs the time of each
+// and of the last one's parts. With a path the content of each goes to <path>.<number>.
+static void Savetime_Step(StepType const & step)
+{
+	int const count = std::clamp(std::atoi(step.Argument.c_str()), 1, 100);
+	std::vector<SaveSectionTime> sections;
+	for (int index = 0; index < count; index++) {
+		SaveFileClass file;
+		auto const start = std::chrono::steady_clock::now();
+		bool const built = Time_Save_File(file, sections);
+		std::chrono::duration<double, std::milli> const elapsed = std::chrono::steady_clock::now() - start;
+		DebugString("AUTOTEST savetime frame %d save %d: %.2f ms, %u bytes, crc %08X%s\n", Frame, index + 1, elapsed.count(), (unsigned)file.Content.size(),
+			CRC::Memory(file.Content.data(), (int)file.Content.size()), built ? "" : ", FAILED");
+		if (step.Words.size() > 3) {
+			std::ofstream out(step.Words[3] + "." + std::to_string(index + 1), std::ios::binary);
+			out.write((char const *)file.Content.data(), (std::streamsize)file.Content.size());
+		}
+	}
+	for (SaveSectionTime const & section : sections) {
+		DebugString("AUTOTEST savetime part %s: %.2f ms, %u bytes\n", section.Name, section.Milliseconds, section.Bytes);
+	}
+}
+
+
 // Logs the checksums of the rules and of each type list under the label, and with a reference, the lists
 // whose checksum differs from it. Returns the checksums, or none when they could not be made.
 static std::vector<std::pair<char const *, unsigned>> Log_Type_Checksums(char const * label, std::vector<std::pair<char const *, unsigned>> const * reference)
@@ -13043,6 +13067,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"superlabel", Superlabel_Step},
 		{"scriptzoom", Scriptzoom_Step},
 		{"cinematic", Cinematic_Step},
+		{"savetime", Savetime_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},
 		{"hashparts", Hashparts_Step},
