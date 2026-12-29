@@ -6871,6 +6871,27 @@ int HouseClass::Factory_Count(RTTIType rtti, bool naval) const
 
 
 /// <summary>
+/// Makes the countries that the map's houses name in Country= and that neither the rules nor the map's [Countries] list.
+/// Yuri's Revenge makes such a country as it creates the house (0x475540), with no settings of its own, and the owners
+/// of the map's triggers and teams name it. All are made before the houses, since a house is a type of its own here
+/// and the map's events and actions give a country by its number.
+/// </summary>
+/// <param name="ini">The INI database that lists the houses.</param>
+static void Make_Unlisted_Countries(CCINIClass const & ini)
+{
+	int const count = ini.Entry_Count("Houses");
+	for (int entry = 0; entry < count; entry++) {
+		std::string const name = ini.Get_String("Houses", ini.Get_Entry("Houses", entry));
+		std::string const country = name.empty() ? std::string() : ini.Get_String(name.c_str(), "Country");
+		if (!country.empty() && HouseTypeClass::From_Name(country.c_str()) == HOUSE_NONE) {
+			DebugString("[%s] Country=%s is in no list of countries; a country with no settings of its own is made.\n", name.c_str(), country.c_str());
+			HouseTypeClass::Find_Or_Make(country.c_str());
+		}
+	}
+}
+
+
+/// <summary>
 /// Finds the house type that a [Houses] entry plays as.
 /// A house section that names a Country= is a Yuri's Revenge house: the house is its own type,
 /// which starts from that country's settings. A section without one is a Tiberian Sun house,
@@ -6891,13 +6912,8 @@ static HouseTypeClass * House_Type_For_Entry(CCINIClass const & ini, char const 
 		return(type >= HOUSE_FIRST && type < HouseTypes.Count() ? HouseTypes[type] : NULL);
 	}
 
-	HouseTypeClass * parent = NULL;
-	HousesType parenthouse = HouseTypeClass::From_Name(country.c_str());
-	if (parenthouse != HOUSE_NONE) {
-		parent = HouseTypes[parenthouse];
-	} else {
-		DebugString("[%s] Country=%s names no country; the house plays as itself.\n", name.c_str(), country.c_str());
-	}
+	HousesType const parenthouse = HouseTypeClass::From_Name(country.c_str());
+	HouseTypeClass * const parent = parenthouse != HOUSE_NONE ? HouseTypes[parenthouse] : NULL;
 
 	// A house named like a country of the rules or the map is that country.
 	int known = HouseTypes.Count();
@@ -6922,6 +6938,8 @@ void HouseClass::Read_All(CCINIClass const & ini)
 {
 	HouseClass 	* p;				// Pointer to current player data.
 	HousesType index;
+
+	Make_Unlisted_Countries(ini);
 
 	int count = ini.Entry_Count("Houses");
 
