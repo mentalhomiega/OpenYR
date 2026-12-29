@@ -231,6 +231,9 @@ class UIHudClass
 		bool Is_Suspended(void) const;
 
 	private:
+		// Takes every document down, the debug console's too. The next Update puts back the wanted ones.
+		void Hide_All(void);
+
 		bool Changed = false;
 };
 
