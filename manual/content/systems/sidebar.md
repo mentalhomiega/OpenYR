@@ -226,7 +226,7 @@ Queuing plays no announcement, so a second click on a cameo that is already buil
 
 A right click never starts anything. Where it cancels, it removes a queued copy before touching the object in production, so one right click undoes one extra left click.
 
-With Shift held in the modern interface, a left click on a unit or infantry cameo queues [`ShiftQueueCount`](/keys/shiftqueuecount/) units at once, five by default, fewer when the factory's queue has fewer places left. A right click with Shift cancels every copy of that type the factory holds, queued and in production, in one step. When the object in production is building, the first Shift right click suspends it, as a plain right click does, and the next one cancels the copies.
+With Shift held in the modern interface, or in the classic one under Ares rules, a left click on a unit or infantry cameo queues [`ShiftQueueCount`](/keys/shiftqueuecount/) units at once, five by default, fewer when the factory's queue has fewer places left. A right click with Shift cancels every copy of that type the factory holds, queued and in production, in one step. When the object in production is building, the first Shift right click suspends it, as a plain right click does, and the next one cancels the copies.
 
 A right click on any cameo whose type is in production also leaves placement mode, even when the structure being placed belongs to another cameo.
 
