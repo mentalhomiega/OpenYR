@@ -3095,8 +3095,8 @@ fixed_controls:
   route_id: fixed-shift-queue
   kind: fixed
   title: Queue several units
-  description: Queues ShiftQueueCount units of the clicked sidebar cameo at once, in the modern interface
-    or under Ares rules. Buildings still queue one.
+  description: Queues ShiftQueueCount units of the clicked sidebar cameo at once in the modern interface.
+    Buildings still queue one.
   audience: player
   availability: *id001
   bindings:

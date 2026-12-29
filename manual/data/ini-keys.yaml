@@ -18747,7 +18747,7 @@ Deployer:
       kind: identifier
       source: object-type
     value_type: boolean
-    status: needs_review
+    status: generated
     _provenance:
       default_candidate: 'no'
       declared_in: InfantryTypeClass
