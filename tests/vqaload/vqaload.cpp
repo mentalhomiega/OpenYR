@@ -26,6 +26,9 @@
 long __cdecl Lock_Audio_Handler(void) { return(0); }
 long __cdecl Unlock_Audio_Handler(void) { return(0); }
 
+// A Debug build of the player logs through this.
+void __cdecl DebugString(char const *, ...) {}
+
 
 namespace
 {

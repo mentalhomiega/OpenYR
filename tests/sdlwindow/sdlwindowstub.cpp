@@ -32,3 +32,14 @@ bool AutoTest_Box_Answer(void)
 {
 	return(false);
 }
+
+
+bool AutoTest_Key_Held(int)
+{
+	return(false);
+}
+
+
+void AutoTest_Cursor_Position(int &, int &)
+{
+}

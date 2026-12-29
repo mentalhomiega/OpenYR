@@ -69,6 +69,7 @@
 #include "_keyboar.h"
 #include "_map.h"
 #include "_palette.h"
+#include "_rect.h"
 #include "replay.h"
 #include "spawner.h"
 #include "spawnpeers.h"
