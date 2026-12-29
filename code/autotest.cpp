@@ -11206,6 +11206,8 @@ struct PendingCapture
 	std::string ComparePath;
 	// How far between two game frames the shot is drawn (RenderBlend); 1 is the current frame.
 	double Blend = 1.0;
+	// Asked for before the view is drawn, so it holds the first picture presented of that draw. Otherwise it may hold the second.
+	bool First = false;
 };
 static std::deque<PendingCapture> PendingCaptures;
 
@@ -11473,13 +11475,20 @@ static void Windowdark_Step(StepType const & step)
 }
 
 
-// windowred <name> <x> <y> <w> <h>: logs one `AUTOTEST windowred` line with the mean red, green and blue of that window
+// windowred <name> <x> <y> <w> <h> [first]: logs one `AUTOTEST windowred` line with the mean red, green and blue of that window
 // rectangle and the number of its pixels whose red is 192 or more and exceeds both green and blue by 64 or more. The
 // view is not redrawn whole first, so the line shows what the player sees, stale parts of the cached map layer included.
+// With first it measures the first picture presented of the draw.
 static void Windowred_Step(StepType const & step)
 {
 	Rect const area(Number(step.Words, 3, 0), Number(step.Words, 4, 0), Number(step.Words, 5, 0), Number(step.Words, 6, 0));
-	PendingCaptures.push_back({true, area, step.Argument, "", 0, true});
+	PendingCapture capture{true, area, step.Argument, "", 0, true};
+	capture.First = step.Words.size() > 7 && step.Words[7] == "first";
+	PendingCaptures.push_back(capture);
+	if (capture.First) {
+		// The draws between game frames would present the view before the next loop turn asks for the capture.
+		AutoTest_Capture_Hold();
+	}
 }
 
 
@@ -13792,9 +13801,15 @@ bool AutoTest_Capture_Hold(void)
 		if (!capture.Red && !capture.AsIs) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
+		auto const ask = [&capture]() {
+			return(capture.Measure ? Backend_Request_Window_Measure(capture.Area, capture.Label.c_str(), capture.Red)
+				: Backend_Request_Window_Capture(capture.Path.c_str()));
+		};
+		bool asked = capture.First && ask();
 		Map.Render();
-		bool const asked = capture.Measure ? Backend_Request_Window_Measure(capture.Area, capture.Label.c_str(), capture.Red)
-			: Backend_Request_Window_Capture(capture.Path.c_str());
+		if (!capture.First) {
+			asked = ask();
+		}
 		if (!asked) {
 			DebugString("AUTOTEST %s %s FAILED no renderer\n", name, capture.Label.c_str());
 			PendingCaptures.pop_front();
