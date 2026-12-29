@@ -1,0 +1,15 @@
+; A computer house of a campaign goes on with its base plan when a structure finds no place. The map in campaign-blocked-node has two
+; computer houses whose yards stand in a wood with no room for a structure. A civilian house stands on the first planned cell of each.
+; Expected, Russians: "passes over NAPOWR node 0 after 3 failures", then NAHAND is started and placed at 89,89 without power.
+; Expected, Americans: the inserted GAPOWR and the planned GAPILE are passed over, then GAPOWR is placed at 66,60 and GAREFN at 68,66. With
+; that ground in the base the two passed-over structures find a place too. The aisummary at frame 9000 shows the structures of both.
+; Before the fix each house started its power plant again until the end (gamemd 0x443C60 does the same) and still owned 1 structure.
+; Run: scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/campaign-blocked-node.txt -Mods src-agent147/tests/autotest/campaign-blocked-node -Campaign -Map BLOCKNODE.MAP -Seconds 90 -Uncapped -Filter "BUILDTRACE frame|aisummary|Exception"
+ui briefing
+10 buildtrace 1
+10 reveal
+20 trigaction 3@Americans 0 0
+20 trigaction 3@Russians 8 0
+3000 aisummary
+9000 aisummary
+9001 quit
