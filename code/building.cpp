@@ -4003,7 +4003,11 @@ Coord BuildingClass::Door_Coord(Cell const & exitcell) const
 void BuildingClass::Drop_Unplaceable_Node(BaseNodeClass & node)
 {
 	BaseClass & base = House->Base;
-	node.SearchFailures++;
+	if (Session.Type == GAME_NORMAL) {
+		House->Count_Failed_Node(node);
+	} else {
+		node.SearchFailures++;
+	}
 	bool const hostless_upgrade = !BuildingTypes[node.Type]->PowersUpBuilding.empty() && House->Next_Buildable_Node() == &node;
 	bool const out_of_tries = Session.Type != GAME_NORMAL && Rule->AIPlacementSearchFailures > 0 && node.SearchFailures >= Rule->AIPlacementSearchFailures;
 	if (hostless_upgrade || out_of_tries) {
@@ -4012,6 +4016,28 @@ void BuildingClass::Drop_Unplaceable_Node(BaseNodeClass & node)
 				BuildingTypes[node.Type]->Name(), base.Nodes.ID(&node), node.SearchFailures);
 		}
 		base.Nodes.Delete_Index(base.Nodes.ID(&node));
+	}
+}
+
+
+/// <summary>
+/// Writes, for the buildtrace test step, what stands on the foundation of a structure that is blocked, with the cells of
+/// the house's construction yard and of the spot where a base without a center places a structure.
+/// </summary>
+static void Trace_Blocked_Placement(HouseClass const & house, BuildingTypeClass const & type, Cell const & cell)
+{
+	Cell const yard = house.ConYards.Count() > 0 ? house.ConYards[0]->PositionCoord.As_Cell() : CELL_NONE;
+	Cell const start = house.Starting_Cell_Or_Default();
+	DebugString("BUILDTRACE frame %d house %s cannot place %s at %d,%d (yard %d,%d start cell %d,%d)\n", Frame, house.Class->Name(), type.Name(),
+		cell.X, cell.Y, yard.X, yard.Y, start.X, start.Y);
+	for (Cell const * offset = type.Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		CellClass & spot = Map[cell + *offset];
+		ObjectClass const * object = spot.Cell_Occupier();
+		if (object != NULL || spot.Overlay != OVERLAY_NONE || spot.Land_Type() != LAND_CLEAR) {
+			HouseClass const * owner = object != NULL ? object->Owner_HouseClass() : NULL;
+			DebugString("BUILDTRACE   cell %d,%d land %d overlay %d holds %s of %s\n", spot.CellID.X, spot.CellID.Y, (int)spot.Land_Type(), (int)spot.Overlay,
+				object != NULL ? object->Class_Of()->Name() : "nothing", owner != NULL ? owner->Class->Name() : "nobody");
+		}
 	}
 }
 
@@ -4037,7 +4063,7 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 	**	building in preference to building another.
 	*/
 	BuildingClass * building = (BuildingClass *)base;
-	BaseNodeClass * node = House->Base.Next_Buildable(building->Class->HeapID);
+	BaseNodeClass * node = House->Node_For_Structure(building->Class->HeapID);
 	Coord placementcoord(0, 0, 0);
 	BuildingTypeClass * buildingtype = building->Class;
 
@@ -4095,7 +4121,11 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 	}
 
 	Cell cellnum = placementcoord.As_Cell();
-	switch (((BuildingTypeClass *)base->Class_Of())->Flush_For_Placement(cellnum, House)) {
+	int const blockage = buildingtype->Flush_For_Placement(cellnum, House);
+	if (HouseClass::TraceBuilding && blockage != 0) {
+		Trace_Blocked_Placement(*House, *buildingtype, cellnum);
+	}
+	switch (blockage) {
 
 		default:
 			return(0);
@@ -4117,6 +4147,9 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			if (base->Unlimbo(placementcoord)) {
 				if (node != NULL) {
 					node->Placed = true;
+					if (Session.Type == GAME_NORMAL) {
+						node->SearchFailures = 0;
+					}
 					if (building->Class->HeapID == House->BuildStructure) {
 						House->BuildStructure = STRUCT_NONE;
 					}
@@ -4168,6 +4201,7 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 						House->Base.Nodes[i].CellID = Cell(0, 0);
 					}
 				}
+				House->Count_Failed_Node(*node);
 				return(0);
 			}
 			House->Base.Nodes.Delete_Index(index);

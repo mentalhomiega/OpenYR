@@ -7,10 +7,11 @@ when_omitted:
   value: "0"
 ---
 
-The figure rates how dangerous an object of this type is to other houses. It is not the object's worth as a target: no part of [target scoring](/systems/target-selection/) reads it. Two systems use it:
+The figure rates how dangerous an object of this type is to other houses. It is not the object's worth as a target: no part of [target scoring](/systems/target-selection/) reads it. Three systems use it:
 
 - **The threat map.** An object adds its figure to [the threat map](/systems/base-attacked/#the-threat-map) for the region it stands in. The computer's missile strikes, its regrouping teams, and the pathfinder through [`ThreatAvoidanceCoefficient`](/keys/threatavoidancecoefficient/) read that map.
 - **Base defense.** When a computer house's base is attacked, the attacker's figure multiplied by [`ComputerBaseDefenseResponse`](/keys/computerbasedefenseresponse/) is the [defensive strength](/systems/base-attacked/#the-strength-budget) the house calls back. Each defender's own figure counts toward that total.
+- **A player's idle units.** They never pick an enemy building with a figure of `0` as a target by themselves, [even when it is armed](/systems/target-selection/#why-a-candidate-is-rejected). An order to attack it works as usual. The shipped rules give `0` to purely anti-air defenses.
 
 ```ini title="rules.ini"
 [MYTANK] ; example UnitType

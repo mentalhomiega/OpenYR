@@ -1052,6 +1052,8 @@ class HouseClass : public AbstractClass
 		static int Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, Cell const & cell, int tie_breaker, int context);
 		Cell Where_To_Place_Upgrade(BuildingTypeClass const * upgrade) const;
 		BaseNodeClass * Next_Buildable_Node(void);
+		BaseNodeClass * Node_For_Structure(StructType type);
+		void Count_Failed_Node(BaseNodeClass & node);
 		Cell Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*func)(HouseClass const &, Cell const &, int, int), int context);
 		void Calculate_Defense_Values(BuildingClass const * building, int value, int * values, Rect const & area) const;
 		DynamicVectorClass<BuildingTypeClass *> Get_Anti_Air_Defense_Buildings(DynamicVectorClass<BuildingTypeClass const *> & owned) const;
@@ -1301,6 +1303,9 @@ class HouseClass : public AbstractClass
 		void Silo_Redraw_Check(int oldtib, int oldcap);
 		int AI_Building(void);
 		bool Can_Replace_Node(int index) const;
+		bool Is_Passed_Over(BaseNodeClass const & node) const;
+		bool Has_Passed_Over(StructType type) const;
+		bool Is_Better_Node(BaseNodeClass const & node, BaseNodeClass const * best) const;
 		int AI_Unit(void);
 		bool Lacks_Shipyard_For(UnitTypeClass const & type) const;
 		int AI_Infantry(void);

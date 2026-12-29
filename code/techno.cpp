@@ -2983,12 +2983,12 @@ bool TechnoClass::Passes_After_Disguise_Roll(ThreatType method, TechnoClass cons
 	**	if the building is not aggressive. That is, unless it is part of a team. A team
 	**	is allowed to pick any target it so chooses.
 	*/
-	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one. AttackMove.Aggressive (Phobos) lifts
-	// the rule during an attack-move.
+	// An armed building that poses no threat (ThreatPosed=0, nobody inside) counts as unarmed (0x6F85D3-0x6F85EE).
+	// AttackMove.Aggressive (Phobos) lifts the rule during an attack-move.
 	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) &&
 			House->Is_Human_Player() && !object->Considered_Vehicle() &&
 			otype == RTTI_BUILDING &&
-			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0) && !Is_Attack_Move_Aggressive()) {
+			(object->PrimaryWeapon == NULL || object->Risk() == 0) && !Is_Attack_Move_Aggressive()) {
 
 		if (!engineer) {
 			return(false);

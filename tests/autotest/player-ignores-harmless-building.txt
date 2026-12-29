@@ -1,0 +1,14 @@
+; A player's idle tank leaves an enemy building with ThreatPosed=0 alone even when the building is armed, as gamemd does (0x6F85D3-0x6F85EE).
+; NASAM, the Patriot, is armed and has ThreatPosed=0 in the stock rules; NALASR has ThreatPosed=30. An HTNK of the player stands on Guard at 60,84.
+; Expected: at frame 300 the tank has no target ("target none") and the NASAM, 3 cells away, keeps its strength; at frame 340 it aims at the
+; NALASR placed at frame 310. Before the fix the tank shot the NASAM at once.
+; Run: scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/player-ignores-harmless-building.txt -Mods src-agent147/tests/autotest/gap-shroud -Campaign -Map GAPSHROUD.MAP -Seconds 90 -Uncapped -Filter "AUTOTEST"
+ui briefing
+20 reveal
+30 houseunit NASAM@Americans 63 84
+100 spawns HTNK
+300 spawns HTNK
+300 spawns NASAM
+310 houseunit NALASR@Americans 57 84
+340 spawns HTNK
+341 quit

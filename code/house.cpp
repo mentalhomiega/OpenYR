@@ -5604,15 +5604,76 @@ bool HouseClass::Can_Replace_Node(int index) const
 }
 
 
+/// Tells whether a campaign house goes on with its plan without this node, whose structure found no place
+/// AIPlacementSearchFailures times. gamemd (0x443C60) tries such a node for ever and builds nothing after it. Outside the
+/// campaign the node leaves the plan instead (BuildingClass::Drop_Unplaceable_Node).
+bool HouseClass::Is_Passed_Over(BaseNodeClass const & node) const
+{
+	return(Session.Type == GAME_NORMAL && Rule->AIPlacementSearchFailures > 0 && node.SearchFailures >= Rule->AIPlacementSearchFailures);
+}
+
+
+/// Tells whether the plan holds a node of this type that the house passes over.
+bool HouseClass::Has_Passed_Over(StructType type) const
+{
+	for (int i = 0; i < Base.Nodes.Count(); i++) {
+		if (Base.Nodes[i].Type == type && Is_Passed_Over(Base.Nodes[i]) && !Base.Is_Built(i)) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// Tells whether the house builds this node before the best one found so far, which stands earlier in its plan.
+bool HouseClass::Is_Better_Node(BaseNodeClass const & node, BaseNodeClass const * best) const
+{
+	return(best == NULL || Is_Passed_Over(*best) && node.SearchFailures < best->SearchFailures);
+}
+
+
+/// Returns the node that a finished structure of this type is meant for, or NULL when the plan has no open node for it.
+BaseNodeClass * HouseClass::Node_For_Structure(StructType type)
+{
+	BaseNodeClass * found = NULL;
+	for (int i = 0; i < Base.Nodes.Count(); i++) {
+		if (Base.Nodes[i].Type == type && !Base.Is_Built(i) && Is_Better_Node(Base.Nodes[i], found)) {
+			found = &Base.Nodes[i];
+		}
+	}
+	return(found);
+}
+
+
+/// Counts a campaign node whose structure found no place. gamemd leaves the center of the base unset when a campaign yard
+/// deploys, and its search then names the same cell every time. The second failure of a node, by when that cell has been
+/// tried too, makes the yard the center, as the trigger action Base Building does, and the next try searches the whole base.
+void HouseClass::Count_Failed_Node(BaseNodeClass & node)
+{
+	if (Session.Type != GAME_NORMAL || Rule->AIPlacementSearchFailures <= 0) {
+		return;
+	}
+	node.SearchFailures++;
+	if (node.SearchFailures > 1 && Base.PlacementCenter == Cell(0, 0) && ConYards.Count() > 0) {
+		Base.PlacementCenter = ConYards[0]->PositionCoord.As_Cell();
+	}
+	if (TraceBuilding && node.SearchFailures == Rule->AIPlacementSearchFailures) {
+		DebugString("BUILDTRACE frame %d house %s passes over %s node %d after %d failures\n", Frame, Class->Name(),
+			BuildingTypes[node.Type]->Name(), Base.Nodes.ID(&node), node.SearchFailures);
+	}
+}
+
+
 /// Returns the first base node whose structure is not standing and may be placed now, or NULL.
 /// A node whose structure stands is marked as having held one, so that a later loss is held back.
+/// A node the house passes over comes after every other node, the one with the fewest failures first.
 BaseNodeClass * HouseClass::Next_Buildable_Node(void)
 {
 	BaseNodeClass * found = NULL;
 	for (int i = 0; i < Base.Nodes.Count(); i++) {
 		if (Base.Is_Built(i)) {
 			Base.Nodes[i].Placed = true;
-		} else if (found == NULL && Can_Replace_Node(i)) {
+		} else if (Can_Replace_Node(i) && Is_Better_Node(Base.Nodes[i], found)) {
 			found = &Base.Nodes[i];
 		}
 	}
@@ -5799,9 +5860,10 @@ int HouseClass::AI_Building(void)
 		}
 
 		/*
-		 * Build our chosen power structure before building whatever else we're trying to build.
+		 * Build our chosen power structure before building whatever else we're trying to build. While one that found
+		 * no place is passed over, another would find none either, and the plan goes on without the power.
 		 */
-		if (choice != NULL) {
+		if (choice != NULL && !Has_Passed_Over(choice->HeapID)) {
 			int id = Base.Nodes.ID(node);
 			Base.Nodes.Insert_After(id - 1, BaseNodeClass(choice->HeapID, Cell(0, 0)));
 			return(1);

@@ -210,7 +210,7 @@ A computer house picks its next structure when all of these hold:
 - it has no structure already pending;
 - it owns a structure that [`BuildConst`](/keys/buildconst/) lists.
 
-It takes the first node that does not count as built and may be placed now, as [Rebuilding](#rebuilding) describes. A node counts as built when any of these holds:
+It takes the first node that does not count as built and may be placed now, as [Rebuilding](#rebuilding) describes. In a campaign game, a node that has [failed too often](#clearing-the-site) comes after all the others. A node counts as built when any of these holds:
 
 - a structure of the node's type, owned by this house, has its foundation corner on the node's cell;
 - the house's structure on that cell already carries the node's type as an upgrade. Each node that names the same upgrade at that cell needs its own copy;
@@ -246,11 +246,12 @@ The search starts from the edge of the reserved area: cells with at least one, b
 
 A naval structure skips this search. The house looks for open water near its base center that fits the foundation of the first [`Shipyard`](/keys/shipyard/) type it may own, grown by one cell on every side. The site is dropped when it lies farther than [`AINavalYardAdjacency`](/keys/ainavalyardadjacency/) cells from the house's first construction yard. A house that finds no site abandons the structure and plans no further naval structures.
 
-The base center is a cell set by one of three events:
+The base center is a cell set by one of four events:
 
 - outside a campaign game, a computer house's MCV deploys or the match places its starting construction yard, which sets it to that yard's cell;
 - a house passes to the computer, which sets it to the cell of a construction yard it owns;
-- the [Auto Base Building](/mapping/actions/taction-base-building/) trigger action turns base building on, which sets it to the house's first construction yard.
+- the [Auto Base Building](/mapping/actions/taction-base-building/) trigger action turns base building on, which sets it to the house's first construction yard;
+- in a campaign game, a node of a house with no base center [fails a second time](#clearing-the-site), which sets it to the house's first construction yard.
 
 A house with no base center skips the search and all of its tests. Its structure goes to its starting cell. A [Center Base Cell Set](/mapping/actions/taction-center-base-cell-set/) waypoint is the starting cell while that action's cell stays set. Otherwise the starting cell is the house's start position, if it has one, until a structure is created, destroyed or changes hands. From then on it is the average of the house's structures, snapped to a nearby cell and weighted toward expensive ones, or unset when none remain. A structure the house has just taken over counts only from the next such event. An unset starting cell puts the structure on cell `0,0`. The defense quadrants and the wall height reference are measured from cell `0,0` in every case. A campaign plan with `0,0` cells or `-1` placeholders therefore needs the Auto Base Building action.
 
@@ -284,7 +285,9 @@ The structure is abandoned when the search finds no cell, when placement fails, 
 
 Abandoning a structure refunds its cost and deletes it. A wall or gate node is then deleted. For any other type, every node claiming the failed cell loses its cell, so the next attempt searches again.
 
-When the search finds no cell, the structure is abandoned and its node counts one failed search. An upgrade with no structure to go on is abandoned the same way, and its node is deleted when it is the node the house would build next. In a skirmish or multiplayer game, any other node is deleted once its failed searches reach [`AIPlacementSearchFailures`](/keys/aiplacementsearchfailures/), and the house goes on with the rest of its plan. A campaign game keeps the node.
+When the search finds no cell, the structure is abandoned and its node counts one failed search. An upgrade with no structure to go on is abandoned the same way, and its node is deleted when it is the node the house would build next. In a skirmish or multiplayer game, any other node is deleted once its failed searches reach [`AIPlacementSearchFailures`](/keys/aiplacementsearchfailures/), and the house goes on with the rest of its plan.
+
+A campaign game keeps the node. There a structure abandoned for a failed cell counts as a failed search too, and a node whose failures reach `AIPlacementSearchFailures` is passed over: the house builds the rest of its plan first, then tries the passed-over nodes again, the one with the fewest failures first. A structure that is placed at last clears its node's count. On the second failure of a node, a house with no base center takes its first construction yard's cell as the center, so its next tries [search the base](#the-placement-search) instead of naming the starting cell again. While a power plant is passed over, the house inserts no other of its type and goes on without the power. With `AIPlacementSearchFailures=0` the house tries the first such node for ever and builds nothing after it, as in Yuri's Revenge.
 
 After a `WallTower` is placed, the next node after it whose type is [`IsBaseDefense=yes`](/keys/isbasedefense/) moves onto the tower's cell.
 
