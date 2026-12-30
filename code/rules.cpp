@@ -357,6 +357,7 @@ RulesClass::RulesClass(void) :
 	CrateTime(10),
 	TimerWarning(2),
 	TiberiumTransmogrify(0),
+	IsTiberiumSpreadFix(false),
 	IsTiberiumDamageEnabled(false),
 	IsTiberiumHealEnabled(false),
 	NukeTime(14),
@@ -2583,6 +2584,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		AttackingAircraftSightRange = ini.Get_Int(GENERAL, "AttackingAircraftSightRange", AttackingAircraftSightRange);
 		LeptonsPerSightIncrease = ini.Get_Int(GENERAL, "LeptonsPerSightIncrease", LeptonsPerSightIncrease);
 		TiberiumTransmogrify = ini.Get_Int(GENERAL, "TiberiumTransmogrify", TiberiumTransmogrify);
+		IsTiberiumSpreadFix = ini.Get_Bool(GENERAL, "TiberiumSpreadFix", IsTiberiumSpreadFix);
 		IsTiberiumDamageEnabled = ini.Get_Bool(GENERAL, "TiberiumDamageEnabled", IsTiberiumDamageEnabled);
 		IsTiberiumHealEnabled = ini.Get_Bool(GENERAL, "TiberiumHealEnabled", IsTiberiumHealEnabled);
 		LightningFrequency = int(ini.Get_Float(GENERAL, "IonLightningFrequency", LightningFrequency / 10) * 10);
@@ -4417,6 +4419,9 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CrateTime);
 	stream.Serialize(TimerWarning);
 	stream.Serialize(TiberiumTransmogrify);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(IsTiberiumSpreadFix);
+	}
 	stream.Serialize(IsTiberiumDamageEnabled);
 	stream.Serialize(IsTiberiumHealEnabled);
 	stream.Serialize(NukeTime);

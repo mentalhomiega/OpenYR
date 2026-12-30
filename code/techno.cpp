@@ -6810,9 +6810,7 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		Coord start = fire_coord;
 		Coord end = Railgun_Beam_Damage(start, target, (WeaponTypeClass *)weapon);
 		ParticleSystemClass * beam = new ParticleSystemClass(weapon->AttachedParticleSystem, start, NULL, this, end);
-		if (AutoTest_Active()) {
-			DebugString("AUTOTEST railgun %s fires %s at frame %d, detached %d\n", TClass->Name(), weapon->Name(), Frame, (int)weapon->IsDetachedRailgun);
-		}
+		AUTOTEST_LOG("railgun %s fires %s at frame %d, detached %d\n", TClass->Name(), weapon->Name(), Frame, (int)weapon->IsDetachedRailgun);
 		// A detached beam is not remembered, so it does not hold up the next shot.
 		if (weapon->IsRailgun) {
 			Set_Ref(this, ParticleSystems[ATTACHED_PARTICLE_RAILGUN], beam);

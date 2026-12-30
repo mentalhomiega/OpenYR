@@ -2470,6 +2470,7 @@ body[data-model="cncnetlobby"] #back { width: var(--btn-pair-w); height: var(--b
    after the list's frame, the row's edge and its padding. Length and Result are tracked capitals. */
 body.dlg-replays #reveal { width: 720dp; }
 body.dlg-replays #heads { padding: 0 5dp 0 12dp; }
+body.dlg-replays .date { width: 118dp; }
 body.dlg-replays .length { width: 72dp; }
 body.dlg-replays .result { width: 72dp; }
 

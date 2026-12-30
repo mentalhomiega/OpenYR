@@ -57,6 +57,13 @@
 #endif
 
 void Install_Exception_Handler(void);
+
+// The command line switch of the copy of the game that writes a minidump.
+#define EXCEPTION_DUMP_WRITER_SWITCH " -DUMPWRITER="
+
+// A stalled or crashed game starts a second copy of itself to write its minidump. In that copy this writes the file and ends the
+// process; in any other it returns at once.
+void Exception_Run_Dump_Writer(void);
 void Exception_Register_Log_File(char const * path);
 bool Describe_Code_Address(void const * address, char * buffer, unsigned size);
 

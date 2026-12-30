@@ -685,15 +685,22 @@ void AnimTypeClass::Post_Load(void)
 
 	Fetch_Voxel_Image();
 
+	// The same files in the same order as for a new game: the file read with the type, then the one of the theater.
 	if (!IsDemandLoad) {
-		Fetch_Normal_Image();
 		if (IsTheater) {
 			char fullname[_MAX_FNAME+_MAX_EXT];	// Fully constructed iconset name.
 			_makepath(fullname, NULL, NULL, Name(), TheaterClass::As_Reference(Scen->Theater).Suffix);
 			ImageData = MFCD::Retrieve(fullname);
-		} else if (IsNewTheater) {
-			Load_Image(Scen->Theater);
-			Set_Middle_Frame();
+			if (ImageData == NULL) {
+				_makepath(fullname, NULL, NULL, Name(), ".SHP");
+				ImageData = MFCD::Retrieve(fullname);
+			}
+		} else {
+			Load_Image(THEATER_NONE);
+			if (IsNewTheater) {
+				Load_Image(Scen->Theater);
+				Set_Middle_Frame();
+			}
 		}
 	}
 }

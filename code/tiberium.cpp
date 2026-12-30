@@ -12,6 +12,7 @@
 #include "tiberium.h"
 
 #include "_map.h"
+#include "_rules.h"
 #include "animtype.h"
 #include "astar.h"
 #include "ccini.h"
@@ -22,6 +23,7 @@
 #include "incdec.h"
 #include "overtype.h"
 #include "priority.h"
+#include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
 #include "sun.h"
@@ -398,11 +400,11 @@ void TiberiumClass::Spread_AI(void)
 			int possible_spreads = 0;
 
 			/*
-			 * A cell that has since lost its tiberium seeds nothing, and re-enqueuing it at
-			 * score zero would bring it back ahead of every other entry on every later pass.
-			 * Drop it instead, without charging it against this pass.
+			 * A cell that has since lost its tiberium seeds nothing. As in gamemd (0x722440) it uses up
+			 * one spread of the pass and goes back to the head of the queue, so harvested cells slow the
+			 * spread of a field down. TiberiumSpreadFix=yes drops it instead, at no cost to the pass.
 			 */
-			if (!cellptr->Can_Tiberium_Spread()) {
+			if (Rule->IsTiberiumSpreadFix && !cellptr->Can_Tiberium_Spread()) {
 				SpreadState[Map_Cell_Index(cellptr->CellID)] = false;
 
 				if (index < count) {

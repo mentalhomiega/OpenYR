@@ -108,6 +108,7 @@
 #include "anim.h"
 #include "animtype.h"
 #include "building.h"
+#include "bullet.h"
 #include "linetrail.h"
 #include "builtype.h"
 #include "cell.h"
@@ -1505,9 +1506,7 @@ bool ObjectClass::Unlimbo(Coord const & coord, Dir256 )
 
 					// An object of a UseLineTrail=yes type starts its line here, in the rules' override color when that is set (ObjectClass::Unlimbo, 0x5F3B90).
 					if (objclass != NULL && objclass->IsUseLineTrail && LineTrailer == NULL) {
-						LineTrailer = new LineTrailClass(this);
-						LineTrailer->Set_Color(Rule->LineTrailColorOverride != RGBClass(0, 0, 0) ? Rule->LineTrailColorOverride : objclass->LineTrailColor);
-						LineTrailer->Set_Decrement(objclass->LineTrailColorDecrement);
+						Start_Line_Trail();
 					}
 				}
 				return(true);
@@ -1517,6 +1516,38 @@ bool ObjectClass::Unlimbo(Coord const & coord, Dir256 )
 		}
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Gives this object the fading line of its UseLineTrail=yes type.
+/// </summary>
+void ObjectClass::Start_Line_Trail(void)
+{
+	ObjectTypeClass const * objclass = Class_Of();
+	LineTrailer = new LineTrailClass(this);
+	LineTrailer->Set_Color(Rule->LineTrailColorOverride != RGBClass(0, 0, 0) ? Rule->LineTrailColorOverride : objclass->LineTrailColor);
+	LineTrailer->Set_Decrement(objclass->LineTrailColorDecrement);
+}
+
+
+/// <summary>
+/// Starts the lines of the units and projectiles on the map again. Call once a load has resolved the type pointers;
+/// a save holds no lines, and gamemd leaves these objects without one (ObjectClass::Load, 0x5F5EED).
+/// </summary>
+void ObjectClass::Restore_Line_Trails(void)
+{
+	auto const restore = [](ObjectClass * object) {
+		if (!object->IsInLimbo && object->LineTrailer == NULL && object->Class_Of()->IsUseLineTrail) {
+			object->Start_Line_Trail();
+		}
+	};
+	for (int index = 0; index < Technos.Count(); index++) {
+		restore(Technos[index]);
+	}
+	for (int index = 0; index < Bullets.Count(); index++) {
+		restore(Bullets[index]);
+	}
 }
 
 

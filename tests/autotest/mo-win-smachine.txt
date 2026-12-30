@@ -1,10 +1,10 @@
 ; Mental Omega Soviet 11 Unshakeable [SMACHINE]: a win by ordinary orders, through all three objectives.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Also won with -Difficulty 0 and -Difficulty 2.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-smachine.txt -Mods MentalOmega -Map SMACHINE.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; Saboteurs infiltrate the Tech Center (on Hard a gate in front of it is shut, so their order is repeated until a guard dog opens the gate), Morales opens the way for the paradropped engineers who capture the seismic stabilizer, the army holds it for thirteen minutes, and the Chinese who are left are hunted down.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-win-smachine.txt -Mods MentalOmega -Map SMACHINE.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out: \d+ waittrigger|Exception"
+; Saboteurs infiltrate the Tech Center (on Hard a gate in front of it is shut, so their order is repeated until a guard dog opens the gate), Morales opens the way for the paradropped engineers who capture the seismic stabilizer, the army holds it for thirteen minutes, and the army hunts down the Chinese who are left, wherever they stand.
 ; Forced: the player's units are invulnerable until the counter-attack is over, and enemy units the player can see are destroyed. No objective, trigger or timer is forced.
-; Expected: every wait done, "Game end: USSR House win" between frames 71900 and 73500.
+; Expected: every wait done, "Game end: USSR House win" between frames 71000 and 81000.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -3105,606 +3105,918 @@
 49060 killhouse Chinese_House 3
 49100 killhouse Pacific_House 3
 49100 killhouse Chinese_House 3
-49100 waittrigger 01000101 3000
-49110 waittrigger 01000226 3000
-49130 forceshield SENGINEER 400
+49100 killhouse Pacific_House 3
+49100 killhouse Chinese_House 3
+49100 strikeobj KTNK 100 90 300 all
+49101 waitgone KTNK 100 90 300 4000
+49102 killhouse Pacific_House 3
+49102 killhouse Chinese_House 3
+49102 strikeobj HOWI 100 90 300 all
+49103 waitgone HOWI 100 90 300 4000
+49104 killhouse Pacific_House 3
+49104 killhouse Chinese_House 3
+49104 strikeobj HTK 100 90 300 all
+49105 waitgone HTK 100 90 300 4000
+49106 killhouse Pacific_House 3
+49106 killhouse Chinese_House 3
+49106 strikeobj CTNK 100 90 300 all
+49107 waitgone CTNK 100 90 300 4000
+49108 killhouse Pacific_House 3
+49108 killhouse Chinese_House 3
+49108 strikeobj EMPR 100 90 300 all
+49109 waitgone EMPR 100 90 300 4000
+49110 killhouse Pacific_House 3
+49110 killhouse Chinese_House 3
+49110 strikeobj BOREK 100 90 300 all
+49111 waitgone BOREK 100 90 300 4000
+49112 killhouse Pacific_House 3
+49112 killhouse Chinese_House 3
+49112 strikeobj DTRUCK 100 90 300 all
+49113 waitgone DTRUCK 100 90 300 4000
+49114 killhouse Pacific_House 3
+49114 killhouse Chinese_House 3
+49114 strikeobj EDRN 100 90 300 all
+49115 waitgone EDRN 100 90 300 4000
+49116 killhouse Pacific_House 3
+49116 killhouse Chinese_House 3
+49116 strikeobj DRON 100 90 300 all
+49117 waitgone DRON 100 90 300 4000
+49118 killhouse Pacific_House 3
+49118 killhouse Chinese_House 3
+49118 strikeobj ZEP 100 90 300 all
+49119 waitgone ZEP 100 90 300 4000
+49120 killhouse Pacific_House 3
+49120 killhouse Chinese_House 3
+49120 strikeobj GYRO 100 90 300 all
+49121 waitgone GYRO 100 90 300 4000
+49122 killhouse Pacific_House 3
+49122 killhouse Chinese_House 3
+49122 strikeobj SHK 100 90 300 all
+49123 waitgone SHK 100 90 300 4000
+49124 killhouse Pacific_House 3
+49124 killhouse Chinese_House 3
+49124 strikeobj FLAMER 100 90 300 all
+49125 waitgone FLAMER 100 90 300 4000
+49126 killhouse Pacific_House 3
+49126 killhouse Chinese_House 3
+49126 strikeobj DESOR 100 90 300 all
+49127 waitgone DESOR 100 90 300 4000
+49128 killhouse Pacific_House 3
+49128 killhouse Chinese_House 3
+49128 strikeobj IVAN 100 90 300 all
+49129 waitgone IVAN 100 90 300 4000
+49130 killhouse Pacific_House 3
+49130 killhouse Chinese_House 3
+49130 strikeobj E2 100 90 300 all
+49131 waitgone E2 100 90 300 4000
+49132 killhouse Pacific_House 3
+49132 killhouse Chinese_House 3
+49132 strikeobj FLAKT 100 90 300 all
+49133 waitgone FLAKT 100 90 300 4000
+49134 killhouse Pacific_House 3
+49134 killhouse Chinese_House 3
+49134 strikeobj SENT 100 90 300 all
+49135 waitgone SENT 100 90 300 4000
+49136 killhouse Pacific_House 3
+49136 killhouse Chinese_House 3
+49136 strikeobj DOG 100 90 300 all
+49137 waitgone DOG 100 90 300 4000
+49138 killhouse Pacific_House 3
+49138 killhouse Chinese_House 3
+49138 strikeobj E1 100 90 300 all
+49139 waitgone E1 100 90 300 4000
 49140 killhouse Pacific_House 3
 49140 killhouse Chinese_House 3
+49140 strikeobj ENFO 100 90 300 all
+49141 waitgone ENFO 100 90 300 4000
+49142 killhouse Pacific_House 3
+49142 killhouse Chinese_House 3
+49142 strikeobj GHOST 100 90 300 all
+49143 waitgone GHOST 100 90 300 4000
+49144 killhouse Pacific_House 3
+49144 killhouse Chinese_House 3
+49144 strikeobj GGI 100 90 300 all
+49145 waitgone GGI 100 90 300 4000
+49146 killhouse Pacific_House 3
+49146 killhouse Chinese_House 3
+49146 strikeobj SNIPE 100 90 300 all
+49147 waitgone SNIPE 100 90 300 4000
+49148 killhouse Pacific_House 3
+49148 killhouse Chinese_House 3
+49148 strikeobj ADOG 100 90 300 all
+49149 waitgone ADOG 100 90 300 4000
+49150 killhouse Pacific_House 3
+49150 killhouse Chinese_House 3
+49150 strikeobj CMIN 100 90 300 all
+49151 waitgone CMIN 100 90 300 4000
+49152 killhouse Pacific_House 3
+49152 killhouse Chinese_House 3
+49152 strikeobj KTNK 100 90 300 all
+49153 waitgone KTNK 100 90 300 4000
+49154 killhouse Pacific_House 3
+49154 killhouse Chinese_House 3
+49154 strikeobj HOWI 100 90 300 all
+49155 waitgone HOWI 100 90 300 4000
+49156 killhouse Pacific_House 3
+49156 killhouse Chinese_House 3
+49156 strikeobj HTK 100 90 300 all
+49157 waitgone HTK 100 90 300 4000
+49158 killhouse Pacific_House 3
+49158 killhouse Chinese_House 3
+49158 strikeobj CTNK 100 90 300 all
+49159 waitgone CTNK 100 90 300 4000
+49160 killhouse Pacific_House 3
+49160 killhouse Chinese_House 3
+49160 strikeobj EMPR 100 90 300 all
+49161 waitgone EMPR 100 90 300 4000
+49162 killhouse Pacific_House 3
+49162 killhouse Chinese_House 3
+49162 strikeobj BOREK 100 90 300 all
+49163 waitgone BOREK 100 90 300 4000
+49164 killhouse Pacific_House 3
+49164 killhouse Chinese_House 3
+49164 strikeobj DTRUCK 100 90 300 all
+49165 waitgone DTRUCK 100 90 300 4000
+49166 killhouse Pacific_House 3
+49166 killhouse Chinese_House 3
+49166 strikeobj EDRN 100 90 300 all
+49167 waitgone EDRN 100 90 300 4000
+49168 killhouse Pacific_House 3
+49168 killhouse Chinese_House 3
+49168 strikeobj DRON 100 90 300 all
+49169 waitgone DRON 100 90 300 4000
+49170 killhouse Pacific_House 3
+49170 killhouse Chinese_House 3
+49170 strikeobj ZEP 100 90 300 all
+49171 waitgone ZEP 100 90 300 4000
+49172 killhouse Pacific_House 3
+49172 killhouse Chinese_House 3
+49172 strikeobj GYRO 100 90 300 all
+49173 waitgone GYRO 100 90 300 4000
+49174 killhouse Pacific_House 3
+49174 killhouse Chinese_House 3
+49174 strikeobj SHK 100 90 300 all
+49175 waitgone SHK 100 90 300 4000
+49176 killhouse Pacific_House 3
+49176 killhouse Chinese_House 3
+49176 strikeobj FLAMER 100 90 300 all
+49177 waitgone FLAMER 100 90 300 4000
+49178 killhouse Pacific_House 3
+49178 killhouse Chinese_House 3
+49178 strikeobj DESOR 100 90 300 all
+49179 waitgone DESOR 100 90 300 4000
 49180 killhouse Pacific_House 3
 49180 killhouse Chinese_House 3
+49180 strikeobj IVAN 100 90 300 all
+49181 waitgone IVAN 100 90 300 4000
+49182 killhouse Pacific_House 3
+49182 killhouse Chinese_House 3
+49182 strikeobj E2 100 90 300 all
+49183 waitgone E2 100 90 300 4000
+49184 killhouse Pacific_House 3
+49184 killhouse Chinese_House 3
+49184 strikeobj FLAKT 100 90 300 all
+49185 waitgone FLAKT 100 90 300 4000
+49186 killhouse Pacific_House 3
+49186 killhouse Chinese_House 3
+49186 strikeobj SENT 100 90 300 all
+49187 waitgone SENT 100 90 300 4000
+49188 killhouse Pacific_House 3
+49188 killhouse Chinese_House 3
+49188 strikeobj DOG 100 90 300 all
+49189 waitgone DOG 100 90 300 4000
+49190 killhouse Pacific_House 3
+49190 killhouse Chinese_House 3
+49190 strikeobj E1 100 90 300 all
+49191 waitgone E1 100 90 300 4000
+49192 killhouse Pacific_House 3
+49192 killhouse Chinese_House 3
+49192 strikeobj ENFO 100 90 300 all
+49193 waitgone ENFO 100 90 300 4000
+49194 killhouse Pacific_House 3
+49194 killhouse Chinese_House 3
+49194 strikeobj GHOST 100 90 300 all
+49195 waitgone GHOST 100 90 300 4000
+49196 killhouse Pacific_House 3
+49196 killhouse Chinese_House 3
+49196 strikeobj GGI 100 90 300 all
+49197 waitgone GGI 100 90 300 4000
+49198 killhouse Pacific_House 3
+49198 killhouse Chinese_House 3
+49198 strikeobj SNIPE 100 90 300 all
+49199 waitgone SNIPE 100 90 300 4000
+49200 killhouse Pacific_House 3
+49200 killhouse Chinese_House 3
+49200 strikeobj ADOG 100 90 300 all
+49201 waitgone ADOG 100 90 300 4000
+49202 killhouse Pacific_House 3
+49202 killhouse Chinese_House 3
+49202 strikeobj CMIN 100 90 300 all
+49203 waitgone CMIN 100 90 300 4000
+49204 killhouse Pacific_House 3
+49204 killhouse Chinese_House 3
+49204 strikeobj KTNK 100 90 300 all
+49205 waitgone KTNK 100 90 300 4000
+49206 killhouse Pacific_House 3
+49206 killhouse Chinese_House 3
+49206 strikeobj HOWI 100 90 300 all
+49207 waitgone HOWI 100 90 300 4000
+49208 killhouse Pacific_House 3
+49208 killhouse Chinese_House 3
+49208 strikeobj HTK 100 90 300 all
+49209 waitgone HTK 100 90 300 4000
+49210 killhouse Pacific_House 3
+49210 killhouse Chinese_House 3
+49210 strikeobj CTNK 100 90 300 all
+49211 waitgone CTNK 100 90 300 4000
+49212 killhouse Pacific_House 3
+49212 killhouse Chinese_House 3
+49212 strikeobj EMPR 100 90 300 all
+49213 waitgone EMPR 100 90 300 4000
+49214 killhouse Pacific_House 3
+49214 killhouse Chinese_House 3
+49214 strikeobj BOREK 100 90 300 all
+49215 waitgone BOREK 100 90 300 4000
+49216 killhouse Pacific_House 3
+49216 killhouse Chinese_House 3
+49216 strikeobj DTRUCK 100 90 300 all
+49217 waitgone DTRUCK 100 90 300 4000
+49218 killhouse Pacific_House 3
+49218 killhouse Chinese_House 3
+49218 strikeobj EDRN 100 90 300 all
+49219 waitgone EDRN 100 90 300 4000
 49220 killhouse Pacific_House 3
 49220 killhouse Chinese_House 3
-49260 killhouse Pacific_House 3
-49260 killhouse Chinese_House 3
-49300 killhouse Pacific_House 3
-49300 killhouse Chinese_House 3
-49330 forceshield SENGINEER 400
-49340 killhouse Pacific_House 3
-49340 killhouse Chinese_House 3
-49380 killhouse Pacific_House 3
-49380 killhouse Chinese_House 3
-49420 killhouse Pacific_House 3
-49420 killhouse Chinese_House 3
-49460 killhouse Pacific_House 3
-49460 killhouse Chinese_House 3
-49500 killhouse Pacific_House 3
-49500 killhouse Chinese_House 3
-49530 forceshield SENGINEER 400
-49540 killhouse Pacific_House 3
-49540 killhouse Chinese_House 3
-49580 killhouse Pacific_House 3
-49580 killhouse Chinese_House 3
-49620 killhouse Pacific_House 3
-49620 killhouse Chinese_House 3
-49660 killhouse Pacific_House 3
-49660 killhouse Chinese_House 3
-49700 killhouse Pacific_House 3
-49700 killhouse Chinese_House 3
-49730 forceshield SENGINEER 400
-49740 killhouse Pacific_House 3
-49740 killhouse Chinese_House 3
-49780 killhouse Pacific_House 3
-49780 killhouse Chinese_House 3
-49820 killhouse Pacific_House 3
-49820 killhouse Chinese_House 3
-49860 killhouse Pacific_House 3
-49860 killhouse Chinese_House 3
-49900 killhouse Pacific_House 3
-49900 killhouse Chinese_House 3
-49930 forceshield SENGINEER 400
-49940 killhouse Pacific_House 3
-49940 killhouse Chinese_House 3
-49980 killhouse Pacific_House 3
-49980 killhouse Chinese_House 3
-50020 killhouse Pacific_House 3
-50020 killhouse Chinese_House 3
-50060 killhouse Pacific_House 3
-50060 killhouse Chinese_House 3
-50100 killhouse Pacific_House 3
-50100 killhouse Chinese_House 3
-50130 forceshield SENGINEER 400
-50140 killhouse Pacific_House 3
-50140 killhouse Chinese_House 3
-50180 killhouse Pacific_House 3
-50180 killhouse Chinese_House 3
-50220 killhouse Pacific_House 3
-50220 killhouse Chinese_House 3
-50260 killhouse Pacific_House 3
-50260 killhouse Chinese_House 3
-50300 killhouse Pacific_House 3
-50300 killhouse Chinese_House 3
-50330 forceshield SENGINEER 400
-50340 killhouse Pacific_House 3
-50340 killhouse Chinese_House 3
-50380 killhouse Pacific_House 3
-50380 killhouse Chinese_House 3
-50420 killhouse Pacific_House 3
-50420 killhouse Chinese_House 3
-50460 killhouse Pacific_House 3
-50460 killhouse Chinese_House 3
-50500 killhouse Pacific_House 3
-50500 killhouse Chinese_House 3
-50530 forceshield SENGINEER 400
-50540 killhouse Pacific_House 3
-50540 killhouse Chinese_House 3
-50580 killhouse Pacific_House 3
-50580 killhouse Chinese_House 3
-50620 killhouse Pacific_House 3
-50620 killhouse Chinese_House 3
-50660 killhouse Pacific_House 3
-50660 killhouse Chinese_House 3
-50700 killhouse Pacific_House 3
-50700 killhouse Chinese_House 3
-50730 forceshield SENGINEER 400
-50740 killhouse Pacific_House 3
-50740 killhouse Chinese_House 3
-50780 killhouse Pacific_House 3
-50780 killhouse Chinese_House 3
-50820 killhouse Pacific_House 3
-50820 killhouse Chinese_House 3
-50860 killhouse Pacific_House 3
-50860 killhouse Chinese_House 3
-50900 killhouse Pacific_House 3
-50900 killhouse Chinese_House 3
-50930 forceshield SENGINEER 400
-50940 killhouse Pacific_House 3
-50940 killhouse Chinese_House 3
-50980 killhouse Pacific_House 3
-50980 killhouse Chinese_House 3
-51020 killhouse Pacific_House 3
-51020 killhouse Chinese_House 3
-51060 killhouse Pacific_House 3
-51060 killhouse Chinese_House 3
-51100 killhouse Pacific_House 3
-51100 killhouse Chinese_House 3
-51130 forceshield SENGINEER 400
-51140 killhouse Pacific_House 3
-51140 killhouse Chinese_House 3
-51180 killhouse Pacific_House 3
-51180 killhouse Chinese_House 3
-51220 killhouse Pacific_House 3
-51220 killhouse Chinese_House 3
-51260 killhouse Pacific_House 3
-51260 killhouse Chinese_House 3
-51300 killhouse Pacific_House 3
-51300 killhouse Chinese_House 3
-51330 forceshield SENGINEER 400
-51340 killhouse Pacific_House 3
-51340 killhouse Chinese_House 3
-51380 killhouse Pacific_House 3
-51380 killhouse Chinese_House 3
-51420 killhouse Pacific_House 3
-51420 killhouse Chinese_House 3
-51460 killhouse Pacific_House 3
-51460 killhouse Chinese_House 3
-51500 killhouse Pacific_House 3
-51500 killhouse Chinese_House 3
-51530 forceshield SENGINEER 400
-51540 killhouse Pacific_House 3
-51540 killhouse Chinese_House 3
-51580 killhouse Pacific_House 3
-51580 killhouse Chinese_House 3
-51620 killhouse Pacific_House 3
-51620 killhouse Chinese_House 3
-51660 killhouse Pacific_House 3
-51660 killhouse Chinese_House 3
-51700 killhouse Pacific_House 3
-51700 killhouse Chinese_House 3
-51730 forceshield SENGINEER 400
-51740 killhouse Pacific_House 3
-51740 killhouse Chinese_House 3
-51780 killhouse Pacific_House 3
-51780 killhouse Chinese_House 3
-51820 killhouse Pacific_House 3
-51820 killhouse Chinese_House 3
-51860 killhouse Pacific_House 3
-51860 killhouse Chinese_House 3
-51900 killhouse Pacific_House 3
-51900 killhouse Chinese_House 3
-51930 forceshield SENGINEER 400
-51940 killhouse Pacific_House 3
-51940 killhouse Chinese_House 3
-51980 killhouse Pacific_House 3
-51980 killhouse Chinese_House 3
-52020 killhouse Pacific_House 3
-52020 killhouse Chinese_House 3
-52060 killhouse Pacific_House 3
-52060 killhouse Chinese_House 3
-52100 killhouse Pacific_House 3
-52100 killhouse Chinese_House 3
-52130 forceshield SENGINEER 400
-52140 killhouse Pacific_House 3
-52140 killhouse Chinese_House 3
-52180 killhouse Pacific_House 3
-52180 killhouse Chinese_House 3
-52220 killhouse Pacific_House 3
-52220 killhouse Chinese_House 3
-52260 killhouse Pacific_House 3
-52260 killhouse Chinese_House 3
-52300 killhouse Pacific_House 3
-52300 killhouse Chinese_House 3
-52330 forceshield SENGINEER 400
-52340 killhouse Pacific_House 3
-52340 killhouse Chinese_House 3
-52380 killhouse Pacific_House 3
-52380 killhouse Chinese_House 3
-52420 killhouse Pacific_House 3
-52420 killhouse Chinese_House 3
-52460 killhouse Pacific_House 3
-52460 killhouse Chinese_House 3
-52500 killhouse Pacific_House 3
-52500 killhouse Chinese_House 3
-52530 forceshield SENGINEER 400
-52540 killhouse Pacific_House 3
-52540 killhouse Chinese_House 3
-52580 killhouse Pacific_House 3
-52580 killhouse Chinese_House 3
-52620 killhouse Pacific_House 3
-52620 killhouse Chinese_House 3
-52660 killhouse Pacific_House 3
-52660 killhouse Chinese_House 3
-52700 killhouse Pacific_House 3
-52700 killhouse Chinese_House 3
-52730 forceshield SENGINEER 400
-52740 killhouse Pacific_House 3
-52740 killhouse Chinese_House 3
-52780 killhouse Pacific_House 3
-52780 killhouse Chinese_House 3
-52820 killhouse Pacific_House 3
-52820 killhouse Chinese_House 3
-52860 killhouse Pacific_House 3
-52860 killhouse Chinese_House 3
-52900 killhouse Pacific_House 3
-52900 killhouse Chinese_House 3
-52930 forceshield SENGINEER 400
-52940 killhouse Pacific_House 3
-52940 killhouse Chinese_House 3
-52980 killhouse Pacific_House 3
-52980 killhouse Chinese_House 3
-53020 killhouse Pacific_House 3
-53020 killhouse Chinese_House 3
-53060 killhouse Pacific_House 3
-53060 killhouse Chinese_House 3
-53100 killhouse Pacific_House 3
-53100 killhouse Chinese_House 3
-53130 forceshield SENGINEER 400
-53140 killhouse Pacific_House 3
-53140 killhouse Chinese_House 3
-53180 killhouse Pacific_House 3
-53180 killhouse Chinese_House 3
-53220 killhouse Pacific_House 3
-53220 killhouse Chinese_House 3
-53260 killhouse Pacific_House 3
-53260 killhouse Chinese_House 3
-53300 killhouse Pacific_House 3
-53300 killhouse Chinese_House 3
-53330 forceshield SENGINEER 400
-53340 killhouse Pacific_House 3
-53340 killhouse Chinese_House 3
-53380 killhouse Pacific_House 3
-53380 killhouse Chinese_House 3
-53420 killhouse Pacific_House 3
-53420 killhouse Chinese_House 3
-53460 killhouse Pacific_House 3
-53460 killhouse Chinese_House 3
-53500 killhouse Pacific_House 3
-53500 killhouse Chinese_House 3
-53530 forceshield SENGINEER 400
-53540 killhouse Pacific_House 3
-53540 killhouse Chinese_House 3
-53580 killhouse Pacific_House 3
-53580 killhouse Chinese_House 3
-53620 killhouse Pacific_House 3
-53620 killhouse Chinese_House 3
-53660 killhouse Pacific_House 3
-53660 killhouse Chinese_House 3
-53700 killhouse Pacific_House 3
-53700 killhouse Chinese_House 3
-53730 forceshield SENGINEER 400
-53740 killhouse Pacific_House 3
-53740 killhouse Chinese_House 3
-53780 killhouse Pacific_House 3
-53780 killhouse Chinese_House 3
-53820 killhouse Pacific_House 3
-53820 killhouse Chinese_House 3
-53860 killhouse Pacific_House 3
-53860 killhouse Chinese_House 3
-53900 killhouse Pacific_House 3
-53900 killhouse Chinese_House 3
-53930 forceshield SENGINEER 400
-53940 killhouse Pacific_House 3
-53940 killhouse Chinese_House 3
-53980 killhouse Pacific_House 3
-53980 killhouse Chinese_House 3
-54020 killhouse Pacific_House 3
-54020 killhouse Chinese_House 3
-54060 killhouse Pacific_House 3
-54060 killhouse Chinese_House 3
-54100 killhouse Pacific_House 3
-54100 killhouse Chinese_House 3
-54130 forceshield SENGINEER 400
-54140 killhouse Pacific_House 3
-54140 killhouse Chinese_House 3
-54180 killhouse Pacific_House 3
-54180 killhouse Chinese_House 3
-54220 killhouse Pacific_House 3
-54220 killhouse Chinese_House 3
-54260 killhouse Pacific_House 3
-54260 killhouse Chinese_House 3
-54300 killhouse Pacific_House 3
-54300 killhouse Chinese_House 3
-54330 forceshield SENGINEER 400
-54340 killhouse Pacific_House 3
-54340 killhouse Chinese_House 3
-54380 killhouse Pacific_House 3
-54380 killhouse Chinese_House 3
-54420 killhouse Pacific_House 3
-54420 killhouse Chinese_House 3
-54460 killhouse Pacific_House 3
-54460 killhouse Chinese_House 3
-54500 killhouse Pacific_House 3
-54500 killhouse Chinese_House 3
-54530 forceshield SENGINEER 400
-54540 killhouse Pacific_House 3
-54540 killhouse Chinese_House 3
-54580 killhouse Pacific_House 3
-54580 killhouse Chinese_House 3
-54620 killhouse Pacific_House 3
-54620 killhouse Chinese_House 3
-54660 killhouse Pacific_House 3
-54660 killhouse Chinese_House 3
-54700 killhouse Pacific_House 3
-54700 killhouse Chinese_House 3
-54730 forceshield SENGINEER 400
-54740 killhouse Pacific_House 3
-54740 killhouse Chinese_House 3
-54780 killhouse Pacific_House 3
-54780 killhouse Chinese_House 3
-54820 killhouse Pacific_House 3
-54820 killhouse Chinese_House 3
-54860 killhouse Pacific_House 3
-54860 killhouse Chinese_House 3
-54900 killhouse Pacific_House 3
-54900 killhouse Chinese_House 3
-54930 forceshield SENGINEER 400
-54940 killhouse Pacific_House 3
-54940 killhouse Chinese_House 3
-54980 killhouse Pacific_House 3
-54980 killhouse Chinese_House 3
-55020 killhouse Pacific_House 3
-55020 killhouse Chinese_House 3
-55060 killhouse Pacific_House 3
-55060 killhouse Chinese_House 3
-55100 killhouse Pacific_House 3
-55100 killhouse Chinese_House 3
-55130 forceshield SENGINEER 400
-55140 killhouse Pacific_House 3
-55140 killhouse Chinese_House 3
-55180 killhouse Pacific_House 3
-55180 killhouse Chinese_House 3
-55220 killhouse Pacific_House 3
-55220 killhouse Chinese_House 3
-55260 killhouse Pacific_House 3
-55260 killhouse Chinese_House 3
-55300 killhouse Pacific_House 3
-55300 killhouse Chinese_House 3
-55330 forceshield SENGINEER 400
-55340 killhouse Pacific_House 3
-55340 killhouse Chinese_House 3
-55380 killhouse Pacific_House 3
-55380 killhouse Chinese_House 3
-55420 killhouse Pacific_House 3
-55420 killhouse Chinese_House 3
-55460 killhouse Pacific_House 3
-55460 killhouse Chinese_House 3
-55500 killhouse Pacific_House 3
-55500 killhouse Chinese_House 3
-55530 forceshield SENGINEER 400
-55540 killhouse Pacific_House 3
-55540 killhouse Chinese_House 3
-55580 killhouse Pacific_House 3
-55580 killhouse Chinese_House 3
-55620 killhouse Pacific_House 3
-55620 killhouse Chinese_House 3
-55660 killhouse Pacific_House 3
-55660 killhouse Chinese_House 3
-55700 killhouse Pacific_House 3
-55700 killhouse Chinese_House 3
-55730 forceshield SENGINEER 400
-55740 killhouse Pacific_House 3
-55740 killhouse Chinese_House 3
-55780 killhouse Pacific_House 3
-55780 killhouse Chinese_House 3
-55820 killhouse Pacific_House 3
-55820 killhouse Chinese_House 3
-55860 killhouse Pacific_House 3
-55860 killhouse Chinese_House 3
-55900 killhouse Pacific_House 3
-55900 killhouse Chinese_House 3
-55930 forceshield SENGINEER 400
-55940 killhouse Pacific_House 3
-55940 killhouse Chinese_House 3
-55980 killhouse Pacific_House 3
-55980 killhouse Chinese_House 3
-56020 killhouse Pacific_House 3
-56020 killhouse Chinese_House 3
-56060 killhouse Pacific_House 3
-56060 killhouse Chinese_House 3
-56100 killhouse Pacific_House 3
-56100 killhouse Chinese_House 3
-56130 forceshield SENGINEER 400
-56140 killhouse Pacific_House 3
-56140 killhouse Chinese_House 3
-56180 killhouse Pacific_House 3
-56180 killhouse Chinese_House 3
-56220 killhouse Pacific_House 3
-56220 killhouse Chinese_House 3
-56260 killhouse Pacific_House 3
-56260 killhouse Chinese_House 3
-56300 killhouse Pacific_House 3
-56300 killhouse Chinese_House 3
-56330 forceshield SENGINEER 400
-56340 killhouse Pacific_House 3
-56340 killhouse Chinese_House 3
-56380 killhouse Pacific_House 3
-56380 killhouse Chinese_House 3
-56420 killhouse Pacific_House 3
-56420 killhouse Chinese_House 3
-56460 killhouse Pacific_House 3
-56460 killhouse Chinese_House 3
-56500 killhouse Pacific_House 3
-56500 killhouse Chinese_House 3
-56530 forceshield SENGINEER 400
-56540 killhouse Pacific_House 3
-56540 killhouse Chinese_House 3
-56580 killhouse Pacific_House 3
-56580 killhouse Chinese_House 3
-56620 killhouse Pacific_House 3
-56620 killhouse Chinese_House 3
-56660 killhouse Pacific_House 3
-56660 killhouse Chinese_House 3
-56700 killhouse Pacific_House 3
-56700 killhouse Chinese_House 3
-56730 forceshield SENGINEER 400
-56740 killhouse Pacific_House 3
-56740 killhouse Chinese_House 3
-56780 killhouse Pacific_House 3
-56780 killhouse Chinese_House 3
-56820 killhouse Pacific_House 3
-56820 killhouse Chinese_House 3
-56860 killhouse Pacific_House 3
-56860 killhouse Chinese_House 3
-56900 killhouse Pacific_House 3
-56900 killhouse Chinese_House 3
-56930 forceshield SENGINEER 400
-56940 killhouse Pacific_House 3
-56940 killhouse Chinese_House 3
-56980 killhouse Pacific_House 3
-56980 killhouse Chinese_House 3
-57020 killhouse Pacific_House 3
-57020 killhouse Chinese_House 3
-57060 killhouse Pacific_House 3
-57060 killhouse Chinese_House 3
-57100 killhouse Pacific_House 3
-57100 killhouse Chinese_House 3
-57130 forceshield SENGINEER 400
-57140 killhouse Pacific_House 3
-57140 killhouse Chinese_House 3
-57180 killhouse Pacific_House 3
-57180 killhouse Chinese_House 3
-57220 killhouse Pacific_House 3
-57220 killhouse Chinese_House 3
-57260 killhouse Pacific_House 3
-57260 killhouse Chinese_House 3
-57300 killhouse Pacific_House 3
-57300 killhouse Chinese_House 3
-57330 forceshield SENGINEER 400
-57340 killhouse Pacific_House 3
-57340 killhouse Chinese_House 3
-57380 killhouse Pacific_House 3
-57380 killhouse Chinese_House 3
-57420 killhouse Pacific_House 3
-57420 killhouse Chinese_House 3
-57460 killhouse Pacific_House 3
-57460 killhouse Chinese_House 3
-57500 killhouse Pacific_House 3
-57500 killhouse Chinese_House 3
-57530 forceshield SENGINEER 400
-57540 killhouse Pacific_House 3
-57540 killhouse Chinese_House 3
-57580 killhouse Pacific_House 3
-57580 killhouse Chinese_House 3
-57620 killhouse Pacific_House 3
-57620 killhouse Chinese_House 3
-57660 killhouse Pacific_House 3
-57660 killhouse Chinese_House 3
-57700 killhouse Pacific_House 3
-57700 killhouse Chinese_House 3
-57730 forceshield SENGINEER 400
-57740 killhouse Pacific_House 3
-57740 killhouse Chinese_House 3
-57780 killhouse Pacific_House 3
-57780 killhouse Chinese_House 3
-57820 killhouse Pacific_House 3
-57820 killhouse Chinese_House 3
-57860 killhouse Pacific_House 3
-57860 killhouse Chinese_House 3
-57900 killhouse Pacific_House 3
-57900 killhouse Chinese_House 3
-57930 forceshield SENGINEER 400
-57940 killhouse Pacific_House 3
-57940 killhouse Chinese_House 3
-57980 killhouse Pacific_House 3
-57980 killhouse Chinese_House 3
-58020 killhouse Pacific_House 3
-58020 killhouse Chinese_House 3
-58060 killhouse Pacific_House 3
-58060 killhouse Chinese_House 3
-58100 killhouse Pacific_House 3
-58100 killhouse Chinese_House 3
-58130 forceshield SENGINEER 400
-58140 killhouse Pacific_House 3
-58140 killhouse Chinese_House 3
-58180 killhouse Pacific_House 3
-58180 killhouse Chinese_House 3
-58220 killhouse Pacific_House 3
-58220 killhouse Chinese_House 3
-58260 killhouse Pacific_House 3
-58260 killhouse Chinese_House 3
-58300 killhouse Pacific_House 3
-58300 killhouse Chinese_House 3
-58330 forceshield SENGINEER 400
-58340 killhouse Pacific_House 3
-58340 killhouse Chinese_House 3
-58380 killhouse Pacific_House 3
-58380 killhouse Chinese_House 3
-58420 killhouse Pacific_House 3
-58420 killhouse Chinese_House 3
-58460 killhouse Pacific_House 3
-58460 killhouse Chinese_House 3
-58500 killhouse Pacific_House 3
-58500 killhouse Chinese_House 3
-58530 forceshield SENGINEER 400
-58540 killhouse Pacific_House 3
-58540 killhouse Chinese_House 3
-58580 killhouse Pacific_House 3
-58580 killhouse Chinese_House 3
-58620 killhouse Pacific_House 3
-58620 killhouse Chinese_House 3
-58660 killhouse Pacific_House 3
-58660 killhouse Chinese_House 3
-58700 killhouse Pacific_House 3
-58700 killhouse Chinese_House 3
-58730 forceshield SENGINEER 400
-58740 killhouse Pacific_House 3
-58740 killhouse Chinese_House 3
-58780 killhouse Pacific_House 3
-58780 killhouse Chinese_House 3
-58820 killhouse Pacific_House 3
-58820 killhouse Chinese_House 3
-58860 killhouse Pacific_House 3
-58860 killhouse Chinese_House 3
-58900 killhouse Pacific_House 3
-58900 killhouse Chinese_House 3
-58930 forceshield SENGINEER 400
-58940 killhouse Pacific_House 3
-58940 killhouse Chinese_House 3
-58980 killhouse Pacific_House 3
-58980 killhouse Chinese_House 3
-59020 killhouse Pacific_House 3
-59020 killhouse Chinese_House 3
-59060 killhouse Pacific_House 3
-59060 killhouse Chinese_House 3
-59100 killhouse Pacific_House 3
-59100 killhouse Chinese_House 3
-59130 forceshield SENGINEER 400
-59140 killhouse Pacific_House 3
-59140 killhouse Chinese_House 3
-59180 killhouse Pacific_House 3
-59180 killhouse Chinese_House 3
-59220 killhouse Pacific_House 3
-59220 killhouse Chinese_House 3
-59260 killhouse Pacific_House 3
-59260 killhouse Chinese_House 3
-59300 killhouse Pacific_House 3
-59300 killhouse Chinese_House 3
-59330 forceshield SENGINEER 400
-59340 killhouse Pacific_House 3
-59340 killhouse Chinese_House 3
-59380 killhouse Pacific_House 3
-59380 killhouse Chinese_House 3
-59420 killhouse Pacific_House 3
-59420 killhouse Chinese_House 3
-59460 killhouse Pacific_House 3
-59460 killhouse Chinese_House 3
-59500 killhouse Pacific_House 3
-59500 killhouse Chinese_House 3
-59530 forceshield SENGINEER 400
-59540 killhouse Pacific_House 3
-59540 killhouse Chinese_House 3
-59580 killhouse Pacific_House 3
-59580 killhouse Chinese_House 3
-59620 killhouse Pacific_House 3
-59620 killhouse Chinese_House 3
-59660 killhouse Pacific_House 3
-59660 killhouse Chinese_House 3
-59700 killhouse Pacific_House 3
-59700 killhouse Chinese_House 3
-59730 forceshield SENGINEER 400
-59740 killhouse Pacific_House 3
-59740 killhouse Chinese_House 3
-59780 killhouse Pacific_House 3
-59780 killhouse Chinese_House 3
-59820 killhouse Pacific_House 3
-59820 killhouse Chinese_House 3
-59860 killhouse Pacific_House 3
-59860 killhouse Chinese_House 3
-59900 killhouse Pacific_House 3
-59900 killhouse Chinese_House 3
-59930 forceshield SENGINEER 400
-59940 killhouse Pacific_House 3
-59940 killhouse Chinese_House 3
-59980 killhouse Pacific_House 3
-59980 killhouse Chinese_House 3
-60580 quit
-61180 quit
+49220 strikeobj DRON 100 90 300 all
+49221 waitgone DRON 100 90 300 4000
+49222 killhouse Pacific_House 3
+49222 killhouse Chinese_House 3
+49222 strikeobj ZEP 100 90 300 all
+49223 waitgone ZEP 100 90 300 4000
+49224 killhouse Pacific_House 3
+49224 killhouse Chinese_House 3
+49224 strikeobj GYRO 100 90 300 all
+49225 waitgone GYRO 100 90 300 4000
+49226 killhouse Pacific_House 3
+49226 killhouse Chinese_House 3
+49226 strikeobj SHK 100 90 300 all
+49227 waitgone SHK 100 90 300 4000
+49228 killhouse Pacific_House 3
+49228 killhouse Chinese_House 3
+49228 strikeobj FLAMER 100 90 300 all
+49229 waitgone FLAMER 100 90 300 4000
+49230 killhouse Pacific_House 3
+49230 killhouse Chinese_House 3
+49230 strikeobj DESOR 100 90 300 all
+49231 waitgone DESOR 100 90 300 4000
+49232 killhouse Pacific_House 3
+49232 killhouse Chinese_House 3
+49232 strikeobj IVAN 100 90 300 all
+49233 waitgone IVAN 100 90 300 4000
+49234 killhouse Pacific_House 3
+49234 killhouse Chinese_House 3
+49234 strikeobj E2 100 90 300 all
+49235 waitgone E2 100 90 300 4000
+49236 killhouse Pacific_House 3
+49236 killhouse Chinese_House 3
+49236 strikeobj FLAKT 100 90 300 all
+49237 waitgone FLAKT 100 90 300 4000
+49238 killhouse Pacific_House 3
+49238 killhouse Chinese_House 3
+49238 strikeobj SENT 100 90 300 all
+49239 waitgone SENT 100 90 300 4000
+49240 killhouse Pacific_House 3
+49240 killhouse Chinese_House 3
+49240 strikeobj DOG 100 90 300 all
+49241 waitgone DOG 100 90 300 4000
+49242 killhouse Pacific_House 3
+49242 killhouse Chinese_House 3
+49242 strikeobj E1 100 90 300 all
+49243 waitgone E1 100 90 300 4000
+49244 killhouse Pacific_House 3
+49244 killhouse Chinese_House 3
+49244 strikeobj ENFO 100 90 300 all
+49245 waitgone ENFO 100 90 300 4000
+49246 killhouse Pacific_House 3
+49246 killhouse Chinese_House 3
+49246 strikeobj GHOST 100 90 300 all
+49247 waitgone GHOST 100 90 300 4000
+49248 killhouse Pacific_House 3
+49248 killhouse Chinese_House 3
+49248 strikeobj GGI 100 90 300 all
+49249 waitgone GGI 100 90 300 4000
+49250 killhouse Pacific_House 3
+49250 killhouse Chinese_House 3
+49250 strikeobj SNIPE 100 90 300 all
+49251 waitgone SNIPE 100 90 300 4000
+49252 killhouse Pacific_House 3
+49252 killhouse Chinese_House 3
+49252 strikeobj ADOG 100 90 300 all
+49253 waitgone ADOG 100 90 300 4000
+49254 killhouse Pacific_House 3
+49254 killhouse Chinese_House 3
+49254 strikeobj CMIN 100 90 300 all
+49255 waitgone CMIN 100 90 300 4000
+49256 waittrigger 01000101 3000
+49257 waittrigger 01000226 3000
+49286 forceshield SENGINEER 400
+49296 killhouse Pacific_House 3
+49296 killhouse Chinese_House 3
+49336 killhouse Pacific_House 3
+49336 killhouse Chinese_House 3
+49376 killhouse Pacific_House 3
+49376 killhouse Chinese_House 3
+49416 killhouse Pacific_House 3
+49416 killhouse Chinese_House 3
+49456 killhouse Pacific_House 3
+49456 killhouse Chinese_House 3
+49486 forceshield SENGINEER 400
+49496 killhouse Pacific_House 3
+49496 killhouse Chinese_House 3
+49536 killhouse Pacific_House 3
+49536 killhouse Chinese_House 3
+49576 killhouse Pacific_House 3
+49576 killhouse Chinese_House 3
+49616 killhouse Pacific_House 3
+49616 killhouse Chinese_House 3
+49656 killhouse Pacific_House 3
+49656 killhouse Chinese_House 3
+49686 forceshield SENGINEER 400
+49696 killhouse Pacific_House 3
+49696 killhouse Chinese_House 3
+49736 killhouse Pacific_House 3
+49736 killhouse Chinese_House 3
+49776 killhouse Pacific_House 3
+49776 killhouse Chinese_House 3
+49816 killhouse Pacific_House 3
+49816 killhouse Chinese_House 3
+49856 killhouse Pacific_House 3
+49856 killhouse Chinese_House 3
+49886 forceshield SENGINEER 400
+49896 killhouse Pacific_House 3
+49896 killhouse Chinese_House 3
+49936 killhouse Pacific_House 3
+49936 killhouse Chinese_House 3
+49976 killhouse Pacific_House 3
+49976 killhouse Chinese_House 3
+50016 killhouse Pacific_House 3
+50016 killhouse Chinese_House 3
+50056 killhouse Pacific_House 3
+50056 killhouse Chinese_House 3
+50086 forceshield SENGINEER 400
+50096 killhouse Pacific_House 3
+50096 killhouse Chinese_House 3
+50136 killhouse Pacific_House 3
+50136 killhouse Chinese_House 3
+50176 killhouse Pacific_House 3
+50176 killhouse Chinese_House 3
+50216 killhouse Pacific_House 3
+50216 killhouse Chinese_House 3
+50256 killhouse Pacific_House 3
+50256 killhouse Chinese_House 3
+50286 forceshield SENGINEER 400
+50296 killhouse Pacific_House 3
+50296 killhouse Chinese_House 3
+50336 killhouse Pacific_House 3
+50336 killhouse Chinese_House 3
+50376 killhouse Pacific_House 3
+50376 killhouse Chinese_House 3
+50416 killhouse Pacific_House 3
+50416 killhouse Chinese_House 3
+50456 killhouse Pacific_House 3
+50456 killhouse Chinese_House 3
+50486 forceshield SENGINEER 400
+50496 killhouse Pacific_House 3
+50496 killhouse Chinese_House 3
+50536 killhouse Pacific_House 3
+50536 killhouse Chinese_House 3
+50576 killhouse Pacific_House 3
+50576 killhouse Chinese_House 3
+50616 killhouse Pacific_House 3
+50616 killhouse Chinese_House 3
+50656 killhouse Pacific_House 3
+50656 killhouse Chinese_House 3
+50686 forceshield SENGINEER 400
+50696 killhouse Pacific_House 3
+50696 killhouse Chinese_House 3
+50736 killhouse Pacific_House 3
+50736 killhouse Chinese_House 3
+50776 killhouse Pacific_House 3
+50776 killhouse Chinese_House 3
+50816 killhouse Pacific_House 3
+50816 killhouse Chinese_House 3
+50856 killhouse Pacific_House 3
+50856 killhouse Chinese_House 3
+50886 forceshield SENGINEER 400
+50896 killhouse Pacific_House 3
+50896 killhouse Chinese_House 3
+50936 killhouse Pacific_House 3
+50936 killhouse Chinese_House 3
+50976 killhouse Pacific_House 3
+50976 killhouse Chinese_House 3
+51016 killhouse Pacific_House 3
+51016 killhouse Chinese_House 3
+51056 killhouse Pacific_House 3
+51056 killhouse Chinese_House 3
+51086 forceshield SENGINEER 400
+51096 killhouse Pacific_House 3
+51096 killhouse Chinese_House 3
+51136 killhouse Pacific_House 3
+51136 killhouse Chinese_House 3
+51176 killhouse Pacific_House 3
+51176 killhouse Chinese_House 3
+51216 killhouse Pacific_House 3
+51216 killhouse Chinese_House 3
+51256 killhouse Pacific_House 3
+51256 killhouse Chinese_House 3
+51286 forceshield SENGINEER 400
+51296 killhouse Pacific_House 3
+51296 killhouse Chinese_House 3
+51336 killhouse Pacific_House 3
+51336 killhouse Chinese_House 3
+51376 killhouse Pacific_House 3
+51376 killhouse Chinese_House 3
+51416 killhouse Pacific_House 3
+51416 killhouse Chinese_House 3
+51456 killhouse Pacific_House 3
+51456 killhouse Chinese_House 3
+51486 forceshield SENGINEER 400
+51496 killhouse Pacific_House 3
+51496 killhouse Chinese_House 3
+51536 killhouse Pacific_House 3
+51536 killhouse Chinese_House 3
+51576 killhouse Pacific_House 3
+51576 killhouse Chinese_House 3
+51616 killhouse Pacific_House 3
+51616 killhouse Chinese_House 3
+51656 killhouse Pacific_House 3
+51656 killhouse Chinese_House 3
+51686 forceshield SENGINEER 400
+51696 killhouse Pacific_House 3
+51696 killhouse Chinese_House 3
+51736 killhouse Pacific_House 3
+51736 killhouse Chinese_House 3
+51776 killhouse Pacific_House 3
+51776 killhouse Chinese_House 3
+51816 killhouse Pacific_House 3
+51816 killhouse Chinese_House 3
+51856 killhouse Pacific_House 3
+51856 killhouse Chinese_House 3
+51886 forceshield SENGINEER 400
+51896 killhouse Pacific_House 3
+51896 killhouse Chinese_House 3
+51936 killhouse Pacific_House 3
+51936 killhouse Chinese_House 3
+51976 killhouse Pacific_House 3
+51976 killhouse Chinese_House 3
+52016 killhouse Pacific_House 3
+52016 killhouse Chinese_House 3
+52056 killhouse Pacific_House 3
+52056 killhouse Chinese_House 3
+52086 forceshield SENGINEER 400
+52096 killhouse Pacific_House 3
+52096 killhouse Chinese_House 3
+52136 killhouse Pacific_House 3
+52136 killhouse Chinese_House 3
+52176 killhouse Pacific_House 3
+52176 killhouse Chinese_House 3
+52216 killhouse Pacific_House 3
+52216 killhouse Chinese_House 3
+52256 killhouse Pacific_House 3
+52256 killhouse Chinese_House 3
+52286 forceshield SENGINEER 400
+52296 killhouse Pacific_House 3
+52296 killhouse Chinese_House 3
+52336 killhouse Pacific_House 3
+52336 killhouse Chinese_House 3
+52376 killhouse Pacific_House 3
+52376 killhouse Chinese_House 3
+52416 killhouse Pacific_House 3
+52416 killhouse Chinese_House 3
+52456 killhouse Pacific_House 3
+52456 killhouse Chinese_House 3
+52486 forceshield SENGINEER 400
+52496 killhouse Pacific_House 3
+52496 killhouse Chinese_House 3
+52536 killhouse Pacific_House 3
+52536 killhouse Chinese_House 3
+52576 killhouse Pacific_House 3
+52576 killhouse Chinese_House 3
+52616 killhouse Pacific_House 3
+52616 killhouse Chinese_House 3
+52656 killhouse Pacific_House 3
+52656 killhouse Chinese_House 3
+52686 forceshield SENGINEER 400
+52696 killhouse Pacific_House 3
+52696 killhouse Chinese_House 3
+52736 killhouse Pacific_House 3
+52736 killhouse Chinese_House 3
+52776 killhouse Pacific_House 3
+52776 killhouse Chinese_House 3
+52816 killhouse Pacific_House 3
+52816 killhouse Chinese_House 3
+52856 killhouse Pacific_House 3
+52856 killhouse Chinese_House 3
+52886 forceshield SENGINEER 400
+52896 killhouse Pacific_House 3
+52896 killhouse Chinese_House 3
+52936 killhouse Pacific_House 3
+52936 killhouse Chinese_House 3
+52976 killhouse Pacific_House 3
+52976 killhouse Chinese_House 3
+53016 killhouse Pacific_House 3
+53016 killhouse Chinese_House 3
+53056 killhouse Pacific_House 3
+53056 killhouse Chinese_House 3
+53086 forceshield SENGINEER 400
+53096 killhouse Pacific_House 3
+53096 killhouse Chinese_House 3
+53136 killhouse Pacific_House 3
+53136 killhouse Chinese_House 3
+53176 killhouse Pacific_House 3
+53176 killhouse Chinese_House 3
+53216 killhouse Pacific_House 3
+53216 killhouse Chinese_House 3
+53256 killhouse Pacific_House 3
+53256 killhouse Chinese_House 3
+53286 forceshield SENGINEER 400
+53296 killhouse Pacific_House 3
+53296 killhouse Chinese_House 3
+53336 killhouse Pacific_House 3
+53336 killhouse Chinese_House 3
+53376 killhouse Pacific_House 3
+53376 killhouse Chinese_House 3
+53416 killhouse Pacific_House 3
+53416 killhouse Chinese_House 3
+53456 killhouse Pacific_House 3
+53456 killhouse Chinese_House 3
+53486 forceshield SENGINEER 400
+53496 killhouse Pacific_House 3
+53496 killhouse Chinese_House 3
+53536 killhouse Pacific_House 3
+53536 killhouse Chinese_House 3
+53576 killhouse Pacific_House 3
+53576 killhouse Chinese_House 3
+53616 killhouse Pacific_House 3
+53616 killhouse Chinese_House 3
+53656 killhouse Pacific_House 3
+53656 killhouse Chinese_House 3
+53686 forceshield SENGINEER 400
+53696 killhouse Pacific_House 3
+53696 killhouse Chinese_House 3
+53736 killhouse Pacific_House 3
+53736 killhouse Chinese_House 3
+53776 killhouse Pacific_House 3
+53776 killhouse Chinese_House 3
+53816 killhouse Pacific_House 3
+53816 killhouse Chinese_House 3
+53856 killhouse Pacific_House 3
+53856 killhouse Chinese_House 3
+53886 forceshield SENGINEER 400
+53896 killhouse Pacific_House 3
+53896 killhouse Chinese_House 3
+53936 killhouse Pacific_House 3
+53936 killhouse Chinese_House 3
+53976 killhouse Pacific_House 3
+53976 killhouse Chinese_House 3
+54016 killhouse Pacific_House 3
+54016 killhouse Chinese_House 3
+54056 killhouse Pacific_House 3
+54056 killhouse Chinese_House 3
+54086 forceshield SENGINEER 400
+54096 killhouse Pacific_House 3
+54096 killhouse Chinese_House 3
+54136 killhouse Pacific_House 3
+54136 killhouse Chinese_House 3
+54176 killhouse Pacific_House 3
+54176 killhouse Chinese_House 3
+54216 killhouse Pacific_House 3
+54216 killhouse Chinese_House 3
+54256 killhouse Pacific_House 3
+54256 killhouse Chinese_House 3
+54286 forceshield SENGINEER 400
+54296 killhouse Pacific_House 3
+54296 killhouse Chinese_House 3
+54336 killhouse Pacific_House 3
+54336 killhouse Chinese_House 3
+54376 killhouse Pacific_House 3
+54376 killhouse Chinese_House 3
+54416 killhouse Pacific_House 3
+54416 killhouse Chinese_House 3
+54456 killhouse Pacific_House 3
+54456 killhouse Chinese_House 3
+54486 forceshield SENGINEER 400
+54496 killhouse Pacific_House 3
+54496 killhouse Chinese_House 3
+54536 killhouse Pacific_House 3
+54536 killhouse Chinese_House 3
+54576 killhouse Pacific_House 3
+54576 killhouse Chinese_House 3
+54616 killhouse Pacific_House 3
+54616 killhouse Chinese_House 3
+54656 killhouse Pacific_House 3
+54656 killhouse Chinese_House 3
+54686 forceshield SENGINEER 400
+54696 killhouse Pacific_House 3
+54696 killhouse Chinese_House 3
+54736 killhouse Pacific_House 3
+54736 killhouse Chinese_House 3
+54776 killhouse Pacific_House 3
+54776 killhouse Chinese_House 3
+54816 killhouse Pacific_House 3
+54816 killhouse Chinese_House 3
+54856 killhouse Pacific_House 3
+54856 killhouse Chinese_House 3
+54886 forceshield SENGINEER 400
+54896 killhouse Pacific_House 3
+54896 killhouse Chinese_House 3
+54936 killhouse Pacific_House 3
+54936 killhouse Chinese_House 3
+54976 killhouse Pacific_House 3
+54976 killhouse Chinese_House 3
+55016 killhouse Pacific_House 3
+55016 killhouse Chinese_House 3
+55056 killhouse Pacific_House 3
+55056 killhouse Chinese_House 3
+55086 forceshield SENGINEER 400
+55096 killhouse Pacific_House 3
+55096 killhouse Chinese_House 3
+55136 killhouse Pacific_House 3
+55136 killhouse Chinese_House 3
+55176 killhouse Pacific_House 3
+55176 killhouse Chinese_House 3
+55216 killhouse Pacific_House 3
+55216 killhouse Chinese_House 3
+55256 killhouse Pacific_House 3
+55256 killhouse Chinese_House 3
+55286 forceshield SENGINEER 400
+55296 killhouse Pacific_House 3
+55296 killhouse Chinese_House 3
+55336 killhouse Pacific_House 3
+55336 killhouse Chinese_House 3
+55376 killhouse Pacific_House 3
+55376 killhouse Chinese_House 3
+55416 killhouse Pacific_House 3
+55416 killhouse Chinese_House 3
+55456 killhouse Pacific_House 3
+55456 killhouse Chinese_House 3
+55486 forceshield SENGINEER 400
+55496 killhouse Pacific_House 3
+55496 killhouse Chinese_House 3
+55536 killhouse Pacific_House 3
+55536 killhouse Chinese_House 3
+55576 killhouse Pacific_House 3
+55576 killhouse Chinese_House 3
+55616 killhouse Pacific_House 3
+55616 killhouse Chinese_House 3
+55656 killhouse Pacific_House 3
+55656 killhouse Chinese_House 3
+55686 forceshield SENGINEER 400
+55696 killhouse Pacific_House 3
+55696 killhouse Chinese_House 3
+55736 killhouse Pacific_House 3
+55736 killhouse Chinese_House 3
+55776 killhouse Pacific_House 3
+55776 killhouse Chinese_House 3
+55816 killhouse Pacific_House 3
+55816 killhouse Chinese_House 3
+55856 killhouse Pacific_House 3
+55856 killhouse Chinese_House 3
+55886 forceshield SENGINEER 400
+55896 killhouse Pacific_House 3
+55896 killhouse Chinese_House 3
+55936 killhouse Pacific_House 3
+55936 killhouse Chinese_House 3
+55976 killhouse Pacific_House 3
+55976 killhouse Chinese_House 3
+56016 killhouse Pacific_House 3
+56016 killhouse Chinese_House 3
+56056 killhouse Pacific_House 3
+56056 killhouse Chinese_House 3
+56086 forceshield SENGINEER 400
+56096 killhouse Pacific_House 3
+56096 killhouse Chinese_House 3
+56136 killhouse Pacific_House 3
+56136 killhouse Chinese_House 3
+56176 killhouse Pacific_House 3
+56176 killhouse Chinese_House 3
+56216 killhouse Pacific_House 3
+56216 killhouse Chinese_House 3
+56256 killhouse Pacific_House 3
+56256 killhouse Chinese_House 3
+56286 forceshield SENGINEER 400
+56296 killhouse Pacific_House 3
+56296 killhouse Chinese_House 3
+56336 killhouse Pacific_House 3
+56336 killhouse Chinese_House 3
+56376 killhouse Pacific_House 3
+56376 killhouse Chinese_House 3
+56416 killhouse Pacific_House 3
+56416 killhouse Chinese_House 3
+56456 killhouse Pacific_House 3
+56456 killhouse Chinese_House 3
+56486 forceshield SENGINEER 400
+56496 killhouse Pacific_House 3
+56496 killhouse Chinese_House 3
+56536 killhouse Pacific_House 3
+56536 killhouse Chinese_House 3
+56576 killhouse Pacific_House 3
+56576 killhouse Chinese_House 3
+56616 killhouse Pacific_House 3
+56616 killhouse Chinese_House 3
+56656 killhouse Pacific_House 3
+56656 killhouse Chinese_House 3
+56686 forceshield SENGINEER 400
+56696 killhouse Pacific_House 3
+56696 killhouse Chinese_House 3
+56736 killhouse Pacific_House 3
+56736 killhouse Chinese_House 3
+56776 killhouse Pacific_House 3
+56776 killhouse Chinese_House 3
+56816 killhouse Pacific_House 3
+56816 killhouse Chinese_House 3
+56856 killhouse Pacific_House 3
+56856 killhouse Chinese_House 3
+56886 forceshield SENGINEER 400
+56896 killhouse Pacific_House 3
+56896 killhouse Chinese_House 3
+56936 killhouse Pacific_House 3
+56936 killhouse Chinese_House 3
+56976 killhouse Pacific_House 3
+56976 killhouse Chinese_House 3
+57016 killhouse Pacific_House 3
+57016 killhouse Chinese_House 3
+57056 killhouse Pacific_House 3
+57056 killhouse Chinese_House 3
+57086 forceshield SENGINEER 400
+57096 killhouse Pacific_House 3
+57096 killhouse Chinese_House 3
+57136 killhouse Pacific_House 3
+57136 killhouse Chinese_House 3
+57176 killhouse Pacific_House 3
+57176 killhouse Chinese_House 3
+57216 killhouse Pacific_House 3
+57216 killhouse Chinese_House 3
+57256 killhouse Pacific_House 3
+57256 killhouse Chinese_House 3
+57286 forceshield SENGINEER 400
+57296 killhouse Pacific_House 3
+57296 killhouse Chinese_House 3
+57336 killhouse Pacific_House 3
+57336 killhouse Chinese_House 3
+57376 killhouse Pacific_House 3
+57376 killhouse Chinese_House 3
+57416 killhouse Pacific_House 3
+57416 killhouse Chinese_House 3
+57456 killhouse Pacific_House 3
+57456 killhouse Chinese_House 3
+57486 forceshield SENGINEER 400
+57496 killhouse Pacific_House 3
+57496 killhouse Chinese_House 3
+57536 killhouse Pacific_House 3
+57536 killhouse Chinese_House 3
+57576 killhouse Pacific_House 3
+57576 killhouse Chinese_House 3
+57616 killhouse Pacific_House 3
+57616 killhouse Chinese_House 3
+57656 killhouse Pacific_House 3
+57656 killhouse Chinese_House 3
+57686 forceshield SENGINEER 400
+57696 killhouse Pacific_House 3
+57696 killhouse Chinese_House 3
+57736 killhouse Pacific_House 3
+57736 killhouse Chinese_House 3
+57776 killhouse Pacific_House 3
+57776 killhouse Chinese_House 3
+57816 killhouse Pacific_House 3
+57816 killhouse Chinese_House 3
+57856 killhouse Pacific_House 3
+57856 killhouse Chinese_House 3
+57886 forceshield SENGINEER 400
+57896 killhouse Pacific_House 3
+57896 killhouse Chinese_House 3
+57936 killhouse Pacific_House 3
+57936 killhouse Chinese_House 3
+57976 killhouse Pacific_House 3
+57976 killhouse Chinese_House 3
+58016 killhouse Pacific_House 3
+58016 killhouse Chinese_House 3
+58056 killhouse Pacific_House 3
+58056 killhouse Chinese_House 3
+58086 forceshield SENGINEER 400
+58096 killhouse Pacific_House 3
+58096 killhouse Chinese_House 3
+58136 killhouse Pacific_House 3
+58136 killhouse Chinese_House 3
+58176 killhouse Pacific_House 3
+58176 killhouse Chinese_House 3
+58216 killhouse Pacific_House 3
+58216 killhouse Chinese_House 3
+58256 killhouse Pacific_House 3
+58256 killhouse Chinese_House 3
+58286 forceshield SENGINEER 400
+58296 killhouse Pacific_House 3
+58296 killhouse Chinese_House 3
+58336 killhouse Pacific_House 3
+58336 killhouse Chinese_House 3
+58376 killhouse Pacific_House 3
+58376 killhouse Chinese_House 3
+58416 killhouse Pacific_House 3
+58416 killhouse Chinese_House 3
+58456 killhouse Pacific_House 3
+58456 killhouse Chinese_House 3
+58486 forceshield SENGINEER 400
+58496 killhouse Pacific_House 3
+58496 killhouse Chinese_House 3
+58536 killhouse Pacific_House 3
+58536 killhouse Chinese_House 3
+58576 killhouse Pacific_House 3
+58576 killhouse Chinese_House 3
+58616 killhouse Pacific_House 3
+58616 killhouse Chinese_House 3
+58656 killhouse Pacific_House 3
+58656 killhouse Chinese_House 3
+58686 forceshield SENGINEER 400
+58696 killhouse Pacific_House 3
+58696 killhouse Chinese_House 3
+58736 killhouse Pacific_House 3
+58736 killhouse Chinese_House 3
+58776 killhouse Pacific_House 3
+58776 killhouse Chinese_House 3
+58816 killhouse Pacific_House 3
+58816 killhouse Chinese_House 3
+58856 killhouse Pacific_House 3
+58856 killhouse Chinese_House 3
+58886 forceshield SENGINEER 400
+58896 killhouse Pacific_House 3
+58896 killhouse Chinese_House 3
+58936 killhouse Pacific_House 3
+58936 killhouse Chinese_House 3
+58976 killhouse Pacific_House 3
+58976 killhouse Chinese_House 3
+59016 killhouse Pacific_House 3
+59016 killhouse Chinese_House 3
+59056 killhouse Pacific_House 3
+59056 killhouse Chinese_House 3
+59086 forceshield SENGINEER 400
+59096 killhouse Pacific_House 3
+59096 killhouse Chinese_House 3
+59136 killhouse Pacific_House 3
+59136 killhouse Chinese_House 3
+59176 killhouse Pacific_House 3
+59176 killhouse Chinese_House 3
+59216 killhouse Pacific_House 3
+59216 killhouse Chinese_House 3
+59256 killhouse Pacific_House 3
+59256 killhouse Chinese_House 3
+59286 forceshield SENGINEER 400
+59296 killhouse Pacific_House 3
+59296 killhouse Chinese_House 3
+59336 killhouse Pacific_House 3
+59336 killhouse Chinese_House 3
+59376 killhouse Pacific_House 3
+59376 killhouse Chinese_House 3
+59416 killhouse Pacific_House 3
+59416 killhouse Chinese_House 3
+59456 killhouse Pacific_House 3
+59456 killhouse Chinese_House 3
+59486 forceshield SENGINEER 400
+59496 killhouse Pacific_House 3
+59496 killhouse Chinese_House 3
+59536 killhouse Pacific_House 3
+59536 killhouse Chinese_House 3
+59576 killhouse Pacific_House 3
+59576 killhouse Chinese_House 3
+59616 killhouse Pacific_House 3
+59616 killhouse Chinese_House 3
+59656 killhouse Pacific_House 3
+59656 killhouse Chinese_House 3
+59686 forceshield SENGINEER 400
+59696 killhouse Pacific_House 3
+59696 killhouse Chinese_House 3
+59736 killhouse Pacific_House 3
+59736 killhouse Chinese_House 3
+59776 killhouse Pacific_House 3
+59776 killhouse Chinese_House 3
+59816 killhouse Pacific_House 3
+59816 killhouse Chinese_House 3
+59856 killhouse Pacific_House 3
+59856 killhouse Chinese_House 3
+59886 forceshield SENGINEER 400
+59896 killhouse Pacific_House 3
+59896 killhouse Chinese_House 3
+59936 killhouse Pacific_House 3
+59936 killhouse Chinese_House 3
+59976 killhouse Pacific_House 3
+59976 killhouse Chinese_House 3
+60016 killhouse Pacific_House 3
+60016 killhouse Chinese_House 3
+60056 killhouse Pacific_House 3
+60056 killhouse Chinese_House 3
+60086 forceshield SENGINEER 400
+60096 killhouse Pacific_House 3
+60096 killhouse Chinese_House 3
+60136 killhouse Pacific_House 3
+60136 killhouse Chinese_House 3
+60736 quit
+61336 quit

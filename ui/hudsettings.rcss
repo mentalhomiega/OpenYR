@@ -47,7 +47,7 @@ body.page-hud.settings-backdrop
 body.page-hud #tabs
 {
 	z-index: 0;
-	background-color: #0a0814b3;
+	background-color: var(--t-panel, #0a0814b3);
 }
 
 .page-hud #reveal
@@ -125,8 +125,8 @@ body.page-hud #tabs
 	width: 400dp;
 	box-sizing: border-box;
 	padding: 8dp 14dp 0 14dp;
-	background-color: #0a0814f0;
-	border-left: 1dp #4d3d6b;
+	background-color: var(--t-column, #0a0814f0);
+	border-left: 1dp var(--t-column-edge, #4d3d6b);
 	pointer-events: auto;
 	display: flex;
 	flex-direction: column;
@@ -170,8 +170,8 @@ body.page-hud #framework-row
 	align-items: center;
 	margin: 4dp 0;
 	padding: 4dp 6dp 4dp 10dp;
-	border-left: 4dp #c8b8ff;
-	background-color: #2a2145;
+	border-left: 4dp var(--t-accent-strong, #c8b8ff);
+	background-color: var(--t-select, #2a2145);
 }
 
 body.page-hud #framework-row p
@@ -263,13 +263,13 @@ body.page-hud #picked #picked-name
 
 body.page-hud #picked #picked-name.ignored
 {
-	color: #b9aad6;
+	color: var(--t-muted, #b9aad6);
 }
 
 body.page-hud #picked-reason, body.page-hud #picked-snap
 {
 	padding-left: 6dp;
-	border-left: 3dp #c8b8ff;
+	border-left: 3dp var(--t-accent-strong, #c8b8ff);
 }
 
 body.page-hud #controls
@@ -347,15 +347,15 @@ body.page-hud #advanced-part .fold
 	width: 100%;
 	padding: 0 12dp;
 	text-align: left;
-	background-color: #2a2145;
-	border: 2dp #8b78c4;
+	background-color: var(--t-select, #2a2145);
+	border: 2dp var(--t-edge, #8b78c4);
 	border-radius: 4dp;
 }
 
 body.page-hud #advanced-part .fold:hover, body.page-hud #advanced-part .fold:focus
 {
-	background-color: #3b2f63;
-	border-color: #c8b8ff;
+	background-color: var(--t-hover-top, #3b2f63);
+	border-color: var(--t-accent-strong, #c8b8ff);
 }
 
 body.page-hud #hud-buttons
@@ -399,7 +399,7 @@ body.page-hud #elements .item
 body.page-hud #elements .item.part
 {
 	margin-left: 16dp;
-	border-left: 3dp #6c5d94;
+	border-left: 3dp var(--t-edge-dim, #6c5d94);
 }
 
 body.page-hud #elements .item .name
@@ -413,13 +413,13 @@ body.page-hud #elements .item .state
 	flex: 0 0 auto;
 	font-size: 12dp;
 	line-height: 22dp;
-	color: #b9aad6;
+	color: var(--t-muted, #b9aad6);
 }
 
 /* A locked element keeps a readable name, dimmer, with the word "locked" beside it; the reason shows under Selected part. */
 body.page-hud #elements .item.ignored .name
 {
-	color: #b9aad6;
+	color: var(--t-muted, #b9aad6);
 }
 
 body.page-hud #description
@@ -465,8 +465,8 @@ body.page-hud #hud-footer button
 
 .page-hud .hud-box.mock .edge
 {
-	background-color: #6a6388;
-	border: 1dp #b9aad6;
+	background-color: var(--t-edge-dim, #6a6388);
+	border: 1dp var(--t-muted, #b9aad6);
 }
 
 /* An element that covers much of the screen, such as the performance overlay's area, is an outline only, so the
@@ -478,8 +478,8 @@ body.page-hud #hud-footer button
 
 .page-hud .hud-box.mock.locked .edge
 {
-	background-color: #3a3550;
-	border-color: #6a6388;
+	background-color: var(--t-rule, #3a3550);
+	border-color: var(--t-edge-dim, #6a6388);
 }
 
 .page-hud .hud-box:hover .edge, .page-hud .hud-box:focus .edge
@@ -629,16 +629,16 @@ body.page-hud #hud-footer button
 
 .page-hud .mock-screen
 {
-	background-color: #1a1626;
-	border: 1dp #b9aad6;
+	background-color: var(--t-popup, #1a1626);
+	border: 1dp var(--t-muted, #b9aad6);
 }
 
 .page-hud .mock-outline
 {
-	border: 1dp #b9aad6;
+	border: 1dp var(--t-muted, #b9aad6);
 }
 
 .page-hud .mock-context
 {
-	background-color: #3a3550;
+	background-color: var(--t-rule, #3a3550);
 }

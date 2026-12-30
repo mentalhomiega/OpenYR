@@ -9699,17 +9699,28 @@ std::vector<int> MapClass::Copy_Subzones(void) const
 }
 
 
-void MapClass::Put_Back_Subzones(std::vector<int> const & copy)
+/// <returns>bool; Did the copy hold the subzones of a map of this size? One that does not may leave a part of them behind.</returns>
+bool MapClass::Put_Back_Subzones(std::vector<int> const & copy)
 {
 	int const * next = copy.data();
+	int const * const end = next + copy.size();
 	std::size_t const cells = CellZoneCount * sizeof(CellSubzoneStruct) / sizeof(int);
+	if (copy.size() < cells) {
+		return(false);
+	}
 	std::memcpy(CellSubzones, next, cells * sizeof(int));
 	next += cells;
 	for (int level = 0; level < SUBZONE_COUNT; level++) {
+		if (end - next < 2) {
+			return(false);
+		}
 		SubzoneTrackingEntryCount[level] = *next++;
 		int const count = *next++;
 		SubzoneTracking[level].Clear();
 		for (int index = 0; index < count; index++) {
+			if (end - next < 4 || end - next < 4 + (std::ptrdiff_t)next[3]) {
+				return(false);
+			}
 			SubzoneTracking[level].Add(SubzoneTrackingStruct());
 			SubzoneTrackingStruct & subzone = SubzoneTracking[level][index];
 			subzone.ParentSubzoneID = *next++;
@@ -9725,6 +9736,7 @@ void MapClass::Put_Back_Subzones(std::vector<int> const & copy)
 		}
 	}
 	Search.Reset();
+	return(true);
 }
 
 

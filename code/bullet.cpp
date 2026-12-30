@@ -2197,10 +2197,8 @@ void BulletClass::Airburst(void)
 			offsets = Cluster_Offsets(Class, offsets);
 		}
 		int const damage = Bomblet_Damage(Class, weapon, Payback);
-		if (AutoTest_Active()) {
-			DebugString("AUTOTEST airburst %s over %d,%d aimed at %d,%d around %d,%d: %d cells\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y,
-				TarCom != NULL ? TarCom->As_Coord().As_Cell().X : -1, TarCom != NULL ? TarCom->As_Coord().As_Cell().Y : -1, center.X, center.Y, (int)offsets.size());
-		}
+		AUTOTEST_LOG("airburst %s over %d,%d aimed at %d,%d around %d,%d: %d cells\n", Class->Name(), Center_Coord().As_Cell().X, Center_Coord().As_Cell().Y,
+			TarCom != NULL ? TarCom->As_Coord().As_Cell().X : -1, TarCom != NULL ? TarCom->As_Coord().As_Cell().Y : -1, center.X, center.Y, (int)offsets.size());
 		for (auto const & offset : offsets) {
 			Cell const cell(center.X + offset.first, center.Y + offset.second);
 			if (!Map.In_Radar(cell)) {
