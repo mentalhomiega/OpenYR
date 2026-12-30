@@ -67,13 +67,6 @@ site_exclusions:
 
   - path: code/techtype.cpp
     function: TechnoTypeClass::Post_Load
-    keys: [Cameo]
-    classification: duplicate
-    canonical_key: Cameo
-    reason: Save-game restoration re-reads the same Cameo art setting already extracted from the type reader.
-
-  - path: code/techtype.cpp
-    function: TechnoTypeClass::Post_Load
     keys: [CameoPCX]
     classification: duplicate
     canonical_key: CameoPCX

@@ -1,0 +1,20 @@
+; A Robot Tank (ROBO) of Mental Omega has unlimited ammunition on land and three rounds on water, where it is another type (ROBOW,
+; Convert.Water and Convert.Land). Back on land it has unlimited ammunition again and goes on firing.
+; Expected: "Convert: ROBO becomes ROBOW", then "Convert: ROBOW becomes ROBO". The last two ammo lines give ROBO -1 rounds of -1, and from
+; frame 1400 on the log has a DAMAGETRACE line with RoboLaserWH about every 20 frames.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/mo-robot-tank-ashore.txt -Mods MentalOmega -Map XMP08T2.MAP -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Filter "Convert:|AUTOTEST   ammo|DAMAGETRACE|Exception"
+30 command CenterBase
+35 reveal
+38 enemy YACNST 89 63
+40 own ROBO 87 65
+60 move ROBO 85 65
+300 ammo ROBOW
+310 strikeobj YACNST 89 63 3 all
+500 ammo ROBOW
+510 move ROBOW 87 65
+700 ammo ROBO
+710 strikeobj YACNST 89 63 3 all
+1400 damagetrace YACNST
+1500 ammo ROBO
+1501 quit

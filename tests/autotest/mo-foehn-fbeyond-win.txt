@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-foehn-fbeyond-win.txt -Mods MentalOmega -Map FBEYOND.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The player marks the Pacific Front landing, the Russian base falls, he builds a base, and his robots destroy the Psi Corps bases.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Guild1 House win" near frame 163600 by trigger 01000868.
+; Expected: "Game end: Guild1 House win" near frame 41200 by trigger 01000868.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
