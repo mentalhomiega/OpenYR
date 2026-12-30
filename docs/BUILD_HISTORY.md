@@ -58,7 +58,7 @@ Multiplayer:
   orders.
 - Network matches are recorded as replays.
 - Spectators and replay watchers have an interface of their own, with production and support powers.
-- You can show and change your name in the online lobby, and private chats open from their tab.
+- The online lobby shows the player's name and lets it be changed, and private chats open from their tab.
 - LAN lobbies take more than two people again, and say when a player cannot get the map.
 - A player who fails to load no longer takes the others out of the match.
 
@@ -122,37 +122,37 @@ Every player in a match needs 37; it does not play with 36.x.
   has the room an 8-player map gives, and it has that many numbered starts. Maps for 2 to 8 players
   are unchanged.
 - A random snow map with Cities above 0 no longer freezes the game.
-- You can watch a match: choose Spectator as your side in the skirmish screen, the LAN lobby or the
-  CnCNet room. A spectator takes no start, colour or team and does not use up a seat. The whole map is
+- Matches can be watched: choose Spectator as the side in the skirmish screen, the LAN lobby or the
+  CnCNet room. A spectator takes no start, color or team and does not use up a seat. The whole map is
   visible, and a match needs two sides that can fight; the start note says when it has only one. The
   result screen and the match menu list spectators apart from the players. A room's host turns
   spectators off with `/spectators off`.
 - When everyone has joined but some players have not pressed Accept, the host's Go! reads Force
   start in the CnCNet room and the LAN lobby. It asks first, naming who is not ready, and starts them
-  with the side, colour, start and team they have now. It stays off, with the reason beside it, while
+  with the side, color, start and team they have now. It stays off, with the reason beside it, while
   a player lacks the map or files, is on another build or is still joining. Auto-start still waits for
   everyone.
 - The Mods page lists mods as a tree. Yuri's Revenge and each total conversion (Mental Omega, say)
   have a round button, and one is chosen at a time. Submods (the Gedo Edition) and mission packs sit
   under their game, and turning one on chooses its game. Mission packs of one game can be on together.
 - Browse has a Type selector and names each mod's kind. A list that breaks these rules is shown as it
-  is, with a note on the row, until you change something.
+  is, with a note on the row, until something is changed.
 - A won mission has a star: bronze for Easy, silver for Normal and gold for Hard, with the
   difficulty's name at the end of the row. Winning it again on an easier difficulty keeps the better
-  star. Missions you won in an earlier build have an outlined star and read "Won".
+  star. Missions won in an earlier build have an outlined star and read "Won".
 - The mission list has a Campaign and a Custom side. Custom lists the missions of every mission pack
   that is on, under headings with the pack's name. Two packs can use the same map file names.
 - The main menu has a Statistics page, for this PC only. It shows games, wins and time for skirmish,
-  LAN and online games and campaign missions, your favourite country, your best score, what you
-  destroyed and lost, and your last ten matches. A mod has its own figures. A match counts when it
-  finishes or when you leave it after two minutes; spectating, replays and matches that go out of
-  sync do not count. Reset asks first. The figures are in `Statistics.ini` in your user folder and are
+  LAN and online games and campaign missions, the favorite country, the best score, what was
+  destroyed and lost, and the last ten matches. A mod has its own figures. A match counts when it
+  finishes or is left after two minutes; spectating, replays and matches that go out of
+  sync do not count. Reset asks first. The figures are in `Statistics.ini` in the user folder and are
   never sent anywhere.
 - There is a new setup program in the style of the game, which also repairs and removes OpenYR.
 - Mods are installed on the Mods page of Options, from a folder or a zip. The launcher no longer asks
   which mod to play.
 - The Mods page has a Browse mods... view with a search box, listing mods from our own list. Get opens
-  the mod's page in your browser. When the download finishes, the game finds it in your Downloads
+  the mod's page in the browser. When the download finishes, the game finds it in the Downloads
   folder and asks before installing it. It never installs, opens or deletes anything by itself. A .7z
   or .rar file has to be unpacked first, then installed with Install from folder. Installers (.exe)
   are never run.
@@ -206,7 +206,7 @@ Every player in a match needs 37; it does not play with 36.x.
 - In game:
   - Vehicles no longer slow to a crawl when crushing sandbags and other weak walls (measured against real
     Mental Omega and Yuri's Revenge).
-  - Mental Omega units with poison or energy clouds show their own effect instead of a grey weather cloud.
+  - Mental Omega units with poison or energy clouds show their own effect instead of a gray weather cloud.
   - Ordering hundreds of units at full zoom-out no longer causes a lag spike.
   - Classic interface: super weapon timers sit above the bottom command strip instead of under it.
   - Transports unload as in the original game: an amphibious transport or Night Hawk over water travels to the
@@ -223,26 +223,26 @@ Every player in a match needs 37; it does not play with 36.x.
     and lists every problem before anything changes.
   - Every install, update and mod install writes a log in `Logs`. If one fails, the message names the file and
     the Windows error, and Send report uploads the log (only when you click it).
-  - An install or update that was stopped halfway is undone or finished the next time you start.
+  - An install or update that was stopped halfway is undone or finished at the next start.
 - Menus: the battle behind the menus also runs with the Classic in-game interface. With a mod, a map the mod
   ships is listed once instead of twice. The version line reads the right beta.
-- In game: fences and other thin map art no longer flicker while you scroll at 4K.
+- In game: fences and other thin map art no longer flicker while the map scrolls at 4K.
 
 ## New in 36.1
 
 - Installing Mental Omega or Gedo Edition from the official download (Install from file) works: the launcher
-  recognises the mod by its own files and adds OpenYR's mod.ini itself.
+  recognizes the mod by its own files and adds OpenYR's mod.ini itself.
 
 ## New in 36
 
 - Menus and settings:
-  - Options for testing (defence range, selection order, flat placement grid, separate support-power tab, label
+  - Options for testing (defense range, selection order, flat placement grid, separate support-power tab, label
     plates, sidebar sort, original game speeds, battle behind the menus, modern sound mix) moved to a Debug tab
     that shows only with Debug mode on.
   - Autosave is set in minutes (Off, 5, 10, 15, 30; default 10).
   - The cinematic zoom switch is on the Game page, and the camera keeps a scene's zoom after the scene ends.
-  - Menu text wraps inside its buttons; the colour picker has the menu frame, an OK button, a brightness strip,
-    distinct colour names and a correct "closest standard colour".
+  - Menu text wraps inside its buttons; the color picker has the menu frame, an OK button, a brightness strip,
+    distinct color names and a correct "closest standard color".
   - The battle behind the menus starts again when the saved map is not in the map list.
 - In game:
   - The game's own cursor stays on over the sidebar and command bar.
@@ -289,7 +289,7 @@ Every player in a match needs 37; it does not play with 36.x.
   - The CnCNet room and the LAN lobby with Mental Omega are untested. A LAN game of one person and one computer
     player hung after Go in a check.
   - A few Mental Omega keys are still unread (`Hero`, `LaserInnerSpread`, `BurstDelay` beyond 4), and some unit
-    behaviour waits for a run of the real game (Cryobeam freeze, Raccoon EMP radius).
+    behavior waits for a run of the real game (Cryobeam freeze, Raccoon EMP radius).
 
 ## New in 35.3
 
@@ -301,10 +301,10 @@ Every player in a match needs 37; it does not play with 36.x.
 - Mental Omega and Gedo Edition:
   - Seven co-op maps that were won or lost at the start now play normally, and two Chrono co-op maps are fixed.
   - In the Soviet Special Op "Eclipse", the area around each Control Center is hidden again after the briefing; a lit strip stayed uncovered.
-  - The lobby greys out or hides modes and maps your install lacks, and tidies map names.
+  - The lobby grays out or hides modes and maps the install lacks, and tidies map names.
   - Co-op and challenge seats are laid out as in the CnCNet client, and co-op computer players are allied.
 - Fixes:
-  - Settings are saved in your `user` folder again, not the game folder.
+  - Settings are saved in the `user` folder again, not the game folder.
   - A crash when a shot landed on the edge of a slope is fixed.
   - Large battles on busy maps run faster: removing or cloaking a unit is about ten times cheaper.
 - Version text: a build that is not a numbered beta reads `Dev build after Beta 35.2`, naming the beta it came after.
@@ -347,7 +347,7 @@ Every player in a match needs 37; it does not play with 36.x.
     band as a click.
   - The map picture no longer flashes while a mission's camera zoom ends and the map draw is late.
   - Radar blips follow the original's rules for neutral buildings, radar-invisible objects and the fog.
-  - Ore and gems are drawn on the radar in the original's fixed colour.
+  - Ore and gems are drawn on the radar in the original's fixed color.
   - A Night Hawk lands near the jump jets hovering over water to unload them, and a vessel held by a Giant Squid
     turns to its target.
   - A defeated computer house no longer ends the battle behind the title menus.
@@ -393,12 +393,12 @@ Every player in a match needs 37; it does not play with 36.x.
     saying what it does.
   - A Credits screen thanks our testers and contributors: Credits in the main menu, OpenYR Credits under Movies &
     Credits in the classic menu style.
-  - The modern in-game interface has redesigned panels with sharp icon sheets, and the radar draws at your screen's
+  - The modern in-game interface has redesigned panels with sharp icon sheets, and the radar draws at the screen's
     resolution.
   - A new Interface page in Settings sets the HUD size and offers "Classic panel art", which draws the panel frames
     and the command bar with Yuri's Revenge's own sidebar art.
   - "Movable HUD" on that page (off by default) draws the timers, messages, FPS counts and
-    command bar from interface files, and lets you move, resize and hide parts of the panel.
+    command bar from interface files, and lets parts of the panel be moved, resized and hidden.
 - Audio:
   - A modern sound mix (Settings > Audio, on by default): a limiter keeps a busy battle from distorting, 48 sound
     effects play at once, and unit replies have 12 voices of their own. "Speech priority" turns the
@@ -503,7 +503,7 @@ Every player in a match needs 37; it does not play with 36.x.
     Later buttons. The launcher no longer asks at start; `[Update]` `AskInLauncher=yes` in
     `OPENTS.INI` brings the question back.
   - The Display page of Settings opens during a game. Each side's panels in the modern interface
-    take a colour of their own.
+    take a color of their own.
   - Selecting units in a box now picks combat units first (a setting, on by default).
   - The pointer keeps the scroll arrow steady while it rests on a screen edge; it no longer
     flickers there or while the view coasts to a stop.
@@ -576,7 +576,7 @@ Every player in a match needs 37; it does not play with 36.x.
 - Lighting and random maps: map lighting and generated maps now follow Yuri's Revenge
   (missing `[Lighting]` values, ion storm and Dominator lighting, `RMGMD.INI`).
 - Interface: drag selection works below the bottom panel; the command bar Beacon button
-  works; cancelling Settings restores the sidebar rows; Reset updates the defence range option.
+  works; canceling Settings restores the sidebar rows; Reset updates the defense range option.
 - Fixes: crashes from zoomed-out screenshots and out-of-range `GameSpeed` values.
 - Modding: new `ParadropInUsableArea=` and `BodyFrameFromIdle=` keys; `Emissive=` now applies
   to laser and bolt weapons.
@@ -585,24 +585,24 @@ Every player in a match needs 37; it does not play with 36.x.
 
 ## New in 32
 
-- Replays: turn on Options > Game > "Record replays" and every skirmish you start is
+- Replays: turn on Options > Game > "Record replays" and every skirmish is
   saved. The main menu's Replays entry lists them (map, players, date, length, result) and
   plays or deletes one. During playback, Pause or keypad + pauses or speeds it up.
-- Your own music: put WAV, OGG, FLAC or MP3 files in the `Music` folder inside the
-  `user` folder. The sound options choose the original tracks, yours, or both.
-- Colour picker: the free colour picker writes the chosen colour as numbers (red, green,
-  blue and hex), names the nearest of the eight lobby colours, and shows the shades units are
+- Custom music: put WAV, OGG, FLAC or MP3 files in the `Music` folder inside the
+  `user` folder. The sound options choose the original tracks, the added ones, or both.
+- Color picker: the free color picker writes the chosen color as numbers (red, green,
+  blue and hex), names the nearest of the eight lobby colors, and shows the shades units are
   drawn in.
-- Skirmish alone: a skirmish with no computer players now starts. It ends when you lose,
-  quit, or a map trigger ends it.
+- Skirmish alone: a skirmish with no computer players now starts. It ends when the player loses
+  or quits, or a map trigger ends it.
 - Mission Score screen: a won mission shows Yuri's Revenge's score screen with rank, par
-  time, your time and enemies destroyed.
+  time, time taken and enemies destroyed.
 - Sidebar: the modern build panel lets the map show through. Options > Graphics >
   "Sidebar opacity" sets how much (80% by default).
 - Built-in CnCNet lobby:
   - The map picker (also in skirmish and LAN) sorts, has a search box and a filter, and
     shows the file name after a map name that two different files share.
-  - The room shows its name, column headings, and each player's side, colour and status in
+  - The room shows its name, column headings, and each player's side, color and status in
     words. The leave button says Close room or Leave room, Kick Player needs another player
     picked, and a line next to Go! says what is missing.
   - The host can type `/FrameSendRate`, `/MaxAhead` and `/ProtocolVersion` in the room chat;
@@ -620,22 +620,22 @@ Every player in a match needs 37; it does not play with 36.x.
     aircraft, and drops a vehicle onto a bridge deck.
   - Units in the air, or held by a Magnetron, can't start cloaking.
   - An MCV that deploys plays the construction yard's build-up.
-  - Only the first unit you select answers. Selecting a whole team gets one reply.
-  - Attack-move (Ctrl+Shift) also works when you click on a unit or building, if every
+  - Only the first unit selected answers. Selecting a whole team gets one reply.
+  - Attack-move (Ctrl+Shift) also works on a click on a unit or building, if every
     selected unit can attack, and the pointer is the original turning ring while it is armed.
-  - A Kirov, Siege Chopper or Rocketeer you move stays at its spot and holds fire until you give
-    it an order or set it to guard.
+  - A Kirov, Siege Chopper or Rocketeer that was moved stays at its spot and holds fire until it
+    gets an order or is set to guard.
   - Engine and movement sounds follow the unit instead of staying where it started.
   - A spy's view of a building is shared with every player of the same country.
   - Paratroopers from a support power land around the target cell as in the original.
   - A Terror Drone that lands while still moving stays quiet until it stops, as in the original.
   - Observers and defeated players no longer see what other players' factories are building.
-- Fixes from your reports:
-  - Allied mission 4 ends when you win: a deployed Slave Miner no longer counts as a unit.
+- Fixes from tester reports:
+  - Allied mission 4 ends when it is won: a deployed Slave Miner no longer counts as a unit.
   - Loading a save with sensor units, or one with a unit sent off the map, no longer fails.
   - A building weapon with no projectile and a jump-jet vehicle with no landing cell no
     longer crash the game.
-  - A crash in the built-in CnCNet lobby when a connection was cancelled is fixed.
+  - A crash in the built-in CnCNet lobby when a connection was canceled is fixed.
 - Animations and effects now match Yuri's Revenge:
   - Destroyed Kirovs, Siege Choppers and Floating Discs fall spinning and explode where they
     land; a Kirov drops its bomb as it hits the ground. A shot-down Rocketeer falls too.
@@ -656,7 +656,7 @@ Every player in a match needs 37; it does not play with 36.x.
   - A small cross or spanner beside the health bar shows a unit that heals itself.
   - The repair wrench sits on the building with no offset; there is no power-off icon, as in
     the original. Ammo rows have one pip per shot.
-  - The rally line is a dashed line in your colour with a dark edge under it.
+  - The rally line is a dashed line in the player's color with a dark edge under it.
   - Waypoint paths show only in planning mode (Z), with the original numbering.
 - More crash fixes: a Psychic Dominator blast that destroys a structure can no longer
   freeze the game, and a one-time nuke no longer crashes it.
@@ -676,15 +676,15 @@ Every player in a match needs 37; it does not play with 36.x.
   logs contain player nicknames and details of your PC, such as its Windows version, processor
   and graphics card. `ReportUpload=never` under `[Options]` in `RA2MD.INI` stops the question;
   `ReportUpload=always` sends without asking.
-- Defence range: selecting one of your powered defences draws a ring at its weapon range.
-  The "Defence range" switch turns it off; it starts on in the modern
+- Defense range: selecting an own powered defense draws a ring at its weapon range.
+  The "Defense range" switch turns it off; it starts on in the modern
   interface and off in the classic one.
 - Classic menus: every classic screen fits at 800x600 and larger sizes, and the Skirmish
   setup no longer covers the title logo.
 - Keyboard page: it says why a key can't be bound, and names commands that a reset or a
   scheme change leaves without a key. Holding Ctrl and Shift while clicking the ground still
   gives attack-move in both schemes.
-- Fixes from your reports:
+- Fixes from tester reports:
   - Harriers and Black Eagles are limited to the number of free airfield pads.
   - A Crazy Ivan in an IFV sets off its bomb when the IFV is destroyed, and an Ivan clicked
     on a friendly transport boards it.
@@ -693,9 +693,9 @@ Every player in a match needs 37; it does not play with 36.x.
   - A nuke launch plays the air-raid siren.
   - A spy copying a disguised spy takes on that spy's disguise.
   - Passengers can't fire from a transport that a Chrono Legionnaire is erasing.
-  - Repair missions use only your own repair depots, and clicking the primary factory again
+  - Repair missions use only the player's own repair depots, and clicking the primary factory again
     keeps it primary.
-  - Turreted vehicles no longer show coloured noise during a chronoshift.
+  - Turreted vehicles no longer show colored noise during a chronoshift.
   - Cursors past the first few hundred frames draw again, and attack-move shows the attack
     cursor over the shroud.
 - Online: the built-in lobby won't start while a player is on a different OpenYR build,
@@ -708,13 +708,13 @@ Every player in a match needs 37; it does not play with 36.x.
   Revenge's fixed online timing, so orders respond much faster. Only the host's setting counts;
   `TimingPolicy=Gamemd` under `[CnCNet]` in `RA2MD.INI` switches back.
 - Mission end: winning or losing a mission shows Yuri's Revenge's banner pictures
-  ("Mission Accomplished", "Mission Failed", "You Are Victorious!", "Game Over"), centred in
+  ("Mission Accomplished", "Mission Failed", "You Are Victorious!", "Game Over"), centered in
   the map area.
 - Speed: the game sends only the changed parts of the screen to the graphics card, so the
   screen can update far more often, most of all when zoomed out.
 - Menus: the battle behind the menus always runs at 30 frames a second. The modern main
   menu fits all its buttons, and the modern network room is the size of the skirmish lobby,
-  with a labelled Kick Player button.
+  with a labeled Kick Player button.
 - Saves from earlier betas don't load in this one.
 
 ## New in 29
@@ -740,9 +740,9 @@ Every player in a match needs 37; it does not play with 36.x.
 - Audio: Settings > Audio has separate sliders for unit voices and for movies. The
   Voice slider is now called EVA and covers announcements and taunts.
 - Camera: the zoom-out stops where the whole map fits, and the view stops at the map's
-  right edge under the panel. Scripted scenes zoom to a 1600x900-sized view and give your
-  zoom back afterwards; Options > Accessibility turns this off.
-- Fixes from your reports:
+  right edge under the panel. Scripted scenes zoom to a 1600x900-sized view and give the
+  player's zoom back afterwards; Options > Accessibility turns this off.
+- Fixes from tester reports:
   - The chronoshift swirl covers the whole map view, including the bottom rows.
   - Dreadnought missiles dive over several cells instead of dropping straight down.
   - The superweapon target ring and the building placement footprint stay under the pointer
@@ -763,14 +763,14 @@ Every player in a match needs 37; it does not play with 36.x.
 - Co-op matches play as in Yuri's Revenge: every person and computer player on a side is
   allied, players start at their own positions, the computer players band together, the
   briefing opens from the sidebar, the co-op campaign picture shows while the match loads, and
-  a win by any person on your side wins for you.
+  a win by any person on a side wins for the whole side.
 - Menus: the modern menus have solid panels, larger buttons and the game logo, and the
   skirmish lobby, network lobby, CnCNet page, Settings and dialogs match them.
 - Fixes:
   - The game no longer closes when a chronoshifted soldier lands, or on maps with a broken tile.
   - An Ivan bomb goes off when the unit carrying it is destroyed.
   - An engineer sent into an allied building stays alive.
-  - The radar's ground colours match the original, and units that show on the radar stay
+  - The radar's ground colors match the original, and units that show on the radar stay
     hidden under the shroud.
   - The sidebar orders its pictures as Yuri's Revenge does, and the superweapon tab flashes
     when one is ready.
@@ -784,8 +784,8 @@ Every player in a match needs 37; it does not play with 36.x.
 
 ## New in 26
 
-- Fixes from your reports:
-  - Spies enter enemy buildings again when you click them, so they can steal veterancy, cut
+- Fixes from tester reports:
+  - Spies enter enemy buildings again on a click, so they can steal veterancy, cut
     power, steal money and so on.
   - Kirovs and other hovering units reveal the map while they fly, not only when they stop.
   - Boris's airstrike recharges from when the last MiG leaves, the MiGs are called when his
@@ -805,16 +805,16 @@ Every player in a match needs 37; it does not play with 36.x.
 
 ## New in 25
 
-- Fixes from your reports:
+- Fixes from tester reports:
   - Units can be ordered onto bridges again, not only across them.
   - Shipyards keep their crane and arch after building a ship, and damaged ones use their
     damaged animations. A damaged Service Depot does too.
   - Shipyard rally points can be set on water.
   - Tanks and War Miners board the Amphibious Transport, on the beach or in the water.
-  - Your submarines and other cloaking units on guard attack enemies on their own.
+  - Submarines and other cloaking units on guard attack enemies on their own.
   - A Boomer firing cruise missiles stays surfaced for the whole attack, as in the original.
-  - In Allied 7, Yuri no longer sends engineers for the oil derricks before you find them.
-    Neutral buildings never reveal the map for you, as in the original.
+  - In Allied 7, Yuri no longer sends engineers for the oil derricks before the player finds them.
+    Neutral buildings never reveal the map, as in the original.
 - Stricter checks on map, model and archive files from the internet, with a
   line in the Debug log naming any file that is refused. Every original game file passes.
 - Saves from Beta 24 do not load.
@@ -822,25 +822,25 @@ Every player in a match needs 37; it does not play with 36.x.
 ## New in 24
 
 - Menus in OpenRA's style: a silent computer battle plays behind the menus on a random map big
-  enough to fill the screen, and a new one starts when a side wins or when you come back from a game. Turn it off with Options >
+  enough to fill the screen, and a new one starts when a side wins and after each game. Turn it off with Options >
   Display > "Battle background". Tell us if the menus feel slow while it runs.
-- Menu colours: Options > Display > Menu theme picks Allied, Soviet or Yuri colours, or
-  Random, a new pick each time you start the game.
+- Menu colors: Options > Display > Menu theme picks Allied, Soviet or Yuri colors, or
+  Random, a new pick at each start of the game.
 - Settings screen: a tab column on the left, full-window pages with section headings, and
   Reset to defaults, Back and OK along the bottom. Back now throws away changes on the Game and
   Audio pages. New tabs: Graphics and Accessibility.
-- New settings: brightness and gamma, a colour-blind correction, HDR output (Automatic, On or
+- New settings: brightness and gamma, a color-blind correction, HDR output (Automatic, On or
   Off), a frame rate limit, Show FPS, screen shake, and a pixel-perfect font switch. New defaults:
   the desktop resolution, V-Sync on, the Windows pointer, the modern in-game interface.
-- Player colours: both lobbies have one colour button that opens a picker with the usual
-  colours, colour-blind-safe presets and any colour you like. The lobbies remember your last map
+- Player colors: both lobbies have one color button that opens a picker with the usual
+  colors, color-blind-safe presets and any other color. The lobbies remember the last map
   and options, and the LAN host remembers its last map.
 - Keys: the Keyboard page is rebuilt with two keys per command. New: attack-move, the side
   mouse buttons and the wheel, and grid building (hold Caps Lock and press a key to build the
   matching sidebar cameo).
 - Mission browser: Single Player > New Campaign lists every mission in folding groups, Allied
   and Soviet, with its loading picture and briefing. Pick one, set the difficulty and press Play;
-  it remembers your last pick.
+  it remembers the last pick.
 - Red Alert 2 campaign: when a campaign list names Red Alert 2's missions, as the CnCNet
   client's does, all 26 now start and play, and the browser shows them under their real names.
   Their pictures come from Yuri's Revenge's files, so some show a Yuri's Revenge mission's
@@ -861,21 +861,21 @@ Every player in a match needs 37; it does not play with 36.x.
   vehicles it lets go; mind control links arc as in the original; waypoint markers and path lines
   look as in the original; harvesters show the ore-gathering effect; barrel recoil and bunkered
   vehicles face as in the original.
-- Fixes from your reports:
+- Fixes from tester reports:
   - Opening Settings while the menu battle runs no longer crashes the game.
   - Each Settings tab opens its own page, so Keyboard opens the key bindings.
   - A waypoint path that ends in an attack: the whole group attacks, instead of half of it
     wandering off.
   - Viruses no longer pick vehicles as targets on their own.
-  - You hear only your own units' hurt and death voices, as in the original.
+  - Only the player's own units play their hurt and death voices, as in the original.
   - Buildings that can't be selected, such as the Parliament in London, show their health bar
-    when you point at them.
+    under the pointer.
   - Sensors cover the same area as in the original, and any unit with a sensor range uses it.
   - Slaves freed from a destroyed Slave Miner cheer, and the freed-slaves sound plays.
 - Freeze reports: if the game stops responding for 5 seconds, it writes a report folder
   `exception-hang-...` in `Exceptions`, even if it recovers. Please send it with the Debug log.
   `HangSeconds=` under `[Debug]` in `RA2MD.INI` changes the time; 0 turns it off.
-- Saves from Beta 23 do not load, because saves now keep free player colours.
+- Saves from Beta 23 do not load, because saves now keep free player colors.
 
 ## New in 23
 
@@ -892,7 +892,7 @@ Every player in a match needs 37; it does not play with 36.x.
   match.
 - Tank shading: tanks and other voxel units have the original's shine on the faces turned to
   the light. Before, they looked flat and dark.
-- Defence turrets: turrets on defences only jolt back when firing if the original does, and
+- Defense turrets: turrets on defenses only jolt back when firing if the original does, and
   the Grand Cannon's barrel recoils as in the original.
 
 ## New in 22
@@ -907,13 +907,13 @@ Every player in a match needs 37; it does not play with 36.x.
   the map now follow the original's rules.
 - Sidebar rows: the modern build panel shows four rows of cameos by default and ends
   under its scroll arrows, so the map shows below it. Options > Display > "Sidebar rows"
-  sets one row up to what fits the screen, and the panel resizes as you pick. The scroll
+  sets one row up to what fits the screen, and the panel resizes with the choice. The scroll
   arrows and PageUp and PageDown move a screenful of rows. The options page shows a small
-  picture of the panel that changes as you pick, and the setting is greyed out while the
+  picture of the panel that changes with the choice, and the setting is grayed out while the
   modern in-game interface is off.
-- Setup program: `OpenYR-Setup` finds your Yuri's Revenge install, installs OpenYR in its
+- Setup program: `OpenYR-Setup` finds the Yuri's Revenge install, installs OpenYR in its
   own folder and adds shortcuts. See [Install](TESTERS.md#install).
-- CnCNet from the menu: the main menu's CnCNet page makes the CnCNet copy for you. See
+- CnCNet from the menu: the main menu's CnCNet page makes the CnCNet copy. See
   [Multiplayer](TESTERS.md#multiplayer). `CnCNet setup.bat` does the same without the game.
 - Online game speed: online matches ran at about 30 frames a second whatever the lobby's
   speed was, and changing the speed during the match did nothing. Both now work, and the
@@ -936,7 +936,7 @@ Every player in a match needs 37; it does not play with 36.x.
   points, and spawned cruise missiles play the take-off animation, as in the original.
 - Prism tower support beams fade out over their duration, and structure lasers sit at the
   original's height on screen.
-- Lasers drawn in house colour use the original's colour mix, and V3 rockets start their
+- Lasers drawn in house color use the original's color mix, and V3 rockets start their
   take-off animation as in the original.
 - Mirage tanks disguised as trees can be clicked and picked up by the select-same-type key
   again. The select-same-type key (T) first picks matching units on screen, and a second tap
@@ -969,7 +969,7 @@ Every player in a match needs 37; it does not play with 36.x.
   every frame.
 - Firing flashes and electric bolts start at the weapon's mounting point, as in the original.
 - Units that can be built through PrerequisiteOverride (the Navy SEAL, Chrono Legionnaire and
-  Yuri on the campaign maps that grant them) now become available when you own the building
+  Yuri on the campaign maps that grant them) now become available to the owner of the building
   that grants them.
 - Shots start moving on the next game update after firing, as in the original, rather
   than jumping ahead on the frame they are fired.
@@ -984,7 +984,7 @@ Every player in a match needs 37; it does not play with 36.x.
   the original.
 - Engineers clicked on a bridge repair hut owned by the civilians now walk to it and repair
   the bridge.
-- When a civilian building you garrisoned is abandoned and goes back to the civilians, it now
+- When a garrisoned civilian building is abandoned and goes back to the civilians, it now
   raises a radar ping with the "structure abandoned" line.
 - Multiplayer game modes: the launch file's `GameMode` (the CnCNet spawner's key) now picks
   the mode from MPModesMD.ini. Unholy Alliance starts each player with all three MCVs, Free For
@@ -998,20 +998,20 @@ Every player in a match needs 37; it does not play with 36.x.
   the original, including ones in transports or under repair. Units another player has
   mind-controlled stay with that player.
 - End of a match: a defeated player watching the match sees the "you have lost" caption
-  without the voice. If you win and lose on the same frame in skirmish or multiplayer, the win
+  without the voice. If a player wins and loses on the same frame in skirmish or multiplayer, the win
   counts. A match with nobody left playing ends at the first defeat, as in the original.
 - Classic sidebar: in a campaign, the button left of Options opens the mission briefing.
   The scroll arrows are the right way round, move a full screen of cameos per click, and are
-  greyed out when everything fits. Empty tabs can no longer be clicked, and the sidebar switches
+  grayed out when everything fits. Empty tabs can no longer be clicked, and the sidebar switches
   to a tab that has something to build. Tabs, arrows, repair and sell play their click sounds,
   and the briefing and Options buttons, tabs and arrows have tooltips.
 - Saves from build 17 do not load.
 
 ## New in 17
 
-- Defeated in multiplayer: you keep watching the match with the map revealed, as in the
+- Defeated in multiplayer: a defeated player keeps watching the match with the map revealed, as in the
   original. Beacons, planning, the unit-cycling keys, cheering and the game speed setting are
-  off for you until the match ends.
+  off for that player until the match ends.
 - Planning mode shows the original's hint messages: how to use it on entering and leaving
   it (once per mission), and why an order was refused. As in the original, stop, scatter, deploy
   and guard are refused while planning, and aircraft and buildings cannot take a plan. A unit
@@ -1019,7 +1019,7 @@ Every player in a match needs 37; it does not play with 36.x.
   added after an order that ends the plan (entering, capturing) or repeats forever (attacking or
   guarding a spot).
 - Radar events (minimap pings, the "under attack" warnings and the space-bar jump) follow
-  the original's rules for colours, how long a ping stays, and when a repeat is skipped. The
+  the original's rules for colors, how long a ping stays, and when a repeat is skipped. The
   space bar steps back through recent events. Superweapon launches, units lost, new units from
   a factory, repairs, spies, captures and bridge repairs now raise their ping, and their EVA line
   plays only with it.
@@ -1027,22 +1027,22 @@ Every player in a match needs 37; it does not play with 36.x.
 
 ## New in 16
 
-- Multiplayer: fixed a rarer desync where defences could pick different targets on each
+- Multiplayer: fixed a rarer desync where defenses could pick different targets on each
   player's machine. Units that have just been built or placed can now be targeted at once,
   as in the original.
 - Modern sidebar: the beacon button now places a beacon (multiplayer only), and the power
   button now switches buildings on and off. Repair, sell, power and beacon buttons light up while
   their mode is on. Choosing another mode, a building or a superweapon, or right-clicking, cancels
   beacon placement. The keyboard options' reset button now reads "Reset to YR Defaults".
-- Beacons: EVA now announces a beacon you place ("Beacon placed") and one an ally places
+- Beacons: EVA now announces a beacon the player places ("Beacon placed") and one an ally places
   ("Beacon detected"). As in the original, only the player who places a beacon hears its
   sound.
 - Saves from build 15 still load.
 
 ## New in 15
 
-- Planning mode plays its start and end sounds with a message, and a sound for each order
-  you add. An order whose target is gone is skipped instead of cancelling the whole plan. Stop,
+- Planning mode plays its start and end sounds with a message, and a sound for each added
+  order. An order whose target is gone is skipped instead of canceling the whole plan. Stop,
   scatter, deploy, sell and the other plain orders clear a unit's plan, as in the original.
 - Bridges: C4 on a bridge repair hut beside a high road bridge drops the span, and anyone
   on it falls.
@@ -1055,7 +1055,7 @@ Every player in a match needs 37; it does not play with 36.x.
 
 - Keys match Yuri's Revenge: every command has the original's default key. The Q, W, E and
   R sidebar tabs and Planning mode (Z) now have their keys. Added T (select all of this type
-  on screen), P (select armed units) and Y (select by rank). Keys you changed yourself are kept.
+  on screen), P (select armed units) and Y (select by rank). Changed keys are kept.
 - Multiplayer: network games stay in sync through a CnCNet-style relay, malformed network
   packets are dropped instead of crashing the game, and spectators from a launch file are
   seated as spectators. Fixed a desync where a computer's capture roll or a Mirage's disguise
@@ -1077,7 +1077,7 @@ Every player in a match needs 37; it does not play with 36.x.
 - Owner changes: a building taken by mind control, a Psychic Dominator or a mission trigger
   now hands its factory and build-time records to the new owner, so the old owner no longer
   builds faster from a factory it lost. An aircraft on a helipad changes owner with the pad.
-- Bridges: railway bridges are recognised on every map, so a bridge hut drops the span as in
+- Bridges: railway bridges are recognized on every map, so a bridge hut drops the span as in
   the original, and an engineer sent into the hut repairs it.
 - Saves from build 12 should still load.
 
@@ -1088,7 +1088,7 @@ Every player in a match needs 37; it does not play with 36.x.
   captured or mind-controlled factory no longer keeps the old owner's primary flag.
 - Paradrop planes no longer circle or hover over the map after dropping.
 - Virus poison clouds grow, drift and hurt infantry again.
-- Mirage tanks: a computer Mirage shows as a tank for a moment after firing; your own Mirage
+- Mirage tanks: a computer Mirage shows as a tank for a moment after firing; the player's own Mirage
   shimmers and shows as terrain for part of each cycle; allies see the disguise; a hit drops it.
 - Rocketeers keep their speed when given a new order, and when stopped they glide to a
   nearby cell and hover there.
@@ -1161,13 +1161,13 @@ Every player in a match needs 37; it does not play with 36.x.
   The credits and power numbers carry a $ and a lightning bolt, and an icon's edge lights up
   under the pointer. The icons are drafts. It is off by default; tell us what you think of it.
 - Command bar tooltips: hovering over a command bar button names it, as in Yuri's Revenge.
-- Allied 1 no longer freezes when you capture one particular tech power plant.
+- Allied 1 no longer freezes on the capture of one particular tech power plant.
 - Soviet 5: Yuri's slave miners deploy where they stop instead of driving back and forth.
 - Units on Area Guard chase a little further from their post before returning (1.1 times
   their guard range instead of 0.75), and units guarding another unit stay within 2 cells of
   it, as in the original game.
 - Skirmish: when one computer player is defeated, the others no longer ally with each
-  other and turn on you together. They keep fighting each other, as in the original game.
+  other and turn on the player together. They keep fighting each other, as in the original game.
 - Ore Purifiers pay their full bonus on every load, as in the original game. Before, a
   small load could earn no bonus.
 - Allied refineries: ore a harvester unloads at an ally's refinery pays the ally, as in
@@ -1189,8 +1189,8 @@ Every player in a match needs 37; it does not play with 36.x.
 - Giant Squid grabs a ship, shakes it and bites it every few seconds, and sinks a badly
   damaged one, as in the original game.
 - Computer base building: a computer player builds around its starting point when the map
-  gives it no base centre, as in the original game.
-- Computer aircraft left on guard no longer hunt your ground vehicles and harvesters. The
+  gives it no base center, as in the original game.
+- Computer aircraft left on guard no longer hunt the player's ground vehicles and harvesters. The
   original game's search only finds vehicles standing on bridges, so we now do the same.
 - Visceroids: soldiers killed by gas or Tiberium no longer turn into visceroids. The
   original game never does this.
@@ -1212,7 +1212,7 @@ Every player in a match needs 37; it does not play with 36.x.
 
 ## New in 08
 
-- Computer Yuri forms attack and defence teams. Before, it never formed any, sat on its
+- Computer Yuri forms attack and defense teams. Before, it never formed any, sat on its
   money and was easily overrun.
 - Computer players no longer send land attacks at an enemy they cannot reach, such as one
   on another island.
@@ -1228,9 +1228,9 @@ Every player in a match needs 37; it does not play with 36.x.
 
 - Campaign missions can be won. Several missions could not be finished or declared a loss
   when you won:
-  - Allied 1 now moves on after you capture the tech power plants.
+  - Allied 1 now moves on after the capture of the tech power plants.
   - Allied 5 and Soviet 2, 3 and 7 now end in a win.
-  - Missions no longer lose triggers that belong to a side you do not play, such as Soviet
+  - Missions no longer lose triggers that belong to a side the player does not play, such as Soviet
     3's Psychic Dominator events and Soviet 7's castle.
   - Allied 1 to 3 no longer corrupt their mission variables.
   - Events that check for a building check the right one.
@@ -1240,7 +1240,7 @@ Every player in a match needs 37; it does not play with 36.x.
 - Slave Miners deploy on their first try instead of hopping from spot to spot, and their
   slaves start digging straight away and unload instead of standing idle beside the miner, so
   Yuri earns money at a normal rate.
-- Play Movies lists only the intro and the campaign movies you have seen, as in Yuri's
+- Play Movies lists only the intro and the campaign movies already seen, as in Yuri's
   Revenge.
 
 ## New in 07f
@@ -1262,11 +1262,11 @@ Every player in a match needs 37; it does not play with 36.x.
 - Interface scale: at 4K the in-game interface is a usable size; choose the size in
   Options > Display.
 - Loading screens fill the screen height at any resolution, and missions started with
-  `Play mission.bat` show their briefing in the campaign's colour.
+  `Play mission.bat` show their briefing in the campaign's color.
 - Skirmish AI: each computer player uses only its own country's attack plans, so it builds
   teams it can fill and spends its money, and a computer Yuri builds Slave Miners whose
   slaves now mine.
-- Skirmish lobby: drop-downs keep showing the right value when a colour or start position
+- Skirmish lobby: drop-downs keep showing the right value when a color or start position
   moves to another row.
 
 ## New in 07c
@@ -1284,7 +1284,7 @@ Every player in a match needs 37; it does not play with 36.x.
 ## New in 07b
 
 - Cheering: the All to Cheer command (the command bar's Cheer button, or Ctrl+C if your
-  keyboard settings leave it free) makes all your idle infantry cheer.
+  keyboard settings leave it free) makes all the player's idle infantry cheer.
 - Boris and the Brute use their own firing animation for their second weapon.
 - Aircraft fly back to rearm as soon as they have used any ammo, and Rocketeers take off
   to attack.
@@ -1301,7 +1301,7 @@ Every player in a match needs 37; it does not play with 36.x.
   they are occupied, and superweapon buildings play their charging and ready animations.
 - Infantry animations: paratroopers hang from their parachutes, Rocketeers hover, frightened
   civilians run instead of crawling, and dogs have their own death animations.
-- Settings changed in game, such as Sidebar Text, are kept when you leave the screen with
+- Settings changed in game, such as Sidebar Text, are kept when the screen is left with
   Escape and are saved when the in-game menu closes.
 - `Play mission.bat` starts any campaign mission.
 - From 06b: Yuri's Revenge menus, the skirmish lobby, campaigns with briefings and loading

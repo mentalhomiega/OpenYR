@@ -81,7 +81,7 @@
 				<div class="item" data-for="entry : elements" data-if="entry.listed" data-class-part="entry.part" data-attr-id="entry.id" data-class-selected="it_index == selected" data-class-ignored="entry.ignored" data-event-click="queue('select', it_index)"><span class="name">{{entry.label}}</span><span class="state" data-if="entry.ignored">locked</span></div>
 			</div></div>
 			<div id="advanced-part" class="movable-only">
-				<button class="fold" id="advanced-fold" data-class-open="advanced" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the switches that turn the document-drawn HUD and the separate build panel parts on and off."><span class="fold-mark"></span>Advanced</button>
+				<button class="fold" id="advanced-fold" data-class-open="advanced" data-event-click="queue('advanced', advanced ? 0 : 1)" desc="Shows or hides the Movable HUD and Split build panel switches."><span class="fold-mark"></span>Advanced</button>
 				<label class="check setting" id="switch-hud-framework" data-if="advanced" data-attr-desc="framework.tip"><span class="caption">{{framework.label}}</span><input type="checkbox" id="hud-framework" data-attrif-checked="framework.on" data-event-click="queue('hudframework', framework.on ? 0 : 1)"/></label>
 				<label class="check setting" id="switch-hud-parts" data-if="advanced && parts.label != ''" data-attr-desc="parts.tip"><span class="caption">{{parts.label}}</span><input type="checkbox" id="hud-parts" data-attrif-checked="parts.on" data-attrif-disabled="parts.disabled" data-event-click="queue('hudparts', parts.on ? 0 : 1)"/></label>
 			</div>

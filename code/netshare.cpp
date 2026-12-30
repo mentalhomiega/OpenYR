@@ -194,6 +194,56 @@ int CountAliveTeams(HouseClass * house)
 }
 
 
+// The room's options that both sides compare with the ones they last sent or took.
+struct RoomOptionsType {
+	int UnitCount = -1;
+	int TechLevel = -1;
+	int Credits = -1;
+	int AIPlayers = -1;
+	int AIDifficulty = 1;
+	int GameSpeed = -1;
+	bool IsMCVRedeploy = false;
+	bool IsAlliesAllowed = false;
+	bool IsHarvesterTruce = false;
+	bool IsCaptureTheFlag = false;
+	bool IsFogOfWar = false;
+	bool IsBases = false;
+	bool IsBridgeDestruction = false;
+	bool IsGoodies = false;
+	bool IsShortGame = false;
+	bool IsMultiEngineer = false;
+	bool IsSuperWeapons = false;
+	bool IsBuildOffAlly = false;
+
+	bool operator == (RoomOptionsType const &) const = default;
+
+	static RoomOptionsType Current(void)
+	{
+		GameOptionsType const & options = Session.Options;
+		RoomOptionsType now;
+		now.UnitCount = options.UnitCount;
+		now.TechLevel = BuildLevel;
+		now.Credits = options.Credits;
+		now.AIPlayers = options.AIPlayers;
+		now.AIDifficulty = options.AIDifficulty;
+		now.GameSpeed = options.GameSpeed;
+		now.IsMCVRedeploy = options.MCVRedeploy;
+		now.IsAlliesAllowed = options.AlliesAllowed;
+		now.IsHarvesterTruce = options.HarvTruce;
+		now.IsCaptureTheFlag = options.CTF;
+		now.IsFogOfWar = options.FogOfWar;
+		now.IsBases = options.Bases;
+		now.IsBridgeDestruction = options.BridgeDestruction;
+		now.IsGoodies = options.Goodies;
+		now.IsShortGame = options.ShortGame;
+		now.IsMultiEngineer = options.CrapEngineers;
+		now.IsSuperWeapons = options.SWAllowed;
+		now.IsBuildOffAlly = options.BuildOffAlly;
+		return(now);
+	}
+};
+
+
 /// <summary>
 /// Broadcasts the host's game options if they need broadcasting.
 /// This routine is called from the game setup dialog's idle loop. It only puts a packet on
@@ -208,24 +258,7 @@ void PumpGameopts(bool force, bool now)
 	static int _last_pump_time = 0;
 	static bool _need_to_pump = false;
 
-	static int _last_unit_count = -1;
-	static int _last_tech_level = -1;
-	static int _last_credits = -1;
-	static int _last_ai_players = -1;
-	static int _last_ai_difficulty = 1;
-	static int _last_game_speed = -1;
-	static bool _last_mcv_redeploy = false;
-	static bool _last_allies_allowed = false;
-	static bool _last_harvester_truce = false;
-	static bool _last_capture_the_flag = false;
-	static bool _last_fog_of_war = false;
-	static bool _last_bases = false;
-	static bool _last_bridge_destruction = false;
-	static bool _last_goodies = false;
-	static bool _last_short_game = false;
-	static bool _last_crap_engineers = false;
-	static bool _last_super_weapons = false;
-	static bool _last_build_off_ally = false;
+	static RoomOptionsType _last_options;
 	static ComputerAIChoiceType _last_computer_ai;
 	static ComputerSeatListType _last_computer_seats;
 
@@ -266,26 +299,9 @@ void PumpGameopts(bool force, bool now)
 			do_pump = true;
 		}
 
-		if (_last_unit_count != Session.Options.UnitCount) do_pump = true;
-		if (_last_tech_level != BuildLevel) do_pump = true;
-		if (_last_credits != Session.Options.Credits) do_pump = true;
-		if (_last_ai_players != Session.Options.AIPlayers) do_pump = true;
-		if (_last_bases != Session.Options.Bases) do_pump = true;
-		if (_last_bridge_destruction != Session.Options.BridgeDestruction) do_pump = true;
-		if (_last_goodies != Session.Options.Goodies) do_pump = true;
-		if (_last_short_game != Session.Options.ShortGame) do_pump = true;
-		if (_last_game_speed != Session.Options.GameSpeed) do_pump = true;
-		if (_last_crap_engineers != Session.Options.CrapEngineers) do_pump = true;
-		if (_last_super_weapons != Session.Options.SWAllowed) do_pump = true;
-		if (_last_build_off_ally != Session.Options.BuildOffAlly) do_pump = true;
+		if (_last_options != RoomOptionsType::Current()) do_pump = true;
 		if (_last_computer_ai != Session.Options.ComputerAI) do_pump = true;
 		if (_last_computer_seats != Session.ComputerSeats) do_pump = true;
-		if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_pump = true;
-		if (_last_allies_allowed != Session.Options.AlliesAllowed) do_pump = true;
-		if (_last_harvester_truce != Session.Options.HarvTruce) do_pump = true;
-		if (_last_capture_the_flag != Session.Options.CTF) do_pump = true;
-		if (_last_fog_of_war != Session.Options.FogOfWar) do_pump = true;
-		if (_last_ai_difficulty != Session.Options.AIDifficulty) do_pump = true;
 
 		_last_scenario_description[43] = 0;
 		if (stricmp(_last_scenario_description, Session.Options.ScenarioDescription)) do_pump = true;
@@ -300,26 +316,9 @@ void PumpGameopts(bool force, bool now)
 
 		if (do_pump) {
 			_last_pump_time = time(0);
-			_last_unit_count = Session.Options.UnitCount;
-			_last_tech_level = BuildLevel;
-			_last_credits = Session.Options.Credits;
-			_last_ai_players = Session.Options.AIPlayers;
-			_last_ai_difficulty = Session.Options.AIDifficulty;
-			_last_bases = Session.Options.Bases;
-			_last_bridge_destruction = Session.Options.BridgeDestruction;
-			_last_goodies = Session.Options.Goodies;
-			_last_mcv_redeploy = Session.Options.MCVRedeploy;
-			_last_short_game = Session.Options.ShortGame;
-			_last_game_speed = Session.Options.GameSpeed;
-			_last_crap_engineers = Session.Options.CrapEngineers;
-			_last_super_weapons = Session.Options.SWAllowed;
-			_last_build_off_ally = Session.Options.BuildOffAlly;
+			_last_options = RoomOptionsType::Current();
 			_last_computer_ai = Session.Options.ComputerAI;
 			_last_computer_seats = Session.ComputerSeats;
-			_last_allies_allowed = Session.Options.AlliesAllowed;
-			_last_harvester_truce = Session.Options.HarvTruce;
-			_last_capture_the_flag = Session.Options.CTF;
-			_last_fog_of_war = Session.Options.FogOfWar;
 			strcpy(_last_scenario_description, Session.Options.ScenarioDescription);
 			strcpy(_last_scenario_digest, Session.ScenarioDigest);
 			_last_scenario_file_name = Session.ScenarioFileName;
@@ -464,24 +463,7 @@ static_assert(DIFF_COUNT == NetGlobal::GAMEOPT_DIFFICULTY_COUNT, "the options te
 /// <returns>bool; Did the scenario change?</returns>
 bool DecodePubGameopt(char * options, char * name)
 {
-	static int _last_unit_count = -1;
-	static int _last_tech_level = -1;
-	static int _last_credits = -1;
-	static int _last_ai_players = -1;
-	static int _last_ai_difficulty = 1;
-	static int _last_game_speed = -1;
-	static bool _last_mcv_redeploy = false;
-	static bool _last_allies_allowed = false;
-	static bool _last_harvester_truce = false;
-	static bool _last_capture_the_flag = false;
-	static bool _last_fog_of_war = false;
-	static bool _last_bases = false;
-	static bool _last_bridge_destruction = false;
-	static bool _last_goodies = false;
-	static bool _last_short_game = false;
-	static bool _last_crap_engineers = false;
-	static bool _last_super_weapons = false;
-	static bool _last_build_off_ally = false;
+	static RoomOptionsType _last_options;
 
 	static GameoptRules::RosterReaderClass _roster;
 
@@ -748,24 +730,7 @@ bool DecodePubGameopt(char * options, char * name)
 
 	free(string);
 
-	if (_last_unit_count != Session.Options.UnitCount) do_decode = true;
-	if (_last_tech_level != BuildLevel) do_decode = true;
-	if (_last_credits != Session.Options.Credits) do_decode = true;
-	if (_last_ai_players != Session.Options.AIPlayers) do_decode = true;
-	if (_last_ai_difficulty != Session.Options.AIDifficulty) do_decode = true;
-	if (_last_bases != Session.Options.Bases) do_decode = true;
-	if (_last_bridge_destruction != Session.Options.BridgeDestruction) do_decode = true;
-	if (_last_goodies != Session.Options.Goodies) do_decode = true;
-	if (_last_mcv_redeploy != Session.Options.MCVRedeploy) do_decode = true;
-	if (_last_allies_allowed != Session.Options.AlliesAllowed) do_decode = true;
-	if (_last_harvester_truce != Session.Options.HarvTruce) do_decode = true;
-	if (_last_capture_the_flag != Session.Options.CTF) do_decode = true;
-	if (_last_fog_of_war != Session.Options.FogOfWar) do_decode = true;
-	if (_last_short_game != Session.Options.ShortGame) do_decode = true;
-	if (_last_game_speed != Session.Options.GameSpeed) do_decode = true;
-	if (_last_crap_engineers != Session.Options.CrapEngineers) do_decode = true;
-	if (_last_super_weapons != Session.Options.SWAllowed) do_decode = true;
-	if (_last_build_off_ally != Session.Options.BuildOffAlly) do_decode = true;
+	if (_last_options != RoomOptionsType::Current()) do_decode = true;
 
 	if (!same_scenario || do_decode) {
 		int accept = Net2GetAccept(NULL);
@@ -782,24 +747,7 @@ bool DecodePubGameopt(char * options, char * name)
 	}
 
 
-	_last_unit_count = Session.Options.UnitCount;
-	_last_tech_level = BuildLevel;
-	_last_credits = Session.Options.Credits;
-	_last_ai_players = Session.Options.AIPlayers;
-	_last_ai_difficulty = Session.Options.AIDifficulty;
-	_last_allies_allowed = Session.Options.AlliesAllowed;
-	_last_bridge_destruction = Session.Options.BridgeDestruction;
-	_last_fog_of_war = Session.Options.FogOfWar;
-	_last_goodies = Session.Options.Goodies;
-	_last_bases = Session.Options.Bases;
-	_last_crap_engineers = Session.Options.CrapEngineers;
-	_last_super_weapons = Session.Options.SWAllowed;
-	_last_build_off_ally = Session.Options.BuildOffAlly;
-	_last_harvester_truce = Session.Options.HarvTruce;
-	_last_mcv_redeploy = Session.Options.MCVRedeploy;
-	_last_short_game = Session.Options.ShortGame;
-	_last_game_speed = Session.Options.GameSpeed;
-	_last_capture_the_flag = Session.Options.CTF;
+	_last_options = RoomOptionsType::Current();
 
 	if (!same_scenario) {
 		return(true);

@@ -1,6 +1,6 @@
 # OpenYR
 
-OpenYR is an open-source engine for *Command & Conquer: Red Alert 2 — Yuri's Revenge*. It runs
+OpenYR is an open-source engine for *Command & Conquer: Red Alert 2: Yuri's Revenge*. It runs
 the game from your own copy's data files, follows the rules of version 1.001, and adds map zoom,
 higher frame rates, new menus and matches of up to 16 players. It is built on
 [OpenTS](https://github.com/OpenTS-Developers/OpenTS), the community rebuild of the Tiberian Sun
@@ -26,7 +26,7 @@ Arts, and it contains no game assets: you need your own copy of Yuri's Revenge t
 - Mods and mission packs, installed and turned on under Options > Mods. OpenYR reads many of the keys that Ares and
   Phobos add for mods such as Mental Omega; they change nothing in the stock game. The
   [INI checker](docs/INICHECK.md) lists the keys of a rules file that OpenYR does not read.
-- [Replays](docs/REPLAYS.md) of skirmishes and multiplayer matches, [colour-blind correction](docs/COLOURBLIND.md) and
+- [Replays](docs/REPLAYS.md) of skirmishes and multiplayer matches, [color-blind correction](docs/COLOURBLIND.md) and
   [rebindable keys](docs/KEYBINDS.md).
 
 ## Installing

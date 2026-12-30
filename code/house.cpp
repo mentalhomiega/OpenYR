@@ -8763,10 +8763,12 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DamageTime);
 	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
-	stream.Serialize(TeamDelay);
-	stream.Serialize(ForcedEnemy);
-	stream.Serialize(EnemyOnlyMode);
-	stream.Serialize(RadarMode);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(TeamDelay);
+		stream.Serialize(ForcedEnemy);
+		stream.Serialize(EnemyOnlyMode);
+		stream.Serialize(RadarMode);
+	}
 	stream.Serialize(TriggerTime);
 	stream.Serialize(SpeakPowerDelay);
 	stream.Serialize(SpeakMoneyDelay);
@@ -8792,6 +8794,10 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(ComputerAI);
 		stream.Serialize(PlayStyle);
+		if (stream.Is_Loading()) {
+			ComputerAI = Computer_AI_From_Number(static_cast<int>(ComputerAI));
+			PlayStyle = Play_Style_From_Number(static_cast<int>(PlayStyle));
+		}
 		RecentEnemyForce.Serialize(stream);
 		for (ForceKindsType & losses : RecentBaseLosses) {
 			losses.Serialize(stream);

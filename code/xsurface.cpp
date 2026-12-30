@@ -51,6 +51,7 @@
 
 #include "blit.h"
 #include "blitblit.h"
+#include "ellipse.h"
 
 #include <algorithm>
 #include <cassert>
@@ -977,70 +978,7 @@ bool XSurface::Fill_Rect_Trans(Rect const & rect, RGBClass const & color, unsign
 /// <returns>bool; Was the ellipse drawn?</returns>
 bool XSurface::Draw_Ellipse(Point2D point, int radx, int rady, Rect cliprect, int color)
 {
-	// The curve of one quarter from its vertical to its horizontal extreme point, as distances from the center.
-	std::vector<Point2D> curve;
-	curve.push_back(Point2D(0, rady));
-
-	/*
-	 * Set up the decision variables for the flat (low slope) arcs of the
-	 * ellipse that extend away from the vertical extreme points.
-	 */
-	int rady_squared = rady * rady;
-	int radx_squared = radx * radx;
-	int product = rady * radx_squared;
-	int x = 0;
-	int y = rady;
-	int xterm = 0;
-	int yterm = 2 * product;
-	int decision = radx_squared / 4 - product;
-
-	while (true) {
-		decision += rady_squared + xterm;
-		if (decision >= 0) {
-			yterm -= 2 * radx_squared;
-			decision -= yterm;
-			y--;
-		}
-		xterm += 2 * rady_squared;
-		x++;
-
-		if (xterm >= yterm) {
-			break;
-		}
-		curve.push_back(Point2D(x, y));
-	}
-
-	std::size_t const flat = curve.size();
-	curve.push_back(Point2D(radx, 0));
-
-	/*
-	 * Set up the decision variables for the steep (high slope) arcs of the
-	 * ellipse that extend away from the horizontal extreme points.
-	 */
-	x = radx;
-	y = 0;
-	yterm = 0;
-	product = radx * rady_squared;
-	xterm = 2 * product;
-	decision = rady_squared / 4 - product;
-
-	while (true) {
-		decision += radx_squared + yterm;
-		if (decision >= 0) {
-			xterm -= 2 * rady_squared;
-			decision -= xterm;
-			x--;
-		}
-		yterm += 2 * radx_squared;
-		y++;
-
-		if (yterm > xterm) {
-			break;
-		}
-		curve.push_back(Point2D(x, y));
-	}
-
-	std::reverse(curve.begin() + flat, curve.end());
+	std::vector<Point2D> const curve = Ellipse_Quarter(radx, rady);
 
 	// Around the ellipse in one go, so that a GPU map pass, which records the pixels in short runs, gets small rectangles.
 	std::vector<Point2D> pixels;

@@ -1,0 +1,25 @@
+; Trigger action 510 of Phobos (Toggle MCV Redeploy) holds for the match alone: the match options, which the next room or skirmish starts
+; from, stay as the player chose them. A save keeps it.
+; Expected: "redeploy 1" at 90, 111 and 260. With the action off, Undeploy To Waypoint (511) leaves the construction yard at 60,30, also after
+; the load; with it on, the yard packs up and "where AMCV" lists its vehicle beside the one the player starts with.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/trigaction-phobos-mcv-redeploy.txt -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   (where|loadfile)|AUTOTEST matchoptions|Exception"
+30 command CenterBase
+35 reveal
+40 own GACNST 60 30
+50 wpset 5 66 40
+90 matchoptions
+110 trigactionline 1,510,0,0,0,0,0,0,A
+111 matchoptions
+120 trigactionline 1,511,-10,<All>,0,0,0,0,F
+200 where GACNST
+210 command QuickSave
+220 trigactionline 1,510,0,0,1,0,0,0,A
+250 command QuickLoad
+260 matchoptions
+270 trigactionline 1,511,-10,<All>,0,0,0,0,F
+350 where GACNST
+360 trigactionline 1,510,0,0,1,0,0,0,A
+370 trigactionline 1,511,-10,<All>,0,0,0,0,F
+460 where GACNST
+470 where AMCV
+480 quit

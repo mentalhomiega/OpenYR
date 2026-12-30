@@ -32,7 +32,7 @@ void UI_Classic_Options_Labels(UIClassicOptionsLabels & labels)
 	labels.Interface = StringTable.Find_UTF8("GUI:UIOptions", "Interface Options");
 	labels.Audio = StringTable.Find_UTF8("GUI:AudioOptions", "Audio Options");
 	labels.Resolution = "Resolution";
-	labels.Detail = "Graphics quality";
+	labels.Detail = "Detail level";
 	labels.Difficulty = StringTable.Find_UTF8("GUI:Difficulty", "Difficulty");
 	labels.Scroll = StringTable.Find_UTF8("GUI:ScrollRate", "Scroll Rate");
 	labels.Music = StringTable.Find_UTF8("GUI:MusicVolume", "Music Volume");
@@ -43,13 +43,13 @@ void UI_Classic_Options_Labels(UIClassicOptionsLabels & labels)
 	labels.Tooltips = StringTable.Find_UTF8("GUI:Tooltips", "Tooltips");
 	labels.TargetLines = "Target lines";
 	labels.ShowHidden = "Units behind buildings";
-	labels.ShowSidebarCounters = "Power and harvester counters";
+	labels.ShowSidebarCounters = "Sidebar counters";
 	labels.Keyboard = StringTable.Find_UTF8("GUI:Keyboard", "Keyboard");
 	labels.Mods = "Mods";
 	labels.Settings = "More settings...";
 	labels.More = "More Options";
-	labels.EdgeScroll = "Edge Scrolling";
-	labels.Coasting = "Scroll Coasting";
+	labels.EdgeScroll = "Edge scrolling";
+	labels.Coasting = "Scroll coasting";
 	labels.Stretch = "Stretch videos";
 	labels.SystemCursor = "Windows cursor";
 	labels.Scale = "UI scale:";

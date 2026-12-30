@@ -30,12 +30,14 @@
 #include "goptions.h"
 #include "hdrcolour.h"
 #include "hdrdisplay.h"
+#include "hud.h"
 #include "misc.h"
 #include "monotonic.h"
 #include "options.h"
 #include "renderthread.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
+#include "shellmap.h"
 #include "surface.h"
 #include "ui/uishell.h"
 #include "videodirty.h"
@@ -82,6 +84,8 @@ static Surface const * _LayerSurface = NULL;
 static Rect _LayerSource;
 static Rect _LayerShown;
 static Rect _LayerDest;
+// How far the screen shake moves the frame, and the layer with it, in frame pixels.
+static Point2D _LayerShake(0, 0);
 static bool _LayerFresh = false;
 static bool _LayerGpu = false;
 
@@ -649,6 +653,12 @@ static void Record_Present_Gap(void)
 }
 
 
+void Video_Set_Layer_Shake(Point2D const & shake)
+{
+	_LayerShake = shake;
+}
+
+
 // The visible surface rows changed since the last upload, and the surface's change count after the copy
 // that noted them. Known is false when any row may have changed.
 static std::vector<unsigned char> _VisibleRows;
@@ -678,10 +688,14 @@ static void Layer_Destination(BackendLayer & layer)
 	layer.ShownY = _LayerShown.Y - _LayerSource.Y;
 	layer.ShownWidth = _LayerShown.Width;
 	layer.ShownHeight = _LayerShown.Height;
-	layer.DestX = _ScaleInfo.DestX + (int)(_LayerDest.X * _ScaleInfo.ScaleX);
-	layer.DestY = _ScaleInfo.DestY + (int)(_LayerDest.Y * _ScaleInfo.ScaleY);
-	layer.DestWidth = _ScaleInfo.DestX + (int)((_LayerDest.X + _LayerDest.Width) * _ScaleInfo.ScaleX) - layer.DestX;
-	layer.DestHeight = _ScaleInfo.DestY + (int)((_LayerDest.Y + _LayerDest.Height) * _ScaleInfo.ScaleY) - layer.DestY;
+	Rect const dest = _LayerDest + _LayerShake;
+	layer.DestX = _ScaleInfo.DestX + (int)(dest.X * _ScaleInfo.ScaleX);
+	layer.DestY = _ScaleInfo.DestY + (int)(dest.Y * _ScaleInfo.ScaleY);
+	layer.DestWidth = _ScaleInfo.DestX + (int)((dest.X + dest.Width) * _ScaleInfo.ScaleX) - layer.DestX;
+	layer.DestHeight = _ScaleInfo.DestY + (int)((dest.Y + dest.Height) * _ScaleInfo.ScaleY) - layer.DestY;
+	// The classic interface at zoom 1 scales the map with the frame, so it looks the same whoever draws the map.
+	bool const one_to_one = _LayerShown.Width == dest.Width && _LayerShown.Height == dest.Height;
+	layer.Joined = (!Modern_Interface() && !Shellmap_Running() && one_to_one) ? dest : Rect(0, 0, 0, 0);
 	bool const between = _MapSubpixelX != 0.0 || _MapSubpixelY != 0.0;
 	layer.Moving = between || (_MapViewMoved && timeGetTime() - _MapViewMovedTime < MAP_MOVING_MS);
 }

@@ -2375,6 +2375,24 @@ palette again and marked the whole view. Only the last of such a row does so now
   runs also had 30 passes refused with `submit failed` before frame 600, whose cause we have not looked for.
 - The target scans of about 2,000 structures, 44% of the logic of `FAPOCA`.
 
+## The classic interface on the graphics card, December 2026
+
+With `GpuRender=yes`, the default, the graphics card drew the map view in the modern interface only. It now draws it in
+the classic interface too ([GPU_MAP.md](GPU_MAP.md)). We compared the classic interface with `GpuRender=no`, which draws
+as the classic interface always did before, the classic interface with `GpuRender=yes`, and the modern one, in turn, for
+three rounds at 3840x2160 with `VSync=no` and `FrameRateLimit=0` over game frames 3,500 to 4,300. Other builds and games
+ran on the PC, so compare the columns and not the times themselves. The numbers are means of the three rounds.
+
+| ms a frame | Classic, software | Classic, graphics card | Modern |
+|---|---|---|---|
+| ETOTAL (`ZoomOutView=4K`, furthest zoom), whole frame | 69.3 | 12.6 | 10.6 |
+| ETOTAL, `draw.objects` | 33.6 | 3.8 | 3.2 |
+| ETOTAL, `draw.tilecopy` | 9.1 | 0.0 | 0.0 |
+| ETOTAL, `present.upload` | 15.7 | 1.5 | 1.2 |
+| Skirmish on XMP29U2 with one computer player, whole frame | 11.5 | 1.5 | 1.9 |
+
+The `hash` lines, every 100 frames, were the same in all three.
+
 ## Build variants
 
 We measured four other ways to build the Release game against the plain 32-bit Release of the same source

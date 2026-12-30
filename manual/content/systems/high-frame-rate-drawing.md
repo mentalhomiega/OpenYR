@@ -21,7 +21,7 @@ An object that moved more than two cells in one game frame, for example one that
 
 ## When it does not apply
 
-No extra pictures are drawn while a replay plays back. While a dialog is open or the game window is out of focus, the wait is not used for extra pictures either.
+A [replay](/systems/replays/) draws the extra pictures as a game does. The playback of an old session recording, started from the command line, draws none. While a dialog is open or the game window is out of focus, the wait is not used for extra pictures either.
 
 ## Display refresh
 

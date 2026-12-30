@@ -79,6 +79,14 @@ unsigned WriteWatch_Serial(void const * memory)
 }
 
 
+std::size_t WriteWatch_Steady_Count(void const * memory)
+{
+	std::lock_guard<std::mutex> guard(Watch_Lock);
+	auto const found = Watched_Blocks.find(memory);
+	return(found != Watched_Blocks.end() ? found->second.Steady : 0);
+}
+
+
 std::size_t WriteWatch_Page_Size(void)
 {
 #ifdef _WIN32

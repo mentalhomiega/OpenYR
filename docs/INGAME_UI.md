@@ -1065,7 +1065,7 @@ From the top, with the switch on:
   experimental, from their rows in `Settings[]`; the second is greyed while the first is off;
 - the description of the control under the pointer, and Back and OK.
 
-The reasons are "Turn on the document-drawn HUD to use these settings." while the switch on the page is off, a note that the
+The reasons are "Turn on Movable HUD to use these settings." while the switch on the page is off, a note that the
 classic interface draws the element itself when its kind in the interface style is `old`, and a note that the interface style
 does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply
 in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
