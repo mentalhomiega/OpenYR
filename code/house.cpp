@@ -5998,7 +5998,8 @@ int HouseClass::AI_Unit(void)
 	// AISlaveMinerNumber when no refinery type is buildable (HouseClass::AI_VehicleConstructionUpdate, 0x4FEA60).
 	// The advanced computer player keeps the count of the Hard one at every difficulty.
 	int const level = Is_Advanced_AI() ? 0 : Difficulty;
-	int const target = EconomyRules::Harvester_Target(EconomyRules::Difficulty_Entry(Rule->HarvestersPerRefinery, level), ref,
+	int const by_rules = EconomyRules::Difficulty_Entry(Rule->HarvestersPerRefinery, level);
+	int const target = EconomyRules::Harvester_Target(Is_Advanced_AI() ? AdvancedAIRules::Harvesters_Per_Refinery(by_rules, Available_Money()) : by_rules, ref,
 		Get_First_Acted(Rule->BuildRefinery) != NULL, EconomyRules::Difficulty_Entry(Rule->AISlaveMinerNumber, level));
 	int const gatherers = Count_Resource_Gatherers();
 

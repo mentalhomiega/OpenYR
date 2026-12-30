@@ -54,8 +54,6 @@ constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
 constexpr int BLOCKS_WIDE = KnowledgeClass::BLOCKS_WIDE;
 // With this much money the technology comes before more of the same, and there may be more factories.
 constexpr int RICH = 30000;
-// With this much, more ore would not help before the match is over.
-constexpr int ORE_IS_NOTHING = 100000;
 
 
 namespace {
@@ -565,7 +563,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	// The money at the start is only worth something once it is spent, and barracks turn it into an army the soonest.
 	BuildingTypeClass const * const camp = house.Get_First_Acted(Rule->BuildBarracks);
 	if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
-		bool const is_ore_worth_it = money < ORE_IS_NOTHING;
+		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
 		guard(holdings.Defenses < 1, "first defenses");

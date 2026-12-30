@@ -53,6 +53,8 @@ The next structure is the first of these needs that is not met. The house builds
 
 With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second barracks, a second refinery, a base defense, a third barracks, a third refinery, a second war factory and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
+It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits.
+
 With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar and the technology center after that.
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.

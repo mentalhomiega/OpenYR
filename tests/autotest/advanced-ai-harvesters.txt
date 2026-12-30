@@ -1,0 +1,5 @@
+; The advanced Computer AI keeps three harvesters for each refinery, one more than HarvestersPerRefinery=2 gives.
+; Expected with ComputerAI=Advanced: "harvesters 6" for house 1 in the census at 10800, with two NAREFN. With two for each it stops at four.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-harvesters.txt -AICountries 5 -Seconds 120 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* builds|census|Exception"
+10800 census
+10810 quit

@@ -4,4 +4,4 @@
 ; Manual: needs the recording advanced-ai-record.txt leaves in the Replays folder.
 0 playreplay advancedai.rep
 20 computerai
-12040 quit
+16040 quit

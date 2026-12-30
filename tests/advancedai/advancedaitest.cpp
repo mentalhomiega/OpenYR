@@ -109,6 +109,7 @@ void Test_Square_Root(void)
 void Test_Learning(void)
 {
 	using namespace AdvancedAIRules;
+	Check(Harvesters_Per_Refinery(2, 5000) == 3 && Harvesters_Per_Refinery(2, 400000) == 2 && Harvesters_Per_Refinery(0, 5000) == 0, "one more harvester for each refinery, unless money is plentiful or the rules want none");
 	Check(Experience(0, 0, 500) == 100 && Experience(9000, 9000, 500) == 100, "a type without fights or with even ones keeps its rating");
 	Check(Experience(0, 500, 500) == 85 && Experience(0, 100000, 500) == 15, "losses lower it, slowly at first and never below 15 percent");
 	Check(Learn_Surprise(100, 5000, 5000) == 100 && Learn_Surprise(100, 11000, 5000) == 125, "an attack that meets more than was known raises the guess");

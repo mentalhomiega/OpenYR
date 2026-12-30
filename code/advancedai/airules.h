@@ -102,6 +102,15 @@ inline int Cells_Between(Cell const & from, Cell const & to)
 
 // With more money than this, in credits, a house does not lack money but factories to spend it in.
 constexpr int WELL_OFF = 12000;
+// With this much, more ore would not help before the match is over.
+constexpr int ORE_IS_NOTHING = 100000;
+
+
+// How many harvesters the house keeps for each refinery, where the rules give a computer player so many. One more pays for itself in minutes.
+constexpr int Harvesters_Per_Refinery(int by_rules, int money)
+{
+	return(by_rules > 0 && money < ORE_IS_NOTHING ? by_rules + 1 : by_rules);
+}
 
 
 // How many refineries the ore around a base feeds, given its worth in credits.
