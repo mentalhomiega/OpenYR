@@ -3762,7 +3762,7 @@ void TeamClass::TMission_LOSE(TeamMissionClass * mission, bool)
 void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass * mission, bool)
 {
 	if (Are_Ares_Rules()) {
-		Speak((VoxType)mission->Data.Value);
+		Speak_Eva_Index(mission->Data.Value);
 	}
 	IsNextMission = true;
 }
