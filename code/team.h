@@ -393,6 +393,8 @@ class TeamClass : public AbstractClass
 		void TMission_ENTER_GRINDER(TeamMissionClass * mission, bool);
 		void TMission_GARRISON_STRUCTURE(TeamMissionClass * mission, bool);
 		void TMission_CONVERT_TYPE(TeamMissionClass * mission, bool);
+		void TMission_SONAR_REVEAL(TeamMissionClass * mission, bool);
+		void TMission_DISABLE_WEAPONS(TeamMissionClass * mission, bool);
 		void TMission_AUXILIARY_POWER(TeamMissionClass * mission, bool);
 		void TMission_KILL_DRIVERS(TeamMissionClass * mission, bool);
 		void TMission_TAKE_VEHICLES(TeamMissionClass * mission, bool);

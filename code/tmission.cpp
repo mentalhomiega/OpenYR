@@ -104,6 +104,8 @@ char const * const TMissions[TMISSION_COUNT] = {
 	"Kill drivers",
 	"Take vehicles",
 	"Convert type",
+	"Sonar reveal",
+	"Disable weapons",
 };
 
 char const * const TMissionsHelp[TMISSION_COUNT] = {
@@ -176,6 +178,8 @@ char const * const TMissionsHelp[TMISSION_COUNT] = {
 	"Kills the drivers of the team's vehicles.",
 	"Soldiers that can take a vehicle go for the nearest enemy one.",
 	"Team members convert to the type their Convert.Script names.",
+	"Keeps team members from cloaking for a number of frames.",
+	"Keeps team members from firing for a number of frames.",
 };
 
 char const * const TargetProperties[TPROPERTY_COUNT] = {
@@ -321,6 +325,8 @@ NeedType TeamMission_Needs(TeamMissionType tmtype)
 		case TMISSION_FORCE_FACING:
 		case TMISSION_FLASH:
 		case TMISSION_AUXILIARY_POWER:
+		case TMISSION_SONAR_REVEAL:
+		case TMISSION_DISABLE_WEAPONS:
 			return(NEED_NUMBER);
 
 		/*

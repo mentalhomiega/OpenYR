@@ -1940,15 +1940,15 @@ void InfantryClass::Tunnel_AI(void)
 
 	if (finished) {
 		CellClass * cellptr = &Map[Get_Coord()];
-		ObjectClass * occupier = cellptr->Cell_Occupier();
 		if (Can_Enter_Cell(cellptr, FACING_NONE, 0) != MOVE_OK) {
-			while (occupier != NULL) {
+			// A list of its own: a soldier who scatters may move to the head of the cell's chain, and two of them
+			// who cannot get away would then follow each other for ever.
+			for (ObjectClass * occupier : cellptr->Occupiers()) {
 				if (occupier->RTTI == RTTI_UNIT || occupier->RTTI == RTTI_INFANTRY) {
 					if (!((FootClass *)occupier)->Locomotion->Is_Moving()) {
 						occupier->Scatter(Coord(0, 0, 0), true, true);
 					}
 				}
-				occupier = occupier->Next;
 			}
 			Set_Speed(0);
 		} else {

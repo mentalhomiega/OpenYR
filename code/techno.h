@@ -1167,6 +1167,7 @@ class TechnoClass :	public RadioClass,
 		virtual bool Mark(MarkType mark=MARK_CHANGE) override;
 		virtual int Exit_Object(TechnoClass *) override;
 		virtual void Do_Uncloak(bool silent=false);
+		void Sonar_Reveal(int frames);
 
 		// The number of stages this object passes through as it cloaks and decloaks, and the sound it makes doing so.
 		int Cloaking_Stages(void) const;

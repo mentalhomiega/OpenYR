@@ -937,6 +937,14 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 		SpeedAccum = 0;		// Kludge?  No speed should accumulate if movement is on hold.
 		return(false);
 	}
+
+	/*
+	**	A vehicle at a tunnel's mouth comes here even when its last move was called off. The track of that
+	**	move leads nowhere, and following it would put the vehicle outside the map.
+	*/
+	if (!IsDriving) {
+		TrackNumber = -1;
+	}
 	if (LinkedTo->TClass->IsAccelerates) {
 		bool not_passive = LinkedTo->RTTI != RTTI_UNIT || !((UnitClass *)LinkedTo)->Class->IsPassive;
 		if (TrackNumber < BACKUP_INTO_REFINERY && not_passive) {

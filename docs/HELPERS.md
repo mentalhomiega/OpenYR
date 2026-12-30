@@ -203,6 +203,7 @@ fixed-point class.
 | `Adjacent_Cell(cell_or_coord, facing)` | `inline.h` | The neighbouring cell or coordinate. Takes `FacingType` or `Dir256`. |
 | `Cell_Spread_Count(radius)`, `Cell_Spread_Offset(index)` | `combat.h` | The cells within a radius, nearest first, in gamemd's order. Walk them for area effects. |
 | `cellptr->Can_Step_Into(from, cell_height, onto_bridge)` | `cell.h` | Whether the levels, ramps and bridges of two neighbouring cells allow a step between them, without a look at what stands there. |
+| `cellptr->Occupiers(bridge)` | `cell.h` | A list of the objects in a cell. Use it instead of the `Next` chain when the loop may move them. |
 | `Map[cell]`, `Map.Is_Valid(cell)`, `Map.In_Radar(cell)` | `map.h` | Cell lookup, bounds test and the radar-area test. |
 | `Map.For_Each_Sight_Cell(coord, range, incremental, byheight, fn)` | `sightcells.h` | Each cell a look from the coordinate uncovers, by the rules of `Sight` and `RevealByHeight`. |
 | `Close_Unwatched_Gap_Cells()`, `Lift_Gaps_For(house)`, `Restore_Gaps_For(house)`, `Is_Under_Friendly_Gap(coord)` | `gapshroud.h` | The gap generators' shroud: the pass that covers cells nobody watches, taking a house out of the gaps for a whole-map reveal and putting it back, and the radar's dimmed ground. |
