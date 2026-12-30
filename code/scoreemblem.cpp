@@ -27,11 +27,14 @@ using Outline = std::vector<OutlinePoint>;
 /*
  * All three sides' emblems are mounted on the same machine: a barrel with a ring in front of it. The outlines
  * are in the pixels of the 230 pixels high Soviet and Yuri pictures. The Allied picture is 220 pixels high and
- * shows everything 12 pixels higher.
+ * shows everything 12 pixels higher. Mental Omega's Foehn picture has a size of its own, with the machine where
+ * Yuri's picture has it.
  */
 constexpr int EMBLEM_WIDTH = 424;
 constexpr int EMBLEM_HEIGHT = 230;
 constexpr int ALLIED_EMBLEM_HEIGHT = 220;
+constexpr int FOEHN_EMBLEM_WIDTH = 425;
+constexpr int FOEHN_EMBLEM_HEIGHT = 232;
 constexpr int ALLIED_RISE = 12;
 
 constexpr float BARREL_MIRROR = 422.5f;		// The right end's x is this less the left end's.
@@ -139,23 +142,25 @@ float Edge_Fade(int x, int y, int width, int height)
 /// </summary>
 /// <param name="unlit">The animation's first frame, in which nothing glows.</param>
 /// <param name="side_letter">The letter of the side whose emblem it is: A, S or Y.</param>
-/// <returns>Returns with the outline, or with an empty one for a picture other than the stock one.</returns>
+/// <returns>Returns with the outline, or with an empty one for a picture that does not show the stock machine.</returns>
 EmblemOutline Trace_Emblem(EmblemFrame const & unlit, char side_letter)
 {
 	bool const allied = side_letter == 'A';
 	int const rise = allied ? ALLIED_RISE : 0;
-	int const height = allied ? ALLIED_EMBLEM_HEIGHT : EMBLEM_HEIGHT;
+	bool const foehn = side_letter == 'Y' && unlit.Width == FOEHN_EMBLEM_WIDTH && unlit.Height == FOEHN_EMBLEM_HEIGHT;
+	bool const stock_size = unlit.Width == EMBLEM_WIDTH && unlit.Height == (allied ? ALLIED_EMBLEM_HEIGHT : EMBLEM_HEIGHT);
 	EmblemOutline outline;
-	if (unlit.Width != EMBLEM_WIDTH || unlit.Height != height || !Shows_Stock_Machine(unlit, rise)) {
+	if ((!foehn && !stock_size) || !Shows_Stock_Machine(unlit, rise)) {
 		return(outline);
 	}
 
 	Outline const barrel = Barrel_Outline(0.0f);
 	Outline const bulbs = Barrel_Outline(BULB_LENGTH);
-	std::vector<Outline> const & parts = allied ? ALLIED_PARTS : side_letter == 'S' ? SOVIET_PARTS : YURI_PARTS;
+	// The Foehn emblem lies within the machine.
+	std::vector<Outline> const parts = foehn ? std::vector<Outline>() : allied ? ALLIED_PARTS : side_letter == 'S' ? SOVIET_PARTS : YURI_PARTS;
 
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < EMBLEM_WIDTH; x++) {
+	for (int y = 0; y < unlit.Height; y++) {
+		for (int x = 0; x < unlit.Width; x++) {
 			int solid = 0;
 			int bulb = 0;
 			for (int sample = 0; sample < SAMPLES * SAMPLES; sample++) {
