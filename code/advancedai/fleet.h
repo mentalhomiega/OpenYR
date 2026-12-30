@@ -12,6 +12,8 @@
 
 #include "coord.h"
 
+#include "advancedai/airules.h"
+
 #include <vector>
 
 class BuildingTypeClass;
@@ -61,6 +63,13 @@ class FleetClass
 			stream.Serialize(ProgressMark);
 			stream.Serialize(Avoided);
 			stream.Serialize(AvoidedFrame);
+			if (stream.Is_Loading()) {
+				Need = static_cast<NeedType>(AdvancedAIRules::Saved_Choice(static_cast<int>(Need), static_cast<int>(NeedType::COUNT)));
+				Stage = static_cast<StageType>(AdvancedAIRules::Saved_Choice(static_cast<int>(Stage), static_cast<int>(StageType::COUNT)));
+				if (Stage == StageType::SAIL) {
+					AdvancedAIRules::Check_Saved_Way(Way, Leg, Target);
+				}
+			}
 		}
 
 		template<typename C>
@@ -79,12 +88,16 @@ class FleetClass
 			NONE,
 			ANSWER,			// The enemies have ships near by, and somebody has to stop them.
 			CONQUER,		// There is no way to the enemies by land.
+
+			COUNT
 		};
 
 		enum class StageType {
 			WAIT,			// Everyone is off the harbor.
 			SAIL,			// The members are on their way, leg by leg.
 			ASSAULT,
+
+			COUNT
 		};
 
 		ShipsType Ships(HouseClass const & house) const;

@@ -4569,7 +4569,7 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 		stream.Serialize(starts);
 	}
 	if (stream.Is_Loading()) {
-		StartWaypointLimit = starts;
+		StartWaypointLimit = Start_Waypoint_Count(starts);
 	}
 }
 

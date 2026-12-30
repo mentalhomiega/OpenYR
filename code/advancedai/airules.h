@@ -23,6 +23,23 @@
 namespace AdvancedAIRules
 {
 
+// A number from a save that picks one of count things, or the first one when there is no such thing.
+constexpr int Saved_Choice(int number, int count)
+{
+	return(number >= 0 && number < count ? number : 0);
+}
+
+
+// A way from a save that is under way always has a next point: without one, the target is the only point.
+inline void Check_Saved_Way(std::vector<Cell> & way, int & leg, Cell const & target)
+{
+	if (way.empty()) {
+		way.push_back(target);
+	}
+	leg = std::clamp(leg, 0, static_cast<int>(way.size()) - 1);
+}
+
+
 // The cells one computer player sees at one moment, a bit for each.
 class SightMapClass
 {

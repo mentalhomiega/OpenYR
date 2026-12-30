@@ -82,6 +82,7 @@ class KnowledgeClass
 			stream.Serialize(Seen);
 			stream.Serialize(LookedFrame);
 			stream.Serialize(LastLook);
+			LookedFrame.resize(BLOCKS_WIDE * BLOCKS_WIDE, -1);
 		}
 
 		template<typename C>
