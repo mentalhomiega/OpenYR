@@ -1,13 +1,14 @@
 ; Mental Omega Epsilon 24 Babel [EMIGDAL]: a win by ordinary orders, through all seven objectives and the ending.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-emigdal-win.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; Libra walks to the Tower, the army hits the Paradox Engine, Infiltrators enter the three bases, and strikes destroy the three Weather Controllers.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-emigdal-win.txt -Mods MentalOmega -Map EMIGDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out: \d+ wait.* \d{4,}|Exception"
+; Libra walks to the Tower, the army hits the Paradox Engine, Infiltrators enter the three bases (an Infiltrator that finds the way shut stops beside the yard, so the order is repeated until the base is entered, and then the others are stopped), and strikes destroy the three Weather Controllers.
 ; Objective 6: the map switches off random circuits, so the three Infiltrators click every circuit of both halves twice, which leaves both sides alike. One Infiltrator then enters the Conductor at 307,164.
 ; The other two walk the guarded paths until the dogs have found them, which starts objective 7.
 ; Objective 7: the army breaks the Paradox Engine, Final Fury is used 30 times, and Libra walks to 188,222, with a new order after the scene the map plays on her way.
 ; Forced: the player's units are invulnerable until objective 6, and enemy units the player can see are destroyed. AttackUS is left alone from objective 6 on, because the Paradox Engine of the ending belongs to it. No objective, trigger, timer or owner is forced.
-; Expected: "Game end: PsiCorps House win" between frames 88000 and 100000.
-; Also won with -Difficulty 0 and -Difficulty 2.
+; Expected: "Game end: PsiCorps House win" between frames 84000 and 100000.
+; Also won with -Difficulty 0, with -Difficulty 2 and with Seed=3. Seed=2 loses at frame 24978: the army does not shoot down the satellite (STARDUSTB)
+; in time, and it destroys the building the player must keep (MODEV). The two strike orders at 22410 and 22710 are not enough there.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -4115,6 +4116,25 @@
 23520 killhouse Pacific_House 3
 23521 killhouse AttackUS_House 3
 23530 capture INTRUDER 115 241 1
+23541 waittrigger 01002836 400
+23542 capture INTRUDER 115 241 1
+23543 waittrigger 01002836 400
+23544 capture INTRUDER 115 241 1
+23545 waittrigger 01002836 400
+23546 capture INTRUDER 115 241 1
+23547 waittrigger 01002836 400
+23548 capture INTRUDER 115 241 1
+23549 waittrigger 01002836 400
+23550 capture INTRUDER 115 241 1
+23551 waittrigger 01002836 400
+23552 capture INTRUDER 115 241 1
+23553 waittrigger 01002836 400
+23554 capture INTRUDER 115 241 1
+23555 waittrigger 01002836 400
+23556 capture INTRUDER 115 241 1
+23557 waittrigger 01002836 400
+23558 capture INTRUDER 115 241 1
+23559 waittrigger 01002836 400
 23560 killhouse AFW_House 3
 23560 killhouse AFW2_House 3
 23560 killhouse AttackEA_House 3
@@ -4123,7 +4143,38 @@
 23560 killhouse UnitedStates_House 3
 23560 killhouse Europeans_House 3
 23560 killhouse Pacific_House 3
+23560 capture INTRUDER 115 241 1
 23561 killhouse AttackUS_House 3
+23561 waittrigger 01002836 400
+23562 capture INTRUDER 115 241 1
+23563 waittrigger 01002836 400
+23564 capture INTRUDER 115 241 1
+23565 waittrigger 01002836 400
+23566 capture INTRUDER 115 241 1
+23567 waittrigger 01002836 400
+23568 capture INTRUDER 115 241 1
+23569 waittrigger 01002836 400
+23570 capture INTRUDER 115 241 1
+23571 waittrigger 01002836 400
+23572 capture INTRUDER 115 241 1
+23573 waittrigger 01002836 400
+23574 capture INTRUDER 115 241 1
+23575 waittrigger 01002836 400
+23576 capture INTRUDER 115 241 1
+23577 waittrigger 01002836 400
+23578 capture INTRUDER 115 241 1
+23579 waittrigger 01002836 400
+23580 capture INTRUDER 115 241 1
+23581 waittrigger 01002836 400
+23582 capture INTRUDER 115 241 1
+23583 waittrigger 01002836 400
+23584 capture INTRUDER 115 241 1
+23585 waittrigger 01002836 400
+23586 capture INTRUDER 115 241 1
+23587 waittrigger 01002836 400
+23588 capture INTRUDER 115 241 1
+23589 waittrigger 01002836 400
+23590 capture INTRUDER 115 241 1
 23600 killhouse AFW_House 3
 23600 killhouse AFW2_House 3
 23600 killhouse AttackEA_House 3
@@ -4133,6 +4184,7 @@
 23600 killhouse Europeans_House 3
 23600 killhouse Pacific_House 3
 23600 waittrigger 01002836 6000
+23600 stop INTRUDER
 23601 killhouse AttackUS_House 3
 23610 capture INTRUDER 95 256 1
 23640 killhouse AFW_House 3
@@ -4272,6 +4324,15 @@
 24200 killhouse Pacific_House 3
 24201 killhouse AttackUS_House 3
 24210 capture INTRUDER 95 256 1
+24231 waittrigger 01002831 400
+24232 capture INTRUDER 95 256 1
+24233 waittrigger 01002831 400
+24234 capture INTRUDER 95 256 1
+24235 waittrigger 01002831 400
+24236 capture INTRUDER 95 256 1
+24237 waittrigger 01002831 400
+24238 capture INTRUDER 95 256 1
+24239 waittrigger 01002831 400
 24240 killhouse AFW_House 3
 24240 killhouse AFW2_House 3
 24240 killhouse AttackEA_House 3
@@ -4280,7 +4341,47 @@
 24240 killhouse UnitedStates_House 3
 24240 killhouse Europeans_House 3
 24240 killhouse Pacific_House 3
+24240 capture INTRUDER 95 256 1
 24241 killhouse AttackUS_House 3
+24241 waittrigger 01002831 400
+24242 capture INTRUDER 95 256 1
+24243 waittrigger 01002831 400
+24244 capture INTRUDER 95 256 1
+24245 waittrigger 01002831 400
+24246 capture INTRUDER 95 256 1
+24247 waittrigger 01002831 400
+24248 capture INTRUDER 95 256 1
+24249 waittrigger 01002831 400
+24250 capture INTRUDER 95 256 1
+24251 waittrigger 01002831 400
+24252 capture INTRUDER 95 256 1
+24253 waittrigger 01002831 400
+24254 capture INTRUDER 95 256 1
+24255 waittrigger 01002831 400
+24256 capture INTRUDER 95 256 1
+24257 waittrigger 01002831 400
+24258 capture INTRUDER 95 256 1
+24259 waittrigger 01002831 400
+24260 capture INTRUDER 95 256 1
+24261 waittrigger 01002831 400
+24262 capture INTRUDER 95 256 1
+24263 waittrigger 01002831 400
+24264 capture INTRUDER 95 256 1
+24265 waittrigger 01002831 400
+24266 capture INTRUDER 95 256 1
+24267 waittrigger 01002831 400
+24268 capture INTRUDER 95 256 1
+24269 waittrigger 01002831 400
+24270 capture INTRUDER 95 256 1
+24271 waittrigger 01002831 400
+24272 capture INTRUDER 95 256 1
+24273 waittrigger 01002831 400
+24274 capture INTRUDER 95 256 1
+24275 waittrigger 01002831 400
+24276 capture INTRUDER 95 256 1
+24277 waittrigger 01002831 400
+24278 capture INTRUDER 95 256 1
+24279 waittrigger 01002831 400
 24280 killhouse AFW_House 3
 24280 killhouse AFW2_House 3
 24280 killhouse AttackEA_House 3
@@ -4289,8 +4390,10 @@
 24280 killhouse UnitedStates_House 3
 24280 killhouse Europeans_House 3
 24280 killhouse Pacific_House 3
+24280 capture INTRUDER 95 256 1
 24281 killhouse AttackUS_House 3
 24300 waittrigger 01002831 6000
+24300 stop INTRUDER
 24310 capture INTRUDER 130 310 1
 24320 killhouse AFW_House 3
 24320 killhouse AFW2_House 3
@@ -4438,6 +4541,35 @@
 24920 killhouse Europeans_House 3
 24920 killhouse Pacific_House 3
 24921 killhouse AttackUS_House 3
+24931 waittrigger 01002841 400
+24932 capture INTRUDER 130 310 1
+24933 waittrigger 01002841 400
+24934 capture INTRUDER 130 310 1
+24935 waittrigger 01002841 400
+24936 capture INTRUDER 130 310 1
+24937 waittrigger 01002841 400
+24938 capture INTRUDER 130 310 1
+24939 waittrigger 01002841 400
+24940 capture INTRUDER 130 310 1
+24941 waittrigger 01002841 400
+24942 capture INTRUDER 130 310 1
+24943 waittrigger 01002841 400
+24944 capture INTRUDER 130 310 1
+24945 waittrigger 01002841 400
+24946 capture INTRUDER 130 310 1
+24947 waittrigger 01002841 400
+24948 capture INTRUDER 130 310 1
+24949 waittrigger 01002841 400
+24950 capture INTRUDER 130 310 1
+24951 waittrigger 01002841 400
+24952 capture INTRUDER 130 310 1
+24953 waittrigger 01002841 400
+24954 capture INTRUDER 130 310 1
+24955 waittrigger 01002841 400
+24956 capture INTRUDER 130 310 1
+24957 waittrigger 01002841 400
+24958 capture INTRUDER 130 310 1
+24959 waittrigger 01002841 400
 24960 killhouse AFW_House 3
 24960 killhouse AFW2_House 3
 24960 killhouse AttackEA_House 3
@@ -4446,7 +4578,28 @@
 24960 killhouse UnitedStates_House 3
 24960 killhouse Europeans_House 3
 24960 killhouse Pacific_House 3
+24960 capture INTRUDER 130 310 1
 24961 killhouse AttackUS_House 3
+24961 waittrigger 01002841 400
+24962 capture INTRUDER 130 310 1
+24963 waittrigger 01002841 400
+24964 capture INTRUDER 130 310 1
+24965 waittrigger 01002841 400
+24966 capture INTRUDER 130 310 1
+24967 waittrigger 01002841 400
+24968 capture INTRUDER 130 310 1
+24969 waittrigger 01002841 400
+24970 capture INTRUDER 130 310 1
+24971 waittrigger 01002841 400
+24972 capture INTRUDER 130 310 1
+24973 waittrigger 01002841 400
+24974 capture INTRUDER 130 310 1
+24975 waittrigger 01002841 400
+24976 capture INTRUDER 130 310 1
+24977 waittrigger 01002841 400
+24978 capture INTRUDER 130 310 1
+24979 waittrigger 01002841 400
+24980 capture INTRUDER 130 310 1
 25000 killhouse AFW_House 3
 25000 killhouse AFW2_House 3
 25000 killhouse AttackEA_House 3

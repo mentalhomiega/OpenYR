@@ -810,7 +810,9 @@ void SuperClass::Unit_Delivery(Cell const & cell) const
 			object->Commence();
 			// A type that never lands takes off from where it was put down (Ares).
 			// The locomotor gets the order itself, since a soldier's Assign_Destination ignores its own cell.
-			if (object->TClass->IsBalloonHover) {
+			// One that hovers too low to count as airborne (ObjectClass::In_Air) stays in its cell. The MAGNET of Mental Omega's
+			// Magnetic Beam is one: BulletClass::Shrapnel throws nothing unless an object stands where its shot lands.
+			if (object->TClass->IsBalloonHover && object->TClass->JumpjetHeight >= 2 * LEVEL_LEPTON_H) {
 				static_cast<FootClass *>(object)->Locomotion->Move_To(object->PositionCoord);
 			}
 		}
