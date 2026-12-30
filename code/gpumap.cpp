@@ -1375,9 +1375,11 @@ static char const * Pass_Misfit(GpuMapPass const & pass)
 	if (ATLAS_ROWS + arenarows > (std::size_t)TEXTURE_LIMIT || zshaperows > (std::size_t)TEXTURE_LIMIT) {
 		return("arena rows");
 	}
-	// Arena offsets reach the shader as floats, which hold every whole number only up to 2^24.
+	// Arena offsets reach the shader as floats, which hold every whole number up to 2^24, and beyond it every multiple of
+	// GPU_ARENA_ALIGN up to GPU_ARENA_ALIGN times as far.
 	std::size_t const exact = std::size_t(1) << 24;
-	if (GPU_ATLAS_BYTES + list.PixelArena.size() > exact || list.ZShapeArena.size() > exact) {
+	static_assert(GPU_ATLAS_BYTES <= exact);
+	if (GPU_ATLAS_BYTES + list.PixelArena.size() > exact * GPU_ARENA_ALIGN || list.ZShapeArena.size() > exact) {
 		return("arena size");
 	}
 	for (GpuRing const * ring : { &pass.DepthRing, &pass.AlphaRing, &pass.BaseRing }) {

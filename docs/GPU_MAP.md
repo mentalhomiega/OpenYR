@@ -357,8 +357,9 @@ lines in the file.
   shockwave counts as a wave towards the 128 of a pass. `tests/autotest/ion-ripple-gpu.txt` compares the two pictures.
 - A pass that would not fit the GPU's limits is drawn in software: more than 128 waves and shockwaves together, a map view, depth buffer or alpha
   buffer wider or taller than 16,384 pixels, an arena past the texture size, too many vertices for the frame, or more
-  than 8,388,608 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
-  shader reads as 32-bit floats. If the GPU still cannot take the kept pass when the frame is presented, that frame
+  than 50,331,648 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
+  shader reads as 32-bit floats. Such a float holds every whole number up to 16,777,216, which covers the atlas, and
+  every multiple of four up to four times that, so the pictures of a pass start at multiples of four. If the GPU still cannot take the kept pass when the frame is presented, that frame
   shows the last GPU picture and the next pass is drawn in software.
 - The map view's pixel count has no limit of its own, because the shader finds a pixel of the depth and alpha buffers
   by row and column. Zoomed fully out on a 3840x2160 screen, a 7546x4245 view (32 million pixels) is drawn on the GPU
@@ -384,7 +385,7 @@ lines in the file.
   visible surface. In alternating runs of the
   4K benchmark on a busy machine, this raised the rate from about 119 to 140 pictures per second.
 - Cached voxel images, such as vehicle shadows and the hulls of vehicles without a turret, are decoded
-  once into an atlas of up to 8 MB that the GPU keeps, and later passes refer to it instead of copying
+  once into an atlas of up to 16 MB that the GPU keeps, and later passes refer to it instead of copying
   their pixels. The voxel images leave the atlas when the cached voxel images are cleared, and the atlas is emptied when it fills.
   The pass that fills it still reads the images the atlas holds and copies only the new ones into its arena; the
   atlas is emptied when the next pass begins (`tests/autotest/gpu-atlas-full.txt`). In four
