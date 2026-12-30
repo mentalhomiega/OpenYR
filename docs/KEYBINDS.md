@@ -38,11 +38,11 @@ Modern differs from Classic in these bindings. Everything else is the same in bo
 | 1 to 9 and 0 | `TeamCenter_1` to `TeamCenter_10`, each a `Double` press of its group key | none |
 | Left and Right arrow, on release | none (the sidebar pages stay on Page Up and Page Down) | `SidebarPageUp`, `SidebarPageDown` |
 
-Modern keeps these Classic keys: Ctrl+1 to Ctrl+0 create a group, Shift adds to it, and 1 to 0 select it; Alt+1 to Alt+0 centre a group as a second key; S stops, G guards, D deploys, X scatters, Z plans; F1 to F4 jump to a bookmark and Ctrl+F1 to Ctrl+F4 store one; Space centres on the last event; Esc and F10 open the menu; Enter opens chat.
+Modern keeps these Classic keys: Ctrl+1 to Ctrl+0 create a group, Shift adds to it, and 1 to 0 select it; Alt+1 to Alt+0 center a group as a second key; S stops, G guards, D deploys, X scatters, Z plans; F1 to F4 jump to a bookmark and Ctrl+F1 to Ctrl+F4 store one; Space centers on the last event; Esc and F10 open the menu; Enter opens chat.
 
 These four held modifiers are the same in both schemes: `ForceFire` on Control, `ForceMove` on Alt, `SelectModifier` on Shift and `QueueMove` on Q. A `Held` binding is active while its key is down. The game reads these four keys when it applies the bindings, so the mouse commands see the key a player bound.
 
-A `Double` binding on a key with a `Press` binding makes that press wait for the double-press window, 250 ms by default. A group key is the exception: with `TeamSelect` on the press and `TeamCenter` on the double press, the group is selected at once, so an order given straight after goes to it, and the second press centres it. A key with only a `Press` fires at once. A `Hold` binding makes a quick tap of its key fire the press at the release, and a long press fire the hold at 400 ms. A `Held` binding fires when the key goes down and again every 40 ms while it stays down, which is how the arrow keys scroll the view.
+A `Double` binding on a key with a `Press` binding makes that press wait for the double-press window, 250 ms by default. A group key is the exception: with `TeamSelect` on the press and `TeamCenter` on the double press, the group is selected at once, so an order given straight after goes to it, and the second press centers it. A key with only a `Press` fires at once. A `Hold` binding makes a quick tap of its key fire the press at the release, and a long press fire the hold at 400 ms. A `Held` binding fires when the key goes down and again every 40 ms while it stays down, which is how the arrow keys scroll the view.
 
 While the scenario's input is locked, keyboard bindings do not fire, and the presses and held keys waiting in the timing are dropped. A lock comes from a `LOCK_INPUT` action, which lasts until an `UNLOCK_INPUT` action, from a chronoshift, or from a won or lost campaign mission. Esc still opens the options menu unless the player has already won or lost. Mouse-wheel bindings are not affected by the lock.
 
@@ -54,7 +54,7 @@ Those six take a modifier-only binding under any trigger, and the game reads it 
 
 Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelectedCanAttackForced` (`00731BF0`) passes when the force-fire and force-select keys are held and every selected object can attack-move, and `TechnoClass::Player_Assign_Mission` applies that to any move or attack click (`TechnoClass::ClickedMission`, `006FFBE0`), whatever it names. The notice for Attack move names that chord, and Classic binds it by default.
 
-## New command behaviour
+## New command behavior
 
 - `TypeSelect` selects the player's units on screen whose types match the selection, when the key is released within half a second. When none of them is left unselected, it selects every matching unit on the map. A longer press does nothing, as in gamemd. [The command's page](../manual/content/commands/typeselect.md) says what matches.
 - `CombatantSelect` selects the player's armed units on screen. When they are all selected already, it selects every armed unit the player owns. A harvester counts as armed, since its stock weapon is a 20 mm gun. The decompile does not confirm gamemd's test for a combatant, so this rule may differ.
@@ -77,9 +77,9 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 - A file without that version is read as version 1, which is what the older builds wrote. Each start applies the upgrade in memory, and the file stays as it was until the keyboard page saves it. An entry that still holds its old key takes the current key, or loses its key when the current table gives none. A key the player set stays. A command the file does not name gets its current key when that key is free.
 - A file of version 2 to 9 is read as saved, except that it gains the bindings its version predates when the file names no command on them: the held modifiers (version 3), the grid build modifier (4), attack-move (5), `ReplayPause` and `ReplayFast` (6), `PerfOverlay` (7), `QuickSave`, `QuickLoad` and the Modern key of `ToggleAlliance` (8), and `ReplaySkipOne`, `ReplaySkipFive` and `ReplayGoTo` (9), and `ReplayBackOne` (10). A key the player removed stays removed.
 - A file of version 10 is read as saved. With no keyboard file, each command gets its current key.
-- The keyboard page's "Reset category" and "Reset all" buttons change the page's bindings to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
+- The keyboard page's Reset category and Reset to defaults buttons change the bindings of the category or of the whole page to the scheme's defaults. Nothing is written until OK saves them, and Back discards them. The reset does not delete the loose file.
 - Import and Export on the keyboard page read and write `KeyBindings.ini` in the player's folder. `Hotkey_File_Problem` checks a file before it is used, and a refused file changes nothing. Import only changes the page, so OK keeps the keys and Cancel drops them.
-- A right click on the minimap moves the view in the Classic scheme, as gamemd does (`RadarClass::RTacticalClass::Action`, `0x6539D0`, recentres on a left or a right press). In the Modern scheme the page's Minimap right click switch turns it on.
+- A right click on the minimap moves the view in the Classic scheme, as gamemd does (`RadarClass::RTacticalClass::Action`, `0x6539D0`, recenters on a left or a right press). In the Modern scheme the page's Minimap right click switch turns it on.
 - A command with no default key in the scheme loses its binding on reset, and the notice names it. For example, `LeftSidebarUp` has a Classic key and no Modern key, so a reset to Modern leaves it unbound. A scheme change does the same.
 
 ## Yuri's Revenge commands
