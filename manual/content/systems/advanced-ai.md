@@ -43,7 +43,7 @@ The next structure is the first of these needs that is not met. The house builds
 1. Power, when the base draws more than it makes. A plant also comes before any structure that would cause that.
 2. A barracks, when more than 5,000 credits are at hand, and two base defenses when enemies are near.
 3. A refinery, a war factory, and a second refinery.
-4. Two base defenses in any case, and four with more than 30,000 credits.
+4. Two base defenses, and four with more than 30,000 credits. In the first 12 minutes these wait until enemies are near or a structure is lost.
 5. A third refinery while there is ore for it, the radar and a second war factory, and more factories while those it has are busy and much money is left.
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
@@ -51,7 +51,7 @@ The next structure is the first of these needs that is not met. The house builds
 9. The technology center, then more war factories and barracks when all of them are busy and money is left.
 10. Everything else its side can build, the cheapest first, when it can be paid at once.
 
-With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second barracks, a second refinery, a base defense, a third barracks, a third refinery, a second war factory and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
+With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
 Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between, and prefers units that are built fast.
 

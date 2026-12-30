@@ -588,6 +588,11 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		}
 	};
 
+	// Until enemies come near, the yard has better things to do than defenses. Later the base has some in any case.
+	constexpr int QUIET_MINUTES = 12;
+	bool const is_quiet = !is_threatened && lost == 0 && minutes < QUIET_MINUTES;
+	auto first_defenses = [&](int count) { guard(!is_quiet && holdings.Defenses < count, "first defenses"); };
+
 	want(short_of_power, short_of_power ? house.AI_Power_Structure() : NULL, "short of power", true);
 	want(barracks == 0 && money > 5000, house.Get_First_Acted(Rule->BuildBarracks), "no barracks, money at hand", false);
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
@@ -603,31 +608,31 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		auto camps = [&](int count) { want(soldiers.Count < count, camp, "more barracks, much money unspent", false); };
 		auto plants = [&](int count) { want(vehicles.Count < count, weapons, "more war factories, much money unspent", false); };
 		camps(2);
-		guard(holdings.Defenses < 1, "first defenses");
+		first_defenses(1);
 		camps(3);
 		plants(2);
 		if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 		}
-		guard(holdings.Defenses < 2, "first defenses");
+		first_defenses(2);
 		camps(5);
 		plants(3);
 		want(radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
 		camps(6);
 		plants(4);
 		want(tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
-		guard(holdings.Defenses < 4, "first defenses");
+		first_defenses(4);
 		camps(8);
 		plants(7);
 	} else if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
 		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
+		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
-		guard(holdings.Defenses < 1, "first defenses");
+		first_defenses(1);
 		want(soldiers.Count < 3, camp, "more barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", false);
-		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
-		guard(holdings.Defenses < 2, "first defenses");
+		first_defenses(2);
 		if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 		}
@@ -635,7 +640,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		want(vehicles.Count < 3 && vehicles.Are_Busy(), weapons, "more war factories, much money unspent", false);
 	}
 	// Money does not limit them, and a yard is done with one long before the next factory.
-	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
+	first_defenses(is_rich ? 4 : std::min(2, defenses_wanted));
 	want(naval.IsMainForce && shipyards > 0, Step_To_Siege_Ship(house, holdings), "for ships with a long reach", false);
 	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
