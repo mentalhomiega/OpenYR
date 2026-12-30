@@ -66,7 +66,7 @@ We publish each tester build as a GitHub pre-release first and clear the flag on
 - `[Update] OfferExperimental=no` stops pre-releases from being offered. The newest full release is still offered.
 - A draft is never offered.
 - The version text at the bottom left of the title menu names the build the game folder is: the `Build=` line of `openyr-install.ini` (the same build the update check compares with the feed), then the `Build=` line of an `OPENYR-BUILD.txt` beside `OpenYRGame.exe` (a zip extracted into a folder), then the name given to CMake as `OPENTS_BUILD_NAME` when the build was made. With none of these it reads `Dev build after Beta 35.2`, naming the newest beta tag the source contains, or the nightly label for a nightly build. A source tree with no beta tag reads `Dev build`. The commit and `x64` in brackets always come from the running `OpenYRGame.exe`, so they follow the binary even when the install record is older.
-- When the feed lists the running build as a pre-release, the modern title menus show "Experimental build" under the version at the bottom left. The note goes away at the next check after we clear the flag. The classic menus show no version, so they show no note.
+- When the feed lists the running build as a pre-release, the modern title menus show "Experimental build" under the version at the bottom left. The note goes away at the next check after we clear the flag. The classic menus show the version without the note.
 - A feed that is one release object, such as the latest-release address, works too.
 
 ## Asking in the launcher

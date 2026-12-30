@@ -30,7 +30,7 @@ they point into `gamemd.exe`, the Yuri's Revenge executable whose behaviour we r
 | Map and cells | `map.cpp`, `cell.cpp`, `overlay.cpp`, `terrain.cpp`, `tiberium.cpp`, `theater.cpp`, `mapgen.cpp` |
 | Movement and pathfinding | `loco.cpp` with one file for each way of moving (`drive.cpp`, `walk.cpp`, `fly.cpp`, `jumpjet.cpp` and others), `findpath.cpp`, `astar.cpp` |
 | Combat and powers | `combat.cpp`, `bullet.cpp`, `bullettype.cpp`, `anim.cpp`, `super.cpp`, `attacheffect.cpp`, `temporal.cpp`, `spawnman.cpp`, `slaveman.cpp` |
-| Computer players | `house.cpp`, `team.cpp`, `teamtype.cpp`, `taskforc.cpp`, `script.cpp`, `aitrig.cpp` |
+| Computer players | `house.cpp`, `team.cpp`, `teamtype.cpp`, `taskforc.cpp`, `script.cpp`, `aitrig.cpp`; `computerai.h` for the choice of AI, and `advancedai/` for the Tactician |
 | Scenario and triggers | `scenario.cpp`, `trigtype.cpp`, `trigger.cpp`, `tagtype.cpp`, `tag.cpp`, `tevent.cpp`, `taction.cpp` |
 | Drawing | `gscreen.cpp`, `tactical.cpp`, `dsurface.cpp`, `voxdrsys.cpp`, `renderscene.cpp` |
 | GPU and presentation | `gpudraw.cpp`, `gpumap.cpp`, `gpuvoxel.cpp`, `video.cpp`, `bgfxbackend.cpp`, `renderthread.cpp` |
