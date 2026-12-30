@@ -888,6 +888,10 @@ int ConnectionClass::Service_Send_Queue (void)
 				bad_conn = 1;
 				send_entry->IsUndeliverable = true;
 			}
+		} else if (adaptive_timing && NetTiming::Early_Repeat_Is_Due(retransmit_state, current_milliseconds, send_entry->EarlyRepeats)) {
+			// The ACK of any copy is still timed from the first send, so a lost first copy adds at most the repeats' span.
+			Send (send_entry->Buffer, send_entry->BufLen, send_entry->ExtraBuffer, send_entry->ExtraLen);
+			send_entry->EarlyRepeats++;
 		}
 	}
 

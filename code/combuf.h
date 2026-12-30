@@ -64,6 +64,7 @@ struct SendQueueType {
 	unsigned int LastTimeMilliseconds = 0;
 	unsigned int RetransmitTimeoutMilliseconds = 0; // the RTO in force at the first transmission
 	unsigned int SendCount;        // # of times this packet has been sent
+	unsigned int EarlyRepeats = 0; // # of copies sent before the first retry, not counted in SendCount
 	int BufLen;                     // size of the packet stored in this entry
 	char *Buffer;                   // the data packet
 	int ExtraLen;                   // size of extra data

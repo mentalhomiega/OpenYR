@@ -273,8 +273,27 @@ namespace
 		Expect("timed-out packet waits for its backoff", decision.TimedOut && !decision.Send);
 
 		state = {1000, 5000, 100, 6};
-		Expect("timed-out packet waits for the connection timeout cap", !Evaluate_Retry(state, 6999, 100, 2000, true, true).Send);
-		Expect("timed-out packet retries at the connection timeout cap", Evaluate_Retry(state, 7000, 100, 2000, true, true).Send);
+		Expect("backoff waits for its ceiling", !Evaluate_Retry(state, 5000 + MAXIMUM_BACKOFF_DELAY - 1, 100, 2000, true, true).Send);
+		Expect("backoff stops doubling at its ceiling", Evaluate_Retry(state, 5000 + MAXIMUM_BACKOFF_DELAY, 100, 2000, true, true).Send);
+
+		state = {1000, 5000, 800, 6};
+		Expect("a slow link retries no sooner than its RTO", !Evaluate_Retry(state, 5799, 800, 3200, true, true).Send);
+		Expect("a slow link does not back off past its RTO", Evaluate_Retry(state, 5800, 800, 3200, true, true).Send);
+
+		state = {1000, 5000, 3000, 6};
+		Expect("the connection timeout bounds the ceiling", !Evaluate_Retry(state, 6999, 100, 2000, true, true).Send
+			&& Evaluate_Retry(state, 7000, 100, 2000, true, true).Send);
+
+		state = {1000, 1000, 400, 1};
+		Expect("no early copy before its interval", !Early_Repeat_Is_Due(state, 1000 + EARLY_REPEAT_INTERVAL - 1, 0));
+		Expect("first early copy at one interval", Early_Repeat_Is_Due(state, 1000 + EARLY_REPEAT_INTERVAL, 0));
+		Expect("second early copy waits for the second interval", !Early_Repeat_Is_Due(state, 1000 + 2 * EARLY_REPEAT_INTERVAL - 1, 1)
+			&& Early_Repeat_Is_Due(state, 1000 + 2 * EARLY_REPEAT_INTERVAL, 1));
+		Expect("early copies run out", !Early_Repeat_Is_Due(state, 1399, EARLY_REPEATS));
+		state = {1000, 1400, 400, 2};
+		Expect("no early copy after the first retry", !Early_Repeat_Is_Due(state, 1500, 0));
+		state = {1000, 0, 400, 0};
+		Expect("no early copy of an unsent packet", !Early_Repeat_Is_Due(state, 2000, 0));
 
 		state = {0xffffff00u, 0xfffffff0u, 100, 1};
 		Expect("retry decision handles clock wrap", Evaluate_Retry(state, 0x00000054u, 800, 2000, true, true).Send);

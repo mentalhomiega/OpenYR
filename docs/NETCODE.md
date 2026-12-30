@@ -37,7 +37,7 @@ A machine moves past a send frame when both of these hold (`Can_Advance`):
 
 Each connection's send queue holds 32 packets that wait for an acknowledgement. While one is full, no peer gets a packet, so `Send_Packets` leaves the orders in `OutList` and they go out on the next send frame with room for them.
 
-When either check fails, `Wait_For_Players` services the connections and resends the frame-sync packet about once a second (`TIMER_SECOND`, 60 ticks). It also draws the stall marker. If the wait passes `ReconnectTimeout`, `Handle_Timeout` runs. If that does not clear the stall, the game reports the player as not responding.
+When either check fails, `Wait_For_Players` services the connections and resends the frame-sync packet about every 100 ms (`WAIT_FRAMESYNC_RESEND_DELTA`, 6 ticks). Two machines that each lost the other's last packet both wait until one of these arrives. It also draws the stall marker. If the wait passes `ReconnectTimeout`, `Handle_Timeout` runs. If that does not clear the stall, the game reports the player as not responding.
 
 ## gamemd timing
 
@@ -254,7 +254,7 @@ The cover is the adaptive table's: a rung must hold the one-way trip plus one se
 
 A machine may run until its frame reaches the oldest peer's last send frame plus MA (`Can_Advance`). That send frame is up to FSR − 1 frames old when it leaves the peer and a one-way trip old when it arrives. With both machines at one rate, MA must therefore exceed the one-way trip plus FSR − 1 frames, which the one send period covers. The 50 ms margin covers what the smoothed round trip does not show: single datagrams later than the average, and the wait loop, which checks again only after a tick and a map draw. In the real match the reported round trip moved between 75 and 99 ms, about 12 ms each way, and the relay runs below add up to 20 or 30 ms each way. A first version used a quarter of the round trip instead, which is 19 ms at 76 ms and shrinks on a short link although jitter does not; on the 100 ms relay link it chose 12 frames, and that run waited often. Rounding up to a whole send period adds up to FSR − 1 frames more. At FSR 3 and 60 fps, the floor of 9 frames (150 ms) holds every round trip up to 100 ms, which covers the real match.
 
-We did not size the margin to cover a lost datagram. A loss waits for the retransmission, at least 100 ms (`MINIMUM_RTO`) after the send, and the measured runs below show such waits at gamemd's 15 frames too. Covering them would cost every order the same time.
+We did not size the margin to cover a lost datagram. A lost order arrives with its first [early copy](#lost-packets), 50 ms after the send, and covering that would cost every order the same time. The measured runs below were made before the early copies, when a loss waited at least 100 ms (`MINIMUM_RTO`) for the retransmission.
 
 ### Start
 
@@ -307,6 +307,39 @@ Measured on one PC, two copies on `XMP29U2`, speed 0, FSR 3, look-ahead 15 after
 
 In the slower runs both settings played the same number of frames, within 0.2%, because the slower machine sets the speed either way. All six runs stayed in sync. A Mental Omega match with six computer players gave the same check value on all 8,581 frames with the setting off and on. We have not measured it between two PCs.
 
+## Lost packets
+
+A packet with orders asks for an acknowledgement and is sent again until one arrives. Once a later packet shows a machine that an order is missing, it stops at its next send frame until a copy arrives.
+
+- Early copies: on a link with a round-trip estimate, the packet is sent again 50, 100 and 150 ms after the first send, until it is acknowledged or its first retry is due (`EARLY_REPEAT_INTERVAL`, `EARLY_REPEATS`). A link that answers within 50 ms sends none.
+- Retries: the first retry comes one RTO after the first send. The wait then doubles up to 200 ms, or stays at the first RTO when that is longer (`MAXIMUM_BACKOFF_DELAY`).
+- Reminder: a waiting machine repeats its frame-sync packet every 100 ms, so two machines that wait for each other after a dropout go on soon after it ends.
+
+An early copy does not count as a retransmission for the round-trip estimate, or a link slower than 50 ms would never be measured again. The estimate is timed from the first send, so a lost first copy adds at most 150 ms to that one sample.
+
+The packet format is unchanged, and the receiver already acknowledged and dropped a second copy. A machine's early copies shorten the waits of the other players.
+
+Measured with two copies on one PC, `XMP29U2`, speed 0, FSR 3, the measured look-ahead, 65 s, and an order every 10 to 40 frames from each side. The dropout row loses every packet for 0.4 s in every 5 s, and ran 45 s before and 55 s after. The Mental Omega row is `XMP22S8` with six computer players and 75 s. Waits are those of 16 ms or more from frame 60, of both players. Traffic is what one player sends to the other, with IP and UDP headers. Each row is one run, and the sum of the waits differed by more than a factor of two between some repeated runs. About eight other games ran on the computer during every "after" run and during the "before" runs of the last two links, which can only add waits.
+
+| Relay, each way | Build | Waits | Of 50 ms or more | Longest | Sum | Traffic |
+| --- | --- | --- | --- | --- | --- | --- |
+| 40 ± 5 ms, 2% loss | before | 21 | 6 | 143 ms | 0.8 s | 1.5 kB/s |
+| | after | 19 | 3 | 72 ms | 0.6 s | 1.8 kB/s |
+| 50 ± 15 ms, 5% loss | before | 102 | 48 | 316 ms | 7.8 s | 1.4 kB/s |
+| | after | 9 | 0 | 49 ms | 0.2 s | 2.1 kB/s |
+| 30 ± 5 ms, 10% loss | before | 116 | 57 | 440 ms | 9.4 s | 1.4 kB/s |
+| | after | 53 | 16 | 92 ms | 2.1 s | 1.8 kB/s |
+| 125 ± 50 ms, 15% loss | before | 124 | 71 | 9298 ms | 50.4 s | 1.0 kB/s |
+| | after | 37 | 15 | 389 ms | 2.5 s | 2.4 kB/s |
+| 40 ± 5 ms, 0.4 s dropouts | before | 30 | 17 | 1098 ms | 10.6 s | 1.3 kB/s |
+| | after | 31 | 19 | 550 ms | 6.1 s | 1.7 kB/s |
+| Mental Omega, 30 ± 5 ms, 10% loss | before | 67 | 20 | 631 ms | 4.0 s | 1.2 kB/s |
+| | after | 54 | 14 | 130 ms | 2.1 s | 1.3 kB/s |
+
+Every run stayed in sync. Trial builds on the 125 ms link, one run each, waited as long as before with no early copies, up to 1408 ms with one and up to 783 ms with two. The shorter backoff and the faster reminder made no clear difference there; they shorten the pause after a dropout. We have not measured a match between two PCs.
+
+We also tried letting a machine go on while a missing order is not due yet, which `Can_Advance` could work out from the last frame at which no order was missing. With early copies it made no consistent difference: at 10% loss the sum of the waits was 0.7 s with it and 2.1 s without it in one pair of runs, and 1.2 s and 0.8 s in another. It is not built.
+
 ## Causes of long waits
 
 The [packet record](#packet-record) of local matches names these causes for a frame or wait of 50 ms or more. The November match has no record, so its share of each is not known.
@@ -314,7 +347,7 @@ The [packet record](#packet-record) of local matches names these causes for a fr
 | Cause | Measured | Remedy |
 | --- | --- | --- |
 | The leading machine sits at the look-ahead's edge | It adds no wait of 50 ms by itself, but makes every cause below cost its full length. | Built: [even pacing](#even-pacing), off by default. |
-| A lost packet | At the edge, 59 to 77 ms for a packet without orders, and 185 ms for one lost beside a 120 ms hitch. A packet with orders waits for its resend, 100 ms or more. With even pacing on, no wait of 16 ms or more in the run above. | Even pacing. Proposal: repeat unacknowledged orders in the next packet, so that losing one costs a send period and not a resend. |
+| A lost packet | At the edge, 59 to 77 ms for a packet without orders, and 185 ms for one lost beside a 120 ms hitch. A packet with orders waited for its resend, 100 ms or more. With even pacing on, no wait of 16 ms or more in the run above. | Even pacing. Built: early copies of packets with orders, see [Lost packets](#lost-packets). |
 | A [timed save](#timed-saves) | One frame of 187 to 245 ms in Mental Omega with four copies on one PC when this was recorded, 31 to 39 ms since the state is collected faster. Every machine saves at the same frame, so machines that are level see a hitch and no wait. | None needed at this size; [What a save costs](#timed-saves) lists what is left. |
 | The local player is defeated while the match goes on | One frame of 67 to 80 ms that reveals the map on that player's machine, then one of 40 to 58 ms that redraws it. | Proposal: reveal every cell in one pass and work out the shroud edges once, instead of checking the neighbours of each cell. |
 | The system gives the game's thread no processor time | Frames of 50 to 76 ms in which the thread ran for 3 to 14 ms, with four copies on one PC. | None built. Even pacing keeps about 100 ms in reserve at a look-ahead of 15 on this link, which covers these. |
@@ -725,7 +758,7 @@ The machines' clocks need not agree. The script compares each packet's trip with
 sent around it, so a delay that lasts longer than those packets counts as the usual trip and is not reported as late.
 
 A packet without orders is never resent, and the next packet replaces it. A lost one therefore holds the other player up
-for about one send period when it has no slack. A lost packet with orders holds it up until the resend arrives.
+for about one send period when it has no slack. A lost packet with orders holds it up until a later copy arrives. The script counts an early copy as a resend.
 
 `scripts/run_netsync.ps1 -PacketLog` records and explains a test match.
 
