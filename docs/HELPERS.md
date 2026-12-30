@@ -429,8 +429,7 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `Alliance_Can_Change(house)`, `Queue_Alliance(house)` | `queue.h` | Whether the local player may offer or break an alliance with a house, and the event that does it on every machine. The alliance key and the Players window use both. |
-| `UI_Net_Apply_Switch(which, on)`, `UI_Net_Apply_Slider(which, value)` | `ui/screens/netlobby/uinetlobby.h` | Write one lobby option into `Session.Options`. Return false for a control with no option. The caller sends the change. |
-| `UI_Net_Fill_Options(state, ai_max, credits_min)` | `ui/screens/netlobby/uinetlobby.h` | Fills a lobby state from `Session.Options`. Used by LAN and CnCNet. |
+| `UI_Net_Fill_Options(state, credits_min)` | `ui/screens/netlobby/uinetlobby.h` | Fills a lobby state from `Session.Options`. Used by LAN and CnCNet. |
 | `SessionClass::Forget_Last_Match()` | `session.h` | Clears the seats, the options no lobby offers and the mode the last game of this run left. Called once, before a menu or a launch file sets a game up. Add a new match option here when a lobby may leave it unset. |
 | `RulesClass::Reset()` | `rules.h` | Puts the rules, the land types, the mission controls and the crate tables into the state of a freshly started program. Called before the rules are read and before a save is loaded. A table filled from the rules but kept outside `RulesClass` belongs in it. |
 | `CNCNET_OPTION_*` | `cncnet/cncnetspawn.h` | Names of the CnCNet room options. |
