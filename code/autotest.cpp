@@ -2390,13 +2390,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal and waitgone pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone and waitreplay pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
+// waitreplay is: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2410,6 +2411,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waittrigger", 3, 3},
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
+	{"waitreplay", 2, 2},
 };
 
 
@@ -2601,6 +2603,9 @@ bool Wait_Met(std::vector<std::string> const & words)
 		bool value = false;
 		bool const legal = Scen->Fetch_Local_Value(Number(words, 2, -1), value);
 		return(legal && value == (Number(words, 3, 0) != 0));
+	}
+	if (command == "waitreplay") {
+		return(Replay_Is_Playing());
 	}
 	return(false);
 }
