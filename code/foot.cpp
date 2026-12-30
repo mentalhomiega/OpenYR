@@ -1529,10 +1529,10 @@ bool FootClass::Type_Change_Fits_Transport(TechnoTypeClass const * type) const
 
 /// <summary>
 /// Turns this object into another type of its own kind where it stands. It keeps its owner, rank, mission, team,
-/// selection and place, and the same share of its health; ammo above the new type's maximum is cut. A type with
-/// another locomotor gets a fresh one where the object stands. A type that would gain a mind control, temporal or
-/// parasite weapon the object has no manager for is refused, and so is one that its transport no longer takes.
-/// The owner's prerequisites are checked again after a change.
+/// selection and place, and the same share of its health; ammo above the new type's maximum is cut, and
+/// a type with unlimited ammunition makes it unlimited. A type with another locomotor gets a fresh one where the object
+/// stands. A type that would gain a mind control, temporal or parasite weapon the object has no manager for is refused,
+/// and so is one that its transport no longer takes. The owner's prerequisites are checked again after a change.
 /// </summary>
 /// <param name="type">The new type, which the caller has checked is of this object's kind.</param>
 /// <param name="set_class">Stores the new type in the object's own type member.</param>
@@ -1572,9 +1572,9 @@ bool FootClass::Convert_Class(TechnoTypeClass const * type, void (* set_class)(F
 	AttachedEffects.Phobos.Convert(this);
 	Strength = ObjectKeyRules::Converted_Strength(Strength, old_type->MaxStrength, type->MaxStrength);
 	EstimatedHealth = Strength;
-	if (type->MaxAmmo >= 0 && Ammo > type->MaxAmmo) {
-		Ammo = type->MaxAmmo;
-	}
+	// A type with unlimited ammunition has a maximum of -1, which the object takes over whatever it had left. With a count kept
+	// from a limited type it would stop for good at 0, since nothing reloads it (Phobos, TechnoExt::ConvertToType).
+	Ammo = std::min(Ammo, type->MaxAmmo);
 	IsCloakable = type->IsCloakable || IsCloakable;
 	Mark(MARK_CHANGE);
 	if (IsSelected && House != NULL && House->Is_Player_Control()) {
