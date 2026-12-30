@@ -177,6 +177,7 @@
 #include "mouse.h"
 #include "mpmode.h"
 #include "overtype.h"
+#include "phobosrules.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
 #include "quarry.h"
@@ -416,6 +417,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Degrades(-1),
 	TeamTime(1),
 	TeamDelay(-1),
+	RepairBaseNodes{-1, -1, -1},
 	TriggerTime(0),
 	SpeakPowerDelay(1),
 	SpeakMoneyDelay(1),
@@ -7201,6 +7203,18 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 		Degrades = ini.Get_Bool(hname, "Degrades", true) ? 1 : 0;
 	}
 
+	// Phobos: a longer list than one entry for each difficulty is ignored.
+	if (ini.Is_Present(hname, "RepairBaseNodes")) {
+		std::vector<std::string> const repairs = Split_List(ini.Get_String(hname, "RepairBaseNodes"), ',', TRIM_SPACE_TAB, false);
+		if (repairs.size() <= DIFF_COUNT) {
+			for (size_t index = 0; index < repairs.size(); index++) {
+				if (!repairs[index].empty()) {
+					RepairBaseNodes[index] = std::strchr("YyTt1", repairs[index][0]) != nullptr ? 1 : 0;
+				}
+			}
+		}
+	}
+
 	// A campaign house the player controls starts with the difficulty's money delta, never below zero (HouseClass::Read_INI, 0x500B40).
 	if (IsPlayerControl && Session.Type == GAME_NORMAL) {
 		int delta = Scen->Difficulty == DIFF_EASY ? Rule->CampaignMoneyDeltaEasy : Scen->Difficulty == DIFF_HARD ? Rule->CampaignMoneyDeltaHard : 0;
@@ -8764,6 +8778,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
 	stream.Serialize(TeamDelay);
+	stream.Serialize(RepairBaseNodes);
 	stream.Serialize(ForcedEnemy);
 	stream.Serialize(EnemyOnlyMode);
 	stream.Serialize(RadarMode);
@@ -9004,6 +9019,16 @@ void HouseClass::Force_Enemy(int enemy)
 int HouseClass::Frames_Between_Teams(void) const
 {
 	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// Tells whether this computer house repairs the structures it builds or receives during a campaign mission (Phobos
+/// RepairBaseNodes): its own answer for the chosen difficulty, or the one in [Basic]. The original game never repairs them.
+/// </summary>
+bool HouseClass::Is_Repairing_Base_Nodes(void) const
+{
+	return(PhobosRules::Set_Or(RepairBaseNodes[Scen->Difficulty], Rule->IsRepairBaseNodes));
 }
 
 

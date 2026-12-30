@@ -2464,7 +2464,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
+		// In a campaign only RepairBaseNodes (Phobos) makes a computer house repair what it builds.
+		if ((Session.Type != GAME_NORMAL || House->Is_Repairing_Base_Nodes()) && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
 			IsToRepair = true;
 		}
 
@@ -8978,6 +8979,11 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 				if (b->Strength > b->Class->MaxStrength-3) b->Strength = b->Class->MaxStrength;
 
 				if (b->Unlimbo(cell, facing)) {
+
+					// A structure of a campaign map keeps the map's own repair setting.
+					if (Session.Type == GAME_NORMAL) {
+						b->IsToRepair = repair;
+					}
 
 					if (b->BuildingLight) {
 						b->BuildingLight->Set_Behavior_Type((LightBehaviorType)spotlight);

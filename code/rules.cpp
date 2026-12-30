@@ -285,6 +285,7 @@ RulesClass::RulesClass(void) :
 	IsCombatAlertUseFeedbackVoice(true),
 	IsCombatAlertUseAttackVoice(true),
 	IsCombatAlertUseEVA(true),
+	IsRepairBaseNodes(false),
 	IsOpenToppedIgnoreRangefinding(false),
 	IsOpenToppedUseTransportRangeModifiers(false),
 	IsOpenToppedCheckTransportDisableWeapons(false),
@@ -2200,6 +2201,7 @@ bool RulesClass::General(CCINIClass const & ini)
 	static char const * const GENERAL = "General";
 
 	if (ini.Is_Present(GENERAL)) {
+	IsRepairBaseNodes = ini.Get_Bool("Basic", "RepairBaseNodes", IsRepairBaseNodes);
 		LargeVisceroid = TGet_Class(ini, GENERAL, "LargeVisceroid", LargeVisceroid);
 		IronCurtainInvokeAnim = TGet_Class(ini, GENERAL, "IronCurtainInvokeAnim", IronCurtainInvokeAnim);
 		IsChronoInfantryCrush = ini.Get_Bool(GENERAL, "ChronoInfantryCrush", IsChronoInfantryCrush);
@@ -4363,6 +4365,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsCombatAlertUseEVA);
 	stream.Serialize(IsOpenToppedIgnoreRangefinding);
 	stream.Serialize(IsOpenToppedUseTransportRangeModifiers);
+	stream.Serialize(IsRepairBaseNodes);
 	stream.Serialize(IsOpenToppedCheckTransportDisableWeapons);
 	stream.Serialize(IsMindControlIgnoreSize);
 	stream.Serialize(MindControlLinkVisibleToHouse);

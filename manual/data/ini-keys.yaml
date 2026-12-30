@@ -50050,6 +50050,39 @@ RepairBridgeSound:
     _provenance:
       default_candidate: none
       declared_in: RulesClass
+RepairBaseNodes:
+  key: RepairBaseNodes
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: Basic
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsRepairBaseNodes
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+  - applies_to:
+    - House (per-scenario)
+    file: map file
+    section:
+      kind: identifier
+      source: house
+    value_type: string
+    status: needs_review
+    _provenance:
+      default_candidate: null
+      declared_in: HouseClass
+      member: null
+      source: code/house.cpp
+      guard: null
+    level: HouseClass
       member: RepairBridgeSound
       source: code/rules.cpp
       guard: null
