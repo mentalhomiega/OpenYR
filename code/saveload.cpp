@@ -1348,7 +1348,7 @@ static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)
 	Session.CampaignDifficulty = Scen->Difficulty;
 	Session.CampaignCDifficulty = Scen->CDifficulty;
 
-	// Planned orders are not saved, so the loaded game starts with planning mode off.
+	// Planning mode is not saved, so the loaded game starts with it off. The orders the units hold are.
 	Map.Reset_Planning_Mode();
 	Map.Init_IO();
 	Map.Activate(1);
