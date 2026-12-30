@@ -615,6 +615,17 @@ static void Set_Match_Autosave(int frames)
 }
 
 
+// Waits until every guest has received the texts sent so far, for three seconds at most.
+static void Wait_For_Global_Sends(void)
+{
+	CDTimerClass<SystemTimerClass> timer = TIMER_SECOND * 3;
+	while (Ipx.Global_Num_Send() > 0 && timer) {
+		Call_Back();
+		Sleep(1);
+	}
+}
+
+
 static void Net2_Set_Start_Timing(void)
 {
 	PregameSetup();
@@ -1683,15 +1694,12 @@ bool Net2Remote_Connect(void)
 		if (answer == UI_NET_GO) {
 			Net2GameStarted = 1;
 
+			// The global channel keeps no order: a text that is sent again after a loss can arrive after one that was sent later.
+			// So every text from before the start reaches the guests first, then the settings of the match, and then the start
+			// order, after which a guest ignores options.
+			Wait_For_Global_Sends();
 			PumpGameopts(true, true);
-
-			// The global channel keeps no order, and a guest ignores options that arrive after the start order. So a change made
-			// just before the start has to reach every guest first.
-			CDTimerClass<SystemTimerClass> options_timer = TIMER_SECOND * 3;
-			while (Ipx.Global_Num_Send() > 0 && options_timer) {
-				Call_Back();
-				Sleep(1);
-			}
+			Wait_For_Global_Sends();
 
 			if (MultiplayerMapPreview != NULL) {
 				delete MultiplayerMapPreview;
