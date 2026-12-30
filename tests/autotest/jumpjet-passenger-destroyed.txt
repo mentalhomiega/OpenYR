@@ -1,0 +1,13 @@
+; A Rocketeer goes aboard a Battle Fortress (OpenTopped=yes) while it is taking off, and the Fortress is destroyed with it aboard. The passenger moves on in
+; limbo, and its jumpjet drive put it in a draw layer when its height changed. It stayed there after it was deleted, and the game froze or crashed.
+; Expected: "embark JUMPJET in BFRT (1 aboard)", "kill BFRT" and the end of the script on frame 700; no HANG or Exception line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/jumpjet-passenger-destroyed.txt -Seconds 90 -Filter "AUTOTEST embark|AUTOTEST   (lift|kill)|AUTOTEST quit|HANG|Exception"
+20 command CenterBase
+30 reveal
+40 grantunit BFRT 62 24
+50 grantunit JUMPJET 64 22
+100 move JUMPJET 70 24
+106 lift JUMPJET
+107 embark BFRT JUMPJET here
+200 kill BFRT 1
+700 quit

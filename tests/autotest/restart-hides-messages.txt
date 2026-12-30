@@ -1,0 +1,13 @@
+; The messages of a mission do not stand over the loading screen when the mission is restarted.
+; Expected: one line "UIHud: ... hidden for the loading screen" at the restart, and restart-hides-messages pictures of the second load without
+; the two message lines at the top left.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/restart-hides-messages.txt -Campaign -Map ALL01UMD.MAP -Width 1920 -Height 1080 -Seconds 150 -Uncapped -Filter "UIHud|AUTOTEST   messageline|Exception"
+1 loadsteps restart-hides-messages
+ui briefing
+40 message 900 Difficulty: Hard
+41 message 900 Location: Washington D.C.
+50 messagelines
+60 restart
+ui briefing
+70 messagelines
+80 quit

@@ -91,3 +91,7 @@ inline void Hang_Watchdog_Test_Stall(unsigned int) {}
 // Starts the watchdog on the calling thread, which must be the main thread. It reads
 // [Debug] HangSeconds= from the settings: 0 turns it off, and the default is 5.
 void Hang_Watchdog_Start(void);
+
+// Ends the watchdog for the rest of the run. Closing the program pumps no messages, so a slow close would be reported.
+// Every way out through exit calls it; a report that is being written is still finished.
+void Hang_Watchdog_Stop(void);

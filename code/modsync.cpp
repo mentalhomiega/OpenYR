@@ -12,6 +12,7 @@
 #include "fnv.h"
 #include "hexdigit.h"
 #include "hexformat.h"
+#include "lobbymodes.h"
 #include "strutil.h"
 
 #include <algorithm>
@@ -68,6 +69,30 @@ namespace ModSync
 			std::uint32_t const length = static_cast<std::uint32_t>(content.size());
 			hash = Hash_Bytes(hash, &length, sizeof(length));
 			return(Hash_Bytes(hash, content.data(), content.size()));
+		}
+
+
+		// Adds the sections of mod.ini that decide which data the game reads and how a lobby sets a match up. The others name the
+		// mod or dress the menus, and the mod.ini OpenYR writes for a mod has gained such keys over time, so they must not part two
+		// players. Neither the order of the keys nor the case of a key matters.
+		std::uint32_t Hash_Manifest(std::uint32_t hash, std::string const & path)
+		{
+			LobbyIniClass ini;
+			ini.Load(path);
+			for (char const * name : {"Files", "Archives", "Lobby"}) {
+				std::vector<std::string> lines;
+				if (LobbyIniClass::SectionType const * section = ini.Find(name)) {
+					for (LobbyIniClass::EntryType const & entry : section->Entries) {
+						lines.push_back(Lower(entry.Key) + "=" + entry.Value + "\n");
+					}
+				}
+				std::sort(lines.begin(), lines.end());
+				hash = Hash_Bytes(hash, name, std::char_traits<char>::length(name) + 1);
+				for (std::string const & line : lines) {
+					hash = Hash_Bytes(hash, line.data(), line.size());
+				}
+			}
+			return(hash);
 		}
 
 
@@ -165,14 +190,13 @@ namespace ModSync
 
 
 	/// <summary>
-	/// Hashes the files that make a mod what it is: its mod.ini, then the rules, art and AI
-	/// overlays mod.ini names. Carriage returns are left out, so that the same file with either
+	/// Hashes what makes a mod play as it does: the file, archive and lobby keys of its mod.ini, then the rules,
+	/// art and AI overlays mod.ini names. Carriage returns are left out, so that the same file with either
 	/// kind of line ending gives the same hash.
 	/// </summary>
 	std::uint32_t Hash_Mod(ModClass const & mod)
 	{
-		std::uint32_t hash = FNV_BASIS;
-		hash = Hash_File(hash, mod.Folder + "mod.ini", 'M');
+		std::uint32_t hash = Hash_Manifest(FNV_BASIS, mod.Folder + "mod.ini");
 		hash = Hash_File(hash, mod.RulesFile, 'R');
 		hash = Hash_File(hash, mod.ArtFile, 'A');
 		hash = Hash_File(hash, mod.AIFile, 'I');

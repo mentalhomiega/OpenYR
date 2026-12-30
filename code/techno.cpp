@@ -2985,12 +2985,12 @@ bool TechnoClass::Passes_After_Disguise_Roll(ThreatType method, TechnoClass cons
 	**	if the building is not aggressive. That is, unless it is part of a team. A team
 	**	is allowed to pick any target it so chooses.
 	*/
-	// A weapon that reaches nowhere leaves the building as harmless as an unarmed one. AttackMove.Aggressive (Phobos) lifts
-	// the rule during an attack-move.
+	// An armed building that poses no threat (ThreatPosed=0, nobody inside) counts as unarmed (0x6F85D3-0x6F85EE).
+	// AttackMove.Aggressive (Phobos) lifts the rule during an attack-move.
 	if ((!Is_Foot() || !((FootClass *)this)->Team != NULL) &&
 			House->Is_Human_Player() && !object->Considered_Vehicle() &&
 			otype == RTTI_BUILDING &&
-			(object->PrimaryWeapon == NULL || object->PrimaryWeapon->Range == 0) && !Is_Attack_Move_Aggressive()) {
+			(object->PrimaryWeapon == NULL || object->Risk() == 0) && !Is_Attack_Move_Aggressive()) {
 
 		if (!engineer) {
 			return(false);
@@ -5800,7 +5800,7 @@ void TechnoClass::Assign_Target(AbstractClass * target)
 	// Infantry record their own assignment before calling here, and buildings are not recorded.
 	RTTIType const rtti = Fetch_RTTI();
 	if (rtti != RTTI_INFANTRY && rtti != RTTI_BUILDING) {
-		Sync_Record_Target(*this, target, (unsigned)(uintptr_t)_ReturnAddress());
+		Sync_Record_Target(*this, target, (uintptr_t)_ReturnAddress());
 	}
 
 	AbstractClass * old_target = TarCom;
@@ -7618,12 +7618,15 @@ bool TechnoClass::Is_Weapon_Equipped(void) const
 /// <summary>
 /// Reports whether a selection box should treat this object as a fighter.
 /// An object is one when it has a weapon and is not an ore or vein harvester or an engineer; a
-/// harvester that carries a gun is still a miner to the player. Gamemd has no such test: this is
+/// harvester that carries a gun is still a miner to the player. A vehicle whose weapon comes with
+/// the structure it deploys into is a fighter too. Gamemd has no such test: this is
 /// OpenYR's own rule for the CombatSelectionFirst option.
 /// </summary>
 bool TechnoClass::Is_Combat_Unit(void) const
 {
-	if (!Is_Weapon_Equipped()) {
+	BuildingTypeClass const * const deployed = Is_Foot() ? TClass->DeploysInto : NULL;
+	bool const is_armed_deployed = deployed != NULL && !deployed->IsConstructionYard && deployed->Get_Weapon(0)->Weapon != NULL;
+	if (!Is_Weapon_Equipped() && !is_armed_deployed) {
 		return(false);
 	}
 	if (RTTI == RTTI_UNIT) {
@@ -7731,7 +7734,7 @@ void TechnoClass::Override_Mission(MissionType mission, AbstractClass * tarcom, 
 {
 	// Foot units record their own override before calling here.
 	if (Fetch_RTTI() == RTTI_BUILDING) {
-		Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_OVERRIDE, (unsigned)(uintptr_t)_ReturnAddress());
+		Sync_Record_Mission(*this, CurrentMission, mission, SYNC_MISSION_OVERRIDE, (uintptr_t)_ReturnAddress());
 	}
 
 	Set_Ref(this, SuspendedTarCom, TarCom);

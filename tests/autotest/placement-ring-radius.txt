@@ -1,0 +1,20 @@
+; RadialIndicatorRadius sets the ring shown while a structure is placed: 0 on the Pillbox hides it, and the Prism Tower gets 4.5 cells. The
+; Patriot and the gap generator, which do not set the key, keep their weapon range and gap radius.
+; Expected: radialtype GAPILL 0.0, ATESLA 4.5, NASAM and GAGAP above 0, and no ring round the squares in the picture placement-ring-none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent151 -Script src-agent151/tests/autotest/placement-ring-radius.txt -Mods "../../src-agent151/tests/autotest/placement-ring-radius" -Width 1280 -Height 720 -Seconds 90 -Uncapped -Filter "AUTOTEST|Exception"
+10 radialtype GAPILL
+11 radialtype ATESLA
+12 radialtype NASAM
+13 radialtype GAGAP
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+40 produce GAPILL
+60 tab
+700 tab
+705 key E
+710 tab
+712 view 55 36
+715 key W
+760 windowshot placement-ring-none
+800 quit

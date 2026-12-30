@@ -7,11 +7,11 @@
 ; "Won mission: main menu", the last for the second mission; no audit or overflow findings; and no HANG line, as the window handles the
 ; messages of Windows while it stands open for 8 seconds. Before the window
 ; existed the first wait for its button found nothing.
-; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/mission-score-window.txt -Campaign -Map ALL01UMD.MAP -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 300 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (text|shown|game over|score|error)|Won mission|UISCRIPT|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent131 -Script src-agent131/tests/autotest/mission-score-window.txt -Campaign -Map ALL01UMD.MAP -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 600 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (text|shown|game over|score|error)|Won mission|UISCRIPT|Exception"
 0 continuewin
 0 keepscore
 60 command DebugWinMission
-ui waitfor replay 100
+ui waitfor replay 200
 ui wait 8000
 ui text #title
 ui text #mission
@@ -27,15 +27,15 @@ ui wkey escape
 ui wait 500
 ui shown continue
 ui click replay
-ui wait 9000
+ui waitgame 30
 ui shot score-replayed
 ui command DebugWinMission
-ui waitfor continue 100
+ui waitfor continue 200
 ui wait 1500
 ui click continue
-ui wait 12000
+ui waitgame 30
 ui command DebugWinMission
-ui waitfor mainmenu 100
+ui waitfor mainmenu 200
 ui wait 3500
 ui text #mission
 ui shot score-second

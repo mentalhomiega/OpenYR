@@ -4,14 +4,14 @@
 ; ninepatch(btn-pri, ...), the other ninepatch(btn, ...), ninepatch(btn-on, ...) while pressed, and a focused part adds
 ; ninepatch(btn-focus, ...). Look at the shots. Run again with -Mods MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/mission-browser-segments.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 100 -Settings "[Options]`nMenuTheme=Yuri" -Filter "AUTOTEST samesize|AUTOTEST style|UISCRIPT|Exception"
-ui waitfor backdrop
+ui waitfor backdrop 60
 ui wait 1500
 ui waitbutton Single Player 60
 ui press Single Player
 ui wait 1200
 ui waitbutton Campaign 60
 ui press Campaign
-ui waitfor missions
+ui waitfor missions 60
 ui wait 2200
 ui samesize side-campaign side-custom
 ui style #side-campaign decorator

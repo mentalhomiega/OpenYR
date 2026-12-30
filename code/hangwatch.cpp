@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <climits>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 #if defined(_WIN32)
@@ -44,6 +45,7 @@ constexpr unsigned int HANG_RESUMED_LOG_WAIT_MILLISECONDS = 60000;
 
 constexpr size_t HANG_REPORT_SIZE = 64 * 1024;
 
+std::atomic<bool> Stopped { false };
 ULONGLONG LimitMilliseconds = 0;
 HANDLE MainThreadHandle = NULL;
 char Report[HANG_REPORT_SIZE];
@@ -175,6 +177,9 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 
 	for (;;) {
 		Sleep(HANG_POLL_MILLISECONDS);
+		if (Stopped.load()) {
+			return(0);
+		}
 
 		unsigned int const beats = HangWatchBeats.load(std::memory_order_relaxed);
 		ULONGLONG const now = GetTickCount64();
@@ -244,13 +249,25 @@ void Hang_Watchdog_Start(void)
 		return;
 	}
 	CloseHandle(thread);
+	std::atexit(Hang_Watchdog_Stop);
 
 	DebugString("Hang watchdog: reports a main thread with no message pump for %llu s\n", LimitMilliseconds / 1000);
+}
+
+
+void Hang_Watchdog_Stop(void)
+{
+	Stopped.store(true);
 }
 
 #else
 
 void Hang_Watchdog_Start(void)
+{
+}
+
+
+void Hang_Watchdog_Stop(void)
 {
 }
 

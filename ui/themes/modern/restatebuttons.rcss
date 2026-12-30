@@ -25,7 +25,6 @@
 	height: var(--btn-mid);
 	border: 1dp transparent;
 	padding: 7dp 10dp 0 10dp;
-	line-height: normal;
 	decorator: ninepatch(btn, btn-inner);
 }
 

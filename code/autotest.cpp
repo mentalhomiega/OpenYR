@@ -4382,8 +4382,17 @@ static void Alliance_Step(StepType const & step)
 		DebugString("AUTOTEST alliance %s: no such house other than the player\n", step.Argument.c_str());
 		return;
 	}
+	HouseClass const * const house = Houses[index];
+	char const * note = "";
+	if (!PlayerPtr->Is_Ally(house) && !PlayerPtr->Is_Allowed_To_Ally(house)) {
+		note = house->IsObserver ? ", refused for an observer" : PlayerPtr->IsDefeated ? ", refused for a defeated player" : ", refused as no enemy would be left";
+	} else if (house->Class->IsMultiplayPassive) {
+		note = ", no message for a house that does not play";
+	} else if (Session.Type == GAME_NORMAL) {
+		note = ", no message in a campaign";
+	}
 	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::ALLY, index));
-	DebugString("AUTOTEST alliance %s %s queued\n", step.Argument.c_str(), Houses[index]->Class->Name());
+	DebugString("AUTOTEST alliance %s %s queued%s\n", step.Argument.c_str(), house->Class->Name(), note);
 }
 
 
@@ -5321,7 +5330,7 @@ static void Forceattack_Step(StepType const & step)
 }
 
 
-// embark <TransportTypeID> <PassengerTypeID>: puts a new passenger of that type, owned by the transport's house, straight into
+// embark <TransportTypeID> <PassengerTypeID> [here]: puts a new passenger of that type, owned by the transport's house, straight into
 // each of the player's transports of the first type, whatever the passenger's size or terrain.
 static void Embark_Step(StepType const & step)
 {
@@ -5333,7 +5342,19 @@ static void Embark_Step(StepType const & step)
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_Player_Techno_Named(techno, step.Argument));},
 		[&](TechnoClass * techno) {
-			FootClass * passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			FootClass * passenger = NULL;
+			if (Word(step.Words, 4) == "here") {
+				for (int index = 0; index < Technos.Count() && passenger == NULL; index++) {
+					if (Technos[index] != techno && Technos[index]->Is_Foot() && Is_Player_Techno_Named(Technos[index], passenger_type->Name())) {
+						passenger = static_cast<FootClass *>(Technos[index]);
+					}
+				}
+				if (passenger != NULL) {
+					passenger->Limbo();
+				}
+			} else {
+				passenger = (FootClass *)passenger_type->Create_One_Of(techno->House);
+			}
 			if (passenger != NULL) {
 				techno->Cargo.Attach(passenger);
 				passenger->Hidden();
@@ -9674,6 +9695,21 @@ static void Bullets_Step(StepType const &)
 }
 
 
+// bulletpalette: each live projectile with the CustomPalette of its image, whether that palette's converter draws it, and its type's Shadow flag.
+static void Bulletpalette_Step(StepType const &)
+{
+	for (int index = 0; index < Bullets.Count(); index++) {
+		BulletClass const * bullet = Bullets[index];
+		if (bullet->Class == NULL) continue;
+		AnimTypeClass const * image = bullet->Class->Image_Anim();
+		std::string const palette = image != NULL ? image->CustomPalette : std::string();
+		ConvertClass const * custom = Custom_Palette_Drawer(palette);
+		DebugString("AUTOTEST   bulletpalette frame %d %s palette [%s] custom %d shadow %d\n", Frame, bullet->Class->Name(), palette.c_str(),
+			custom != NULL && bullet->Body_Drawer() == custom ? 1 : 0, (int)bullet->Class->IsShadow);
+	}
+}
+
+
 // bulletrange: each live projectile with its position, how far it has flown from where it was fired and its weapon's ProjectileRange, all in leptons.
 static void Bulletrange_Step(StepType const &)
 {
@@ -11499,6 +11535,8 @@ struct PendingCapture
 	std::string ComparePath;
 	// How far between two game frames the shot is drawn (RenderBlend); 1 is the current frame.
 	double Blend = 1.0;
+	// Asked for before the view is drawn, so it holds the first picture presented of that draw. Otherwise it may hold the second.
+	bool First = false;
 };
 static std::deque<PendingCapture> PendingCaptures;
 
@@ -11766,13 +11804,20 @@ static void Windowdark_Step(StepType const & step)
 }
 
 
-// windowred <name> <x> <y> <w> <h>: logs one `AUTOTEST windowred` line with the mean red, green and blue of that window
+// windowred <name> <x> <y> <w> <h> [first]: logs one `AUTOTEST windowred` line with the mean red, green and blue of that window
 // rectangle and the number of its pixels whose red is 192 or more and exceeds both green and blue by 64 or more. The
 // view is not redrawn whole first, so the line shows what the player sees, stale parts of the cached map layer included.
+// With first it measures the first picture presented of the draw.
 static void Windowred_Step(StepType const & step)
 {
 	Rect const area(Number(step.Words, 3, 0), Number(step.Words, 4, 0), Number(step.Words, 5, 0), Number(step.Words, 6, 0));
-	PendingCaptures.push_back({true, area, step.Argument, "", 0, true});
+	PendingCapture capture{true, area, step.Argument, "", 0, true};
+	capture.First = step.Words.size() > 7 && step.Words[7] == "first";
+	PendingCaptures.push_back(capture);
+	if (capture.First) {
+		// The draws between game frames would present the view before the next loop turn asks for the capture.
+		AutoTest_Capture_Hold();
+	}
 }
 
 
@@ -12425,6 +12470,31 @@ static void Loadstall_Step(StepType const & step)
 }
 
 
+// Holds the main thread at the very end of the program, after the exit handlers.
+class ExitStallClass
+{
+	public:
+		~ExitStallClass(void)
+		{
+			if (Milliseconds > 0) {
+				Hang_Watchdog_Test_Stall(Milliseconds);
+			}
+		}
+
+		unsigned int Milliseconds = 0;
+};
+
+static ExitStallClass ExitStall;
+
+
+// exitstall <ms>: keeps the main thread busy for <ms> while the program closes. The hang watchdog must not report it.
+static void Exitstall_Step(StepType const & step)
+{
+	DebugString("AUTOTEST exitstall %s\n", step.Argument.c_str());
+	ExitStall.Milliseconds = (unsigned int)std::max(0, step.Argument_Int());
+}
+
+
 // orphanload [again|end]: loads the quick save, then loads it again with one pointer that nothing answers, as a save with an orphan has.
 // With "again" it then loads the save a third time; with "end" it deletes what the failed load left, as closing the program does. Logs for each load whether it succeeded and whether the game was left unplayable (only the broken one must be), then exits.
 static void Orphanload_Step(StepType const & step)
@@ -12551,6 +12621,17 @@ static void Radial_Step(StepType const & step)
 		DebugString("AUTOTEST   radial %s at %d,%d owner %s shown %d cells %.1f\n", building->Class->Name(), building->Get_Cell().X, building->Get_Cell().Y,
 			building->House->Class->Name(), (int)building->Is_Radial_Indicator_Shown(), building->Radial_Indicator_Radius());
 	});
+}
+
+
+// radialtype <TypeID>: writes the radius of the ring shown while a structure of that type is placed.
+static void Radial_Type_Step(StepType const & step)
+{
+	StructType const index = BuildingTypeClass::From_Name(step.Argument.c_str());
+	if (index != STRUCT_NONE) {
+		BuildingTypeClass const * type = BuildingTypes[index];
+		DebugString("AUTOTEST   radialtype %s cells %.1f\n", type->Name(), type->Radial_Indicator_Range());
+	}
 }
 
 
@@ -12782,6 +12863,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
 		{"radial", Radial_Step},
+		{"radialtype", Radial_Type_Step},
 		{"canmove", Canmove_Step},
 		{"attackvoice", Attackvoice_Step},
 		{"exp", Exp_Step},
@@ -13249,6 +13331,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sensors", Sensors_Step},
 		{"partsys", Partsys_Step},
 		{"bullets", Bullets_Step},
+		{"bulletpalette", Bulletpalette_Step},
 		{"bulletrange", Bulletrange_Step},
 		{"radbeams", Radbeams_Step},
 		{"radlevel", Radlevel_Step},
@@ -13433,6 +13516,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
 		{"loadstall", Loadstall_Step},
+		{"exitstall", Exitstall_Step},
 		{"orphanload", Orphanload_Step},
 		{"rounding", Rounding_Step},
 		{"quit", Quit_Step},
@@ -14176,9 +14260,15 @@ bool AutoTest_Capture_Hold(void)
 		if (!capture.Red && !capture.AsIs) {
 			Map.Flag_To_Redraw(GS_REDRAW_ALL);
 		}
+		auto const ask = [&capture]() {
+			return(capture.Measure ? Backend_Request_Window_Measure(capture.Area, capture.Label.c_str(), capture.Red)
+				: Backend_Request_Window_Capture(capture.Path.c_str()));
+		};
+		bool asked = capture.First && ask();
 		Map.Render();
-		bool const asked = capture.Measure ? Backend_Request_Window_Measure(capture.Area, capture.Label.c_str(), capture.Red)
-			: Backend_Request_Window_Capture(capture.Path.c_str());
+		if (!capture.First) {
+			asked = ask();
+		}
 		if (!asked) {
 			DebugString("AUTOTEST %s %s FAILED no renderer\n", name, capture.Label.c_str());
 			PendingCaptures.pop_front();

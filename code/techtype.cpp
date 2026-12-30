@@ -2127,6 +2127,9 @@ void TechnoTypeClass::Read_Production_INI(CCINIClass const & ini)
 		IsDigOutSoundSet = true;
 	}
 	RadialIndicatorRadius = ini.Get_Float(Name(), "RadialIndicatorRadius", RadialIndicatorRadius);
+	if (RadialIndicatorRadius <= 0.0 && ini.Is_Present(Name(), "RadialIndicatorRadius")) {
+		RadialIndicatorRadius = RADIAL_INDICATOR_NONE;
+	}
 	WaterImage = TGet_Class(ini, Name(), "WaterImage", WaterImage);
 	IsCloneable = ini.Get_Bool(Name(), "Cloneable", IsCloneable);
 	ClonedAt = TGet_TypeList<BuildingTypeClass>(ini, Name(), "ClonedAt", ClonedAt);

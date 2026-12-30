@@ -1470,10 +1470,10 @@ restart:
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
 		}
 
-		// A mission has its superweapons and no building off an ally, whatever a lobby last chose.
+		// A mission has its superweapons, and builds off an ally as the rules say, whatever a lobby last chose.
 		if (Session.Type == GAME_NORMAL) {
 			Session.Options.SWAllowed = true;
-			Session.Options.BuildOffAlly = false;
+			Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
 		}
 
 		Replay_Note_Menu_Match();
@@ -8310,8 +8310,14 @@ bool Hotkey_Grid_Press(int key)
 /// <returns>bool; Does the key have a binding?</returns>
 bool Hotkey_Route(int key)
 {
+	// Ctrl with Shift gives attack-moves, so the planning key also works while they are held, unless that combination has a binding.
+	int const plain = key & ~(WWKEY_SHIFT_BIT|WWKEY_ALT_BIT|WWKEY_CTRL_BIT);
 	if (!Key_Has_Binding(key)) {
-		return(false);
+		CommandClass const * const command = HotkeyCommands[plain];
+		if (command == NULL || std::string_view(command->Get_Unique_Name()) != "PlanningMode") {
+			return(false);
+		}
+		key = plain;
 	}
 	Run_Hotkey_Fires(HotkeyTiming.Press(key, timeGetTime()));
 	Sync_Grid_Labels();

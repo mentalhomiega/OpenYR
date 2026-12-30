@@ -1,0 +1,20 @@
+; A selection box with CombatSelectionFirst on (the default) over a Lasher tank (LTNK), a Hazequad (QUAD), an engineer and an Epsilon MCV (PCV) of Mental Omega.
+; The Hazequad has no weapon as a vehicle, but the structure it deploys into (YAQUAD) has one, so it counts as a combat unit.
+; Expected: 2 selected, LTNK and QUAD. Before the fix only LTNK was.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent149 -Script src-agent149/tests/autotest/mo-box-hazequad.txt -Mods MentalOmega -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST|Exception"
+30 view 56 32
+35 reveal
+40 grantunit LTNK 60 40
+41 grantunit ENGINEER 61 40
+42 grantunit QUAD 62 40
+43 grantunit PCV 60 42
+50 combatfirst 1
+60 windowcell press 58 38 -150 0
+61 hold 01
+62 windowcell move 61 41
+63 windowcell move 64 44 150 0
+64 windowcell move 64 44 150 0
+65 windowcell release 64 44 150 0
+66 release 01
+70 selected
+80 quit

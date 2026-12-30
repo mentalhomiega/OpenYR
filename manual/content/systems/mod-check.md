@@ -14,7 +14,7 @@ A player who asks to join a LAN game sends the mods in force on his machine, in 
 
 ## What is compared
 
-Each mod is sent as its folder's name with a hash of its [`mod.ini`](/formats/mod-ini/) and of the rules, art and AI overlay files that file names. The two machines must agree on all of these:
+Each mod is sent as its folder's name with a hash of the `[Files]`, `[Archives]` and `[Lobby]` keys of its [`mod.ini`](/formats/mod-ini/) and of the rules, art and AI overlay files that file names. The other keys, such as the mod's name and version or its menu theme, may differ. The two machines must agree on all of these:
 
 - the mods, matched by folder name without regard to case;
 - the order of the mods;

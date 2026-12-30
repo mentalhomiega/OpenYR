@@ -381,34 +381,6 @@ void BaseClass::Mark_Placed(BuildingClass const & building)
  * HISTORY:                                                                                    *
  *   03/24/1995 BRR : Created.                                                                 *
  *=============================================================================================*/
-BaseNodeClass * BaseClass::Next_Buildable(StructType type)
-{
-	int index = Next_Buildable_Index(type);
-	if (index != -1) {
-		return(&Nodes[index]);
-	}
-	return(NULL);
-}
-
-
-/***********************************************************************************************
- * BaseClass::Next_Buildable -- returns ptr to the next node that needs to be built            *
- *                                                                                             *
- * If 'type' is not NONE, returns ptr to the next "hole" in the list of the given type.        *
- * Otherwise, returns ptr to the next hole in the list of any type.                            *
- *                                                                                             *
- * INPUT:                                                                                      *
- *      type      type of building to check for                                                *
- *                                                                                             *
- * OUTPUT:                                                                                     *
- *      ptr to a BaseNodeClass, NULL if none                                                   *
- *                                                                                             *
- * WARNINGS:                                                                                   *
- *      none.                                                                                  *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *   03/24/1995 BRR : Created.                                                                 *
- *=============================================================================================*/
 int BaseClass::Next_Buildable_Index(StructType type)
 {
 	/*

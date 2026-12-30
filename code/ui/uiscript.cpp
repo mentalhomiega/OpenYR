@@ -73,6 +73,14 @@ std::size_t Next = 0;
 long long WaitUntil = 0;
 long long WaitForSince = 0;
 
+// The ticks of the interface a wait step still needs, so that a slow machine draws as much in it as a fast one.
+int WaitTicks = 0;
+constexpr int WAIT_TICK_MILLISECONDS = 50;
+
+// Whether a waitgame step may end: the match had not come to its frame when the step began, or another has begun since.
+bool WaitGameFresh = false;
+int WaitGameFrame = 0;
+
 // The capture request keeps the path's address until the next frame is shown.
 std::string ShotPath;
 
@@ -343,7 +351,17 @@ void Split_Seconds(std::string & target, int & seconds)
 bool Step_Wait(Rml::Context *, UIStepType const & step, long long now)
 {
 	WaitUntil = now + std::atoi(step.Argument.c_str());
+	WaitTicks = std::atoi(step.Argument.c_str()) / WAIT_TICK_MILLISECONDS;
 	return(true);
+}
+
+
+// Whether the match has come to that frame. A match already past it when the step began does not count, so a script can wait for the next one.
+bool Game_Reached(int frame)
+{
+	WaitGameFresh = WaitGameFresh || Frame < frame || Frame < WaitGameFrame;
+	WaitGameFrame = Frame;
+	return(WaitGameFresh && GameActive && ScenarioActive && ScenarioInit == 0 && !Shellmap_Running() && Frame >= frame);
 }
 
 
@@ -1777,6 +1795,7 @@ bool UIScript_Pending(void)
 /// Steps: wait (milliseconds), waitfor (an element id, then optionally the seconds to wait for it, 20 when not given), waitbutton (a button's label, then optionally the seconds, as waitfor), waittext (as choose finds it, then optionally the seconds), briefing (clicks the mission
 /// briefing's More button until its Resume button shows, then Resume; waits up to 120 seconds, or the number it is given), click (an element
 /// id), pointer (an element id and two fractions of its box, where the mouse is pressed and released),
+/// waitgame (a frame, and the most seconds to wait, 120 when left out: waits until a match that starts after the step, or one that is not that far yet, reaches the frame),
 /// set (a slider's id and the value to give it, separated by a space; a text box's id alone empties it),
 /// xbutton (an element id and 1 or 2: a press of Mouse 4 or Mouse 5 at its centre, through the window events),
 /// wclick (an element id: a left click at its centre, through the window events),
@@ -1798,13 +1817,33 @@ void UIScript_Tick(Rml::Context * context)
 		return;
 	}
 
+	WaitTicks = std::max(0, WaitTicks - 1);
 	while (Next < Steps.size()) {
 		long long const now = Monotonic_Milliseconds();
-		if (now < WaitUntil) {
+		if (now < WaitUntil || WaitTicks > 0) {
 			return;
 		}
 
 		UIStepType const step = Steps[Next];
+
+		if (step.Command == "waitgame") {
+			std::string target = step.Argument;
+			int seconds = 120;
+			Split_Seconds(target, seconds);
+			if (WaitForSince == 0) {
+				WaitForSince = now;
+				WaitGameFrame = Frame;
+				WaitGameFresh = false;
+			}
+			bool const reached = Game_Reached(std::atoi(target.c_str()));
+			if (!reached && now - WaitForSince < seconds * 1000LL) {
+				return;
+			}
+			DebugString("UISCRIPT waitgame %s: %s\n", target.c_str(), reached ? "reached" : "not reached in time");
+			WaitForSince = 0;
+			Next++;
+			continue;
+		}
 
 		if (step.Command == "waitfor" || step.Command == "waitbutton" || step.Command == "waittext") {
 			std::string target = step.Argument;
@@ -1874,9 +1913,10 @@ void UIScript_Tick(Rml::Context * context)
 
 bool UIScript_Fullscreen_Tick(void)
 {
+	WaitTicks = std::max(0, WaitTicks - 1);
 	while (Next < Steps.size()) {
 		long long const now = Monotonic_Milliseconds();
-		if (now < WaitUntil) {
+		if (now < WaitUntil || WaitTicks > 0) {
 			return(false);
 		}
 

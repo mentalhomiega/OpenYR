@@ -2740,7 +2740,7 @@ void BuildingClass::Leave_Rubble_Structure(void)
 /// <summary>
 /// Handles the destruction of the building.
 /// This routine performs everything that must happen the moment a structure is reduced
-/// to rubble. The occupants die with it, the ground is scorched, fire and explosions are
+/// to rubble. Absorbed soldiers and vehicles get out, anyone else inside dies, the ground is scorched, fire and explosions are
 /// strewn across the footprint, any stored tiberium spills back onto the map, the screen
 /// is shaken, and the survivors are turned loose.
 /// </summary>
@@ -2753,10 +2753,6 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	int shakes;
 	int i;
 
-	/*
-	**	Destroy all attached objects.
-	*/
-	Kill_Cargo(source);
 	Release_Tunnel_On_Loss(source, false);
 
 	/*
@@ -2871,6 +2867,9 @@ void BuildingClass::Do_Destruction(TechnoClass *last_contact, TechnoClass *sourc
 	}
 
 	Drop_Debris(WhomToRepay);
+
+	// Whoever the debris did not let out dies with the structure (0x441F27).
+	Kill_Cargo(source);
 }
 
 
@@ -3238,6 +3237,8 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 {
 	Cell const * offset;
 	Cell cell;
+
+	Release_Passengers_On_Loss();
 
 	/*
 	**	Generate random survivors from the destroyed building.
@@ -4003,7 +4004,11 @@ Coord BuildingClass::Door_Coord(Cell const & exitcell) const
 void BuildingClass::Drop_Unplaceable_Node(BaseNodeClass & node)
 {
 	BaseClass & base = House->Base;
-	node.SearchFailures++;
+	if (Session.Type == GAME_NORMAL) {
+		House->Count_Failed_Node(node);
+	} else {
+		node.SearchFailures++;
+	}
 	bool const hostless_upgrade = !BuildingTypes[node.Type]->PowersUpBuilding.empty() && House->Next_Buildable_Node() == &node;
 	bool const out_of_tries = Session.Type != GAME_NORMAL && Rule->AIPlacementSearchFailures > 0 && node.SearchFailures >= Rule->AIPlacementSearchFailures;
 	if (hostless_upgrade || out_of_tries) {
@@ -4012,6 +4017,28 @@ void BuildingClass::Drop_Unplaceable_Node(BaseNodeClass & node)
 				BuildingTypes[node.Type]->Name(), base.Nodes.ID(&node), node.SearchFailures);
 		}
 		base.Nodes.Delete_Index(base.Nodes.ID(&node));
+	}
+}
+
+
+/// <summary>
+/// Writes, for the buildtrace test step, what stands on the foundation of a structure that is blocked, with the cells of
+/// the house's construction yard and of the spot where a base without a center places a structure.
+/// </summary>
+static void Trace_Blocked_Placement(HouseClass const & house, BuildingTypeClass const & type, Cell const & cell)
+{
+	Cell const yard = house.ConYards.Count() > 0 ? house.ConYards[0]->PositionCoord.As_Cell() : CELL_NONE;
+	Cell const start = house.Starting_Cell_Or_Default();
+	DebugString("BUILDTRACE frame %d house %s cannot place %s at %d,%d (yard %d,%d start cell %d,%d)\n", Frame, house.Class->Name(), type.Name(),
+		cell.X, cell.Y, yard.X, yard.Y, start.X, start.Y);
+	for (Cell const * offset = type.Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		CellClass & spot = Map[cell + *offset];
+		ObjectClass const * object = spot.Cell_Occupier();
+		if (object != NULL || spot.Overlay != OVERLAY_NONE || spot.Land_Type() != LAND_CLEAR) {
+			HouseClass const * owner = object != NULL ? object->Owner_HouseClass() : NULL;
+			DebugString("BUILDTRACE   cell %d,%d land %d overlay %d holds %s of %s\n", spot.CellID.X, spot.CellID.Y, (int)spot.Land_Type(), (int)spot.Overlay,
+				object != NULL ? object->Class_Of()->Name() : "nothing", owner != NULL ? owner->Class->Name() : "nobody");
+		}
 	}
 }
 
@@ -4037,7 +4064,7 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 	**	building in preference to building another.
 	*/
 	BuildingClass * building = (BuildingClass *)base;
-	BaseNodeClass * node = House->Base.Next_Buildable(building->Class->HeapID);
+	BaseNodeClass * node = House->Node_For_Structure(building->Class->HeapID);
 	Coord placementcoord(0, 0, 0);
 	BuildingTypeClass * buildingtype = building->Class;
 
@@ -4095,7 +4122,11 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 	}
 
 	Cell cellnum = placementcoord.As_Cell();
-	switch (((BuildingTypeClass *)base->Class_Of())->Flush_For_Placement(cellnum, House)) {
+	int const blockage = buildingtype->Flush_For_Placement(cellnum, House);
+	if (HouseClass::TraceBuilding && blockage != 0) {
+		Trace_Blocked_Placement(*House, *buildingtype, cellnum);
+	}
+	switch (blockage) {
 
 		default:
 			return(0);
@@ -4117,6 +4148,9 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			if (base->Unlimbo(placementcoord)) {
 				if (node != NULL) {
 					node->Placed = true;
+					if (Session.Type == GAME_NORMAL) {
+						node->SearchFailures = 0;
+					}
 					if (building->Class->HeapID == House->BuildStructure) {
 						House->BuildStructure = STRUCT_NONE;
 					}
@@ -4168,6 +4202,7 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 						House->Base.Nodes[i].CellID = Cell(0, 0);
 					}
 				}
+				House->Count_Failed_Node(*node);
 				return(0);
 			}
 			House->Base.Nodes.Delete_Index(index);
@@ -11169,6 +11204,40 @@ void BuildingClass::Release_Passengers_On_Sale(Cell const * foundation, int cell
 
 
 /// <summary>
+/// Lets everyone in an InfantryAbsorb or UnitAbsorb structure out as it is destroyed, as gamemd's survivor routine
+/// (0x442D90) does: each passenger is set down at the structure's own cell, facing the way the structure faces, and
+/// scatters from there. The passengers of a computer player's structure go hunting. Nobody leaves a structure that is
+/// destroyed without survivors, and a passenger with no room stays inside; the caller kills those.
+/// </summary>
+void BuildingClass::Release_Passengers_On_Loss(void)
+{
+	if (IsSurvivorless || !Class->Is_Absorber() || Class->Is_Tunnel_Entrance() || !Held_Cargo().Is_Something_Attached()) {
+		return;
+	}
+	Dir256 const facing = (Dir256)((((unsigned)PrimaryFacing.Current().Raw >> 7) + 1) >> 1 & 255);
+	Coord coord = PositionCoord;
+	coord.Z = Map[PositionCell].Center_Coord().Z;
+	for (int left = Held_Cargo().How_Many(); left > 0; left--) {
+		Held_Cargo().Attached_Object()->Remove_From_Team();
+		FootClass * passenger = Held_Cargo().Detach_Object();
+		ScenarioInitScope const scope;
+		passenger->IsOnBridge = IsOnBridge;
+		if (!passenger->Unlimbo(coord, facing)) {
+			Held_Cargo().Attach(passenger);
+			break;
+		}
+		passenger->IsToEnterBioReactor = false;
+		passenger->House->Tracking_Release(passenger);
+		passenger->Scatter(COORD_NONE, true);
+		if (!House->Is_Human_Player()) {
+			passenger->Assign_Mission(MISSION_HUNT);
+		}
+	}
+	House->RecalcPower = true;
+}
+
+
+/// <summary>
 /// Puts the first passenger back on the map next to the structure, as BuildingClass::Mission_Unload
 /// (0x44D880) does. A passenger with no room to stand is removed from the game.
 /// </summary>
@@ -13541,10 +13610,7 @@ void BuildingClass::Plot_On_Radar(void) const
 /// <returns>Returns with the radius in cells, or 0 for no ring.</returns>
 double BuildingClass::Radial_Indicator_Radius(void) const
 {
-	if (Class->RadialIndicatorRadius > 0.0) {
-		return(Class->RadialIndicatorRadius);
-	}
-	if (Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
+	if (Class->RadialIndicatorRadius == 0.0 && Class->PsychicDetectionRadius <= 0 && Class->IsGapGenerator && IsGapSuperCharged) {
 		return(Class->SuperGapRadiusInCells);
 	}
 	return(Class->Radial_Indicator_Range());

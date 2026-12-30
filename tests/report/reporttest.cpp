@@ -22,8 +22,10 @@
 
 #include <miniz/miniz.h>
 
+#include <chrono>
 #include <cstdint>
 #include <cstdio>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <map>
@@ -234,6 +236,75 @@ void Test_Folders(fs::path const & root)
 	std::vector<ReportFileType> const two = Report_Folder_Files(exceptions / "exception-20261024-010000-1");
 	Check(two.size() == 3 && two[0].Name == "debug-tail.log" && two[1].Name == "except.txt" && two[2].Name == "minidump.dmp"
 		&& two[2].Size == 100, "a folder's files come in name order, with their sizes, and without the full dump");
+}
+
+
+// The log of a report offered at a later start is that of the session its folder belongs to.
+void Test_Session_Log(fs::path const & root)
+{
+	fs::path const folder = root / "session" / "Exceptions" / "exception-hang-20261229-201500-77";
+	fs::path const logs = root / "session" / "Debug";
+	Write(folder / "stall.txt", "hang");
+	Write(folder / "minidump.dmp", "dump");
+	fs::file_time_type const written = fs::last_write_time(folder);
+	auto log = [&](char const * name, std::chrono::minutes after) {
+		Write(logs / name, name);
+		fs::last_write_time(logs / name, written + after);
+	};
+	log("DEBUG_30-12-2026_09-00-00.LOG", std::chrono::minutes(800));
+	Check(Report_Session_Log(logs, folder).empty(), "a log begun after the freeze is not its log");
+	log("DEBUG_29-12-2026_18-00-00.LOG", std::chrono::minutes(-90));
+	Check(Report_Session_Log(logs, folder).empty(), "a session that ended long before the freeze is not its session");
+	log("DEBUG_29-12-2026_20-00-00_1234.LOG", std::chrono::minutes(30));
+	log("DEBUG_01-12-2026_23-00-00.LOG", std::chrono::minutes(30));
+	log("PACKETS_29-12-2026_20-10-00.BIN", std::chrono::minutes(30));
+	Check(Report_Session_Log(logs, folder).filename() == "DEBUG_29-12-2026_20-00-00_1234.LOG", "the last log begun before the freeze is its log");
+
+	std::vector<ReportFileType> const files = Report_Folder_Files_With_Log(folder, logs);
+	Check(files.size() == 3 && files[0].Name == "DEBUG_29-12-2026_20-00-00_1234.LOG" && files[1].Name == "minidump.dmp"
+		&& files[2].Name == "stall.txt", "a freeze report holds that log, before the minidump");
+
+	fs::path const crash = root / "session" / "Exceptions" / "exception-20261229-201500-77";
+	Write(crash / "minidump.dmp", "dump");
+	std::vector<ReportFileType> const crash_files = Report_Folder_Files_With_Log(crash, logs);
+	Check(crash_files.size() == 2 && crash_files[0].Name == "minidump.dmp", "a crash report holds the log after the minidump");
+	Check(Report_Folder_Files_With_Log(folder, root / "missing").size() == 2, "without logs the folder's own files go in");
+}
+
+
+// A report the player writes takes its kind from a crash or freeze of the last minutes only.
+void Test_Run_Folders(fs::path const & root)
+{
+	fs::path const exceptions = root / "run" / "Exceptions";
+	Write(exceptions / "exception-20261229-100000-7" / "except.txt", "an earlier run");
+	Write(exceptions / "exception-hang-20261229-200100-8" / "stall.txt", "in the menus");
+	Write(exceptions / "exception-hang-20261229-200100-8" / "minidump.dmp", "dump");
+	Report_Mark_Decided(exceptions / "exception-20261229-100000-7", false);
+	Report_Mark_Decided(exceptions / "exception-hang-20261229-200100-8", false);
+
+	auto at = [](int hour, int minute) {
+		std::tm parts{};
+		parts.tm_year = 126;
+		parts.tm_mon = 11;
+		parts.tm_mday = 29;
+		parts.tm_hour = hour;
+		parts.tm_min = minute;
+		parts.tm_isdst = -1;
+		return(std::mktime(&parts));
+	};
+
+	std::vector<ReportFileType> files;
+	Check(Report_Add_Run_Folders(files, exceptions, at(20, 0), at(20, 30)) == ReportKind::Crash, "a freeze half an hour ago does not name the report");
+	Check(files.size() == 1 && files[0].Name == "stall-20261229-200100-8.txt", "its text goes along under its time, without the minidump");
+
+	files.clear();
+	Check(Report_Add_Run_Folders(files, exceptions, at(20, 0), at(20, 4)) == ReportKind::Hang, "a freeze three minutes ago names the report");
+	Check(files.size() == 2 && files[0].Name == "minidump.dmp" && files[1].Name == "stall.txt", "all its files go in under their own names");
+
+	Write(exceptions / "exception-20261229-200300-8" / "except.txt", "crash");
+	files.clear();
+	Check(Report_Add_Run_Folders(files, exceptions, at(20, 0), at(20, 4)) == ReportKind::Crash, "the newest of two recent folders names the report");
+	Check(files.size() == 2 && files[0].Name == "stall-20261229-200100-8.txt" && files[1].Name == "except.txt", "no two files share a name");
 }
 
 
@@ -600,6 +671,8 @@ int main(int argc, char ** argv)
 	Test_Decision();
 	Test_Wanted();
 	Test_Folders(root);
+	Test_Session_Log(root);
+	Test_Run_Folders(root);
 	Test_Cap(root);
 	Test_Tail(root);
 	Test_Zip(root);

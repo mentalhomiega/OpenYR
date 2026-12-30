@@ -767,7 +767,7 @@ static void Draw_Match_Label(Surface & surface)
 {
 	std::string const label = Match_Label_Text();
 	Fancy_Text_Print(label.c_str(), surface, surface.Get_Rect(), Point2D(ScreenTacticalRect.X + ScreenTacticalRect.Width / 2, ScreenTacticalRect.Y + 6),
-		Fetch_Scheme_By_Name("Yellow"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_NOSHADOW | TPF_CENTER));
+		Fetch_Scheme_By_Name("Yellow"), TBLACK, (TextPrintType)(TPF_EFNT | TPF_FULLSHADOW | TPF_CENTER));
 }
 
 

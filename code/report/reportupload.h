@@ -15,6 +15,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <ctime>
 #include <filesystem>
 #include <functional>
 #include <map>
@@ -108,6 +109,9 @@ constexpr int REPORT_SESSION_HEAD_LINES = 64;
 // have each failed to send it.
 constexpr int REPORT_MAX_FAILED_STARTS = 3;
 
+// How long before a report the player writes a crash or hang may lie and still be what the report is about.
+constexpr int REPORT_RECENT_SECONDS = 5 * 60;
+
 // The name of the marker a crash folder gets once the player has answered for
 // it, so that it is not asked about again.
 constexpr char const REPORT_DECIDED_MARKER[] = "report-decided.txt";
@@ -151,6 +155,21 @@ bool Report_File_Entry(std::filesystem::path const & path, ReportFileType & out)
 
 // The files of a crash or hang folder that go in a report, in name order.
 std::vector<ReportFileType> Report_Folder_Files(std::filesystem::path const & folder);
+
+// The debug log of the session that wrote a crash or hang folder: the last DEBUG_*.LOG of the logs folder that was begun by
+// the time in the folder's name and written to until about then. Empty when that log is gone.
+std::filesystem::path Report_Session_Log(std::filesystem::path const & logs, std::filesystem::path const & folder);
+
+// The files of a crash or hang folder with its session's debug log. The log comes before the minidump of a hang and after
+// that of a crash, so that a report which is too large loses the less useful one.
+std::vector<ReportFileType> Report_Folder_Files_With_Log(std::filesystem::path const & folder, std::filesystem::path const & logs);
+
+// Adds what the crash and hang folders of this run hold to a report the player writes at the time given. The newest folder
+// of the last REPORT_RECENT_SECONDS gives all its files, and its kind is returned. Any other folder is not what the player
+// writes about, so only its text files go along, with the folder's time in their names. Without a recent folder the kind is
+// Crash, which the receivers title a problem report when the player wrote it.
+ReportKind Report_Add_Run_Folders(std::vector<ReportFileType> & files, std::filesystem::path const & exceptions,
+	std::time_t run_start, std::time_t now);
 
 // The zip entry for what the player typed, or nothing when it is blank.
 std::optional<ReportFileType> Report_Words_Entry(std::string const & words);
