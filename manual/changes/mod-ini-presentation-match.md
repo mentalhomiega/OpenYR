@@ -1,6 +1,7 @@
 ---
 title: Let players match whose mod.ini differs only in its description
 category: fix
+release: 0.2.0
 targets:
 - type: format
   id: mod-ini
