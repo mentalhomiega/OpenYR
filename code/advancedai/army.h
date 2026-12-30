@@ -12,6 +12,7 @@
 
 #include "coord.h"
 
+#include "advancedai/airules.h"
 #include "advancedai/attackplan.h"
 #include "advancedai/homeground.h"
 #include "advancedai/roles.h"
@@ -126,6 +127,8 @@ class ArmyClass
 			BOMBARD,		// Its long-range weapons open on the defenses, and the others stay in front of them.
 			ASSAULT,
 			WITHDRAW,		// Back to the rally point, where it joins the reserve again.
+
+			COUNT
 		};
 
 		// One attack. Its soldiers are kept by AbstractClass::ID, the lowest first.
@@ -168,6 +171,12 @@ class ArmyClass
 				stream.Serialize(Surprise);
 				stream.Serialize(IsFlying);
 				stream.Serialize(IsLate);
+				if (stream.Is_Loading()) {
+					Stage = static_cast<StageType>(AdvancedAIRules::Saved_Choice(static_cast<int>(Stage), static_cast<int>(StageType::COUNT)));
+					if (Stage == StageType::MARCH) {
+						AdvancedAIRules::Check_Saved_Way(Way, Leg, Target);
+					}
+				}
 			}
 		};
 

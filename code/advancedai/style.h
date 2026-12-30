@@ -62,6 +62,13 @@ constexpr PlayStyleWeightsType const & Play_Style_Weights(PlayStyleType style)
 }
 
 
+// The style of a saved number, or balanced for a number this build does not know.
+constexpr PlayStyleType Play_Style_From_Number(int number)
+{
+	return(number >= 0 && number < static_cast<int>(PlayStyleType::COUNT) ? static_cast<PlayStyleType>(number) : PlayStyleType::BALANCED);
+}
+
+
 // The style of a name, or the fallback for a name this build does not know.
 inline PlayStyleType Play_Style_From_Key(std::string_view key, PlayStyleType fallback)
 {

@@ -63,6 +63,9 @@ class BasePlannerClass
 			stream.Serialize(SearchRow);
 			stream.Serialize(BlockCredits);
 			stream.Serialize(Fields);
+			if (stream.Is_Loading()) {
+				Check_Saved_Search();
+			}
 		}
 
 	private:
@@ -106,6 +109,7 @@ class BasePlannerClass
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Has_No_Place(BuildingTypeClass const & type) const;
 		void Note_No_Place(int type);
+		void Check_Saved_Search(void);
 
 		bool IsStarted = false;
 		int Wanted = STRUCT_NONE;

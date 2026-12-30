@@ -131,7 +131,7 @@ class SpawnerConfigClass
 		int UnitCount = 0;
 		int AIPlayers = 0;
 		int AIDifficulty = 1;
-		// Unset when the file does not say, which plays Classic. A lobby choice that does not say leaves the lobby's own setting.
+		// Unset when the file does not say, which plays the kind the rules' MPComputerAI names. A lobby choice that does not say leaves the lobby's own setting.
 		std::optional<ComputerAIType> ComputerAI;
 		bool AlliesAllowed = false;
 		// The MPModesMD.ini index of the multiplayer mode the match plays; 1 is Battle.

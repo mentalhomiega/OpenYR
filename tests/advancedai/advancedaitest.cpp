@@ -141,9 +141,29 @@ void Test_Styles(void)
 	Check(are_named, "each playing style is found by its name");
 	Check(Play_Style_From_Key("", PlayStyleType::RAIDER) == PlayStyleType::RAIDER, "a name that is no style changes nothing");
 	Check(&Play_Style_Weights(static_cast<PlayStyleType>(99)) == &Play_Style_Weights(PlayStyleType::BALANCED), "a style of a later build plays balanced");
+	Check(Play_Style_From_Number(static_cast<int>(PlayStyleType::RAIDER)) == PlayStyleType::RAIDER && Play_Style_From_Number(-1) == PlayStyleType::BALANCED
+		&& Play_Style_From_Number(99) == PlayStyleType::BALANCED, "a saved number that is no style gives the balanced one");
 	PlayStyleWeightsType const & balanced = Play_Style_Weights(PlayStyleType::BALANCED);
 	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
 		&& balanced.Retreat == 100 && balanced.Patience == 100 && balanced.Pause == 100 && !balanced.IsFactoryFirst, "the balanced style changes nothing");
+}
+
+
+void Test_Saved_Numbers(void)
+{
+	using namespace AdvancedAIRules;
+	Check(Saved_Choice(2, 3) == 2 && Saved_Choice(3, 3) == 0 && Saved_Choice(-1, 3) == 0, "a saved number that picks nothing gives the first");
+	std::vector<Cell> way = {Cell(1, 1), Cell(2, 2)};
+	int leg = 1;
+	Check_Saved_Way(way, leg, Cell(9, 9));
+	Check(leg == 1 && way.size() == 2, "a sound way from a save stays as it is");
+	leg = 70;
+	Check_Saved_Way(way, leg, Cell(9, 9));
+	Check(leg == 1, "a leg past the end of the way becomes the last");
+	way.clear();
+	leg = -5;
+	Check_Saved_Way(way, leg, Cell(9, 9));
+	Check(leg == 0 && way.size() == 1 && way[0] == Cell(9, 9), "a way without points leads to the target");
 }
 
 
@@ -213,6 +233,7 @@ int main(void)
 	Test_Learning();
 	Test_Unseen();
 	Test_Styles();
+	Test_Saved_Numbers();
 	Test_Retreat();
 	Test_Formation();
 	Test_Digging_In();

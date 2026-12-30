@@ -20,7 +20,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"maskcheck", "maskprobe", "gpushadowcount", "gpudrawcount", "gpuatlas", "gpuarena", "gpucullcheck", "gpubatchcheck",
 	"keptdrawcheck", "drawprobe", "hutaction", "weapons", "weaponkeys", "weaponinfo", "weaponrange", "typedump", "shape",
 	"shapechanges", "canbuild", "bridgeoptions", "hotkey", "binding", "scheme", "textcolor", "bind", "camera", "tab", "modes",
-	"sidebarbuttons", "planplaces", "radarscan", "placement", "placementmarks", "modsig", "findscenario", "hostmap", "stockcheck", "previewtime",
+	"sidebarbuttons", "planplaces", "radarscan", "housenames", "placement", "placementmarks", "modsig", "findscenario", "hostmap", "stockcheck", "previewtime",
 	"psoffset", "particlepalette", "triggerlog", "dumpfile", "mixof", "superbar", "sidecounters", "planning",
 	"planstate", "select", "selectadd", "selectany", "view", "panview", "windowmove", "windowresize", "windowwheel",
 	"shroudhash", "shotlog", "follow", "ini", "speak", "speaknow", "speakas", "stopspeaking", "evalines",
@@ -56,7 +56,7 @@ static std::string_view const EVENT_STEPS[] = {
 };
 
 static std::string_view const STATE_STEPS[] = {
-	"aistrike", "cellattack", "wrench", "radial", "radialtype", "canmove", "attackvoice", "exp", "fall", "flash",
+	"aistrike", "pathahead", "cellattack", "wrench", "radial", "radialtype", "canmove", "attackvoice", "exp", "fall", "flash",
 	"forceshield", "link", "lose", "paralyze", "tilecells", "shield", "bridge", "bridgecensus", "wallcensus", "clearwalls",
 	"bridgearea", "bridgeunit", "bridgeobj", "repairbridge", "bridgehit", "bridgehut", "bridgedecks",
 	"concretehit", "bridgefix", "passable", "targetaction", "enemystrike", "enemymove", "cloudcheck",
