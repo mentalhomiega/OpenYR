@@ -1,0 +1,20 @@
+; The Defence range option leaves out a structure whose weapon only a superweapon fires (EMPulseCannon=yes) and one with
+; RadialIndicatorRadius=0. The Pillbox keeps its ring.
+; Expected: 0 cells for NANRCT and NALASR, more than 0 for GAPILL, and a ring round the Pillbox alone in the picture.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/defence-range-ring-none.txt -Width 1280 -Height 720 -Seconds 90 -Uncapped -Filter "AUTOTEST defencerange|Exception"
+5 rules defence-range-ring-none.ini
+30 reveal
+40 own NANRCT 54 58
+45 own GAPILL 62 62
+50 own NALASR 58 66
+55 view 58 62
+60 select NANRCT
+70 defencerange 1
+80 select NALASR
+90 defencerange 1
+100 select GAPILL
+110 defencerange 1
+120 selectadd NANRCT
+125 selectadd NALASR
+130 windowshot defence-range-ring-none
+140 quit

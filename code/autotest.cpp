@@ -73,6 +73,7 @@
 #include "building.h"
 #include "utf8.h"
 #include "factory.h"
+#include "flyingtext.h"
 #include "framepipe.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -11214,8 +11215,11 @@ static void Watchstats_Step(StepType const &)
 
 
 // observer: the local player's defeat and observer state, what it owns and selects, and its beacon mode.
-static void Observer_Step(StepType const &)
+static void Observer_Step(StepType const & step)
 {
+	if (step.Argument[0] != '\0') {
+		Session.ObiWan = step.Argument_Int();
+	}
 	int owned = 0;
 	if (PlayerPtr != NULL) {
 		for (int object = 0; object < Technos.Count(); object++) {
@@ -12161,11 +12165,24 @@ static void Sceneheight_Step(StepType const & step)
 }
 
 
-// defencerange <0|1>: turns the Show defence range option off or on, as the options screen does.
+// defencerange <0|1>: turns the Show defence range option off or on, as the options screen does, and writes the ring of each selected structure.
 static void Defencerange_Step(StepType const & step)
 {
 	Options.ShowDefenceRange = step.Argument_Int() != 0;
 	DebugString("AUTOTEST defencerange %d\n", (int)Options.ShowDefenceRange);
+	for (int index = 0; index < CurrentObject.Count(); index++) {
+		if (CurrentObject[index]->RTTI == RTTI_BUILDING) {
+			BuildingClass const & building = *static_cast<BuildingClass const *>(CurrentObject[index]);
+			DebugString("AUTOTEST defencerange ring of %s is %d cells\n", building.Class->Name(), building.Defence_Range_Radius());
+		}
+	}
+}
+
+
+// flyingtexts: writes the texts that rise over the map and whether the shroud hides them.
+static void Flyingtexts_Step(StepType const &)
+{
+	Log_Flying_Texts();
 }
 
 
@@ -13840,6 +13857,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"reducemotion", Reducemotion_Step},
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
+		{"flyingtexts", Flyingtexts_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},
