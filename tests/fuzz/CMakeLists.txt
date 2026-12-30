@@ -191,5 +191,5 @@ fuzz_add_target(FuzzVoxel NAME fuzz_voxel
 
 fuzz_add_target(FuzzPcx NAME fuzz_pcx
     SOURCES fuzz_pcx.cpp
-    ENGINE pcx.cpp xsurface.cpp buff.cpp palette.cpp rgb.cpp
+    ENGINE pcx.cpp xsurface.cpp ellipse.cpp buff.cpp palette.cpp rgb.cpp
 )
