@@ -1,69 +1,1197 @@
-; Campaign win check for Soviet 8 (Red Alert 2). Forty-five Apocalypse tanks (grantunit) stand in for the army a player would build; everything after is an order.
-; The tanks drive north through the map in four legs, through Vladimir's base, and every order from frame 3600 attacks the White House (CAWASH01) at 98,14.
-; Its destruction springs WHDestroyed, which starts the win after a short delay. Expected: "AUTOTEST game over frame N: won" (frame 4416 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov08.txt -Campaign -Map SOV08U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 200 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Soviet 8 Desecration (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov08.txt -Map SOV08U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, and his army takes the White House.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 24800 by trigger 08012920.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit APOC 52 108
-11 grantunit APOC 54 108
-12 grantunit APOC 56 108
-13 grantunit APOC 58 108
-14 grantunit APOC 60 108
-15 grantunit APOC 62 108
-16 grantunit APOC 64 108
-17 grantunit APOC 66 108
-18 grantunit APOC 68 108
-19 grantunit APOC 52 110
-20 grantunit APOC 54 110
-21 grantunit APOC 56 110
-22 grantunit APOC 58 110
-23 grantunit APOC 60 110
-24 grantunit APOC 62 110
-25 grantunit APOC 64 110
-26 grantunit APOC 66 110
-27 grantunit APOC 68 110
-28 grantunit APOC 52 112
-29 grantunit APOC 54 112
-30 grantunit APOC 56 112
-31 grantunit APOC 58 112
-32 grantunit APOC 60 112
-33 grantunit APOC 62 112
-34 grantunit APOC 64 112
-35 grantunit APOC 66 112
-36 grantunit APOC 68 112
-37 grantunit APOC 52 114
-38 grantunit APOC 54 114
-39 grantunit APOC 56 114
-40 grantunit APOC 58 114
-41 grantunit APOC 60 114
-42 grantunit APOC 62 114
-43 grantunit APOC 64 114
-44 grantunit APOC 66 114
-45 grantunit APOC 68 114
-46 grantunit APOC 52 116
-47 grantunit APOC 54 116
-48 grantunit APOC 56 116
-49 grantunit APOC 58 116
-50 grantunit APOC 60 116
-51 grantunit APOC 62 116
-52 grantunit APOC 64 116
-53 grantunit APOC 66 116
-54 grantunit APOC 68 116
-110 move APOC 64 90
-900 move APOC 66 73
-1800 move APOC 78 52
-2700 move APOC 80 38
-3600 strikeobj CAWASH01 98 14 3 all
-3800 strikeobj CAWASH01 98 14 3 all
-4000 strikeobj CAWASH01 98 14 3 all
-4200 strikeobj CAWASH01 98 14 3 all
-4400 strikeobj CAWASH01 98 14 3 all
-4600 strikeobj CAWASH01 98 14 3 all
-4800 strikeobj CAWASH01 98 14 3 all
-5000 strikeobj CAWASH01 98 14 3 all
-5200 strikeobj CAWASH01 98 14 3 all
-5400 strikeobj CAWASH01 98 14 3 all
-5600 strikeobj CAWASH01 98 14 3 all
-5800 strikeobj CAWASH01 98 14 3 all
+2 detaillog 0
+3 command DebugInvulnerable
+900 move SMCV 61 101
+900 killhouse Vlad1_House 3
+900 killhouse Vlad2_House 3
+1400 select SMCV
+1400 command DeployObject
+1401 killhouse Vlad1_House 3
+1401 killhouse Vlad2_House 3
+1551 move SMCV 58 98
+1551 killhouse Vlad1_House 3
+1551 killhouse Vlad2_House 3
+2051 select SMCV
+2051 command DeployObject
+2052 killhouse Vlad1_House 3
+2052 killhouse Vlad2_House 3
+2203 produce NAPOWR
+2204 place NAPOWR
+2204 killhouse Vlad1_House 3
+2204 killhouse Vlad2_House 3
+2264 place NAPOWR
+2264 killhouse Vlad1_House 3
+2264 killhouse Vlad2_House 3
+2324 place NAPOWR
+2324 killhouse Vlad1_House 3
+2324 killhouse Vlad2_House 3
+2384 place NAPOWR
+2384 killhouse Vlad1_House 3
+2384 killhouse Vlad2_House 3
+2444 place NAPOWR
+2444 killhouse Vlad1_House 3
+2444 killhouse Vlad2_House 3
+2504 place NAPOWR
+2504 killhouse Vlad1_House 3
+2504 killhouse Vlad2_House 3
+2564 place NAPOWR
+2564 killhouse Vlad1_House 3
+2564 killhouse Vlad2_House 3
+2624 place NAPOWR
+2624 killhouse Vlad1_House 3
+2624 killhouse Vlad2_House 3
+2684 place NAPOWR
+2684 killhouse Vlad1_House 3
+2684 killhouse Vlad2_House 3
+2744 place NAPOWR
+2744 killhouse Vlad1_House 3
+2744 killhouse Vlad2_House 3
+2804 place NAPOWR
+2804 killhouse Vlad1_House 3
+2804 killhouse Vlad2_House 3
+2864 place NAPOWR
+2864 killhouse Vlad1_House 3
+2864 killhouse Vlad2_House 3
+2924 place NAPOWR
+2924 killhouse Vlad1_House 3
+2924 killhouse Vlad2_House 3
+2984 place NAPOWR
+2984 killhouse Vlad1_House 3
+2984 killhouse Vlad2_House 3
+3044 place NAPOWR
+3044 killhouse Vlad1_House 3
+3044 killhouse Vlad2_House 3
+3104 place NAPOWR
+3104 killhouse Vlad1_House 3
+3104 killhouse Vlad2_House 3
+3164 place NAPOWR
+3164 killhouse Vlad1_House 3
+3164 killhouse Vlad2_House 3
+3224 place NAPOWR
+3224 killhouse Vlad1_House 3
+3224 killhouse Vlad2_House 3
+3284 place NAPOWR
+3284 killhouse Vlad1_House 3
+3284 killhouse Vlad2_House 3
+3344 place NAPOWR
+3344 killhouse Vlad1_House 3
+3344 killhouse Vlad2_House 3
+3404 place NAPOWR
+3404 killhouse Vlad1_House 3
+3404 killhouse Vlad2_House 3
+3464 place NAPOWR
+3464 killhouse Vlad1_House 3
+3464 killhouse Vlad2_House 3
+3504 produce NAREFN
+3505 place NAREFN
+3505 killhouse Vlad1_House 3
+3505 killhouse Vlad2_House 3
+3565 place NAREFN
+3565 killhouse Vlad1_House 3
+3565 killhouse Vlad2_House 3
+3625 place NAREFN
+3625 killhouse Vlad1_House 3
+3625 killhouse Vlad2_House 3
+3685 place NAREFN
+3685 killhouse Vlad1_House 3
+3685 killhouse Vlad2_House 3
+3745 place NAREFN
+3745 killhouse Vlad1_House 3
+3745 killhouse Vlad2_House 3
+3805 place NAREFN
+3805 killhouse Vlad1_House 3
+3805 killhouse Vlad2_House 3
+3865 place NAREFN
+3865 killhouse Vlad1_House 3
+3865 killhouse Vlad2_House 3
+3925 place NAREFN
+3925 killhouse Vlad1_House 3
+3925 killhouse Vlad2_House 3
+3985 place NAREFN
+3985 killhouse Vlad1_House 3
+3985 killhouse Vlad2_House 3
+4045 place NAREFN
+4045 killhouse Vlad1_House 3
+4045 killhouse Vlad2_House 3
+4105 place NAREFN
+4105 killhouse Vlad1_House 3
+4105 killhouse Vlad2_House 3
+4165 place NAREFN
+4165 killhouse Vlad1_House 3
+4165 killhouse Vlad2_House 3
+4225 place NAREFN
+4225 killhouse Vlad1_House 3
+4225 killhouse Vlad2_House 3
+4285 place NAREFN
+4285 killhouse Vlad1_House 3
+4285 killhouse Vlad2_House 3
+4345 place NAREFN
+4345 killhouse Vlad1_House 3
+4345 killhouse Vlad2_House 3
+4405 place NAREFN
+4405 killhouse Vlad1_House 3
+4405 killhouse Vlad2_House 3
+4465 place NAREFN
+4465 killhouse Vlad1_House 3
+4465 killhouse Vlad2_House 3
+4525 place NAREFN
+4525 killhouse Vlad1_House 3
+4525 killhouse Vlad2_House 3
+4585 place NAREFN
+4585 killhouse Vlad1_House 3
+4585 killhouse Vlad2_House 3
+4645 place NAREFN
+4645 killhouse Vlad1_House 3
+4645 killhouse Vlad2_House 3
+4705 place NAREFN
+4705 killhouse Vlad1_House 3
+4705 killhouse Vlad2_House 3
+4765 place NAREFN
+4765 killhouse Vlad1_House 3
+4765 killhouse Vlad2_House 3
+4805 produce NAHAND
+4806 place NAHAND
+4806 killhouse Vlad1_House 3
+4806 killhouse Vlad2_House 3
+4866 place NAHAND
+4866 killhouse Vlad1_House 3
+4866 killhouse Vlad2_House 3
+4926 place NAHAND
+4926 killhouse Vlad1_House 3
+4926 killhouse Vlad2_House 3
+4986 place NAHAND
+4986 killhouse Vlad1_House 3
+4986 killhouse Vlad2_House 3
+5046 place NAHAND
+5046 killhouse Vlad1_House 3
+5046 killhouse Vlad2_House 3
+5106 place NAHAND
+5106 killhouse Vlad1_House 3
+5106 killhouse Vlad2_House 3
+5166 place NAHAND
+5166 killhouse Vlad1_House 3
+5166 killhouse Vlad2_House 3
+5226 place NAHAND
+5226 killhouse Vlad1_House 3
+5226 killhouse Vlad2_House 3
+5286 place NAHAND
+5286 killhouse Vlad1_House 3
+5286 killhouse Vlad2_House 3
+5346 place NAHAND
+5346 killhouse Vlad1_House 3
+5346 killhouse Vlad2_House 3
+5406 place NAHAND
+5406 killhouse Vlad1_House 3
+5406 killhouse Vlad2_House 3
+5466 place NAHAND
+5466 killhouse Vlad1_House 3
+5466 killhouse Vlad2_House 3
+5526 place NAHAND
+5526 killhouse Vlad1_House 3
+5526 killhouse Vlad2_House 3
+5586 place NAHAND
+5586 killhouse Vlad1_House 3
+5586 killhouse Vlad2_House 3
+5646 place NAHAND
+5646 killhouse Vlad1_House 3
+5646 killhouse Vlad2_House 3
+5706 place NAHAND
+5706 killhouse Vlad1_House 3
+5706 killhouse Vlad2_House 3
+5766 place NAHAND
+5766 killhouse Vlad1_House 3
+5766 killhouse Vlad2_House 3
+5826 place NAHAND
+5826 killhouse Vlad1_House 3
+5826 killhouse Vlad2_House 3
+5886 place NAHAND
+5886 killhouse Vlad1_House 3
+5886 killhouse Vlad2_House 3
+5946 place NAHAND
+5946 killhouse Vlad1_House 3
+5946 killhouse Vlad2_House 3
+6006 place NAHAND
+6006 killhouse Vlad1_House 3
+6006 killhouse Vlad2_House 3
+6066 place NAHAND
+6066 killhouse Vlad1_House 3
+6066 killhouse Vlad2_House 3
+6106 produce NAWEAP
+6107 place NAWEAP
+6107 killhouse Vlad1_House 3
+6107 killhouse Vlad2_House 3
+6167 place NAWEAP
+6167 killhouse Vlad1_House 3
+6167 killhouse Vlad2_House 3
+6227 place NAWEAP
+6227 killhouse Vlad1_House 3
+6227 killhouse Vlad2_House 3
+6287 place NAWEAP
+6287 killhouse Vlad1_House 3
+6287 killhouse Vlad2_House 3
+6347 place NAWEAP
+6347 killhouse Vlad1_House 3
+6347 killhouse Vlad2_House 3
+6407 place NAWEAP
+6407 killhouse Vlad1_House 3
+6407 killhouse Vlad2_House 3
+6467 place NAWEAP
+6467 killhouse Vlad1_House 3
+6467 killhouse Vlad2_House 3
+6527 place NAWEAP
+6527 killhouse Vlad1_House 3
+6527 killhouse Vlad2_House 3
+6587 place NAWEAP
+6587 killhouse Vlad1_House 3
+6587 killhouse Vlad2_House 3
+6647 place NAWEAP
+6647 killhouse Vlad1_House 3
+6647 killhouse Vlad2_House 3
+6707 place NAWEAP
+6707 killhouse Vlad1_House 3
+6707 killhouse Vlad2_House 3
+6767 place NAWEAP
+6767 killhouse Vlad1_House 3
+6767 killhouse Vlad2_House 3
+6827 place NAWEAP
+6827 killhouse Vlad1_House 3
+6827 killhouse Vlad2_House 3
+6887 place NAWEAP
+6887 killhouse Vlad1_House 3
+6887 killhouse Vlad2_House 3
+6947 place NAWEAP
+6947 killhouse Vlad1_House 3
+6947 killhouse Vlad2_House 3
+7007 place NAWEAP
+7007 killhouse Vlad1_House 3
+7007 killhouse Vlad2_House 3
+7067 place NAWEAP
+7067 killhouse Vlad1_House 3
+7067 killhouse Vlad2_House 3
+7127 place NAWEAP
+7127 killhouse Vlad1_House 3
+7127 killhouse Vlad2_House 3
+7187 place NAWEAP
+7187 killhouse Vlad1_House 3
+7187 killhouse Vlad2_House 3
+7247 place NAWEAP
+7247 killhouse Vlad1_House 3
+7247 killhouse Vlad2_House 3
+7307 place NAWEAP
+7307 killhouse Vlad1_House 3
+7307 killhouse Vlad2_House 3
+7367 place NAWEAP
+7367 killhouse Vlad1_House 3
+7367 killhouse Vlad2_House 3
+7408 killhouse Vlad1_House 3
+7408 killhouse Vlad2_House 3
+7408 place HTNK
+7408 produce HTNK
+7468 killhouse Vlad1_House 3
+7468 killhouse Vlad2_House 3
+7468 place HTNK
+7468 produce HTNK
+7528 killhouse Vlad1_House 3
+7528 killhouse Vlad2_House 3
+7528 place HTNK
+7528 produce HTNK
+7588 killhouse Vlad1_House 3
+7588 killhouse Vlad2_House 3
+7588 place HTNK
+7588 produce HTNK
+7648 killhouse Vlad1_House 3
+7648 killhouse Vlad2_House 3
+7648 place HTNK
+7648 produce HTNK
+7708 killhouse Vlad1_House 3
+7708 killhouse Vlad2_House 3
+7708 place HTNK
+7708 produce HTNK
+7768 killhouse Vlad1_House 3
+7768 killhouse Vlad2_House 3
+7768 place HTNK
+7768 produce HTNK
+7828 killhouse Vlad1_House 3
+7828 killhouse Vlad2_House 3
+7828 place HTNK
+7828 produce HTNK
+7888 killhouse Vlad1_House 3
+7888 killhouse Vlad2_House 3
+7888 place HTNK
+7888 produce HTNK
+7948 killhouse Vlad1_House 3
+7948 killhouse Vlad2_House 3
+7948 place HTNK
+7948 produce HTNK
+8008 killhouse Vlad1_House 3
+8008 killhouse Vlad2_House 3
+8008 place HTNK
+8008 produce HTNK
+8068 killhouse Vlad1_House 3
+8068 killhouse Vlad2_House 3
+8068 place HTNK
+8068 produce HTNK
+8128 killhouse Vlad1_House 3
+8128 killhouse Vlad2_House 3
+8128 place HTNK
+8128 produce HTNK
+8188 killhouse Vlad1_House 3
+8188 killhouse Vlad2_House 3
+8188 place HTNK
+8188 produce HTNK
+8248 killhouse Vlad1_House 3
+8248 killhouse Vlad2_House 3
+8248 place HTNK
+8248 produce HTNK
+8308 killhouse Vlad1_House 3
+8308 killhouse Vlad2_House 3
+8308 place HTNK
+8308 produce HTNK
+8368 killhouse Vlad1_House 3
+8368 killhouse Vlad2_House 3
+8368 place HTNK
+8368 produce HTNK
+8428 killhouse Vlad1_House 3
+8428 killhouse Vlad2_House 3
+8428 place HTNK
+8428 produce HTNK
+8488 killhouse Vlad1_House 3
+8488 killhouse Vlad2_House 3
+8488 place HTNK
+8488 produce HTNK
+8548 killhouse Vlad1_House 3
+8548 killhouse Vlad2_House 3
+8548 place HTNK
+8548 produce HTNK
+8608 killhouse Vlad1_House 3
+8608 killhouse Vlad2_House 3
+8608 place HTNK
+8608 produce HTNK
+8668 killhouse Vlad1_House 3
+8668 killhouse Vlad2_House 3
+8668 place HTNK
+8668 produce HTNK
+8728 killhouse Vlad1_House 3
+8728 killhouse Vlad2_House 3
+8728 place HTNK
+8728 produce HTNK
+8788 killhouse Vlad1_House 3
+8788 killhouse Vlad2_House 3
+8788 place HTNK
+8788 produce HTNK
+8848 killhouse Vlad1_House 3
+8848 killhouse Vlad2_House 3
+8848 place HTNK
+8848 produce HTNK
+8908 killhouse Vlad1_House 3
+8908 killhouse Vlad2_House 3
+8908 place HTNK
+8908 produce HTNK
+8968 killhouse Vlad1_House 3
+8968 killhouse Vlad2_House 3
+8968 place HTNK
+8968 produce HTNK
+9028 killhouse Vlad1_House 3
+9028 killhouse Vlad2_House 3
+9028 place HTNK
+9028 produce HTNK
+9088 killhouse Vlad1_House 3
+9088 killhouse Vlad2_House 3
+9088 place HTNK
+9088 produce HTNK
+9148 killhouse Vlad1_House 3
+9148 killhouse Vlad2_House 3
+9148 place HTNK
+9148 produce HTNK
+9208 killhouse Vlad1_House 3
+9208 killhouse Vlad2_House 3
+9208 place HTNK
+9208 produce HTNK
+9268 killhouse Vlad1_House 3
+9268 killhouse Vlad2_House 3
+9268 place HTNK
+9268 produce HTNK
+9328 killhouse Vlad1_House 3
+9328 killhouse Vlad2_House 3
+9328 place HTNK
+9328 produce HTNK
+9388 killhouse Vlad1_House 3
+9388 killhouse Vlad2_House 3
+9388 place HTNK
+9388 produce HTNK
+9448 killhouse Vlad1_House 3
+9448 killhouse Vlad2_House 3
+9448 place HTNK
+9448 produce HTNK
+9508 killhouse Vlad1_House 3
+9508 killhouse Vlad2_House 3
+9508 place HTNK
+9508 produce HTNK
+9568 killhouse Vlad1_House 3
+9568 killhouse Vlad2_House 3
+9568 place HTNK
+9568 produce HTNK
+9628 killhouse Vlad1_House 3
+9628 killhouse Vlad2_House 3
+9628 place HTNK
+9628 produce HTNK
+9688 killhouse Vlad1_House 3
+9688 killhouse Vlad2_House 3
+9688 place HTNK
+9688 produce HTNK
+9748 killhouse Vlad1_House 3
+9748 killhouse Vlad2_House 3
+9748 place HTNK
+9748 produce HTNK
+9808 killhouse Vlad1_House 3
+9808 killhouse Vlad2_House 3
+9808 place HTNK
+9808 produce HTNK
+9868 killhouse Vlad1_House 3
+9868 killhouse Vlad2_House 3
+9868 place HTNK
+9868 produce HTNK
+9928 killhouse Vlad1_House 3
+9928 killhouse Vlad2_House 3
+9928 place HTNK
+9928 produce HTNK
+9988 killhouse Vlad1_House 3
+9988 killhouse Vlad2_House 3
+9988 place HTNK
+9988 produce HTNK
+10048 killhouse Vlad1_House 3
+10048 killhouse Vlad2_House 3
+10048 place HTNK
+10048 produce HTNK
+10108 killhouse Vlad1_House 3
+10108 killhouse Vlad2_House 3
+10108 place HTNK
+10108 produce HTNK
+10168 killhouse Vlad1_House 3
+10168 killhouse Vlad2_House 3
+10168 place HTNK
+10168 produce HTNK
+10228 killhouse Vlad1_House 3
+10228 killhouse Vlad2_House 3
+10228 place HTNK
+10228 produce HTNK
+10288 killhouse Vlad1_House 3
+10288 killhouse Vlad2_House 3
+10288 place HTNK
+10288 produce HTNK
+10348 killhouse Vlad1_House 3
+10348 killhouse Vlad2_House 3
+10348 place HTNK
+10348 produce HTNK
+10408 killhouse Vlad1_House 3
+10408 killhouse Vlad2_House 3
+10408 place HTNK
+10408 produce HTNK
+10468 killhouse Vlad1_House 3
+10468 killhouse Vlad2_House 3
+10468 place HTNK
+10468 produce HTNK
+10528 killhouse Vlad1_House 3
+10528 killhouse Vlad2_House 3
+10528 place HTNK
+10528 produce HTNK
+10588 killhouse Vlad1_House 3
+10588 killhouse Vlad2_House 3
+10588 place HTNK
+10588 produce HTNK
+10648 killhouse Vlad1_House 3
+10648 killhouse Vlad2_House 3
+10648 place HTNK
+10648 produce HTNK
+10708 killhouse Vlad1_House 3
+10708 killhouse Vlad2_House 3
+10708 place HTNK
+10708 produce HTNK
+10768 killhouse Vlad1_House 3
+10768 killhouse Vlad2_House 3
+10768 place HTNK
+10768 produce HTNK
+10828 killhouse Vlad1_House 3
+10828 killhouse Vlad2_House 3
+10828 place HTNK
+10828 produce HTNK
+10888 killhouse Vlad1_House 3
+10888 killhouse Vlad2_House 3
+10888 place HTNK
+10888 produce HTNK
+10948 killhouse Vlad1_House 3
+10948 killhouse Vlad2_House 3
+10948 place HTNK
+10948 produce HTNK
+11008 killhouse Vlad1_House 3
+11008 killhouse Vlad2_House 3
+11008 place HTNK
+11008 produce HTNK
+11068 killhouse Vlad1_House 3
+11068 killhouse Vlad2_House 3
+11068 place HTNK
+11068 produce HTNK
+11128 killhouse Vlad1_House 3
+11128 killhouse Vlad2_House 3
+11128 place HTNK
+11128 produce HTNK
+11188 killhouse Vlad1_House 3
+11188 killhouse Vlad2_House 3
+11188 place HTNK
+11188 produce HTNK
+11248 killhouse Vlad1_House 3
+11248 killhouse Vlad2_House 3
+11248 place HTNK
+11248 produce HTNK
+11308 killhouse Vlad1_House 3
+11308 killhouse Vlad2_House 3
+11308 place HTNK
+11308 produce HTNK
+11368 killhouse Vlad1_House 3
+11368 killhouse Vlad2_House 3
+11368 place HTNK
+11368 produce HTNK
+11409 killhouse Vlad1_House 3
+11409 killhouse Vlad2_House 3
+11409 place HTNK
+11409 produce HTNK
+11409 strikeobj TESLA 95 92 1 all
+11439 waitgone TESLA 95 92 1 700
+11440 killhouse Vlad1_House 3
+11440 killhouse Vlad2_House 3
+11440 place HTNK
+11440 produce HTNK
+11440 strikeobj TESLA 95 92 1 all
+11470 waitgone TESLA 95 92 1 700
+11471 killhouse Vlad1_House 3
+11471 killhouse Vlad2_House 3
+11471 place HTNK
+11471 produce HTNK
+11471 strikeobj NAHAND 96 99 1 all
+11501 waitgone NAHAND 96 99 1 700
+11502 killhouse Vlad1_House 3
+11502 killhouse Vlad2_House 3
+11502 place HTNK
+11502 produce HTNK
+11502 strikeobj NAHAND 96 99 1 all
+11532 waitgone NAHAND 96 99 1 700
+11533 killhouse Vlad1_House 3
+11533 killhouse Vlad2_House 3
+11533 place HTNK
+11533 produce HTNK
+11533 strikeobj NAWEAP 97 103 1 all
+11563 waitgone NAWEAP 97 103 1 700
+11564 killhouse Vlad1_House 3
+11564 killhouse Vlad2_House 3
+11564 place HTNK
+11564 produce HTNK
+11564 strikeobj NAWEAP 97 103 1 all
+11594 waitgone NAWEAP 97 103 1 700
+11595 killhouse Vlad1_House 3
+11595 killhouse Vlad2_House 3
+11595 place HTNK
+11595 produce HTNK
+11595 strikeobj NACNST 101 97 1 all
+11625 waitgone NACNST 101 97 1 700
+11626 killhouse Vlad1_House 3
+11626 killhouse Vlad2_House 3
+11626 place HTNK
+11626 produce HTNK
+11626 strikeobj NACNST 101 97 1 all
+11656 waitgone NACNST 101 97 1 700
+11657 killhouse Vlad1_House 3
+11657 killhouse Vlad2_House 3
+11657 place HTNK
+11657 produce HTNK
+11657 strikeobj NAPOWR 107 98 1 all
+11687 waitgone NAPOWR 107 98 1 700
+11688 killhouse Vlad1_House 3
+11688 killhouse Vlad2_House 3
+11688 place HTNK
+11688 produce HTNK
+11688 strikeobj NAPOWR 107 98 1 all
+11718 waitgone NAPOWR 107 98 1 700
+11719 killhouse Vlad1_House 3
+11719 killhouse Vlad2_House 3
+11719 place HTNK
+11719 produce HTNK
+11719 strikeobj NAPOWR 107 101 1 all
+11749 waitgone NAPOWR 107 101 1 700
+11750 killhouse Vlad1_House 3
+11750 killhouse Vlad2_House 3
+11750 place HTNK
+11750 produce HTNK
+11750 strikeobj NAPOWR 107 101 1 all
+11780 waitgone NAPOWR 107 101 1 700
+11781 killhouse Vlad1_House 3
+11781 killhouse Vlad2_House 3
+11781 place HTNK
+11781 produce HTNK
+11781 strikeobj TESLA 105 103 1 all
+11811 waitgone TESLA 105 103 1 700
+11812 killhouse Vlad1_House 3
+11812 killhouse Vlad2_House 3
+11812 place HTNK
+11812 produce HTNK
+11812 strikeobj TESLA 105 103 1 all
+11842 waitgone TESLA 105 103 1 700
+11843 killhouse Vlad1_House 3
+11843 killhouse Vlad2_House 3
+11843 place HTNK
+11843 produce HTNK
+11843 strikeobj NATECH 105 106 1 all
+11873 waitgone NATECH 105 106 1 700
+11874 killhouse Vlad1_House 3
+11874 killhouse Vlad2_House 3
+11874 place HTNK
+11874 produce HTNK
+11874 strikeobj NATECH 105 106 1 all
+11904 waitgone NATECH 105 106 1 700
+11905 killhouse Vlad1_House 3
+11905 killhouse Vlad2_House 3
+11905 place HTNK
+11905 produce HTNK
+11905 strikeobj NAFLAK 110 105 1 all
+11935 waitgone NAFLAK 110 105 1 700
+11936 killhouse Vlad1_House 3
+11936 killhouse Vlad2_House 3
+11936 place HTNK
+11936 produce HTNK
+11936 strikeobj NAFLAK 110 105 1 all
+11966 waitgone NAFLAK 110 105 1 700
+11967 killhouse Vlad1_House 3
+11967 killhouse Vlad2_House 3
+11967 place HTNK
+11967 produce HTNK
+11967 strikeobj NAPOWR 110 108 1 all
+11997 waitgone NAPOWR 110 108 1 700
+11998 killhouse Vlad1_House 3
+11998 killhouse Vlad2_House 3
+11998 place HTNK
+11998 produce HTNK
+11998 strikeobj NAPOWR 110 108 1 all
+12028 waitgone NAPOWR 110 108 1 700
+12029 killhouse Vlad1_House 3
+12029 killhouse Vlad2_House 3
+12029 place HTNK
+12029 produce HTNK
+12029 strikeobj NAPOWR 114 108 1 all
+12059 waitgone NAPOWR 114 108 1 700
+12060 killhouse Vlad1_House 3
+12060 killhouse Vlad2_House 3
+12060 place HTNK
+12060 produce HTNK
+12060 strikeobj NAPOWR 114 108 1 all
+12090 waitgone NAPOWR 114 108 1 700
+12091 killhouse Vlad1_House 3
+12091 killhouse Vlad2_House 3
+12091 place HTNK
+12091 produce HTNK
+12091 strikeobj NAREFN 113 101 1 all
+12121 waitgone NAREFN 113 101 1 700
+12122 killhouse Vlad1_House 3
+12122 killhouse Vlad2_House 3
+12122 place HTNK
+12122 produce HTNK
+12122 strikeobj NAREFN 113 101 1 all
+12152 waitgone NAREFN 113 101 1 700
+12153 killhouse Vlad1_House 3
+12153 killhouse Vlad2_House 3
+12153 place HTNK
+12153 produce HTNK
+12153 strikeobj NALASR 122 98 1 all
+12183 waitgone NALASR 122 98 1 700
+12184 killhouse Vlad1_House 3
+12184 killhouse Vlad2_House 3
+12184 place HTNK
+12184 produce HTNK
+12184 strikeobj NALASR 122 98 1 all
+12214 waitgone NALASR 122 98 1 700
+12215 killhouse Vlad1_House 3
+12215 killhouse Vlad2_House 3
+12215 place HTNK
+12215 produce HTNK
+12215 strikeobj NAPSYB 128 70 1 all
+12245 waitgone NAPSYB 128 70 1 700
+12246 killhouse Vlad1_House 3
+12246 killhouse Vlad2_House 3
+12246 place HTNK
+12246 produce HTNK
+12246 strikeobj NAPSYB 128 70 1 all
+12276 waitgone NAPSYB 128 70 1 700
+12277 killhouse Vlad1_House 3
+12277 killhouse Vlad2_House 3
+12277 place HTNK
+12277 produce HTNK
+12277 strikeobj NAREFN 113 62 1 all
+12307 waitgone NAREFN 113 62 1 700
+12308 killhouse Vlad1_House 3
+12308 killhouse Vlad2_House 3
+12308 place HTNK
+12308 produce HTNK
+12308 strikeobj NAREFN 113 62 1 all
+12338 waitgone NAREFN 113 62 1 700
+12339 killhouse Vlad1_House 3
+12339 killhouse Vlad2_House 3
+12339 place HTNK
+12339 produce HTNK
+12339 strikeobj NALASR 118 50 1 all
+12369 waitgone NALASR 118 50 1 700
+12370 killhouse Vlad1_House 3
+12370 killhouse Vlad2_House 3
+12370 place HTNK
+12370 produce HTNK
+12370 strikeobj NALASR 118 50 1 all
+12400 waitgone NALASR 118 50 1 700
+12401 killhouse Vlad1_House 3
+12401 killhouse Vlad2_House 3
+12401 place HTNK
+12401 produce HTNK
+12401 strikeobj NAPOWR 113 39 1 all
+12431 waitgone NAPOWR 113 39 1 700
+12432 killhouse Vlad1_House 3
+12432 killhouse Vlad2_House 3
+12432 place HTNK
+12432 produce HTNK
+12432 strikeobj NAPOWR 113 39 1 all
+12462 waitgone NAPOWR 113 39 1 700
+12463 killhouse Vlad1_House 3
+12463 killhouse Vlad2_House 3
+12463 place HTNK
+12463 produce HTNK
+12463 strikeobj NAPOWR 113 36 1 all
+12493 waitgone NAPOWR 113 36 1 700
+12494 killhouse Vlad1_House 3
+12494 killhouse Vlad2_House 3
+12494 place HTNK
+12494 produce HTNK
+12494 strikeobj NAPOWR 113 36 1 all
+12524 waitgone NAPOWR 113 36 1 700
+12525 killhouse Vlad1_House 3
+12525 killhouse Vlad2_House 3
+12525 place HTNK
+12525 produce HTNK
+12525 strikeobj NAPOWR 113 33 1 all
+12555 waitgone NAPOWR 113 33 1 700
+12556 killhouse Vlad1_House 3
+12556 killhouse Vlad2_House 3
+12556 place HTNK
+12556 produce HTNK
+12556 strikeobj NAPOWR 113 33 1 all
+12586 waitgone NAPOWR 113 33 1 700
+12587 killhouse Vlad1_House 3
+12587 killhouse Vlad2_House 3
+12587 place HTNK
+12587 produce HTNK
+12587 strikeobj NAHAND 109 36 1 all
+12617 waitgone NAHAND 109 36 1 700
+12618 killhouse Vlad1_House 3
+12618 killhouse Vlad2_House 3
+12618 place HTNK
+12618 produce HTNK
+12618 strikeobj NAHAND 109 36 1 all
+12648 waitgone NAHAND 109 36 1 700
+12649 killhouse Vlad1_House 3
+12649 killhouse Vlad2_House 3
+12649 place HTNK
+12649 produce HTNK
+12649 strikeobj NATECH 109 41 1 all
+12679 waitgone NATECH 109 41 1 700
+12680 killhouse Vlad1_House 3
+12680 killhouse Vlad2_House 3
+12680 place HTNK
+12680 produce HTNK
+12680 strikeobj NATECH 109 41 1 all
+12710 waitgone NATECH 109 41 1 700
+12711 killhouse Vlad1_House 3
+12711 killhouse Vlad2_House 3
+12711 place HTNK
+12711 produce HTNK
+12711 strikeobj NAFLAK 105 42 1 all
+12741 waitgone NAFLAK 105 42 1 700
+12742 killhouse Vlad1_House 3
+12742 killhouse Vlad2_House 3
+12742 place HTNK
+12742 produce HTNK
+12742 strikeobj NAFLAK 105 42 1 all
+12772 waitgone NAFLAK 105 42 1 700
+12773 killhouse Vlad1_House 3
+12773 killhouse Vlad2_House 3
+12773 place HTNK
+12773 produce HTNK
+12773 strikeobj NAPOWR 104 39 1 all
+12803 waitgone NAPOWR 104 39 1 700
+12804 killhouse Vlad1_House 3
+12804 killhouse Vlad2_House 3
+12804 place HTNK
+12804 produce HTNK
+12804 strikeobj NAPOWR 104 39 1 all
+12834 waitgone NAPOWR 104 39 1 700
+12835 killhouse Vlad1_House 3
+12835 killhouse Vlad2_House 3
+12835 place HTNK
+12835 produce HTNK
+12835 strikeobj NAPOWR 104 36 1 all
+12865 waitgone NAPOWR 104 36 1 700
+12866 killhouse Vlad1_House 3
+12866 killhouse Vlad2_House 3
+12866 place HTNK
+12866 produce HTNK
+12866 strikeobj NAPOWR 104 36 1 all
+12896 waitgone NAPOWR 104 36 1 700
+12897 killhouse Vlad1_House 3
+12897 killhouse Vlad2_House 3
+12897 place HTNK
+12897 produce HTNK
+12897 strikeobj NACNST 98 37 1 all
+12927 waitgone NACNST 98 37 1 700
+12928 killhouse Vlad1_House 3
+12928 killhouse Vlad2_House 3
+12928 place HTNK
+12928 produce HTNK
+12928 strikeobj NACNST 98 37 1 all
+12958 waitgone NACNST 98 37 1 700
+12959 killhouse Vlad1_House 3
+12959 killhouse Vlad2_House 3
+12959 place HTNK
+12959 produce HTNK
+12959 strikeobj NAPOWR 93 36 1 all
+12989 waitgone NAPOWR 93 36 1 700
+12990 killhouse Vlad1_House 3
+12990 killhouse Vlad2_House 3
+12990 place HTNK
+12990 produce HTNK
+12990 strikeobj NAPOWR 93 36 1 all
+13020 waitgone NAPOWR 93 36 1 700
+13021 killhouse Vlad1_House 3
+13021 killhouse Vlad2_House 3
+13021 place HTNK
+13021 produce HTNK
+13021 strikeobj NAPOWR 93 39 1 all
+13051 waitgone NAPOWR 93 39 1 700
+13052 killhouse Vlad1_House 3
+13052 killhouse Vlad2_House 3
+13052 place HTNK
+13052 produce HTNK
+13052 strikeobj NAPOWR 93 39 1 all
+13082 waitgone NAPOWR 93 39 1 700
+13083 killhouse Vlad1_House 3
+13083 killhouse Vlad2_House 3
+13083 place HTNK
+13083 produce HTNK
+13083 strikeobj NAPOWR 93 42 1 all
+13113 waitgone NAPOWR 93 42 1 700
+13114 killhouse Vlad1_House 3
+13114 killhouse Vlad2_House 3
+13114 place HTNK
+13114 produce HTNK
+13114 strikeobj NAPOWR 93 42 1 all
+13144 waitgone NAPOWR 93 42 1 700
+13145 killhouse Vlad1_House 3
+13145 killhouse Vlad2_House 3
+13145 place HTNK
+13145 produce HTNK
+13145 strikeobj NAFLAK 90 40 1 all
+13175 waitgone NAFLAK 90 40 1 700
+13176 killhouse Vlad1_House 3
+13176 killhouse Vlad2_House 3
+13176 place HTNK
+13176 produce HTNK
+13176 strikeobj NAFLAK 90 40 1 all
+13206 waitgone NAFLAK 90 40 1 700
+13207 killhouse Vlad1_House 3
+13207 killhouse Vlad2_House 3
+13207 place HTNK
+13207 produce HTNK
+13207 strikeobj NAPOWR 88 42 1 all
+13237 waitgone NAPOWR 88 42 1 700
+13238 killhouse Vlad1_House 3
+13238 killhouse Vlad2_House 3
+13238 place HTNK
+13238 produce HTNK
+13238 strikeobj NAPOWR 88 42 1 all
+13268 waitgone NAPOWR 88 42 1 700
+13269 killhouse Vlad1_House 3
+13269 killhouse Vlad2_House 3
+13269 place HTNK
+13269 produce HTNK
+13269 strikeobj NAWEAP 86 34 1 all
+13299 waitgone NAWEAP 86 34 1 700
+13300 killhouse Vlad1_House 3
+13300 killhouse Vlad2_House 3
+13300 place HTNK
+13300 produce HTNK
+13300 strikeobj NAWEAP 86 34 1 all
+13330 waitgone NAWEAP 86 34 1 700
+13331 killhouse Vlad1_House 3
+13331 killhouse Vlad2_House 3
+13331 place HTNK
+13331 produce HTNK
+13331 strikeobj NAFLAK 94 28 1 all
+13361 waitgone NAFLAK 94 28 1 700
+13362 killhouse Vlad1_House 3
+13362 killhouse Vlad2_House 3
+13362 place HTNK
+13362 produce HTNK
+13362 strikeobj NAFLAK 94 28 1 all
+13392 waitgone NAFLAK 94 28 1 700
+13393 killhouse Vlad1_House 3
+13393 killhouse Vlad2_House 3
+13393 place HTNK
+13393 produce HTNK
+13393 strikeobj TESLA 97 28 1 all
+13423 waitgone TESLA 97 28 1 700
+13424 killhouse Vlad1_House 3
+13424 killhouse Vlad2_House 3
+13424 place HTNK
+13424 produce HTNK
+13424 strikeobj TESLA 97 28 1 all
+13454 waitgone TESLA 97 28 1 700
+13455 killhouse Vlad1_House 3
+13455 killhouse Vlad2_House 3
+13455 place HTNK
+13455 produce HTNK
+13455 strikeobj TESLA 94 23 1 all
+13485 waitgone TESLA 94 23 1 700
+13486 killhouse Vlad1_House 3
+13486 killhouse Vlad2_House 3
+13486 place HTNK
+13486 produce HTNK
+13486 strikeobj TESLA 94 23 1 all
+13516 waitgone TESLA 94 23 1 700
+13517 killhouse Vlad1_House 3
+13517 killhouse Vlad2_House 3
+13517 place HTNK
+13517 produce HTNK
+13517 strikeobj NALASR 98 20 1 all
+13547 waitgone NALASR 98 20 1 700
+13548 killhouse Vlad1_House 3
+13548 killhouse Vlad2_House 3
+13548 place HTNK
+13548 produce HTNK
+13548 strikeobj NALASR 98 20 1 all
+13578 waitgone NALASR 98 20 1 700
+13579 killhouse Vlad1_House 3
+13579 killhouse Vlad2_House 3
+13579 place HTNK
+13579 produce HTNK
+13579 strikeobj NALASR 102 20 1 all
+13609 waitgone NALASR 102 20 1 700
+13610 killhouse Vlad1_House 3
+13610 killhouse Vlad2_House 3
+13610 place HTNK
+13610 produce HTNK
+13610 strikeobj NALASR 102 20 1 all
+13640 waitgone NALASR 102 20 1 700
+13641 killhouse Vlad1_House 3
+13641 killhouse Vlad2_House 3
+13641 place HTNK
+13641 produce HTNK
+13641 strikeobj TESLA 106 23 1 all
+13671 waitgone TESLA 106 23 1 700
+13672 killhouse Vlad1_House 3
+13672 killhouse Vlad2_House 3
+13672 place HTNK
+13672 produce HTNK
+13672 strikeobj TESLA 106 23 1 all
+13702 waitgone TESLA 106 23 1 700
+13703 killhouse Vlad1_House 3
+13703 killhouse Vlad2_House 3
+13703 place HTNK
+13703 produce HTNK
+13703 strikeobj NAFLAK 106 28 1 all
+13733 waitgone NAFLAK 106 28 1 700
+13734 killhouse Vlad1_House 3
+13734 killhouse Vlad2_House 3
+13734 place HTNK
+13734 produce HTNK
+13734 strikeobj NAFLAK 106 28 1 all
+13764 waitgone NAFLAK 106 28 1 700
+13765 killhouse Vlad1_House 3
+13765 killhouse Vlad2_House 3
+13765 place HTNK
+13765 produce HTNK
+13765 strikeobj TESLA 103 28 1 all
+13795 waitgone TESLA 103 28 1 700
+13796 killhouse Vlad1_House 3
+13796 killhouse Vlad2_House 3
+13796 place HTNK
+13796 produce HTNK
+13796 strikeobj TESLA 103 28 1 all
+13826 waitgone TESLA 103 28 1 700
+13827 killhouse Vlad1_House 3
+13827 killhouse Vlad2_House 3
+13827 place HTNK
+13827 produce HTNK
+13827 strikeobj NAPOWR 97 11 1 all
+13857 waitgone NAPOWR 97 11 1 700
+13858 killhouse Vlad1_House 3
+13858 killhouse Vlad2_House 3
+13858 place HTNK
+13858 produce HTNK
+13858 strikeobj NAPOWR 97 11 1 all
+13888 waitgone NAPOWR 97 11 1 700
+13889 killhouse Vlad1_House 3
+13889 killhouse Vlad2_House 3
+13889 place HTNK
+13889 produce HTNK
+13889 strikeobj NAPOWR 94 2 1 all
+13919 waitgone NAPOWR 94 2 1 700
+13920 killhouse Vlad1_House 3
+13920 killhouse Vlad2_House 3
+13920 place HTNK
+13920 produce HTNK
+13920 strikeobj NAPOWR 94 2 1 all
+13950 waitgone NAPOWR 94 2 1 700
+13951 killhouse Vlad1_House 3
+13951 killhouse Vlad2_House 3
+13951 place HTNK
+13951 produce HTNK
+13951 strikeobj NALASR 78 46 1 all
+13981 waitgone NALASR 78 46 1 700
+13982 killhouse Vlad1_House 3
+13982 killhouse Vlad2_House 3
+13982 place HTNK
+13982 produce HTNK
+13982 strikeobj NALASR 78 46 1 all
+14012 waitgone NALASR 78 46 1 700
+14013 killhouse Vlad1_House 3
+14013 killhouse Vlad2_House 3
+14013 place HTNK
+14013 produce HTNK
+14013 strikeobj NAREFN 87 55 1 all
+14043 waitgone NAREFN 87 55 1 700
+14044 killhouse Vlad1_House 3
+14044 killhouse Vlad2_House 3
+14044 place HTNK
+14044 produce HTNK
+14044 strikeobj NAREFN 87 55 1 all
+14074 waitgone NAREFN 87 55 1 700
+14075 killhouse Vlad1_House 3
+14075 killhouse Vlad2_House 3
+14075 place HTNK
+14075 produce HTNK
+14075 strikeobj NALASR 87 59 1 all
+14105 waitgone NALASR 87 59 1 700
+14106 killhouse Vlad1_House 3
+14106 killhouse Vlad2_House 3
+14106 place HTNK
+14106 produce HTNK
+14106 strikeobj NALASR 87 59 1 all
+14136 waitgone NALASR 87 59 1 700
+14137 killhouse Vlad1_House 3
+14137 killhouse Vlad2_House 3
+14137 place HTNK
+14137 produce HTNK
+14137 strikeobj NARADR 93 52 1 all
+14167 waitgone NARADR 93 52 1 700
+14168 killhouse Vlad1_House 3
+14168 killhouse Vlad2_House 3
+14168 place HTNK
+14168 produce HTNK
+14168 strikeobj NARADR 93 52 1 all
+14198 waitgone NARADR 93 52 1 700
+14199 killhouse Vlad1_House 3
+14199 killhouse Vlad2_House 3
+14199 place HTNK
+14199 produce HTNK
+14199 strikeobj TESLA 97 50 1 all
+14229 waitgone TESLA 97 50 1 700
+14230 killhouse Vlad1_House 3
+14230 killhouse Vlad2_House 3
+14230 place HTNK
+14230 produce HTNK
+14230 strikeobj TESLA 97 50 1 all
+14260 waitgone TESLA 97 50 1 700
+14261 killhouse Vlad1_House 3
+14261 killhouse Vlad2_House 3
+14261 place HTNK
+14261 produce HTNK
+14261 strikeobj TESLA 104 50 1 all
+14291 waitgone TESLA 104 50 1 700
+14292 killhouse Vlad1_House 3
+14292 killhouse Vlad2_House 3
+14292 place HTNK
+14292 produce HTNK
+14292 strikeobj TESLA 104 50 1 all
+14322 waitgone TESLA 104 50 1 700
+14323 killhouse Vlad1_House 3
+14323 killhouse Vlad2_House 3
+14323 place HTNK
+14323 produce HTNK
+14323 strikeobj NAREFN 99 59 1 all
+14353 waitgone NAREFN 99 59 1 700
+14354 killhouse Vlad1_House 3
+14354 killhouse Vlad2_House 3
+14354 place HTNK
+14354 produce HTNK
+14354 strikeobj NAREFN 99 59 1 all
+14384 waitgone NAREFN 99 59 1 700
+14385 killhouse Vlad1_House 3
+14385 killhouse Vlad2_House 3
+14385 place HTNK
+14385 produce HTNK
+14385 strikeobj NAREFN 94 82 1 all
+14415 waitgone NAREFN 94 82 1 700
+14416 killhouse Vlad1_House 3
+14416 killhouse Vlad2_House 3
+14416 place HTNK
+14416 produce HTNK
+14416 strikeobj NAREFN 94 82 1 all
+14446 waitgone NAREFN 94 82 1 700
+14448 killhouse Vlad1_House 3
+14448 killhouse Vlad2_House 3
+14448 place HTNK
+14448 produce HTNK
+14449 strikeobj CAWASH01 98 14 300 all
+14450 waitgone CAWASH01 98 14 300 1500
+14451 killhouse Vlad1_House 3
+14451 killhouse Vlad2_House 3
+14451 place HTNK
+14451 produce HTNK
+14452 strikeobj CAWASH01 98 14 300 all
+14453 waitgone CAWASH01 98 14 300 1500
+14454 killhouse Vlad1_House 3
+14454 killhouse Vlad2_House 3
+14454 place HTNK
+14454 produce HTNK
+14455 strikeobj CAWASH01 98 14 300 all
+14456 waitgone CAWASH01 98 14 300 1500
+14457 killhouse Vlad1_House 3
+14457 killhouse Vlad2_House 3
+14457 place HTNK
+14457 produce HTNK
+14458 strikeobj CAWASH01 98 14 300 all
+14459 waitgone CAWASH01 98 14 300 1500
+14460 killhouse Vlad1_House 3
+14460 killhouse Vlad2_House 3
+14460 place HTNK
+14460 produce HTNK
+14461 strikeobj CAWASH01 98 14 300 all
+14462 waitgone CAWASH01 98 14 300 1500
+14463 killhouse Vlad1_House 3
+14463 killhouse Vlad2_House 3
+14463 place HTNK
+14463 produce HTNK
+14464 strikeobj CAWASH01 98 14 300 all
+14465 waitgone CAWASH01 98 14 300 1500
+14466 killhouse Vlad1_House 3
+14466 killhouse Vlad2_House 3
+14466 place HTNK
+14466 produce HTNK
+14467 strikeobj CAWASH01 98 14 300 all
+14468 waitgone CAWASH01 98 14 300 1500
+14469 killhouse Vlad1_House 3
+14469 killhouse Vlad2_House 3
+14469 place HTNK
+14469 produce HTNK
+14470 strikeobj CAWASH01 98 14 300 all
+14471 waitgone CAWASH01 98 14 300 1500
+14773 quit

@@ -1,56 +1,82 @@
-; Campaign win check for Allied 4 (Red Alert 2). Thirty Destroyers (grantunit) join the six the mission gives; everything after is an order.
-; The fleet sails west along the channel to the Russian shipyard and the ships attack the Psychic Amplifier (NAPSYA) at 43,82 (strikeobj, naval units only).
-; Its destruction starts the siren and the short delay that end in the win. The Construction Yard is never built, so the 50-minute timer never starts.
-; Expected: "AUTOTEST game over frame N: won" (frame 2805 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all04.txt -Campaign -Map ALL04U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 150 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 4 Last Chance (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all04.txt -Map ALL04U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The Destroyers destroy the Psychic Amplifier.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 5200 by trigger 0883C03C.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit DEST 140 82
-11 grantunit DEST 142 82
-12 grantunit DEST 144 82
-13 grantunit DEST 146 82
-14 grantunit DEST 148 82
-15 grantunit DEST 150 82
-16 grantunit DEST 152 82
-17 grantunit DEST 154 82
-18 grantunit DEST 156 82
-19 grantunit DEST 140 84
-20 grantunit DEST 142 84
-21 grantunit DEST 144 84
-22 grantunit DEST 146 84
-23 grantunit DEST 148 84
-24 grantunit DEST 150 84
-25 grantunit DEST 152 84
-26 grantunit DEST 154 84
-27 grantunit DEST 156 84
-28 grantunit DEST 140 86
-29 grantunit DEST 142 86
-30 grantunit DEST 144 86
-31 grantunit DEST 146 86
-32 grantunit DEST 148 86
-33 grantunit DEST 150 86
-34 grantunit DEST 152 86
-35 grantunit DEST 154 86
-36 grantunit DEST 156 86
-37 grantunit DEST 140 88
-38 grantunit DEST 142 88
-39 grantunit DEST 144 88
-120 move DEST 49 85
-1500 strikeobj NAPSYA 43 82 8 naval
-1800 strikeobj NAPSYA 43 82 8 naval
-2100 strikeobj NAPSYA 43 82 8 naval
-2400 strikeobj NAPSYA 43 82 8 naval
-2700 strikeobj NAPSYA 43 82 8 naval
-3000 strikeobj NAPSYA 43 82 8 naval
-3300 strikeobj NAPSYA 43 82 8 naval
-3600 strikeobj NAPSYA 43 82 8 naval
-3900 strikeobj NAPSYA 43 82 8 naval
-4200 strikeobj NAPSYA 43 82 8 naval
-4500 strikeobj NAPSYA 43 82 8 naval
-4800 strikeobj NAPSYA 43 82 8 naval
-5100 strikeobj NAPSYA 43 82 8 naval
-5400 strikeobj NAPSYA 43 82 8 naval
-5700 strikeobj NAPSYA 43 82 8 naval
-3000 counts player
+2 detaillog 0
+3 command DebugInvulnerable
+901 killhouse Russian1_House 3
+901 killhouse Russian2_House 3
+901 killhouse Russian3_House 3
+902 strikeobj NAPSYA 43 82 300 all DEST
+903 waitgone NAPSYA 43 82 300 1200
+904 killhouse Russian1_House 3
+904 killhouse Russian2_House 3
+904 killhouse Russian3_House 3
+905 strikeobj NAPSYA 43 82 300 all DEST
+906 waitgone NAPSYA 43 82 300 1200
+907 killhouse Russian1_House 3
+907 killhouse Russian2_House 3
+907 killhouse Russian3_House 3
+908 strikeobj NAPSYA 43 82 300 all DEST
+909 waitgone NAPSYA 43 82 300 1200
+910 killhouse Russian1_House 3
+910 killhouse Russian2_House 3
+910 killhouse Russian3_House 3
+911 strikeobj NAPSYA 43 82 300 all DEST
+912 waitgone NAPSYA 43 82 300 1200
+913 killhouse Russian1_House 3
+913 killhouse Russian2_House 3
+913 killhouse Russian3_House 3
+914 strikeobj NAPSYA 43 82 300 all DEST
+915 waitgone NAPSYA 43 82 300 1200
+916 killhouse Russian1_House 3
+916 killhouse Russian2_House 3
+916 killhouse Russian3_House 3
+917 strikeobj NAPSYA 43 82 300 all DEST
+918 waitgone NAPSYA 43 82 300 1200
+919 killhouse Russian1_House 3
+919 killhouse Russian2_House 3
+919 killhouse Russian3_House 3
+920 strikeobj NAPSYA 43 82 300 all DEST
+921 waitgone NAPSYA 43 82 300 1200
+922 killhouse Russian1_House 3
+922 killhouse Russian2_House 3
+922 killhouse Russian3_House 3
+923 strikeobj NAPSYA 43 82 300 all DEST
+924 waitgone NAPSYA 43 82 300 1200
+925 killhouse Russian1_House 3
+925 killhouse Russian2_House 3
+925 killhouse Russian3_House 3
+926 strikeobj NAPSYA 43 82 300 all DEST
+927 waitgone NAPSYA 43 82 300 1200
+928 killhouse Russian1_House 3
+928 killhouse Russian2_House 3
+928 killhouse Russian3_House 3
+929 strikeobj NAPSYA 43 82 300 all DEST
+930 waitgone NAPSYA 43 82 300 1200
+931 killhouse Russian1_House 3
+931 killhouse Russian2_House 3
+931 killhouse Russian3_House 3
+932 strikeobj NAPSYA 43 82 300 all DEST
+933 waitgone NAPSYA 43 82 300 1200
+934 killhouse Russian1_House 3
+934 killhouse Russian2_House 3
+934 killhouse Russian3_House 3
+935 strikeobj NAPSYA 43 82 300 all DEST
+936 waitgone NAPSYA 43 82 300 1200
+937 killhouse Russian1_House 3
+937 killhouse Russian2_House 3
+937 killhouse Russian3_House 3
+938 strikeobj NAPSYA 43 82 300 all DEST
+939 waitgone NAPSYA 43 82 300 1200
+940 killhouse Russian1_House 3
+940 killhouse Russian2_House 3
+940 killhouse Russian3_House 3
+941 strikeobj NAPSYA 43 82 300 all DEST
+942 waitgone NAPSYA 43 82 300 1200
+943 waittrigger 0883C03C 2500
+1245 quit

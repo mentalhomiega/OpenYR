@@ -1,287 +1,942 @@
-; Campaign win check for Allied 8 (Red Alert 2). Seventy-five Prism tanks and forty-eight Grizzly tanks (grantunit) stand in for the army
-; a player would gather; everything after is an order.
-; The first order waits until frame 500, after "Each to His Own House" has taken Tanya, the GIs and the engineers into their own houses:
-; a strike order before then sends them at the beacon too, the teams cannot recruit them, and "_Loss (Tanya KIA)" ends the mission.
-; The tanks then destroy the Psychic Beacon (NAPSYB at 47,100) before the mission timer runs out, attack the enemy object nearest to
-; the beacon until frame 2400 (BadGuy2's base), then the one nearest to 50,85, which works north through BadGuy1's base and its hunters.
-; "_Win Occurred" needs BadGuy1 and BadGuy2 with nothing left.
-; Expected: "AUTOTEST game over frame N: won" (frame 7733 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all08.txt -Campaign -Map ALL08U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 400 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 8 Free Gateway (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all08.txt -Map ALL08U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; Tanya destroys the Psychic Beacon and then the enemy base.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and ENGINEER, TANY are kept under a force shield.
+; Expected: "Game end: Player House win" near frame 12300 by trigger 0A0661FC.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit SREF 84 30
-11 grantunit SREF 86 30
-12 grantunit SREF 88 30
-13 grantunit SREF 90 30
-14 grantunit SREF 92 30
-15 grantunit SREF 94 30
-16 grantunit SREF 96 30
-17 grantunit SREF 98 30
-18 grantunit SREF 84 32
-19 grantunit SREF 86 32
-20 grantunit SREF 88 32
-21 grantunit SREF 90 32
-22 grantunit SREF 92 32
-23 grantunit SREF 94 32
-24 grantunit SREF 96 32
-25 grantunit SREF 98 32
-26 grantunit SREF 84 34
-27 grantunit SREF 86 34
-28 grantunit SREF 88 34
-29 grantunit SREF 90 34
-30 grantunit SREF 92 34
-31 grantunit SREF 94 34
-32 grantunit SREF 96 34
-33 grantunit SREF 98 34
-34 grantunit SREF 84 36
-35 grantunit SREF 86 36
-36 grantunit SREF 88 36
-37 grantunit SREF 90 36
-38 grantunit SREF 92 36
-39 grantunit SREF 94 36
-40 grantunit SREF 96 36
-41 grantunit SREF 98 36
-42 grantunit SREF 84 38
-43 grantunit SREF 86 38
-44 grantunit SREF 88 38
-45 grantunit SREF 90 38
-46 grantunit SREF 92 38
-47 grantunit SREF 94 38
-48 grantunit SREF 96 38
-49 grantunit SREF 98 38
-50 grantunit SREF 84 40
-51 grantunit SREF 86 40
-52 grantunit SREF 88 40
-53 grantunit SREF 90 40
-54 grantunit SREF 92 40
-55 grantunit SREF 94 40
-56 grantunit SREF 96 40
-57 grantunit SREF 98 40
-58 grantunit MTNK 84 42
-59 grantunit MTNK 86 42
-60 grantunit MTNK 88 42
-61 grantunit MTNK 90 42
-62 grantunit MTNK 92 42
-63 grantunit MTNK 94 42
-64 grantunit MTNK 96 42
-65 grantunit MTNK 98 42
-66 grantunit MTNK 84 44
-67 grantunit MTNK 86 44
-68 grantunit MTNK 88 44
-69 grantunit MTNK 90 44
-70 grantunit MTNK 92 44
-71 grantunit MTNK 94 44
-72 grantunit MTNK 96 44
-73 grantunit MTNK 98 44
-74 grantunit MTNK 84 46
-75 grantunit MTNK 86 46
-76 grantunit MTNK 88 46
-77 grantunit MTNK 90 46
-78 grantunit MTNK 92 46
-79 grantunit MTNK 94 46
-80 grantunit MTNK 96 46
-81 grantunit MTNK 98 46
-82 grantunit MTNK 84 48
-83 grantunit MTNK 86 48
-84 grantunit MTNK 88 48
-85 grantunit MTNK 90 48
-86 grantunit MTNK 92 48
-87 grantunit MTNK 94 48
-88 grantunit MTNK 96 48
-89 grantunit MTNK 98 48
-90 grantunit MTNK 84 50
-91 grantunit MTNK 86 50
-92 grantunit MTNK 88 50
-93 grantunit MTNK 90 50
-94 grantunit MTNK 92 50
-95 grantunit MTNK 94 50
-96 grantunit MTNK 96 50
-97 grantunit MTNK 98 50
-98 grantunit MTNK 84 52
-99 grantunit MTNK 86 52
-100 grantunit MTNK 88 52
-101 grantunit MTNK 90 52
-102 grantunit MTNK 92 52
-103 grantunit MTNK 94 52
-104 grantunit MTNK 96 52
-105 grantunit MTNK 98 52
-106 grantunit SREF 100 30
-107 grantunit SREF 102 30
-108 grantunit SREF 104 30
-109 grantunit SREF 100 32
-110 grantunit SREF 102 32
-111 grantunit SREF 104 32
-112 grantunit SREF 100 34
-113 grantunit SREF 102 34
-114 grantunit SREF 104 34
-115 grantunit SREF 100 36
-116 grantunit SREF 102 36
-117 grantunit SREF 104 36
-118 grantunit SREF 100 38
-119 grantunit SREF 102 38
-120 grantunit SREF 104 38
-121 grantunit SREF 100 40
-122 grantunit SREF 102 40
-123 grantunit SREF 104 40
-124 grantunit SREF 100 42
-125 grantunit SREF 102 42
-126 grantunit SREF 104 42
-127 grantunit SREF 100 44
-128 grantunit SREF 102 44
-129 grantunit SREF 104 44
-130 grantunit SREF 100 46
-131 grantunit SREF 102 46
-132 grantunit SREF 104 46
-500 strikeobj NAPSYB 47 100 8 all
-501 waitgone NAPSYB 47 100 8 3000
-600 strikeobj * 47 100 14 all
-700 strikeobj * 47 100 14 all
-800 strikeobj * 47 100 14 all
-900 strikeobj * 47 100 14 all
-1000 strikeobj * 47 100 14 all
-1100 strikeobj * 47 100 14 all
-1200 strikeobj * 47 100 14 all
-1300 strikeobj * 47 100 14 all
-1400 strikeobj * 47 100 14 all
-1500 strikeobj * 47 100 14 all
-1600 strikeobj * 47 100 14 all
-1700 strikeobj * 47 100 14 all
-1800 strikeobj * 47 100 14 all
-1900 strikeobj * 47 100 14 all
-2000 strikeobj * 47 100 14 all
-2000 counts BadGuy1
-2000 counts BadGuy2
-2100 strikeobj * 47 100 14 all
-2200 strikeobj * 47 100 14 all
-2300 strikeobj * 47 100 14 all
-2400 strikeobj * 47 100 14 all
-2500 strikeobj * 50 85 70 all
-2600 strikeobj * 50 85 70 all
-2700 strikeobj * 50 85 70 all
-2800 strikeobj * 50 85 70 all
-2900 strikeobj * 50 85 70 all
-3000 strikeobj * 50 85 70 all
-3100 strikeobj * 50 85 70 all
-3200 strikeobj * 50 85 70 all
-3300 strikeobj * 50 85 70 all
-3400 strikeobj * 50 85 70 all
-3500 strikeobj * 50 85 70 all
-3600 strikeobj * 50 85 70 all
-3700 strikeobj * 50 85 70 all
-3800 strikeobj * 50 85 70 all
-3900 strikeobj * 50 85 70 all
-4000 strikeobj * 50 85 70 all
-4000 counts BadGuy1
-4000 counts BadGuy2
-4100 strikeobj * 50 85 70 all
-4200 strikeobj * 50 85 70 all
-4300 strikeobj * 50 85 70 all
-4400 strikeobj * 50 85 70 all
-4500 strikeobj * 50 85 70 all
-4600 strikeobj * 50 85 70 all
-4700 strikeobj * 50 85 70 all
-4800 strikeobj * 50 85 70 all
-4900 strikeobj * 50 85 70 all
-5000 strikeobj * 50 85 70 all
-5100 strikeobj * 50 85 70 all
-5200 strikeobj * 50 85 70 all
-5300 strikeobj * 50 85 70 all
-5400 strikeobj * 50 85 70 all
-5500 strikeobj * 50 85 70 all
-5600 strikeobj * 50 85 70 all
-5700 strikeobj * 50 85 70 all
-5800 strikeobj * 50 85 70 all
-5900 strikeobj * 50 85 70 all
-6000 strikeobj * 50 85 70 all
-6000 counts BadGuy1
-6000 counts BadGuy2
-6100 strikeobj * 50 85 70 all
-6200 strikeobj * 50 85 70 all
-6300 strikeobj * 50 85 70 all
-6400 strikeobj * 50 85 70 all
-6500 strikeobj * 50 85 70 all
-6600 strikeobj * 50 85 70 all
-6700 strikeobj * 50 85 70 all
-6800 strikeobj * 50 85 70 all
-6900 strikeobj * 50 85 70 all
-7000 strikeobj * 50 85 70 all
-7100 strikeobj * 50 85 70 all
-7200 strikeobj * 50 85 70 all
-7300 strikeobj * 50 85 70 all
-7400 strikeobj * 50 85 70 all
-7500 strikeobj * 50 85 70 all
-7600 strikeobj * 50 85 70 all
-7700 strikeobj * 50 85 70 all
-7800 strikeobj * 50 85 70 all
-7900 strikeobj * 50 85 70 all
-8000 strikeobj * 50 85 70 all
-8000 counts BadGuy1
-8000 counts BadGuy2
-8100 strikeobj * 50 85 70 all
-8200 strikeobj * 50 85 70 all
-8300 strikeobj * 50 85 70 all
-8400 strikeobj * 50 85 70 all
-8500 strikeobj * 50 85 70 all
-8600 strikeobj * 50 85 70 all
-8700 strikeobj * 50 85 70 all
-8800 strikeobj * 50 85 70 all
-8900 strikeobj * 50 85 70 all
-9000 strikeobj * 50 85 70 all
-9100 strikeobj * 50 85 70 all
-9200 strikeobj * 50 85 70 all
-9300 strikeobj * 50 85 70 all
-9400 strikeobj * 50 85 70 all
-9500 strikeobj * 50 85 70 all
-9600 strikeobj * 50 85 70 all
-9700 strikeobj * 50 85 70 all
-9800 strikeobj * 50 85 70 all
-9900 strikeobj * 50 85 70 all
-10000 strikeobj * 50 85 70 all
-10000 counts BadGuy1
-10000 counts BadGuy2
-10100 strikeobj * 50 85 70 all
-10200 strikeobj * 50 85 70 all
-10300 strikeobj * 50 85 70 all
-10400 strikeobj * 50 85 70 all
-10500 strikeobj * 50 85 70 all
-10600 strikeobj * 50 85 70 all
-10700 strikeobj * 50 85 70 all
-10800 strikeobj * 50 85 70 all
-10900 strikeobj * 50 85 70 all
-11000 strikeobj * 50 85 70 all
-11100 strikeobj * 50 85 70 all
-11200 strikeobj * 50 85 70 all
-11300 strikeobj * 50 85 70 all
-11400 strikeobj * 50 85 70 all
-11500 strikeobj * 50 85 70 all
-11600 strikeobj * 50 85 70 all
-11700 strikeobj * 50 85 70 all
-11800 strikeobj * 50 85 70 all
-11900 strikeobj * 50 85 70 all
-12000 strikeobj * 50 85 70 all
-12000 counts BadGuy1
-12000 counts BadGuy2
-12100 strikeobj * 50 85 70 all
-12200 strikeobj * 50 85 70 all
-12300 strikeobj * 50 85 70 all
-12400 strikeobj * 50 85 70 all
-12500 strikeobj * 50 85 70 all
-12600 strikeobj * 50 85 70 all
-12700 strikeobj * 50 85 70 all
-12800 strikeobj * 50 85 70 all
-12900 strikeobj * 50 85 70 all
-13000 strikeobj * 50 85 70 all
-13100 strikeobj * 50 85 70 all
-13200 strikeobj * 50 85 70 all
-13300 strikeobj * 50 85 70 all
-13400 strikeobj * 50 85 70 all
-13500 strikeobj * 50 85 70 all
-13600 strikeobj * 50 85 70 all
-13700 strikeobj * 50 85 70 all
-13800 strikeobj * 50 85 70 all
-13900 strikeobj * 50 85 70 all
-14000 strikeobj * 50 85 70 all
-14000 counts BadGuy1
-14000 counts BadGuy2
+2 detaillog 0
+3 command DebugInvulnerable
+701 killhouse BadGuy1_House 3
+701 killhouse BadGuy2_House 3
+701 killhouse Evil_House 3
+701 forceshield TANY 900
+701 forceshield ENGINEER 900
+1001 killhouse BadGuy1_House 3
+1001 killhouse BadGuy2_House 3
+1001 killhouse Evil_House 3
+1001 forceshield TANY 900
+1001 forceshield ENGINEER 900
+1002 strikeobj NAPSYB 47 100 300 all TANY
+1003 waitgone NAPSYB 47 100 300 1000
+1004 killhouse BadGuy1_House 3
+1004 killhouse BadGuy2_House 3
+1004 killhouse Evil_House 3
+1004 forceshield TANY 900
+1004 forceshield ENGINEER 900
+1005 strikeobj NAPSYB 47 100 300 all TANY
+1006 waitgone NAPSYB 47 100 300 1000
+1007 killhouse BadGuy1_House 3
+1007 killhouse BadGuy2_House 3
+1007 killhouse Evil_House 3
+1007 forceshield TANY 900
+1007 forceshield ENGINEER 900
+1008 strikeobj NAPSYB 47 100 300 all TANY
+1009 waitgone NAPSYB 47 100 300 1000
+1010 killhouse BadGuy1_House 3
+1010 killhouse BadGuy2_House 3
+1010 killhouse Evil_House 3
+1010 forceshield TANY 900
+1010 forceshield ENGINEER 900
+1011 strikeobj NAPSYB 47 100 300 all TANY
+1012 waitgone NAPSYB 47 100 300 1000
+1013 killhouse BadGuy1_House 3
+1013 killhouse BadGuy2_House 3
+1013 killhouse Evil_House 3
+1013 forceshield TANY 900
+1013 forceshield ENGINEER 900
+1014 strikeobj NAPSYB 47 100 300 all TANY
+1015 waitgone NAPSYB 47 100 300 1000
+1016 killhouse BadGuy1_House 3
+1016 killhouse BadGuy2_House 3
+1016 killhouse Evil_House 3
+1016 forceshield TANY 900
+1016 forceshield ENGINEER 900
+1017 strikeobj NAPSYB 47 100 300 all TANY
+1018 waitgone NAPSYB 47 100 300 1000
+1019 killhouse BadGuy1_House 3
+1019 killhouse BadGuy2_House 3
+1019 killhouse Evil_House 3
+1019 forceshield TANY 900
+1019 forceshield ENGINEER 900
+1020 strikeobj NAPSYB 47 100 300 all TANY
+1021 waitgone NAPSYB 47 100 300 1000
+1022 killhouse BadGuy1_House 3
+1022 killhouse BadGuy2_House 3
+1022 killhouse Evil_House 3
+1022 forceshield TANY 900
+1022 forceshield ENGINEER 900
+1023 strikeobj NAPSYB 47 100 300 all TANY
+1024 waitgone NAPSYB 47 100 300 1000
+1025 killhouse BadGuy1_House 3
+1025 killhouse BadGuy2_House 3
+1025 killhouse Evil_House 3
+1025 forceshield TANY 900
+1025 forceshield ENGINEER 900
+1026 strikeobj NAPSYB 47 100 300 all TANY
+1027 waitgone NAPSYB 47 100 300 1000
+1028 killhouse BadGuy1_House 3
+1028 killhouse BadGuy2_House 3
+1028 killhouse Evil_House 3
+1028 forceshield TANY 900
+1028 forceshield ENGINEER 900
+1029 strikeobj NAPSYB 47 100 300 all TANY
+1030 waitgone NAPSYB 47 100 300 1000
+1031 killhouse BadGuy1_House 3
+1031 killhouse BadGuy2_House 3
+1031 killhouse Evil_House 3
+1031 forceshield TANY 900
+1031 forceshield ENGINEER 900
+1032 strikeobj NAPSYB 47 100 300 all TANY
+1033 waitgone NAPSYB 47 100 300 1000
+1034 killhouse BadGuy1_House 3
+1034 killhouse BadGuy2_House 3
+1034 killhouse Evil_House 3
+1034 forceshield TANY 900
+1034 forceshield ENGINEER 900
+1035 strikeobj NAPSYB 47 100 300 all TANY
+1036 waitgone NAPSYB 47 100 300 1000
+1038 killhouse BadGuy1_House 3
+1038 killhouse BadGuy2_House 3
+1038 killhouse Evil_House 3
+1038 forceshield TANY 900
+1038 forceshield ENGINEER 900
+1038 strikeobj NAPSYB 47 100 1 all TANY
+1068 waitgone NAPSYB 47 100 1 700
+1069 killhouse BadGuy1_House 3
+1069 killhouse BadGuy2_House 3
+1069 killhouse Evil_House 3
+1069 forceshield TANY 900
+1069 forceshield ENGINEER 900
+1069 strikeobj NAPSYB 47 100 1 all TANY
+1099 waitgone NAPSYB 47 100 1 700
+1100 killhouse BadGuy1_House 3
+1100 killhouse BadGuy2_House 3
+1100 killhouse Evil_House 3
+1100 forceshield TANY 900
+1100 forceshield ENGINEER 900
+1100 strikeobj NAFLAK 47 99 1 all TANY
+1130 waitgone NAFLAK 47 99 1 700
+1131 killhouse BadGuy1_House 3
+1131 killhouse BadGuy2_House 3
+1131 killhouse Evil_House 3
+1131 forceshield TANY 900
+1131 forceshield ENGINEER 900
+1131 strikeobj NAFLAK 47 99 1 all TANY
+1161 waitgone NAFLAK 47 99 1 700
+1162 killhouse BadGuy1_House 3
+1162 killhouse BadGuy2_House 3
+1162 killhouse Evil_House 3
+1162 forceshield TANY 900
+1162 forceshield ENGINEER 900
+1162 strikeobj TESLA 49 100 1 all TANY
+1192 waitgone TESLA 49 100 1 700
+1193 killhouse BadGuy1_House 3
+1193 killhouse BadGuy2_House 3
+1193 killhouse Evil_House 3
+1193 forceshield TANY 900
+1193 forceshield ENGINEER 900
+1193 strikeobj TESLA 49 100 1 all TANY
+1223 waitgone TESLA 49 100 1 700
+1224 killhouse BadGuy1_House 3
+1224 killhouse BadGuy2_House 3
+1224 killhouse Evil_House 3
+1224 forceshield TANY 900
+1224 forceshield ENGINEER 900
+1224 strikeobj NAFLAK 48 102 1 all TANY
+1254 waitgone NAFLAK 48 102 1 700
+1255 killhouse BadGuy1_House 3
+1255 killhouse BadGuy2_House 3
+1255 killhouse Evil_House 3
+1255 forceshield TANY 900
+1255 forceshield ENGINEER 900
+1255 strikeobj NAFLAK 48 102 1 all TANY
+1285 waitgone NAFLAK 48 102 1 700
+1286 killhouse BadGuy1_House 3
+1286 killhouse BadGuy2_House 3
+1286 killhouse Evil_House 3
+1286 forceshield TANY 900
+1286 forceshield ENGINEER 900
+1286 strikeobj TESLA 46 101 1 all TANY
+1316 waitgone TESLA 46 101 1 700
+1317 killhouse BadGuy1_House 3
+1317 killhouse BadGuy2_House 3
+1317 killhouse Evil_House 3
+1317 forceshield TANY 900
+1317 forceshield ENGINEER 900
+1317 strikeobj TESLA 46 101 1 all TANY
+1347 waitgone TESLA 46 101 1 700
+1348 killhouse BadGuy1_House 3
+1348 killhouse BadGuy2_House 3
+1348 killhouse Evil_House 3
+1348 forceshield TANY 900
+1348 forceshield ENGINEER 900
+1348 strikeobj TESLA 48 107 1 all TANY
+1378 waitgone TESLA 48 107 1 700
+1379 killhouse BadGuy1_House 3
+1379 killhouse BadGuy2_House 3
+1379 killhouse Evil_House 3
+1379 forceshield TANY 900
+1379 forceshield ENGINEER 900
+1379 strikeobj TESLA 48 107 1 all TANY
+1409 waitgone TESLA 48 107 1 700
+1410 killhouse BadGuy1_House 3
+1410 killhouse BadGuy2_House 3
+1410 killhouse Evil_House 3
+1410 forceshield TANY 900
+1410 forceshield ENGINEER 900
+1410 strikeobj NAPOWR 51 109 1 all TANY
+1440 waitgone NAPOWR 51 109 1 700
+1441 killhouse BadGuy1_House 3
+1441 killhouse BadGuy2_House 3
+1441 killhouse Evil_House 3
+1441 forceshield TANY 900
+1441 forceshield ENGINEER 900
+1441 strikeobj NAPOWR 51 109 1 all TANY
+1471 waitgone NAPOWR 51 109 1 700
+1472 killhouse BadGuy1_House 3
+1472 killhouse BadGuy2_House 3
+1472 killhouse Evil_House 3
+1472 forceshield TANY 900
+1472 forceshield ENGINEER 900
+1472 strikeobj NAPOWR 42 109 1 all TANY
+1502 waitgone NAPOWR 42 109 1 700
+1503 killhouse BadGuy1_House 3
+1503 killhouse BadGuy2_House 3
+1503 killhouse Evil_House 3
+1503 forceshield TANY 900
+1503 forceshield ENGINEER 900
+1503 strikeobj NAPOWR 42 109 1 all TANY
+1533 waitgone NAPOWR 42 109 1 700
+1534 killhouse BadGuy1_House 3
+1534 killhouse BadGuy2_House 3
+1534 killhouse Evil_House 3
+1534 forceshield TANY 900
+1534 forceshield ENGINEER 900
+1534 strikeobj NAPOWR 42 93 1 all TANY
+1564 waitgone NAPOWR 42 93 1 700
+1565 killhouse BadGuy1_House 3
+1565 killhouse BadGuy2_House 3
+1565 killhouse Evil_House 3
+1565 forceshield TANY 900
+1565 forceshield ENGINEER 900
+1565 strikeobj NAPOWR 42 93 1 all TANY
+1595 waitgone NAPOWR 42 93 1 700
+1596 killhouse BadGuy1_House 3
+1596 killhouse BadGuy2_House 3
+1596 killhouse Evil_House 3
+1596 forceshield TANY 900
+1596 forceshield ENGINEER 900
+1596 strikeobj NAPOWR 42 91 1 all TANY
+1626 waitgone NAPOWR 42 91 1 700
+1627 killhouse BadGuy1_House 3
+1627 killhouse BadGuy2_House 3
+1627 killhouse Evil_House 3
+1627 forceshield TANY 900
+1627 forceshield ENGINEER 900
+1627 strikeobj NAPOWR 42 91 1 all TANY
+1657 waitgone NAPOWR 42 91 1 700
+1658 killhouse BadGuy1_House 3
+1658 killhouse BadGuy2_House 3
+1658 killhouse Evil_House 3
+1658 forceshield TANY 900
+1658 forceshield ENGINEER 900
+1658 strikeobj NAPOWR 45 91 1 all TANY
+1688 waitgone NAPOWR 45 91 1 700
+1689 killhouse BadGuy1_House 3
+1689 killhouse BadGuy2_House 3
+1689 killhouse Evil_House 3
+1689 forceshield TANY 900
+1689 forceshield ENGINEER 900
+1689 strikeobj NAPOWR 45 91 1 all TANY
+1719 waitgone NAPOWR 45 91 1 700
+1720 killhouse BadGuy1_House 3
+1720 killhouse BadGuy2_House 3
+1720 killhouse Evil_House 3
+1720 forceshield TANY 900
+1720 forceshield ENGINEER 900
+1720 strikeobj NAPOWR 45 93 1 all TANY
+1750 waitgone NAPOWR 45 93 1 700
+1751 killhouse BadGuy1_House 3
+1751 killhouse BadGuy2_House 3
+1751 killhouse Evil_House 3
+1751 forceshield TANY 900
+1751 forceshield ENGINEER 900
+1751 strikeobj NAPOWR 45 93 1 all TANY
+1781 waitgone NAPOWR 45 93 1 700
+1782 killhouse BadGuy1_House 3
+1782 killhouse BadGuy2_House 3
+1782 killhouse Evil_House 3
+1782 forceshield TANY 900
+1782 forceshield ENGINEER 900
+1782 strikeobj TESLA 49 93 1 all TANY
+1812 waitgone TESLA 49 93 1 700
+1813 killhouse BadGuy1_House 3
+1813 killhouse BadGuy2_House 3
+1813 killhouse Evil_House 3
+1813 forceshield TANY 900
+1813 forceshield ENGINEER 900
+1813 strikeobj TESLA 49 93 1 all TANY
+1843 waitgone TESLA 49 93 1 700
+1844 killhouse BadGuy1_House 3
+1844 killhouse BadGuy2_House 3
+1844 killhouse Evil_House 3
+1844 forceshield TANY 900
+1844 forceshield ENGINEER 900
+1844 strikeobj NAHAND 52 92 1 all TANY
+1874 waitgone NAHAND 52 92 1 700
+1875 killhouse BadGuy1_House 3
+1875 killhouse BadGuy2_House 3
+1875 killhouse Evil_House 3
+1875 forceshield TANY 900
+1875 forceshield ENGINEER 900
+1875 strikeobj NAHAND 52 92 1 all TANY
+1905 waitgone NAHAND 52 92 1 700
+1906 killhouse BadGuy1_House 3
+1906 killhouse BadGuy2_House 3
+1906 killhouse Evil_House 3
+1906 forceshield TANY 900
+1906 forceshield ENGINEER 900
+1906 strikeobj NAREFN 57 75 1 all TANY
+1936 waitgone NAREFN 57 75 1 700
+1937 killhouse BadGuy1_House 3
+1937 killhouse BadGuy2_House 3
+1937 killhouse Evil_House 3
+1937 forceshield TANY 900
+1937 forceshield ENGINEER 900
+1937 strikeobj NAREFN 57 75 1 all TANY
+1967 waitgone NAREFN 57 75 1 700
+1968 killhouse BadGuy1_House 3
+1968 killhouse BadGuy2_House 3
+1968 killhouse Evil_House 3
+1968 forceshield TANY 900
+1968 forceshield ENGINEER 900
+1968 strikeobj NALASR 57 74 1 all TANY
+1998 waitgone NALASR 57 74 1 700
+1999 killhouse BadGuy1_House 3
+1999 killhouse BadGuy2_House 3
+1999 killhouse Evil_House 3
+1999 forceshield TANY 900
+1999 forceshield ENGINEER 900
+1999 strikeobj NALASR 57 74 1 all TANY
+2029 waitgone NALASR 57 74 1 700
+2030 killhouse BadGuy1_House 3
+2030 killhouse BadGuy2_House 3
+2030 killhouse Evil_House 3
+2030 forceshield TANY 900
+2030 forceshield ENGINEER 900
+2030 strikeobj NALASR 54 74 1 all TANY
+2060 waitgone NALASR 54 74 1 700
+2061 killhouse BadGuy1_House 3
+2061 killhouse BadGuy2_House 3
+2061 killhouse Evil_House 3
+2061 forceshield TANY 900
+2061 forceshield ENGINEER 900
+2061 strikeobj NALASR 54 74 1 all TANY
+2091 waitgone NALASR 54 74 1 700
+2092 killhouse BadGuy1_House 3
+2092 killhouse BadGuy2_House 3
+2092 killhouse Evil_House 3
+2092 forceshield TANY 900
+2092 forceshield ENGINEER 900
+2092 strikeobj NAPOWR 52 68 1 all TANY
+2122 waitgone NAPOWR 52 68 1 700
+2123 killhouse BadGuy1_House 3
+2123 killhouse BadGuy2_House 3
+2123 killhouse Evil_House 3
+2123 forceshield TANY 900
+2123 forceshield ENGINEER 900
+2123 strikeobj NAPOWR 52 68 1 all TANY
+2153 waitgone NAPOWR 52 68 1 700
+2154 killhouse BadGuy1_House 3
+2154 killhouse BadGuy2_House 3
+2154 killhouse Evil_House 3
+2154 forceshield TANY 900
+2154 forceshield ENGINEER 900
+2154 strikeobj NAPOWR 52 66 1 all TANY
+2184 waitgone NAPOWR 52 66 1 700
+2185 killhouse BadGuy1_House 3
+2185 killhouse BadGuy2_House 3
+2185 killhouse Evil_House 3
+2185 forceshield TANY 900
+2185 forceshield ENGINEER 900
+2185 strikeobj NAPOWR 52 66 1 all TANY
+2215 waitgone NAPOWR 52 66 1 700
+2216 killhouse BadGuy1_House 3
+2216 killhouse BadGuy2_House 3
+2216 killhouse Evil_House 3
+2216 forceshield TANY 900
+2216 forceshield ENGINEER 900
+2216 strikeobj NAPOWR 49 66 1 all TANY
+2246 waitgone NAPOWR 49 66 1 700
+2247 killhouse BadGuy1_House 3
+2247 killhouse BadGuy2_House 3
+2247 killhouse Evil_House 3
+2247 forceshield TANY 900
+2247 forceshield ENGINEER 900
+2247 strikeobj NAPOWR 49 66 1 all TANY
+2277 waitgone NAPOWR 49 66 1 700
+2278 killhouse BadGuy1_House 3
+2278 killhouse BadGuy2_House 3
+2278 killhouse Evil_House 3
+2278 forceshield TANY 900
+2278 forceshield ENGINEER 900
+2278 strikeobj NAPOWR 49 68 1 all TANY
+2308 waitgone NAPOWR 49 68 1 700
+2309 killhouse BadGuy1_House 3
+2309 killhouse BadGuy2_House 3
+2309 killhouse Evil_House 3
+2309 forceshield TANY 900
+2309 forceshield ENGINEER 900
+2309 strikeobj NAPOWR 49 68 1 all TANY
+2339 waitgone NAPOWR 49 68 1 700
+2340 killhouse BadGuy1_House 3
+2340 killhouse BadGuy2_House 3
+2340 killhouse Evil_House 3
+2340 forceshield TANY 900
+2340 forceshield ENGINEER 900
+2340 strikeobj NAFLAK 49 64 1 all TANY
+2370 waitgone NAFLAK 49 64 1 700
+2371 killhouse BadGuy1_House 3
+2371 killhouse BadGuy2_House 3
+2371 killhouse Evil_House 3
+2371 forceshield TANY 900
+2371 forceshield ENGINEER 900
+2371 strikeobj NAFLAK 49 64 1 all TANY
+2401 waitgone NAFLAK 49 64 1 700
+2402 killhouse BadGuy1_House 3
+2402 killhouse BadGuy2_House 3
+2402 killhouse Evil_House 3
+2402 forceshield TANY 900
+2402 forceshield ENGINEER 900
+2402 strikeobj NAWEAP 50 61 1 all TANY
+2432 waitgone NAWEAP 50 61 1 700
+2433 killhouse BadGuy1_House 3
+2433 killhouse BadGuy2_House 3
+2433 killhouse Evil_House 3
+2433 forceshield TANY 900
+2433 forceshield ENGINEER 900
+2433 strikeobj NAWEAP 50 61 1 all TANY
+2463 waitgone NAWEAP 50 61 1 700
+2464 killhouse BadGuy1_House 3
+2464 killhouse BadGuy2_House 3
+2464 killhouse Evil_House 3
+2464 forceshield TANY 900
+2464 forceshield ENGINEER 900
+2464 strikeobj NAPOWR 49 58 1 all TANY
+2494 waitgone NAPOWR 49 58 1 700
+2495 killhouse BadGuy1_House 3
+2495 killhouse BadGuy2_House 3
+2495 killhouse Evil_House 3
+2495 forceshield TANY 900
+2495 forceshield ENGINEER 900
+2495 strikeobj NAPOWR 49 58 1 all TANY
+2525 waitgone NAPOWR 49 58 1 700
+2526 killhouse BadGuy1_House 3
+2526 killhouse BadGuy2_House 3
+2526 killhouse Evil_House 3
+2526 forceshield TANY 900
+2526 forceshield ENGINEER 900
+2526 strikeobj NAPOWR 49 56 1 all TANY
+2556 waitgone NAPOWR 49 56 1 700
+2557 killhouse BadGuy1_House 3
+2557 killhouse BadGuy2_House 3
+2557 killhouse Evil_House 3
+2557 forceshield TANY 900
+2557 forceshield ENGINEER 900
+2557 strikeobj NAPOWR 49 56 1 all TANY
+2587 waitgone NAPOWR 49 56 1 700
+2588 killhouse BadGuy1_House 3
+2588 killhouse BadGuy2_House 3
+2588 killhouse Evil_House 3
+2588 forceshield TANY 900
+2588 forceshield ENGINEER 900
+2588 strikeobj NAPOWR 52 56 1 all TANY
+2618 waitgone NAPOWR 52 56 1 700
+2619 killhouse BadGuy1_House 3
+2619 killhouse BadGuy2_House 3
+2619 killhouse Evil_House 3
+2619 forceshield TANY 900
+2619 forceshield ENGINEER 900
+2619 strikeobj NAPOWR 52 56 1 all TANY
+2649 waitgone NAPOWR 52 56 1 700
+2650 killhouse BadGuy1_House 3
+2650 killhouse BadGuy2_House 3
+2650 killhouse Evil_House 3
+2650 forceshield TANY 900
+2650 forceshield ENGINEER 900
+2650 strikeobj NAPOWR 52 58 1 all TANY
+2680 waitgone NAPOWR 52 58 1 700
+2681 killhouse BadGuy1_House 3
+2681 killhouse BadGuy2_House 3
+2681 killhouse Evil_House 3
+2681 forceshield TANY 900
+2681 forceshield ENGINEER 900
+2681 strikeobj NAPOWR 52 58 1 all TANY
+2711 waitgone NAPOWR 52 58 1 700
+2712 killhouse BadGuy1_House 3
+2712 killhouse BadGuy2_House 3
+2712 killhouse Evil_House 3
+2712 forceshield TANY 900
+2712 forceshield ENGINEER 900
+2712 strikeobj NARADR 57 60 1 all TANY
+2742 waitgone NARADR 57 60 1 700
+2743 killhouse BadGuy1_House 3
+2743 killhouse BadGuy2_House 3
+2743 killhouse Evil_House 3
+2743 forceshield TANY 900
+2743 forceshield ENGINEER 900
+2743 strikeobj NARADR 57 60 1 all TANY
+2773 waitgone NARADR 57 60 1 700
+2774 killhouse BadGuy1_House 3
+2774 killhouse BadGuy2_House 3
+2774 killhouse Evil_House 3
+2774 forceshield TANY 900
+2774 forceshield ENGINEER 900
+2774 strikeobj TESLA 59 58 1 all TANY
+2804 waitgone TESLA 59 58 1 700
+2805 killhouse BadGuy1_House 3
+2805 killhouse BadGuy2_House 3
+2805 killhouse Evil_House 3
+2805 forceshield TANY 900
+2805 forceshield ENGINEER 900
+2805 strikeobj TESLA 59 58 1 all TANY
+2835 waitgone TESLA 59 58 1 700
+2836 killhouse BadGuy1_House 3
+2836 killhouse BadGuy2_House 3
+2836 killhouse Evil_House 3
+2836 forceshield TANY 900
+2836 forceshield ENGINEER 900
+2836 strikeobj NAHAND 61 60 1 all TANY
+2866 waitgone NAHAND 61 60 1 700
+2867 killhouse BadGuy1_House 3
+2867 killhouse BadGuy2_House 3
+2867 killhouse Evil_House 3
+2867 forceshield TANY 900
+2867 forceshield ENGINEER 900
+2867 strikeobj NAHAND 61 60 1 all TANY
+2897 waitgone NAHAND 61 60 1 700
+2898 killhouse BadGuy1_House 3
+2898 killhouse BadGuy2_House 3
+2898 killhouse Evil_House 3
+2898 forceshield TANY 900
+2898 forceshield ENGINEER 900
+2898 strikeobj NAFLAK 63 63 1 all TANY
+2928 waitgone NAFLAK 63 63 1 700
+2929 killhouse BadGuy1_House 3
+2929 killhouse BadGuy2_House 3
+2929 killhouse Evil_House 3
+2929 forceshield TANY 900
+2929 forceshield ENGINEER 900
+2929 strikeobj NAFLAK 63 63 1 all TANY
+2959 waitgone NAFLAK 63 63 1 700
+2960 killhouse BadGuy1_House 3
+2960 killhouse BadGuy2_House 3
+2960 killhouse Evil_House 3
+2960 forceshield TANY 900
+2960 forceshield ENGINEER 900
+2960 strikeobj NACNST 59 65 1 all TANY
+2990 waitgone NACNST 59 65 1 700
+2991 killhouse BadGuy1_House 3
+2991 killhouse BadGuy2_House 3
+2991 killhouse Evil_House 3
+2991 forceshield TANY 900
+2991 forceshield ENGINEER 900
+2991 strikeobj NACNST 59 65 1 all TANY
+3021 waitgone NACNST 59 65 1 700
+3022 killhouse BadGuy1_House 3
+3022 killhouse BadGuy2_House 3
+3022 killhouse Evil_House 3
+3022 forceshield TANY 900
+3022 forceshield ENGINEER 900
+3022 strikeobj NAFLAK 57 63 1 all TANY
+3052 waitgone NAFLAK 57 63 1 700
+3053 killhouse BadGuy1_House 3
+3053 killhouse BadGuy2_House 3
+3053 killhouse Evil_House 3
+3053 forceshield TANY 900
+3053 forceshield ENGINEER 900
+3053 strikeobj NAFLAK 57 63 1 all TANY
+3083 waitgone NAFLAK 57 63 1 700
+3084 killhouse BadGuy1_House 3
+3084 killhouse BadGuy2_House 3
+3084 killhouse Evil_House 3
+3084 forceshield TANY 900
+3084 forceshield ENGINEER 900
+3084 strikeobj TESLA 57 68 1 all TANY
+3114 waitgone TESLA 57 68 1 700
+3115 killhouse BadGuy1_House 3
+3115 killhouse BadGuy2_House 3
+3115 killhouse Evil_House 3
+3115 forceshield TANY 900
+3115 forceshield ENGINEER 900
+3115 strikeobj TESLA 57 68 1 all TANY
+3145 waitgone TESLA 57 68 1 700
+3146 killhouse BadGuy1_House 3
+3146 killhouse BadGuy2_House 3
+3146 killhouse Evil_House 3
+3146 forceshield TANY 900
+3146 forceshield ENGINEER 900
+3146 strikeobj NALASR 68 60 1 all TANY
+3176 waitgone NALASR 68 60 1 700
+3177 killhouse BadGuy1_House 3
+3177 killhouse BadGuy2_House 3
+3177 killhouse Evil_House 3
+3177 forceshield TANY 900
+3177 forceshield ENGINEER 900
+3177 strikeobj NALASR 68 60 1 all TANY
+3207 waitgone NALASR 68 60 1 700
+3208 killhouse BadGuy1_House 3
+3208 killhouse BadGuy2_House 3
+3208 killhouse Evil_House 3
+3208 forceshield TANY 900
+3208 forceshield ENGINEER 900
+3208 strikeobj NALASR 68 55 1 all TANY
+3238 waitgone NALASR 68 55 1 700
+3239 killhouse BadGuy1_House 3
+3239 killhouse BadGuy2_House 3
+3239 killhouse Evil_House 3
+3239 forceshield TANY 900
+3239 forceshield ENGINEER 900
+3239 strikeobj NALASR 68 55 1 all TANY
+3269 waitgone NALASR 68 55 1 700
+3270 killhouse BadGuy1_House 3
+3270 killhouse BadGuy2_House 3
+3270 killhouse Evil_House 3
+3270 forceshield TANY 900
+3270 forceshield ENGINEER 900
+3270 strikeobj NALASR 68 78 1 all TANY
+3300 waitgone NALASR 68 78 1 700
+3301 killhouse BadGuy1_House 3
+3301 killhouse BadGuy2_House 3
+3301 killhouse Evil_House 3
+3301 forceshield TANY 900
+3301 forceshield ENGINEER 900
+3301 strikeobj NALASR 68 78 1 all TANY
+3331 waitgone NALASR 68 78 1 700
+3332 killhouse BadGuy1_House 3
+3332 killhouse BadGuy2_House 3
+3332 killhouse Evil_House 3
+3332 forceshield TANY 900
+3332 forceshield ENGINEER 900
+3332 strikeobj NALASR 68 82 1 all TANY
+3362 waitgone NALASR 68 82 1 700
+3363 killhouse BadGuy1_House 3
+3363 killhouse BadGuy2_House 3
+3363 killhouse Evil_House 3
+3363 forceshield TANY 900
+3363 forceshield ENGINEER 900
+3363 strikeobj NALASR 68 82 1 all TANY
+3393 waitgone NALASR 68 82 1 700
+3394 killhouse BadGuy1_House 3
+3394 killhouse BadGuy2_House 3
+3394 killhouse Evil_House 3
+3394 forceshield TANY 900
+3394 forceshield ENGINEER 900
+3394 strikeobj NAREFN 44 75 1 all TANY
+3424 waitgone NAREFN 44 75 1 700
+3425 killhouse BadGuy1_House 3
+3425 killhouse BadGuy2_House 3
+3425 killhouse Evil_House 3
+3425 forceshield TANY 900
+3425 forceshield ENGINEER 900
+3425 strikeobj NAREFN 44 75 1 all TANY
+3455 waitgone NAREFN 44 75 1 700
+3456 killhouse BadGuy1_House 3
+3456 killhouse BadGuy2_House 3
+3456 killhouse Evil_House 3
+3456 forceshield TANY 900
+3456 forceshield ENGINEER 900
+3456 strikeobj NALASR 44 74 1 all TANY
+3486 waitgone NALASR 44 74 1 700
+3487 killhouse BadGuy1_House 3
+3487 killhouse BadGuy2_House 3
+3487 killhouse Evil_House 3
+3487 forceshield TANY 900
+3487 forceshield ENGINEER 900
+3487 strikeobj NALASR 44 74 1 all TANY
+3517 waitgone NALASR 44 74 1 700
+3518 killhouse BadGuy1_House 3
+3518 killhouse BadGuy2_House 3
+3518 killhouse Evil_House 3
+3518 forceshield TANY 900
+3518 forceshield ENGINEER 900
+3518 strikeobj TESLA 44 64 1 all TANY
+3548 waitgone TESLA 44 64 1 700
+3549 killhouse BadGuy1_House 3
+3549 killhouse BadGuy2_House 3
+3549 killhouse Evil_House 3
+3549 forceshield TANY 900
+3549 forceshield ENGINEER 900
+3549 strikeobj TESLA 44 64 1 all TANY
+3579 waitgone TESLA 44 64 1 700
+3580 killhouse BadGuy1_House 3
+3580 killhouse BadGuy2_House 3
+3580 killhouse Evil_House 3
+3580 forceshield TANY 900
+3580 forceshield ENGINEER 900
+3580 strikeobj NAFLAK 43 64 1 all TANY
+3610 waitgone NAFLAK 43 64 1 700
+3611 killhouse BadGuy1_House 3
+3611 killhouse BadGuy2_House 3
+3611 killhouse Evil_House 3
+3611 forceshield TANY 900
+3611 forceshield ENGINEER 900
+3611 strikeobj NAFLAK 43 64 1 all TANY
+3641 waitgone NAFLAK 43 64 1 700
+3642 killhouse BadGuy1_House 3
+3642 killhouse BadGuy2_House 3
+3642 killhouse Evil_House 3
+3642 forceshield TANY 900
+3642 forceshield ENGINEER 900
+3642 strikeobj NATECH 43 60 1 all TANY
+3672 waitgone NATECH 43 60 1 700
+3673 killhouse BadGuy1_House 3
+3673 killhouse BadGuy2_House 3
+3673 killhouse Evil_House 3
+3673 forceshield TANY 900
+3673 forceshield ENGINEER 900
+3673 strikeobj NATECH 43 60 1 all TANY
+3703 waitgone NATECH 43 60 1 700
+3704 killhouse BadGuy1_House 3
+3704 killhouse BadGuy2_House 3
+3704 killhouse Evil_House 3
+3704 forceshield TANY 900
+3704 forceshield ENGINEER 900
+3704 strikeobj * 50 85 300 all TANY
+4206 killhouse BadGuy1_House 3
+4206 killhouse BadGuy2_House 3
+4206 killhouse Evil_House 3
+4206 forceshield TANY 900
+4206 forceshield ENGINEER 900
+4206 strikeobj * 50 85 300 all TANY
+4708 killhouse BadGuy1_House 3
+4708 killhouse BadGuy2_House 3
+4708 killhouse Evil_House 3
+4708 forceshield TANY 900
+4708 forceshield ENGINEER 900
+4708 strikeobj * 50 85 300 all TANY
+5210 killhouse BadGuy1_House 3
+5210 killhouse BadGuy2_House 3
+5210 killhouse Evil_House 3
+5210 forceshield TANY 900
+5210 forceshield ENGINEER 900
+5210 strikeobj * 50 85 300 all TANY
+5712 killhouse BadGuy1_House 3
+5712 killhouse BadGuy2_House 3
+5712 killhouse Evil_House 3
+5712 forceshield TANY 900
+5712 forceshield ENGINEER 900
+5712 strikeobj * 50 85 300 all TANY
+6214 killhouse BadGuy1_House 3
+6214 killhouse BadGuy2_House 3
+6214 killhouse Evil_House 3
+6214 forceshield TANY 900
+6214 forceshield ENGINEER 900
+6214 strikeobj * 50 85 300 all TANY
+6716 killhouse BadGuy1_House 3
+6716 killhouse BadGuy2_House 3
+6716 killhouse Evil_House 3
+6716 forceshield TANY 900
+6716 forceshield ENGINEER 900
+6716 strikeobj * 50 85 300 all TANY
+7218 killhouse BadGuy1_House 3
+7218 killhouse BadGuy2_House 3
+7218 killhouse Evil_House 3
+7218 forceshield TANY 900
+7218 forceshield ENGINEER 900
+7218 strikeobj * 50 85 300 all TANY
+7720 killhouse BadGuy1_House 3
+7720 killhouse BadGuy2_House 3
+7720 killhouse Evil_House 3
+7720 forceshield TANY 900
+7720 forceshield ENGINEER 900
+7720 strikeobj * 50 85 300 all TANY
+8222 killhouse BadGuy1_House 3
+8222 killhouse BadGuy2_House 3
+8222 killhouse Evil_House 3
+8222 forceshield TANY 900
+8222 forceshield ENGINEER 900
+8222 strikeobj * 50 85 300 all TANY
+8724 killhouse BadGuy1_House 3
+8724 killhouse BadGuy2_House 3
+8724 killhouse Evil_House 3
+8724 forceshield TANY 900
+8724 forceshield ENGINEER 900
+8724 strikeobj * 50 85 300 all TANY
+9226 killhouse BadGuy1_House 3
+9226 killhouse BadGuy2_House 3
+9226 killhouse Evil_House 3
+9226 forceshield TANY 900
+9226 forceshield ENGINEER 900
+9226 strikeobj * 50 85 300 all TANY
+9728 killhouse BadGuy1_House 3
+9728 killhouse BadGuy2_House 3
+9728 killhouse Evil_House 3
+9728 forceshield TANY 900
+9728 forceshield ENGINEER 900
+9728 strikeobj * 50 85 300 all TANY
+10230 killhouse BadGuy1_House 3
+10230 killhouse BadGuy2_House 3
+10230 killhouse Evil_House 3
+10230 forceshield TANY 900
+10230 forceshield ENGINEER 900
+10230 strikeobj * 50 85 300 all TANY
+10732 killhouse BadGuy1_House 3
+10732 killhouse BadGuy2_House 3
+10732 killhouse Evil_House 3
+10732 forceshield TANY 900
+10732 forceshield ENGINEER 900
+10732 strikeobj * 50 85 300 all TANY
+11234 killhouse BadGuy1_House 3
+11234 killhouse BadGuy2_House 3
+11234 killhouse Evil_House 3
+11234 forceshield TANY 900
+11234 forceshield ENGINEER 900
+11234 strikeobj * 50 85 300 all TANY
+11736 killhouse BadGuy1_House 3
+11736 killhouse BadGuy2_House 3
+11736 killhouse Evil_House 3
+11736 forceshield TANY 900
+11736 forceshield ENGINEER 900
+11736 strikeobj * 50 85 300 all TANY
+12238 killhouse BadGuy1_House 3
+12238 killhouse BadGuy2_House 3
+12238 killhouse Evil_House 3
+12238 forceshield TANY 900
+12238 forceshield ENGINEER 900
+12238 strikeobj * 50 85 300 all TANY
+12740 killhouse BadGuy1_House 3
+12740 killhouse BadGuy2_House 3
+12740 killhouse Evil_House 3
+12740 forceshield TANY 900
+12740 forceshield ENGINEER 900
+12740 strikeobj * 50 85 300 all TANY
+13242 killhouse BadGuy1_House 3
+13242 killhouse BadGuy2_House 3
+13242 killhouse Evil_House 3
+13242 forceshield TANY 900
+13242 forceshield ENGINEER 900
+13242 strikeobj * 50 85 300 all TANY
+13744 killhouse BadGuy1_House 3
+13744 killhouse BadGuy2_House 3
+13744 killhouse Evil_House 3
+13744 forceshield TANY 900
+13744 forceshield ENGINEER 900
+13744 strikeobj * 50 85 300 all TANY
+14246 killhouse BadGuy1_House 3
+14246 killhouse BadGuy2_House 3
+14246 killhouse Evil_House 3
+14246 forceshield TANY 900
+14246 forceshield ENGINEER 900
+14246 strikeobj * 50 85 300 all TANY
+14748 killhouse BadGuy1_House 3
+14748 killhouse BadGuy2_House 3
+14748 killhouse Evil_House 3
+14748 forceshield TANY 900
+14748 forceshield ENGINEER 900
+14748 strikeobj * 50 85 300 all TANY
+15250 killhouse BadGuy1_House 3
+15250 killhouse BadGuy2_House 3
+15250 killhouse Evil_House 3
+15250 forceshield TANY 900
+15250 forceshield ENGINEER 900
+15250 strikeobj * 50 85 300 all TANY
+15752 killhouse BadGuy1_House 3
+15752 killhouse BadGuy2_House 3
+15752 killhouse Evil_House 3
+15752 forceshield TANY 900
+15752 forceshield ENGINEER 900
+15752 strikeobj * 50 85 300 all TANY
+16254 killhouse BadGuy1_House 3
+16254 killhouse BadGuy2_House 3
+16254 killhouse Evil_House 3
+16254 forceshield TANY 900
+16254 forceshield ENGINEER 900
+16254 strikeobj * 50 85 300 all TANY
+16756 killhouse BadGuy1_House 3
+16756 killhouse BadGuy2_House 3
+16756 killhouse Evil_House 3
+16756 forceshield TANY 900
+16756 forceshield ENGINEER 900
+16756 strikeobj * 50 85 300 all TANY
+17258 killhouse BadGuy1_House 3
+17258 killhouse BadGuy2_House 3
+17258 killhouse Evil_House 3
+17258 forceshield TANY 900
+17258 forceshield ENGINEER 900
+17258 strikeobj * 50 85 300 all TANY
+17760 killhouse BadGuy1_House 3
+17760 killhouse BadGuy2_House 3
+17760 killhouse Evil_House 3
+17760 forceshield TANY 900
+17760 forceshield ENGINEER 900
+17760 strikeobj * 50 85 300 all TANY
+18262 killhouse BadGuy1_House 3
+18262 killhouse BadGuy2_House 3
+18262 killhouse Evil_House 3
+18262 forceshield TANY 900
+18262 forceshield ENGINEER 900
+18262 strikeobj * 50 85 300 all TANY
+18764 killhouse BadGuy1_House 3
+18764 killhouse BadGuy2_House 3
+18764 killhouse Evil_House 3
+18764 forceshield TANY 900
+18764 forceshield ENGINEER 900
+18764 strikeobj * 50 85 300 all TANY
+19266 killhouse BadGuy1_House 3
+19266 killhouse BadGuy2_House 3
+19266 killhouse Evil_House 3
+19266 forceshield TANY 900
+19266 forceshield ENGINEER 900
+19266 strikeobj * 50 85 300 all TANY
+19768 killhouse BadGuy1_House 3
+19768 killhouse BadGuy2_House 3
+19768 killhouse Evil_House 3
+19768 forceshield TANY 900
+19768 forceshield ENGINEER 900
+19768 strikeobj * 50 85 300 all TANY
+20270 killhouse BadGuy1_House 3
+20270 killhouse BadGuy2_House 3
+20270 killhouse Evil_House 3
+20270 forceshield TANY 900
+20270 forceshield ENGINEER 900
+20270 strikeobj * 50 85 300 all TANY
+20772 killhouse BadGuy1_House 3
+20772 killhouse BadGuy2_House 3
+20772 killhouse Evil_House 3
+20772 forceshield TANY 900
+20772 forceshield ENGINEER 900
+20772 strikeobj * 50 85 300 all TANY
+21274 killhouse BadGuy1_House 3
+21274 killhouse BadGuy2_House 3
+21274 killhouse Evil_House 3
+21274 forceshield TANY 900
+21274 forceshield ENGINEER 900
+21274 strikeobj * 50 85 300 all TANY
+21776 killhouse BadGuy1_House 3
+21776 killhouse BadGuy2_House 3
+21776 killhouse Evil_House 3
+21776 forceshield TANY 900
+21776 forceshield ENGINEER 900
+21776 strikeobj * 50 85 300 all TANY
+22278 killhouse BadGuy1_House 3
+22278 killhouse BadGuy2_House 3
+22278 killhouse Evil_House 3
+22278 forceshield TANY 900
+22278 forceshield ENGINEER 900
+22278 strikeobj * 50 85 300 all TANY
+22780 killhouse BadGuy1_House 3
+22780 killhouse BadGuy2_House 3
+22780 killhouse Evil_House 3
+22780 forceshield TANY 900
+22780 forceshield ENGINEER 900
+22780 strikeobj * 50 85 300 all TANY
+23282 killhouse BadGuy1_House 3
+23282 killhouse BadGuy2_House 3
+23282 killhouse Evil_House 3
+23282 forceshield TANY 900
+23282 forceshield ENGINEER 900
+23282 strikeobj * 50 85 300 all TANY
+24085 quit

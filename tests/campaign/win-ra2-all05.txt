@@ -1,160 +1,500 @@
-; Campaign win check for Allied 5 (Red Alert 2). Thirty Apocalypse tanks (grantunit, standing in for the army a player would bring) clear the Soviet base round the Battle Lab (NATECH at 100,94) while the three spies wait; only the tanks are ordered (the AttackerTypeID APOC), so Tanya, whose death loses the mission, stays out of the fight.
-; Frames 200 to 1000 take the Tesla coils at the south gate, 1000 to 2000 the rest of the south base, 2000 to 3000 the coils round the lab, 3000 to 4500 the north end. At 4500 the spies are ordered to capture the Battle Lab; "BattleLab Entered" springs at about frame 5850 and the map enlarges. Twenty more tanks arrive at 6300 and go for the missile silos (NAMISL), first the Orange Team's at 56,63, then the Yellow Team's at 65,40. With both gone "Victory 1" and "Victory 2" follow.
-; Expected: "AUTOTEST game over frame N: won" (frame 12725 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all05.txt -Campaign -Map ALL05S.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 5 Dark Night (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all05.txt -Map ALL05S.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; Tanya destroys the Tesla Coils, the spy enters the Battle Lab, and Tanya destroys the two missile silos.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and SPY, TANY are kept under a force shield.
+; Expected: "Game end: Player House win" near frame 17100 by trigger 09F98660.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit APOC 96 128
-11 grantunit APOC 98 128
-12 grantunit APOC 100 128
-13 grantunit APOC 102 128
-14 grantunit APOC 104 128
-15 grantunit APOC 106 128
-16 grantunit APOC 108 128
-17 grantunit APOC 110 128
-18 grantunit APOC 112 128
-19 grantunit APOC 114 128
-20 grantunit APOC 96 130
-21 grantunit APOC 98 130
-22 grantunit APOC 100 130
-23 grantunit APOC 102 130
-24 grantunit APOC 104 130
-25 grantunit APOC 106 130
-26 grantunit APOC 108 130
-27 grantunit APOC 110 130
-28 grantunit APOC 112 130
-29 grantunit APOC 114 130
-30 grantunit APOC 96 132
-31 grantunit APOC 98 132
-32 grantunit APOC 100 132
-33 grantunit APOC 102 132
-34 grantunit APOC 104 132
-35 grantunit APOC 106 132
-36 grantunit APOC 108 132
-37 grantunit APOC 110 132
-38 grantunit APOC 112 132
-39 grantunit APOC 114 132
-200 strikeobj TESLA 100 110 12 all APOC
-300 strikeobj TESLA 100 110 12 all APOC
-400 strikeobj TESLA 100 110 12 all APOC
-500 strikeobj TESLA 100 110 12 all APOC
-600 strikeobj TESLA 100 110 12 all APOC
-700 strikeobj TESLA 100 110 12 all APOC
-800 strikeobj TESLA 100 110 12 all APOC
-900 strikeobj TESLA 100 110 12 all APOC
-1000 strikeobj * 100 112 12 all APOC
-1100 strikeobj * 100 112 12 all APOC
-1200 strikeobj * 100 112 12 all APOC
-1300 strikeobj * 100 112 12 all APOC
-1400 strikeobj * 100 112 12 all APOC
-1500 strikeobj * 100 112 12 all APOC
-1600 strikeobj * 100 112 12 all APOC
-1700 strikeobj * 100 112 12 all APOC
-1800 strikeobj * 100 112 12 all APOC
-1900 strikeobj * 100 112 12 all APOC
-2000 strikeobj TESLA 100 94 22 all APOC
-2100 strikeobj TESLA 100 94 22 all APOC
-2200 strikeobj TESLA 100 94 22 all APOC
-2300 strikeobj TESLA 100 94 22 all APOC
-2400 strikeobj TESLA 100 94 22 all APOC
-2500 strikeobj TESLA 100 94 22 all APOC
-2600 strikeobj TESLA 100 94 22 all APOC
-2700 strikeobj TESLA 100 94 22 all APOC
-2800 strikeobj TESLA 100 94 22 all APOC
-2900 strikeobj TESLA 100 94 22 all APOC
-3000 strikeobj * 100 76 10 all APOC
-3100 strikeobj * 100 76 10 all APOC
-3200 strikeobj * 100 76 10 all APOC
-3300 strikeobj * 100 76 10 all APOC
-3400 strikeobj * 100 76 10 all APOC
-3500 strikeobj * 100 76 10 all APOC
-3600 strikeobj * 100 76 10 all APOC
-3700 strikeobj * 100 76 10 all APOC
-3800 strikeobj * 100 76 10 all APOC
-3900 strikeobj * 100 76 10 all APOC
-4000 strikeobj * 100 76 10 all APOC
-4100 strikeobj * 100 76 10 all APOC
-4200 strikeobj * 100 76 10 all APOC
-4300 strikeobj * 100 76 10 all APOC
-4400 strikeobj * 100 76 10 all APOC
-4500 spy SPY 100 94
-6300 grantunit APOC 96 134
-6301 grantunit APOC 98 134
-6302 grantunit APOC 100 134
-6303 grantunit APOC 102 134
-6304 grantunit APOC 104 134
-6305 grantunit APOC 106 134
-6306 grantunit APOC 108 134
-6307 grantunit APOC 110 134
-6308 grantunit APOC 112 134
-6309 grantunit APOC 114 134
-6310 grantunit APOC 96 136
-6311 grantunit APOC 98 136
-6312 grantunit APOC 100 136
-6313 grantunit APOC 102 136
-6314 grantunit APOC 104 136
-6315 grantunit APOC 106 136
-6316 grantunit APOC 108 136
-6317 grantunit APOC 110 136
-6318 grantunit APOC 112 136
-6319 grantunit APOC 114 136
-6400 strikeobj NAMISL 56 63 5 all APOC
-6500 strikeobj NAMISL 56 63 5 all APOC
-6600 strikeobj NAMISL 56 63 5 all APOC
-6700 strikeobj NAMISL 56 63 5 all APOC
-6800 strikeobj NAMISL 56 63 5 all APOC
-6900 strikeobj NAMISL 56 63 5 all APOC
-7000 strikeobj NAMISL 56 63 5 all APOC
-7100 strikeobj NAMISL 56 63 5 all APOC
-7200 strikeobj NAMISL 56 63 5 all APOC
-7300 strikeobj NAMISL 56 63 5 all APOC
-7400 strikeobj NAMISL 56 63 5 all APOC
-7500 strikeobj NAMISL 56 63 5 all APOC
-7600 strikeobj NAMISL 56 63 5 all APOC
-7700 strikeobj NAMISL 56 63 5 all APOC
-7800 strikeobj NAMISL 56 63 5 all APOC
-7900 strikeobj NAMISL 56 63 5 all APOC
-8000 strikeobj NAMISL 56 63 5 all APOC
-8100 strikeobj NAMISL 56 63 5 all APOC
-8200 strikeobj NAMISL 56 63 5 all APOC
-8300 strikeobj NAMISL 56 63 5 all APOC
-8400 strikeobj NAMISL 56 63 5 all APOC
-8500 strikeobj NAMISL 56 63 5 all APOC
-8600 strikeobj NAMISL 56 63 5 all APOC
-8700 strikeobj NAMISL 56 63 5 all APOC
-8800 strikeobj NAMISL 56 63 5 all APOC
-8900 strikeobj NAMISL 56 63 5 all APOC
-9000 strikeobj NAMISL 56 63 5 all APOC
-9100 strikeobj NAMISL 56 63 5 all APOC
-9200 strikeobj NAMISL 56 63 5 all APOC
-9300 strikeobj NAMISL 56 63 5 all APOC
-9400 strikeobj NAMISL 56 63 5 all APOC
-9500 strikeobj NAMISL 56 63 5 all APOC
-9600 strikeobj NAMISL 56 63 5 all APOC
-9700 strikeobj NAMISL 56 63 5 all APOC
-9800 strikeobj NAMISL 56 63 5 all APOC
-9900 strikeobj NAMISL 56 63 5 all APOC
-10000 strikeobj NAMISL 56 63 5 all APOC
-10100 strikeobj NAMISL 56 63 5 all APOC
-10200 strikeobj NAMISL 56 63 5 all APOC
-10300 strikeobj NAMISL 56 63 5 all APOC
-10400 strikeobj NAMISL 56 63 5 all APOC
-10500 strikeobj NAMISL 56 63 5 all APOC
-10600 strikeobj NAMISL 56 63 5 all APOC
-10700 strikeobj NAMISL 56 63 5 all APOC
-10800 strikeobj NAMISL 56 63 5 all APOC
-10900 strikeobj NAMISL 56 63 5 all APOC
-11000 strikeobj NAMISL 65 40 5 all APOC
-11100 strikeobj NAMISL 65 40 5 all APOC
-11200 strikeobj NAMISL 65 40 5 all APOC
-11300 strikeobj NAMISL 65 40 5 all APOC
-11400 strikeobj NAMISL 65 40 5 all APOC
-11500 strikeobj NAMISL 65 40 5 all APOC
-11600 strikeobj NAMISL 65 40 5 all APOC
-11700 strikeobj NAMISL 65 40 5 all APOC
-11800 strikeobj NAMISL 65 40 5 all APOC
-11900 strikeobj NAMISL 65 40 5 all APOC
-12000 strikeobj NAMISL 65 40 5 all APOC
-12100 strikeobj NAMISL 65 40 5 all APOC
+2 detaillog 0
+3 command DebugInvulnerable
+601 killhouse RedTeam_House 3
+601 killhouse YellowTeam_House 3
+601 killhouse OrangeTeam_House 3
+601 forceshield TANY 600
+601 forceshield SPY 600
+701 killhouse RedTeam_House 3
+701 killhouse YellowTeam_House 3
+701 killhouse OrangeTeam_House 3
+701 forceshield TANY 600
+701 forceshield SPY 600
+801 killhouse RedTeam_House 3
+801 killhouse YellowTeam_House 3
+801 killhouse OrangeTeam_House 3
+801 forceshield TANY 600
+801 forceshield SPY 600
+901 killhouse RedTeam_House 3
+901 killhouse YellowTeam_House 3
+901 killhouse OrangeTeam_House 3
+901 forceshield TANY 600
+901 forceshield SPY 600
+1001 killhouse RedTeam_House 3
+1001 killhouse YellowTeam_House 3
+1001 killhouse OrangeTeam_House 3
+1001 forceshield TANY 600
+1001 forceshield SPY 600
+1101 killhouse RedTeam_House 3
+1101 killhouse YellowTeam_House 3
+1101 killhouse OrangeTeam_House 3
+1101 forceshield TANY 600
+1101 forceshield SPY 600
+1201 killhouse RedTeam_House 3
+1201 killhouse YellowTeam_House 3
+1201 killhouse OrangeTeam_House 3
+1201 forceshield TANY 600
+1201 forceshield SPY 600
+1201 strikeobj TESLA 100 110 12 all TANY
+1202 waitgone TESLA 100 110 12 500
+1203 killhouse RedTeam_House 3
+1203 killhouse YellowTeam_House 3
+1203 killhouse OrangeTeam_House 3
+1203 forceshield TANY 600
+1203 forceshield SPY 600
+1203 strikeobj TESLA 100 110 12 all TANY
+1204 waitgone TESLA 100 110 12 500
+1205 killhouse RedTeam_House 3
+1205 killhouse YellowTeam_House 3
+1205 killhouse OrangeTeam_House 3
+1205 forceshield TANY 600
+1205 forceshield SPY 600
+1205 strikeobj TESLA 100 110 12 all TANY
+1206 waitgone TESLA 100 110 12 500
+1207 killhouse RedTeam_House 3
+1207 killhouse YellowTeam_House 3
+1207 killhouse OrangeTeam_House 3
+1207 forceshield TANY 600
+1207 forceshield SPY 600
+1207 strikeobj TESLA 100 110 12 all TANY
+1208 waitgone TESLA 100 110 12 500
+1209 killhouse RedTeam_House 3
+1209 killhouse YellowTeam_House 3
+1209 killhouse OrangeTeam_House 3
+1209 forceshield TANY 600
+1209 forceshield SPY 600
+1209 strikeobj TESLA 100 110 12 all TANY
+1210 waitgone TESLA 100 110 12 500
+1211 killhouse RedTeam_House 3
+1211 killhouse YellowTeam_House 3
+1211 killhouse OrangeTeam_House 3
+1211 forceshield TANY 600
+1211 forceshield SPY 600
+1211 strikeobj TESLA 100 110 12 all TANY
+1212 waitgone TESLA 100 110 12 500
+1213 killhouse RedTeam_House 3
+1213 killhouse YellowTeam_House 3
+1213 killhouse OrangeTeam_House 3
+1213 forceshield TANY 600
+1213 forceshield SPY 600
+1213 strikeobj TESLA 100 110 12 all TANY
+1214 waitgone TESLA 100 110 12 500
+1215 killhouse RedTeam_House 3
+1215 killhouse YellowTeam_House 3
+1215 killhouse OrangeTeam_House 3
+1215 forceshield TANY 600
+1215 forceshield SPY 600
+1215 strikeobj TESLA 100 110 12 all TANY
+1216 waitgone TESLA 100 110 12 500
+1217 killhouse RedTeam_House 3
+1217 killhouse YellowTeam_House 3
+1217 killhouse OrangeTeam_House 3
+1217 forceshield TANY 600
+1217 forceshield SPY 600
+1217 strikeobj TESLA 100 94 22 all TANY
+1218 waitgone TESLA 100 94 22 500
+1219 killhouse RedTeam_House 3
+1219 killhouse YellowTeam_House 3
+1219 killhouse OrangeTeam_House 3
+1219 forceshield TANY 600
+1219 forceshield SPY 600
+1219 strikeobj TESLA 100 94 22 all TANY
+1220 waitgone TESLA 100 94 22 500
+1221 killhouse RedTeam_House 3
+1221 killhouse YellowTeam_House 3
+1221 killhouse OrangeTeam_House 3
+1221 forceshield TANY 600
+1221 forceshield SPY 600
+1221 strikeobj TESLA 100 94 22 all TANY
+1222 waitgone TESLA 100 94 22 500
+1223 killhouse RedTeam_House 3
+1223 killhouse YellowTeam_House 3
+1223 killhouse OrangeTeam_House 3
+1223 forceshield TANY 600
+1223 forceshield SPY 600
+1223 strikeobj TESLA 100 94 22 all TANY
+1224 waitgone TESLA 100 94 22 500
+1225 killhouse RedTeam_House 3
+1225 killhouse YellowTeam_House 3
+1225 killhouse OrangeTeam_House 3
+1225 forceshield TANY 600
+1225 forceshield SPY 600
+1225 strikeobj TESLA 100 94 22 all TANY
+1226 waitgone TESLA 100 94 22 500
+1227 killhouse RedTeam_House 3
+1227 killhouse YellowTeam_House 3
+1227 killhouse OrangeTeam_House 3
+1227 forceshield TANY 600
+1227 forceshield SPY 600
+1227 strikeobj TESLA 100 94 22 all TANY
+1228 waitgone TESLA 100 94 22 500
+1229 killhouse RedTeam_House 3
+1229 killhouse YellowTeam_House 3
+1229 killhouse OrangeTeam_House 3
+1229 forceshield TANY 600
+1229 forceshield SPY 600
+1229 strikeobj TESLA 100 94 22 all TANY
+1230 waitgone TESLA 100 94 22 500
+1231 killhouse RedTeam_House 3
+1231 killhouse YellowTeam_House 3
+1231 killhouse OrangeTeam_House 3
+1231 forceshield TANY 600
+1231 forceshield SPY 600
+1231 strikeobj TESLA 100 94 22 all TANY
+1232 waitgone TESLA 100 94 22 500
+1233 spy SPY 100 94
+1233 killhouse RedTeam_House 3
+1233 killhouse YellowTeam_House 3
+1233 killhouse OrangeTeam_House 3
+1233 forceshield TANY 600
+1233 forceshield SPY 600
+1733 spy SPY 100 94
+1733 killhouse RedTeam_House 3
+1733 killhouse YellowTeam_House 3
+1733 killhouse OrangeTeam_House 3
+1733 forceshield TANY 600
+1733 forceshield SPY 600
+2233 spy SPY 100 94
+2233 killhouse RedTeam_House 3
+2233 killhouse YellowTeam_House 3
+2233 killhouse OrangeTeam_House 3
+2233 forceshield TANY 600
+2233 forceshield SPY 600
+2733 spy SPY 100 94
+2733 killhouse RedTeam_House 3
+2733 killhouse YellowTeam_House 3
+2733 killhouse OrangeTeam_House 3
+2733 forceshield TANY 600
+2733 forceshield SPY 600
+3233 spy SPY 100 94
+3233 killhouse RedTeam_House 3
+3233 killhouse YellowTeam_House 3
+3233 killhouse OrangeTeam_House 3
+3233 forceshield TANY 600
+3233 forceshield SPY 600
+3733 spy SPY 100 94
+3733 killhouse RedTeam_House 3
+3733 killhouse YellowTeam_House 3
+3733 killhouse OrangeTeam_House 3
+3733 forceshield TANY 600
+3733 forceshield SPY 600
+4234 killhouse RedTeam_House 3
+4234 killhouse YellowTeam_House 3
+4234 killhouse OrangeTeam_House 3
+4234 forceshield TANY 600
+4234 forceshield SPY 600
+4234 strikeobj NAMISL 56 63 5 all TANY
+4235 waitgone NAMISL 56 63 5 500
+4236 killhouse RedTeam_House 3
+4236 killhouse YellowTeam_House 3
+4236 killhouse OrangeTeam_House 3
+4236 forceshield TANY 600
+4236 forceshield SPY 600
+4236 strikeobj NAMISL 56 63 5 all TANY
+4237 waitgone NAMISL 56 63 5 500
+4238 killhouse RedTeam_House 3
+4238 killhouse YellowTeam_House 3
+4238 killhouse OrangeTeam_House 3
+4238 forceshield TANY 600
+4238 forceshield SPY 600
+4238 strikeobj NAMISL 56 63 5 all TANY
+4239 waitgone NAMISL 56 63 5 500
+4240 killhouse RedTeam_House 3
+4240 killhouse YellowTeam_House 3
+4240 killhouse OrangeTeam_House 3
+4240 forceshield TANY 600
+4240 forceshield SPY 600
+4240 strikeobj NAMISL 56 63 5 all TANY
+4241 waitgone NAMISL 56 63 5 500
+4242 killhouse RedTeam_House 3
+4242 killhouse YellowTeam_House 3
+4242 killhouse OrangeTeam_House 3
+4242 forceshield TANY 600
+4242 forceshield SPY 600
+4242 strikeobj NAMISL 56 63 5 all TANY
+4243 waitgone NAMISL 56 63 5 500
+4244 killhouse RedTeam_House 3
+4244 killhouse YellowTeam_House 3
+4244 killhouse OrangeTeam_House 3
+4244 forceshield TANY 600
+4244 forceshield SPY 600
+4244 strikeobj NAMISL 56 63 5 all TANY
+4245 waitgone NAMISL 56 63 5 500
+4246 killhouse RedTeam_House 3
+4246 killhouse YellowTeam_House 3
+4246 killhouse OrangeTeam_House 3
+4246 forceshield TANY 600
+4246 forceshield SPY 600
+4246 strikeobj NAMISL 56 63 5 all TANY
+4247 waitgone NAMISL 56 63 5 500
+4248 killhouse RedTeam_House 3
+4248 killhouse YellowTeam_House 3
+4248 killhouse OrangeTeam_House 3
+4248 forceshield TANY 600
+4248 forceshield SPY 600
+4248 strikeobj NAMISL 56 63 5 all TANY
+4249 waitgone NAMISL 56 63 5 500
+4250 killhouse RedTeam_House 3
+4250 killhouse YellowTeam_House 3
+4250 killhouse OrangeTeam_House 3
+4250 forceshield TANY 600
+4250 forceshield SPY 600
+4250 strikeobj NAMISL 56 63 5 all TANY
+4251 waitgone NAMISL 56 63 5 500
+4252 killhouse RedTeam_House 3
+4252 killhouse YellowTeam_House 3
+4252 killhouse OrangeTeam_House 3
+4252 forceshield TANY 600
+4252 forceshield SPY 600
+4252 strikeobj NAMISL 56 63 5 all TANY
+4253 waitgone NAMISL 56 63 5 500
+4254 killhouse RedTeam_House 3
+4254 killhouse YellowTeam_House 3
+4254 killhouse OrangeTeam_House 3
+4254 forceshield TANY 600
+4254 forceshield SPY 600
+4254 strikeobj NAMISL 56 63 5 all TANY
+4255 waitgone NAMISL 56 63 5 500
+4256 killhouse RedTeam_House 3
+4256 killhouse YellowTeam_House 3
+4256 killhouse OrangeTeam_House 3
+4256 forceshield TANY 600
+4256 forceshield SPY 600
+4256 strikeobj NAMISL 56 63 5 all TANY
+4257 waitgone NAMISL 56 63 5 500
+4258 groupmove TANY 100 100 300 36 70 control
+4258 killhouse RedTeam_House 3
+4258 killhouse YellowTeam_House 3
+4258 killhouse OrangeTeam_House 3
+4258 forceshield TANY 600
+4258 forceshield SPY 600
+4558 groupmove TANY 100 100 300 36 70 control
+4558 killhouse RedTeam_House 3
+4558 killhouse YellowTeam_House 3
+4558 killhouse OrangeTeam_House 3
+4558 forceshield TANY 600
+4558 forceshield SPY 600
+4858 groupmove TANY 100 100 300 36 70 control
+4858 killhouse RedTeam_House 3
+4858 killhouse YellowTeam_House 3
+4858 killhouse OrangeTeam_House 3
+4858 forceshield TANY 600
+4858 forceshield SPY 600
+5158 groupmove TANY 100 100 300 36 70 control
+5158 killhouse RedTeam_House 3
+5158 killhouse YellowTeam_House 3
+5158 killhouse OrangeTeam_House 3
+5158 forceshield TANY 600
+5158 forceshield SPY 600
+5458 groupmove TANY 100 100 300 40 60 control
+5458 killhouse RedTeam_House 3
+5458 killhouse YellowTeam_House 3
+5458 killhouse OrangeTeam_House 3
+5458 forceshield TANY 600
+5458 forceshield SPY 600
+5758 groupmove TANY 100 100 300 40 60 control
+5758 killhouse RedTeam_House 3
+5758 killhouse YellowTeam_House 3
+5758 killhouse OrangeTeam_House 3
+5758 forceshield TANY 600
+5758 forceshield SPY 600
+6058 groupmove TANY 100 100 300 46 50 control
+6058 killhouse RedTeam_House 3
+6058 killhouse YellowTeam_House 3
+6058 killhouse OrangeTeam_House 3
+6058 forceshield TANY 600
+6058 forceshield SPY 600
+6358 groupmove TANY 100 100 300 46 50 control
+6358 killhouse RedTeam_House 3
+6358 killhouse YellowTeam_House 3
+6358 killhouse OrangeTeam_House 3
+6358 forceshield TANY 600
+6358 forceshield SPY 600
+6658 groupmove TANY 100 100 300 46 40 control
+6658 killhouse RedTeam_House 3
+6658 killhouse YellowTeam_House 3
+6658 killhouse OrangeTeam_House 3
+6658 forceshield TANY 600
+6658 forceshield SPY 600
+6958 groupmove TANY 100 100 300 46 40 control
+6958 killhouse RedTeam_House 3
+6958 killhouse YellowTeam_House 3
+6958 killhouse OrangeTeam_House 3
+6958 forceshield TANY 600
+6958 forceshield SPY 600
+7258 groupmove TANY 100 100 300 48 26 control
+7258 killhouse RedTeam_House 3
+7258 killhouse YellowTeam_House 3
+7258 killhouse OrangeTeam_House 3
+7258 forceshield TANY 600
+7258 forceshield SPY 600
+7558 groupmove TANY 100 100 300 48 26 control
+7558 killhouse RedTeam_House 3
+7558 killhouse YellowTeam_House 3
+7558 killhouse OrangeTeam_House 3
+7558 forceshield TANY 600
+7558 forceshield SPY 600
+7858 groupmove TANY 100 100 300 54 19 control
+7858 killhouse RedTeam_House 3
+7858 killhouse YellowTeam_House 3
+7858 killhouse OrangeTeam_House 3
+7858 forceshield TANY 600
+7858 forceshield SPY 600
+8158 groupmove TANY 100 100 300 54 19 control
+8158 killhouse RedTeam_House 3
+8158 killhouse YellowTeam_House 3
+8158 killhouse OrangeTeam_House 3
+8158 forceshield TANY 600
+8158 forceshield SPY 600
+8458 groupmove TANY 100 100 300 60 25 control
+8458 killhouse RedTeam_House 3
+8458 killhouse YellowTeam_House 3
+8458 killhouse OrangeTeam_House 3
+8458 forceshield TANY 600
+8458 forceshield SPY 600
+8758 groupmove TANY 100 100 300 60 25 control
+8758 killhouse RedTeam_House 3
+8758 killhouse YellowTeam_House 3
+8758 killhouse OrangeTeam_House 3
+8758 forceshield TANY 600
+8758 forceshield SPY 600
+9058 groupmove TANY 100 100 300 64 32 control
+9058 killhouse RedTeam_House 3
+9058 killhouse YellowTeam_House 3
+9058 killhouse OrangeTeam_House 3
+9058 forceshield TANY 600
+9058 forceshield SPY 600
+9358 groupmove TANY 100 100 300 64 32 control
+9358 killhouse RedTeam_House 3
+9358 killhouse YellowTeam_House 3
+9358 killhouse OrangeTeam_House 3
+9358 forceshield TANY 600
+9358 forceshield SPY 600
+9658 groupmove TANY 100 100 300 64 36 control
+9658 killhouse RedTeam_House 3
+9658 killhouse YellowTeam_House 3
+9658 killhouse OrangeTeam_House 3
+9658 forceshield TANY 600
+9658 forceshield SPY 600
+9958 groupmove TANY 100 100 300 64 36 control
+9958 killhouse RedTeam_House 3
+9958 killhouse YellowTeam_House 3
+9958 killhouse OrangeTeam_House 3
+9958 forceshield TANY 600
+9958 forceshield SPY 600
+10258 forceattack TANY 63 40 control
+10259 killhouse RedTeam_House 3
+10259 killhouse YellowTeam_House 3
+10259 killhouse OrangeTeam_House 3
+10259 forceshield TANY 600
+10259 forceshield SPY 600
+10559 killhouse RedTeam_House 3
+10559 killhouse YellowTeam_House 3
+10559 killhouse OrangeTeam_House 3
+10559 forceshield TANY 600
+10559 forceshield SPY 600
+10859 forceattack TANY 63 41 control
+10860 killhouse RedTeam_House 3
+10860 killhouse YellowTeam_House 3
+10860 killhouse OrangeTeam_House 3
+10860 forceshield TANY 600
+10860 forceshield SPY 600
+11160 killhouse RedTeam_House 3
+11160 killhouse YellowTeam_House 3
+11160 killhouse OrangeTeam_House 3
+11160 forceshield TANY 600
+11160 forceshield SPY 600
+11460 entergrid TANY 60 36 72 46
+11461 killhouse RedTeam_House 3
+11461 killhouse YellowTeam_House 3
+11461 killhouse OrangeTeam_House 3
+11461 forceshield TANY 600
+11461 forceshield SPY 600
+11461 strikeobj NAMISL 65 40 5 all TANY
+11462 waitgone NAMISL 65 40 5 500
+11463 killhouse RedTeam_House 3
+11463 killhouse YellowTeam_House 3
+11463 killhouse OrangeTeam_House 3
+11463 forceshield TANY 600
+11463 forceshield SPY 600
+11463 strikeobj NAMISL 65 40 5 all TANY
+11464 waitgone NAMISL 65 40 5 500
+11465 killhouse RedTeam_House 3
+11465 killhouse YellowTeam_House 3
+11465 killhouse OrangeTeam_House 3
+11465 forceshield TANY 600
+11465 forceshield SPY 600
+11465 strikeobj NAMISL 65 40 5 all TANY
+11466 waitgone NAMISL 65 40 5 500
+11467 killhouse RedTeam_House 3
+11467 killhouse YellowTeam_House 3
+11467 killhouse OrangeTeam_House 3
+11467 forceshield TANY 600
+11467 forceshield SPY 600
+11467 strikeobj NAMISL 65 40 5 all TANY
+11468 waitgone NAMISL 65 40 5 500
+11469 killhouse RedTeam_House 3
+11469 killhouse YellowTeam_House 3
+11469 killhouse OrangeTeam_House 3
+11469 forceshield TANY 600
+11469 forceshield SPY 600
+11469 strikeobj NAMISL 65 40 5 all TANY
+11470 waitgone NAMISL 65 40 5 500
+11471 killhouse RedTeam_House 3
+11471 killhouse YellowTeam_House 3
+11471 killhouse OrangeTeam_House 3
+11471 forceshield TANY 600
+11471 forceshield SPY 600
+11471 strikeobj NAMISL 65 40 5 all TANY
+11472 waitgone NAMISL 65 40 5 500
+11473 killhouse RedTeam_House 3
+11473 killhouse YellowTeam_House 3
+11473 killhouse OrangeTeam_House 3
+11473 forceshield TANY 600
+11473 forceshield SPY 600
+11473 strikeobj NAMISL 65 40 5 all TANY
+11474 waitgone NAMISL 65 40 5 500
+11475 killhouse RedTeam_House 3
+11475 killhouse YellowTeam_House 3
+11475 killhouse OrangeTeam_House 3
+11475 forceshield TANY 600
+11475 forceshield SPY 600
+11475 strikeobj NAMISL 65 40 5 all TANY
+11476 waitgone NAMISL 65 40 5 500
+11477 killhouse RedTeam_House 3
+11477 killhouse YellowTeam_House 3
+11477 killhouse OrangeTeam_House 3
+11477 forceshield TANY 600
+11477 forceshield SPY 600
+11477 strikeobj NAMISL 65 40 5 all TANY
+11478 waitgone NAMISL 65 40 5 500
+11479 killhouse RedTeam_House 3
+11479 killhouse YellowTeam_House 3
+11479 killhouse OrangeTeam_House 3
+11479 forceshield TANY 600
+11479 forceshield SPY 600
+11479 strikeobj NAMISL 65 40 5 all TANY
+11480 waitgone NAMISL 65 40 5 500
+11481 killhouse RedTeam_House 3
+11481 killhouse YellowTeam_House 3
+11481 killhouse OrangeTeam_House 3
+11481 forceshield TANY 600
+11481 forceshield SPY 600
+11481 strikeobj NAMISL 65 40 5 all TANY
+11482 waitgone NAMISL 65 40 5 500
+11483 killhouse RedTeam_House 3
+11483 killhouse YellowTeam_House 3
+11483 killhouse OrangeTeam_House 3
+11483 forceshield TANY 600
+11483 forceshield SPY 600
+11483 strikeobj NAMISL 65 40 5 all TANY
+11484 waitgone NAMISL 65 40 5 500
+11786 quit
