@@ -2371,10 +2371,13 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				if (!object || !CurrentObject.Count() || !CurrentObject[0]->Owner_HouseClass()->Is_Player_Control()) {
 					action = ACTION_SELECT;
 				} else {
-					if (object->IsSelected) {
-						object->Unselect();
-					} else {
+					bool const select = !object->IsSelected;
+					if (Type_Select_Click(object, select)) {
+						// The whole type changed with it.
+					} else if (select) {
 						object->Select();
+					} else {
+						object->Unselect();
 					}
 				}
 			}
@@ -2386,7 +2389,9 @@ void DisplayClass::Mouse_Left_Release(Coord const & coord, Cell const & cell, Ob
 				BuildingClass *building = (BuildingClass *)object;
 				if (building->RTTI != RTTI_BUILDING || building->House->Is_Player_Control() || building->TranslucencyLevel != 15 || building->Is_Sensed_By_Player()) {
 					Unselect_All();
-					object->Select();
+					if (!Type_Select_Click(object, true)) {
+						object->Select();
+					}
 					Set_Default_Mouse(MOUSE_NORMAL, wsmall);
 					TechnoClass::Reset_Action_Line_Timer();
 				}

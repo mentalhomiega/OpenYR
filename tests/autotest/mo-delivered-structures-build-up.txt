@@ -1,0 +1,24 @@
+; Structures delivered by a superweapon build up under Mental Omega, whose weapons leave Deliver.Buildups out (Ares since 0.C). The
+; Spinblade [FASPIN] and the Risen Monolith [YABALL] are under construction shortly after the launch and complete later.
+; Expected: the first "where" line of each reads mission Construction and the second another mission; the pictures show the build-up.
+; Run: scripts/run_autotest.ps1 -Script src-agent27/tests/autotest/mo-delivered-structures-build-up.txt -Mods MentalOmega -Seconds 90 -Filter 'AUTOTEST   where|SUPER|Exception'
+30 view 60 42
+31 credits 90000
+35 reveal
+; Both weapons need a structure that gives them, and power.
+40 own NANRCT 72 46
+41 own NANRCT 72 52
+42 own YATECH 66 50
+43 own FACLDP 66 56
+80 grant SpinbladeSpecial
+81 grant RisenMonolithSpecial
+90 fire SpinbladeSpecial 58 42
+105 where FASPIN
+107 windowshot delivered-building
+120 fire RisenMonolithSpecial 63 46
+135 where YABALL
+137 windowshot delivered-monolith
+260 where FASPIN
+361 where YABALL
+362 windowshot delivered-complete
+380 quit
