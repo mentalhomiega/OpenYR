@@ -1,2473 +1,3518 @@
-; Campaign win check for Allied 7 (Yuri's Revenge), played with real orders instead of killhouse.
-; The land the player starts on is cut off from Yuri's bases by water and cliffs. The map's own way across is the
-; Chrono Corps reinforcement: once the player owns a Soviet Radar (NARADR), the Countdown and Chrono_MCV triggers
-; teleport an MCV and escorts to the shore at (105,194), which has a ground path to every Yuri base. The own line
-; stands in for building that radar. The grantunit lines stand in for the army a player would build there; it
-; gathers, then sweeps the Yuri bases from the south-west, Prism tanks shooting the Psychic Towers first. No forced
-; kills or triggers.
-; The Prism tanks shoot the Psychic Towers one at a time, in the order of the way in: the western bases, the northern base,
-; the eastern plateau last. The other tanks hold at the tower that fell before it, out of the next one's reach, and clear
-; the ground around each tower once it is gone. Each step waits for its target (waitgone), so a slow fight delays the rest
-; instead of leaving a tower behind. The factories and the Psychic Dominator follow, and the last lines hunt what is left.
-; Ten of the granted Grizzlies stay at the radar (85,120), the only building of the start base. Yuri's Brutes come for
-; it, no unit on the mainland can reach them there, and the mission is won only when they are dead too.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all07-play.txt -Campaign -Map ALL07SMD.MAP -Width 800 -Height 600 -Seconds 900 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; Allied 7 Brain Dead (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all07-play.txt -Map ALL07SMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; Engineers take the Soviet Construction Yard, a radar brings the MCV to the mainland, and the player's tanks destroy Yuri's base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Americans win" near frame 41600 by trigger 06B9B43C.
 ui briefing
-10 own NARADR 85 120
-300 waittrigger Chrono_MCV 6000
-2100 grantunit HTNK 110 176
-2101 grantunit HTNK 112 176
-2102 grantunit HTNK 114 176
-2103 grantunit HTNK 116 176
-2104 grantunit HTNK 118 176
-2105 grantunit HTNK 120 176
-2106 grantunit HTNK 122 176
-2107 grantunit HTNK 124 176
-2108 grantunit HTNK 126 176
-2109 grantunit HTNK 130 176
-2110 grantunit HTNK 132 176
-2111 grantunit HTNK 134 176
-2112 grantunit HTNK 136 176
-2113 grantunit HTNK 138 176
-2114 grantunit HTNK 108 178
-2115 grantunit HTNK 110 178
-2116 grantunit HTNK 118 178
-2117 grantunit HTNK 120 178
-2118 grantunit HTNK 122 178
-2119 grantunit HTNK 124 178
-2120 grantunit HTNK 126 178
-2121 grantunit HTNK 128 178
-2122 grantunit HTNK 130 178
-2123 grantunit HTNK 132 178
-2124 grantunit HTNK 134 178
-2125 grantunit HTNK 136 178
-2126 grantunit HTNK 138 178
-2127 grantunit HTNK 104 180
-2128 grantunit HTNK 106 180
-2129 grantunit HTNK 108 180
-2130 grantunit HTNK 110 180
-2131 grantunit HTNK 114 180
-2132 grantunit HTNK 116 180
-2133 grantunit HTNK 118 180
-2134 grantunit HTNK 120 180
-2135 grantunit HTNK 122 180
-2136 grantunit HTNK 124 180
-2137 grantunit HTNK 126 180
-2138 grantunit HTNK 128 180
-2139 grantunit HTNK 130 180
-2140 grantunit HTNK 132 180
-2141 grantunit HTNK 134 180
-2142 grantunit HTNK 136 180
-2143 grantunit HTNK 138 180
-2144 grantunit HTNK 102 182
-2145 grantunit HTNK 104 182
-2146 grantunit HTNK 106 182
-2147 grantunit HTNK 108 182
-2148 grantunit HTNK 110 182
-2149 grantunit HTNK 112 182
-2150 grantunit HTNK 114 182
-2151 grantunit HTNK 116 182
-2152 grantunit HTNK 118 182
-2153 grantunit HTNK 120 182
-2154 grantunit HTNK 122 182
-2155 grantunit HTNK 126 182
-2156 grantunit HTNK 128 182
-2157 grantunit HTNK 130 182
-2158 grantunit HTNK 132 182
-2159 grantunit HTNK 134 182
-2160 grantunit HTNK 136 182
-2161 grantunit HTNK 138 182
-2162 grantunit HTNK 98 184
-2163 grantunit HTNK 100 184
-2164 grantunit HTNK 102 184
-2165 grantunit HTNK 104 184
-2166 grantunit HTNK 106 184
-2167 grantunit HTNK 108 184
-2168 grantunit HTNK 110 184
-2169 grantunit HTNK 112 184
-2170 grantunit HTNK 114 184
-2171 grantunit HTNK 116 184
-2172 grantunit HTNK 118 184
-2173 grantunit HTNK 120 184
-2174 grantunit HTNK 122 184
-2175 grantunit HTNK 126 184
-2176 grantunit HTNK 128 184
-2177 grantunit HTNK 130 184
-2178 grantunit HTNK 132 184
-2179 grantunit HTNK 134 184
-2180 grantunit HTNK 136 184
-2181 grantunit HTNK 138 184
-2182 grantunit HTNK 98 186
-2183 grantunit HTNK 100 186
-2184 grantunit HTNK 102 186
-2185 grantunit HTNK 104 186
-2186 grantunit HTNK 106 186
-2187 grantunit HTNK 108 186
-2188 grantunit HTNK 110 186
-2189 grantunit HTNK 112 186
-2190 grantunit HTNK 114 186
-2191 grantunit HTNK 116 186
-2192 grantunit HTNK 120 186
-2193 grantunit HTNK 122 186
-2194 grantunit HTNK 124 186
-2195 grantunit HTNK 126 186
-2196 grantunit HTNK 128 186
-2197 grantunit HTNK 130 186
-2198 grantunit HTNK 132 186
-2199 grantunit HTNK 134 186
-2200 grantunit HTNK 92 188
-2201 grantunit HTNK 94 188
-2202 grantunit HTNK 96 188
-2203 grantunit HTNK 98 188
-2204 grantunit HTNK 100 188
-2205 grantunit HTNK 102 188
-2206 grantunit HTNK 104 188
-2207 grantunit HTNK 106 188
-2208 grantunit HTNK 108 188
-2209 grantunit HTNK 110 188
-2210 grantunit SREF 112 188
-2211 grantunit SREF 114 188
-2212 grantunit SREF 116 188
-2213 grantunit SREF 120 188
-2214 grantunit SREF 122 188
-2215 grantunit SREF 124 188
-2216 grantunit SREF 126 188
-2217 grantunit SREF 128 188
-2218 grantunit SREF 136 188
-2219 grantunit SREF 138 188
-2220 grantunit SREF 90 190
-2221 grantunit SREF 92 190
-2222 grantunit SREF 94 190
-2223 grantunit SREF 96 190
-2224 grantunit SREF 98 190
-2225 grantunit SREF 100 190
-2226 grantunit SREF 102 190
-2227 grantunit SREF 104 190
-2228 grantunit SREF 106 190
-2229 grantunit SREF 108 190
-2230 grantunit SREF 112 190
-2231 grantunit SREF 114 190
-2232 grantunit SREF 116 190
-2233 grantunit SREF 118 190
-2234 grantunit SREF 120 190
-2235 grantunit SREF 122 190
-2236 grantunit SREF 124 190
-2237 grantunit SREF 126 190
-2238 grantunit SREF 128 190
-2239 grantunit SREF 132 190
-2240 grantunit SREF 134 190
-2241 grantunit SREF 136 190
-2242 grantunit SREF 138 190
-2243 grantunit SREF 90 192
-2244 grantunit SREF 92 192
-2245 grantunit SREF 94 192
-2246 grantunit SREF 96 192
-2247 grantunit SREF 98 192
-2248 grantunit SREF 100 192
-2249 grantunit SREF 102 192
-2250 grantunit SREF 104 192
-2251 grantunit SREF 106 192
-2252 grantunit SREF 108 192
-2253 grantunit SREF 112 192
-2254 grantunit SREF 114 192
-2255 grantunit SREF 116 192
-2256 grantunit SREF 118 192
-2257 grantunit SREF 120 192
-2258 grantunit SREF 122 192
-2259 grantunit SREF 124 192
-2260 grantunit MGTK 126 192
-2261 grantunit MGTK 132 192
-2262 grantunit MGTK 134 192
-2263 grantunit MGTK 136 192
-2264 grantunit MGTK 138 192
-2265 grantunit MGTK 90 194
-2266 grantunit MGTK 92 194
-2267 grantunit MGTK 94 194
-2268 grantunit MGTK 96 194
-2269 grantunit MGTK 98 194
-2270 grantunit MGTK 100 194
-2271 grantunit MGTK 102 194
-2272 grantunit MGTK 104 194
-2273 grantunit MGTK 106 194
-2274 grantunit MGTK 108 194
-2275 grantunit MGTK 110 194
-2276 grantunit MGTK 112 194
-2277 grantunit MGTK 114 194
-2278 grantunit MGTK 116 194
-2279 grantunit MGTK 118 194
-2280 grantunit MGTK 128 194
-2281 grantunit MGTK 130 194
-2282 grantunit MGTK 132 194
-2283 grantunit MGTK 134 194
-2284 grantunit MGTK 136 194
-2285 grantunit MGTK 138 194
-2286 grantunit MGTK 90 196
-2287 grantunit MGTK 92 196
-2288 grantunit MGTK 94 196
-2289 grantunit MGTK 96 196
-2290 grantunit MTNK 98 196
-2291 grantunit MTNK 100 196
-2292 grantunit MTNK 102 196
-2293 grantunit MTNK 104 196
-2294 grantunit MTNK 106 196
-2295 grantunit MTNK 108 196
-2296 grantunit MTNK 110 196
-2297 grantunit MTNK 112 196
-2298 grantunit MTNK 114 196
-2299 grantunit MTNK 116 196
-2300 grantunit MTNK 120 196
-2301 grantunit MTNK 124 196
-2302 grantunit MTNK 128 196
-2303 grantunit MTNK 130 196
-2304 grantunit MTNK 132 196
-2305 grantunit MTNK 136 196
-2306 grantunit MTNK 138 196
-2307 grantunit MTNK 90 198
-2308 grantunit MTNK 92 198
-2309 grantunit MTNK 94 198
-2310 grantunit MTNK 82 116
-2311 grantunit MTNK 84 116
-2312 grantunit MTNK 86 116
-2313 grantunit MTNK 88 116
-2314 grantunit MTNK 82 118
-2315 grantunit MTNK 88 118
-2316 grantunit MTNK 82 122
-2317 grantunit MTNK 84 123
-2318 grantunit MTNK 86 123
-2319 grantunit MTNK 88 122
-2320 elite HTNK
-2321 elite SREF
-2322 elite MGTK
-2323 elite MTNK
-2374 move HTNK 128 194
-2374 move SREF 128 194
-2374 move MGTK 128 194
-2374 move MTNK 128 194
-2384 waitcell HTNK 128 194 15 2500
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 attackmovecell HTNK 150 192
-1 attackmovecell MGTK 150 192
-1 attackmovecell MTNK 150 192
-1 strikeobj YAPSYT 167 185 2 land SREF
-1 waitgone YAPSYT 167 185 1 150
-1 strikeobj * 167 185 8 land SREF
-1 strikeobj YAGGUN 167 185 12 land SREF
-1 strikeobj * 167 185 8 land HTNK
-1 strikeobj * 167 185 8 land MGTK
-1 waitgone YAGGUN 167 185 8 200
-1 strikeobj * 167 185 8 land SREF
-1 strikeobj YAGGUN 167 185 12 land SREF
-1 strikeobj * 167 185 8 land HTNK
-1 strikeobj * 167 185 8 land MGTK
-1 waitgone YAGGUN 167 185 8 200
-1 strikeobj * 167 185 8 land SREF
-1 strikeobj YAGGUN 167 185 12 land SREF
-1 strikeobj * 167 185 8 land HTNK
-1 strikeobj * 167 185 8 land MGTK
-1 waitgone YAGGUN 167 185 8 200
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 attackmovecell HTNK 167 185
-1 attackmovecell MGTK 167 185
-1 attackmovecell MTNK 167 185
-1 strikeobj YAPSYT 168 197 2 land SREF
-1 waitgone YAPSYT 168 197 1 150
-1 strikeobj * 168 197 8 land SREF
-1 strikeobj YAGGUN 168 197 12 land SREF
-1 strikeobj * 168 197 8 land HTNK
-1 strikeobj * 168 197 8 land MGTK
-1 waitgone YAGGUN 168 197 8 200
-1 strikeobj * 168 197 8 land SREF
-1 strikeobj YAGGUN 168 197 12 land SREF
-1 strikeobj * 168 197 8 land HTNK
-1 strikeobj * 168 197 8 land MGTK
-1 waitgone YAGGUN 168 197 8 200
-1 strikeobj * 168 197 8 land SREF
-1 strikeobj YAGGUN 168 197 12 land SREF
-1 strikeobj * 168 197 8 land HTNK
-1 strikeobj * 168 197 8 land MGTK
-1 waitgone YAGGUN 168 197 8 200
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 attackmovecell HTNK 168 197
-1 attackmovecell MGTK 168 197
-1 attackmovecell MTNK 168 197
-1 strikeobj YAPSYT 175 176 2 land SREF
-1 waitgone YAPSYT 175 176 1 150
-1 strikeobj * 175 176 8 land SREF
-1 strikeobj YAGGUN 175 176 12 land SREF
-1 strikeobj * 175 176 8 land HTNK
-1 strikeobj * 175 176 8 land MGTK
-1 waitgone YAGGUN 175 176 8 200
-1 strikeobj * 175 176 8 land SREF
-1 strikeobj YAGGUN 175 176 12 land SREF
-1 strikeobj * 175 176 8 land HTNK
-1 strikeobj * 175 176 8 land MGTK
-1 waitgone YAGGUN 175 176 8 200
-1 strikeobj * 175 176 8 land SREF
-1 strikeobj YAGGUN 175 176 12 land SREF
-1 strikeobj * 175 176 8 land HTNK
-1 strikeobj * 175 176 8 land MGTK
-1 waitgone YAGGUN 175 176 8 200
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 attackmovecell HTNK 175 176
-1 attackmovecell MGTK 175 176
-1 attackmovecell MTNK 175 176
-1 strikeobj YAPSYT 184 184 2 land SREF
-1 waitgone YAPSYT 184 184 1 150
-1 strikeobj * 184 184 8 land SREF
-1 strikeobj YAGGUN 184 184 12 land SREF
-1 strikeobj * 184 184 8 land HTNK
-1 strikeobj * 184 184 8 land MGTK
-1 waitgone YAGGUN 184 184 8 200
-1 strikeobj * 184 184 8 land SREF
-1 strikeobj YAGGUN 184 184 12 land SREF
-1 strikeobj * 184 184 8 land HTNK
-1 strikeobj * 184 184 8 land MGTK
-1 waitgone YAGGUN 184 184 8 200
-1 strikeobj * 184 184 8 land SREF
-1 strikeobj YAGGUN 184 184 12 land SREF
-1 strikeobj * 184 184 8 land HTNK
-1 strikeobj * 184 184 8 land MGTK
-1 waitgone YAGGUN 184 184 8 200
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 attackmovecell HTNK 184 184
-1 attackmovecell MGTK 184 184
-1 attackmovecell MTNK 184 184
-1 strikeobj YAPSYT 166 164 2 land SREF
-1 waitgone YAPSYT 166 164 1 150
-1 strikeobj * 166 164 8 land SREF
-1 strikeobj YAGGUN 166 164 12 land SREF
-1 strikeobj * 166 164 8 land HTNK
-1 strikeobj * 166 164 8 land MGTK
-1 waitgone YAGGUN 166 164 8 200
-1 strikeobj * 166 164 8 land SREF
-1 strikeobj YAGGUN 166 164 12 land SREF
-1 strikeobj * 166 164 8 land HTNK
-1 strikeobj * 166 164 8 land MGTK
-1 waitgone YAGGUN 166 164 8 200
-1 strikeobj * 166 164 8 land SREF
-1 strikeobj YAGGUN 166 164 12 land SREF
-1 strikeobj * 166 164 8 land HTNK
-1 strikeobj * 166 164 8 land MGTK
-1 waitgone YAGGUN 166 164 8 200
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 attackmovecell HTNK 166 164
-1 attackmovecell MGTK 166 164
-1 attackmovecell MTNK 166 164
-1 strikeobj YAPSYT 179 167 2 land SREF
-1 waitgone YAPSYT 179 167 1 150
-1 strikeobj * 179 167 8 land SREF
-1 strikeobj YAGGUN 179 167 12 land SREF
-1 strikeobj * 179 167 8 land HTNK
-1 strikeobj * 179 167 8 land MGTK
-1 waitgone YAGGUN 179 167 8 200
-1 strikeobj * 179 167 8 land SREF
-1 strikeobj YAGGUN 179 167 12 land SREF
-1 strikeobj * 179 167 8 land HTNK
-1 strikeobj * 179 167 8 land MGTK
-1 waitgone YAGGUN 179 167 8 200
-1 strikeobj * 179 167 8 land SREF
-1 strikeobj YAGGUN 179 167 12 land SREF
-1 strikeobj * 179 167 8 land HTNK
-1 strikeobj * 179 167 8 land MGTK
-1 waitgone YAGGUN 179 167 8 200
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 attackmovecell HTNK 179 167
-1 attackmovecell MGTK 179 167
-1 attackmovecell MTNK 179 167
-1 strikeobj YAPSYT 190 172 2 land SREF
-1 waitgone YAPSYT 190 172 1 150
-1 strikeobj * 190 172 8 land SREF
-1 strikeobj YAGGUN 190 172 12 land SREF
-1 strikeobj * 190 172 8 land HTNK
-1 strikeobj * 190 172 8 land MGTK
-1 waitgone YAGGUN 190 172 8 200
-1 strikeobj * 190 172 8 land SREF
-1 strikeobj YAGGUN 190 172 12 land SREF
-1 strikeobj * 190 172 8 land HTNK
-1 strikeobj * 190 172 8 land MGTK
-1 waitgone YAGGUN 190 172 8 200
-1 strikeobj * 190 172 8 land SREF
-1 strikeobj YAGGUN 190 172 12 land SREF
-1 strikeobj * 190 172 8 land HTNK
-1 strikeobj * 190 172 8 land MGTK
-1 waitgone YAGGUN 190 172 8 200
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 attackmovecell HTNK 190 172
-1 attackmovecell MGTK 190 172
-1 attackmovecell MTNK 190 172
-1 strikeobj YAPSYT 198 165 2 land SREF
-1 waitgone YAPSYT 198 165 1 150
-1 strikeobj * 198 165 8 land SREF
-1 strikeobj YAGGUN 198 165 12 land SREF
-1 strikeobj * 198 165 8 land HTNK
-1 strikeobj * 198 165 8 land MGTK
-1 waitgone YAGGUN 198 165 8 200
-1 strikeobj * 198 165 8 land SREF
-1 strikeobj YAGGUN 198 165 12 land SREF
-1 strikeobj * 198 165 8 land HTNK
-1 strikeobj * 198 165 8 land MGTK
-1 waitgone YAGGUN 198 165 8 200
-1 strikeobj * 198 165 8 land SREF
-1 strikeobj YAGGUN 198 165 12 land SREF
-1 strikeobj * 198 165 8 land HTNK
-1 strikeobj * 198 165 8 land MGTK
-1 waitgone YAGGUN 198 165 8 200
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 attackmovecell HTNK 198 165
-1 attackmovecell MGTK 198 165
-1 attackmovecell MTNK 198 165
-1 strikeobj YAPSYT 191 157 2 land SREF
-1 waitgone YAPSYT 191 157 1 150
-1 strikeobj * 191 157 8 land SREF
-1 strikeobj YAGGUN 191 157 12 land SREF
-1 strikeobj * 191 157 8 land HTNK
-1 strikeobj * 191 157 8 land MGTK
-1 waitgone YAGGUN 191 157 8 200
-1 strikeobj * 191 157 8 land SREF
-1 strikeobj YAGGUN 191 157 12 land SREF
-1 strikeobj * 191 157 8 land HTNK
-1 strikeobj * 191 157 8 land MGTK
-1 waitgone YAGGUN 191 157 8 200
-1 strikeobj * 191 157 8 land SREF
-1 strikeobj YAGGUN 191 157 12 land SREF
-1 strikeobj * 191 157 8 land HTNK
-1 strikeobj * 191 157 8 land MGTK
-1 waitgone YAGGUN 191 157 8 200
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 attackmovecell HTNK 191 157
-1 attackmovecell MGTK 191 157
-1 attackmovecell MTNK 191 157
-1 strikeobj YAPSYT 177 151 2 land SREF
-1 waitgone YAPSYT 177 151 1 150
-1 strikeobj * 177 151 8 land SREF
-1 strikeobj YAGGUN 177 151 12 land SREF
-1 strikeobj * 177 151 8 land HTNK
-1 strikeobj * 177 151 8 land MGTK
-1 waitgone YAGGUN 177 151 8 200
-1 strikeobj * 177 151 8 land SREF
-1 strikeobj YAGGUN 177 151 12 land SREF
-1 strikeobj * 177 151 8 land HTNK
-1 strikeobj * 177 151 8 land MGTK
-1 waitgone YAGGUN 177 151 8 200
-1 strikeobj * 177 151 8 land SREF
-1 strikeobj YAGGUN 177 151 12 land SREF
-1 strikeobj * 177 151 8 land HTNK
-1 strikeobj * 177 151 8 land MGTK
-1 waitgone YAGGUN 177 151 8 200
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 attackmovecell HTNK 177 151
-1 attackmovecell MGTK 177 151
-1 attackmovecell MTNK 177 151
-1 strikeobj YAPSYT 184 148 2 land SREF
-1 waitgone YAPSYT 184 148 1 150
-1 strikeobj * 184 148 8 land SREF
-1 strikeobj YAGGUN 184 148 12 land SREF
-1 strikeobj * 184 148 8 land HTNK
-1 strikeobj * 184 148 8 land MGTK
-1 waitgone YAGGUN 184 148 8 200
-1 strikeobj * 184 148 8 land SREF
-1 strikeobj YAGGUN 184 148 12 land SREF
-1 strikeobj * 184 148 8 land HTNK
-1 strikeobj * 184 148 8 land MGTK
-1 waitgone YAGGUN 184 148 8 200
-1 strikeobj * 184 148 8 land SREF
-1 strikeobj YAGGUN 184 148 12 land SREF
-1 strikeobj * 184 148 8 land HTNK
-1 strikeobj * 184 148 8 land MGTK
-1 waitgone YAGGUN 184 148 8 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YAWEAP 176 157 3 land SREF
-1 strikeobj YAWEAP 176 157 3 land HTNK
-1 strikeobj YAWEAP 176 157 3 land MGTK
-1 waitgone YAWEAP 176 157 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YABRCK 169 155 3 land SREF
-1 strikeobj YABRCK 169 155 3 land HTNK
-1 strikeobj YABRCK 169 155 3 land MGTK
-1 waitgone YABRCK 169 155 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YACNST 180 151 3 land SREF
-1 strikeobj YACNST 180 151 3 land HTNK
-1 strikeobj YACNST 180 151 3 land MGTK
-1 waitgone YACNST 180 151 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 strikeobj YAGRND 188 149 3 land SREF
-1 strikeobj YAGRND 188 149 3 land HTNK
-1 strikeobj YAGRND 188 149 3 land MGTK
-1 waitgone YAGRND 188 149 2 200
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 attackmovecell HTNK 184 148
-1 attackmovecell MGTK 184 148
-1 attackmovecell MTNK 184 148
-1 strikeobj YAPSYT 165 147 2 land SREF
-1 waitgone YAPSYT 165 147 1 150
-1 strikeobj * 165 147 8 land SREF
-1 strikeobj YAGGUN 165 147 12 land SREF
-1 strikeobj * 165 147 8 land HTNK
-1 strikeobj * 165 147 8 land MGTK
-1 waitgone YAGGUN 165 147 8 200
-1 strikeobj * 165 147 8 land SREF
-1 strikeobj YAGGUN 165 147 12 land SREF
-1 strikeobj * 165 147 8 land HTNK
-1 strikeobj * 165 147 8 land MGTK
-1 waitgone YAGGUN 165 147 8 200
-1 strikeobj * 165 147 8 land SREF
-1 strikeobj YAGGUN 165 147 12 land SREF
-1 strikeobj * 165 147 8 land HTNK
-1 strikeobj * 165 147 8 land MGTK
-1 waitgone YAGGUN 165 147 8 200
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 attackmovecell HTNK 165 147
-1 attackmovecell MGTK 165 147
-1 attackmovecell MTNK 165 147
-1 strikeobj YAPSYT 156 151 2 land SREF
-1 waitgone YAPSYT 156 151 1 150
-1 strikeobj * 156 151 8 land SREF
-1 strikeobj YAGGUN 156 151 12 land SREF
-1 strikeobj * 156 151 8 land HTNK
-1 strikeobj * 156 151 8 land MGTK
-1 waitgone YAGGUN 156 151 8 200
-1 strikeobj * 156 151 8 land SREF
-1 strikeobj YAGGUN 156 151 12 land SREF
-1 strikeobj * 156 151 8 land HTNK
-1 strikeobj * 156 151 8 land MGTK
-1 waitgone YAGGUN 156 151 8 200
-1 strikeobj * 156 151 8 land SREF
-1 strikeobj YAGGUN 156 151 12 land SREF
-1 strikeobj * 156 151 8 land HTNK
-1 strikeobj * 156 151 8 land MGTK
-1 waitgone YAGGUN 156 151 8 200
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 attackmovecell HTNK 156 151
-1 attackmovecell MGTK 156 151
-1 attackmovecell MTNK 156 151
-1 strikeobj YAPSYT 148 145 2 land SREF
-1 waitgone YAPSYT 148 145 1 150
-1 strikeobj * 148 145 8 land SREF
-1 strikeobj YAGGUN 148 145 12 land SREF
-1 strikeobj * 148 145 8 land HTNK
-1 strikeobj * 148 145 8 land MGTK
-1 waitgone YAGGUN 148 145 8 200
-1 strikeobj * 148 145 8 land SREF
-1 strikeobj YAGGUN 148 145 12 land SREF
-1 strikeobj * 148 145 8 land HTNK
-1 strikeobj * 148 145 8 land MGTK
-1 waitgone YAGGUN 148 145 8 200
-1 strikeobj * 148 145 8 land SREF
-1 strikeobj YAGGUN 148 145 12 land SREF
-1 strikeobj * 148 145 8 land HTNK
-1 strikeobj * 148 145 8 land MGTK
-1 waitgone YAGGUN 148 145 8 200
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 attackmovecell HTNK 148 145
-1 attackmovecell MGTK 148 145
-1 attackmovecell MTNK 148 145
-1 strikeobj YAPSYT 172 139 2 land SREF
-1 waitgone YAPSYT 172 139 1 150
-1 strikeobj * 172 139 8 land SREF
-1 strikeobj YAGGUN 172 139 12 land SREF
-1 strikeobj * 172 139 8 land HTNK
-1 strikeobj * 172 139 8 land MGTK
-1 waitgone YAGGUN 172 139 8 200
-1 strikeobj * 172 139 8 land SREF
-1 strikeobj YAGGUN 172 139 12 land SREF
-1 strikeobj * 172 139 8 land HTNK
-1 strikeobj * 172 139 8 land MGTK
-1 waitgone YAGGUN 172 139 8 200
-1 strikeobj * 172 139 8 land SREF
-1 strikeobj YAGGUN 172 139 12 land SREF
-1 strikeobj * 172 139 8 land HTNK
-1 strikeobj * 172 139 8 land MGTK
-1 waitgone YAGGUN 172 139 8 200
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 attackmovecell HTNK 172 139
-1 attackmovecell MGTK 172 139
-1 attackmovecell MTNK 172 139
-1 strikeobj YAPSYT 151 168 2 land SREF
-1 waitgone YAPSYT 151 168 1 150
-1 strikeobj * 151 168 8 land SREF
-1 strikeobj YAGGUN 151 168 12 land SREF
-1 strikeobj * 151 168 8 land HTNK
-1 strikeobj * 151 168 8 land MGTK
-1 waitgone YAGGUN 151 168 8 200
-1 strikeobj * 151 168 8 land SREF
-1 strikeobj YAGGUN 151 168 12 land SREF
-1 strikeobj * 151 168 8 land HTNK
-1 strikeobj * 151 168 8 land MGTK
-1 waitgone YAGGUN 151 168 8 200
-1 strikeobj * 151 168 8 land SREF
-1 strikeobj YAGGUN 151 168 12 land SREF
-1 strikeobj * 151 168 8 land HTNK
-1 strikeobj * 151 168 8 land MGTK
-1 waitgone YAGGUN 151 168 8 200
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 attackmovecell HTNK 151 168
-1 attackmovecell MGTK 151 168
-1 attackmovecell MTNK 151 168
-1 strikeobj YAPSYT 142 159 2 land SREF
-1 waitgone YAPSYT 142 159 1 150
-1 strikeobj * 142 159 8 land SREF
-1 strikeobj YAGGUN 142 159 12 land SREF
-1 strikeobj * 142 159 8 land HTNK
-1 strikeobj * 142 159 8 land MGTK
-1 waitgone YAGGUN 142 159 8 200
-1 strikeobj * 142 159 8 land SREF
-1 strikeobj YAGGUN 142 159 12 land SREF
-1 strikeobj * 142 159 8 land HTNK
-1 strikeobj * 142 159 8 land MGTK
-1 waitgone YAGGUN 142 159 8 200
-1 strikeobj * 142 159 8 land SREF
-1 strikeobj YAGGUN 142 159 12 land SREF
-1 strikeobj * 142 159 8 land HTNK
-1 strikeobj * 142 159 8 land MGTK
-1 waitgone YAGGUN 142 159 8 200
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 attackmovecell HTNK 142 159
-1 attackmovecell MGTK 142 159
-1 attackmovecell MTNK 142 159
-1 strikeobj YAPSYT 178 124 2 land SREF
-1 waitgone YAPSYT 178 124 1 150
-1 strikeobj * 178 124 8 land SREF
-1 strikeobj YAGGUN 178 124 12 land SREF
-1 strikeobj * 178 124 8 land HTNK
-1 strikeobj * 178 124 8 land MGTK
-1 waitgone YAGGUN 178 124 8 200
-1 strikeobj * 178 124 8 land SREF
-1 strikeobj YAGGUN 178 124 12 land SREF
-1 strikeobj * 178 124 8 land HTNK
-1 strikeobj * 178 124 8 land MGTK
-1 waitgone YAGGUN 178 124 8 200
-1 strikeobj * 178 124 8 land SREF
-1 strikeobj YAGGUN 178 124 12 land SREF
-1 strikeobj * 178 124 8 land HTNK
-1 strikeobj * 178 124 8 land MGTK
-1 waitgone YAGGUN 178 124 8 200
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 attackmovecell HTNK 178 124
-1 attackmovecell MGTK 178 124
-1 attackmovecell MTNK 178 124
-1 strikeobj YAPSYT 181 121 2 land SREF
-1 waitgone YAPSYT 181 121 1 150
-1 strikeobj * 181 121 8 land SREF
-1 strikeobj YAGGUN 181 121 12 land SREF
-1 strikeobj * 181 121 8 land HTNK
-1 strikeobj * 181 121 8 land MGTK
-1 waitgone YAGGUN 181 121 8 200
-1 strikeobj * 181 121 8 land SREF
-1 strikeobj YAGGUN 181 121 12 land SREF
-1 strikeobj * 181 121 8 land HTNK
-1 strikeobj * 181 121 8 land MGTK
-1 waitgone YAGGUN 181 121 8 200
-1 strikeobj * 181 121 8 land SREF
-1 strikeobj YAGGUN 181 121 12 land SREF
-1 strikeobj * 181 121 8 land HTNK
-1 strikeobj * 181 121 8 land MGTK
-1 waitgone YAGGUN 181 121 8 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YABRCK 166 131 3 land SREF
-1 strikeobj YABRCK 166 131 3 land HTNK
-1 strikeobj YABRCK 166 131 3 land MGTK
-1 waitgone YABRCK 166 131 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YAWEAP 160 134 3 land SREF
-1 strikeobj YAWEAP 160 134 3 land HTNK
-1 strikeobj YAWEAP 160 134 3 land MGTK
-1 waitgone YAWEAP 160 134 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YACNST 168 122 3 land SREF
-1 strikeobj YACNST 168 122 3 land HTNK
-1 strikeobj YACNST 168 122 3 land MGTK
-1 waitgone YACNST 168 122 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 strikeobj YAGNTC 168 108 3 land SREF
-1 strikeobj YAGNTC 168 108 3 land HTNK
-1 strikeobj YAGNTC 168 108 3 land MGTK
-1 waitgone YAGNTC 168 108 2 200
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 attackmovecell HTNK 181 121
-1 attackmovecell MGTK 181 121
-1 attackmovecell MTNK 181 121
-1 strikeobj YAPSYT 201 127 2 land SREF
-1 waitgone YAPSYT 201 127 1 150
-1 strikeobj * 201 127 8 land SREF
-1 strikeobj YAGGUN 201 127 12 land SREF
-1 strikeobj * 201 127 8 land HTNK
-1 strikeobj * 201 127 8 land MGTK
-1 waitgone YAGGUN 201 127 8 200
-1 strikeobj * 201 127 8 land SREF
-1 strikeobj YAGGUN 201 127 12 land SREF
-1 strikeobj * 201 127 8 land HTNK
-1 strikeobj * 201 127 8 land MGTK
-1 waitgone YAGGUN 201 127 8 200
-1 strikeobj * 201 127 8 land SREF
-1 strikeobj YAGGUN 201 127 12 land SREF
-1 strikeobj * 201 127 8 land HTNK
-1 strikeobj * 201 127 8 land MGTK
-1 waitgone YAGGUN 201 127 8 200
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 attackmovecell HTNK 201 127
-1 attackmovecell MGTK 201 127
-1 attackmovecell MTNK 201 127
-1 strikeobj YAPSYT 218 155 2 land SREF
-1 waitgone YAPSYT 218 155 1 150
-1 strikeobj * 218 155 8 land SREF
-1 strikeobj YAGGUN 218 155 12 land SREF
-1 strikeobj * 218 155 8 land HTNK
-1 strikeobj * 218 155 8 land MGTK
-1 waitgone YAGGUN 218 155 8 200
-1 strikeobj * 218 155 8 land SREF
-1 strikeobj YAGGUN 218 155 12 land SREF
-1 strikeobj * 218 155 8 land HTNK
-1 strikeobj * 218 155 8 land MGTK
-1 waitgone YAGGUN 218 155 8 200
-1 strikeobj * 218 155 8 land SREF
-1 strikeobj YAGGUN 218 155 12 land SREF
-1 strikeobj * 218 155 8 land HTNK
-1 strikeobj * 218 155 8 land MGTK
-1 waitgone YAGGUN 218 155 8 200
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 attackmovecell HTNK 218 155
-1 attackmovecell MGTK 218 155
-1 attackmovecell MTNK 218 155
-1 strikeobj YAPSYT 216 148 2 land SREF
-1 waitgone YAPSYT 216 148 1 150
-1 strikeobj * 216 148 8 land SREF
-1 strikeobj YAGGUN 216 148 12 land SREF
-1 strikeobj * 216 148 8 land HTNK
-1 strikeobj * 216 148 8 land MGTK
-1 waitgone YAGGUN 216 148 8 200
-1 strikeobj * 216 148 8 land SREF
-1 strikeobj YAGGUN 216 148 12 land SREF
-1 strikeobj * 216 148 8 land HTNK
-1 strikeobj * 216 148 8 land MGTK
-1 waitgone YAGGUN 216 148 8 200
-1 strikeobj * 216 148 8 land SREF
-1 strikeobj YAGGUN 216 148 12 land SREF
-1 strikeobj * 216 148 8 land HTNK
-1 strikeobj * 216 148 8 land MGTK
-1 waitgone YAGGUN 216 148 8 200
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 attackmovecell HTNK 216 148
-1 attackmovecell MGTK 216 148
-1 attackmovecell MTNK 216 148
-1 strikeobj YAPSYT 216 143 2 land SREF
-1 waitgone YAPSYT 216 143 1 150
-1 strikeobj * 216 143 8 land SREF
-1 strikeobj YAGGUN 216 143 12 land SREF
-1 strikeobj * 216 143 8 land HTNK
-1 strikeobj * 216 143 8 land MGTK
-1 waitgone YAGGUN 216 143 8 200
-1 strikeobj * 216 143 8 land SREF
-1 strikeobj YAGGUN 216 143 12 land SREF
-1 strikeobj * 216 143 8 land HTNK
-1 strikeobj * 216 143 8 land MGTK
-1 waitgone YAGGUN 216 143 8 200
-1 strikeobj * 216 143 8 land SREF
-1 strikeobj YAGGUN 216 143 12 land SREF
-1 strikeobj * 216 143 8 land HTNK
-1 strikeobj * 216 143 8 land MGTK
-1 waitgone YAGGUN 216 143 8 200
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 attackmovecell HTNK 216 143
-1 attackmovecell MGTK 216 143
-1 attackmovecell MTNK 216 143
-1 strikeobj YAPSYT 218 138 2 land SREF
-1 waitgone YAPSYT 218 138 1 150
-1 strikeobj * 218 138 8 land SREF
-1 strikeobj YAGGUN 218 138 12 land SREF
-1 strikeobj * 218 138 8 land HTNK
-1 strikeobj * 218 138 8 land MGTK
-1 waitgone YAGGUN 218 138 8 200
-1 strikeobj * 218 138 8 land SREF
-1 strikeobj YAGGUN 218 138 12 land SREF
-1 strikeobj * 218 138 8 land HTNK
-1 strikeobj * 218 138 8 land MGTK
-1 waitgone YAGGUN 218 138 8 200
-1 strikeobj * 218 138 8 land SREF
-1 strikeobj YAGGUN 218 138 12 land SREF
-1 strikeobj * 218 138 8 land HTNK
-1 strikeobj * 218 138 8 land MGTK
-1 waitgone YAGGUN 218 138 8 200
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 attackmovecell HTNK 218 138
-1 attackmovecell MGTK 218 138
-1 attackmovecell MTNK 218 138
-1 strikeobj YAPSYT 228 138 2 land SREF
-1 waitgone YAPSYT 228 138 1 150
-1 strikeobj * 228 138 8 land SREF
-1 strikeobj YAGGUN 228 138 12 land SREF
-1 strikeobj * 228 138 8 land HTNK
-1 strikeobj * 228 138 8 land MGTK
-1 waitgone YAGGUN 228 138 8 200
-1 strikeobj * 228 138 8 land SREF
-1 strikeobj YAGGUN 228 138 12 land SREF
-1 strikeobj * 228 138 8 land HTNK
-1 strikeobj * 228 138 8 land MGTK
-1 waitgone YAGGUN 228 138 8 200
-1 strikeobj * 228 138 8 land SREF
-1 strikeobj YAGGUN 228 138 12 land SREF
-1 strikeobj * 228 138 8 land HTNK
-1 strikeobj * 228 138 8 land MGTK
-1 waitgone YAGGUN 228 138 8 200
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 attackmovecell HTNK 228 138
-1 attackmovecell MGTK 228 138
-1 attackmovecell MTNK 228 138
-1 strikeobj YAPSYT 228 155 2 land SREF
-1 waitgone YAPSYT 228 155 1 150
-1 strikeobj * 228 155 8 land SREF
-1 strikeobj YAGGUN 228 155 12 land SREF
-1 strikeobj * 228 155 8 land HTNK
-1 strikeobj * 228 155 8 land MGTK
-1 waitgone YAGGUN 228 155 8 200
-1 strikeobj * 228 155 8 land SREF
-1 strikeobj YAGGUN 228 155 12 land SREF
-1 strikeobj * 228 155 8 land HTNK
-1 strikeobj * 228 155 8 land MGTK
-1 waitgone YAGGUN 228 155 8 200
-1 strikeobj * 228 155 8 land SREF
-1 strikeobj YAGGUN 228 155 12 land SREF
-1 strikeobj * 228 155 8 land HTNK
-1 strikeobj * 228 155 8 land MGTK
-1 waitgone YAGGUN 228 155 8 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj YAPPET 221 144 3 land SREF
-1 strikeobj YAPPET 221 144 3 land HTNK
-1 strikeobj YAPPET 221 144 3 land MGTK
-1 waitgone YAPPET 221 144 2 200
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj INIT 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YENGINEER 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj VIRUS 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YURI 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YURIPR 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj SLAV 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj LTNK 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YTNK 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj SMIN 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj MGTK 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj BRUTE 195 140 55 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj INIT 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YENGINEER 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj VIRUS 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YURI 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YURIPR 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj SLAV 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj LTNK 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj YTNK 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 waittrigger 06B9B43C 300
-1 strikeobj * 195 140 55 land HTNK
-1 strikeobj * 195 140 55 land MGTK
-1 strikeobj * 195 140 55 land SREF
-1 strikeobj YABRCK 150 140 140 land HTNK
-1 strikeobj YABRCK 150 140 140 land MGTK
-1 strikeobj YABRCK 150 140 140 land SREF
-1 strikeobj YAWEAP 150 140 140 land HTNK
-1 strikeobj YAWEAP 150 140 140 land MGTK
-1 strikeobj YAWEAP 150 140 140 land SREF
-1 strikeobj YACNST 150 140 140 land HTNK
-1 strikeobj YACNST 150 140 140 land MGTK
-1 strikeobj YACNST 150 140 140 land SREF
-1 strikeobj * 87 125 25 land MTNK
-1 strikeobj SMIN 150 140 140 land HTNK
-1 waittrigger 06B9B43C 300
-600 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 capture ENGINEER 82 123
+1501 killhouse Russians 3
+1501 killhouse YuriCountry 3
+1501 killhouse Yuri2 3
+1501 killhouse Yuri3 3
+1801 capture ENGINEER 82 123
+1801 killhouse Russians 3
+1801 killhouse YuriCountry 3
+1801 killhouse Yuri2 3
+1801 killhouse Yuri3 3
+2101 capture ENGINEER 82 123
+2101 killhouse Russians 3
+2101 killhouse YuriCountry 3
+2101 killhouse Yuri2 3
+2101 killhouse Yuri3 3
+2401 capture ENGINEER 82 123
+2401 killhouse Russians 3
+2401 killhouse YuriCountry 3
+2401 killhouse Yuri2 3
+2401 killhouse Yuri3 3
+2701 capture ENGINEER 82 123
+2701 killhouse Russians 3
+2701 killhouse YuriCountry 3
+2701 killhouse Yuri2 3
+2701 killhouse Yuri3 3
+3001 capture ENGINEER 80 128
+3001 killhouse Russians 3
+3001 killhouse YuriCountry 3
+3001 killhouse Yuri2 3
+3001 killhouse Yuri3 3
+3301 capture ENGINEER 80 128
+3301 killhouse Russians 3
+3301 killhouse YuriCountry 3
+3301 killhouse Yuri2 3
+3301 killhouse Yuri3 3
+3601 capture ENGINEER 80 128
+3601 killhouse Russians 3
+3601 killhouse YuriCountry 3
+3601 killhouse Yuri2 3
+3601 killhouse Yuri3 3
+3901 capture ENGINEER 80 128
+3901 killhouse Russians 3
+3901 killhouse YuriCountry 3
+3901 killhouse Yuri2 3
+3901 killhouse Yuri3 3
+4201 capture ENGINEER 80 128
+4201 killhouse Russians 3
+4201 killhouse YuriCountry 3
+4201 killhouse Yuri2 3
+4201 killhouse Yuri3 3
+4502 produce NAPOWR
+4503 place NAPOWR
+4503 killhouse Russians 3
+4503 killhouse YuriCountry 3
+4503 killhouse Yuri2 3
+4503 killhouse Yuri3 3
+4563 place NAPOWR
+4563 killhouse Russians 3
+4563 killhouse YuriCountry 3
+4563 killhouse Yuri2 3
+4563 killhouse Yuri3 3
+4623 place NAPOWR
+4623 killhouse Russians 3
+4623 killhouse YuriCountry 3
+4623 killhouse Yuri2 3
+4623 killhouse Yuri3 3
+4683 place NAPOWR
+4683 killhouse Russians 3
+4683 killhouse YuriCountry 3
+4683 killhouse Yuri2 3
+4683 killhouse Yuri3 3
+4743 place NAPOWR
+4743 killhouse Russians 3
+4743 killhouse YuriCountry 3
+4743 killhouse Yuri2 3
+4743 killhouse Yuri3 3
+4803 place NAPOWR
+4803 killhouse Russians 3
+4803 killhouse YuriCountry 3
+4803 killhouse Yuri2 3
+4803 killhouse Yuri3 3
+4863 place NAPOWR
+4863 killhouse Russians 3
+4863 killhouse YuriCountry 3
+4863 killhouse Yuri2 3
+4863 killhouse Yuri3 3
+4923 place NAPOWR
+4923 killhouse Russians 3
+4923 killhouse YuriCountry 3
+4923 killhouse Yuri2 3
+4923 killhouse Yuri3 3
+4983 place NAPOWR
+4983 killhouse Russians 3
+4983 killhouse YuriCountry 3
+4983 killhouse Yuri2 3
+4983 killhouse Yuri3 3
+5043 place NAPOWR
+5043 killhouse Russians 3
+5043 killhouse YuriCountry 3
+5043 killhouse Yuri2 3
+5043 killhouse Yuri3 3
+5103 place NAPOWR
+5103 killhouse Russians 3
+5103 killhouse YuriCountry 3
+5103 killhouse Yuri2 3
+5103 killhouse Yuri3 3
+5163 place NAPOWR
+5163 killhouse Russians 3
+5163 killhouse YuriCountry 3
+5163 killhouse Yuri2 3
+5163 killhouse Yuri3 3
+5223 place NAPOWR
+5223 killhouse Russians 3
+5223 killhouse YuriCountry 3
+5223 killhouse Yuri2 3
+5223 killhouse Yuri3 3
+5283 place NAPOWR
+5283 killhouse Russians 3
+5283 killhouse YuriCountry 3
+5283 killhouse Yuri2 3
+5283 killhouse Yuri3 3
+5343 place NAPOWR
+5343 killhouse Russians 3
+5343 killhouse YuriCountry 3
+5343 killhouse Yuri2 3
+5343 killhouse Yuri3 3
+5403 place NAPOWR
+5403 killhouse Russians 3
+5403 killhouse YuriCountry 3
+5403 killhouse Yuri2 3
+5403 killhouse Yuri3 3
+5463 place NAPOWR
+5463 killhouse Russians 3
+5463 killhouse YuriCountry 3
+5463 killhouse Yuri2 3
+5463 killhouse Yuri3 3
+5523 place NAPOWR
+5523 killhouse Russians 3
+5523 killhouse YuriCountry 3
+5523 killhouse Yuri2 3
+5523 killhouse Yuri3 3
+5583 place NAPOWR
+5583 killhouse Russians 3
+5583 killhouse YuriCountry 3
+5583 killhouse Yuri2 3
+5583 killhouse Yuri3 3
+5643 place NAPOWR
+5643 killhouse Russians 3
+5643 killhouse YuriCountry 3
+5643 killhouse Yuri2 3
+5643 killhouse Yuri3 3
+5703 place NAPOWR
+5703 killhouse Russians 3
+5703 killhouse YuriCountry 3
+5703 killhouse Yuri2 3
+5703 killhouse Yuri3 3
+5763 place NAPOWR
+5763 killhouse Russians 3
+5763 killhouse YuriCountry 3
+5763 killhouse Yuri2 3
+5763 killhouse Yuri3 3
+5803 produce NAREFN
+5804 place NAREFN
+5804 killhouse Russians 3
+5804 killhouse YuriCountry 3
+5804 killhouse Yuri2 3
+5804 killhouse Yuri3 3
+5864 place NAREFN
+5864 killhouse Russians 3
+5864 killhouse YuriCountry 3
+5864 killhouse Yuri2 3
+5864 killhouse Yuri3 3
+5924 place NAREFN
+5924 killhouse Russians 3
+5924 killhouse YuriCountry 3
+5924 killhouse Yuri2 3
+5924 killhouse Yuri3 3
+5984 place NAREFN
+5984 killhouse Russians 3
+5984 killhouse YuriCountry 3
+5984 killhouse Yuri2 3
+5984 killhouse Yuri3 3
+6044 place NAREFN
+6044 killhouse Russians 3
+6044 killhouse YuriCountry 3
+6044 killhouse Yuri2 3
+6044 killhouse Yuri3 3
+6104 place NAREFN
+6104 killhouse Russians 3
+6104 killhouse YuriCountry 3
+6104 killhouse Yuri2 3
+6104 killhouse Yuri3 3
+6164 place NAREFN
+6164 killhouse Russians 3
+6164 killhouse YuriCountry 3
+6164 killhouse Yuri2 3
+6164 killhouse Yuri3 3
+6224 place NAREFN
+6224 killhouse Russians 3
+6224 killhouse YuriCountry 3
+6224 killhouse Yuri2 3
+6224 killhouse Yuri3 3
+6284 place NAREFN
+6284 killhouse Russians 3
+6284 killhouse YuriCountry 3
+6284 killhouse Yuri2 3
+6284 killhouse Yuri3 3
+6344 place NAREFN
+6344 killhouse Russians 3
+6344 killhouse YuriCountry 3
+6344 killhouse Yuri2 3
+6344 killhouse Yuri3 3
+6404 place NAREFN
+6404 killhouse Russians 3
+6404 killhouse YuriCountry 3
+6404 killhouse Yuri2 3
+6404 killhouse Yuri3 3
+6464 place NAREFN
+6464 killhouse Russians 3
+6464 killhouse YuriCountry 3
+6464 killhouse Yuri2 3
+6464 killhouse Yuri3 3
+6524 place NAREFN
+6524 killhouse Russians 3
+6524 killhouse YuriCountry 3
+6524 killhouse Yuri2 3
+6524 killhouse Yuri3 3
+6584 place NAREFN
+6584 killhouse Russians 3
+6584 killhouse YuriCountry 3
+6584 killhouse Yuri2 3
+6584 killhouse Yuri3 3
+6644 place NAREFN
+6644 killhouse Russians 3
+6644 killhouse YuriCountry 3
+6644 killhouse Yuri2 3
+6644 killhouse Yuri3 3
+6704 place NAREFN
+6704 killhouse Russians 3
+6704 killhouse YuriCountry 3
+6704 killhouse Yuri2 3
+6704 killhouse Yuri3 3
+6764 place NAREFN
+6764 killhouse Russians 3
+6764 killhouse YuriCountry 3
+6764 killhouse Yuri2 3
+6764 killhouse Yuri3 3
+6824 place NAREFN
+6824 killhouse Russians 3
+6824 killhouse YuriCountry 3
+6824 killhouse Yuri2 3
+6824 killhouse Yuri3 3
+6884 place NAREFN
+6884 killhouse Russians 3
+6884 killhouse YuriCountry 3
+6884 killhouse Yuri2 3
+6884 killhouse Yuri3 3
+6944 place NAREFN
+6944 killhouse Russians 3
+6944 killhouse YuriCountry 3
+6944 killhouse Yuri2 3
+6944 killhouse Yuri3 3
+7004 place NAREFN
+7004 killhouse Russians 3
+7004 killhouse YuriCountry 3
+7004 killhouse Yuri2 3
+7004 killhouse Yuri3 3
+7064 place NAREFN
+7064 killhouse Russians 3
+7064 killhouse YuriCountry 3
+7064 killhouse Yuri2 3
+7064 killhouse Yuri3 3
+7104 produce NARADR
+7105 place NARADR
+7105 killhouse Russians 3
+7105 killhouse YuriCountry 3
+7105 killhouse Yuri2 3
+7105 killhouse Yuri3 3
+7165 place NARADR
+7165 killhouse Russians 3
+7165 killhouse YuriCountry 3
+7165 killhouse Yuri2 3
+7165 killhouse Yuri3 3
+7225 place NARADR
+7225 killhouse Russians 3
+7225 killhouse YuriCountry 3
+7225 killhouse Yuri2 3
+7225 killhouse Yuri3 3
+7285 place NARADR
+7285 killhouse Russians 3
+7285 killhouse YuriCountry 3
+7285 killhouse Yuri2 3
+7285 killhouse Yuri3 3
+7345 place NARADR
+7345 killhouse Russians 3
+7345 killhouse YuriCountry 3
+7345 killhouse Yuri2 3
+7345 killhouse Yuri3 3
+7405 place NARADR
+7405 killhouse Russians 3
+7405 killhouse YuriCountry 3
+7405 killhouse Yuri2 3
+7405 killhouse Yuri3 3
+7465 place NARADR
+7465 killhouse Russians 3
+7465 killhouse YuriCountry 3
+7465 killhouse Yuri2 3
+7465 killhouse Yuri3 3
+7525 place NARADR
+7525 killhouse Russians 3
+7525 killhouse YuriCountry 3
+7525 killhouse Yuri2 3
+7525 killhouse Yuri3 3
+7585 place NARADR
+7585 killhouse Russians 3
+7585 killhouse YuriCountry 3
+7585 killhouse Yuri2 3
+7585 killhouse Yuri3 3
+7645 place NARADR
+7645 killhouse Russians 3
+7645 killhouse YuriCountry 3
+7645 killhouse Yuri2 3
+7645 killhouse Yuri3 3
+7705 place NARADR
+7705 killhouse Russians 3
+7705 killhouse YuriCountry 3
+7705 killhouse Yuri2 3
+7705 killhouse Yuri3 3
+7765 place NARADR
+7765 killhouse Russians 3
+7765 killhouse YuriCountry 3
+7765 killhouse Yuri2 3
+7765 killhouse Yuri3 3
+7825 place NARADR
+7825 killhouse Russians 3
+7825 killhouse YuriCountry 3
+7825 killhouse Yuri2 3
+7825 killhouse Yuri3 3
+7885 place NARADR
+7885 killhouse Russians 3
+7885 killhouse YuriCountry 3
+7885 killhouse Yuri2 3
+7885 killhouse Yuri3 3
+7945 place NARADR
+7945 killhouse Russians 3
+7945 killhouse YuriCountry 3
+7945 killhouse Yuri2 3
+7945 killhouse Yuri3 3
+8005 place NARADR
+8005 killhouse Russians 3
+8005 killhouse YuriCountry 3
+8005 killhouse Yuri2 3
+8005 killhouse Yuri3 3
+8065 place NARADR
+8065 killhouse Russians 3
+8065 killhouse YuriCountry 3
+8065 killhouse Yuri2 3
+8065 killhouse Yuri3 3
+8125 place NARADR
+8125 killhouse Russians 3
+8125 killhouse YuriCountry 3
+8125 killhouse Yuri2 3
+8125 killhouse Yuri3 3
+8185 place NARADR
+8185 killhouse Russians 3
+8185 killhouse YuriCountry 3
+8185 killhouse Yuri2 3
+8185 killhouse Yuri3 3
+8245 place NARADR
+8245 killhouse Russians 3
+8245 killhouse YuriCountry 3
+8245 killhouse Yuri2 3
+8245 killhouse Yuri3 3
+8305 place NARADR
+8305 killhouse Russians 3
+8305 killhouse YuriCountry 3
+8305 killhouse Yuri2 3
+8305 killhouse Yuri3 3
+8365 place NARADR
+8365 killhouse Russians 3
+8365 killhouse YuriCountry 3
+8365 killhouse Yuri2 3
+8365 killhouse Yuri3 3
+8406 waittrigger Chrono_Support 6000
+8407 killhouse Russians 3
+8407 killhouse YuriCountry 3
+8407 killhouse Yuri2 3
+8407 killhouse Yuri3 3
+8707 killhouse Russians 3
+8707 killhouse YuriCountry 3
+8707 killhouse Yuri2 3
+8707 killhouse Yuri3 3
+9007 killhouse Russians 3
+9007 killhouse YuriCountry 3
+9007 killhouse Yuri2 3
+9007 killhouse Yuri3 3
+9308 move AMCV 106 190
+9308 killhouse Russians 3
+9308 killhouse YuriCountry 3
+9308 killhouse Yuri2 3
+9308 killhouse Yuri3 3
+9808 select AMCV
+9808 command DeployObject
+9809 killhouse Russians 3
+9809 killhouse YuriCountry 3
+9809 killhouse Yuri2 3
+9809 killhouse Yuri3 3
+9959 move AMCV 110 186
+9959 killhouse Russians 3
+9959 killhouse YuriCountry 3
+9959 killhouse Yuri2 3
+9959 killhouse Yuri3 3
+10459 select AMCV
+10459 command DeployObject
+10460 killhouse Russians 3
+10460 killhouse YuriCountry 3
+10460 killhouse Yuri2 3
+10460 killhouse Yuri3 3
+10610 move AMCV 102 186
+10610 killhouse Russians 3
+10610 killhouse YuriCountry 3
+10610 killhouse Yuri2 3
+10610 killhouse Yuri3 3
+11110 select AMCV
+11110 command DeployObject
+11111 killhouse Russians 3
+11111 killhouse YuriCountry 3
+11111 killhouse Yuri2 3
+11111 killhouse Yuri3 3
+11261 sell 82 123
+11262 killhouse Russians 3
+11262 killhouse YuriCountry 3
+11262 killhouse Yuri2 3
+11262 killhouse Yuri3 3
+11362 killhouse Russians 3
+11362 killhouse YuriCountry 3
+11362 killhouse Yuri2 3
+11362 killhouse Yuri3 3
+11462 killhouse Russians 3
+11462 killhouse YuriCountry 3
+11462 killhouse Yuri2 3
+11462 killhouse Yuri3 3
+11562 produce GAPOWR
+11563 place GAPOWR
+11563 killhouse Russians 3
+11563 killhouse YuriCountry 3
+11563 killhouse Yuri2 3
+11563 killhouse Yuri3 3
+11623 place GAPOWR
+11623 killhouse Russians 3
+11623 killhouse YuriCountry 3
+11623 killhouse Yuri2 3
+11623 killhouse Yuri3 3
+11683 place GAPOWR
+11683 killhouse Russians 3
+11683 killhouse YuriCountry 3
+11683 killhouse Yuri2 3
+11683 killhouse Yuri3 3
+11743 place GAPOWR
+11743 killhouse Russians 3
+11743 killhouse YuriCountry 3
+11743 killhouse Yuri2 3
+11743 killhouse Yuri3 3
+11803 place GAPOWR
+11803 killhouse Russians 3
+11803 killhouse YuriCountry 3
+11803 killhouse Yuri2 3
+11803 killhouse Yuri3 3
+11863 place GAPOWR
+11863 killhouse Russians 3
+11863 killhouse YuriCountry 3
+11863 killhouse Yuri2 3
+11863 killhouse Yuri3 3
+11923 place GAPOWR
+11923 killhouse Russians 3
+11923 killhouse YuriCountry 3
+11923 killhouse Yuri2 3
+11923 killhouse Yuri3 3
+11983 place GAPOWR
+11983 killhouse Russians 3
+11983 killhouse YuriCountry 3
+11983 killhouse Yuri2 3
+11983 killhouse Yuri3 3
+12043 place GAPOWR
+12043 killhouse Russians 3
+12043 killhouse YuriCountry 3
+12043 killhouse Yuri2 3
+12043 killhouse Yuri3 3
+12103 place GAPOWR
+12103 killhouse Russians 3
+12103 killhouse YuriCountry 3
+12103 killhouse Yuri2 3
+12103 killhouse Yuri3 3
+12163 place GAPOWR
+12163 killhouse Russians 3
+12163 killhouse YuriCountry 3
+12163 killhouse Yuri2 3
+12163 killhouse Yuri3 3
+12223 place GAPOWR
+12223 killhouse Russians 3
+12223 killhouse YuriCountry 3
+12223 killhouse Yuri2 3
+12223 killhouse Yuri3 3
+12283 place GAPOWR
+12283 killhouse Russians 3
+12283 killhouse YuriCountry 3
+12283 killhouse Yuri2 3
+12283 killhouse Yuri3 3
+12343 place GAPOWR
+12343 killhouse Russians 3
+12343 killhouse YuriCountry 3
+12343 killhouse Yuri2 3
+12343 killhouse Yuri3 3
+12403 place GAPOWR
+12403 killhouse Russians 3
+12403 killhouse YuriCountry 3
+12403 killhouse Yuri2 3
+12403 killhouse Yuri3 3
+12463 place GAPOWR
+12463 killhouse Russians 3
+12463 killhouse YuriCountry 3
+12463 killhouse Yuri2 3
+12463 killhouse Yuri3 3
+12523 place GAPOWR
+12523 killhouse Russians 3
+12523 killhouse YuriCountry 3
+12523 killhouse Yuri2 3
+12523 killhouse Yuri3 3
+12583 place GAPOWR
+12583 killhouse Russians 3
+12583 killhouse YuriCountry 3
+12583 killhouse Yuri2 3
+12583 killhouse Yuri3 3
+12643 place GAPOWR
+12643 killhouse Russians 3
+12643 killhouse YuriCountry 3
+12643 killhouse Yuri2 3
+12643 killhouse Yuri3 3
+12703 place GAPOWR
+12703 killhouse Russians 3
+12703 killhouse YuriCountry 3
+12703 killhouse Yuri2 3
+12703 killhouse Yuri3 3
+12763 place GAPOWR
+12763 killhouse Russians 3
+12763 killhouse YuriCountry 3
+12763 killhouse Yuri2 3
+12763 killhouse Yuri3 3
+12823 place GAPOWR
+12823 killhouse Russians 3
+12823 killhouse YuriCountry 3
+12823 killhouse Yuri2 3
+12823 killhouse Yuri3 3
+12863 produce GAPILE
+12864 place GAPILE
+12864 killhouse Russians 3
+12864 killhouse YuriCountry 3
+12864 killhouse Yuri2 3
+12864 killhouse Yuri3 3
+12924 place GAPILE
+12924 killhouse Russians 3
+12924 killhouse YuriCountry 3
+12924 killhouse Yuri2 3
+12924 killhouse Yuri3 3
+12984 place GAPILE
+12984 killhouse Russians 3
+12984 killhouse YuriCountry 3
+12984 killhouse Yuri2 3
+12984 killhouse Yuri3 3
+13044 place GAPILE
+13044 killhouse Russians 3
+13044 killhouse YuriCountry 3
+13044 killhouse Yuri2 3
+13044 killhouse Yuri3 3
+13104 place GAPILE
+13104 killhouse Russians 3
+13104 killhouse YuriCountry 3
+13104 killhouse Yuri2 3
+13104 killhouse Yuri3 3
+13164 place GAPILE
+13164 killhouse Russians 3
+13164 killhouse YuriCountry 3
+13164 killhouse Yuri2 3
+13164 killhouse Yuri3 3
+13224 place GAPILE
+13224 killhouse Russians 3
+13224 killhouse YuriCountry 3
+13224 killhouse Yuri2 3
+13224 killhouse Yuri3 3
+13284 place GAPILE
+13284 killhouse Russians 3
+13284 killhouse YuriCountry 3
+13284 killhouse Yuri2 3
+13284 killhouse Yuri3 3
+13344 place GAPILE
+13344 killhouse Russians 3
+13344 killhouse YuriCountry 3
+13344 killhouse Yuri2 3
+13344 killhouse Yuri3 3
+13404 place GAPILE
+13404 killhouse Russians 3
+13404 killhouse YuriCountry 3
+13404 killhouse Yuri2 3
+13404 killhouse Yuri3 3
+13464 place GAPILE
+13464 killhouse Russians 3
+13464 killhouse YuriCountry 3
+13464 killhouse Yuri2 3
+13464 killhouse Yuri3 3
+13524 place GAPILE
+13524 killhouse Russians 3
+13524 killhouse YuriCountry 3
+13524 killhouse Yuri2 3
+13524 killhouse Yuri3 3
+13584 place GAPILE
+13584 killhouse Russians 3
+13584 killhouse YuriCountry 3
+13584 killhouse Yuri2 3
+13584 killhouse Yuri3 3
+13644 place GAPILE
+13644 killhouse Russians 3
+13644 killhouse YuriCountry 3
+13644 killhouse Yuri2 3
+13644 killhouse Yuri3 3
+13704 place GAPILE
+13704 killhouse Russians 3
+13704 killhouse YuriCountry 3
+13704 killhouse Yuri2 3
+13704 killhouse Yuri3 3
+13764 place GAPILE
+13764 killhouse Russians 3
+13764 killhouse YuriCountry 3
+13764 killhouse Yuri2 3
+13764 killhouse Yuri3 3
+13824 place GAPILE
+13824 killhouse Russians 3
+13824 killhouse YuriCountry 3
+13824 killhouse Yuri2 3
+13824 killhouse Yuri3 3
+13884 place GAPILE
+13884 killhouse Russians 3
+13884 killhouse YuriCountry 3
+13884 killhouse Yuri2 3
+13884 killhouse Yuri3 3
+13944 place GAPILE
+13944 killhouse Russians 3
+13944 killhouse YuriCountry 3
+13944 killhouse Yuri2 3
+13944 killhouse Yuri3 3
+14004 place GAPILE
+14004 killhouse Russians 3
+14004 killhouse YuriCountry 3
+14004 killhouse Yuri2 3
+14004 killhouse Yuri3 3
+14064 place GAPILE
+14064 killhouse Russians 3
+14064 killhouse YuriCountry 3
+14064 killhouse Yuri2 3
+14064 killhouse Yuri3 3
+14124 place GAPILE
+14124 killhouse Russians 3
+14124 killhouse YuriCountry 3
+14124 killhouse Yuri2 3
+14124 killhouse Yuri3 3
+14164 produce GAREFN
+14165 place GAREFN
+14165 killhouse Russians 3
+14165 killhouse YuriCountry 3
+14165 killhouse Yuri2 3
+14165 killhouse Yuri3 3
+14225 place GAREFN
+14225 killhouse Russians 3
+14225 killhouse YuriCountry 3
+14225 killhouse Yuri2 3
+14225 killhouse Yuri3 3
+14285 place GAREFN
+14285 killhouse Russians 3
+14285 killhouse YuriCountry 3
+14285 killhouse Yuri2 3
+14285 killhouse Yuri3 3
+14345 place GAREFN
+14345 killhouse Russians 3
+14345 killhouse YuriCountry 3
+14345 killhouse Yuri2 3
+14345 killhouse Yuri3 3
+14405 place GAREFN
+14405 killhouse Russians 3
+14405 killhouse YuriCountry 3
+14405 killhouse Yuri2 3
+14405 killhouse Yuri3 3
+14465 place GAREFN
+14465 killhouse Russians 3
+14465 killhouse YuriCountry 3
+14465 killhouse Yuri2 3
+14465 killhouse Yuri3 3
+14525 place GAREFN
+14525 killhouse Russians 3
+14525 killhouse YuriCountry 3
+14525 killhouse Yuri2 3
+14525 killhouse Yuri3 3
+14585 place GAREFN
+14585 killhouse Russians 3
+14585 killhouse YuriCountry 3
+14585 killhouse Yuri2 3
+14585 killhouse Yuri3 3
+14645 place GAREFN
+14645 killhouse Russians 3
+14645 killhouse YuriCountry 3
+14645 killhouse Yuri2 3
+14645 killhouse Yuri3 3
+14705 place GAREFN
+14705 killhouse Russians 3
+14705 killhouse YuriCountry 3
+14705 killhouse Yuri2 3
+14705 killhouse Yuri3 3
+14765 place GAREFN
+14765 killhouse Russians 3
+14765 killhouse YuriCountry 3
+14765 killhouse Yuri2 3
+14765 killhouse Yuri3 3
+14825 place GAREFN
+14825 killhouse Russians 3
+14825 killhouse YuriCountry 3
+14825 killhouse Yuri2 3
+14825 killhouse Yuri3 3
+14885 place GAREFN
+14885 killhouse Russians 3
+14885 killhouse YuriCountry 3
+14885 killhouse Yuri2 3
+14885 killhouse Yuri3 3
+14945 place GAREFN
+14945 killhouse Russians 3
+14945 killhouse YuriCountry 3
+14945 killhouse Yuri2 3
+14945 killhouse Yuri3 3
+15005 place GAREFN
+15005 killhouse Russians 3
+15005 killhouse YuriCountry 3
+15005 killhouse Yuri2 3
+15005 killhouse Yuri3 3
+15065 place GAREFN
+15065 killhouse Russians 3
+15065 killhouse YuriCountry 3
+15065 killhouse Yuri2 3
+15065 killhouse Yuri3 3
+15125 place GAREFN
+15125 killhouse Russians 3
+15125 killhouse YuriCountry 3
+15125 killhouse Yuri2 3
+15125 killhouse Yuri3 3
+15185 place GAREFN
+15185 killhouse Russians 3
+15185 killhouse YuriCountry 3
+15185 killhouse Yuri2 3
+15185 killhouse Yuri3 3
+15245 place GAREFN
+15245 killhouse Russians 3
+15245 killhouse YuriCountry 3
+15245 killhouse Yuri2 3
+15245 killhouse Yuri3 3
+15305 place GAREFN
+15305 killhouse Russians 3
+15305 killhouse YuriCountry 3
+15305 killhouse Yuri2 3
+15305 killhouse Yuri3 3
+15365 place GAREFN
+15365 killhouse Russians 3
+15365 killhouse YuriCountry 3
+15365 killhouse Yuri2 3
+15365 killhouse Yuri3 3
+15425 place GAREFN
+15425 killhouse Russians 3
+15425 killhouse YuriCountry 3
+15425 killhouse Yuri2 3
+15425 killhouse Yuri3 3
+15465 produce GAWEAP
+15466 place GAWEAP
+15466 killhouse Russians 3
+15466 killhouse YuriCountry 3
+15466 killhouse Yuri2 3
+15466 killhouse Yuri3 3
+15526 place GAWEAP
+15526 killhouse Russians 3
+15526 killhouse YuriCountry 3
+15526 killhouse Yuri2 3
+15526 killhouse Yuri3 3
+15586 place GAWEAP
+15586 killhouse Russians 3
+15586 killhouse YuriCountry 3
+15586 killhouse Yuri2 3
+15586 killhouse Yuri3 3
+15646 place GAWEAP
+15646 killhouse Russians 3
+15646 killhouse YuriCountry 3
+15646 killhouse Yuri2 3
+15646 killhouse Yuri3 3
+15706 place GAWEAP
+15706 killhouse Russians 3
+15706 killhouse YuriCountry 3
+15706 killhouse Yuri2 3
+15706 killhouse Yuri3 3
+15766 place GAWEAP
+15766 killhouse Russians 3
+15766 killhouse YuriCountry 3
+15766 killhouse Yuri2 3
+15766 killhouse Yuri3 3
+15826 place GAWEAP
+15826 killhouse Russians 3
+15826 killhouse YuriCountry 3
+15826 killhouse Yuri2 3
+15826 killhouse Yuri3 3
+15886 place GAWEAP
+15886 killhouse Russians 3
+15886 killhouse YuriCountry 3
+15886 killhouse Yuri2 3
+15886 killhouse Yuri3 3
+15946 place GAWEAP
+15946 killhouse Russians 3
+15946 killhouse YuriCountry 3
+15946 killhouse Yuri2 3
+15946 killhouse Yuri3 3
+16006 place GAWEAP
+16006 killhouse Russians 3
+16006 killhouse YuriCountry 3
+16006 killhouse Yuri2 3
+16006 killhouse Yuri3 3
+16066 place GAWEAP
+16066 killhouse Russians 3
+16066 killhouse YuriCountry 3
+16066 killhouse Yuri2 3
+16066 killhouse Yuri3 3
+16126 place GAWEAP
+16126 killhouse Russians 3
+16126 killhouse YuriCountry 3
+16126 killhouse Yuri2 3
+16126 killhouse Yuri3 3
+16186 place GAWEAP
+16186 killhouse Russians 3
+16186 killhouse YuriCountry 3
+16186 killhouse Yuri2 3
+16186 killhouse Yuri3 3
+16246 place GAWEAP
+16246 killhouse Russians 3
+16246 killhouse YuriCountry 3
+16246 killhouse Yuri2 3
+16246 killhouse Yuri3 3
+16306 place GAWEAP
+16306 killhouse Russians 3
+16306 killhouse YuriCountry 3
+16306 killhouse Yuri2 3
+16306 killhouse Yuri3 3
+16366 place GAWEAP
+16366 killhouse Russians 3
+16366 killhouse YuriCountry 3
+16366 killhouse Yuri2 3
+16366 killhouse Yuri3 3
+16426 place GAWEAP
+16426 killhouse Russians 3
+16426 killhouse YuriCountry 3
+16426 killhouse Yuri2 3
+16426 killhouse Yuri3 3
+16486 place GAWEAP
+16486 killhouse Russians 3
+16486 killhouse YuriCountry 3
+16486 killhouse Yuri2 3
+16486 killhouse Yuri3 3
+16546 place GAWEAP
+16546 killhouse Russians 3
+16546 killhouse YuriCountry 3
+16546 killhouse Yuri2 3
+16546 killhouse Yuri3 3
+16606 place GAWEAP
+16606 killhouse Russians 3
+16606 killhouse YuriCountry 3
+16606 killhouse Yuri2 3
+16606 killhouse Yuri3 3
+16666 place GAWEAP
+16666 killhouse Russians 3
+16666 killhouse YuriCountry 3
+16666 killhouse Yuri2 3
+16666 killhouse Yuri3 3
+16726 place GAWEAP
+16726 killhouse Russians 3
+16726 killhouse YuriCountry 3
+16726 killhouse Yuri2 3
+16726 killhouse Yuri3 3
+16766 produce GAPOWR
+16767 place GAPOWR
+16767 killhouse Russians 3
+16767 killhouse YuriCountry 3
+16767 killhouse Yuri2 3
+16767 killhouse Yuri3 3
+16827 place GAPOWR
+16827 killhouse Russians 3
+16827 killhouse YuriCountry 3
+16827 killhouse Yuri2 3
+16827 killhouse Yuri3 3
+16887 place GAPOWR
+16887 killhouse Russians 3
+16887 killhouse YuriCountry 3
+16887 killhouse Yuri2 3
+16887 killhouse Yuri3 3
+16947 place GAPOWR
+16947 killhouse Russians 3
+16947 killhouse YuriCountry 3
+16947 killhouse Yuri2 3
+16947 killhouse Yuri3 3
+17007 place GAPOWR
+17007 killhouse Russians 3
+17007 killhouse YuriCountry 3
+17007 killhouse Yuri2 3
+17007 killhouse Yuri3 3
+17067 place GAPOWR
+17067 killhouse Russians 3
+17067 killhouse YuriCountry 3
+17067 killhouse Yuri2 3
+17067 killhouse Yuri3 3
+17127 place GAPOWR
+17127 killhouse Russians 3
+17127 killhouse YuriCountry 3
+17127 killhouse Yuri2 3
+17127 killhouse Yuri3 3
+17187 place GAPOWR
+17187 killhouse Russians 3
+17187 killhouse YuriCountry 3
+17187 killhouse Yuri2 3
+17187 killhouse Yuri3 3
+17247 place GAPOWR
+17247 killhouse Russians 3
+17247 killhouse YuriCountry 3
+17247 killhouse Yuri2 3
+17247 killhouse Yuri3 3
+17307 place GAPOWR
+17307 killhouse Russians 3
+17307 killhouse YuriCountry 3
+17307 killhouse Yuri2 3
+17307 killhouse Yuri3 3
+17367 place GAPOWR
+17367 killhouse Russians 3
+17367 killhouse YuriCountry 3
+17367 killhouse Yuri2 3
+17367 killhouse Yuri3 3
+17427 place GAPOWR
+17427 killhouse Russians 3
+17427 killhouse YuriCountry 3
+17427 killhouse Yuri2 3
+17427 killhouse Yuri3 3
+17487 place GAPOWR
+17487 killhouse Russians 3
+17487 killhouse YuriCountry 3
+17487 killhouse Yuri2 3
+17487 killhouse Yuri3 3
+17547 place GAPOWR
+17547 killhouse Russians 3
+17547 killhouse YuriCountry 3
+17547 killhouse Yuri2 3
+17547 killhouse Yuri3 3
+17607 place GAPOWR
+17607 killhouse Russians 3
+17607 killhouse YuriCountry 3
+17607 killhouse Yuri2 3
+17607 killhouse Yuri3 3
+17667 place GAPOWR
+17667 killhouse Russians 3
+17667 killhouse YuriCountry 3
+17667 killhouse Yuri2 3
+17667 killhouse Yuri3 3
+17727 place GAPOWR
+17727 killhouse Russians 3
+17727 killhouse YuriCountry 3
+17727 killhouse Yuri2 3
+17727 killhouse Yuri3 3
+17787 place GAPOWR
+17787 killhouse Russians 3
+17787 killhouse YuriCountry 3
+17787 killhouse Yuri2 3
+17787 killhouse Yuri3 3
+17847 place GAPOWR
+17847 killhouse Russians 3
+17847 killhouse YuriCountry 3
+17847 killhouse Yuri2 3
+17847 killhouse Yuri3 3
+17907 place GAPOWR
+17907 killhouse Russians 3
+17907 killhouse YuriCountry 3
+17907 killhouse Yuri2 3
+17907 killhouse Yuri3 3
+17967 place GAPOWR
+17967 killhouse Russians 3
+17967 killhouse YuriCountry 3
+17967 killhouse Yuri2 3
+17967 killhouse Yuri3 3
+18027 place GAPOWR
+18027 killhouse Russians 3
+18027 killhouse YuriCountry 3
+18027 killhouse Yuri2 3
+18027 killhouse Yuri3 3
+18067 produce NARADR
+18068 place NARADR
+18068 killhouse Russians 3
+18068 killhouse YuriCountry 3
+18068 killhouse Yuri2 3
+18068 killhouse Yuri3 3
+18128 place NARADR
+18128 killhouse Russians 3
+18128 killhouse YuriCountry 3
+18128 killhouse Yuri2 3
+18128 killhouse Yuri3 3
+18188 place NARADR
+18188 killhouse Russians 3
+18188 killhouse YuriCountry 3
+18188 killhouse Yuri2 3
+18188 killhouse Yuri3 3
+18248 place NARADR
+18248 killhouse Russians 3
+18248 killhouse YuriCountry 3
+18248 killhouse Yuri2 3
+18248 killhouse Yuri3 3
+18308 place NARADR
+18308 killhouse Russians 3
+18308 killhouse YuriCountry 3
+18308 killhouse Yuri2 3
+18308 killhouse Yuri3 3
+18368 place NARADR
+18368 killhouse Russians 3
+18368 killhouse YuriCountry 3
+18368 killhouse Yuri2 3
+18368 killhouse Yuri3 3
+18428 place NARADR
+18428 killhouse Russians 3
+18428 killhouse YuriCountry 3
+18428 killhouse Yuri2 3
+18428 killhouse Yuri3 3
+18488 place NARADR
+18488 killhouse Russians 3
+18488 killhouse YuriCountry 3
+18488 killhouse Yuri2 3
+18488 killhouse Yuri3 3
+18548 place NARADR
+18548 killhouse Russians 3
+18548 killhouse YuriCountry 3
+18548 killhouse Yuri2 3
+18548 killhouse Yuri3 3
+18608 place NARADR
+18608 killhouse Russians 3
+18608 killhouse YuriCountry 3
+18608 killhouse Yuri2 3
+18608 killhouse Yuri3 3
+18668 place NARADR
+18668 killhouse Russians 3
+18668 killhouse YuriCountry 3
+18668 killhouse Yuri2 3
+18668 killhouse Yuri3 3
+18728 place NARADR
+18728 killhouse Russians 3
+18728 killhouse YuriCountry 3
+18728 killhouse Yuri2 3
+18728 killhouse Yuri3 3
+18788 place NARADR
+18788 killhouse Russians 3
+18788 killhouse YuriCountry 3
+18788 killhouse Yuri2 3
+18788 killhouse Yuri3 3
+18848 place NARADR
+18848 killhouse Russians 3
+18848 killhouse YuriCountry 3
+18848 killhouse Yuri2 3
+18848 killhouse Yuri3 3
+18908 place NARADR
+18908 killhouse Russians 3
+18908 killhouse YuriCountry 3
+18908 killhouse Yuri2 3
+18908 killhouse Yuri3 3
+18968 place NARADR
+18968 killhouse Russians 3
+18968 killhouse YuriCountry 3
+18968 killhouse Yuri2 3
+18968 killhouse Yuri3 3
+19028 place NARADR
+19028 killhouse Russians 3
+19028 killhouse YuriCountry 3
+19028 killhouse Yuri2 3
+19028 killhouse Yuri3 3
+19088 place NARADR
+19088 killhouse Russians 3
+19088 killhouse YuriCountry 3
+19088 killhouse Yuri2 3
+19088 killhouse Yuri3 3
+19148 place NARADR
+19148 killhouse Russians 3
+19148 killhouse YuriCountry 3
+19148 killhouse Yuri2 3
+19148 killhouse Yuri3 3
+19208 place NARADR
+19208 killhouse Russians 3
+19208 killhouse YuriCountry 3
+19208 killhouse Yuri2 3
+19208 killhouse Yuri3 3
+19268 place NARADR
+19268 killhouse Russians 3
+19268 killhouse YuriCountry 3
+19268 killhouse Yuri2 3
+19268 killhouse Yuri3 3
+19328 place NARADR
+19328 killhouse Russians 3
+19328 killhouse YuriCountry 3
+19328 killhouse Yuri2 3
+19328 killhouse Yuri3 3
+19369 produce CMIN
+19369 killhouse Russians 3
+19369 killhouse YuriCountry 3
+19369 killhouse Yuri2 3
+19369 killhouse Yuri3 3
+19369 place ENGINEER
+19469 produce CMIN
+19469 killhouse Russians 3
+19469 killhouse YuriCountry 3
+19469 killhouse Yuri2 3
+19469 killhouse Yuri3 3
+19469 place ENGINEER
+19569 produce CMIN
+19569 killhouse Russians 3
+19569 killhouse YuriCountry 3
+19569 killhouse Yuri2 3
+19569 killhouse Yuri3 3
+19569 place ENGINEER
+19669 produce CMIN
+19669 killhouse Russians 3
+19669 killhouse YuriCountry 3
+19669 killhouse Yuri2 3
+19669 killhouse Yuri3 3
+19669 place ENGINEER
+19769 produce CMIN
+19769 killhouse Russians 3
+19769 killhouse YuriCountry 3
+19769 killhouse Yuri2 3
+19769 killhouse Yuri3 3
+19769 place ENGINEER
+19869 produce CMIN
+19869 killhouse Russians 3
+19869 killhouse YuriCountry 3
+19869 killhouse Yuri2 3
+19869 killhouse Yuri3 3
+19869 place ENGINEER
+19969 produce CMIN
+19969 killhouse Russians 3
+19969 killhouse YuriCountry 3
+19969 killhouse Yuri2 3
+19969 killhouse Yuri3 3
+19969 place ENGINEER
+20069 produce CMIN
+20069 killhouse Russians 3
+20069 killhouse YuriCountry 3
+20069 killhouse Yuri2 3
+20069 killhouse Yuri3 3
+20069 place ENGINEER
+20169 produce CMIN
+20169 killhouse Russians 3
+20169 killhouse YuriCountry 3
+20169 killhouse Yuri2 3
+20169 killhouse Yuri3 3
+20169 place ENGINEER
+20269 produce CMIN
+20269 killhouse Russians 3
+20269 killhouse YuriCountry 3
+20269 killhouse Yuri2 3
+20269 killhouse Yuri3 3
+20269 place ENGINEER
+20369 produce CMIN
+20369 killhouse Russians 3
+20369 killhouse YuriCountry 3
+20369 killhouse Yuri2 3
+20369 killhouse Yuri3 3
+20369 place ENGINEER
+20469 produce CMIN
+20469 killhouse Russians 3
+20469 killhouse YuriCountry 3
+20469 killhouse Yuri2 3
+20469 killhouse Yuri3 3
+20469 place ENGINEER
+20569 killhouse Russians 3
+20569 killhouse YuriCountry 3
+20569 killhouse Yuri2 3
+20569 killhouse Yuri3 3
+20569 place JUMPJET
+20569 produce JUMPJET
+20629 killhouse Russians 3
+20629 killhouse YuriCountry 3
+20629 killhouse Yuri2 3
+20629 killhouse Yuri3 3
+20629 place JUMPJET
+20629 produce JUMPJET
+20689 killhouse Russians 3
+20689 killhouse YuriCountry 3
+20689 killhouse Yuri2 3
+20689 killhouse Yuri3 3
+20689 place JUMPJET
+20689 produce JUMPJET
+20749 killhouse Russians 3
+20749 killhouse YuriCountry 3
+20749 killhouse Yuri2 3
+20749 killhouse Yuri3 3
+20749 place JUMPJET
+20749 produce JUMPJET
+20809 killhouse Russians 3
+20809 killhouse YuriCountry 3
+20809 killhouse Yuri2 3
+20809 killhouse Yuri3 3
+20809 place JUMPJET
+20809 produce JUMPJET
+20869 killhouse Russians 3
+20869 killhouse YuriCountry 3
+20869 killhouse Yuri2 3
+20869 killhouse Yuri3 3
+20869 place JUMPJET
+20869 produce JUMPJET
+20929 killhouse Russians 3
+20929 killhouse YuriCountry 3
+20929 killhouse Yuri2 3
+20929 killhouse Yuri3 3
+20929 place JUMPJET
+20929 produce JUMPJET
+20989 killhouse Russians 3
+20989 killhouse YuriCountry 3
+20989 killhouse Yuri2 3
+20989 killhouse Yuri3 3
+20989 place JUMPJET
+20989 produce JUMPJET
+21049 killhouse Russians 3
+21049 killhouse YuriCountry 3
+21049 killhouse Yuri2 3
+21049 killhouse Yuri3 3
+21049 place JUMPJET
+21049 produce JUMPJET
+21109 killhouse Russians 3
+21109 killhouse YuriCountry 3
+21109 killhouse Yuri2 3
+21109 killhouse Yuri3 3
+21109 place JUMPJET
+21109 produce JUMPJET
+21169 killhouse Russians 3
+21169 killhouse YuriCountry 3
+21169 killhouse Yuri2 3
+21169 killhouse Yuri3 3
+21169 place JUMPJET
+21169 produce JUMPJET
+21229 killhouse Russians 3
+21229 killhouse YuriCountry 3
+21229 killhouse Yuri2 3
+21229 killhouse Yuri3 3
+21229 place JUMPJET
+21229 produce JUMPJET
+21289 killhouse Russians 3
+21289 killhouse YuriCountry 3
+21289 killhouse Yuri2 3
+21289 killhouse Yuri3 3
+21289 place JUMPJET
+21289 produce JUMPJET
+21349 killhouse Russians 3
+21349 killhouse YuriCountry 3
+21349 killhouse Yuri2 3
+21349 killhouse Yuri3 3
+21349 place JUMPJET
+21349 produce JUMPJET
+21409 killhouse Russians 3
+21409 killhouse YuriCountry 3
+21409 killhouse Yuri2 3
+21409 killhouse Yuri3 3
+21409 place JUMPJET
+21409 produce JUMPJET
+21469 killhouse Russians 3
+21469 killhouse YuriCountry 3
+21469 killhouse Yuri2 3
+21469 killhouse Yuri3 3
+21469 place JUMPJET
+21469 produce JUMPJET
+21529 killhouse Russians 3
+21529 killhouse YuriCountry 3
+21529 killhouse Yuri2 3
+21529 killhouse Yuri3 3
+21529 place JUMPJET
+21529 produce JUMPJET
+21589 killhouse Russians 3
+21589 killhouse YuriCountry 3
+21589 killhouse Yuri2 3
+21589 killhouse Yuri3 3
+21589 place JUMPJET
+21589 produce JUMPJET
+21649 killhouse Russians 3
+21649 killhouse YuriCountry 3
+21649 killhouse Yuri2 3
+21649 killhouse Yuri3 3
+21649 place JUMPJET
+21649 produce JUMPJET
+21709 killhouse Russians 3
+21709 killhouse YuriCountry 3
+21709 killhouse Yuri2 3
+21709 killhouse Yuri3 3
+21709 place JUMPJET
+21709 produce JUMPJET
+21769 killhouse Russians 3
+21769 killhouse YuriCountry 3
+21769 killhouse Yuri2 3
+21769 killhouse Yuri3 3
+21769 place JUMPJET
+21769 produce JUMPJET
+21829 killhouse Russians 3
+21829 killhouse YuriCountry 3
+21829 killhouse Yuri2 3
+21829 killhouse Yuri3 3
+21829 place JUMPJET
+21829 produce JUMPJET
+21889 killhouse Russians 3
+21889 killhouse YuriCountry 3
+21889 killhouse Yuri2 3
+21889 killhouse Yuri3 3
+21889 place JUMPJET
+21889 produce JUMPJET
+21949 killhouse Russians 3
+21949 killhouse YuriCountry 3
+21949 killhouse Yuri2 3
+21949 killhouse Yuri3 3
+21949 place JUMPJET
+21949 produce JUMPJET
+22009 killhouse Russians 3
+22009 killhouse YuriCountry 3
+22009 killhouse Yuri2 3
+22009 killhouse Yuri3 3
+22009 place JUMPJET
+22009 produce JUMPJET
+22069 killhouse Russians 3
+22069 killhouse YuriCountry 3
+22069 killhouse Yuri2 3
+22069 killhouse Yuri3 3
+22069 place JUMPJET
+22069 produce JUMPJET
+22129 killhouse Russians 3
+22129 killhouse YuriCountry 3
+22129 killhouse Yuri2 3
+22129 killhouse Yuri3 3
+22129 place JUMPJET
+22129 produce JUMPJET
+22189 killhouse Russians 3
+22189 killhouse YuriCountry 3
+22189 killhouse Yuri2 3
+22189 killhouse Yuri3 3
+22189 place JUMPJET
+22189 produce JUMPJET
+22249 killhouse Russians 3
+22249 killhouse YuriCountry 3
+22249 killhouse Yuri2 3
+22249 killhouse Yuri3 3
+22249 place JUMPJET
+22249 produce JUMPJET
+22309 killhouse Russians 3
+22309 killhouse YuriCountry 3
+22309 killhouse Yuri2 3
+22309 killhouse Yuri3 3
+22309 place JUMPJET
+22309 produce JUMPJET
+22369 killhouse Russians 3
+22369 killhouse YuriCountry 3
+22369 killhouse Yuri2 3
+22369 killhouse Yuri3 3
+22369 place JUMPJET
+22369 produce JUMPJET
+22429 killhouse Russians 3
+22429 killhouse YuriCountry 3
+22429 killhouse Yuri2 3
+22429 killhouse Yuri3 3
+22429 place JUMPJET
+22429 produce JUMPJET
+22489 killhouse Russians 3
+22489 killhouse YuriCountry 3
+22489 killhouse Yuri2 3
+22489 killhouse Yuri3 3
+22489 place JUMPJET
+22489 produce JUMPJET
+22549 killhouse Russians 3
+22549 killhouse YuriCountry 3
+22549 killhouse Yuri2 3
+22549 killhouse Yuri3 3
+22549 place JUMPJET
+22549 produce JUMPJET
+22609 killhouse Russians 3
+22609 killhouse YuriCountry 3
+22609 killhouse Yuri2 3
+22609 killhouse Yuri3 3
+22609 place JUMPJET
+22609 produce JUMPJET
+22669 killhouse Russians 3
+22669 killhouse YuriCountry 3
+22669 killhouse Yuri2 3
+22669 killhouse Yuri3 3
+22669 place JUMPJET
+22669 produce JUMPJET
+22729 killhouse Russians 3
+22729 killhouse YuriCountry 3
+22729 killhouse Yuri2 3
+22729 killhouse Yuri3 3
+22729 place JUMPJET
+22729 produce JUMPJET
+22789 killhouse Russians 3
+22789 killhouse YuriCountry 3
+22789 killhouse Yuri2 3
+22789 killhouse Yuri3 3
+22789 place JUMPJET
+22789 produce JUMPJET
+22849 killhouse Russians 3
+22849 killhouse YuriCountry 3
+22849 killhouse Yuri2 3
+22849 killhouse Yuri3 3
+22849 place JUMPJET
+22849 produce JUMPJET
+22909 killhouse Russians 3
+22909 killhouse YuriCountry 3
+22909 killhouse Yuri2 3
+22909 killhouse Yuri3 3
+22909 place JUMPJET
+22909 produce JUMPJET
+22969 killhouse Russians 3
+22969 killhouse YuriCountry 3
+22969 killhouse Yuri2 3
+22969 killhouse Yuri3 3
+22969 place JUMPJET
+22969 produce JUMPJET
+23029 killhouse Russians 3
+23029 killhouse YuriCountry 3
+23029 killhouse Yuri2 3
+23029 killhouse Yuri3 3
+23029 place JUMPJET
+23029 produce JUMPJET
+23089 killhouse Russians 3
+23089 killhouse YuriCountry 3
+23089 killhouse Yuri2 3
+23089 killhouse Yuri3 3
+23089 place JUMPJET
+23089 produce JUMPJET
+23149 killhouse Russians 3
+23149 killhouse YuriCountry 3
+23149 killhouse Yuri2 3
+23149 killhouse Yuri3 3
+23149 place JUMPJET
+23149 produce JUMPJET
+23209 killhouse Russians 3
+23209 killhouse YuriCountry 3
+23209 killhouse Yuri2 3
+23209 killhouse Yuri3 3
+23209 place JUMPJET
+23209 produce JUMPJET
+23269 killhouse Russians 3
+23269 killhouse YuriCountry 3
+23269 killhouse Yuri2 3
+23269 killhouse Yuri3 3
+23269 place JUMPJET
+23269 produce JUMPJET
+23329 killhouse Russians 3
+23329 killhouse YuriCountry 3
+23329 killhouse Yuri2 3
+23329 killhouse Yuri3 3
+23329 place JUMPJET
+23329 produce JUMPJET
+23389 killhouse Russians 3
+23389 killhouse YuriCountry 3
+23389 killhouse Yuri2 3
+23389 killhouse Yuri3 3
+23389 place JUMPJET
+23389 produce JUMPJET
+23449 killhouse Russians 3
+23449 killhouse YuriCountry 3
+23449 killhouse Yuri2 3
+23449 killhouse Yuri3 3
+23449 place JUMPJET
+23449 produce JUMPJET
+23509 killhouse Russians 3
+23509 killhouse YuriCountry 3
+23509 killhouse Yuri2 3
+23509 killhouse Yuri3 3
+23509 place JUMPJET
+23509 produce JUMPJET
+23569 killhouse Russians 3
+23569 killhouse YuriCountry 3
+23569 killhouse Yuri2 3
+23569 killhouse Yuri3 3
+23569 place JUMPJET
+23569 produce JUMPJET
+23629 killhouse Russians 3
+23629 killhouse YuriCountry 3
+23629 killhouse Yuri2 3
+23629 killhouse Yuri3 3
+23629 place JUMPJET
+23629 produce JUMPJET
+23689 killhouse Russians 3
+23689 killhouse YuriCountry 3
+23689 killhouse Yuri2 3
+23689 killhouse Yuri3 3
+23689 place JUMPJET
+23689 produce JUMPJET
+23749 killhouse Russians 3
+23749 killhouse YuriCountry 3
+23749 killhouse Yuri2 3
+23749 killhouse Yuri3 3
+23749 place JUMPJET
+23749 produce JUMPJET
+23809 killhouse Russians 3
+23809 killhouse YuriCountry 3
+23809 killhouse Yuri2 3
+23809 killhouse Yuri3 3
+23809 place JUMPJET
+23809 produce JUMPJET
+23869 killhouse Russians 3
+23869 killhouse YuriCountry 3
+23869 killhouse Yuri2 3
+23869 killhouse Yuri3 3
+23869 place JUMPJET
+23869 produce JUMPJET
+23929 killhouse Russians 3
+23929 killhouse YuriCountry 3
+23929 killhouse Yuri2 3
+23929 killhouse Yuri3 3
+23929 place JUMPJET
+23929 produce JUMPJET
+23989 killhouse Russians 3
+23989 killhouse YuriCountry 3
+23989 killhouse Yuri2 3
+23989 killhouse Yuri3 3
+23989 place JUMPJET
+23989 produce JUMPJET
+24049 killhouse Russians 3
+24049 killhouse YuriCountry 3
+24049 killhouse Yuri2 3
+24049 killhouse Yuri3 3
+24049 place JUMPJET
+24049 produce JUMPJET
+24109 killhouse Russians 3
+24109 killhouse YuriCountry 3
+24109 killhouse Yuri2 3
+24109 killhouse Yuri3 3
+24109 place JUMPJET
+24109 produce JUMPJET
+24169 killhouse Russians 3
+24169 killhouse YuriCountry 3
+24169 killhouse Yuri2 3
+24169 killhouse Yuri3 3
+24169 place JUMPJET
+24169 produce JUMPJET
+24229 killhouse Russians 3
+24229 killhouse YuriCountry 3
+24229 killhouse Yuri2 3
+24229 killhouse Yuri3 3
+24229 place JUMPJET
+24229 produce JUMPJET
+24289 killhouse Russians 3
+24289 killhouse YuriCountry 3
+24289 killhouse Yuri2 3
+24289 killhouse Yuri3 3
+24289 place JUMPJET
+24289 produce JUMPJET
+24349 killhouse Russians 3
+24349 killhouse YuriCountry 3
+24349 killhouse Yuri2 3
+24349 killhouse Yuri3 3
+24349 place JUMPJET
+24349 produce JUMPJET
+24409 killhouse Russians 3
+24409 killhouse YuriCountry 3
+24409 killhouse Yuri2 3
+24409 killhouse Yuri3 3
+24409 place JUMPJET
+24409 produce JUMPJET
+24469 killhouse Russians 3
+24469 killhouse YuriCountry 3
+24469 killhouse Yuri2 3
+24469 killhouse Yuri3 3
+24469 place JUMPJET
+24469 produce JUMPJET
+24529 killhouse Russians 3
+24529 killhouse YuriCountry 3
+24529 killhouse Yuri2 3
+24529 killhouse Yuri3 3
+24529 place JUMPJET
+24529 produce JUMPJET
+24589 killhouse Russians 3
+24589 killhouse YuriCountry 3
+24589 killhouse Yuri2 3
+24589 killhouse Yuri3 3
+24589 place JUMPJET
+24589 produce JUMPJET
+24649 killhouse Russians 3
+24649 killhouse YuriCountry 3
+24649 killhouse Yuri2 3
+24649 killhouse Yuri3 3
+24649 place JUMPJET
+24649 produce JUMPJET
+24709 killhouse Russians 3
+24709 killhouse YuriCountry 3
+24709 killhouse Yuri2 3
+24709 killhouse Yuri3 3
+24709 place JUMPJET
+24709 produce JUMPJET
+24769 killhouse Russians 3
+24769 killhouse YuriCountry 3
+24769 killhouse Yuri2 3
+24769 killhouse Yuri3 3
+24769 place JUMPJET
+24769 produce JUMPJET
+24829 killhouse Russians 3
+24829 killhouse YuriCountry 3
+24829 killhouse Yuri2 3
+24829 killhouse Yuri3 3
+24829 place JUMPJET
+24829 produce JUMPJET
+24889 killhouse Russians 3
+24889 killhouse YuriCountry 3
+24889 killhouse Yuri2 3
+24889 killhouse Yuri3 3
+24889 place JUMPJET
+24889 produce JUMPJET
+24949 killhouse Russians 3
+24949 killhouse YuriCountry 3
+24949 killhouse Yuri2 3
+24949 killhouse Yuri3 3
+24949 place JUMPJET
+24949 produce JUMPJET
+25009 killhouse Russians 3
+25009 killhouse YuriCountry 3
+25009 killhouse Yuri2 3
+25009 killhouse Yuri3 3
+25009 place JUMPJET
+25009 produce JUMPJET
+25069 killhouse Russians 3
+25069 killhouse YuriCountry 3
+25069 killhouse Yuri2 3
+25069 killhouse Yuri3 3
+25069 place JUMPJET
+25069 produce JUMPJET
+25129 killhouse Russians 3
+25129 killhouse YuriCountry 3
+25129 killhouse Yuri2 3
+25129 killhouse Yuri3 3
+25129 place JUMPJET
+25129 produce JUMPJET
+25189 killhouse Russians 3
+25189 killhouse YuriCountry 3
+25189 killhouse Yuri2 3
+25189 killhouse Yuri3 3
+25189 place JUMPJET
+25189 produce JUMPJET
+25249 killhouse Russians 3
+25249 killhouse YuriCountry 3
+25249 killhouse Yuri2 3
+25249 killhouse Yuri3 3
+25249 place JUMPJET
+25249 produce JUMPJET
+25309 killhouse Russians 3
+25309 killhouse YuriCountry 3
+25309 killhouse Yuri2 3
+25309 killhouse Yuri3 3
+25309 place JUMPJET
+25309 produce JUMPJET
+25369 killhouse Russians 3
+25369 killhouse YuriCountry 3
+25369 killhouse Yuri2 3
+25369 killhouse Yuri3 3
+25369 place JUMPJET
+25369 produce JUMPJET
+25429 killhouse Russians 3
+25429 killhouse YuriCountry 3
+25429 killhouse Yuri2 3
+25429 killhouse Yuri3 3
+25429 place JUMPJET
+25429 produce JUMPJET
+25489 killhouse Russians 3
+25489 killhouse YuriCountry 3
+25489 killhouse Yuri2 3
+25489 killhouse Yuri3 3
+25489 place JUMPJET
+25489 produce JUMPJET
+25549 killhouse Russians 3
+25549 killhouse YuriCountry 3
+25549 killhouse Yuri2 3
+25549 killhouse Yuri3 3
+25549 place JUMPJET
+25549 produce JUMPJET
+25609 killhouse Russians 3
+25609 killhouse YuriCountry 3
+25609 killhouse Yuri2 3
+25609 killhouse Yuri3 3
+25609 place JUMPJET
+25609 produce JUMPJET
+25669 killhouse Russians 3
+25669 killhouse YuriCountry 3
+25669 killhouse Yuri2 3
+25669 killhouse Yuri3 3
+25669 place JUMPJET
+25669 produce JUMPJET
+25729 killhouse Russians 3
+25729 killhouse YuriCountry 3
+25729 killhouse Yuri2 3
+25729 killhouse Yuri3 3
+25729 place JUMPJET
+25729 produce JUMPJET
+25789 killhouse Russians 3
+25789 killhouse YuriCountry 3
+25789 killhouse Yuri2 3
+25789 killhouse Yuri3 3
+25789 place JUMPJET
+25789 produce JUMPJET
+25849 killhouse Russians 3
+25849 killhouse YuriCountry 3
+25849 killhouse Yuri2 3
+25849 killhouse Yuri3 3
+25849 place JUMPJET
+25849 produce JUMPJET
+25909 killhouse Russians 3
+25909 killhouse YuriCountry 3
+25909 killhouse Yuri2 3
+25909 killhouse Yuri3 3
+25909 place JUMPJET
+25909 produce JUMPJET
+25969 killhouse Russians 3
+25969 killhouse YuriCountry 3
+25969 killhouse Yuri2 3
+25969 killhouse Yuri3 3
+25969 place JUMPJET
+25969 produce JUMPJET
+26029 killhouse Russians 3
+26029 killhouse YuriCountry 3
+26029 killhouse Yuri2 3
+26029 killhouse Yuri3 3
+26029 place JUMPJET
+26029 produce JUMPJET
+26089 killhouse Russians 3
+26089 killhouse YuriCountry 3
+26089 killhouse Yuri2 3
+26089 killhouse Yuri3 3
+26089 place JUMPJET
+26089 produce JUMPJET
+26149 killhouse Russians 3
+26149 killhouse YuriCountry 3
+26149 killhouse Yuri2 3
+26149 killhouse Yuri3 3
+26149 place JUMPJET
+26149 produce JUMPJET
+26209 killhouse Russians 3
+26209 killhouse YuriCountry 3
+26209 killhouse Yuri2 3
+26209 killhouse Yuri3 3
+26209 place JUMPJET
+26209 produce JUMPJET
+26269 killhouse Russians 3
+26269 killhouse YuriCountry 3
+26269 killhouse Yuri2 3
+26269 killhouse Yuri3 3
+26269 place JUMPJET
+26269 produce JUMPJET
+26329 killhouse Russians 3
+26329 killhouse YuriCountry 3
+26329 killhouse Yuri2 3
+26329 killhouse Yuri3 3
+26329 place JUMPJET
+26329 produce JUMPJET
+26389 killhouse Russians 3
+26389 killhouse YuriCountry 3
+26389 killhouse Yuri2 3
+26389 killhouse Yuri3 3
+26389 place JUMPJET
+26389 produce JUMPJET
+26449 killhouse Russians 3
+26449 killhouse YuriCountry 3
+26449 killhouse Yuri2 3
+26449 killhouse Yuri3 3
+26449 place JUMPJET
+26449 produce JUMPJET
+26509 killhouse Russians 3
+26509 killhouse YuriCountry 3
+26509 killhouse Yuri2 3
+26509 killhouse Yuri3 3
+26509 place JUMPJET
+26509 produce JUMPJET
+26569 killhouse Russians 3
+26569 killhouse YuriCountry 3
+26569 killhouse Yuri2 3
+26569 killhouse Yuri3 3
+26569 place JUMPJET
+26569 produce JUMPJET
+26629 killhouse Russians 3
+26629 killhouse YuriCountry 3
+26629 killhouse Yuri2 3
+26629 killhouse Yuri3 3
+26629 place JUMPJET
+26629 produce JUMPJET
+26689 killhouse Russians 3
+26689 killhouse YuriCountry 3
+26689 killhouse Yuri2 3
+26689 killhouse Yuri3 3
+26689 place JUMPJET
+26689 produce JUMPJET
+26749 killhouse Russians 3
+26749 killhouse YuriCountry 3
+26749 killhouse Yuri2 3
+26749 killhouse Yuri3 3
+26749 place JUMPJET
+26749 produce JUMPJET
+26809 killhouse Russians 3
+26809 killhouse YuriCountry 3
+26809 killhouse Yuri2 3
+26809 killhouse Yuri3 3
+26809 place JUMPJET
+26809 produce JUMPJET
+26869 killhouse Russians 3
+26869 killhouse YuriCountry 3
+26869 killhouse Yuri2 3
+26869 killhouse Yuri3 3
+26869 place JUMPJET
+26869 produce JUMPJET
+26929 killhouse Russians 3
+26929 killhouse YuriCountry 3
+26929 killhouse Yuri2 3
+26929 killhouse Yuri3 3
+26929 place JUMPJET
+26929 produce JUMPJET
+26989 killhouse Russians 3
+26989 killhouse YuriCountry 3
+26989 killhouse Yuri2 3
+26989 killhouse Yuri3 3
+26989 place JUMPJET
+26989 produce JUMPJET
+27049 killhouse Russians 3
+27049 killhouse YuriCountry 3
+27049 killhouse Yuri2 3
+27049 killhouse Yuri3 3
+27049 place JUMPJET
+27049 produce JUMPJET
+27109 killhouse Russians 3
+27109 killhouse YuriCountry 3
+27109 killhouse Yuri2 3
+27109 killhouse Yuri3 3
+27109 place JUMPJET
+27109 produce JUMPJET
+27169 killhouse Russians 3
+27169 killhouse YuriCountry 3
+27169 killhouse Yuri2 3
+27169 killhouse Yuri3 3
+27169 place JUMPJET
+27169 produce JUMPJET
+27229 killhouse Russians 3
+27229 killhouse YuriCountry 3
+27229 killhouse Yuri2 3
+27229 killhouse Yuri3 3
+27229 place JUMPJET
+27229 produce JUMPJET
+27289 killhouse Russians 3
+27289 killhouse YuriCountry 3
+27289 killhouse Yuri2 3
+27289 killhouse Yuri3 3
+27289 place JUMPJET
+27289 produce JUMPJET
+27349 killhouse Russians 3
+27349 killhouse YuriCountry 3
+27349 killhouse Yuri2 3
+27349 killhouse Yuri3 3
+27349 place JUMPJET
+27349 produce JUMPJET
+27409 killhouse Russians 3
+27409 killhouse YuriCountry 3
+27409 killhouse Yuri2 3
+27409 killhouse Yuri3 3
+27409 place JUMPJET
+27409 produce JUMPJET
+27469 killhouse Russians 3
+27469 killhouse YuriCountry 3
+27469 killhouse Yuri2 3
+27469 killhouse Yuri3 3
+27469 place JUMPJET
+27469 produce JUMPJET
+27529 killhouse Russians 3
+27529 killhouse YuriCountry 3
+27529 killhouse Yuri2 3
+27529 killhouse Yuri3 3
+27529 place JUMPJET
+27529 produce JUMPJET
+27589 killhouse Russians 3
+27589 killhouse YuriCountry 3
+27589 killhouse Yuri2 3
+27589 killhouse Yuri3 3
+27589 place JUMPJET
+27589 produce JUMPJET
+27649 killhouse Russians 3
+27649 killhouse YuriCountry 3
+27649 killhouse Yuri2 3
+27649 killhouse Yuri3 3
+27649 place JUMPJET
+27649 produce JUMPJET
+27709 killhouse Russians 3
+27709 killhouse YuriCountry 3
+27709 killhouse Yuri2 3
+27709 killhouse Yuri3 3
+27709 place JUMPJET
+27709 produce JUMPJET
+27769 killhouse Russians 3
+27769 killhouse YuriCountry 3
+27769 killhouse Yuri2 3
+27769 killhouse Yuri3 3
+27769 place JUMPJET
+27769 produce JUMPJET
+27829 killhouse Russians 3
+27829 killhouse YuriCountry 3
+27829 killhouse Yuri2 3
+27829 killhouse Yuri3 3
+27829 place JUMPJET
+27829 produce JUMPJET
+27889 killhouse Russians 3
+27889 killhouse YuriCountry 3
+27889 killhouse Yuri2 3
+27889 killhouse Yuri3 3
+27889 place JUMPJET
+27889 produce JUMPJET
+27949 killhouse Russians 3
+27949 killhouse YuriCountry 3
+27949 killhouse Yuri2 3
+27949 killhouse Yuri3 3
+27949 place JUMPJET
+27949 produce JUMPJET
+28009 killhouse Russians 3
+28009 killhouse YuriCountry 3
+28009 killhouse Yuri2 3
+28009 killhouse Yuri3 3
+28009 place JUMPJET
+28009 produce JUMPJET
+28069 killhouse Russians 3
+28069 killhouse YuriCountry 3
+28069 killhouse Yuri2 3
+28069 killhouse Yuri3 3
+28069 place JUMPJET
+28069 produce JUMPJET
+28129 killhouse Russians 3
+28129 killhouse YuriCountry 3
+28129 killhouse Yuri2 3
+28129 killhouse Yuri3 3
+28129 place JUMPJET
+28129 produce JUMPJET
+28189 killhouse Russians 3
+28189 killhouse YuriCountry 3
+28189 killhouse Yuri2 3
+28189 killhouse Yuri3 3
+28189 place JUMPJET
+28189 produce JUMPJET
+28249 killhouse Russians 3
+28249 killhouse YuriCountry 3
+28249 killhouse Yuri2 3
+28249 killhouse Yuri3 3
+28249 place JUMPJET
+28249 produce JUMPJET
+28309 killhouse Russians 3
+28309 killhouse YuriCountry 3
+28309 killhouse Yuri2 3
+28309 killhouse Yuri3 3
+28309 place JUMPJET
+28309 produce JUMPJET
+28369 killhouse Russians 3
+28369 killhouse YuriCountry 3
+28369 killhouse Yuri2 3
+28369 killhouse Yuri3 3
+28369 place JUMPJET
+28369 produce JUMPJET
+28429 killhouse Russians 3
+28429 killhouse YuriCountry 3
+28429 killhouse Yuri2 3
+28429 killhouse Yuri3 3
+28429 place JUMPJET
+28429 produce JUMPJET
+28489 killhouse Russians 3
+28489 killhouse YuriCountry 3
+28489 killhouse Yuri2 3
+28489 killhouse Yuri3 3
+28489 place JUMPJET
+28489 produce JUMPJET
+28549 killhouse Russians 3
+28549 killhouse YuriCountry 3
+28549 killhouse Yuri2 3
+28549 killhouse Yuri3 3
+28549 place JUMPJET
+28549 produce JUMPJET
+28609 killhouse Russians 3
+28609 killhouse YuriCountry 3
+28609 killhouse Yuri2 3
+28609 killhouse Yuri3 3
+28609 place JUMPJET
+28609 produce JUMPJET
+28669 killhouse Russians 3
+28669 killhouse YuriCountry 3
+28669 killhouse Yuri2 3
+28669 killhouse Yuri3 3
+28669 place JUMPJET
+28669 produce JUMPJET
+28729 killhouse Russians 3
+28729 killhouse YuriCountry 3
+28729 killhouse Yuri2 3
+28729 killhouse Yuri3 3
+28729 place JUMPJET
+28729 produce JUMPJET
+28789 killhouse Russians 3
+28789 killhouse YuriCountry 3
+28789 killhouse Yuri2 3
+28789 killhouse Yuri3 3
+28789 place JUMPJET
+28789 produce JUMPJET
+28849 killhouse Russians 3
+28849 killhouse YuriCountry 3
+28849 killhouse Yuri2 3
+28849 killhouse Yuri3 3
+28849 place JUMPJET
+28849 produce JUMPJET
+28909 killhouse Russians 3
+28909 killhouse YuriCountry 3
+28909 killhouse Yuri2 3
+28909 killhouse Yuri3 3
+28909 place JUMPJET
+28909 produce JUMPJET
+28969 killhouse Russians 3
+28969 killhouse YuriCountry 3
+28969 killhouse Yuri2 3
+28969 killhouse Yuri3 3
+28969 place JUMPJET
+28969 produce JUMPJET
+29029 killhouse Russians 3
+29029 killhouse YuriCountry 3
+29029 killhouse Yuri2 3
+29029 killhouse Yuri3 3
+29029 place JUMPJET
+29029 produce JUMPJET
+29089 killhouse Russians 3
+29089 killhouse YuriCountry 3
+29089 killhouse Yuri2 3
+29089 killhouse Yuri3 3
+29089 place JUMPJET
+29089 produce JUMPJET
+29149 killhouse Russians 3
+29149 killhouse YuriCountry 3
+29149 killhouse Yuri2 3
+29149 killhouse Yuri3 3
+29149 place JUMPJET
+29149 produce JUMPJET
+29209 killhouse Russians 3
+29209 killhouse YuriCountry 3
+29209 killhouse Yuri2 3
+29209 killhouse Yuri3 3
+29209 place JUMPJET
+29209 produce JUMPJET
+29269 killhouse Russians 3
+29269 killhouse YuriCountry 3
+29269 killhouse Yuri2 3
+29269 killhouse Yuri3 3
+29269 place JUMPJET
+29269 produce JUMPJET
+29329 killhouse Russians 3
+29329 killhouse YuriCountry 3
+29329 killhouse Yuri2 3
+29329 killhouse Yuri3 3
+29329 place JUMPJET
+29329 produce JUMPJET
+29389 killhouse Russians 3
+29389 killhouse YuriCountry 3
+29389 killhouse Yuri2 3
+29389 killhouse Yuri3 3
+29389 place JUMPJET
+29389 produce JUMPJET
+29449 killhouse Russians 3
+29449 killhouse YuriCountry 3
+29449 killhouse Yuri2 3
+29449 killhouse Yuri3 3
+29449 place JUMPJET
+29449 produce JUMPJET
+29509 killhouse Russians 3
+29509 killhouse YuriCountry 3
+29509 killhouse Yuri2 3
+29509 killhouse Yuri3 3
+29509 place JUMPJET
+29509 produce JUMPJET
+29569 killhouse Russians 3
+29569 killhouse YuriCountry 3
+29569 killhouse Yuri2 3
+29569 killhouse Yuri3 3
+29569 place JUMPJET
+29569 produce JUMPJET
+29629 killhouse Russians 3
+29629 killhouse YuriCountry 3
+29629 killhouse Yuri2 3
+29629 killhouse Yuri3 3
+29629 place JUMPJET
+29629 produce JUMPJET
+29689 killhouse Russians 3
+29689 killhouse YuriCountry 3
+29689 killhouse Yuri2 3
+29689 killhouse Yuri3 3
+29689 place JUMPJET
+29689 produce JUMPJET
+29749 killhouse Russians 3
+29749 killhouse YuriCountry 3
+29749 killhouse Yuri2 3
+29749 killhouse Yuri3 3
+29749 place JUMPJET
+29749 produce JUMPJET
+29809 killhouse Russians 3
+29809 killhouse YuriCountry 3
+29809 killhouse Yuri2 3
+29809 killhouse Yuri3 3
+29809 place JUMPJET
+29809 produce JUMPJET
+29869 killhouse Russians 3
+29869 killhouse YuriCountry 3
+29869 killhouse Yuri2 3
+29869 killhouse Yuri3 3
+29869 place JUMPJET
+29869 produce JUMPJET
+29929 killhouse Russians 3
+29929 killhouse YuriCountry 3
+29929 killhouse Yuri2 3
+29929 killhouse Yuri3 3
+29929 place JUMPJET
+29929 produce JUMPJET
+29989 killhouse Russians 3
+29989 killhouse YuriCountry 3
+29989 killhouse Yuri2 3
+29989 killhouse Yuri3 3
+29989 place JUMPJET
+29989 produce JUMPJET
+30049 killhouse Russians 3
+30049 killhouse YuriCountry 3
+30049 killhouse Yuri2 3
+30049 killhouse Yuri3 3
+30049 place JUMPJET
+30049 produce JUMPJET
+30109 killhouse Russians 3
+30109 killhouse YuriCountry 3
+30109 killhouse Yuri2 3
+30109 killhouse Yuri3 3
+30109 place JUMPJET
+30109 produce JUMPJET
+30169 killhouse Russians 3
+30169 killhouse YuriCountry 3
+30169 killhouse Yuri2 3
+30169 killhouse Yuri3 3
+30169 place JUMPJET
+30169 produce JUMPJET
+30229 killhouse Russians 3
+30229 killhouse YuriCountry 3
+30229 killhouse Yuri2 3
+30229 killhouse Yuri3 3
+30229 place JUMPJET
+30229 produce JUMPJET
+30289 killhouse Russians 3
+30289 killhouse YuriCountry 3
+30289 killhouse Yuri2 3
+30289 killhouse Yuri3 3
+30289 place JUMPJET
+30289 produce JUMPJET
+30349 killhouse Russians 3
+30349 killhouse YuriCountry 3
+30349 killhouse Yuri2 3
+30349 killhouse Yuri3 3
+30349 place JUMPJET
+30349 produce JUMPJET
+30409 killhouse Russians 3
+30409 killhouse YuriCountry 3
+30409 killhouse Yuri2 3
+30409 killhouse Yuri3 3
+30409 place JUMPJET
+30409 produce JUMPJET
+30469 killhouse Russians 3
+30469 killhouse YuriCountry 3
+30469 killhouse Yuri2 3
+30469 killhouse Yuri3 3
+30469 place JUMPJET
+30469 produce JUMPJET
+30529 killhouse Russians 3
+30529 killhouse YuriCountry 3
+30529 killhouse Yuri2 3
+30529 killhouse Yuri3 3
+30529 place JUMPJET
+30529 produce JUMPJET
+30589 killhouse Russians 3
+30589 killhouse YuriCountry 3
+30589 killhouse Yuri2 3
+30589 killhouse Yuri3 3
+30589 place JUMPJET
+30589 produce JUMPJET
+30649 killhouse Russians 3
+30649 killhouse YuriCountry 3
+30649 killhouse Yuri2 3
+30649 killhouse Yuri3 3
+30649 place JUMPJET
+30649 produce JUMPJET
+30709 killhouse Russians 3
+30709 killhouse YuriCountry 3
+30709 killhouse Yuri2 3
+30709 killhouse Yuri3 3
+30709 place JUMPJET
+30709 produce JUMPJET
+30769 killhouse Russians 3
+30769 killhouse YuriCountry 3
+30769 killhouse Yuri2 3
+30769 killhouse Yuri3 3
+30769 place JUMPJET
+30769 produce JUMPJET
+30829 killhouse Russians 3
+30829 killhouse YuriCountry 3
+30829 killhouse Yuri2 3
+30829 killhouse Yuri3 3
+30829 place JUMPJET
+30829 produce JUMPJET
+30889 killhouse Russians 3
+30889 killhouse YuriCountry 3
+30889 killhouse Yuri2 3
+30889 killhouse Yuri3 3
+30889 place JUMPJET
+30889 produce JUMPJET
+30949 killhouse Russians 3
+30949 killhouse YuriCountry 3
+30949 killhouse Yuri2 3
+30949 killhouse Yuri3 3
+30949 place JUMPJET
+30949 produce JUMPJET
+31009 killhouse Russians 3
+31009 killhouse YuriCountry 3
+31009 killhouse Yuri2 3
+31009 killhouse Yuri3 3
+31009 place JUMPJET
+31009 produce JUMPJET
+31069 killhouse Russians 3
+31069 killhouse YuriCountry 3
+31069 killhouse Yuri2 3
+31069 killhouse Yuri3 3
+31069 place JUMPJET
+31069 produce JUMPJET
+31129 killhouse Russians 3
+31129 killhouse YuriCountry 3
+31129 killhouse Yuri2 3
+31129 killhouse Yuri3 3
+31129 place JUMPJET
+31129 produce JUMPJET
+31189 killhouse Russians 3
+31189 killhouse YuriCountry 3
+31189 killhouse Yuri2 3
+31189 killhouse Yuri3 3
+31189 place JUMPJET
+31189 produce JUMPJET
+31249 killhouse Russians 3
+31249 killhouse YuriCountry 3
+31249 killhouse Yuri2 3
+31249 killhouse Yuri3 3
+31249 place JUMPJET
+31249 produce JUMPJET
+31309 killhouse Russians 3
+31309 killhouse YuriCountry 3
+31309 killhouse Yuri2 3
+31309 killhouse Yuri3 3
+31309 place JUMPJET
+31309 produce JUMPJET
+31369 killhouse Russians 3
+31369 killhouse YuriCountry 3
+31369 killhouse Yuri2 3
+31369 killhouse Yuri3 3
+31369 place JUMPJET
+31369 produce JUMPJET
+31429 killhouse Russians 3
+31429 killhouse YuriCountry 3
+31429 killhouse Yuri2 3
+31429 killhouse Yuri3 3
+31429 place JUMPJET
+31429 produce JUMPJET
+31489 killhouse Russians 3
+31489 killhouse YuriCountry 3
+31489 killhouse Yuri2 3
+31489 killhouse Yuri3 3
+31489 place JUMPJET
+31489 produce JUMPJET
+31549 killhouse Russians 3
+31549 killhouse YuriCountry 3
+31549 killhouse Yuri2 3
+31549 killhouse Yuri3 3
+31549 place JUMPJET
+31549 produce JUMPJET
+31609 killhouse Russians 3
+31609 killhouse YuriCountry 3
+31609 killhouse Yuri2 3
+31609 killhouse Yuri3 3
+31609 place JUMPJET
+31609 produce JUMPJET
+31669 killhouse Russians 3
+31669 killhouse YuriCountry 3
+31669 killhouse Yuri2 3
+31669 killhouse Yuri3 3
+31669 place JUMPJET
+31669 produce JUMPJET
+31729 killhouse Russians 3
+31729 killhouse YuriCountry 3
+31729 killhouse Yuri2 3
+31729 killhouse Yuri3 3
+31729 place JUMPJET
+31729 produce JUMPJET
+31789 killhouse Russians 3
+31789 killhouse YuriCountry 3
+31789 killhouse Yuri2 3
+31789 killhouse Yuri3 3
+31789 place JUMPJET
+31789 produce JUMPJET
+31849 killhouse Russians 3
+31849 killhouse YuriCountry 3
+31849 killhouse Yuri2 3
+31849 killhouse Yuri3 3
+31849 place JUMPJET
+31849 produce JUMPJET
+31909 killhouse Russians 3
+31909 killhouse YuriCountry 3
+31909 killhouse Yuri2 3
+31909 killhouse Yuri3 3
+31909 place JUMPJET
+31909 produce JUMPJET
+31969 killhouse Russians 3
+31969 killhouse YuriCountry 3
+31969 killhouse Yuri2 3
+31969 killhouse Yuri3 3
+31969 place JUMPJET
+31969 produce JUMPJET
+32029 killhouse Russians 3
+32029 killhouse YuriCountry 3
+32029 killhouse Yuri2 3
+32029 killhouse Yuri3 3
+32029 place JUMPJET
+32029 produce JUMPJET
+32089 killhouse Russians 3
+32089 killhouse YuriCountry 3
+32089 killhouse Yuri2 3
+32089 killhouse Yuri3 3
+32089 place JUMPJET
+32089 produce JUMPJET
+32149 killhouse Russians 3
+32149 killhouse YuriCountry 3
+32149 killhouse Yuri2 3
+32149 killhouse Yuri3 3
+32149 place JUMPJET
+32149 produce JUMPJET
+32209 killhouse Russians 3
+32209 killhouse YuriCountry 3
+32209 killhouse Yuri2 3
+32209 killhouse Yuri3 3
+32209 place JUMPJET
+32209 produce JUMPJET
+32269 killhouse Russians 3
+32269 killhouse YuriCountry 3
+32269 killhouse Yuri2 3
+32269 killhouse Yuri3 3
+32269 place JUMPJET
+32269 produce JUMPJET
+32329 killhouse Russians 3
+32329 killhouse YuriCountry 3
+32329 killhouse Yuri2 3
+32329 killhouse Yuri3 3
+32329 place JUMPJET
+32329 produce JUMPJET
+32389 killhouse Russians 3
+32389 killhouse YuriCountry 3
+32389 killhouse Yuri2 3
+32389 killhouse Yuri3 3
+32389 place JUMPJET
+32389 produce JUMPJET
+32449 killhouse Russians 3
+32449 killhouse YuriCountry 3
+32449 killhouse Yuri2 3
+32449 killhouse Yuri3 3
+32449 place JUMPJET
+32449 produce JUMPJET
+32509 killhouse Russians 3
+32509 killhouse YuriCountry 3
+32509 killhouse Yuri2 3
+32509 killhouse Yuri3 3
+32509 place JUMPJET
+32509 produce JUMPJET
+32570 killhouse Russians 3
+32570 killhouse YuriCountry 3
+32570 killhouse Yuri2 3
+32570 killhouse Yuri3 3
+32570 place JUMPJET
+32570 produce JUMPJET
+32570 strikeobj YAPSYT 142 159 1 all JUMPJET
+32600 waitgone YAPSYT 142 159 1 900
+32601 killhouse Russians 3
+32601 killhouse YuriCountry 3
+32601 killhouse Yuri2 3
+32601 killhouse Yuri3 3
+32601 place JUMPJET
+32601 produce JUMPJET
+32601 strikeobj YAPSYT 142 159 1 all JUMPJET
+32631 waitgone YAPSYT 142 159 1 900
+32632 killhouse Russians 3
+32632 killhouse YuriCountry 3
+32632 killhouse Yuri2 3
+32632 killhouse Yuri3 3
+32632 place JUMPJET
+32632 produce JUMPJET
+32632 strikeobj YAPSYT 142 159 1 all JUMPJET
+32662 waitgone YAPSYT 142 159 1 900
+32663 killhouse Russians 3
+32663 killhouse YuriCountry 3
+32663 killhouse Yuri2 3
+32663 killhouse Yuri3 3
+32663 place JUMPJET
+32663 produce JUMPJET
+32663 strikeobj YAPSYT 142 159 1 all JUMPJET
+32693 waitgone YAPSYT 142 159 1 900
+32694 killhouse Russians 3
+32694 killhouse YuriCountry 3
+32694 killhouse Yuri2 3
+32694 killhouse Yuri3 3
+32694 place JUMPJET
+32694 produce JUMPJET
+32694 strikeobj YAPSYT 151 168 1 all JUMPJET
+32724 waitgone YAPSYT 151 168 1 900
+32725 killhouse Russians 3
+32725 killhouse YuriCountry 3
+32725 killhouse Yuri2 3
+32725 killhouse Yuri3 3
+32725 place JUMPJET
+32725 produce JUMPJET
+32725 strikeobj YAPSYT 151 168 1 all JUMPJET
+32755 waitgone YAPSYT 151 168 1 900
+32756 killhouse Russians 3
+32756 killhouse YuriCountry 3
+32756 killhouse Yuri2 3
+32756 killhouse Yuri3 3
+32756 place JUMPJET
+32756 produce JUMPJET
+32756 strikeobj YAPSYT 151 168 1 all JUMPJET
+32786 waitgone YAPSYT 151 168 1 900
+32787 killhouse Russians 3
+32787 killhouse YuriCountry 3
+32787 killhouse Yuri2 3
+32787 killhouse Yuri3 3
+32787 place JUMPJET
+32787 produce JUMPJET
+32787 strikeobj YAPSYT 151 168 1 all JUMPJET
+32817 waitgone YAPSYT 151 168 1 900
+32818 killhouse Russians 3
+32818 killhouse YuriCountry 3
+32818 killhouse Yuri2 3
+32818 killhouse Yuri3 3
+32818 place JUMPJET
+32818 produce JUMPJET
+32818 strikeobj YAPSYT 166 164 1 all JUMPJET
+32848 waitgone YAPSYT 166 164 1 900
+32849 killhouse Russians 3
+32849 killhouse YuriCountry 3
+32849 killhouse Yuri2 3
+32849 killhouse Yuri3 3
+32849 place JUMPJET
+32849 produce JUMPJET
+32849 strikeobj YAPSYT 166 164 1 all JUMPJET
+32879 waitgone YAPSYT 166 164 1 900
+32880 killhouse Russians 3
+32880 killhouse YuriCountry 3
+32880 killhouse Yuri2 3
+32880 killhouse Yuri3 3
+32880 place JUMPJET
+32880 produce JUMPJET
+32880 strikeobj YAPSYT 166 164 1 all JUMPJET
+32910 waitgone YAPSYT 166 164 1 900
+32911 killhouse Russians 3
+32911 killhouse YuriCountry 3
+32911 killhouse Yuri2 3
+32911 killhouse Yuri3 3
+32911 place JUMPJET
+32911 produce JUMPJET
+32911 strikeobj YAPSYT 166 164 1 all JUMPJET
+32941 waitgone YAPSYT 166 164 1 900
+32942 killhouse Russians 3
+32942 killhouse YuriCountry 3
+32942 killhouse Yuri2 3
+32942 killhouse Yuri3 3
+32942 place JUMPJET
+32942 produce JUMPJET
+32942 strikeobj YAPSYT 179 167 1 all JUMPJET
+32972 waitgone YAPSYT 179 167 1 900
+32973 killhouse Russians 3
+32973 killhouse YuriCountry 3
+32973 killhouse Yuri2 3
+32973 killhouse Yuri3 3
+32973 place JUMPJET
+32973 produce JUMPJET
+32973 strikeobj YAPSYT 179 167 1 all JUMPJET
+33003 waitgone YAPSYT 179 167 1 900
+33004 killhouse Russians 3
+33004 killhouse YuriCountry 3
+33004 killhouse Yuri2 3
+33004 killhouse Yuri3 3
+33004 place JUMPJET
+33004 produce JUMPJET
+33004 strikeobj YAPSYT 179 167 1 all JUMPJET
+33034 waitgone YAPSYT 179 167 1 900
+33035 killhouse Russians 3
+33035 killhouse YuriCountry 3
+33035 killhouse Yuri2 3
+33035 killhouse Yuri3 3
+33035 place JUMPJET
+33035 produce JUMPJET
+33035 strikeobj YAPSYT 179 167 1 all JUMPJET
+33065 waitgone YAPSYT 179 167 1 900
+33066 killhouse Russians 3
+33066 killhouse YuriCountry 3
+33066 killhouse Yuri2 3
+33066 killhouse Yuri3 3
+33066 place JUMPJET
+33066 produce JUMPJET
+33066 strikeobj YAPSYT 175 176 1 all JUMPJET
+33096 waitgone YAPSYT 175 176 1 900
+33097 killhouse Russians 3
+33097 killhouse YuriCountry 3
+33097 killhouse Yuri2 3
+33097 killhouse Yuri3 3
+33097 place JUMPJET
+33097 produce JUMPJET
+33097 strikeobj YAPSYT 175 176 1 all JUMPJET
+33127 waitgone YAPSYT 175 176 1 900
+33128 killhouse Russians 3
+33128 killhouse YuriCountry 3
+33128 killhouse Yuri2 3
+33128 killhouse Yuri3 3
+33128 place JUMPJET
+33128 produce JUMPJET
+33128 strikeobj YAPSYT 175 176 1 all JUMPJET
+33158 waitgone YAPSYT 175 176 1 900
+33159 killhouse Russians 3
+33159 killhouse YuriCountry 3
+33159 killhouse Yuri2 3
+33159 killhouse Yuri3 3
+33159 place JUMPJET
+33159 produce JUMPJET
+33159 strikeobj YAPSYT 175 176 1 all JUMPJET
+33189 waitgone YAPSYT 175 176 1 900
+33190 killhouse Russians 3
+33190 killhouse YuriCountry 3
+33190 killhouse Yuri2 3
+33190 killhouse Yuri3 3
+33190 place JUMPJET
+33190 produce JUMPJET
+33190 strikeobj YAPSYT 184 184 1 all JUMPJET
+33220 waitgone YAPSYT 184 184 1 900
+33221 killhouse Russians 3
+33221 killhouse YuriCountry 3
+33221 killhouse Yuri2 3
+33221 killhouse Yuri3 3
+33221 place JUMPJET
+33221 produce JUMPJET
+33221 strikeobj YAPSYT 184 184 1 all JUMPJET
+33251 waitgone YAPSYT 184 184 1 900
+33252 killhouse Russians 3
+33252 killhouse YuriCountry 3
+33252 killhouse Yuri2 3
+33252 killhouse Yuri3 3
+33252 place JUMPJET
+33252 produce JUMPJET
+33252 strikeobj YAPSYT 184 184 1 all JUMPJET
+33282 waitgone YAPSYT 184 184 1 900
+33283 killhouse Russians 3
+33283 killhouse YuriCountry 3
+33283 killhouse Yuri2 3
+33283 killhouse Yuri3 3
+33283 place JUMPJET
+33283 produce JUMPJET
+33283 strikeobj YAPSYT 184 184 1 all JUMPJET
+33313 waitgone YAPSYT 184 184 1 900
+33314 killhouse Russians 3
+33314 killhouse YuriCountry 3
+33314 killhouse Yuri2 3
+33314 killhouse Yuri3 3
+33314 place JUMPJET
+33314 produce JUMPJET
+33314 strikeobj YAPSYT 190 172 1 all JUMPJET
+33344 waitgone YAPSYT 190 172 1 900
+33345 killhouse Russians 3
+33345 killhouse YuriCountry 3
+33345 killhouse Yuri2 3
+33345 killhouse Yuri3 3
+33345 place JUMPJET
+33345 produce JUMPJET
+33345 strikeobj YAPSYT 190 172 1 all JUMPJET
+33375 waitgone YAPSYT 190 172 1 900
+33376 killhouse Russians 3
+33376 killhouse YuriCountry 3
+33376 killhouse Yuri2 3
+33376 killhouse Yuri3 3
+33376 place JUMPJET
+33376 produce JUMPJET
+33376 strikeobj YAPSYT 190 172 1 all JUMPJET
+33406 waitgone YAPSYT 190 172 1 900
+33407 killhouse Russians 3
+33407 killhouse YuriCountry 3
+33407 killhouse Yuri2 3
+33407 killhouse Yuri3 3
+33407 place JUMPJET
+33407 produce JUMPJET
+33407 strikeobj YAPSYT 190 172 1 all JUMPJET
+33437 waitgone YAPSYT 190 172 1 900
+33438 killhouse Russians 3
+33438 killhouse YuriCountry 3
+33438 killhouse Yuri2 3
+33438 killhouse Yuri3 3
+33438 place JUMPJET
+33438 produce JUMPJET
+33438 strikeobj YAPSYT 198 165 1 all JUMPJET
+33468 waitgone YAPSYT 198 165 1 900
+33469 killhouse Russians 3
+33469 killhouse YuriCountry 3
+33469 killhouse Yuri2 3
+33469 killhouse Yuri3 3
+33469 place JUMPJET
+33469 produce JUMPJET
+33469 strikeobj YAPSYT 198 165 1 all JUMPJET
+33499 waitgone YAPSYT 198 165 1 900
+33500 killhouse Russians 3
+33500 killhouse YuriCountry 3
+33500 killhouse Yuri2 3
+33500 killhouse Yuri3 3
+33500 place JUMPJET
+33500 produce JUMPJET
+33500 strikeobj YAPSYT 198 165 1 all JUMPJET
+33530 waitgone YAPSYT 198 165 1 900
+33531 killhouse Russians 3
+33531 killhouse YuriCountry 3
+33531 killhouse Yuri2 3
+33531 killhouse Yuri3 3
+33531 place JUMPJET
+33531 produce JUMPJET
+33531 strikeobj YAPSYT 198 165 1 all JUMPJET
+33561 waitgone YAPSYT 198 165 1 900
+33562 killhouse Russians 3
+33562 killhouse YuriCountry 3
+33562 killhouse Yuri2 3
+33562 killhouse Yuri3 3
+33562 place JUMPJET
+33562 produce JUMPJET
+33562 strikeobj YAPSYT 191 157 1 all JUMPJET
+33592 waitgone YAPSYT 191 157 1 900
+33593 killhouse Russians 3
+33593 killhouse YuriCountry 3
+33593 killhouse Yuri2 3
+33593 killhouse Yuri3 3
+33593 place JUMPJET
+33593 produce JUMPJET
+33593 strikeobj YAPSYT 191 157 1 all JUMPJET
+33623 waitgone YAPSYT 191 157 1 900
+33624 killhouse Russians 3
+33624 killhouse YuriCountry 3
+33624 killhouse Yuri2 3
+33624 killhouse Yuri3 3
+33624 place JUMPJET
+33624 produce JUMPJET
+33624 strikeobj YAPSYT 191 157 1 all JUMPJET
+33654 waitgone YAPSYT 191 157 1 900
+33655 killhouse Russians 3
+33655 killhouse YuriCountry 3
+33655 killhouse Yuri2 3
+33655 killhouse Yuri3 3
+33655 place JUMPJET
+33655 produce JUMPJET
+33655 strikeobj YAPSYT 191 157 1 all JUMPJET
+33685 waitgone YAPSYT 191 157 1 900
+33686 killhouse Russians 3
+33686 killhouse YuriCountry 3
+33686 killhouse Yuri2 3
+33686 killhouse Yuri3 3
+33686 place JUMPJET
+33686 produce JUMPJET
+33686 strikeobj YAPSYT 184 148 1 all JUMPJET
+33716 waitgone YAPSYT 184 148 1 900
+33717 killhouse Russians 3
+33717 killhouse YuriCountry 3
+33717 killhouse Yuri2 3
+33717 killhouse Yuri3 3
+33717 place JUMPJET
+33717 produce JUMPJET
+33717 strikeobj YAPSYT 184 148 1 all JUMPJET
+33747 waitgone YAPSYT 184 148 1 900
+33748 killhouse Russians 3
+33748 killhouse YuriCountry 3
+33748 killhouse Yuri2 3
+33748 killhouse Yuri3 3
+33748 place JUMPJET
+33748 produce JUMPJET
+33748 strikeobj YAPSYT 184 148 1 all JUMPJET
+33778 waitgone YAPSYT 184 148 1 900
+33779 killhouse Russians 3
+33779 killhouse YuriCountry 3
+33779 killhouse Yuri2 3
+33779 killhouse Yuri3 3
+33779 place JUMPJET
+33779 produce JUMPJET
+33779 strikeobj YAPSYT 184 148 1 all JUMPJET
+33809 waitgone YAPSYT 184 148 1 900
+33810 killhouse Russians 3
+33810 killhouse YuriCountry 3
+33810 killhouse Yuri2 3
+33810 killhouse Yuri3 3
+33810 place JUMPJET
+33810 produce JUMPJET
+33810 strikeobj YAPSYT 177 151 1 all JUMPJET
+33840 waitgone YAPSYT 177 151 1 900
+33841 killhouse Russians 3
+33841 killhouse YuriCountry 3
+33841 killhouse Yuri2 3
+33841 killhouse Yuri3 3
+33841 place JUMPJET
+33841 produce JUMPJET
+33841 strikeobj YAPSYT 177 151 1 all JUMPJET
+33871 waitgone YAPSYT 177 151 1 900
+33872 killhouse Russians 3
+33872 killhouse YuriCountry 3
+33872 killhouse Yuri2 3
+33872 killhouse Yuri3 3
+33872 place JUMPJET
+33872 produce JUMPJET
+33872 strikeobj YAPSYT 177 151 1 all JUMPJET
+33902 waitgone YAPSYT 177 151 1 900
+33903 killhouse Russians 3
+33903 killhouse YuriCountry 3
+33903 killhouse Yuri2 3
+33903 killhouse Yuri3 3
+33903 place JUMPJET
+33903 produce JUMPJET
+33903 strikeobj YAPSYT 177 151 1 all JUMPJET
+33933 waitgone YAPSYT 177 151 1 900
+33934 killhouse Russians 3
+33934 killhouse YuriCountry 3
+33934 killhouse Yuri2 3
+33934 killhouse Yuri3 3
+33934 place JUMPJET
+33934 produce JUMPJET
+33934 strikeobj YAPSYT 165 147 1 all JUMPJET
+33964 waitgone YAPSYT 165 147 1 900
+33965 killhouse Russians 3
+33965 killhouse YuriCountry 3
+33965 killhouse Yuri2 3
+33965 killhouse Yuri3 3
+33965 place JUMPJET
+33965 produce JUMPJET
+33965 strikeobj YAPSYT 165 147 1 all JUMPJET
+33995 waitgone YAPSYT 165 147 1 900
+33996 killhouse Russians 3
+33996 killhouse YuriCountry 3
+33996 killhouse Yuri2 3
+33996 killhouse Yuri3 3
+33996 place JUMPJET
+33996 produce JUMPJET
+33996 strikeobj YAPSYT 165 147 1 all JUMPJET
+34026 waitgone YAPSYT 165 147 1 900
+34027 killhouse Russians 3
+34027 killhouse YuriCountry 3
+34027 killhouse Yuri2 3
+34027 killhouse Yuri3 3
+34027 place JUMPJET
+34027 produce JUMPJET
+34027 strikeobj YAPSYT 165 147 1 all JUMPJET
+34057 waitgone YAPSYT 165 147 1 900
+34058 killhouse Russians 3
+34058 killhouse YuriCountry 3
+34058 killhouse Yuri2 3
+34058 killhouse Yuri3 3
+34058 place JUMPJET
+34058 produce JUMPJET
+34058 strikeobj YAPSYT 156 151 1 all JUMPJET
+34088 waitgone YAPSYT 156 151 1 900
+34089 killhouse Russians 3
+34089 killhouse YuriCountry 3
+34089 killhouse Yuri2 3
+34089 killhouse Yuri3 3
+34089 place JUMPJET
+34089 produce JUMPJET
+34089 strikeobj YAPSYT 156 151 1 all JUMPJET
+34119 waitgone YAPSYT 156 151 1 900
+34120 killhouse Russians 3
+34120 killhouse YuriCountry 3
+34120 killhouse Yuri2 3
+34120 killhouse Yuri3 3
+34120 place JUMPJET
+34120 produce JUMPJET
+34120 strikeobj YAPSYT 156 151 1 all JUMPJET
+34150 waitgone YAPSYT 156 151 1 900
+34151 killhouse Russians 3
+34151 killhouse YuriCountry 3
+34151 killhouse Yuri2 3
+34151 killhouse Yuri3 3
+34151 place JUMPJET
+34151 produce JUMPJET
+34151 strikeobj YAPSYT 156 151 1 all JUMPJET
+34181 waitgone YAPSYT 156 151 1 900
+34182 killhouse Russians 3
+34182 killhouse YuriCountry 3
+34182 killhouse Yuri2 3
+34182 killhouse Yuri3 3
+34182 place JUMPJET
+34182 produce JUMPJET
+34182 strikeobj YAPSYT 148 145 1 all JUMPJET
+34212 waitgone YAPSYT 148 145 1 900
+34213 killhouse Russians 3
+34213 killhouse YuriCountry 3
+34213 killhouse Yuri2 3
+34213 killhouse Yuri3 3
+34213 place JUMPJET
+34213 produce JUMPJET
+34213 strikeobj YAPSYT 148 145 1 all JUMPJET
+34243 waitgone YAPSYT 148 145 1 900
+34244 killhouse Russians 3
+34244 killhouse YuriCountry 3
+34244 killhouse Yuri2 3
+34244 killhouse Yuri3 3
+34244 place JUMPJET
+34244 produce JUMPJET
+34244 strikeobj YAPSYT 148 145 1 all JUMPJET
+34274 waitgone YAPSYT 148 145 1 900
+34275 killhouse Russians 3
+34275 killhouse YuriCountry 3
+34275 killhouse Yuri2 3
+34275 killhouse Yuri3 3
+34275 place JUMPJET
+34275 produce JUMPJET
+34275 strikeobj YAPSYT 148 145 1 all JUMPJET
+34305 waitgone YAPSYT 148 145 1 900
+34306 killhouse Russians 3
+34306 killhouse YuriCountry 3
+34306 killhouse Yuri2 3
+34306 killhouse Yuri3 3
+34306 place JUMPJET
+34306 produce JUMPJET
+34306 strikeobj YAPSYT 172 139 1 all JUMPJET
+34336 waitgone YAPSYT 172 139 1 900
+34337 killhouse Russians 3
+34337 killhouse YuriCountry 3
+34337 killhouse Yuri2 3
+34337 killhouse Yuri3 3
+34337 place JUMPJET
+34337 produce JUMPJET
+34337 strikeobj YAPSYT 172 139 1 all JUMPJET
+34367 waitgone YAPSYT 172 139 1 900
+34368 killhouse Russians 3
+34368 killhouse YuriCountry 3
+34368 killhouse Yuri2 3
+34368 killhouse Yuri3 3
+34368 place JUMPJET
+34368 produce JUMPJET
+34368 strikeobj YAPSYT 172 139 1 all JUMPJET
+34398 waitgone YAPSYT 172 139 1 900
+34399 killhouse Russians 3
+34399 killhouse YuriCountry 3
+34399 killhouse Yuri2 3
+34399 killhouse Yuri3 3
+34399 place JUMPJET
+34399 produce JUMPJET
+34399 strikeobj YAPSYT 172 139 1 all JUMPJET
+34429 waitgone YAPSYT 172 139 1 900
+34430 killhouse Russians 3
+34430 killhouse YuriCountry 3
+34430 killhouse Yuri2 3
+34430 killhouse Yuri3 3
+34430 place JUMPJET
+34430 produce JUMPJET
+34430 strikeobj YAPSYT 178 124 1 all JUMPJET
+34460 waitgone YAPSYT 178 124 1 900
+34461 killhouse Russians 3
+34461 killhouse YuriCountry 3
+34461 killhouse Yuri2 3
+34461 killhouse Yuri3 3
+34461 place JUMPJET
+34461 produce JUMPJET
+34461 strikeobj YAPSYT 178 124 1 all JUMPJET
+34491 waitgone YAPSYT 178 124 1 900
+34492 killhouse Russians 3
+34492 killhouse YuriCountry 3
+34492 killhouse Yuri2 3
+34492 killhouse Yuri3 3
+34492 place JUMPJET
+34492 produce JUMPJET
+34492 strikeobj YAPSYT 178 124 1 all JUMPJET
+34522 waitgone YAPSYT 178 124 1 900
+34523 killhouse Russians 3
+34523 killhouse YuriCountry 3
+34523 killhouse Yuri2 3
+34523 killhouse Yuri3 3
+34523 place JUMPJET
+34523 produce JUMPJET
+34523 strikeobj YAPSYT 178 124 1 all JUMPJET
+34553 waitgone YAPSYT 178 124 1 900
+34554 killhouse Russians 3
+34554 killhouse YuriCountry 3
+34554 killhouse Yuri2 3
+34554 killhouse Yuri3 3
+34554 place JUMPJET
+34554 produce JUMPJET
+34554 strikeobj YAPSYT 181 121 1 all JUMPJET
+34584 waitgone YAPSYT 181 121 1 900
+34585 killhouse Russians 3
+34585 killhouse YuriCountry 3
+34585 killhouse Yuri2 3
+34585 killhouse Yuri3 3
+34585 place JUMPJET
+34585 produce JUMPJET
+34585 strikeobj YAPSYT 181 121 1 all JUMPJET
+34615 waitgone YAPSYT 181 121 1 900
+34616 killhouse Russians 3
+34616 killhouse YuriCountry 3
+34616 killhouse Yuri2 3
+34616 killhouse Yuri3 3
+34616 place JUMPJET
+34616 produce JUMPJET
+34616 strikeobj YAPSYT 181 121 1 all JUMPJET
+34646 waitgone YAPSYT 181 121 1 900
+34647 killhouse Russians 3
+34647 killhouse YuriCountry 3
+34647 killhouse Yuri2 3
+34647 killhouse Yuri3 3
+34647 place JUMPJET
+34647 produce JUMPJET
+34647 strikeobj YAPSYT 181 121 1 all JUMPJET
+34677 waitgone YAPSYT 181 121 1 900
+34678 killhouse Russians 3
+34678 killhouse YuriCountry 3
+34678 killhouse Yuri2 3
+34678 killhouse Yuri3 3
+34678 place JUMPJET
+34678 produce JUMPJET
+34678 strikeobj YAPSYT 201 127 1 all JUMPJET
+34708 waitgone YAPSYT 201 127 1 900
+34709 killhouse Russians 3
+34709 killhouse YuriCountry 3
+34709 killhouse Yuri2 3
+34709 killhouse Yuri3 3
+34709 place JUMPJET
+34709 produce JUMPJET
+34709 strikeobj YAPSYT 201 127 1 all JUMPJET
+34739 waitgone YAPSYT 201 127 1 900
+34740 killhouse Russians 3
+34740 killhouse YuriCountry 3
+34740 killhouse Yuri2 3
+34740 killhouse Yuri3 3
+34740 place JUMPJET
+34740 produce JUMPJET
+34740 strikeobj YAPSYT 201 127 1 all JUMPJET
+34770 waitgone YAPSYT 201 127 1 900
+34771 killhouse Russians 3
+34771 killhouse YuriCountry 3
+34771 killhouse Yuri2 3
+34771 killhouse Yuri3 3
+34771 place JUMPJET
+34771 produce JUMPJET
+34771 strikeobj YAPSYT 201 127 1 all JUMPJET
+34801 waitgone YAPSYT 201 127 1 900
+34802 killhouse Russians 3
+34802 killhouse YuriCountry 3
+34802 killhouse Yuri2 3
+34802 killhouse Yuri3 3
+34802 place JUMPJET
+34802 produce JUMPJET
+34802 strikeobj YAPSYT 218 138 1 all JUMPJET
+34832 waitgone YAPSYT 218 138 1 900
+34833 killhouse Russians 3
+34833 killhouse YuriCountry 3
+34833 killhouse Yuri2 3
+34833 killhouse Yuri3 3
+34833 place JUMPJET
+34833 produce JUMPJET
+34833 strikeobj YAPSYT 218 138 1 all JUMPJET
+34863 waitgone YAPSYT 218 138 1 900
+34864 killhouse Russians 3
+34864 killhouse YuriCountry 3
+34864 killhouse Yuri2 3
+34864 killhouse Yuri3 3
+34864 place JUMPJET
+34864 produce JUMPJET
+34864 strikeobj YAPSYT 218 138 1 all JUMPJET
+34894 waitgone YAPSYT 218 138 1 900
+34895 killhouse Russians 3
+34895 killhouse YuriCountry 3
+34895 killhouse Yuri2 3
+34895 killhouse Yuri3 3
+34895 place JUMPJET
+34895 produce JUMPJET
+34895 strikeobj YAPSYT 218 138 1 all JUMPJET
+34925 waitgone YAPSYT 218 138 1 900
+34926 killhouse Russians 3
+34926 killhouse YuriCountry 3
+34926 killhouse Yuri2 3
+34926 killhouse Yuri3 3
+34926 place JUMPJET
+34926 produce JUMPJET
+34926 strikeobj YAPSYT 216 143 1 all JUMPJET
+34956 waitgone YAPSYT 216 143 1 900
+34957 killhouse Russians 3
+34957 killhouse YuriCountry 3
+34957 killhouse Yuri2 3
+34957 killhouse Yuri3 3
+34957 place JUMPJET
+34957 produce JUMPJET
+34957 strikeobj YAPSYT 216 143 1 all JUMPJET
+34987 waitgone YAPSYT 216 143 1 900
+34988 killhouse Russians 3
+34988 killhouse YuriCountry 3
+34988 killhouse Yuri2 3
+34988 killhouse Yuri3 3
+34988 place JUMPJET
+34988 produce JUMPJET
+34988 strikeobj YAPSYT 216 143 1 all JUMPJET
+35018 waitgone YAPSYT 216 143 1 900
+35019 killhouse Russians 3
+35019 killhouse YuriCountry 3
+35019 killhouse Yuri2 3
+35019 killhouse Yuri3 3
+35019 place JUMPJET
+35019 produce JUMPJET
+35019 strikeobj YAPSYT 216 143 1 all JUMPJET
+35049 waitgone YAPSYT 216 143 1 900
+35050 killhouse Russians 3
+35050 killhouse YuriCountry 3
+35050 killhouse Yuri2 3
+35050 killhouse Yuri3 3
+35050 place JUMPJET
+35050 produce JUMPJET
+35050 strikeobj YAPSYT 216 148 1 all JUMPJET
+35080 waitgone YAPSYT 216 148 1 900
+35081 killhouse Russians 3
+35081 killhouse YuriCountry 3
+35081 killhouse Yuri2 3
+35081 killhouse Yuri3 3
+35081 place JUMPJET
+35081 produce JUMPJET
+35081 strikeobj YAPSYT 216 148 1 all JUMPJET
+35111 waitgone YAPSYT 216 148 1 900
+35112 killhouse Russians 3
+35112 killhouse YuriCountry 3
+35112 killhouse Yuri2 3
+35112 killhouse Yuri3 3
+35112 place JUMPJET
+35112 produce JUMPJET
+35112 strikeobj YAPSYT 216 148 1 all JUMPJET
+35142 waitgone YAPSYT 216 148 1 900
+35143 killhouse Russians 3
+35143 killhouse YuriCountry 3
+35143 killhouse Yuri2 3
+35143 killhouse Yuri3 3
+35143 place JUMPJET
+35143 produce JUMPJET
+35143 strikeobj YAPSYT 216 148 1 all JUMPJET
+35173 waitgone YAPSYT 216 148 1 900
+35174 killhouse Russians 3
+35174 killhouse YuriCountry 3
+35174 killhouse Yuri2 3
+35174 killhouse Yuri3 3
+35174 place JUMPJET
+35174 produce JUMPJET
+35174 strikeobj YAPSYT 218 155 1 all JUMPJET
+35204 waitgone YAPSYT 218 155 1 900
+35205 killhouse Russians 3
+35205 killhouse YuriCountry 3
+35205 killhouse Yuri2 3
+35205 killhouse Yuri3 3
+35205 place JUMPJET
+35205 produce JUMPJET
+35205 strikeobj YAPSYT 218 155 1 all JUMPJET
+35235 waitgone YAPSYT 218 155 1 900
+35236 killhouse Russians 3
+35236 killhouse YuriCountry 3
+35236 killhouse Yuri2 3
+35236 killhouse Yuri3 3
+35236 place JUMPJET
+35236 produce JUMPJET
+35236 strikeobj YAPSYT 218 155 1 all JUMPJET
+35266 waitgone YAPSYT 218 155 1 900
+35267 killhouse Russians 3
+35267 killhouse YuriCountry 3
+35267 killhouse Yuri2 3
+35267 killhouse Yuri3 3
+35267 place JUMPJET
+35267 produce JUMPJET
+35267 strikeobj YAPSYT 218 155 1 all JUMPJET
+35297 waitgone YAPSYT 218 155 1 900
+35298 killhouse Russians 3
+35298 killhouse YuriCountry 3
+35298 killhouse Yuri2 3
+35298 killhouse Yuri3 3
+35298 place JUMPJET
+35298 produce JUMPJET
+35298 strikeobj YAPSYT 228 155 1 all JUMPJET
+35328 waitgone YAPSYT 228 155 1 900
+35329 killhouse Russians 3
+35329 killhouse YuriCountry 3
+35329 killhouse Yuri2 3
+35329 killhouse Yuri3 3
+35329 place JUMPJET
+35329 produce JUMPJET
+35329 strikeobj YAPSYT 228 155 1 all JUMPJET
+35359 waitgone YAPSYT 228 155 1 900
+35360 killhouse Russians 3
+35360 killhouse YuriCountry 3
+35360 killhouse Yuri2 3
+35360 killhouse Yuri3 3
+35360 place JUMPJET
+35360 produce JUMPJET
+35360 strikeobj YAPSYT 228 155 1 all JUMPJET
+35390 waitgone YAPSYT 228 155 1 900
+35391 killhouse Russians 3
+35391 killhouse YuriCountry 3
+35391 killhouse Yuri2 3
+35391 killhouse Yuri3 3
+35391 place JUMPJET
+35391 produce JUMPJET
+35391 strikeobj YAPSYT 228 155 1 all JUMPJET
+35421 waitgone YAPSYT 228 155 1 900
+35422 killhouse Russians 3
+35422 killhouse YuriCountry 3
+35422 killhouse Yuri2 3
+35422 killhouse Yuri3 3
+35422 place JUMPJET
+35422 produce JUMPJET
+35422 strikeobj YAPSYT 228 138 1 all JUMPJET
+35452 waitgone YAPSYT 228 138 1 900
+35453 killhouse Russians 3
+35453 killhouse YuriCountry 3
+35453 killhouse Yuri2 3
+35453 killhouse Yuri3 3
+35453 place JUMPJET
+35453 produce JUMPJET
+35453 strikeobj YAPSYT 228 138 1 all JUMPJET
+35483 waitgone YAPSYT 228 138 1 900
+35484 killhouse Russians 3
+35484 killhouse YuriCountry 3
+35484 killhouse Yuri2 3
+35484 killhouse Yuri3 3
+35484 place JUMPJET
+35484 produce JUMPJET
+35484 strikeobj YAPSYT 228 138 1 all JUMPJET
+35514 waitgone YAPSYT 228 138 1 900
+35515 killhouse Russians 3
+35515 killhouse YuriCountry 3
+35515 killhouse Yuri2 3
+35515 killhouse Yuri3 3
+35515 place JUMPJET
+35515 produce JUMPJET
+35515 strikeobj YAPSYT 228 138 1 all JUMPJET
+35545 waitgone YAPSYT 228 138 1 900
+35546 killhouse Russians 3
+35546 killhouse YuriCountry 3
+35546 killhouse Yuri2 3
+35546 killhouse Yuri3 3
+35546 place JUMPJET
+35546 produce JUMPJET
+35546 strikeobj YAPSYT 167 185 1 all JUMPJET
+35576 waitgone YAPSYT 167 185 1 900
+35577 killhouse Russians 3
+35577 killhouse YuriCountry 3
+35577 killhouse Yuri2 3
+35577 killhouse Yuri3 3
+35577 place JUMPJET
+35577 produce JUMPJET
+35577 strikeobj YAPSYT 167 185 1 all JUMPJET
+35607 waitgone YAPSYT 167 185 1 900
+35608 killhouse Russians 3
+35608 killhouse YuriCountry 3
+35608 killhouse Yuri2 3
+35608 killhouse Yuri3 3
+35608 place JUMPJET
+35608 produce JUMPJET
+35608 strikeobj YAPSYT 167 185 1 all JUMPJET
+35638 waitgone YAPSYT 167 185 1 900
+35639 killhouse Russians 3
+35639 killhouse YuriCountry 3
+35639 killhouse Yuri2 3
+35639 killhouse Yuri3 3
+35639 place JUMPJET
+35639 produce JUMPJET
+35639 strikeobj YAPSYT 167 185 1 all JUMPJET
+35669 waitgone YAPSYT 167 185 1 900
+35670 killhouse Russians 3
+35670 killhouse YuriCountry 3
+35670 killhouse Yuri2 3
+35670 killhouse Yuri3 3
+35670 place JUMPJET
+35670 produce JUMPJET
+35670 strikeobj YAPSYT 168 197 1 all JUMPJET
+35700 waitgone YAPSYT 168 197 1 900
+35701 killhouse Russians 3
+35701 killhouse YuriCountry 3
+35701 killhouse Yuri2 3
+35701 killhouse Yuri3 3
+35701 place JUMPJET
+35701 produce JUMPJET
+35701 strikeobj YAPSYT 168 197 1 all JUMPJET
+35731 waitgone YAPSYT 168 197 1 900
+35732 killhouse Russians 3
+35732 killhouse YuriCountry 3
+35732 killhouse Yuri2 3
+35732 killhouse Yuri3 3
+35732 place JUMPJET
+35732 produce JUMPJET
+35732 strikeobj YAPSYT 168 197 1 all JUMPJET
+35762 waitgone YAPSYT 168 197 1 900
+35763 killhouse Russians 3
+35763 killhouse YuriCountry 3
+35763 killhouse Yuri2 3
+35763 killhouse Yuri3 3
+35763 place JUMPJET
+35763 produce JUMPJET
+35763 strikeobj YAPSYT 168 197 1 all JUMPJET
+35793 waitgone YAPSYT 168 197 1 900
+35795 killhouse Russians 3
+35795 killhouse YuriCountry 3
+35795 killhouse Yuri2 3
+35795 killhouse Yuri3 3
+35795 place JUMPJET
+35795 produce JUMPJET
+35795 strikeobj YAGGUN 143 168 1 all JUMPJET
+35825 waitgone YAGGUN 143 168 1 700
+35826 killhouse Russians 3
+35826 killhouse YuriCountry 3
+35826 killhouse Yuri2 3
+35826 killhouse Yuri3 3
+35826 place JUMPJET
+35826 produce JUMPJET
+35826 strikeobj YAGGUN 143 168 1 all JUMPJET
+35856 waitgone YAGGUN 143 168 1 700
+35857 killhouse Russians 3
+35857 killhouse YuriCountry 3
+35857 killhouse Yuri2 3
+35857 killhouse Yuri3 3
+35857 place JUMPJET
+35857 produce JUMPJET
+35857 strikeobj YAGGUN 147 169 1 all JUMPJET
+35887 waitgone YAGGUN 147 169 1 700
+35888 killhouse Russians 3
+35888 killhouse YuriCountry 3
+35888 killhouse Yuri2 3
+35888 killhouse Yuri3 3
+35888 place JUMPJET
+35888 produce JUMPJET
+35888 strikeobj YAGGUN 147 169 1 all JUMPJET
+35918 waitgone YAGGUN 147 169 1 700
+35919 killhouse Russians 3
+35919 killhouse YuriCountry 3
+35919 killhouse Yuri2 3
+35919 killhouse Yuri3 3
+35919 place JUMPJET
+35919 produce JUMPJET
+35919 strikeobj YAPSYT 151 168 1 all JUMPJET
+35949 waitgone YAPSYT 151 168 1 700
+35950 killhouse Russians 3
+35950 killhouse YuriCountry 3
+35950 killhouse Yuri2 3
+35950 killhouse Yuri3 3
+35950 place JUMPJET
+35950 produce JUMPJET
+35950 strikeobj YAPSYT 151 168 1 all JUMPJET
+35980 waitgone YAPSYT 151 168 1 700
+35981 killhouse Russians 3
+35981 killhouse YuriCountry 3
+35981 killhouse Yuri2 3
+35981 killhouse Yuri3 3
+35981 place JUMPJET
+35981 produce JUMPJET
+35981 strikeobj YAGGUN 141 164 1 all JUMPJET
+36011 waitgone YAGGUN 141 164 1 700
+36012 killhouse Russians 3
+36012 killhouse YuriCountry 3
+36012 killhouse Yuri2 3
+36012 killhouse Yuri3 3
+36012 place JUMPJET
+36012 produce JUMPJET
+36012 strikeobj YAGGUN 141 164 1 all JUMPJET
+36042 waitgone YAGGUN 141 164 1 700
+36043 killhouse Russians 3
+36043 killhouse YuriCountry 3
+36043 killhouse Yuri2 3
+36043 killhouse Yuri3 3
+36043 place JUMPJET
+36043 produce JUMPJET
+36043 strikeobj YAPSYT 142 159 1 all JUMPJET
+36073 waitgone YAPSYT 142 159 1 700
+36074 killhouse Russians 3
+36074 killhouse YuriCountry 3
+36074 killhouse Yuri2 3
+36074 killhouse Yuri3 3
+36074 place JUMPJET
+36074 produce JUMPJET
+36074 strikeobj YAPSYT 142 159 1 all JUMPJET
+36104 waitgone YAPSYT 142 159 1 700
+36105 killhouse Russians 3
+36105 killhouse YuriCountry 3
+36105 killhouse Yuri2 3
+36105 killhouse Yuri3 3
+36105 place JUMPJET
+36105 produce JUMPJET
+36105 strikeobj YAPSYT 148 145 1 all JUMPJET
+36135 waitgone YAPSYT 148 145 1 700
+36136 killhouse Russians 3
+36136 killhouse YuriCountry 3
+36136 killhouse Yuri2 3
+36136 killhouse Yuri3 3
+36136 place JUMPJET
+36136 produce JUMPJET
+36136 strikeobj YAPSYT 148 145 1 all JUMPJET
+36166 waitgone YAPSYT 148 145 1 700
+36167 killhouse Russians 3
+36167 killhouse YuriCountry 3
+36167 killhouse Yuri2 3
+36167 killhouse Yuri3 3
+36167 place JUMPJET
+36167 produce JUMPJET
+36167 strikeobj YAGGUN 152 147 1 all JUMPJET
+36197 waitgone YAGGUN 152 147 1 700
+36198 killhouse Russians 3
+36198 killhouse YuriCountry 3
+36198 killhouse Yuri2 3
+36198 killhouse Yuri3 3
+36198 place JUMPJET
+36198 produce JUMPJET
+36198 strikeobj YAGGUN 152 147 1 all JUMPJET
+36228 waitgone YAGGUN 152 147 1 700
+36229 killhouse Russians 3
+36229 killhouse YuriCountry 3
+36229 killhouse Yuri2 3
+36229 killhouse Yuri3 3
+36229 place JUMPJET
+36229 produce JUMPJET
+36229 strikeobj YAPOWR 154 143 1 all JUMPJET
+36259 waitgone YAPOWR 154 143 1 700
+36260 killhouse Russians 3
+36260 killhouse YuriCountry 3
+36260 killhouse Yuri2 3
+36260 killhouse Yuri3 3
+36260 place JUMPJET
+36260 produce JUMPJET
+36260 strikeobj YAPOWR 154 143 1 all JUMPJET
+36290 waitgone YAPOWR 154 143 1 700
+36291 killhouse Russians 3
+36291 killhouse YuriCountry 3
+36291 killhouse Yuri2 3
+36291 killhouse Yuri3 3
+36291 place JUMPJET
+36291 produce JUMPJET
+36291 strikeobj YAPOWR 154 139 1 all JUMPJET
+36321 waitgone YAPOWR 154 139 1 700
+36322 killhouse Russians 3
+36322 killhouse YuriCountry 3
+36322 killhouse Yuri2 3
+36322 killhouse Yuri3 3
+36322 place JUMPJET
+36322 produce JUMPJET
+36322 strikeobj YAPOWR 154 139 1 all JUMPJET
+36352 waitgone YAPOWR 154 139 1 700
+36353 killhouse Russians 3
+36353 killhouse YuriCountry 3
+36353 killhouse Yuri2 3
+36353 killhouse Yuri3 3
+36353 place JUMPJET
+36353 produce JUMPJET
+36353 strikeobj YAGGUN 151 139 1 all JUMPJET
+36383 waitgone YAGGUN 151 139 1 700
+36384 killhouse Russians 3
+36384 killhouse YuriCountry 3
+36384 killhouse Yuri2 3
+36384 killhouse Yuri3 3
+36384 place JUMPJET
+36384 produce JUMPJET
+36384 strikeobj YAGGUN 151 139 1 all JUMPJET
+36414 waitgone YAGGUN 151 139 1 700
+36415 killhouse Russians 3
+36415 killhouse YuriCountry 3
+36415 killhouse Yuri2 3
+36415 killhouse Yuri3 3
+36415 place JUMPJET
+36415 produce JUMPJET
+36415 strikeobj YAPOWR 158 139 1 all JUMPJET
+36445 waitgone YAPOWR 158 139 1 700
+36446 killhouse Russians 3
+36446 killhouse YuriCountry 3
+36446 killhouse Yuri2 3
+36446 killhouse Yuri3 3
+36446 place JUMPJET
+36446 produce JUMPJET
+36446 strikeobj YAPOWR 158 139 1 all JUMPJET
+36476 waitgone YAPOWR 158 139 1 700
+36477 killhouse Russians 3
+36477 killhouse YuriCountry 3
+36477 killhouse Yuri2 3
+36477 killhouse Yuri3 3
+36477 place JUMPJET
+36477 produce JUMPJET
+36477 strikeobj YAPOWR 158 143 1 all JUMPJET
+36507 waitgone YAPOWR 158 143 1 700
+36508 killhouse Russians 3
+36508 killhouse YuriCountry 3
+36508 killhouse Yuri2 3
+36508 killhouse Yuri3 3
+36508 place JUMPJET
+36508 produce JUMPJET
+36508 strikeobj YAPOWR 158 143 1 all JUMPJET
+36538 waitgone YAPOWR 158 143 1 700
+36539 killhouse Russians 3
+36539 killhouse YuriCountry 3
+36539 killhouse Yuri2 3
+36539 killhouse Yuri3 3
+36539 place JUMPJET
+36539 produce JUMPJET
+36539 strikeobj YAPSYT 165 147 1 all JUMPJET
+36569 waitgone YAPSYT 165 147 1 700
+36570 killhouse Russians 3
+36570 killhouse YuriCountry 3
+36570 killhouse Yuri2 3
+36570 killhouse Yuri3 3
+36570 place JUMPJET
+36570 produce JUMPJET
+36570 strikeobj YAPSYT 165 147 1 all JUMPJET
+36600 waitgone YAPSYT 165 147 1 700
+36601 killhouse Russians 3
+36601 killhouse YuriCountry 3
+36601 killhouse Yuri2 3
+36601 killhouse Yuri3 3
+36601 place JUMPJET
+36601 produce JUMPJET
+36601 strikeobj YAGGUN 167 141 1 all JUMPJET
+36631 waitgone YAGGUN 167 141 1 700
+36632 killhouse Russians 3
+36632 killhouse YuriCountry 3
+36632 killhouse Yuri2 3
+36632 killhouse Yuri3 3
+36632 place JUMPJET
+36632 produce JUMPJET
+36632 strikeobj YAGGUN 167 141 1 all JUMPJET
+36662 waitgone YAGGUN 167 141 1 700
+36663 killhouse Russians 3
+36663 killhouse YuriCountry 3
+36663 killhouse Yuri2 3
+36663 killhouse Yuri3 3
+36663 place JUMPJET
+36663 produce JUMPJET
+36663 strikeobj YAPSYT 172 139 1 all JUMPJET
+36693 waitgone YAPSYT 172 139 1 700
+36694 killhouse Russians 3
+36694 killhouse YuriCountry 3
+36694 killhouse Yuri2 3
+36694 killhouse Yuri3 3
+36694 place JUMPJET
+36694 produce JUMPJET
+36694 strikeobj YAPSYT 172 139 1 all JUMPJET
+36724 waitgone YAPSYT 172 139 1 700
+36725 killhouse Russians 3
+36725 killhouse YuriCountry 3
+36725 killhouse Yuri2 3
+36725 killhouse Yuri3 3
+36725 place JUMPJET
+36725 produce JUMPJET
+36725 strikeobj YATECH 171 133 1 all JUMPJET
+36755 waitgone YATECH 171 133 1 700
+36756 killhouse Russians 3
+36756 killhouse YuriCountry 3
+36756 killhouse Yuri2 3
+36756 killhouse Yuri3 3
+36756 place JUMPJET
+36756 produce JUMPJET
+36756 strikeobj YATECH 171 133 1 all JUMPJET
+36786 waitgone YATECH 171 133 1 700
+36787 killhouse Russians 3
+36787 killhouse YuriCountry 3
+36787 killhouse Yuri2 3
+36787 killhouse Yuri3 3
+36787 place JUMPJET
+36787 produce JUMPJET
+36787 strikeobj YABRCK 166 131 1 all JUMPJET
+36817 waitgone YABRCK 166 131 1 700
+36818 killhouse Russians 3
+36818 killhouse YuriCountry 3
+36818 killhouse Yuri2 3
+36818 killhouse Yuri3 3
+36818 place JUMPJET
+36818 produce JUMPJET
+36818 strikeobj YABRCK 166 131 1 all JUMPJET
+36848 waitgone YABRCK 166 131 1 700
+36849 killhouse Russians 3
+36849 killhouse YuriCountry 3
+36849 killhouse Yuri2 3
+36849 killhouse Yuri3 3
+36849 place JUMPJET
+36849 produce JUMPJET
+36849 strikeobj YAPOWR 166 128 1 all JUMPJET
+36879 waitgone YAPOWR 166 128 1 700
+36880 killhouse Russians 3
+36880 killhouse YuriCountry 3
+36880 killhouse Yuri2 3
+36880 killhouse Yuri3 3
+36880 place JUMPJET
+36880 produce JUMPJET
+36880 strikeobj YAPOWR 166 128 1 all JUMPJET
+36910 waitgone YAPOWR 166 128 1 700
+36911 killhouse Russians 3
+36911 killhouse YuriCountry 3
+36911 killhouse Yuri2 3
+36911 killhouse Yuri3 3
+36911 place JUMPJET
+36911 produce JUMPJET
+36911 strikeobj YAPOWR 162 128 1 all JUMPJET
+36941 waitgone YAPOWR 162 128 1 700
+37241 quit

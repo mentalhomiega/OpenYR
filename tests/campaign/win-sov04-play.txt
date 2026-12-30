@@ -1,61 +1,4416 @@
-; Campaign win check for Soviet 4 (Yuri's Revenge) played through: no setlocal. Forty Rhino tanks (grantunit) stand in for the army a player would build; they drive to Romanov at 138,66,
-; and the tanks shoot the Yuri who mind controls him ("Romanov Found!" 1257, "Romanov Captured" about 2866, "Free Romanov" and "Romanov Free" about 2849 once that Yuri dies).
-; The Yuri base is the one forced step (killhouse YuriCountry 1 at 3300, buildings only), then Romanov (Germans, a house the player controls) is ordered to the airport cells at 103,17:
-; "It's Over!" (5650) starts the helicopter, its team sets local 29 and "Romanov Flies Away 2" wins. Fewer tanks lose to mind control: sixteen all fall and the mission is lost.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov04-play.txt -Campaign -Map SOV04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 4 Romanov on the Run (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov04-play.txt -Map SOV04DMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, V3 launchers outrange the Psychic Towers, his tanks find Romanov, and Romanov walks to the airport.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Russians win" near frame 75100 by trigger 0CA0ABDC.
 ui briefing
-10 grantunit HTNK 70 144
-11 grantunit HTNK 72 144
-12 grantunit HTNK 74 144
-13 grantunit HTNK 76 144
-14 grantunit HTNK 78 144
-15 grantunit HTNK 80 144
-16 grantunit HTNK 82 144
-17 grantunit HTNK 84 144
-18 grantunit HTNK 86 144
-19 grantunit HTNK 88 144
-20 grantunit HTNK 70 146
-21 grantunit HTNK 72 146
-22 grantunit HTNK 74 146
-23 grantunit HTNK 76 146
-24 grantunit HTNK 78 146
-25 grantunit HTNK 80 146
-26 grantunit HTNK 82 146
-27 grantunit HTNK 84 146
-28 grantunit HTNK 86 146
-29 grantunit HTNK 88 146
-30 grantunit HTNK 70 148
-31 grantunit HTNK 72 148
-32 grantunit HTNK 74 148
-33 grantunit HTNK 76 148
-34 grantunit HTNK 78 148
-35 grantunit HTNK 80 148
-36 grantunit HTNK 82 148
-37 grantunit HTNK 84 148
-38 grantunit HTNK 86 148
-39 grantunit HTNK 88 148
-40 grantunit HTNK 70 150
-41 grantunit HTNK 72 150
-42 grantunit HTNK 74 150
-43 grantunit HTNK 76 150
-44 grantunit HTNK 78 150
-45 grantunit HTNK 80 150
-46 grantunit HTNK 82 150
-47 grantunit HTNK 84 150
-48 grantunit HTNK 86 150
-49 grantunit HTNK 88 150
-100 move HTNK 138 66
-3300 killhouse YuriCountry 1
-3500 move RMNV 103 17
-3700 move RMNV 103 17
-3900 move RMNV 103 17
-4100 move RMNV 103 17
-4300 move RMNV 103 17
-4500 move RMNV 103 17
-4700 move RMNV 103 17
-4900 move RMNV 103 17
-5100 move RMNV 103 17
-5300 move RMNV 103 17
-5500 move RMNV 103 17
-7000 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1201 move SMCV 78 154
+1201 killhouse Alliance 3
+1201 killhouse Africans 3
+1201 killhouse Arabs 3
+1201 killhouse YuriCountry 3
+1701 select SMCV
+1701 command DeployObject
+1702 killhouse Alliance 3
+1702 killhouse Africans 3
+1702 killhouse Arabs 3
+1702 killhouse YuriCountry 3
+1852 move SMCV 74 152
+1852 killhouse Alliance 3
+1852 killhouse Africans 3
+1852 killhouse Arabs 3
+1852 killhouse YuriCountry 3
+2352 select SMCV
+2352 command DeployObject
+2353 killhouse Alliance 3
+2353 killhouse Africans 3
+2353 killhouse Arabs 3
+2353 killhouse YuriCountry 3
+2503 move SMCV 82 156
+2503 killhouse Alliance 3
+2503 killhouse Africans 3
+2503 killhouse Arabs 3
+2503 killhouse YuriCountry 3
+3003 select SMCV
+3003 command DeployObject
+3004 killhouse Alliance 3
+3004 killhouse Africans 3
+3004 killhouse Arabs 3
+3004 killhouse YuriCountry 3
+3155 produce NAPOWR
+3156 place NAPOWR
+3156 killhouse Alliance 3
+3156 killhouse Africans 3
+3156 killhouse Arabs 3
+3156 killhouse YuriCountry 3
+3216 place NAPOWR
+3216 killhouse Alliance 3
+3216 killhouse Africans 3
+3216 killhouse Arabs 3
+3216 killhouse YuriCountry 3
+3276 place NAPOWR
+3276 killhouse Alliance 3
+3276 killhouse Africans 3
+3276 killhouse Arabs 3
+3276 killhouse YuriCountry 3
+3336 place NAPOWR
+3336 killhouse Alliance 3
+3336 killhouse Africans 3
+3336 killhouse Arabs 3
+3336 killhouse YuriCountry 3
+3396 place NAPOWR
+3396 killhouse Alliance 3
+3396 killhouse Africans 3
+3396 killhouse Arabs 3
+3396 killhouse YuriCountry 3
+3456 place NAPOWR
+3456 killhouse Alliance 3
+3456 killhouse Africans 3
+3456 killhouse Arabs 3
+3456 killhouse YuriCountry 3
+3516 place NAPOWR
+3516 killhouse Alliance 3
+3516 killhouse Africans 3
+3516 killhouse Arabs 3
+3516 killhouse YuriCountry 3
+3576 place NAPOWR
+3576 killhouse Alliance 3
+3576 killhouse Africans 3
+3576 killhouse Arabs 3
+3576 killhouse YuriCountry 3
+3636 place NAPOWR
+3636 killhouse Alliance 3
+3636 killhouse Africans 3
+3636 killhouse Arabs 3
+3636 killhouse YuriCountry 3
+3696 place NAPOWR
+3696 killhouse Alliance 3
+3696 killhouse Africans 3
+3696 killhouse Arabs 3
+3696 killhouse YuriCountry 3
+3756 place NAPOWR
+3756 killhouse Alliance 3
+3756 killhouse Africans 3
+3756 killhouse Arabs 3
+3756 killhouse YuriCountry 3
+3816 place NAPOWR
+3816 killhouse Alliance 3
+3816 killhouse Africans 3
+3816 killhouse Arabs 3
+3816 killhouse YuriCountry 3
+3876 place NAPOWR
+3876 killhouse Alliance 3
+3876 killhouse Africans 3
+3876 killhouse Arabs 3
+3876 killhouse YuriCountry 3
+3936 place NAPOWR
+3936 killhouse Alliance 3
+3936 killhouse Africans 3
+3936 killhouse Arabs 3
+3936 killhouse YuriCountry 3
+3996 place NAPOWR
+3996 killhouse Alliance 3
+3996 killhouse Africans 3
+3996 killhouse Arabs 3
+3996 killhouse YuriCountry 3
+4056 place NAPOWR
+4056 killhouse Alliance 3
+4056 killhouse Africans 3
+4056 killhouse Arabs 3
+4056 killhouse YuriCountry 3
+4116 place NAPOWR
+4116 killhouse Alliance 3
+4116 killhouse Africans 3
+4116 killhouse Arabs 3
+4116 killhouse YuriCountry 3
+4176 place NAPOWR
+4176 killhouse Alliance 3
+4176 killhouse Africans 3
+4176 killhouse Arabs 3
+4176 killhouse YuriCountry 3
+4236 place NAPOWR
+4236 killhouse Alliance 3
+4236 killhouse Africans 3
+4236 killhouse Arabs 3
+4236 killhouse YuriCountry 3
+4296 place NAPOWR
+4296 killhouse Alliance 3
+4296 killhouse Africans 3
+4296 killhouse Arabs 3
+4296 killhouse YuriCountry 3
+4356 place NAPOWR
+4356 killhouse Alliance 3
+4356 killhouse Africans 3
+4356 killhouse Arabs 3
+4356 killhouse YuriCountry 3
+4416 place NAPOWR
+4416 killhouse Alliance 3
+4416 killhouse Africans 3
+4416 killhouse Arabs 3
+4416 killhouse YuriCountry 3
+4456 produce NAREFN
+4457 place NAREFN
+4457 killhouse Alliance 3
+4457 killhouse Africans 3
+4457 killhouse Arabs 3
+4457 killhouse YuriCountry 3
+4517 place NAREFN
+4517 killhouse Alliance 3
+4517 killhouse Africans 3
+4517 killhouse Arabs 3
+4517 killhouse YuriCountry 3
+4577 place NAREFN
+4577 killhouse Alliance 3
+4577 killhouse Africans 3
+4577 killhouse Arabs 3
+4577 killhouse YuriCountry 3
+4637 place NAREFN
+4637 killhouse Alliance 3
+4637 killhouse Africans 3
+4637 killhouse Arabs 3
+4637 killhouse YuriCountry 3
+4697 place NAREFN
+4697 killhouse Alliance 3
+4697 killhouse Africans 3
+4697 killhouse Arabs 3
+4697 killhouse YuriCountry 3
+4757 place NAREFN
+4757 killhouse Alliance 3
+4757 killhouse Africans 3
+4757 killhouse Arabs 3
+4757 killhouse YuriCountry 3
+4817 place NAREFN
+4817 killhouse Alliance 3
+4817 killhouse Africans 3
+4817 killhouse Arabs 3
+4817 killhouse YuriCountry 3
+4877 place NAREFN
+4877 killhouse Alliance 3
+4877 killhouse Africans 3
+4877 killhouse Arabs 3
+4877 killhouse YuriCountry 3
+4937 place NAREFN
+4937 killhouse Alliance 3
+4937 killhouse Africans 3
+4937 killhouse Arabs 3
+4937 killhouse YuriCountry 3
+4997 place NAREFN
+4997 killhouse Alliance 3
+4997 killhouse Africans 3
+4997 killhouse Arabs 3
+4997 killhouse YuriCountry 3
+5057 place NAREFN
+5057 killhouse Alliance 3
+5057 killhouse Africans 3
+5057 killhouse Arabs 3
+5057 killhouse YuriCountry 3
+5117 place NAREFN
+5117 killhouse Alliance 3
+5117 killhouse Africans 3
+5117 killhouse Arabs 3
+5117 killhouse YuriCountry 3
+5177 place NAREFN
+5177 killhouse Alliance 3
+5177 killhouse Africans 3
+5177 killhouse Arabs 3
+5177 killhouse YuriCountry 3
+5237 place NAREFN
+5237 killhouse Alliance 3
+5237 killhouse Africans 3
+5237 killhouse Arabs 3
+5237 killhouse YuriCountry 3
+5297 place NAREFN
+5297 killhouse Alliance 3
+5297 killhouse Africans 3
+5297 killhouse Arabs 3
+5297 killhouse YuriCountry 3
+5357 place NAREFN
+5357 killhouse Alliance 3
+5357 killhouse Africans 3
+5357 killhouse Arabs 3
+5357 killhouse YuriCountry 3
+5417 place NAREFN
+5417 killhouse Alliance 3
+5417 killhouse Africans 3
+5417 killhouse Arabs 3
+5417 killhouse YuriCountry 3
+5477 place NAREFN
+5477 killhouse Alliance 3
+5477 killhouse Africans 3
+5477 killhouse Arabs 3
+5477 killhouse YuriCountry 3
+5537 place NAREFN
+5537 killhouse Alliance 3
+5537 killhouse Africans 3
+5537 killhouse Arabs 3
+5537 killhouse YuriCountry 3
+5597 place NAREFN
+5597 killhouse Alliance 3
+5597 killhouse Africans 3
+5597 killhouse Arabs 3
+5597 killhouse YuriCountry 3
+5657 place NAREFN
+5657 killhouse Alliance 3
+5657 killhouse Africans 3
+5657 killhouse Arabs 3
+5657 killhouse YuriCountry 3
+5717 place NAREFN
+5717 killhouse Alliance 3
+5717 killhouse Africans 3
+5717 killhouse Arabs 3
+5717 killhouse YuriCountry 3
+5757 produce NAHAND
+5758 place NAHAND
+5758 killhouse Alliance 3
+5758 killhouse Africans 3
+5758 killhouse Arabs 3
+5758 killhouse YuriCountry 3
+5818 place NAHAND
+5818 killhouse Alliance 3
+5818 killhouse Africans 3
+5818 killhouse Arabs 3
+5818 killhouse YuriCountry 3
+5878 place NAHAND
+5878 killhouse Alliance 3
+5878 killhouse Africans 3
+5878 killhouse Arabs 3
+5878 killhouse YuriCountry 3
+5938 place NAHAND
+5938 killhouse Alliance 3
+5938 killhouse Africans 3
+5938 killhouse Arabs 3
+5938 killhouse YuriCountry 3
+5998 place NAHAND
+5998 killhouse Alliance 3
+5998 killhouse Africans 3
+5998 killhouse Arabs 3
+5998 killhouse YuriCountry 3
+6058 place NAHAND
+6058 killhouse Alliance 3
+6058 killhouse Africans 3
+6058 killhouse Arabs 3
+6058 killhouse YuriCountry 3
+6118 place NAHAND
+6118 killhouse Alliance 3
+6118 killhouse Africans 3
+6118 killhouse Arabs 3
+6118 killhouse YuriCountry 3
+6178 place NAHAND
+6178 killhouse Alliance 3
+6178 killhouse Africans 3
+6178 killhouse Arabs 3
+6178 killhouse YuriCountry 3
+6238 place NAHAND
+6238 killhouse Alliance 3
+6238 killhouse Africans 3
+6238 killhouse Arabs 3
+6238 killhouse YuriCountry 3
+6298 place NAHAND
+6298 killhouse Alliance 3
+6298 killhouse Africans 3
+6298 killhouse Arabs 3
+6298 killhouse YuriCountry 3
+6358 place NAHAND
+6358 killhouse Alliance 3
+6358 killhouse Africans 3
+6358 killhouse Arabs 3
+6358 killhouse YuriCountry 3
+6418 place NAHAND
+6418 killhouse Alliance 3
+6418 killhouse Africans 3
+6418 killhouse Arabs 3
+6418 killhouse YuriCountry 3
+6478 place NAHAND
+6478 killhouse Alliance 3
+6478 killhouse Africans 3
+6478 killhouse Arabs 3
+6478 killhouse YuriCountry 3
+6538 place NAHAND
+6538 killhouse Alliance 3
+6538 killhouse Africans 3
+6538 killhouse Arabs 3
+6538 killhouse YuriCountry 3
+6598 place NAHAND
+6598 killhouse Alliance 3
+6598 killhouse Africans 3
+6598 killhouse Arabs 3
+6598 killhouse YuriCountry 3
+6658 place NAHAND
+6658 killhouse Alliance 3
+6658 killhouse Africans 3
+6658 killhouse Arabs 3
+6658 killhouse YuriCountry 3
+6718 place NAHAND
+6718 killhouse Alliance 3
+6718 killhouse Africans 3
+6718 killhouse Arabs 3
+6718 killhouse YuriCountry 3
+6778 place NAHAND
+6778 killhouse Alliance 3
+6778 killhouse Africans 3
+6778 killhouse Arabs 3
+6778 killhouse YuriCountry 3
+6838 place NAHAND
+6838 killhouse Alliance 3
+6838 killhouse Africans 3
+6838 killhouse Arabs 3
+6838 killhouse YuriCountry 3
+6898 place NAHAND
+6898 killhouse Alliance 3
+6898 killhouse Africans 3
+6898 killhouse Arabs 3
+6898 killhouse YuriCountry 3
+6958 place NAHAND
+6958 killhouse Alliance 3
+6958 killhouse Africans 3
+6958 killhouse Arabs 3
+6958 killhouse YuriCountry 3
+7018 place NAHAND
+7018 killhouse Alliance 3
+7018 killhouse Africans 3
+7018 killhouse Arabs 3
+7018 killhouse YuriCountry 3
+7058 produce NAWEAP
+7059 place NAWEAP
+7059 killhouse Alliance 3
+7059 killhouse Africans 3
+7059 killhouse Arabs 3
+7059 killhouse YuriCountry 3
+7119 place NAWEAP
+7119 killhouse Alliance 3
+7119 killhouse Africans 3
+7119 killhouse Arabs 3
+7119 killhouse YuriCountry 3
+7179 place NAWEAP
+7179 killhouse Alliance 3
+7179 killhouse Africans 3
+7179 killhouse Arabs 3
+7179 killhouse YuriCountry 3
+7239 place NAWEAP
+7239 killhouse Alliance 3
+7239 killhouse Africans 3
+7239 killhouse Arabs 3
+7239 killhouse YuriCountry 3
+7299 place NAWEAP
+7299 killhouse Alliance 3
+7299 killhouse Africans 3
+7299 killhouse Arabs 3
+7299 killhouse YuriCountry 3
+7359 place NAWEAP
+7359 killhouse Alliance 3
+7359 killhouse Africans 3
+7359 killhouse Arabs 3
+7359 killhouse YuriCountry 3
+7419 place NAWEAP
+7419 killhouse Alliance 3
+7419 killhouse Africans 3
+7419 killhouse Arabs 3
+7419 killhouse YuriCountry 3
+7479 place NAWEAP
+7479 killhouse Alliance 3
+7479 killhouse Africans 3
+7479 killhouse Arabs 3
+7479 killhouse YuriCountry 3
+7539 place NAWEAP
+7539 killhouse Alliance 3
+7539 killhouse Africans 3
+7539 killhouse Arabs 3
+7539 killhouse YuriCountry 3
+7599 place NAWEAP
+7599 killhouse Alliance 3
+7599 killhouse Africans 3
+7599 killhouse Arabs 3
+7599 killhouse YuriCountry 3
+7659 place NAWEAP
+7659 killhouse Alliance 3
+7659 killhouse Africans 3
+7659 killhouse Arabs 3
+7659 killhouse YuriCountry 3
+7719 place NAWEAP
+7719 killhouse Alliance 3
+7719 killhouse Africans 3
+7719 killhouse Arabs 3
+7719 killhouse YuriCountry 3
+7779 place NAWEAP
+7779 killhouse Alliance 3
+7779 killhouse Africans 3
+7779 killhouse Arabs 3
+7779 killhouse YuriCountry 3
+7839 place NAWEAP
+7839 killhouse Alliance 3
+7839 killhouse Africans 3
+7839 killhouse Arabs 3
+7839 killhouse YuriCountry 3
+7899 place NAWEAP
+7899 killhouse Alliance 3
+7899 killhouse Africans 3
+7899 killhouse Arabs 3
+7899 killhouse YuriCountry 3
+7959 place NAWEAP
+7959 killhouse Alliance 3
+7959 killhouse Africans 3
+7959 killhouse Arabs 3
+7959 killhouse YuriCountry 3
+8019 place NAWEAP
+8019 killhouse Alliance 3
+8019 killhouse Africans 3
+8019 killhouse Arabs 3
+8019 killhouse YuriCountry 3
+8079 place NAWEAP
+8079 killhouse Alliance 3
+8079 killhouse Africans 3
+8079 killhouse Arabs 3
+8079 killhouse YuriCountry 3
+8139 place NAWEAP
+8139 killhouse Alliance 3
+8139 killhouse Africans 3
+8139 killhouse Arabs 3
+8139 killhouse YuriCountry 3
+8199 place NAWEAP
+8199 killhouse Alliance 3
+8199 killhouse Africans 3
+8199 killhouse Arabs 3
+8199 killhouse YuriCountry 3
+8259 place NAWEAP
+8259 killhouse Alliance 3
+8259 killhouse Africans 3
+8259 killhouse Arabs 3
+8259 killhouse YuriCountry 3
+8319 place NAWEAP
+8319 killhouse Alliance 3
+8319 killhouse Africans 3
+8319 killhouse Arabs 3
+8319 killhouse YuriCountry 3
+8359 produce NARADR
+8360 place NARADR
+8360 killhouse Alliance 3
+8360 killhouse Africans 3
+8360 killhouse Arabs 3
+8360 killhouse YuriCountry 3
+8420 place NARADR
+8420 killhouse Alliance 3
+8420 killhouse Africans 3
+8420 killhouse Arabs 3
+8420 killhouse YuriCountry 3
+8480 place NARADR
+8480 killhouse Alliance 3
+8480 killhouse Africans 3
+8480 killhouse Arabs 3
+8480 killhouse YuriCountry 3
+8540 place NARADR
+8540 killhouse Alliance 3
+8540 killhouse Africans 3
+8540 killhouse Arabs 3
+8540 killhouse YuriCountry 3
+8600 place NARADR
+8600 killhouse Alliance 3
+8600 killhouse Africans 3
+8600 killhouse Arabs 3
+8600 killhouse YuriCountry 3
+8660 place NARADR
+8660 killhouse Alliance 3
+8660 killhouse Africans 3
+8660 killhouse Arabs 3
+8660 killhouse YuriCountry 3
+8720 place NARADR
+8720 killhouse Alliance 3
+8720 killhouse Africans 3
+8720 killhouse Arabs 3
+8720 killhouse YuriCountry 3
+8780 place NARADR
+8780 killhouse Alliance 3
+8780 killhouse Africans 3
+8780 killhouse Arabs 3
+8780 killhouse YuriCountry 3
+8840 place NARADR
+8840 killhouse Alliance 3
+8840 killhouse Africans 3
+8840 killhouse Arabs 3
+8840 killhouse YuriCountry 3
+8900 place NARADR
+8900 killhouse Alliance 3
+8900 killhouse Africans 3
+8900 killhouse Arabs 3
+8900 killhouse YuriCountry 3
+8960 place NARADR
+8960 killhouse Alliance 3
+8960 killhouse Africans 3
+8960 killhouse Arabs 3
+8960 killhouse YuriCountry 3
+9020 place NARADR
+9020 killhouse Alliance 3
+9020 killhouse Africans 3
+9020 killhouse Arabs 3
+9020 killhouse YuriCountry 3
+9080 place NARADR
+9080 killhouse Alliance 3
+9080 killhouse Africans 3
+9080 killhouse Arabs 3
+9080 killhouse YuriCountry 3
+9140 place NARADR
+9140 killhouse Alliance 3
+9140 killhouse Africans 3
+9140 killhouse Arabs 3
+9140 killhouse YuriCountry 3
+9200 place NARADR
+9200 killhouse Alliance 3
+9200 killhouse Africans 3
+9200 killhouse Arabs 3
+9200 killhouse YuriCountry 3
+9260 place NARADR
+9260 killhouse Alliance 3
+9260 killhouse Africans 3
+9260 killhouse Arabs 3
+9260 killhouse YuriCountry 3
+9320 place NARADR
+9320 killhouse Alliance 3
+9320 killhouse Africans 3
+9320 killhouse Arabs 3
+9320 killhouse YuriCountry 3
+9380 place NARADR
+9380 killhouse Alliance 3
+9380 killhouse Africans 3
+9380 killhouse Arabs 3
+9380 killhouse YuriCountry 3
+9440 place NARADR
+9440 killhouse Alliance 3
+9440 killhouse Africans 3
+9440 killhouse Arabs 3
+9440 killhouse YuriCountry 3
+9500 place NARADR
+9500 killhouse Alliance 3
+9500 killhouse Africans 3
+9500 killhouse Arabs 3
+9500 killhouse YuriCountry 3
+9560 place NARADR
+9560 killhouse Alliance 3
+9560 killhouse Africans 3
+9560 killhouse Arabs 3
+9560 killhouse YuriCountry 3
+9620 place NARADR
+9620 killhouse Alliance 3
+9620 killhouse Africans 3
+9620 killhouse Arabs 3
+9620 killhouse YuriCountry 3
+9660 produce NAPOWR
+9661 place NAPOWR
+9661 killhouse Alliance 3
+9661 killhouse Africans 3
+9661 killhouse Arabs 3
+9661 killhouse YuriCountry 3
+9721 place NAPOWR
+9721 killhouse Alliance 3
+9721 killhouse Africans 3
+9721 killhouse Arabs 3
+9721 killhouse YuriCountry 3
+9781 place NAPOWR
+9781 killhouse Alliance 3
+9781 killhouse Africans 3
+9781 killhouse Arabs 3
+9781 killhouse YuriCountry 3
+9841 place NAPOWR
+9841 killhouse Alliance 3
+9841 killhouse Africans 3
+9841 killhouse Arabs 3
+9841 killhouse YuriCountry 3
+9901 place NAPOWR
+9901 killhouse Alliance 3
+9901 killhouse Africans 3
+9901 killhouse Arabs 3
+9901 killhouse YuriCountry 3
+9961 place NAPOWR
+9961 killhouse Alliance 3
+9961 killhouse Africans 3
+9961 killhouse Arabs 3
+9961 killhouse YuriCountry 3
+10021 place NAPOWR
+10021 killhouse Alliance 3
+10021 killhouse Africans 3
+10021 killhouse Arabs 3
+10021 killhouse YuriCountry 3
+10081 place NAPOWR
+10081 killhouse Alliance 3
+10081 killhouse Africans 3
+10081 killhouse Arabs 3
+10081 killhouse YuriCountry 3
+10141 place NAPOWR
+10141 killhouse Alliance 3
+10141 killhouse Africans 3
+10141 killhouse Arabs 3
+10141 killhouse YuriCountry 3
+10201 place NAPOWR
+10201 killhouse Alliance 3
+10201 killhouse Africans 3
+10201 killhouse Arabs 3
+10201 killhouse YuriCountry 3
+10261 place NAPOWR
+10261 killhouse Alliance 3
+10261 killhouse Africans 3
+10261 killhouse Arabs 3
+10261 killhouse YuriCountry 3
+10321 place NAPOWR
+10321 killhouse Alliance 3
+10321 killhouse Africans 3
+10321 killhouse Arabs 3
+10321 killhouse YuriCountry 3
+10381 place NAPOWR
+10381 killhouse Alliance 3
+10381 killhouse Africans 3
+10381 killhouse Arabs 3
+10381 killhouse YuriCountry 3
+10441 place NAPOWR
+10441 killhouse Alliance 3
+10441 killhouse Africans 3
+10441 killhouse Arabs 3
+10441 killhouse YuriCountry 3
+10501 place NAPOWR
+10501 killhouse Alliance 3
+10501 killhouse Africans 3
+10501 killhouse Arabs 3
+10501 killhouse YuriCountry 3
+10561 place NAPOWR
+10561 killhouse Alliance 3
+10561 killhouse Africans 3
+10561 killhouse Arabs 3
+10561 killhouse YuriCountry 3
+10621 place NAPOWR
+10621 killhouse Alliance 3
+10621 killhouse Africans 3
+10621 killhouse Arabs 3
+10621 killhouse YuriCountry 3
+10681 place NAPOWR
+10681 killhouse Alliance 3
+10681 killhouse Africans 3
+10681 killhouse Arabs 3
+10681 killhouse YuriCountry 3
+10741 place NAPOWR
+10741 killhouse Alliance 3
+10741 killhouse Africans 3
+10741 killhouse Arabs 3
+10741 killhouse YuriCountry 3
+10801 place NAPOWR
+10801 killhouse Alliance 3
+10801 killhouse Africans 3
+10801 killhouse Arabs 3
+10801 killhouse YuriCountry 3
+10861 place NAPOWR
+10861 killhouse Alliance 3
+10861 killhouse Africans 3
+10861 killhouse Arabs 3
+10861 killhouse YuriCountry 3
+10921 place NAPOWR
+10921 killhouse Alliance 3
+10921 killhouse Africans 3
+10921 killhouse Arabs 3
+10921 killhouse YuriCountry 3
+10962 killhouse Alliance 3
+10962 killhouse Africans 3
+10962 killhouse Arabs 3
+10962 killhouse YuriCountry 3
+10962 place V3
+10962 produce V3
+10962 place HTNK
+10962 produce HTNK
+11022 killhouse Alliance 3
+11022 killhouse Africans 3
+11022 killhouse Arabs 3
+11022 killhouse YuriCountry 3
+11022 place V3
+11022 produce V3
+11022 place HTNK
+11022 produce HTNK
+11082 killhouse Alliance 3
+11082 killhouse Africans 3
+11082 killhouse Arabs 3
+11082 killhouse YuriCountry 3
+11082 place V3
+11082 produce V3
+11082 place HTNK
+11082 produce HTNK
+11142 killhouse Alliance 3
+11142 killhouse Africans 3
+11142 killhouse Arabs 3
+11142 killhouse YuriCountry 3
+11142 place V3
+11142 produce V3
+11142 place HTNK
+11142 produce HTNK
+11202 killhouse Alliance 3
+11202 killhouse Africans 3
+11202 killhouse Arabs 3
+11202 killhouse YuriCountry 3
+11202 place V3
+11202 produce V3
+11202 place HTNK
+11202 produce HTNK
+11262 killhouse Alliance 3
+11262 killhouse Africans 3
+11262 killhouse Arabs 3
+11262 killhouse YuriCountry 3
+11262 place V3
+11262 produce V3
+11262 place HTNK
+11262 produce HTNK
+11322 killhouse Alliance 3
+11322 killhouse Africans 3
+11322 killhouse Arabs 3
+11322 killhouse YuriCountry 3
+11322 place V3
+11322 produce V3
+11322 place HTNK
+11322 produce HTNK
+11382 killhouse Alliance 3
+11382 killhouse Africans 3
+11382 killhouse Arabs 3
+11382 killhouse YuriCountry 3
+11382 place V3
+11382 produce V3
+11382 place HTNK
+11382 produce HTNK
+11442 killhouse Alliance 3
+11442 killhouse Africans 3
+11442 killhouse Arabs 3
+11442 killhouse YuriCountry 3
+11442 place V3
+11442 produce V3
+11442 place HTNK
+11442 produce HTNK
+11502 killhouse Alliance 3
+11502 killhouse Africans 3
+11502 killhouse Arabs 3
+11502 killhouse YuriCountry 3
+11502 place V3
+11502 produce V3
+11502 place HTNK
+11502 produce HTNK
+11562 killhouse Alliance 3
+11562 killhouse Africans 3
+11562 killhouse Arabs 3
+11562 killhouse YuriCountry 3
+11562 place V3
+11562 produce V3
+11562 place HTNK
+11562 produce HTNK
+11622 killhouse Alliance 3
+11622 killhouse Africans 3
+11622 killhouse Arabs 3
+11622 killhouse YuriCountry 3
+11622 place V3
+11622 produce V3
+11622 place HTNK
+11622 produce HTNK
+11682 killhouse Alliance 3
+11682 killhouse Africans 3
+11682 killhouse Arabs 3
+11682 killhouse YuriCountry 3
+11682 place V3
+11682 produce V3
+11682 place HTNK
+11682 produce HTNK
+11742 killhouse Alliance 3
+11742 killhouse Africans 3
+11742 killhouse Arabs 3
+11742 killhouse YuriCountry 3
+11742 place V3
+11742 produce V3
+11742 place HTNK
+11742 produce HTNK
+11802 killhouse Alliance 3
+11802 killhouse Africans 3
+11802 killhouse Arabs 3
+11802 killhouse YuriCountry 3
+11802 place V3
+11802 produce V3
+11802 place HTNK
+11802 produce HTNK
+11862 killhouse Alliance 3
+11862 killhouse Africans 3
+11862 killhouse Arabs 3
+11862 killhouse YuriCountry 3
+11862 place V3
+11862 produce V3
+11862 place HTNK
+11862 produce HTNK
+11922 killhouse Alliance 3
+11922 killhouse Africans 3
+11922 killhouse Arabs 3
+11922 killhouse YuriCountry 3
+11922 place V3
+11922 produce V3
+11922 place HTNK
+11922 produce HTNK
+11982 killhouse Alliance 3
+11982 killhouse Africans 3
+11982 killhouse Arabs 3
+11982 killhouse YuriCountry 3
+11982 place V3
+11982 produce V3
+11982 place HTNK
+11982 produce HTNK
+12042 killhouse Alliance 3
+12042 killhouse Africans 3
+12042 killhouse Arabs 3
+12042 killhouse YuriCountry 3
+12042 place V3
+12042 produce V3
+12042 place HTNK
+12042 produce HTNK
+12102 killhouse Alliance 3
+12102 killhouse Africans 3
+12102 killhouse Arabs 3
+12102 killhouse YuriCountry 3
+12102 place V3
+12102 produce V3
+12102 place HTNK
+12102 produce HTNK
+12162 killhouse Alliance 3
+12162 killhouse Africans 3
+12162 killhouse Arabs 3
+12162 killhouse YuriCountry 3
+12162 place V3
+12162 produce V3
+12162 place HTNK
+12162 produce HTNK
+12222 killhouse Alliance 3
+12222 killhouse Africans 3
+12222 killhouse Arabs 3
+12222 killhouse YuriCountry 3
+12222 place V3
+12222 produce V3
+12222 place HTNK
+12222 produce HTNK
+12282 killhouse Alliance 3
+12282 killhouse Africans 3
+12282 killhouse Arabs 3
+12282 killhouse YuriCountry 3
+12282 place V3
+12282 produce V3
+12282 place HTNK
+12282 produce HTNK
+12342 killhouse Alliance 3
+12342 killhouse Africans 3
+12342 killhouse Arabs 3
+12342 killhouse YuriCountry 3
+12342 place V3
+12342 produce V3
+12342 place HTNK
+12342 produce HTNK
+12402 killhouse Alliance 3
+12402 killhouse Africans 3
+12402 killhouse Arabs 3
+12402 killhouse YuriCountry 3
+12402 place V3
+12402 produce V3
+12402 place HTNK
+12402 produce HTNK
+12462 killhouse Alliance 3
+12462 killhouse Africans 3
+12462 killhouse Arabs 3
+12462 killhouse YuriCountry 3
+12462 place V3
+12462 produce V3
+12462 place HTNK
+12462 produce HTNK
+12522 killhouse Alliance 3
+12522 killhouse Africans 3
+12522 killhouse Arabs 3
+12522 killhouse YuriCountry 3
+12522 place V3
+12522 produce V3
+12522 place HTNK
+12522 produce HTNK
+12582 killhouse Alliance 3
+12582 killhouse Africans 3
+12582 killhouse Arabs 3
+12582 killhouse YuriCountry 3
+12582 place V3
+12582 produce V3
+12582 place HTNK
+12582 produce HTNK
+12642 killhouse Alliance 3
+12642 killhouse Africans 3
+12642 killhouse Arabs 3
+12642 killhouse YuriCountry 3
+12642 place V3
+12642 produce V3
+12642 place HTNK
+12642 produce HTNK
+12702 killhouse Alliance 3
+12702 killhouse Africans 3
+12702 killhouse Arabs 3
+12702 killhouse YuriCountry 3
+12702 place V3
+12702 produce V3
+12702 place HTNK
+12702 produce HTNK
+12762 killhouse Alliance 3
+12762 killhouse Africans 3
+12762 killhouse Arabs 3
+12762 killhouse YuriCountry 3
+12762 place V3
+12762 produce V3
+12762 place HTNK
+12762 produce HTNK
+12822 killhouse Alliance 3
+12822 killhouse Africans 3
+12822 killhouse Arabs 3
+12822 killhouse YuriCountry 3
+12822 place V3
+12822 produce V3
+12822 place HTNK
+12822 produce HTNK
+12882 killhouse Alliance 3
+12882 killhouse Africans 3
+12882 killhouse Arabs 3
+12882 killhouse YuriCountry 3
+12882 place V3
+12882 produce V3
+12882 place HTNK
+12882 produce HTNK
+12942 killhouse Alliance 3
+12942 killhouse Africans 3
+12942 killhouse Arabs 3
+12942 killhouse YuriCountry 3
+12942 place V3
+12942 produce V3
+12942 place HTNK
+12942 produce HTNK
+13002 killhouse Alliance 3
+13002 killhouse Africans 3
+13002 killhouse Arabs 3
+13002 killhouse YuriCountry 3
+13002 place V3
+13002 produce V3
+13002 place HTNK
+13002 produce HTNK
+13062 killhouse Alliance 3
+13062 killhouse Africans 3
+13062 killhouse Arabs 3
+13062 killhouse YuriCountry 3
+13062 place V3
+13062 produce V3
+13062 place HTNK
+13062 produce HTNK
+13122 killhouse Alliance 3
+13122 killhouse Africans 3
+13122 killhouse Arabs 3
+13122 killhouse YuriCountry 3
+13122 place V3
+13122 produce V3
+13122 place HTNK
+13122 produce HTNK
+13182 killhouse Alliance 3
+13182 killhouse Africans 3
+13182 killhouse Arabs 3
+13182 killhouse YuriCountry 3
+13182 place V3
+13182 produce V3
+13182 place HTNK
+13182 produce HTNK
+13242 killhouse Alliance 3
+13242 killhouse Africans 3
+13242 killhouse Arabs 3
+13242 killhouse YuriCountry 3
+13242 place V3
+13242 produce V3
+13242 place HTNK
+13242 produce HTNK
+13302 killhouse Alliance 3
+13302 killhouse Africans 3
+13302 killhouse Arabs 3
+13302 killhouse YuriCountry 3
+13302 place V3
+13302 produce V3
+13302 place HTNK
+13302 produce HTNK
+13362 killhouse Alliance 3
+13362 killhouse Africans 3
+13362 killhouse Arabs 3
+13362 killhouse YuriCountry 3
+13362 place V3
+13362 produce V3
+13362 place HTNK
+13362 produce HTNK
+13422 killhouse Alliance 3
+13422 killhouse Africans 3
+13422 killhouse Arabs 3
+13422 killhouse YuriCountry 3
+13422 place V3
+13422 produce V3
+13422 place HTNK
+13422 produce HTNK
+13482 killhouse Alliance 3
+13482 killhouse Africans 3
+13482 killhouse Arabs 3
+13482 killhouse YuriCountry 3
+13482 place V3
+13482 produce V3
+13482 place HTNK
+13482 produce HTNK
+13542 killhouse Alliance 3
+13542 killhouse Africans 3
+13542 killhouse Arabs 3
+13542 killhouse YuriCountry 3
+13542 place V3
+13542 produce V3
+13542 place HTNK
+13542 produce HTNK
+13602 killhouse Alliance 3
+13602 killhouse Africans 3
+13602 killhouse Arabs 3
+13602 killhouse YuriCountry 3
+13602 place V3
+13602 produce V3
+13602 place HTNK
+13602 produce HTNK
+13662 killhouse Alliance 3
+13662 killhouse Africans 3
+13662 killhouse Arabs 3
+13662 killhouse YuriCountry 3
+13662 place V3
+13662 produce V3
+13662 place HTNK
+13662 produce HTNK
+13722 killhouse Alliance 3
+13722 killhouse Africans 3
+13722 killhouse Arabs 3
+13722 killhouse YuriCountry 3
+13722 place V3
+13722 produce V3
+13722 place HTNK
+13722 produce HTNK
+13782 killhouse Alliance 3
+13782 killhouse Africans 3
+13782 killhouse Arabs 3
+13782 killhouse YuriCountry 3
+13782 place V3
+13782 produce V3
+13782 place HTNK
+13782 produce HTNK
+13842 killhouse Alliance 3
+13842 killhouse Africans 3
+13842 killhouse Arabs 3
+13842 killhouse YuriCountry 3
+13842 place V3
+13842 produce V3
+13842 place HTNK
+13842 produce HTNK
+13902 killhouse Alliance 3
+13902 killhouse Africans 3
+13902 killhouse Arabs 3
+13902 killhouse YuriCountry 3
+13902 place V3
+13902 produce V3
+13902 place HTNK
+13902 produce HTNK
+13962 killhouse Alliance 3
+13962 killhouse Africans 3
+13962 killhouse Arabs 3
+13962 killhouse YuriCountry 3
+13962 place V3
+13962 produce V3
+13962 place HTNK
+13962 produce HTNK
+14022 killhouse Alliance 3
+14022 killhouse Africans 3
+14022 killhouse Arabs 3
+14022 killhouse YuriCountry 3
+14022 place V3
+14022 produce V3
+14022 place HTNK
+14022 produce HTNK
+14082 killhouse Alliance 3
+14082 killhouse Africans 3
+14082 killhouse Arabs 3
+14082 killhouse YuriCountry 3
+14082 place V3
+14082 produce V3
+14082 place HTNK
+14082 produce HTNK
+14142 killhouse Alliance 3
+14142 killhouse Africans 3
+14142 killhouse Arabs 3
+14142 killhouse YuriCountry 3
+14142 place V3
+14142 produce V3
+14142 place HTNK
+14142 produce HTNK
+14202 killhouse Alliance 3
+14202 killhouse Africans 3
+14202 killhouse Arabs 3
+14202 killhouse YuriCountry 3
+14202 place V3
+14202 produce V3
+14202 place HTNK
+14202 produce HTNK
+14262 killhouse Alliance 3
+14262 killhouse Africans 3
+14262 killhouse Arabs 3
+14262 killhouse YuriCountry 3
+14262 place V3
+14262 produce V3
+14262 place HTNK
+14262 produce HTNK
+14322 killhouse Alliance 3
+14322 killhouse Africans 3
+14322 killhouse Arabs 3
+14322 killhouse YuriCountry 3
+14322 place V3
+14322 produce V3
+14322 place HTNK
+14322 produce HTNK
+14382 killhouse Alliance 3
+14382 killhouse Africans 3
+14382 killhouse Arabs 3
+14382 killhouse YuriCountry 3
+14382 place V3
+14382 produce V3
+14382 place HTNK
+14382 produce HTNK
+14442 killhouse Alliance 3
+14442 killhouse Africans 3
+14442 killhouse Arabs 3
+14442 killhouse YuriCountry 3
+14442 place V3
+14442 produce V3
+14442 place HTNK
+14442 produce HTNK
+14502 killhouse Alliance 3
+14502 killhouse Africans 3
+14502 killhouse Arabs 3
+14502 killhouse YuriCountry 3
+14502 place V3
+14502 produce V3
+14502 place HTNK
+14502 produce HTNK
+14562 killhouse Alliance 3
+14562 killhouse Africans 3
+14562 killhouse Arabs 3
+14562 killhouse YuriCountry 3
+14562 place V3
+14562 produce V3
+14562 place HTNK
+14562 produce HTNK
+14622 killhouse Alliance 3
+14622 killhouse Africans 3
+14622 killhouse Arabs 3
+14622 killhouse YuriCountry 3
+14622 place V3
+14622 produce V3
+14622 place HTNK
+14622 produce HTNK
+14682 killhouse Alliance 3
+14682 killhouse Africans 3
+14682 killhouse Arabs 3
+14682 killhouse YuriCountry 3
+14682 place V3
+14682 produce V3
+14682 place HTNK
+14682 produce HTNK
+14742 killhouse Alliance 3
+14742 killhouse Africans 3
+14742 killhouse Arabs 3
+14742 killhouse YuriCountry 3
+14742 place V3
+14742 produce V3
+14742 place HTNK
+14742 produce HTNK
+14802 killhouse Alliance 3
+14802 killhouse Africans 3
+14802 killhouse Arabs 3
+14802 killhouse YuriCountry 3
+14802 place V3
+14802 produce V3
+14802 place HTNK
+14802 produce HTNK
+14862 killhouse Alliance 3
+14862 killhouse Africans 3
+14862 killhouse Arabs 3
+14862 killhouse YuriCountry 3
+14862 place V3
+14862 produce V3
+14862 place HTNK
+14862 produce HTNK
+14922 killhouse Alliance 3
+14922 killhouse Africans 3
+14922 killhouse Arabs 3
+14922 killhouse YuriCountry 3
+14922 place V3
+14922 produce V3
+14922 place HTNK
+14922 produce HTNK
+14982 killhouse Alliance 3
+14982 killhouse Africans 3
+14982 killhouse Arabs 3
+14982 killhouse YuriCountry 3
+14982 place V3
+14982 produce V3
+14982 place HTNK
+14982 produce HTNK
+15042 killhouse Alliance 3
+15042 killhouse Africans 3
+15042 killhouse Arabs 3
+15042 killhouse YuriCountry 3
+15042 place V3
+15042 produce V3
+15042 place HTNK
+15042 produce HTNK
+15102 killhouse Alliance 3
+15102 killhouse Africans 3
+15102 killhouse Arabs 3
+15102 killhouse YuriCountry 3
+15102 place V3
+15102 produce V3
+15102 place HTNK
+15102 produce HTNK
+15162 killhouse Alliance 3
+15162 killhouse Africans 3
+15162 killhouse Arabs 3
+15162 killhouse YuriCountry 3
+15162 place V3
+15162 produce V3
+15162 place HTNK
+15162 produce HTNK
+15222 killhouse Alliance 3
+15222 killhouse Africans 3
+15222 killhouse Arabs 3
+15222 killhouse YuriCountry 3
+15222 place V3
+15222 produce V3
+15222 place HTNK
+15222 produce HTNK
+15282 killhouse Alliance 3
+15282 killhouse Africans 3
+15282 killhouse Arabs 3
+15282 killhouse YuriCountry 3
+15282 place V3
+15282 produce V3
+15282 place HTNK
+15282 produce HTNK
+15342 killhouse Alliance 3
+15342 killhouse Africans 3
+15342 killhouse Arabs 3
+15342 killhouse YuriCountry 3
+15342 place V3
+15342 produce V3
+15342 place HTNK
+15342 produce HTNK
+15402 killhouse Alliance 3
+15402 killhouse Africans 3
+15402 killhouse Arabs 3
+15402 killhouse YuriCountry 3
+15402 place V3
+15402 produce V3
+15402 place HTNK
+15402 produce HTNK
+15462 killhouse Alliance 3
+15462 killhouse Africans 3
+15462 killhouse Arabs 3
+15462 killhouse YuriCountry 3
+15462 place V3
+15462 produce V3
+15462 place HTNK
+15462 produce HTNK
+15522 killhouse Alliance 3
+15522 killhouse Africans 3
+15522 killhouse Arabs 3
+15522 killhouse YuriCountry 3
+15522 place V3
+15522 produce V3
+15522 place HTNK
+15522 produce HTNK
+15582 killhouse Alliance 3
+15582 killhouse Africans 3
+15582 killhouse Arabs 3
+15582 killhouse YuriCountry 3
+15582 place V3
+15582 produce V3
+15582 place HTNK
+15582 produce HTNK
+15642 killhouse Alliance 3
+15642 killhouse Africans 3
+15642 killhouse Arabs 3
+15642 killhouse YuriCountry 3
+15642 place V3
+15642 produce V3
+15642 place HTNK
+15642 produce HTNK
+15702 killhouse Alliance 3
+15702 killhouse Africans 3
+15702 killhouse Arabs 3
+15702 killhouse YuriCountry 3
+15702 place V3
+15702 produce V3
+15702 place HTNK
+15702 produce HTNK
+15762 killhouse Alliance 3
+15762 killhouse Africans 3
+15762 killhouse Arabs 3
+15762 killhouse YuriCountry 3
+15762 place V3
+15762 produce V3
+15762 place HTNK
+15762 produce HTNK
+15822 killhouse Alliance 3
+15822 killhouse Africans 3
+15822 killhouse Arabs 3
+15822 killhouse YuriCountry 3
+15822 place V3
+15822 produce V3
+15822 place HTNK
+15822 produce HTNK
+15882 killhouse Alliance 3
+15882 killhouse Africans 3
+15882 killhouse Arabs 3
+15882 killhouse YuriCountry 3
+15882 place V3
+15882 produce V3
+15882 place HTNK
+15882 produce HTNK
+15942 killhouse Alliance 3
+15942 killhouse Africans 3
+15942 killhouse Arabs 3
+15942 killhouse YuriCountry 3
+15942 place V3
+15942 produce V3
+15942 place HTNK
+15942 produce HTNK
+16002 killhouse Alliance 3
+16002 killhouse Africans 3
+16002 killhouse Arabs 3
+16002 killhouse YuriCountry 3
+16002 place V3
+16002 produce V3
+16002 place HTNK
+16002 produce HTNK
+16062 killhouse Alliance 3
+16062 killhouse Africans 3
+16062 killhouse Arabs 3
+16062 killhouse YuriCountry 3
+16062 place V3
+16062 produce V3
+16062 place HTNK
+16062 produce HTNK
+16122 killhouse Alliance 3
+16122 killhouse Africans 3
+16122 killhouse Arabs 3
+16122 killhouse YuriCountry 3
+16122 place V3
+16122 produce V3
+16122 place HTNK
+16122 produce HTNK
+16182 killhouse Alliance 3
+16182 killhouse Africans 3
+16182 killhouse Arabs 3
+16182 killhouse YuriCountry 3
+16182 place V3
+16182 produce V3
+16182 place HTNK
+16182 produce HTNK
+16242 killhouse Alliance 3
+16242 killhouse Africans 3
+16242 killhouse Arabs 3
+16242 killhouse YuriCountry 3
+16242 place V3
+16242 produce V3
+16242 place HTNK
+16242 produce HTNK
+16302 killhouse Alliance 3
+16302 killhouse Africans 3
+16302 killhouse Arabs 3
+16302 killhouse YuriCountry 3
+16302 place V3
+16302 produce V3
+16302 place HTNK
+16302 produce HTNK
+16362 killhouse Alliance 3
+16362 killhouse Africans 3
+16362 killhouse Arabs 3
+16362 killhouse YuriCountry 3
+16362 place V3
+16362 produce V3
+16362 place HTNK
+16362 produce HTNK
+16422 killhouse Alliance 3
+16422 killhouse Africans 3
+16422 killhouse Arabs 3
+16422 killhouse YuriCountry 3
+16422 place V3
+16422 produce V3
+16422 place HTNK
+16422 produce HTNK
+16482 killhouse Alliance 3
+16482 killhouse Africans 3
+16482 killhouse Arabs 3
+16482 killhouse YuriCountry 3
+16482 place V3
+16482 produce V3
+16482 place HTNK
+16482 produce HTNK
+16542 killhouse Alliance 3
+16542 killhouse Africans 3
+16542 killhouse Arabs 3
+16542 killhouse YuriCountry 3
+16542 place V3
+16542 produce V3
+16542 place HTNK
+16542 produce HTNK
+16602 killhouse Alliance 3
+16602 killhouse Africans 3
+16602 killhouse Arabs 3
+16602 killhouse YuriCountry 3
+16602 place V3
+16602 produce V3
+16602 place HTNK
+16602 produce HTNK
+16662 killhouse Alliance 3
+16662 killhouse Africans 3
+16662 killhouse Arabs 3
+16662 killhouse YuriCountry 3
+16662 place V3
+16662 produce V3
+16662 place HTNK
+16662 produce HTNK
+16722 killhouse Alliance 3
+16722 killhouse Africans 3
+16722 killhouse Arabs 3
+16722 killhouse YuriCountry 3
+16722 place V3
+16722 produce V3
+16722 place HTNK
+16722 produce HTNK
+16782 killhouse Alliance 3
+16782 killhouse Africans 3
+16782 killhouse Arabs 3
+16782 killhouse YuriCountry 3
+16782 place V3
+16782 produce V3
+16782 place HTNK
+16782 produce HTNK
+16842 killhouse Alliance 3
+16842 killhouse Africans 3
+16842 killhouse Arabs 3
+16842 killhouse YuriCountry 3
+16842 place V3
+16842 produce V3
+16842 place HTNK
+16842 produce HTNK
+16902 killhouse Alliance 3
+16902 killhouse Africans 3
+16902 killhouse Arabs 3
+16902 killhouse YuriCountry 3
+16902 place V3
+16902 produce V3
+16902 place HTNK
+16902 produce HTNK
+16962 killhouse Alliance 3
+16962 killhouse Africans 3
+16962 killhouse Arabs 3
+16962 killhouse YuriCountry 3
+16962 place V3
+16962 produce V3
+16962 place HTNK
+16962 produce HTNK
+17022 killhouse Alliance 3
+17022 killhouse Africans 3
+17022 killhouse Arabs 3
+17022 killhouse YuriCountry 3
+17022 place V3
+17022 produce V3
+17022 place HTNK
+17022 produce HTNK
+17082 killhouse Alliance 3
+17082 killhouse Africans 3
+17082 killhouse Arabs 3
+17082 killhouse YuriCountry 3
+17082 place V3
+17082 produce V3
+17082 place HTNK
+17082 produce HTNK
+17142 killhouse Alliance 3
+17142 killhouse Africans 3
+17142 killhouse Arabs 3
+17142 killhouse YuriCountry 3
+17142 place V3
+17142 produce V3
+17142 place HTNK
+17142 produce HTNK
+17202 killhouse Alliance 3
+17202 killhouse Africans 3
+17202 killhouse Arabs 3
+17202 killhouse YuriCountry 3
+17202 place V3
+17202 produce V3
+17202 place HTNK
+17202 produce HTNK
+17262 killhouse Alliance 3
+17262 killhouse Africans 3
+17262 killhouse Arabs 3
+17262 killhouse YuriCountry 3
+17262 place V3
+17262 produce V3
+17262 place HTNK
+17262 produce HTNK
+17322 killhouse Alliance 3
+17322 killhouse Africans 3
+17322 killhouse Arabs 3
+17322 killhouse YuriCountry 3
+17322 place V3
+17322 produce V3
+17322 place HTNK
+17322 produce HTNK
+17382 killhouse Alliance 3
+17382 killhouse Africans 3
+17382 killhouse Arabs 3
+17382 killhouse YuriCountry 3
+17382 place V3
+17382 produce V3
+17382 place HTNK
+17382 produce HTNK
+17442 killhouse Alliance 3
+17442 killhouse Africans 3
+17442 killhouse Arabs 3
+17442 killhouse YuriCountry 3
+17442 place V3
+17442 produce V3
+17442 place HTNK
+17442 produce HTNK
+17502 killhouse Alliance 3
+17502 killhouse Africans 3
+17502 killhouse Arabs 3
+17502 killhouse YuriCountry 3
+17502 place V3
+17502 produce V3
+17502 place HTNK
+17502 produce HTNK
+17562 killhouse Alliance 3
+17562 killhouse Africans 3
+17562 killhouse Arabs 3
+17562 killhouse YuriCountry 3
+17562 place V3
+17562 produce V3
+17562 place HTNK
+17562 produce HTNK
+17622 killhouse Alliance 3
+17622 killhouse Africans 3
+17622 killhouse Arabs 3
+17622 killhouse YuriCountry 3
+17622 place V3
+17622 produce V3
+17622 place HTNK
+17622 produce HTNK
+17682 killhouse Alliance 3
+17682 killhouse Africans 3
+17682 killhouse Arabs 3
+17682 killhouse YuriCountry 3
+17682 place V3
+17682 produce V3
+17682 place HTNK
+17682 produce HTNK
+17742 killhouse Alliance 3
+17742 killhouse Africans 3
+17742 killhouse Arabs 3
+17742 killhouse YuriCountry 3
+17742 place V3
+17742 produce V3
+17742 place HTNK
+17742 produce HTNK
+17802 killhouse Alliance 3
+17802 killhouse Africans 3
+17802 killhouse Arabs 3
+17802 killhouse YuriCountry 3
+17802 place V3
+17802 produce V3
+17802 place HTNK
+17802 produce HTNK
+17862 killhouse Alliance 3
+17862 killhouse Africans 3
+17862 killhouse Arabs 3
+17862 killhouse YuriCountry 3
+17862 place V3
+17862 produce V3
+17862 place HTNK
+17862 produce HTNK
+17922 killhouse Alliance 3
+17922 killhouse Africans 3
+17922 killhouse Arabs 3
+17922 killhouse YuriCountry 3
+17922 place V3
+17922 produce V3
+17922 place HTNK
+17922 produce HTNK
+17982 killhouse Alliance 3
+17982 killhouse Africans 3
+17982 killhouse Arabs 3
+17982 killhouse YuriCountry 3
+17982 place V3
+17982 produce V3
+17982 place HTNK
+17982 produce HTNK
+18042 killhouse Alliance 3
+18042 killhouse Africans 3
+18042 killhouse Arabs 3
+18042 killhouse YuriCountry 3
+18042 place V3
+18042 produce V3
+18042 place HTNK
+18042 produce HTNK
+18102 killhouse Alliance 3
+18102 killhouse Africans 3
+18102 killhouse Arabs 3
+18102 killhouse YuriCountry 3
+18102 place V3
+18102 produce V3
+18102 place HTNK
+18102 produce HTNK
+18162 killhouse Alliance 3
+18162 killhouse Africans 3
+18162 killhouse Arabs 3
+18162 killhouse YuriCountry 3
+18162 place V3
+18162 produce V3
+18162 place HTNK
+18162 produce HTNK
+18222 killhouse Alliance 3
+18222 killhouse Africans 3
+18222 killhouse Arabs 3
+18222 killhouse YuriCountry 3
+18222 place V3
+18222 produce V3
+18222 place HTNK
+18222 produce HTNK
+18282 killhouse Alliance 3
+18282 killhouse Africans 3
+18282 killhouse Arabs 3
+18282 killhouse YuriCountry 3
+18282 place V3
+18282 produce V3
+18282 place HTNK
+18282 produce HTNK
+18342 killhouse Alliance 3
+18342 killhouse Africans 3
+18342 killhouse Arabs 3
+18342 killhouse YuriCountry 3
+18342 place V3
+18342 produce V3
+18342 place HTNK
+18342 produce HTNK
+18402 killhouse Alliance 3
+18402 killhouse Africans 3
+18402 killhouse Arabs 3
+18402 killhouse YuriCountry 3
+18402 place V3
+18402 produce V3
+18402 place HTNK
+18402 produce HTNK
+18462 killhouse Alliance 3
+18462 killhouse Africans 3
+18462 killhouse Arabs 3
+18462 killhouse YuriCountry 3
+18462 place V3
+18462 produce V3
+18462 place HTNK
+18462 produce HTNK
+18522 killhouse Alliance 3
+18522 killhouse Africans 3
+18522 killhouse Arabs 3
+18522 killhouse YuriCountry 3
+18522 place V3
+18522 produce V3
+18522 place HTNK
+18522 produce HTNK
+18582 killhouse Alliance 3
+18582 killhouse Africans 3
+18582 killhouse Arabs 3
+18582 killhouse YuriCountry 3
+18582 place V3
+18582 produce V3
+18582 place HTNK
+18582 produce HTNK
+18642 killhouse Alliance 3
+18642 killhouse Africans 3
+18642 killhouse Arabs 3
+18642 killhouse YuriCountry 3
+18642 place V3
+18642 produce V3
+18642 place HTNK
+18642 produce HTNK
+18702 killhouse Alliance 3
+18702 killhouse Africans 3
+18702 killhouse Arabs 3
+18702 killhouse YuriCountry 3
+18702 place V3
+18702 produce V3
+18702 place HTNK
+18702 produce HTNK
+18762 killhouse Alliance 3
+18762 killhouse Africans 3
+18762 killhouse Arabs 3
+18762 killhouse YuriCountry 3
+18762 place V3
+18762 produce V3
+18762 place HTNK
+18762 produce HTNK
+18822 killhouse Alliance 3
+18822 killhouse Africans 3
+18822 killhouse Arabs 3
+18822 killhouse YuriCountry 3
+18822 place V3
+18822 produce V3
+18822 place HTNK
+18822 produce HTNK
+18882 killhouse Alliance 3
+18882 killhouse Africans 3
+18882 killhouse Arabs 3
+18882 killhouse YuriCountry 3
+18882 place V3
+18882 produce V3
+18882 place HTNK
+18882 produce HTNK
+18942 killhouse Alliance 3
+18942 killhouse Africans 3
+18942 killhouse Arabs 3
+18942 killhouse YuriCountry 3
+18942 place V3
+18942 produce V3
+18942 place HTNK
+18942 produce HTNK
+19002 killhouse Alliance 3
+19002 killhouse Africans 3
+19002 killhouse Arabs 3
+19002 killhouse YuriCountry 3
+19002 place V3
+19002 produce V3
+19002 place HTNK
+19002 produce HTNK
+19062 killhouse Alliance 3
+19062 killhouse Africans 3
+19062 killhouse Arabs 3
+19062 killhouse YuriCountry 3
+19062 place V3
+19062 produce V3
+19062 place HTNK
+19062 produce HTNK
+19122 killhouse Alliance 3
+19122 killhouse Africans 3
+19122 killhouse Arabs 3
+19122 killhouse YuriCountry 3
+19122 place V3
+19122 produce V3
+19122 place HTNK
+19122 produce HTNK
+19182 killhouse Alliance 3
+19182 killhouse Africans 3
+19182 killhouse Arabs 3
+19182 killhouse YuriCountry 3
+19182 place V3
+19182 produce V3
+19182 place HTNK
+19182 produce HTNK
+19242 killhouse Alliance 3
+19242 killhouse Africans 3
+19242 killhouse Arabs 3
+19242 killhouse YuriCountry 3
+19242 place V3
+19242 produce V3
+19242 place HTNK
+19242 produce HTNK
+19302 killhouse Alliance 3
+19302 killhouse Africans 3
+19302 killhouse Arabs 3
+19302 killhouse YuriCountry 3
+19302 place V3
+19302 produce V3
+19302 place HTNK
+19302 produce HTNK
+19362 killhouse Alliance 3
+19362 killhouse Africans 3
+19362 killhouse Arabs 3
+19362 killhouse YuriCountry 3
+19362 place V3
+19362 produce V3
+19362 place HTNK
+19362 produce HTNK
+19422 killhouse Alliance 3
+19422 killhouse Africans 3
+19422 killhouse Arabs 3
+19422 killhouse YuriCountry 3
+19422 place V3
+19422 produce V3
+19422 place HTNK
+19422 produce HTNK
+19482 killhouse Alliance 3
+19482 killhouse Africans 3
+19482 killhouse Arabs 3
+19482 killhouse YuriCountry 3
+19482 place V3
+19482 produce V3
+19482 place HTNK
+19482 produce HTNK
+19542 killhouse Alliance 3
+19542 killhouse Africans 3
+19542 killhouse Arabs 3
+19542 killhouse YuriCountry 3
+19542 place V3
+19542 produce V3
+19542 place HTNK
+19542 produce HTNK
+19602 killhouse Alliance 3
+19602 killhouse Africans 3
+19602 killhouse Arabs 3
+19602 killhouse YuriCountry 3
+19602 place V3
+19602 produce V3
+19602 place HTNK
+19602 produce HTNK
+19662 killhouse Alliance 3
+19662 killhouse Africans 3
+19662 killhouse Arabs 3
+19662 killhouse YuriCountry 3
+19662 place V3
+19662 produce V3
+19662 place HTNK
+19662 produce HTNK
+19722 killhouse Alliance 3
+19722 killhouse Africans 3
+19722 killhouse Arabs 3
+19722 killhouse YuriCountry 3
+19722 place V3
+19722 produce V3
+19722 place HTNK
+19722 produce HTNK
+19782 killhouse Alliance 3
+19782 killhouse Africans 3
+19782 killhouse Arabs 3
+19782 killhouse YuriCountry 3
+19782 place V3
+19782 produce V3
+19782 place HTNK
+19782 produce HTNK
+19842 killhouse Alliance 3
+19842 killhouse Africans 3
+19842 killhouse Arabs 3
+19842 killhouse YuriCountry 3
+19842 place V3
+19842 produce V3
+19842 place HTNK
+19842 produce HTNK
+19902 killhouse Alliance 3
+19902 killhouse Africans 3
+19902 killhouse Arabs 3
+19902 killhouse YuriCountry 3
+19902 place V3
+19902 produce V3
+19902 place HTNK
+19902 produce HTNK
+19963 killhouse Alliance 3
+19963 killhouse Africans 3
+19963 killhouse Arabs 3
+19963 killhouse YuriCountry 3
+19963 place V3
+19963 produce V3
+19963 strikeobj YAPSYT 18 115 1 all V3
+19993 waitgone YAPSYT 18 115 1 1200
+19994 killhouse Alliance 3
+19994 killhouse Africans 3
+19994 killhouse Arabs 3
+19994 killhouse YuriCountry 3
+19994 place V3
+19994 produce V3
+19994 strikeobj YAPSYT 18 115 1 all V3
+20024 waitgone YAPSYT 18 115 1 1200
+20025 killhouse Alliance 3
+20025 killhouse Africans 3
+20025 killhouse Arabs 3
+20025 killhouse YuriCountry 3
+20025 place V3
+20025 produce V3
+20025 strikeobj YAPSYT 18 115 1 all V3
+20055 waitgone YAPSYT 18 115 1 1200
+20056 killhouse Alliance 3
+20056 killhouse Africans 3
+20056 killhouse Arabs 3
+20056 killhouse YuriCountry 3
+20056 place V3
+20056 produce V3
+20056 strikeobj YAPSYT 18 115 1 all V3
+20086 waitgone YAPSYT 18 115 1 1200
+20087 killhouse Alliance 3
+20087 killhouse Africans 3
+20087 killhouse Arabs 3
+20087 killhouse YuriCountry 3
+20087 place V3
+20087 produce V3
+20087 strikeobj YAPSYT 18 115 1 all V3
+20117 waitgone YAPSYT 18 115 1 1200
+20118 killhouse Alliance 3
+20118 killhouse Africans 3
+20118 killhouse Arabs 3
+20118 killhouse YuriCountry 3
+20118 place V3
+20118 produce V3
+20118 strikeobj YAPSYT 14 111 1 all V3
+20148 waitgone YAPSYT 14 111 1 1200
+20149 killhouse Alliance 3
+20149 killhouse Africans 3
+20149 killhouse Arabs 3
+20149 killhouse YuriCountry 3
+20149 place V3
+20149 produce V3
+20149 strikeobj YAPSYT 14 111 1 all V3
+20179 waitgone YAPSYT 14 111 1 1200
+20180 killhouse Alliance 3
+20180 killhouse Africans 3
+20180 killhouse Arabs 3
+20180 killhouse YuriCountry 3
+20180 place V3
+20180 produce V3
+20180 strikeobj YAPSYT 14 111 1 all V3
+20210 waitgone YAPSYT 14 111 1 1200
+20211 killhouse Alliance 3
+20211 killhouse Africans 3
+20211 killhouse Arabs 3
+20211 killhouse YuriCountry 3
+20211 place V3
+20211 produce V3
+20211 strikeobj YAPSYT 14 111 1 all V3
+20241 waitgone YAPSYT 14 111 1 1200
+20242 killhouse Alliance 3
+20242 killhouse Africans 3
+20242 killhouse Arabs 3
+20242 killhouse YuriCountry 3
+20242 place V3
+20242 produce V3
+20242 strikeobj YAPSYT 14 111 1 all V3
+20272 waitgone YAPSYT 14 111 1 1200
+20273 killhouse Alliance 3
+20273 killhouse Africans 3
+20273 killhouse Arabs 3
+20273 killhouse YuriCountry 3
+20273 place V3
+20273 produce V3
+20273 strikeobj YAPSYT 10 107 1 all V3
+20303 waitgone YAPSYT 10 107 1 1200
+20304 killhouse Alliance 3
+20304 killhouse Africans 3
+20304 killhouse Arabs 3
+20304 killhouse YuriCountry 3
+20304 place V3
+20304 produce V3
+20304 strikeobj YAPSYT 10 107 1 all V3
+20334 waitgone YAPSYT 10 107 1 1200
+20335 killhouse Alliance 3
+20335 killhouse Africans 3
+20335 killhouse Arabs 3
+20335 killhouse YuriCountry 3
+20335 place V3
+20335 produce V3
+20335 strikeobj YAPSYT 10 107 1 all V3
+20365 waitgone YAPSYT 10 107 1 1200
+20366 killhouse Alliance 3
+20366 killhouse Africans 3
+20366 killhouse Arabs 3
+20366 killhouse YuriCountry 3
+20366 place V3
+20366 produce V3
+20366 strikeobj YAPSYT 10 107 1 all V3
+20396 waitgone YAPSYT 10 107 1 1200
+20397 killhouse Alliance 3
+20397 killhouse Africans 3
+20397 killhouse Arabs 3
+20397 killhouse YuriCountry 3
+20397 place V3
+20397 produce V3
+20397 strikeobj YAPSYT 10 107 1 all V3
+20427 waitgone YAPSYT 10 107 1 1200
+20428 killhouse Alliance 3
+20428 killhouse Africans 3
+20428 killhouse Arabs 3
+20428 killhouse YuriCountry 3
+20428 place V3
+20428 produce V3
+20428 strikeobj YAPSYT 94 33 1 all V3
+20458 waitgone YAPSYT 94 33 1 1200
+20459 killhouse Alliance 3
+20459 killhouse Africans 3
+20459 killhouse Arabs 3
+20459 killhouse YuriCountry 3
+20459 place V3
+20459 produce V3
+20459 strikeobj YAPSYT 94 33 1 all V3
+20489 waitgone YAPSYT 94 33 1 1200
+20490 killhouse Alliance 3
+20490 killhouse Africans 3
+20490 killhouse Arabs 3
+20490 killhouse YuriCountry 3
+20490 place V3
+20490 produce V3
+20490 strikeobj YAPSYT 94 33 1 all V3
+20520 waitgone YAPSYT 94 33 1 1200
+20521 killhouse Alliance 3
+20521 killhouse Africans 3
+20521 killhouse Arabs 3
+20521 killhouse YuriCountry 3
+20521 place V3
+20521 produce V3
+20521 strikeobj YAPSYT 94 33 1 all V3
+20551 waitgone YAPSYT 94 33 1 1200
+20552 killhouse Alliance 3
+20552 killhouse Africans 3
+20552 killhouse Arabs 3
+20552 killhouse YuriCountry 3
+20552 place V3
+20552 produce V3
+20552 strikeobj YAPSYT 94 33 1 all V3
+20582 waitgone YAPSYT 94 33 1 1200
+20583 killhouse Alliance 3
+20583 killhouse Africans 3
+20583 killhouse Arabs 3
+20583 killhouse YuriCountry 3
+20583 place V3
+20583 produce V3
+20583 strikeobj YAPSYT 98 33 1 all V3
+20613 waitgone YAPSYT 98 33 1 1200
+20614 killhouse Alliance 3
+20614 killhouse Africans 3
+20614 killhouse Arabs 3
+20614 killhouse YuriCountry 3
+20614 place V3
+20614 produce V3
+20614 strikeobj YAPSYT 98 33 1 all V3
+20644 waitgone YAPSYT 98 33 1 1200
+20645 killhouse Alliance 3
+20645 killhouse Africans 3
+20645 killhouse Arabs 3
+20645 killhouse YuriCountry 3
+20645 place V3
+20645 produce V3
+20645 strikeobj YAPSYT 98 33 1 all V3
+20675 waitgone YAPSYT 98 33 1 1200
+20676 killhouse Alliance 3
+20676 killhouse Africans 3
+20676 killhouse Arabs 3
+20676 killhouse YuriCountry 3
+20676 place V3
+20676 produce V3
+20676 strikeobj YAPSYT 98 33 1 all V3
+20706 waitgone YAPSYT 98 33 1 1200
+20707 killhouse Alliance 3
+20707 killhouse Africans 3
+20707 killhouse Arabs 3
+20707 killhouse YuriCountry 3
+20707 place V3
+20707 produce V3
+20707 strikeobj YAPSYT 98 33 1 all V3
+20737 waitgone YAPSYT 98 33 1 1200
+20738 killhouse Alliance 3
+20738 killhouse Africans 3
+20738 killhouse Arabs 3
+20738 killhouse YuriCountry 3
+20738 place V3
+20738 produce V3
+20738 strikeobj YAPSYT 112 29 1 all V3
+20768 waitgone YAPSYT 112 29 1 1200
+20769 killhouse Alliance 3
+20769 killhouse Africans 3
+20769 killhouse Arabs 3
+20769 killhouse YuriCountry 3
+20769 place V3
+20769 produce V3
+20769 strikeobj YAPSYT 112 29 1 all V3
+20799 waitgone YAPSYT 112 29 1 1200
+20800 killhouse Alliance 3
+20800 killhouse Africans 3
+20800 killhouse Arabs 3
+20800 killhouse YuriCountry 3
+20800 place V3
+20800 produce V3
+20800 strikeobj YAPSYT 112 29 1 all V3
+20830 waitgone YAPSYT 112 29 1 1200
+20831 killhouse Alliance 3
+20831 killhouse Africans 3
+20831 killhouse Arabs 3
+20831 killhouse YuriCountry 3
+20831 place V3
+20831 produce V3
+20831 strikeobj YAPSYT 112 29 1 all V3
+20861 waitgone YAPSYT 112 29 1 1200
+20862 killhouse Alliance 3
+20862 killhouse Africans 3
+20862 killhouse Arabs 3
+20862 killhouse YuriCountry 3
+20862 place V3
+20862 produce V3
+20862 strikeobj YAPSYT 112 29 1 all V3
+20892 waitgone YAPSYT 112 29 1 1200
+20894 killhouse Alliance 3
+20894 killhouse Africans 3
+20894 killhouse Arabs 3
+20894 killhouse YuriCountry 3
+20894 place HTNK
+20894 produce HTNK
+20894 place V3
+20894 produce V3
+20894 strikeobj YAGGUN 30 127 1 all
+20924 waitgone YAGGUN 30 127 1 900
+20925 killhouse Alliance 3
+20925 killhouse Africans 3
+20925 killhouse Arabs 3
+20925 killhouse YuriCountry 3
+20925 place HTNK
+20925 produce HTNK
+20925 place V3
+20925 produce V3
+20925 strikeobj YAGGUN 30 127 1 all
+20955 waitgone YAGGUN 30 127 1 900
+20956 killhouse Alliance 3
+20956 killhouse Africans 3
+20956 killhouse Arabs 3
+20956 killhouse YuriCountry 3
+20956 place HTNK
+20956 produce HTNK
+20956 place V3
+20956 produce V3
+20956 strikeobj YAGGUN 26 123 1 all
+20986 waitgone YAGGUN 26 123 1 900
+20987 killhouse Alliance 3
+20987 killhouse Africans 3
+20987 killhouse Arabs 3
+20987 killhouse YuriCountry 3
+20987 place HTNK
+20987 produce HTNK
+20987 place V3
+20987 produce V3
+20987 strikeobj YAGGUN 26 123 1 all
+21017 waitgone YAGGUN 26 123 1 900
+21018 killhouse Alliance 3
+21018 killhouse Africans 3
+21018 killhouse Arabs 3
+21018 killhouse YuriCountry 3
+21018 place HTNK
+21018 produce HTNK
+21018 place V3
+21018 produce V3
+21018 strikeobj YAGGUN 24 121 1 all
+21048 waitgone YAGGUN 24 121 1 900
+21049 killhouse Alliance 3
+21049 killhouse Africans 3
+21049 killhouse Arabs 3
+21049 killhouse YuriCountry 3
+21049 place HTNK
+21049 produce HTNK
+21049 place V3
+21049 produce V3
+21049 strikeobj YAGGUN 24 121 1 all
+21079 waitgone YAGGUN 24 121 1 900
+21080 killhouse Alliance 3
+21080 killhouse Africans 3
+21080 killhouse Arabs 3
+21080 killhouse YuriCountry 3
+21080 place HTNK
+21080 produce HTNK
+21080 place V3
+21080 produce V3
+21080 strikeobj YAGGUN 22 119 1 all
+21110 waitgone YAGGUN 22 119 1 900
+21111 killhouse Alliance 3
+21111 killhouse Africans 3
+21111 killhouse Arabs 3
+21111 killhouse YuriCountry 3
+21111 place HTNK
+21111 produce HTNK
+21111 place V3
+21111 produce V3
+21111 strikeobj YAGGUN 22 119 1 all
+21141 waitgone YAGGUN 22 119 1 900
+21142 killhouse Alliance 3
+21142 killhouse Africans 3
+21142 killhouse Arabs 3
+21142 killhouse YuriCountry 3
+21142 place HTNK
+21142 produce HTNK
+21142 place V3
+21142 produce V3
+21142 strikeobj YAGGUN 20 117 1 all
+21172 waitgone YAGGUN 20 117 1 900
+21173 killhouse Alliance 3
+21173 killhouse Africans 3
+21173 killhouse Arabs 3
+21173 killhouse YuriCountry 3
+21173 place HTNK
+21173 produce HTNK
+21173 place V3
+21173 produce V3
+21173 strikeobj YAGGUN 20 117 1 all
+21203 waitgone YAGGUN 20 117 1 900
+21204 killhouse Alliance 3
+21204 killhouse Africans 3
+21204 killhouse Arabs 3
+21204 killhouse YuriCountry 3
+21204 place HTNK
+21204 produce HTNK
+21204 place V3
+21204 produce V3
+21204 strikeobj YAPSYT 18 115 1 all
+21234 waitgone YAPSYT 18 115 1 900
+21235 killhouse Alliance 3
+21235 killhouse Africans 3
+21235 killhouse Arabs 3
+21235 killhouse YuriCountry 3
+21235 place HTNK
+21235 produce HTNK
+21235 place V3
+21235 produce V3
+21235 strikeobj YAPSYT 18 115 1 all
+21265 waitgone YAPSYT 18 115 1 900
+21266 killhouse Alliance 3
+21266 killhouse Africans 3
+21266 killhouse Arabs 3
+21266 killhouse YuriCountry 3
+21266 place HTNK
+21266 produce HTNK
+21266 place V3
+21266 produce V3
+21266 strikeobj YAPSYT 14 111 1 all
+21296 waitgone YAPSYT 14 111 1 900
+21297 killhouse Alliance 3
+21297 killhouse Africans 3
+21297 killhouse Arabs 3
+21297 killhouse YuriCountry 3
+21297 place HTNK
+21297 produce HTNK
+21297 place V3
+21297 produce V3
+21297 strikeobj YAPSYT 14 111 1 all
+21327 waitgone YAPSYT 14 111 1 900
+21328 killhouse Alliance 3
+21328 killhouse Africans 3
+21328 killhouse Arabs 3
+21328 killhouse YuriCountry 3
+21328 place HTNK
+21328 produce HTNK
+21328 place V3
+21328 produce V3
+21328 strikeobj YAPSYT 10 107 1 all
+21358 waitgone YAPSYT 10 107 1 900
+21359 killhouse Alliance 3
+21359 killhouse Africans 3
+21359 killhouse Arabs 3
+21359 killhouse YuriCountry 3
+21359 place HTNK
+21359 produce HTNK
+21359 place V3
+21359 produce V3
+21359 strikeobj YAPSYT 10 107 1 all
+21389 waitgone YAPSYT 10 107 1 900
+21390 killhouse Alliance 3
+21390 killhouse Africans 3
+21390 killhouse Arabs 3
+21390 killhouse YuriCountry 3
+21390 place HTNK
+21390 produce HTNK
+21390 place V3
+21390 produce V3
+21390 strikeobj YAGGUN 32 98 1 all
+21420 waitgone YAGGUN 32 98 1 900
+21421 killhouse Alliance 3
+21421 killhouse Africans 3
+21421 killhouse Arabs 3
+21421 killhouse YuriCountry 3
+21421 place HTNK
+21421 produce HTNK
+21421 place V3
+21421 produce V3
+21421 strikeobj YAGGUN 32 98 1 all
+21451 waitgone YAGGUN 32 98 1 900
+21452 killhouse Alliance 3
+21452 killhouse Africans 3
+21452 killhouse Arabs 3
+21452 killhouse YuriCountry 3
+21452 place HTNK
+21452 produce HTNK
+21452 place V3
+21452 produce V3
+21452 strikeobj YAGGUN 35 106 1 all
+21482 waitgone YAGGUN 35 106 1 900
+21483 killhouse Alliance 3
+21483 killhouse Africans 3
+21483 killhouse Arabs 3
+21483 killhouse YuriCountry 3
+21483 place HTNK
+21483 produce HTNK
+21483 place V3
+21483 produce V3
+21483 strikeobj YAGGUN 35 106 1 all
+21513 waitgone YAGGUN 35 106 1 900
+21514 killhouse Alliance 3
+21514 killhouse Africans 3
+21514 killhouse Arabs 3
+21514 killhouse YuriCountry 3
+21514 place HTNK
+21514 produce HTNK
+21514 place V3
+21514 produce V3
+21514 strikeobj YAGGUN 45 106 1 all
+21544 waitgone YAGGUN 45 106 1 900
+21545 killhouse Alliance 3
+21545 killhouse Africans 3
+21545 killhouse Arabs 3
+21545 killhouse YuriCountry 3
+21545 place HTNK
+21545 produce HTNK
+21545 place V3
+21545 produce V3
+21545 strikeobj YAGGUN 45 106 1 all
+21575 waitgone YAGGUN 45 106 1 900
+21576 killhouse Alliance 3
+21576 killhouse Africans 3
+21576 killhouse Arabs 3
+21576 killhouse YuriCountry 3
+21576 place HTNK
+21576 produce HTNK
+21576 place V3
+21576 produce V3
+21576 strikeobj YAGGUN 45 96 1 all
+21606 waitgone YAGGUN 45 96 1 900
+21607 killhouse Alliance 3
+21607 killhouse Africans 3
+21607 killhouse Arabs 3
+21607 killhouse YuriCountry 3
+21607 place HTNK
+21607 produce HTNK
+21607 place V3
+21607 produce V3
+21607 strikeobj YAGGUN 45 96 1 all
+21637 waitgone YAGGUN 45 96 1 900
+21638 killhouse Alliance 3
+21638 killhouse Africans 3
+21638 killhouse Arabs 3
+21638 killhouse YuriCountry 3
+21638 place HTNK
+21638 produce HTNK
+21638 place V3
+21638 produce V3
+21638 strikeobj YAGGUN 45 92 1 all
+21668 waitgone YAGGUN 45 92 1 900
+21669 killhouse Alliance 3
+21669 killhouse Africans 3
+21669 killhouse Arabs 3
+21669 killhouse YuriCountry 3
+21669 place HTNK
+21669 produce HTNK
+21669 place V3
+21669 produce V3
+21669 strikeobj YAGGUN 45 92 1 all
+21699 waitgone YAGGUN 45 92 1 900
+21700 killhouse Alliance 3
+21700 killhouse Africans 3
+21700 killhouse Arabs 3
+21700 killhouse YuriCountry 3
+21700 place HTNK
+21700 produce HTNK
+21700 place V3
+21700 produce V3
+21700 strikeobj YAGGUN 45 82 1 all
+21730 waitgone YAGGUN 45 82 1 900
+21731 killhouse Alliance 3
+21731 killhouse Africans 3
+21731 killhouse Arabs 3
+21731 killhouse YuriCountry 3
+21731 place HTNK
+21731 produce HTNK
+21731 place V3
+21731 produce V3
+21731 strikeobj YAGGUN 45 82 1 all
+21761 waitgone YAGGUN 45 82 1 900
+21762 killhouse Alliance 3
+21762 killhouse Africans 3
+21762 killhouse Arabs 3
+21762 killhouse YuriCountry 3
+21762 place HTNK
+21762 produce HTNK
+21762 place V3
+21762 produce V3
+21762 strikeobj YAGGUN 35 82 1 all
+21792 waitgone YAGGUN 35 82 1 900
+21793 killhouse Alliance 3
+21793 killhouse Africans 3
+21793 killhouse Arabs 3
+21793 killhouse YuriCountry 3
+21793 place HTNK
+21793 produce HTNK
+21793 place V3
+21793 produce V3
+21793 strikeobj YAGGUN 35 82 1 all
+21823 waitgone YAGGUN 35 82 1 900
+21824 killhouse Alliance 3
+21824 killhouse Africans 3
+21824 killhouse Arabs 3
+21824 killhouse YuriCountry 3
+21824 place HTNK
+21824 produce HTNK
+21824 place V3
+21824 produce V3
+21824 strikeobj YAGGUN 33 89 1 all
+21854 waitgone YAGGUN 33 89 1 900
+21855 killhouse Alliance 3
+21855 killhouse Africans 3
+21855 killhouse Arabs 3
+21855 killhouse YuriCountry 3
+21855 place HTNK
+21855 produce HTNK
+21855 place V3
+21855 produce V3
+21855 strikeobj YAGGUN 33 89 1 all
+21885 waitgone YAGGUN 33 89 1 900
+21886 killhouse Alliance 3
+21886 killhouse Africans 3
+21886 killhouse Arabs 3
+21886 killhouse YuriCountry 3
+21886 place HTNK
+21886 produce HTNK
+21886 place V3
+21886 produce V3
+21886 strikeobj YAGGUN 93 73 1 all
+21916 waitgone YAGGUN 93 73 1 900
+21917 killhouse Alliance 3
+21917 killhouse Africans 3
+21917 killhouse Arabs 3
+21917 killhouse YuriCountry 3
+21917 place HTNK
+21917 produce HTNK
+21917 place V3
+21917 produce V3
+21917 strikeobj YAGGUN 93 73 1 all
+21947 waitgone YAGGUN 93 73 1 900
+21948 killhouse Alliance 3
+21948 killhouse Africans 3
+21948 killhouse Arabs 3
+21948 killhouse YuriCountry 3
+21948 place HTNK
+21948 produce HTNK
+21948 place V3
+21948 produce V3
+21948 strikeobj YAGGUN 93 67 1 all
+21978 waitgone YAGGUN 93 67 1 900
+21979 killhouse Alliance 3
+21979 killhouse Africans 3
+21979 killhouse Arabs 3
+21979 killhouse YuriCountry 3
+21979 place HTNK
+21979 produce HTNK
+21979 place V3
+21979 produce V3
+21979 strikeobj YAGGUN 93 67 1 all
+22009 waitgone YAGGUN 93 67 1 900
+22010 killhouse Alliance 3
+22010 killhouse Africans 3
+22010 killhouse Arabs 3
+22010 killhouse YuriCountry 3
+22010 place HTNK
+22010 produce HTNK
+22010 place V3
+22010 produce V3
+22010 strikeobj YAGGUN 99 67 1 all
+22040 waitgone YAGGUN 99 67 1 900
+22041 killhouse Alliance 3
+22041 killhouse Africans 3
+22041 killhouse Arabs 3
+22041 killhouse YuriCountry 3
+22041 place HTNK
+22041 produce HTNK
+22041 place V3
+22041 produce V3
+22041 strikeobj YAGGUN 99 67 1 all
+22071 waitgone YAGGUN 99 67 1 900
+22072 killhouse Alliance 3
+22072 killhouse Africans 3
+22072 killhouse Arabs 3
+22072 killhouse YuriCountry 3
+22072 place HTNK
+22072 produce HTNK
+22072 place V3
+22072 produce V3
+22072 strikeobj YAGGUN 99 73 1 all
+22102 waitgone YAGGUN 99 73 1 900
+22103 killhouse Alliance 3
+22103 killhouse Africans 3
+22103 killhouse Arabs 3
+22103 killhouse YuriCountry 3
+22103 place HTNK
+22103 produce HTNK
+22103 place V3
+22103 produce V3
+22103 strikeobj YAGGUN 99 73 1 all
+22133 waitgone YAGGUN 99 73 1 900
+22134 killhouse Alliance 3
+22134 killhouse Africans 3
+22134 killhouse Arabs 3
+22134 killhouse YuriCountry 3
+22134 place HTNK
+22134 produce HTNK
+22134 place V3
+22134 produce V3
+22134 strikeobj YAGGUN 100 34 1 all
+22164 waitgone YAGGUN 100 34 1 900
+22165 killhouse Alliance 3
+22165 killhouse Africans 3
+22165 killhouse Arabs 3
+22165 killhouse YuriCountry 3
+22165 place HTNK
+22165 produce HTNK
+22165 place V3
+22165 produce V3
+22165 strikeobj YAGGUN 100 34 1 all
+22195 waitgone YAGGUN 100 34 1 900
+22196 killhouse Alliance 3
+22196 killhouse Africans 3
+22196 killhouse Arabs 3
+22196 killhouse YuriCountry 3
+22196 place HTNK
+22196 produce HTNK
+22196 place V3
+22196 produce V3
+22196 strikeobj YAPSYT 98 33 1 all
+22226 waitgone YAPSYT 98 33 1 900
+22227 killhouse Alliance 3
+22227 killhouse Africans 3
+22227 killhouse Arabs 3
+22227 killhouse YuriCountry 3
+22227 place HTNK
+22227 produce HTNK
+22227 place V3
+22227 produce V3
+22227 strikeobj YAPSYT 98 33 1 all
+22257 waitgone YAPSYT 98 33 1 900
+22258 killhouse Alliance 3
+22258 killhouse Africans 3
+22258 killhouse Arabs 3
+22258 killhouse YuriCountry 3
+22258 place HTNK
+22258 produce HTNK
+22258 place V3
+22258 produce V3
+22258 strikeobj YAPSYT 94 33 1 all
+22288 waitgone YAPSYT 94 33 1 900
+22289 killhouse Alliance 3
+22289 killhouse Africans 3
+22289 killhouse Arabs 3
+22289 killhouse YuriCountry 3
+22289 place HTNK
+22289 produce HTNK
+22289 place V3
+22289 produce V3
+22289 strikeobj YAPSYT 94 33 1 all
+22319 waitgone YAPSYT 94 33 1 900
+22320 killhouse Alliance 3
+22320 killhouse Africans 3
+22320 killhouse Arabs 3
+22320 killhouse YuriCountry 3
+22320 place HTNK
+22320 produce HTNK
+22320 place V3
+22320 produce V3
+22320 strikeobj YAGGUN 92 34 1 all
+22350 waitgone YAGGUN 92 34 1 900
+22351 killhouse Alliance 3
+22351 killhouse Africans 3
+22351 killhouse Arabs 3
+22351 killhouse YuriCountry 3
+22351 place HTNK
+22351 produce HTNK
+22351 place V3
+22351 produce V3
+22351 strikeobj YAGGUN 92 34 1 all
+22381 waitgone YAGGUN 92 34 1 900
+22382 killhouse Alliance 3
+22382 killhouse Africans 3
+22382 killhouse Arabs 3
+22382 killhouse YuriCountry 3
+22382 place HTNK
+22382 produce HTNK
+22382 place V3
+22382 produce V3
+22382 strikeobj YAGGUN 100 21 1 all
+22412 waitgone YAGGUN 100 21 1 900
+22413 killhouse Alliance 3
+22413 killhouse Africans 3
+22413 killhouse Arabs 3
+22413 killhouse YuriCountry 3
+22413 place HTNK
+22413 produce HTNK
+22413 place V3
+22413 produce V3
+22413 strikeobj YAGGUN 100 21 1 all
+22443 waitgone YAGGUN 100 21 1 900
+22444 killhouse Alliance 3
+22444 killhouse Africans 3
+22444 killhouse Arabs 3
+22444 killhouse YuriCountry 3
+22444 place HTNK
+22444 produce HTNK
+22444 place V3
+22444 produce V3
+22444 strikeobj YAGGUN 106 21 1 all
+22474 waitgone YAGGUN 106 21 1 900
+22475 killhouse Alliance 3
+22475 killhouse Africans 3
+22475 killhouse Arabs 3
+22475 killhouse YuriCountry 3
+22475 place HTNK
+22475 produce HTNK
+22475 place V3
+22475 produce V3
+22475 strikeobj YAGGUN 106 21 1 all
+22505 waitgone YAGGUN 106 21 1 900
+22506 killhouse Alliance 3
+22506 killhouse Africans 3
+22506 killhouse Arabs 3
+22506 killhouse YuriCountry 3
+22506 place HTNK
+22506 produce HTNK
+22506 place V3
+22506 produce V3
+22506 strikeobj YAGGUN 106 15 1 all
+22536 waitgone YAGGUN 106 15 1 900
+22537 killhouse Alliance 3
+22537 killhouse Africans 3
+22537 killhouse Arabs 3
+22537 killhouse YuriCountry 3
+22537 place HTNK
+22537 produce HTNK
+22537 place V3
+22537 produce V3
+22537 strikeobj YAGGUN 106 15 1 all
+22567 waitgone YAGGUN 106 15 1 900
+22568 killhouse Alliance 3
+22568 killhouse Africans 3
+22568 killhouse Arabs 3
+22568 killhouse YuriCountry 3
+22568 place HTNK
+22568 produce HTNK
+22568 place V3
+22568 produce V3
+22568 strikeobj YAPSYT 112 29 1 all
+22598 waitgone YAPSYT 112 29 1 900
+22599 killhouse Alliance 3
+22599 killhouse Africans 3
+22599 killhouse Arabs 3
+22599 killhouse YuriCountry 3
+22599 place HTNK
+22599 produce HTNK
+22599 place V3
+22599 produce V3
+22599 strikeobj YAPSYT 112 29 1 all
+22629 waitgone YAPSYT 112 29 1 900
+22630 killhouse Alliance 3
+22630 killhouse Africans 3
+22630 killhouse Arabs 3
+22630 killhouse YuriCountry 3
+22630 place HTNK
+22630 produce HTNK
+22630 place V3
+22630 produce V3
+22630 strikeobj NANRCT 33 129 1 all
+22660 waitgone NANRCT 33 129 1 700
+22661 killhouse Alliance 3
+22661 killhouse Africans 3
+22661 killhouse Arabs 3
+22661 killhouse YuriCountry 3
+22661 place HTNK
+22661 produce HTNK
+22661 place V3
+22661 produce V3
+22661 strikeobj NANRCT 33 129 1 all
+22691 waitgone NANRCT 33 129 1 700
+22692 killhouse Alliance 3
+22692 killhouse Africans 3
+22692 killhouse Arabs 3
+22692 killhouse YuriCountry 3
+22692 place HTNK
+22692 produce HTNK
+22692 place V3
+22692 produce V3
+22692 strikeobj YAGGUN 30 127 1 all
+22722 waitgone YAGGUN 30 127 1 700
+22723 killhouse Alliance 3
+22723 killhouse Africans 3
+22723 killhouse Arabs 3
+22723 killhouse YuriCountry 3
+22723 place HTNK
+22723 produce HTNK
+22723 place V3
+22723 produce V3
+22723 strikeobj YAGGUN 30 127 1 all
+22753 waitgone YAGGUN 30 127 1 700
+22754 killhouse Alliance 3
+22754 killhouse Africans 3
+22754 killhouse Arabs 3
+22754 killhouse YuriCountry 3
+22754 place HTNK
+22754 produce HTNK
+22754 place V3
+22754 produce V3
+22754 strikeobj YAGGUN 26 123 1 all
+22784 waitgone YAGGUN 26 123 1 700
+22785 killhouse Alliance 3
+22785 killhouse Africans 3
+22785 killhouse Arabs 3
+22785 killhouse YuriCountry 3
+22785 place HTNK
+22785 produce HTNK
+22785 place V3
+22785 produce V3
+22785 strikeobj YAGGUN 26 123 1 all
+22815 waitgone YAGGUN 26 123 1 700
+22816 killhouse Alliance 3
+22816 killhouse Africans 3
+22816 killhouse Arabs 3
+22816 killhouse YuriCountry 3
+22816 place HTNK
+22816 produce HTNK
+22816 place V3
+22816 produce V3
+22816 strikeobj YAGGUN 24 121 1 all
+22846 waitgone YAGGUN 24 121 1 700
+22847 killhouse Alliance 3
+22847 killhouse Africans 3
+22847 killhouse Arabs 3
+22847 killhouse YuriCountry 3
+22847 place HTNK
+22847 produce HTNK
+22847 place V3
+22847 produce V3
+22847 strikeobj YAGGUN 24 121 1 all
+22877 waitgone YAGGUN 24 121 1 700
+22878 killhouse Alliance 3
+22878 killhouse Africans 3
+22878 killhouse Arabs 3
+22878 killhouse YuriCountry 3
+22878 place HTNK
+22878 produce HTNK
+22878 place V3
+22878 produce V3
+22878 strikeobj YAGGUN 22 119 1 all
+22908 waitgone YAGGUN 22 119 1 700
+22909 killhouse Alliance 3
+22909 killhouse Africans 3
+22909 killhouse Arabs 3
+22909 killhouse YuriCountry 3
+22909 place HTNK
+22909 produce HTNK
+22909 place V3
+22909 produce V3
+22909 strikeobj YAGGUN 22 119 1 all
+22939 waitgone YAGGUN 22 119 1 700
+22940 killhouse Alliance 3
+22940 killhouse Africans 3
+22940 killhouse Arabs 3
+22940 killhouse YuriCountry 3
+22940 place HTNK
+22940 produce HTNK
+22940 place V3
+22940 produce V3
+22940 strikeobj YAGGUN 20 117 1 all
+22970 waitgone YAGGUN 20 117 1 700
+22971 killhouse Alliance 3
+22971 killhouse Africans 3
+22971 killhouse Arabs 3
+22971 killhouse YuriCountry 3
+22971 place HTNK
+22971 produce HTNK
+22971 place V3
+22971 produce V3
+22971 strikeobj YAGGUN 20 117 1 all
+23001 waitgone YAGGUN 20 117 1 700
+23002 killhouse Alliance 3
+23002 killhouse Africans 3
+23002 killhouse Arabs 3
+23002 killhouse YuriCountry 3
+23002 place HTNK
+23002 produce HTNK
+23002 place V3
+23002 produce V3
+23002 strikeobj YAPSYT 18 115 1 all
+23032 waitgone YAPSYT 18 115 1 700
+23033 killhouse Alliance 3
+23033 killhouse Africans 3
+23033 killhouse Arabs 3
+23033 killhouse YuriCountry 3
+23033 place HTNK
+23033 produce HTNK
+23033 place V3
+23033 produce V3
+23033 strikeobj YAPSYT 18 115 1 all
+23063 waitgone YAPSYT 18 115 1 700
+23064 killhouse Alliance 3
+23064 killhouse Africans 3
+23064 killhouse Arabs 3
+23064 killhouse YuriCountry 3
+23064 place HTNK
+23064 produce HTNK
+23064 place V3
+23064 produce V3
+23064 strikeobj YAPSYT 14 111 1 all
+23094 waitgone YAPSYT 14 111 1 700
+23095 killhouse Alliance 3
+23095 killhouse Africans 3
+23095 killhouse Arabs 3
+23095 killhouse YuriCountry 3
+23095 place HTNK
+23095 produce HTNK
+23095 place V3
+23095 produce V3
+23095 strikeobj YAPSYT 14 111 1 all
+23125 waitgone YAPSYT 14 111 1 700
+23126 killhouse Alliance 3
+23126 killhouse Africans 3
+23126 killhouse Arabs 3
+23126 killhouse YuriCountry 3
+23126 place HTNK
+23126 produce HTNK
+23126 place V3
+23126 produce V3
+23126 strikeobj YAPSYT 10 107 1 all
+23156 waitgone YAPSYT 10 107 1 700
+23157 killhouse Alliance 3
+23157 killhouse Africans 3
+23157 killhouse Arabs 3
+23157 killhouse YuriCountry 3
+23157 place HTNK
+23157 produce HTNK
+23157 place V3
+23157 produce V3
+23157 strikeobj YAPSYT 10 107 1 all
+23187 waitgone YAPSYT 10 107 1 700
+23188 killhouse Alliance 3
+23188 killhouse Africans 3
+23188 killhouse Arabs 3
+23188 killhouse YuriCountry 3
+23188 place HTNK
+23188 produce HTNK
+23188 place V3
+23188 produce V3
+23188 strikeobj NANRCT 4 100 1 all
+23218 waitgone NANRCT 4 100 1 700
+23219 killhouse Alliance 3
+23219 killhouse Africans 3
+23219 killhouse Arabs 3
+23219 killhouse YuriCountry 3
+23219 place HTNK
+23219 produce HTNK
+23219 place V3
+23219 produce V3
+23219 strikeobj NANRCT 4 100 1 all
+23249 waitgone NANRCT 4 100 1 700
+23250 killhouse Alliance 3
+23250 killhouse Africans 3
+23250 killhouse Arabs 3
+23250 killhouse YuriCountry 3
+23250 place HTNK
+23250 produce HTNK
+23250 place V3
+23250 produce V3
+23250 strikeobj YATECH 24 97 1 all
+23280 waitgone YATECH 24 97 1 700
+23281 killhouse Alliance 3
+23281 killhouse Africans 3
+23281 killhouse Arabs 3
+23281 killhouse YuriCountry 3
+23281 place HTNK
+23281 produce HTNK
+23281 place V3
+23281 produce V3
+23281 strikeobj YATECH 24 97 1 all
+23311 waitgone YATECH 24 97 1 700
+23312 killhouse Alliance 3
+23312 killhouse Africans 3
+23312 killhouse Arabs 3
+23312 killhouse YuriCountry 3
+23312 place HTNK
+23312 produce HTNK
+23312 place V3
+23312 produce V3
+23312 strikeobj YAPOWR 29 96 1 all
+23342 waitgone YAPOWR 29 96 1 700
+23343 killhouse Alliance 3
+23343 killhouse Africans 3
+23343 killhouse Arabs 3
+23343 killhouse YuriCountry 3
+23343 place HTNK
+23343 produce HTNK
+23343 place V3
+23343 produce V3
+23343 strikeobj YAPOWR 29 96 1 all
+23373 waitgone YAPOWR 29 96 1 700
+23374 killhouse Alliance 3
+23374 killhouse Africans 3
+23374 killhouse Arabs 3
+23374 killhouse YuriCountry 3
+23374 place HTNK
+23374 produce HTNK
+23374 place V3
+23374 produce V3
+23374 strikeobj YAGGUN 32 98 1 all
+23404 waitgone YAGGUN 32 98 1 700
+23405 killhouse Alliance 3
+23405 killhouse Africans 3
+23405 killhouse Arabs 3
+23405 killhouse YuriCountry 3
+23405 place HTNK
+23405 produce HTNK
+23405 place V3
+23405 produce V3
+23405 strikeobj YAGGUN 32 98 1 all
+23435 waitgone YAGGUN 32 98 1 700
+23436 killhouse Alliance 3
+23436 killhouse Africans 3
+23436 killhouse Arabs 3
+23436 killhouse YuriCountry 3
+23436 place HTNK
+23436 produce HTNK
+23436 place V3
+23436 produce V3
+23436 strikeobj YAPOWR 32 101 1 all
+23466 waitgone YAPOWR 32 101 1 700
+23467 killhouse Alliance 3
+23467 killhouse Africans 3
+23467 killhouse Arabs 3
+23467 killhouse YuriCountry 3
+23467 place HTNK
+23467 produce HTNK
+23467 place V3
+23467 produce V3
+23467 strikeobj YAPOWR 32 101 1 all
+23497 waitgone YAPOWR 32 101 1 700
+23498 killhouse Alliance 3
+23498 killhouse Africans 3
+23498 killhouse Arabs 3
+23498 killhouse YuriCountry 3
+23498 place HTNK
+23498 produce HTNK
+23498 place V3
+23498 produce V3
+23498 strikeobj YAPOWR 35 98 1 all
+23528 waitgone YAPOWR 35 98 1 700
+23529 killhouse Alliance 3
+23529 killhouse Africans 3
+23529 killhouse Arabs 3
+23529 killhouse YuriCountry 3
+23529 place HTNK
+23529 produce HTNK
+23529 place V3
+23529 produce V3
+23529 strikeobj YAPOWR 35 98 1 all
+23559 waitgone YAPOWR 35 98 1 700
+23560 killhouse Alliance 3
+23560 killhouse Africans 3
+23560 killhouse Arabs 3
+23560 killhouse YuriCountry 3
+23560 place HTNK
+23560 produce HTNK
+23560 place V3
+23560 produce V3
+23560 strikeobj YAPOWR 40 98 1 all
+23590 waitgone YAPOWR 40 98 1 700
+23591 killhouse Alliance 3
+23591 killhouse Africans 3
+23591 killhouse Arabs 3
+23591 killhouse YuriCountry 3
+23591 place HTNK
+23591 produce HTNK
+23591 place V3
+23591 produce V3
+23591 strikeobj YAPOWR 40 98 1 all
+23621 waitgone YAPOWR 40 98 1 700
+23622 killhouse Alliance 3
+23622 killhouse Africans 3
+23622 killhouse Arabs 3
+23622 killhouse YuriCountry 3
+23622 place HTNK
+23622 produce HTNK
+23622 place V3
+23622 produce V3
+23622 strikeobj YAPOWR 40 102 1 all
+23652 waitgone YAPOWR 40 102 1 700
+23653 killhouse Alliance 3
+23653 killhouse Africans 3
+23653 killhouse Arabs 3
+23653 killhouse YuriCountry 3
+23653 place HTNK
+23653 produce HTNK
+23653 place V3
+23653 produce V3
+23653 strikeobj YAPOWR 40 102 1 all
+23683 waitgone YAPOWR 40 102 1 700
+23684 killhouse Alliance 3
+23684 killhouse Africans 3
+23684 killhouse Arabs 3
+23684 killhouse YuriCountry 3
+23684 place HTNK
+23684 produce HTNK
+23684 place V3
+23684 produce V3
+23684 strikeobj YAGGUN 45 106 1 all
+23714 waitgone YAGGUN 45 106 1 700
+23715 killhouse Alliance 3
+23715 killhouse Africans 3
+23715 killhouse Arabs 3
+23715 killhouse YuriCountry 3
+23715 place HTNK
+23715 produce HTNK
+23715 place V3
+23715 produce V3
+23715 strikeobj YAGGUN 45 106 1 all
+23745 waitgone YAGGUN 45 106 1 700
+23746 killhouse Alliance 3
+23746 killhouse Africans 3
+23746 killhouse Arabs 3
+23746 killhouse YuriCountry 3
+23746 place HTNK
+23746 produce HTNK
+23746 place V3
+23746 produce V3
+23746 strikeobj YAGGUN 45 96 1 all
+23776 waitgone YAGGUN 45 96 1 700
+23777 killhouse Alliance 3
+23777 killhouse Africans 3
+23777 killhouse Arabs 3
+23777 killhouse YuriCountry 3
+23777 place HTNK
+23777 produce HTNK
+23777 place V3
+23777 produce V3
+23777 strikeobj YAGGUN 45 96 1 all
+23807 waitgone YAGGUN 45 96 1 700
+23808 killhouse Alliance 3
+23808 killhouse Africans 3
+23808 killhouse Arabs 3
+23808 killhouse YuriCountry 3
+23808 place HTNK
+23808 produce HTNK
+23808 place V3
+23808 produce V3
+23808 strikeobj YAGGUN 45 92 1 all
+23838 waitgone YAGGUN 45 92 1 700
+23839 killhouse Alliance 3
+23839 killhouse Africans 3
+23839 killhouse Arabs 3
+23839 killhouse YuriCountry 3
+23839 place HTNK
+23839 produce HTNK
+23839 place V3
+23839 produce V3
+23839 strikeobj YAGGUN 45 92 1 all
+23869 waitgone YAGGUN 45 92 1 700
+23870 killhouse Alliance 3
+23870 killhouse Africans 3
+23870 killhouse Arabs 3
+23870 killhouse YuriCountry 3
+23870 place HTNK
+23870 produce HTNK
+23870 place V3
+23870 produce V3
+23870 strikeobj YAPOWR 40 86 1 all
+23900 waitgone YAPOWR 40 86 1 700
+23901 killhouse Alliance 3
+23901 killhouse Africans 3
+23901 killhouse Arabs 3
+23901 killhouse YuriCountry 3
+23901 place HTNK
+23901 produce HTNK
+23901 place V3
+23901 produce V3
+23901 strikeobj YAPOWR 40 86 1 all
+23931 waitgone YAPOWR 40 86 1 700
+23932 killhouse Alliance 3
+23932 killhouse Africans 3
+23932 killhouse Arabs 3
+23932 killhouse YuriCountry 3
+23932 place HTNK
+23932 produce HTNK
+23932 place V3
+23932 produce V3
+23932 strikeobj YAPOWR 36 86 1 all
+23962 waitgone YAPOWR 36 86 1 700
+23963 killhouse Alliance 3
+23963 killhouse Africans 3
+23963 killhouse Arabs 3
+23963 killhouse YuriCountry 3
+23963 place HTNK
+23963 produce HTNK
+23963 place V3
+23963 produce V3
+23963 strikeobj YAPOWR 36 86 1 all
+23993 waitgone YAPOWR 36 86 1 700
+23994 killhouse Alliance 3
+23994 killhouse Africans 3
+23994 killhouse Arabs 3
+23994 killhouse YuriCountry 3
+23994 place HTNK
+23994 produce HTNK
+23994 place V3
+23994 produce V3
+23994 strikeobj YAPOWR 32 86 1 all
+24024 waitgone YAPOWR 32 86 1 700
+24025 killhouse Alliance 3
+24025 killhouse Africans 3
+24025 killhouse Arabs 3
+24025 killhouse YuriCountry 3
+24025 place HTNK
+24025 produce HTNK
+24025 place V3
+24025 produce V3
+24025 strikeobj YAPOWR 32 86 1 all
+24055 waitgone YAPOWR 32 86 1 700
+24056 killhouse Alliance 3
+24056 killhouse Africans 3
+24056 killhouse Arabs 3
+24056 killhouse YuriCountry 3
+24056 place HTNK
+24056 produce HTNK
+24056 place V3
+24056 produce V3
+24056 strikeobj YAGGUN 33 89 1 all
+24086 waitgone YAGGUN 33 89 1 700
+24087 killhouse Alliance 3
+24087 killhouse Africans 3
+24087 killhouse Arabs 3
+24087 killhouse YuriCountry 3
+24087 place HTNK
+24087 produce HTNK
+24087 place V3
+24087 produce V3
+24087 strikeobj YAGGUN 33 89 1 all
+24117 waitgone YAGGUN 33 89 1 700
+24118 killhouse Alliance 3
+24118 killhouse Africans 3
+24118 killhouse Arabs 3
+24118 killhouse YuriCountry 3
+24118 place HTNK
+24118 produce HTNK
+24118 place V3
+24118 produce V3
+24118 strikeobj YABRCK 35 92 1 all
+24148 waitgone YABRCK 35 92 1 700
+24149 killhouse Alliance 3
+24149 killhouse Africans 3
+24149 killhouse Arabs 3
+24149 killhouse YuriCountry 3
+24149 place HTNK
+24149 produce HTNK
+24149 place V3
+24149 produce V3
+24149 strikeobj YABRCK 35 92 1 all
+24179 waitgone YABRCK 35 92 1 700
+24180 killhouse Alliance 3
+24180 killhouse Africans 3
+24180 killhouse Arabs 3
+24180 killhouse YuriCountry 3
+24180 place HTNK
+24180 produce HTNK
+24180 place V3
+24180 produce V3
+24180 strikeobj YAGGUN 35 82 1 all
+24210 waitgone YAGGUN 35 82 1 700
+24211 killhouse Alliance 3
+24211 killhouse Africans 3
+24211 killhouse Arabs 3
+24211 killhouse YuriCountry 3
+24211 place HTNK
+24211 produce HTNK
+24211 place V3
+24211 produce V3
+24211 strikeobj YAGGUN 35 82 1 all
+24241 waitgone YAGGUN 35 82 1 700
+24242 killhouse Alliance 3
+24242 killhouse Africans 3
+24242 killhouse Arabs 3
+24242 killhouse YuriCountry 3
+24242 place HTNK
+24242 produce HTNK
+24242 place V3
+24242 produce V3
+24242 strikeobj YAGGUN 45 82 1 all
+24272 waitgone YAGGUN 45 82 1 700
+24273 killhouse Alliance 3
+24273 killhouse Africans 3
+24273 killhouse Arabs 3
+24273 killhouse YuriCountry 3
+24273 place HTNK
+24273 produce HTNK
+24273 place V3
+24273 produce V3
+24273 strikeobj YAGGUN 45 82 1 all
+24303 waitgone YAGGUN 45 82 1 700
+24304 killhouse Alliance 3
+24304 killhouse Africans 3
+24304 killhouse Arabs 3
+24304 killhouse YuriCountry 3
+24304 place HTNK
+24304 produce HTNK
+24304 place V3
+24304 produce V3
+24304 strikeobj YAWEAP 24 91 1 all
+24334 waitgone YAWEAP 24 91 1 700
+24335 killhouse Alliance 3
+24335 killhouse Africans 3
+24335 killhouse Arabs 3
+24335 killhouse YuriCountry 3
+24335 place HTNK
+24335 produce HTNK
+24335 place V3
+24335 produce V3
+24335 strikeobj YAWEAP 24 91 1 all
+24365 waitgone YAWEAP 24 91 1 700
+24366 killhouse Alliance 3
+24366 killhouse Africans 3
+24366 killhouse Arabs 3
+24366 killhouse YuriCountry 3
+24366 place HTNK
+24366 produce HTNK
+24366 place V3
+24366 produce V3
+24366 strikeobj YAGGUN 35 106 1 all
+24396 waitgone YAGGUN 35 106 1 700
+24397 killhouse Alliance 3
+24397 killhouse Africans 3
+24397 killhouse Arabs 3
+24397 killhouse YuriCountry 3
+24397 place HTNK
+24397 produce HTNK
+24397 place V3
+24397 produce V3
+24397 strikeobj YAGGUN 35 106 1 all
+24427 waitgone YAGGUN 35 106 1 700
+24428 killhouse Alliance 3
+24428 killhouse Africans 3
+24428 killhouse Arabs 3
+24428 killhouse YuriCountry 3
+24428 place HTNK
+24428 produce HTNK
+24428 place V3
+24428 produce V3
+24428 strikeobj YAGGUN 93 73 1 all
+24458 waitgone YAGGUN 93 73 1 700
+24459 killhouse Alliance 3
+24459 killhouse Africans 3
+24459 killhouse Arabs 3
+24459 killhouse YuriCountry 3
+24459 place HTNK
+24459 produce HTNK
+24459 place V3
+24459 produce V3
+24459 strikeobj YAGGUN 93 73 1 all
+24489 waitgone YAGGUN 93 73 1 700
+24490 killhouse Alliance 3
+24490 killhouse Africans 3
+24490 killhouse Arabs 3
+24490 killhouse YuriCountry 3
+24490 place HTNK
+24490 produce HTNK
+24490 place V3
+24490 produce V3
+24490 strikeobj YAGGUN 93 67 1 all
+24520 waitgone YAGGUN 93 67 1 700
+24521 killhouse Alliance 3
+24521 killhouse Africans 3
+24521 killhouse Arabs 3
+24521 killhouse YuriCountry 3
+24521 place HTNK
+24521 produce HTNK
+24521 place V3
+24521 produce V3
+24521 strikeobj YAGGUN 93 67 1 all
+24551 waitgone YAGGUN 93 67 1 700
+24552 killhouse Alliance 3
+24552 killhouse Africans 3
+24552 killhouse Arabs 3
+24552 killhouse YuriCountry 3
+24552 place HTNK
+24552 produce HTNK
+24552 place V3
+24552 produce V3
+24552 strikeobj YABRCK 96 63 1 all
+24582 waitgone YABRCK 96 63 1 700
+24583 killhouse Alliance 3
+24583 killhouse Africans 3
+24583 killhouse Arabs 3
+24583 killhouse YuriCountry 3
+24583 place HTNK
+24583 produce HTNK
+24583 place V3
+24583 produce V3
+24583 strikeobj YABRCK 96 63 1 all
+24613 waitgone YABRCK 96 63 1 700
+24614 killhouse Alliance 3
+24614 killhouse Africans 3
+24614 killhouse Arabs 3
+24614 killhouse YuriCountry 3
+24614 place HTNK
+24614 produce HTNK
+24614 place V3
+24614 produce V3
+24614 strikeobj YAGGUN 99 67 1 all
+24644 waitgone YAGGUN 99 67 1 700
+24645 killhouse Alliance 3
+24645 killhouse Africans 3
+24645 killhouse Arabs 3
+24645 killhouse YuriCountry 3
+24645 place HTNK
+24645 produce HTNK
+24645 place V3
+24645 produce V3
+24645 strikeobj YAGGUN 99 67 1 all
+24675 waitgone YAGGUN 99 67 1 700
+24676 killhouse Alliance 3
+24676 killhouse Africans 3
+24676 killhouse Arabs 3
+24676 killhouse YuriCountry 3
+24676 place HTNK
+24676 produce HTNK
+24676 place V3
+24676 produce V3
+24676 strikeobj YAGGUN 99 73 1 all
+24706 waitgone YAGGUN 99 73 1 700
+24707 killhouse Alliance 3
+24707 killhouse Africans 3
+24707 killhouse Arabs 3
+24707 killhouse YuriCountry 3
+24707 place HTNK
+24707 produce HTNK
+24707 place V3
+24707 produce V3
+24707 strikeobj YAGGUN 99 73 1 all
+24737 waitgone YAGGUN 99 73 1 700
+24738 killhouse Alliance 3
+24738 killhouse Africans 3
+24738 killhouse Arabs 3
+24738 killhouse YuriCountry 3
+24738 place HTNK
+24738 produce HTNK
+24738 place V3
+24738 produce V3
+24738 strikeobj YAGGUN 100 34 1 all
+24768 waitgone YAGGUN 100 34 1 700
+24769 killhouse Alliance 3
+24769 killhouse Africans 3
+24769 killhouse Arabs 3
+24769 killhouse YuriCountry 3
+24769 place HTNK
+24769 produce HTNK
+24769 place V3
+24769 produce V3
+24769 strikeobj YAGGUN 100 34 1 all
+24799 waitgone YAGGUN 100 34 1 700
+24800 killhouse Alliance 3
+24800 killhouse Africans 3
+24800 killhouse Arabs 3
+24800 killhouse YuriCountry 3
+24800 place HTNK
+24800 produce HTNK
+24800 place V3
+24800 produce V3
+24800 strikeobj YAPSYT 98 33 1 all
+24830 waitgone YAPSYT 98 33 1 700
+24831 killhouse Alliance 3
+24831 killhouse Africans 3
+24831 killhouse Arabs 3
+24831 killhouse YuriCountry 3
+24831 place HTNK
+24831 produce HTNK
+24831 place V3
+24831 produce V3
+24831 strikeobj YAPSYT 98 33 1 all
+24861 waitgone YAPSYT 98 33 1 700
+24862 killhouse Alliance 3
+24862 killhouse Africans 3
+24862 killhouse Arabs 3
+24862 killhouse YuriCountry 3
+24862 place HTNK
+24862 produce HTNK
+24862 place V3
+24862 produce V3
+24862 strikeobj YAPSYT 94 33 1 all
+24892 waitgone YAPSYT 94 33 1 700
+24893 killhouse Alliance 3
+24893 killhouse Africans 3
+24893 killhouse Arabs 3
+24893 killhouse YuriCountry 3
+24893 place HTNK
+24893 produce HTNK
+24893 place V3
+24893 produce V3
+24893 strikeobj YAPSYT 94 33 1 all
+24923 waitgone YAPSYT 94 33 1 700
+24924 killhouse Alliance 3
+24924 killhouse Africans 3
+24924 killhouse Arabs 3
+24924 killhouse YuriCountry 3
+24924 place HTNK
+24924 produce HTNK
+24924 place V3
+24924 produce V3
+24924 strikeobj YAGGUN 92 34 1 all
+24954 waitgone YAGGUN 92 34 1 700
+24955 killhouse Alliance 3
+24955 killhouse Africans 3
+24955 killhouse Arabs 3
+24955 killhouse YuriCountry 3
+24955 place HTNK
+24955 produce HTNK
+24955 place V3
+24955 produce V3
+24955 strikeobj YAGGUN 92 34 1 all
+24985 waitgone YAGGUN 92 34 1 700
+24986 killhouse Alliance 3
+24986 killhouse Africans 3
+24986 killhouse Arabs 3
+24986 killhouse YuriCountry 3
+24986 place HTNK
+24986 produce HTNK
+24986 place V3
+24986 produce V3
+24986 strikeobj YAPOWR 88 30 1 all
+25016 waitgone YAPOWR 88 30 1 700
+25017 killhouse Alliance 3
+25017 killhouse Africans 3
+25017 killhouse Arabs 3
+25017 killhouse YuriCountry 3
+25017 place HTNK
+25017 produce HTNK
+25017 place V3
+25017 produce V3
+25017 strikeobj YAPOWR 88 30 1 all
+25047 waitgone YAPOWR 88 30 1 700
+25048 killhouse Alliance 3
+25048 killhouse Africans 3
+25048 killhouse Arabs 3
+25048 killhouse YuriCountry 3
+25048 place HTNK
+25048 produce HTNK
+25048 place V3
+25048 produce V3
+25048 strikeobj YABRCK 92 27 1 all
+25078 waitgone YABRCK 92 27 1 700
+25079 killhouse Alliance 3
+25079 killhouse Africans 3
+25079 killhouse Arabs 3
+25079 killhouse YuriCountry 3
+25079 place HTNK
+25079 produce HTNK
+25079 place V3
+25079 produce V3
+25079 strikeobj YABRCK 92 27 1 all
+25109 waitgone YABRCK 92 27 1 700
+25110 killhouse Alliance 3
+25110 killhouse Africans 3
+25110 killhouse Arabs 3
+25110 killhouse YuriCountry 3
+25110 place HTNK
+25110 produce HTNK
+25110 place V3
+25110 produce V3
+25110 strikeobj NAPSIS 94 25 1 all
+25140 waitgone NAPSIS 94 25 1 700
+25141 killhouse Alliance 3
+25141 killhouse Africans 3
+25141 killhouse Arabs 3
+25141 killhouse YuriCountry 3
+25141 place HTNK
+25141 produce HTNK
+25141 place V3
+25141 produce V3
+25141 strikeobj NAPSIS 94 25 1 all
+25171 waitgone NAPSIS 94 25 1 700
+25172 killhouse Alliance 3
+25172 killhouse Africans 3
+25172 killhouse Arabs 3
+25172 killhouse YuriCountry 3
+25172 place HTNK
+25172 produce HTNK
+25172 place V3
+25172 produce V3
+25172 strikeobj YACNST 97 25 1 all
+25202 waitgone YACNST 97 25 1 700
+25203 killhouse Alliance 3
+25203 killhouse Africans 3
+25203 killhouse Arabs 3
+25203 killhouse YuriCountry 3
+25203 place HTNK
+25203 produce HTNK
+25203 place V3
+25203 produce V3
+25203 strikeobj YACNST 97 25 1 all
+25233 waitgone YACNST 97 25 1 700
+25234 killhouse Alliance 3
+25234 killhouse Africans 3
+25234 killhouse Arabs 3
+25234 killhouse YuriCountry 3
+25234 place HTNK
+25234 produce HTNK
+25234 place V3
+25234 produce V3
+25234 strikeobj YAGGUN 100 21 1 all
+25264 waitgone YAGGUN 100 21 1 700
+25265 killhouse Alliance 3
+25265 killhouse Africans 3
+25265 killhouse Arabs 3
+25265 killhouse YuriCountry 3
+25265 place HTNK
+25265 produce HTNK
+25265 place V3
+25265 produce V3
+25265 strikeobj YAGGUN 100 21 1 all
+25295 waitgone YAGGUN 100 21 1 700
+25296 killhouse Alliance 3
+25296 killhouse Africans 3
+25296 killhouse Arabs 3
+25296 killhouse YuriCountry 3
+25296 place HTNK
+25296 produce HTNK
+25296 place V3
+25296 produce V3
+25296 strikeobj YAGGUN 106 21 1 all
+25326 waitgone YAGGUN 106 21 1 700
+25327 killhouse Alliance 3
+25327 killhouse Africans 3
+25327 killhouse Arabs 3
+25327 killhouse YuriCountry 3
+25327 place HTNK
+25327 produce HTNK
+25327 place V3
+25327 produce V3
+25327 strikeobj YAGGUN 106 21 1 all
+25357 waitgone YAGGUN 106 21 1 700
+25358 killhouse Alliance 3
+25358 killhouse Africans 3
+25358 killhouse Arabs 3
+25358 killhouse YuriCountry 3
+25358 place HTNK
+25358 produce HTNK
+25358 place V3
+25358 produce V3
+25358 strikeobj NACLON 110 20 1 all
+25388 waitgone NACLON 110 20 1 700
+25389 killhouse Alliance 3
+25389 killhouse Africans 3
+25389 killhouse Arabs 3
+25389 killhouse YuriCountry 3
+25389 place HTNK
+25389 produce HTNK
+25389 place V3
+25389 produce V3
+25389 strikeobj NACLON 110 20 1 all
+25419 waitgone NACLON 110 20 1 700
+25420 killhouse Alliance 3
+25420 killhouse Africans 3
+25420 killhouse Arabs 3
+25420 killhouse YuriCountry 3
+25420 place HTNK
+25420 produce HTNK
+25420 place V3
+25420 produce V3
+25420 strikeobj YAPOWR 113 19 1 all
+25450 waitgone YAPOWR 113 19 1 700
+25451 killhouse Alliance 3
+25451 killhouse Africans 3
+25451 killhouse Arabs 3
+25451 killhouse YuriCountry 3
+25451 place HTNK
+25451 produce HTNK
+25451 place V3
+25451 produce V3
+25451 strikeobj YAPOWR 113 19 1 all
+25481 waitgone YAPOWR 113 19 1 700
+25482 killhouse Alliance 3
+25482 killhouse Africans 3
+25482 killhouse Arabs 3
+25482 killhouse YuriCountry 3
+25482 place HTNK
+25482 produce HTNK
+25482 place V3
+25482 produce V3
+25482 strikeobj YAPOWR 111 17 1 all
+25512 waitgone YAPOWR 111 17 1 700
+25513 killhouse Alliance 3
+25513 killhouse Africans 3
+25513 killhouse Arabs 3
+25513 killhouse YuriCountry 3
+25513 place HTNK
+25513 produce HTNK
+25513 place V3
+25513 produce V3
+25513 strikeobj YAPOWR 111 17 1 all
+25543 waitgone YAPOWR 111 17 1 700
+25544 killhouse Alliance 3
+25544 killhouse Africans 3
+25544 killhouse Arabs 3
+25544 killhouse YuriCountry 3
+25544 place HTNK
+25544 produce HTNK
+25544 place V3
+25544 produce V3
+25544 strikeobj YAPOWR 109 15 1 all
+25574 waitgone YAPOWR 109 15 1 700
+25575 killhouse Alliance 3
+25575 killhouse Africans 3
+25575 killhouse Arabs 3
+25575 killhouse YuriCountry 3
+25575 place HTNK
+25575 produce HTNK
+25575 place V3
+25575 produce V3
+25575 strikeobj YAPOWR 109 15 1 all
+25605 waitgone YAPOWR 109 15 1 700
+25606 killhouse Alliance 3
+25606 killhouse Africans 3
+25606 killhouse Arabs 3
+25606 killhouse YuriCountry 3
+25606 place HTNK
+25606 produce HTNK
+25606 place V3
+25606 produce V3
+25606 strikeobj YAGGUN 106 15 1 all
+25636 waitgone YAGGUN 106 15 1 700
+25637 killhouse Alliance 3
+25637 killhouse Africans 3
+25637 killhouse Arabs 3
+25637 killhouse YuriCountry 3
+25637 place HTNK
+25637 produce HTNK
+25637 place V3
+25637 produce V3
+25637 strikeobj YAGGUN 106 15 1 all
+25667 waitgone YAGGUN 106 15 1 700
+25668 killhouse Alliance 3
+25668 killhouse Africans 3
+25668 killhouse Arabs 3
+25668 killhouse YuriCountry 3
+25668 place HTNK
+25668 produce HTNK
+25668 place V3
+25668 produce V3
+25668 strikeobj YAWEAP 108 25 1 all
+25698 waitgone YAWEAP 108 25 1 700
+25699 killhouse Alliance 3
+25699 killhouse Africans 3
+25699 killhouse Arabs 3
+25699 killhouse YuriCountry 3
+25699 place HTNK
+25699 produce HTNK
+25699 place V3
+25699 produce V3
+25699 strikeobj YAWEAP 108 25 1 all
+25729 waitgone YAWEAP 108 25 1 700
+25730 killhouse Alliance 3
+25730 killhouse Africans 3
+25730 killhouse Arabs 3
+25730 killhouse YuriCountry 3
+25730 place HTNK
+25730 produce HTNK
+25730 place V3
+25730 produce V3
+25730 strikeobj YATECH 105 28 1 all
+25760 waitgone YATECH 105 28 1 700
+25761 killhouse Alliance 3
+25761 killhouse Africans 3
+25761 killhouse Arabs 3
+25761 killhouse YuriCountry 3
+25761 place HTNK
+25761 produce HTNK
+25761 place V3
+25761 produce V3
+25761 strikeobj YATECH 105 28 1 all
+25791 waitgone YATECH 105 28 1 700
+25792 killhouse Alliance 3
+25792 killhouse Africans 3
+25792 killhouse Arabs 3
+25792 killhouse YuriCountry 3
+25792 place HTNK
+25792 produce HTNK
+25792 place V3
+25792 produce V3
+25792 strikeobj YAPOWR 105 32 1 all
+25822 waitgone YAPOWR 105 32 1 700
+25823 killhouse Alliance 3
+25823 killhouse Africans 3
+25823 killhouse Arabs 3
+25823 killhouse YuriCountry 3
+25823 place HTNK
+25823 produce HTNK
+25823 place V3
+25823 produce V3
+25823 strikeobj YAPOWR 105 32 1 all
+25853 waitgone YAPOWR 105 32 1 700
+25854 killhouse Alliance 3
+25854 killhouse Africans 3
+25854 killhouse Arabs 3
+25854 killhouse YuriCountry 3
+25854 place HTNK
+25854 produce HTNK
+25854 place V3
+25854 produce V3
+25854 strikeobj YAPOWR 107 32 1 all
+25884 waitgone YAPOWR 107 32 1 700
+25885 killhouse Alliance 3
+25885 killhouse Africans 3
+25885 killhouse Arabs 3
+25885 killhouse YuriCountry 3
+25885 place HTNK
+25885 produce HTNK
+25885 place V3
+25885 produce V3
+25885 strikeobj YAPOWR 107 32 1 all
+25915 waitgone YAPOWR 107 32 1 700
+25916 killhouse Alliance 3
+25916 killhouse Africans 3
+25916 killhouse Arabs 3
+25916 killhouse YuriCountry 3
+25916 place HTNK
+25916 produce HTNK
+25916 place V3
+25916 produce V3
+25916 strikeobj YAPOWR 103 32 1 all
+25946 waitgone YAPOWR 103 32 1 700
+25947 killhouse Alliance 3
+25947 killhouse Africans 3
+25947 killhouse Arabs 3
+25947 killhouse YuriCountry 3
+25947 place HTNK
+25947 produce HTNK
+25947 place V3
+25947 produce V3
+25947 strikeobj YAPOWR 103 32 1 all
+25977 waitgone YAPOWR 103 32 1 700
+25978 killhouse Alliance 3
+25978 killhouse Africans 3
+25978 killhouse Arabs 3
+25978 killhouse YuriCountry 3
+25978 place HTNK
+25978 produce HTNK
+25978 place V3
+25978 produce V3
+25978 strikeobj YAPSYT 112 29 1 all
+26008 waitgone YAPSYT 112 29 1 700
+26009 killhouse Alliance 3
+26009 killhouse Africans 3
+26009 killhouse Arabs 3
+26009 killhouse YuriCountry 3
+26009 place HTNK
+26009 produce HTNK
+26009 place V3
+26009 produce V3
+26009 strikeobj YAPSYT 112 29 1 all
+26039 waitgone YAPSYT 112 29 1 700
+26042 planmove HTNK 138 68
+26042 killhouse Alliance 3
+26042 killhouse Africans 3
+26042 killhouse Arabs 3
+26042 killhouse YuriCountry 3
+26042 place HTNK
+26042 produce HTNK
+26042 place V3
+26042 produce V3
+26642 planmove HTNK 138 68
+26642 killhouse Alliance 3
+26642 killhouse Africans 3
+26642 killhouse Arabs 3
+26642 killhouse YuriCountry 3
+26642 place HTNK
+26642 produce HTNK
+26642 place V3
+26642 produce V3
+27242 planmove HTNK 138 68
+27242 killhouse Alliance 3
+27242 killhouse Africans 3
+27242 killhouse Arabs 3
+27242 killhouse YuriCountry 3
+27242 place HTNK
+27242 produce HTNK
+27242 place V3
+27242 produce V3
+27842 planmove HTNK 138 68
+27842 killhouse Alliance 3
+27842 killhouse Africans 3
+27842 killhouse Arabs 3
+27842 killhouse YuriCountry 3
+27842 place HTNK
+27842 produce HTNK
+27842 place V3
+27842 produce V3
+28442 planmove HTNK 138 68
+28442 killhouse Alliance 3
+28442 killhouse Africans 3
+28442 killhouse Arabs 3
+28442 killhouse YuriCountry 3
+28442 place HTNK
+28442 produce HTNK
+28442 place V3
+28442 produce V3
+29042 planmove HTNK 138 68
+29042 killhouse Alliance 3
+29042 killhouse Africans 3
+29042 killhouse Arabs 3
+29042 killhouse YuriCountry 3
+29042 place HTNK
+29042 produce HTNK
+29042 place V3
+29042 produce V3
+29642 planmove HTNK 138 68
+29642 killhouse Alliance 3
+29642 killhouse Africans 3
+29642 killhouse Arabs 3
+29642 killhouse YuriCountry 3
+29642 place HTNK
+29642 produce HTNK
+29642 place V3
+29642 produce V3
+30242 planmove HTNK 138 68
+30242 killhouse Alliance 3
+30242 killhouse Africans 3
+30242 killhouse Arabs 3
+30242 killhouse YuriCountry 3
+30242 place HTNK
+30242 produce HTNK
+30242 place V3
+30242 produce V3
+30842 planmove HTNK 138 68
+30842 killhouse Alliance 3
+30842 killhouse Africans 3
+30842 killhouse Arabs 3
+30842 killhouse YuriCountry 3
+30842 place HTNK
+30842 produce HTNK
+30842 place V3
+30842 produce V3
+31442 planmove HTNK 138 68
+31442 killhouse Alliance 3
+31442 killhouse Africans 3
+31442 killhouse Arabs 3
+31442 killhouse YuriCountry 3
+31442 place HTNK
+31442 produce HTNK
+31442 place V3
+31442 produce V3
+32042 strikeobj YURI 118 33 14 all
+32042 strikeobj YURIPR 118 33 14 all
+32042 move RMNV 103 17
+32042 killhouse Alliance 3
+32042 killhouse Africans 3
+32042 killhouse Arabs 3
+32042 killhouse YuriCountry 3
+32042 place HTNK
+32042 produce HTNK
+32042 place V3
+32042 produce V3
+32192 strikeobj YURI 118 33 14 all
+32192 strikeobj YURIPR 118 33 14 all
+32192 move RMNV 103 17
+32192 killhouse Alliance 3
+32192 killhouse Africans 3
+32192 killhouse Arabs 3
+32192 killhouse YuriCountry 3
+32192 place HTNK
+32192 produce HTNK
+32192 place V3
+32192 produce V3
+32342 strikeobj YURI 118 33 14 all
+32342 strikeobj YURIPR 118 33 14 all
+32342 move RMNV 103 17
+32342 killhouse Alliance 3
+32342 killhouse Africans 3
+32342 killhouse Arabs 3
+32342 killhouse YuriCountry 3
+32342 place HTNK
+32342 produce HTNK
+32342 place V3
+32342 produce V3
+32492 strikeobj YURI 118 33 14 all
+32492 strikeobj YURIPR 118 33 14 all
+32492 move RMNV 103 17
+32492 killhouse Alliance 3
+32492 killhouse Africans 3
+32492 killhouse Arabs 3
+32492 killhouse YuriCountry 3
+32492 place HTNK
+32492 produce HTNK
+32492 place V3
+32492 produce V3
+32642 strikeobj YURI 118 33 14 all
+32642 strikeobj YURIPR 118 33 14 all
+32642 move RMNV 103 17
+32642 killhouse Alliance 3
+32642 killhouse Africans 3
+32642 killhouse Arabs 3
+32642 killhouse YuriCountry 3
+32642 place HTNK
+32642 produce HTNK
+32642 place V3
+32642 produce V3
+32792 strikeobj YURI 118 33 14 all
+32792 strikeobj YURIPR 118 33 14 all
+32792 move RMNV 103 17
+32792 killhouse Alliance 3
+32792 killhouse Africans 3
+32792 killhouse Arabs 3
+32792 killhouse YuriCountry 3
+32792 place HTNK
+32792 produce HTNK
+32792 place V3
+32792 produce V3
+32942 strikeobj YURI 118 33 14 all
+32942 strikeobj YURIPR 118 33 14 all
+32942 move RMNV 103 17
+32942 killhouse Alliance 3
+32942 killhouse Africans 3
+32942 killhouse Arabs 3
+32942 killhouse YuriCountry 3
+32942 place HTNK
+32942 produce HTNK
+32942 place V3
+32942 produce V3
+33092 strikeobj YURI 118 33 14 all
+33092 strikeobj YURIPR 118 33 14 all
+33092 move RMNV 103 17
+33092 killhouse Alliance 3
+33092 killhouse Africans 3
+33092 killhouse Arabs 3
+33092 killhouse YuriCountry 3
+33092 place HTNK
+33092 produce HTNK
+33092 place V3
+33092 produce V3
+33242 strikeobj YURI 118 33 14 all
+33242 strikeobj YURIPR 118 33 14 all
+33242 move RMNV 103 17
+33242 killhouse Alliance 3
+33242 killhouse Africans 3
+33242 killhouse Arabs 3
+33242 killhouse YuriCountry 3
+33242 place HTNK
+33242 produce HTNK
+33242 place V3
+33242 produce V3
+33392 strikeobj YURI 118 33 14 all
+33392 strikeobj YURIPR 118 33 14 all
+33392 move RMNV 103 17
+33392 killhouse Alliance 3
+33392 killhouse Africans 3
+33392 killhouse Arabs 3
+33392 killhouse YuriCountry 3
+33392 place HTNK
+33392 produce HTNK
+33392 place V3
+33392 produce V3
+33542 strikeobj YURI 118 33 14 all
+33542 strikeobj YURIPR 118 33 14 all
+33542 move RMNV 103 17
+33542 killhouse Alliance 3
+33542 killhouse Africans 3
+33542 killhouse Arabs 3
+33542 killhouse YuriCountry 3
+33542 place HTNK
+33542 produce HTNK
+33542 place V3
+33542 produce V3
+33692 strikeobj YURI 118 33 14 all
+33692 strikeobj YURIPR 118 33 14 all
+33692 move RMNV 103 17
+33692 killhouse Alliance 3
+33692 killhouse Africans 3
+33692 killhouse Arabs 3
+33692 killhouse YuriCountry 3
+33692 place HTNK
+33692 produce HTNK
+33692 place V3
+33692 produce V3
+33842 strikeobj YURI 118 33 14 all
+33842 strikeobj YURIPR 118 33 14 all
+33842 move RMNV 103 17
+33842 killhouse Alliance 3
+33842 killhouse Africans 3
+33842 killhouse Arabs 3
+33842 killhouse YuriCountry 3
+33842 place HTNK
+33842 produce HTNK
+33842 place V3
+33842 produce V3
+33992 strikeobj YURI 118 33 14 all
+33992 strikeobj YURIPR 118 33 14 all
+33992 move RMNV 103 17
+33992 killhouse Alliance 3
+33992 killhouse Africans 3
+33992 killhouse Arabs 3
+33992 killhouse YuriCountry 3
+33992 place HTNK
+33992 produce HTNK
+33992 place V3
+33992 produce V3
+34142 strikeobj YURI 118 33 14 all
+34142 strikeobj YURIPR 118 33 14 all
+34142 move RMNV 103 17
+34142 killhouse Alliance 3
+34142 killhouse Africans 3
+34142 killhouse Arabs 3
+34142 killhouse YuriCountry 3
+34142 place HTNK
+34142 produce HTNK
+34142 place V3
+34142 produce V3
+34292 strikeobj YURI 118 33 14 all
+34292 strikeobj YURIPR 118 33 14 all
+34292 move RMNV 103 17
+34292 killhouse Alliance 3
+34292 killhouse Africans 3
+34292 killhouse Arabs 3
+34292 killhouse YuriCountry 3
+34292 place HTNK
+34292 produce HTNK
+34292 place V3
+34292 produce V3
+34442 strikeobj YURI 118 33 14 all
+34442 strikeobj YURIPR 118 33 14 all
+34442 move RMNV 103 17
+34442 killhouse Alliance 3
+34442 killhouse Africans 3
+34442 killhouse Arabs 3
+34442 killhouse YuriCountry 3
+34442 place HTNK
+34442 produce HTNK
+34442 place V3
+34442 produce V3
+34592 strikeobj YURI 118 33 14 all
+34592 strikeobj YURIPR 118 33 14 all
+34592 move RMNV 103 17
+34592 killhouse Alliance 3
+34592 killhouse Africans 3
+34592 killhouse Arabs 3
+34592 killhouse YuriCountry 3
+34592 place HTNK
+34592 produce HTNK
+34592 place V3
+34592 produce V3
+34742 strikeobj YURI 118 33 14 all
+34742 strikeobj YURIPR 118 33 14 all
+34742 move RMNV 103 17
+34742 killhouse Alliance 3
+34742 killhouse Africans 3
+34742 killhouse Arabs 3
+34742 killhouse YuriCountry 3
+34742 place HTNK
+34742 produce HTNK
+34742 place V3
+34742 produce V3
+34892 strikeobj YURI 118 33 14 all
+34892 strikeobj YURIPR 118 33 14 all
+34892 move RMNV 103 17
+34892 killhouse Alliance 3
+34892 killhouse Africans 3
+34892 killhouse Arabs 3
+34892 killhouse YuriCountry 3
+34892 place HTNK
+34892 produce HTNK
+34892 place V3
+34892 produce V3
+35042 strikeobj YURI 118 33 14 all
+35042 strikeobj YURIPR 118 33 14 all
+35042 move RMNV 103 17
+35042 killhouse Alliance 3
+35042 killhouse Africans 3
+35042 killhouse Arabs 3
+35042 killhouse YuriCountry 3
+35042 place HTNK
+35042 produce HTNK
+35042 place V3
+35042 produce V3
+35192 strikeobj YURI 118 33 14 all
+35192 strikeobj YURIPR 118 33 14 all
+35192 move RMNV 103 17
+35192 killhouse Alliance 3
+35192 killhouse Africans 3
+35192 killhouse Arabs 3
+35192 killhouse YuriCountry 3
+35192 place HTNK
+35192 produce HTNK
+35192 place V3
+35192 produce V3
+35342 strikeobj YURI 118 33 14 all
+35342 strikeobj YURIPR 118 33 14 all
+35342 move RMNV 103 17
+35342 killhouse Alliance 3
+35342 killhouse Africans 3
+35342 killhouse Arabs 3
+35342 killhouse YuriCountry 3
+35342 place HTNK
+35342 produce HTNK
+35342 place V3
+35342 produce V3
+35492 strikeobj YURI 118 33 14 all
+35492 strikeobj YURIPR 118 33 14 all
+35492 move RMNV 103 17
+35492 killhouse Alliance 3
+35492 killhouse Africans 3
+35492 killhouse Arabs 3
+35492 killhouse YuriCountry 3
+35492 place HTNK
+35492 produce HTNK
+35492 place V3
+35492 produce V3
+35642 strikeobj YURI 118 33 14 all
+35642 strikeobj YURIPR 118 33 14 all
+35642 move RMNV 103 17
+35642 killhouse Alliance 3
+35642 killhouse Africans 3
+35642 killhouse Arabs 3
+35642 killhouse YuriCountry 3
+35642 place HTNK
+35642 produce HTNK
+35642 place V3
+35642 produce V3
+35792 strikeobj YURI 118 33 14 all
+35792 strikeobj YURIPR 118 33 14 all
+35792 move RMNV 103 17
+35792 killhouse Alliance 3
+35792 killhouse Africans 3
+35792 killhouse Arabs 3
+35792 killhouse YuriCountry 3
+35792 place HTNK
+35792 produce HTNK
+35792 place V3
+35792 produce V3
+35942 strikeobj YURI 118 33 14 all
+35942 strikeobj YURIPR 118 33 14 all
+35942 move RMNV 103 17
+35942 killhouse Alliance 3
+35942 killhouse Africans 3
+35942 killhouse Arabs 3
+35942 killhouse YuriCountry 3
+35942 place HTNK
+35942 produce HTNK
+35942 place V3
+35942 produce V3
+36092 strikeobj YURI 118 33 14 all
+36092 strikeobj YURIPR 118 33 14 all
+36092 move RMNV 103 17
+36092 killhouse Alliance 3
+36092 killhouse Africans 3
+36092 killhouse Arabs 3
+36092 killhouse YuriCountry 3
+36092 place HTNK
+36092 produce HTNK
+36092 place V3
+36092 produce V3
+36242 strikeobj YURI 118 33 14 all
+36242 strikeobj YURIPR 118 33 14 all
+36242 move RMNV 103 17
+36242 killhouse Alliance 3
+36242 killhouse Africans 3
+36242 killhouse Arabs 3
+36242 killhouse YuriCountry 3
+36242 place HTNK
+36242 produce HTNK
+36242 place V3
+36242 produce V3
+36392 strikeobj YURI 118 33 14 all
+36392 strikeobj YURIPR 118 33 14 all
+36392 move RMNV 103 17
+36392 killhouse Alliance 3
+36392 killhouse Africans 3
+36392 killhouse Arabs 3
+36392 killhouse YuriCountry 3
+36392 place HTNK
+36392 produce HTNK
+36392 place V3
+36392 produce V3
+36542 strikeobj YURI 118 33 14 all
+36542 strikeobj YURIPR 118 33 14 all
+36542 move RMNV 103 17
+36542 killhouse Alliance 3
+36542 killhouse Africans 3
+36542 killhouse Arabs 3
+36542 killhouse YuriCountry 3
+36542 place HTNK
+36542 produce HTNK
+36542 place V3
+36542 produce V3
+36692 strikeobj YURI 118 33 14 all
+36692 strikeobj YURIPR 118 33 14 all
+36692 move RMNV 103 17
+36692 killhouse Alliance 3
+36692 killhouse Africans 3
+36692 killhouse Arabs 3
+36692 killhouse YuriCountry 3
+36692 place HTNK
+36692 produce HTNK
+36692 place V3
+36692 produce V3
+36842 strikeobj YURI 118 33 14 all
+36842 strikeobj YURIPR 118 33 14 all
+36842 move RMNV 103 17
+36842 killhouse Alliance 3
+36842 killhouse Africans 3
+36842 killhouse Arabs 3
+36842 killhouse YuriCountry 3
+36842 place HTNK
+36842 produce HTNK
+36842 place V3
+36842 produce V3
+36992 strikeobj YURI 118 33 14 all
+36992 strikeobj YURIPR 118 33 14 all
+36992 move RMNV 103 17
+36992 killhouse Alliance 3
+36992 killhouse Africans 3
+36992 killhouse Arabs 3
+36992 killhouse YuriCountry 3
+36992 place HTNK
+36992 produce HTNK
+36992 place V3
+36992 produce V3
+37142 strikeobj YURI 118 33 14 all
+37142 strikeobj YURIPR 118 33 14 all
+37142 move RMNV 103 17
+37142 killhouse Alliance 3
+37142 killhouse Africans 3
+37142 killhouse Arabs 3
+37142 killhouse YuriCountry 3
+37142 place HTNK
+37142 produce HTNK
+37142 place V3
+37142 produce V3
+37292 strikeobj YURI 118 33 14 all
+37292 strikeobj YURIPR 118 33 14 all
+37292 move RMNV 103 17
+37292 killhouse Alliance 3
+37292 killhouse Africans 3
+37292 killhouse Arabs 3
+37292 killhouse YuriCountry 3
+37292 place HTNK
+37292 produce HTNK
+37292 place V3
+37292 produce V3
+37442 strikeobj YURI 118 33 14 all
+37442 strikeobj YURIPR 118 33 14 all
+37442 move RMNV 103 17
+37442 killhouse Alliance 3
+37442 killhouse Africans 3
+37442 killhouse Arabs 3
+37442 killhouse YuriCountry 3
+37442 place HTNK
+37442 produce HTNK
+37442 place V3
+37442 produce V3
+37592 strikeobj YURI 118 33 14 all
+37592 strikeobj YURIPR 118 33 14 all
+37592 move RMNV 103 17
+37592 killhouse Alliance 3
+37592 killhouse Africans 3
+37592 killhouse Arabs 3
+37592 killhouse YuriCountry 3
+37592 place HTNK
+37592 produce HTNK
+37592 place V3
+37592 produce V3
+37742 strikeobj YURI 118 33 14 all
+37742 strikeobj YURIPR 118 33 14 all
+37742 move RMNV 103 17
+37742 killhouse Alliance 3
+37742 killhouse Africans 3
+37742 killhouse Arabs 3
+37742 killhouse YuriCountry 3
+37742 place HTNK
+37742 produce HTNK
+37742 place V3
+37742 produce V3
+37892 strikeobj YURI 118 33 14 all
+37892 strikeobj YURIPR 118 33 14 all
+37892 move RMNV 103 17
+37892 killhouse Alliance 3
+37892 killhouse Africans 3
+37892 killhouse Arabs 3
+37892 killhouse YuriCountry 3
+37892 place HTNK
+37892 produce HTNK
+37892 place V3
+37892 produce V3
+38042 strikeobj YURI 118 33 14 all
+38042 strikeobj YURIPR 118 33 14 all
+38042 move RMNV 103 17
+38042 killhouse Alliance 3
+38042 killhouse Africans 3
+38042 killhouse Arabs 3
+38042 killhouse YuriCountry 3
+38042 place HTNK
+38042 produce HTNK
+38042 place V3
+38042 produce V3
+38192 strikeobj YURI 118 33 14 all
+38192 strikeobj YURIPR 118 33 14 all
+38192 move RMNV 103 17
+38192 killhouse Alliance 3
+38192 killhouse Africans 3
+38192 killhouse Arabs 3
+38192 killhouse YuriCountry 3
+38192 place HTNK
+38192 produce HTNK
+38192 place V3
+38192 produce V3
+38342 strikeobj YURI 118 33 14 all
+38342 strikeobj YURIPR 118 33 14 all
+38342 move RMNV 103 17
+38342 killhouse Alliance 3
+38342 killhouse Africans 3
+38342 killhouse Arabs 3
+38342 killhouse YuriCountry 3
+38342 place HTNK
+38342 produce HTNK
+38342 place V3
+38342 produce V3
+38492 strikeobj YURI 118 33 14 all
+38492 strikeobj YURIPR 118 33 14 all
+38492 move RMNV 103 17
+38492 killhouse Alliance 3
+38492 killhouse Africans 3
+38492 killhouse Arabs 3
+38492 killhouse YuriCountry 3
+38492 place HTNK
+38492 produce HTNK
+38492 place V3
+38492 produce V3
+38642 strikeobj YURI 118 33 14 all
+38642 strikeobj YURIPR 118 33 14 all
+38642 move RMNV 103 17
+38642 killhouse Alliance 3
+38642 killhouse Africans 3
+38642 killhouse Arabs 3
+38642 killhouse YuriCountry 3
+38642 place HTNK
+38642 produce HTNK
+38642 place V3
+38642 produce V3
+38792 strikeobj YURI 118 33 14 all
+38792 strikeobj YURIPR 118 33 14 all
+38792 move RMNV 103 17
+38792 killhouse Alliance 3
+38792 killhouse Africans 3
+38792 killhouse Arabs 3
+38792 killhouse YuriCountry 3
+38792 place HTNK
+38792 produce HTNK
+38792 place V3
+38792 produce V3
+38942 strikeobj YURI 118 33 14 all
+38942 strikeobj YURIPR 118 33 14 all
+38942 move RMNV 103 17
+38942 killhouse Alliance 3
+38942 killhouse Africans 3
+38942 killhouse Arabs 3
+38942 killhouse YuriCountry 3
+38942 place HTNK
+38942 produce HTNK
+38942 place V3
+38942 produce V3
+39358 quit

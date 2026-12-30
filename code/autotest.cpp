@@ -544,6 +544,24 @@ TechnoTypeClass const * Find_Type(std::string const & name)
 }
 
 
+// The place in Houses of the person the steps act as, or -1 for the local player (seat step).
+static int SeatHouse = -1;
+
+
+// While a step runs, the local player is the house the seat step named, so its orders are that person's.
+class SeatScope
+{
+	public:
+		SeatScope(void) : Player(PlayerPtr) {if (SeatHouse >= 0 && SeatHouse < Houses.Count()) PlayerPtr = Houses[SeatHouse];}
+		~SeatScope(void) {PlayerPtr = Player;}
+		SeatScope(SeatScope const &) = delete;
+		SeatScope & operator = (SeatScope const &) = delete;
+
+	private:
+		HouseClass * Player;
+};
+
+
 // Whether the object belongs to the player's own house.
 static bool Is_Player_Object(TechnoClass const * techno)
 {
@@ -1099,6 +1117,16 @@ bool Strike_Attacker_Allows(TechnoClass const * techno, std::string const & atta
 }
 
 
+// Is the object of the named type? * stands for any type the house counts as owned, which is what the destroyed-house events read, and
+// for any structure with soldiers in it, who count too.
+static bool Is_Strike_Type(TechnoClass * techno, std::string const & name)
+{
+	if (name != "*") return(stricmp(techno->TClass->Name(), name.c_str()) == 0);
+	if (techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0) return(true);
+	return(!techno->TClass->IsInsignificant && !techno->TClass->IsDontScore && !techno->TClass->IsImmune);
+}
+
+
 // The nearest live object of the type within radius cells of the cell, whoever owns it except the player and its allies.
 // With friends, theirs count too. A type of * stands for any type that is not Insignificant, DontScore or Immune, and for any
 // structure with soldiers in it.
@@ -1110,13 +1138,7 @@ TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, 
 		TechnoClass * techno = Technos[index];
 		if (techno->IsInLimbo || !techno->IsActive) continue;
 		if (!friends && (techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr))) continue;
-		if (name == "*") {
-			// Any type the house counts as owned, which is what the destroyed-house events read, and any structure with soldiers in it, who count too.
-			bool const garrisoned = techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0;
-			if (!garrisoned && (techno->TClass->IsInsignificant || techno->TClass->IsDontScore || techno->TClass->IsImmune)) continue;
-		} else if (stricmp(techno->TClass->Name(), name.c_str()) != 0) {
-			continue;
-		}
+		if (!Is_Strike_Type(techno, name)) continue;
 		Cell const cell = techno->Get_Cell();
 		int const dx = cell.X - x;
 		int const dy = cell.Y - y;
@@ -4243,11 +4265,104 @@ static void Tilecells_Step(StepType const & step)
 }
 
 
+// seat <House>: the steps from here on act as the person of that house, for a match whose launch file seats several people at this
+// machine (PeopleHere). "seat player" goes back to the first one.
+static void Seat_Step(StepType const & step)
+{
+	SeatHouse = stricmp(step.Argument.c_str(), "player") == 0 ? -1 : Houses.ID(Named_House(step.Argument));
+	DebugString("AUTOTEST   seat %s: house %d\n", step.Argument.c_str(), SeatHouse);
+}
+
+
 // strikeobj <TypeID> x y [radius]: see Strike_Object.
 static void Strikeobj_Step(StepType const & step)
 {
 	std::vector<std::string> const & words = step.Words;
 	Strike_Object(step.Argument, step.X, step.Y, Number(words, 5, 3), Word(words, 6), Word(words, 7));
+}
+
+
+// Is this one of the player's soldiers, vehicles or aircraft of the type (* for any type) on the map within radius cells of the cell?
+// With control, an object of a house that the map marks PlayerControl=yes is one too.
+static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Cell const & center, int radius, bool control = false)
+{
+	if (!techno->Is_Foot() || techno->IsInLimbo || !techno->IsActive) return(false);
+	if (!(control ? Is_Player_Or_Control_Object(techno) : Is_Player_Object(techno))) return(false);
+	if (name != "*" && stricmp(techno->TClass->Name(), name.c_str()) != 0) return(false);
+	Cell const cell = techno->Get_Cell();
+	int const dx = cell.X - center.X;
+	int const dy = cell.Y - center.Y;
+	return(dx * dx + dy * dy <= radius * radius);
+}
+
+
+// groupmove <TypeID|*> x y radius tx ty [control]: the player's objects of the type within radius cells of x,y get a move to tx,ty, as a
+// click on the ground with only them selected gives. With control, those of a house marked PlayerControl=yes get it too.
+static void Groupmove_Step(StepType const & step)
+{
+	Cell const goal(Number(step.Words, 6, 0), Number(step.Words, 7, 0));
+	bool const control = Word(step.Words, 8) == "control";
+	int orders = 0;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3), control));},
+		[&](TechnoClass * techno) {
+			techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[goal]);
+			orders++;
+		});
+	DebugString("AUTOTEST   groupmove %s near %d,%d to %d,%d: %d orders\n", step.Argument.c_str(), step.X, step.Y, goal.X, goal.Y, orders);
+}
+
+
+// groupstrike <TypeID|*> x y radius <TargetTypeID|*> [target radius]: the player's armed objects of the type within radius cells of x,y
+// each attack the object of the target type that is nearest to them, within the target radius (12) of themselves. Two of them share a
+// target only when there are more of them than targets. With * for the target, each attacks the nearest object it has a weapon for,
+// and one that others attack already counts as four cells farther away for each of them. One that controls an object of the target type
+// is left alone, since a new target would set its captive free, and so is one that still has a live target of that type.
+static void Groupstrike_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 6);
+	int const reach = Number(step.Words, 7, 12);
+	int const share = name == "*" ? 4 : 1000;
+	std::vector<TechnoClass *> attackers;
+	std::vector<TechnoClass *> taken;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)) && techno->Is_Weapon_Equipped());},
+		[&](TechnoClass * techno) {
+			for (int index = 0; techno->CaptureManager && index < techno->CaptureManager->Controlled_Count(); index++) {
+				if (name != "*" && Is_Strike_Type(techno->CaptureManager->Controlled(index), name)) return;
+			}
+			TechnoClass * const target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
+			if (target != NULL && !PlayerPtr->Is_Ally(target) && Is_Strike_Type(target, name)) {
+				taken.push_back(target);
+			} else {
+				attackers.push_back(techno);
+			}
+		});
+	int orders = 0;
+	for (TechnoClass * attacker : attackers) {
+		TechnoClass * best = NULL;
+		int best_rank = 0;
+		For_Technos(
+			[&](TechnoClass * techno) {
+				return(!techno->IsInLimbo && techno->IsActive && !PlayerPtr->Is_Ally(techno) && Is_Strike_Type(techno, name));
+			},
+			[&](TechnoClass * techno) {
+				int const distance = attacker->Distance(techno) / CELL_LEPTON_W;
+				if (distance > reach) return;
+				int const rank = distance + share * (int)std::count(taken.begin(), taken.end(), techno);
+				if (best == NULL || rank < best_rank) {
+					FireErrorType const error = name == "*" ? attacker->Can_Fire(techno, attacker->What_Weapon_Should_I_Use(techno)) : FIRE_OK;
+					if (error == FIRE_ILLEGAL || error == FIRE_CANT) return;
+					best = techno;
+					best_rank = rank;
+				}
+			});
+		if (best == NULL) continue;
+		Give_Attack_Order(attacker, best, Network_Game());
+		taken.push_back(best);
+		orders++;
+	}
+	DebugString("AUTOTEST   groupstrike %s near %d,%d on %s: %d orders\n", step.Argument.c_str(), step.X, step.Y, name.c_str(), orders);
 }
 
 
@@ -13222,7 +13337,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sampleai", Sampleai_Step},
 		{"sampleharvest", Sampleharvest_Step},
 		{"stop", Stop_Step},
+		{"seat", Seat_Step},
 		{"strikeobj", Strikeobj_Step},
+		{"groupmove", Groupmove_Step},
+		{"groupstrike", Groupstrike_Step},
 		{"scatter", Scatter_Step},
 		{"canbuild", Can_Build_Step},
 		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
@@ -13806,6 +13924,7 @@ void Run(StepType const & step)
 	auto const & handlers = Step_Handlers();
 	auto const handler = handlers.find(std::string_view(step.Command));
 	if (handler != handlers.end()) {
+		SeatScope const scope;
 		handler->second(step);
 		return;
 	}

@@ -49,7 +49,7 @@ char const * const READ_SETTINGS[] = {
 	"FrameSendRate", "MaxAhead", "Protocol", "HostTiming", "MeasuredMaxAhead", "StartRoundTrip", "QuickMatch", "SkipScoreScreen", "DifficultyBasedAINames",
 	"CoachMode", "AutoSurrender", "AttackNeutralUnits", "ScrapMetal", "ParallelPaths", "PlayMoviesInMultiplayer",
 	"CustomLoadScreen", "DifficultyName", "SyncLog", "CustomLoadScreenPos", "Name", "Color", "ColorRGB", "Side",
-	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI", "ComputerAINames",
+	"IsSpectator", "Ip", "AutoSaveKeep", "ComputerAI", "ComputerAINames", "PeopleHere",
 };
 
 
@@ -293,7 +293,7 @@ SpawnerConfigClass::LaunchType SpawnerConfigClass::Launch_Type(void) const
 	if (IsCampaign) {
 		return(LaunchType::Campaign);
 	}
-	if (HumanCount > 1) {
+	if (HumanCount > 1 && !PeopleHere) {
 		return(LaunchType::Multiplayer);
 	}
 	return(LaunchType::Skirmish);

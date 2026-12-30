@@ -1,0 +1,855 @@
+; Mental Omega co-op mission Allied Mad Monster [coop_amonster] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-amonster.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-amonster.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The Navy SEALs of both find the two spies, an Engineer from the freed prison takes the abandoned transport helicopter, it carries one spy to the two Radar Dishes, and the heavy tanks destroy the two bases.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Europeans win" near frame 50100 (Lose action of trigger 01000224 '[WIN]/WIN').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+900 seat #0
+901 killhouse #2 3
+901 killhouse #3 3
+902 groupmove GHOST 124 254 60 148 267
+902 seat #1
+902 groupmove GHOST 124 254 60 159 280
+903 seat #0
+903 killhouse #2 3
+903 killhouse #3 3
+1203 seat #0
+1203 killhouse #2 3
+1203 killhouse #3 3
+1503 groupmove GHOST 124 254 60 148 267
+1503 seat #1
+1503 groupmove GHOST 124 254 60 159 280
+1504 seat #0
+1504 killhouse #2 3
+1504 killhouse #3 3
+1804 seat #0
+1804 killhouse #2 3
+1804 killhouse #3 3
+2104 groupmove GHOST 124 254 60 148 267
+2104 seat #1
+2104 groupmove GHOST 124 254 60 159 280
+2105 seat #0
+2105 killhouse #2 3
+2105 killhouse #3 3
+2405 seat #0
+2405 killhouse #2 3
+2405 killhouse #3 3
+2705 groupmove GHOST 124 254 60 148 267
+2705 seat #1
+2705 groupmove GHOST 124 254 60 159 280
+2706 seat #0
+2706 killhouse #2 3
+2706 killhouse #3 3
+3006 seat #0
+3006 killhouse #2 3
+3006 killhouse #3 3
+3306 groupmove GHOST 124 254 60 148 267
+3306 seat #1
+3306 groupmove GHOST 124 254 60 159 280
+3307 seat #0
+3307 killhouse #2 3
+3307 killhouse #3 3
+3607 seat #0
+3607 killhouse #2 3
+3607 killhouse #3 3
+3907 seat #0
+3907 killhouse #2 3
+3907 killhouse #3 3
+4507 seat #0
+4507 killhouse #2 3
+4507 killhouse #3 3
+5107 seat #0
+5107 killhouse #2 3
+5107 killhouse #3 3
+5707 seat #0
+5707 killhouse #2 3
+5707 killhouse #3 3
+6307 seat #0
+6307 killhouse #2 3
+6307 killhouse #3 3
+6907 seat #0
+6907 killhouse #2 3
+6907 killhouse #3 3
+7507 seat #0
+7507 killhouse #2 3
+7507 killhouse #3 3
+8107 seat #0
+8107 killhouse #2 3
+8107 killhouse #3 3
+8707 seat #0
+8707 killhouse #2 3
+8707 killhouse #3 3
+9307 seat #0
+9307 killhouse #2 3
+9307 killhouse #3 3
+9907 waittrigger 01000078 3000
+9908 seat #0
+9909 forceattack GGI 55 156
+9910 killhouse #2 3
+9910 killhouse #3 3
+10060 killhouse #2 3
+10060 killhouse #3 3
+10210 forceattack GGI 55 156
+10211 killhouse #2 3
+10211 killhouse #3 3
+10361 killhouse #2 3
+10361 killhouse #3 3
+10511 forceattack GGI 55 156
+10512 killhouse #2 3
+10512 killhouse #3 3
+10662 killhouse #2 3
+10662 killhouse #3 3
+10812 forceattack GGI 55 156
+10813 killhouse #2 3
+10813 killhouse #3 3
+10963 killhouse #2 3
+10963 killhouse #3 3
+11113 forceattack GGI 55 156
+11114 killhouse #2 3
+11114 killhouse #3 3
+11264 killhouse #2 3
+11264 killhouse #3 3
+11414 entergrid ENGINEER 40 90 240 260 at 52 156
+11415 groupmove ENGINEER 60 160 160 80 150
+11416 killhouse #2 3
+11416 killhouse #3 3
+11716 killhouse #2 3
+11716 killhouse #3 3
+12016 killhouse #2 3
+12016 killhouse #3 3
+12316 groupmove ENGINEER 60 160 160 80 150
+12317 killhouse #2 3
+12317 killhouse #3 3
+12617 killhouse #2 3
+12617 killhouse #3 3
+12917 killhouse #2 3
+12917 killhouse #3 3
+13217 groupmove ENGINEER 60 160 160 108 146
+13218 killhouse #2 3
+13218 killhouse #3 3
+13518 killhouse #2 3
+13518 killhouse #3 3
+13818 killhouse #2 3
+13818 killhouse #3 3
+14118 groupmove ENGINEER 60 160 160 108 146
+14119 killhouse #2 3
+14119 killhouse #3 3
+14419 killhouse #2 3
+14419 killhouse #3 3
+14719 killhouse #2 3
+14719 killhouse #3 3
+15019 groupmove ENGINEER 60 160 160 108 146
+15020 killhouse #2 3
+15020 killhouse #3 3
+15320 killhouse #2 3
+15320 killhouse #3 3
+15620 killhouse #2 3
+15620 killhouse #3 3
+15920 groupmove ENGINEER 60 160 160 151 148
+15921 killhouse #2 3
+15921 killhouse #3 3
+16221 killhouse #2 3
+16221 killhouse #3 3
+16521 killhouse #2 3
+16521 killhouse #3 3
+16821 groupmove ENGINEER 60 160 160 151 148
+16822 killhouse #2 3
+16822 killhouse #3 3
+17122 killhouse #2 3
+17122 killhouse #3 3
+17422 killhouse #2 3
+17422 killhouse #3 3
+17722 groupmove ENGINEER 60 160 160 151 148
+17723 killhouse #2 3
+17723 killhouse #3 3
+18023 killhouse #2 3
+18023 killhouse #3 3
+18323 killhouse #2 3
+18323 killhouse #3 3
+18623 groupmove ENGINEER 60 160 160 175 170
+18624 killhouse #2 3
+18624 killhouse #3 3
+18924 killhouse #2 3
+18924 killhouse #3 3
+19224 killhouse #2 3
+19224 killhouse #3 3
+19524 groupmove ENGINEER 60 160 160 175 170
+19525 killhouse #2 3
+19525 killhouse #3 3
+19825 killhouse #2 3
+19825 killhouse #3 3
+20125 killhouse #2 3
+20125 killhouse #3 3
+20425 groupmove ENGINEER 60 160 160 175 170
+20426 killhouse #2 3
+20426 killhouse #3 3
+20726 killhouse #2 3
+20726 killhouse #3 3
+21026 killhouse #2 3
+21026 killhouse #3 3
+21326 groupmove ENGINEER 60 160 160 190 200
+21327 killhouse #2 3
+21327 killhouse #3 3
+21627 killhouse #2 3
+21627 killhouse #3 3
+21927 killhouse #2 3
+21927 killhouse #3 3
+22227 groupmove ENGINEER 60 160 160 190 200
+22228 killhouse #2 3
+22228 killhouse #3 3
+22528 killhouse #2 3
+22528 killhouse #3 3
+22828 killhouse #2 3
+22828 killhouse #3 3
+23128 groupmove ENGINEER 60 160 160 190 200
+23129 killhouse #2 3
+23129 killhouse #3 3
+23429 killhouse #2 3
+23429 killhouse #3 3
+23729 killhouse #2 3
+23729 killhouse #3 3
+24030 clickon ENGINEER 196 216 SHAD
+24031 killhouse #2 3
+24031 killhouse #3 3
+24331 killhouse #2 3
+24331 killhouse #3 3
+24631 clickon ENGINEER 196 216 SHAD
+24632 killhouse #2 3
+24632 killhouse #3 3
+24932 killhouse #2 3
+24932 killhouse #3 3
+25232 clickon ENGINEER 196 216 SHAD
+25233 killhouse #2 3
+25233 killhouse #3 3
+25533 killhouse #2 3
+25533 killhouse #3 3
+25833 clickon ENGINEER 196 216 SHAD
+25834 killhouse #2 3
+25834 killhouse #3 3
+26134 killhouse #2 3
+26134 killhouse #3 3
+26434 clickon ENGINEER 196 216 SHAD
+26435 killhouse #2 3
+26435 killhouse #3 3
+26735 killhouse #2 3
+26735 killhouse #3 3
+27035 seat #0
+27036 groupmove SHAD 100 100 300 146 276
+27037 killhouse #2 3
+27037 killhouse #3 3
+27337 killhouse #2 3
+27337 killhouse #3 3
+27637 killhouse #2 3
+27637 killhouse #3 3
+27937 groupmove SHAD 100 100 300 146 276
+27938 killhouse #2 3
+27938 killhouse #3 3
+28238 killhouse #2 3
+28238 killhouse #3 3
+28538 killhouse #2 3
+28538 killhouse #3 3
+28838 clickon SPY 146 276 SHAD
+28839 killhouse #2 3
+28839 killhouse #3 3
+29089 killhouse #2 3
+29089 killhouse #3 3
+29339 clickon SPY 146 276 SHAD
+29340 killhouse #2 3
+29340 killhouse #3 3
+29590 killhouse #2 3
+29590 killhouse #3 3
+29840 clickon SPY 146 276 SHAD
+29841 killhouse #2 3
+29841 killhouse #3 3
+30091 killhouse #2 3
+30091 killhouse #3 3
+30341 groupmove SHAD 100 100 300 165 72
+30342 killhouse #2 3
+30342 killhouse #3 3
+30642 killhouse #2 3
+30642 killhouse #3 3
+30942 killhouse #2 3
+30942 killhouse #3 3
+31242 groupmove SHAD 100 100 300 165 72
+31243 killhouse #2 3
+31243 killhouse #3 3
+31543 killhouse #2 3
+31543 killhouse #3 3
+31843 killhouse #2 3
+31843 killhouse #3 3
+32143 select SHAD
+32143 command DeployObject
+32144 killhouse #2 3
+32144 killhouse #3 3
+32444 select SHAD
+32444 command DeployObject
+32445 killhouse #2 3
+32445 killhouse #3 3
+32745 groupmove SPY 168 68 12 169 70
+32746 killhouse #2 3
+32746 killhouse #3 3
+33046 strikeobj NARADR 168 68 4 all SPY
+33047 killhouse #2 3
+33047 killhouse #3 3
+33197 killhouse #2 3
+33197 killhouse #3 3
+33347 groupmove SPY 168 68 12 169 70
+33348 killhouse #2 3
+33348 killhouse #3 3
+33648 strikeobj NARADR 168 68 4 all SPY
+33649 killhouse #2 3
+33649 killhouse #3 3
+33799 killhouse #2 3
+33799 killhouse #3 3
+33949 groupmove SPY 168 68 12 169 70
+33950 killhouse #2 3
+33950 killhouse #3 3
+34250 strikeobj NARADR 168 68 4 all SPY
+34251 killhouse #2 3
+34251 killhouse #3 3
+34401 killhouse #2 3
+34401 killhouse #3 3
+34551 groupmove SPY 168 68 12 169 70
+34552 killhouse #2 3
+34552 killhouse #3 3
+34852 strikeobj NARADR 168 68 4 all SPY
+34853 killhouse #2 3
+34853 killhouse #3 3
+35003 killhouse #2 3
+35003 killhouse #3 3
+35153 groupmove SPY 168 68 12 169 70
+35154 killhouse #2 3
+35154 killhouse #3 3
+35454 strikeobj NARADR 168 68 4 all SPY
+35455 killhouse #2 3
+35455 killhouse #3 3
+35605 killhouse #2 3
+35605 killhouse #3 3
+35755 seat #0
+35756 clickon SPY 100 100 SHAD
+35757 killhouse #2 3
+35757 killhouse #3 3
+36007 killhouse #2 3
+36007 killhouse #3 3
+36257 groupmove SHAD 100 100 300 221 153
+36258 killhouse #2 3
+36258 killhouse #3 3
+36558 killhouse #2 3
+36558 killhouse #3 3
+36858 killhouse #2 3
+36858 killhouse #3 3
+37158 groupmove SHAD 100 100 300 221 153
+37159 killhouse #2 3
+37159 killhouse #3 3
+37459 killhouse #2 3
+37459 killhouse #3 3
+37759 killhouse #2 3
+37759 killhouse #3 3
+38059 select SHAD
+38059 command DeployObject
+38060 killhouse #2 3
+38060 killhouse #3 3
+38360 select SHAD
+38360 command DeployObject
+38361 killhouse #2 3
+38361 killhouse #3 3
+38661 groupmove SPY 223 149 12 224 151
+38662 killhouse #2 3
+38662 killhouse #3 3
+38962 strikeobj NARADR 223 149 4 all SPY
+38963 killhouse #2 3
+38963 killhouse #3 3
+39113 killhouse #2 3
+39113 killhouse #3 3
+39263 groupmove SPY 223 149 12 224 151
+39264 killhouse #2 3
+39264 killhouse #3 3
+39564 strikeobj NARADR 223 149 4 all SPY
+39565 killhouse #2 3
+39565 killhouse #3 3
+39715 killhouse #2 3
+39715 killhouse #3 3
+39865 groupmove SPY 223 149 12 224 151
+39866 killhouse #2 3
+39866 killhouse #3 3
+40166 strikeobj NARADR 223 149 4 all SPY
+40167 killhouse #2 3
+40167 killhouse #3 3
+40317 killhouse #2 3
+40317 killhouse #3 3
+40467 groupmove SPY 223 149 12 224 151
+40468 killhouse #2 3
+40468 killhouse #3 3
+40768 strikeobj NARADR 223 149 4 all SPY
+40769 killhouse #2 3
+40769 killhouse #3 3
+40919 killhouse #2 3
+40919 killhouse #3 3
+41069 groupmove SPY 223 149 12 224 151
+41070 killhouse #2 3
+41070 killhouse #3 3
+41370 strikeobj NARADR 223 149 4 all SPY
+41371 killhouse #2 3
+41371 killhouse #3 3
+41521 killhouse #2 3
+41521 killhouse #3 3
+41671 seat #0
+41672 clickon SPY 100 100 SHAD
+41673 killhouse #2 3
+41673 killhouse #3 3
+41923 killhouse #2 3
+41923 killhouse #3 3
+42173 waittrigger 01000086 3000
+42175 seat #0
+42176 killhouse #2 3
+42176 killhouse #3 3
+42176 seat #0
+42176 groupstrike * 100 100 300 * 300
+42176 seat #1
+42176 groupstrike * 100 100 300 * 300
+42176 seat #0
+42478 killhouse #2 3
+42478 killhouse #3 3
+42478 seat #0
+42478 groupstrike * 100 100 300 * 300
+42478 seat #1
+42478 groupstrike * 100 100 300 * 300
+42478 seat #0
+42780 killhouse #2 3
+42780 killhouse #3 3
+42780 seat #0
+42780 groupstrike * 100 100 300 * 300
+42780 seat #1
+42780 groupstrike * 100 100 300 * 300
+42780 seat #0
+43082 killhouse #2 3
+43082 killhouse #3 3
+43082 seat #0
+43082 groupstrike * 100 100 300 * 300
+43082 seat #1
+43082 groupstrike * 100 100 300 * 300
+43082 seat #0
+43384 killhouse #2 3
+43384 killhouse #3 3
+43384 seat #0
+43384 groupstrike * 100 100 300 * 300
+43384 seat #1
+43384 groupstrike * 100 100 300 * 300
+43384 seat #0
+43686 killhouse #2 3
+43686 killhouse #3 3
+43686 seat #0
+43686 strikeobj * 100 100 300 all
+43686 seat #1
+43686 strikeobj * 100 100 300 all
+43686 seat #0
+43988 killhouse #2 3
+43988 killhouse #3 3
+43988 seat #0
+43988 groupstrike * 100 100 300 * 300
+43988 seat #1
+43988 groupstrike * 100 100 300 * 300
+43988 seat #0
+44290 killhouse #2 3
+44290 killhouse #3 3
+44290 seat #0
+44290 groupstrike * 100 100 300 * 300
+44290 seat #1
+44290 groupstrike * 100 100 300 * 300
+44290 seat #0
+44592 killhouse #2 3
+44592 killhouse #3 3
+44592 seat #0
+44592 groupstrike * 100 100 300 * 300
+44592 seat #1
+44592 groupstrike * 100 100 300 * 300
+44592 seat #0
+44894 killhouse #2 3
+44894 killhouse #3 3
+44894 seat #0
+44894 groupstrike * 100 100 300 * 300
+44894 seat #1
+44894 groupstrike * 100 100 300 * 300
+45197 seat #0
+45198 killhouse #2 3
+45198 killhouse #3 3
+45198 seat #0
+45198 groupstrike * 100 100 300 * 300
+45198 seat #1
+45198 groupstrike * 100 100 300 * 300
+45198 seat #0
+45500 killhouse #2 3
+45500 killhouse #3 3
+45500 seat #0
+45500 strikeobj * 100 100 300 all
+45500 seat #1
+45500 strikeobj * 100 100 300 all
+45500 seat #0
+45802 killhouse #2 3
+45802 killhouse #3 3
+45802 seat #0
+45802 groupstrike * 100 100 300 * 300
+45802 seat #1
+45802 groupstrike * 100 100 300 * 300
+45802 seat #0
+46104 killhouse #2 3
+46104 killhouse #3 3
+46104 seat #0
+46104 groupstrike * 100 100 300 * 300
+46104 seat #1
+46104 groupstrike * 100 100 300 * 300
+46104 seat #0
+46406 killhouse #2 3
+46406 killhouse #3 3
+46406 seat #0
+46406 groupstrike * 100 100 300 * 300
+46406 seat #1
+46406 groupstrike * 100 100 300 * 300
+46406 seat #0
+46708 killhouse #2 3
+46708 killhouse #3 3
+46708 seat #0
+46708 groupstrike * 100 100 300 * 300
+46708 seat #1
+46708 groupstrike * 100 100 300 * 300
+46708 seat #0
+47010 killhouse #2 3
+47010 killhouse #3 3
+47010 seat #0
+47010 groupstrike * 100 100 300 * 300
+47010 seat #1
+47010 groupstrike * 100 100 300 * 300
+47010 seat #0
+47312 killhouse #2 3
+47312 killhouse #3 3
+47312 seat #0
+47312 strikeobj * 100 100 300 all
+47312 seat #1
+47312 strikeobj * 100 100 300 all
+47312 seat #0
+47614 killhouse #2 3
+47614 killhouse #3 3
+47614 seat #0
+47614 groupstrike * 100 100 300 * 300
+47614 seat #1
+47614 groupstrike * 100 100 300 * 300
+47614 seat #0
+47916 killhouse #2 3
+47916 killhouse #3 3
+47916 seat #0
+47916 groupstrike * 100 100 300 * 300
+47916 seat #1
+47916 groupstrike * 100 100 300 * 300
+48219 seat #0
+48220 killhouse #2 3
+48220 killhouse #3 3
+48220 seat #0
+48220 groupstrike * 100 100 300 * 300
+48220 seat #1
+48220 groupstrike * 100 100 300 * 300
+48220 seat #0
+48522 killhouse #2 3
+48522 killhouse #3 3
+48522 seat #0
+48522 groupstrike * 100 100 300 * 300
+48522 seat #1
+48522 groupstrike * 100 100 300 * 300
+48522 seat #0
+48824 killhouse #2 3
+48824 killhouse #3 3
+48824 seat #0
+48824 groupstrike * 100 100 300 * 300
+48824 seat #1
+48824 groupstrike * 100 100 300 * 300
+48824 seat #0
+49126 killhouse #2 3
+49126 killhouse #3 3
+49126 seat #0
+49126 strikeobj * 100 100 300 all
+49126 seat #1
+49126 strikeobj * 100 100 300 all
+49126 seat #0
+49428 killhouse #2 3
+49428 killhouse #3 3
+49428 seat #0
+49428 groupstrike * 100 100 300 * 300
+49428 seat #1
+49428 groupstrike * 100 100 300 * 300
+49428 seat #0
+49730 killhouse #2 3
+49730 killhouse #3 3
+49730 seat #0
+49730 groupstrike * 100 100 300 * 300
+49730 seat #1
+49730 groupstrike * 100 100 300 * 300
+49730 seat #0
+50032 killhouse #2 3
+50032 killhouse #3 3
+50032 seat #0
+50032 groupstrike * 100 100 300 * 300
+50032 seat #1
+50032 groupstrike * 100 100 300 * 300
+50032 seat #0
+50334 killhouse #2 3
+50334 killhouse #3 3
+50334 seat #0
+50334 groupstrike * 100 100 300 * 300
+50334 seat #1
+50334 groupstrike * 100 100 300 * 300
+50334 seat #0
+50636 killhouse #2 3
+50636 killhouse #3 3
+50636 seat #0
+50636 groupstrike * 100 100 300 * 300
+50636 seat #1
+50636 groupstrike * 100 100 300 * 300
+50636 seat #0
+50938 killhouse #2 3
+50938 killhouse #3 3
+50938 seat #0
+50938 strikeobj * 100 100 300 all
+50938 seat #1
+50938 strikeobj * 100 100 300 all
+51241 seat #0
+51242 killhouse #2 3
+51242 killhouse #3 3
+51242 seat #0
+51242 groupstrike * 100 100 300 * 300
+51242 seat #1
+51242 groupstrike * 100 100 300 * 300
+51242 seat #0
+51544 killhouse #2 3
+51544 killhouse #3 3
+51544 seat #0
+51544 groupstrike * 100 100 300 * 300
+51544 seat #1
+51544 groupstrike * 100 100 300 * 300
+51544 seat #0
+51846 killhouse #2 3
+51846 killhouse #3 3
+51846 seat #0
+51846 groupstrike * 100 100 300 * 300
+51846 seat #1
+51846 groupstrike * 100 100 300 * 300
+51846 seat #0
+52148 killhouse #2 3
+52148 killhouse #3 3
+52148 seat #0
+52148 groupstrike * 100 100 300 * 300
+52148 seat #1
+52148 groupstrike * 100 100 300 * 300
+52148 seat #0
+52450 killhouse #2 3
+52450 killhouse #3 3
+52450 seat #0
+52450 groupstrike * 100 100 300 * 300
+52450 seat #1
+52450 groupstrike * 100 100 300 * 300
+52450 seat #0
+52752 killhouse #2 3
+52752 killhouse #3 3
+52752 seat #0
+52752 strikeobj * 100 100 300 all
+52752 seat #1
+52752 strikeobj * 100 100 300 all
+52752 seat #0
+53054 killhouse #2 3
+53054 killhouse #3 3
+53054 seat #0
+53054 groupstrike * 100 100 300 * 300
+53054 seat #1
+53054 groupstrike * 100 100 300 * 300
+53054 seat #0
+53356 killhouse #2 3
+53356 killhouse #3 3
+53356 seat #0
+53356 groupstrike * 100 100 300 * 300
+53356 seat #1
+53356 groupstrike * 100 100 300 * 300
+53356 seat #0
+53658 killhouse #2 3
+53658 killhouse #3 3
+53658 seat #0
+53658 groupstrike * 100 100 300 * 300
+53658 seat #1
+53658 groupstrike * 100 100 300 * 300
+53658 seat #0
+53960 killhouse #2 3
+53960 killhouse #3 3
+53960 seat #0
+53960 groupstrike * 100 100 300 * 300
+53960 seat #1
+53960 groupstrike * 100 100 300 * 300
+54263 seat #0
+54264 killhouse #2 3
+54264 killhouse #3 3
+54264 seat #0
+54264 groupstrike * 100 100 300 * 300
+54264 seat #1
+54264 groupstrike * 100 100 300 * 300
+54264 seat #0
+54566 killhouse #2 3
+54566 killhouse #3 3
+54566 seat #0
+54566 strikeobj * 100 100 300 all
+54566 seat #1
+54566 strikeobj * 100 100 300 all
+54566 seat #0
+54868 killhouse #2 3
+54868 killhouse #3 3
+54868 seat #0
+54868 groupstrike * 100 100 300 * 300
+54868 seat #1
+54868 groupstrike * 100 100 300 * 300
+54868 seat #0
+55170 killhouse #2 3
+55170 killhouse #3 3
+55170 seat #0
+55170 groupstrike * 100 100 300 * 300
+55170 seat #1
+55170 groupstrike * 100 100 300 * 300
+55170 seat #0
+55472 killhouse #2 3
+55472 killhouse #3 3
+55472 seat #0
+55472 groupstrike * 100 100 300 * 300
+55472 seat #1
+55472 groupstrike * 100 100 300 * 300
+55472 seat #0
+55774 killhouse #2 3
+55774 killhouse #3 3
+55774 seat #0
+55774 groupstrike * 100 100 300 * 300
+55774 seat #1
+55774 groupstrike * 100 100 300 * 300
+55774 seat #0
+56076 killhouse #2 3
+56076 killhouse #3 3
+56076 seat #0
+56076 groupstrike * 100 100 300 * 300
+56076 seat #1
+56076 groupstrike * 100 100 300 * 300
+56076 seat #0
+56378 killhouse #2 3
+56378 killhouse #3 3
+56378 seat #0
+56378 strikeobj * 100 100 300 all
+56378 seat #1
+56378 strikeobj * 100 100 300 all
+56378 seat #0
+56680 killhouse #2 3
+56680 killhouse #3 3
+56680 seat #0
+56680 groupstrike * 100 100 300 * 300
+56680 seat #1
+56680 groupstrike * 100 100 300 * 300
+56680 seat #0
+56982 killhouse #2 3
+56982 killhouse #3 3
+56982 seat #0
+56982 groupstrike * 100 100 300 * 300
+56982 seat #1
+56982 groupstrike * 100 100 300 * 300
+57285 seat #0
+57286 killhouse #2 3
+57286 killhouse #3 3
+57286 seat #0
+57286 groupstrike * 100 100 300 * 300
+57286 seat #1
+57286 groupstrike * 100 100 300 * 300
+57286 seat #0
+57588 killhouse #2 3
+57588 killhouse #3 3
+57588 seat #0
+57588 groupstrike * 100 100 300 * 300
+57588 seat #1
+57588 groupstrike * 100 100 300 * 300
+57588 seat #0
+57890 killhouse #2 3
+57890 killhouse #3 3
+57890 seat #0
+57890 groupstrike * 100 100 300 * 300
+57890 seat #1
+57890 groupstrike * 100 100 300 * 300
+57890 seat #0
+58192 killhouse #2 3
+58192 killhouse #3 3
+58192 seat #0
+58192 strikeobj * 100 100 300 all
+58192 seat #1
+58192 strikeobj * 100 100 300 all
+58192 seat #0
+58494 killhouse #2 3
+58494 killhouse #3 3
+58494 seat #0
+58494 groupstrike * 100 100 300 * 300
+58494 seat #1
+58494 groupstrike * 100 100 300 * 300
+58494 seat #0
+58796 killhouse #2 3
+58796 killhouse #3 3
+58796 seat #0
+58796 groupstrike * 100 100 300 * 300
+58796 seat #1
+58796 groupstrike * 100 100 300 * 300
+58796 seat #0
+59098 killhouse #2 3
+59098 killhouse #3 3
+59098 seat #0
+59098 groupstrike * 100 100 300 * 300
+59098 seat #1
+59098 groupstrike * 100 100 300 * 300
+59098 seat #0
+59400 killhouse #2 3
+59400 killhouse #3 3
+59400 seat #0
+59400 groupstrike * 100 100 300 * 300
+59400 seat #1
+59400 groupstrike * 100 100 300 * 300
+59400 seat #0
+59702 killhouse #2 3
+59702 killhouse #3 3
+59702 seat #0
+59702 groupstrike * 100 100 300 * 300
+59702 seat #1
+59702 groupstrike * 100 100 300 * 300
+59702 seat #0
+60004 killhouse #2 3
+60004 killhouse #3 3
+60004 seat #0
+60004 strikeobj * 100 100 300 all
+60004 seat #1
+60004 strikeobj * 100 100 300 all
+60307 seat #0
+60308 killhouse #2 3
+60308 killhouse #3 3
+60308 seat #0
+60308 groupstrike * 100 100 300 * 300
+60308 seat #1
+60308 groupstrike * 100 100 300 * 300
+60308 seat #0
+60610 killhouse #2 3
+60610 killhouse #3 3
+60610 seat #0
+60610 groupstrike * 100 100 300 * 300
+60610 seat #1
+60610 groupstrike * 100 100 300 * 300
+60610 seat #0
+60912 killhouse #2 3
+60912 killhouse #3 3
+60912 seat #0
+60912 groupstrike * 100 100 300 * 300
+60912 seat #1
+60912 groupstrike * 100 100 300 * 300
+60912 seat #0
+61214 killhouse #2 3
+61214 killhouse #3 3
+61214 seat #0
+61214 groupstrike * 100 100 300 * 300
+61214 seat #1
+61214 groupstrike * 100 100 300 * 300
+61214 seat #0
+61815 quit

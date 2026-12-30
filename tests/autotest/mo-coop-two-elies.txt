@@ -1,0 +1,259 @@
+; Mental Omega co-op mission Epsilon Television Lies [coop_elies] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-elies.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-elies.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The Yuri of the first person takes over an Engineer, who then enters the space port; the mission needs one Engineer inside, and the second person stands by.
+; Forced: the units of both are invulnerable.
+; Expected: "Game end: PsiCorps win" near frame 10300 (Lose action of trigger 01000056 '[WIN]/Victory').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+503 seat player
+503 move YURI 34 97
+503 seat #1
+503 move YURI 137 82
+903 seat player
+903 move YURI 34 97
+903 seat #1
+903 move YURI 137 82
+1303 seat player
+1303 move YURI 34 97
+1303 seat #1
+1303 move YURI 137 82
+1703 seat player
+1703 move YURI 34 97
+1703 seat #1
+1703 move YURI 137 82
+2103 seat player
+2103 move YURI 34 97
+2103 seat #1
+2103 move YURI 137 82
+2503 seat player
+2503 move YURI 34 97
+2503 seat #1
+2503 move YURI 137 82
+2903 seat player
+2903 move YURI 34 97
+2903 seat #1
+2903 move YURI 137 82
+3303 seat player
+3303 move YURI 34 97
+3303 seat #1
+3303 move YURI 137 82
+3703 seat player
+3703 move YURI 34 97
+3703 seat #1
+3703 move YURI 137 82
+4103 seat player
+4103 move YURI 34 97
+4103 seat #1
+4103 move YURI 137 82
+4503 seat player
+4503 move YURI 34 97
+4503 seat #1
+4503 move YURI 137 82
+4903 seat player
+4903 move YURI 34 97
+4903 seat #1
+4903 move YURI 137 82
+5304 seat player
+5304 groupstrike YURI 32 95 12 ENGINEER 14
+5304 seat #1
+5304 groupstrike YURI 135 80 12 ENGINEER 14
+5404 seat player
+5404 groupstrike YURI 32 95 12 ENGINEER 14
+5404 seat #1
+5404 groupstrike YURI 135 80 12 ENGINEER 14
+5504 seat player
+5504 groupstrike YURI 32 95 12 ENGINEER 14
+5504 seat #1
+5504 groupstrike YURI 135 80 12 ENGINEER 14
+5604 seat player
+5604 groupstrike YURI 32 95 12 ENGINEER 14
+5604 seat #1
+5604 groupstrike YURI 135 80 12 ENGINEER 14
+5704 seat player
+5704 groupstrike YURI 32 95 12 ENGINEER 14
+5704 seat #1
+5704 groupstrike YURI 135 80 12 ENGINEER 14
+5804 seat player
+5804 groupstrike YURI 32 95 12 ENGINEER 14
+5804 seat #1
+5804 groupstrike YURI 135 80 12 ENGINEER 14
+5904 seat player
+5904 groupstrike YURI 32 95 12 ENGINEER 14
+5904 seat #1
+5904 groupstrike YURI 135 80 12 ENGINEER 14
+6004 seat player
+6004 groupstrike YURI 32 95 12 ENGINEER 14
+6004 seat #1
+6004 groupstrike YURI 135 80 12 ENGINEER 14
+6104 seat player
+6104 groupstrike YURI 32 95 12 ENGINEER 14
+6104 seat #1
+6104 groupstrike YURI 135 80 12 ENGINEER 14
+6204 seat player
+6204 groupstrike YURI 32 95 12 ENGINEER 14
+6204 seat #1
+6204 groupstrike YURI 135 80 12 ENGINEER 14
+6304 seat player
+6304 groupstrike YURI 32 95 12 ENGINEER 14
+6304 seat #1
+6304 groupstrike YURI 135 80 12 ENGINEER 14
+6404 seat player
+6404 groupstrike YURI 32 95 12 ENGINEER 14
+6404 seat #1
+6404 groupstrike YURI 135 80 12 ENGINEER 14
+6504 seat player
+6504 groupstrike YURI 32 95 12 ENGINEER 14
+6504 seat #1
+6504 groupstrike YURI 135 80 12 ENGINEER 14
+6604 seat player
+6604 groupstrike YURI 32 95 12 ENGINEER 14
+6604 seat #1
+6604 groupstrike YURI 135 80 12 ENGINEER 14
+6704 seat player
+6704 groupstrike YURI 32 95 12 ENGINEER 14
+6704 seat #1
+6704 groupstrike YURI 135 80 12 ENGINEER 14
+6804 seat player
+6804 groupstrike YURI 32 95 12 ENGINEER 14
+6804 seat #1
+6804 groupstrike YURI 135 80 12 ENGINEER 14
+6904 seat player
+6904 groupstrike YURI 32 95 12 ENGINEER 14
+6904 seat #1
+6904 groupstrike YURI 135 80 12 ENGINEER 14
+7004 seat player
+7004 groupstrike YURI 32 95 12 ENGINEER 14
+7004 seat #1
+7004 groupstrike YURI 135 80 12 ENGINEER 14
+7104 seat player
+7104 groupstrike YURI 32 95 12 ENGINEER 14
+7104 seat #1
+7104 groupstrike YURI 135 80 12 ENGINEER 14
+7204 seat player
+7204 groupstrike YURI 32 95 12 ENGINEER 14
+7204 seat #1
+7204 groupstrike YURI 135 80 12 ENGINEER 14
+7304 seat player
+7304 groupstrike YURI 32 95 12 ENGINEER 14
+7304 seat #1
+7304 groupstrike YURI 135 80 12 ENGINEER 14
+7404 seat player
+7404 groupstrike YURI 32 95 12 ENGINEER 14
+7404 seat #1
+7404 groupstrike YURI 135 80 12 ENGINEER 14
+7504 seat player
+7504 groupstrike YURI 32 95 12 ENGINEER 14
+7504 seat #1
+7504 groupstrike YURI 135 80 12 ENGINEER 14
+7604 seat player
+7604 groupstrike YURI 32 95 12 ENGINEER 14
+7604 seat #1
+7604 groupstrike YURI 135 80 12 ENGINEER 14
+7704 seat player
+7704 groupstrike YURI 32 95 12 ENGINEER 14
+7704 seat #1
+7704 groupstrike YURI 135 80 12 ENGINEER 14
+7804 seat player
+7804 groupstrike YURI 32 95 12 ENGINEER 14
+7804 seat #1
+7804 groupstrike YURI 135 80 12 ENGINEER 14
+7904 seat player
+7904 groupstrike YURI 32 95 12 ENGINEER 14
+7904 seat #1
+7904 groupstrike YURI 135 80 12 ENGINEER 14
+8004 seat player
+8004 groupstrike YURI 32 95 12 ENGINEER 14
+8004 seat #1
+8004 groupstrike YURI 135 80 12 ENGINEER 14
+8104 seat player
+8104 groupstrike YURI 32 95 12 ENGINEER 14
+8104 seat #1
+8104 groupstrike YURI 135 80 12 ENGINEER 14
+8204 seat player
+8204 groupstrike YURI 32 95 12 ENGINEER 14
+8204 seat #1
+8204 groupstrike YURI 135 80 12 ENGINEER 14
+8305 seat player
+8305 capture ENGINEER 82 82
+8305 seat #1
+8305 capture ENGINEER 82 82
+8805 seat player
+8805 capture ENGINEER 82 82
+8805 seat #1
+8805 capture ENGINEER 82 82
+9305 seat player
+9305 capture ENGINEER 82 82
+9305 seat #1
+9305 capture ENGINEER 82 82
+9805 seat player
+9805 capture ENGINEER 82 82
+9805 seat #1
+9805 capture ENGINEER 82 82
+10305 seat player
+10305 capture ENGINEER 82 82
+10305 seat #1
+10305 capture ENGINEER 82 82
+10805 seat player
+10805 capture ENGINEER 82 82
+10805 seat #1
+10805 capture ENGINEER 82 82
+11305 seat player
+11305 capture ENGINEER 82 82
+11305 seat #1
+11305 capture ENGINEER 82 82
+11805 seat player
+11805 capture ENGINEER 82 82
+11805 seat #1
+11805 capture ENGINEER 82 82
+12305 seat player
+12305 capture ENGINEER 82 82
+12305 seat #1
+12305 capture ENGINEER 82 82
+12805 seat player
+12805 capture ENGINEER 82 82
+12805 seat #1
+12805 capture ENGINEER 82 82
+13305 seat player
+13305 capture ENGINEER 82 82
+13305 seat #1
+13305 capture ENGINEER 82 82
+13805 seat player
+13805 capture ENGINEER 82 82
+13805 seat #1
+13805 capture ENGINEER 82 82
+14305 seat player
+14305 capture ENGINEER 82 82
+14305 seat #1
+14305 capture ENGINEER 82 82
+14805 seat player
+14805 capture ENGINEER 82 82
+14805 seat #1
+14805 capture ENGINEER 82 82
+15305 seat player
+15305 capture ENGINEER 82 82
+15305 seat #1
+15305 capture ENGINEER 82 82
+15805 seat player
+15805 capture ENGINEER 82 82
+15805 seat #1
+15805 capture ENGINEER 82 82
+16305 seat player
+16305 capture ENGINEER 82 82
+16305 seat #1
+16305 capture ENGINEER 82 82
+16805 seat player
+16805 capture ENGINEER 82 82
+16805 seat #1
+16805 capture ENGINEER 82 82
+17305 seat player
+17305 capture ENGINEER 82 82
+17305 seat #1
+17305 capture ENGINEER 82 82
+17805 seat player
+17805 capture ENGINEER 82 82
+17805 seat #1
+17805 capture ENGINEER 82 82
+18305 seat player
+18306 quit

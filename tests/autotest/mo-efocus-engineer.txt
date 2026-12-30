@@ -1,28 +1,263 @@
 ; Mental Omega Epsilon 10 Focus Shift [EFOCUS], checkpoint 73: a Trooper takes the Latin engineer and has him repair the bridge.
-; The map sends an engineer to repair the bridge at 55,119 when the Topol-M convoy has come to checkpoint 73. His team goes for the bridge repair hut with the
+; The Topol-M convoy drives along narrow forest roads while soldiers land by parachute round it. The Topol-M cannot fire or crush on this map, so a
+; soldier on the road stops it, and a route search that fails takes it out of its team for good (FootClass::UpdatePathfinding, 0x4D3920, does the same).
+; The player has to keep the road clear: here the attackers are destroyed until the convoy has left the forest, and the convoy reaches checkpoint 73 on its own.
+; The map sends an engineer to repair the bridge at 55,119 when the convoy has come to checkpoint 73. His team goes for the bridge repair hut with the
 ; least threat, which here is 167,190, far from the bridge, so the convoy waits for as long as nobody helps him. The mission's hint says that
 ; Troopers can borrow Russian units: a Trooper takes him where he arrives and orders him into the hut beside the bridge, 47,121.
-; Forced: the player's units are invulnerable, the convoy is under the Iron Curtain, the local variable of checkpoint 73 is set, since the convoy does not get there on its own, the engineer
+; Forced: the player's units are invulnerable, the convoy is under the Iron Curtain, the attackers are destroyed up to frame 6980 (killhouse), the engineer
 ; is shielded until he arrives, and one Trooper is placed at 44,116.
-; By orders: the Trooper takes the engineer, and the engineer enters the hut.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent133 -Script src-agent133/tests/autotest/mo-efocus-engineer.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "where SENGINEER|  bridge 55|trigger fired frame [0-9]+: 0100(0252|0259|0269|0279)|AUTOTEST wait|Game end|Exception"
-; Expected: SENGINEER belongs to Latin, then to PsiCorps; 01000269 "Bridge Repaired" springs, and the bridge cell shows deck 1.
+; By orders: the Trooper takes the engineer, and the engineer enters the hut. By itself: the convoy reaches checkpoint 73, crosses the bridge and drives on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-efocus-engineer.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "where SENGINEER|  bridge 55|trigger fired frame [0-9]+: 0100(0252|0259|0269|0279)|AUTOTEST wait|Game end|Exception"
+; Expected: the wait for the checkpoint ends near frame 12400; SENGINEER belongs to Latin, then to PsiCorps; 01000269 "Bridge Repaired" springs, the bridge cell shows deck 1, and the last lines show the Topol-M beyond the bridge.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
 100 ironcurtain ICBM 30000
 1100 ironcurtain ICBM 30000
+1100 killhouse USSR_House 3
+1100 killhouse Chinese_House 3
+1100 killhouse UnitedStates_House 3
+1220 killhouse USSR_House 3
+1220 killhouse Chinese_House 3
+1220 killhouse UnitedStates_House 3
+1340 killhouse USSR_House 3
+1340 killhouse Chinese_House 3
+1340 killhouse UnitedStates_House 3
+1460 killhouse USSR_House 3
+1460 killhouse Chinese_House 3
+1460 killhouse UnitedStates_House 3
+1580 killhouse USSR_House 3
+1580 killhouse Chinese_House 3
+1580 killhouse UnitedStates_House 3
+1700 killhouse USSR_House 3
+1700 killhouse Chinese_House 3
+1700 killhouse UnitedStates_House 3
+1820 killhouse USSR_House 3
+1820 killhouse Chinese_House 3
+1820 killhouse UnitedStates_House 3
 1900 ironcurtain ICBM 30000
-1950 setlocal 3 1
-1970 waittrigger 01000259 3000
-1974 forceshield SENGINEER 880
-2700 own YURI 44 116
-2880 where SENGINEER
-2898 forceattack YURI 46 119 x 8
-2930 where SENGINEER
-2990 where SENGINEER
-3000 capture SENGINEER 47 121
-3051 capture SENGINEER 47 121
-3100 waittrigger 01000269 600
-3110 bridge 55 119
-3120 quit
+1940 killhouse USSR_House 3
+1940 killhouse Chinese_House 3
+1940 killhouse UnitedStates_House 3
+2060 killhouse USSR_House 3
+2060 killhouse Chinese_House 3
+2060 killhouse UnitedStates_House 3
+2180 killhouse USSR_House 3
+2180 killhouse Chinese_House 3
+2180 killhouse UnitedStates_House 3
+2300 killhouse USSR_House 3
+2300 killhouse Chinese_House 3
+2300 killhouse UnitedStates_House 3
+2420 killhouse USSR_House 3
+2420 killhouse Chinese_House 3
+2420 killhouse UnitedStates_House 3
+2540 killhouse USSR_House 3
+2540 killhouse Chinese_House 3
+2540 killhouse UnitedStates_House 3
+2660 killhouse USSR_House 3
+2660 killhouse Chinese_House 3
+2660 killhouse UnitedStates_House 3
+2780 killhouse USSR_House 3
+2780 killhouse Chinese_House 3
+2780 killhouse UnitedStates_House 3
+2900 killhouse USSR_House 3
+2900 killhouse Chinese_House 3
+2900 killhouse UnitedStates_House 3
+3020 killhouse USSR_House 3
+3020 killhouse Chinese_House 3
+3020 killhouse UnitedStates_House 3
+3140 killhouse USSR_House 3
+3140 killhouse Chinese_House 3
+3140 killhouse UnitedStates_House 3
+3260 killhouse USSR_House 3
+3260 killhouse Chinese_House 3
+3260 killhouse UnitedStates_House 3
+3380 killhouse USSR_House 3
+3380 killhouse Chinese_House 3
+3380 killhouse UnitedStates_House 3
+3500 killhouse USSR_House 3
+3500 killhouse Chinese_House 3
+3500 killhouse UnitedStates_House 3
+3620 killhouse USSR_House 3
+3620 killhouse Chinese_House 3
+3620 killhouse UnitedStates_House 3
+3740 killhouse USSR_House 3
+3740 killhouse Chinese_House 3
+3740 killhouse UnitedStates_House 3
+3860 killhouse USSR_House 3
+3860 killhouse Chinese_House 3
+3860 killhouse UnitedStates_House 3
+3980 killhouse USSR_House 3
+3980 killhouse Chinese_House 3
+3980 killhouse UnitedStates_House 3
+4100 killhouse USSR_House 3
+4100 killhouse Chinese_House 3
+4100 killhouse UnitedStates_House 3
+4220 killhouse USSR_House 3
+4220 killhouse Chinese_House 3
+4220 killhouse UnitedStates_House 3
+4340 killhouse USSR_House 3
+4340 killhouse Chinese_House 3
+4340 killhouse UnitedStates_House 3
+4460 killhouse USSR_House 3
+4460 killhouse Chinese_House 3
+4460 killhouse UnitedStates_House 3
+4580 killhouse USSR_House 3
+4580 killhouse Chinese_House 3
+4580 killhouse UnitedStates_House 3
+4700 killhouse USSR_House 3
+4700 killhouse Chinese_House 3
+4700 killhouse UnitedStates_House 3
+4820 killhouse USSR_House 3
+4820 killhouse Chinese_House 3
+4820 killhouse UnitedStates_House 3
+4940 killhouse USSR_House 3
+4940 killhouse Chinese_House 3
+4940 killhouse UnitedStates_House 3
+5060 killhouse USSR_House 3
+5060 killhouse Chinese_House 3
+5060 killhouse UnitedStates_House 3
+5180 killhouse USSR_House 3
+5180 killhouse Chinese_House 3
+5180 killhouse UnitedStates_House 3
+5300 killhouse USSR_House 3
+5300 killhouse Chinese_House 3
+5300 killhouse UnitedStates_House 3
+5420 killhouse USSR_House 3
+5420 killhouse Chinese_House 3
+5420 killhouse UnitedStates_House 3
+5540 killhouse USSR_House 3
+5540 killhouse Chinese_House 3
+5540 killhouse UnitedStates_House 3
+5660 killhouse USSR_House 3
+5660 killhouse Chinese_House 3
+5660 killhouse UnitedStates_House 3
+5780 killhouse USSR_House 3
+5780 killhouse Chinese_House 3
+5780 killhouse UnitedStates_House 3
+5900 killhouse USSR_House 3
+5900 killhouse Chinese_House 3
+5900 killhouse UnitedStates_House 3
+6020 killhouse USSR_House 3
+6020 killhouse Chinese_House 3
+6020 killhouse UnitedStates_House 3
+6140 killhouse USSR_House 3
+6140 killhouse Chinese_House 3
+6140 killhouse UnitedStates_House 3
+6260 killhouse USSR_House 3
+6260 killhouse Chinese_House 3
+6260 killhouse UnitedStates_House 3
+6380 killhouse USSR_House 3
+6380 killhouse Chinese_House 3
+6380 killhouse UnitedStates_House 3
+6500 killhouse USSR_House 3
+6500 killhouse Chinese_House 3
+6500 killhouse UnitedStates_House 3
+6620 killhouse USSR_House 3
+6620 killhouse Chinese_House 3
+6620 killhouse UnitedStates_House 3
+6740 killhouse USSR_House 3
+6740 killhouse Chinese_House 3
+6740 killhouse UnitedStates_House 3
+6860 killhouse USSR_House 3
+6860 killhouse Chinese_House 3
+6860 killhouse UnitedStates_House 3
+6980 killhouse USSR_House 3
+6980 killhouse Chinese_House 3
+6980 killhouse UnitedStates_House 3
+7050 waitlocal 3 1 12000
+7070 waittrigger 01000259 3000
+7074 forceshield SENGINEER 880
+7800 own YURI 44 116
+7955 where SENGINEER
+7960 settarget YURI 44 117 attack
+7960 settarget YURI 45 118 attack
+7960 settarget YURI 45 119 attack
+7960 settarget YURI 46 119 attack
+7972 settarget YURI 44 117 attack
+7972 settarget YURI 45 118 attack
+7972 settarget YURI 45 119 attack
+7972 settarget YURI 46 119 attack
+7984 settarget YURI 44 117 attack
+7984 settarget YURI 45 118 attack
+7984 settarget YURI 45 119 attack
+7984 settarget YURI 46 119 attack
+7996 settarget YURI 44 117 attack
+7996 settarget YURI 45 118 attack
+7996 settarget YURI 45 119 attack
+7996 settarget YURI 46 119 attack
+8008 settarget YURI 44 117 attack
+8008 settarget YURI 45 118 attack
+8008 settarget YURI 45 119 attack
+8008 settarget YURI 46 119 attack
+8020 settarget YURI 44 117 attack
+8020 settarget YURI 45 118 attack
+8020 settarget YURI 45 119 attack
+8020 settarget YURI 46 119 attack
+8032 settarget YURI 44 117 attack
+8032 settarget YURI 45 118 attack
+8032 settarget YURI 45 119 attack
+8032 settarget YURI 46 119 attack
+8044 settarget YURI 44 117 attack
+8044 settarget YURI 45 118 attack
+8044 settarget YURI 45 119 attack
+8044 settarget YURI 46 119 attack
+8056 settarget YURI 44 117 attack
+8056 settarget YURI 45 118 attack
+8056 settarget YURI 45 119 attack
+8056 settarget YURI 46 119 attack
+8068 settarget YURI 44 117 attack
+8068 settarget YURI 45 118 attack
+8068 settarget YURI 45 119 attack
+8068 settarget YURI 46 119 attack
+8080 settarget YURI 44 117 attack
+8080 settarget YURI 45 118 attack
+8080 settarget YURI 45 119 attack
+8080 settarget YURI 46 119 attack
+8090 where SENGINEER
+8092 settarget YURI 44 117 attack
+8092 settarget YURI 45 118 attack
+8092 settarget YURI 45 119 attack
+8092 settarget YURI 46 119 attack
+8104 settarget YURI 44 117 attack
+8104 settarget YURI 45 118 attack
+8104 settarget YURI 45 119 attack
+8104 settarget YURI 46 119 attack
+8116 settarget YURI 44 117 attack
+8116 settarget YURI 45 118 attack
+8116 settarget YURI 45 119 attack
+8116 settarget YURI 46 119 attack
+8128 settarget YURI 44 117 attack
+8128 settarget YURI 45 118 attack
+8128 settarget YURI 45 119 attack
+8128 settarget YURI 46 119 attack
+8140 settarget YURI 44 117 attack
+8140 settarget YURI 45 118 attack
+8140 settarget YURI 45 119 attack
+8140 settarget YURI 46 119 attack
+8152 settarget YURI 44 117 attack
+8152 settarget YURI 45 118 attack
+8152 settarget YURI 45 119 attack
+8152 settarget YURI 46 119 attack
+8164 settarget YURI 44 117 attack
+8164 settarget YURI 45 118 attack
+8164 settarget YURI 45 119 attack
+8164 settarget YURI 46 119 attack
+8176 settarget YURI 44 117 attack
+8176 settarget YURI 45 118 attack
+8176 settarget YURI 45 119 attack
+8176 settarget YURI 46 119 attack
+8188 settarget YURI 44 117 attack
+8188 settarget YURI 45 118 attack
+8188 settarget YURI 45 119 attack
+8188 settarget YURI 46 119 attack
+8210 where SENGINEER
+8215 capture SENGINEER 47 121
+8265 capture SENGINEER 47 121
+8315 capture SENGINEER 47 121
+8370 waittrigger 01000269 900
+8380 bridge 55 119
+8500 where ICBM
+9600 where ICBM
+9610 quit

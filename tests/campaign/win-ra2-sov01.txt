@@ -1,74 +1,1256 @@
-; Campaign win check for Soviet 1 (Red Alert 2). Its Mobile Construction Vehicle drives out and deploys, then 16 Rhino tanks and three Soviet engineers stand in
-; for the army a player would build (grantunit gives them to the player; everything after is an order). The tanks clear the soldiers that guard the broken bridge,
-; an engineer enters the bridge repair hut, the tanks cross, follow the road to the Pentagon and each order destroys one wing of it (the win waits for all four).
-; Expected: "AUTOTEST game over frame N: won".
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov01.txt -Campaign -Map SOV01T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Soviet 1 Red Dawn (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov01.txt -Map SOV01T.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, an engineer enters the Allied base, and the tanks destroy the Pentagon.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 17600 by trigger 0A301C50.
 ui briefing
+0 requirera2
 1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
 20 move SMCV 105 131
-21 waitcell SMCV 105 131 0 1500
-80 select SMCV
-85 command DeployObject
-86 waitowns player NACNST 1 200
-100 grantunit HTNK 100 128
-101 grantunit HTNK 102 128
-102 grantunit HTNK 104 128
-103 grantunit HTNK 106 128
-104 grantunit HTNK 100 130
-105 grantunit HTNK 102 130
-106 grantunit HTNK 104 130
-107 grantunit HTNK 106 130
-108 grantunit HTNK 100 132
-109 grantunit HTNK 102 132
-110 grantunit HTNK 104 132
-111 grantunit HTNK 106 132
-112 grantunit HTNK 100 134
-113 grantunit HTNK 102 134
-114 grantunit HTNK 104 134
-115 grantunit HTNK 106 134
-120 grantunit SENGINEER 100 126
-121 grantunit SENGINEER 102 126
-122 grantunit SENGINEER 104 126
-210 move HTNK 90 100
-600 waitcell HTNK 90 100 5 900
-800 move HTNK 95 95
-1100 waitcell HTNK 95 95 5 600
-1110 strikeobj E1 96 88 14 all
-1260 strikeobj E1 96 88 14 all
-1410 strikeobj E1 96 88 14 all
-1560 strikeobj E1 96 88 14 all
-1710 strikeobj E1 96 88 14 all
-1860 strikeobj E1 96 88 14 all
-2010 strikeobj E1 96 88 14 all
-2160 strikeobj E1 96 88 14 all
-2310 strikeobj E1 96 88 14 all
-2460 strikeobj E1 96 88 14 all
-2610 strikeobj E1 96 88 14 all
-2760 strikeobj E1 96 88 14 all
-2910 spy SENGINEER 92 87
-4000 counts player
-4100 move HTNK 86 85
-4490 counts player
-4500 move HTNK 80 86
-4890 counts player
-4900 move HTNK 75 88
-5290 counts player
-5300 move HTNK 70 88
-5690 counts player
-5700 move HTNK 75 80
-6090 counts player
-6100 move HTNK 83 50
-6490 counts player
-6500 move HTNK 62 44
-6890 counts player
-6900 strikeobj CAWA2A 60 36 4 all
-7400 counts player
-7400 strikeobj CAWA2B 60 40 4 all
-7900 counts player
-7900 strikeobj CAWA2D 56 36 4 all
-8400 counts player
-8400 strikeobj CAWA2C 56 40 4 all
-8900 counts player
-9200 quit
+20 killhouse BadGuy1_House 3
+20 killhouse BadGuy2_House 3
+520 select SMCV
+520 command DeployObject
+521 killhouse BadGuy1_House 3
+521 killhouse BadGuy2_House 3
+671 move SMCV 102 128
+671 killhouse BadGuy1_House 3
+671 killhouse BadGuy2_House 3
+1171 select SMCV
+1171 command DeployObject
+1172 killhouse BadGuy1_House 3
+1172 killhouse BadGuy2_House 3
+1323 produce NAPOWR
+1324 place NAPOWR
+1324 killhouse BadGuy1_House 3
+1324 killhouse BadGuy2_House 3
+1384 place NAPOWR
+1384 killhouse BadGuy1_House 3
+1384 killhouse BadGuy2_House 3
+1444 place NAPOWR
+1444 killhouse BadGuy1_House 3
+1444 killhouse BadGuy2_House 3
+1504 place NAPOWR
+1504 killhouse BadGuy1_House 3
+1504 killhouse BadGuy2_House 3
+1564 place NAPOWR
+1564 killhouse BadGuy1_House 3
+1564 killhouse BadGuy2_House 3
+1624 place NAPOWR
+1624 killhouse BadGuy1_House 3
+1624 killhouse BadGuy2_House 3
+1684 place NAPOWR
+1684 killhouse BadGuy1_House 3
+1684 killhouse BadGuy2_House 3
+1744 place NAPOWR
+1744 killhouse BadGuy1_House 3
+1744 killhouse BadGuy2_House 3
+1804 place NAPOWR
+1804 killhouse BadGuy1_House 3
+1804 killhouse BadGuy2_House 3
+1864 place NAPOWR
+1864 killhouse BadGuy1_House 3
+1864 killhouse BadGuy2_House 3
+1924 place NAPOWR
+1924 killhouse BadGuy1_House 3
+1924 killhouse BadGuy2_House 3
+1984 place NAPOWR
+1984 killhouse BadGuy1_House 3
+1984 killhouse BadGuy2_House 3
+2044 place NAPOWR
+2044 killhouse BadGuy1_House 3
+2044 killhouse BadGuy2_House 3
+2104 place NAPOWR
+2104 killhouse BadGuy1_House 3
+2104 killhouse BadGuy2_House 3
+2164 place NAPOWR
+2164 killhouse BadGuy1_House 3
+2164 killhouse BadGuy2_House 3
+2224 place NAPOWR
+2224 killhouse BadGuy1_House 3
+2224 killhouse BadGuy2_House 3
+2284 place NAPOWR
+2284 killhouse BadGuy1_House 3
+2284 killhouse BadGuy2_House 3
+2344 place NAPOWR
+2344 killhouse BadGuy1_House 3
+2344 killhouse BadGuy2_House 3
+2404 place NAPOWR
+2404 killhouse BadGuy1_House 3
+2404 killhouse BadGuy2_House 3
+2464 place NAPOWR
+2464 killhouse BadGuy1_House 3
+2464 killhouse BadGuy2_House 3
+2524 place NAPOWR
+2524 killhouse BadGuy1_House 3
+2524 killhouse BadGuy2_House 3
+2584 place NAPOWR
+2584 killhouse BadGuy1_House 3
+2584 killhouse BadGuy2_House 3
+2624 produce NAREFN
+2625 place NAREFN
+2625 killhouse BadGuy1_House 3
+2625 killhouse BadGuy2_House 3
+2685 place NAREFN
+2685 killhouse BadGuy1_House 3
+2685 killhouse BadGuy2_House 3
+2745 place NAREFN
+2745 killhouse BadGuy1_House 3
+2745 killhouse BadGuy2_House 3
+2805 place NAREFN
+2805 killhouse BadGuy1_House 3
+2805 killhouse BadGuy2_House 3
+2865 place NAREFN
+2865 killhouse BadGuy1_House 3
+2865 killhouse BadGuy2_House 3
+2925 place NAREFN
+2925 killhouse BadGuy1_House 3
+2925 killhouse BadGuy2_House 3
+2985 place NAREFN
+2985 killhouse BadGuy1_House 3
+2985 killhouse BadGuy2_House 3
+3045 place NAREFN
+3045 killhouse BadGuy1_House 3
+3045 killhouse BadGuy2_House 3
+3105 place NAREFN
+3105 killhouse BadGuy1_House 3
+3105 killhouse BadGuy2_House 3
+3165 place NAREFN
+3165 killhouse BadGuy1_House 3
+3165 killhouse BadGuy2_House 3
+3225 place NAREFN
+3225 killhouse BadGuy1_House 3
+3225 killhouse BadGuy2_House 3
+3285 place NAREFN
+3285 killhouse BadGuy1_House 3
+3285 killhouse BadGuy2_House 3
+3345 place NAREFN
+3345 killhouse BadGuy1_House 3
+3345 killhouse BadGuy2_House 3
+3405 place NAREFN
+3405 killhouse BadGuy1_House 3
+3405 killhouse BadGuy2_House 3
+3465 place NAREFN
+3465 killhouse BadGuy1_House 3
+3465 killhouse BadGuy2_House 3
+3525 place NAREFN
+3525 killhouse BadGuy1_House 3
+3525 killhouse BadGuy2_House 3
+3585 place NAREFN
+3585 killhouse BadGuy1_House 3
+3585 killhouse BadGuy2_House 3
+3645 place NAREFN
+3645 killhouse BadGuy1_House 3
+3645 killhouse BadGuy2_House 3
+3705 place NAREFN
+3705 killhouse BadGuy1_House 3
+3705 killhouse BadGuy2_House 3
+3765 place NAREFN
+3765 killhouse BadGuy1_House 3
+3765 killhouse BadGuy2_House 3
+3825 place NAREFN
+3825 killhouse BadGuy1_House 3
+3825 killhouse BadGuy2_House 3
+3885 place NAREFN
+3885 killhouse BadGuy1_House 3
+3885 killhouse BadGuy2_House 3
+3925 produce NAHAND
+3926 place NAHAND
+3926 killhouse BadGuy1_House 3
+3926 killhouse BadGuy2_House 3
+3986 place NAHAND
+3986 killhouse BadGuy1_House 3
+3986 killhouse BadGuy2_House 3
+4046 place NAHAND
+4046 killhouse BadGuy1_House 3
+4046 killhouse BadGuy2_House 3
+4106 place NAHAND
+4106 killhouse BadGuy1_House 3
+4106 killhouse BadGuy2_House 3
+4166 place NAHAND
+4166 killhouse BadGuy1_House 3
+4166 killhouse BadGuy2_House 3
+4226 place NAHAND
+4226 killhouse BadGuy1_House 3
+4226 killhouse BadGuy2_House 3
+4286 place NAHAND
+4286 killhouse BadGuy1_House 3
+4286 killhouse BadGuy2_House 3
+4346 place NAHAND
+4346 killhouse BadGuy1_House 3
+4346 killhouse BadGuy2_House 3
+4406 place NAHAND
+4406 killhouse BadGuy1_House 3
+4406 killhouse BadGuy2_House 3
+4466 place NAHAND
+4466 killhouse BadGuy1_House 3
+4466 killhouse BadGuy2_House 3
+4526 place NAHAND
+4526 killhouse BadGuy1_House 3
+4526 killhouse BadGuy2_House 3
+4586 place NAHAND
+4586 killhouse BadGuy1_House 3
+4586 killhouse BadGuy2_House 3
+4646 place NAHAND
+4646 killhouse BadGuy1_House 3
+4646 killhouse BadGuy2_House 3
+4706 place NAHAND
+4706 killhouse BadGuy1_House 3
+4706 killhouse BadGuy2_House 3
+4766 place NAHAND
+4766 killhouse BadGuy1_House 3
+4766 killhouse BadGuy2_House 3
+4826 place NAHAND
+4826 killhouse BadGuy1_House 3
+4826 killhouse BadGuy2_House 3
+4886 place NAHAND
+4886 killhouse BadGuy1_House 3
+4886 killhouse BadGuy2_House 3
+4946 place NAHAND
+4946 killhouse BadGuy1_House 3
+4946 killhouse BadGuy2_House 3
+5006 place NAHAND
+5006 killhouse BadGuy1_House 3
+5006 killhouse BadGuy2_House 3
+5066 place NAHAND
+5066 killhouse BadGuy1_House 3
+5066 killhouse BadGuy2_House 3
+5126 place NAHAND
+5126 killhouse BadGuy1_House 3
+5126 killhouse BadGuy2_House 3
+5186 place NAHAND
+5186 killhouse BadGuy1_House 3
+5186 killhouse BadGuy2_House 3
+5226 produce NAWEAP
+5227 place NAWEAP
+5227 killhouse BadGuy1_House 3
+5227 killhouse BadGuy2_House 3
+5287 place NAWEAP
+5287 killhouse BadGuy1_House 3
+5287 killhouse BadGuy2_House 3
+5347 place NAWEAP
+5347 killhouse BadGuy1_House 3
+5347 killhouse BadGuy2_House 3
+5407 place NAWEAP
+5407 killhouse BadGuy1_House 3
+5407 killhouse BadGuy2_House 3
+5467 place NAWEAP
+5467 killhouse BadGuy1_House 3
+5467 killhouse BadGuy2_House 3
+5527 place NAWEAP
+5527 killhouse BadGuy1_House 3
+5527 killhouse BadGuy2_House 3
+5587 place NAWEAP
+5587 killhouse BadGuy1_House 3
+5587 killhouse BadGuy2_House 3
+5647 place NAWEAP
+5647 killhouse BadGuy1_House 3
+5647 killhouse BadGuy2_House 3
+5707 place NAWEAP
+5707 killhouse BadGuy1_House 3
+5707 killhouse BadGuy2_House 3
+5767 place NAWEAP
+5767 killhouse BadGuy1_House 3
+5767 killhouse BadGuy2_House 3
+5827 place NAWEAP
+5827 killhouse BadGuy1_House 3
+5827 killhouse BadGuy2_House 3
+5887 place NAWEAP
+5887 killhouse BadGuy1_House 3
+5887 killhouse BadGuy2_House 3
+5947 place NAWEAP
+5947 killhouse BadGuy1_House 3
+5947 killhouse BadGuy2_House 3
+6007 place NAWEAP
+6007 killhouse BadGuy1_House 3
+6007 killhouse BadGuy2_House 3
+6067 place NAWEAP
+6067 killhouse BadGuy1_House 3
+6067 killhouse BadGuy2_House 3
+6127 place NAWEAP
+6127 killhouse BadGuy1_House 3
+6127 killhouse BadGuy2_House 3
+6187 place NAWEAP
+6187 killhouse BadGuy1_House 3
+6187 killhouse BadGuy2_House 3
+6247 place NAWEAP
+6247 killhouse BadGuy1_House 3
+6247 killhouse BadGuy2_House 3
+6307 place NAWEAP
+6307 killhouse BadGuy1_House 3
+6307 killhouse BadGuy2_House 3
+6367 place NAWEAP
+6367 killhouse BadGuy1_House 3
+6367 killhouse BadGuy2_House 3
+6427 place NAWEAP
+6427 killhouse BadGuy1_House 3
+6427 killhouse BadGuy2_House 3
+6487 place NAWEAP
+6487 killhouse BadGuy1_House 3
+6487 killhouse BadGuy2_House 3
+6528 killhouse BadGuy1_House 3
+6528 killhouse BadGuy2_House 3
+6528 place HTNK
+6528 produce HTNK
+6528 place SENGINEER
+6528 produce SENGINEER
+6588 killhouse BadGuy1_House 3
+6588 killhouse BadGuy2_House 3
+6588 place HTNK
+6588 produce HTNK
+6588 place SENGINEER
+6588 produce SENGINEER
+6648 killhouse BadGuy1_House 3
+6648 killhouse BadGuy2_House 3
+6648 place HTNK
+6648 produce HTNK
+6648 place SENGINEER
+6648 produce SENGINEER
+6708 killhouse BadGuy1_House 3
+6708 killhouse BadGuy2_House 3
+6708 place HTNK
+6708 produce HTNK
+6708 place SENGINEER
+6708 produce SENGINEER
+6768 killhouse BadGuy1_House 3
+6768 killhouse BadGuy2_House 3
+6768 place HTNK
+6768 produce HTNK
+6768 place SENGINEER
+6768 produce SENGINEER
+6828 killhouse BadGuy1_House 3
+6828 killhouse BadGuy2_House 3
+6828 place HTNK
+6828 produce HTNK
+6828 place SENGINEER
+6828 produce SENGINEER
+6888 killhouse BadGuy1_House 3
+6888 killhouse BadGuy2_House 3
+6888 place HTNK
+6888 produce HTNK
+6888 place SENGINEER
+6888 produce SENGINEER
+6948 killhouse BadGuy1_House 3
+6948 killhouse BadGuy2_House 3
+6948 place HTNK
+6948 produce HTNK
+6948 place SENGINEER
+6948 produce SENGINEER
+7008 killhouse BadGuy1_House 3
+7008 killhouse BadGuy2_House 3
+7008 place HTNK
+7008 produce HTNK
+7008 place SENGINEER
+7008 produce SENGINEER
+7068 killhouse BadGuy1_House 3
+7068 killhouse BadGuy2_House 3
+7068 place HTNK
+7068 produce HTNK
+7068 place SENGINEER
+7068 produce SENGINEER
+7128 killhouse BadGuy1_House 3
+7128 killhouse BadGuy2_House 3
+7128 place HTNK
+7128 produce HTNK
+7128 place SENGINEER
+7128 produce SENGINEER
+7188 killhouse BadGuy1_House 3
+7188 killhouse BadGuy2_House 3
+7188 place HTNK
+7188 produce HTNK
+7188 place SENGINEER
+7188 produce SENGINEER
+7248 killhouse BadGuy1_House 3
+7248 killhouse BadGuy2_House 3
+7248 place HTNK
+7248 produce HTNK
+7248 place SENGINEER
+7248 produce SENGINEER
+7308 killhouse BadGuy1_House 3
+7308 killhouse BadGuy2_House 3
+7308 place HTNK
+7308 produce HTNK
+7308 place SENGINEER
+7308 produce SENGINEER
+7368 killhouse BadGuy1_House 3
+7368 killhouse BadGuy2_House 3
+7368 place HTNK
+7368 produce HTNK
+7368 place SENGINEER
+7368 produce SENGINEER
+7428 killhouse BadGuy1_House 3
+7428 killhouse BadGuy2_House 3
+7428 place HTNK
+7428 produce HTNK
+7428 place SENGINEER
+7428 produce SENGINEER
+7488 killhouse BadGuy1_House 3
+7488 killhouse BadGuy2_House 3
+7488 place HTNK
+7488 produce HTNK
+7488 place SENGINEER
+7488 produce SENGINEER
+7548 killhouse BadGuy1_House 3
+7548 killhouse BadGuy2_House 3
+7548 place HTNK
+7548 produce HTNK
+7548 place SENGINEER
+7548 produce SENGINEER
+7608 killhouse BadGuy1_House 3
+7608 killhouse BadGuy2_House 3
+7608 place HTNK
+7608 produce HTNK
+7608 place SENGINEER
+7608 produce SENGINEER
+7668 killhouse BadGuy1_House 3
+7668 killhouse BadGuy2_House 3
+7668 place HTNK
+7668 produce HTNK
+7668 place SENGINEER
+7668 produce SENGINEER
+7728 killhouse BadGuy1_House 3
+7728 killhouse BadGuy2_House 3
+7728 place HTNK
+7728 produce HTNK
+7728 place SENGINEER
+7728 produce SENGINEER
+7788 killhouse BadGuy1_House 3
+7788 killhouse BadGuy2_House 3
+7788 place HTNK
+7788 produce HTNK
+7788 place SENGINEER
+7788 produce SENGINEER
+7848 killhouse BadGuy1_House 3
+7848 killhouse BadGuy2_House 3
+7848 place HTNK
+7848 produce HTNK
+7848 place SENGINEER
+7848 produce SENGINEER
+7908 killhouse BadGuy1_House 3
+7908 killhouse BadGuy2_House 3
+7908 place HTNK
+7908 produce HTNK
+7908 place SENGINEER
+7908 produce SENGINEER
+7968 killhouse BadGuy1_House 3
+7968 killhouse BadGuy2_House 3
+7968 place HTNK
+7968 produce HTNK
+7968 place SENGINEER
+7968 produce SENGINEER
+8028 killhouse BadGuy1_House 3
+8028 killhouse BadGuy2_House 3
+8028 place HTNK
+8028 produce HTNK
+8028 place SENGINEER
+8028 produce SENGINEER
+8088 killhouse BadGuy1_House 3
+8088 killhouse BadGuy2_House 3
+8088 place HTNK
+8088 produce HTNK
+8088 place SENGINEER
+8088 produce SENGINEER
+8148 killhouse BadGuy1_House 3
+8148 killhouse BadGuy2_House 3
+8148 place HTNK
+8148 produce HTNK
+8148 place SENGINEER
+8148 produce SENGINEER
+8208 killhouse BadGuy1_House 3
+8208 killhouse BadGuy2_House 3
+8208 place HTNK
+8208 produce HTNK
+8208 place SENGINEER
+8208 produce SENGINEER
+8268 killhouse BadGuy1_House 3
+8268 killhouse BadGuy2_House 3
+8268 place HTNK
+8268 produce HTNK
+8268 place SENGINEER
+8268 produce SENGINEER
+8328 killhouse BadGuy1_House 3
+8328 killhouse BadGuy2_House 3
+8328 place HTNK
+8328 produce HTNK
+8328 place SENGINEER
+8328 produce SENGINEER
+8388 killhouse BadGuy1_House 3
+8388 killhouse BadGuy2_House 3
+8388 place HTNK
+8388 produce HTNK
+8388 place SENGINEER
+8388 produce SENGINEER
+8448 killhouse BadGuy1_House 3
+8448 killhouse BadGuy2_House 3
+8448 place HTNK
+8448 produce HTNK
+8448 place SENGINEER
+8448 produce SENGINEER
+8508 killhouse BadGuy1_House 3
+8508 killhouse BadGuy2_House 3
+8508 place HTNK
+8508 produce HTNK
+8508 place SENGINEER
+8508 produce SENGINEER
+8568 killhouse BadGuy1_House 3
+8568 killhouse BadGuy2_House 3
+8568 place HTNK
+8568 produce HTNK
+8568 place SENGINEER
+8568 produce SENGINEER
+8628 killhouse BadGuy1_House 3
+8628 killhouse BadGuy2_House 3
+8628 place HTNK
+8628 produce HTNK
+8628 place SENGINEER
+8628 produce SENGINEER
+8688 killhouse BadGuy1_House 3
+8688 killhouse BadGuy2_House 3
+8688 place HTNK
+8688 produce HTNK
+8688 place SENGINEER
+8688 produce SENGINEER
+8748 killhouse BadGuy1_House 3
+8748 killhouse BadGuy2_House 3
+8748 place HTNK
+8748 produce HTNK
+8748 place SENGINEER
+8748 produce SENGINEER
+8808 killhouse BadGuy1_House 3
+8808 killhouse BadGuy2_House 3
+8808 place HTNK
+8808 produce HTNK
+8808 place SENGINEER
+8808 produce SENGINEER
+8868 killhouse BadGuy1_House 3
+8868 killhouse BadGuy2_House 3
+8868 place HTNK
+8868 produce HTNK
+8868 place SENGINEER
+8868 produce SENGINEER
+8928 killhouse BadGuy1_House 3
+8928 killhouse BadGuy2_House 3
+8928 place HTNK
+8928 produce HTNK
+8928 place SENGINEER
+8928 produce SENGINEER
+8988 killhouse BadGuy1_House 3
+8988 killhouse BadGuy2_House 3
+8988 place HTNK
+8988 produce HTNK
+8988 place SENGINEER
+8988 produce SENGINEER
+9048 killhouse BadGuy1_House 3
+9048 killhouse BadGuy2_House 3
+9048 place HTNK
+9048 produce HTNK
+9048 place SENGINEER
+9048 produce SENGINEER
+9108 killhouse BadGuy1_House 3
+9108 killhouse BadGuy2_House 3
+9108 place HTNK
+9108 produce HTNK
+9108 place SENGINEER
+9108 produce SENGINEER
+9168 killhouse BadGuy1_House 3
+9168 killhouse BadGuy2_House 3
+9168 place HTNK
+9168 produce HTNK
+9168 place SENGINEER
+9168 produce SENGINEER
+9228 killhouse BadGuy1_House 3
+9228 killhouse BadGuy2_House 3
+9228 place HTNK
+9228 produce HTNK
+9228 place SENGINEER
+9228 produce SENGINEER
+9288 killhouse BadGuy1_House 3
+9288 killhouse BadGuy2_House 3
+9288 place HTNK
+9288 produce HTNK
+9288 place SENGINEER
+9288 produce SENGINEER
+9348 killhouse BadGuy1_House 3
+9348 killhouse BadGuy2_House 3
+9348 place HTNK
+9348 produce HTNK
+9348 place SENGINEER
+9348 produce SENGINEER
+9408 killhouse BadGuy1_House 3
+9408 killhouse BadGuy2_House 3
+9408 place HTNK
+9408 produce HTNK
+9408 place SENGINEER
+9408 produce SENGINEER
+9468 killhouse BadGuy1_House 3
+9468 killhouse BadGuy2_House 3
+9468 place HTNK
+9468 produce HTNK
+9468 place SENGINEER
+9468 produce SENGINEER
+9528 killhouse BadGuy1_House 3
+9528 killhouse BadGuy2_House 3
+9528 place HTNK
+9528 produce HTNK
+9528 place SENGINEER
+9528 produce SENGINEER
+9588 killhouse BadGuy1_House 3
+9588 killhouse BadGuy2_House 3
+9588 place HTNK
+9588 produce HTNK
+9588 place SENGINEER
+9588 produce SENGINEER
+9648 killhouse BadGuy1_House 3
+9648 killhouse BadGuy2_House 3
+9648 place HTNK
+9648 produce HTNK
+9648 place SENGINEER
+9648 produce SENGINEER
+9708 killhouse BadGuy1_House 3
+9708 killhouse BadGuy2_House 3
+9708 place HTNK
+9708 produce HTNK
+9708 place SENGINEER
+9708 produce SENGINEER
+9768 killhouse BadGuy1_House 3
+9768 killhouse BadGuy2_House 3
+9768 place HTNK
+9768 produce HTNK
+9768 place SENGINEER
+9768 produce SENGINEER
+9828 killhouse BadGuy1_House 3
+9828 killhouse BadGuy2_House 3
+9828 place HTNK
+9828 produce HTNK
+9828 place SENGINEER
+9828 produce SENGINEER
+9888 killhouse BadGuy1_House 3
+9888 killhouse BadGuy2_House 3
+9888 place HTNK
+9888 produce HTNK
+9888 place SENGINEER
+9888 produce SENGINEER
+9948 killhouse BadGuy1_House 3
+9948 killhouse BadGuy2_House 3
+9948 place HTNK
+9948 produce HTNK
+9948 place SENGINEER
+9948 produce SENGINEER
+10008 killhouse BadGuy1_House 3
+10008 killhouse BadGuy2_House 3
+10008 place HTNK
+10008 produce HTNK
+10008 place SENGINEER
+10008 produce SENGINEER
+10068 killhouse BadGuy1_House 3
+10068 killhouse BadGuy2_House 3
+10068 place HTNK
+10068 produce HTNK
+10068 place SENGINEER
+10068 produce SENGINEER
+10128 killhouse BadGuy1_House 3
+10128 killhouse BadGuy2_House 3
+10128 place HTNK
+10128 produce HTNK
+10128 place SENGINEER
+10128 produce SENGINEER
+10188 killhouse BadGuy1_House 3
+10188 killhouse BadGuy2_House 3
+10188 place HTNK
+10188 produce HTNK
+10188 place SENGINEER
+10188 produce SENGINEER
+10248 killhouse BadGuy1_House 3
+10248 killhouse BadGuy2_House 3
+10248 place HTNK
+10248 produce HTNK
+10248 place SENGINEER
+10248 produce SENGINEER
+10308 killhouse BadGuy1_House 3
+10308 killhouse BadGuy2_House 3
+10308 place HTNK
+10308 produce HTNK
+10308 place SENGINEER
+10308 produce SENGINEER
+10368 killhouse BadGuy1_House 3
+10368 killhouse BadGuy2_House 3
+10368 place HTNK
+10368 produce HTNK
+10368 place SENGINEER
+10368 produce SENGINEER
+10428 killhouse BadGuy1_House 3
+10428 killhouse BadGuy2_House 3
+10428 place HTNK
+10428 produce HTNK
+10428 place SENGINEER
+10428 produce SENGINEER
+10488 killhouse BadGuy1_House 3
+10488 killhouse BadGuy2_House 3
+10488 place HTNK
+10488 produce HTNK
+10488 place SENGINEER
+10488 produce SENGINEER
+10529 planmove HTNK 90 100
+10529 killhouse BadGuy1_House 3
+10529 killhouse BadGuy2_House 3
+10529 place HTNK
+10529 produce HTNK
+10829 planmove HTNK 90 100
+10829 killhouse BadGuy1_House 3
+10829 killhouse BadGuy2_House 3
+10829 place HTNK
+10829 produce HTNK
+11129 planmove HTNK 90 100
+11129 killhouse BadGuy1_House 3
+11129 killhouse BadGuy2_House 3
+11129 place HTNK
+11129 produce HTNK
+11429 planmove HTNK 95 95
+11429 killhouse BadGuy1_House 3
+11429 killhouse BadGuy2_House 3
+11429 place HTNK
+11429 produce HTNK
+11729 planmove HTNK 95 95
+11729 killhouse BadGuy1_House 3
+11729 killhouse BadGuy2_House 3
+11729 place HTNK
+11729 produce HTNK
+12029 planmove HTNK 95 95
+12029 killhouse BadGuy1_House 3
+12029 killhouse BadGuy2_House 3
+12029 place HTNK
+12029 produce HTNK
+12329 spy SENGINEER 92 87
+12329 killhouse BadGuy1_House 3
+12329 killhouse BadGuy2_House 3
+12329 place HTNK
+12329 produce HTNK
+12829 spy SENGINEER 92 87
+12829 killhouse BadGuy1_House 3
+12829 killhouse BadGuy2_House 3
+12829 place HTNK
+12829 produce HTNK
+13329 spy SENGINEER 92 87
+13329 killhouse BadGuy1_House 3
+13329 killhouse BadGuy2_House 3
+13329 place HTNK
+13329 produce HTNK
+13830 killhouse BadGuy1_House 3
+13830 killhouse BadGuy2_House 3
+13830 place HTNK
+13830 produce HTNK
+13830 strikeobj GAPILL 71 86 1 all
+13860 waitgone GAPILL 71 86 1 700
+13861 killhouse BadGuy1_House 3
+13861 killhouse BadGuy2_House 3
+13861 place HTNK
+13861 produce HTNK
+13861 strikeobj GAPILL 71 86 1 all
+13891 waitgone GAPILL 71 86 1 700
+13892 killhouse BadGuy1_House 3
+13892 killhouse BadGuy2_House 3
+13892 place HTNK
+13892 produce HTNK
+13892 strikeobj GAPILL 71 84 1 all
+13922 waitgone GAPILL 71 84 1 700
+13923 killhouse BadGuy1_House 3
+13923 killhouse BadGuy2_House 3
+13923 place HTNK
+13923 produce HTNK
+13923 strikeobj GAPILL 71 84 1 all
+13953 waitgone GAPILL 71 84 1 700
+13954 killhouse BadGuy1_House 3
+13954 killhouse BadGuy2_House 3
+13954 place HTNK
+13954 produce HTNK
+13954 strikeobj NASAM 68 83 1 all
+13984 waitgone NASAM 68 83 1 700
+13985 killhouse BadGuy1_House 3
+13985 killhouse BadGuy2_House 3
+13985 place HTNK
+13985 produce HTNK
+13985 strikeobj NASAM 68 83 1 all
+14015 waitgone NASAM 68 83 1 700
+14016 killhouse BadGuy1_House 3
+14016 killhouse BadGuy2_House 3
+14016 place HTNK
+14016 produce HTNK
+14016 strikeobj GAPILE 67 88 1 all
+14046 waitgone GAPILE 67 88 1 700
+14047 killhouse BadGuy1_House 3
+14047 killhouse BadGuy2_House 3
+14047 place HTNK
+14047 produce HTNK
+14047 strikeobj GAPILE 67 88 1 all
+14077 waitgone GAPILE 67 88 1 700
+14078 killhouse BadGuy1_House 3
+14078 killhouse BadGuy2_House 3
+14078 place HTNK
+14078 produce HTNK
+14078 strikeobj GAPOWR 68 92 1 all
+14108 waitgone GAPOWR 68 92 1 700
+14109 killhouse BadGuy1_House 3
+14109 killhouse BadGuy2_House 3
+14109 place HTNK
+14109 produce HTNK
+14109 strikeobj GAPOWR 68 92 1 all
+14139 waitgone GAPOWR 68 92 1 700
+14140 killhouse BadGuy1_House 3
+14140 killhouse BadGuy2_House 3
+14140 place HTNK
+14140 produce HTNK
+14140 strikeobj GACNST 62 89 1 all
+14170 waitgone GACNST 62 89 1 700
+14171 killhouse BadGuy1_House 3
+14171 killhouse BadGuy2_House 3
+14171 place HTNK
+14171 produce HTNK
+14171 strikeobj GACNST 62 89 1 all
+14201 waitgone GACNST 62 89 1 700
+14202 killhouse BadGuy1_House 3
+14202 killhouse BadGuy2_House 3
+14202 place HTNK
+14202 produce HTNK
+14202 strikeobj GAPOWR 57 87 1 all
+14232 waitgone GAPOWR 57 87 1 700
+14233 killhouse BadGuy1_House 3
+14233 killhouse BadGuy2_House 3
+14233 place HTNK
+14233 produce HTNK
+14233 strikeobj GAPOWR 57 87 1 all
+14263 waitgone GAPOWR 57 87 1 700
+14264 killhouse BadGuy1_House 3
+14264 killhouse BadGuy2_House 3
+14264 place HTNK
+14264 produce HTNK
+14264 strikeobj GAREFN 57 91 1 all
+14294 waitgone GAREFN 57 91 1 700
+14295 killhouse BadGuy1_House 3
+14295 killhouse BadGuy2_House 3
+14295 place HTNK
+14295 produce HTNK
+14295 strikeobj GAREFN 57 91 1 all
+14325 waitgone GAREFN 57 91 1 700
+14326 killhouse BadGuy1_House 3
+14326 killhouse BadGuy2_House 3
+14326 place HTNK
+14326 produce HTNK
+14326 strikeobj NASAM 62 83 1 all
+14356 waitgone NASAM 62 83 1 700
+14357 killhouse BadGuy1_House 3
+14357 killhouse BadGuy2_House 3
+14357 place HTNK
+14357 produce HTNK
+14357 strikeobj NASAM 62 83 1 all
+14387 waitgone NASAM 62 83 1 700
+14388 killhouse BadGuy1_House 3
+14388 killhouse BadGuy2_House 3
+14388 place HTNK
+14388 produce HTNK
+14388 strikeobj GAPOWR 56 77 1 all
+14418 waitgone GAPOWR 56 77 1 700
+14419 killhouse BadGuy1_House 3
+14419 killhouse BadGuy2_House 3
+14419 place HTNK
+14419 produce HTNK
+14419 strikeobj GAPOWR 56 77 1 all
+14449 waitgone GAPOWR 56 77 1 700
+14450 killhouse BadGuy1_House 3
+14450 killhouse BadGuy2_House 3
+14450 place HTNK
+14450 produce HTNK
+14450 strikeobj GAPILL 59 53 1 all
+14480 waitgone GAPILL 59 53 1 700
+14481 killhouse BadGuy1_House 3
+14481 killhouse BadGuy2_House 3
+14481 place HTNK
+14481 produce HTNK
+14481 strikeobj GAPILL 59 53 1 all
+14511 waitgone GAPILL 59 53 1 700
+14512 killhouse BadGuy1_House 3
+14512 killhouse BadGuy2_House 3
+14512 place HTNK
+14512 produce HTNK
+14512 strikeobj GAPILL 61 53 1 all
+14542 waitgone GAPILL 61 53 1 700
+14543 killhouse BadGuy1_House 3
+14543 killhouse BadGuy2_House 3
+14543 place HTNK
+14543 produce HTNK
+14543 strikeobj GAPILL 61 53 1 all
+14573 waitgone GAPILL 61 53 1 700
+14574 killhouse BadGuy1_House 3
+14574 killhouse BadGuy2_House 3
+14574 place HTNK
+14574 produce HTNK
+14574 strikeobj GAPILE 67 51 1 all
+14604 waitgone GAPILE 67 51 1 700
+14605 killhouse BadGuy1_House 3
+14605 killhouse BadGuy2_House 3
+14605 place HTNK
+14605 produce HTNK
+14605 strikeobj GAPILE 67 51 1 all
+14635 waitgone GAPILE 67 51 1 700
+14636 killhouse BadGuy1_House 3
+14636 killhouse BadGuy2_House 3
+14636 place HTNK
+14636 produce HTNK
+14636 strikeobj NASAM 66 45 1 all
+14666 waitgone NASAM 66 45 1 700
+14667 killhouse BadGuy1_House 3
+14667 killhouse BadGuy2_House 3
+14667 place HTNK
+14667 produce HTNK
+14667 strikeobj NASAM 66 45 1 all
+14697 waitgone NASAM 66 45 1 700
+14698 killhouse BadGuy1_House 3
+14698 killhouse BadGuy2_House 3
+14698 place HTNK
+14698 produce HTNK
+14698 strikeobj GAPILL 61 46 1 all
+14728 waitgone GAPILL 61 46 1 700
+14729 killhouse BadGuy1_House 3
+14729 killhouse BadGuy2_House 3
+14729 place HTNK
+14729 produce HTNK
+14729 strikeobj GAPILL 61 46 1 all
+14759 waitgone GAPILL 61 46 1 700
+14760 killhouse BadGuy1_House 3
+14760 killhouse BadGuy2_House 3
+14760 place HTNK
+14760 produce HTNK
+14760 strikeobj GAPILL 59 46 1 all
+14790 waitgone GAPILL 59 46 1 700
+14791 killhouse BadGuy1_House 3
+14791 killhouse BadGuy2_House 3
+14791 place HTNK
+14791 produce HTNK
+14791 strikeobj GAPILL 59 46 1 all
+14821 waitgone GAPILL 59 46 1 700
+14822 killhouse BadGuy1_House 3
+14822 killhouse BadGuy2_House 3
+14822 place HTNK
+14822 produce HTNK
+14822 strikeobj NASAM 54 45 1 all
+14852 waitgone NASAM 54 45 1 700
+14853 killhouse BadGuy1_House 3
+14853 killhouse BadGuy2_House 3
+14853 place HTNK
+14853 produce HTNK
+14853 strikeobj NASAM 54 45 1 all
+14883 waitgone NASAM 54 45 1 700
+14884 killhouse BadGuy1_House 3
+14884 killhouse BadGuy2_House 3
+14884 place HTNK
+14884 produce HTNK
+14884 strikeobj GAPILE 51 51 1 all
+14914 waitgone GAPILE 51 51 1 700
+14915 killhouse BadGuy1_House 3
+14915 killhouse BadGuy2_House 3
+14915 place HTNK
+14915 produce HTNK
+14915 strikeobj GAPILE 51 51 1 all
+14945 waitgone GAPILE 51 51 1 700
+14946 killhouse BadGuy1_House 3
+14946 killhouse BadGuy2_House 3
+14946 place HTNK
+14946 produce HTNK
+14946 strikeobj NASAM 54 34 1 all
+14976 waitgone NASAM 54 34 1 700
+14977 killhouse BadGuy1_House 3
+14977 killhouse BadGuy2_House 3
+14977 place HTNK
+14977 produce HTNK
+14977 strikeobj NASAM 54 34 1 all
+15007 waitgone NASAM 54 34 1 700
+15008 killhouse BadGuy1_House 3
+15008 killhouse BadGuy2_House 3
+15008 place HTNK
+15008 produce HTNK
+15008 strikeobj NASAM 66 34 1 all
+15038 waitgone NASAM 66 34 1 700
+15039 killhouse BadGuy1_House 3
+15039 killhouse BadGuy2_House 3
+15039 place HTNK
+15039 produce HTNK
+15039 strikeobj NASAM 66 34 1 all
+15069 waitgone NASAM 66 34 1 700
+15070 killhouse BadGuy1_House 3
+15070 killhouse BadGuy2_House 3
+15070 place HTNK
+15070 produce HTNK
+15070 strikeobj GAPOWR 94 81 1 all
+15100 waitgone GAPOWR 94 81 1 700
+15101 killhouse BadGuy1_House 3
+15101 killhouse BadGuy2_House 3
+15101 place HTNK
+15101 produce HTNK
+15101 strikeobj GAPOWR 94 81 1 all
+15131 waitgone GAPOWR 94 81 1 700
+15132 killhouse BadGuy1_House 3
+15132 killhouse BadGuy2_House 3
+15132 place HTNK
+15132 produce HTNK
+15132 strikeobj GAPILE 98 82 1 all
+15162 waitgone GAPILE 98 82 1 700
+15163 killhouse BadGuy1_House 3
+15163 killhouse BadGuy2_House 3
+15163 place HTNK
+15163 produce HTNK
+15163 strikeobj GAPILE 98 82 1 all
+15193 waitgone GAPILE 98 82 1 700
+15194 killhouse BadGuy1_House 3
+15194 killhouse BadGuy2_House 3
+15194 place HTNK
+15194 produce HTNK
+15194 strikeobj GAPOWR 103 82 1 all
+15224 waitgone GAPOWR 103 82 1 700
+15225 killhouse BadGuy1_House 3
+15225 killhouse BadGuy2_House 3
+15225 place HTNK
+15225 produce HTNK
+15225 strikeobj GAPOWR 103 82 1 all
+15255 waitgone GAPOWR 103 82 1 700
+15256 killhouse BadGuy1_House 3
+15256 killhouse BadGuy2_House 3
+15256 place HTNK
+15256 produce HTNK
+15256 strikeobj GAPOWR 103 87 1 all
+15286 waitgone GAPOWR 103 87 1 700
+15287 killhouse BadGuy1_House 3
+15287 killhouse BadGuy2_House 3
+15287 place HTNK
+15287 produce HTNK
+15287 strikeobj GAPOWR 103 87 1 all
+15317 waitgone GAPOWR 103 87 1 700
+15318 killhouse BadGuy1_House 3
+15318 killhouse BadGuy2_House 3
+15318 place HTNK
+15318 produce HTNK
+15318 strikeobj NASAM 104 92 1 all
+15348 waitgone NASAM 104 92 1 700
+15349 killhouse BadGuy1_House 3
+15349 killhouse BadGuy2_House 3
+15349 place HTNK
+15349 produce HTNK
+15349 strikeobj NASAM 104 92 1 all
+15379 waitgone NASAM 104 92 1 700
+15380 killhouse BadGuy1_House 3
+15380 killhouse BadGuy2_House 3
+15380 place HTNK
+15380 produce HTNK
+15380 strikeobj NASAM 94 92 1 all
+15410 waitgone NASAM 94 92 1 700
+15411 killhouse BadGuy1_House 3
+15411 killhouse BadGuy2_House 3
+15411 place HTNK
+15411 produce HTNK
+15411 strikeobj NASAM 94 92 1 all
+15441 waitgone NASAM 94 92 1 700
+15442 killhouse BadGuy1_House 3
+15442 killhouse BadGuy2_House 3
+15442 place HTNK
+15442 produce HTNK
+15442 strikeobj GAPOWR 94 89 1 all
+15472 waitgone GAPOWR 94 89 1 700
+15473 killhouse BadGuy1_House 3
+15473 killhouse BadGuy2_House 3
+15473 place HTNK
+15473 produce HTNK
+15473 strikeobj GAPOWR 94 89 1 all
+15503 waitgone GAPOWR 94 89 1 700
+15505 killhouse BadGuy1_House 3
+15505 killhouse BadGuy2_House 3
+15505 place HTNK
+15505 produce HTNK
+15505 strikeobj CAWA2A 60 36 4 all HTNK
+15506 waitgone CAWA2A 60 36 4 1500
+15507 killhouse BadGuy1_House 3
+15507 killhouse BadGuy2_House 3
+15507 place HTNK
+15507 produce HTNK
+15507 strikeobj CAWA2B 60 40 4 all HTNK
+15508 waitgone CAWA2B 60 40 4 1500
+15509 killhouse BadGuy1_House 3
+15509 killhouse BadGuy2_House 3
+15509 place HTNK
+15509 produce HTNK
+15509 strikeobj CAWA2D 56 36 4 all HTNK
+15510 waitgone CAWA2D 56 36 4 1500
+15511 killhouse BadGuy1_House 3
+15511 killhouse BadGuy2_House 3
+15511 place HTNK
+15511 produce HTNK
+15511 strikeobj CAWA2C 56 40 4 all HTNK
+15512 waitgone CAWA2C 56 40 4 1500
+15513 killhouse BadGuy1_House 3
+15513 killhouse BadGuy2_House 3
+15513 place HTNK
+15513 produce HTNK
+15513 strikeobj CAWA2A 60 36 4 all HTNK
+15514 waitgone CAWA2A 60 36 4 1500
+15515 killhouse BadGuy1_House 3
+15515 killhouse BadGuy2_House 3
+15515 place HTNK
+15515 produce HTNK
+15515 strikeobj CAWA2B 60 40 4 all HTNK
+15516 waitgone CAWA2B 60 40 4 1500
+15517 killhouse BadGuy1_House 3
+15517 killhouse BadGuy2_House 3
+15517 place HTNK
+15517 produce HTNK
+15517 strikeobj CAWA2D 56 36 4 all HTNK
+15518 waitgone CAWA2D 56 36 4 1500
+15519 killhouse BadGuy1_House 3
+15519 killhouse BadGuy2_House 3
+15519 place HTNK
+15519 produce HTNK
+15519 strikeobj CAWA2C 56 40 4 all HTNK
+15520 waitgone CAWA2C 56 40 4 1500
+15521 killhouse BadGuy1_House 3
+15521 killhouse BadGuy2_House 3
+15521 place HTNK
+15521 produce HTNK
+15521 strikeobj CAWA2A 60 36 4 all HTNK
+15522 waitgone CAWA2A 60 36 4 1500
+15523 killhouse BadGuy1_House 3
+15523 killhouse BadGuy2_House 3
+15523 place HTNK
+15523 produce HTNK
+15523 strikeobj CAWA2B 60 40 4 all HTNK
+15524 waitgone CAWA2B 60 40 4 1500
+15525 killhouse BadGuy1_House 3
+15525 killhouse BadGuy2_House 3
+15525 place HTNK
+15525 produce HTNK
+15525 strikeobj CAWA2D 56 36 4 all HTNK
+15526 waitgone CAWA2D 56 36 4 1500
+15527 killhouse BadGuy1_House 3
+15527 killhouse BadGuy2_House 3
+15527 place HTNK
+15527 produce HTNK
+15527 strikeobj CAWA2C 56 40 4 all HTNK
+15528 waitgone CAWA2C 56 40 4 1500
+15529 killhouse BadGuy1_House 3
+15529 killhouse BadGuy2_House 3
+15529 place HTNK
+15529 produce HTNK
+15529 strikeobj CAWA2A 60 36 4 all HTNK
+15530 waitgone CAWA2A 60 36 4 1500
+15531 killhouse BadGuy1_House 3
+15531 killhouse BadGuy2_House 3
+15531 place HTNK
+15531 produce HTNK
+15531 strikeobj CAWA2B 60 40 4 all HTNK
+15532 waitgone CAWA2B 60 40 4 1500
+15533 killhouse BadGuy1_House 3
+15533 killhouse BadGuy2_House 3
+15533 place HTNK
+15533 produce HTNK
+15533 strikeobj CAWA2D 56 36 4 all HTNK
+15534 waitgone CAWA2D 56 36 4 1500
+15535 killhouse BadGuy1_House 3
+15535 killhouse BadGuy2_House 3
+15535 place HTNK
+15535 produce HTNK
+15535 strikeobj CAWA2C 56 40 4 all HTNK
+15536 waitgone CAWA2C 56 40 4 1500
+15537 killhouse BadGuy1_House 3
+15537 killhouse BadGuy2_House 3
+15537 place HTNK
+15537 produce HTNK
+15537 strikeobj CAWA2A 60 36 4 all HTNK
+15538 waitgone CAWA2A 60 36 4 1500
+15539 killhouse BadGuy1_House 3
+15539 killhouse BadGuy2_House 3
+15539 place HTNK
+15539 produce HTNK
+15539 strikeobj CAWA2B 60 40 4 all HTNK
+15540 waitgone CAWA2B 60 40 4 1500
+15541 killhouse BadGuy1_House 3
+15541 killhouse BadGuy2_House 3
+15541 place HTNK
+15541 produce HTNK
+15541 strikeobj CAWA2D 56 36 4 all HTNK
+15542 waitgone CAWA2D 56 36 4 1500
+15543 killhouse BadGuy1_House 3
+15543 killhouse BadGuy2_House 3
+15543 place HTNK
+15543 produce HTNK
+15543 strikeobj CAWA2C 56 40 4 all HTNK
+15544 waitgone CAWA2C 56 40 4 1500
+15545 killhouse BadGuy1_House 3
+15545 killhouse BadGuy2_House 3
+15545 place HTNK
+15545 produce HTNK
+15545 strikeobj CAWA2A 60 36 4 all HTNK
+15546 waitgone CAWA2A 60 36 4 1500
+15547 killhouse BadGuy1_House 3
+15547 killhouse BadGuy2_House 3
+15547 place HTNK
+15547 produce HTNK
+15547 strikeobj CAWA2B 60 40 4 all HTNK
+15548 waitgone CAWA2B 60 40 4 1500
+15549 killhouse BadGuy1_House 3
+15549 killhouse BadGuy2_House 3
+15549 place HTNK
+15549 produce HTNK
+15549 strikeobj CAWA2D 56 36 4 all HTNK
+15550 waitgone CAWA2D 56 36 4 1500
+15551 killhouse BadGuy1_House 3
+15551 killhouse BadGuy2_House 3
+15551 place HTNK
+15551 produce HTNK
+15551 strikeobj CAWA2C 56 40 4 all HTNK
+15552 waitgone CAWA2C 56 40 4 1500
+15553 killhouse BadGuy1_House 3
+15553 killhouse BadGuy2_House 3
+15553 place HTNK
+15553 produce HTNK
+15553 strikeobj CAWA2A 60 36 4 all HTNK
+15554 waitgone CAWA2A 60 36 4 1500
+15555 killhouse BadGuy1_House 3
+15555 killhouse BadGuy2_House 3
+15555 place HTNK
+15555 produce HTNK
+15555 strikeobj CAWA2B 60 40 4 all HTNK
+15556 waitgone CAWA2B 60 40 4 1500
+15557 killhouse BadGuy1_House 3
+15557 killhouse BadGuy2_House 3
+15557 place HTNK
+15557 produce HTNK
+15557 strikeobj CAWA2D 56 36 4 all HTNK
+15558 waitgone CAWA2D 56 36 4 1500
+15559 killhouse BadGuy1_House 3
+15559 killhouse BadGuy2_House 3
+15559 place HTNK
+15559 produce HTNK
+15559 strikeobj CAWA2C 56 40 4 all HTNK
+15560 waitgone CAWA2C 56 40 4 1500
+15561 killhouse BadGuy1_House 3
+15561 killhouse BadGuy2_House 3
+15561 place HTNK
+15561 produce HTNK
+15561 strikeobj CAWA2A 60 36 4 all HTNK
+15562 waitgone CAWA2A 60 36 4 1500
+15563 killhouse BadGuy1_House 3
+15563 killhouse BadGuy2_House 3
+15563 place HTNK
+15563 produce HTNK
+15563 strikeobj CAWA2B 60 40 4 all HTNK
+15564 waitgone CAWA2B 60 40 4 1500
+15565 killhouse BadGuy1_House 3
+15565 killhouse BadGuy2_House 3
+15565 place HTNK
+15565 produce HTNK
+15565 strikeobj CAWA2D 56 36 4 all HTNK
+15566 waitgone CAWA2D 56 36 4 1500
+15567 killhouse BadGuy1_House 3
+15567 killhouse BadGuy2_House 3
+15567 place HTNK
+15567 produce HTNK
+15567 strikeobj CAWA2C 56 40 4 all HTNK
+15568 waitgone CAWA2C 56 40 4 1500
+15870 quit
