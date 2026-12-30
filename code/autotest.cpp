@@ -10796,6 +10796,15 @@ static void Computerai_Step(StepType const & step)
 }
 
 
+// housenames: writes the name each house shows to the players.
+static void Housenames_Step(StepType const &)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		DebugString("AUTOTEST   house %d %s is named %s\n", index, Houses[index]->Class->Name(), (char const *)Houses[index]->IniName);
+	}
+}
+
+
 // aistyle <house> <style>: the style of an advanced computer player: Balanced, Rusher, Defender or Raider. Every copy of a network match has to
 // set the same one in the same frame.
 static void Aistyle_Step(StepType const & step)
@@ -13456,6 +13465,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
+		{"housenames", Housenames_Step},
 		{"aiknows", Aiknows_Step},
 		{"aistyle", Aistyle_Step},
 		{"aidefense", Aidefense_Step},
