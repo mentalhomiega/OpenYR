@@ -3191,6 +3191,13 @@ bool FootClass::Advance_Planned_Order(void)
 		return(false);
 	}
 
+	// The teleport locomotor refuses a move until its hold after a jump has ended, so the order waits for that end
+	// (TechnoClass::EnterIdleMode, 0x709A40, tests IsNotWarpingIn, and 0x719BF0 calls it as the hold ends).
+	if (Is_Chrono_Warping()) {
+		IsPlanAdvanceDeferred = true;
+		return(false);
+	}
+
 	// A unit that must rearm first keeps its plan; its idle mission sends it to a dock.
 	if (Plan_Waits_For_Rearm()) {
 		return(false);
@@ -3201,6 +3208,9 @@ bool FootClass::Advance_Planned_Order(void)
 		IsPlanAdvanceDeferred = true;
 		return(false);
 	}
+
+	// The order that starts here is the one a deferred advance was waiting to start.
+	IsPlanAdvanceDeferred = false;
 
 	while (PlannedOrders.Count() > 0) {
 		PlannedOrderClass const order = PlannedOrders[0];
@@ -4783,7 +4793,7 @@ void FootClass::AI(void)
 
 	BASECLASS::AI();
 
-	if (IsPlanAdvanceDeferred) {
+	if (IsPlanAdvanceDeferred && !Is_Chrono_Warping()) {
 		IsPlanAdvanceDeferred = false;
 		if (IsActive && !IsInLimbo) {
 			Advance_Planned_Order();
