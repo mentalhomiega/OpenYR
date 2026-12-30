@@ -180,6 +180,14 @@ namespace NetTiming
 	}
 
 
+	/// <summary>Checks whether a packet that waits for its first retry is due for another early copy.</summary>
+	bool Early_Repeat_Is_Due(RetransmitState const & state, Milliseconds now, unsigned int early_repeats)
+	{
+		return(state.TransmissionCount == 1 && early_repeats < EARLY_REPEATS
+			&& Milliseconds_Have_Elapsed(state.FirstSend, now, (early_repeats + 1) * EARLY_REPEAT_INTERVAL));
+	}
+
+
 	/// <summary>Chooses the next action for one queued packet; a timed-out packet still retries at its capped backoff.</summary>
 	RetryDecision Evaluate_Retry(RetransmitState const & state, Milliseconds now, Milliseconds current_rto, Milliseconds connection_timeout,
 		bool timeout_enabled, bool adaptive)
@@ -191,7 +199,8 @@ namespace NetTiming
 		RetryDecision decision;
 		decision.TimedOut = timeout_enabled && Milliseconds_Have_Elapsed(state.FirstSend, now, connection_timeout);
 		decision.Send = adaptive
-			? Retransmit_Is_Due(state.LastSend, now, state.CapturedRto, state.TransmissionCount - 1, connection_timeout)
+			? Retransmit_Is_Due(state.LastSend, now, state.CapturedRto, state.TransmissionCount - 1,
+				std::min(connection_timeout, std::max(state.CapturedRto, MAXIMUM_BACKOFF_DELAY)))
 			: Milliseconds_Have_Elapsed(state.LastSend, now, current_rto);
 		return(decision);
 	}
