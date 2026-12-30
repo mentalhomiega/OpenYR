@@ -12,7 +12,6 @@
 #include "scoreemblem.h"
 
 #include <algorithm>
-#include <cmath>
 
 
 namespace {
@@ -162,7 +161,9 @@ EmblemOutline Trace_Emblem(EmblemFrame const & unlit, char side_letter)
 			for (int sample = 0; sample < SAMPLES * SAMPLES; sample++) {
 				float const sx = x + (sample % SAMPLES + 0.5f) / SAMPLES;
 				float const sy = y + rise + (sample / SAMPLES + 0.5f) / SAMPLES;
-				if (std::hypot(sx - RING_CENTRE.X, sy - RING_CENTRE.Y) <= RING_RADIUS || Is_Inside(barrel, sx, sy)
+				float const across = sx - RING_CENTRE.X;
+				float const down = sy - RING_CENTRE.Y;
+				if (across * across + down * down <= RING_RADIUS * RING_RADIUS || Is_Inside(barrel, sx, sy)
 					|| std::any_of(parts.begin(), parts.end(), [sx, sy](Outline const & part) { return(Is_Inside(part, sx, sy)); })) {
 					solid++;
 				} else if (Is_Inside(bulbs, sx, sy)) {
