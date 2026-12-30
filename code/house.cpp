@@ -11934,19 +11934,25 @@ void HouseClass::Enable_Available_Super_Weapons(void)
 			if (!withheld && (!SuperWeapon[s]->Is_Present() || SuperWeapon[s]->Is_One_Time())) {
 				// SW.AlwaysGranted needs no building.
 				bool granted = SuperWeapon[s]->Class->Keys.AlwaysGranted;
-				for (int j = Buildings.Count() - 1; j >= 0 && !granted; j--) {
+				bool switched_on = granted || !Are_Ares_Rules();
+				for (int j = Buildings.Count() - 1; j >= 0 && (!granted || !switched_on); j--) {
 					BuildingClass * b = Buildings[j];
 					if (!b->IsActive || b->House != this || b->IsInLimbo) {
 						continue;
 					}
-					for (int k = 0; k < BUILDING_UPGRADE_MAX && !granted; k++) {
+					bool grants = b->Grants_Super_Weapon(s);
+					for (int k = 0; k < BUILDING_UPGRADE_MAX && !grants; k++) {
 						BuildingTypeClass const * upgrade = b->Upgrades[k];
-						granted = upgrade != NULL && upgrade->Grants_Super_Weapon(s);
+						grants = upgrade != NULL && upgrade->Grants_Super_Weapon(s);
 					}
-					granted = granted || b->Grants_Super_Weapon(s);
+					granted = granted || grants;
+					switched_on = switched_on || (grants && b->IsOn);
 				}
 				if (granted) {
-					SuperWeapon[s]->Enable(false, this == PlayerPtr, Power_Fraction() < 1.0);
+					// gamemd holds the weapon only for low power here, and for a switched-off building at the next check of the
+					// house's buildings. Mental Omega's maps count on the weapon to wait from the start until a trigger turns
+					// its building on.
+					SuperWeapon[s]->Enable(false, this == PlayerPtr, Power_Fraction() < 1.0 || !switched_on);
 					if (this == PlayerPtr && SuperWeaponTypes[s]->Keys.ShowCameo) {
 						Add_Super_Cameo(s);
 					}
