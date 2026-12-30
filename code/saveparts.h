@@ -9,17 +9,15 @@
 
 #pragma once
 
+#include "helperthreads.h"
 #include "pointerids.h"
 
 #include <atomic>
-#include <cfenv>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <functional>
 #include <new>
-#include <system_error>
-#include <thread>
 #include <utility>
 #include <vector>
 
@@ -91,9 +89,8 @@ class SavePartsClass
 			Parts.resize(Collectors.size());
 			std::atomic<std::size_t> next = 0;
 			std::atomic<bool> whole = true;
-			int const rounding = std::fegetround();
 
-			auto work = [&]() {
+			HelperThreadsClass::Shared().Run(helpers, [&]() {
 				try {
 					PointerIDTable table;
 					for (std::size_t index = next++; index < Parts.size() && whole; index = next++) {
@@ -105,23 +102,7 @@ class SavePartsClass
 				} catch (std::bad_alloc const &) {
 					whole = false;
 				}
-			};
-
-			std::vector<std::thread> threads;
-			try {
-				for (int index = 0; index < helpers; index++) {
-					threads.emplace_back([&]() {
-						std::fesetround(rounding);
-						work();
-					});
-				}
-			} catch (std::system_error const &) {
-				// The threads there are take the parts of those that could not start.
-			}
-			work();
-			for (std::thread & thread : threads) {
-				thread.join();
-			}
+			});
 			Collectors.clear();
 			return(whole);
 		}

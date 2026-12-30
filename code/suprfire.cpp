@@ -526,9 +526,7 @@ void SuperClass::Begin_Launch(Cell const & cell, bool player)
 		shot.SkyDrop = IsOneTime && IsPresent;
 		Pending.push_back(shot);
 		Play_Target_Effects(cell);
-		if (player) {
-			Map.IsTargettingMode = SUPER_NONE;
-		}
+		End_Targetting(player);
 		House->IsRecalcNeeded = true;
 		return;
 	}

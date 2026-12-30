@@ -1,0 +1,19 @@
+; A weapon that fires by itself (SW.AutoFire) leaves the player's aim alone. The mod in autofire-keeps-aim/ gives the power plant
+; AFEdge, which fires about every 91 frames. The player charges the Iron Curtain and presses its cameo.
+; Expected: "targeting 1" in every "modes" line up to the click, with "SUPER AFEdge fired" lines in between; the click fires the
+; Iron Curtain, and "targeting 0" follows. Before the fix the first AFEdge shot after the press ended the aim.
+; Run: scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/autofire-keeps-aim.txt -Mods src-agent150/tests/autotest/autofire-keeps-aim -Seconds 120 -Uncapped -Filter "AUTOTEST modes|SUPER|Exception"
+30 command CenterBase
+35 reveal
+40 view 58 40
+400 own GAPOWR 56 40
+420 own NAIRON 60 40
+440 grant IronCurtainSpecial
+500 cameopress IronCurtainSpecial left
+501 modes
+600 modes
+700 modes
+800 modes
+810 windowcell click 58 44
+830 modes
+840 quit
