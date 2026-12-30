@@ -1,0 +1,20 @@
+; The classic interface at 1280x720 in a 1600x1000 window, which is no whole multiple of the frame. The map from the graphics card and the interface
+; are put together before they are scaled, so the map and the sidebar keep the look of the pixel art filter.
+; Expected: GPU_FALLBACKS 0, and the shots classicuneven-still and classicuneven-moving show the same map, command strip and sidebar as with
+; GpuRender=no, to within the roundings in docs/GPU_MAP.md, Limits.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/gpu-map-classic-uneven.txt -Map XMP29U2.MAP -AIPlayers 1 -Width 1280 -Height 720 -WindowWidth 1600 -WindowHeight 1000 -Seconds 240 -Settings "[Options]`nInterfaceStyle=Classic`n[Video]`nGpuRender=yes" -Filter "GPU_DRAWS|GPU_FALLBACKS|Exception|: quit"
+10 command CenterBase
+12 reveal
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+30 own MTNK 50 40
+40 view 53 40
+61 select MTNK
+90 windowshot classicuneven-still
+100 panview 37 21
+102 windowshot classicuneven-moving
+110 zoom 0.7
+120 windowshot classicuneven-zoomed
+125 gpudrawcount
+126 gpufallbacks
+130 quit

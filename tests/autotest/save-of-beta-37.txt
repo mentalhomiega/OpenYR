@@ -1,0 +1,11 @@
+; Loads a skirmish that Beta 37.1, 37.2 or 37.3 saved (game state revision 190). It has no Tactician data, flags in place of numbers for the
+; map's variables, and none of the Phobos members that revision 191 added.
+; Manual: needs such a save as BETA37.SAV in the test user's Saved Games folder; any skirmish saved with one of those builds will do.
+; Expected: "loadfile BETA37.SAV: loaded", no FAILED line and no "Save carries" line, then "computerai Classic" twice as the match goes on. The steps at 40
+; and 41 run at once when the save is further on. The last two need a save from before frame 2000.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/save-of-beta-37.txt -Seconds 120 -Uncapped -Filter "AUTOTEST   (loadfile|quit)|AUTOTEST computerai|variables|FAILED|REFUSED|Save carries|Exception"
+30 loadfile BETA37.SAV
+40 computerai
+41 variables
+2000 computerai
+2010 quit

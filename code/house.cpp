@@ -8777,11 +8777,13 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DamageTime);
 	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
-	stream.Serialize(TeamDelay);
-	stream.Serialize(RepairBaseNodes);
-	stream.Serialize(ForcedEnemy);
-	stream.Serialize(EnemyOnlyMode);
-	stream.Serialize(RadarMode);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(TeamDelay);
+		stream.Serialize(RepairBaseNodes);
+		stream.Serialize(ForcedEnemy);
+		stream.Serialize(EnemyOnlyMode);
+		stream.Serialize(RadarMode);
+	}
 	stream.Serialize(TriggerTime);
 	stream.Serialize(SpeakPowerDelay);
 	stream.Serialize(SpeakMoneyDelay);

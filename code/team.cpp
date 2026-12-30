@@ -2466,7 +2466,9 @@ void TeamClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLeaveMap);
 	stream.Serialize(Suspended);
 	stream.Serialize(Succeeded);
-	stream.Serialize(Phobos);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(Phobos);
+	}
 	stream.Serialize(Quantity);
 }
 

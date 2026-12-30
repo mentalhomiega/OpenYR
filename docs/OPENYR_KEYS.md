@@ -566,7 +566,7 @@ Bounty.Value=200
 | [`Interceptor.WeaponOverride`](../manual/content/keys/interceptor.weaponoverride--aircrafttype.md) | The projectile's Interceptable.WeaponOverride | A weapon whose damage and warhead a projectile this interceptor hits takes on. | Phobos |
 | [`Interceptor.WeaponReplaceProjectile`](../manual/content/keys/interceptor.weaponreplaceprojectile--aircrafttype.md) | `no` | With yes, the override weapon's projectile and speed replace the hit projectile's. | Phobos |
 | [`IronCurtain.Modifier`](../manual/content/keys/ironcurtain.modifier.md) | `1` | Multiplies the length of an Iron Curtain put on an object of this type; 0 makes it immune. | Ares |
-| [`IsVehicleTransport`](../manual/content/keys/isvehicletransport.md) | `yes` | Lets units board this transport, not just infantry. | OpenTS |
+| [`IsVehicleTransport`](../manual/content/keys/isvehicletransport.md) | `yes` | Lets vehicles board this transport as well as infantry. | OpenTS |
 | [`KeepAlive`](../manual/content/keys/keepalive.md) | Depends; see the page | Whether owning an object of this type keeps a player in the game. | Ares |
 | [`LowSelectionPriority`](../manual/content/keys/lowselectionpriority--aircrafttype.md) | `no` | With yes, a drag selection leaves this object out when it caught others. | Phobos |
 | [`MaxPips`](../manual/content/keys/maxpips.md) | Depends; see the page | How many pips a selected object's pip row holds. | OpenYR |

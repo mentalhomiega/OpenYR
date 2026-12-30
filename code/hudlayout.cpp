@@ -320,7 +320,7 @@ std::span<HudElementId const> Hud_Panel_Parts(void)
 std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool framework)
 {
 	if (!framework) {
-		return("Turn on the document-drawn HUD to use these settings.");
+		return("Turn on Movable HUD to use these settings.");
 	}
 	if (Hud_Element(id).ClassicOnlySettings && modern) {
 		return("The modern build panel shows the credits as part of its readouts, so these settings do not apply.");
@@ -329,7 +329,7 @@ std::string Hud_Settings_Ignored_Reason(HudElementId id, bool modern, bool frame
 		return("The classic sidebar moves as one element, so these settings do not apply.");
 	}
 	if (Hud_Element(id).Part && !Hud_Separate_Parts_On()) {
-		return("Turn on separate build panel parts to use these settings.");
+		return("Turn on Split build panel to use these settings.");
 	}
 	if (Hud_Kind(id, modern) == HudKind::OLD) {
 		return("The classic interface draws this element itself, so these settings do not apply.");

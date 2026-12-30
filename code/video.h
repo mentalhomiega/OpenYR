@@ -116,6 +116,9 @@ void Video_Set_Map_Layer(Surface const * surface, Rect const & source, Rect cons
 // frame area dest until the next Video_Set_Map_Layer.
 void Video_Set_Gpu_Map_Layer(Rect const & source, Rect const & shown, Rect const & dest);
 
+// Moves the map layer with a frame the screen shake has moved, in frame pixels, from the next present on.
+void Video_Set_Layer_Shake(Point2D const & shake);
+
 // Does the presenter show the frame's pixels as Rgb565_Widen_Replicated widens them? Otherwise it shows them as
 // Rgb565_Widen does. It replicates while no map layer is drawn under the frame and the GPU takes the frame in 565.
 bool Video_Frame_Replicates_Bits(void);

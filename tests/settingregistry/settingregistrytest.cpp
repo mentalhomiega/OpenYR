@@ -516,7 +516,7 @@ void Test_Real_Table(void)
 		"Graphics card", "GPU rendering",
 		"Vehicles and aircraft", "3D vehicles", "Smooth turning", "Smooth movement", "Vehicle sharpness",
 		"Vehicle details", "Steady vehicle placement", "Stacked shadows",
-		"Effects", "Whole effects on buildings",
+		"Effects", "Whole effects",
 		"Diagnostics", "Performance overlay",
 		"Camera", "Extended zoom",
 		"Interface", "Airstrike recharge", "Live pause background", "Original game font", "Backup font",
@@ -536,7 +536,7 @@ void Test_Real_Table(void)
 			folded.push_back(row.Label);
 		}
 	}
-	Check(folded.size() == 12 && folded.front() == "Graphics card" && folded.back() == "Whole effects on buildings", "every row and heading from the GPU drawing group to the effects sits under the Advanced fold, and no other does");
+	Check(folded.size() == 12 && folded.front() == "Graphics card" && folded.back() == "Whole effects", "every row and heading from the GPU drawing group to the effects sits under the Advanced fold, and no other does");
 
 	std::vector<UISettingRow> const interface_rows = UI_Setting_Rows(settings, "interface", [](Setting<OptionsClass> const & setting) { return(setting.Default); });
 	Check(interface_rows.size() == 7 && interface_rows[0].Label == "Experimental" && interface_rows[1].Key == "HudFramework"

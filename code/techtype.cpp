@@ -28,6 +28,7 @@
 #include "cell.h"
 #include "classids.h"
 #include "combat.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "findmake.h"
 #include "phobostarget.h"
@@ -3095,7 +3096,9 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenTransportDamageMultiplier);
 	stream.Serialize(TurretWeapon);
 	stream.Serialize(IsOpenTopped);
-	stream.Serialize(PromoteIncludeSpawns);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(PromoteIncludeSpawns);
+	}
 	stream.Serialize(OpenToppedIgnoreRangefinding);
 	stream.Serialize(OpenToppedUseTransportRangeModifiers);
 	stream.Serialize(OpenToppedCheckTransportDisableWeapons);

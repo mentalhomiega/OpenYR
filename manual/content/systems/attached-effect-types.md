@@ -216,7 +216,7 @@ The multipliers of every working effect on the object multiply together and with
 An effect with [`ReflectDamage=yes`](/keys/reflectdamage/) deals damage the object takes back to the object that dealt it. Each damaging hit from an object is tested once for each working effect with the key, using the damage left after the object's armor and multipliers, also on the hit that destroys it. Healing and hits with no attacking object are not reflected. For each effect the hit:
 
 1. is skipped while the effect's [`ReflectDamage.Delay`](/keys/reflectdamage.delay/) from an earlier reflection runs;
-2. rolls the effect's [`ReflectDamage.Chance`](/keys/reflectdamage.chance/), with the game's synchronised random numbers, when the chance is below 1;
+2. rolls the effect's [`ReflectDamage.Chance`](/keys/reflectdamage.chance/), with the game's synchronized random numbers, when the chance is below 1;
 3. is skipped when the hit's warhead has [`SuppressReflectDamage=yes`](/keys/suppressreflectdamage/), for every effect when neither [`SuppressReflectDamage.Types`](/keys/suppressreflectdamage.types/) nor [`SuppressReflectDamage.Groups`](/keys/suppressreflectdamage.groups/) is set, and otherwise for the effects of the listed types or in the listed groups;
 4. checks [`ReflectDamage.AffectsHouse`](/keys/reflectdamage.affectshouse/), judged from the house the reflected damage comes from toward the attacking house;
 5. deals [`ReflectDamage.Override`](/keys/reflectdamage.override/), or the damage times [`ReflectDamage.Multiplier`](/keys/reflectdamage.multiplier/) with the fraction dropped, with [`ReflectDamage.Warhead`](/keys/reflectdamage.warhead/) or the rules' `C4Warhead`, and starts the delay.
@@ -225,7 +225,7 @@ The damage comes from the object and its owner, or with [`ReflectDamage.UseInvok
 
 ### Revenge weapons
 
-When an object is destroyed by another object that is still in the game, the [`RevengeWeapon`](/keys/revengeweapon/#scope-aircrafttype) of its type and the [`RevengeWeapon`](/keys/revengeweapon/#scope-attacheffecttype) of each of its working effects go off at the destroyer's centre, aimed at it, with each weapon's own `Damage`. They go off after the object's death weapon. A type's weapon belongs to the destroyed object and its owner. An effect's belongs to the object and its owner too, or with [`RevengeWeapon.UseInvokerAsOwner=yes`](/keys/revengeweapon.useinvokerasowner/) to the invoker, or to the invoker's house without a firer when the invoker is gone or `AffectsHouse` refuses its owner.
+When an object is destroyed by another object that is still in the game, the [`RevengeWeapon`](/keys/revengeweapon/#scope-aircrafttype) of its type and the [`RevengeWeapon`](/keys/revengeweapon/#scope-attacheffecttype) of each of its working effects go off at the destroyer's center, aimed at it, with each weapon's own `Damage`. They go off after the object's death weapon. A type's weapon belongs to the destroyed object and its owner. An effect's belongs to the object and its owner too, or with [`RevengeWeapon.UseInvokerAsOwner=yes`](/keys/revengeweapon.useinvokerasowner/) to the invoker, or to the invoker's house without a firer when the invoker is gone or `AffectsHouse` refuses its owner.
 
 Each weapon goes off only when its [`RevengeWeapon.AffectsHouse`](/keys/revengeweapon.affectshouse/#scope-aircrafttype) allows the destroyer's owner, judged from the house the weapon belongs to. A destroying warhead with [`SuppressRevengeWeapons=yes`](/keys/suppressrevengeweapons/) stops every revenge weapon, or only those in [`SuppressRevengeWeapons.Types`](/keys/suppressrevengeweapons.types/) when it lists any.
 
@@ -246,14 +246,14 @@ The tests run where `CanTarget` and `CanTargetHouses` do: when an object picks b
 An `ArmorMultiplier` other than 1 with any of [`ArmorMultiplier.AllowWarheads`](/keys/armormultiplier.allowwarheads/), [`ArmorMultiplier.DisallowWarheads`](/keys/armormultiplier.disallowwarheads/), a [`ArmorMultiplier.Chance`](/keys/armormultiplier.chance/) below 1, an [`ArmorMultiplier.Delay`](/keys/armormultiplier.delay/) or an [`ArmorMultiplier.AffectsHouse`](/keys/armormultiplier.affectshouse/) other than `all`, or any [`ArmorMultiplier.HitAnim`](/keys/armormultiplier.hitanim/), is judged hit by hit. It applies only to a damaging hit that lands, not to the damage estimates objects use to pick targets or to a shield's `ApplyArmorMult`. For each hit it:
 
 1. skips the hit while its delay from an earlier hit runs;
-2. rolls its chance, with the game's synchronised random numbers, when the chance is below 1;
+2. rolls its chance, with the game's synchronized random numbers, when the chance is below 1;
 3. checks `ArmorMultiplier.AffectsHouse`, judged from the attacking house toward the object's owner;
 4. checks the warhead against the two lists;
 5. multiplies the damage divisor, starts its delay and plays one `HitAnim` entry, picked at random, at the object.
 
 ### Animation
 
-[`LaserTrail.Type`](/keys/lasertrail.type/) draws a [laser trail](/systems/laser-trails/) from the object's centre for as long as the object holds the effect, working or not.
+[`LaserTrail.Type`](/keys/lasertrail.type/) draws a [laser trail](/systems/laser-trails/) from the object's center for as long as the object holds the effect, working or not.
 
 [`Animation`](/keys/animation/) loops on the object while the effect works and the object is on the map and not cloaked. With [`Animation.OfflineAction=Hides`](/keys/animation.offlineaction/), the default, it is removed while a `Powered` effect does nothing, and with [`Animation.TemporalAction=Hides`](/keys/animation.temporalaction/) while a temporal weapon warps the object out. Their other values act on the animation while that state lasts: `Paused` stops it, `Temporal` draws it as an object held by a temporal weapon is drawn, `PausedTemporal` does both, and `None` leaves it playing. The animation belongs to the object's owner, or with [`Animation.UseInvokerAsOwner=yes`](/keys/animation.useinvokerasowner/) to the invoker's house.
 
@@ -265,7 +265,7 @@ An `ArmorMultiplier` other than 1 with any of [`ArmorMultiplier.AllowWarheads`](
 
 ### Tint
 
-An active effect with [`Tint.Color`](/keys/tint.color/#scope-attacheffecttype) adds that colour to the object's drawing, and [`Tint.Intensity`](/keys/tint.intensity/#scope-attacheffecttype) adds to its brightness. The local player sees the tint when its relation to the object's owner is in [`Tint.VisibleToHouses`](/keys/tint.visibletohouses/#scope-attacheffecttype). Every active instance of a cumulative type adds its tint, or the type adds it once with [`Tint.Cumulative=no`](/keys/tint.cumulative/). The tints of all the object's effects and its shield combine: the colours bit by bit, the intensities by adding them. The tint changes only the picture.
+An active effect with [`Tint.Color`](/keys/tint.color/#scope-attacheffecttype) adds that color to the object's drawing, and [`Tint.Intensity`](/keys/tint.intensity/#scope-attacheffecttype) adds to its brightness. The local player sees the tint when its relation to the object's owner is in [`Tint.VisibleToHouses`](/keys/tint.visibletohouses/#scope-attacheffecttype). Every active instance of a cumulative type adds its tint, or the type adds it once with [`Tint.Cumulative=no`](/keys/tint.cumulative/). The tints of all the object's effects and its shield combine: the colors bit by bit, the intensities by adding them. The tint changes only the picture.
 
 ## Ending
 
@@ -311,7 +311,7 @@ A weapon's or warhead's `AttachEffect.RemoveTypes` removes the instance of a typ
 
 ### Expire weapons
 
-The `ExpireWeapon` goes off at the object's centre, aimed at the object, with the weapon's damage. It belongs to the object and its owner, or with [`ExpireWeapon.UseInvokerAsOwner=yes`](/keys/expireweapon.useinvokerasowner/) to the invoker, or to the invoker's house once the invoker is gone. With [`ExpireWeapon.CumulativeOnlyOnce=yes`](/keys/expireweapon.cumulativeonlyonce/), a cumulative type fires once on death, on `expire` and `remove` only when no other instance of it is still working, and on `discard` not at all while the discarded instance works.
+The `ExpireWeapon` goes off at the object's center, aimed at the object, with the weapon's damage. It belongs to the object and its owner, or with [`ExpireWeapon.UseInvokerAsOwner=yes`](/keys/expireweapon.useinvokerasowner/) to the invoker, or to the invoker's house once the invoker is gone. With [`ExpireWeapon.CumulativeOnlyOnce=yes`](/keys/expireweapon.cumulativeonlyonce/), a cumulative type fires once on death, on `expire` and `remove` only when no other instance of it is still working, and on `discard` not at all while the discarded instance works.
 
 ## Changing type
 

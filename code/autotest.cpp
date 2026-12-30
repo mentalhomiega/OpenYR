@@ -264,6 +264,7 @@
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
 #include <vector>
 
 
@@ -2176,6 +2177,8 @@ static HouseClass * Named_House(std::string name)
 
 // The trigger and the first object a tagtype step attached its tag to, which trigaction hands to the action.
 static TriggerClass * TaggedTrigger = NULL;
+// The actions that the trigger of the next tagevent step gets, set by a tagactions step.
+static std::string TagActions = "0";
 static TechnoClass * TaggedObject = NULL;
 
 // TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
@@ -2280,8 +2283,8 @@ static void Trigger_Action_Step(StepType const & step)
 // player's when none is named) that waits on the one event, written as a map's [Events] line writes it after the
 // count, such as 81,2,1,GAPOWR. The next trigaction runs with this trigger. Its tag rides on every object of the type, only the one on cell x,y when a cell is
 // given, or with "general" joins the general tags that are polled every frame, or with "cell" rides on the cell x,y
-// itself. The persistence is 0 (volatile, the default), 1 or 2, as a map's [Tags] gives it. The trigger has no actions; the log gets an AUTOTEST sprung line
-// each time it springs.
+// itself. The persistence is 0 (volatile, the default), 1 or 2, as a map's [Tags] gives it. The trigger has the actions of a tagactions step
+// just before it, or none; the log gets an AUTOTEST sprung line each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
 
 static void Tag_Event_Step(StepType const & step)
@@ -2309,7 +2312,7 @@ static void Tag_Event_Step(StepType const & step)
 	CCINIClass ini;
 	ini.Put_String("Triggers", name.c_str(), (std::string(house->Class->Name()) + ",<none>," + name + ",0,1,1,1,0").c_str());
 	ini.Put_String("Events", name.c_str(), ("1," + fields).c_str());
-	ini.Put_String("Actions", name.c_str(), "0");
+	ini.Put_String("Actions", name.c_str(), std::exchange(TagActions, "0").c_str());
 	ini.Put_String("Tags", name.c_str(), (persistence + "," + name + "," + name).c_str());
 
 	TriggerTypeClass * trigtype = TriggerTypeClass::Find_Or_Make(name.c_str());
@@ -2339,6 +2342,13 @@ static void Tag_Event_Step(StepType const & step)
 	}
 	TaggedTrigger = Find_Or_Make(trigtype);
 	DebugString("AUTOTEST   tagevent %s event %s house %s on %s: %d attached\n", name.c_str(), fields.c_str(), house->Class->Name(), target.c_str(), attached);
+}
+
+
+// tagactions <fields>: gives the trigger of the next tagevent step these actions, written as a map's [Actions] line has them.
+static void Tag_Actions_Step(StepType const & step)
+{
+	TagActions = step.Argument;
 }
 
 
@@ -11951,7 +11961,7 @@ static void Defencerange_Step(StepType const & step)
 }
 
 
-// sidebarcounters <0|1>: turns the Power and harvester counters option off or on, as the options screen does.
+// sidebarcounters <0|1>: turns the Sidebar counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
 	Options.ShowSidebarCounters = step.Argument_Int() != 0;
@@ -13076,6 +13086,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"triggerlog", [](StepType const & step) {TriggerLog = step.Argument_Int() != 0;}},
 		{"triggercoverage", Trigger_Coverage_Step},
 		{"trigaction", Trigger_Action_Step},
+		{"tagactions", Tag_Actions_Step},
 		{"tagevent", Tag_Event_Step},
 		{"tagtype", Tag_Type_Step},
 		{"trigactionline", Trigger_Action_Line_Step},

@@ -53,4 +53,4 @@ The row of another person has a button when the game allows alliances and [`Ally
 - Withdraw takes an offer back.
 - Break ends the alliance for both players.
 
-The button does the same as the alliance key does with one of that player's objects selected. It is grey while a change is on its way to the other machines, and when an alliance would leave the player no enemy. A defeated player, an observer and a computer player's row have no button.
+The button does the same as the alliance key does with one of that player's objects selected. It is gray while a change is on its way to the other machines, and when an alliance would leave the player no enemy. A defeated player, an observer and a computer player's row have no button.
