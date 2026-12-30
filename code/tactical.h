@@ -35,6 +35,7 @@ class RGBClass;
 class ShadowControlClass;
 class ShapeSet;
 class Surface;
+struct TerrainRenderItem;
 
 /*
  * Identifies which rendering pass Tactical::Render() should perform. A frame is composed from a
@@ -254,9 +255,15 @@ class Tactical : public AbstractClass
 		void Render_Overlays(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Fogged_Objects(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		void Render_Shroud(Rect const & xpanrect, Rect const & ypanrect, Rect const & cliprect, bool fullredraw);
-		void Render_Buildings(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
-		void Render_Terrain(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
 		std::vector<Rect> Redraw_Areas(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw);
+
+		// A structure or terrain object of the tile layer, and where its picture lies on the surface.
+		struct LayerObject {
+			ObjectClass * Object;
+			TerrainRenderItem const * Item;		// what a terrain object is drawn from; NULL for a structure
+			Rect Picture;
+		};
+		void Ground_Objects_In(std::vector<Rect> const & areas, std::vector<LayerObject> & terrain, std::vector<LayerObject> & buildings) const;
 		void Render_Outside_Map(Surface & surface);
 		void Render(Surface & surface, bool fullredraw, int drawpass);
 		void Render_Foreground(Surface & composite);
@@ -275,9 +282,9 @@ class Tactical : public AbstractClass
 		void Draw_Tile_Shadows(int, Rect const & area);
 
 		void Draw_Objects(bool forced);
-		void Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & terrain);
+		void Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<LayerObject> const & terrain);
 		void Draw_Fogged_Objects(Rect const & area);
-		void Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & buildings);
+		void Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<LayerObject> const & buildings);
 
 		/*
 		 * Placement previews.

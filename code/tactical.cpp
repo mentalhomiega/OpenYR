@@ -1090,67 +1090,39 @@ std::vector<Rect> Tactical::Redraw_Areas(Rect const & xpanrect, Rect const & ypa
 }
 
 
-// The ground-layer objects of one kind whose picture overlaps the bounds of areas, in layer order, so that the draw
-// of each area tests these and not the whole layer.
-static std::vector<ObjectClass *> Ground_Objects_In(std::vector<Rect> const & areas, RTTIType rtti, Point2D offset)
+/// <summary>
+/// Collects the structures and terrain objects of the tile layer that this background pass may draw, with the place of
+/// their pictures, so that the draw of each area tests these and not the whole ground layer.
+/// </summary>
+/// <param name="areas">The areas the pass redraws, by Redraw_Areas.</param>
+/// <param name="terrain">Receives the terrain objects over the bounds of the areas, in layer order.</param>
+/// <param name="buildings">Receives the structures over the bounds of the areas, in layer order.</param>
+void Tactical::Ground_Objects_In(std::vector<Rect> const & areas, std::vector<LayerObject> & terrain, std::vector<LayerObject> & buildings) const
 {
-	std::vector<ObjectClass *> objects;
 	Rect bounds;
 	for (Rect const & area : areas) {
 		bounds = Union(bounds, area);
 	}
 	if (!bounds.Is_Valid()) {
-		return(objects);
+		return;
 	}
-	for (int i = 0; i < DisplayClass::Layer[LAYER_GROUND].Count(); i++) {
-		ObjectClass * obj = DisplayClass::Layer[LAYER_GROUND][i];
-		if (obj->RTTI != rtti) {
+	LayerClass & layer = DisplayClass::Layer[LAYER_GROUND];
+	int const count = layer.Count();
+	for (int i = 0; i < count; i++) {
+		if (i + WALK_LOADS_AHEAD < count) {
+			Prefetch_Object_Start(layer[i + WALK_LOADS_AHEAD]);
+		}
+		ObjectClass * const obj = layer[i];
+		RTTIType const rtti = obj->RTTI;
+		if (rtti != RTTI_BUILDING && rtti != RTTI_TERRAIN) {
 			continue;
 		}
 		TerrainRenderItem const * const item = rtti == RTTI_TERRAIN ? RenderScene_Terrain(*obj) : NULL;
-		if ((obj->Get_Render_Rect() + offset).Is_Overlapping(bounds)
-			|| (item != NULL && (TerrainClass::Item_Render_Rect(*item) + offset).Is_Overlapping(bounds))) {
-			objects.push_back(obj);
+		Rect const place = item != NULL && RenderScene_Draws_Items() ? TerrainClass::Item_Render_Rect(*item) : obj->Get_Render_Rect();
+		Rect const picture = place + TacticalRect.Top_Left();
+		if (picture.Is_Overlapping(bounds)) {
+			(rtti == RTTI_TERRAIN ? terrain : buildings).push_back(LayerObject{obj, item, picture});
 		}
-	}
-	return(objects);
-}
-
-
-/// <summary>
-/// Renders the buildings that need refreshing this frame.
-/// This routine is called by Render as part of the background pass. The cells flagged for
-/// redraw and the registered dirty areas are refreshed, along with either the whole view or
-/// only the strips that have just scrolled into it.
-/// </summary>
-/// <param name="xpanrect">The strip that scrolled in horizontally, if there is one.</param>
-/// <param name="ypanrect">The strip that scrolled in vertically, if there is one.</param>
-/// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
-void Tactical::Render_Buildings(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
-{
-	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
-	std::vector<ObjectClass *> const buildings = Ground_Objects_In(areas, RTTI_BUILDING, TacticalRect.Top_Left());
-	for (Rect const & area : areas) {
-		Draw_Buildings(true, area, area, buildings);
-	}
-}
-
-
-/// <summary>
-/// Renders the terrain objects that need refreshing this frame.
-/// This routine is called by Render as part of the background pass. The cells flagged for
-/// redraw and the registered dirty areas are refreshed, along with either the whole view or
-/// only the strips that have just scrolled into it.
-/// </summary>
-/// <param name="xpanrect">The strip that scrolled in horizontally, if there is one.</param>
-/// <param name="ypanrect">The strip that scrolled in vertically, if there is one.</param>
-/// <param name="fullredraw">Redraw the whole view rather than just the scrolled strips?</param>
-void Tactical::Render_Terrain(Rect const & xpanrect, Rect const & ypanrect, bool fullredraw)
-{
-	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
-	std::vector<ObjectClass *> const terrain = Ground_Objects_In(areas, RTTI_TERRAIN, TacticalRect.Top_Left());
-	for (Rect const & area : areas) {
-		Draw_Terrain(true, area, area, terrain);
 	}
 }
 
@@ -1371,6 +1343,10 @@ void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
 		Render_Shroud(xpanrect, ypanrect, bounds, fullredraw);
 	}
 	Render_Tiles(xpanrect, ypanrect, fullredraw);
+	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
+	std::vector<LayerObject> terrain;
+	std::vector<LayerObject> buildings;
+	Ground_Objects_In(areas, terrain, buildings);
 	if (GpuLayer_Software_Draws(GPU_LAYER_FOGGED)) {
 		Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
 	}
@@ -1378,14 +1354,18 @@ void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
 		Render_Overlays(xpanrect, ypanrect, fullredraw);
 	}
 	if (GpuLayer_Software_Draws(GPU_LAYER_TERRAIN)) {
-		Render_Terrain(xpanrect, ypanrect, fullredraw);
+		for (Rect const & area : areas) {
+			Draw_Terrain(true, area, area, terrain);
+		}
 	}
 	if (GpuLayer_Software_Draws(GPU_LAYER_SHADOWS)) {
 		Render_Tile_Shadows(xpanrect, ypanrect, fullredraw);
 	}
 	Put_Kept_Ground();
 	if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
-		Render_Buildings(xpanrect, ypanrect, fullredraw);
+		for (Rect const & area : areas) {
+			Draw_Buildings(true, area, area, buildings);
+		}
 	}
 	GpuLayer_End_Pass();
 
@@ -3748,29 +3728,29 @@ void Tactical::Draw_Objects(bool forced)
 /// <param name="area">The screen region that has been disturbed.</param>
 /// <param name="cliprect">The clipping rectangle to render within.</param>
 /// <param name="terrain">The terrain objects to test against the region, in ground layer order.</param>
-void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & terrain)
+void Tactical::Draw_Terrain(bool forced, Rect const & area, Rect const & cliprect, std::vector<LayerObject> const & terrain)
 {
 	Rect inter = Intersect(area, cliprect);
 	auto const from_object = [&](ObjectClass * obj) {
 		if (!obj->Is_Inactive() && !((TerrainClass*)obj)->Is_Animating()) {
-			Rect render = obj->Get_Render_Rect() + Point2D(TacticalRect.X, TacticalRect.Y);
-			if (render.Is_Overlapping(inter)) {
-				Rect clip = cliprect;
-				obj->Render(clip, forced, false);
-				obj->IsToDisplay = false;
-			}
+			Rect clip = cliprect;
+			obj->Render(clip, forced, false);
+			obj->IsToDisplay = false;
 		}
 	};
 	auto const from_item = [&](TerrainRenderItem const & item) {
-		if (item.IsActive && !item.IsAnimating && (TerrainClass::Item_Render_Rect(item) + TacticalRect.Top_Left()).Is_Overlapping(inter)) {
+		if (item.IsActive && !item.IsAnimating) {
 			Rect clip = cliprect;
 			TerrainClass::Render_Item(item, clip, forced);
 		}
 	};
 
 	for (auto at = terrain.rbegin(); at != terrain.rend(); ++at) {
-		ObjectClass * obj = *at;
-		TerrainRenderItem const * const item = RenderScene_Terrain(*obj);
+		if (!at->Picture.Is_Overlapping(inter)) {
+			continue;
+		}
+		ObjectClass * const obj = at->Object;
+		TerrainRenderItem const * const item = at->Item;
 		if (item != NULL) {
 			Check_Item_Draw("tile layer", *(TerrainClass *)obj, *item, [&] {from_object(obj);}, from_item);
 		}
@@ -3803,17 +3783,15 @@ void Tactical::Draw_Fogged_Objects(Rect const & area)
 /// <param name="area">The screen region that has been disturbed.</param>
 /// <param name="cliprect">The clipping rectangle to render within.</param>
 /// <param name="buildings">The buildings to test against the region, in ground layer order.</param>
-void Tactical::Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<ObjectClass *> const & buildings)
+void Tactical::Draw_Buildings(bool forced, Rect const & area, Rect const & cliprect, std::vector<LayerObject> const & buildings)
 {
 	Rect inter = Intersect(area, cliprect);
-	for (ObjectClass * obj : buildings) {
-		if (!((BuildingClass*)obj)->IsFogged || Debug_Map) {
-			Rect render = obj->Get_Render_Rect() + Point2D(TacticalRect.X, TacticalRect.Y);
-			if (render.Is_Overlapping(inter)) {
-				Rect clip = cliprect;
-				obj->Render(clip, forced, false);
-				obj->IsToDisplay = false;
-			}
+	for (LayerObject const & building : buildings) {
+		ObjectClass * const obj = building.Object;
+		if (building.Picture.Is_Overlapping(inter) && (!((BuildingClass*)obj)->IsFogged || Debug_Map)) {
+			Rect clip = cliprect;
+			obj->Render(clip, forced, false);
+			obj->IsToDisplay = false;
 		}
 	}
 }
