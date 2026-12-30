@@ -1113,6 +1113,9 @@ void Update_Visible_Surface(Surface *surface, Rect *rect)
 	DSurface * const visible = (DSurface *)VisibleSurface;
 	unsigned const before = visible->Change_Count();
 	bool const composite = (surface == CompositeSurface);
+	if (composite) {
+		Video_Set_Layer_Shake(Point2D(shake_x, shake_y));
+	}
 	bool partial = false;
 	bool listed = false;
 	if (composite) {

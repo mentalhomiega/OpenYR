@@ -370,6 +370,8 @@ lines in the file.
   largest scale within both limits, down to 1. Zoomed fully out at 3840x2160, scales 3 and 4 draw at 2.
 - While the chronoshift screen effect runs, the pass is drawn in software, because the effect swirls a
   picture of the finished map view.
+- The screen shake moves the GPU's map together with the frame, and nothing is drawn past the edge of the frame
+  (`Video_Set_Layer_Shake`, `tests/autotest/gpu-map-shake.txt`).
 - At 3840x2160 the first 1,500 frames of the large battle benchmark drew 254 pictures per second
   with `GpuRender`, which is the benchmark's limit of 240 per second plus extra draws, and 175 in
   software. Each pass uploads only
