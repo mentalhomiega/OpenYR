@@ -674,6 +674,7 @@ void JumpjetLocomotionClass::Process_Hover(void)
 			if (Relocate_If_Claimed(headto.As_Cell())) {
 				return;
 			}
+			Take_Planned_Order();
 			if (Stays_Aloft()) {
 				Arrive_Aloft();
 			} else if (LinkedTo->TarCom == NULL) {
@@ -807,6 +808,19 @@ bool JumpjetLocomotionClass::Relocate_If_Claimed(Cell const & cell)
 
 
 /// <summary>
+/// Has a unit that is over its destination with no target take the next order of its plan on its next update. A unit
+/// that hovers there keeps its Move mission and never goes idle, so the locomotor starts the order, as gamemd's does
+/// (JumpjetLocomotionClass, 0x54BD30 and 0x54BFF0, calling 0x6385C0).
+/// </summary>
+void JumpjetLocomotionClass::Take_Planned_Order(void)
+{
+	if (LinkedTo->TarCom == NULL && LinkedTo->IsPlanRunning) {
+		LinkedTo->IsPlanAdvanceDeferred = true;
+	}
+}
+
+
+/// <summary>
 /// Settles a unit that stays in the air at its destination. The unit keeps its moving flag and its
 /// destination and goes on hovering, so its Move mission continues and it takes no target of its own
 /// (JumpjetLocomotionClass, 0x54BE62). Then it is given the next waypoint of its path, if it has one.
@@ -863,6 +877,7 @@ void JumpjetLocomotionClass::Process_Cruise(void)
 		if (Relocate_If_Claimed(position.As_Cell())) {
 			return;
 		}
+		Take_Planned_Order();
 		// A BalloonHover unit stays in the air at its destination (JumpjetLocomotionClass, 0x54BD30).
 		if (LinkedTo->TarCom == NULL && !Stays_Aloft() && !Hovers_At_Stop()) {
 			FlightLevel = 0;

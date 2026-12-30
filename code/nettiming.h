@@ -27,6 +27,11 @@ namespace NetTiming
 	// Above any round trip a private link is expected to carry, so a slow link's first retry
 	// does not precede its acknowledgement.
 	constexpr Milliseconds MAXIMUM_RTO = 4000;
+	// A packet that no ACK has answered yet is sent again this often, up to EARLY_REPEATS times, before its RTO.
+	constexpr Milliseconds EARLY_REPEAT_INTERVAL = 50;
+	constexpr unsigned int EARLY_REPEATS = 3;
+	// A packet's backoff stops doubling here, or at its first RTO when that is longer.
+	constexpr Milliseconds MAXIMUM_BACKOFF_DELAY = 200;
 	constexpr Milliseconds MINIMUM_CONNECTION_TIMEOUT = 2000;
 	constexpr Milliseconds MAXIMUM_CONNECTION_TIMEOUT = 30000;
 	constexpr Milliseconds MAXIMUM_PROCESS_MILLISECONDS = 1000;
@@ -94,6 +99,7 @@ namespace NetTiming
 	Milliseconds Retransmit_Delay(Milliseconds base_rto, unsigned int prior_retransmissions, Milliseconds maximum_delay = MAXIMUM_RTO);
 	bool Retransmit_Is_Due(Milliseconds last_send, Milliseconds now, Milliseconds base_rto,
 		unsigned int prior_retransmissions, Milliseconds maximum_delay = MAXIMUM_RTO);
+	bool Early_Repeat_Is_Due(RetransmitState const & state, Milliseconds now, unsigned int early_repeats);
 	RetryDecision Evaluate_Retry(RetransmitState const & state, Milliseconds now, Milliseconds current_rto, Milliseconds connection_timeout,
 		bool timeout_enabled, bool adaptive);
 

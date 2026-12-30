@@ -155,7 +155,8 @@ incompatible, and refuses to load it.
 
 A build reads its own revision. Revision 191 reads 190 and 189 as well. Neither holds the
 Computer AI setting, the losses a computer house remembers, the order the objects were made in or the number of
-numbered starts of the map, and 189 holds a house's kill counts for the first twenty houses only. The class that changed asks `SaveStreamClass::Revision` and
+numbered starts of the map, nor the subzones of the map, the target of an EM pulse, the attacker of an attached
+effect or the colors of an animation, and 189 holds a house's kill counts for the first twenty houses only. The class that changed asks `SaveStreamClass::Revision` and
 reads the old layout. A further raise of `REVISION` stops reading both unless
 `Reads_Revision` says otherwise.
 

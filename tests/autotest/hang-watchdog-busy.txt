@@ -1,0 +1,9 @@
+; The hang watchdog reports a stall and the game goes on, although the threads of the game were using the heap and the module loader
+; without a pause. The dump writer used to suspend every other thread of the game, and waited for ever for a lock one of them held.
+; Regress: expects-report (the watchdog writes a hang report on purpose)
+; Expected: three times a "HANG: minidump" line and then "stallbusy ends", and the script quits at frame 400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/hang-watchdog-busy.txt -Seconds 240 -Filter "HANG: minidump|AUTOTEST (frame|stallbusy|quit)"
+100 stallbusy 8000
+200 stallbusy 8000
+300 stallbusy 8000
+400 quit

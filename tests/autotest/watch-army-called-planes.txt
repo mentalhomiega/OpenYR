@@ -1,0 +1,13 @@
+; The Army page of a spectator lists the units the players have, and not a plane that comes with a superweapon and that no factory makes.
+; Expected: in the watchstats lines after "Army", the Intruder and the Conscripts of the computer player and no Spy Plane.
+; Before the change the Spy Plane stood there too, with the blank icon.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/watch-army-called-planes.txt -Map XMP04T8.MAP -AIPlayers 2 -AICountries "5,1" -Width 1280 -Height 720 -Uncapped -Seconds 90 -Settings "[Settings]`nIsSpectator=yes" -Filter "AUTOTEST watchstats|Army|houseunit|Exception"
+30 houseunit GAAIRC@Spawn2 90 66
+50 houseunit SPYP@Spawn2 90 60
+51 houseunit ORCA@Spawn2 90 66
+52 houseunit E2@Spawn2 80 80
+90 watchstats
+91 watchpage Army
+100 watchstats
+100 windowshot watch-army-called-planes
+110 quit

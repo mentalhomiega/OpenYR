@@ -156,8 +156,7 @@ class BuildingClass : public TechnoClass
 		 */
 		int LastSuperWeaponIndex;
 
-		// The cell this EM pulse cannon fires at. CELL_NONE, as in a save made before it was
-		// saved, means the house's EMPDest.
+		// The cell this EM pulse cannon fires at. CELL_NONE is the house's EMPDest, as after loading a save without it.
 		Cell EMPulseTarget = CELL_NONE;
 
 		/*

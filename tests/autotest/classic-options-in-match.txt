@@ -1,0 +1,47 @@
+; The Options page, and the Sound and Keyboard pages behind it, opened from the pause menu of a match in the classic menu style. The
+; chrome of a settings page is an absolute box, and the opening animation left it half a window to the right, so the right half of
+; the page, with Back and OK, was off the screen.
+; Expected: "inside" with a last number of 1 for the caption of the first row, the Reset to defaults button and the OK button of each page, and
+; "resume" shown again at the end.
+; Regress: uncut the ui steps go on after the last frame step
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/classic-options-in-match.txt -Width 1280 -Height 720 -Seconds 90 -MenuStyle Classic -Filter "AUTOTEST (inside|shown)|UISCRIPT|UI: |Exception"
+ui wait 3000
+ui command Options
+ui waitfor resume 20
+ui wait 1000
+ui click controls
+ui waitfor footer-ok 20
+ui wait 1500
+ui inside switch-lines
+ui inside switch-edge
+ui inside footer-reset
+ui inside footer-ok
+ui click sound
+ui waitfor footer-ok 20
+ui wait 1500
+ui inside footer-reset
+ui inside footer-ok
+ui click footer-cancel
+ui waitfor keyboard 20
+ui wait 1500
+ui click keyboard
+ui waitfor export 20
+ui wait 1500
+ui inside export
+ui inside footer-reset
+ui inside footer-ok
+ui click footer-cancel
+ui waitfor interface 20
+ui wait 1500
+ui click interface
+ui waitfor reset-all 20
+ui wait 1500
+ui inside footer-ok
+ui click footer-cancel
+ui waitfor switch-lines 20
+ui wait 1500
+ui key escape
+ui waitfor resume 20
+ui wait 500
+ui shown resume
+ui quit

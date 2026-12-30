@@ -69,6 +69,7 @@ class JumpjetLocomotionClass final : public LocomotionClass, public IPiggyback
 		void Process_Ascent(void);
 		void Process_Hover(void);
 		void Arrive_Aloft(void);
+		void Take_Planned_Order(void);
 		bool Let_Go_At_Arrival(void);
 		bool Cell_Claimed_By_Other(Cell const & cell) const;
 		bool Cell_Claimed_By_Other_Object(Cell const & cell) const;

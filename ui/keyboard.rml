@@ -18,16 +18,16 @@
 	<div id="page">
 		<div id="list">
 			<div id="filters">
-				<div class="field" id="scheme-field"><span class="caption">Control scheme:</span>
+				<div class="field" id="scheme-field"><span class="caption">Control scheme<span class="colon">:</span></span>
 					<select id="scheme" data-value="scheme" data-event-change="queue('scheme', ev.value)">
 						<option value="0">Classic</option>
 						<option value="1">Modern</option>
 					</select>
 				</div>
-				<div class="field" id="search-field"><span class="caption">Search:</span>
+				<div class="field" id="search-field"><span class="caption">Search<span class="colon">:</span></span>
 					<input type="text" id="search" maxlength="32" data-value="search" data-event-change="queue('search', 0, ev.value)"/>
 				</div>
-				<div class="field" id="category-field"><span class="caption">Category:</span>
+				<div class="field" id="category-field"><span class="caption">Category<span class="colon">:</span></span>
 					<select id="categories" data-value="categoryindex" data-event-change="queue('category', ev.value)">
 						<option data-for="name : categories" data-attr-value="it_index">{{name}}</option>
 					</select>

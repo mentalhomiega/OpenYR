@@ -177,6 +177,8 @@
 #include "team.h"
 #include "overlay.h"
 #include "overtype.h"
+#include "smudtype.h"
+#include "terrtype.h"
 #include "vein.h"
 #include "alphashp.h"
 #include "anim.h"
@@ -262,6 +264,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 #include <utility>
@@ -4371,9 +4374,10 @@ static void Text_Color_Step(StepType const &)
 static void Bind_Step(StepType const & step)
 {
 	HotkeyTrigger const trigger = (step.Y >= 0 && step.Y <= 3) ? (HotkeyTrigger)step.Y : HOTKEY_PRESS;
-	Hotkey_Assign(HotkeyBindings, step.Argument, 0, step.X, trigger, true);
+	bool const secondary = Word(step.Words, 5) == "secondary";
+	Hotkey_Assign(HotkeyBindings, step.Argument, secondary ? 1 : 0, step.X, trigger, true);
 	Apply_Hotkeys();
-	DebugString("AUTOTEST   bind %s key %d %s\n", step.Argument.c_str(), step.X, Hotkey_Trigger_Name(trigger));
+	DebugString("AUTOTEST   bind %s key %d %s%s\n", step.Argument.c_str(), step.X, Hotkey_Trigger_Name(trigger), secondary ? " secondary" : "");
 }
 
 
@@ -4450,6 +4454,77 @@ static void Liveanims_Step(StepType const & step)
 		shown++;
 	}
 	DebugString("AUTOTEST   liveanims: %d of %d\n", shown, Anims.Count());
+}
+
+
+// animcolors [TypeID]: writes the color scheme, palette file and light each live animation is drawn with in place of its own.
+static void Animcolors_Step(StepType const & step)
+{
+	for (int index = 0; index < Anims.Count(); index++) {
+		AnimClass const * anim = Anims[index];
+		if (!step.Argument.empty() && stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
+		std::string palette;
+		int const scheme = Scheme_Drawer_Source(anim->AlternativeDrawer, palette);
+		DebugString("AUTOTEST   animcolors %s scheme %d palette %s light %u frame %d\n", anim->Class->Name(), scheme, palette.empty() ? "-" : palette.c_str(), anim->AlternativeBrightness, Frame);
+	}
+}
+
+
+// typeart: notes the picture of every object type that has one, and lists the types whose picture is another one than at the last typeart.
+static void Typeart_Step(StepType const &)
+{
+	static std::map<std::string, std::string> known;
+	std::map<std::string, std::string> now;
+	auto note = [&](char const * kind, char const * name, void const * data) {
+		if (data != NULL) {
+			ShapeSet const * shape = (ShapeSet const *)data;
+			now[std::string(kind) + " " + name] = std::to_string(shape->Get_Width()) + "x" + std::to_string(shape->Get_Height()) + " frames " + std::to_string(shape->Get_Count());
+		}
+	};
+	auto note_all = [&](char const * kind, auto const & types) {
+		for (int index = 0; index < types.Count(); index++) {
+			// A picture loaded on demand comes and goes with the drawing.
+			bool on_demand = false;
+			if constexpr (requires {types[index]->IsDemandLoad;}) {
+				on_demand = types[index]->IsDemandLoad;
+			} else if constexpr (requires {types[index]->DemandLoad;}) {
+				on_demand = types[index]->DemandLoad;
+			}
+			if (!types[index]->IsVoxel && !on_demand) {
+				note(kind, types[index]->Name(), types[index]->ImageData);
+			}
+		}
+	};
+	note_all("animation", AnimTypes);
+	note_all("building", BuildingTypes);
+	note_all("overlay", OverlayTypes);
+	note_all("terrain", TerrainTypes);
+	note_all("smudge", SmudgeTypes);
+	note_all("projectile", BulletTypes);
+	note_all("particle", ParticleTypes);
+	note_all("soldier", InfantryTypes);
+	note_all("vehicle", UnitTypes);
+	for (int index = 0; index < TechnoTypes.Count(); index++) {
+		note("cameo", TechnoTypes[index]->Name(), TechnoTypes[index]->CameoData);
+	}
+	for (int index = 0; index < SuperWeaponTypes.Count(); index++) {
+		note("cameo", SuperWeaponTypes[index]->Name(), SuperWeaponTypes[index]->CameoData);
+	}
+
+	int lost = 0;
+	int changed = 0;
+	for (auto const & [name, picture] : known) {
+		auto const found = now.find(name);
+		if (found == now.end()) {
+			lost++;
+			DebugString("AUTOTEST   typeart lost %s, was %s\n", name.c_str(), picture.c_str());
+		} else if (found->second != picture) {
+			changed++;
+			DebugString("AUTOTEST   typeart changed %s, was %s, is %s\n", name.c_str(), picture.c_str(), found->second.c_str());
+		}
+	}
+	DebugString("AUTOTEST   typeart lost %d changed %d frame %d\n", lost, changed, Frame);
+	known = now;
 }
 
 
@@ -12548,6 +12623,35 @@ static void Stall_Step(StepType const & step)
 }
 
 
+// stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+static void Stallbusy_Step(StepType const & step)
+{
+	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
+	auto const work = [end](void) {
+		while (GetTickCount64() < end) {
+			std::vector<std::unique_ptr<char[]>> blocks;
+			for (int index = 0; index < 200; index++) {
+				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
+			}
+			if (HMODULE const module = LoadLibraryA("cabinet.dll")) {
+				FreeLibrary(module);
+			}
+		}
+	};
+	std::vector<std::thread> helpers;
+	for (int index = 0; index < 3; index++) {
+		helpers.emplace_back(work);
+	}
+	work();
+	for (std::thread & helper : helpers) {
+		helper.join();
+	}
+	DebugString("AUTOTEST stallbusy ends\n");
+}
+
+
 // loadstall <ms> <tail ms>: behaves as a scenario load that pumps no messages for <ms>, then keeps the main thread busy for
 // <tail ms> more, as the start of the first frame does. A load that ends is a sign of life, so the watchdog must not report the tail.
 static void Loadstall_Step(StepType const & step)
@@ -13101,6 +13205,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"stockcheck", Stock_Check_Step},
 		{"previewtime", Preview_Time_Step},
 		{"liveanims", Liveanims_Step},
+		{"animcolors", Animcolors_Step},
+		{"typeart", Typeart_Step},
 		{"killanims", Killanims_Step},
 		{"psoffset", Psoffset_Step},
 		{"landed", Landed_Step},
@@ -13629,6 +13735,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"desynccontinue", Desynccontinue_Step},
 		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
+		{"stallbusy", Stallbusy_Step},
 		{"loadstall", Loadstall_Step},
 		{"exitstall", Exitstall_Step},
 		{"orphanload", Orphanload_Step},
@@ -14444,8 +14551,9 @@ void AutoTest_Frame(void)
 		}
 		Next++;
 		// A capture step ends the frame's steps, so the capture shows the game as that step left it. A step that sends a replay back
-		// does too, so the next one runs where the replay has gone.
-		if (!PendingCaptures.empty() || Replay_Is_Jump_Waiting()) {
+		// or a quick load does too, so the next one runs where the replay or the game has gone.
+		bool const is_load = stricmp(step.Command.c_str(), "command") == 0 && stricmp(step.Argument.c_str(), "QuickLoad") == 0;
+		if (!PendingCaptures.empty() || Replay_Is_Jump_Waiting() || is_load) {
 			break;
 		}
 	}

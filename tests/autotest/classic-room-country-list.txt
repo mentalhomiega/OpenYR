@@ -1,0 +1,20 @@
+; The list of countries of the room in the classic menu style. The list used to be see-through, so the boxes of the rows behind it stood
+; between its lines, and it was too narrow for "Wings of Coronia".
+; Expected: in the picture the list has a solid background and every name in full.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/classic-room-country-list.txt -Menus -MenuStyle Classic -Width 1280 -Height 720 -Seconds 90 -Filter "UISCRIPT|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor side0 60
+ui wait 1500
+ui press Add Computer
+ui press Add Computer
+ui wait 500
+ui click side0
+ui wait 800
+ui shot country-list
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

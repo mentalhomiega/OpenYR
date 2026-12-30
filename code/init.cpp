@@ -5950,12 +5950,19 @@ class PlanningModeCommandClass : public CommandClass
 			return("Hold to plan orders for the selected units, then release to carry them out.");
 		}
 		virtual void Execute(void) const {
-			// The hold key is the first key bound to this command; a button press passes -1 instead.
+			// The hold key is the bound key that is down, as the command can have several, or the first one when none is; a button
+			// press passes -1 instead.
 			int hold_key = -1;
 			for (int index = 0; index < HotkeyCommands.Count(); index++) {
 				if (HotkeyCommands.Fetch_By_Position(index) == this) {
-					hold_key = HotkeyCommands.Fetch_ID_By_Position(index) & 0xFF;
-					break;
+					int const bound_key = HotkeyCommands.Fetch_ID_By_Position(index) & 0xFF;
+					if (Keyboard->Down(KeyNumType(bound_key))) {
+						hold_key = bound_key;
+						break;
+					}
+					if (hold_key < 0) {
+						hold_key = bound_key;
+					}
 				}
 			}
 			Map.Planning_Mode_Control(1, hold_key);
@@ -9152,6 +9159,7 @@ static bool Mount_Side_Mixfiles(int id, bool required)
 
 
 static SideType PreparedSide = SIDE_NONE;
+static bool IsPreparedSideYuriNamed = false;
 
 
 /// <summary>
@@ -9190,6 +9198,43 @@ SideType Prepared_Side(void)
 }
 
 
+/// <returns>bool; Does the side Prep_For_Side mounted last draw its radar logo from the Yuri files (SideClass::Uses_Yuri_File_Names)?</returns>
+bool Prepared_Side_Uses_Yuri_Names(void)
+{
+	return(PreparedSide != SIDE_NONE && IsPreparedSideYuriNamed);
+}
+
+
+/// <summary>
+/// Finds the number that names a side's sidebar archives, and whether its radar logo comes from the Yuri files.
+/// </summary>
+static int Side_Archive_Keys(SideType side, bool & yuri_names)
+{
+	if (side >= 0 && side < Sides.Count()) {
+		// The rules are read for the scenario after this, so the archive keys are read ahead of it. The side is the
+		// local player's, so nothing here may draw an object ID.
+		if (RuleINI != NULL) {
+			Sides[side]->Read_Presentation_INI(*RuleINI);
+		}
+		yuri_names = Sides[side]->Uses_Yuri_File_Names();
+		return(Sides[side]->Sidebar_Archive_Number());
+	}
+
+	// A load prepares the side before the sides of the save are in, so the keys come from the rules.
+	yuri_names = side == SIDE_THIRD;
+	int id = (side == SIDE_THIRD ? (int)SIDE_NOD : (int)side) + 1;
+	if (RuleINI != NULL && side >= 0 && side < RuleINI->Entry_Count("Sides")) {
+		char const * const name = RuleINI->Get_Entry("Sides", side);
+		int const named = RuleINI->Get_Int(name, "Sidebar.MixFileIndex", 0);
+		if (named > 0) {
+			id = named;
+		}
+		yuri_names = RuleINI->Get_Bool(name, "Sidebar.YuriFileNames", yuri_names);
+	}
+	return(id);
+}
+
+
 /// <summary>
 /// Prepares the art and data mixfiles for the specified side.
 /// This routine is called whenever the side being played changes. It releases the previous
@@ -9200,7 +9245,6 @@ SideType Prepared_Side(void)
 /// <returns>bool; Was the side's SIDEC archive found?</returns>
 bool Prep_For_Side(SideType side)
 {
-	int id;
 	char name[64];
 
 	DebugString("Preparing Mixfiles for Side %02d.\n", side);
@@ -9210,16 +9254,7 @@ bool Prep_For_Side(SideType side)
 
 	// The third side, Yuri, uses the second side's archives, as in Yuri's Revenge, unless the side's
 	// section numbers its own archives.
-	if (side >= 0 && side < Sides.Count()) {
-		// The rules are read for the scenario after this, so the archive keys are read ahead of it. The side is the
-		// local player's, so nothing here may draw an object ID.
-		if (RuleINI != NULL) {
-			Sides[side]->Read_Presentation_INI(*RuleINI);
-		}
-		id = Sides[side]->Sidebar_Archive_Number();
-	} else {
-		id = (side == SIDE_THIRD ? (int)SIDE_NOD : (int)side) + 1;
-	}
+	int const id = Side_Archive_Keys(side, IsPreparedSideYuriNamed);
 
 	if (!Mount_Side_Mixfiles(id, true)) {
 		return(false);

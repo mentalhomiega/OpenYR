@@ -215,6 +215,7 @@ void CommBufferClass::Init(void)
 		SendQueue[i].FirstTime = 0L;
 		SendQueue[i].LastTime = 0L;
 		SendQueue[i].SendCount = 0L;
+		SendQueue[i].EarlyRepeats = 0;
 		SendQueue[i].BufLen = 0;
 		SendQueue[i].ExtraLen = 0;
 
@@ -276,6 +277,7 @@ void CommBufferClass::Init_Send_Queue(void)
 		SendQueue[i].FirstTime = 0L;
 		SendQueue[i].LastTime = 0L;
 		SendQueue[i].SendCount = 0L;
+		SendQueue[i].EarlyRepeats = 0;
 		SendQueue[i].BufLen = 0;
 		SendQueue[i].ExtraLen = 0;
 
@@ -343,6 +345,7 @@ int CommBufferClass::Queue_Send(void *buf, int buflen, void *extrabuf,
 	SendQueue[index].FirstTime = 0L;    // filled in by Manager when sent
 	SendQueue[index].LastTime = 0L;     // filled in by Manager when sent
 	SendQueue[index].SendCount = 0L;    // filled in by Manager when sent
+	SendQueue[index].EarlyRepeats = 0;
 	SendQueue[index].BufLen = buflen;   // save buffer size
 
 	//------------------------------------------------------------------------
@@ -439,6 +442,7 @@ int CommBufferClass::UnQueue_Send(void *buf, int *buflen, int index,
 	SendQueue[SendIndex[index]].FirstTime = 0L;
 	SendQueue[SendIndex[index]].LastTime = 0L;
 	SendQueue[SendIndex[index]].SendCount = 0L;
+	SendQueue[SendIndex[index]].EarlyRepeats = 0;
 	SendQueue[SendIndex[index]].BufLen = 0;
 	SendQueue[SendIndex[index]].ExtraLen = 0;
 

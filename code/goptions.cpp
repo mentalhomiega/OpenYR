@@ -60,15 +60,16 @@ void Game_Options_Dialog(void)
 	IgnoreInput = true;
 	Keyboard->Clear();
 
-	UIGameOptionsChoice const choice = UI_Game_Options_Dialog();
+	// The report window needs the screen to itself, and the menu it was opened from comes back after it.
+	UIGameOptionsChoice choice = UI_Game_Options_Dialog();
+	while (choice == UI_GAME_OPTIONS_REPORT) {
+		Report_Problem();
+		choice = UI_Game_Options_Dialog();
+	}
 
 	switch (choice) {
 		case UI_GAME_OPTIONS_CONTROLS:
 			SpecialDialog = SDLG_SETTINGS;
-			break;
-
-		case UI_GAME_OPTIONS_REPORT:
-			Report_Problem();
 			break;
 
 		case UI_GAME_OPTIONS_ABORT:

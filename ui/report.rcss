@@ -80,7 +80,7 @@
 	margin-top: 8dp;
 	font-size: 13dp;
 	line-height: 14dp;
-	height: 58dp;
+	height: 72dp;
 }
 
 #status

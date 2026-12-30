@@ -115,7 +115,7 @@ class AttachedEffectsClass
 
 			AnimClass * Anim = nullptr;
 
-			// The house that fired the warhead, or null. It is not saved: after a load the animation itself still has its house.
+			// The house that fired the warhead, or null.
 			HouseClass const * Attacker = nullptr;
 
 			AttachEffectTypeClass const & Type(void) const;

@@ -656,6 +656,7 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 	}
 
 	if (!Save_Section(stream, "Object order", [&]() {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());})) return(false);
+	if (!Save_Section(stream, "Subzones", [&]() {std::vector<int> subzones = Map.Copy_Subzones(); stream.Serialize(subzones); return(!stream.Was_Error());})) return(false);
 
 	return(!stream.Was_Error());
 }
@@ -970,6 +971,13 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 			return(false);
 		}
 		Object_Order_Put_Back(order);
+
+		// Reset_All_Subzones above numbers the subzones in another order than the changes of the terrain during the match did.
+		std::vector<int> subzones;
+		stream.Serialize(subzones);
+		if (stream.Was_Error() || !Map.Put_Back_Subzones(subzones)) {
+			return(false);
+		}
 	}
 
 	// The types read their art as they load, so the probe listings stay until every record is in.
@@ -1220,17 +1228,19 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 
 /// <summary>
 /// Writes the game state a save would hold, uncompressed, to the file named, and the offset
-/// and class of each object record in it, one per line, to that name with .idx added. Two
+/// and class of each object record in it, one per line, to that name with .idx added. The name
+/// with .trc added gets the offset of each value and the source line that saved it. Two
 /// dumps of games in the same state are the same bytes, so comparing dumps taken at the same
 /// frame shows which object differs. The game itself is left as it was.
 /// </summary>
-/// <returns>bool; Were both files written?</returns>
+/// <returns>bool; Were the files written?</returns>
 bool Dump_Game_State(char const * path)
 {
 	std::vector<unsigned char> content;
 	std::vector<SaveRecordMark> records;
+	std::vector<SaveTraceEntry> trace;
 
-	if (!Snapshot_Game_State(content, records)) {
+	if (!Snapshot_Game_State(content, records, &trace)) {
 		return(false);
 	}
 
@@ -1248,6 +1258,17 @@ bool Dump_Game_State(char const * path)
 	}
 	for (auto const & record : records) {
 		std::fprintf(file, "%u %s%s\n", record.Offset, record.Object == nullptr ? "section " : "", record.Name);
+	}
+	std::fclose(file);
+
+	std::string const tracepath = std::string(path) + ".trc";
+	file = std::fopen(tracepath.c_str(), "w");
+	if (file == nullptr) {
+		return(false);
+	}
+	for (SaveTraceEntry const & entry : trace) {
+		bool const part = entry.MemberFile != nullptr;
+		std::fprintf(file, "%u %s:%u\n", entry.Offset, part ? entry.MemberFile : entry.File, part ? entry.MemberLine : entry.Line);
 	}
 	std::fclose(file);
 	return(written);
@@ -1327,7 +1348,7 @@ static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)
 	Session.CampaignDifficulty = Scen->Difficulty;
 	Session.CampaignCDifficulty = Scen->CDifficulty;
 
-	// Planned orders are not saved, so the loaded game starts with planning mode off.
+	// Planning mode is not saved, so the loaded game starts with it off. The orders the units hold are.
 	Map.Reset_Planning_Mode();
 	Map.Init_IO();
 	Map.Activate(1);

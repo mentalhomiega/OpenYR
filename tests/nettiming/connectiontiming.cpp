@@ -34,7 +34,8 @@ namespace
 
 			void Send(ConnectionClass * destination, char const * buffer, int length)
 			{
-				if (Connected) {
+				Sent++;
+				if (Connected && Sent != DroppedSend) {
 					Packets.push_back({destination, {buffer, buffer + length}, Clock.Now() + OneWayDelay});
 				}
 			}
@@ -49,6 +50,8 @@ namespace
 			}
 
 			bool Connected = true;
+			unsigned int Sent = 0;
+			unsigned int DroppedSend = 0;
 			NetTiming::Milliseconds OneWayDelay = 5;
 
 		private:
@@ -198,6 +201,47 @@ namespace
 	}
 
 
+	void Test_Early_Copies(void)
+	{
+		// A 10 ms link acknowledges a packet before its first early copy is due.
+		ConnectionFixture fast(2);
+		Establish_Rtt(fast);
+		unsigned int const before = fast.Transport.Sent;
+		int payload = 1;
+		fast.First.Send_Packet(&payload, sizeof(payload), true);
+		fast.Service();
+		fast.Advance_To(1000);
+		Expect("a fast link sends one packet and one ACK", fast.Transport.Sent == before + 2);
+
+		ConnectionFixture slow(4);
+		slow.Transport.OneWayDelay = 60;
+		slow.First.Send_Packet(&payload, sizeof(payload), true);
+		slow.Second.Send_Packet(&payload, sizeof(payload), true);
+		slow.Service();
+		slow.Advance_To(2000);
+		for (payload = 2; payload <= 12; payload++) {
+			slow.First.Send_Packet(&payload, sizeof(payload), true);
+			slow.Service();
+			slow.Advance_To(slow.Clock.Now() + 1000);
+		}
+		Expect("early copies leave the round trip measured", slow.First.Rtt().Smoothed_Rtt() >= 118 && slow.First.Rtt().Smoothed_Rtt() <= 130);
+		Expect("early copies are not counted as resends", slow.First.Num_Resends() <= 1);
+
+		slow.Transport.DroppedSend = slow.Transport.Sent + 1;
+		NetTiming::Milliseconds const sent_at = slow.Clock.Now();
+		std::size_t const received = slow.Second.Received.size();
+		slow.First.Send_Packet(&payload, sizeof(payload), true);
+		slow.Service();
+		slow.Advance_To(sent_at + NetTiming::EARLY_REPEAT_INTERVAL + 59);
+		Expect("a lost first copy has not arrived", slow.Second.Received.size() == received);
+		slow.Advance_To(sent_at + NetTiming::EARLY_REPEAT_INTERVAL + 60);
+		Expect("a lost first copy costs one early interval", slow.Second.Received.size() == received + 1);
+		slow.Advance_To(sent_at + 2000);
+		Expect("the copies deliver the packet once", slow.Second.Received.size() == received + 1);
+		Expect("a lost first copy leaves the queue empty", slow.First.Queue->Num_Send() == 0);
+	}
+
+
 	void Test_Latency_Increase(void)
 	{
 		ConnectionFixture fixture(2);
@@ -222,6 +266,7 @@ int main(void)
 	Test_Saturated_Outage_Recovery(2);
 	Test_Saturated_Outage_Recovery(32);
 	Test_Latency_Increase();
+	Test_Early_Copies();
 
 	if (Failures != 0) {
 		std::cerr << Failures << " connection timing checks failed\n";

@@ -229,6 +229,41 @@ ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme c
 }
 
 
+int Scheme_Drawer_Source(ConvertClass const * drawer, std::string & filename)
+{
+	filename.clear();
+	if (drawer == NULL) {
+		return(-1);
+	}
+
+	for (int index = 0; index < ColorSchemes.Count(); index++) {
+		ColorScheme const & scheme = *ColorSchemes[index];
+		if (scheme.Converter == drawer) {
+			return(index);
+		}
+		for (ColorScheme::TintedConverterEntry const & entry : scheme.TintedConverters) {
+			if (entry.Converter == drawer) {
+				return(index);
+			}
+		}
+	}
+
+	for (auto const & [key, entry] : PaletteSchemes) {
+		if (entry != nullptr && entry->drawer.get() == drawer) {
+			for (int index = 0; index < ColorSchemes.Count(); index++) {
+				HSVClass hsv = ColorSchemes[index]->HSV;
+				int const colour = (hsv.Get_Hue() << 16) | (hsv.Get_Saturation() << 8) | hsv.Get_Value();
+				if (colour == std::get<1>(key) && ColorSchemes[index]->IntensityLevels == std::get<2>(key)) {
+					filename = std::get<0>(key);
+					return(index);
+				}
+			}
+		}
+	}
+	return(-1);
+}
+
+
 void Remember_Drawer_Palette(ConvertClass const * drawer, PaletteClass const & palette)
 {
 	for (auto it = TintedDrawers.begin(); it != TintedDrawers.end();) {
