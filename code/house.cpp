@@ -11538,6 +11538,13 @@ void HouseClass::AI_Super_Weapons(void)
 						break;
 					}
 
+					case SUPER_IRON_CURTAIN:
+						// The other computer players leave it to their teams, which the advanced one does without.
+						if (Leads_Own_Army()) {
+							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SHIELD));
+						}
+						break;
+
 					case SUPER_LIGHTNING_STORM:
 						// One storm at a time (HouseClass::Fire_LightningStorm).
 						if (!LightningStormClass::Is_Active_Or_Pending()) {

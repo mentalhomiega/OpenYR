@@ -36,6 +36,8 @@ Decisions about the base, the units, the attacks, the superweapons and the main 
 
 The main enemy is the one with the most known structures, those near the base before others, and stays the same until another is clearly ahead.
 
+The Iron Curtain goes to the place among its own vehicles in a fight where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it.
+
 ## The base
 
 The next structure is the first of these needs that is not met. The house builds a missing prerequisite first.

@@ -15,6 +15,7 @@
 #include "_rules.h"
 #include "advancedai/airules.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/roles.h"
 #include "builtype.h"
 #include "globals.h"
 #include "house.h"
@@ -27,6 +28,7 @@
 #include <algorithm>
 #include <climits>
 #include <map>
+#include <vector>
 
 using AdvancedAIRules::Cells_Between;
 
@@ -36,6 +38,9 @@ namespace AdvancedAITargets
 constexpr int BLAST = 4;				// The reach of a blast, in cells.
 constexpr int GUARD = 12;				// A guard this near to a place defends it.
 constexpr int LEAST_CROWD = 2500;		// Credits of units that are worth a shot.
+constexpr int CURTAIN = 1;				// The reach of an Iron Curtain, in cells.
+constexpr int LEAST_COVERED = 1700;		// Credits of vehicles that are worth it. In a fight they rarely stand closer than two or three together.
+constexpr int FIGHT = 12;				// A target this near is being fought, and not only headed for.
 constexpr int NOW = 2 * TICKS_PER_SECOND;	// A unit seen this lately is where it was seen.
 
 
@@ -128,6 +133,44 @@ static Cell Place_To_Reveal(HouseClass const & house, KnowledgeClass const & kno
 }
 
 
+// The place among the house's own vehicles in a fight that covers the most of them. Soldiers do not survive the curtain, so they count against it.
+static Cell Place_To_Shield(HouseClass const & house)
+{
+	std::vector<TechnoClass const *> fighters;
+	std::vector<TechnoClass const *> soldiers;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		if (!techno.IsActive || techno.IsInLimbo || (techno.House != &house && !house.Is_Ally(techno.House))) {
+			continue;
+		}
+		if (techno.RTTI == RTTI_INFANTRY) {
+			soldiers.push_back(&techno);
+		} else if (techno.RTTI == RTTI_UNIT && techno.House == &house && techno.TarCom != NULL && !techno.Is_Iron_Curtained() && AdvancedAIRoles::Is_Fighter(*techno.TClass)
+			&& Cells_Between(techno.Get_Cell(), techno.TarCom->Center_Coord().As_Cell()) <= FIGHT) {
+			fighters.push_back(&techno);
+		}
+	}
+	auto const worth_around = [](std::vector<TechnoClass const *> const & group, Cell const & cell) {
+		int worth = 0;
+		for (TechnoClass const * member : group) {
+			worth += Cells_Between(member->Get_Cell(), cell) <= CURTAIN ? member->TClass->Raw_Cost() : 0;
+		}
+		return(worth);
+	};
+	Cell best_place = CELL_NONE;
+	int best = LEAST_COVERED;
+	for (TechnoClass const * fighter : fighters) {
+		Cell const place = fighter->Get_Cell();
+		int const worth = worth_around(fighters, place) - 2 * worth_around(soldiers, place);
+		if (worth > best) {
+			best = worth;
+			best_place = place;
+		}
+	}
+	return(best_place);
+}
+
+
 Cell Place_To_Aim(HouseClass const & house, KnowledgeClass const & knowledge, AimType aim)
 {
 	auto const is_unit_there = [](SightingType const & sighting) {
@@ -156,6 +199,9 @@ Cell Place_To_Aim(HouseClass const & house, KnowledgeClass const & knowledge, Ai
 
 		case AimType::REVEAL:
 			return(Place_To_Reveal(house, knowledge));
+
+		case AimType::SHIELD:
+			return(Place_To_Shield(house));
 
 		default:
 			return(Best_Structure(knowledge, [&](Cell const & cell) { return(Cells_Between(cell, house.Base.PlacementCenter)); }));

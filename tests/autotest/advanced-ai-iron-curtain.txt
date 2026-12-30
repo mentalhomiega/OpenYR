@@ -1,0 +1,28 @@
+; The advanced Computer AI covers its own vehicles with the Iron Curtain (IronCurtainSpecial) while they fight side by side. Its six Rhinos (HTNK)
+; shoot at a construction yard (GACNST) and a refinery (GAREFN) of the player. The house looks at its superweapons about every 7 seconds and has no
+; structure for this one, which it therefore loses at once, so it is granted again and again around one of these looks.
+; Expected with ComputerAI=Advanced: "aims a superweapon of kind 6" at a cell between 58,88 and 62,92.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-iron-curtain.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* aims|Exception"
+10 command CenterBase
+20 reveal
+290 own GACNST 60 84
+291 own GAREFN 65 84
+300 enemy HTNK 59 89
+301 enemy HTNK 60 89
+302 enemy HTNK 61 89
+303 enemy HTNK 59 90
+304 enemy HTNK 60 90
+305 enemy HTNK 61 90
+430 grantai IronCurtainSpecial
+432 grantai IronCurtainSpecial
+434 grantai IronCurtainSpecial
+436 grantai IronCurtainSpecial
+438 grantai IronCurtainSpecial
+440 grantai IronCurtainSpecial
+442 grantai IronCurtainSpecial
+444 grantai IronCurtainSpecial
+446 grantai IronCurtainSpecial
+448 grantai IronCurtainSpecial
+450 grantai IronCurtainSpecial
+452 grantai IronCurtainSpecial
+700 quit
