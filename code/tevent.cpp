@@ -75,6 +75,7 @@
 
 #include <algorithm>
 #include <initializer_list>
+#include <utility>
 #include <vector>
 
 DynamicVectorClass<TEventClass *> Events;
@@ -1347,14 +1348,16 @@ static void Offer_Super_Weapon_Events(SuperClass const * super, Cell const & cel
 		}
 	}
 
-	FiredSuper = super;
-	FiredCell = cell;
+	// An action of a sprung trigger can fire another super weapon, which offers its own events in between.
+	SuperClass const * const outer_super = std::exchange(FiredSuper, super);
+	Cell const outer_cell = std::exchange(FiredCell, cell);
 	for (TagClass * tag : waiting) {
 		for (TEventType const event : events) {
 			if (tag->Has_Event(event)) tag->Spring(event);
 		}
 	}
-	FiredSuper = NULL;
+	FiredSuper = outer_super;
+	FiredCell = outer_cell;
 }
 
 

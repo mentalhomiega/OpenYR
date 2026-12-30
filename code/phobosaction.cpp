@@ -35,6 +35,7 @@
 #include "unit.h"
 
 #include <algorithm>
+#include <climits>
 #include <cstdio>
 #include <cstring>
 #include <iterator>
@@ -76,13 +77,28 @@ void Edit_Variable(PhobosParams const & params)
 }
 
 
+/// <summary>
+/// Draws a whole number from low to high, both included. Random_Pick never ends when the two lie further apart than an int can
+/// hold, which a map may ask for.
+/// </summary>
+int Random_Number(int low, int high)
+{
+	unsigned int const span = (unsigned int)high - (unsigned int)low;
+	if (span < INT_MAX) {
+		return(Random_Pick(low, high));
+	}
+	unsigned int const drawn = (unsigned int)Scen->RandomNumber();
+	return((int)((unsigned int)low + (span == UINT_MAX ? drawn : drawn % (span + 1))));
+}
+
+
 void Generate_Random_Number(PhobosParams const & params)
 {
 	bool const is_global = params.Param5 != 0;
 	int value = 0;
 	if (Scen->Fetch_Variable(is_global, params.Value, value)) {
 		auto const [low, high] = std::minmax(params.Param3, params.Param4);
-		Scen->Set_Variable(is_global, params.Value, Random_Pick(low, high));
+		Scen->Set_Variable(is_global, params.Value, Random_Number(low, high));
 	}
 }
 
@@ -211,7 +227,7 @@ void For_Each_Tagged(DynamicVectorClass<T *> const & objects, TriggerClass * tri
 // As in Phobos, the option counts only where the original allows a construction yard to move: not in a campaign mission.
 void Toggle_MCV_Redeploy(PhobosParams const & params)
 {
-	Session.Options.MCVRedeploy = params.Param3 != 0;
+	Scen->MCVRedeployOverride = params.Param3 != 0;
 }
 
 

@@ -3412,7 +3412,7 @@ bool BuildingClass::Active_Click_With(ActionType action, Cell const & cell, bool
 		return(true);
 	}
 
-	if (action == ACTION_MOVE && (!Class->IsConstructionYard || House->Is_Human_Player() && Session.Type != GAME_NORMAL && Session.Options.MCVRedeploy)) {
+	if (action == ACTION_MOVE && (!Class->IsConstructionYard || House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed())) {
 		if (Class->UndeploysInto != NULL) {
 			Assign_Rally_Point(cell);
 			OutList.push_back(EventClass(Owner(), EventClass::SELL, TargetClass(this)));
@@ -3461,7 +3461,7 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell)
 	if (nearbyloc != CELL_NONE) {
 		OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[nearbyloc])));
 	} else {
-		if (Class->IsConstructionYard && House->Is_Human_Player() && Session.Type != GAME_NORMAL && Session.Options.MCVRedeploy) {
+		if (Class->IsConstructionYard && House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed()) {
 			OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[Center_Coord()])));
 		}
 	}
@@ -6229,7 +6229,7 @@ bool BuildingClass::Packs_Up_On_Sale(void) const
 {
 	return(Class->UndeploysInto != NULL &&
 		(!Class->IsConstructionYard ||
-		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Session.Options.MCVRedeploy && MindControlledBy == NULL)));
+		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Scen->Is_MCV_Redeploy_Allowed() && MindControlledBy == NULL)));
 }
 
 
@@ -6269,7 +6269,7 @@ bool BuildingClass::Can_Be_Undeployed(void)
 		}
 
 		if (Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player()) {
-			if (Session.Type == GAME_NORMAL || Session.Options.MCVRedeploy) {
+			if (Session.Type == GAME_NORMAL || Scen->Is_MCV_Redeploy_Allowed()) {
 				return(true);
 			}
 		}
@@ -8698,7 +8698,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(false);
 	}
 
-	if (Class->IsConstructionYard && (Session.Type == GAME_NORMAL || !Session.Options.MCVRedeploy || !House->Is_Human_Player())) {
+	if (Class->IsConstructionYard && (Session.Type == GAME_NORMAL || !Scen->Is_MCV_Redeploy_Allowed() || !House->Is_Human_Player())) {
 		return(false);
 	}
 

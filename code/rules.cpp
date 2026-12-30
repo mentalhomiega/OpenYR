@@ -4282,8 +4282,11 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AIIonCannonTempleValue);
 	stream.Serialize(AIIonCannonTechCenterValue);
 	stream.Serialize(AIAlternateProductionCreditCutoff);
-	stream.Serialize(AITargetTypeLists);
-	stream.Serialize(AIScriptLists);
+	// An earlier save holds no lists; Load keeps those in force.
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(AITargetTypeLists);
+		stream.Serialize(AIScriptLists);
+	}
 	stream.Serialize(MultiplayerAICreditMultipliers);
 	stream.Serialize(MinimumAIDefensiveTeams);
 	stream.Serialize(MaximumAIDefensiveTeams);

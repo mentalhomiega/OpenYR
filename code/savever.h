@@ -53,7 +53,8 @@ class SaveVersionInfo
 		 */
 		static constexpr int REVISION = 191;
 
-		// Whether this build loads a save of the revision: its own; 190, which holds no Computer AI setting; and 189, which
+		// Whether this build loads a save of the revision: its own; 190, which holds none of the members read from
+		// COMPUTER_AI_REVISION on, the Computer AI setting and those of the Phobos triggers and scripts; and 189, which
 		// also differs in how many houses the kill counts cover (Serialize_House_Counts) and holds none of the rule data
 		// that RulesClass::Serialize reads from 190 on. Another raise of REVISION ends that unless this says otherwise.
 		static constexpr bool Reads_Revision(int revision) {return(revision == REVISION || (REVISION == 191 && (revision == 190 || revision == 189)));}
