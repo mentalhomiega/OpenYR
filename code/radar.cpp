@@ -84,6 +84,7 @@
 #include "bsurface.h"
 #include "shapeset.h"
 #include "builtype.h"
+#include "cameramoves.h"
 #include "cell.h"
 #include "convert.h"
 #include "dbgprint.h"
@@ -1070,6 +1071,7 @@ void RadarClass::Center_View_On(Cell cell)
 	}
 
 	Coord coord = Map[cell].Cell_Coord();
+	Camera_Note_Jump();
 	Map.Set_Tactical_Position(coord);
 	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
 }

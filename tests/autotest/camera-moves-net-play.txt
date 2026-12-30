@@ -1,0 +1,10 @@
+; The person who plays in camera-moves-net-watch.txt; see that file for how to run the two copies. Six scrolls and jumps.
+; Manual: needs the matching script in the other copy.
+40 select AMCV
+60 command DeployObject
+200 command ScrollNorth
+300 command ScrollEast
+400 command CenterBase
+500 command View1
+600 command ScrollSouth
+700 command CenterBase

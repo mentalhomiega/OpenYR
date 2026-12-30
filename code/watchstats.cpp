@@ -11,6 +11,7 @@
 
 #include "watchstats.h"
 
+#include "cameramoves.h"
 #include "_rules.h"
 #include "building.h"
 #include "builtype.h"
@@ -58,6 +59,7 @@ struct Counts
 	int ValueLost = 0;
 	WatchRateClass Income;
 	WatchRateClass Actions;
+	WatchRateClass CameraMoves;
 	int LastActionFrame = -1;
 	unsigned long long ActionTypes = 0;		// The event types seen on that frame.
 };
@@ -337,6 +339,7 @@ WatchFigures Read_House(HouseClass * house, int second)
 	figures.PowerMade = house->Power_Output();
 	figures.Score = house->PointTotal;
 	figures.Actions = house->Is_Human_Player() ? counts.Actions.Per_Minute(second) : -1;
+	figures.CameraMoves = house->Is_Human_Player() ? counts.CameraMoves.Per_Minute(second) : -1;
 	figures.Income = counts.Income.Per_Minute(second);
 	figures.Harvested = counts.Harvested;
 	figures.Spent = (int)house->CreditsSpent;
@@ -529,6 +532,15 @@ void Watch_Note_Event(int house, int type)
 	if ((counts->ActionTypes & bit) == 0) {
 		counts->ActionTypes |= bit;
 		counts->Actions.Add(Watch_Clock_Seconds(), 1);
+	}
+}
+
+
+void Watch_Note_Camera(int house, int moves)
+{
+	Counts * const counts = house >= 0 && house < Houses.Count() ? Counts_Of(Houses[house]) : NULL;
+	if (counts != NULL && moves > 0 && moves <= CameraMoveCounter::MOST_SENT) {
+		counts->CameraMoves.Add(Watch_Clock_Seconds(), moves);
 	}
 }
 

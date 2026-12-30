@@ -112,6 +112,7 @@
 #include "bullettype.h"
 #include "campaign.h"
 #include "campaignname.hh"
+#include "cameramoves.h"
 #include "ccfile.h"
 #include "cctooltip.h"
 #include "cdfile.h"
@@ -4437,6 +4438,7 @@ class CenterBaseCommandClass : public CommandClass
 				any_building_coord = base_center;
 			}
 
+			Camera_Note_Jump();
 			if (conyard_coord != COORD_NONE) {
 				TacticalMap->Set_Tactical_Position(conyard_coord);
 			} else if (any_building_coord != COORD_NONE) {
@@ -4592,6 +4594,7 @@ class CenterREventCommandClass : public CommandClass
 				Coord coord = cell;
 				int h = (Map[coord].Height * CELL_LEPTON);
 				coord -= Coord(h / 2, h / 2);
+				Camera_Note_Jump();
 				TacticalMap->Set_Tactical_Position(coord);
 
 				if (Map.PendingObject != NULL) {
@@ -5499,6 +5502,7 @@ class View1CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
+			Camera_Note_Jump();
 			Coord coord(Scen->Views[0]);
 			coord.Z = Map.Get_Height_GL(coord);
 			TacticalMap->Set_Tactical_Position(coord);
@@ -5526,6 +5530,7 @@ class View2CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
+			Camera_Note_Jump();
 			Coord coord(Scen->Views[1]);
 			coord.Z = Map.Get_Height_GL(coord);
 			TacticalMap->Set_Tactical_Position(coord);
@@ -5553,6 +5558,7 @@ class View3CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
+			Camera_Note_Jump();
 			Coord coord(Scen->Views[2]);
 			coord.Z = Map.Get_Height_GL(coord);
 			TacticalMap->Set_Tactical_Position(coord);
@@ -5580,6 +5586,7 @@ class View4CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
+			Camera_Note_Jump();
 			Coord coord(Scen->Views[3]);
 			coord.Z = Map.Get_Height_GL(coord);
 			TacticalMap->Set_Tactical_Position(coord);

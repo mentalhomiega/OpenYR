@@ -1404,6 +1404,10 @@ void EventClass::Execute(void)
 			}
 			break;
 
+		case CAMERA_MOVES:
+			Watch_Note_Camera(ID, Data.General.Value);
+			break;
+
 		case BEACON_DELETE:
 			if (!Beacons.Remove(ID, Data.General.Value)) {
 				Log_Event_Rejection(EventRejectReason::MissingBeacon, Type, ID, Data.General.Value);

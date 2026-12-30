@@ -87,6 +87,7 @@
 #include "mapparse.h"
 
 #include "display.h"
+#include "cameramoves.h"
 #include "debugspawn.h"
 
 #include "_alpha.h"
@@ -1055,6 +1056,7 @@ bool DisplayClass::Scroll_Map(FacingType facing, int & distance, bool really)
 		return(TacticalMap->Scroll_Dir(facing) != FACING_NONE);
 	}
 
+	Camera_Note_Scroll();
 	TacticalMap->Scroll_Map(facing, distance);
 	return(true);
 }
@@ -4000,6 +4002,8 @@ void DisplayClass::All_To_Look(bool units_only, bool is_fog, HouseClass const * 
  *=============================================================================================*/
 void DisplayClass::Center_Map(void)
 {
+	Camera_Note_Jump();
+
 	int index;
 
 	if (CurrentObject.Count() > 0) {

@@ -31,13 +31,20 @@ std::string Power_Text(Figures of)
 	return(Number(of.PowerUsed) + "/" + Number(of.PowerMade) + (of.PowerUsed > of.PowerMade ? " !" : ""));
 }
 
+// A rate of what a person does. A computer player has none.
+std::string Rate_Text(int rate)
+{
+	return(rate < 0 ? "-" : Number(rate));
+}
+
 constexpr WatchColumn Basic_Columns[] = {
 	{"Cash", 66, [](Figures of) {return(Watch_Money_Text(of.Cash));}},
 	{"Power", 80, Power_Text},
 	{"Kills", 46, [](Figures of) {return(Number(of.UnitsKilled + of.BuildingsKilled));}},
 	{"Losses", 52, [](Figures of) {return(Number(of.UnitsLost + of.BuildingsLost));}},
 	{"Score", 60, [](Figures of) {return(Number(of.Score));}},
-	{"APM", 44, [](Figures of) {return(of.Actions < 0 ? std::string("-") : Number(of.Actions));}},
+	{"APM", 44, [](Figures of) {return(Rate_Text(of.Actions));}},
+	{"Camera", 54, [](Figures of) {return(Rate_Text(of.CameraMoves));}},
 };
 
 constexpr WatchColumn Economy_Columns[] = {

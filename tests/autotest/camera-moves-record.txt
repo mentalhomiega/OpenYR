@@ -1,0 +1,11 @@
+; Records a skirmish with five camera moves, for camera-moves-replay.txt. Run it first with the build under test; a replay is refused by another build.
+; Run it with the frame limit, since scrolls less than 0.4 seconds apart are one move.
+; Expected: no error; the file camera-moves.rep.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/camera-moves-record.txt -Map XMP04T8.MAP -AIPlayers 1 -Width 640 -Height 480 -Seconds 90 -Filter "AUTOTEST|REPLAY|Exception"
+0 recordreplay camera-moves.rep
+60 command CenterBase
+150 command ScrollNorth
+250 command ScrollEast
+350 command View1
+450 command ScrollSouth
+600 quit

@@ -1,0 +1,7 @@
+; A spectator sees the camera moves of the person who plays (camera-moves-net-play.txt) in the Camera column.
+; Expected: the player's Camera figure in the last watchstats counts the six moves (a rate a minute over at least the time played, so 12 to 24), a computer player's is "-", and the run ends IN SYNC.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_netsync.ps1 -Build agent128 -Map XMP22S8.MAP -AI 2 -Seconds 90 -InterfaceStyle Modern -Width 640 -Height 480 -SettingsLines "[IsSpectator],Multi2=yes,[Settings]" -ScriptA src-agent128/tests/autotest/camera-moves-net-play.txt -ScriptB src-agent128/tests/autotest/camera-moves-net-watch.txt -KeepDir <folder>
+; Manual: needs the matching script in the other copy.
+1000 watchpage Basic
+1100 watchstats
+1110 windowshot camera-moves-watch

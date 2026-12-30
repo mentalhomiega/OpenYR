@@ -67,6 +67,9 @@ void Check_Pages(void)
 	figures.Actions = 0;
 	Check(Cell(WatchPage::BASIC, "Power", figures) == "250/200 !", "a shortage of power is marked with a sign");
 	Check(Cell(WatchPage::BASIC, "APM", figures) == "0", "a person with no orders yet");
+	Check(Cell(WatchPage::BASIC, "Camera", figures) == "-", "a computer player moves no view");
+	figures.CameraMoves = 31;
+	Check(Cell(WatchPage::BASIC, "Camera", figures) == "31", "the camera moves stand in a column of their own");
 	Check(Watch_Money_Text(-20) == "-$20", "a debt");
 	Check(Watch_Clock_Text(125) == "2:05" && Watch_Clock_Text(3725) == "1:02:05" && Watch_Clock_Text(-1) == "0:00", "the clock");
 }
