@@ -185,7 +185,9 @@ The house does not load its other soldiers into transports, and does not settle 
 
 ## Playing styles
 
-A style changes what the computer player prefers, and nothing about money, speed, strength or sight. Each style changes the values of the attack plans, those of mods included. The game has no setting for it yet: the test step `aistyle` sets it, and every computer player is balanced otherwise.
+A style changes what the computer player prefers, and nothing about money, speed, strength or sight. Each style changes the values of the attack plans, those of mods included. The host picks it as Style in [the window of a computer player](/systems/skirmish-setup/), and a launch file sets it for a seat under [`[HouseComputerStyle]`](/formats/spawn-ini/#who-is-playing).
+
+Random, the default in the rooms, draws one of the four styles when the match starts, from the seed of the match and the seat of the computer player. Every machine of a network game and a replay therefore get the same one. The room shows only that the style is random. A computer player that takes over the house of a person is balanced, and so is one from a launch file, a save or a replay that names no style.
 
 | | Balanced | Rusher | Defender | Raider |
 | --- | --- | --- | --- | --- |

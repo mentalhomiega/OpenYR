@@ -169,8 +169,9 @@ static std::string Describe_Details(void)
 				allies += " " + std::to_string(other);
 			}
 		}
-		std::snprintf(line, sizeof(line), "House %d: %s, difficulty %d, credits %d, start %d, allies%s\n", index, house.Class->Name(),
-			static_cast<int>(house.Difficulty), static_cast<int>(house.Credits), house.SpawnWaypoint, allies.empty() ? " none" : allies.c_str());
+		std::snprintf(line, sizeof(line), "House %d: %s, difficulty %d, credits %d, start %d, allies%s%s\n", index, house.Class->Name(),
+			static_cast<int>(house.Difficulty), static_cast<int>(house.Credits), house.SpawnWaypoint, allies.empty() ? " none" : allies.c_str(),
+			house.Is_Advanced_AI() ? (std::string(", style ") + Play_Style_Weights(house.PlayStyle).Key).c_str() : "");
 		text += line;
 	}
 	return(text);

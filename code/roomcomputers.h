@@ -22,6 +22,8 @@
 
 struct RoomComputerType {
 	ComputerAIType AI = ComputerAIType::CLASSIC;
+	// The number of a PlayStyleType, or PLAY_STYLE_RANDOM, which it always is with an AI without styles.
+	int Style = PLAY_STYLE_RANDOM;
 	// Seat.Level is always the difficulty played, 0 the easiest.
 	ComputerSeatType Seat;
 };
@@ -32,7 +34,7 @@ std::vector<RoomComputerType> Room_Computers(void);
 // Makes the list the room's computer players, on the host.
 void Room_Computers_Take(std::vector<RoomComputerType> const & computers);
 
-// The host adds or removes one. An added player has the AI and difficulty of the last one, or the rules' own, and everything
+// The host adds or removes one. An added player has the AI, style and difficulty of the last one, or the rules' own, and everything
 // else at Random. With every seat taken it brings a seat past the map's numbered starts, which goes again with a player.
 void Room_Computers_Add(SeatCounts const & seats);
 void Room_Computers_Remove(int seat, SeatCounts const & seats);

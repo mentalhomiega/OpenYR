@@ -865,6 +865,7 @@ body.room .colour-button .chip { display: none; }
 body.room .colour-button .stripe { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 6dp; background-color: transparent; }
 body.room .colour-button .arrow { display: block; flex: none; width: 18dp; height: 100%; background-color: var(--t-face-top, #2e2640); decorator: image(arrow-down.png fill); }
 body.room .computer-button, body.room .computer-button:active { padding: 0 11dp; }
+body.room .computer-button .style { display: block; }
 
 body.room #chat { margin-top: 13dp; font-size: 12.667dp; }
 body.room #chat > .rows { padding: 6dp 8dp; }

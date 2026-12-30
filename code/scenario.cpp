@@ -3324,6 +3324,7 @@ void Assign_Houses(void)
 		}
 		housep->Assign_Handicap(difficulty);
 		housep->ComputerAI = Session.Options.ComputerAI.For_Seat(seatnum);
+		housep->PlayStyle = Play_Style_Drawn(Session.Options.ComputerAI.Style_For_Seat(seatnum), static_cast<unsigned int>(Seed), seatnum);
 
 		if (seat != NULL) {
 			housep->SpawnWaypoint = seat->Player.SpawnChoice;

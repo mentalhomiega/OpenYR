@@ -7342,6 +7342,20 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Check(service.Model.Computers[1].Seat.Level == 2 && presenter.Room.Rows[3].Level == "Hard", "the difficulty shows in the row");
 	Drive(presenter, "computercopy");
 	Check(service.Model.Computers[0].AI == ComputerAIType::IMPROVED && service.Model.Computers[2].Seat.Level == 2 && presenter.Room.Rows[2].Name == "Improved 1", "Copy To All gives every computer player the same AI and difficulty");
+	Show_Again(*view, context);
+	Rml::ElementFormControlSelect * style = rmlui_dynamic_cast<Rml::ElementFormControlSelect *>(document->GetElementById("computer-style"));
+	Check(style != nullptr && style->HasAttribute("disabled") && style->GetValue() == "-2" && presenter.Room.Rows[3].Style.empty(), "an AI without styles shows None in a disabled box");
+	Drive(presenter, "computerstyle", 1);
+	Check(presenter.Room.Rows[3].Style.empty(), "and takes none");
+	Drive(presenter, "computerai", 2);
+	Show_Again(*view, context);
+	Check(!style->HasAttribute("disabled") && style->GetValue() == "-1" && presenter.Room.Rows[3].Style == "Random style", "the advanced AI starts with a random style");
+	Drive(presenter, "computerstyle", 3);
+	Check(service.Model.Computers[1].Style == 3 && presenter.Room.Rows[3].Style == "Raider" && presenter.Room.Rows[3].StatusTip == "Style: Raider", "a chosen style shows in the row and its tip");
+	Drive(presenter, "computercopy");
+	Check(service.Model.Computers[0].Style == 3 && presenter.Room.Rows[4].Style == "Raider", "Copy To All copies the style");
+	Drive(presenter, "computerai", 1);
+	Drive(presenter, "computercopy");
 	Drive(presenter, "cancel");
 	Show_Again(*view, context);
 	Check(!presenter.Room.Computer.Open && !presenter.Result.has_value() && context.GetFocusElement() == document->GetElementById("kind2"), "Escape closes the window, keeps the room and returns the focus");
@@ -7896,6 +7910,11 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	Check(presenter.Room.Rows[1].Name == "Improved" && presenter.Room.Rows[2].Name == "Classic", "two AIs need no numbers");
 	Drive(presenter, "computercopy");
 	Check(presenter.State.Slots[1].AI == 0 && presenter.State.Slots[1].Kind == UI_SKIRMISH_SLOT_EASY, "Copy To All reaches every computer player");
+	Drive(presenter, "computerai", 2);
+	Drive(presenter, "computerstyle", 2);
+	Check(presenter.State.Slots[2].Style == 2 && presenter.State.Slots[1].Style == PLAY_STYLE_RANDOM && presenter.Room.Rows[2].Style == "Defender", "a style is set for one computer player");
+	Drive(presenter, "computerai", 0);
+	Check(presenter.State.Slots[2].Style == PLAY_STYLE_RANDOM && presenter.Room.Rows[2].Style.empty(), "and goes with the advanced AI");
 	Drive(presenter, "cancel");
 	Check(!presenter.Room.Computer.Open && !presenter.Result.has_value(), "Escape closes the window and not the lobby");
 	for (int added = 0; added < UI_SKIRMISH_MAX_SLOTS; added++) {
@@ -7972,7 +7991,7 @@ void Test_Skirmish_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 	// What the settings file keeps.
 	UISkirmishState reread = presenter.State;
 	std::string const kept = UI_Skirmish_Slot_Text(reread, 1);
-	Check(kept.rfind("3,12,", 0) == 0 && kept.size() > 5 && kept.compare(kept.size() - 6, 6, ",2,0,0") == 0, "a row's text holds its kind, its country's value, its color, its start, its team, its free color and its AI");
+	Check(kept.rfind("3,12,", 0) == 0 && kept.size() > 5 && kept.compare(kept.size() - 9, 9, ",2,0,0,-1") == 0, "a row's text holds its kind, its country's value, its color, its start, its team, its free color, its AI and its style");
 	reread.Slots[1].Custom = Player_Color_Pack(HSVClass(10, 200, 200));
 	std::string const freed = UI_Skirmish_Slot_Text(reread, 1);
 	reread.Slots[1] = UISkirmishSlot();

@@ -1264,6 +1264,11 @@ void Test_Gameopt_Text(void)
 		"a Computer AI for one seat reaches the guests, and an older build still reads the spectator switch");
 	Check(switches("S1,1/0.4/9").second.Describe() == "Improved, computer 1 Classic, computer 2 Classic",
 		"what a later build says about a seat is skipped, and a Computer AI it names plays Classic");
+	ComputerAIChoiceType styled(ComputerAIType::ADVANCED);
+	styled.Set_Style(1, PLAY_STYLE_RANDOM);
+	std::string const styles = NetGlobal::Room_Switch_Text(true, styled, 0);
+	Check(styles == "S1,2/-1/-1:-1" && switches(styles.c_str()) == std::pair(true, styled), "a playing style reaches the guests behind the seat's Computer AI");
+	Check_Text(styles.c_str(), NetGlobal::DecodeError::NONE, "and the text with it is understood");
 	auto const added_seats = [](std::string const & text) {
 		bool spectators = false;
 		ComputerAIChoiceType ai;

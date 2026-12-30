@@ -2291,6 +2291,7 @@ void GameOptionsType::Serialize(SaveStreamClass & stream)
 		stream.Serialize(ComputerAI.All);
 		ComputerAI.All = Computer_AI_From_Number(static_cast<int>(ComputerAI.All));
 		stream.Serialize(ComputerAI.Seats);
+		stream.Serialize(ComputerAI.Styles);
 	} else {
 		ComputerAI = ComputerAIChoiceType();
 	}

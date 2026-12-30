@@ -791,6 +791,9 @@ std::string Spawner_Describe_Session(void)
 		if (!human && Session.Options.ComputerAI.Seats[index - humans] != ComputerAIChoiceType::FOLLOW_ALL) {
 			slot.ComputerAI = Session.Options.ComputerAI.For_Seat(index - humans);
 		}
+		if (!human) {
+			slot.ComputerStyle = Session.Options.ComputerAI.Style_For_Seat(index - humans);
+		}
 		if (!human && index - humans >= Session.Computers.Count()) {
 			continue;
 		}
