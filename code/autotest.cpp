@@ -494,6 +494,8 @@ bool BoxAnswer = false;
 bool PostGameContinue = false;
 // Set by a requirera2 line; the run then ends if the mission was read without Red Alert 2 house numbering.
 bool RequireRA2 = false;
+// The files named by requirefile lines; the run ends as skipped when one of them is not installed.
+std::vector<std::string> RequiredFiles;
 
 // Frames a wait step waits for its condition when its line gives no timeout.
 int const Wait_Default_Timeout = 3000;
@@ -14193,6 +14195,10 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		RequireRA2 = true;
 		return(true);
 	}
+	if (std::strcmp(command, "requirefile") == 0) {
+		RequiredFiles.push_back(text);
+		return(true);
+	}
 	// continuewin, continuelose and keepscore are kept when the script is read, so they need no step.
 	if (std::strcmp(command, "continuewin") == 0) {
 		ContinueAfterWin = true;
@@ -14621,6 +14627,20 @@ std::string AutoTest_Place_For_Agent(std::string const & name, bool at_cell, int
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
 	Cell cell(x, y);
 	if (!at_cell && !Near_Yard_Cell(building, cell)) {
+void AutoTest_Require_Files(void)
+{
+	if (!Active) {
+		return;
+	}
+	for (std::string const & name : RequiredFiles) {
+		if (!CCFileClass(name.c_str()).Is_Available()) {
+			DebugString("AUTOTEST skipped: the file %s is not installed\n", name.c_str());
+			std::exit(EXIT_SUCCESS);
+		}
+	}
+}
+
+
 		return("no legal cell near the construction yard");
 	}
 	if (at_cell && !Placement_Legal(building, cell)) {

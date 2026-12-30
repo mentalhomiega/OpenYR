@@ -85,6 +85,9 @@ void AutoTest_Require_RA2_Numbering(bool numbered);
 // True once a won mission carried on under continuewin, or a lost one under continuelose, and for the
 // rest of the run. The score screen then takes its default instead of waiting for a click, because
 // no script step runs while it shows.
+// Ends a run as skipped, with exit code 0, when a file its script names with requirefile is not installed.
+void AutoTest_Require_Files(void);
+
 bool AutoTest_Post_Win(void);
 
 // True when a score window closes by itself in such a run. A keepscore line leaves it open for the script's menu steps.
