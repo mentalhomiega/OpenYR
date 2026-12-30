@@ -96,7 +96,7 @@ The timeline is the bar at the bottom of the frame in the modern interface style
 | --- | --- |
 | The snapshots: which are kept, their memory and the thread that packs them | `code/replaysnaps.h` |
 | Taking a snapshot, going back to one, and starting the match again: `Serve_Snapshots`, `Make_Jump` | `code/replay.cpp` |
-| The state itself: `Build_Save_File` and `Restore_Save_File`, the code of a saved game, without a file | `code/saveload.cpp` |
+| The state itself: `Collect_Save` and `Restore_Save_File`, the code of a saved game, without a file | `code/saveload.cpp` |
 | The timeline: `Watch_Timeline_Track`, `Watch_Timeline_Grab`, `Watch_Timeline_Drop` | `code/watchhud.*`, `ui/hudwatch.*` |
 
 - **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.

@@ -376,6 +376,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Collect_Save(save, description)`, `CollectedSave::Finish()` | `collectedsave.h` | Takes the running game with several threads while it waits, and makes the save file of it later on any thread. For a save the game makes by itself; the file is that of `Build_Save_File`. |
 | `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
 | `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |

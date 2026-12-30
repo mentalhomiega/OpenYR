@@ -81,6 +81,9 @@ void Check_State(void)
 	snapshots.Add(0, State(7, 50000), 0);
 	SaveFileClass back;
 	Check(back.Unpack(snapshots.Newest_At(0)->Image.get()) == SaveFileClass::RESULT_OK && back.Content == state.Content, "a state comes back as it was packed");
+	int const base = snapshots.Frames_Between();
+	snapshots.Add_Unfinished(base, []() {return(State(9, 60000));}, 1);
+	Check(back.Unpack(snapshots.Newest_At(base)->Image.get()) == SaveFileClass::RESULT_OK && back.Content == State(9, 60000).Content, "a state finished on the packing thread comes back too");
 	Check(back.Unpack(std::vector<unsigned char>()) != SaveFileClass::RESULT_OK, "a state that could not be packed is refused");
 }
 

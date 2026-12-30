@@ -481,6 +481,8 @@ The content is unchanged. During development the old code and the new wrote the 
 
 Two ways to shorten it further were left out. Writing the types ahead over several frames needs proof that no type changes during a match, for at most 17.5 ms. Setting the memory aside on another thread saved 2 to 3 ms.
 
+Since December 2026 several threads collect the save in parts (`Collect_Save`), and the file is made of them on the thread that writes it. The times above are from before that; [PERFORMANCE.md](PERFORMANCE.md#saves-in-parts) has the new ones. The bytes are the same.
+
 At normal speed a game frame lasts 17 to 67 ms, so a save is a hitch of one or two frames, once in ten minutes by default. In an earlier test the 37000 frames of the Yuri's Revenge match and the 36800 of the Mental Omega match stayed in sync, and the same match with and without saves gave the same checksums on the 92 frames both logged.
 
 ## Measurements

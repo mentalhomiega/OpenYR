@@ -15,6 +15,7 @@
 #include "aitrig.h"
 #include "astar.h"
 #include "_astar.h"
+#include "collectedsave.h"
 #include "custompalette.h"
 #include "autotest.h"
 #include "cinematic.h"
@@ -12073,8 +12074,44 @@ static void Statedump_Step(StepType const & step)
 }
 
 
+// Collects a save in parts and logs how long the game waited for it.
+static void Time_Collected_Save(void)
+{
+	CollectedSave save;
+	auto const start = std::chrono::steady_clock::now();
+	Collect_Save(save, "Timed");
+	auto const middle = std::chrono::steady_clock::now();
+	save.Finish();
+	auto const end = std::chrono::steady_clock::now();
+	DebugString("AUTOTEST savetime frame %d in parts: %.2f ms, finished in %.2f ms\n", Frame, std::chrono::duration<double, std::milli>(middle - start).count(),
+		std::chrono::duration<double, std::milli>(end - middle).count());
+}
+
+
+// saveparts: logs whether a save collected in parts has the bytes of one made in one pass.
+static void Saveparts_Step(StepType const &)
+{
+	std::vector<SaveSectionTime> sections;
+	SaveFileClass whole;
+	// The first save of a frame clears the marks of the changed objects, which a save holds, so the second one is compared.
+	Time_Save_File(whole, sections);
+	whole = SaveFileClass();
+	bool const built = Time_Save_File(whole, sections);
+
+	CollectedSave save;
+	bool const collected = Collect_Save(save, "Timed");
+	SaveFileClass const file = save.Finish();
+
+	// The scenario, the first section, tells the time of day, so its bytes may differ.
+	std::size_t const clock = sections.empty() ? 0 : sections.front().Bytes;
+	bool const same = built && collected && whole.Content.size() == file.Content.size() && whole.Content.size() >= clock
+		&& std::equal(whole.Content.begin() + clock, whole.Content.end(), file.Content.begin() + clock);
+	DebugString("AUTOTEST saveparts frame %d: the parts make %s\n", Frame, same ? "the same save" : "ANOTHER SAVE");
+}
+
+
 // savetime <count> [path]: builds that many saves on this frame without storing them as saved games, and logs the time of each
-// and of the last one's parts. With a path the content of each goes to <path>.<number>.
+// and of the last one's parts. With a path the content of each goes to <path>.<number>. After each it times one collected in parts.
 static void Savetime_Step(StepType const & step)
 {
 	int const count = std::clamp(std::atoi(step.Argument.c_str()), 1, 100);
@@ -12090,6 +12127,7 @@ static void Savetime_Step(StepType const & step)
 			std::ofstream out(step.Words[3] + "." + std::to_string(index + 1), std::ios::binary);
 			out.write((char const *)file.Content.data(), (std::streamsize)file.Content.size());
 		}
+		Time_Collected_Save();
 	}
 	for (SaveSectionTime const & section : sections) {
 		DebugString("AUTOTEST savetime part %s: %.2f ms, %u bytes\n", section.Name, section.Milliseconds, section.Bytes);
@@ -13539,6 +13577,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"superlabel", Superlabel_Step},
 		{"scriptzoom", Scriptzoom_Step},
 		{"cinematic", Cinematic_Step},
+		{"saveparts", Saveparts_Step},
 		{"savetime", Savetime_Step},
 		{"statedump", Statedump_Step},
 		{"typecrc", Typecrc_Step},

@@ -10,6 +10,7 @@
 
 #include "always.h"
 
+#include "collectedsave.h"
 #include "replay.h"
 
 #include "replayfile.h"
@@ -835,17 +836,20 @@ bool Put_Back_Beside(BesideType const & beside)
 void Take_Snapshot(void)
 {
 	std::int64_t const begin = Monotonic_Nanoseconds();
-	SaveFileClass state;
-	if (!Build_Save_File(state, "Replay")) {
+	CollectedSave save;
+	if (!Collect_Save(save, "Replay")) {
 		return;
 	}
 	BesideType beside = Collect_Beside();
-	beside.StateBytes = state.Content.size();
-	std::vector<int> const subzones = Map.Copy_Subzones();
-	unsigned char const * const bytes = reinterpret_cast<unsigned char const *>(subzones.data());
-	state.Content.insert(state.Content.end(), bytes, bytes + subzones.size() * sizeof(int));
-	std::size_t const size = state.Content.size();
-	Snapshots.Add(Frame, std::move(state), std::move(beside));
+	beside.StateBytes = save.Parts.Size();
+	std::vector<int> subzones = Map.Copy_Subzones();
+	std::size_t const size = beside.StateBytes + subzones.size() * sizeof(int);
+	Snapshots.Add_Unfinished(Frame, [save = std::move(save), subzones = std::move(subzones)]() mutable {
+		SaveFileClass state = save.Finish();
+		unsigned char const * const bytes = reinterpret_cast<unsigned char const *>(subzones.data());
+		state.Content.insert(state.Content.end(), bytes, bytes + subzones.size() * sizeof(int));
+		return(state);
+	}, std::move(beside));
 	DebugString("REPLAY snapshot of frame %d in %.1f ms, %.1f MB, now %u with %.1f MB packed, one in %d frames\n", Frame, (Monotonic_Nanoseconds() - begin) / 1e6,
 		size / 1048576.0, static_cast<unsigned int>(Snapshots.Count()), Snapshots.Bytes() / 1048576.0, Snapshots.Frames_Between());
 }
