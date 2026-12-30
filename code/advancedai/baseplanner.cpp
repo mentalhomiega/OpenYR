@@ -300,7 +300,8 @@ void BasePlannerClass::Deploy_Base_Units(HouseClass & house)
 	}
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass & unit = *Units[index];
-		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.IsDeploying || (unit.NavCom != NULL && unit.CurrentMission != MISSION_HUNT)) {
+		// One that its war factory still lets out would never get out of the door with another order.
+		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || unit.IsTethered || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.IsDeploying || (unit.NavCom != NULL && unit.CurrentMission != MISSION_HUNT)) {
 			continue;
 		}
 		if (!is_only_hope && NewField != Cell(0, 0) && unit.CurrentMission != MISSION_HUNT && AdvancedAIRules::Cells_Between(unit.Get_Cell(), NewField) > 4) {
