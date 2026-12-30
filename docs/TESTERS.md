@@ -355,7 +355,7 @@ that recorded them.
 Missions:
 
 - Campaign computer players build on past a structure that finds no place.
-- A mission lets you build next to an ally's construction yard, as the original does.
+- Missions allow building next to an ally's construction yard, as the original does.
 - Maps that name a country of their own start its houses, teams and triggers.
 - Reinforcements come out of a structure on the cell the map gives.
 - In Mental Omega missions, a superweapon whose structure is switched off waits until it is switched on.
@@ -389,7 +389,7 @@ Graphics:
 Menus and multiplayer:
 
 - The mission list opens much faster with a large mission pack.
-- The Mods page knows the mission pack Foehn Rising. See the known issues before you play it.
+- The Mods page knows the mission pack Foehn Rising. The known issues list what does not work yet.
 - A match no longer refuses players who installed the same mod with different OpenYR builds.
 - A LAN match waits until every player has the latest options before it starts.
 - When online players do not run the same game, all of them are told what differs.
