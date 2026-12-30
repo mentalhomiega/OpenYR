@@ -1,8 +1,8 @@
 # GPU map drawing
 
 The GPU draws the map view's object pass in place of the software blitters. It is on by default
-(`GpuRender=yes` in the `[Video]` section of `RA2MD.INI`) and works only in the modern interface on
-Direct3D 11; elsewhere the pass is drawn in software. Set `GpuRender=no`, or turn it off on the Graphics
+(`GpuRender=yes` in the `[Video]` section of `RA2MD.INI`) and works on Direct3D 11, in the modern and the classic
+interface; on another renderer and in the map editor the pass is drawn in software. Set `GpuRender=no`, or turn it off on the Graphics
 page of the settings, to draw in software everywhere.
 
 ## What exists
@@ -293,7 +293,7 @@ All keys are in the `[Video]` section and are read at startup. The Graphics page
 together, and an **Advanced** fold, closed when the page opens, with one row for each key. The **Graphics card** group
 sets `GpuRender` when the page is accepted, and the **Vehicles and aircraft** group sets `GpuVoxels`, `GpuVoxelSmooth`,
 `GpuVoxelSubpixel` and `GpuVoxelScale`. The game writes every key in the table back to `RA2MD.INI`. The vehicle rows
-are greyed out until **GPU rendering** is ticked, and it is greyed out without the modern interface.
+are greyed out until **GPU rendering** is ticked.
 [SETTINGS.md](SETTINGS.md#folds-and-presets) lists what each preset sets. The rows and keys are declared in
 `code/optionsettings.cpp`; [SETTINGS.md](SETTINGS.md) describes it.
 
@@ -372,6 +372,10 @@ lines in the file.
   picture of the finished map view.
 - The screen shake moves the GPU's map together with the frame, and nothing is drawn past the edge of the frame
   (`Video_Set_Layer_Shake`, `tests/autotest/gpu-map-shake.txt`).
+- The classic interface at zoom 1 puts the map and the frame together at the frame's size and scales the result with the
+  chosen filter (`Submit_Joined_Frame` in `code/bgfxbackend.cpp`, `tests/autotest/gpu-map-classic-uneven.txt`), so the
+  picture looks as it does in software in a window of any size. The modern interface, a zoomed view and a pass scale above 1
+  scale the map and the frame each on its own.
 - At 3840x2160 the first 1,500 frames of the large battle benchmark drew 254 pictures per second
   with `GpuRender`, which is the benchmark's limit of 240 per second plus extra draws, and 175 in
   software. Each pass uploads only

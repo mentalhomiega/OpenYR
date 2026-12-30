@@ -112,6 +112,10 @@ struct BackendLayer
 	// The picture is the GPU map texture (gpumap.h) instead of Pixels.
 	bool Gpu;
 
+	// When valid, the frame pixels the layer covers one to one: the two are put together at the frame's size and then
+	// scaled to the window as a frame without a layer is.
+	Rect Joined;
+
 	// The view is moving, so thin lines must keep their look from one present to the next (Submit_Moving_Layer).
 	bool Moving;
 };

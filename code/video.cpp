@@ -30,12 +30,14 @@
 #include "goptions.h"
 #include "hdrcolour.h"
 #include "hdrdisplay.h"
+#include "hud.h"
 #include "misc.h"
 #include "monotonic.h"
 #include "options.h"
 #include "renderthread.h"
 #include "sdl/sdlwindow.h"
 #include "session.h"
+#include "shellmap.h"
 #include "surface.h"
 #include "ui/uishell.h"
 #include "videodirty.h"
@@ -691,6 +693,9 @@ static void Layer_Destination(BackendLayer & layer)
 	layer.DestY = _ScaleInfo.DestY + (int)(dest.Y * _ScaleInfo.ScaleY);
 	layer.DestWidth = _ScaleInfo.DestX + (int)((dest.X + dest.Width) * _ScaleInfo.ScaleX) - layer.DestX;
 	layer.DestHeight = _ScaleInfo.DestY + (int)((dest.Y + dest.Height) * _ScaleInfo.ScaleY) - layer.DestY;
+	// The classic interface at zoom 1 scales the map with the frame, so it looks the same whoever draws the map.
+	bool const one_to_one = _LayerShown.Width == dest.Width && _LayerShown.Height == dest.Height;
+	layer.Joined = (!Modern_Interface() && !Shellmap_Running() && one_to_one) ? dest : Rect(0, 0, 0, 0);
 	bool const between = _MapSubpixelX != 0.0 || _MapSubpixelY != 0.0;
 	layer.Moving = between || (_MapViewMoved && timeGetTime() - _MapViewMovedTime < MAP_MOVING_MS);
 }

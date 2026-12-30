@@ -160,3 +160,6 @@ int Frame_Rates_Left(void);
 int Frame_Rates_Bottom(void);
 
 void Redraw_Map_After_Device_Restart(void);
+
+// Whether the graphics card draws the map view (docs/GPU_MAP.md). The map editor keeps the software's picture.
+bool Gpu_Draws_Map(void);
