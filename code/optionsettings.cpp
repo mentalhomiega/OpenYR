@@ -133,9 +133,8 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "GpuRender",
 		.Flag = &OptionsClass::GpuRender, .Default = true,
 		.Page = GRAPHICS, .Group = GPU_DRAWING, .Label = "GPU rendering",
-		.Tip = "Draws units and effects with the graphics card instead of the processor, which keeps big battles smooth. The switches below need it. Needs the modern interface and the Direct3D 11 renderer.",
+		.Tip = "Draws units and effects with the graphics card instead of the processor, which keeps big battles smooth. The switches below need it. Needs the Direct3D 11 renderer.",
 		.Fold = ADVANCED,
-		.Condition = SettingCondition::MODERN_INTERFACE,
 	},
 	{
 		.Section = "Video", .Key = "GpuVoxels",

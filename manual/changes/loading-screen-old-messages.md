@@ -1,6 +1,7 @@
 ---
 title: Clear the old messages from the loading screen
 category: fix
+release: 0.2.0
 targets:
 - type: key
   id: MessageSize

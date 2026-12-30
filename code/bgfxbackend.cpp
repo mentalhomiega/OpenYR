@@ -76,6 +76,7 @@ static bgfx::TextureHandle _FrameTexture = BGFX_INVALID_HANDLE;
 static bgfx::ProgramHandle _Program = BGFX_INVALID_HANDLE;
 static bgfx::UniformHandle _TextureSampler = BGFX_INVALID_HANDLE;
 static bgfx::FrameBufferHandle _PrescaleTarget = BGFX_INVALID_HANDLE;
+static bgfx::FrameBufferHandle _JoinTarget = BGFX_INVALID_HANDLE;
 static bgfx::VertexLayout _VertexLayout;
 
 static int _FrameWidth = 0;
@@ -89,6 +90,8 @@ static bool _FramePixelArt = false;
 
 static int _PrescaleWidth = 0;
 static int _PrescaleHeight = 0;
+static int _JoinWidth = 0;
+static int _JoinHeight = 0;
 static int _DrawableWidth = 0;
 static int _DrawableHeight = 0;
 static unsigned int _ResetFlags = BGFX_RESET_FLIP_AFTER_RENDER;
@@ -620,31 +623,51 @@ static void Destroy_Prescale_Target(void)
 }
 
 
+static void Destroy_Join_Target(void)
+{
+	Release_Handle(_JoinTarget);
+	_JoinWidth = 0;
+	_JoinHeight = 0;
+}
+
+
 /// <summary>
-/// Makes sure the pixel art filter has an intermediate target of the requested size.
+/// Makes sure an intermediate target of the presenter has the requested size. A target of another size is made again.
 /// </summary>
 /// <returns>bool; Is a target of that size ready to render into?</returns>
-static bool Ensure_Prescale_Target(int width, int height)
+static bool Ensure_Picture_Target(bgfx::FrameBufferHandle & target, int & targetwidth, int & targetheight, int width, int height)
 {
-	if (bgfx::isValid(_PrescaleTarget) && _PrescaleWidth == width && _PrescaleHeight == height) {
+	if (bgfx::isValid(target) && targetwidth == width && targetheight == height) {
 		return(true);
 	}
 
-	Destroy_Prescale_Target();
+	Release_Handle(target);
+	targetwidth = 0;
+	targetheight = 0;
 
 	const bgfx::Caps * caps = bgfx::getCaps();
 	if (width <= 0 || height <= 0 || width > caps->limits.maxTextureSize || height > caps->limits.maxTextureSize) {
 		return(false);
 	}
 
-	_PrescaleTarget = bgfx::createFrameBuffer((uint16_t)width, (uint16_t)height, bgfx::TextureFormat::BGRA8, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
-	if (!bgfx::isValid(_PrescaleTarget)) {
+	target = bgfx::createFrameBuffer((uint16_t)width, (uint16_t)height, bgfx::TextureFormat::BGRA8, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
+	if (!bgfx::isValid(target)) {
 		return(false);
 	}
 
-	_PrescaleWidth = width;
-	_PrescaleHeight = height;
+	targetwidth = width;
+	targetheight = height;
 	return(true);
+}
+
+
+/// <summary>
+/// Makes sure the pixel art filter has an intermediate target of the requested size.
+/// </summary>
+/// <returns>bool; Is a target of that size ready to render into?</returns>
+static bool Ensure_Prescale_Target(int width, int height)
+{
+	return(Ensure_Picture_Target(_PrescaleTarget, _PrescaleWidth, _PrescaleHeight, width, height));
 }
 
 
@@ -1639,6 +1662,7 @@ void Backend_Shutdown(void)
 	Finish_Capture();
 	GpuMap_Shutdown();
 	Destroy_Prescale_Target();
+	Destroy_Join_Target();
 	Destroy_Layer();
 	Destroy_Targets();
 	Destroy_Mask(_FrameMask);
@@ -1763,13 +1787,25 @@ void Backend_Set_VSync(bool vsync)
 }
 
 
+// Keeps the next quad inside the frame's part of the window. The screen shake moves the layer past an edge of the frame, where
+// a window of another shape shows its bars.
+static void Clip_Layer_To_Frame(Rect const & frame)
+{
+	int const left = std::max(frame.X, 0);
+	int const top = std::max(frame.Y, 0);
+	int const right = std::min(frame.X + frame.Width, _DrawableWidth);
+	int const bottom = std::min(frame.Y + frame.Height, _DrawableHeight);
+	bgfx::setScissor((uint16_t)left, (uint16_t)top, (uint16_t)std::max(right - left, 0), (uint16_t)std::max(bottom - top, 0));
+}
+
+
 /// <summary>
 /// Draws a moving layer that is shown larger than its own size at a scale that is not a whole number. It is magnified
 /// to the next whole multiple with point sampling and drawn with linear sampling, as the pixel art filter does for the
 /// frame, so its pixels do not differ in size. False means nothing was submitted and the layer should be drawn the
 /// plain way, as a layer at a whole multiple of its size is.
 /// </summary>
-static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp)
+static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp, Rect const & frame)
 {
 	double const shownwidth = double(layer.ShownWidth) * texturewidth / layer.Width;
 	double const shownheight = double(layer.ShownHeight) * textureheight / layer.Height;
@@ -1795,7 +1831,33 @@ static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const 
 		return(false);
 	}
 	bool const flipv = bgfx::getCaps()->originBottomLeft;
+	Clip_Layer_To_Frame(frame);
 	return(Submit_Shifted_Quad(VIEW_PRESENT, bgfx::getTexture(_PrescaleTarget), (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp, flipv));
+}
+
+
+static bool Submit_Scaled_Picture(bgfx::TextureHandle picture, int destx, int desty, int destwidth, int destheight, BackendScaleMode mode);
+
+
+/// <summary>
+/// Puts the layer and the frame together at the frame's size and scales the result to the window as a frame without a
+/// layer is, so that both keep the look of the chosen filter. False means nothing was submitted.
+/// </summary>
+static bool Submit_Joined_Frame(bgfx::TextureHandle layertexture, BackendLayer const & layer, QuadSource const & shown, int destx, int desty, int destwidth, int destheight, BackendScaleMode mode)
+{
+	if (!Ensure_Picture_Target(_JoinTarget, _JoinWidth, _JoinHeight, _FrameWidth, _FrameHeight)) {
+		return(false);
+	}
+	bgfx::setViewFrameBuffer(VIEW_JOIN, _JoinTarget);
+	bgfx::setViewClear(VIEW_JOIN, BGFX_CLEAR_COLOR, 0x000000FF);
+	bgfx::setViewMode(VIEW_JOIN, bgfx::ViewMode::Sequential);
+	Set_View_Transform(VIEW_JOIN, _JoinWidth, _JoinHeight);
+	// The shift that steadies a moving layer would move the interface too.
+	Backend_Set_Present_Shift(0.0f, 0.0f);
+	unsigned int const sampler = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | BGFX_SAMPLER_POINT;
+	return(Submit_Quad(VIEW_JOIN, layertexture, (float)layer.Joined.X, (float)layer.Joined.Y, (float)layer.Joined.Width, (float)layer.Joined.Height, sampler, false, false, BGFX_INVALID_HANDLE, 0xFFFFFFFF, shown)
+		&& Submit_Quad(VIEW_JOIN, _KeyedFrameTexture, 0.0f, 0.0f, (float)_JoinWidth, (float)_JoinHeight, sampler, false, true)
+		&& Submit_Scaled_Picture(bgfx::getTexture(_JoinTarget), destx, desty, destwidth, destheight, mode));
 }
 
 
@@ -1880,12 +1942,16 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 		}
 	}
 
+	Rect const frame(destx, desty, destwidth, destheight);
 	bool const layer_masked = _MaskView && bgfx::isValid(layermask);
-	bool layer_drawn = false;
-	if (layer_missing) {
-		layer_drawn = true;
-	} else if (!layer_masked && !layer_shrunk && layer.Moving) {
-		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
+	bool const joined = !layer_missing && !layer_masked && layer.Joined.Is_Valid() && layerwidth == layer.Width
+		&& Submit_Joined_Frame(layertexture, layer, shown, destx, desty, destwidth, destheight, mode);
+	bool layer_drawn = joined || layer_missing;
+	if (!layer_drawn && !layer_masked && !layer_shrunk && layer.Moving) {
+		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp, frame);
+	}
+	if (!layer_drawn) {
+		Clip_Layer_To_Frame(frame);
 	}
 	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | (layer_shrunk ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
 		return(false);
@@ -1894,12 +1960,15 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 		return(true);
 	}
 
-	unsigned int const framesampler = clamp | (mode == BACKEND_SCALE_LINEAR ? 0 : BGFX_SAMPLER_POINT);
-	_FramePointSampled = (framesampler & BGFX_SAMPLER_POINT) != 0;
-	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
 	if (masks && _KeyedMaskUploaded) {
 		Submit_Mask(_KeyedMaskTexture, (float)destx, (float)desty, (float)destwidth, (float)destheight, true, false);
 	}
+	if (joined) {
+		return(true);
+	}
+	unsigned int const framesampler = clamp | (mode == BACKEND_SCALE_LINEAR ? 0 : BGFX_SAMPLER_POINT);
+	_FramePointSampled = (framesampler & BGFX_SAMPLER_POINT) != 0;
+	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
 	return(Submit_Quad(VIEW_PRESENT, _KeyedFrameTexture, (float)destx, (float)desty, (float)destwidth, (float)destheight, framesampler, false, true));
 }
 
@@ -1934,6 +2003,40 @@ static bgfx::TextureHandle Prescale_Picture(bgfx::TextureHandle picture, int des
 		}
 	}
 	return(source);
+}
+
+
+/// <summary>
+/// Submits a picture of the frame's size to the window through the chosen filter. False means nothing was submitted.
+/// </summary>
+static bool Submit_Scaled_Picture(bgfx::TextureHandle picture, int destx, int desty, int destwidth, int destheight, BackendScaleMode mode)
+{
+	bgfx::TextureHandle source = picture;
+	unsigned int samplerflags = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
+	bool from_prescale = false;
+
+	if (mode == BACKEND_SCALE_NEAREST) {
+		samplerflags |= BGFX_SAMPLER_POINT;
+	}
+
+	if (mode == BACKEND_SCALE_PIXELART) {
+		source = Prescale_Picture(picture, destwidth, destheight, samplerflags, from_prescale);
+	}
+
+	// Clearing the whole window is what paints the bars beside a frame that does not
+	// share the window's shape.
+	bgfx::setViewFrameBuffer(VIEW_PRESENT, Frame_Target());
+	bgfx::setViewClear(VIEW_PRESENT, BGFX_CLEAR_COLOR, 0x000000FF);
+	Set_View_Transform(VIEW_PRESENT, _DrawableWidth, _DrawableHeight);
+
+	_FramePointSampled = (samplerflags & BGFX_SAMPLER_POINT) != 0;
+	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
+
+	bool const flipv = from_prescale && bgfx::getCaps()->originBottomLeft;
+	if (Present_Shift_Is_Fractional()) {
+		samplerflags &= ~BGFX_SAMPLER_POINT;
+	}
+	return(Submit_Shifted_Quad(VIEW_PRESENT, source, (float)destx, (float)desty, (float)destwidth, (float)destheight, samplerflags, flipv));
 }
 
 
@@ -2010,32 +2113,7 @@ bool Backend_Present(void const * pixels, int pitch, int destx, int desty, int d
 
 	// The debug view draws the frame mask where the picture would be.
 	bgfx::TextureHandle const picture = (_MaskView && _FrameMask.Uploaded) ? _FrameMask.Handle : _FrameTexture;
-	bgfx::TextureHandle source = picture;
-	unsigned int samplerflags = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
-	bool from_prescale = false;
-
-	if (mode == BACKEND_SCALE_NEAREST) {
-		samplerflags |= BGFX_SAMPLER_POINT;
-	}
-
-	if (mode == BACKEND_SCALE_PIXELART) {
-		source = Prescale_Picture(picture, destwidth, destheight, samplerflags, from_prescale);
-	}
-
-	// Clearing the whole window is what paints the bars beside a frame that does not
-	// share the window's shape.
-	bgfx::setViewFrameBuffer(VIEW_PRESENT, Frame_Target());
-	bgfx::setViewClear(VIEW_PRESENT, BGFX_CLEAR_COLOR, 0x000000FF);
-	Set_View_Transform(VIEW_PRESENT, _DrawableWidth, _DrawableHeight);
-
-	_FramePointSampled = (samplerflags & BGFX_SAMPLER_POINT) != 0;
-	_FramePixelArt = (mode == BACKEND_SCALE_PIXELART);
-
-	bool flipv = from_prescale && bgfx::getCaps()->originBottomLeft;
-	if (Present_Shift_Is_Fractional()) {
-		samplerflags &= ~BGFX_SAMPLER_POINT;
-	}
-	bool const shown = Submit_Shifted_Quad(VIEW_PRESENT, source, (float)destx, (float)desty, (float)destwidth, (float)destheight, samplerflags, flipv);
+	bool const shown = Submit_Scaled_Picture(picture, destx, desty, destwidth, destheight, mode);
 
 	// The frame mask covers the rectangle the picture covers. Without one, that rectangle is zeroed.
 	if (masks) {
