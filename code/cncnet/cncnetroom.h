@@ -39,9 +39,9 @@ inline constexpr int CNCNET_ROOM_PROTOCOL = 1;
 inline constexpr std::size_t CNCNET_ROOM_LINE_LIMIT = 430;
 
 
-// The roster and the start message of a room above MAX_CNCNET_PLAYERS players travel in pieces, since 16 rows or
-// seats do not fit one line. A piece is "<set>;<index>;<count>;<text>"; the texts of one set's pieces, joined by the
-// separator, are the whole text. A room of MAX_CNCNET_PLAYERS or fewer sends the whole text in one line, as it always has.
+// The options, the roster and the start message of a room travel in pieces when they do not fit one line. The last two
+// always do in a room above MAX_CNCNET_PLAYERS people. A piece is "<set>;<index>;<count>;<text>"; the texts of one set's pieces, joined by the
+// separator, are the whole text.
 // A set number grows with each message, so a piece of an older set that arrives late is ignored.
 struct CnCNetRoomPiecesType
 {
@@ -259,7 +259,7 @@ class CnCNetRoomClass
 		// Host only: how many people have joined the channel but not said hello yet; they hold the start back.
 		std::size_t Pending_Count(void) const { return(Pending.size() + Waiting.size()); }
 
-		// False when the room cannot start or the start message would pass CNCNET_ROOM_LINE_LIMIT; Take_Problem
+		// False when the room cannot start or a part of the start message would pass CNCNET_ROOM_LINE_LIMIT; Take_Problem
 		// then says why in the second case. With guests who are not ready the start goes ahead only when Force_Problem is
 		// empty and named holds every one of them, so it never starts with a player the host was not asked about. The
 		// start message lists them (Forced), which is how a guest that is not ready knows it may play.
@@ -324,7 +324,8 @@ class CnCNetRoomClass
 		void Host_Request(CnCNetRoomPlayerType & player, IRCEventType const & event);
 		void Host_Ready(CnCNetRoomPlayerType & player, IRCEventType const & event);
 		void Guest_Message(IRCEventType const & event);
-		void Guest_Options(IRCEventType const & event);
+		void Guest_Options(std::string const & text);
+		void Guest_Options_Piece(IRCEventType const & event);
 		void Guest_Players(IRCEventType const & event);
 		void Guest_Player_Piece(IRCEventType const & event);
 		void Guest_Start_Piece(IRCEventType const & event);
@@ -342,6 +343,7 @@ class CnCNetRoomClass
 		// A room whose seats are all taken, or that has a spectator, lets more people in than it has seats.
 		bool Spectator_Room(void) const { return(Spectators_On() && People_Cap() > MAX_CNCNET_PLAYERS && (Playing_Count() >= Config.Limits.MaxPlayers || Watching_Count() > 0)); }
 		bool Wide_Room(void) const { return(Config.Limits.MaxPlayers > MAX_CNCNET_PLAYERS || Spectator_Room()); }
+		bool Wide_List(void) const { return(PlayerList.size() > static_cast<std::size_t>(MAX_CNCNET_PLAYERS)); }
 		void Send_Channel_Limit(void);
 		void Player_Left(std::string const & nick);
 		void Forget_Pending(std::string const & nick);
@@ -357,6 +359,8 @@ class CnCNetRoomClass
 		void Take_Players(std::vector<CnCNetRoomPlayerType> players);
 		void Send_Part(void);
 		void Send_CTCP(std::string const & command, std::string const & arguments, std::string const & key = std::string());
+		bool Send_Whole(char const * command, char const * piece_command, std::string const & arguments, char separator,
+			std::string const & key, bool in_pieces, std::string & problem);
 		void Send_Options(void);
 		void Send_Players(void);
 		void Close(std::string const & reason);
@@ -374,6 +378,7 @@ class CnCNetRoomClass
 		uint64_t Now = 0;
 		uint32_t PieceSet = 0;
 		int ChannelLimit = 0;
+		CnCNetRoomPiecesReaderClass OptionPieces;
 		CnCNetRoomPiecesReaderClass PlayerPieces;
 		CnCNetRoomPiecesReaderClass StartPieces;
 		std::vector<std::string> BanList;

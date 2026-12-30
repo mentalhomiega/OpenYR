@@ -400,6 +400,7 @@ Above 8 players the room changes in these places:
 | What | How |
 | --- | --- |
 | Roster | More than 8 rows travel as `OYRPLAYERP` pieces, `<set>;<index>;<count>;<rows>`, each within `CNCNET_ROOM_LINE_LIMIT`, built by `CnCNet_Split_Room_Text` and put back together by `CnCNetRoomPiecesReaderClass`. A guest takes a roster only when every piece of its set has arrived, in any order, and ignores a piece of an older set. A row that cannot fit a line alone refuses the roster with a message to the host. |
+| Long messages | The options, the roster and the start of a smaller room travel in such pieces too when one line cannot hold them, the options as `OYROPTSP`. |
 | Start | More than 8 players start with `OYRSTARTP` pieces of the same form, split between the key=value entries; the guest starts when the set is whole and the options digest matches. |
 | Channel limit | The room opens with `+klnNs <key> 8` as always. When the seats pass 8 the host sends `MODE +l <seats>`, and `MODE +l 8` when they fall back. |
 | Who may be the ninth | A joiner past the eighth is not listed at its join. Its hello shows its build. A build that is not the host's is refused with a message, a joiner that never says hello is refused after the hello time (as every joiner that does not say hello is), and a joiner on the host's build waits while any listed player has not shown the host's build, up to half the hello time, then is refused with a message. A stock client in the room therefore keeps it at eight people. |

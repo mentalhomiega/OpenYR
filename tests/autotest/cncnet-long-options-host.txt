@@ -1,0 +1,100 @@
+; The host of an online room with 14 computer players, each with an AI, a difficulty and a team of its own. The options of the room do not
+; fit one chat line in Mental Omega, so they go to the guest (cncnet-long-options-guest.txt) in pieces.
+; Expected: the stand-in's log has lines with OYROPTSP, #startnote never says that the options cannot be sent, both rooms list the same
+; computer players, and the children of both copies log "long options frame 300" with the same sync log.
+; Run: see cncnet-match-host.txt for the stand-ins and the settings, with Nick=Hosty, HostMap=bermudatriangle.map and a MatchArguments
+; script of cncnet-long-options-child.txt here and Nick=Guesty for the guest.
+;   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -BinDir <copy of bin\Release> -Script src-agent134/tests/autotest/cncnet-long-options-host.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 400 -Filter "AUTOTEST|UISCRIPT|Exception"
+; Manual: needs two copies and the two local stand-ins.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host Game
+ui waitfor go 60
+ui waittext seats|Guesty 200
+ui wait 2000
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click addcomputer
+ui wait 200
+ui click kind1
+ui wait 500
+ui set computer-ai 2
+ui wait 300
+ui set computer-level 2
+ui wait 300
+ui click computer-copy
+ui wait 300
+ui click computer-done
+ui wait 300
+ui set team1 2
+ui wait 200
+ui set team2 3
+ui wait 200
+ui set team3 4
+ui wait 200
+ui set team4 1
+ui wait 200
+ui set team5 2
+ui wait 200
+ui set team6 3
+ui wait 200
+ui set team7 4
+ui wait 200
+ui set team8 1
+ui wait 200
+ui set team9 2
+ui wait 200
+ui set team10 3
+ui wait 200
+ui set team11 4
+ui wait 200
+ui set team12 1
+ui wait 200
+ui set team13 2
+ui wait 200
+ui set team14 3
+ui wait 200
+ui wait 4000
+ui text #startnote
+ui text #seats
+ui shot long-options-host
+ui waittext seats|Ready 100
+ui wait 25000
+ui text #startnote
+ui click go
+ui wait 5000
+ui text #startnote
+ui wait 20000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -25,6 +25,7 @@
 #include "cncnet/ircclient.h"
 #include "cncnet/ircmessage.h"
 #include "cncnet/tcpstream.h"
+#include "computerseats.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -2026,33 +2027,77 @@ void Test_Room_Line_Limit(void)
 	Check(host.Can_Start() && host.Start(info) && Sent_Command(host.Take_Outgoing(), "OYRSTART") && host.Take_Problem().empty(),
 		"line limit: that start is sent");
 
-	// Nicks of 30 characters push both lines past the limit.
+	// Nicks of 30 characters push both lines past the limit, so the list and the start go out in pieces.
 	std::vector<std::string> long_names = Long_Names(8, 30);
 	CnCNetRoomClass crowded = Full_Host(long_names, true);
 	sent = crowded.Take_Outgoing();
-	Check(crowded.Players().size() == 8, "line limit: eight players with 30-character nicks join");
-	std::string const problem = crowded.Take_Problem();
-	Check(problem.find("player list") != std::string::npos && problem.find(std::to_string(CNCNET_ROOM_LINE_LIMIT)) != std::string::npos,
-		"line limit: the host is told when the player list is too long to send");
-	Check(crowded.Take_Problem().empty(), "line limit: the host is told about the player list once");
-	crowded.Apply(Room_Event(IRCEventKind::CTCP, long_names[3], ROOM, "OYRREADY", "0"), 200);
-	Check(!Sent_Command(crowded.Take_Outgoing(), "OYRPLAYERS") && crowded.Take_Problem().empty(),
-		"line limit: later changes to a too-long list are not sent and not repeated");
-
-	crowded.Apply(Room_Event(IRCEventKind::CTCP, long_names[3], ROOM, "OYRREADY", "1"), 210);
-	crowded.Take_Outgoing();
+	Check(crowded.Players().size() == 8 && Sent_Command(sent, "OYRPLAYERP") && crowded.Take_Problem().empty(),
+		"line limit: eight players with 30-character nicks are listed in pieces");
+	CnCNetRoomConfigType config = Room_Config(long_names[3], Build_Id("a48ea63", false, "x64", 0x20000));
+	config.HostNick = long_names[0];
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(config, 0);
+	guest.Apply(Room_Event(IRCEventKind::JOINED, long_names[3], ROOM), 0);
+	auto const pass_on = [&](uint64_t now) {
+		bool short_lines = true;
+		for (CnCNetRoomSendType const & send : crowded.Take_Outgoing()) {
+			short_lines = short_lines && CnCNet_Room_Line_Length(ROOM, send.Command, send.Text) <= CNCNET_ROOM_LINE_LIMIT;
+			guest.Apply(Room_Event(IRCEventKind::CTCP, long_names[0], ROOM, send.Command, send.Text), now);
+		}
+		return(short_lines);
+	};
+	crowded.Set_Options({{"Map", "Lake"}});
+	for (std::size_t index = 1; index < long_names.size(); ++index) {
+		crowded.Apply(Room_Event(IRCEventKind::CTCP, long_names[index], ROOM, "OYRREADY", "1"), 210);
+	}
+	Check(pass_on(220) && guest.Status() == CnCNetRoomStatus::IN_ROOM && guest.Players().size() == 8 && guest.Players()[7].Name == long_names[7],
+		"line limit: a guest puts the list together again");
 	std::mt19937 random_long(7);
 	CnCNetMatchType const long_match = CnCNet_Settle_Match(crowded.Players(), sides, 8, {0, 1, 2, 3, 4, 5, 6, 7}, "tunnel-eu.cncnet.example", 50001, random_long);
-	Check(crowded.Can_Start() && !crowded.Start(CnCNet_Match_Info(long_match)), "line limit: a start line over the limit is refused");
-	Check(crowded.Status() == CnCNetRoomStatus::IN_ROOM && crowded.Start_Info().empty() && !Sent_Command(crowded.Take_Outgoing(), "OYRSTART"),
-		"line limit: a refused start sends nothing and leaves the room as it was");
-	Check(crowded.Take_Problem().find("start message") != std::string::npos, "line limit: the host is told why the start was refused");
+	std::map<std::string, std::string> const long_info = CnCNet_Match_Info(long_match);
+	Check(CnCNet_Room_Line_Length(ROOM, "OYRSTART", CnCNetRoomClass::Encode_Map(long_info)) > CNCNET_ROOM_LINE_LIMIT
+			&& crowded.Can_Start() && crowded.Start(long_info), "line limit: a start over the limit of one line goes ahead");
+	Check(pass_on(230) && guest.Status() == CnCNetRoomStatus::STARTING && guest.Start_Info() == long_info,
+		"line limit: the guest starts the same match");
+}
 
-	// Once enough players leave, the same room sends again.
-	for (std::size_t index = 7; index >= 3; --index) {
-		crowded.Apply(Room_Event(IRCEventKind::PARTED, long_names[index], ROOM), 300);
+
+// The options of a room with 14 computer players, each with a country, a color, a team and a start of its own.
+void Test_Room_Many_Computers(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b1"), 0);
+	Seat_Guest(host, guest, true);
+
+	std::map<std::string, std::string> options = {
+		{"Map", "circuitboard.map"}, {"MapName", "(2-4) Circuit Board"}, {"MapSHA1", "0123456789abcdef0123456789abcdef01234567"},
+		{"AIPlayers", "14"}, {"AIDifficulty", "1"}, {"FrameSendRate", "6"}, {"MaxAhead", "40"}, {"Protocol", "2"}};
+	ComputerSeatListType seats(14);
+	for (int seat = 0; seat < 14; seat++) {
+		seats[seat] = ComputerSeatType{2, seat % 10, seat % 8, 3, seat % 8};
 	}
-	Check(Sent_Command(crowded.Take_Outgoing(), "OYRPLAYERS"), "line limit: the player list is sent again once it fits");
+	options[CNCNET_OPTION_COMPUTER_SEATS] = Computer_Seats_Text(seats);
+	options["LobbyMode"] = "Tournament 2v2";
+	options["LobbyValues"] = "1.1.2.0..3.1.2.0.0.1.2.0.1.0";
+	for (char const * name : {"Bases", "Crates", "ShortGame", "Allies", "HarvTruce", "FogOfWar", "Bridges", "MultiEngineer", "MCVRedeploy", "Superweapons", "BuildOffAlly"}) {
+		options[name] = "1";
+	}
+	Check(CnCNet_Room_Line_Length(ROOM, "OYROPTS", CnCNetRoomClass::Encode_Map(options)) > CNCNET_ROOM_LINE_LIMIT,
+		"many computers: the options do not fit one line");
+	host.Set_Options(options);
+	std::vector<CnCNetRoomSendType> const sent = Deliver(host, "Host", {&guest}, 500);
+	bool short_lines = true;
+	for (CnCNetRoomSendType const & send : sent) {
+		short_lines = short_lines && CnCNet_Room_Line_Length(ROOM, send.Command, send.Text) <= CNCNET_ROOM_LINE_LIMIT;
+	}
+	Check(short_lines && Sent_Command(sent, "OYROPTSP") && !Sent_Command(sent, "OYROPTS") && host.Take_Problem().empty(),
+		"many computers: the options go out in pieces that each fit one line");
+	Check(guest.Options() == options && !guest.Find_Player("Guest")->Ready, "many computers: the guest has all of them and accepts again");
+	guest.Set_Ready(true);
+	Deliver(guest, "Guest", {&host}, 510);
+	Check(host.Can_Start(), "many computers: the host can start");
+	options.erase(CNCNET_OPTION_COMPUTER_SEATS);
+	host.Set_Options(options);
+	Check(Sent_Command(Deliver(host, "Host", {&guest}, 520), "OYROPTS") && guest.Options() == options, "many computers: shorter options go out in one line again");
 }
 
 
@@ -2727,6 +2772,7 @@ int main(void)
 	Test_Spawn();
 	Test_Room_Line_Limit();
 	Test_Room_Options_Line_Limit();
+	Test_Room_Many_Computers();
 	Test_Mode_Teams();
 	Test_Wide_Room();
 	Test_Match_End_Marker();

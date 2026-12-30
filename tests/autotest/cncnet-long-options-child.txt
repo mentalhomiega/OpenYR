@@ -1,0 +1,4 @@
+; The match a cncnet-long-options-host.txt test starts in its child copy.
+0 log long options frame 0
+300 log long options frame 300
+1500 quit
