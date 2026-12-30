@@ -410,6 +410,8 @@ class AStarClass
 		struct HierCacheKey {
 			int Subzones[2][SUBZONE_COUNT];
 			int MZone;
+			unsigned int ThreatMap;		// HouseClass::ThreatMapID for a unit that avoids threats, or 0
+			int Avoidance[2];			// the bits of its FootClass::Threat_Avoidance_Value, or 0
 			bool operator==(HierCacheKey const & other) const { return(memcmp(this, &other, sizeof(HierCacheKey)) == 0); }
 		};
 

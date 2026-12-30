@@ -472,6 +472,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	memset(BuildingsKilled, 0, sizeof(BuildingsKilled));
 	IniName = Fetch_String(TXT_COMPUTER);	// Default computer name.
 	memset((void *)&Regions[0], 0x00, sizeof(Regions));
+	Note_Threat_Change();
 	//Allies |= (1L << HeapID);
 	Control.Allies.Set(this);
 
@@ -3140,6 +3141,11 @@ void HouseClass::Adjust_Threat(int region, int threat)
 	int neg;
 	int * val = &_val[0];
 	int * thr = &_thr[0];
+
+	if (threat == 0) {
+		return;
+	}
+	Note_Threat_Change();
 
 	if (threat < 0) {
 		threat = -threat;
@@ -11151,6 +11157,17 @@ void HouseClass::Clear_Anger(HouseClass const * house)
 
 
 /// <summary>
+/// Gives this house's threat map a number that no threat map had before, so that what was worked out from the map
+/// that stood until now is not used again. Call this whenever a value of Regions may change.
+/// </summary>
+void HouseClass::Note_Threat_Change(void)
+{
+	static unsigned int _last = 0;
+	ThreatMapID = ++_last;
+}
+
+
+/// <summary>
 /// Rebuilds this house's threat map.
 /// Every object that this house has reason to fear adds its risk rating to the map region
 /// it stands in. The computer consults the resulting map whenever it needs to know which
@@ -11161,6 +11178,7 @@ void HouseClass::Recalc_Threat_Regions(void)
 {
 	int i;
 
+	Note_Threat_Change();
 	for (i = 0; i < MAP_TOTAL_REGIONS; i++) {
 		Regions[i].Reset_Threat();
 	}

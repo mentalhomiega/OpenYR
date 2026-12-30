@@ -50,6 +50,10 @@
 #include <utility>
 
 
+// A unit whose avoidance is no larger than this pays no heed to threats.
+static constexpr double THREAT_AVOIDANCE_LEAST = 0.00001;
+
+
 /*
 **	This is the marker to signify the end of the path list.
 */
@@ -1724,7 +1728,7 @@ bool AStarClass::Plot_Straight_Line(FacingType * moves, int move_count, Cell con
 	double avoidance = foot->Threat_Avoidance_Value();
 	int threats = 0;
 	HouseClass * house = foot->House;
-	bool avoid_threats = avoidance > 0.00001;
+	bool avoid_threats = avoidance > THREAT_AVOIDANCE_LEAST;
 
 	bool blocked = false;
 
@@ -1860,14 +1864,19 @@ bool AStarClass::Find_Path_Hierarchical(Cell const & from, Cell const & to, MZon
 
 /// <summary>
 /// Builds the cache key for a hierarchical search.
-/// A search with banned edges, or one for a unit that avoids threats, is not remembered because
-/// its result depends on more than the key.
+/// A search with banned edges is not remembered because its result depends on more than the key.
+/// One for a unit that avoids threats is remembered for as long as its house's threat map stands.
 /// </summary>
 /// <returns>bool; Can this search be remembered?</returns>
 bool AStarClass::Make_Hier_Cache_Key(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot, HierCacheKey & key) const
 {
-	if (foot != NULL && foot->Threat_Avoidance_Value() > 0.00001) {
-		return(false);
+	key.ThreatMap = 0;
+	key.Avoidance[0] = key.Avoidance[1] = 0;
+	if (foot != NULL && foot->Threat_Avoidance_Value() > THREAT_AVOIDANCE_LEAST) {
+		double const avoidance = foot->Threat_Avoidance_Value();
+		static_assert(sizeof(key.Avoidance) == sizeof(avoidance));
+		memcpy(key.Avoidance, &avoidance, sizeof(avoidance));
+		key.ThreatMap = foot->House->ThreatMapID;
 	}
 	for (int level = 0; level < SUBZONE_COUNT; level++) {
 		if (!HierBannedEdges[level].empty()) {
@@ -1999,7 +2008,7 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 
 	HouseClass * house = foot != NULL ? foot->House : NULL;
 
-	bool avoid_threats = threat_avoidance > 0.00001;
+	bool avoid_threats = threat_avoidance > THREAT_AVOIDANCE_LEAST;
 
 	for (int subzone_level = SUBZONE_COARSE; subzone_level >= SUBZONE_FINE; subzone_level--) {
 		HierQueue->Clear();
@@ -2056,17 +2065,20 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 
 				int conn_count = Map.SubzoneTracking[subzone_level][from_subzone].Connections.Count();
 				for (int conn_idx = 0; conn_idx < conn_count; conn_idx++) {
-					int threat = 0;
 					int to_subzone = connection[conn_idx].SubzoneID;
 					VisitMark & visit = visits[to_subzone];
-					// No link without threat has a price below zero, so the way back to a subzone this cheap is settled.
-					if (!avoid_threats && visit.Stamp == UniqueID && visit.Cost <= best_node->Score) {
+					// No link has a price below zero, so the way back to a subzone this cheap is settled.
+					if (visit.Stamp == UniqueID && visit.Cost <= best_node->Score) {
 						continue;
 					}
-					bool is_cross_block = connection[conn_idx].IsCrossBlock;
 					PassabilityType passability = Map.SubzoneTracking[subzone_level][to_subzone].Passability;
 					int to_coarser_subzone = Map.SubzoneTracking[subzone_level][to_subzone].ParentSubzoneID;
+					if (pass_table[passability] != TRAVERSAL_PASSABLE || !(is_coarse || coarser_final_ids[to_coarser_subzone] == UniqueID || passability == PASSABLE_CRUSH)) {
+						continue;
+					}
 
+					bool is_cross_block = connection[conn_idx].IsCrossBlock;
+					int threat = 0;
 					if (avoid_threats) {
 						threat = Map.Region_Threat(house, subzone_level, from_subzone, to_subzone) * threat_avoidance;
 					}
@@ -2076,7 +2088,7 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 					static const float _passability_scores[PASSABLE_COUNT] = {1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0};
 					float score = _passability_scores[passability] + best_node->Score + (double)threat + extra_score;
 
-					if ((visit.Stamp != UniqueID || visit.Cost > score) && (is_coarse || coarser_final_ids[to_coarser_subzone] == UniqueID || passability == PASSABLE_CRUSH) && pass_table[passability] == TRAVERSAL_PASSABLE) {
+					if (visit.Stamp != UniqueID || visit.Cost > score) {
 						if (no_banned_edges || !Subzone_Edge_Banned(from_subzone, to_subzone, subzone_level)) {
 							AStarHierarchicalNode new_node;
 							new_node.ParentIndex = best_node->NodeIndex;
@@ -2703,7 +2715,7 @@ bool AStarClass::Make_Fail_Key(Cell const & from, Cell const & to, FootClass con
 	key.Type = (uintptr_t)foot->TClass;
 	key.Rtti = foot->RTTI;
 	key.Flags = Fail_Mover_Flags(foot) | (foot->IsOnBridge ? 1 : 0) | (Rule->PathUnrestrictedFallback ? 32 : 0)
-		| (foot->Threat_Avoidance_Value() > 0.00001 ? PATHFAIL_KEY_AVOIDS_THREATS : 0);
+		| (foot->Threat_Avoidance_Value() > THREAT_AVOIDANCE_LEAST ? PATHFAIL_KEY_AVOIDS_THREATS : 0);
 	return(true);
 }
 

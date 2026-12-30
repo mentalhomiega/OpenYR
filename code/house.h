@@ -1433,6 +1433,10 @@ class HouseClass : public AbstractClass
 		*/
 		RegionClass Regions[MAP_TOTAL_REGIONS];
 
+		// Names what Regions holds: no other house and no earlier state of this one has the same number. Not saved.
+		unsigned int ThreatMapID;
+		void Note_Threat_Change(void);
+
 	/*
 	**	These values are for multiplay only.
 	*/
