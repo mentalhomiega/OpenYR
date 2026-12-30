@@ -58,6 +58,25 @@ int main(void)
 			host.Queue->Num_Receive() == visit_number * packets);
 	}
 
+	// The host tells the guests of a file transfer apart by their addresses, and drops one whose packet it gave up.
+	IPXAddressClass one(0x0200007f, 0x0102);
+	IPXAddressClass two(0x0300007f, 0x0102);
+	IPXGlobalConnClass sender(64, 128, 64, IPXGlobalConnClass::COMMAND_AND_CONQUER2);
+	sender.Init();
+	int payload = 0;
+	sender.Send_Packet(&payload, sizeof(payload), &one, 1);
+	sender.Send_Packet(&payload, sizeof(payload), &two, 1);
+	sender.Send_Packet(&payload, sizeof(payload), &two, 1);
+	Expect("each address has its own packets on the way", sender.Num_Send_To(one) == 1 && sender.Num_Send_To(two) == 2);
+	sender.Queue->Get_Send(1)->IsACK = 1;
+	Expect("an acknowledged packet is not on the way", sender.Num_Send_To(two) == 1);
+	sender.Queue->Get_Send(2)->IsUndeliverable = 1;
+	sender.Discard_Undeliverable_Packets();
+	Expect("an address that did not answer is remembered, the other is not", sender.Has_Given_Up(two) && !sender.Has_Given_Up(one));
+	Expect("and nothing is on the way to it", sender.Num_Send_To(two) == 0 && sender.Num_Send_To(one) == 1);
+	sender.Forget_Given_Up();
+	Expect("a new transfer starts afresh", !sender.Has_Given_Up(two));
+
 	if (Failures != 0) {
 		return(1);
 	}

@@ -362,10 +362,11 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 | --- | --- |
 | File offered by the host | The name is a short name with an extension of `.MAP`, `.MPR`, `.YRM`, `.MMX`, `.SED` or `.BIN`, and a DOS device name such as `CON` is refused. A host cannot choose `RA2MD.INI` or another settings file. |
 | File download | The guest writes `<name>.PART` and moves it over the old file when every chunk has arrived. A transfer that times out leaves the old file unchanged. |
+| File upload | The host keeps up to 10 blocks on the way to each guest, and 120 to all of them. There is no limit on the whole transfer: a guest is left out when it leaves a packet unanswered for the global channel's 10 seconds, and the others go on. |
 | Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
 | Roster | The roster never holds more than `MAX_NETWORK_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
 | Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |
-| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE`, `NET_REJECT_JOIN` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`, and it answers `NET_REQ_PREVIEW` only for the address of a player in the room. |
+| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE`, `NET_REJECT_JOIN` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`, and it answers `NET_REQ_PREVIEW` only for the address of a player in the room. In a room, a `NET_MESSAGE` is shown only from the roster address that holds its name. |
 
 A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
 
@@ -383,7 +384,7 @@ Guests also keep to the names in the host's options text. A player who is no lon
 
 A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A room of the built-in CnCNet lobby holds up to 16 too; see [CnCNet rooms above eight players](#cncnet-rooms-above-eight-players). A room of the CnCNet client, and every launch file the client writes, stays at MAX_CNCNET_PLAYERS (8). A launch file may seat up to 16 people.
 
-No packet has a per-player array. The roster travels as name, house and colour in the game options text, which stays under MAX_GAMEOPT_LENGTH with 16 players. Event IDs are house indexes, so 16 fit.
+No packet has a per-player array. The roster travels as name, house, colour, team and start in the game options text of at most MAX_GAMEOPT_LENGTH bytes. Players that do not fit, as 16 long names in three-byte letters do not, follow in a second text, `P<tag>,<rows>`, and the first then ends with `+<tag>`. The tag is a hash of all the rows, so a guest joins two texts of one roster only, in whichever order they arrive (`GameoptRules::Split_Roster`, `RosterReaderClass`). Event IDs are house indexes, so 16 fit.
 
 The network version carries a revision in its top byte (`NETWORK_REVISION` in [`code/version.h`](../code/version.h)), and `Build_Number` carries it in its last part. Builds up to Beta 37 compare only these two, so the revision has to rise when a new build must refuse them. Newer builds compare the build id first; see [Two builds that meet](#two-builds-that-meet).
 
@@ -400,6 +401,7 @@ Above 8 players the room changes in these places:
 | What | How |
 | --- | --- |
 | Roster | More than 8 rows travel as `OYRPLAYERP` pieces, `<set>;<index>;<count>;<rows>`, each within `CNCNET_ROOM_LINE_LIMIT`, built by `CnCNet_Split_Room_Text` and put back together by `CnCNetRoomPiecesReaderClass`. A guest takes a roster only when every piece of its set has arrived, in any order, and ignores a piece of an older set. A row that cannot fit a line alone refuses the roster with a message to the host. |
+| Long messages | The options, the roster and the start of a smaller room travel in such pieces too when one line cannot hold them, the options as `OYROPTSP`. |
 | Start | More than 8 players start with `OYRSTARTP` pieces of the same form, split between the key=value entries; the guest starts when the set is whole and the options digest matches. |
 | Channel limit | The room opens with `+klnNs <key> 8` as always. When the seats pass 8 the host sends `MODE +l <seats>`, and `MODE +l 8` when they fall back. |
 | Who may be the ninth | A joiner past the eighth is not listed at its join. Its hello shows its build. A build that is not the host's is refused with a message, a joiner that never says hello is refused after the hello time (as every joiner that does not say hello is), and a joiner on the host's build waits while any listed player has not shown the host's build, up to half the hello time, then is refused with a message. A stock client in the room therefore keeps it at eight people. |
@@ -597,6 +599,7 @@ The host of a CnCNet room or a LAN game can start while some guests are not read
 | Message | From | Text |
 | --- | --- | --- |
 | `OYRFILES` | guest to host | the digest of the options it is about, then the reason it lacks the map or files, empty when it has them. Sent when the options change and when its answer changes, and rechecked every 2 seconds. While the guest's copy of a match runs, the reason is that it is still in the last match, which keeps a host who came back early from forcing the next start |
+| `OYRREADY` | guest to host | `0`, or `1;` and the digest of the options the guest accepts. The host ignores an accept of other options than its present ones. A guest on another build than the host sends `1` alone. |
 | `OYRDECLINE` | guest to host | why this machine will not play the start it got |
 | `OYRABORT` | host to the room | why the match is cancelled |
 

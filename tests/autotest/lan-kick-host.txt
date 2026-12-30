@@ -1,5 +1,6 @@
 ; The host half of a LAN game where the host kicks the guest (lan-kick-guest.txt).
-; Expected: the player list counts 2 before the kick and 1 after it, on the guest's own answer.
+; Expected: the player list counts 2 before the kick and 1 after it, on the guest's own answer. A row for an open seat, which an empty room
+; shows, does not count.
 ; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/lan-kick-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Filter "AUTOTEST (count|text)|Exception" -Settings "[MultiPlayer]`nHandle=Hosty"
 ; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
 ui waitfor backdrop
@@ -12,12 +13,12 @@ ui wait 500
 ui click new
 ui waitfor swatch0 60
 ui wait 60000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui choose Guesty
 ui wait 500
 ui press Remove
 ui wait 6000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui wait 5000
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

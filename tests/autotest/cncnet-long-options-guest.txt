@@ -1,0 +1,26 @@
+; The guest of cncnet-long-options-host.txt; see that file. It lists the computer players it was sent and accepts.
+; Manual: needs two copies and the two local stand-ins.
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Online lobby 60
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui waittext Hosty's game 200
+ui choose Hosty's game
+ui wait 1000
+ui press Join
+ui waitfor accept 60
+ui wait 40000
+ui text #seats
+ui text #startnote
+ui shot long-options-guest
+ui press Accept
+ui wait 5000
+ui text #startnote
+ui wait 45000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

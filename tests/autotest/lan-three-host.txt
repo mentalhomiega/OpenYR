@@ -11,9 +11,9 @@ ui waitfor new 60
 ui wait 500
 ui click new
 ui waitfor swatch0 60
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui wait 75000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui text #chat
 ui shot lan-three-host
 ui quit

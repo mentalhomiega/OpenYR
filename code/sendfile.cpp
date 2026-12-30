@@ -53,6 +53,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 static bool Receive_Remote_File(NetGlobal::ExpectedFile const & expected, unsigned int file_length, bool show_progress, bool & other_file);
 
@@ -360,130 +361,95 @@ static bool Receive_Remote_File(NetGlobal::ExpectedFile const & expected, unsign
 }
 
 
-/***********************************************************************************************
- * Send_Remote_File -- Sends a file to game clients                                            *
- *                                                                                             *
- *                                                                                             *
- *                                                                                             *
- * INPUT:    File name                                                                         *
- *                                                                                             *
- * OUTPUT:   true if file transfer was successfully completed                                  *
- *                                                                                             *
- * WARNINGS: None                                                                              *
- *                                                                                             *
- * HISTORY:                                                                                    *
- *    8/22/96 3:09PM ST : Created                                                              *
- *=============================================================================================*/
+// A guest the host sends a file to.
+struct FileGuestType {
+	IPXAddressClass Address;
+	std::string Name;
+	int NextBlock = 0;
+	bool Answered = false;	// It has said that it waits for the file.
+	bool Gone = false;		// A packet to it was given up, so it can no longer get the whole file.
+};
+
+
+// Takes the guests that stopped answering out of the transfer, and returns whether any is left.
+static bool Drop_Silent_Guests(std::vector<FileGuestType> & guests)
+{
+	bool any = false;
+	for (FileGuestType & guest : guests) {
+		if (!guest.Gone && Ipx.Global_Gave_Up(guest.Address)) {
+			DebugString("%s stopped answering, so the file no longer goes to it\n", guest.Name.c_str());
+			guest.Gone = true;
+		}
+		any = any || !guest.Gone;
+	}
+	return(any);
+}
+
+
+/// <summary>
+/// Sends a file to the guests that asked for it, or to all of them. Each guest has blocks of its own on the way, so a slow or
+/// lost guest does not hold up the others. The transfer has no time limit as a whole: it goes on while the guests answer,
+/// and a guest that leaves a packet unanswered for the global channel's timeout is dropped.
+/// </summary>
+/// <returns>bool; Did every guest get the whole file?</returns>
 bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progress )
 {
-	CDTimerClass<SystemTimerClass> response_timer;		// timeout timer for waiting for responses
-	bool			return_code = 0;
+	static constexpr int GUEST_WINDOW = 10;		// blocks on the way to one guest
+	static constexpr int CHANNEL_WINDOW = 120;	// and to all of them, which leaves room in the global channel's queue
+	static constexpr int BLOCK_SIZE = static_cast<int>(NetGlobal::TRANSFER_CHUNK_SIZE);
 
 	DebugString("Send file %s to clients\n", file_name);
 
-	int			update_time = 0;
-
-
-	int file_length;
-	int block_number;
-	int max_chunk_size;
-	int total_blocks;
-	int bytes_left;
-
-	unsigned short product_id;
-
-	void *read_ptr;
-
-	/// Sized to one header plus one MAX_SEND_FILE_PACKET_SIZE chunk. The full
-	/// RemoteFileTransferType would overrun a packet, so the buffer stays raw
-	/// and is written through a reference.
-	char						send_packet[200];
-	GlobalPacketType			net_file_info = {};
-
-	GlobalPacketType			net_receive_packet = {};
-
-	CCFileClass send_file (file_name);
-
-	if ( !send_file.Is_Available() ){
-		//DebugString ("RA95 - Error - could not find file to send to client\n");
-//		DebugString("RA95 - Error - could not find file to send to client\n");
+	CCFileClass send_file(file_name);
+	if (!send_file.Is_Available()) {
 		return(false);
 	}
-	file_length = send_file.Size();
 
-	response_timer = RESPONSE_TIMEOUT;
-
-	DebugString("Sending file info to clients\n");
-
-	/*
-	**	Send the file info to the remote machine(s)
-	*/
+	GlobalPacketType net_file_info = {};
 	net_file_info.Command = NET_FILE_INFO;
 	if (strlen(file_name) >= sizeof(net_file_info.ScenarioInfo.ShortFileName)) {
 		DebugString("File name %s does not fit the 8.3 name field, not sending it\n", file_name);
 		return(false);
 	}
-	strcpy (net_file_info.ScenarioInfo.ShortFileName, file_name);
-//		DebugString( "Uploading '%s'\n", file_name );
-//		DebugString( "ShortFileName is '%s'\n", net_file_info.ScenarioInfo.ShortFileName );
-	net_file_info.ScenarioInfo.FileLength = file_length;
+	strcpy(net_file_info.ScenarioInfo.ShortFileName, file_name);
 
-	if (send_to_all) {
-		for (int i = 1; i < Session.Players.Count(); i++) {
-			do {
-				Call_Back();
-			} while (Ipx.Send_Global_Message (&net_file_info, sizeof (GlobalPacketType),
-				1, &(Session.Players[i]->Address)) == 0 && response_timer);
-		}
-	} else {
-		for (int i = 0; i < Session.RequestCount; i++) {
-			do {
-				Call_Back();
-				DebugString("Sending file info packet to player %s\n", Session.Players[Session.ScenarioRequests[i]]->Name);
-			} while (Ipx.Send_Global_Message (&net_file_info, sizeof (GlobalPacketType),
-				1, &(Session.Players[Session.ScenarioRequests[i]]->Address)) == 0 && response_timer);
-		}
-	}
-
-	while (Ipx.Global_Num_Send() > 0 && response_timer) {
-		Call_Back();
-	}
-
-	if (response_timer == 0) {
-		DebugString("File info send timed out\n");
+	std::vector<char> data(send_file.Size());
+	if (send_file.Read(data.data(), static_cast<int>(data.size())) != static_cast<int>(data.size())) {
 		return(false);
 	}
+	net_file_info.ScenarioInfo.FileLength = static_cast<int>(data.size());
 
-	IPXAddressClass	sender_address;
-
-	int count;
-	int acks = 0;
-	if (send_to_all) {
-		count = Session.Players.Count() - 1;
-	} else {
-		count = Session.RequestCount;
+	std::vector<FileGuestType> guests;
+	int const count = send_to_all ? Session.Players.Count() - 1 : Session.RequestCount;
+	for (int i = 0; i < count; i++) {
+		NodeNameType const & player = *Session.Players[send_to_all ? i + 1 : Session.ScenarioRequests[i]];
+		guests.push_back(FileGuestType{player.Address, player.Name});
 	}
 
+	Ipx.Global_Forget_Given_Up();
+	CDTimerClass<SystemTimerClass> response_timer;		// timeout timer for waiting for responses
 	response_timer = RESPONSE_TIMEOUT;
+	for (FileGuestType & guest : guests) {
+		DebugString("Sending file info packet to player %s\n", guest.Name.c_str());
+		do {
+			Call_Back();
+		} while (Ipx.Send_Global_Message(&net_file_info, sizeof(net_file_info), 1, &guest.Address) == 0 && response_timer);
+	}
 
-	int net_packetlen;
-	do {
+	// A guest sends its answer when it is ready for the blocks. One that has not by the end of the minute gets them anyway.
+	while (response_timer && Drop_Silent_Guests(guests)
+			&& std::any_of(guests.begin(), guests.end(), [](FileGuestType const & guest) { return(!guest.Gone && !guest.Answered); })) {
 		Call_Back();
-		net_packetlen = sizeof (net_receive_packet);
-		if (Ipx.Get_Global_Message (&net_receive_packet, sizeof(net_receive_packet), &net_packetlen, &sender_address, &product_id)) {
-			if (net_receive_packet.Command == NET_FILE_INFO_ACK) {
-				acks++;
+		GlobalPacketType packet = {};
+		int length = sizeof(packet);
+		IPXAddressClass sender;
+		unsigned short product_id;
+		if (Ipx.Get_Global_Message(&packet, sizeof(packet), &length, &sender, &product_id) && packet.Command == NET_FILE_INFO_ACK) {
+			for (FileGuestType & guest : guests) {
+				guest.Answered = guest.Answered || guest.Address == sender;
 			}
 		}
-	} while (response_timer != 0 && acks < count);
-
-	max_chunk_size = MAX_SEND_FILE_PACKET_SIZE;
-	total_blocks = (file_length + max_chunk_size-1) / max_chunk_size;
-	bytes_left = file_length;
-
-	send_file.Open ( FileClass::READ );
-
-	block_number = 0;
+	}
 
 	if (show_progress) {
 		Progress.Initialize(100, 1, true);		// Max is 100%
@@ -492,82 +458,58 @@ bool Send_Remote_File ( char const *file_name, bool send_to_all, bool show_progr
 		Progress.Set_Progress_Percent(0, 0);			// Current is 0%
 	}
 
-	response_timer = RESPONSE_TIMEOUT;
-	while ( response_timer ){
-
+	/// Sized to one header plus one BLOCK_SIZE chunk. The full
+	/// RemoteFileTransferType would overrun a packet, so the buffer stays raw
+	/// and is written through a reference.
+	char send_packet[200] = {};
+	RemoteFileTransferType & chunk = reinterpret_cast<RemoteFileTransferType &>(send_packet);
+	int const total_blocks = (static_cast<int>(data.size()) + BLOCK_SIZE - 1) / BLOCK_SIZE;
+	int const window = std::clamp(CHANNEL_WINDOW / std::max(count, 1), 1, GUEST_WINDOW);
+	bool sending = true;
+	while (sending && Drop_Silent_Guests(guests)) {
 		Windows_Message_Handler();
 		Call_Back();
-		if (block_number < total_blocks){
 
-			if ( Ipx.Global_Num_Send() < 10 ){
-
-				((RemoteFileTransferType &)send_packet).Command = NET_FILE_CHUNK;
-				((RemoteFileTransferType &)send_packet).BlockNumber = block_number;
-				((RemoteFileTransferType &)send_packet).BlockLength = std::min(file_length, max_chunk_size);
-
-				file_length -= ((RemoteFileTransferType &)send_packet).BlockLength;
-
-				read_ptr = &((RemoteFileTransferType &)send_packet).RawData[0];
-
-				if (send_file.Read (read_ptr , ((RemoteFileTransferType &)send_packet).BlockLength) == ((RemoteFileTransferType &)send_packet).BlockLength){
-					DebugString("Sending file chunk %d\n", block_number);
-
-					if (send_to_all) {
-						for (int i=1 ; i<Session.Players.Count() ; i++){
-							int ret;
-							do {
-								ret = Ipx.Send_Global_Message (&send_packet, sizeof (send_packet),
-								1, &(Session.Players[i]->Address) );
-								Call_Back();
-							} while (ret == 0);
-						}
-					} else {
-						for (int i=0 ; i<Session.RequestCount ; i++){
-							int ret;
-							do {
-								ret = Ipx.Send_Global_Message (&send_packet, sizeof (send_packet),
-								1, &(Session.Players[Session.ScenarioRequests[i]]->Address) );
-								Call_Back();
-							} while (ret == 0);
-						}
-					}
-				}
-
-				block_number++;
-
-				if (show_progress){
-					Progress.Set_Progress_Percent(0, (block_number*100) / total_blocks);
-				}
-
-			}
-		}else{
-			if (Ipx.Global_Num_Send() == 0) {
-				response_timer = TIMER_SECOND;
-				while (response_timer != 0) {
-					Windows_Message_Handler();
-					Call_Back();
-				}
-			} else {
+		sending = false;
+		int slowest = total_blocks;
+		for (FileGuestType & guest : guests) {
+			if (guest.Gone) {
 				continue;
 			}
-
-			if (Ipx.Global_Num_Send() == 0){
-				return_code = true;
-				if (show_progress){
-					Progress.Set_Progress_Percent(0, 100);
+			int waiting = Ipx.Global_Num_Send(guest.Address);
+			while (guest.NextBlock < total_blocks && waiting < window) {
+				int const offset = guest.NextBlock * BLOCK_SIZE;
+				chunk.Command = NET_FILE_CHUNK;
+				chunk.BlockNumber = guest.NextBlock;
+				chunk.BlockLength = std::min(static_cast<int>(data.size()) - offset, BLOCK_SIZE);
+				memcpy(chunk.RawData, data.data() + offset, chunk.BlockLength);
+				if (Ipx.Send_Global_Message(send_packet, sizeof(send_packet), 1, &guest.Address) == 0) {
+					break;
 				}
-				break;
+				guest.NextBlock++;
+				waiting++;
 			}
+			sending = sending || guest.NextBlock < total_blocks || waiting > 0;
+			slowest = std::min(slowest, guest.NextBlock);
+		}
+		if (show_progress && total_blocks > 0) {
+			Progress.Set_Progress_Percent(0, (slowest * 100) / total_blocks);
 		}
 	}
 
-	DebugString("File upload completed\n");
+	response_timer = TIMER_SECOND;
+	while (response_timer != 0) {
+		Windows_Message_Handler();
+		Call_Back();
+	}
 
 	if (show_progress) {
 		Progress.End_Dialog();
 	}
 
-	return(return_code);
+	bool const all = std::none_of(guests.begin(), guests.end(), [](FileGuestType const & guest) { return(guest.Gone); });
+	DebugString("File upload completed%s\n", all ? "" : ", but not to every guest");
+	return(all);
 }
 
 

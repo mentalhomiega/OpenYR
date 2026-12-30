@@ -1287,6 +1287,11 @@ Check_Text("C", NetGlobal::DecodeError::NONE, "computer players at the default a
 	Check(NetGlobal::Late_Spectator_Text(limited) == "W1,3600", "without a lifted limit the text is as it was before there was one");
 	Check(read("W1,180,0") == NetGlobal::LateSpectators{true, false, 180} && read("W1,180,1,5,x") == unlimited && !read("W1,180,12").Unlimited,
 		"what a later build adds is skipped");
+	Check_Text("P0123abcd,Alpha,1,2,-1,-1,", NetGlobal::DecodeError::NONE, "the players that found no room in the options text are accepted");
+	Check_Text("P0123abcd,Alpha,4,2,-1,-1,", NetGlobal::DecodeError::INVALID_HOUSE, "and their countries are checked");
+	Check_Text("P0123abcd,Alpha,1,99,-1,-1,", NetGlobal::DecodeError::INVALID_COLOR, "and their colors");
+	Check_Text("P", NetGlobal::DecodeError::INVALID_GAMEOPT, "a list of players without its tag is refused");
+	Check_Text(valid + "+0123abcd", NetGlobal::DecodeError::NONE, "an options text may end with the tag of a longer list of players");
 	Check_Text("1,2,3", NetGlobal::DecodeError::NONE, "a text that stops early is accepted, as the decoder reads missing fields as absent");
 
 	std::fill(buffer.begin(), buffer.end(), 'x');
@@ -1451,6 +1456,12 @@ void Test_Lobby_Input_Limits(void)
 	Check(Allowed(NET_REQ_PREVIEW, true, false, true) && !Allowed(NET_REQ_PREVIEW, true, false, false) && !Allowed(NET_REQ_PREVIEW, false, true, true),
 		"only a host sends the preview, and only to a player in the room");
 	Check(Allowed(NET_CHAT_ANNOUNCE, false, false, false), "other lobby commands are not gated");
+	NetGlobal::LobbySender talker;
+	Check(NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "outside a room everybody's chat is shown");
+	talker.InRoom = true;
+	Check(!NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "a room does not show the chat of a machine that is not in it");
+	talker.IsMember = true;
+	Check(NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "a room shows the chat of its players");
 }
 
 

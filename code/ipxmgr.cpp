@@ -1209,6 +1209,26 @@ int IPXManagerClass::Global_Num_Send(void)
 }	/* end of Global_Num_Send */
 
 
+int IPXManagerClass::Global_Num_Send(IPXAddressClass const & address) const
+{
+	return(Listening ? GlobalChannel->Num_Send_To(address) : 0);
+}
+
+
+bool IPXManagerClass::Global_Gave_Up(IPXAddressClass const & address) const
+{
+	return(Listening && GlobalChannel->Has_Given_Up(address));
+}
+
+
+void IPXManagerClass::Global_Forget_Given_Up(void)
+{
+	if (Listening) {
+		GlobalChannel->Forget_Given_Up();
+	}
+}
+
+
 /***************************************************************************
  * IPXManagerClass::Global_Num_Receive -- reports # entries in recv queue  *
  *                                                                         *

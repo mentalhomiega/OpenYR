@@ -19,7 +19,7 @@ ui shown accept
 ui text #text
 ui shot lan-three-guest
 ui wait 100000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
 30 quit

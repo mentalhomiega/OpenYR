@@ -273,7 +273,7 @@ struct NodeNameType {
 //...........................................................................
 // Packet sent over the global channel to carry a scenario file
 //...........................................................................
-#define MAX_SEND_FILE_PACKET_SIZE MAX_SERIAL_PACKET_SIZE - 64
+#define MAX_SEND_FILE_PACKET_SIZE (MAX_SERIAL_PACKET_SIZE - 64)
 struct RemoteFileTransferType {
 	NetCommandType	Command;                        // Enum defined above. Should be a file transfer enum.
 	unsigned short 	BlockNumber;                    // Index position of this file chunk in the file

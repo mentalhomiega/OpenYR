@@ -194,9 +194,6 @@ int CountAliveTeams(HouseClass * house)
 }
 
 
-void Net2EncodeGameopt(char *out, int size);
-
-
 /// <summary>
 /// Broadcasts the host's game options if they need broadcasting.
 /// This routine is called from the game setup dialog's idle loop. It only puts a packet on
@@ -332,9 +329,12 @@ void PumpGameopts(bool force, bool now)
 			char buffer[MAX_GAMEOPT_LENGTH];
 			memset(buffer, '\0', sizeof(buffer));
 
-			Net2EncodeGameopt(buffer, sizeof(buffer));
+			std::string const more_players = Net2EncodeGameopt(buffer, sizeof(buffer));
 
 			SendPublicGameopts(buffer);
+			if (!more_players.empty()) {
+				SendPublicGameopts(more_players.c_str());
+			}
 			SendPublicGameopts(NetGlobal::Room_Switch_Text(Net2Spectators_Allowed(), Session.Options.ComputerAI).c_str());
 			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Choice()).c_str());
 			SendPublicGameopts(("C" + Computer_Seats_Text(Session.ComputerSeats)).c_str());
@@ -388,6 +388,56 @@ void SendPrivateGameopts(char const * player, char const * options)
 }
 
 
+// Reads player rows from strtok's string up to its end and gives each player the seat its row names. Whether one changed is
+// added to changed. A last field that starts with '+' is the tag of a roster with more rows in another packet.
+static std::vector<std::string> Take_Player_Rows(bool & changed, std::string & tag)
+{
+	std::vector<std::string> names;
+	for (int i = 0; i < MAX_NETWORK_PLAYERS; i++) {
+		char * token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		char * handle = token;
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) {
+			tag = handle[0] == '+' ? handle + 1 : "";
+			break;
+		}
+		int house = atol(token);
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int color = 0;
+		unsigned int custom = 0;
+		Player_Color_Parse(token, color, custom);
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int team = atol(token);
+
+		token = strtok(NULL, ",:");
+		if (token == NULL) break;
+		int start = atol(token);
+
+		if (stricmp(handle, Session.Handle) == 0 && (color != Session.PrefColor || custom != Session.PrefCustomColor) && !IsColorChangePending) {
+			PMessagePrintf(-1, Fetch_String(TXT_COLOR_IN_USE));
+			Session.PrefColor = color;
+			Session.PrefCustomColor = custom;
+		}
+
+		if (stricmp(handle, Session.Handle) == 0) {
+			IsColorChangePending = false;
+		}
+
+		names.push_back(handle);
+		if (Net2SetHouseAndColor(handle, house, color, custom, team, start)) {
+			changed = true;
+		}
+	}
+	return(names);
+}
+
+
 // A host that changes the match takes back every guest's accept, and each guest takes back its own.
 static void Take_Back_Accept(void)
 {
@@ -432,6 +482,8 @@ bool DecodePubGameopt(char * options, char * name)
 	static bool _last_crap_engineers = false;
 	static bool _last_super_weapons = false;
 	static bool _last_build_off_ally = false;
+
+	static GameoptRules::RosterReaderClass _roster;
 
 	bool do_decode = false;
 
@@ -491,6 +543,19 @@ bool DecodePubGameopt(char * options, char * name)
 
 	if (token[0] == 'L') {
 		if (Lan_Lobby_Take_Text(token)) {
+			Take_Back_Accept();
+		}
+		free(string);
+		return(false);
+	}
+
+	if (token[0] == 'P') {
+		std::string const tag = strtok(token + 1, ",");
+		std::string unused;
+		if (_roster.Take_More(Take_Player_Rows(do_decode, unused), tag)) {
+			Net2_Take_Room_Names(_roster.Names());
+		}
+		if (do_decode) {
 			Take_Back_Accept();
 		}
 		free(string);
@@ -675,46 +740,11 @@ bool DecodePubGameopt(char * options, char * name)
 		PMessagePrintf(-1, "Gameopt parse failed");
 	}
 
-	std::vector<std::string> names;
-	for (int i = 0; i < MAX_NETWORK_PLAYERS; i++) {
-		token = strtok(NULL, ",:");
-		if (token == NULL) break;
-		char * handle = token;
-
-		token = strtok(NULL, ",:");
-		if (token == NULL) break;
-		int house = atol(token);
-
-		token = strtok(NULL, ",:");
-		if (token == NULL) break;
-		int color = 0;
-		unsigned int custom = 0;
-		Player_Color_Parse(token, color, custom);
-
-		token = strtok(NULL, ",:");
-		if (token == NULL) break;
-		int team = atol(token);
-
-		token = strtok(NULL, ",:");
-		if (token == NULL) break;
-		int start = atol(token);
-
-		if (stricmp(handle, Session.Handle) == 0 && (color != Session.PrefColor || custom != Session.PrefCustomColor) && !IsColorChangePending) {
-			PMessagePrintf(-1, Fetch_String(TXT_COLOR_IN_USE));
-			Session.PrefColor = color;
-			Session.PrefCustomColor = custom;
-		}
-
-		if (stricmp(handle, Session.Handle) == 0) {
-			IsColorChangePending = false;
-		}
-
-		names.push_back(handle);
-		if (Net2SetHouseAndColor(handle, house, color, custom, team, start)) {
-			do_decode = true;
-		}
+	std::string roster_tag;
+	std::vector<std::string> names = Take_Player_Rows(do_decode, roster_tag);
+	if (_roster.Take_First(std::move(names), roster_tag)) {
+		Net2_Take_Room_Names(_roster.Names());
 	}
-	Net2_Take_Room_Names(names);
 
 	free(string);
 

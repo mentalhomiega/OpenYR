@@ -555,6 +555,39 @@ namespace NetGlobal
 	}
 
 
+	// Checks the player rows that follow in strtok's string.
+	static DecodeError Validate_Player_Rows(int house_count)
+	{
+		for (int player = 0; player < MAX_NETWORK_PLAYERS; player++) {
+			if (std::strtok(NULL, ",:") == NULL) break;
+			char * house = std::strtok(NULL, ",:");
+			if (house == NULL) break;
+			char * color = std::strtok(NULL, ",:");
+			if (color == NULL) break;
+			char * team = std::strtok(NULL, ",:");
+			if (team == NULL) break;
+			char * start = std::strtok(NULL, ",:");
+			if (start == NULL) break;
+
+			long const house_number = std::atol(house);
+			if ((house_number < 0 && house_number != LOBBY_SPECTATOR_SIDE) || house_number >= house_count) {
+				return(DecodeError::INVALID_HOUSE);
+			}
+			int seat = 0;
+			unsigned int custom = 0;
+			if (!Player_Color_Parse(color, seat, custom) || !Color_Is_Valid(seat)) {
+				return(DecodeError::INVALID_COLOR);
+			}
+			long const team_number = std::atol(team);
+			long const start_number = std::atol(start);
+			if (team_number < -1 || team_number >= GAMEOPT_TEAM_COUNT || start_number < -1 || start_number >= MAX_START_WAYPOINTS) {
+				return(DecodeError::INVALID_GAMEOPT);
+			}
+		}
+		return(DecodeError::NONE);
+	}
+
+
 	/// <summary>
 	/// Checks the game options text carried by a NET_PUB_GAMEOPT packet.
 	/// </summary>
@@ -596,6 +629,12 @@ namespace NetGlobal
 
 		std::vector<char> work(text, text + std::strlen(text) + 1);
 
+		// The players that found no room in the options text: a tag of eight digits, then their rows.
+		if (text[0] == 'P') {
+			char const * const tag = std::strtok(work.data() + 1, ",");
+			return(tag != NULL && std::strlen(tag) == 8 ? Validate_Player_Rows(house_count) : DecodeError::INVALID_GAMEOPT);
+		}
+
 		char * token = std::strtok(work.data(), ",");
 		for (int field = 0; field < 20; field++) {
 			if (token != NULL && !Gameopt_Number_Is_Valid(field, std::atol(token))) {
@@ -617,34 +656,7 @@ namespace NetGlobal
 			return(DecodeError::INVALID_GAMEOPT);
 		}
 
-		for (int player = 0; player < MAX_NETWORK_PLAYERS; player++) {
-			if (std::strtok(NULL, ",:") == NULL) break;
-			char * house = std::strtok(NULL, ",:");
-			if (house == NULL) break;
-			char * color = std::strtok(NULL, ",:");
-			if (color == NULL) break;
-			char * team = std::strtok(NULL, ",:");
-			if (team == NULL) break;
-			char * start = std::strtok(NULL, ",:");
-			if (start == NULL) break;
-
-			long const house_number = std::atol(house);
-			if ((house_number < 0 && house_number != LOBBY_SPECTATOR_SIDE) || house_number >= house_count) {
-				return(DecodeError::INVALID_HOUSE);
-			}
-			int seat = 0;
-			unsigned int custom = 0;
-			if (!Player_Color_Parse(color, seat, custom) || !Color_Is_Valid(seat)) {
-				return(DecodeError::INVALID_COLOR);
-			}
-			long const team_number = std::atol(team);
-			long const start_number = std::atol(start);
-			if (team_number < -1 || team_number >= GAMEOPT_TEAM_COUNT || start_number < -1 || start_number >= MAX_START_WAYPOINTS) {
-				return(DecodeError::INVALID_GAMEOPT);
-			}
-		}
-
-		return(DecodeError::NONE);
+		return(Validate_Player_Rows(house_count));
 	}
 
 
@@ -841,7 +853,7 @@ namespace NetGlobal
 	/// options, the preview) must come from the host's address; the host's own lobby ignores them. Packets
 	/// that speak for a player (private options, an accept status) must come from that player's
 	/// address, not just carry the name. A request to join goes to the host only, and only a player in
-	/// the room is sent the preview.</remarks>
+	/// the room is sent the preview. A room shows the chat of its own players; outside a room everybody's is shown.</remarks>
 	bool Lobby_Sender_Allowed(NetCommandType command, LobbySender const & sender) noexcept
 	{
 		switch (command) {
@@ -866,6 +878,9 @@ namespace NetGlobal
 
 			case NET_QUERY_JOIN:
 				return(sender.WeAreHost);
+
+			case NET_MESSAGE:
+				return(!sender.InRoom || sender.IsMember);
 
 			default:
 				return(true);

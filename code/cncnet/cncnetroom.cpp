@@ -39,7 +39,8 @@ char const * const DECLINE = "OYRDECLINE";
 char const * const ABORT = "OYRABORT";
 // The host names its build to a guest on another one: the guest's nick, then the encoded identity. Old builds ignore it.
 char const * const BUILD = "OYRBUILD";
-// The pieces of a roster or a start message too long for one line; see CnCNet_Split_Room_Text.
+// The pieces of options, a roster or a start message too long for one line; see CnCNet_Split_Room_Text.
+char const * const OPTIONS_PIECE = "OYROPTSP";
 char const * const PLAYER_PIECE = "OYRPLAYERP";
 char const * const START_PIECE = "OYRSTARTP";
 // START carries this digest of the host's options so a guest holding stale ones refuses the start.
@@ -436,7 +437,10 @@ void CnCNetRoomClass::Host_Request(CnCNetRoomPlayerType & player, IRCEventType c
 
 void CnCNetRoomClass::Host_Ready(CnCNetRoomPlayerType & player, IRCEventType const & event)
 {
-	player.Ready = event.Text == "1";
+	// An accept names the options it is for. One that crossed a change of the options on its way is not an accept of the new ones.
+	std::size_t const split = event.Text.find(';');
+	player.Ready = event.Text.substr(0, split) == "1"
+		&& (split == std::string::npos || event.Text.substr(split + 1) == Options_Digest(OptionList));
 	Changed();
 	Send_Players();
 }
@@ -485,7 +489,9 @@ void CnCNetRoomClass::Guest_Abort(IRCEventType const & event)
 void CnCNetRoomClass::Guest_Message(IRCEventType const & event)
 {
 	if (event.Command == OPTIONS) {
-		Guest_Options(event);
+		Guest_Options(event.Text);
+	} else if (event.Command == OPTIONS_PIECE) {
+		Guest_Options_Piece(event);
 	} else if (event.Command == PLAYERS) {
 		Guest_Players(event);
 	} else if (event.Command == PLAYER_PIECE) {
@@ -517,9 +523,18 @@ void CnCNetRoomClass::Guest_Build(IRCEventType const & event)
 }
 
 
-void CnCNetRoomClass::Guest_Options(IRCEventType const & event)
+void CnCNetRoomClass::Guest_Options_Piece(IRCEventType const & event)
 {
-	std::map<std::string, std::string> options = Decode_Map(event.Text);
+	std::string text;
+	if (OptionPieces.Add(event.Text, ';', text)) {
+		Guest_Options(text);
+	}
+}
+
+
+void CnCNetRoomClass::Guest_Options(std::string const & text)
+{
+	std::map<std::string, std::string> options = Decode_Map(text);
 	if (options != OptionList) {
 		// The host drops every accept when it changes the options.
 		ReadyAsked = false;
@@ -997,7 +1012,9 @@ void CnCNetRoomClass::Set_Ready(bool ready)
 	ReadyAsked = ready;
 	ReadyAskedAt = Now;
 	Changed();
-	Send_CTCP(READY, ready ? "1" : "0", "oyrready:" + Config.Channel);
+	// A host on another build may read nothing but the number.
+	std::string const accept = Build_Differs_From_Host() ? "1" : "1;" + Options_Digest(OptionList);
+	Send_CTCP(READY, ready ? accept : "0", "oyrready:" + Config.Channel);
 }
 
 
@@ -1229,28 +1246,9 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info, std::vector
 		}
 		wire[FORCED_KEY] = forced;
 	}
-	std::string const arguments = Encode_Map(wire);
-	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
-		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, START_PIECE, arguments, ';', ++PieceSet);
-		if (!pieces.Problem.empty()) {
-			ProblemText = "The start message cannot be sent: " + pieces.Problem + " Use shorter player names or fewer players.";
-			return(false);
-		}
-		Forget_Start();
-		StartedAt = Now;
-		StartList = std::move(info);
-		StartOptions = OptionList;
-		CurrentStatus = CnCNetRoomStatus::STARTING;
-		Changed();
-		for (std::size_t index = 0; index < pieces.Pieces.size(); ++index) {
-			Send_CTCP(START_PIECE, pieces.Pieces[index], "oyrstart:" + Config.Channel + ":" + std::to_string(index));
-		}
-		return(true);
-	}
-	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, START, arguments);
-	if (length > CNCNET_ROOM_LINE_LIMIT) {
-		ProblemText = "The start message is " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
-			+ " the chat server passes on whole. Use shorter player names or fewer players.";
+	std::string problem;
+	if (!Send_Whole(START, START_PIECE, Encode_Map(wire), ';', "oyrstart:" + Config.Channel, Wide_List(), problem)) {
+		ProblemText = "The start message cannot be sent: " + problem + " Use shorter player names or fewer players.";
 		return(false);
 	}
 	Forget_Start();
@@ -1259,7 +1257,6 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info, std::vector
 	StartOptions = OptionList;
 	CurrentStatus = CnCNetRoomStatus::STARTING;
 	Changed();
-	Send_CTCP(START, arguments);
 	return(true);
 }
 
@@ -1328,21 +1325,40 @@ void CnCNetRoomClass::Send_CTCP(std::string const & command, std::string const &
 }
 
 
+/// <summary>
+/// Sends a room message in one line, or in pieces when it is too long for one. The line and the first piece share the
+/// queue key, so a newer message takes the place of one that still waits to be sent.
+/// </summary>
+/// <param name="in_pieces">Sends pieces even when one line would do.</param>
+/// <param name="problem">Why nothing was sent; it is left alone when the message went out.</param>
+bool CnCNetRoomClass::Send_Whole(char const * command, char const * piece_command, std::string const & arguments, char separator,
+	std::string const & key, bool in_pieces, std::string & problem)
+{
+	if (!in_pieces && CnCNet_Room_Line_Length(Config.Channel, command, arguments) <= CNCNET_ROOM_LINE_LIMIT) {
+		Send_CTCP(command, arguments, key + ":0");
+		return(true);
+	}
+	CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, piece_command, arguments, separator, ++PieceSet);
+	if (!pieces.Problem.empty()) {
+		problem = pieces.Problem;
+		return(false);
+	}
+	for (std::size_t index = 0; index < pieces.Pieces.size(); ++index) {
+		Send_CTCP(piece_command, pieces.Pieces[index], key + ":" + std::to_string(index));
+	}
+	return(true);
+}
+
+
 void CnCNetRoomClass::Send_Options(void)
 {
-	std::string const arguments = Encode_Map(OptionList);
-	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, OPTIONS, arguments);
-	if (length > CNCNET_ROOM_LINE_LIMIT) {
-		// The host is told once per overlong set, not on every change, and guests keep the options they have.
-		if (!OptionsTooLong) {
-			OptionsTooLong = true;
-			ProblemText = "The room options are " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
-				+ " the chat server passes on whole, so guests no longer see changes to them. Use a shorter map name.";
-		}
-		return;
+	std::string problem;
+	bool const sent = Send_Whole(OPTIONS, OPTIONS_PIECE, Encode_Map(OptionList), ';', "oyropts:" + Config.Channel, false, problem);
+	// The host is told once per overlong set, not on every change, and guests keep the options they have.
+	if (!sent && !OptionsTooLong) {
+		ProblemText = "The room options cannot be sent: " + problem + " Guests no longer see changes to them. Use a shorter map name.";
 	}
-	OptionsTooLong = false;
-	Send_CTCP(OPTIONS, arguments, "oyropts:" + Config.Channel);
+	OptionsTooLong = !sent;
 }
 
 
@@ -1351,35 +1367,13 @@ void CnCNetRoomClass::Send_Players(void)
 	if (IsHost) {
 		Send_Channel_Limit();
 	}
-	std::string const arguments = Encode_Players(PlayerList);
-	if (PlayerList.size() > MAX_CNCNET_PLAYERS) {
-		CnCNetRoomPiecesType const pieces = CnCNet_Split_Room_Text(Config.Channel, PLAYER_PIECE, arguments, '|', ++PieceSet);
-		if (!pieces.Problem.empty()) {
-			if (!PlayersTooLong) {
-				PlayersTooLong = true;
-				ProblemText = "The player list cannot be sent: " + pieces.Problem + " Guests no longer see changes to it. Use shorter player names or fewer players.";
-			}
-			return;
-		}
-		PlayersTooLong = false;
-		for (std::size_t index = 0; index < pieces.Pieces.size(); ++index) {
-			Send_CTCP(PLAYER_PIECE, pieces.Pieces[index], "oyrplayers:" + Config.Channel + ":" + std::to_string(index));
-		}
-		return;
+	std::string problem;
+	bool const sent = Send_Whole(PLAYERS, PLAYER_PIECE, Encode_Players(PlayerList), '|', "oyrplayers:" + Config.Channel, Wide_List(), problem);
+	// The host is told once per overlong list, not on every change.
+	if (!sent && !PlayersTooLong) {
+		ProblemText = "The player list cannot be sent: " + problem + " Guests no longer see changes to it. Use shorter player names or fewer players.";
 	}
-	std::size_t const length = CnCNet_Room_Line_Length(Config.Channel, PLAYERS, arguments);
-	if (length > CNCNET_ROOM_LINE_LIMIT) {
-		// The host is told once per overlong list, not on every change.
-		if (!PlayersTooLong) {
-			PlayersTooLong = true;
-			ProblemText = "The player list is " + std::to_string(length) + " bytes, over the " + std::to_string(CNCNET_ROOM_LINE_LIMIT)
-				+ " the chat server passes on whole, so guests no longer see changes to it. Use shorter player names or fewer players.";
-		}
-		return;
-	}
-	PlayersTooLong = false;
-	// The key of the first piece, so that this list and the pieces of a larger room replace each other while they wait to be sent.
-	Send_CTCP(PLAYERS, arguments, "oyrplayers:" + Config.Channel + ":0");
+	PlayersTooLong = !sent;
 }
 
 

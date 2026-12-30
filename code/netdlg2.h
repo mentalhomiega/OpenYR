@@ -97,7 +97,8 @@ void Net2_Take_Room_Names(std::vector<std::string> const & names);
 int Net2FirstFreeColor(int reqcolor, int index);
 bool Net2Callback(void);
 bool Net2Init_Network(void);
-void Net2EncodeGameopt(char *out);
+// Writes the options string, and returns the second one when the players do not all fit (GameoptRules::Split_Roster).
+std::string Net2EncodeGameopt(char *out, int size);
 // Status 0 is not accepted, 1 accepted, and 2 not accepted and unable to play the host's map or game mode (kept as 0 in the
 // player's status, with the report kept apart).
 void Net2SetAccept(char *who, int status);

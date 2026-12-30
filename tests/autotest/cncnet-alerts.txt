@@ -20,7 +20,7 @@ ui wait 500
 ui press Host Game
 ui wait 24000
 ui text #chat
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui press Close Room
 ui wait 2000
 ui quit
