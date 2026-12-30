@@ -70,6 +70,8 @@ int main()
 		&& command.Kind == CommandKind::COVERAGE && command.Coverage.Invulnerable && command.Coverage.Credits == 20000 && command.Coverage.Reveal, "reads coverage");
 	Check(Refused("{\"cmd\":\"coverage\",\"credits\":-5}", "credits"), "coverage checks the credits");
 	Check(Parse_Command("{\"cmd\":\"save\",\"name\":\"mid-01\"}", command, error) && command.Kind == CommandKind::SAVE && command.SaveName == "mid-01", "reads save");
+	Check(Parse_Command("{\"cmd\":\"script\",\"line\":\"move E1 10 12\"}", command, error) && command.Kind == CommandKind::SCRIPT && command.ScriptLine == "move E1 10 12", "reads script");
+	Check(Refused("{\"cmd\":\"script\"}", "needs a line"), "script needs a line");
 	Check(Refused("{\"cmd\":\"save\",\"name\":\"..\\\\x\"}", "save name"), "save refuses a path");
 	Check(Parse_Command("{\"cmd\":\"seat\",\"house\":1}", command, error) && command.Kind == CommandKind::SEAT && command.Seat == 1, "reads seat");
 	Check(Refused("{\"cmd\":\"reset\"}", "needs a map"), "reset needs a map");

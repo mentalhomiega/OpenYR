@@ -69,6 +69,9 @@ bool AutoTest_Desync_Continue(void);
 // and windowclick steps; it starts away from the screen's edges.
 void AutoTest_Cursor_Position(int & x, int & y);
 bool AutoTest_Load(char const * filename);
+// Carries out one script line without a frame number at once, for the agent bridge. False for a line that names no step or
+// a wait, which only a script can hold.
+bool AutoTest_Run_Line(std::string const & line);
 // True while a windowshot or windowdark step waits for its capture; the main loop then runs no game frame and
 // calls this again next time round.
 bool AutoTest_Capture_Hold(void);
@@ -82,12 +85,12 @@ void AutoTest_Game_Over(bool won);
 // Ends a run whose script has requirera2 when the mission was read without Red Alert 2 house numbering.
 void AutoTest_Require_RA2_Numbering(bool numbered);
 
-// True once a won mission carried on under continuewin, or a lost one under continuelose, and for the
-// rest of the run. The score screen then takes its default instead of waiting for a click, because
-// no script step runs while it shows.
 // Ends a run as skipped, with exit code 0, when a file its script names with requirefile is not installed.
 void AutoTest_Require_Files(void);
 
+// True once a won mission carried on under continuewin, or a lost one under continuelose, and for the
+// rest of the run. The score screen then takes its default instead of waiting for a click, because
+// no script step runs while it shows.
 bool AutoTest_Post_Win(void);
 
 // True when a score window closes by itself in such a run. A keepscore line leaves it open for the script's menu steps.

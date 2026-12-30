@@ -14217,6 +14217,34 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 
 
 /// <summary>
+/// Reads one script line, a frame number and a command with its arguments, into a step.
+/// </summary>
+/// <returns>False for a line with no frame number or no command.</returns>
+static bool Step_From_Line(char const * line, StepType & step)
+{
+	char command[64] = "";
+	char argument[256] = "";
+	int frame = 0;
+	int x = 0;
+	int y = 0;
+	if (std::sscanf(line, "%d %63s %255s %d %d", &frame, command, argument, &x, &y) < 2) {
+		return(false);
+	}
+	std::string text = argument;
+	// A rules step's path and a log line's text are the rest of the line, so they may hold spaces.
+	if (Takes_Rest_Of_Line(command)) {
+		char const * rest = std::strstr(line, command) + std::strlen(command);
+		text = rest + std::strspn(rest, " \t");
+		text.resize(Trim_End_Chars(text, TRIM_SPACE_TAB_EOL).size());
+	}
+	std::string source = line;
+	source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
+	step = StepType{frame, command, text, x, y, source, Line_Words(source)};
+	return(true);
+}
+
+
+/// <summary>
 /// Adds the steps of a script file, in file order. An include step adds the steps of the script it names, read as a
 /// step's input path is, in its place; includes nest at most four deep.
 /// </summary>
@@ -14230,42 +14258,40 @@ static bool Read_Script(char const * filename, int depth)
 
 	char line[512];
 	while (std::fgets(line, sizeof(line), file) != NULL) {
-		char command[64] = "";
-		char argument[256] = "";
-		int frame = 0;
-		int x = 0;
-		int y = 0;
 		// A menu step has no frame, since the menus run before any game does.
 		if (std::strncmp(line, "ui ", 3) == 0) {
 			Add_UI_Script_Line(line);
 			continue;
 		}
-		if (line[0] == ';' || std::sscanf(line, "%d %63s %255s %d %d", &frame, command, argument, &x, &y) < 2) {
+		StepType step;
+		if (line[0] == ';' || !Step_From_Line(line, step)) {
 			continue;
 		}
-		std::string text = argument;
-		// A rules step's path and a log line's text are the rest of the line, so they may hold spaces.
-		if (Takes_Rest_Of_Line(command)) {
-			char const * rest = std::strstr(line, command) + std::strlen(command);
-			text = rest + std::strspn(rest, " \t");
-			text.resize(Trim_End_Chars(text, TRIM_SPACE_TAB_EOL).size());
-		}
-		if (std::strcmp(command, "include") == 0) {
-			std::string const included = AutoTest_Input_Path(text);
+		if (step.Command == "include") {
+			std::string const included = AutoTest_Input_Path(step.Argument);
 			if (depth >= 4 || !Read_Script(included.c_str(), depth + 1)) {
-				DebugString("AUTOTEST include %s: cannot be read\n", text.c_str());
+				DebugString("AUTOTEST include %s: cannot be read\n", step.Argument.c_str());
 			}
 			continue;
 		}
-		ReadingFrame = frame;
-		if (Apply_Load_Time_Command(command, text)) {
+		ReadingFrame = step.Frame;
+		if (Apply_Load_Time_Command(step.Command.c_str(), step.Argument)) {
 			continue;
 		}
-		std::string source = line;
-		source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
-		Steps.push_back(StepType{frame, command, text, x, y, source, Line_Words(source)});
+		Steps.push_back(step);
 	}
 	std::fclose(file);
+	return(true);
+}
+
+
+bool AutoTest_Run_Line(std::string const & line)
+{
+	StepType step;
+	if (!Active || PlayerPtr == NULL || !Step_From_Line((std::to_string(Frame) + " " + line).c_str(), step) || Is_Wait_Command(step.Command)) {
+		return(false);
+	}
+	Run(step);
 	return(true);
 }
 
@@ -14601,6 +14627,20 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 }
 
 
+void AutoTest_Require_Files(void)
+{
+	if (!Active) {
+		return;
+	}
+	for (std::string const & name : RequiredFiles) {
+		if (!CCFileClass(name.c_str()).Is_Available()) {
+			DebugString("AUTOTEST skipped: the file %s is not installed\n", name.c_str());
+			std::exit(EXIT_SUCCESS);
+		}
+	}
+}
+
+
 bool AutoTest_Post_Win(void)
 {
 	return(Active && PostGameContinue);
@@ -14627,20 +14667,6 @@ std::string AutoTest_Place_For_Agent(std::string const & name, bool at_cell, int
 	BuildingTypeClass const * building = (BuildingTypeClass const *)type;
 	Cell cell(x, y);
 	if (!at_cell && !Near_Yard_Cell(building, cell)) {
-void AutoTest_Require_Files(void)
-{
-	if (!Active) {
-		return;
-	}
-	for (std::string const & name : RequiredFiles) {
-		if (!CCFileClass(name.c_str()).Is_Available()) {
-			DebugString("AUTOTEST skipped: the file %s is not installed\n", name.c_str());
-			std::exit(EXIT_SUCCESS);
-		}
-	}
-}
-
-
 		return("no legal cell near the construction yard");
 	}
 	if (at_cell && !Placement_Legal(building, cell)) {

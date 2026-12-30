@@ -449,7 +449,11 @@ TriggerState Describe_Trigger(TriggerTypeClass const * type, bool detail)
 	}
 	if (detail) {
 		state.House = type->House != NULL ? type->House->Class->Name() : "";
-		state.Enabled = type->Is_Enabled();
+		// A type without a trigger in play has ended or never began, whatever its own flag says.
+		state.Enabled = false;
+		for (int index = 0; index < Triggers.Count(); index++) {
+			state.Enabled |= Triggers[index]->Class == type && Triggers[index]->Is_Enabled();
+		}
 		for (TEventClass const * event = type->FirstEvent; event != NULL; event = event->Next) {
 			state.Events.push_back((int)event->Event);
 		}
@@ -837,6 +841,9 @@ bool Serve_Command(Command const & command)
 			return(false);
 		case CommandKind::SEAT:
 			Write_Simple_Reply(command.Tag, "seat", Take_Seat(command.Seat));
+			return(false);
+		case CommandKind::SCRIPT:
+			Write_Simple_Reply(command.Tag, "script", AutoTest_Run_Line(command.ScriptLine));
 			return(false);
 		case CommandKind::SAVE: {
 			std::string file = command.SaveName;
