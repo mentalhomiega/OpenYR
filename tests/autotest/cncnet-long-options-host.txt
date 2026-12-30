@@ -92,8 +92,9 @@ ui waittext seats|Ready 100
 ui wait 25000
 ui text #startnote
 ui click go
-ui wait 5000
-ui text #startnote
+ui wait 4000
+ui shot long-options-started
+ui text #chat
 ui wait 20000
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
