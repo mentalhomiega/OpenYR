@@ -12637,6 +12637,23 @@ static TechnoClass * Ground_Or_Deck_Techno(Cell const & cell)
 }
 
 
+// pathahead <TypeID> <x> <y>: each foot object of that type, whoever owns it, keeps the first step of its path and searches on
+// from there to the cell, as a driving object does before its path runs out.
+static void Pathahead_Step(StepType const & step)
+{
+	Cell const cell(step.X, step.Y);
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (techno->Is_Foot() && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			FootClass * foot = static_cast<FootClass *>(techno);
+			foot->Basic_Path(cell, 1);
+			DebugString("AUTOTEST   pathahead %s at %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y,
+				foot->Path[0] == FACING_NONE ? "no first step" : foot->Path[1] == FACING_NONE ? "none" : "found");
+		}
+	}
+}
+
+
 // cellattack x y tx ty: the object on cell x,y, whoever owns it, attacks what stands on cell tx,ty, on the ground or else on
 // a bridge deck. A test with several objects of one type gives each its own target this way.
 static void Cellattack_Step(StepType const & step)
@@ -12940,6 +12957,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 {
 	static std::unordered_map<std::string_view, void (*)(StepType const &)> const handlers = {
 		{"aistrike", Aistrike_Step},
+		{"pathahead", Pathahead_Step},
 		{"cellattack", Cellattack_Step},
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
