@@ -630,6 +630,19 @@ int main(void)
 		Check(Value_Is(unlisted, "General", "Crate", "1") && unlisted.Section_Count() == 1,
 			"a file with no [#include] reads as it did");
 
+		// Text without a byte ends at once. The reader took a length of 0 for a buffer without an end.
+		files["EMPTY.INI"] = "";
+		INIClass around;
+		Read(around, "[General]\nCrate=1\n[#include]\n1=empty.ini\n[After]\nk=v\n");
+		Check(Value_Is(around, "General", "Crate", "1") && Value_Is(around, "After", "k", "v") && around.Section_Count() == 2,
+			"an empty file named in [#include] adds nothing");
+		char const beyond[] = "beyond";
+		char got[4] = "";
+		BufferStraw empty(beyond, 0);
+		Check(empty.Get(got, sizeof(got)) == 0 && got[0] == '\0', "a straw over no bytes gives none");
+		BufferPipe full(got, 0);
+		Check(full.Put(beyond, sizeof(got)) == 0 && got[0] == '\0', "a pipe into no bytes takes none");
+
 		INIClass keeping;
 		Read(keeping, "; top\n[#include]\n1=b.ini\n", true);
 		Check(Value_Is(keeping, "General", "FromB", "yes") && !keeping.Section_Present("#include"),
