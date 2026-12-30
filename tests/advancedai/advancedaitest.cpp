@@ -89,6 +89,8 @@ void Test_Needs(void)
 	using namespace AdvancedAIRules;
 	Check(Refineries_For_Ore(0) == 1 && Refineries_For_Ore(3000) == 2 && Refineries_For_Ore(13000) == 3 && Refineries_For_Ore(1000000) == 5,
 		"refineries follow the ore in reach");
+	Check(Ore_Share(0) == 100 && Ore_Share(10) == 100 && Ore_Share(20) == 70 && Ore_Share(45) == 30, "far ore counts for less");
+	Check(Harvesters_For_Ore(0) == 2 && Harvesters_For_Ore(8000) == 4 && Harvesters_For_Ore(60000) == 30, "harvesters follow the ore in reach, and two always pay");
 	Check(Defenses_Wanted(0, 0, 0) == 0 && Defenses_Wanted(6, 0, 0) == 2 && Defenses_Wanted(60, 0, 0) == 4, "a quiet match wants few defenses");
 	Check(Defenses_Wanted(6, 8000, 0) == 4 && Defenses_Wanted(6, 0, 3000) == 4 && Defenses_Wanted(6, 10000000, 0) == 40, "an army and losses want more");
 }

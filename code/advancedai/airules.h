@@ -132,6 +132,21 @@ constexpr int Harvesters_Per_Refinery(int by_rules, int money)
 }
 
 
+// How much ore so many cells from a construction yard counts for, in percent of ore beside it. A harvester brings less of the far ore home.
+constexpr int Ore_Share(int cells)
+{
+	return(std::clamp(130 - cells * 3, 30, 100));
+}
+
+
+// How many harvesters the ore around a base is worth at most, given its worth in credits. Fewer than two would stop the income with the first loss.
+constexpr int Harvesters_For_Ore(int credits)
+{
+	constexpr int LEAST_EACH = 2000;
+	return(std::max(2, credits / LEAST_EACH));
+}
+
+
 // How many refineries the ore around a base feeds, given its worth in credits.
 constexpr int Refineries_For_Ore(int credits)
 {

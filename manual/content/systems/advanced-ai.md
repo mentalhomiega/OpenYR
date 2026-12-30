@@ -47,7 +47,7 @@ The next structure is the first of these needs that is not met. The house builds
 5. A third refinery while there is ore for it, the radar and a second war factory, and more factories while those it has are busy and much money is left.
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
-8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five.
+8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five. Ore more than 10 cells from the yard counts for less, down to 30 percent of its worth at the edge.
 9. The technology center, then more war factories and barracks when all of them are busy and money is left.
 10. Everything else its side can build, the cheapest first, when it can be paid at once.
 
@@ -55,7 +55,7 @@ With more than 12,000 credits, the house lacks factories to spend them in. After
 
 Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between, and prefers units that are built fast.
 
-It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits.
+It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
 With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar and the technology center after that.
 
@@ -65,7 +65,7 @@ When less than 14,000 credits of ore are left in reach of its yards, it looks fo
 
 A structure on land goes where a free border around it is left. When there is no such place, it goes on any free ground that touches the base. The house does not pick a place in front of a factory's exit, on the straight way between a refinery and the nearest ore, or where the structure would cut the free ground around it in two. A factory also needs free ground in front of its own exit, and a refinery where its harvesters unload. A structure without a place is left out for two minutes.
 
-Refineries go to the side of the base where the most ore lies. The kind and the place of a base defense are picked [as with Improved](/systems/ai-base-building/#the-computer-ai-option). A structure the house lost is not rebuilt by itself: it comes back when it is needed.
+Refineries go to the side of the base where the most ore lies. When the nearest free place is more than 18 cells from the middle of that ore, no refinery is built for that ore alone during the next 5 minutes. The kind and the place of a base defense are picked [as with Improved](/systems/ai-base-building/#the-computer-ai-option). A structure the house lost is not rebuilt by itself: it comes back when it is needed.
 
 ## The units
 

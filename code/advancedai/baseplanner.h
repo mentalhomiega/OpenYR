@@ -40,6 +40,7 @@ class BasePlannerClass
 		bool Is_Saving(HouseClass & house) const;
 
 		int Refineries_Wanted(HouseClass const & house) const;
+		int Harvesters_Worth_It(void) const;
 
 		UnitTypeClass const * Base_Unit_To_Build(HouseClass & house) const;
 		void Deploy_Base_Units(HouseClass & house);
@@ -63,6 +64,9 @@ class BasePlannerClass
 			stream.Serialize(SearchRow);
 			stream.Serialize(BlockCredits);
 			stream.Serialize(Fields);
+			stream.Serialize(OreWorth);
+			stream.Serialize(FarOre);
+			stream.Serialize(FarOreFrame);
 			if (stream.Is_Loading()) {
 				Check_Saved_Search();
 			}
@@ -76,6 +80,7 @@ class BasePlannerClass
 		};
 		struct OreFieldType {
 			int Credits = 0;
+			int Worth = 0;				// The same, with far ore counted for less.
 			Cell Middle = Cell(0, 0);
 		};
 		// An ore field that may get a construction yard.
@@ -107,6 +112,7 @@ class BasePlannerClass
 		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const;
 		void Look_For_New_Field(HouseClass & house);
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
+		bool Is_Too_Far(Cell const & ore) const;
 		bool Has_No_Place(BuildingTypeClass const & type) const;
 		void Note_No_Place(int type);
 		void Check_Saved_Search(void);
@@ -123,4 +129,7 @@ class BasePlannerClass
 		int SearchRow = -1;				// The next row of blocks the search for a new field adds up, or -1 while there is none.
 		std::vector<int> BlockCredits;	// The ore of each block so far.
 		std::vector<FieldType> Fields;	// Those not tried yet, the best last.
+		int OreWorth = 0;				// The ore in reach, with far ore counted for less.
+		Cell FarOre = Cell(0, 0);		// Ore that no refinery could be placed near to, or 0,0.
+		int FarOreFrame = 0;
 };
