@@ -1,0 +1,40 @@
+; Planning mode with a primary key (Z, 90) and a secondary key (B, 66). A soldier on a move gets two waypoints with Z held, then a second
+; soldier on a move gets two with B held. Both keys must keep the mode on until they are released.
+; Expected: planstate shows orders 2 running 0 for E1 at frame 74 and for E2 at frame 124, with nav on the first move's cell (65,44 and
+; 63,40). After the release the where lines show both soldiers going to that cell first, then E1 to 63,47 and 58,46 and E2 to 60,47 and
+; 57,43, where they end on guard.
+; Before the fix the mode watched one of the two keys only: with the other held it ended at once and each click was a move given at once.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/planning-two-keys.txt -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST +(bind|planstate|where)|Exception"
+30 scheme Classic
+32 view 60 42
+33 bind PlanningMode 66 0 secondary
+35 reveal
+40 grantunit E1 60 42
+40 grantunit E2 58 41
+50 select E1
+54 windowcell click 65 44
+60 hold 90
+64 windowcell click 63 47
+70 windowcell click 58 46
+74 planstate E1
+74 where E1
+78 release 90
+80 planstate E1
+100 select E2
+104 windowcell click 63 40
+110 hold 66
+114 windowcell click 60 47
+120 windowcell click 57 43
+124 planstate E2
+124 where E2
+128 release 66
+130 planstate E2
+180 where E1
+180 where E2
+260 where E1
+260 where E2
+340 where E1
+340 where E2
+700 where E1
+700 where E2
+710 quit
