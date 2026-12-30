@@ -1,140 +1,2234 @@
-; Mental Omega Allied mission APUPPET (Allied 14 Puppet Master): forced events a player would cause, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-puppet-win.txt -Mods MentalOmega -Map APUPPET.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 14: Puppet Master [APUPPET] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-puppet-win.txt -Mods MentalOmega -Map APUPPET.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The tanks destroy the Psychic Amplifiers, the bases and the Psychic Beacon.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Europeans House win" near frame 23600 by trigger 01000083.
 1 triggerlog 1
-600 killhouse PsiCorps 1
-600 kill NAPSYA
-600 kill NAPSYA
-600 kill NAPSYB2
-900 killhouse PsiCorps 1
-900 kill NAPSYA
-900 kill NAPSYB2
-1200 killhouse PsiCorps 1
-1200 kill NAPSYA
-1200 kill NAPSYB2
-1500 killhouse PsiCorps 1
-1500 kill NAPSYA
-1500 kill NAPSYB2
-1800 killhouse PsiCorps 1
-1800 kill NAPSYA
-1800 kill NAPSYB2
-2100 killhouse PsiCorps 1
-2100 kill NAPSYA
-2100 kill NAPSYB2
-2400 killhouse PsiCorps 1
-2400 kill NAPSYA
-2400 kill NAPSYB2
-2700 killhouse PsiCorps 1
-2700 kill NAPSYA
-2700 kill NAPSYB2
-3000 killhouse PsiCorps 1
-3000 kill NAPSYA
-3000 kill NAPSYB2
-3300 killhouse PsiCorps 1
-3300 kill NAPSYA
-3300 kill NAPSYB2
-3600 killhouse PsiCorps 1
-3600 kill NAPSYA
-3600 kill NAPSYB2
-3900 killhouse PsiCorps 1
-3900 kill NAPSYA
-3900 kill NAPSYB2
-4200 killhouse PsiCorps 1
-4200 kill NAPSYA
-4200 kill NAPSYB2
-4500 killhouse PsiCorps 1
-4500 kill NAPSYA
-4500 kill NAPSYB2
-4800 killhouse PsiCorps 1
-4800 kill NAPSYA
-4800 kill NAPSYB2
-5100 killhouse PsiCorps 1
-5100 kill NAPSYA
-5100 kill NAPSYB2
-5400 killhouse PsiCorps 1
-5400 kill NAPSYA
-5400 kill NAPSYB2
-5700 killhouse PsiCorps 1
-5700 kill NAPSYA
-5700 kill NAPSYB2
-6000 killhouse PsiCorps 1
-6000 kill NAPSYA
-6000 kill NAPSYB2
-6300 killhouse PsiCorps 1
-6300 kill NAPSYA
-6300 kill NAPSYB2
-6600 killhouse PsiCorps 1
-6600 kill NAPSYA
-6600 kill NAPSYB2
-6900 killhouse PsiCorps 1
-6900 kill NAPSYA
-6900 kill NAPSYB2
-7200 killhouse PsiCorps 1
-7200 kill NAPSYA
-7200 kill NAPSYB2
-7500 killhouse PsiCorps 1
-7500 kill NAPSYA
-7500 kill NAPSYB2
-7800 killhouse PsiCorps 1
-7800 kill NAPSYA
-7800 kill NAPSYB2
-8100 killhouse PsiCorps 1
-8100 kill NAPSYA
-8100 kill NAPSYB2
-8400 killhouse PsiCorps 1
-8400 kill NAPSYA
-8400 kill NAPSYB2
-8700 killhouse PsiCorps 1
-8700 kill NAPSYA
-8700 kill NAPSYB2
-9000 killhouse PsiCorps 1
-9000 kill NAPSYA
-9000 kill NAPSYB2
-9300 killhouse PsiCorps 1
-9300 kill NAPSYA
-9300 kill NAPSYB2
-9600 killhouse PsiCorps 1
-9600 kill NAPSYA
-9600 kill NAPSYB2
-9900 killhouse PsiCorps 1
-9900 kill NAPSYA
-9900 kill NAPSYB2
-10200 killhouse PsiCorps 1
-10200 kill NAPSYA
-10200 kill NAPSYB2
-10500 killhouse PsiCorps 1
-10500 kill NAPSYA
-10500 kill NAPSYB2
-10800 killhouse PsiCorps 1
-10800 kill NAPSYA
-10800 kill NAPSYB2
-11100 killhouse PsiCorps 1
-11100 kill NAPSYA
-11100 kill NAPSYB2
-11400 killhouse PsiCorps 1
-11400 kill NAPSYA
-11400 kill NAPSYB2
-11700 killhouse PsiCorps 1
-11700 kill NAPSYA
-11700 kill NAPSYB2
-12000 killhouse PsiCorps 1
-12000 kill NAPSYA
-12000 kill NAPSYB2
-12300 killhouse PsiCorps 1
-12300 kill NAPSYA
-12300 kill NAPSYB2
-12600 killhouse PsiCorps 1
-12600 kill NAPSYA
-12600 kill NAPSYB2
-12900 killhouse PsiCorps 1
-12900 kill NAPSYA
-12900 kill NAPSYB2
-13200 killhouse PsiCorps 1
-13200 kill NAPSYA
-13200 kill NAPSYB2
-13500 killhouse PsiCorps 1
-13500 kill NAPSYA
-13500 kill NAPSYB2
-13800 killhouse PsiCorps 1
-13800 kill NAPSYA
-13800 kill NAPSYB2
-15000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+10 killhouse PsiCorps_House 3
+10 killhouse EuroMC_House 3
+10 killhouse USSRMC_House 3
+10 killhouse USSR_House 3
+10 place MTNK
+10 produce MTNK
+10 place ABRM
+10 produce ABRM
+110 killhouse PsiCorps_House 3
+110 killhouse EuroMC_House 3
+110 killhouse USSRMC_House 3
+110 killhouse USSR_House 3
+110 place MTNK
+110 produce MTNK
+110 place ABRM
+110 produce ABRM
+210 killhouse PsiCorps_House 3
+210 killhouse EuroMC_House 3
+210 killhouse USSRMC_House 3
+210 killhouse USSR_House 3
+210 place MTNK
+210 produce MTNK
+210 place ABRM
+210 produce ABRM
+310 killhouse PsiCorps_House 3
+310 killhouse EuroMC_House 3
+310 killhouse USSRMC_House 3
+310 killhouse USSR_House 3
+310 place MTNK
+310 produce MTNK
+310 place ABRM
+310 produce ABRM
+410 killhouse PsiCorps_House 3
+410 killhouse EuroMC_House 3
+410 killhouse USSRMC_House 3
+410 killhouse USSR_House 3
+410 place MTNK
+410 produce MTNK
+410 place ABRM
+410 produce ABRM
+510 killhouse PsiCorps_House 3
+510 killhouse EuroMC_House 3
+510 killhouse USSRMC_House 3
+510 killhouse USSR_House 3
+510 place MTNK
+510 produce MTNK
+510 place ABRM
+510 produce ABRM
+610 killhouse PsiCorps_House 3
+610 killhouse EuroMC_House 3
+610 killhouse USSRMC_House 3
+610 killhouse USSR_House 3
+610 place MTNK
+610 produce MTNK
+610 place ABRM
+610 produce ABRM
+710 killhouse PsiCorps_House 3
+710 killhouse EuroMC_House 3
+710 killhouse USSRMC_House 3
+710 killhouse USSR_House 3
+710 place MTNK
+710 produce MTNK
+710 place ABRM
+710 produce ABRM
+810 killhouse PsiCorps_House 3
+810 killhouse EuroMC_House 3
+810 killhouse USSRMC_House 3
+810 killhouse USSR_House 3
+810 place MTNK
+810 produce MTNK
+810 place ABRM
+810 produce ABRM
+910 killhouse PsiCorps_House 3
+910 killhouse EuroMC_House 3
+910 killhouse USSRMC_House 3
+910 killhouse USSR_House 3
+910 place MTNK
+910 produce MTNK
+910 place ABRM
+910 produce ABRM
+1010 killhouse PsiCorps_House 3
+1010 killhouse EuroMC_House 3
+1010 killhouse USSRMC_House 3
+1010 killhouse USSR_House 3
+1010 place MTNK
+1010 produce MTNK
+1010 place ABRM
+1010 produce ABRM
+1110 killhouse PsiCorps_House 3
+1110 killhouse EuroMC_House 3
+1110 killhouse USSRMC_House 3
+1110 killhouse USSR_House 3
+1110 place MTNK
+1110 produce MTNK
+1110 place ABRM
+1110 produce ABRM
+1210 killhouse PsiCorps_House 3
+1210 killhouse EuroMC_House 3
+1210 killhouse USSRMC_House 3
+1210 killhouse USSR_House 3
+1210 place MTNK
+1210 produce MTNK
+1210 place ABRM
+1210 produce ABRM
+1310 killhouse PsiCorps_House 3
+1310 killhouse EuroMC_House 3
+1310 killhouse USSRMC_House 3
+1310 killhouse USSR_House 3
+1310 place MTNK
+1310 produce MTNK
+1310 place ABRM
+1310 produce ABRM
+1410 killhouse PsiCorps_House 3
+1410 killhouse EuroMC_House 3
+1410 killhouse USSRMC_House 3
+1410 killhouse USSR_House 3
+1410 place MTNK
+1410 produce MTNK
+1410 place ABRM
+1410 produce ABRM
+1510 killhouse PsiCorps_House 3
+1510 killhouse EuroMC_House 3
+1510 killhouse USSRMC_House 3
+1510 killhouse USSR_House 3
+1510 place MTNK
+1510 produce MTNK
+1510 place ABRM
+1510 produce ABRM
+1610 killhouse PsiCorps_House 3
+1610 killhouse EuroMC_House 3
+1610 killhouse USSRMC_House 3
+1610 killhouse USSR_House 3
+1610 place MTNK
+1610 produce MTNK
+1610 place ABRM
+1610 produce ABRM
+1710 killhouse PsiCorps_House 3
+1710 killhouse EuroMC_House 3
+1710 killhouse USSRMC_House 3
+1710 killhouse USSR_House 3
+1710 place MTNK
+1710 produce MTNK
+1710 place ABRM
+1710 produce ABRM
+1810 killhouse PsiCorps_House 3
+1810 killhouse EuroMC_House 3
+1810 killhouse USSRMC_House 3
+1810 killhouse USSR_House 3
+1810 place MTNK
+1810 produce MTNK
+1810 place ABRM
+1810 produce ABRM
+1910 killhouse PsiCorps_House 3
+1910 killhouse EuroMC_House 3
+1910 killhouse USSRMC_House 3
+1910 killhouse USSR_House 3
+1910 place MTNK
+1910 produce MTNK
+1910 place ABRM
+1910 produce ABRM
+2010 killhouse PsiCorps_House 3
+2010 killhouse EuroMC_House 3
+2010 killhouse USSRMC_House 3
+2010 killhouse USSR_House 3
+2010 place MTNK
+2010 produce MTNK
+2010 place ABRM
+2010 produce ABRM
+2110 killhouse PsiCorps_House 3
+2110 killhouse EuroMC_House 3
+2110 killhouse USSRMC_House 3
+2110 killhouse USSR_House 3
+2110 place MTNK
+2110 produce MTNK
+2110 place ABRM
+2110 produce ABRM
+2210 killhouse PsiCorps_House 3
+2210 killhouse EuroMC_House 3
+2210 killhouse USSRMC_House 3
+2210 killhouse USSR_House 3
+2210 place MTNK
+2210 produce MTNK
+2210 place ABRM
+2210 produce ABRM
+2310 killhouse PsiCorps_House 3
+2310 killhouse EuroMC_House 3
+2310 killhouse USSRMC_House 3
+2310 killhouse USSR_House 3
+2310 place MTNK
+2310 produce MTNK
+2310 place ABRM
+2310 produce ABRM
+2410 killhouse PsiCorps_House 3
+2410 killhouse EuroMC_House 3
+2410 killhouse USSRMC_House 3
+2410 killhouse USSR_House 3
+2410 place MTNK
+2410 produce MTNK
+2410 place ABRM
+2410 produce ABRM
+2510 killhouse PsiCorps_House 3
+2510 killhouse EuroMC_House 3
+2510 killhouse USSRMC_House 3
+2510 killhouse USSR_House 3
+2510 place MTNK
+2510 produce MTNK
+2510 place ABRM
+2510 produce ABRM
+2610 killhouse PsiCorps_House 3
+2610 killhouse EuroMC_House 3
+2610 killhouse USSRMC_House 3
+2610 killhouse USSR_House 3
+2610 place MTNK
+2610 produce MTNK
+2610 place ABRM
+2610 produce ABRM
+2710 killhouse PsiCorps_House 3
+2710 killhouse EuroMC_House 3
+2710 killhouse USSRMC_House 3
+2710 killhouse USSR_House 3
+2710 place MTNK
+2710 produce MTNK
+2710 place ABRM
+2710 produce ABRM
+2810 killhouse PsiCorps_House 3
+2810 killhouse EuroMC_House 3
+2810 killhouse USSRMC_House 3
+2810 killhouse USSR_House 3
+2810 place MTNK
+2810 produce MTNK
+2810 place ABRM
+2810 produce ABRM
+2910 killhouse PsiCorps_House 3
+2910 killhouse EuroMC_House 3
+2910 killhouse USSRMC_House 3
+2910 killhouse USSR_House 3
+2910 place MTNK
+2910 produce MTNK
+2910 place ABRM
+2910 produce ABRM
+3010 killhouse PsiCorps_House 3
+3010 killhouse EuroMC_House 3
+3010 killhouse USSRMC_House 3
+3010 killhouse USSR_House 3
+3010 place MTNK
+3010 produce MTNK
+3010 place ABRM
+3010 produce ABRM
+3010 strikeobj NAPSYA 29 118 1 all
+3040 waitgone NAPSYA 29 118 1 700
+3041 killhouse PsiCorps_House 3
+3041 killhouse EuroMC_House 3
+3041 killhouse USSRMC_House 3
+3041 killhouse USSR_House 3
+3041 place MTNK
+3041 produce MTNK
+3041 place ABRM
+3041 produce ABRM
+3041 strikeobj NAPSYA 29 118 1 all
+3071 waitgone NAPSYA 29 118 1 700
+3072 waittrigger 01000073 100
+3074 killhouse PsiCorps_House 3
+3074 killhouse EuroMC_House 3
+3074 killhouse USSRMC_House 3
+3074 killhouse USSR_House 3
+3074 place MTNK
+3074 produce MTNK
+3074 place ABRM
+3074 produce ABRM
+3074 strikeobj NAWEAP 116 110 1 all
+3104 waitgone NAWEAP 116 110 1 700
+3105 killhouse PsiCorps_House 3
+3105 killhouse EuroMC_House 3
+3105 killhouse USSRMC_House 3
+3105 killhouse USSR_House 3
+3105 place MTNK
+3105 produce MTNK
+3105 place ABRM
+3105 produce ABRM
+3105 strikeobj NAWEAP 116 110 1 all
+3135 waitgone NAWEAP 116 110 1 700
+3136 killhouse PsiCorps_House 3
+3136 killhouse EuroMC_House 3
+3136 killhouse USSRMC_House 3
+3136 killhouse USSR_House 3
+3136 place MTNK
+3136 produce MTNK
+3136 place ABRM
+3136 produce ABRM
+3136 strikeobj NACNST 112 103 1 all
+3166 waitgone NACNST 112 103 1 700
+3167 killhouse PsiCorps_House 3
+3167 killhouse EuroMC_House 3
+3167 killhouse USSRMC_House 3
+3167 killhouse USSR_House 3
+3167 place MTNK
+3167 produce MTNK
+3167 place ABRM
+3167 produce ABRM
+3167 strikeobj NACNST 112 103 1 all
+3197 waitgone NACNST 112 103 1 700
+3198 killhouse PsiCorps_House 3
+3198 killhouse EuroMC_House 3
+3198 killhouse USSRMC_House 3
+3198 killhouse USSR_House 3
+3198 place MTNK
+3198 produce MTNK
+3198 place ABRM
+3198 produce ABRM
+3198 strikeobj NAPRIS 111 97 1 all
+3228 waitgone NAPRIS 111 97 1 700
+3229 killhouse PsiCorps_House 3
+3229 killhouse EuroMC_House 3
+3229 killhouse USSRMC_House 3
+3229 killhouse USSR_House 3
+3229 place MTNK
+3229 produce MTNK
+3229 place ABRM
+3229 produce ABRM
+3229 strikeobj NAPRIS 111 97 1 all
+3259 waitgone NAPRIS 111 97 1 700
+3260 killhouse PsiCorps_House 3
+3260 killhouse EuroMC_House 3
+3260 killhouse USSRMC_House 3
+3260 killhouse USSR_House 3
+3260 place MTNK
+3260 produce MTNK
+3260 place ABRM
+3260 produce ABRM
+3260 strikeobj NAAIR 107 98 1 all
+3290 waitgone NAAIR 107 98 1 700
+3291 killhouse PsiCorps_House 3
+3291 killhouse EuroMC_House 3
+3291 killhouse USSRMC_House 3
+3291 killhouse USSR_House 3
+3291 place MTNK
+3291 produce MTNK
+3291 place ABRM
+3291 produce ABRM
+3291 strikeobj NAAIR 107 98 1 all
+3321 waitgone NAAIR 107 98 1 700
+3322 killhouse PsiCorps_House 3
+3322 killhouse EuroMC_House 3
+3322 killhouse USSRMC_House 3
+3322 killhouse USSR_House 3
+3322 place MTNK
+3322 produce MTNK
+3322 place ABRM
+3322 produce ABRM
+3322 strikeobj NAHAND 104 96 1 all
+3352 waitgone NAHAND 104 96 1 700
+3353 killhouse PsiCorps_House 3
+3353 killhouse EuroMC_House 3
+3353 killhouse USSRMC_House 3
+3353 killhouse USSR_House 3
+3353 place MTNK
+3353 produce MTNK
+3353 place ABRM
+3353 produce ABRM
+3353 strikeobj NAHAND 104 96 1 all
+3383 waitgone NAHAND 104 96 1 700
+3384 killhouse PsiCorps_House 3
+3384 killhouse EuroMC_House 3
+3384 killhouse USSRMC_House 3
+3384 killhouse USSR_House 3
+3384 place MTNK
+3384 produce MTNK
+3384 place ABRM
+3384 produce ABRM
+3384 strikeobj NARADR 101 97 1 all
+3414 waitgone NARADR 101 97 1 700
+3415 killhouse PsiCorps_House 3
+3415 killhouse EuroMC_House 3
+3415 killhouse USSRMC_House 3
+3415 killhouse USSR_House 3
+3415 place MTNK
+3415 produce MTNK
+3415 place ABRM
+3415 produce ABRM
+3415 strikeobj NARADR 101 97 1 all
+3445 waitgone NARADR 101 97 1 700
+3446 killhouse PsiCorps_House 3
+3446 killhouse EuroMC_House 3
+3446 killhouse USSRMC_House 3
+3446 killhouse USSR_House 3
+3446 place MTNK
+3446 produce MTNK
+3446 place ABRM
+3446 produce ABRM
+3446 strikeobj NATECHR 99 101 1 all
+3476 waitgone NATECHR 99 101 1 700
+3477 killhouse PsiCorps_House 3
+3477 killhouse EuroMC_House 3
+3477 killhouse USSRMC_House 3
+3477 killhouse USSR_House 3
+3477 place MTNK
+3477 produce MTNK
+3477 place ABRM
+3477 produce ABRM
+3477 strikeobj NATECHR 99 101 1 all
+3507 waitgone NATECHR 99 101 1 700
+3508 killhouse PsiCorps_House 3
+3508 killhouse EuroMC_House 3
+3508 killhouse USSRMC_House 3
+3508 killhouse USSR_House 3
+3508 place MTNK
+3508 produce MTNK
+3508 place ABRM
+3508 produce ABRM
+3508 strikeobj NAPSYB2 105 105 1 all
+3538 waitgone NAPSYB2 105 105 1 700
+3539 killhouse PsiCorps_House 3
+3539 killhouse EuroMC_House 3
+3539 killhouse USSRMC_House 3
+3539 killhouse USSR_House 3
+3539 place MTNK
+3539 produce MTNK
+3539 place ABRM
+3539 produce ABRM
+3539 strikeobj NAPSYB2 105 105 1 all
+3569 waitgone NAPSYB2 105 105 1 700
+3570 killhouse PsiCorps_House 3
+3570 killhouse EuroMC_House 3
+3570 killhouse USSRMC_House 3
+3570 killhouse USSR_House 3
+3570 place MTNK
+3570 produce MTNK
+3570 place ABRM
+3570 produce ABRM
+3570 strikeobj NAREFN 103 113 1 all
+3600 waitgone NAREFN 103 113 1 700
+3601 killhouse PsiCorps_House 3
+3601 killhouse EuroMC_House 3
+3601 killhouse USSRMC_House 3
+3601 killhouse USSR_House 3
+3601 place MTNK
+3601 produce MTNK
+3601 place ABRM
+3601 produce ABRM
+3601 strikeobj NAREFN 103 113 1 all
+3631 waitgone NAREFN 103 113 1 700
+3632 killhouse PsiCorps_House 3
+3632 killhouse EuroMC_House 3
+3632 killhouse USSRMC_House 3
+3632 killhouse USSR_House 3
+3632 place MTNK
+3632 produce MTNK
+3632 place ABRM
+3632 produce ABRM
+3632 strikeobj NANRCT 98 112 1 all
+3662 waitgone NANRCT 98 112 1 700
+3663 killhouse PsiCorps_House 3
+3663 killhouse EuroMC_House 3
+3663 killhouse USSRMC_House 3
+3663 killhouse USSR_House 3
+3663 place MTNK
+3663 produce MTNK
+3663 place ABRM
+3663 produce ABRM
+3663 strikeobj NANRCT 98 112 1 all
+3693 waitgone NANRCT 98 112 1 700
+3694 killhouse PsiCorps_House 3
+3694 killhouse EuroMC_House 3
+3694 killhouse USSRMC_House 3
+3694 killhouse USSR_House 3
+3694 place MTNK
+3694 produce MTNK
+3694 place ABRM
+3694 produce ABRM
+3694 strikeobj YARIREFN 64 86 1 all
+3724 waitgone YARIREFN 64 86 1 700
+3725 killhouse PsiCorps_House 3
+3725 killhouse EuroMC_House 3
+3725 killhouse USSRMC_House 3
+3725 killhouse USSR_House 3
+3725 place MTNK
+3725 produce MTNK
+3725 place ABRM
+3725 produce ABRM
+3725 strikeobj YARIREFN 64 86 1 all
+3755 waitgone YARIREFN 64 86 1 700
+3756 killhouse PsiCorps_House 3
+3756 killhouse EuroMC_House 3
+3756 killhouse USSRMC_House 3
+3756 killhouse USSR_House 3
+3756 place MTNK
+3756 produce MTNK
+3756 place ABRM
+3756 produce ABRM
+3756 strikeobj YAPOWR 61 86 1 all
+3786 waitgone YAPOWR 61 86 1 700
+3787 killhouse PsiCorps_House 3
+3787 killhouse EuroMC_House 3
+3787 killhouse USSRMC_House 3
+3787 killhouse USSR_House 3
+3787 place MTNK
+3787 produce MTNK
+3787 place ABRM
+3787 produce ABRM
+3787 strikeobj YAPOWR 61 86 1 all
+3817 waitgone YAPOWR 61 86 1 700
+3818 killhouse PsiCorps_House 3
+3818 killhouse EuroMC_House 3
+3818 killhouse USSRMC_House 3
+3818 killhouse USSR_House 3
+3818 place MTNK
+3818 produce MTNK
+3818 place ABRM
+3818 produce ABRM
+3818 strikeobj YAPOWR 61 89 1 all
+3848 waitgone YAPOWR 61 89 1 700
+3849 killhouse PsiCorps_House 3
+3849 killhouse EuroMC_House 3
+3849 killhouse USSRMC_House 3
+3849 killhouse USSR_House 3
+3849 place MTNK
+3849 produce MTNK
+3849 place ABRM
+3849 produce ABRM
+3849 strikeobj YAPOWR 61 89 1 all
+3879 waitgone YAPOWR 61 89 1 700
+3880 killhouse PsiCorps_House 3
+3880 killhouse EuroMC_House 3
+3880 killhouse USSRMC_House 3
+3880 killhouse USSR_House 3
+3880 place MTNK
+3880 produce MTNK
+3880 place ABRM
+3880 produce ABRM
+3880 strikeobj YAPOWR 61 83 1 all
+3910 waitgone YAPOWR 61 83 1 700
+3911 killhouse PsiCorps_House 3
+3911 killhouse EuroMC_House 3
+3911 killhouse USSRMC_House 3
+3911 killhouse USSR_House 3
+3911 place MTNK
+3911 produce MTNK
+3911 place ABRM
+3911 produce ABRM
+3911 strikeobj YAPOWR 61 83 1 all
+3941 waitgone YAPOWR 61 83 1 700
+3942 killhouse PsiCorps_House 3
+3942 killhouse EuroMC_House 3
+3942 killhouse USSRMC_House 3
+3942 killhouse USSR_House 3
+3942 place MTNK
+3942 produce MTNK
+3942 place ABRM
+3942 produce ABRM
+3942 strikeobj NAPSYA 29 118 1 all
+3972 waitgone NAPSYA 29 118 1 700
+3973 killhouse PsiCorps_House 3
+3973 killhouse EuroMC_House 3
+3973 killhouse USSRMC_House 3
+3973 killhouse USSR_House 3
+3973 place MTNK
+3973 produce MTNK
+3973 place ABRM
+3973 produce ABRM
+3973 strikeobj NAPSYA 29 118 1 all
+4003 waitgone NAPSYA 29 118 1 700
+4004 killhouse PsiCorps_House 3
+4004 killhouse EuroMC_House 3
+4004 killhouse USSRMC_House 3
+4004 killhouse USSR_House 3
+4004 place MTNK
+4004 produce MTNK
+4004 place ABRM
+4004 produce ABRM
+4004 strikeobj NANRCT 60 148 1 all
+4034 waitgone NANRCT 60 148 1 700
+4035 killhouse PsiCorps_House 3
+4035 killhouse EuroMC_House 3
+4035 killhouse USSRMC_House 3
+4035 killhouse USSR_House 3
+4035 place MTNK
+4035 produce MTNK
+4035 place ABRM
+4035 produce ABRM
+4035 strikeobj NANRCT 60 148 1 all
+4065 waitgone NANRCT 60 148 1 700
+4066 killhouse PsiCorps_House 3
+4066 killhouse EuroMC_House 3
+4066 killhouse USSRMC_House 3
+4066 killhouse USSR_House 3
+4066 place MTNK
+4066 produce MTNK
+4066 place ABRM
+4066 produce ABRM
+4066 strikeobj NANRCT 65 152 1 all
+4096 waitgone NANRCT 65 152 1 700
+4097 killhouse PsiCorps_House 3
+4097 killhouse EuroMC_House 3
+4097 killhouse USSRMC_House 3
+4097 killhouse USSR_House 3
+4097 place MTNK
+4097 produce MTNK
+4097 place ABRM
+4097 produce ABRM
+4097 strikeobj NANRCT 65 152 1 all
+4127 waitgone NANRCT 65 152 1 700
+4128 killhouse PsiCorps_House 3
+4128 killhouse EuroMC_House 3
+4128 killhouse USSRMC_House 3
+4128 killhouse USSR_House 3
+4128 place MTNK
+4128 produce MTNK
+4128 place ABRM
+4128 produce ABRM
+4128 strikeobj YAPOWR 78 180 1 all
+4158 waitgone YAPOWR 78 180 1 700
+4159 killhouse PsiCorps_House 3
+4159 killhouse EuroMC_House 3
+4159 killhouse USSRMC_House 3
+4159 killhouse USSR_House 3
+4159 place MTNK
+4159 produce MTNK
+4159 place ABRM
+4159 produce ABRM
+4159 strikeobj YAPOWR 78 180 1 all
+4189 waitgone YAPOWR 78 180 1 700
+4190 killhouse PsiCorps_House 3
+4190 killhouse EuroMC_House 3
+4190 killhouse USSRMC_House 3
+4190 killhouse USSR_House 3
+4190 place MTNK
+4190 produce MTNK
+4190 place ABRM
+4190 produce ABRM
+4190 strikeobj YAPOWR 78 182 1 all
+4220 waitgone YAPOWR 78 182 1 700
+4221 killhouse PsiCorps_House 3
+4221 killhouse EuroMC_House 3
+4221 killhouse USSRMC_House 3
+4221 killhouse USSR_House 3
+4221 place MTNK
+4221 produce MTNK
+4221 place ABRM
+4221 produce ABRM
+4221 strikeobj YAPOWR 78 182 1 all
+4251 waitgone YAPOWR 78 182 1 700
+4252 killhouse PsiCorps_House 3
+4252 killhouse EuroMC_House 3
+4252 killhouse USSRMC_House 3
+4252 killhouse USSR_House 3
+4252 place MTNK
+4252 produce MTNK
+4252 place ABRM
+4252 produce ABRM
+4252 strikeobj YAPOWR 80 182 1 all
+4282 waitgone YAPOWR 80 182 1 700
+4283 killhouse PsiCorps_House 3
+4283 killhouse EuroMC_House 3
+4283 killhouse USSRMC_House 3
+4283 killhouse USSR_House 3
+4283 place MTNK
+4283 produce MTNK
+4283 place ABRM
+4283 produce ABRM
+4283 strikeobj YAPOWR 80 182 1 all
+4313 waitgone YAPOWR 80 182 1 700
+4314 killhouse PsiCorps_House 3
+4314 killhouse EuroMC_House 3
+4314 killhouse USSRMC_House 3
+4314 killhouse USSR_House 3
+4314 place MTNK
+4314 produce MTNK
+4314 place ABRM
+4314 produce ABRM
+4314 strikeobj YAPOWR 80 180 1 all
+4344 waitgone YAPOWR 80 180 1 700
+4345 killhouse PsiCorps_House 3
+4345 killhouse EuroMC_House 3
+4345 killhouse USSRMC_House 3
+4345 killhouse USSR_House 3
+4345 place MTNK
+4345 produce MTNK
+4345 place ABRM
+4345 produce ABRM
+4345 strikeobj YAPOWR 80 180 1 all
+4375 waitgone YAPOWR 80 180 1 700
+4376 killhouse PsiCorps_House 3
+4376 killhouse EuroMC_House 3
+4376 killhouse USSRMC_House 3
+4376 killhouse USSR_House 3
+4376 place MTNK
+4376 produce MTNK
+4376 place ABRM
+4376 produce ABRM
+4376 strikeobj YAWEAP 78 185 1 all
+4406 waitgone YAWEAP 78 185 1 700
+4407 killhouse PsiCorps_House 3
+4407 killhouse EuroMC_House 3
+4407 killhouse USSRMC_House 3
+4407 killhouse USSR_House 3
+4407 place MTNK
+4407 produce MTNK
+4407 place ABRM
+4407 produce ABRM
+4407 strikeobj YAWEAP 78 185 1 all
+4437 waitgone YAWEAP 78 185 1 700
+4438 killhouse PsiCorps_House 3
+4438 killhouse EuroMC_House 3
+4438 killhouse USSRMC_House 3
+4438 killhouse USSR_House 3
+4438 place MTNK
+4438 produce MTNK
+4438 place ABRM
+4438 produce ABRM
+4438 strikeobj YAPOWR 78 190 1 all
+4468 waitgone YAPOWR 78 190 1 700
+4469 killhouse PsiCorps_House 3
+4469 killhouse EuroMC_House 3
+4469 killhouse USSRMC_House 3
+4469 killhouse USSR_House 3
+4469 place MTNK
+4469 produce MTNK
+4469 place ABRM
+4469 produce ABRM
+4469 strikeobj YAPOWR 78 190 1 all
+4499 waitgone YAPOWR 78 190 1 700
+4500 killhouse PsiCorps_House 3
+4500 killhouse EuroMC_House 3
+4500 killhouse USSRMC_House 3
+4500 killhouse USSR_House 3
+4500 place MTNK
+4500 produce MTNK
+4500 place ABRM
+4500 produce ABRM
+4500 strikeobj YAPOWR 80 190 1 all
+4530 waitgone YAPOWR 80 190 1 700
+4531 killhouse PsiCorps_House 3
+4531 killhouse EuroMC_House 3
+4531 killhouse USSRMC_House 3
+4531 killhouse USSR_House 3
+4531 place MTNK
+4531 produce MTNK
+4531 place ABRM
+4531 produce ABRM
+4531 strikeobj YAPOWR 80 190 1 all
+4561 waitgone YAPOWR 80 190 1 700
+4562 killhouse PsiCorps_House 3
+4562 killhouse EuroMC_House 3
+4562 killhouse USSRMC_House 3
+4562 killhouse USSR_House 3
+4562 place MTNK
+4562 produce MTNK
+4562 place ABRM
+4562 produce ABRM
+4562 strikeobj YAPOWR 80 192 1 all
+4592 waitgone YAPOWR 80 192 1 700
+4593 killhouse PsiCorps_House 3
+4593 killhouse EuroMC_House 3
+4593 killhouse USSRMC_House 3
+4593 killhouse USSR_House 3
+4593 place MTNK
+4593 produce MTNK
+4593 place ABRM
+4593 produce ABRM
+4593 strikeobj YAPOWR 80 192 1 all
+4623 waitgone YAPOWR 80 192 1 700
+4624 killhouse PsiCorps_House 3
+4624 killhouse EuroMC_House 3
+4624 killhouse USSRMC_House 3
+4624 killhouse USSR_House 3
+4624 place MTNK
+4624 produce MTNK
+4624 place ABRM
+4624 produce ABRM
+4624 strikeobj YAPOWR 78 192 1 all
+4654 waitgone YAPOWR 78 192 1 700
+4655 killhouse PsiCorps_House 3
+4655 killhouse EuroMC_House 3
+4655 killhouse USSRMC_House 3
+4655 killhouse USSR_House 3
+4655 place MTNK
+4655 produce MTNK
+4655 place ABRM
+4655 produce ABRM
+4655 strikeobj YAPOWR 78 192 1 all
+4685 waitgone YAPOWR 78 192 1 700
+4686 killhouse PsiCorps_House 3
+4686 killhouse EuroMC_House 3
+4686 killhouse USSRMC_House 3
+4686 killhouse USSR_House 3
+4686 place MTNK
+4686 produce MTNK
+4686 place ABRM
+4686 produce ABRM
+4686 strikeobj YAVULT 84 196 1 all
+4716 waitgone YAVULT 84 196 1 700
+4717 killhouse PsiCorps_House 3
+4717 killhouse EuroMC_House 3
+4717 killhouse USSRMC_House 3
+4717 killhouse USSR_House 3
+4717 place MTNK
+4717 produce MTNK
+4717 place ABRM
+4717 produce ABRM
+4717 strikeobj YAVULT 84 196 1 all
+4747 waitgone YAVULT 84 196 1 700
+4748 killhouse PsiCorps_House 3
+4748 killhouse EuroMC_House 3
+4748 killhouse USSRMC_House 3
+4748 killhouse USSR_House 3
+4748 place MTNK
+4748 produce MTNK
+4748 place ABRM
+4748 produce ABRM
+4748 strikeobj YARIREFN 89 201 1 all
+4778 waitgone YARIREFN 89 201 1 700
+4779 killhouse PsiCorps_House 3
+4779 killhouse EuroMC_House 3
+4779 killhouse USSRMC_House 3
+4779 killhouse USSR_House 3
+4779 place MTNK
+4779 produce MTNK
+4779 place ABRM
+4779 produce ABRM
+4779 strikeobj YARIREFN 89 201 1 all
+4809 waitgone YARIREFN 89 201 1 700
+4810 killhouse PsiCorps_House 3
+4810 killhouse EuroMC_House 3
+4810 killhouse USSRMC_House 3
+4810 killhouse USSR_House 3
+4810 place MTNK
+4810 produce MTNK
+4810 place ABRM
+4810 produce ABRM
+4810 strikeobj YAPOWR 96 197 1 all
+4840 waitgone YAPOWR 96 197 1 700
+4841 killhouse PsiCorps_House 3
+4841 killhouse EuroMC_House 3
+4841 killhouse USSRMC_House 3
+4841 killhouse USSR_House 3
+4841 place MTNK
+4841 produce MTNK
+4841 place ABRM
+4841 produce ABRM
+4841 strikeobj YAPOWR 96 197 1 all
+4871 waitgone YAPOWR 96 197 1 700
+4872 killhouse PsiCorps_House 3
+4872 killhouse EuroMC_House 3
+4872 killhouse USSRMC_House 3
+4872 killhouse USSR_House 3
+4872 place MTNK
+4872 produce MTNK
+4872 place ABRM
+4872 produce ABRM
+4872 strikeobj YAPOWR 98 197 1 all
+4902 waitgone YAPOWR 98 197 1 700
+4903 killhouse PsiCorps_House 3
+4903 killhouse EuroMC_House 3
+4903 killhouse USSRMC_House 3
+4903 killhouse USSR_House 3
+4903 place MTNK
+4903 produce MTNK
+4903 place ABRM
+4903 produce ABRM
+4903 strikeobj YAPOWR 98 197 1 all
+4933 waitgone YAPOWR 98 197 1 700
+4934 killhouse PsiCorps_House 3
+4934 killhouse EuroMC_House 3
+4934 killhouse USSRMC_House 3
+4934 killhouse USSR_House 3
+4934 place MTNK
+4934 produce MTNK
+4934 place ABRM
+4934 produce ABRM
+4934 strikeobj YAPOWR 98 195 1 all
+4964 waitgone YAPOWR 98 195 1 700
+4965 killhouse PsiCorps_House 3
+4965 killhouse EuroMC_House 3
+4965 killhouse USSRMC_House 3
+4965 killhouse USSR_House 3
+4965 place MTNK
+4965 produce MTNK
+4965 place ABRM
+4965 produce ABRM
+4965 strikeobj YAPOWR 98 195 1 all
+4995 waitgone YAPOWR 98 195 1 700
+4996 killhouse PsiCorps_House 3
+4996 killhouse EuroMC_House 3
+4996 killhouse USSRMC_House 3
+4996 killhouse USSR_House 3
+4996 place MTNK
+4996 produce MTNK
+4996 place ABRM
+4996 produce ABRM
+4996 strikeobj YAPOWR 96 195 1 all
+5026 waitgone YAPOWR 96 195 1 700
+5027 killhouse PsiCorps_House 3
+5027 killhouse EuroMC_House 3
+5027 killhouse USSRMC_House 3
+5027 killhouse USSR_House 3
+5027 place MTNK
+5027 produce MTNK
+5027 place ABRM
+5027 produce ABRM
+5027 strikeobj YAPOWR 96 195 1 all
+5057 waitgone YAPOWR 96 195 1 700
+5058 killhouse PsiCorps_House 3
+5058 killhouse EuroMC_House 3
+5058 killhouse USSRMC_House 3
+5058 killhouse USSR_House 3
+5058 place MTNK
+5058 produce MTNK
+5058 place ABRM
+5058 produce ABRM
+5058 strikeobj YAPOWR 96 189 1 all
+5088 waitgone YAPOWR 96 189 1 700
+5089 killhouse PsiCorps_House 3
+5089 killhouse EuroMC_House 3
+5089 killhouse USSRMC_House 3
+5089 killhouse USSR_House 3
+5089 place MTNK
+5089 produce MTNK
+5089 place ABRM
+5089 produce ABRM
+5089 strikeobj YAPOWR 96 189 1 all
+5119 waitgone YAPOWR 96 189 1 700
+5120 killhouse PsiCorps_House 3
+5120 killhouse EuroMC_House 3
+5120 killhouse USSRMC_House 3
+5120 killhouse USSR_House 3
+5120 place MTNK
+5120 produce MTNK
+5120 place ABRM
+5120 produce ABRM
+5120 strikeobj YAPOWR 98 189 1 all
+5150 waitgone YAPOWR 98 189 1 700
+5151 killhouse PsiCorps_House 3
+5151 killhouse EuroMC_House 3
+5151 killhouse USSRMC_House 3
+5151 killhouse USSR_House 3
+5151 place MTNK
+5151 produce MTNK
+5151 place ABRM
+5151 produce ABRM
+5151 strikeobj YAPOWR 98 189 1 all
+5181 waitgone YAPOWR 98 189 1 700
+5182 killhouse PsiCorps_House 3
+5182 killhouse EuroMC_House 3
+5182 killhouse USSRMC_House 3
+5182 killhouse USSR_House 3
+5182 place MTNK
+5182 produce MTNK
+5182 place ABRM
+5182 produce ABRM
+5182 strikeobj YAPOWR 98 187 1 all
+5212 waitgone YAPOWR 98 187 1 700
+5213 killhouse PsiCorps_House 3
+5213 killhouse EuroMC_House 3
+5213 killhouse USSRMC_House 3
+5213 killhouse USSR_House 3
+5213 place MTNK
+5213 produce MTNK
+5213 place ABRM
+5213 produce ABRM
+5213 strikeobj YAPOWR 98 187 1 all
+5243 waitgone YAPOWR 98 187 1 700
+5244 killhouse PsiCorps_House 3
+5244 killhouse EuroMC_House 3
+5244 killhouse USSRMC_House 3
+5244 killhouse USSR_House 3
+5244 place MTNK
+5244 produce MTNK
+5244 place ABRM
+5244 produce ABRM
+5244 strikeobj YAPOWR 96 187 1 all
+5274 waitgone YAPOWR 96 187 1 700
+5275 killhouse PsiCorps_House 3
+5275 killhouse EuroMC_House 3
+5275 killhouse USSRMC_House 3
+5275 killhouse USSR_House 3
+5275 place MTNK
+5275 produce MTNK
+5275 place ABRM
+5275 produce ABRM
+5275 strikeobj YAPOWR 96 187 1 all
+5305 waitgone YAPOWR 96 187 1 700
+5306 killhouse PsiCorps_House 3
+5306 killhouse EuroMC_House 3
+5306 killhouse USSRMC_House 3
+5306 killhouse USSR_House 3
+5306 place MTNK
+5306 produce MTNK
+5306 place ABRM
+5306 produce ABRM
+5306 strikeobj YAPSIS 96 180 1 all
+5336 waitgone YAPSIS 96 180 1 700
+5337 killhouse PsiCorps_House 3
+5337 killhouse EuroMC_House 3
+5337 killhouse USSRMC_House 3
+5337 killhouse USSR_House 3
+5337 place MTNK
+5337 produce MTNK
+5337 place ABRM
+5337 produce ABRM
+5337 strikeobj YAPSIS 96 180 1 all
+5367 waitgone YAPSIS 96 180 1 700
+5368 killhouse PsiCorps_House 3
+5368 killhouse EuroMC_House 3
+5368 killhouse USSRMC_House 3
+5368 killhouse USSR_House 3
+5368 place MTNK
+5368 produce MTNK
+5368 place ABRM
+5368 produce ABRM
+5368 strikeobj YABRCK 90 183 1 all
+5398 waitgone YABRCK 90 183 1 700
+5399 killhouse PsiCorps_House 3
+5399 killhouse EuroMC_House 3
+5399 killhouse USSRMC_House 3
+5399 killhouse USSR_House 3
+5399 place MTNK
+5399 produce MTNK
+5399 place ABRM
+5399 produce ABRM
+5399 strikeobj YABRCK 90 183 1 all
+5429 waitgone YABRCK 90 183 1 700
+5430 killhouse PsiCorps_House 3
+5430 killhouse EuroMC_House 3
+5430 killhouse USSRMC_House 3
+5430 killhouse USSR_House 3
+5430 place MTNK
+5430 produce MTNK
+5430 place ABRM
+5430 produce ABRM
+5430 strikeobj YAPOWR 88 180 1 all
+5460 waitgone YAPOWR 88 180 1 700
+5461 killhouse PsiCorps_House 3
+5461 killhouse EuroMC_House 3
+5461 killhouse USSRMC_House 3
+5461 killhouse USSR_House 3
+5461 place MTNK
+5461 produce MTNK
+5461 place ABRM
+5461 produce ABRM
+5461 strikeobj YAPOWR 88 180 1 all
+5491 waitgone YAPOWR 88 180 1 700
+5492 killhouse PsiCorps_House 3
+5492 killhouse EuroMC_House 3
+5492 killhouse USSRMC_House 3
+5492 killhouse USSR_House 3
+5492 place MTNK
+5492 produce MTNK
+5492 place ABRM
+5492 produce ABRM
+5492 strikeobj YAPOWR 86 180 1 all
+5522 waitgone YAPOWR 86 180 1 700
+5523 killhouse PsiCorps_House 3
+5523 killhouse EuroMC_House 3
+5523 killhouse USSRMC_House 3
+5523 killhouse USSR_House 3
+5523 place MTNK
+5523 produce MTNK
+5523 place ABRM
+5523 produce ABRM
+5523 strikeobj YAPOWR 86 180 1 all
+5553 waitgone YAPOWR 86 180 1 700
+5554 killhouse PsiCorps_House 3
+5554 killhouse EuroMC_House 3
+5554 killhouse USSRMC_House 3
+5554 killhouse USSR_House 3
+5554 place MTNK
+5554 produce MTNK
+5554 place ABRM
+5554 produce ABRM
+5554 strikeobj YAPOWR 86 178 1 all
+5584 waitgone YAPOWR 86 178 1 700
+5585 killhouse PsiCorps_House 3
+5585 killhouse EuroMC_House 3
+5585 killhouse USSRMC_House 3
+5585 killhouse USSR_House 3
+5585 place MTNK
+5585 produce MTNK
+5585 place ABRM
+5585 produce ABRM
+5585 strikeobj YAPOWR 86 178 1 all
+5615 waitgone YAPOWR 86 178 1 700
+5616 killhouse PsiCorps_House 3
+5616 killhouse EuroMC_House 3
+5616 killhouse USSRMC_House 3
+5616 killhouse USSR_House 3
+5616 place MTNK
+5616 produce MTNK
+5616 place ABRM
+5616 produce ABRM
+5616 strikeobj YAPOWR 88 178 1 all
+5646 waitgone YAPOWR 88 178 1 700
+5647 killhouse PsiCorps_House 3
+5647 killhouse EuroMC_House 3
+5647 killhouse USSRMC_House 3
+5647 killhouse USSR_House 3
+5647 place MTNK
+5647 produce MTNK
+5647 place ABRM
+5647 produce ABRM
+5647 strikeobj YAPOWR 88 178 1 all
+5677 waitgone YAPOWR 88 178 1 700
+5678 killhouse PsiCorps_House 3
+5678 killhouse EuroMC_House 3
+5678 killhouse USSRMC_House 3
+5678 killhouse USSR_House 3
+5678 place MTNK
+5678 produce MTNK
+5678 place ABRM
+5678 produce ABRM
+5678 strikeobj YACNST 87 189 1 all
+5708 waitgone YACNST 87 189 1 700
+5709 killhouse PsiCorps_House 3
+5709 killhouse EuroMC_House 3
+5709 killhouse USSRMC_House 3
+5709 killhouse USSR_House 3
+5709 place MTNK
+5709 produce MTNK
+5709 place ABRM
+5709 produce ABRM
+5709 strikeobj YACNST 87 189 1 all
+5739 waitgone YACNST 87 189 1 700
+5740 killhouse PsiCorps_House 3
+5740 killhouse EuroMC_House 3
+5740 killhouse USSRMC_House 3
+5740 killhouse USSR_House 3
+5740 place MTNK
+5740 produce MTNK
+5740 place ABRM
+5740 produce ABRM
+5740 strikeobj YAPOWR 121 193 1 all
+5770 waitgone YAPOWR 121 193 1 700
+5771 killhouse PsiCorps_House 3
+5771 killhouse EuroMC_House 3
+5771 killhouse USSRMC_House 3
+5771 killhouse USSR_House 3
+5771 place MTNK
+5771 produce MTNK
+5771 place ABRM
+5771 produce ABRM
+5771 strikeobj YAPOWR 121 193 1 all
+5801 waitgone YAPOWR 121 193 1 700
+5802 killhouse PsiCorps_House 3
+5802 killhouse EuroMC_House 3
+5802 killhouse USSRMC_House 3
+5802 killhouse USSR_House 3
+5802 place MTNK
+5802 produce MTNK
+5802 place ABRM
+5802 produce ABRM
+5802 strikeobj YAPOWR 124 194 1 all
+5832 waitgone YAPOWR 124 194 1 700
+5833 killhouse PsiCorps_House 3
+5833 killhouse EuroMC_House 3
+5833 killhouse USSRMC_House 3
+5833 killhouse USSR_House 3
+5833 place MTNK
+5833 produce MTNK
+5833 place ABRM
+5833 produce ABRM
+5833 strikeobj YAPOWR 124 194 1 all
+5863 waitgone YAPOWR 124 194 1 700
+5864 killhouse PsiCorps_House 3
+5864 killhouse EuroMC_House 3
+5864 killhouse USSRMC_House 3
+5864 killhouse USSR_House 3
+5864 place MTNK
+5864 produce MTNK
+5864 place ABRM
+5864 produce ABRM
+5864 strikeobj YAPOWR 127 195 1 all
+5894 waitgone YAPOWR 127 195 1 700
+5895 killhouse PsiCorps_House 3
+5895 killhouse EuroMC_House 3
+5895 killhouse USSRMC_House 3
+5895 killhouse USSR_House 3
+5895 place MTNK
+5895 produce MTNK
+5895 place ABRM
+5895 produce ABRM
+5895 strikeobj YAPOWR 127 195 1 all
+5925 waitgone YAPOWR 127 195 1 700
+5926 killhouse PsiCorps_House 3
+5926 killhouse EuroMC_House 3
+5926 killhouse USSRMC_House 3
+5926 killhouse USSR_House 3
+5926 place MTNK
+5926 produce MTNK
+5926 place ABRM
+5926 produce ABRM
+5926 strikeobj YAGRND2 126 189 1 all
+5956 waitgone YAGRND2 126 189 1 700
+5957 killhouse PsiCorps_House 3
+5957 killhouse EuroMC_House 3
+5957 killhouse USSRMC_House 3
+5957 killhouse USSR_House 3
+5957 place MTNK
+5957 produce MTNK
+5957 place ABRM
+5957 produce ABRM
+5957 strikeobj YAGRND2 126 189 1 all
+5987 waitgone YAGRND2 126 189 1 700
+5988 killhouse PsiCorps_House 3
+5988 killhouse EuroMC_House 3
+5988 killhouse USSRMC_House 3
+5988 killhouse USSR_House 3
+5988 place MTNK
+5988 produce MTNK
+5988 place ABRM
+5988 produce ABRM
+5988 strikeobj YAPOWR 161 170 1 all
+6018 waitgone YAPOWR 161 170 1 700
+6019 killhouse PsiCorps_House 3
+6019 killhouse EuroMC_House 3
+6019 killhouse USSRMC_House 3
+6019 killhouse USSR_House 3
+6019 place MTNK
+6019 produce MTNK
+6019 place ABRM
+6019 produce ABRM
+6019 strikeobj YAPOWR 161 170 1 all
+6049 waitgone YAPOWR 161 170 1 700
+6050 killhouse PsiCorps_House 3
+6050 killhouse EuroMC_House 3
+6050 killhouse USSRMC_House 3
+6050 killhouse USSR_House 3
+6050 place MTNK
+6050 produce MTNK
+6050 place ABRM
+6050 produce ABRM
+6050 strikeobj YAPOWR 163 171 1 all
+6080 waitgone YAPOWR 163 171 1 700
+6081 killhouse PsiCorps_House 3
+6081 killhouse EuroMC_House 3
+6081 killhouse USSRMC_House 3
+6081 killhouse USSR_House 3
+6081 place MTNK
+6081 produce MTNK
+6081 place ABRM
+6081 produce ABRM
+6081 strikeobj YAPOWR 163 171 1 all
+6111 waitgone YAPOWR 163 171 1 700
+6112 killhouse PsiCorps_House 3
+6112 killhouse EuroMC_House 3
+6112 killhouse USSRMC_House 3
+6112 killhouse USSR_House 3
+6112 place MTNK
+6112 produce MTNK
+6112 place ABRM
+6112 produce ABRM
+6112 strikeobj YAPOWR 163 164 1 all
+6142 waitgone YAPOWR 163 164 1 700
+6143 killhouse PsiCorps_House 3
+6143 killhouse EuroMC_House 3
+6143 killhouse USSRMC_House 3
+6143 killhouse USSR_House 3
+6143 place MTNK
+6143 produce MTNK
+6143 place ABRM
+6143 produce ABRM
+6143 strikeobj YAPOWR 163 164 1 all
+6173 waitgone YAPOWR 163 164 1 700
+6174 killhouse PsiCorps_House 3
+6174 killhouse EuroMC_House 3
+6174 killhouse USSRMC_House 3
+6174 killhouse USSR_House 3
+6174 place MTNK
+6174 produce MTNK
+6174 place ABRM
+6174 produce ABRM
+6174 strikeobj YAPOWR 161 163 1 all
+6204 waitgone YAPOWR 161 163 1 700
+6205 killhouse PsiCorps_House 3
+6205 killhouse EuroMC_House 3
+6205 killhouse USSRMC_House 3
+6205 killhouse USSR_House 3
+6205 place MTNK
+6205 produce MTNK
+6205 place ABRM
+6205 produce ABRM
+6205 strikeobj YAPOWR 161 163 1 all
+6235 waitgone YAPOWR 161 163 1 700
+6236 killhouse PsiCorps_House 3
+6236 killhouse EuroMC_House 3
+6236 killhouse USSRMC_House 3
+6236 killhouse USSR_House 3
+6236 place MTNK
+6236 produce MTNK
+6236 place ABRM
+6236 produce ABRM
+6236 strikeobj YABRCK 166 164 1 all
+6266 waitgone YABRCK 166 164 1 700
+6267 killhouse PsiCorps_House 3
+6267 killhouse EuroMC_House 3
+6267 killhouse USSRMC_House 3
+6267 killhouse USSR_House 3
+6267 place MTNK
+6267 produce MTNK
+6267 place ABRM
+6267 produce ABRM
+6267 strikeobj YABRCK 166 164 1 all
+6297 waitgone YABRCK 166 164 1 700
+6298 killhouse PsiCorps_House 3
+6298 killhouse EuroMC_House 3
+6298 killhouse USSRMC_House 3
+6298 killhouse USSR_House 3
+6298 place MTNK
+6298 produce MTNK
+6298 place ABRM
+6298 produce ABRM
+6298 strikeobj GAREFN 186 132 1 all
+6328 waitgone GAREFN 186 132 1 700
+6329 killhouse PsiCorps_House 3
+6329 killhouse EuroMC_House 3
+6329 killhouse USSRMC_House 3
+6329 killhouse USSR_House 3
+6329 place MTNK
+6329 produce MTNK
+6329 place ABRM
+6329 produce ABRM
+6329 strikeobj GAREFN 186 132 1 all
+6359 waitgone GAREFN 186 132 1 700
+6360 killhouse PsiCorps_House 3
+6360 killhouse EuroMC_House 3
+6360 killhouse USSRMC_House 3
+6360 killhouse USSR_House 3
+6360 place MTNK
+6360 produce MTNK
+6360 place ABRM
+6360 produce ABRM
+6360 strikeobj GAWEAP 184 128 1 all
+6390 waitgone GAWEAP 184 128 1 700
+6391 killhouse PsiCorps_House 3
+6391 killhouse EuroMC_House 3
+6391 killhouse USSRMC_House 3
+6391 killhouse USSR_House 3
+6391 place MTNK
+6391 produce MTNK
+6391 place ABRM
+6391 produce ABRM
+6391 strikeobj GAWEAP 184 128 1 all
+6421 waitgone GAWEAP 184 128 1 700
+6422 killhouse PsiCorps_House 3
+6422 killhouse EuroMC_House 3
+6422 killhouse USSRMC_House 3
+6422 killhouse USSR_House 3
+6422 place MTNK
+6422 produce MTNK
+6422 place ABRM
+6422 produce ABRM
+6422 strikeobj GACNST 180 119 1 all
+6452 waitgone GACNST 180 119 1 700
+6453 killhouse PsiCorps_House 3
+6453 killhouse EuroMC_House 3
+6453 killhouse USSRMC_House 3
+6453 killhouse USSR_House 3
+6453 place MTNK
+6453 produce MTNK
+6453 place ABRM
+6453 produce ABRM
+6453 strikeobj GACNST 180 119 1 all
+6483 waitgone GACNST 180 119 1 700
+6484 killhouse PsiCorps_House 3
+6484 killhouse EuroMC_House 3
+6484 killhouse USSRMC_House 3
+6484 killhouse USSR_House 3
+6484 place MTNK
+6484 produce MTNK
+6484 place ABRM
+6484 produce ABRM
+6484 strikeobj GAAIRC 178 103 1 all
+6514 waitgone GAAIRC 178 103 1 700
+6515 killhouse PsiCorps_House 3
+6515 killhouse EuroMC_House 3
+6515 killhouse USSRMC_House 3
+6515 killhouse USSR_House 3
+6515 place MTNK
+6515 produce MTNK
+6515 place ABRM
+6515 produce ABRM
+6515 strikeobj GAAIRC 178 103 1 all
+6545 waitgone GAAIRC 178 103 1 700
+6546 killhouse PsiCorps_House 3
+6546 killhouse EuroMC_House 3
+6546 killhouse USSRMC_House 3
+6546 killhouse USSR_House 3
+6546 place MTNK
+6546 produce MTNK
+6546 place ABRM
+6546 produce ABRM
+6546 strikeobj GADEPO 186 104 1 all
+6576 waitgone GADEPO 186 104 1 700
+6577 killhouse PsiCorps_House 3
+6577 killhouse EuroMC_House 3
+6577 killhouse USSRMC_House 3
+6577 killhouse USSR_House 3
+6577 place MTNK
+6577 produce MTNK
+6577 place ABRM
+6577 produce ABRM
+6577 strikeobj GADEPO 186 104 1 all
+6607 waitgone GADEPO 186 104 1 700
+6608 killhouse PsiCorps_House 3
+6608 killhouse EuroMC_House 3
+6608 killhouse USSRMC_House 3
+6608 killhouse USSR_House 3
+6608 place MTNK
+6608 produce MTNK
+6608 place ABRM
+6608 produce ABRM
+6608 strikeobj GAPILE 192 107 1 all
+6638 waitgone GAPILE 192 107 1 700
+6639 killhouse PsiCorps_House 3
+6639 killhouse EuroMC_House 3
+6639 killhouse USSRMC_House 3
+6639 killhouse USSR_House 3
+6639 place MTNK
+6639 produce MTNK
+6639 place ABRM
+6639 produce ABRM
+6639 strikeobj GAPILE 192 107 1 all
+6669 waitgone GAPILE 192 107 1 700
+6670 killhouse PsiCorps_House 3
+6670 killhouse EuroMC_House 3
+6670 killhouse USSRMC_House 3
+6670 killhouse USSR_House 3
+6670 place MTNK
+6670 produce MTNK
+6670 place ABRM
+6670 produce ABRM
+6670 strikeobj NAPSYB 197 115 1 all
+6700 waitgone NAPSYB 197 115 1 700
+6701 killhouse PsiCorps_House 3
+6701 killhouse EuroMC_House 3
+6701 killhouse USSRMC_House 3
+6701 killhouse USSR_House 3
+6701 place MTNK
+6701 produce MTNK
+6701 place ABRM
+6701 produce ABRM
+6701 strikeobj NAPSYB 197 115 1 all
+6731 waitgone NAPSYB 197 115 1 700
+6732 killhouse PsiCorps_House 3
+6732 killhouse EuroMC_House 3
+6732 killhouse USSRMC_House 3
+6732 killhouse USSR_House 3
+6732 place MTNK
+6732 produce MTNK
+6732 place ABRM
+6732 produce ABRM
+6732 strikeobj YAPSIS 125 35 1 all
+6762 waitgone YAPSIS 125 35 1 700
+6763 killhouse PsiCorps_House 3
+6763 killhouse EuroMC_House 3
+6763 killhouse USSRMC_House 3
+6763 killhouse USSR_House 3
+6763 place MTNK
+6763 produce MTNK
+6763 place ABRM
+6763 produce ABRM
+6763 strikeobj YAPSIS 125 35 1 all
+6793 waitgone YAPSIS 125 35 1 700
+6794 killhouse PsiCorps_House 3
+6794 killhouse EuroMC_House 3
+6794 killhouse USSRMC_House 3
+6794 killhouse USSR_House 3
+6794 place MTNK
+6794 produce MTNK
+6794 place ABRM
+6794 produce ABRM
+6794 strikeobj YAPOWR 126 26 1 all
+6824 waitgone YAPOWR 126 26 1 700
+6825 killhouse PsiCorps_House 3
+6825 killhouse EuroMC_House 3
+6825 killhouse USSRMC_House 3
+6825 killhouse USSR_House 3
+6825 place MTNK
+6825 produce MTNK
+6825 place ABRM
+6825 produce ABRM
+6825 strikeobj YAPOWR 126 26 1 all
+6855 waitgone YAPOWR 126 26 1 700
+6856 killhouse PsiCorps_House 3
+6856 killhouse EuroMC_House 3
+6856 killhouse USSRMC_House 3
+6856 killhouse USSR_House 3
+6856 place MTNK
+6856 produce MTNK
+6856 place ABRM
+6856 produce ABRM
+6856 strikeobj YAPOWR 123 26 1 all
+6886 waitgone YAPOWR 123 26 1 700
+6887 killhouse PsiCorps_House 3
+6887 killhouse EuroMC_House 3
+6887 killhouse USSRMC_House 3
+6887 killhouse USSR_House 3
+6887 place MTNK
+6887 produce MTNK
+6887 place ABRM
+6887 produce ABRM
+6887 strikeobj YAPOWR 123 26 1 all
+6917 waitgone YAPOWR 123 26 1 700
+6918 killhouse PsiCorps_House 3
+6918 killhouse EuroMC_House 3
+6918 killhouse USSRMC_House 3
+6918 killhouse USSR_House 3
+6918 place MTNK
+6918 produce MTNK
+6918 place ABRM
+6918 produce ABRM
+6918 strikeobj NACLON 117 23 1 all
+6948 waitgone NACLON 117 23 1 700
+6949 killhouse PsiCorps_House 3
+6949 killhouse EuroMC_House 3
+6949 killhouse USSRMC_House 3
+6949 killhouse USSR_House 3
+6949 place MTNK
+6949 produce MTNK
+6949 place ABRM
+6949 produce ABRM
+6949 strikeobj NACLON 117 23 1 all
+6979 waitgone NACLON 117 23 1 700
+6980 killhouse PsiCorps_House 3
+6980 killhouse EuroMC_House 3
+6980 killhouse USSRMC_House 3
+6980 killhouse USSR_House 3
+6980 place MTNK
+6980 produce MTNK
+6980 place ABRM
+6980 produce ABRM
+6980 strikeobj YAPOWR 115 26 1 all
+7010 waitgone YAPOWR 115 26 1 700
+7011 killhouse PsiCorps_House 3
+7011 killhouse EuroMC_House 3
+7011 killhouse USSRMC_House 3
+7011 killhouse USSR_House 3
+7011 place MTNK
+7011 produce MTNK
+7011 place ABRM
+7011 produce ABRM
+7011 strikeobj YAPOWR 115 26 1 all
+7041 waitgone YAPOWR 115 26 1 700
+7042 killhouse PsiCorps_House 3
+7042 killhouse EuroMC_House 3
+7042 killhouse USSRMC_House 3
+7042 killhouse USSR_House 3
+7042 place MTNK
+7042 produce MTNK
+7042 place ABRM
+7042 produce ABRM
+7042 strikeobj YAPOWR 112 26 1 all
+7072 waitgone YAPOWR 112 26 1 700
+7073 killhouse PsiCorps_House 3
+7073 killhouse EuroMC_House 3
+7073 killhouse USSRMC_House 3
+7073 killhouse USSR_House 3
+7073 place MTNK
+7073 produce MTNK
+7073 place ABRM
+7073 produce ABRM
+7073 strikeobj YAPOWR 112 26 1 all
+7103 waitgone YAPOWR 112 26 1 700
+7104 killhouse PsiCorps_House 3
+7104 killhouse EuroMC_House 3
+7104 killhouse USSRMC_House 3
+7104 killhouse USSR_House 3
+7104 place MTNK
+7104 produce MTNK
+7104 place ABRM
+7104 produce ABRM
+7104 strikeobj YAGRND2 107 27 1 all
+7134 waitgone YAGRND2 107 27 1 700
+7135 killhouse PsiCorps_House 3
+7135 killhouse EuroMC_House 3
+7135 killhouse USSRMC_House 3
+7135 killhouse USSR_House 3
+7135 place MTNK
+7135 produce MTNK
+7135 place ABRM
+7135 produce ABRM
+7135 strikeobj YAGRND2 107 27 1 all
+7165 waitgone YAGRND2 107 27 1 700
+7166 killhouse PsiCorps_House 3
+7166 killhouse EuroMC_House 3
+7166 killhouse USSRMC_House 3
+7166 killhouse USSR_House 3
+7166 place MTNK
+7166 produce MTNK
+7166 place ABRM
+7166 produce ABRM
+7166 strikeobj YARIREFN 105 31 1 all
+7196 waitgone YARIREFN 105 31 1 700
+7197 killhouse PsiCorps_House 3
+7197 killhouse EuroMC_House 3
+7197 killhouse USSRMC_House 3
+7197 killhouse USSR_House 3
+7197 place MTNK
+7197 produce MTNK
+7197 place ABRM
+7197 produce ABRM
+7197 strikeobj YARIREFN 105 31 1 all
+7227 waitgone YARIREFN 105 31 1 700
+7228 killhouse PsiCorps_House 3
+7228 killhouse EuroMC_House 3
+7228 killhouse USSRMC_House 3
+7228 killhouse USSR_House 3
+7228 place MTNK
+7228 produce MTNK
+7228 place ABRM
+7228 produce ABRM
+7228 strikeobj YAWEAP 105 35 1 all
+7258 waitgone YAWEAP 105 35 1 700
+7259 killhouse PsiCorps_House 3
+7259 killhouse EuroMC_House 3
+7259 killhouse USSRMC_House 3
+7259 killhouse USSR_House 3
+7259 place MTNK
+7259 produce MTNK
+7259 place ABRM
+7259 produce ABRM
+7259 strikeobj YAWEAP 105 35 1 all
+7289 waitgone YAWEAP 105 35 1 700
+7290 waittrigger 01000123 300
+7292 killhouse PsiCorps_House 3
+7292 killhouse EuroMC_House 3
+7292 killhouse USSRMC_House 3
+7292 killhouse USSR_House 3
+7292 place MTNK
+7292 produce MTNK
+7292 place ABRM
+7292 produce ABRM
+7292 strikeobj NAPSYB2 105 105 1 all
+7322 waitgone NAPSYB2 105 105 1 700
+7323 killhouse PsiCorps_House 3
+7323 killhouse EuroMC_House 3
+7323 killhouse USSRMC_House 3
+7323 killhouse USSR_House 3
+7323 place MTNK
+7323 produce MTNK
+7323 place ABRM
+7323 produce ABRM
+7323 strikeobj NAPSYB2 105 105 1 all
+7353 waitgone NAPSYB2 105 105 1 700
+7354 killhouse PsiCorps_House 3
+7354 killhouse EuroMC_House 3
+7354 killhouse USSRMC_House 3
+7354 killhouse USSR_House 3
+7354 place MTNK
+7354 produce MTNK
+7354 place ABRM
+7354 produce ABRM
+7354 strikeobj NAPSYB 197 115 1 all
+7384 waitgone NAPSYB 197 115 1 700
+7385 killhouse PsiCorps_House 3
+7385 killhouse EuroMC_House 3
+7385 killhouse USSRMC_House 3
+7385 killhouse USSR_House 3
+7385 place MTNK
+7385 produce MTNK
+7385 place ABRM
+7385 produce ABRM
+7385 strikeobj NAPSYB 197 115 1 all
+7415 waitgone NAPSYB 197 115 1 700
+7416 killhouse PsiCorps_House 3
+7416 killhouse EuroMC_House 3
+7416 killhouse USSRMC_House 3
+7416 killhouse USSR_House 3
+7416 place MTNK
+7416 produce MTNK
+7416 place ABRM
+7416 produce ABRM
+7416 strikeobj * 125 35 300 all
+7417 waitgone * 125 35 300 400
+7418 killhouse PsiCorps_House 3
+7418 killhouse EuroMC_House 3
+7418 killhouse USSRMC_House 3
+7418 killhouse USSR_House 3
+7418 place MTNK
+7418 produce MTNK
+7418 place ABRM
+7418 produce ABRM
+7418 strikeobj * 125 35 300 all
+7419 waitgone * 125 35 300 400
+7420 killhouse PsiCorps_House 3
+7420 killhouse EuroMC_House 3
+7420 killhouse USSRMC_House 3
+7420 killhouse USSR_House 3
+7420 place MTNK
+7420 produce MTNK
+7420 place ABRM
+7420 produce ABRM
+7420 strikeobj * 125 35 300 all
+7421 waitgone * 125 35 300 400
+7422 killhouse PsiCorps_House 3
+7422 killhouse EuroMC_House 3
+7422 killhouse USSRMC_House 3
+7422 killhouse USSR_House 3
+7422 place MTNK
+7422 produce MTNK
+7422 place ABRM
+7422 produce ABRM
+7422 strikeobj * 125 35 300 all
+7423 waitgone * 125 35 300 400
+7424 killhouse PsiCorps_House 3
+7424 killhouse EuroMC_House 3
+7424 killhouse USSRMC_House 3
+7424 killhouse USSR_House 3
+7424 place MTNK
+7424 produce MTNK
+7424 place ABRM
+7424 produce ABRM
+7424 strikeobj * 125 35 300 all
+7425 waitgone * 125 35 300 400
+7426 killhouse PsiCorps_House 3
+7426 killhouse EuroMC_House 3
+7426 killhouse USSRMC_House 3
+7426 killhouse USSR_House 3
+7426 place MTNK
+7426 produce MTNK
+7426 place ABRM
+7426 produce ABRM
+7426 strikeobj * 125 35 300 all
+7427 waitgone * 125 35 300 400
+7428 killhouse PsiCorps_House 3
+7428 killhouse EuroMC_House 3
+7428 killhouse USSRMC_House 3
+7428 killhouse USSR_House 3
+7428 place MTNK
+7428 produce MTNK
+7428 place ABRM
+7428 produce ABRM
+7428 strikeobj * 125 35 300 all
+7429 waitgone * 125 35 300 400
+7430 killhouse PsiCorps_House 3
+7430 killhouse EuroMC_House 3
+7430 killhouse USSRMC_House 3
+7430 killhouse USSR_House 3
+7430 place MTNK
+7430 produce MTNK
+7430 place ABRM
+7430 produce ABRM
+7430 strikeobj * 125 35 300 all
+7431 waitgone * 125 35 300 400
+7432 killhouse PsiCorps_House 3
+7432 killhouse EuroMC_House 3
+7432 killhouse USSRMC_House 3
+7432 killhouse USSR_House 3
+7432 place MTNK
+7432 produce MTNK
+7432 place ABRM
+7432 produce ABRM
+7432 strikeobj * 78 185 300 all
+7433 waitgone * 78 185 300 400
+7434 killhouse PsiCorps_House 3
+7434 killhouse EuroMC_House 3
+7434 killhouse USSRMC_House 3
+7434 killhouse USSR_House 3
+7434 place MTNK
+7434 produce MTNK
+7434 place ABRM
+7434 produce ABRM
+7434 strikeobj * 78 185 300 all
+7435 waitgone * 78 185 300 400
+7436 killhouse PsiCorps_House 3
+7436 killhouse EuroMC_House 3
+7436 killhouse USSRMC_House 3
+7436 killhouse USSR_House 3
+7436 place MTNK
+7436 produce MTNK
+7436 place ABRM
+7436 produce ABRM
+7436 strikeobj * 78 185 300 all
+7437 waitgone * 78 185 300 400
+7438 killhouse PsiCorps_House 3
+7438 killhouse EuroMC_House 3
+7438 killhouse USSRMC_House 3
+7438 killhouse USSR_House 3
+7438 place MTNK
+7438 produce MTNK
+7438 place ABRM
+7438 produce ABRM
+7438 strikeobj * 78 185 300 all
+7439 waitgone * 78 185 300 400
+7440 killhouse PsiCorps_House 3
+7440 killhouse EuroMC_House 3
+7440 killhouse USSRMC_House 3
+7440 killhouse USSR_House 3
+7440 place MTNK
+7440 produce MTNK
+7440 place ABRM
+7440 produce ABRM
+7440 strikeobj * 78 185 300 all
+7441 waitgone * 78 185 300 400
+7442 killhouse PsiCorps_House 3
+7442 killhouse EuroMC_House 3
+7442 killhouse USSRMC_House 3
+7442 killhouse USSR_House 3
+7442 place MTNK
+7442 produce MTNK
+7442 place ABRM
+7442 produce ABRM
+7442 strikeobj * 78 185 300 all
+7443 waitgone * 78 185 300 400
+7444 killhouse PsiCorps_House 3
+7444 killhouse EuroMC_House 3
+7444 killhouse USSRMC_House 3
+7444 killhouse USSR_House 3
+7444 place MTNK
+7444 produce MTNK
+7444 place ABRM
+7444 produce ABRM
+7444 strikeobj * 78 185 300 all
+7445 waitgone * 78 185 300 400
+7446 killhouse PsiCorps_House 3
+7446 killhouse EuroMC_House 3
+7446 killhouse USSRMC_House 3
+7446 killhouse USSR_House 3
+7446 place MTNK
+7446 produce MTNK
+7446 place ABRM
+7446 produce ABRM
+7446 strikeobj * 78 185 300 all
+7447 waitgone * 78 185 300 400
+7448 killhouse PsiCorps_House 3
+7448 killhouse EuroMC_House 3
+7448 killhouse USSRMC_House 3
+7448 killhouse USSR_House 3
+7448 place MTNK
+7448 produce MTNK
+7448 place ABRM
+7448 produce ABRM
+7448 strikeobj * 78 185 300 all
+7449 waitgone * 78 185 300 400
+7450 killhouse PsiCorps_House 3
+7450 killhouse EuroMC_House 3
+7450 killhouse USSRMC_House 3
+7450 killhouse USSR_House 3
+7450 place MTNK
+7450 produce MTNK
+7450 place ABRM
+7450 produce ABRM
+7450 strikeobj * 78 185 300 all
+7451 waitgone * 78 185 300 400
+7452 killhouse PsiCorps_House 3
+7452 killhouse EuroMC_House 3
+7452 killhouse USSRMC_House 3
+7452 killhouse USSR_House 3
+7452 place MTNK
+7452 produce MTNK
+7452 place ABRM
+7452 produce ABRM
+7452 strikeobj * 78 185 300 all
+7453 waitgone * 78 185 300 400
+7454 killhouse PsiCorps_House 3
+7454 killhouse EuroMC_House 3
+7454 killhouse USSRMC_House 3
+7454 killhouse USSR_House 3
+7454 place MTNK
+7454 produce MTNK
+7454 place ABRM
+7454 produce ABRM
+7454 strikeobj * 78 185 300 all
+7455 waitgone * 78 185 300 400
+7456 killhouse PsiCorps_House 3
+7456 killhouse EuroMC_House 3
+7456 killhouse USSRMC_House 3
+7456 killhouse USSR_House 3
+7456 place MTNK
+7456 produce MTNK
+7456 place ABRM
+7456 produce ABRM
+7456 strikeobj * 78 185 300 all
+7457 waitgone * 78 185 300 400
+7458 killhouse PsiCorps_House 3
+7458 killhouse EuroMC_House 3
+7458 killhouse USSRMC_House 3
+7458 killhouse USSR_House 3
+7458 place MTNK
+7458 produce MTNK
+7458 place ABRM
+7458 produce ABRM
+7458 strikeobj * 78 185 300 all
+7459 waitgone * 78 185 300 400
+7460 killhouse PsiCorps_House 3
+7460 killhouse EuroMC_House 3
+7460 killhouse USSRMC_House 3
+7460 killhouse USSR_House 3
+7460 place MTNK
+7460 produce MTNK
+7460 place ABRM
+7460 produce ABRM
+7460 strikeobj YAPSIS 125 35 1 all
+7490 waitgone YAPSIS 125 35 1 900
+7491 killhouse PsiCorps_House 3
+7491 killhouse EuroMC_House 3
+7491 killhouse USSRMC_House 3
+7491 killhouse USSR_House 3
+7491 place MTNK
+7491 produce MTNK
+7491 place ABRM
+7491 produce ABRM
+7491 strikeobj YAPSIS 125 35 1 all
+7521 waitgone YAPSIS 125 35 1 900
+7522 killhouse PsiCorps_House 3
+7522 killhouse EuroMC_House 3
+7522 killhouse USSRMC_House 3
+7522 killhouse USSR_House 3
+7522 place MTNK
+7522 produce MTNK
+7522 place ABRM
+7522 produce ABRM
+7522 strikeobj YAPSIS 96 180 1 all
+7552 waitgone YAPSIS 96 180 1 900
+7553 killhouse PsiCorps_House 3
+7553 killhouse EuroMC_House 3
+7553 killhouse USSRMC_House 3
+7553 killhouse USSR_House 3
+7553 place MTNK
+7553 produce MTNK
+7553 place ABRM
+7553 produce ABRM
+7553 strikeobj YAPSIS 96 180 1 all
+7583 waitgone YAPSIS 96 180 1 900
+7584 killhouse PsiCorps_House 3
+7584 killhouse EuroMC_House 3
+7584 killhouse USSRMC_House 3
+7584 killhouse USSR_House 3
+7584 place MTNK
+7584 produce MTNK
+7584 place ABRM
+7584 produce ABRM
+7584 strikeobj * 110 110 300 all
+7585 waitgone * 110 110 300 400
+7586 killhouse PsiCorps_House 3
+7586 killhouse EuroMC_House 3
+7586 killhouse USSRMC_House 3
+7586 killhouse USSR_House 3
+7586 place MTNK
+7586 produce MTNK
+7586 place ABRM
+7586 produce ABRM
+7586 strikeobj * 110 110 300 all
+7587 waitgone * 110 110 300 400
+7588 killhouse PsiCorps_House 3
+7588 killhouse EuroMC_House 3
+7588 killhouse USSRMC_House 3
+7588 killhouse USSR_House 3
+7588 place MTNK
+7588 produce MTNK
+7588 place ABRM
+7588 produce ABRM
+7588 strikeobj * 110 110 300 all
+7589 waitgone * 110 110 300 400
+7590 killhouse PsiCorps_House 3
+7590 killhouse EuroMC_House 3
+7590 killhouse USSRMC_House 3
+7590 killhouse USSR_House 3
+7590 place MTNK
+7590 produce MTNK
+7590 place ABRM
+7590 produce ABRM
+7590 strikeobj * 110 110 300 all
+7591 waitgone * 110 110 300 400
+7592 killhouse PsiCorps_House 3
+7592 killhouse EuroMC_House 3
+7592 killhouse USSRMC_House 3
+7592 killhouse USSR_House 3
+7592 place MTNK
+7592 produce MTNK
+7592 place ABRM
+7592 produce ABRM
+7592 strikeobj * 110 110 300 all
+7593 waitgone * 110 110 300 400
+7594 killhouse PsiCorps_House 3
+7594 killhouse EuroMC_House 3
+7594 killhouse USSRMC_House 3
+7594 killhouse USSR_House 3
+7594 place MTNK
+7594 produce MTNK
+7594 place ABRM
+7594 produce ABRM
+7594 strikeobj * 110 110 300 all
+7595 waitgone * 110 110 300 400
+7596 killhouse PsiCorps_House 3
+7596 killhouse EuroMC_House 3
+7596 killhouse USSRMC_House 3
+7596 killhouse USSR_House 3
+7596 place MTNK
+7596 produce MTNK
+7596 place ABRM
+7596 produce ABRM
+7596 strikeobj * 110 110 300 all
+7597 waitgone * 110 110 300 400
+7598 killhouse PsiCorps_House 3
+7598 killhouse EuroMC_House 3
+7598 killhouse USSRMC_House 3
+7598 killhouse USSR_House 3
+7598 place MTNK
+7598 produce MTNK
+7598 place ABRM
+7598 produce ABRM
+7598 strikeobj * 110 110 300 all
+7599 waitgone * 110 110 300 400
+7600 killhouse PsiCorps_House 3
+7600 killhouse EuroMC_House 3
+7600 killhouse USSRMC_House 3
+7600 killhouse USSR_House 3
+7600 place MTNK
+7600 produce MTNK
+7600 place ABRM
+7600 produce ABRM
+7600 strikeobj * 110 110 300 all
+7601 waitgone * 110 110 300 400
+7602 killhouse PsiCorps_House 3
+7602 killhouse EuroMC_House 3
+7602 killhouse USSRMC_House 3
+7602 killhouse USSR_House 3
+7602 place MTNK
+7602 produce MTNK
+7602 place ABRM
+7602 produce ABRM
+7602 strikeobj * 110 110 300 all
+7603 waitgone * 110 110 300 400
+7604 killhouse PsiCorps_House 3
+7604 killhouse EuroMC_House 3
+7604 killhouse USSRMC_House 3
+7604 killhouse USSR_House 3
+7604 place MTNK
+7604 produce MTNK
+7604 place ABRM
+7604 produce ABRM
+7604 strikeobj * 110 110 300 all
+7605 waitgone * 110 110 300 400
+7606 killhouse PsiCorps_House 3
+7606 killhouse EuroMC_House 3
+7606 killhouse USSRMC_House 3
+7606 killhouse USSR_House 3
+7606 place MTNK
+7606 produce MTNK
+7606 place ABRM
+7606 produce ABRM
+7606 strikeobj * 110 110 300 all
+7607 waitgone * 110 110 300 400
+7608 killhouse PsiCorps_House 3
+7608 killhouse EuroMC_House 3
+7608 killhouse USSRMC_House 3
+7608 killhouse USSR_House 3
+7608 place MTNK
+7608 produce MTNK
+7608 place ABRM
+7608 produce ABRM
+7608 strikeobj * 110 110 300 all
+7609 waitgone * 110 110 300 400
+7610 killhouse PsiCorps_House 3
+7610 killhouse EuroMC_House 3
+7610 killhouse USSRMC_House 3
+7610 killhouse USSR_House 3
+7610 place MTNK
+7610 produce MTNK
+7610 place ABRM
+7610 produce ABRM
+7610 strikeobj * 110 110 300 all
+7611 waitgone * 110 110 300 400
+7612 killhouse PsiCorps_House 3
+7612 killhouse EuroMC_House 3
+7612 killhouse USSRMC_House 3
+7612 killhouse USSR_House 3
+7612 place MTNK
+7612 produce MTNK
+7612 place ABRM
+7612 produce ABRM
+7612 strikeobj * 110 110 300 all
+7613 waitgone * 110 110 300 400
+7614 killhouse PsiCorps_House 3
+7614 killhouse EuroMC_House 3
+7614 killhouse USSRMC_House 3
+7614 killhouse USSR_House 3
+7614 place MTNK
+7614 produce MTNK
+7614 place ABRM
+7614 produce ABRM
+7614 strikeobj * 110 110 300 all
+7615 waitgone * 110 110 300 400
+7616 killhouse PsiCorps_House 3
+7616 killhouse EuroMC_House 3
+7616 killhouse USSRMC_House 3
+7616 killhouse USSR_House 3
+7616 place MTNK
+7616 produce MTNK
+7616 place ABRM
+7616 produce ABRM
+7616 strikeobj * 110 110 300 all
+7617 waitgone * 110 110 300 400
+7618 killhouse PsiCorps_House 3
+7618 killhouse EuroMC_House 3
+7618 killhouse USSRMC_House 3
+7618 killhouse USSR_House 3
+7618 place MTNK
+7618 produce MTNK
+7618 place ABRM
+7618 produce ABRM
+7618 strikeobj * 110 110 300 all
+7619 waitgone * 110 110 300 400
+7620 killhouse PsiCorps_House 3
+7620 killhouse EuroMC_House 3
+7620 killhouse USSRMC_House 3
+7620 killhouse USSR_House 3
+7620 place MTNK
+7620 produce MTNK
+7620 place ABRM
+7620 produce ABRM
+7620 strikeobj * 110 110 300 all
+7621 waitgone * 110 110 300 400
+7622 killhouse PsiCorps_House 3
+7622 killhouse EuroMC_House 3
+7622 killhouse USSRMC_House 3
+7622 killhouse USSR_House 3
+7622 place MTNK
+7622 produce MTNK
+7622 place ABRM
+7622 produce ABRM
+7622 strikeobj * 110 110 300 all
+7623 waitgone * 110 110 300 400
+7624 killhouse PsiCorps_House 3
+7624 killhouse EuroMC_House 3
+7624 killhouse USSRMC_House 3
+7624 killhouse USSR_House 3
+7624 place MTNK
+7624 produce MTNK
+7624 place ABRM
+7624 produce ABRM
+7624 strikeobj * 110 110 300 all
+7625 waitgone * 110 110 300 400
+7626 killhouse PsiCorps_House 3
+7626 killhouse EuroMC_House 3
+7626 killhouse USSRMC_House 3
+7626 killhouse USSR_House 3
+7626 place MTNK
+7626 produce MTNK
+7626 place ABRM
+7626 produce ABRM
+7626 strikeobj * 110 110 300 all
+7627 waitgone * 110 110 300 400
+7628 killhouse PsiCorps_House 3
+7628 killhouse EuroMC_House 3
+7628 killhouse USSRMC_House 3
+7628 killhouse USSR_House 3
+7628 place MTNK
+7628 produce MTNK
+7628 place ABRM
+7628 produce ABRM
+7628 strikeobj * 110 110 300 all
+7629 waitgone * 110 110 300 400
+7630 killhouse PsiCorps_House 3
+7630 killhouse EuroMC_House 3
+7630 killhouse USSRMC_House 3
+7630 killhouse USSR_House 3
+7630 place MTNK
+7630 produce MTNK
+7630 place ABRM
+7630 produce ABRM
+7630 strikeobj * 110 110 300 all
+7631 waitgone * 110 110 300 400
+7632 killhouse PsiCorps_House 3
+7632 killhouse EuroMC_House 3
+7632 killhouse USSRMC_House 3
+7632 killhouse USSR_House 3
+7632 place MTNK
+7632 produce MTNK
+7632 place ABRM
+7632 produce ABRM
+7632 strikeobj * 110 110 300 all
+7633 waitgone * 110 110 300 400
+7634 killhouse PsiCorps_House 3
+7634 killhouse EuroMC_House 3
+7634 killhouse USSRMC_House 3
+7634 killhouse USSR_House 3
+7634 place MTNK
+7634 produce MTNK
+7634 place ABRM
+7634 produce ABRM
+7634 strikeobj * 110 110 300 all
+7635 waitgone * 110 110 300 400
+7636 killhouse PsiCorps_House 3
+7636 killhouse EuroMC_House 3
+7636 killhouse USSRMC_House 3
+7636 killhouse USSR_House 3
+7636 place MTNK
+7636 produce MTNK
+7636 place ABRM
+7636 produce ABRM
+7636 strikeobj * 110 110 300 all
+7637 waitgone * 110 110 300 400
+7638 killhouse PsiCorps_House 3
+7638 killhouse EuroMC_House 3
+7638 killhouse USSRMC_House 3
+7638 killhouse USSR_House 3
+7638 place MTNK
+7638 produce MTNK
+7638 place ABRM
+7638 produce ABRM
+7638 strikeobj * 110 110 300 all
+7639 waitgone * 110 110 300 400
+7640 killhouse PsiCorps_House 3
+7640 killhouse EuroMC_House 3
+7640 killhouse USSRMC_House 3
+7640 killhouse USSR_House 3
+7640 place MTNK
+7640 produce MTNK
+7640 place ABRM
+7640 produce ABRM
+7640 strikeobj * 110 110 300 all
+7641 waitgone * 110 110 300 400
+7642 killhouse PsiCorps_House 3
+7642 killhouse EuroMC_House 3
+7642 killhouse USSRMC_House 3
+7642 killhouse USSR_House 3
+7642 place MTNK
+7642 produce MTNK
+7642 place ABRM
+7642 produce ABRM
+7642 strikeobj * 110 110 300 all
+7643 waitgone * 110 110 300 400
+7644 waittrigger 01000123 1500
+7646 waittrigger 01000083 1500
+7948 quit

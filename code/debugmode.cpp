@@ -57,7 +57,7 @@ int Damage_Multiplier = 1;
 // Set when the reveal cheat uncovered the player's map, so that turning it off covers the map again.
 bool Reveal_By_Cheat = false;
 
-// The object the destroy cheat is removing. Invulnerability does not block the hit that removes it.
+// The object Destroy_Despite_Cheat is removing. Invulnerability does not block the hit that removes it.
 ObjectClass const * Destroying_Object = NULL;
 
 
@@ -213,10 +213,7 @@ void Destroy_Selected(void)
 	for (ObjectClass * object : objects) {
 		// A kill earlier in this loop can remove a later object from the selection.
 		if (Still_Selected(object) && object->Strength > 0) {
-			int damage = object->Strength;
-			Destroying_Object = object;
-			object->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
-			Destroying_Object = NULL;
+			Destroy_Despite_Cheat(object);
 		}
 	}
 }
@@ -264,6 +261,17 @@ bool Debug_Cheat_Active_For(DebugCheat cheat, HouseClass const * house)
 bool Debug_Blocks_Damage(ObjectClass const * object)
 {
 	return(object != Destroying_Object && Debug_Cheat_Active_For(DebugCheat::INVULNERABLE_UNITS, object->Owner_HouseClass()));
+}
+
+
+void Destroy_Despite_Cheat(ObjectClass * object)
+{
+	// The death of one object can destroy another the same way.
+	ObjectClass const * const outer = Destroying_Object;
+	int damage = object->Strength;
+	Destroying_Object = object;
+	object->Take_Damage(damage, 0, Rule->C4Warhead, NULL, true, true);
+	Destroying_Object = outer;
 }
 
 

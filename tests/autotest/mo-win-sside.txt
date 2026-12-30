@@ -1,47 +1,1267 @@
-; Mental Omega Soviet 04: Side Effect (SSIDE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 04: Side Effect [SSIDE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sside.txt -Mods MentalOmega -Map SSIDE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [Win]3.Mission Accomplished (frame 6363 when written)
-; forced: after the Pacific invasion starts (timer 01000002), every Pacific, Guild1 and Guild3 object is destroyed every 100 frames (the player would sink the fleet and clear the guild bases)
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sside.txt -Mods MentalOmega -Map SSIDE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force holds out and destroys every attacker.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: USSR House win" near frame 9000 by trigger 01000051.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000379 4000
-1 waittrigger 01000002 9000
-10 killhouse Pacific 0
-20 killhouse Guild1 0
-30 killhouse Guild3 0
-110 killhouse Pacific 0
-120 killhouse Guild1 0
-130 killhouse Guild3 0
-210 killhouse Pacific 0
-220 killhouse Guild1 0
-230 killhouse Guild3 0
-310 killhouse Pacific 0
-320 killhouse Guild1 0
-330 killhouse Guild3 0
-410 killhouse Pacific 0
-420 killhouse Guild1 0
-430 killhouse Guild3 0
-510 killhouse Pacific 0
-520 killhouse Guild1 0
-530 killhouse Guild3 0
-610 killhouse Pacific 0
-620 killhouse Guild1 0
-630 killhouse Guild3 0
-710 killhouse Pacific 0
-720 killhouse Guild1 0
-730 killhouse Guild3 0
-810 killhouse Pacific 0
-820 killhouse Guild1 0
-830 killhouse Guild3 0
-910 killhouse Pacific 0
-920 killhouse Guild1 0
-930 killhouse Guild3 0
-1010 killhouse Pacific 0
-1020 killhouse Guild1 0
-1030 killhouse Guild3 0
-1110 killhouse Pacific 0
-1120 killhouse Guild1 0
-1130 killhouse Guild3 0
-1210 waittrigger 01000051 1500
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+711 waittrigger 01000002 9000
+712 killhouse Pacific_House 3
+712 killhouse Guild1_House 3
+712 killhouse Guild2_House 3
+712 killhouse Guild3_House 3
+712 killhouse Headquaters_House 3
+712 killhouse PsiCorps_House 3
+712 killhouse ScorpionCell_House 3
+712 killhouse Chinese_House 3
+712 killhouse Latin_House 3
+712 place HTNK
+712 produce HTNK
+812 killhouse Pacific_House 3
+812 killhouse Guild1_House 3
+812 killhouse Guild2_House 3
+812 killhouse Guild3_House 3
+812 killhouse Headquaters_House 3
+812 killhouse PsiCorps_House 3
+812 killhouse ScorpionCell_House 3
+812 killhouse Chinese_House 3
+812 killhouse Latin_House 3
+812 place HTNK
+812 produce HTNK
+912 killhouse Pacific_House 3
+912 killhouse Guild1_House 3
+912 killhouse Guild2_House 3
+912 killhouse Guild3_House 3
+912 killhouse Headquaters_House 3
+912 killhouse PsiCorps_House 3
+912 killhouse ScorpionCell_House 3
+912 killhouse Chinese_House 3
+912 killhouse Latin_House 3
+912 place HTNK
+912 produce HTNK
+1012 killhouse Pacific_House 3
+1012 killhouse Guild1_House 3
+1012 killhouse Guild2_House 3
+1012 killhouse Guild3_House 3
+1012 killhouse Headquaters_House 3
+1012 killhouse PsiCorps_House 3
+1012 killhouse ScorpionCell_House 3
+1012 killhouse Chinese_House 3
+1012 killhouse Latin_House 3
+1012 place HTNK
+1012 produce HTNK
+1112 killhouse Pacific_House 3
+1112 killhouse Guild1_House 3
+1112 killhouse Guild2_House 3
+1112 killhouse Guild3_House 3
+1112 killhouse Headquaters_House 3
+1112 killhouse PsiCorps_House 3
+1112 killhouse ScorpionCell_House 3
+1112 killhouse Chinese_House 3
+1112 killhouse Latin_House 3
+1112 place HTNK
+1112 produce HTNK
+1212 killhouse Pacific_House 3
+1212 killhouse Guild1_House 3
+1212 killhouse Guild2_House 3
+1212 killhouse Guild3_House 3
+1212 killhouse Headquaters_House 3
+1212 killhouse PsiCorps_House 3
+1212 killhouse ScorpionCell_House 3
+1212 killhouse Chinese_House 3
+1212 killhouse Latin_House 3
+1212 place HTNK
+1212 produce HTNK
+1312 killhouse Pacific_House 3
+1312 killhouse Guild1_House 3
+1312 killhouse Guild2_House 3
+1312 killhouse Guild3_House 3
+1312 killhouse Headquaters_House 3
+1312 killhouse PsiCorps_House 3
+1312 killhouse ScorpionCell_House 3
+1312 killhouse Chinese_House 3
+1312 killhouse Latin_House 3
+1312 place HTNK
+1312 produce HTNK
+1412 killhouse Pacific_House 3
+1412 killhouse Guild1_House 3
+1412 killhouse Guild2_House 3
+1412 killhouse Guild3_House 3
+1412 killhouse Headquaters_House 3
+1412 killhouse PsiCorps_House 3
+1412 killhouse ScorpionCell_House 3
+1412 killhouse Chinese_House 3
+1412 killhouse Latin_House 3
+1412 place HTNK
+1412 produce HTNK
+1512 killhouse Pacific_House 3
+1512 killhouse Guild1_House 3
+1512 killhouse Guild2_House 3
+1512 killhouse Guild3_House 3
+1512 killhouse Headquaters_House 3
+1512 killhouse PsiCorps_House 3
+1512 killhouse ScorpionCell_House 3
+1512 killhouse Chinese_House 3
+1512 killhouse Latin_House 3
+1512 place HTNK
+1512 produce HTNK
+1612 killhouse Pacific_House 3
+1612 killhouse Guild1_House 3
+1612 killhouse Guild2_House 3
+1612 killhouse Guild3_House 3
+1612 killhouse Headquaters_House 3
+1612 killhouse PsiCorps_House 3
+1612 killhouse ScorpionCell_House 3
+1612 killhouse Chinese_House 3
+1612 killhouse Latin_House 3
+1612 place HTNK
+1612 produce HTNK
+1712 killhouse Pacific_House 3
+1712 killhouse Guild1_House 3
+1712 killhouse Guild2_House 3
+1712 killhouse Guild3_House 3
+1712 killhouse Headquaters_House 3
+1712 killhouse PsiCorps_House 3
+1712 killhouse ScorpionCell_House 3
+1712 killhouse Chinese_House 3
+1712 killhouse Latin_House 3
+1712 place HTNK
+1712 produce HTNK
+1812 killhouse Pacific_House 3
+1812 killhouse Guild1_House 3
+1812 killhouse Guild2_House 3
+1812 killhouse Guild3_House 3
+1812 killhouse Headquaters_House 3
+1812 killhouse PsiCorps_House 3
+1812 killhouse ScorpionCell_House 3
+1812 killhouse Chinese_House 3
+1812 killhouse Latin_House 3
+1812 place HTNK
+1812 produce HTNK
+1912 killhouse Pacific_House 3
+1912 killhouse Guild1_House 3
+1912 killhouse Guild2_House 3
+1912 killhouse Guild3_House 3
+1912 killhouse Headquaters_House 3
+1912 killhouse PsiCorps_House 3
+1912 killhouse ScorpionCell_House 3
+1912 killhouse Chinese_House 3
+1912 killhouse Latin_House 3
+1912 place HTNK
+1912 produce HTNK
+2012 killhouse Pacific_House 3
+2012 killhouse Guild1_House 3
+2012 killhouse Guild2_House 3
+2012 killhouse Guild3_House 3
+2012 killhouse Headquaters_House 3
+2012 killhouse PsiCorps_House 3
+2012 killhouse ScorpionCell_House 3
+2012 killhouse Chinese_House 3
+2012 killhouse Latin_House 3
+2012 place HTNK
+2012 produce HTNK
+2112 killhouse Pacific_House 3
+2112 killhouse Guild1_House 3
+2112 killhouse Guild2_House 3
+2112 killhouse Guild3_House 3
+2112 killhouse Headquaters_House 3
+2112 killhouse PsiCorps_House 3
+2112 killhouse ScorpionCell_House 3
+2112 killhouse Chinese_House 3
+2112 killhouse Latin_House 3
+2112 place HTNK
+2112 produce HTNK
+2212 killhouse Pacific_House 3
+2212 killhouse Guild1_House 3
+2212 killhouse Guild2_House 3
+2212 killhouse Guild3_House 3
+2212 killhouse Headquaters_House 3
+2212 killhouse PsiCorps_House 3
+2212 killhouse ScorpionCell_House 3
+2212 killhouse Chinese_House 3
+2212 killhouse Latin_House 3
+2212 place HTNK
+2212 produce HTNK
+2312 killhouse Pacific_House 3
+2312 killhouse Guild1_House 3
+2312 killhouse Guild2_House 3
+2312 killhouse Guild3_House 3
+2312 killhouse Headquaters_House 3
+2312 killhouse PsiCorps_House 3
+2312 killhouse ScorpionCell_House 3
+2312 killhouse Chinese_House 3
+2312 killhouse Latin_House 3
+2312 place HTNK
+2312 produce HTNK
+2412 killhouse Pacific_House 3
+2412 killhouse Guild1_House 3
+2412 killhouse Guild2_House 3
+2412 killhouse Guild3_House 3
+2412 killhouse Headquaters_House 3
+2412 killhouse PsiCorps_House 3
+2412 killhouse ScorpionCell_House 3
+2412 killhouse Chinese_House 3
+2412 killhouse Latin_House 3
+2412 place HTNK
+2412 produce HTNK
+2512 killhouse Pacific_House 3
+2512 killhouse Guild1_House 3
+2512 killhouse Guild2_House 3
+2512 killhouse Guild3_House 3
+2512 killhouse Headquaters_House 3
+2512 killhouse PsiCorps_House 3
+2512 killhouse ScorpionCell_House 3
+2512 killhouse Chinese_House 3
+2512 killhouse Latin_House 3
+2512 place HTNK
+2512 produce HTNK
+2612 killhouse Pacific_House 3
+2612 killhouse Guild1_House 3
+2612 killhouse Guild2_House 3
+2612 killhouse Guild3_House 3
+2612 killhouse Headquaters_House 3
+2612 killhouse PsiCorps_House 3
+2612 killhouse ScorpionCell_House 3
+2612 killhouse Chinese_House 3
+2612 killhouse Latin_House 3
+2612 place HTNK
+2612 produce HTNK
+2712 killhouse Pacific_House 3
+2712 killhouse Guild1_House 3
+2712 killhouse Guild2_House 3
+2712 killhouse Guild3_House 3
+2712 killhouse Headquaters_House 3
+2712 killhouse PsiCorps_House 3
+2712 killhouse ScorpionCell_House 3
+2712 killhouse Chinese_House 3
+2712 killhouse Latin_House 3
+2712 place HTNK
+2712 produce HTNK
+2812 killhouse Pacific_House 3
+2812 killhouse Guild1_House 3
+2812 killhouse Guild2_House 3
+2812 killhouse Guild3_House 3
+2812 killhouse Headquaters_House 3
+2812 killhouse PsiCorps_House 3
+2812 killhouse ScorpionCell_House 3
+2812 killhouse Chinese_House 3
+2812 killhouse Latin_House 3
+2812 place HTNK
+2812 produce HTNK
+2912 killhouse Pacific_House 3
+2912 killhouse Guild1_House 3
+2912 killhouse Guild2_House 3
+2912 killhouse Guild3_House 3
+2912 killhouse Headquaters_House 3
+2912 killhouse PsiCorps_House 3
+2912 killhouse ScorpionCell_House 3
+2912 killhouse Chinese_House 3
+2912 killhouse Latin_House 3
+2912 place HTNK
+2912 produce HTNK
+3012 killhouse Pacific_House 3
+3012 killhouse Guild1_House 3
+3012 killhouse Guild2_House 3
+3012 killhouse Guild3_House 3
+3012 killhouse Headquaters_House 3
+3012 killhouse PsiCorps_House 3
+3012 killhouse ScorpionCell_House 3
+3012 killhouse Chinese_House 3
+3012 killhouse Latin_House 3
+3012 place HTNK
+3012 produce HTNK
+3112 killhouse Pacific_House 3
+3112 killhouse Guild1_House 3
+3112 killhouse Guild2_House 3
+3112 killhouse Guild3_House 3
+3112 killhouse Headquaters_House 3
+3112 killhouse PsiCorps_House 3
+3112 killhouse ScorpionCell_House 3
+3112 killhouse Chinese_House 3
+3112 killhouse Latin_House 3
+3112 place HTNK
+3112 produce HTNK
+3213 killhouse Pacific_House 3
+3213 killhouse Guild1_House 3
+3213 killhouse Guild2_House 3
+3213 killhouse Guild3_House 3
+3213 killhouse Headquaters_House 3
+3213 killhouse PsiCorps_House 3
+3213 killhouse ScorpionCell_House 3
+3213 killhouse Chinese_House 3
+3213 killhouse Latin_House 3
+3213 place HTNK
+3213 produce HTNK
+3213 strikeobj * 110 110 300 all
+3214 waitgone * 110 110 300 400
+3215 killhouse Pacific_House 3
+3215 killhouse Guild1_House 3
+3215 killhouse Guild2_House 3
+3215 killhouse Guild3_House 3
+3215 killhouse Headquaters_House 3
+3215 killhouse PsiCorps_House 3
+3215 killhouse ScorpionCell_House 3
+3215 killhouse Chinese_House 3
+3215 killhouse Latin_House 3
+3215 place HTNK
+3215 produce HTNK
+3215 strikeobj * 110 110 300 all
+3216 waitgone * 110 110 300 400
+3217 killhouse Pacific_House 3
+3217 killhouse Guild1_House 3
+3217 killhouse Guild2_House 3
+3217 killhouse Guild3_House 3
+3217 killhouse Headquaters_House 3
+3217 killhouse PsiCorps_House 3
+3217 killhouse ScorpionCell_House 3
+3217 killhouse Chinese_House 3
+3217 killhouse Latin_House 3
+3217 place HTNK
+3217 produce HTNK
+3217 strikeobj * 110 110 300 all
+3218 waitgone * 110 110 300 400
+3219 strikeobj GACNST 110 110 300 all
+3219 strikeobj NACNST 110 110 300 all
+3219 strikeobj YACNST 110 110 300 all
+3219 strikeobj GAWEAP 110 110 300 all
+3219 strikeobj NAWEAP 110 110 300 all
+3219 strikeobj YAWEAP 110 110 300 all
+3219 strikeobj GAAIRC 110 110 300 all
+3219 strikeobj GAYARD 110 110 300 all
+3219 strikeobj NAYARD 110 110 300 all
+3219 strikeobj YAYARD 110 110 300 all
+3219 strikeobj GAPILE 110 110 300 all
+3219 strikeobj NAHAND 110 110 300 all
+3219 strikeobj YABRCK 110 110 300 all
+3219 killhouse Pacific_House 3
+3219 killhouse Guild1_House 3
+3219 killhouse Guild2_House 3
+3219 killhouse Guild3_House 3
+3219 killhouse Headquaters_House 3
+3219 killhouse PsiCorps_House 3
+3219 killhouse ScorpionCell_House 3
+3219 killhouse Chinese_House 3
+3219 killhouse Latin_House 3
+3219 place HTNK
+3219 produce HTNK
+3419 killhouse Pacific_House 3
+3419 killhouse Guild1_House 3
+3419 killhouse Guild2_House 3
+3419 killhouse Guild3_House 3
+3419 killhouse Headquaters_House 3
+3419 killhouse PsiCorps_House 3
+3419 killhouse ScorpionCell_House 3
+3419 killhouse Chinese_House 3
+3419 killhouse Latin_House 3
+3419 place HTNK
+3419 produce HTNK
+3619 killhouse Pacific_House 3
+3619 killhouse Guild1_House 3
+3619 killhouse Guild2_House 3
+3619 killhouse Guild3_House 3
+3619 killhouse Headquaters_House 3
+3619 killhouse PsiCorps_House 3
+3619 killhouse ScorpionCell_House 3
+3619 killhouse Chinese_House 3
+3619 killhouse Latin_House 3
+3619 place HTNK
+3619 produce HTNK
+3819 killhouse Pacific_House 3
+3819 killhouse Guild1_House 3
+3819 killhouse Guild2_House 3
+3819 killhouse Guild3_House 3
+3819 killhouse Headquaters_House 3
+3819 killhouse PsiCorps_House 3
+3819 killhouse ScorpionCell_House 3
+3819 killhouse Chinese_House 3
+3819 killhouse Latin_House 3
+3819 place HTNK
+3819 produce HTNK
+3819 strikeobj * 110 110 300 all
+3820 waitgone * 110 110 300 400
+3821 killhouse Pacific_House 3
+3821 killhouse Guild1_House 3
+3821 killhouse Guild2_House 3
+3821 killhouse Guild3_House 3
+3821 killhouse Headquaters_House 3
+3821 killhouse PsiCorps_House 3
+3821 killhouse ScorpionCell_House 3
+3821 killhouse Chinese_House 3
+3821 killhouse Latin_House 3
+3821 place HTNK
+3821 produce HTNK
+3821 strikeobj * 110 110 300 all
+3822 waitgone * 110 110 300 400
+3823 killhouse Pacific_House 3
+3823 killhouse Guild1_House 3
+3823 killhouse Guild2_House 3
+3823 killhouse Guild3_House 3
+3823 killhouse Headquaters_House 3
+3823 killhouse PsiCorps_House 3
+3823 killhouse ScorpionCell_House 3
+3823 killhouse Chinese_House 3
+3823 killhouse Latin_House 3
+3823 place HTNK
+3823 produce HTNK
+3823 strikeobj * 110 110 300 all
+3824 waitgone * 110 110 300 400
+3825 killhouse Pacific_House 3
+3825 killhouse Guild1_House 3
+3825 killhouse Guild2_House 3
+3825 killhouse Guild3_House 3
+3825 killhouse Headquaters_House 3
+3825 killhouse PsiCorps_House 3
+3825 killhouse ScorpionCell_House 3
+3825 killhouse Chinese_House 3
+3825 killhouse Latin_House 3
+3825 place HTNK
+3825 produce HTNK
+3825 strikeobj * 110 110 300 all
+3826 waitgone * 110 110 300 400
+3827 strikeobj GACNST 110 110 300 all
+3827 strikeobj NACNST 110 110 300 all
+3827 strikeobj YACNST 110 110 300 all
+3827 strikeobj GAWEAP 110 110 300 all
+3827 strikeobj NAWEAP 110 110 300 all
+3827 strikeobj YAWEAP 110 110 300 all
+3827 strikeobj GAAIRC 110 110 300 all
+3827 strikeobj GAYARD 110 110 300 all
+3827 strikeobj NAYARD 110 110 300 all
+3827 strikeobj YAYARD 110 110 300 all
+3827 strikeobj GAPILE 110 110 300 all
+3827 strikeobj NAHAND 110 110 300 all
+3827 strikeobj YABRCK 110 110 300 all
+3827 killhouse Pacific_House 3
+3827 killhouse Guild1_House 3
+3827 killhouse Guild2_House 3
+3827 killhouse Guild3_House 3
+3827 killhouse Headquaters_House 3
+3827 killhouse PsiCorps_House 3
+3827 killhouse ScorpionCell_House 3
+3827 killhouse Chinese_House 3
+3827 killhouse Latin_House 3
+3827 place HTNK
+3827 produce HTNK
+4027 killhouse Pacific_House 3
+4027 killhouse Guild1_House 3
+4027 killhouse Guild2_House 3
+4027 killhouse Guild3_House 3
+4027 killhouse Headquaters_House 3
+4027 killhouse PsiCorps_House 3
+4027 killhouse ScorpionCell_House 3
+4027 killhouse Chinese_House 3
+4027 killhouse Latin_House 3
+4027 place HTNK
+4027 produce HTNK
+4227 killhouse Pacific_House 3
+4227 killhouse Guild1_House 3
+4227 killhouse Guild2_House 3
+4227 killhouse Guild3_House 3
+4227 killhouse Headquaters_House 3
+4227 killhouse PsiCorps_House 3
+4227 killhouse ScorpionCell_House 3
+4227 killhouse Chinese_House 3
+4227 killhouse Latin_House 3
+4227 place HTNK
+4227 produce HTNK
+4427 killhouse Pacific_House 3
+4427 killhouse Guild1_House 3
+4427 killhouse Guild2_House 3
+4427 killhouse Guild3_House 3
+4427 killhouse Headquaters_House 3
+4427 killhouse PsiCorps_House 3
+4427 killhouse ScorpionCell_House 3
+4427 killhouse Chinese_House 3
+4427 killhouse Latin_House 3
+4427 place HTNK
+4427 produce HTNK
+4427 strikeobj * 110 110 300 all
+4428 waitgone * 110 110 300 400
+4429 killhouse Pacific_House 3
+4429 killhouse Guild1_House 3
+4429 killhouse Guild2_House 3
+4429 killhouse Guild3_House 3
+4429 killhouse Headquaters_House 3
+4429 killhouse PsiCorps_House 3
+4429 killhouse ScorpionCell_House 3
+4429 killhouse Chinese_House 3
+4429 killhouse Latin_House 3
+4429 place HTNK
+4429 produce HTNK
+4429 strikeobj * 110 110 300 all
+4430 waitgone * 110 110 300 400
+4431 killhouse Pacific_House 3
+4431 killhouse Guild1_House 3
+4431 killhouse Guild2_House 3
+4431 killhouse Guild3_House 3
+4431 killhouse Headquaters_House 3
+4431 killhouse PsiCorps_House 3
+4431 killhouse ScorpionCell_House 3
+4431 killhouse Chinese_House 3
+4431 killhouse Latin_House 3
+4431 place HTNK
+4431 produce HTNK
+4431 strikeobj * 110 110 300 all
+4432 waitgone * 110 110 300 400
+4433 killhouse Pacific_House 3
+4433 killhouse Guild1_House 3
+4433 killhouse Guild2_House 3
+4433 killhouse Guild3_House 3
+4433 killhouse Headquaters_House 3
+4433 killhouse PsiCorps_House 3
+4433 killhouse ScorpionCell_House 3
+4433 killhouse Chinese_House 3
+4433 killhouse Latin_House 3
+4433 place HTNK
+4433 produce HTNK
+4433 strikeobj * 110 110 300 all
+4434 waitgone * 110 110 300 400
+4435 strikeobj GACNST 110 110 300 all
+4435 strikeobj NACNST 110 110 300 all
+4435 strikeobj YACNST 110 110 300 all
+4435 strikeobj GAWEAP 110 110 300 all
+4435 strikeobj NAWEAP 110 110 300 all
+4435 strikeobj YAWEAP 110 110 300 all
+4435 strikeobj GAAIRC 110 110 300 all
+4435 strikeobj GAYARD 110 110 300 all
+4435 strikeobj NAYARD 110 110 300 all
+4435 strikeobj YAYARD 110 110 300 all
+4435 strikeobj GAPILE 110 110 300 all
+4435 strikeobj NAHAND 110 110 300 all
+4435 strikeobj YABRCK 110 110 300 all
+4435 killhouse Pacific_House 3
+4435 killhouse Guild1_House 3
+4435 killhouse Guild2_House 3
+4435 killhouse Guild3_House 3
+4435 killhouse Headquaters_House 3
+4435 killhouse PsiCorps_House 3
+4435 killhouse ScorpionCell_House 3
+4435 killhouse Chinese_House 3
+4435 killhouse Latin_House 3
+4435 place HTNK
+4435 produce HTNK
+4635 killhouse Pacific_House 3
+4635 killhouse Guild1_House 3
+4635 killhouse Guild2_House 3
+4635 killhouse Guild3_House 3
+4635 killhouse Headquaters_House 3
+4635 killhouse PsiCorps_House 3
+4635 killhouse ScorpionCell_House 3
+4635 killhouse Chinese_House 3
+4635 killhouse Latin_House 3
+4635 place HTNK
+4635 produce HTNK
+4835 killhouse Pacific_House 3
+4835 killhouse Guild1_House 3
+4835 killhouse Guild2_House 3
+4835 killhouse Guild3_House 3
+4835 killhouse Headquaters_House 3
+4835 killhouse PsiCorps_House 3
+4835 killhouse ScorpionCell_House 3
+4835 killhouse Chinese_House 3
+4835 killhouse Latin_House 3
+4835 place HTNK
+4835 produce HTNK
+5035 killhouse Pacific_House 3
+5035 killhouse Guild1_House 3
+5035 killhouse Guild2_House 3
+5035 killhouse Guild3_House 3
+5035 killhouse Headquaters_House 3
+5035 killhouse PsiCorps_House 3
+5035 killhouse ScorpionCell_House 3
+5035 killhouse Chinese_House 3
+5035 killhouse Latin_House 3
+5035 place HTNK
+5035 produce HTNK
+5035 strikeobj * 110 110 300 all
+5036 waitgone * 110 110 300 400
+5037 killhouse Pacific_House 3
+5037 killhouse Guild1_House 3
+5037 killhouse Guild2_House 3
+5037 killhouse Guild3_House 3
+5037 killhouse Headquaters_House 3
+5037 killhouse PsiCorps_House 3
+5037 killhouse ScorpionCell_House 3
+5037 killhouse Chinese_House 3
+5037 killhouse Latin_House 3
+5037 place HTNK
+5037 produce HTNK
+5037 strikeobj * 110 110 300 all
+5038 waitgone * 110 110 300 400
+5039 killhouse Pacific_House 3
+5039 killhouse Guild1_House 3
+5039 killhouse Guild2_House 3
+5039 killhouse Guild3_House 3
+5039 killhouse Headquaters_House 3
+5039 killhouse PsiCorps_House 3
+5039 killhouse ScorpionCell_House 3
+5039 killhouse Chinese_House 3
+5039 killhouse Latin_House 3
+5039 place HTNK
+5039 produce HTNK
+5039 strikeobj * 110 110 300 all
+5040 waitgone * 110 110 300 400
+5041 killhouse Pacific_House 3
+5041 killhouse Guild1_House 3
+5041 killhouse Guild2_House 3
+5041 killhouse Guild3_House 3
+5041 killhouse Headquaters_House 3
+5041 killhouse PsiCorps_House 3
+5041 killhouse ScorpionCell_House 3
+5041 killhouse Chinese_House 3
+5041 killhouse Latin_House 3
+5041 place HTNK
+5041 produce HTNK
+5041 strikeobj * 110 110 300 all
+5042 waitgone * 110 110 300 400
+5043 strikeobj GACNST 110 110 300 all
+5043 strikeobj NACNST 110 110 300 all
+5043 strikeobj YACNST 110 110 300 all
+5043 strikeobj GAWEAP 110 110 300 all
+5043 strikeobj NAWEAP 110 110 300 all
+5043 strikeobj YAWEAP 110 110 300 all
+5043 strikeobj GAAIRC 110 110 300 all
+5043 strikeobj GAYARD 110 110 300 all
+5043 strikeobj NAYARD 110 110 300 all
+5043 strikeobj YAYARD 110 110 300 all
+5043 strikeobj GAPILE 110 110 300 all
+5043 strikeobj NAHAND 110 110 300 all
+5043 strikeobj YABRCK 110 110 300 all
+5043 killhouse Pacific_House 3
+5043 killhouse Guild1_House 3
+5043 killhouse Guild2_House 3
+5043 killhouse Guild3_House 3
+5043 killhouse Headquaters_House 3
+5043 killhouse PsiCorps_House 3
+5043 killhouse ScorpionCell_House 3
+5043 killhouse Chinese_House 3
+5043 killhouse Latin_House 3
+5043 place HTNK
+5043 produce HTNK
+5243 killhouse Pacific_House 3
+5243 killhouse Guild1_House 3
+5243 killhouse Guild2_House 3
+5243 killhouse Guild3_House 3
+5243 killhouse Headquaters_House 3
+5243 killhouse PsiCorps_House 3
+5243 killhouse ScorpionCell_House 3
+5243 killhouse Chinese_House 3
+5243 killhouse Latin_House 3
+5243 place HTNK
+5243 produce HTNK
+5443 killhouse Pacific_House 3
+5443 killhouse Guild1_House 3
+5443 killhouse Guild2_House 3
+5443 killhouse Guild3_House 3
+5443 killhouse Headquaters_House 3
+5443 killhouse PsiCorps_House 3
+5443 killhouse ScorpionCell_House 3
+5443 killhouse Chinese_House 3
+5443 killhouse Latin_House 3
+5443 place HTNK
+5443 produce HTNK
+5643 killhouse Pacific_House 3
+5643 killhouse Guild1_House 3
+5643 killhouse Guild2_House 3
+5643 killhouse Guild3_House 3
+5643 killhouse Headquaters_House 3
+5643 killhouse PsiCorps_House 3
+5643 killhouse ScorpionCell_House 3
+5643 killhouse Chinese_House 3
+5643 killhouse Latin_House 3
+5643 place HTNK
+5643 produce HTNK
+5643 strikeobj * 110 110 300 all
+5644 waitgone * 110 110 300 400
+5645 killhouse Pacific_House 3
+5645 killhouse Guild1_House 3
+5645 killhouse Guild2_House 3
+5645 killhouse Guild3_House 3
+5645 killhouse Headquaters_House 3
+5645 killhouse PsiCorps_House 3
+5645 killhouse ScorpionCell_House 3
+5645 killhouse Chinese_House 3
+5645 killhouse Latin_House 3
+5645 place HTNK
+5645 produce HTNK
+5645 strikeobj * 110 110 300 all
+5646 waitgone * 110 110 300 400
+5647 killhouse Pacific_House 3
+5647 killhouse Guild1_House 3
+5647 killhouse Guild2_House 3
+5647 killhouse Guild3_House 3
+5647 killhouse Headquaters_House 3
+5647 killhouse PsiCorps_House 3
+5647 killhouse ScorpionCell_House 3
+5647 killhouse Chinese_House 3
+5647 killhouse Latin_House 3
+5647 place HTNK
+5647 produce HTNK
+5647 strikeobj * 110 110 300 all
+5648 waitgone * 110 110 300 400
+5649 killhouse Pacific_House 3
+5649 killhouse Guild1_House 3
+5649 killhouse Guild2_House 3
+5649 killhouse Guild3_House 3
+5649 killhouse Headquaters_House 3
+5649 killhouse PsiCorps_House 3
+5649 killhouse ScorpionCell_House 3
+5649 killhouse Chinese_House 3
+5649 killhouse Latin_House 3
+5649 place HTNK
+5649 produce HTNK
+5649 strikeobj * 110 110 300 all
+5650 waitgone * 110 110 300 400
+5651 strikeobj GACNST 110 110 300 all
+5651 strikeobj NACNST 110 110 300 all
+5651 strikeobj YACNST 110 110 300 all
+5651 strikeobj GAWEAP 110 110 300 all
+5651 strikeobj NAWEAP 110 110 300 all
+5651 strikeobj YAWEAP 110 110 300 all
+5651 strikeobj GAAIRC 110 110 300 all
+5651 strikeobj GAYARD 110 110 300 all
+5651 strikeobj NAYARD 110 110 300 all
+5651 strikeobj YAYARD 110 110 300 all
+5651 strikeobj GAPILE 110 110 300 all
+5651 strikeobj NAHAND 110 110 300 all
+5651 strikeobj YABRCK 110 110 300 all
+5651 killhouse Pacific_House 3
+5651 killhouse Guild1_House 3
+5651 killhouse Guild2_House 3
+5651 killhouse Guild3_House 3
+5651 killhouse Headquaters_House 3
+5651 killhouse PsiCorps_House 3
+5651 killhouse ScorpionCell_House 3
+5651 killhouse Chinese_House 3
+5651 killhouse Latin_House 3
+5651 place HTNK
+5651 produce HTNK
+5851 killhouse Pacific_House 3
+5851 killhouse Guild1_House 3
+5851 killhouse Guild2_House 3
+5851 killhouse Guild3_House 3
+5851 killhouse Headquaters_House 3
+5851 killhouse PsiCorps_House 3
+5851 killhouse ScorpionCell_House 3
+5851 killhouse Chinese_House 3
+5851 killhouse Latin_House 3
+5851 place HTNK
+5851 produce HTNK
+6051 killhouse Pacific_House 3
+6051 killhouse Guild1_House 3
+6051 killhouse Guild2_House 3
+6051 killhouse Guild3_House 3
+6051 killhouse Headquaters_House 3
+6051 killhouse PsiCorps_House 3
+6051 killhouse ScorpionCell_House 3
+6051 killhouse Chinese_House 3
+6051 killhouse Latin_House 3
+6051 place HTNK
+6051 produce HTNK
+6251 killhouse Pacific_House 3
+6251 killhouse Guild1_House 3
+6251 killhouse Guild2_House 3
+6251 killhouse Guild3_House 3
+6251 killhouse Headquaters_House 3
+6251 killhouse PsiCorps_House 3
+6251 killhouse ScorpionCell_House 3
+6251 killhouse Chinese_House 3
+6251 killhouse Latin_House 3
+6251 place HTNK
+6251 produce HTNK
+6251 strikeobj * 110 110 300 all
+6252 waitgone * 110 110 300 400
+6253 killhouse Pacific_House 3
+6253 killhouse Guild1_House 3
+6253 killhouse Guild2_House 3
+6253 killhouse Guild3_House 3
+6253 killhouse Headquaters_House 3
+6253 killhouse PsiCorps_House 3
+6253 killhouse ScorpionCell_House 3
+6253 killhouse Chinese_House 3
+6253 killhouse Latin_House 3
+6253 place HTNK
+6253 produce HTNK
+6253 strikeobj * 110 110 300 all
+6254 waitgone * 110 110 300 400
+6255 killhouse Pacific_House 3
+6255 killhouse Guild1_House 3
+6255 killhouse Guild2_House 3
+6255 killhouse Guild3_House 3
+6255 killhouse Headquaters_House 3
+6255 killhouse PsiCorps_House 3
+6255 killhouse ScorpionCell_House 3
+6255 killhouse Chinese_House 3
+6255 killhouse Latin_House 3
+6255 place HTNK
+6255 produce HTNK
+6255 strikeobj * 110 110 300 all
+6256 waitgone * 110 110 300 400
+6257 killhouse Pacific_House 3
+6257 killhouse Guild1_House 3
+6257 killhouse Guild2_House 3
+6257 killhouse Guild3_House 3
+6257 killhouse Headquaters_House 3
+6257 killhouse PsiCorps_House 3
+6257 killhouse ScorpionCell_House 3
+6257 killhouse Chinese_House 3
+6257 killhouse Latin_House 3
+6257 place HTNK
+6257 produce HTNK
+6257 strikeobj * 110 110 300 all
+6258 waitgone * 110 110 300 400
+6259 strikeobj GACNST 110 110 300 all
+6259 strikeobj NACNST 110 110 300 all
+6259 strikeobj YACNST 110 110 300 all
+6259 strikeobj GAWEAP 110 110 300 all
+6259 strikeobj NAWEAP 110 110 300 all
+6259 strikeobj YAWEAP 110 110 300 all
+6259 strikeobj GAAIRC 110 110 300 all
+6259 strikeobj GAYARD 110 110 300 all
+6259 strikeobj NAYARD 110 110 300 all
+6259 strikeobj YAYARD 110 110 300 all
+6259 strikeobj GAPILE 110 110 300 all
+6259 strikeobj NAHAND 110 110 300 all
+6259 strikeobj YABRCK 110 110 300 all
+6259 killhouse Pacific_House 3
+6259 killhouse Guild1_House 3
+6259 killhouse Guild2_House 3
+6259 killhouse Guild3_House 3
+6259 killhouse Headquaters_House 3
+6259 killhouse PsiCorps_House 3
+6259 killhouse ScorpionCell_House 3
+6259 killhouse Chinese_House 3
+6259 killhouse Latin_House 3
+6259 place HTNK
+6259 produce HTNK
+6459 killhouse Pacific_House 3
+6459 killhouse Guild1_House 3
+6459 killhouse Guild2_House 3
+6459 killhouse Guild3_House 3
+6459 killhouse Headquaters_House 3
+6459 killhouse PsiCorps_House 3
+6459 killhouse ScorpionCell_House 3
+6459 killhouse Chinese_House 3
+6459 killhouse Latin_House 3
+6459 place HTNK
+6459 produce HTNK
+6659 killhouse Pacific_House 3
+6659 killhouse Guild1_House 3
+6659 killhouse Guild2_House 3
+6659 killhouse Guild3_House 3
+6659 killhouse Headquaters_House 3
+6659 killhouse PsiCorps_House 3
+6659 killhouse ScorpionCell_House 3
+6659 killhouse Chinese_House 3
+6659 killhouse Latin_House 3
+6659 place HTNK
+6659 produce HTNK
+6859 killhouse Pacific_House 3
+6859 killhouse Guild1_House 3
+6859 killhouse Guild2_House 3
+6859 killhouse Guild3_House 3
+6859 killhouse Headquaters_House 3
+6859 killhouse PsiCorps_House 3
+6859 killhouse ScorpionCell_House 3
+6859 killhouse Chinese_House 3
+6859 killhouse Latin_House 3
+6859 place HTNK
+6859 produce HTNK
+6859 strikeobj * 110 110 300 all
+6860 waitgone * 110 110 300 400
+6861 killhouse Pacific_House 3
+6861 killhouse Guild1_House 3
+6861 killhouse Guild2_House 3
+6861 killhouse Guild3_House 3
+6861 killhouse Headquaters_House 3
+6861 killhouse PsiCorps_House 3
+6861 killhouse ScorpionCell_House 3
+6861 killhouse Chinese_House 3
+6861 killhouse Latin_House 3
+6861 place HTNK
+6861 produce HTNK
+6861 strikeobj * 110 110 300 all
+6862 waitgone * 110 110 300 400
+6863 killhouse Pacific_House 3
+6863 killhouse Guild1_House 3
+6863 killhouse Guild2_House 3
+6863 killhouse Guild3_House 3
+6863 killhouse Headquaters_House 3
+6863 killhouse PsiCorps_House 3
+6863 killhouse ScorpionCell_House 3
+6863 killhouse Chinese_House 3
+6863 killhouse Latin_House 3
+6863 place HTNK
+6863 produce HTNK
+6863 strikeobj * 110 110 300 all
+6864 waitgone * 110 110 300 400
+6865 killhouse Pacific_House 3
+6865 killhouse Guild1_House 3
+6865 killhouse Guild2_House 3
+6865 killhouse Guild3_House 3
+6865 killhouse Headquaters_House 3
+6865 killhouse PsiCorps_House 3
+6865 killhouse ScorpionCell_House 3
+6865 killhouse Chinese_House 3
+6865 killhouse Latin_House 3
+6865 place HTNK
+6865 produce HTNK
+6865 strikeobj * 110 110 300 all
+6866 waitgone * 110 110 300 400
+6867 strikeobj GACNST 110 110 300 all
+6867 strikeobj NACNST 110 110 300 all
+6867 strikeobj YACNST 110 110 300 all
+6867 strikeobj GAWEAP 110 110 300 all
+6867 strikeobj NAWEAP 110 110 300 all
+6867 strikeobj YAWEAP 110 110 300 all
+6867 strikeobj GAAIRC 110 110 300 all
+6867 strikeobj GAYARD 110 110 300 all
+6867 strikeobj NAYARD 110 110 300 all
+6867 strikeobj YAYARD 110 110 300 all
+6867 strikeobj GAPILE 110 110 300 all
+6867 strikeobj NAHAND 110 110 300 all
+6867 strikeobj YABRCK 110 110 300 all
+6867 killhouse Pacific_House 3
+6867 killhouse Guild1_House 3
+6867 killhouse Guild2_House 3
+6867 killhouse Guild3_House 3
+6867 killhouse Headquaters_House 3
+6867 killhouse PsiCorps_House 3
+6867 killhouse ScorpionCell_House 3
+6867 killhouse Chinese_House 3
+6867 killhouse Latin_House 3
+6867 place HTNK
+6867 produce HTNK
+7067 killhouse Pacific_House 3
+7067 killhouse Guild1_House 3
+7067 killhouse Guild2_House 3
+7067 killhouse Guild3_House 3
+7067 killhouse Headquaters_House 3
+7067 killhouse PsiCorps_House 3
+7067 killhouse ScorpionCell_House 3
+7067 killhouse Chinese_House 3
+7067 killhouse Latin_House 3
+7067 place HTNK
+7067 produce HTNK
+7267 killhouse Pacific_House 3
+7267 killhouse Guild1_House 3
+7267 killhouse Guild2_House 3
+7267 killhouse Guild3_House 3
+7267 killhouse Headquaters_House 3
+7267 killhouse PsiCorps_House 3
+7267 killhouse ScorpionCell_House 3
+7267 killhouse Chinese_House 3
+7267 killhouse Latin_House 3
+7267 place HTNK
+7267 produce HTNK
+7467 killhouse Pacific_House 3
+7467 killhouse Guild1_House 3
+7467 killhouse Guild2_House 3
+7467 killhouse Guild3_House 3
+7467 killhouse Headquaters_House 3
+7467 killhouse PsiCorps_House 3
+7467 killhouse ScorpionCell_House 3
+7467 killhouse Chinese_House 3
+7467 killhouse Latin_House 3
+7467 place HTNK
+7467 produce HTNK
+7467 strikeobj * 110 110 300 all
+7468 waitgone * 110 110 300 400
+7469 killhouse Pacific_House 3
+7469 killhouse Guild1_House 3
+7469 killhouse Guild2_House 3
+7469 killhouse Guild3_House 3
+7469 killhouse Headquaters_House 3
+7469 killhouse PsiCorps_House 3
+7469 killhouse ScorpionCell_House 3
+7469 killhouse Chinese_House 3
+7469 killhouse Latin_House 3
+7469 place HTNK
+7469 produce HTNK
+7469 strikeobj * 110 110 300 all
+7470 waitgone * 110 110 300 400
+7471 killhouse Pacific_House 3
+7471 killhouse Guild1_House 3
+7471 killhouse Guild2_House 3
+7471 killhouse Guild3_House 3
+7471 killhouse Headquaters_House 3
+7471 killhouse PsiCorps_House 3
+7471 killhouse ScorpionCell_House 3
+7471 killhouse Chinese_House 3
+7471 killhouse Latin_House 3
+7471 place HTNK
+7471 produce HTNK
+7471 strikeobj * 110 110 300 all
+7472 waitgone * 110 110 300 400
+7473 killhouse Pacific_House 3
+7473 killhouse Guild1_House 3
+7473 killhouse Guild2_House 3
+7473 killhouse Guild3_House 3
+7473 killhouse Headquaters_House 3
+7473 killhouse PsiCorps_House 3
+7473 killhouse ScorpionCell_House 3
+7473 killhouse Chinese_House 3
+7473 killhouse Latin_House 3
+7473 place HTNK
+7473 produce HTNK
+7473 strikeobj * 110 110 300 all
+7474 waitgone * 110 110 300 400
+7475 strikeobj GACNST 110 110 300 all
+7475 strikeobj NACNST 110 110 300 all
+7475 strikeobj YACNST 110 110 300 all
+7475 strikeobj GAWEAP 110 110 300 all
+7475 strikeobj NAWEAP 110 110 300 all
+7475 strikeobj YAWEAP 110 110 300 all
+7475 strikeobj GAAIRC 110 110 300 all
+7475 strikeobj GAYARD 110 110 300 all
+7475 strikeobj NAYARD 110 110 300 all
+7475 strikeobj YAYARD 110 110 300 all
+7475 strikeobj GAPILE 110 110 300 all
+7475 strikeobj NAHAND 110 110 300 all
+7475 strikeobj YABRCK 110 110 300 all
+7475 killhouse Pacific_House 3
+7475 killhouse Guild1_House 3
+7475 killhouse Guild2_House 3
+7475 killhouse Guild3_House 3
+7475 killhouse Headquaters_House 3
+7475 killhouse PsiCorps_House 3
+7475 killhouse ScorpionCell_House 3
+7475 killhouse Chinese_House 3
+7475 killhouse Latin_House 3
+7475 place HTNK
+7475 produce HTNK
+7675 killhouse Pacific_House 3
+7675 killhouse Guild1_House 3
+7675 killhouse Guild2_House 3
+7675 killhouse Guild3_House 3
+7675 killhouse Headquaters_House 3
+7675 killhouse PsiCorps_House 3
+7675 killhouse ScorpionCell_House 3
+7675 killhouse Chinese_House 3
+7675 killhouse Latin_House 3
+7675 place HTNK
+7675 produce HTNK
+7875 killhouse Pacific_House 3
+7875 killhouse Guild1_House 3
+7875 killhouse Guild2_House 3
+7875 killhouse Guild3_House 3
+7875 killhouse Headquaters_House 3
+7875 killhouse PsiCorps_House 3
+7875 killhouse ScorpionCell_House 3
+7875 killhouse Chinese_House 3
+7875 killhouse Latin_House 3
+7875 place HTNK
+7875 produce HTNK
+8075 killhouse Pacific_House 3
+8075 killhouse Guild1_House 3
+8075 killhouse Guild2_House 3
+8075 killhouse Guild3_House 3
+8075 killhouse Headquaters_House 3
+8075 killhouse PsiCorps_House 3
+8075 killhouse ScorpionCell_House 3
+8075 killhouse Chinese_House 3
+8075 killhouse Latin_House 3
+8075 place HTNK
+8075 produce HTNK
+8075 strikeobj * 110 110 300 all
+8076 waitgone * 110 110 300 400
+8077 killhouse Pacific_House 3
+8077 killhouse Guild1_House 3
+8077 killhouse Guild2_House 3
+8077 killhouse Guild3_House 3
+8077 killhouse Headquaters_House 3
+8077 killhouse PsiCorps_House 3
+8077 killhouse ScorpionCell_House 3
+8077 killhouse Chinese_House 3
+8077 killhouse Latin_House 3
+8077 place HTNK
+8077 produce HTNK
+8077 strikeobj * 110 110 300 all
+8078 waitgone * 110 110 300 400
+8079 killhouse Pacific_House 3
+8079 killhouse Guild1_House 3
+8079 killhouse Guild2_House 3
+8079 killhouse Guild3_House 3
+8079 killhouse Headquaters_House 3
+8079 killhouse PsiCorps_House 3
+8079 killhouse ScorpionCell_House 3
+8079 killhouse Chinese_House 3
+8079 killhouse Latin_House 3
+8079 place HTNK
+8079 produce HTNK
+8079 strikeobj * 110 110 300 all
+8080 waitgone * 110 110 300 400
+8081 killhouse Pacific_House 3
+8081 killhouse Guild1_House 3
+8081 killhouse Guild2_House 3
+8081 killhouse Guild3_House 3
+8081 killhouse Headquaters_House 3
+8081 killhouse PsiCorps_House 3
+8081 killhouse ScorpionCell_House 3
+8081 killhouse Chinese_House 3
+8081 killhouse Latin_House 3
+8081 place HTNK
+8081 produce HTNK
+8081 strikeobj * 110 110 300 all
+8082 waitgone * 110 110 300 400
+8083 strikeobj GACNST 110 110 300 all
+8083 strikeobj NACNST 110 110 300 all
+8083 strikeobj YACNST 110 110 300 all
+8083 strikeobj GAWEAP 110 110 300 all
+8083 strikeobj NAWEAP 110 110 300 all
+8083 strikeobj YAWEAP 110 110 300 all
+8083 strikeobj GAAIRC 110 110 300 all
+8083 strikeobj GAYARD 110 110 300 all
+8083 strikeobj NAYARD 110 110 300 all
+8083 strikeobj YAYARD 110 110 300 all
+8083 strikeobj GAPILE 110 110 300 all
+8083 strikeobj NAHAND 110 110 300 all
+8083 strikeobj YABRCK 110 110 300 all
+8083 killhouse Pacific_House 3
+8083 killhouse Guild1_House 3
+8083 killhouse Guild2_House 3
+8083 killhouse Guild3_House 3
+8083 killhouse Headquaters_House 3
+8083 killhouse PsiCorps_House 3
+8083 killhouse ScorpionCell_House 3
+8083 killhouse Chinese_House 3
+8083 killhouse Latin_House 3
+8083 place HTNK
+8083 produce HTNK
+8283 killhouse Pacific_House 3
+8283 killhouse Guild1_House 3
+8283 killhouse Guild2_House 3
+8283 killhouse Guild3_House 3
+8283 killhouse Headquaters_House 3
+8283 killhouse PsiCorps_House 3
+8283 killhouse ScorpionCell_House 3
+8283 killhouse Chinese_House 3
+8283 killhouse Latin_House 3
+8283 place HTNK
+8283 produce HTNK
+8483 killhouse Pacific_House 3
+8483 killhouse Guild1_House 3
+8483 killhouse Guild2_House 3
+8483 killhouse Guild3_House 3
+8483 killhouse Headquaters_House 3
+8483 killhouse PsiCorps_House 3
+8483 killhouse ScorpionCell_House 3
+8483 killhouse Chinese_House 3
+8483 killhouse Latin_House 3
+8483 place HTNK
+8483 produce HTNK
+8683 killhouse Pacific_House 3
+8683 killhouse Guild1_House 3
+8683 killhouse Guild2_House 3
+8683 killhouse Guild3_House 3
+8683 killhouse Headquaters_House 3
+8683 killhouse PsiCorps_House 3
+8683 killhouse ScorpionCell_House 3
+8683 killhouse Chinese_House 3
+8683 killhouse Latin_House 3
+8683 place HTNK
+8683 produce HTNK
+8683 strikeobj * 110 110 300 all
+8684 waitgone * 110 110 300 400
+8685 killhouse Pacific_House 3
+8685 killhouse Guild1_House 3
+8685 killhouse Guild2_House 3
+8685 killhouse Guild3_House 3
+8685 killhouse Headquaters_House 3
+8685 killhouse PsiCorps_House 3
+8685 killhouse ScorpionCell_House 3
+8685 killhouse Chinese_House 3
+8685 killhouse Latin_House 3
+8685 place HTNK
+8685 produce HTNK
+8685 strikeobj * 110 110 300 all
+8686 waitgone * 110 110 300 400
+8687 killhouse Pacific_House 3
+8687 killhouse Guild1_House 3
+8687 killhouse Guild2_House 3
+8687 killhouse Guild3_House 3
+8687 killhouse Headquaters_House 3
+8687 killhouse PsiCorps_House 3
+8687 killhouse ScorpionCell_House 3
+8687 killhouse Chinese_House 3
+8687 killhouse Latin_House 3
+8687 place HTNK
+8687 produce HTNK
+8687 strikeobj * 110 110 300 all
+8688 waitgone * 110 110 300 400
+8689 killhouse Pacific_House 3
+8689 killhouse Guild1_House 3
+8689 killhouse Guild2_House 3
+8689 killhouse Guild3_House 3
+8689 killhouse Headquaters_House 3
+8689 killhouse PsiCorps_House 3
+8689 killhouse ScorpionCell_House 3
+8689 killhouse Chinese_House 3
+8689 killhouse Latin_House 3
+8689 place HTNK
+8689 produce HTNK
+8689 strikeobj * 110 110 300 all
+8690 waitgone * 110 110 300 400
+8691 strikeobj GACNST 110 110 300 all
+8691 strikeobj NACNST 110 110 300 all
+8691 strikeobj YACNST 110 110 300 all
+8691 strikeobj GAWEAP 110 110 300 all
+8691 strikeobj NAWEAP 110 110 300 all
+8691 strikeobj YAWEAP 110 110 300 all
+8691 strikeobj GAAIRC 110 110 300 all
+8691 strikeobj GAYARD 110 110 300 all
+8691 strikeobj NAYARD 110 110 300 all
+8691 strikeobj YAYARD 110 110 300 all
+8691 strikeobj GAPILE 110 110 300 all
+8691 strikeobj NAHAND 110 110 300 all
+8691 strikeobj YABRCK 110 110 300 all
+8691 killhouse Pacific_House 3
+8691 killhouse Guild1_House 3
+8691 killhouse Guild2_House 3
+8691 killhouse Guild3_House 3
+8691 killhouse Headquaters_House 3
+8691 killhouse PsiCorps_House 3
+8691 killhouse ScorpionCell_House 3
+8691 killhouse Chinese_House 3
+8691 killhouse Latin_House 3
+8691 place HTNK
+8691 produce HTNK
+8891 killhouse Pacific_House 3
+8891 killhouse Guild1_House 3
+8891 killhouse Guild2_House 3
+8891 killhouse Guild3_House 3
+8891 killhouse Headquaters_House 3
+8891 killhouse PsiCorps_House 3
+8891 killhouse ScorpionCell_House 3
+8891 killhouse Chinese_House 3
+8891 killhouse Latin_House 3
+8891 place HTNK
+8891 produce HTNK
+9091 killhouse Pacific_House 3
+9091 killhouse Guild1_House 3
+9091 killhouse Guild2_House 3
+9091 killhouse Guild3_House 3
+9091 killhouse Headquaters_House 3
+9091 killhouse PsiCorps_House 3
+9091 killhouse ScorpionCell_House 3
+9091 killhouse Chinese_House 3
+9091 killhouse Latin_House 3
+9091 place HTNK
+9091 produce HTNK
+9291 killhouse Pacific_House 3
+9291 killhouse Guild1_House 3
+9291 killhouse Guild2_House 3
+9291 killhouse Guild3_House 3
+9291 killhouse Headquaters_House 3
+9291 killhouse PsiCorps_House 3
+9291 killhouse ScorpionCell_House 3
+9291 killhouse Chinese_House 3
+9291 killhouse Latin_House 3
+9291 place HTNK
+9291 produce HTNK
+9291 strikeobj * 110 110 300 all
+9292 waitgone * 110 110 300 400
+9294 waittrigger 01000051 1500
+9595 quit

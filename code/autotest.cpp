@@ -1087,7 +1087,8 @@ bool Strike_Attacker_Allows(TechnoClass const * techno, std::string const & atta
 
 
 // The nearest live object of the type within radius cells of the cell, whoever owns it except the player and its allies.
-// With friends, theirs count too. A type of * stands for any type that is neither Insignificant nor DontScore.
+// With friends, theirs count too. A type of * stands for any type that is not Insignificant, DontScore or Immune, and for any
+// structure with soldiers in it.
 TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, bool friends = false)
 {
 	TechnoClass * target = NULL;
@@ -1097,8 +1098,9 @@ TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, 
 		if (techno->IsInLimbo || !techno->IsActive) continue;
 		if (!friends && (techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr))) continue;
 		if (name == "*") {
-			// Any type the house counts as owned, which is what the destroyed-house events read.
-			if (techno->TClass->IsInsignificant || techno->TClass->IsDontScore) continue;
+			// Any type the house counts as owned, which is what the destroyed-house events read, and any structure with soldiers in it, who count too.
+			bool const garrisoned = techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0;
+			if (!garrisoned && (techno->TClass->IsInsignificant || techno->TClass->IsDontScore || techno->TClass->IsImmune)) continue;
 		} else if (stricmp(techno->TClass->Name(), name.c_str()) != 0) {
 			continue;
 		}

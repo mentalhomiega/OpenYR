@@ -130,6 +130,7 @@
 #include "combat.h"
 #include "conquer.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "objectkeyrules.h"
 #include "draw.h"
 #include "drive.h"
@@ -3674,13 +3675,13 @@ bool UnitClass::Is_Omni_Crushable(TechnoClass const * object) const
 
 /// <summary>
 /// Can this vehicle crush the object, as ObjectClass::IsCrushable (0x5F6CD0) decides. Allies are
-/// not excluded here, so callers apply their own ally rule.
+/// not excluded here, so callers apply their own ally rule. The invulnerable cheat protects from it.
 /// </summary>
 /// <param name="object">The occupant or path blocker to test.</param>
 /// <returns>bool; Is the object a valid target for crushing by this vehicle?</returns>
 bool UnitClass::Can_Crush(ObjectClass const * object) const
 {
-	if (object == NULL) return(false);
+	if (object == NULL || Debug_Blocks_Damage(object)) return(false);
 	if (!object->Is_Techno()) return(object->Class_Of()->IsCrushable);
 
 	TechnoClass const * techno = static_cast<TechnoClass const *>(object);
