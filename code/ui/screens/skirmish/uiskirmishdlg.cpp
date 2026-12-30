@@ -477,7 +477,7 @@ static void Commit(UISkirmishState const & state)
 
 	UI_Room_Write_Session(state);
 	// A skirmish has no switch for this and keeps the rules' own answer.
-	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
+	Session.Options.AlliesAllowed = Lobby_Rules().AlliesAllowed;
 	Options.Play_Match_At(Session.Options.GameSpeed);
 
 	Seat_Players(state);
@@ -1008,7 +1008,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 		state.BuildOffAlly = state.Defaults.BuildOffAlly;
 		state.HarvesterTruce = state.Defaults.HarvesterTruce;
 	}
-	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI.All);
+	state.ComputerAI = static_cast<int>(rules_defaults ? Lobby_Rules().MPComputerAI : Session.Options.ComputerAI.All);
 }
 
 

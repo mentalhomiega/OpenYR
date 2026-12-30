@@ -1109,6 +1109,19 @@ void RulesClass::Reset(void)
 }
 
 
+RulesClass const & Lobby_Rules(void)
+{
+	static RulesClass rules;
+	static bool is_read = false;
+	if (!is_read) {
+		rules.MPlayer(*RuleINI);
+		rules.MPlayer(MPRuleINI);
+		is_read = true;
+	}
+	return(rules);
+}
+
+
 /// <summary>
 /// Builds the game's rule data from scratch.
 /// This routine wipes every object type heap clean, reloads the art database, and then

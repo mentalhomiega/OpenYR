@@ -60,7 +60,7 @@ void Room_Computers_Take(std::vector<RoomComputerType> const & computers)
 		}
 		Session.ComputerSeats.push_back(seat);
 	}
-	Session.Options.ComputerAI = ComputerAIChoiceType::From_Seats(ais, Rule->MPComputerAI);
+	Session.Options.ComputerAI = ComputerAIChoiceType::From_Seats(ais, Lobby_Rules().MPComputerAI);
 	for (int seat = 0; seat < static_cast<int>(computers.size()); seat++) {
 		Session.Options.ComputerAI.Set_Style(seat, computers[seat].Style);
 	}
@@ -77,7 +77,7 @@ void Room_Computers_Add(SeatCounts const & seats)
 		Session.ExtraSeats = seats.Extra + 1;
 	}
 	RoomComputerType added;
-	added.AI = computers.empty() ? Rule->MPComputerAI : computers.back().AI;
+	added.AI = computers.empty() ? Lobby_Rules().MPComputerAI : computers.back().AI;
 	added.Style = computers.empty() ? PLAY_STYLE_RANDOM : computers.back().Style;
 	added.Seat.Level = computers.empty() ? static_cast<int>(Session.Options.AIDifficulty) : computers.back().Seat.Level;
 	computers.push_back(added);
