@@ -1,6 +1,7 @@
 ---
 title: Planning key works while Ctrl and Shift are held
 category: fix
+release: 0.2.0
 targets:
 - type: command
   id: PlanningMode

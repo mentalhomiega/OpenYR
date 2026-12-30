@@ -1,6 +1,7 @@
 ---
 title: Let the soldiers out of a destroyed Bio Reactor
 category: fix
+release: 0.2.0
 targets:
 - type: key
   id: InfantryAbsorb

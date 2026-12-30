@@ -1,6 +1,6 @@
 ---
 title: The Tactician expects an army it has not seen
-category: changed
+category: feature
 release: 0.2.0
 targets:
 - type: system
