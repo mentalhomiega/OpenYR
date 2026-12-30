@@ -103,8 +103,20 @@ void UIKeyboardPresenterClass::Execute(UIIntent const & intent)
 		Change_Scheme(intent.Value);
 		State.FocusCount++;
 
+	} else if (intent.Name == "minimapclick") {
+		State.MinimapRightClick = (intent.Value != 0);
+
+	} else if (intent.Name == "export") {
+		std::string const notice = Service.Export(Keys());
+		State.Notice = notice.empty() ? State.Notice : notice;
+		State.FocusCount++;
+
+	} else if (intent.Name == "import") {
+		Import();
+		State.FocusCount++;
+
 	} else if (intent.Name == "ok") {
-		Service.Save(State.Bindings, State.Scheme);
+		Service.Save(Keys(), State.MinimapRightClick);
 		Result = UI_RESULT_ACCEPTED;
 
 	} else if (intent.Name == "cancel") {
@@ -278,6 +290,7 @@ void UIKeyboardPresenterClass::Reset_All(void)
 	}
 	std::vector<HotkeyEntry> const before = State.Bindings;
 	Hotkey_Reset_All(State.Bindings, Service.Defaults(State.Scheme));
+	State.MinimapRightClick = false;
 	State.Notice = Unbound_Notice(before, -1);
 	Reload_Rows();
 }
@@ -300,6 +313,34 @@ void UIKeyboardPresenterClass::Change_Scheme(int scheme)
 	Hotkey_Reset_All(State.Bindings, Service.Defaults(scheme));
 	State.Notice = Unbound_Notice(before, -1);
 	Reload_Rows();
+}
+
+
+/// <summary>
+/// Replaces the page's bindings with those of the shared file. A file that is refused changes nothing, and the notice says why.
+/// </summary>
+void UIKeyboardPresenterClass::Import(void)
+{
+	HotkeyFile keys;
+	std::string const problem = Service.Import(keys);
+	if (!problem.empty()) {
+		State.Notice = std::string(UI_KEYBOARD_SHARED_FILE) + " was not imported. " + problem;
+		return;
+	}
+	State.Bindings = keys.Entries;
+	State.Scheme = ShownScheme = (int)keys.Scheme;
+	State.DoublePressMs = keys.DoublePressMs;
+	State.HoldMs = keys.HoldMs;
+	State.Notice = std::string("Imported ") + UI_KEYBOARD_SHARED_FILE + ". Press OK to keep the keys.";
+	Clear_Capture();
+	Reload_Rows();
+}
+
+
+// The bindings as the page shows them.
+HotkeyFile UIKeyboardPresenterClass::Keys(void) const
+{
+	return(HotkeyFile{ .Scheme = (KeyboardScheme)State.Scheme, .DoublePressMs = State.DoublePressMs, .HoldMs = State.HoldMs, .Entries = State.Bindings });
 }
 
 
@@ -430,7 +471,8 @@ class UIKeyboardViewClass : public UIRmlViewClass
 				&& model.Bind("trigger", &state.Trigger)
 				&& model.Bind("conflict", &state.Conflict)
 				&& model.Bind("notice", &state.Notice)
-				&& model.Bind("scheme", &state.Scheme));
+				&& model.Bind("scheme", &state.Scheme)
+				&& model.Bind("minimapclick", &state.MinimapRightClick));
 		}
 
 		virtual void Loaded(void) override

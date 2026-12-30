@@ -58,6 +58,9 @@ void Watch_Note_Kill(HouseClass const * killer, TechnoClass const & victim);
 void Watch_Note_Loss(TechnoClass const & victim);
 void Watch_Note_Event(int house, int type);
 
+// The number of camera moves a player's machine reported. A number no machine sends is ignored.
+void Watch_Note_Camera(int house, int moves);
+
 
 // The value of the objects a watcher has selected, for each owner in house order.
 struct WatchSelectedValue

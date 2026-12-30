@@ -1016,17 +1016,20 @@ std::string Map_Name_Key(char const * description)
 }
 
 
-// What the list needs from a loose .MAP file's Basic section.
+// What the list needs from a loose map file. The digest and the game mode are read from .YRM and .MPR files only.
 struct LooseMapInfo {
 	bool IsMultiplayer = false;
 	bool IsOfficial = false;
 	std::string Name;
+	std::string Digest;
+	std::string GameMode;
 };
 
 
-// The answers Loose_Map_Info found in earlier runs, kept in a file in the player's folder so that a list of
+// The answers Loose_Map_Info and User_Map_Info found in earlier runs, kept in a file in the player's folder so that a list of
 // hundreds of loose maps is not read again at every start. A line holds the file's name, size and time of last
-// change, the two flags and the map's name, with tabs between them; a file that changed is read again.
+// change, the two flags and the map's name, with tabs between them, and for a .YRM or .MPR file its digest and
+// game mode after them; a file that changed is read again.
 static char const * const MAP_INFO_FILE = "mapinfo.cache";
 
 struct KeptMapInfo {
@@ -1067,7 +1070,7 @@ static void Read_Kept_Map_Infos(void)
 			start = tab + 1;
 		}
 		fields.push_back(line.substr(start));
-		if (fields.size() != 6) {
+		if (fields.size() != 6 && fields.size() != 8) {
 			continue;
 		}
 		KeptMapInfo kept;
@@ -1076,6 +1079,10 @@ static void Read_Kept_Map_Infos(void)
 		kept.Info.IsMultiplayer = fields[3] == "1";
 		kept.Info.IsOfficial = fields[4] == "1";
 		kept.Info.Name = fields[5];
+		if (fields.size() == 8) {
+			kept.Info.Digest = fields[6];
+			kept.Info.GameMode = fields[7];
+		}
 		KeptMapInfos[fields[0]] = kept;
 	}
 }
@@ -1095,8 +1102,114 @@ static void Write_Kept_Map_Infos(void)
 	std::ofstream out(path, std::ios::trunc);
 	for (auto const & entry : KeptMapInfos) {
 		out << entry.first << '\t' << entry.second.Size << '\t' << entry.second.Changed << '\t' << (entry.second.Info.IsMultiplayer ? 1 : 0) << '\t'
-			<< (entry.second.Info.IsOfficial ? 1 : 0) << '\t' << entry.second.Info.Name << '\n';
+			<< (entry.second.Info.IsOfficial ? 1 : 0) << '\t' << entry.second.Info.Name;
+		if (!entry.second.Info.Digest.empty()) {
+			out << '\t' << entry.second.Info.Digest << '\t' << entry.second.Info.GameMode;
+		}
+		out << '\n';
 	}
+}
+
+
+// The size of a file on disk and the time it last changed, by which a kept answer is known to be still true. False for
+// a file that is not on disk.
+static bool Disk_File_Stamp(char const * path, long long & size, long long & changed)
+{
+	std::error_code failed;
+	std::filesystem::path const on_disk(path);
+	std::uintmax_t const bytes = std::filesystem::file_size(on_disk, failed);
+	if (failed) {
+		return(false);
+	}
+	auto const time = std::filesystem::last_write_time(on_disk, failed);
+	if (failed) {
+		return(false);
+	}
+	size = (long long)bytes;
+	changed = (long long)time.time_since_epoch().count();
+	return(true);
+}
+
+
+// The lines of an INI text that belong to one of the sections named, with the section lines.
+static std::string Sections_Of(std::string_view text, std::initializer_list<char const *> names)
+{
+	std::string kept;
+	bool keeping = false;
+	text.remove_prefix(UTF8::BOM_Length(text));
+	while (!text.empty()) {
+		std::size_t const end = std::min(text.find('\n'), text.size() - 1) + 1;
+		std::string_view const line = text.substr(0, end);
+		text.remove_prefix(end);
+		std::size_t start = 0;
+		while (start < line.size() && (unsigned char)line[start] <= ' ') {
+			start++;
+		}
+		std::size_t const close = line.find(']', start);
+		if (start < line.size() && line[start] == '[' && close != std::string_view::npos) {
+			std::string const section(line.substr(start + 1, close - start - 1));
+			keeping = std::any_of(names.begin(), names.end(), [&](char const * name) {return(stricmp(section.c_str(), name) == 0);});
+		}
+		if (keeping) {
+			kept += line;
+		}
+	}
+	return(kept);
+}
+
+
+// The name a map gives itself for the list, which stands before the one in its Basic section.
+static std::string Multiplay_Description(INIClass const & ini)
+{
+	char description[256];
+	ini.Get_String("Multiplay", "Description", "", description, sizeof(description));
+	return(description);
+}
+
+
+// Reads the name the list shows for a loose .YRM or .MPR file, its digest, official flag and game mode. The answer is kept in
+// the player's folder for as long as the file does not change. A map that includes another file is read every time,
+// since the other file can change without it.
+static LooseMapInfo User_Map_Info(std::string const & file_name)
+{
+	CCFileClass file(file_name.c_str());
+	long long size = 0;
+	long long changed = 0;
+	bool const on_disk = Disk_File_Stamp(file.File_Name(), size, changed);
+	Read_Kept_Map_Infos();
+	auto const kept = KeptMapInfos.find(file_name);
+	if (on_disk && kept != KeptMapInfos.end() && kept->second.Size == size && kept->second.Changed == changed && !kept->second.Info.Digest.empty()) {
+		return(kept->second.Info);
+	}
+
+	// The terrain of a map is most of its lines and none of what is asked here, so only these sections are parsed.
+	std::vector<unsigned char> bytes;
+	Read_File_Bytes(file, bytes);
+	std::string_view const text(reinterpret_cast<char const *>(bytes.data()), bytes.size());
+	std::string sections = Sections_Of(text, { "Basic", "Multiplay", "Digest", "#include" });
+	BufferStraw straw(sections.data(), (int)sections.size());
+	INIClass ini;
+	ini.Load(straw, false);
+
+	LooseMapInfo info;
+	char name[64];
+	char digest[32];
+	char mode[128];
+	ini.Get_String("Basic", "Name", "No Name", name, sizeof(name));
+	ini.Get_String("Digest", "1", NO_DIGEST, digest, sizeof(digest));
+	std::string const description = Multiplay_Description(ini);
+	info.Name = description.empty() ? name : description;
+	info.Digest = digest;
+	info.IsOfficial = ini.Get_Bool("Basic", "Official", false);
+	ini.Get_String("Basic", "GameMode", "", mode, sizeof(mode));
+	info.GameMode = mode;
+
+	bool const includes = !Sections_Of(sections, { "#include" }).empty();
+	if (on_disk && !includes && !info.Digest.empty() && (info.Name + info.Digest + info.GameMode).find('\t') == std::string::npos) {
+		KeptMapInfos[file_name] = KeptMapInfo{ size, changed, info };
+		KeptMapInfosChanged = true;
+	}
+	return(info);
 }
 
 
@@ -1116,16 +1229,7 @@ static LooseMapInfo const & Loose_Map_Info(std::string const & file_name)
 	// The file on disk is known by its size and the time it last changed.
 	long long size = -1;
 	long long changed = 0;
-	std::error_code failed;
-	std::filesystem::path const on_disk(file.File_Name());
-	std::uintmax_t const bytes = std::filesystem::file_size(on_disk, failed);
-	if (!failed) {
-		auto const time = std::filesystem::last_write_time(on_disk, failed);
-		if (!failed) {
-			size = (long long)bytes;
-			changed = (long long)time.time_since_epoch().count();
-		}
-	}
+	Disk_File_Stamp(file.File_Name(), size, changed);
 	Read_Kept_Map_Infos();
 	if (size >= 0) {
 		auto const kept = KeptMapInfos.find(file_name);
@@ -1234,6 +1338,7 @@ void SessionClass::Read_Scenario_Descriptions(void)
 	// Each listed map is looked for in every search folder, most of which do not hold it.
 	FileProbeScope probes;
 	std::set<std::string> loose_maps;
+	std::set<std::string> found_maps;
 
 	// Clear the scenario description lists
 	for (int index = 0; index < Scenarios.Count(); index++) {
@@ -1317,7 +1422,6 @@ void SessionClass::Read_Scenario_Descriptions(void)
 
 	// Yuri's Revenge lists only the loose .YRM maps; the .MPR maps after them are listed as Red
 	// Alert 2 lists them.
-	char digest_buffer[32];
 
 	// Loose .MAP files are listed only with a mod active; Yuri's Revenge never lists them.
 	bool const with_mod = !Active_Mods().empty();
@@ -1351,19 +1455,14 @@ void SessionClass::Read_Scenario_Descriptions(void)
 				continue;
 			}
 
-			file.Set_Name(file_name.c_str());
-
-			ini.Clear();
-			ini.Load(file);
-
-			ini.Get_String("Basic", "Name", "No Name", name_buffer, sizeof(name_buffer) );
-			ini.Get_String("Digest", "1", NO_DIGEST, digest_buffer, sizeof(digest_buffer) );
-			DebugString("Loose map %s: %s\n", file_name.c_str(), name_buffer);
-			MultiMission * const mission = new MultiMission(file_name.c_str(), name_buffer, digest_buffer, ini.Get_Bool("Basic", "Official", false));
+			LooseMapInfo const info = User_Map_Info(file_name);
+			DebugString("Loose map %s: %s\n", file_name.c_str(), info.Name.c_str());
+			MultiMission * const mission = new MultiMission(file_name.c_str(), info.Name.c_str(), info.Digest.c_str(), info.IsOfficial, false);
 			if (Mod_Lobby().Is_Empty()) {
-				mission->Set_Loose(ini.Get_String("Basic", "GameMode").c_str());
+				mission->Set_Loose(info.GameMode.c_str());
 			}
 			Scenarios.Add(mission);
+			found_maps.insert(file_name);
 		}
 	}
 
@@ -1379,11 +1478,11 @@ void SessionClass::Read_Scenario_Descriptions(void)
 		}
 	}
 
-	// A listed map whose file no archive or folder holds cannot be started; the log names each one. A loose .MAP
+	// A listed map whose file no archive or folder holds cannot be started; the log names each one. A loose
 	// file listed above was found in a folder a moment before.
 	for (int index = 0; index < Scenarios.Count(); index++) {
 		char const * const name = Scenarios[index]->Get_Filename();
-		if (stricmp(name, RANDOM_MAP_FILE_NAME) != 0 && !loose_maps.contains(name) && !CCFileClass(name).Is_Available()) {
+		if (stricmp(name, RANDOM_MAP_FILE_NAME) != 0 && !loose_maps.contains(name) && !found_maps.contains(name) && !CCFileClass(name).Is_Available()) {
 			DebugString("Scenario %s (%s) is listed but its file is not found\n", name, Scenarios[index]->Description());
 		}
 	}

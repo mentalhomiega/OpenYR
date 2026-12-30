@@ -342,6 +342,30 @@ void Test_File(void)
 }
 
 
+void Test_File_Problem(void)
+{
+	std::vector<std::string> const commands = { "Options", "TypeSelect", "CenterBase" };
+	auto problem = [&](std::vector<HotkeyFileSection> const & sections) { return(Hotkey_File_Problem(sections, commands)); };
+
+	for (KeyboardScheme scheme : { KEYBOARD_SCHEME_CLASSIC, KEYBOARD_SCHEME_MODERN }) {
+		Check(problem(Hotkey_File_Sections(Scheme_Hotkeys(scheme), scheme, 250, 400)).empty(), "a file the game writes is taken");
+	}
+	Check(problem({ { "Hotkey", { { "Options", "27" }, { "PageUser", "80" }, { "CenterBase", "0" } } } }).empty(), "so is a file of Yuri's Revenge, with a command the game lacks and one without a key");
+
+	Check(!problem({}).empty(), "a file with no sections is refused");
+	Check(!problem({ { "Hotkey", { { "Options", "0" } } } }).empty(), "a file that binds nothing is refused");
+	Check(!problem({ { "Hotkey", { { "Money", "27" } } } }).empty(), "a file that names none of the game's commands is refused");
+	Check(!problem({ { "Hotkey", { { "Options", "27" }, { "TypeSelect", "T" } } } }).empty(), "a key that is no number is refused");
+	Check(!problem({ { "Hotkey", { { "Options", "99999" } } } }).empty(), "a number that is no key is refused");
+	Check(!problem({ { "Hotkey", { { "Options", "-27" } } } }).empty(), "a negative number is refused");
+	Check(!problem({ { "Hotkey", { { "Options", "27" }, { "TypeSelect", "27" } } } }).empty(), "two commands on one key are refused");
+	Check(problem({ { "Hotkey", { { "Options", "27" }, { "TypeSelect", "27" } } }, { "HotkeyTrigger", { { "TypeSelect", "Hold" } } } }).empty(), "two triggers on one key are taken");
+	Check(!problem({ { "Hotkey", { { "Options", "27" } } }, { "HotkeyTrigger", { { "Options", "Twice" } } } }).empty(), "an unknown trigger is refused");
+	Check(!problem({ { "Defaults", { { "Scheme", "Mine" } } }, { "Hotkey", { { "Options", "27" } } } }).empty(), "an unknown scheme is refused");
+	Check(!problem({ { "Defaults", { { "Version", std::to_string(KEYBOARD_DEFAULTS_VERSION + 1) } } }, { "Hotkey", { { "Options", "27" } } } }).empty(), "a file of a newer game is refused");
+}
+
+
 void Test_Grid_Modifier(void)
 {
 	// Caps Lock holds the grid build keys in Modern only; Classic leaves it unbound.
@@ -760,6 +784,7 @@ int main(void)
 	Test_Search();
 	Test_Prefixes();
 	Test_File();
+	Test_File_Problem();
 	Test_Grid_Modifier();
 	Test_Attack_Move_Default();
 	Test_Modifier_Only();

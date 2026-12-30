@@ -1,0 +1,18 @@
+; The announcer does not say the same line again within 5 seconds of its end ([General] RepeatPause in EVAMD.INI). EVA_UnitLost is asked for
+; four times: at frame 40, under a second after it ended, then well past the pause. EVA_UnitReady is another line and is spoken at once.
+; EVA_IronCurtainActivated has CRITICAL priority and is never held back.
+; Expected: "eva dropped" with reason=repeat for EVA_UnitLost at frame 100 only; "eva start" for it at 40 and 400, for EVA_UnitReady
+; at 160 or so, and twice for EVA_IronCurtainActivated.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/eva-repeat-pause.txt -Width 800 -Height 600 -Seconds 120 -Uncapped -Filter "AUDIOLOG.* eva |Exception"
+10 sounds 2
+10 audiocapture eva-repeat-pause
+20 volume voice 1
+40 speak EVA_UnitLost
+100 speak EVA_UnitLost
+160 speak EVA_UnitReady
+400 speak EVA_UnitLost
+500 speak EVA_IronCurtainActivated
+660 speak EVA_IronCurtainActivated
+800 audiocapture stop
+810 sounds 0
+820 quit

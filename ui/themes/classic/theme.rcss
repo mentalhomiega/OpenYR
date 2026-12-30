@@ -684,7 +684,21 @@ body[data-model="keyboard"] #list-footer
 	position: absolute;
 	left: 14dp;
 	top: 436dp;
+	width: 372dp;
+	flex-wrap: wrap;
 	margin: 0;
+}
+
+/* The stock buttons fill the row under the list, so the mouse switch has a row of its own. */
+body[data-model="keyboard"] #list-spacer
+{
+	flex: 0 0 60dp;
+}
+
+body[data-model="keyboard"] #minimap-click
+{
+	flex: 0 0 100%;
+	margin-top: 10dp;
 }
 
 body[data-model="keyboard"] #side

@@ -71,6 +71,7 @@
 #include "radarnames.h"
 #include "viewzoom.h"
 
+#include "_command.h"
 #include "_convert.h"
 #include "_keyboar.h"
 #include "_map.h"
@@ -83,6 +84,7 @@
 #include "bsurface.h"
 #include "shapeset.h"
 #include "builtype.h"
+#include "cameramoves.h"
 #include "cell.h"
 #include "convert.h"
 #include "dbgprint.h"
@@ -1019,6 +1021,70 @@ void RadarClass::AI(KeyNumType & input, Point2D const & xy)
 }
 
 
+/// <summary>
+/// Moves the tactical view so that it centers on the cell, or as close to it as the edges of the playable area allow.
+/// </summary>
+/// <param name="cell">The cell a click on the radar picked. The map's corner cell stands for none and moves nothing.</param>
+void RadarClass::Center_View_On(Cell cell)
+{
+	if (cell.X == 0 && cell.Y == 0) {
+		return;
+	}
+
+	/*
+	 * The tactical map is isometric, so the click is kept on the playable
+	 * area by clamping the diagonal coordinates rather than X and Y directly:
+	 * (cell.X - cell.Y) is the horizontal screen axis (side_edge) and
+	 * (cell.X + cell.Y) is the vertical axis (top_edge/bottom_edge). Each
+	 * limit is the play area pulled in by half the tactical view, so the view
+	 * stays on the map.
+	 */
+	int side_edge = Map.PlayRect.Width - (TacticalRect.Width / ISO_TILE_PIXEL_W + 2) / 2 - 1;
+	int half_view_height = TacticalRect.Height / (2 * ISO_TILE_PIXEL_H);
+	int top_edge = half_view_height + Map.PlayRect.Width + 1;
+	int bottom_edge = 2 * Map.PlayRect.Height - half_view_height + Map.PlayRect.Width - 1;
+
+	int adjust;
+
+	if ((cell.Y - cell.X) > side_edge) {
+		adjust = (cell.Y - cell.X) - side_edge;
+		cell.Y -= adjust;
+		cell.X += adjust;
+	}
+
+	if ((cell.X - cell.Y) > side_edge - 1) {
+		adjust = (cell.X - cell.Y) - side_edge + 1;
+		cell.Y += adjust;
+		cell.X -= adjust;
+	}
+
+	if ((cell.X + cell.Y) < top_edge) {
+		adjust = top_edge - cell.Y - cell.X;
+		cell.X += adjust;
+		cell.Y += adjust;
+	}
+
+	if ((cell.X + cell.Y) > bottom_edge) {
+		adjust = (cell.X + cell.Y) - bottom_edge;
+		cell.X -= adjust;
+		cell.Y -= adjust;
+	}
+
+	Coord coord = Map[cell].Cell_Coord();
+	Camera_Note_Jump();
+	Map.Set_Tactical_Position(coord);
+	Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
+}
+
+
+// Does a right click on the radar move the view? It always does in the Classic control scheme, as in gamemd
+// (RadarClass::RTacticalClass::Action, 0x6539D0).
+static bool Right_Click_Moves_View(void)
+{
+	return(HotkeyScheme == KEYBOARD_SCHEME_CLASSIC || Options.MinimapRightClick);
+}
+
+
 /***********************************************************************************************
  * RadarClass::RTacticalClass::Action -- I/O function for the radar map.                       *
  *                                                                                             *
@@ -1093,6 +1159,15 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 		coord.Z = Map.Get_Height_GL(coord);
 		shadow	= (Map.Is_Shrouded(coord) && MainWindow);
 
+		// The press moves the view, and neither it nor the release touches the selection or a pending mode.
+		if ((flags & (RIGHTPRESS|RIGHTRELEASE)) != 0 && Right_Click_Moves_View()) {
+			if (flags & RIGHTPRESS) {
+				Map.Center_View_On(cell);
+			}
+			GadgetClass::Action(0, key);
+			return(true);
+		}
+
 		/*
 		**	If there is a currently selected object, then the action to perform if
 		**	the left mouse button were clicked must be determined.
@@ -1153,52 +1228,7 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 			Map.Set_Default_Mouse(MOUSE_NORMAL, true);
 
 			if (flags & LEFTPRESS) {
-
-				if (cell.X != 0 || cell.Y != 0) {
-
-					/*
-					 * The tactical map is isometric, so the click is kept on the playable
-					 * area by clamping the diagonal coordinates rather than X and Y directly:
-					 * (cell.X - cell.Y) is the horizontal screen axis (side_edge) and
-					 * (cell.X + cell.Y) is the vertical axis (top_edge/bottom_edge). Each
-					 * limit is the play area pulled in by half the tactical view, so the view
-					 * stays on the map.
-					 */
-					int side_edge = Map.PlayRect.Width - (TacticalRect.Width / ISO_TILE_PIXEL_W + 2) / 2 - 1;
-					int half_view_height = TacticalRect.Height / (2 * ISO_TILE_PIXEL_H);
-					int top_edge = half_view_height + Map.PlayRect.Width + 1;
-					int bottom_edge = 2 * Map.PlayRect.Height - half_view_height + Map.PlayRect.Width - 1;
-
-					int adjust;
-
-					if ((cell.Y - cell.X) > side_edge) {
-						adjust = (cell.Y - cell.X) - side_edge;
-						cell.Y -= adjust;
-						cell.X += adjust;
-					}
-
-					if ((cell.X - cell.Y) > side_edge - 1) {
-						adjust = (cell.X - cell.Y) - side_edge + 1;
-						cell.Y += adjust;
-						cell.X -= adjust;
-					}
-
-					if ((cell.X + cell.Y) < top_edge) {
-						adjust = top_edge - cell.Y - cell.X;
-						cell.X += adjust;
-						cell.Y += adjust;
-					}
-
-					if ((cell.X + cell.Y) > bottom_edge) {
-						adjust = (cell.X + cell.Y) - bottom_edge;
-						cell.X -= adjust;
-						cell.Y -= adjust;
-					}
-
-					Coord coord = Map[cell].Cell_Coord();
-					Map.Set_Tactical_Position(coord);
-					Map.Flag_To_Redraw(GS_REDRAW_TACTICAL);
-				}
+				Map.Center_View_On(cell);
 			}
 		}
 	}

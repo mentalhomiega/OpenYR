@@ -446,6 +446,64 @@ HotkeyFile Hotkey_File_Read(std::vector<HotkeyFileSection> const & sections)
 }
 
 
+std::string Hotkey_File_Problem(std::vector<HotkeyFileSection> const & sections, std::vector<std::string> const & commands)
+{
+	HotkeyFileSection const * const defaults = Find_Section(sections, "Defaults");
+	if (std::string const * const version = Find_Value(defaults, "Version")) {
+		int value = 0;
+		if (!Parse_Int(*version, value) || value < 1) {
+			return("Its version is not a number.");
+		}
+		if (value > KEYBOARD_DEFAULTS_VERSION) {
+			return("A newer version of the game wrote it.");
+		}
+	}
+	if (std::string const * const name = Find_Value(defaults, "Scheme")) {
+		KeyboardScheme scheme;
+		if (!Keyboard_Scheme_From_Name(*name, scheme)) {
+			return("It names an unknown control scheme.");
+		}
+	}
+
+	struct SlotSections {
+		char const * Keys;
+		char const * Triggers;
+	};
+	int lines = 0;
+	bool known = false;
+	for (SlotSections const & slot : { SlotSections{ "Hotkey", "HotkeyTrigger" }, SlotSections{ "Hotkey2", "HotkeyTrigger2" } }) {
+		if (HotkeyFileSection const * const triggers = Find_Section(sections, slot.Triggers)) {
+			for (HotkeyFileLine const & line : triggers->Lines) {
+				HotkeyTrigger trigger;
+				if (!Hotkey_Trigger_From_Name(line.Value, trigger)) {
+					return("The trigger of " + line.Name + " is unknown.");
+				}
+			}
+		}
+		HotkeyFileSection const * const keys = Find_Section(sections, slot.Keys);
+		if (keys == nullptr) {
+			continue;
+		}
+		for (HotkeyFileLine const & line : keys->Lines) {
+			int key = 0;
+			if (line.Name.empty() || !Parse_Int(line.Value, key) || (key & ~HOTKEY_KEY_BITS) != 0) {
+				return("The key of " + line.Name + " is not a key.");
+			}
+			known = known || std::find(commands.begin(), commands.end(), line.Name) != commands.end();
+			// Yuri's Revenge writes 0 for a command without a key.
+			lines += (key != 0) ? 1 : 0;
+		}
+	}
+	if (lines == 0 || !known) {
+		return("It holds no key bindings.");
+	}
+	if ((int)Hotkey_File_Read(sections).Entries.size() != lines) {
+		return("Two commands in it share a key.");
+	}
+	return(std::string());
+}
+
+
 std::vector<HotkeyFileSection> Hotkey_File_Sections(std::vector<HotkeyEntry> const & entries, KeyboardScheme scheme, unsigned int double_press_ms, unsigned int hold_ms)
 {
 	HotkeyFileSection defaults;

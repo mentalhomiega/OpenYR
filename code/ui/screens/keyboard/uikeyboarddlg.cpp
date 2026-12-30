@@ -11,6 +11,7 @@
 
 #include "_command.h"
 #include "_ui.h"
+#include "cdfile.h"
 #include "command.h"
 #include "globals.h"
 #include "goptions.h"
@@ -20,6 +21,7 @@
 #include "language/language.h"
 #include "msgbox.h"
 #include "ownrdraw.h"
+#include "rawfile.h"
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
@@ -50,12 +52,35 @@ class UIKeyboardEngineServiceClass : public UIKeyboardServiceClass
 			return(Scheme_Hotkeys((KeyboardScheme)scheme));
 		}
 
-		virtual void Save(std::vector<HotkeyEntry> const & bindings, int scheme) override
+		virtual void Save(HotkeyFile const & keys, bool minimap_right_click) override
 		{
-			HotkeyBindings = bindings;
-			HotkeyScheme = (KeyboardScheme)scheme;
+			HotkeyBindings = keys.Entries;
+			HotkeyScheme = keys.Scheme;
+			HotkeyDoublePressMs = keys.DoublePressMs;
+			HotkeyHoldMs = keys.HoldMs;
 			Apply_Hotkeys();
 			Save_Hotkeys();
+			if (Options.MinimapRightClick != minimap_right_click) {
+				Options.MinimapRightClick = minimap_right_click;
+				Options.Save_Settings();
+			}
+		}
+
+		virtual std::string Export(HotkeyFile const & keys) override
+		{
+			std::string const path = CDFileClass::Write_Path_For(UI_KEYBOARD_SHARED_FILE);
+			if (RawFileClass(path.c_str()).Is_Available()) {
+				std::string const question = std::string("Replace ") + UI_KEYBOARD_SHARED_FILE + "?";
+				if (WWMessageBox()._Process(question.c_str(), 1, TXT_YES, TXT_NO, TXT_NONE, false) != 0) {
+					return(std::string());
+				}
+			}
+			return(Export_Hotkeys(path.c_str(), keys) ? "Exported to " + path : "The file could not be written: " + path);
+		}
+
+		virtual std::string Import(HotkeyFile & keys) override
+		{
+			return(Import_Hotkeys(CDFileClass::Write_Path_For(UI_KEYBOARD_SHARED_FILE).c_str(), keys));
 		}
 };
 
@@ -107,6 +132,9 @@ void UI_Keyboard_State(UIKeyboardState & state)
 
 	state.Bindings = HotkeyBindings;
 	state.Scheme = (int)HotkeyScheme;
+	state.DoublePressMs = HotkeyDoublePressMs;
+	state.HoldMs = HotkeyHoldMs;
+	state.MinimapRightClick = Options.MinimapRightClick;
 }
 
 

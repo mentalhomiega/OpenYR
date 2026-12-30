@@ -38,6 +38,8 @@ The next line to play is the first of the interrupt list, else the first of the 
 
 A line asked for while it speaks is not added again. A line asked for while it waits is dropped when it was asked for with the same `Type` as the waiting copy; with another `Type`, a second copy waits.
 
+An announcement asked for within 5 seconds of the end of the same line is dropped too. [`RepeatPause`](/formats/eva-ini/#repeated-lines) in EVAMD.INI sets that pause and names the lines that have none.
+
 Without EVAMD.INI, mission accomplished and mission failed are `STANDARD` lines of `CRITICAL` priority, and every other line is a `QUEUE` line of the same priority.
 
 ## What stops a line

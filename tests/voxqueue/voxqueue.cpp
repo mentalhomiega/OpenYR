@@ -144,6 +144,20 @@ void Test_Standard(void)
 	Check(outcome.Result == VoxSubmitClass::URGENT_WAITING, "nor while a QUEUED_INTERRUPT line waits");
 }
 
+
+void Test_Repeats(void)
+{
+	VoxRepeatClass repeats;
+	Check(!repeats.Is_Too_Soon(VOX_REPAIRING, 1000, 5000), "the first request of a line is allowed");
+	repeats.Ended(VOX_REPAIRING, 2000);
+	Check(repeats.Is_Too_Soon(VOX_REPAIRING, 6999, 5000), "the same line is held back during its pause");
+	Check(!repeats.Is_Too_Soon(VOX_REPAIRING, 7000, 5000), "and allowed when the pause has passed");
+	Check(!repeats.Is_Too_Soon(VOX_UNIT_LOST, 2500, 5000), "another line is not held back");
+	Check(!repeats.Is_Too_Soon(VOX_REPAIRING, 2000, 0), "a pause of zero holds nothing back");
+	repeats.Clear();
+	Check(!repeats.Is_Too_Soon(VOX_REPAIRING, 2500, 5000), "a new match starts with every line allowed");
+}
+
 } // namespace
 
 
@@ -154,6 +168,7 @@ int main(void)
 	Test_No_Limit();
 	Test_Interrupts();
 	Test_Standard();
+	Test_Repeats();
 
 	std::printf("voxqueue: %d checks, %d failures\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);

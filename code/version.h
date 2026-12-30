@@ -38,7 +38,8 @@
 // The network revision, raised whenever what a LAN lobby or match sends changes meaning, so an older build is refused as too old or too new.
 // Revision 1: LAN games of up to 16 people and computer players.
 // Revision 2: a join request, a refusal and a peer check name the sender's build.
-constexpr unsigned int NETWORK_REVISION = 2;
+// Revision 3: the orders of a match include CAMERA_MOVES.
+constexpr unsigned int NETWORK_REVISION = 3;
 
 enum CommProtocolType {
 	COMM_PROTOCOL_SINGLE_NO_COMP = 0,   // single frame with no compression

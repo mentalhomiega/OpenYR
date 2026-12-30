@@ -134,8 +134,33 @@
 
 #reset-category
 {
-	width: 180dp;
+	width: 150dp;
 	white-space: nowrap;
+}
+
+#import,
+#export
+{
+	width: 90dp;
+	margin-left: 8dp;
+}
+
+#list-spacer
+{
+	flex: 1 1 auto;
+}
+
+/* The mouse switch stands at the right end of the row, its box before its name. */
+#minimap-click
+{
+	display: flex;
+	align-items: center;
+	white-space: nowrap;
+}
+
+#minimap-click .caption
+{
+	margin-left: 8dp;
 }
 
 /* The editor for the command chosen in the list, wide enough for the capture box and trigger side by side. */
@@ -244,6 +269,7 @@
 {
 	margin-top: 12dp;
 	line-height: 18dp;
+	word-break: break-word;
 }
 
 selectbox

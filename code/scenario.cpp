@@ -58,6 +58,7 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include "always.h"
+#include "cameramoves.h"
 #include "mapparse.h"
 
 #include "lobbycolor.h"
@@ -1356,6 +1357,7 @@ void Clear_Scenario(void)
 
 	PlayerPtr = NULL;
 	Watch_View_Reset();
+	Camera_Moves_Reset();
 	Watch_Stats_Reset();
 
 	Scen->Reset();

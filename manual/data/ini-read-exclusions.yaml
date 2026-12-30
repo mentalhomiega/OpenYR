@@ -98,7 +98,7 @@ site_exclusions:
   # the numeral 1, which is why no rule could name it until the key-name contract
   # stopped requiring a leading letter.
   - path: code/session.cpp
-    function: SessionClass::Read_Scenario_Descriptions
+    function: User_Map_Info
     keys: ["1"]
     classification: excluded
     reason: The map digest is an editor-written checksum used to match scenarios between players, not an authored setting.
@@ -195,6 +195,19 @@ site_exclusions:
     keys: [Type, Priority, Volume, ObjectiveComplete, Text]
     classification: excluded
     reason: Each is a setting of an announcer line in the EVA file, documented as that format rather than as game data.
+
+  - path: code/session.cpp
+    function: Multiplay_Description
+    keys: [Description]
+    classification: duplicate
+    canonical_key: Description
+    reason: The loose map list reads the map's Multiplay Description before it builds the entry; the MultiMission constructor owns the key.
+
+  - path: code/vox.cpp
+    function: Eva_Repeat_Pause
+    keys: [RepeatPause]
+    classification: excluded
+    reason: It is a setting of the EVA file, documented as that format rather than as game data.
 
   - path: code/loadscreen.cpp
     function: LoadScreenClass::Begin_Campaign

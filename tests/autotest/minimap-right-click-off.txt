@@ -1,0 +1,16 @@
+; A right click on the minimap: with the switch off, the Modern scheme clears the selection and leaves the view.
+; Expected: the two camera lines are the same, and nothing is selected after the click.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/minimap-right-click-off.txt -Width 1280 -Height 720 -Country 0 -Seconds 90 -Uncapped -Settings "[Options]`nHudFramework=yes" -Filter "AUTOTEST   (camera|hudclick|selected)|Exception"
+10 own GACNST 50 30
+11 own GAPOWR 56 40
+12 own GAAIRC 50 46
+15 scheme Modern
+20 view 56 40
+25 grantunit MTNK 52 44
+600 select MTNK
+605 camera
+606 selected
+610 hudclick radar right 80 20
+630 camera
+631 selected
+640 quit

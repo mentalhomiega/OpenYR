@@ -1226,7 +1226,7 @@ A row shows a mark in the player's colour, the country's flag, the name and the 
 | Page | Columns |
 |---|---|
 | None | No table |
-| Basic | Cash, Power (used/made, with "!" when the base uses more than it makes), Kills, Losses, Score, APM |
+| Basic | Cash, Power (used/made, with "!" when the base uses more than it makes), Kills, Losses, Score, APM, Camera |
 | Economy | Income/min, Harvested, Spent, Harvesters, Refineries, Oil derricks |
 | Combat | Destroyed and Lost (what the objects cost), Units killed, Units lost, Bldgs killed, Bldgs lost, Army value |
 | Army | A picture with a count for each kind of unit the player has, the most valuable kind first, and "+3" for kinds that find no room |
@@ -1245,6 +1245,7 @@ What the figures count:
 - Harvested, income, the values destroyed and lost and the APM are counted by `code/watchstats.cpp` from the calls `Watch_Note_Harvest`, `Watch_Note_Income`, `Watch_Note_Kill`, `Watch_Note_Loss` and `Watch_Note_Event` in every match but a campaign mission's, so a player who is beaten finds the figures of the whole match. They are not saved, so after a saved game is loaded they start from zero.
 - Income is the ore delivered and other money earned (oil derricks, crates, theft, bounties) in the last minute. Money returned for a sale or a cancelled order is not income.
 - APM is the person's orders in the last minute. An order to a group is one, and a computer player shows "-", since its orders are not events.
+- Camera is the person's camera moves in the last minute: scrolls, clicks on the minimap and jumps to a group, a bookmark, an event or the base. A scroll that goes on is one move. Each machine counts its own player's (`code/cameramoves.h`) and sends the number at most every 60 frames as a `CAMERA_MOVES` event, which does nothing but add it to the table. A replay keeps the event. Moves are not counted into APM.
 - Army value leaves out ore miners and construction vehicles. Units inside transports and buildings count.
 
 The match clock follows the frames in a skirmish and a replay, at the length the game speed (in a network match's replay the frame rate) gives a frame, so a replay played fast shows the time of the match. In a network game it is the time played.

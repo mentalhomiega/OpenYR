@@ -473,6 +473,9 @@ class OptionsClass {
 		// Writes the announcer's lines among the messages, for a player who does not hear them (Show_Line_Text).
 		bool AnnouncerText;
 
+		// A right click on the radar moves the view and keeps the selection. The Classic control scheme always does so.
+		bool MinimapRightClick;
+
 		/*
 		 * If presents are to wait for the display's refresh, then this flag will be true.
 		 * Presents are already limited to the refresh rate without it.

@@ -113,6 +113,7 @@ struct WatchFigures
 	int PowerMade = 0;
 	int Score = 0;
 	int Actions = -1;		// Orders a minute, or -1 for a computer player, whose orders are not events.
+	int CameraMoves = -1;	// Scrolls and jumps of the view a minute, or -1 for a computer player.
 	int Income = 0;			// Credits in the last minute.
 	int Harvested = 0;
 	int Spent = 0;

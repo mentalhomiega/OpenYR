@@ -1,0 +1,18 @@
+; Options > Keyboard: Import of a file with a mistake changes nothing and says why. Put a KeyBindings.ini with a mistake in the user folder first,
+; such as two commands on one key; with no file there the notice says that it is missing.
+; Expected: the shot keys-refused names the mistake in the notice and shows the keys as before; KEYBOARDMD.INI is not written.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/keyboard-import-refused.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Filter "UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui click import
+ui wait 800
+ui shot keys-refused
+ui press Cancel
+ui wait 1000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

@@ -295,6 +295,11 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Tip = "Writes what the announcer says among the messages at the top left, such as \"Our base is under attack.\", for playing with the sound off.",
 	},
 	{
+		// The Controls page shows this one.
+		.Section = "Options", .Key = "MinimapRightClick",
+		.Flag = &OptionsClass::MinimapRightClick, .Default = false,
+	},
+	{
 		.Section = "Options", .Key = "LiveMenuBackground",
 		.Flag = &OptionsClass::LiveMenuBackground, .Default = true,
 		.Page = GRAPHICS, .Group = "Interface", .Label = "Live pause background",

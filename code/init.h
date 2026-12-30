@@ -15,10 +15,12 @@
 
 #include "stimer.h"
 
-#include "keybinddefaults.h"
+#include "keybindings.h"
 #include "side.hh"
 #include "theater.hh"
 #include "theme.hh"
+
+#include <string>
 
 template<class T> class TRect;
 typedef TRect<int> Rect;
@@ -37,6 +39,8 @@ Rect Allocate_Tactical_Surfaces(void);
 
 bool Init_Hotkeys(void);
 void Save_Hotkeys(void);
+bool Export_Hotkeys(char const * path, HotkeyFile const & keys);
+std::string Import_Hotkeys(char const * path, HotkeyFile & keys);
 void Apply_Hotkeys(void);
 bool Hotkey_Route(int key);
 bool Hotkey_Grid_Press(int key);

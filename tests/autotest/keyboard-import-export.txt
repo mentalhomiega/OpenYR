@@ -1,0 +1,39 @@
+; Options > Keyboard: Export writes KeyBindings.ini, and Import reads it back into the page. The first Export may ask to replace an older file.
+; Attack move is given J before the export and its default after it, so that the import brings J back.
+; Expected: the shot keys-exported names the file in the notice; keys-imported says it was imported and shows J for Attack move. Cancel leaves the
+; saved keys as they were.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/keyboard-import-export.txt -Menus -MenuStyle Modern -Width 640 -Height 480 -Seconds 90 -ShotDir <folder> -Filter "UISCRIPT|Exception"
+ui waitfor backdrop
+ui wait 2000
+ui press Options
+ui wait 1500
+ui click tab-keyboard
+ui wait 1500
+ui box import
+ui box export
+ui box minimap-click
+ui choose Attack move
+ui wait 500
+ui wclick capture
+ui wait 300
+ui key j
+ui wait 500
+ui wclick assign
+ui wait 500
+ui click export
+ui wait 800
+ui press Yes
+ui wait 800
+ui shot keys-exported
+ui click reset-category
+ui wait 800
+ui press Yes
+ui wait 800
+ui click import
+ui wait 800
+ui shot keys-imported
+ui press Cancel
+ui wait 1000
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

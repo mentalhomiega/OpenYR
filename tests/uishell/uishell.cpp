@@ -1271,14 +1271,31 @@ class RecordingKeyboardServiceClass : public UIKeyboardServiceClass
 			return(DefaultTable);
 		}
 
-		virtual void Save(std::vector<HotkeyEntry> const & bindings, int scheme) override
+		HotkeyFile Shared;
+		std::string SharedProblem;
+
+		virtual std::string Export(HotkeyFile const & keys) override
+		{
+			Shared = keys;
+			return("exported");
+		}
+
+		virtual std::string Import(HotkeyFile & keys) override
+		{
+			if (SharedProblem.empty()) {
+				keys = Shared;
+			}
+			return(SharedProblem);
+		}
+
+		virtual void Save(HotkeyFile const & keys, bool minimap_right_click) override
 		{
 			std::vector<std::string> lines;
-			for (HotkeyEntry const & entry : bindings) {
+			for (HotkeyEntry const & entry : keys.Entries) {
 				lines.push_back(entry.Command + "/" + std::to_string(entry.Slot) + "=" + std::to_string(entry.Key) + "@" + std::to_string((int)entry.Trigger));
 			}
 			std::sort(lines.begin(), lines.end());
-			std::string call = "save " + std::to_string(scheme);
+			std::string call = "save " + std::to_string((int)keys.Scheme) + (minimap_right_click ? " minimap" : "");
 			for (std::string const & line : lines) {
 				call += " " + line;
 			}
@@ -1469,6 +1486,32 @@ void Test_Keyboard_Presenter(void)
 		Drive(cancelled, "cancel");
 		Check(cancelled.Result.has_value() && *cancelled.Result == UI_RESULT_CANCELLED && quiet.Calls.empty(), "Cancel drops the edits without a call");
 	}
+}
+
+
+void Test_Keyboard_Shared_File(void)
+{
+	RecordingKeyboardServiceClass service;
+	service.DefaultTable = Keyboard_Fixture().Bindings;
+	UIKeyboardPresenterClass presenter(service, Keyboard_Fixture());
+	Drive(presenter, "export");
+	Check(presenter.State.Notice == "exported" && service.Shared.Entries.size() == 4 && service.Shared.Scheme == KEYBOARD_SCHEME_CLASSIC, "Export writes the bindings the page shows");
+
+	service.SharedProblem = "It holds no key bindings.";
+	Drive(presenter, "import");
+	Check(presenter.State.Notice == "KeyBindings.ini was not imported. It holds no key bindings." && presenter.State.Bindings.size() == 4, "a refused file changes nothing and the notice says why");
+
+	service.SharedProblem.clear();
+	service.Shared.Entries = { { "ToggleSell", 90, 1, HOTKEY_HOLD } };
+	service.Shared.Scheme = KEYBOARD_SCHEME_MODERN;
+	service.Shared.HoldMs = 600;
+	Drive(presenter, "import");
+	Check(presenter.State.Bindings.size() == 1 && presenter.State.Scheme == 1 && presenter.State.HoldMs == 600 && Slot_Text_Of(presenter.State, 0, 0).empty(), "Import replaces the bindings, the scheme and the timings");
+	Check(service.Calls.empty(), "and saves nothing before OK");
+
+	Drive(presenter, "minimapclick", 1);
+	Drive(presenter, "ok");
+	Check(service.Calls.size() == 1 && service.Calls[0] == "save 1 minimap ToggleSell/1=90@2", "OK saves the imported keys and the minimap switch");
 }
 
 
@@ -10736,6 +10779,7 @@ int main(void)
 	Test_Game_Controls_Presenter();
 	Test_Keys();
 	Test_Keyboard_Presenter();
+	Test_Keyboard_Shared_File();
 	Test_Keyboard_Refusals();
 	Test_Keyboard_Reset_Notice();
 	Test_Mods_Presenter();

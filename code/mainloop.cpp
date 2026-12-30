@@ -12,6 +12,7 @@
  ******************************************************************************/
 
 #include "always.h"
+#include "cameramoves.h"
 #include "cinematic.h"
 
 #include "mainloop.h"
@@ -786,6 +787,7 @@ bool Main_Loop(void)
 	*/
 	{
 		PerfScope queue_scope(PERF_FRAME_QUEUE);
+		Camera_Send_Moves();
 		Queue_AI();
 	}
 	Remember_Off_Map_Cell_Location();

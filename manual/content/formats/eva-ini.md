@@ -61,10 +61,27 @@ Each line's section takes these keys:
 | `Type` | How the line waits: `QUEUE`, `STANDARD`, `INTERRUPT` or `QUEUED_INTERRUPT`. Anything else is `STANDARD`. |
 | `Priority` | `LOW`, `NORMAL`, `IMPORTANT` or `CRITICAL`. Anything else is `NORMAL`. |
 | `Volume` | A multiplier for the line's volume. Without it the line plays at full volume. |
+| `RepeatPause` | How many seconds must pass after the line ends before it is spoken again, from 0 to 600. Without it the line takes the `RepeatPause=` of `[General]`; see [Repeated lines](#repeated-lines). |
 | `Text` | What the voice says. The game shows it among the messages when the player turns on [`AnnouncerText`](/keys/announcertext/). |
 | `ObjectiveComplete` | `yes` marks the line as one that reports a completed objective, which [saves the mission](/formats/save-games/#objective-saves). `EVA_ObjectiveComplete`, `EVA_PrimaryObjectiveAchieved`, `EVA_SecondaryObjectiveAchieved`, `EVA_TertiaryObjectiveAchieved` and `EVA_QuaternaryObjectiveAchieved` are marked already, and `no` unmarks one. |
 
 [EVA speech](/systems/eva-speech/#order) gives what `Type` and `Priority` do. `Text` is not read.
+
+## Repeated lines
+
+An announcement asked for again within the pause after the same line ended is dropped, so a run of losses does not say "Unit lost" over and over. The pause is 5 seconds. `[General]` sets it for the whole file, and a line's own `RepeatPause=` sets it for that line. `RepeatPause=0` under `[General]` speaks every line, as Yuri's Revenge does.
+
+```ini title="EVAMD.INI"
+[General]
+RepeatPause=8
+
+[EVA_UnitReady]
+RepeatPause=3
+```
+
+The first call of a line in a match is never dropped. These lines have no pause unless their own section gives one: a line of `CRITICAL` priority, a line that reports a completed objective, and the lines `EVA_ConstructionComplete`, `EVA_UnitReady`, `EVA_NewConstructionOptions`, `EVA_PlayerDefeated`, `EVA_PlayerResigned`, `EVA_AllianceFormed` and `EVA_AllianceBroken`. [Play speech](/mapping/actions/taction-play-speech/) and the incoming-transmission call speak whatever the pause says. The lines `RA2Eva=` adds take the `[General]` of their own file.
+
+## The voice
 
 The voice is chosen by the player's side: its [`EVA.Tag`](/keys/eva.tag/) when it sets one, otherwise `Russian` for the second side in `[Sides]`, `Yuri` for the third and `Allied` for any other. A campaign mission's `SpeechSide` in `[Basic]` picks the side instead. A line whose sample is empty for the voice in use says nothing.
 

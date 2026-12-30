@@ -38,6 +38,7 @@
 #include "voxqueue.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -645,6 +646,9 @@ int const PRIORITY_CRITICAL = 255;
 // the stream's end callback, 0x407a30, stores); a line ends after it starts, so the gap follows the end.
 int const GAP_TICKS = TIMER_SECOND / 2;
 
+// The RepeatPause of a line for which the announcer file sets none, in seconds. gamemd has no such pause.
+double const DEFAULT_REPEAT_PAUSE = 5.0;
+
 // A queued line at or above this number is a Tiberian Sun speech file, numbered by its VoxType.
 int const LEGACY_LINE = 0x10000;
 
@@ -657,6 +661,7 @@ struct EvaLineType {
 	float Volume;
 	bool IsObjectiveComplete;
 	std::string Text;	// what the voice says, as the announcer file writes it
+	int RepeatPause;	// milliseconds after the line ends in which the game's requests for it are dropped
 };
 
 // The announcer's lines in the order the file lists them, which is the number a trigger names.
@@ -691,6 +696,7 @@ static void Select_Eva_Voice(void)
 
 // The lines waiting to be spoken, the one speaking, and the silence between.
 VoxQueueClass Queue;
+VoxRepeatClass Repeats;
 AudioHandle Current;
 int CurrentLine = -1;
 CDTimerClass<AudioClockTimerClass> SpeakGapTimer;
@@ -996,6 +1002,12 @@ void Speak_Eva_Index_As(int line, int type, int level)
 		priority = PRIORITIES[std::min(level, VoxQueueClass::LEVELS - 1)];
 	}
 
+	// A line asked for with a type or level of its own is a mission's or a transmission's, and is never held back.
+	if (line < LEGACY_LINE && type < 0 && level < 0 && Repeats.Is_Too_Soon(line, AudioEngine.Now_Ms(), EvaLines[line].RepeatPause)) {
+		Trace_Line("dropped", line, "reason=repeat");
+		return;
+	}
+
 	VoxSubmitClass outcome;
 	bool const cut = Queue.Submit(line, Priority_Level(priority), control, Current.Is_Valid() ? CurrentLine : -1, &outcome);
 	static char const * const REASONS[] = {"", " reason=playing", " reason=waiting", " reason=standard-held", " reason=urgent-waiting"};
@@ -1013,6 +1025,7 @@ void Speak_Eva_Index_As(int line, int type, int level)
 	if (cut) {
 		AudioEngine.Stop_Stream(Current);
 		Current.Clear();
+		Repeats.Ended(CurrentLine, AudioEngine.Now_Ms());
 		CurrentLine = -1;
 		SpeakGapTimer = 0;
 	}
@@ -1059,6 +1072,7 @@ void Speak_AI(void)
 	if (CurrentLine >= 0) {
 		// The line has ended; the next one waits its half second.
 		Trace_Line("end", CurrentLine);
+		Repeats.Ended(CurrentLine, AudioEngine.Now_Ms());
 		CurrentLine = -1;
 		SpeakGapTimer = GAP_TICKS;
 	}
@@ -1136,6 +1150,7 @@ void Stop_Speaking(void)
 void Reset_Speech(void)
 {
 	Stop_Speaking();
+	Repeats.Clear();
 	BlockCount = 0;
 	PauseCount = 0;
 }
@@ -1278,6 +1293,30 @@ static bool Is_Stock_Objective_Line(std::string const & name)
 }
 
 
+// Does each call of the line tell the player something new, such as another finished building or another defeated player?
+static bool Is_News_Line(std::string const & name)
+{
+	static char const * const NEWS[] = {
+		"EVA_ConstructionComplete", "EVA_UnitReady", "EVA_NewConstructionOptions",
+		"EVA_PlayerDefeated", "EVA_PlayerResigned", "EVA_AllianceFormed", "EVA_AllianceBroken"
+	};
+	return(std::any_of(std::begin(NEWS), std::end(NEWS), [&name](char const * news) {return(stricmp(name.c_str(), news) == 0);}));
+}
+
+
+// The pause before a line is spoken again, in milliseconds: its own RepeatPause, or else the file's. A line of
+// CRITICAL priority, one that reports an objective and one that brings news have none unless their section sets one.
+static int Eva_Repeat_Pause(CCINIClass const & ini, EvaLineType const & line)
+{
+	double pause = ini.Get_Float("General", "RepeatPause", DEFAULT_REPEAT_PAUSE);
+	if (line.Priority >= PRIORITY_CRITICAL || line.IsObjectiveComplete || Is_News_Line(line.Name)) {
+		pause = 0.0;
+	}
+	pause = ini.Get_Float(line.Name.c_str(), "RepeatPause", pause);
+	return((int)(std::clamp(pause, 0.0, 600.0) * 1000.0));
+}
+
+
 static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 {
 	static char const * const LIST = "DialogList";
@@ -1317,6 +1356,7 @@ static void Append_Eva_Lines(CCINIClass const & ini, bool only_new)
 		line.Volume = (float)ini.Get_Float(section, "Volume", 1.0);
 		line.Text = ini.Get_String(section, "Text");
 		line.IsObjectiveComplete = ini.Get_Bool(section, "ObjectiveComplete", Is_Stock_Objective_Line(line.Name));
+		line.RepeatPause = Eva_Repeat_Pause(ini, line);
 		EvaLines.push_back(line);
 	}
 }
