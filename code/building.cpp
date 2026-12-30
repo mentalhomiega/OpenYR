@@ -7521,7 +7521,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 							PsiWarnAnim = NULL;
 						}
 						bullet->Limbo();
-						Coord launch = Move_Coord(Center_Coord(), DIR_N, 5 * CELL_LEPTON / 8);
+						Coord launch = Turret_Coord(0);	// PrimaryFirePixelOffset, the center of the pad (0x44CB46)
 						/*
 						 * The nuke takes off straight up (pitch DIR_N).
 						 */
