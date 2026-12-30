@@ -436,7 +436,11 @@ void UIRmlViewClass::Reveal_To(float width)
 	Rml::Element * chrome = Doc->GetElementById("chrome");
 	if (chrome != nullptr && !Anchored) {
 		float full = reveal->GetBox().GetSize().x;
-		chrome->SetProperty(Rml::PropertyId::Position, Rml::Property(Rml::Style::Position::Relative));
+		// RmlUi keeps the offset of a relative box after the box becomes absolute again, which left an absolute chrome half a window to
+		// the right. An absolute one takes the same left and margin as it is.
+		if (chrome->GetPosition() != Rml::Style::Position::Absolute) {
+			chrome->SetProperty(Rml::PropertyId::Position, Rml::Property(Rml::Style::Position::Relative));
+		}
 		chrome->SetProperty(Rml::PropertyId::Width, Rml::Property(full, Rml::Unit::PX));
 		chrome->SetProperty(Rml::PropertyId::Left, Rml::Property(50.0f, Rml::Unit::PERCENT));
 		chrome->SetProperty(Rml::PropertyId::MarginLeft, Rml::Property(full * -0.5f, Rml::Unit::PX));
