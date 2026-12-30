@@ -1,0 +1,4046 @@
+; Mental Omega co-op mission Allied Impersonal War [coop_apwar] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-apwar.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-apwar.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two starting armies destroy both Soviet bases.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Europeans win" near frame 27900 (no hostile house or no person left alive).
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+900 seat player
+901 killhouse #2 3
+901 killhouse #3 3
+901 seat player
+901 strikeobj NALASR 144 80 1 all
+901 seat #1
+901 strikeobj NAYARD 21 95 1 all
+901 seat player
+902 waitgone NALASR 144 80 1 450
+903 killhouse #2 3
+903 killhouse #3 3
+903 seat player
+903 strikeobj TESLA 144 72 1 all
+903 seat #1
+903 strikeobj NAPOWR 65 89 1 all
+903 seat player
+904 waitgone TESLA 144 72 1 450
+905 killhouse #2 3
+905 killhouse #3 3
+905 seat player
+905 strikeobj TESLA 147 69 1 all
+905 seat #1
+905 strikeobj NALASR 63 91 1 all
+905 seat player
+906 waitgone TESLA 147 69 1 450
+907 killhouse #2 3
+907 killhouse #3 3
+907 seat player
+907 strikeobj NAFLAK 150 64 1 all
+907 seat #1
+907 strikeobj NAPOWR 65 92 1 all
+907 seat player
+908 waitgone NAFLAK 150 64 1 450
+909 killhouse #2 3
+909 killhouse #3 3
+909 seat player
+909 strikeobj NALASR 152 72 1 all
+909 seat #1
+909 strikeobj NALASR 69 91 1 all
+909 seat player
+910 waitgone NALASR 152 72 1 450
+911 killhouse #2 3
+911 killhouse #3 3
+911 seat player
+911 strikeobj NAFLAK 139 72 1 all
+911 seat #1
+911 strikeobj NAFLAK 104 106 1 all
+911 seat player
+912 waitgone NAFLAK 139 72 1 450
+913 killhouse #2 3
+913 killhouse #3 3
+913 seat player
+913 strikeobj NALASR 136 72 1 all
+913 seat #1
+913 strikeobj NAPOWR 93 98 1 all
+913 seat player
+914 waitgone NALASR 136 72 1 450
+915 killhouse #2 3
+915 killhouse #3 3
+915 seat player
+915 strikeobj NAFLAK 133 72 1 all
+915 seat #1
+915 strikeobj NAPOWR 92 93 1 all
+915 seat player
+916 waitgone NAFLAK 133 72 1 450
+917 killhouse #2 3
+917 killhouse #3 3
+917 seat player
+917 strikeobj TESLA 132 78 1 all
+917 seat #1
+917 strikeobj NAPOWR 88 93 1 all
+917 seat player
+918 waitgone TESLA 132 78 1 450
+919 killhouse #2 3
+919 killhouse #3 3
+919 seat player
+919 strikeobj TESLA 128 82 1 all
+919 seat #1
+919 strikeobj TESLA 79 97 1 all
+919 seat player
+920 waitgone TESLA 128 82 1 450
+921 killhouse #2 3
+921 killhouse #3 3
+921 seat player
+921 strikeobj NAFLAK 119 75 1 all
+921 seat #1
+921 strikeobj NAHAND 85 99 1 all
+921 seat player
+922 waitgone NAFLAK 119 75 1 450
+923 killhouse #2 3
+923 killhouse #3 3
+923 seat player
+923 strikeobj NAPOWR 118 72 1 all
+923 seat #1
+923 strikeobj NAPOWR 84 102 1 all
+923 seat player
+924 waitgone NAPOWR 118 72 1 450
+925 killhouse #2 3
+925 killhouse #3 3
+925 seat player
+925 strikeobj NAPOWR 118 69 1 all
+925 seat #1
+925 strikeobj NAYARD 74 127 1 all
+925 seat player
+926 waitgone NAPOWR 118 69 1 450
+927 killhouse #2 3
+927 killhouse #3 3
+927 seat player
+927 strikeobj NAPOWR 114 69 1 all
+927 seat #1
+927 strikeobj NABNKR 81 128 1 all
+927 seat player
+928 waitgone NAPOWR 114 69 1 450
+929 killhouse #2 3
+929 killhouse #3 3
+929 seat player
+929 strikeobj NAPOWR 114 72 1 all
+929 seat #1
+929 strikeobj NALASR 89 123 1 all
+929 seat player
+930 waitgone NAPOWR 114 72 1 450
+931 killhouse #2 3
+931 killhouse #3 3
+931 seat player
+931 strikeobj NAFLAK 115 75 1 all
+931 seat #1
+931 strikeobj NALASR 89 126 1 all
+931 seat player
+932 waitgone NAFLAK 115 75 1 450
+933 killhouse #2 3
+933 killhouse #3 3
+933 seat player
+933 strikeobj NAFLAK 111 67 1 all
+933 seat #1
+933 strikeobj CAAIRP 94 125 1 all
+933 seat player
+934 waitgone NAFLAK 111 67 1 450
+935 killhouse #2 3
+935 killhouse #3 3
+935 seat player
+935 strikeobj CAAIRP 115 52 1 all
+935 seat #1
+935 strikeobj NAFLAK 96 120 1 all
+935 seat player
+936 waitgone CAAIRP 115 52 1 450
+937 killhouse #2 3
+937 killhouse #3 3
+937 seat player
+937 strikeobj TESLA 114 44 1 all
+937 seat #1
+937 strikeobj NALASR 94 119 1 all
+937 seat player
+938 waitgone TESLA 114 44 1 450
+939 killhouse #2 3
+939 killhouse #3 3
+939 seat player
+939 strikeobj NAWEAP 110 40 1 all
+939 seat #1
+939 strikeobj NALASR 91 119 1 all
+939 seat player
+940 waitgone NAWEAP 110 40 1 450
+941 killhouse #2 3
+941 killhouse #3 3
+941 seat player
+941 strikeobj NAPOWR 110 33 1 all
+941 seat #1
+941 strikeobj NAFLAK 89 120 1 all
+941 seat player
+942 waitgone NAPOWR 110 33 1 450
+943 killhouse #2 3
+943 killhouse #3 3
+943 seat player
+943 strikeobj NAPOWR 112 31 1 all
+943 seat #1
+943 strikeobj NAPOWR 85 119 1 all
+943 seat player
+944 waitgone NAPOWR 112 31 1 450
+945 killhouse #2 3
+945 killhouse #3 3
+945 seat player
+945 strikeobj NAFLAK 114 34 1 all
+945 seat #1
+945 strikeobj NAPOWR 81 119 1 all
+945 seat player
+946 waitgone NAFLAK 114 34 1 450
+947 killhouse #2 3
+947 killhouse #3 3
+947 seat player
+947 strikeobj NARADR 108 29 1 all
+947 seat #1
+947 strikeobj TESLA 66 111 1 all
+947 seat player
+948 waitgone NARADR 108 29 1 450
+949 killhouse #2 3
+949 killhouse #3 3
+949 seat player
+949 strikeobj NAHAND 106 33 1 all
+949 seat #1
+949 strikeobj NAREFN 72 113 1 all
+949 seat player
+950 waitgone NAHAND 106 33 1 450
+951 killhouse #2 3
+951 killhouse #3 3
+951 seat player
+951 strikeobj NAFLAK 102 33 1 all
+951 seat #1
+951 strikeobj NAFLAK 79 109 1 all
+951 seat player
+952 waitgone NAFLAK 102 33 1 450
+953 killhouse #2 3
+953 killhouse #3 3
+953 seat player
+953 strikeobj NAPRIS 96 35 1 all
+953 seat #1
+953 strikeobj TESLA 79 105 1 all
+953 seat player
+954 waitgone NAPRIS 96 35 1 450
+955 killhouse #2 3
+955 killhouse #3 3
+955 seat player
+955 strikeobj NALASR 93 32 1 all
+955 seat #1
+955 strikeobj NAHOSP 81 107 1 all
+955 seat player
+956 waitgone NALASR 93 32 1 450
+957 killhouse #2 3
+957 killhouse #3 3
+957 seat player
+957 strikeobj NAREFN 95 29 1 all
+957 seat #1
+957 strikeobj NAPOWR 84 107 1 all
+957 seat player
+958 waitgone NAREFN 95 29 1 450
+959 killhouse #2 3
+959 killhouse #3 3
+959 seat player
+959 strikeobj TESLA 91 28 1 all
+959 seat #1
+959 strikeobj NAPOWR 88 107 1 all
+959 seat player
+960 waitgone TESLA 91 28 1 450
+961 killhouse #2 3
+961 killhouse #3 3
+961 seat player
+961 strikeobj NAPOWR 96 25 1 all
+961 seat #1
+961 strikeobj TESLA 87 105 1 all
+961 seat player
+962 waitgone NAPOWR 96 25 1 450
+963 killhouse #2 3
+963 killhouse #3 3
+963 seat player
+963 strikeobj NAPOWR 96 20 1 all
+963 seat #1
+963 strikeobj NAPOWR 88 102 1 all
+963 seat player
+964 waitgone NAPOWR 96 20 1 450
+965 killhouse #2 3
+965 killhouse #3 3
+965 seat player
+965 strikeobj NAPOWR 96 17 1 all
+965 seat #1
+965 strikeobj NACNST 92 104 1 all
+965 seat player
+966 waitgone NAPOWR 96 17 1 450
+967 killhouse #2 3
+967 killhouse #3 3
+967 seat player
+967 strikeobj NAPOWR 101 17 1 all
+967 seat #1
+967 strikeobj NALASR 96 102 1 all
+967 seat player
+968 waitgone NAPOWR 101 17 1 450
+969 killhouse #2 3
+969 killhouse #3 3
+969 seat player
+969 strikeobj NAPOWR 101 14 1 all
+969 seat #1
+969 strikeobj NAFLAK 97 99 1 all
+969 seat player
+970 waitgone NAPOWR 101 14 1 450
+971 killhouse #2 3
+971 killhouse #3 3
+971 seat player
+971 strikeobj NAPOWR 105 16 1 all
+971 seat #1
+971 strikeobj NALASR 105 93 1 all
+971 seat player
+972 waitgone NAPOWR 105 16 1 450
+973 killhouse #2 3
+973 killhouse #3 3
+973 seat player
+973 strikeobj NAPOWR 102 20 1 all
+973 seat #1
+973 strikeobj NABNKR 103 95 1 all
+973 seat player
+974 waitgone NAPOWR 102 20 1 450
+975 killhouse #2 3
+975 killhouse #3 3
+975 seat player
+975 strikeobj NAPOWR 102 23 1 all
+975 seat #1
+975 strikeobj NALASR 102 93 1 all
+975 seat player
+976 waitgone NAPOWR 102 23 1 450
+977 killhouse #2 3
+977 killhouse #3 3
+977 seat player
+977 strikeobj NACNST 108 23 1 all
+977 seat #1
+977 strikeobj NAYARD 102 87 1 all
+977 seat player
+978 waitgone NACNST 108 23 1 450
+979 killhouse #2 3
+979 killhouse #3 3
+979 seat player
+979 strikeobj NAFLAK 111 21 1 all
+979 seat #1
+979 strikeobj NALASR 101 40 1 all
+979 seat player
+980 waitgone NAFLAK 111 21 1 450
+981 killhouse #2 3
+981 killhouse #3 3
+981 seat player
+981 strikeobj TESLA 123 35 1 all
+981 seat #1
+981 strikeobj NALASR 108 47 1 all
+981 seat player
+982 waitgone TESLA 123 35 1 450
+983 killhouse #2 3
+983 killhouse #3 3
+983 seat player
+983 strikeobj NALASR 123 39 1 all
+983 seat #1
+983 strikeobj NALASR 132 47 1 all
+983 seat player
+984 waitgone NALASR 123 39 1 450
+985 killhouse #2 3
+985 killhouse #3 3
+985 seat player
+985 strikeobj TESLA 123 44 1 all
+985 seat #1
+985 strikeobj NALASR 129 47 1 all
+985 seat player
+986 waitgone TESLA 123 44 1 450
+987 killhouse #2 3
+987 killhouse #3 3
+987 seat player
+987 strikeobj NALASR 129 47 1 all
+987 seat #1
+987 strikeobj TESLA 123 44 1 all
+987 seat player
+988 waitgone NALASR 129 47 1 450
+989 killhouse #2 3
+989 killhouse #3 3
+989 seat player
+989 strikeobj NALASR 132 47 1 all
+989 seat #1
+989 strikeobj NALASR 123 39 1 all
+989 seat player
+990 waitgone NALASR 132 47 1 450
+991 killhouse #2 3
+991 killhouse #3 3
+991 seat player
+991 strikeobj NALASR 108 47 1 all
+991 seat #1
+991 strikeobj TESLA 123 35 1 all
+991 seat player
+992 waitgone NALASR 108 47 1 450
+993 killhouse #2 3
+993 killhouse #3 3
+993 seat player
+993 strikeobj NALASR 101 40 1 all
+993 seat #1
+993 strikeobj NAFLAK 111 21 1 all
+993 seat player
+994 waitgone NALASR 101 40 1 450
+995 killhouse #2 3
+995 killhouse #3 3
+995 seat player
+995 strikeobj NAYARD 102 87 1 all
+995 seat #1
+995 strikeobj NACNST 108 23 1 all
+995 seat player
+996 waitgone NAYARD 102 87 1 450
+997 killhouse #2 3
+997 killhouse #3 3
+997 seat player
+997 strikeobj NALASR 102 93 1 all
+997 seat #1
+997 strikeobj NAPOWR 102 23 1 all
+997 seat player
+998 waitgone NALASR 102 93 1 450
+999 killhouse #2 3
+999 killhouse #3 3
+999 seat player
+999 strikeobj NABNKR 103 95 1 all
+999 seat #1
+999 strikeobj NAPOWR 102 20 1 all
+999 seat player
+1000 waitgone NABNKR 103 95 1 450
+1001 killhouse #2 3
+1001 killhouse #3 3
+1001 seat player
+1001 strikeobj NALASR 105 93 1 all
+1001 seat #1
+1001 strikeobj NAPOWR 105 16 1 all
+1001 seat player
+1002 waitgone NALASR 105 93 1 450
+1003 killhouse #2 3
+1003 killhouse #3 3
+1003 seat player
+1003 strikeobj NAFLAK 97 99 1 all
+1003 seat #1
+1003 strikeobj NAPOWR 101 14 1 all
+1003 seat player
+1004 waitgone NAFLAK 97 99 1 450
+1005 killhouse #2 3
+1005 killhouse #3 3
+1005 seat player
+1005 strikeobj NALASR 96 102 1 all
+1005 seat #1
+1005 strikeobj NAPOWR 101 17 1 all
+1005 seat player
+1006 waitgone NALASR 96 102 1 450
+1007 killhouse #2 3
+1007 killhouse #3 3
+1007 seat player
+1007 strikeobj NACNST 92 104 1 all
+1007 seat #1
+1007 strikeobj NAPOWR 96 17 1 all
+1007 seat player
+1008 waitgone NACNST 92 104 1 450
+1009 killhouse #2 3
+1009 killhouse #3 3
+1009 seat player
+1009 strikeobj NAPOWR 88 102 1 all
+1009 seat #1
+1009 strikeobj NAPOWR 96 20 1 all
+1009 seat player
+1010 waitgone NAPOWR 88 102 1 450
+1011 killhouse #2 3
+1011 killhouse #3 3
+1011 seat player
+1011 strikeobj TESLA 87 105 1 all
+1011 seat #1
+1011 strikeobj NAPOWR 96 25 1 all
+1011 seat player
+1012 waitgone TESLA 87 105 1 450
+1013 killhouse #2 3
+1013 killhouse #3 3
+1013 seat player
+1013 strikeobj NAPOWR 88 107 1 all
+1013 seat #1
+1013 strikeobj TESLA 91 28 1 all
+1013 seat player
+1014 waitgone NAPOWR 88 107 1 450
+1015 killhouse #2 3
+1015 killhouse #3 3
+1015 seat player
+1015 strikeobj NAPOWR 84 107 1 all
+1015 seat #1
+1015 strikeobj NAREFN 95 29 1 all
+1015 seat player
+1016 waitgone NAPOWR 84 107 1 450
+1017 killhouse #2 3
+1017 killhouse #3 3
+1017 seat player
+1017 strikeobj NAHOSP 81 107 1 all
+1017 seat #1
+1017 strikeobj NALASR 93 32 1 all
+1017 seat player
+1018 waitgone NAHOSP 81 107 1 450
+1019 killhouse #2 3
+1019 killhouse #3 3
+1019 seat player
+1019 strikeobj TESLA 79 105 1 all
+1019 seat #1
+1019 strikeobj NAPRIS 96 35 1 all
+1019 seat player
+1020 waitgone TESLA 79 105 1 450
+1021 killhouse #2 3
+1021 killhouse #3 3
+1021 seat player
+1021 strikeobj NAFLAK 79 109 1 all
+1021 seat #1
+1021 strikeobj NAFLAK 102 33 1 all
+1021 seat player
+1022 waitgone NAFLAK 79 109 1 450
+1023 killhouse #2 3
+1023 killhouse #3 3
+1023 seat player
+1023 strikeobj NAREFN 72 113 1 all
+1023 seat #1
+1023 strikeobj NAHAND 106 33 1 all
+1023 seat player
+1024 waitgone NAREFN 72 113 1 450
+1025 killhouse #2 3
+1025 killhouse #3 3
+1025 seat player
+1025 strikeobj TESLA 66 111 1 all
+1025 seat #1
+1025 strikeobj NARADR 108 29 1 all
+1025 seat player
+1026 waitgone TESLA 66 111 1 450
+1027 killhouse #2 3
+1027 killhouse #3 3
+1027 seat player
+1027 strikeobj NAPOWR 81 119 1 all
+1027 seat #1
+1027 strikeobj NAFLAK 114 34 1 all
+1027 seat player
+1028 waitgone NAPOWR 81 119 1 450
+1029 killhouse #2 3
+1029 killhouse #3 3
+1029 seat player
+1029 strikeobj NAPOWR 85 119 1 all
+1029 seat #1
+1029 strikeobj NAPOWR 112 31 1 all
+1029 seat player
+1030 waitgone NAPOWR 85 119 1 450
+1031 killhouse #2 3
+1031 killhouse #3 3
+1031 seat player
+1031 strikeobj NAFLAK 89 120 1 all
+1031 seat #1
+1031 strikeobj NAPOWR 110 33 1 all
+1031 seat player
+1032 waitgone NAFLAK 89 120 1 450
+1033 killhouse #2 3
+1033 killhouse #3 3
+1033 seat player
+1033 strikeobj NALASR 91 119 1 all
+1033 seat #1
+1033 strikeobj NAWEAP 110 40 1 all
+1033 seat player
+1034 waitgone NALASR 91 119 1 450
+1035 killhouse #2 3
+1035 killhouse #3 3
+1035 seat player
+1035 strikeobj NALASR 94 119 1 all
+1035 seat #1
+1035 strikeobj TESLA 114 44 1 all
+1035 seat player
+1036 waitgone NALASR 94 119 1 450
+1037 killhouse #2 3
+1037 killhouse #3 3
+1037 seat player
+1037 strikeobj NAFLAK 96 120 1 all
+1037 seat #1
+1037 strikeobj CAAIRP 115 52 1 all
+1037 seat player
+1038 waitgone NAFLAK 96 120 1 450
+1039 killhouse #2 3
+1039 killhouse #3 3
+1039 seat player
+1039 strikeobj CAAIRP 94 125 1 all
+1039 seat #1
+1039 strikeobj NAFLAK 111 67 1 all
+1039 seat player
+1040 waitgone CAAIRP 94 125 1 450
+1041 killhouse #2 3
+1041 killhouse #3 3
+1041 seat player
+1041 strikeobj NALASR 89 126 1 all
+1041 seat #1
+1041 strikeobj NAFLAK 115 75 1 all
+1041 seat player
+1042 waitgone NALASR 89 126 1 450
+1043 killhouse #2 3
+1043 killhouse #3 3
+1043 seat player
+1043 strikeobj NALASR 89 123 1 all
+1043 seat #1
+1043 strikeobj NAPOWR 114 72 1 all
+1043 seat player
+1044 waitgone NALASR 89 123 1 450
+1045 killhouse #2 3
+1045 killhouse #3 3
+1045 seat player
+1045 strikeobj NABNKR 81 128 1 all
+1045 seat #1
+1045 strikeobj NAPOWR 114 69 1 all
+1045 seat player
+1046 waitgone NABNKR 81 128 1 450
+1047 killhouse #2 3
+1047 killhouse #3 3
+1047 seat player
+1047 strikeobj NAYARD 74 127 1 all
+1047 seat #1
+1047 strikeobj NAPOWR 118 69 1 all
+1047 seat player
+1048 waitgone NAYARD 74 127 1 450
+1049 killhouse #2 3
+1049 killhouse #3 3
+1049 seat player
+1049 strikeobj NAPOWR 84 102 1 all
+1049 seat #1
+1049 strikeobj NAPOWR 118 72 1 all
+1049 seat player
+1050 waitgone NAPOWR 84 102 1 450
+1051 killhouse #2 3
+1051 killhouse #3 3
+1051 seat player
+1051 strikeobj NAHAND 85 99 1 all
+1051 seat #1
+1051 strikeobj NAFLAK 119 75 1 all
+1051 seat player
+1052 waitgone NAHAND 85 99 1 450
+1053 killhouse #2 3
+1053 killhouse #3 3
+1053 seat player
+1053 strikeobj TESLA 79 97 1 all
+1053 seat #1
+1053 strikeobj TESLA 128 82 1 all
+1053 seat player
+1054 waitgone TESLA 79 97 1 450
+1055 killhouse #2 3
+1055 killhouse #3 3
+1055 seat player
+1055 strikeobj NAPOWR 88 93 1 all
+1055 seat #1
+1055 strikeobj TESLA 132 78 1 all
+1055 seat player
+1056 waitgone NAPOWR 88 93 1 450
+1057 killhouse #2 3
+1057 killhouse #3 3
+1057 seat player
+1057 strikeobj NAPOWR 92 93 1 all
+1057 seat #1
+1057 strikeobj NAFLAK 133 72 1 all
+1057 seat player
+1058 waitgone NAPOWR 92 93 1 450
+1059 killhouse #2 3
+1059 killhouse #3 3
+1059 seat player
+1059 strikeobj NAPOWR 93 98 1 all
+1059 seat #1
+1059 strikeobj NALASR 136 72 1 all
+1059 seat player
+1060 waitgone NAPOWR 93 98 1 450
+1061 killhouse #2 3
+1061 killhouse #3 3
+1061 seat player
+1061 strikeobj NAFLAK 104 106 1 all
+1061 seat #1
+1061 strikeobj NAFLAK 139 72 1 all
+1061 seat player
+1062 waitgone NAFLAK 104 106 1 450
+1063 killhouse #2 3
+1063 killhouse #3 3
+1063 seat player
+1063 strikeobj NALASR 69 91 1 all
+1063 seat #1
+1063 strikeobj NALASR 152 72 1 all
+1063 seat player
+1064 waitgone NALASR 69 91 1 450
+1065 killhouse #2 3
+1065 killhouse #3 3
+1065 seat player
+1065 strikeobj NAPOWR 65 92 1 all
+1065 seat #1
+1065 strikeobj NAFLAK 150 64 1 all
+1065 seat player
+1066 waitgone NAPOWR 65 92 1 450
+1067 killhouse #2 3
+1067 killhouse #3 3
+1067 seat player
+1067 strikeobj NALASR 63 91 1 all
+1067 seat #1
+1067 strikeobj TESLA 147 69 1 all
+1067 seat player
+1068 waitgone NALASR 63 91 1 450
+1069 killhouse #2 3
+1069 killhouse #3 3
+1069 seat player
+1069 strikeobj NAPOWR 65 89 1 all
+1069 seat #1
+1069 strikeobj TESLA 144 72 1 all
+1069 seat player
+1070 waitgone NAPOWR 65 89 1 450
+1071 killhouse #2 3
+1071 killhouse #3 3
+1071 seat player
+1071 strikeobj NAYARD 21 95 1 all
+1071 seat #1
+1071 strikeobj NALASR 144 80 1 all
+1071 seat player
+1072 waitgone NAYARD 21 95 1 450
+1073 seat player
+1074 killhouse #2 3
+1074 killhouse #3 3
+1074 seat player
+1074 strikeobj NALASR 144 80 1 all
+1074 seat #1
+1074 strikeobj NAYARD 21 95 1 all
+1074 seat player
+1075 waitgone NALASR 144 80 1 450
+1076 killhouse #2 3
+1076 killhouse #3 3
+1076 seat player
+1076 strikeobj TESLA 144 72 1 all
+1076 seat #1
+1076 strikeobj NAPOWR 65 89 1 all
+1076 seat player
+1077 waitgone TESLA 144 72 1 450
+1078 killhouse #2 3
+1078 killhouse #3 3
+1078 seat player
+1078 strikeobj TESLA 147 69 1 all
+1078 seat #1
+1078 strikeobj NALASR 63 91 1 all
+1078 seat player
+1079 waitgone TESLA 147 69 1 450
+1080 killhouse #2 3
+1080 killhouse #3 3
+1080 seat player
+1080 strikeobj NAFLAK 150 64 1 all
+1080 seat #1
+1080 strikeobj NAPOWR 65 92 1 all
+1080 seat player
+1081 waitgone NAFLAK 150 64 1 450
+1082 killhouse #2 3
+1082 killhouse #3 3
+1082 seat player
+1082 strikeobj NALASR 152 72 1 all
+1082 seat #1
+1082 strikeobj NALASR 69 91 1 all
+1082 seat player
+1083 waitgone NALASR 152 72 1 450
+1084 killhouse #2 3
+1084 killhouse #3 3
+1084 seat player
+1084 strikeobj NAFLAK 139 72 1 all
+1084 seat #1
+1084 strikeobj NAFLAK 104 106 1 all
+1084 seat player
+1085 waitgone NAFLAK 139 72 1 450
+1086 killhouse #2 3
+1086 killhouse #3 3
+1086 seat player
+1086 strikeobj NALASR 136 72 1 all
+1086 seat #1
+1086 strikeobj NAPOWR 93 98 1 all
+1086 seat player
+1087 waitgone NALASR 136 72 1 450
+1088 killhouse #2 3
+1088 killhouse #3 3
+1088 seat player
+1088 strikeobj NAFLAK 133 72 1 all
+1088 seat #1
+1088 strikeobj NAPOWR 92 93 1 all
+1088 seat player
+1089 waitgone NAFLAK 133 72 1 450
+1090 killhouse #2 3
+1090 killhouse #3 3
+1090 seat player
+1090 strikeobj TESLA 132 78 1 all
+1090 seat #1
+1090 strikeobj NAPOWR 88 93 1 all
+1090 seat player
+1091 waitgone TESLA 132 78 1 450
+1092 killhouse #2 3
+1092 killhouse #3 3
+1092 seat player
+1092 strikeobj TESLA 128 82 1 all
+1092 seat #1
+1092 strikeobj TESLA 79 97 1 all
+1092 seat player
+1093 waitgone TESLA 128 82 1 450
+1094 killhouse #2 3
+1094 killhouse #3 3
+1094 seat player
+1094 strikeobj NAFLAK 119 75 1 all
+1094 seat #1
+1094 strikeobj NAHAND 85 99 1 all
+1094 seat player
+1095 waitgone NAFLAK 119 75 1 450
+1096 killhouse #2 3
+1096 killhouse #3 3
+1096 seat player
+1096 strikeobj NAPOWR 118 72 1 all
+1096 seat #1
+1096 strikeobj NAPOWR 84 102 1 all
+1096 seat player
+1097 waitgone NAPOWR 118 72 1 450
+1098 killhouse #2 3
+1098 killhouse #3 3
+1098 seat player
+1098 strikeobj NAPOWR 118 69 1 all
+1098 seat #1
+1098 strikeobj NAYARD 74 127 1 all
+1098 seat player
+1099 waitgone NAPOWR 118 69 1 450
+1100 killhouse #2 3
+1100 killhouse #3 3
+1100 seat player
+1100 strikeobj NAPOWR 114 69 1 all
+1100 seat #1
+1100 strikeobj NABNKR 81 128 1 all
+1100 seat player
+1101 waitgone NAPOWR 114 69 1 450
+1102 killhouse #2 3
+1102 killhouse #3 3
+1102 seat player
+1102 strikeobj NAPOWR 114 72 1 all
+1102 seat #1
+1102 strikeobj NALASR 89 123 1 all
+1102 seat player
+1103 waitgone NAPOWR 114 72 1 450
+1104 killhouse #2 3
+1104 killhouse #3 3
+1104 seat player
+1104 strikeobj NAFLAK 115 75 1 all
+1104 seat #1
+1104 strikeobj NALASR 89 126 1 all
+1104 seat player
+1105 waitgone NAFLAK 115 75 1 450
+1106 killhouse #2 3
+1106 killhouse #3 3
+1106 seat player
+1106 strikeobj NAFLAK 111 67 1 all
+1106 seat #1
+1106 strikeobj CAAIRP 94 125 1 all
+1106 seat player
+1107 waitgone NAFLAK 111 67 1 450
+1108 killhouse #2 3
+1108 killhouse #3 3
+1108 seat player
+1108 strikeobj CAAIRP 115 52 1 all
+1108 seat #1
+1108 strikeobj NAFLAK 96 120 1 all
+1108 seat player
+1109 waitgone CAAIRP 115 52 1 450
+1110 killhouse #2 3
+1110 killhouse #3 3
+1110 seat player
+1110 strikeobj TESLA 114 44 1 all
+1110 seat #1
+1110 strikeobj NALASR 94 119 1 all
+1110 seat player
+1111 waitgone TESLA 114 44 1 450
+1112 killhouse #2 3
+1112 killhouse #3 3
+1112 seat player
+1112 strikeobj NAWEAP 110 40 1 all
+1112 seat #1
+1112 strikeobj NALASR 91 119 1 all
+1112 seat player
+1113 waitgone NAWEAP 110 40 1 450
+1114 killhouse #2 3
+1114 killhouse #3 3
+1114 seat player
+1114 strikeobj NAPOWR 110 33 1 all
+1114 seat #1
+1114 strikeobj NAFLAK 89 120 1 all
+1114 seat player
+1115 waitgone NAPOWR 110 33 1 450
+1116 killhouse #2 3
+1116 killhouse #3 3
+1116 seat player
+1116 strikeobj NAPOWR 112 31 1 all
+1116 seat #1
+1116 strikeobj NAPOWR 85 119 1 all
+1116 seat player
+1117 waitgone NAPOWR 112 31 1 450
+1118 killhouse #2 3
+1118 killhouse #3 3
+1118 seat player
+1118 strikeobj NAFLAK 114 34 1 all
+1118 seat #1
+1118 strikeobj NAPOWR 81 119 1 all
+1118 seat player
+1119 waitgone NAFLAK 114 34 1 450
+1120 killhouse #2 3
+1120 killhouse #3 3
+1120 seat player
+1120 strikeobj NARADR 108 29 1 all
+1120 seat #1
+1120 strikeobj TESLA 66 111 1 all
+1120 seat player
+1121 waitgone NARADR 108 29 1 450
+1122 killhouse #2 3
+1122 killhouse #3 3
+1122 seat player
+1122 strikeobj NAHAND 106 33 1 all
+1122 seat #1
+1122 strikeobj NAREFN 72 113 1 all
+1122 seat player
+1123 waitgone NAHAND 106 33 1 450
+1124 killhouse #2 3
+1124 killhouse #3 3
+1124 seat player
+1124 strikeobj NAFLAK 102 33 1 all
+1124 seat #1
+1124 strikeobj NAFLAK 79 109 1 all
+1124 seat player
+1125 waitgone NAFLAK 102 33 1 450
+1126 killhouse #2 3
+1126 killhouse #3 3
+1126 seat player
+1126 strikeobj NAPRIS 96 35 1 all
+1126 seat #1
+1126 strikeobj TESLA 79 105 1 all
+1126 seat player
+1127 waitgone NAPRIS 96 35 1 450
+1128 killhouse #2 3
+1128 killhouse #3 3
+1128 seat player
+1128 strikeobj NALASR 93 32 1 all
+1128 seat #1
+1128 strikeobj NAHOSP 81 107 1 all
+1128 seat player
+1129 waitgone NALASR 93 32 1 450
+1130 killhouse #2 3
+1130 killhouse #3 3
+1130 seat player
+1130 strikeobj NAREFN 95 29 1 all
+1130 seat #1
+1130 strikeobj NAPOWR 84 107 1 all
+1130 seat player
+1131 waitgone NAREFN 95 29 1 450
+1132 killhouse #2 3
+1132 killhouse #3 3
+1132 seat player
+1132 strikeobj TESLA 91 28 1 all
+1132 seat #1
+1132 strikeobj NAPOWR 88 107 1 all
+1132 seat player
+1133 waitgone TESLA 91 28 1 450
+1134 killhouse #2 3
+1134 killhouse #3 3
+1134 seat player
+1134 strikeobj NAPOWR 96 25 1 all
+1134 seat #1
+1134 strikeobj TESLA 87 105 1 all
+1134 seat player
+1135 waitgone NAPOWR 96 25 1 450
+1136 killhouse #2 3
+1136 killhouse #3 3
+1136 seat player
+1136 strikeobj NAPOWR 96 20 1 all
+1136 seat #1
+1136 strikeobj NAPOWR 88 102 1 all
+1136 seat player
+1137 waitgone NAPOWR 96 20 1 450
+1138 killhouse #2 3
+1138 killhouse #3 3
+1138 seat player
+1138 strikeobj NAPOWR 96 17 1 all
+1138 seat #1
+1138 strikeobj NACNST 92 104 1 all
+1138 seat player
+1139 waitgone NAPOWR 96 17 1 450
+1140 killhouse #2 3
+1140 killhouse #3 3
+1140 seat player
+1140 strikeobj NAPOWR 101 17 1 all
+1140 seat #1
+1140 strikeobj NALASR 96 102 1 all
+1140 seat player
+1141 waitgone NAPOWR 101 17 1 450
+1142 killhouse #2 3
+1142 killhouse #3 3
+1142 seat player
+1142 strikeobj NAPOWR 101 14 1 all
+1142 seat #1
+1142 strikeobj NAFLAK 97 99 1 all
+1142 seat player
+1143 waitgone NAPOWR 101 14 1 450
+1144 killhouse #2 3
+1144 killhouse #3 3
+1144 seat player
+1144 strikeobj NAPOWR 105 16 1 all
+1144 seat #1
+1144 strikeobj NALASR 105 93 1 all
+1144 seat player
+1145 waitgone NAPOWR 105 16 1 450
+1146 killhouse #2 3
+1146 killhouse #3 3
+1146 seat player
+1146 strikeobj NAPOWR 102 20 1 all
+1146 seat #1
+1146 strikeobj NABNKR 103 95 1 all
+1146 seat player
+1147 waitgone NAPOWR 102 20 1 450
+1148 killhouse #2 3
+1148 killhouse #3 3
+1148 seat player
+1148 strikeobj NAPOWR 102 23 1 all
+1148 seat #1
+1148 strikeobj NALASR 102 93 1 all
+1148 seat player
+1149 waitgone NAPOWR 102 23 1 450
+1150 killhouse #2 3
+1150 killhouse #3 3
+1150 seat player
+1150 strikeobj NACNST 108 23 1 all
+1150 seat #1
+1150 strikeobj NAYARD 102 87 1 all
+1150 seat player
+1151 waitgone NACNST 108 23 1 450
+1152 killhouse #2 3
+1152 killhouse #3 3
+1152 seat player
+1152 strikeobj NAFLAK 111 21 1 all
+1152 seat #1
+1152 strikeobj NALASR 101 40 1 all
+1152 seat player
+1153 waitgone NAFLAK 111 21 1 450
+1154 killhouse #2 3
+1154 killhouse #3 3
+1154 seat player
+1154 strikeobj TESLA 123 35 1 all
+1154 seat #1
+1154 strikeobj NALASR 108 47 1 all
+1154 seat player
+1155 waitgone TESLA 123 35 1 450
+1156 killhouse #2 3
+1156 killhouse #3 3
+1156 seat player
+1156 strikeobj NALASR 123 39 1 all
+1156 seat #1
+1156 strikeobj NALASR 132 47 1 all
+1156 seat player
+1157 waitgone NALASR 123 39 1 450
+1158 killhouse #2 3
+1158 killhouse #3 3
+1158 seat player
+1158 strikeobj TESLA 123 44 1 all
+1158 seat #1
+1158 strikeobj NALASR 129 47 1 all
+1158 seat player
+1159 waitgone TESLA 123 44 1 450
+1160 killhouse #2 3
+1160 killhouse #3 3
+1160 seat player
+1160 strikeobj NALASR 129 47 1 all
+1160 seat #1
+1160 strikeobj TESLA 123 44 1 all
+1160 seat player
+1161 waitgone NALASR 129 47 1 450
+1162 killhouse #2 3
+1162 killhouse #3 3
+1162 seat player
+1162 strikeobj NALASR 132 47 1 all
+1162 seat #1
+1162 strikeobj NALASR 123 39 1 all
+1162 seat player
+1163 waitgone NALASR 132 47 1 450
+1164 killhouse #2 3
+1164 killhouse #3 3
+1164 seat player
+1164 strikeobj NALASR 108 47 1 all
+1164 seat #1
+1164 strikeobj TESLA 123 35 1 all
+1164 seat player
+1165 waitgone NALASR 108 47 1 450
+1166 killhouse #2 3
+1166 killhouse #3 3
+1166 seat player
+1166 strikeobj NALASR 101 40 1 all
+1166 seat #1
+1166 strikeobj NAFLAK 111 21 1 all
+1166 seat player
+1167 waitgone NALASR 101 40 1 450
+1168 killhouse #2 3
+1168 killhouse #3 3
+1168 seat player
+1168 strikeobj NAYARD 102 87 1 all
+1168 seat #1
+1168 strikeobj NACNST 108 23 1 all
+1168 seat player
+1169 waitgone NAYARD 102 87 1 450
+1170 killhouse #2 3
+1170 killhouse #3 3
+1170 seat player
+1170 strikeobj NALASR 102 93 1 all
+1170 seat #1
+1170 strikeobj NAPOWR 102 23 1 all
+1170 seat player
+1171 waitgone NALASR 102 93 1 450
+1172 killhouse #2 3
+1172 killhouse #3 3
+1172 seat player
+1172 strikeobj NABNKR 103 95 1 all
+1172 seat #1
+1172 strikeobj NAPOWR 102 20 1 all
+1172 seat player
+1173 waitgone NABNKR 103 95 1 450
+1174 killhouse #2 3
+1174 killhouse #3 3
+1174 seat player
+1174 strikeobj NALASR 105 93 1 all
+1174 seat #1
+1174 strikeobj NAPOWR 105 16 1 all
+1174 seat player
+1175 waitgone NALASR 105 93 1 450
+1176 killhouse #2 3
+1176 killhouse #3 3
+1176 seat player
+1176 strikeobj NAFLAK 97 99 1 all
+1176 seat #1
+1176 strikeobj NAPOWR 101 14 1 all
+1176 seat player
+1177 waitgone NAFLAK 97 99 1 450
+1178 killhouse #2 3
+1178 killhouse #3 3
+1178 seat player
+1178 strikeobj NALASR 96 102 1 all
+1178 seat #1
+1178 strikeobj NAPOWR 101 17 1 all
+1178 seat player
+1179 waitgone NALASR 96 102 1 450
+1180 killhouse #2 3
+1180 killhouse #3 3
+1180 seat player
+1180 strikeobj NACNST 92 104 1 all
+1180 seat #1
+1180 strikeobj NAPOWR 96 17 1 all
+1180 seat player
+1181 waitgone NACNST 92 104 1 450
+1182 killhouse #2 3
+1182 killhouse #3 3
+1182 seat player
+1182 strikeobj NAPOWR 88 102 1 all
+1182 seat #1
+1182 strikeobj NAPOWR 96 20 1 all
+1182 seat player
+1183 waitgone NAPOWR 88 102 1 450
+1184 killhouse #2 3
+1184 killhouse #3 3
+1184 seat player
+1184 strikeobj TESLA 87 105 1 all
+1184 seat #1
+1184 strikeobj NAPOWR 96 25 1 all
+1184 seat player
+1185 waitgone TESLA 87 105 1 450
+1186 killhouse #2 3
+1186 killhouse #3 3
+1186 seat player
+1186 strikeobj NAPOWR 88 107 1 all
+1186 seat #1
+1186 strikeobj TESLA 91 28 1 all
+1186 seat player
+1187 waitgone NAPOWR 88 107 1 450
+1188 killhouse #2 3
+1188 killhouse #3 3
+1188 seat player
+1188 strikeobj NAPOWR 84 107 1 all
+1188 seat #1
+1188 strikeobj NAREFN 95 29 1 all
+1188 seat player
+1189 waitgone NAPOWR 84 107 1 450
+1190 killhouse #2 3
+1190 killhouse #3 3
+1190 seat player
+1190 strikeobj NAHOSP 81 107 1 all
+1190 seat #1
+1190 strikeobj NALASR 93 32 1 all
+1190 seat player
+1191 waitgone NAHOSP 81 107 1 450
+1192 killhouse #2 3
+1192 killhouse #3 3
+1192 seat player
+1192 strikeobj TESLA 79 105 1 all
+1192 seat #1
+1192 strikeobj NAPRIS 96 35 1 all
+1192 seat player
+1193 waitgone TESLA 79 105 1 450
+1194 killhouse #2 3
+1194 killhouse #3 3
+1194 seat player
+1194 strikeobj NAFLAK 79 109 1 all
+1194 seat #1
+1194 strikeobj NAFLAK 102 33 1 all
+1194 seat player
+1195 waitgone NAFLAK 79 109 1 450
+1196 killhouse #2 3
+1196 killhouse #3 3
+1196 seat player
+1196 strikeobj NAREFN 72 113 1 all
+1196 seat #1
+1196 strikeobj NAHAND 106 33 1 all
+1196 seat player
+1197 waitgone NAREFN 72 113 1 450
+1198 killhouse #2 3
+1198 killhouse #3 3
+1198 seat player
+1198 strikeobj TESLA 66 111 1 all
+1198 seat #1
+1198 strikeobj NARADR 108 29 1 all
+1198 seat player
+1199 waitgone TESLA 66 111 1 450
+1200 killhouse #2 3
+1200 killhouse #3 3
+1200 seat player
+1200 strikeobj NAPOWR 81 119 1 all
+1200 seat #1
+1200 strikeobj NAFLAK 114 34 1 all
+1200 seat player
+1201 waitgone NAPOWR 81 119 1 450
+1202 killhouse #2 3
+1202 killhouse #3 3
+1202 seat player
+1202 strikeobj NAPOWR 85 119 1 all
+1202 seat #1
+1202 strikeobj NAPOWR 112 31 1 all
+1202 seat player
+1203 waitgone NAPOWR 85 119 1 450
+1204 killhouse #2 3
+1204 killhouse #3 3
+1204 seat player
+1204 strikeobj NAFLAK 89 120 1 all
+1204 seat #1
+1204 strikeobj NAPOWR 110 33 1 all
+1204 seat player
+1205 waitgone NAFLAK 89 120 1 450
+1206 killhouse #2 3
+1206 killhouse #3 3
+1206 seat player
+1206 strikeobj NALASR 91 119 1 all
+1206 seat #1
+1206 strikeobj NAWEAP 110 40 1 all
+1206 seat player
+1207 waitgone NALASR 91 119 1 450
+1208 killhouse #2 3
+1208 killhouse #3 3
+1208 seat player
+1208 strikeobj NALASR 94 119 1 all
+1208 seat #1
+1208 strikeobj TESLA 114 44 1 all
+1208 seat player
+1209 waitgone NALASR 94 119 1 450
+1210 killhouse #2 3
+1210 killhouse #3 3
+1210 seat player
+1210 strikeobj NAFLAK 96 120 1 all
+1210 seat #1
+1210 strikeobj CAAIRP 115 52 1 all
+1210 seat player
+1211 waitgone NAFLAK 96 120 1 450
+1212 killhouse #2 3
+1212 killhouse #3 3
+1212 seat player
+1212 strikeobj CAAIRP 94 125 1 all
+1212 seat #1
+1212 strikeobj NAFLAK 111 67 1 all
+1212 seat player
+1213 waitgone CAAIRP 94 125 1 450
+1214 killhouse #2 3
+1214 killhouse #3 3
+1214 seat player
+1214 strikeobj NALASR 89 126 1 all
+1214 seat #1
+1214 strikeobj NAFLAK 115 75 1 all
+1214 seat player
+1215 waitgone NALASR 89 126 1 450
+1216 killhouse #2 3
+1216 killhouse #3 3
+1216 seat player
+1216 strikeobj NALASR 89 123 1 all
+1216 seat #1
+1216 strikeobj NAPOWR 114 72 1 all
+1216 seat player
+1217 waitgone NALASR 89 123 1 450
+1218 killhouse #2 3
+1218 killhouse #3 3
+1218 seat player
+1218 strikeobj NABNKR 81 128 1 all
+1218 seat #1
+1218 strikeobj NAPOWR 114 69 1 all
+1218 seat player
+1219 waitgone NABNKR 81 128 1 450
+1220 killhouse #2 3
+1220 killhouse #3 3
+1220 seat player
+1220 strikeobj NAYARD 74 127 1 all
+1220 seat #1
+1220 strikeobj NAPOWR 118 69 1 all
+1220 seat player
+1221 waitgone NAYARD 74 127 1 450
+1222 killhouse #2 3
+1222 killhouse #3 3
+1222 seat player
+1222 strikeobj NAPOWR 84 102 1 all
+1222 seat #1
+1222 strikeobj NAPOWR 118 72 1 all
+1222 seat player
+1223 waitgone NAPOWR 84 102 1 450
+1224 killhouse #2 3
+1224 killhouse #3 3
+1224 seat player
+1224 strikeobj NAHAND 85 99 1 all
+1224 seat #1
+1224 strikeobj NAFLAK 119 75 1 all
+1224 seat player
+1225 waitgone NAHAND 85 99 1 450
+1226 killhouse #2 3
+1226 killhouse #3 3
+1226 seat player
+1226 strikeobj TESLA 79 97 1 all
+1226 seat #1
+1226 strikeobj TESLA 128 82 1 all
+1226 seat player
+1227 waitgone TESLA 79 97 1 450
+1228 killhouse #2 3
+1228 killhouse #3 3
+1228 seat player
+1228 strikeobj NAPOWR 88 93 1 all
+1228 seat #1
+1228 strikeobj TESLA 132 78 1 all
+1228 seat player
+1229 waitgone NAPOWR 88 93 1 450
+1230 killhouse #2 3
+1230 killhouse #3 3
+1230 seat player
+1230 strikeobj NAPOWR 92 93 1 all
+1230 seat #1
+1230 strikeobj NAFLAK 133 72 1 all
+1230 seat player
+1231 waitgone NAPOWR 92 93 1 450
+1232 killhouse #2 3
+1232 killhouse #3 3
+1232 seat player
+1232 strikeobj NAPOWR 93 98 1 all
+1232 seat #1
+1232 strikeobj NALASR 136 72 1 all
+1232 seat player
+1233 waitgone NAPOWR 93 98 1 450
+1234 killhouse #2 3
+1234 killhouse #3 3
+1234 seat player
+1234 strikeobj NAFLAK 104 106 1 all
+1234 seat #1
+1234 strikeobj NAFLAK 139 72 1 all
+1234 seat player
+1235 waitgone NAFLAK 104 106 1 450
+1236 killhouse #2 3
+1236 killhouse #3 3
+1236 seat player
+1236 strikeobj NALASR 69 91 1 all
+1236 seat #1
+1236 strikeobj NALASR 152 72 1 all
+1236 seat player
+1237 waitgone NALASR 69 91 1 450
+1238 killhouse #2 3
+1238 killhouse #3 3
+1238 seat player
+1238 strikeobj NAPOWR 65 92 1 all
+1238 seat #1
+1238 strikeobj NAFLAK 150 64 1 all
+1238 seat player
+1239 waitgone NAPOWR 65 92 1 450
+1240 killhouse #2 3
+1240 killhouse #3 3
+1240 seat player
+1240 strikeobj NALASR 63 91 1 all
+1240 seat #1
+1240 strikeobj TESLA 147 69 1 all
+1240 seat player
+1241 waitgone NALASR 63 91 1 450
+1242 killhouse #2 3
+1242 killhouse #3 3
+1242 seat player
+1242 strikeobj NAPOWR 65 89 1 all
+1242 seat #1
+1242 strikeobj TESLA 144 72 1 all
+1242 seat player
+1243 waitgone NAPOWR 65 89 1 450
+1244 killhouse #2 3
+1244 killhouse #3 3
+1244 seat player
+1244 strikeobj NAYARD 21 95 1 all
+1244 seat #1
+1244 strikeobj NALASR 144 80 1 all
+1244 seat player
+1245 waitgone NAYARD 21 95 1 450
+1246 seat player
+1247 killhouse #2 3
+1247 killhouse #3 3
+1247 seat player
+1247 strikeobj NALASR 144 80 1 all
+1247 seat #1
+1247 strikeobj NAYARD 21 95 1 all
+1247 seat player
+1248 waitgone NALASR 144 80 1 450
+1249 killhouse #2 3
+1249 killhouse #3 3
+1249 seat player
+1249 strikeobj TESLA 144 72 1 all
+1249 seat #1
+1249 strikeobj NAPOWR 65 89 1 all
+1249 seat player
+1250 waitgone TESLA 144 72 1 450
+1251 killhouse #2 3
+1251 killhouse #3 3
+1251 seat player
+1251 strikeobj TESLA 147 69 1 all
+1251 seat #1
+1251 strikeobj NALASR 63 91 1 all
+1251 seat player
+1252 waitgone TESLA 147 69 1 450
+1253 killhouse #2 3
+1253 killhouse #3 3
+1253 seat player
+1253 strikeobj NAFLAK 150 64 1 all
+1253 seat #1
+1253 strikeobj NAPOWR 65 92 1 all
+1253 seat player
+1254 waitgone NAFLAK 150 64 1 450
+1255 killhouse #2 3
+1255 killhouse #3 3
+1255 seat player
+1255 strikeobj NALASR 152 72 1 all
+1255 seat #1
+1255 strikeobj NALASR 69 91 1 all
+1255 seat player
+1256 waitgone NALASR 152 72 1 450
+1257 killhouse #2 3
+1257 killhouse #3 3
+1257 seat player
+1257 strikeobj NAFLAK 139 72 1 all
+1257 seat #1
+1257 strikeobj NAFLAK 104 106 1 all
+1257 seat player
+1258 waitgone NAFLAK 139 72 1 450
+1259 killhouse #2 3
+1259 killhouse #3 3
+1259 seat player
+1259 strikeobj NALASR 136 72 1 all
+1259 seat #1
+1259 strikeobj NAPOWR 93 98 1 all
+1259 seat player
+1260 waitgone NALASR 136 72 1 450
+1261 killhouse #2 3
+1261 killhouse #3 3
+1261 seat player
+1261 strikeobj NAFLAK 133 72 1 all
+1261 seat #1
+1261 strikeobj NAPOWR 92 93 1 all
+1261 seat player
+1262 waitgone NAFLAK 133 72 1 450
+1263 killhouse #2 3
+1263 killhouse #3 3
+1263 seat player
+1263 strikeobj TESLA 132 78 1 all
+1263 seat #1
+1263 strikeobj NAPOWR 88 93 1 all
+1263 seat player
+1264 waitgone TESLA 132 78 1 450
+1265 killhouse #2 3
+1265 killhouse #3 3
+1265 seat player
+1265 strikeobj TESLA 128 82 1 all
+1265 seat #1
+1265 strikeobj TESLA 79 97 1 all
+1265 seat player
+1266 waitgone TESLA 128 82 1 450
+1267 killhouse #2 3
+1267 killhouse #3 3
+1267 seat player
+1267 strikeobj NAFLAK 119 75 1 all
+1267 seat #1
+1267 strikeobj NAHAND 85 99 1 all
+1267 seat player
+1268 waitgone NAFLAK 119 75 1 450
+1269 killhouse #2 3
+1269 killhouse #3 3
+1269 seat player
+1269 strikeobj NAPOWR 118 72 1 all
+1269 seat #1
+1269 strikeobj NAPOWR 84 102 1 all
+1269 seat player
+1270 waitgone NAPOWR 118 72 1 450
+1271 killhouse #2 3
+1271 killhouse #3 3
+1271 seat player
+1271 strikeobj NAPOWR 118 69 1 all
+1271 seat #1
+1271 strikeobj NAYARD 74 127 1 all
+1271 seat player
+1272 waitgone NAPOWR 118 69 1 450
+1273 killhouse #2 3
+1273 killhouse #3 3
+1273 seat player
+1273 strikeobj NAPOWR 114 69 1 all
+1273 seat #1
+1273 strikeobj NABNKR 81 128 1 all
+1273 seat player
+1274 waitgone NAPOWR 114 69 1 450
+1275 killhouse #2 3
+1275 killhouse #3 3
+1275 seat player
+1275 strikeobj NAPOWR 114 72 1 all
+1275 seat #1
+1275 strikeobj NALASR 89 123 1 all
+1275 seat player
+1276 waitgone NAPOWR 114 72 1 450
+1277 killhouse #2 3
+1277 killhouse #3 3
+1277 seat player
+1277 strikeobj NAFLAK 115 75 1 all
+1277 seat #1
+1277 strikeobj NALASR 89 126 1 all
+1277 seat player
+1278 waitgone NAFLAK 115 75 1 450
+1279 killhouse #2 3
+1279 killhouse #3 3
+1279 seat player
+1279 strikeobj NAFLAK 111 67 1 all
+1279 seat #1
+1279 strikeobj CAAIRP 94 125 1 all
+1279 seat player
+1280 waitgone NAFLAK 111 67 1 450
+1281 killhouse #2 3
+1281 killhouse #3 3
+1281 seat player
+1281 strikeobj CAAIRP 115 52 1 all
+1281 seat #1
+1281 strikeobj NAFLAK 96 120 1 all
+1281 seat player
+1282 waitgone CAAIRP 115 52 1 450
+1283 killhouse #2 3
+1283 killhouse #3 3
+1283 seat player
+1283 strikeobj TESLA 114 44 1 all
+1283 seat #1
+1283 strikeobj NALASR 94 119 1 all
+1283 seat player
+1284 waitgone TESLA 114 44 1 450
+1285 killhouse #2 3
+1285 killhouse #3 3
+1285 seat player
+1285 strikeobj NAWEAP 110 40 1 all
+1285 seat #1
+1285 strikeobj NALASR 91 119 1 all
+1285 seat player
+1286 waitgone NAWEAP 110 40 1 450
+1287 killhouse #2 3
+1287 killhouse #3 3
+1287 seat player
+1287 strikeobj NAPOWR 110 33 1 all
+1287 seat #1
+1287 strikeobj NAFLAK 89 120 1 all
+1287 seat player
+1288 waitgone NAPOWR 110 33 1 450
+1289 killhouse #2 3
+1289 killhouse #3 3
+1289 seat player
+1289 strikeobj NAPOWR 112 31 1 all
+1289 seat #1
+1289 strikeobj NAPOWR 85 119 1 all
+1289 seat player
+1290 waitgone NAPOWR 112 31 1 450
+1291 killhouse #2 3
+1291 killhouse #3 3
+1291 seat player
+1291 strikeobj NAFLAK 114 34 1 all
+1291 seat #1
+1291 strikeobj NAPOWR 81 119 1 all
+1291 seat player
+1292 waitgone NAFLAK 114 34 1 450
+1293 killhouse #2 3
+1293 killhouse #3 3
+1293 seat player
+1293 strikeobj NARADR 108 29 1 all
+1293 seat #1
+1293 strikeobj TESLA 66 111 1 all
+1293 seat player
+1294 waitgone NARADR 108 29 1 450
+1295 killhouse #2 3
+1295 killhouse #3 3
+1295 seat player
+1295 strikeobj NAHAND 106 33 1 all
+1295 seat #1
+1295 strikeobj NAREFN 72 113 1 all
+1295 seat player
+1296 waitgone NAHAND 106 33 1 450
+1297 killhouse #2 3
+1297 killhouse #3 3
+1297 seat player
+1297 strikeobj NAFLAK 102 33 1 all
+1297 seat #1
+1297 strikeobj NAFLAK 79 109 1 all
+1297 seat player
+1298 waitgone NAFLAK 102 33 1 450
+1299 killhouse #2 3
+1299 killhouse #3 3
+1299 seat player
+1299 strikeobj NAPRIS 96 35 1 all
+1299 seat #1
+1299 strikeobj TESLA 79 105 1 all
+1299 seat player
+1300 waitgone NAPRIS 96 35 1 450
+1301 killhouse #2 3
+1301 killhouse #3 3
+1301 seat player
+1301 strikeobj NALASR 93 32 1 all
+1301 seat #1
+1301 strikeobj NAHOSP 81 107 1 all
+1301 seat player
+1302 waitgone NALASR 93 32 1 450
+1303 killhouse #2 3
+1303 killhouse #3 3
+1303 seat player
+1303 strikeobj NAREFN 95 29 1 all
+1303 seat #1
+1303 strikeobj NAPOWR 84 107 1 all
+1303 seat player
+1304 waitgone NAREFN 95 29 1 450
+1305 killhouse #2 3
+1305 killhouse #3 3
+1305 seat player
+1305 strikeobj TESLA 91 28 1 all
+1305 seat #1
+1305 strikeobj NAPOWR 88 107 1 all
+1305 seat player
+1306 waitgone TESLA 91 28 1 450
+1307 killhouse #2 3
+1307 killhouse #3 3
+1307 seat player
+1307 strikeobj NAPOWR 96 25 1 all
+1307 seat #1
+1307 strikeobj TESLA 87 105 1 all
+1307 seat player
+1308 waitgone NAPOWR 96 25 1 450
+1309 killhouse #2 3
+1309 killhouse #3 3
+1309 seat player
+1309 strikeobj NAPOWR 96 20 1 all
+1309 seat #1
+1309 strikeobj NAPOWR 88 102 1 all
+1309 seat player
+1310 waitgone NAPOWR 96 20 1 450
+1311 killhouse #2 3
+1311 killhouse #3 3
+1311 seat player
+1311 strikeobj NAPOWR 96 17 1 all
+1311 seat #1
+1311 strikeobj NACNST 92 104 1 all
+1311 seat player
+1312 waitgone NAPOWR 96 17 1 450
+1313 killhouse #2 3
+1313 killhouse #3 3
+1313 seat player
+1313 strikeobj NAPOWR 101 17 1 all
+1313 seat #1
+1313 strikeobj NALASR 96 102 1 all
+1313 seat player
+1314 waitgone NAPOWR 101 17 1 450
+1315 killhouse #2 3
+1315 killhouse #3 3
+1315 seat player
+1315 strikeobj NAPOWR 101 14 1 all
+1315 seat #1
+1315 strikeobj NAFLAK 97 99 1 all
+1315 seat player
+1316 waitgone NAPOWR 101 14 1 450
+1317 killhouse #2 3
+1317 killhouse #3 3
+1317 seat player
+1317 strikeobj NAPOWR 105 16 1 all
+1317 seat #1
+1317 strikeobj NALASR 105 93 1 all
+1317 seat player
+1318 waitgone NAPOWR 105 16 1 450
+1319 killhouse #2 3
+1319 killhouse #3 3
+1319 seat player
+1319 strikeobj NAPOWR 102 20 1 all
+1319 seat #1
+1319 strikeobj NABNKR 103 95 1 all
+1319 seat player
+1320 waitgone NAPOWR 102 20 1 450
+1321 killhouse #2 3
+1321 killhouse #3 3
+1321 seat player
+1321 strikeobj NAPOWR 102 23 1 all
+1321 seat #1
+1321 strikeobj NALASR 102 93 1 all
+1321 seat player
+1322 waitgone NAPOWR 102 23 1 450
+1323 killhouse #2 3
+1323 killhouse #3 3
+1323 seat player
+1323 strikeobj NACNST 108 23 1 all
+1323 seat #1
+1323 strikeobj NAYARD 102 87 1 all
+1323 seat player
+1324 waitgone NACNST 108 23 1 450
+1325 killhouse #2 3
+1325 killhouse #3 3
+1325 seat player
+1325 strikeobj NAFLAK 111 21 1 all
+1325 seat #1
+1325 strikeobj NALASR 101 40 1 all
+1325 seat player
+1326 waitgone NAFLAK 111 21 1 450
+1327 killhouse #2 3
+1327 killhouse #3 3
+1327 seat player
+1327 strikeobj TESLA 123 35 1 all
+1327 seat #1
+1327 strikeobj NALASR 108 47 1 all
+1327 seat player
+1328 waitgone TESLA 123 35 1 450
+1329 killhouse #2 3
+1329 killhouse #3 3
+1329 seat player
+1329 strikeobj NALASR 123 39 1 all
+1329 seat #1
+1329 strikeobj NALASR 132 47 1 all
+1329 seat player
+1330 waitgone NALASR 123 39 1 450
+1331 killhouse #2 3
+1331 killhouse #3 3
+1331 seat player
+1331 strikeobj TESLA 123 44 1 all
+1331 seat #1
+1331 strikeobj NALASR 129 47 1 all
+1331 seat player
+1332 waitgone TESLA 123 44 1 450
+1333 killhouse #2 3
+1333 killhouse #3 3
+1333 seat player
+1333 strikeobj NALASR 129 47 1 all
+1333 seat #1
+1333 strikeobj TESLA 123 44 1 all
+1333 seat player
+1334 waitgone NALASR 129 47 1 450
+1335 killhouse #2 3
+1335 killhouse #3 3
+1335 seat player
+1335 strikeobj NALASR 132 47 1 all
+1335 seat #1
+1335 strikeobj NALASR 123 39 1 all
+1335 seat player
+1336 waitgone NALASR 132 47 1 450
+1337 killhouse #2 3
+1337 killhouse #3 3
+1337 seat player
+1337 strikeobj NALASR 108 47 1 all
+1337 seat #1
+1337 strikeobj TESLA 123 35 1 all
+1337 seat player
+1338 waitgone NALASR 108 47 1 450
+1339 killhouse #2 3
+1339 killhouse #3 3
+1339 seat player
+1339 strikeobj NALASR 101 40 1 all
+1339 seat #1
+1339 strikeobj NAFLAK 111 21 1 all
+1339 seat player
+1340 waitgone NALASR 101 40 1 450
+1341 killhouse #2 3
+1341 killhouse #3 3
+1341 seat player
+1341 strikeobj NAYARD 102 87 1 all
+1341 seat #1
+1341 strikeobj NACNST 108 23 1 all
+1341 seat player
+1342 waitgone NAYARD 102 87 1 450
+1343 killhouse #2 3
+1343 killhouse #3 3
+1343 seat player
+1343 strikeobj NALASR 102 93 1 all
+1343 seat #1
+1343 strikeobj NAPOWR 102 23 1 all
+1343 seat player
+1344 waitgone NALASR 102 93 1 450
+1345 killhouse #2 3
+1345 killhouse #3 3
+1345 seat player
+1345 strikeobj NABNKR 103 95 1 all
+1345 seat #1
+1345 strikeobj NAPOWR 102 20 1 all
+1345 seat player
+1346 waitgone NABNKR 103 95 1 450
+1347 killhouse #2 3
+1347 killhouse #3 3
+1347 seat player
+1347 strikeobj NALASR 105 93 1 all
+1347 seat #1
+1347 strikeobj NAPOWR 105 16 1 all
+1347 seat player
+1348 waitgone NALASR 105 93 1 450
+1349 killhouse #2 3
+1349 killhouse #3 3
+1349 seat player
+1349 strikeobj NAFLAK 97 99 1 all
+1349 seat #1
+1349 strikeobj NAPOWR 101 14 1 all
+1349 seat player
+1350 waitgone NAFLAK 97 99 1 450
+1351 killhouse #2 3
+1351 killhouse #3 3
+1351 seat player
+1351 strikeobj NALASR 96 102 1 all
+1351 seat #1
+1351 strikeobj NAPOWR 101 17 1 all
+1351 seat player
+1352 waitgone NALASR 96 102 1 450
+1353 killhouse #2 3
+1353 killhouse #3 3
+1353 seat player
+1353 strikeobj NACNST 92 104 1 all
+1353 seat #1
+1353 strikeobj NAPOWR 96 17 1 all
+1353 seat player
+1354 waitgone NACNST 92 104 1 450
+1355 killhouse #2 3
+1355 killhouse #3 3
+1355 seat player
+1355 strikeobj NAPOWR 88 102 1 all
+1355 seat #1
+1355 strikeobj NAPOWR 96 20 1 all
+1355 seat player
+1356 waitgone NAPOWR 88 102 1 450
+1357 killhouse #2 3
+1357 killhouse #3 3
+1357 seat player
+1357 strikeobj TESLA 87 105 1 all
+1357 seat #1
+1357 strikeobj NAPOWR 96 25 1 all
+1357 seat player
+1358 waitgone TESLA 87 105 1 450
+1359 killhouse #2 3
+1359 killhouse #3 3
+1359 seat player
+1359 strikeobj NAPOWR 88 107 1 all
+1359 seat #1
+1359 strikeobj TESLA 91 28 1 all
+1359 seat player
+1360 waitgone NAPOWR 88 107 1 450
+1361 killhouse #2 3
+1361 killhouse #3 3
+1361 seat player
+1361 strikeobj NAPOWR 84 107 1 all
+1361 seat #1
+1361 strikeobj NAREFN 95 29 1 all
+1361 seat player
+1362 waitgone NAPOWR 84 107 1 450
+1363 killhouse #2 3
+1363 killhouse #3 3
+1363 seat player
+1363 strikeobj NAHOSP 81 107 1 all
+1363 seat #1
+1363 strikeobj NALASR 93 32 1 all
+1363 seat player
+1364 waitgone NAHOSP 81 107 1 450
+1365 killhouse #2 3
+1365 killhouse #3 3
+1365 seat player
+1365 strikeobj TESLA 79 105 1 all
+1365 seat #1
+1365 strikeobj NAPRIS 96 35 1 all
+1365 seat player
+1366 waitgone TESLA 79 105 1 450
+1367 killhouse #2 3
+1367 killhouse #3 3
+1367 seat player
+1367 strikeobj NAFLAK 79 109 1 all
+1367 seat #1
+1367 strikeobj NAFLAK 102 33 1 all
+1367 seat player
+1368 waitgone NAFLAK 79 109 1 450
+1369 killhouse #2 3
+1369 killhouse #3 3
+1369 seat player
+1369 strikeobj NAREFN 72 113 1 all
+1369 seat #1
+1369 strikeobj NAHAND 106 33 1 all
+1369 seat player
+1370 waitgone NAREFN 72 113 1 450
+1371 killhouse #2 3
+1371 killhouse #3 3
+1371 seat player
+1371 strikeobj TESLA 66 111 1 all
+1371 seat #1
+1371 strikeobj NARADR 108 29 1 all
+1371 seat player
+1372 waitgone TESLA 66 111 1 450
+1373 killhouse #2 3
+1373 killhouse #3 3
+1373 seat player
+1373 strikeobj NAPOWR 81 119 1 all
+1373 seat #1
+1373 strikeobj NAFLAK 114 34 1 all
+1373 seat player
+1374 waitgone NAPOWR 81 119 1 450
+1375 killhouse #2 3
+1375 killhouse #3 3
+1375 seat player
+1375 strikeobj NAPOWR 85 119 1 all
+1375 seat #1
+1375 strikeobj NAPOWR 112 31 1 all
+1375 seat player
+1376 waitgone NAPOWR 85 119 1 450
+1377 killhouse #2 3
+1377 killhouse #3 3
+1377 seat player
+1377 strikeobj NAFLAK 89 120 1 all
+1377 seat #1
+1377 strikeobj NAPOWR 110 33 1 all
+1377 seat player
+1378 waitgone NAFLAK 89 120 1 450
+1379 killhouse #2 3
+1379 killhouse #3 3
+1379 seat player
+1379 strikeobj NALASR 91 119 1 all
+1379 seat #1
+1379 strikeobj NAWEAP 110 40 1 all
+1379 seat player
+1380 waitgone NALASR 91 119 1 450
+1381 killhouse #2 3
+1381 killhouse #3 3
+1381 seat player
+1381 strikeobj NALASR 94 119 1 all
+1381 seat #1
+1381 strikeobj TESLA 114 44 1 all
+1381 seat player
+1382 waitgone NALASR 94 119 1 450
+1383 killhouse #2 3
+1383 killhouse #3 3
+1383 seat player
+1383 strikeobj NAFLAK 96 120 1 all
+1383 seat #1
+1383 strikeobj CAAIRP 115 52 1 all
+1383 seat player
+1384 waitgone NAFLAK 96 120 1 450
+1385 killhouse #2 3
+1385 killhouse #3 3
+1385 seat player
+1385 strikeobj CAAIRP 94 125 1 all
+1385 seat #1
+1385 strikeobj NAFLAK 111 67 1 all
+1385 seat player
+1386 waitgone CAAIRP 94 125 1 450
+1387 killhouse #2 3
+1387 killhouse #3 3
+1387 seat player
+1387 strikeobj NALASR 89 126 1 all
+1387 seat #1
+1387 strikeobj NAFLAK 115 75 1 all
+1387 seat player
+1388 waitgone NALASR 89 126 1 450
+1389 killhouse #2 3
+1389 killhouse #3 3
+1389 seat player
+1389 strikeobj NALASR 89 123 1 all
+1389 seat #1
+1389 strikeobj NAPOWR 114 72 1 all
+1389 seat player
+1390 waitgone NALASR 89 123 1 450
+1391 killhouse #2 3
+1391 killhouse #3 3
+1391 seat player
+1391 strikeobj NABNKR 81 128 1 all
+1391 seat #1
+1391 strikeobj NAPOWR 114 69 1 all
+1391 seat player
+1392 waitgone NABNKR 81 128 1 450
+1393 killhouse #2 3
+1393 killhouse #3 3
+1393 seat player
+1393 strikeobj NAYARD 74 127 1 all
+1393 seat #1
+1393 strikeobj NAPOWR 118 69 1 all
+1393 seat player
+1394 waitgone NAYARD 74 127 1 450
+1395 killhouse #2 3
+1395 killhouse #3 3
+1395 seat player
+1395 strikeobj NAPOWR 84 102 1 all
+1395 seat #1
+1395 strikeobj NAPOWR 118 72 1 all
+1395 seat player
+1396 waitgone NAPOWR 84 102 1 450
+1397 killhouse #2 3
+1397 killhouse #3 3
+1397 seat player
+1397 strikeobj NAHAND 85 99 1 all
+1397 seat #1
+1397 strikeobj NAFLAK 119 75 1 all
+1397 seat player
+1398 waitgone NAHAND 85 99 1 450
+1399 killhouse #2 3
+1399 killhouse #3 3
+1399 seat player
+1399 strikeobj TESLA 79 97 1 all
+1399 seat #1
+1399 strikeobj TESLA 128 82 1 all
+1399 seat player
+1400 waitgone TESLA 79 97 1 450
+1401 killhouse #2 3
+1401 killhouse #3 3
+1401 seat player
+1401 strikeobj NAPOWR 88 93 1 all
+1401 seat #1
+1401 strikeobj TESLA 132 78 1 all
+1401 seat player
+1402 waitgone NAPOWR 88 93 1 450
+1403 killhouse #2 3
+1403 killhouse #3 3
+1403 seat player
+1403 strikeobj NAPOWR 92 93 1 all
+1403 seat #1
+1403 strikeobj NAFLAK 133 72 1 all
+1403 seat player
+1404 waitgone NAPOWR 92 93 1 450
+1405 killhouse #2 3
+1405 killhouse #3 3
+1405 seat player
+1405 strikeobj NAPOWR 93 98 1 all
+1405 seat #1
+1405 strikeobj NALASR 136 72 1 all
+1405 seat player
+1406 waitgone NAPOWR 93 98 1 450
+1407 killhouse #2 3
+1407 killhouse #3 3
+1407 seat player
+1407 strikeobj NAFLAK 104 106 1 all
+1407 seat #1
+1407 strikeobj NAFLAK 139 72 1 all
+1407 seat player
+1408 waitgone NAFLAK 104 106 1 450
+1409 killhouse #2 3
+1409 killhouse #3 3
+1409 seat player
+1409 strikeobj NALASR 69 91 1 all
+1409 seat #1
+1409 strikeobj NALASR 152 72 1 all
+1409 seat player
+1410 waitgone NALASR 69 91 1 450
+1411 killhouse #2 3
+1411 killhouse #3 3
+1411 seat player
+1411 strikeobj NAPOWR 65 92 1 all
+1411 seat #1
+1411 strikeobj NAFLAK 150 64 1 all
+1411 seat player
+1412 waitgone NAPOWR 65 92 1 450
+1413 killhouse #2 3
+1413 killhouse #3 3
+1413 seat player
+1413 strikeobj NALASR 63 91 1 all
+1413 seat #1
+1413 strikeobj TESLA 147 69 1 all
+1413 seat player
+1414 waitgone NALASR 63 91 1 450
+1415 killhouse #2 3
+1415 killhouse #3 3
+1415 seat player
+1415 strikeobj NAPOWR 65 89 1 all
+1415 seat #1
+1415 strikeobj TESLA 144 72 1 all
+1415 seat player
+1416 waitgone NAPOWR 65 89 1 450
+1417 killhouse #2 3
+1417 killhouse #3 3
+1417 seat player
+1417 strikeobj NAYARD 21 95 1 all
+1417 seat #1
+1417 strikeobj NALASR 144 80 1 all
+1417 seat player
+1418 waitgone NAYARD 21 95 1 450
+1419 seat player
+1420 killhouse #2 3
+1420 killhouse #3 3
+1420 seat player
+1420 strikeobj GACNST 100 100 300 all
+1420 seat #1
+1420 strikeobj GACNST 100 100 300 all
+1420 seat player
+1421 waitgone GACNST 100 100 300 600
+1422 killhouse #2 3
+1422 killhouse #3 3
+1422 seat player
+1422 strikeobj NACNST 100 100 300 all
+1422 seat #1
+1422 strikeobj NACNST 100 100 300 all
+1422 seat player
+1423 waitgone NACNST 100 100 300 600
+1424 killhouse #2 3
+1424 killhouse #3 3
+1424 seat player
+1424 strikeobj YACNST 100 100 300 all
+1424 seat #1
+1424 strikeobj YACNST 100 100 300 all
+1424 seat player
+1425 waitgone YACNST 100 100 300 600
+1426 killhouse #2 3
+1426 killhouse #3 3
+1426 seat player
+1426 strikeobj GAWEAP 100 100 300 all
+1426 seat #1
+1426 strikeobj GAWEAP 100 100 300 all
+1426 seat player
+1427 waitgone GAWEAP 100 100 300 600
+1428 killhouse #2 3
+1428 killhouse #3 3
+1428 seat player
+1428 strikeobj NAWEAP 100 100 300 all
+1428 seat #1
+1428 strikeobj NAWEAP 100 100 300 all
+1428 seat player
+1429 waitgone NAWEAP 100 100 300 600
+1430 killhouse #2 3
+1430 killhouse #3 3
+1430 seat player
+1430 strikeobj YAWEAP 100 100 300 all
+1430 seat #1
+1430 strikeobj YAWEAP 100 100 300 all
+1430 seat player
+1431 waitgone YAWEAP 100 100 300 600
+1432 killhouse #2 3
+1432 killhouse #3 3
+1432 seat player
+1432 strikeobj GAAIRC 100 100 300 all
+1432 seat #1
+1432 strikeobj GAAIRC 100 100 300 all
+1432 seat player
+1433 waitgone GAAIRC 100 100 300 600
+1434 killhouse #2 3
+1434 killhouse #3 3
+1434 seat player
+1434 strikeobj GAYARD 100 100 300 all
+1434 seat #1
+1434 strikeobj GAYARD 100 100 300 all
+1434 seat player
+1435 waitgone GAYARD 100 100 300 600
+1436 killhouse #2 3
+1436 killhouse #3 3
+1436 seat player
+1436 strikeobj NAYARD 100 100 300 all
+1436 seat #1
+1436 strikeobj NAYARD 100 100 300 all
+1436 seat player
+1437 waitgone NAYARD 100 100 300 600
+1438 killhouse #2 3
+1438 killhouse #3 3
+1438 seat player
+1438 strikeobj YAYARD 100 100 300 all
+1438 seat #1
+1438 strikeobj YAYARD 100 100 300 all
+1438 seat player
+1439 waitgone YAYARD 100 100 300 600
+1440 killhouse #2 3
+1440 killhouse #3 3
+1440 seat player
+1440 strikeobj GAPILE 100 100 300 all
+1440 seat #1
+1440 strikeobj GAPILE 100 100 300 all
+1440 seat player
+1441 waitgone GAPILE 100 100 300 600
+1442 killhouse #2 3
+1442 killhouse #3 3
+1442 seat player
+1442 strikeobj NAHAND 100 100 300 all
+1442 seat #1
+1442 strikeobj NAHAND 100 100 300 all
+1442 seat player
+1443 waitgone NAHAND 100 100 300 600
+1444 killhouse #2 3
+1444 killhouse #3 3
+1444 seat player
+1444 strikeobj YABRCK 100 100 300 all
+1444 seat #1
+1444 strikeobj YABRCK 100 100 300 all
+1444 seat player
+1445 waitgone YABRCK 100 100 300 600
+1446 killhouse #2 3
+1446 killhouse #3 3
+1446 seat player
+1446 strikeobj YAAIRF 100 100 300 all
+1446 seat #1
+1446 strikeobj YAAIRF 100 100 300 all
+1446 seat player
+1447 waitgone YAAIRF 100 100 300 600
+1448 killhouse #2 3
+1448 killhouse #3 3
+1448 seat player
+1448 strikeobj GAREFN 100 100 300 all
+1448 seat #1
+1448 strikeobj GAREFN 100 100 300 all
+1448 seat player
+1449 waitgone GAREFN 100 100 300 600
+1450 killhouse #2 3
+1450 killhouse #3 3
+1450 seat player
+1450 strikeobj NAREFN 100 100 300 all
+1450 seat #1
+1450 strikeobj NAREFN 100 100 300 all
+1450 seat player
+1451 waitgone NAREFN 100 100 300 600
+1452 killhouse #2 3
+1452 killhouse #3 3
+1452 seat player
+1452 strikeobj YARIREFN 100 100 300 all
+1452 seat #1
+1452 strikeobj YARIREFN 100 100 300 all
+1452 seat player
+1453 waitgone YARIREFN 100 100 300 600
+1454 killhouse #2 3
+1454 killhouse #3 3
+1454 seat player
+1454 strikeobj * 100 100 300 all
+1454 seat #1
+1454 strikeobj * 100 100 300 all
+1454 seat player
+2056 killhouse #2 3
+2056 killhouse #3 3
+2056 seat player
+2056 strikeobj * 100 100 300 all
+2056 seat #1
+2056 strikeobj * 100 100 300 all
+2056 seat player
+2658 killhouse #2 3
+2658 killhouse #3 3
+2658 seat player
+2658 strikeobj * 100 100 300 all
+2658 seat #1
+2658 strikeobj * 100 100 300 all
+2658 seat player
+3260 killhouse #2 3
+3260 killhouse #3 3
+3260 seat player
+3260 strikeobj * 100 100 300 all
+3260 seat #1
+3260 strikeobj * 100 100 300 all
+3260 seat player
+3862 killhouse #2 3
+3862 killhouse #3 3
+3862 seat player
+3862 strikeobj GACNST 100 100 300 all
+3862 seat #1
+3862 strikeobj GACNST 100 100 300 all
+3862 seat player
+3863 waitgone GACNST 100 100 300 600
+3864 killhouse #2 3
+3864 killhouse #3 3
+3864 seat player
+3864 strikeobj NACNST 100 100 300 all
+3864 seat #1
+3864 strikeobj NACNST 100 100 300 all
+3864 seat player
+3865 waitgone NACNST 100 100 300 600
+3866 killhouse #2 3
+3866 killhouse #3 3
+3866 seat player
+3866 strikeobj YACNST 100 100 300 all
+3866 seat #1
+3866 strikeobj YACNST 100 100 300 all
+3866 seat player
+3867 waitgone YACNST 100 100 300 600
+3868 killhouse #2 3
+3868 killhouse #3 3
+3868 seat player
+3868 strikeobj GAWEAP 100 100 300 all
+3868 seat #1
+3868 strikeobj GAWEAP 100 100 300 all
+3868 seat player
+3869 waitgone GAWEAP 100 100 300 600
+3870 killhouse #2 3
+3870 killhouse #3 3
+3870 seat player
+3870 strikeobj NAWEAP 100 100 300 all
+3870 seat #1
+3870 strikeobj NAWEAP 100 100 300 all
+3870 seat player
+3871 waitgone NAWEAP 100 100 300 600
+3872 killhouse #2 3
+3872 killhouse #3 3
+3872 seat player
+3872 strikeobj YAWEAP 100 100 300 all
+3872 seat #1
+3872 strikeobj YAWEAP 100 100 300 all
+3872 seat player
+3873 waitgone YAWEAP 100 100 300 600
+3874 killhouse #2 3
+3874 killhouse #3 3
+3874 seat player
+3874 strikeobj GAAIRC 100 100 300 all
+3874 seat #1
+3874 strikeobj GAAIRC 100 100 300 all
+3874 seat player
+3875 waitgone GAAIRC 100 100 300 600
+3876 killhouse #2 3
+3876 killhouse #3 3
+3876 seat player
+3876 strikeobj GAYARD 100 100 300 all
+3876 seat #1
+3876 strikeobj GAYARD 100 100 300 all
+3876 seat player
+3877 waitgone GAYARD 100 100 300 600
+3878 killhouse #2 3
+3878 killhouse #3 3
+3878 seat player
+3878 strikeobj NAYARD 100 100 300 all
+3878 seat #1
+3878 strikeobj NAYARD 100 100 300 all
+3878 seat player
+3879 waitgone NAYARD 100 100 300 600
+3880 killhouse #2 3
+3880 killhouse #3 3
+3880 seat player
+3880 strikeobj YAYARD 100 100 300 all
+3880 seat #1
+3880 strikeobj YAYARD 100 100 300 all
+3880 seat player
+3881 waitgone YAYARD 100 100 300 600
+3882 killhouse #2 3
+3882 killhouse #3 3
+3882 seat player
+3882 strikeobj GAPILE 100 100 300 all
+3882 seat #1
+3882 strikeobj GAPILE 100 100 300 all
+3882 seat player
+3883 waitgone GAPILE 100 100 300 600
+3884 killhouse #2 3
+3884 killhouse #3 3
+3884 seat player
+3884 strikeobj NAHAND 100 100 300 all
+3884 seat #1
+3884 strikeobj NAHAND 100 100 300 all
+3884 seat player
+3885 waitgone NAHAND 100 100 300 600
+3886 killhouse #2 3
+3886 killhouse #3 3
+3886 seat player
+3886 strikeobj YABRCK 100 100 300 all
+3886 seat #1
+3886 strikeobj YABRCK 100 100 300 all
+3886 seat player
+3887 waitgone YABRCK 100 100 300 600
+3888 killhouse #2 3
+3888 killhouse #3 3
+3888 seat player
+3888 strikeobj YAAIRF 100 100 300 all
+3888 seat #1
+3888 strikeobj YAAIRF 100 100 300 all
+3888 seat player
+3889 waitgone YAAIRF 100 100 300 600
+3890 killhouse #2 3
+3890 killhouse #3 3
+3890 seat player
+3890 strikeobj GAREFN 100 100 300 all
+3890 seat #1
+3890 strikeobj GAREFN 100 100 300 all
+3890 seat player
+3891 waitgone GAREFN 100 100 300 600
+3892 killhouse #2 3
+3892 killhouse #3 3
+3892 seat player
+3892 strikeobj NAREFN 100 100 300 all
+3892 seat #1
+3892 strikeobj NAREFN 100 100 300 all
+3892 seat player
+3893 waitgone NAREFN 100 100 300 600
+3894 killhouse #2 3
+3894 killhouse #3 3
+3894 seat player
+3894 strikeobj YARIREFN 100 100 300 all
+3894 seat #1
+3894 strikeobj YARIREFN 100 100 300 all
+3894 seat player
+3895 waitgone YARIREFN 100 100 300 600
+3896 killhouse #2 3
+3896 killhouse #3 3
+3896 seat player
+3896 strikeobj * 100 100 300 all
+3896 seat #1
+3896 strikeobj * 100 100 300 all
+3896 seat player
+4498 killhouse #2 3
+4498 killhouse #3 3
+4498 seat player
+4498 strikeobj * 100 100 300 all
+4498 seat #1
+4498 strikeobj * 100 100 300 all
+4498 seat player
+5100 killhouse #2 3
+5100 killhouse #3 3
+5100 seat player
+5100 strikeobj * 100 100 300 all
+5100 seat #1
+5100 strikeobj * 100 100 300 all
+5100 seat player
+5702 killhouse #2 3
+5702 killhouse #3 3
+5702 seat player
+5702 strikeobj * 100 100 300 all
+5702 seat #1
+5702 strikeobj * 100 100 300 all
+5702 seat player
+6304 killhouse #2 3
+6304 killhouse #3 3
+6304 seat player
+6304 strikeobj GACNST 100 100 300 all
+6304 seat #1
+6304 strikeobj GACNST 100 100 300 all
+6304 seat player
+6305 waitgone GACNST 100 100 300 600
+6306 killhouse #2 3
+6306 killhouse #3 3
+6306 seat player
+6306 strikeobj NACNST 100 100 300 all
+6306 seat #1
+6306 strikeobj NACNST 100 100 300 all
+6306 seat player
+6307 waitgone NACNST 100 100 300 600
+6308 killhouse #2 3
+6308 killhouse #3 3
+6308 seat player
+6308 strikeobj YACNST 100 100 300 all
+6308 seat #1
+6308 strikeobj YACNST 100 100 300 all
+6308 seat player
+6309 waitgone YACNST 100 100 300 600
+6310 killhouse #2 3
+6310 killhouse #3 3
+6310 seat player
+6310 strikeobj GAWEAP 100 100 300 all
+6310 seat #1
+6310 strikeobj GAWEAP 100 100 300 all
+6310 seat player
+6311 waitgone GAWEAP 100 100 300 600
+6312 killhouse #2 3
+6312 killhouse #3 3
+6312 seat player
+6312 strikeobj NAWEAP 100 100 300 all
+6312 seat #1
+6312 strikeobj NAWEAP 100 100 300 all
+6312 seat player
+6313 waitgone NAWEAP 100 100 300 600
+6314 killhouse #2 3
+6314 killhouse #3 3
+6314 seat player
+6314 strikeobj YAWEAP 100 100 300 all
+6314 seat #1
+6314 strikeobj YAWEAP 100 100 300 all
+6314 seat player
+6315 waitgone YAWEAP 100 100 300 600
+6316 killhouse #2 3
+6316 killhouse #3 3
+6316 seat player
+6316 strikeobj GAAIRC 100 100 300 all
+6316 seat #1
+6316 strikeobj GAAIRC 100 100 300 all
+6316 seat player
+6317 waitgone GAAIRC 100 100 300 600
+6318 killhouse #2 3
+6318 killhouse #3 3
+6318 seat player
+6318 strikeobj GAYARD 100 100 300 all
+6318 seat #1
+6318 strikeobj GAYARD 100 100 300 all
+6318 seat player
+6319 waitgone GAYARD 100 100 300 600
+6320 killhouse #2 3
+6320 killhouse #3 3
+6320 seat player
+6320 strikeobj NAYARD 100 100 300 all
+6320 seat #1
+6320 strikeobj NAYARD 100 100 300 all
+6320 seat player
+6321 waitgone NAYARD 100 100 300 600
+6322 killhouse #2 3
+6322 killhouse #3 3
+6322 seat player
+6322 strikeobj YAYARD 100 100 300 all
+6322 seat #1
+6322 strikeobj YAYARD 100 100 300 all
+6322 seat player
+6323 waitgone YAYARD 100 100 300 600
+6324 killhouse #2 3
+6324 killhouse #3 3
+6324 seat player
+6324 strikeobj GAPILE 100 100 300 all
+6324 seat #1
+6324 strikeobj GAPILE 100 100 300 all
+6324 seat player
+6325 waitgone GAPILE 100 100 300 600
+6326 killhouse #2 3
+6326 killhouse #3 3
+6326 seat player
+6326 strikeobj NAHAND 100 100 300 all
+6326 seat #1
+6326 strikeobj NAHAND 100 100 300 all
+6326 seat player
+6327 waitgone NAHAND 100 100 300 600
+6328 killhouse #2 3
+6328 killhouse #3 3
+6328 seat player
+6328 strikeobj YABRCK 100 100 300 all
+6328 seat #1
+6328 strikeobj YABRCK 100 100 300 all
+6328 seat player
+6329 waitgone YABRCK 100 100 300 600
+6330 killhouse #2 3
+6330 killhouse #3 3
+6330 seat player
+6330 strikeobj YAAIRF 100 100 300 all
+6330 seat #1
+6330 strikeobj YAAIRF 100 100 300 all
+6330 seat player
+6331 waitgone YAAIRF 100 100 300 600
+6332 killhouse #2 3
+6332 killhouse #3 3
+6332 seat player
+6332 strikeobj GAREFN 100 100 300 all
+6332 seat #1
+6332 strikeobj GAREFN 100 100 300 all
+6332 seat player
+6333 waitgone GAREFN 100 100 300 600
+6334 killhouse #2 3
+6334 killhouse #3 3
+6334 seat player
+6334 strikeobj NAREFN 100 100 300 all
+6334 seat #1
+6334 strikeobj NAREFN 100 100 300 all
+6334 seat player
+6335 waitgone NAREFN 100 100 300 600
+6336 killhouse #2 3
+6336 killhouse #3 3
+6336 seat player
+6336 strikeobj YARIREFN 100 100 300 all
+6336 seat #1
+6336 strikeobj YARIREFN 100 100 300 all
+6336 seat player
+6337 waitgone YARIREFN 100 100 300 600
+6338 killhouse #2 3
+6338 killhouse #3 3
+6338 seat player
+6338 strikeobj * 100 100 300 all
+6338 seat #1
+6338 strikeobj * 100 100 300 all
+6338 seat player
+6940 killhouse #2 3
+6940 killhouse #3 3
+6940 seat player
+6940 strikeobj * 100 100 300 all
+6940 seat #1
+6940 strikeobj * 100 100 300 all
+6940 seat player
+7542 killhouse #2 3
+7542 killhouse #3 3
+7542 seat player
+7542 strikeobj * 100 100 300 all
+7542 seat #1
+7542 strikeobj * 100 100 300 all
+7542 seat player
+8144 killhouse #2 3
+8144 killhouse #3 3
+8144 seat player
+8144 strikeobj * 100 100 300 all
+8144 seat #1
+8144 strikeobj * 100 100 300 all
+8144 seat player
+8746 killhouse #2 3
+8746 killhouse #3 3
+8746 seat player
+8746 strikeobj GACNST 100 100 300 all
+8746 seat #1
+8746 strikeobj GACNST 100 100 300 all
+8746 seat player
+8747 waitgone GACNST 100 100 300 600
+8748 killhouse #2 3
+8748 killhouse #3 3
+8748 seat player
+8748 strikeobj NACNST 100 100 300 all
+8748 seat #1
+8748 strikeobj NACNST 100 100 300 all
+8748 seat player
+8749 waitgone NACNST 100 100 300 600
+8750 killhouse #2 3
+8750 killhouse #3 3
+8750 seat player
+8750 strikeobj YACNST 100 100 300 all
+8750 seat #1
+8750 strikeobj YACNST 100 100 300 all
+8750 seat player
+8751 waitgone YACNST 100 100 300 600
+8752 killhouse #2 3
+8752 killhouse #3 3
+8752 seat player
+8752 strikeobj GAWEAP 100 100 300 all
+8752 seat #1
+8752 strikeobj GAWEAP 100 100 300 all
+8752 seat player
+8753 waitgone GAWEAP 100 100 300 600
+8754 killhouse #2 3
+8754 killhouse #3 3
+8754 seat player
+8754 strikeobj NAWEAP 100 100 300 all
+8754 seat #1
+8754 strikeobj NAWEAP 100 100 300 all
+8754 seat player
+8755 waitgone NAWEAP 100 100 300 600
+8756 killhouse #2 3
+8756 killhouse #3 3
+8756 seat player
+8756 strikeobj YAWEAP 100 100 300 all
+8756 seat #1
+8756 strikeobj YAWEAP 100 100 300 all
+8756 seat player
+8757 waitgone YAWEAP 100 100 300 600
+8758 killhouse #2 3
+8758 killhouse #3 3
+8758 seat player
+8758 strikeobj GAAIRC 100 100 300 all
+8758 seat #1
+8758 strikeobj GAAIRC 100 100 300 all
+8758 seat player
+8759 waitgone GAAIRC 100 100 300 600
+8760 killhouse #2 3
+8760 killhouse #3 3
+8760 seat player
+8760 strikeobj GAYARD 100 100 300 all
+8760 seat #1
+8760 strikeobj GAYARD 100 100 300 all
+8760 seat player
+8761 waitgone GAYARD 100 100 300 600
+8762 killhouse #2 3
+8762 killhouse #3 3
+8762 seat player
+8762 strikeobj NAYARD 100 100 300 all
+8762 seat #1
+8762 strikeobj NAYARD 100 100 300 all
+8762 seat player
+8763 waitgone NAYARD 100 100 300 600
+8764 killhouse #2 3
+8764 killhouse #3 3
+8764 seat player
+8764 strikeobj YAYARD 100 100 300 all
+8764 seat #1
+8764 strikeobj YAYARD 100 100 300 all
+8764 seat player
+8765 waitgone YAYARD 100 100 300 600
+8766 killhouse #2 3
+8766 killhouse #3 3
+8766 seat player
+8766 strikeobj GAPILE 100 100 300 all
+8766 seat #1
+8766 strikeobj GAPILE 100 100 300 all
+8766 seat player
+8767 waitgone GAPILE 100 100 300 600
+8768 killhouse #2 3
+8768 killhouse #3 3
+8768 seat player
+8768 strikeobj NAHAND 100 100 300 all
+8768 seat #1
+8768 strikeobj NAHAND 100 100 300 all
+8768 seat player
+8769 waitgone NAHAND 100 100 300 600
+8770 killhouse #2 3
+8770 killhouse #3 3
+8770 seat player
+8770 strikeobj YABRCK 100 100 300 all
+8770 seat #1
+8770 strikeobj YABRCK 100 100 300 all
+8770 seat player
+8771 waitgone YABRCK 100 100 300 600
+8772 killhouse #2 3
+8772 killhouse #3 3
+8772 seat player
+8772 strikeobj YAAIRF 100 100 300 all
+8772 seat #1
+8772 strikeobj YAAIRF 100 100 300 all
+8772 seat player
+8773 waitgone YAAIRF 100 100 300 600
+8774 killhouse #2 3
+8774 killhouse #3 3
+8774 seat player
+8774 strikeobj GAREFN 100 100 300 all
+8774 seat #1
+8774 strikeobj GAREFN 100 100 300 all
+8774 seat player
+8775 waitgone GAREFN 100 100 300 600
+8776 killhouse #2 3
+8776 killhouse #3 3
+8776 seat player
+8776 strikeobj NAREFN 100 100 300 all
+8776 seat #1
+8776 strikeobj NAREFN 100 100 300 all
+8776 seat player
+8777 waitgone NAREFN 100 100 300 600
+8778 killhouse #2 3
+8778 killhouse #3 3
+8778 seat player
+8778 strikeobj YARIREFN 100 100 300 all
+8778 seat #1
+8778 strikeobj YARIREFN 100 100 300 all
+8778 seat player
+8779 waitgone YARIREFN 100 100 300 600
+8780 killhouse #2 3
+8780 killhouse #3 3
+8780 seat player
+8780 strikeobj * 100 100 300 all
+8780 seat #1
+8780 strikeobj * 100 100 300 all
+8780 seat player
+9382 killhouse #2 3
+9382 killhouse #3 3
+9382 seat player
+9382 strikeobj * 100 100 300 all
+9382 seat #1
+9382 strikeobj * 100 100 300 all
+9382 seat player
+9984 killhouse #2 3
+9984 killhouse #3 3
+9984 seat player
+9984 strikeobj * 100 100 300 all
+9984 seat #1
+9984 strikeobj * 100 100 300 all
+9984 seat player
+10586 killhouse #2 3
+10586 killhouse #3 3
+10586 seat player
+10586 strikeobj * 100 100 300 all
+10586 seat #1
+10586 strikeobj * 100 100 300 all
+11188 seat player
+11189 killhouse #2 3
+11189 killhouse #3 3
+11189 seat player
+11189 strikeobj GACNST 100 100 300 all
+11189 seat #1
+11189 strikeobj GACNST 100 100 300 all
+11189 seat player
+11190 waitgone GACNST 100 100 300 600
+11191 killhouse #2 3
+11191 killhouse #3 3
+11191 seat player
+11191 strikeobj NACNST 100 100 300 all
+11191 seat #1
+11191 strikeobj NACNST 100 100 300 all
+11191 seat player
+11192 waitgone NACNST 100 100 300 600
+11193 killhouse #2 3
+11193 killhouse #3 3
+11193 seat player
+11193 strikeobj YACNST 100 100 300 all
+11193 seat #1
+11193 strikeobj YACNST 100 100 300 all
+11193 seat player
+11194 waitgone YACNST 100 100 300 600
+11195 killhouse #2 3
+11195 killhouse #3 3
+11195 seat player
+11195 strikeobj GAWEAP 100 100 300 all
+11195 seat #1
+11195 strikeobj GAWEAP 100 100 300 all
+11195 seat player
+11196 waitgone GAWEAP 100 100 300 600
+11197 killhouse #2 3
+11197 killhouse #3 3
+11197 seat player
+11197 strikeobj NAWEAP 100 100 300 all
+11197 seat #1
+11197 strikeobj NAWEAP 100 100 300 all
+11197 seat player
+11198 waitgone NAWEAP 100 100 300 600
+11199 killhouse #2 3
+11199 killhouse #3 3
+11199 seat player
+11199 strikeobj YAWEAP 100 100 300 all
+11199 seat #1
+11199 strikeobj YAWEAP 100 100 300 all
+11199 seat player
+11200 waitgone YAWEAP 100 100 300 600
+11201 killhouse #2 3
+11201 killhouse #3 3
+11201 seat player
+11201 strikeobj GAAIRC 100 100 300 all
+11201 seat #1
+11201 strikeobj GAAIRC 100 100 300 all
+11201 seat player
+11202 waitgone GAAIRC 100 100 300 600
+11203 killhouse #2 3
+11203 killhouse #3 3
+11203 seat player
+11203 strikeobj GAYARD 100 100 300 all
+11203 seat #1
+11203 strikeobj GAYARD 100 100 300 all
+11203 seat player
+11204 waitgone GAYARD 100 100 300 600
+11205 killhouse #2 3
+11205 killhouse #3 3
+11205 seat player
+11205 strikeobj NAYARD 100 100 300 all
+11205 seat #1
+11205 strikeobj NAYARD 100 100 300 all
+11205 seat player
+11206 waitgone NAYARD 100 100 300 600
+11207 killhouse #2 3
+11207 killhouse #3 3
+11207 seat player
+11207 strikeobj YAYARD 100 100 300 all
+11207 seat #1
+11207 strikeobj YAYARD 100 100 300 all
+11207 seat player
+11208 waitgone YAYARD 100 100 300 600
+11209 killhouse #2 3
+11209 killhouse #3 3
+11209 seat player
+11209 strikeobj GAPILE 100 100 300 all
+11209 seat #1
+11209 strikeobj GAPILE 100 100 300 all
+11209 seat player
+11210 waitgone GAPILE 100 100 300 600
+11211 killhouse #2 3
+11211 killhouse #3 3
+11211 seat player
+11211 strikeobj NAHAND 100 100 300 all
+11211 seat #1
+11211 strikeobj NAHAND 100 100 300 all
+11211 seat player
+11212 waitgone NAHAND 100 100 300 600
+11213 killhouse #2 3
+11213 killhouse #3 3
+11213 seat player
+11213 strikeobj YABRCK 100 100 300 all
+11213 seat #1
+11213 strikeobj YABRCK 100 100 300 all
+11213 seat player
+11214 waitgone YABRCK 100 100 300 600
+11215 killhouse #2 3
+11215 killhouse #3 3
+11215 seat player
+11215 strikeobj YAAIRF 100 100 300 all
+11215 seat #1
+11215 strikeobj YAAIRF 100 100 300 all
+11215 seat player
+11216 waitgone YAAIRF 100 100 300 600
+11217 killhouse #2 3
+11217 killhouse #3 3
+11217 seat player
+11217 strikeobj GAREFN 100 100 300 all
+11217 seat #1
+11217 strikeobj GAREFN 100 100 300 all
+11217 seat player
+11218 waitgone GAREFN 100 100 300 600
+11219 killhouse #2 3
+11219 killhouse #3 3
+11219 seat player
+11219 strikeobj NAREFN 100 100 300 all
+11219 seat #1
+11219 strikeobj NAREFN 100 100 300 all
+11219 seat player
+11220 waitgone NAREFN 100 100 300 600
+11221 killhouse #2 3
+11221 killhouse #3 3
+11221 seat player
+11221 strikeobj YARIREFN 100 100 300 all
+11221 seat #1
+11221 strikeobj YARIREFN 100 100 300 all
+11221 seat player
+11222 waitgone YARIREFN 100 100 300 600
+11223 killhouse #2 3
+11223 killhouse #3 3
+11223 seat player
+11223 strikeobj * 100 100 300 all
+11223 seat #1
+11223 strikeobj * 100 100 300 all
+11223 seat player
+11825 killhouse #2 3
+11825 killhouse #3 3
+11825 seat player
+11825 strikeobj * 100 100 300 all
+11825 seat #1
+11825 strikeobj * 100 100 300 all
+11825 seat player
+12427 killhouse #2 3
+12427 killhouse #3 3
+12427 seat player
+12427 strikeobj * 100 100 300 all
+12427 seat #1
+12427 strikeobj * 100 100 300 all
+12427 seat player
+13029 killhouse #2 3
+13029 killhouse #3 3
+13029 seat player
+13029 strikeobj * 100 100 300 all
+13029 seat #1
+13029 strikeobj * 100 100 300 all
+13029 seat player
+13631 killhouse #2 3
+13631 killhouse #3 3
+13631 seat player
+13631 strikeobj GACNST 100 100 300 all
+13631 seat #1
+13631 strikeobj GACNST 100 100 300 all
+13631 seat player
+13632 waitgone GACNST 100 100 300 600
+13633 killhouse #2 3
+13633 killhouse #3 3
+13633 seat player
+13633 strikeobj NACNST 100 100 300 all
+13633 seat #1
+13633 strikeobj NACNST 100 100 300 all
+13633 seat player
+13634 waitgone NACNST 100 100 300 600
+13635 killhouse #2 3
+13635 killhouse #3 3
+13635 seat player
+13635 strikeobj YACNST 100 100 300 all
+13635 seat #1
+13635 strikeobj YACNST 100 100 300 all
+13635 seat player
+13636 waitgone YACNST 100 100 300 600
+13637 killhouse #2 3
+13637 killhouse #3 3
+13637 seat player
+13637 strikeobj GAWEAP 100 100 300 all
+13637 seat #1
+13637 strikeobj GAWEAP 100 100 300 all
+13637 seat player
+13638 waitgone GAWEAP 100 100 300 600
+13639 killhouse #2 3
+13639 killhouse #3 3
+13639 seat player
+13639 strikeobj NAWEAP 100 100 300 all
+13639 seat #1
+13639 strikeobj NAWEAP 100 100 300 all
+13639 seat player
+13640 waitgone NAWEAP 100 100 300 600
+13641 killhouse #2 3
+13641 killhouse #3 3
+13641 seat player
+13641 strikeobj YAWEAP 100 100 300 all
+13641 seat #1
+13641 strikeobj YAWEAP 100 100 300 all
+13641 seat player
+13642 waitgone YAWEAP 100 100 300 600
+13643 killhouse #2 3
+13643 killhouse #3 3
+13643 seat player
+13643 strikeobj GAAIRC 100 100 300 all
+13643 seat #1
+13643 strikeobj GAAIRC 100 100 300 all
+13643 seat player
+13644 waitgone GAAIRC 100 100 300 600
+13645 killhouse #2 3
+13645 killhouse #3 3
+13645 seat player
+13645 strikeobj GAYARD 100 100 300 all
+13645 seat #1
+13645 strikeobj GAYARD 100 100 300 all
+13645 seat player
+13646 waitgone GAYARD 100 100 300 600
+13647 killhouse #2 3
+13647 killhouse #3 3
+13647 seat player
+13647 strikeobj NAYARD 100 100 300 all
+13647 seat #1
+13647 strikeobj NAYARD 100 100 300 all
+13647 seat player
+13648 waitgone NAYARD 100 100 300 600
+13649 killhouse #2 3
+13649 killhouse #3 3
+13649 seat player
+13649 strikeobj YAYARD 100 100 300 all
+13649 seat #1
+13649 strikeobj YAYARD 100 100 300 all
+13649 seat player
+13650 waitgone YAYARD 100 100 300 600
+13651 killhouse #2 3
+13651 killhouse #3 3
+13651 seat player
+13651 strikeobj GAPILE 100 100 300 all
+13651 seat #1
+13651 strikeobj GAPILE 100 100 300 all
+13651 seat player
+13652 waitgone GAPILE 100 100 300 600
+13653 killhouse #2 3
+13653 killhouse #3 3
+13653 seat player
+13653 strikeobj NAHAND 100 100 300 all
+13653 seat #1
+13653 strikeobj NAHAND 100 100 300 all
+13653 seat player
+13654 waitgone NAHAND 100 100 300 600
+13655 killhouse #2 3
+13655 killhouse #3 3
+13655 seat player
+13655 strikeobj YABRCK 100 100 300 all
+13655 seat #1
+13655 strikeobj YABRCK 100 100 300 all
+13655 seat player
+13656 waitgone YABRCK 100 100 300 600
+13657 killhouse #2 3
+13657 killhouse #3 3
+13657 seat player
+13657 strikeobj YAAIRF 100 100 300 all
+13657 seat #1
+13657 strikeobj YAAIRF 100 100 300 all
+13657 seat player
+13658 waitgone YAAIRF 100 100 300 600
+13659 killhouse #2 3
+13659 killhouse #3 3
+13659 seat player
+13659 strikeobj GAREFN 100 100 300 all
+13659 seat #1
+13659 strikeobj GAREFN 100 100 300 all
+13659 seat player
+13660 waitgone GAREFN 100 100 300 600
+13661 killhouse #2 3
+13661 killhouse #3 3
+13661 seat player
+13661 strikeobj NAREFN 100 100 300 all
+13661 seat #1
+13661 strikeobj NAREFN 100 100 300 all
+13661 seat player
+13662 waitgone NAREFN 100 100 300 600
+13663 killhouse #2 3
+13663 killhouse #3 3
+13663 seat player
+13663 strikeobj YARIREFN 100 100 300 all
+13663 seat #1
+13663 strikeobj YARIREFN 100 100 300 all
+13663 seat player
+13664 waitgone YARIREFN 100 100 300 600
+13665 killhouse #2 3
+13665 killhouse #3 3
+13665 seat player
+13665 strikeobj * 100 100 300 all
+13665 seat #1
+13665 strikeobj * 100 100 300 all
+13665 seat player
+14267 killhouse #2 3
+14267 killhouse #3 3
+14267 seat player
+14267 strikeobj * 100 100 300 all
+14267 seat #1
+14267 strikeobj * 100 100 300 all
+14267 seat player
+14869 killhouse #2 3
+14869 killhouse #3 3
+14869 seat player
+14869 strikeobj * 100 100 300 all
+14869 seat #1
+14869 strikeobj * 100 100 300 all
+14869 seat player
+15471 killhouse #2 3
+15471 killhouse #3 3
+15471 seat player
+15471 strikeobj * 100 100 300 all
+15471 seat #1
+15471 strikeobj * 100 100 300 all
+15471 seat player
+16073 killhouse #2 3
+16073 killhouse #3 3
+16073 seat player
+16073 strikeobj GACNST 100 100 300 all
+16073 seat #1
+16073 strikeobj GACNST 100 100 300 all
+16073 seat player
+16074 waitgone GACNST 100 100 300 600
+16075 killhouse #2 3
+16075 killhouse #3 3
+16075 seat player
+16075 strikeobj NACNST 100 100 300 all
+16075 seat #1
+16075 strikeobj NACNST 100 100 300 all
+16075 seat player
+16076 waitgone NACNST 100 100 300 600
+16077 killhouse #2 3
+16077 killhouse #3 3
+16077 seat player
+16077 strikeobj YACNST 100 100 300 all
+16077 seat #1
+16077 strikeobj YACNST 100 100 300 all
+16077 seat player
+16078 waitgone YACNST 100 100 300 600
+16079 killhouse #2 3
+16079 killhouse #3 3
+16079 seat player
+16079 strikeobj GAWEAP 100 100 300 all
+16079 seat #1
+16079 strikeobj GAWEAP 100 100 300 all
+16079 seat player
+16080 waitgone GAWEAP 100 100 300 600
+16081 killhouse #2 3
+16081 killhouse #3 3
+16081 seat player
+16081 strikeobj NAWEAP 100 100 300 all
+16081 seat #1
+16081 strikeobj NAWEAP 100 100 300 all
+16081 seat player
+16082 waitgone NAWEAP 100 100 300 600
+16083 killhouse #2 3
+16083 killhouse #3 3
+16083 seat player
+16083 strikeobj YAWEAP 100 100 300 all
+16083 seat #1
+16083 strikeobj YAWEAP 100 100 300 all
+16083 seat player
+16084 waitgone YAWEAP 100 100 300 600
+16085 killhouse #2 3
+16085 killhouse #3 3
+16085 seat player
+16085 strikeobj GAAIRC 100 100 300 all
+16085 seat #1
+16085 strikeobj GAAIRC 100 100 300 all
+16085 seat player
+16086 waitgone GAAIRC 100 100 300 600
+16087 killhouse #2 3
+16087 killhouse #3 3
+16087 seat player
+16087 strikeobj GAYARD 100 100 300 all
+16087 seat #1
+16087 strikeobj GAYARD 100 100 300 all
+16087 seat player
+16088 waitgone GAYARD 100 100 300 600
+16089 killhouse #2 3
+16089 killhouse #3 3
+16089 seat player
+16089 strikeobj NAYARD 100 100 300 all
+16089 seat #1
+16089 strikeobj NAYARD 100 100 300 all
+16089 seat player
+16090 waitgone NAYARD 100 100 300 600
+16091 killhouse #2 3
+16091 killhouse #3 3
+16091 seat player
+16091 strikeobj YAYARD 100 100 300 all
+16091 seat #1
+16091 strikeobj YAYARD 100 100 300 all
+16091 seat player
+16092 waitgone YAYARD 100 100 300 600
+16093 killhouse #2 3
+16093 killhouse #3 3
+16093 seat player
+16093 strikeobj GAPILE 100 100 300 all
+16093 seat #1
+16093 strikeobj GAPILE 100 100 300 all
+16093 seat player
+16094 waitgone GAPILE 100 100 300 600
+16095 killhouse #2 3
+16095 killhouse #3 3
+16095 seat player
+16095 strikeobj NAHAND 100 100 300 all
+16095 seat #1
+16095 strikeobj NAHAND 100 100 300 all
+16095 seat player
+16096 waitgone NAHAND 100 100 300 600
+16097 killhouse #2 3
+16097 killhouse #3 3
+16097 seat player
+16097 strikeobj YABRCK 100 100 300 all
+16097 seat #1
+16097 strikeobj YABRCK 100 100 300 all
+16097 seat player
+16098 waitgone YABRCK 100 100 300 600
+16099 killhouse #2 3
+16099 killhouse #3 3
+16099 seat player
+16099 strikeobj YAAIRF 100 100 300 all
+16099 seat #1
+16099 strikeobj YAAIRF 100 100 300 all
+16099 seat player
+16100 waitgone YAAIRF 100 100 300 600
+16101 killhouse #2 3
+16101 killhouse #3 3
+16101 seat player
+16101 strikeobj GAREFN 100 100 300 all
+16101 seat #1
+16101 strikeobj GAREFN 100 100 300 all
+16101 seat player
+16102 waitgone GAREFN 100 100 300 600
+16103 killhouse #2 3
+16103 killhouse #3 3
+16103 seat player
+16103 strikeobj NAREFN 100 100 300 all
+16103 seat #1
+16103 strikeobj NAREFN 100 100 300 all
+16103 seat player
+16104 waitgone NAREFN 100 100 300 600
+16105 killhouse #2 3
+16105 killhouse #3 3
+16105 seat player
+16105 strikeobj YARIREFN 100 100 300 all
+16105 seat #1
+16105 strikeobj YARIREFN 100 100 300 all
+16105 seat player
+16106 waitgone YARIREFN 100 100 300 600
+16107 killhouse #2 3
+16107 killhouse #3 3
+16107 seat player
+16107 strikeobj * 100 100 300 all
+16107 seat #1
+16107 strikeobj * 100 100 300 all
+16107 seat player
+16709 killhouse #2 3
+16709 killhouse #3 3
+16709 seat player
+16709 strikeobj * 100 100 300 all
+16709 seat #1
+16709 strikeobj * 100 100 300 all
+16709 seat player
+17311 killhouse #2 3
+17311 killhouse #3 3
+17311 seat player
+17311 strikeobj * 100 100 300 all
+17311 seat #1
+17311 strikeobj * 100 100 300 all
+17311 seat player
+17913 killhouse #2 3
+17913 killhouse #3 3
+17913 seat player
+17913 strikeobj * 100 100 300 all
+17913 seat #1
+17913 strikeobj * 100 100 300 all
+17913 seat player
+18515 killhouse #2 3
+18515 killhouse #3 3
+18515 seat player
+18515 strikeobj GACNST 100 100 300 all
+18515 seat #1
+18515 strikeobj GACNST 100 100 300 all
+18515 seat player
+18516 waitgone GACNST 100 100 300 600
+18517 killhouse #2 3
+18517 killhouse #3 3
+18517 seat player
+18517 strikeobj NACNST 100 100 300 all
+18517 seat #1
+18517 strikeobj NACNST 100 100 300 all
+18517 seat player
+18518 waitgone NACNST 100 100 300 600
+18519 killhouse #2 3
+18519 killhouse #3 3
+18519 seat player
+18519 strikeobj YACNST 100 100 300 all
+18519 seat #1
+18519 strikeobj YACNST 100 100 300 all
+18519 seat player
+18520 waitgone YACNST 100 100 300 600
+18521 killhouse #2 3
+18521 killhouse #3 3
+18521 seat player
+18521 strikeobj GAWEAP 100 100 300 all
+18521 seat #1
+18521 strikeobj GAWEAP 100 100 300 all
+18521 seat player
+18522 waitgone GAWEAP 100 100 300 600
+18523 killhouse #2 3
+18523 killhouse #3 3
+18523 seat player
+18523 strikeobj NAWEAP 100 100 300 all
+18523 seat #1
+18523 strikeobj NAWEAP 100 100 300 all
+18523 seat player
+18524 waitgone NAWEAP 100 100 300 600
+18525 killhouse #2 3
+18525 killhouse #3 3
+18525 seat player
+18525 strikeobj YAWEAP 100 100 300 all
+18525 seat #1
+18525 strikeobj YAWEAP 100 100 300 all
+18525 seat player
+18526 waitgone YAWEAP 100 100 300 600
+18527 killhouse #2 3
+18527 killhouse #3 3
+18527 seat player
+18527 strikeobj GAAIRC 100 100 300 all
+18527 seat #1
+18527 strikeobj GAAIRC 100 100 300 all
+18527 seat player
+18528 waitgone GAAIRC 100 100 300 600
+18529 killhouse #2 3
+18529 killhouse #3 3
+18529 seat player
+18529 strikeobj GAYARD 100 100 300 all
+18529 seat #1
+18529 strikeobj GAYARD 100 100 300 all
+18529 seat player
+18530 waitgone GAYARD 100 100 300 600
+18531 killhouse #2 3
+18531 killhouse #3 3
+18531 seat player
+18531 strikeobj NAYARD 100 100 300 all
+18531 seat #1
+18531 strikeobj NAYARD 100 100 300 all
+18531 seat player
+18532 waitgone NAYARD 100 100 300 600
+18533 killhouse #2 3
+18533 killhouse #3 3
+18533 seat player
+18533 strikeobj YAYARD 100 100 300 all
+18533 seat #1
+18533 strikeobj YAYARD 100 100 300 all
+18533 seat player
+18534 waitgone YAYARD 100 100 300 600
+18535 killhouse #2 3
+18535 killhouse #3 3
+18535 seat player
+18535 strikeobj GAPILE 100 100 300 all
+18535 seat #1
+18535 strikeobj GAPILE 100 100 300 all
+18535 seat player
+18536 waitgone GAPILE 100 100 300 600
+18537 killhouse #2 3
+18537 killhouse #3 3
+18537 seat player
+18537 strikeobj NAHAND 100 100 300 all
+18537 seat #1
+18537 strikeobj NAHAND 100 100 300 all
+18537 seat player
+18538 waitgone NAHAND 100 100 300 600
+18539 killhouse #2 3
+18539 killhouse #3 3
+18539 seat player
+18539 strikeobj YABRCK 100 100 300 all
+18539 seat #1
+18539 strikeobj YABRCK 100 100 300 all
+18539 seat player
+18540 waitgone YABRCK 100 100 300 600
+18541 killhouse #2 3
+18541 killhouse #3 3
+18541 seat player
+18541 strikeobj YAAIRF 100 100 300 all
+18541 seat #1
+18541 strikeobj YAAIRF 100 100 300 all
+18541 seat player
+18542 waitgone YAAIRF 100 100 300 600
+18543 killhouse #2 3
+18543 killhouse #3 3
+18543 seat player
+18543 strikeobj GAREFN 100 100 300 all
+18543 seat #1
+18543 strikeobj GAREFN 100 100 300 all
+18543 seat player
+18544 waitgone GAREFN 100 100 300 600
+18545 killhouse #2 3
+18545 killhouse #3 3
+18545 seat player
+18545 strikeobj NAREFN 100 100 300 all
+18545 seat #1
+18545 strikeobj NAREFN 100 100 300 all
+18545 seat player
+18546 waitgone NAREFN 100 100 300 600
+18547 killhouse #2 3
+18547 killhouse #3 3
+18547 seat player
+18547 strikeobj YARIREFN 100 100 300 all
+18547 seat #1
+18547 strikeobj YARIREFN 100 100 300 all
+18547 seat player
+18548 waitgone YARIREFN 100 100 300 600
+18549 killhouse #2 3
+18549 killhouse #3 3
+18549 seat player
+18549 strikeobj * 100 100 300 all
+18549 seat #1
+18549 strikeobj * 100 100 300 all
+18549 seat player
+19151 killhouse #2 3
+19151 killhouse #3 3
+19151 seat player
+19151 strikeobj * 100 100 300 all
+19151 seat #1
+19151 strikeobj * 100 100 300 all
+19151 seat player
+19753 killhouse #2 3
+19753 killhouse #3 3
+19753 seat player
+19753 strikeobj * 100 100 300 all
+19753 seat #1
+19753 strikeobj * 100 100 300 all
+19753 seat player
+20355 killhouse #2 3
+20355 killhouse #3 3
+20355 seat player
+20355 strikeobj * 100 100 300 all
+20355 seat #1
+20355 strikeobj * 100 100 300 all
+20957 seat player
+20958 killhouse #2 3
+20958 killhouse #3 3
+20958 seat player
+20958 strikeobj GACNST 100 100 300 all
+20958 seat #1
+20958 strikeobj GACNST 100 100 300 all
+20958 seat player
+20959 waitgone GACNST 100 100 300 600
+20960 killhouse #2 3
+20960 killhouse #3 3
+20960 seat player
+20960 strikeobj NACNST 100 100 300 all
+20960 seat #1
+20960 strikeobj NACNST 100 100 300 all
+20960 seat player
+20961 waitgone NACNST 100 100 300 600
+20962 killhouse #2 3
+20962 killhouse #3 3
+20962 seat player
+20962 strikeobj YACNST 100 100 300 all
+20962 seat #1
+20962 strikeobj YACNST 100 100 300 all
+20962 seat player
+20963 waitgone YACNST 100 100 300 600
+20964 killhouse #2 3
+20964 killhouse #3 3
+20964 seat player
+20964 strikeobj GAWEAP 100 100 300 all
+20964 seat #1
+20964 strikeobj GAWEAP 100 100 300 all
+20964 seat player
+20965 waitgone GAWEAP 100 100 300 600
+20966 killhouse #2 3
+20966 killhouse #3 3
+20966 seat player
+20966 strikeobj NAWEAP 100 100 300 all
+20966 seat #1
+20966 strikeobj NAWEAP 100 100 300 all
+20966 seat player
+20967 waitgone NAWEAP 100 100 300 600
+20968 killhouse #2 3
+20968 killhouse #3 3
+20968 seat player
+20968 strikeobj YAWEAP 100 100 300 all
+20968 seat #1
+20968 strikeobj YAWEAP 100 100 300 all
+20968 seat player
+20969 waitgone YAWEAP 100 100 300 600
+20970 killhouse #2 3
+20970 killhouse #3 3
+20970 seat player
+20970 strikeobj GAAIRC 100 100 300 all
+20970 seat #1
+20970 strikeobj GAAIRC 100 100 300 all
+20970 seat player
+20971 waitgone GAAIRC 100 100 300 600
+20972 killhouse #2 3
+20972 killhouse #3 3
+20972 seat player
+20972 strikeobj GAYARD 100 100 300 all
+20972 seat #1
+20972 strikeobj GAYARD 100 100 300 all
+20972 seat player
+20973 waitgone GAYARD 100 100 300 600
+20974 killhouse #2 3
+20974 killhouse #3 3
+20974 seat player
+20974 strikeobj NAYARD 100 100 300 all
+20974 seat #1
+20974 strikeobj NAYARD 100 100 300 all
+20974 seat player
+20975 waitgone NAYARD 100 100 300 600
+20976 killhouse #2 3
+20976 killhouse #3 3
+20976 seat player
+20976 strikeobj YAYARD 100 100 300 all
+20976 seat #1
+20976 strikeobj YAYARD 100 100 300 all
+20976 seat player
+20977 waitgone YAYARD 100 100 300 600
+20978 killhouse #2 3
+20978 killhouse #3 3
+20978 seat player
+20978 strikeobj GAPILE 100 100 300 all
+20978 seat #1
+20978 strikeobj GAPILE 100 100 300 all
+20978 seat player
+20979 waitgone GAPILE 100 100 300 600
+20980 killhouse #2 3
+20980 killhouse #3 3
+20980 seat player
+20980 strikeobj NAHAND 100 100 300 all
+20980 seat #1
+20980 strikeobj NAHAND 100 100 300 all
+20980 seat player
+20981 waitgone NAHAND 100 100 300 600
+20982 killhouse #2 3
+20982 killhouse #3 3
+20982 seat player
+20982 strikeobj YABRCK 100 100 300 all
+20982 seat #1
+20982 strikeobj YABRCK 100 100 300 all
+20982 seat player
+20983 waitgone YABRCK 100 100 300 600
+20984 killhouse #2 3
+20984 killhouse #3 3
+20984 seat player
+20984 strikeobj YAAIRF 100 100 300 all
+20984 seat #1
+20984 strikeobj YAAIRF 100 100 300 all
+20984 seat player
+20985 waitgone YAAIRF 100 100 300 600
+20986 killhouse #2 3
+20986 killhouse #3 3
+20986 seat player
+20986 strikeobj GAREFN 100 100 300 all
+20986 seat #1
+20986 strikeobj GAREFN 100 100 300 all
+20986 seat player
+20987 waitgone GAREFN 100 100 300 600
+20988 killhouse #2 3
+20988 killhouse #3 3
+20988 seat player
+20988 strikeobj NAREFN 100 100 300 all
+20988 seat #1
+20988 strikeobj NAREFN 100 100 300 all
+20988 seat player
+20989 waitgone NAREFN 100 100 300 600
+20990 killhouse #2 3
+20990 killhouse #3 3
+20990 seat player
+20990 strikeobj YARIREFN 100 100 300 all
+20990 seat #1
+20990 strikeobj YARIREFN 100 100 300 all
+20990 seat player
+20991 waitgone YARIREFN 100 100 300 600
+20992 killhouse #2 3
+20992 killhouse #3 3
+20992 seat player
+20992 strikeobj * 100 100 300 all
+20992 seat #1
+20992 strikeobj * 100 100 300 all
+20992 seat player
+21594 killhouse #2 3
+21594 killhouse #3 3
+21594 seat player
+21594 strikeobj * 100 100 300 all
+21594 seat #1
+21594 strikeobj * 100 100 300 all
+21594 seat player
+22196 killhouse #2 3
+22196 killhouse #3 3
+22196 seat player
+22196 strikeobj * 100 100 300 all
+22196 seat #1
+22196 strikeobj * 100 100 300 all
+22196 seat player
+22798 killhouse #2 3
+22798 killhouse #3 3
+22798 seat player
+22798 strikeobj * 100 100 300 all
+22798 seat #1
+22798 strikeobj * 100 100 300 all
+22798 seat player
+23400 killhouse #2 3
+23400 killhouse #3 3
+23400 seat player
+23400 strikeobj GACNST 100 100 300 all
+23400 seat #1
+23400 strikeobj GACNST 100 100 300 all
+23400 seat player
+23401 waitgone GACNST 100 100 300 600
+23402 killhouse #2 3
+23402 killhouse #3 3
+23402 seat player
+23402 strikeobj NACNST 100 100 300 all
+23402 seat #1
+23402 strikeobj NACNST 100 100 300 all
+23402 seat player
+23403 waitgone NACNST 100 100 300 600
+23404 killhouse #2 3
+23404 killhouse #3 3
+23404 seat player
+23404 strikeobj YACNST 100 100 300 all
+23404 seat #1
+23404 strikeobj YACNST 100 100 300 all
+23404 seat player
+23405 waitgone YACNST 100 100 300 600
+23406 killhouse #2 3
+23406 killhouse #3 3
+23406 seat player
+23406 strikeobj GAWEAP 100 100 300 all
+23406 seat #1
+23406 strikeobj GAWEAP 100 100 300 all
+23406 seat player
+23407 waitgone GAWEAP 100 100 300 600
+23408 killhouse #2 3
+23408 killhouse #3 3
+23408 seat player
+23408 strikeobj NAWEAP 100 100 300 all
+23408 seat #1
+23408 strikeobj NAWEAP 100 100 300 all
+23408 seat player
+23409 waitgone NAWEAP 100 100 300 600
+23410 killhouse #2 3
+23410 killhouse #3 3
+23410 seat player
+23410 strikeobj YAWEAP 100 100 300 all
+23410 seat #1
+23410 strikeobj YAWEAP 100 100 300 all
+23410 seat player
+23411 waitgone YAWEAP 100 100 300 600
+23412 killhouse #2 3
+23412 killhouse #3 3
+23412 seat player
+23412 strikeobj GAAIRC 100 100 300 all
+23412 seat #1
+23412 strikeobj GAAIRC 100 100 300 all
+23412 seat player
+23413 waitgone GAAIRC 100 100 300 600
+23414 killhouse #2 3
+23414 killhouse #3 3
+23414 seat player
+23414 strikeobj GAYARD 100 100 300 all
+23414 seat #1
+23414 strikeobj GAYARD 100 100 300 all
+23414 seat player
+23415 waitgone GAYARD 100 100 300 600
+23416 killhouse #2 3
+23416 killhouse #3 3
+23416 seat player
+23416 strikeobj NAYARD 100 100 300 all
+23416 seat #1
+23416 strikeobj NAYARD 100 100 300 all
+23416 seat player
+23417 waitgone NAYARD 100 100 300 600
+23418 killhouse #2 3
+23418 killhouse #3 3
+23418 seat player
+23418 strikeobj YAYARD 100 100 300 all
+23418 seat #1
+23418 strikeobj YAYARD 100 100 300 all
+23418 seat player
+23419 waitgone YAYARD 100 100 300 600
+23420 killhouse #2 3
+23420 killhouse #3 3
+23420 seat player
+23420 strikeobj GAPILE 100 100 300 all
+23420 seat #1
+23420 strikeobj GAPILE 100 100 300 all
+23420 seat player
+23421 waitgone GAPILE 100 100 300 600
+23422 killhouse #2 3
+23422 killhouse #3 3
+23422 seat player
+23422 strikeobj NAHAND 100 100 300 all
+23422 seat #1
+23422 strikeobj NAHAND 100 100 300 all
+23422 seat player
+23423 waitgone NAHAND 100 100 300 600
+23424 killhouse #2 3
+23424 killhouse #3 3
+23424 seat player
+23424 strikeobj YABRCK 100 100 300 all
+23424 seat #1
+23424 strikeobj YABRCK 100 100 300 all
+23424 seat player
+23425 waitgone YABRCK 100 100 300 600
+23426 killhouse #2 3
+23426 killhouse #3 3
+23426 seat player
+23426 strikeobj YAAIRF 100 100 300 all
+23426 seat #1
+23426 strikeobj YAAIRF 100 100 300 all
+23426 seat player
+23427 waitgone YAAIRF 100 100 300 600
+23428 killhouse #2 3
+23428 killhouse #3 3
+23428 seat player
+23428 strikeobj GAREFN 100 100 300 all
+23428 seat #1
+23428 strikeobj GAREFN 100 100 300 all
+23428 seat player
+23429 waitgone GAREFN 100 100 300 600
+23430 killhouse #2 3
+23430 killhouse #3 3
+23430 seat player
+23430 strikeobj NAREFN 100 100 300 all
+23430 seat #1
+23430 strikeobj NAREFN 100 100 300 all
+23430 seat player
+23431 waitgone NAREFN 100 100 300 600
+23432 killhouse #2 3
+23432 killhouse #3 3
+23432 seat player
+23432 strikeobj YARIREFN 100 100 300 all
+23432 seat #1
+23432 strikeobj YARIREFN 100 100 300 all
+23432 seat player
+23433 waitgone YARIREFN 100 100 300 600
+23434 killhouse #2 3
+23434 killhouse #3 3
+23434 seat player
+23434 strikeobj * 100 100 300 all
+23434 seat #1
+23434 strikeobj * 100 100 300 all
+23434 seat player
+24036 killhouse #2 3
+24036 killhouse #3 3
+24036 seat player
+24036 strikeobj * 100 100 300 all
+24036 seat #1
+24036 strikeobj * 100 100 300 all
+24036 seat player
+24638 killhouse #2 3
+24638 killhouse #3 3
+24638 seat player
+24638 strikeobj * 100 100 300 all
+24638 seat #1
+24638 strikeobj * 100 100 300 all
+24638 seat player
+25240 killhouse #2 3
+25240 killhouse #3 3
+25240 seat player
+25240 strikeobj * 100 100 300 all
+25240 seat #1
+25240 strikeobj * 100 100 300 all
+25240 seat player
+25842 killhouse #2 3
+25842 killhouse #3 3
+25842 seat player
+25842 strikeobj GACNST 100 100 300 all
+25842 seat #1
+25842 strikeobj GACNST 100 100 300 all
+25842 seat player
+25843 waitgone GACNST 100 100 300 600
+25844 killhouse #2 3
+25844 killhouse #3 3
+25844 seat player
+25844 strikeobj NACNST 100 100 300 all
+25844 seat #1
+25844 strikeobj NACNST 100 100 300 all
+25844 seat player
+25845 waitgone NACNST 100 100 300 600
+25846 killhouse #2 3
+25846 killhouse #3 3
+25846 seat player
+25846 strikeobj YACNST 100 100 300 all
+25846 seat #1
+25846 strikeobj YACNST 100 100 300 all
+25846 seat player
+25847 waitgone YACNST 100 100 300 600
+25848 killhouse #2 3
+25848 killhouse #3 3
+25848 seat player
+25848 strikeobj GAWEAP 100 100 300 all
+25848 seat #1
+25848 strikeobj GAWEAP 100 100 300 all
+25848 seat player
+25849 waitgone GAWEAP 100 100 300 600
+25850 killhouse #2 3
+25850 killhouse #3 3
+25850 seat player
+25850 strikeobj NAWEAP 100 100 300 all
+25850 seat #1
+25850 strikeobj NAWEAP 100 100 300 all
+25850 seat player
+25851 waitgone NAWEAP 100 100 300 600
+25852 killhouse #2 3
+25852 killhouse #3 3
+25852 seat player
+25852 strikeobj YAWEAP 100 100 300 all
+25852 seat #1
+25852 strikeobj YAWEAP 100 100 300 all
+25852 seat player
+25853 waitgone YAWEAP 100 100 300 600
+25854 killhouse #2 3
+25854 killhouse #3 3
+25854 seat player
+25854 strikeobj GAAIRC 100 100 300 all
+25854 seat #1
+25854 strikeobj GAAIRC 100 100 300 all
+25854 seat player
+25855 waitgone GAAIRC 100 100 300 600
+25856 killhouse #2 3
+25856 killhouse #3 3
+25856 seat player
+25856 strikeobj GAYARD 100 100 300 all
+25856 seat #1
+25856 strikeobj GAYARD 100 100 300 all
+25856 seat player
+25857 waitgone GAYARD 100 100 300 600
+25858 killhouse #2 3
+25858 killhouse #3 3
+25858 seat player
+25858 strikeobj NAYARD 100 100 300 all
+25858 seat #1
+25858 strikeobj NAYARD 100 100 300 all
+25858 seat player
+25859 waitgone NAYARD 100 100 300 600
+25860 killhouse #2 3
+25860 killhouse #3 3
+25860 seat player
+25860 strikeobj YAYARD 100 100 300 all
+25860 seat #1
+25860 strikeobj YAYARD 100 100 300 all
+25860 seat player
+25861 waitgone YAYARD 100 100 300 600
+25862 killhouse #2 3
+25862 killhouse #3 3
+25862 seat player
+25862 strikeobj GAPILE 100 100 300 all
+25862 seat #1
+25862 strikeobj GAPILE 100 100 300 all
+25862 seat player
+25863 waitgone GAPILE 100 100 300 600
+25864 killhouse #2 3
+25864 killhouse #3 3
+25864 seat player
+25864 strikeobj NAHAND 100 100 300 all
+25864 seat #1
+25864 strikeobj NAHAND 100 100 300 all
+25864 seat player
+25865 waitgone NAHAND 100 100 300 600
+25866 killhouse #2 3
+25866 killhouse #3 3
+25866 seat player
+25866 strikeobj YABRCK 100 100 300 all
+25866 seat #1
+25866 strikeobj YABRCK 100 100 300 all
+25866 seat player
+25867 waitgone YABRCK 100 100 300 600
+25868 killhouse #2 3
+25868 killhouse #3 3
+25868 seat player
+25868 strikeobj YAAIRF 100 100 300 all
+25868 seat #1
+25868 strikeobj YAAIRF 100 100 300 all
+25868 seat player
+25869 waitgone YAAIRF 100 100 300 600
+25870 killhouse #2 3
+25870 killhouse #3 3
+25870 seat player
+25870 strikeobj GAREFN 100 100 300 all
+25870 seat #1
+25870 strikeobj GAREFN 100 100 300 all
+25870 seat player
+25871 waitgone GAREFN 100 100 300 600
+25872 killhouse #2 3
+25872 killhouse #3 3
+25872 seat player
+25872 strikeobj NAREFN 100 100 300 all
+25872 seat #1
+25872 strikeobj NAREFN 100 100 300 all
+25872 seat player
+25873 waitgone NAREFN 100 100 300 600
+25874 killhouse #2 3
+25874 killhouse #3 3
+25874 seat player
+25874 strikeobj YARIREFN 100 100 300 all
+25874 seat #1
+25874 strikeobj YARIREFN 100 100 300 all
+25874 seat player
+25875 waitgone YARIREFN 100 100 300 600
+25876 killhouse #2 3
+25876 killhouse #3 3
+25876 seat player
+25876 strikeobj * 100 100 300 all
+25876 seat #1
+25876 strikeobj * 100 100 300 all
+25876 seat player
+26478 killhouse #2 3
+26478 killhouse #3 3
+26478 seat player
+26478 strikeobj * 100 100 300 all
+26478 seat #1
+26478 strikeobj * 100 100 300 all
+26478 seat player
+27080 killhouse #2 3
+27080 killhouse #3 3
+27080 seat player
+27080 strikeobj * 100 100 300 all
+27080 seat #1
+27080 strikeobj * 100 100 300 all
+27080 seat player
+27682 killhouse #2 3
+27682 killhouse #3 3
+27682 seat player
+27682 strikeobj * 100 100 300 all
+27682 seat #1
+27682 strikeobj * 100 100 300 all
+27682 seat player
+28284 killhouse #2 3
+28284 killhouse #3 3
+28284 seat player
+28284 strikeobj GACNST 100 100 300 all
+28284 seat #1
+28284 strikeobj GACNST 100 100 300 all
+28284 seat player
+28285 waitgone GACNST 100 100 300 600
+28286 killhouse #2 3
+28286 killhouse #3 3
+28286 seat player
+28286 strikeobj NACNST 100 100 300 all
+28286 seat #1
+28286 strikeobj NACNST 100 100 300 all
+28286 seat player
+28287 waitgone NACNST 100 100 300 600
+28288 killhouse #2 3
+28288 killhouse #3 3
+28288 seat player
+28288 strikeobj YACNST 100 100 300 all
+28288 seat #1
+28288 strikeobj YACNST 100 100 300 all
+28288 seat player
+28289 waitgone YACNST 100 100 300 600
+28290 killhouse #2 3
+28290 killhouse #3 3
+28290 seat player
+28290 strikeobj GAWEAP 100 100 300 all
+28290 seat #1
+28290 strikeobj GAWEAP 100 100 300 all
+28290 seat player
+28291 waitgone GAWEAP 100 100 300 600
+28292 killhouse #2 3
+28292 killhouse #3 3
+28292 seat player
+28292 strikeobj NAWEAP 100 100 300 all
+28292 seat #1
+28292 strikeobj NAWEAP 100 100 300 all
+28292 seat player
+28293 waitgone NAWEAP 100 100 300 600
+28294 killhouse #2 3
+28294 killhouse #3 3
+28294 seat player
+28294 strikeobj YAWEAP 100 100 300 all
+28294 seat #1
+28294 strikeobj YAWEAP 100 100 300 all
+28294 seat player
+28295 waitgone YAWEAP 100 100 300 600
+28296 killhouse #2 3
+28296 killhouse #3 3
+28296 seat player
+28296 strikeobj GAAIRC 100 100 300 all
+28296 seat #1
+28296 strikeobj GAAIRC 100 100 300 all
+28296 seat player
+28297 waitgone GAAIRC 100 100 300 600
+28298 killhouse #2 3
+28298 killhouse #3 3
+28298 seat player
+28298 strikeobj GAYARD 100 100 300 all
+28298 seat #1
+28298 strikeobj GAYARD 100 100 300 all
+28298 seat player
+28299 waitgone GAYARD 100 100 300 600
+28300 killhouse #2 3
+28300 killhouse #3 3
+28300 seat player
+28300 strikeobj NAYARD 100 100 300 all
+28300 seat #1
+28300 strikeobj NAYARD 100 100 300 all
+28300 seat player
+28301 waitgone NAYARD 100 100 300 600
+28302 killhouse #2 3
+28302 killhouse #3 3
+28302 seat player
+28302 strikeobj YAYARD 100 100 300 all
+28302 seat #1
+28302 strikeobj YAYARD 100 100 300 all
+28302 seat player
+28303 waitgone YAYARD 100 100 300 600
+28304 killhouse #2 3
+28304 killhouse #3 3
+28304 seat player
+28304 strikeobj GAPILE 100 100 300 all
+28304 seat #1
+28304 strikeobj GAPILE 100 100 300 all
+28304 seat player
+28305 waitgone GAPILE 100 100 300 600
+28306 killhouse #2 3
+28306 killhouse #3 3
+28306 seat player
+28306 strikeobj NAHAND 100 100 300 all
+28306 seat #1
+28306 strikeobj NAHAND 100 100 300 all
+28306 seat player
+28307 waitgone NAHAND 100 100 300 600
+28308 killhouse #2 3
+28308 killhouse #3 3
+28308 seat player
+28308 strikeobj YABRCK 100 100 300 all
+28308 seat #1
+28308 strikeobj YABRCK 100 100 300 all
+28308 seat player
+28309 waitgone YABRCK 100 100 300 600
+28310 killhouse #2 3
+28310 killhouse #3 3
+28310 seat player
+28310 strikeobj YAAIRF 100 100 300 all
+28310 seat #1
+28310 strikeobj YAAIRF 100 100 300 all
+28310 seat player
+28311 waitgone YAAIRF 100 100 300 600
+28312 killhouse #2 3
+28312 killhouse #3 3
+28312 seat player
+28312 strikeobj GAREFN 100 100 300 all
+28312 seat #1
+28312 strikeobj GAREFN 100 100 300 all
+28312 seat player
+28313 waitgone GAREFN 100 100 300 600
+28314 killhouse #2 3
+28314 killhouse #3 3
+28314 seat player
+28314 strikeobj NAREFN 100 100 300 all
+28314 seat #1
+28314 strikeobj NAREFN 100 100 300 all
+28314 seat player
+28315 waitgone NAREFN 100 100 300 600
+28316 killhouse #2 3
+28316 killhouse #3 3
+28316 seat player
+28316 strikeobj YARIREFN 100 100 300 all
+28316 seat #1
+28316 strikeobj YARIREFN 100 100 300 all
+28316 seat player
+28317 waitgone YARIREFN 100 100 300 600
+28318 killhouse #2 3
+28318 killhouse #3 3
+28318 seat player
+28318 strikeobj * 100 100 300 all
+28318 seat #1
+28318 strikeobj * 100 100 300 all
+28318 seat player
+28920 killhouse #2 3
+28920 killhouse #3 3
+28920 seat player
+28920 strikeobj * 100 100 300 all
+28920 seat #1
+28920 strikeobj * 100 100 300 all
+28920 seat player
+29522 killhouse #2 3
+29522 killhouse #3 3
+29522 seat player
+29522 strikeobj * 100 100 300 all
+29522 seat #1
+29522 strikeobj * 100 100 300 all
+29522 seat player
+30124 killhouse #2 3
+30124 killhouse #3 3
+30124 seat player
+30124 strikeobj * 100 100 300 all
+30124 seat #1
+30124 strikeobj * 100 100 300 all
+30727 seat player
+30728 quit

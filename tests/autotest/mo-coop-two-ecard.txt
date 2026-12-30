@@ -1,0 +1,353 @@
+; Mental Omega co-op mission Epsilon The Cardinal [coop_ecard] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-ecard.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-ecard.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Both people destroy the Soviet Psychic Tower, repair plants and mobile factories, and then hold the Psychic Amplifier.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: PsiCorps win" near frame 25400 (Lose action of trigger 01000670 '[Win] Outro 05').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+700 seat #0
+701 killhouse #2 3
+701 killhouse #3 3
+761 killhouse #2 3
+761 killhouse #3 3
+821 killhouse #2 3
+821 killhouse #3 3
+881 killhouse #2 3
+881 killhouse #3 3
+941 killhouse #2 3
+941 killhouse #3 3
+1001 killhouse #2 3
+1001 killhouse #3 3
+1001 seat #0
+1001 strikeobj YAPSYT 100 100 300 all
+1001 seat #1
+1001 strikeobj YAPSYT 100 100 300 all
+1001 seat #0
+1002 waitgone YAPSYT 100 100 300 900
+1003 killhouse #2 3
+1003 killhouse #3 3
+1003 seat #0
+1003 strikeobj NABNKRR 100 100 300 all
+1003 seat #1
+1003 strikeobj NABNKRR 100 100 300 all
+1003 seat #0
+1004 waitgone NABNKRR 100 100 300 900
+1005 killhouse #2 3
+1005 killhouse #3 3
+1005 seat #0
+1005 strikeobj MWF 100 100 300 all
+1005 seat #1
+1005 strikeobj MWF 100 100 300 all
+1005 seat #0
+1006 waitgone MWF 100 100 300 900
+1007 killhouse #2 3
+1007 killhouse #3 3
+1007 seat #0
+1007 strikeobj NAIRDM 100 100 300 all
+1007 seat #1
+1007 strikeobj NAIRDM 100 100 300 all
+1007 seat #0
+1008 waitgone NAIRDM 100 100 300 900
+1009 seat #0
+1010 killhouse #2 3
+1010 killhouse #3 3
+1010 seat #0
+1010 strikeobj YAPSYT 100 100 300 all
+1010 seat #1
+1010 strikeobj YAPSYT 100 100 300 all
+1010 seat #0
+1011 waitgone YAPSYT 100 100 300 900
+1012 killhouse #2 3
+1012 killhouse #3 3
+1012 seat #0
+1012 strikeobj NABNKRR 100 100 300 all
+1012 seat #1
+1012 strikeobj NABNKRR 100 100 300 all
+1012 seat #0
+1013 waitgone NABNKRR 100 100 300 900
+1014 killhouse #2 3
+1014 killhouse #3 3
+1014 seat #0
+1014 strikeobj MWF 100 100 300 all
+1014 seat #1
+1014 strikeobj MWF 100 100 300 all
+1014 seat #0
+1015 waitgone MWF 100 100 300 900
+1016 killhouse #2 3
+1016 killhouse #3 3
+1016 seat #0
+1016 strikeobj NAIRDM 100 100 300 all
+1016 seat #1
+1016 strikeobj NAIRDM 100 100 300 all
+1016 seat #0
+1017 waitgone NAIRDM 100 100 300 900
+1018 seat #0
+1019 killhouse #2 3
+1019 killhouse #3 3
+1019 seat #0
+1019 strikeobj YAPSYT 100 100 300 all
+1019 seat #1
+1019 strikeobj YAPSYT 100 100 300 all
+1019 seat #0
+1020 waitgone YAPSYT 100 100 300 900
+1021 killhouse #2 3
+1021 killhouse #3 3
+1021 seat #0
+1021 strikeobj NABNKRR 100 100 300 all
+1021 seat #1
+1021 strikeobj NABNKRR 100 100 300 all
+1021 seat #0
+1022 waitgone NABNKRR 100 100 300 900
+1023 killhouse #2 3
+1023 killhouse #3 3
+1023 seat #0
+1023 strikeobj MWF 100 100 300 all
+1023 seat #1
+1023 strikeobj MWF 100 100 300 all
+1023 seat #0
+1024 waitgone MWF 100 100 300 900
+1025 killhouse #2 3
+1025 killhouse #3 3
+1025 seat #0
+1025 strikeobj NAIRDM 100 100 300 all
+1025 seat #1
+1025 strikeobj NAIRDM 100 100 300 all
+1025 seat #0
+1026 waitgone NAIRDM 100 100 300 900
+1027 seat #0
+1028 killhouse #2 3
+1028 killhouse #3 3
+1028 seat #0
+1028 strikeobj YAPSYT 100 100 300 all
+1028 seat #1
+1028 strikeobj YAPSYT 100 100 300 all
+1028 seat #0
+1029 waitgone YAPSYT 100 100 300 900
+1030 killhouse #2 3
+1030 killhouse #3 3
+1030 seat #0
+1030 strikeobj NABNKRR 100 100 300 all
+1030 seat #1
+1030 strikeobj NABNKRR 100 100 300 all
+1030 seat #0
+1031 waitgone NABNKRR 100 100 300 900
+1032 killhouse #2 3
+1032 killhouse #3 3
+1032 seat #0
+1032 strikeobj MWF 100 100 300 all
+1032 seat #1
+1032 strikeobj MWF 100 100 300 all
+1032 seat #0
+1033 waitgone MWF 100 100 300 900
+1034 killhouse #2 3
+1034 killhouse #3 3
+1034 seat #0
+1034 strikeobj NAIRDM 100 100 300 all
+1034 seat #1
+1034 strikeobj NAIRDM 100 100 300 all
+1034 seat #0
+1035 waitgone NAIRDM 100 100 300 900
+1036 seat #0
+1037 killhouse #2 3
+1037 killhouse #3 3
+1037 seat #0
+1037 strikeobj YAPSYT 100 100 300 all
+1037 seat #1
+1037 strikeobj YAPSYT 100 100 300 all
+1037 seat #0
+1038 waitgone YAPSYT 100 100 300 900
+1039 killhouse #2 3
+1039 killhouse #3 3
+1039 seat #0
+1039 strikeobj NABNKRR 100 100 300 all
+1039 seat #1
+1039 strikeobj NABNKRR 100 100 300 all
+1039 seat #0
+1040 waitgone NABNKRR 100 100 300 900
+1041 killhouse #2 3
+1041 killhouse #3 3
+1041 seat #0
+1041 strikeobj MWF 100 100 300 all
+1041 seat #1
+1041 strikeobj MWF 100 100 300 all
+1041 seat #0
+1042 waitgone MWF 100 100 300 900
+1043 killhouse #2 3
+1043 killhouse #3 3
+1043 seat #0
+1043 strikeobj NAIRDM 100 100 300 all
+1043 seat #1
+1043 strikeobj NAIRDM 100 100 300 all
+1043 seat #0
+1044 waitgone NAIRDM 100 100 300 900
+1045 seat #0
+1046 killhouse #2 3
+1046 killhouse #3 3
+1046 seat #0
+1046 strikeobj YAPSYT 100 100 300 all
+1046 seat #1
+1046 strikeobj YAPSYT 100 100 300 all
+1046 seat #0
+1047 waitgone YAPSYT 100 100 300 900
+1048 killhouse #2 3
+1048 killhouse #3 3
+1048 seat #0
+1048 strikeobj NABNKRR 100 100 300 all
+1048 seat #1
+1048 strikeobj NABNKRR 100 100 300 all
+1048 seat #0
+1049 waitgone NABNKRR 100 100 300 900
+1050 killhouse #2 3
+1050 killhouse #3 3
+1050 seat #0
+1050 strikeobj MWF 100 100 300 all
+1050 seat #1
+1050 strikeobj MWF 100 100 300 all
+1050 seat #0
+1051 waitgone MWF 100 100 300 900
+1052 killhouse #2 3
+1052 killhouse #3 3
+1052 seat #0
+1052 strikeobj NAIRDM 100 100 300 all
+1052 seat #1
+1052 strikeobj NAIRDM 100 100 300 all
+1052 seat #0
+1053 waitgone NAIRDM 100 100 300 900
+1054 seat #0
+1055 killhouse #2 3
+1055 killhouse #3 3
+1055 seat #0
+1055 strikeobj YAPSYT 100 100 300 all
+1055 seat #1
+1055 strikeobj YAPSYT 100 100 300 all
+1055 seat #0
+1056 waitgone YAPSYT 100 100 300 900
+1057 killhouse #2 3
+1057 killhouse #3 3
+1057 seat #0
+1057 strikeobj NABNKRR 100 100 300 all
+1057 seat #1
+1057 strikeobj NABNKRR 100 100 300 all
+1057 seat #0
+1058 waitgone NABNKRR 100 100 300 900
+1059 killhouse #2 3
+1059 killhouse #3 3
+1059 seat #0
+1059 strikeobj MWF 100 100 300 all
+1059 seat #1
+1059 strikeobj MWF 100 100 300 all
+1059 seat #0
+1060 waitgone MWF 100 100 300 900
+1061 killhouse #2 3
+1061 killhouse #3 3
+1061 seat #0
+1061 strikeobj NAIRDM 100 100 300 all
+1061 seat #1
+1061 strikeobj NAIRDM 100 100 300 all
+1061 seat #0
+1062 waitgone NAIRDM 100 100 300 900
+1063 seat #0
+1064 killhouse #2 3
+1064 killhouse #3 3
+1064 seat #0
+1064 strikeobj YAPSYT 100 100 300 all
+1064 seat #1
+1064 strikeobj YAPSYT 100 100 300 all
+1064 seat #0
+1065 waitgone YAPSYT 100 100 300 900
+1066 killhouse #2 3
+1066 killhouse #3 3
+1066 seat #0
+1066 strikeobj NABNKRR 100 100 300 all
+1066 seat #1
+1066 strikeobj NABNKRR 100 100 300 all
+1066 seat #0
+1067 waitgone NABNKRR 100 100 300 900
+1068 killhouse #2 3
+1068 killhouse #3 3
+1068 seat #0
+1068 strikeobj MWF 100 100 300 all
+1068 seat #1
+1068 strikeobj MWF 100 100 300 all
+1068 seat #0
+1069 waitgone MWF 100 100 300 900
+1070 killhouse #2 3
+1070 killhouse #3 3
+1070 seat #0
+1070 strikeobj NAIRDM 100 100 300 all
+1070 seat #1
+1070 strikeobj NAIRDM 100 100 300 all
+1070 seat #0
+1071 waitgone NAIRDM 100 100 300 900
+1072 seat #0
+1073 killhouse #2 3
+1073 killhouse #3 3
+1073 seat #0
+1073 strikeobj YAPSYT 100 100 300 all
+1073 seat #1
+1073 strikeobj YAPSYT 100 100 300 all
+1073 seat #0
+1074 waitgone YAPSYT 100 100 300 900
+1075 killhouse #2 3
+1075 killhouse #3 3
+1075 seat #0
+1075 strikeobj NABNKRR 100 100 300 all
+1075 seat #1
+1075 strikeobj NABNKRR 100 100 300 all
+1075 seat #0
+1076 waitgone NABNKRR 100 100 300 900
+1077 killhouse #2 3
+1077 killhouse #3 3
+1077 seat #0
+1077 strikeobj MWF 100 100 300 all
+1077 seat #1
+1077 strikeobj MWF 100 100 300 all
+1077 seat #0
+1078 waitgone MWF 100 100 300 900
+1079 killhouse #2 3
+1079 killhouse #3 3
+1079 seat #0
+1079 strikeobj NAIRDM 100 100 300 all
+1079 seat #1
+1079 strikeobj NAIRDM 100 100 300 all
+1079 seat #0
+1080 waitgone NAIRDM 100 100 300 900
+1081 seat #0
+1082 killhouse #2 3
+1082 killhouse #3 3
+1082 seat #0
+1082 strikeobj YAPSYT 100 100 300 all
+1082 seat #1
+1082 strikeobj YAPSYT 100 100 300 all
+1082 seat #0
+1083 waitgone YAPSYT 100 100 300 900
+1084 killhouse #2 3
+1084 killhouse #3 3
+1084 seat #0
+1084 strikeobj NABNKRR 100 100 300 all
+1084 seat #1
+1084 strikeobj NABNKRR 100 100 300 all
+1084 seat #0
+1085 waitgone NABNKRR 100 100 300 900
+1086 killhouse #2 3
+1086 killhouse #3 3
+1086 seat #0
+1086 strikeobj MWF 100 100 300 all
+1086 seat #1
+1086 strikeobj MWF 100 100 300 all
+1086 seat #0
+1087 waitgone MWF 100 100 300 900
+1088 killhouse #2 3
+1088 killhouse #3 3
+1088 seat #0
+1088 strikeobj NAIRDM 100 100 300 all
+1088 seat #1
+1088 strikeobj NAIRDM 100 100 300 all
+1088 seat #0
+1089 waitgone NAIRDM 100 100 300 900
+1090 seat #0
+1091 killhouse #2 3
+1091 killhouse #3 3
+1989 quit

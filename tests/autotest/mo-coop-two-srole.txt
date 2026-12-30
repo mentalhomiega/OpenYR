@@ -1,0 +1,6461 @@
+; Mental Omega co-op mission Soviet Role Reversal [coop_srole] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-srole.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-srole.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The ships destroy the two Grand Cannons, and then soldiers and ships destroy the seven kinds of building that the objective names.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Latin win" near frame 37100 (Lose action of trigger 01000157 '[WIN] 03').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+900 seat #0
+901 killhouse #2 3
+901 killhouse #3 3
+901 seat #0
+901 strikeobj GTGCAN 46 83 300 all
+901 seat #1
+901 strikeobj GTGCAN 46 83 300 all
+901 seat #0
+902 waitgone GTGCAN 46 83 300 900
+903 killhouse #2 3
+903 killhouse #3 3
+903 seat #0
+903 strikeobj GTGCAN 104 145 300 all
+903 seat #1
+903 strikeobj GTGCAN 104 145 300 all
+903 seat #0
+904 waitgone GTGCAN 104 145 300 900
+905 killhouse #2 3
+905 killhouse #3 3
+905 seat #0
+905 strikeobj GTGCAN 46 83 300 all
+905 seat #1
+905 strikeobj GTGCAN 46 83 300 all
+905 seat #0
+906 waitgone GTGCAN 46 83 300 900
+907 killhouse #2 3
+907 killhouse #3 3
+907 seat #0
+907 strikeobj GTGCAN 104 145 300 all
+907 seat #1
+907 strikeobj GTGCAN 104 145 300 all
+907 seat #0
+908 waitgone GTGCAN 104 145 300 900
+909 killhouse #2 3
+909 killhouse #3 3
+909 seat #0
+909 strikeobj GTGCAN 46 83 300 all
+909 seat #1
+909 strikeobj GTGCAN 46 83 300 all
+909 seat #0
+910 waitgone GTGCAN 46 83 300 900
+911 killhouse #2 3
+911 killhouse #3 3
+911 seat #0
+911 strikeobj GTGCAN 104 145 300 all
+911 seat #1
+911 strikeobj GTGCAN 104 145 300 all
+911 seat #0
+912 waitgone GTGCAN 104 145 300 900
+913 killhouse #2 3
+913 killhouse #3 3
+913 seat #0
+913 strikeobj GTGCAN 46 83 300 all
+913 seat #1
+913 strikeobj GTGCAN 46 83 300 all
+913 seat #0
+914 waitgone GTGCAN 46 83 300 900
+915 killhouse #2 3
+915 killhouse #3 3
+915 seat #0
+915 strikeobj GTGCAN 104 145 300 all
+915 seat #1
+915 strikeobj GTGCAN 104 145 300 all
+915 seat #0
+916 waitgone GTGCAN 104 145 300 900
+917 killhouse #2 3
+917 killhouse #3 3
+917 seat #0
+917 strikeobj GTGCAN 46 83 300 all
+917 seat #1
+917 strikeobj GTGCAN 46 83 300 all
+917 seat #0
+918 waitgone GTGCAN 46 83 300 900
+919 killhouse #2 3
+919 killhouse #3 3
+919 seat #0
+919 strikeobj GTGCAN 104 145 300 all
+919 seat #1
+919 strikeobj GTGCAN 104 145 300 all
+919 seat #0
+920 waitgone GTGCAN 104 145 300 900
+921 killhouse #2 3
+921 killhouse #3 3
+921 seat #0
+921 strikeobj GTGCAN 46 83 300 all
+921 seat #1
+921 strikeobj GTGCAN 46 83 300 all
+921 seat #0
+922 waitgone GTGCAN 46 83 300 900
+923 killhouse #2 3
+923 killhouse #3 3
+923 seat #0
+923 strikeobj GTGCAN 104 145 300 all
+923 seat #1
+923 strikeobj GTGCAN 104 145 300 all
+923 seat #0
+924 waitgone GTGCAN 104 145 300 900
+925 killhouse #2 3
+925 killhouse #3 3
+925 seat #0
+925 strikeobj GTGCAN 46 83 300 all
+925 seat #1
+925 strikeobj GTGCAN 46 83 300 all
+925 seat #0
+926 waitgone GTGCAN 46 83 300 900
+927 killhouse #2 3
+927 killhouse #3 3
+927 seat #0
+927 strikeobj GTGCAN 104 145 300 all
+927 seat #1
+927 strikeobj GTGCAN 104 145 300 all
+927 seat #0
+928 waitgone GTGCAN 104 145 300 900
+929 killhouse #2 3
+929 killhouse #3 3
+929 seat #0
+929 strikeobj GTGCAN 46 83 300 all
+929 seat #1
+929 strikeobj GTGCAN 46 83 300 all
+929 seat #0
+930 waitgone GTGCAN 46 83 300 900
+931 killhouse #2 3
+931 killhouse #3 3
+931 seat #0
+931 strikeobj GTGCAN 104 145 300 all
+931 seat #1
+931 strikeobj GTGCAN 104 145 300 all
+931 seat #0
+932 waitgone GTGCAN 104 145 300 900
+933 killhouse #2 3
+933 killhouse #3 3
+933 seat #0
+933 strikeobj GTGCAN 46 83 300 all
+933 seat #1
+933 strikeobj GTGCAN 46 83 300 all
+933 seat #0
+934 waitgone GTGCAN 46 83 300 900
+935 killhouse #2 3
+935 killhouse #3 3
+935 seat #0
+935 strikeobj GTGCAN 104 145 300 all
+935 seat #1
+935 strikeobj GTGCAN 104 145 300 all
+935 seat #0
+936 waitgone GTGCAN 104 145 300 900
+937 killhouse #2 3
+937 killhouse #3 3
+937 seat #0
+937 strikeobj GTGCAN 46 83 300 all
+937 seat #1
+937 strikeobj GTGCAN 46 83 300 all
+937 seat #0
+938 waitgone GTGCAN 46 83 300 900
+939 killhouse #2 3
+939 killhouse #3 3
+939 seat #0
+939 strikeobj GTGCAN 104 145 300 all
+939 seat #1
+939 strikeobj GTGCAN 104 145 300 all
+939 seat #0
+940 waitgone GTGCAN 104 145 300 900
+941 killhouse #2 3
+941 killhouse #3 3
+941 seat #0
+941 strikeobj GTGCAN 46 83 300 all
+941 seat #1
+941 strikeobj GTGCAN 46 83 300 all
+941 seat #0
+942 waitgone GTGCAN 46 83 300 900
+943 killhouse #2 3
+943 killhouse #3 3
+943 seat #0
+943 strikeobj GTGCAN 104 145 300 all
+943 seat #1
+943 strikeobj GTGCAN 104 145 300 all
+943 seat #0
+944 waitgone GTGCAN 104 145 300 900
+945 killhouse #2 3
+945 killhouse #3 3
+945 seat #0
+945 strikeobj GTGCAN 46 83 300 all
+945 seat #1
+945 strikeobj GTGCAN 46 83 300 all
+945 seat #0
+946 waitgone GTGCAN 46 83 300 900
+947 killhouse #2 3
+947 killhouse #3 3
+947 seat #0
+947 strikeobj GTGCAN 104 145 300 all
+947 seat #1
+947 strikeobj GTGCAN 104 145 300 all
+947 seat #0
+948 waitgone GTGCAN 104 145 300 900
+949 killhouse #2 3
+949 killhouse #3 3
+949 seat #0
+949 strikeobj GTGCAN 46 83 300 all
+949 seat #1
+949 strikeobj GTGCAN 46 83 300 all
+949 seat #0
+950 waitgone GTGCAN 46 83 300 900
+951 killhouse #2 3
+951 killhouse #3 3
+951 seat #0
+951 strikeobj GTGCAN 104 145 300 all
+951 seat #1
+951 strikeobj GTGCAN 104 145 300 all
+951 seat #0
+952 waitgone GTGCAN 104 145 300 900
+953 killhouse #2 3
+953 killhouse #3 3
+953 seat #0
+953 strikeobj GTGCAN 46 83 300 all
+953 seat #1
+953 strikeobj GTGCAN 46 83 300 all
+953 seat #0
+954 waitgone GTGCAN 46 83 300 900
+955 killhouse #2 3
+955 killhouse #3 3
+955 seat #0
+955 strikeobj GTGCAN 104 145 300 all
+955 seat #1
+955 strikeobj GTGCAN 104 145 300 all
+955 seat #0
+956 waitgone GTGCAN 104 145 300 900
+957 killhouse #2 3
+957 killhouse #3 3
+957 seat #0
+957 strikeobj GTGCAN 46 83 300 all
+957 seat #1
+957 strikeobj GTGCAN 46 83 300 all
+957 seat #0
+958 waitgone GTGCAN 46 83 300 900
+959 killhouse #2 3
+959 killhouse #3 3
+959 seat #0
+959 strikeobj GTGCAN 104 145 300 all
+959 seat #1
+959 strikeobj GTGCAN 104 145 300 all
+959 seat #0
+960 waitgone GTGCAN 104 145 300 900
+961 killhouse #2 3
+961 killhouse #3 3
+961 seat #0
+961 strikeobj GTGCAN 46 83 300 all
+961 seat #1
+961 strikeobj GTGCAN 46 83 300 all
+961 seat #0
+962 waitgone GTGCAN 46 83 300 900
+963 killhouse #2 3
+963 killhouse #3 3
+963 seat #0
+963 strikeobj GTGCAN 104 145 300 all
+963 seat #1
+963 strikeobj GTGCAN 104 145 300 all
+963 seat #0
+964 waitgone GTGCAN 104 145 300 900
+965 seat #0
+966 waittrigger 01000057 2000
+967 killhouse #2 3
+967 killhouse #3 3
+1117 killhouse #2 3
+1117 killhouse #3 3
+1267 killhouse #2 3
+1267 killhouse #3 3
+1417 killhouse #2 3
+1417 killhouse #3 3
+1567 killhouse #2 3
+1567 killhouse #3 3
+1717 killhouse #2 3
+1717 killhouse #3 3
+1867 killhouse #2 3
+1867 killhouse #3 3
+2017 killhouse #2 3
+2017 killhouse #3 3
+2167 killhouse #2 3
+2167 killhouse #3 3
+2317 killhouse #2 3
+2317 killhouse #3 3
+2467 killhouse #2 3
+2467 killhouse #3 3
+2617 killhouse #2 3
+2617 killhouse #3 3
+2767 killhouse #2 3
+2767 killhouse #3 3
+2917 killhouse #2 3
+2917 killhouse #3 3
+3067 killhouse #2 3
+3067 killhouse #3 3
+3217 killhouse #2 3
+3217 killhouse #3 3
+3367 killhouse #2 3
+3367 killhouse #3 3
+3467 seat #0
+3468 killhouse #2 3
+3468 killhouse #3 3
+3468 seat #0
+3468 place E2
+3468 produce E2
+3468 place SHK
+3468 produce SHK
+3468 seat #1
+3468 place E2
+3468 produce E2
+3468 place SHK
+3468 produce SHK
+3468 seat #0
+3528 killhouse #2 3
+3528 killhouse #3 3
+3528 seat #0
+3528 place E2
+3528 produce E2
+3528 place SHK
+3528 produce SHK
+3528 seat #1
+3528 place E2
+3528 produce E2
+3528 place SHK
+3528 produce SHK
+3528 seat #0
+3588 killhouse #2 3
+3588 killhouse #3 3
+3588 seat #0
+3588 place E2
+3588 produce E2
+3588 place SHK
+3588 produce SHK
+3588 seat #1
+3588 place E2
+3588 produce E2
+3588 place SHK
+3588 produce SHK
+3588 seat #0
+3648 killhouse #2 3
+3648 killhouse #3 3
+3648 seat #0
+3648 place E2
+3648 produce E2
+3648 place SHK
+3648 produce SHK
+3648 seat #1
+3648 place E2
+3648 produce E2
+3648 place SHK
+3648 produce SHK
+3648 seat #0
+3708 killhouse #2 3
+3708 killhouse #3 3
+3708 seat #0
+3708 place E2
+3708 produce E2
+3708 place SHK
+3708 produce SHK
+3708 seat #1
+3708 place E2
+3708 produce E2
+3708 place SHK
+3708 produce SHK
+3708 seat #0
+3768 killhouse #2 3
+3768 killhouse #3 3
+3768 seat #0
+3768 place E2
+3768 produce E2
+3768 place SHK
+3768 produce SHK
+3768 seat #1
+3768 place E2
+3768 produce E2
+3768 place SHK
+3768 produce SHK
+3768 seat #0
+3828 killhouse #2 3
+3828 killhouse #3 3
+3828 seat #0
+3828 place E2
+3828 produce E2
+3828 place SHK
+3828 produce SHK
+3828 seat #1
+3828 place E2
+3828 produce E2
+3828 place SHK
+3828 produce SHK
+3828 seat #0
+3888 killhouse #2 3
+3888 killhouse #3 3
+3888 seat #0
+3888 place E2
+3888 produce E2
+3888 place SHK
+3888 produce SHK
+3888 seat #1
+3888 place E2
+3888 produce E2
+3888 place SHK
+3888 produce SHK
+3888 seat #0
+3948 killhouse #2 3
+3948 killhouse #3 3
+3948 seat #0
+3948 place E2
+3948 produce E2
+3948 place SHK
+3948 produce SHK
+3948 seat #1
+3948 place E2
+3948 produce E2
+3948 place SHK
+3948 produce SHK
+3948 seat #0
+4008 killhouse #2 3
+4008 killhouse #3 3
+4008 seat #0
+4008 place E2
+4008 produce E2
+4008 place SHK
+4008 produce SHK
+4008 seat #1
+4008 place E2
+4008 produce E2
+4008 place SHK
+4008 produce SHK
+4008 seat #0
+4068 killhouse #2 3
+4068 killhouse #3 3
+4068 seat #0
+4068 place E2
+4068 produce E2
+4068 place SHK
+4068 produce SHK
+4068 seat #1
+4068 place E2
+4068 produce E2
+4068 place SHK
+4068 produce SHK
+4068 seat #0
+4128 killhouse #2 3
+4128 killhouse #3 3
+4128 seat #0
+4128 place E2
+4128 produce E2
+4128 place SHK
+4128 produce SHK
+4128 seat #1
+4128 place E2
+4128 produce E2
+4128 place SHK
+4128 produce SHK
+4128 seat #0
+4188 killhouse #2 3
+4188 killhouse #3 3
+4188 seat #0
+4188 place E2
+4188 produce E2
+4188 place SHK
+4188 produce SHK
+4188 seat #1
+4188 place E2
+4188 produce E2
+4188 place SHK
+4188 produce SHK
+4188 seat #0
+4248 killhouse #2 3
+4248 killhouse #3 3
+4248 seat #0
+4248 place E2
+4248 produce E2
+4248 place SHK
+4248 produce SHK
+4248 seat #1
+4248 place E2
+4248 produce E2
+4248 place SHK
+4248 produce SHK
+4248 seat #0
+4308 killhouse #2 3
+4308 killhouse #3 3
+4308 seat #0
+4308 place E2
+4308 produce E2
+4308 place SHK
+4308 produce SHK
+4308 seat #1
+4308 place E2
+4308 produce E2
+4308 place SHK
+4308 produce SHK
+4308 seat #0
+4368 killhouse #2 3
+4368 killhouse #3 3
+4368 seat #0
+4368 place E2
+4368 produce E2
+4368 place SHK
+4368 produce SHK
+4368 seat #1
+4368 place E2
+4368 produce E2
+4368 place SHK
+4368 produce SHK
+4368 seat #0
+4428 killhouse #2 3
+4428 killhouse #3 3
+4428 seat #0
+4428 place E2
+4428 produce E2
+4428 place SHK
+4428 produce SHK
+4428 seat #1
+4428 place E2
+4428 produce E2
+4428 place SHK
+4428 produce SHK
+4428 seat #0
+4488 killhouse #2 3
+4488 killhouse #3 3
+4488 seat #0
+4488 place E2
+4488 produce E2
+4488 place SHK
+4488 produce SHK
+4488 seat #1
+4488 place E2
+4488 produce E2
+4488 place SHK
+4488 produce SHK
+4488 seat #0
+4548 killhouse #2 3
+4548 killhouse #3 3
+4548 seat #0
+4548 place E2
+4548 produce E2
+4548 place SHK
+4548 produce SHK
+4548 seat #1
+4548 place E2
+4548 produce E2
+4548 place SHK
+4548 produce SHK
+4548 seat #0
+4608 killhouse #2 3
+4608 killhouse #3 3
+4608 seat #0
+4608 place E2
+4608 produce E2
+4608 place SHK
+4608 produce SHK
+4608 seat #1
+4608 place E2
+4608 produce E2
+4608 place SHK
+4608 produce SHK
+4608 seat #0
+4668 killhouse #2 3
+4668 killhouse #3 3
+4668 seat #0
+4668 place E2
+4668 produce E2
+4668 place SHK
+4668 produce SHK
+4668 seat #1
+4668 place E2
+4668 produce E2
+4668 place SHK
+4668 produce SHK
+4668 seat #0
+4728 killhouse #2 3
+4728 killhouse #3 3
+4728 seat #0
+4728 place E2
+4728 produce E2
+4728 place SHK
+4728 produce SHK
+4728 seat #1
+4728 place E2
+4728 produce E2
+4728 place SHK
+4728 produce SHK
+4728 seat #0
+4788 killhouse #2 3
+4788 killhouse #3 3
+4788 seat #0
+4788 place E2
+4788 produce E2
+4788 place SHK
+4788 produce SHK
+4788 seat #1
+4788 place E2
+4788 produce E2
+4788 place SHK
+4788 produce SHK
+4788 seat #0
+4848 killhouse #2 3
+4848 killhouse #3 3
+4848 seat #0
+4848 place E2
+4848 produce E2
+4848 place SHK
+4848 produce SHK
+4848 seat #1
+4848 place E2
+4848 produce E2
+4848 place SHK
+4848 produce SHK
+4848 seat #0
+4908 killhouse #2 3
+4908 killhouse #3 3
+4908 seat #0
+4908 place E2
+4908 produce E2
+4908 place SHK
+4908 produce SHK
+4908 seat #1
+4908 place E2
+4908 produce E2
+4908 place SHK
+4908 produce SHK
+4908 seat #0
+4968 killhouse #2 3
+4968 killhouse #3 3
+4968 seat #0
+4968 place E2
+4968 produce E2
+4968 place SHK
+4968 produce SHK
+4968 seat #1
+4968 place E2
+4968 produce E2
+4968 place SHK
+4968 produce SHK
+4968 seat #0
+5028 killhouse #2 3
+5028 killhouse #3 3
+5028 seat #0
+5028 place E2
+5028 produce E2
+5028 place SHK
+5028 produce SHK
+5028 seat #1
+5028 place E2
+5028 produce E2
+5028 place SHK
+5028 produce SHK
+5028 seat #0
+5088 killhouse #2 3
+5088 killhouse #3 3
+5088 seat #0
+5088 place E2
+5088 produce E2
+5088 place SHK
+5088 produce SHK
+5088 seat #1
+5088 place E2
+5088 produce E2
+5088 place SHK
+5088 produce SHK
+5088 seat #0
+5148 killhouse #2 3
+5148 killhouse #3 3
+5148 seat #0
+5148 place E2
+5148 produce E2
+5148 place SHK
+5148 produce SHK
+5148 seat #1
+5148 place E2
+5148 produce E2
+5148 place SHK
+5148 produce SHK
+5148 seat #0
+5208 killhouse #2 3
+5208 killhouse #3 3
+5208 seat #0
+5208 place E2
+5208 produce E2
+5208 place SHK
+5208 produce SHK
+5208 seat #1
+5208 place E2
+5208 produce E2
+5208 place SHK
+5208 produce SHK
+5208 seat #0
+5268 killhouse #2 3
+5268 killhouse #3 3
+5268 seat #0
+5268 place E2
+5268 produce E2
+5268 place SHK
+5268 produce SHK
+5268 seat #1
+5268 place E2
+5268 produce E2
+5268 place SHK
+5268 produce SHK
+5268 seat #0
+5328 killhouse #2 3
+5328 killhouse #3 3
+5328 seat #0
+5328 place E2
+5328 produce E2
+5328 place SHK
+5328 produce SHK
+5328 seat #1
+5328 place E2
+5328 produce E2
+5328 place SHK
+5328 produce SHK
+5328 seat #0
+5388 killhouse #2 3
+5388 killhouse #3 3
+5388 seat #0
+5388 place E2
+5388 produce E2
+5388 place SHK
+5388 produce SHK
+5388 seat #1
+5388 place E2
+5388 produce E2
+5388 place SHK
+5388 produce SHK
+5388 seat #0
+5448 killhouse #2 3
+5448 killhouse #3 3
+5448 seat #0
+5448 place E2
+5448 produce E2
+5448 place SHK
+5448 produce SHK
+5448 seat #1
+5448 place E2
+5448 produce E2
+5448 place SHK
+5448 produce SHK
+5448 seat #0
+5508 killhouse #2 3
+5508 killhouse #3 3
+5508 seat #0
+5508 place E2
+5508 produce E2
+5508 place SHK
+5508 produce SHK
+5508 seat #1
+5508 place E2
+5508 produce E2
+5508 place SHK
+5508 produce SHK
+5508 seat #0
+5568 killhouse #2 3
+5568 killhouse #3 3
+5568 seat #0
+5568 place E2
+5568 produce E2
+5568 place SHK
+5568 produce SHK
+5568 seat #1
+5568 place E2
+5568 produce E2
+5568 place SHK
+5568 produce SHK
+5568 seat #0
+5628 killhouse #2 3
+5628 killhouse #3 3
+5628 seat #0
+5628 place E2
+5628 produce E2
+5628 place SHK
+5628 produce SHK
+5628 seat #1
+5628 place E2
+5628 produce E2
+5628 place SHK
+5628 produce SHK
+5628 seat #0
+5688 killhouse #2 3
+5688 killhouse #3 3
+5688 seat #0
+5688 place E2
+5688 produce E2
+5688 place SHK
+5688 produce SHK
+5688 seat #1
+5688 place E2
+5688 produce E2
+5688 place SHK
+5688 produce SHK
+5688 seat #0
+5748 killhouse #2 3
+5748 killhouse #3 3
+5748 seat #0
+5748 place E2
+5748 produce E2
+5748 place SHK
+5748 produce SHK
+5748 seat #1
+5748 place E2
+5748 produce E2
+5748 place SHK
+5748 produce SHK
+5748 seat #0
+5808 killhouse #2 3
+5808 killhouse #3 3
+5808 seat #0
+5808 place E2
+5808 produce E2
+5808 place SHK
+5808 produce SHK
+5808 seat #1
+5808 place E2
+5808 produce E2
+5808 place SHK
+5808 produce SHK
+5808 seat #0
+5868 killhouse #2 3
+5868 killhouse #3 3
+5868 seat #0
+5868 place E2
+5868 produce E2
+5868 place SHK
+5868 produce SHK
+5868 seat #1
+5868 place E2
+5868 produce E2
+5868 place SHK
+5868 produce SHK
+5868 seat #0
+5928 killhouse #2 3
+5928 killhouse #3 3
+5928 seat #0
+5928 place E2
+5928 produce E2
+5928 place SHK
+5928 produce SHK
+5928 seat #1
+5928 place E2
+5928 produce E2
+5928 place SHK
+5928 produce SHK
+5928 seat #0
+5988 killhouse #2 3
+5988 killhouse #3 3
+5988 seat #0
+5988 place E2
+5988 produce E2
+5988 place SHK
+5988 produce SHK
+5988 seat #1
+5988 place E2
+5988 produce E2
+5988 place SHK
+5988 produce SHK
+5988 seat #0
+6048 killhouse #2 3
+6048 killhouse #3 3
+6048 seat #0
+6048 place E2
+6048 produce E2
+6048 place SHK
+6048 produce SHK
+6048 seat #1
+6048 place E2
+6048 produce E2
+6048 place SHK
+6048 produce SHK
+6048 seat #0
+6108 killhouse #2 3
+6108 killhouse #3 3
+6108 seat #0
+6108 place E2
+6108 produce E2
+6108 place SHK
+6108 produce SHK
+6108 seat #1
+6108 place E2
+6108 produce E2
+6108 place SHK
+6108 produce SHK
+6108 seat #0
+6168 killhouse #2 3
+6168 killhouse #3 3
+6168 seat #0
+6168 place E2
+6168 produce E2
+6168 place SHK
+6168 produce SHK
+6168 seat #1
+6168 place E2
+6168 produce E2
+6168 place SHK
+6168 produce SHK
+6168 seat #0
+6228 killhouse #2 3
+6228 killhouse #3 3
+6228 seat #0
+6228 place E2
+6228 produce E2
+6228 place SHK
+6228 produce SHK
+6228 seat #1
+6228 place E2
+6228 produce E2
+6228 place SHK
+6228 produce SHK
+6228 seat #0
+6288 killhouse #2 3
+6288 killhouse #3 3
+6288 seat #0
+6288 place E2
+6288 produce E2
+6288 place SHK
+6288 produce SHK
+6288 seat #1
+6288 place E2
+6288 produce E2
+6288 place SHK
+6288 produce SHK
+6288 seat #0
+6348 killhouse #2 3
+6348 killhouse #3 3
+6348 seat #0
+6348 place E2
+6348 produce E2
+6348 place SHK
+6348 produce SHK
+6348 seat #1
+6348 place E2
+6348 produce E2
+6348 place SHK
+6348 produce SHK
+6348 seat #0
+6408 killhouse #2 3
+6408 killhouse #3 3
+6408 seat #0
+6408 place E2
+6408 produce E2
+6408 place SHK
+6408 produce SHK
+6408 seat #1
+6408 place E2
+6408 produce E2
+6408 place SHK
+6408 produce SHK
+6408 seat #0
+6468 killhouse #2 3
+6468 killhouse #3 3
+6468 seat #0
+6468 place E2
+6468 produce E2
+6468 place SHK
+6468 produce SHK
+6468 seat #1
+6468 place E2
+6468 produce E2
+6468 place SHK
+6468 produce SHK
+6468 seat #0
+6528 killhouse #2 3
+6528 killhouse #3 3
+6528 seat #0
+6528 place E2
+6528 produce E2
+6528 place SHK
+6528 produce SHK
+6528 seat #1
+6528 place E2
+6528 produce E2
+6528 place SHK
+6528 produce SHK
+6528 seat #0
+6588 killhouse #2 3
+6588 killhouse #3 3
+6588 seat #0
+6588 place E2
+6588 produce E2
+6588 place SHK
+6588 produce SHK
+6588 seat #1
+6588 place E2
+6588 produce E2
+6588 place SHK
+6588 produce SHK
+6588 seat #0
+6648 killhouse #2 3
+6648 killhouse #3 3
+6648 seat #0
+6648 place E2
+6648 produce E2
+6648 place SHK
+6648 produce SHK
+6648 seat #1
+6648 place E2
+6648 produce E2
+6648 place SHK
+6648 produce SHK
+6648 seat #0
+6708 killhouse #2 3
+6708 killhouse #3 3
+6708 seat #0
+6708 place E2
+6708 produce E2
+6708 place SHK
+6708 produce SHK
+6708 seat #1
+6708 place E2
+6708 produce E2
+6708 place SHK
+6708 produce SHK
+6708 seat #0
+6768 killhouse #2 3
+6768 killhouse #3 3
+6768 seat #0
+6768 place E2
+6768 produce E2
+6768 place SHK
+6768 produce SHK
+6768 seat #1
+6768 place E2
+6768 produce E2
+6768 place SHK
+6768 produce SHK
+6768 seat #0
+6828 killhouse #2 3
+6828 killhouse #3 3
+6828 seat #0
+6828 place E2
+6828 produce E2
+6828 place SHK
+6828 produce SHK
+6828 seat #1
+6828 place E2
+6828 produce E2
+6828 place SHK
+6828 produce SHK
+6828 seat #0
+6888 killhouse #2 3
+6888 killhouse #3 3
+6888 seat #0
+6888 place E2
+6888 produce E2
+6888 place SHK
+6888 produce SHK
+6888 seat #1
+6888 place E2
+6888 produce E2
+6888 place SHK
+6888 produce SHK
+6888 seat #0
+6948 killhouse #2 3
+6948 killhouse #3 3
+6948 seat #0
+6948 place E2
+6948 produce E2
+6948 place SHK
+6948 produce SHK
+6948 seat #1
+6948 place E2
+6948 produce E2
+6948 place SHK
+6948 produce SHK
+6948 seat #0
+7008 killhouse #2 3
+7008 killhouse #3 3
+7008 seat #0
+7008 place E2
+7008 produce E2
+7008 place SHK
+7008 produce SHK
+7008 seat #1
+7008 place E2
+7008 produce E2
+7008 place SHK
+7008 produce SHK
+7008 seat #0
+7068 killhouse #2 3
+7068 killhouse #3 3
+7068 seat #0
+7068 place E2
+7068 produce E2
+7068 place SHK
+7068 produce SHK
+7068 seat #1
+7068 place E2
+7068 produce E2
+7068 place SHK
+7068 produce SHK
+7068 seat #0
+7128 killhouse #2 3
+7128 killhouse #3 3
+7128 seat #0
+7128 place E2
+7128 produce E2
+7128 place SHK
+7128 produce SHK
+7128 seat #1
+7128 place E2
+7128 produce E2
+7128 place SHK
+7128 produce SHK
+7128 seat #0
+7188 killhouse #2 3
+7188 killhouse #3 3
+7188 seat #0
+7188 place E2
+7188 produce E2
+7188 place SHK
+7188 produce SHK
+7188 seat #1
+7188 place E2
+7188 produce E2
+7188 place SHK
+7188 produce SHK
+7188 seat #0
+7248 killhouse #2 3
+7248 killhouse #3 3
+7248 seat #0
+7248 place E2
+7248 produce E2
+7248 place SHK
+7248 produce SHK
+7248 seat #1
+7248 place E2
+7248 produce E2
+7248 place SHK
+7248 produce SHK
+7248 seat #0
+7308 killhouse #2 3
+7308 killhouse #3 3
+7308 seat #0
+7308 place E2
+7308 produce E2
+7308 place SHK
+7308 produce SHK
+7308 seat #1
+7308 place E2
+7308 produce E2
+7308 place SHK
+7308 produce SHK
+7308 seat #0
+7368 killhouse #2 3
+7368 killhouse #3 3
+7368 seat #0
+7368 place E2
+7368 produce E2
+7368 place SHK
+7368 produce SHK
+7368 seat #1
+7368 place E2
+7368 produce E2
+7368 place SHK
+7368 produce SHK
+7368 seat #0
+7428 killhouse #2 3
+7428 killhouse #3 3
+7428 seat #0
+7428 place E2
+7428 produce E2
+7428 place SHK
+7428 produce SHK
+7428 seat #1
+7428 place E2
+7428 produce E2
+7428 place SHK
+7428 produce SHK
+7428 seat #0
+7488 killhouse #2 3
+7488 killhouse #3 3
+7488 seat #0
+7488 place E2
+7488 produce E2
+7488 place SHK
+7488 produce SHK
+7488 seat #1
+7488 place E2
+7488 produce E2
+7488 place SHK
+7488 produce SHK
+7488 seat #0
+7548 killhouse #2 3
+7548 killhouse #3 3
+7548 seat #0
+7548 place E2
+7548 produce E2
+7548 place SHK
+7548 produce SHK
+7548 seat #1
+7548 place E2
+7548 produce E2
+7548 place SHK
+7548 produce SHK
+7548 seat #0
+7608 killhouse #2 3
+7608 killhouse #3 3
+7608 seat #0
+7608 place E2
+7608 produce E2
+7608 place SHK
+7608 produce SHK
+7608 seat #1
+7608 place E2
+7608 produce E2
+7608 place SHK
+7608 produce SHK
+7608 seat #0
+7668 killhouse #2 3
+7668 killhouse #3 3
+7668 seat #0
+7668 place E2
+7668 produce E2
+7668 place SHK
+7668 produce SHK
+7668 seat #1
+7668 place E2
+7668 produce E2
+7668 place SHK
+7668 produce SHK
+7668 seat #0
+7728 killhouse #2 3
+7728 killhouse #3 3
+7728 seat #0
+7728 place E2
+7728 produce E2
+7728 place SHK
+7728 produce SHK
+7728 seat #1
+7728 place E2
+7728 produce E2
+7728 place SHK
+7728 produce SHK
+7728 seat #0
+7788 killhouse #2 3
+7788 killhouse #3 3
+7788 seat #0
+7788 place E2
+7788 produce E2
+7788 place SHK
+7788 produce SHK
+7788 seat #1
+7788 place E2
+7788 produce E2
+7788 place SHK
+7788 produce SHK
+7788 seat #0
+7848 killhouse #2 3
+7848 killhouse #3 3
+7848 seat #0
+7848 place E2
+7848 produce E2
+7848 place SHK
+7848 produce SHK
+7848 seat #1
+7848 place E2
+7848 produce E2
+7848 place SHK
+7848 produce SHK
+7848 seat #0
+7908 killhouse #2 3
+7908 killhouse #3 3
+7908 seat #0
+7908 place E2
+7908 produce E2
+7908 place SHK
+7908 produce SHK
+7908 seat #1
+7908 place E2
+7908 produce E2
+7908 place SHK
+7908 produce SHK
+7908 seat #0
+7968 killhouse #2 3
+7968 killhouse #3 3
+7968 seat #0
+7968 place E2
+7968 produce E2
+7968 place SHK
+7968 produce SHK
+7968 seat #1
+7968 place E2
+7968 produce E2
+7968 place SHK
+7968 produce SHK
+7968 seat #0
+8028 killhouse #2 3
+8028 killhouse #3 3
+8028 seat #0
+8028 place E2
+8028 produce E2
+8028 place SHK
+8028 produce SHK
+8028 seat #1
+8028 place E2
+8028 produce E2
+8028 place SHK
+8028 produce SHK
+8028 seat #0
+8088 killhouse #2 3
+8088 killhouse #3 3
+8088 seat #0
+8088 place E2
+8088 produce E2
+8088 place SHK
+8088 produce SHK
+8088 seat #1
+8088 place E2
+8088 produce E2
+8088 place SHK
+8088 produce SHK
+8088 seat #0
+8148 killhouse #2 3
+8148 killhouse #3 3
+8148 seat #0
+8148 place E2
+8148 produce E2
+8148 place SHK
+8148 produce SHK
+8148 seat #1
+8148 place E2
+8148 produce E2
+8148 place SHK
+8148 produce SHK
+8148 seat #0
+8208 killhouse #2 3
+8208 killhouse #3 3
+8208 seat #0
+8208 place E2
+8208 produce E2
+8208 place SHK
+8208 produce SHK
+8208 seat #1
+8208 place E2
+8208 produce E2
+8208 place SHK
+8208 produce SHK
+8208 seat #0
+8268 killhouse #2 3
+8268 killhouse #3 3
+8268 seat #0
+8268 place E2
+8268 produce E2
+8268 place SHK
+8268 produce SHK
+8268 seat #1
+8268 place E2
+8268 produce E2
+8268 place SHK
+8268 produce SHK
+8268 seat #0
+8328 killhouse #2 3
+8328 killhouse #3 3
+8328 seat #0
+8328 place E2
+8328 produce E2
+8328 place SHK
+8328 produce SHK
+8328 seat #1
+8328 place E2
+8328 produce E2
+8328 place SHK
+8328 produce SHK
+8328 seat #0
+8388 killhouse #2 3
+8388 killhouse #3 3
+8388 seat #0
+8388 place E2
+8388 produce E2
+8388 place SHK
+8388 produce SHK
+8388 seat #1
+8388 place E2
+8388 produce E2
+8388 place SHK
+8388 produce SHK
+8388 seat #0
+8448 killhouse #2 3
+8448 killhouse #3 3
+8448 seat #0
+8448 place E2
+8448 produce E2
+8448 place SHK
+8448 produce SHK
+8448 seat #1
+8448 place E2
+8448 produce E2
+8448 place SHK
+8448 produce SHK
+8448 seat #0
+8508 killhouse #2 3
+8508 killhouse #3 3
+8508 seat #0
+8508 place E2
+8508 produce E2
+8508 place SHK
+8508 produce SHK
+8508 seat #1
+8508 place E2
+8508 produce E2
+8508 place SHK
+8508 produce SHK
+8508 seat #0
+8568 killhouse #2 3
+8568 killhouse #3 3
+8568 seat #0
+8568 place E2
+8568 produce E2
+8568 place SHK
+8568 produce SHK
+8568 seat #1
+8568 place E2
+8568 produce E2
+8568 place SHK
+8568 produce SHK
+8568 seat #0
+8628 killhouse #2 3
+8628 killhouse #3 3
+8628 seat #0
+8628 place E2
+8628 produce E2
+8628 place SHK
+8628 produce SHK
+8628 seat #1
+8628 place E2
+8628 produce E2
+8628 place SHK
+8628 produce SHK
+8628 seat #0
+8688 killhouse #2 3
+8688 killhouse #3 3
+8688 seat #0
+8688 place E2
+8688 produce E2
+8688 place SHK
+8688 produce SHK
+8688 seat #1
+8688 place E2
+8688 produce E2
+8688 place SHK
+8688 produce SHK
+8688 seat #0
+8748 killhouse #2 3
+8748 killhouse #3 3
+8748 seat #0
+8748 place E2
+8748 produce E2
+8748 place SHK
+8748 produce SHK
+8748 seat #1
+8748 place E2
+8748 produce E2
+8748 place SHK
+8748 produce SHK
+8748 seat #0
+8808 killhouse #2 3
+8808 killhouse #3 3
+8808 seat #0
+8808 place E2
+8808 produce E2
+8808 place SHK
+8808 produce SHK
+8808 seat #1
+8808 place E2
+8808 produce E2
+8808 place SHK
+8808 produce SHK
+8808 seat #0
+8868 killhouse #2 3
+8868 killhouse #3 3
+8868 seat #0
+8868 place E2
+8868 produce E2
+8868 place SHK
+8868 produce SHK
+8868 seat #1
+8868 place E2
+8868 produce E2
+8868 place SHK
+8868 produce SHK
+8868 seat #0
+8928 killhouse #2 3
+8928 killhouse #3 3
+8928 seat #0
+8928 place E2
+8928 produce E2
+8928 place SHK
+8928 produce SHK
+8928 seat #1
+8928 place E2
+8928 produce E2
+8928 place SHK
+8928 produce SHK
+8928 seat #0
+8988 killhouse #2 3
+8988 killhouse #3 3
+8988 seat #0
+8988 place E2
+8988 produce E2
+8988 place SHK
+8988 produce SHK
+8988 seat #1
+8988 place E2
+8988 produce E2
+8988 place SHK
+8988 produce SHK
+8988 seat #0
+9048 killhouse #2 3
+9048 killhouse #3 3
+9048 seat #0
+9048 place E2
+9048 produce E2
+9048 place SHK
+9048 produce SHK
+9048 seat #1
+9048 place E2
+9048 produce E2
+9048 place SHK
+9048 produce SHK
+9048 seat #0
+9108 killhouse #2 3
+9108 killhouse #3 3
+9108 seat #0
+9108 place E2
+9108 produce E2
+9108 place SHK
+9108 produce SHK
+9108 seat #1
+9108 place E2
+9108 produce E2
+9108 place SHK
+9108 produce SHK
+9108 seat #0
+9168 killhouse #2 3
+9168 killhouse #3 3
+9168 seat #0
+9168 place E2
+9168 produce E2
+9168 place SHK
+9168 produce SHK
+9168 seat #1
+9168 place E2
+9168 produce E2
+9168 place SHK
+9168 produce SHK
+9168 seat #0
+9228 killhouse #2 3
+9228 killhouse #3 3
+9228 seat #0
+9228 place E2
+9228 produce E2
+9228 place SHK
+9228 produce SHK
+9228 seat #1
+9228 place E2
+9228 produce E2
+9228 place SHK
+9228 produce SHK
+9228 seat #0
+9288 killhouse #2 3
+9288 killhouse #3 3
+9288 seat #0
+9288 place E2
+9288 produce E2
+9288 place SHK
+9288 produce SHK
+9288 seat #1
+9288 place E2
+9288 produce E2
+9288 place SHK
+9288 produce SHK
+9288 seat #0
+9348 killhouse #2 3
+9348 killhouse #3 3
+9348 seat #0
+9348 place E2
+9348 produce E2
+9348 place SHK
+9348 produce SHK
+9348 seat #1
+9348 place E2
+9348 produce E2
+9348 place SHK
+9348 produce SHK
+9348 seat #0
+9408 killhouse #2 3
+9408 killhouse #3 3
+9408 seat #0
+9408 place E2
+9408 produce E2
+9408 place SHK
+9408 produce SHK
+9408 seat #1
+9408 place E2
+9408 produce E2
+9408 place SHK
+9408 produce SHK
+9468 seat #0
+9469 killhouse #2 3
+9469 killhouse #3 3
+9469 seat #0
+9469 place E2
+9469 produce E2
+9469 place SHK
+9469 produce SHK
+9469 seat #1
+9469 place E2
+9469 produce E2
+9469 place SHK
+9469 produce SHK
+9469 seat #0
+9469 groupstrike * 100 100 300 * 300
+9469 seat #1
+9469 groupstrike * 100 100 300 * 300
+9469 seat #0
+9470 wait 600
+9471 killhouse #2 3
+9471 killhouse #3 3
+9471 seat #0
+9471 place E2
+9471 produce E2
+9471 place SHK
+9471 produce SHK
+9471 seat #1
+9471 place E2
+9471 produce E2
+9471 place SHK
+9471 produce SHK
+9471 seat #0
+9471 groupstrike * 100 100 300 * 300
+9471 seat #1
+9471 groupstrike * 100 100 300 * 300
+9471 seat #0
+9472 wait 600
+9473 killhouse #2 3
+9473 killhouse #3 3
+9473 seat #0
+9473 place E2
+9473 produce E2
+9473 place SHK
+9473 produce SHK
+9473 seat #1
+9473 place E2
+9473 produce E2
+9473 place SHK
+9473 produce SHK
+9473 seat #0
+9473 groupstrike * 100 100 300 * 300
+9473 seat #1
+9473 groupstrike * 100 100 300 * 300
+9473 seat #0
+9474 wait 600
+9475 killhouse #2 3
+9475 killhouse #3 3
+9475 seat #0
+9475 place E2
+9475 produce E2
+9475 place SHK
+9475 produce SHK
+9475 seat #1
+9475 place E2
+9475 produce E2
+9475 place SHK
+9475 produce SHK
+9475 seat #0
+9475 groupstrike * 100 100 300 * 300
+9475 seat #1
+9475 groupstrike * 100 100 300 * 300
+9475 seat #0
+9476 wait 600
+9477 killhouse #2 3
+9477 killhouse #3 3
+9477 seat #0
+9477 place E2
+9477 produce E2
+9477 place SHK
+9477 produce SHK
+9477 seat #1
+9477 place E2
+9477 produce E2
+9477 place SHK
+9477 produce SHK
+9477 seat #0
+9477 groupstrike * 100 100 300 * 300
+9477 seat #1
+9477 groupstrike * 100 100 300 * 300
+9477 seat #0
+9478 wait 600
+9479 killhouse #2 3
+9479 killhouse #3 3
+9479 seat #0
+9479 place E2
+9479 produce E2
+9479 place SHK
+9479 produce SHK
+9479 seat #1
+9479 place E2
+9479 produce E2
+9479 place SHK
+9479 produce SHK
+9479 seat #0
+9479 strikeobj * 100 100 300 all
+9479 seat #1
+9479 strikeobj * 100 100 300 all
+9479 seat #0
+10081 killhouse #2 3
+10081 killhouse #3 3
+10081 seat #0
+10081 place E2
+10081 produce E2
+10081 place SHK
+10081 produce SHK
+10081 seat #1
+10081 place E2
+10081 produce E2
+10081 place SHK
+10081 produce SHK
+10081 seat #0
+10081 groupstrike * 100 100 300 * 300
+10081 seat #1
+10081 groupstrike * 100 100 300 * 300
+10081 seat #0
+10082 wait 600
+10083 killhouse #2 3
+10083 killhouse #3 3
+10083 seat #0
+10083 place E2
+10083 produce E2
+10083 place SHK
+10083 produce SHK
+10083 seat #1
+10083 place E2
+10083 produce E2
+10083 place SHK
+10083 produce SHK
+10083 seat #0
+10083 groupstrike * 100 100 300 * 300
+10083 seat #1
+10083 groupstrike * 100 100 300 * 300
+10083 seat #0
+10084 wait 600
+10085 killhouse #2 3
+10085 killhouse #3 3
+10085 seat #0
+10085 place E2
+10085 produce E2
+10085 place SHK
+10085 produce SHK
+10085 seat #1
+10085 place E2
+10085 produce E2
+10085 place SHK
+10085 produce SHK
+10085 seat #0
+10085 groupstrike * 100 100 300 * 300
+10085 seat #1
+10085 groupstrike * 100 100 300 * 300
+10085 seat #0
+10086 wait 600
+10087 killhouse #2 3
+10087 killhouse #3 3
+10087 seat #0
+10087 place E2
+10087 produce E2
+10087 place SHK
+10087 produce SHK
+10087 seat #1
+10087 place E2
+10087 produce E2
+10087 place SHK
+10087 produce SHK
+10087 seat #0
+10087 groupstrike * 100 100 300 * 300
+10087 seat #1
+10087 groupstrike * 100 100 300 * 300
+10087 seat #0
+10088 wait 600
+10089 seat #0
+10090 killhouse #2 3
+10090 killhouse #3 3
+10090 seat #0
+10090 place E2
+10090 produce E2
+10090 place SHK
+10090 produce SHK
+10090 seat #1
+10090 place E2
+10090 produce E2
+10090 place SHK
+10090 produce SHK
+10090 seat #0
+10090 groupstrike * 100 100 300 * 300
+10090 seat #1
+10090 groupstrike * 100 100 300 * 300
+10090 seat #0
+10091 wait 600
+10092 killhouse #2 3
+10092 killhouse #3 3
+10092 seat #0
+10092 place E2
+10092 produce E2
+10092 place SHK
+10092 produce SHK
+10092 seat #1
+10092 place E2
+10092 produce E2
+10092 place SHK
+10092 produce SHK
+10092 seat #0
+10092 strikeobj * 100 100 300 all
+10092 seat #1
+10092 strikeobj * 100 100 300 all
+10092 seat #0
+10694 killhouse #2 3
+10694 killhouse #3 3
+10694 seat #0
+10694 place E2
+10694 produce E2
+10694 place SHK
+10694 produce SHK
+10694 seat #1
+10694 place E2
+10694 produce E2
+10694 place SHK
+10694 produce SHK
+10694 seat #0
+10694 groupstrike * 100 100 300 * 300
+10694 seat #1
+10694 groupstrike * 100 100 300 * 300
+10694 seat #0
+10695 wait 600
+10696 killhouse #2 3
+10696 killhouse #3 3
+10696 seat #0
+10696 place E2
+10696 produce E2
+10696 place SHK
+10696 produce SHK
+10696 seat #1
+10696 place E2
+10696 produce E2
+10696 place SHK
+10696 produce SHK
+10696 seat #0
+10696 groupstrike * 100 100 300 * 300
+10696 seat #1
+10696 groupstrike * 100 100 300 * 300
+10696 seat #0
+10697 wait 600
+10698 killhouse #2 3
+10698 killhouse #3 3
+10698 seat #0
+10698 place E2
+10698 produce E2
+10698 place SHK
+10698 produce SHK
+10698 seat #1
+10698 place E2
+10698 produce E2
+10698 place SHK
+10698 produce SHK
+10698 seat #0
+10698 groupstrike * 100 100 300 * 300
+10698 seat #1
+10698 groupstrike * 100 100 300 * 300
+10698 seat #0
+10699 wait 600
+10700 killhouse #2 3
+10700 killhouse #3 3
+10700 seat #0
+10700 place E2
+10700 produce E2
+10700 place SHK
+10700 produce SHK
+10700 seat #1
+10700 place E2
+10700 produce E2
+10700 place SHK
+10700 produce SHK
+10700 seat #0
+10700 groupstrike * 100 100 300 * 300
+10700 seat #1
+10700 groupstrike * 100 100 300 * 300
+10700 seat #0
+10701 wait 600
+10702 killhouse #2 3
+10702 killhouse #3 3
+10702 seat #0
+10702 place E2
+10702 produce E2
+10702 place SHK
+10702 produce SHK
+10702 seat #1
+10702 place E2
+10702 produce E2
+10702 place SHK
+10702 produce SHK
+10702 seat #0
+10702 groupstrike * 100 100 300 * 300
+10702 seat #1
+10702 groupstrike * 100 100 300 * 300
+10702 seat #0
+10703 wait 600
+10704 killhouse #2 3
+10704 killhouse #3 3
+10704 seat #0
+10704 place E2
+10704 produce E2
+10704 place SHK
+10704 produce SHK
+10704 seat #1
+10704 place E2
+10704 produce E2
+10704 place SHK
+10704 produce SHK
+10704 seat #0
+10704 strikeobj * 100 100 300 all
+10704 seat #1
+10704 strikeobj * 100 100 300 all
+10704 seat #0
+11306 killhouse #2 3
+11306 killhouse #3 3
+11306 seat #0
+11306 place E2
+11306 produce E2
+11306 place SHK
+11306 produce SHK
+11306 seat #1
+11306 place E2
+11306 produce E2
+11306 place SHK
+11306 produce SHK
+11306 seat #0
+11306 groupstrike * 100 100 300 * 300
+11306 seat #1
+11306 groupstrike * 100 100 300 * 300
+11306 seat #0
+11307 wait 600
+11308 killhouse #2 3
+11308 killhouse #3 3
+11308 seat #0
+11308 place E2
+11308 produce E2
+11308 place SHK
+11308 produce SHK
+11308 seat #1
+11308 place E2
+11308 produce E2
+11308 place SHK
+11308 produce SHK
+11308 seat #0
+11308 groupstrike * 100 100 300 * 300
+11308 seat #1
+11308 groupstrike * 100 100 300 * 300
+11308 seat #0
+11309 wait 600
+11310 seat #0
+11311 killhouse #2 3
+11311 killhouse #3 3
+11311 seat #0
+11311 place E2
+11311 produce E2
+11311 place SHK
+11311 produce SHK
+11311 seat #1
+11311 place E2
+11311 produce E2
+11311 place SHK
+11311 produce SHK
+11311 seat #0
+11311 groupstrike * 100 100 300 * 300
+11311 seat #1
+11311 groupstrike * 100 100 300 * 300
+11311 seat #0
+11312 wait 600
+11313 killhouse #2 3
+11313 killhouse #3 3
+11313 seat #0
+11313 place E2
+11313 produce E2
+11313 place SHK
+11313 produce SHK
+11313 seat #1
+11313 place E2
+11313 produce E2
+11313 place SHK
+11313 produce SHK
+11313 seat #0
+11313 groupstrike * 100 100 300 * 300
+11313 seat #1
+11313 groupstrike * 100 100 300 * 300
+11313 seat #0
+11314 wait 600
+11315 killhouse #2 3
+11315 killhouse #3 3
+11315 seat #0
+11315 place E2
+11315 produce E2
+11315 place SHK
+11315 produce SHK
+11315 seat #1
+11315 place E2
+11315 produce E2
+11315 place SHK
+11315 produce SHK
+11315 seat #0
+11315 groupstrike * 100 100 300 * 300
+11315 seat #1
+11315 groupstrike * 100 100 300 * 300
+11315 seat #0
+11316 wait 600
+11317 killhouse #2 3
+11317 killhouse #3 3
+11317 seat #0
+11317 place E2
+11317 produce E2
+11317 place SHK
+11317 produce SHK
+11317 seat #1
+11317 place E2
+11317 produce E2
+11317 place SHK
+11317 produce SHK
+11317 seat #0
+11317 strikeobj * 100 100 300 all
+11317 seat #1
+11317 strikeobj * 100 100 300 all
+11317 seat #0
+11919 killhouse #2 3
+11919 killhouse #3 3
+11919 seat #0
+11919 place E2
+11919 produce E2
+11919 place SHK
+11919 produce SHK
+11919 seat #1
+11919 place E2
+11919 produce E2
+11919 place SHK
+11919 produce SHK
+11919 seat #0
+11919 groupstrike * 100 100 300 * 300
+11919 seat #1
+11919 groupstrike * 100 100 300 * 300
+11919 seat #0
+11920 wait 600
+11921 killhouse #2 3
+11921 killhouse #3 3
+11921 seat #0
+11921 place E2
+11921 produce E2
+11921 place SHK
+11921 produce SHK
+11921 seat #1
+11921 place E2
+11921 produce E2
+11921 place SHK
+11921 produce SHK
+11921 seat #0
+11921 groupstrike * 100 100 300 * 300
+11921 seat #1
+11921 groupstrike * 100 100 300 * 300
+11921 seat #0
+11922 wait 600
+11923 killhouse #2 3
+11923 killhouse #3 3
+11923 seat #0
+11923 place E2
+11923 produce E2
+11923 place SHK
+11923 produce SHK
+11923 seat #1
+11923 place E2
+11923 produce E2
+11923 place SHK
+11923 produce SHK
+11923 seat #0
+11923 groupstrike * 100 100 300 * 300
+11923 seat #1
+11923 groupstrike * 100 100 300 * 300
+11923 seat #0
+11924 wait 600
+11925 killhouse #2 3
+11925 killhouse #3 3
+11925 seat #0
+11925 place E2
+11925 produce E2
+11925 place SHK
+11925 produce SHK
+11925 seat #1
+11925 place E2
+11925 produce E2
+11925 place SHK
+11925 produce SHK
+11925 seat #0
+11925 groupstrike * 100 100 300 * 300
+11925 seat #1
+11925 groupstrike * 100 100 300 * 300
+11925 seat #0
+11926 wait 600
+11927 killhouse #2 3
+11927 killhouse #3 3
+11927 seat #0
+11927 place E2
+11927 produce E2
+11927 place SHK
+11927 produce SHK
+11927 seat #1
+11927 place E2
+11927 produce E2
+11927 place SHK
+11927 produce SHK
+11927 seat #0
+11927 groupstrike * 100 100 300 * 300
+11927 seat #1
+11927 groupstrike * 100 100 300 * 300
+11927 seat #0
+11928 wait 600
+11929 killhouse #2 3
+11929 killhouse #3 3
+11929 seat #0
+11929 place E2
+11929 produce E2
+11929 place SHK
+11929 produce SHK
+11929 seat #1
+11929 place E2
+11929 produce E2
+11929 place SHK
+11929 produce SHK
+11929 seat #0
+11929 strikeobj * 100 100 300 all
+11929 seat #1
+11929 strikeobj * 100 100 300 all
+12531 seat #0
+12532 killhouse #2 3
+12532 killhouse #3 3
+12532 seat #0
+12532 place E2
+12532 produce E2
+12532 place SHK
+12532 produce SHK
+12532 seat #1
+12532 place E2
+12532 produce E2
+12532 place SHK
+12532 produce SHK
+12532 seat #0
+12532 groupstrike * 100 100 300 * 300
+12532 seat #1
+12532 groupstrike * 100 100 300 * 300
+12532 seat #0
+12533 wait 600
+12534 killhouse #2 3
+12534 killhouse #3 3
+12534 seat #0
+12534 place E2
+12534 produce E2
+12534 place SHK
+12534 produce SHK
+12534 seat #1
+12534 place E2
+12534 produce E2
+12534 place SHK
+12534 produce SHK
+12534 seat #0
+12534 groupstrike * 100 100 300 * 300
+12534 seat #1
+12534 groupstrike * 100 100 300 * 300
+12534 seat #0
+12535 wait 600
+12536 killhouse #2 3
+12536 killhouse #3 3
+12536 seat #0
+12536 place E2
+12536 produce E2
+12536 place SHK
+12536 produce SHK
+12536 seat #1
+12536 place E2
+12536 produce E2
+12536 place SHK
+12536 produce SHK
+12536 seat #0
+12536 groupstrike * 100 100 300 * 300
+12536 seat #1
+12536 groupstrike * 100 100 300 * 300
+12536 seat #0
+12537 wait 600
+12538 killhouse #2 3
+12538 killhouse #3 3
+12538 seat #0
+12538 place E2
+12538 produce E2
+12538 place SHK
+12538 produce SHK
+12538 seat #1
+12538 place E2
+12538 produce E2
+12538 place SHK
+12538 produce SHK
+12538 seat #0
+12538 groupstrike * 100 100 300 * 300
+12538 seat #1
+12538 groupstrike * 100 100 300 * 300
+12538 seat #0
+12539 wait 600
+12540 killhouse #2 3
+12540 killhouse #3 3
+12540 seat #0
+12540 place E2
+12540 produce E2
+12540 place SHK
+12540 produce SHK
+12540 seat #1
+12540 place E2
+12540 produce E2
+12540 place SHK
+12540 produce SHK
+12540 seat #0
+12540 groupstrike * 100 100 300 * 300
+12540 seat #1
+12540 groupstrike * 100 100 300 * 300
+12540 seat #0
+12541 wait 600
+12542 killhouse #2 3
+12542 killhouse #3 3
+12542 seat #0
+12542 place E2
+12542 produce E2
+12542 place SHK
+12542 produce SHK
+12542 seat #1
+12542 place E2
+12542 produce E2
+12542 place SHK
+12542 produce SHK
+12542 seat #0
+12542 strikeobj * 100 100 300 all
+12542 seat #1
+12542 strikeobj * 100 100 300 all
+12542 seat #0
+13144 killhouse #2 3
+13144 killhouse #3 3
+13144 seat #0
+13144 place E2
+13144 produce E2
+13144 place SHK
+13144 produce SHK
+13144 seat #1
+13144 place E2
+13144 produce E2
+13144 place SHK
+13144 produce SHK
+13144 seat #0
+13144 groupstrike * 100 100 300 * 300
+13144 seat #1
+13144 groupstrike * 100 100 300 * 300
+13144 seat #0
+13145 wait 600
+13146 killhouse #2 3
+13146 killhouse #3 3
+13146 seat #0
+13146 place E2
+13146 produce E2
+13146 place SHK
+13146 produce SHK
+13146 seat #1
+13146 place E2
+13146 produce E2
+13146 place SHK
+13146 produce SHK
+13146 seat #0
+13146 groupstrike * 100 100 300 * 300
+13146 seat #1
+13146 groupstrike * 100 100 300 * 300
+13146 seat #0
+13147 wait 600
+13148 killhouse #2 3
+13148 killhouse #3 3
+13148 seat #0
+13148 place E2
+13148 produce E2
+13148 place SHK
+13148 produce SHK
+13148 seat #1
+13148 place E2
+13148 produce E2
+13148 place SHK
+13148 produce SHK
+13148 seat #0
+13148 groupstrike * 100 100 300 * 300
+13148 seat #1
+13148 groupstrike * 100 100 300 * 300
+13148 seat #0
+13149 wait 600
+13150 killhouse #2 3
+13150 killhouse #3 3
+13150 seat #0
+13150 place E2
+13150 produce E2
+13150 place SHK
+13150 produce SHK
+13150 seat #1
+13150 place E2
+13150 produce E2
+13150 place SHK
+13150 produce SHK
+13150 seat #0
+13150 groupstrike * 100 100 300 * 300
+13150 seat #1
+13150 groupstrike * 100 100 300 * 300
+13150 seat #0
+13151 wait 600
+13152 seat #0
+13153 killhouse #2 3
+13153 killhouse #3 3
+13153 seat #0
+13153 place E2
+13153 produce E2
+13153 place SHK
+13153 produce SHK
+13153 seat #1
+13153 place E2
+13153 produce E2
+13153 place SHK
+13153 produce SHK
+13153 seat #0
+13153 groupstrike * 100 100 300 * 300
+13153 seat #1
+13153 groupstrike * 100 100 300 * 300
+13153 seat #0
+13154 wait 600
+13155 killhouse #2 3
+13155 killhouse #3 3
+13155 seat #0
+13155 place E2
+13155 produce E2
+13155 place SHK
+13155 produce SHK
+13155 seat #1
+13155 place E2
+13155 produce E2
+13155 place SHK
+13155 produce SHK
+13155 seat #0
+13155 strikeobj * 100 100 300 all
+13155 seat #1
+13155 strikeobj * 100 100 300 all
+13155 seat #0
+13757 killhouse #2 3
+13757 killhouse #3 3
+13757 seat #0
+13757 place E2
+13757 produce E2
+13757 place SHK
+13757 produce SHK
+13757 seat #1
+13757 place E2
+13757 produce E2
+13757 place SHK
+13757 produce SHK
+13757 seat #0
+13757 groupstrike * 100 100 300 * 300
+13757 seat #1
+13757 groupstrike * 100 100 300 * 300
+13757 seat #0
+13758 wait 600
+13759 killhouse #2 3
+13759 killhouse #3 3
+13759 seat #0
+13759 place E2
+13759 produce E2
+13759 place SHK
+13759 produce SHK
+13759 seat #1
+13759 place E2
+13759 produce E2
+13759 place SHK
+13759 produce SHK
+13759 seat #0
+13759 groupstrike * 100 100 300 * 300
+13759 seat #1
+13759 groupstrike * 100 100 300 * 300
+13759 seat #0
+13760 wait 600
+13761 killhouse #2 3
+13761 killhouse #3 3
+13761 seat #0
+13761 place E2
+13761 produce E2
+13761 place SHK
+13761 produce SHK
+13761 seat #1
+13761 place E2
+13761 produce E2
+13761 place SHK
+13761 produce SHK
+13761 seat #0
+13761 groupstrike * 100 100 300 * 300
+13761 seat #1
+13761 groupstrike * 100 100 300 * 300
+13761 seat #0
+13762 wait 600
+13763 killhouse #2 3
+13763 killhouse #3 3
+13763 seat #0
+13763 place E2
+13763 produce E2
+13763 place SHK
+13763 produce SHK
+13763 seat #1
+13763 place E2
+13763 produce E2
+13763 place SHK
+13763 produce SHK
+13763 seat #0
+13763 groupstrike * 100 100 300 * 300
+13763 seat #1
+13763 groupstrike * 100 100 300 * 300
+13763 seat #0
+13764 wait 600
+13765 killhouse #2 3
+13765 killhouse #3 3
+13765 seat #0
+13765 place E2
+13765 produce E2
+13765 place SHK
+13765 produce SHK
+13765 seat #1
+13765 place E2
+13765 produce E2
+13765 place SHK
+13765 produce SHK
+13765 seat #0
+13765 groupstrike * 100 100 300 * 300
+13765 seat #1
+13765 groupstrike * 100 100 300 * 300
+13765 seat #0
+13766 wait 600
+13767 killhouse #2 3
+13767 killhouse #3 3
+13767 seat #0
+13767 place E2
+13767 produce E2
+13767 place SHK
+13767 produce SHK
+13767 seat #1
+13767 place E2
+13767 produce E2
+13767 place SHK
+13767 produce SHK
+13767 seat #0
+13767 strikeobj * 100 100 300 all
+13767 seat #1
+13767 strikeobj * 100 100 300 all
+13767 seat #0
+14369 killhouse #2 3
+14369 killhouse #3 3
+14369 seat #0
+14369 place E2
+14369 produce E2
+14369 place SHK
+14369 produce SHK
+14369 seat #1
+14369 place E2
+14369 produce E2
+14369 place SHK
+14369 produce SHK
+14369 seat #0
+14369 groupstrike * 100 100 300 * 300
+14369 seat #1
+14369 groupstrike * 100 100 300 * 300
+14369 seat #0
+14370 wait 600
+14371 killhouse #2 3
+14371 killhouse #3 3
+14371 seat #0
+14371 place E2
+14371 produce E2
+14371 place SHK
+14371 produce SHK
+14371 seat #1
+14371 place E2
+14371 produce E2
+14371 place SHK
+14371 produce SHK
+14371 seat #0
+14371 groupstrike * 100 100 300 * 300
+14371 seat #1
+14371 groupstrike * 100 100 300 * 300
+14371 seat #0
+14372 wait 600
+14373 seat #0
+14374 killhouse #2 3
+14374 killhouse #3 3
+14374 seat #0
+14374 place E2
+14374 produce E2
+14374 place SHK
+14374 produce SHK
+14374 seat #1
+14374 place E2
+14374 produce E2
+14374 place SHK
+14374 produce SHK
+14374 seat #0
+14374 groupstrike * 100 100 300 * 300
+14374 seat #1
+14374 groupstrike * 100 100 300 * 300
+14374 seat #0
+14375 wait 600
+14376 killhouse #2 3
+14376 killhouse #3 3
+14376 seat #0
+14376 place E2
+14376 produce E2
+14376 place SHK
+14376 produce SHK
+14376 seat #1
+14376 place E2
+14376 produce E2
+14376 place SHK
+14376 produce SHK
+14376 seat #0
+14376 groupstrike * 100 100 300 * 300
+14376 seat #1
+14376 groupstrike * 100 100 300 * 300
+14376 seat #0
+14377 wait 600
+14378 killhouse #2 3
+14378 killhouse #3 3
+14378 seat #0
+14378 place E2
+14378 produce E2
+14378 place SHK
+14378 produce SHK
+14378 seat #1
+14378 place E2
+14378 produce E2
+14378 place SHK
+14378 produce SHK
+14378 seat #0
+14378 groupstrike * 100 100 300 * 300
+14378 seat #1
+14378 groupstrike * 100 100 300 * 300
+14378 seat #0
+14379 wait 600
+14380 killhouse #2 3
+14380 killhouse #3 3
+14380 seat #0
+14380 place E2
+14380 produce E2
+14380 place SHK
+14380 produce SHK
+14380 seat #1
+14380 place E2
+14380 produce E2
+14380 place SHK
+14380 produce SHK
+14380 seat #0
+14380 strikeobj * 100 100 300 all
+14380 seat #1
+14380 strikeobj * 100 100 300 all
+14380 seat #0
+14982 killhouse #2 3
+14982 killhouse #3 3
+14982 seat #0
+14982 place E2
+14982 produce E2
+14982 place SHK
+14982 produce SHK
+14982 seat #1
+14982 place E2
+14982 produce E2
+14982 place SHK
+14982 produce SHK
+14982 seat #0
+14982 groupstrike * 100 100 300 * 300
+14982 seat #1
+14982 groupstrike * 100 100 300 * 300
+14982 seat #0
+14983 wait 600
+14984 killhouse #2 3
+14984 killhouse #3 3
+14984 seat #0
+14984 place E2
+14984 produce E2
+14984 place SHK
+14984 produce SHK
+14984 seat #1
+14984 place E2
+14984 produce E2
+14984 place SHK
+14984 produce SHK
+14984 seat #0
+14984 groupstrike * 100 100 300 * 300
+14984 seat #1
+14984 groupstrike * 100 100 300 * 300
+14984 seat #0
+14985 wait 600
+14986 killhouse #2 3
+14986 killhouse #3 3
+14986 seat #0
+14986 place E2
+14986 produce E2
+14986 place SHK
+14986 produce SHK
+14986 seat #1
+14986 place E2
+14986 produce E2
+14986 place SHK
+14986 produce SHK
+14986 seat #0
+14986 groupstrike * 100 100 300 * 300
+14986 seat #1
+14986 groupstrike * 100 100 300 * 300
+14986 seat #0
+14987 wait 600
+14988 killhouse #2 3
+14988 killhouse #3 3
+14988 seat #0
+14988 place E2
+14988 produce E2
+14988 place SHK
+14988 produce SHK
+14988 seat #1
+14988 place E2
+14988 produce E2
+14988 place SHK
+14988 produce SHK
+14988 seat #0
+14988 groupstrike * 100 100 300 * 300
+14988 seat #1
+14988 groupstrike * 100 100 300 * 300
+14988 seat #0
+14989 wait 600
+14990 killhouse #2 3
+14990 killhouse #3 3
+14990 seat #0
+14990 place E2
+14990 produce E2
+14990 place SHK
+14990 produce SHK
+14990 seat #1
+14990 place E2
+14990 produce E2
+14990 place SHK
+14990 produce SHK
+14990 seat #0
+14990 groupstrike * 100 100 300 * 300
+14990 seat #1
+14990 groupstrike * 100 100 300 * 300
+14990 seat #0
+14991 wait 600
+14992 killhouse #2 3
+14992 killhouse #3 3
+14992 seat #0
+14992 place E2
+14992 produce E2
+14992 place SHK
+14992 produce SHK
+14992 seat #1
+14992 place E2
+14992 produce E2
+14992 place SHK
+14992 produce SHK
+14992 seat #0
+14992 strikeobj * 100 100 300 all
+14992 seat #1
+14992 strikeobj * 100 100 300 all
+15594 seat #0
+15595 killhouse #2 3
+15595 killhouse #3 3
+15595 seat #0
+15595 place E2
+15595 produce E2
+15595 place SHK
+15595 produce SHK
+15595 seat #1
+15595 place E2
+15595 produce E2
+15595 place SHK
+15595 produce SHK
+15595 seat #0
+15595 strikeobj GAPOWR 100 100 300 all
+15595 seat #1
+15595 strikeobj GAPOWR 100 100 300 all
+15595 seat #0
+15596 waitgone GAPOWR 100 100 300 700
+15597 killhouse #2 3
+15597 killhouse #3 3
+15597 seat #0
+15597 place E2
+15597 produce E2
+15597 place SHK
+15597 produce SHK
+15597 seat #1
+15597 place E2
+15597 produce E2
+15597 place SHK
+15597 produce SHK
+15597 seat #0
+15597 strikeobj GAPILE 100 100 300 all
+15597 seat #1
+15597 strikeobj GAPILE 100 100 300 all
+15597 seat #0
+15598 waitgone GAPILE 100 100 300 700
+15599 killhouse #2 3
+15599 killhouse #3 3
+15599 seat #0
+15599 place E2
+15599 produce E2
+15599 place SHK
+15599 produce SHK
+15599 seat #1
+15599 place E2
+15599 produce E2
+15599 place SHK
+15599 produce SHK
+15599 seat #0
+15599 strikeobj GACNST 100 100 300 all
+15599 seat #1
+15599 strikeobj GACNST 100 100 300 all
+15599 seat #0
+15600 waitgone GACNST 100 100 300 700
+15601 killhouse #2 3
+15601 killhouse #3 3
+15601 seat #0
+15601 place E2
+15601 produce E2
+15601 place SHK
+15601 produce SHK
+15601 seat #1
+15601 place E2
+15601 produce E2
+15601 place SHK
+15601 produce SHK
+15601 seat #0
+15601 strikeobj GAREFN 100 100 300 all
+15601 seat #1
+15601 strikeobj GAREFN 100 100 300 all
+15601 seat #0
+15602 waitgone GAREFN 100 100 300 700
+15603 killhouse #2 3
+15603 killhouse #3 3
+15603 seat #0
+15603 place E2
+15603 produce E2
+15603 place SHK
+15603 produce SHK
+15603 seat #1
+15603 place E2
+15603 produce E2
+15603 place SHK
+15603 produce SHK
+15603 seat #0
+15603 strikeobj GAWEAP 100 100 300 all
+15603 seat #1
+15603 strikeobj GAWEAP 100 100 300 all
+15603 seat #0
+15604 waitgone GAWEAP 100 100 300 700
+15605 killhouse #2 3
+15605 killhouse #3 3
+15605 seat #0
+15605 place E2
+15605 produce E2
+15605 place SHK
+15605 produce SHK
+15605 seat #1
+15605 place E2
+15605 produce E2
+15605 place SHK
+15605 produce SHK
+15605 seat #0
+15605 strikeobj GAAIRC 100 100 300 all
+15605 seat #1
+15605 strikeobj GAAIRC 100 100 300 all
+15605 seat #0
+15606 waitgone GAAIRC 100 100 300 700
+15607 killhouse #2 3
+15607 killhouse #3 3
+15607 seat #0
+15607 place E2
+15607 produce E2
+15607 place SHK
+15607 produce SHK
+15607 seat #1
+15607 place E2
+15607 produce E2
+15607 place SHK
+15607 produce SHK
+15607 seat #0
+15607 strikeobj GADEPO 100 100 300 all
+15607 seat #1
+15607 strikeobj GADEPO 100 100 300 all
+15607 seat #0
+15608 waitgone GADEPO 100 100 300 700
+15609 killhouse #2 3
+15609 killhouse #3 3
+15609 seat #0
+15609 place E2
+15609 produce E2
+15609 place SHK
+15609 produce SHK
+15609 seat #1
+15609 place E2
+15609 produce E2
+15609 place SHK
+15609 produce SHK
+15609 seat #0
+15609 strikeobj GAPOWR 100 100 300 all
+15609 seat #1
+15609 strikeobj GAPOWR 100 100 300 all
+15609 seat #0
+15610 waitgone GAPOWR 100 100 300 700
+15611 killhouse #2 3
+15611 killhouse #3 3
+15611 seat #0
+15611 place E2
+15611 produce E2
+15611 place SHK
+15611 produce SHK
+15611 seat #1
+15611 place E2
+15611 produce E2
+15611 place SHK
+15611 produce SHK
+15611 seat #0
+15611 strikeobj GAPILE 100 100 300 all
+15611 seat #1
+15611 strikeobj GAPILE 100 100 300 all
+15611 seat #0
+15612 waitgone GAPILE 100 100 300 700
+15613 killhouse #2 3
+15613 killhouse #3 3
+15613 seat #0
+15613 place E2
+15613 produce E2
+15613 place SHK
+15613 produce SHK
+15613 seat #1
+15613 place E2
+15613 produce E2
+15613 place SHK
+15613 produce SHK
+15613 seat #0
+15613 strikeobj GACNST 100 100 300 all
+15613 seat #1
+15613 strikeobj GACNST 100 100 300 all
+15613 seat #0
+15614 waitgone GACNST 100 100 300 700
+15615 killhouse #2 3
+15615 killhouse #3 3
+15615 seat #0
+15615 place E2
+15615 produce E2
+15615 place SHK
+15615 produce SHK
+15615 seat #1
+15615 place E2
+15615 produce E2
+15615 place SHK
+15615 produce SHK
+15615 seat #0
+15615 strikeobj GAREFN 100 100 300 all
+15615 seat #1
+15615 strikeobj GAREFN 100 100 300 all
+15615 seat #0
+15616 waitgone GAREFN 100 100 300 700
+15617 killhouse #2 3
+15617 killhouse #3 3
+15617 seat #0
+15617 place E2
+15617 produce E2
+15617 place SHK
+15617 produce SHK
+15617 seat #1
+15617 place E2
+15617 produce E2
+15617 place SHK
+15617 produce SHK
+15617 seat #0
+15617 strikeobj GAWEAP 100 100 300 all
+15617 seat #1
+15617 strikeobj GAWEAP 100 100 300 all
+15617 seat #0
+15618 waitgone GAWEAP 100 100 300 700
+15619 killhouse #2 3
+15619 killhouse #3 3
+15619 seat #0
+15619 place E2
+15619 produce E2
+15619 place SHK
+15619 produce SHK
+15619 seat #1
+15619 place E2
+15619 produce E2
+15619 place SHK
+15619 produce SHK
+15619 seat #0
+15619 strikeobj GAAIRC 100 100 300 all
+15619 seat #1
+15619 strikeobj GAAIRC 100 100 300 all
+15619 seat #0
+15620 waitgone GAAIRC 100 100 300 700
+15621 killhouse #2 3
+15621 killhouse #3 3
+15621 seat #0
+15621 place E2
+15621 produce E2
+15621 place SHK
+15621 produce SHK
+15621 seat #1
+15621 place E2
+15621 produce E2
+15621 place SHK
+15621 produce SHK
+15621 seat #0
+15621 strikeobj GADEPO 100 100 300 all
+15621 seat #1
+15621 strikeobj GADEPO 100 100 300 all
+15621 seat #0
+15622 waitgone GADEPO 100 100 300 700
+15623 killhouse #2 3
+15623 killhouse #3 3
+15623 seat #0
+15623 place E2
+15623 produce E2
+15623 place SHK
+15623 produce SHK
+15623 seat #1
+15623 place E2
+15623 produce E2
+15623 place SHK
+15623 produce SHK
+15623 seat #0
+15623 strikeobj GAPOWR 100 100 300 all
+15623 seat #1
+15623 strikeobj GAPOWR 100 100 300 all
+15623 seat #0
+15624 waitgone GAPOWR 100 100 300 700
+15625 killhouse #2 3
+15625 killhouse #3 3
+15625 seat #0
+15625 place E2
+15625 produce E2
+15625 place SHK
+15625 produce SHK
+15625 seat #1
+15625 place E2
+15625 produce E2
+15625 place SHK
+15625 produce SHK
+15625 seat #0
+15625 strikeobj GAPILE 100 100 300 all
+15625 seat #1
+15625 strikeobj GAPILE 100 100 300 all
+15625 seat #0
+15626 waitgone GAPILE 100 100 300 700
+15627 killhouse #2 3
+15627 killhouse #3 3
+15627 seat #0
+15627 place E2
+15627 produce E2
+15627 place SHK
+15627 produce SHK
+15627 seat #1
+15627 place E2
+15627 produce E2
+15627 place SHK
+15627 produce SHK
+15627 seat #0
+15627 strikeobj GACNST 100 100 300 all
+15627 seat #1
+15627 strikeobj GACNST 100 100 300 all
+15627 seat #0
+15628 waitgone GACNST 100 100 300 700
+15629 killhouse #2 3
+15629 killhouse #3 3
+15629 seat #0
+15629 place E2
+15629 produce E2
+15629 place SHK
+15629 produce SHK
+15629 seat #1
+15629 place E2
+15629 produce E2
+15629 place SHK
+15629 produce SHK
+15629 seat #0
+15629 strikeobj GAREFN 100 100 300 all
+15629 seat #1
+15629 strikeobj GAREFN 100 100 300 all
+15629 seat #0
+15630 waitgone GAREFN 100 100 300 700
+15631 killhouse #2 3
+15631 killhouse #3 3
+15631 seat #0
+15631 place E2
+15631 produce E2
+15631 place SHK
+15631 produce SHK
+15631 seat #1
+15631 place E2
+15631 produce E2
+15631 place SHK
+15631 produce SHK
+15631 seat #0
+15631 strikeobj GAWEAP 100 100 300 all
+15631 seat #1
+15631 strikeobj GAWEAP 100 100 300 all
+15631 seat #0
+15632 waitgone GAWEAP 100 100 300 700
+15633 killhouse #2 3
+15633 killhouse #3 3
+15633 seat #0
+15633 place E2
+15633 produce E2
+15633 place SHK
+15633 produce SHK
+15633 seat #1
+15633 place E2
+15633 produce E2
+15633 place SHK
+15633 produce SHK
+15633 seat #0
+15633 strikeobj GAAIRC 100 100 300 all
+15633 seat #1
+15633 strikeobj GAAIRC 100 100 300 all
+15633 seat #0
+15634 waitgone GAAIRC 100 100 300 700
+15635 killhouse #2 3
+15635 killhouse #3 3
+15635 seat #0
+15635 place E2
+15635 produce E2
+15635 place SHK
+15635 produce SHK
+15635 seat #1
+15635 place E2
+15635 produce E2
+15635 place SHK
+15635 produce SHK
+15635 seat #0
+15635 strikeobj GADEPO 100 100 300 all
+15635 seat #1
+15635 strikeobj GADEPO 100 100 300 all
+15635 seat #0
+15636 waitgone GADEPO 100 100 300 700
+15637 killhouse #2 3
+15637 killhouse #3 3
+15637 seat #0
+15637 place E2
+15637 produce E2
+15637 place SHK
+15637 produce SHK
+15637 seat #1
+15637 place E2
+15637 produce E2
+15637 place SHK
+15637 produce SHK
+15637 seat #0
+15637 strikeobj GAPOWR 100 100 300 all
+15637 seat #1
+15637 strikeobj GAPOWR 100 100 300 all
+15637 seat #0
+15638 waitgone GAPOWR 100 100 300 700
+15639 killhouse #2 3
+15639 killhouse #3 3
+15639 seat #0
+15639 place E2
+15639 produce E2
+15639 place SHK
+15639 produce SHK
+15639 seat #1
+15639 place E2
+15639 produce E2
+15639 place SHK
+15639 produce SHK
+15639 seat #0
+15639 strikeobj GAPILE 100 100 300 all
+15639 seat #1
+15639 strikeobj GAPILE 100 100 300 all
+15639 seat #0
+15640 waitgone GAPILE 100 100 300 700
+15641 killhouse #2 3
+15641 killhouse #3 3
+15641 seat #0
+15641 place E2
+15641 produce E2
+15641 place SHK
+15641 produce SHK
+15641 seat #1
+15641 place E2
+15641 produce E2
+15641 place SHK
+15641 produce SHK
+15641 seat #0
+15641 strikeobj GACNST 100 100 300 all
+15641 seat #1
+15641 strikeobj GACNST 100 100 300 all
+15641 seat #0
+15642 waitgone GACNST 100 100 300 700
+15643 killhouse #2 3
+15643 killhouse #3 3
+15643 seat #0
+15643 place E2
+15643 produce E2
+15643 place SHK
+15643 produce SHK
+15643 seat #1
+15643 place E2
+15643 produce E2
+15643 place SHK
+15643 produce SHK
+15643 seat #0
+15643 strikeobj GAREFN 100 100 300 all
+15643 seat #1
+15643 strikeobj GAREFN 100 100 300 all
+15643 seat #0
+15644 waitgone GAREFN 100 100 300 700
+15645 killhouse #2 3
+15645 killhouse #3 3
+15645 seat #0
+15645 place E2
+15645 produce E2
+15645 place SHK
+15645 produce SHK
+15645 seat #1
+15645 place E2
+15645 produce E2
+15645 place SHK
+15645 produce SHK
+15645 seat #0
+15645 strikeobj GAWEAP 100 100 300 all
+15645 seat #1
+15645 strikeobj GAWEAP 100 100 300 all
+15645 seat #0
+15646 waitgone GAWEAP 100 100 300 700
+15647 killhouse #2 3
+15647 killhouse #3 3
+15647 seat #0
+15647 place E2
+15647 produce E2
+15647 place SHK
+15647 produce SHK
+15647 seat #1
+15647 place E2
+15647 produce E2
+15647 place SHK
+15647 produce SHK
+15647 seat #0
+15647 strikeobj GAAIRC 100 100 300 all
+15647 seat #1
+15647 strikeobj GAAIRC 100 100 300 all
+15647 seat #0
+15648 waitgone GAAIRC 100 100 300 700
+15649 killhouse #2 3
+15649 killhouse #3 3
+15649 seat #0
+15649 place E2
+15649 produce E2
+15649 place SHK
+15649 produce SHK
+15649 seat #1
+15649 place E2
+15649 produce E2
+15649 place SHK
+15649 produce SHK
+15649 seat #0
+15649 strikeobj GADEPO 100 100 300 all
+15649 seat #1
+15649 strikeobj GADEPO 100 100 300 all
+15649 seat #0
+15650 waitgone GADEPO 100 100 300 700
+15651 killhouse #2 3
+15651 killhouse #3 3
+15651 seat #0
+15651 place E2
+15651 produce E2
+15651 place SHK
+15651 produce SHK
+15651 seat #1
+15651 place E2
+15651 produce E2
+15651 place SHK
+15651 produce SHK
+15651 seat #0
+15651 strikeobj GAPOWR 100 100 300 all
+15651 seat #1
+15651 strikeobj GAPOWR 100 100 300 all
+15651 seat #0
+15652 waitgone GAPOWR 100 100 300 700
+15653 killhouse #2 3
+15653 killhouse #3 3
+15653 seat #0
+15653 place E2
+15653 produce E2
+15653 place SHK
+15653 produce SHK
+15653 seat #1
+15653 place E2
+15653 produce E2
+15653 place SHK
+15653 produce SHK
+15653 seat #0
+15653 strikeobj GAPILE 100 100 300 all
+15653 seat #1
+15653 strikeobj GAPILE 100 100 300 all
+15653 seat #0
+15654 waitgone GAPILE 100 100 300 700
+15655 killhouse #2 3
+15655 killhouse #3 3
+15655 seat #0
+15655 place E2
+15655 produce E2
+15655 place SHK
+15655 produce SHK
+15655 seat #1
+15655 place E2
+15655 produce E2
+15655 place SHK
+15655 produce SHK
+15655 seat #0
+15655 strikeobj GACNST 100 100 300 all
+15655 seat #1
+15655 strikeobj GACNST 100 100 300 all
+15655 seat #0
+15656 waitgone GACNST 100 100 300 700
+15657 killhouse #2 3
+15657 killhouse #3 3
+15657 seat #0
+15657 place E2
+15657 produce E2
+15657 place SHK
+15657 produce SHK
+15657 seat #1
+15657 place E2
+15657 produce E2
+15657 place SHK
+15657 produce SHK
+15657 seat #0
+15657 strikeobj GAREFN 100 100 300 all
+15657 seat #1
+15657 strikeobj GAREFN 100 100 300 all
+15657 seat #0
+15658 waitgone GAREFN 100 100 300 700
+15659 killhouse #2 3
+15659 killhouse #3 3
+15659 seat #0
+15659 place E2
+15659 produce E2
+15659 place SHK
+15659 produce SHK
+15659 seat #1
+15659 place E2
+15659 produce E2
+15659 place SHK
+15659 produce SHK
+15659 seat #0
+15659 strikeobj GAWEAP 100 100 300 all
+15659 seat #1
+15659 strikeobj GAWEAP 100 100 300 all
+15659 seat #0
+15660 waitgone GAWEAP 100 100 300 700
+15661 killhouse #2 3
+15661 killhouse #3 3
+15661 seat #0
+15661 place E2
+15661 produce E2
+15661 place SHK
+15661 produce SHK
+15661 seat #1
+15661 place E2
+15661 produce E2
+15661 place SHK
+15661 produce SHK
+15661 seat #0
+15661 strikeobj GAAIRC 100 100 300 all
+15661 seat #1
+15661 strikeobj GAAIRC 100 100 300 all
+15661 seat #0
+15662 waitgone GAAIRC 100 100 300 700
+15663 killhouse #2 3
+15663 killhouse #3 3
+15663 seat #0
+15663 place E2
+15663 produce E2
+15663 place SHK
+15663 produce SHK
+15663 seat #1
+15663 place E2
+15663 produce E2
+15663 place SHK
+15663 produce SHK
+15663 seat #0
+15663 strikeobj GADEPO 100 100 300 all
+15663 seat #1
+15663 strikeobj GADEPO 100 100 300 all
+15663 seat #0
+15664 waitgone GADEPO 100 100 300 700
+15665 killhouse #2 3
+15665 killhouse #3 3
+15665 seat #0
+15665 place E2
+15665 produce E2
+15665 place SHK
+15665 produce SHK
+15665 seat #1
+15665 place E2
+15665 produce E2
+15665 place SHK
+15665 produce SHK
+15665 seat #0
+15665 strikeobj GAPOWR 100 100 300 all
+15665 seat #1
+15665 strikeobj GAPOWR 100 100 300 all
+15665 seat #0
+15666 waitgone GAPOWR 100 100 300 700
+15667 killhouse #2 3
+15667 killhouse #3 3
+15667 seat #0
+15667 place E2
+15667 produce E2
+15667 place SHK
+15667 produce SHK
+15667 seat #1
+15667 place E2
+15667 produce E2
+15667 place SHK
+15667 produce SHK
+15667 seat #0
+15667 strikeobj GAPILE 100 100 300 all
+15667 seat #1
+15667 strikeobj GAPILE 100 100 300 all
+15667 seat #0
+15668 waitgone GAPILE 100 100 300 700
+15669 killhouse #2 3
+15669 killhouse #3 3
+15669 seat #0
+15669 place E2
+15669 produce E2
+15669 place SHK
+15669 produce SHK
+15669 seat #1
+15669 place E2
+15669 produce E2
+15669 place SHK
+15669 produce SHK
+15669 seat #0
+15669 strikeobj GACNST 100 100 300 all
+15669 seat #1
+15669 strikeobj GACNST 100 100 300 all
+15669 seat #0
+15670 waitgone GACNST 100 100 300 700
+15671 killhouse #2 3
+15671 killhouse #3 3
+15671 seat #0
+15671 place E2
+15671 produce E2
+15671 place SHK
+15671 produce SHK
+15671 seat #1
+15671 place E2
+15671 produce E2
+15671 place SHK
+15671 produce SHK
+15671 seat #0
+15671 strikeobj GAREFN 100 100 300 all
+15671 seat #1
+15671 strikeobj GAREFN 100 100 300 all
+15671 seat #0
+15672 waitgone GAREFN 100 100 300 700
+15673 killhouse #2 3
+15673 killhouse #3 3
+15673 seat #0
+15673 place E2
+15673 produce E2
+15673 place SHK
+15673 produce SHK
+15673 seat #1
+15673 place E2
+15673 produce E2
+15673 place SHK
+15673 produce SHK
+15673 seat #0
+15673 strikeobj GAWEAP 100 100 300 all
+15673 seat #1
+15673 strikeobj GAWEAP 100 100 300 all
+15673 seat #0
+15674 waitgone GAWEAP 100 100 300 700
+15675 killhouse #2 3
+15675 killhouse #3 3
+15675 seat #0
+15675 place E2
+15675 produce E2
+15675 place SHK
+15675 produce SHK
+15675 seat #1
+15675 place E2
+15675 produce E2
+15675 place SHK
+15675 produce SHK
+15675 seat #0
+15675 strikeobj GAAIRC 100 100 300 all
+15675 seat #1
+15675 strikeobj GAAIRC 100 100 300 all
+15675 seat #0
+15676 waitgone GAAIRC 100 100 300 700
+15677 killhouse #2 3
+15677 killhouse #3 3
+15677 seat #0
+15677 place E2
+15677 produce E2
+15677 place SHK
+15677 produce SHK
+15677 seat #1
+15677 place E2
+15677 produce E2
+15677 place SHK
+15677 produce SHK
+15677 seat #0
+15677 strikeobj GADEPO 100 100 300 all
+15677 seat #1
+15677 strikeobj GADEPO 100 100 300 all
+15677 seat #0
+15678 waitgone GADEPO 100 100 300 700
+15679 killhouse #2 3
+15679 killhouse #3 3
+15679 seat #0
+15679 place E2
+15679 produce E2
+15679 place SHK
+15679 produce SHK
+15679 seat #1
+15679 place E2
+15679 produce E2
+15679 place SHK
+15679 produce SHK
+15679 seat #0
+15679 strikeobj GAPOWR 100 100 300 all
+15679 seat #1
+15679 strikeobj GAPOWR 100 100 300 all
+15679 seat #0
+15680 waitgone GAPOWR 100 100 300 700
+15681 killhouse #2 3
+15681 killhouse #3 3
+15681 seat #0
+15681 place E2
+15681 produce E2
+15681 place SHK
+15681 produce SHK
+15681 seat #1
+15681 place E2
+15681 produce E2
+15681 place SHK
+15681 produce SHK
+15681 seat #0
+15681 strikeobj GAPILE 100 100 300 all
+15681 seat #1
+15681 strikeobj GAPILE 100 100 300 all
+15681 seat #0
+15682 waitgone GAPILE 100 100 300 700
+15683 killhouse #2 3
+15683 killhouse #3 3
+15683 seat #0
+15683 place E2
+15683 produce E2
+15683 place SHK
+15683 produce SHK
+15683 seat #1
+15683 place E2
+15683 produce E2
+15683 place SHK
+15683 produce SHK
+15683 seat #0
+15683 strikeobj GACNST 100 100 300 all
+15683 seat #1
+15683 strikeobj GACNST 100 100 300 all
+15683 seat #0
+15684 waitgone GACNST 100 100 300 700
+15685 killhouse #2 3
+15685 killhouse #3 3
+15685 seat #0
+15685 place E2
+15685 produce E2
+15685 place SHK
+15685 produce SHK
+15685 seat #1
+15685 place E2
+15685 produce E2
+15685 place SHK
+15685 produce SHK
+15685 seat #0
+15685 strikeobj GAREFN 100 100 300 all
+15685 seat #1
+15685 strikeobj GAREFN 100 100 300 all
+15685 seat #0
+15686 waitgone GAREFN 100 100 300 700
+15687 killhouse #2 3
+15687 killhouse #3 3
+15687 seat #0
+15687 place E2
+15687 produce E2
+15687 place SHK
+15687 produce SHK
+15687 seat #1
+15687 place E2
+15687 produce E2
+15687 place SHK
+15687 produce SHK
+15687 seat #0
+15687 strikeobj GAWEAP 100 100 300 all
+15687 seat #1
+15687 strikeobj GAWEAP 100 100 300 all
+15687 seat #0
+15688 waitgone GAWEAP 100 100 300 700
+15689 killhouse #2 3
+15689 killhouse #3 3
+15689 seat #0
+15689 place E2
+15689 produce E2
+15689 place SHK
+15689 produce SHK
+15689 seat #1
+15689 place E2
+15689 produce E2
+15689 place SHK
+15689 produce SHK
+15689 seat #0
+15689 strikeobj GAAIRC 100 100 300 all
+15689 seat #1
+15689 strikeobj GAAIRC 100 100 300 all
+15689 seat #0
+15690 waitgone GAAIRC 100 100 300 700
+15691 killhouse #2 3
+15691 killhouse #3 3
+15691 seat #0
+15691 place E2
+15691 produce E2
+15691 place SHK
+15691 produce SHK
+15691 seat #1
+15691 place E2
+15691 produce E2
+15691 place SHK
+15691 produce SHK
+15691 seat #0
+15691 strikeobj GADEPO 100 100 300 all
+15691 seat #1
+15691 strikeobj GADEPO 100 100 300 all
+15691 seat #0
+15692 waitgone GADEPO 100 100 300 700
+15693 killhouse #2 3
+15693 killhouse #3 3
+15693 seat #0
+15693 place E2
+15693 produce E2
+15693 place SHK
+15693 produce SHK
+15693 seat #1
+15693 place E2
+15693 produce E2
+15693 place SHK
+15693 produce SHK
+15693 seat #0
+15693 strikeobj GAPOWR 100 100 300 all
+15693 seat #1
+15693 strikeobj GAPOWR 100 100 300 all
+15693 seat #0
+15694 waitgone GAPOWR 100 100 300 700
+15695 killhouse #2 3
+15695 killhouse #3 3
+15695 seat #0
+15695 place E2
+15695 produce E2
+15695 place SHK
+15695 produce SHK
+15695 seat #1
+15695 place E2
+15695 produce E2
+15695 place SHK
+15695 produce SHK
+15695 seat #0
+15695 strikeobj GAPILE 100 100 300 all
+15695 seat #1
+15695 strikeobj GAPILE 100 100 300 all
+15695 seat #0
+15696 waitgone GAPILE 100 100 300 700
+15697 killhouse #2 3
+15697 killhouse #3 3
+15697 seat #0
+15697 place E2
+15697 produce E2
+15697 place SHK
+15697 produce SHK
+15697 seat #1
+15697 place E2
+15697 produce E2
+15697 place SHK
+15697 produce SHK
+15697 seat #0
+15697 strikeobj GACNST 100 100 300 all
+15697 seat #1
+15697 strikeobj GACNST 100 100 300 all
+15697 seat #0
+15698 waitgone GACNST 100 100 300 700
+15699 killhouse #2 3
+15699 killhouse #3 3
+15699 seat #0
+15699 place E2
+15699 produce E2
+15699 place SHK
+15699 produce SHK
+15699 seat #1
+15699 place E2
+15699 produce E2
+15699 place SHK
+15699 produce SHK
+15699 seat #0
+15699 strikeobj GAREFN 100 100 300 all
+15699 seat #1
+15699 strikeobj GAREFN 100 100 300 all
+15699 seat #0
+15700 waitgone GAREFN 100 100 300 700
+15701 killhouse #2 3
+15701 killhouse #3 3
+15701 seat #0
+15701 place E2
+15701 produce E2
+15701 place SHK
+15701 produce SHK
+15701 seat #1
+15701 place E2
+15701 produce E2
+15701 place SHK
+15701 produce SHK
+15701 seat #0
+15701 strikeobj GAWEAP 100 100 300 all
+15701 seat #1
+15701 strikeobj GAWEAP 100 100 300 all
+15701 seat #0
+15702 waitgone GAWEAP 100 100 300 700
+15703 killhouse #2 3
+15703 killhouse #3 3
+15703 seat #0
+15703 place E2
+15703 produce E2
+15703 place SHK
+15703 produce SHK
+15703 seat #1
+15703 place E2
+15703 produce E2
+15703 place SHK
+15703 produce SHK
+15703 seat #0
+15703 strikeobj GAAIRC 100 100 300 all
+15703 seat #1
+15703 strikeobj GAAIRC 100 100 300 all
+15703 seat #0
+15704 waitgone GAAIRC 100 100 300 700
+15705 killhouse #2 3
+15705 killhouse #3 3
+15705 seat #0
+15705 place E2
+15705 produce E2
+15705 place SHK
+15705 produce SHK
+15705 seat #1
+15705 place E2
+15705 produce E2
+15705 place SHK
+15705 produce SHK
+15705 seat #0
+15705 strikeobj GADEPO 100 100 300 all
+15705 seat #1
+15705 strikeobj GADEPO 100 100 300 all
+15705 seat #0
+15706 waitgone GADEPO 100 100 300 700
+15707 seat #0
+15708 killhouse #2 3
+15708 killhouse #3 3
+15708 seat #0
+15708 place E2
+15708 produce E2
+15708 place SHK
+15708 produce SHK
+15708 seat #1
+15708 place E2
+15708 produce E2
+15708 place SHK
+15708 produce SHK
+15708 seat #0
+15708 strikeobj GAPOWR 100 100 300 all
+15708 seat #1
+15708 strikeobj GAPOWR 100 100 300 all
+15708 seat #0
+15709 waitgone GAPOWR 100 100 300 700
+15710 killhouse #2 3
+15710 killhouse #3 3
+15710 seat #0
+15710 place E2
+15710 produce E2
+15710 place SHK
+15710 produce SHK
+15710 seat #1
+15710 place E2
+15710 produce E2
+15710 place SHK
+15710 produce SHK
+15710 seat #0
+15710 strikeobj GAPILE 100 100 300 all
+15710 seat #1
+15710 strikeobj GAPILE 100 100 300 all
+15710 seat #0
+15711 waitgone GAPILE 100 100 300 700
+15712 killhouse #2 3
+15712 killhouse #3 3
+15712 seat #0
+15712 place E2
+15712 produce E2
+15712 place SHK
+15712 produce SHK
+15712 seat #1
+15712 place E2
+15712 produce E2
+15712 place SHK
+15712 produce SHK
+15712 seat #0
+15712 strikeobj GACNST 100 100 300 all
+15712 seat #1
+15712 strikeobj GACNST 100 100 300 all
+15712 seat #0
+15713 waitgone GACNST 100 100 300 700
+15714 killhouse #2 3
+15714 killhouse #3 3
+15714 seat #0
+15714 place E2
+15714 produce E2
+15714 place SHK
+15714 produce SHK
+15714 seat #1
+15714 place E2
+15714 produce E2
+15714 place SHK
+15714 produce SHK
+15714 seat #0
+15714 strikeobj GAREFN 100 100 300 all
+15714 seat #1
+15714 strikeobj GAREFN 100 100 300 all
+15714 seat #0
+15715 waitgone GAREFN 100 100 300 700
+15716 killhouse #2 3
+15716 killhouse #3 3
+15716 seat #0
+15716 place E2
+15716 produce E2
+15716 place SHK
+15716 produce SHK
+15716 seat #1
+15716 place E2
+15716 produce E2
+15716 place SHK
+15716 produce SHK
+15716 seat #0
+15716 strikeobj GAWEAP 100 100 300 all
+15716 seat #1
+15716 strikeobj GAWEAP 100 100 300 all
+15716 seat #0
+15717 waitgone GAWEAP 100 100 300 700
+15718 killhouse #2 3
+15718 killhouse #3 3
+15718 seat #0
+15718 place E2
+15718 produce E2
+15718 place SHK
+15718 produce SHK
+15718 seat #1
+15718 place E2
+15718 produce E2
+15718 place SHK
+15718 produce SHK
+15718 seat #0
+15718 strikeobj GAAIRC 100 100 300 all
+15718 seat #1
+15718 strikeobj GAAIRC 100 100 300 all
+15718 seat #0
+15719 waitgone GAAIRC 100 100 300 700
+15720 killhouse #2 3
+15720 killhouse #3 3
+15720 seat #0
+15720 place E2
+15720 produce E2
+15720 place SHK
+15720 produce SHK
+15720 seat #1
+15720 place E2
+15720 produce E2
+15720 place SHK
+15720 produce SHK
+15720 seat #0
+15720 strikeobj GADEPO 100 100 300 all
+15720 seat #1
+15720 strikeobj GADEPO 100 100 300 all
+15720 seat #0
+15721 waitgone GADEPO 100 100 300 700
+15722 killhouse #2 3
+15722 killhouse #3 3
+15722 seat #0
+15722 place E2
+15722 produce E2
+15722 place SHK
+15722 produce SHK
+15722 seat #1
+15722 place E2
+15722 produce E2
+15722 place SHK
+15722 produce SHK
+15722 seat #0
+15722 strikeobj GAPOWR 100 100 300 all
+15722 seat #1
+15722 strikeobj GAPOWR 100 100 300 all
+15722 seat #0
+15723 waitgone GAPOWR 100 100 300 700
+15724 killhouse #2 3
+15724 killhouse #3 3
+15724 seat #0
+15724 place E2
+15724 produce E2
+15724 place SHK
+15724 produce SHK
+15724 seat #1
+15724 place E2
+15724 produce E2
+15724 place SHK
+15724 produce SHK
+15724 seat #0
+15724 strikeobj GAPILE 100 100 300 all
+15724 seat #1
+15724 strikeobj GAPILE 100 100 300 all
+15724 seat #0
+15725 waitgone GAPILE 100 100 300 700
+15726 killhouse #2 3
+15726 killhouse #3 3
+15726 seat #0
+15726 place E2
+15726 produce E2
+15726 place SHK
+15726 produce SHK
+15726 seat #1
+15726 place E2
+15726 produce E2
+15726 place SHK
+15726 produce SHK
+15726 seat #0
+15726 strikeobj GACNST 100 100 300 all
+15726 seat #1
+15726 strikeobj GACNST 100 100 300 all
+15726 seat #0
+15727 waitgone GACNST 100 100 300 700
+15728 killhouse #2 3
+15728 killhouse #3 3
+15728 seat #0
+15728 place E2
+15728 produce E2
+15728 place SHK
+15728 produce SHK
+15728 seat #1
+15728 place E2
+15728 produce E2
+15728 place SHK
+15728 produce SHK
+15728 seat #0
+15728 strikeobj GAREFN 100 100 300 all
+15728 seat #1
+15728 strikeobj GAREFN 100 100 300 all
+15728 seat #0
+15729 waitgone GAREFN 100 100 300 700
+15730 killhouse #2 3
+15730 killhouse #3 3
+15730 seat #0
+15730 place E2
+15730 produce E2
+15730 place SHK
+15730 produce SHK
+15730 seat #1
+15730 place E2
+15730 produce E2
+15730 place SHK
+15730 produce SHK
+15730 seat #0
+15730 strikeobj GAWEAP 100 100 300 all
+15730 seat #1
+15730 strikeobj GAWEAP 100 100 300 all
+15730 seat #0
+15731 waitgone GAWEAP 100 100 300 700
+15732 killhouse #2 3
+15732 killhouse #3 3
+15732 seat #0
+15732 place E2
+15732 produce E2
+15732 place SHK
+15732 produce SHK
+15732 seat #1
+15732 place E2
+15732 produce E2
+15732 place SHK
+15732 produce SHK
+15732 seat #0
+15732 strikeobj GAAIRC 100 100 300 all
+15732 seat #1
+15732 strikeobj GAAIRC 100 100 300 all
+15732 seat #0
+15733 waitgone GAAIRC 100 100 300 700
+15734 killhouse #2 3
+15734 killhouse #3 3
+15734 seat #0
+15734 place E2
+15734 produce E2
+15734 place SHK
+15734 produce SHK
+15734 seat #1
+15734 place E2
+15734 produce E2
+15734 place SHK
+15734 produce SHK
+15734 seat #0
+15734 strikeobj GADEPO 100 100 300 all
+15734 seat #1
+15734 strikeobj GADEPO 100 100 300 all
+15734 seat #0
+15735 waitgone GADEPO 100 100 300 700
+15736 killhouse #2 3
+15736 killhouse #3 3
+15736 seat #0
+15736 place E2
+15736 produce E2
+15736 place SHK
+15736 produce SHK
+15736 seat #1
+15736 place E2
+15736 produce E2
+15736 place SHK
+15736 produce SHK
+15736 seat #0
+15736 strikeobj GAPOWR 100 100 300 all
+15736 seat #1
+15736 strikeobj GAPOWR 100 100 300 all
+15736 seat #0
+15737 waitgone GAPOWR 100 100 300 700
+15738 killhouse #2 3
+15738 killhouse #3 3
+15738 seat #0
+15738 place E2
+15738 produce E2
+15738 place SHK
+15738 produce SHK
+15738 seat #1
+15738 place E2
+15738 produce E2
+15738 place SHK
+15738 produce SHK
+15738 seat #0
+15738 strikeobj GAPILE 100 100 300 all
+15738 seat #1
+15738 strikeobj GAPILE 100 100 300 all
+15738 seat #0
+15739 waitgone GAPILE 100 100 300 700
+15740 killhouse #2 3
+15740 killhouse #3 3
+15740 seat #0
+15740 place E2
+15740 produce E2
+15740 place SHK
+15740 produce SHK
+15740 seat #1
+15740 place E2
+15740 produce E2
+15740 place SHK
+15740 produce SHK
+15740 seat #0
+15740 strikeobj GACNST 100 100 300 all
+15740 seat #1
+15740 strikeobj GACNST 100 100 300 all
+15740 seat #0
+15741 waitgone GACNST 100 100 300 700
+15742 killhouse #2 3
+15742 killhouse #3 3
+15742 seat #0
+15742 place E2
+15742 produce E2
+15742 place SHK
+15742 produce SHK
+15742 seat #1
+15742 place E2
+15742 produce E2
+15742 place SHK
+15742 produce SHK
+15742 seat #0
+15742 strikeobj GAREFN 100 100 300 all
+15742 seat #1
+15742 strikeobj GAREFN 100 100 300 all
+15742 seat #0
+15743 waitgone GAREFN 100 100 300 700
+15744 killhouse #2 3
+15744 killhouse #3 3
+15744 seat #0
+15744 place E2
+15744 produce E2
+15744 place SHK
+15744 produce SHK
+15744 seat #1
+15744 place E2
+15744 produce E2
+15744 place SHK
+15744 produce SHK
+15744 seat #0
+15744 strikeobj GAWEAP 100 100 300 all
+15744 seat #1
+15744 strikeobj GAWEAP 100 100 300 all
+15744 seat #0
+15745 waitgone GAWEAP 100 100 300 700
+15746 killhouse #2 3
+15746 killhouse #3 3
+15746 seat #0
+15746 place E2
+15746 produce E2
+15746 place SHK
+15746 produce SHK
+15746 seat #1
+15746 place E2
+15746 produce E2
+15746 place SHK
+15746 produce SHK
+15746 seat #0
+15746 strikeobj GAAIRC 100 100 300 all
+15746 seat #1
+15746 strikeobj GAAIRC 100 100 300 all
+15746 seat #0
+15747 waitgone GAAIRC 100 100 300 700
+15748 killhouse #2 3
+15748 killhouse #3 3
+15748 seat #0
+15748 place E2
+15748 produce E2
+15748 place SHK
+15748 produce SHK
+15748 seat #1
+15748 place E2
+15748 produce E2
+15748 place SHK
+15748 produce SHK
+15748 seat #0
+15748 strikeobj GADEPO 100 100 300 all
+15748 seat #1
+15748 strikeobj GADEPO 100 100 300 all
+15748 seat #0
+15749 waitgone GADEPO 100 100 300 700
+15750 killhouse #2 3
+15750 killhouse #3 3
+15750 seat #0
+15750 place E2
+15750 produce E2
+15750 place SHK
+15750 produce SHK
+15750 seat #1
+15750 place E2
+15750 produce E2
+15750 place SHK
+15750 produce SHK
+15750 seat #0
+15750 strikeobj GAPOWR 100 100 300 all
+15750 seat #1
+15750 strikeobj GAPOWR 100 100 300 all
+15750 seat #0
+15751 waitgone GAPOWR 100 100 300 700
+15752 killhouse #2 3
+15752 killhouse #3 3
+15752 seat #0
+15752 place E2
+15752 produce E2
+15752 place SHK
+15752 produce SHK
+15752 seat #1
+15752 place E2
+15752 produce E2
+15752 place SHK
+15752 produce SHK
+15752 seat #0
+15752 strikeobj GAPILE 100 100 300 all
+15752 seat #1
+15752 strikeobj GAPILE 100 100 300 all
+15752 seat #0
+15753 waitgone GAPILE 100 100 300 700
+15754 killhouse #2 3
+15754 killhouse #3 3
+15754 seat #0
+15754 place E2
+15754 produce E2
+15754 place SHK
+15754 produce SHK
+15754 seat #1
+15754 place E2
+15754 produce E2
+15754 place SHK
+15754 produce SHK
+15754 seat #0
+15754 strikeobj GACNST 100 100 300 all
+15754 seat #1
+15754 strikeobj GACNST 100 100 300 all
+15754 seat #0
+15755 waitgone GACNST 100 100 300 700
+15756 killhouse #2 3
+15756 killhouse #3 3
+15756 seat #0
+15756 place E2
+15756 produce E2
+15756 place SHK
+15756 produce SHK
+15756 seat #1
+15756 place E2
+15756 produce E2
+15756 place SHK
+15756 produce SHK
+15756 seat #0
+15756 strikeobj GAREFN 100 100 300 all
+15756 seat #1
+15756 strikeobj GAREFN 100 100 300 all
+15756 seat #0
+15757 waitgone GAREFN 100 100 300 700
+15758 killhouse #2 3
+15758 killhouse #3 3
+15758 seat #0
+15758 place E2
+15758 produce E2
+15758 place SHK
+15758 produce SHK
+15758 seat #1
+15758 place E2
+15758 produce E2
+15758 place SHK
+15758 produce SHK
+15758 seat #0
+15758 strikeobj GAWEAP 100 100 300 all
+15758 seat #1
+15758 strikeobj GAWEAP 100 100 300 all
+15758 seat #0
+15759 waitgone GAWEAP 100 100 300 700
+15760 killhouse #2 3
+15760 killhouse #3 3
+15760 seat #0
+15760 place E2
+15760 produce E2
+15760 place SHK
+15760 produce SHK
+15760 seat #1
+15760 place E2
+15760 produce E2
+15760 place SHK
+15760 produce SHK
+15760 seat #0
+15760 strikeobj GAAIRC 100 100 300 all
+15760 seat #1
+15760 strikeobj GAAIRC 100 100 300 all
+15760 seat #0
+15761 waitgone GAAIRC 100 100 300 700
+15762 killhouse #2 3
+15762 killhouse #3 3
+15762 seat #0
+15762 place E2
+15762 produce E2
+15762 place SHK
+15762 produce SHK
+15762 seat #1
+15762 place E2
+15762 produce E2
+15762 place SHK
+15762 produce SHK
+15762 seat #0
+15762 strikeobj GADEPO 100 100 300 all
+15762 seat #1
+15762 strikeobj GADEPO 100 100 300 all
+15762 seat #0
+15763 waitgone GADEPO 100 100 300 700
+15764 killhouse #2 3
+15764 killhouse #3 3
+15764 seat #0
+15764 place E2
+15764 produce E2
+15764 place SHK
+15764 produce SHK
+15764 seat #1
+15764 place E2
+15764 produce E2
+15764 place SHK
+15764 produce SHK
+15764 seat #0
+15764 strikeobj GAPOWR 100 100 300 all
+15764 seat #1
+15764 strikeobj GAPOWR 100 100 300 all
+15764 seat #0
+15765 waitgone GAPOWR 100 100 300 700
+15766 killhouse #2 3
+15766 killhouse #3 3
+15766 seat #0
+15766 place E2
+15766 produce E2
+15766 place SHK
+15766 produce SHK
+15766 seat #1
+15766 place E2
+15766 produce E2
+15766 place SHK
+15766 produce SHK
+15766 seat #0
+15766 strikeobj GAPILE 100 100 300 all
+15766 seat #1
+15766 strikeobj GAPILE 100 100 300 all
+15766 seat #0
+15767 waitgone GAPILE 100 100 300 700
+15768 killhouse #2 3
+15768 killhouse #3 3
+15768 seat #0
+15768 place E2
+15768 produce E2
+15768 place SHK
+15768 produce SHK
+15768 seat #1
+15768 place E2
+15768 produce E2
+15768 place SHK
+15768 produce SHK
+15768 seat #0
+15768 strikeobj GACNST 100 100 300 all
+15768 seat #1
+15768 strikeobj GACNST 100 100 300 all
+15768 seat #0
+15769 waitgone GACNST 100 100 300 700
+15770 killhouse #2 3
+15770 killhouse #3 3
+15770 seat #0
+15770 place E2
+15770 produce E2
+15770 place SHK
+15770 produce SHK
+15770 seat #1
+15770 place E2
+15770 produce E2
+15770 place SHK
+15770 produce SHK
+15770 seat #0
+15770 strikeobj GAREFN 100 100 300 all
+15770 seat #1
+15770 strikeobj GAREFN 100 100 300 all
+15770 seat #0
+15771 waitgone GAREFN 100 100 300 700
+15772 killhouse #2 3
+15772 killhouse #3 3
+15772 seat #0
+15772 place E2
+15772 produce E2
+15772 place SHK
+15772 produce SHK
+15772 seat #1
+15772 place E2
+15772 produce E2
+15772 place SHK
+15772 produce SHK
+15772 seat #0
+15772 strikeobj GAWEAP 100 100 300 all
+15772 seat #1
+15772 strikeobj GAWEAP 100 100 300 all
+15772 seat #0
+15773 waitgone GAWEAP 100 100 300 700
+15774 killhouse #2 3
+15774 killhouse #3 3
+15774 seat #0
+15774 place E2
+15774 produce E2
+15774 place SHK
+15774 produce SHK
+15774 seat #1
+15774 place E2
+15774 produce E2
+15774 place SHK
+15774 produce SHK
+15774 seat #0
+15774 strikeobj GAAIRC 100 100 300 all
+15774 seat #1
+15774 strikeobj GAAIRC 100 100 300 all
+15774 seat #0
+15775 waitgone GAAIRC 100 100 300 700
+15776 killhouse #2 3
+15776 killhouse #3 3
+15776 seat #0
+15776 place E2
+15776 produce E2
+15776 place SHK
+15776 produce SHK
+15776 seat #1
+15776 place E2
+15776 produce E2
+15776 place SHK
+15776 produce SHK
+15776 seat #0
+15776 strikeobj GADEPO 100 100 300 all
+15776 seat #1
+15776 strikeobj GADEPO 100 100 300 all
+15776 seat #0
+15777 waitgone GADEPO 100 100 300 700
+15778 killhouse #2 3
+15778 killhouse #3 3
+15778 seat #0
+15778 place E2
+15778 produce E2
+15778 place SHK
+15778 produce SHK
+15778 seat #1
+15778 place E2
+15778 produce E2
+15778 place SHK
+15778 produce SHK
+15778 seat #0
+15778 strikeobj GAPOWR 100 100 300 all
+15778 seat #1
+15778 strikeobj GAPOWR 100 100 300 all
+15778 seat #0
+15779 waitgone GAPOWR 100 100 300 700
+15780 killhouse #2 3
+15780 killhouse #3 3
+15780 seat #0
+15780 place E2
+15780 produce E2
+15780 place SHK
+15780 produce SHK
+15780 seat #1
+15780 place E2
+15780 produce E2
+15780 place SHK
+15780 produce SHK
+15780 seat #0
+15780 strikeobj GAPILE 100 100 300 all
+15780 seat #1
+15780 strikeobj GAPILE 100 100 300 all
+15780 seat #0
+15781 waitgone GAPILE 100 100 300 700
+15782 killhouse #2 3
+15782 killhouse #3 3
+15782 seat #0
+15782 place E2
+15782 produce E2
+15782 place SHK
+15782 produce SHK
+15782 seat #1
+15782 place E2
+15782 produce E2
+15782 place SHK
+15782 produce SHK
+15782 seat #0
+15782 strikeobj GACNST 100 100 300 all
+15782 seat #1
+15782 strikeobj GACNST 100 100 300 all
+15782 seat #0
+15783 waitgone GACNST 100 100 300 700
+15784 killhouse #2 3
+15784 killhouse #3 3
+15784 seat #0
+15784 place E2
+15784 produce E2
+15784 place SHK
+15784 produce SHK
+15784 seat #1
+15784 place E2
+15784 produce E2
+15784 place SHK
+15784 produce SHK
+15784 seat #0
+15784 strikeobj GAREFN 100 100 300 all
+15784 seat #1
+15784 strikeobj GAREFN 100 100 300 all
+15784 seat #0
+15785 waitgone GAREFN 100 100 300 700
+15786 killhouse #2 3
+15786 killhouse #3 3
+15786 seat #0
+15786 place E2
+15786 produce E2
+15786 place SHK
+15786 produce SHK
+15786 seat #1
+15786 place E2
+15786 produce E2
+15786 place SHK
+15786 produce SHK
+15786 seat #0
+15786 strikeobj GAWEAP 100 100 300 all
+15786 seat #1
+15786 strikeobj GAWEAP 100 100 300 all
+15786 seat #0
+15787 waitgone GAWEAP 100 100 300 700
+15788 killhouse #2 3
+15788 killhouse #3 3
+15788 seat #0
+15788 place E2
+15788 produce E2
+15788 place SHK
+15788 produce SHK
+15788 seat #1
+15788 place E2
+15788 produce E2
+15788 place SHK
+15788 produce SHK
+15788 seat #0
+15788 strikeobj GAAIRC 100 100 300 all
+15788 seat #1
+15788 strikeobj GAAIRC 100 100 300 all
+15788 seat #0
+15789 waitgone GAAIRC 100 100 300 700
+15790 killhouse #2 3
+15790 killhouse #3 3
+15790 seat #0
+15790 place E2
+15790 produce E2
+15790 place SHK
+15790 produce SHK
+15790 seat #1
+15790 place E2
+15790 produce E2
+15790 place SHK
+15790 produce SHK
+15790 seat #0
+15790 strikeobj GADEPO 100 100 300 all
+15790 seat #1
+15790 strikeobj GADEPO 100 100 300 all
+15790 seat #0
+15791 waitgone GADEPO 100 100 300 700
+15792 killhouse #2 3
+15792 killhouse #3 3
+15792 seat #0
+15792 place E2
+15792 produce E2
+15792 place SHK
+15792 produce SHK
+15792 seat #1
+15792 place E2
+15792 produce E2
+15792 place SHK
+15792 produce SHK
+15792 seat #0
+15792 strikeobj GAPOWR 100 100 300 all
+15792 seat #1
+15792 strikeobj GAPOWR 100 100 300 all
+15792 seat #0
+15793 waitgone GAPOWR 100 100 300 700
+15794 killhouse #2 3
+15794 killhouse #3 3
+15794 seat #0
+15794 place E2
+15794 produce E2
+15794 place SHK
+15794 produce SHK
+15794 seat #1
+15794 place E2
+15794 produce E2
+15794 place SHK
+15794 produce SHK
+15794 seat #0
+15794 strikeobj GAPILE 100 100 300 all
+15794 seat #1
+15794 strikeobj GAPILE 100 100 300 all
+15794 seat #0
+15795 waitgone GAPILE 100 100 300 700
+15796 killhouse #2 3
+15796 killhouse #3 3
+15796 seat #0
+15796 place E2
+15796 produce E2
+15796 place SHK
+15796 produce SHK
+15796 seat #1
+15796 place E2
+15796 produce E2
+15796 place SHK
+15796 produce SHK
+15796 seat #0
+15796 strikeobj GACNST 100 100 300 all
+15796 seat #1
+15796 strikeobj GACNST 100 100 300 all
+15796 seat #0
+15797 waitgone GACNST 100 100 300 700
+15798 killhouse #2 3
+15798 killhouse #3 3
+15798 seat #0
+15798 place E2
+15798 produce E2
+15798 place SHK
+15798 produce SHK
+15798 seat #1
+15798 place E2
+15798 produce E2
+15798 place SHK
+15798 produce SHK
+15798 seat #0
+15798 strikeobj GAREFN 100 100 300 all
+15798 seat #1
+15798 strikeobj GAREFN 100 100 300 all
+15798 seat #0
+15799 waitgone GAREFN 100 100 300 700
+15800 killhouse #2 3
+15800 killhouse #3 3
+15800 seat #0
+15800 place E2
+15800 produce E2
+15800 place SHK
+15800 produce SHK
+15800 seat #1
+15800 place E2
+15800 produce E2
+15800 place SHK
+15800 produce SHK
+15800 seat #0
+15800 strikeobj GAWEAP 100 100 300 all
+15800 seat #1
+15800 strikeobj GAWEAP 100 100 300 all
+15800 seat #0
+15801 waitgone GAWEAP 100 100 300 700
+15802 killhouse #2 3
+15802 killhouse #3 3
+15802 seat #0
+15802 place E2
+15802 produce E2
+15802 place SHK
+15802 produce SHK
+15802 seat #1
+15802 place E2
+15802 produce E2
+15802 place SHK
+15802 produce SHK
+15802 seat #0
+15802 strikeobj GAAIRC 100 100 300 all
+15802 seat #1
+15802 strikeobj GAAIRC 100 100 300 all
+15802 seat #0
+15803 waitgone GAAIRC 100 100 300 700
+15804 killhouse #2 3
+15804 killhouse #3 3
+15804 seat #0
+15804 place E2
+15804 produce E2
+15804 place SHK
+15804 produce SHK
+15804 seat #1
+15804 place E2
+15804 produce E2
+15804 place SHK
+15804 produce SHK
+15804 seat #0
+15804 strikeobj GADEPO 100 100 300 all
+15804 seat #1
+15804 strikeobj GADEPO 100 100 300 all
+15804 seat #0
+15805 waitgone GADEPO 100 100 300 700
+15806 killhouse #2 3
+15806 killhouse #3 3
+15806 seat #0
+15806 place E2
+15806 produce E2
+15806 place SHK
+15806 produce SHK
+15806 seat #1
+15806 place E2
+15806 produce E2
+15806 place SHK
+15806 produce SHK
+15806 seat #0
+15806 strikeobj GAPOWR 100 100 300 all
+15806 seat #1
+15806 strikeobj GAPOWR 100 100 300 all
+15806 seat #0
+15807 waitgone GAPOWR 100 100 300 700
+15808 killhouse #2 3
+15808 killhouse #3 3
+15808 seat #0
+15808 place E2
+15808 produce E2
+15808 place SHK
+15808 produce SHK
+15808 seat #1
+15808 place E2
+15808 produce E2
+15808 place SHK
+15808 produce SHK
+15808 seat #0
+15808 strikeobj GAPILE 100 100 300 all
+15808 seat #1
+15808 strikeobj GAPILE 100 100 300 all
+15808 seat #0
+15809 waitgone GAPILE 100 100 300 700
+15810 killhouse #2 3
+15810 killhouse #3 3
+15810 seat #0
+15810 place E2
+15810 produce E2
+15810 place SHK
+15810 produce SHK
+15810 seat #1
+15810 place E2
+15810 produce E2
+15810 place SHK
+15810 produce SHK
+15810 seat #0
+15810 strikeobj GACNST 100 100 300 all
+15810 seat #1
+15810 strikeobj GACNST 100 100 300 all
+15810 seat #0
+15811 waitgone GACNST 100 100 300 700
+15812 killhouse #2 3
+15812 killhouse #3 3
+15812 seat #0
+15812 place E2
+15812 produce E2
+15812 place SHK
+15812 produce SHK
+15812 seat #1
+15812 place E2
+15812 produce E2
+15812 place SHK
+15812 produce SHK
+15812 seat #0
+15812 strikeobj GAREFN 100 100 300 all
+15812 seat #1
+15812 strikeobj GAREFN 100 100 300 all
+15812 seat #0
+15813 waitgone GAREFN 100 100 300 700
+15814 killhouse #2 3
+15814 killhouse #3 3
+15814 seat #0
+15814 place E2
+15814 produce E2
+15814 place SHK
+15814 produce SHK
+15814 seat #1
+15814 place E2
+15814 produce E2
+15814 place SHK
+15814 produce SHK
+15814 seat #0
+15814 strikeobj GAWEAP 100 100 300 all
+15814 seat #1
+15814 strikeobj GAWEAP 100 100 300 all
+15814 seat #0
+15815 waitgone GAWEAP 100 100 300 700
+15816 killhouse #2 3
+15816 killhouse #3 3
+15816 seat #0
+15816 place E2
+15816 produce E2
+15816 place SHK
+15816 produce SHK
+15816 seat #1
+15816 place E2
+15816 produce E2
+15816 place SHK
+15816 produce SHK
+15816 seat #0
+15816 strikeobj GAAIRC 100 100 300 all
+15816 seat #1
+15816 strikeobj GAAIRC 100 100 300 all
+15816 seat #0
+15817 waitgone GAAIRC 100 100 300 700
+15818 killhouse #2 3
+15818 killhouse #3 3
+15818 seat #0
+15818 place E2
+15818 produce E2
+15818 place SHK
+15818 produce SHK
+15818 seat #1
+15818 place E2
+15818 produce E2
+15818 place SHK
+15818 produce SHK
+15818 seat #0
+15818 strikeobj GADEPO 100 100 300 all
+15818 seat #1
+15818 strikeobj GADEPO 100 100 300 all
+15818 seat #0
+15819 waitgone GADEPO 100 100 300 700
+15820 seat #0
+15821 killhouse #2 3
+15821 killhouse #3 3
+15821 seat #0
+15821 place E2
+15821 produce E2
+15821 place SHK
+15821 produce SHK
+15821 seat #1
+15821 place E2
+15821 produce E2
+15821 place SHK
+15821 produce SHK
+15821 seat #0
+15821 strikeobj GAPOWR 100 100 300 all
+15821 seat #1
+15821 strikeobj GAPOWR 100 100 300 all
+15821 seat #0
+15822 waitgone GAPOWR 100 100 300 700
+15823 killhouse #2 3
+15823 killhouse #3 3
+15823 seat #0
+15823 place E2
+15823 produce E2
+15823 place SHK
+15823 produce SHK
+15823 seat #1
+15823 place E2
+15823 produce E2
+15823 place SHK
+15823 produce SHK
+15823 seat #0
+15823 strikeobj GAPILE 100 100 300 all
+15823 seat #1
+15823 strikeobj GAPILE 100 100 300 all
+15823 seat #0
+15824 waitgone GAPILE 100 100 300 700
+15825 killhouse #2 3
+15825 killhouse #3 3
+15825 seat #0
+15825 place E2
+15825 produce E2
+15825 place SHK
+15825 produce SHK
+15825 seat #1
+15825 place E2
+15825 produce E2
+15825 place SHK
+15825 produce SHK
+15825 seat #0
+15825 strikeobj GACNST 100 100 300 all
+15825 seat #1
+15825 strikeobj GACNST 100 100 300 all
+15825 seat #0
+15826 waitgone GACNST 100 100 300 700
+15827 killhouse #2 3
+15827 killhouse #3 3
+15827 seat #0
+15827 place E2
+15827 produce E2
+15827 place SHK
+15827 produce SHK
+15827 seat #1
+15827 place E2
+15827 produce E2
+15827 place SHK
+15827 produce SHK
+15827 seat #0
+15827 strikeobj GAREFN 100 100 300 all
+15827 seat #1
+15827 strikeobj GAREFN 100 100 300 all
+15827 seat #0
+15828 waitgone GAREFN 100 100 300 700
+15829 killhouse #2 3
+15829 killhouse #3 3
+15829 seat #0
+15829 place E2
+15829 produce E2
+15829 place SHK
+15829 produce SHK
+15829 seat #1
+15829 place E2
+15829 produce E2
+15829 place SHK
+15829 produce SHK
+15829 seat #0
+15829 strikeobj GAWEAP 100 100 300 all
+15829 seat #1
+15829 strikeobj GAWEAP 100 100 300 all
+15829 seat #0
+15830 waitgone GAWEAP 100 100 300 700
+15831 killhouse #2 3
+15831 killhouse #3 3
+15831 seat #0
+15831 place E2
+15831 produce E2
+15831 place SHK
+15831 produce SHK
+15831 seat #1
+15831 place E2
+15831 produce E2
+15831 place SHK
+15831 produce SHK
+15831 seat #0
+15831 strikeobj GAAIRC 100 100 300 all
+15831 seat #1
+15831 strikeobj GAAIRC 100 100 300 all
+15831 seat #0
+15832 waitgone GAAIRC 100 100 300 700
+15833 killhouse #2 3
+15833 killhouse #3 3
+15833 seat #0
+15833 place E2
+15833 produce E2
+15833 place SHK
+15833 produce SHK
+15833 seat #1
+15833 place E2
+15833 produce E2
+15833 place SHK
+15833 produce SHK
+15833 seat #0
+15833 strikeobj GADEPO 100 100 300 all
+15833 seat #1
+15833 strikeobj GADEPO 100 100 300 all
+15833 seat #0
+15834 waitgone GADEPO 100 100 300 700
+15835 killhouse #2 3
+15835 killhouse #3 3
+15835 seat #0
+15835 place E2
+15835 produce E2
+15835 place SHK
+15835 produce SHK
+15835 seat #1
+15835 place E2
+15835 produce E2
+15835 place SHK
+15835 produce SHK
+15835 seat #0
+15835 strikeobj GAPOWR 100 100 300 all
+15835 seat #1
+15835 strikeobj GAPOWR 100 100 300 all
+15835 seat #0
+15836 waitgone GAPOWR 100 100 300 700
+15837 killhouse #2 3
+15837 killhouse #3 3
+15837 seat #0
+15837 place E2
+15837 produce E2
+15837 place SHK
+15837 produce SHK
+15837 seat #1
+15837 place E2
+15837 produce E2
+15837 place SHK
+15837 produce SHK
+15837 seat #0
+15837 strikeobj GAPILE 100 100 300 all
+15837 seat #1
+15837 strikeobj GAPILE 100 100 300 all
+15837 seat #0
+15838 waitgone GAPILE 100 100 300 700
+15839 killhouse #2 3
+15839 killhouse #3 3
+15839 seat #0
+15839 place E2
+15839 produce E2
+15839 place SHK
+15839 produce SHK
+15839 seat #1
+15839 place E2
+15839 produce E2
+15839 place SHK
+15839 produce SHK
+15839 seat #0
+15839 strikeobj GACNST 100 100 300 all
+15839 seat #1
+15839 strikeobj GACNST 100 100 300 all
+15839 seat #0
+15840 waitgone GACNST 100 100 300 700
+15841 killhouse #2 3
+15841 killhouse #3 3
+15841 seat #0
+15841 place E2
+15841 produce E2
+15841 place SHK
+15841 produce SHK
+15841 seat #1
+15841 place E2
+15841 produce E2
+15841 place SHK
+15841 produce SHK
+15841 seat #0
+15841 strikeobj GAREFN 100 100 300 all
+15841 seat #1
+15841 strikeobj GAREFN 100 100 300 all
+15841 seat #0
+15842 waitgone GAREFN 100 100 300 700
+15843 killhouse #2 3
+15843 killhouse #3 3
+15843 seat #0
+15843 place E2
+15843 produce E2
+15843 place SHK
+15843 produce SHK
+15843 seat #1
+15843 place E2
+15843 produce E2
+15843 place SHK
+15843 produce SHK
+15843 seat #0
+15843 strikeobj GAWEAP 100 100 300 all
+15843 seat #1
+15843 strikeobj GAWEAP 100 100 300 all
+15843 seat #0
+15844 waitgone GAWEAP 100 100 300 700
+15845 killhouse #2 3
+15845 killhouse #3 3
+15845 seat #0
+15845 place E2
+15845 produce E2
+15845 place SHK
+15845 produce SHK
+15845 seat #1
+15845 place E2
+15845 produce E2
+15845 place SHK
+15845 produce SHK
+15845 seat #0
+15845 strikeobj GAAIRC 100 100 300 all
+15845 seat #1
+15845 strikeobj GAAIRC 100 100 300 all
+15845 seat #0
+15846 waitgone GAAIRC 100 100 300 700
+15847 killhouse #2 3
+15847 killhouse #3 3
+15847 seat #0
+15847 place E2
+15847 produce E2
+15847 place SHK
+15847 produce SHK
+15847 seat #1
+15847 place E2
+15847 produce E2
+15847 place SHK
+15847 produce SHK
+15847 seat #0
+15847 strikeobj GADEPO 100 100 300 all
+15847 seat #1
+15847 strikeobj GADEPO 100 100 300 all
+15847 seat #0
+15848 waitgone GADEPO 100 100 300 700
+15849 killhouse #2 3
+15849 killhouse #3 3
+15849 seat #0
+15849 place E2
+15849 produce E2
+15849 place SHK
+15849 produce SHK
+15849 seat #1
+15849 place E2
+15849 produce E2
+15849 place SHK
+15849 produce SHK
+15849 seat #0
+15849 strikeobj GAPOWR 100 100 300 all
+15849 seat #1
+15849 strikeobj GAPOWR 100 100 300 all
+15849 seat #0
+15850 waitgone GAPOWR 100 100 300 700
+15851 killhouse #2 3
+15851 killhouse #3 3
+15851 seat #0
+15851 place E2
+15851 produce E2
+15851 place SHK
+15851 produce SHK
+15851 seat #1
+15851 place E2
+15851 produce E2
+15851 place SHK
+15851 produce SHK
+15851 seat #0
+15851 strikeobj GAPILE 100 100 300 all
+15851 seat #1
+15851 strikeobj GAPILE 100 100 300 all
+15851 seat #0
+15852 waitgone GAPILE 100 100 300 700
+15853 killhouse #2 3
+15853 killhouse #3 3
+15853 seat #0
+15853 place E2
+15853 produce E2
+15853 place SHK
+15853 produce SHK
+15853 seat #1
+15853 place E2
+15853 produce E2
+15853 place SHK
+15853 produce SHK
+15853 seat #0
+15853 strikeobj GACNST 100 100 300 all
+15853 seat #1
+15853 strikeobj GACNST 100 100 300 all
+15853 seat #0
+15854 waitgone GACNST 100 100 300 700
+15855 killhouse #2 3
+15855 killhouse #3 3
+15855 seat #0
+15855 place E2
+15855 produce E2
+15855 place SHK
+15855 produce SHK
+15855 seat #1
+15855 place E2
+15855 produce E2
+15855 place SHK
+15855 produce SHK
+15855 seat #0
+15855 strikeobj GAREFN 100 100 300 all
+15855 seat #1
+15855 strikeobj GAREFN 100 100 300 all
+15855 seat #0
+15856 waitgone GAREFN 100 100 300 700
+15857 killhouse #2 3
+15857 killhouse #3 3
+15857 seat #0
+15857 place E2
+15857 produce E2
+15857 place SHK
+15857 produce SHK
+15857 seat #1
+15857 place E2
+15857 produce E2
+15857 place SHK
+15857 produce SHK
+15857 seat #0
+15857 strikeobj GAWEAP 100 100 300 all
+15857 seat #1
+15857 strikeobj GAWEAP 100 100 300 all
+15857 seat #0
+15858 waitgone GAWEAP 100 100 300 700
+15859 killhouse #2 3
+15859 killhouse #3 3
+15859 seat #0
+15859 place E2
+15859 produce E2
+15859 place SHK
+15859 produce SHK
+15859 seat #1
+15859 place E2
+15859 produce E2
+15859 place SHK
+15859 produce SHK
+15859 seat #0
+15859 strikeobj GAAIRC 100 100 300 all
+15859 seat #1
+15859 strikeobj GAAIRC 100 100 300 all
+15859 seat #0
+15860 waitgone GAAIRC 100 100 300 700
+15861 killhouse #2 3
+15861 killhouse #3 3
+15861 seat #0
+15861 place E2
+15861 produce E2
+15861 place SHK
+15861 produce SHK
+15861 seat #1
+15861 place E2
+15861 produce E2
+15861 place SHK
+15861 produce SHK
+15861 seat #0
+15861 strikeobj GADEPO 100 100 300 all
+15861 seat #1
+15861 strikeobj GADEPO 100 100 300 all
+15861 seat #0
+15862 waitgone GADEPO 100 100 300 700
+15863 killhouse #2 3
+15863 killhouse #3 3
+15863 seat #0
+15863 place E2
+15863 produce E2
+15863 place SHK
+15863 produce SHK
+15863 seat #1
+15863 place E2
+15863 produce E2
+15863 place SHK
+15863 produce SHK
+15863 seat #0
+15863 strikeobj GAPOWR 100 100 300 all
+15863 seat #1
+15863 strikeobj GAPOWR 100 100 300 all
+15863 seat #0
+15864 waitgone GAPOWR 100 100 300 700
+15865 killhouse #2 3
+15865 killhouse #3 3
+15865 seat #0
+15865 place E2
+15865 produce E2
+15865 place SHK
+15865 produce SHK
+15865 seat #1
+15865 place E2
+15865 produce E2
+15865 place SHK
+15865 produce SHK
+15865 seat #0
+15865 strikeobj GAPILE 100 100 300 all
+15865 seat #1
+15865 strikeobj GAPILE 100 100 300 all
+15865 seat #0
+15866 waitgone GAPILE 100 100 300 700
+15867 killhouse #2 3
+15867 killhouse #3 3
+15867 seat #0
+15867 place E2
+15867 produce E2
+15867 place SHK
+15867 produce SHK
+15867 seat #1
+15867 place E2
+15867 produce E2
+15867 place SHK
+15867 produce SHK
+15867 seat #0
+15867 strikeobj GACNST 100 100 300 all
+15867 seat #1
+15867 strikeobj GACNST 100 100 300 all
+15867 seat #0
+15868 waitgone GACNST 100 100 300 700
+15869 killhouse #2 3
+15869 killhouse #3 3
+15869 seat #0
+15869 place E2
+15869 produce E2
+15869 place SHK
+15869 produce SHK
+15869 seat #1
+15869 place E2
+15869 produce E2
+15869 place SHK
+15869 produce SHK
+15869 seat #0
+15869 strikeobj GAREFN 100 100 300 all
+15869 seat #1
+15869 strikeobj GAREFN 100 100 300 all
+15869 seat #0
+15870 waitgone GAREFN 100 100 300 700
+15871 killhouse #2 3
+15871 killhouse #3 3
+15871 seat #0
+15871 place E2
+15871 produce E2
+15871 place SHK
+15871 produce SHK
+15871 seat #1
+15871 place E2
+15871 produce E2
+15871 place SHK
+15871 produce SHK
+15871 seat #0
+15871 strikeobj GAWEAP 100 100 300 all
+15871 seat #1
+15871 strikeobj GAWEAP 100 100 300 all
+15871 seat #0
+15872 waitgone GAWEAP 100 100 300 700
+15873 killhouse #2 3
+15873 killhouse #3 3
+15873 seat #0
+15873 place E2
+15873 produce E2
+15873 place SHK
+15873 produce SHK
+15873 seat #1
+15873 place E2
+15873 produce E2
+15873 place SHK
+15873 produce SHK
+15873 seat #0
+15873 strikeobj GAAIRC 100 100 300 all
+15873 seat #1
+15873 strikeobj GAAIRC 100 100 300 all
+15873 seat #0
+15874 waitgone GAAIRC 100 100 300 700
+15875 killhouse #2 3
+15875 killhouse #3 3
+15875 seat #0
+15875 place E2
+15875 produce E2
+15875 place SHK
+15875 produce SHK
+15875 seat #1
+15875 place E2
+15875 produce E2
+15875 place SHK
+15875 produce SHK
+15875 seat #0
+15875 strikeobj GADEPO 100 100 300 all
+15875 seat #1
+15875 strikeobj GADEPO 100 100 300 all
+15875 seat #0
+15876 waitgone GADEPO 100 100 300 700
+15877 killhouse #2 3
+15877 killhouse #3 3
+15877 seat #0
+15877 place E2
+15877 produce E2
+15877 place SHK
+15877 produce SHK
+15877 seat #1
+15877 place E2
+15877 produce E2
+15877 place SHK
+15877 produce SHK
+15877 seat #0
+15877 strikeobj GAPOWR 100 100 300 all
+15877 seat #1
+15877 strikeobj GAPOWR 100 100 300 all
+15877 seat #0
+15878 waitgone GAPOWR 100 100 300 700
+15879 killhouse #2 3
+15879 killhouse #3 3
+15879 seat #0
+15879 place E2
+15879 produce E2
+15879 place SHK
+15879 produce SHK
+15879 seat #1
+15879 place E2
+15879 produce E2
+15879 place SHK
+15879 produce SHK
+15879 seat #0
+15879 strikeobj GAPILE 100 100 300 all
+15879 seat #1
+15879 strikeobj GAPILE 100 100 300 all
+15879 seat #0
+15880 waitgone GAPILE 100 100 300 700
+15881 killhouse #2 3
+15881 killhouse #3 3
+15881 seat #0
+15881 place E2
+15881 produce E2
+15881 place SHK
+15881 produce SHK
+15881 seat #1
+15881 place E2
+15881 produce E2
+15881 place SHK
+15881 produce SHK
+15881 seat #0
+15881 strikeobj GACNST 100 100 300 all
+15881 seat #1
+15881 strikeobj GACNST 100 100 300 all
+15881 seat #0
+15882 waitgone GACNST 100 100 300 700
+15883 killhouse #2 3
+15883 killhouse #3 3
+15883 seat #0
+15883 place E2
+15883 produce E2
+15883 place SHK
+15883 produce SHK
+15883 seat #1
+15883 place E2
+15883 produce E2
+15883 place SHK
+15883 produce SHK
+15883 seat #0
+15883 strikeobj GAREFN 100 100 300 all
+15883 seat #1
+15883 strikeobj GAREFN 100 100 300 all
+15883 seat #0
+15884 waitgone GAREFN 100 100 300 700
+15885 killhouse #2 3
+15885 killhouse #3 3
+15885 seat #0
+15885 place E2
+15885 produce E2
+15885 place SHK
+15885 produce SHK
+15885 seat #1
+15885 place E2
+15885 produce E2
+15885 place SHK
+15885 produce SHK
+15885 seat #0
+15885 strikeobj GAWEAP 100 100 300 all
+15885 seat #1
+15885 strikeobj GAWEAP 100 100 300 all
+15885 seat #0
+15886 waitgone GAWEAP 100 100 300 700
+15887 killhouse #2 3
+15887 killhouse #3 3
+15887 seat #0
+15887 place E2
+15887 produce E2
+15887 place SHK
+15887 produce SHK
+15887 seat #1
+15887 place E2
+15887 produce E2
+15887 place SHK
+15887 produce SHK
+15887 seat #0
+15887 strikeobj GAAIRC 100 100 300 all
+15887 seat #1
+15887 strikeobj GAAIRC 100 100 300 all
+15887 seat #0
+15888 waitgone GAAIRC 100 100 300 700
+15889 killhouse #2 3
+15889 killhouse #3 3
+15889 seat #0
+15889 place E2
+15889 produce E2
+15889 place SHK
+15889 produce SHK
+15889 seat #1
+15889 place E2
+15889 produce E2
+15889 place SHK
+15889 produce SHK
+15889 seat #0
+15889 strikeobj GADEPO 100 100 300 all
+15889 seat #1
+15889 strikeobj GADEPO 100 100 300 all
+15889 seat #0
+15890 waitgone GADEPO 100 100 300 700
+15891 killhouse #2 3
+15891 killhouse #3 3
+15891 seat #0
+15891 place E2
+15891 produce E2
+15891 place SHK
+15891 produce SHK
+15891 seat #1
+15891 place E2
+15891 produce E2
+15891 place SHK
+15891 produce SHK
+15891 seat #0
+15891 strikeobj GAPOWR 100 100 300 all
+15891 seat #1
+15891 strikeobj GAPOWR 100 100 300 all
+15891 seat #0
+15892 waitgone GAPOWR 100 100 300 700
+15893 killhouse #2 3
+15893 killhouse #3 3
+15893 seat #0
+15893 place E2
+15893 produce E2
+15893 place SHK
+15893 produce SHK
+15893 seat #1
+15893 place E2
+15893 produce E2
+15893 place SHK
+15893 produce SHK
+15893 seat #0
+15893 strikeobj GAPILE 100 100 300 all
+15893 seat #1
+15893 strikeobj GAPILE 100 100 300 all
+15893 seat #0
+15894 waitgone GAPILE 100 100 300 700
+15895 killhouse #2 3
+15895 killhouse #3 3
+15895 seat #0
+15895 place E2
+15895 produce E2
+15895 place SHK
+15895 produce SHK
+15895 seat #1
+15895 place E2
+15895 produce E2
+15895 place SHK
+15895 produce SHK
+15895 seat #0
+15895 strikeobj GACNST 100 100 300 all
+15895 seat #1
+15895 strikeobj GACNST 100 100 300 all
+15895 seat #0
+15896 waitgone GACNST 100 100 300 700
+15897 killhouse #2 3
+15897 killhouse #3 3
+15897 seat #0
+15897 place E2
+15897 produce E2
+15897 place SHK
+15897 produce SHK
+15897 seat #1
+15897 place E2
+15897 produce E2
+15897 place SHK
+15897 produce SHK
+15897 seat #0
+15897 strikeobj GAREFN 100 100 300 all
+15897 seat #1
+15897 strikeobj GAREFN 100 100 300 all
+15897 seat #0
+15898 waitgone GAREFN 100 100 300 700
+15899 killhouse #2 3
+15899 killhouse #3 3
+15899 seat #0
+15899 place E2
+15899 produce E2
+15899 place SHK
+15899 produce SHK
+15899 seat #1
+15899 place E2
+15899 produce E2
+15899 place SHK
+15899 produce SHK
+15899 seat #0
+15899 strikeobj GAWEAP 100 100 300 all
+15899 seat #1
+15899 strikeobj GAWEAP 100 100 300 all
+15899 seat #0
+15900 waitgone GAWEAP 100 100 300 700
+15901 killhouse #2 3
+15901 killhouse #3 3
+15901 seat #0
+15901 place E2
+15901 produce E2
+15901 place SHK
+15901 produce SHK
+15901 seat #1
+15901 place E2
+15901 produce E2
+15901 place SHK
+15901 produce SHK
+15901 seat #0
+15901 strikeobj GAAIRC 100 100 300 all
+15901 seat #1
+15901 strikeobj GAAIRC 100 100 300 all
+15901 seat #0
+15902 waitgone GAAIRC 100 100 300 700
+15903 killhouse #2 3
+15903 killhouse #3 3
+15903 seat #0
+15903 place E2
+15903 produce E2
+15903 place SHK
+15903 produce SHK
+15903 seat #1
+15903 place E2
+15903 produce E2
+15903 place SHK
+15903 produce SHK
+15903 seat #0
+15903 strikeobj GADEPO 100 100 300 all
+15903 seat #1
+15903 strikeobj GADEPO 100 100 300 all
+15903 seat #0
+15904 waitgone GADEPO 100 100 300 700
+15905 killhouse #2 3
+15905 killhouse #3 3
+15905 seat #0
+15905 place E2
+15905 produce E2
+15905 place SHK
+15905 produce SHK
+15905 seat #1
+15905 place E2
+15905 produce E2
+15905 place SHK
+15905 produce SHK
+15905 seat #0
+15905 strikeobj GAPOWR 100 100 300 all
+15905 seat #1
+15905 strikeobj GAPOWR 100 100 300 all
+15905 seat #0
+15906 waitgone GAPOWR 100 100 300 700
+15907 killhouse #2 3
+15907 killhouse #3 3
+15907 seat #0
+15907 place E2
+15907 produce E2
+15907 place SHK
+15907 produce SHK
+15907 seat #1
+15907 place E2
+15907 produce E2
+15907 place SHK
+15907 produce SHK
+15907 seat #0
+15907 strikeobj GAPILE 100 100 300 all
+15907 seat #1
+15907 strikeobj GAPILE 100 100 300 all
+15907 seat #0
+15908 waitgone GAPILE 100 100 300 700
+15909 killhouse #2 3
+15909 killhouse #3 3
+15909 seat #0
+15909 place E2
+15909 produce E2
+15909 place SHK
+15909 produce SHK
+15909 seat #1
+15909 place E2
+15909 produce E2
+15909 place SHK
+15909 produce SHK
+15909 seat #0
+15909 strikeobj GACNST 100 100 300 all
+15909 seat #1
+15909 strikeobj GACNST 100 100 300 all
+15909 seat #0
+15910 waitgone GACNST 100 100 300 700
+15911 killhouse #2 3
+15911 killhouse #3 3
+15911 seat #0
+15911 place E2
+15911 produce E2
+15911 place SHK
+15911 produce SHK
+15911 seat #1
+15911 place E2
+15911 produce E2
+15911 place SHK
+15911 produce SHK
+15911 seat #0
+15911 strikeobj GAREFN 100 100 300 all
+15911 seat #1
+15911 strikeobj GAREFN 100 100 300 all
+15911 seat #0
+15912 waitgone GAREFN 100 100 300 700
+15913 killhouse #2 3
+15913 killhouse #3 3
+15913 seat #0
+15913 place E2
+15913 produce E2
+15913 place SHK
+15913 produce SHK
+15913 seat #1
+15913 place E2
+15913 produce E2
+15913 place SHK
+15913 produce SHK
+15913 seat #0
+15913 strikeobj GAWEAP 100 100 300 all
+15913 seat #1
+15913 strikeobj GAWEAP 100 100 300 all
+15913 seat #0
+15914 waitgone GAWEAP 100 100 300 700
+15915 killhouse #2 3
+15915 killhouse #3 3
+15915 seat #0
+15915 place E2
+15915 produce E2
+15915 place SHK
+15915 produce SHK
+15915 seat #1
+15915 place E2
+15915 produce E2
+15915 place SHK
+15915 produce SHK
+15915 seat #0
+15915 strikeobj GAAIRC 100 100 300 all
+15915 seat #1
+15915 strikeobj GAAIRC 100 100 300 all
+15915 seat #0
+15916 waitgone GAAIRC 100 100 300 700
+15917 killhouse #2 3
+15917 killhouse #3 3
+15917 seat #0
+15917 place E2
+15917 produce E2
+15917 place SHK
+15917 produce SHK
+15917 seat #1
+15917 place E2
+15917 produce E2
+15917 place SHK
+15917 produce SHK
+15917 seat #0
+15917 strikeobj GADEPO 100 100 300 all
+15917 seat #1
+15917 strikeobj GADEPO 100 100 300 all
+15917 seat #0
+15918 waitgone GADEPO 100 100 300 700
+15919 killhouse #2 3
+15919 killhouse #3 3
+15919 seat #0
+15919 place E2
+15919 produce E2
+15919 place SHK
+15919 produce SHK
+15919 seat #1
+15919 place E2
+15919 produce E2
+15919 place SHK
+15919 produce SHK
+15919 seat #0
+15919 strikeobj GAPOWR 100 100 300 all
+15919 seat #1
+15919 strikeobj GAPOWR 100 100 300 all
+15919 seat #0
+15920 waitgone GAPOWR 100 100 300 700
+15921 killhouse #2 3
+15921 killhouse #3 3
+15921 seat #0
+15921 place E2
+15921 produce E2
+15921 place SHK
+15921 produce SHK
+15921 seat #1
+15921 place E2
+15921 produce E2
+15921 place SHK
+15921 produce SHK
+15921 seat #0
+15921 strikeobj GAPILE 100 100 300 all
+15921 seat #1
+15921 strikeobj GAPILE 100 100 300 all
+15921 seat #0
+15922 waitgone GAPILE 100 100 300 700
+15923 killhouse #2 3
+15923 killhouse #3 3
+15923 seat #0
+15923 place E2
+15923 produce E2
+15923 place SHK
+15923 produce SHK
+15923 seat #1
+15923 place E2
+15923 produce E2
+15923 place SHK
+15923 produce SHK
+15923 seat #0
+15923 strikeobj GACNST 100 100 300 all
+15923 seat #1
+15923 strikeobj GACNST 100 100 300 all
+15923 seat #0
+15924 waitgone GACNST 100 100 300 700
+15925 killhouse #2 3
+15925 killhouse #3 3
+15925 seat #0
+15925 place E2
+15925 produce E2
+15925 place SHK
+15925 produce SHK
+15925 seat #1
+15925 place E2
+15925 produce E2
+15925 place SHK
+15925 produce SHK
+15925 seat #0
+15925 strikeobj GAREFN 100 100 300 all
+15925 seat #1
+15925 strikeobj GAREFN 100 100 300 all
+15925 seat #0
+15926 waitgone GAREFN 100 100 300 700
+15927 killhouse #2 3
+15927 killhouse #3 3
+15927 seat #0
+15927 place E2
+15927 produce E2
+15927 place SHK
+15927 produce SHK
+15927 seat #1
+15927 place E2
+15927 produce E2
+15927 place SHK
+15927 produce SHK
+15927 seat #0
+15927 strikeobj GAWEAP 100 100 300 all
+15927 seat #1
+15927 strikeobj GAWEAP 100 100 300 all
+15927 seat #0
+15928 waitgone GAWEAP 100 100 300 700
+15929 killhouse #2 3
+15929 killhouse #3 3
+15929 seat #0
+15929 place E2
+15929 produce E2
+15929 place SHK
+15929 produce SHK
+15929 seat #1
+15929 place E2
+15929 produce E2
+15929 place SHK
+15929 produce SHK
+15929 seat #0
+15929 strikeobj GAAIRC 100 100 300 all
+15929 seat #1
+15929 strikeobj GAAIRC 100 100 300 all
+15929 seat #0
+15930 waitgone GAAIRC 100 100 300 700
+15931 killhouse #2 3
+15931 killhouse #3 3
+15931 seat #0
+15931 place E2
+15931 produce E2
+15931 place SHK
+15931 produce SHK
+15931 seat #1
+15931 place E2
+15931 produce E2
+15931 place SHK
+15931 produce SHK
+15931 seat #0
+15931 strikeobj GADEPO 100 100 300 all
+15931 seat #1
+15931 strikeobj GADEPO 100 100 300 all
+15931 seat #0
+15932 waitgone GADEPO 100 100 300 700
+15933 seat #0
+15934 killhouse #2 3
+15934 killhouse #3 3
+15934 seat #0
+15934 place E2
+15934 produce E2
+15934 place SHK
+15934 produce SHK
+15934 seat #1
+15934 place E2
+15934 produce E2
+15934 place SHK
+15934 produce SHK
+15934 seat #0
+15934 strikeobj GAPOWR 100 100 300 all
+15934 seat #1
+15934 strikeobj GAPOWR 100 100 300 all
+15934 seat #0
+15935 waitgone GAPOWR 100 100 300 700
+15936 killhouse #2 3
+15936 killhouse #3 3
+15936 seat #0
+15936 place E2
+15936 produce E2
+15936 place SHK
+15936 produce SHK
+15936 seat #1
+15936 place E2
+15936 produce E2
+15936 place SHK
+15936 produce SHK
+15936 seat #0
+15936 strikeobj GAPILE 100 100 300 all
+15936 seat #1
+15936 strikeobj GAPILE 100 100 300 all
+15936 seat #0
+15937 waitgone GAPILE 100 100 300 700
+15938 killhouse #2 3
+15938 killhouse #3 3
+15938 seat #0
+15938 place E2
+15938 produce E2
+15938 place SHK
+15938 produce SHK
+15938 seat #1
+15938 place E2
+15938 produce E2
+15938 place SHK
+15938 produce SHK
+15938 seat #0
+15938 strikeobj GACNST 100 100 300 all
+15938 seat #1
+15938 strikeobj GACNST 100 100 300 all
+15938 seat #0
+15939 waitgone GACNST 100 100 300 700
+15940 killhouse #2 3
+15940 killhouse #3 3
+15940 seat #0
+15940 place E2
+15940 produce E2
+15940 place SHK
+15940 produce SHK
+15940 seat #1
+15940 place E2
+15940 produce E2
+15940 place SHK
+15940 produce SHK
+15940 seat #0
+15940 strikeobj GAREFN 100 100 300 all
+15940 seat #1
+15940 strikeobj GAREFN 100 100 300 all
+15940 seat #0
+15941 waitgone GAREFN 100 100 300 700
+15942 killhouse #2 3
+15942 killhouse #3 3
+15942 seat #0
+15942 place E2
+15942 produce E2
+15942 place SHK
+15942 produce SHK
+15942 seat #1
+15942 place E2
+15942 produce E2
+15942 place SHK
+15942 produce SHK
+15942 seat #0
+15942 strikeobj GAWEAP 100 100 300 all
+15942 seat #1
+15942 strikeobj GAWEAP 100 100 300 all
+15942 seat #0
+15943 waitgone GAWEAP 100 100 300 700
+15944 killhouse #2 3
+15944 killhouse #3 3
+15944 seat #0
+15944 place E2
+15944 produce E2
+15944 place SHK
+15944 produce SHK
+15944 seat #1
+15944 place E2
+15944 produce E2
+15944 place SHK
+15944 produce SHK
+15944 seat #0
+15944 strikeobj GAAIRC 100 100 300 all
+15944 seat #1
+15944 strikeobj GAAIRC 100 100 300 all
+15944 seat #0
+15945 waitgone GAAIRC 100 100 300 700
+15946 killhouse #2 3
+15946 killhouse #3 3
+15946 seat #0
+15946 place E2
+15946 produce E2
+15946 place SHK
+15946 produce SHK
+15946 seat #1
+15946 place E2
+15946 produce E2
+15946 place SHK
+15946 produce SHK
+15946 seat #0
+15946 strikeobj GADEPO 100 100 300 all
+15946 seat #1
+15946 strikeobj GADEPO 100 100 300 all
+15946 seat #0
+15947 waitgone GADEPO 100 100 300 700
+15948 killhouse #2 3
+15948 killhouse #3 3
+15948 seat #0
+15948 place E2
+15948 produce E2
+15948 place SHK
+15948 produce SHK
+15948 seat #1
+15948 place E2
+15948 produce E2
+15948 place SHK
+15948 produce SHK
+15948 seat #0
+15948 strikeobj GAPOWR 100 100 300 all
+15948 seat #1
+15948 strikeobj GAPOWR 100 100 300 all
+15948 seat #0
+15949 waitgone GAPOWR 100 100 300 700
+15950 killhouse #2 3
+15950 killhouse #3 3
+15950 seat #0
+15950 place E2
+15950 produce E2
+15950 place SHK
+15950 produce SHK
+15950 seat #1
+15950 place E2
+15950 produce E2
+15950 place SHK
+15950 produce SHK
+15950 seat #0
+15950 strikeobj GAPILE 100 100 300 all
+15950 seat #1
+15950 strikeobj GAPILE 100 100 300 all
+15950 seat #0
+15951 waitgone GAPILE 100 100 300 700
+15952 killhouse #2 3
+15952 killhouse #3 3
+15952 seat #0
+15952 place E2
+15952 produce E2
+15952 place SHK
+15952 produce SHK
+15952 seat #1
+15952 place E2
+15952 produce E2
+15952 place SHK
+15952 produce SHK
+15952 seat #0
+15952 strikeobj GACNST 100 100 300 all
+15952 seat #1
+15952 strikeobj GACNST 100 100 300 all
+15952 seat #0
+15953 waitgone GACNST 100 100 300 700
+15954 killhouse #2 3
+15954 killhouse #3 3
+15954 seat #0
+15954 place E2
+15954 produce E2
+15954 place SHK
+15954 produce SHK
+15954 seat #1
+15954 place E2
+15954 produce E2
+15954 place SHK
+15954 produce SHK
+15954 seat #0
+15954 strikeobj GAREFN 100 100 300 all
+15954 seat #1
+15954 strikeobj GAREFN 100 100 300 all
+15954 seat #0
+15955 waitgone GAREFN 100 100 300 700
+15956 killhouse #2 3
+15956 killhouse #3 3
+15956 seat #0
+15956 place E2
+15956 produce E2
+15956 place SHK
+15956 produce SHK
+15956 seat #1
+15956 place E2
+15956 produce E2
+15956 place SHK
+15956 produce SHK
+15956 seat #0
+15956 strikeobj GAWEAP 100 100 300 all
+15956 seat #1
+15956 strikeobj GAWEAP 100 100 300 all
+15956 seat #0
+15957 waitgone GAWEAP 100 100 300 700
+15958 killhouse #2 3
+15958 killhouse #3 3
+15958 seat #0
+15958 place E2
+15958 produce E2
+15958 place SHK
+15958 produce SHK
+15958 seat #1
+15958 place E2
+15958 produce E2
+15958 place SHK
+15958 produce SHK
+15958 seat #0
+15958 strikeobj GAAIRC 100 100 300 all
+15958 seat #1
+15958 strikeobj GAAIRC 100 100 300 all
+15958 seat #0
+15959 waitgone GAAIRC 100 100 300 700
+15960 killhouse #2 3
+15960 killhouse #3 3
+15960 seat #0
+15960 place E2
+15960 produce E2
+15960 place SHK
+15960 produce SHK
+15960 seat #1
+15960 place E2
+15960 produce E2
+15960 place SHK
+15960 produce SHK
+15960 seat #0
+15960 strikeobj GADEPO 100 100 300 all
+15960 seat #1
+15960 strikeobj GADEPO 100 100 300 all
+15960 seat #0
+15961 waitgone GADEPO 100 100 300 700
+15962 killhouse #2 3
+15962 killhouse #3 3
+15962 seat #0
+15962 place E2
+15962 produce E2
+15962 place SHK
+15962 produce SHK
+15962 seat #1
+15962 place E2
+15962 produce E2
+15962 place SHK
+15962 produce SHK
+15962 seat #0
+15962 strikeobj GAPOWR 100 100 300 all
+15962 seat #1
+15962 strikeobj GAPOWR 100 100 300 all
+15962 seat #0
+15963 waitgone GAPOWR 100 100 300 700
+15964 killhouse #2 3
+15964 killhouse #3 3
+15964 seat #0
+15964 place E2
+15964 produce E2
+15964 place SHK
+15964 produce SHK
+15964 seat #1
+15964 place E2
+15964 produce E2
+15964 place SHK
+15964 produce SHK
+15964 seat #0
+15964 strikeobj GAPILE 100 100 300 all
+15964 seat #1
+15964 strikeobj GAPILE 100 100 300 all
+15964 seat #0
+15965 waitgone GAPILE 100 100 300 700
+15966 killhouse #2 3
+15966 killhouse #3 3
+15966 seat #0
+15966 place E2
+15966 produce E2
+15966 place SHK
+15966 produce SHK
+15966 seat #1
+15966 place E2
+15966 produce E2
+15966 place SHK
+15966 produce SHK
+15966 seat #0
+15966 strikeobj GACNST 100 100 300 all
+15966 seat #1
+15966 strikeobj GACNST 100 100 300 all
+15966 seat #0
+15967 waitgone GACNST 100 100 300 700
+15968 killhouse #2 3
+15968 killhouse #3 3
+15968 seat #0
+15968 place E2
+15968 produce E2
+15968 place SHK
+15968 produce SHK
+15968 seat #1
+15968 place E2
+15968 produce E2
+15968 place SHK
+15968 produce SHK
+15968 seat #0
+15968 strikeobj GAREFN 100 100 300 all
+15968 seat #1
+15968 strikeobj GAREFN 100 100 300 all
+15968 seat #0
+15969 waitgone GAREFN 100 100 300 700
+15970 killhouse #2 3
+15970 killhouse #3 3
+15970 seat #0
+15970 place E2
+15970 produce E2
+15970 place SHK
+15970 produce SHK
+15970 seat #1
+15970 place E2
+15970 produce E2
+15970 place SHK
+15970 produce SHK
+15970 seat #0
+15970 strikeobj GAWEAP 100 100 300 all
+15970 seat #1
+15970 strikeobj GAWEAP 100 100 300 all
+15970 seat #0
+15971 waitgone GAWEAP 100 100 300 700
+15972 killhouse #2 3
+15972 killhouse #3 3
+15972 seat #0
+15972 place E2
+15972 produce E2
+15972 place SHK
+15972 produce SHK
+15972 seat #1
+15972 place E2
+15972 produce E2
+15972 place SHK
+15972 produce SHK
+15972 seat #0
+15972 strikeobj GAAIRC 100 100 300 all
+15972 seat #1
+15972 strikeobj GAAIRC 100 100 300 all
+15972 seat #0
+15973 waitgone GAAIRC 100 100 300 700
+15974 killhouse #2 3
+15974 killhouse #3 3
+15974 seat #0
+15974 place E2
+15974 produce E2
+15974 place SHK
+15974 produce SHK
+15974 seat #1
+15974 place E2
+15974 produce E2
+15974 place SHK
+15974 produce SHK
+15974 seat #0
+15974 strikeobj GADEPO 100 100 300 all
+15974 seat #1
+15974 strikeobj GADEPO 100 100 300 all
+15974 seat #0
+15975 waitgone GADEPO 100 100 300 700
+15976 killhouse #2 3
+15976 killhouse #3 3
+15976 seat #0
+15976 place E2
+15976 produce E2
+15976 place SHK
+15976 produce SHK
+15976 seat #1
+15976 place E2
+15976 produce E2
+15976 place SHK
+15976 produce SHK
+15976 seat #0
+15976 strikeobj GAPOWR 100 100 300 all
+15976 seat #1
+15976 strikeobj GAPOWR 100 100 300 all
+15976 seat #0
+15977 waitgone GAPOWR 100 100 300 700
+15978 killhouse #2 3
+15978 killhouse #3 3
+15978 seat #0
+15978 place E2
+15978 produce E2
+15978 place SHK
+15978 produce SHK
+15978 seat #1
+15978 place E2
+15978 produce E2
+15978 place SHK
+15978 produce SHK
+15978 seat #0
+15978 strikeobj GAPILE 100 100 300 all
+15978 seat #1
+15978 strikeobj GAPILE 100 100 300 all
+15978 seat #0
+15979 waitgone GAPILE 100 100 300 700
+15980 killhouse #2 3
+15980 killhouse #3 3
+15980 seat #0
+15980 place E2
+15980 produce E2
+15980 place SHK
+15980 produce SHK
+15980 seat #1
+15980 place E2
+15980 produce E2
+15980 place SHK
+15980 produce SHK
+15980 seat #0
+15980 strikeobj GACNST 100 100 300 all
+15980 seat #1
+15980 strikeobj GACNST 100 100 300 all
+15980 seat #0
+15981 waitgone GACNST 100 100 300 700
+15982 killhouse #2 3
+15982 killhouse #3 3
+15982 seat #0
+15982 place E2
+15982 produce E2
+15982 place SHK
+15982 produce SHK
+15982 seat #1
+15982 place E2
+15982 produce E2
+15982 place SHK
+15982 produce SHK
+15982 seat #0
+15982 strikeobj GAREFN 100 100 300 all
+15982 seat #1
+15982 strikeobj GAREFN 100 100 300 all
+15982 seat #0
+15983 waitgone GAREFN 100 100 300 700
+15984 killhouse #2 3
+15984 killhouse #3 3
+15984 seat #0
+15984 place E2
+15984 produce E2
+15984 place SHK
+15984 produce SHK
+15984 seat #1
+15984 place E2
+15984 produce E2
+15984 place SHK
+15984 produce SHK
+15984 seat #0
+15984 strikeobj GAWEAP 100 100 300 all
+15984 seat #1
+15984 strikeobj GAWEAP 100 100 300 all
+15984 seat #0
+15985 waitgone GAWEAP 100 100 300 700
+15986 killhouse #2 3
+15986 killhouse #3 3
+15986 seat #0
+15986 place E2
+15986 produce E2
+15986 place SHK
+15986 produce SHK
+15986 seat #1
+15986 place E2
+15986 produce E2
+15986 place SHK
+15986 produce SHK
+15986 seat #0
+15986 strikeobj GAAIRC 100 100 300 all
+15986 seat #1
+15986 strikeobj GAAIRC 100 100 300 all
+15986 seat #0
+15987 waitgone GAAIRC 100 100 300 700
+15988 killhouse #2 3
+15988 killhouse #3 3
+15988 seat #0
+15988 place E2
+15988 produce E2
+15988 place SHK
+15988 produce SHK
+15988 seat #1
+15988 place E2
+15988 produce E2
+15988 place SHK
+15988 produce SHK
+15988 seat #0
+15988 strikeobj GADEPO 100 100 300 all
+15988 seat #1
+15988 strikeobj GADEPO 100 100 300 all
+15988 seat #0
+15989 waitgone GADEPO 100 100 300 700
+15990 killhouse #2 3
+15990 killhouse #3 3
+15990 seat #0
+15990 place E2
+15990 produce E2
+15990 place SHK
+15990 produce SHK
+15990 seat #1
+15990 place E2
+15990 produce E2
+15990 place SHK
+15990 produce SHK
+15990 seat #0
+15990 strikeobj GAPOWR 100 100 300 all
+15990 seat #1
+15990 strikeobj GAPOWR 100 100 300 all
+15990 seat #0
+15991 waitgone GAPOWR 100 100 300 700
+15992 killhouse #2 3
+15992 killhouse #3 3
+15992 seat #0
+15992 place E2
+15992 produce E2
+15992 place SHK
+15992 produce SHK
+15992 seat #1
+15992 place E2
+15992 produce E2
+15992 place SHK
+15992 produce SHK
+15992 seat #0
+15992 strikeobj GAPILE 100 100 300 all
+15992 seat #1
+15992 strikeobj GAPILE 100 100 300 all
+15992 seat #0
+15993 waitgone GAPILE 100 100 300 700
+15994 killhouse #2 3
+15994 killhouse #3 3
+15994 seat #0
+15994 place E2
+15994 produce E2
+15994 place SHK
+15994 produce SHK
+15994 seat #1
+15994 place E2
+15994 produce E2
+15994 place SHK
+15994 produce SHK
+15994 seat #0
+15994 strikeobj GACNST 100 100 300 all
+15994 seat #1
+15994 strikeobj GACNST 100 100 300 all
+15994 seat #0
+15995 waitgone GACNST 100 100 300 700
+15996 killhouse #2 3
+15996 killhouse #3 3
+15996 seat #0
+15996 place E2
+15996 produce E2
+15996 place SHK
+15996 produce SHK
+15996 seat #1
+15996 place E2
+15996 produce E2
+15996 place SHK
+15996 produce SHK
+15996 seat #0
+15996 strikeobj GAREFN 100 100 300 all
+15996 seat #1
+15996 strikeobj GAREFN 100 100 300 all
+15996 seat #0
+15997 waitgone GAREFN 100 100 300 700
+15998 killhouse #2 3
+15998 killhouse #3 3
+15998 seat #0
+15998 place E2
+15998 produce E2
+15998 place SHK
+15998 produce SHK
+15998 seat #1
+15998 place E2
+15998 produce E2
+15998 place SHK
+15998 produce SHK
+15998 seat #0
+15998 strikeobj GAWEAP 100 100 300 all
+15998 seat #1
+15998 strikeobj GAWEAP 100 100 300 all
+15998 seat #0
+15999 waitgone GAWEAP 100 100 300 700
+16000 killhouse #2 3
+16000 killhouse #3 3
+16000 seat #0
+16000 place E2
+16000 produce E2
+16000 place SHK
+16000 produce SHK
+16000 seat #1
+16000 place E2
+16000 produce E2
+16000 place SHK
+16000 produce SHK
+16000 seat #0
+16000 strikeobj GAAIRC 100 100 300 all
+16000 seat #1
+16000 strikeobj GAAIRC 100 100 300 all
+16000 seat #0
+16001 waitgone GAAIRC 100 100 300 700
+16002 killhouse #2 3
+16002 killhouse #3 3
+16002 seat #0
+16002 place E2
+16002 produce E2
+16002 place SHK
+16002 produce SHK
+16002 seat #1
+16002 place E2
+16002 produce E2
+16002 place SHK
+16002 produce SHK
+16002 seat #0
+16002 strikeobj GADEPO 100 100 300 all
+16002 seat #1
+16002 strikeobj GADEPO 100 100 300 all
+16002 seat #0
+16003 waitgone GADEPO 100 100 300 700
+16004 killhouse #2 3
+16004 killhouse #3 3
+16004 seat #0
+16004 place E2
+16004 produce E2
+16004 place SHK
+16004 produce SHK
+16004 seat #1
+16004 place E2
+16004 produce E2
+16004 place SHK
+16004 produce SHK
+16004 seat #0
+16004 strikeobj GAPOWR 100 100 300 all
+16004 seat #1
+16004 strikeobj GAPOWR 100 100 300 all
+16004 seat #0
+16005 waitgone GAPOWR 100 100 300 700
+16006 killhouse #2 3
+16006 killhouse #3 3
+16006 seat #0
+16006 place E2
+16006 produce E2
+16006 place SHK
+16006 produce SHK
+16006 seat #1
+16006 place E2
+16006 produce E2
+16006 place SHK
+16006 produce SHK
+16006 seat #0
+16006 strikeobj GAPILE 100 100 300 all
+16006 seat #1
+16006 strikeobj GAPILE 100 100 300 all
+16006 seat #0
+16007 waitgone GAPILE 100 100 300 700
+16008 killhouse #2 3
+16008 killhouse #3 3
+16008 seat #0
+16008 place E2
+16008 produce E2
+16008 place SHK
+16008 produce SHK
+16008 seat #1
+16008 place E2
+16008 produce E2
+16008 place SHK
+16008 produce SHK
+16008 seat #0
+16008 strikeobj GACNST 100 100 300 all
+16008 seat #1
+16008 strikeobj GACNST 100 100 300 all
+16008 seat #0
+16009 waitgone GACNST 100 100 300 700
+16010 killhouse #2 3
+16010 killhouse #3 3
+16010 seat #0
+16010 place E2
+16010 produce E2
+16010 place SHK
+16010 produce SHK
+16010 seat #1
+16010 place E2
+16010 produce E2
+16010 place SHK
+16010 produce SHK
+16010 seat #0
+16010 strikeobj GAREFN 100 100 300 all
+16010 seat #1
+16010 strikeobj GAREFN 100 100 300 all
+16010 seat #0
+16011 waitgone GAREFN 100 100 300 700
+16012 killhouse #2 3
+16012 killhouse #3 3
+16012 seat #0
+16012 place E2
+16012 produce E2
+16012 place SHK
+16012 produce SHK
+16012 seat #1
+16012 place E2
+16012 produce E2
+16012 place SHK
+16012 produce SHK
+16012 seat #0
+16012 strikeobj GAWEAP 100 100 300 all
+16012 seat #1
+16012 strikeobj GAWEAP 100 100 300 all
+16012 seat #0
+16013 waitgone GAWEAP 100 100 300 700
+16014 killhouse #2 3
+16014 killhouse #3 3
+16014 seat #0
+16014 place E2
+16014 produce E2
+16014 place SHK
+16014 produce SHK
+16014 seat #1
+16014 place E2
+16014 produce E2
+16014 place SHK
+16014 produce SHK
+16014 seat #0
+16014 strikeobj GAAIRC 100 100 300 all
+16014 seat #1
+16014 strikeobj GAAIRC 100 100 300 all
+16014 seat #0
+16015 waitgone GAAIRC 100 100 300 700
+16016 killhouse #2 3
+16016 killhouse #3 3
+16016 seat #0
+16016 place E2
+16016 produce E2
+16016 place SHK
+16016 produce SHK
+16016 seat #1
+16016 place E2
+16016 produce E2
+16016 place SHK
+16016 produce SHK
+16016 seat #0
+16016 strikeobj GADEPO 100 100 300 all
+16016 seat #1
+16016 strikeobj GADEPO 100 100 300 all
+16016 seat #0
+16017 waitgone GADEPO 100 100 300 700
+16317 quit

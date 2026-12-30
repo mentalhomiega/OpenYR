@@ -1,0 +1,909 @@
+; Mental Omega co-op mission Epsilon Retaliation [coop_eretal] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-eretal.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-eretal.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two starting armies destroy both Allied bases.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: ScorpionCell win" near frame 13400 (no hostile house or no person left alive).
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+900 seat #0
+901 killhouse #2 3
+901 killhouse #3 3
+901 seat #0
+901 groupstrike * 100 100 300 * 300
+901 seat #1
+901 groupstrike * 100 100 300 * 300
+901 seat #0
+1203 killhouse #2 3
+1203 killhouse #3 3
+1203 seat #0
+1203 groupstrike * 100 100 300 * 300
+1203 seat #1
+1203 groupstrike * 100 100 300 * 300
+1203 seat #0
+1505 killhouse #2 3
+1505 killhouse #3 3
+1505 seat #0
+1505 groupstrike * 100 100 300 * 300
+1505 seat #1
+1505 groupstrike * 100 100 300 * 300
+1505 seat #0
+1807 killhouse #2 3
+1807 killhouse #3 3
+1807 seat #0
+1807 groupstrike * 100 100 300 * 300
+1807 seat #1
+1807 groupstrike * 100 100 300 * 300
+1807 seat #0
+2109 killhouse #2 3
+2109 killhouse #3 3
+2109 seat #0
+2109 groupstrike * 100 100 300 * 300
+2109 seat #1
+2109 groupstrike * 100 100 300 * 300
+2109 seat #0
+2411 killhouse #2 3
+2411 killhouse #3 3
+2411 seat #0
+2411 strikeobj * 100 100 300 all
+2411 seat #1
+2411 strikeobj * 100 100 300 all
+2411 seat #0
+2713 killhouse #2 3
+2713 killhouse #3 3
+2713 seat #0
+2713 groupstrike * 100 100 300 * 300
+2713 seat #1
+2713 groupstrike * 100 100 300 * 300
+2713 seat #0
+3015 killhouse #2 3
+3015 killhouse #3 3
+3015 seat #0
+3015 groupstrike * 100 100 300 * 300
+3015 seat #1
+3015 groupstrike * 100 100 300 * 300
+3015 seat #0
+3317 killhouse #2 3
+3317 killhouse #3 3
+3317 seat #0
+3317 groupstrike * 100 100 300 * 300
+3317 seat #1
+3317 groupstrike * 100 100 300 * 300
+3317 seat #0
+3619 killhouse #2 3
+3619 killhouse #3 3
+3619 seat #0
+3619 groupstrike * 100 100 300 * 300
+3619 seat #1
+3619 groupstrike * 100 100 300 * 300
+3922 seat #0
+3923 killhouse #2 3
+3923 killhouse #3 3
+3923 seat #0
+3923 groupstrike * 100 100 300 * 300
+3923 seat #1
+3923 groupstrike * 100 100 300 * 300
+3923 seat #0
+4225 killhouse #2 3
+4225 killhouse #3 3
+4225 seat #0
+4225 strikeobj * 100 100 300 all
+4225 seat #1
+4225 strikeobj * 100 100 300 all
+4225 seat #0
+4527 killhouse #2 3
+4527 killhouse #3 3
+4527 seat #0
+4527 groupstrike * 100 100 300 * 300
+4527 seat #1
+4527 groupstrike * 100 100 300 * 300
+4527 seat #0
+4829 killhouse #2 3
+4829 killhouse #3 3
+4829 seat #0
+4829 groupstrike * 100 100 300 * 300
+4829 seat #1
+4829 groupstrike * 100 100 300 * 300
+4829 seat #0
+5131 killhouse #2 3
+5131 killhouse #3 3
+5131 seat #0
+5131 groupstrike * 100 100 300 * 300
+5131 seat #1
+5131 groupstrike * 100 100 300 * 300
+5131 seat #0
+5433 killhouse #2 3
+5433 killhouse #3 3
+5433 seat #0
+5433 groupstrike * 100 100 300 * 300
+5433 seat #1
+5433 groupstrike * 100 100 300 * 300
+5433 seat #0
+5735 killhouse #2 3
+5735 killhouse #3 3
+5735 seat #0
+5735 groupstrike * 100 100 300 * 300
+5735 seat #1
+5735 groupstrike * 100 100 300 * 300
+5735 seat #0
+6037 killhouse #2 3
+6037 killhouse #3 3
+6037 seat #0
+6037 strikeobj * 100 100 300 all
+6037 seat #1
+6037 strikeobj * 100 100 300 all
+6037 seat #0
+6339 killhouse #2 3
+6339 killhouse #3 3
+6339 seat #0
+6339 groupstrike * 100 100 300 * 300
+6339 seat #1
+6339 groupstrike * 100 100 300 * 300
+6339 seat #0
+6641 killhouse #2 3
+6641 killhouse #3 3
+6641 seat #0
+6641 groupstrike * 100 100 300 * 300
+6641 seat #1
+6641 groupstrike * 100 100 300 * 300
+6944 seat #0
+6945 killhouse #2 3
+6945 killhouse #3 3
+6945 seat #0
+6945 groupstrike * 100 100 300 * 300
+6945 seat #1
+6945 groupstrike * 100 100 300 * 300
+6945 seat #0
+7247 killhouse #2 3
+7247 killhouse #3 3
+7247 seat #0
+7247 groupstrike * 100 100 300 * 300
+7247 seat #1
+7247 groupstrike * 100 100 300 * 300
+7247 seat #0
+7549 killhouse #2 3
+7549 killhouse #3 3
+7549 seat #0
+7549 groupstrike * 100 100 300 * 300
+7549 seat #1
+7549 groupstrike * 100 100 300 * 300
+7549 seat #0
+7851 killhouse #2 3
+7851 killhouse #3 3
+7851 seat #0
+7851 strikeobj * 100 100 300 all
+7851 seat #1
+7851 strikeobj * 100 100 300 all
+7851 seat #0
+8153 killhouse #2 3
+8153 killhouse #3 3
+8153 seat #0
+8153 groupstrike * 100 100 300 * 300
+8153 seat #1
+8153 groupstrike * 100 100 300 * 300
+8153 seat #0
+8455 killhouse #2 3
+8455 killhouse #3 3
+8455 seat #0
+8455 groupstrike * 100 100 300 * 300
+8455 seat #1
+8455 groupstrike * 100 100 300 * 300
+8455 seat #0
+8757 killhouse #2 3
+8757 killhouse #3 3
+8757 seat #0
+8757 groupstrike * 100 100 300 * 300
+8757 seat #1
+8757 groupstrike * 100 100 300 * 300
+8757 seat #0
+9059 killhouse #2 3
+9059 killhouse #3 3
+9059 seat #0
+9059 groupstrike * 100 100 300 * 300
+9059 seat #1
+9059 groupstrike * 100 100 300 * 300
+9059 seat #0
+9361 killhouse #2 3
+9361 killhouse #3 3
+9361 seat #0
+9361 groupstrike * 100 100 300 * 300
+9361 seat #1
+9361 groupstrike * 100 100 300 * 300
+9361 seat #0
+9663 killhouse #2 3
+9663 killhouse #3 3
+9663 seat #0
+9663 strikeobj * 100 100 300 all
+9663 seat #1
+9663 strikeobj * 100 100 300 all
+9966 seat #0
+9967 killhouse #2 3
+9967 killhouse #3 3
+9967 seat #0
+9967 groupstrike * 100 100 300 * 300
+9967 seat #1
+9967 groupstrike * 100 100 300 * 300
+9967 seat #0
+10269 killhouse #2 3
+10269 killhouse #3 3
+10269 seat #0
+10269 groupstrike * 100 100 300 * 300
+10269 seat #1
+10269 groupstrike * 100 100 300 * 300
+10269 seat #0
+10571 killhouse #2 3
+10571 killhouse #3 3
+10571 seat #0
+10571 groupstrike * 100 100 300 * 300
+10571 seat #1
+10571 groupstrike * 100 100 300 * 300
+10571 seat #0
+10873 killhouse #2 3
+10873 killhouse #3 3
+10873 seat #0
+10873 groupstrike * 100 100 300 * 300
+10873 seat #1
+10873 groupstrike * 100 100 300 * 300
+10873 seat #0
+11175 killhouse #2 3
+11175 killhouse #3 3
+11175 seat #0
+11175 groupstrike * 100 100 300 * 300
+11175 seat #1
+11175 groupstrike * 100 100 300 * 300
+11175 seat #0
+11477 killhouse #2 3
+11477 killhouse #3 3
+11477 seat #0
+11477 strikeobj * 100 100 300 all
+11477 seat #1
+11477 strikeobj * 100 100 300 all
+11477 seat #0
+11779 killhouse #2 3
+11779 killhouse #3 3
+11779 seat #0
+11779 groupstrike * 100 100 300 * 300
+11779 seat #1
+11779 groupstrike * 100 100 300 * 300
+11779 seat #0
+12081 killhouse #2 3
+12081 killhouse #3 3
+12081 seat #0
+12081 groupstrike * 100 100 300 * 300
+12081 seat #1
+12081 groupstrike * 100 100 300 * 300
+12081 seat #0
+12383 killhouse #2 3
+12383 killhouse #3 3
+12383 seat #0
+12383 groupstrike * 100 100 300 * 300
+12383 seat #1
+12383 groupstrike * 100 100 300 * 300
+12383 seat #0
+12685 killhouse #2 3
+12685 killhouse #3 3
+12685 seat #0
+12685 groupstrike * 100 100 300 * 300
+12685 seat #1
+12685 groupstrike * 100 100 300 * 300
+12988 seat #0
+12989 killhouse #2 3
+12989 killhouse #3 3
+12989 seat #0
+12989 groupstrike * 100 100 300 * 300
+12989 seat #1
+12989 groupstrike * 100 100 300 * 300
+12989 seat #0
+13291 killhouse #2 3
+13291 killhouse #3 3
+13291 seat #0
+13291 strikeobj * 100 100 300 all
+13291 seat #1
+13291 strikeobj * 100 100 300 all
+13291 seat #0
+13593 killhouse #2 3
+13593 killhouse #3 3
+13593 seat #0
+13593 groupstrike * 100 100 300 * 300
+13593 seat #1
+13593 groupstrike * 100 100 300 * 300
+13593 seat #0
+13895 killhouse #2 3
+13895 killhouse #3 3
+13895 seat #0
+13895 groupstrike * 100 100 300 * 300
+13895 seat #1
+13895 groupstrike * 100 100 300 * 300
+13895 seat #0
+14197 killhouse #2 3
+14197 killhouse #3 3
+14197 seat #0
+14197 groupstrike * 100 100 300 * 300
+14197 seat #1
+14197 groupstrike * 100 100 300 * 300
+14197 seat #0
+14499 killhouse #2 3
+14499 killhouse #3 3
+14499 seat #0
+14499 groupstrike * 100 100 300 * 300
+14499 seat #1
+14499 groupstrike * 100 100 300 * 300
+14499 seat #0
+14801 killhouse #2 3
+14801 killhouse #3 3
+14801 seat #0
+14801 groupstrike * 100 100 300 * 300
+14801 seat #1
+14801 groupstrike * 100 100 300 * 300
+14801 seat #0
+15103 killhouse #2 3
+15103 killhouse #3 3
+15103 seat #0
+15103 strikeobj * 100 100 300 all
+15103 seat #1
+15103 strikeobj * 100 100 300 all
+15103 seat #0
+15405 killhouse #2 3
+15405 killhouse #3 3
+15405 seat #0
+15405 groupstrike * 100 100 300 * 300
+15405 seat #1
+15405 groupstrike * 100 100 300 * 300
+15405 seat #0
+15707 killhouse #2 3
+15707 killhouse #3 3
+15707 seat #0
+15707 groupstrike * 100 100 300 * 300
+15707 seat #1
+15707 groupstrike * 100 100 300 * 300
+16010 seat #0
+16011 killhouse #2 3
+16011 killhouse #3 3
+16011 seat #0
+16011 groupstrike * 100 100 300 * 300
+16011 seat #1
+16011 groupstrike * 100 100 300 * 300
+16011 seat #0
+16313 killhouse #2 3
+16313 killhouse #3 3
+16313 seat #0
+16313 groupstrike * 100 100 300 * 300
+16313 seat #1
+16313 groupstrike * 100 100 300 * 300
+16313 seat #0
+16615 killhouse #2 3
+16615 killhouse #3 3
+16615 seat #0
+16615 groupstrike * 100 100 300 * 300
+16615 seat #1
+16615 groupstrike * 100 100 300 * 300
+16615 seat #0
+16917 killhouse #2 3
+16917 killhouse #3 3
+16917 seat #0
+16917 strikeobj * 100 100 300 all
+16917 seat #1
+16917 strikeobj * 100 100 300 all
+16917 seat #0
+17219 killhouse #2 3
+17219 killhouse #3 3
+17219 seat #0
+17219 groupstrike * 100 100 300 * 300
+17219 seat #1
+17219 groupstrike * 100 100 300 * 300
+17219 seat #0
+17521 killhouse #2 3
+17521 killhouse #3 3
+17521 seat #0
+17521 groupstrike * 100 100 300 * 300
+17521 seat #1
+17521 groupstrike * 100 100 300 * 300
+17521 seat #0
+17823 killhouse #2 3
+17823 killhouse #3 3
+17823 seat #0
+17823 groupstrike * 100 100 300 * 300
+17823 seat #1
+17823 groupstrike * 100 100 300 * 300
+17823 seat #0
+18125 killhouse #2 3
+18125 killhouse #3 3
+18125 seat #0
+18125 groupstrike * 100 100 300 * 300
+18125 seat #1
+18125 groupstrike * 100 100 300 * 300
+18125 seat #0
+18427 killhouse #2 3
+18427 killhouse #3 3
+18427 seat #0
+18427 groupstrike * 100 100 300 * 300
+18427 seat #1
+18427 groupstrike * 100 100 300 * 300
+18427 seat #0
+18729 killhouse #2 3
+18729 killhouse #3 3
+18729 seat #0
+18729 strikeobj * 100 100 300 all
+18729 seat #1
+18729 strikeobj * 100 100 300 all
+19032 seat #0
+19033 killhouse #2 3
+19033 killhouse #3 3
+19033 seat #0
+19033 groupstrike * 100 100 300 * 300
+19033 seat #1
+19033 groupstrike * 100 100 300 * 300
+19033 seat #0
+19335 killhouse #2 3
+19335 killhouse #3 3
+19335 seat #0
+19335 groupstrike * 100 100 300 * 300
+19335 seat #1
+19335 groupstrike * 100 100 300 * 300
+19335 seat #0
+19637 killhouse #2 3
+19637 killhouse #3 3
+19637 seat #0
+19637 groupstrike * 100 100 300 * 300
+19637 seat #1
+19637 groupstrike * 100 100 300 * 300
+19637 seat #0
+19939 killhouse #2 3
+19939 killhouse #3 3
+19939 seat #0
+19939 groupstrike * 100 100 300 * 300
+19939 seat #1
+19939 groupstrike * 100 100 300 * 300
+19939 seat #0
+20241 killhouse #2 3
+20241 killhouse #3 3
+20241 seat #0
+20241 groupstrike * 100 100 300 * 300
+20241 seat #1
+20241 groupstrike * 100 100 300 * 300
+20241 seat #0
+20543 killhouse #2 3
+20543 killhouse #3 3
+20543 seat #0
+20543 strikeobj * 100 100 300 all
+20543 seat #1
+20543 strikeobj * 100 100 300 all
+20543 seat #0
+20845 killhouse #2 3
+20845 killhouse #3 3
+20845 seat #0
+20845 groupstrike * 100 100 300 * 300
+20845 seat #1
+20845 groupstrike * 100 100 300 * 300
+20845 seat #0
+21147 killhouse #2 3
+21147 killhouse #3 3
+21147 seat #0
+21147 groupstrike * 100 100 300 * 300
+21147 seat #1
+21147 groupstrike * 100 100 300 * 300
+21147 seat #0
+21449 killhouse #2 3
+21449 killhouse #3 3
+21449 seat #0
+21449 groupstrike * 100 100 300 * 300
+21449 seat #1
+21449 groupstrike * 100 100 300 * 300
+21449 seat #0
+21751 killhouse #2 3
+21751 killhouse #3 3
+21751 seat #0
+21751 groupstrike * 100 100 300 * 300
+21751 seat #1
+21751 groupstrike * 100 100 300 * 300
+22054 seat #0
+22055 killhouse #2 3
+22055 killhouse #3 3
+22055 seat #0
+22055 groupstrike * 100 100 300 * 300
+22055 seat #1
+22055 groupstrike * 100 100 300 * 300
+22055 seat #0
+22357 killhouse #2 3
+22357 killhouse #3 3
+22357 seat #0
+22357 strikeobj * 100 100 300 all
+22357 seat #1
+22357 strikeobj * 100 100 300 all
+22357 seat #0
+22659 killhouse #2 3
+22659 killhouse #3 3
+22659 seat #0
+22659 groupstrike * 100 100 300 * 300
+22659 seat #1
+22659 groupstrike * 100 100 300 * 300
+22659 seat #0
+22961 killhouse #2 3
+22961 killhouse #3 3
+22961 seat #0
+22961 groupstrike * 100 100 300 * 300
+22961 seat #1
+22961 groupstrike * 100 100 300 * 300
+22961 seat #0
+23263 killhouse #2 3
+23263 killhouse #3 3
+23263 seat #0
+23263 groupstrike * 100 100 300 * 300
+23263 seat #1
+23263 groupstrike * 100 100 300 * 300
+23263 seat #0
+23565 killhouse #2 3
+23565 killhouse #3 3
+23565 seat #0
+23565 groupstrike * 100 100 300 * 300
+23565 seat #1
+23565 groupstrike * 100 100 300 * 300
+23565 seat #0
+23867 killhouse #2 3
+23867 killhouse #3 3
+23867 seat #0
+23867 groupstrike * 100 100 300 * 300
+23867 seat #1
+23867 groupstrike * 100 100 300 * 300
+23867 seat #0
+24169 killhouse #2 3
+24169 killhouse #3 3
+24169 seat #0
+24169 strikeobj * 100 100 300 all
+24169 seat #1
+24169 strikeobj * 100 100 300 all
+24169 seat #0
+24471 killhouse #2 3
+24471 killhouse #3 3
+24471 seat #0
+24471 groupstrike * 100 100 300 * 300
+24471 seat #1
+24471 groupstrike * 100 100 300 * 300
+24471 seat #0
+24773 killhouse #2 3
+24773 killhouse #3 3
+24773 seat #0
+24773 groupstrike * 100 100 300 * 300
+24773 seat #1
+24773 groupstrike * 100 100 300 * 300
+25076 seat #0
+25077 killhouse #2 3
+25077 killhouse #3 3
+25077 seat #0
+25077 groupstrike * 100 100 300 * 300
+25077 seat #1
+25077 groupstrike * 100 100 300 * 300
+25077 seat #0
+25379 killhouse #2 3
+25379 killhouse #3 3
+25379 seat #0
+25379 groupstrike * 100 100 300 * 300
+25379 seat #1
+25379 groupstrike * 100 100 300 * 300
+25379 seat #0
+25681 killhouse #2 3
+25681 killhouse #3 3
+25681 seat #0
+25681 groupstrike * 100 100 300 * 300
+25681 seat #1
+25681 groupstrike * 100 100 300 * 300
+25681 seat #0
+25983 killhouse #2 3
+25983 killhouse #3 3
+25983 seat #0
+25983 strikeobj * 100 100 300 all
+25983 seat #1
+25983 strikeobj * 100 100 300 all
+25983 seat #0
+26285 killhouse #2 3
+26285 killhouse #3 3
+26285 seat #0
+26285 groupstrike * 100 100 300 * 300
+26285 seat #1
+26285 groupstrike * 100 100 300 * 300
+26285 seat #0
+26587 killhouse #2 3
+26587 killhouse #3 3
+26587 seat #0
+26587 groupstrike * 100 100 300 * 300
+26587 seat #1
+26587 groupstrike * 100 100 300 * 300
+26587 seat #0
+26889 killhouse #2 3
+26889 killhouse #3 3
+26889 seat #0
+26889 groupstrike * 100 100 300 * 300
+26889 seat #1
+26889 groupstrike * 100 100 300 * 300
+26889 seat #0
+27191 killhouse #2 3
+27191 killhouse #3 3
+27191 seat #0
+27191 groupstrike * 100 100 300 * 300
+27191 seat #1
+27191 groupstrike * 100 100 300 * 300
+27191 seat #0
+27493 killhouse #2 3
+27493 killhouse #3 3
+27493 seat #0
+27493 groupstrike * 100 100 300 * 300
+27493 seat #1
+27493 groupstrike * 100 100 300 * 300
+27493 seat #0
+27795 killhouse #2 3
+27795 killhouse #3 3
+27795 seat #0
+27795 strikeobj * 100 100 300 all
+27795 seat #1
+27795 strikeobj * 100 100 300 all
+28098 seat #0
+28099 killhouse #2 3
+28099 killhouse #3 3
+28099 seat #0
+28099 strikeobj GACNST 100 100 300 all
+28099 seat #1
+28099 strikeobj GACNST 100 100 300 all
+28099 seat #0
+28100 waitgone GACNST 100 100 300 600
+28101 killhouse #2 3
+28101 killhouse #3 3
+28101 seat #0
+28101 strikeobj NACNST 100 100 300 all
+28101 seat #1
+28101 strikeobj NACNST 100 100 300 all
+28101 seat #0
+28102 waitgone NACNST 100 100 300 600
+28103 killhouse #2 3
+28103 killhouse #3 3
+28103 seat #0
+28103 strikeobj YACNST 100 100 300 all
+28103 seat #1
+28103 strikeobj YACNST 100 100 300 all
+28103 seat #0
+28104 waitgone YACNST 100 100 300 600
+28105 killhouse #2 3
+28105 killhouse #3 3
+28105 seat #0
+28105 strikeobj GAWEAP 100 100 300 all
+28105 seat #1
+28105 strikeobj GAWEAP 100 100 300 all
+28105 seat #0
+28106 waitgone GAWEAP 100 100 300 600
+28107 killhouse #2 3
+28107 killhouse #3 3
+28107 seat #0
+28107 strikeobj NAWEAP 100 100 300 all
+28107 seat #1
+28107 strikeobj NAWEAP 100 100 300 all
+28107 seat #0
+28108 waitgone NAWEAP 100 100 300 600
+28109 killhouse #2 3
+28109 killhouse #3 3
+28109 seat #0
+28109 strikeobj YAWEAP 100 100 300 all
+28109 seat #1
+28109 strikeobj YAWEAP 100 100 300 all
+28109 seat #0
+28110 waitgone YAWEAP 100 100 300 600
+28111 killhouse #2 3
+28111 killhouse #3 3
+28111 seat #0
+28111 strikeobj GAAIRC 100 100 300 all
+28111 seat #1
+28111 strikeobj GAAIRC 100 100 300 all
+28111 seat #0
+28112 waitgone GAAIRC 100 100 300 600
+28113 killhouse #2 3
+28113 killhouse #3 3
+28113 seat #0
+28113 strikeobj GAYARD 100 100 300 all
+28113 seat #1
+28113 strikeobj GAYARD 100 100 300 all
+28113 seat #0
+28114 waitgone GAYARD 100 100 300 600
+28115 killhouse #2 3
+28115 killhouse #3 3
+28115 seat #0
+28115 strikeobj NAYARD 100 100 300 all
+28115 seat #1
+28115 strikeobj NAYARD 100 100 300 all
+28115 seat #0
+28116 waitgone NAYARD 100 100 300 600
+28117 killhouse #2 3
+28117 killhouse #3 3
+28117 seat #0
+28117 strikeobj YAYARD 100 100 300 all
+28117 seat #1
+28117 strikeobj YAYARD 100 100 300 all
+28117 seat #0
+28118 waitgone YAYARD 100 100 300 600
+28119 killhouse #2 3
+28119 killhouse #3 3
+28119 seat #0
+28119 strikeobj GAPILE 100 100 300 all
+28119 seat #1
+28119 strikeobj GAPILE 100 100 300 all
+28119 seat #0
+28120 waitgone GAPILE 100 100 300 600
+28121 killhouse #2 3
+28121 killhouse #3 3
+28121 seat #0
+28121 strikeobj NAHAND 100 100 300 all
+28121 seat #1
+28121 strikeobj NAHAND 100 100 300 all
+28121 seat #0
+28122 waitgone NAHAND 100 100 300 600
+28123 killhouse #2 3
+28123 killhouse #3 3
+28123 seat #0
+28123 strikeobj YABRCK 100 100 300 all
+28123 seat #1
+28123 strikeobj YABRCK 100 100 300 all
+28123 seat #0
+28124 waitgone YABRCK 100 100 300 600
+28125 killhouse #2 3
+28125 killhouse #3 3
+28125 seat #0
+28125 strikeobj YAAIRF 100 100 300 all
+28125 seat #1
+28125 strikeobj YAAIRF 100 100 300 all
+28125 seat #0
+28126 waitgone YAAIRF 100 100 300 600
+28127 killhouse #2 3
+28127 killhouse #3 3
+28127 seat #0
+28127 strikeobj GAREFN 100 100 300 all
+28127 seat #1
+28127 strikeobj GAREFN 100 100 300 all
+28127 seat #0
+28128 waitgone GAREFN 100 100 300 600
+28129 killhouse #2 3
+28129 killhouse #3 3
+28129 seat #0
+28129 strikeobj NAREFN 100 100 300 all
+28129 seat #1
+28129 strikeobj NAREFN 100 100 300 all
+28129 seat #0
+28130 waitgone NAREFN 100 100 300 600
+28131 killhouse #2 3
+28131 killhouse #3 3
+28131 seat #0
+28131 strikeobj YARIREFN 100 100 300 all
+28131 seat #1
+28131 strikeobj YARIREFN 100 100 300 all
+28131 seat #0
+28132 waitgone YARIREFN 100 100 300 600
+28133 killhouse #2 3
+28133 killhouse #3 3
+28133 seat #0
+28133 strikeobj * 100 100 300 all
+28133 seat #1
+28133 strikeobj * 100 100 300 all
+28133 seat #0
+28735 killhouse #2 3
+28735 killhouse #3 3
+28735 seat #0
+28735 strikeobj * 100 100 300 all
+28735 seat #1
+28735 strikeobj * 100 100 300 all
+28735 seat #0
+29337 killhouse #2 3
+29337 killhouse #3 3
+29337 seat #0
+29337 strikeobj * 100 100 300 all
+29337 seat #1
+29337 strikeobj * 100 100 300 all
+29337 seat #0
+29939 killhouse #2 3
+29939 killhouse #3 3
+29939 seat #0
+29939 strikeobj * 100 100 300 all
+29939 seat #1
+29939 strikeobj * 100 100 300 all
+29939 seat #0
+30541 killhouse #2 3
+30541 killhouse #3 3
+30541 seat #0
+30541 strikeobj GACNST 100 100 300 all
+30541 seat #1
+30541 strikeobj GACNST 100 100 300 all
+30541 seat #0
+30542 waitgone GACNST 100 100 300 600
+30543 killhouse #2 3
+30543 killhouse #3 3
+30543 seat #0
+30543 strikeobj NACNST 100 100 300 all
+30543 seat #1
+30543 strikeobj NACNST 100 100 300 all
+30543 seat #0
+30544 waitgone NACNST 100 100 300 600
+30545 killhouse #2 3
+30545 killhouse #3 3
+30545 seat #0
+30545 strikeobj YACNST 100 100 300 all
+30545 seat #1
+30545 strikeobj YACNST 100 100 300 all
+30545 seat #0
+30546 waitgone YACNST 100 100 300 600
+30547 killhouse #2 3
+30547 killhouse #3 3
+30547 seat #0
+30547 strikeobj GAWEAP 100 100 300 all
+30547 seat #1
+30547 strikeobj GAWEAP 100 100 300 all
+30547 seat #0
+30548 waitgone GAWEAP 100 100 300 600
+30549 killhouse #2 3
+30549 killhouse #3 3
+30549 seat #0
+30549 strikeobj NAWEAP 100 100 300 all
+30549 seat #1
+30549 strikeobj NAWEAP 100 100 300 all
+30549 seat #0
+30550 waitgone NAWEAP 100 100 300 600
+30551 killhouse #2 3
+30551 killhouse #3 3
+30551 seat #0
+30551 strikeobj YAWEAP 100 100 300 all
+30551 seat #1
+30551 strikeobj YAWEAP 100 100 300 all
+30551 seat #0
+30552 waitgone YAWEAP 100 100 300 600
+30553 killhouse #2 3
+30553 killhouse #3 3
+30553 seat #0
+30553 strikeobj GAAIRC 100 100 300 all
+30553 seat #1
+30553 strikeobj GAAIRC 100 100 300 all
+30553 seat #0
+30554 waitgone GAAIRC 100 100 300 600
+30555 killhouse #2 3
+30555 killhouse #3 3
+30555 seat #0
+30555 strikeobj GAYARD 100 100 300 all
+30555 seat #1
+30555 strikeobj GAYARD 100 100 300 all
+30555 seat #0
+30556 waitgone GAYARD 100 100 300 600
+30557 killhouse #2 3
+30557 killhouse #3 3
+30557 seat #0
+30557 strikeobj NAYARD 100 100 300 all
+30557 seat #1
+30557 strikeobj NAYARD 100 100 300 all
+30557 seat #0
+30558 waitgone NAYARD 100 100 300 600
+30559 killhouse #2 3
+30559 killhouse #3 3
+30559 seat #0
+30559 strikeobj YAYARD 100 100 300 all
+30559 seat #1
+30559 strikeobj YAYARD 100 100 300 all
+30559 seat #0
+30560 waitgone YAYARD 100 100 300 600
+30561 killhouse #2 3
+30561 killhouse #3 3
+30561 seat #0
+30561 strikeobj GAPILE 100 100 300 all
+30561 seat #1
+30561 strikeobj GAPILE 100 100 300 all
+30561 seat #0
+30562 waitgone GAPILE 100 100 300 600
+30563 killhouse #2 3
+30563 killhouse #3 3
+30563 seat #0
+30563 strikeobj NAHAND 100 100 300 all
+30563 seat #1
+30563 strikeobj NAHAND 100 100 300 all
+30563 seat #0
+30564 waitgone NAHAND 100 100 300 600
+30565 killhouse #2 3
+30565 killhouse #3 3
+30565 seat #0
+30565 strikeobj YABRCK 100 100 300 all
+30565 seat #1
+30565 strikeobj YABRCK 100 100 300 all
+30565 seat #0
+30566 waitgone YABRCK 100 100 300 600
+30866 quit

@@ -1,0 +1,188 @@
+; Mental Omega co-op mission Soviet Ego Ergo Hax [coop_sego] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-sego.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-sego.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The tanks of both people clear the way south of the base, the commando walks round it, hacks the robot tank inside the Chronosphere from the corner outside the wall, and leaves in the east.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Chinese win" near frame 20500 (Lose action of trigger 01000441 '[Win] Actual Win').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1201 seat #0
+1201 groupmove CTNK 195 116 60 117 140
+1201 groupmove HTK 195 116 60 117 140
+1201 groupmove EMPR 195 116 60 117 140
+1202 seat #1
+1202 groupmove CTNK 195 116 60 145 144
+1202 groupmove HTK 195 116 60 145 144
+1202 groupmove EMPR 195 116 60 145 144
+1202 seat #0
+1203 groupmove YUNRU 100 100 300 106 43
+1204 killhouse #2 3
+1204 killhouse #3 3
+1504 killhouse #2 3
+1504 killhouse #3 3
+1804 groupmove YUNRU 100 100 300 106 43
+1805 killhouse #2 3
+1805 killhouse #3 3
+2105 killhouse #2 3
+2105 killhouse #3 3
+2405 groupmove YUNRU 100 100 300 106 43
+2406 killhouse #2 3
+2406 killhouse #3 3
+2706 killhouse #2 3
+2706 killhouse #3 3
+3006 groupmove YUNRU 100 100 300 106 43
+3007 killhouse #2 3
+3007 killhouse #3 3
+3307 killhouse #2 3
+3307 killhouse #3 3
+3607 groupmove YUNRU 100 100 300 106 43
+3608 killhouse #2 3
+3608 killhouse #3 3
+3908 killhouse #2 3
+3908 killhouse #3 3
+4208 groupmove YUNRU 100 100 300 106 43
+4209 killhouse #2 3
+4209 killhouse #3 3
+4509 killhouse #2 3
+4509 killhouse #3 3
+4809 groupmove YUNRU 100 100 300 106 43
+4810 killhouse #2 3
+4810 killhouse #3 3
+5110 killhouse #2 3
+5110 killhouse #3 3
+5410 groupmove YUNRU 100 100 300 106 43
+5411 killhouse #2 3
+5411 killhouse #3 3
+5711 killhouse #2 3
+5711 killhouse #3 3
+6011 groupmove YUNRU 100 100 300 106 43
+6012 killhouse #2 3
+6012 killhouse #3 3
+6312 killhouse #2 3
+6312 killhouse #3 3
+6612 groupmove YUNRU 100 100 300 106 43
+6613 killhouse #2 3
+6613 killhouse #3 3
+6913 killhouse #2 3
+6913 killhouse #3 3
+7213 groupmove YUNRU 100 100 300 106 43
+7214 killhouse #2 3
+7214 killhouse #3 3
+7514 killhouse #2 3
+7514 killhouse #3 3
+7814 groupmove YUNRU 100 100 300 106 43
+7815 killhouse #2 3
+7815 killhouse #3 3
+8115 killhouse #2 3
+8115 killhouse #3 3
+8415 groupmove YUNRU 100 100 300 106 43
+8416 killhouse #2 3
+8416 killhouse #3 3
+8716 killhouse #2 3
+8716 killhouse #3 3
+9016 groupmove YUNRU 100 100 300 106 43
+9017 killhouse #2 3
+9017 killhouse #3 3
+9317 killhouse #2 3
+9317 killhouse #3 3
+9617 groupmove YUNRU 100 100 300 106 43
+9618 killhouse #2 3
+9618 killhouse #3 3
+9918 killhouse #2 3
+9918 killhouse #3 3
+10218 groupmove YUNRU 100 100 300 106 43
+10219 killhouse #2 3
+10219 killhouse #3 3
+10519 killhouse #2 3
+10519 killhouse #3 3
+10819 groupmove YUNRU 100 100 300 106 43
+10820 killhouse #2 3
+10820 killhouse #3 3
+11120 killhouse #2 3
+11120 killhouse #3 3
+11420 groupmove YUNRU 100 100 300 106 43
+11421 killhouse #2 3
+11421 killhouse #3 3
+11721 killhouse #2 3
+11721 killhouse #3 3
+12021 groupmove YUNRU 100 100 300 106 43
+12022 killhouse #2 3
+12022 killhouse #3 3
+12322 killhouse #2 3
+12322 killhouse #3 3
+12622 groupmove YUNRU 100 100 300 106 43
+12623 killhouse #2 3
+12623 killhouse #3 3
+12923 killhouse #2 3
+12923 killhouse #3 3
+13223 forceattack YUNRU 110 29
+13224 killhouse #2 3
+13224 killhouse #3 3
+13424 killhouse #2 3
+13424 killhouse #3 3
+13624 forceattack YUNRU 110 29
+13625 killhouse #2 3
+13625 killhouse #3 3
+13825 killhouse #2 3
+13825 killhouse #3 3
+14025 forceattack YUNRU 110 29
+14026 killhouse #2 3
+14026 killhouse #3 3
+14226 killhouse #2 3
+14226 killhouse #3 3
+14426 forceattack YUNRU 110 29
+14427 killhouse #2 3
+14427 killhouse #3 3
+14627 killhouse #2 3
+14627 killhouse #3 3
+14827 forceattack YUNRU 110 29
+14828 killhouse #2 3
+14828 killhouse #3 3
+15028 killhouse #2 3
+15028 killhouse #3 3
+15228 forceattack YUNRU 110 29
+15229 killhouse #2 3
+15229 killhouse #3 3
+15429 killhouse #2 3
+15429 killhouse #3 3
+15629 forceattack YUNRU 110 29
+15630 killhouse #2 3
+15630 killhouse #3 3
+15830 killhouse #2 3
+15830 killhouse #3 3
+16030 forceattack YUNRU 110 29
+16031 killhouse #2 3
+16031 killhouse #3 3
+16231 killhouse #2 3
+16231 killhouse #3 3
+16431 waittrigger 01000646 3000
+16432 groupmove YUNRU 100 100 300 205 111
+16433 killhouse #2 3
+16433 killhouse #3 3
+16733 killhouse #2 3
+16733 killhouse #3 3
+17033 groupmove YUNRU 100 100 300 205 111
+17034 killhouse #2 3
+17034 killhouse #3 3
+17334 killhouse #2 3
+17334 killhouse #3 3
+17634 groupmove YUNRU 100 100 300 205 111
+17635 killhouse #2 3
+17635 killhouse #3 3
+17935 killhouse #2 3
+17935 killhouse #3 3
+18235 groupmove YUNRU 100 100 300 205 111
+18236 killhouse #2 3
+18236 killhouse #3 3
+18536 killhouse #2 3
+18536 killhouse #3 3
+18836 groupmove YUNRU 100 100 300 205 111
+18837 killhouse #2 3
+18837 killhouse #3 3
+19137 killhouse #2 3
+19137 killhouse #3 3
+19437 groupmove YUNRU 100 100 300 205 111
+19438 killhouse #2 3
+19438 killhouse #3 3
+20017 quit

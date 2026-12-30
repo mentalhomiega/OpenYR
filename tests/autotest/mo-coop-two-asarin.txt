@@ -1,0 +1,288 @@
+; Mental Omega co-op mission Allied Good Old Times [coop_asarin] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-asarin.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-asarin.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two starting armies destroy every phosphorus plant (CANPLM).
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: UnitedStates win" near frame 6400 (Lose action of trigger 01000120 '[WIN]/Terminate Map').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+900 seat player
+901 killhouse #2 3
+901 killhouse #3 3
+901 seat player
+901 strikeobj CANPLM 100 100 300 all
+901 seat #1
+901 strikeobj CANPLM 100 100 300 all
+901 seat player
+902 waitgone CANPLM 100 100 300 900
+903 killhouse #2 3
+903 killhouse #3 3
+903 seat player
+903 strikeobj CANPLM 100 100 300 all
+903 seat #1
+903 strikeobj CANPLM 100 100 300 all
+903 seat player
+904 waitgone CANPLM 100 100 300 900
+905 killhouse #2 3
+905 killhouse #3 3
+905 seat player
+905 strikeobj CANPLM 100 100 300 all
+905 seat #1
+905 strikeobj CANPLM 100 100 300 all
+905 seat player
+906 waitgone CANPLM 100 100 300 900
+907 killhouse #2 3
+907 killhouse #3 3
+907 seat player
+907 strikeobj CANPLM 100 100 300 all
+907 seat #1
+907 strikeobj CANPLM 100 100 300 all
+907 seat player
+908 waitgone CANPLM 100 100 300 900
+909 killhouse #2 3
+909 killhouse #3 3
+909 seat player
+909 strikeobj CANPLM 100 100 300 all
+909 seat #1
+909 strikeobj CANPLM 100 100 300 all
+909 seat player
+910 waitgone CANPLM 100 100 300 900
+911 killhouse #2 3
+911 killhouse #3 3
+911 seat player
+911 strikeobj CANPLM 100 100 300 all
+911 seat #1
+911 strikeobj CANPLM 100 100 300 all
+911 seat player
+912 waitgone CANPLM 100 100 300 900
+913 killhouse #2 3
+913 killhouse #3 3
+913 seat player
+913 strikeobj CANPLM 100 100 300 all
+913 seat #1
+913 strikeobj CANPLM 100 100 300 all
+913 seat player
+914 waitgone CANPLM 100 100 300 900
+915 killhouse #2 3
+915 killhouse #3 3
+915 seat player
+915 strikeobj CANPLM 100 100 300 all
+915 seat #1
+915 strikeobj CANPLM 100 100 300 all
+915 seat player
+916 waitgone CANPLM 100 100 300 900
+917 killhouse #2 3
+917 killhouse #3 3
+917 seat player
+917 strikeobj CANPLM 100 100 300 all
+917 seat #1
+917 strikeobj CANPLM 100 100 300 all
+917 seat player
+918 waitgone CANPLM 100 100 300 900
+919 killhouse #2 3
+919 killhouse #3 3
+919 seat player
+919 strikeobj CANPLM 100 100 300 all
+919 seat #1
+919 strikeobj CANPLM 100 100 300 all
+919 seat player
+920 waitgone CANPLM 100 100 300 900
+921 killhouse #2 3
+921 killhouse #3 3
+921 seat player
+921 strikeobj CANPLM 100 100 300 all
+921 seat #1
+921 strikeobj CANPLM 100 100 300 all
+921 seat player
+922 waitgone CANPLM 100 100 300 900
+923 killhouse #2 3
+923 killhouse #3 3
+923 seat player
+923 strikeobj CANPLM 100 100 300 all
+923 seat #1
+923 strikeobj CANPLM 100 100 300 all
+923 seat player
+924 waitgone CANPLM 100 100 300 900
+925 killhouse #2 3
+925 killhouse #3 3
+925 seat player
+925 strikeobj CANPLM 100 100 300 all
+925 seat #1
+925 strikeobj CANPLM 100 100 300 all
+925 seat player
+926 waitgone CANPLM 100 100 300 900
+927 killhouse #2 3
+927 killhouse #3 3
+927 seat player
+927 strikeobj CANPLM 100 100 300 all
+927 seat #1
+927 strikeobj CANPLM 100 100 300 all
+927 seat player
+928 waitgone CANPLM 100 100 300 900
+929 seat player
+930 killhouse #2 3
+930 killhouse #3 3
+930 seat player
+930 strikeobj GACNST 100 100 300 all
+930 seat #1
+930 strikeobj GACNST 100 100 300 all
+930 seat player
+931 waitgone GACNST 100 100 300 600
+932 killhouse #2 3
+932 killhouse #3 3
+932 seat player
+932 strikeobj NACNST 100 100 300 all
+932 seat #1
+932 strikeobj NACNST 100 100 300 all
+932 seat player
+933 waitgone NACNST 100 100 300 600
+934 killhouse #2 3
+934 killhouse #3 3
+934 seat player
+934 strikeobj YACNST 100 100 300 all
+934 seat #1
+934 strikeobj YACNST 100 100 300 all
+934 seat player
+935 waitgone YACNST 100 100 300 600
+936 killhouse #2 3
+936 killhouse #3 3
+936 seat player
+936 strikeobj GAWEAP 100 100 300 all
+936 seat #1
+936 strikeobj GAWEAP 100 100 300 all
+936 seat player
+937 waitgone GAWEAP 100 100 300 600
+938 killhouse #2 3
+938 killhouse #3 3
+938 seat player
+938 strikeobj NAWEAP 100 100 300 all
+938 seat #1
+938 strikeobj NAWEAP 100 100 300 all
+938 seat player
+939 waitgone NAWEAP 100 100 300 600
+940 killhouse #2 3
+940 killhouse #3 3
+940 seat player
+940 strikeobj YAWEAP 100 100 300 all
+940 seat #1
+940 strikeobj YAWEAP 100 100 300 all
+940 seat player
+941 waitgone YAWEAP 100 100 300 600
+942 killhouse #2 3
+942 killhouse #3 3
+942 seat player
+942 strikeobj GAAIRC 100 100 300 all
+942 seat #1
+942 strikeobj GAAIRC 100 100 300 all
+942 seat player
+943 waitgone GAAIRC 100 100 300 600
+944 killhouse #2 3
+944 killhouse #3 3
+944 seat player
+944 strikeobj GAYARD 100 100 300 all
+944 seat #1
+944 strikeobj GAYARD 100 100 300 all
+944 seat player
+945 waitgone GAYARD 100 100 300 600
+946 killhouse #2 3
+946 killhouse #3 3
+946 seat player
+946 strikeobj NAYARD 100 100 300 all
+946 seat #1
+946 strikeobj NAYARD 100 100 300 all
+946 seat player
+947 waitgone NAYARD 100 100 300 600
+948 killhouse #2 3
+948 killhouse #3 3
+948 seat player
+948 strikeobj YAYARD 100 100 300 all
+948 seat #1
+948 strikeobj YAYARD 100 100 300 all
+948 seat player
+949 waitgone YAYARD 100 100 300 600
+950 killhouse #2 3
+950 killhouse #3 3
+950 seat player
+950 strikeobj GAPILE 100 100 300 all
+950 seat #1
+950 strikeobj GAPILE 100 100 300 all
+950 seat player
+951 waitgone GAPILE 100 100 300 600
+952 killhouse #2 3
+952 killhouse #3 3
+952 seat player
+952 strikeobj NAHAND 100 100 300 all
+952 seat #1
+952 strikeobj NAHAND 100 100 300 all
+952 seat player
+953 waitgone NAHAND 100 100 300 600
+954 killhouse #2 3
+954 killhouse #3 3
+954 seat player
+954 strikeobj YABRCK 100 100 300 all
+954 seat #1
+954 strikeobj YABRCK 100 100 300 all
+954 seat player
+955 waitgone YABRCK 100 100 300 600
+956 killhouse #2 3
+956 killhouse #3 3
+956 seat player
+956 strikeobj YAAIRF 100 100 300 all
+956 seat #1
+956 strikeobj YAAIRF 100 100 300 all
+956 seat player
+957 waitgone YAAIRF 100 100 300 600
+958 killhouse #2 3
+958 killhouse #3 3
+958 seat player
+958 strikeobj GAREFN 100 100 300 all
+958 seat #1
+958 strikeobj GAREFN 100 100 300 all
+958 seat player
+959 waitgone GAREFN 100 100 300 600
+960 killhouse #2 3
+960 killhouse #3 3
+960 seat player
+960 strikeobj NAREFN 100 100 300 all
+960 seat #1
+960 strikeobj NAREFN 100 100 300 all
+960 seat player
+961 waitgone NAREFN 100 100 300 600
+962 killhouse #2 3
+962 killhouse #3 3
+962 seat player
+962 strikeobj YARIREFN 100 100 300 all
+962 seat #1
+962 strikeobj YARIREFN 100 100 300 all
+962 seat player
+963 waitgone YARIREFN 100 100 300 600
+964 killhouse #2 3
+964 killhouse #3 3
+964 seat player
+964 strikeobj * 100 100 300 all
+964 seat #1
+964 strikeobj * 100 100 300 all
+964 seat player
+1566 killhouse #2 3
+1566 killhouse #3 3
+1566 seat player
+1566 strikeobj * 100 100 300 all
+1566 seat #1
+1566 strikeobj * 100 100 300 all
+1566 seat player
+2168 killhouse #2 3
+2168 killhouse #3 3
+2168 seat player
+2168 strikeobj * 100 100 300 all
+2168 seat #1
+2168 strikeobj * 100 100 300 all
+2168 seat player
+2770 killhouse #2 3
+2770 killhouse #3 3
+2770 seat player
+2770 strikeobj * 100 100 300 all
+2770 seat #1
+2770 strikeobj * 100 100 300 all
+3372 seat player
+3373 quit

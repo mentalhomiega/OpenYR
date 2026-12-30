@@ -1,0 +1,1611 @@
+; Mental Omega co-op mission Epsilon Rush Tactics [coop_erush] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-erush.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-erush.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two starting forces stop the supply vehicles (VCARR).
+; Forced: the units of both are invulnerable.
+; Expected: "Game end: ScorpionCell win" near frame 4300 (Lose action of trigger 01000113 '[Win]Actual Win').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+901 seat #0
+901 strikeobj VCARR 100 100 300 all
+901 seat #1
+901 strikeobj VCARR 100 100 300 all
+961 seat #0
+961 strikeobj VCARR 100 100 300 all
+961 seat #1
+961 strikeobj VCARR 100 100 300 all
+1021 seat #0
+1021 strikeobj VCARR 100 100 300 all
+1021 seat #1
+1021 strikeobj VCARR 100 100 300 all
+1081 seat #0
+1081 strikeobj VCARR 100 100 300 all
+1081 seat #1
+1081 strikeobj VCARR 100 100 300 all
+1141 seat #0
+1141 strikeobj VCARR 100 100 300 all
+1141 seat #1
+1141 strikeobj VCARR 100 100 300 all
+1201 seat #0
+1201 strikeobj VCARR 100 100 300 all
+1201 seat #1
+1201 strikeobj VCARR 100 100 300 all
+1261 seat #0
+1261 strikeobj VCARR 100 100 300 all
+1261 seat #1
+1261 strikeobj VCARR 100 100 300 all
+1321 seat #0
+1321 strikeobj VCARR 100 100 300 all
+1321 seat #1
+1321 strikeobj VCARR 100 100 300 all
+1381 seat #0
+1381 strikeobj VCARR 100 100 300 all
+1381 seat #1
+1381 strikeobj VCARR 100 100 300 all
+1441 seat #0
+1441 strikeobj VCARR 100 100 300 all
+1441 seat #1
+1441 strikeobj VCARR 100 100 300 all
+1501 seat #0
+1501 strikeobj VCARR 100 100 300 all
+1501 seat #1
+1501 strikeobj VCARR 100 100 300 all
+1561 seat #0
+1561 strikeobj VCARR 100 100 300 all
+1561 seat #1
+1561 strikeobj VCARR 100 100 300 all
+1621 seat #0
+1621 strikeobj VCARR 100 100 300 all
+1621 seat #1
+1621 strikeobj VCARR 100 100 300 all
+1681 seat #0
+1681 strikeobj VCARR 100 100 300 all
+1681 seat #1
+1681 strikeobj VCARR 100 100 300 all
+1741 seat #0
+1741 strikeobj VCARR 100 100 300 all
+1741 seat #1
+1741 strikeobj VCARR 100 100 300 all
+1801 seat #0
+1801 strikeobj VCARR 100 100 300 all
+1801 seat #1
+1801 strikeobj VCARR 100 100 300 all
+1861 seat #0
+1861 strikeobj VCARR 100 100 300 all
+1861 seat #1
+1861 strikeobj VCARR 100 100 300 all
+1921 seat #0
+1921 strikeobj VCARR 100 100 300 all
+1921 seat #1
+1921 strikeobj VCARR 100 100 300 all
+1981 seat #0
+1981 strikeobj VCARR 100 100 300 all
+1981 seat #1
+1981 strikeobj VCARR 100 100 300 all
+2041 seat #0
+2041 strikeobj VCARR 100 100 300 all
+2041 seat #1
+2041 strikeobj VCARR 100 100 300 all
+2101 seat #0
+2101 strikeobj VCARR 100 100 300 all
+2101 seat #1
+2101 strikeobj VCARR 100 100 300 all
+2161 seat #0
+2161 strikeobj VCARR 100 100 300 all
+2161 seat #1
+2161 strikeobj VCARR 100 100 300 all
+2221 seat #0
+2221 strikeobj VCARR 100 100 300 all
+2221 seat #1
+2221 strikeobj VCARR 100 100 300 all
+2281 seat #0
+2281 strikeobj VCARR 100 100 300 all
+2281 seat #1
+2281 strikeobj VCARR 100 100 300 all
+2341 seat #0
+2341 strikeobj VCARR 100 100 300 all
+2341 seat #1
+2341 strikeobj VCARR 100 100 300 all
+2401 seat #0
+2401 strikeobj VCARR 100 100 300 all
+2401 seat #1
+2401 strikeobj VCARR 100 100 300 all
+2461 seat #0
+2461 strikeobj VCARR 100 100 300 all
+2461 seat #1
+2461 strikeobj VCARR 100 100 300 all
+2521 seat #0
+2521 strikeobj VCARR 100 100 300 all
+2521 seat #1
+2521 strikeobj VCARR 100 100 300 all
+2581 seat #0
+2581 strikeobj VCARR 100 100 300 all
+2581 seat #1
+2581 strikeobj VCARR 100 100 300 all
+2641 seat #0
+2641 strikeobj VCARR 100 100 300 all
+2641 seat #1
+2641 strikeobj VCARR 100 100 300 all
+2701 seat #0
+2701 strikeobj VCARR 100 100 300 all
+2701 seat #1
+2701 strikeobj VCARR 100 100 300 all
+2761 seat #0
+2761 strikeobj VCARR 100 100 300 all
+2761 seat #1
+2761 strikeobj VCARR 100 100 300 all
+2821 seat #0
+2821 strikeobj VCARR 100 100 300 all
+2821 seat #1
+2821 strikeobj VCARR 100 100 300 all
+2881 seat #0
+2881 strikeobj VCARR 100 100 300 all
+2881 seat #1
+2881 strikeobj VCARR 100 100 300 all
+2941 seat #0
+2941 strikeobj VCARR 100 100 300 all
+2941 seat #1
+2941 strikeobj VCARR 100 100 300 all
+3001 seat #0
+3001 strikeobj VCARR 100 100 300 all
+3001 seat #1
+3001 strikeobj VCARR 100 100 300 all
+3061 seat #0
+3061 strikeobj VCARR 100 100 300 all
+3061 seat #1
+3061 strikeobj VCARR 100 100 300 all
+3121 seat #0
+3121 strikeobj VCARR 100 100 300 all
+3121 seat #1
+3121 strikeobj VCARR 100 100 300 all
+3181 seat #0
+3181 strikeobj VCARR 100 100 300 all
+3181 seat #1
+3181 strikeobj VCARR 100 100 300 all
+3241 seat #0
+3241 strikeobj VCARR 100 100 300 all
+3241 seat #1
+3241 strikeobj VCARR 100 100 300 all
+3301 seat #0
+3301 strikeobj VCARR 100 100 300 all
+3301 seat #1
+3301 strikeobj VCARR 100 100 300 all
+3361 seat #0
+3361 strikeobj VCARR 100 100 300 all
+3361 seat #1
+3361 strikeobj VCARR 100 100 300 all
+3421 seat #0
+3421 strikeobj VCARR 100 100 300 all
+3421 seat #1
+3421 strikeobj VCARR 100 100 300 all
+3481 seat #0
+3481 strikeobj VCARR 100 100 300 all
+3481 seat #1
+3481 strikeobj VCARR 100 100 300 all
+3541 seat #0
+3541 strikeobj VCARR 100 100 300 all
+3541 seat #1
+3541 strikeobj VCARR 100 100 300 all
+3601 seat #0
+3601 strikeobj VCARR 100 100 300 all
+3601 seat #1
+3601 strikeobj VCARR 100 100 300 all
+3661 seat #0
+3661 strikeobj VCARR 100 100 300 all
+3661 seat #1
+3661 strikeobj VCARR 100 100 300 all
+3721 seat #0
+3721 strikeobj VCARR 100 100 300 all
+3721 seat #1
+3721 strikeobj VCARR 100 100 300 all
+3781 seat #0
+3781 strikeobj VCARR 100 100 300 all
+3781 seat #1
+3781 strikeobj VCARR 100 100 300 all
+3841 seat #0
+3841 strikeobj VCARR 100 100 300 all
+3841 seat #1
+3841 strikeobj VCARR 100 100 300 all
+3901 seat #0
+3901 strikeobj VCARR 100 100 300 all
+3901 seat #1
+3901 strikeobj VCARR 100 100 300 all
+3961 seat #0
+3961 strikeobj VCARR 100 100 300 all
+3961 seat #1
+3961 strikeobj VCARR 100 100 300 all
+4021 seat #0
+4021 strikeobj VCARR 100 100 300 all
+4021 seat #1
+4021 strikeobj VCARR 100 100 300 all
+4081 seat #0
+4081 strikeobj VCARR 100 100 300 all
+4081 seat #1
+4081 strikeobj VCARR 100 100 300 all
+4141 seat #0
+4141 strikeobj VCARR 100 100 300 all
+4141 seat #1
+4141 strikeobj VCARR 100 100 300 all
+4201 seat #0
+4201 strikeobj VCARR 100 100 300 all
+4201 seat #1
+4201 strikeobj VCARR 100 100 300 all
+4261 seat #0
+4261 strikeobj VCARR 100 100 300 all
+4261 seat #1
+4261 strikeobj VCARR 100 100 300 all
+4321 seat #0
+4321 strikeobj VCARR 100 100 300 all
+4321 seat #1
+4321 strikeobj VCARR 100 100 300 all
+4381 seat #0
+4381 strikeobj VCARR 100 100 300 all
+4381 seat #1
+4381 strikeobj VCARR 100 100 300 all
+4441 seat #0
+4441 strikeobj VCARR 100 100 300 all
+4441 seat #1
+4441 strikeobj VCARR 100 100 300 all
+4501 seat #0
+4501 strikeobj VCARR 100 100 300 all
+4501 seat #1
+4501 strikeobj VCARR 100 100 300 all
+4561 seat #0
+4561 strikeobj VCARR 100 100 300 all
+4561 seat #1
+4561 strikeobj VCARR 100 100 300 all
+4621 seat #0
+4621 strikeobj VCARR 100 100 300 all
+4621 seat #1
+4621 strikeobj VCARR 100 100 300 all
+4681 seat #0
+4681 strikeobj VCARR 100 100 300 all
+4681 seat #1
+4681 strikeobj VCARR 100 100 300 all
+4741 seat #0
+4741 strikeobj VCARR 100 100 300 all
+4741 seat #1
+4741 strikeobj VCARR 100 100 300 all
+4801 seat #0
+4801 strikeobj VCARR 100 100 300 all
+4801 seat #1
+4801 strikeobj VCARR 100 100 300 all
+4861 seat #0
+4861 strikeobj VCARR 100 100 300 all
+4861 seat #1
+4861 strikeobj VCARR 100 100 300 all
+4921 seat #0
+4921 strikeobj VCARR 100 100 300 all
+4921 seat #1
+4921 strikeobj VCARR 100 100 300 all
+4981 seat #0
+4981 strikeobj VCARR 100 100 300 all
+4981 seat #1
+4981 strikeobj VCARR 100 100 300 all
+5041 seat #0
+5041 strikeobj VCARR 100 100 300 all
+5041 seat #1
+5041 strikeobj VCARR 100 100 300 all
+5101 seat #0
+5101 strikeobj VCARR 100 100 300 all
+5101 seat #1
+5101 strikeobj VCARR 100 100 300 all
+5161 seat #0
+5161 strikeobj VCARR 100 100 300 all
+5161 seat #1
+5161 strikeobj VCARR 100 100 300 all
+5221 seat #0
+5221 strikeobj VCARR 100 100 300 all
+5221 seat #1
+5221 strikeobj VCARR 100 100 300 all
+5281 seat #0
+5281 strikeobj VCARR 100 100 300 all
+5281 seat #1
+5281 strikeobj VCARR 100 100 300 all
+5341 seat #0
+5341 strikeobj VCARR 100 100 300 all
+5341 seat #1
+5341 strikeobj VCARR 100 100 300 all
+5401 seat #0
+5401 strikeobj VCARR 100 100 300 all
+5401 seat #1
+5401 strikeobj VCARR 100 100 300 all
+5461 seat #0
+5461 strikeobj VCARR 100 100 300 all
+5461 seat #1
+5461 strikeobj VCARR 100 100 300 all
+5521 seat #0
+5521 strikeobj VCARR 100 100 300 all
+5521 seat #1
+5521 strikeobj VCARR 100 100 300 all
+5581 seat #0
+5581 strikeobj VCARR 100 100 300 all
+5581 seat #1
+5581 strikeobj VCARR 100 100 300 all
+5641 seat #0
+5641 strikeobj VCARR 100 100 300 all
+5641 seat #1
+5641 strikeobj VCARR 100 100 300 all
+5701 seat #0
+5701 strikeobj VCARR 100 100 300 all
+5701 seat #1
+5701 strikeobj VCARR 100 100 300 all
+5761 seat #0
+5761 strikeobj VCARR 100 100 300 all
+5761 seat #1
+5761 strikeobj VCARR 100 100 300 all
+5821 seat #0
+5821 strikeobj VCARR 100 100 300 all
+5821 seat #1
+5821 strikeobj VCARR 100 100 300 all
+5881 seat #0
+5881 strikeobj VCARR 100 100 300 all
+5881 seat #1
+5881 strikeobj VCARR 100 100 300 all
+5941 seat #0
+5941 strikeobj VCARR 100 100 300 all
+5941 seat #1
+5941 strikeobj VCARR 100 100 300 all
+6001 seat #0
+6001 strikeobj VCARR 100 100 300 all
+6001 seat #1
+6001 strikeobj VCARR 100 100 300 all
+6061 seat #0
+6061 strikeobj VCARR 100 100 300 all
+6061 seat #1
+6061 strikeobj VCARR 100 100 300 all
+6121 seat #0
+6121 strikeobj VCARR 100 100 300 all
+6121 seat #1
+6121 strikeobj VCARR 100 100 300 all
+6181 seat #0
+6181 strikeobj VCARR 100 100 300 all
+6181 seat #1
+6181 strikeobj VCARR 100 100 300 all
+6241 seat #0
+6241 strikeobj VCARR 100 100 300 all
+6241 seat #1
+6241 strikeobj VCARR 100 100 300 all
+6301 seat #0
+6301 strikeobj VCARR 100 100 300 all
+6301 seat #1
+6301 strikeobj VCARR 100 100 300 all
+6361 seat #0
+6361 strikeobj VCARR 100 100 300 all
+6361 seat #1
+6361 strikeobj VCARR 100 100 300 all
+6421 seat #0
+6421 strikeobj VCARR 100 100 300 all
+6421 seat #1
+6421 strikeobj VCARR 100 100 300 all
+6481 seat #0
+6481 strikeobj VCARR 100 100 300 all
+6481 seat #1
+6481 strikeobj VCARR 100 100 300 all
+6541 seat #0
+6541 strikeobj VCARR 100 100 300 all
+6541 seat #1
+6541 strikeobj VCARR 100 100 300 all
+6601 seat #0
+6601 strikeobj VCARR 100 100 300 all
+6601 seat #1
+6601 strikeobj VCARR 100 100 300 all
+6661 seat #0
+6661 strikeobj VCARR 100 100 300 all
+6661 seat #1
+6661 strikeobj VCARR 100 100 300 all
+6721 seat #0
+6721 strikeobj VCARR 100 100 300 all
+6721 seat #1
+6721 strikeobj VCARR 100 100 300 all
+6781 seat #0
+6781 strikeobj VCARR 100 100 300 all
+6781 seat #1
+6781 strikeobj VCARR 100 100 300 all
+6841 seat #0
+6841 strikeobj VCARR 100 100 300 all
+6841 seat #1
+6841 strikeobj VCARR 100 100 300 all
+6901 seat #0
+6901 strikeobj VCARR 100 100 300 all
+6901 seat #1
+6901 strikeobj VCARR 100 100 300 all
+6961 seat #0
+6961 strikeobj VCARR 100 100 300 all
+6961 seat #1
+6961 strikeobj VCARR 100 100 300 all
+7021 seat #0
+7021 strikeobj VCARR 100 100 300 all
+7021 seat #1
+7021 strikeobj VCARR 100 100 300 all
+7081 seat #0
+7081 strikeobj VCARR 100 100 300 all
+7081 seat #1
+7081 strikeobj VCARR 100 100 300 all
+7141 seat #0
+7141 strikeobj VCARR 100 100 300 all
+7141 seat #1
+7141 strikeobj VCARR 100 100 300 all
+7201 seat #0
+7201 strikeobj VCARR 100 100 300 all
+7201 seat #1
+7201 strikeobj VCARR 100 100 300 all
+7261 seat #0
+7261 strikeobj VCARR 100 100 300 all
+7261 seat #1
+7261 strikeobj VCARR 100 100 300 all
+7321 seat #0
+7321 strikeobj VCARR 100 100 300 all
+7321 seat #1
+7321 strikeobj VCARR 100 100 300 all
+7381 seat #0
+7381 strikeobj VCARR 100 100 300 all
+7381 seat #1
+7381 strikeobj VCARR 100 100 300 all
+7441 seat #0
+7441 strikeobj VCARR 100 100 300 all
+7441 seat #1
+7441 strikeobj VCARR 100 100 300 all
+7501 seat #0
+7501 strikeobj VCARR 100 100 300 all
+7501 seat #1
+7501 strikeobj VCARR 100 100 300 all
+7561 seat #0
+7561 strikeobj VCARR 100 100 300 all
+7561 seat #1
+7561 strikeobj VCARR 100 100 300 all
+7621 seat #0
+7621 strikeobj VCARR 100 100 300 all
+7621 seat #1
+7621 strikeobj VCARR 100 100 300 all
+7681 seat #0
+7681 strikeobj VCARR 100 100 300 all
+7681 seat #1
+7681 strikeobj VCARR 100 100 300 all
+7741 seat #0
+7741 strikeobj VCARR 100 100 300 all
+7741 seat #1
+7741 strikeobj VCARR 100 100 300 all
+7801 seat #0
+7801 strikeobj VCARR 100 100 300 all
+7801 seat #1
+7801 strikeobj VCARR 100 100 300 all
+7861 seat #0
+7861 strikeobj VCARR 100 100 300 all
+7861 seat #1
+7861 strikeobj VCARR 100 100 300 all
+7921 seat #0
+7921 strikeobj VCARR 100 100 300 all
+7921 seat #1
+7921 strikeobj VCARR 100 100 300 all
+7981 seat #0
+7981 strikeobj VCARR 100 100 300 all
+7981 seat #1
+7981 strikeobj VCARR 100 100 300 all
+8041 seat #0
+8041 strikeobj VCARR 100 100 300 all
+8041 seat #1
+8041 strikeobj VCARR 100 100 300 all
+8101 seat #0
+8101 strikeobj VCARR 100 100 300 all
+8101 seat #1
+8101 strikeobj VCARR 100 100 300 all
+8161 seat #0
+8161 strikeobj VCARR 100 100 300 all
+8161 seat #1
+8161 strikeobj VCARR 100 100 300 all
+8221 seat #0
+8221 strikeobj VCARR 100 100 300 all
+8221 seat #1
+8221 strikeobj VCARR 100 100 300 all
+8281 seat #0
+8281 strikeobj VCARR 100 100 300 all
+8281 seat #1
+8281 strikeobj VCARR 100 100 300 all
+8341 seat #0
+8341 strikeobj VCARR 100 100 300 all
+8341 seat #1
+8341 strikeobj VCARR 100 100 300 all
+8401 seat #0
+8401 strikeobj VCARR 100 100 300 all
+8401 seat #1
+8401 strikeobj VCARR 100 100 300 all
+8461 seat #0
+8461 strikeobj VCARR 100 100 300 all
+8461 seat #1
+8461 strikeobj VCARR 100 100 300 all
+8521 seat #0
+8521 strikeobj VCARR 100 100 300 all
+8521 seat #1
+8521 strikeobj VCARR 100 100 300 all
+8581 seat #0
+8581 strikeobj VCARR 100 100 300 all
+8581 seat #1
+8581 strikeobj VCARR 100 100 300 all
+8641 seat #0
+8641 strikeobj VCARR 100 100 300 all
+8641 seat #1
+8641 strikeobj VCARR 100 100 300 all
+8701 seat #0
+8701 strikeobj VCARR 100 100 300 all
+8701 seat #1
+8701 strikeobj VCARR 100 100 300 all
+8761 seat #0
+8761 strikeobj VCARR 100 100 300 all
+8761 seat #1
+8761 strikeobj VCARR 100 100 300 all
+8821 seat #0
+8821 strikeobj VCARR 100 100 300 all
+8821 seat #1
+8821 strikeobj VCARR 100 100 300 all
+8881 seat #0
+8881 strikeobj VCARR 100 100 300 all
+8881 seat #1
+8881 strikeobj VCARR 100 100 300 all
+8941 seat #0
+8941 strikeobj VCARR 100 100 300 all
+8941 seat #1
+8941 strikeobj VCARR 100 100 300 all
+9001 seat #0
+9001 strikeobj VCARR 100 100 300 all
+9001 seat #1
+9001 strikeobj VCARR 100 100 300 all
+9061 seat #0
+9061 strikeobj VCARR 100 100 300 all
+9061 seat #1
+9061 strikeobj VCARR 100 100 300 all
+9121 seat #0
+9121 strikeobj VCARR 100 100 300 all
+9121 seat #1
+9121 strikeobj VCARR 100 100 300 all
+9181 seat #0
+9181 strikeobj VCARR 100 100 300 all
+9181 seat #1
+9181 strikeobj VCARR 100 100 300 all
+9241 seat #0
+9241 strikeobj VCARR 100 100 300 all
+9241 seat #1
+9241 strikeobj VCARR 100 100 300 all
+9301 seat #0
+9301 strikeobj VCARR 100 100 300 all
+9301 seat #1
+9301 strikeobj VCARR 100 100 300 all
+9361 seat #0
+9361 strikeobj VCARR 100 100 300 all
+9361 seat #1
+9361 strikeobj VCARR 100 100 300 all
+9421 seat #0
+9421 strikeobj VCARR 100 100 300 all
+9421 seat #1
+9421 strikeobj VCARR 100 100 300 all
+9481 seat #0
+9481 strikeobj VCARR 100 100 300 all
+9481 seat #1
+9481 strikeobj VCARR 100 100 300 all
+9541 seat #0
+9541 strikeobj VCARR 100 100 300 all
+9541 seat #1
+9541 strikeobj VCARR 100 100 300 all
+9601 seat #0
+9601 strikeobj VCARR 100 100 300 all
+9601 seat #1
+9601 strikeobj VCARR 100 100 300 all
+9661 seat #0
+9661 strikeobj VCARR 100 100 300 all
+9661 seat #1
+9661 strikeobj VCARR 100 100 300 all
+9721 seat #0
+9721 strikeobj VCARR 100 100 300 all
+9721 seat #1
+9721 strikeobj VCARR 100 100 300 all
+9781 seat #0
+9781 strikeobj VCARR 100 100 300 all
+9781 seat #1
+9781 strikeobj VCARR 100 100 300 all
+9841 seat #0
+9841 strikeobj VCARR 100 100 300 all
+9841 seat #1
+9841 strikeobj VCARR 100 100 300 all
+9901 seat #0
+9901 strikeobj VCARR 100 100 300 all
+9901 seat #1
+9901 strikeobj VCARR 100 100 300 all
+9961 seat #0
+9961 strikeobj VCARR 100 100 300 all
+9961 seat #1
+9961 strikeobj VCARR 100 100 300 all
+10021 seat #0
+10021 strikeobj VCARR 100 100 300 all
+10021 seat #1
+10021 strikeobj VCARR 100 100 300 all
+10081 seat #0
+10081 strikeobj VCARR 100 100 300 all
+10081 seat #1
+10081 strikeobj VCARR 100 100 300 all
+10141 seat #0
+10141 strikeobj VCARR 100 100 300 all
+10141 seat #1
+10141 strikeobj VCARR 100 100 300 all
+10201 seat #0
+10201 strikeobj VCARR 100 100 300 all
+10201 seat #1
+10201 strikeobj VCARR 100 100 300 all
+10261 seat #0
+10261 strikeobj VCARR 100 100 300 all
+10261 seat #1
+10261 strikeobj VCARR 100 100 300 all
+10321 seat #0
+10321 strikeobj VCARR 100 100 300 all
+10321 seat #1
+10321 strikeobj VCARR 100 100 300 all
+10381 seat #0
+10381 strikeobj VCARR 100 100 300 all
+10381 seat #1
+10381 strikeobj VCARR 100 100 300 all
+10441 seat #0
+10441 strikeobj VCARR 100 100 300 all
+10441 seat #1
+10441 strikeobj VCARR 100 100 300 all
+10501 seat #0
+10501 strikeobj VCARR 100 100 300 all
+10501 seat #1
+10501 strikeobj VCARR 100 100 300 all
+10561 seat #0
+10561 strikeobj VCARR 100 100 300 all
+10561 seat #1
+10561 strikeobj VCARR 100 100 300 all
+10621 seat #0
+10621 strikeobj VCARR 100 100 300 all
+10621 seat #1
+10621 strikeobj VCARR 100 100 300 all
+10681 seat #0
+10681 strikeobj VCARR 100 100 300 all
+10681 seat #1
+10681 strikeobj VCARR 100 100 300 all
+10741 seat #0
+10741 strikeobj VCARR 100 100 300 all
+10741 seat #1
+10741 strikeobj VCARR 100 100 300 all
+10801 seat #0
+10801 strikeobj VCARR 100 100 300 all
+10801 seat #1
+10801 strikeobj VCARR 100 100 300 all
+10861 seat #0
+10861 strikeobj VCARR 100 100 300 all
+10861 seat #1
+10861 strikeobj VCARR 100 100 300 all
+10921 seat #0
+10921 strikeobj VCARR 100 100 300 all
+10921 seat #1
+10921 strikeobj VCARR 100 100 300 all
+10981 seat #0
+10981 strikeobj VCARR 100 100 300 all
+10981 seat #1
+10981 strikeobj VCARR 100 100 300 all
+11041 seat #0
+11041 strikeobj VCARR 100 100 300 all
+11041 seat #1
+11041 strikeobj VCARR 100 100 300 all
+11101 seat #0
+11101 strikeobj VCARR 100 100 300 all
+11101 seat #1
+11101 strikeobj VCARR 100 100 300 all
+11161 seat #0
+11161 strikeobj VCARR 100 100 300 all
+11161 seat #1
+11161 strikeobj VCARR 100 100 300 all
+11221 seat #0
+11221 strikeobj VCARR 100 100 300 all
+11221 seat #1
+11221 strikeobj VCARR 100 100 300 all
+11281 seat #0
+11281 strikeobj VCARR 100 100 300 all
+11281 seat #1
+11281 strikeobj VCARR 100 100 300 all
+11341 seat #0
+11341 strikeobj VCARR 100 100 300 all
+11341 seat #1
+11341 strikeobj VCARR 100 100 300 all
+11401 seat #0
+11401 strikeobj VCARR 100 100 300 all
+11401 seat #1
+11401 strikeobj VCARR 100 100 300 all
+11461 seat #0
+11461 strikeobj VCARR 100 100 300 all
+11461 seat #1
+11461 strikeobj VCARR 100 100 300 all
+11521 seat #0
+11521 strikeobj VCARR 100 100 300 all
+11521 seat #1
+11521 strikeobj VCARR 100 100 300 all
+11581 seat #0
+11581 strikeobj VCARR 100 100 300 all
+11581 seat #1
+11581 strikeobj VCARR 100 100 300 all
+11641 seat #0
+11641 strikeobj VCARR 100 100 300 all
+11641 seat #1
+11641 strikeobj VCARR 100 100 300 all
+11701 seat #0
+11701 strikeobj VCARR 100 100 300 all
+11701 seat #1
+11701 strikeobj VCARR 100 100 300 all
+11761 seat #0
+11761 strikeobj VCARR 100 100 300 all
+11761 seat #1
+11761 strikeobj VCARR 100 100 300 all
+11821 seat #0
+11821 strikeobj VCARR 100 100 300 all
+11821 seat #1
+11821 strikeobj VCARR 100 100 300 all
+11881 seat #0
+11881 strikeobj VCARR 100 100 300 all
+11881 seat #1
+11881 strikeobj VCARR 100 100 300 all
+11941 seat #0
+11941 strikeobj VCARR 100 100 300 all
+11941 seat #1
+11941 strikeobj VCARR 100 100 300 all
+12001 seat #0
+12001 strikeobj VCARR 100 100 300 all
+12001 seat #1
+12001 strikeobj VCARR 100 100 300 all
+12061 seat #0
+12061 strikeobj VCARR 100 100 300 all
+12061 seat #1
+12061 strikeobj VCARR 100 100 300 all
+12121 seat #0
+12121 strikeobj VCARR 100 100 300 all
+12121 seat #1
+12121 strikeobj VCARR 100 100 300 all
+12181 seat #0
+12181 strikeobj VCARR 100 100 300 all
+12181 seat #1
+12181 strikeobj VCARR 100 100 300 all
+12241 seat #0
+12241 strikeobj VCARR 100 100 300 all
+12241 seat #1
+12241 strikeobj VCARR 100 100 300 all
+12301 seat #0
+12301 strikeobj VCARR 100 100 300 all
+12301 seat #1
+12301 strikeobj VCARR 100 100 300 all
+12361 seat #0
+12361 strikeobj VCARR 100 100 300 all
+12361 seat #1
+12361 strikeobj VCARR 100 100 300 all
+12421 seat #0
+12421 strikeobj VCARR 100 100 300 all
+12421 seat #1
+12421 strikeobj VCARR 100 100 300 all
+12481 seat #0
+12481 strikeobj VCARR 100 100 300 all
+12481 seat #1
+12481 strikeobj VCARR 100 100 300 all
+12541 seat #0
+12541 strikeobj VCARR 100 100 300 all
+12541 seat #1
+12541 strikeobj VCARR 100 100 300 all
+12601 seat #0
+12601 strikeobj VCARR 100 100 300 all
+12601 seat #1
+12601 strikeobj VCARR 100 100 300 all
+12661 seat #0
+12661 strikeobj VCARR 100 100 300 all
+12661 seat #1
+12661 strikeobj VCARR 100 100 300 all
+12721 seat #0
+12721 strikeobj VCARR 100 100 300 all
+12721 seat #1
+12721 strikeobj VCARR 100 100 300 all
+12781 seat #0
+12781 strikeobj VCARR 100 100 300 all
+12781 seat #1
+12781 strikeobj VCARR 100 100 300 all
+12841 seat #0
+12841 strikeobj VCARR 100 100 300 all
+12841 seat #1
+12841 strikeobj VCARR 100 100 300 all
+12901 seat #0
+12901 strikeobj VCARR 100 100 300 all
+12901 seat #1
+12901 strikeobj VCARR 100 100 300 all
+12961 seat #0
+12961 strikeobj VCARR 100 100 300 all
+12961 seat #1
+12961 strikeobj VCARR 100 100 300 all
+13021 seat #0
+13021 strikeobj VCARR 100 100 300 all
+13021 seat #1
+13021 strikeobj VCARR 100 100 300 all
+13081 seat #0
+13081 strikeobj VCARR 100 100 300 all
+13081 seat #1
+13081 strikeobj VCARR 100 100 300 all
+13141 seat #0
+13141 strikeobj VCARR 100 100 300 all
+13141 seat #1
+13141 strikeobj VCARR 100 100 300 all
+13201 seat #0
+13201 strikeobj VCARR 100 100 300 all
+13201 seat #1
+13201 strikeobj VCARR 100 100 300 all
+13261 seat #0
+13261 strikeobj VCARR 100 100 300 all
+13261 seat #1
+13261 strikeobj VCARR 100 100 300 all
+13321 seat #0
+13321 strikeobj VCARR 100 100 300 all
+13321 seat #1
+13321 strikeobj VCARR 100 100 300 all
+13381 seat #0
+13381 strikeobj VCARR 100 100 300 all
+13381 seat #1
+13381 strikeobj VCARR 100 100 300 all
+13441 seat #0
+13441 strikeobj VCARR 100 100 300 all
+13441 seat #1
+13441 strikeobj VCARR 100 100 300 all
+13501 seat #0
+13501 strikeobj VCARR 100 100 300 all
+13501 seat #1
+13501 strikeobj VCARR 100 100 300 all
+13561 seat #0
+13561 strikeobj VCARR 100 100 300 all
+13561 seat #1
+13561 strikeobj VCARR 100 100 300 all
+13621 seat #0
+13621 strikeobj VCARR 100 100 300 all
+13621 seat #1
+13621 strikeobj VCARR 100 100 300 all
+13681 seat #0
+13681 strikeobj VCARR 100 100 300 all
+13681 seat #1
+13681 strikeobj VCARR 100 100 300 all
+13741 seat #0
+13741 strikeobj VCARR 100 100 300 all
+13741 seat #1
+13741 strikeobj VCARR 100 100 300 all
+13801 seat #0
+13801 strikeobj VCARR 100 100 300 all
+13801 seat #1
+13801 strikeobj VCARR 100 100 300 all
+13861 seat #0
+13861 strikeobj VCARR 100 100 300 all
+13861 seat #1
+13861 strikeobj VCARR 100 100 300 all
+13921 seat #0
+13921 strikeobj VCARR 100 100 300 all
+13921 seat #1
+13921 strikeobj VCARR 100 100 300 all
+13981 seat #0
+13981 strikeobj VCARR 100 100 300 all
+13981 seat #1
+13981 strikeobj VCARR 100 100 300 all
+14041 seat #0
+14041 strikeobj VCARR 100 100 300 all
+14041 seat #1
+14041 strikeobj VCARR 100 100 300 all
+14101 seat #0
+14101 strikeobj VCARR 100 100 300 all
+14101 seat #1
+14101 strikeobj VCARR 100 100 300 all
+14161 seat #0
+14161 strikeobj VCARR 100 100 300 all
+14161 seat #1
+14161 strikeobj VCARR 100 100 300 all
+14221 seat #0
+14221 strikeobj VCARR 100 100 300 all
+14221 seat #1
+14221 strikeobj VCARR 100 100 300 all
+14281 seat #0
+14281 strikeobj VCARR 100 100 300 all
+14281 seat #1
+14281 strikeobj VCARR 100 100 300 all
+14341 seat #0
+14341 strikeobj VCARR 100 100 300 all
+14341 seat #1
+14341 strikeobj VCARR 100 100 300 all
+14401 seat #0
+14401 strikeobj VCARR 100 100 300 all
+14401 seat #1
+14401 strikeobj VCARR 100 100 300 all
+14461 seat #0
+14461 strikeobj VCARR 100 100 300 all
+14461 seat #1
+14461 strikeobj VCARR 100 100 300 all
+14521 seat #0
+14521 strikeobj VCARR 100 100 300 all
+14521 seat #1
+14521 strikeobj VCARR 100 100 300 all
+14581 seat #0
+14581 strikeobj VCARR 100 100 300 all
+14581 seat #1
+14581 strikeobj VCARR 100 100 300 all
+14641 seat #0
+14641 strikeobj VCARR 100 100 300 all
+14641 seat #1
+14641 strikeobj VCARR 100 100 300 all
+14701 seat #0
+14701 strikeobj VCARR 100 100 300 all
+14701 seat #1
+14701 strikeobj VCARR 100 100 300 all
+14761 seat #0
+14761 strikeobj VCARR 100 100 300 all
+14761 seat #1
+14761 strikeobj VCARR 100 100 300 all
+14821 seat #0
+14821 strikeobj VCARR 100 100 300 all
+14821 seat #1
+14821 strikeobj VCARR 100 100 300 all
+14881 seat #0
+14881 strikeobj VCARR 100 100 300 all
+14881 seat #1
+14881 strikeobj VCARR 100 100 300 all
+14941 seat #0
+14941 strikeobj VCARR 100 100 300 all
+14941 seat #1
+14941 strikeobj VCARR 100 100 300 all
+15001 seat #0
+15001 strikeobj VCARR 100 100 300 all
+15001 seat #1
+15001 strikeobj VCARR 100 100 300 all
+15061 seat #0
+15061 strikeobj VCARR 100 100 300 all
+15061 seat #1
+15061 strikeobj VCARR 100 100 300 all
+15121 seat #0
+15121 strikeobj VCARR 100 100 300 all
+15121 seat #1
+15121 strikeobj VCARR 100 100 300 all
+15181 seat #0
+15181 strikeobj VCARR 100 100 300 all
+15181 seat #1
+15181 strikeobj VCARR 100 100 300 all
+15241 seat #0
+15241 strikeobj VCARR 100 100 300 all
+15241 seat #1
+15241 strikeobj VCARR 100 100 300 all
+15301 seat #0
+15301 strikeobj VCARR 100 100 300 all
+15301 seat #1
+15301 strikeobj VCARR 100 100 300 all
+15361 seat #0
+15361 strikeobj VCARR 100 100 300 all
+15361 seat #1
+15361 strikeobj VCARR 100 100 300 all
+15421 seat #0
+15421 strikeobj VCARR 100 100 300 all
+15421 seat #1
+15421 strikeobj VCARR 100 100 300 all
+15481 seat #0
+15481 strikeobj VCARR 100 100 300 all
+15481 seat #1
+15481 strikeobj VCARR 100 100 300 all
+15541 seat #0
+15541 strikeobj VCARR 100 100 300 all
+15541 seat #1
+15541 strikeobj VCARR 100 100 300 all
+15601 seat #0
+15601 strikeobj VCARR 100 100 300 all
+15601 seat #1
+15601 strikeobj VCARR 100 100 300 all
+15661 seat #0
+15661 strikeobj VCARR 100 100 300 all
+15661 seat #1
+15661 strikeobj VCARR 100 100 300 all
+15721 seat #0
+15721 strikeobj VCARR 100 100 300 all
+15721 seat #1
+15721 strikeobj VCARR 100 100 300 all
+15781 seat #0
+15781 strikeobj VCARR 100 100 300 all
+15781 seat #1
+15781 strikeobj VCARR 100 100 300 all
+15841 seat #0
+15841 strikeobj VCARR 100 100 300 all
+15841 seat #1
+15841 strikeobj VCARR 100 100 300 all
+15901 seat #0
+15901 strikeobj VCARR 100 100 300 all
+15901 seat #1
+15901 strikeobj VCARR 100 100 300 all
+15961 seat #0
+15961 strikeobj VCARR 100 100 300 all
+15961 seat #1
+15961 strikeobj VCARR 100 100 300 all
+16021 seat #0
+16021 strikeobj VCARR 100 100 300 all
+16021 seat #1
+16021 strikeobj VCARR 100 100 300 all
+16081 seat #0
+16081 strikeobj VCARR 100 100 300 all
+16081 seat #1
+16081 strikeobj VCARR 100 100 300 all
+16141 seat #0
+16141 strikeobj VCARR 100 100 300 all
+16141 seat #1
+16141 strikeobj VCARR 100 100 300 all
+16201 seat #0
+16201 strikeobj VCARR 100 100 300 all
+16201 seat #1
+16201 strikeobj VCARR 100 100 300 all
+16261 seat #0
+16261 strikeobj VCARR 100 100 300 all
+16261 seat #1
+16261 strikeobj VCARR 100 100 300 all
+16321 seat #0
+16321 strikeobj VCARR 100 100 300 all
+16321 seat #1
+16321 strikeobj VCARR 100 100 300 all
+16381 seat #0
+16381 strikeobj VCARR 100 100 300 all
+16381 seat #1
+16381 strikeobj VCARR 100 100 300 all
+16441 seat #0
+16441 strikeobj VCARR 100 100 300 all
+16441 seat #1
+16441 strikeobj VCARR 100 100 300 all
+16501 seat #0
+16501 strikeobj VCARR 100 100 300 all
+16501 seat #1
+16501 strikeobj VCARR 100 100 300 all
+16561 seat #0
+16561 strikeobj VCARR 100 100 300 all
+16561 seat #1
+16561 strikeobj VCARR 100 100 300 all
+16621 seat #0
+16621 strikeobj VCARR 100 100 300 all
+16621 seat #1
+16621 strikeobj VCARR 100 100 300 all
+16681 seat #0
+16681 strikeobj VCARR 100 100 300 all
+16681 seat #1
+16681 strikeobj VCARR 100 100 300 all
+16741 seat #0
+16741 strikeobj VCARR 100 100 300 all
+16741 seat #1
+16741 strikeobj VCARR 100 100 300 all
+16801 seat #0
+16801 strikeobj VCARR 100 100 300 all
+16801 seat #1
+16801 strikeobj VCARR 100 100 300 all
+16861 seat #0
+16861 strikeobj VCARR 100 100 300 all
+16861 seat #1
+16861 strikeobj VCARR 100 100 300 all
+16921 seat #0
+16921 strikeobj VCARR 100 100 300 all
+16921 seat #1
+16921 strikeobj VCARR 100 100 300 all
+16981 seat #0
+16981 strikeobj VCARR 100 100 300 all
+16981 seat #1
+16981 strikeobj VCARR 100 100 300 all
+17041 seat #0
+17041 strikeobj VCARR 100 100 300 all
+17041 seat #1
+17041 strikeobj VCARR 100 100 300 all
+17101 seat #0
+17101 strikeobj VCARR 100 100 300 all
+17101 seat #1
+17101 strikeobj VCARR 100 100 300 all
+17161 seat #0
+17161 strikeobj VCARR 100 100 300 all
+17161 seat #1
+17161 strikeobj VCARR 100 100 300 all
+17221 seat #0
+17221 strikeobj VCARR 100 100 300 all
+17221 seat #1
+17221 strikeobj VCARR 100 100 300 all
+17281 seat #0
+17281 strikeobj VCARR 100 100 300 all
+17281 seat #1
+17281 strikeobj VCARR 100 100 300 all
+17341 seat #0
+17341 strikeobj VCARR 100 100 300 all
+17341 seat #1
+17341 strikeobj VCARR 100 100 300 all
+17401 seat #0
+17401 strikeobj VCARR 100 100 300 all
+17401 seat #1
+17401 strikeobj VCARR 100 100 300 all
+17461 seat #0
+17461 strikeobj VCARR 100 100 300 all
+17461 seat #1
+17461 strikeobj VCARR 100 100 300 all
+17521 seat #0
+17521 strikeobj VCARR 100 100 300 all
+17521 seat #1
+17521 strikeobj VCARR 100 100 300 all
+17581 seat #0
+17581 strikeobj VCARR 100 100 300 all
+17581 seat #1
+17581 strikeobj VCARR 100 100 300 all
+17641 seat #0
+17641 strikeobj VCARR 100 100 300 all
+17641 seat #1
+17641 strikeobj VCARR 100 100 300 all
+17701 seat #0
+17701 strikeobj VCARR 100 100 300 all
+17701 seat #1
+17701 strikeobj VCARR 100 100 300 all
+17761 seat #0
+17761 strikeobj VCARR 100 100 300 all
+17761 seat #1
+17761 strikeobj VCARR 100 100 300 all
+17821 seat #0
+17821 strikeobj VCARR 100 100 300 all
+17821 seat #1
+17821 strikeobj VCARR 100 100 300 all
+17881 seat #0
+17881 strikeobj VCARR 100 100 300 all
+17881 seat #1
+17881 strikeobj VCARR 100 100 300 all
+17941 seat #0
+17941 strikeobj VCARR 100 100 300 all
+17941 seat #1
+17941 strikeobj VCARR 100 100 300 all
+18001 seat #0
+18001 strikeobj VCARR 100 100 300 all
+18001 seat #1
+18001 strikeobj VCARR 100 100 300 all
+18061 seat #0
+18061 strikeobj VCARR 100 100 300 all
+18061 seat #1
+18061 strikeobj VCARR 100 100 300 all
+18121 seat #0
+18121 strikeobj VCARR 100 100 300 all
+18121 seat #1
+18121 strikeobj VCARR 100 100 300 all
+18181 seat #0
+18181 strikeobj VCARR 100 100 300 all
+18181 seat #1
+18181 strikeobj VCARR 100 100 300 all
+18241 seat #0
+18241 strikeobj VCARR 100 100 300 all
+18241 seat #1
+18241 strikeobj VCARR 100 100 300 all
+18301 seat #0
+18301 strikeobj VCARR 100 100 300 all
+18301 seat #1
+18301 strikeobj VCARR 100 100 300 all
+18361 seat #0
+18361 strikeobj VCARR 100 100 300 all
+18361 seat #1
+18361 strikeobj VCARR 100 100 300 all
+18421 seat #0
+18421 strikeobj VCARR 100 100 300 all
+18421 seat #1
+18421 strikeobj VCARR 100 100 300 all
+18481 seat #0
+18481 strikeobj VCARR 100 100 300 all
+18481 seat #1
+18481 strikeobj VCARR 100 100 300 all
+18541 seat #0
+18541 strikeobj VCARR 100 100 300 all
+18541 seat #1
+18541 strikeobj VCARR 100 100 300 all
+18601 seat #0
+18601 strikeobj VCARR 100 100 300 all
+18601 seat #1
+18601 strikeobj VCARR 100 100 300 all
+18661 seat #0
+18661 strikeobj VCARR 100 100 300 all
+18661 seat #1
+18661 strikeobj VCARR 100 100 300 all
+18721 seat #0
+18721 strikeobj VCARR 100 100 300 all
+18721 seat #1
+18721 strikeobj VCARR 100 100 300 all
+18781 seat #0
+18781 strikeobj VCARR 100 100 300 all
+18781 seat #1
+18781 strikeobj VCARR 100 100 300 all
+18841 seat #0
+18841 strikeobj VCARR 100 100 300 all
+18841 seat #1
+18841 strikeobj VCARR 100 100 300 all
+18901 seat #0
+18901 strikeobj VCARR 100 100 300 all
+18901 seat #1
+18901 strikeobj VCARR 100 100 300 all
+18961 seat #0
+18961 strikeobj VCARR 100 100 300 all
+18961 seat #1
+18961 strikeobj VCARR 100 100 300 all
+19021 seat #0
+19021 strikeobj VCARR 100 100 300 all
+19021 seat #1
+19021 strikeobj VCARR 100 100 300 all
+19081 seat #0
+19081 strikeobj VCARR 100 100 300 all
+19081 seat #1
+19081 strikeobj VCARR 100 100 300 all
+19141 seat #0
+19141 strikeobj VCARR 100 100 300 all
+19141 seat #1
+19141 strikeobj VCARR 100 100 300 all
+19201 seat #0
+19201 strikeobj VCARR 100 100 300 all
+19201 seat #1
+19201 strikeobj VCARR 100 100 300 all
+19261 seat #0
+19261 strikeobj VCARR 100 100 300 all
+19261 seat #1
+19261 strikeobj VCARR 100 100 300 all
+19321 seat #0
+19321 strikeobj VCARR 100 100 300 all
+19321 seat #1
+19321 strikeobj VCARR 100 100 300 all
+19381 seat #0
+19381 strikeobj VCARR 100 100 300 all
+19381 seat #1
+19381 strikeobj VCARR 100 100 300 all
+19441 seat #0
+19441 strikeobj VCARR 100 100 300 all
+19441 seat #1
+19441 strikeobj VCARR 100 100 300 all
+19501 seat #0
+19501 strikeobj VCARR 100 100 300 all
+19501 seat #1
+19501 strikeobj VCARR 100 100 300 all
+19561 seat #0
+19561 strikeobj VCARR 100 100 300 all
+19561 seat #1
+19561 strikeobj VCARR 100 100 300 all
+19621 seat #0
+19621 strikeobj VCARR 100 100 300 all
+19621 seat #1
+19621 strikeobj VCARR 100 100 300 all
+19681 seat #0
+19681 strikeobj VCARR 100 100 300 all
+19681 seat #1
+19681 strikeobj VCARR 100 100 300 all
+19741 seat #0
+19741 strikeobj VCARR 100 100 300 all
+19741 seat #1
+19741 strikeobj VCARR 100 100 300 all
+19801 seat #0
+19801 strikeobj VCARR 100 100 300 all
+19801 seat #1
+19801 strikeobj VCARR 100 100 300 all
+19861 seat #0
+19861 strikeobj VCARR 100 100 300 all
+19861 seat #1
+19861 strikeobj VCARR 100 100 300 all
+19921 seat #0
+19921 strikeobj VCARR 100 100 300 all
+19921 seat #1
+19921 strikeobj VCARR 100 100 300 all
+19981 seat #0
+19981 strikeobj VCARR 100 100 300 all
+19981 seat #1
+19981 strikeobj VCARR 100 100 300 all
+20041 seat #0
+20041 strikeobj VCARR 100 100 300 all
+20041 seat #1
+20041 strikeobj VCARR 100 100 300 all
+20101 seat #0
+20101 strikeobj VCARR 100 100 300 all
+20101 seat #1
+20101 strikeobj VCARR 100 100 300 all
+20161 seat #0
+20161 strikeobj VCARR 100 100 300 all
+20161 seat #1
+20161 strikeobj VCARR 100 100 300 all
+20221 seat #0
+20221 strikeobj VCARR 100 100 300 all
+20221 seat #1
+20221 strikeobj VCARR 100 100 300 all
+20281 seat #0
+20281 strikeobj VCARR 100 100 300 all
+20281 seat #1
+20281 strikeobj VCARR 100 100 300 all
+20341 seat #0
+20341 strikeobj VCARR 100 100 300 all
+20341 seat #1
+20341 strikeobj VCARR 100 100 300 all
+20401 seat #0
+20401 strikeobj VCARR 100 100 300 all
+20401 seat #1
+20401 strikeobj VCARR 100 100 300 all
+20461 seat #0
+20461 strikeobj VCARR 100 100 300 all
+20461 seat #1
+20461 strikeobj VCARR 100 100 300 all
+20521 seat #0
+20521 strikeobj VCARR 100 100 300 all
+20521 seat #1
+20521 strikeobj VCARR 100 100 300 all
+20581 seat #0
+20581 strikeobj VCARR 100 100 300 all
+20581 seat #1
+20581 strikeobj VCARR 100 100 300 all
+20641 seat #0
+20641 strikeobj VCARR 100 100 300 all
+20641 seat #1
+20641 strikeobj VCARR 100 100 300 all
+20701 seat #0
+20701 strikeobj VCARR 100 100 300 all
+20701 seat #1
+20701 strikeobj VCARR 100 100 300 all
+20761 seat #0
+20761 strikeobj VCARR 100 100 300 all
+20761 seat #1
+20761 strikeobj VCARR 100 100 300 all
+20821 seat #0
+20821 strikeobj VCARR 100 100 300 all
+20821 seat #1
+20821 strikeobj VCARR 100 100 300 all
+20881 seat #0
+20881 strikeobj VCARR 100 100 300 all
+20881 seat #1
+20881 strikeobj VCARR 100 100 300 all
+20941 seat #0
+20941 strikeobj VCARR 100 100 300 all
+20941 seat #1
+20941 strikeobj VCARR 100 100 300 all
+21001 seat #0
+21001 strikeobj VCARR 100 100 300 all
+21001 seat #1
+21001 strikeobj VCARR 100 100 300 all
+21061 seat #0
+21061 strikeobj VCARR 100 100 300 all
+21061 seat #1
+21061 strikeobj VCARR 100 100 300 all
+21121 seat #0
+21121 strikeobj VCARR 100 100 300 all
+21121 seat #1
+21121 strikeobj VCARR 100 100 300 all
+21181 seat #0
+21181 strikeobj VCARR 100 100 300 all
+21181 seat #1
+21181 strikeobj VCARR 100 100 300 all
+21241 seat #0
+21241 strikeobj VCARR 100 100 300 all
+21241 seat #1
+21241 strikeobj VCARR 100 100 300 all
+21301 seat #0
+21301 strikeobj VCARR 100 100 300 all
+21301 seat #1
+21301 strikeobj VCARR 100 100 300 all
+21361 seat #0
+21361 strikeobj VCARR 100 100 300 all
+21361 seat #1
+21361 strikeobj VCARR 100 100 300 all
+21421 seat #0
+21421 strikeobj VCARR 100 100 300 all
+21421 seat #1
+21421 strikeobj VCARR 100 100 300 all
+21481 seat #0
+21481 strikeobj VCARR 100 100 300 all
+21481 seat #1
+21481 strikeobj VCARR 100 100 300 all
+21541 seat #0
+21541 strikeobj VCARR 100 100 300 all
+21541 seat #1
+21541 strikeobj VCARR 100 100 300 all
+21601 seat #0
+21601 strikeobj VCARR 100 100 300 all
+21601 seat #1
+21601 strikeobj VCARR 100 100 300 all
+21661 seat #0
+21661 strikeobj VCARR 100 100 300 all
+21661 seat #1
+21661 strikeobj VCARR 100 100 300 all
+21721 seat #0
+21721 strikeobj VCARR 100 100 300 all
+21721 seat #1
+21721 strikeobj VCARR 100 100 300 all
+21781 seat #0
+21781 strikeobj VCARR 100 100 300 all
+21781 seat #1
+21781 strikeobj VCARR 100 100 300 all
+21841 seat #0
+21841 strikeobj VCARR 100 100 300 all
+21841 seat #1
+21841 strikeobj VCARR 100 100 300 all
+21901 seat #0
+21901 strikeobj VCARR 100 100 300 all
+21901 seat #1
+21901 strikeobj VCARR 100 100 300 all
+21961 seat #0
+21961 strikeobj VCARR 100 100 300 all
+21961 seat #1
+21961 strikeobj VCARR 100 100 300 all
+22021 seat #0
+22021 strikeobj VCARR 100 100 300 all
+22021 seat #1
+22021 strikeobj VCARR 100 100 300 all
+22081 seat #0
+22081 strikeobj VCARR 100 100 300 all
+22081 seat #1
+22081 strikeobj VCARR 100 100 300 all
+22141 seat #0
+22141 strikeobj VCARR 100 100 300 all
+22141 seat #1
+22141 strikeobj VCARR 100 100 300 all
+22201 seat #0
+22201 strikeobj VCARR 100 100 300 all
+22201 seat #1
+22201 strikeobj VCARR 100 100 300 all
+22261 seat #0
+22261 strikeobj VCARR 100 100 300 all
+22261 seat #1
+22261 strikeobj VCARR 100 100 300 all
+22321 seat #0
+22321 strikeobj VCARR 100 100 300 all
+22321 seat #1
+22321 strikeobj VCARR 100 100 300 all
+22381 seat #0
+22381 strikeobj VCARR 100 100 300 all
+22381 seat #1
+22381 strikeobj VCARR 100 100 300 all
+22441 seat #0
+22441 strikeobj VCARR 100 100 300 all
+22441 seat #1
+22441 strikeobj VCARR 100 100 300 all
+22501 seat #0
+22501 strikeobj VCARR 100 100 300 all
+22501 seat #1
+22501 strikeobj VCARR 100 100 300 all
+22561 seat #0
+22561 strikeobj VCARR 100 100 300 all
+22561 seat #1
+22561 strikeobj VCARR 100 100 300 all
+22621 seat #0
+22621 strikeobj VCARR 100 100 300 all
+22621 seat #1
+22621 strikeobj VCARR 100 100 300 all
+22681 seat #0
+22681 strikeobj VCARR 100 100 300 all
+22681 seat #1
+22681 strikeobj VCARR 100 100 300 all
+22741 seat #0
+22741 strikeobj VCARR 100 100 300 all
+22741 seat #1
+22741 strikeobj VCARR 100 100 300 all
+22801 seat #0
+22801 strikeobj VCARR 100 100 300 all
+22801 seat #1
+22801 strikeobj VCARR 100 100 300 all
+22861 seat #0
+22861 strikeobj VCARR 100 100 300 all
+22861 seat #1
+22861 strikeobj VCARR 100 100 300 all
+22921 seat #0
+22921 strikeobj VCARR 100 100 300 all
+22921 seat #1
+22921 strikeobj VCARR 100 100 300 all
+22981 seat #0
+22981 strikeobj VCARR 100 100 300 all
+22981 seat #1
+22981 strikeobj VCARR 100 100 300 all
+23041 seat #0
+23041 strikeobj VCARR 100 100 300 all
+23041 seat #1
+23041 strikeobj VCARR 100 100 300 all
+23101 seat #0
+23101 strikeobj VCARR 100 100 300 all
+23101 seat #1
+23101 strikeobj VCARR 100 100 300 all
+23161 seat #0
+23161 strikeobj VCARR 100 100 300 all
+23161 seat #1
+23161 strikeobj VCARR 100 100 300 all
+23221 seat #0
+23221 strikeobj VCARR 100 100 300 all
+23221 seat #1
+23221 strikeobj VCARR 100 100 300 all
+23281 seat #0
+23281 strikeobj VCARR 100 100 300 all
+23281 seat #1
+23281 strikeobj VCARR 100 100 300 all
+23341 seat #0
+23341 strikeobj VCARR 100 100 300 all
+23341 seat #1
+23341 strikeobj VCARR 100 100 300 all
+23401 seat #0
+23401 strikeobj VCARR 100 100 300 all
+23401 seat #1
+23401 strikeobj VCARR 100 100 300 all
+23461 seat #0
+23461 strikeobj VCARR 100 100 300 all
+23461 seat #1
+23461 strikeobj VCARR 100 100 300 all
+23521 seat #0
+23521 strikeobj VCARR 100 100 300 all
+23521 seat #1
+23521 strikeobj VCARR 100 100 300 all
+23581 seat #0
+23581 strikeobj VCARR 100 100 300 all
+23581 seat #1
+23581 strikeobj VCARR 100 100 300 all
+23641 seat #0
+23641 strikeobj VCARR 100 100 300 all
+23641 seat #1
+23641 strikeobj VCARR 100 100 300 all
+23701 seat #0
+23701 strikeobj VCARR 100 100 300 all
+23701 seat #1
+23701 strikeobj VCARR 100 100 300 all
+23761 seat #0
+23761 strikeobj VCARR 100 100 300 all
+23761 seat #1
+23761 strikeobj VCARR 100 100 300 all
+23821 seat #0
+23821 strikeobj VCARR 100 100 300 all
+23821 seat #1
+23821 strikeobj VCARR 100 100 300 all
+23881 seat #0
+23881 strikeobj VCARR 100 100 300 all
+23881 seat #1
+23881 strikeobj VCARR 100 100 300 all
+23941 seat #0
+23941 strikeobj VCARR 100 100 300 all
+23941 seat #1
+23941 strikeobj VCARR 100 100 300 all
+24001 seat #0
+24001 strikeobj VCARR 100 100 300 all
+24001 seat #1
+24001 strikeobj VCARR 100 100 300 all
+24061 seat #0
+24061 strikeobj VCARR 100 100 300 all
+24061 seat #1
+24061 strikeobj VCARR 100 100 300 all
+24121 seat #0
+24121 strikeobj VCARR 100 100 300 all
+24121 seat #1
+24121 strikeobj VCARR 100 100 300 all
+24181 seat #0
+24181 strikeobj VCARR 100 100 300 all
+24181 seat #1
+24181 strikeobj VCARR 100 100 300 all
+24241 seat #0
+24241 strikeobj VCARR 100 100 300 all
+24241 seat #1
+24241 strikeobj VCARR 100 100 300 all
+24301 seat #0
+24301 strikeobj VCARR 100 100 300 all
+24301 seat #1
+24301 strikeobj VCARR 100 100 300 all
+24361 seat #0
+24361 strikeobj VCARR 100 100 300 all
+24361 seat #1
+24361 strikeobj VCARR 100 100 300 all
+24421 seat #0
+24421 strikeobj VCARR 100 100 300 all
+24421 seat #1
+24421 strikeobj VCARR 100 100 300 all
+24481 seat #0
+24481 strikeobj VCARR 100 100 300 all
+24481 seat #1
+24481 strikeobj VCARR 100 100 300 all
+24541 seat #0
+24541 strikeobj VCARR 100 100 300 all
+24541 seat #1
+24541 strikeobj VCARR 100 100 300 all
+24601 seat #0
+24601 strikeobj VCARR 100 100 300 all
+24601 seat #1
+24601 strikeobj VCARR 100 100 300 all
+24661 seat #0
+24661 strikeobj VCARR 100 100 300 all
+24661 seat #1
+24661 strikeobj VCARR 100 100 300 all
+24721 seat #0
+24721 strikeobj VCARR 100 100 300 all
+24721 seat #1
+24721 strikeobj VCARR 100 100 300 all
+24781 seat #0
+24781 strikeobj VCARR 100 100 300 all
+24781 seat #1
+24781 strikeobj VCARR 100 100 300 all
+24841 seat #0
+24841 strikeobj VCARR 100 100 300 all
+24841 seat #1
+24841 strikeobj VCARR 100 100 300 all
+25202 seat #0
+25203 quit

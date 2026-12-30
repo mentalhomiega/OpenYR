@@ -1,0 +1,11 @@
+; Mental Omega co-op mission Allied Blut Royale [coop_ablut] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-ablut.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-ablut.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two people hold the museum until the timer has run out; no order is given.
+; Forced: the units of both are invulnerable.
+; Expected: "Game end: Europeans win" near frame 13400 (Lose action of trigger 01000051 '[WIN]/WIN').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+16902 seat player
+16903 quit
