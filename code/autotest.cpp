@@ -10672,8 +10672,11 @@ static void Watchstats_Step(StepType const &)
 
 
 // observer: the local player's defeat and observer state, what it owns and selects, and its beacon mode.
-static void Observer_Step(StepType const &)
+static void Observer_Step(StepType const & step)
 {
+	if (step.Argument[0] != '\0') {
+		Session.ObiWan = step.Argument_Int();
+	}
 	int owned = 0;
 	if (PlayerPtr != NULL) {
 		for (int object = 0; object < Technos.Count(); object++) {

@@ -1295,6 +1295,12 @@ void Post_Load_Game(void)
 	FootClass::Restore_Sensor_Radii();
 	Gap_Post_Load_Game();
 
+	// Up to Beta 37.4 a game started over the menu battle was saved with the battle's view of the whole map.
+	if (Session.ObiWan && PlayerPtr != NULL && !PlayerPtr->IsObserver && !PlayerPtr->IsDefeated) {
+		Session.ObiWan = 0;
+		PlayerPtr->RecalcRadar = true;
+	}
+
 	Map.Post_Load_Radar_Fixup();
 	Map.Find_Completed_Buildings();
 
