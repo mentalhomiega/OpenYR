@@ -1,823 +1,816 @@
-; Mental Omega Allied mission The Gardener (AGARDENER): the four scientists (owned by USSR, Guild3, Guild2 and PsiCorps, all PlayerControl houses, so the player orders them) are found when a soldier steps on the tagged ring around each, then walked with move to waypoint 72 where each one's NEAR_WAYPOINT trigger turns it into a Europeans unit; the BFRT portal run then wins. Forced: the four finders are granted next to the rings (the Tengu starts 130 cells away), Chinese and UnitedStates units are killed each 40 frames and their gun turrets, pillboxes, laser and sniper towers and SAMs every 200 frames so the walkers survive.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-gardener-win.txt -Mods MentalOmega -Map AGARDENER.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-1290 killhouse Chinese 2
-1291 killhouse UnitedStates 2
-1300 grantunit E1 24 80
-1301 grantunit E2 69 99
-1302 grantunit ENGINEER 80 48
-1303 grantunit SPY 134 128
-1310 planmove E1 26 76
-1311 planmove E2 69 95
-1312 planmove ENGINEER 80 43
-1313 planmove SPY 136 124
-1320 killhouse Chinese 2
-1320 killhouse UnitedStates 2
-1320 kill GAGUN
-1320 kill GAPILL
-1320 kill NALASR
-1320 kill GASNPR
-1320 kill NASAM
-1360 killhouse Chinese 2
-1360 killhouse UnitedStates 2
-1400 killhouse Chinese 2
-1400 killhouse UnitedStates 2
-1440 killhouse Chinese 2
-1440 killhouse UnitedStates 2
-1480 killhouse Chinese 2
-1480 killhouse UnitedStates 2
-1520 killhouse Chinese 2
-1520 killhouse UnitedStates 2
-1520 kill GAGUN
-1520 kill GAPILL
-1520 kill NALASR
-1520 kill GASNPR
-1520 kill NASAM
-1560 killhouse Chinese 2
-1560 killhouse UnitedStates 2
-1600 killhouse Chinese 2
-1600 killhouse UnitedStates 2
-1640 killhouse Chinese 2
-1640 killhouse UnitedStates 2
-1680 killhouse Chinese 2
-1680 killhouse UnitedStates 2
-1700 move PRES 107 33
-1700 move CARV 107 33
-1700 move EINS 107 33
-1700 move SSRV 107 33
-1720 killhouse Chinese 2
-1720 killhouse UnitedStates 2
-1720 kill GAGUN
-1720 kill GAPILL
-1720 kill NALASR
-1720 kill GASNPR
-1720 kill NASAM
-1760 killhouse Chinese 2
-1760 killhouse UnitedStates 2
-1800 killhouse Chinese 2
-1800 killhouse UnitedStates 2
-1840 killhouse Chinese 2
-1840 killhouse UnitedStates 2
-1880 killhouse Chinese 2
-1880 killhouse UnitedStates 2
-1920 killhouse Chinese 2
-1920 killhouse UnitedStates 2
-1920 kill GAGUN
-1920 kill GAPILL
-1920 kill NALASR
-1920 kill GASNPR
-1920 kill NASAM
-1960 killhouse Chinese 2
-1960 killhouse UnitedStates 2
-2000 killhouse Chinese 2
-2000 killhouse UnitedStates 2
-2040 killhouse Chinese 2
-2040 killhouse UnitedStates 2
-2080 killhouse Chinese 2
-2080 killhouse UnitedStates 2
-2120 killhouse Chinese 2
-2120 killhouse UnitedStates 2
-2120 kill GAGUN
-2120 kill GAPILL
-2120 kill NALASR
-2120 kill GASNPR
-2120 kill NASAM
-2160 killhouse Chinese 2
-2160 killhouse UnitedStates 2
-2200 killhouse Chinese 2
-2200 killhouse UnitedStates 2
-2240 killhouse Chinese 2
-2240 killhouse UnitedStates 2
-2280 killhouse Chinese 2
-2280 killhouse UnitedStates 2
-2320 killhouse Chinese 2
-2320 killhouse UnitedStates 2
-2320 kill GAGUN
-2320 kill GAPILL
-2320 kill NALASR
-2320 kill GASNPR
-2320 kill NASAM
-2360 killhouse Chinese 2
-2360 killhouse UnitedStates 2
-2400 killhouse Chinese 2
-2400 killhouse UnitedStates 2
-2440 killhouse Chinese 2
-2440 killhouse UnitedStates 2
-2480 killhouse Chinese 2
-2480 killhouse UnitedStates 2
-2520 killhouse Chinese 2
-2520 killhouse UnitedStates 2
-2520 kill GAGUN
-2520 kill GAPILL
-2520 kill NALASR
-2520 kill GASNPR
-2520 kill NASAM
-2560 killhouse Chinese 2
-2560 killhouse UnitedStates 2
-2600 killhouse Chinese 2
-2600 killhouse UnitedStates 2
-2640 killhouse Chinese 2
-2640 killhouse UnitedStates 2
-2680 killhouse Chinese 2
-2680 killhouse UnitedStates 2
-2720 killhouse Chinese 2
-2720 killhouse UnitedStates 2
-2720 kill GAGUN
-2720 kill GAPILL
-2720 kill NALASR
-2720 kill GASNPR
-2720 kill NASAM
-2760 killhouse Chinese 2
-2760 killhouse UnitedStates 2
-2800 killhouse Chinese 2
-2800 killhouse UnitedStates 2
-2840 killhouse Chinese 2
-2840 killhouse UnitedStates 2
-2880 killhouse Chinese 2
-2880 killhouse UnitedStates 2
-2920 killhouse Chinese 2
-2920 killhouse UnitedStates 2
-2920 kill GAGUN
-2920 kill GAPILL
-2920 kill NALASR
-2920 kill GASNPR
-2920 kill NASAM
-2960 killhouse Chinese 2
-2960 killhouse UnitedStates 2
-3000 killhouse Chinese 2
-3000 killhouse UnitedStates 2
-3040 killhouse Chinese 2
-3040 killhouse UnitedStates 2
-3080 killhouse Chinese 2
-3080 killhouse UnitedStates 2
-3120 killhouse Chinese 2
-3120 killhouse UnitedStates 2
-3120 kill GAGUN
-3120 kill GAPILL
-3120 kill NALASR
-3120 kill GASNPR
-3120 kill NASAM
-3160 killhouse Chinese 2
-3160 killhouse UnitedStates 2
-3200 killhouse Chinese 2
-3200 killhouse UnitedStates 2
-3240 killhouse Chinese 2
-3240 killhouse UnitedStates 2
-3280 killhouse Chinese 2
-3280 killhouse UnitedStates 2
-3320 killhouse Chinese 2
-3320 killhouse UnitedStates 2
-3320 kill GAGUN
-3320 kill GAPILL
-3320 kill NALASR
-3320 kill GASNPR
-3320 kill NASAM
-3360 killhouse Chinese 2
-3360 killhouse UnitedStates 2
-3400 killhouse Chinese 2
-3400 killhouse UnitedStates 2
-3440 killhouse Chinese 2
-3440 killhouse UnitedStates 2
-3480 killhouse Chinese 2
-3480 killhouse UnitedStates 2
-3520 killhouse Chinese 2
-3520 killhouse UnitedStates 2
-3520 kill GAGUN
-3520 kill GAPILL
-3520 kill NALASR
-3520 kill GASNPR
-3520 kill NASAM
-3560 killhouse Chinese 2
-3560 killhouse UnitedStates 2
-3600 killhouse Chinese 2
-3600 killhouse UnitedStates 2
-3640 killhouse Chinese 2
-3640 killhouse UnitedStates 2
-3680 killhouse Chinese 2
-3680 killhouse UnitedStates 2
-3720 killhouse Chinese 2
-3720 killhouse UnitedStates 2
-3720 kill GAGUN
-3720 kill GAPILL
-3720 kill NALASR
-3720 kill GASNPR
-3720 kill NASAM
-3760 killhouse Chinese 2
-3760 killhouse UnitedStates 2
-3800 killhouse Chinese 2
-3800 killhouse UnitedStates 2
-3840 killhouse Chinese 2
-3840 killhouse UnitedStates 2
-3880 killhouse Chinese 2
-3880 killhouse UnitedStates 2
-3920 killhouse Chinese 2
-3920 killhouse UnitedStates 2
-3920 kill GAGUN
-3920 kill GAPILL
-3920 kill NALASR
-3920 kill GASNPR
-3920 kill NASAM
-3960 killhouse Chinese 2
-3960 killhouse UnitedStates 2
-4000 killhouse Chinese 2
-4000 killhouse UnitedStates 2
-4040 killhouse Chinese 2
-4040 killhouse UnitedStates 2
-4080 killhouse Chinese 2
-4080 killhouse UnitedStates 2
-4120 killhouse Chinese 2
-4120 killhouse UnitedStates 2
-4120 kill GAGUN
-4120 kill GAPILL
-4120 kill NALASR
-4120 kill GASNPR
-4120 kill NASAM
-4160 killhouse Chinese 2
-4160 killhouse UnitedStates 2
-4200 killhouse Chinese 2
-4200 killhouse UnitedStates 2
-4240 killhouse Chinese 2
-4240 killhouse UnitedStates 2
-4280 killhouse Chinese 2
-4280 killhouse UnitedStates 2
-4320 killhouse Chinese 2
-4320 killhouse UnitedStates 2
-4320 kill GAGUN
-4320 kill GAPILL
-4320 kill NALASR
-4320 kill GASNPR
-4320 kill NASAM
-4360 killhouse Chinese 2
-4360 killhouse UnitedStates 2
-4400 killhouse Chinese 2
-4400 killhouse UnitedStates 2
-4440 killhouse Chinese 2
-4440 killhouse UnitedStates 2
-4480 killhouse Chinese 2
-4480 killhouse UnitedStates 2
-4520 killhouse Chinese 2
-4520 killhouse UnitedStates 2
-4520 kill GAGUN
-4520 kill GAPILL
-4520 kill NALASR
-4520 kill GASNPR
-4520 kill NASAM
-4560 killhouse Chinese 2
-4560 killhouse UnitedStates 2
-4600 killhouse Chinese 2
-4600 killhouse UnitedStates 2
-4640 killhouse Chinese 2
-4640 killhouse UnitedStates 2
-4680 killhouse Chinese 2
-4680 killhouse UnitedStates 2
-4720 killhouse Chinese 2
-4720 killhouse UnitedStates 2
-4720 kill GAGUN
-4720 kill GAPILL
-4720 kill NALASR
-4720 kill GASNPR
-4720 kill NASAM
-4760 killhouse Chinese 2
-4760 killhouse UnitedStates 2
-4800 killhouse Chinese 2
-4800 killhouse UnitedStates 2
-4840 killhouse Chinese 2
-4840 killhouse UnitedStates 2
-4880 killhouse Chinese 2
-4880 killhouse UnitedStates 2
-4920 killhouse Chinese 2
-4920 killhouse UnitedStates 2
-4920 kill GAGUN
-4920 kill GAPILL
-4920 kill NALASR
-4920 kill GASNPR
-4920 kill NASAM
-4960 killhouse Chinese 2
-4960 killhouse UnitedStates 2
-5000 killhouse Chinese 2
-5000 killhouse UnitedStates 2
-5040 killhouse Chinese 2
-5040 killhouse UnitedStates 2
-5080 killhouse Chinese 2
-5080 killhouse UnitedStates 2
-5120 killhouse Chinese 2
-5120 killhouse UnitedStates 2
-5120 kill GAGUN
-5120 kill GAPILL
-5120 kill NALASR
-5120 kill GASNPR
-5120 kill NASAM
-5160 killhouse Chinese 2
-5160 killhouse UnitedStates 2
-5200 killhouse Chinese 2
-5200 killhouse UnitedStates 2
-5240 killhouse Chinese 2
-5240 killhouse UnitedStates 2
-5280 killhouse Chinese 2
-5280 killhouse UnitedStates 2
-5320 killhouse Chinese 2
-5320 killhouse UnitedStates 2
-5320 kill GAGUN
-5320 kill GAPILL
-5320 kill NALASR
-5320 kill GASNPR
-5320 kill NASAM
-5360 killhouse Chinese 2
-5360 killhouse UnitedStates 2
-5400 killhouse Chinese 2
-5400 killhouse UnitedStates 2
-5440 killhouse Chinese 2
-5440 killhouse UnitedStates 2
-5480 killhouse Chinese 2
-5480 killhouse UnitedStates 2
-5520 killhouse Chinese 2
-5520 killhouse UnitedStates 2
-5520 kill GAGUN
-5520 kill GAPILL
-5520 kill NALASR
-5520 kill GASNPR
-5520 kill NASAM
-5560 killhouse Chinese 2
-5560 killhouse UnitedStates 2
-5600 killhouse Chinese 2
-5600 killhouse UnitedStates 2
-5640 killhouse Chinese 2
-5640 killhouse UnitedStates 2
-5680 killhouse Chinese 2
-5680 killhouse UnitedStates 2
-5720 killhouse Chinese 2
-5720 killhouse UnitedStates 2
-5720 kill GAGUN
-5720 kill GAPILL
-5720 kill NALASR
-5720 kill GASNPR
-5720 kill NASAM
-5760 killhouse Chinese 2
-5760 killhouse UnitedStates 2
-5800 killhouse Chinese 2
-5800 killhouse UnitedStates 2
-5840 killhouse Chinese 2
-5840 killhouse UnitedStates 2
-5880 killhouse Chinese 2
-5880 killhouse UnitedStates 2
-5920 killhouse Chinese 2
-5920 killhouse UnitedStates 2
-5920 kill GAGUN
-5920 kill GAPILL
-5920 kill NALASR
-5920 kill GASNPR
-5920 kill NASAM
-5960 killhouse Chinese 2
-5960 killhouse UnitedStates 2
-6000 killhouse Chinese 2
-6000 killhouse UnitedStates 2
-6000 quit
-6040 killhouse Chinese 2
-6040 killhouse UnitedStates 2
-6080 killhouse Chinese 2
-6080 killhouse UnitedStates 2
-6120 killhouse Chinese 2
-6120 killhouse UnitedStates 2
-6120 kill GAGUN
-6120 kill GAPILL
-6120 kill NALASR
-6120 kill GASNPR
-6120 kill NASAM
-6160 killhouse Chinese 2
-6160 killhouse UnitedStates 2
-6200 killhouse Chinese 2
-6200 killhouse UnitedStates 2
-6240 killhouse Chinese 2
-6240 killhouse UnitedStates 2
-6280 killhouse Chinese 2
-6280 killhouse UnitedStates 2
-6320 killhouse Chinese 2
-6320 killhouse UnitedStates 2
-6320 kill GAGUN
-6320 kill GAPILL
-6320 kill NALASR
-6320 kill GASNPR
-6320 kill NASAM
-6360 killhouse Chinese 2
-6360 killhouse UnitedStates 2
-6400 killhouse Chinese 2
-6400 killhouse UnitedStates 2
-6440 killhouse Chinese 2
-6440 killhouse UnitedStates 2
-6480 killhouse Chinese 2
-6480 killhouse UnitedStates 2
-6520 killhouse Chinese 2
-6520 killhouse UnitedStates 2
-6520 kill GAGUN
-6520 kill GAPILL
-6520 kill NALASR
-6520 kill GASNPR
-6520 kill NASAM
-6560 killhouse Chinese 2
-6560 killhouse UnitedStates 2
-6600 killhouse Chinese 2
-6600 killhouse UnitedStates 2
-6640 killhouse Chinese 2
-6640 killhouse UnitedStates 2
-6680 killhouse Chinese 2
-6680 killhouse UnitedStates 2
-6720 killhouse Chinese 2
-6720 killhouse UnitedStates 2
-6720 kill GAGUN
-6720 kill GAPILL
-6720 kill NALASR
-6720 kill GASNPR
-6720 kill NASAM
-6760 killhouse Chinese 2
-6760 killhouse UnitedStates 2
-6800 killhouse Chinese 2
-6800 killhouse UnitedStates 2
-6840 killhouse Chinese 2
-6840 killhouse UnitedStates 2
-6880 killhouse Chinese 2
-6880 killhouse UnitedStates 2
-6920 killhouse Chinese 2
-6920 killhouse UnitedStates 2
-6920 kill GAGUN
-6920 kill GAPILL
-6920 kill NALASR
-6920 kill GASNPR
-6920 kill NASAM
-6960 killhouse Chinese 2
-6960 killhouse UnitedStates 2
-7000 killhouse Chinese 2
-7000 killhouse UnitedStates 2
-7040 killhouse Chinese 2
-7040 killhouse UnitedStates 2
-7080 killhouse Chinese 2
-7080 killhouse UnitedStates 2
-7120 killhouse Chinese 2
-7120 killhouse UnitedStates 2
-7120 kill GAGUN
-7120 kill GAPILL
-7120 kill NALASR
-7120 kill GASNPR
-7120 kill NASAM
-7160 killhouse Chinese 2
-7160 killhouse UnitedStates 2
-7200 killhouse Chinese 2
-7200 killhouse UnitedStates 2
-7240 killhouse Chinese 2
-7240 killhouse UnitedStates 2
-7280 killhouse Chinese 2
-7280 killhouse UnitedStates 2
-7320 killhouse Chinese 2
-7320 killhouse UnitedStates 2
-7320 kill GAGUN
-7320 kill GAPILL
-7320 kill NALASR
-7320 kill GASNPR
-7320 kill NASAM
-7360 killhouse Chinese 2
-7360 killhouse UnitedStates 2
-7400 killhouse Chinese 2
-7400 killhouse UnitedStates 2
-7440 killhouse Chinese 2
-7440 killhouse UnitedStates 2
-7480 killhouse Chinese 2
-7480 killhouse UnitedStates 2
-7520 killhouse Chinese 2
-7520 killhouse UnitedStates 2
-7520 kill GAGUN
-7520 kill GAPILL
-7520 kill NALASR
-7520 kill GASNPR
-7520 kill NASAM
-7560 killhouse Chinese 2
-7560 killhouse UnitedStates 2
-7600 killhouse Chinese 2
-7600 killhouse UnitedStates 2
-7640 killhouse Chinese 2
-7640 killhouse UnitedStates 2
-7680 killhouse Chinese 2
-7680 killhouse UnitedStates 2
-7720 killhouse Chinese 2
-7720 killhouse UnitedStates 2
-7720 kill GAGUN
-7720 kill GAPILL
-7720 kill NALASR
-7720 kill GASNPR
-7720 kill NASAM
-7760 killhouse Chinese 2
-7760 killhouse UnitedStates 2
-7800 killhouse Chinese 2
-7800 killhouse UnitedStates 2
-7840 killhouse Chinese 2
-7840 killhouse UnitedStates 2
-7880 killhouse Chinese 2
-7880 killhouse UnitedStates 2
-7920 killhouse Chinese 2
-7920 killhouse UnitedStates 2
-7920 kill GAGUN
-7920 kill GAPILL
-7920 kill NALASR
-7920 kill GASNPR
-7920 kill NASAM
-7960 killhouse Chinese 2
-7960 killhouse UnitedStates 2
-8000 killhouse Chinese 2
-8000 killhouse UnitedStates 2
-8040 killhouse Chinese 2
-8040 killhouse UnitedStates 2
-8080 killhouse Chinese 2
-8080 killhouse UnitedStates 2
-8120 killhouse Chinese 2
-8120 killhouse UnitedStates 2
-8120 kill GAGUN
-8120 kill GAPILL
-8120 kill NALASR
-8120 kill GASNPR
-8120 kill NASAM
-8160 killhouse Chinese 2
-8160 killhouse UnitedStates 2
-8200 killhouse Chinese 2
-8200 killhouse UnitedStates 2
-8240 killhouse Chinese 2
-8240 killhouse UnitedStates 2
-8280 killhouse Chinese 2
-8280 killhouse UnitedStates 2
-8320 killhouse Chinese 2
-8320 killhouse UnitedStates 2
-8320 kill GAGUN
-8320 kill GAPILL
-8320 kill NALASR
-8320 kill GASNPR
-8320 kill NASAM
-8360 killhouse Chinese 2
-8360 killhouse UnitedStates 2
-8400 killhouse Chinese 2
-8400 killhouse UnitedStates 2
-8440 killhouse Chinese 2
-8440 killhouse UnitedStates 2
-8480 killhouse Chinese 2
-8480 killhouse UnitedStates 2
-8520 killhouse Chinese 2
-8520 killhouse UnitedStates 2
-8520 kill GAGUN
-8520 kill GAPILL
-8520 kill NALASR
-8520 kill GASNPR
-8520 kill NASAM
-8560 killhouse Chinese 2
-8560 killhouse UnitedStates 2
-8600 killhouse Chinese 2
-8600 killhouse UnitedStates 2
-8640 killhouse Chinese 2
-8640 killhouse UnitedStates 2
-8680 killhouse Chinese 2
-8680 killhouse UnitedStates 2
-8720 killhouse Chinese 2
-8720 killhouse UnitedStates 2
-8720 kill GAGUN
-8720 kill GAPILL
-8720 kill NALASR
-8720 kill GASNPR
-8720 kill NASAM
-8760 killhouse Chinese 2
-8760 killhouse UnitedStates 2
-8800 killhouse Chinese 2
-8800 killhouse UnitedStates 2
-8840 killhouse Chinese 2
-8840 killhouse UnitedStates 2
-8880 killhouse Chinese 2
-8880 killhouse UnitedStates 2
-8920 killhouse Chinese 2
-8920 killhouse UnitedStates 2
-8920 kill GAGUN
-8920 kill GAPILL
-8920 kill NALASR
-8920 kill GASNPR
-8920 kill NASAM
-8960 killhouse Chinese 2
-8960 killhouse UnitedStates 2
-9000 killhouse Chinese 2
-9000 killhouse UnitedStates 2
-9040 killhouse Chinese 2
-9040 killhouse UnitedStates 2
-9080 killhouse Chinese 2
-9080 killhouse UnitedStates 2
-9120 killhouse Chinese 2
-9120 killhouse UnitedStates 2
-9120 kill GAGUN
-9120 kill GAPILL
-9120 kill NALASR
-9120 kill GASNPR
-9120 kill NASAM
-9160 killhouse Chinese 2
-9160 killhouse UnitedStates 2
-9200 killhouse Chinese 2
-9200 killhouse UnitedStates 2
-9240 killhouse Chinese 2
-9240 killhouse UnitedStates 2
-9280 killhouse Chinese 2
-9280 killhouse UnitedStates 2
-9320 killhouse Chinese 2
-9320 killhouse UnitedStates 2
-9320 kill GAGUN
-9320 kill GAPILL
-9320 kill NALASR
-9320 kill GASNPR
-9320 kill NASAM
-9360 killhouse Chinese 2
-9360 killhouse UnitedStates 2
-9400 killhouse Chinese 2
-9400 killhouse UnitedStates 2
-9440 killhouse Chinese 2
-9440 killhouse UnitedStates 2
-9480 killhouse Chinese 2
-9480 killhouse UnitedStates 2
-9520 killhouse Chinese 2
-9520 killhouse UnitedStates 2
-9520 kill GAGUN
-9520 kill GAPILL
-9520 kill NALASR
-9520 kill GASNPR
-9520 kill NASAM
-9560 killhouse Chinese 2
-9560 killhouse UnitedStates 2
-9600 killhouse Chinese 2
-9600 killhouse UnitedStates 2
-9640 killhouse Chinese 2
-9640 killhouse UnitedStates 2
-9680 killhouse Chinese 2
-9680 killhouse UnitedStates 2
-9720 killhouse Chinese 2
-9720 killhouse UnitedStates 2
-9720 kill GAGUN
-9720 kill GAPILL
-9720 kill NALASR
-9720 kill GASNPR
-9720 kill NASAM
-9760 killhouse Chinese 2
-9760 killhouse UnitedStates 2
-9800 killhouse Chinese 2
-9800 killhouse UnitedStates 2
-9840 killhouse Chinese 2
-9840 killhouse UnitedStates 2
-9880 killhouse Chinese 2
-9880 killhouse UnitedStates 2
-9920 killhouse Chinese 2
-9920 killhouse UnitedStates 2
-9920 kill GAGUN
-9920 kill GAPILL
-9920 kill NALASR
-9920 kill GASNPR
-9920 kill NASAM
-9960 killhouse Chinese 2
-9960 killhouse UnitedStates 2
-10000 killhouse Chinese 2
-10000 killhouse UnitedStates 2
-10040 killhouse Chinese 2
-10040 killhouse UnitedStates 2
-10080 killhouse Chinese 2
-10080 killhouse UnitedStates 2
-10120 killhouse Chinese 2
-10120 killhouse UnitedStates 2
-10120 kill GAGUN
-10120 kill GAPILL
-10120 kill NALASR
-10120 kill GASNPR
-10120 kill NASAM
-10160 killhouse Chinese 2
-10160 killhouse UnitedStates 2
-10200 killhouse Chinese 2
-10200 killhouse UnitedStates 2
-10240 killhouse Chinese 2
-10240 killhouse UnitedStates 2
-10280 killhouse Chinese 2
-10280 killhouse UnitedStates 2
-10320 killhouse Chinese 2
-10320 killhouse UnitedStates 2
-10320 kill GAGUN
-10320 kill GAPILL
-10320 kill NALASR
-10320 kill GASNPR
-10320 kill NASAM
-10360 killhouse Chinese 2
-10360 killhouse UnitedStates 2
-10400 killhouse Chinese 2
-10400 killhouse UnitedStates 2
-10440 killhouse Chinese 2
-10440 killhouse UnitedStates 2
-10480 killhouse Chinese 2
-10480 killhouse UnitedStates 2
-10520 killhouse Chinese 2
-10520 killhouse UnitedStates 2
-10520 kill GAGUN
-10520 kill GAPILL
-10520 kill NALASR
-10520 kill GASNPR
-10520 kill NASAM
-10560 killhouse Chinese 2
-10560 killhouse UnitedStates 2
-10600 killhouse Chinese 2
-10600 killhouse UnitedStates 2
-10640 killhouse Chinese 2
-10640 killhouse UnitedStates 2
-10680 killhouse Chinese 2
-10680 killhouse UnitedStates 2
-10720 killhouse Chinese 2
-10720 killhouse UnitedStates 2
-10720 kill GAGUN
-10720 kill GAPILL
-10720 kill NALASR
-10720 kill GASNPR
-10720 kill NASAM
-10760 killhouse Chinese 2
-10760 killhouse UnitedStates 2
-10800 killhouse Chinese 2
-10800 killhouse UnitedStates 2
-10840 killhouse Chinese 2
-10840 killhouse UnitedStates 2
-10880 killhouse Chinese 2
-10880 killhouse UnitedStates 2
-10920 killhouse Chinese 2
-10920 killhouse UnitedStates 2
-10920 kill GAGUN
-10920 kill GAPILL
-10920 kill NALASR
-10920 kill GASNPR
-10920 kill NASAM
-10960 killhouse Chinese 2
-10960 killhouse UnitedStates 2
-11000 killhouse Chinese 2
-11000 killhouse UnitedStates 2
-11040 killhouse Chinese 2
-11040 killhouse UnitedStates 2
-11080 killhouse Chinese 2
-11080 killhouse UnitedStates 2
-11120 killhouse Chinese 2
-11120 killhouse UnitedStates 2
-11120 kill GAGUN
-11120 kill GAPILL
-11120 kill NALASR
-11120 kill GASNPR
-11120 kill NASAM
-11160 killhouse Chinese 2
-11160 killhouse UnitedStates 2
-11200 killhouse Chinese 2
-11200 killhouse UnitedStates 2
-11240 killhouse Chinese 2
-11240 killhouse UnitedStates 2
-11280 killhouse Chinese 2
-11280 killhouse UnitedStates 2
-11320 killhouse Chinese 2
-11320 killhouse UnitedStates 2
-11320 kill GAGUN
-11320 kill GAPILL
-11320 kill NALASR
-11320 kill GASNPR
-11320 kill NASAM
-11360 killhouse Chinese 2
-11360 killhouse UnitedStates 2
-11400 killhouse Chinese 2
-11400 killhouse UnitedStates 2
-11440 killhouse Chinese 2
-11440 killhouse UnitedStates 2
-11480 killhouse Chinese 2
-11480 killhouse UnitedStates 2
-11520 killhouse Chinese 2
-11520 killhouse UnitedStates 2
-11520 kill GAGUN
-11520 kill GAPILL
-11520 kill NALASR
-11520 kill GASNPR
-11520 kill NASAM
-11560 killhouse Chinese 2
-11560 killhouse UnitedStates 2
-11600 killhouse Chinese 2
-11600 killhouse UnitedStates 2
-11640 killhouse Chinese 2
-11640 killhouse UnitedStates 2
-11680 killhouse Chinese 2
-11680 killhouse UnitedStates 2
-11720 killhouse Chinese 2
-11720 killhouse UnitedStates 2
-11720 kill GAGUN
-11720 kill GAPILL
-11720 kill NALASR
-11720 kill GASNPR
-11720 kill NASAM
-11760 killhouse Chinese 2
-11760 killhouse UnitedStates 2
-11800 killhouse Chinese 2
-11800 killhouse UnitedStates 2
-11840 killhouse Chinese 2
-11840 killhouse UnitedStates 2
-11880 killhouse Chinese 2
-11880 killhouse UnitedStates 2
-11920 killhouse Chinese 2
-11920 killhouse UnitedStates 2
-11920 kill GAGUN
-11920 kill GAPILL
-11920 kill NALASR
-11920 kill GASNPR
-11920 kill NASAM
-11960 killhouse Chinese 2
-11960 killhouse UnitedStates 2
-12000 killhouse Chinese 2
-12000 killhouse UnitedStates 2
+; Mental Omega Allied 10: The Gardener [AGARDENER] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-gardener-win.txt -Mods MentalOmega -Map AGARDENER.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Norio visits the four hiding places, and the four scientists walk to the transport.
+; Forced: the player's units are invulnerable, the enemy units they can see are destroyed as an army would and CARV, EINS, PRES, SSRV are kept under a force shield.
+; Expected: "Game end: Pacific House win" near frame 6000 by trigger 01000148.
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+910 killhouse UnitedStates_House 3
+910 killhouse Chinese_House 3
+910 killhouse Guild1_House 3
+910 killhouse Latin_House 3
+910 forceshield SSRV 900
+910 forceshield CARV 900
+910 forceshield PRES 900
+910 forceshield EINS 900
+911 move TENGU 137 132
+912 waitcell TENGU 137 132 1 600
+914 killhouse UnitedStates_House 3
+914 killhouse Chinese_House 3
+914 killhouse Guild1_House 3
+914 killhouse Latin_House 3
+914 forceshield SSRV 900
+914 forceshield CARV 900
+914 forceshield PRES 900
+914 forceshield EINS 900
+915 move TENGU 137 132
+916 waitcell TENGU 137 132 1 600
+918 killhouse UnitedStates_House 3
+918 killhouse Chinese_House 3
+918 killhouse Guild1_House 3
+918 killhouse Latin_House 3
+918 forceshield SSRV 900
+918 forceshield CARV 900
+918 forceshield PRES 900
+918 forceshield EINS 900
+919 move TENGU 137 132
+920 waitcell TENGU 137 132 1 600
+922 killhouse UnitedStates_House 3
+922 killhouse Chinese_House 3
+922 killhouse Guild1_House 3
+922 killhouse Latin_House 3
+922 forceshield SSRV 900
+922 forceshield CARV 900
+922 forceshield PRES 900
+922 forceshield EINS 900
+923 move TENGU 137 132
+924 waitcell TENGU 137 132 1 600
+926 killhouse UnitedStates_House 3
+926 killhouse Chinese_House 3
+926 killhouse Guild1_House 3
+926 killhouse Latin_House 3
+926 forceshield SSRV 900
+926 forceshield CARV 900
+926 forceshield PRES 900
+926 forceshield EINS 900
+927 move TENGU 137 132
+928 waitcell TENGU 137 132 1 600
+930 killhouse UnitedStates_House 3
+930 killhouse Chinese_House 3
+930 killhouse Guild1_House 3
+930 killhouse Latin_House 3
+930 forceshield SSRV 900
+930 forceshield CARV 900
+930 forceshield PRES 900
+930 forceshield EINS 900
+931 move TENGU 137 132
+932 waitcell TENGU 137 132 1 600
+934 killhouse UnitedStates_House 3
+934 killhouse Chinese_House 3
+934 killhouse Guild1_House 3
+934 killhouse Latin_House 3
+934 forceshield SSRV 900
+934 forceshield CARV 900
+934 forceshield PRES 900
+934 forceshield EINS 900
+935 move TENGU 137 132
+936 waitcell TENGU 137 132 1 600
+938 killhouse UnitedStates_House 3
+938 killhouse Chinese_House 3
+938 killhouse Guild1_House 3
+938 killhouse Latin_House 3
+938 forceshield SSRV 900
+938 forceshield CARV 900
+938 forceshield PRES 900
+938 forceshield EINS 900
+939 move TENGU 137 132
+940 waitcell TENGU 137 132 1 600
+942 waittrigger 01000048 600
+943 killhouse UnitedStates_House 3
+943 killhouse Chinese_House 3
+943 killhouse Guild1_House 3
+943 killhouse Latin_House 3
+943 forceshield SSRV 900
+943 forceshield CARV 900
+943 forceshield PRES 900
+943 forceshield EINS 900
+944 move TENGU 69 95
+945 waitcell TENGU 69 95 1 600
+947 killhouse UnitedStates_House 3
+947 killhouse Chinese_House 3
+947 killhouse Guild1_House 3
+947 killhouse Latin_House 3
+947 forceshield SSRV 900
+947 forceshield CARV 900
+947 forceshield PRES 900
+947 forceshield EINS 900
+948 move TENGU 69 95
+949 waitcell TENGU 69 95 1 600
+951 killhouse UnitedStates_House 3
+951 killhouse Chinese_House 3
+951 killhouse Guild1_House 3
+951 killhouse Latin_House 3
+951 forceshield SSRV 900
+951 forceshield CARV 900
+951 forceshield PRES 900
+951 forceshield EINS 900
+952 move TENGU 69 95
+953 waitcell TENGU 69 95 1 600
+955 killhouse UnitedStates_House 3
+955 killhouse Chinese_House 3
+955 killhouse Guild1_House 3
+955 killhouse Latin_House 3
+955 forceshield SSRV 900
+955 forceshield CARV 900
+955 forceshield PRES 900
+955 forceshield EINS 900
+956 move TENGU 69 95
+957 waitcell TENGU 69 95 1 600
+959 killhouse UnitedStates_House 3
+959 killhouse Chinese_House 3
+959 killhouse Guild1_House 3
+959 killhouse Latin_House 3
+959 forceshield SSRV 900
+959 forceshield CARV 900
+959 forceshield PRES 900
+959 forceshield EINS 900
+960 move TENGU 69 95
+961 waitcell TENGU 69 95 1 600
+963 killhouse UnitedStates_House 3
+963 killhouse Chinese_House 3
+963 killhouse Guild1_House 3
+963 killhouse Latin_House 3
+963 forceshield SSRV 900
+963 forceshield CARV 900
+963 forceshield PRES 900
+963 forceshield EINS 900
+964 move TENGU 69 95
+965 waitcell TENGU 69 95 1 600
+967 killhouse UnitedStates_House 3
+967 killhouse Chinese_House 3
+967 killhouse Guild1_House 3
+967 killhouse Latin_House 3
+967 forceshield SSRV 900
+967 forceshield CARV 900
+967 forceshield PRES 900
+967 forceshield EINS 900
+968 move TENGU 69 95
+969 waitcell TENGU 69 95 1 600
+971 killhouse UnitedStates_House 3
+971 killhouse Chinese_House 3
+971 killhouse Guild1_House 3
+971 killhouse Latin_House 3
+971 forceshield SSRV 900
+971 forceshield CARV 900
+971 forceshield PRES 900
+971 forceshield EINS 900
+972 move TENGU 69 95
+973 waitcell TENGU 69 95 1 600
+975 waittrigger 01000036 600
+976 killhouse UnitedStates_House 3
+976 killhouse Chinese_House 3
+976 killhouse Guild1_House 3
+976 killhouse Latin_House 3
+976 forceshield SSRV 900
+976 forceshield CARV 900
+976 forceshield PRES 900
+976 forceshield EINS 900
+977 move TENGU 26 76
+978 waitcell TENGU 26 76 1 600
+980 killhouse UnitedStates_House 3
+980 killhouse Chinese_House 3
+980 killhouse Guild1_House 3
+980 killhouse Latin_House 3
+980 forceshield SSRV 900
+980 forceshield CARV 900
+980 forceshield PRES 900
+980 forceshield EINS 900
+981 move TENGU 26 76
+982 waitcell TENGU 26 76 1 600
+984 killhouse UnitedStates_House 3
+984 killhouse Chinese_House 3
+984 killhouse Guild1_House 3
+984 killhouse Latin_House 3
+984 forceshield SSRV 900
+984 forceshield CARV 900
+984 forceshield PRES 900
+984 forceshield EINS 900
+985 move TENGU 26 76
+986 waitcell TENGU 26 76 1 600
+988 killhouse UnitedStates_House 3
+988 killhouse Chinese_House 3
+988 killhouse Guild1_House 3
+988 killhouse Latin_House 3
+988 forceshield SSRV 900
+988 forceshield CARV 900
+988 forceshield PRES 900
+988 forceshield EINS 900
+989 move TENGU 26 76
+990 waitcell TENGU 26 76 1 600
+992 killhouse UnitedStates_House 3
+992 killhouse Chinese_House 3
+992 killhouse Guild1_House 3
+992 killhouse Latin_House 3
+992 forceshield SSRV 900
+992 forceshield CARV 900
+992 forceshield PRES 900
+992 forceshield EINS 900
+993 move TENGU 26 76
+994 waitcell TENGU 26 76 1 600
+996 killhouse UnitedStates_House 3
+996 killhouse Chinese_House 3
+996 killhouse Guild1_House 3
+996 killhouse Latin_House 3
+996 forceshield SSRV 900
+996 forceshield CARV 900
+996 forceshield PRES 900
+996 forceshield EINS 900
+997 move TENGU 26 76
+998 waitcell TENGU 26 76 1 600
+1000 killhouse UnitedStates_House 3
+1000 killhouse Chinese_House 3
+1000 killhouse Guild1_House 3
+1000 killhouse Latin_House 3
+1000 forceshield SSRV 900
+1000 forceshield CARV 900
+1000 forceshield PRES 900
+1000 forceshield EINS 900
+1001 move TENGU 26 76
+1002 waitcell TENGU 26 76 1 600
+1004 killhouse UnitedStates_House 3
+1004 killhouse Chinese_House 3
+1004 killhouse Guild1_House 3
+1004 killhouse Latin_House 3
+1004 forceshield SSRV 900
+1004 forceshield CARV 900
+1004 forceshield PRES 900
+1004 forceshield EINS 900
+1005 move TENGU 26 76
+1006 waitcell TENGU 26 76 1 600
+1008 waittrigger 01000022 600
+1009 killhouse UnitedStates_House 3
+1009 killhouse Chinese_House 3
+1009 killhouse Guild1_House 3
+1009 killhouse Latin_House 3
+1009 forceshield SSRV 900
+1009 forceshield CARV 900
+1009 forceshield PRES 900
+1009 forceshield EINS 900
+1010 move TENGU 79 43
+1011 waitcell TENGU 79 43 1 600
+1013 killhouse UnitedStates_House 3
+1013 killhouse Chinese_House 3
+1013 killhouse Guild1_House 3
+1013 killhouse Latin_House 3
+1013 forceshield SSRV 900
+1013 forceshield CARV 900
+1013 forceshield PRES 900
+1013 forceshield EINS 900
+1014 move TENGU 79 43
+1015 waitcell TENGU 79 43 1 600
+1017 killhouse UnitedStates_House 3
+1017 killhouse Chinese_House 3
+1017 killhouse Guild1_House 3
+1017 killhouse Latin_House 3
+1017 forceshield SSRV 900
+1017 forceshield CARV 900
+1017 forceshield PRES 900
+1017 forceshield EINS 900
+1018 move TENGU 79 43
+1019 waitcell TENGU 79 43 1 600
+1021 killhouse UnitedStates_House 3
+1021 killhouse Chinese_House 3
+1021 killhouse Guild1_House 3
+1021 killhouse Latin_House 3
+1021 forceshield SSRV 900
+1021 forceshield CARV 900
+1021 forceshield PRES 900
+1021 forceshield EINS 900
+1022 move TENGU 79 43
+1023 waitcell TENGU 79 43 1 600
+1025 killhouse UnitedStates_House 3
+1025 killhouse Chinese_House 3
+1025 killhouse Guild1_House 3
+1025 killhouse Latin_House 3
+1025 forceshield SSRV 900
+1025 forceshield CARV 900
+1025 forceshield PRES 900
+1025 forceshield EINS 900
+1026 move TENGU 79 43
+1027 waitcell TENGU 79 43 1 600
+1029 killhouse UnitedStates_House 3
+1029 killhouse Chinese_House 3
+1029 killhouse Guild1_House 3
+1029 killhouse Latin_House 3
+1029 forceshield SSRV 900
+1029 forceshield CARV 900
+1029 forceshield PRES 900
+1029 forceshield EINS 900
+1030 move TENGU 79 43
+1031 waitcell TENGU 79 43 1 600
+1033 killhouse UnitedStates_House 3
+1033 killhouse Chinese_House 3
+1033 killhouse Guild1_House 3
+1033 killhouse Latin_House 3
+1033 forceshield SSRV 900
+1033 forceshield CARV 900
+1033 forceshield PRES 900
+1033 forceshield EINS 900
+1034 move TENGU 79 43
+1035 waitcell TENGU 79 43 1 600
+1037 killhouse UnitedStates_House 3
+1037 killhouse Chinese_House 3
+1037 killhouse Guild1_House 3
+1037 killhouse Latin_House 3
+1037 forceshield SSRV 900
+1037 forceshield CARV 900
+1037 forceshield PRES 900
+1037 forceshield EINS 900
+1038 move TENGU 79 43
+1039 waitcell TENGU 79 43 1 600
+1041 waittrigger 01000042 600
+1043 move SSRV 107 33
+1043 move CARV 107 33
+1043 move PRES 107 33
+1043 move EINS 107 33
+1043 forceshield SSRV 900
+1043 forceshield CARV 900
+1043 forceshield PRES 900
+1043 forceshield EINS 900
+1043 killhouse UnitedStates_House 3
+1043 killhouse Chinese_House 3
+1043 killhouse Guild1_House 3
+1043 killhouse Latin_House 3
+1043 forceshield SSRV 900
+1043 forceshield CARV 900
+1043 forceshield PRES 900
+1043 forceshield EINS 900
+1343 move SSRV 107 33
+1343 move CARV 107 33
+1343 move PRES 107 33
+1343 move EINS 107 33
+1343 forceshield SSRV 900
+1343 forceshield CARV 900
+1343 forceshield PRES 900
+1343 forceshield EINS 900
+1343 killhouse UnitedStates_House 3
+1343 killhouse Chinese_House 3
+1343 killhouse Guild1_House 3
+1343 killhouse Latin_House 3
+1343 forceshield SSRV 900
+1343 forceshield CARV 900
+1343 forceshield PRES 900
+1343 forceshield EINS 900
+1643 move SSRV 107 33
+1643 move CARV 107 33
+1643 move PRES 107 33
+1643 move EINS 107 33
+1643 forceshield SSRV 900
+1643 forceshield CARV 900
+1643 forceshield PRES 900
+1643 forceshield EINS 900
+1643 killhouse UnitedStates_House 3
+1643 killhouse Chinese_House 3
+1643 killhouse Guild1_House 3
+1643 killhouse Latin_House 3
+1643 forceshield SSRV 900
+1643 forceshield CARV 900
+1643 forceshield PRES 900
+1643 forceshield EINS 900
+1943 move SSRV 107 33
+1943 move CARV 107 33
+1943 move PRES 107 33
+1943 move EINS 107 33
+1943 forceshield SSRV 900
+1943 forceshield CARV 900
+1943 forceshield PRES 900
+1943 forceshield EINS 900
+1943 killhouse UnitedStates_House 3
+1943 killhouse Chinese_House 3
+1943 killhouse Guild1_House 3
+1943 killhouse Latin_House 3
+1943 forceshield SSRV 900
+1943 forceshield CARV 900
+1943 forceshield PRES 900
+1943 forceshield EINS 900
+2243 move SSRV 107 33
+2243 move CARV 107 33
+2243 move PRES 107 33
+2243 move EINS 107 33
+2243 forceshield SSRV 900
+2243 forceshield CARV 900
+2243 forceshield PRES 900
+2243 forceshield EINS 900
+2243 killhouse UnitedStates_House 3
+2243 killhouse Chinese_House 3
+2243 killhouse Guild1_House 3
+2243 killhouse Latin_House 3
+2243 forceshield SSRV 900
+2243 forceshield CARV 900
+2243 forceshield PRES 900
+2243 forceshield EINS 900
+2543 move SSRV 107 33
+2543 move CARV 107 33
+2543 move PRES 107 33
+2543 move EINS 107 33
+2543 forceshield SSRV 900
+2543 forceshield CARV 900
+2543 forceshield PRES 900
+2543 forceshield EINS 900
+2543 killhouse UnitedStates_House 3
+2543 killhouse Chinese_House 3
+2543 killhouse Guild1_House 3
+2543 killhouse Latin_House 3
+2543 forceshield SSRV 900
+2543 forceshield CARV 900
+2543 forceshield PRES 900
+2543 forceshield EINS 900
+2843 move SSRV 107 33
+2843 move CARV 107 33
+2843 move PRES 107 33
+2843 move EINS 107 33
+2843 forceshield SSRV 900
+2843 forceshield CARV 900
+2843 forceshield PRES 900
+2843 forceshield EINS 900
+2843 killhouse UnitedStates_House 3
+2843 killhouse Chinese_House 3
+2843 killhouse Guild1_House 3
+2843 killhouse Latin_House 3
+2843 forceshield SSRV 900
+2843 forceshield CARV 900
+2843 forceshield PRES 900
+2843 forceshield EINS 900
+3143 move SSRV 107 33
+3143 move CARV 107 33
+3143 move PRES 107 33
+3143 move EINS 107 33
+3143 forceshield SSRV 900
+3143 forceshield CARV 900
+3143 forceshield PRES 900
+3143 forceshield EINS 900
+3143 killhouse UnitedStates_House 3
+3143 killhouse Chinese_House 3
+3143 killhouse Guild1_House 3
+3143 killhouse Latin_House 3
+3143 forceshield SSRV 900
+3143 forceshield CARV 900
+3143 forceshield PRES 900
+3143 forceshield EINS 900
+3443 move SSRV 107 33
+3443 move CARV 107 33
+3443 move PRES 107 33
+3443 move EINS 107 33
+3443 forceshield SSRV 900
+3443 forceshield CARV 900
+3443 forceshield PRES 900
+3443 forceshield EINS 900
+3443 killhouse UnitedStates_House 3
+3443 killhouse Chinese_House 3
+3443 killhouse Guild1_House 3
+3443 killhouse Latin_House 3
+3443 forceshield SSRV 900
+3443 forceshield CARV 900
+3443 forceshield PRES 900
+3443 forceshield EINS 900
+3743 move SSRV 107 33
+3743 move CARV 107 33
+3743 move PRES 107 33
+3743 move EINS 107 33
+3743 forceshield SSRV 900
+3743 forceshield CARV 900
+3743 forceshield PRES 900
+3743 forceshield EINS 900
+3743 killhouse UnitedStates_House 3
+3743 killhouse Chinese_House 3
+3743 killhouse Guild1_House 3
+3743 killhouse Latin_House 3
+3743 forceshield SSRV 900
+3743 forceshield CARV 900
+3743 forceshield PRES 900
+3743 forceshield EINS 900
+4043 move SSRV 107 33
+4043 move CARV 107 33
+4043 move PRES 107 33
+4043 move EINS 107 33
+4043 forceshield SSRV 900
+4043 forceshield CARV 900
+4043 forceshield PRES 900
+4043 forceshield EINS 900
+4043 killhouse UnitedStates_House 3
+4043 killhouse Chinese_House 3
+4043 killhouse Guild1_House 3
+4043 killhouse Latin_House 3
+4043 forceshield SSRV 900
+4043 forceshield CARV 900
+4043 forceshield PRES 900
+4043 forceshield EINS 900
+4343 move SSRV 107 33
+4343 move CARV 107 33
+4343 move PRES 107 33
+4343 move EINS 107 33
+4343 forceshield SSRV 900
+4343 forceshield CARV 900
+4343 forceshield PRES 900
+4343 forceshield EINS 900
+4343 killhouse UnitedStates_House 3
+4343 killhouse Chinese_House 3
+4343 killhouse Guild1_House 3
+4343 killhouse Latin_House 3
+4343 forceshield SSRV 900
+4343 forceshield CARV 900
+4343 forceshield PRES 900
+4343 forceshield EINS 900
+4643 move SSRV 107 33
+4643 move CARV 107 33
+4643 move PRES 107 33
+4643 move EINS 107 33
+4643 forceshield SSRV 900
+4643 forceshield CARV 900
+4643 forceshield PRES 900
+4643 forceshield EINS 900
+4643 killhouse UnitedStates_House 3
+4643 killhouse Chinese_House 3
+4643 killhouse Guild1_House 3
+4643 killhouse Latin_House 3
+4643 forceshield SSRV 900
+4643 forceshield CARV 900
+4643 forceshield PRES 900
+4643 forceshield EINS 900
+4943 move SSRV 107 33
+4943 move CARV 107 33
+4943 move PRES 107 33
+4943 move EINS 107 33
+4943 forceshield SSRV 900
+4943 forceshield CARV 900
+4943 forceshield PRES 900
+4943 forceshield EINS 900
+4943 killhouse UnitedStates_House 3
+4943 killhouse Chinese_House 3
+4943 killhouse Guild1_House 3
+4943 killhouse Latin_House 3
+4943 forceshield SSRV 900
+4943 forceshield CARV 900
+4943 forceshield PRES 900
+4943 forceshield EINS 900
+5243 move SSRV 107 33
+5243 move CARV 107 33
+5243 move PRES 107 33
+5243 move EINS 107 33
+5243 forceshield SSRV 900
+5243 forceshield CARV 900
+5243 forceshield PRES 900
+5243 forceshield EINS 900
+5243 killhouse UnitedStates_House 3
+5243 killhouse Chinese_House 3
+5243 killhouse Guild1_House 3
+5243 killhouse Latin_House 3
+5243 forceshield SSRV 900
+5243 forceshield CARV 900
+5243 forceshield PRES 900
+5243 forceshield EINS 900
+5543 move SSRV 107 33
+5543 move CARV 107 33
+5543 move PRES 107 33
+5543 move EINS 107 33
+5543 forceshield SSRV 900
+5543 forceshield CARV 900
+5543 forceshield PRES 900
+5543 forceshield EINS 900
+5543 killhouse UnitedStates_House 3
+5543 killhouse Chinese_House 3
+5543 killhouse Guild1_House 3
+5543 killhouse Latin_House 3
+5543 forceshield SSRV 900
+5543 forceshield CARV 900
+5543 forceshield PRES 900
+5543 forceshield EINS 900
+5843 move SSRV 107 33
+5843 move CARV 107 33
+5843 move PRES 107 33
+5843 move EINS 107 33
+5843 forceshield SSRV 900
+5843 forceshield CARV 900
+5843 forceshield PRES 900
+5843 forceshield EINS 900
+5843 killhouse UnitedStates_House 3
+5843 killhouse Chinese_House 3
+5843 killhouse Guild1_House 3
+5843 killhouse Latin_House 3
+5843 forceshield SSRV 900
+5843 forceshield CARV 900
+5843 forceshield PRES 900
+5843 forceshield EINS 900
+6143 move SSRV 107 33
+6143 move CARV 107 33
+6143 move PRES 107 33
+6143 move EINS 107 33
+6143 forceshield SSRV 900
+6143 forceshield CARV 900
+6143 forceshield PRES 900
+6143 forceshield EINS 900
+6143 killhouse UnitedStates_House 3
+6143 killhouse Chinese_House 3
+6143 killhouse Guild1_House 3
+6143 killhouse Latin_House 3
+6143 forceshield SSRV 900
+6143 forceshield CARV 900
+6143 forceshield PRES 900
+6143 forceshield EINS 900
+6443 move SSRV 107 33
+6443 move CARV 107 33
+6443 move PRES 107 33
+6443 move EINS 107 33
+6443 forceshield SSRV 900
+6443 forceshield CARV 900
+6443 forceshield PRES 900
+6443 forceshield EINS 900
+6443 killhouse UnitedStates_House 3
+6443 killhouse Chinese_House 3
+6443 killhouse Guild1_House 3
+6443 killhouse Latin_House 3
+6443 forceshield SSRV 900
+6443 forceshield CARV 900
+6443 forceshield PRES 900
+6443 forceshield EINS 900
+6743 move SSRV 107 33
+6743 move CARV 107 33
+6743 move PRES 107 33
+6743 move EINS 107 33
+6743 forceshield SSRV 900
+6743 forceshield CARV 900
+6743 forceshield PRES 900
+6743 forceshield EINS 900
+6743 killhouse UnitedStates_House 3
+6743 killhouse Chinese_House 3
+6743 killhouse Guild1_House 3
+6743 killhouse Latin_House 3
+6743 forceshield SSRV 900
+6743 forceshield CARV 900
+6743 forceshield PRES 900
+6743 forceshield EINS 900
+7043 move SSRV 107 33
+7043 move CARV 107 33
+7043 move PRES 107 33
+7043 move EINS 107 33
+7043 forceshield SSRV 900
+7043 forceshield CARV 900
+7043 forceshield PRES 900
+7043 forceshield EINS 900
+7043 killhouse UnitedStates_House 3
+7043 killhouse Chinese_House 3
+7043 killhouse Guild1_House 3
+7043 killhouse Latin_House 3
+7043 forceshield SSRV 900
+7043 forceshield CARV 900
+7043 forceshield PRES 900
+7043 forceshield EINS 900
+7343 move SSRV 107 33
+7343 move CARV 107 33
+7343 move PRES 107 33
+7343 move EINS 107 33
+7343 forceshield SSRV 900
+7343 forceshield CARV 900
+7343 forceshield PRES 900
+7343 forceshield EINS 900
+7343 killhouse UnitedStates_House 3
+7343 killhouse Chinese_House 3
+7343 killhouse Guild1_House 3
+7343 killhouse Latin_House 3
+7343 forceshield SSRV 900
+7343 forceshield CARV 900
+7343 forceshield PRES 900
+7343 forceshield EINS 900
+7643 move SSRV 107 33
+7643 move CARV 107 33
+7643 move PRES 107 33
+7643 move EINS 107 33
+7643 forceshield SSRV 900
+7643 forceshield CARV 900
+7643 forceshield PRES 900
+7643 forceshield EINS 900
+7643 killhouse UnitedStates_House 3
+7643 killhouse Chinese_House 3
+7643 killhouse Guild1_House 3
+7643 killhouse Latin_House 3
+7643 forceshield SSRV 900
+7643 forceshield CARV 900
+7643 forceshield PRES 900
+7643 forceshield EINS 900
+7943 move SSRV 107 33
+7943 move CARV 107 33
+7943 move PRES 107 33
+7943 move EINS 107 33
+7943 forceshield SSRV 900
+7943 forceshield CARV 900
+7943 forceshield PRES 900
+7943 forceshield EINS 900
+7943 killhouse UnitedStates_House 3
+7943 killhouse Chinese_House 3
+7943 killhouse Guild1_House 3
+7943 killhouse Latin_House 3
+7943 forceshield SSRV 900
+7943 forceshield CARV 900
+7943 forceshield PRES 900
+7943 forceshield EINS 900
+8243 move SSRV 107 33
+8243 move CARV 107 33
+8243 move PRES 107 33
+8243 move EINS 107 33
+8243 forceshield SSRV 900
+8243 forceshield CARV 900
+8243 forceshield PRES 900
+8243 forceshield EINS 900
+8243 killhouse UnitedStates_House 3
+8243 killhouse Chinese_House 3
+8243 killhouse Guild1_House 3
+8243 killhouse Latin_House 3
+8243 forceshield SSRV 900
+8243 forceshield CARV 900
+8243 forceshield PRES 900
+8243 forceshield EINS 900
+8543 move SSRV 107 33
+8543 move CARV 107 33
+8543 move PRES 107 33
+8543 move EINS 107 33
+8543 forceshield SSRV 900
+8543 forceshield CARV 900
+8543 forceshield PRES 900
+8543 forceshield EINS 900
+8543 killhouse UnitedStates_House 3
+8543 killhouse Chinese_House 3
+8543 killhouse Guild1_House 3
+8543 killhouse Latin_House 3
+8543 forceshield SSRV 900
+8543 forceshield CARV 900
+8543 forceshield PRES 900
+8543 forceshield EINS 900
+8843 move SSRV 107 33
+8843 move CARV 107 33
+8843 move PRES 107 33
+8843 move EINS 107 33
+8843 forceshield SSRV 900
+8843 forceshield CARV 900
+8843 forceshield PRES 900
+8843 forceshield EINS 900
+8843 killhouse UnitedStates_House 3
+8843 killhouse Chinese_House 3
+8843 killhouse Guild1_House 3
+8843 killhouse Latin_House 3
+8843 forceshield SSRV 900
+8843 forceshield CARV 900
+8843 forceshield PRES 900
+8843 forceshield EINS 900
+9143 move SSRV 107 33
+9143 move CARV 107 33
+9143 move PRES 107 33
+9143 move EINS 107 33
+9143 forceshield SSRV 900
+9143 forceshield CARV 900
+9143 forceshield PRES 900
+9143 forceshield EINS 900
+9143 killhouse UnitedStates_House 3
+9143 killhouse Chinese_House 3
+9143 killhouse Guild1_House 3
+9143 killhouse Latin_House 3
+9143 forceshield SSRV 900
+9143 forceshield CARV 900
+9143 forceshield PRES 900
+9143 forceshield EINS 900
+9443 move SSRV 107 33
+9443 move CARV 107 33
+9443 move PRES 107 33
+9443 move EINS 107 33
+9443 forceshield SSRV 900
+9443 forceshield CARV 900
+9443 forceshield PRES 900
+9443 forceshield EINS 900
+9443 killhouse UnitedStates_House 3
+9443 killhouse Chinese_House 3
+9443 killhouse Guild1_House 3
+9443 killhouse Latin_House 3
+9443 forceshield SSRV 900
+9443 forceshield CARV 900
+9443 forceshield PRES 900
+9443 forceshield EINS 900
+9743 move SSRV 107 33
+9743 move CARV 107 33
+9743 move PRES 107 33
+9743 move EINS 107 33
+9743 forceshield SSRV 900
+9743 forceshield CARV 900
+9743 forceshield PRES 900
+9743 forceshield EINS 900
+9743 killhouse UnitedStates_House 3
+9743 killhouse Chinese_House 3
+9743 killhouse Guild1_House 3
+9743 killhouse Latin_House 3
+9743 forceshield SSRV 900
+9743 forceshield CARV 900
+9743 forceshield PRES 900
+9743 forceshield EINS 900
+10043 waittrigger 01000128 1500
+10044 waittrigger 01000148 2500
+10346 quit

@@ -1,198 +1,1658 @@
-; Mental Omega Allied mission Bottleneck (ABOTTLE): the six Chrono Legionnaires wait (nothing to do for 23000 frames while the timer runs); the Guild3 gyrocopter that hunts them is killed each 240 frames; when the Paradox Engine (Odin) comes down the map, every PsiCorps and USSR object is killed each 240 frames so the SAM sites and fighters cannot bring Odin down; Odin crosses the cell tag at y 225 on its way to waypoint 71 (120,229), which is water, so a landing zone search first picks the land cell 120,218; Odin is Evacuated, the shield stops both AIs and the win needs PsiCorps and USSR to have nothing left. Forced: gyrocopter, PsiCorps and USSR kills.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 17: Bottleneck [ABOTTLE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force holds the shore until the Odin leaves and the shield stands.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: Europeans House win" near frame 32200 by trigger 01000168.
 1 triggerlog 1
-1400 killhouse Guild3 2
-1640 killhouse Guild3 2
-1880 killhouse Guild3 2
-2120 killhouse Guild3 2
-2360 killhouse Guild3 2
-2600 killhouse Guild3 2
-2840 killhouse Guild3 2
-3080 killhouse Guild3 2
-3320 killhouse Guild3 2
-3560 killhouse Guild3 2
-3800 killhouse Guild3 2
-4040 killhouse Guild3 2
-4280 killhouse Guild3 2
-4520 killhouse Guild3 2
-4760 killhouse Guild3 2
-5000 killhouse Guild3 2
-5240 killhouse Guild3 2
-5480 killhouse Guild3 2
-5720 killhouse Guild3 2
-5960 killhouse Guild3 2
-6200 killhouse Guild3 2
-6440 killhouse Guild3 2
-6680 killhouse Guild3 2
-6920 killhouse Guild3 2
-7160 killhouse Guild3 2
-7400 killhouse Guild3 2
-7640 killhouse Guild3 2
-7880 killhouse Guild3 2
-8120 killhouse Guild3 2
-8360 killhouse Guild3 2
-8600 killhouse Guild3 2
-8840 killhouse Guild3 2
-9080 killhouse Guild3 2
-9320 killhouse Guild3 2
-9560 killhouse Guild3 2
-9800 killhouse Guild3 2
-10040 killhouse Guild3 2
-10280 killhouse Guild3 2
-10520 killhouse Guild3 2
-10760 killhouse Guild3 2
-11000 killhouse Guild3 2
-11240 killhouse Guild3 2
-11480 killhouse Guild3 2
-11720 killhouse Guild3 2
-11960 killhouse Guild3 2
-12200 killhouse Guild3 2
-12440 killhouse Guild3 2
-12680 killhouse Guild3 2
-12920 killhouse Guild3 2
-13160 killhouse Guild3 2
-13400 killhouse Guild3 2
-13640 killhouse Guild3 2
-13880 killhouse Guild3 2
-14120 killhouse Guild3 2
-14360 killhouse Guild3 2
-14600 killhouse Guild3 2
-14840 killhouse Guild3 2
-15080 killhouse Guild3 2
-15320 killhouse Guild3 2
-15560 killhouse Guild3 2
-15800 killhouse Guild3 2
-16040 killhouse Guild3 2
-16280 killhouse Guild3 2
-16520 killhouse Guild3 2
-16760 killhouse Guild3 2
-17000 killhouse Guild3 2
-17240 killhouse Guild3 2
-17480 killhouse Guild3 2
-17720 killhouse Guild3 2
-17960 killhouse Guild3 2
-18200 killhouse Guild3 2
-18440 killhouse Guild3 2
-18680 killhouse Guild3 2
-18920 killhouse Guild3 2
-19160 killhouse Guild3 2
-19400 killhouse Guild3 2
-19640 killhouse Guild3 2
-19880 killhouse Guild3 2
-20120 killhouse Guild3 2
-20360 killhouse Guild3 2
-20600 killhouse Guild3 2
-20840 killhouse Guild3 2
-21080 killhouse Guild3 2
-21320 killhouse Guild3 2
-21560 killhouse Guild3 2
-21800 killhouse Guild3 2
-22040 killhouse Guild3 2
-22280 killhouse Guild3 2
-22520 killhouse Guild3 2
-22760 killhouse Guild3 2
-23000 killhouse Guild3 2
-23240 killhouse Guild3 2
-23480 killhouse Guild3 2
-23500 killhouse PsiCorps 0
-23500 killhouse USSR 0
-23720 killhouse Guild3 2
-23740 killhouse PsiCorps 0
-23740 killhouse USSR 0
-23960 killhouse Guild3 2
-23980 killhouse PsiCorps 0
-23980 killhouse USSR 0
-24200 killhouse Guild3 2
-24220 killhouse PsiCorps 0
-24220 killhouse USSR 0
-24440 killhouse Guild3 2
-24460 killhouse PsiCorps 0
-24460 killhouse USSR 0
-24680 killhouse Guild3 2
-24700 killhouse PsiCorps 0
-24700 killhouse USSR 0
-24920 killhouse Guild3 2
-24940 killhouse PsiCorps 0
-24940 killhouse USSR 0
-25160 killhouse Guild3 2
-25180 killhouse PsiCorps 0
-25180 killhouse USSR 0
-25400 killhouse Guild3 2
-25420 killhouse PsiCorps 0
-25420 killhouse USSR 0
-25640 killhouse Guild3 2
-25660 killhouse PsiCorps 0
-25660 killhouse USSR 0
-25880 killhouse Guild3 2
-25900 killhouse PsiCorps 0
-25900 killhouse USSR 0
-26120 killhouse Guild3 2
-26140 killhouse PsiCorps 0
-26140 killhouse USSR 0
-26360 killhouse Guild3 2
-26380 killhouse PsiCorps 0
-26380 killhouse USSR 0
-26600 killhouse Guild3 2
-26620 killhouse PsiCorps 0
-26620 killhouse USSR 0
-26840 killhouse Guild3 2
-26860 killhouse PsiCorps 0
-26860 killhouse USSR 0
-27080 killhouse Guild3 2
-27100 killhouse PsiCorps 0
-27100 killhouse USSR 0
-27320 killhouse Guild3 2
-27340 killhouse PsiCorps 0
-27340 killhouse USSR 0
-27560 killhouse Guild3 2
-27580 killhouse PsiCorps 0
-27580 killhouse USSR 0
-27800 killhouse Guild3 2
-27820 killhouse PsiCorps 0
-27820 killhouse USSR 0
-28040 killhouse Guild3 2
-28060 killhouse PsiCorps 0
-28060 killhouse USSR 0
-28280 killhouse Guild3 2
-28300 killhouse PsiCorps 0
-28300 killhouse USSR 0
-28520 killhouse Guild3 2
-28540 killhouse PsiCorps 0
-28540 killhouse USSR 0
-28760 killhouse Guild3 2
-28780 killhouse PsiCorps 0
-28780 killhouse USSR 0
-29000 killhouse Guild3 2
-29020 killhouse PsiCorps 0
-29020 killhouse USSR 0
-29240 killhouse Guild3 2
-29260 killhouse PsiCorps 0
-29260 killhouse USSR 0
-29480 killhouse Guild3 2
-29500 killhouse PsiCorps 0
-29500 killhouse USSR 0
-29720 killhouse Guild3 2
-29740 killhouse PsiCorps 0
-29740 killhouse USSR 0
-29960 killhouse Guild3 2
-29980 killhouse PsiCorps 0
-29980 killhouse USSR 0
-30200 killhouse Guild3 2
-30220 killhouse PsiCorps 0
-30220 killhouse USSR 0
-30440 killhouse Guild3 2
-30460 killhouse PsiCorps 0
-30460 killhouse USSR 0
-30680 killhouse Guild3 2
-30700 killhouse PsiCorps 0
-30700 killhouse USSR 0
-30920 killhouse Guild3 2
-30940 killhouse PsiCorps 0
-30940 killhouse USSR 0
-31160 killhouse Guild3 2
-31180 killhouse PsiCorps 0
-31180 killhouse USSR 0
-31400 killhouse Guild3 2
-31420 killhouse PsiCorps 0
-31420 killhouse USSR 0
-40000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+10 killhouse PsiCorps_House 3
+10 killhouse USSR_House 3
+10 killhouse Guild3_House 3
+110 killhouse PsiCorps_House 3
+110 killhouse USSR_House 3
+110 killhouse Guild3_House 3
+210 killhouse PsiCorps_House 3
+210 killhouse USSR_House 3
+210 killhouse Guild3_House 3
+310 killhouse PsiCorps_House 3
+310 killhouse USSR_House 3
+310 killhouse Guild3_House 3
+410 killhouse PsiCorps_House 3
+410 killhouse USSR_House 3
+410 killhouse Guild3_House 3
+510 killhouse PsiCorps_House 3
+510 killhouse USSR_House 3
+510 killhouse Guild3_House 3
+610 killhouse PsiCorps_House 3
+610 killhouse USSR_House 3
+610 killhouse Guild3_House 3
+710 killhouse PsiCorps_House 3
+710 killhouse USSR_House 3
+710 killhouse Guild3_House 3
+810 killhouse PsiCorps_House 3
+810 killhouse USSR_House 3
+810 killhouse Guild3_House 3
+910 killhouse PsiCorps_House 3
+910 killhouse USSR_House 3
+910 killhouse Guild3_House 3
+1010 killhouse PsiCorps_House 3
+1010 killhouse USSR_House 3
+1010 killhouse Guild3_House 3
+1110 killhouse PsiCorps_House 3
+1110 killhouse USSR_House 3
+1110 killhouse Guild3_House 3
+1210 killhouse PsiCorps_House 3
+1210 killhouse USSR_House 3
+1210 killhouse Guild3_House 3
+1310 killhouse PsiCorps_House 3
+1310 killhouse USSR_House 3
+1310 killhouse Guild3_House 3
+1410 killhouse PsiCorps_House 3
+1410 killhouse USSR_House 3
+1410 killhouse Guild3_House 3
+1510 killhouse PsiCorps_House 3
+1510 killhouse USSR_House 3
+1510 killhouse Guild3_House 3
+1610 killhouse PsiCorps_House 3
+1610 killhouse USSR_House 3
+1610 killhouse Guild3_House 3
+1710 killhouse PsiCorps_House 3
+1710 killhouse USSR_House 3
+1710 killhouse Guild3_House 3
+1810 killhouse PsiCorps_House 3
+1810 killhouse USSR_House 3
+1810 killhouse Guild3_House 3
+1910 killhouse PsiCorps_House 3
+1910 killhouse USSR_House 3
+1910 killhouse Guild3_House 3
+2010 killhouse PsiCorps_House 3
+2010 killhouse USSR_House 3
+2010 killhouse Guild3_House 3
+2110 killhouse PsiCorps_House 3
+2110 killhouse USSR_House 3
+2110 killhouse Guild3_House 3
+2210 killhouse PsiCorps_House 3
+2210 killhouse USSR_House 3
+2210 killhouse Guild3_House 3
+2310 killhouse PsiCorps_House 3
+2310 killhouse USSR_House 3
+2310 killhouse Guild3_House 3
+2410 killhouse PsiCorps_House 3
+2410 killhouse USSR_House 3
+2410 killhouse Guild3_House 3
+2510 killhouse PsiCorps_House 3
+2510 killhouse USSR_House 3
+2510 killhouse Guild3_House 3
+2610 killhouse PsiCorps_House 3
+2610 killhouse USSR_House 3
+2610 killhouse Guild3_House 3
+2710 killhouse PsiCorps_House 3
+2710 killhouse USSR_House 3
+2710 killhouse Guild3_House 3
+2810 killhouse PsiCorps_House 3
+2810 killhouse USSR_House 3
+2810 killhouse Guild3_House 3
+2910 killhouse PsiCorps_House 3
+2910 killhouse USSR_House 3
+2910 killhouse Guild3_House 3
+3010 killhouse PsiCorps_House 3
+3010 killhouse USSR_House 3
+3010 killhouse Guild3_House 3
+3110 killhouse PsiCorps_House 3
+3110 killhouse USSR_House 3
+3110 killhouse Guild3_House 3
+3210 killhouse PsiCorps_House 3
+3210 killhouse USSR_House 3
+3210 killhouse Guild3_House 3
+3310 killhouse PsiCorps_House 3
+3310 killhouse USSR_House 3
+3310 killhouse Guild3_House 3
+3410 killhouse PsiCorps_House 3
+3410 killhouse USSR_House 3
+3410 killhouse Guild3_House 3
+3510 killhouse PsiCorps_House 3
+3510 killhouse USSR_House 3
+3510 killhouse Guild3_House 3
+3610 killhouse PsiCorps_House 3
+3610 killhouse USSR_House 3
+3610 killhouse Guild3_House 3
+3710 killhouse PsiCorps_House 3
+3710 killhouse USSR_House 3
+3710 killhouse Guild3_House 3
+3810 killhouse PsiCorps_House 3
+3810 killhouse USSR_House 3
+3810 killhouse Guild3_House 3
+3910 killhouse PsiCorps_House 3
+3910 killhouse USSR_House 3
+3910 killhouse Guild3_House 3
+4010 killhouse PsiCorps_House 3
+4010 killhouse USSR_House 3
+4010 killhouse Guild3_House 3
+4110 killhouse PsiCorps_House 3
+4110 killhouse USSR_House 3
+4110 killhouse Guild3_House 3
+4210 killhouse PsiCorps_House 3
+4210 killhouse USSR_House 3
+4210 killhouse Guild3_House 3
+4310 killhouse PsiCorps_House 3
+4310 killhouse USSR_House 3
+4310 killhouse Guild3_House 3
+4410 killhouse PsiCorps_House 3
+4410 killhouse USSR_House 3
+4410 killhouse Guild3_House 3
+4510 killhouse PsiCorps_House 3
+4510 killhouse USSR_House 3
+4510 killhouse Guild3_House 3
+4610 killhouse PsiCorps_House 3
+4610 killhouse USSR_House 3
+4610 killhouse Guild3_House 3
+4710 killhouse PsiCorps_House 3
+4710 killhouse USSR_House 3
+4710 killhouse Guild3_House 3
+4810 killhouse PsiCorps_House 3
+4810 killhouse USSR_House 3
+4810 killhouse Guild3_House 3
+4910 killhouse PsiCorps_House 3
+4910 killhouse USSR_House 3
+4910 killhouse Guild3_House 3
+5010 killhouse PsiCorps_House 3
+5010 killhouse USSR_House 3
+5010 killhouse Guild3_House 3
+5110 killhouse PsiCorps_House 3
+5110 killhouse USSR_House 3
+5110 killhouse Guild3_House 3
+5210 killhouse PsiCorps_House 3
+5210 killhouse USSR_House 3
+5210 killhouse Guild3_House 3
+5310 killhouse PsiCorps_House 3
+5310 killhouse USSR_House 3
+5310 killhouse Guild3_House 3
+5410 killhouse PsiCorps_House 3
+5410 killhouse USSR_House 3
+5410 killhouse Guild3_House 3
+5510 killhouse PsiCorps_House 3
+5510 killhouse USSR_House 3
+5510 killhouse Guild3_House 3
+5610 killhouse PsiCorps_House 3
+5610 killhouse USSR_House 3
+5610 killhouse Guild3_House 3
+5710 killhouse PsiCorps_House 3
+5710 killhouse USSR_House 3
+5710 killhouse Guild3_House 3
+5810 killhouse PsiCorps_House 3
+5810 killhouse USSR_House 3
+5810 killhouse Guild3_House 3
+5910 killhouse PsiCorps_House 3
+5910 killhouse USSR_House 3
+5910 killhouse Guild3_House 3
+6010 killhouse PsiCorps_House 3
+6010 killhouse USSR_House 3
+6010 killhouse Guild3_House 3
+6110 killhouse PsiCorps_House 3
+6110 killhouse USSR_House 3
+6110 killhouse Guild3_House 3
+6210 killhouse PsiCorps_House 3
+6210 killhouse USSR_House 3
+6210 killhouse Guild3_House 3
+6310 killhouse PsiCorps_House 3
+6310 killhouse USSR_House 3
+6310 killhouse Guild3_House 3
+6410 killhouse PsiCorps_House 3
+6410 killhouse USSR_House 3
+6410 killhouse Guild3_House 3
+6510 killhouse PsiCorps_House 3
+6510 killhouse USSR_House 3
+6510 killhouse Guild3_House 3
+6610 killhouse PsiCorps_House 3
+6610 killhouse USSR_House 3
+6610 killhouse Guild3_House 3
+6710 killhouse PsiCorps_House 3
+6710 killhouse USSR_House 3
+6710 killhouse Guild3_House 3
+6810 killhouse PsiCorps_House 3
+6810 killhouse USSR_House 3
+6810 killhouse Guild3_House 3
+6910 killhouse PsiCorps_House 3
+6910 killhouse USSR_House 3
+6910 killhouse Guild3_House 3
+7010 killhouse PsiCorps_House 3
+7010 killhouse USSR_House 3
+7010 killhouse Guild3_House 3
+7110 killhouse PsiCorps_House 3
+7110 killhouse USSR_House 3
+7110 killhouse Guild3_House 3
+7210 killhouse PsiCorps_House 3
+7210 killhouse USSR_House 3
+7210 killhouse Guild3_House 3
+7310 killhouse PsiCorps_House 3
+7310 killhouse USSR_House 3
+7310 killhouse Guild3_House 3
+7410 killhouse PsiCorps_House 3
+7410 killhouse USSR_House 3
+7410 killhouse Guild3_House 3
+7510 killhouse PsiCorps_House 3
+7510 killhouse USSR_House 3
+7510 killhouse Guild3_House 3
+7610 killhouse PsiCorps_House 3
+7610 killhouse USSR_House 3
+7610 killhouse Guild3_House 3
+7710 killhouse PsiCorps_House 3
+7710 killhouse USSR_House 3
+7710 killhouse Guild3_House 3
+7810 killhouse PsiCorps_House 3
+7810 killhouse USSR_House 3
+7810 killhouse Guild3_House 3
+7910 killhouse PsiCorps_House 3
+7910 killhouse USSR_House 3
+7910 killhouse Guild3_House 3
+8010 killhouse PsiCorps_House 3
+8010 killhouse USSR_House 3
+8010 killhouse Guild3_House 3
+8110 killhouse PsiCorps_House 3
+8110 killhouse USSR_House 3
+8110 killhouse Guild3_House 3
+8210 killhouse PsiCorps_House 3
+8210 killhouse USSR_House 3
+8210 killhouse Guild3_House 3
+8310 killhouse PsiCorps_House 3
+8310 killhouse USSR_House 3
+8310 killhouse Guild3_House 3
+8410 killhouse PsiCorps_House 3
+8410 killhouse USSR_House 3
+8410 killhouse Guild3_House 3
+8510 killhouse PsiCorps_House 3
+8510 killhouse USSR_House 3
+8510 killhouse Guild3_House 3
+8610 killhouse PsiCorps_House 3
+8610 killhouse USSR_House 3
+8610 killhouse Guild3_House 3
+8710 killhouse PsiCorps_House 3
+8710 killhouse USSR_House 3
+8710 killhouse Guild3_House 3
+8810 killhouse PsiCorps_House 3
+8810 killhouse USSR_House 3
+8810 killhouse Guild3_House 3
+8910 killhouse PsiCorps_House 3
+8910 killhouse USSR_House 3
+8910 killhouse Guild3_House 3
+9010 killhouse PsiCorps_House 3
+9010 killhouse USSR_House 3
+9010 killhouse Guild3_House 3
+9110 killhouse PsiCorps_House 3
+9110 killhouse USSR_House 3
+9110 killhouse Guild3_House 3
+9210 killhouse PsiCorps_House 3
+9210 killhouse USSR_House 3
+9210 killhouse Guild3_House 3
+9310 killhouse PsiCorps_House 3
+9310 killhouse USSR_House 3
+9310 killhouse Guild3_House 3
+9410 killhouse PsiCorps_House 3
+9410 killhouse USSR_House 3
+9410 killhouse Guild3_House 3
+9510 killhouse PsiCorps_House 3
+9510 killhouse USSR_House 3
+9510 killhouse Guild3_House 3
+9610 killhouse PsiCorps_House 3
+9610 killhouse USSR_House 3
+9610 killhouse Guild3_House 3
+9710 killhouse PsiCorps_House 3
+9710 killhouse USSR_House 3
+9710 killhouse Guild3_House 3
+9810 killhouse PsiCorps_House 3
+9810 killhouse USSR_House 3
+9810 killhouse Guild3_House 3
+9910 killhouse PsiCorps_House 3
+9910 killhouse USSR_House 3
+9910 killhouse Guild3_House 3
+10010 killhouse PsiCorps_House 3
+10010 killhouse USSR_House 3
+10010 killhouse Guild3_House 3
+10110 killhouse PsiCorps_House 3
+10110 killhouse USSR_House 3
+10110 killhouse Guild3_House 3
+10210 killhouse PsiCorps_House 3
+10210 killhouse USSR_House 3
+10210 killhouse Guild3_House 3
+10310 killhouse PsiCorps_House 3
+10310 killhouse USSR_House 3
+10310 killhouse Guild3_House 3
+10410 killhouse PsiCorps_House 3
+10410 killhouse USSR_House 3
+10410 killhouse Guild3_House 3
+10510 killhouse PsiCorps_House 3
+10510 killhouse USSR_House 3
+10510 killhouse Guild3_House 3
+10610 killhouse PsiCorps_House 3
+10610 killhouse USSR_House 3
+10610 killhouse Guild3_House 3
+10710 killhouse PsiCorps_House 3
+10710 killhouse USSR_House 3
+10710 killhouse Guild3_House 3
+10810 killhouse PsiCorps_House 3
+10810 killhouse USSR_House 3
+10810 killhouse Guild3_House 3
+10910 killhouse PsiCorps_House 3
+10910 killhouse USSR_House 3
+10910 killhouse Guild3_House 3
+11010 killhouse PsiCorps_House 3
+11010 killhouse USSR_House 3
+11010 killhouse Guild3_House 3
+11110 killhouse PsiCorps_House 3
+11110 killhouse USSR_House 3
+11110 killhouse Guild3_House 3
+11210 killhouse PsiCorps_House 3
+11210 killhouse USSR_House 3
+11210 killhouse Guild3_House 3
+11310 killhouse PsiCorps_House 3
+11310 killhouse USSR_House 3
+11310 killhouse Guild3_House 3
+11410 killhouse PsiCorps_House 3
+11410 killhouse USSR_House 3
+11410 killhouse Guild3_House 3
+11510 killhouse PsiCorps_House 3
+11510 killhouse USSR_House 3
+11510 killhouse Guild3_House 3
+11610 killhouse PsiCorps_House 3
+11610 killhouse USSR_House 3
+11610 killhouse Guild3_House 3
+11710 killhouse PsiCorps_House 3
+11710 killhouse USSR_House 3
+11710 killhouse Guild3_House 3
+11810 killhouse PsiCorps_House 3
+11810 killhouse USSR_House 3
+11810 killhouse Guild3_House 3
+11910 killhouse PsiCorps_House 3
+11910 killhouse USSR_House 3
+11910 killhouse Guild3_House 3
+12010 killhouse PsiCorps_House 3
+12010 killhouse USSR_House 3
+12010 killhouse Guild3_House 3
+12110 killhouse PsiCorps_House 3
+12110 killhouse USSR_House 3
+12110 killhouse Guild3_House 3
+12210 killhouse PsiCorps_House 3
+12210 killhouse USSR_House 3
+12210 killhouse Guild3_House 3
+12310 killhouse PsiCorps_House 3
+12310 killhouse USSR_House 3
+12310 killhouse Guild3_House 3
+12410 killhouse PsiCorps_House 3
+12410 killhouse USSR_House 3
+12410 killhouse Guild3_House 3
+12510 killhouse PsiCorps_House 3
+12510 killhouse USSR_House 3
+12510 killhouse Guild3_House 3
+12610 killhouse PsiCorps_House 3
+12610 killhouse USSR_House 3
+12610 killhouse Guild3_House 3
+12710 killhouse PsiCorps_House 3
+12710 killhouse USSR_House 3
+12710 killhouse Guild3_House 3
+12810 killhouse PsiCorps_House 3
+12810 killhouse USSR_House 3
+12810 killhouse Guild3_House 3
+12910 killhouse PsiCorps_House 3
+12910 killhouse USSR_House 3
+12910 killhouse Guild3_House 3
+13010 killhouse PsiCorps_House 3
+13010 killhouse USSR_House 3
+13010 killhouse Guild3_House 3
+13110 killhouse PsiCorps_House 3
+13110 killhouse USSR_House 3
+13110 killhouse Guild3_House 3
+13210 killhouse PsiCorps_House 3
+13210 killhouse USSR_House 3
+13210 killhouse Guild3_House 3
+13310 killhouse PsiCorps_House 3
+13310 killhouse USSR_House 3
+13310 killhouse Guild3_House 3
+13410 killhouse PsiCorps_House 3
+13410 killhouse USSR_House 3
+13410 killhouse Guild3_House 3
+13510 killhouse PsiCorps_House 3
+13510 killhouse USSR_House 3
+13510 killhouse Guild3_House 3
+13610 killhouse PsiCorps_House 3
+13610 killhouse USSR_House 3
+13610 killhouse Guild3_House 3
+13710 killhouse PsiCorps_House 3
+13710 killhouse USSR_House 3
+13710 killhouse Guild3_House 3
+13810 killhouse PsiCorps_House 3
+13810 killhouse USSR_House 3
+13810 killhouse Guild3_House 3
+13910 killhouse PsiCorps_House 3
+13910 killhouse USSR_House 3
+13910 killhouse Guild3_House 3
+14010 killhouse PsiCorps_House 3
+14010 killhouse USSR_House 3
+14010 killhouse Guild3_House 3
+14110 killhouse PsiCorps_House 3
+14110 killhouse USSR_House 3
+14110 killhouse Guild3_House 3
+14210 killhouse PsiCorps_House 3
+14210 killhouse USSR_House 3
+14210 killhouse Guild3_House 3
+14310 killhouse PsiCorps_House 3
+14310 killhouse USSR_House 3
+14310 killhouse Guild3_House 3
+14410 killhouse PsiCorps_House 3
+14410 killhouse USSR_House 3
+14410 killhouse Guild3_House 3
+14510 killhouse PsiCorps_House 3
+14510 killhouse USSR_House 3
+14510 killhouse Guild3_House 3
+14610 killhouse PsiCorps_House 3
+14610 killhouse USSR_House 3
+14610 killhouse Guild3_House 3
+14710 killhouse PsiCorps_House 3
+14710 killhouse USSR_House 3
+14710 killhouse Guild3_House 3
+14810 killhouse PsiCorps_House 3
+14810 killhouse USSR_House 3
+14810 killhouse Guild3_House 3
+14910 killhouse PsiCorps_House 3
+14910 killhouse USSR_House 3
+14910 killhouse Guild3_House 3
+15010 killhouse PsiCorps_House 3
+15010 killhouse USSR_House 3
+15010 killhouse Guild3_House 3
+15110 killhouse PsiCorps_House 3
+15110 killhouse USSR_House 3
+15110 killhouse Guild3_House 3
+15210 killhouse PsiCorps_House 3
+15210 killhouse USSR_House 3
+15210 killhouse Guild3_House 3
+15310 killhouse PsiCorps_House 3
+15310 killhouse USSR_House 3
+15310 killhouse Guild3_House 3
+15410 killhouse PsiCorps_House 3
+15410 killhouse USSR_House 3
+15410 killhouse Guild3_House 3
+15510 killhouse PsiCorps_House 3
+15510 killhouse USSR_House 3
+15510 killhouse Guild3_House 3
+15610 killhouse PsiCorps_House 3
+15610 killhouse USSR_House 3
+15610 killhouse Guild3_House 3
+15710 killhouse PsiCorps_House 3
+15710 killhouse USSR_House 3
+15710 killhouse Guild3_House 3
+15810 killhouse PsiCorps_House 3
+15810 killhouse USSR_House 3
+15810 killhouse Guild3_House 3
+15910 killhouse PsiCorps_House 3
+15910 killhouse USSR_House 3
+15910 killhouse Guild3_House 3
+16010 killhouse PsiCorps_House 3
+16010 killhouse USSR_House 3
+16010 killhouse Guild3_House 3
+16110 killhouse PsiCorps_House 3
+16110 killhouse USSR_House 3
+16110 killhouse Guild3_House 3
+16210 killhouse PsiCorps_House 3
+16210 killhouse USSR_House 3
+16210 killhouse Guild3_House 3
+16310 killhouse PsiCorps_House 3
+16310 killhouse USSR_House 3
+16310 killhouse Guild3_House 3
+16410 killhouse PsiCorps_House 3
+16410 killhouse USSR_House 3
+16410 killhouse Guild3_House 3
+16510 killhouse PsiCorps_House 3
+16510 killhouse USSR_House 3
+16510 killhouse Guild3_House 3
+16610 killhouse PsiCorps_House 3
+16610 killhouse USSR_House 3
+16610 killhouse Guild3_House 3
+16710 killhouse PsiCorps_House 3
+16710 killhouse USSR_House 3
+16710 killhouse Guild3_House 3
+16810 killhouse PsiCorps_House 3
+16810 killhouse USSR_House 3
+16810 killhouse Guild3_House 3
+16910 killhouse PsiCorps_House 3
+16910 killhouse USSR_House 3
+16910 killhouse Guild3_House 3
+17010 killhouse PsiCorps_House 3
+17010 killhouse USSR_House 3
+17010 killhouse Guild3_House 3
+17110 killhouse PsiCorps_House 3
+17110 killhouse USSR_House 3
+17110 killhouse Guild3_House 3
+17210 killhouse PsiCorps_House 3
+17210 killhouse USSR_House 3
+17210 killhouse Guild3_House 3
+17310 killhouse PsiCorps_House 3
+17310 killhouse USSR_House 3
+17310 killhouse Guild3_House 3
+17410 killhouse PsiCorps_House 3
+17410 killhouse USSR_House 3
+17410 killhouse Guild3_House 3
+17510 killhouse PsiCorps_House 3
+17510 killhouse USSR_House 3
+17510 killhouse Guild3_House 3
+17610 killhouse PsiCorps_House 3
+17610 killhouse USSR_House 3
+17610 killhouse Guild3_House 3
+17710 killhouse PsiCorps_House 3
+17710 killhouse USSR_House 3
+17710 killhouse Guild3_House 3
+17810 killhouse PsiCorps_House 3
+17810 killhouse USSR_House 3
+17810 killhouse Guild3_House 3
+17910 killhouse PsiCorps_House 3
+17910 killhouse USSR_House 3
+17910 killhouse Guild3_House 3
+18010 killhouse PsiCorps_House 3
+18010 killhouse USSR_House 3
+18010 killhouse Guild3_House 3
+18110 killhouse PsiCorps_House 3
+18110 killhouse USSR_House 3
+18110 killhouse Guild3_House 3
+18210 killhouse PsiCorps_House 3
+18210 killhouse USSR_House 3
+18210 killhouse Guild3_House 3
+18310 killhouse PsiCorps_House 3
+18310 killhouse USSR_House 3
+18310 killhouse Guild3_House 3
+18410 killhouse PsiCorps_House 3
+18410 killhouse USSR_House 3
+18410 killhouse Guild3_House 3
+18510 killhouse PsiCorps_House 3
+18510 killhouse USSR_House 3
+18510 killhouse Guild3_House 3
+18610 killhouse PsiCorps_House 3
+18610 killhouse USSR_House 3
+18610 killhouse Guild3_House 3
+18710 killhouse PsiCorps_House 3
+18710 killhouse USSR_House 3
+18710 killhouse Guild3_House 3
+18810 killhouse PsiCorps_House 3
+18810 killhouse USSR_House 3
+18810 killhouse Guild3_House 3
+18910 killhouse PsiCorps_House 3
+18910 killhouse USSR_House 3
+18910 killhouse Guild3_House 3
+19010 killhouse PsiCorps_House 3
+19010 killhouse USSR_House 3
+19010 killhouse Guild3_House 3
+19110 killhouse PsiCorps_House 3
+19110 killhouse USSR_House 3
+19110 killhouse Guild3_House 3
+19210 killhouse PsiCorps_House 3
+19210 killhouse USSR_House 3
+19210 killhouse Guild3_House 3
+19310 killhouse PsiCorps_House 3
+19310 killhouse USSR_House 3
+19310 killhouse Guild3_House 3
+19410 killhouse PsiCorps_House 3
+19410 killhouse USSR_House 3
+19410 killhouse Guild3_House 3
+19510 killhouse PsiCorps_House 3
+19510 killhouse USSR_House 3
+19510 killhouse Guild3_House 3
+19610 killhouse PsiCorps_House 3
+19610 killhouse USSR_House 3
+19610 killhouse Guild3_House 3
+19710 killhouse PsiCorps_House 3
+19710 killhouse USSR_House 3
+19710 killhouse Guild3_House 3
+19810 killhouse PsiCorps_House 3
+19810 killhouse USSR_House 3
+19810 killhouse Guild3_House 3
+19910 killhouse PsiCorps_House 3
+19910 killhouse USSR_House 3
+19910 killhouse Guild3_House 3
+20010 killhouse PsiCorps_House 3
+20010 killhouse USSR_House 3
+20010 killhouse Guild3_House 3
+20110 killhouse PsiCorps_House 3
+20110 killhouse USSR_House 3
+20110 killhouse Guild3_House 3
+20210 killhouse PsiCorps_House 3
+20210 killhouse USSR_House 3
+20210 killhouse Guild3_House 3
+20310 killhouse PsiCorps_House 3
+20310 killhouse USSR_House 3
+20310 killhouse Guild3_House 3
+20410 killhouse PsiCorps_House 3
+20410 killhouse USSR_House 3
+20410 killhouse Guild3_House 3
+20510 killhouse PsiCorps_House 3
+20510 killhouse USSR_House 3
+20510 killhouse Guild3_House 3
+20610 killhouse PsiCorps_House 3
+20610 killhouse USSR_House 3
+20610 killhouse Guild3_House 3
+20710 killhouse PsiCorps_House 3
+20710 killhouse USSR_House 3
+20710 killhouse Guild3_House 3
+20810 killhouse PsiCorps_House 3
+20810 killhouse USSR_House 3
+20810 killhouse Guild3_House 3
+20910 killhouse PsiCorps_House 3
+20910 killhouse USSR_House 3
+20910 killhouse Guild3_House 3
+21010 killhouse PsiCorps_House 3
+21010 killhouse USSR_House 3
+21010 killhouse Guild3_House 3
+21110 killhouse PsiCorps_House 3
+21110 killhouse USSR_House 3
+21110 killhouse Guild3_House 3
+21210 killhouse PsiCorps_House 3
+21210 killhouse USSR_House 3
+21210 killhouse Guild3_House 3
+21310 killhouse PsiCorps_House 3
+21310 killhouse USSR_House 3
+21310 killhouse Guild3_House 3
+21410 killhouse PsiCorps_House 3
+21410 killhouse USSR_House 3
+21410 killhouse Guild3_House 3
+21510 killhouse PsiCorps_House 3
+21510 killhouse USSR_House 3
+21510 killhouse Guild3_House 3
+21610 killhouse PsiCorps_House 3
+21610 killhouse USSR_House 3
+21610 killhouse Guild3_House 3
+21710 killhouse PsiCorps_House 3
+21710 killhouse USSR_House 3
+21710 killhouse Guild3_House 3
+21810 killhouse PsiCorps_House 3
+21810 killhouse USSR_House 3
+21810 killhouse Guild3_House 3
+21910 killhouse PsiCorps_House 3
+21910 killhouse USSR_House 3
+21910 killhouse Guild3_House 3
+22010 killhouse PsiCorps_House 3
+22010 killhouse USSR_House 3
+22010 killhouse Guild3_House 3
+22110 killhouse PsiCorps_House 3
+22110 killhouse USSR_House 3
+22110 killhouse Guild3_House 3
+22210 killhouse PsiCorps_House 3
+22210 killhouse USSR_House 3
+22210 killhouse Guild3_House 3
+22310 killhouse PsiCorps_House 3
+22310 killhouse USSR_House 3
+22310 killhouse Guild3_House 3
+22410 killhouse PsiCorps_House 3
+22410 killhouse USSR_House 3
+22410 killhouse Guild3_House 3
+22510 killhouse PsiCorps_House 3
+22510 killhouse USSR_House 3
+22510 killhouse Guild3_House 3
+22610 killhouse PsiCorps_House 3
+22610 killhouse USSR_House 3
+22610 killhouse Guild3_House 3
+22710 killhouse PsiCorps_House 3
+22710 killhouse USSR_House 3
+22710 killhouse Guild3_House 3
+22810 killhouse PsiCorps_House 3
+22810 killhouse USSR_House 3
+22810 killhouse Guild3_House 3
+22910 killhouse PsiCorps_House 3
+22910 killhouse USSR_House 3
+22910 killhouse Guild3_House 3
+23010 killhouse PsiCorps_House 3
+23010 killhouse USSR_House 3
+23010 killhouse Guild3_House 3
+23110 killhouse PsiCorps_House 3
+23110 killhouse USSR_House 3
+23110 killhouse Guild3_House 3
+23210 killhouse PsiCorps_House 3
+23210 killhouse USSR_House 3
+23210 killhouse Guild3_House 3
+23310 killhouse PsiCorps_House 3
+23310 killhouse USSR_House 3
+23310 killhouse Guild3_House 3
+23410 killhouse PsiCorps_House 3
+23410 killhouse USSR_House 3
+23410 killhouse Guild3_House 3
+23510 killhouse PsiCorps_House 3
+23510 killhouse USSR_House 3
+23510 killhouse Guild3_House 3
+23610 killhouse PsiCorps_House 3
+23610 killhouse USSR_House 3
+23610 killhouse Guild3_House 3
+23710 killhouse PsiCorps_House 3
+23710 killhouse USSR_House 3
+23710 killhouse Guild3_House 3
+23810 killhouse PsiCorps_House 3
+23810 killhouse USSR_House 3
+23810 killhouse Guild3_House 3
+23910 killhouse PsiCorps_House 3
+23910 killhouse USSR_House 3
+23910 killhouse Guild3_House 3
+24010 killhouse PsiCorps_House 3
+24010 killhouse USSR_House 3
+24010 killhouse Guild3_House 3
+24110 killhouse PsiCorps_House 3
+24110 killhouse USSR_House 3
+24110 killhouse Guild3_House 3
+24210 killhouse PsiCorps_House 3
+24210 killhouse USSR_House 3
+24210 killhouse Guild3_House 3
+24310 killhouse PsiCorps_House 3
+24310 killhouse USSR_House 3
+24310 killhouse Guild3_House 3
+24410 killhouse PsiCorps_House 3
+24410 killhouse USSR_House 3
+24410 killhouse Guild3_House 3
+24510 killhouse PsiCorps_House 3
+24510 killhouse USSR_House 3
+24510 killhouse Guild3_House 3
+24610 killhouse PsiCorps_House 3
+24610 killhouse USSR_House 3
+24610 killhouse Guild3_House 3
+24710 killhouse PsiCorps_House 3
+24710 killhouse USSR_House 3
+24710 killhouse Guild3_House 3
+24810 killhouse PsiCorps_House 3
+24810 killhouse USSR_House 3
+24810 killhouse Guild3_House 3
+24910 killhouse PsiCorps_House 3
+24910 killhouse USSR_House 3
+24910 killhouse Guild3_House 3
+25010 killhouse PsiCorps_House 3
+25010 killhouse USSR_House 3
+25010 killhouse Guild3_House 3
+25110 killhouse PsiCorps_House 3
+25110 killhouse USSR_House 3
+25110 killhouse Guild3_House 3
+25210 killhouse PsiCorps_House 3
+25210 killhouse USSR_House 3
+25210 killhouse Guild3_House 3
+25310 killhouse PsiCorps_House 3
+25310 killhouse USSR_House 3
+25310 killhouse Guild3_House 3
+25410 killhouse PsiCorps_House 3
+25410 killhouse USSR_House 3
+25410 killhouse Guild3_House 3
+25510 killhouse PsiCorps_House 3
+25510 killhouse USSR_House 3
+25510 killhouse Guild3_House 3
+25610 killhouse PsiCorps_House 3
+25610 killhouse USSR_House 3
+25610 killhouse Guild3_House 3
+25710 killhouse PsiCorps_House 3
+25710 killhouse USSR_House 3
+25710 killhouse Guild3_House 3
+25810 killhouse PsiCorps_House 3
+25810 killhouse USSR_House 3
+25810 killhouse Guild3_House 3
+25910 killhouse PsiCorps_House 3
+25910 killhouse USSR_House 3
+25910 killhouse Guild3_House 3
+26010 killhouse PsiCorps_House 3
+26010 killhouse USSR_House 3
+26010 killhouse Guild3_House 3
+26110 killhouse PsiCorps_House 3
+26110 killhouse USSR_House 3
+26110 killhouse Guild3_House 3
+26210 killhouse PsiCorps_House 3
+26210 killhouse USSR_House 3
+26210 killhouse Guild3_House 3
+26310 killhouse PsiCorps_House 3
+26310 killhouse USSR_House 3
+26310 killhouse Guild3_House 3
+26410 killhouse PsiCorps_House 3
+26410 killhouse USSR_House 3
+26410 killhouse Guild3_House 3
+26510 killhouse PsiCorps_House 3
+26510 killhouse USSR_House 3
+26510 killhouse Guild3_House 3
+26610 killhouse PsiCorps_House 3
+26610 killhouse USSR_House 3
+26610 killhouse Guild3_House 3
+26710 killhouse PsiCorps_House 3
+26710 killhouse USSR_House 3
+26710 killhouse Guild3_House 3
+26810 killhouse PsiCorps_House 3
+26810 killhouse USSR_House 3
+26810 killhouse Guild3_House 3
+26910 killhouse PsiCorps_House 3
+26910 killhouse USSR_House 3
+26910 killhouse Guild3_House 3
+27010 killhouse PsiCorps_House 3
+27010 killhouse USSR_House 3
+27010 killhouse Guild3_House 3
+27110 killhouse PsiCorps_House 3
+27110 killhouse USSR_House 3
+27110 killhouse Guild3_House 3
+27210 killhouse PsiCorps_House 3
+27210 killhouse USSR_House 3
+27210 killhouse Guild3_House 3
+27310 killhouse PsiCorps_House 3
+27310 killhouse USSR_House 3
+27310 killhouse Guild3_House 3
+27410 killhouse PsiCorps_House 3
+27410 killhouse USSR_House 3
+27410 killhouse Guild3_House 3
+27510 killhouse PsiCorps_House 3
+27510 killhouse USSR_House 3
+27510 killhouse Guild3_House 3
+27610 killhouse PsiCorps_House 3
+27610 killhouse USSR_House 3
+27610 killhouse Guild3_House 3
+27710 killhouse PsiCorps_House 3
+27710 killhouse USSR_House 3
+27710 killhouse Guild3_House 3
+27810 killhouse PsiCorps_House 3
+27810 killhouse USSR_House 3
+27810 killhouse Guild3_House 3
+27910 killhouse PsiCorps_House 3
+27910 killhouse USSR_House 3
+27910 killhouse Guild3_House 3
+28010 killhouse PsiCorps_House 3
+28010 killhouse USSR_House 3
+28010 killhouse Guild3_House 3
+28110 killhouse PsiCorps_House 3
+28110 killhouse USSR_House 3
+28110 killhouse Guild3_House 3
+28210 killhouse PsiCorps_House 3
+28210 killhouse USSR_House 3
+28210 killhouse Guild3_House 3
+28310 killhouse PsiCorps_House 3
+28310 killhouse USSR_House 3
+28310 killhouse Guild3_House 3
+28410 killhouse PsiCorps_House 3
+28410 killhouse USSR_House 3
+28410 killhouse Guild3_House 3
+28510 killhouse PsiCorps_House 3
+28510 killhouse USSR_House 3
+28510 killhouse Guild3_House 3
+28610 killhouse PsiCorps_House 3
+28610 killhouse USSR_House 3
+28610 killhouse Guild3_House 3
+28710 killhouse PsiCorps_House 3
+28710 killhouse USSR_House 3
+28710 killhouse Guild3_House 3
+28810 killhouse PsiCorps_House 3
+28810 killhouse USSR_House 3
+28810 killhouse Guild3_House 3
+28910 killhouse PsiCorps_House 3
+28910 killhouse USSR_House 3
+28910 killhouse Guild3_House 3
+29010 killhouse PsiCorps_House 3
+29010 killhouse USSR_House 3
+29010 killhouse Guild3_House 3
+29110 killhouse PsiCorps_House 3
+29110 killhouse USSR_House 3
+29110 killhouse Guild3_House 3
+29210 killhouse PsiCorps_House 3
+29210 killhouse USSR_House 3
+29210 killhouse Guild3_House 3
+29310 killhouse PsiCorps_House 3
+29310 killhouse USSR_House 3
+29310 killhouse Guild3_House 3
+29410 killhouse PsiCorps_House 3
+29410 killhouse USSR_House 3
+29410 killhouse Guild3_House 3
+29510 killhouse PsiCorps_House 3
+29510 killhouse USSR_House 3
+29510 killhouse Guild3_House 3
+29610 killhouse PsiCorps_House 3
+29610 killhouse USSR_House 3
+29610 killhouse Guild3_House 3
+29710 killhouse PsiCorps_House 3
+29710 killhouse USSR_House 3
+29710 killhouse Guild3_House 3
+29810 killhouse PsiCorps_House 3
+29810 killhouse USSR_House 3
+29810 killhouse Guild3_House 3
+29910 killhouse PsiCorps_House 3
+29910 killhouse USSR_House 3
+29910 killhouse Guild3_House 3
+30010 killhouse PsiCorps_House 3
+30010 killhouse USSR_House 3
+30010 killhouse Guild3_House 3
+30110 killhouse PsiCorps_House 3
+30110 killhouse USSR_House 3
+30110 killhouse Guild3_House 3
+30210 killhouse PsiCorps_House 3
+30210 killhouse USSR_House 3
+30210 killhouse Guild3_House 3
+30310 killhouse PsiCorps_House 3
+30310 killhouse USSR_House 3
+30310 killhouse Guild3_House 3
+30410 killhouse PsiCorps_House 3
+30410 killhouse USSR_House 3
+30410 killhouse Guild3_House 3
+30510 killhouse PsiCorps_House 3
+30510 killhouse USSR_House 3
+30510 killhouse Guild3_House 3
+30610 killhouse PsiCorps_House 3
+30610 killhouse USSR_House 3
+30610 killhouse Guild3_House 3
+30710 killhouse PsiCorps_House 3
+30710 killhouse USSR_House 3
+30710 killhouse Guild3_House 3
+30811 waittrigger 01000160 6000
+30812 killhouse PsiCorps_House 3
+30812 killhouse USSR_House 3
+30812 killhouse Guild3_House 3
+30912 killhouse PsiCorps_House 3
+30912 killhouse USSR_House 3
+30912 killhouse Guild3_House 3
+31012 killhouse PsiCorps_House 3
+31012 killhouse USSR_House 3
+31012 killhouse Guild3_House 3
+31112 killhouse PsiCorps_House 3
+31112 killhouse USSR_House 3
+31112 killhouse Guild3_House 3
+31212 killhouse PsiCorps_House 3
+31212 killhouse USSR_House 3
+31212 killhouse Guild3_House 3
+31312 killhouse PsiCorps_House 3
+31312 killhouse USSR_House 3
+31312 killhouse Guild3_House 3
+31412 killhouse PsiCorps_House 3
+31412 killhouse USSR_House 3
+31412 killhouse Guild3_House 3
+31512 killhouse PsiCorps_House 3
+31512 killhouse USSR_House 3
+31512 killhouse Guild3_House 3
+31612 killhouse PsiCorps_House 3
+31612 killhouse USSR_House 3
+31612 killhouse Guild3_House 3
+31712 killhouse PsiCorps_House 3
+31712 killhouse USSR_House 3
+31712 killhouse Guild3_House 3
+31812 killhouse PsiCorps_House 3
+31812 killhouse USSR_House 3
+31812 killhouse Guild3_House 3
+31912 killhouse PsiCorps_House 3
+31912 killhouse USSR_House 3
+31912 killhouse Guild3_House 3
+32012 killhouse PsiCorps_House 3
+32012 killhouse USSR_House 3
+32012 killhouse Guild3_House 3
+32112 killhouse PsiCorps_House 3
+32112 killhouse USSR_House 3
+32112 killhouse Guild3_House 3
+32212 killhouse PsiCorps_House 3
+32212 killhouse USSR_House 3
+32212 killhouse Guild3_House 3
+32312 killhouse PsiCorps_House 3
+32312 killhouse USSR_House 3
+32312 killhouse Guild3_House 3
+32412 killhouse PsiCorps_House 3
+32412 killhouse USSR_House 3
+32412 killhouse Guild3_House 3
+32512 killhouse PsiCorps_House 3
+32512 killhouse USSR_House 3
+32512 killhouse Guild3_House 3
+32612 killhouse PsiCorps_House 3
+32612 killhouse USSR_House 3
+32612 killhouse Guild3_House 3
+32712 killhouse PsiCorps_House 3
+32712 killhouse USSR_House 3
+32712 killhouse Guild3_House 3
+32813 waittrigger 01000164 100
+32814 killhouse PsiCorps_House 3
+32814 killhouse USSR_House 3
+32814 killhouse Guild3_House 3
+32814 strikeobj YAYARD 181 121 1 all
+32844 waitgone YAYARD 181 121 1 700
+32845 killhouse PsiCorps_House 3
+32845 killhouse USSR_House 3
+32845 killhouse Guild3_House 3
+32845 strikeobj NAYARD 145 180 1 all
+32875 waitgone NAYARD 145 180 1 700
+32876 killhouse PsiCorps_House 3
+32876 killhouse USSR_House 3
+32876 killhouse Guild3_House 3
+32876 strikeobj YAYARD 109 205 1 all
+32906 waitgone YAYARD 109 205 1 700
+32907 killhouse PsiCorps_House 3
+32907 killhouse USSR_House 3
+32907 killhouse Guild3_House 3
+32907 strikeobj YAYARD 112 135 1 all
+32937 waitgone YAYARD 112 135 1 700
+32938 killhouse PsiCorps_House 3
+32938 killhouse USSR_House 3
+32938 killhouse Guild3_House 3
+32938 strikeobj NAYARD 110 89 1 all
+32968 waitgone NAYARD 110 89 1 700
+32969 killhouse PsiCorps_House 3
+32969 killhouse USSR_House 3
+32969 killhouse Guild3_House 3
+32969 strikeobj NAYARD 56 136 1 all
+32999 waitgone NAYARD 56 136 1 700
+33000 killhouse PsiCorps_House 3
+33000 killhouse USSR_House 3
+33000 killhouse Guild3_House 3
+33000 strikeobj * 200 110 300 all
+33001 waitgone * 200 110 300 400
+33002 killhouse PsiCorps_House 3
+33002 killhouse USSR_House 3
+33002 killhouse Guild3_House 3
+33002 strikeobj * 200 110 300 all
+33003 waitgone * 200 110 300 400
+33004 killhouse PsiCorps_House 3
+33004 killhouse USSR_House 3
+33004 killhouse Guild3_House 3
+33004 strikeobj * 200 110 300 all
+33005 waitgone * 200 110 300 400
+33006 strikeobj GACNST 200 110 300 all
+33006 strikeobj NACNST 200 110 300 all
+33006 strikeobj YACNST 200 110 300 all
+33006 strikeobj GAWEAP 200 110 300 all
+33006 strikeobj NAWEAP 200 110 300 all
+33006 strikeobj YAWEAP 200 110 300 all
+33006 strikeobj GAAIRC 200 110 300 all
+33006 strikeobj GAYARD 200 110 300 all
+33006 strikeobj NAYARD 200 110 300 all
+33006 strikeobj YAYARD 200 110 300 all
+33006 strikeobj GAPILE 200 110 300 all
+33006 strikeobj NAHAND 200 110 300 all
+33006 strikeobj YABRCK 200 110 300 all
+33006 killhouse PsiCorps_House 3
+33006 killhouse USSR_House 3
+33006 killhouse Guild3_House 3
+33206 killhouse PsiCorps_House 3
+33206 killhouse USSR_House 3
+33206 killhouse Guild3_House 3
+33406 killhouse PsiCorps_House 3
+33406 killhouse USSR_House 3
+33406 killhouse Guild3_House 3
+33606 killhouse PsiCorps_House 3
+33606 killhouse USSR_House 3
+33606 killhouse Guild3_House 3
+33606 strikeobj * 200 110 300 all
+33607 waitgone * 200 110 300 400
+33608 killhouse PsiCorps_House 3
+33608 killhouse USSR_House 3
+33608 killhouse Guild3_House 3
+33608 strikeobj * 200 110 300 all
+33609 waitgone * 200 110 300 400
+33610 killhouse PsiCorps_House 3
+33610 killhouse USSR_House 3
+33610 killhouse Guild3_House 3
+33610 strikeobj * 200 110 300 all
+33611 waitgone * 200 110 300 400
+33612 killhouse PsiCorps_House 3
+33612 killhouse USSR_House 3
+33612 killhouse Guild3_House 3
+33612 strikeobj * 200 110 300 all
+33613 waitgone * 200 110 300 400
+33614 strikeobj GACNST 200 110 300 all
+33614 strikeobj NACNST 200 110 300 all
+33614 strikeobj YACNST 200 110 300 all
+33614 strikeobj GAWEAP 200 110 300 all
+33614 strikeobj NAWEAP 200 110 300 all
+33614 strikeobj YAWEAP 200 110 300 all
+33614 strikeobj GAAIRC 200 110 300 all
+33614 strikeobj GAYARD 200 110 300 all
+33614 strikeobj NAYARD 200 110 300 all
+33614 strikeobj YAYARD 200 110 300 all
+33614 strikeobj GAPILE 200 110 300 all
+33614 strikeobj NAHAND 200 110 300 all
+33614 strikeobj YABRCK 200 110 300 all
+33614 killhouse PsiCorps_House 3
+33614 killhouse USSR_House 3
+33614 killhouse Guild3_House 3
+33814 killhouse PsiCorps_House 3
+33814 killhouse USSR_House 3
+33814 killhouse Guild3_House 3
+34014 killhouse PsiCorps_House 3
+34014 killhouse USSR_House 3
+34014 killhouse Guild3_House 3
+34214 killhouse PsiCorps_House 3
+34214 killhouse USSR_House 3
+34214 killhouse Guild3_House 3
+34214 strikeobj * 200 110 300 all
+34215 waitgone * 200 110 300 400
+34216 killhouse PsiCorps_House 3
+34216 killhouse USSR_House 3
+34216 killhouse Guild3_House 3
+34216 strikeobj * 200 110 300 all
+34217 waitgone * 200 110 300 400
+34218 killhouse PsiCorps_House 3
+34218 killhouse USSR_House 3
+34218 killhouse Guild3_House 3
+34218 strikeobj * 200 110 300 all
+34219 waitgone * 200 110 300 400
+34220 killhouse PsiCorps_House 3
+34220 killhouse USSR_House 3
+34220 killhouse Guild3_House 3
+34220 strikeobj * 200 110 300 all
+34221 waitgone * 200 110 300 400
+34222 strikeobj GACNST 200 110 300 all
+34222 strikeobj NACNST 200 110 300 all
+34222 strikeobj YACNST 200 110 300 all
+34222 strikeobj GAWEAP 200 110 300 all
+34222 strikeobj NAWEAP 200 110 300 all
+34222 strikeobj YAWEAP 200 110 300 all
+34222 strikeobj GAAIRC 200 110 300 all
+34222 strikeobj GAYARD 200 110 300 all
+34222 strikeobj NAYARD 200 110 300 all
+34222 strikeobj YAYARD 200 110 300 all
+34222 strikeobj GAPILE 200 110 300 all
+34222 strikeobj NAHAND 200 110 300 all
+34222 strikeobj YABRCK 200 110 300 all
+34222 killhouse PsiCorps_House 3
+34222 killhouse USSR_House 3
+34222 killhouse Guild3_House 3
+34422 killhouse PsiCorps_House 3
+34422 killhouse USSR_House 3
+34422 killhouse Guild3_House 3
+34622 killhouse PsiCorps_House 3
+34622 killhouse USSR_House 3
+34622 killhouse Guild3_House 3
+34822 killhouse PsiCorps_House 3
+34822 killhouse USSR_House 3
+34822 killhouse Guild3_House 3
+34822 strikeobj * 200 110 300 all
+34823 waitgone * 200 110 300 400
+34824 killhouse PsiCorps_House 3
+34824 killhouse USSR_House 3
+34824 killhouse Guild3_House 3
+34824 strikeobj * 200 110 300 all
+34825 waitgone * 200 110 300 400
+34826 killhouse PsiCorps_House 3
+34826 killhouse USSR_House 3
+34826 killhouse Guild3_House 3
+34826 strikeobj * 200 110 300 all
+34827 waitgone * 200 110 300 400
+34828 killhouse PsiCorps_House 3
+34828 killhouse USSR_House 3
+34828 killhouse Guild3_House 3
+34828 strikeobj * 200 110 300 all
+34829 waitgone * 200 110 300 400
+34830 strikeobj GACNST 200 110 300 all
+34830 strikeobj NACNST 200 110 300 all
+34830 strikeobj YACNST 200 110 300 all
+34830 strikeobj GAWEAP 200 110 300 all
+34830 strikeobj NAWEAP 200 110 300 all
+34830 strikeobj YAWEAP 200 110 300 all
+34830 strikeobj GAAIRC 200 110 300 all
+34830 strikeobj GAYARD 200 110 300 all
+34830 strikeobj NAYARD 200 110 300 all
+34830 strikeobj YAYARD 200 110 300 all
+34830 strikeobj GAPILE 200 110 300 all
+34830 strikeobj NAHAND 200 110 300 all
+34830 strikeobj YABRCK 200 110 300 all
+34830 killhouse PsiCorps_House 3
+34830 killhouse USSR_House 3
+34830 killhouse Guild3_House 3
+35030 killhouse PsiCorps_House 3
+35030 killhouse USSR_House 3
+35030 killhouse Guild3_House 3
+35230 killhouse PsiCorps_House 3
+35230 killhouse USSR_House 3
+35230 killhouse Guild3_House 3
+35430 killhouse PsiCorps_House 3
+35430 killhouse USSR_House 3
+35430 killhouse Guild3_House 3
+35430 strikeobj * 200 110 300 all
+35431 waitgone * 200 110 300 400
+35432 killhouse PsiCorps_House 3
+35432 killhouse USSR_House 3
+35432 killhouse Guild3_House 3
+35432 strikeobj * 200 110 300 all
+35433 waitgone * 200 110 300 400
+35434 killhouse PsiCorps_House 3
+35434 killhouse USSR_House 3
+35434 killhouse Guild3_House 3
+35434 strikeobj * 200 110 300 all
+35435 waitgone * 200 110 300 400
+35436 killhouse PsiCorps_House 3
+35436 killhouse USSR_House 3
+35436 killhouse Guild3_House 3
+35436 strikeobj * 200 110 300 all
+35437 waitgone * 200 110 300 400
+35438 strikeobj GACNST 200 110 300 all
+35438 strikeobj NACNST 200 110 300 all
+35438 strikeobj YACNST 200 110 300 all
+35438 strikeobj GAWEAP 200 110 300 all
+35438 strikeobj NAWEAP 200 110 300 all
+35438 strikeobj YAWEAP 200 110 300 all
+35438 strikeobj GAAIRC 200 110 300 all
+35438 strikeobj GAYARD 200 110 300 all
+35438 strikeobj NAYARD 200 110 300 all
+35438 strikeobj YAYARD 200 110 300 all
+35438 strikeobj GAPILE 200 110 300 all
+35438 strikeobj NAHAND 200 110 300 all
+35438 strikeobj YABRCK 200 110 300 all
+35438 killhouse PsiCorps_House 3
+35438 killhouse USSR_House 3
+35438 killhouse Guild3_House 3
+35638 killhouse PsiCorps_House 3
+35638 killhouse USSR_House 3
+35638 killhouse Guild3_House 3
+35838 killhouse PsiCorps_House 3
+35838 killhouse USSR_House 3
+35838 killhouse Guild3_House 3
+36038 killhouse PsiCorps_House 3
+36038 killhouse USSR_House 3
+36038 killhouse Guild3_House 3
+36038 strikeobj * 200 110 300 all
+36039 waitgone * 200 110 300 400
+36040 killhouse PsiCorps_House 3
+36040 killhouse USSR_House 3
+36040 killhouse Guild3_House 3
+36040 strikeobj * 200 110 300 all
+36041 waitgone * 200 110 300 400
+36042 killhouse PsiCorps_House 3
+36042 killhouse USSR_House 3
+36042 killhouse Guild3_House 3
+36042 strikeobj * 200 110 300 all
+36043 waitgone * 200 110 300 400
+36044 killhouse PsiCorps_House 3
+36044 killhouse USSR_House 3
+36044 killhouse Guild3_House 3
+36044 strikeobj * 200 110 300 all
+36045 waitgone * 200 110 300 400
+36046 strikeobj GACNST 200 110 300 all
+36046 strikeobj NACNST 200 110 300 all
+36046 strikeobj YACNST 200 110 300 all
+36046 strikeobj GAWEAP 200 110 300 all
+36046 strikeobj NAWEAP 200 110 300 all
+36046 strikeobj YAWEAP 200 110 300 all
+36046 strikeobj GAAIRC 200 110 300 all
+36046 strikeobj GAYARD 200 110 300 all
+36046 strikeobj NAYARD 200 110 300 all
+36046 strikeobj YAYARD 200 110 300 all
+36046 strikeobj GAPILE 200 110 300 all
+36046 strikeobj NAHAND 200 110 300 all
+36046 strikeobj YABRCK 200 110 300 all
+36046 killhouse PsiCorps_House 3
+36046 killhouse USSR_House 3
+36046 killhouse Guild3_House 3
+36246 killhouse PsiCorps_House 3
+36246 killhouse USSR_House 3
+36246 killhouse Guild3_House 3
+36446 killhouse PsiCorps_House 3
+36446 killhouse USSR_House 3
+36446 killhouse Guild3_House 3
+36646 killhouse PsiCorps_House 3
+36646 killhouse USSR_House 3
+36646 killhouse Guild3_House 3
+36646 strikeobj * 200 110 300 all
+36647 waitgone * 200 110 300 400
+36648 killhouse PsiCorps_House 3
+36648 killhouse USSR_House 3
+36648 killhouse Guild3_House 3
+36648 strikeobj * 200 110 300 all
+36649 waitgone * 200 110 300 400
+36650 killhouse PsiCorps_House 3
+36650 killhouse USSR_House 3
+36650 killhouse Guild3_House 3
+36650 strikeobj * 200 110 300 all
+36651 waitgone * 200 110 300 400
+36652 killhouse PsiCorps_House 3
+36652 killhouse USSR_House 3
+36652 killhouse Guild3_House 3
+36652 strikeobj * 200 110 300 all
+36653 waitgone * 200 110 300 400
+36654 strikeobj GACNST 200 110 300 all
+36654 strikeobj NACNST 200 110 300 all
+36654 strikeobj YACNST 200 110 300 all
+36654 strikeobj GAWEAP 200 110 300 all
+36654 strikeobj NAWEAP 200 110 300 all
+36654 strikeobj YAWEAP 200 110 300 all
+36654 strikeobj GAAIRC 200 110 300 all
+36654 strikeobj GAYARD 200 110 300 all
+36654 strikeobj NAYARD 200 110 300 all
+36654 strikeobj YAYARD 200 110 300 all
+36654 strikeobj GAPILE 200 110 300 all
+36654 strikeobj NAHAND 200 110 300 all
+36654 strikeobj YABRCK 200 110 300 all
+36654 killhouse PsiCorps_House 3
+36654 killhouse USSR_House 3
+36654 killhouse Guild3_House 3
+36854 killhouse PsiCorps_House 3
+36854 killhouse USSR_House 3
+36854 killhouse Guild3_House 3
+37054 killhouse PsiCorps_House 3
+37054 killhouse USSR_House 3
+37054 killhouse Guild3_House 3
+37254 killhouse PsiCorps_House 3
+37254 killhouse USSR_House 3
+37254 killhouse Guild3_House 3
+37254 strikeobj * 200 110 300 all
+37255 waitgone * 200 110 300 400
+37256 killhouse PsiCorps_House 3
+37256 killhouse USSR_House 3
+37256 killhouse Guild3_House 3
+37256 strikeobj * 200 110 300 all
+37257 waitgone * 200 110 300 400
+37258 killhouse PsiCorps_House 3
+37258 killhouse USSR_House 3
+37258 killhouse Guild3_House 3
+37258 strikeobj * 200 110 300 all
+37259 waitgone * 200 110 300 400
+37260 killhouse PsiCorps_House 3
+37260 killhouse USSR_House 3
+37260 killhouse Guild3_House 3
+37260 strikeobj * 200 110 300 all
+37261 waitgone * 200 110 300 400
+37262 strikeobj GACNST 200 110 300 all
+37262 strikeobj NACNST 200 110 300 all
+37262 strikeobj YACNST 200 110 300 all
+37262 strikeobj GAWEAP 200 110 300 all
+37262 strikeobj NAWEAP 200 110 300 all
+37262 strikeobj YAWEAP 200 110 300 all
+37262 strikeobj GAAIRC 200 110 300 all
+37262 strikeobj GAYARD 200 110 300 all
+37262 strikeobj NAYARD 200 110 300 all
+37262 strikeobj YAYARD 200 110 300 all
+37262 strikeobj GAPILE 200 110 300 all
+37262 strikeobj NAHAND 200 110 300 all
+37262 strikeobj YABRCK 200 110 300 all
+37262 killhouse PsiCorps_House 3
+37262 killhouse USSR_House 3
+37262 killhouse Guild3_House 3
+37462 killhouse PsiCorps_House 3
+37462 killhouse USSR_House 3
+37462 killhouse Guild3_House 3
+37662 killhouse PsiCorps_House 3
+37662 killhouse USSR_House 3
+37662 killhouse Guild3_House 3
+37862 killhouse PsiCorps_House 3
+37862 killhouse USSR_House 3
+37862 killhouse Guild3_House 3
+37862 strikeobj * 200 110 300 all
+37863 waitgone * 200 110 300 400
+37864 killhouse PsiCorps_House 3
+37864 killhouse USSR_House 3
+37864 killhouse Guild3_House 3
+37864 strikeobj * 200 110 300 all
+37865 waitgone * 200 110 300 400
+37866 killhouse PsiCorps_House 3
+37866 killhouse USSR_House 3
+37866 killhouse Guild3_House 3
+37866 strikeobj * 200 110 300 all
+37867 waitgone * 200 110 300 400
+37868 killhouse PsiCorps_House 3
+37868 killhouse USSR_House 3
+37868 killhouse Guild3_House 3
+37868 strikeobj * 200 110 300 all
+37869 waitgone * 200 110 300 400
+37870 strikeobj GACNST 200 110 300 all
+37870 strikeobj NACNST 200 110 300 all
+37870 strikeobj YACNST 200 110 300 all
+37870 strikeobj GAWEAP 200 110 300 all
+37870 strikeobj NAWEAP 200 110 300 all
+37870 strikeobj YAWEAP 200 110 300 all
+37870 strikeobj GAAIRC 200 110 300 all
+37870 strikeobj GAYARD 200 110 300 all
+37870 strikeobj NAYARD 200 110 300 all
+37870 strikeobj YAYARD 200 110 300 all
+37870 strikeobj GAPILE 200 110 300 all
+37870 strikeobj NAHAND 200 110 300 all
+37870 strikeobj YABRCK 200 110 300 all
+37870 killhouse PsiCorps_House 3
+37870 killhouse USSR_House 3
+37870 killhouse Guild3_House 3
+38070 killhouse PsiCorps_House 3
+38070 killhouse USSR_House 3
+38070 killhouse Guild3_House 3
+38270 killhouse PsiCorps_House 3
+38270 killhouse USSR_House 3
+38270 killhouse Guild3_House 3
+38470 killhouse PsiCorps_House 3
+38470 killhouse USSR_House 3
+38470 killhouse Guild3_House 3
+38470 strikeobj * 200 110 300 all
+38471 waitgone * 200 110 300 400
+38472 killhouse PsiCorps_House 3
+38472 killhouse USSR_House 3
+38472 killhouse Guild3_House 3
+38472 strikeobj * 200 110 300 all
+38473 waitgone * 200 110 300 400
+38474 killhouse PsiCorps_House 3
+38474 killhouse USSR_House 3
+38474 killhouse Guild3_House 3
+38474 strikeobj * 200 110 300 all
+38475 waitgone * 200 110 300 400
+38476 killhouse PsiCorps_House 3
+38476 killhouse USSR_House 3
+38476 killhouse Guild3_House 3
+38476 strikeobj * 200 110 300 all
+38477 waitgone * 200 110 300 400
+38478 strikeobj GACNST 200 110 300 all
+38478 strikeobj NACNST 200 110 300 all
+38478 strikeobj YACNST 200 110 300 all
+38478 strikeobj GAWEAP 200 110 300 all
+38478 strikeobj NAWEAP 200 110 300 all
+38478 strikeobj YAWEAP 200 110 300 all
+38478 strikeobj GAAIRC 200 110 300 all
+38478 strikeobj GAYARD 200 110 300 all
+38478 strikeobj NAYARD 200 110 300 all
+38478 strikeobj YAYARD 200 110 300 all
+38478 strikeobj GAPILE 200 110 300 all
+38478 strikeobj NAHAND 200 110 300 all
+38478 strikeobj YABRCK 200 110 300 all
+38478 killhouse PsiCorps_House 3
+38478 killhouse USSR_House 3
+38478 killhouse Guild3_House 3
+38678 killhouse PsiCorps_House 3
+38678 killhouse USSR_House 3
+38678 killhouse Guild3_House 3
+38878 killhouse PsiCorps_House 3
+38878 killhouse USSR_House 3
+38878 killhouse Guild3_House 3
+39078 killhouse PsiCorps_House 3
+39078 killhouse USSR_House 3
+39078 killhouse Guild3_House 3
+39078 strikeobj * 200 110 300 all
+39079 waitgone * 200 110 300 400
+39080 killhouse PsiCorps_House 3
+39080 killhouse USSR_House 3
+39080 killhouse Guild3_House 3
+39080 strikeobj * 200 110 300 all
+39081 waitgone * 200 110 300 400
+39082 killhouse PsiCorps_House 3
+39082 killhouse USSR_House 3
+39082 killhouse Guild3_House 3
+39082 strikeobj * 200 110 300 all
+39083 waitgone * 200 110 300 400
+39084 killhouse PsiCorps_House 3
+39084 killhouse USSR_House 3
+39084 killhouse Guild3_House 3
+39084 strikeobj * 200 110 300 all
+39085 waitgone * 200 110 300 400
+39086 strikeobj GACNST 200 110 300 all
+39086 strikeobj NACNST 200 110 300 all
+39086 strikeobj YACNST 200 110 300 all
+39086 strikeobj GAWEAP 200 110 300 all
+39086 strikeobj NAWEAP 200 110 300 all
+39086 strikeobj YAWEAP 200 110 300 all
+39086 strikeobj GAAIRC 200 110 300 all
+39086 strikeobj GAYARD 200 110 300 all
+39086 strikeobj NAYARD 200 110 300 all
+39086 strikeobj YAYARD 200 110 300 all
+39086 strikeobj GAPILE 200 110 300 all
+39086 strikeobj NAHAND 200 110 300 all
+39086 strikeobj YABRCK 200 110 300 all
+39086 killhouse PsiCorps_House 3
+39086 killhouse USSR_House 3
+39086 killhouse Guild3_House 3
+39286 killhouse PsiCorps_House 3
+39286 killhouse USSR_House 3
+39286 killhouse Guild3_House 3
+39486 killhouse PsiCorps_House 3
+39486 killhouse USSR_House 3
+39486 killhouse Guild3_House 3
+39686 killhouse PsiCorps_House 3
+39686 killhouse USSR_House 3
+39686 killhouse Guild3_House 3
+39686 strikeobj * 200 110 300 all
+39687 waitgone * 200 110 300 400
+39688 killhouse PsiCorps_House 3
+39688 killhouse USSR_House 3
+39688 killhouse Guild3_House 3
+39688 strikeobj * 200 110 300 all
+39689 waitgone * 200 110 300 400
+39690 killhouse PsiCorps_House 3
+39690 killhouse USSR_House 3
+39690 killhouse Guild3_House 3
+39690 strikeobj * 200 110 300 all
+39691 waitgone * 200 110 300 400
+39692 killhouse PsiCorps_House 3
+39692 killhouse USSR_House 3
+39692 killhouse Guild3_House 3
+39692 strikeobj * 200 110 300 all
+39693 waitgone * 200 110 300 400
+39694 strikeobj GACNST 200 110 300 all
+39694 strikeobj NACNST 200 110 300 all
+39694 strikeobj YACNST 200 110 300 all
+39694 strikeobj GAWEAP 200 110 300 all
+39694 strikeobj NAWEAP 200 110 300 all
+39694 strikeobj YAWEAP 200 110 300 all
+39694 strikeobj GAAIRC 200 110 300 all
+39694 strikeobj GAYARD 200 110 300 all
+39694 strikeobj NAYARD 200 110 300 all
+39694 strikeobj YAYARD 200 110 300 all
+39694 strikeobj GAPILE 200 110 300 all
+39694 strikeobj NAHAND 200 110 300 all
+39694 strikeobj YABRCK 200 110 300 all
+39694 killhouse PsiCorps_House 3
+39694 killhouse USSR_House 3
+39694 killhouse Guild3_House 3
+39894 killhouse PsiCorps_House 3
+39894 killhouse USSR_House 3
+39894 killhouse Guild3_House 3
+40094 killhouse PsiCorps_House 3
+40094 killhouse USSR_House 3
+40094 killhouse Guild3_House 3
+40294 killhouse PsiCorps_House 3
+40294 killhouse USSR_House 3
+40294 killhouse Guild3_House 3
+40294 strikeobj * 200 110 300 all
+40295 waitgone * 200 110 300 400
+40296 killhouse PsiCorps_House 3
+40296 killhouse USSR_House 3
+40296 killhouse Guild3_House 3
+40296 strikeobj * 200 110 300 all
+40297 waitgone * 200 110 300 400
+40298 killhouse PsiCorps_House 3
+40298 killhouse USSR_House 3
+40298 killhouse Guild3_House 3
+40298 strikeobj * 200 110 300 all
+40299 waitgone * 200 110 300 400
+40300 killhouse PsiCorps_House 3
+40300 killhouse USSR_House 3
+40300 killhouse Guild3_House 3
+40300 strikeobj * 200 110 300 all
+40301 waitgone * 200 110 300 400
+40302 strikeobj GACNST 200 110 300 all
+40302 strikeobj NACNST 200 110 300 all
+40302 strikeobj YACNST 200 110 300 all
+40302 strikeobj GAWEAP 200 110 300 all
+40302 strikeobj NAWEAP 200 110 300 all
+40302 strikeobj YAWEAP 200 110 300 all
+40302 strikeobj GAAIRC 200 110 300 all
+40302 strikeobj GAYARD 200 110 300 all
+40302 strikeobj NAYARD 200 110 300 all
+40302 strikeobj YAYARD 200 110 300 all
+40302 strikeobj GAPILE 200 110 300 all
+40302 strikeobj NAHAND 200 110 300 all
+40302 strikeobj YABRCK 200 110 300 all
+40302 killhouse PsiCorps_House 3
+40302 killhouse USSR_House 3
+40302 killhouse Guild3_House 3
+40502 killhouse PsiCorps_House 3
+40502 killhouse USSR_House 3
+40502 killhouse Guild3_House 3
+40702 killhouse PsiCorps_House 3
+40702 killhouse USSR_House 3
+40702 killhouse Guild3_House 3
+40902 killhouse PsiCorps_House 3
+40902 killhouse USSR_House 3
+40902 killhouse Guild3_House 3
+40902 strikeobj * 200 110 300 all
+40903 waitgone * 200 110 300 400
+40904 killhouse PsiCorps_House 3
+40904 killhouse USSR_House 3
+40904 killhouse Guild3_House 3
+40904 strikeobj * 200 110 300 all
+40905 waitgone * 200 110 300 400
+40906 killhouse PsiCorps_House 3
+40906 killhouse USSR_House 3
+40906 killhouse Guild3_House 3
+40906 strikeobj * 200 110 300 all
+40907 waitgone * 200 110 300 400
+40908 killhouse PsiCorps_House 3
+40908 killhouse USSR_House 3
+40908 killhouse Guild3_House 3
+40908 strikeobj * 200 110 300 all
+40909 waitgone * 200 110 300 400
+40910 strikeobj GACNST 200 110 300 all
+40910 strikeobj NACNST 200 110 300 all
+40910 strikeobj YACNST 200 110 300 all
+40910 strikeobj GAWEAP 200 110 300 all
+40910 strikeobj NAWEAP 200 110 300 all
+40910 strikeobj YAWEAP 200 110 300 all
+40910 strikeobj GAAIRC 200 110 300 all
+40910 strikeobj GAYARD 200 110 300 all
+40910 strikeobj NAYARD 200 110 300 all
+40910 strikeobj YAYARD 200 110 300 all
+40910 strikeobj GAPILE 200 110 300 all
+40910 strikeobj NAHAND 200 110 300 all
+40910 strikeobj YABRCK 200 110 300 all
+40910 killhouse PsiCorps_House 3
+40910 killhouse USSR_House 3
+40910 killhouse Guild3_House 3
+41110 killhouse PsiCorps_House 3
+41110 killhouse USSR_House 3
+41110 killhouse Guild3_House 3
+41310 killhouse PsiCorps_House 3
+41310 killhouse USSR_House 3
+41310 killhouse Guild3_House 3
+41510 killhouse PsiCorps_House 3
+41510 killhouse USSR_House 3
+41510 killhouse Guild3_House 3
+41510 strikeobj * 200 110 300 all
+41511 waitgone * 200 110 300 400
+41512 killhouse PsiCorps_House 3
+41512 killhouse USSR_House 3
+41512 killhouse Guild3_House 3
+41512 strikeobj * 200 110 300 all
+41513 waitgone * 200 110 300 400
+41514 killhouse PsiCorps_House 3
+41514 killhouse USSR_House 3
+41514 killhouse Guild3_House 3
+41514 strikeobj * 200 110 300 all
+41515 waitgone * 200 110 300 400
+41516 killhouse PsiCorps_House 3
+41516 killhouse USSR_House 3
+41516 killhouse Guild3_House 3
+41516 strikeobj * 200 110 300 all
+41517 waitgone * 200 110 300 400
+41518 strikeobj GACNST 200 110 300 all
+41518 strikeobj NACNST 200 110 300 all
+41518 strikeobj YACNST 200 110 300 all
+41518 strikeobj GAWEAP 200 110 300 all
+41518 strikeobj NAWEAP 200 110 300 all
+41518 strikeobj YAWEAP 200 110 300 all
+41518 strikeobj GAAIRC 200 110 300 all
+41518 strikeobj GAYARD 200 110 300 all
+41518 strikeobj NAYARD 200 110 300 all
+41518 strikeobj YAYARD 200 110 300 all
+41518 strikeobj GAPILE 200 110 300 all
+41518 strikeobj NAHAND 200 110 300 all
+41518 strikeobj YABRCK 200 110 300 all
+41518 killhouse PsiCorps_House 3
+41518 killhouse USSR_House 3
+41518 killhouse Guild3_House 3
+41718 killhouse PsiCorps_House 3
+41718 killhouse USSR_House 3
+41718 killhouse Guild3_House 3
+41918 killhouse PsiCorps_House 3
+41918 killhouse USSR_House 3
+41918 killhouse Guild3_House 3
+42118 killhouse PsiCorps_House 3
+42118 killhouse USSR_House 3
+42118 killhouse Guild3_House 3
+42118 strikeobj * 200 110 300 all
+42119 waitgone * 200 110 300 400
+42121 waittrigger 01000164 3000
+42122 waittrigger 01000168 1500
+42424 quit

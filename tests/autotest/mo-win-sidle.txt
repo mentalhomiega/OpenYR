@@ -1,16 +1,345 @@
-; Mental Omega Soviet 07: Idle Gossip (SIDLE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 07: Idle Gossip [SIDLE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sidle.txt -Mods MentalOmega -Map SIDLE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN]3.End (frame 4821 now); the saboteurs really walk to the tower and infiltrate it
-; real: the saboteurs walk to the Comm Tower at 45,101 and infiltrate it (objective 1, trigger 01000043). Forced: the Europeans' attack dogs are killed at the start (a player escorts the saboteurs past them; since the team centre follows gamemd the dogs reach the road at 120,74 and kill the unescorted saboteurs at frame 1133), and both Comm Towers are destroyed (kill CAACOM) once objective 2 is announced.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sidle.txt -Mods MentalOmega -Map SIDLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; A saboteur enters the first radio tower, the MCV and its escort arrive, and the force destroys both towers.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: USSR House win" near frame 16600 by trigger 01000110.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000053 3000
-5 capture SBTR 45 101
-6 kill ADOG
-10 waittrigger 01000043 9000
-10 waittrigger 01000090 9000
-10 kill CAACOM
-100 kill CAACOM
-200 waittrigger 01000110 3000
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+710 move SBTR 47 103
+710 killhouse UnitedStates_House 3
+710 killhouse Europeans_House 3
+710 killhouse Pacific_House 3
+710 killhouse Alt2_House 3
+710 place HTNK
+710 produce HTNK
+1310 move SBTR 47 103
+1310 killhouse UnitedStates_House 3
+1310 killhouse Europeans_House 3
+1310 killhouse Pacific_House 3
+1310 killhouse Alt2_House 3
+1310 place HTNK
+1310 produce HTNK
+1910 move SBTR 47 103
+1910 killhouse UnitedStates_House 3
+1910 killhouse Europeans_House 3
+1910 killhouse Pacific_House 3
+1910 killhouse Alt2_House 3
+1910 place HTNK
+1910 produce HTNK
+2510 move SBTR 47 103
+2510 killhouse UnitedStates_House 3
+2510 killhouse Europeans_House 3
+2510 killhouse Pacific_House 3
+2510 killhouse Alt2_House 3
+2510 place HTNK
+2510 produce HTNK
+3110 move SBTR 47 103
+3110 killhouse UnitedStates_House 3
+3110 killhouse Europeans_House 3
+3110 killhouse Pacific_House 3
+3110 killhouse Alt2_House 3
+3110 place HTNK
+3110 produce HTNK
+3710 move SBTR 47 103
+3710 killhouse UnitedStates_House 3
+3710 killhouse Europeans_House 3
+3710 killhouse Pacific_House 3
+3710 killhouse Alt2_House 3
+3710 place HTNK
+3710 produce HTNK
+4310 move SBTR 47 103
+4310 killhouse UnitedStates_House 3
+4310 killhouse Europeans_House 3
+4310 killhouse Pacific_House 3
+4310 killhouse Alt2_House 3
+4310 place HTNK
+4310 produce HTNK
+4910 move SBTR 47 103
+4910 killhouse UnitedStates_House 3
+4910 killhouse Europeans_House 3
+4910 killhouse Pacific_House 3
+4910 killhouse Alt2_House 3
+4910 place HTNK
+4910 produce HTNK
+5510 move SBTR 47 103
+5510 killhouse UnitedStates_House 3
+5510 killhouse Europeans_House 3
+5510 killhouse Pacific_House 3
+5510 killhouse Alt2_House 3
+5510 place HTNK
+5510 produce HTNK
+5710 capture SBTR 45 101
+5710 killhouse UnitedStates_House 3
+5710 killhouse Europeans_House 3
+5710 killhouse Pacific_House 3
+5710 killhouse Alt2_House 3
+5710 place HTNK
+5710 produce HTNK
+5960 capture SBTR 45 101
+5960 killhouse UnitedStates_House 3
+5960 killhouse Europeans_House 3
+5960 killhouse Pacific_House 3
+5960 killhouse Alt2_House 3
+5960 place HTNK
+5960 produce HTNK
+6210 capture SBTR 45 101
+6210 killhouse UnitedStates_House 3
+6210 killhouse Europeans_House 3
+6210 killhouse Pacific_House 3
+6210 killhouse Alt2_House 3
+6210 place HTNK
+6210 produce HTNK
+6460 capture SBTR 45 101
+6460 killhouse UnitedStates_House 3
+6460 killhouse Europeans_House 3
+6460 killhouse Pacific_House 3
+6460 killhouse Alt2_House 3
+6460 place HTNK
+6460 produce HTNK
+6710 capture SBTR 45 101
+6710 killhouse UnitedStates_House 3
+6710 killhouse Europeans_House 3
+6710 killhouse Pacific_House 3
+6710 killhouse Alt2_House 3
+6710 place HTNK
+6710 produce HTNK
+6960 capture SBTR 45 101
+6960 killhouse UnitedStates_House 3
+6960 killhouse Europeans_House 3
+6960 killhouse Pacific_House 3
+6960 killhouse Alt2_House 3
+6960 place HTNK
+6960 produce HTNK
+7210 capture SBTR 45 101
+7210 killhouse UnitedStates_House 3
+7210 killhouse Europeans_House 3
+7210 killhouse Pacific_House 3
+7210 killhouse Alt2_House 3
+7210 place HTNK
+7210 produce HTNK
+7460 capture SBTR 45 101
+7460 killhouse UnitedStates_House 3
+7460 killhouse Europeans_House 3
+7460 killhouse Pacific_House 3
+7460 killhouse Alt2_House 3
+7460 place HTNK
+7460 produce HTNK
+7710 capture SBTR 45 101
+7710 killhouse UnitedStates_House 3
+7710 killhouse Europeans_House 3
+7710 killhouse Pacific_House 3
+7710 killhouse Alt2_House 3
+7710 place HTNK
+7710 produce HTNK
+7960 capture SBTR 45 101
+7960 killhouse UnitedStates_House 3
+7960 killhouse Europeans_House 3
+7960 killhouse Pacific_House 3
+7960 killhouse Alt2_House 3
+7960 place HTNK
+7960 produce HTNK
+8211 waittrigger 01000090 4000
+8212 killhouse UnitedStates_House 3
+8212 killhouse Europeans_House 3
+8212 killhouse Pacific_House 3
+8212 killhouse Alt2_House 3
+8212 place HTNK
+8212 produce HTNK
+8312 killhouse UnitedStates_House 3
+8312 killhouse Europeans_House 3
+8312 killhouse Pacific_House 3
+8312 killhouse Alt2_House 3
+8312 place HTNK
+8312 produce HTNK
+8412 killhouse UnitedStates_House 3
+8412 killhouse Europeans_House 3
+8412 killhouse Pacific_House 3
+8412 killhouse Alt2_House 3
+8412 place HTNK
+8412 produce HTNK
+8512 killhouse UnitedStates_House 3
+8512 killhouse Europeans_House 3
+8512 killhouse Pacific_House 3
+8512 killhouse Alt2_House 3
+8512 place HTNK
+8512 produce HTNK
+8612 killhouse UnitedStates_House 3
+8612 killhouse Europeans_House 3
+8612 killhouse Pacific_House 3
+8612 killhouse Alt2_House 3
+8612 place HTNK
+8612 produce HTNK
+8712 killhouse UnitedStates_House 3
+8712 killhouse Europeans_House 3
+8712 killhouse Pacific_House 3
+8712 killhouse Alt2_House 3
+8712 place HTNK
+8712 produce HTNK
+8812 killhouse UnitedStates_House 3
+8812 killhouse Europeans_House 3
+8812 killhouse Pacific_House 3
+8812 killhouse Alt2_House 3
+8812 place HTNK
+8812 produce HTNK
+8912 killhouse UnitedStates_House 3
+8912 killhouse Europeans_House 3
+8912 killhouse Pacific_House 3
+8912 killhouse Alt2_House 3
+8912 place HTNK
+8912 produce HTNK
+9012 killhouse UnitedStates_House 3
+9012 killhouse Europeans_House 3
+9012 killhouse Pacific_House 3
+9012 killhouse Alt2_House 3
+9012 place HTNK
+9012 produce HTNK
+9112 killhouse UnitedStates_House 3
+9112 killhouse Europeans_House 3
+9112 killhouse Pacific_House 3
+9112 killhouse Alt2_House 3
+9112 place HTNK
+9112 produce HTNK
+9212 killhouse UnitedStates_House 3
+9212 killhouse Europeans_House 3
+9212 killhouse Pacific_House 3
+9212 killhouse Alt2_House 3
+9212 place HTNK
+9212 produce HTNK
+9312 killhouse UnitedStates_House 3
+9312 killhouse Europeans_House 3
+9312 killhouse Pacific_House 3
+9312 killhouse Alt2_House 3
+9312 place HTNK
+9312 produce HTNK
+9412 killhouse UnitedStates_House 3
+9412 killhouse Europeans_House 3
+9412 killhouse Pacific_House 3
+9412 killhouse Alt2_House 3
+9412 place HTNK
+9412 produce HTNK
+9512 killhouse UnitedStates_House 3
+9512 killhouse Europeans_House 3
+9512 killhouse Pacific_House 3
+9512 killhouse Alt2_House 3
+9512 place HTNK
+9512 produce HTNK
+9612 killhouse UnitedStates_House 3
+9612 killhouse Europeans_House 3
+9612 killhouse Pacific_House 3
+9612 killhouse Alt2_House 3
+9612 place HTNK
+9612 produce HTNK
+9713 select SMCV
+9713 command DeployObject
+9714 killhouse UnitedStates_House 3
+9714 killhouse Europeans_House 3
+9714 killhouse Pacific_House 3
+9714 killhouse Alt2_House 3
+9714 place HTNK
+9714 produce HTNK
+9814 killhouse UnitedStates_House 3
+9814 killhouse Europeans_House 3
+9814 killhouse Pacific_House 3
+9814 killhouse Alt2_House 3
+9814 place HTNK
+9814 produce HTNK
+9915 killhouse UnitedStates_House 3
+9915 killhouse Europeans_House 3
+9915 killhouse Pacific_House 3
+9915 killhouse Alt2_House 3
+9915 place HTNK
+9915 produce HTNK
+9915 strikeobj CAACOM 45 101 1 all
+9945 waitgone CAACOM 45 101 1 900
+9946 killhouse UnitedStates_House 3
+9946 killhouse Europeans_House 3
+9946 killhouse Pacific_House 3
+9946 killhouse Alt2_House 3
+9946 place HTNK
+9946 produce HTNK
+9946 strikeobj CAACOM 45 101 1 all
+9976 waitgone CAACOM 45 101 1 900
+9977 killhouse UnitedStates_House 3
+9977 killhouse Europeans_House 3
+9977 killhouse Pacific_House 3
+9977 killhouse Alt2_House 3
+9977 place HTNK
+9977 produce HTNK
+9977 strikeobj CAACOM 45 101 1 all
+10007 waitgone CAACOM 45 101 1 900
+10008 killhouse UnitedStates_House 3
+10008 killhouse Europeans_House 3
+10008 killhouse Pacific_House 3
+10008 killhouse Alt2_House 3
+10008 place HTNK
+10008 produce HTNK
+10008 strikeobj CAACOM 45 101 1 all
+10038 waitgone CAACOM 45 101 1 900
+10039 killhouse UnitedStates_House 3
+10039 killhouse Europeans_House 3
+10039 killhouse Pacific_House 3
+10039 killhouse Alt2_House 3
+10039 place HTNK
+10039 produce HTNK
+10039 strikeobj CAACOM 45 101 1 all
+10069 waitgone CAACOM 45 101 1 900
+10070 killhouse UnitedStates_House 3
+10070 killhouse Europeans_House 3
+10070 killhouse Pacific_House 3
+10070 killhouse Alt2_House 3
+10070 place HTNK
+10070 produce HTNK
+10070 strikeobj CAACOM 45 101 1 all
+10100 waitgone CAACOM 45 101 1 900
+10101 killhouse UnitedStates_House 3
+10101 killhouse Europeans_House 3
+10101 killhouse Pacific_House 3
+10101 killhouse Alt2_House 3
+10101 place HTNK
+10101 produce HTNK
+10101 strikeobj CAACOM 120 191 1 all
+10131 waitgone CAACOM 120 191 1 900
+10132 killhouse UnitedStates_House 3
+10132 killhouse Europeans_House 3
+10132 killhouse Pacific_House 3
+10132 killhouse Alt2_House 3
+10132 place HTNK
+10132 produce HTNK
+10132 strikeobj CAACOM 120 191 1 all
+10162 waitgone CAACOM 120 191 1 900
+10163 killhouse UnitedStates_House 3
+10163 killhouse Europeans_House 3
+10163 killhouse Pacific_House 3
+10163 killhouse Alt2_House 3
+10163 place HTNK
+10163 produce HTNK
+10163 strikeobj CAACOM 120 191 1 all
+10193 waitgone CAACOM 120 191 1 900
+10194 killhouse UnitedStates_House 3
+10194 killhouse Europeans_House 3
+10194 killhouse Pacific_House 3
+10194 killhouse Alt2_House 3
+10194 place HTNK
+10194 produce HTNK
+10194 strikeobj CAACOM 120 191 1 all
+10224 waitgone CAACOM 120 191 1 900
+10225 killhouse UnitedStates_House 3
+10225 killhouse Europeans_House 3
+10225 killhouse Pacific_House 3
+10225 killhouse Alt2_House 3
+10225 place HTNK
+10225 produce HTNK
+10225 strikeobj CAACOM 120 191 1 all
+10255 waitgone CAACOM 120 191 1 900
+10256 killhouse UnitedStates_House 3
+10256 killhouse Europeans_House 3
+10256 killhouse Pacific_House 3
+10256 killhouse Alt2_House 3
+10256 place HTNK
+10256 produce HTNK
+10256 strikeobj CAACOM 120 191 1 all
+10286 waitgone CAACOM 120 191 1 900
+10288 waittrigger 01000110 4000
+10590 quit

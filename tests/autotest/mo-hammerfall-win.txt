@@ -1,1163 +1,1040 @@
-; Mental Omega Allied 07 Hammerfall (AHAMMERFALL): the engineer captures the old airbase; granted riflemen blow the Guild3 prison fence (the barrels tagged Blow Fence go off when the Warden's buildings die) and walk in, so Prisoners Freed gives the player the Shadow Stallion; it flies to the spies, they board and it carries them over the broken bridge to the mining facility, which they infiltrate; then the facility (Infiltrated destroys only the Pacific buildings, so the player has to blow it up, as Tanya's C4 would) and the four hangars are destroyed and the mission is won. Forced: the riflemen are granted at the prison, every hostile house's units are killed each 40 frames (the Warden buildings and the flak once), and the facility and the hangars are destroyed.
-; The Shadow Stallion is under a force shield on its way, or the flak brings it down on Hard.
-; Also won with -Difficulty 0 and -Difficulty 2.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-hammerfall-win.txt -Mods MentalOmega -Map AHAMMERFALL.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-
+; Mental Omega Allied 07: Hammer to Fall [AHAMMERFALL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-hammerfall-win.txt -Mods MentalOmega -Map AHAMMERFALL.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Engineers take the airbase, Tanya frees the prisoner, the Stallion flies the spy to the lab, and the force destroys the four halls.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: UnitedStates House win" near frame 32700 by trigger 01000035.
 1 triggerlog 1
-500 capture ENGINEER 129 164 control
-700 killhouse USSR 2
-740 killhouse USSR 2
-780 killhouse USSR 2
-820 killhouse USSR 2
-860 killhouse USSR 2
-900 killhouse USSR 2
-940 killhouse USSR 2
-980 killhouse USSR 2
-1020 killhouse USSR 2
-1060 killhouse USSR 2
-1100 killhouse USSR 2
-1140 killhouse USSR 2
-1180 killhouse USSR 2
-1220 killhouse USSR 2
-1260 killhouse USSR 2
-1300 killhouse USSR 2
-1400 grantunit E1 153 114
-1401 grantunit E1 152 114
-1402 grantunit E1 154 114
-1405 killhouse Warden 0
-1450 forceattack E1 153 117
-1800 planmove E1 154 117
-2150 kill NAFLAK
-2160 killhouse USSR 2
-2160 killhouse USSR 2
-2160 killhouse Warden 2
-2160 killhouse Latin 2
-2160 killhouse Chinese 2
-2160 killhouse PsiCorps 2
-2160 killhouse ScorpionCell 2
-2160 killhouse Headquaters 2
-2160 killhouse Guild1 2
-2200 move SHAD 148 188
-2200 killhouse USSR 2
-2200 killhouse USSR 2
-2200 killhouse Warden 2
-2200 killhouse Latin 2
-2200 killhouse Chinese 2
-2200 killhouse PsiCorps 2
-2200 killhouse ScorpionCell 2
-2200 killhouse Headquaters 2
-2200 killhouse Guild1 2
-2240 killhouse USSR 2
-2240 killhouse USSR 2
-2240 killhouse Warden 2
-2240 killhouse Latin 2
-2240 killhouse Chinese 2
-2240 killhouse PsiCorps 2
-2240 killhouse ScorpionCell 2
-2240 killhouse Headquaters 2
-2240 killhouse Guild1 2
-2280 killhouse USSR 2
-2280 killhouse USSR 2
-2280 killhouse Warden 2
-2280 killhouse Latin 2
-2280 killhouse Chinese 2
-2280 killhouse PsiCorps 2
-2280 killhouse ScorpionCell 2
-2280 killhouse Headquaters 2
-2280 killhouse Guild1 2
-2320 killhouse USSR 2
-2320 killhouse USSR 2
-2320 killhouse Warden 2
-2320 killhouse Latin 2
-2320 killhouse Chinese 2
-2320 killhouse PsiCorps 2
-2320 killhouse ScorpionCell 2
-2320 killhouse Headquaters 2
-2320 killhouse Guild1 2
-2360 killhouse USSR 2
-2360 killhouse USSR 2
-2360 killhouse Warden 2
-2360 killhouse Latin 2
-2360 killhouse Chinese 2
-2360 killhouse PsiCorps 2
-2360 killhouse ScorpionCell 2
-2360 killhouse Headquaters 2
-2360 killhouse Guild1 2
-2400 killhouse USSR 2
-2400 killhouse USSR 2
-2400 killhouse Warden 2
-2400 killhouse Latin 2
-2400 killhouse Chinese 2
-2400 killhouse PsiCorps 2
-2400 killhouse ScorpionCell 2
-2400 killhouse Headquaters 2
-2400 killhouse Guild1 2
-2440 killhouse USSR 2
-2440 killhouse USSR 2
-2440 killhouse Warden 2
-2440 killhouse Latin 2
-2440 killhouse Chinese 2
-2440 killhouse PsiCorps 2
-2440 killhouse ScorpionCell 2
-2440 killhouse Headquaters 2
-2440 killhouse Guild1 2
-2480 killhouse USSR 2
-2480 killhouse USSR 2
-2480 killhouse Warden 2
-2480 killhouse Latin 2
-2480 killhouse Chinese 2
-2480 killhouse PsiCorps 2
-2480 killhouse ScorpionCell 2
-2480 killhouse Headquaters 2
-2480 killhouse Guild1 2
-2520 killhouse USSR 2
-2520 killhouse USSR 2
-2520 killhouse Warden 2
-2520 killhouse Latin 2
-2520 killhouse Chinese 2
-2520 killhouse PsiCorps 2
-2520 killhouse ScorpionCell 2
-2520 killhouse Headquaters 2
-2520 killhouse Guild1 2
-2560 killhouse USSR 2
-2560 killhouse USSR 2
-2560 killhouse Warden 2
-2560 killhouse Latin 2
-2560 killhouse Chinese 2
-2560 killhouse PsiCorps 2
-2560 killhouse ScorpionCell 2
-2560 killhouse Headquaters 2
-2560 killhouse Guild1 2
-2600 killhouse USSR 2
-2600 killhouse USSR 2
-2600 killhouse Warden 2
-2600 killhouse Latin 2
-2600 killhouse Chinese 2
-2600 killhouse PsiCorps 2
-2600 killhouse ScorpionCell 2
-2600 killhouse Headquaters 2
-2600 killhouse Guild1 2
-2640 killhouse USSR 2
-2640 killhouse USSR 2
-2640 killhouse Warden 2
-2640 killhouse Latin 2
-2640 killhouse Chinese 2
-2640 killhouse PsiCorps 2
-2640 killhouse ScorpionCell 2
-2640 killhouse Headquaters 2
-2640 killhouse Guild1 2
-2680 killhouse USSR 2
-2680 killhouse USSR 2
-2680 killhouse Warden 2
-2680 killhouse Latin 2
-2680 killhouse Chinese 2
-2680 killhouse PsiCorps 2
-2680 killhouse ScorpionCell 2
-2680 killhouse Headquaters 2
-2680 killhouse Guild1 2
-2720 killhouse USSR 2
-2720 killhouse USSR 2
-2720 killhouse Warden 2
-2720 killhouse Latin 2
-2720 killhouse Chinese 2
-2720 killhouse PsiCorps 2
-2720 killhouse ScorpionCell 2
-2720 killhouse Headquaters 2
-2720 killhouse Guild1 2
-2760 killhouse USSR 2
-2760 killhouse USSR 2
-2760 killhouse Warden 2
-2760 killhouse Latin 2
-2760 killhouse Chinese 2
-2760 killhouse PsiCorps 2
-2760 killhouse ScorpionCell 2
-2760 killhouse Headquaters 2
-2760 killhouse Guild1 2
-2800 killhouse USSR 2
-2800 killhouse USSR 2
-2800 killhouse Warden 2
-2800 killhouse Latin 2
-2800 killhouse Chinese 2
-2800 killhouse PsiCorps 2
-2800 killhouse ScorpionCell 2
-2800 killhouse Headquaters 2
-2800 killhouse Guild1 2
-2840 killhouse USSR 2
-2840 killhouse USSR 2
-2840 killhouse Warden 2
-2840 killhouse Latin 2
-2840 killhouse Chinese 2
-2840 killhouse PsiCorps 2
-2840 killhouse ScorpionCell 2
-2840 killhouse Headquaters 2
-2840 killhouse Guild1 2
-2880 killhouse USSR 2
-2880 killhouse USSR 2
-2880 killhouse Warden 2
-2880 killhouse Latin 2
-2880 killhouse Chinese 2
-2880 killhouse PsiCorps 2
-2880 killhouse ScorpionCell 2
-2880 killhouse Headquaters 2
-2880 killhouse Guild1 2
-2920 killhouse USSR 2
-2920 killhouse USSR 2
-2920 killhouse Warden 2
-2920 killhouse Latin 2
-2920 killhouse Chinese 2
-2920 killhouse PsiCorps 2
-2920 killhouse ScorpionCell 2
-2920 killhouse Headquaters 2
-2920 killhouse Guild1 2
-2960 killhouse USSR 2
-2960 killhouse USSR 2
-2960 killhouse Warden 2
-2960 killhouse Latin 2
-2960 killhouse Chinese 2
-2960 killhouse PsiCorps 2
-2960 killhouse ScorpionCell 2
-2960 killhouse Headquaters 2
-2960 killhouse Guild1 2
-3000 killhouse USSR 2
-3000 killhouse Warden 2
-3000 killhouse Latin 2
-3000 killhouse Chinese 2
-3000 killhouse PsiCorps 2
-3000 killhouse ScorpionCell 2
-3000 killhouse Headquaters 2
-3000 killhouse Guild1 2
-3010 enter SPY 148 188
-3040 killhouse USSR 2
-3040 killhouse Warden 2
-3040 killhouse Latin 2
-3040 killhouse Chinese 2
-3040 killhouse PsiCorps 2
-3040 killhouse ScorpionCell 2
-3040 killhouse Headquaters 2
-3040 killhouse Guild1 2
-3080 killhouse USSR 2
-3080 killhouse Warden 2
-3080 killhouse Latin 2
-3080 killhouse Chinese 2
-3080 killhouse PsiCorps 2
-3080 killhouse ScorpionCell 2
-3080 killhouse Headquaters 2
-3080 killhouse Guild1 2
-3120 killhouse USSR 2
-3120 killhouse Warden 2
-3120 killhouse Latin 2
-3120 killhouse Chinese 2
-3120 killhouse PsiCorps 2
-3120 killhouse ScorpionCell 2
-3120 killhouse Headquaters 2
-3120 killhouse Guild1 2
-3160 killhouse USSR 2
-3160 killhouse Warden 2
-3160 killhouse Latin 2
-3160 killhouse Chinese 2
-3160 killhouse PsiCorps 2
-3160 killhouse ScorpionCell 2
-3160 killhouse Headquaters 2
-3160 killhouse Guild1 2
-3200 killhouse USSR 2
-3200 killhouse Warden 2
-3200 killhouse Latin 2
-3200 killhouse Chinese 2
-3200 killhouse PsiCorps 2
-3200 killhouse ScorpionCell 2
-3200 killhouse Headquaters 2
-3200 killhouse Guild1 2
-3240 killhouse USSR 2
-3240 killhouse Warden 2
-3240 killhouse Latin 2
-3240 killhouse Chinese 2
-3240 killhouse PsiCorps 2
-3240 killhouse ScorpionCell 2
-3240 killhouse Headquaters 2
-3240 killhouse Guild1 2
-3280 killhouse USSR 2
-3280 killhouse Warden 2
-3280 killhouse Latin 2
-3280 killhouse Chinese 2
-3280 killhouse PsiCorps 2
-3280 killhouse ScorpionCell 2
-3280 killhouse Headquaters 2
-3280 killhouse Guild1 2
-3320 move SHAD 58 91
-3320 killhouse USSR 2
-3320 killhouse Warden 2
-3320 killhouse Latin 2
-3320 killhouse Chinese 2
-3320 killhouse PsiCorps 2
-3320 killhouse ScorpionCell 2
-3320 killhouse Headquaters 2
-3320 killhouse Guild1 2
-3321 forceshield SHAD 700
-3360 killhouse USSR 2
-3360 killhouse Warden 2
-3360 killhouse Latin 2
-3360 killhouse Chinese 2
-3360 killhouse PsiCorps 2
-3360 killhouse ScorpionCell 2
-3360 killhouse Headquaters 2
-3360 killhouse Guild1 2
-3400 killhouse USSR 2
-3400 killhouse Warden 2
-3400 killhouse Latin 2
-3400 killhouse Chinese 2
-3400 killhouse PsiCorps 2
-3400 killhouse ScorpionCell 2
-3400 killhouse Headquaters 2
-3400 killhouse Guild1 2
-3440 killhouse USSR 2
-3440 killhouse Warden 2
-3440 killhouse Latin 2
-3440 killhouse Chinese 2
-3440 killhouse PsiCorps 2
-3440 killhouse ScorpionCell 2
-3440 killhouse Headquaters 2
-3440 killhouse Guild1 2
-3480 killhouse USSR 2
-3480 killhouse Warden 2
-3480 killhouse Latin 2
-3480 killhouse Chinese 2
-3480 killhouse PsiCorps 2
-3480 killhouse ScorpionCell 2
-3480 killhouse Headquaters 2
-3480 killhouse Guild1 2
-3520 killhouse USSR 2
-3520 killhouse Warden 2
-3520 killhouse Latin 2
-3520 killhouse Chinese 2
-3520 killhouse PsiCorps 2
-3520 killhouse ScorpionCell 2
-3520 killhouse Headquaters 2
-3520 killhouse Guild1 2
-3560 killhouse USSR 2
-3560 killhouse Warden 2
-3560 killhouse Latin 2
-3560 killhouse Chinese 2
-3560 killhouse PsiCorps 2
-3560 killhouse ScorpionCell 2
-3560 killhouse Headquaters 2
-3560 killhouse Guild1 2
-3600 killhouse USSR 2
-3600 killhouse Warden 2
-3600 killhouse Latin 2
-3600 killhouse Chinese 2
-3600 killhouse PsiCorps 2
-3600 killhouse ScorpionCell 2
-3600 killhouse Headquaters 2
-3600 killhouse Guild1 2
-3640 killhouse USSR 2
-3640 killhouse Warden 2
-3640 killhouse Latin 2
-3640 killhouse Chinese 2
-3640 killhouse PsiCorps 2
-3640 killhouse ScorpionCell 2
-3640 killhouse Headquaters 2
-3640 killhouse Guild1 2
-3680 killhouse USSR 2
-3680 killhouse Warden 2
-3680 killhouse Latin 2
-3680 killhouse Chinese 2
-3680 killhouse PsiCorps 2
-3680 killhouse ScorpionCell 2
-3680 killhouse Headquaters 2
-3680 killhouse Guild1 2
-3720 killhouse USSR 2
-3720 killhouse Warden 2
-3720 killhouse Latin 2
-3720 killhouse Chinese 2
-3720 killhouse PsiCorps 2
-3720 killhouse ScorpionCell 2
-3720 killhouse Headquaters 2
-3720 killhouse Guild1 2
-3760 killhouse USSR 2
-3760 killhouse Warden 2
-3760 killhouse Latin 2
-3760 killhouse Chinese 2
-3760 killhouse PsiCorps 2
-3760 killhouse ScorpionCell 2
-3760 killhouse Headquaters 2
-3760 killhouse Guild1 2
-3800 killhouse USSR 2
-3800 killhouse Warden 2
-3800 killhouse Latin 2
-3800 killhouse Chinese 2
-3800 killhouse PsiCorps 2
-3800 killhouse ScorpionCell 2
-3800 killhouse Headquaters 2
-3800 killhouse Guild1 2
-3840 killhouse USSR 2
-3840 killhouse Warden 2
-3840 killhouse Latin 2
-3840 killhouse Chinese 2
-3840 killhouse PsiCorps 2
-3840 killhouse ScorpionCell 2
-3840 killhouse Headquaters 2
-3840 killhouse Guild1 2
-3880 killhouse USSR 2
-3880 killhouse Warden 2
-3880 killhouse Latin 2
-3880 killhouse Chinese 2
-3880 killhouse PsiCorps 2
-3880 killhouse ScorpionCell 2
-3880 killhouse Headquaters 2
-3880 killhouse Guild1 2
-3900 forceshield SHAD 700
-3920 killhouse USSR 2
-3920 killhouse Warden 2
-3920 killhouse Latin 2
-3920 killhouse Chinese 2
-3920 killhouse PsiCorps 2
-3920 killhouse ScorpionCell 2
-3920 killhouse Headquaters 2
-3920 killhouse Guild1 2
-3960 killhouse USSR 2
-3960 killhouse Warden 2
-3960 killhouse Latin 2
-3960 killhouse Chinese 2
-3960 killhouse PsiCorps 2
-3960 killhouse ScorpionCell 2
-3960 killhouse Headquaters 2
-3960 killhouse Guild1 2
-4000 killhouse USSR 2
-4000 killhouse Warden 2
-4000 killhouse Latin 2
-4000 killhouse Chinese 2
-4000 killhouse PsiCorps 2
-4000 killhouse ScorpionCell 2
-4000 killhouse Headquaters 2
-4000 killhouse Guild1 2
-4040 killhouse USSR 2
-4040 killhouse Warden 2
-4040 killhouse Latin 2
-4040 killhouse Chinese 2
-4040 killhouse PsiCorps 2
-4040 killhouse ScorpionCell 2
-4040 killhouse Headquaters 2
-4040 killhouse Guild1 2
-4080 killhouse USSR 2
-4080 killhouse Warden 2
-4080 killhouse Latin 2
-4080 killhouse Chinese 2
-4080 killhouse PsiCorps 2
-4080 killhouse ScorpionCell 2
-4080 killhouse Headquaters 2
-4080 killhouse Guild1 2
-4120 killhouse USSR 2
-4120 killhouse Warden 2
-4120 killhouse Latin 2
-4120 killhouse Chinese 2
-4120 killhouse PsiCorps 2
-4120 killhouse ScorpionCell 2
-4120 killhouse Headquaters 2
-4120 killhouse Guild1 2
-4160 killhouse USSR 2
-4160 killhouse Warden 2
-4160 killhouse Latin 2
-4160 killhouse Chinese 2
-4160 killhouse PsiCorps 2
-4160 killhouse ScorpionCell 2
-4160 killhouse Headquaters 2
-4160 killhouse Guild1 2
-4200 killhouse USSR 2
-4200 killhouse Warden 2
-4200 killhouse Latin 2
-4200 killhouse Chinese 2
-4200 killhouse PsiCorps 2
-4200 killhouse ScorpionCell 2
-4200 killhouse Headquaters 2
-4200 killhouse Guild1 2
-4240 killhouse USSR 2
-4240 killhouse Warden 2
-4240 killhouse Latin 2
-4240 killhouse Chinese 2
-4240 killhouse PsiCorps 2
-4240 killhouse ScorpionCell 2
-4240 killhouse Headquaters 2
-4240 killhouse Guild1 2
-4280 killhouse USSR 2
-4280 killhouse Warden 2
-4280 killhouse Latin 2
-4280 killhouse Chinese 2
-4280 killhouse PsiCorps 2
-4280 killhouse ScorpionCell 2
-4280 killhouse Headquaters 2
-4280 killhouse Guild1 2
-4320 killhouse USSR 2
-4320 killhouse Warden 2
-4320 killhouse Latin 2
-4320 killhouse Chinese 2
-4320 killhouse PsiCorps 2
-4320 killhouse ScorpionCell 2
-4320 killhouse Headquaters 2
-4320 killhouse Guild1 2
-4360 killhouse USSR 2
-4360 killhouse Warden 2
-4360 killhouse Latin 2
-4360 killhouse Chinese 2
-4360 killhouse PsiCorps 2
-4360 killhouse ScorpionCell 2
-4360 killhouse Headquaters 2
-4360 killhouse Guild1 2
-4400 killhouse USSR 2
-4400 killhouse Warden 2
-4400 killhouse Latin 2
-4400 killhouse Chinese 2
-4400 killhouse PsiCorps 2
-4400 killhouse ScorpionCell 2
-4400 killhouse Headquaters 2
-4400 killhouse Guild1 2
-4440 killhouse USSR 2
-4440 killhouse Warden 2
-4440 killhouse Latin 2
-4440 killhouse Chinese 2
-4440 killhouse PsiCorps 2
-4440 killhouse ScorpionCell 2
-4440 killhouse Headquaters 2
-4440 killhouse Guild1 2
-4480 killhouse USSR 2
-4480 killhouse Warden 2
-4480 killhouse Latin 2
-4480 killhouse Chinese 2
-4480 killhouse PsiCorps 2
-4480 killhouse ScorpionCell 2
-4480 killhouse Headquaters 2
-4480 killhouse Guild1 2
-4500 forceshield SHAD 700
-4520 killhouse USSR 2
-4520 killhouse Warden 2
-4520 killhouse Latin 2
-4520 killhouse Chinese 2
-4520 killhouse PsiCorps 2
-4520 killhouse ScorpionCell 2
-4520 killhouse Headquaters 2
-4520 killhouse Guild1 2
-4560 killhouse USSR 2
-4560 killhouse Warden 2
-4560 killhouse Latin 2
-4560 killhouse Chinese 2
-4560 killhouse PsiCorps 2
-4560 killhouse ScorpionCell 2
-4560 killhouse Headquaters 2
-4560 killhouse Guild1 2
-4600 killhouse USSR 2
-4600 killhouse Warden 2
-4600 killhouse Latin 2
-4600 killhouse Chinese 2
-4600 killhouse PsiCorps 2
-4600 killhouse ScorpionCell 2
-4600 killhouse Headquaters 2
-4600 killhouse Guild1 2
-4640 killhouse USSR 2
-4640 killhouse Warden 2
-4640 killhouse Latin 2
-4640 killhouse Chinese 2
-4640 killhouse PsiCorps 2
-4640 killhouse ScorpionCell 2
-4640 killhouse Headquaters 2
-4640 killhouse Guild1 2
-4680 killhouse USSR 2
-4680 killhouse Warden 2
-4680 killhouse Latin 2
-4680 killhouse Chinese 2
-4680 killhouse PsiCorps 2
-4680 killhouse ScorpionCell 2
-4680 killhouse Headquaters 2
-4680 killhouse Guild1 2
-4720 killhouse USSR 2
-4720 killhouse Warden 2
-4720 killhouse Latin 2
-4720 killhouse Chinese 2
-4720 killhouse PsiCorps 2
-4720 killhouse ScorpionCell 2
-4720 killhouse Headquaters 2
-4720 killhouse Guild1 2
-4760 killhouse USSR 2
-4760 killhouse Warden 2
-4760 killhouse Latin 2
-4760 killhouse Chinese 2
-4760 killhouse PsiCorps 2
-4760 killhouse ScorpionCell 2
-4760 killhouse Headquaters 2
-4760 killhouse Guild1 2
-4800 killhouse USSR 2
-4800 killhouse Warden 2
-4800 killhouse Latin 2
-4800 killhouse Chinese 2
-4800 killhouse PsiCorps 2
-4800 killhouse ScorpionCell 2
-4800 killhouse Headquaters 2
-4800 killhouse Guild1 2
-4840 killhouse USSR 2
-4840 killhouse Warden 2
-4840 killhouse Latin 2
-4840 killhouse Chinese 2
-4840 killhouse PsiCorps 2
-4840 killhouse ScorpionCell 2
-4840 killhouse Headquaters 2
-4840 killhouse Guild1 2
-4880 killhouse USSR 2
-4880 killhouse Warden 2
-4880 killhouse Latin 2
-4880 killhouse Chinese 2
-4880 killhouse PsiCorps 2
-4880 killhouse ScorpionCell 2
-4880 killhouse Headquaters 2
-4880 killhouse Guild1 2
-4920 killhouse USSR 2
-4920 killhouse Warden 2
-4920 killhouse Latin 2
-4920 killhouse Chinese 2
-4920 killhouse PsiCorps 2
-4920 killhouse ScorpionCell 2
-4920 killhouse Headquaters 2
-4920 killhouse Guild1 2
-4960 killhouse USSR 2
-4960 killhouse Warden 2
-4960 killhouse Latin 2
-4960 killhouse Chinese 2
-4960 killhouse PsiCorps 2
-4960 killhouse ScorpionCell 2
-4960 killhouse Headquaters 2
-4960 killhouse Guild1 2
-5000 killhouse USSR 2
-5000 killhouse Warden 2
-5000 killhouse Latin 2
-5000 killhouse Chinese 2
-5000 killhouse PsiCorps 2
-5000 killhouse ScorpionCell 2
-5000 killhouse Headquaters 2
-5000 killhouse Guild1 2
-5040 killhouse USSR 2
-5040 killhouse Warden 2
-5040 killhouse Latin 2
-5040 killhouse Chinese 2
-5040 killhouse PsiCorps 2
-5040 killhouse ScorpionCell 2
-5040 killhouse Headquaters 2
-5040 killhouse Guild1 2
-5080 killhouse USSR 2
-5080 killhouse Warden 2
-5080 killhouse Latin 2
-5080 killhouse Chinese 2
-5080 killhouse PsiCorps 2
-5080 killhouse ScorpionCell 2
-5080 killhouse Headquaters 2
-5080 killhouse Guild1 2
-5100 forceshield SHAD 700
-5120 killhouse USSR 2
-5120 killhouse Warden 2
-5120 killhouse Latin 2
-5120 killhouse Chinese 2
-5120 killhouse PsiCorps 2
-5120 killhouse ScorpionCell 2
-5120 killhouse Headquaters 2
-5120 killhouse Guild1 2
-5160 killhouse USSR 2
-5160 killhouse Warden 2
-5160 killhouse Latin 2
-5160 killhouse Chinese 2
-5160 killhouse PsiCorps 2
-5160 killhouse ScorpionCell 2
-5160 killhouse Headquaters 2
-5160 killhouse Guild1 2
-5200 killhouse USSR 2
-5200 killhouse Warden 2
-5200 killhouse Latin 2
-5200 killhouse Chinese 2
-5200 killhouse PsiCorps 2
-5200 killhouse ScorpionCell 2
-5200 killhouse Headquaters 2
-5200 killhouse Guild1 2
-5240 killhouse USSR 2
-5240 killhouse Warden 2
-5240 killhouse Latin 2
-5240 killhouse Chinese 2
-5240 killhouse PsiCorps 2
-5240 killhouse ScorpionCell 2
-5240 killhouse Headquaters 2
-5240 killhouse Guild1 2
-5280 killhouse USSR 2
-5280 killhouse Warden 2
-5280 killhouse Latin 2
-5280 killhouse Chinese 2
-5280 killhouse PsiCorps 2
-5280 killhouse ScorpionCell 2
-5280 killhouse Headquaters 2
-5280 killhouse Guild1 2
-5320 killhouse USSR 2
-5320 killhouse Warden 2
-5320 killhouse Latin 2
-5320 killhouse Chinese 2
-5320 killhouse PsiCorps 2
-5320 killhouse ScorpionCell 2
-5320 killhouse Headquaters 2
-5320 killhouse Guild1 2
-5360 killhouse USSR 2
-5360 killhouse Warden 2
-5360 killhouse Latin 2
-5360 killhouse Chinese 2
-5360 killhouse PsiCorps 2
-5360 killhouse ScorpionCell 2
-5360 killhouse Headquaters 2
-5360 killhouse Guild1 2
-5400 killhouse USSR 2
-5400 killhouse Warden 2
-5400 killhouse Latin 2
-5400 killhouse Chinese 2
-5400 killhouse PsiCorps 2
-5400 killhouse ScorpionCell 2
-5400 killhouse Headquaters 2
-5400 killhouse Guild1 2
-5440 killhouse USSR 2
-5440 killhouse Warden 2
-5440 killhouse Latin 2
-5440 killhouse Chinese 2
-5440 killhouse PsiCorps 2
-5440 killhouse ScorpionCell 2
-5440 killhouse Headquaters 2
-5440 killhouse Guild1 2
-5480 killhouse USSR 2
-5480 killhouse Warden 2
-5480 killhouse Latin 2
-5480 killhouse Chinese 2
-5480 killhouse PsiCorps 2
-5480 killhouse ScorpionCell 2
-5480 killhouse Headquaters 2
-5480 killhouse Guild1 2
-5520 killhouse USSR 2
-5520 killhouse Warden 2
-5520 killhouse Latin 2
-5520 killhouse Chinese 2
-5520 killhouse PsiCorps 2
-5520 killhouse ScorpionCell 2
-5520 killhouse Headquaters 2
-5520 killhouse Guild1 2
-5560 killhouse USSR 2
-5560 killhouse Warden 2
-5560 killhouse Latin 2
-5560 killhouse Chinese 2
-5560 killhouse PsiCorps 2
-5560 killhouse ScorpionCell 2
-5560 killhouse Headquaters 2
-5560 killhouse Guild1 2
-5600 killhouse USSR 2
-5600 killhouse Warden 2
-5600 killhouse Latin 2
-5600 killhouse Chinese 2
-5600 killhouse PsiCorps 2
-5600 killhouse ScorpionCell 2
-5600 killhouse Headquaters 2
-5600 killhouse Guild1 2
-5640 killhouse USSR 2
-5640 killhouse Warden 2
-5640 killhouse Latin 2
-5640 killhouse Chinese 2
-5640 killhouse PsiCorps 2
-5640 killhouse ScorpionCell 2
-5640 killhouse Headquaters 2
-5640 killhouse Guild1 2
-5680 killhouse USSR 2
-5680 killhouse Warden 2
-5680 killhouse Latin 2
-5680 killhouse Chinese 2
-5680 killhouse PsiCorps 2
-5680 killhouse ScorpionCell 2
-5680 killhouse Headquaters 2
-5680 killhouse Guild1 2
-5700 forceshield SHAD 700
-5720 killhouse USSR 2
-5720 killhouse Warden 2
-5720 killhouse Latin 2
-5720 killhouse Chinese 2
-5720 killhouse PsiCorps 2
-5720 killhouse ScorpionCell 2
-5720 killhouse Headquaters 2
-5720 killhouse Guild1 2
-5760 killhouse USSR 2
-5760 killhouse Warden 2
-5760 killhouse Latin 2
-5760 killhouse Chinese 2
-5760 killhouse PsiCorps 2
-5760 killhouse ScorpionCell 2
-5760 killhouse Headquaters 2
-5760 killhouse Guild1 2
-5800 killhouse USSR 2
-5800 killhouse Warden 2
-5800 killhouse Latin 2
-5800 killhouse Chinese 2
-5800 killhouse PsiCorps 2
-5800 killhouse ScorpionCell 2
-5800 killhouse Headquaters 2
-5800 killhouse Guild1 2
-5840 killhouse USSR 2
-5840 killhouse Warden 2
-5840 killhouse Latin 2
-5840 killhouse Chinese 2
-5840 killhouse PsiCorps 2
-5840 killhouse ScorpionCell 2
-5840 killhouse Headquaters 2
-5840 killhouse Guild1 2
-5880 killhouse USSR 2
-5880 killhouse Warden 2
-5880 killhouse Latin 2
-5880 killhouse Chinese 2
-5880 killhouse PsiCorps 2
-5880 killhouse ScorpionCell 2
-5880 killhouse Headquaters 2
-5880 killhouse Guild1 2
-5920 killhouse USSR 2
-5920 killhouse Warden 2
-5920 killhouse Latin 2
-5920 killhouse Chinese 2
-5920 killhouse PsiCorps 2
-5920 killhouse ScorpionCell 2
-5920 killhouse Headquaters 2
-5920 killhouse Guild1 2
-5960 killhouse USSR 2
-5960 killhouse Warden 2
-5960 killhouse Latin 2
-5960 killhouse Chinese 2
-5960 killhouse PsiCorps 2
-5960 killhouse ScorpionCell 2
-5960 killhouse Headquaters 2
-5960 killhouse Guild1 2
-6000 killhouse USSR 2
-6000 killhouse Warden 2
-6000 killhouse Latin 2
-6000 killhouse Chinese 2
-6000 killhouse PsiCorps 2
-6000 killhouse ScorpionCell 2
-6000 killhouse Headquaters 2
-6000 killhouse Guild1 2
-6001 waitcell SHAD 59 91 3 600
-6010 unload 59 91
-6040 killhouse USSR 2
-6040 killhouse Warden 2
-6040 killhouse Latin 2
-6040 killhouse Chinese 2
-6040 killhouse PsiCorps 2
-6040 killhouse ScorpionCell 2
-6040 killhouse Headquaters 2
-6040 killhouse Guild1 2
-6080 killhouse USSR 2
-6080 killhouse Warden 2
-6080 killhouse Latin 2
-6080 killhouse Chinese 2
-6080 killhouse PsiCorps 2
-6080 killhouse ScorpionCell 2
-6080 killhouse Headquaters 2
-6080 killhouse Guild1 2
-6100 capture SPY 56 90
-6120 killhouse USSR 2
-6120 killhouse Warden 2
-6120 killhouse Latin 2
-6120 killhouse Chinese 2
-6120 killhouse PsiCorps 2
-6120 killhouse ScorpionCell 2
-6120 killhouse Headquaters 2
-6120 killhouse Guild1 2
-6160 killhouse USSR 2
-6160 killhouse Warden 2
-6160 killhouse Latin 2
-6160 killhouse Chinese 2
-6160 killhouse PsiCorps 2
-6160 killhouse ScorpionCell 2
-6160 killhouse Headquaters 2
-6160 killhouse Guild1 2
-6200 killhouse USSR 2
-6200 killhouse Warden 2
-6200 killhouse Latin 2
-6200 killhouse Chinese 2
-6200 killhouse PsiCorps 2
-6200 killhouse ScorpionCell 2
-6200 killhouse Headquaters 2
-6200 killhouse Guild1 2
-6240 killhouse USSR 2
-6240 killhouse Warden 2
-6240 killhouse Latin 2
-6240 killhouse Chinese 2
-6240 killhouse PsiCorps 2
-6240 killhouse ScorpionCell 2
-6240 killhouse Headquaters 2
-6240 killhouse Guild1 2
-6280 killhouse USSR 2
-6280 killhouse Warden 2
-6280 killhouse Latin 2
-6280 killhouse Chinese 2
-6280 killhouse PsiCorps 2
-6280 killhouse ScorpionCell 2
-6280 killhouse Headquaters 2
-6280 killhouse Guild1 2
-6300 capture SPY 56 90
-6320 killhouse USSR 2
-6320 killhouse Warden 2
-6320 killhouse Latin 2
-6320 killhouse Chinese 2
-6320 killhouse PsiCorps 2
-6320 killhouse ScorpionCell 2
-6320 killhouse Headquaters 2
-6320 killhouse Guild1 2
-6360 killhouse USSR 2
-6360 killhouse Warden 2
-6360 killhouse Latin 2
-6360 killhouse Chinese 2
-6360 killhouse PsiCorps 2
-6360 killhouse ScorpionCell 2
-6360 killhouse Headquaters 2
-6360 killhouse Guild1 2
-6400 killhouse USSR 2
-6400 killhouse Warden 2
-6400 killhouse Latin 2
-6400 killhouse Chinese 2
-6400 killhouse PsiCorps 2
-6400 killhouse ScorpionCell 2
-6400 killhouse Headquaters 2
-6400 killhouse Guild1 2
-6440 killhouse USSR 2
-6440 killhouse Warden 2
-6440 killhouse Latin 2
-6440 killhouse Chinese 2
-6440 killhouse PsiCorps 2
-6440 killhouse ScorpionCell 2
-6440 killhouse Headquaters 2
-6440 killhouse Guild1 2
-6480 killhouse USSR 2
-6480 killhouse Warden 2
-6480 killhouse Latin 2
-6480 killhouse Chinese 2
-6480 killhouse PsiCorps 2
-6480 killhouse ScorpionCell 2
-6480 killhouse Headquaters 2
-6480 killhouse Guild1 2
-6500 capture SPY 56 90
-6520 killhouse USSR 2
-6520 killhouse Warden 2
-6520 killhouse Latin 2
-6520 killhouse Chinese 2
-6520 killhouse PsiCorps 2
-6520 killhouse ScorpionCell 2
-6520 killhouse Headquaters 2
-6520 killhouse Guild1 2
-6560 killhouse USSR 2
-6560 killhouse Warden 2
-6560 killhouse Latin 2
-6560 killhouse Chinese 2
-6560 killhouse PsiCorps 2
-6560 killhouse ScorpionCell 2
-6560 killhouse Headquaters 2
-6560 killhouse Guild1 2
-6600 killhouse USSR 2
-6600 killhouse Warden 2
-6600 killhouse Latin 2
-6600 killhouse Chinese 2
-6600 killhouse PsiCorps 2
-6600 killhouse ScorpionCell 2
-6600 killhouse Headquaters 2
-6600 killhouse Guild1 2
-6640 killhouse USSR 2
-6640 killhouse Warden 2
-6640 killhouse Latin 2
-6640 killhouse Chinese 2
-6640 killhouse PsiCorps 2
-6640 killhouse ScorpionCell 2
-6640 killhouse Headquaters 2
-6640 killhouse Guild1 2
-6680 killhouse USSR 2
-6680 killhouse Warden 2
-6680 killhouse Latin 2
-6680 killhouse Chinese 2
-6680 killhouse PsiCorps 2
-6680 killhouse ScorpionCell 2
-6680 killhouse Headquaters 2
-6680 killhouse Guild1 2
-6700 capture SPY 56 90
-6720 killhouse USSR 2
-6720 killhouse Warden 2
-6720 killhouse Latin 2
-6720 killhouse Chinese 2
-6720 killhouse PsiCorps 2
-6720 killhouse ScorpionCell 2
-6720 killhouse Headquaters 2
-6720 killhouse Guild1 2
-6760 killhouse USSR 2
-6760 killhouse Warden 2
-6760 killhouse Latin 2
-6760 killhouse Chinese 2
-6760 killhouse PsiCorps 2
-6760 killhouse ScorpionCell 2
-6760 killhouse Headquaters 2
-6760 killhouse Guild1 2
-6800 killhouse USSR 2
-6800 killhouse Warden 2
-6800 killhouse Latin 2
-6800 killhouse Chinese 2
-6800 killhouse PsiCorps 2
-6800 killhouse ScorpionCell 2
-6800 killhouse Headquaters 2
-6800 killhouse Guild1 2
-6840 killhouse USSR 2
-6840 killhouse Warden 2
-6840 killhouse Latin 2
-6840 killhouse Chinese 2
-6840 killhouse PsiCorps 2
-6840 killhouse ScorpionCell 2
-6840 killhouse Headquaters 2
-6840 killhouse Guild1 2
-6880 killhouse USSR 2
-6880 killhouse Warden 2
-6880 killhouse Latin 2
-6880 killhouse Chinese 2
-6880 killhouse PsiCorps 2
-6880 killhouse ScorpionCell 2
-6880 killhouse Headquaters 2
-6880 killhouse Guild1 2
-6900 kill CAMINF
-6920 killhouse USSR 2
-6920 killhouse Warden 2
-6920 killhouse Latin 2
-6920 killhouse Chinese 2
-6920 killhouse PsiCorps 2
-6920 killhouse ScorpionCell 2
-6920 killhouse Headquaters 2
-6920 killhouse Guild1 2
-6960 killhouse USSR 2
-6960 killhouse Warden 2
-6960 killhouse Latin 2
-6960 killhouse Chinese 2
-6960 killhouse PsiCorps 2
-6960 killhouse ScorpionCell 2
-6960 killhouse Headquaters 2
-6960 killhouse Guild1 2
-7000 kill CAHALL02N
-7040 killhouse USSR 2
-7040 killhouse Warden 2
-7040 killhouse Latin 2
-7040 killhouse Chinese 2
-7040 killhouse PsiCorps 2
-7040 killhouse ScorpionCell 2
-7040 killhouse Headquaters 2
-7040 killhouse Guild1 2
-7080 killhouse USSR 2
-7080 killhouse Warden 2
-7080 killhouse Latin 2
-7080 killhouse Chinese 2
-7080 killhouse PsiCorps 2
-7080 killhouse ScorpionCell 2
-7080 killhouse Headquaters 2
-7080 killhouse Guild1 2
-7120 killhouse USSR 2
-7120 killhouse Warden 2
-7120 killhouse Latin 2
-7120 killhouse Chinese 2
-7120 killhouse PsiCorps 2
-7120 killhouse ScorpionCell 2
-7120 killhouse Headquaters 2
-7120 killhouse Guild1 2
-7160 killhouse USSR 2
-7160 killhouse Warden 2
-7160 killhouse Latin 2
-7160 killhouse Chinese 2
-7160 killhouse PsiCorps 2
-7160 killhouse ScorpionCell 2
-7160 killhouse Headquaters 2
-7160 killhouse Guild1 2
-7200 killhouse USSR 2
-7200 killhouse Warden 2
-7200 killhouse Latin 2
-7200 killhouse Chinese 2
-7200 killhouse PsiCorps 2
-7200 killhouse ScorpionCell 2
-7200 killhouse Headquaters 2
-7200 killhouse Guild1 2
-7200 kill CAMINF
-7240 killhouse USSR 2
-7240 killhouse Warden 2
-7240 killhouse Latin 2
-7240 killhouse Chinese 2
-7240 killhouse PsiCorps 2
-7240 killhouse ScorpionCell 2
-7240 killhouse Headquaters 2
-7240 killhouse Guild1 2
-7280 killhouse USSR 2
-7280 killhouse Warden 2
-7280 killhouse Latin 2
-7280 killhouse Chinese 2
-7280 killhouse PsiCorps 2
-7280 killhouse ScorpionCell 2
-7280 killhouse Headquaters 2
-7280 killhouse Guild1 2
-7300 kill CAHALL02N
-7320 killhouse USSR 2
-7320 killhouse Warden 2
-7320 killhouse Latin 2
-7320 killhouse Chinese 2
-7320 killhouse PsiCorps 2
-7320 killhouse ScorpionCell 2
-7320 killhouse Headquaters 2
-7320 killhouse Guild1 2
-7360 killhouse USSR 2
-7360 killhouse Warden 2
-7360 killhouse Latin 2
-7360 killhouse Chinese 2
-7360 killhouse PsiCorps 2
-7360 killhouse ScorpionCell 2
-7360 killhouse Headquaters 2
-7360 killhouse Guild1 2
-7400 killhouse USSR 2
-7400 killhouse Warden 2
-7400 killhouse Latin 2
-7400 killhouse Chinese 2
-7400 killhouse PsiCorps 2
-7400 killhouse ScorpionCell 2
-7400 killhouse Headquaters 2
-7400 killhouse Guild1 2
-7440 killhouse USSR 2
-7440 killhouse Warden 2
-7440 killhouse Latin 2
-7440 killhouse Chinese 2
-7440 killhouse PsiCorps 2
-7440 killhouse ScorpionCell 2
-7440 killhouse Headquaters 2
-7440 killhouse Guild1 2
-7480 killhouse USSR 2
-7480 killhouse Warden 2
-7480 killhouse Latin 2
-7480 killhouse Chinese 2
-7480 killhouse PsiCorps 2
-7480 killhouse ScorpionCell 2
-7480 killhouse Headquaters 2
-7480 killhouse Guild1 2
-7500 kill CAMINF
-7520 killhouse USSR 2
-7520 killhouse Warden 2
-7520 killhouse Latin 2
-7520 killhouse Chinese 2
-7520 killhouse PsiCorps 2
-7520 killhouse ScorpionCell 2
-7520 killhouse Headquaters 2
-7520 killhouse Guild1 2
-7560 killhouse USSR 2
-7560 killhouse Warden 2
-7560 killhouse Latin 2
-7560 killhouse Chinese 2
-7560 killhouse PsiCorps 2
-7560 killhouse ScorpionCell 2
-7560 killhouse Headquaters 2
-7560 killhouse Guild1 2
-7600 kill CAHALL02N
-7900 kill CAHALL02N
-8200 kill CAHALL02N
-8500 kill CAHALL02N
-8800 kill CAHALL02N
-9100 kill CAHALL02N
-9400 kill CAHALL02N
-9700 kill CAHALL02N
-10000 kill CAHALL02N
-10300 kill CAHALL02N
-10600 kill CAHALL02N
-10900 kill CAHALL02N
-12000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+710 move E1 128 168
+710 capture ENGINEER 129 164 9 control
+710 killhouse USSR_House 3
+710 killhouse Latin_House 3
+710 killhouse Guild1_House 3
+710 killhouse Warden_House 3
+710 killhouse PsiCorps_House 3
+710 killhouse Europeans_House 3
+1010 move E1 128 168
+1010 capture ENGINEER 129 164 9 control
+1010 killhouse USSR_House 3
+1010 killhouse Latin_House 3
+1010 killhouse Guild1_House 3
+1010 killhouse Warden_House 3
+1010 killhouse PsiCorps_House 3
+1010 killhouse Europeans_House 3
+1310 move E1 128 168
+1310 capture ENGINEER 129 164 9 control
+1310 killhouse USSR_House 3
+1310 killhouse Latin_House 3
+1310 killhouse Guild1_House 3
+1310 killhouse Warden_House 3
+1310 killhouse PsiCorps_House 3
+1310 killhouse Europeans_House 3
+1610 move E1 128 168
+1610 capture ENGINEER 129 164 9 control
+1610 killhouse USSR_House 3
+1610 killhouse Latin_House 3
+1610 killhouse Guild1_House 3
+1610 killhouse Warden_House 3
+1610 killhouse PsiCorps_House 3
+1610 killhouse Europeans_House 3
+1910 move E1 128 168
+1910 capture ENGINEER 129 164 9 control
+1910 killhouse USSR_House 3
+1910 killhouse Latin_House 3
+1910 killhouse Guild1_House 3
+1910 killhouse Warden_House 3
+1910 killhouse PsiCorps_House 3
+1910 killhouse Europeans_House 3
+2210 move E1 128 168
+2210 capture ENGINEER 129 164 9 control
+2210 killhouse USSR_House 3
+2210 killhouse Latin_House 3
+2210 killhouse Guild1_House 3
+2210 killhouse Warden_House 3
+2210 killhouse PsiCorps_House 3
+2210 killhouse Europeans_House 3
+2510 move E1 128 168
+2510 capture ENGINEER 129 164 9 control
+2510 killhouse USSR_House 3
+2510 killhouse Latin_House 3
+2510 killhouse Guild1_House 3
+2510 killhouse Warden_House 3
+2510 killhouse PsiCorps_House 3
+2510 killhouse Europeans_House 3
+2810 move E1 128 168
+2810 capture ENGINEER 129 164 9 control
+2810 killhouse USSR_House 3
+2810 killhouse Latin_House 3
+2810 killhouse Guild1_House 3
+2810 killhouse Warden_House 3
+2810 killhouse PsiCorps_House 3
+2810 killhouse Europeans_House 3
+3110 waittrigger 01000005 3000
+3111 killhouse USSR_House 3
+3111 killhouse Latin_House 3
+3111 killhouse Guild1_House 3
+3111 killhouse Warden_House 3
+3111 killhouse PsiCorps_House 3
+3111 killhouse Europeans_House 3
+3211 killhouse USSR_House 3
+3211 killhouse Latin_House 3
+3211 killhouse Guild1_House 3
+3211 killhouse Warden_House 3
+3211 killhouse PsiCorps_House 3
+3211 killhouse Europeans_House 3
+3311 killhouse USSR_House 3
+3311 killhouse Latin_House 3
+3311 killhouse Guild1_House 3
+3311 killhouse Warden_House 3
+3311 killhouse PsiCorps_House 3
+3311 killhouse Europeans_House 3
+3411 killhouse USSR_House 3
+3411 killhouse Latin_House 3
+3411 killhouse Guild1_House 3
+3411 killhouse Warden_House 3
+3411 killhouse PsiCorps_House 3
+3411 killhouse Europeans_House 3
+3511 killhouse USSR_House 3
+3511 killhouse Latin_House 3
+3511 killhouse Guild1_House 3
+3511 killhouse Warden_House 3
+3511 killhouse PsiCorps_House 3
+3511 killhouse Europeans_House 3
+3611 killhouse USSR_House 3
+3611 killhouse Latin_House 3
+3611 killhouse Guild1_House 3
+3611 killhouse Warden_House 3
+3611 killhouse PsiCorps_House 3
+3611 killhouse Europeans_House 3
+3711 killhouse USSR_House 3
+3711 killhouse Latin_House 3
+3711 killhouse Guild1_House 3
+3711 killhouse Warden_House 3
+3711 killhouse PsiCorps_House 3
+3711 killhouse Europeans_House 3
+3811 killhouse USSR_House 3
+3811 killhouse Latin_House 3
+3811 killhouse Guild1_House 3
+3811 killhouse Warden_House 3
+3811 killhouse PsiCorps_House 3
+3811 killhouse Europeans_House 3
+3911 killhouse USSR_House 3
+3911 killhouse Latin_House 3
+3911 killhouse Guild1_House 3
+3911 killhouse Warden_House 3
+3911 killhouse PsiCorps_House 3
+3911 killhouse Europeans_House 3
+4011 killhouse USSR_House 3
+4011 killhouse Latin_House 3
+4011 killhouse Guild1_House 3
+4011 killhouse Warden_House 3
+4011 killhouse PsiCorps_House 3
+4011 killhouse Europeans_House 3
+4111 killhouse USSR_House 3
+4111 killhouse Latin_House 3
+4111 killhouse Guild1_House 3
+4111 killhouse Warden_House 3
+4111 killhouse PsiCorps_House 3
+4111 killhouse Europeans_House 3
+4211 killhouse USSR_House 3
+4211 killhouse Latin_House 3
+4211 killhouse Guild1_House 3
+4211 killhouse Warden_House 3
+4211 killhouse PsiCorps_House 3
+4211 killhouse Europeans_House 3
+4311 killhouse USSR_House 3
+4311 killhouse Latin_House 3
+4311 killhouse Guild1_House 3
+4311 killhouse Warden_House 3
+4311 killhouse PsiCorps_House 3
+4311 killhouse Europeans_House 3
+4411 killhouse USSR_House 3
+4411 killhouse Latin_House 3
+4411 killhouse Guild1_House 3
+4411 killhouse Warden_House 3
+4411 killhouse PsiCorps_House 3
+4411 killhouse Europeans_House 3
+4511 killhouse USSR_House 3
+4511 killhouse Latin_House 3
+4511 killhouse Guild1_House 3
+4511 killhouse Warden_House 3
+4511 killhouse PsiCorps_House 3
+4511 killhouse Europeans_House 3
+4612 killhouse USSR_House 3
+4612 killhouse Latin_House 3
+4612 killhouse Guild1_House 3
+4612 killhouse Warden_House 3
+4612 killhouse PsiCorps_House 3
+4612 killhouse Europeans_House 3
+4612 strikeobj * 153 118 300 all
+4613 waitgone * 153 118 300 400
+4614 killhouse USSR_House 3
+4614 killhouse Latin_House 3
+4614 killhouse Guild1_House 3
+4614 killhouse Warden_House 3
+4614 killhouse PsiCorps_House 3
+4614 killhouse Europeans_House 3
+4614 strikeobj * 153 118 300 all
+4615 waitgone * 153 118 300 400
+4616 killhouse USSR_House 3
+4616 killhouse Latin_House 3
+4616 killhouse Guild1_House 3
+4616 killhouse Warden_House 3
+4616 killhouse PsiCorps_House 3
+4616 killhouse Europeans_House 3
+4616 strikeobj * 153 118 300 all
+4617 waitgone * 153 118 300 400
+4618 strikeobj GACNST 153 118 300 all
+4618 strikeobj NACNST 153 118 300 all
+4618 strikeobj YACNST 153 118 300 all
+4618 strikeobj GAWEAP 153 118 300 all
+4618 strikeobj NAWEAP 153 118 300 all
+4618 strikeobj YAWEAP 153 118 300 all
+4618 strikeobj GAAIRC 153 118 300 all
+4618 strikeobj GAYARD 153 118 300 all
+4618 strikeobj NAYARD 153 118 300 all
+4618 strikeobj YAYARD 153 118 300 all
+4618 strikeobj GAPILE 153 118 300 all
+4618 strikeobj NAHAND 153 118 300 all
+4618 strikeobj YABRCK 153 118 300 all
+4618 killhouse USSR_House 3
+4618 killhouse Latin_House 3
+4618 killhouse Guild1_House 3
+4618 killhouse Warden_House 3
+4618 killhouse PsiCorps_House 3
+4618 killhouse Europeans_House 3
+4818 killhouse USSR_House 3
+4818 killhouse Latin_House 3
+4818 killhouse Guild1_House 3
+4818 killhouse Warden_House 3
+4818 killhouse PsiCorps_House 3
+4818 killhouse Europeans_House 3
+5018 killhouse USSR_House 3
+5018 killhouse Latin_House 3
+5018 killhouse Guild1_House 3
+5018 killhouse Warden_House 3
+5018 killhouse PsiCorps_House 3
+5018 killhouse Europeans_House 3
+5218 killhouse USSR_House 3
+5218 killhouse Latin_House 3
+5218 killhouse Guild1_House 3
+5218 killhouse Warden_House 3
+5218 killhouse PsiCorps_House 3
+5218 killhouse Europeans_House 3
+5218 strikeobj * 153 118 300 all
+5219 waitgone * 153 118 300 400
+5220 killhouse USSR_House 3
+5220 killhouse Latin_House 3
+5220 killhouse Guild1_House 3
+5220 killhouse Warden_House 3
+5220 killhouse PsiCorps_House 3
+5220 killhouse Europeans_House 3
+5220 strikeobj * 153 118 300 all
+5221 waitgone * 153 118 300 400
+5222 killhouse USSR_House 3
+5222 killhouse Latin_House 3
+5222 killhouse Guild1_House 3
+5222 killhouse Warden_House 3
+5222 killhouse PsiCorps_House 3
+5222 killhouse Europeans_House 3
+5222 strikeobj * 153 118 300 all
+5223 waitgone * 153 118 300 400
+5224 killhouse USSR_House 3
+5224 killhouse Latin_House 3
+5224 killhouse Guild1_House 3
+5224 killhouse Warden_House 3
+5224 killhouse PsiCorps_House 3
+5224 killhouse Europeans_House 3
+5224 strikeobj * 153 118 300 all
+5225 waitgone * 153 118 300 400
+5226 strikeobj GACNST 153 118 300 all
+5226 strikeobj NACNST 153 118 300 all
+5226 strikeobj YACNST 153 118 300 all
+5226 strikeobj GAWEAP 153 118 300 all
+5226 strikeobj NAWEAP 153 118 300 all
+5226 strikeobj YAWEAP 153 118 300 all
+5226 strikeobj GAAIRC 153 118 300 all
+5226 strikeobj GAYARD 153 118 300 all
+5226 strikeobj NAYARD 153 118 300 all
+5226 strikeobj YAYARD 153 118 300 all
+5226 strikeobj GAPILE 153 118 300 all
+5226 strikeobj NAHAND 153 118 300 all
+5226 strikeobj YABRCK 153 118 300 all
+5226 killhouse USSR_House 3
+5226 killhouse Latin_House 3
+5226 killhouse Guild1_House 3
+5226 killhouse Warden_House 3
+5226 killhouse PsiCorps_House 3
+5226 killhouse Europeans_House 3
+5426 killhouse USSR_House 3
+5426 killhouse Latin_House 3
+5426 killhouse Guild1_House 3
+5426 killhouse Warden_House 3
+5426 killhouse PsiCorps_House 3
+5426 killhouse Europeans_House 3
+5626 killhouse USSR_House 3
+5626 killhouse Latin_House 3
+5626 killhouse Guild1_House 3
+5626 killhouse Warden_House 3
+5626 killhouse PsiCorps_House 3
+5626 killhouse Europeans_House 3
+5826 killhouse USSR_House 3
+5826 killhouse Latin_House 3
+5826 killhouse Guild1_House 3
+5826 killhouse Warden_House 3
+5826 killhouse PsiCorps_House 3
+5826 killhouse Europeans_House 3
+5826 strikeobj * 153 118 300 all
+5827 waitgone * 153 118 300 400
+5828 killhouse USSR_House 3
+5828 killhouse Latin_House 3
+5828 killhouse Guild1_House 3
+5828 killhouse Warden_House 3
+5828 killhouse PsiCorps_House 3
+5828 killhouse Europeans_House 3
+5828 strikeobj NAGATE_B 170 144 1 all
+5858 waitgone NAGATE_B 170 144 1 900
+5859 killhouse USSR_House 3
+5859 killhouse Latin_House 3
+5859 killhouse Guild1_House 3
+5859 killhouse Warden_House 3
+5859 killhouse PsiCorps_House 3
+5859 killhouse Europeans_House 3
+5859 strikeobj NAGATE_B 170 144 1 all
+5889 waitgone NAGATE_B 170 144 1 900
+5890 killhouse USSR_House 3
+5890 killhouse Latin_House 3
+5890 killhouse Guild1_House 3
+5890 killhouse Warden_House 3
+5890 killhouse PsiCorps_House 3
+5890 killhouse Europeans_House 3
+5890 strikeobj NAGATE_B 170 144 1 all
+5920 waitgone NAGATE_B 170 144 1 900
+5921 killhouse USSR_House 3
+5921 killhouse Latin_House 3
+5921 killhouse Guild1_House 3
+5921 killhouse Warden_House 3
+5921 killhouse PsiCorps_House 3
+5921 killhouse Europeans_House 3
+5921 strikeobj NAGATE_B 170 144 1 all
+5951 waitgone NAGATE_B 170 144 1 900
+5952 killhouse USSR_House 3
+5952 killhouse Latin_House 3
+5952 killhouse Guild1_House 3
+5952 killhouse Warden_House 3
+5952 killhouse PsiCorps_House 3
+5952 killhouse Europeans_House 3
+5952 strikeobj NAGATE_B 170 144 1 all
+5982 waitgone NAGATE_B 170 144 1 900
+5983 killhouse USSR_House 3
+5983 killhouse Latin_House 3
+5983 killhouse Guild1_House 3
+5983 killhouse Warden_House 3
+5983 killhouse PsiCorps_House 3
+5983 killhouse Europeans_House 3
+5983 strikeobj CAMISC01 158 118 1 all
+6013 waitgone CAMISC01 158 118 1 900
+6014 killhouse USSR_House 3
+6014 killhouse Latin_House 3
+6014 killhouse Guild1_House 3
+6014 killhouse Warden_House 3
+6014 killhouse PsiCorps_House 3
+6014 killhouse Europeans_House 3
+6014 strikeobj CAMISC01 158 118 1 all
+6044 waitgone CAMISC01 158 118 1 900
+6045 killhouse USSR_House 3
+6045 killhouse Latin_House 3
+6045 killhouse Guild1_House 3
+6045 killhouse Warden_House 3
+6045 killhouse PsiCorps_House 3
+6045 killhouse Europeans_House 3
+6045 strikeobj CAMISC01 158 118 1 all
+6075 waitgone CAMISC01 158 118 1 900
+6076 killhouse USSR_House 3
+6076 killhouse Latin_House 3
+6076 killhouse Guild1_House 3
+6076 killhouse Warden_House 3
+6076 killhouse PsiCorps_House 3
+6076 killhouse Europeans_House 3
+6076 strikeobj CAMISC01 158 118 1 all
+6106 waitgone CAMISC01 158 118 1 900
+6107 killhouse USSR_House 3
+6107 killhouse Latin_House 3
+6107 killhouse Guild1_House 3
+6107 killhouse Warden_House 3
+6107 killhouse PsiCorps_House 3
+6107 killhouse Europeans_House 3
+6107 strikeobj CAMISC01 158 118 1 all
+6137 waitgone CAMISC01 158 118 1 900
+6138 killhouse USSR_House 3
+6138 killhouse Latin_House 3
+6138 killhouse Guild1_House 3
+6138 killhouse Warden_House 3
+6138 killhouse PsiCorps_House 3
+6138 killhouse Europeans_House 3
+6138 strikeobj CAMISC02 158 117 1 all
+6168 waitgone CAMISC02 158 117 1 900
+6169 killhouse USSR_House 3
+6169 killhouse Latin_House 3
+6169 killhouse Guild1_House 3
+6169 killhouse Warden_House 3
+6169 killhouse PsiCorps_House 3
+6169 killhouse Europeans_House 3
+6169 strikeobj CAMISC02 158 117 1 all
+6199 waitgone CAMISC02 158 117 1 900
+6200 killhouse USSR_House 3
+6200 killhouse Latin_House 3
+6200 killhouse Guild1_House 3
+6200 killhouse Warden_House 3
+6200 killhouse PsiCorps_House 3
+6200 killhouse Europeans_House 3
+6200 strikeobj CAMISC02 158 117 1 all
+6230 waitgone CAMISC02 158 117 1 900
+6231 killhouse USSR_House 3
+6231 killhouse Latin_House 3
+6231 killhouse Guild1_House 3
+6231 killhouse Warden_House 3
+6231 killhouse PsiCorps_House 3
+6231 killhouse Europeans_House 3
+6231 strikeobj CAMISC02 158 117 1 all
+6261 waitgone CAMISC02 158 117 1 900
+6262 killhouse USSR_House 3
+6262 killhouse Latin_House 3
+6262 killhouse Guild1_House 3
+6262 killhouse Warden_House 3
+6262 killhouse PsiCorps_House 3
+6262 killhouse Europeans_House 3
+6262 strikeobj CAMISC02 158 117 1 all
+6292 waitgone CAMISC02 158 117 1 900
+6293 findpath TANY 153 117
+6293 findpath E1 153 117
+6293 findpath SPY 153 119
+6294 move TANY 153 117
+6294 killhouse USSR_House 3
+6294 killhouse Latin_House 3
+6294 killhouse Guild1_House 3
+6294 killhouse Warden_House 3
+6294 killhouse PsiCorps_House 3
+6294 killhouse Europeans_House 3
+6594 move TANY 153 117
+6594 killhouse USSR_House 3
+6594 killhouse Latin_House 3
+6594 killhouse Guild1_House 3
+6594 killhouse Warden_House 3
+6594 killhouse PsiCorps_House 3
+6594 killhouse Europeans_House 3
+6894 move TANY 153 117
+6894 killhouse USSR_House 3
+6894 killhouse Latin_House 3
+6894 killhouse Guild1_House 3
+6894 killhouse Warden_House 3
+6894 killhouse PsiCorps_House 3
+6894 killhouse Europeans_House 3
+7194 move TANY 153 117
+7194 killhouse USSR_House 3
+7194 killhouse Latin_House 3
+7194 killhouse Guild1_House 3
+7194 killhouse Warden_House 3
+7194 killhouse PsiCorps_House 3
+7194 killhouse Europeans_House 3
+7494 move E1 153 117
+7494 killhouse USSR_House 3
+7494 killhouse Latin_House 3
+7494 killhouse Guild1_House 3
+7494 killhouse Warden_House 3
+7494 killhouse PsiCorps_House 3
+7494 killhouse Europeans_House 3
+7794 move E1 153 117
+7794 killhouse USSR_House 3
+7794 killhouse Latin_House 3
+7794 killhouse Guild1_House 3
+7794 killhouse Warden_House 3
+7794 killhouse PsiCorps_House 3
+7794 killhouse Europeans_House 3
+8094 move E1 153 117
+8094 killhouse USSR_House 3
+8094 killhouse Latin_House 3
+8094 killhouse Guild1_House 3
+8094 killhouse Warden_House 3
+8094 killhouse PsiCorps_House 3
+8094 killhouse Europeans_House 3
+8394 move E1 153 117
+8394 killhouse USSR_House 3
+8394 killhouse Latin_House 3
+8394 killhouse Guild1_House 3
+8394 killhouse Warden_House 3
+8394 killhouse PsiCorps_House 3
+8394 killhouse Europeans_House 3
+8694 move TANY 153 117
+8694 killhouse USSR_House 3
+8694 killhouse Latin_House 3
+8694 killhouse Guild1_House 3
+8694 killhouse Warden_House 3
+8694 killhouse PsiCorps_House 3
+8694 killhouse Europeans_House 3
+8994 move TANY 153 117
+8994 killhouse USSR_House 3
+8994 killhouse Latin_House 3
+8994 killhouse Guild1_House 3
+8994 killhouse Warden_House 3
+8994 killhouse PsiCorps_House 3
+8994 killhouse Europeans_House 3
+9294 move TANY 153 117
+9294 killhouse USSR_House 3
+9294 killhouse Latin_House 3
+9294 killhouse Guild1_House 3
+9294 killhouse Warden_House 3
+9294 killhouse PsiCorps_House 3
+9294 killhouse Europeans_House 3
+9594 move TANY 153 117
+9594 killhouse USSR_House 3
+9594 killhouse Latin_House 3
+9594 killhouse Guild1_House 3
+9594 killhouse Warden_House 3
+9594 killhouse PsiCorps_House 3
+9594 killhouse Europeans_House 3
+9894 waittrigger 01000059 600
+9896 enter SPY 153 120
+9896 killhouse USSR_House 3
+9896 killhouse Latin_House 3
+9896 killhouse Guild1_House 3
+9896 killhouse Warden_House 3
+9896 killhouse PsiCorps_House 3
+9896 killhouse Europeans_House 3
+10196 enter SPY 153 120
+10196 killhouse USSR_House 3
+10196 killhouse Latin_House 3
+10196 killhouse Guild1_House 3
+10196 killhouse Warden_House 3
+10196 killhouse PsiCorps_House 3
+10196 killhouse Europeans_House 3
+10496 enter SPY 153 120
+10496 killhouse USSR_House 3
+10496 killhouse Latin_House 3
+10496 killhouse Guild1_House 3
+10496 killhouse Warden_House 3
+10496 killhouse PsiCorps_House 3
+10496 killhouse Europeans_House 3
+10796 enter SPY 153 120
+10796 killhouse USSR_House 3
+10796 killhouse Latin_House 3
+10796 killhouse Guild1_House 3
+10796 killhouse Warden_House 3
+10796 killhouse PsiCorps_House 3
+10796 killhouse Europeans_House 3
+11096 enter SPY 153 120
+11096 killhouse USSR_House 3
+11096 killhouse Latin_House 3
+11096 killhouse Guild1_House 3
+11096 killhouse Warden_House 3
+11096 killhouse PsiCorps_House 3
+11096 killhouse Europeans_House 3
+11396 enter SPY 153 120
+11396 killhouse USSR_House 3
+11396 killhouse Latin_House 3
+11396 killhouse Guild1_House 3
+11396 killhouse Warden_House 3
+11396 killhouse PsiCorps_House 3
+11396 killhouse Europeans_House 3
+11696 enter SPY 153 120
+11696 killhouse USSR_House 3
+11696 killhouse Latin_House 3
+11696 killhouse Guild1_House 3
+11696 killhouse Warden_House 3
+11696 killhouse PsiCorps_House 3
+11696 killhouse Europeans_House 3
+11996 enter SPY 153 120
+11996 killhouse USSR_House 3
+11996 killhouse Latin_House 3
+11996 killhouse Guild1_House 3
+11996 killhouse Warden_House 3
+11996 killhouse PsiCorps_House 3
+11996 killhouse Europeans_House 3
+12296 enter SPY 153 120
+12296 killhouse USSR_House 3
+12296 killhouse Latin_House 3
+12296 killhouse Guild1_House 3
+12296 killhouse Warden_House 3
+12296 killhouse PsiCorps_House 3
+12296 killhouse Europeans_House 3
+12596 enter SPY 153 120
+12596 killhouse USSR_House 3
+12596 killhouse Latin_House 3
+12596 killhouse Guild1_House 3
+12596 killhouse Warden_House 3
+12596 killhouse PsiCorps_House 3
+12596 killhouse Europeans_House 3
+12896 enter SPY 153 120
+12896 killhouse USSR_House 3
+12896 killhouse Latin_House 3
+12896 killhouse Guild1_House 3
+12896 killhouse Warden_House 3
+12896 killhouse PsiCorps_House 3
+12896 killhouse Europeans_House 3
+13197 move SHAD 60 94
+13197 killhouse USSR_House 3
+13197 killhouse Latin_House 3
+13197 killhouse Guild1_House 3
+13197 killhouse Warden_House 3
+13197 killhouse PsiCorps_House 3
+13197 killhouse Europeans_House 3
+13497 move SHAD 60 94
+13497 killhouse USSR_House 3
+13497 killhouse Latin_House 3
+13497 killhouse Guild1_House 3
+13497 killhouse Warden_House 3
+13497 killhouse PsiCorps_House 3
+13497 killhouse Europeans_House 3
+13797 move SHAD 60 94
+13797 killhouse USSR_House 3
+13797 killhouse Latin_House 3
+13797 killhouse Guild1_House 3
+13797 killhouse Warden_House 3
+13797 killhouse PsiCorps_House 3
+13797 killhouse Europeans_House 3
+14097 unload 59 95
+14097 unload 60 94
+14097 killhouse USSR_House 3
+14097 killhouse Latin_House 3
+14097 killhouse Guild1_House 3
+14097 killhouse Warden_House 3
+14097 killhouse PsiCorps_House 3
+14097 killhouse Europeans_House 3
+14197 unload 59 95
+14197 unload 60 94
+14197 killhouse USSR_House 3
+14197 killhouse Latin_House 3
+14197 killhouse Guild1_House 3
+14197 killhouse Warden_House 3
+14197 killhouse PsiCorps_House 3
+14197 killhouse Europeans_House 3
+14297 unload 59 95
+14297 unload 60 94
+14297 killhouse USSR_House 3
+14297 killhouse Latin_House 3
+14297 killhouse Guild1_House 3
+14297 killhouse Warden_House 3
+14297 killhouse PsiCorps_House 3
+14297 killhouse Europeans_House 3
+14398 spy SPY 56 90
+14398 killhouse USSR_House 3
+14398 killhouse Latin_House 3
+14398 killhouse Guild1_House 3
+14398 killhouse Warden_House 3
+14398 killhouse PsiCorps_House 3
+14398 killhouse Europeans_House 3
+14698 spy SPY 56 90
+14698 killhouse USSR_House 3
+14698 killhouse Latin_House 3
+14698 killhouse Guild1_House 3
+14698 killhouse Warden_House 3
+14698 killhouse PsiCorps_House 3
+14698 killhouse Europeans_House 3
+14998 spy SPY 56 90
+14998 killhouse USSR_House 3
+14998 killhouse Latin_House 3
+14998 killhouse Guild1_House 3
+14998 killhouse Warden_House 3
+14998 killhouse PsiCorps_House 3
+14998 killhouse Europeans_House 3
+15298 spy SPY 56 90
+15298 killhouse USSR_House 3
+15298 killhouse Latin_House 3
+15298 killhouse Guild1_House 3
+15298 killhouse Warden_House 3
+15298 killhouse PsiCorps_House 3
+15298 killhouse Europeans_House 3
+15598 spy SPY 56 90
+15598 killhouse USSR_House 3
+15598 killhouse Latin_House 3
+15598 killhouse Guild1_House 3
+15598 killhouse Warden_House 3
+15598 killhouse PsiCorps_House 3
+15598 killhouse Europeans_House 3
+15898 spy SPY 56 90
+15898 killhouse USSR_House 3
+15898 killhouse Latin_House 3
+15898 killhouse Guild1_House 3
+15898 killhouse Warden_House 3
+15898 killhouse PsiCorps_House 3
+15898 killhouse Europeans_House 3
+16198 waittrigger 01000051 600
+16200 killhouse USSR_House 3
+16200 killhouse Latin_House 3
+16200 killhouse Guild1_House 3
+16200 killhouse Warden_House 3
+16200 killhouse PsiCorps_House 3
+16200 killhouse Europeans_House 3
+16500 killhouse USSR_House 3
+16500 killhouse Latin_House 3
+16500 killhouse Guild1_House 3
+16500 killhouse Warden_House 3
+16500 killhouse PsiCorps_House 3
+16500 killhouse Europeans_House 3
+16800 killhouse USSR_House 3
+16800 killhouse Latin_House 3
+16800 killhouse Guild1_House 3
+16800 killhouse Warden_House 3
+16800 killhouse PsiCorps_House 3
+16800 killhouse Europeans_House 3
+17100 killhouse USSR_House 3
+17100 killhouse Latin_House 3
+17100 killhouse Guild1_House 3
+17100 killhouse Warden_House 3
+17100 killhouse PsiCorps_House 3
+17100 killhouse Europeans_House 3
+17400 killhouse USSR_House 3
+17400 killhouse Latin_House 3
+17400 killhouse Guild1_House 3
+17400 killhouse Warden_House 3
+17400 killhouse PsiCorps_House 3
+17400 killhouse Europeans_House 3
+17700 killhouse USSR_House 3
+17700 killhouse Latin_House 3
+17700 killhouse Guild1_House 3
+17700 killhouse Warden_House 3
+17700 killhouse PsiCorps_House 3
+17700 killhouse Europeans_House 3
+18000 killhouse USSR_House 3
+18000 killhouse Latin_House 3
+18000 killhouse Guild1_House 3
+18000 killhouse Warden_House 3
+18000 killhouse PsiCorps_House 3
+18000 killhouse Europeans_House 3
+18300 killhouse USSR_House 3
+18300 killhouse Latin_House 3
+18300 killhouse Guild1_House 3
+18300 killhouse Warden_House 3
+18300 killhouse PsiCorps_House 3
+18300 killhouse Europeans_House 3
+18600 killhouse USSR_House 3
+18600 killhouse Latin_House 3
+18600 killhouse Guild1_House 3
+18600 killhouse Warden_House 3
+18600 killhouse PsiCorps_House 3
+18600 killhouse Europeans_House 3
+18700 killhouse USSR_House 3
+18700 killhouse Latin_House 3
+18700 killhouse Guild1_House 3
+18700 killhouse Warden_House 3
+18700 killhouse PsiCorps_House 3
+18700 killhouse Europeans_House 3
+18700 strikeobj CAMINF 56 90 1 all
+18730 waitgone CAMINF 56 90 1 600
+18731 killhouse USSR_House 3
+18731 killhouse Latin_House 3
+18731 killhouse Guild1_House 3
+18731 killhouse Warden_House 3
+18731 killhouse PsiCorps_House 3
+18731 killhouse Europeans_House 3
+18731 strikeobj CAMINF 56 90 1 all
+18761 waitgone CAMINF 56 90 1 600
+18762 killhouse USSR_House 3
+18762 killhouse Latin_House 3
+18762 killhouse Guild1_House 3
+18762 killhouse Warden_House 3
+18762 killhouse PsiCorps_House 3
+18762 killhouse Europeans_House 3
+18762 strikeobj CAMINF 56 90 1 all
+18792 waitgone CAMINF 56 90 1 600
+18793 killhouse USSR_House 3
+18793 killhouse Latin_House 3
+18793 killhouse Guild1_House 3
+18793 killhouse Warden_House 3
+18793 killhouse PsiCorps_House 3
+18793 killhouse Europeans_House 3
+18793 strikeobj CAMINF 56 90 1 all
+18823 waitgone CAMINF 56 90 1 600
+18824 killhouse USSR_House 3
+18824 killhouse Latin_House 3
+18824 killhouse Guild1_House 3
+18824 killhouse Warden_House 3
+18824 killhouse PsiCorps_House 3
+18824 killhouse Europeans_House 3
+18824 strikeobj CAMINF 56 90 1 all
+18854 waitgone CAMINF 56 90 1 600
+18855 killhouse USSR_House 3
+18855 killhouse Latin_House 3
+18855 killhouse Guild1_House 3
+18855 killhouse Warden_House 3
+18855 killhouse PsiCorps_House 3
+18855 killhouse Europeans_House 3
+18855 strikeobj CAMINF 56 90 1 all
+18885 waitgone CAMINF 56 90 1 600
+18886 killhouse USSR_House 3
+18886 killhouse Latin_House 3
+18886 killhouse Guild1_House 3
+18886 killhouse Warden_House 3
+18886 killhouse PsiCorps_House 3
+18886 killhouse Europeans_House 3
+18886 strikeobj CAMINF 56 90 1 all
+18916 waitgone CAMINF 56 90 1 600
+18917 killhouse USSR_House 3
+18917 killhouse Latin_House 3
+18917 killhouse Guild1_House 3
+18917 killhouse Warden_House 3
+18917 killhouse PsiCorps_House 3
+18917 killhouse Europeans_House 3
+18917 strikeobj CAMINF 56 90 1 all
+18947 waitgone CAMINF 56 90 1 600
+18948 waittrigger 01000021 1500
+18950 killhouse USSR_House 3
+18950 killhouse Latin_House 3
+18950 killhouse Guild1_House 3
+18950 killhouse Warden_House 3
+18950 killhouse PsiCorps_House 3
+18950 killhouse Europeans_House 3
+18950 strikeobj CAHALL02N 48 84 1 all
+18980 waitgone CAHALL02N 48 84 1 700
+18981 killhouse USSR_House 3
+18981 killhouse Latin_House 3
+18981 killhouse Guild1_House 3
+18981 killhouse Warden_House 3
+18981 killhouse PsiCorps_House 3
+18981 killhouse Europeans_House 3
+18981 strikeobj CAHALL02N 48 84 1 all
+19011 waitgone CAHALL02N 48 84 1 700
+19012 killhouse USSR_House 3
+19012 killhouse Latin_House 3
+19012 killhouse Guild1_House 3
+19012 killhouse Warden_House 3
+19012 killhouse PsiCorps_House 3
+19012 killhouse Europeans_House 3
+19012 strikeobj CAHALL02N 48 84 1 all
+19042 waitgone CAHALL02N 48 84 1 700
+19043 killhouse USSR_House 3
+19043 killhouse Latin_House 3
+19043 killhouse Guild1_House 3
+19043 killhouse Warden_House 3
+19043 killhouse PsiCorps_House 3
+19043 killhouse Europeans_House 3
+19043 strikeobj CAHALL02N 48 84 1 all
+19073 waitgone CAHALL02N 48 84 1 700
+19074 killhouse USSR_House 3
+19074 killhouse Latin_House 3
+19074 killhouse Guild1_House 3
+19074 killhouse Warden_House 3
+19074 killhouse PsiCorps_House 3
+19074 killhouse Europeans_House 3
+19074 strikeobj CAHALL02N 48 84 1 all
+19104 waitgone CAHALL02N 48 84 1 700
+19105 killhouse USSR_House 3
+19105 killhouse Latin_House 3
+19105 killhouse Guild1_House 3
+19105 killhouse Warden_House 3
+19105 killhouse PsiCorps_House 3
+19105 killhouse Europeans_House 3
+19105 strikeobj CAHALL02N 48 84 1 all
+19135 waitgone CAHALL02N 48 84 1 700
+19136 killhouse USSR_House 3
+19136 killhouse Latin_House 3
+19136 killhouse Guild1_House 3
+19136 killhouse Warden_House 3
+19136 killhouse PsiCorps_House 3
+19136 killhouse Europeans_House 3
+19136 strikeobj CAHALL02N 48 84 1 all
+19166 waitgone CAHALL02N 48 84 1 700
+19167 killhouse USSR_House 3
+19167 killhouse Latin_House 3
+19167 killhouse Guild1_House 3
+19167 killhouse Warden_House 3
+19167 killhouse PsiCorps_House 3
+19167 killhouse Europeans_House 3
+19167 strikeobj CAHALL02N 48 84 1 all
+19197 waitgone CAHALL02N 48 84 1 700
+19198 killhouse USSR_House 3
+19198 killhouse Latin_House 3
+19198 killhouse Guild1_House 3
+19198 killhouse Warden_House 3
+19198 killhouse PsiCorps_House 3
+19198 killhouse Europeans_House 3
+19198 strikeobj CAHALL02N 92 63 1 all
+19228 waitgone CAHALL02N 92 63 1 700
+19229 killhouse USSR_House 3
+19229 killhouse Latin_House 3
+19229 killhouse Guild1_House 3
+19229 killhouse Warden_House 3
+19229 killhouse PsiCorps_House 3
+19229 killhouse Europeans_House 3
+19229 strikeobj CAHALL02N 92 63 1 all
+19259 waitgone CAHALL02N 92 63 1 700
+19260 killhouse USSR_House 3
+19260 killhouse Latin_House 3
+19260 killhouse Guild1_House 3
+19260 killhouse Warden_House 3
+19260 killhouse PsiCorps_House 3
+19260 killhouse Europeans_House 3
+19260 strikeobj CAHALL02N 92 63 1 all
+19290 waitgone CAHALL02N 92 63 1 700
+19291 killhouse USSR_House 3
+19291 killhouse Latin_House 3
+19291 killhouse Guild1_House 3
+19291 killhouse Warden_House 3
+19291 killhouse PsiCorps_House 3
+19291 killhouse Europeans_House 3
+19291 strikeobj CAHALL02N 92 63 1 all
+19321 waitgone CAHALL02N 92 63 1 700
+19322 killhouse USSR_House 3
+19322 killhouse Latin_House 3
+19322 killhouse Guild1_House 3
+19322 killhouse Warden_House 3
+19322 killhouse PsiCorps_House 3
+19322 killhouse Europeans_House 3
+19322 strikeobj CAHALL02N 92 63 1 all
+19352 waitgone CAHALL02N 92 63 1 700
+19353 killhouse USSR_House 3
+19353 killhouse Latin_House 3
+19353 killhouse Guild1_House 3
+19353 killhouse Warden_House 3
+19353 killhouse PsiCorps_House 3
+19353 killhouse Europeans_House 3
+19353 strikeobj CAHALL02N 92 63 1 all
+19383 waitgone CAHALL02N 92 63 1 700
+19384 killhouse USSR_House 3
+19384 killhouse Latin_House 3
+19384 killhouse Guild1_House 3
+19384 killhouse Warden_House 3
+19384 killhouse PsiCorps_House 3
+19384 killhouse Europeans_House 3
+19384 strikeobj CAHALL02N 92 63 1 all
+19414 waitgone CAHALL02N 92 63 1 700
+19415 killhouse USSR_House 3
+19415 killhouse Latin_House 3
+19415 killhouse Guild1_House 3
+19415 killhouse Warden_House 3
+19415 killhouse PsiCorps_House 3
+19415 killhouse Europeans_House 3
+19415 strikeobj CAHALL02N 92 63 1 all
+19445 waitgone CAHALL02N 92 63 1 700
+19446 killhouse USSR_House 3
+19446 killhouse Latin_House 3
+19446 killhouse Guild1_House 3
+19446 killhouse Warden_House 3
+19446 killhouse PsiCorps_House 3
+19446 killhouse Europeans_House 3
+19446 strikeobj CAHALL02N 107 139 1 all
+19476 waitgone CAHALL02N 107 139 1 700
+19477 killhouse USSR_House 3
+19477 killhouse Latin_House 3
+19477 killhouse Guild1_House 3
+19477 killhouse Warden_House 3
+19477 killhouse PsiCorps_House 3
+19477 killhouse Europeans_House 3
+19477 strikeobj CAHALL02N 107 139 1 all
+19507 waitgone CAHALL02N 107 139 1 700
+19508 killhouse USSR_House 3
+19508 killhouse Latin_House 3
+19508 killhouse Guild1_House 3
+19508 killhouse Warden_House 3
+19508 killhouse PsiCorps_House 3
+19508 killhouse Europeans_House 3
+19508 strikeobj CAHALL02N 107 139 1 all
+19538 waitgone CAHALL02N 107 139 1 700
+19539 killhouse USSR_House 3
+19539 killhouse Latin_House 3
+19539 killhouse Guild1_House 3
+19539 killhouse Warden_House 3
+19539 killhouse PsiCorps_House 3
+19539 killhouse Europeans_House 3
+19539 strikeobj CAHALL02N 107 139 1 all
+19569 waitgone CAHALL02N 107 139 1 700
+19570 killhouse USSR_House 3
+19570 killhouse Latin_House 3
+19570 killhouse Guild1_House 3
+19570 killhouse Warden_House 3
+19570 killhouse PsiCorps_House 3
+19570 killhouse Europeans_House 3
+19570 strikeobj CAHALL02N 107 139 1 all
+19600 waitgone CAHALL02N 107 139 1 700
+19601 killhouse USSR_House 3
+19601 killhouse Latin_House 3
+19601 killhouse Guild1_House 3
+19601 killhouse Warden_House 3
+19601 killhouse PsiCorps_House 3
+19601 killhouse Europeans_House 3
+19601 strikeobj CAHALL02N 107 139 1 all
+19631 waitgone CAHALL02N 107 139 1 700
+19632 killhouse USSR_House 3
+19632 killhouse Latin_House 3
+19632 killhouse Guild1_House 3
+19632 killhouse Warden_House 3
+19632 killhouse PsiCorps_House 3
+19632 killhouse Europeans_House 3
+19632 strikeobj CAHALL02N 107 139 1 all
+19662 waitgone CAHALL02N 107 139 1 700
+19663 killhouse USSR_House 3
+19663 killhouse Latin_House 3
+19663 killhouse Guild1_House 3
+19663 killhouse Warden_House 3
+19663 killhouse PsiCorps_House 3
+19663 killhouse Europeans_House 3
+19663 strikeobj CAHALL02N 107 139 1 all
+19693 waitgone CAHALL02N 107 139 1 700
+19694 killhouse USSR_House 3
+19694 killhouse Latin_House 3
+19694 killhouse Guild1_House 3
+19694 killhouse Warden_House 3
+19694 killhouse PsiCorps_House 3
+19694 killhouse Europeans_House 3
+19694 strikeobj CAHALL02N 23 50 1 all
+19724 waitgone CAHALL02N 23 50 1 700
+19725 killhouse USSR_House 3
+19725 killhouse Latin_House 3
+19725 killhouse Guild1_House 3
+19725 killhouse Warden_House 3
+19725 killhouse PsiCorps_House 3
+19725 killhouse Europeans_House 3
+19725 strikeobj CAHALL02N 23 50 1 all
+19755 waitgone CAHALL02N 23 50 1 700
+19756 killhouse USSR_House 3
+19756 killhouse Latin_House 3
+19756 killhouse Guild1_House 3
+19756 killhouse Warden_House 3
+19756 killhouse PsiCorps_House 3
+19756 killhouse Europeans_House 3
+19756 strikeobj CAHALL02N 23 50 1 all
+19786 waitgone CAHALL02N 23 50 1 700
+19787 killhouse USSR_House 3
+19787 killhouse Latin_House 3
+19787 killhouse Guild1_House 3
+19787 killhouse Warden_House 3
+19787 killhouse PsiCorps_House 3
+19787 killhouse Europeans_House 3
+19787 strikeobj CAHALL02N 23 50 1 all
+19817 waitgone CAHALL02N 23 50 1 700
+19818 killhouse USSR_House 3
+19818 killhouse Latin_House 3
+19818 killhouse Guild1_House 3
+19818 killhouse Warden_House 3
+19818 killhouse PsiCorps_House 3
+19818 killhouse Europeans_House 3
+19818 strikeobj CAHALL02N 23 50 1 all
+19848 waitgone CAHALL02N 23 50 1 700
+19849 killhouse USSR_House 3
+19849 killhouse Latin_House 3
+19849 killhouse Guild1_House 3
+19849 killhouse Warden_House 3
+19849 killhouse PsiCorps_House 3
+19849 killhouse Europeans_House 3
+19849 strikeobj CAHALL02N 23 50 1 all
+19879 waitgone CAHALL02N 23 50 1 700
+19880 killhouse USSR_House 3
+19880 killhouse Latin_House 3
+19880 killhouse Guild1_House 3
+19880 killhouse Warden_House 3
+19880 killhouse PsiCorps_House 3
+19880 killhouse Europeans_House 3
+19880 strikeobj CAHALL02N 23 50 1 all
+19910 waitgone CAHALL02N 23 50 1 700
+19911 killhouse USSR_House 3
+19911 killhouse Latin_House 3
+19911 killhouse Guild1_House 3
+19911 killhouse Warden_House 3
+19911 killhouse PsiCorps_House 3
+19911 killhouse Europeans_House 3
+19911 strikeobj CAHALL02N 23 50 1 all
+19941 waitgone CAHALL02N 23 50 1 700
+19942 waittrigger 01000035 2500
+20244 quit

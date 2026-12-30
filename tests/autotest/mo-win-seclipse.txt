@@ -1,682 +1,4120 @@
-; Mental Omega Special Ops: Eclipse (SECLIPSE) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet Special Op 2: Eclipse [SECLIPSE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-seclipse.txt -Mods MentalOmega -Map SECLIPSE.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN] 5.Real Win
-; forced-win script for SECLIPSE, generated from the trigger chain
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-seclipse.txt -Mods MentalOmega -Map SECLIPSE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force destroys the three control centers and both Pacific Front bases.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: Chinese House win" near frame 41300 by trigger 01000249.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000043 4000
-;; r0 01000182 destroy GASCPF
-10 kill GASCPF
-;; r0 01000183 destroy GASCPF
-40 kill GASCPF
-;; r0 01000209 destroy GASCPF
-70 kill GASCPF
-;; r0 01000210 destroy GASCPF
-100 kill GASCPF
-;; r0 01000216 destroy GASCPF
-130 kill GASCPF
-;; r0 01000217 destroy GASCPF
-160 kill GASCPF
-;; r0 01000241 destroy GACNST
-190 kill GACNST
-;; r0 01000241 destroy GATECH
-220 kill GATECH
-;; r0 01000241 destroy GAOREP
-250 kill GAOREP
-;; r0 01000241 destroy GADEPO
-280 kill GADEPO
-;; r0 01000241 destroy GAPILE
-310 kill GAPILE
-;; r0 01000241 destroy GAWEAP
-340 kill GAWEAP
-;; r0 01000241 destroy GAAIRC
-370 kill GAAIRC
-;; r0 01000241 destroy GAWEAPB
-400 kill GAWEAPB
-;; r0 01000243 destroy GACNST
-430 kill GACNST
-;; r0 01000243 destroy GATECH
-460 kill GATECH
-;; r0 01000243 destroy GAOREP
-490 kill GAOREP
-;; r0 01000243 destroy GADEPO
-520 kill GADEPO
-;; r0 01000243 destroy GAPILE
-550 kill GAPILE
-;; r0 01000243 destroy GAWEAP
-580 kill GAWEAP
-;; r0 01000243 destroy GAAIRC
-610 kill GAAIRC
-;; r0 01000243 destroy GAWEAPB
-640 kill GAWEAPB
-;; r0 01000245 destroy GABSTA
-670 kill GABSTA
-;; r0 01000245 destroy house Guild1
-700 killhouse Guild1 0
-
-930 kill GASCPF
-
-960 kill GASCPF
-
-990 kill GASCPF
-
-1020 kill GASCPF
-
-1050 kill GASCPF
-
-1080 kill GASCPF
-
-1110 kill GACNST
-
-1140 kill GATECH
-
-1170 kill GAOREP
-
-1200 kill GADEPO
-
-1230 kill GAPILE
-
-1260 kill GAWEAP
-
-1290 kill GAAIRC
-
-1320 kill GAWEAPB
-
-1350 kill GACNST
-
-1380 kill GATECH
-
-1410 kill GAOREP
-
-1440 kill GADEPO
-
-1470 kill GAPILE
-
-1500 kill GAWEAP
-
-1530 kill GAAIRC
-
-1560 kill GAWEAPB
-
-1590 kill GABSTA
-
-1620 killhouse Guild1 0
-
-1850 kill GASCPF
-
-1880 kill GASCPF
-
-1910 kill GASCPF
-
-1940 kill GASCPF
-
-1970 kill GASCPF
-
-2000 kill GASCPF
-
-2030 kill GACNST
-
-2060 kill GATECH
-
-2090 kill GAOREP
-
-2120 kill GADEPO
-
-2150 kill GAPILE
-
-2180 kill GAWEAP
-
-2210 kill GAAIRC
-
-2240 kill GAWEAPB
-
-2270 kill GACNST
-
-2300 kill GATECH
-
-2330 kill GAOREP
-
-2360 kill GADEPO
-
-2390 kill GAPILE
-
-2420 kill GAWEAP
-
-2450 kill GAAIRC
-
-2480 kill GAWEAPB
-
-2510 kill GABSTA
-
-2540 killhouse Guild1 0
-
-2770 kill GASCPF
-
-2800 kill GASCPF
-
-2830 kill GASCPF
-
-2860 kill GASCPF
-
-2890 kill GASCPF
-
-2920 kill GASCPF
-
-2950 kill GACNST
-
-2980 kill GATECH
-
-3010 kill GAOREP
-
-3040 kill GADEPO
-
-3070 kill GAPILE
-
-3100 kill GAWEAP
-
-3130 kill GAAIRC
-
-3160 kill GAWEAPB
-
-3190 kill GACNST
-
-3220 kill GATECH
-
-3250 kill GAOREP
-
-3280 kill GADEPO
-
-3310 kill GAPILE
-
-3340 kill GAWEAP
-
-3370 kill GAAIRC
-
-3400 kill GAWEAPB
-
-3430 kill GABSTA
-
-3460 killhouse Guild1 0
-
-3690 kill GASCPF
-
-3720 kill GASCPF
-
-3750 kill GASCPF
-
-3780 kill GASCPF
-
-3810 kill GASCPF
-
-3840 kill GASCPF
-
-3870 kill GACNST
-
-3900 kill GATECH
-
-3930 kill GAOREP
-
-3960 kill GADEPO
-
-3990 kill GAPILE
-
-4020 kill GAWEAP
-
-4050 kill GAAIRC
-
-4080 kill GAWEAPB
-
-4110 kill GACNST
-
-4140 kill GATECH
-
-4170 kill GAOREP
-
-4200 kill GADEPO
-
-4230 kill GAPILE
-
-4260 kill GAWEAP
-
-4290 kill GAAIRC
-
-4320 kill GAWEAPB
-
-4350 kill GABSTA
-
-4380 killhouse Guild1 0
-
-4610 kill GASCPF
-
-4640 kill GASCPF
-
-4670 kill GASCPF
-
-4700 kill GASCPF
-
-4730 kill GASCPF
-
-4760 kill GASCPF
-
-4790 kill GACNST
-
-4820 kill GATECH
-
-4850 kill GAOREP
-
-4880 kill GADEPO
-
-4910 kill GAPILE
-
-4940 kill GAWEAP
-
-4970 kill GAAIRC
-
-5000 kill GAWEAPB
-
-5030 kill GACNST
-
-5060 kill GATECH
-
-5090 kill GAOREP
-
-5120 kill GADEPO
-
-5150 kill GAPILE
-
-5180 kill GAWEAP
-
-5210 kill GAAIRC
-
-5240 kill GAWEAPB
-
-5270 kill GABSTA
-
-5300 killhouse Guild1 0
-
-5530 kill GASCPF
-
-5560 kill GASCPF
-
-5590 kill GASCPF
-
-5620 kill GASCPF
-
-5650 kill GASCPF
-
-5680 kill GASCPF
-
-5710 kill GACNST
-
-5740 kill GATECH
-
-5770 kill GAOREP
-
-5800 kill GADEPO
-
-5830 kill GAPILE
-
-5860 kill GAWEAP
-
-5890 kill GAAIRC
-
-5920 kill GAWEAPB
-
-5950 kill GACNST
-
-5980 kill GATECH
-
-6010 kill GAOREP
-
-6040 kill GADEPO
-
-6070 kill GAPILE
-
-6100 kill GAWEAP
-
-6130 kill GAAIRC
-
-6160 kill GAWEAPB
-
-6190 kill GABSTA
-
-6220 killhouse Guild1 0
-
-6450 kill GASCPF
-
-6480 kill GASCPF
-
-6510 kill GASCPF
-
-6540 kill GASCPF
-
-6570 kill GASCPF
-
-6600 kill GASCPF
-
-6630 kill GACNST
-
-6660 kill GATECH
-
-6690 kill GAOREP
-
-6720 kill GADEPO
-
-6750 kill GAPILE
-
-6780 kill GAWEAP
-
-6810 kill GAAIRC
-
-6840 kill GAWEAPB
-
-6870 kill GACNST
-
-6900 kill GATECH
-
-6930 kill GAOREP
-
-6960 kill GADEPO
-
-6990 kill GAPILE
-
-7020 kill GAWEAP
-
-7050 kill GAAIRC
-
-7080 kill GAWEAPB
-
-7110 kill GABSTA
-
-7140 killhouse Guild1 0
-
-7370 kill GASCPF
-
-7400 kill GASCPF
-
-7430 kill GASCPF
-
-7460 kill GASCPF
-
-7490 kill GASCPF
-
-7520 kill GASCPF
-
-7550 kill GACNST
-
-7580 kill GATECH
-
-7610 kill GAOREP
-
-7640 kill GADEPO
-
-7670 kill GAPILE
-
-7700 kill GAWEAP
-
-7730 kill GAAIRC
-
-7760 kill GAWEAPB
-
-7790 kill GACNST
-
-7820 kill GATECH
-
-7850 kill GAOREP
-
-7880 kill GADEPO
-
-7910 kill GAPILE
-
-7940 kill GAWEAP
-
-7970 kill GAAIRC
-
-8000 kill GAWEAPB
-
-8030 kill GABSTA
-
-8060 killhouse Guild1 0
-
-8290 kill GASCPF
-
-8320 kill GASCPF
-
-8350 kill GASCPF
-
-8380 kill GASCPF
-
-8410 kill GASCPF
-
-8440 kill GASCPF
-
-8470 kill GACNST
-
-8500 kill GATECH
-
-8530 kill GAOREP
-
-8560 kill GADEPO
-
-8590 kill GAPILE
-
-8620 kill GAWEAP
-
-8650 kill GAAIRC
-
-8680 kill GAWEAPB
-
-8710 kill GACNST
-
-8740 kill GATECH
-
-8770 kill GAOREP
-
-8800 kill GADEPO
-
-8830 kill GAPILE
-
-8860 kill GAWEAP
-
-8890 kill GAAIRC
-
-8920 kill GAWEAPB
-
-8950 kill GABSTA
-
-8980 killhouse Guild1 0
-
-9210 kill GASCPF
-
-9240 kill GASCPF
-
-9270 kill GASCPF
-
-9300 kill GASCPF
-
-9330 kill GASCPF
-
-9360 kill GASCPF
-
-9390 kill GACNST
-
-9420 kill GATECH
-
-9450 kill GAOREP
-
-9480 kill GADEPO
-
-9510 kill GAPILE
-
-9540 kill GAWEAP
-
-9570 kill GAAIRC
-
-9600 kill GAWEAPB
-
-9630 kill GACNST
-
-9660 kill GATECH
-
-9690 kill GAOREP
-
-9720 kill GADEPO
-
-9750 kill GAPILE
-
-9780 kill GAWEAP
-
-9810 kill GAAIRC
-
-9840 kill GAWEAPB
-
-9870 kill GABSTA
-
-9900 killhouse Guild1 0
-
-10130 kill GASCPF
-
-10160 kill GASCPF
-
-10190 kill GASCPF
-
-10220 kill GASCPF
-
-10250 kill GASCPF
-
-10280 kill GASCPF
-
-10310 kill GACNST
-
-10340 kill GATECH
-
-10370 kill GAOREP
-
-10400 kill GADEPO
-
-10430 kill GAPILE
-
-10460 kill GAWEAP
-
-10490 kill GAAIRC
-
-10520 kill GAWEAPB
-
-10550 kill GACNST
-
-10580 kill GATECH
-
-10610 kill GAOREP
-
-10640 kill GADEPO
-
-10670 kill GAPILE
-
-10700 kill GAWEAP
-
-10730 kill GAAIRC
-
-10760 kill GAWEAPB
-
-10790 kill GABSTA
-
-10820 killhouse Guild1 0
-
-11050 kill GASCPF
-
-11080 kill GASCPF
-
-11110 kill GASCPF
-
-11140 kill GASCPF
-
-11170 kill GASCPF
-
-11200 kill GASCPF
-
-11230 kill GACNST
-
-11260 kill GATECH
-
-11290 kill GAOREP
-
-11320 kill GADEPO
-
-11350 kill GAPILE
-
-11380 kill GAWEAP
-
-11410 kill GAAIRC
-
-11440 kill GAWEAPB
-
-11470 kill GACNST
-
-11500 kill GATECH
-
-11530 kill GAOREP
-
-11560 kill GADEPO
-
-11590 kill GAPILE
-
-11620 kill GAWEAP
-
-11650 kill GAAIRC
-
-11680 kill GAWEAPB
-
-11710 kill GABSTA
-
-11740 killhouse Guild1 0
-
-11970 kill GASCPF
-
-12000 kill GASCPF
-
-12030 kill GASCPF
-
-12060 kill GASCPF
-
-12090 kill GASCPF
-
-12120 kill GASCPF
-
-12150 kill GACNST
-
-12180 kill GATECH
-
-12210 kill GAOREP
-
-12240 kill GADEPO
-
-12270 kill GAPILE
-
-12300 kill GAWEAP
-
-12330 kill GAAIRC
-
-12360 kill GAWEAPB
-
-12390 kill GACNST
-
-12420 kill GATECH
-
-12450 kill GAOREP
-
-12480 kill GADEPO
-
-12510 kill GAPILE
-
-12540 kill GAWEAP
-
-12570 kill GAAIRC
-
-12600 kill GAWEAPB
-
-12630 kill GABSTA
-
-12660 killhouse Guild1 0
-12890 waittrigger 01000249 1500
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+710 killhouse Pacific_House 3
+710 killhouse PsiCorps_House 3
+710 killhouse ScorpionCell_House 3
+710 killhouse Headquaters_House 3
+710 killhouse Guild1_House 3
+710 killhouse PF_2_House 3
+710 killhouse Guild3_House 3
+710 place EMPR
+710 produce EMPR
+710 strikeobj ATESLA 193 119 1 all
+740 waitgone ATESLA 193 119 1 900
+741 killhouse Pacific_House 3
+741 killhouse PsiCorps_House 3
+741 killhouse ScorpionCell_House 3
+741 killhouse Headquaters_House 3
+741 killhouse Guild1_House 3
+741 killhouse PF_2_House 3
+741 killhouse Guild3_House 3
+741 place EMPR
+741 produce EMPR
+741 strikeobj ATESLA 193 119 1 all
+771 waitgone ATESLA 193 119 1 900
+772 killhouse Pacific_House 3
+772 killhouse PsiCorps_House 3
+772 killhouse ScorpionCell_House 3
+772 killhouse Headquaters_House 3
+772 killhouse Guild1_House 3
+772 killhouse PF_2_House 3
+772 killhouse Guild3_House 3
+772 place EMPR
+772 produce EMPR
+772 strikeobj ATESLA 193 119 1 all
+802 waitgone ATESLA 193 119 1 900
+803 killhouse Pacific_House 3
+803 killhouse PsiCorps_House 3
+803 killhouse ScorpionCell_House 3
+803 killhouse Headquaters_House 3
+803 killhouse Guild1_House 3
+803 killhouse PF_2_House 3
+803 killhouse Guild3_House 3
+803 place EMPR
+803 produce EMPR
+803 strikeobj GASNPR 192 114 1 all
+833 waitgone GASNPR 192 114 1 900
+834 killhouse Pacific_House 3
+834 killhouse PsiCorps_House 3
+834 killhouse ScorpionCell_House 3
+834 killhouse Headquaters_House 3
+834 killhouse Guild1_House 3
+834 killhouse PF_2_House 3
+834 killhouse Guild3_House 3
+834 place EMPR
+834 produce EMPR
+834 strikeobj GASNPR 192 114 1 all
+864 waitgone GASNPR 192 114 1 900
+865 killhouse Pacific_House 3
+865 killhouse PsiCorps_House 3
+865 killhouse ScorpionCell_House 3
+865 killhouse Headquaters_House 3
+865 killhouse Guild1_House 3
+865 killhouse PF_2_House 3
+865 killhouse Guild3_House 3
+865 place EMPR
+865 produce EMPR
+865 strikeobj GASNPR 192 114 1 all
+895 waitgone GASNPR 192 114 1 900
+896 killhouse Pacific_House 3
+896 killhouse PsiCorps_House 3
+896 killhouse ScorpionCell_House 3
+896 killhouse Headquaters_House 3
+896 killhouse Guild1_House 3
+896 killhouse PF_2_House 3
+896 killhouse Guild3_House 3
+896 place EMPR
+896 produce EMPR
+896 strikeobj GAPILL 194 109 1 all
+926 waitgone GAPILL 194 109 1 900
+927 killhouse Pacific_House 3
+927 killhouse PsiCorps_House 3
+927 killhouse ScorpionCell_House 3
+927 killhouse Headquaters_House 3
+927 killhouse Guild1_House 3
+927 killhouse PF_2_House 3
+927 killhouse Guild3_House 3
+927 place EMPR
+927 produce EMPR
+927 strikeobj GAPILL 194 109 1 all
+957 waitgone GAPILL 194 109 1 900
+958 killhouse Pacific_House 3
+958 killhouse PsiCorps_House 3
+958 killhouse ScorpionCell_House 3
+958 killhouse Headquaters_House 3
+958 killhouse Guild1_House 3
+958 killhouse PF_2_House 3
+958 killhouse Guild3_House 3
+958 place EMPR
+958 produce EMPR
+958 strikeobj GAPILL 194 109 1 all
+988 waitgone GAPILL 194 109 1 900
+989 killhouse Pacific_House 3
+989 killhouse PsiCorps_House 3
+989 killhouse ScorpionCell_House 3
+989 killhouse Headquaters_House 3
+989 killhouse Guild1_House 3
+989 killhouse PF_2_House 3
+989 killhouse Guild3_House 3
+989 place EMPR
+989 produce EMPR
+989 strikeobj GASNPR 196 110 1 all
+1019 waitgone GASNPR 196 110 1 900
+1020 killhouse Pacific_House 3
+1020 killhouse PsiCorps_House 3
+1020 killhouse ScorpionCell_House 3
+1020 killhouse Headquaters_House 3
+1020 killhouse Guild1_House 3
+1020 killhouse PF_2_House 3
+1020 killhouse Guild3_House 3
+1020 place EMPR
+1020 produce EMPR
+1020 strikeobj GASNPR 196 110 1 all
+1050 waitgone GASNPR 196 110 1 900
+1051 killhouse Pacific_House 3
+1051 killhouse PsiCorps_House 3
+1051 killhouse ScorpionCell_House 3
+1051 killhouse Headquaters_House 3
+1051 killhouse Guild1_House 3
+1051 killhouse PF_2_House 3
+1051 killhouse Guild3_House 3
+1051 place EMPR
+1051 produce EMPR
+1051 strikeobj GASNPR 196 110 1 all
+1081 waitgone GASNPR 196 110 1 900
+1082 killhouse Pacific_House 3
+1082 killhouse PsiCorps_House 3
+1082 killhouse ScorpionCell_House 3
+1082 killhouse Headquaters_House 3
+1082 killhouse Guild1_House 3
+1082 killhouse PF_2_House 3
+1082 killhouse Guild3_House 3
+1082 place EMPR
+1082 produce EMPR
+1082 strikeobj GAGATE_D 193 106 1 all
+1112 waitgone GAGATE_D 193 106 1 900
+1113 killhouse Pacific_House 3
+1113 killhouse PsiCorps_House 3
+1113 killhouse ScorpionCell_House 3
+1113 killhouse Headquaters_House 3
+1113 killhouse Guild1_House 3
+1113 killhouse PF_2_House 3
+1113 killhouse Guild3_House 3
+1113 place EMPR
+1113 produce EMPR
+1113 strikeobj GAGATE_D 193 106 1 all
+1143 waitgone GAGATE_D 193 106 1 900
+1144 killhouse Pacific_House 3
+1144 killhouse PsiCorps_House 3
+1144 killhouse ScorpionCell_House 3
+1144 killhouse Headquaters_House 3
+1144 killhouse Guild1_House 3
+1144 killhouse PF_2_House 3
+1144 killhouse Guild3_House 3
+1144 place EMPR
+1144 produce EMPR
+1144 strikeobj GAGATE_D 193 106 1 all
+1174 waitgone GAGATE_D 193 106 1 900
+1175 killhouse Pacific_House 3
+1175 killhouse PsiCorps_House 3
+1175 killhouse ScorpionCell_House 3
+1175 killhouse Headquaters_House 3
+1175 killhouse Guild1_House 3
+1175 killhouse PF_2_House 3
+1175 killhouse Guild3_House 3
+1175 place EMPR
+1175 produce EMPR
+1175 strikeobj GAPILL 194 105 1 all
+1205 waitgone GAPILL 194 105 1 900
+1206 killhouse Pacific_House 3
+1206 killhouse PsiCorps_House 3
+1206 killhouse ScorpionCell_House 3
+1206 killhouse Headquaters_House 3
+1206 killhouse Guild1_House 3
+1206 killhouse PF_2_House 3
+1206 killhouse Guild3_House 3
+1206 place EMPR
+1206 produce EMPR
+1206 strikeobj GAPILL 194 105 1 all
+1236 waitgone GAPILL 194 105 1 900
+1237 killhouse Pacific_House 3
+1237 killhouse PsiCorps_House 3
+1237 killhouse ScorpionCell_House 3
+1237 killhouse Headquaters_House 3
+1237 killhouse Guild1_House 3
+1237 killhouse PF_2_House 3
+1237 killhouse Guild3_House 3
+1237 place EMPR
+1237 produce EMPR
+1237 strikeobj GAPILL 194 105 1 all
+1267 waitgone GAPILL 194 105 1 900
+1268 killhouse Pacific_House 3
+1268 killhouse PsiCorps_House 3
+1268 killhouse ScorpionCell_House 3
+1268 killhouse Headquaters_House 3
+1268 killhouse Guild1_House 3
+1268 killhouse PF_2_House 3
+1268 killhouse Guild3_House 3
+1268 place EMPR
+1268 produce EMPR
+1268 strikeobj GASNPR 196 104 1 all
+1298 waitgone GASNPR 196 104 1 900
+1299 killhouse Pacific_House 3
+1299 killhouse PsiCorps_House 3
+1299 killhouse ScorpionCell_House 3
+1299 killhouse Headquaters_House 3
+1299 killhouse Guild1_House 3
+1299 killhouse PF_2_House 3
+1299 killhouse Guild3_House 3
+1299 place EMPR
+1299 produce EMPR
+1299 strikeobj GASNPR 196 104 1 all
+1329 waitgone GASNPR 196 104 1 900
+1330 killhouse Pacific_House 3
+1330 killhouse PsiCorps_House 3
+1330 killhouse ScorpionCell_House 3
+1330 killhouse Headquaters_House 3
+1330 killhouse Guild1_House 3
+1330 killhouse PF_2_House 3
+1330 killhouse Guild3_House 3
+1330 place EMPR
+1330 produce EMPR
+1330 strikeobj GASNPR 196 104 1 all
+1360 waitgone GASNPR 196 104 1 900
+1361 killhouse Pacific_House 3
+1361 killhouse PsiCorps_House 3
+1361 killhouse ScorpionCell_House 3
+1361 killhouse Headquaters_House 3
+1361 killhouse Guild1_House 3
+1361 killhouse PF_2_House 3
+1361 killhouse Guild3_House 3
+1361 place EMPR
+1361 produce EMPR
+1361 strikeobj GASNPR 192 100 1 all
+1391 waitgone GASNPR 192 100 1 900
+1392 killhouse Pacific_House 3
+1392 killhouse PsiCorps_House 3
+1392 killhouse ScorpionCell_House 3
+1392 killhouse Headquaters_House 3
+1392 killhouse Guild1_House 3
+1392 killhouse PF_2_House 3
+1392 killhouse Guild3_House 3
+1392 place EMPR
+1392 produce EMPR
+1392 strikeobj GASNPR 192 100 1 all
+1422 waitgone GASNPR 192 100 1 900
+1423 killhouse Pacific_House 3
+1423 killhouse PsiCorps_House 3
+1423 killhouse ScorpionCell_House 3
+1423 killhouse Headquaters_House 3
+1423 killhouse Guild1_House 3
+1423 killhouse PF_2_House 3
+1423 killhouse Guild3_House 3
+1423 place EMPR
+1423 produce EMPR
+1423 strikeobj GASNPR 192 100 1 all
+1453 waitgone GASNPR 192 100 1 900
+1454 killhouse Pacific_House 3
+1454 killhouse PsiCorps_House 3
+1454 killhouse ScorpionCell_House 3
+1454 killhouse Headquaters_House 3
+1454 killhouse Guild1_House 3
+1454 killhouse PF_2_House 3
+1454 killhouse Guild3_House 3
+1454 place EMPR
+1454 produce EMPR
+1454 strikeobj GAWEAP 185 102 1 all
+1484 waitgone GAWEAP 185 102 1 900
+1485 killhouse Pacific_House 3
+1485 killhouse PsiCorps_House 3
+1485 killhouse ScorpionCell_House 3
+1485 killhouse Headquaters_House 3
+1485 killhouse Guild1_House 3
+1485 killhouse PF_2_House 3
+1485 killhouse Guild3_House 3
+1485 place EMPR
+1485 produce EMPR
+1485 strikeobj GAWEAP 185 102 1 all
+1515 waitgone GAWEAP 185 102 1 900
+1516 killhouse Pacific_House 3
+1516 killhouse PsiCorps_House 3
+1516 killhouse ScorpionCell_House 3
+1516 killhouse Headquaters_House 3
+1516 killhouse Guild1_House 3
+1516 killhouse PF_2_House 3
+1516 killhouse Guild3_House 3
+1516 place EMPR
+1516 produce EMPR
+1516 strikeobj GAWEAP 185 102 1 all
+1546 waitgone GAWEAP 185 102 1 900
+1547 killhouse Pacific_House 3
+1547 killhouse PsiCorps_House 3
+1547 killhouse ScorpionCell_House 3
+1547 killhouse Headquaters_House 3
+1547 killhouse Guild1_House 3
+1547 killhouse PF_2_House 3
+1547 killhouse Guild3_House 3
+1547 place EMPR
+1547 produce EMPR
+1547 strikeobj GAPOWR 181 103 1 all
+1577 waitgone GAPOWR 181 103 1 900
+1578 killhouse Pacific_House 3
+1578 killhouse PsiCorps_House 3
+1578 killhouse ScorpionCell_House 3
+1578 killhouse Headquaters_House 3
+1578 killhouse Guild1_House 3
+1578 killhouse PF_2_House 3
+1578 killhouse Guild3_House 3
+1578 place EMPR
+1578 produce EMPR
+1578 strikeobj GAPOWR 181 103 1 all
+1608 waitgone GAPOWR 181 103 1 900
+1609 killhouse Pacific_House 3
+1609 killhouse PsiCorps_House 3
+1609 killhouse ScorpionCell_House 3
+1609 killhouse Headquaters_House 3
+1609 killhouse Guild1_House 3
+1609 killhouse PF_2_House 3
+1609 killhouse Guild3_House 3
+1609 place EMPR
+1609 produce EMPR
+1609 strikeobj GAPOWR 181 103 1 all
+1639 waitgone GAPOWR 181 103 1 900
+1640 killhouse Pacific_House 3
+1640 killhouse PsiCorps_House 3
+1640 killhouse ScorpionCell_House 3
+1640 killhouse Headquaters_House 3
+1640 killhouse Guild1_House 3
+1640 killhouse PF_2_House 3
+1640 killhouse Guild3_House 3
+1640 place EMPR
+1640 produce EMPR
+1640 strikeobj GAPOWR 178 103 1 all
+1670 waitgone GAPOWR 178 103 1 900
+1671 killhouse Pacific_House 3
+1671 killhouse PsiCorps_House 3
+1671 killhouse ScorpionCell_House 3
+1671 killhouse Headquaters_House 3
+1671 killhouse Guild1_House 3
+1671 killhouse PF_2_House 3
+1671 killhouse Guild3_House 3
+1671 place EMPR
+1671 produce EMPR
+1671 strikeobj GAPOWR 178 103 1 all
+1701 waitgone GAPOWR 178 103 1 900
+1702 killhouse Pacific_House 3
+1702 killhouse PsiCorps_House 3
+1702 killhouse ScorpionCell_House 3
+1702 killhouse Headquaters_House 3
+1702 killhouse Guild1_House 3
+1702 killhouse PF_2_House 3
+1702 killhouse Guild3_House 3
+1702 place EMPR
+1702 produce EMPR
+1702 strikeobj GAPOWR 178 103 1 all
+1732 waitgone GAPOWR 178 103 1 900
+1733 killhouse Pacific_House 3
+1733 killhouse PsiCorps_House 3
+1733 killhouse ScorpionCell_House 3
+1733 killhouse Headquaters_House 3
+1733 killhouse Guild1_House 3
+1733 killhouse PF_2_House 3
+1733 killhouse Guild3_House 3
+1733 place EMPR
+1733 produce EMPR
+1733 strikeobj GAPOWR 175 103 1 all
+1763 waitgone GAPOWR 175 103 1 900
+1764 killhouse Pacific_House 3
+1764 killhouse PsiCorps_House 3
+1764 killhouse ScorpionCell_House 3
+1764 killhouse Headquaters_House 3
+1764 killhouse Guild1_House 3
+1764 killhouse PF_2_House 3
+1764 killhouse Guild3_House 3
+1764 place EMPR
+1764 produce EMPR
+1764 strikeobj GAPOWR 175 103 1 all
+1794 waitgone GAPOWR 175 103 1 900
+1795 killhouse Pacific_House 3
+1795 killhouse PsiCorps_House 3
+1795 killhouse ScorpionCell_House 3
+1795 killhouse Headquaters_House 3
+1795 killhouse Guild1_House 3
+1795 killhouse PF_2_House 3
+1795 killhouse Guild3_House 3
+1795 place EMPR
+1795 produce EMPR
+1795 strikeobj GAPOWR 175 103 1 all
+1825 waitgone GAPOWR 175 103 1 900
+1826 killhouse Pacific_House 3
+1826 killhouse PsiCorps_House 3
+1826 killhouse ScorpionCell_House 3
+1826 killhouse Headquaters_House 3
+1826 killhouse Guild1_House 3
+1826 killhouse PF_2_House 3
+1826 killhouse Guild3_House 3
+1826 place EMPR
+1826 produce EMPR
+1826 strikeobj GASNPR 172 102 1 all
+1856 waitgone GASNPR 172 102 1 900
+1857 killhouse Pacific_House 3
+1857 killhouse PsiCorps_House 3
+1857 killhouse ScorpionCell_House 3
+1857 killhouse Headquaters_House 3
+1857 killhouse Guild1_House 3
+1857 killhouse PF_2_House 3
+1857 killhouse Guild3_House 3
+1857 place EMPR
+1857 produce EMPR
+1857 strikeobj GASNPR 172 102 1 all
+1887 waitgone GASNPR 172 102 1 900
+1888 killhouse Pacific_House 3
+1888 killhouse PsiCorps_House 3
+1888 killhouse ScorpionCell_House 3
+1888 killhouse Headquaters_House 3
+1888 killhouse Guild1_House 3
+1888 killhouse PF_2_House 3
+1888 killhouse Guild3_House 3
+1888 place EMPR
+1888 produce EMPR
+1888 strikeobj GASNPR 172 102 1 all
+1918 waitgone GASNPR 172 102 1 900
+1919 killhouse Pacific_House 3
+1919 killhouse PsiCorps_House 3
+1919 killhouse ScorpionCell_House 3
+1919 killhouse Headquaters_House 3
+1919 killhouse Guild1_House 3
+1919 killhouse PF_2_House 3
+1919 killhouse Guild3_House 3
+1919 place EMPR
+1919 produce EMPR
+1919 strikeobj GAPILL 171 105 1 all
+1949 waitgone GAPILL 171 105 1 900
+1950 killhouse Pacific_House 3
+1950 killhouse PsiCorps_House 3
+1950 killhouse ScorpionCell_House 3
+1950 killhouse Headquaters_House 3
+1950 killhouse Guild1_House 3
+1950 killhouse PF_2_House 3
+1950 killhouse Guild3_House 3
+1950 place EMPR
+1950 produce EMPR
+1950 strikeobj GAPILL 171 105 1 all
+1980 waitgone GAPILL 171 105 1 900
+1981 killhouse Pacific_House 3
+1981 killhouse PsiCorps_House 3
+1981 killhouse ScorpionCell_House 3
+1981 killhouse Headquaters_House 3
+1981 killhouse Guild1_House 3
+1981 killhouse PF_2_House 3
+1981 killhouse Guild3_House 3
+1981 place EMPR
+1981 produce EMPR
+1981 strikeobj GAPILL 171 105 1 all
+2011 waitgone GAPILL 171 105 1 900
+2012 killhouse Pacific_House 3
+2012 killhouse PsiCorps_House 3
+2012 killhouse ScorpionCell_House 3
+2012 killhouse Headquaters_House 3
+2012 killhouse Guild1_House 3
+2012 killhouse PF_2_House 3
+2012 killhouse Guild3_House 3
+2012 place EMPR
+2012 produce EMPR
+2012 strikeobj GAGATE_D 172 106 1 all
+2042 waitgone GAGATE_D 172 106 1 900
+2043 killhouse Pacific_House 3
+2043 killhouse PsiCorps_House 3
+2043 killhouse ScorpionCell_House 3
+2043 killhouse Headquaters_House 3
+2043 killhouse Guild1_House 3
+2043 killhouse PF_2_House 3
+2043 killhouse Guild3_House 3
+2043 place EMPR
+2043 produce EMPR
+2043 strikeobj GAGATE_D 172 106 1 all
+2073 waitgone GAGATE_D 172 106 1 900
+2074 killhouse Pacific_House 3
+2074 killhouse PsiCorps_House 3
+2074 killhouse ScorpionCell_House 3
+2074 killhouse Headquaters_House 3
+2074 killhouse Guild1_House 3
+2074 killhouse PF_2_House 3
+2074 killhouse Guild3_House 3
+2074 place EMPR
+2074 produce EMPR
+2074 strikeobj GAGATE_D 172 106 1 all
+2104 waitgone GAGATE_D 172 106 1 900
+2105 killhouse Pacific_House 3
+2105 killhouse PsiCorps_House 3
+2105 killhouse ScorpionCell_House 3
+2105 killhouse Headquaters_House 3
+2105 killhouse Guild1_House 3
+2105 killhouse PF_2_House 3
+2105 killhouse Guild3_House 3
+2105 place EMPR
+2105 produce EMPR
+2105 strikeobj GAPILL 171 109 1 all
+2135 waitgone GAPILL 171 109 1 900
+2136 killhouse Pacific_House 3
+2136 killhouse PsiCorps_House 3
+2136 killhouse ScorpionCell_House 3
+2136 killhouse Headquaters_House 3
+2136 killhouse Guild1_House 3
+2136 killhouse PF_2_House 3
+2136 killhouse Guild3_House 3
+2136 place EMPR
+2136 produce EMPR
+2136 strikeobj GAPILL 171 109 1 all
+2166 waitgone GAPILL 171 109 1 900
+2167 killhouse Pacific_House 3
+2167 killhouse PsiCorps_House 3
+2167 killhouse ScorpionCell_House 3
+2167 killhouse Headquaters_House 3
+2167 killhouse Guild1_House 3
+2167 killhouse PF_2_House 3
+2167 killhouse Guild3_House 3
+2167 place EMPR
+2167 produce EMPR
+2167 strikeobj GAPILL 171 109 1 all
+2197 waitgone GAPILL 171 109 1 900
+2198 killhouse Pacific_House 3
+2198 killhouse PsiCorps_House 3
+2198 killhouse ScorpionCell_House 3
+2198 killhouse Headquaters_House 3
+2198 killhouse Guild1_House 3
+2198 killhouse PF_2_House 3
+2198 killhouse Guild3_House 3
+2198 place EMPR
+2198 produce EMPR
+2198 strikeobj GAPILL 168 109 1 all
+2228 waitgone GAPILL 168 109 1 900
+2229 killhouse Pacific_House 3
+2229 killhouse PsiCorps_House 3
+2229 killhouse ScorpionCell_House 3
+2229 killhouse Headquaters_House 3
+2229 killhouse Guild1_House 3
+2229 killhouse PF_2_House 3
+2229 killhouse Guild3_House 3
+2229 place EMPR
+2229 produce EMPR
+2229 strikeobj GAPILL 168 109 1 all
+2259 waitgone GAPILL 168 109 1 900
+2260 killhouse Pacific_House 3
+2260 killhouse PsiCorps_House 3
+2260 killhouse ScorpionCell_House 3
+2260 killhouse Headquaters_House 3
+2260 killhouse Guild1_House 3
+2260 killhouse PF_2_House 3
+2260 killhouse Guild3_House 3
+2260 place EMPR
+2260 produce EMPR
+2260 strikeobj GAPILL 168 109 1 all
+2290 waitgone GAPILL 168 109 1 900
+2291 killhouse Pacific_House 3
+2291 killhouse PsiCorps_House 3
+2291 killhouse ScorpionCell_House 3
+2291 killhouse Headquaters_House 3
+2291 killhouse Guild1_House 3
+2291 killhouse PF_2_House 3
+2291 killhouse Guild3_House 3
+2291 place EMPR
+2291 produce EMPR
+2291 strikeobj GAPILL 168 105 1 all
+2321 waitgone GAPILL 168 105 1 900
+2322 killhouse Pacific_House 3
+2322 killhouse PsiCorps_House 3
+2322 killhouse ScorpionCell_House 3
+2322 killhouse Headquaters_House 3
+2322 killhouse Guild1_House 3
+2322 killhouse PF_2_House 3
+2322 killhouse Guild3_House 3
+2322 place EMPR
+2322 produce EMPR
+2322 strikeobj GAPILL 168 105 1 all
+2352 waitgone GAPILL 168 105 1 900
+2353 killhouse Pacific_House 3
+2353 killhouse PsiCorps_House 3
+2353 killhouse ScorpionCell_House 3
+2353 killhouse Headquaters_House 3
+2353 killhouse Guild1_House 3
+2353 killhouse PF_2_House 3
+2353 killhouse Guild3_House 3
+2353 place EMPR
+2353 produce EMPR
+2353 strikeobj GAPILL 168 105 1 all
+2383 waitgone GAPILL 168 105 1 900
+2384 killhouse Pacific_House 3
+2384 killhouse PsiCorps_House 3
+2384 killhouse ScorpionCell_House 3
+2384 killhouse Headquaters_House 3
+2384 killhouse Guild1_House 3
+2384 killhouse PF_2_House 3
+2384 killhouse Guild3_House 3
+2384 place EMPR
+2384 produce EMPR
+2384 strikeobj GASNPR 172 112 1 all
+2414 waitgone GASNPR 172 112 1 900
+2415 killhouse Pacific_House 3
+2415 killhouse PsiCorps_House 3
+2415 killhouse ScorpionCell_House 3
+2415 killhouse Headquaters_House 3
+2415 killhouse Guild1_House 3
+2415 killhouse PF_2_House 3
+2415 killhouse Guild3_House 3
+2415 place EMPR
+2415 produce EMPR
+2415 strikeobj GASNPR 172 112 1 all
+2445 waitgone GASNPR 172 112 1 900
+2446 killhouse Pacific_House 3
+2446 killhouse PsiCorps_House 3
+2446 killhouse ScorpionCell_House 3
+2446 killhouse Headquaters_House 3
+2446 killhouse Guild1_House 3
+2446 killhouse PF_2_House 3
+2446 killhouse Guild3_House 3
+2446 place EMPR
+2446 produce EMPR
+2446 strikeobj GASNPR 172 112 1 all
+2476 waitgone GASNPR 172 112 1 900
+2477 killhouse Pacific_House 3
+2477 killhouse PsiCorps_House 3
+2477 killhouse ScorpionCell_House 3
+2477 killhouse Headquaters_House 3
+2477 killhouse Guild1_House 3
+2477 killhouse PF_2_House 3
+2477 killhouse Guild3_House 3
+2477 place EMPR
+2477 produce EMPR
+2477 strikeobj GAPOWR 175 110 1 all
+2507 waitgone GAPOWR 175 110 1 900
+2508 killhouse Pacific_House 3
+2508 killhouse PsiCorps_House 3
+2508 killhouse ScorpionCell_House 3
+2508 killhouse Headquaters_House 3
+2508 killhouse Guild1_House 3
+2508 killhouse PF_2_House 3
+2508 killhouse Guild3_House 3
+2508 place EMPR
+2508 produce EMPR
+2508 strikeobj GAPOWR 175 110 1 all
+2538 waitgone GAPOWR 175 110 1 900
+2539 killhouse Pacific_House 3
+2539 killhouse PsiCorps_House 3
+2539 killhouse ScorpionCell_House 3
+2539 killhouse Headquaters_House 3
+2539 killhouse Guild1_House 3
+2539 killhouse PF_2_House 3
+2539 killhouse Guild3_House 3
+2539 place EMPR
+2539 produce EMPR
+2539 strikeobj GAPOWR 175 110 1 all
+2569 waitgone GAPOWR 175 110 1 900
+2570 killhouse Pacific_House 3
+2570 killhouse PsiCorps_House 3
+2570 killhouse ScorpionCell_House 3
+2570 killhouse Headquaters_House 3
+2570 killhouse Guild1_House 3
+2570 killhouse PF_2_House 3
+2570 killhouse Guild3_House 3
+2570 place EMPR
+2570 produce EMPR
+2570 strikeobj GAPOWR 178 110 1 all
+2600 waitgone GAPOWR 178 110 1 900
+2601 killhouse Pacific_House 3
+2601 killhouse PsiCorps_House 3
+2601 killhouse ScorpionCell_House 3
+2601 killhouse Headquaters_House 3
+2601 killhouse Guild1_House 3
+2601 killhouse PF_2_House 3
+2601 killhouse Guild3_House 3
+2601 place EMPR
+2601 produce EMPR
+2601 strikeobj GAPOWR 178 110 1 all
+2631 waitgone GAPOWR 178 110 1 900
+2632 killhouse Pacific_House 3
+2632 killhouse PsiCorps_House 3
+2632 killhouse ScorpionCell_House 3
+2632 killhouse Headquaters_House 3
+2632 killhouse Guild1_House 3
+2632 killhouse PF_2_House 3
+2632 killhouse Guild3_House 3
+2632 place EMPR
+2632 produce EMPR
+2632 strikeobj GAPOWR 178 110 1 all
+2662 waitgone GAPOWR 178 110 1 900
+2663 killhouse Pacific_House 3
+2663 killhouse PsiCorps_House 3
+2663 killhouse ScorpionCell_House 3
+2663 killhouse Headquaters_House 3
+2663 killhouse Guild1_House 3
+2663 killhouse PF_2_House 3
+2663 killhouse Guild3_House 3
+2663 place EMPR
+2663 produce EMPR
+2663 strikeobj GAPOWR 181 110 1 all
+2693 waitgone GAPOWR 181 110 1 900
+2694 killhouse Pacific_House 3
+2694 killhouse PsiCorps_House 3
+2694 killhouse ScorpionCell_House 3
+2694 killhouse Headquaters_House 3
+2694 killhouse Guild1_House 3
+2694 killhouse PF_2_House 3
+2694 killhouse Guild3_House 3
+2694 place EMPR
+2694 produce EMPR
+2694 strikeobj GAPOWR 181 110 1 all
+2724 waitgone GAPOWR 181 110 1 900
+2725 killhouse Pacific_House 3
+2725 killhouse PsiCorps_House 3
+2725 killhouse ScorpionCell_House 3
+2725 killhouse Headquaters_House 3
+2725 killhouse Guild1_House 3
+2725 killhouse PF_2_House 3
+2725 killhouse Guild3_House 3
+2725 place EMPR
+2725 produce EMPR
+2725 strikeobj GAPOWR 181 110 1 all
+2755 waitgone GAPOWR 181 110 1 900
+2756 killhouse Pacific_House 3
+2756 killhouse PsiCorps_House 3
+2756 killhouse ScorpionCell_House 3
+2756 killhouse Headquaters_House 3
+2756 killhouse Guild1_House 3
+2756 killhouse PF_2_House 3
+2756 killhouse Guild3_House 3
+2756 place EMPR
+2756 produce EMPR
+2756 strikeobj GAWEAP 185 110 1 all
+2786 waitgone GAWEAP 185 110 1 900
+2787 killhouse Pacific_House 3
+2787 killhouse PsiCorps_House 3
+2787 killhouse ScorpionCell_House 3
+2787 killhouse Headquaters_House 3
+2787 killhouse Guild1_House 3
+2787 killhouse PF_2_House 3
+2787 killhouse Guild3_House 3
+2787 place EMPR
+2787 produce EMPR
+2787 strikeobj GAWEAP 185 110 1 all
+2817 waitgone GAWEAP 185 110 1 900
+2818 killhouse Pacific_House 3
+2818 killhouse PsiCorps_House 3
+2818 killhouse ScorpionCell_House 3
+2818 killhouse Headquaters_House 3
+2818 killhouse Guild1_House 3
+2818 killhouse PF_2_House 3
+2818 killhouse Guild3_House 3
+2818 place EMPR
+2818 produce EMPR
+2818 strikeobj GAWEAP 185 110 1 all
+2848 waitgone GAWEAP 185 110 1 900
+2849 killhouse Pacific_House 3
+2849 killhouse PsiCorps_House 3
+2849 killhouse ScorpionCell_House 3
+2849 killhouse Headquaters_House 3
+2849 killhouse Guild1_House 3
+2849 killhouse PF_2_House 3
+2849 killhouse Guild3_House 3
+2849 place EMPR
+2849 produce EMPR
+2849 strikeobj GAREFN 179 114 1 all
+2879 waitgone GAREFN 179 114 1 900
+2880 killhouse Pacific_House 3
+2880 killhouse PsiCorps_House 3
+2880 killhouse ScorpionCell_House 3
+2880 killhouse Headquaters_House 3
+2880 killhouse Guild1_House 3
+2880 killhouse PF_2_House 3
+2880 killhouse Guild3_House 3
+2880 place EMPR
+2880 produce EMPR
+2880 strikeobj GAREFN 179 114 1 all
+2910 waitgone GAREFN 179 114 1 900
+2911 killhouse Pacific_House 3
+2911 killhouse PsiCorps_House 3
+2911 killhouse ScorpionCell_House 3
+2911 killhouse Headquaters_House 3
+2911 killhouse Guild1_House 3
+2911 killhouse PF_2_House 3
+2911 killhouse Guild3_House 3
+2911 place EMPR
+2911 produce EMPR
+2911 strikeobj GAREFN 179 114 1 all
+2941 waitgone GAREFN 179 114 1 900
+2942 killhouse Pacific_House 3
+2942 killhouse PsiCorps_House 3
+2942 killhouse ScorpionCell_House 3
+2942 killhouse Headquaters_House 3
+2942 killhouse Guild1_House 3
+2942 killhouse PF_2_House 3
+2942 killhouse Guild3_House 3
+2942 place EMPR
+2942 produce EMPR
+2942 strikeobj GAOREP 175 114 1 all
+2972 waitgone GAOREP 175 114 1 900
+2973 killhouse Pacific_House 3
+2973 killhouse PsiCorps_House 3
+2973 killhouse ScorpionCell_House 3
+2973 killhouse Headquaters_House 3
+2973 killhouse Guild1_House 3
+2973 killhouse PF_2_House 3
+2973 killhouse Guild3_House 3
+2973 place EMPR
+2973 produce EMPR
+2973 strikeobj GAOREP 175 114 1 all
+3003 waitgone GAOREP 175 114 1 900
+3004 killhouse Pacific_House 3
+3004 killhouse PsiCorps_House 3
+3004 killhouse ScorpionCell_House 3
+3004 killhouse Headquaters_House 3
+3004 killhouse Guild1_House 3
+3004 killhouse PF_2_House 3
+3004 killhouse Guild3_House 3
+3004 place EMPR
+3004 produce EMPR
+3004 strikeobj GAOREP 175 114 1 all
+3034 waitgone GAOREP 175 114 1 900
+3035 killhouse Pacific_House 3
+3035 killhouse PsiCorps_House 3
+3035 killhouse ScorpionCell_House 3
+3035 killhouse Headquaters_House 3
+3035 killhouse Guild1_House 3
+3035 killhouse PF_2_House 3
+3035 killhouse Guild3_House 3
+3035 place EMPR
+3035 produce EMPR
+3035 strikeobj NASAM 173 117 1 all
+3065 waitgone NASAM 173 117 1 900
+3066 killhouse Pacific_House 3
+3066 killhouse PsiCorps_House 3
+3066 killhouse ScorpionCell_House 3
+3066 killhouse Headquaters_House 3
+3066 killhouse Guild1_House 3
+3066 killhouse PF_2_House 3
+3066 killhouse Guild3_House 3
+3066 place EMPR
+3066 produce EMPR
+3066 strikeobj NASAM 173 117 1 all
+3096 waitgone NASAM 173 117 1 900
+3097 killhouse Pacific_House 3
+3097 killhouse PsiCorps_House 3
+3097 killhouse ScorpionCell_House 3
+3097 killhouse Headquaters_House 3
+3097 killhouse Guild1_House 3
+3097 killhouse PF_2_House 3
+3097 killhouse Guild3_House 3
+3097 place EMPR
+3097 produce EMPR
+3097 strikeobj NASAM 173 117 1 all
+3127 waitgone NASAM 173 117 1 900
+3128 killhouse Pacific_House 3
+3128 killhouse PsiCorps_House 3
+3128 killhouse ScorpionCell_House 3
+3128 killhouse Headquaters_House 3
+3128 killhouse Guild1_House 3
+3128 killhouse PF_2_House 3
+3128 killhouse Guild3_House 3
+3128 place EMPR
+3128 produce EMPR
+3128 strikeobj ATESLA 171 119 1 all
+3158 waitgone ATESLA 171 119 1 900
+3159 killhouse Pacific_House 3
+3159 killhouse PsiCorps_House 3
+3159 killhouse ScorpionCell_House 3
+3159 killhouse Headquaters_House 3
+3159 killhouse Guild1_House 3
+3159 killhouse PF_2_House 3
+3159 killhouse Guild3_House 3
+3159 place EMPR
+3159 produce EMPR
+3159 strikeobj ATESLA 171 119 1 all
+3189 waitgone ATESLA 171 119 1 900
+3190 killhouse Pacific_House 3
+3190 killhouse PsiCorps_House 3
+3190 killhouse ScorpionCell_House 3
+3190 killhouse Headquaters_House 3
+3190 killhouse Guild1_House 3
+3190 killhouse PF_2_House 3
+3190 killhouse Guild3_House 3
+3190 place EMPR
+3190 produce EMPR
+3190 strikeobj ATESLA 171 119 1 all
+3220 waitgone ATESLA 171 119 1 900
+3221 killhouse Pacific_House 3
+3221 killhouse PsiCorps_House 3
+3221 killhouse ScorpionCell_House 3
+3221 killhouse Headquaters_House 3
+3221 killhouse Guild1_House 3
+3221 killhouse PF_2_House 3
+3221 killhouse Guild3_House 3
+3221 place EMPR
+3221 produce EMPR
+3221 strikeobj GAPILE 180 96 1 all
+3251 waitgone GAPILE 180 96 1 900
+3252 killhouse Pacific_House 3
+3252 killhouse PsiCorps_House 3
+3252 killhouse ScorpionCell_House 3
+3252 killhouse Headquaters_House 3
+3252 killhouse Guild1_House 3
+3252 killhouse PF_2_House 3
+3252 killhouse Guild3_House 3
+3252 place EMPR
+3252 produce EMPR
+3252 strikeobj GAPILE 180 96 1 all
+3282 waitgone GAPILE 180 96 1 900
+3283 killhouse Pacific_House 3
+3283 killhouse PsiCorps_House 3
+3283 killhouse ScorpionCell_House 3
+3283 killhouse Headquaters_House 3
+3283 killhouse Guild1_House 3
+3283 killhouse PF_2_House 3
+3283 killhouse Guild3_House 3
+3283 place EMPR
+3283 produce EMPR
+3283 strikeobj GAPILE 180 96 1 all
+3313 waitgone GAPILE 180 96 1 900
+3314 killhouse Pacific_House 3
+3314 killhouse PsiCorps_House 3
+3314 killhouse ScorpionCell_House 3
+3314 killhouse Headquaters_House 3
+3314 killhouse Guild1_House 3
+3314 killhouse PF_2_House 3
+3314 killhouse Guild3_House 3
+3314 place EMPR
+3314 produce EMPR
+3314 strikeobj GAAIRC 175 93 1 all
+3344 waitgone GAAIRC 175 93 1 900
+3345 killhouse Pacific_House 3
+3345 killhouse PsiCorps_House 3
+3345 killhouse ScorpionCell_House 3
+3345 killhouse Headquaters_House 3
+3345 killhouse Guild1_House 3
+3345 killhouse PF_2_House 3
+3345 killhouse Guild3_House 3
+3345 place EMPR
+3345 produce EMPR
+3345 strikeobj GAAIRC 175 93 1 all
+3375 waitgone GAAIRC 175 93 1 900
+3376 killhouse Pacific_House 3
+3376 killhouse PsiCorps_House 3
+3376 killhouse ScorpionCell_House 3
+3376 killhouse Headquaters_House 3
+3376 killhouse Guild1_House 3
+3376 killhouse PF_2_House 3
+3376 killhouse Guild3_House 3
+3376 place EMPR
+3376 produce EMPR
+3376 strikeobj GAAIRC 175 93 1 all
+3406 waitgone GAAIRC 175 93 1 900
+3407 killhouse Pacific_House 3
+3407 killhouse PsiCorps_House 3
+3407 killhouse ScorpionCell_House 3
+3407 killhouse Headquaters_House 3
+3407 killhouse Guild1_House 3
+3407 killhouse PF_2_House 3
+3407 killhouse Guild3_House 3
+3407 place EMPR
+3407 produce EMPR
+3407 strikeobj NASAM 173 91 1 all
+3437 waitgone NASAM 173 91 1 900
+3438 killhouse Pacific_House 3
+3438 killhouse PsiCorps_House 3
+3438 killhouse ScorpionCell_House 3
+3438 killhouse Headquaters_House 3
+3438 killhouse Guild1_House 3
+3438 killhouse PF_2_House 3
+3438 killhouse Guild3_House 3
+3438 place EMPR
+3438 produce EMPR
+3438 strikeobj NASAM 173 91 1 all
+3468 waitgone NASAM 173 91 1 900
+3469 killhouse Pacific_House 3
+3469 killhouse PsiCorps_House 3
+3469 killhouse ScorpionCell_House 3
+3469 killhouse Headquaters_House 3
+3469 killhouse Guild1_House 3
+3469 killhouse PF_2_House 3
+3469 killhouse Guild3_House 3
+3469 place EMPR
+3469 produce EMPR
+3469 strikeobj NASAM 173 91 1 all
+3499 waitgone NASAM 173 91 1 900
+3500 killhouse Pacific_House 3
+3500 killhouse PsiCorps_House 3
+3500 killhouse ScorpionCell_House 3
+3500 killhouse Headquaters_House 3
+3500 killhouse Guild1_House 3
+3500 killhouse PF_2_House 3
+3500 killhouse Guild3_House 3
+3500 place EMPR
+3500 produce EMPR
+3500 strikeobj GAHPAD 172 93 1 all
+3530 waitgone GAHPAD 172 93 1 900
+3531 killhouse Pacific_House 3
+3531 killhouse PsiCorps_House 3
+3531 killhouse ScorpionCell_House 3
+3531 killhouse Headquaters_House 3
+3531 killhouse Guild1_House 3
+3531 killhouse PF_2_House 3
+3531 killhouse Guild3_House 3
+3531 place EMPR
+3531 produce EMPR
+3531 strikeobj GAHPAD 172 93 1 all
+3561 waitgone GAHPAD 172 93 1 900
+3562 killhouse Pacific_House 3
+3562 killhouse PsiCorps_House 3
+3562 killhouse ScorpionCell_House 3
+3562 killhouse Headquaters_House 3
+3562 killhouse Guild1_House 3
+3562 killhouse PF_2_House 3
+3562 killhouse Guild3_House 3
+3562 place EMPR
+3562 produce EMPR
+3562 strikeobj GAHPAD 172 93 1 all
+3592 waitgone GAHPAD 172 93 1 900
+3593 killhouse Pacific_House 3
+3593 killhouse PsiCorps_House 3
+3593 killhouse ScorpionCell_House 3
+3593 killhouse Headquaters_House 3
+3593 killhouse Guild1_House 3
+3593 killhouse PF_2_House 3
+3593 killhouse Guild3_House 3
+3593 place EMPR
+3593 produce EMPR
+3593 strikeobj ATESLA 171 89 1 all
+3623 waitgone ATESLA 171 89 1 900
+3624 killhouse Pacific_House 3
+3624 killhouse PsiCorps_House 3
+3624 killhouse ScorpionCell_House 3
+3624 killhouse Headquaters_House 3
+3624 killhouse Guild1_House 3
+3624 killhouse PF_2_House 3
+3624 killhouse Guild3_House 3
+3624 place EMPR
+3624 produce EMPR
+3624 strikeobj ATESLA 171 89 1 all
+3654 waitgone ATESLA 171 89 1 900
+3655 killhouse Pacific_House 3
+3655 killhouse PsiCorps_House 3
+3655 killhouse ScorpionCell_House 3
+3655 killhouse Headquaters_House 3
+3655 killhouse Guild1_House 3
+3655 killhouse PF_2_House 3
+3655 killhouse Guild3_House 3
+3655 place EMPR
+3655 produce EMPR
+3655 strikeobj ATESLA 171 89 1 all
+3685 waitgone ATESLA 171 89 1 900
+3686 killhouse Pacific_House 3
+3686 killhouse PsiCorps_House 3
+3686 killhouse ScorpionCell_House 3
+3686 killhouse Headquaters_House 3
+3686 killhouse Guild1_House 3
+3686 killhouse PF_2_House 3
+3686 killhouse Guild3_House 3
+3686 place EMPR
+3686 produce EMPR
+3686 strikeobj ATESLA 193 89 1 all
+3716 waitgone ATESLA 193 89 1 900
+3717 killhouse Pacific_House 3
+3717 killhouse PsiCorps_House 3
+3717 killhouse ScorpionCell_House 3
+3717 killhouse Headquaters_House 3
+3717 killhouse Guild1_House 3
+3717 killhouse PF_2_House 3
+3717 killhouse Guild3_House 3
+3717 place EMPR
+3717 produce EMPR
+3717 strikeobj ATESLA 193 89 1 all
+3747 waitgone ATESLA 193 89 1 900
+3748 killhouse Pacific_House 3
+3748 killhouse PsiCorps_House 3
+3748 killhouse ScorpionCell_House 3
+3748 killhouse Headquaters_House 3
+3748 killhouse Guild1_House 3
+3748 killhouse PF_2_House 3
+3748 killhouse Guild3_House 3
+3748 place EMPR
+3748 produce EMPR
+3748 strikeobj ATESLA 193 89 1 all
+3778 waitgone ATESLA 193 89 1 900
+3780 strikeobj * 183 107 60 all
+3781 killhouse Pacific_House 3
+3781 killhouse PsiCorps_House 3
+3781 killhouse ScorpionCell_House 3
+3781 killhouse Headquaters_House 3
+3781 killhouse Guild1_House 3
+3781 killhouse PF_2_House 3
+3781 killhouse Guild3_House 3
+3781 place EMPR
+3781 produce EMPR
+3881 killhouse Pacific_House 3
+3881 killhouse PsiCorps_House 3
+3881 killhouse ScorpionCell_House 3
+3881 killhouse Headquaters_House 3
+3881 killhouse Guild1_House 3
+3881 killhouse PF_2_House 3
+3881 killhouse Guild3_House 3
+3881 place EMPR
+3881 produce EMPR
+3981 killhouse Pacific_House 3
+3981 killhouse PsiCorps_House 3
+3981 killhouse ScorpionCell_House 3
+3981 killhouse Headquaters_House 3
+3981 killhouse Guild1_House 3
+3981 killhouse PF_2_House 3
+3981 killhouse Guild3_House 3
+3981 place EMPR
+3981 produce EMPR
+4081 strikeobj * 183 107 60 all
+4082 killhouse Pacific_House 3
+4082 killhouse PsiCorps_House 3
+4082 killhouse ScorpionCell_House 3
+4082 killhouse Headquaters_House 3
+4082 killhouse Guild1_House 3
+4082 killhouse PF_2_House 3
+4082 killhouse Guild3_House 3
+4082 place EMPR
+4082 produce EMPR
+4182 killhouse Pacific_House 3
+4182 killhouse PsiCorps_House 3
+4182 killhouse ScorpionCell_House 3
+4182 killhouse Headquaters_House 3
+4182 killhouse Guild1_House 3
+4182 killhouse PF_2_House 3
+4182 killhouse Guild3_House 3
+4182 place EMPR
+4182 produce EMPR
+4282 killhouse Pacific_House 3
+4282 killhouse PsiCorps_House 3
+4282 killhouse ScorpionCell_House 3
+4282 killhouse Headquaters_House 3
+4282 killhouse Guild1_House 3
+4282 killhouse PF_2_House 3
+4282 killhouse Guild3_House 3
+4282 place EMPR
+4282 produce EMPR
+4382 strikeobj * 183 107 60 all
+4383 killhouse Pacific_House 3
+4383 killhouse PsiCorps_House 3
+4383 killhouse ScorpionCell_House 3
+4383 killhouse Headquaters_House 3
+4383 killhouse Guild1_House 3
+4383 killhouse PF_2_House 3
+4383 killhouse Guild3_House 3
+4383 place EMPR
+4383 produce EMPR
+4483 killhouse Pacific_House 3
+4483 killhouse PsiCorps_House 3
+4483 killhouse ScorpionCell_House 3
+4483 killhouse Headquaters_House 3
+4483 killhouse Guild1_House 3
+4483 killhouse PF_2_House 3
+4483 killhouse Guild3_House 3
+4483 place EMPR
+4483 produce EMPR
+4583 killhouse Pacific_House 3
+4583 killhouse PsiCorps_House 3
+4583 killhouse ScorpionCell_House 3
+4583 killhouse Headquaters_House 3
+4583 killhouse Guild1_House 3
+4583 killhouse PF_2_House 3
+4583 killhouse Guild3_House 3
+4583 place EMPR
+4583 produce EMPR
+4683 strikeobj * 183 107 60 all
+4684 killhouse Pacific_House 3
+4684 killhouse PsiCorps_House 3
+4684 killhouse ScorpionCell_House 3
+4684 killhouse Headquaters_House 3
+4684 killhouse Guild1_House 3
+4684 killhouse PF_2_House 3
+4684 killhouse Guild3_House 3
+4684 place EMPR
+4684 produce EMPR
+4784 killhouse Pacific_House 3
+4784 killhouse PsiCorps_House 3
+4784 killhouse ScorpionCell_House 3
+4784 killhouse Headquaters_House 3
+4784 killhouse Guild1_House 3
+4784 killhouse PF_2_House 3
+4784 killhouse Guild3_House 3
+4784 place EMPR
+4784 produce EMPR
+4884 killhouse Pacific_House 3
+4884 killhouse PsiCorps_House 3
+4884 killhouse ScorpionCell_House 3
+4884 killhouse Headquaters_House 3
+4884 killhouse Guild1_House 3
+4884 killhouse PF_2_House 3
+4884 killhouse Guild3_House 3
+4884 place EMPR
+4884 produce EMPR
+4984 strikeobj * 183 107 60 all
+4985 killhouse Pacific_House 3
+4985 killhouse PsiCorps_House 3
+4985 killhouse ScorpionCell_House 3
+4985 killhouse Headquaters_House 3
+4985 killhouse Guild1_House 3
+4985 killhouse PF_2_House 3
+4985 killhouse Guild3_House 3
+4985 place EMPR
+4985 produce EMPR
+5085 killhouse Pacific_House 3
+5085 killhouse PsiCorps_House 3
+5085 killhouse ScorpionCell_House 3
+5085 killhouse Headquaters_House 3
+5085 killhouse Guild1_House 3
+5085 killhouse PF_2_House 3
+5085 killhouse Guild3_House 3
+5085 place EMPR
+5085 produce EMPR
+5185 killhouse Pacific_House 3
+5185 killhouse PsiCorps_House 3
+5185 killhouse ScorpionCell_House 3
+5185 killhouse Headquaters_House 3
+5185 killhouse Guild1_House 3
+5185 killhouse PF_2_House 3
+5185 killhouse Guild3_House 3
+5185 place EMPR
+5185 produce EMPR
+5285 strikeobj * 183 107 60 all
+5286 killhouse Pacific_House 3
+5286 killhouse PsiCorps_House 3
+5286 killhouse ScorpionCell_House 3
+5286 killhouse Headquaters_House 3
+5286 killhouse Guild1_House 3
+5286 killhouse PF_2_House 3
+5286 killhouse Guild3_House 3
+5286 place EMPR
+5286 produce EMPR
+5386 killhouse Pacific_House 3
+5386 killhouse PsiCorps_House 3
+5386 killhouse ScorpionCell_House 3
+5386 killhouse Headquaters_House 3
+5386 killhouse Guild1_House 3
+5386 killhouse PF_2_House 3
+5386 killhouse Guild3_House 3
+5386 place EMPR
+5386 produce EMPR
+5486 killhouse Pacific_House 3
+5486 killhouse PsiCorps_House 3
+5486 killhouse ScorpionCell_House 3
+5486 killhouse Headquaters_House 3
+5486 killhouse Guild1_House 3
+5486 killhouse PF_2_House 3
+5486 killhouse Guild3_House 3
+5486 place EMPR
+5486 produce EMPR
+5586 strikeobj * 183 107 60 all
+5587 killhouse Pacific_House 3
+5587 killhouse PsiCorps_House 3
+5587 killhouse ScorpionCell_House 3
+5587 killhouse Headquaters_House 3
+5587 killhouse Guild1_House 3
+5587 killhouse PF_2_House 3
+5587 killhouse Guild3_House 3
+5587 place EMPR
+5587 produce EMPR
+5687 killhouse Pacific_House 3
+5687 killhouse PsiCorps_House 3
+5687 killhouse ScorpionCell_House 3
+5687 killhouse Headquaters_House 3
+5687 killhouse Guild1_House 3
+5687 killhouse PF_2_House 3
+5687 killhouse Guild3_House 3
+5687 place EMPR
+5687 produce EMPR
+5787 killhouse Pacific_House 3
+5787 killhouse PsiCorps_House 3
+5787 killhouse ScorpionCell_House 3
+5787 killhouse Headquaters_House 3
+5787 killhouse Guild1_House 3
+5787 killhouse PF_2_House 3
+5787 killhouse Guild3_House 3
+5787 place EMPR
+5787 produce EMPR
+5887 strikeobj * 183 107 60 all
+5888 killhouse Pacific_House 3
+5888 killhouse PsiCorps_House 3
+5888 killhouse ScorpionCell_House 3
+5888 killhouse Headquaters_House 3
+5888 killhouse Guild1_House 3
+5888 killhouse PF_2_House 3
+5888 killhouse Guild3_House 3
+5888 place EMPR
+5888 produce EMPR
+5988 killhouse Pacific_House 3
+5988 killhouse PsiCorps_House 3
+5988 killhouse ScorpionCell_House 3
+5988 killhouse Headquaters_House 3
+5988 killhouse Guild1_House 3
+5988 killhouse PF_2_House 3
+5988 killhouse Guild3_House 3
+5988 place EMPR
+5988 produce EMPR
+6088 killhouse Pacific_House 3
+6088 killhouse PsiCorps_House 3
+6088 killhouse ScorpionCell_House 3
+6088 killhouse Headquaters_House 3
+6088 killhouse Guild1_House 3
+6088 killhouse PF_2_House 3
+6088 killhouse Guild3_House 3
+6088 place EMPR
+6088 produce EMPR
+6188 waittrigger 01000063 2500
+6189 waittrigger 01000065 1500
+6190 killhouse Pacific_House 3
+6190 killhouse PsiCorps_House 3
+6190 killhouse ScorpionCell_House 3
+6190 killhouse Headquaters_House 3
+6190 killhouse Guild1_House 3
+6190 killhouse PF_2_House 3
+6190 killhouse Guild3_House 3
+6190 place EMPR
+6190 produce EMPR
+6290 killhouse Pacific_House 3
+6290 killhouse PsiCorps_House 3
+6290 killhouse ScorpionCell_House 3
+6290 killhouse Headquaters_House 3
+6290 killhouse Guild1_House 3
+6290 killhouse PF_2_House 3
+6290 killhouse Guild3_House 3
+6290 place EMPR
+6290 produce EMPR
+6390 killhouse Pacific_House 3
+6390 killhouse PsiCorps_House 3
+6390 killhouse ScorpionCell_House 3
+6390 killhouse Headquaters_House 3
+6390 killhouse Guild1_House 3
+6390 killhouse PF_2_House 3
+6390 killhouse Guild3_House 3
+6390 place EMPR
+6390 produce EMPR
+6490 killhouse Pacific_House 3
+6490 killhouse PsiCorps_House 3
+6490 killhouse ScorpionCell_House 3
+6490 killhouse Headquaters_House 3
+6490 killhouse Guild1_House 3
+6490 killhouse PF_2_House 3
+6490 killhouse Guild3_House 3
+6490 place EMPR
+6490 produce EMPR
+6590 killhouse Pacific_House 3
+6590 killhouse PsiCorps_House 3
+6590 killhouse ScorpionCell_House 3
+6590 killhouse Headquaters_House 3
+6590 killhouse Guild1_House 3
+6590 killhouse PF_2_House 3
+6590 killhouse Guild3_House 3
+6590 place EMPR
+6590 produce EMPR
+6690 killhouse Pacific_House 3
+6690 killhouse PsiCorps_House 3
+6690 killhouse ScorpionCell_House 3
+6690 killhouse Headquaters_House 3
+6690 killhouse Guild1_House 3
+6690 killhouse PF_2_House 3
+6690 killhouse Guild3_House 3
+6690 place EMPR
+6690 produce EMPR
+6791 move SMCV 186 104
+6791 killhouse Pacific_House 3
+6791 killhouse PsiCorps_House 3
+6791 killhouse ScorpionCell_House 3
+6791 killhouse Headquaters_House 3
+6791 killhouse Guild1_House 3
+6791 killhouse PF_2_House 3
+6791 killhouse Guild3_House 3
+6791 place EMPR
+6791 produce EMPR
+7191 select SMCV
+7191 command DeployObject
+7192 killhouse Pacific_House 3
+7192 killhouse PsiCorps_House 3
+7192 killhouse ScorpionCell_House 3
+7192 killhouse Headquaters_House 3
+7192 killhouse Guild1_House 3
+7192 killhouse PF_2_House 3
+7192 killhouse Guild3_House 3
+7192 place EMPR
+7192 produce EMPR
+7342 move SMCV 182 100
+7342 killhouse Pacific_House 3
+7342 killhouse PsiCorps_House 3
+7342 killhouse ScorpionCell_House 3
+7342 killhouse Headquaters_House 3
+7342 killhouse Guild1_House 3
+7342 killhouse PF_2_House 3
+7342 killhouse Guild3_House 3
+7342 place EMPR
+7342 produce EMPR
+7742 select SMCV
+7742 command DeployObject
+7743 killhouse Pacific_House 3
+7743 killhouse PsiCorps_House 3
+7743 killhouse ScorpionCell_House 3
+7743 killhouse Headquaters_House 3
+7743 killhouse Guild1_House 3
+7743 killhouse PF_2_House 3
+7743 killhouse Guild3_House 3
+7743 place EMPR
+7743 produce EMPR
+7893 move SMCV 190 108
+7893 killhouse Pacific_House 3
+7893 killhouse PsiCorps_House 3
+7893 killhouse ScorpionCell_House 3
+7893 killhouse Headquaters_House 3
+7893 killhouse Guild1_House 3
+7893 killhouse PF_2_House 3
+7893 killhouse Guild3_House 3
+7893 place EMPR
+7893 produce EMPR
+8293 select SMCV
+8293 command DeployObject
+8294 killhouse Pacific_House 3
+8294 killhouse PsiCorps_House 3
+8294 killhouse ScorpionCell_House 3
+8294 killhouse Headquaters_House 3
+8294 killhouse Guild1_House 3
+8294 killhouse PF_2_House 3
+8294 killhouse Guild3_House 3
+8294 place EMPR
+8294 produce EMPR
+8444 move SMCV 178 106
+8444 killhouse Pacific_House 3
+8444 killhouse PsiCorps_House 3
+8444 killhouse ScorpionCell_House 3
+8444 killhouse Headquaters_House 3
+8444 killhouse Guild1_House 3
+8444 killhouse PF_2_House 3
+8444 killhouse Guild3_House 3
+8444 place EMPR
+8444 produce EMPR
+8844 select SMCV
+8844 command DeployObject
+8845 killhouse Pacific_House 3
+8845 killhouse PsiCorps_House 3
+8845 killhouse ScorpionCell_House 3
+8845 killhouse Headquaters_House 3
+8845 killhouse Guild1_House 3
+8845 killhouse PF_2_House 3
+8845 killhouse Guild3_House 3
+8845 place EMPR
+8845 produce EMPR
+8995 move SMCV 184 96
+8995 killhouse Pacific_House 3
+8995 killhouse PsiCorps_House 3
+8995 killhouse ScorpionCell_House 3
+8995 killhouse Headquaters_House 3
+8995 killhouse Guild1_House 3
+8995 killhouse PF_2_House 3
+8995 killhouse Guild3_House 3
+8995 place EMPR
+8995 produce EMPR
+9395 select SMCV
+9395 command DeployObject
+9396 killhouse Pacific_House 3
+9396 killhouse PsiCorps_House 3
+9396 killhouse ScorpionCell_House 3
+9396 killhouse Headquaters_House 3
+9396 killhouse Guild1_House 3
+9396 killhouse PF_2_House 3
+9396 killhouse Guild3_House 3
+9396 place EMPR
+9396 produce EMPR
+9546 produce NAPOWR
+9547 place NAPOWR
+9547 killhouse Pacific_House 3
+9547 killhouse PsiCorps_House 3
+9547 killhouse ScorpionCell_House 3
+9547 killhouse Headquaters_House 3
+9547 killhouse Guild1_House 3
+9547 killhouse PF_2_House 3
+9547 killhouse Guild3_House 3
+9547 place EMPR
+9547 produce EMPR
+9607 place NAPOWR
+9607 killhouse Pacific_House 3
+9607 killhouse PsiCorps_House 3
+9607 killhouse ScorpionCell_House 3
+9607 killhouse Headquaters_House 3
+9607 killhouse Guild1_House 3
+9607 killhouse PF_2_House 3
+9607 killhouse Guild3_House 3
+9607 place EMPR
+9607 produce EMPR
+9667 place NAPOWR
+9667 killhouse Pacific_House 3
+9667 killhouse PsiCorps_House 3
+9667 killhouse ScorpionCell_House 3
+9667 killhouse Headquaters_House 3
+9667 killhouse Guild1_House 3
+9667 killhouse PF_2_House 3
+9667 killhouse Guild3_House 3
+9667 place EMPR
+9667 produce EMPR
+9727 place NAPOWR
+9727 killhouse Pacific_House 3
+9727 killhouse PsiCorps_House 3
+9727 killhouse ScorpionCell_House 3
+9727 killhouse Headquaters_House 3
+9727 killhouse Guild1_House 3
+9727 killhouse PF_2_House 3
+9727 killhouse Guild3_House 3
+9727 place EMPR
+9727 produce EMPR
+9787 place NAPOWR
+9787 killhouse Pacific_House 3
+9787 killhouse PsiCorps_House 3
+9787 killhouse ScorpionCell_House 3
+9787 killhouse Headquaters_House 3
+9787 killhouse Guild1_House 3
+9787 killhouse PF_2_House 3
+9787 killhouse Guild3_House 3
+9787 place EMPR
+9787 produce EMPR
+9847 place NAPOWR
+9847 killhouse Pacific_House 3
+9847 killhouse PsiCorps_House 3
+9847 killhouse ScorpionCell_House 3
+9847 killhouse Headquaters_House 3
+9847 killhouse Guild1_House 3
+9847 killhouse PF_2_House 3
+9847 killhouse Guild3_House 3
+9847 place EMPR
+9847 produce EMPR
+9907 place NAPOWR
+9907 killhouse Pacific_House 3
+9907 killhouse PsiCorps_House 3
+9907 killhouse ScorpionCell_House 3
+9907 killhouse Headquaters_House 3
+9907 killhouse Guild1_House 3
+9907 killhouse PF_2_House 3
+9907 killhouse Guild3_House 3
+9907 place EMPR
+9907 produce EMPR
+9967 place NAPOWR
+9967 killhouse Pacific_House 3
+9967 killhouse PsiCorps_House 3
+9967 killhouse ScorpionCell_House 3
+9967 killhouse Headquaters_House 3
+9967 killhouse Guild1_House 3
+9967 killhouse PF_2_House 3
+9967 killhouse Guild3_House 3
+9967 place EMPR
+9967 produce EMPR
+10027 place NAPOWR
+10027 killhouse Pacific_House 3
+10027 killhouse PsiCorps_House 3
+10027 killhouse ScorpionCell_House 3
+10027 killhouse Headquaters_House 3
+10027 killhouse Guild1_House 3
+10027 killhouse PF_2_House 3
+10027 killhouse Guild3_House 3
+10027 place EMPR
+10027 produce EMPR
+10087 place NAPOWR
+10087 killhouse Pacific_House 3
+10087 killhouse PsiCorps_House 3
+10087 killhouse ScorpionCell_House 3
+10087 killhouse Headquaters_House 3
+10087 killhouse Guild1_House 3
+10087 killhouse PF_2_House 3
+10087 killhouse Guild3_House 3
+10087 place EMPR
+10087 produce EMPR
+10147 place NAPOWR
+10147 killhouse Pacific_House 3
+10147 killhouse PsiCorps_House 3
+10147 killhouse ScorpionCell_House 3
+10147 killhouse Headquaters_House 3
+10147 killhouse Guild1_House 3
+10147 killhouse PF_2_House 3
+10147 killhouse Guild3_House 3
+10147 place EMPR
+10147 produce EMPR
+10207 place NAPOWR
+10207 killhouse Pacific_House 3
+10207 killhouse PsiCorps_House 3
+10207 killhouse ScorpionCell_House 3
+10207 killhouse Headquaters_House 3
+10207 killhouse Guild1_House 3
+10207 killhouse PF_2_House 3
+10207 killhouse Guild3_House 3
+10207 place EMPR
+10207 produce EMPR
+10267 place NAPOWR
+10267 killhouse Pacific_House 3
+10267 killhouse PsiCorps_House 3
+10267 killhouse ScorpionCell_House 3
+10267 killhouse Headquaters_House 3
+10267 killhouse Guild1_House 3
+10267 killhouse PF_2_House 3
+10267 killhouse Guild3_House 3
+10267 place EMPR
+10267 produce EMPR
+10327 place NAPOWR
+10327 killhouse Pacific_House 3
+10327 killhouse PsiCorps_House 3
+10327 killhouse ScorpionCell_House 3
+10327 killhouse Headquaters_House 3
+10327 killhouse Guild1_House 3
+10327 killhouse PF_2_House 3
+10327 killhouse Guild3_House 3
+10327 place EMPR
+10327 produce EMPR
+10387 place NAPOWR
+10387 killhouse Pacific_House 3
+10387 killhouse PsiCorps_House 3
+10387 killhouse ScorpionCell_House 3
+10387 killhouse Headquaters_House 3
+10387 killhouse Guild1_House 3
+10387 killhouse PF_2_House 3
+10387 killhouse Guild3_House 3
+10387 place EMPR
+10387 produce EMPR
+10447 place NAPOWR
+10447 killhouse Pacific_House 3
+10447 killhouse PsiCorps_House 3
+10447 killhouse ScorpionCell_House 3
+10447 killhouse Headquaters_House 3
+10447 killhouse Guild1_House 3
+10447 killhouse PF_2_House 3
+10447 killhouse Guild3_House 3
+10447 place EMPR
+10447 produce EMPR
+10507 place NAPOWR
+10507 killhouse Pacific_House 3
+10507 killhouse PsiCorps_House 3
+10507 killhouse ScorpionCell_House 3
+10507 killhouse Headquaters_House 3
+10507 killhouse Guild1_House 3
+10507 killhouse PF_2_House 3
+10507 killhouse Guild3_House 3
+10507 place EMPR
+10507 produce EMPR
+10567 place NAPOWR
+10567 killhouse Pacific_House 3
+10567 killhouse PsiCorps_House 3
+10567 killhouse ScorpionCell_House 3
+10567 killhouse Headquaters_House 3
+10567 killhouse Guild1_House 3
+10567 killhouse PF_2_House 3
+10567 killhouse Guild3_House 3
+10567 place EMPR
+10567 produce EMPR
+10627 place NAPOWR
+10627 killhouse Pacific_House 3
+10627 killhouse PsiCorps_House 3
+10627 killhouse ScorpionCell_House 3
+10627 killhouse Headquaters_House 3
+10627 killhouse Guild1_House 3
+10627 killhouse PF_2_House 3
+10627 killhouse Guild3_House 3
+10627 place EMPR
+10627 produce EMPR
+10687 place NAPOWR
+10687 killhouse Pacific_House 3
+10687 killhouse PsiCorps_House 3
+10687 killhouse ScorpionCell_House 3
+10687 killhouse Headquaters_House 3
+10687 killhouse Guild1_House 3
+10687 killhouse PF_2_House 3
+10687 killhouse Guild3_House 3
+10687 place EMPR
+10687 produce EMPR
+10747 place NAPOWR
+10747 killhouse Pacific_House 3
+10747 killhouse PsiCorps_House 3
+10747 killhouse ScorpionCell_House 3
+10747 killhouse Headquaters_House 3
+10747 killhouse Guild1_House 3
+10747 killhouse PF_2_House 3
+10747 killhouse Guild3_House 3
+10747 place EMPR
+10747 produce EMPR
+10807 place NAPOWR
+10807 killhouse Pacific_House 3
+10807 killhouse PsiCorps_House 3
+10807 killhouse ScorpionCell_House 3
+10807 killhouse Headquaters_House 3
+10807 killhouse Guild1_House 3
+10807 killhouse PF_2_House 3
+10807 killhouse Guild3_House 3
+10807 place EMPR
+10807 produce EMPR
+10847 produce NAREFN
+10848 place NAREFN
+10848 killhouse Pacific_House 3
+10848 killhouse PsiCorps_House 3
+10848 killhouse ScorpionCell_House 3
+10848 killhouse Headquaters_House 3
+10848 killhouse Guild1_House 3
+10848 killhouse PF_2_House 3
+10848 killhouse Guild3_House 3
+10848 place EMPR
+10848 produce EMPR
+10908 place NAREFN
+10908 killhouse Pacific_House 3
+10908 killhouse PsiCorps_House 3
+10908 killhouse ScorpionCell_House 3
+10908 killhouse Headquaters_House 3
+10908 killhouse Guild1_House 3
+10908 killhouse PF_2_House 3
+10908 killhouse Guild3_House 3
+10908 place EMPR
+10908 produce EMPR
+10968 place NAREFN
+10968 killhouse Pacific_House 3
+10968 killhouse PsiCorps_House 3
+10968 killhouse ScorpionCell_House 3
+10968 killhouse Headquaters_House 3
+10968 killhouse Guild1_House 3
+10968 killhouse PF_2_House 3
+10968 killhouse Guild3_House 3
+10968 place EMPR
+10968 produce EMPR
+11028 place NAREFN
+11028 killhouse Pacific_House 3
+11028 killhouse PsiCorps_House 3
+11028 killhouse ScorpionCell_House 3
+11028 killhouse Headquaters_House 3
+11028 killhouse Guild1_House 3
+11028 killhouse PF_2_House 3
+11028 killhouse Guild3_House 3
+11028 place EMPR
+11028 produce EMPR
+11088 place NAREFN
+11088 killhouse Pacific_House 3
+11088 killhouse PsiCorps_House 3
+11088 killhouse ScorpionCell_House 3
+11088 killhouse Headquaters_House 3
+11088 killhouse Guild1_House 3
+11088 killhouse PF_2_House 3
+11088 killhouse Guild3_House 3
+11088 place EMPR
+11088 produce EMPR
+11148 place NAREFN
+11148 killhouse Pacific_House 3
+11148 killhouse PsiCorps_House 3
+11148 killhouse ScorpionCell_House 3
+11148 killhouse Headquaters_House 3
+11148 killhouse Guild1_House 3
+11148 killhouse PF_2_House 3
+11148 killhouse Guild3_House 3
+11148 place EMPR
+11148 produce EMPR
+11208 place NAREFN
+11208 killhouse Pacific_House 3
+11208 killhouse PsiCorps_House 3
+11208 killhouse ScorpionCell_House 3
+11208 killhouse Headquaters_House 3
+11208 killhouse Guild1_House 3
+11208 killhouse PF_2_House 3
+11208 killhouse Guild3_House 3
+11208 place EMPR
+11208 produce EMPR
+11268 place NAREFN
+11268 killhouse Pacific_House 3
+11268 killhouse PsiCorps_House 3
+11268 killhouse ScorpionCell_House 3
+11268 killhouse Headquaters_House 3
+11268 killhouse Guild1_House 3
+11268 killhouse PF_2_House 3
+11268 killhouse Guild3_House 3
+11268 place EMPR
+11268 produce EMPR
+11328 place NAREFN
+11328 killhouse Pacific_House 3
+11328 killhouse PsiCorps_House 3
+11328 killhouse ScorpionCell_House 3
+11328 killhouse Headquaters_House 3
+11328 killhouse Guild1_House 3
+11328 killhouse PF_2_House 3
+11328 killhouse Guild3_House 3
+11328 place EMPR
+11328 produce EMPR
+11388 place NAREFN
+11388 killhouse Pacific_House 3
+11388 killhouse PsiCorps_House 3
+11388 killhouse ScorpionCell_House 3
+11388 killhouse Headquaters_House 3
+11388 killhouse Guild1_House 3
+11388 killhouse PF_2_House 3
+11388 killhouse Guild3_House 3
+11388 place EMPR
+11388 produce EMPR
+11448 place NAREFN
+11448 killhouse Pacific_House 3
+11448 killhouse PsiCorps_House 3
+11448 killhouse ScorpionCell_House 3
+11448 killhouse Headquaters_House 3
+11448 killhouse Guild1_House 3
+11448 killhouse PF_2_House 3
+11448 killhouse Guild3_House 3
+11448 place EMPR
+11448 produce EMPR
+11508 place NAREFN
+11508 killhouse Pacific_House 3
+11508 killhouse PsiCorps_House 3
+11508 killhouse ScorpionCell_House 3
+11508 killhouse Headquaters_House 3
+11508 killhouse Guild1_House 3
+11508 killhouse PF_2_House 3
+11508 killhouse Guild3_House 3
+11508 place EMPR
+11508 produce EMPR
+11568 place NAREFN
+11568 killhouse Pacific_House 3
+11568 killhouse PsiCorps_House 3
+11568 killhouse ScorpionCell_House 3
+11568 killhouse Headquaters_House 3
+11568 killhouse Guild1_House 3
+11568 killhouse PF_2_House 3
+11568 killhouse Guild3_House 3
+11568 place EMPR
+11568 produce EMPR
+11628 place NAREFN
+11628 killhouse Pacific_House 3
+11628 killhouse PsiCorps_House 3
+11628 killhouse ScorpionCell_House 3
+11628 killhouse Headquaters_House 3
+11628 killhouse Guild1_House 3
+11628 killhouse PF_2_House 3
+11628 killhouse Guild3_House 3
+11628 place EMPR
+11628 produce EMPR
+11688 place NAREFN
+11688 killhouse Pacific_House 3
+11688 killhouse PsiCorps_House 3
+11688 killhouse ScorpionCell_House 3
+11688 killhouse Headquaters_House 3
+11688 killhouse Guild1_House 3
+11688 killhouse PF_2_House 3
+11688 killhouse Guild3_House 3
+11688 place EMPR
+11688 produce EMPR
+11748 place NAREFN
+11748 killhouse Pacific_House 3
+11748 killhouse PsiCorps_House 3
+11748 killhouse ScorpionCell_House 3
+11748 killhouse Headquaters_House 3
+11748 killhouse Guild1_House 3
+11748 killhouse PF_2_House 3
+11748 killhouse Guild3_House 3
+11748 place EMPR
+11748 produce EMPR
+11808 place NAREFN
+11808 killhouse Pacific_House 3
+11808 killhouse PsiCorps_House 3
+11808 killhouse ScorpionCell_House 3
+11808 killhouse Headquaters_House 3
+11808 killhouse Guild1_House 3
+11808 killhouse PF_2_House 3
+11808 killhouse Guild3_House 3
+11808 place EMPR
+11808 produce EMPR
+11868 place NAREFN
+11868 killhouse Pacific_House 3
+11868 killhouse PsiCorps_House 3
+11868 killhouse ScorpionCell_House 3
+11868 killhouse Headquaters_House 3
+11868 killhouse Guild1_House 3
+11868 killhouse PF_2_House 3
+11868 killhouse Guild3_House 3
+11868 place EMPR
+11868 produce EMPR
+11928 place NAREFN
+11928 killhouse Pacific_House 3
+11928 killhouse PsiCorps_House 3
+11928 killhouse ScorpionCell_House 3
+11928 killhouse Headquaters_House 3
+11928 killhouse Guild1_House 3
+11928 killhouse PF_2_House 3
+11928 killhouse Guild3_House 3
+11928 place EMPR
+11928 produce EMPR
+11988 place NAREFN
+11988 killhouse Pacific_House 3
+11988 killhouse PsiCorps_House 3
+11988 killhouse ScorpionCell_House 3
+11988 killhouse Headquaters_House 3
+11988 killhouse Guild1_House 3
+11988 killhouse PF_2_House 3
+11988 killhouse Guild3_House 3
+11988 place EMPR
+11988 produce EMPR
+12048 place NAREFN
+12048 killhouse Pacific_House 3
+12048 killhouse PsiCorps_House 3
+12048 killhouse ScorpionCell_House 3
+12048 killhouse Headquaters_House 3
+12048 killhouse Guild1_House 3
+12048 killhouse PF_2_House 3
+12048 killhouse Guild3_House 3
+12048 place EMPR
+12048 produce EMPR
+12108 place NAREFN
+12108 killhouse Pacific_House 3
+12108 killhouse PsiCorps_House 3
+12108 killhouse ScorpionCell_House 3
+12108 killhouse Headquaters_House 3
+12108 killhouse Guild1_House 3
+12108 killhouse PF_2_House 3
+12108 killhouse Guild3_House 3
+12108 place EMPR
+12108 produce EMPR
+12148 produce NAHAND
+12149 place NAHAND
+12149 killhouse Pacific_House 3
+12149 killhouse PsiCorps_House 3
+12149 killhouse ScorpionCell_House 3
+12149 killhouse Headquaters_House 3
+12149 killhouse Guild1_House 3
+12149 killhouse PF_2_House 3
+12149 killhouse Guild3_House 3
+12149 place EMPR
+12149 produce EMPR
+12209 place NAHAND
+12209 killhouse Pacific_House 3
+12209 killhouse PsiCorps_House 3
+12209 killhouse ScorpionCell_House 3
+12209 killhouse Headquaters_House 3
+12209 killhouse Guild1_House 3
+12209 killhouse PF_2_House 3
+12209 killhouse Guild3_House 3
+12209 place EMPR
+12209 produce EMPR
+12269 place NAHAND
+12269 killhouse Pacific_House 3
+12269 killhouse PsiCorps_House 3
+12269 killhouse ScorpionCell_House 3
+12269 killhouse Headquaters_House 3
+12269 killhouse Guild1_House 3
+12269 killhouse PF_2_House 3
+12269 killhouse Guild3_House 3
+12269 place EMPR
+12269 produce EMPR
+12329 place NAHAND
+12329 killhouse Pacific_House 3
+12329 killhouse PsiCorps_House 3
+12329 killhouse ScorpionCell_House 3
+12329 killhouse Headquaters_House 3
+12329 killhouse Guild1_House 3
+12329 killhouse PF_2_House 3
+12329 killhouse Guild3_House 3
+12329 place EMPR
+12329 produce EMPR
+12389 place NAHAND
+12389 killhouse Pacific_House 3
+12389 killhouse PsiCorps_House 3
+12389 killhouse ScorpionCell_House 3
+12389 killhouse Headquaters_House 3
+12389 killhouse Guild1_House 3
+12389 killhouse PF_2_House 3
+12389 killhouse Guild3_House 3
+12389 place EMPR
+12389 produce EMPR
+12449 place NAHAND
+12449 killhouse Pacific_House 3
+12449 killhouse PsiCorps_House 3
+12449 killhouse ScorpionCell_House 3
+12449 killhouse Headquaters_House 3
+12449 killhouse Guild1_House 3
+12449 killhouse PF_2_House 3
+12449 killhouse Guild3_House 3
+12449 place EMPR
+12449 produce EMPR
+12509 place NAHAND
+12509 killhouse Pacific_House 3
+12509 killhouse PsiCorps_House 3
+12509 killhouse ScorpionCell_House 3
+12509 killhouse Headquaters_House 3
+12509 killhouse Guild1_House 3
+12509 killhouse PF_2_House 3
+12509 killhouse Guild3_House 3
+12509 place EMPR
+12509 produce EMPR
+12569 place NAHAND
+12569 killhouse Pacific_House 3
+12569 killhouse PsiCorps_House 3
+12569 killhouse ScorpionCell_House 3
+12569 killhouse Headquaters_House 3
+12569 killhouse Guild1_House 3
+12569 killhouse PF_2_House 3
+12569 killhouse Guild3_House 3
+12569 place EMPR
+12569 produce EMPR
+12629 place NAHAND
+12629 killhouse Pacific_House 3
+12629 killhouse PsiCorps_House 3
+12629 killhouse ScorpionCell_House 3
+12629 killhouse Headquaters_House 3
+12629 killhouse Guild1_House 3
+12629 killhouse PF_2_House 3
+12629 killhouse Guild3_House 3
+12629 place EMPR
+12629 produce EMPR
+12689 place NAHAND
+12689 killhouse Pacific_House 3
+12689 killhouse PsiCorps_House 3
+12689 killhouse ScorpionCell_House 3
+12689 killhouse Headquaters_House 3
+12689 killhouse Guild1_House 3
+12689 killhouse PF_2_House 3
+12689 killhouse Guild3_House 3
+12689 place EMPR
+12689 produce EMPR
+12749 place NAHAND
+12749 killhouse Pacific_House 3
+12749 killhouse PsiCorps_House 3
+12749 killhouse ScorpionCell_House 3
+12749 killhouse Headquaters_House 3
+12749 killhouse Guild1_House 3
+12749 killhouse PF_2_House 3
+12749 killhouse Guild3_House 3
+12749 place EMPR
+12749 produce EMPR
+12809 place NAHAND
+12809 killhouse Pacific_House 3
+12809 killhouse PsiCorps_House 3
+12809 killhouse ScorpionCell_House 3
+12809 killhouse Headquaters_House 3
+12809 killhouse Guild1_House 3
+12809 killhouse PF_2_House 3
+12809 killhouse Guild3_House 3
+12809 place EMPR
+12809 produce EMPR
+12869 place NAHAND
+12869 killhouse Pacific_House 3
+12869 killhouse PsiCorps_House 3
+12869 killhouse ScorpionCell_House 3
+12869 killhouse Headquaters_House 3
+12869 killhouse Guild1_House 3
+12869 killhouse PF_2_House 3
+12869 killhouse Guild3_House 3
+12869 place EMPR
+12869 produce EMPR
+12929 place NAHAND
+12929 killhouse Pacific_House 3
+12929 killhouse PsiCorps_House 3
+12929 killhouse ScorpionCell_House 3
+12929 killhouse Headquaters_House 3
+12929 killhouse Guild1_House 3
+12929 killhouse PF_2_House 3
+12929 killhouse Guild3_House 3
+12929 place EMPR
+12929 produce EMPR
+12989 place NAHAND
+12989 killhouse Pacific_House 3
+12989 killhouse PsiCorps_House 3
+12989 killhouse ScorpionCell_House 3
+12989 killhouse Headquaters_House 3
+12989 killhouse Guild1_House 3
+12989 killhouse PF_2_House 3
+12989 killhouse Guild3_House 3
+12989 place EMPR
+12989 produce EMPR
+13049 place NAHAND
+13049 killhouse Pacific_House 3
+13049 killhouse PsiCorps_House 3
+13049 killhouse ScorpionCell_House 3
+13049 killhouse Headquaters_House 3
+13049 killhouse Guild1_House 3
+13049 killhouse PF_2_House 3
+13049 killhouse Guild3_House 3
+13049 place EMPR
+13049 produce EMPR
+13109 place NAHAND
+13109 killhouse Pacific_House 3
+13109 killhouse PsiCorps_House 3
+13109 killhouse ScorpionCell_House 3
+13109 killhouse Headquaters_House 3
+13109 killhouse Guild1_House 3
+13109 killhouse PF_2_House 3
+13109 killhouse Guild3_House 3
+13109 place EMPR
+13109 produce EMPR
+13169 place NAHAND
+13169 killhouse Pacific_House 3
+13169 killhouse PsiCorps_House 3
+13169 killhouse ScorpionCell_House 3
+13169 killhouse Headquaters_House 3
+13169 killhouse Guild1_House 3
+13169 killhouse PF_2_House 3
+13169 killhouse Guild3_House 3
+13169 place EMPR
+13169 produce EMPR
+13229 place NAHAND
+13229 killhouse Pacific_House 3
+13229 killhouse PsiCorps_House 3
+13229 killhouse ScorpionCell_House 3
+13229 killhouse Headquaters_House 3
+13229 killhouse Guild1_House 3
+13229 killhouse PF_2_House 3
+13229 killhouse Guild3_House 3
+13229 place EMPR
+13229 produce EMPR
+13289 place NAHAND
+13289 killhouse Pacific_House 3
+13289 killhouse PsiCorps_House 3
+13289 killhouse ScorpionCell_House 3
+13289 killhouse Headquaters_House 3
+13289 killhouse Guild1_House 3
+13289 killhouse PF_2_House 3
+13289 killhouse Guild3_House 3
+13289 place EMPR
+13289 produce EMPR
+13349 place NAHAND
+13349 killhouse Pacific_House 3
+13349 killhouse PsiCorps_House 3
+13349 killhouse ScorpionCell_House 3
+13349 killhouse Headquaters_House 3
+13349 killhouse Guild1_House 3
+13349 killhouse PF_2_House 3
+13349 killhouse Guild3_House 3
+13349 place EMPR
+13349 produce EMPR
+13409 place NAHAND
+13409 killhouse Pacific_House 3
+13409 killhouse PsiCorps_House 3
+13409 killhouse ScorpionCell_House 3
+13409 killhouse Headquaters_House 3
+13409 killhouse Guild1_House 3
+13409 killhouse PF_2_House 3
+13409 killhouse Guild3_House 3
+13409 place EMPR
+13409 produce EMPR
+13449 produce NAWEAP
+13450 place NAWEAP
+13450 killhouse Pacific_House 3
+13450 killhouse PsiCorps_House 3
+13450 killhouse ScorpionCell_House 3
+13450 killhouse Headquaters_House 3
+13450 killhouse Guild1_House 3
+13450 killhouse PF_2_House 3
+13450 killhouse Guild3_House 3
+13450 place EMPR
+13450 produce EMPR
+13510 place NAWEAP
+13510 killhouse Pacific_House 3
+13510 killhouse PsiCorps_House 3
+13510 killhouse ScorpionCell_House 3
+13510 killhouse Headquaters_House 3
+13510 killhouse Guild1_House 3
+13510 killhouse PF_2_House 3
+13510 killhouse Guild3_House 3
+13510 place EMPR
+13510 produce EMPR
+13570 place NAWEAP
+13570 killhouse Pacific_House 3
+13570 killhouse PsiCorps_House 3
+13570 killhouse ScorpionCell_House 3
+13570 killhouse Headquaters_House 3
+13570 killhouse Guild1_House 3
+13570 killhouse PF_2_House 3
+13570 killhouse Guild3_House 3
+13570 place EMPR
+13570 produce EMPR
+13630 place NAWEAP
+13630 killhouse Pacific_House 3
+13630 killhouse PsiCorps_House 3
+13630 killhouse ScorpionCell_House 3
+13630 killhouse Headquaters_House 3
+13630 killhouse Guild1_House 3
+13630 killhouse PF_2_House 3
+13630 killhouse Guild3_House 3
+13630 place EMPR
+13630 produce EMPR
+13690 place NAWEAP
+13690 killhouse Pacific_House 3
+13690 killhouse PsiCorps_House 3
+13690 killhouse ScorpionCell_House 3
+13690 killhouse Headquaters_House 3
+13690 killhouse Guild1_House 3
+13690 killhouse PF_2_House 3
+13690 killhouse Guild3_House 3
+13690 place EMPR
+13690 produce EMPR
+13750 place NAWEAP
+13750 killhouse Pacific_House 3
+13750 killhouse PsiCorps_House 3
+13750 killhouse ScorpionCell_House 3
+13750 killhouse Headquaters_House 3
+13750 killhouse Guild1_House 3
+13750 killhouse PF_2_House 3
+13750 killhouse Guild3_House 3
+13750 place EMPR
+13750 produce EMPR
+13810 place NAWEAP
+13810 killhouse Pacific_House 3
+13810 killhouse PsiCorps_House 3
+13810 killhouse ScorpionCell_House 3
+13810 killhouse Headquaters_House 3
+13810 killhouse Guild1_House 3
+13810 killhouse PF_2_House 3
+13810 killhouse Guild3_House 3
+13810 place EMPR
+13810 produce EMPR
+13870 place NAWEAP
+13870 killhouse Pacific_House 3
+13870 killhouse PsiCorps_House 3
+13870 killhouse ScorpionCell_House 3
+13870 killhouse Headquaters_House 3
+13870 killhouse Guild1_House 3
+13870 killhouse PF_2_House 3
+13870 killhouse Guild3_House 3
+13870 place EMPR
+13870 produce EMPR
+13930 place NAWEAP
+13930 killhouse Pacific_House 3
+13930 killhouse PsiCorps_House 3
+13930 killhouse ScorpionCell_House 3
+13930 killhouse Headquaters_House 3
+13930 killhouse Guild1_House 3
+13930 killhouse PF_2_House 3
+13930 killhouse Guild3_House 3
+13930 place EMPR
+13930 produce EMPR
+13990 place NAWEAP
+13990 killhouse Pacific_House 3
+13990 killhouse PsiCorps_House 3
+13990 killhouse ScorpionCell_House 3
+13990 killhouse Headquaters_House 3
+13990 killhouse Guild1_House 3
+13990 killhouse PF_2_House 3
+13990 killhouse Guild3_House 3
+13990 place EMPR
+13990 produce EMPR
+14050 place NAWEAP
+14050 killhouse Pacific_House 3
+14050 killhouse PsiCorps_House 3
+14050 killhouse ScorpionCell_House 3
+14050 killhouse Headquaters_House 3
+14050 killhouse Guild1_House 3
+14050 killhouse PF_2_House 3
+14050 killhouse Guild3_House 3
+14050 place EMPR
+14050 produce EMPR
+14110 place NAWEAP
+14110 killhouse Pacific_House 3
+14110 killhouse PsiCorps_House 3
+14110 killhouse ScorpionCell_House 3
+14110 killhouse Headquaters_House 3
+14110 killhouse Guild1_House 3
+14110 killhouse PF_2_House 3
+14110 killhouse Guild3_House 3
+14110 place EMPR
+14110 produce EMPR
+14170 place NAWEAP
+14170 killhouse Pacific_House 3
+14170 killhouse PsiCorps_House 3
+14170 killhouse ScorpionCell_House 3
+14170 killhouse Headquaters_House 3
+14170 killhouse Guild1_House 3
+14170 killhouse PF_2_House 3
+14170 killhouse Guild3_House 3
+14170 place EMPR
+14170 produce EMPR
+14230 place NAWEAP
+14230 killhouse Pacific_House 3
+14230 killhouse PsiCorps_House 3
+14230 killhouse ScorpionCell_House 3
+14230 killhouse Headquaters_House 3
+14230 killhouse Guild1_House 3
+14230 killhouse PF_2_House 3
+14230 killhouse Guild3_House 3
+14230 place EMPR
+14230 produce EMPR
+14290 place NAWEAP
+14290 killhouse Pacific_House 3
+14290 killhouse PsiCorps_House 3
+14290 killhouse ScorpionCell_House 3
+14290 killhouse Headquaters_House 3
+14290 killhouse Guild1_House 3
+14290 killhouse PF_2_House 3
+14290 killhouse Guild3_House 3
+14290 place EMPR
+14290 produce EMPR
+14350 place NAWEAP
+14350 killhouse Pacific_House 3
+14350 killhouse PsiCorps_House 3
+14350 killhouse ScorpionCell_House 3
+14350 killhouse Headquaters_House 3
+14350 killhouse Guild1_House 3
+14350 killhouse PF_2_House 3
+14350 killhouse Guild3_House 3
+14350 place EMPR
+14350 produce EMPR
+14410 place NAWEAP
+14410 killhouse Pacific_House 3
+14410 killhouse PsiCorps_House 3
+14410 killhouse ScorpionCell_House 3
+14410 killhouse Headquaters_House 3
+14410 killhouse Guild1_House 3
+14410 killhouse PF_2_House 3
+14410 killhouse Guild3_House 3
+14410 place EMPR
+14410 produce EMPR
+14470 place NAWEAP
+14470 killhouse Pacific_House 3
+14470 killhouse PsiCorps_House 3
+14470 killhouse ScorpionCell_House 3
+14470 killhouse Headquaters_House 3
+14470 killhouse Guild1_House 3
+14470 killhouse PF_2_House 3
+14470 killhouse Guild3_House 3
+14470 place EMPR
+14470 produce EMPR
+14530 place NAWEAP
+14530 killhouse Pacific_House 3
+14530 killhouse PsiCorps_House 3
+14530 killhouse ScorpionCell_House 3
+14530 killhouse Headquaters_House 3
+14530 killhouse Guild1_House 3
+14530 killhouse PF_2_House 3
+14530 killhouse Guild3_House 3
+14530 place EMPR
+14530 produce EMPR
+14590 place NAWEAP
+14590 killhouse Pacific_House 3
+14590 killhouse PsiCorps_House 3
+14590 killhouse ScorpionCell_House 3
+14590 killhouse Headquaters_House 3
+14590 killhouse Guild1_House 3
+14590 killhouse PF_2_House 3
+14590 killhouse Guild3_House 3
+14590 place EMPR
+14590 produce EMPR
+14650 place NAWEAP
+14650 killhouse Pacific_House 3
+14650 killhouse PsiCorps_House 3
+14650 killhouse ScorpionCell_House 3
+14650 killhouse Headquaters_House 3
+14650 killhouse Guild1_House 3
+14650 killhouse PF_2_House 3
+14650 killhouse Guild3_House 3
+14650 place EMPR
+14650 produce EMPR
+14710 place NAWEAP
+14710 killhouse Pacific_House 3
+14710 killhouse PsiCorps_House 3
+14710 killhouse ScorpionCell_House 3
+14710 killhouse Headquaters_House 3
+14710 killhouse Guild1_House 3
+14710 killhouse PF_2_House 3
+14710 killhouse Guild3_House 3
+14710 place EMPR
+14710 produce EMPR
+14751 killhouse Pacific_House 3
+14751 killhouse PsiCorps_House 3
+14751 killhouse ScorpionCell_House 3
+14751 killhouse Headquaters_House 3
+14751 killhouse Guild1_House 3
+14751 killhouse PF_2_House 3
+14751 killhouse Guild3_House 3
+14751 place EMPR
+14751 produce EMPR
+14751 strikeobj GASCPF 127 185 1 all
+14781 waitgone GASCPF 127 185 1 2500
+14782 killhouse Pacific_House 3
+14782 killhouse PsiCorps_House 3
+14782 killhouse ScorpionCell_House 3
+14782 killhouse Headquaters_House 3
+14782 killhouse Guild1_House 3
+14782 killhouse PF_2_House 3
+14782 killhouse Guild3_House 3
+14782 place EMPR
+14782 produce EMPR
+14782 strikeobj GASCPF 127 185 1 all
+14812 waitgone GASCPF 127 185 1 2500
+14813 killhouse Pacific_House 3
+14813 killhouse PsiCorps_House 3
+14813 killhouse ScorpionCell_House 3
+14813 killhouse Headquaters_House 3
+14813 killhouse Guild1_House 3
+14813 killhouse PF_2_House 3
+14813 killhouse Guild3_House 3
+14813 place EMPR
+14813 produce EMPR
+14813 strikeobj GASCPF 127 185 1 all
+14843 waitgone GASCPF 127 185 1 2500
+14844 killhouse Pacific_House 3
+14844 killhouse PsiCorps_House 3
+14844 killhouse ScorpionCell_House 3
+14844 killhouse Headquaters_House 3
+14844 killhouse Guild1_House 3
+14844 killhouse PF_2_House 3
+14844 killhouse Guild3_House 3
+14844 place EMPR
+14844 produce EMPR
+14844 strikeobj GASCPF 127 185 1 all
+14874 waitgone GASCPF 127 185 1 2500
+14875 killhouse Pacific_House 3
+14875 killhouse PsiCorps_House 3
+14875 killhouse ScorpionCell_House 3
+14875 killhouse Headquaters_House 3
+14875 killhouse Guild1_House 3
+14875 killhouse PF_2_House 3
+14875 killhouse Guild3_House 3
+14875 place EMPR
+14875 produce EMPR
+14875 strikeobj GASCPF 127 185 1 all
+14905 waitgone GASCPF 127 185 1 2500
+14906 killhouse Pacific_House 3
+14906 killhouse PsiCorps_House 3
+14906 killhouse ScorpionCell_House 3
+14906 killhouse Headquaters_House 3
+14906 killhouse Guild1_House 3
+14906 killhouse PF_2_House 3
+14906 killhouse Guild3_House 3
+14906 place EMPR
+14906 produce EMPR
+14906 strikeobj GASCPF 112 33 1 all
+14936 waitgone GASCPF 112 33 1 2500
+14937 killhouse Pacific_House 3
+14937 killhouse PsiCorps_House 3
+14937 killhouse ScorpionCell_House 3
+14937 killhouse Headquaters_House 3
+14937 killhouse Guild1_House 3
+14937 killhouse PF_2_House 3
+14937 killhouse Guild3_House 3
+14937 place EMPR
+14937 produce EMPR
+14937 strikeobj GASCPF 112 33 1 all
+14967 waitgone GASCPF 112 33 1 2500
+14968 killhouse Pacific_House 3
+14968 killhouse PsiCorps_House 3
+14968 killhouse ScorpionCell_House 3
+14968 killhouse Headquaters_House 3
+14968 killhouse Guild1_House 3
+14968 killhouse PF_2_House 3
+14968 killhouse Guild3_House 3
+14968 place EMPR
+14968 produce EMPR
+14968 strikeobj GASCPF 112 33 1 all
+14998 waitgone GASCPF 112 33 1 2500
+14999 killhouse Pacific_House 3
+14999 killhouse PsiCorps_House 3
+14999 killhouse ScorpionCell_House 3
+14999 killhouse Headquaters_House 3
+14999 killhouse Guild1_House 3
+14999 killhouse PF_2_House 3
+14999 killhouse Guild3_House 3
+14999 place EMPR
+14999 produce EMPR
+14999 strikeobj GASCPF 112 33 1 all
+15029 waitgone GASCPF 112 33 1 2500
+15030 killhouse Pacific_House 3
+15030 killhouse PsiCorps_House 3
+15030 killhouse ScorpionCell_House 3
+15030 killhouse Headquaters_House 3
+15030 killhouse Guild1_House 3
+15030 killhouse PF_2_House 3
+15030 killhouse Guild3_House 3
+15030 place EMPR
+15030 produce EMPR
+15030 strikeobj GASCPF 112 33 1 all
+15060 waitgone GASCPF 112 33 1 2500
+15061 killhouse Pacific_House 3
+15061 killhouse PsiCorps_House 3
+15061 killhouse ScorpionCell_House 3
+15061 killhouse Headquaters_House 3
+15061 killhouse Guild1_House 3
+15061 killhouse PF_2_House 3
+15061 killhouse Guild3_House 3
+15061 place EMPR
+15061 produce EMPR
+15061 strikeobj GASCPF 79 65 1 all
+15091 waitgone GASCPF 79 65 1 2500
+15092 killhouse Pacific_House 3
+15092 killhouse PsiCorps_House 3
+15092 killhouse ScorpionCell_House 3
+15092 killhouse Headquaters_House 3
+15092 killhouse Guild1_House 3
+15092 killhouse PF_2_House 3
+15092 killhouse Guild3_House 3
+15092 place EMPR
+15092 produce EMPR
+15092 strikeobj GASCPF 79 65 1 all
+15122 waitgone GASCPF 79 65 1 2500
+15123 killhouse Pacific_House 3
+15123 killhouse PsiCorps_House 3
+15123 killhouse ScorpionCell_House 3
+15123 killhouse Headquaters_House 3
+15123 killhouse Guild1_House 3
+15123 killhouse PF_2_House 3
+15123 killhouse Guild3_House 3
+15123 place EMPR
+15123 produce EMPR
+15123 strikeobj GASCPF 79 65 1 all
+15153 waitgone GASCPF 79 65 1 2500
+15154 killhouse Pacific_House 3
+15154 killhouse PsiCorps_House 3
+15154 killhouse ScorpionCell_House 3
+15154 killhouse Headquaters_House 3
+15154 killhouse Guild1_House 3
+15154 killhouse PF_2_House 3
+15154 killhouse Guild3_House 3
+15154 place EMPR
+15154 produce EMPR
+15154 strikeobj GASCPF 79 65 1 all
+15184 waitgone GASCPF 79 65 1 2500
+15185 killhouse Pacific_House 3
+15185 killhouse PsiCorps_House 3
+15185 killhouse ScorpionCell_House 3
+15185 killhouse Headquaters_House 3
+15185 killhouse Guild1_House 3
+15185 killhouse PF_2_House 3
+15185 killhouse Guild3_House 3
+15185 place EMPR
+15185 produce EMPR
+15185 strikeobj GASCPF 79 65 1 all
+15215 waitgone GASCPF 79 65 1 2500
+15217 waittrigger 01000225 1500
+15218 killhouse Pacific_House 3
+15218 killhouse PsiCorps_House 3
+15218 killhouse ScorpionCell_House 3
+15218 killhouse Headquaters_House 3
+15218 killhouse Guild1_House 3
+15218 killhouse PF_2_House 3
+15218 killhouse Guild3_House 3
+15218 place EMPR
+15218 produce EMPR
+15218 strikeobj GACNST 78 71 1 all
+15248 waitgone GACNST 78 71 1 1200
+15249 killhouse Pacific_House 3
+15249 killhouse PsiCorps_House 3
+15249 killhouse ScorpionCell_House 3
+15249 killhouse Headquaters_House 3
+15249 killhouse Guild1_House 3
+15249 killhouse PF_2_House 3
+15249 killhouse Guild3_House 3
+15249 place EMPR
+15249 produce EMPR
+15249 strikeobj GACNST 78 71 1 all
+15279 waitgone GACNST 78 71 1 1200
+15280 killhouse Pacific_House 3
+15280 killhouse PsiCorps_House 3
+15280 killhouse ScorpionCell_House 3
+15280 killhouse Headquaters_House 3
+15280 killhouse Guild1_House 3
+15280 killhouse PF_2_House 3
+15280 killhouse Guild3_House 3
+15280 place EMPR
+15280 produce EMPR
+15280 strikeobj GACNST 78 71 1 all
+15310 waitgone GACNST 78 71 1 1200
+15311 killhouse Pacific_House 3
+15311 killhouse PsiCorps_House 3
+15311 killhouse ScorpionCell_House 3
+15311 killhouse Headquaters_House 3
+15311 killhouse Guild1_House 3
+15311 killhouse PF_2_House 3
+15311 killhouse Guild3_House 3
+15311 place EMPR
+15311 produce EMPR
+15311 strikeobj GAAIRC 79 77 1 all
+15341 waitgone GAAIRC 79 77 1 1200
+15342 killhouse Pacific_House 3
+15342 killhouse PsiCorps_House 3
+15342 killhouse ScorpionCell_House 3
+15342 killhouse Headquaters_House 3
+15342 killhouse Guild1_House 3
+15342 killhouse PF_2_House 3
+15342 killhouse Guild3_House 3
+15342 place EMPR
+15342 produce EMPR
+15342 strikeobj GAAIRC 79 77 1 all
+15372 waitgone GAAIRC 79 77 1 1200
+15373 killhouse Pacific_House 3
+15373 killhouse PsiCorps_House 3
+15373 killhouse ScorpionCell_House 3
+15373 killhouse Headquaters_House 3
+15373 killhouse Guild1_House 3
+15373 killhouse PF_2_House 3
+15373 killhouse Guild3_House 3
+15373 place EMPR
+15373 produce EMPR
+15373 strikeobj GAAIRC 79 77 1 all
+15403 waitgone GAAIRC 79 77 1 1200
+15404 killhouse Pacific_House 3
+15404 killhouse PsiCorps_House 3
+15404 killhouse ScorpionCell_House 3
+15404 killhouse Headquaters_House 3
+15404 killhouse Guild1_House 3
+15404 killhouse PF_2_House 3
+15404 killhouse Guild3_House 3
+15404 place EMPR
+15404 produce EMPR
+15404 strikeobj GAWEAP 62 71 1 all
+15434 waitgone GAWEAP 62 71 1 1200
+15435 killhouse Pacific_House 3
+15435 killhouse PsiCorps_House 3
+15435 killhouse ScorpionCell_House 3
+15435 killhouse Headquaters_House 3
+15435 killhouse Guild1_House 3
+15435 killhouse PF_2_House 3
+15435 killhouse Guild3_House 3
+15435 place EMPR
+15435 produce EMPR
+15435 strikeobj GAWEAP 62 71 1 all
+15465 waitgone GAWEAP 62 71 1 1200
+15466 killhouse Pacific_House 3
+15466 killhouse PsiCorps_House 3
+15466 killhouse ScorpionCell_House 3
+15466 killhouse Headquaters_House 3
+15466 killhouse Guild1_House 3
+15466 killhouse PF_2_House 3
+15466 killhouse Guild3_House 3
+15466 place EMPR
+15466 produce EMPR
+15466 strikeobj GAWEAP 62 71 1 all
+15496 waitgone GAWEAP 62 71 1 1200
+15497 killhouse Pacific_House 3
+15497 killhouse PsiCorps_House 3
+15497 killhouse ScorpionCell_House 3
+15497 killhouse Headquaters_House 3
+15497 killhouse Guild1_House 3
+15497 killhouse PF_2_House 3
+15497 killhouse Guild3_House 3
+15497 place EMPR
+15497 produce EMPR
+15497 strikeobj GAWEAP 62 66 1 all
+15527 waitgone GAWEAP 62 66 1 1200
+15528 killhouse Pacific_House 3
+15528 killhouse PsiCorps_House 3
+15528 killhouse ScorpionCell_House 3
+15528 killhouse Headquaters_House 3
+15528 killhouse Guild1_House 3
+15528 killhouse PF_2_House 3
+15528 killhouse Guild3_House 3
+15528 place EMPR
+15528 produce EMPR
+15528 strikeobj GAWEAP 62 66 1 all
+15558 waitgone GAWEAP 62 66 1 1200
+15559 killhouse Pacific_House 3
+15559 killhouse PsiCorps_House 3
+15559 killhouse ScorpionCell_House 3
+15559 killhouse Headquaters_House 3
+15559 killhouse Guild1_House 3
+15559 killhouse PF_2_House 3
+15559 killhouse Guild3_House 3
+15559 place EMPR
+15559 produce EMPR
+15559 strikeobj GAWEAP 62 66 1 all
+15589 waitgone GAWEAP 62 66 1 1200
+15590 killhouse Pacific_House 3
+15590 killhouse PsiCorps_House 3
+15590 killhouse ScorpionCell_House 3
+15590 killhouse Headquaters_House 3
+15590 killhouse Guild1_House 3
+15590 killhouse PF_2_House 3
+15590 killhouse Guild3_House 3
+15590 place EMPR
+15590 produce EMPR
+15590 strikeobj GAPILE 72 57 1 all
+15620 waitgone GAPILE 72 57 1 1200
+15621 killhouse Pacific_House 3
+15621 killhouse PsiCorps_House 3
+15621 killhouse ScorpionCell_House 3
+15621 killhouse Headquaters_House 3
+15621 killhouse Guild1_House 3
+15621 killhouse PF_2_House 3
+15621 killhouse Guild3_House 3
+15621 place EMPR
+15621 produce EMPR
+15621 strikeobj GAPILE 72 57 1 all
+15651 waitgone GAPILE 72 57 1 1200
+15652 killhouse Pacific_House 3
+15652 killhouse PsiCorps_House 3
+15652 killhouse ScorpionCell_House 3
+15652 killhouse Headquaters_House 3
+15652 killhouse Guild1_House 3
+15652 killhouse PF_2_House 3
+15652 killhouse Guild3_House 3
+15652 place EMPR
+15652 produce EMPR
+15652 strikeobj GAPILE 72 57 1 all
+15682 waitgone GAPILE 72 57 1 1200
+15683 killhouse Pacific_House 3
+15683 killhouse PsiCorps_House 3
+15683 killhouse ScorpionCell_House 3
+15683 killhouse Headquaters_House 3
+15683 killhouse Guild1_House 3
+15683 killhouse PF_2_House 3
+15683 killhouse Guild3_House 3
+15683 place EMPR
+15683 produce EMPR
+15683 strikeobj GAPILE 78 57 1 all
+15713 waitgone GAPILE 78 57 1 1200
+15714 killhouse Pacific_House 3
+15714 killhouse PsiCorps_House 3
+15714 killhouse ScorpionCell_House 3
+15714 killhouse Headquaters_House 3
+15714 killhouse Guild1_House 3
+15714 killhouse PF_2_House 3
+15714 killhouse Guild3_House 3
+15714 place EMPR
+15714 produce EMPR
+15714 strikeobj GAPILE 78 57 1 all
+15744 waitgone GAPILE 78 57 1 1200
+15745 killhouse Pacific_House 3
+15745 killhouse PsiCorps_House 3
+15745 killhouse ScorpionCell_House 3
+15745 killhouse Headquaters_House 3
+15745 killhouse Guild1_House 3
+15745 killhouse PF_2_House 3
+15745 killhouse Guild3_House 3
+15745 place EMPR
+15745 produce EMPR
+15745 strikeobj GAPILE 78 57 1 all
+15775 waitgone GAPILE 78 57 1 1200
+15776 killhouse Pacific_House 3
+15776 killhouse PsiCorps_House 3
+15776 killhouse ScorpionCell_House 3
+15776 killhouse Headquaters_House 3
+15776 killhouse Guild1_House 3
+15776 killhouse PF_2_House 3
+15776 killhouse Guild3_House 3
+15776 place EMPR
+15776 produce EMPR
+15776 strikeobj GATECH 57 80 1 all
+15806 waitgone GATECH 57 80 1 1200
+15807 killhouse Pacific_House 3
+15807 killhouse PsiCorps_House 3
+15807 killhouse ScorpionCell_House 3
+15807 killhouse Headquaters_House 3
+15807 killhouse Guild1_House 3
+15807 killhouse PF_2_House 3
+15807 killhouse Guild3_House 3
+15807 place EMPR
+15807 produce EMPR
+15807 strikeobj GATECH 57 80 1 all
+15837 waitgone GATECH 57 80 1 1200
+15838 killhouse Pacific_House 3
+15838 killhouse PsiCorps_House 3
+15838 killhouse ScorpionCell_House 3
+15838 killhouse Headquaters_House 3
+15838 killhouse Guild1_House 3
+15838 killhouse PF_2_House 3
+15838 killhouse Guild3_House 3
+15838 place EMPR
+15838 produce EMPR
+15838 strikeobj GATECH 57 80 1 all
+15868 waitgone GATECH 57 80 1 1200
+15869 killhouse Pacific_House 3
+15869 killhouse PsiCorps_House 3
+15869 killhouse ScorpionCell_House 3
+15869 killhouse Headquaters_House 3
+15869 killhouse Guild1_House 3
+15869 killhouse PF_2_House 3
+15869 killhouse Guild3_House 3
+15869 place EMPR
+15869 produce EMPR
+15869 strikeobj GAPILE 112 38 1 all
+15899 waitgone GAPILE 112 38 1 1200
+15900 killhouse Pacific_House 3
+15900 killhouse PsiCorps_House 3
+15900 killhouse ScorpionCell_House 3
+15900 killhouse Headquaters_House 3
+15900 killhouse Guild1_House 3
+15900 killhouse PF_2_House 3
+15900 killhouse Guild3_House 3
+15900 place EMPR
+15900 produce EMPR
+15900 strikeobj GAPILE 112 38 1 all
+15930 waitgone GAPILE 112 38 1 1200
+15931 killhouse Pacific_House 3
+15931 killhouse PsiCorps_House 3
+15931 killhouse ScorpionCell_House 3
+15931 killhouse Headquaters_House 3
+15931 killhouse Guild1_House 3
+15931 killhouse PF_2_House 3
+15931 killhouse Guild3_House 3
+15931 place EMPR
+15931 produce EMPR
+15931 strikeobj GAPILE 112 38 1 all
+15961 waitgone GAPILE 112 38 1 1200
+15962 killhouse Pacific_House 3
+15962 killhouse PsiCorps_House 3
+15962 killhouse ScorpionCell_House 3
+15962 killhouse Headquaters_House 3
+15962 killhouse Guild1_House 3
+15962 killhouse PF_2_House 3
+15962 killhouse Guild3_House 3
+15962 place EMPR
+15962 produce EMPR
+15962 strikeobj GADEPO 113 23 1 all
+15992 waitgone GADEPO 113 23 1 1200
+15993 killhouse Pacific_House 3
+15993 killhouse PsiCorps_House 3
+15993 killhouse ScorpionCell_House 3
+15993 killhouse Headquaters_House 3
+15993 killhouse Guild1_House 3
+15993 killhouse PF_2_House 3
+15993 killhouse Guild3_House 3
+15993 place EMPR
+15993 produce EMPR
+15993 strikeobj GADEPO 113 23 1 all
+16023 waitgone GADEPO 113 23 1 1200
+16024 killhouse Pacific_House 3
+16024 killhouse PsiCorps_House 3
+16024 killhouse ScorpionCell_House 3
+16024 killhouse Headquaters_House 3
+16024 killhouse Guild1_House 3
+16024 killhouse PF_2_House 3
+16024 killhouse Guild3_House 3
+16024 place EMPR
+16024 produce EMPR
+16024 strikeobj GADEPO 113 23 1 all
+16054 waitgone GADEPO 113 23 1 1200
+16055 killhouse Pacific_House 3
+16055 killhouse PsiCorps_House 3
+16055 killhouse ScorpionCell_House 3
+16055 killhouse Headquaters_House 3
+16055 killhouse Guild1_House 3
+16055 killhouse PF_2_House 3
+16055 killhouse Guild3_House 3
+16055 place EMPR
+16055 produce EMPR
+16055 strikeobj GAOREP 126 73 1 all
+16085 waitgone GAOREP 126 73 1 1200
+16086 killhouse Pacific_House 3
+16086 killhouse PsiCorps_House 3
+16086 killhouse ScorpionCell_House 3
+16086 killhouse Headquaters_House 3
+16086 killhouse Guild1_House 3
+16086 killhouse PF_2_House 3
+16086 killhouse Guild3_House 3
+16086 place EMPR
+16086 produce EMPR
+16086 strikeobj GAOREP 126 73 1 all
+16116 waitgone GAOREP 126 73 1 1200
+16117 killhouse Pacific_House 3
+16117 killhouse PsiCorps_House 3
+16117 killhouse ScorpionCell_House 3
+16117 killhouse Headquaters_House 3
+16117 killhouse Guild1_House 3
+16117 killhouse PF_2_House 3
+16117 killhouse Guild3_House 3
+16117 place EMPR
+16117 produce EMPR
+16117 strikeobj GAOREP 126 73 1 all
+16147 waitgone GAOREP 126 73 1 1200
+16148 killhouse Pacific_House 3
+16148 killhouse PsiCorps_House 3
+16148 killhouse ScorpionCell_House 3
+16148 killhouse Headquaters_House 3
+16148 killhouse Guild1_House 3
+16148 killhouse PF_2_House 3
+16148 killhouse Guild3_House 3
+16148 place EMPR
+16148 produce EMPR
+16148 strikeobj GAOREP 136 74 1 all
+16178 waitgone GAOREP 136 74 1 1200
+16179 killhouse Pacific_House 3
+16179 killhouse PsiCorps_House 3
+16179 killhouse ScorpionCell_House 3
+16179 killhouse Headquaters_House 3
+16179 killhouse Guild1_House 3
+16179 killhouse PF_2_House 3
+16179 killhouse Guild3_House 3
+16179 place EMPR
+16179 produce EMPR
+16179 strikeobj GAOREP 136 74 1 all
+16209 waitgone GAOREP 136 74 1 1200
+16210 killhouse Pacific_House 3
+16210 killhouse PsiCorps_House 3
+16210 killhouse ScorpionCell_House 3
+16210 killhouse Headquaters_House 3
+16210 killhouse Guild1_House 3
+16210 killhouse PF_2_House 3
+16210 killhouse Guild3_House 3
+16210 place EMPR
+16210 produce EMPR
+16210 strikeobj GAOREP 136 74 1 all
+16240 waitgone GAOREP 136 74 1 1200
+16241 killhouse Pacific_House 3
+16241 killhouse PsiCorps_House 3
+16241 killhouse ScorpionCell_House 3
+16241 killhouse Headquaters_House 3
+16241 killhouse Guild1_House 3
+16241 killhouse PF_2_House 3
+16241 killhouse Guild3_House 3
+16241 place EMPR
+16241 produce EMPR
+16241 strikeobj GAPILE 138 159 1 all
+16271 waitgone GAPILE 138 159 1 1200
+16272 killhouse Pacific_House 3
+16272 killhouse PsiCorps_House 3
+16272 killhouse ScorpionCell_House 3
+16272 killhouse Headquaters_House 3
+16272 killhouse Guild1_House 3
+16272 killhouse PF_2_House 3
+16272 killhouse Guild3_House 3
+16272 place EMPR
+16272 produce EMPR
+16272 strikeobj GAPILE 138 159 1 all
+16302 waitgone GAPILE 138 159 1 1200
+16303 killhouse Pacific_House 3
+16303 killhouse PsiCorps_House 3
+16303 killhouse ScorpionCell_House 3
+16303 killhouse Headquaters_House 3
+16303 killhouse Guild1_House 3
+16303 killhouse PF_2_House 3
+16303 killhouse Guild3_House 3
+16303 place EMPR
+16303 produce EMPR
+16303 strikeobj GAPILE 138 159 1 all
+16333 waitgone GAPILE 138 159 1 1200
+16335 killhouse Pacific_House 3
+16335 killhouse PsiCorps_House 3
+16335 killhouse ScorpionCell_House 3
+16335 killhouse Headquaters_House 3
+16335 killhouse Guild1_House 3
+16335 killhouse PF_2_House 3
+16335 killhouse Guild3_House 3
+16335 place EMPR
+16335 produce EMPR
+16335 strikeobj GAPILE 25 104 1 all
+16365 waitgone GAPILE 25 104 1 1200
+16366 killhouse Pacific_House 3
+16366 killhouse PsiCorps_House 3
+16366 killhouse ScorpionCell_House 3
+16366 killhouse Headquaters_House 3
+16366 killhouse Guild1_House 3
+16366 killhouse PF_2_House 3
+16366 killhouse Guild3_House 3
+16366 place EMPR
+16366 produce EMPR
+16366 strikeobj GAPILE 25 104 1 all
+16396 waitgone GAPILE 25 104 1 1200
+16397 killhouse Pacific_House 3
+16397 killhouse PsiCorps_House 3
+16397 killhouse ScorpionCell_House 3
+16397 killhouse Headquaters_House 3
+16397 killhouse Guild1_House 3
+16397 killhouse PF_2_House 3
+16397 killhouse Guild3_House 3
+16397 place EMPR
+16397 produce EMPR
+16397 strikeobj GAPILE 25 104 1 all
+16427 waitgone GAPILE 25 104 1 1200
+16428 killhouse Pacific_House 3
+16428 killhouse PsiCorps_House 3
+16428 killhouse ScorpionCell_House 3
+16428 killhouse Headquaters_House 3
+16428 killhouse Guild1_House 3
+16428 killhouse PF_2_House 3
+16428 killhouse Guild3_House 3
+16428 place EMPR
+16428 produce EMPR
+16428 strikeobj GAPILE 20 104 1 all
+16458 waitgone GAPILE 20 104 1 1200
+16459 killhouse Pacific_House 3
+16459 killhouse PsiCorps_House 3
+16459 killhouse ScorpionCell_House 3
+16459 killhouse Headquaters_House 3
+16459 killhouse Guild1_House 3
+16459 killhouse PF_2_House 3
+16459 killhouse Guild3_House 3
+16459 place EMPR
+16459 produce EMPR
+16459 strikeobj GAPILE 20 104 1 all
+16489 waitgone GAPILE 20 104 1 1200
+16490 killhouse Pacific_House 3
+16490 killhouse PsiCorps_House 3
+16490 killhouse ScorpionCell_House 3
+16490 killhouse Headquaters_House 3
+16490 killhouse Guild1_House 3
+16490 killhouse PF_2_House 3
+16490 killhouse Guild3_House 3
+16490 place EMPR
+16490 produce EMPR
+16490 strikeobj GAPILE 20 104 1 all
+16520 waitgone GAPILE 20 104 1 1200
+16521 killhouse Pacific_House 3
+16521 killhouse PsiCorps_House 3
+16521 killhouse ScorpionCell_House 3
+16521 killhouse Headquaters_House 3
+16521 killhouse Guild1_House 3
+16521 killhouse PF_2_House 3
+16521 killhouse Guild3_House 3
+16521 place EMPR
+16521 produce EMPR
+16521 strikeobj GADEPO 18 111 1 all
+16551 waitgone GADEPO 18 111 1 1200
+16552 killhouse Pacific_House 3
+16552 killhouse PsiCorps_House 3
+16552 killhouse ScorpionCell_House 3
+16552 killhouse Headquaters_House 3
+16552 killhouse Guild1_House 3
+16552 killhouse PF_2_House 3
+16552 killhouse Guild3_House 3
+16552 place EMPR
+16552 produce EMPR
+16552 strikeobj GADEPO 18 111 1 all
+16582 waitgone GADEPO 18 111 1 1200
+16583 killhouse Pacific_House 3
+16583 killhouse PsiCorps_House 3
+16583 killhouse ScorpionCell_House 3
+16583 killhouse Headquaters_House 3
+16583 killhouse Guild1_House 3
+16583 killhouse PF_2_House 3
+16583 killhouse Guild3_House 3
+16583 place EMPR
+16583 produce EMPR
+16583 strikeobj GADEPO 18 111 1 all
+16613 waitgone GADEPO 18 111 1 1200
+16614 killhouse Pacific_House 3
+16614 killhouse PsiCorps_House 3
+16614 killhouse ScorpionCell_House 3
+16614 killhouse Headquaters_House 3
+16614 killhouse Guild1_House 3
+16614 killhouse PF_2_House 3
+16614 killhouse Guild3_House 3
+16614 place EMPR
+16614 produce EMPR
+16614 strikeobj GABSTA 17 115 1 all
+16644 waitgone GABSTA 17 115 1 1200
+16645 killhouse Pacific_House 3
+16645 killhouse PsiCorps_House 3
+16645 killhouse ScorpionCell_House 3
+16645 killhouse Headquaters_House 3
+16645 killhouse Guild1_House 3
+16645 killhouse PF_2_House 3
+16645 killhouse Guild3_House 3
+16645 place EMPR
+16645 produce EMPR
+16645 strikeobj GABSTA 17 115 1 all
+16675 waitgone GABSTA 17 115 1 1200
+16676 killhouse Pacific_House 3
+16676 killhouse PsiCorps_House 3
+16676 killhouse ScorpionCell_House 3
+16676 killhouse Headquaters_House 3
+16676 killhouse Guild1_House 3
+16676 killhouse PF_2_House 3
+16676 killhouse Guild3_House 3
+16676 place EMPR
+16676 produce EMPR
+16676 strikeobj GABSTA 17 115 1 all
+16706 waitgone GABSTA 17 115 1 1200
+16707 killhouse Pacific_House 3
+16707 killhouse PsiCorps_House 3
+16707 killhouse ScorpionCell_House 3
+16707 killhouse Headquaters_House 3
+16707 killhouse Guild1_House 3
+16707 killhouse PF_2_House 3
+16707 killhouse Guild3_House 3
+16707 place EMPR
+16707 produce EMPR
+16707 strikeobj GATECH 26 122 1 all
+16737 waitgone GATECH 26 122 1 1200
+16738 killhouse Pacific_House 3
+16738 killhouse PsiCorps_House 3
+16738 killhouse ScorpionCell_House 3
+16738 killhouse Headquaters_House 3
+16738 killhouse Guild1_House 3
+16738 killhouse PF_2_House 3
+16738 killhouse Guild3_House 3
+16738 place EMPR
+16738 produce EMPR
+16738 strikeobj GATECH 26 122 1 all
+16768 waitgone GATECH 26 122 1 1200
+16769 killhouse Pacific_House 3
+16769 killhouse PsiCorps_House 3
+16769 killhouse ScorpionCell_House 3
+16769 killhouse Headquaters_House 3
+16769 killhouse Guild1_House 3
+16769 killhouse PF_2_House 3
+16769 killhouse Guild3_House 3
+16769 place EMPR
+16769 produce EMPR
+16769 strikeobj GATECH 26 122 1 all
+16799 waitgone GATECH 26 122 1 1200
+16800 killhouse Pacific_House 3
+16800 killhouse PsiCorps_House 3
+16800 killhouse ScorpionCell_House 3
+16800 killhouse Headquaters_House 3
+16800 killhouse Guild1_House 3
+16800 killhouse PF_2_House 3
+16800 killhouse Guild3_House 3
+16800 place EMPR
+16800 produce EMPR
+16800 strikeobj GACNST 32 121 1 all
+16830 waitgone GACNST 32 121 1 1200
+16831 killhouse Pacific_House 3
+16831 killhouse PsiCorps_House 3
+16831 killhouse ScorpionCell_House 3
+16831 killhouse Headquaters_House 3
+16831 killhouse Guild1_House 3
+16831 killhouse PF_2_House 3
+16831 killhouse Guild3_House 3
+16831 place EMPR
+16831 produce EMPR
+16831 strikeobj GACNST 32 121 1 all
+16861 waitgone GACNST 32 121 1 1200
+16862 killhouse Pacific_House 3
+16862 killhouse PsiCorps_House 3
+16862 killhouse ScorpionCell_House 3
+16862 killhouse Headquaters_House 3
+16862 killhouse Guild1_House 3
+16862 killhouse PF_2_House 3
+16862 killhouse Guild3_House 3
+16862 place EMPR
+16862 produce EMPR
+16862 strikeobj GACNST 32 121 1 all
+16892 waitgone GACNST 32 121 1 1200
+16893 killhouse Pacific_House 3
+16893 killhouse PsiCorps_House 3
+16893 killhouse ScorpionCell_House 3
+16893 killhouse Headquaters_House 3
+16893 killhouse Guild1_House 3
+16893 killhouse PF_2_House 3
+16893 killhouse Guild3_House 3
+16893 place EMPR
+16893 produce EMPR
+16893 strikeobj GAAIRC 30 127 1 all
+16923 waitgone GAAIRC 30 127 1 1200
+16924 killhouse Pacific_House 3
+16924 killhouse PsiCorps_House 3
+16924 killhouse ScorpionCell_House 3
+16924 killhouse Headquaters_House 3
+16924 killhouse Guild1_House 3
+16924 killhouse PF_2_House 3
+16924 killhouse Guild3_House 3
+16924 place EMPR
+16924 produce EMPR
+16924 strikeobj GAAIRC 30 127 1 all
+16954 waitgone GAAIRC 30 127 1 1200
+16955 killhouse Pacific_House 3
+16955 killhouse PsiCorps_House 3
+16955 killhouse ScorpionCell_House 3
+16955 killhouse Headquaters_House 3
+16955 killhouse Guild1_House 3
+16955 killhouse PF_2_House 3
+16955 killhouse Guild3_House 3
+16955 place EMPR
+16955 produce EMPR
+16955 strikeobj GAAIRC 30 127 1 all
+16985 waitgone GAAIRC 30 127 1 1200
+16986 killhouse Pacific_House 3
+16986 killhouse PsiCorps_House 3
+16986 killhouse ScorpionCell_House 3
+16986 killhouse Headquaters_House 3
+16986 killhouse Guild1_House 3
+16986 killhouse PF_2_House 3
+16986 killhouse Guild3_House 3
+16986 place EMPR
+16986 produce EMPR
+16986 strikeobj GAOREP 68 145 1 all
+17016 waitgone GAOREP 68 145 1 1200
+17017 killhouse Pacific_House 3
+17017 killhouse PsiCorps_House 3
+17017 killhouse ScorpionCell_House 3
+17017 killhouse Headquaters_House 3
+17017 killhouse Guild1_House 3
+17017 killhouse PF_2_House 3
+17017 killhouse Guild3_House 3
+17017 place EMPR
+17017 produce EMPR
+17017 strikeobj GAOREP 68 145 1 all
+17047 waitgone GAOREP 68 145 1 1200
+17048 killhouse Pacific_House 3
+17048 killhouse PsiCorps_House 3
+17048 killhouse ScorpionCell_House 3
+17048 killhouse Headquaters_House 3
+17048 killhouse Guild1_House 3
+17048 killhouse PF_2_House 3
+17048 killhouse Guild3_House 3
+17048 place EMPR
+17048 produce EMPR
+17048 strikeobj GAOREP 68 145 1 all
+17078 waitgone GAOREP 68 145 1 1200
+17079 killhouse Pacific_House 3
+17079 killhouse PsiCorps_House 3
+17079 killhouse ScorpionCell_House 3
+17079 killhouse Headquaters_House 3
+17079 killhouse Guild1_House 3
+17079 killhouse PF_2_House 3
+17079 killhouse Guild3_House 3
+17079 place EMPR
+17079 produce EMPR
+17079 strikeobj GAOREP 72 144 1 all
+17109 waitgone GAOREP 72 144 1 1200
+17110 killhouse Pacific_House 3
+17110 killhouse PsiCorps_House 3
+17110 killhouse ScorpionCell_House 3
+17110 killhouse Headquaters_House 3
+17110 killhouse Guild1_House 3
+17110 killhouse PF_2_House 3
+17110 killhouse Guild3_House 3
+17110 place EMPR
+17110 produce EMPR
+17110 strikeobj GAOREP 72 144 1 all
+17140 waitgone GAOREP 72 144 1 1200
+17141 killhouse Pacific_House 3
+17141 killhouse PsiCorps_House 3
+17141 killhouse ScorpionCell_House 3
+17141 killhouse Headquaters_House 3
+17141 killhouse Guild1_House 3
+17141 killhouse PF_2_House 3
+17141 killhouse Guild3_House 3
+17141 place EMPR
+17141 produce EMPR
+17141 strikeobj GAOREP 72 144 1 all
+17171 waitgone GAOREP 72 144 1 1200
+17174 killhouse Pacific_House 3
+17174 killhouse PsiCorps_House 3
+17174 killhouse ScorpionCell_House 3
+17174 killhouse Headquaters_House 3
+17174 killhouse Guild1_House 3
+17174 killhouse PF_2_House 3
+17174 killhouse Guild3_House 3
+17174 place EMPR
+17174 produce EMPR
+17175 strikeobj GACNST 60 100 300 all
+17176 waitgone GACNST 60 100 300 1500
+17177 killhouse Pacific_House 3
+17177 killhouse PsiCorps_House 3
+17177 killhouse ScorpionCell_House 3
+17177 killhouse Headquaters_House 3
+17177 killhouse Guild1_House 3
+17177 killhouse PF_2_House 3
+17177 killhouse Guild3_House 3
+17177 place EMPR
+17177 produce EMPR
+17178 strikeobj GACNST 60 100 300 all
+17179 waitgone GACNST 60 100 300 1500
+17180 killhouse Pacific_House 3
+17180 killhouse PsiCorps_House 3
+17180 killhouse ScorpionCell_House 3
+17180 killhouse Headquaters_House 3
+17180 killhouse Guild1_House 3
+17180 killhouse PF_2_House 3
+17180 killhouse Guild3_House 3
+17180 place EMPR
+17180 produce EMPR
+17181 strikeobj GACNST 60 100 300 all
+17182 waitgone GACNST 60 100 300 1500
+17183 killhouse Pacific_House 3
+17183 killhouse PsiCorps_House 3
+17183 killhouse ScorpionCell_House 3
+17183 killhouse Headquaters_House 3
+17183 killhouse Guild1_House 3
+17183 killhouse PF_2_House 3
+17183 killhouse Guild3_House 3
+17183 place EMPR
+17183 produce EMPR
+17184 strikeobj GACNST 60 100 300 all
+17185 waitgone GACNST 60 100 300 1500
+17186 killhouse Pacific_House 3
+17186 killhouse PsiCorps_House 3
+17186 killhouse ScorpionCell_House 3
+17186 killhouse Headquaters_House 3
+17186 killhouse Guild1_House 3
+17186 killhouse PF_2_House 3
+17186 killhouse Guild3_House 3
+17186 place EMPR
+17186 produce EMPR
+17187 strikeobj GACNST 60 100 300 all
+17188 waitgone GACNST 60 100 300 1500
+17189 killhouse Pacific_House 3
+17189 killhouse PsiCorps_House 3
+17189 killhouse ScorpionCell_House 3
+17189 killhouse Headquaters_House 3
+17189 killhouse Guild1_House 3
+17189 killhouse PF_2_House 3
+17189 killhouse Guild3_House 3
+17189 place EMPR
+17189 produce EMPR
+17190 strikeobj GACNST 60 100 300 all
+17191 waitgone GACNST 60 100 300 1500
+17192 killhouse Pacific_House 3
+17192 killhouse PsiCorps_House 3
+17192 killhouse ScorpionCell_House 3
+17192 killhouse Headquaters_House 3
+17192 killhouse Guild1_House 3
+17192 killhouse PF_2_House 3
+17192 killhouse Guild3_House 3
+17192 place EMPR
+17192 produce EMPR
+17193 strikeobj GAWEAP 60 100 300 all
+17194 waitgone GAWEAP 60 100 300 1500
+17195 killhouse Pacific_House 3
+17195 killhouse PsiCorps_House 3
+17195 killhouse ScorpionCell_House 3
+17195 killhouse Headquaters_House 3
+17195 killhouse Guild1_House 3
+17195 killhouse PF_2_House 3
+17195 killhouse Guild3_House 3
+17195 place EMPR
+17195 produce EMPR
+17196 strikeobj GAWEAP 60 100 300 all
+17197 waitgone GAWEAP 60 100 300 1500
+17198 killhouse Pacific_House 3
+17198 killhouse PsiCorps_House 3
+17198 killhouse ScorpionCell_House 3
+17198 killhouse Headquaters_House 3
+17198 killhouse Guild1_House 3
+17198 killhouse PF_2_House 3
+17198 killhouse Guild3_House 3
+17198 place EMPR
+17198 produce EMPR
+17199 strikeobj GAWEAP 60 100 300 all
+17200 waitgone GAWEAP 60 100 300 1500
+17201 killhouse Pacific_House 3
+17201 killhouse PsiCorps_House 3
+17201 killhouse ScorpionCell_House 3
+17201 killhouse Headquaters_House 3
+17201 killhouse Guild1_House 3
+17201 killhouse PF_2_House 3
+17201 killhouse Guild3_House 3
+17201 place EMPR
+17201 produce EMPR
+17202 strikeobj GAWEAP 60 100 300 all
+17203 waitgone GAWEAP 60 100 300 1500
+17204 killhouse Pacific_House 3
+17204 killhouse PsiCorps_House 3
+17204 killhouse ScorpionCell_House 3
+17204 killhouse Headquaters_House 3
+17204 killhouse Guild1_House 3
+17204 killhouse PF_2_House 3
+17204 killhouse Guild3_House 3
+17204 place EMPR
+17204 produce EMPR
+17205 strikeobj GAWEAP 60 100 300 all
+17206 waitgone GAWEAP 60 100 300 1500
+17207 killhouse Pacific_House 3
+17207 killhouse PsiCorps_House 3
+17207 killhouse ScorpionCell_House 3
+17207 killhouse Headquaters_House 3
+17207 killhouse Guild1_House 3
+17207 killhouse PF_2_House 3
+17207 killhouse Guild3_House 3
+17207 place EMPR
+17207 produce EMPR
+17208 strikeobj GAWEAP 60 100 300 all
+17209 waitgone GAWEAP 60 100 300 1500
+17210 killhouse Pacific_House 3
+17210 killhouse PsiCorps_House 3
+17210 killhouse ScorpionCell_House 3
+17210 killhouse Headquaters_House 3
+17210 killhouse Guild1_House 3
+17210 killhouse PF_2_House 3
+17210 killhouse Guild3_House 3
+17210 place EMPR
+17210 produce EMPR
+17211 strikeobj GAWEAPB 60 100 300 all
+17212 waitgone GAWEAPB 60 100 300 1500
+17213 killhouse Pacific_House 3
+17213 killhouse PsiCorps_House 3
+17213 killhouse ScorpionCell_House 3
+17213 killhouse Headquaters_House 3
+17213 killhouse Guild1_House 3
+17213 killhouse PF_2_House 3
+17213 killhouse Guild3_House 3
+17213 place EMPR
+17213 produce EMPR
+17214 strikeobj GAWEAPB 60 100 300 all
+17215 waitgone GAWEAPB 60 100 300 1500
+17216 killhouse Pacific_House 3
+17216 killhouse PsiCorps_House 3
+17216 killhouse ScorpionCell_House 3
+17216 killhouse Headquaters_House 3
+17216 killhouse Guild1_House 3
+17216 killhouse PF_2_House 3
+17216 killhouse Guild3_House 3
+17216 place EMPR
+17216 produce EMPR
+17217 strikeobj GAWEAPB 60 100 300 all
+17218 waitgone GAWEAPB 60 100 300 1500
+17219 killhouse Pacific_House 3
+17219 killhouse PsiCorps_House 3
+17219 killhouse ScorpionCell_House 3
+17219 killhouse Headquaters_House 3
+17219 killhouse Guild1_House 3
+17219 killhouse PF_2_House 3
+17219 killhouse Guild3_House 3
+17219 place EMPR
+17219 produce EMPR
+17220 strikeobj GAWEAPB 60 100 300 all
+17221 waitgone GAWEAPB 60 100 300 1500
+17222 killhouse Pacific_House 3
+17222 killhouse PsiCorps_House 3
+17222 killhouse ScorpionCell_House 3
+17222 killhouse Headquaters_House 3
+17222 killhouse Guild1_House 3
+17222 killhouse PF_2_House 3
+17222 killhouse Guild3_House 3
+17222 place EMPR
+17222 produce EMPR
+17223 strikeobj GAWEAPB 60 100 300 all
+17224 waitgone GAWEAPB 60 100 300 1500
+17225 killhouse Pacific_House 3
+17225 killhouse PsiCorps_House 3
+17225 killhouse ScorpionCell_House 3
+17225 killhouse Headquaters_House 3
+17225 killhouse Guild1_House 3
+17225 killhouse PF_2_House 3
+17225 killhouse Guild3_House 3
+17225 place EMPR
+17225 produce EMPR
+17226 strikeobj GAWEAPB 60 100 300 all
+17227 waitgone GAWEAPB 60 100 300 1500
+17228 killhouse Pacific_House 3
+17228 killhouse PsiCorps_House 3
+17228 killhouse ScorpionCell_House 3
+17228 killhouse Headquaters_House 3
+17228 killhouse Guild1_House 3
+17228 killhouse PF_2_House 3
+17228 killhouse Guild3_House 3
+17228 place EMPR
+17228 produce EMPR
+17229 strikeobj GAPILE 60 100 300 all
+17230 waitgone GAPILE 60 100 300 1500
+17231 killhouse Pacific_House 3
+17231 killhouse PsiCorps_House 3
+17231 killhouse ScorpionCell_House 3
+17231 killhouse Headquaters_House 3
+17231 killhouse Guild1_House 3
+17231 killhouse PF_2_House 3
+17231 killhouse Guild3_House 3
+17231 place EMPR
+17231 produce EMPR
+17232 strikeobj GAPILE 60 100 300 all
+17233 waitgone GAPILE 60 100 300 1500
+17234 killhouse Pacific_House 3
+17234 killhouse PsiCorps_House 3
+17234 killhouse ScorpionCell_House 3
+17234 killhouse Headquaters_House 3
+17234 killhouse Guild1_House 3
+17234 killhouse PF_2_House 3
+17234 killhouse Guild3_House 3
+17234 place EMPR
+17234 produce EMPR
+17235 strikeobj GAPILE 60 100 300 all
+17236 waitgone GAPILE 60 100 300 1500
+17237 killhouse Pacific_House 3
+17237 killhouse PsiCorps_House 3
+17237 killhouse ScorpionCell_House 3
+17237 killhouse Headquaters_House 3
+17237 killhouse Guild1_House 3
+17237 killhouse PF_2_House 3
+17237 killhouse Guild3_House 3
+17237 place EMPR
+17237 produce EMPR
+17238 strikeobj GAPILE 60 100 300 all
+17239 waitgone GAPILE 60 100 300 1500
+17240 killhouse Pacific_House 3
+17240 killhouse PsiCorps_House 3
+17240 killhouse ScorpionCell_House 3
+17240 killhouse Headquaters_House 3
+17240 killhouse Guild1_House 3
+17240 killhouse PF_2_House 3
+17240 killhouse Guild3_House 3
+17240 place EMPR
+17240 produce EMPR
+17241 strikeobj GAPILE 60 100 300 all
+17242 waitgone GAPILE 60 100 300 1500
+17243 killhouse Pacific_House 3
+17243 killhouse PsiCorps_House 3
+17243 killhouse ScorpionCell_House 3
+17243 killhouse Headquaters_House 3
+17243 killhouse Guild1_House 3
+17243 killhouse PF_2_House 3
+17243 killhouse Guild3_House 3
+17243 place EMPR
+17243 produce EMPR
+17244 strikeobj GAPILE 60 100 300 all
+17245 waitgone GAPILE 60 100 300 1500
+17246 killhouse Pacific_House 3
+17246 killhouse PsiCorps_House 3
+17246 killhouse ScorpionCell_House 3
+17246 killhouse Headquaters_House 3
+17246 killhouse Guild1_House 3
+17246 killhouse PF_2_House 3
+17246 killhouse Guild3_House 3
+17246 place EMPR
+17246 produce EMPR
+17247 strikeobj GAAIRC 60 100 300 all
+17248 waitgone GAAIRC 60 100 300 1500
+17249 killhouse Pacific_House 3
+17249 killhouse PsiCorps_House 3
+17249 killhouse ScorpionCell_House 3
+17249 killhouse Headquaters_House 3
+17249 killhouse Guild1_House 3
+17249 killhouse PF_2_House 3
+17249 killhouse Guild3_House 3
+17249 place EMPR
+17249 produce EMPR
+17250 strikeobj GAAIRC 60 100 300 all
+17251 waitgone GAAIRC 60 100 300 1500
+17252 killhouse Pacific_House 3
+17252 killhouse PsiCorps_House 3
+17252 killhouse ScorpionCell_House 3
+17252 killhouse Headquaters_House 3
+17252 killhouse Guild1_House 3
+17252 killhouse PF_2_House 3
+17252 killhouse Guild3_House 3
+17252 place EMPR
+17252 produce EMPR
+17253 strikeobj GAAIRC 60 100 300 all
+17254 waitgone GAAIRC 60 100 300 1500
+17255 killhouse Pacific_House 3
+17255 killhouse PsiCorps_House 3
+17255 killhouse ScorpionCell_House 3
+17255 killhouse Headquaters_House 3
+17255 killhouse Guild1_House 3
+17255 killhouse PF_2_House 3
+17255 killhouse Guild3_House 3
+17255 place EMPR
+17255 produce EMPR
+17256 strikeobj GAAIRC 60 100 300 all
+17257 waitgone GAAIRC 60 100 300 1500
+17258 killhouse Pacific_House 3
+17258 killhouse PsiCorps_House 3
+17258 killhouse ScorpionCell_House 3
+17258 killhouse Headquaters_House 3
+17258 killhouse Guild1_House 3
+17258 killhouse PF_2_House 3
+17258 killhouse Guild3_House 3
+17258 place EMPR
+17258 produce EMPR
+17259 strikeobj GAAIRC 60 100 300 all
+17260 waitgone GAAIRC 60 100 300 1500
+17261 killhouse Pacific_House 3
+17261 killhouse PsiCorps_House 3
+17261 killhouse ScorpionCell_House 3
+17261 killhouse Headquaters_House 3
+17261 killhouse Guild1_House 3
+17261 killhouse PF_2_House 3
+17261 killhouse Guild3_House 3
+17261 place EMPR
+17261 produce EMPR
+17262 strikeobj GAAIRC 60 100 300 all
+17263 waitgone GAAIRC 60 100 300 1500
+17264 killhouse Pacific_House 3
+17264 killhouse PsiCorps_House 3
+17264 killhouse ScorpionCell_House 3
+17264 killhouse Headquaters_House 3
+17264 killhouse Guild1_House 3
+17264 killhouse PF_2_House 3
+17264 killhouse Guild3_House 3
+17264 place EMPR
+17264 produce EMPR
+17265 strikeobj GATECH 60 100 300 all
+17266 waitgone GATECH 60 100 300 1500
+17267 killhouse Pacific_House 3
+17267 killhouse PsiCorps_House 3
+17267 killhouse ScorpionCell_House 3
+17267 killhouse Headquaters_House 3
+17267 killhouse Guild1_House 3
+17267 killhouse PF_2_House 3
+17267 killhouse Guild3_House 3
+17267 place EMPR
+17267 produce EMPR
+17268 strikeobj GATECH 60 100 300 all
+17269 waitgone GATECH 60 100 300 1500
+17270 killhouse Pacific_House 3
+17270 killhouse PsiCorps_House 3
+17270 killhouse ScorpionCell_House 3
+17270 killhouse Headquaters_House 3
+17270 killhouse Guild1_House 3
+17270 killhouse PF_2_House 3
+17270 killhouse Guild3_House 3
+17270 place EMPR
+17270 produce EMPR
+17271 strikeobj GATECH 60 100 300 all
+17272 waitgone GATECH 60 100 300 1500
+17273 killhouse Pacific_House 3
+17273 killhouse PsiCorps_House 3
+17273 killhouse ScorpionCell_House 3
+17273 killhouse Headquaters_House 3
+17273 killhouse Guild1_House 3
+17273 killhouse PF_2_House 3
+17273 killhouse Guild3_House 3
+17273 place EMPR
+17273 produce EMPR
+17274 strikeobj GATECH 60 100 300 all
+17275 waitgone GATECH 60 100 300 1500
+17276 killhouse Pacific_House 3
+17276 killhouse PsiCorps_House 3
+17276 killhouse ScorpionCell_House 3
+17276 killhouse Headquaters_House 3
+17276 killhouse Guild1_House 3
+17276 killhouse PF_2_House 3
+17276 killhouse Guild3_House 3
+17276 place EMPR
+17276 produce EMPR
+17277 strikeobj GATECH 60 100 300 all
+17278 waitgone GATECH 60 100 300 1500
+17279 killhouse Pacific_House 3
+17279 killhouse PsiCorps_House 3
+17279 killhouse ScorpionCell_House 3
+17279 killhouse Headquaters_House 3
+17279 killhouse Guild1_House 3
+17279 killhouse PF_2_House 3
+17279 killhouse Guild3_House 3
+17279 place EMPR
+17279 produce EMPR
+17280 strikeobj GATECH 60 100 300 all
+17281 waitgone GATECH 60 100 300 1500
+17282 killhouse Pacific_House 3
+17282 killhouse PsiCorps_House 3
+17282 killhouse ScorpionCell_House 3
+17282 killhouse Headquaters_House 3
+17282 killhouse Guild1_House 3
+17282 killhouse PF_2_House 3
+17282 killhouse Guild3_House 3
+17282 place EMPR
+17282 produce EMPR
+17283 strikeobj GAOREP 60 100 300 all
+17284 waitgone GAOREP 60 100 300 1500
+17285 killhouse Pacific_House 3
+17285 killhouse PsiCorps_House 3
+17285 killhouse ScorpionCell_House 3
+17285 killhouse Headquaters_House 3
+17285 killhouse Guild1_House 3
+17285 killhouse PF_2_House 3
+17285 killhouse Guild3_House 3
+17285 place EMPR
+17285 produce EMPR
+17286 strikeobj GAOREP 60 100 300 all
+17287 waitgone GAOREP 60 100 300 1500
+17288 killhouse Pacific_House 3
+17288 killhouse PsiCorps_House 3
+17288 killhouse ScorpionCell_House 3
+17288 killhouse Headquaters_House 3
+17288 killhouse Guild1_House 3
+17288 killhouse PF_2_House 3
+17288 killhouse Guild3_House 3
+17288 place EMPR
+17288 produce EMPR
+17289 strikeobj GAOREP 60 100 300 all
+17290 waitgone GAOREP 60 100 300 1500
+17291 killhouse Pacific_House 3
+17291 killhouse PsiCorps_House 3
+17291 killhouse ScorpionCell_House 3
+17291 killhouse Headquaters_House 3
+17291 killhouse Guild1_House 3
+17291 killhouse PF_2_House 3
+17291 killhouse Guild3_House 3
+17291 place EMPR
+17291 produce EMPR
+17292 strikeobj GAOREP 60 100 300 all
+17293 waitgone GAOREP 60 100 300 1500
+17294 killhouse Pacific_House 3
+17294 killhouse PsiCorps_House 3
+17294 killhouse ScorpionCell_House 3
+17294 killhouse Headquaters_House 3
+17294 killhouse Guild1_House 3
+17294 killhouse PF_2_House 3
+17294 killhouse Guild3_House 3
+17294 place EMPR
+17294 produce EMPR
+17295 strikeobj GAOREP 60 100 300 all
+17296 waitgone GAOREP 60 100 300 1500
+17297 killhouse Pacific_House 3
+17297 killhouse PsiCorps_House 3
+17297 killhouse ScorpionCell_House 3
+17297 killhouse Headquaters_House 3
+17297 killhouse Guild1_House 3
+17297 killhouse PF_2_House 3
+17297 killhouse Guild3_House 3
+17297 place EMPR
+17297 produce EMPR
+17298 strikeobj GAOREP 60 100 300 all
+17299 waitgone GAOREP 60 100 300 1500
+17300 killhouse Pacific_House 3
+17300 killhouse PsiCorps_House 3
+17300 killhouse ScorpionCell_House 3
+17300 killhouse Headquaters_House 3
+17300 killhouse Guild1_House 3
+17300 killhouse PF_2_House 3
+17300 killhouse Guild3_House 3
+17300 place EMPR
+17300 produce EMPR
+17301 strikeobj GADEPO 60 100 300 all
+17302 waitgone GADEPO 60 100 300 1500
+17303 killhouse Pacific_House 3
+17303 killhouse PsiCorps_House 3
+17303 killhouse ScorpionCell_House 3
+17303 killhouse Headquaters_House 3
+17303 killhouse Guild1_House 3
+17303 killhouse PF_2_House 3
+17303 killhouse Guild3_House 3
+17303 place EMPR
+17303 produce EMPR
+17304 strikeobj GADEPO 60 100 300 all
+17305 waitgone GADEPO 60 100 300 1500
+17306 killhouse Pacific_House 3
+17306 killhouse PsiCorps_House 3
+17306 killhouse ScorpionCell_House 3
+17306 killhouse Headquaters_House 3
+17306 killhouse Guild1_House 3
+17306 killhouse PF_2_House 3
+17306 killhouse Guild3_House 3
+17306 place EMPR
+17306 produce EMPR
+17307 strikeobj GADEPO 60 100 300 all
+17308 waitgone GADEPO 60 100 300 1500
+17309 killhouse Pacific_House 3
+17309 killhouse PsiCorps_House 3
+17309 killhouse ScorpionCell_House 3
+17309 killhouse Headquaters_House 3
+17309 killhouse Guild1_House 3
+17309 killhouse PF_2_House 3
+17309 killhouse Guild3_House 3
+17309 place EMPR
+17309 produce EMPR
+17310 strikeobj GADEPO 60 100 300 all
+17311 waitgone GADEPO 60 100 300 1500
+17312 killhouse Pacific_House 3
+17312 killhouse PsiCorps_House 3
+17312 killhouse ScorpionCell_House 3
+17312 killhouse Headquaters_House 3
+17312 killhouse Guild1_House 3
+17312 killhouse PF_2_House 3
+17312 killhouse Guild3_House 3
+17312 place EMPR
+17312 produce EMPR
+17313 strikeobj GADEPO 60 100 300 all
+17314 waitgone GADEPO 60 100 300 1500
+17315 killhouse Pacific_House 3
+17315 killhouse PsiCorps_House 3
+17315 killhouse ScorpionCell_House 3
+17315 killhouse Headquaters_House 3
+17315 killhouse Guild1_House 3
+17315 killhouse PF_2_House 3
+17315 killhouse Guild3_House 3
+17315 place EMPR
+17315 produce EMPR
+17316 strikeobj GADEPO 60 100 300 all
+17317 waitgone GADEPO 60 100 300 1500
+17318 killhouse Pacific_House 3
+17318 killhouse PsiCorps_House 3
+17318 killhouse ScorpionCell_House 3
+17318 killhouse Headquaters_House 3
+17318 killhouse Guild1_House 3
+17318 killhouse PF_2_House 3
+17318 killhouse Guild3_House 3
+17318 place EMPR
+17318 produce EMPR
+17319 strikeobj GABSTA 60 100 300 all
+17320 waitgone GABSTA 60 100 300 1500
+17321 killhouse Pacific_House 3
+17321 killhouse PsiCorps_House 3
+17321 killhouse ScorpionCell_House 3
+17321 killhouse Headquaters_House 3
+17321 killhouse Guild1_House 3
+17321 killhouse PF_2_House 3
+17321 killhouse Guild3_House 3
+17321 place EMPR
+17321 produce EMPR
+17322 strikeobj GABSTA 60 100 300 all
+17323 waitgone GABSTA 60 100 300 1500
+17324 killhouse Pacific_House 3
+17324 killhouse PsiCorps_House 3
+17324 killhouse ScorpionCell_House 3
+17324 killhouse Headquaters_House 3
+17324 killhouse Guild1_House 3
+17324 killhouse PF_2_House 3
+17324 killhouse Guild3_House 3
+17324 place EMPR
+17324 produce EMPR
+17325 strikeobj GABSTA 60 100 300 all
+17326 waitgone GABSTA 60 100 300 1500
+17327 killhouse Pacific_House 3
+17327 killhouse PsiCorps_House 3
+17327 killhouse ScorpionCell_House 3
+17327 killhouse Headquaters_House 3
+17327 killhouse Guild1_House 3
+17327 killhouse PF_2_House 3
+17327 killhouse Guild3_House 3
+17327 place EMPR
+17327 produce EMPR
+17328 strikeobj GABSTA 60 100 300 all
+17329 waitgone GABSTA 60 100 300 1500
+17330 killhouse Pacific_House 3
+17330 killhouse PsiCorps_House 3
+17330 killhouse ScorpionCell_House 3
+17330 killhouse Headquaters_House 3
+17330 killhouse Guild1_House 3
+17330 killhouse PF_2_House 3
+17330 killhouse Guild3_House 3
+17330 place EMPR
+17330 produce EMPR
+17331 strikeobj GABSTA 60 100 300 all
+17332 waitgone GABSTA 60 100 300 1500
+17333 killhouse Pacific_House 3
+17333 killhouse PsiCorps_House 3
+17333 killhouse ScorpionCell_House 3
+17333 killhouse Headquaters_House 3
+17333 killhouse Guild1_House 3
+17333 killhouse PF_2_House 3
+17333 killhouse Guild3_House 3
+17333 place EMPR
+17333 produce EMPR
+17334 strikeobj GABSTA 60 100 300 all
+17335 waitgone GABSTA 60 100 300 1500
+17336 killhouse Pacific_House 3
+17336 killhouse PsiCorps_House 3
+17336 killhouse ScorpionCell_House 3
+17336 killhouse Headquaters_House 3
+17336 killhouse Guild1_House 3
+17336 killhouse PF_2_House 3
+17336 killhouse Guild3_House 3
+17336 place EMPR
+17336 produce EMPR
+17337 strikeobj GACNST 60 100 300 all
+17338 waitgone GACNST 60 100 300 1500
+17339 killhouse Pacific_House 3
+17339 killhouse PsiCorps_House 3
+17339 killhouse ScorpionCell_House 3
+17339 killhouse Headquaters_House 3
+17339 killhouse Guild1_House 3
+17339 killhouse PF_2_House 3
+17339 killhouse Guild3_House 3
+17339 place EMPR
+17339 produce EMPR
+17340 strikeobj GACNST 60 100 300 all
+17341 waitgone GACNST 60 100 300 1500
+17342 killhouse Pacific_House 3
+17342 killhouse PsiCorps_House 3
+17342 killhouse ScorpionCell_House 3
+17342 killhouse Headquaters_House 3
+17342 killhouse Guild1_House 3
+17342 killhouse PF_2_House 3
+17342 killhouse Guild3_House 3
+17342 place EMPR
+17342 produce EMPR
+17343 strikeobj GACNST 60 100 300 all
+17344 waitgone GACNST 60 100 300 1500
+17345 killhouse Pacific_House 3
+17345 killhouse PsiCorps_House 3
+17345 killhouse ScorpionCell_House 3
+17345 killhouse Headquaters_House 3
+17345 killhouse Guild1_House 3
+17345 killhouse PF_2_House 3
+17345 killhouse Guild3_House 3
+17345 place EMPR
+17345 produce EMPR
+17346 strikeobj GAWEAP 60 100 300 all
+17347 waitgone GAWEAP 60 100 300 1500
+17348 killhouse Pacific_House 3
+17348 killhouse PsiCorps_House 3
+17348 killhouse ScorpionCell_House 3
+17348 killhouse Headquaters_House 3
+17348 killhouse Guild1_House 3
+17348 killhouse PF_2_House 3
+17348 killhouse Guild3_House 3
+17348 place EMPR
+17348 produce EMPR
+17349 strikeobj GAWEAP 60 100 300 all
+17350 waitgone GAWEAP 60 100 300 1500
+17351 killhouse Pacific_House 3
+17351 killhouse PsiCorps_House 3
+17351 killhouse ScorpionCell_House 3
+17351 killhouse Headquaters_House 3
+17351 killhouse Guild1_House 3
+17351 killhouse PF_2_House 3
+17351 killhouse Guild3_House 3
+17351 place EMPR
+17351 produce EMPR
+17352 strikeobj GAWEAP 60 100 300 all
+17353 waitgone GAWEAP 60 100 300 1500
+17354 killhouse Pacific_House 3
+17354 killhouse PsiCorps_House 3
+17354 killhouse ScorpionCell_House 3
+17354 killhouse Headquaters_House 3
+17354 killhouse Guild1_House 3
+17354 killhouse PF_2_House 3
+17354 killhouse Guild3_House 3
+17354 place EMPR
+17354 produce EMPR
+17355 strikeobj GAWEAPB 60 100 300 all
+17356 waitgone GAWEAPB 60 100 300 1500
+17357 killhouse Pacific_House 3
+17357 killhouse PsiCorps_House 3
+17357 killhouse ScorpionCell_House 3
+17357 killhouse Headquaters_House 3
+17357 killhouse Guild1_House 3
+17357 killhouse PF_2_House 3
+17357 killhouse Guild3_House 3
+17357 place EMPR
+17357 produce EMPR
+17358 strikeobj GAWEAPB 60 100 300 all
+17359 waitgone GAWEAPB 60 100 300 1500
+17360 killhouse Pacific_House 3
+17360 killhouse PsiCorps_House 3
+17360 killhouse ScorpionCell_House 3
+17360 killhouse Headquaters_House 3
+17360 killhouse Guild1_House 3
+17360 killhouse PF_2_House 3
+17360 killhouse Guild3_House 3
+17360 place EMPR
+17360 produce EMPR
+17361 strikeobj GAWEAPB 60 100 300 all
+17362 waitgone GAWEAPB 60 100 300 1500
+17363 killhouse Pacific_House 3
+17363 killhouse PsiCorps_House 3
+17363 killhouse ScorpionCell_House 3
+17363 killhouse Headquaters_House 3
+17363 killhouse Guild1_House 3
+17363 killhouse PF_2_House 3
+17363 killhouse Guild3_House 3
+17363 place EMPR
+17363 produce EMPR
+17364 strikeobj GAPILE 60 100 300 all
+17365 waitgone GAPILE 60 100 300 1500
+17366 killhouse Pacific_House 3
+17366 killhouse PsiCorps_House 3
+17366 killhouse ScorpionCell_House 3
+17366 killhouse Headquaters_House 3
+17366 killhouse Guild1_House 3
+17366 killhouse PF_2_House 3
+17366 killhouse Guild3_House 3
+17366 place EMPR
+17366 produce EMPR
+17367 strikeobj GAPILE 60 100 300 all
+17368 waitgone GAPILE 60 100 300 1500
+17369 killhouse Pacific_House 3
+17369 killhouse PsiCorps_House 3
+17369 killhouse ScorpionCell_House 3
+17369 killhouse Headquaters_House 3
+17369 killhouse Guild1_House 3
+17369 killhouse PF_2_House 3
+17369 killhouse Guild3_House 3
+17369 place EMPR
+17369 produce EMPR
+17370 strikeobj GAPILE 60 100 300 all
+17371 waitgone GAPILE 60 100 300 1500
+17372 killhouse Pacific_House 3
+17372 killhouse PsiCorps_House 3
+17372 killhouse ScorpionCell_House 3
+17372 killhouse Headquaters_House 3
+17372 killhouse Guild1_House 3
+17372 killhouse PF_2_House 3
+17372 killhouse Guild3_House 3
+17372 place EMPR
+17372 produce EMPR
+17373 strikeobj GAAIRC 60 100 300 all
+17374 waitgone GAAIRC 60 100 300 1500
+17375 killhouse Pacific_House 3
+17375 killhouse PsiCorps_House 3
+17375 killhouse ScorpionCell_House 3
+17375 killhouse Headquaters_House 3
+17375 killhouse Guild1_House 3
+17375 killhouse PF_2_House 3
+17375 killhouse Guild3_House 3
+17375 place EMPR
+17375 produce EMPR
+17376 strikeobj GAAIRC 60 100 300 all
+17377 waitgone GAAIRC 60 100 300 1500
+17378 killhouse Pacific_House 3
+17378 killhouse PsiCorps_House 3
+17378 killhouse ScorpionCell_House 3
+17378 killhouse Headquaters_House 3
+17378 killhouse Guild1_House 3
+17378 killhouse PF_2_House 3
+17378 killhouse Guild3_House 3
+17378 place EMPR
+17378 produce EMPR
+17379 strikeobj GAAIRC 60 100 300 all
+17380 waitgone GAAIRC 60 100 300 1500
+17381 killhouse Pacific_House 3
+17381 killhouse PsiCorps_House 3
+17381 killhouse ScorpionCell_House 3
+17381 killhouse Headquaters_House 3
+17381 killhouse Guild1_House 3
+17381 killhouse PF_2_House 3
+17381 killhouse Guild3_House 3
+17381 place EMPR
+17381 produce EMPR
+17382 strikeobj GATECH 60 100 300 all
+17383 waitgone GATECH 60 100 300 1500
+17384 killhouse Pacific_House 3
+17384 killhouse PsiCorps_House 3
+17384 killhouse ScorpionCell_House 3
+17384 killhouse Headquaters_House 3
+17384 killhouse Guild1_House 3
+17384 killhouse PF_2_House 3
+17384 killhouse Guild3_House 3
+17384 place EMPR
+17384 produce EMPR
+17385 strikeobj GATECH 60 100 300 all
+17386 waitgone GATECH 60 100 300 1500
+17387 killhouse Pacific_House 3
+17387 killhouse PsiCorps_House 3
+17387 killhouse ScorpionCell_House 3
+17387 killhouse Headquaters_House 3
+17387 killhouse Guild1_House 3
+17387 killhouse PF_2_House 3
+17387 killhouse Guild3_House 3
+17387 place EMPR
+17387 produce EMPR
+17388 strikeobj GATECH 60 100 300 all
+17389 waitgone GATECH 60 100 300 1500
+17390 killhouse Pacific_House 3
+17390 killhouse PsiCorps_House 3
+17390 killhouse ScorpionCell_House 3
+17390 killhouse Headquaters_House 3
+17390 killhouse Guild1_House 3
+17390 killhouse PF_2_House 3
+17390 killhouse Guild3_House 3
+17390 place EMPR
+17390 produce EMPR
+17391 strikeobj GAOREP 60 100 300 all
+17392 waitgone GAOREP 60 100 300 1500
+17393 killhouse Pacific_House 3
+17393 killhouse PsiCorps_House 3
+17393 killhouse ScorpionCell_House 3
+17393 killhouse Headquaters_House 3
+17393 killhouse Guild1_House 3
+17393 killhouse PF_2_House 3
+17393 killhouse Guild3_House 3
+17393 place EMPR
+17393 produce EMPR
+17394 strikeobj GAOREP 60 100 300 all
+17395 waitgone GAOREP 60 100 300 1500
+17396 killhouse Pacific_House 3
+17396 killhouse PsiCorps_House 3
+17396 killhouse ScorpionCell_House 3
+17396 killhouse Headquaters_House 3
+17396 killhouse Guild1_House 3
+17396 killhouse PF_2_House 3
+17396 killhouse Guild3_House 3
+17396 place EMPR
+17396 produce EMPR
+17397 strikeobj GAOREP 60 100 300 all
+17398 waitgone GAOREP 60 100 300 1500
+17399 killhouse Pacific_House 3
+17399 killhouse PsiCorps_House 3
+17399 killhouse ScorpionCell_House 3
+17399 killhouse Headquaters_House 3
+17399 killhouse Guild1_House 3
+17399 killhouse PF_2_House 3
+17399 killhouse Guild3_House 3
+17399 place EMPR
+17399 produce EMPR
+17400 strikeobj GADEPO 60 100 300 all
+17401 waitgone GADEPO 60 100 300 1500
+17402 killhouse Pacific_House 3
+17402 killhouse PsiCorps_House 3
+17402 killhouse ScorpionCell_House 3
+17402 killhouse Headquaters_House 3
+17402 killhouse Guild1_House 3
+17402 killhouse PF_2_House 3
+17402 killhouse Guild3_House 3
+17402 place EMPR
+17402 produce EMPR
+17403 strikeobj GADEPO 60 100 300 all
+17404 waitgone GADEPO 60 100 300 1500
+17405 killhouse Pacific_House 3
+17405 killhouse PsiCorps_House 3
+17405 killhouse ScorpionCell_House 3
+17405 killhouse Headquaters_House 3
+17405 killhouse Guild1_House 3
+17405 killhouse PF_2_House 3
+17405 killhouse Guild3_House 3
+17405 place EMPR
+17405 produce EMPR
+17406 strikeobj GADEPO 60 100 300 all
+17407 waitgone GADEPO 60 100 300 1500
+17408 killhouse Pacific_House 3
+17408 killhouse PsiCorps_House 3
+17408 killhouse ScorpionCell_House 3
+17408 killhouse Headquaters_House 3
+17408 killhouse Guild1_House 3
+17408 killhouse PF_2_House 3
+17408 killhouse Guild3_House 3
+17408 place EMPR
+17408 produce EMPR
+17409 strikeobj GABSTA 60 100 300 all
+17410 waitgone GABSTA 60 100 300 1500
+17411 killhouse Pacific_House 3
+17411 killhouse PsiCorps_House 3
+17411 killhouse ScorpionCell_House 3
+17411 killhouse Headquaters_House 3
+17411 killhouse Guild1_House 3
+17411 killhouse PF_2_House 3
+17411 killhouse Guild3_House 3
+17411 place EMPR
+17411 produce EMPR
+17412 strikeobj GABSTA 60 100 300 all
+17413 waitgone GABSTA 60 100 300 1500
+17414 killhouse Pacific_House 3
+17414 killhouse PsiCorps_House 3
+17414 killhouse ScorpionCell_House 3
+17414 killhouse Headquaters_House 3
+17414 killhouse Guild1_House 3
+17414 killhouse PF_2_House 3
+17414 killhouse Guild3_House 3
+17414 place EMPR
+17414 produce EMPR
+17415 strikeobj GABSTA 60 100 300 all
+17416 waitgone GABSTA 60 100 300 1500
+17418 waittrigger 01000245 3000
+17419 waittrigger 01000249 1500
+17720 quit

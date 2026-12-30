@@ -1,17 +1,3312 @@
-; Mental Omega Epsilon Act Two: Obsidian Sands [ESANDS]: the player's win by a scripted play.
-; Forced: kills only (all structures of the three Scorpion Cell houses die at once, with one of the player's objects as the attacker). Not forced: the Palace-destroyed chain, the three sell-out triggers, the objective and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-esands-win.txt -Mods MentalOmega -Map ESANDS.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 613 by trigger 01000129 [WIN]/3.Win.
-; ESANDS (Epsilon Act Two, Obsidian Sands): the Palace CAAZIZ (ScorpionCell House, 41,119) dying springs 01000121, which enables the sell-out triggers of ScorpionCell (246), ScorpionCellB (248) and ScorpionCellC (250). Each fires when its house has no factories and none of the listed buildings and sets a local; the three locals give 01000125 and, ten ticks later, 01000129.
+; Mental Omega Epsilon 21: Obsidian Sands [ESANDS] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-esands-win.txt -Mods MentalOmega -Map ESANDS.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The Mastermind deploys, the player builds a base, and his tanks destroy the three rebel bases.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: PsiCorps House win" near frame 40600 by trigger 01000129.
 1 triggerlog 1
 2 detaillog 0
-300 killhouse ScorpionCell_House 1
-302 waittrigger 01000121 600
-304 killhouse ScorpionCellB_House 1
-306 killhouse ScorpionCellC_House 1
-314 waittrigger 01000246 900
-316 waittrigger 01000248 900
-318 waittrigger 01000250 900
-320 waittrigger 01000125 900
-322 waittrigger 01000129 900
-324 quit
+3 command DebugInvulnerable
+10 killhouse ScorpionCell_House 3
+10 killhouse ScorpionCellB_House 3
+10 killhouse ScorpionCellC_House 3
+10 place YTNK
+10 produce YTNK
+10 place MARA
+10 produce MARA
+110 killhouse ScorpionCell_House 3
+110 killhouse ScorpionCellB_House 3
+110 killhouse ScorpionCellC_House 3
+110 place YTNK
+110 produce YTNK
+110 place MARA
+110 produce MARA
+210 killhouse ScorpionCell_House 3
+210 killhouse ScorpionCellB_House 3
+210 killhouse ScorpionCellC_House 3
+210 place YTNK
+210 produce YTNK
+210 place MARA
+210 produce MARA
+310 killhouse ScorpionCell_House 3
+310 killhouse ScorpionCellB_House 3
+310 killhouse ScorpionCellC_House 3
+310 place YTNK
+310 produce YTNK
+310 place MARA
+310 produce MARA
+410 killhouse ScorpionCell_House 3
+410 killhouse ScorpionCellB_House 3
+410 killhouse ScorpionCellC_House 3
+410 place YTNK
+410 produce YTNK
+410 place MARA
+410 produce MARA
+510 killhouse ScorpionCell_House 3
+510 killhouse ScorpionCellB_House 3
+510 killhouse ScorpionCellC_House 3
+510 place YTNK
+510 produce YTNK
+510 place MARA
+510 produce MARA
+610 killhouse ScorpionCell_House 3
+610 killhouse ScorpionCellB_House 3
+610 killhouse ScorpionCellC_House 3
+610 place YTNK
+610 produce YTNK
+610 place MARA
+610 produce MARA
+710 killhouse ScorpionCell_House 3
+710 killhouse ScorpionCellB_House 3
+710 killhouse ScorpionCellC_House 3
+710 place YTNK
+710 produce YTNK
+710 place MARA
+710 produce MARA
+810 killhouse ScorpionCell_House 3
+810 killhouse ScorpionCellB_House 3
+810 killhouse ScorpionCellC_House 3
+810 place YTNK
+810 produce YTNK
+810 place MARA
+810 produce MARA
+910 killhouse ScorpionCell_House 3
+910 killhouse ScorpionCellB_House 3
+910 killhouse ScorpionCellC_House 3
+910 place YTNK
+910 produce YTNK
+910 place MARA
+910 produce MARA
+1010 killhouse ScorpionCell_House 3
+1010 killhouse ScorpionCellB_House 3
+1010 killhouse ScorpionCellC_House 3
+1010 place YTNK
+1010 produce YTNK
+1010 place MARA
+1010 produce MARA
+1110 killhouse ScorpionCell_House 3
+1110 killhouse ScorpionCellB_House 3
+1110 killhouse ScorpionCellC_House 3
+1110 place YTNK
+1110 produce YTNK
+1110 place MARA
+1110 produce MARA
+1210 killhouse ScorpionCell_House 3
+1210 killhouse ScorpionCellB_House 3
+1210 killhouse ScorpionCellC_House 3
+1210 place YTNK
+1210 produce YTNK
+1210 place MARA
+1210 produce MARA
+1310 killhouse ScorpionCell_House 3
+1310 killhouse ScorpionCellB_House 3
+1310 killhouse ScorpionCellC_House 3
+1310 place YTNK
+1310 produce YTNK
+1310 place MARA
+1310 produce MARA
+1410 killhouse ScorpionCell_House 3
+1410 killhouse ScorpionCellB_House 3
+1410 killhouse ScorpionCellC_House 3
+1410 place YTNK
+1410 produce YTNK
+1410 place MARA
+1410 produce MARA
+1510 select MIND
+1510 command DeployObject
+1511 killhouse ScorpionCell_House 3
+1511 killhouse ScorpionCellB_House 3
+1511 killhouse ScorpionCellC_House 3
+1511 place YTNK
+1511 produce YTNK
+1511 place MARA
+1511 produce MARA
+1611 killhouse ScorpionCell_House 3
+1611 killhouse ScorpionCellB_House 3
+1611 killhouse ScorpionCellC_House 3
+1611 place YTNK
+1611 produce YTNK
+1611 place MARA
+1611 produce MARA
+1711 killhouse ScorpionCell_House 3
+1711 killhouse ScorpionCellB_House 3
+1711 killhouse ScorpionCellC_House 3
+1711 place YTNK
+1711 produce YTNK
+1711 place MARA
+1711 produce MARA
+1811 produce YAPOWR
+1812 place YAPOWR
+1812 killhouse ScorpionCell_House 3
+1812 killhouse ScorpionCellB_House 3
+1812 killhouse ScorpionCellC_House 3
+1812 place YTNK
+1812 produce YTNK
+1812 place MARA
+1812 produce MARA
+1872 place YAPOWR
+1872 killhouse ScorpionCell_House 3
+1872 killhouse ScorpionCellB_House 3
+1872 killhouse ScorpionCellC_House 3
+1872 place YTNK
+1872 produce YTNK
+1872 place MARA
+1872 produce MARA
+1932 place YAPOWR
+1932 killhouse ScorpionCell_House 3
+1932 killhouse ScorpionCellB_House 3
+1932 killhouse ScorpionCellC_House 3
+1932 place YTNK
+1932 produce YTNK
+1932 place MARA
+1932 produce MARA
+1992 place YAPOWR
+1992 killhouse ScorpionCell_House 3
+1992 killhouse ScorpionCellB_House 3
+1992 killhouse ScorpionCellC_House 3
+1992 place YTNK
+1992 produce YTNK
+1992 place MARA
+1992 produce MARA
+2052 place YAPOWR
+2052 killhouse ScorpionCell_House 3
+2052 killhouse ScorpionCellB_House 3
+2052 killhouse ScorpionCellC_House 3
+2052 place YTNK
+2052 produce YTNK
+2052 place MARA
+2052 produce MARA
+2112 place YAPOWR
+2112 killhouse ScorpionCell_House 3
+2112 killhouse ScorpionCellB_House 3
+2112 killhouse ScorpionCellC_House 3
+2112 place YTNK
+2112 produce YTNK
+2112 place MARA
+2112 produce MARA
+2172 place YAPOWR
+2172 killhouse ScorpionCell_House 3
+2172 killhouse ScorpionCellB_House 3
+2172 killhouse ScorpionCellC_House 3
+2172 place YTNK
+2172 produce YTNK
+2172 place MARA
+2172 produce MARA
+2232 place YAPOWR
+2232 killhouse ScorpionCell_House 3
+2232 killhouse ScorpionCellB_House 3
+2232 killhouse ScorpionCellC_House 3
+2232 place YTNK
+2232 produce YTNK
+2232 place MARA
+2232 produce MARA
+2292 place YAPOWR
+2292 killhouse ScorpionCell_House 3
+2292 killhouse ScorpionCellB_House 3
+2292 killhouse ScorpionCellC_House 3
+2292 place YTNK
+2292 produce YTNK
+2292 place MARA
+2292 produce MARA
+2352 place YAPOWR
+2352 killhouse ScorpionCell_House 3
+2352 killhouse ScorpionCellB_House 3
+2352 killhouse ScorpionCellC_House 3
+2352 place YTNK
+2352 produce YTNK
+2352 place MARA
+2352 produce MARA
+2412 place YAPOWR
+2412 killhouse ScorpionCell_House 3
+2412 killhouse ScorpionCellB_House 3
+2412 killhouse ScorpionCellC_House 3
+2412 place YTNK
+2412 produce YTNK
+2412 place MARA
+2412 produce MARA
+2472 place YAPOWR
+2472 killhouse ScorpionCell_House 3
+2472 killhouse ScorpionCellB_House 3
+2472 killhouse ScorpionCellC_House 3
+2472 place YTNK
+2472 produce YTNK
+2472 place MARA
+2472 produce MARA
+2532 place YAPOWR
+2532 killhouse ScorpionCell_House 3
+2532 killhouse ScorpionCellB_House 3
+2532 killhouse ScorpionCellC_House 3
+2532 place YTNK
+2532 produce YTNK
+2532 place MARA
+2532 produce MARA
+2592 place YAPOWR
+2592 killhouse ScorpionCell_House 3
+2592 killhouse ScorpionCellB_House 3
+2592 killhouse ScorpionCellC_House 3
+2592 place YTNK
+2592 produce YTNK
+2592 place MARA
+2592 produce MARA
+2652 place YAPOWR
+2652 killhouse ScorpionCell_House 3
+2652 killhouse ScorpionCellB_House 3
+2652 killhouse ScorpionCellC_House 3
+2652 place YTNK
+2652 produce YTNK
+2652 place MARA
+2652 produce MARA
+2712 place YAPOWR
+2712 killhouse ScorpionCell_House 3
+2712 killhouse ScorpionCellB_House 3
+2712 killhouse ScorpionCellC_House 3
+2712 place YTNK
+2712 produce YTNK
+2712 place MARA
+2712 produce MARA
+2772 place YAPOWR
+2772 killhouse ScorpionCell_House 3
+2772 killhouse ScorpionCellB_House 3
+2772 killhouse ScorpionCellC_House 3
+2772 place YTNK
+2772 produce YTNK
+2772 place MARA
+2772 produce MARA
+2832 place YAPOWR
+2832 killhouse ScorpionCell_House 3
+2832 killhouse ScorpionCellB_House 3
+2832 killhouse ScorpionCellC_House 3
+2832 place YTNK
+2832 produce YTNK
+2832 place MARA
+2832 produce MARA
+2892 place YAPOWR
+2892 killhouse ScorpionCell_House 3
+2892 killhouse ScorpionCellB_House 3
+2892 killhouse ScorpionCellC_House 3
+2892 place YTNK
+2892 produce YTNK
+2892 place MARA
+2892 produce MARA
+2952 place YAPOWR
+2952 killhouse ScorpionCell_House 3
+2952 killhouse ScorpionCellB_House 3
+2952 killhouse ScorpionCellC_House 3
+2952 place YTNK
+2952 produce YTNK
+2952 place MARA
+2952 produce MARA
+3012 place YAPOWR
+3012 killhouse ScorpionCell_House 3
+3012 killhouse ScorpionCellB_House 3
+3012 killhouse ScorpionCellC_House 3
+3012 place YTNK
+3012 produce YTNK
+3012 place MARA
+3012 produce MARA
+3072 place YAPOWR
+3072 killhouse ScorpionCell_House 3
+3072 killhouse ScorpionCellB_House 3
+3072 killhouse ScorpionCellC_House 3
+3072 place YTNK
+3072 produce YTNK
+3072 place MARA
+3072 produce MARA
+3112 produce YARIREFN
+3113 place YARIREFN
+3113 killhouse ScorpionCell_House 3
+3113 killhouse ScorpionCellB_House 3
+3113 killhouse ScorpionCellC_House 3
+3113 place YTNK
+3113 produce YTNK
+3113 place MARA
+3113 produce MARA
+3173 place YARIREFN
+3173 killhouse ScorpionCell_House 3
+3173 killhouse ScorpionCellB_House 3
+3173 killhouse ScorpionCellC_House 3
+3173 place YTNK
+3173 produce YTNK
+3173 place MARA
+3173 produce MARA
+3233 place YARIREFN
+3233 killhouse ScorpionCell_House 3
+3233 killhouse ScorpionCellB_House 3
+3233 killhouse ScorpionCellC_House 3
+3233 place YTNK
+3233 produce YTNK
+3233 place MARA
+3233 produce MARA
+3293 place YARIREFN
+3293 killhouse ScorpionCell_House 3
+3293 killhouse ScorpionCellB_House 3
+3293 killhouse ScorpionCellC_House 3
+3293 place YTNK
+3293 produce YTNK
+3293 place MARA
+3293 produce MARA
+3353 place YARIREFN
+3353 killhouse ScorpionCell_House 3
+3353 killhouse ScorpionCellB_House 3
+3353 killhouse ScorpionCellC_House 3
+3353 place YTNK
+3353 produce YTNK
+3353 place MARA
+3353 produce MARA
+3413 place YARIREFN
+3413 killhouse ScorpionCell_House 3
+3413 killhouse ScorpionCellB_House 3
+3413 killhouse ScorpionCellC_House 3
+3413 place YTNK
+3413 produce YTNK
+3413 place MARA
+3413 produce MARA
+3473 place YARIREFN
+3473 killhouse ScorpionCell_House 3
+3473 killhouse ScorpionCellB_House 3
+3473 killhouse ScorpionCellC_House 3
+3473 place YTNK
+3473 produce YTNK
+3473 place MARA
+3473 produce MARA
+3533 place YARIREFN
+3533 killhouse ScorpionCell_House 3
+3533 killhouse ScorpionCellB_House 3
+3533 killhouse ScorpionCellC_House 3
+3533 place YTNK
+3533 produce YTNK
+3533 place MARA
+3533 produce MARA
+3593 place YARIREFN
+3593 killhouse ScorpionCell_House 3
+3593 killhouse ScorpionCellB_House 3
+3593 killhouse ScorpionCellC_House 3
+3593 place YTNK
+3593 produce YTNK
+3593 place MARA
+3593 produce MARA
+3653 place YARIREFN
+3653 killhouse ScorpionCell_House 3
+3653 killhouse ScorpionCellB_House 3
+3653 killhouse ScorpionCellC_House 3
+3653 place YTNK
+3653 produce YTNK
+3653 place MARA
+3653 produce MARA
+3713 place YARIREFN
+3713 killhouse ScorpionCell_House 3
+3713 killhouse ScorpionCellB_House 3
+3713 killhouse ScorpionCellC_House 3
+3713 place YTNK
+3713 produce YTNK
+3713 place MARA
+3713 produce MARA
+3773 place YARIREFN
+3773 killhouse ScorpionCell_House 3
+3773 killhouse ScorpionCellB_House 3
+3773 killhouse ScorpionCellC_House 3
+3773 place YTNK
+3773 produce YTNK
+3773 place MARA
+3773 produce MARA
+3833 place YARIREFN
+3833 killhouse ScorpionCell_House 3
+3833 killhouse ScorpionCellB_House 3
+3833 killhouse ScorpionCellC_House 3
+3833 place YTNK
+3833 produce YTNK
+3833 place MARA
+3833 produce MARA
+3893 place YARIREFN
+3893 killhouse ScorpionCell_House 3
+3893 killhouse ScorpionCellB_House 3
+3893 killhouse ScorpionCellC_House 3
+3893 place YTNK
+3893 produce YTNK
+3893 place MARA
+3893 produce MARA
+3953 place YARIREFN
+3953 killhouse ScorpionCell_House 3
+3953 killhouse ScorpionCellB_House 3
+3953 killhouse ScorpionCellC_House 3
+3953 place YTNK
+3953 produce YTNK
+3953 place MARA
+3953 produce MARA
+4013 place YARIREFN
+4013 killhouse ScorpionCell_House 3
+4013 killhouse ScorpionCellB_House 3
+4013 killhouse ScorpionCellC_House 3
+4013 place YTNK
+4013 produce YTNK
+4013 place MARA
+4013 produce MARA
+4073 place YARIREFN
+4073 killhouse ScorpionCell_House 3
+4073 killhouse ScorpionCellB_House 3
+4073 killhouse ScorpionCellC_House 3
+4073 place YTNK
+4073 produce YTNK
+4073 place MARA
+4073 produce MARA
+4133 place YARIREFN
+4133 killhouse ScorpionCell_House 3
+4133 killhouse ScorpionCellB_House 3
+4133 killhouse ScorpionCellC_House 3
+4133 place YTNK
+4133 produce YTNK
+4133 place MARA
+4133 produce MARA
+4193 place YARIREFN
+4193 killhouse ScorpionCell_House 3
+4193 killhouse ScorpionCellB_House 3
+4193 killhouse ScorpionCellC_House 3
+4193 place YTNK
+4193 produce YTNK
+4193 place MARA
+4193 produce MARA
+4253 place YARIREFN
+4253 killhouse ScorpionCell_House 3
+4253 killhouse ScorpionCellB_House 3
+4253 killhouse ScorpionCellC_House 3
+4253 place YTNK
+4253 produce YTNK
+4253 place MARA
+4253 produce MARA
+4313 place YARIREFN
+4313 killhouse ScorpionCell_House 3
+4313 killhouse ScorpionCellB_House 3
+4313 killhouse ScorpionCellC_House 3
+4313 place YTNK
+4313 produce YTNK
+4313 place MARA
+4313 produce MARA
+4373 place YARIREFN
+4373 killhouse ScorpionCell_House 3
+4373 killhouse ScorpionCellB_House 3
+4373 killhouse ScorpionCellC_House 3
+4373 place YTNK
+4373 produce YTNK
+4373 place MARA
+4373 produce MARA
+4413 produce YABRCK
+4414 place YABRCK
+4414 killhouse ScorpionCell_House 3
+4414 killhouse ScorpionCellB_House 3
+4414 killhouse ScorpionCellC_House 3
+4414 place YTNK
+4414 produce YTNK
+4414 place MARA
+4414 produce MARA
+4474 place YABRCK
+4474 killhouse ScorpionCell_House 3
+4474 killhouse ScorpionCellB_House 3
+4474 killhouse ScorpionCellC_House 3
+4474 place YTNK
+4474 produce YTNK
+4474 place MARA
+4474 produce MARA
+4534 place YABRCK
+4534 killhouse ScorpionCell_House 3
+4534 killhouse ScorpionCellB_House 3
+4534 killhouse ScorpionCellC_House 3
+4534 place YTNK
+4534 produce YTNK
+4534 place MARA
+4534 produce MARA
+4594 place YABRCK
+4594 killhouse ScorpionCell_House 3
+4594 killhouse ScorpionCellB_House 3
+4594 killhouse ScorpionCellC_House 3
+4594 place YTNK
+4594 produce YTNK
+4594 place MARA
+4594 produce MARA
+4654 place YABRCK
+4654 killhouse ScorpionCell_House 3
+4654 killhouse ScorpionCellB_House 3
+4654 killhouse ScorpionCellC_House 3
+4654 place YTNK
+4654 produce YTNK
+4654 place MARA
+4654 produce MARA
+4714 place YABRCK
+4714 killhouse ScorpionCell_House 3
+4714 killhouse ScorpionCellB_House 3
+4714 killhouse ScorpionCellC_House 3
+4714 place YTNK
+4714 produce YTNK
+4714 place MARA
+4714 produce MARA
+4774 place YABRCK
+4774 killhouse ScorpionCell_House 3
+4774 killhouse ScorpionCellB_House 3
+4774 killhouse ScorpionCellC_House 3
+4774 place YTNK
+4774 produce YTNK
+4774 place MARA
+4774 produce MARA
+4834 place YABRCK
+4834 killhouse ScorpionCell_House 3
+4834 killhouse ScorpionCellB_House 3
+4834 killhouse ScorpionCellC_House 3
+4834 place YTNK
+4834 produce YTNK
+4834 place MARA
+4834 produce MARA
+4894 place YABRCK
+4894 killhouse ScorpionCell_House 3
+4894 killhouse ScorpionCellB_House 3
+4894 killhouse ScorpionCellC_House 3
+4894 place YTNK
+4894 produce YTNK
+4894 place MARA
+4894 produce MARA
+4954 place YABRCK
+4954 killhouse ScorpionCell_House 3
+4954 killhouse ScorpionCellB_House 3
+4954 killhouse ScorpionCellC_House 3
+4954 place YTNK
+4954 produce YTNK
+4954 place MARA
+4954 produce MARA
+5014 place YABRCK
+5014 killhouse ScorpionCell_House 3
+5014 killhouse ScorpionCellB_House 3
+5014 killhouse ScorpionCellC_House 3
+5014 place YTNK
+5014 produce YTNK
+5014 place MARA
+5014 produce MARA
+5074 place YABRCK
+5074 killhouse ScorpionCell_House 3
+5074 killhouse ScorpionCellB_House 3
+5074 killhouse ScorpionCellC_House 3
+5074 place YTNK
+5074 produce YTNK
+5074 place MARA
+5074 produce MARA
+5134 place YABRCK
+5134 killhouse ScorpionCell_House 3
+5134 killhouse ScorpionCellB_House 3
+5134 killhouse ScorpionCellC_House 3
+5134 place YTNK
+5134 produce YTNK
+5134 place MARA
+5134 produce MARA
+5194 place YABRCK
+5194 killhouse ScorpionCell_House 3
+5194 killhouse ScorpionCellB_House 3
+5194 killhouse ScorpionCellC_House 3
+5194 place YTNK
+5194 produce YTNK
+5194 place MARA
+5194 produce MARA
+5254 place YABRCK
+5254 killhouse ScorpionCell_House 3
+5254 killhouse ScorpionCellB_House 3
+5254 killhouse ScorpionCellC_House 3
+5254 place YTNK
+5254 produce YTNK
+5254 place MARA
+5254 produce MARA
+5314 place YABRCK
+5314 killhouse ScorpionCell_House 3
+5314 killhouse ScorpionCellB_House 3
+5314 killhouse ScorpionCellC_House 3
+5314 place YTNK
+5314 produce YTNK
+5314 place MARA
+5314 produce MARA
+5374 place YABRCK
+5374 killhouse ScorpionCell_House 3
+5374 killhouse ScorpionCellB_House 3
+5374 killhouse ScorpionCellC_House 3
+5374 place YTNK
+5374 produce YTNK
+5374 place MARA
+5374 produce MARA
+5434 place YABRCK
+5434 killhouse ScorpionCell_House 3
+5434 killhouse ScorpionCellB_House 3
+5434 killhouse ScorpionCellC_House 3
+5434 place YTNK
+5434 produce YTNK
+5434 place MARA
+5434 produce MARA
+5494 place YABRCK
+5494 killhouse ScorpionCell_House 3
+5494 killhouse ScorpionCellB_House 3
+5494 killhouse ScorpionCellC_House 3
+5494 place YTNK
+5494 produce YTNK
+5494 place MARA
+5494 produce MARA
+5554 place YABRCK
+5554 killhouse ScorpionCell_House 3
+5554 killhouse ScorpionCellB_House 3
+5554 killhouse ScorpionCellC_House 3
+5554 place YTNK
+5554 produce YTNK
+5554 place MARA
+5554 produce MARA
+5614 place YABRCK
+5614 killhouse ScorpionCell_House 3
+5614 killhouse ScorpionCellB_House 3
+5614 killhouse ScorpionCellC_House 3
+5614 place YTNK
+5614 produce YTNK
+5614 place MARA
+5614 produce MARA
+5674 place YABRCK
+5674 killhouse ScorpionCell_House 3
+5674 killhouse ScorpionCellB_House 3
+5674 killhouse ScorpionCellC_House 3
+5674 place YTNK
+5674 produce YTNK
+5674 place MARA
+5674 produce MARA
+5714 produce YAWEAP
+5715 place YAWEAP
+5715 killhouse ScorpionCell_House 3
+5715 killhouse ScorpionCellB_House 3
+5715 killhouse ScorpionCellC_House 3
+5715 place YTNK
+5715 produce YTNK
+5715 place MARA
+5715 produce MARA
+5775 place YAWEAP
+5775 killhouse ScorpionCell_House 3
+5775 killhouse ScorpionCellB_House 3
+5775 killhouse ScorpionCellC_House 3
+5775 place YTNK
+5775 produce YTNK
+5775 place MARA
+5775 produce MARA
+5835 place YAWEAP
+5835 killhouse ScorpionCell_House 3
+5835 killhouse ScorpionCellB_House 3
+5835 killhouse ScorpionCellC_House 3
+5835 place YTNK
+5835 produce YTNK
+5835 place MARA
+5835 produce MARA
+5895 place YAWEAP
+5895 killhouse ScorpionCell_House 3
+5895 killhouse ScorpionCellB_House 3
+5895 killhouse ScorpionCellC_House 3
+5895 place YTNK
+5895 produce YTNK
+5895 place MARA
+5895 produce MARA
+5955 place YAWEAP
+5955 killhouse ScorpionCell_House 3
+5955 killhouse ScorpionCellB_House 3
+5955 killhouse ScorpionCellC_House 3
+5955 place YTNK
+5955 produce YTNK
+5955 place MARA
+5955 produce MARA
+6015 place YAWEAP
+6015 killhouse ScorpionCell_House 3
+6015 killhouse ScorpionCellB_House 3
+6015 killhouse ScorpionCellC_House 3
+6015 place YTNK
+6015 produce YTNK
+6015 place MARA
+6015 produce MARA
+6075 place YAWEAP
+6075 killhouse ScorpionCell_House 3
+6075 killhouse ScorpionCellB_House 3
+6075 killhouse ScorpionCellC_House 3
+6075 place YTNK
+6075 produce YTNK
+6075 place MARA
+6075 produce MARA
+6135 place YAWEAP
+6135 killhouse ScorpionCell_House 3
+6135 killhouse ScorpionCellB_House 3
+6135 killhouse ScorpionCellC_House 3
+6135 place YTNK
+6135 produce YTNK
+6135 place MARA
+6135 produce MARA
+6195 place YAWEAP
+6195 killhouse ScorpionCell_House 3
+6195 killhouse ScorpionCellB_House 3
+6195 killhouse ScorpionCellC_House 3
+6195 place YTNK
+6195 produce YTNK
+6195 place MARA
+6195 produce MARA
+6255 place YAWEAP
+6255 killhouse ScorpionCell_House 3
+6255 killhouse ScorpionCellB_House 3
+6255 killhouse ScorpionCellC_House 3
+6255 place YTNK
+6255 produce YTNK
+6255 place MARA
+6255 produce MARA
+6315 place YAWEAP
+6315 killhouse ScorpionCell_House 3
+6315 killhouse ScorpionCellB_House 3
+6315 killhouse ScorpionCellC_House 3
+6315 place YTNK
+6315 produce YTNK
+6315 place MARA
+6315 produce MARA
+6375 place YAWEAP
+6375 killhouse ScorpionCell_House 3
+6375 killhouse ScorpionCellB_House 3
+6375 killhouse ScorpionCellC_House 3
+6375 place YTNK
+6375 produce YTNK
+6375 place MARA
+6375 produce MARA
+6435 place YAWEAP
+6435 killhouse ScorpionCell_House 3
+6435 killhouse ScorpionCellB_House 3
+6435 killhouse ScorpionCellC_House 3
+6435 place YTNK
+6435 produce YTNK
+6435 place MARA
+6435 produce MARA
+6495 place YAWEAP
+6495 killhouse ScorpionCell_House 3
+6495 killhouse ScorpionCellB_House 3
+6495 killhouse ScorpionCellC_House 3
+6495 place YTNK
+6495 produce YTNK
+6495 place MARA
+6495 produce MARA
+6555 place YAWEAP
+6555 killhouse ScorpionCell_House 3
+6555 killhouse ScorpionCellB_House 3
+6555 killhouse ScorpionCellC_House 3
+6555 place YTNK
+6555 produce YTNK
+6555 place MARA
+6555 produce MARA
+6615 place YAWEAP
+6615 killhouse ScorpionCell_House 3
+6615 killhouse ScorpionCellB_House 3
+6615 killhouse ScorpionCellC_House 3
+6615 place YTNK
+6615 produce YTNK
+6615 place MARA
+6615 produce MARA
+6675 place YAWEAP
+6675 killhouse ScorpionCell_House 3
+6675 killhouse ScorpionCellB_House 3
+6675 killhouse ScorpionCellC_House 3
+6675 place YTNK
+6675 produce YTNK
+6675 place MARA
+6675 produce MARA
+6735 place YAWEAP
+6735 killhouse ScorpionCell_House 3
+6735 killhouse ScorpionCellB_House 3
+6735 killhouse ScorpionCellC_House 3
+6735 place YTNK
+6735 produce YTNK
+6735 place MARA
+6735 produce MARA
+6795 place YAWEAP
+6795 killhouse ScorpionCell_House 3
+6795 killhouse ScorpionCellB_House 3
+6795 killhouse ScorpionCellC_House 3
+6795 place YTNK
+6795 produce YTNK
+6795 place MARA
+6795 produce MARA
+6855 place YAWEAP
+6855 killhouse ScorpionCell_House 3
+6855 killhouse ScorpionCellB_House 3
+6855 killhouse ScorpionCellC_House 3
+6855 place YTNK
+6855 produce YTNK
+6855 place MARA
+6855 produce MARA
+6915 place YAWEAP
+6915 killhouse ScorpionCell_House 3
+6915 killhouse ScorpionCellB_House 3
+6915 killhouse ScorpionCellC_House 3
+6915 place YTNK
+6915 produce YTNK
+6915 place MARA
+6915 produce MARA
+6975 place YAWEAP
+6975 killhouse ScorpionCell_House 3
+6975 killhouse ScorpionCellB_House 3
+6975 killhouse ScorpionCellC_House 3
+6975 place YTNK
+6975 produce YTNK
+6975 place MARA
+6975 produce MARA
+7015 killhouse ScorpionCell_House 3
+7015 killhouse ScorpionCellB_House 3
+7015 killhouse ScorpionCellC_House 3
+7015 place YTNK
+7015 produce YTNK
+7015 place MARA
+7015 produce MARA
+7075 killhouse ScorpionCell_House 3
+7075 killhouse ScorpionCellB_House 3
+7075 killhouse ScorpionCellC_House 3
+7075 place YTNK
+7075 produce YTNK
+7075 place MARA
+7075 produce MARA
+7135 killhouse ScorpionCell_House 3
+7135 killhouse ScorpionCellB_House 3
+7135 killhouse ScorpionCellC_House 3
+7135 place YTNK
+7135 produce YTNK
+7135 place MARA
+7135 produce MARA
+7195 killhouse ScorpionCell_House 3
+7195 killhouse ScorpionCellB_House 3
+7195 killhouse ScorpionCellC_House 3
+7195 place YTNK
+7195 produce YTNK
+7195 place MARA
+7195 produce MARA
+7255 killhouse ScorpionCell_House 3
+7255 killhouse ScorpionCellB_House 3
+7255 killhouse ScorpionCellC_House 3
+7255 place YTNK
+7255 produce YTNK
+7255 place MARA
+7255 produce MARA
+7315 killhouse ScorpionCell_House 3
+7315 killhouse ScorpionCellB_House 3
+7315 killhouse ScorpionCellC_House 3
+7315 place YTNK
+7315 produce YTNK
+7315 place MARA
+7315 produce MARA
+7375 killhouse ScorpionCell_House 3
+7375 killhouse ScorpionCellB_House 3
+7375 killhouse ScorpionCellC_House 3
+7375 place YTNK
+7375 produce YTNK
+7375 place MARA
+7375 produce MARA
+7435 killhouse ScorpionCell_House 3
+7435 killhouse ScorpionCellB_House 3
+7435 killhouse ScorpionCellC_House 3
+7435 place YTNK
+7435 produce YTNK
+7435 place MARA
+7435 produce MARA
+7495 killhouse ScorpionCell_House 3
+7495 killhouse ScorpionCellB_House 3
+7495 killhouse ScorpionCellC_House 3
+7495 place YTNK
+7495 produce YTNK
+7495 place MARA
+7495 produce MARA
+7555 killhouse ScorpionCell_House 3
+7555 killhouse ScorpionCellB_House 3
+7555 killhouse ScorpionCellC_House 3
+7555 place YTNK
+7555 produce YTNK
+7555 place MARA
+7555 produce MARA
+7615 killhouse ScorpionCell_House 3
+7615 killhouse ScorpionCellB_House 3
+7615 killhouse ScorpionCellC_House 3
+7615 place YTNK
+7615 produce YTNK
+7615 place MARA
+7615 produce MARA
+7675 killhouse ScorpionCell_House 3
+7675 killhouse ScorpionCellB_House 3
+7675 killhouse ScorpionCellC_House 3
+7675 place YTNK
+7675 produce YTNK
+7675 place MARA
+7675 produce MARA
+7735 killhouse ScorpionCell_House 3
+7735 killhouse ScorpionCellB_House 3
+7735 killhouse ScorpionCellC_House 3
+7735 place YTNK
+7735 produce YTNK
+7735 place MARA
+7735 produce MARA
+7795 killhouse ScorpionCell_House 3
+7795 killhouse ScorpionCellB_House 3
+7795 killhouse ScorpionCellC_House 3
+7795 place YTNK
+7795 produce YTNK
+7795 place MARA
+7795 produce MARA
+7855 killhouse ScorpionCell_House 3
+7855 killhouse ScorpionCellB_House 3
+7855 killhouse ScorpionCellC_House 3
+7855 place YTNK
+7855 produce YTNK
+7855 place MARA
+7855 produce MARA
+7915 killhouse ScorpionCell_House 3
+7915 killhouse ScorpionCellB_House 3
+7915 killhouse ScorpionCellC_House 3
+7915 place YTNK
+7915 produce YTNK
+7915 place MARA
+7915 produce MARA
+7975 killhouse ScorpionCell_House 3
+7975 killhouse ScorpionCellB_House 3
+7975 killhouse ScorpionCellC_House 3
+7975 place YTNK
+7975 produce YTNK
+7975 place MARA
+7975 produce MARA
+8035 killhouse ScorpionCell_House 3
+8035 killhouse ScorpionCellB_House 3
+8035 killhouse ScorpionCellC_House 3
+8035 place YTNK
+8035 produce YTNK
+8035 place MARA
+8035 produce MARA
+8095 killhouse ScorpionCell_House 3
+8095 killhouse ScorpionCellB_House 3
+8095 killhouse ScorpionCellC_House 3
+8095 place YTNK
+8095 produce YTNK
+8095 place MARA
+8095 produce MARA
+8155 killhouse ScorpionCell_House 3
+8155 killhouse ScorpionCellB_House 3
+8155 killhouse ScorpionCellC_House 3
+8155 place YTNK
+8155 produce YTNK
+8155 place MARA
+8155 produce MARA
+8215 killhouse ScorpionCell_House 3
+8215 killhouse ScorpionCellB_House 3
+8215 killhouse ScorpionCellC_House 3
+8215 place YTNK
+8215 produce YTNK
+8215 place MARA
+8215 produce MARA
+8275 killhouse ScorpionCell_House 3
+8275 killhouse ScorpionCellB_House 3
+8275 killhouse ScorpionCellC_House 3
+8275 place YTNK
+8275 produce YTNK
+8275 place MARA
+8275 produce MARA
+8335 killhouse ScorpionCell_House 3
+8335 killhouse ScorpionCellB_House 3
+8335 killhouse ScorpionCellC_House 3
+8335 place YTNK
+8335 produce YTNK
+8335 place MARA
+8335 produce MARA
+8395 killhouse ScorpionCell_House 3
+8395 killhouse ScorpionCellB_House 3
+8395 killhouse ScorpionCellC_House 3
+8395 place YTNK
+8395 produce YTNK
+8395 place MARA
+8395 produce MARA
+8455 killhouse ScorpionCell_House 3
+8455 killhouse ScorpionCellB_House 3
+8455 killhouse ScorpionCellC_House 3
+8455 place YTNK
+8455 produce YTNK
+8455 place MARA
+8455 produce MARA
+8515 killhouse ScorpionCell_House 3
+8515 killhouse ScorpionCellB_House 3
+8515 killhouse ScorpionCellC_House 3
+8515 place YTNK
+8515 produce YTNK
+8515 place MARA
+8515 produce MARA
+8575 killhouse ScorpionCell_House 3
+8575 killhouse ScorpionCellB_House 3
+8575 killhouse ScorpionCellC_House 3
+8575 place YTNK
+8575 produce YTNK
+8575 place MARA
+8575 produce MARA
+8635 killhouse ScorpionCell_House 3
+8635 killhouse ScorpionCellB_House 3
+8635 killhouse ScorpionCellC_House 3
+8635 place YTNK
+8635 produce YTNK
+8635 place MARA
+8635 produce MARA
+8695 killhouse ScorpionCell_House 3
+8695 killhouse ScorpionCellB_House 3
+8695 killhouse ScorpionCellC_House 3
+8695 place YTNK
+8695 produce YTNK
+8695 place MARA
+8695 produce MARA
+8755 killhouse ScorpionCell_House 3
+8755 killhouse ScorpionCellB_House 3
+8755 killhouse ScorpionCellC_House 3
+8755 place YTNK
+8755 produce YTNK
+8755 place MARA
+8755 produce MARA
+8815 killhouse ScorpionCell_House 3
+8815 killhouse ScorpionCellB_House 3
+8815 killhouse ScorpionCellC_House 3
+8815 place YTNK
+8815 produce YTNK
+8815 place MARA
+8815 produce MARA
+8875 killhouse ScorpionCell_House 3
+8875 killhouse ScorpionCellB_House 3
+8875 killhouse ScorpionCellC_House 3
+8875 place YTNK
+8875 produce YTNK
+8875 place MARA
+8875 produce MARA
+8935 killhouse ScorpionCell_House 3
+8935 killhouse ScorpionCellB_House 3
+8935 killhouse ScorpionCellC_House 3
+8935 place YTNK
+8935 produce YTNK
+8935 place MARA
+8935 produce MARA
+8995 killhouse ScorpionCell_House 3
+8995 killhouse ScorpionCellB_House 3
+8995 killhouse ScorpionCellC_House 3
+8995 place YTNK
+8995 produce YTNK
+8995 place MARA
+8995 produce MARA
+9055 killhouse ScorpionCell_House 3
+9055 killhouse ScorpionCellB_House 3
+9055 killhouse ScorpionCellC_House 3
+9055 place YTNK
+9055 produce YTNK
+9055 place MARA
+9055 produce MARA
+9115 killhouse ScorpionCell_House 3
+9115 killhouse ScorpionCellB_House 3
+9115 killhouse ScorpionCellC_House 3
+9115 place YTNK
+9115 produce YTNK
+9115 place MARA
+9115 produce MARA
+9175 killhouse ScorpionCell_House 3
+9175 killhouse ScorpionCellB_House 3
+9175 killhouse ScorpionCellC_House 3
+9175 place YTNK
+9175 produce YTNK
+9175 place MARA
+9175 produce MARA
+9235 killhouse ScorpionCell_House 3
+9235 killhouse ScorpionCellB_House 3
+9235 killhouse ScorpionCellC_House 3
+9235 place YTNK
+9235 produce YTNK
+9235 place MARA
+9235 produce MARA
+9295 killhouse ScorpionCell_House 3
+9295 killhouse ScorpionCellB_House 3
+9295 killhouse ScorpionCellC_House 3
+9295 place YTNK
+9295 produce YTNK
+9295 place MARA
+9295 produce MARA
+9355 killhouse ScorpionCell_House 3
+9355 killhouse ScorpionCellB_House 3
+9355 killhouse ScorpionCellC_House 3
+9355 place YTNK
+9355 produce YTNK
+9355 place MARA
+9355 produce MARA
+9415 killhouse ScorpionCell_House 3
+9415 killhouse ScorpionCellB_House 3
+9415 killhouse ScorpionCellC_House 3
+9415 place YTNK
+9415 produce YTNK
+9415 place MARA
+9415 produce MARA
+9475 killhouse ScorpionCell_House 3
+9475 killhouse ScorpionCellB_House 3
+9475 killhouse ScorpionCellC_House 3
+9475 place YTNK
+9475 produce YTNK
+9475 place MARA
+9475 produce MARA
+9516 killhouse ScorpionCell_House 3
+9516 killhouse ScorpionCellB_House 3
+9516 killhouse ScorpionCellC_House 3
+9516 place YTNK
+9516 produce YTNK
+9516 place MARA
+9516 produce MARA
+9516 strikeobj CAAZIZ 41 119 1 all
+9546 waitgone CAAZIZ 41 119 1 700
+9547 killhouse ScorpionCell_House 3
+9547 killhouse ScorpionCellB_House 3
+9547 killhouse ScorpionCellC_House 3
+9547 place YTNK
+9547 produce YTNK
+9547 place MARA
+9547 produce MARA
+9547 strikeobj CAAZIZ 41 119 1 all
+9577 waitgone CAAZIZ 41 119 1 700
+9578 killhouse ScorpionCell_House 3
+9578 killhouse ScorpionCellB_House 3
+9578 killhouse ScorpionCellC_House 3
+9578 place YTNK
+9578 produce YTNK
+9578 place MARA
+9578 produce MARA
+9578 strikeobj CAAZIZ 41 119 1 all
+9608 waitgone CAAZIZ 41 119 1 700
+9609 killhouse ScorpionCell_House 3
+9609 killhouse ScorpionCellB_House 3
+9609 killhouse ScorpionCellC_House 3
+9609 place YTNK
+9609 produce YTNK
+9609 place MARA
+9609 produce MARA
+9609 strikeobj CAAZIZ 41 119 1 all
+9639 waitgone CAAZIZ 41 119 1 700
+9640 killhouse ScorpionCell_House 3
+9640 killhouse ScorpionCellB_House 3
+9640 killhouse ScorpionCellC_House 3
+9640 place YTNK
+9640 produce YTNK
+9640 place MARA
+9640 produce MARA
+9640 strikeobj CAAZIZ 41 119 1 all
+9670 waitgone CAAZIZ 41 119 1 700
+9671 killhouse ScorpionCell_House 3
+9671 killhouse ScorpionCellB_House 3
+9671 killhouse ScorpionCellC_House 3
+9671 place YTNK
+9671 produce YTNK
+9671 place MARA
+9671 produce MARA
+9671 strikeobj CAAZIZ 41 119 1 all
+9701 waitgone CAAZIZ 41 119 1 700
+9702 killhouse ScorpionCell_House 3
+9702 killhouse ScorpionCellB_House 3
+9702 killhouse ScorpionCellC_House 3
+9702 place YTNK
+9702 produce YTNK
+9702 place MARA
+9702 produce MARA
+9702 strikeobj CAAZIZ 41 119 1 all
+9732 waitgone CAAZIZ 41 119 1 700
+9733 killhouse ScorpionCell_House 3
+9733 killhouse ScorpionCellB_House 3
+9733 killhouse ScorpionCellC_House 3
+9733 place YTNK
+9733 produce YTNK
+9733 place MARA
+9733 produce MARA
+9733 strikeobj CAAZIZ 41 119 1 all
+9763 waitgone CAAZIZ 41 119 1 700
+9764 killhouse ScorpionCell_House 3
+9764 killhouse ScorpionCellB_House 3
+9764 killhouse ScorpionCellC_House 3
+9764 place YTNK
+9764 produce YTNK
+9764 place MARA
+9764 produce MARA
+9764 strikeobj CAAZIZ 41 119 1 all
+9794 waitgone CAAZIZ 41 119 1 700
+9795 killhouse ScorpionCell_House 3
+9795 killhouse ScorpionCellB_House 3
+9795 killhouse ScorpionCellC_House 3
+9795 place YTNK
+9795 produce YTNK
+9795 place MARA
+9795 produce MARA
+9795 strikeobj CAAZIZ 41 119 1 all
+9825 waitgone CAAZIZ 41 119 1 700
+9826 waittrigger 01000121 1500
+9827 killhouse ScorpionCell_House 3
+9827 killhouse ScorpionCellB_House 3
+9827 killhouse ScorpionCellC_House 3
+9827 place YTNK
+9827 produce YTNK
+9827 place MARA
+9827 produce MARA
+9827 strikeobj YAGRND 182 129 1 all
+9857 waitgone YAGRND 182 129 1 700
+9858 killhouse ScorpionCell_House 3
+9858 killhouse ScorpionCellB_House 3
+9858 killhouse ScorpionCellC_House 3
+9858 place YTNK
+9858 produce YTNK
+9858 place MARA
+9858 produce MARA
+9858 strikeobj YAGRND 182 129 1 all
+9888 waitgone YAGRND 182 129 1 700
+9889 killhouse ScorpionCell_House 3
+9889 killhouse ScorpionCellB_House 3
+9889 killhouse ScorpionCellC_House 3
+9889 place YTNK
+9889 produce YTNK
+9889 place MARA
+9889 produce MARA
+9889 strikeobj YAWEAP 178 133 1 all
+9919 waitgone YAWEAP 178 133 1 700
+9920 killhouse ScorpionCell_House 3
+9920 killhouse ScorpionCellB_House 3
+9920 killhouse ScorpionCellC_House 3
+9920 place YTNK
+9920 produce YTNK
+9920 place MARA
+9920 produce MARA
+9920 strikeobj YAWEAP 178 133 1 all
+9950 waitgone YAWEAP 178 133 1 700
+9951 killhouse ScorpionCell_House 3
+9951 killhouse ScorpionCellB_House 3
+9951 killhouse ScorpionCellC_House 3
+9951 place YTNK
+9951 produce YTNK
+9951 place MARA
+9951 produce MARA
+9951 strikeobj YARIREFN 176 129 1 all
+9981 waitgone YARIREFN 176 129 1 700
+9982 killhouse ScorpionCell_House 3
+9982 killhouse ScorpionCellB_House 3
+9982 killhouse ScorpionCellC_House 3
+9982 place YTNK
+9982 produce YTNK
+9982 place MARA
+9982 produce MARA
+9982 strikeobj YARIREFN 176 129 1 all
+10012 waitgone YARIREFN 176 129 1 700
+10013 killhouse ScorpionCell_House 3
+10013 killhouse ScorpionCellB_House 3
+10013 killhouse ScorpionCellC_House 3
+10013 place YTNK
+10013 produce YTNK
+10013 place MARA
+10013 produce MARA
+10013 strikeobj YABRCK 174 124 1 all
+10043 waitgone YABRCK 174 124 1 700
+10044 killhouse ScorpionCell_House 3
+10044 killhouse ScorpionCellB_House 3
+10044 killhouse ScorpionCellC_House 3
+10044 place YTNK
+10044 produce YTNK
+10044 place MARA
+10044 produce MARA
+10044 strikeobj YABRCK 174 124 1 all
+10074 waitgone YABRCK 174 124 1 700
+10075 killhouse ScorpionCell_House 3
+10075 killhouse ScorpionCellB_House 3
+10075 killhouse ScorpionCellC_House 3
+10075 place YTNK
+10075 produce YTNK
+10075 place MARA
+10075 produce MARA
+10075 strikeobj YAPOWR 170 123 1 all
+10105 waitgone YAPOWR 170 123 1 700
+10106 killhouse ScorpionCell_House 3
+10106 killhouse ScorpionCellB_House 3
+10106 killhouse ScorpionCellC_House 3
+10106 place YTNK
+10106 produce YTNK
+10106 place MARA
+10106 produce MARA
+10106 strikeobj YAPOWR 170 123 1 all
+10136 waitgone YAPOWR 170 123 1 700
+10137 killhouse ScorpionCell_House 3
+10137 killhouse ScorpionCellB_House 3
+10137 killhouse ScorpionCellC_House 3
+10137 place YTNK
+10137 produce YTNK
+10137 place MARA
+10137 produce MARA
+10137 strikeobj YAPOWR 170 126 1 all
+10167 waitgone YAPOWR 170 126 1 700
+10168 killhouse ScorpionCell_House 3
+10168 killhouse ScorpionCellB_House 3
+10168 killhouse ScorpionCellC_House 3
+10168 place YTNK
+10168 produce YTNK
+10168 place MARA
+10168 produce MARA
+10168 strikeobj YAPOWR 170 126 1 all
+10198 waitgone YAPOWR 170 126 1 700
+10199 killhouse ScorpionCell_House 3
+10199 killhouse ScorpionCellB_House 3
+10199 killhouse ScorpionCellC_House 3
+10199 place YTNK
+10199 produce YTNK
+10199 place MARA
+10199 produce MARA
+10199 strikeobj YAPOWR 170 129 1 all
+10229 waitgone YAPOWR 170 129 1 700
+10230 killhouse ScorpionCell_House 3
+10230 killhouse ScorpionCellB_House 3
+10230 killhouse ScorpionCellC_House 3
+10230 place YTNK
+10230 produce YTNK
+10230 place MARA
+10230 produce MARA
+10230 strikeobj YAPOWR 170 129 1 all
+10260 waitgone YAPOWR 170 129 1 700
+10261 killhouse ScorpionCell_House 3
+10261 killhouse ScorpionCellB_House 3
+10261 killhouse ScorpionCellC_House 3
+10261 place YTNK
+10261 produce YTNK
+10261 place MARA
+10261 produce MARA
+10261 strikeobj YAWEAP 167 78 1 all
+10291 waitgone YAWEAP 167 78 1 700
+10292 killhouse ScorpionCell_House 3
+10292 killhouse ScorpionCellB_House 3
+10292 killhouse ScorpionCellC_House 3
+10292 place YTNK
+10292 produce YTNK
+10292 place MARA
+10292 produce MARA
+10292 strikeobj YAWEAP 167 78 1 all
+10322 waitgone YAWEAP 167 78 1 700
+10323 killhouse ScorpionCell_House 3
+10323 killhouse ScorpionCellB_House 3
+10323 killhouse ScorpionCellC_House 3
+10323 place YTNK
+10323 produce YTNK
+10323 place MARA
+10323 produce MARA
+10323 strikeobj YAPOWR 167 76 1 all
+10353 waitgone YAPOWR 167 76 1 700
+10354 killhouse ScorpionCell_House 3
+10354 killhouse ScorpionCellB_House 3
+10354 killhouse ScorpionCellC_House 3
+10354 place YTNK
+10354 produce YTNK
+10354 place MARA
+10354 produce MARA
+10354 strikeobj YAPOWR 167 76 1 all
+10384 waitgone YAPOWR 167 76 1 700
+10385 killhouse ScorpionCell_House 3
+10385 killhouse ScorpionCellB_House 3
+10385 killhouse ScorpionCellC_House 3
+10385 place YTNK
+10385 produce YTNK
+10385 place MARA
+10385 produce MARA
+10385 strikeobj YAPOWR 170 76 1 all
+10415 waitgone YAPOWR 170 76 1 700
+10416 killhouse ScorpionCell_House 3
+10416 killhouse ScorpionCellB_House 3
+10416 killhouse ScorpionCellC_House 3
+10416 place YTNK
+10416 produce YTNK
+10416 place MARA
+10416 produce MARA
+10416 strikeobj YAPOWR 170 76 1 all
+10446 waitgone YAPOWR 170 76 1 700
+10447 killhouse ScorpionCell_House 3
+10447 killhouse ScorpionCellB_House 3
+10447 killhouse ScorpionCellC_House 3
+10447 place YTNK
+10447 produce YTNK
+10447 place MARA
+10447 produce MARA
+10447 strikeobj YAPOWR 117 45 1 all
+10477 waitgone YAPOWR 117 45 1 700
+10478 killhouse ScorpionCell_House 3
+10478 killhouse ScorpionCellB_House 3
+10478 killhouse ScorpionCellC_House 3
+10478 place YTNK
+10478 produce YTNK
+10478 place MARA
+10478 produce MARA
+10478 strikeobj YAPOWR 117 45 1 all
+10508 waitgone YAPOWR 117 45 1 700
+10509 killhouse ScorpionCell_House 3
+10509 killhouse ScorpionCellB_House 3
+10509 killhouse ScorpionCellC_House 3
+10509 place YTNK
+10509 produce YTNK
+10509 place MARA
+10509 produce MARA
+10509 strikeobj YAPOWR 117 42 1 all
+10539 waitgone YAPOWR 117 42 1 700
+10540 killhouse ScorpionCell_House 3
+10540 killhouse ScorpionCellB_House 3
+10540 killhouse ScorpionCellC_House 3
+10540 place YTNK
+10540 produce YTNK
+10540 place MARA
+10540 produce MARA
+10540 strikeobj YAPOWR 117 42 1 all
+10570 waitgone YAPOWR 117 42 1 700
+10571 killhouse ScorpionCell_House 3
+10571 killhouse ScorpionCellB_House 3
+10571 killhouse ScorpionCellC_House 3
+10571 place YTNK
+10571 produce YTNK
+10571 place MARA
+10571 produce MARA
+10571 strikeobj YAPOWR 117 39 1 all
+10601 waitgone YAPOWR 117 39 1 700
+10602 killhouse ScorpionCell_House 3
+10602 killhouse ScorpionCellB_House 3
+10602 killhouse ScorpionCellC_House 3
+10602 place YTNK
+10602 produce YTNK
+10602 place MARA
+10602 produce MARA
+10602 strikeobj YAPOWR 117 39 1 all
+10632 waitgone YAPOWR 117 39 1 700
+10633 killhouse ScorpionCell_House 3
+10633 killhouse ScorpionCellB_House 3
+10633 killhouse ScorpionCellC_House 3
+10633 place YTNK
+10633 produce YTNK
+10633 place MARA
+10633 produce MARA
+10633 strikeobj YAPOWR 117 36 1 all
+10663 waitgone YAPOWR 117 36 1 700
+10664 killhouse ScorpionCell_House 3
+10664 killhouse ScorpionCellB_House 3
+10664 killhouse ScorpionCellC_House 3
+10664 place YTNK
+10664 produce YTNK
+10664 place MARA
+10664 produce MARA
+10664 strikeobj YAPOWR 117 36 1 all
+10694 waitgone YAPOWR 117 36 1 700
+10695 killhouse ScorpionCell_House 3
+10695 killhouse ScorpionCellB_House 3
+10695 killhouse ScorpionCellC_House 3
+10695 place YTNK
+10695 produce YTNK
+10695 place MARA
+10695 produce MARA
+10695 strikeobj YAPSIS 106 39 1 all
+10725 waitgone YAPSIS 106 39 1 700
+10726 killhouse ScorpionCell_House 3
+10726 killhouse ScorpionCellB_House 3
+10726 killhouse ScorpionCellC_House 3
+10726 place YTNK
+10726 produce YTNK
+10726 place MARA
+10726 produce MARA
+10726 strikeobj YAPSIS 106 39 1 all
+10756 waitgone YAPSIS 106 39 1 700
+10757 killhouse ScorpionCell_House 3
+10757 killhouse ScorpionCellB_House 3
+10757 killhouse ScorpionCellC_House 3
+10757 place YTNK
+10757 produce YTNK
+10757 place MARA
+10757 produce MARA
+10757 strikeobj YAGRND 103 43 1 all
+10787 waitgone YAGRND 103 43 1 700
+10788 killhouse ScorpionCell_House 3
+10788 killhouse ScorpionCellB_House 3
+10788 killhouse ScorpionCellC_House 3
+10788 place YTNK
+10788 produce YTNK
+10788 place MARA
+10788 produce MARA
+10788 strikeobj YAGRND 103 43 1 all
+10818 waitgone YAGRND 103 43 1 700
+10819 killhouse ScorpionCell_House 3
+10819 killhouse ScorpionCellB_House 3
+10819 killhouse ScorpionCellC_House 3
+10819 place YTNK
+10819 produce YTNK
+10819 place MARA
+10819 produce MARA
+10819 strikeobj YABRCK 117 21 1 all
+10849 waitgone YABRCK 117 21 1 700
+10850 killhouse ScorpionCell_House 3
+10850 killhouse ScorpionCellB_House 3
+10850 killhouse ScorpionCellC_House 3
+10850 place YTNK
+10850 produce YTNK
+10850 place MARA
+10850 produce MARA
+10850 strikeobj YABRCK 117 21 1 all
+10880 waitgone YABRCK 117 21 1 700
+10881 killhouse ScorpionCell_House 3
+10881 killhouse ScorpionCellB_House 3
+10881 killhouse ScorpionCellC_House 3
+10881 place YTNK
+10881 produce YTNK
+10881 place MARA
+10881 produce MARA
+10881 strikeobj YAVULT 121 23 1 all
+10911 waitgone YAVULT 121 23 1 700
+10912 killhouse ScorpionCell_House 3
+10912 killhouse ScorpionCellB_House 3
+10912 killhouse ScorpionCellC_House 3
+10912 place YTNK
+10912 produce YTNK
+10912 place MARA
+10912 produce MARA
+10912 strikeobj YAVULT 121 23 1 all
+10942 waitgone YAVULT 121 23 1 700
+10943 killhouse ScorpionCell_House 3
+10943 killhouse ScorpionCellB_House 3
+10943 killhouse ScorpionCellC_House 3
+10943 place YTNK
+10943 produce YTNK
+10943 place MARA
+10943 produce MARA
+10943 strikeobj YAPOWRB 92 94 1 all
+10973 waitgone YAPOWRB 92 94 1 700
+10974 killhouse ScorpionCell_House 3
+10974 killhouse ScorpionCellB_House 3
+10974 killhouse ScorpionCellC_House 3
+10974 place YTNK
+10974 produce YTNK
+10974 place MARA
+10974 produce MARA
+10974 strikeobj YAPOWRB 92 94 1 all
+11004 waitgone YAPOWRB 92 94 1 700
+11005 killhouse ScorpionCell_House 3
+11005 killhouse ScorpionCellB_House 3
+11005 killhouse ScorpionCellC_House 3
+11005 place YTNK
+11005 produce YTNK
+11005 place MARA
+11005 produce MARA
+11005 strikeobj YAPOWRB 90 95 1 all
+11035 waitgone YAPOWRB 90 95 1 700
+11036 killhouse ScorpionCell_House 3
+11036 killhouse ScorpionCellB_House 3
+11036 killhouse ScorpionCellC_House 3
+11036 place YTNK
+11036 produce YTNK
+11036 place MARA
+11036 produce MARA
+11036 strikeobj YAPOWRB 90 95 1 all
+11066 waitgone YAPOWRB 90 95 1 700
+11067 killhouse ScorpionCell_House 3
+11067 killhouse ScorpionCellB_House 3
+11067 killhouse ScorpionCellC_House 3
+11067 place YTNK
+11067 produce YTNK
+11067 place MARA
+11067 produce MARA
+11067 strikeobj YAPOWRB 93 96 1 all
+11097 waitgone YAPOWRB 93 96 1 700
+11098 killhouse ScorpionCell_House 3
+11098 killhouse ScorpionCellB_House 3
+11098 killhouse ScorpionCellC_House 3
+11098 place YTNK
+11098 produce YTNK
+11098 place MARA
+11098 produce MARA
+11098 strikeobj YAPOWRB 93 96 1 all
+11128 waitgone YAPOWRB 93 96 1 700
+11129 killhouse ScorpionCell_House 3
+11129 killhouse ScorpionCellB_House 3
+11129 killhouse ScorpionCellC_House 3
+11129 place YTNK
+11129 produce YTNK
+11129 place MARA
+11129 produce MARA
+11129 strikeobj YABRCK 86 93 1 all
+11159 waitgone YABRCK 86 93 1 700
+11160 killhouse ScorpionCell_House 3
+11160 killhouse ScorpionCellB_House 3
+11160 killhouse ScorpionCellC_House 3
+11160 place YTNK
+11160 produce YTNK
+11160 place MARA
+11160 produce MARA
+11160 strikeobj YABRCK 86 93 1 all
+11190 waitgone YABRCK 86 93 1 700
+11191 killhouse ScorpionCell_House 3
+11191 killhouse ScorpionCellB_House 3
+11191 killhouse ScorpionCellC_House 3
+11191 place YTNK
+11191 produce YTNK
+11191 place MARA
+11191 produce MARA
+11191 strikeobj YAPSIS 90 105 1 all
+11221 waitgone YAPSIS 90 105 1 700
+11222 killhouse ScorpionCell_House 3
+11222 killhouse ScorpionCellB_House 3
+11222 killhouse ScorpionCellC_House 3
+11222 place YTNK
+11222 produce YTNK
+11222 place MARA
+11222 produce MARA
+11222 strikeobj YAPSIS 90 105 1 all
+11252 waitgone YAPSIS 90 105 1 700
+11253 killhouse ScorpionCell_House 3
+11253 killhouse ScorpionCellB_House 3
+11253 killhouse ScorpionCellC_House 3
+11253 place YTNK
+11253 produce YTNK
+11253 place MARA
+11253 produce MARA
+11253 strikeobj YARIREFN 96 112 1 all
+11283 waitgone YARIREFN 96 112 1 700
+11284 killhouse ScorpionCell_House 3
+11284 killhouse ScorpionCellB_House 3
+11284 killhouse ScorpionCellC_House 3
+11284 place YTNK
+11284 produce YTNK
+11284 place MARA
+11284 produce MARA
+11284 strikeobj YARIREFN 96 112 1 all
+11314 waitgone YARIREFN 96 112 1 700
+11315 killhouse ScorpionCell_House 3
+11315 killhouse ScorpionCellB_House 3
+11315 killhouse ScorpionCellC_House 3
+11315 place YTNK
+11315 produce YTNK
+11315 place MARA
+11315 produce MARA
+11315 strikeobj YAPOWR 89 130 1 all
+11345 waitgone YAPOWR 89 130 1 700
+11346 killhouse ScorpionCell_House 3
+11346 killhouse ScorpionCellB_House 3
+11346 killhouse ScorpionCellC_House 3
+11346 place YTNK
+11346 produce YTNK
+11346 place MARA
+11346 produce MARA
+11346 strikeobj YAPOWR 89 130 1 all
+11376 waitgone YAPOWR 89 130 1 700
+11377 killhouse ScorpionCell_House 3
+11377 killhouse ScorpionCellB_House 3
+11377 killhouse ScorpionCellC_House 3
+11377 place YTNK
+11377 produce YTNK
+11377 place MARA
+11377 produce MARA
+11377 strikeobj YAPOWR 89 133 1 all
+11407 waitgone YAPOWR 89 133 1 700
+11408 killhouse ScorpionCell_House 3
+11408 killhouse ScorpionCellB_House 3
+11408 killhouse ScorpionCellC_House 3
+11408 place YTNK
+11408 produce YTNK
+11408 place MARA
+11408 produce MARA
+11408 strikeobj YAPOWR 89 133 1 all
+11438 waitgone YAPOWR 89 133 1 700
+11439 killhouse ScorpionCell_House 3
+11439 killhouse ScorpionCellB_House 3
+11439 killhouse ScorpionCellC_House 3
+11439 place YTNK
+11439 produce YTNK
+11439 place MARA
+11439 produce MARA
+11439 strikeobj YAPOWR 86 133 1 all
+11469 waitgone YAPOWR 86 133 1 700
+11470 killhouse ScorpionCell_House 3
+11470 killhouse ScorpionCellB_House 3
+11470 killhouse ScorpionCellC_House 3
+11470 place YTNK
+11470 produce YTNK
+11470 place MARA
+11470 produce MARA
+11470 strikeobj YAPOWR 86 133 1 all
+11500 waitgone YAPOWR 86 133 1 700
+11501 killhouse ScorpionCell_House 3
+11501 killhouse ScorpionCellB_House 3
+11501 killhouse ScorpionCellC_House 3
+11501 place YTNK
+11501 produce YTNK
+11501 place MARA
+11501 produce MARA
+11501 strikeobj YAPOWR 86 130 1 all
+11531 waitgone YAPOWR 86 130 1 700
+11532 killhouse ScorpionCell_House 3
+11532 killhouse ScorpionCellB_House 3
+11532 killhouse ScorpionCellC_House 3
+11532 place YTNK
+11532 produce YTNK
+11532 place MARA
+11532 produce MARA
+11532 strikeobj YAPOWR 86 130 1 all
+11562 waitgone YAPOWR 86 130 1 700
+11563 killhouse ScorpionCell_House 3
+11563 killhouse ScorpionCellB_House 3
+11563 killhouse ScorpionCellC_House 3
+11563 place YTNK
+11563 produce YTNK
+11563 place MARA
+11563 produce MARA
+11563 strikeobj YAPOWR 95 133 1 all
+11593 waitgone YAPOWR 95 133 1 700
+11594 killhouse ScorpionCell_House 3
+11594 killhouse ScorpionCellB_House 3
+11594 killhouse ScorpionCellC_House 3
+11594 place YTNK
+11594 produce YTNK
+11594 place MARA
+11594 produce MARA
+11594 strikeobj YAPOWR 95 133 1 all
+11624 waitgone YAPOWR 95 133 1 700
+11625 killhouse ScorpionCell_House 3
+11625 killhouse ScorpionCellB_House 3
+11625 killhouse ScorpionCellC_House 3
+11625 place YTNK
+11625 produce YTNK
+11625 place MARA
+11625 produce MARA
+11625 strikeobj YAPOWR 98 133 1 all
+11655 waitgone YAPOWR 98 133 1 700
+11656 killhouse ScorpionCell_House 3
+11656 killhouse ScorpionCellB_House 3
+11656 killhouse ScorpionCellC_House 3
+11656 place YTNK
+11656 produce YTNK
+11656 place MARA
+11656 produce MARA
+11656 strikeobj YAPOWR 98 133 1 all
+11686 waitgone YAPOWR 98 133 1 700
+11687 killhouse ScorpionCell_House 3
+11687 killhouse ScorpionCellB_House 3
+11687 killhouse ScorpionCellC_House 3
+11687 place YTNK
+11687 produce YTNK
+11687 place MARA
+11687 produce MARA
+11687 strikeobj YAWEAP 96 136 1 all
+11717 waitgone YAWEAP 96 136 1 700
+11718 killhouse ScorpionCell_House 3
+11718 killhouse ScorpionCellB_House 3
+11718 killhouse ScorpionCellC_House 3
+11718 place YTNK
+11718 produce YTNK
+11718 place MARA
+11718 produce MARA
+11718 strikeobj YAWEAP 96 136 1 all
+11748 waitgone YAWEAP 96 136 1 700
+11749 killhouse ScorpionCell_House 3
+11749 killhouse ScorpionCellB_House 3
+11749 killhouse ScorpionCellC_House 3
+11749 place YTNK
+11749 produce YTNK
+11749 place MARA
+11749 produce MARA
+11749 strikeobj YAPOWR 107 130 1 all
+11779 waitgone YAPOWR 107 130 1 700
+11780 killhouse ScorpionCell_House 3
+11780 killhouse ScorpionCellB_House 3
+11780 killhouse ScorpionCellC_House 3
+11780 place YTNK
+11780 produce YTNK
+11780 place MARA
+11780 produce MARA
+11780 strikeobj YAPOWR 107 130 1 all
+11810 waitgone YAPOWR 107 130 1 700
+11811 killhouse ScorpionCell_House 3
+11811 killhouse ScorpionCellB_House 3
+11811 killhouse ScorpionCellC_House 3
+11811 place YTNK
+11811 produce YTNK
+11811 place MARA
+11811 produce MARA
+11811 strikeobj YAPOWR 110 129 1 all
+11841 waitgone YAPOWR 110 129 1 700
+11842 killhouse ScorpionCell_House 3
+11842 killhouse ScorpionCellB_House 3
+11842 killhouse ScorpionCellC_House 3
+11842 place YTNK
+11842 produce YTNK
+11842 place MARA
+11842 produce MARA
+11842 strikeobj YAPOWR 110 129 1 all
+11872 waitgone YAPOWR 110 129 1 700
+11873 killhouse ScorpionCell_House 3
+11873 killhouse ScorpionCellB_House 3
+11873 killhouse ScorpionCellC_House 3
+11873 place YTNK
+11873 produce YTNK
+11873 place MARA
+11873 produce MARA
+11873 strikeobj YAPOWR 113 129 1 all
+11903 waitgone YAPOWR 113 129 1 700
+11904 killhouse ScorpionCell_House 3
+11904 killhouse ScorpionCellB_House 3
+11904 killhouse ScorpionCellC_House 3
+11904 place YTNK
+11904 produce YTNK
+11904 place MARA
+11904 produce MARA
+11904 strikeobj YAPOWR 113 129 1 all
+11934 waitgone YAPOWR 113 129 1 700
+11935 killhouse ScorpionCell_House 3
+11935 killhouse ScorpionCellB_House 3
+11935 killhouse ScorpionCellC_House 3
+11935 place YTNK
+11935 produce YTNK
+11935 place MARA
+11935 produce MARA
+11935 strikeobj YAPOWR 113 132 1 all
+11965 waitgone YAPOWR 113 132 1 700
+11966 killhouse ScorpionCell_House 3
+11966 killhouse ScorpionCellB_House 3
+11966 killhouse ScorpionCellC_House 3
+11966 place YTNK
+11966 produce YTNK
+11966 place MARA
+11966 produce MARA
+11966 strikeobj YAPOWR 113 132 1 all
+11996 waitgone YAPOWR 113 132 1 700
+11997 killhouse ScorpionCell_House 3
+11997 killhouse ScorpionCellB_House 3
+11997 killhouse ScorpionCellC_House 3
+11997 place YTNK
+11997 produce YTNK
+11997 place MARA
+11997 produce MARA
+11997 strikeobj YAPOWR 110 132 1 all
+12027 waitgone YAPOWR 110 132 1 700
+12028 killhouse ScorpionCell_House 3
+12028 killhouse ScorpionCellB_House 3
+12028 killhouse ScorpionCellC_House 3
+12028 place YTNK
+12028 produce YTNK
+12028 place MARA
+12028 produce MARA
+12028 strikeobj YAPOWR 110 132 1 all
+12058 waitgone YAPOWR 110 132 1 700
+12059 killhouse ScorpionCell_House 3
+12059 killhouse ScorpionCellB_House 3
+12059 killhouse ScorpionCellC_House 3
+12059 place YTNK
+12059 produce YTNK
+12059 place MARA
+12059 produce MARA
+12059 strikeobj YAPOWR 116 130 1 all
+12089 waitgone YAPOWR 116 130 1 700
+12090 killhouse ScorpionCell_House 3
+12090 killhouse ScorpionCellB_House 3
+12090 killhouse ScorpionCellC_House 3
+12090 place YTNK
+12090 produce YTNK
+12090 place MARA
+12090 produce MARA
+12090 strikeobj YAPOWR 116 130 1 all
+12120 waitgone YAPOWR 116 130 1 700
+12121 killhouse ScorpionCell_House 3
+12121 killhouse ScorpionCellB_House 3
+12121 killhouse ScorpionCellC_House 3
+12121 place YTNK
+12121 produce YTNK
+12121 place MARA
+12121 produce MARA
+12121 strikeobj YAGRND 98 150 1 all
+12151 waitgone YAGRND 98 150 1 700
+12152 killhouse ScorpionCell_House 3
+12152 killhouse ScorpionCellB_House 3
+12152 killhouse ScorpionCellC_House 3
+12152 place YTNK
+12152 produce YTNK
+12152 place MARA
+12152 produce MARA
+12152 strikeobj YAGRND 98 150 1 all
+12182 waitgone YAGRND 98 150 1 700
+12183 killhouse ScorpionCell_House 3
+12183 killhouse ScorpionCellB_House 3
+12183 killhouse ScorpionCellC_House 3
+12183 place YTNK
+12183 produce YTNK
+12183 place MARA
+12183 produce MARA
+12183 strikeobj YATECH 98 157 1 all
+12213 waitgone YATECH 98 157 1 700
+12214 killhouse ScorpionCell_House 3
+12214 killhouse ScorpionCellB_House 3
+12214 killhouse ScorpionCellC_House 3
+12214 place YTNK
+12214 produce YTNK
+12214 place MARA
+12214 produce MARA
+12214 strikeobj YATECH 98 157 1 all
+12244 waitgone YATECH 98 157 1 700
+12245 killhouse ScorpionCell_House 3
+12245 killhouse ScorpionCellB_House 3
+12245 killhouse ScorpionCellC_House 3
+12245 place YTNK
+12245 produce YTNK
+12245 place MARA
+12245 produce MARA
+12245 strikeobj YAPOWR 95 157 1 all
+12275 waitgone YAPOWR 95 157 1 700
+12276 killhouse ScorpionCell_House 3
+12276 killhouse ScorpionCellB_House 3
+12276 killhouse ScorpionCellC_House 3
+12276 place YTNK
+12276 produce YTNK
+12276 place MARA
+12276 produce MARA
+12276 strikeobj YAPOWR 95 157 1 all
+12306 waitgone YAPOWR 95 157 1 700
+12307 killhouse ScorpionCell_House 3
+12307 killhouse ScorpionCellB_House 3
+12307 killhouse ScorpionCellC_House 3
+12307 place YTNK
+12307 produce YTNK
+12307 place MARA
+12307 produce MARA
+12307 strikeobj YAPOWR 102 157 1 all
+12337 waitgone YAPOWR 102 157 1 700
+12338 killhouse ScorpionCell_House 3
+12338 killhouse ScorpionCellB_House 3
+12338 killhouse ScorpionCellC_House 3
+12338 place YTNK
+12338 produce YTNK
+12338 place MARA
+12338 produce MARA
+12338 strikeobj YAPOWR 102 157 1 all
+12368 waitgone YAPOWR 102 157 1 700
+12369 killhouse ScorpionCell_House 3
+12369 killhouse ScorpionCellB_House 3
+12369 killhouse ScorpionCellC_House 3
+12369 place YTNK
+12369 produce YTNK
+12369 place MARA
+12369 produce MARA
+12369 strikeobj YAPOWR 109 164 1 all
+12399 waitgone YAPOWR 109 164 1 700
+12400 killhouse ScorpionCell_House 3
+12400 killhouse ScorpionCellB_House 3
+12400 killhouse ScorpionCellC_House 3
+12400 place YTNK
+12400 produce YTNK
+12400 place MARA
+12400 produce MARA
+12400 strikeobj YAPOWR 109 164 1 all
+12430 waitgone YAPOWR 109 164 1 700
+12431 killhouse ScorpionCell_House 3
+12431 killhouse ScorpionCellB_House 3
+12431 killhouse ScorpionCellC_House 3
+12431 place YTNK
+12431 produce YTNK
+12431 place MARA
+12431 produce MARA
+12431 strikeobj YARIREFN 109 167 1 all
+12461 waitgone YARIREFN 109 167 1 700
+12462 killhouse ScorpionCell_House 3
+12462 killhouse ScorpionCellB_House 3
+12462 killhouse ScorpionCellC_House 3
+12462 place YTNK
+12462 produce YTNK
+12462 place MARA
+12462 produce MARA
+12462 strikeobj YARIREFN 109 167 1 all
+12492 waitgone YARIREFN 109 167 1 700
+12493 killhouse ScorpionCell_House 3
+12493 killhouse ScorpionCellB_House 3
+12493 killhouse ScorpionCellC_House 3
+12493 place YTNK
+12493 produce YTNK
+12493 place MARA
+12493 produce MARA
+12493 strikeobj YAPOWR 112 164 1 all
+12523 waitgone YAPOWR 112 164 1 700
+12524 killhouse ScorpionCell_House 3
+12524 killhouse ScorpionCellB_House 3
+12524 killhouse ScorpionCellC_House 3
+12524 place YTNK
+12524 produce YTNK
+12524 place MARA
+12524 produce MARA
+12524 strikeobj YAPOWR 112 164 1 all
+12554 waitgone YAPOWR 112 164 1 700
+12555 killhouse ScorpionCell_House 3
+12555 killhouse ScorpionCellB_House 3
+12555 killhouse ScorpionCellC_House 3
+12555 place YTNK
+12555 produce YTNK
+12555 place MARA
+12555 produce MARA
+12555 strikeobj YABRCK 98 171 1 all
+12585 waitgone YABRCK 98 171 1 700
+12586 killhouse ScorpionCell_House 3
+12586 killhouse ScorpionCellB_House 3
+12586 killhouse ScorpionCellC_House 3
+12586 place YTNK
+12586 produce YTNK
+12586 place MARA
+12586 produce MARA
+12586 strikeobj YABRCK 98 171 1 all
+12616 waitgone YABRCK 98 171 1 700
+12617 killhouse ScorpionCell_House 3
+12617 killhouse ScorpionCellB_House 3
+12617 killhouse ScorpionCellC_House 3
+12617 place YTNK
+12617 produce YTNK
+12617 place MARA
+12617 produce MARA
+12617 strikeobj YANEUR 89 170 1 all
+12647 waitgone YANEUR 89 170 1 700
+12648 killhouse ScorpionCell_House 3
+12648 killhouse ScorpionCellB_House 3
+12648 killhouse ScorpionCellC_House 3
+12648 place YTNK
+12648 produce YTNK
+12648 place MARA
+12648 produce MARA
+12648 strikeobj YANEUR 89 170 1 all
+12678 waitgone YANEUR 89 170 1 700
+12679 killhouse ScorpionCell_House 3
+12679 killhouse ScorpionCellB_House 3
+12679 killhouse ScorpionCellC_House 3
+12679 place YTNK
+12679 produce YTNK
+12679 place MARA
+12679 produce MARA
+12679 strikeobj YANEUR 89 166 1 all
+12709 waitgone YANEUR 89 166 1 700
+12710 killhouse ScorpionCell_House 3
+12710 killhouse ScorpionCellB_House 3
+12710 killhouse ScorpionCellC_House 3
+12710 place YTNK
+12710 produce YTNK
+12710 place MARA
+12710 produce MARA
+12710 strikeobj YANEUR 89 166 1 all
+12740 waitgone YANEUR 89 166 1 700
+12741 killhouse ScorpionCell_House 3
+12741 killhouse ScorpionCellB_House 3
+12741 killhouse ScorpionCellC_House 3
+12741 place YTNK
+12741 produce YTNK
+12741 place MARA
+12741 produce MARA
+12741 strikeobj YAPOWR 83 166 1 all
+12771 waitgone YAPOWR 83 166 1 700
+12772 killhouse ScorpionCell_House 3
+12772 killhouse ScorpionCellB_House 3
+12772 killhouse ScorpionCellC_House 3
+12772 place YTNK
+12772 produce YTNK
+12772 place MARA
+12772 produce MARA
+12772 strikeobj YAPOWR 83 166 1 all
+12802 waitgone YAPOWR 83 166 1 700
+12803 killhouse ScorpionCell_House 3
+12803 killhouse ScorpionCellB_House 3
+12803 killhouse ScorpionCellC_House 3
+12803 place YTNK
+12803 produce YTNK
+12803 place MARA
+12803 produce MARA
+12803 strikeobj YAVULT 83 163 1 all
+12833 waitgone YAVULT 83 163 1 700
+12834 killhouse ScorpionCell_House 3
+12834 killhouse ScorpionCellB_House 3
+12834 killhouse ScorpionCellC_House 3
+12834 place YTNK
+12834 produce YTNK
+12834 place MARA
+12834 produce MARA
+12834 strikeobj YAVULT 83 163 1 all
+12864 waitgone YAVULT 83 163 1 700
+12865 killhouse ScorpionCell_House 3
+12865 killhouse ScorpionCellB_House 3
+12865 killhouse ScorpionCellC_House 3
+12865 place YTNK
+12865 produce YTNK
+12865 place MARA
+12865 produce MARA
+12865 strikeobj YAPOWR 83 160 1 all
+12895 waitgone YAPOWR 83 160 1 700
+12896 killhouse ScorpionCell_House 3
+12896 killhouse ScorpionCellB_House 3
+12896 killhouse ScorpionCellC_House 3
+12896 place YTNK
+12896 produce YTNK
+12896 place MARA
+12896 produce MARA
+12896 strikeobj YAPOWR 83 160 1 all
+12926 waitgone YAPOWR 83 160 1 700
+12927 killhouse ScorpionCell_House 3
+12927 killhouse ScorpionCellB_House 3
+12927 killhouse ScorpionCellC_House 3
+12927 place YTNK
+12927 produce YTNK
+12927 place MARA
+12927 produce MARA
+12927 strikeobj YACNST 76 150 1 all
+12957 waitgone YACNST 76 150 1 700
+12958 killhouse ScorpionCell_House 3
+12958 killhouse ScorpionCellB_House 3
+12958 killhouse ScorpionCellC_House 3
+12958 place YTNK
+12958 produce YTNK
+12958 place MARA
+12958 produce MARA
+12958 strikeobj YACNST 76 150 1 all
+12988 waitgone YACNST 76 150 1 700
+12989 killhouse ScorpionCell_House 3
+12989 killhouse ScorpionCellB_House 3
+12989 killhouse ScorpionCellC_House 3
+12989 place YTNK
+12989 produce YTNK
+12989 place MARA
+12989 produce MARA
+12989 strikeobj NACLON 71 145 1 all
+13019 waitgone NACLON 71 145 1 700
+13020 killhouse ScorpionCell_House 3
+13020 killhouse ScorpionCellB_House 3
+13020 killhouse ScorpionCellC_House 3
+13020 place YTNK
+13020 produce YTNK
+13020 place MARA
+13020 produce MARA
+13020 strikeobj NACLON 71 145 1 all
+13050 waitgone NACLON 71 145 1 700
+13051 killhouse ScorpionCell_House 3
+13051 killhouse ScorpionCellB_House 3
+13051 killhouse ScorpionCellC_House 3
+13051 place YTNK
+13051 produce YTNK
+13051 place MARA
+13051 produce MARA
+13051 strikeobj YAPOWR 67 148 1 all
+13081 waitgone YAPOWR 67 148 1 700
+13082 killhouse ScorpionCell_House 3
+13082 killhouse ScorpionCellB_House 3
+13082 killhouse ScorpionCellC_House 3
+13082 place YTNK
+13082 produce YTNK
+13082 place MARA
+13082 produce MARA
+13082 strikeobj YAPOWR 67 148 1 all
+13112 waitgone YAPOWR 67 148 1 700
+13113 killhouse ScorpionCell_House 3
+13113 killhouse ScorpionCellB_House 3
+13113 killhouse ScorpionCellC_House 3
+13113 place YTNK
+13113 produce YTNK
+13113 place MARA
+13113 produce MARA
+13113 strikeobj YAPOWR 64 148 1 all
+13143 waitgone YAPOWR 64 148 1 700
+13144 killhouse ScorpionCell_House 3
+13144 killhouse ScorpionCellB_House 3
+13144 killhouse ScorpionCellC_House 3
+13144 place YTNK
+13144 produce YTNK
+13144 place MARA
+13144 produce MARA
+13144 strikeobj YAPOWR 64 148 1 all
+13174 waitgone YAPOWR 64 148 1 700
+13175 killhouse ScorpionCell_House 3
+13175 killhouse ScorpionCellB_House 3
+13175 killhouse ScorpionCellC_House 3
+13175 place YTNK
+13175 produce YTNK
+13175 place MARA
+13175 produce MARA
+13175 strikeobj YAPOWR 61 148 1 all
+13205 waitgone YAPOWR 61 148 1 700
+13206 killhouse ScorpionCell_House 3
+13206 killhouse ScorpionCellB_House 3
+13206 killhouse ScorpionCellC_House 3
+13206 place YTNK
+13206 produce YTNK
+13206 place MARA
+13206 produce MARA
+13206 strikeobj YAPOWR 61 148 1 all
+13236 waitgone YAPOWR 61 148 1 700
+13237 killhouse ScorpionCell_House 3
+13237 killhouse ScorpionCellB_House 3
+13237 killhouse ScorpionCellC_House 3
+13237 place YTNK
+13237 produce YTNK
+13237 place MARA
+13237 produce MARA
+13237 strikeobj YAPOWR 58 150 1 all
+13267 waitgone YAPOWR 58 150 1 700
+13268 killhouse ScorpionCell_House 3
+13268 killhouse ScorpionCellB_House 3
+13268 killhouse ScorpionCellC_House 3
+13268 place YTNK
+13268 produce YTNK
+13268 place MARA
+13268 produce MARA
+13268 strikeobj YAPOWR 58 150 1 all
+13298 waitgone YAPOWR 58 150 1 700
+13299 killhouse ScorpionCell_House 3
+13299 killhouse ScorpionCellB_House 3
+13299 killhouse ScorpionCellC_House 3
+13299 place YTNK
+13299 produce YTNK
+13299 place MARA
+13299 produce MARA
+13299 strikeobj YAPOWR 58 146 1 all
+13329 waitgone YAPOWR 58 146 1 700
+13330 killhouse ScorpionCell_House 3
+13330 killhouse ScorpionCellB_House 3
+13330 killhouse ScorpionCellC_House 3
+13330 place YTNK
+13330 produce YTNK
+13330 place MARA
+13330 produce MARA
+13330 strikeobj YAPOWR 58 146 1 all
+13360 waitgone YAPOWR 58 146 1 700
+13361 killhouse ScorpionCell_House 3
+13361 killhouse ScorpionCellB_House 3
+13361 killhouse ScorpionCellC_House 3
+13361 place YTNK
+13361 produce YTNK
+13361 place MARA
+13361 produce MARA
+13361 strikeobj YAPOWR 64 145 1 all
+13391 waitgone YAPOWR 64 145 1 700
+13392 killhouse ScorpionCell_House 3
+13392 killhouse ScorpionCellB_House 3
+13392 killhouse ScorpionCellC_House 3
+13392 place YTNK
+13392 produce YTNK
+13392 place MARA
+13392 produce MARA
+13392 strikeobj YAPOWR 64 145 1 all
+13422 waitgone YAPOWR 64 145 1 700
+13423 killhouse ScorpionCell_House 3
+13423 killhouse ScorpionCellB_House 3
+13423 killhouse ScorpionCellC_House 3
+13423 place YTNK
+13423 produce YTNK
+13423 place MARA
+13423 produce MARA
+13423 strikeobj YAPOWR 64 151 1 all
+13453 waitgone YAPOWR 64 151 1 700
+13454 killhouse ScorpionCell_House 3
+13454 killhouse ScorpionCellB_House 3
+13454 killhouse ScorpionCellC_House 3
+13454 place YTNK
+13454 produce YTNK
+13454 place MARA
+13454 produce MARA
+13454 strikeobj YAPOWR 64 151 1 all
+13484 waitgone YAPOWR 64 151 1 700
+13485 killhouse ScorpionCell_House 3
+13485 killhouse ScorpionCellB_House 3
+13485 killhouse ScorpionCellC_House 3
+13485 place YTNK
+13485 produce YTNK
+13485 place MARA
+13485 produce MARA
+13485 strikeobj YAYARD 49 154 1 all
+13515 waitgone YAYARD 49 154 1 700
+13516 killhouse ScorpionCell_House 3
+13516 killhouse ScorpionCellB_House 3
+13516 killhouse ScorpionCellC_House 3
+13516 place YTNK
+13516 produce YTNK
+13516 place MARA
+13516 produce MARA
+13516 strikeobj YAYARD 49 154 1 all
+13546 waitgone YAYARD 49 154 1 700
+13547 killhouse ScorpionCell_House 3
+13547 killhouse ScorpionCellB_House 3
+13547 killhouse ScorpionCellC_House 3
+13547 place YTNK
+13547 produce YTNK
+13547 place MARA
+13547 produce MARA
+13547 strikeobj YANEUR 45 127 1 all
+13577 waitgone YANEUR 45 127 1 700
+13578 killhouse ScorpionCell_House 3
+13578 killhouse ScorpionCellB_House 3
+13578 killhouse ScorpionCellC_House 3
+13578 place YTNK
+13578 produce YTNK
+13578 place MARA
+13578 produce MARA
+13578 strikeobj YANEUR 45 127 1 all
+13608 waitgone YANEUR 45 127 1 700
+13609 killhouse ScorpionCell_House 3
+13609 killhouse ScorpionCellB_House 3
+13609 killhouse ScorpionCellC_House 3
+13609 place YTNK
+13609 produce YTNK
+13609 place MARA
+13609 produce MARA
+13609 strikeobj YAPOWR 35 109 1 all
+13639 waitgone YAPOWR 35 109 1 700
+13640 killhouse ScorpionCell_House 3
+13640 killhouse ScorpionCellB_House 3
+13640 killhouse ScorpionCellC_House 3
+13640 place YTNK
+13640 produce YTNK
+13640 place MARA
+13640 produce MARA
+13640 strikeobj YAPOWR 35 109 1 all
+13670 waitgone YAPOWR 35 109 1 700
+13671 killhouse ScorpionCell_House 3
+13671 killhouse ScorpionCellB_House 3
+13671 killhouse ScorpionCellC_House 3
+13671 place YTNK
+13671 produce YTNK
+13671 place MARA
+13671 produce MARA
+13671 strikeobj YAAIRF 38 103 1 all
+13701 waitgone YAAIRF 38 103 1 700
+13702 killhouse ScorpionCell_House 3
+13702 killhouse ScorpionCellB_House 3
+13702 killhouse ScorpionCellC_House 3
+13702 place YTNK
+13702 produce YTNK
+13702 place MARA
+13702 produce MARA
+13702 strikeobj YAAIRF 38 103 1 all
+13732 waitgone YAAIRF 38 103 1 700
+13733 killhouse ScorpionCell_House 3
+13733 killhouse ScorpionCellB_House 3
+13733 killhouse ScorpionCellC_House 3
+13733 place YTNK
+13733 produce YTNK
+13733 place MARA
+13733 produce MARA
+13733 strikeobj YAAIRF 34 101 1 all
+13763 waitgone YAAIRF 34 101 1 700
+13764 killhouse ScorpionCell_House 3
+13764 killhouse ScorpionCellB_House 3
+13764 killhouse ScorpionCellC_House 3
+13764 place YTNK
+13764 produce YTNK
+13764 place MARA
+13764 produce MARA
+13764 strikeobj YAAIRF 34 101 1 all
+13794 waitgone YAAIRF 34 101 1 700
+13795 killhouse ScorpionCell_House 3
+13795 killhouse ScorpionCellB_House 3
+13795 killhouse ScorpionCellC_House 3
+13795 place YTNK
+13795 produce YTNK
+13795 place MARA
+13795 produce MARA
+13795 strikeobj YAPOWR 33 97 1 all
+13825 waitgone YAPOWR 33 97 1 700
+13826 killhouse ScorpionCell_House 3
+13826 killhouse ScorpionCellB_House 3
+13826 killhouse ScorpionCellC_House 3
+13826 place YTNK
+13826 produce YTNK
+13826 place MARA
+13826 produce MARA
+13826 strikeobj YAPOWR 33 97 1 all
+13856 waitgone YAPOWR 33 97 1 700
+13857 killhouse ScorpionCell_House 3
+13857 killhouse ScorpionCellB_House 3
+13857 killhouse ScorpionCellC_House 3
+13857 place YTNK
+13857 produce YTNK
+13857 place MARA
+13857 produce MARA
+13857 strikeobj YAPOWR 37 97 1 all
+13887 waitgone YAPOWR 37 97 1 700
+13888 killhouse ScorpionCell_House 3
+13888 killhouse ScorpionCellB_House 3
+13888 killhouse ScorpionCellC_House 3
+13888 place YTNK
+13888 produce YTNK
+13888 place MARA
+13888 produce MARA
+13888 strikeobj YAPOWR 37 97 1 all
+13918 waitgone YAPOWR 37 97 1 700
+13919 killhouse ScorpionCell_House 3
+13919 killhouse ScorpionCellB_House 3
+13919 killhouse ScorpionCellC_House 3
+13919 place YTNK
+13919 produce YTNK
+13919 place MARA
+13919 produce MARA
+13919 strikeobj YAPOWR 30 100 1 all
+13949 waitgone YAPOWR 30 100 1 700
+13950 killhouse ScorpionCell_House 3
+13950 killhouse ScorpionCellB_House 3
+13950 killhouse ScorpionCellC_House 3
+13950 place YTNK
+13950 produce YTNK
+13950 place MARA
+13950 produce MARA
+13950 strikeobj YAPOWR 30 100 1 all
+13980 waitgone YAPOWR 30 100 1 700
+13981 killhouse ScorpionCell_House 3
+13981 killhouse ScorpionCellB_House 3
+13981 killhouse ScorpionCellC_House 3
+13981 place YTNK
+13981 produce YTNK
+13981 place MARA
+13981 produce MARA
+13981 strikeobj YAPOWR 30 104 1 all
+14011 waitgone YAPOWR 30 104 1 700
+14012 killhouse ScorpionCell_House 3
+14012 killhouse ScorpionCellB_House 3
+14012 killhouse ScorpionCellC_House 3
+14012 place YTNK
+14012 produce YTNK
+14012 place MARA
+14012 produce MARA
+14012 strikeobj YAPOWR 30 104 1 all
+14042 waitgone YAPOWR 30 104 1 700
+14043 killhouse ScorpionCell_House 3
+14043 killhouse ScorpionCellB_House 3
+14043 killhouse ScorpionCellC_House 3
+14043 place YTNK
+14043 produce YTNK
+14043 place MARA
+14043 produce MARA
+14043 strikeobj YAYARD 20 113 1 all
+14073 waitgone YAYARD 20 113 1 700
+14074 killhouse ScorpionCell_House 3
+14074 killhouse ScorpionCellB_House 3
+14074 killhouse ScorpionCellC_House 3
+14074 place YTNK
+14074 produce YTNK
+14074 place MARA
+14074 produce MARA
+14074 strikeobj YAYARD 20 113 1 all
+14104 waitgone YAYARD 20 113 1 700
+14105 killhouse ScorpionCell_House 3
+14105 killhouse ScorpionCellB_House 3
+14105 killhouse ScorpionCellC_House 3
+14105 place YTNK
+14105 produce YTNK
+14105 place MARA
+14105 produce MARA
+14105 strikeobj YAPOWRB 49 86 1 all
+14135 waitgone YAPOWRB 49 86 1 700
+14136 killhouse ScorpionCell_House 3
+14136 killhouse ScorpionCellB_House 3
+14136 killhouse ScorpionCellC_House 3
+14136 place YTNK
+14136 produce YTNK
+14136 place MARA
+14136 produce MARA
+14136 strikeobj YAPOWRB 49 86 1 all
+14166 waitgone YAPOWRB 49 86 1 700
+14167 killhouse ScorpionCell_House 3
+14167 killhouse ScorpionCellB_House 3
+14167 killhouse ScorpionCellC_House 3
+14167 place YTNK
+14167 produce YTNK
+14167 place MARA
+14167 produce MARA
+14167 strikeobj YAPOWRB 51 84 1 all
+14197 waitgone YAPOWRB 51 84 1 700
+14198 killhouse ScorpionCell_House 3
+14198 killhouse ScorpionCellB_House 3
+14198 killhouse ScorpionCellC_House 3
+14198 place YTNK
+14198 produce YTNK
+14198 place MARA
+14198 produce MARA
+14198 strikeobj YAPOWRB 51 84 1 all
+14228 waitgone YAPOWRB 51 84 1 700
+14229 killhouse ScorpionCell_House 3
+14229 killhouse ScorpionCellB_House 3
+14229 killhouse ScorpionCellC_House 3
+14229 place YTNK
+14229 produce YTNK
+14229 place MARA
+14229 produce MARA
+14229 strikeobj YAPOWRB 53 86 1 all
+14259 waitgone YAPOWRB 53 86 1 700
+14260 killhouse ScorpionCell_House 3
+14260 killhouse ScorpionCellB_House 3
+14260 killhouse ScorpionCellC_House 3
+14260 place YTNK
+14260 produce YTNK
+14260 place MARA
+14260 produce MARA
+14260 strikeobj YAPOWRB 53 86 1 all
+14290 waitgone YAPOWRB 53 86 1 700
+14291 killhouse ScorpionCell_House 3
+14291 killhouse ScorpionCellB_House 3
+14291 killhouse ScorpionCellC_House 3
+14291 place YTNK
+14291 produce YTNK
+14291 place MARA
+14291 produce MARA
+14291 strikeobj YAPOWRB 55 85 1 all
+14321 waitgone YAPOWRB 55 85 1 700
+14322 killhouse ScorpionCell_House 3
+14322 killhouse ScorpionCellB_House 3
+14322 killhouse ScorpionCellC_House 3
+14322 place YTNK
+14322 produce YTNK
+14322 place MARA
+14322 produce MARA
+14322 strikeobj YAPOWRB 55 85 1 all
+14352 waitgone YAPOWRB 55 85 1 700
+14353 killhouse ScorpionCell_House 3
+14353 killhouse ScorpionCellB_House 3
+14353 killhouse ScorpionCellC_House 3
+14353 place YTNK
+14353 produce YTNK
+14353 place MARA
+14353 produce MARA
+14353 strikeobj YAPOWRB 53 82 1 all
+14383 waitgone YAPOWRB 53 82 1 700
+14384 killhouse ScorpionCell_House 3
+14384 killhouse ScorpionCellB_House 3
+14384 killhouse ScorpionCellC_House 3
+14384 place YTNK
+14384 produce YTNK
+14384 place MARA
+14384 produce MARA
+14384 strikeobj YAPOWRB 53 82 1 all
+14414 waitgone YAPOWRB 53 82 1 700
+14415 killhouse ScorpionCell_House 3
+14415 killhouse ScorpionCellB_House 3
+14415 killhouse ScorpionCellC_House 3
+14415 place YTNK
+14415 produce YTNK
+14415 place MARA
+14415 produce MARA
+14415 strikeobj YAVULT 57 91 1 all
+14445 waitgone YAVULT 57 91 1 700
+14446 killhouse ScorpionCell_House 3
+14446 killhouse ScorpionCellB_House 3
+14446 killhouse ScorpionCellC_House 3
+14446 place YTNK
+14446 produce YTNK
+14446 place MARA
+14446 produce MARA
+14446 strikeobj YAVULT 57 91 1 all
+14476 waitgone YAVULT 57 91 1 700
+14477 killhouse ScorpionCell_House 3
+14477 killhouse ScorpionCellB_House 3
+14477 killhouse ScorpionCellC_House 3
+14477 place YTNK
+14477 produce YTNK
+14477 place MARA
+14477 produce MARA
+14477 strikeobj YAGRND 61 90 1 all
+14507 waitgone YAGRND 61 90 1 700
+14508 killhouse ScorpionCell_House 3
+14508 killhouse ScorpionCellB_House 3
+14508 killhouse ScorpionCellC_House 3
+14508 place YTNK
+14508 produce YTNK
+14508 place MARA
+14508 produce MARA
+14508 strikeobj YAGRND 61 90 1 all
+14538 waitgone YAGRND 61 90 1 700
+14539 killhouse ScorpionCell_House 3
+14539 killhouse ScorpionCellB_House 3
+14539 killhouse ScorpionCellC_House 3
+14539 place YTNK
+14539 produce YTNK
+14539 place MARA
+14539 produce MARA
+14539 strikeobj YAWEAP 67 90 1 all
+14569 waitgone YAWEAP 67 90 1 700
+14570 killhouse ScorpionCell_House 3
+14570 killhouse ScorpionCellB_House 3
+14570 killhouse ScorpionCellC_House 3
+14570 place YTNK
+14570 produce YTNK
+14570 place MARA
+14570 produce MARA
+14570 strikeobj YAWEAP 67 90 1 all
+14600 waitgone YAWEAP 67 90 1 700
+14601 killhouse ScorpionCell_House 3
+14601 killhouse ScorpionCellB_House 3
+14601 killhouse ScorpionCellC_House 3
+14601 place YTNK
+14601 produce YTNK
+14601 place MARA
+14601 produce MARA
+14601 strikeobj YAPOWR 67 87 1 all
+14631 waitgone YAPOWR 67 87 1 700
+14632 killhouse ScorpionCell_House 3
+14632 killhouse ScorpionCellB_House 3
+14632 killhouse ScorpionCellC_House 3
+14632 place YTNK
+14632 produce YTNK
+14632 place MARA
+14632 produce MARA
+14632 strikeobj YAPOWR 67 87 1 all
+14662 waitgone YAPOWR 67 87 1 700
+14663 killhouse ScorpionCell_House 3
+14663 killhouse ScorpionCellB_House 3
+14663 killhouse ScorpionCellC_House 3
+14663 place YTNK
+14663 produce YTNK
+14663 place MARA
+14663 produce MARA
+14663 strikeobj YAPOWR 70 87 1 all
+14693 waitgone YAPOWR 70 87 1 700
+14694 killhouse ScorpionCell_House 3
+14694 killhouse ScorpionCellB_House 3
+14694 killhouse ScorpionCellC_House 3
+14694 place YTNK
+14694 produce YTNK
+14694 place MARA
+14694 produce MARA
+14694 strikeobj YAPOWR 70 87 1 all
+14724 waitgone YAPOWR 70 87 1 700
+14725 killhouse ScorpionCell_House 3
+14725 killhouse ScorpionCellB_House 3
+14725 killhouse ScorpionCellC_House 3
+14725 place YTNK
+14725 produce YTNK
+14725 place MARA
+14725 produce MARA
+14725 strikeobj YAPOWR 70 94 1 all
+14755 waitgone YAPOWR 70 94 1 700
+14756 killhouse ScorpionCell_House 3
+14756 killhouse ScorpionCellB_House 3
+14756 killhouse ScorpionCellC_House 3
+14756 place YTNK
+14756 produce YTNK
+14756 place MARA
+14756 produce MARA
+14756 strikeobj YAPOWR 70 94 1 all
+14786 waitgone YAPOWR 70 94 1 700
+14787 killhouse ScorpionCell_House 3
+14787 killhouse ScorpionCellB_House 3
+14787 killhouse ScorpionCellC_House 3
+14787 place YTNK
+14787 produce YTNK
+14787 place MARA
+14787 produce MARA
+14787 strikeobj YAPOWR 67 94 1 all
+14817 waitgone YAPOWR 67 94 1 700
+14818 killhouse ScorpionCell_House 3
+14818 killhouse ScorpionCellB_House 3
+14818 killhouse ScorpionCellC_House 3
+14818 place YTNK
+14818 produce YTNK
+14818 place MARA
+14818 produce MARA
+14818 strikeobj YAPOWR 67 94 1 all
+14848 waitgone YAPOWR 67 94 1 700
+14849 killhouse ScorpionCell_House 3
+14849 killhouse ScorpionCellB_House 3
+14849 killhouse ScorpionCellC_House 3
+14849 place YTNK
+14849 produce YTNK
+14849 place MARA
+14849 produce MARA
+14849 strikeobj YARIREFN 77 140 1 all
+14879 waitgone YARIREFN 77 140 1 700
+14880 killhouse ScorpionCell_House 3
+14880 killhouse ScorpionCellB_House 3
+14880 killhouse ScorpionCellC_House 3
+14880 place YTNK
+14880 produce YTNK
+14880 place MARA
+14880 produce MARA
+14880 strikeobj YARIREFN 77 140 1 all
+14910 waitgone YARIREFN 77 140 1 700
+14911 killhouse ScorpionCell_House 3
+14911 killhouse ScorpionCellB_House 3
+14911 killhouse ScorpionCellC_House 3
+14911 place YTNK
+14911 produce YTNK
+14911 place MARA
+14911 produce MARA
+14911 strikeobj YAPOWRB 75 173 1 all
+14941 waitgone YAPOWRB 75 173 1 700
+14942 killhouse ScorpionCell_House 3
+14942 killhouse ScorpionCellB_House 3
+14942 killhouse ScorpionCellC_House 3
+14942 place YTNK
+14942 produce YTNK
+14942 place MARA
+14942 produce MARA
+14942 strikeobj YAPOWRB 75 173 1 all
+14972 waitgone YAPOWRB 75 173 1 700
+14973 killhouse ScorpionCell_House 3
+14973 killhouse ScorpionCellB_House 3
+14973 killhouse ScorpionCellC_House 3
+14973 place YTNK
+14973 produce YTNK
+14973 place MARA
+14973 produce MARA
+14973 strikeobj YAPOWRB 73 173 1 all
+15003 waitgone YAPOWRB 73 173 1 700
+15004 killhouse ScorpionCell_House 3
+15004 killhouse ScorpionCellB_House 3
+15004 killhouse ScorpionCellC_House 3
+15004 place YTNK
+15004 produce YTNK
+15004 place MARA
+15004 produce MARA
+15004 strikeobj YAPOWRB 73 173 1 all
+15034 waitgone YAPOWRB 73 173 1 700
+15035 killhouse ScorpionCell_House 3
+15035 killhouse ScorpionCellB_House 3
+15035 killhouse ScorpionCellC_House 3
+15035 place YTNK
+15035 produce YTNK
+15035 place MARA
+15035 produce MARA
+15035 strikeobj YAPOWRB 71 173 1 all
+15065 waitgone YAPOWRB 71 173 1 700
+15066 killhouse ScorpionCell_House 3
+15066 killhouse ScorpionCellB_House 3
+15066 killhouse ScorpionCellC_House 3
+15066 place YTNK
+15066 produce YTNK
+15066 place MARA
+15066 produce MARA
+15066 strikeobj YAPOWRB 71 173 1 all
+15096 waitgone YAPOWRB 71 173 1 700
+15097 killhouse ScorpionCell_House 3
+15097 killhouse ScorpionCellB_House 3
+15097 killhouse ScorpionCellC_House 3
+15097 place YTNK
+15097 produce YTNK
+15097 place MARA
+15097 produce MARA
+15097 strikeobj YAPOWRB 69 173 1 all
+15127 waitgone YAPOWRB 69 173 1 700
+15128 killhouse ScorpionCell_House 3
+15128 killhouse ScorpionCellB_House 3
+15128 killhouse ScorpionCellC_House 3
+15128 place YTNK
+15128 produce YTNK
+15128 place MARA
+15128 produce MARA
+15128 strikeobj YAPOWRB 69 173 1 all
+15158 waitgone YAPOWRB 69 173 1 700
+15159 killhouse ScorpionCell_House 3
+15159 killhouse ScorpionCellB_House 3
+15159 killhouse ScorpionCellC_House 3
+15159 place YTNK
+15159 produce YTNK
+15159 place MARA
+15159 produce MARA
+15159 strikeobj YAPSIS 80 173 1 all
+15189 waitgone YAPSIS 80 173 1 700
+15190 killhouse ScorpionCell_House 3
+15190 killhouse ScorpionCellB_House 3
+15190 killhouse ScorpionCellC_House 3
+15190 place YTNK
+15190 produce YTNK
+15190 place MARA
+15190 produce MARA
+15190 strikeobj YAPSIS 80 173 1 all
+15220 waitgone YAPSIS 80 173 1 700
+15221 killhouse ScorpionCell_House 3
+15221 killhouse ScorpionCellB_House 3
+15221 killhouse ScorpionCellC_House 3
+15221 place YTNK
+15221 produce YTNK
+15221 place MARA
+15221 produce MARA
+15221 strikeobj YANEUR 85 181 1 all
+15251 waitgone YANEUR 85 181 1 700
+15252 killhouse ScorpionCell_House 3
+15252 killhouse ScorpionCellB_House 3
+15252 killhouse ScorpionCellC_House 3
+15252 place YTNK
+15252 produce YTNK
+15252 place MARA
+15252 produce MARA
+15252 strikeobj YANEUR 85 181 1 all
+15282 waitgone YANEUR 85 181 1 700
+15283 killhouse ScorpionCell_House 3
+15283 killhouse ScorpionCellB_House 3
+15283 killhouse ScorpionCellC_House 3
+15283 place YTNK
+15283 produce YTNK
+15283 place MARA
+15283 produce MARA
+15283 strikeobj NANRCT 101 181 1 all
+15313 waitgone NANRCT 101 181 1 700
+15314 killhouse ScorpionCell_House 3
+15314 killhouse ScorpionCellB_House 3
+15314 killhouse ScorpionCellC_House 3
+15314 place YTNK
+15314 produce YTNK
+15314 place MARA
+15314 produce MARA
+15314 strikeobj NANRCT 101 181 1 all
+15344 waitgone NANRCT 101 181 1 700
+15345 killhouse ScorpionCell_House 3
+15345 killhouse ScorpionCellB_House 3
+15345 killhouse ScorpionCellC_House 3
+15345 place YTNK
+15345 produce YTNK
+15345 place MARA
+15345 produce MARA
+15345 strikeobj YAPOWR 108 187 1 all
+15375 waitgone YAPOWR 108 187 1 700
+15376 killhouse ScorpionCell_House 3
+15376 killhouse ScorpionCellB_House 3
+15376 killhouse ScorpionCellC_House 3
+15376 place YTNK
+15376 produce YTNK
+15376 place MARA
+15376 produce MARA
+15376 strikeobj YAPOWR 108 187 1 all
+15406 waitgone YAPOWR 108 187 1 700
+15407 killhouse ScorpionCell_House 3
+15407 killhouse ScorpionCellB_House 3
+15407 killhouse ScorpionCellC_House 3
+15407 place YTNK
+15407 produce YTNK
+15407 place MARA
+15407 produce MARA
+15407 strikeobj YAPOWR 110 186 1 all
+15437 waitgone YAPOWR 110 186 1 700
+15438 killhouse ScorpionCell_House 3
+15438 killhouse ScorpionCellB_House 3
+15438 killhouse ScorpionCellC_House 3
+15438 place YTNK
+15438 produce YTNK
+15438 place MARA
+15438 produce MARA
+15438 strikeobj YAPOWR 110 186 1 all
+15468 waitgone YAPOWR 110 186 1 700
+15469 killhouse ScorpionCell_House 3
+15469 killhouse ScorpionCellB_House 3
+15469 killhouse ScorpionCellC_House 3
+15469 place YTNK
+15469 produce YTNK
+15469 place MARA
+15469 produce MARA
+15469 strikeobj YAPOWR 111 184 1 all
+15499 waitgone YAPOWR 111 184 1 700
+15500 killhouse ScorpionCell_House 3
+15500 killhouse ScorpionCellB_House 3
+15500 killhouse ScorpionCellC_House 3
+15500 place YTNK
+15500 produce YTNK
+15500 place MARA
+15500 produce MARA
+15500 strikeobj YAPOWR 111 184 1 all
+15530 waitgone YAPOWR 111 184 1 700
+15531 killhouse ScorpionCell_House 3
+15531 killhouse ScorpionCellB_House 3
+15531 killhouse ScorpionCellC_House 3
+15531 place YTNK
+15531 produce YTNK
+15531 place MARA
+15531 produce MARA
+15531 strikeobj YAPOWR 111 181 1 all
+15561 waitgone YAPOWR 111 181 1 700
+15562 killhouse ScorpionCell_House 3
+15562 killhouse ScorpionCellB_House 3
+15562 killhouse ScorpionCellC_House 3
+15562 place YTNK
+15562 produce YTNK
+15562 place MARA
+15562 produce MARA
+15562 strikeobj YAPOWR 111 181 1 all
+15592 waitgone YAPOWR 111 181 1 700
+15594 killhouse ScorpionCell_House 3
+15594 killhouse ScorpionCellB_House 3
+15594 killhouse ScorpionCellC_House 3
+15594 place YTNK
+15594 produce YTNK
+15594 place MARA
+15594 produce MARA
+15594 strikeobj * 100 100 300 all
+15595 waitgone * 100 100 300 400
+15596 killhouse ScorpionCell_House 3
+15596 killhouse ScorpionCellB_House 3
+15596 killhouse ScorpionCellC_House 3
+15596 place YTNK
+15596 produce YTNK
+15596 place MARA
+15596 produce MARA
+15596 strikeobj * 100 100 300 all
+15597 waitgone * 100 100 300 400
+15598 killhouse ScorpionCell_House 3
+15598 killhouse ScorpionCellB_House 3
+15598 killhouse ScorpionCellC_House 3
+15598 place YTNK
+15598 produce YTNK
+15598 place MARA
+15598 produce MARA
+15598 strikeobj * 100 100 300 all
+15599 waitgone * 100 100 300 400
+15600 killhouse ScorpionCell_House 3
+15600 killhouse ScorpionCellB_House 3
+15600 killhouse ScorpionCellC_House 3
+15600 place YTNK
+15600 produce YTNK
+15600 place MARA
+15600 produce MARA
+15600 strikeobj * 100 100 300 all
+15601 waitgone * 100 100 300 400
+15602 killhouse ScorpionCell_House 3
+15602 killhouse ScorpionCellB_House 3
+15602 killhouse ScorpionCellC_House 3
+15602 place YTNK
+15602 produce YTNK
+15602 place MARA
+15602 produce MARA
+15602 strikeobj * 100 100 300 all
+15603 waitgone * 100 100 300 400
+15604 killhouse ScorpionCell_House 3
+15604 killhouse ScorpionCellB_House 3
+15604 killhouse ScorpionCellC_House 3
+15604 place YTNK
+15604 produce YTNK
+15604 place MARA
+15604 produce MARA
+15604 strikeobj * 100 100 300 all
+15605 waitgone * 100 100 300 400
+15606 killhouse ScorpionCell_House 3
+15606 killhouse ScorpionCellB_House 3
+15606 killhouse ScorpionCellC_House 3
+15606 place YTNK
+15606 produce YTNK
+15606 place MARA
+15606 produce MARA
+15606 strikeobj * 100 100 300 all
+15607 waitgone * 100 100 300 400
+15608 killhouse ScorpionCell_House 3
+15608 killhouse ScorpionCellB_House 3
+15608 killhouse ScorpionCellC_House 3
+15608 place YTNK
+15608 produce YTNK
+15608 place MARA
+15608 produce MARA
+15608 strikeobj * 100 100 300 all
+15609 waitgone * 100 100 300 400
+15610 killhouse ScorpionCell_House 3
+15610 killhouse ScorpionCellB_House 3
+15610 killhouse ScorpionCellC_House 3
+15610 place YTNK
+15610 produce YTNK
+15610 place MARA
+15610 produce MARA
+15610 strikeobj * 100 100 300 all
+15611 waitgone * 100 100 300 400
+15612 killhouse ScorpionCell_House 3
+15612 killhouse ScorpionCellB_House 3
+15612 killhouse ScorpionCellC_House 3
+15612 place YTNK
+15612 produce YTNK
+15612 place MARA
+15612 produce MARA
+15612 strikeobj * 100 100 300 all
+15613 waitgone * 100 100 300 400
+15614 killhouse ScorpionCell_House 3
+15614 killhouse ScorpionCellB_House 3
+15614 killhouse ScorpionCellC_House 3
+15614 place YTNK
+15614 produce YTNK
+15614 place MARA
+15614 produce MARA
+15614 strikeobj * 100 100 300 all
+15615 waitgone * 100 100 300 400
+15616 killhouse ScorpionCell_House 3
+15616 killhouse ScorpionCellB_House 3
+15616 killhouse ScorpionCellC_House 3
+15616 place YTNK
+15616 produce YTNK
+15616 place MARA
+15616 produce MARA
+15616 strikeobj * 100 100 300 all
+15617 waitgone * 100 100 300 400
+15618 killhouse ScorpionCell_House 3
+15618 killhouse ScorpionCellB_House 3
+15618 killhouse ScorpionCellC_House 3
+15618 place YTNK
+15618 produce YTNK
+15618 place MARA
+15618 produce MARA
+15618 strikeobj * 100 100 300 all
+15619 waitgone * 100 100 300 400
+15620 killhouse ScorpionCell_House 3
+15620 killhouse ScorpionCellB_House 3
+15620 killhouse ScorpionCellC_House 3
+15620 place YTNK
+15620 produce YTNK
+15620 place MARA
+15620 produce MARA
+15620 strikeobj * 100 100 300 all
+15621 waitgone * 100 100 300 400
+15622 killhouse ScorpionCell_House 3
+15622 killhouse ScorpionCellB_House 3
+15622 killhouse ScorpionCellC_House 3
+15622 place YTNK
+15622 produce YTNK
+15622 place MARA
+15622 produce MARA
+15622 strikeobj * 100 100 300 all
+15623 waitgone * 100 100 300 400
+15624 killhouse ScorpionCell_House 3
+15624 killhouse ScorpionCellB_House 3
+15624 killhouse ScorpionCellC_House 3
+15624 place YTNK
+15624 produce YTNK
+15624 place MARA
+15624 produce MARA
+15624 strikeobj * 100 100 300 all
+15625 waitgone * 100 100 300 400
+15626 killhouse ScorpionCell_House 3
+15626 killhouse ScorpionCellB_House 3
+15626 killhouse ScorpionCellC_House 3
+15626 place YTNK
+15626 produce YTNK
+15626 place MARA
+15626 produce MARA
+15626 strikeobj * 100 100 300 all
+15627 waitgone * 100 100 300 400
+15628 killhouse ScorpionCell_House 3
+15628 killhouse ScorpionCellB_House 3
+15628 killhouse ScorpionCellC_House 3
+15628 place YTNK
+15628 produce YTNK
+15628 place MARA
+15628 produce MARA
+15628 strikeobj * 100 100 300 all
+15629 waitgone * 100 100 300 400
+15630 killhouse ScorpionCell_House 3
+15630 killhouse ScorpionCellB_House 3
+15630 killhouse ScorpionCellC_House 3
+15630 place YTNK
+15630 produce YTNK
+15630 place MARA
+15630 produce MARA
+15630 strikeobj * 100 100 300 all
+15631 waitgone * 100 100 300 400
+15632 killhouse ScorpionCell_House 3
+15632 killhouse ScorpionCellB_House 3
+15632 killhouse ScorpionCellC_House 3
+15632 place YTNK
+15632 produce YTNK
+15632 place MARA
+15632 produce MARA
+15632 strikeobj * 100 100 300 all
+15633 waitgone * 100 100 300 400
+15634 killhouse ScorpionCell_House 3
+15634 killhouse ScorpionCellB_House 3
+15634 killhouse ScorpionCellC_House 3
+15634 place YTNK
+15634 produce YTNK
+15634 place MARA
+15634 produce MARA
+15634 strikeobj * 100 100 300 all
+15635 waitgone * 100 100 300 400
+15636 killhouse ScorpionCell_House 3
+15636 killhouse ScorpionCellB_House 3
+15636 killhouse ScorpionCellC_House 3
+15636 place YTNK
+15636 produce YTNK
+15636 place MARA
+15636 produce MARA
+15636 strikeobj * 100 100 300 all
+15637 waitgone * 100 100 300 400
+15638 killhouse ScorpionCell_House 3
+15638 killhouse ScorpionCellB_House 3
+15638 killhouse ScorpionCellC_House 3
+15638 place YTNK
+15638 produce YTNK
+15638 place MARA
+15638 produce MARA
+15638 strikeobj * 100 100 300 all
+15639 waitgone * 100 100 300 400
+15640 killhouse ScorpionCell_House 3
+15640 killhouse ScorpionCellB_House 3
+15640 killhouse ScorpionCellC_House 3
+15640 place YTNK
+15640 produce YTNK
+15640 place MARA
+15640 produce MARA
+15640 strikeobj * 100 100 300 all
+15641 waitgone * 100 100 300 400
+15642 killhouse ScorpionCell_House 3
+15642 killhouse ScorpionCellB_House 3
+15642 killhouse ScorpionCellC_House 3
+15642 place YTNK
+15642 produce YTNK
+15642 place MARA
+15642 produce MARA
+15642 strikeobj * 100 100 300 all
+15643 waitgone * 100 100 300 400
+15644 killhouse ScorpionCell_House 3
+15644 killhouse ScorpionCellB_House 3
+15644 killhouse ScorpionCellC_House 3
+15644 place YTNK
+15644 produce YTNK
+15644 place MARA
+15644 produce MARA
+15644 strikeobj * 100 100 300 all
+15645 waitgone * 100 100 300 400
+15646 killhouse ScorpionCell_House 3
+15646 killhouse ScorpionCellB_House 3
+15646 killhouse ScorpionCellC_House 3
+15646 place YTNK
+15646 produce YTNK
+15646 place MARA
+15646 produce MARA
+15646 strikeobj * 100 100 300 all
+15647 waitgone * 100 100 300 400
+15648 killhouse ScorpionCell_House 3
+15648 killhouse ScorpionCellB_House 3
+15648 killhouse ScorpionCellC_House 3
+15648 place YTNK
+15648 produce YTNK
+15648 place MARA
+15648 produce MARA
+15648 strikeobj * 100 100 300 all
+15649 waitgone * 100 100 300 400
+15650 killhouse ScorpionCell_House 3
+15650 killhouse ScorpionCellB_House 3
+15650 killhouse ScorpionCellC_House 3
+15650 place YTNK
+15650 produce YTNK
+15650 place MARA
+15650 produce MARA
+15650 strikeobj * 100 100 300 all
+15651 waitgone * 100 100 300 400
+15652 killhouse ScorpionCell_House 3
+15652 killhouse ScorpionCellB_House 3
+15652 killhouse ScorpionCellC_House 3
+15652 place YTNK
+15652 produce YTNK
+15652 place MARA
+15652 produce MARA
+15652 strikeobj * 100 100 300 all
+15653 waitgone * 100 100 300 400
+15654 killhouse ScorpionCell_House 3
+15654 killhouse ScorpionCellB_House 3
+15654 killhouse ScorpionCellC_House 3
+15654 place YTNK
+15654 produce YTNK
+15654 place MARA
+15654 produce MARA
+15654 strikeobj * 100 100 300 all
+15655 waitgone * 100 100 300 400
+15656 killhouse ScorpionCell_House 3
+15656 killhouse ScorpionCellB_House 3
+15656 killhouse ScorpionCellC_House 3
+15656 place YTNK
+15656 produce YTNK
+15656 place MARA
+15656 produce MARA
+15656 strikeobj * 100 100 300 all
+15657 waitgone * 100 100 300 400
+15658 killhouse ScorpionCell_House 3
+15658 killhouse ScorpionCellB_House 3
+15658 killhouse ScorpionCellC_House 3
+15658 place YTNK
+15658 produce YTNK
+15658 place MARA
+15658 produce MARA
+15658 strikeobj * 100 100 300 all
+15659 waitgone * 100 100 300 400
+15660 killhouse ScorpionCell_House 3
+15660 killhouse ScorpionCellB_House 3
+15660 killhouse ScorpionCellC_House 3
+15660 place YTNK
+15660 produce YTNK
+15660 place MARA
+15660 produce MARA
+15660 strikeobj * 100 100 300 all
+15661 waitgone * 100 100 300 400
+15662 killhouse ScorpionCell_House 3
+15662 killhouse ScorpionCellB_House 3
+15662 killhouse ScorpionCellC_House 3
+15662 place YTNK
+15662 produce YTNK
+15662 place MARA
+15662 produce MARA
+15662 strikeobj * 100 100 300 all
+15663 waitgone * 100 100 300 400
+15664 killhouse ScorpionCell_House 3
+15664 killhouse ScorpionCellB_House 3
+15664 killhouse ScorpionCellC_House 3
+15664 place YTNK
+15664 produce YTNK
+15664 place MARA
+15664 produce MARA
+15664 strikeobj * 100 100 300 all
+15665 waitgone * 100 100 300 400
+15666 killhouse ScorpionCell_House 3
+15666 killhouse ScorpionCellB_House 3
+15666 killhouse ScorpionCellC_House 3
+15666 place YTNK
+15666 produce YTNK
+15666 place MARA
+15666 produce MARA
+15666 strikeobj * 100 100 300 all
+15667 waitgone * 100 100 300 400
+15668 killhouse ScorpionCell_House 3
+15668 killhouse ScorpionCellB_House 3
+15668 killhouse ScorpionCellC_House 3
+15668 place YTNK
+15668 produce YTNK
+15668 place MARA
+15668 produce MARA
+15668 strikeobj * 100 100 300 all
+15669 waitgone * 100 100 300 400
+15670 killhouse ScorpionCell_House 3
+15670 killhouse ScorpionCellB_House 3
+15670 killhouse ScorpionCellC_House 3
+15670 place YTNK
+15670 produce YTNK
+15670 place MARA
+15670 produce MARA
+15670 strikeobj * 100 100 300 all
+15671 waitgone * 100 100 300 400
+15672 killhouse ScorpionCell_House 3
+15672 killhouse ScorpionCellB_House 3
+15672 killhouse ScorpionCellC_House 3
+15672 place YTNK
+15672 produce YTNK
+15672 place MARA
+15672 produce MARA
+15672 strikeobj * 100 100 300 all
+15673 waitgone * 100 100 300 400
+15674 killhouse ScorpionCell_House 3
+15674 killhouse ScorpionCellB_House 3
+15674 killhouse ScorpionCellC_House 3
+15674 place YTNK
+15674 produce YTNK
+15674 place MARA
+15674 produce MARA
+15674 strikeobj * 100 100 300 all
+15675 waitgone * 100 100 300 400
+15676 killhouse ScorpionCell_House 3
+15676 killhouse ScorpionCellB_House 3
+15676 killhouse ScorpionCellC_House 3
+15676 place YTNK
+15676 produce YTNK
+15676 place MARA
+15676 produce MARA
+15676 strikeobj * 100 100 300 all
+15677 waitgone * 100 100 300 400
+15678 killhouse ScorpionCell_House 3
+15678 killhouse ScorpionCellB_House 3
+15678 killhouse ScorpionCellC_House 3
+15678 place YTNK
+15678 produce YTNK
+15678 place MARA
+15678 produce MARA
+15678 strikeobj * 100 100 300 all
+15679 waitgone * 100 100 300 400
+15680 killhouse ScorpionCell_House 3
+15680 killhouse ScorpionCellB_House 3
+15680 killhouse ScorpionCellC_House 3
+15680 place YTNK
+15680 produce YTNK
+15680 place MARA
+15680 produce MARA
+15680 strikeobj * 100 100 300 all
+15681 waitgone * 100 100 300 400
+15682 killhouse ScorpionCell_House 3
+15682 killhouse ScorpionCellB_House 3
+15682 killhouse ScorpionCellC_House 3
+15682 place YTNK
+15682 produce YTNK
+15682 place MARA
+15682 produce MARA
+15682 strikeobj * 100 100 300 all
+15683 waitgone * 100 100 300 400
+15684 waittrigger 01000246 6000
+15685 waittrigger 01000129 3000
+15986 quit

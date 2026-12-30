@@ -1,79 +1,997 @@
-; Mental Omega Epsilon Act Two: Lizard Brain [ELIZARD]: the player's win by a scripted play.
-; Forced: DebugInvulnerable (Europeans' Patriot SAMs and Guardian GIs kill the pods on the way, a prototype dies near 140,127), and the Europeans' Chrono Tanks (CHRTNK) destroyed as they appear (a temporal hit erases a prototype whatever DebugInvulnerable says). Not forced: the five prototypes drive themselves to the tunnel, the five arrival triggers, the objective and the win. The Opus and the Colossus take the southern road past the player's own infantry (60,106), as their direct way passes the Chrono Legionnaires at the junction (83,83), whose beam erases a prototype.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent105 -Script tests/autotest/mo-elizard-win.txt -Mods MentalOmega -Map ELIZARD.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 3651 by trigger 01000221 [WIN]/2. End Scenario.
-; ELIZARD (Epsilon Act Two, Lizard Brain): the five prototypes (Utopia, Basilisk, Tyrant, Opus, Colossus) start in the east and must come within 5 cells of waypoint 33 (17,83, the tunnel; the cell itself is impassable for the hover pod, so 20,83 is the target). Input unlocks at frame 450. Each arrival sets a local; all five give 01000173 and the win 01000221.
+; Mental Omega Epsilon 18: Lizard Brain [ELIZARD] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-elizard-win.txt -Mods MentalOmega -Map ELIZARD.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The heroes and their escort walk to the way out.
+; Forced: the player's units are invulnerable, the enemy units they can see are destroyed as an army would and BASIL, DEVO, SCAV, STNK, UTOPIA are kept under a force shield.
+; Expected: "Game end: ScorpionCell House win" near frame 24900 by trigger 01000221.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
-470 planmove UTOPIA 20 83
-470 planmove BASIL 20 83
-470 planmove SCAV 20 83
-470 planmove STNK 60 106
-470 planmove DEVO 60 106
-1100 kill CHRTNK
-1140 kill CHRTNK
-1180 kill CHRTNK
-1220 kill CHRTNK
-1260 kill CHRTNK
-1300 kill CHRTNK
-1340 kill CHRTNK
-1380 kill CHRTNK
-1420 kill CHRTNK
-1460 kill CHRTNK
-1500 kill CHRTNK
-1540 kill CHRTNK
-1580 kill CHRTNK
-1620 kill CHRTNK
-1660 kill CHRTNK
-1700 kill CHRTNK
-1740 kill CHRTNK
-1750 planmove STNK 20 83
-1780 kill CHRTNK
-1820 kill CHRTNK
-1860 kill CHRTNK
-1900 kill CHRTNK
-1940 kill CHRTNK
-1980 kill CHRTNK
-2020 kill CHRTNK
-2060 kill CHRTNK
-2100 kill CHRTNK
-2140 kill CHRTNK
-2180 kill CHRTNK
-2220 kill CHRTNK
-2260 kill CHRTNK
-2300 kill CHRTNK
-2340 kill CHRTNK
-2380 kill CHRTNK
-2420 kill CHRTNK
-2460 kill CHRTNK
-2500 kill CHRTNK
-2540 kill CHRTNK
-2580 kill CHRTNK
-2620 kill CHRTNK
-2630 planmove DEVO 20 83
-2660 kill CHRTNK
-2700 kill CHRTNK
-2740 kill CHRTNK
-2780 kill CHRTNK
-2820 kill CHRTNK
-2860 kill CHRTNK
-2900 kill CHRTNK
-2940 kill CHRTNK
-2980 kill CHRTNK
-3020 kill CHRTNK
-3060 kill CHRTNK
-3100 kill CHRTNK
-3140 kill CHRTNK
-3180 kill CHRTNK
-3220 kill CHRTNK
-3260 kill CHRTNK
-3300 kill CHRTNK
-3340 kill CHRTNK
-3380 kill CHRTNK
-3420 kill CHRTNK
-3460 kill CHRTNK
-3500 kill CHRTNK
-3540 kill CHRTNK
-3560 waittrigger 01000221 1500
-3562 quit
+10 killhouse Europeans_House 3
+10 killhouse UnitedStates_House 3
+10 killhouse Pacific_House 3
+10 killhouse Guild1_House 3
+10 killhouse Guild2_House 3
+10 killhouse Guild3_House 3
+10 place YTNK
+10 produce YTNK
+110 killhouse Europeans_House 3
+110 killhouse UnitedStates_House 3
+110 killhouse Pacific_House 3
+110 killhouse Guild1_House 3
+110 killhouse Guild2_House 3
+110 killhouse Guild3_House 3
+110 place YTNK
+110 produce YTNK
+210 killhouse Europeans_House 3
+210 killhouse UnitedStates_House 3
+210 killhouse Pacific_House 3
+210 killhouse Guild1_House 3
+210 killhouse Guild2_House 3
+210 killhouse Guild3_House 3
+210 place YTNK
+210 produce YTNK
+310 killhouse Europeans_House 3
+310 killhouse UnitedStates_House 3
+310 killhouse Pacific_House 3
+310 killhouse Guild1_House 3
+310 killhouse Guild2_House 3
+310 killhouse Guild3_House 3
+310 place YTNK
+310 produce YTNK
+410 killhouse Europeans_House 3
+410 killhouse UnitedStates_House 3
+410 killhouse Pacific_House 3
+410 killhouse Guild1_House 3
+410 killhouse Guild2_House 3
+410 killhouse Guild3_House 3
+410 place YTNK
+410 produce YTNK
+510 killhouse Europeans_House 3
+510 killhouse UnitedStates_House 3
+510 killhouse Pacific_House 3
+510 killhouse Guild1_House 3
+510 killhouse Guild2_House 3
+510 killhouse Guild3_House 3
+510 place YTNK
+510 produce YTNK
+610 killhouse Europeans_House 3
+610 killhouse UnitedStates_House 3
+610 killhouse Pacific_House 3
+610 killhouse Guild1_House 3
+610 killhouse Guild2_House 3
+610 killhouse Guild3_House 3
+610 place YTNK
+610 produce YTNK
+711 move STNK 60 106
+711 forceshield STNK 400
+711 killhouse Europeans_House 3
+711 killhouse UnitedStates_House 3
+711 killhouse Pacific_House 3
+711 killhouse Guild1_House 3
+711 killhouse Guild2_House 3
+711 killhouse Guild3_House 3
+711 place YTNK
+711 produce YTNK
+1011 move STNK 60 106
+1011 forceshield STNK 400
+1011 killhouse Europeans_House 3
+1011 killhouse UnitedStates_House 3
+1011 killhouse Pacific_House 3
+1011 killhouse Guild1_House 3
+1011 killhouse Guild2_House 3
+1011 killhouse Guild3_House 3
+1011 place YTNK
+1011 produce YTNK
+1311 move STNK 60 106
+1311 forceshield STNK 400
+1311 killhouse Europeans_House 3
+1311 killhouse UnitedStates_House 3
+1311 killhouse Pacific_House 3
+1311 killhouse Guild1_House 3
+1311 killhouse Guild2_House 3
+1311 killhouse Guild3_House 3
+1311 place YTNK
+1311 produce YTNK
+1611 move STNK 60 106
+1611 forceshield STNK 400
+1611 killhouse Europeans_House 3
+1611 killhouse UnitedStates_House 3
+1611 killhouse Pacific_House 3
+1611 killhouse Guild1_House 3
+1611 killhouse Guild2_House 3
+1611 killhouse Guild3_House 3
+1611 place YTNK
+1611 produce YTNK
+1911 move STNK 60 106
+1911 forceshield STNK 400
+1911 killhouse Europeans_House 3
+1911 killhouse UnitedStates_House 3
+1911 killhouse Pacific_House 3
+1911 killhouse Guild1_House 3
+1911 killhouse Guild2_House 3
+1911 killhouse Guild3_House 3
+1911 place YTNK
+1911 produce YTNK
+2211 move STNK 60 106
+2211 forceshield STNK 400
+2211 killhouse Europeans_House 3
+2211 killhouse UnitedStates_House 3
+2211 killhouse Pacific_House 3
+2211 killhouse Guild1_House 3
+2211 killhouse Guild2_House 3
+2211 killhouse Guild3_House 3
+2211 place YTNK
+2211 produce YTNK
+2511 move STNK 60 106
+2511 forceshield STNK 400
+2511 killhouse Europeans_House 3
+2511 killhouse UnitedStates_House 3
+2511 killhouse Pacific_House 3
+2511 killhouse Guild1_House 3
+2511 killhouse Guild2_House 3
+2511 killhouse Guild3_House 3
+2511 place YTNK
+2511 produce YTNK
+2811 move STNK 60 106
+2811 forceshield STNK 400
+2811 killhouse Europeans_House 3
+2811 killhouse UnitedStates_House 3
+2811 killhouse Pacific_House 3
+2811 killhouse Guild1_House 3
+2811 killhouse Guild2_House 3
+2811 killhouse Guild3_House 3
+2811 place YTNK
+2811 produce YTNK
+3111 move STNK 60 106
+3111 forceshield STNK 400
+3111 killhouse Europeans_House 3
+3111 killhouse UnitedStates_House 3
+3111 killhouse Pacific_House 3
+3111 killhouse Guild1_House 3
+3111 killhouse Guild2_House 3
+3111 killhouse Guild3_House 3
+3111 place YTNK
+3111 produce YTNK
+3211 move DEVO 60 106
+3211 forceshield DEVO 400
+3211 killhouse Europeans_House 3
+3211 killhouse UnitedStates_House 3
+3211 killhouse Pacific_House 3
+3211 killhouse Guild1_House 3
+3211 killhouse Guild2_House 3
+3211 killhouse Guild3_House 3
+3211 place YTNK
+3211 produce YTNK
+3511 move DEVO 60 106
+3511 forceshield DEVO 400
+3511 killhouse Europeans_House 3
+3511 killhouse UnitedStates_House 3
+3511 killhouse Pacific_House 3
+3511 killhouse Guild1_House 3
+3511 killhouse Guild2_House 3
+3511 killhouse Guild3_House 3
+3511 place YTNK
+3511 produce YTNK
+3811 move DEVO 60 106
+3811 forceshield DEVO 400
+3811 killhouse Europeans_House 3
+3811 killhouse UnitedStates_House 3
+3811 killhouse Pacific_House 3
+3811 killhouse Guild1_House 3
+3811 killhouse Guild2_House 3
+3811 killhouse Guild3_House 3
+3811 place YTNK
+3811 produce YTNK
+4111 move DEVO 60 106
+4111 forceshield DEVO 400
+4111 killhouse Europeans_House 3
+4111 killhouse UnitedStates_House 3
+4111 killhouse Pacific_House 3
+4111 killhouse Guild1_House 3
+4111 killhouse Guild2_House 3
+4111 killhouse Guild3_House 3
+4111 place YTNK
+4111 produce YTNK
+4411 move DEVO 60 106
+4411 forceshield DEVO 400
+4411 killhouse Europeans_House 3
+4411 killhouse UnitedStates_House 3
+4411 killhouse Pacific_House 3
+4411 killhouse Guild1_House 3
+4411 killhouse Guild2_House 3
+4411 killhouse Guild3_House 3
+4411 place YTNK
+4411 produce YTNK
+4711 move DEVO 60 106
+4711 forceshield DEVO 400
+4711 killhouse Europeans_House 3
+4711 killhouse UnitedStates_House 3
+4711 killhouse Pacific_House 3
+4711 killhouse Guild1_House 3
+4711 killhouse Guild2_House 3
+4711 killhouse Guild3_House 3
+4711 place YTNK
+4711 produce YTNK
+5011 move DEVO 60 106
+5011 forceshield DEVO 400
+5011 killhouse Europeans_House 3
+5011 killhouse UnitedStates_House 3
+5011 killhouse Pacific_House 3
+5011 killhouse Guild1_House 3
+5011 killhouse Guild2_House 3
+5011 killhouse Guild3_House 3
+5011 place YTNK
+5011 produce YTNK
+5311 move DEVO 60 106
+5311 forceshield DEVO 400
+5311 killhouse Europeans_House 3
+5311 killhouse UnitedStates_House 3
+5311 killhouse Pacific_House 3
+5311 killhouse Guild1_House 3
+5311 killhouse Guild2_House 3
+5311 killhouse Guild3_House 3
+5311 place YTNK
+5311 produce YTNK
+5611 move DEVO 60 106
+5611 forceshield DEVO 400
+5611 killhouse Europeans_House 3
+5611 killhouse UnitedStates_House 3
+5611 killhouse Pacific_House 3
+5611 killhouse Guild1_House 3
+5611 killhouse Guild2_House 3
+5611 killhouse Guild3_House 3
+5611 place YTNK
+5611 produce YTNK
+5711 move STNK 20 83
+5711 forceshield STNK 400
+5711 killhouse Europeans_House 3
+5711 killhouse UnitedStates_House 3
+5711 killhouse Pacific_House 3
+5711 killhouse Guild1_House 3
+5711 killhouse Guild2_House 3
+5711 killhouse Guild3_House 3
+5711 place YTNK
+5711 produce YTNK
+6011 move STNK 20 83
+6011 forceshield STNK 400
+6011 killhouse Europeans_House 3
+6011 killhouse UnitedStates_House 3
+6011 killhouse Pacific_House 3
+6011 killhouse Guild1_House 3
+6011 killhouse Guild2_House 3
+6011 killhouse Guild3_House 3
+6011 place YTNK
+6011 produce YTNK
+6311 move STNK 20 83
+6311 forceshield STNK 400
+6311 killhouse Europeans_House 3
+6311 killhouse UnitedStates_House 3
+6311 killhouse Pacific_House 3
+6311 killhouse Guild1_House 3
+6311 killhouse Guild2_House 3
+6311 killhouse Guild3_House 3
+6311 place YTNK
+6311 produce YTNK
+6611 move STNK 20 83
+6611 forceshield STNK 400
+6611 killhouse Europeans_House 3
+6611 killhouse UnitedStates_House 3
+6611 killhouse Pacific_House 3
+6611 killhouse Guild1_House 3
+6611 killhouse Guild2_House 3
+6611 killhouse Guild3_House 3
+6611 place YTNK
+6611 produce YTNK
+6911 move STNK 20 83
+6911 forceshield STNK 400
+6911 killhouse Europeans_House 3
+6911 killhouse UnitedStates_House 3
+6911 killhouse Pacific_House 3
+6911 killhouse Guild1_House 3
+6911 killhouse Guild2_House 3
+6911 killhouse Guild3_House 3
+6911 place YTNK
+6911 produce YTNK
+7211 move STNK 20 83
+7211 forceshield STNK 400
+7211 killhouse Europeans_House 3
+7211 killhouse UnitedStates_House 3
+7211 killhouse Pacific_House 3
+7211 killhouse Guild1_House 3
+7211 killhouse Guild2_House 3
+7211 killhouse Guild3_House 3
+7211 place YTNK
+7211 produce YTNK
+7511 move STNK 20 83
+7511 forceshield STNK 400
+7511 killhouse Europeans_House 3
+7511 killhouse UnitedStates_House 3
+7511 killhouse Pacific_House 3
+7511 killhouse Guild1_House 3
+7511 killhouse Guild2_House 3
+7511 killhouse Guild3_House 3
+7511 place YTNK
+7511 produce YTNK
+7811 move STNK 20 83
+7811 forceshield STNK 400
+7811 killhouse Europeans_House 3
+7811 killhouse UnitedStates_House 3
+7811 killhouse Pacific_House 3
+7811 killhouse Guild1_House 3
+7811 killhouse Guild2_House 3
+7811 killhouse Guild3_House 3
+7811 place YTNK
+7811 produce YTNK
+8111 move STNK 20 83
+8111 forceshield STNK 400
+8111 killhouse Europeans_House 3
+8111 killhouse UnitedStates_House 3
+8111 killhouse Pacific_House 3
+8111 killhouse Guild1_House 3
+8111 killhouse Guild2_House 3
+8111 killhouse Guild3_House 3
+8111 place YTNK
+8111 produce YTNK
+8411 move STNK 20 83
+8411 forceshield STNK 400
+8411 killhouse Europeans_House 3
+8411 killhouse UnitedStates_House 3
+8411 killhouse Pacific_House 3
+8411 killhouse Guild1_House 3
+8411 killhouse Guild2_House 3
+8411 killhouse Guild3_House 3
+8411 place YTNK
+8411 produce YTNK
+8711 move STNK 20 83
+8711 forceshield STNK 400
+8711 killhouse Europeans_House 3
+8711 killhouse UnitedStates_House 3
+8711 killhouse Pacific_House 3
+8711 killhouse Guild1_House 3
+8711 killhouse Guild2_House 3
+8711 killhouse Guild3_House 3
+8711 place YTNK
+8711 produce YTNK
+9011 move STNK 20 83
+9011 forceshield STNK 400
+9011 killhouse Europeans_House 3
+9011 killhouse UnitedStates_House 3
+9011 killhouse Pacific_House 3
+9011 killhouse Guild1_House 3
+9011 killhouse Guild2_House 3
+9011 killhouse Guild3_House 3
+9011 place YTNK
+9011 produce YTNK
+9311 move STNK 20 83
+9311 forceshield STNK 400
+9311 killhouse Europeans_House 3
+9311 killhouse UnitedStates_House 3
+9311 killhouse Pacific_House 3
+9311 killhouse Guild1_House 3
+9311 killhouse Guild2_House 3
+9311 killhouse Guild3_House 3
+9311 place YTNK
+9311 produce YTNK
+9611 move STNK 20 83
+9611 forceshield STNK 400
+9611 killhouse Europeans_House 3
+9611 killhouse UnitedStates_House 3
+9611 killhouse Pacific_House 3
+9611 killhouse Guild1_House 3
+9611 killhouse Guild2_House 3
+9611 killhouse Guild3_House 3
+9611 place YTNK
+9611 produce YTNK
+9911 move STNK 20 83
+9911 forceshield STNK 400
+9911 killhouse Europeans_House 3
+9911 killhouse UnitedStates_House 3
+9911 killhouse Pacific_House 3
+9911 killhouse Guild1_House 3
+9911 killhouse Guild2_House 3
+9911 killhouse Guild3_House 3
+9911 place YTNK
+9911 produce YTNK
+10211 move SCAV 20 83
+10211 forceshield SCAV 400
+10211 killhouse Europeans_House 3
+10211 killhouse UnitedStates_House 3
+10211 killhouse Pacific_House 3
+10211 killhouse Guild1_House 3
+10211 killhouse Guild2_House 3
+10211 killhouse Guild3_House 3
+10211 place YTNK
+10211 produce YTNK
+10511 move SCAV 20 83
+10511 forceshield SCAV 400
+10511 killhouse Europeans_House 3
+10511 killhouse UnitedStates_House 3
+10511 killhouse Pacific_House 3
+10511 killhouse Guild1_House 3
+10511 killhouse Guild2_House 3
+10511 killhouse Guild3_House 3
+10511 place YTNK
+10511 produce YTNK
+10811 move SCAV 20 83
+10811 forceshield SCAV 400
+10811 killhouse Europeans_House 3
+10811 killhouse UnitedStates_House 3
+10811 killhouse Pacific_House 3
+10811 killhouse Guild1_House 3
+10811 killhouse Guild2_House 3
+10811 killhouse Guild3_House 3
+10811 place YTNK
+10811 produce YTNK
+11111 move SCAV 20 83
+11111 forceshield SCAV 400
+11111 killhouse Europeans_House 3
+11111 killhouse UnitedStates_House 3
+11111 killhouse Pacific_House 3
+11111 killhouse Guild1_House 3
+11111 killhouse Guild2_House 3
+11111 killhouse Guild3_House 3
+11111 place YTNK
+11111 produce YTNK
+11411 move SCAV 20 83
+11411 forceshield SCAV 400
+11411 killhouse Europeans_House 3
+11411 killhouse UnitedStates_House 3
+11411 killhouse Pacific_House 3
+11411 killhouse Guild1_House 3
+11411 killhouse Guild2_House 3
+11411 killhouse Guild3_House 3
+11411 place YTNK
+11411 produce YTNK
+11711 move SCAV 20 83
+11711 forceshield SCAV 400
+11711 killhouse Europeans_House 3
+11711 killhouse UnitedStates_House 3
+11711 killhouse Pacific_House 3
+11711 killhouse Guild1_House 3
+11711 killhouse Guild2_House 3
+11711 killhouse Guild3_House 3
+11711 place YTNK
+11711 produce YTNK
+12011 move SCAV 20 83
+12011 forceshield SCAV 400
+12011 killhouse Europeans_House 3
+12011 killhouse UnitedStates_House 3
+12011 killhouse Pacific_House 3
+12011 killhouse Guild1_House 3
+12011 killhouse Guild2_House 3
+12011 killhouse Guild3_House 3
+12011 place YTNK
+12011 produce YTNK
+12311 move SCAV 20 83
+12311 forceshield SCAV 400
+12311 killhouse Europeans_House 3
+12311 killhouse UnitedStates_House 3
+12311 killhouse Pacific_House 3
+12311 killhouse Guild1_House 3
+12311 killhouse Guild2_House 3
+12311 killhouse Guild3_House 3
+12311 place YTNK
+12311 produce YTNK
+12611 move SCAV 20 83
+12611 forceshield SCAV 400
+12611 killhouse Europeans_House 3
+12611 killhouse UnitedStates_House 3
+12611 killhouse Pacific_House 3
+12611 killhouse Guild1_House 3
+12611 killhouse Guild2_House 3
+12611 killhouse Guild3_House 3
+12611 place YTNK
+12611 produce YTNK
+12911 move SCAV 20 83
+12911 forceshield SCAV 400
+12911 killhouse Europeans_House 3
+12911 killhouse UnitedStates_House 3
+12911 killhouse Pacific_House 3
+12911 killhouse Guild1_House 3
+12911 killhouse Guild2_House 3
+12911 killhouse Guild3_House 3
+12911 place YTNK
+12911 produce YTNK
+13211 move SCAV 20 83
+13211 forceshield SCAV 400
+13211 killhouse Europeans_House 3
+13211 killhouse UnitedStates_House 3
+13211 killhouse Pacific_House 3
+13211 killhouse Guild1_House 3
+13211 killhouse Guild2_House 3
+13211 killhouse Guild3_House 3
+13211 place YTNK
+13211 produce YTNK
+13511 move SCAV 20 83
+13511 forceshield SCAV 400
+13511 killhouse Europeans_House 3
+13511 killhouse UnitedStates_House 3
+13511 killhouse Pacific_House 3
+13511 killhouse Guild1_House 3
+13511 killhouse Guild2_House 3
+13511 killhouse Guild3_House 3
+13511 place YTNK
+13511 produce YTNK
+13811 move SCAV 20 83
+13811 forceshield SCAV 400
+13811 killhouse Europeans_House 3
+13811 killhouse UnitedStates_House 3
+13811 killhouse Pacific_House 3
+13811 killhouse Guild1_House 3
+13811 killhouse Guild2_House 3
+13811 killhouse Guild3_House 3
+13811 place YTNK
+13811 produce YTNK
+14111 move SCAV 20 83
+14111 forceshield SCAV 400
+14111 killhouse Europeans_House 3
+14111 killhouse UnitedStates_House 3
+14111 killhouse Pacific_House 3
+14111 killhouse Guild1_House 3
+14111 killhouse Guild2_House 3
+14111 killhouse Guild3_House 3
+14111 place YTNK
+14111 produce YTNK
+14411 move SCAV 20 83
+14411 forceshield SCAV 400
+14411 killhouse Europeans_House 3
+14411 killhouse UnitedStates_House 3
+14411 killhouse Pacific_House 3
+14411 killhouse Guild1_House 3
+14411 killhouse Guild2_House 3
+14411 killhouse Guild3_House 3
+14411 place YTNK
+14411 produce YTNK
+14711 move DEVO 20 83
+14711 forceshield DEVO 400
+14711 killhouse Europeans_House 3
+14711 killhouse UnitedStates_House 3
+14711 killhouse Pacific_House 3
+14711 killhouse Guild1_House 3
+14711 killhouse Guild2_House 3
+14711 killhouse Guild3_House 3
+14711 place YTNK
+14711 produce YTNK
+15011 move DEVO 20 83
+15011 forceshield DEVO 400
+15011 killhouse Europeans_House 3
+15011 killhouse UnitedStates_House 3
+15011 killhouse Pacific_House 3
+15011 killhouse Guild1_House 3
+15011 killhouse Guild2_House 3
+15011 killhouse Guild3_House 3
+15011 place YTNK
+15011 produce YTNK
+15311 move DEVO 20 83
+15311 forceshield DEVO 400
+15311 killhouse Europeans_House 3
+15311 killhouse UnitedStates_House 3
+15311 killhouse Pacific_House 3
+15311 killhouse Guild1_House 3
+15311 killhouse Guild2_House 3
+15311 killhouse Guild3_House 3
+15311 place YTNK
+15311 produce YTNK
+15611 move DEVO 20 83
+15611 forceshield DEVO 400
+15611 killhouse Europeans_House 3
+15611 killhouse UnitedStates_House 3
+15611 killhouse Pacific_House 3
+15611 killhouse Guild1_House 3
+15611 killhouse Guild2_House 3
+15611 killhouse Guild3_House 3
+15611 place YTNK
+15611 produce YTNK
+15911 move DEVO 20 83
+15911 forceshield DEVO 400
+15911 killhouse Europeans_House 3
+15911 killhouse UnitedStates_House 3
+15911 killhouse Pacific_House 3
+15911 killhouse Guild1_House 3
+15911 killhouse Guild2_House 3
+15911 killhouse Guild3_House 3
+15911 place YTNK
+15911 produce YTNK
+16211 move DEVO 20 83
+16211 forceshield DEVO 400
+16211 killhouse Europeans_House 3
+16211 killhouse UnitedStates_House 3
+16211 killhouse Pacific_House 3
+16211 killhouse Guild1_House 3
+16211 killhouse Guild2_House 3
+16211 killhouse Guild3_House 3
+16211 place YTNK
+16211 produce YTNK
+16511 move DEVO 20 83
+16511 forceshield DEVO 400
+16511 killhouse Europeans_House 3
+16511 killhouse UnitedStates_House 3
+16511 killhouse Pacific_House 3
+16511 killhouse Guild1_House 3
+16511 killhouse Guild2_House 3
+16511 killhouse Guild3_House 3
+16511 place YTNK
+16511 produce YTNK
+16811 move DEVO 20 83
+16811 forceshield DEVO 400
+16811 killhouse Europeans_House 3
+16811 killhouse UnitedStates_House 3
+16811 killhouse Pacific_House 3
+16811 killhouse Guild1_House 3
+16811 killhouse Guild2_House 3
+16811 killhouse Guild3_House 3
+16811 place YTNK
+16811 produce YTNK
+17111 move DEVO 20 83
+17111 forceshield DEVO 400
+17111 killhouse Europeans_House 3
+17111 killhouse UnitedStates_House 3
+17111 killhouse Pacific_House 3
+17111 killhouse Guild1_House 3
+17111 killhouse Guild2_House 3
+17111 killhouse Guild3_House 3
+17111 place YTNK
+17111 produce YTNK
+17411 move DEVO 20 83
+17411 forceshield DEVO 400
+17411 killhouse Europeans_House 3
+17411 killhouse UnitedStates_House 3
+17411 killhouse Pacific_House 3
+17411 killhouse Guild1_House 3
+17411 killhouse Guild2_House 3
+17411 killhouse Guild3_House 3
+17411 place YTNK
+17411 produce YTNK
+17711 move DEVO 20 83
+17711 forceshield DEVO 400
+17711 killhouse Europeans_House 3
+17711 killhouse UnitedStates_House 3
+17711 killhouse Pacific_House 3
+17711 killhouse Guild1_House 3
+17711 killhouse Guild2_House 3
+17711 killhouse Guild3_House 3
+17711 place YTNK
+17711 produce YTNK
+18011 move DEVO 20 83
+18011 forceshield DEVO 400
+18011 killhouse Europeans_House 3
+18011 killhouse UnitedStates_House 3
+18011 killhouse Pacific_House 3
+18011 killhouse Guild1_House 3
+18011 killhouse Guild2_House 3
+18011 killhouse Guild3_House 3
+18011 place YTNK
+18011 produce YTNK
+18311 move DEVO 20 83
+18311 forceshield DEVO 400
+18311 killhouse Europeans_House 3
+18311 killhouse UnitedStates_House 3
+18311 killhouse Pacific_House 3
+18311 killhouse Guild1_House 3
+18311 killhouse Guild2_House 3
+18311 killhouse Guild3_House 3
+18311 place YTNK
+18311 produce YTNK
+18611 move DEVO 20 83
+18611 forceshield DEVO 400
+18611 killhouse Europeans_House 3
+18611 killhouse UnitedStates_House 3
+18611 killhouse Pacific_House 3
+18611 killhouse Guild1_House 3
+18611 killhouse Guild2_House 3
+18611 killhouse Guild3_House 3
+18611 place YTNK
+18611 produce YTNK
+18911 move DEVO 20 83
+18911 forceshield DEVO 400
+18911 killhouse Europeans_House 3
+18911 killhouse UnitedStates_House 3
+18911 killhouse Pacific_House 3
+18911 killhouse Guild1_House 3
+18911 killhouse Guild2_House 3
+18911 killhouse Guild3_House 3
+18911 place YTNK
+18911 produce YTNK
+19211 move BASIL 20 83
+19211 forceshield BASIL 400
+19211 killhouse Europeans_House 3
+19211 killhouse UnitedStates_House 3
+19211 killhouse Pacific_House 3
+19211 killhouse Guild1_House 3
+19211 killhouse Guild2_House 3
+19211 killhouse Guild3_House 3
+19211 place YTNK
+19211 produce YTNK
+19511 move BASIL 20 83
+19511 forceshield BASIL 400
+19511 killhouse Europeans_House 3
+19511 killhouse UnitedStates_House 3
+19511 killhouse Pacific_House 3
+19511 killhouse Guild1_House 3
+19511 killhouse Guild2_House 3
+19511 killhouse Guild3_House 3
+19511 place YTNK
+19511 produce YTNK
+19811 move BASIL 20 83
+19811 forceshield BASIL 400
+19811 killhouse Europeans_House 3
+19811 killhouse UnitedStates_House 3
+19811 killhouse Pacific_House 3
+19811 killhouse Guild1_House 3
+19811 killhouse Guild2_House 3
+19811 killhouse Guild3_House 3
+19811 place YTNK
+19811 produce YTNK
+20111 move BASIL 20 83
+20111 forceshield BASIL 400
+20111 killhouse Europeans_House 3
+20111 killhouse UnitedStates_House 3
+20111 killhouse Pacific_House 3
+20111 killhouse Guild1_House 3
+20111 killhouse Guild2_House 3
+20111 killhouse Guild3_House 3
+20111 place YTNK
+20111 produce YTNK
+20411 move BASIL 20 83
+20411 forceshield BASIL 400
+20411 killhouse Europeans_House 3
+20411 killhouse UnitedStates_House 3
+20411 killhouse Pacific_House 3
+20411 killhouse Guild1_House 3
+20411 killhouse Guild2_House 3
+20411 killhouse Guild3_House 3
+20411 place YTNK
+20411 produce YTNK
+20711 move BASIL 20 83
+20711 forceshield BASIL 400
+20711 killhouse Europeans_House 3
+20711 killhouse UnitedStates_House 3
+20711 killhouse Pacific_House 3
+20711 killhouse Guild1_House 3
+20711 killhouse Guild2_House 3
+20711 killhouse Guild3_House 3
+20711 place YTNK
+20711 produce YTNK
+21011 move BASIL 20 83
+21011 forceshield BASIL 400
+21011 killhouse Europeans_House 3
+21011 killhouse UnitedStates_House 3
+21011 killhouse Pacific_House 3
+21011 killhouse Guild1_House 3
+21011 killhouse Guild2_House 3
+21011 killhouse Guild3_House 3
+21011 place YTNK
+21011 produce YTNK
+21311 move BASIL 20 83
+21311 forceshield BASIL 400
+21311 killhouse Europeans_House 3
+21311 killhouse UnitedStates_House 3
+21311 killhouse Pacific_House 3
+21311 killhouse Guild1_House 3
+21311 killhouse Guild2_House 3
+21311 killhouse Guild3_House 3
+21311 place YTNK
+21311 produce YTNK
+21611 move BASIL 20 83
+21611 forceshield BASIL 400
+21611 killhouse Europeans_House 3
+21611 killhouse UnitedStates_House 3
+21611 killhouse Pacific_House 3
+21611 killhouse Guild1_House 3
+21611 killhouse Guild2_House 3
+21611 killhouse Guild3_House 3
+21611 place YTNK
+21611 produce YTNK
+21911 move BASIL 20 83
+21911 forceshield BASIL 400
+21911 killhouse Europeans_House 3
+21911 killhouse UnitedStates_House 3
+21911 killhouse Pacific_House 3
+21911 killhouse Guild1_House 3
+21911 killhouse Guild2_House 3
+21911 killhouse Guild3_House 3
+21911 place YTNK
+21911 produce YTNK
+22211 move BASIL 20 83
+22211 forceshield BASIL 400
+22211 killhouse Europeans_House 3
+22211 killhouse UnitedStates_House 3
+22211 killhouse Pacific_House 3
+22211 killhouse Guild1_House 3
+22211 killhouse Guild2_House 3
+22211 killhouse Guild3_House 3
+22211 place YTNK
+22211 produce YTNK
+22511 move BASIL 20 83
+22511 forceshield BASIL 400
+22511 killhouse Europeans_House 3
+22511 killhouse UnitedStates_House 3
+22511 killhouse Pacific_House 3
+22511 killhouse Guild1_House 3
+22511 killhouse Guild2_House 3
+22511 killhouse Guild3_House 3
+22511 place YTNK
+22511 produce YTNK
+22811 move BASIL 20 83
+22811 forceshield BASIL 400
+22811 killhouse Europeans_House 3
+22811 killhouse UnitedStates_House 3
+22811 killhouse Pacific_House 3
+22811 killhouse Guild1_House 3
+22811 killhouse Guild2_House 3
+22811 killhouse Guild3_House 3
+22811 place YTNK
+22811 produce YTNK
+23111 move BASIL 20 83
+23111 forceshield BASIL 400
+23111 killhouse Europeans_House 3
+23111 killhouse UnitedStates_House 3
+23111 killhouse Pacific_House 3
+23111 killhouse Guild1_House 3
+23111 killhouse Guild2_House 3
+23111 killhouse Guild3_House 3
+23111 place YTNK
+23111 produce YTNK
+23411 move BASIL 20 83
+23411 forceshield BASIL 400
+23411 killhouse Europeans_House 3
+23411 killhouse UnitedStates_House 3
+23411 killhouse Pacific_House 3
+23411 killhouse Guild1_House 3
+23411 killhouse Guild2_House 3
+23411 killhouse Guild3_House 3
+23411 place YTNK
+23411 produce YTNK
+23711 move UTOPIA 20 83
+23711 forceshield UTOPIA 400
+23711 killhouse Europeans_House 3
+23711 killhouse UnitedStates_House 3
+23711 killhouse Pacific_House 3
+23711 killhouse Guild1_House 3
+23711 killhouse Guild2_House 3
+23711 killhouse Guild3_House 3
+23711 place YTNK
+23711 produce YTNK
+24011 move UTOPIA 20 83
+24011 forceshield UTOPIA 400
+24011 killhouse Europeans_House 3
+24011 killhouse UnitedStates_House 3
+24011 killhouse Pacific_House 3
+24011 killhouse Guild1_House 3
+24011 killhouse Guild2_House 3
+24011 killhouse Guild3_House 3
+24011 place YTNK
+24011 produce YTNK
+24311 move UTOPIA 20 83
+24311 forceshield UTOPIA 400
+24311 killhouse Europeans_House 3
+24311 killhouse UnitedStates_House 3
+24311 killhouse Pacific_House 3
+24311 killhouse Guild1_House 3
+24311 killhouse Guild2_House 3
+24311 killhouse Guild3_House 3
+24311 place YTNK
+24311 produce YTNK
+24611 move UTOPIA 20 83
+24611 forceshield UTOPIA 400
+24611 killhouse Europeans_House 3
+24611 killhouse UnitedStates_House 3
+24611 killhouse Pacific_House 3
+24611 killhouse Guild1_House 3
+24611 killhouse Guild2_House 3
+24611 killhouse Guild3_House 3
+24611 place YTNK
+24611 produce YTNK
+24911 move UTOPIA 20 83
+24911 forceshield UTOPIA 400
+24911 killhouse Europeans_House 3
+24911 killhouse UnitedStates_House 3
+24911 killhouse Pacific_House 3
+24911 killhouse Guild1_House 3
+24911 killhouse Guild2_House 3
+24911 killhouse Guild3_House 3
+24911 place YTNK
+24911 produce YTNK
+25211 move UTOPIA 20 83
+25211 forceshield UTOPIA 400
+25211 killhouse Europeans_House 3
+25211 killhouse UnitedStates_House 3
+25211 killhouse Pacific_House 3
+25211 killhouse Guild1_House 3
+25211 killhouse Guild2_House 3
+25211 killhouse Guild3_House 3
+25211 place YTNK
+25211 produce YTNK
+25511 move UTOPIA 20 83
+25511 forceshield UTOPIA 400
+25511 killhouse Europeans_House 3
+25511 killhouse UnitedStates_House 3
+25511 killhouse Pacific_House 3
+25511 killhouse Guild1_House 3
+25511 killhouse Guild2_House 3
+25511 killhouse Guild3_House 3
+25511 place YTNK
+25511 produce YTNK
+25811 move UTOPIA 20 83
+25811 forceshield UTOPIA 400
+25811 killhouse Europeans_House 3
+25811 killhouse UnitedStates_House 3
+25811 killhouse Pacific_House 3
+25811 killhouse Guild1_House 3
+25811 killhouse Guild2_House 3
+25811 killhouse Guild3_House 3
+25811 place YTNK
+25811 produce YTNK
+26111 move UTOPIA 20 83
+26111 forceshield UTOPIA 400
+26111 killhouse Europeans_House 3
+26111 killhouse UnitedStates_House 3
+26111 killhouse Pacific_House 3
+26111 killhouse Guild1_House 3
+26111 killhouse Guild2_House 3
+26111 killhouse Guild3_House 3
+26111 place YTNK
+26111 produce YTNK
+26411 move UTOPIA 20 83
+26411 forceshield UTOPIA 400
+26411 killhouse Europeans_House 3
+26411 killhouse UnitedStates_House 3
+26411 killhouse Pacific_House 3
+26411 killhouse Guild1_House 3
+26411 killhouse Guild2_House 3
+26411 killhouse Guild3_House 3
+26411 place YTNK
+26411 produce YTNK
+26711 move UTOPIA 20 83
+26711 forceshield UTOPIA 400
+26711 killhouse Europeans_House 3
+26711 killhouse UnitedStates_House 3
+26711 killhouse Pacific_House 3
+26711 killhouse Guild1_House 3
+26711 killhouse Guild2_House 3
+26711 killhouse Guild3_House 3
+26711 place YTNK
+26711 produce YTNK
+27011 move UTOPIA 20 83
+27011 forceshield UTOPIA 400
+27011 killhouse Europeans_House 3
+27011 killhouse UnitedStates_House 3
+27011 killhouse Pacific_House 3
+27011 killhouse Guild1_House 3
+27011 killhouse Guild2_House 3
+27011 killhouse Guild3_House 3
+27011 place YTNK
+27011 produce YTNK
+27311 move UTOPIA 20 83
+27311 forceshield UTOPIA 400
+27311 killhouse Europeans_House 3
+27311 killhouse UnitedStates_House 3
+27311 killhouse Pacific_House 3
+27311 killhouse Guild1_House 3
+27311 killhouse Guild2_House 3
+27311 killhouse Guild3_House 3
+27311 place YTNK
+27311 produce YTNK
+27611 move UTOPIA 20 83
+27611 forceshield UTOPIA 400
+27611 killhouse Europeans_House 3
+27611 killhouse UnitedStates_House 3
+27611 killhouse Pacific_House 3
+27611 killhouse Guild1_House 3
+27611 killhouse Guild2_House 3
+27611 killhouse Guild3_House 3
+27611 place YTNK
+27611 produce YTNK
+27911 move UTOPIA 20 83
+27911 forceshield UTOPIA 400
+27911 killhouse Europeans_House 3
+27911 killhouse UnitedStates_House 3
+27911 killhouse Pacific_House 3
+27911 killhouse Guild1_House 3
+27911 killhouse Guild2_House 3
+27911 killhouse Guild3_House 3
+27911 place YTNK
+27911 produce YTNK
+28212 waittrigger 01000221 3000
+28513 quit

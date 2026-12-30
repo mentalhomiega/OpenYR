@@ -1,6 +1,748 @@
-; Mental Omega Allied mission ABMIND (Allied 06 Brainmind): forced events a player would cause, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-bmind-win.txt -Mods MentalOmega -Map ABMIND.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 06: Beautiful Mind [ABMIND] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-bmind-win.txt -Mods MentalOmega -Map ABMIND.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force destroys the Psychic Beacon, then the Iron Curtain and the Psychic Amplifier.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: UnitedStates House win" near frame 9700 by trigger 01000102.
 1 triggerlog 1
-600 kill NAPSYA
-1500 kill NAPSYA
-9000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+10 killhouse USSR_House 3
+10 killhouse Latin_House 3
+10 killhouse PsiCorps_House 3
+10 killhouse Headquaters_House 3
+10 place ETNK
+10 produce ETNK
+10 place ABRM
+10 produce ABRM
+110 killhouse USSR_House 3
+110 killhouse Latin_House 3
+110 killhouse PsiCorps_House 3
+110 killhouse Headquaters_House 3
+110 place ETNK
+110 produce ETNK
+110 place ABRM
+110 produce ABRM
+210 killhouse USSR_House 3
+210 killhouse Latin_House 3
+210 killhouse PsiCorps_House 3
+210 killhouse Headquaters_House 3
+210 place ETNK
+210 produce ETNK
+210 place ABRM
+210 produce ABRM
+310 killhouse USSR_House 3
+310 killhouse Latin_House 3
+310 killhouse PsiCorps_House 3
+310 killhouse Headquaters_House 3
+310 place ETNK
+310 produce ETNK
+310 place ABRM
+310 produce ABRM
+410 killhouse USSR_House 3
+410 killhouse Latin_House 3
+410 killhouse PsiCorps_House 3
+410 killhouse Headquaters_House 3
+410 place ETNK
+410 produce ETNK
+410 place ABRM
+410 produce ABRM
+510 killhouse USSR_House 3
+510 killhouse Latin_House 3
+510 killhouse PsiCorps_House 3
+510 killhouse Headquaters_House 3
+510 place ETNK
+510 produce ETNK
+510 place ABRM
+510 produce ABRM
+610 killhouse USSR_House 3
+610 killhouse Latin_House 3
+610 killhouse PsiCorps_House 3
+610 killhouse Headquaters_House 3
+610 place ETNK
+610 produce ETNK
+610 place ABRM
+610 produce ABRM
+710 killhouse USSR_House 3
+710 killhouse Latin_House 3
+710 killhouse PsiCorps_House 3
+710 killhouse Headquaters_House 3
+710 place ETNK
+710 produce ETNK
+710 place ABRM
+710 produce ABRM
+710 strikeobj NAPSYB 100 168 1 all
+740 waitgone NAPSYB 100 168 1 600
+741 killhouse USSR_House 3
+741 killhouse Latin_House 3
+741 killhouse PsiCorps_House 3
+741 killhouse Headquaters_House 3
+741 place ETNK
+741 produce ETNK
+741 place ABRM
+741 produce ABRM
+741 strikeobj NAPSYB 100 168 1 all
+771 waitgone NAPSYB 100 168 1 600
+772 killhouse USSR_House 3
+772 killhouse Latin_House 3
+772 killhouse PsiCorps_House 3
+772 killhouse Headquaters_House 3
+772 place ETNK
+772 produce ETNK
+772 place ABRM
+772 produce ABRM
+772 strikeobj NAPSYB 100 168 1 all
+802 waitgone NAPSYB 100 168 1 600
+803 killhouse USSR_House 3
+803 killhouse Latin_House 3
+803 killhouse PsiCorps_House 3
+803 killhouse Headquaters_House 3
+803 place ETNK
+803 produce ETNK
+803 place ABRM
+803 produce ABRM
+803 strikeobj NAPSYB 100 168 1 all
+833 waitgone NAPSYB 100 168 1 600
+834 killhouse USSR_House 3
+834 killhouse Latin_House 3
+834 killhouse PsiCorps_House 3
+834 killhouse Headquaters_House 3
+834 place ETNK
+834 produce ETNK
+834 place ABRM
+834 produce ABRM
+834 strikeobj NAPSYB 100 168 1 all
+864 waitgone NAPSYB 100 168 1 600
+865 killhouse USSR_House 3
+865 killhouse Latin_House 3
+865 killhouse PsiCorps_House 3
+865 killhouse Headquaters_House 3
+865 place ETNK
+865 produce ETNK
+865 place ABRM
+865 produce ABRM
+865 strikeobj NAPSYB 100 168 1 all
+895 waitgone NAPSYB 100 168 1 600
+896 killhouse USSR_House 3
+896 killhouse Latin_House 3
+896 killhouse PsiCorps_House 3
+896 killhouse Headquaters_House 3
+896 place ETNK
+896 produce ETNK
+896 place ABRM
+896 produce ABRM
+896 strikeobj NAPSYB 100 168 1 all
+926 waitgone NAPSYB 100 168 1 600
+927 killhouse USSR_House 3
+927 killhouse Latin_House 3
+927 killhouse PsiCorps_House 3
+927 killhouse Headquaters_House 3
+927 place ETNK
+927 produce ETNK
+927 place ABRM
+927 produce ABRM
+927 strikeobj NAPSYB 100 168 1 all
+957 waitgone NAPSYB 100 168 1 600
+958 killhouse USSR_House 3
+958 killhouse Latin_House 3
+958 killhouse PsiCorps_House 3
+958 killhouse Headquaters_House 3
+958 place ETNK
+958 produce ETNK
+958 place ABRM
+958 produce ABRM
+958 strikeobj NAPSYB 100 168 1 all
+988 waitgone NAPSYB 100 168 1 600
+989 killhouse USSR_House 3
+989 killhouse Latin_House 3
+989 killhouse PsiCorps_House 3
+989 killhouse Headquaters_House 3
+989 place ETNK
+989 produce ETNK
+989 place ABRM
+989 produce ABRM
+989 strikeobj NAPSYB 100 168 1 all
+1019 waitgone NAPSYB 100 168 1 600
+1021 waittrigger 01000090 2500
+1023 killhouse USSR_House 3
+1023 killhouse Latin_House 3
+1023 killhouse PsiCorps_House 3
+1023 killhouse Headquaters_House 3
+1023 place ETNK
+1023 produce ETNK
+1023 place ABRM
+1023 produce ABRM
+1083 killhouse USSR_House 3
+1083 killhouse Latin_House 3
+1083 killhouse PsiCorps_House 3
+1083 killhouse Headquaters_House 3
+1083 place ETNK
+1083 produce ETNK
+1083 place ABRM
+1083 produce ABRM
+1143 killhouse USSR_House 3
+1143 killhouse Latin_House 3
+1143 killhouse PsiCorps_House 3
+1143 killhouse Headquaters_House 3
+1143 place ETNK
+1143 produce ETNK
+1143 place ABRM
+1143 produce ABRM
+1203 killhouse USSR_House 3
+1203 killhouse Latin_House 3
+1203 killhouse PsiCorps_House 3
+1203 killhouse Headquaters_House 3
+1203 place ETNK
+1203 produce ETNK
+1203 place ABRM
+1203 produce ABRM
+1263 killhouse USSR_House 3
+1263 killhouse Latin_House 3
+1263 killhouse PsiCorps_House 3
+1263 killhouse Headquaters_House 3
+1263 place ETNK
+1263 produce ETNK
+1263 place ABRM
+1263 produce ABRM
+1323 killhouse USSR_House 3
+1323 killhouse Latin_House 3
+1323 killhouse PsiCorps_House 3
+1323 killhouse Headquaters_House 3
+1323 place ETNK
+1323 produce ETNK
+1323 place ABRM
+1323 produce ABRM
+1383 killhouse USSR_House 3
+1383 killhouse Latin_House 3
+1383 killhouse PsiCorps_House 3
+1383 killhouse Headquaters_House 3
+1383 place ETNK
+1383 produce ETNK
+1383 place ABRM
+1383 produce ABRM
+1443 killhouse USSR_House 3
+1443 killhouse Latin_House 3
+1443 killhouse PsiCorps_House 3
+1443 killhouse Headquaters_House 3
+1443 place ETNK
+1443 produce ETNK
+1443 place ABRM
+1443 produce ABRM
+1503 killhouse USSR_House 3
+1503 killhouse Latin_House 3
+1503 killhouse PsiCorps_House 3
+1503 killhouse Headquaters_House 3
+1503 place ETNK
+1503 produce ETNK
+1503 place ABRM
+1503 produce ABRM
+1563 killhouse USSR_House 3
+1563 killhouse Latin_House 3
+1563 killhouse PsiCorps_House 3
+1563 killhouse Headquaters_House 3
+1563 place ETNK
+1563 produce ETNK
+1563 place ABRM
+1563 produce ABRM
+1623 killhouse USSR_House 3
+1623 killhouse Latin_House 3
+1623 killhouse PsiCorps_House 3
+1623 killhouse Headquaters_House 3
+1623 place ETNK
+1623 produce ETNK
+1623 place ABRM
+1623 produce ABRM
+1683 killhouse USSR_House 3
+1683 killhouse Latin_House 3
+1683 killhouse PsiCorps_House 3
+1683 killhouse Headquaters_House 3
+1683 place ETNK
+1683 produce ETNK
+1683 place ABRM
+1683 produce ABRM
+1743 killhouse USSR_House 3
+1743 killhouse Latin_House 3
+1743 killhouse PsiCorps_House 3
+1743 killhouse Headquaters_House 3
+1743 place ETNK
+1743 produce ETNK
+1743 place ABRM
+1743 produce ABRM
+1803 killhouse USSR_House 3
+1803 killhouse Latin_House 3
+1803 killhouse PsiCorps_House 3
+1803 killhouse Headquaters_House 3
+1803 place ETNK
+1803 produce ETNK
+1803 place ABRM
+1803 produce ABRM
+1863 killhouse USSR_House 3
+1863 killhouse Latin_House 3
+1863 killhouse PsiCorps_House 3
+1863 killhouse Headquaters_House 3
+1863 place ETNK
+1863 produce ETNK
+1863 place ABRM
+1863 produce ABRM
+1923 killhouse USSR_House 3
+1923 killhouse Latin_House 3
+1923 killhouse PsiCorps_House 3
+1923 killhouse Headquaters_House 3
+1923 place ETNK
+1923 produce ETNK
+1923 place ABRM
+1923 produce ABRM
+1983 killhouse USSR_House 3
+1983 killhouse Latin_House 3
+1983 killhouse PsiCorps_House 3
+1983 killhouse Headquaters_House 3
+1983 place ETNK
+1983 produce ETNK
+1983 place ABRM
+1983 produce ABRM
+2043 killhouse USSR_House 3
+2043 killhouse Latin_House 3
+2043 killhouse PsiCorps_House 3
+2043 killhouse Headquaters_House 3
+2043 place ETNK
+2043 produce ETNK
+2043 place ABRM
+2043 produce ABRM
+2103 killhouse USSR_House 3
+2103 killhouse Latin_House 3
+2103 killhouse PsiCorps_House 3
+2103 killhouse Headquaters_House 3
+2103 place ETNK
+2103 produce ETNK
+2103 place ABRM
+2103 produce ABRM
+2163 killhouse USSR_House 3
+2163 killhouse Latin_House 3
+2163 killhouse PsiCorps_House 3
+2163 killhouse Headquaters_House 3
+2163 place ETNK
+2163 produce ETNK
+2163 place ABRM
+2163 produce ABRM
+2223 killhouse USSR_House 3
+2223 killhouse Latin_House 3
+2223 killhouse PsiCorps_House 3
+2223 killhouse Headquaters_House 3
+2223 place ETNK
+2223 produce ETNK
+2223 place ABRM
+2223 produce ABRM
+2283 killhouse USSR_House 3
+2283 killhouse Latin_House 3
+2283 killhouse PsiCorps_House 3
+2283 killhouse Headquaters_House 3
+2283 place ETNK
+2283 produce ETNK
+2283 place ABRM
+2283 produce ABRM
+2343 killhouse USSR_House 3
+2343 killhouse Latin_House 3
+2343 killhouse PsiCorps_House 3
+2343 killhouse Headquaters_House 3
+2343 place ETNK
+2343 produce ETNK
+2343 place ABRM
+2343 produce ABRM
+2403 killhouse USSR_House 3
+2403 killhouse Latin_House 3
+2403 killhouse PsiCorps_House 3
+2403 killhouse Headquaters_House 3
+2403 place ETNK
+2403 produce ETNK
+2403 place ABRM
+2403 produce ABRM
+2463 killhouse USSR_House 3
+2463 killhouse Latin_House 3
+2463 killhouse PsiCorps_House 3
+2463 killhouse Headquaters_House 3
+2463 place ETNK
+2463 produce ETNK
+2463 place ABRM
+2463 produce ABRM
+2523 killhouse USSR_House 3
+2523 killhouse Latin_House 3
+2523 killhouse PsiCorps_House 3
+2523 killhouse Headquaters_House 3
+2523 place ETNK
+2523 produce ETNK
+2523 place ABRM
+2523 produce ABRM
+2583 killhouse USSR_House 3
+2583 killhouse Latin_House 3
+2583 killhouse PsiCorps_House 3
+2583 killhouse Headquaters_House 3
+2583 place ETNK
+2583 produce ETNK
+2583 place ABRM
+2583 produce ABRM
+2643 killhouse USSR_House 3
+2643 killhouse Latin_House 3
+2643 killhouse PsiCorps_House 3
+2643 killhouse Headquaters_House 3
+2643 place ETNK
+2643 produce ETNK
+2643 place ABRM
+2643 produce ABRM
+2703 killhouse USSR_House 3
+2703 killhouse Latin_House 3
+2703 killhouse PsiCorps_House 3
+2703 killhouse Headquaters_House 3
+2703 place ETNK
+2703 produce ETNK
+2703 place ABRM
+2703 produce ABRM
+2763 killhouse USSR_House 3
+2763 killhouse Latin_House 3
+2763 killhouse PsiCorps_House 3
+2763 killhouse Headquaters_House 3
+2763 place ETNK
+2763 produce ETNK
+2763 place ABRM
+2763 produce ABRM
+2823 killhouse USSR_House 3
+2823 killhouse Latin_House 3
+2823 killhouse PsiCorps_House 3
+2823 killhouse Headquaters_House 3
+2823 place ETNK
+2823 produce ETNK
+2823 place ABRM
+2823 produce ABRM
+2883 killhouse USSR_House 3
+2883 killhouse Latin_House 3
+2883 killhouse PsiCorps_House 3
+2883 killhouse Headquaters_House 3
+2883 place ETNK
+2883 produce ETNK
+2883 place ABRM
+2883 produce ABRM
+2943 killhouse USSR_House 3
+2943 killhouse Latin_House 3
+2943 killhouse PsiCorps_House 3
+2943 killhouse Headquaters_House 3
+2943 place ETNK
+2943 produce ETNK
+2943 place ABRM
+2943 produce ABRM
+3003 killhouse USSR_House 3
+3003 killhouse Latin_House 3
+3003 killhouse PsiCorps_House 3
+3003 killhouse Headquaters_House 3
+3003 place ETNK
+3003 produce ETNK
+3003 place ABRM
+3003 produce ABRM
+3063 killhouse USSR_House 3
+3063 killhouse Latin_House 3
+3063 killhouse PsiCorps_House 3
+3063 killhouse Headquaters_House 3
+3063 place ETNK
+3063 produce ETNK
+3063 place ABRM
+3063 produce ABRM
+3123 killhouse USSR_House 3
+3123 killhouse Latin_House 3
+3123 killhouse PsiCorps_House 3
+3123 killhouse Headquaters_House 3
+3123 place ETNK
+3123 produce ETNK
+3123 place ABRM
+3123 produce ABRM
+3183 killhouse USSR_House 3
+3183 killhouse Latin_House 3
+3183 killhouse PsiCorps_House 3
+3183 killhouse Headquaters_House 3
+3183 place ETNK
+3183 produce ETNK
+3183 place ABRM
+3183 produce ABRM
+3243 killhouse USSR_House 3
+3243 killhouse Latin_House 3
+3243 killhouse PsiCorps_House 3
+3243 killhouse Headquaters_House 3
+3243 place ETNK
+3243 produce ETNK
+3243 place ABRM
+3243 produce ABRM
+3303 killhouse USSR_House 3
+3303 killhouse Latin_House 3
+3303 killhouse PsiCorps_House 3
+3303 killhouse Headquaters_House 3
+3303 place ETNK
+3303 produce ETNK
+3303 place ABRM
+3303 produce ABRM
+3363 killhouse USSR_House 3
+3363 killhouse Latin_House 3
+3363 killhouse PsiCorps_House 3
+3363 killhouse Headquaters_House 3
+3363 place ETNK
+3363 produce ETNK
+3363 place ABRM
+3363 produce ABRM
+3423 killhouse USSR_House 3
+3423 killhouse Latin_House 3
+3423 killhouse PsiCorps_House 3
+3423 killhouse Headquaters_House 3
+3423 place ETNK
+3423 produce ETNK
+3423 place ABRM
+3423 produce ABRM
+3483 killhouse USSR_House 3
+3483 killhouse Latin_House 3
+3483 killhouse PsiCorps_House 3
+3483 killhouse Headquaters_House 3
+3483 place ETNK
+3483 produce ETNK
+3483 place ABRM
+3483 produce ABRM
+3543 killhouse USSR_House 3
+3543 killhouse Latin_House 3
+3543 killhouse PsiCorps_House 3
+3543 killhouse Headquaters_House 3
+3543 place ETNK
+3543 produce ETNK
+3543 place ABRM
+3543 produce ABRM
+3603 killhouse USSR_House 3
+3603 killhouse Latin_House 3
+3603 killhouse PsiCorps_House 3
+3603 killhouse Headquaters_House 3
+3603 place ETNK
+3603 produce ETNK
+3603 place ABRM
+3603 produce ABRM
+3663 killhouse USSR_House 3
+3663 killhouse Latin_House 3
+3663 killhouse PsiCorps_House 3
+3663 killhouse Headquaters_House 3
+3663 place ETNK
+3663 produce ETNK
+3663 place ABRM
+3663 produce ABRM
+3723 killhouse USSR_House 3
+3723 killhouse Latin_House 3
+3723 killhouse PsiCorps_House 3
+3723 killhouse Headquaters_House 3
+3723 place ETNK
+3723 produce ETNK
+3723 place ABRM
+3723 produce ABRM
+3783 killhouse USSR_House 3
+3783 killhouse Latin_House 3
+3783 killhouse PsiCorps_House 3
+3783 killhouse Headquaters_House 3
+3783 place ETNK
+3783 produce ETNK
+3783 place ABRM
+3783 produce ABRM
+3843 killhouse USSR_House 3
+3843 killhouse Latin_House 3
+3843 killhouse PsiCorps_House 3
+3843 killhouse Headquaters_House 3
+3843 place ETNK
+3843 produce ETNK
+3843 place ABRM
+3843 produce ABRM
+3903 killhouse USSR_House 3
+3903 killhouse Latin_House 3
+3903 killhouse PsiCorps_House 3
+3903 killhouse Headquaters_House 3
+3903 place ETNK
+3903 produce ETNK
+3903 place ABRM
+3903 produce ABRM
+3963 killhouse USSR_House 3
+3963 killhouse Latin_House 3
+3963 killhouse PsiCorps_House 3
+3963 killhouse Headquaters_House 3
+3963 place ETNK
+3963 produce ETNK
+3963 place ABRM
+3963 produce ABRM
+4024 killhouse USSR_House 3
+4024 killhouse Latin_House 3
+4024 killhouse PsiCorps_House 3
+4024 killhouse Headquaters_House 3
+4024 place ETNK
+4024 produce ETNK
+4024 place ABRM
+4024 produce ABRM
+4024 strikeobj NAIRON 80 70 1 all
+4054 waitgone NAIRON 80 70 1 800
+4055 killhouse USSR_House 3
+4055 killhouse Latin_House 3
+4055 killhouse PsiCorps_House 3
+4055 killhouse Headquaters_House 3
+4055 place ETNK
+4055 produce ETNK
+4055 place ABRM
+4055 produce ABRM
+4055 strikeobj NAIRON 80 70 1 all
+4085 waitgone NAIRON 80 70 1 800
+4086 killhouse USSR_House 3
+4086 killhouse Latin_House 3
+4086 killhouse PsiCorps_House 3
+4086 killhouse Headquaters_House 3
+4086 place ETNK
+4086 produce ETNK
+4086 place ABRM
+4086 produce ABRM
+4086 strikeobj NAIRON 80 70 1 all
+4116 waitgone NAIRON 80 70 1 800
+4117 killhouse USSR_House 3
+4117 killhouse Latin_House 3
+4117 killhouse PsiCorps_House 3
+4117 killhouse Headquaters_House 3
+4117 place ETNK
+4117 produce ETNK
+4117 place ABRM
+4117 produce ABRM
+4117 strikeobj NAIRON 80 70 1 all
+4147 waitgone NAIRON 80 70 1 800
+4148 killhouse USSR_House 3
+4148 killhouse Latin_House 3
+4148 killhouse PsiCorps_House 3
+4148 killhouse Headquaters_House 3
+4148 place ETNK
+4148 produce ETNK
+4148 place ABRM
+4148 produce ABRM
+4148 strikeobj NAIRON 80 70 1 all
+4178 waitgone NAIRON 80 70 1 800
+4179 killhouse USSR_House 3
+4179 killhouse Latin_House 3
+4179 killhouse PsiCorps_House 3
+4179 killhouse Headquaters_House 3
+4179 place ETNK
+4179 produce ETNK
+4179 place ABRM
+4179 produce ABRM
+4179 strikeobj NAIRON 80 70 1 all
+4209 waitgone NAIRON 80 70 1 800
+4210 killhouse USSR_House 3
+4210 killhouse Latin_House 3
+4210 killhouse PsiCorps_House 3
+4210 killhouse Headquaters_House 3
+4210 place ETNK
+4210 produce ETNK
+4210 place ABRM
+4210 produce ABRM
+4210 strikeobj NAIRON 80 70 1 all
+4240 waitgone NAIRON 80 70 1 800
+4241 killhouse USSR_House 3
+4241 killhouse Latin_House 3
+4241 killhouse PsiCorps_House 3
+4241 killhouse Headquaters_House 3
+4241 place ETNK
+4241 produce ETNK
+4241 place ABRM
+4241 produce ABRM
+4241 strikeobj NAIRON 80 70 1 all
+4271 waitgone NAIRON 80 70 1 800
+4272 killhouse USSR_House 3
+4272 killhouse Latin_House 3
+4272 killhouse PsiCorps_House 3
+4272 killhouse Headquaters_House 3
+4272 place ETNK
+4272 produce ETNK
+4272 place ABRM
+4272 produce ABRM
+4272 strikeobj NAPSYA 20 119 1 all
+4302 waitgone NAPSYA 20 119 1 800
+4303 killhouse USSR_House 3
+4303 killhouse Latin_House 3
+4303 killhouse PsiCorps_House 3
+4303 killhouse Headquaters_House 3
+4303 place ETNK
+4303 produce ETNK
+4303 place ABRM
+4303 produce ABRM
+4303 strikeobj NAPSYA 20 119 1 all
+4333 waitgone NAPSYA 20 119 1 800
+4334 killhouse USSR_House 3
+4334 killhouse Latin_House 3
+4334 killhouse PsiCorps_House 3
+4334 killhouse Headquaters_House 3
+4334 place ETNK
+4334 produce ETNK
+4334 place ABRM
+4334 produce ABRM
+4334 strikeobj NAPSYA 20 119 1 all
+4364 waitgone NAPSYA 20 119 1 800
+4365 killhouse USSR_House 3
+4365 killhouse Latin_House 3
+4365 killhouse PsiCorps_House 3
+4365 killhouse Headquaters_House 3
+4365 place ETNK
+4365 produce ETNK
+4365 place ABRM
+4365 produce ABRM
+4365 strikeobj NAPSYA 20 119 1 all
+4395 waitgone NAPSYA 20 119 1 800
+4396 killhouse USSR_House 3
+4396 killhouse Latin_House 3
+4396 killhouse PsiCorps_House 3
+4396 killhouse Headquaters_House 3
+4396 place ETNK
+4396 produce ETNK
+4396 place ABRM
+4396 produce ABRM
+4396 strikeobj NAPSYA 20 119 1 all
+4426 waitgone NAPSYA 20 119 1 800
+4427 killhouse USSR_House 3
+4427 killhouse Latin_House 3
+4427 killhouse PsiCorps_House 3
+4427 killhouse Headquaters_House 3
+4427 place ETNK
+4427 produce ETNK
+4427 place ABRM
+4427 produce ABRM
+4427 strikeobj NAPSYA 20 119 1 all
+4457 waitgone NAPSYA 20 119 1 800
+4458 killhouse USSR_House 3
+4458 killhouse Latin_House 3
+4458 killhouse PsiCorps_House 3
+4458 killhouse Headquaters_House 3
+4458 place ETNK
+4458 produce ETNK
+4458 place ABRM
+4458 produce ABRM
+4458 strikeobj NAPSYA 20 119 1 all
+4488 waitgone NAPSYA 20 119 1 800
+4489 killhouse USSR_House 3
+4489 killhouse Latin_House 3
+4489 killhouse PsiCorps_House 3
+4489 killhouse Headquaters_House 3
+4489 place ETNK
+4489 produce ETNK
+4489 place ABRM
+4489 produce ABRM
+4489 strikeobj NAPSYA 20 119 1 all
+4519 waitgone NAPSYA 20 119 1 800
+4520 killhouse USSR_House 3
+4520 killhouse Latin_House 3
+4520 killhouse PsiCorps_House 3
+4520 killhouse Headquaters_House 3
+4520 place ETNK
+4520 produce ETNK
+4520 place ABRM
+4520 produce ABRM
+4520 strikeobj NAPSYA 20 119 1 all
+4550 waitgone NAPSYA 20 119 1 800
+4551 killhouse USSR_House 3
+4551 killhouse Latin_House 3
+4551 killhouse PsiCorps_House 3
+4551 killhouse Headquaters_House 3
+4551 place ETNK
+4551 produce ETNK
+4551 place ABRM
+4551 produce ABRM
+4551 strikeobj NAPSYA 20 119 1 all
+4581 waitgone NAPSYA 20 119 1 800
+4582 waittrigger 01000102 4000
+4884 quit

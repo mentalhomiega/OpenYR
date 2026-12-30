@@ -1,67 +1,4481 @@
-; Mental Omega Allied mission AEAGLESFLY (Allied 02 Eagle's Fly): forced events a player would cause, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-eaglesfly-win.txt -Mods MentalOmega -Map AEAGLESFLY.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 02: Eagle Fly Free [AEAGLESFLY] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-eaglesfly-win.txt -Mods MentalOmega -Map AEAGLESFLY.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; An engineer captures the airfield, and the tanks destroy the Soviet bases.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: UnitedStates House win" near frame 44900 by trigger 01000096.
 1 triggerlog 1
-200 killhouse USSR 2
-300 killhouse USSR 2
-400 killhouse USSR 2
-500 killhouse USSR 2
-600 killhouse USSR 2
-700 killhouse USSR 2
-800 killhouse USSR 2
-900 killhouse USSR 2
-1000 killhouse USSR 2
-1100 killhouse USSR 2
-1200 killhouse USSR 2
-1300 killhouse USSR 2
-1400 killhouse USSR 2
-1500 killhouse USSR 2
-1600 killhouse USSR 2
-1700 killhouse USSR 2
-1800 killhouse USSR 2
-1900 killhouse USSR 2
-2000 killhouse USSR 2
-2100 killhouse USSR 2
-2200 killhouse USSR 2
-2300 killhouse USSR 2
-2400 killhouse USSR 2
-2500 killhouse USSR 2
-2600 killhouse USSR 2
-2700 killhouse USSR 2
-2800 killhouse USSR 2
-2900 killhouse USSR 2
-3000 killhouse USSR 2
-3100 killhouse USSR 2
-3200 killhouse USSR 2
-3300 killhouse USSR 2
-3500 grantunit ENGINEER 84 133
-3600 capture ENGINEER 83 131
-3700 where ENGINEER
-3800 killhouse USSR 1
-4000 killhouse USSR 0
-4300 killhouse USSR 0
-4600 killhouse USSR 0
-4900 killhouse USSR 0
-5200 killhouse USSR 0
-5500 killhouse USSR 0
-5800 killhouse USSR 0
-6100 killhouse USSR 0
-6400 killhouse USSR 0
-6700 killhouse USSR 0
-7000 killhouse USSR 0
-7300 killhouse USSR 0
-7600 killhouse USSR 0
-7900 killhouse USSR 0
-8200 killhouse USSR 0
-8500 killhouse USSR 0
-8800 killhouse USSR 0
-9100 killhouse USSR 0
-9400 killhouse USSR 0
-9700 killhouse USSR 0
-10000 killhouse USSR 0
-10300 killhouse USSR 0
-10600 killhouse USSR 0
-10900 killhouse USSR 0
-11200 killhouse USSR 0
-11500 killhouse USSR 0
-11800 killhouse USSR 0
-14000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+10 killhouse USSR_House 3
+10 place ETNK
+10 produce ETNK
+10 place ABRM
+10 produce ABRM
+110 killhouse USSR_House 3
+110 place ETNK
+110 produce ETNK
+110 place ABRM
+110 produce ABRM
+210 killhouse USSR_House 3
+210 place ETNK
+210 produce ETNK
+210 place ABRM
+210 produce ABRM
+310 killhouse USSR_House 3
+310 place ETNK
+310 produce ETNK
+310 place ABRM
+310 produce ABRM
+410 killhouse USSR_House 3
+410 place ETNK
+410 produce ETNK
+410 place ABRM
+410 produce ABRM
+510 killhouse USSR_House 3
+510 place ETNK
+510 produce ETNK
+510 place ABRM
+510 produce ABRM
+610 killhouse USSR_House 3
+610 place ETNK
+610 produce ETNK
+610 place ABRM
+610 produce ABRM
+710 killhouse USSR_House 3
+710 place ETNK
+710 produce ETNK
+710 place ABRM
+710 produce ABRM
+810 killhouse USSR_House 3
+810 place ETNK
+810 produce ETNK
+810 place ABRM
+810 produce ABRM
+910 killhouse USSR_House 3
+910 place ETNK
+910 produce ETNK
+910 place ABRM
+910 produce ABRM
+1010 killhouse USSR_House 3
+1010 place ETNK
+1010 produce ETNK
+1010 place ABRM
+1010 produce ABRM
+1110 killhouse USSR_House 3
+1110 place ETNK
+1110 produce ETNK
+1110 place ABRM
+1110 produce ABRM
+1210 killhouse USSR_House 3
+1210 place ETNK
+1210 produce ETNK
+1210 place ABRM
+1210 produce ABRM
+1210 strikeobj GAGATE_C 84 153 1 all
+1240 waitgone GAGATE_C 84 153 1 700
+1241 killhouse USSR_House 3
+1241 place ETNK
+1241 produce ETNK
+1241 place ABRM
+1241 produce ABRM
+1241 strikeobj GAGATE_C 84 153 1 all
+1271 waitgone GAGATE_C 84 153 1 700
+1272 killhouse USSR_House 3
+1272 place ETNK
+1272 produce ETNK
+1272 place ABRM
+1272 produce ABRM
+1272 strikeobj TESLA 87 152 1 all
+1302 waitgone TESLA 87 152 1 700
+1303 killhouse USSR_House 3
+1303 place ETNK
+1303 produce ETNK
+1303 place ABRM
+1303 produce ABRM
+1303 strikeobj TESLA 87 152 1 all
+1333 waitgone TESLA 87 152 1 700
+1334 killhouse USSR_House 3
+1334 place ETNK
+1334 produce ETNK
+1334 place ABRM
+1334 produce ABRM
+1334 strikeobj GAREFN 89 148 1 all
+1364 waitgone GAREFN 89 148 1 700
+1365 killhouse USSR_House 3
+1365 place ETNK
+1365 produce ETNK
+1365 place ABRM
+1365 produce ABRM
+1365 strikeobj GAREFN 89 148 1 all
+1395 waitgone GAREFN 89 148 1 700
+1396 killhouse USSR_House 3
+1396 place ETNK
+1396 produce ETNK
+1396 place ABRM
+1396 produce ABRM
+1396 strikeobj TESLA 94 146 1 all
+1426 waitgone TESLA 94 146 1 700
+1427 killhouse USSR_House 3
+1427 place ETNK
+1427 produce ETNK
+1427 place ABRM
+1427 produce ABRM
+1427 strikeobj TESLA 94 146 1 all
+1457 waitgone TESLA 94 146 1 700
+1458 killhouse USSR_House 3
+1458 place ETNK
+1458 produce ETNK
+1458 place ABRM
+1458 produce ABRM
+1458 strikeobj GAGATE_D 95 147 1 all
+1488 waitgone GAGATE_D 95 147 1 700
+1489 killhouse USSR_House 3
+1489 place ETNK
+1489 produce ETNK
+1489 place ABRM
+1489 produce ABRM
+1489 strikeobj GAGATE_D 95 147 1 all
+1519 waitgone GAGATE_D 95 147 1 700
+1520 killhouse USSR_House 3
+1520 place ETNK
+1520 produce ETNK
+1520 place ABRM
+1520 produce ABRM
+1520 strikeobj TESLA 94 152 1 all
+1550 waitgone TESLA 94 152 1 700
+1551 killhouse USSR_House 3
+1551 place ETNK
+1551 produce ETNK
+1551 place ABRM
+1551 produce ABRM
+1551 strikeobj TESLA 94 152 1 all
+1581 waitgone TESLA 94 152 1 700
+1582 killhouse USSR_House 3
+1582 place ETNK
+1582 produce ETNK
+1582 place ABRM
+1582 produce ABRM
+1582 strikeobj AMMOCRAT 90 142 1 all
+1612 waitgone AMMOCRAT 90 142 1 700
+1613 killhouse USSR_House 3
+1613 place ETNK
+1613 produce ETNK
+1613 place ABRM
+1613 produce ABRM
+1613 strikeobj AMMOCRAT 90 142 1 all
+1643 waitgone AMMOCRAT 90 142 1 700
+1644 killhouse USSR_House 3
+1644 place ETNK
+1644 produce ETNK
+1644 place ABRM
+1644 produce ABRM
+1644 strikeobj GAGATE_C 83 140 1 all
+1674 waitgone GAGATE_C 83 140 1 700
+1675 killhouse USSR_House 3
+1675 place ETNK
+1675 produce ETNK
+1675 place ABRM
+1675 produce ABRM
+1675 strikeobj GAGATE_C 83 140 1 all
+1705 waitgone GAGATE_C 83 140 1 700
+1706 killhouse USSR_House 3
+1706 place ETNK
+1706 produce ETNK
+1706 place ABRM
+1706 produce ABRM
+1706 strikeobj GAPOWR 77 148 1 all
+1736 waitgone GAPOWR 77 148 1 700
+1737 killhouse USSR_House 3
+1737 place ETNK
+1737 produce ETNK
+1737 place ABRM
+1737 produce ABRM
+1737 strikeobj GAPOWR 77 148 1 all
+1767 waitgone GAPOWR 77 148 1 700
+1768 killhouse USSR_House 3
+1768 place ETNK
+1768 produce ETNK
+1768 place ABRM
+1768 produce ABRM
+1768 strikeobj GAPOWR 74 150 1 all
+1798 waitgone GAPOWR 74 150 1 700
+1799 killhouse USSR_House 3
+1799 place ETNK
+1799 produce ETNK
+1799 place ABRM
+1799 produce ABRM
+1799 strikeobj GAPOWR 74 150 1 all
+1829 waitgone GAPOWR 74 150 1 700
+1830 killhouse USSR_House 3
+1830 place ETNK
+1830 produce ETNK
+1830 place ABRM
+1830 produce ABRM
+1830 strikeobj NATRAP 64 154 1 all
+1860 waitgone NATRAP 64 154 1 700
+1861 killhouse USSR_House 3
+1861 place ETNK
+1861 produce ETNK
+1861 place ABRM
+1861 produce ABRM
+1861 strikeobj NATRAP 64 154 1 all
+1891 waitgone NATRAP 64 154 1 700
+1892 killhouse USSR_House 3
+1892 place ETNK
+1892 produce ETNK
+1892 place ABRM
+1892 produce ABRM
+1892 strikeobj TESLA 62 136 1 all
+1922 waitgone TESLA 62 136 1 700
+1923 killhouse USSR_House 3
+1923 place ETNK
+1923 produce ETNK
+1923 place ABRM
+1923 produce ABRM
+1923 strikeobj TESLA 62 136 1 all
+1953 waitgone TESLA 62 136 1 700
+1954 killhouse USSR_House 3
+1954 place ETNK
+1954 produce ETNK
+1954 place ABRM
+1954 produce ABRM
+1954 strikeobj NATRAP 61 129 1 all
+1984 waitgone NATRAP 61 129 1 700
+1985 killhouse USSR_House 3
+1985 place ETNK
+1985 produce ETNK
+1985 place ABRM
+1985 produce ABRM
+1985 strikeobj NATRAP 61 129 1 all
+2015 waitgone NATRAP 61 129 1 700
+2016 killhouse USSR_House 3
+2016 place ETNK
+2016 produce ETNK
+2016 place ABRM
+2016 produce ABRM
+2016 strikeobj NATRAP 55 130 1 all
+2046 waitgone NATRAP 55 130 1 700
+2047 killhouse USSR_House 3
+2047 place ETNK
+2047 produce ETNK
+2047 place ABRM
+2047 produce ABRM
+2047 strikeobj NATRAP 55 130 1 all
+2077 waitgone NATRAP 55 130 1 700
+2078 killhouse USSR_House 3
+2078 place ETNK
+2078 produce ETNK
+2078 place ABRM
+2078 produce ABRM
+2078 strikeobj NATRAP 49 125 1 all
+2108 waitgone NATRAP 49 125 1 700
+2109 killhouse USSR_House 3
+2109 place ETNK
+2109 produce ETNK
+2109 place ABRM
+2109 produce ABRM
+2109 strikeobj NATRAP 49 125 1 all
+2139 waitgone NATRAP 49 125 1 700
+2140 killhouse USSR_House 3
+2140 place ETNK
+2140 produce ETNK
+2140 place ABRM
+2140 produce ABRM
+2140 strikeobj NATRAP 49 119 1 all
+2170 waitgone NATRAP 49 119 1 700
+2171 killhouse USSR_House 3
+2171 place ETNK
+2171 produce ETNK
+2171 place ABRM
+2171 produce ABRM
+2171 strikeobj NATRAP 49 119 1 all
+2201 waitgone NATRAP 49 119 1 700
+2202 killhouse USSR_House 3
+2202 place ETNK
+2202 produce ETNK
+2202 place ABRM
+2202 produce ABRM
+2202 strikeobj NATRAP 56 120 1 all
+2232 waitgone NATRAP 56 120 1 700
+2233 killhouse USSR_House 3
+2233 place ETNK
+2233 produce ETNK
+2233 place ABRM
+2233 produce ABRM
+2233 strikeobj NATRAP 56 120 1 all
+2263 waitgone NATRAP 56 120 1 700
+2264 killhouse USSR_House 3
+2264 place ETNK
+2264 produce ETNK
+2264 place ABRM
+2264 produce ABRM
+2264 strikeobj NATRAP 61 110 1 all
+2294 waitgone NATRAP 61 110 1 700
+2295 killhouse USSR_House 3
+2295 place ETNK
+2295 produce ETNK
+2295 place ABRM
+2295 produce ABRM
+2295 strikeobj NATRAP 61 110 1 all
+2325 waitgone NATRAP 61 110 1 700
+2326 killhouse USSR_House 3
+2326 place ETNK
+2326 produce ETNK
+2326 place ABRM
+2326 produce ABRM
+2326 strikeobj NATRAP 65 103 1 all
+2356 waitgone NATRAP 65 103 1 700
+2357 killhouse USSR_House 3
+2357 place ETNK
+2357 produce ETNK
+2357 place ABRM
+2357 produce ABRM
+2357 strikeobj NATRAP 65 103 1 all
+2387 waitgone NATRAP 65 103 1 700
+2388 killhouse USSR_House 3
+2388 place ETNK
+2388 produce ETNK
+2388 place ABRM
+2388 produce ABRM
+2388 strikeobj NATRAP 57 102 1 all
+2418 waitgone NATRAP 57 102 1 700
+2419 killhouse USSR_House 3
+2419 place ETNK
+2419 produce ETNK
+2419 place ABRM
+2419 produce ABRM
+2419 strikeobj NATRAP 57 102 1 all
+2449 waitgone NATRAP 57 102 1 700
+2450 killhouse USSR_House 3
+2450 place ETNK
+2450 produce ETNK
+2450 place ABRM
+2450 produce ABRM
+2450 strikeobj NATRAP 50 99 1 all
+2480 waitgone NATRAP 50 99 1 700
+2481 killhouse USSR_House 3
+2481 place ETNK
+2481 produce ETNK
+2481 place ABRM
+2481 produce ABRM
+2481 strikeobj NATRAP 50 99 1 all
+2511 waitgone NATRAP 50 99 1 700
+2512 killhouse USSR_House 3
+2512 place ETNK
+2512 produce ETNK
+2512 place ABRM
+2512 produce ABRM
+2512 strikeobj NATRAP 44 103 1 all
+2542 waitgone NATRAP 44 103 1 700
+2543 killhouse USSR_House 3
+2543 place ETNK
+2543 produce ETNK
+2543 place ABRM
+2543 produce ABRM
+2543 strikeobj NATRAP 44 103 1 all
+2573 waitgone NATRAP 44 103 1 700
+2574 killhouse USSR_House 3
+2574 place ETNK
+2574 produce ETNK
+2574 place ABRM
+2574 produce ABRM
+2574 strikeobj NATRAP 45 111 1 all
+2604 waitgone NATRAP 45 111 1 700
+2605 killhouse USSR_House 3
+2605 place ETNK
+2605 produce ETNK
+2605 place ABRM
+2605 produce ABRM
+2605 strikeobj NATRAP 45 111 1 all
+2635 waitgone NATRAP 45 111 1 700
+2636 killhouse USSR_House 3
+2636 place ETNK
+2636 produce ETNK
+2636 place ABRM
+2636 produce ABRM
+2636 strikeobj NATRAP 52 109 1 all
+2666 waitgone NATRAP 52 109 1 700
+2667 killhouse USSR_House 3
+2667 place ETNK
+2667 produce ETNK
+2667 place ABRM
+2667 produce ABRM
+2667 strikeobj NATRAP 52 109 1 all
+2697 waitgone NATRAP 52 109 1 700
+2698 killhouse USSR_House 3
+2698 place ETNK
+2698 produce ETNK
+2698 place ABRM
+2698 produce ABRM
+2698 strikeobj NATRAP 36 119 1 all
+2728 waitgone NATRAP 36 119 1 700
+2729 killhouse USSR_House 3
+2729 place ETNK
+2729 produce ETNK
+2729 place ABRM
+2729 produce ABRM
+2729 strikeobj NATRAP 36 119 1 all
+2759 waitgone NATRAP 36 119 1 700
+2760 killhouse USSR_House 3
+2760 place ETNK
+2760 produce ETNK
+2760 place ABRM
+2760 produce ABRM
+2760 strikeobj NALASR 33 117 1 all
+2790 waitgone NALASR 33 117 1 700
+2791 killhouse USSR_House 3
+2791 place ETNK
+2791 produce ETNK
+2791 place ABRM
+2791 produce ABRM
+2791 strikeobj NALASR 33 117 1 all
+2821 waitgone NALASR 33 117 1 700
+2822 killhouse USSR_House 3
+2822 place ETNK
+2822 produce ETNK
+2822 place ABRM
+2822 produce ABRM
+2822 strikeobj NALASR 30 116 1 all
+2852 waitgone NALASR 30 116 1 700
+2853 killhouse USSR_House 3
+2853 place ETNK
+2853 produce ETNK
+2853 place ABRM
+2853 produce ABRM
+2853 strikeobj NALASR 30 116 1 all
+2883 waitgone NALASR 30 116 1 700
+2884 killhouse USSR_House 3
+2884 place ETNK
+2884 produce ETNK
+2884 place ABRM
+2884 produce ABRM
+2884 strikeobj NALASR 27 115 1 all
+2914 waitgone NALASR 27 115 1 700
+2915 killhouse USSR_House 3
+2915 place ETNK
+2915 produce ETNK
+2915 place ABRM
+2915 produce ABRM
+2915 strikeobj NALASR 27 115 1 all
+2945 waitgone NALASR 27 115 1 700
+2946 killhouse USSR_House 3
+2946 place ETNK
+2946 produce ETNK
+2946 place ABRM
+2946 produce ABRM
+2946 strikeobj NALASR 26 116 1 all
+2976 waitgone NALASR 26 116 1 700
+2977 killhouse USSR_House 3
+2977 place ETNK
+2977 produce ETNK
+2977 place ABRM
+2977 produce ABRM
+2977 strikeobj NALASR 26 116 1 all
+3007 waitgone NALASR 26 116 1 700
+3008 killhouse USSR_House 3
+3008 place ETNK
+3008 produce ETNK
+3008 place ABRM
+3008 produce ABRM
+3008 strikeobj KENNL 25 115 1 all
+3038 waitgone KENNL 25 115 1 700
+3039 killhouse USSR_House 3
+3039 place ETNK
+3039 produce ETNK
+3039 place ABRM
+3039 produce ABRM
+3039 strikeobj KENNL 25 115 1 all
+3069 waitgone KENNL 25 115 1 700
+3070 killhouse USSR_House 3
+3070 place ETNK
+3070 produce ETNK
+3070 place ABRM
+3070 produce ABRM
+3070 strikeobj NALASR 23 117 1 all
+3100 waitgone NALASR 23 117 1 700
+3101 killhouse USSR_House 3
+3101 place ETNK
+3101 produce ETNK
+3101 place ABRM
+3101 produce ABRM
+3101 strikeobj NALASR 23 117 1 all
+3131 waitgone NALASR 23 117 1 700
+3132 killhouse USSR_House 3
+3132 place ETNK
+3132 produce ETNK
+3132 place ABRM
+3132 produce ABRM
+3132 strikeobj NATRAP 28 121 1 all
+3162 waitgone NATRAP 28 121 1 700
+3163 killhouse USSR_House 3
+3163 place ETNK
+3163 produce ETNK
+3163 place ABRM
+3163 produce ABRM
+3163 strikeobj NATRAP 28 121 1 all
+3193 waitgone NATRAP 28 121 1 700
+3194 killhouse USSR_House 3
+3194 place ETNK
+3194 produce ETNK
+3194 place ABRM
+3194 produce ABRM
+3194 strikeobj NATRAP 35 125 1 all
+3224 waitgone NATRAP 35 125 1 700
+3225 killhouse USSR_House 3
+3225 place ETNK
+3225 produce ETNK
+3225 place ABRM
+3225 produce ABRM
+3225 strikeobj NATRAP 35 125 1 all
+3255 waitgone NATRAP 35 125 1 700
+3256 killhouse USSR_House 3
+3256 place ETNK
+3256 produce ETNK
+3256 place ABRM
+3256 produce ABRM
+3256 strikeobj NALASR 39 127 1 all
+3286 waitgone NALASR 39 127 1 700
+3287 killhouse USSR_House 3
+3287 place ETNK
+3287 produce ETNK
+3287 place ABRM
+3287 produce ABRM
+3287 strikeobj NALASR 39 127 1 all
+3317 waitgone NALASR 39 127 1 700
+3318 killhouse USSR_House 3
+3318 place ETNK
+3318 produce ETNK
+3318 place ABRM
+3318 produce ABRM
+3318 strikeobj NATRAP 40 124 1 all
+3348 waitgone NATRAP 40 124 1 700
+3349 killhouse USSR_House 3
+3349 place ETNK
+3349 produce ETNK
+3349 place ABRM
+3349 produce ABRM
+3349 strikeobj NATRAP 40 124 1 all
+3379 waitgone NATRAP 40 124 1 700
+3380 killhouse USSR_House 3
+3380 place ETNK
+3380 produce ETNK
+3380 place ABRM
+3380 produce ABRM
+3380 strikeobj NATRAP 43 128 1 all
+3410 waitgone NATRAP 43 128 1 700
+3411 killhouse USSR_House 3
+3411 place ETNK
+3411 produce ETNK
+3411 place ABRM
+3411 produce ABRM
+3411 strikeobj NATRAP 43 128 1 all
+3441 waitgone NATRAP 43 128 1 700
+3442 killhouse USSR_House 3
+3442 place ETNK
+3442 produce ETNK
+3442 place ABRM
+3442 produce ABRM
+3442 strikeobj NATRAP 32 110 1 all
+3472 waitgone NATRAP 32 110 1 700
+3473 killhouse USSR_House 3
+3473 place ETNK
+3473 produce ETNK
+3473 place ABRM
+3473 produce ABRM
+3473 strikeobj NATRAP 32 110 1 all
+3503 waitgone NATRAP 32 110 1 700
+3504 killhouse USSR_House 3
+3504 place ETNK
+3504 produce ETNK
+3504 place ABRM
+3504 produce ABRM
+3504 strikeobj NALASR 31 107 1 all
+3534 waitgone NALASR 31 107 1 700
+3535 killhouse USSR_House 3
+3535 place ETNK
+3535 produce ETNK
+3535 place ABRM
+3535 produce ABRM
+3535 strikeobj NALASR 31 107 1 all
+3565 waitgone NALASR 31 107 1 700
+3566 killhouse USSR_House 3
+3566 place ETNK
+3566 produce ETNK
+3566 place ABRM
+3566 produce ABRM
+3566 strikeobj NATRAP 27 109 1 all
+3596 waitgone NATRAP 27 109 1 700
+3597 killhouse USSR_House 3
+3597 place ETNK
+3597 produce ETNK
+3597 place ABRM
+3597 produce ABRM
+3597 strikeobj NATRAP 27 109 1 all
+3627 waitgone NATRAP 27 109 1 700
+3628 killhouse USSR_House 3
+3628 place ETNK
+3628 produce ETNK
+3628 place ABRM
+3628 produce ABRM
+3628 strikeobj NAPOWR 22 108 1 all
+3658 waitgone NAPOWR 22 108 1 700
+3659 killhouse USSR_House 3
+3659 place ETNK
+3659 produce ETNK
+3659 place ABRM
+3659 produce ABRM
+3659 strikeobj NAPOWR 22 108 1 all
+3689 waitgone NAPOWR 22 108 1 700
+3690 killhouse USSR_House 3
+3690 place ETNK
+3690 produce ETNK
+3690 place ABRM
+3690 produce ABRM
+3690 strikeobj NAPOWR 22 106 1 all
+3720 waitgone NAPOWR 22 106 1 700
+3721 killhouse USSR_House 3
+3721 place ETNK
+3721 produce ETNK
+3721 place ABRM
+3721 produce ABRM
+3721 strikeobj NAPOWR 22 106 1 all
+3751 waitgone NAPOWR 22 106 1 700
+3752 killhouse USSR_House 3
+3752 place ETNK
+3752 produce ETNK
+3752 place ABRM
+3752 produce ABRM
+3752 strikeobj KENNL 22 104 1 all
+3782 waitgone KENNL 22 104 1 700
+3783 killhouse USSR_House 3
+3783 place ETNK
+3783 produce ETNK
+3783 place ABRM
+3783 produce ABRM
+3783 strikeobj KENNL 22 104 1 all
+3813 waitgone KENNL 22 104 1 700
+3814 killhouse USSR_House 3
+3814 place ETNK
+3814 produce ETNK
+3814 place ABRM
+3814 produce ABRM
+3814 strikeobj KENNL 19 103 1 all
+3844 waitgone KENNL 19 103 1 700
+3845 killhouse USSR_House 3
+3845 place ETNK
+3845 produce ETNK
+3845 place ABRM
+3845 produce ABRM
+3845 strikeobj KENNL 19 103 1 all
+3875 waitgone KENNL 19 103 1 700
+3876 killhouse USSR_House 3
+3876 place ETNK
+3876 produce ETNK
+3876 place ABRM
+3876 produce ABRM
+3876 strikeobj NAPOWR 17 106 1 all
+3906 waitgone NAPOWR 17 106 1 700
+3907 killhouse USSR_House 3
+3907 place ETNK
+3907 produce ETNK
+3907 place ABRM
+3907 produce ABRM
+3907 strikeobj NAPOWR 17 106 1 all
+3937 waitgone NAPOWR 17 106 1 700
+3938 killhouse USSR_House 3
+3938 place ETNK
+3938 produce ETNK
+3938 place ABRM
+3938 produce ABRM
+3938 strikeobj NAPOWR 17 108 1 all
+3968 waitgone NAPOWR 17 108 1 700
+3969 killhouse USSR_House 3
+3969 place ETNK
+3969 produce ETNK
+3969 place ABRM
+3969 produce ABRM
+3969 strikeobj NAPOWR 17 108 1 all
+3999 waitgone NAPOWR 17 108 1 700
+4000 killhouse USSR_House 3
+4000 place ETNK
+4000 produce ETNK
+4000 place ABRM
+4000 produce ABRM
+4000 strikeobj NALASR 58 71 1 all
+4030 waitgone NALASR 58 71 1 700
+4031 killhouse USSR_House 3
+4031 place ETNK
+4031 produce ETNK
+4031 place ABRM
+4031 produce ABRM
+4031 strikeobj NALASR 58 71 1 all
+4061 waitgone NALASR 58 71 1 700
+4062 killhouse USSR_House 3
+4062 place ETNK
+4062 produce ETNK
+4062 place ABRM
+4062 produce ABRM
+4062 strikeobj TESLA 60 68 1 all
+4092 waitgone TESLA 60 68 1 700
+4093 killhouse USSR_House 3
+4093 place ETNK
+4093 produce ETNK
+4093 place ABRM
+4093 produce ABRM
+4093 strikeobj TESLA 60 68 1 all
+4123 waitgone TESLA 60 68 1 700
+4124 killhouse USSR_House 3
+4124 place ETNK
+4124 produce ETNK
+4124 place ABRM
+4124 produce ABRM
+4124 strikeobj NALASR 63 64 1 all
+4154 waitgone NALASR 63 64 1 700
+4155 killhouse USSR_House 3
+4155 place ETNK
+4155 produce ETNK
+4155 place ABRM
+4155 produce ABRM
+4155 strikeobj NALASR 63 64 1 all
+4185 waitgone NALASR 63 64 1 700
+4186 killhouse USSR_House 3
+4186 place ETNK
+4186 produce ETNK
+4186 place ABRM
+4186 produce ABRM
+4186 strikeobj NAFLAK 66 63 1 all
+4216 waitgone NAFLAK 66 63 1 700
+4217 killhouse USSR_House 3
+4217 place ETNK
+4217 produce ETNK
+4217 place ABRM
+4217 produce ABRM
+4217 strikeobj NAFLAK 66 63 1 all
+4247 waitgone NAFLAK 66 63 1 700
+4248 killhouse USSR_House 3
+4248 place ETNK
+4248 produce ETNK
+4248 place ABRM
+4248 produce ABRM
+4248 strikeobj NABNKR 68 64 1 all
+4278 waitgone NABNKR 68 64 1 700
+4279 killhouse USSR_House 3
+4279 place ETNK
+4279 produce ETNK
+4279 place ABRM
+4279 produce ABRM
+4279 strikeobj NABNKR 68 64 1 all
+4309 waitgone NABNKR 68 64 1 700
+4310 killhouse USSR_House 3
+4310 place ETNK
+4310 produce ETNK
+4310 place ABRM
+4310 produce ABRM
+4310 strikeobj NAREFN 71 63 1 all
+4340 waitgone NAREFN 71 63 1 700
+4341 killhouse USSR_House 3
+4341 place ETNK
+4341 produce ETNK
+4341 place ABRM
+4341 produce ABRM
+4341 strikeobj NAREFN 71 63 1 all
+4371 waitgone NAREFN 71 63 1 700
+4372 killhouse USSR_House 3
+4372 place ETNK
+4372 produce ETNK
+4372 place ABRM
+4372 produce ABRM
+4372 strikeobj NAFLAK 74 61 1 all
+4402 waitgone NAFLAK 74 61 1 700
+4403 killhouse USSR_House 3
+4403 place ETNK
+4403 produce ETNK
+4403 place ABRM
+4403 produce ABRM
+4403 strikeobj NAFLAK 74 61 1 all
+4433 waitgone NAFLAK 74 61 1 700
+4434 killhouse USSR_House 3
+4434 place ETNK
+4434 produce ETNK
+4434 place ABRM
+4434 produce ABRM
+4434 strikeobj NAPOWR 75 58 1 all
+4464 waitgone NAPOWR 75 58 1 700
+4465 killhouse USSR_House 3
+4465 place ETNK
+4465 produce ETNK
+4465 place ABRM
+4465 produce ABRM
+4465 strikeobj NAPOWR 75 58 1 all
+4495 waitgone NAPOWR 75 58 1 700
+4496 killhouse USSR_House 3
+4496 place ETNK
+4496 produce ETNK
+4496 place ABRM
+4496 produce ABRM
+4496 strikeobj NAPOWR 76 55 1 all
+4526 waitgone NAPOWR 76 55 1 700
+4527 killhouse USSR_House 3
+4527 place ETNK
+4527 produce ETNK
+4527 place ABRM
+4527 produce ABRM
+4527 strikeobj NAPOWR 76 55 1 all
+4557 waitgone NAPOWR 76 55 1 700
+4558 killhouse USSR_House 3
+4558 place ETNK
+4558 produce ETNK
+4558 place ABRM
+4558 produce ABRM
+4558 strikeobj NAPOWR 73 52 1 all
+4588 waitgone NAPOWR 73 52 1 700
+4589 killhouse USSR_House 3
+4589 place ETNK
+4589 produce ETNK
+4589 place ABRM
+4589 produce ABRM
+4589 strikeobj NAPOWR 73 52 1 all
+4619 waitgone NAPOWR 73 52 1 700
+4620 killhouse USSR_House 3
+4620 place ETNK
+4620 produce ETNK
+4620 place ABRM
+4620 produce ABRM
+4620 strikeobj NALASR 71 50 1 all
+4650 waitgone NALASR 71 50 1 700
+4651 killhouse USSR_House 3
+4651 place ETNK
+4651 produce ETNK
+4651 place ABRM
+4651 produce ABRM
+4651 strikeobj NALASR 71 50 1 all
+4681 waitgone NALASR 71 50 1 700
+4682 killhouse USSR_House 3
+4682 place ETNK
+4682 produce ETNK
+4682 place ABRM
+4682 produce ABRM
+4682 strikeobj NAPOWR 73 49 1 all
+4712 waitgone NAPOWR 73 49 1 700
+4713 killhouse USSR_House 3
+4713 place ETNK
+4713 produce ETNK
+4713 place ABRM
+4713 produce ABRM
+4713 strikeobj NAPOWR 73 49 1 all
+4743 waitgone NAPOWR 73 49 1 700
+4744 killhouse USSR_House 3
+4744 place ETNK
+4744 produce ETNK
+4744 place ABRM
+4744 produce ABRM
+4744 strikeobj NAFLAK 77 49 1 all
+4774 waitgone NAFLAK 77 49 1 700
+4775 killhouse USSR_House 3
+4775 place ETNK
+4775 produce ETNK
+4775 place ABRM
+4775 produce ABRM
+4775 strikeobj NAFLAK 77 49 1 all
+4805 waitgone NAFLAK 77 49 1 700
+4806 killhouse USSR_House 3
+4806 place ETNK
+4806 produce ETNK
+4806 place ABRM
+4806 produce ABRM
+4806 strikeobj NAPOWR 82 50 1 all
+4836 waitgone NAPOWR 82 50 1 700
+4837 killhouse USSR_House 3
+4837 place ETNK
+4837 produce ETNK
+4837 place ABRM
+4837 produce ABRM
+4837 strikeobj NAPOWR 82 50 1 all
+4867 waitgone NAPOWR 82 50 1 700
+4868 killhouse USSR_House 3
+4868 place ETNK
+4868 produce ETNK
+4868 place ABRM
+4868 produce ABRM
+4868 strikeobj NAPOWR 81 53 1 all
+4898 waitgone NAPOWR 81 53 1 700
+4899 killhouse USSR_House 3
+4899 place ETNK
+4899 produce ETNK
+4899 place ABRM
+4899 produce ABRM
+4899 strikeobj NAPOWR 81 53 1 all
+4929 waitgone NAPOWR 81 53 1 700
+4930 killhouse USSR_House 3
+4930 place ETNK
+4930 produce ETNK
+4930 place ABRM
+4930 produce ABRM
+4930 strikeobj NAPOWR 80 57 1 all
+4960 waitgone NAPOWR 80 57 1 700
+4961 killhouse USSR_House 3
+4961 place ETNK
+4961 produce ETNK
+4961 place ABRM
+4961 produce ABRM
+4961 strikeobj NAPOWR 80 57 1 all
+4991 waitgone NAPOWR 80 57 1 700
+4992 killhouse USSR_House 3
+4992 place ETNK
+4992 produce ETNK
+4992 place ABRM
+4992 produce ABRM
+4992 strikeobj NAFLAK 84 57 1 all
+5022 waitgone NAFLAK 84 57 1 700
+5023 killhouse USSR_House 3
+5023 place ETNK
+5023 produce ETNK
+5023 place ABRM
+5023 produce ABRM
+5023 strikeobj NAFLAK 84 57 1 all
+5053 waitgone NAFLAK 84 57 1 700
+5054 killhouse USSR_House 3
+5054 place ETNK
+5054 produce ETNK
+5054 place ABRM
+5054 produce ABRM
+5054 strikeobj NALASR 88 57 1 all
+5084 waitgone NALASR 88 57 1 700
+5085 killhouse USSR_House 3
+5085 place ETNK
+5085 produce ETNK
+5085 place ABRM
+5085 produce ABRM
+5085 strikeobj NALASR 88 57 1 all
+5115 waitgone NALASR 88 57 1 700
+5116 killhouse USSR_House 3
+5116 place ETNK
+5116 produce ETNK
+5116 place ABRM
+5116 produce ABRM
+5116 strikeobj NAREFN 91 55 1 all
+5146 waitgone NAREFN 91 55 1 700
+5147 killhouse USSR_House 3
+5147 place ETNK
+5147 produce ETNK
+5147 place ABRM
+5147 produce ABRM
+5147 strikeobj NAREFN 91 55 1 all
+5177 waitgone NAREFN 91 55 1 700
+5178 killhouse USSR_House 3
+5178 place ETNK
+5178 produce ETNK
+5178 place ABRM
+5178 produce ABRM
+5178 strikeobj NAPRIS 92 51 1 all
+5208 waitgone NAPRIS 92 51 1 700
+5209 killhouse USSR_House 3
+5209 place ETNK
+5209 produce ETNK
+5209 place ABRM
+5209 produce ABRM
+5209 strikeobj NAPRIS 92 51 1 all
+5239 waitgone NAPRIS 92 51 1 700
+5240 killhouse USSR_House 3
+5240 place ETNK
+5240 produce ETNK
+5240 place ABRM
+5240 produce ABRM
+5240 strikeobj NAFLAK 95 52 1 all
+5270 waitgone NAFLAK 95 52 1 700
+5271 killhouse USSR_House 3
+5271 place ETNK
+5271 produce ETNK
+5271 place ABRM
+5271 produce ABRM
+5271 strikeobj NAFLAK 95 52 1 all
+5301 waitgone NAFLAK 95 52 1 700
+5302 killhouse USSR_House 3
+5302 place ETNK
+5302 produce ETNK
+5302 place ABRM
+5302 produce ABRM
+5302 strikeobj NASPOT 95 46 1 all
+5332 waitgone NASPOT 95 46 1 700
+5333 killhouse USSR_House 3
+5333 place ETNK
+5333 produce ETNK
+5333 place ABRM
+5333 produce ABRM
+5333 strikeobj NASPOT 95 46 1 all
+5363 waitgone NASPOT 95 46 1 700
+5364 killhouse USSR_House 3
+5364 place ETNK
+5364 produce ETNK
+5364 place ABRM
+5364 produce ABRM
+5364 strikeobj NATRAP 92 45 1 all
+5394 waitgone NATRAP 92 45 1 700
+5395 killhouse USSR_House 3
+5395 place ETNK
+5395 produce ETNK
+5395 place ABRM
+5395 produce ABRM
+5395 strikeobj NATRAP 92 45 1 all
+5425 waitgone NATRAP 92 45 1 700
+5426 killhouse USSR_House 3
+5426 place ETNK
+5426 produce ETNK
+5426 place ABRM
+5426 produce ABRM
+5426 strikeobj NABNKR 89 45 1 all
+5456 waitgone NABNKR 89 45 1 700
+5457 killhouse USSR_House 3
+5457 place ETNK
+5457 produce ETNK
+5457 place ABRM
+5457 produce ABRM
+5457 strikeobj NABNKR 89 45 1 all
+5487 waitgone NABNKR 89 45 1 700
+5488 killhouse USSR_House 3
+5488 place ETNK
+5488 produce ETNK
+5488 place ABRM
+5488 produce ABRM
+5488 strikeobj NAPOWR 87 50 1 all
+5518 waitgone NAPOWR 87 50 1 700
+5519 killhouse USSR_House 3
+5519 place ETNK
+5519 produce ETNK
+5519 place ABRM
+5519 produce ABRM
+5519 strikeobj NAPOWR 87 50 1 all
+5549 waitgone NAPOWR 87 50 1 700
+5550 killhouse USSR_House 3
+5550 place ETNK
+5550 produce ETNK
+5550 place ABRM
+5550 produce ABRM
+5550 strikeobj NAPOWR 86 53 1 all
+5580 waitgone NAPOWR 86 53 1 700
+5581 killhouse USSR_House 3
+5581 place ETNK
+5581 produce ETNK
+5581 place ABRM
+5581 produce ABRM
+5581 strikeobj NAPOWR 86 53 1 all
+5611 waitgone NAPOWR 86 53 1 700
+5612 killhouse USSR_House 3
+5612 place ETNK
+5612 produce ETNK
+5612 place ABRM
+5612 produce ABRM
+5612 strikeobj NAWEAP 89 61 1 all
+5642 waitgone NAWEAP 89 61 1 700
+5643 killhouse USSR_House 3
+5643 place ETNK
+5643 produce ETNK
+5643 place ABRM
+5643 produce ABRM
+5643 strikeobj NAWEAP 89 61 1 all
+5673 waitgone NAWEAP 89 61 1 700
+5674 killhouse USSR_House 3
+5674 place ETNK
+5674 produce ETNK
+5674 place ABRM
+5674 produce ABRM
+5674 strikeobj TESLA 85 62 1 all
+5704 waitgone TESLA 85 62 1 700
+5705 killhouse USSR_House 3
+5705 place ETNK
+5705 produce ETNK
+5705 place ABRM
+5705 produce ABRM
+5705 strikeobj TESLA 85 62 1 all
+5735 waitgone TESLA 85 62 1 700
+5736 killhouse USSR_House 3
+5736 place ETNK
+5736 produce ETNK
+5736 place ABRM
+5736 produce ABRM
+5736 strikeobj NAHOSP 85 64 1 all
+5766 waitgone NAHOSP 85 64 1 700
+5767 killhouse USSR_House 3
+5767 place ETNK
+5767 produce ETNK
+5767 place ABRM
+5767 produce ABRM
+5767 strikeobj NAHOSP 85 64 1 all
+5797 waitgone NAHOSP 85 64 1 700
+5798 killhouse USSR_House 3
+5798 place ETNK
+5798 produce ETNK
+5798 place ABRM
+5798 produce ABRM
+5798 strikeobj NAFLAK 86 69 1 all
+5828 waitgone NAFLAK 86 69 1 700
+5829 killhouse USSR_House 3
+5829 place ETNK
+5829 produce ETNK
+5829 place ABRM
+5829 produce ABRM
+5829 strikeobj NAFLAK 86 69 1 all
+5859 waitgone NAFLAK 86 69 1 700
+5860 killhouse USSR_House 3
+5860 place ETNK
+5860 produce ETNK
+5860 place ABRM
+5860 produce ABRM
+5860 strikeobj NAFLAK 80 77 1 all
+5890 waitgone NAFLAK 80 77 1 700
+5891 killhouse USSR_House 3
+5891 place ETNK
+5891 produce ETNK
+5891 place ABRM
+5891 produce ABRM
+5891 strikeobj NAFLAK 80 77 1 all
+5921 waitgone NAFLAK 80 77 1 700
+5922 killhouse USSR_House 3
+5922 place ETNK
+5922 produce ETNK
+5922 place ABRM
+5922 produce ABRM
+5922 strikeobj TESLA 79 79 1 all
+5952 waitgone TESLA 79 79 1 700
+5953 killhouse USSR_House 3
+5953 place ETNK
+5953 produce ETNK
+5953 place ABRM
+5953 produce ABRM
+5953 strikeobj TESLA 79 79 1 all
+5983 waitgone TESLA 79 79 1 700
+5984 killhouse USSR_House 3
+5984 place ETNK
+5984 produce ETNK
+5984 place ABRM
+5984 produce ABRM
+5984 strikeobj NALASR 79 81 1 all
+6014 waitgone NALASR 79 81 1 700
+6015 killhouse USSR_House 3
+6015 place ETNK
+6015 produce ETNK
+6015 place ABRM
+6015 produce ABRM
+6015 strikeobj NALASR 79 81 1 all
+6045 waitgone NALASR 79 81 1 700
+6046 killhouse USSR_House 3
+6046 place ETNK
+6046 produce ETNK
+6046 place ABRM
+6046 produce ABRM
+6046 strikeobj NAGATE_A 81 80 1 all
+6076 waitgone NAGATE_A 81 80 1 700
+6077 killhouse USSR_House 3
+6077 place ETNK
+6077 produce ETNK
+6077 place ABRM
+6077 produce ABRM
+6077 strikeobj NAGATE_A 81 80 1 all
+6107 waitgone NAGATE_A 81 80 1 700
+6108 killhouse USSR_House 3
+6108 place ETNK
+6108 produce ETNK
+6108 place ABRM
+6108 produce ABRM
+6108 strikeobj TESLA 85 79 1 all
+6138 waitgone TESLA 85 79 1 700
+6139 killhouse USSR_House 3
+6139 place ETNK
+6139 produce ETNK
+6139 place ABRM
+6139 produce ABRM
+6139 strikeobj TESLA 85 79 1 all
+6169 waitgone TESLA 85 79 1 700
+6170 killhouse USSR_House 3
+6170 place ETNK
+6170 produce ETNK
+6170 place ABRM
+6170 produce ABRM
+6170 strikeobj NALASR 85 81 1 all
+6200 waitgone NALASR 85 81 1 700
+6201 killhouse USSR_House 3
+6201 place ETNK
+6201 produce ETNK
+6201 place ABRM
+6201 produce ABRM
+6201 strikeobj NALASR 85 81 1 all
+6231 waitgone NALASR 85 81 1 700
+6232 killhouse USSR_House 3
+6232 place ETNK
+6232 produce ETNK
+6232 place ABRM
+6232 produce ABRM
+6232 strikeobj NATRAP 88 82 1 all
+6262 waitgone NATRAP 88 82 1 700
+6263 killhouse USSR_House 3
+6263 place ETNK
+6263 produce ETNK
+6263 place ABRM
+6263 produce ABRM
+6263 strikeobj NATRAP 88 82 1 all
+6293 waitgone NATRAP 88 82 1 700
+6294 killhouse USSR_House 3
+6294 place ETNK
+6294 produce ETNK
+6294 place ABRM
+6294 produce ABRM
+6294 strikeobj NABNKR 88 84 1 all
+6324 waitgone NABNKR 88 84 1 700
+6325 killhouse USSR_House 3
+6325 place ETNK
+6325 produce ETNK
+6325 place ABRM
+6325 produce ABRM
+6325 strikeobj NABNKR 88 84 1 all
+6355 waitgone NABNKR 88 84 1 700
+6356 killhouse USSR_House 3
+6356 place ETNK
+6356 produce ETNK
+6356 place ABRM
+6356 produce ABRM
+6356 strikeobj NATRAP 85 86 1 all
+6386 waitgone NATRAP 85 86 1 700
+6387 killhouse USSR_House 3
+6387 place ETNK
+6387 produce ETNK
+6387 place ABRM
+6387 produce ABRM
+6387 strikeobj NATRAP 85 86 1 all
+6417 waitgone NATRAP 85 86 1 700
+6418 killhouse USSR_House 3
+6418 place ETNK
+6418 produce ETNK
+6418 place ABRM
+6418 produce ABRM
+6418 strikeobj NATRAP 82 88 1 all
+6448 waitgone NATRAP 82 88 1 700
+6449 killhouse USSR_House 3
+6449 place ETNK
+6449 produce ETNK
+6449 place ABRM
+6449 produce ABRM
+6449 strikeobj NATRAP 82 88 1 all
+6479 waitgone NATRAP 82 88 1 700
+6480 killhouse USSR_House 3
+6480 place ETNK
+6480 produce ETNK
+6480 place ABRM
+6480 produce ABRM
+6480 strikeobj NATRAP 78 85 1 all
+6510 waitgone NATRAP 78 85 1 700
+6511 killhouse USSR_House 3
+6511 place ETNK
+6511 produce ETNK
+6511 place ABRM
+6511 produce ABRM
+6511 strikeobj NATRAP 78 85 1 all
+6541 waitgone NATRAP 78 85 1 700
+6542 killhouse USSR_House 3
+6542 place ETNK
+6542 produce ETNK
+6542 place ABRM
+6542 produce ABRM
+6542 strikeobj NASPOT 76 79 1 all
+6572 waitgone NASPOT 76 79 1 700
+6573 killhouse USSR_House 3
+6573 place ETNK
+6573 produce ETNK
+6573 place ABRM
+6573 produce ABRM
+6573 strikeobj NASPOT 76 79 1 all
+6603 waitgone NASPOT 76 79 1 700
+6604 killhouse USSR_House 3
+6604 place ETNK
+6604 produce ETNK
+6604 place ABRM
+6604 produce ABRM
+6604 strikeobj NAHAND 76 75 1 all
+6634 waitgone NAHAND 76 75 1 700
+6635 killhouse USSR_House 3
+6635 place ETNK
+6635 produce ETNK
+6635 place ABRM
+6635 produce ABRM
+6635 strikeobj NAHAND 76 75 1 all
+6665 waitgone NAHAND 76 75 1 700
+6666 killhouse USSR_House 3
+6666 place ETNK
+6666 produce ETNK
+6666 place ABRM
+6666 produce ABRM
+6666 strikeobj CUTARGET 73 75 1 all
+6696 waitgone CUTARGET 73 75 1 700
+6697 killhouse USSR_House 3
+6697 place ETNK
+6697 produce ETNK
+6697 place ABRM
+6697 produce ABRM
+6697 strikeobj CUTARGET 73 75 1 all
+6727 waitgone CUTARGET 73 75 1 700
+6728 killhouse USSR_House 3
+6728 place ETNK
+6728 produce ETNK
+6728 place ABRM
+6728 produce ABRM
+6728 strikeobj NAFLAK 71 75 1 all
+6758 waitgone NAFLAK 71 75 1 700
+6759 killhouse USSR_House 3
+6759 place ETNK
+6759 produce ETNK
+6759 place ABRM
+6759 produce ABRM
+6759 strikeobj NAFLAK 71 75 1 all
+6789 waitgone NAFLAK 71 75 1 700
+6790 killhouse USSR_House 3
+6790 place ETNK
+6790 produce ETNK
+6790 place ABRM
+6790 produce ABRM
+6790 strikeobj NARADR 71 70 1 all
+6820 waitgone NARADR 71 70 1 700
+6821 killhouse USSR_House 3
+6821 place ETNK
+6821 produce ETNK
+6821 place ABRM
+6821 produce ABRM
+6821 strikeobj NARADR 71 70 1 all
+6851 waitgone NARADR 71 70 1 700
+6852 killhouse USSR_House 3
+6852 place ETNK
+6852 produce ETNK
+6852 place ABRM
+6852 produce ABRM
+6852 strikeobj CUTARGET 75 72 1 all
+6882 waitgone CUTARGET 75 72 1 700
+6883 killhouse USSR_House 3
+6883 place ETNK
+6883 produce ETNK
+6883 place ABRM
+6883 produce ABRM
+6883 strikeobj CUTARGET 75 72 1 all
+6913 waitgone CUTARGET 75 72 1 700
+6914 killhouse USSR_House 3
+6914 place ETNK
+6914 produce ETNK
+6914 place ABRM
+6914 produce ABRM
+6914 strikeobj NALASR 75 68 1 all
+6944 waitgone NALASR 75 68 1 700
+6945 killhouse USSR_House 3
+6945 place ETNK
+6945 produce ETNK
+6945 place ABRM
+6945 produce ABRM
+6945 strikeobj NALASR 75 68 1 all
+6975 waitgone NALASR 75 68 1 700
+6976 killhouse USSR_House 3
+6976 place ETNK
+6976 produce ETNK
+6976 place ABRM
+6976 produce ABRM
+6976 strikeobj NACNST 78 62 1 all
+7006 waitgone NACNST 78 62 1 700
+7007 killhouse USSR_House 3
+7007 place ETNK
+7007 produce ETNK
+7007 place ABRM
+7007 produce ABRM
+7007 strikeobj NACNST 78 62 1 all
+7037 waitgone NACNST 78 62 1 700
+7038 killhouse USSR_House 3
+7038 place ETNK
+7038 produce ETNK
+7038 place ABRM
+7038 produce ABRM
+7038 strikeobj NAPOWR 70 58 1 all
+7068 waitgone NAPOWR 70 58 1 700
+7069 killhouse USSR_House 3
+7069 place ETNK
+7069 produce ETNK
+7069 place ABRM
+7069 produce ABRM
+7069 strikeobj NAPOWR 70 58 1 all
+7099 waitgone NAPOWR 70 58 1 700
+7100 killhouse USSR_House 3
+7100 place ETNK
+7100 produce ETNK
+7100 place ABRM
+7100 produce ABRM
+7100 strikeobj NAPOWR 71 55 1 all
+7130 waitgone NAPOWR 71 55 1 700
+7131 killhouse USSR_House 3
+7131 place ETNK
+7131 produce ETNK
+7131 place ABRM
+7131 produce ABRM
+7131 strikeobj NAPOWR 71 55 1 all
+7161 waitgone NAPOWR 71 55 1 700
+7162 killhouse USSR_House 3
+7162 place ETNK
+7162 produce ETNK
+7162 place ABRM
+7162 produce ABRM
+7162 strikeobj NAPOWR 69 52 1 all
+7192 waitgone NAPOWR 69 52 1 700
+7193 killhouse USSR_House 3
+7193 place ETNK
+7193 produce ETNK
+7193 place ABRM
+7193 produce ABRM
+7193 strikeobj NAPOWR 69 52 1 all
+7223 waitgone NAPOWR 69 52 1 700
+7224 killhouse USSR_House 3
+7224 place ETNK
+7224 produce ETNK
+7224 place ABRM
+7224 produce ABRM
+7224 strikeobj NASPOT 68 50 1 all
+7254 waitgone NASPOT 68 50 1 700
+7255 killhouse USSR_House 3
+7255 place ETNK
+7255 produce ETNK
+7255 place ABRM
+7255 produce ABRM
+7255 strikeobj NASPOT 68 50 1 all
+7285 waitgone NASPOT 68 50 1 700
+7286 killhouse USSR_House 3
+7286 place ETNK
+7286 produce ETNK
+7286 place ABRM
+7286 produce ABRM
+7286 strikeobj NALASR 66 73 1 all
+7316 waitgone NALASR 66 73 1 700
+7317 killhouse USSR_House 3
+7317 place ETNK
+7317 produce ETNK
+7317 place ABRM
+7317 produce ABRM
+7317 strikeobj NALASR 66 73 1 all
+7347 waitgone NALASR 66 73 1 700
+7348 killhouse USSR_House 3
+7348 place ETNK
+7348 produce ETNK
+7348 place ABRM
+7348 produce ABRM
+7348 strikeobj NATRAP 73 89 1 all
+7378 waitgone NATRAP 73 89 1 700
+7379 killhouse USSR_House 3
+7379 place ETNK
+7379 produce ETNK
+7379 place ABRM
+7379 produce ABRM
+7379 strikeobj NATRAP 73 89 1 all
+7409 waitgone NATRAP 73 89 1 700
+7410 killhouse USSR_House 3
+7410 place ETNK
+7410 produce ETNK
+7410 place ABRM
+7410 produce ABRM
+7410 strikeobj NATRAP 78 95 1 all
+7440 waitgone NATRAP 78 95 1 700
+7441 killhouse USSR_House 3
+7441 place ETNK
+7441 produce ETNK
+7441 place ABRM
+7441 produce ABRM
+7441 strikeobj NATRAP 78 95 1 all
+7471 waitgone NATRAP 78 95 1 700
+7472 killhouse USSR_House 3
+7472 place ETNK
+7472 produce ETNK
+7472 place ABRM
+7472 produce ABRM
+7472 strikeobj NATRAP 86 94 1 all
+7502 waitgone NATRAP 86 94 1 700
+7503 killhouse USSR_House 3
+7503 place ETNK
+7503 produce ETNK
+7503 place ABRM
+7503 produce ABRM
+7503 strikeobj NATRAP 86 94 1 all
+7533 waitgone NATRAP 86 94 1 700
+7534 killhouse USSR_House 3
+7534 place ETNK
+7534 produce ETNK
+7534 place ABRM
+7534 produce ABRM
+7534 strikeobj NATRAP 94 96 1 all
+7564 waitgone NATRAP 94 96 1 700
+7565 killhouse USSR_House 3
+7565 place ETNK
+7565 produce ETNK
+7565 place ABRM
+7565 produce ABRM
+7565 strikeobj NATRAP 94 96 1 all
+7595 waitgone NATRAP 94 96 1 700
+7596 killhouse USSR_House 3
+7596 place ETNK
+7596 produce ETNK
+7596 place ABRM
+7596 produce ABRM
+7596 strikeobj NATRAP 101 94 1 all
+7626 waitgone NATRAP 101 94 1 700
+7627 killhouse USSR_House 3
+7627 place ETNK
+7627 produce ETNK
+7627 place ABRM
+7627 produce ABRM
+7627 strikeobj NATRAP 101 94 1 all
+7657 waitgone NATRAP 101 94 1 700
+7658 killhouse USSR_House 3
+7658 place ETNK
+7658 produce ETNK
+7658 place ABRM
+7658 produce ABRM
+7658 strikeobj NATRAP 107 91 1 all
+7688 waitgone NATRAP 107 91 1 700
+7689 killhouse USSR_House 3
+7689 place ETNK
+7689 produce ETNK
+7689 place ABRM
+7689 produce ABRM
+7689 strikeobj NATRAP 107 91 1 all
+7719 waitgone NATRAP 107 91 1 700
+7720 killhouse USSR_House 3
+7720 place ETNK
+7720 produce ETNK
+7720 place ABRM
+7720 produce ABRM
+7720 strikeobj NATRAP 108 85 1 all
+7750 waitgone NATRAP 108 85 1 700
+7751 killhouse USSR_House 3
+7751 place ETNK
+7751 produce ETNK
+7751 place ABRM
+7751 produce ABRM
+7751 strikeobj NATRAP 108 85 1 all
+7781 waitgone NATRAP 108 85 1 700
+7782 killhouse USSR_House 3
+7782 place ETNK
+7782 produce ETNK
+7782 place ABRM
+7782 produce ABRM
+7782 strikeobj NATRAP 101 85 1 all
+7812 waitgone NATRAP 101 85 1 700
+7813 killhouse USSR_House 3
+7813 place ETNK
+7813 produce ETNK
+7813 place ABRM
+7813 produce ABRM
+7813 strikeobj NATRAP 101 85 1 all
+7843 waitgone NATRAP 101 85 1 700
+7844 killhouse USSR_House 3
+7844 place ETNK
+7844 produce ETNK
+7844 place ABRM
+7844 produce ABRM
+7844 strikeobj NATRAP 94 86 1 all
+7874 waitgone NATRAP 94 86 1 700
+7875 killhouse USSR_House 3
+7875 place ETNK
+7875 produce ETNK
+7875 place ABRM
+7875 produce ABRM
+7875 strikeobj NATRAP 94 86 1 all
+7905 waitgone NATRAP 94 86 1 700
+7906 killhouse USSR_House 3
+7906 place ETNK
+7906 produce ETNK
+7906 place ABRM
+7906 produce ABRM
+7906 strikeobj NATRAP 107 78 1 all
+7936 waitgone NATRAP 107 78 1 700
+7937 killhouse USSR_House 3
+7937 place ETNK
+7937 produce ETNK
+7937 place ABRM
+7937 produce ABRM
+7937 strikeobj NATRAP 107 78 1 all
+7967 waitgone NATRAP 107 78 1 700
+7968 killhouse USSR_House 3
+7968 place ETNK
+7968 produce ETNK
+7968 place ABRM
+7968 produce ABRM
+7968 strikeobj NATRAP 114 80 1 all
+7998 waitgone NATRAP 114 80 1 700
+7999 killhouse USSR_House 3
+7999 place ETNK
+7999 produce ETNK
+7999 place ABRM
+7999 produce ABRM
+7999 strikeobj NATRAP 114 80 1 all
+8029 waitgone NATRAP 114 80 1 700
+8030 killhouse USSR_House 3
+8030 place ETNK
+8030 produce ETNK
+8030 place ABRM
+8030 produce ABRM
+8030 strikeobj NATRAP 120 80 1 all
+8060 waitgone NATRAP 120 80 1 700
+8061 killhouse USSR_House 3
+8061 place ETNK
+8061 produce ETNK
+8061 place ABRM
+8061 produce ABRM
+8061 strikeobj NATRAP 120 80 1 all
+8091 waitgone NATRAP 120 80 1 700
+8092 killhouse USSR_House 3
+8092 place ETNK
+8092 produce ETNK
+8092 place ABRM
+8092 produce ABRM
+8092 strikeobj NATRAP 121 73 1 all
+8122 waitgone NATRAP 121 73 1 700
+8123 killhouse USSR_House 3
+8123 place ETNK
+8123 produce ETNK
+8123 place ABRM
+8123 produce ABRM
+8123 strikeobj NATRAP 121 73 1 all
+8153 waitgone NATRAP 121 73 1 700
+8154 killhouse USSR_House 3
+8154 place ETNK
+8154 produce ETNK
+8154 place ABRM
+8154 produce ABRM
+8154 strikeobj NATRAP 114 74 1 all
+8184 waitgone NATRAP 114 74 1 700
+8185 killhouse USSR_House 3
+8185 place ETNK
+8185 produce ETNK
+8185 place ABRM
+8185 produce ABRM
+8185 strikeobj NATRAP 114 74 1 all
+8215 waitgone NATRAP 114 74 1 700
+8216 killhouse USSR_House 3
+8216 place ETNK
+8216 produce ETNK
+8216 place ABRM
+8216 produce ABRM
+8216 strikeobj NABNKR 110 69 1 all
+8246 waitgone NABNKR 110 69 1 700
+8247 killhouse USSR_House 3
+8247 place ETNK
+8247 produce ETNK
+8247 place ABRM
+8247 produce ABRM
+8247 strikeobj NABNKR 110 69 1 all
+8277 waitgone NABNKR 110 69 1 700
+8278 killhouse USSR_House 3
+8278 place ETNK
+8278 produce ETNK
+8278 place ABRM
+8278 produce ABRM
+8278 strikeobj NATRAP 111 67 1 all
+8308 waitgone NATRAP 111 67 1 700
+8309 killhouse USSR_House 3
+8309 place ETNK
+8309 produce ETNK
+8309 place ABRM
+8309 produce ABRM
+8309 strikeobj NATRAP 111 67 1 all
+8339 waitgone NATRAP 111 67 1 700
+8340 killhouse USSR_House 3
+8340 place ETNK
+8340 produce ETNK
+8340 place ABRM
+8340 produce ABRM
+8340 strikeobj NATRAP 115 62 1 all
+8370 waitgone NATRAP 115 62 1 700
+8371 killhouse USSR_House 3
+8371 place ETNK
+8371 produce ETNK
+8371 place ABRM
+8371 produce ABRM
+8371 strikeobj NATRAP 115 62 1 all
+8401 waitgone NATRAP 115 62 1 700
+8402 killhouse USSR_House 3
+8402 place ETNK
+8402 produce ETNK
+8402 place ABRM
+8402 produce ABRM
+8402 strikeobj NATRAP 122 65 1 all
+8432 waitgone NATRAP 122 65 1 700
+8433 killhouse USSR_House 3
+8433 place ETNK
+8433 produce ETNK
+8433 place ABRM
+8433 produce ABRM
+8433 strikeobj NATRAP 122 65 1 all
+8463 waitgone NATRAP 122 65 1 700
+8464 killhouse USSR_House 3
+8464 place ETNK
+8464 produce ETNK
+8464 place ABRM
+8464 produce ABRM
+8464 strikeobj NATRAP 111 54 1 all
+8494 waitgone NATRAP 111 54 1 700
+8495 killhouse USSR_House 3
+8495 place ETNK
+8495 produce ETNK
+8495 place ABRM
+8495 produce ABRM
+8495 strikeobj NATRAP 111 54 1 all
+8525 waitgone NATRAP 111 54 1 700
+8526 killhouse USSR_House 3
+8526 place ETNK
+8526 produce ETNK
+8526 place ABRM
+8526 produce ABRM
+8526 strikeobj NATRAP 108 58 1 all
+8556 waitgone NATRAP 108 58 1 700
+8557 killhouse USSR_House 3
+8557 place ETNK
+8557 produce ETNK
+8557 place ABRM
+8557 produce ABRM
+8557 strikeobj NATRAP 108 58 1 all
+8587 waitgone NATRAP 108 58 1 700
+8588 killhouse USSR_House 3
+8588 place ETNK
+8588 produce ETNK
+8588 place ABRM
+8588 produce ABRM
+8588 strikeobj NALASR 105 64 1 all
+8618 waitgone NALASR 105 64 1 700
+8619 killhouse USSR_House 3
+8619 place ETNK
+8619 produce ETNK
+8619 place ABRM
+8619 produce ABRM
+8619 strikeobj NALASR 105 64 1 all
+8649 waitgone NALASR 105 64 1 700
+8650 killhouse USSR_House 3
+8650 place ETNK
+8650 produce ETNK
+8650 place ABRM
+8650 produce ABRM
+8650 strikeobj TESLA 101 65 1 all
+8680 waitgone TESLA 101 65 1 700
+8681 killhouse USSR_House 3
+8681 place ETNK
+8681 produce ETNK
+8681 place ABRM
+8681 produce ABRM
+8681 strikeobj TESLA 101 65 1 all
+8711 waitgone TESLA 101 65 1 700
+8712 killhouse USSR_House 3
+8712 place ETNK
+8712 produce ETNK
+8712 place ABRM
+8712 produce ABRM
+8712 strikeobj NALASR 102 69 1 all
+8742 waitgone NALASR 102 69 1 700
+8743 killhouse USSR_House 3
+8743 place ETNK
+8743 produce ETNK
+8743 place ABRM
+8743 produce ABRM
+8743 strikeobj NALASR 102 69 1 all
+8773 waitgone NALASR 102 69 1 700
+8774 killhouse USSR_House 3
+8774 place ETNK
+8774 produce ETNK
+8774 place ABRM
+8774 produce ABRM
+8774 strikeobj NATRAP 105 70 1 all
+8804 waitgone NATRAP 105 70 1 700
+8805 killhouse USSR_House 3
+8805 place ETNK
+8805 produce ETNK
+8805 place ABRM
+8805 produce ABRM
+8805 strikeobj NATRAP 105 70 1 all
+8835 waitgone NATRAP 105 70 1 700
+8836 killhouse USSR_House 3
+8836 place ETNK
+8836 produce ETNK
+8836 place ABRM
+8836 produce ABRM
+8836 strikeobj NATRAP 102 55 1 all
+8866 waitgone NATRAP 102 55 1 700
+8867 killhouse USSR_House 3
+8867 place ETNK
+8867 produce ETNK
+8867 place ABRM
+8867 produce ABRM
+8867 strikeobj NATRAP 102 55 1 all
+8897 waitgone NATRAP 102 55 1 700
+8898 killhouse USSR_House 3
+8898 place ETNK
+8898 produce ETNK
+8898 place ABRM
+8898 produce ABRM
+8898 strikeobj NATRAP 104 48 1 all
+8928 waitgone NATRAP 104 48 1 700
+8929 killhouse USSR_House 3
+8929 place ETNK
+8929 produce ETNK
+8929 place ABRM
+8929 produce ABRM
+8929 strikeobj NATRAP 104 48 1 all
+8959 waitgone NATRAP 104 48 1 700
+8960 killhouse USSR_House 3
+8960 place ETNK
+8960 produce ETNK
+8960 place ABRM
+8960 produce ABRM
+8960 strikeobj NATRAP 109 44 1 all
+8990 waitgone NATRAP 109 44 1 700
+8991 killhouse USSR_House 3
+8991 place ETNK
+8991 produce ETNK
+8991 place ABRM
+8991 produce ABRM
+8991 strikeobj NATRAP 109 44 1 all
+9021 waitgone NATRAP 109 44 1 700
+9022 killhouse USSR_House 3
+9022 place ETNK
+9022 produce ETNK
+9022 place ABRM
+9022 produce ABRM
+9022 strikeobj NATRAP 116 40 1 all
+9052 waitgone NATRAP 116 40 1 700
+9053 killhouse USSR_House 3
+9053 place ETNK
+9053 produce ETNK
+9053 place ABRM
+9053 produce ABRM
+9053 strikeobj NATRAP 116 40 1 all
+9083 waitgone NATRAP 116 40 1 700
+9084 killhouse USSR_House 3
+9084 place ETNK
+9084 produce ETNK
+9084 place ABRM
+9084 produce ABRM
+9084 strikeobj NATRAP 123 40 1 all
+9114 waitgone NATRAP 123 40 1 700
+9115 killhouse USSR_House 3
+9115 place ETNK
+9115 produce ETNK
+9115 place ABRM
+9115 produce ABRM
+9115 strikeobj NATRAP 123 40 1 all
+9145 waitgone NATRAP 123 40 1 700
+9146 killhouse USSR_House 3
+9146 place ETNK
+9146 produce ETNK
+9146 place ABRM
+9146 produce ABRM
+9146 strikeobj NATRAP 120 32 1 all
+9176 waitgone NATRAP 120 32 1 700
+9177 killhouse USSR_House 3
+9177 place ETNK
+9177 produce ETNK
+9177 place ABRM
+9177 produce ABRM
+9177 strikeobj NATRAP 120 32 1 all
+9207 waitgone NATRAP 120 32 1 700
+9208 killhouse USSR_House 3
+9208 place ETNK
+9208 produce ETNK
+9208 place ABRM
+9208 produce ABRM
+9208 strikeobj NALASR 116 30 1 all
+9238 waitgone NALASR 116 30 1 700
+9239 killhouse USSR_House 3
+9239 place ETNK
+9239 produce ETNK
+9239 place ABRM
+9239 produce ABRM
+9239 strikeobj NALASR 116 30 1 all
+9269 waitgone NALASR 116 30 1 700
+9270 killhouse USSR_House 3
+9270 place ETNK
+9270 produce ETNK
+9270 place ABRM
+9270 produce ABRM
+9270 strikeobj NAFLAK 112 32 1 all
+9300 waitgone NAFLAK 112 32 1 700
+9301 killhouse USSR_House 3
+9301 place ETNK
+9301 produce ETNK
+9301 place ABRM
+9301 produce ABRM
+9301 strikeobj NAFLAK 112 32 1 all
+9331 waitgone NAFLAK 112 32 1 700
+9332 killhouse USSR_House 3
+9332 place ETNK
+9332 produce ETNK
+9332 place ABRM
+9332 produce ABRM
+9332 strikeobj NAPOWR 110 29 1 all
+9362 waitgone NAPOWR 110 29 1 700
+9363 killhouse USSR_House 3
+9363 place ETNK
+9363 produce ETNK
+9363 place ABRM
+9363 produce ABRM
+9363 strikeobj NAPOWR 110 29 1 all
+9393 waitgone NAPOWR 110 29 1 700
+9394 killhouse USSR_House 3
+9394 place ETNK
+9394 produce ETNK
+9394 place ABRM
+9394 produce ABRM
+9394 strikeobj NAPOWR 112 26 1 all
+9424 waitgone NAPOWR 112 26 1 700
+9425 killhouse USSR_House 3
+9425 place ETNK
+9425 produce ETNK
+9425 place ABRM
+9425 produce ABRM
+9425 strikeobj NAPOWR 112 26 1 all
+9455 waitgone NAPOWR 112 26 1 700
+9456 killhouse USSR_House 3
+9456 place ETNK
+9456 produce ETNK
+9456 place ABRM
+9456 produce ABRM
+9456 strikeobj NAPOWR 106 21 1 all
+9486 waitgone NAPOWR 106 21 1 700
+9487 killhouse USSR_House 3
+9487 place ETNK
+9487 produce ETNK
+9487 place ABRM
+9487 produce ABRM
+9487 strikeobj NAPOWR 106 21 1 all
+9517 waitgone NAPOWR 106 21 1 700
+9518 killhouse USSR_House 3
+9518 place ETNK
+9518 produce ETNK
+9518 place ABRM
+9518 produce ABRM
+9518 strikeobj NAPOWR 107 18 1 all
+9548 waitgone NAPOWR 107 18 1 700
+9549 killhouse USSR_House 3
+9549 place ETNK
+9549 produce ETNK
+9549 place ABRM
+9549 produce ABRM
+9549 strikeobj NAPOWR 107 18 1 all
+9579 waitgone NAPOWR 107 18 1 700
+9580 killhouse USSR_House 3
+9580 place ETNK
+9580 produce ETNK
+9580 place ABRM
+9580 produce ABRM
+9580 strikeobj NAPOWR 104 24 1 all
+9610 waitgone NAPOWR 104 24 1 700
+9611 killhouse USSR_House 3
+9611 place ETNK
+9611 produce ETNK
+9611 place ABRM
+9611 produce ABRM
+9611 strikeobj NAPOWR 104 24 1 all
+9641 waitgone NAPOWR 104 24 1 700
+9642 killhouse USSR_House 3
+9642 place ETNK
+9642 produce ETNK
+9642 place ABRM
+9642 produce ABRM
+9642 strikeobj NAPOWR 103 27 1 all
+9672 waitgone NAPOWR 103 27 1 700
+9673 killhouse USSR_House 3
+9673 place ETNK
+9673 produce ETNK
+9673 place ABRM
+9673 produce ABRM
+9673 strikeobj NAPOWR 103 27 1 all
+9703 waitgone NAPOWR 103 27 1 700
+9704 killhouse USSR_House 3
+9704 place ETNK
+9704 produce ETNK
+9704 place ABRM
+9704 produce ABRM
+9704 strikeobj NAPOWR 104 30 1 all
+9734 waitgone NAPOWR 104 30 1 700
+9735 killhouse USSR_House 3
+9735 place ETNK
+9735 produce ETNK
+9735 place ABRM
+9735 produce ABRM
+9735 strikeobj NAPOWR 104 30 1 all
+9765 waitgone NAPOWR 104 30 1 700
+9766 killhouse USSR_House 3
+9766 place ETNK
+9766 produce ETNK
+9766 place ABRM
+9766 produce ABRM
+9766 strikeobj NAFLAK 105 34 1 all
+9796 waitgone NAFLAK 105 34 1 700
+9797 killhouse USSR_House 3
+9797 place ETNK
+9797 produce ETNK
+9797 place ABRM
+9797 produce ABRM
+9797 strikeobj NAFLAK 105 34 1 all
+9827 waitgone NAFLAK 105 34 1 700
+9828 killhouse USSR_House 3
+9828 place ETNK
+9828 produce ETNK
+9828 place ABRM
+9828 produce ABRM
+9828 strikeobj NALASR 109 34 1 all
+9858 waitgone NALASR 109 34 1 700
+9859 killhouse USSR_House 3
+9859 place ETNK
+9859 produce ETNK
+9859 place ABRM
+9859 produce ABRM
+9859 strikeobj NALASR 109 34 1 all
+9889 waitgone NALASR 109 34 1 700
+9890 killhouse USSR_House 3
+9890 place ETNK
+9890 produce ETNK
+9890 place ABRM
+9890 produce ABRM
+9890 strikeobj NALASR 101 33 1 all
+9920 waitgone NALASR 101 33 1 700
+9921 killhouse USSR_House 3
+9921 place ETNK
+9921 produce ETNK
+9921 place ABRM
+9921 produce ABRM
+9921 strikeobj NALASR 101 33 1 all
+9951 waitgone NALASR 101 33 1 700
+9952 killhouse USSR_House 3
+9952 place ETNK
+9952 produce ETNK
+9952 place ABRM
+9952 produce ABRM
+9952 strikeobj NAPOWR 99 29 1 all
+9982 waitgone NAPOWR 99 29 1 700
+9983 killhouse USSR_House 3
+9983 place ETNK
+9983 produce ETNK
+9983 place ABRM
+9983 produce ABRM
+9983 strikeobj NAPOWR 99 29 1 all
+10013 waitgone NAPOWR 99 29 1 700
+10014 killhouse USSR_House 3
+10014 place ETNK
+10014 produce ETNK
+10014 place ABRM
+10014 produce ABRM
+10014 strikeobj NAFLAK 97 30 1 all
+10044 waitgone NAFLAK 97 30 1 700
+10045 killhouse USSR_House 3
+10045 place ETNK
+10045 produce ETNK
+10045 place ABRM
+10045 produce ABRM
+10045 strikeobj NAFLAK 97 30 1 all
+10075 waitgone NAFLAK 97 30 1 700
+10076 killhouse USSR_House 3
+10076 place ETNK
+10076 produce ETNK
+10076 place ABRM
+10076 produce ABRM
+10076 strikeobj NAPOWR 99 24 1 all
+10106 waitgone NAPOWR 99 24 1 700
+10107 killhouse USSR_House 3
+10107 place ETNK
+10107 produce ETNK
+10107 place ABRM
+10107 produce ABRM
+10107 strikeobj NAPOWR 99 24 1 all
+10137 waitgone NAPOWR 99 24 1 700
+10138 killhouse USSR_House 3
+10138 place ETNK
+10138 produce ETNK
+10138 place ABRM
+10138 produce ABRM
+10138 strikeobj NATRAP 97 38 1 all
+10168 waitgone NATRAP 97 38 1 700
+10169 killhouse USSR_House 3
+10169 place ETNK
+10169 produce ETNK
+10169 place ABRM
+10169 produce ABRM
+10169 strikeobj NATRAP 97 38 1 all
+10199 waitgone NATRAP 97 38 1 700
+10200 killhouse USSR_House 3
+10200 place ETNK
+10200 produce ETNK
+10200 place ABRM
+10200 produce ABRM
+10200 strikeobj NATRAP 117 49 1 all
+10230 waitgone NATRAP 117 49 1 700
+10231 killhouse USSR_House 3
+10231 place ETNK
+10231 produce ETNK
+10231 place ABRM
+10231 produce ABRM
+10231 strikeobj NATRAP 117 49 1 all
+10261 waitgone NATRAP 117 49 1 700
+10262 killhouse USSR_House 3
+10262 place ETNK
+10262 produce ETNK
+10262 place ABRM
+10262 produce ABRM
+10262 strikeobj NATRAP 115 88 1 all
+10292 waitgone NATRAP 115 88 1 700
+10293 killhouse USSR_House 3
+10293 place ETNK
+10293 produce ETNK
+10293 place ABRM
+10293 produce ABRM
+10293 strikeobj NATRAP 115 88 1 all
+10323 waitgone NATRAP 115 88 1 700
+10324 killhouse USSR_House 3
+10324 place ETNK
+10324 produce ETNK
+10324 place ABRM
+10324 produce ABRM
+10324 strikeobj TESLA 95 110 1 all
+10354 waitgone TESLA 95 110 1 700
+10355 killhouse USSR_House 3
+10355 place ETNK
+10355 produce ETNK
+10355 place ABRM
+10355 produce ABRM
+10355 strikeobj TESLA 95 110 1 all
+10385 waitgone TESLA 95 110 1 700
+10386 killhouse USSR_House 3
+10386 place ETNK
+10386 produce ETNK
+10386 place ABRM
+10386 produce ABRM
+10386 strikeobj GAGATE_D 95 112 1 all
+10416 waitgone GAGATE_D 95 112 1 700
+10417 killhouse USSR_House 3
+10417 place ETNK
+10417 produce ETNK
+10417 place ABRM
+10417 produce ABRM
+10417 strikeobj GAGATE_D 95 112 1 all
+10447 waitgone GAGATE_D 95 112 1 700
+10448 killhouse USSR_House 3
+10448 place ETNK
+10448 produce ETNK
+10448 place ABRM
+10448 produce ABRM
+10448 strikeobj TESLA 95 116 1 all
+10478 waitgone TESLA 95 116 1 700
+10479 killhouse USSR_House 3
+10479 place ETNK
+10479 produce ETNK
+10479 place ABRM
+10479 produce ABRM
+10479 strikeobj TESLA 95 116 1 all
+10509 waitgone TESLA 95 116 1 700
+10510 killhouse USSR_House 3
+10510 place ETNK
+10510 produce ETNK
+10510 place ABRM
+10510 produce ABRM
+10510 strikeobj TESLA 94 121 1 all
+10540 waitgone TESLA 94 121 1 700
+10541 killhouse USSR_House 3
+10541 place ETNK
+10541 produce ETNK
+10541 place ABRM
+10541 produce ABRM
+10541 strikeobj TESLA 94 121 1 all
+10571 waitgone TESLA 94 121 1 700
+10572 killhouse USSR_House 3
+10572 place ETNK
+10572 produce ETNK
+10572 place ABRM
+10572 produce ABRM
+10572 strikeobj GAAIRC 92 127 1 all
+10602 waitgone GAAIRC 92 127 1 700
+10603 killhouse USSR_House 3
+10603 place ETNK
+10603 produce ETNK
+10603 place ABRM
+10603 produce ABRM
+10603 strikeobj GAAIRC 92 127 1 all
+10633 waitgone GAAIRC 92 127 1 700
+10634 killhouse USSR_House 3
+10634 place ETNK
+10634 produce ETNK
+10634 place ABRM
+10634 produce ABRM
+10634 strikeobj GAGATE_C 86 122 1 all
+10664 waitgone GAGATE_C 86 122 1 700
+10665 killhouse USSR_House 3
+10665 place ETNK
+10665 produce ETNK
+10665 place ABRM
+10665 produce ABRM
+10665 strikeobj GAGATE_C 86 122 1 all
+10695 waitgone GAGATE_C 86 122 1 700
+10696 killhouse USSR_House 3
+10696 place ETNK
+10696 produce ETNK
+10696 place ABRM
+10696 produce ABRM
+10696 strikeobj GAPOWR 83 119 1 all
+10726 waitgone GAPOWR 83 119 1 700
+10727 killhouse USSR_House 3
+10727 place ETNK
+10727 produce ETNK
+10727 place ABRM
+10727 produce ABRM
+10727 strikeobj GAPOWR 83 119 1 all
+10757 waitgone GAPOWR 83 119 1 700
+10758 killhouse USSR_House 3
+10758 place ETNK
+10758 produce ETNK
+10758 place ABRM
+10758 produce ABRM
+10758 strikeobj GAPOWR 80 119 1 all
+10788 waitgone GAPOWR 80 119 1 700
+10789 killhouse USSR_House 3
+10789 place ETNK
+10789 produce ETNK
+10789 place ABRM
+10789 produce ABRM
+10789 strikeobj GAPOWR 80 119 1 all
+10819 waitgone GAPOWR 80 119 1 700
+10820 killhouse USSR_House 3
+10820 place ETNK
+10820 produce ETNK
+10820 place ABRM
+10820 produce ABRM
+10820 strikeobj AMMOCRAT 80 116 1 all
+10850 waitgone AMMOCRAT 80 116 1 700
+10851 killhouse USSR_House 3
+10851 place ETNK
+10851 produce ETNK
+10851 place ABRM
+10851 produce ABRM
+10851 strikeobj AMMOCRAT 80 116 1 all
+10881 waitgone AMMOCRAT 80 116 1 700
+10882 killhouse USSR_House 3
+10882 place ETNK
+10882 produce ETNK
+10882 place ABRM
+10882 produce ABRM
+10882 strikeobj AMMOCRAT 81 113 1 all
+10912 waitgone AMMOCRAT 81 113 1 700
+10913 killhouse USSR_House 3
+10913 place ETNK
+10913 produce ETNK
+10913 place ABRM
+10913 produce ABRM
+10913 strikeobj AMMOCRAT 81 113 1 all
+10943 waitgone AMMOCRAT 81 113 1 700
+10944 killhouse USSR_House 3
+10944 place ETNK
+10944 produce ETNK
+10944 place ABRM
+10944 produce ABRM
+10944 strikeobj KENNL 84 114 1 all
+10974 waitgone KENNL 84 114 1 700
+10975 killhouse USSR_House 3
+10975 place ETNK
+10975 produce ETNK
+10975 place ABRM
+10975 produce ABRM
+10975 strikeobj KENNL 84 114 1 all
+11005 waitgone KENNL 84 114 1 700
+11006 killhouse USSR_House 3
+11006 place ETNK
+11006 produce ETNK
+11006 place ABRM
+11006 produce ABRM
+11006 strikeobj GADEPO 85 108 1 all
+11036 waitgone GADEPO 85 108 1 700
+11037 killhouse USSR_House 3
+11037 place ETNK
+11037 produce ETNK
+11037 place ABRM
+11037 produce ABRM
+11037 strikeobj GADEPO 85 108 1 all
+11067 waitgone GADEPO 85 108 1 700
+11068 killhouse USSR_House 3
+11068 place ETNK
+11068 produce ETNK
+11068 place ABRM
+11068 produce ABRM
+11068 strikeobj GAPOWR 82 108 1 all
+11098 waitgone GAPOWR 82 108 1 700
+11099 killhouse USSR_House 3
+11099 place ETNK
+11099 produce ETNK
+11099 place ABRM
+11099 produce ABRM
+11099 strikeobj GAPOWR 82 108 1 all
+11129 waitgone GAPOWR 82 108 1 700
+11130 killhouse USSR_House 3
+11130 place ETNK
+11130 produce ETNK
+11130 place ABRM
+11130 produce ABRM
+11130 strikeobj GAPOWR 88 108 1 all
+11160 waitgone GAPOWR 88 108 1 700
+11161 killhouse USSR_House 3
+11161 place ETNK
+11161 produce ETNK
+11161 place ABRM
+11161 produce ABRM
+11161 strikeobj GAPOWR 88 108 1 all
+11191 waitgone GAPOWR 88 108 1 700
+11192 killhouse USSR_House 3
+11192 place ETNK
+11192 produce ETNK
+11192 place ABRM
+11192 produce ABRM
+11192 strikeobj GACNST 90 115 1 all
+11222 waitgone GACNST 90 115 1 700
+11223 killhouse USSR_House 3
+11223 place ETNK
+11223 produce ETNK
+11223 place ABRM
+11223 produce ABRM
+11223 strikeobj GACNST 90 115 1 all
+11253 waitgone GACNST 90 115 1 700
+11254 killhouse USSR_House 3
+11254 place ETNK
+11254 produce ETNK
+11254 place ABRM
+11254 produce ABRM
+11254 strikeobj GAWEAP 69 131 1 all
+11284 waitgone GAWEAP 69 131 1 700
+11285 killhouse USSR_House 3
+11285 place ETNK
+11285 produce ETNK
+11285 place ABRM
+11285 produce ABRM
+11285 strikeobj GAWEAP 69 131 1 all
+11315 waitgone GAWEAP 69 131 1 700
+11316 capture ENGINEER 83 131
+11316 produce ENGINEER
+11316 killhouse USSR_House 3
+11316 place ETNK
+11316 produce ETNK
+11316 place ABRM
+11316 produce ABRM
+11616 capture ENGINEER 83 131
+11616 produce ENGINEER
+11616 killhouse USSR_House 3
+11616 place ETNK
+11616 produce ETNK
+11616 place ABRM
+11616 produce ABRM
+11916 capture ENGINEER 83 131
+11916 produce ENGINEER
+11916 killhouse USSR_House 3
+11916 place ETNK
+11916 produce ETNK
+11916 place ABRM
+11916 produce ABRM
+12216 capture ENGINEER 83 131
+12216 produce ENGINEER
+12216 killhouse USSR_House 3
+12216 place ETNK
+12216 produce ETNK
+12216 place ABRM
+12216 produce ABRM
+12516 capture ENGINEER 83 131
+12516 produce ENGINEER
+12516 killhouse USSR_House 3
+12516 place ETNK
+12516 produce ETNK
+12516 place ABRM
+12516 produce ABRM
+12816 capture ENGINEER 83 131
+12816 produce ENGINEER
+12816 killhouse USSR_House 3
+12816 place ETNK
+12816 produce ETNK
+12816 place ABRM
+12816 produce ABRM
+13116 capture ENGINEER 83 131
+13116 produce ENGINEER
+13116 killhouse USSR_House 3
+13116 place ETNK
+13116 produce ETNK
+13116 place ABRM
+13116 produce ABRM
+13416 capture ENGINEER 83 131
+13416 produce ENGINEER
+13416 killhouse USSR_House 3
+13416 place ETNK
+13416 produce ETNK
+13416 place ABRM
+13416 produce ABRM
+13716 capture ENGINEER 83 131
+13716 produce ENGINEER
+13716 killhouse USSR_House 3
+13716 place ETNK
+13716 produce ETNK
+13716 place ABRM
+13716 produce ABRM
+14016 capture ENGINEER 83 131
+14016 produce ENGINEER
+14016 killhouse USSR_House 3
+14016 place ETNK
+14016 produce ETNK
+14016 place ABRM
+14016 produce ABRM
+14317 killhouse USSR_House 3
+14317 place ETNK
+14317 produce ETNK
+14317 place ABRM
+14317 produce ABRM
+14317 strikeobj GAAIRC 92 127 1 all
+14347 waitgone GAAIRC 92 127 1 700
+14348 killhouse USSR_House 3
+14348 place ETNK
+14348 produce ETNK
+14348 place ABRM
+14348 produce ABRM
+14348 strikeobj GAAIRC 92 127 1 all
+14378 waitgone GAAIRC 92 127 1 700
+14379 killhouse USSR_House 3
+14379 place ETNK
+14379 produce ETNK
+14379 place ABRM
+14379 produce ABRM
+14379 strikeobj GACNST 90 115 1 all
+14409 waitgone GACNST 90 115 1 700
+14410 killhouse USSR_House 3
+14410 place ETNK
+14410 produce ETNK
+14410 place ABRM
+14410 produce ABRM
+14410 strikeobj GACNST 90 115 1 all
+14440 waitgone GACNST 90 115 1 700
+14441 killhouse USSR_House 3
+14441 place ETNK
+14441 produce ETNK
+14441 place ABRM
+14441 produce ABRM
+14441 strikeobj GADEPO 85 108 1 all
+14471 waitgone GADEPO 85 108 1 700
+14472 killhouse USSR_House 3
+14472 place ETNK
+14472 produce ETNK
+14472 place ABRM
+14472 produce ABRM
+14472 strikeobj GADEPO 85 108 1 all
+14502 waitgone GADEPO 85 108 1 700
+14503 killhouse USSR_House 3
+14503 place ETNK
+14503 produce ETNK
+14503 place ABRM
+14503 produce ABRM
+14503 strikeobj GAWEAP 69 131 1 all
+14533 waitgone GAWEAP 69 131 1 700
+14534 killhouse USSR_House 3
+14534 place ETNK
+14534 produce ETNK
+14534 place ABRM
+14534 produce ABRM
+14534 strikeobj GAWEAP 69 131 1 all
+14564 waitgone GAWEAP 69 131 1 700
+14565 killhouse USSR_House 3
+14565 place ETNK
+14565 produce ETNK
+14565 place ABRM
+14565 produce ABRM
+14565 strikeobj GAREFN 89 148 1 all
+14595 waitgone GAREFN 89 148 1 700
+14596 killhouse USSR_House 3
+14596 place ETNK
+14596 produce ETNK
+14596 place ABRM
+14596 produce ABRM
+14596 strikeobj GAREFN 89 148 1 all
+14626 waitgone GAREFN 89 148 1 700
+14627 killhouse USSR_House 3
+14627 place ETNK
+14627 produce ETNK
+14627 place ABRM
+14627 produce ABRM
+14627 strikeobj NAHAND 76 75 1 all
+14657 waitgone NAHAND 76 75 1 700
+14658 killhouse USSR_House 3
+14658 place ETNK
+14658 produce ETNK
+14658 place ABRM
+14658 produce ABRM
+14658 strikeobj NAHAND 76 75 1 all
+14688 waitgone NAHAND 76 75 1 700
+14689 killhouse USSR_House 3
+14689 place ETNK
+14689 produce ETNK
+14689 place ABRM
+14689 produce ABRM
+14689 strikeobj NARADR 71 70 1 all
+14719 waitgone NARADR 71 70 1 700
+14720 killhouse USSR_House 3
+14720 place ETNK
+14720 produce ETNK
+14720 place ABRM
+14720 produce ABRM
+14720 strikeobj NARADR 71 70 1 all
+14750 waitgone NARADR 71 70 1 700
+14751 killhouse USSR_House 3
+14751 place ETNK
+14751 produce ETNK
+14751 place ABRM
+14751 produce ABRM
+14751 strikeobj NAREFN 71 63 1 all
+14781 waitgone NAREFN 71 63 1 700
+14782 killhouse USSR_House 3
+14782 place ETNK
+14782 produce ETNK
+14782 place ABRM
+14782 produce ABRM
+14782 strikeobj NAREFN 71 63 1 all
+14812 waitgone NAREFN 71 63 1 700
+14813 killhouse USSR_House 3
+14813 place ETNK
+14813 produce ETNK
+14813 place ABRM
+14813 produce ABRM
+14813 strikeobj NACNST 78 62 1 all
+14843 waitgone NACNST 78 62 1 700
+14844 killhouse USSR_House 3
+14844 place ETNK
+14844 produce ETNK
+14844 place ABRM
+14844 produce ABRM
+14844 strikeobj NACNST 78 62 1 all
+14874 waitgone NACNST 78 62 1 700
+14875 killhouse USSR_House 3
+14875 place ETNK
+14875 produce ETNK
+14875 place ABRM
+14875 produce ABRM
+14875 strikeobj NAWEAP 89 61 1 all
+14905 waitgone NAWEAP 89 61 1 700
+14906 killhouse USSR_House 3
+14906 place ETNK
+14906 produce ETNK
+14906 place ABRM
+14906 produce ABRM
+14906 strikeobj NAWEAP 89 61 1 all
+14936 waitgone NAWEAP 89 61 1 700
+14937 killhouse USSR_House 3
+14937 place ETNK
+14937 produce ETNK
+14937 place ABRM
+14937 produce ABRM
+14937 strikeobj NAREFN 91 55 1 all
+14967 waitgone NAREFN 91 55 1 700
+14968 killhouse USSR_House 3
+14968 place ETNK
+14968 produce ETNK
+14968 place ABRM
+14968 produce ABRM
+14968 strikeobj NAREFN 91 55 1 all
+14998 waitgone NAREFN 91 55 1 700
+14999 killhouse USSR_House 3
+14999 place ETNK
+14999 produce ETNK
+14999 place ABRM
+14999 produce ABRM
+14999 strikeobj NAPRIS 92 51 1 all
+15029 waitgone NAPRIS 92 51 1 700
+15030 killhouse USSR_House 3
+15030 place ETNK
+15030 produce ETNK
+15030 place ABRM
+15030 produce ABRM
+15030 strikeobj NAPRIS 92 51 1 all
+15060 waitgone NAPRIS 92 51 1 700
+15061 killhouse USSR_House 3
+15061 place ETNK
+15061 produce ETNK
+15061 place ABRM
+15061 produce ABRM
+15061 strikeobj * 80 70 300 all
+15062 waitgone * 80 70 300 400
+15063 killhouse USSR_House 3
+15063 place ETNK
+15063 produce ETNK
+15063 place ABRM
+15063 produce ABRM
+15063 strikeobj * 80 70 300 all
+15064 waitgone * 80 70 300 400
+15065 killhouse USSR_House 3
+15065 place ETNK
+15065 produce ETNK
+15065 place ABRM
+15065 produce ABRM
+15065 strikeobj * 80 70 300 all
+15066 waitgone * 80 70 300 400
+15067 killhouse USSR_House 3
+15067 place ETNK
+15067 produce ETNK
+15067 place ABRM
+15067 produce ABRM
+15067 strikeobj * 80 70 300 all
+15068 waitgone * 80 70 300 400
+15069 killhouse USSR_House 3
+15069 place ETNK
+15069 produce ETNK
+15069 place ABRM
+15069 produce ABRM
+15069 strikeobj * 80 70 300 all
+15070 waitgone * 80 70 300 400
+15071 killhouse USSR_House 3
+15071 place ETNK
+15071 produce ETNK
+15071 place ABRM
+15071 produce ABRM
+15071 strikeobj * 80 70 300 all
+15072 waitgone * 80 70 300 400
+15073 killhouse USSR_House 3
+15073 place ETNK
+15073 produce ETNK
+15073 place ABRM
+15073 produce ABRM
+15073 strikeobj * 80 70 300 all
+15074 waitgone * 80 70 300 400
+15075 killhouse USSR_House 3
+15075 place ETNK
+15075 produce ETNK
+15075 place ABRM
+15075 produce ABRM
+15075 strikeobj * 80 70 300 all
+15076 waitgone * 80 70 300 400
+15077 killhouse USSR_House 3
+15077 place ETNK
+15077 produce ETNK
+15077 place ABRM
+15077 produce ABRM
+15077 strikeobj * 80 70 300 all
+15078 waitgone * 80 70 300 400
+15079 killhouse USSR_House 3
+15079 place ETNK
+15079 produce ETNK
+15079 place ABRM
+15079 produce ABRM
+15079 strikeobj * 80 70 300 all
+15080 waitgone * 80 70 300 400
+15081 killhouse USSR_House 3
+15081 place ETNK
+15081 produce ETNK
+15081 place ABRM
+15081 produce ABRM
+15081 strikeobj * 80 70 300 all
+15082 waitgone * 80 70 300 400
+15083 killhouse USSR_House 3
+15083 place ETNK
+15083 produce ETNK
+15083 place ABRM
+15083 produce ABRM
+15083 strikeobj * 80 70 300 all
+15084 waitgone * 80 70 300 400
+15085 killhouse USSR_House 3
+15085 place ETNK
+15085 produce ETNK
+15085 place ABRM
+15085 produce ABRM
+15085 strikeobj * 80 70 300 all
+15086 waitgone * 80 70 300 400
+15087 killhouse USSR_House 3
+15087 place ETNK
+15087 produce ETNK
+15087 place ABRM
+15087 produce ABRM
+15087 strikeobj * 80 70 300 all
+15088 waitgone * 80 70 300 400
+15089 killhouse USSR_House 3
+15089 place ETNK
+15089 produce ETNK
+15089 place ABRM
+15089 produce ABRM
+15089 strikeobj * 80 70 300 all
+15090 waitgone * 80 70 300 400
+15091 killhouse USSR_House 3
+15091 place ETNK
+15091 produce ETNK
+15091 place ABRM
+15091 produce ABRM
+15091 strikeobj * 80 70 300 all
+15092 waitgone * 80 70 300 400
+15093 killhouse USSR_House 3
+15093 place ETNK
+15093 produce ETNK
+15093 place ABRM
+15093 produce ABRM
+15093 strikeobj * 80 70 300 all
+15094 waitgone * 80 70 300 400
+15095 killhouse USSR_House 3
+15095 place ETNK
+15095 produce ETNK
+15095 place ABRM
+15095 produce ABRM
+15095 strikeobj * 80 70 300 all
+15096 waitgone * 80 70 300 400
+15097 killhouse USSR_House 3
+15097 place ETNK
+15097 produce ETNK
+15097 place ABRM
+15097 produce ABRM
+15097 strikeobj * 80 70 300 all
+15098 waitgone * 80 70 300 400
+15099 killhouse USSR_House 3
+15099 place ETNK
+15099 produce ETNK
+15099 place ABRM
+15099 produce ABRM
+15099 strikeobj * 80 70 300 all
+15100 waitgone * 80 70 300 400
+15101 killhouse USSR_House 3
+15101 place ETNK
+15101 produce ETNK
+15101 place ABRM
+15101 produce ABRM
+15101 strikeobj * 80 70 300 all
+15102 waitgone * 80 70 300 400
+15103 killhouse USSR_House 3
+15103 place ETNK
+15103 produce ETNK
+15103 place ABRM
+15103 produce ABRM
+15103 strikeobj * 80 70 300 all
+15104 waitgone * 80 70 300 400
+15105 killhouse USSR_House 3
+15105 place ETNK
+15105 produce ETNK
+15105 place ABRM
+15105 produce ABRM
+15105 strikeobj * 80 70 300 all
+15106 waitgone * 80 70 300 400
+15107 killhouse USSR_House 3
+15107 place ETNK
+15107 produce ETNK
+15107 place ABRM
+15107 produce ABRM
+15107 strikeobj * 80 70 300 all
+15108 waitgone * 80 70 300 400
+15109 killhouse USSR_House 3
+15109 place ETNK
+15109 produce ETNK
+15109 place ABRM
+15109 produce ABRM
+15109 strikeobj * 80 70 300 all
+15110 waitgone * 80 70 300 400
+15111 killhouse USSR_House 3
+15111 place ETNK
+15111 produce ETNK
+15111 place ABRM
+15111 produce ABRM
+15111 strikeobj * 80 70 300 all
+15112 waitgone * 80 70 300 400
+15113 killhouse USSR_House 3
+15113 place ETNK
+15113 produce ETNK
+15113 place ABRM
+15113 produce ABRM
+15113 strikeobj * 80 70 300 all
+15114 waitgone * 80 70 300 400
+15115 killhouse USSR_House 3
+15115 place ETNK
+15115 produce ETNK
+15115 place ABRM
+15115 produce ABRM
+15115 strikeobj * 80 70 300 all
+15116 waitgone * 80 70 300 400
+15117 killhouse USSR_House 3
+15117 place ETNK
+15117 produce ETNK
+15117 place ABRM
+15117 produce ABRM
+15117 strikeobj * 80 70 300 all
+15118 waitgone * 80 70 300 400
+15119 killhouse USSR_House 3
+15119 place ETNK
+15119 produce ETNK
+15119 place ABRM
+15119 produce ABRM
+15119 strikeobj * 80 70 300 all
+15120 waitgone * 80 70 300 400
+15121 killhouse USSR_House 3
+15121 place ETNK
+15121 produce ETNK
+15121 place ABRM
+15121 produce ABRM
+15121 strikeobj * 80 70 300 all
+15122 waitgone * 80 70 300 400
+15123 killhouse USSR_House 3
+15123 place ETNK
+15123 produce ETNK
+15123 place ABRM
+15123 produce ABRM
+15123 strikeobj * 80 70 300 all
+15124 waitgone * 80 70 300 400
+15125 killhouse USSR_House 3
+15125 place ETNK
+15125 produce ETNK
+15125 place ABRM
+15125 produce ABRM
+15125 strikeobj * 80 70 300 all
+15126 waitgone * 80 70 300 400
+15127 killhouse USSR_House 3
+15127 place ETNK
+15127 produce ETNK
+15127 place ABRM
+15127 produce ABRM
+15127 strikeobj * 80 70 300 all
+15128 waitgone * 80 70 300 400
+15129 killhouse USSR_House 3
+15129 place ETNK
+15129 produce ETNK
+15129 place ABRM
+15129 produce ABRM
+15129 strikeobj * 80 70 300 all
+15130 waitgone * 80 70 300 400
+15131 killhouse USSR_House 3
+15131 place ETNK
+15131 produce ETNK
+15131 place ABRM
+15131 produce ABRM
+15131 strikeobj * 80 70 300 all
+15132 waitgone * 80 70 300 400
+15133 killhouse USSR_House 3
+15133 place ETNK
+15133 produce ETNK
+15133 place ABRM
+15133 produce ABRM
+15133 strikeobj * 80 70 300 all
+15134 waitgone * 80 70 300 400
+15135 killhouse USSR_House 3
+15135 place ETNK
+15135 produce ETNK
+15135 place ABRM
+15135 produce ABRM
+15135 strikeobj * 80 70 300 all
+15136 waitgone * 80 70 300 400
+15137 killhouse USSR_House 3
+15137 place ETNK
+15137 produce ETNK
+15137 place ABRM
+15137 produce ABRM
+15137 strikeobj * 80 70 300 all
+15138 waitgone * 80 70 300 400
+15139 killhouse USSR_House 3
+15139 place ETNK
+15139 produce ETNK
+15139 place ABRM
+15139 produce ABRM
+15139 strikeobj * 80 70 300 all
+15140 waitgone * 80 70 300 400
+15141 killhouse USSR_House 3
+15141 place ETNK
+15141 produce ETNK
+15141 place ABRM
+15141 produce ABRM
+15141 strikeobj * 100 140 300 all
+15142 waitgone * 100 140 300 400
+15143 killhouse USSR_House 3
+15143 place ETNK
+15143 produce ETNK
+15143 place ABRM
+15143 produce ABRM
+15143 strikeobj * 100 140 300 all
+15144 waitgone * 100 140 300 400
+15145 killhouse USSR_House 3
+15145 place ETNK
+15145 produce ETNK
+15145 place ABRM
+15145 produce ABRM
+15145 strikeobj * 100 140 300 all
+15146 waitgone * 100 140 300 400
+15147 killhouse USSR_House 3
+15147 place ETNK
+15147 produce ETNK
+15147 place ABRM
+15147 produce ABRM
+15147 strikeobj * 100 140 300 all
+15148 waitgone * 100 140 300 400
+15149 killhouse USSR_House 3
+15149 place ETNK
+15149 produce ETNK
+15149 place ABRM
+15149 produce ABRM
+15149 strikeobj * 100 140 300 all
+15150 waitgone * 100 140 300 400
+15151 killhouse USSR_House 3
+15151 place ETNK
+15151 produce ETNK
+15151 place ABRM
+15151 produce ABRM
+15151 strikeobj * 100 140 300 all
+15152 waitgone * 100 140 300 400
+15153 killhouse USSR_House 3
+15153 place ETNK
+15153 produce ETNK
+15153 place ABRM
+15153 produce ABRM
+15153 strikeobj * 100 140 300 all
+15154 waitgone * 100 140 300 400
+15155 killhouse USSR_House 3
+15155 place ETNK
+15155 produce ETNK
+15155 place ABRM
+15155 produce ABRM
+15155 strikeobj * 100 140 300 all
+15156 waitgone * 100 140 300 400
+15157 killhouse USSR_House 3
+15157 place ETNK
+15157 produce ETNK
+15157 place ABRM
+15157 produce ABRM
+15157 strikeobj * 100 140 300 all
+15158 waitgone * 100 140 300 400
+15159 killhouse USSR_House 3
+15159 place ETNK
+15159 produce ETNK
+15159 place ABRM
+15159 produce ABRM
+15159 strikeobj * 100 140 300 all
+15160 waitgone * 100 140 300 400
+15161 killhouse USSR_House 3
+15161 place ETNK
+15161 produce ETNK
+15161 place ABRM
+15161 produce ABRM
+15161 strikeobj * 100 140 300 all
+15162 waitgone * 100 140 300 400
+15163 killhouse USSR_House 3
+15163 place ETNK
+15163 produce ETNK
+15163 place ABRM
+15163 produce ABRM
+15163 strikeobj * 100 140 300 all
+15164 waitgone * 100 140 300 400
+15165 killhouse USSR_House 3
+15165 place ETNK
+15165 produce ETNK
+15165 place ABRM
+15165 produce ABRM
+15165 strikeobj * 100 140 300 all
+15166 waitgone * 100 140 300 400
+15167 killhouse USSR_House 3
+15167 place ETNK
+15167 produce ETNK
+15167 place ABRM
+15167 produce ABRM
+15167 strikeobj * 100 140 300 all
+15168 waitgone * 100 140 300 400
+15169 killhouse USSR_House 3
+15169 place ETNK
+15169 produce ETNK
+15169 place ABRM
+15169 produce ABRM
+15169 strikeobj * 100 140 300 all
+15170 waitgone * 100 140 300 400
+15171 killhouse USSR_House 3
+15171 place ETNK
+15171 produce ETNK
+15171 place ABRM
+15171 produce ABRM
+15171 strikeobj * 100 140 300 all
+15172 waitgone * 100 140 300 400
+15173 killhouse USSR_House 3
+15173 place ETNK
+15173 produce ETNK
+15173 place ABRM
+15173 produce ABRM
+15173 strikeobj * 100 140 300 all
+15174 waitgone * 100 140 300 400
+15175 killhouse USSR_House 3
+15175 place ETNK
+15175 produce ETNK
+15175 place ABRM
+15175 produce ABRM
+15175 strikeobj * 100 140 300 all
+15176 waitgone * 100 140 300 400
+15177 killhouse USSR_House 3
+15177 place ETNK
+15177 produce ETNK
+15177 place ABRM
+15177 produce ABRM
+15177 strikeobj * 100 140 300 all
+15178 waitgone * 100 140 300 400
+15179 killhouse USSR_House 3
+15179 place ETNK
+15179 produce ETNK
+15179 place ABRM
+15179 produce ABRM
+15179 strikeobj * 100 140 300 all
+15180 waitgone * 100 140 300 400
+15181 killhouse USSR_House 3
+15181 place ETNK
+15181 produce ETNK
+15181 place ABRM
+15181 produce ABRM
+15181 strikeobj * 100 140 300 all
+15182 waitgone * 100 140 300 400
+15183 killhouse USSR_House 3
+15183 place ETNK
+15183 produce ETNK
+15183 place ABRM
+15183 produce ABRM
+15183 strikeobj * 100 140 300 all
+15184 waitgone * 100 140 300 400
+15185 killhouse USSR_House 3
+15185 place ETNK
+15185 produce ETNK
+15185 place ABRM
+15185 produce ABRM
+15185 strikeobj * 100 140 300 all
+15186 waitgone * 100 140 300 400
+15187 killhouse USSR_House 3
+15187 place ETNK
+15187 produce ETNK
+15187 place ABRM
+15187 produce ABRM
+15187 strikeobj * 100 140 300 all
+15188 waitgone * 100 140 300 400
+15189 killhouse USSR_House 3
+15189 place ETNK
+15189 produce ETNK
+15189 place ABRM
+15189 produce ABRM
+15189 strikeobj * 100 140 300 all
+15190 waitgone * 100 140 300 400
+15191 killhouse USSR_House 3
+15191 place ETNK
+15191 produce ETNK
+15191 place ABRM
+15191 produce ABRM
+15191 strikeobj * 100 140 300 all
+15192 waitgone * 100 140 300 400
+15193 killhouse USSR_House 3
+15193 place ETNK
+15193 produce ETNK
+15193 place ABRM
+15193 produce ABRM
+15193 strikeobj * 100 140 300 all
+15194 waitgone * 100 140 300 400
+15195 killhouse USSR_House 3
+15195 place ETNK
+15195 produce ETNK
+15195 place ABRM
+15195 produce ABRM
+15195 strikeobj * 100 140 300 all
+15196 waitgone * 100 140 300 400
+15197 killhouse USSR_House 3
+15197 place ETNK
+15197 produce ETNK
+15197 place ABRM
+15197 produce ABRM
+15197 strikeobj * 100 140 300 all
+15198 waitgone * 100 140 300 400
+15199 killhouse USSR_House 3
+15199 place ETNK
+15199 produce ETNK
+15199 place ABRM
+15199 produce ABRM
+15199 strikeobj * 100 140 300 all
+15200 waitgone * 100 140 300 400
+15201 killhouse USSR_House 3
+15201 place ETNK
+15201 produce ETNK
+15201 place ABRM
+15201 produce ABRM
+15201 strikeobj * 100 140 300 all
+15202 waitgone * 100 140 300 400
+15203 killhouse USSR_House 3
+15203 place ETNK
+15203 produce ETNK
+15203 place ABRM
+15203 produce ABRM
+15203 strikeobj * 100 140 300 all
+15204 waitgone * 100 140 300 400
+15205 killhouse USSR_House 3
+15205 place ETNK
+15205 produce ETNK
+15205 place ABRM
+15205 produce ABRM
+15205 strikeobj * 100 140 300 all
+15206 waitgone * 100 140 300 400
+15207 killhouse USSR_House 3
+15207 place ETNK
+15207 produce ETNK
+15207 place ABRM
+15207 produce ABRM
+15207 strikeobj * 100 140 300 all
+15208 waitgone * 100 140 300 400
+15209 killhouse USSR_House 3
+15209 place ETNK
+15209 produce ETNK
+15209 place ABRM
+15209 produce ABRM
+15209 strikeobj * 100 140 300 all
+15210 waitgone * 100 140 300 400
+15211 killhouse USSR_House 3
+15211 place ETNK
+15211 produce ETNK
+15211 place ABRM
+15211 produce ABRM
+15211 strikeobj * 100 140 300 all
+15212 waitgone * 100 140 300 400
+15213 killhouse USSR_House 3
+15213 place ETNK
+15213 produce ETNK
+15213 place ABRM
+15213 produce ABRM
+15213 strikeobj * 100 140 300 all
+15214 waitgone * 100 140 300 400
+15215 killhouse USSR_House 3
+15215 place ETNK
+15215 produce ETNK
+15215 place ABRM
+15215 produce ABRM
+15215 strikeobj * 100 140 300 all
+15216 waitgone * 100 140 300 400
+15217 killhouse USSR_House 3
+15217 place ETNK
+15217 produce ETNK
+15217 place ABRM
+15217 produce ABRM
+15217 strikeobj * 100 140 300 all
+15218 waitgone * 100 140 300 400
+15219 killhouse USSR_House 3
+15219 place ETNK
+15219 produce ETNK
+15219 place ABRM
+15219 produce ABRM
+15219 strikeobj * 100 140 300 all
+15220 waitgone * 100 140 300 400
+15221 killhouse USSR_House 3
+15221 place ETNK
+15221 produce ETNK
+15221 place ABRM
+15221 produce ABRM
+15221 strikeobj * 100 140 300 all
+15222 waitgone * 100 140 300 400
+15223 killhouse USSR_House 3
+15223 place ETNK
+15223 produce ETNK
+15223 place ABRM
+15223 produce ABRM
+15223 strikeobj * 100 140 300 all
+15224 waitgone * 100 140 300 400
+15225 killhouse USSR_House 3
+15225 place ETNK
+15225 produce ETNK
+15225 place ABRM
+15225 produce ABRM
+15225 strikeobj * 100 140 300 all
+15226 waitgone * 100 140 300 400
+15227 killhouse USSR_House 3
+15227 place ETNK
+15227 produce ETNK
+15227 place ABRM
+15227 produce ABRM
+15227 strikeobj * 100 140 300 all
+15228 waitgone * 100 140 300 400
+15229 killhouse USSR_House 3
+15229 place ETNK
+15229 produce ETNK
+15229 place ABRM
+15229 produce ABRM
+15229 strikeobj * 100 140 300 all
+15230 waitgone * 100 140 300 400
+15231 killhouse USSR_House 3
+15231 place ETNK
+15231 produce ETNK
+15231 place ABRM
+15231 produce ABRM
+15231 strikeobj * 100 140 300 all
+15232 waitgone * 100 140 300 400
+15233 killhouse USSR_House 3
+15233 place ETNK
+15233 produce ETNK
+15233 place ABRM
+15233 produce ABRM
+15233 strikeobj * 100 140 300 all
+15234 waitgone * 100 140 300 400
+15235 killhouse USSR_House 3
+15235 place ETNK
+15235 produce ETNK
+15235 place ABRM
+15235 produce ABRM
+15235 strikeobj * 100 140 300 all
+15236 waitgone * 100 140 300 400
+15237 killhouse USSR_House 3
+15237 place ETNK
+15237 produce ETNK
+15237 place ABRM
+15237 produce ABRM
+15237 strikeobj * 100 140 300 all
+15238 waitgone * 100 140 300 400
+15239 killhouse USSR_House 3
+15239 place ETNK
+15239 produce ETNK
+15239 place ABRM
+15239 produce ABRM
+15239 strikeobj * 100 140 300 all
+15240 waitgone * 100 140 300 400
+15241 killhouse USSR_House 3
+15241 place ETNK
+15241 produce ETNK
+15241 place ABRM
+15241 produce ABRM
+15241 strikeobj * 100 140 300 all
+15242 waitgone * 100 140 300 400
+15243 killhouse USSR_House 3
+15243 place ETNK
+15243 produce ETNK
+15243 place ABRM
+15243 produce ABRM
+15243 strikeobj * 100 140 300 all
+15244 waitgone * 100 140 300 400
+15245 killhouse USSR_House 3
+15245 place ETNK
+15245 produce ETNK
+15245 place ABRM
+15245 produce ABRM
+15245 strikeobj * 100 140 300 all
+15246 waitgone * 100 140 300 400
+15247 killhouse USSR_House 3
+15247 place ETNK
+15247 produce ETNK
+15247 place ABRM
+15247 produce ABRM
+15247 strikeobj * 100 140 300 all
+15248 waitgone * 100 140 300 400
+15249 killhouse USSR_House 3
+15249 place ETNK
+15249 produce ETNK
+15249 place ABRM
+15249 produce ABRM
+15249 strikeobj * 100 140 300 all
+15250 waitgone * 100 140 300 400
+15251 killhouse USSR_House 3
+15251 place ETNK
+15251 produce ETNK
+15251 place ABRM
+15251 produce ABRM
+15251 strikeobj * 100 140 300 all
+15252 waitgone * 100 140 300 400
+15253 killhouse USSR_House 3
+15253 place ETNK
+15253 produce ETNK
+15253 place ABRM
+15253 produce ABRM
+15253 strikeobj * 100 140 300 all
+15254 waitgone * 100 140 300 400
+15255 killhouse USSR_House 3
+15255 place ETNK
+15255 produce ETNK
+15255 place ABRM
+15255 produce ABRM
+15255 strikeobj * 100 140 300 all
+15256 waitgone * 100 140 300 400
+15257 killhouse USSR_House 3
+15257 place ETNK
+15257 produce ETNK
+15257 place ABRM
+15257 produce ABRM
+15257 strikeobj * 100 140 300 all
+15258 waitgone * 100 140 300 400
+15259 killhouse USSR_House 3
+15259 place ETNK
+15259 produce ETNK
+15259 place ABRM
+15259 produce ABRM
+15259 strikeobj * 100 140 300 all
+15260 waitgone * 100 140 300 400
+15261 killhouse USSR_House 3
+15261 place ETNK
+15261 produce ETNK
+15261 place ABRM
+15261 produce ABRM
+15261 strikeobj * 100 140 300 all
+15262 waitgone * 100 140 300 400
+15263 killhouse USSR_House 3
+15263 place ETNK
+15263 produce ETNK
+15263 place ABRM
+15263 produce ABRM
+15263 strikeobj * 100 140 300 all
+15264 waitgone * 100 140 300 400
+15265 killhouse USSR_House 3
+15265 place ETNK
+15265 produce ETNK
+15265 place ABRM
+15265 produce ABRM
+15265 strikeobj * 100 140 300 all
+15266 waitgone * 100 140 300 400
+15267 killhouse USSR_House 3
+15267 place ETNK
+15267 produce ETNK
+15267 place ABRM
+15267 produce ABRM
+15267 strikeobj * 100 140 300 all
+15268 waitgone * 100 140 300 400
+15269 killhouse USSR_House 3
+15269 place ETNK
+15269 produce ETNK
+15269 place ABRM
+15269 produce ABRM
+15269 strikeobj * 100 140 300 all
+15270 waitgone * 100 140 300 400
+15271 killhouse USSR_House 3
+15271 place ETNK
+15271 produce ETNK
+15271 place ABRM
+15271 produce ABRM
+15271 strikeobj * 100 140 300 all
+15272 waitgone * 100 140 300 400
+15273 killhouse USSR_House 3
+15273 place ETNK
+15273 produce ETNK
+15273 place ABRM
+15273 produce ABRM
+15273 strikeobj * 100 140 300 all
+15274 waitgone * 100 140 300 400
+15275 killhouse USSR_House 3
+15275 place ETNK
+15275 produce ETNK
+15275 place ABRM
+15275 produce ABRM
+15275 strikeobj * 100 140 300 all
+15276 waitgone * 100 140 300 400
+15277 killhouse USSR_House 3
+15277 place ETNK
+15277 produce ETNK
+15277 place ABRM
+15277 produce ABRM
+15277 strikeobj * 100 140 300 all
+15278 waitgone * 100 140 300 400
+15279 killhouse USSR_House 3
+15279 place ETNK
+15279 produce ETNK
+15279 place ABRM
+15279 produce ABRM
+15279 strikeobj * 100 140 300 all
+15280 waitgone * 100 140 300 400
+15281 killhouse USSR_House 3
+15281 place ETNK
+15281 produce ETNK
+15281 place ABRM
+15281 produce ABRM
+15281 strikeobj * 100 140 300 all
+15282 waitgone * 100 140 300 400
+15283 killhouse USSR_House 3
+15283 place ETNK
+15283 produce ETNK
+15283 place ABRM
+15283 produce ABRM
+15283 strikeobj * 100 140 300 all
+15284 waitgone * 100 140 300 400
+15285 killhouse USSR_House 3
+15285 place ETNK
+15285 produce ETNK
+15285 place ABRM
+15285 produce ABRM
+15285 strikeobj * 100 140 300 all
+15286 waitgone * 100 140 300 400
+15287 killhouse USSR_House 3
+15287 place ETNK
+15287 produce ETNK
+15287 place ABRM
+15287 produce ABRM
+15287 strikeobj * 100 140 300 all
+15288 waitgone * 100 140 300 400
+15289 killhouse USSR_House 3
+15289 place ETNK
+15289 produce ETNK
+15289 place ABRM
+15289 produce ABRM
+15289 strikeobj * 100 140 300 all
+15290 waitgone * 100 140 300 400
+15291 killhouse USSR_House 3
+15291 place ETNK
+15291 produce ETNK
+15291 place ABRM
+15291 produce ABRM
+15291 strikeobj * 100 140 300 all
+15292 waitgone * 100 140 300 400
+15293 killhouse USSR_House 3
+15293 place ETNK
+15293 produce ETNK
+15293 place ABRM
+15293 produce ABRM
+15293 strikeobj * 100 140 300 all
+15294 waitgone * 100 140 300 400
+15295 killhouse USSR_House 3
+15295 place ETNK
+15295 produce ETNK
+15295 place ABRM
+15295 produce ABRM
+15295 strikeobj * 100 140 300 all
+15296 waitgone * 100 140 300 400
+15297 killhouse USSR_House 3
+15297 place ETNK
+15297 produce ETNK
+15297 place ABRM
+15297 produce ABRM
+15297 strikeobj * 100 140 300 all
+15298 waitgone * 100 140 300 400
+15299 killhouse USSR_House 3
+15299 place ETNK
+15299 produce ETNK
+15299 place ABRM
+15299 produce ABRM
+15299 strikeobj * 100 140 300 all
+15300 waitgone * 100 140 300 400
+15301 killhouse USSR_House 3
+15301 place ETNK
+15301 produce ETNK
+15301 place ABRM
+15301 produce ABRM
+15301 strikeobj * 100 140 300 all
+15302 waitgone * 100 140 300 400
+15303 killhouse USSR_House 3
+15303 place ETNK
+15303 produce ETNK
+15303 place ABRM
+15303 produce ABRM
+15303 strikeobj * 100 140 300 all
+15304 waitgone * 100 140 300 400
+15305 killhouse USSR_House 3
+15305 place ETNK
+15305 produce ETNK
+15305 place ABRM
+15305 produce ABRM
+15305 strikeobj * 100 140 300 all
+15306 waitgone * 100 140 300 400
+15307 killhouse USSR_House 3
+15307 place ETNK
+15307 produce ETNK
+15307 place ABRM
+15307 produce ABRM
+15307 strikeobj * 100 140 300 all
+15308 waitgone * 100 140 300 400
+15309 killhouse USSR_House 3
+15309 place ETNK
+15309 produce ETNK
+15309 place ABRM
+15309 produce ABRM
+15309 strikeobj * 100 140 300 all
+15310 waitgone * 100 140 300 400
+15311 killhouse USSR_House 3
+15311 place ETNK
+15311 produce ETNK
+15311 place ABRM
+15311 produce ABRM
+15311 strikeobj * 100 140 300 all
+15312 waitgone * 100 140 300 400
+15313 killhouse USSR_House 3
+15313 place ETNK
+15313 produce ETNK
+15313 place ABRM
+15313 produce ABRM
+15313 strikeobj * 100 140 300 all
+15314 waitgone * 100 140 300 400
+15315 killhouse USSR_House 3
+15315 place ETNK
+15315 produce ETNK
+15315 place ABRM
+15315 produce ABRM
+15315 strikeobj * 100 140 300 all
+15316 waitgone * 100 140 300 400
+15317 killhouse USSR_House 3
+15317 place ETNK
+15317 produce ETNK
+15317 place ABRM
+15317 produce ABRM
+15317 strikeobj * 100 140 300 all
+15318 waitgone * 100 140 300 400
+15319 killhouse USSR_House 3
+15319 place ETNK
+15319 produce ETNK
+15319 place ABRM
+15319 produce ABRM
+15319 strikeobj * 100 140 300 all
+15320 waitgone * 100 140 300 400
+15321 killhouse USSR_House 3
+15321 place ETNK
+15321 produce ETNK
+15321 place ABRM
+15321 produce ABRM
+15321 strikeobj * 100 140 300 all
+15322 waitgone * 100 140 300 400
+15323 killhouse USSR_House 3
+15323 place ETNK
+15323 produce ETNK
+15323 place ABRM
+15323 produce ABRM
+15323 strikeobj * 100 140 300 all
+15324 waitgone * 100 140 300 400
+15325 killhouse USSR_House 3
+15325 place ETNK
+15325 produce ETNK
+15325 place ABRM
+15325 produce ABRM
+15325 strikeobj * 100 140 300 all
+15326 waitgone * 100 140 300 400
+15327 killhouse USSR_House 3
+15327 place ETNK
+15327 produce ETNK
+15327 place ABRM
+15327 produce ABRM
+15327 strikeobj * 100 140 300 all
+15328 waitgone * 100 140 300 400
+15329 killhouse USSR_House 3
+15329 place ETNK
+15329 produce ETNK
+15329 place ABRM
+15329 produce ABRM
+15329 strikeobj * 100 140 300 all
+15330 waitgone * 100 140 300 400
+15331 killhouse USSR_House 3
+15331 place ETNK
+15331 produce ETNK
+15331 place ABRM
+15331 produce ABRM
+15331 strikeobj * 100 140 300 all
+15332 waitgone * 100 140 300 400
+15333 killhouse USSR_House 3
+15333 place ETNK
+15333 produce ETNK
+15333 place ABRM
+15333 produce ABRM
+15333 strikeobj * 100 140 300 all
+15334 waitgone * 100 140 300 400
+15335 killhouse USSR_House 3
+15335 place ETNK
+15335 produce ETNK
+15335 place ABRM
+15335 produce ABRM
+15335 strikeobj * 100 140 300 all
+15336 waitgone * 100 140 300 400
+15337 killhouse USSR_House 3
+15337 place ETNK
+15337 produce ETNK
+15337 place ABRM
+15337 produce ABRM
+15337 strikeobj * 100 140 300 all
+15338 waitgone * 100 140 300 400
+15339 killhouse USSR_House 3
+15339 place ETNK
+15339 produce ETNK
+15339 place ABRM
+15339 produce ABRM
+15339 strikeobj * 100 140 300 all
+15340 waitgone * 100 140 300 400
+15341 killhouse USSR_House 3
+15341 place ETNK
+15341 produce ETNK
+15341 place ABRM
+15341 produce ABRM
+15341 strikeobj * 100 140 300 all
+15342 waitgone * 100 140 300 400
+15343 killhouse USSR_House 3
+15343 place ETNK
+15343 produce ETNK
+15343 place ABRM
+15343 produce ABRM
+15343 strikeobj * 100 140 300 all
+15344 waitgone * 100 140 300 400
+15345 killhouse USSR_House 3
+15345 place ETNK
+15345 produce ETNK
+15345 place ABRM
+15345 produce ABRM
+15345 strikeobj * 100 140 300 all
+15346 waitgone * 100 140 300 400
+15347 killhouse USSR_House 3
+15347 place ETNK
+15347 produce ETNK
+15347 place ABRM
+15347 produce ABRM
+15347 strikeobj * 100 140 300 all
+15348 waitgone * 100 140 300 400
+15349 killhouse USSR_House 3
+15349 place ETNK
+15349 produce ETNK
+15349 place ABRM
+15349 produce ABRM
+15349 strikeobj * 100 140 300 all
+15350 waitgone * 100 140 300 400
+15351 killhouse USSR_House 3
+15351 place ETNK
+15351 produce ETNK
+15351 place ABRM
+15351 produce ABRM
+15351 strikeobj * 100 140 300 all
+15352 waitgone * 100 140 300 400
+15353 killhouse USSR_House 3
+15353 place ETNK
+15353 produce ETNK
+15353 place ABRM
+15353 produce ABRM
+15353 strikeobj * 100 140 300 all
+15354 waitgone * 100 140 300 400
+15355 killhouse USSR_House 3
+15355 place ETNK
+15355 produce ETNK
+15355 place ABRM
+15355 produce ABRM
+15355 strikeobj * 100 140 300 all
+15356 waitgone * 100 140 300 400
+15357 killhouse USSR_House 3
+15357 place ETNK
+15357 produce ETNK
+15357 place ABRM
+15357 produce ABRM
+15357 strikeobj * 100 140 300 all
+15358 waitgone * 100 140 300 400
+15359 killhouse USSR_House 3
+15359 place ETNK
+15359 produce ETNK
+15359 place ABRM
+15359 produce ABRM
+15359 strikeobj * 100 140 300 all
+15360 waitgone * 100 140 300 400
+15361 killhouse USSR_House 3
+15361 place ETNK
+15361 produce ETNK
+15361 place ABRM
+15361 produce ABRM
+15361 strikeobj * 100 140 300 all
+15362 waitgone * 100 140 300 400
+15363 killhouse USSR_House 3
+15363 place ETNK
+15363 produce ETNK
+15363 place ABRM
+15363 produce ABRM
+15363 strikeobj * 100 140 300 all
+15364 waitgone * 100 140 300 400
+15365 killhouse USSR_House 3
+15365 place ETNK
+15365 produce ETNK
+15365 place ABRM
+15365 produce ABRM
+15365 strikeobj * 100 140 300 all
+15366 waitgone * 100 140 300 400
+15367 killhouse USSR_House 3
+15367 place ETNK
+15367 produce ETNK
+15367 place ABRM
+15367 produce ABRM
+15367 strikeobj * 100 140 300 all
+15368 waitgone * 100 140 300 400
+15369 killhouse USSR_House 3
+15369 place ETNK
+15369 produce ETNK
+15369 place ABRM
+15369 produce ABRM
+15369 strikeobj * 100 140 300 all
+15370 waitgone * 100 140 300 400
+15371 killhouse USSR_House 3
+15371 place ETNK
+15371 produce ETNK
+15371 place ABRM
+15371 produce ABRM
+15371 strikeobj * 100 140 300 all
+15372 waitgone * 100 140 300 400
+15373 killhouse USSR_House 3
+15373 place ETNK
+15373 produce ETNK
+15373 place ABRM
+15373 produce ABRM
+15373 strikeobj * 100 140 300 all
+15374 waitgone * 100 140 300 400
+15375 killhouse USSR_House 3
+15375 place ETNK
+15375 produce ETNK
+15375 place ABRM
+15375 produce ABRM
+15375 strikeobj * 100 140 300 all
+15376 waitgone * 100 140 300 400
+15377 killhouse USSR_House 3
+15377 place ETNK
+15377 produce ETNK
+15377 place ABRM
+15377 produce ABRM
+15377 strikeobj * 100 140 300 all
+15378 waitgone * 100 140 300 400
+15379 killhouse USSR_House 3
+15379 place ETNK
+15379 produce ETNK
+15379 place ABRM
+15379 produce ABRM
+15379 strikeobj * 100 140 300 all
+15380 waitgone * 100 140 300 400
+15381 killhouse USSR_House 3
+15381 place ETNK
+15381 produce ETNK
+15381 place ABRM
+15381 produce ABRM
+15381 strikeobj * 100 140 300 all
+15382 waitgone * 100 140 300 400
+15383 killhouse USSR_House 3
+15383 place ETNK
+15383 produce ETNK
+15383 place ABRM
+15383 produce ABRM
+15383 strikeobj * 100 140 300 all
+15384 waitgone * 100 140 300 400
+15385 killhouse USSR_House 3
+15385 place ETNK
+15385 produce ETNK
+15385 place ABRM
+15385 produce ABRM
+15385 strikeobj * 100 140 300 all
+15386 waitgone * 100 140 300 400
+15387 killhouse USSR_House 3
+15387 place ETNK
+15387 produce ETNK
+15387 place ABRM
+15387 produce ABRM
+15387 strikeobj * 100 140 300 all
+15388 waitgone * 100 140 300 400
+15389 killhouse USSR_House 3
+15389 place ETNK
+15389 produce ETNK
+15389 place ABRM
+15389 produce ABRM
+15389 strikeobj * 100 140 300 all
+15390 waitgone * 100 140 300 400
+15391 killhouse USSR_House 3
+15391 place ETNK
+15391 produce ETNK
+15391 place ABRM
+15391 produce ABRM
+15391 strikeobj * 100 140 300 all
+15392 waitgone * 100 140 300 400
+15393 killhouse USSR_House 3
+15393 place ETNK
+15393 produce ETNK
+15393 place ABRM
+15393 produce ABRM
+15393 strikeobj * 100 140 300 all
+15394 waitgone * 100 140 300 400
+15395 killhouse USSR_House 3
+15395 place ETNK
+15395 produce ETNK
+15395 place ABRM
+15395 produce ABRM
+15395 strikeobj * 100 140 300 all
+15396 waitgone * 100 140 300 400
+15397 killhouse USSR_House 3
+15397 place ETNK
+15397 produce ETNK
+15397 place ABRM
+15397 produce ABRM
+15397 strikeobj * 100 140 300 all
+15398 waitgone * 100 140 300 400
+15399 killhouse USSR_House 3
+15399 place ETNK
+15399 produce ETNK
+15399 place ABRM
+15399 produce ABRM
+15399 strikeobj * 100 140 300 all
+15400 waitgone * 100 140 300 400
+15401 killhouse USSR_House 3
+15401 place ETNK
+15401 produce ETNK
+15401 place ABRM
+15401 produce ABRM
+15401 strikeobj * 100 140 300 all
+15402 waitgone * 100 140 300 400
+15403 killhouse USSR_House 3
+15403 place ETNK
+15403 produce ETNK
+15403 place ABRM
+15403 produce ABRM
+15403 strikeobj * 100 140 300 all
+15404 waitgone * 100 140 300 400
+15405 killhouse USSR_House 3
+15405 place ETNK
+15405 produce ETNK
+15405 place ABRM
+15405 produce ABRM
+15405 strikeobj * 100 140 300 all
+15406 waitgone * 100 140 300 400
+15407 killhouse USSR_House 3
+15407 place ETNK
+15407 produce ETNK
+15407 place ABRM
+15407 produce ABRM
+15407 strikeobj * 100 140 300 all
+15408 waitgone * 100 140 300 400
+15409 killhouse USSR_House 3
+15409 place ETNK
+15409 produce ETNK
+15409 place ABRM
+15409 produce ABRM
+15409 strikeobj * 100 140 300 all
+15410 waitgone * 100 140 300 400
+15411 killhouse USSR_House 3
+15411 place ETNK
+15411 produce ETNK
+15411 place ABRM
+15411 produce ABRM
+15411 strikeobj * 100 140 300 all
+15412 waitgone * 100 140 300 400
+15413 killhouse USSR_House 3
+15413 place ETNK
+15413 produce ETNK
+15413 place ABRM
+15413 produce ABRM
+15413 strikeobj * 100 140 300 all
+15414 waitgone * 100 140 300 400
+15415 killhouse USSR_House 3
+15415 place ETNK
+15415 produce ETNK
+15415 place ABRM
+15415 produce ABRM
+15415 strikeobj * 100 140 300 all
+15416 waitgone * 100 140 300 400
+15417 killhouse USSR_House 3
+15417 place ETNK
+15417 produce ETNK
+15417 place ABRM
+15417 produce ABRM
+15417 strikeobj * 100 140 300 all
+15418 waitgone * 100 140 300 400
+15419 killhouse USSR_House 3
+15419 place ETNK
+15419 produce ETNK
+15419 place ABRM
+15419 produce ABRM
+15419 strikeobj * 100 140 300 all
+15420 waitgone * 100 140 300 400
+15421 killhouse USSR_House 3
+15421 place ETNK
+15421 produce ETNK
+15421 place ABRM
+15421 produce ABRM
+15421 strikeobj * 100 140 300 all
+15422 waitgone * 100 140 300 400
+15423 killhouse USSR_House 3
+15423 place ETNK
+15423 produce ETNK
+15423 place ABRM
+15423 produce ABRM
+15423 strikeobj * 100 140 300 all
+15424 waitgone * 100 140 300 400
+15425 killhouse USSR_House 3
+15425 place ETNK
+15425 produce ETNK
+15425 place ABRM
+15425 produce ABRM
+15425 strikeobj * 100 140 300 all
+15426 waitgone * 100 140 300 400
+15427 killhouse USSR_House 3
+15427 place ETNK
+15427 produce ETNK
+15427 place ABRM
+15427 produce ABRM
+15427 strikeobj * 100 140 300 all
+15428 waitgone * 100 140 300 400
+15429 killhouse USSR_House 3
+15429 place ETNK
+15429 produce ETNK
+15429 place ABRM
+15429 produce ABRM
+15429 strikeobj * 100 140 300 all
+15430 waitgone * 100 140 300 400
+15431 killhouse USSR_House 3
+15431 place ETNK
+15431 produce ETNK
+15431 place ABRM
+15431 produce ABRM
+15431 strikeobj * 100 140 300 all
+15432 waitgone * 100 140 300 400
+15433 killhouse USSR_House 3
+15433 place ETNK
+15433 produce ETNK
+15433 place ABRM
+15433 produce ABRM
+15433 strikeobj * 100 140 300 all
+15434 waitgone * 100 140 300 400
+15435 killhouse USSR_House 3
+15435 place ETNK
+15435 produce ETNK
+15435 place ABRM
+15435 produce ABRM
+15435 strikeobj * 100 140 300 all
+15436 waitgone * 100 140 300 400
+15437 killhouse USSR_House 3
+15437 place ETNK
+15437 produce ETNK
+15437 place ABRM
+15437 produce ABRM
+15437 strikeobj * 100 140 300 all
+15438 waitgone * 100 140 300 400
+15439 killhouse USSR_House 3
+15439 place ETNK
+15439 produce ETNK
+15439 place ABRM
+15439 produce ABRM
+15439 strikeobj * 100 140 300 all
+15440 waitgone * 100 140 300 400
+15441 killhouse USSR_House 3
+15441 place ETNK
+15441 produce ETNK
+15441 place ABRM
+15441 produce ABRM
+15441 strikeobj * 100 140 300 all
+15442 waitgone * 100 140 300 400
+15443 killhouse USSR_House 3
+15443 place ETNK
+15443 produce ETNK
+15443 place ABRM
+15443 produce ABRM
+15443 strikeobj * 100 140 300 all
+15444 waitgone * 100 140 300 400
+15445 killhouse USSR_House 3
+15445 place ETNK
+15445 produce ETNK
+15445 place ABRM
+15445 produce ABRM
+15445 strikeobj * 100 140 300 all
+15446 waitgone * 100 140 300 400
+15447 killhouse USSR_House 3
+15447 place ETNK
+15447 produce ETNK
+15447 place ABRM
+15447 produce ABRM
+15447 strikeobj * 100 140 300 all
+15448 waitgone * 100 140 300 400
+15449 killhouse USSR_House 3
+15449 place ETNK
+15449 produce ETNK
+15449 place ABRM
+15449 produce ABRM
+15449 strikeobj * 100 140 300 all
+15450 waitgone * 100 140 300 400
+15451 killhouse USSR_House 3
+15451 place ETNK
+15451 produce ETNK
+15451 place ABRM
+15451 produce ABRM
+15451 strikeobj * 100 140 300 all
+15452 waitgone * 100 140 300 400
+15453 killhouse USSR_House 3
+15453 place ETNK
+15453 produce ETNK
+15453 place ABRM
+15453 produce ABRM
+15453 strikeobj * 100 140 300 all
+15454 waitgone * 100 140 300 400
+15455 killhouse USSR_House 3
+15455 place ETNK
+15455 produce ETNK
+15455 place ABRM
+15455 produce ABRM
+15455 strikeobj * 100 140 300 all
+15456 waitgone * 100 140 300 400
+15457 killhouse USSR_House 3
+15457 place ETNK
+15457 produce ETNK
+15457 place ABRM
+15457 produce ABRM
+15457 strikeobj * 100 140 300 all
+15458 waitgone * 100 140 300 400
+15459 killhouse USSR_House 3
+15459 place ETNK
+15459 produce ETNK
+15459 place ABRM
+15459 produce ABRM
+15459 strikeobj * 100 140 300 all
+15460 waitgone * 100 140 300 400
+15461 killhouse USSR_House 3
+15461 place ETNK
+15461 produce ETNK
+15461 place ABRM
+15461 produce ABRM
+15461 strikeobj * 100 140 300 all
+15462 waitgone * 100 140 300 400
+15463 killhouse USSR_House 3
+15463 place ETNK
+15463 produce ETNK
+15463 place ABRM
+15463 produce ABRM
+15463 strikeobj * 100 140 300 all
+15464 waitgone * 100 140 300 400
+15465 killhouse USSR_House 3
+15465 place ETNK
+15465 produce ETNK
+15465 place ABRM
+15465 produce ABRM
+15465 strikeobj * 100 140 300 all
+15466 waitgone * 100 140 300 400
+15467 killhouse USSR_House 3
+15467 place ETNK
+15467 produce ETNK
+15467 place ABRM
+15467 produce ABRM
+15467 strikeobj * 100 140 300 all
+15468 waitgone * 100 140 300 400
+15469 killhouse USSR_House 3
+15469 place ETNK
+15469 produce ETNK
+15469 place ABRM
+15469 produce ABRM
+15469 strikeobj * 100 140 300 all
+15470 waitgone * 100 140 300 400
+15471 killhouse USSR_House 3
+15471 place ETNK
+15471 produce ETNK
+15471 place ABRM
+15471 produce ABRM
+15471 strikeobj * 100 140 300 all
+15472 waitgone * 100 140 300 400
+15473 killhouse USSR_House 3
+15473 place ETNK
+15473 produce ETNK
+15473 place ABRM
+15473 produce ABRM
+15473 strikeobj * 100 140 300 all
+15474 waitgone * 100 140 300 400
+15475 killhouse USSR_House 3
+15475 place ETNK
+15475 produce ETNK
+15475 place ABRM
+15475 produce ABRM
+15475 strikeobj * 100 140 300 all
+15476 waitgone * 100 140 300 400
+15477 killhouse USSR_House 3
+15477 place ETNK
+15477 produce ETNK
+15477 place ABRM
+15477 produce ABRM
+15477 strikeobj * 100 140 300 all
+15478 waitgone * 100 140 300 400
+15479 killhouse USSR_House 3
+15479 place ETNK
+15479 produce ETNK
+15479 place ABRM
+15479 produce ABRM
+15479 strikeobj * 100 140 300 all
+15480 waitgone * 100 140 300 400
+15481 killhouse USSR_House 3
+15481 place ETNK
+15481 produce ETNK
+15481 place ABRM
+15481 produce ABRM
+15481 strikeobj * 100 140 300 all
+15482 waitgone * 100 140 300 400
+15483 killhouse USSR_House 3
+15483 place ETNK
+15483 produce ETNK
+15483 place ABRM
+15483 produce ABRM
+15483 strikeobj * 100 140 300 all
+15484 waitgone * 100 140 300 400
+15485 killhouse USSR_House 3
+15485 place ETNK
+15485 produce ETNK
+15485 place ABRM
+15485 produce ABRM
+15485 strikeobj * 100 140 300 all
+15486 waitgone * 100 140 300 400
+15487 killhouse USSR_House 3
+15487 place ETNK
+15487 produce ETNK
+15487 place ABRM
+15487 produce ABRM
+15487 strikeobj * 100 140 300 all
+15488 waitgone * 100 140 300 400
+15489 killhouse USSR_House 3
+15489 place ETNK
+15489 produce ETNK
+15489 place ABRM
+15489 produce ABRM
+15489 strikeobj * 100 140 300 all
+15490 waitgone * 100 140 300 400
+15491 killhouse USSR_House 3
+15491 place ETNK
+15491 produce ETNK
+15491 place ABRM
+15491 produce ABRM
+15491 strikeobj * 100 140 300 all
+15492 waitgone * 100 140 300 400
+15493 killhouse USSR_House 3
+15493 place ETNK
+15493 produce ETNK
+15493 place ABRM
+15493 produce ABRM
+15493 strikeobj * 100 140 300 all
+15494 waitgone * 100 140 300 400
+15495 killhouse USSR_House 3
+15495 place ETNK
+15495 produce ETNK
+15495 place ABRM
+15495 produce ABRM
+15495 strikeobj * 100 140 300 all
+15496 waitgone * 100 140 300 400
+15497 killhouse USSR_House 3
+15497 place ETNK
+15497 produce ETNK
+15497 place ABRM
+15497 produce ABRM
+15497 strikeobj * 100 140 300 all
+15498 waitgone * 100 140 300 400
+15499 killhouse USSR_House 3
+15499 place ETNK
+15499 produce ETNK
+15499 place ABRM
+15499 produce ABRM
+15499 strikeobj * 100 140 300 all
+15500 waitgone * 100 140 300 400
+15501 killhouse USSR_House 3
+15501 place ETNK
+15501 produce ETNK
+15501 place ABRM
+15501 produce ABRM
+15501 strikeobj * 100 140 300 all
+15502 waitgone * 100 140 300 400
+15503 killhouse USSR_House 3
+15503 place ETNK
+15503 produce ETNK
+15503 place ABRM
+15503 produce ABRM
+15503 strikeobj * 100 140 300 all
+15504 waitgone * 100 140 300 400
+15505 killhouse USSR_House 3
+15505 place ETNK
+15505 produce ETNK
+15505 place ABRM
+15505 produce ABRM
+15505 strikeobj * 100 140 300 all
+15506 waitgone * 100 140 300 400
+15507 killhouse USSR_House 3
+15507 place ETNK
+15507 produce ETNK
+15507 place ABRM
+15507 produce ABRM
+15507 strikeobj * 100 140 300 all
+15508 waitgone * 100 140 300 400
+15509 killhouse USSR_House 3
+15509 place ETNK
+15509 produce ETNK
+15509 place ABRM
+15509 produce ABRM
+15509 strikeobj * 100 140 300 all
+15510 waitgone * 100 140 300 400
+15511 killhouse USSR_House 3
+15511 place ETNK
+15511 produce ETNK
+15511 place ABRM
+15511 produce ABRM
+15511 strikeobj * 100 140 300 all
+15512 waitgone * 100 140 300 400
+15513 killhouse USSR_House 3
+15513 place ETNK
+15513 produce ETNK
+15513 place ABRM
+15513 produce ABRM
+15513 strikeobj * 100 140 300 all
+15514 waitgone * 100 140 300 400
+15515 killhouse USSR_House 3
+15515 place ETNK
+15515 produce ETNK
+15515 place ABRM
+15515 produce ABRM
+15515 strikeobj * 100 140 300 all
+15516 waitgone * 100 140 300 400
+15517 killhouse USSR_House 3
+15517 place ETNK
+15517 produce ETNK
+15517 place ABRM
+15517 produce ABRM
+15517 strikeobj * 100 140 300 all
+15518 waitgone * 100 140 300 400
+15519 killhouse USSR_House 3
+15519 place ETNK
+15519 produce ETNK
+15519 place ABRM
+15519 produce ABRM
+15519 strikeobj * 100 140 300 all
+15520 waitgone * 100 140 300 400
+15521 killhouse USSR_House 3
+15521 place ETNK
+15521 produce ETNK
+15521 place ABRM
+15521 produce ABRM
+15521 strikeobj * 100 140 300 all
+15522 waitgone * 100 140 300 400
+15523 killhouse USSR_House 3
+15523 place ETNK
+15523 produce ETNK
+15523 place ABRM
+15523 produce ABRM
+15523 strikeobj * 100 140 300 all
+15524 waitgone * 100 140 300 400
+15525 killhouse USSR_House 3
+15525 place ETNK
+15525 produce ETNK
+15525 place ABRM
+15525 produce ABRM
+15525 strikeobj * 100 140 300 all
+15526 waitgone * 100 140 300 400
+15527 killhouse USSR_House 3
+15527 place ETNK
+15527 produce ETNK
+15527 place ABRM
+15527 produce ABRM
+15527 strikeobj * 100 140 300 all
+15528 waitgone * 100 140 300 400
+15529 killhouse USSR_House 3
+15529 place ETNK
+15529 produce ETNK
+15529 place ABRM
+15529 produce ABRM
+15529 strikeobj * 100 140 300 all
+15530 waitgone * 100 140 300 400
+15531 killhouse USSR_House 3
+15531 place ETNK
+15531 produce ETNK
+15531 place ABRM
+15531 produce ABRM
+15531 strikeobj * 100 140 300 all
+15532 waitgone * 100 140 300 400
+15533 killhouse USSR_House 3
+15533 place ETNK
+15533 produce ETNK
+15533 place ABRM
+15533 produce ABRM
+15533 strikeobj * 100 140 300 all
+15534 waitgone * 100 140 300 400
+15535 killhouse USSR_House 3
+15535 place ETNK
+15535 produce ETNK
+15535 place ABRM
+15535 produce ABRM
+15535 strikeobj * 100 140 300 all
+15536 waitgone * 100 140 300 400
+15537 killhouse USSR_House 3
+15537 place ETNK
+15537 produce ETNK
+15537 place ABRM
+15537 produce ABRM
+15537 strikeobj * 100 140 300 all
+15538 waitgone * 100 140 300 400
+15539 killhouse USSR_House 3
+15539 place ETNK
+15539 produce ETNK
+15539 place ABRM
+15539 produce ABRM
+15539 strikeobj * 100 140 300 all
+15540 waitgone * 100 140 300 400
+15541 killhouse USSR_House 3
+15541 place ETNK
+15541 produce ETNK
+15541 place ABRM
+15541 produce ABRM
+15541 strikeobj * 100 140 300 all
+15542 waitgone * 100 140 300 400
+15543 killhouse USSR_House 3
+15543 place ETNK
+15543 produce ETNK
+15543 place ABRM
+15543 produce ABRM
+15543 strikeobj * 100 140 300 all
+15544 waitgone * 100 140 300 400
+15545 killhouse USSR_House 3
+15545 place ETNK
+15545 produce ETNK
+15545 place ABRM
+15545 produce ABRM
+15545 strikeobj * 100 140 300 all
+15546 waitgone * 100 140 300 400
+15547 killhouse USSR_House 3
+15547 place ETNK
+15547 produce ETNK
+15547 place ABRM
+15547 produce ABRM
+15547 strikeobj * 100 140 300 all
+15548 waitgone * 100 140 300 400
+15549 killhouse USSR_House 3
+15549 place ETNK
+15549 produce ETNK
+15549 place ABRM
+15549 produce ABRM
+15549 strikeobj * 100 140 300 all
+15550 waitgone * 100 140 300 400
+15551 killhouse USSR_House 3
+15551 place ETNK
+15551 produce ETNK
+15551 place ABRM
+15551 produce ABRM
+15551 strikeobj * 100 140 300 all
+15552 waitgone * 100 140 300 400
+15553 killhouse USSR_House 3
+15553 place ETNK
+15553 produce ETNK
+15553 place ABRM
+15553 produce ABRM
+15553 strikeobj * 100 140 300 all
+15554 waitgone * 100 140 300 400
+15555 killhouse USSR_House 3
+15555 place ETNK
+15555 produce ETNK
+15555 place ABRM
+15555 produce ABRM
+15555 strikeobj * 100 140 300 all
+15556 waitgone * 100 140 300 400
+15557 killhouse USSR_House 3
+15557 place ETNK
+15557 produce ETNK
+15557 place ABRM
+15557 produce ABRM
+15557 strikeobj * 100 140 300 all
+15558 waitgone * 100 140 300 400
+15559 killhouse USSR_House 3
+15559 place ETNK
+15559 produce ETNK
+15559 place ABRM
+15559 produce ABRM
+15559 strikeobj * 100 140 300 all
+15560 waitgone * 100 140 300 400
+15561 killhouse USSR_House 3
+15561 place ETNK
+15561 produce ETNK
+15561 place ABRM
+15561 produce ABRM
+15561 strikeobj * 100 140 300 all
+15562 waitgone * 100 140 300 400
+15563 killhouse USSR_House 3
+15563 place ETNK
+15563 produce ETNK
+15563 place ABRM
+15563 produce ABRM
+15563 strikeobj * 100 140 300 all
+15564 waitgone * 100 140 300 400
+15565 killhouse USSR_House 3
+15565 place ETNK
+15565 produce ETNK
+15565 place ABRM
+15565 produce ABRM
+15565 strikeobj * 100 140 300 all
+15566 waitgone * 100 140 300 400
+15567 killhouse USSR_House 3
+15567 place ETNK
+15567 produce ETNK
+15567 place ABRM
+15567 produce ABRM
+15567 strikeobj * 100 140 300 all
+15568 waitgone * 100 140 300 400
+15569 killhouse USSR_House 3
+15569 place ETNK
+15569 produce ETNK
+15569 place ABRM
+15569 produce ABRM
+15569 strikeobj * 100 140 300 all
+15570 waitgone * 100 140 300 400
+15571 killhouse USSR_House 3
+15571 place ETNK
+15571 produce ETNK
+15571 place ABRM
+15571 produce ABRM
+15571 strikeobj * 100 140 300 all
+15572 waitgone * 100 140 300 400
+15573 killhouse USSR_House 3
+15573 place ETNK
+15573 produce ETNK
+15573 place ABRM
+15573 produce ABRM
+15573 strikeobj * 100 140 300 all
+15574 waitgone * 100 140 300 400
+15575 killhouse USSR_House 3
+15575 place ETNK
+15575 produce ETNK
+15575 place ABRM
+15575 produce ABRM
+15575 strikeobj * 100 140 300 all
+15576 waitgone * 100 140 300 400
+15577 killhouse USSR_House 3
+15577 place ETNK
+15577 produce ETNK
+15577 place ABRM
+15577 produce ABRM
+15577 strikeobj * 100 140 300 all
+15578 waitgone * 100 140 300 400
+15579 killhouse USSR_House 3
+15579 place ETNK
+15579 produce ETNK
+15579 place ABRM
+15579 produce ABRM
+15579 strikeobj * 100 140 300 all
+15580 waitgone * 100 140 300 400
+15581 killhouse USSR_House 3
+15581 place ETNK
+15581 produce ETNK
+15581 place ABRM
+15581 produce ABRM
+15581 strikeobj * 100 140 300 all
+15582 waitgone * 100 140 300 400
+15583 killhouse USSR_House 3
+15583 place ETNK
+15583 produce ETNK
+15583 place ABRM
+15583 produce ABRM
+15583 strikeobj * 100 140 300 all
+15584 waitgone * 100 140 300 400
+15585 killhouse USSR_House 3
+15585 place ETNK
+15585 produce ETNK
+15585 place ABRM
+15585 produce ABRM
+15585 strikeobj * 100 140 300 all
+15586 waitgone * 100 140 300 400
+15587 killhouse USSR_House 3
+15587 place ETNK
+15587 produce ETNK
+15587 place ABRM
+15587 produce ABRM
+15587 strikeobj * 100 140 300 all
+15588 waitgone * 100 140 300 400
+15589 killhouse USSR_House 3
+15589 place ETNK
+15589 produce ETNK
+15589 place ABRM
+15589 produce ABRM
+15589 strikeobj * 100 140 300 all
+15590 waitgone * 100 140 300 400
+15591 killhouse USSR_House 3
+15591 place ETNK
+15591 produce ETNK
+15591 place ABRM
+15591 produce ABRM
+15591 strikeobj * 100 140 300 all
+15592 waitgone * 100 140 300 400
+15593 killhouse USSR_House 3
+15593 place ETNK
+15593 produce ETNK
+15593 place ABRM
+15593 produce ABRM
+15593 strikeobj * 100 140 300 all
+15594 waitgone * 100 140 300 400
+15595 killhouse USSR_House 3
+15595 place ETNK
+15595 produce ETNK
+15595 place ABRM
+15595 produce ABRM
+15595 strikeobj * 100 140 300 all
+15596 waitgone * 100 140 300 400
+15597 killhouse USSR_House 3
+15597 place ETNK
+15597 produce ETNK
+15597 place ABRM
+15597 produce ABRM
+15597 strikeobj * 100 140 300 all
+15598 waitgone * 100 140 300 400
+15599 killhouse USSR_House 3
+15599 place ETNK
+15599 produce ETNK
+15599 place ABRM
+15599 produce ABRM
+15599 strikeobj * 100 140 300 all
+15600 waitgone * 100 140 300 400
+15601 waittrigger 01000096 3000
+15903 quit

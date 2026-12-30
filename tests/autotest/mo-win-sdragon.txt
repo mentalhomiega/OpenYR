@@ -1,598 +1,3722 @@
-; Mental Omega Soviet 12: Dragonstorm (SDRAGON) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 12: Dragonstorm [SDRAGON] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdragon.txt -Mods MentalOmega -Map SDRAGON.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN]/4.End Scenario
-; forced-win script for SDRAGON, generated from the trigger chain
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sdragon.txt -Mods MentalOmega -Map SDRAGON.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The player builds a base, and his tanks destroy the Chinese and then the Pacific Front.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: USSR House win" near frame 73100 by trigger 01000167.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000029 4000
-;; r0 01000171 destroy house Chinese
-10 killhouse Chinese 0
-;; r0 01000340 destroy NATEK
-40 kill NATEK
-;; r0 01000340 destroy NAIRON
-70 kill NAIRON
-;; r0 01000340 destroy NARADR
-100 kill NARADR
-;; r0 01000340 destroy NAINDP
-130 kill NAINDP
-;; r0 01000340 destroy NAWEAP
-160 kill NAWEAP
-;; r0 01000340 destroy NANRCT
-190 kill NANRCT
-;; r0 01000340 destroy NACNST
-220 kill NACNST
-;; r0 01000340 destroy NAAIR
-250 kill NAAIR
-;; r0 01000340 destroy NAHAND
-280 kill NAHAND
-;; r0 01000340 destroy NAEMPS
-310 kill NAEMPS
-;; r0 01000340 destroy NAPRIS
-340 kill NAPRIS
-;; r0 01000342 destroy GATECH
-370 kill GATECH
-;; r0 01000342 destroy GASCPF
-400 kill GASCPF
-;; r0 01000342 destroy GAOREP
-430 kill GAOREP
-;; r0 01000342 destroy NAMISL
-460 kill NAMISL
-;; r0 01000342 destroy GACNST
-490 kill GACNST
-;; r0 01000342 destroy GAPILE
-520 kill GAPILE
-;; r0 01000342 destroy GAWEAP
-550 kill GAWEAP
-;; r0 01000342 destroy GAAIRC
-580 kill GAAIRC
-;; r0 01000342 destroy GADEPO
-610 kill GADEPO
-
-840 killhouse Chinese 0
-
-870 kill NATEK
-
-900 kill NAIRON
-
-930 kill NARADR
-
-960 kill NAINDP
-
-990 kill NAWEAP
-
-1020 kill NANRCT
-
-1050 kill NACNST
-
-1080 kill NAAIR
-
-1110 kill NAHAND
-
-1140 kill NAEMPS
-
-1170 kill NAPRIS
-
-1200 kill GATECH
-
-1230 kill GASCPF
-
-1260 kill GAOREP
-
-1290 kill NAMISL
-
-1320 kill GACNST
-
-1350 kill GAPILE
-
-1380 kill GAWEAP
-
-1410 kill GAAIRC
-
-1440 kill GADEPO
-
-1670 killhouse Chinese 0
-
-1700 kill NATEK
-
-1730 kill NAIRON
-
-1760 kill NARADR
-
-1790 kill NAINDP
-
-1820 kill NAWEAP
-
-1850 kill NANRCT
-
-1880 kill NACNST
-
-1910 kill NAAIR
-
-1940 kill NAHAND
-
-1970 kill NAEMPS
-
-2000 kill NAPRIS
-
-2030 kill GATECH
-
-2060 kill GASCPF
-
-2090 kill GAOREP
-
-2120 kill NAMISL
-
-2150 kill GACNST
-
-2180 kill GAPILE
-
-2210 kill GAWEAP
-
-2240 kill GAAIRC
-
-2270 kill GADEPO
-
-2500 killhouse Chinese 0
-
-2530 kill NATEK
-
-2560 kill NAIRON
-
-2590 kill NARADR
-
-2620 kill NAINDP
-
-2650 kill NAWEAP
-
-2680 kill NANRCT
-
-2710 kill NACNST
-
-2740 kill NAAIR
-
-2770 kill NAHAND
-
-2800 kill NAEMPS
-
-2830 kill NAPRIS
-
-2860 kill GATECH
-
-2890 kill GASCPF
-
-2920 kill GAOREP
-
-2950 kill NAMISL
-
-2980 kill GACNST
-
-3010 kill GAPILE
-
-3040 kill GAWEAP
-
-3070 kill GAAIRC
-
-3100 kill GADEPO
-
-3330 killhouse Chinese 0
-
-3360 kill NATEK
-
-3390 kill NAIRON
-
-3420 kill NARADR
-
-3450 kill NAINDP
-
-3480 kill NAWEAP
-
-3510 kill NANRCT
-
-3540 kill NACNST
-
-3570 kill NAAIR
-
-3600 kill NAHAND
-
-3630 kill NAEMPS
-
-3660 kill NAPRIS
-
-3690 kill GATECH
-
-3720 kill GASCPF
-
-3750 kill GAOREP
-
-3780 kill NAMISL
-
-3810 kill GACNST
-
-3840 kill GAPILE
-
-3870 kill GAWEAP
-
-3900 kill GAAIRC
-
-3930 kill GADEPO
-
-4160 killhouse Chinese 0
-
-4190 kill NATEK
-
-4220 kill NAIRON
-
-4250 kill NARADR
-
-4280 kill NAINDP
-
-4310 kill NAWEAP
-
-4340 kill NANRCT
-
-4370 kill NACNST
-
-4400 kill NAAIR
-
-4430 kill NAHAND
-
-4460 kill NAEMPS
-
-4490 kill NAPRIS
-
-4520 kill GATECH
-
-4550 kill GASCPF
-
-4580 kill GAOREP
-
-4610 kill NAMISL
-
-4640 kill GACNST
-
-4670 kill GAPILE
-
-4700 kill GAWEAP
-
-4730 kill GAAIRC
-
-4760 kill GADEPO
-
-4990 killhouse Chinese 0
-
-5020 kill NATEK
-
-5050 kill NAIRON
-
-5080 kill NARADR
-
-5110 kill NAINDP
-
-5140 kill NAWEAP
-
-5170 kill NANRCT
-
-5200 kill NACNST
-
-5230 kill NAAIR
-
-5260 kill NAHAND
-
-5290 kill NAEMPS
-
-5320 kill NAPRIS
-
-5350 kill GATECH
-
-5380 kill GASCPF
-
-5410 kill GAOREP
-
-5440 kill NAMISL
-
-5470 kill GACNST
-
-5500 kill GAPILE
-
-5530 kill GAWEAP
-
-5560 kill GAAIRC
-
-5590 kill GADEPO
-
-5820 killhouse Chinese 0
-
-5850 kill NATEK
-
-5880 kill NAIRON
-
-5910 kill NARADR
-
-5940 kill NAINDP
-
-5970 kill NAWEAP
-
-6000 kill NANRCT
-
-6030 kill NACNST
-
-6060 kill NAAIR
-
-6090 kill NAHAND
-
-6120 kill NAEMPS
-
-6150 kill NAPRIS
-
-6180 kill GATECH
-
-6210 kill GASCPF
-
-6240 kill GAOREP
-
-6270 kill NAMISL
-
-6300 kill GACNST
-
-6330 kill GAPILE
-
-6360 kill GAWEAP
-
-6390 kill GAAIRC
-
-6420 kill GADEPO
-
-6650 killhouse Chinese 0
-
-6680 kill NATEK
-
-6710 kill NAIRON
-
-6740 kill NARADR
-
-6770 kill NAINDP
-
-6800 kill NAWEAP
-
-6830 kill NANRCT
-
-6860 kill NACNST
-
-6890 kill NAAIR
-
-6920 kill NAHAND
-
-6950 kill NAEMPS
-
-6980 kill NAPRIS
-
-7010 kill GATECH
-
-7040 kill GASCPF
-
-7070 kill GAOREP
-
-7100 kill NAMISL
-
-7130 kill GACNST
-
-7160 kill GAPILE
-
-7190 kill GAWEAP
-
-7220 kill GAAIRC
-
-7250 kill GADEPO
-
-7480 killhouse Chinese 0
-
-7510 kill NATEK
-
-7540 kill NAIRON
-
-7570 kill NARADR
-
-7600 kill NAINDP
-
-7630 kill NAWEAP
-
-7660 kill NANRCT
-
-7690 kill NACNST
-
-7720 kill NAAIR
-
-7750 kill NAHAND
-
-7780 kill NAEMPS
-
-7810 kill NAPRIS
-
-7840 kill GATECH
-
-7870 kill GASCPF
-
-7900 kill GAOREP
-
-7930 kill NAMISL
-
-7960 kill GACNST
-
-7990 kill GAPILE
-
-8020 kill GAWEAP
-
-8050 kill GAAIRC
-
-8080 kill GADEPO
-
-8310 killhouse Chinese 0
-
-8340 kill NATEK
-
-8370 kill NAIRON
-
-8400 kill NARADR
-
-8430 kill NAINDP
-
-8460 kill NAWEAP
-
-8490 kill NANRCT
-
-8520 kill NACNST
-
-8550 kill NAAIR
-
-8580 kill NAHAND
-
-8610 kill NAEMPS
-
-8640 kill NAPRIS
-
-8670 kill GATECH
-
-8700 kill GASCPF
-
-8730 kill GAOREP
-
-8760 kill NAMISL
-
-8790 kill GACNST
-
-8820 kill GAPILE
-
-8850 kill GAWEAP
-
-8880 kill GAAIRC
-
-8910 kill GADEPO
-
-9140 killhouse Chinese 0
-
-9170 kill NATEK
-
-9200 kill NAIRON
-
-9230 kill NARADR
-
-9260 kill NAINDP
-
-9290 kill NAWEAP
-
-9320 kill NANRCT
-
-9350 kill NACNST
-
-9380 kill NAAIR
-
-9410 kill NAHAND
-
-9440 kill NAEMPS
-
-9470 kill NAPRIS
-
-9500 kill GATECH
-
-9530 kill GASCPF
-
-9560 kill GAOREP
-
-9590 kill NAMISL
-
-9620 kill GACNST
-
-9650 kill GAPILE
-
-9680 kill GAWEAP
-
-9710 kill GAAIRC
-
-9740 kill GADEPO
-
-9970 killhouse Chinese 0
-
-10000 kill NATEK
-
-10030 kill NAIRON
-
-10060 kill NARADR
-
-10090 kill NAINDP
-
-10120 kill NAWEAP
-
-10150 kill NANRCT
-
-10180 kill NACNST
-
-10210 kill NAAIR
-
-10240 kill NAHAND
-
-10270 kill NAEMPS
-
-10300 kill NAPRIS
-
-10330 kill GATECH
-
-10360 kill GASCPF
-
-10390 kill GAOREP
-
-10420 kill NAMISL
-
-10450 kill GACNST
-
-10480 kill GAPILE
-
-10510 kill GAWEAP
-
-10540 kill GAAIRC
-
-10570 kill GADEPO
-
-10800 killhouse Chinese 0
-
-10830 kill NATEK
-
-10860 kill NAIRON
-
-10890 kill NARADR
-
-10920 kill NAINDP
-
-10950 kill NAWEAP
-
-10980 kill NANRCT
-
-11010 kill NACNST
-
-11040 kill NAAIR
-
-11070 kill NAHAND
-
-11100 kill NAEMPS
-
-11130 kill NAPRIS
-
-11160 kill GATECH
-
-11190 kill GASCPF
-
-11220 kill GAOREP
-
-11250 kill NAMISL
-
-11280 kill GACNST
-
-11310 kill GAPILE
-
-11340 kill GAWEAP
-
-11370 kill GAAIRC
-
-11400 kill GADEPO
-11630 waittrigger 01000167 1500
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+910 produce NAPOWR
+911 place NAPOWR
+911 killhouse Pacific_House 3
+911 killhouse Chinese_House 3
+911 killhouse Guild1_House 3
+911 killhouse Guild2_House 3
+911 killhouse UnitedStates_House 3
+911 place HTNK
+911 produce HTNK
+971 place NAPOWR
+971 killhouse Pacific_House 3
+971 killhouse Chinese_House 3
+971 killhouse Guild1_House 3
+971 killhouse Guild2_House 3
+971 killhouse UnitedStates_House 3
+971 place HTNK
+971 produce HTNK
+1031 place NAPOWR
+1031 killhouse Pacific_House 3
+1031 killhouse Chinese_House 3
+1031 killhouse Guild1_House 3
+1031 killhouse Guild2_House 3
+1031 killhouse UnitedStates_House 3
+1031 place HTNK
+1031 produce HTNK
+1091 place NAPOWR
+1091 killhouse Pacific_House 3
+1091 killhouse Chinese_House 3
+1091 killhouse Guild1_House 3
+1091 killhouse Guild2_House 3
+1091 killhouse UnitedStates_House 3
+1091 place HTNK
+1091 produce HTNK
+1151 place NAPOWR
+1151 killhouse Pacific_House 3
+1151 killhouse Chinese_House 3
+1151 killhouse Guild1_House 3
+1151 killhouse Guild2_House 3
+1151 killhouse UnitedStates_House 3
+1151 place HTNK
+1151 produce HTNK
+1211 place NAPOWR
+1211 killhouse Pacific_House 3
+1211 killhouse Chinese_House 3
+1211 killhouse Guild1_House 3
+1211 killhouse Guild2_House 3
+1211 killhouse UnitedStates_House 3
+1211 place HTNK
+1211 produce HTNK
+1271 place NAPOWR
+1271 killhouse Pacific_House 3
+1271 killhouse Chinese_House 3
+1271 killhouse Guild1_House 3
+1271 killhouse Guild2_House 3
+1271 killhouse UnitedStates_House 3
+1271 place HTNK
+1271 produce HTNK
+1331 place NAPOWR
+1331 killhouse Pacific_House 3
+1331 killhouse Chinese_House 3
+1331 killhouse Guild1_House 3
+1331 killhouse Guild2_House 3
+1331 killhouse UnitedStates_House 3
+1331 place HTNK
+1331 produce HTNK
+1391 place NAPOWR
+1391 killhouse Pacific_House 3
+1391 killhouse Chinese_House 3
+1391 killhouse Guild1_House 3
+1391 killhouse Guild2_House 3
+1391 killhouse UnitedStates_House 3
+1391 place HTNK
+1391 produce HTNK
+1451 place NAPOWR
+1451 killhouse Pacific_House 3
+1451 killhouse Chinese_House 3
+1451 killhouse Guild1_House 3
+1451 killhouse Guild2_House 3
+1451 killhouse UnitedStates_House 3
+1451 place HTNK
+1451 produce HTNK
+1511 place NAPOWR
+1511 killhouse Pacific_House 3
+1511 killhouse Chinese_House 3
+1511 killhouse Guild1_House 3
+1511 killhouse Guild2_House 3
+1511 killhouse UnitedStates_House 3
+1511 place HTNK
+1511 produce HTNK
+1571 place NAPOWR
+1571 killhouse Pacific_House 3
+1571 killhouse Chinese_House 3
+1571 killhouse Guild1_House 3
+1571 killhouse Guild2_House 3
+1571 killhouse UnitedStates_House 3
+1571 place HTNK
+1571 produce HTNK
+1631 place NAPOWR
+1631 killhouse Pacific_House 3
+1631 killhouse Chinese_House 3
+1631 killhouse Guild1_House 3
+1631 killhouse Guild2_House 3
+1631 killhouse UnitedStates_House 3
+1631 place HTNK
+1631 produce HTNK
+1691 place NAPOWR
+1691 killhouse Pacific_House 3
+1691 killhouse Chinese_House 3
+1691 killhouse Guild1_House 3
+1691 killhouse Guild2_House 3
+1691 killhouse UnitedStates_House 3
+1691 place HTNK
+1691 produce HTNK
+1751 place NAPOWR
+1751 killhouse Pacific_House 3
+1751 killhouse Chinese_House 3
+1751 killhouse Guild1_House 3
+1751 killhouse Guild2_House 3
+1751 killhouse UnitedStates_House 3
+1751 place HTNK
+1751 produce HTNK
+1811 place NAPOWR
+1811 killhouse Pacific_House 3
+1811 killhouse Chinese_House 3
+1811 killhouse Guild1_House 3
+1811 killhouse Guild2_House 3
+1811 killhouse UnitedStates_House 3
+1811 place HTNK
+1811 produce HTNK
+1871 place NAPOWR
+1871 killhouse Pacific_House 3
+1871 killhouse Chinese_House 3
+1871 killhouse Guild1_House 3
+1871 killhouse Guild2_House 3
+1871 killhouse UnitedStates_House 3
+1871 place HTNK
+1871 produce HTNK
+1931 place NAPOWR
+1931 killhouse Pacific_House 3
+1931 killhouse Chinese_House 3
+1931 killhouse Guild1_House 3
+1931 killhouse Guild2_House 3
+1931 killhouse UnitedStates_House 3
+1931 place HTNK
+1931 produce HTNK
+1991 place NAPOWR
+1991 killhouse Pacific_House 3
+1991 killhouse Chinese_House 3
+1991 killhouse Guild1_House 3
+1991 killhouse Guild2_House 3
+1991 killhouse UnitedStates_House 3
+1991 place HTNK
+1991 produce HTNK
+2051 place NAPOWR
+2051 killhouse Pacific_House 3
+2051 killhouse Chinese_House 3
+2051 killhouse Guild1_House 3
+2051 killhouse Guild2_House 3
+2051 killhouse UnitedStates_House 3
+2051 place HTNK
+2051 produce HTNK
+2111 place NAPOWR
+2111 killhouse Pacific_House 3
+2111 killhouse Chinese_House 3
+2111 killhouse Guild1_House 3
+2111 killhouse Guild2_House 3
+2111 killhouse UnitedStates_House 3
+2111 place HTNK
+2111 produce HTNK
+2171 place NAPOWR
+2171 killhouse Pacific_House 3
+2171 killhouse Chinese_House 3
+2171 killhouse Guild1_House 3
+2171 killhouse Guild2_House 3
+2171 killhouse UnitedStates_House 3
+2171 place HTNK
+2171 produce HTNK
+2211 produce NAHAND
+2212 place NAHAND
+2212 killhouse Pacific_House 3
+2212 killhouse Chinese_House 3
+2212 killhouse Guild1_House 3
+2212 killhouse Guild2_House 3
+2212 killhouse UnitedStates_House 3
+2212 place HTNK
+2212 produce HTNK
+2272 place NAHAND
+2272 killhouse Pacific_House 3
+2272 killhouse Chinese_House 3
+2272 killhouse Guild1_House 3
+2272 killhouse Guild2_House 3
+2272 killhouse UnitedStates_House 3
+2272 place HTNK
+2272 produce HTNK
+2332 place NAHAND
+2332 killhouse Pacific_House 3
+2332 killhouse Chinese_House 3
+2332 killhouse Guild1_House 3
+2332 killhouse Guild2_House 3
+2332 killhouse UnitedStates_House 3
+2332 place HTNK
+2332 produce HTNK
+2392 place NAHAND
+2392 killhouse Pacific_House 3
+2392 killhouse Chinese_House 3
+2392 killhouse Guild1_House 3
+2392 killhouse Guild2_House 3
+2392 killhouse UnitedStates_House 3
+2392 place HTNK
+2392 produce HTNK
+2452 place NAHAND
+2452 killhouse Pacific_House 3
+2452 killhouse Chinese_House 3
+2452 killhouse Guild1_House 3
+2452 killhouse Guild2_House 3
+2452 killhouse UnitedStates_House 3
+2452 place HTNK
+2452 produce HTNK
+2512 place NAHAND
+2512 killhouse Pacific_House 3
+2512 killhouse Chinese_House 3
+2512 killhouse Guild1_House 3
+2512 killhouse Guild2_House 3
+2512 killhouse UnitedStates_House 3
+2512 place HTNK
+2512 produce HTNK
+2572 place NAHAND
+2572 killhouse Pacific_House 3
+2572 killhouse Chinese_House 3
+2572 killhouse Guild1_House 3
+2572 killhouse Guild2_House 3
+2572 killhouse UnitedStates_House 3
+2572 place HTNK
+2572 produce HTNK
+2632 place NAHAND
+2632 killhouse Pacific_House 3
+2632 killhouse Chinese_House 3
+2632 killhouse Guild1_House 3
+2632 killhouse Guild2_House 3
+2632 killhouse UnitedStates_House 3
+2632 place HTNK
+2632 produce HTNK
+2692 place NAHAND
+2692 killhouse Pacific_House 3
+2692 killhouse Chinese_House 3
+2692 killhouse Guild1_House 3
+2692 killhouse Guild2_House 3
+2692 killhouse UnitedStates_House 3
+2692 place HTNK
+2692 produce HTNK
+2752 place NAHAND
+2752 killhouse Pacific_House 3
+2752 killhouse Chinese_House 3
+2752 killhouse Guild1_House 3
+2752 killhouse Guild2_House 3
+2752 killhouse UnitedStates_House 3
+2752 place HTNK
+2752 produce HTNK
+2812 place NAHAND
+2812 killhouse Pacific_House 3
+2812 killhouse Chinese_House 3
+2812 killhouse Guild1_House 3
+2812 killhouse Guild2_House 3
+2812 killhouse UnitedStates_House 3
+2812 place HTNK
+2812 produce HTNK
+2872 place NAHAND
+2872 killhouse Pacific_House 3
+2872 killhouse Chinese_House 3
+2872 killhouse Guild1_House 3
+2872 killhouse Guild2_House 3
+2872 killhouse UnitedStates_House 3
+2872 place HTNK
+2872 produce HTNK
+2932 place NAHAND
+2932 killhouse Pacific_House 3
+2932 killhouse Chinese_House 3
+2932 killhouse Guild1_House 3
+2932 killhouse Guild2_House 3
+2932 killhouse UnitedStates_House 3
+2932 place HTNK
+2932 produce HTNK
+2992 place NAHAND
+2992 killhouse Pacific_House 3
+2992 killhouse Chinese_House 3
+2992 killhouse Guild1_House 3
+2992 killhouse Guild2_House 3
+2992 killhouse UnitedStates_House 3
+2992 place HTNK
+2992 produce HTNK
+3052 place NAHAND
+3052 killhouse Pacific_House 3
+3052 killhouse Chinese_House 3
+3052 killhouse Guild1_House 3
+3052 killhouse Guild2_House 3
+3052 killhouse UnitedStates_House 3
+3052 place HTNK
+3052 produce HTNK
+3112 place NAHAND
+3112 killhouse Pacific_House 3
+3112 killhouse Chinese_House 3
+3112 killhouse Guild1_House 3
+3112 killhouse Guild2_House 3
+3112 killhouse UnitedStates_House 3
+3112 place HTNK
+3112 produce HTNK
+3172 place NAHAND
+3172 killhouse Pacific_House 3
+3172 killhouse Chinese_House 3
+3172 killhouse Guild1_House 3
+3172 killhouse Guild2_House 3
+3172 killhouse UnitedStates_House 3
+3172 place HTNK
+3172 produce HTNK
+3232 place NAHAND
+3232 killhouse Pacific_House 3
+3232 killhouse Chinese_House 3
+3232 killhouse Guild1_House 3
+3232 killhouse Guild2_House 3
+3232 killhouse UnitedStates_House 3
+3232 place HTNK
+3232 produce HTNK
+3292 place NAHAND
+3292 killhouse Pacific_House 3
+3292 killhouse Chinese_House 3
+3292 killhouse Guild1_House 3
+3292 killhouse Guild2_House 3
+3292 killhouse UnitedStates_House 3
+3292 place HTNK
+3292 produce HTNK
+3352 place NAHAND
+3352 killhouse Pacific_House 3
+3352 killhouse Chinese_House 3
+3352 killhouse Guild1_House 3
+3352 killhouse Guild2_House 3
+3352 killhouse UnitedStates_House 3
+3352 place HTNK
+3352 produce HTNK
+3412 place NAHAND
+3412 killhouse Pacific_House 3
+3412 killhouse Chinese_House 3
+3412 killhouse Guild1_House 3
+3412 killhouse Guild2_House 3
+3412 killhouse UnitedStates_House 3
+3412 place HTNK
+3412 produce HTNK
+3472 place NAHAND
+3472 killhouse Pacific_House 3
+3472 killhouse Chinese_House 3
+3472 killhouse Guild1_House 3
+3472 killhouse Guild2_House 3
+3472 killhouse UnitedStates_House 3
+3472 place HTNK
+3472 produce HTNK
+3512 produce NAWEAP
+3513 place NAWEAP
+3513 killhouse Pacific_House 3
+3513 killhouse Chinese_House 3
+3513 killhouse Guild1_House 3
+3513 killhouse Guild2_House 3
+3513 killhouse UnitedStates_House 3
+3513 place HTNK
+3513 produce HTNK
+3573 place NAWEAP
+3573 killhouse Pacific_House 3
+3573 killhouse Chinese_House 3
+3573 killhouse Guild1_House 3
+3573 killhouse Guild2_House 3
+3573 killhouse UnitedStates_House 3
+3573 place HTNK
+3573 produce HTNK
+3633 place NAWEAP
+3633 killhouse Pacific_House 3
+3633 killhouse Chinese_House 3
+3633 killhouse Guild1_House 3
+3633 killhouse Guild2_House 3
+3633 killhouse UnitedStates_House 3
+3633 place HTNK
+3633 produce HTNK
+3693 place NAWEAP
+3693 killhouse Pacific_House 3
+3693 killhouse Chinese_House 3
+3693 killhouse Guild1_House 3
+3693 killhouse Guild2_House 3
+3693 killhouse UnitedStates_House 3
+3693 place HTNK
+3693 produce HTNK
+3753 place NAWEAP
+3753 killhouse Pacific_House 3
+3753 killhouse Chinese_House 3
+3753 killhouse Guild1_House 3
+3753 killhouse Guild2_House 3
+3753 killhouse UnitedStates_House 3
+3753 place HTNK
+3753 produce HTNK
+3813 place NAWEAP
+3813 killhouse Pacific_House 3
+3813 killhouse Chinese_House 3
+3813 killhouse Guild1_House 3
+3813 killhouse Guild2_House 3
+3813 killhouse UnitedStates_House 3
+3813 place HTNK
+3813 produce HTNK
+3873 place NAWEAP
+3873 killhouse Pacific_House 3
+3873 killhouse Chinese_House 3
+3873 killhouse Guild1_House 3
+3873 killhouse Guild2_House 3
+3873 killhouse UnitedStates_House 3
+3873 place HTNK
+3873 produce HTNK
+3933 place NAWEAP
+3933 killhouse Pacific_House 3
+3933 killhouse Chinese_House 3
+3933 killhouse Guild1_House 3
+3933 killhouse Guild2_House 3
+3933 killhouse UnitedStates_House 3
+3933 place HTNK
+3933 produce HTNK
+3993 place NAWEAP
+3993 killhouse Pacific_House 3
+3993 killhouse Chinese_House 3
+3993 killhouse Guild1_House 3
+3993 killhouse Guild2_House 3
+3993 killhouse UnitedStates_House 3
+3993 place HTNK
+3993 produce HTNK
+4053 place NAWEAP
+4053 killhouse Pacific_House 3
+4053 killhouse Chinese_House 3
+4053 killhouse Guild1_House 3
+4053 killhouse Guild2_House 3
+4053 killhouse UnitedStates_House 3
+4053 place HTNK
+4053 produce HTNK
+4113 place NAWEAP
+4113 killhouse Pacific_House 3
+4113 killhouse Chinese_House 3
+4113 killhouse Guild1_House 3
+4113 killhouse Guild2_House 3
+4113 killhouse UnitedStates_House 3
+4113 place HTNK
+4113 produce HTNK
+4173 place NAWEAP
+4173 killhouse Pacific_House 3
+4173 killhouse Chinese_House 3
+4173 killhouse Guild1_House 3
+4173 killhouse Guild2_House 3
+4173 killhouse UnitedStates_House 3
+4173 place HTNK
+4173 produce HTNK
+4233 place NAWEAP
+4233 killhouse Pacific_House 3
+4233 killhouse Chinese_House 3
+4233 killhouse Guild1_House 3
+4233 killhouse Guild2_House 3
+4233 killhouse UnitedStates_House 3
+4233 place HTNK
+4233 produce HTNK
+4293 place NAWEAP
+4293 killhouse Pacific_House 3
+4293 killhouse Chinese_House 3
+4293 killhouse Guild1_House 3
+4293 killhouse Guild2_House 3
+4293 killhouse UnitedStates_House 3
+4293 place HTNK
+4293 produce HTNK
+4353 place NAWEAP
+4353 killhouse Pacific_House 3
+4353 killhouse Chinese_House 3
+4353 killhouse Guild1_House 3
+4353 killhouse Guild2_House 3
+4353 killhouse UnitedStates_House 3
+4353 place HTNK
+4353 produce HTNK
+4413 place NAWEAP
+4413 killhouse Pacific_House 3
+4413 killhouse Chinese_House 3
+4413 killhouse Guild1_House 3
+4413 killhouse Guild2_House 3
+4413 killhouse UnitedStates_House 3
+4413 place HTNK
+4413 produce HTNK
+4473 place NAWEAP
+4473 killhouse Pacific_House 3
+4473 killhouse Chinese_House 3
+4473 killhouse Guild1_House 3
+4473 killhouse Guild2_House 3
+4473 killhouse UnitedStates_House 3
+4473 place HTNK
+4473 produce HTNK
+4533 place NAWEAP
+4533 killhouse Pacific_House 3
+4533 killhouse Chinese_House 3
+4533 killhouse Guild1_House 3
+4533 killhouse Guild2_House 3
+4533 killhouse UnitedStates_House 3
+4533 place HTNK
+4533 produce HTNK
+4593 place NAWEAP
+4593 killhouse Pacific_House 3
+4593 killhouse Chinese_House 3
+4593 killhouse Guild1_House 3
+4593 killhouse Guild2_House 3
+4593 killhouse UnitedStates_House 3
+4593 place HTNK
+4593 produce HTNK
+4653 place NAWEAP
+4653 killhouse Pacific_House 3
+4653 killhouse Chinese_House 3
+4653 killhouse Guild1_House 3
+4653 killhouse Guild2_House 3
+4653 killhouse UnitedStates_House 3
+4653 place HTNK
+4653 produce HTNK
+4713 place NAWEAP
+4713 killhouse Pacific_House 3
+4713 killhouse Chinese_House 3
+4713 killhouse Guild1_House 3
+4713 killhouse Guild2_House 3
+4713 killhouse UnitedStates_House 3
+4713 place HTNK
+4713 produce HTNK
+4773 place NAWEAP
+4773 killhouse Pacific_House 3
+4773 killhouse Chinese_House 3
+4773 killhouse Guild1_House 3
+4773 killhouse Guild2_House 3
+4773 killhouse UnitedStates_House 3
+4773 place HTNK
+4773 produce HTNK
+4814 killhouse Pacific_House 3
+4814 killhouse Chinese_House 3
+4814 killhouse Guild1_House 3
+4814 killhouse Guild2_House 3
+4814 killhouse UnitedStates_House 3
+4814 place HTNK
+4814 produce HTNK
+4814 strikeobj NAYARDAI 154 174 1 all
+4844 waitgone NAYARDAI 154 174 1 700
+4845 killhouse Pacific_House 3
+4845 killhouse Chinese_House 3
+4845 killhouse Guild1_House 3
+4845 killhouse Guild2_House 3
+4845 killhouse UnitedStates_House 3
+4845 place HTNK
+4845 produce HTNK
+4845 strikeobj NAYARDAI 154 174 1 all
+4875 waitgone NAYARDAI 154 174 1 700
+4876 killhouse Pacific_House 3
+4876 killhouse Chinese_House 3
+4876 killhouse Guild1_House 3
+4876 killhouse Guild2_House 3
+4876 killhouse UnitedStates_House 3
+4876 place HTNK
+4876 produce HTNK
+4876 strikeobj NAHAND 173 220 1 all
+4906 waitgone NAHAND 173 220 1 700
+4907 killhouse Pacific_House 3
+4907 killhouse Chinese_House 3
+4907 killhouse Guild1_House 3
+4907 killhouse Guild2_House 3
+4907 killhouse UnitedStates_House 3
+4907 place HTNK
+4907 produce HTNK
+4907 strikeobj NAHAND 173 220 1 all
+4937 waitgone NAHAND 173 220 1 700
+4938 killhouse Pacific_House 3
+4938 killhouse Chinese_House 3
+4938 killhouse Guild1_House 3
+4938 killhouse Guild2_House 3
+4938 killhouse UnitedStates_House 3
+4938 place HTNK
+4938 produce HTNK
+4938 strikeobj NARADR 151 238 1 all
+4968 waitgone NARADR 151 238 1 700
+4969 killhouse Pacific_House 3
+4969 killhouse Chinese_House 3
+4969 killhouse Guild1_House 3
+4969 killhouse Guild2_House 3
+4969 killhouse UnitedStates_House 3
+4969 place HTNK
+4969 produce HTNK
+4969 strikeobj NARADR 151 238 1 all
+4999 waitgone NARADR 151 238 1 700
+5000 killhouse Pacific_House 3
+5000 killhouse Chinese_House 3
+5000 killhouse Guild1_House 3
+5000 killhouse Guild2_House 3
+5000 killhouse UnitedStates_House 3
+5000 place HTNK
+5000 produce HTNK
+5000 strikeobj NACNST 149 246 1 all
+5030 waitgone NACNST 149 246 1 700
+5031 killhouse Pacific_House 3
+5031 killhouse Chinese_House 3
+5031 killhouse Guild1_House 3
+5031 killhouse Guild2_House 3
+5031 killhouse UnitedStates_House 3
+5031 place HTNK
+5031 produce HTNK
+5031 strikeobj NACNST 149 246 1 all
+5061 waitgone NACNST 149 246 1 700
+5062 killhouse Pacific_House 3
+5062 killhouse Chinese_House 3
+5062 killhouse Guild1_House 3
+5062 killhouse Guild2_House 3
+5062 killhouse UnitedStates_House 3
+5062 place HTNK
+5062 produce HTNK
+5062 strikeobj NAREFN 154 246 1 all
+5092 waitgone NAREFN 154 246 1 700
+5093 killhouse Pacific_House 3
+5093 killhouse Chinese_House 3
+5093 killhouse Guild1_House 3
+5093 killhouse Guild2_House 3
+5093 killhouse UnitedStates_House 3
+5093 place HTNK
+5093 produce HTNK
+5093 strikeobj NAREFN 154 246 1 all
+5123 waitgone NAREFN 154 246 1 700
+5124 killhouse Pacific_House 3
+5124 killhouse Chinese_House 3
+5124 killhouse Guild1_House 3
+5124 killhouse Guild2_House 3
+5124 killhouse UnitedStates_House 3
+5124 place HTNK
+5124 produce HTNK
+5124 strikeobj NAEMPS 141 243 1 all
+5154 waitgone NAEMPS 141 243 1 700
+5155 killhouse Pacific_House 3
+5155 killhouse Chinese_House 3
+5155 killhouse Guild1_House 3
+5155 killhouse Guild2_House 3
+5155 killhouse UnitedStates_House 3
+5155 place HTNK
+5155 produce HTNK
+5155 strikeobj NAEMPS 141 243 1 all
+5185 waitgone NAEMPS 141 243 1 700
+5186 killhouse Pacific_House 3
+5186 killhouse Chinese_House 3
+5186 killhouse Guild1_House 3
+5186 killhouse Guild2_House 3
+5186 killhouse UnitedStates_House 3
+5186 place HTNK
+5186 produce HTNK
+5186 strikeobj NAINDP 141 251 1 all
+5216 waitgone NAINDP 141 251 1 700
+5217 killhouse Pacific_House 3
+5217 killhouse Chinese_House 3
+5217 killhouse Guild1_House 3
+5217 killhouse Guild2_House 3
+5217 killhouse UnitedStates_House 3
+5217 place HTNK
+5217 produce HTNK
+5217 strikeobj NAINDP 141 251 1 all
+5247 waitgone NAINDP 141 251 1 700
+5248 killhouse Pacific_House 3
+5248 killhouse Chinese_House 3
+5248 killhouse Guild1_House 3
+5248 killhouse Guild2_House 3
+5248 killhouse UnitedStates_House 3
+5248 place HTNK
+5248 produce HTNK
+5248 strikeobj NAWEAP 136 256 1 all
+5278 waitgone NAWEAP 136 256 1 700
+5279 killhouse Pacific_House 3
+5279 killhouse Chinese_House 3
+5279 killhouse Guild1_House 3
+5279 killhouse Guild2_House 3
+5279 killhouse UnitedStates_House 3
+5279 place HTNK
+5279 produce HTNK
+5279 strikeobj NAWEAP 136 256 1 all
+5309 waitgone NAWEAP 136 256 1 700
+5310 killhouse Pacific_House 3
+5310 killhouse Chinese_House 3
+5310 killhouse Guild1_House 3
+5310 killhouse Guild2_House 3
+5310 killhouse UnitedStates_House 3
+5310 place HTNK
+5310 produce HTNK
+5310 strikeobj NANRCT 139 262 1 all
+5340 waitgone NANRCT 139 262 1 700
+5341 killhouse Pacific_House 3
+5341 killhouse Chinese_House 3
+5341 killhouse Guild1_House 3
+5341 killhouse Guild2_House 3
+5341 killhouse UnitedStates_House 3
+5341 place HTNK
+5341 produce HTNK
+5341 strikeobj NANRCT 139 262 1 all
+5371 waitgone NANRCT 139 262 1 700
+5372 killhouse Pacific_House 3
+5372 killhouse Chinese_House 3
+5372 killhouse Guild1_House 3
+5372 killhouse Guild2_House 3
+5372 killhouse UnitedStates_House 3
+5372 place HTNK
+5372 produce HTNK
+5372 strikeobj NAIRON 122 250 1 all
+5402 waitgone NAIRON 122 250 1 700
+5403 killhouse Pacific_House 3
+5403 killhouse Chinese_House 3
+5403 killhouse Guild1_House 3
+5403 killhouse Guild2_House 3
+5403 killhouse UnitedStates_House 3
+5403 place HTNK
+5403 produce HTNK
+5403 strikeobj NAIRON 122 250 1 all
+5433 waitgone NAIRON 122 250 1 700
+5434 killhouse Pacific_House 3
+5434 killhouse Chinese_House 3
+5434 killhouse Guild1_House 3
+5434 killhouse Guild2_House 3
+5434 killhouse UnitedStates_House 3
+5434 place HTNK
+5434 produce HTNK
+5434 strikeobj NAAIR 132 237 1 all
+5464 waitgone NAAIR 132 237 1 700
+5465 killhouse Pacific_House 3
+5465 killhouse Chinese_House 3
+5465 killhouse Guild1_House 3
+5465 killhouse Guild2_House 3
+5465 killhouse UnitedStates_House 3
+5465 place HTNK
+5465 produce HTNK
+5465 strikeobj NAAIR 132 237 1 all
+5495 waitgone NAAIR 132 237 1 700
+5496 killhouse Pacific_House 3
+5496 killhouse Chinese_House 3
+5496 killhouse Guild1_House 3
+5496 killhouse Guild2_House 3
+5496 killhouse UnitedStates_House 3
+5496 place HTNK
+5496 produce HTNK
+5496 strikeobj NAHAND 132 231 1 all
+5526 waitgone NAHAND 132 231 1 700
+5527 killhouse Pacific_House 3
+5527 killhouse Chinese_House 3
+5527 killhouse Guild1_House 3
+5527 killhouse Guild2_House 3
+5527 killhouse UnitedStates_House 3
+5527 place HTNK
+5527 produce HTNK
+5527 strikeobj NAHAND 132 231 1 all
+5557 waitgone NAHAND 132 231 1 700
+5558 killhouse Pacific_House 3
+5558 killhouse Chinese_House 3
+5558 killhouse Guild1_House 3
+5558 killhouse Guild2_House 3
+5558 killhouse UnitedStates_House 3
+5558 place HTNK
+5558 produce HTNK
+5558 strikeobj NAPRIS 140 229 1 all
+5588 waitgone NAPRIS 140 229 1 700
+5589 killhouse Pacific_House 3
+5589 killhouse Chinese_House 3
+5589 killhouse Guild1_House 3
+5589 killhouse Guild2_House 3
+5589 killhouse UnitedStates_House 3
+5589 place HTNK
+5589 produce HTNK
+5589 strikeobj NAPRIS 140 229 1 all
+5619 waitgone NAPRIS 140 229 1 700
+5620 killhouse Pacific_House 3
+5620 killhouse Chinese_House 3
+5620 killhouse Guild1_House 3
+5620 killhouse Guild2_House 3
+5620 killhouse UnitedStates_House 3
+5620 place HTNK
+5620 produce HTNK
+5620 strikeobj NAWEAP 137 223 1 all
+5650 waitgone NAWEAP 137 223 1 700
+5651 killhouse Pacific_House 3
+5651 killhouse Chinese_House 3
+5651 killhouse Guild1_House 3
+5651 killhouse Guild2_House 3
+5651 killhouse UnitedStates_House 3
+5651 place HTNK
+5651 produce HTNK
+5651 strikeobj NAWEAP 137 223 1 all
+5681 waitgone NAWEAP 137 223 1 700
+5682 killhouse Pacific_House 3
+5682 killhouse Chinese_House 3
+5682 killhouse Guild1_House 3
+5682 killhouse Guild2_House 3
+5682 killhouse UnitedStates_House 3
+5682 place HTNK
+5682 produce HTNK
+5682 strikeobj NAREFN 116 231 1 all
+5712 waitgone NAREFN 116 231 1 700
+5713 killhouse Pacific_House 3
+5713 killhouse Chinese_House 3
+5713 killhouse Guild1_House 3
+5713 killhouse Guild2_House 3
+5713 killhouse UnitedStates_House 3
+5713 place HTNK
+5713 produce HTNK
+5713 strikeobj NAREFN 116 231 1 all
+5743 waitgone NAREFN 116 231 1 700
+5744 killhouse Pacific_House 3
+5744 killhouse Chinese_House 3
+5744 killhouse Guild1_House 3
+5744 killhouse Guild2_House 3
+5744 killhouse UnitedStates_House 3
+5744 place HTNK
+5744 produce HTNK
+5744 strikeobj NANRCT 207 202 1 all
+5774 waitgone NANRCT 207 202 1 700
+5775 killhouse Pacific_House 3
+5775 killhouse Chinese_House 3
+5775 killhouse Guild1_House 3
+5775 killhouse Guild2_House 3
+5775 killhouse UnitedStates_House 3
+5775 place HTNK
+5775 produce HTNK
+5775 strikeobj NANRCT 207 202 1 all
+5805 waitgone NANRCT 207 202 1 700
+5806 killhouse Pacific_House 3
+5806 killhouse Chinese_House 3
+5806 killhouse Guild1_House 3
+5806 killhouse Guild2_House 3
+5806 killhouse UnitedStates_House 3
+5806 place HTNK
+5806 produce HTNK
+5806 strikeobj NAREFN 205 195 1 all
+5836 waitgone NAREFN 205 195 1 700
+5837 killhouse Pacific_House 3
+5837 killhouse Chinese_House 3
+5837 killhouse Guild1_House 3
+5837 killhouse Guild2_House 3
+5837 killhouse UnitedStates_House 3
+5837 place HTNK
+5837 produce HTNK
+5837 strikeobj NAREFN 205 195 1 all
+5867 waitgone NAREFN 205 195 1 700
+5868 killhouse Pacific_House 3
+5868 killhouse Chinese_House 3
+5868 killhouse Guild1_House 3
+5868 killhouse Guild2_House 3
+5868 killhouse UnitedStates_House 3
+5868 place HTNK
+5868 produce HTNK
+5868 strikeobj * 200 200 300 all
+5869 waitgone * 200 200 300 400
+5870 killhouse Pacific_House 3
+5870 killhouse Chinese_House 3
+5870 killhouse Guild1_House 3
+5870 killhouse Guild2_House 3
+5870 killhouse UnitedStates_House 3
+5870 place HTNK
+5870 produce HTNK
+5870 strikeobj * 200 200 300 all
+5871 waitgone * 200 200 300 400
+5872 killhouse Pacific_House 3
+5872 killhouse Chinese_House 3
+5872 killhouse Guild1_House 3
+5872 killhouse Guild2_House 3
+5872 killhouse UnitedStates_House 3
+5872 place HTNK
+5872 produce HTNK
+5872 strikeobj * 200 200 300 all
+5873 waitgone * 200 200 300 400
+5874 strikeobj GACNST 200 200 300 all
+5874 strikeobj NACNST 200 200 300 all
+5874 strikeobj YACNST 200 200 300 all
+5874 strikeobj GAWEAP 200 200 300 all
+5874 strikeobj NAWEAP 200 200 300 all
+5874 strikeobj YAWEAP 200 200 300 all
+5874 strikeobj GAAIRC 200 200 300 all
+5874 strikeobj GAYARD 200 200 300 all
+5874 strikeobj NAYARD 200 200 300 all
+5874 strikeobj YAYARD 200 200 300 all
+5874 strikeobj GAPILE 200 200 300 all
+5874 strikeobj NAHAND 200 200 300 all
+5874 strikeobj YABRCK 200 200 300 all
+5874 killhouse Pacific_House 3
+5874 killhouse Chinese_House 3
+5874 killhouse Guild1_House 3
+5874 killhouse Guild2_House 3
+5874 killhouse UnitedStates_House 3
+5874 place HTNK
+5874 produce HTNK
+6074 killhouse Pacific_House 3
+6074 killhouse Chinese_House 3
+6074 killhouse Guild1_House 3
+6074 killhouse Guild2_House 3
+6074 killhouse UnitedStates_House 3
+6074 place HTNK
+6074 produce HTNK
+6274 killhouse Pacific_House 3
+6274 killhouse Chinese_House 3
+6274 killhouse Guild1_House 3
+6274 killhouse Guild2_House 3
+6274 killhouse UnitedStates_House 3
+6274 place HTNK
+6274 produce HTNK
+6474 killhouse Pacific_House 3
+6474 killhouse Chinese_House 3
+6474 killhouse Guild1_House 3
+6474 killhouse Guild2_House 3
+6474 killhouse UnitedStates_House 3
+6474 place HTNK
+6474 produce HTNK
+6474 strikeobj * 200 200 300 all
+6475 waitgone * 200 200 300 400
+6476 killhouse Pacific_House 3
+6476 killhouse Chinese_House 3
+6476 killhouse Guild1_House 3
+6476 killhouse Guild2_House 3
+6476 killhouse UnitedStates_House 3
+6476 place HTNK
+6476 produce HTNK
+6476 strikeobj * 200 200 300 all
+6477 waitgone * 200 200 300 400
+6478 killhouse Pacific_House 3
+6478 killhouse Chinese_House 3
+6478 killhouse Guild1_House 3
+6478 killhouse Guild2_House 3
+6478 killhouse UnitedStates_House 3
+6478 place HTNK
+6478 produce HTNK
+6478 strikeobj * 200 200 300 all
+6479 waitgone * 200 200 300 400
+6480 killhouse Pacific_House 3
+6480 killhouse Chinese_House 3
+6480 killhouse Guild1_House 3
+6480 killhouse Guild2_House 3
+6480 killhouse UnitedStates_House 3
+6480 place HTNK
+6480 produce HTNK
+6480 strikeobj * 200 200 300 all
+6481 waitgone * 200 200 300 400
+6482 strikeobj GACNST 200 200 300 all
+6482 strikeobj NACNST 200 200 300 all
+6482 strikeobj YACNST 200 200 300 all
+6482 strikeobj GAWEAP 200 200 300 all
+6482 strikeobj NAWEAP 200 200 300 all
+6482 strikeobj YAWEAP 200 200 300 all
+6482 strikeobj GAAIRC 200 200 300 all
+6482 strikeobj GAYARD 200 200 300 all
+6482 strikeobj NAYARD 200 200 300 all
+6482 strikeobj YAYARD 200 200 300 all
+6482 strikeobj GAPILE 200 200 300 all
+6482 strikeobj NAHAND 200 200 300 all
+6482 strikeobj YABRCK 200 200 300 all
+6482 killhouse Pacific_House 3
+6482 killhouse Chinese_House 3
+6482 killhouse Guild1_House 3
+6482 killhouse Guild2_House 3
+6482 killhouse UnitedStates_House 3
+6482 place HTNK
+6482 produce HTNK
+6682 killhouse Pacific_House 3
+6682 killhouse Chinese_House 3
+6682 killhouse Guild1_House 3
+6682 killhouse Guild2_House 3
+6682 killhouse UnitedStates_House 3
+6682 place HTNK
+6682 produce HTNK
+6882 killhouse Pacific_House 3
+6882 killhouse Chinese_House 3
+6882 killhouse Guild1_House 3
+6882 killhouse Guild2_House 3
+6882 killhouse UnitedStates_House 3
+6882 place HTNK
+6882 produce HTNK
+7082 killhouse Pacific_House 3
+7082 killhouse Chinese_House 3
+7082 killhouse Guild1_House 3
+7082 killhouse Guild2_House 3
+7082 killhouse UnitedStates_House 3
+7082 place HTNK
+7082 produce HTNK
+7082 strikeobj * 200 200 300 all
+7083 waitgone * 200 200 300 400
+7084 killhouse Pacific_House 3
+7084 killhouse Chinese_House 3
+7084 killhouse Guild1_House 3
+7084 killhouse Guild2_House 3
+7084 killhouse UnitedStates_House 3
+7084 place HTNK
+7084 produce HTNK
+7084 strikeobj * 200 200 300 all
+7085 waitgone * 200 200 300 400
+7086 killhouse Pacific_House 3
+7086 killhouse Chinese_House 3
+7086 killhouse Guild1_House 3
+7086 killhouse Guild2_House 3
+7086 killhouse UnitedStates_House 3
+7086 place HTNK
+7086 produce HTNK
+7086 strikeobj * 200 200 300 all
+7087 waitgone * 200 200 300 400
+7088 killhouse Pacific_House 3
+7088 killhouse Chinese_House 3
+7088 killhouse Guild1_House 3
+7088 killhouse Guild2_House 3
+7088 killhouse UnitedStates_House 3
+7088 place HTNK
+7088 produce HTNK
+7088 strikeobj * 200 200 300 all
+7089 waitgone * 200 200 300 400
+7090 strikeobj GACNST 200 200 300 all
+7090 strikeobj NACNST 200 200 300 all
+7090 strikeobj YACNST 200 200 300 all
+7090 strikeobj GAWEAP 200 200 300 all
+7090 strikeobj NAWEAP 200 200 300 all
+7090 strikeobj YAWEAP 200 200 300 all
+7090 strikeobj GAAIRC 200 200 300 all
+7090 strikeobj GAYARD 200 200 300 all
+7090 strikeobj NAYARD 200 200 300 all
+7090 strikeobj YAYARD 200 200 300 all
+7090 strikeobj GAPILE 200 200 300 all
+7090 strikeobj NAHAND 200 200 300 all
+7090 strikeobj YABRCK 200 200 300 all
+7090 killhouse Pacific_House 3
+7090 killhouse Chinese_House 3
+7090 killhouse Guild1_House 3
+7090 killhouse Guild2_House 3
+7090 killhouse UnitedStates_House 3
+7090 place HTNK
+7090 produce HTNK
+7290 killhouse Pacific_House 3
+7290 killhouse Chinese_House 3
+7290 killhouse Guild1_House 3
+7290 killhouse Guild2_House 3
+7290 killhouse UnitedStates_House 3
+7290 place HTNK
+7290 produce HTNK
+7490 killhouse Pacific_House 3
+7490 killhouse Chinese_House 3
+7490 killhouse Guild1_House 3
+7490 killhouse Guild2_House 3
+7490 killhouse UnitedStates_House 3
+7490 place HTNK
+7490 produce HTNK
+7690 killhouse Pacific_House 3
+7690 killhouse Chinese_House 3
+7690 killhouse Guild1_House 3
+7690 killhouse Guild2_House 3
+7690 killhouse UnitedStates_House 3
+7690 place HTNK
+7690 produce HTNK
+7690 strikeobj * 200 200 300 all
+7691 waitgone * 200 200 300 400
+7692 killhouse Pacific_House 3
+7692 killhouse Chinese_House 3
+7692 killhouse Guild1_House 3
+7692 killhouse Guild2_House 3
+7692 killhouse UnitedStates_House 3
+7692 place HTNK
+7692 produce HTNK
+7692 strikeobj * 200 200 300 all
+7693 waitgone * 200 200 300 400
+7694 killhouse Pacific_House 3
+7694 killhouse Chinese_House 3
+7694 killhouse Guild1_House 3
+7694 killhouse Guild2_House 3
+7694 killhouse UnitedStates_House 3
+7694 place HTNK
+7694 produce HTNK
+7694 strikeobj * 200 200 300 all
+7695 waitgone * 200 200 300 400
+7696 killhouse Pacific_House 3
+7696 killhouse Chinese_House 3
+7696 killhouse Guild1_House 3
+7696 killhouse Guild2_House 3
+7696 killhouse UnitedStates_House 3
+7696 place HTNK
+7696 produce HTNK
+7696 strikeobj * 200 200 300 all
+7697 waitgone * 200 200 300 400
+7698 strikeobj GACNST 200 200 300 all
+7698 strikeobj NACNST 200 200 300 all
+7698 strikeobj YACNST 200 200 300 all
+7698 strikeobj GAWEAP 200 200 300 all
+7698 strikeobj NAWEAP 200 200 300 all
+7698 strikeobj YAWEAP 200 200 300 all
+7698 strikeobj GAAIRC 200 200 300 all
+7698 strikeobj GAYARD 200 200 300 all
+7698 strikeobj NAYARD 200 200 300 all
+7698 strikeobj YAYARD 200 200 300 all
+7698 strikeobj GAPILE 200 200 300 all
+7698 strikeobj NAHAND 200 200 300 all
+7698 strikeobj YABRCK 200 200 300 all
+7698 killhouse Pacific_House 3
+7698 killhouse Chinese_House 3
+7698 killhouse Guild1_House 3
+7698 killhouse Guild2_House 3
+7698 killhouse UnitedStates_House 3
+7698 place HTNK
+7698 produce HTNK
+7898 killhouse Pacific_House 3
+7898 killhouse Chinese_House 3
+7898 killhouse Guild1_House 3
+7898 killhouse Guild2_House 3
+7898 killhouse UnitedStates_House 3
+7898 place HTNK
+7898 produce HTNK
+8098 killhouse Pacific_House 3
+8098 killhouse Chinese_House 3
+8098 killhouse Guild1_House 3
+8098 killhouse Guild2_House 3
+8098 killhouse UnitedStates_House 3
+8098 place HTNK
+8098 produce HTNK
+8298 killhouse Pacific_House 3
+8298 killhouse Chinese_House 3
+8298 killhouse Guild1_House 3
+8298 killhouse Guild2_House 3
+8298 killhouse UnitedStates_House 3
+8298 place HTNK
+8298 produce HTNK
+8298 strikeobj * 200 200 300 all
+8299 waitgone * 200 200 300 400
+8300 killhouse Pacific_House 3
+8300 killhouse Chinese_House 3
+8300 killhouse Guild1_House 3
+8300 killhouse Guild2_House 3
+8300 killhouse UnitedStates_House 3
+8300 place HTNK
+8300 produce HTNK
+8300 strikeobj * 200 200 300 all
+8301 waitgone * 200 200 300 400
+8302 killhouse Pacific_House 3
+8302 killhouse Chinese_House 3
+8302 killhouse Guild1_House 3
+8302 killhouse Guild2_House 3
+8302 killhouse UnitedStates_House 3
+8302 place HTNK
+8302 produce HTNK
+8302 strikeobj * 200 200 300 all
+8303 waitgone * 200 200 300 400
+8304 killhouse Pacific_House 3
+8304 killhouse Chinese_House 3
+8304 killhouse Guild1_House 3
+8304 killhouse Guild2_House 3
+8304 killhouse UnitedStates_House 3
+8304 place HTNK
+8304 produce HTNK
+8304 strikeobj * 200 200 300 all
+8305 waitgone * 200 200 300 400
+8306 strikeobj GACNST 200 200 300 all
+8306 strikeobj NACNST 200 200 300 all
+8306 strikeobj YACNST 200 200 300 all
+8306 strikeobj GAWEAP 200 200 300 all
+8306 strikeobj NAWEAP 200 200 300 all
+8306 strikeobj YAWEAP 200 200 300 all
+8306 strikeobj GAAIRC 200 200 300 all
+8306 strikeobj GAYARD 200 200 300 all
+8306 strikeobj NAYARD 200 200 300 all
+8306 strikeobj YAYARD 200 200 300 all
+8306 strikeobj GAPILE 200 200 300 all
+8306 strikeobj NAHAND 200 200 300 all
+8306 strikeobj YABRCK 200 200 300 all
+8306 killhouse Pacific_House 3
+8306 killhouse Chinese_House 3
+8306 killhouse Guild1_House 3
+8306 killhouse Guild2_House 3
+8306 killhouse UnitedStates_House 3
+8306 place HTNK
+8306 produce HTNK
+8506 killhouse Pacific_House 3
+8506 killhouse Chinese_House 3
+8506 killhouse Guild1_House 3
+8506 killhouse Guild2_House 3
+8506 killhouse UnitedStates_House 3
+8506 place HTNK
+8506 produce HTNK
+8706 killhouse Pacific_House 3
+8706 killhouse Chinese_House 3
+8706 killhouse Guild1_House 3
+8706 killhouse Guild2_House 3
+8706 killhouse UnitedStates_House 3
+8706 place HTNK
+8706 produce HTNK
+8906 killhouse Pacific_House 3
+8906 killhouse Chinese_House 3
+8906 killhouse Guild1_House 3
+8906 killhouse Guild2_House 3
+8906 killhouse UnitedStates_House 3
+8906 place HTNK
+8906 produce HTNK
+8906 strikeobj * 200 200 300 all
+8907 waitgone * 200 200 300 400
+8908 killhouse Pacific_House 3
+8908 killhouse Chinese_House 3
+8908 killhouse Guild1_House 3
+8908 killhouse Guild2_House 3
+8908 killhouse UnitedStates_House 3
+8908 place HTNK
+8908 produce HTNK
+8908 strikeobj * 200 200 300 all
+8909 waitgone * 200 200 300 400
+8910 killhouse Pacific_House 3
+8910 killhouse Chinese_House 3
+8910 killhouse Guild1_House 3
+8910 killhouse Guild2_House 3
+8910 killhouse UnitedStates_House 3
+8910 place HTNK
+8910 produce HTNK
+8910 strikeobj * 200 200 300 all
+8911 waitgone * 200 200 300 400
+8912 killhouse Pacific_House 3
+8912 killhouse Chinese_House 3
+8912 killhouse Guild1_House 3
+8912 killhouse Guild2_House 3
+8912 killhouse UnitedStates_House 3
+8912 place HTNK
+8912 produce HTNK
+8912 strikeobj * 200 200 300 all
+8913 waitgone * 200 200 300 400
+8914 strikeobj GACNST 200 200 300 all
+8914 strikeobj NACNST 200 200 300 all
+8914 strikeobj YACNST 200 200 300 all
+8914 strikeobj GAWEAP 200 200 300 all
+8914 strikeobj NAWEAP 200 200 300 all
+8914 strikeobj YAWEAP 200 200 300 all
+8914 strikeobj GAAIRC 200 200 300 all
+8914 strikeobj GAYARD 200 200 300 all
+8914 strikeobj NAYARD 200 200 300 all
+8914 strikeobj YAYARD 200 200 300 all
+8914 strikeobj GAPILE 200 200 300 all
+8914 strikeobj NAHAND 200 200 300 all
+8914 strikeobj YABRCK 200 200 300 all
+8914 killhouse Pacific_House 3
+8914 killhouse Chinese_House 3
+8914 killhouse Guild1_House 3
+8914 killhouse Guild2_House 3
+8914 killhouse UnitedStates_House 3
+8914 place HTNK
+8914 produce HTNK
+9114 killhouse Pacific_House 3
+9114 killhouse Chinese_House 3
+9114 killhouse Guild1_House 3
+9114 killhouse Guild2_House 3
+9114 killhouse UnitedStates_House 3
+9114 place HTNK
+9114 produce HTNK
+9314 killhouse Pacific_House 3
+9314 killhouse Chinese_House 3
+9314 killhouse Guild1_House 3
+9314 killhouse Guild2_House 3
+9314 killhouse UnitedStates_House 3
+9314 place HTNK
+9314 produce HTNK
+9514 killhouse Pacific_House 3
+9514 killhouse Chinese_House 3
+9514 killhouse Guild1_House 3
+9514 killhouse Guild2_House 3
+9514 killhouse UnitedStates_House 3
+9514 place HTNK
+9514 produce HTNK
+9514 strikeobj * 200 200 300 all
+9515 waitgone * 200 200 300 400
+9516 killhouse Pacific_House 3
+9516 killhouse Chinese_House 3
+9516 killhouse Guild1_House 3
+9516 killhouse Guild2_House 3
+9516 killhouse UnitedStates_House 3
+9516 place HTNK
+9516 produce HTNK
+9516 strikeobj * 200 200 300 all
+9517 waitgone * 200 200 300 400
+9518 killhouse Pacific_House 3
+9518 killhouse Chinese_House 3
+9518 killhouse Guild1_House 3
+9518 killhouse Guild2_House 3
+9518 killhouse UnitedStates_House 3
+9518 place HTNK
+9518 produce HTNK
+9518 strikeobj * 200 200 300 all
+9519 waitgone * 200 200 300 400
+9520 killhouse Pacific_House 3
+9520 killhouse Chinese_House 3
+9520 killhouse Guild1_House 3
+9520 killhouse Guild2_House 3
+9520 killhouse UnitedStates_House 3
+9520 place HTNK
+9520 produce HTNK
+9520 strikeobj * 200 200 300 all
+9521 waitgone * 200 200 300 400
+9522 strikeobj GACNST 200 200 300 all
+9522 strikeobj NACNST 200 200 300 all
+9522 strikeobj YACNST 200 200 300 all
+9522 strikeobj GAWEAP 200 200 300 all
+9522 strikeobj NAWEAP 200 200 300 all
+9522 strikeobj YAWEAP 200 200 300 all
+9522 strikeobj GAAIRC 200 200 300 all
+9522 strikeobj GAYARD 200 200 300 all
+9522 strikeobj NAYARD 200 200 300 all
+9522 strikeobj YAYARD 200 200 300 all
+9522 strikeobj GAPILE 200 200 300 all
+9522 strikeobj NAHAND 200 200 300 all
+9522 strikeobj YABRCK 200 200 300 all
+9522 killhouse Pacific_House 3
+9522 killhouse Chinese_House 3
+9522 killhouse Guild1_House 3
+9522 killhouse Guild2_House 3
+9522 killhouse UnitedStates_House 3
+9522 place HTNK
+9522 produce HTNK
+9722 killhouse Pacific_House 3
+9722 killhouse Chinese_House 3
+9722 killhouse Guild1_House 3
+9722 killhouse Guild2_House 3
+9722 killhouse UnitedStates_House 3
+9722 place HTNK
+9722 produce HTNK
+9922 killhouse Pacific_House 3
+9922 killhouse Chinese_House 3
+9922 killhouse Guild1_House 3
+9922 killhouse Guild2_House 3
+9922 killhouse UnitedStates_House 3
+9922 place HTNK
+9922 produce HTNK
+10122 killhouse Pacific_House 3
+10122 killhouse Chinese_House 3
+10122 killhouse Guild1_House 3
+10122 killhouse Guild2_House 3
+10122 killhouse UnitedStates_House 3
+10122 place HTNK
+10122 produce HTNK
+10122 strikeobj * 200 200 300 all
+10123 waitgone * 200 200 300 400
+10124 killhouse Pacific_House 3
+10124 killhouse Chinese_House 3
+10124 killhouse Guild1_House 3
+10124 killhouse Guild2_House 3
+10124 killhouse UnitedStates_House 3
+10124 place HTNK
+10124 produce HTNK
+10124 strikeobj * 200 200 300 all
+10125 waitgone * 200 200 300 400
+10126 killhouse Pacific_House 3
+10126 killhouse Chinese_House 3
+10126 killhouse Guild1_House 3
+10126 killhouse Guild2_House 3
+10126 killhouse UnitedStates_House 3
+10126 place HTNK
+10126 produce HTNK
+10126 strikeobj * 200 200 300 all
+10127 waitgone * 200 200 300 400
+10128 killhouse Pacific_House 3
+10128 killhouse Chinese_House 3
+10128 killhouse Guild1_House 3
+10128 killhouse Guild2_House 3
+10128 killhouse UnitedStates_House 3
+10128 place HTNK
+10128 produce HTNK
+10128 strikeobj * 200 200 300 all
+10129 waitgone * 200 200 300 400
+10130 strikeobj GACNST 200 200 300 all
+10130 strikeobj NACNST 200 200 300 all
+10130 strikeobj YACNST 200 200 300 all
+10130 strikeobj GAWEAP 200 200 300 all
+10130 strikeobj NAWEAP 200 200 300 all
+10130 strikeobj YAWEAP 200 200 300 all
+10130 strikeobj GAAIRC 200 200 300 all
+10130 strikeobj GAYARD 200 200 300 all
+10130 strikeobj NAYARD 200 200 300 all
+10130 strikeobj YAYARD 200 200 300 all
+10130 strikeobj GAPILE 200 200 300 all
+10130 strikeobj NAHAND 200 200 300 all
+10130 strikeobj YABRCK 200 200 300 all
+10130 killhouse Pacific_House 3
+10130 killhouse Chinese_House 3
+10130 killhouse Guild1_House 3
+10130 killhouse Guild2_House 3
+10130 killhouse UnitedStates_House 3
+10130 place HTNK
+10130 produce HTNK
+10330 killhouse Pacific_House 3
+10330 killhouse Chinese_House 3
+10330 killhouse Guild1_House 3
+10330 killhouse Guild2_House 3
+10330 killhouse UnitedStates_House 3
+10330 place HTNK
+10330 produce HTNK
+10530 killhouse Pacific_House 3
+10530 killhouse Chinese_House 3
+10530 killhouse Guild1_House 3
+10530 killhouse Guild2_House 3
+10530 killhouse UnitedStates_House 3
+10530 place HTNK
+10530 produce HTNK
+10730 killhouse Pacific_House 3
+10730 killhouse Chinese_House 3
+10730 killhouse Guild1_House 3
+10730 killhouse Guild2_House 3
+10730 killhouse UnitedStates_House 3
+10730 place HTNK
+10730 produce HTNK
+10730 strikeobj * 200 200 300 all
+10731 waitgone * 200 200 300 400
+10732 killhouse Pacific_House 3
+10732 killhouse Chinese_House 3
+10732 killhouse Guild1_House 3
+10732 killhouse Guild2_House 3
+10732 killhouse UnitedStates_House 3
+10732 place HTNK
+10732 produce HTNK
+10732 strikeobj * 200 200 300 all
+10733 waitgone * 200 200 300 400
+10734 killhouse Pacific_House 3
+10734 killhouse Chinese_House 3
+10734 killhouse Guild1_House 3
+10734 killhouse Guild2_House 3
+10734 killhouse UnitedStates_House 3
+10734 place HTNK
+10734 produce HTNK
+10734 strikeobj * 200 200 300 all
+10735 waitgone * 200 200 300 400
+10736 killhouse Pacific_House 3
+10736 killhouse Chinese_House 3
+10736 killhouse Guild1_House 3
+10736 killhouse Guild2_House 3
+10736 killhouse UnitedStates_House 3
+10736 place HTNK
+10736 produce HTNK
+10736 strikeobj * 200 200 300 all
+10737 waitgone * 200 200 300 400
+10738 strikeobj GACNST 200 200 300 all
+10738 strikeobj NACNST 200 200 300 all
+10738 strikeobj YACNST 200 200 300 all
+10738 strikeobj GAWEAP 200 200 300 all
+10738 strikeobj NAWEAP 200 200 300 all
+10738 strikeobj YAWEAP 200 200 300 all
+10738 strikeobj GAAIRC 200 200 300 all
+10738 strikeobj GAYARD 200 200 300 all
+10738 strikeobj NAYARD 200 200 300 all
+10738 strikeobj YAYARD 200 200 300 all
+10738 strikeobj GAPILE 200 200 300 all
+10738 strikeobj NAHAND 200 200 300 all
+10738 strikeobj YABRCK 200 200 300 all
+10738 killhouse Pacific_House 3
+10738 killhouse Chinese_House 3
+10738 killhouse Guild1_House 3
+10738 killhouse Guild2_House 3
+10738 killhouse UnitedStates_House 3
+10738 place HTNK
+10738 produce HTNK
+10938 killhouse Pacific_House 3
+10938 killhouse Chinese_House 3
+10938 killhouse Guild1_House 3
+10938 killhouse Guild2_House 3
+10938 killhouse UnitedStates_House 3
+10938 place HTNK
+10938 produce HTNK
+11138 killhouse Pacific_House 3
+11138 killhouse Chinese_House 3
+11138 killhouse Guild1_House 3
+11138 killhouse Guild2_House 3
+11138 killhouse UnitedStates_House 3
+11138 place HTNK
+11138 produce HTNK
+11338 killhouse Pacific_House 3
+11338 killhouse Chinese_House 3
+11338 killhouse Guild1_House 3
+11338 killhouse Guild2_House 3
+11338 killhouse UnitedStates_House 3
+11338 place HTNK
+11338 produce HTNK
+11338 strikeobj * 200 200 300 all
+11339 waitgone * 200 200 300 400
+11340 killhouse Pacific_House 3
+11340 killhouse Chinese_House 3
+11340 killhouse Guild1_House 3
+11340 killhouse Guild2_House 3
+11340 killhouse UnitedStates_House 3
+11340 place HTNK
+11340 produce HTNK
+11340 strikeobj * 200 200 300 all
+11341 waitgone * 200 200 300 400
+11342 killhouse Pacific_House 3
+11342 killhouse Chinese_House 3
+11342 killhouse Guild1_House 3
+11342 killhouse Guild2_House 3
+11342 killhouse UnitedStates_House 3
+11342 place HTNK
+11342 produce HTNK
+11342 strikeobj * 200 200 300 all
+11343 waitgone * 200 200 300 400
+11344 killhouse Pacific_House 3
+11344 killhouse Chinese_House 3
+11344 killhouse Guild1_House 3
+11344 killhouse Guild2_House 3
+11344 killhouse UnitedStates_House 3
+11344 place HTNK
+11344 produce HTNK
+11344 strikeobj * 200 200 300 all
+11345 waitgone * 200 200 300 400
+11346 strikeobj GACNST 200 200 300 all
+11346 strikeobj NACNST 200 200 300 all
+11346 strikeobj YACNST 200 200 300 all
+11346 strikeobj GAWEAP 200 200 300 all
+11346 strikeobj NAWEAP 200 200 300 all
+11346 strikeobj YAWEAP 200 200 300 all
+11346 strikeobj GAAIRC 200 200 300 all
+11346 strikeobj GAYARD 200 200 300 all
+11346 strikeobj NAYARD 200 200 300 all
+11346 strikeobj YAYARD 200 200 300 all
+11346 strikeobj GAPILE 200 200 300 all
+11346 strikeobj NAHAND 200 200 300 all
+11346 strikeobj YABRCK 200 200 300 all
+11346 killhouse Pacific_House 3
+11346 killhouse Chinese_House 3
+11346 killhouse Guild1_House 3
+11346 killhouse Guild2_House 3
+11346 killhouse UnitedStates_House 3
+11346 place HTNK
+11346 produce HTNK
+11546 killhouse Pacific_House 3
+11546 killhouse Chinese_House 3
+11546 killhouse Guild1_House 3
+11546 killhouse Guild2_House 3
+11546 killhouse UnitedStates_House 3
+11546 place HTNK
+11546 produce HTNK
+11746 killhouse Pacific_House 3
+11746 killhouse Chinese_House 3
+11746 killhouse Guild1_House 3
+11746 killhouse Guild2_House 3
+11746 killhouse UnitedStates_House 3
+11746 place HTNK
+11746 produce HTNK
+11946 killhouse Pacific_House 3
+11946 killhouse Chinese_House 3
+11946 killhouse Guild1_House 3
+11946 killhouse Guild2_House 3
+11946 killhouse UnitedStates_House 3
+11946 place HTNK
+11946 produce HTNK
+11946 strikeobj * 200 200 300 all
+11947 waitgone * 200 200 300 400
+11948 killhouse Pacific_House 3
+11948 killhouse Chinese_House 3
+11948 killhouse Guild1_House 3
+11948 killhouse Guild2_House 3
+11948 killhouse UnitedStates_House 3
+11948 place HTNK
+11948 produce HTNK
+11948 strikeobj * 200 200 300 all
+11949 waitgone * 200 200 300 400
+11950 killhouse Pacific_House 3
+11950 killhouse Chinese_House 3
+11950 killhouse Guild1_House 3
+11950 killhouse Guild2_House 3
+11950 killhouse UnitedStates_House 3
+11950 place HTNK
+11950 produce HTNK
+11950 strikeobj * 200 200 300 all
+11951 waitgone * 200 200 300 400
+11952 killhouse Pacific_House 3
+11952 killhouse Chinese_House 3
+11952 killhouse Guild1_House 3
+11952 killhouse Guild2_House 3
+11952 killhouse UnitedStates_House 3
+11952 place HTNK
+11952 produce HTNK
+11952 strikeobj * 200 200 300 all
+11953 waitgone * 200 200 300 400
+11954 strikeobj GACNST 200 200 300 all
+11954 strikeobj NACNST 200 200 300 all
+11954 strikeobj YACNST 200 200 300 all
+11954 strikeobj GAWEAP 200 200 300 all
+11954 strikeobj NAWEAP 200 200 300 all
+11954 strikeobj YAWEAP 200 200 300 all
+11954 strikeobj GAAIRC 200 200 300 all
+11954 strikeobj GAYARD 200 200 300 all
+11954 strikeobj NAYARD 200 200 300 all
+11954 strikeobj YAYARD 200 200 300 all
+11954 strikeobj GAPILE 200 200 300 all
+11954 strikeobj NAHAND 200 200 300 all
+11954 strikeobj YABRCK 200 200 300 all
+11954 killhouse Pacific_House 3
+11954 killhouse Chinese_House 3
+11954 killhouse Guild1_House 3
+11954 killhouse Guild2_House 3
+11954 killhouse UnitedStates_House 3
+11954 place HTNK
+11954 produce HTNK
+12154 killhouse Pacific_House 3
+12154 killhouse Chinese_House 3
+12154 killhouse Guild1_House 3
+12154 killhouse Guild2_House 3
+12154 killhouse UnitedStates_House 3
+12154 place HTNK
+12154 produce HTNK
+12354 killhouse Pacific_House 3
+12354 killhouse Chinese_House 3
+12354 killhouse Guild1_House 3
+12354 killhouse Guild2_House 3
+12354 killhouse UnitedStates_House 3
+12354 place HTNK
+12354 produce HTNK
+12554 killhouse Pacific_House 3
+12554 killhouse Chinese_House 3
+12554 killhouse Guild1_House 3
+12554 killhouse Guild2_House 3
+12554 killhouse UnitedStates_House 3
+12554 place HTNK
+12554 produce HTNK
+12554 strikeobj * 200 200 300 all
+12555 waitgone * 200 200 300 400
+12556 killhouse Pacific_House 3
+12556 killhouse Chinese_House 3
+12556 killhouse Guild1_House 3
+12556 killhouse Guild2_House 3
+12556 killhouse UnitedStates_House 3
+12556 place HTNK
+12556 produce HTNK
+12556 strikeobj * 200 200 300 all
+12557 waitgone * 200 200 300 400
+12558 killhouse Pacific_House 3
+12558 killhouse Chinese_House 3
+12558 killhouse Guild1_House 3
+12558 killhouse Guild2_House 3
+12558 killhouse UnitedStates_House 3
+12558 place HTNK
+12558 produce HTNK
+12558 strikeobj * 200 200 300 all
+12559 waitgone * 200 200 300 400
+12560 killhouse Pacific_House 3
+12560 killhouse Chinese_House 3
+12560 killhouse Guild1_House 3
+12560 killhouse Guild2_House 3
+12560 killhouse UnitedStates_House 3
+12560 place HTNK
+12560 produce HTNK
+12560 strikeobj * 200 200 300 all
+12561 waitgone * 200 200 300 400
+12562 strikeobj GACNST 200 200 300 all
+12562 strikeobj NACNST 200 200 300 all
+12562 strikeobj YACNST 200 200 300 all
+12562 strikeobj GAWEAP 200 200 300 all
+12562 strikeobj NAWEAP 200 200 300 all
+12562 strikeobj YAWEAP 200 200 300 all
+12562 strikeobj GAAIRC 200 200 300 all
+12562 strikeobj GAYARD 200 200 300 all
+12562 strikeobj NAYARD 200 200 300 all
+12562 strikeobj YAYARD 200 200 300 all
+12562 strikeobj GAPILE 200 200 300 all
+12562 strikeobj NAHAND 200 200 300 all
+12562 strikeobj YABRCK 200 200 300 all
+12562 killhouse Pacific_House 3
+12562 killhouse Chinese_House 3
+12562 killhouse Guild1_House 3
+12562 killhouse Guild2_House 3
+12562 killhouse UnitedStates_House 3
+12562 place HTNK
+12562 produce HTNK
+12762 killhouse Pacific_House 3
+12762 killhouse Chinese_House 3
+12762 killhouse Guild1_House 3
+12762 killhouse Guild2_House 3
+12762 killhouse UnitedStates_House 3
+12762 place HTNK
+12762 produce HTNK
+12962 killhouse Pacific_House 3
+12962 killhouse Chinese_House 3
+12962 killhouse Guild1_House 3
+12962 killhouse Guild2_House 3
+12962 killhouse UnitedStates_House 3
+12962 place HTNK
+12962 produce HTNK
+13162 killhouse Pacific_House 3
+13162 killhouse Chinese_House 3
+13162 killhouse Guild1_House 3
+13162 killhouse Guild2_House 3
+13162 killhouse UnitedStates_House 3
+13162 place HTNK
+13162 produce HTNK
+13162 strikeobj * 200 200 300 all
+13163 waitgone * 200 200 300 400
+13164 killhouse Pacific_House 3
+13164 killhouse Chinese_House 3
+13164 killhouse Guild1_House 3
+13164 killhouse Guild2_House 3
+13164 killhouse UnitedStates_House 3
+13164 place HTNK
+13164 produce HTNK
+13164 strikeobj * 200 200 300 all
+13165 waitgone * 200 200 300 400
+13166 killhouse Pacific_House 3
+13166 killhouse Chinese_House 3
+13166 killhouse Guild1_House 3
+13166 killhouse Guild2_House 3
+13166 killhouse UnitedStates_House 3
+13166 place HTNK
+13166 produce HTNK
+13166 strikeobj * 200 200 300 all
+13167 waitgone * 200 200 300 400
+13168 killhouse Pacific_House 3
+13168 killhouse Chinese_House 3
+13168 killhouse Guild1_House 3
+13168 killhouse Guild2_House 3
+13168 killhouse UnitedStates_House 3
+13168 place HTNK
+13168 produce HTNK
+13168 strikeobj * 200 200 300 all
+13169 waitgone * 200 200 300 400
+13170 strikeobj GACNST 200 200 300 all
+13170 strikeobj NACNST 200 200 300 all
+13170 strikeobj YACNST 200 200 300 all
+13170 strikeobj GAWEAP 200 200 300 all
+13170 strikeobj NAWEAP 200 200 300 all
+13170 strikeobj YAWEAP 200 200 300 all
+13170 strikeobj GAAIRC 200 200 300 all
+13170 strikeobj GAYARD 200 200 300 all
+13170 strikeobj NAYARD 200 200 300 all
+13170 strikeobj YAYARD 200 200 300 all
+13170 strikeobj GAPILE 200 200 300 all
+13170 strikeobj NAHAND 200 200 300 all
+13170 strikeobj YABRCK 200 200 300 all
+13170 killhouse Pacific_House 3
+13170 killhouse Chinese_House 3
+13170 killhouse Guild1_House 3
+13170 killhouse Guild2_House 3
+13170 killhouse UnitedStates_House 3
+13170 place HTNK
+13170 produce HTNK
+13370 killhouse Pacific_House 3
+13370 killhouse Chinese_House 3
+13370 killhouse Guild1_House 3
+13370 killhouse Guild2_House 3
+13370 killhouse UnitedStates_House 3
+13370 place HTNK
+13370 produce HTNK
+13570 killhouse Pacific_House 3
+13570 killhouse Chinese_House 3
+13570 killhouse Guild1_House 3
+13570 killhouse Guild2_House 3
+13570 killhouse UnitedStates_House 3
+13570 place HTNK
+13570 produce HTNK
+13770 killhouse Pacific_House 3
+13770 killhouse Chinese_House 3
+13770 killhouse Guild1_House 3
+13770 killhouse Guild2_House 3
+13770 killhouse UnitedStates_House 3
+13770 place HTNK
+13770 produce HTNK
+13770 strikeobj * 200 200 300 all
+13771 waitgone * 200 200 300 400
+13772 killhouse Pacific_House 3
+13772 killhouse Chinese_House 3
+13772 killhouse Guild1_House 3
+13772 killhouse Guild2_House 3
+13772 killhouse UnitedStates_House 3
+13772 place HTNK
+13772 produce HTNK
+13772 strikeobj * 200 200 300 all
+13773 waitgone * 200 200 300 400
+13774 killhouse Pacific_House 3
+13774 killhouse Chinese_House 3
+13774 killhouse Guild1_House 3
+13774 killhouse Guild2_House 3
+13774 killhouse UnitedStates_House 3
+13774 place HTNK
+13774 produce HTNK
+13774 strikeobj * 200 200 300 all
+13775 waitgone * 200 200 300 400
+13776 killhouse Pacific_House 3
+13776 killhouse Chinese_House 3
+13776 killhouse Guild1_House 3
+13776 killhouse Guild2_House 3
+13776 killhouse UnitedStates_House 3
+13776 place HTNK
+13776 produce HTNK
+13776 strikeobj * 200 200 300 all
+13777 waitgone * 200 200 300 400
+13778 strikeobj GACNST 200 200 300 all
+13778 strikeobj NACNST 200 200 300 all
+13778 strikeobj YACNST 200 200 300 all
+13778 strikeobj GAWEAP 200 200 300 all
+13778 strikeobj NAWEAP 200 200 300 all
+13778 strikeobj YAWEAP 200 200 300 all
+13778 strikeobj GAAIRC 200 200 300 all
+13778 strikeobj GAYARD 200 200 300 all
+13778 strikeobj NAYARD 200 200 300 all
+13778 strikeobj YAYARD 200 200 300 all
+13778 strikeobj GAPILE 200 200 300 all
+13778 strikeobj NAHAND 200 200 300 all
+13778 strikeobj YABRCK 200 200 300 all
+13778 killhouse Pacific_House 3
+13778 killhouse Chinese_House 3
+13778 killhouse Guild1_House 3
+13778 killhouse Guild2_House 3
+13778 killhouse UnitedStates_House 3
+13778 place HTNK
+13778 produce HTNK
+13978 killhouse Pacific_House 3
+13978 killhouse Chinese_House 3
+13978 killhouse Guild1_House 3
+13978 killhouse Guild2_House 3
+13978 killhouse UnitedStates_House 3
+13978 place HTNK
+13978 produce HTNK
+14178 killhouse Pacific_House 3
+14178 killhouse Chinese_House 3
+14178 killhouse Guild1_House 3
+14178 killhouse Guild2_House 3
+14178 killhouse UnitedStates_House 3
+14178 place HTNK
+14178 produce HTNK
+14378 killhouse Pacific_House 3
+14378 killhouse Chinese_House 3
+14378 killhouse Guild1_House 3
+14378 killhouse Guild2_House 3
+14378 killhouse UnitedStates_House 3
+14378 place HTNK
+14378 produce HTNK
+14378 strikeobj * 200 200 300 all
+14379 waitgone * 200 200 300 400
+14380 killhouse Pacific_House 3
+14380 killhouse Chinese_House 3
+14380 killhouse Guild1_House 3
+14380 killhouse Guild2_House 3
+14380 killhouse UnitedStates_House 3
+14380 place HTNK
+14380 produce HTNK
+14380 strikeobj * 200 200 300 all
+14381 waitgone * 200 200 300 400
+14382 killhouse Pacific_House 3
+14382 killhouse Chinese_House 3
+14382 killhouse Guild1_House 3
+14382 killhouse Guild2_House 3
+14382 killhouse UnitedStates_House 3
+14382 place HTNK
+14382 produce HTNK
+14382 strikeobj * 200 200 300 all
+14383 waitgone * 200 200 300 400
+14384 killhouse Pacific_House 3
+14384 killhouse Chinese_House 3
+14384 killhouse Guild1_House 3
+14384 killhouse Guild2_House 3
+14384 killhouse UnitedStates_House 3
+14384 place HTNK
+14384 produce HTNK
+14384 strikeobj * 200 200 300 all
+14385 waitgone * 200 200 300 400
+14386 strikeobj GACNST 200 200 300 all
+14386 strikeobj NACNST 200 200 300 all
+14386 strikeobj YACNST 200 200 300 all
+14386 strikeobj GAWEAP 200 200 300 all
+14386 strikeobj NAWEAP 200 200 300 all
+14386 strikeobj YAWEAP 200 200 300 all
+14386 strikeobj GAAIRC 200 200 300 all
+14386 strikeobj GAYARD 200 200 300 all
+14386 strikeobj NAYARD 200 200 300 all
+14386 strikeobj YAYARD 200 200 300 all
+14386 strikeobj GAPILE 200 200 300 all
+14386 strikeobj NAHAND 200 200 300 all
+14386 strikeobj YABRCK 200 200 300 all
+14386 killhouse Pacific_House 3
+14386 killhouse Chinese_House 3
+14386 killhouse Guild1_House 3
+14386 killhouse Guild2_House 3
+14386 killhouse UnitedStates_House 3
+14386 place HTNK
+14386 produce HTNK
+14586 killhouse Pacific_House 3
+14586 killhouse Chinese_House 3
+14586 killhouse Guild1_House 3
+14586 killhouse Guild2_House 3
+14586 killhouse UnitedStates_House 3
+14586 place HTNK
+14586 produce HTNK
+14786 killhouse Pacific_House 3
+14786 killhouse Chinese_House 3
+14786 killhouse Guild1_House 3
+14786 killhouse Guild2_House 3
+14786 killhouse UnitedStates_House 3
+14786 place HTNK
+14786 produce HTNK
+14986 killhouse Pacific_House 3
+14986 killhouse Chinese_House 3
+14986 killhouse Guild1_House 3
+14986 killhouse Guild2_House 3
+14986 killhouse UnitedStates_House 3
+14986 place HTNK
+14986 produce HTNK
+14986 strikeobj * 200 200 300 all
+14987 waitgone * 200 200 300 400
+14988 killhouse Pacific_House 3
+14988 killhouse Chinese_House 3
+14988 killhouse Guild1_House 3
+14988 killhouse Guild2_House 3
+14988 killhouse UnitedStates_House 3
+14988 place HTNK
+14988 produce HTNK
+14988 strikeobj * 200 200 300 all
+14989 waitgone * 200 200 300 400
+14990 killhouse Pacific_House 3
+14990 killhouse Chinese_House 3
+14990 killhouse Guild1_House 3
+14990 killhouse Guild2_House 3
+14990 killhouse UnitedStates_House 3
+14990 place HTNK
+14990 produce HTNK
+14990 strikeobj * 200 200 300 all
+14991 waitgone * 200 200 300 400
+14992 killhouse Pacific_House 3
+14992 killhouse Chinese_House 3
+14992 killhouse Guild1_House 3
+14992 killhouse Guild2_House 3
+14992 killhouse UnitedStates_House 3
+14992 place HTNK
+14992 produce HTNK
+14992 strikeobj * 200 200 300 all
+14993 waitgone * 200 200 300 400
+14994 strikeobj GACNST 200 200 300 all
+14994 strikeobj NACNST 200 200 300 all
+14994 strikeobj YACNST 200 200 300 all
+14994 strikeobj GAWEAP 200 200 300 all
+14994 strikeobj NAWEAP 200 200 300 all
+14994 strikeobj YAWEAP 200 200 300 all
+14994 strikeobj GAAIRC 200 200 300 all
+14994 strikeobj GAYARD 200 200 300 all
+14994 strikeobj NAYARD 200 200 300 all
+14994 strikeobj YAYARD 200 200 300 all
+14994 strikeobj GAPILE 200 200 300 all
+14994 strikeobj NAHAND 200 200 300 all
+14994 strikeobj YABRCK 200 200 300 all
+14994 killhouse Pacific_House 3
+14994 killhouse Chinese_House 3
+14994 killhouse Guild1_House 3
+14994 killhouse Guild2_House 3
+14994 killhouse UnitedStates_House 3
+14994 place HTNK
+14994 produce HTNK
+15194 killhouse Pacific_House 3
+15194 killhouse Chinese_House 3
+15194 killhouse Guild1_House 3
+15194 killhouse Guild2_House 3
+15194 killhouse UnitedStates_House 3
+15194 place HTNK
+15194 produce HTNK
+15394 killhouse Pacific_House 3
+15394 killhouse Chinese_House 3
+15394 killhouse Guild1_House 3
+15394 killhouse Guild2_House 3
+15394 killhouse UnitedStates_House 3
+15394 place HTNK
+15394 produce HTNK
+15594 killhouse Pacific_House 3
+15594 killhouse Chinese_House 3
+15594 killhouse Guild1_House 3
+15594 killhouse Guild2_House 3
+15594 killhouse UnitedStates_House 3
+15594 place HTNK
+15594 produce HTNK
+15594 strikeobj * 200 200 300 all
+15595 waitgone * 200 200 300 400
+15596 killhouse Pacific_House 3
+15596 killhouse Chinese_House 3
+15596 killhouse Guild1_House 3
+15596 killhouse Guild2_House 3
+15596 killhouse UnitedStates_House 3
+15596 place HTNK
+15596 produce HTNK
+15596 strikeobj * 200 200 300 all
+15597 waitgone * 200 200 300 400
+15598 killhouse Pacific_House 3
+15598 killhouse Chinese_House 3
+15598 killhouse Guild1_House 3
+15598 killhouse Guild2_House 3
+15598 killhouse UnitedStates_House 3
+15598 place HTNK
+15598 produce HTNK
+15598 strikeobj * 200 200 300 all
+15599 waitgone * 200 200 300 400
+15600 killhouse Pacific_House 3
+15600 killhouse Chinese_House 3
+15600 killhouse Guild1_House 3
+15600 killhouse Guild2_House 3
+15600 killhouse UnitedStates_House 3
+15600 place HTNK
+15600 produce HTNK
+15600 strikeobj * 200 200 300 all
+15601 waitgone * 200 200 300 400
+15602 strikeobj GACNST 200 200 300 all
+15602 strikeobj NACNST 200 200 300 all
+15602 strikeobj YACNST 200 200 300 all
+15602 strikeobj GAWEAP 200 200 300 all
+15602 strikeobj NAWEAP 200 200 300 all
+15602 strikeobj YAWEAP 200 200 300 all
+15602 strikeobj GAAIRC 200 200 300 all
+15602 strikeobj GAYARD 200 200 300 all
+15602 strikeobj NAYARD 200 200 300 all
+15602 strikeobj YAYARD 200 200 300 all
+15602 strikeobj GAPILE 200 200 300 all
+15602 strikeobj NAHAND 200 200 300 all
+15602 strikeobj YABRCK 200 200 300 all
+15602 killhouse Pacific_House 3
+15602 killhouse Chinese_House 3
+15602 killhouse Guild1_House 3
+15602 killhouse Guild2_House 3
+15602 killhouse UnitedStates_House 3
+15602 place HTNK
+15602 produce HTNK
+15802 killhouse Pacific_House 3
+15802 killhouse Chinese_House 3
+15802 killhouse Guild1_House 3
+15802 killhouse Guild2_House 3
+15802 killhouse UnitedStates_House 3
+15802 place HTNK
+15802 produce HTNK
+16002 killhouse Pacific_House 3
+16002 killhouse Chinese_House 3
+16002 killhouse Guild1_House 3
+16002 killhouse Guild2_House 3
+16002 killhouse UnitedStates_House 3
+16002 place HTNK
+16002 produce HTNK
+16202 killhouse Pacific_House 3
+16202 killhouse Chinese_House 3
+16202 killhouse Guild1_House 3
+16202 killhouse Guild2_House 3
+16202 killhouse UnitedStates_House 3
+16202 place HTNK
+16202 produce HTNK
+16202 strikeobj * 200 200 300 all
+16203 waitgone * 200 200 300 400
+16204 killhouse Pacific_House 3
+16204 killhouse Chinese_House 3
+16204 killhouse Guild1_House 3
+16204 killhouse Guild2_House 3
+16204 killhouse UnitedStates_House 3
+16204 place HTNK
+16204 produce HTNK
+16204 strikeobj * 200 200 300 all
+16205 waitgone * 200 200 300 400
+16206 killhouse Pacific_House 3
+16206 killhouse Chinese_House 3
+16206 killhouse Guild1_House 3
+16206 killhouse Guild2_House 3
+16206 killhouse UnitedStates_House 3
+16206 place HTNK
+16206 produce HTNK
+16206 strikeobj * 200 200 300 all
+16207 waitgone * 200 200 300 400
+16208 killhouse Pacific_House 3
+16208 killhouse Chinese_House 3
+16208 killhouse Guild1_House 3
+16208 killhouse Guild2_House 3
+16208 killhouse UnitedStates_House 3
+16208 place HTNK
+16208 produce HTNK
+16208 strikeobj * 200 200 300 all
+16209 waitgone * 200 200 300 400
+16210 strikeobj GACNST 200 200 300 all
+16210 strikeobj NACNST 200 200 300 all
+16210 strikeobj YACNST 200 200 300 all
+16210 strikeobj GAWEAP 200 200 300 all
+16210 strikeobj NAWEAP 200 200 300 all
+16210 strikeobj YAWEAP 200 200 300 all
+16210 strikeobj GAAIRC 200 200 300 all
+16210 strikeobj GAYARD 200 200 300 all
+16210 strikeobj NAYARD 200 200 300 all
+16210 strikeobj YAYARD 200 200 300 all
+16210 strikeobj GAPILE 200 200 300 all
+16210 strikeobj NAHAND 200 200 300 all
+16210 strikeobj YABRCK 200 200 300 all
+16210 killhouse Pacific_House 3
+16210 killhouse Chinese_House 3
+16210 killhouse Guild1_House 3
+16210 killhouse Guild2_House 3
+16210 killhouse UnitedStates_House 3
+16210 place HTNK
+16210 produce HTNK
+16410 killhouse Pacific_House 3
+16410 killhouse Chinese_House 3
+16410 killhouse Guild1_House 3
+16410 killhouse Guild2_House 3
+16410 killhouse UnitedStates_House 3
+16410 place HTNK
+16410 produce HTNK
+16610 killhouse Pacific_House 3
+16610 killhouse Chinese_House 3
+16610 killhouse Guild1_House 3
+16610 killhouse Guild2_House 3
+16610 killhouse UnitedStates_House 3
+16610 place HTNK
+16610 produce HTNK
+16810 killhouse Pacific_House 3
+16810 killhouse Chinese_House 3
+16810 killhouse Guild1_House 3
+16810 killhouse Guild2_House 3
+16810 killhouse UnitedStates_House 3
+16810 place HTNK
+16810 produce HTNK
+16810 strikeobj * 200 200 300 all
+16811 waitgone * 200 200 300 400
+16812 killhouse Pacific_House 3
+16812 killhouse Chinese_House 3
+16812 killhouse Guild1_House 3
+16812 killhouse Guild2_House 3
+16812 killhouse UnitedStates_House 3
+16812 place HTNK
+16812 produce HTNK
+16812 strikeobj * 200 200 300 all
+16813 waitgone * 200 200 300 400
+16814 killhouse Pacific_House 3
+16814 killhouse Chinese_House 3
+16814 killhouse Guild1_House 3
+16814 killhouse Guild2_House 3
+16814 killhouse UnitedStates_House 3
+16814 place HTNK
+16814 produce HTNK
+16814 strikeobj * 200 200 300 all
+16815 waitgone * 200 200 300 400
+16816 killhouse Pacific_House 3
+16816 killhouse Chinese_House 3
+16816 killhouse Guild1_House 3
+16816 killhouse Guild2_House 3
+16816 killhouse UnitedStates_House 3
+16816 place HTNK
+16816 produce HTNK
+16816 strikeobj * 200 200 300 all
+16817 waitgone * 200 200 300 400
+16818 strikeobj GACNST 200 200 300 all
+16818 strikeobj NACNST 200 200 300 all
+16818 strikeobj YACNST 200 200 300 all
+16818 strikeobj GAWEAP 200 200 300 all
+16818 strikeobj NAWEAP 200 200 300 all
+16818 strikeobj YAWEAP 200 200 300 all
+16818 strikeobj GAAIRC 200 200 300 all
+16818 strikeobj GAYARD 200 200 300 all
+16818 strikeobj NAYARD 200 200 300 all
+16818 strikeobj YAYARD 200 200 300 all
+16818 strikeobj GAPILE 200 200 300 all
+16818 strikeobj NAHAND 200 200 300 all
+16818 strikeobj YABRCK 200 200 300 all
+16818 killhouse Pacific_House 3
+16818 killhouse Chinese_House 3
+16818 killhouse Guild1_House 3
+16818 killhouse Guild2_House 3
+16818 killhouse UnitedStates_House 3
+16818 place HTNK
+16818 produce HTNK
+17018 killhouse Pacific_House 3
+17018 killhouse Chinese_House 3
+17018 killhouse Guild1_House 3
+17018 killhouse Guild2_House 3
+17018 killhouse UnitedStates_House 3
+17018 place HTNK
+17018 produce HTNK
+17218 killhouse Pacific_House 3
+17218 killhouse Chinese_House 3
+17218 killhouse Guild1_House 3
+17218 killhouse Guild2_House 3
+17218 killhouse UnitedStates_House 3
+17218 place HTNK
+17218 produce HTNK
+17418 killhouse Pacific_House 3
+17418 killhouse Chinese_House 3
+17418 killhouse Guild1_House 3
+17418 killhouse Guild2_House 3
+17418 killhouse UnitedStates_House 3
+17418 place HTNK
+17418 produce HTNK
+17418 strikeobj * 200 200 300 all
+17419 waitgone * 200 200 300 400
+17420 killhouse Pacific_House 3
+17420 killhouse Chinese_House 3
+17420 killhouse Guild1_House 3
+17420 killhouse Guild2_House 3
+17420 killhouse UnitedStates_House 3
+17420 place HTNK
+17420 produce HTNK
+17420 strikeobj * 200 200 300 all
+17421 waitgone * 200 200 300 400
+17422 killhouse Pacific_House 3
+17422 killhouse Chinese_House 3
+17422 killhouse Guild1_House 3
+17422 killhouse Guild2_House 3
+17422 killhouse UnitedStates_House 3
+17422 place HTNK
+17422 produce HTNK
+17422 strikeobj * 200 200 300 all
+17423 waitgone * 200 200 300 400
+17424 killhouse Pacific_House 3
+17424 killhouse Chinese_House 3
+17424 killhouse Guild1_House 3
+17424 killhouse Guild2_House 3
+17424 killhouse UnitedStates_House 3
+17424 place HTNK
+17424 produce HTNK
+17424 strikeobj * 200 200 300 all
+17425 waitgone * 200 200 300 400
+17426 strikeobj GACNST 200 200 300 all
+17426 strikeobj NACNST 200 200 300 all
+17426 strikeobj YACNST 200 200 300 all
+17426 strikeobj GAWEAP 200 200 300 all
+17426 strikeobj NAWEAP 200 200 300 all
+17426 strikeobj YAWEAP 200 200 300 all
+17426 strikeobj GAAIRC 200 200 300 all
+17426 strikeobj GAYARD 200 200 300 all
+17426 strikeobj NAYARD 200 200 300 all
+17426 strikeobj YAYARD 200 200 300 all
+17426 strikeobj GAPILE 200 200 300 all
+17426 strikeobj NAHAND 200 200 300 all
+17426 strikeobj YABRCK 200 200 300 all
+17426 killhouse Pacific_House 3
+17426 killhouse Chinese_House 3
+17426 killhouse Guild1_House 3
+17426 killhouse Guild2_House 3
+17426 killhouse UnitedStates_House 3
+17426 place HTNK
+17426 produce HTNK
+17626 killhouse Pacific_House 3
+17626 killhouse Chinese_House 3
+17626 killhouse Guild1_House 3
+17626 killhouse Guild2_House 3
+17626 killhouse UnitedStates_House 3
+17626 place HTNK
+17626 produce HTNK
+17826 killhouse Pacific_House 3
+17826 killhouse Chinese_House 3
+17826 killhouse Guild1_House 3
+17826 killhouse Guild2_House 3
+17826 killhouse UnitedStates_House 3
+17826 place HTNK
+17826 produce HTNK
+18026 killhouse Pacific_House 3
+18026 killhouse Chinese_House 3
+18026 killhouse Guild1_House 3
+18026 killhouse Guild2_House 3
+18026 killhouse UnitedStates_House 3
+18026 place HTNK
+18026 produce HTNK
+18026 strikeobj * 200 200 300 all
+18027 waitgone * 200 200 300 400
+18029 waittrigger 01000340 1500
+18030 waittrigger 01000125 9000
+18031 killhouse Pacific_House 3
+18031 killhouse Chinese_House 3
+18031 killhouse Guild1_House 3
+18031 killhouse Guild2_House 3
+18031 killhouse UnitedStates_House 3
+18031 place HTNK
+18031 produce HTNK
+18031 strikeobj GAPILE 123 42 1 all
+18061 waitgone GAPILE 123 42 1 700
+18062 killhouse Pacific_House 3
+18062 killhouse Chinese_House 3
+18062 killhouse Guild1_House 3
+18062 killhouse Guild2_House 3
+18062 killhouse UnitedStates_House 3
+18062 place HTNK
+18062 produce HTNK
+18062 strikeobj GAPILE 123 42 1 all
+18092 waitgone GAPILE 123 42 1 700
+18093 killhouse Pacific_House 3
+18093 killhouse Chinese_House 3
+18093 killhouse Guild1_House 3
+18093 killhouse Guild2_House 3
+18093 killhouse UnitedStates_House 3
+18093 place HTNK
+18093 produce HTNK
+18093 strikeobj GAPILE 199 90 1 all
+18123 waitgone GAPILE 199 90 1 700
+18124 killhouse Pacific_House 3
+18124 killhouse Chinese_House 3
+18124 killhouse Guild1_House 3
+18124 killhouse Guild2_House 3
+18124 killhouse UnitedStates_House 3
+18124 place HTNK
+18124 produce HTNK
+18124 strikeobj GAPILE 199 90 1 all
+18154 waitgone GAPILE 199 90 1 700
+18155 killhouse Pacific_House 3
+18155 killhouse Chinese_House 3
+18155 killhouse Guild1_House 3
+18155 killhouse Guild2_House 3
+18155 killhouse UnitedStates_House 3
+18155 place HTNK
+18155 produce HTNK
+18155 strikeobj GAREFN 219 104 1 all
+18185 waitgone GAREFN 219 104 1 700
+18186 killhouse Pacific_House 3
+18186 killhouse Chinese_House 3
+18186 killhouse Guild1_House 3
+18186 killhouse Guild2_House 3
+18186 killhouse UnitedStates_House 3
+18186 place HTNK
+18186 produce HTNK
+18186 strikeobj GAREFN 219 104 1 all
+18216 waitgone GAREFN 219 104 1 700
+18217 killhouse Pacific_House 3
+18217 killhouse Chinese_House 3
+18217 killhouse Guild1_House 3
+18217 killhouse Guild2_House 3
+18217 killhouse UnitedStates_House 3
+18217 place HTNK
+18217 produce HTNK
+18217 strikeobj NANRCT 228 98 1 all
+18247 waitgone NANRCT 228 98 1 700
+18248 killhouse Pacific_House 3
+18248 killhouse Chinese_House 3
+18248 killhouse Guild1_House 3
+18248 killhouse Guild2_House 3
+18248 killhouse UnitedStates_House 3
+18248 place HTNK
+18248 produce HTNK
+18248 strikeobj NANRCT 228 98 1 all
+18278 waitgone NANRCT 228 98 1 700
+18279 killhouse Pacific_House 3
+18279 killhouse Chinese_House 3
+18279 killhouse Guild1_House 3
+18279 killhouse Guild2_House 3
+18279 killhouse UnitedStates_House 3
+18279 place HTNK
+18279 produce HTNK
+18279 strikeobj * 150 40 300 all
+18280 waitgone * 150 40 300 400
+18281 killhouse Pacific_House 3
+18281 killhouse Chinese_House 3
+18281 killhouse Guild1_House 3
+18281 killhouse Guild2_House 3
+18281 killhouse UnitedStates_House 3
+18281 place HTNK
+18281 produce HTNK
+18281 strikeobj * 150 40 300 all
+18282 waitgone * 150 40 300 400
+18283 killhouse Pacific_House 3
+18283 killhouse Chinese_House 3
+18283 killhouse Guild1_House 3
+18283 killhouse Guild2_House 3
+18283 killhouse UnitedStates_House 3
+18283 place HTNK
+18283 produce HTNK
+18283 strikeobj * 150 40 300 all
+18284 waitgone * 150 40 300 400
+18285 strikeobj GACNST 150 40 300 all
+18285 strikeobj NACNST 150 40 300 all
+18285 strikeobj YACNST 150 40 300 all
+18285 strikeobj GAWEAP 150 40 300 all
+18285 strikeobj NAWEAP 150 40 300 all
+18285 strikeobj YAWEAP 150 40 300 all
+18285 strikeobj GAAIRC 150 40 300 all
+18285 strikeobj GAYARD 150 40 300 all
+18285 strikeobj NAYARD 150 40 300 all
+18285 strikeobj YAYARD 150 40 300 all
+18285 strikeobj GAPILE 150 40 300 all
+18285 strikeobj NAHAND 150 40 300 all
+18285 strikeobj YABRCK 150 40 300 all
+18285 killhouse Pacific_House 3
+18285 killhouse Chinese_House 3
+18285 killhouse Guild1_House 3
+18285 killhouse Guild2_House 3
+18285 killhouse UnitedStates_House 3
+18285 place HTNK
+18285 produce HTNK
+18485 killhouse Pacific_House 3
+18485 killhouse Chinese_House 3
+18485 killhouse Guild1_House 3
+18485 killhouse Guild2_House 3
+18485 killhouse UnitedStates_House 3
+18485 place HTNK
+18485 produce HTNK
+18685 killhouse Pacific_House 3
+18685 killhouse Chinese_House 3
+18685 killhouse Guild1_House 3
+18685 killhouse Guild2_House 3
+18685 killhouse UnitedStates_House 3
+18685 place HTNK
+18685 produce HTNK
+18885 killhouse Pacific_House 3
+18885 killhouse Chinese_House 3
+18885 killhouse Guild1_House 3
+18885 killhouse Guild2_House 3
+18885 killhouse UnitedStates_House 3
+18885 place HTNK
+18885 produce HTNK
+18885 strikeobj * 150 40 300 all
+18886 waitgone * 150 40 300 400
+18887 killhouse Pacific_House 3
+18887 killhouse Chinese_House 3
+18887 killhouse Guild1_House 3
+18887 killhouse Guild2_House 3
+18887 killhouse UnitedStates_House 3
+18887 place HTNK
+18887 produce HTNK
+18887 strikeobj * 150 40 300 all
+18888 waitgone * 150 40 300 400
+18889 killhouse Pacific_House 3
+18889 killhouse Chinese_House 3
+18889 killhouse Guild1_House 3
+18889 killhouse Guild2_House 3
+18889 killhouse UnitedStates_House 3
+18889 place HTNK
+18889 produce HTNK
+18889 strikeobj * 150 40 300 all
+18890 waitgone * 150 40 300 400
+18891 killhouse Pacific_House 3
+18891 killhouse Chinese_House 3
+18891 killhouse Guild1_House 3
+18891 killhouse Guild2_House 3
+18891 killhouse UnitedStates_House 3
+18891 place HTNK
+18891 produce HTNK
+18891 strikeobj * 150 40 300 all
+18892 waitgone * 150 40 300 400
+18893 strikeobj GACNST 150 40 300 all
+18893 strikeobj NACNST 150 40 300 all
+18893 strikeobj YACNST 150 40 300 all
+18893 strikeobj GAWEAP 150 40 300 all
+18893 strikeobj NAWEAP 150 40 300 all
+18893 strikeobj YAWEAP 150 40 300 all
+18893 strikeobj GAAIRC 150 40 300 all
+18893 strikeobj GAYARD 150 40 300 all
+18893 strikeobj NAYARD 150 40 300 all
+18893 strikeobj YAYARD 150 40 300 all
+18893 strikeobj GAPILE 150 40 300 all
+18893 strikeobj NAHAND 150 40 300 all
+18893 strikeobj YABRCK 150 40 300 all
+18893 killhouse Pacific_House 3
+18893 killhouse Chinese_House 3
+18893 killhouse Guild1_House 3
+18893 killhouse Guild2_House 3
+18893 killhouse UnitedStates_House 3
+18893 place HTNK
+18893 produce HTNK
+19093 killhouse Pacific_House 3
+19093 killhouse Chinese_House 3
+19093 killhouse Guild1_House 3
+19093 killhouse Guild2_House 3
+19093 killhouse UnitedStates_House 3
+19093 place HTNK
+19093 produce HTNK
+19293 killhouse Pacific_House 3
+19293 killhouse Chinese_House 3
+19293 killhouse Guild1_House 3
+19293 killhouse Guild2_House 3
+19293 killhouse UnitedStates_House 3
+19293 place HTNK
+19293 produce HTNK
+19493 killhouse Pacific_House 3
+19493 killhouse Chinese_House 3
+19493 killhouse Guild1_House 3
+19493 killhouse Guild2_House 3
+19493 killhouse UnitedStates_House 3
+19493 place HTNK
+19493 produce HTNK
+19493 strikeobj * 150 40 300 all
+19494 waitgone * 150 40 300 400
+19495 killhouse Pacific_House 3
+19495 killhouse Chinese_House 3
+19495 killhouse Guild1_House 3
+19495 killhouse Guild2_House 3
+19495 killhouse UnitedStates_House 3
+19495 place HTNK
+19495 produce HTNK
+19495 strikeobj * 150 40 300 all
+19496 waitgone * 150 40 300 400
+19497 killhouse Pacific_House 3
+19497 killhouse Chinese_House 3
+19497 killhouse Guild1_House 3
+19497 killhouse Guild2_House 3
+19497 killhouse UnitedStates_House 3
+19497 place HTNK
+19497 produce HTNK
+19497 strikeobj * 150 40 300 all
+19498 waitgone * 150 40 300 400
+19499 killhouse Pacific_House 3
+19499 killhouse Chinese_House 3
+19499 killhouse Guild1_House 3
+19499 killhouse Guild2_House 3
+19499 killhouse UnitedStates_House 3
+19499 place HTNK
+19499 produce HTNK
+19499 strikeobj * 150 40 300 all
+19500 waitgone * 150 40 300 400
+19501 strikeobj GACNST 150 40 300 all
+19501 strikeobj NACNST 150 40 300 all
+19501 strikeobj YACNST 150 40 300 all
+19501 strikeobj GAWEAP 150 40 300 all
+19501 strikeobj NAWEAP 150 40 300 all
+19501 strikeobj YAWEAP 150 40 300 all
+19501 strikeobj GAAIRC 150 40 300 all
+19501 strikeobj GAYARD 150 40 300 all
+19501 strikeobj NAYARD 150 40 300 all
+19501 strikeobj YAYARD 150 40 300 all
+19501 strikeobj GAPILE 150 40 300 all
+19501 strikeobj NAHAND 150 40 300 all
+19501 strikeobj YABRCK 150 40 300 all
+19501 killhouse Pacific_House 3
+19501 killhouse Chinese_House 3
+19501 killhouse Guild1_House 3
+19501 killhouse Guild2_House 3
+19501 killhouse UnitedStates_House 3
+19501 place HTNK
+19501 produce HTNK
+19701 killhouse Pacific_House 3
+19701 killhouse Chinese_House 3
+19701 killhouse Guild1_House 3
+19701 killhouse Guild2_House 3
+19701 killhouse UnitedStates_House 3
+19701 place HTNK
+19701 produce HTNK
+19901 killhouse Pacific_House 3
+19901 killhouse Chinese_House 3
+19901 killhouse Guild1_House 3
+19901 killhouse Guild2_House 3
+19901 killhouse UnitedStates_House 3
+19901 place HTNK
+19901 produce HTNK
+20101 killhouse Pacific_House 3
+20101 killhouse Chinese_House 3
+20101 killhouse Guild1_House 3
+20101 killhouse Guild2_House 3
+20101 killhouse UnitedStates_House 3
+20101 place HTNK
+20101 produce HTNK
+20101 strikeobj * 150 40 300 all
+20102 waitgone * 150 40 300 400
+20103 killhouse Pacific_House 3
+20103 killhouse Chinese_House 3
+20103 killhouse Guild1_House 3
+20103 killhouse Guild2_House 3
+20103 killhouse UnitedStates_House 3
+20103 place HTNK
+20103 produce HTNK
+20103 strikeobj * 150 40 300 all
+20104 waitgone * 150 40 300 400
+20105 killhouse Pacific_House 3
+20105 killhouse Chinese_House 3
+20105 killhouse Guild1_House 3
+20105 killhouse Guild2_House 3
+20105 killhouse UnitedStates_House 3
+20105 place HTNK
+20105 produce HTNK
+20105 strikeobj * 150 40 300 all
+20106 waitgone * 150 40 300 400
+20107 killhouse Pacific_House 3
+20107 killhouse Chinese_House 3
+20107 killhouse Guild1_House 3
+20107 killhouse Guild2_House 3
+20107 killhouse UnitedStates_House 3
+20107 place HTNK
+20107 produce HTNK
+20107 strikeobj * 150 40 300 all
+20108 waitgone * 150 40 300 400
+20109 strikeobj GACNST 150 40 300 all
+20109 strikeobj NACNST 150 40 300 all
+20109 strikeobj YACNST 150 40 300 all
+20109 strikeobj GAWEAP 150 40 300 all
+20109 strikeobj NAWEAP 150 40 300 all
+20109 strikeobj YAWEAP 150 40 300 all
+20109 strikeobj GAAIRC 150 40 300 all
+20109 strikeobj GAYARD 150 40 300 all
+20109 strikeobj NAYARD 150 40 300 all
+20109 strikeobj YAYARD 150 40 300 all
+20109 strikeobj GAPILE 150 40 300 all
+20109 strikeobj NAHAND 150 40 300 all
+20109 strikeobj YABRCK 150 40 300 all
+20109 killhouse Pacific_House 3
+20109 killhouse Chinese_House 3
+20109 killhouse Guild1_House 3
+20109 killhouse Guild2_House 3
+20109 killhouse UnitedStates_House 3
+20109 place HTNK
+20109 produce HTNK
+20309 killhouse Pacific_House 3
+20309 killhouse Chinese_House 3
+20309 killhouse Guild1_House 3
+20309 killhouse Guild2_House 3
+20309 killhouse UnitedStates_House 3
+20309 place HTNK
+20309 produce HTNK
+20509 killhouse Pacific_House 3
+20509 killhouse Chinese_House 3
+20509 killhouse Guild1_House 3
+20509 killhouse Guild2_House 3
+20509 killhouse UnitedStates_House 3
+20509 place HTNK
+20509 produce HTNK
+20709 killhouse Pacific_House 3
+20709 killhouse Chinese_House 3
+20709 killhouse Guild1_House 3
+20709 killhouse Guild2_House 3
+20709 killhouse UnitedStates_House 3
+20709 place HTNK
+20709 produce HTNK
+20709 strikeobj * 150 40 300 all
+20710 waitgone * 150 40 300 400
+20711 killhouse Pacific_House 3
+20711 killhouse Chinese_House 3
+20711 killhouse Guild1_House 3
+20711 killhouse Guild2_House 3
+20711 killhouse UnitedStates_House 3
+20711 place HTNK
+20711 produce HTNK
+20711 strikeobj * 150 40 300 all
+20712 waitgone * 150 40 300 400
+20713 killhouse Pacific_House 3
+20713 killhouse Chinese_House 3
+20713 killhouse Guild1_House 3
+20713 killhouse Guild2_House 3
+20713 killhouse UnitedStates_House 3
+20713 place HTNK
+20713 produce HTNK
+20713 strikeobj * 150 40 300 all
+20714 waitgone * 150 40 300 400
+20715 killhouse Pacific_House 3
+20715 killhouse Chinese_House 3
+20715 killhouse Guild1_House 3
+20715 killhouse Guild2_House 3
+20715 killhouse UnitedStates_House 3
+20715 place HTNK
+20715 produce HTNK
+20715 strikeobj * 150 40 300 all
+20716 waitgone * 150 40 300 400
+20717 strikeobj GACNST 150 40 300 all
+20717 strikeobj NACNST 150 40 300 all
+20717 strikeobj YACNST 150 40 300 all
+20717 strikeobj GAWEAP 150 40 300 all
+20717 strikeobj NAWEAP 150 40 300 all
+20717 strikeobj YAWEAP 150 40 300 all
+20717 strikeobj GAAIRC 150 40 300 all
+20717 strikeobj GAYARD 150 40 300 all
+20717 strikeobj NAYARD 150 40 300 all
+20717 strikeobj YAYARD 150 40 300 all
+20717 strikeobj GAPILE 150 40 300 all
+20717 strikeobj NAHAND 150 40 300 all
+20717 strikeobj YABRCK 150 40 300 all
+20717 killhouse Pacific_House 3
+20717 killhouse Chinese_House 3
+20717 killhouse Guild1_House 3
+20717 killhouse Guild2_House 3
+20717 killhouse UnitedStates_House 3
+20717 place HTNK
+20717 produce HTNK
+20917 killhouse Pacific_House 3
+20917 killhouse Chinese_House 3
+20917 killhouse Guild1_House 3
+20917 killhouse Guild2_House 3
+20917 killhouse UnitedStates_House 3
+20917 place HTNK
+20917 produce HTNK
+21117 killhouse Pacific_House 3
+21117 killhouse Chinese_House 3
+21117 killhouse Guild1_House 3
+21117 killhouse Guild2_House 3
+21117 killhouse UnitedStates_House 3
+21117 place HTNK
+21117 produce HTNK
+21317 killhouse Pacific_House 3
+21317 killhouse Chinese_House 3
+21317 killhouse Guild1_House 3
+21317 killhouse Guild2_House 3
+21317 killhouse UnitedStates_House 3
+21317 place HTNK
+21317 produce HTNK
+21317 strikeobj * 150 40 300 all
+21318 waitgone * 150 40 300 400
+21319 killhouse Pacific_House 3
+21319 killhouse Chinese_House 3
+21319 killhouse Guild1_House 3
+21319 killhouse Guild2_House 3
+21319 killhouse UnitedStates_House 3
+21319 place HTNK
+21319 produce HTNK
+21319 strikeobj * 150 40 300 all
+21320 waitgone * 150 40 300 400
+21321 killhouse Pacific_House 3
+21321 killhouse Chinese_House 3
+21321 killhouse Guild1_House 3
+21321 killhouse Guild2_House 3
+21321 killhouse UnitedStates_House 3
+21321 place HTNK
+21321 produce HTNK
+21321 strikeobj * 150 40 300 all
+21322 waitgone * 150 40 300 400
+21323 killhouse Pacific_House 3
+21323 killhouse Chinese_House 3
+21323 killhouse Guild1_House 3
+21323 killhouse Guild2_House 3
+21323 killhouse UnitedStates_House 3
+21323 place HTNK
+21323 produce HTNK
+21323 strikeobj * 150 40 300 all
+21324 waitgone * 150 40 300 400
+21325 strikeobj GACNST 150 40 300 all
+21325 strikeobj NACNST 150 40 300 all
+21325 strikeobj YACNST 150 40 300 all
+21325 strikeobj GAWEAP 150 40 300 all
+21325 strikeobj NAWEAP 150 40 300 all
+21325 strikeobj YAWEAP 150 40 300 all
+21325 strikeobj GAAIRC 150 40 300 all
+21325 strikeobj GAYARD 150 40 300 all
+21325 strikeobj NAYARD 150 40 300 all
+21325 strikeobj YAYARD 150 40 300 all
+21325 strikeobj GAPILE 150 40 300 all
+21325 strikeobj NAHAND 150 40 300 all
+21325 strikeobj YABRCK 150 40 300 all
+21325 killhouse Pacific_House 3
+21325 killhouse Chinese_House 3
+21325 killhouse Guild1_House 3
+21325 killhouse Guild2_House 3
+21325 killhouse UnitedStates_House 3
+21325 place HTNK
+21325 produce HTNK
+21525 killhouse Pacific_House 3
+21525 killhouse Chinese_House 3
+21525 killhouse Guild1_House 3
+21525 killhouse Guild2_House 3
+21525 killhouse UnitedStates_House 3
+21525 place HTNK
+21525 produce HTNK
+21725 killhouse Pacific_House 3
+21725 killhouse Chinese_House 3
+21725 killhouse Guild1_House 3
+21725 killhouse Guild2_House 3
+21725 killhouse UnitedStates_House 3
+21725 place HTNK
+21725 produce HTNK
+21925 killhouse Pacific_House 3
+21925 killhouse Chinese_House 3
+21925 killhouse Guild1_House 3
+21925 killhouse Guild2_House 3
+21925 killhouse UnitedStates_House 3
+21925 place HTNK
+21925 produce HTNK
+21925 strikeobj * 150 40 300 all
+21926 waitgone * 150 40 300 400
+21927 killhouse Pacific_House 3
+21927 killhouse Chinese_House 3
+21927 killhouse Guild1_House 3
+21927 killhouse Guild2_House 3
+21927 killhouse UnitedStates_House 3
+21927 place HTNK
+21927 produce HTNK
+21927 strikeobj * 150 40 300 all
+21928 waitgone * 150 40 300 400
+21929 killhouse Pacific_House 3
+21929 killhouse Chinese_House 3
+21929 killhouse Guild1_House 3
+21929 killhouse Guild2_House 3
+21929 killhouse UnitedStates_House 3
+21929 place HTNK
+21929 produce HTNK
+21929 strikeobj * 150 40 300 all
+21930 waitgone * 150 40 300 400
+21931 killhouse Pacific_House 3
+21931 killhouse Chinese_House 3
+21931 killhouse Guild1_House 3
+21931 killhouse Guild2_House 3
+21931 killhouse UnitedStates_House 3
+21931 place HTNK
+21931 produce HTNK
+21931 strikeobj * 150 40 300 all
+21932 waitgone * 150 40 300 400
+21933 strikeobj GACNST 150 40 300 all
+21933 strikeobj NACNST 150 40 300 all
+21933 strikeobj YACNST 150 40 300 all
+21933 strikeobj GAWEAP 150 40 300 all
+21933 strikeobj NAWEAP 150 40 300 all
+21933 strikeobj YAWEAP 150 40 300 all
+21933 strikeobj GAAIRC 150 40 300 all
+21933 strikeobj GAYARD 150 40 300 all
+21933 strikeobj NAYARD 150 40 300 all
+21933 strikeobj YAYARD 150 40 300 all
+21933 strikeobj GAPILE 150 40 300 all
+21933 strikeobj NAHAND 150 40 300 all
+21933 strikeobj YABRCK 150 40 300 all
+21933 killhouse Pacific_House 3
+21933 killhouse Chinese_House 3
+21933 killhouse Guild1_House 3
+21933 killhouse Guild2_House 3
+21933 killhouse UnitedStates_House 3
+21933 place HTNK
+21933 produce HTNK
+22133 killhouse Pacific_House 3
+22133 killhouse Chinese_House 3
+22133 killhouse Guild1_House 3
+22133 killhouse Guild2_House 3
+22133 killhouse UnitedStates_House 3
+22133 place HTNK
+22133 produce HTNK
+22333 killhouse Pacific_House 3
+22333 killhouse Chinese_House 3
+22333 killhouse Guild1_House 3
+22333 killhouse Guild2_House 3
+22333 killhouse UnitedStates_House 3
+22333 place HTNK
+22333 produce HTNK
+22533 killhouse Pacific_House 3
+22533 killhouse Chinese_House 3
+22533 killhouse Guild1_House 3
+22533 killhouse Guild2_House 3
+22533 killhouse UnitedStates_House 3
+22533 place HTNK
+22533 produce HTNK
+22533 strikeobj * 150 40 300 all
+22534 waitgone * 150 40 300 400
+22535 killhouse Pacific_House 3
+22535 killhouse Chinese_House 3
+22535 killhouse Guild1_House 3
+22535 killhouse Guild2_House 3
+22535 killhouse UnitedStates_House 3
+22535 place HTNK
+22535 produce HTNK
+22535 strikeobj * 150 40 300 all
+22536 waitgone * 150 40 300 400
+22537 killhouse Pacific_House 3
+22537 killhouse Chinese_House 3
+22537 killhouse Guild1_House 3
+22537 killhouse Guild2_House 3
+22537 killhouse UnitedStates_House 3
+22537 place HTNK
+22537 produce HTNK
+22537 strikeobj * 150 40 300 all
+22538 waitgone * 150 40 300 400
+22539 killhouse Pacific_House 3
+22539 killhouse Chinese_House 3
+22539 killhouse Guild1_House 3
+22539 killhouse Guild2_House 3
+22539 killhouse UnitedStates_House 3
+22539 place HTNK
+22539 produce HTNK
+22539 strikeobj * 150 40 300 all
+22540 waitgone * 150 40 300 400
+22541 strikeobj GACNST 150 40 300 all
+22541 strikeobj NACNST 150 40 300 all
+22541 strikeobj YACNST 150 40 300 all
+22541 strikeobj GAWEAP 150 40 300 all
+22541 strikeobj NAWEAP 150 40 300 all
+22541 strikeobj YAWEAP 150 40 300 all
+22541 strikeobj GAAIRC 150 40 300 all
+22541 strikeobj GAYARD 150 40 300 all
+22541 strikeobj NAYARD 150 40 300 all
+22541 strikeobj YAYARD 150 40 300 all
+22541 strikeobj GAPILE 150 40 300 all
+22541 strikeobj NAHAND 150 40 300 all
+22541 strikeobj YABRCK 150 40 300 all
+22541 killhouse Pacific_House 3
+22541 killhouse Chinese_House 3
+22541 killhouse Guild1_House 3
+22541 killhouse Guild2_House 3
+22541 killhouse UnitedStates_House 3
+22541 place HTNK
+22541 produce HTNK
+22741 killhouse Pacific_House 3
+22741 killhouse Chinese_House 3
+22741 killhouse Guild1_House 3
+22741 killhouse Guild2_House 3
+22741 killhouse UnitedStates_House 3
+22741 place HTNK
+22741 produce HTNK
+22941 killhouse Pacific_House 3
+22941 killhouse Chinese_House 3
+22941 killhouse Guild1_House 3
+22941 killhouse Guild2_House 3
+22941 killhouse UnitedStates_House 3
+22941 place HTNK
+22941 produce HTNK
+23141 killhouse Pacific_House 3
+23141 killhouse Chinese_House 3
+23141 killhouse Guild1_House 3
+23141 killhouse Guild2_House 3
+23141 killhouse UnitedStates_House 3
+23141 place HTNK
+23141 produce HTNK
+23141 strikeobj * 150 40 300 all
+23142 waitgone * 150 40 300 400
+23143 killhouse Pacific_House 3
+23143 killhouse Chinese_House 3
+23143 killhouse Guild1_House 3
+23143 killhouse Guild2_House 3
+23143 killhouse UnitedStates_House 3
+23143 place HTNK
+23143 produce HTNK
+23143 strikeobj * 150 40 300 all
+23144 waitgone * 150 40 300 400
+23145 killhouse Pacific_House 3
+23145 killhouse Chinese_House 3
+23145 killhouse Guild1_House 3
+23145 killhouse Guild2_House 3
+23145 killhouse UnitedStates_House 3
+23145 place HTNK
+23145 produce HTNK
+23145 strikeobj * 150 40 300 all
+23146 waitgone * 150 40 300 400
+23147 killhouse Pacific_House 3
+23147 killhouse Chinese_House 3
+23147 killhouse Guild1_House 3
+23147 killhouse Guild2_House 3
+23147 killhouse UnitedStates_House 3
+23147 place HTNK
+23147 produce HTNK
+23147 strikeobj * 150 40 300 all
+23148 waitgone * 150 40 300 400
+23149 strikeobj GACNST 150 40 300 all
+23149 strikeobj NACNST 150 40 300 all
+23149 strikeobj YACNST 150 40 300 all
+23149 strikeobj GAWEAP 150 40 300 all
+23149 strikeobj NAWEAP 150 40 300 all
+23149 strikeobj YAWEAP 150 40 300 all
+23149 strikeobj GAAIRC 150 40 300 all
+23149 strikeobj GAYARD 150 40 300 all
+23149 strikeobj NAYARD 150 40 300 all
+23149 strikeobj YAYARD 150 40 300 all
+23149 strikeobj GAPILE 150 40 300 all
+23149 strikeobj NAHAND 150 40 300 all
+23149 strikeobj YABRCK 150 40 300 all
+23149 killhouse Pacific_House 3
+23149 killhouse Chinese_House 3
+23149 killhouse Guild1_House 3
+23149 killhouse Guild2_House 3
+23149 killhouse UnitedStates_House 3
+23149 place HTNK
+23149 produce HTNK
+23349 killhouse Pacific_House 3
+23349 killhouse Chinese_House 3
+23349 killhouse Guild1_House 3
+23349 killhouse Guild2_House 3
+23349 killhouse UnitedStates_House 3
+23349 place HTNK
+23349 produce HTNK
+23549 killhouse Pacific_House 3
+23549 killhouse Chinese_House 3
+23549 killhouse Guild1_House 3
+23549 killhouse Guild2_House 3
+23549 killhouse UnitedStates_House 3
+23549 place HTNK
+23549 produce HTNK
+23749 killhouse Pacific_House 3
+23749 killhouse Chinese_House 3
+23749 killhouse Guild1_House 3
+23749 killhouse Guild2_House 3
+23749 killhouse UnitedStates_House 3
+23749 place HTNK
+23749 produce HTNK
+23749 strikeobj * 150 40 300 all
+23750 waitgone * 150 40 300 400
+23751 killhouse Pacific_House 3
+23751 killhouse Chinese_House 3
+23751 killhouse Guild1_House 3
+23751 killhouse Guild2_House 3
+23751 killhouse UnitedStates_House 3
+23751 place HTNK
+23751 produce HTNK
+23751 strikeobj * 150 40 300 all
+23752 waitgone * 150 40 300 400
+23753 killhouse Pacific_House 3
+23753 killhouse Chinese_House 3
+23753 killhouse Guild1_House 3
+23753 killhouse Guild2_House 3
+23753 killhouse UnitedStates_House 3
+23753 place HTNK
+23753 produce HTNK
+23753 strikeobj * 150 40 300 all
+23754 waitgone * 150 40 300 400
+23755 killhouse Pacific_House 3
+23755 killhouse Chinese_House 3
+23755 killhouse Guild1_House 3
+23755 killhouse Guild2_House 3
+23755 killhouse UnitedStates_House 3
+23755 place HTNK
+23755 produce HTNK
+23755 strikeobj * 150 40 300 all
+23756 waitgone * 150 40 300 400
+23757 strikeobj GACNST 150 40 300 all
+23757 strikeobj NACNST 150 40 300 all
+23757 strikeobj YACNST 150 40 300 all
+23757 strikeobj GAWEAP 150 40 300 all
+23757 strikeobj NAWEAP 150 40 300 all
+23757 strikeobj YAWEAP 150 40 300 all
+23757 strikeobj GAAIRC 150 40 300 all
+23757 strikeobj GAYARD 150 40 300 all
+23757 strikeobj NAYARD 150 40 300 all
+23757 strikeobj YAYARD 150 40 300 all
+23757 strikeobj GAPILE 150 40 300 all
+23757 strikeobj NAHAND 150 40 300 all
+23757 strikeobj YABRCK 150 40 300 all
+23757 killhouse Pacific_House 3
+23757 killhouse Chinese_House 3
+23757 killhouse Guild1_House 3
+23757 killhouse Guild2_House 3
+23757 killhouse UnitedStates_House 3
+23757 place HTNK
+23757 produce HTNK
+23957 killhouse Pacific_House 3
+23957 killhouse Chinese_House 3
+23957 killhouse Guild1_House 3
+23957 killhouse Guild2_House 3
+23957 killhouse UnitedStates_House 3
+23957 place HTNK
+23957 produce HTNK
+24157 killhouse Pacific_House 3
+24157 killhouse Chinese_House 3
+24157 killhouse Guild1_House 3
+24157 killhouse Guild2_House 3
+24157 killhouse UnitedStates_House 3
+24157 place HTNK
+24157 produce HTNK
+24357 killhouse Pacific_House 3
+24357 killhouse Chinese_House 3
+24357 killhouse Guild1_House 3
+24357 killhouse Guild2_House 3
+24357 killhouse UnitedStates_House 3
+24357 place HTNK
+24357 produce HTNK
+24357 strikeobj * 150 40 300 all
+24358 waitgone * 150 40 300 400
+24359 killhouse Pacific_House 3
+24359 killhouse Chinese_House 3
+24359 killhouse Guild1_House 3
+24359 killhouse Guild2_House 3
+24359 killhouse UnitedStates_House 3
+24359 place HTNK
+24359 produce HTNK
+24359 strikeobj * 150 40 300 all
+24360 waitgone * 150 40 300 400
+24361 killhouse Pacific_House 3
+24361 killhouse Chinese_House 3
+24361 killhouse Guild1_House 3
+24361 killhouse Guild2_House 3
+24361 killhouse UnitedStates_House 3
+24361 place HTNK
+24361 produce HTNK
+24361 strikeobj * 150 40 300 all
+24362 waitgone * 150 40 300 400
+24363 killhouse Pacific_House 3
+24363 killhouse Chinese_House 3
+24363 killhouse Guild1_House 3
+24363 killhouse Guild2_House 3
+24363 killhouse UnitedStates_House 3
+24363 place HTNK
+24363 produce HTNK
+24363 strikeobj * 150 40 300 all
+24364 waitgone * 150 40 300 400
+24365 strikeobj GACNST 150 40 300 all
+24365 strikeobj NACNST 150 40 300 all
+24365 strikeobj YACNST 150 40 300 all
+24365 strikeobj GAWEAP 150 40 300 all
+24365 strikeobj NAWEAP 150 40 300 all
+24365 strikeobj YAWEAP 150 40 300 all
+24365 strikeobj GAAIRC 150 40 300 all
+24365 strikeobj GAYARD 150 40 300 all
+24365 strikeobj NAYARD 150 40 300 all
+24365 strikeobj YAYARD 150 40 300 all
+24365 strikeobj GAPILE 150 40 300 all
+24365 strikeobj NAHAND 150 40 300 all
+24365 strikeobj YABRCK 150 40 300 all
+24365 killhouse Pacific_House 3
+24365 killhouse Chinese_House 3
+24365 killhouse Guild1_House 3
+24365 killhouse Guild2_House 3
+24365 killhouse UnitedStates_House 3
+24365 place HTNK
+24365 produce HTNK
+24565 killhouse Pacific_House 3
+24565 killhouse Chinese_House 3
+24565 killhouse Guild1_House 3
+24565 killhouse Guild2_House 3
+24565 killhouse UnitedStates_House 3
+24565 place HTNK
+24565 produce HTNK
+24765 killhouse Pacific_House 3
+24765 killhouse Chinese_House 3
+24765 killhouse Guild1_House 3
+24765 killhouse Guild2_House 3
+24765 killhouse UnitedStates_House 3
+24765 place HTNK
+24765 produce HTNK
+24965 killhouse Pacific_House 3
+24965 killhouse Chinese_House 3
+24965 killhouse Guild1_House 3
+24965 killhouse Guild2_House 3
+24965 killhouse UnitedStates_House 3
+24965 place HTNK
+24965 produce HTNK
+24965 strikeobj * 150 40 300 all
+24966 waitgone * 150 40 300 400
+24967 killhouse Pacific_House 3
+24967 killhouse Chinese_House 3
+24967 killhouse Guild1_House 3
+24967 killhouse Guild2_House 3
+24967 killhouse UnitedStates_House 3
+24967 place HTNK
+24967 produce HTNK
+24967 strikeobj * 150 40 300 all
+24968 waitgone * 150 40 300 400
+24969 killhouse Pacific_House 3
+24969 killhouse Chinese_House 3
+24969 killhouse Guild1_House 3
+24969 killhouse Guild2_House 3
+24969 killhouse UnitedStates_House 3
+24969 place HTNK
+24969 produce HTNK
+24969 strikeobj * 150 40 300 all
+24970 waitgone * 150 40 300 400
+24971 killhouse Pacific_House 3
+24971 killhouse Chinese_House 3
+24971 killhouse Guild1_House 3
+24971 killhouse Guild2_House 3
+24971 killhouse UnitedStates_House 3
+24971 place HTNK
+24971 produce HTNK
+24971 strikeobj * 150 40 300 all
+24972 waitgone * 150 40 300 400
+24973 strikeobj GACNST 150 40 300 all
+24973 strikeobj NACNST 150 40 300 all
+24973 strikeobj YACNST 150 40 300 all
+24973 strikeobj GAWEAP 150 40 300 all
+24973 strikeobj NAWEAP 150 40 300 all
+24973 strikeobj YAWEAP 150 40 300 all
+24973 strikeobj GAAIRC 150 40 300 all
+24973 strikeobj GAYARD 150 40 300 all
+24973 strikeobj NAYARD 150 40 300 all
+24973 strikeobj YAYARD 150 40 300 all
+24973 strikeobj GAPILE 150 40 300 all
+24973 strikeobj NAHAND 150 40 300 all
+24973 strikeobj YABRCK 150 40 300 all
+24973 killhouse Pacific_House 3
+24973 killhouse Chinese_House 3
+24973 killhouse Guild1_House 3
+24973 killhouse Guild2_House 3
+24973 killhouse UnitedStates_House 3
+24973 place HTNK
+24973 produce HTNK
+25173 killhouse Pacific_House 3
+25173 killhouse Chinese_House 3
+25173 killhouse Guild1_House 3
+25173 killhouse Guild2_House 3
+25173 killhouse UnitedStates_House 3
+25173 place HTNK
+25173 produce HTNK
+25373 killhouse Pacific_House 3
+25373 killhouse Chinese_House 3
+25373 killhouse Guild1_House 3
+25373 killhouse Guild2_House 3
+25373 killhouse UnitedStates_House 3
+25373 place HTNK
+25373 produce HTNK
+25573 killhouse Pacific_House 3
+25573 killhouse Chinese_House 3
+25573 killhouse Guild1_House 3
+25573 killhouse Guild2_House 3
+25573 killhouse UnitedStates_House 3
+25573 place HTNK
+25573 produce HTNK
+25573 strikeobj * 150 40 300 all
+25574 waitgone * 150 40 300 400
+25575 killhouse Pacific_House 3
+25575 killhouse Chinese_House 3
+25575 killhouse Guild1_House 3
+25575 killhouse Guild2_House 3
+25575 killhouse UnitedStates_House 3
+25575 place HTNK
+25575 produce HTNK
+25575 strikeobj * 150 40 300 all
+25576 waitgone * 150 40 300 400
+25577 killhouse Pacific_House 3
+25577 killhouse Chinese_House 3
+25577 killhouse Guild1_House 3
+25577 killhouse Guild2_House 3
+25577 killhouse UnitedStates_House 3
+25577 place HTNK
+25577 produce HTNK
+25577 strikeobj * 150 40 300 all
+25578 waitgone * 150 40 300 400
+25579 killhouse Pacific_House 3
+25579 killhouse Chinese_House 3
+25579 killhouse Guild1_House 3
+25579 killhouse Guild2_House 3
+25579 killhouse UnitedStates_House 3
+25579 place HTNK
+25579 produce HTNK
+25579 strikeobj * 150 40 300 all
+25580 waitgone * 150 40 300 400
+25581 strikeobj GACNST 150 40 300 all
+25581 strikeobj NACNST 150 40 300 all
+25581 strikeobj YACNST 150 40 300 all
+25581 strikeobj GAWEAP 150 40 300 all
+25581 strikeobj NAWEAP 150 40 300 all
+25581 strikeobj YAWEAP 150 40 300 all
+25581 strikeobj GAAIRC 150 40 300 all
+25581 strikeobj GAYARD 150 40 300 all
+25581 strikeobj NAYARD 150 40 300 all
+25581 strikeobj YAYARD 150 40 300 all
+25581 strikeobj GAPILE 150 40 300 all
+25581 strikeobj NAHAND 150 40 300 all
+25581 strikeobj YABRCK 150 40 300 all
+25581 killhouse Pacific_House 3
+25581 killhouse Chinese_House 3
+25581 killhouse Guild1_House 3
+25581 killhouse Guild2_House 3
+25581 killhouse UnitedStates_House 3
+25581 place HTNK
+25581 produce HTNK
+25781 killhouse Pacific_House 3
+25781 killhouse Chinese_House 3
+25781 killhouse Guild1_House 3
+25781 killhouse Guild2_House 3
+25781 killhouse UnitedStates_House 3
+25781 place HTNK
+25781 produce HTNK
+25981 killhouse Pacific_House 3
+25981 killhouse Chinese_House 3
+25981 killhouse Guild1_House 3
+25981 killhouse Guild2_House 3
+25981 killhouse UnitedStates_House 3
+25981 place HTNK
+25981 produce HTNK
+26181 killhouse Pacific_House 3
+26181 killhouse Chinese_House 3
+26181 killhouse Guild1_House 3
+26181 killhouse Guild2_House 3
+26181 killhouse UnitedStates_House 3
+26181 place HTNK
+26181 produce HTNK
+26181 strikeobj * 150 40 300 all
+26182 waitgone * 150 40 300 400
+26183 killhouse Pacific_House 3
+26183 killhouse Chinese_House 3
+26183 killhouse Guild1_House 3
+26183 killhouse Guild2_House 3
+26183 killhouse UnitedStates_House 3
+26183 place HTNK
+26183 produce HTNK
+26183 strikeobj * 150 40 300 all
+26184 waitgone * 150 40 300 400
+26185 killhouse Pacific_House 3
+26185 killhouse Chinese_House 3
+26185 killhouse Guild1_House 3
+26185 killhouse Guild2_House 3
+26185 killhouse UnitedStates_House 3
+26185 place HTNK
+26185 produce HTNK
+26185 strikeobj * 150 40 300 all
+26186 waitgone * 150 40 300 400
+26187 killhouse Pacific_House 3
+26187 killhouse Chinese_House 3
+26187 killhouse Guild1_House 3
+26187 killhouse Guild2_House 3
+26187 killhouse UnitedStates_House 3
+26187 place HTNK
+26187 produce HTNK
+26187 strikeobj * 150 40 300 all
+26188 waitgone * 150 40 300 400
+26189 strikeobj GACNST 150 40 300 all
+26189 strikeobj NACNST 150 40 300 all
+26189 strikeobj YACNST 150 40 300 all
+26189 strikeobj GAWEAP 150 40 300 all
+26189 strikeobj NAWEAP 150 40 300 all
+26189 strikeobj YAWEAP 150 40 300 all
+26189 strikeobj GAAIRC 150 40 300 all
+26189 strikeobj GAYARD 150 40 300 all
+26189 strikeobj NAYARD 150 40 300 all
+26189 strikeobj YAYARD 150 40 300 all
+26189 strikeobj GAPILE 150 40 300 all
+26189 strikeobj NAHAND 150 40 300 all
+26189 strikeobj YABRCK 150 40 300 all
+26189 killhouse Pacific_House 3
+26189 killhouse Chinese_House 3
+26189 killhouse Guild1_House 3
+26189 killhouse Guild2_House 3
+26189 killhouse UnitedStates_House 3
+26189 place HTNK
+26189 produce HTNK
+26389 killhouse Pacific_House 3
+26389 killhouse Chinese_House 3
+26389 killhouse Guild1_House 3
+26389 killhouse Guild2_House 3
+26389 killhouse UnitedStates_House 3
+26389 place HTNK
+26389 produce HTNK
+26589 killhouse Pacific_House 3
+26589 killhouse Chinese_House 3
+26589 killhouse Guild1_House 3
+26589 killhouse Guild2_House 3
+26589 killhouse UnitedStates_House 3
+26589 place HTNK
+26589 produce HTNK
+26789 killhouse Pacific_House 3
+26789 killhouse Chinese_House 3
+26789 killhouse Guild1_House 3
+26789 killhouse Guild2_House 3
+26789 killhouse UnitedStates_House 3
+26789 place HTNK
+26789 produce HTNK
+26789 strikeobj * 150 40 300 all
+26790 waitgone * 150 40 300 400
+26791 killhouse Pacific_House 3
+26791 killhouse Chinese_House 3
+26791 killhouse Guild1_House 3
+26791 killhouse Guild2_House 3
+26791 killhouse UnitedStates_House 3
+26791 place HTNK
+26791 produce HTNK
+26791 strikeobj * 150 40 300 all
+26792 waitgone * 150 40 300 400
+26793 killhouse Pacific_House 3
+26793 killhouse Chinese_House 3
+26793 killhouse Guild1_House 3
+26793 killhouse Guild2_House 3
+26793 killhouse UnitedStates_House 3
+26793 place HTNK
+26793 produce HTNK
+26793 strikeobj * 150 40 300 all
+26794 waitgone * 150 40 300 400
+26795 killhouse Pacific_House 3
+26795 killhouse Chinese_House 3
+26795 killhouse Guild1_House 3
+26795 killhouse Guild2_House 3
+26795 killhouse UnitedStates_House 3
+26795 place HTNK
+26795 produce HTNK
+26795 strikeobj * 150 40 300 all
+26796 waitgone * 150 40 300 400
+26797 strikeobj GACNST 150 40 300 all
+26797 strikeobj NACNST 150 40 300 all
+26797 strikeobj YACNST 150 40 300 all
+26797 strikeobj GAWEAP 150 40 300 all
+26797 strikeobj NAWEAP 150 40 300 all
+26797 strikeobj YAWEAP 150 40 300 all
+26797 strikeobj GAAIRC 150 40 300 all
+26797 strikeobj GAYARD 150 40 300 all
+26797 strikeobj NAYARD 150 40 300 all
+26797 strikeobj YAYARD 150 40 300 all
+26797 strikeobj GAPILE 150 40 300 all
+26797 strikeobj NAHAND 150 40 300 all
+26797 strikeobj YABRCK 150 40 300 all
+26797 killhouse Pacific_House 3
+26797 killhouse Chinese_House 3
+26797 killhouse Guild1_House 3
+26797 killhouse Guild2_House 3
+26797 killhouse UnitedStates_House 3
+26797 place HTNK
+26797 produce HTNK
+26997 killhouse Pacific_House 3
+26997 killhouse Chinese_House 3
+26997 killhouse Guild1_House 3
+26997 killhouse Guild2_House 3
+26997 killhouse UnitedStates_House 3
+26997 place HTNK
+26997 produce HTNK
+27197 killhouse Pacific_House 3
+27197 killhouse Chinese_House 3
+27197 killhouse Guild1_House 3
+27197 killhouse Guild2_House 3
+27197 killhouse UnitedStates_House 3
+27197 place HTNK
+27197 produce HTNK
+27397 killhouse Pacific_House 3
+27397 killhouse Chinese_House 3
+27397 killhouse Guild1_House 3
+27397 killhouse Guild2_House 3
+27397 killhouse UnitedStates_House 3
+27397 place HTNK
+27397 produce HTNK
+27397 strikeobj * 150 40 300 all
+27398 waitgone * 150 40 300 400
+27399 killhouse Pacific_House 3
+27399 killhouse Chinese_House 3
+27399 killhouse Guild1_House 3
+27399 killhouse Guild2_House 3
+27399 killhouse UnitedStates_House 3
+27399 place HTNK
+27399 produce HTNK
+27399 strikeobj * 150 40 300 all
+27400 waitgone * 150 40 300 400
+27401 killhouse Pacific_House 3
+27401 killhouse Chinese_House 3
+27401 killhouse Guild1_House 3
+27401 killhouse Guild2_House 3
+27401 killhouse UnitedStates_House 3
+27401 place HTNK
+27401 produce HTNK
+27401 strikeobj * 150 40 300 all
+27402 waitgone * 150 40 300 400
+27403 killhouse Pacific_House 3
+27403 killhouse Chinese_House 3
+27403 killhouse Guild1_House 3
+27403 killhouse Guild2_House 3
+27403 killhouse UnitedStates_House 3
+27403 place HTNK
+27403 produce HTNK
+27403 strikeobj * 150 40 300 all
+27404 waitgone * 150 40 300 400
+27405 strikeobj GACNST 150 40 300 all
+27405 strikeobj NACNST 150 40 300 all
+27405 strikeobj YACNST 150 40 300 all
+27405 strikeobj GAWEAP 150 40 300 all
+27405 strikeobj NAWEAP 150 40 300 all
+27405 strikeobj YAWEAP 150 40 300 all
+27405 strikeobj GAAIRC 150 40 300 all
+27405 strikeobj GAYARD 150 40 300 all
+27405 strikeobj NAYARD 150 40 300 all
+27405 strikeobj YAYARD 150 40 300 all
+27405 strikeobj GAPILE 150 40 300 all
+27405 strikeobj NAHAND 150 40 300 all
+27405 strikeobj YABRCK 150 40 300 all
+27405 killhouse Pacific_House 3
+27405 killhouse Chinese_House 3
+27405 killhouse Guild1_House 3
+27405 killhouse Guild2_House 3
+27405 killhouse UnitedStates_House 3
+27405 place HTNK
+27405 produce HTNK
+27605 killhouse Pacific_House 3
+27605 killhouse Chinese_House 3
+27605 killhouse Guild1_House 3
+27605 killhouse Guild2_House 3
+27605 killhouse UnitedStates_House 3
+27605 place HTNK
+27605 produce HTNK
+27805 killhouse Pacific_House 3
+27805 killhouse Chinese_House 3
+27805 killhouse Guild1_House 3
+27805 killhouse Guild2_House 3
+27805 killhouse UnitedStates_House 3
+27805 place HTNK
+27805 produce HTNK
+28005 killhouse Pacific_House 3
+28005 killhouse Chinese_House 3
+28005 killhouse Guild1_House 3
+28005 killhouse Guild2_House 3
+28005 killhouse UnitedStates_House 3
+28005 place HTNK
+28005 produce HTNK
+28005 strikeobj * 150 40 300 all
+28006 waitgone * 150 40 300 400
+28007 killhouse Pacific_House 3
+28007 killhouse Chinese_House 3
+28007 killhouse Guild1_House 3
+28007 killhouse Guild2_House 3
+28007 killhouse UnitedStates_House 3
+28007 place HTNK
+28007 produce HTNK
+28007 strikeobj * 150 40 300 all
+28008 waitgone * 150 40 300 400
+28009 killhouse Pacific_House 3
+28009 killhouse Chinese_House 3
+28009 killhouse Guild1_House 3
+28009 killhouse Guild2_House 3
+28009 killhouse UnitedStates_House 3
+28009 place HTNK
+28009 produce HTNK
+28009 strikeobj * 150 40 300 all
+28010 waitgone * 150 40 300 400
+28011 killhouse Pacific_House 3
+28011 killhouse Chinese_House 3
+28011 killhouse Guild1_House 3
+28011 killhouse Guild2_House 3
+28011 killhouse UnitedStates_House 3
+28011 place HTNK
+28011 produce HTNK
+28011 strikeobj * 150 40 300 all
+28012 waitgone * 150 40 300 400
+28013 strikeobj GACNST 150 40 300 all
+28013 strikeobj NACNST 150 40 300 all
+28013 strikeobj YACNST 150 40 300 all
+28013 strikeobj GAWEAP 150 40 300 all
+28013 strikeobj NAWEAP 150 40 300 all
+28013 strikeobj YAWEAP 150 40 300 all
+28013 strikeobj GAAIRC 150 40 300 all
+28013 strikeobj GAYARD 150 40 300 all
+28013 strikeobj NAYARD 150 40 300 all
+28013 strikeobj YAYARD 150 40 300 all
+28013 strikeobj GAPILE 150 40 300 all
+28013 strikeobj NAHAND 150 40 300 all
+28013 strikeobj YABRCK 150 40 300 all
+28013 killhouse Pacific_House 3
+28013 killhouse Chinese_House 3
+28013 killhouse Guild1_House 3
+28013 killhouse Guild2_House 3
+28013 killhouse UnitedStates_House 3
+28013 place HTNK
+28013 produce HTNK
+28213 killhouse Pacific_House 3
+28213 killhouse Chinese_House 3
+28213 killhouse Guild1_House 3
+28213 killhouse Guild2_House 3
+28213 killhouse UnitedStates_House 3
+28213 place HTNK
+28213 produce HTNK
+28413 killhouse Pacific_House 3
+28413 killhouse Chinese_House 3
+28413 killhouse Guild1_House 3
+28413 killhouse Guild2_House 3
+28413 killhouse UnitedStates_House 3
+28413 place HTNK
+28413 produce HTNK
+28613 killhouse Pacific_House 3
+28613 killhouse Chinese_House 3
+28613 killhouse Guild1_House 3
+28613 killhouse Guild2_House 3
+28613 killhouse UnitedStates_House 3
+28613 place HTNK
+28613 produce HTNK
+28613 strikeobj * 150 40 300 all
+28614 waitgone * 150 40 300 400
+28615 killhouse Pacific_House 3
+28615 killhouse Chinese_House 3
+28615 killhouse Guild1_House 3
+28615 killhouse Guild2_House 3
+28615 killhouse UnitedStates_House 3
+28615 place HTNK
+28615 produce HTNK
+28615 strikeobj * 150 40 300 all
+28616 waitgone * 150 40 300 400
+28617 killhouse Pacific_House 3
+28617 killhouse Chinese_House 3
+28617 killhouse Guild1_House 3
+28617 killhouse Guild2_House 3
+28617 killhouse UnitedStates_House 3
+28617 place HTNK
+28617 produce HTNK
+28617 strikeobj * 150 40 300 all
+28618 waitgone * 150 40 300 400
+28619 killhouse Pacific_House 3
+28619 killhouse Chinese_House 3
+28619 killhouse Guild1_House 3
+28619 killhouse Guild2_House 3
+28619 killhouse UnitedStates_House 3
+28619 place HTNK
+28619 produce HTNK
+28619 strikeobj * 150 40 300 all
+28620 waitgone * 150 40 300 400
+28621 strikeobj GACNST 150 40 300 all
+28621 strikeobj NACNST 150 40 300 all
+28621 strikeobj YACNST 150 40 300 all
+28621 strikeobj GAWEAP 150 40 300 all
+28621 strikeobj NAWEAP 150 40 300 all
+28621 strikeobj YAWEAP 150 40 300 all
+28621 strikeobj GAAIRC 150 40 300 all
+28621 strikeobj GAYARD 150 40 300 all
+28621 strikeobj NAYARD 150 40 300 all
+28621 strikeobj YAYARD 150 40 300 all
+28621 strikeobj GAPILE 150 40 300 all
+28621 strikeobj NAHAND 150 40 300 all
+28621 strikeobj YABRCK 150 40 300 all
+28621 killhouse Pacific_House 3
+28621 killhouse Chinese_House 3
+28621 killhouse Guild1_House 3
+28621 killhouse Guild2_House 3
+28621 killhouse UnitedStates_House 3
+28621 place HTNK
+28621 produce HTNK
+28821 killhouse Pacific_House 3
+28821 killhouse Chinese_House 3
+28821 killhouse Guild1_House 3
+28821 killhouse Guild2_House 3
+28821 killhouse UnitedStates_House 3
+28821 place HTNK
+28821 produce HTNK
+29021 killhouse Pacific_House 3
+29021 killhouse Chinese_House 3
+29021 killhouse Guild1_House 3
+29021 killhouse Guild2_House 3
+29021 killhouse UnitedStates_House 3
+29021 place HTNK
+29021 produce HTNK
+29221 killhouse Pacific_House 3
+29221 killhouse Chinese_House 3
+29221 killhouse Guild1_House 3
+29221 killhouse Guild2_House 3
+29221 killhouse UnitedStates_House 3
+29221 place HTNK
+29221 produce HTNK
+29221 strikeobj * 150 40 300 all
+29222 waitgone * 150 40 300 400
+29223 killhouse Pacific_House 3
+29223 killhouse Chinese_House 3
+29223 killhouse Guild1_House 3
+29223 killhouse Guild2_House 3
+29223 killhouse UnitedStates_House 3
+29223 place HTNK
+29223 produce HTNK
+29223 strikeobj * 150 40 300 all
+29224 waitgone * 150 40 300 400
+29225 killhouse Pacific_House 3
+29225 killhouse Chinese_House 3
+29225 killhouse Guild1_House 3
+29225 killhouse Guild2_House 3
+29225 killhouse UnitedStates_House 3
+29225 place HTNK
+29225 produce HTNK
+29225 strikeobj * 150 40 300 all
+29226 waitgone * 150 40 300 400
+29227 killhouse Pacific_House 3
+29227 killhouse Chinese_House 3
+29227 killhouse Guild1_House 3
+29227 killhouse Guild2_House 3
+29227 killhouse UnitedStates_House 3
+29227 place HTNK
+29227 produce HTNK
+29227 strikeobj * 150 40 300 all
+29228 waitgone * 150 40 300 400
+29229 strikeobj GACNST 150 40 300 all
+29229 strikeobj NACNST 150 40 300 all
+29229 strikeobj YACNST 150 40 300 all
+29229 strikeobj GAWEAP 150 40 300 all
+29229 strikeobj NAWEAP 150 40 300 all
+29229 strikeobj YAWEAP 150 40 300 all
+29229 strikeobj GAAIRC 150 40 300 all
+29229 strikeobj GAYARD 150 40 300 all
+29229 strikeobj NAYARD 150 40 300 all
+29229 strikeobj YAYARD 150 40 300 all
+29229 strikeobj GAPILE 150 40 300 all
+29229 strikeobj NAHAND 150 40 300 all
+29229 strikeobj YABRCK 150 40 300 all
+29229 killhouse Pacific_House 3
+29229 killhouse Chinese_House 3
+29229 killhouse Guild1_House 3
+29229 killhouse Guild2_House 3
+29229 killhouse UnitedStates_House 3
+29229 place HTNK
+29229 produce HTNK
+29429 killhouse Pacific_House 3
+29429 killhouse Chinese_House 3
+29429 killhouse Guild1_House 3
+29429 killhouse Guild2_House 3
+29429 killhouse UnitedStates_House 3
+29429 place HTNK
+29429 produce HTNK
+29629 killhouse Pacific_House 3
+29629 killhouse Chinese_House 3
+29629 killhouse Guild1_House 3
+29629 killhouse Guild2_House 3
+29629 killhouse UnitedStates_House 3
+29629 place HTNK
+29629 produce HTNK
+29829 killhouse Pacific_House 3
+29829 killhouse Chinese_House 3
+29829 killhouse Guild1_House 3
+29829 killhouse Guild2_House 3
+29829 killhouse UnitedStates_House 3
+29829 place HTNK
+29829 produce HTNK
+29829 strikeobj * 150 40 300 all
+29830 waitgone * 150 40 300 400
+29831 killhouse Pacific_House 3
+29831 killhouse Chinese_House 3
+29831 killhouse Guild1_House 3
+29831 killhouse Guild2_House 3
+29831 killhouse UnitedStates_House 3
+29831 place HTNK
+29831 produce HTNK
+29831 strikeobj * 150 40 300 all
+29832 waitgone * 150 40 300 400
+29833 killhouse Pacific_House 3
+29833 killhouse Chinese_House 3
+29833 killhouse Guild1_House 3
+29833 killhouse Guild2_House 3
+29833 killhouse UnitedStates_House 3
+29833 place HTNK
+29833 produce HTNK
+29833 strikeobj * 150 40 300 all
+29834 waitgone * 150 40 300 400
+29835 killhouse Pacific_House 3
+29835 killhouse Chinese_House 3
+29835 killhouse Guild1_House 3
+29835 killhouse Guild2_House 3
+29835 killhouse UnitedStates_House 3
+29835 place HTNK
+29835 produce HTNK
+29835 strikeobj * 150 40 300 all
+29836 waitgone * 150 40 300 400
+29837 strikeobj GACNST 150 40 300 all
+29837 strikeobj NACNST 150 40 300 all
+29837 strikeobj YACNST 150 40 300 all
+29837 strikeobj GAWEAP 150 40 300 all
+29837 strikeobj NAWEAP 150 40 300 all
+29837 strikeobj YAWEAP 150 40 300 all
+29837 strikeobj GAAIRC 150 40 300 all
+29837 strikeobj GAYARD 150 40 300 all
+29837 strikeobj NAYARD 150 40 300 all
+29837 strikeobj YAYARD 150 40 300 all
+29837 strikeobj GAPILE 150 40 300 all
+29837 strikeobj NAHAND 150 40 300 all
+29837 strikeobj YABRCK 150 40 300 all
+29837 killhouse Pacific_House 3
+29837 killhouse Chinese_House 3
+29837 killhouse Guild1_House 3
+29837 killhouse Guild2_House 3
+29837 killhouse UnitedStates_House 3
+29837 place HTNK
+29837 produce HTNK
+30037 killhouse Pacific_House 3
+30037 killhouse Chinese_House 3
+30037 killhouse Guild1_House 3
+30037 killhouse Guild2_House 3
+30037 killhouse UnitedStates_House 3
+30037 place HTNK
+30037 produce HTNK
+30237 killhouse Pacific_House 3
+30237 killhouse Chinese_House 3
+30237 killhouse Guild1_House 3
+30237 killhouse Guild2_House 3
+30237 killhouse UnitedStates_House 3
+30237 place HTNK
+30237 produce HTNK
+30437 killhouse Pacific_House 3
+30437 killhouse Chinese_House 3
+30437 killhouse Guild1_House 3
+30437 killhouse Guild2_House 3
+30437 killhouse UnitedStates_House 3
+30437 place HTNK
+30437 produce HTNK
+30437 strikeobj * 150 40 300 all
+30438 waitgone * 150 40 300 400
+30440 waittrigger 01000167 5000
+30741 quit

@@ -1,766 +1,3943 @@
-; Mental Omega Special Ops: Dawnbreaker (SDAWN) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet Special Op 5: Dawnbreaker [SDAWN] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-sdawn.txt -Mods MentalOmega -Map SDAWN.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from 4-Win Victory
-; forced-win script for SDAWN, generated from the trigger chain
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sdawn.txt -Mods MentalOmega -Map SDAWN.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The army fights its way to the Psychic Beacon and destroys it before the timer ends, an engineer takes the palace, the player builds a base, and his army destroys the four factories.
+; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Expected: "Game end: USSR House win" near frame 55900 by trigger 01000598.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000046 4000
-;; r0 01000006 no factories Chinese
-10 killhouse Chinese 1
-;; r0 01000006 destroy NAINDP
-40 kill NAINDP
-;; r0 01000006 destroy NAMISL
-70 kill NAMISL
-;; r0 01000006 destroy NARADR
-100 kill NARADR
-;; r0 01000006 destroy NAPRIS
-130 kill NAPRIS
-;; r0 01000006 destroy NANRCT
-160 kill NANRCT
-;; r0 01000656 no factories PsiCorps
-190 killhouse PsiCorps 1
-;; r0 01000656 destroy YAPSIS
-220 kill YAPSIS
-;; r0 01000656 destroy YATECH
-250 kill YATECH
-;; r0 01000656 destroy NACLON
-280 kill NACLON
-;; r0 01000656 destroy YAPPET
-310 kill YAPPET
-;; r0 01000656 destroy NANRCT
-340 kill NANRCT
-;; r0 01000656 destroy YAVULT
-370 kill YAVULT
-;; r0 01000656 destroy YAGNTC
-400 kill YAGNTC
-;; r0 01000658 no factories PsiCorps1
-430 killhouse PsiCorps1 1
-;; r0 01000658 destroy YAPSIS
-460 kill YAPSIS
-;; r0 01000658 destroy YATECH
-490 kill YATECH
-;; r0 01000658 destroy NACLON
-520 kill NACLON
-;; r0 01000658 destroy YAVULT
-550 kill YAVULT
-;; r0 01000658 destroy YACXST
-580 kill YACXST
-;; r0 01000658 destroy NANRCT
-610 kill NANRCT
-;; r0 01000660 no factories PsiCorps2
-640 killhouse PsiCorps2 1
-;; r0 01000660 destroy YAPSIS
-670 kill YAPSIS
-;; r0 01000660 destroy YATECH
-700 kill YATECH
-;; r0 01000660 destroy NACLON
-730 kill NACLON
-;; r0 01000660 destroy YAVULT
-760 kill YAVULT
-;; r0 01000660 destroy YACXST
-790 kill YACXST
-
-1020 killhouse Chinese 1
-
-1050 kill NAINDP
-
-1080 kill NAMISL
-
-1110 kill NARADR
-
-1140 kill NAPRIS
-
-1170 kill NANRCT
-
-1200 killhouse PsiCorps 1
-
-1230 kill YAPSIS
-
-1260 kill YATECH
-
-1290 kill NACLON
-
-1320 kill YAPPET
-
-1350 kill NANRCT
-
-1380 kill YAVULT
-
-1410 kill YAGNTC
-
-1440 killhouse PsiCorps1 1
-
-1470 kill YAPSIS
-
-1500 kill YATECH
-
-1530 kill NACLON
-
-1560 kill YAVULT
-
-1590 kill YACXST
-
-1620 kill NANRCT
-
-1650 killhouse PsiCorps2 1
-
-1680 kill YAPSIS
-
-1710 kill YATECH
-
-1740 kill NACLON
-
-1770 kill YAVULT
-
-1800 kill YACXST
-
-2030 killhouse Chinese 1
-
-2060 kill NAINDP
-
-2090 kill NAMISL
-
-2120 kill NARADR
-
-2150 kill NAPRIS
-
-2180 kill NANRCT
-
-2210 killhouse PsiCorps 1
-
-2240 kill YAPSIS
-
-2270 kill YATECH
-
-2300 kill NACLON
-
-2330 kill YAPPET
-
-2360 kill NANRCT
-
-2390 kill YAVULT
-
-2420 kill YAGNTC
-
-2450 killhouse PsiCorps1 1
-
-2480 kill YAPSIS
-
-2510 kill YATECH
-
-2540 kill NACLON
-
-2570 kill YAVULT
-
-2600 kill YACXST
-
-2630 kill NANRCT
-
-2660 killhouse PsiCorps2 1
-
-2690 kill YAPSIS
-
-2720 kill YATECH
-
-2750 kill NACLON
-
-2780 kill YAVULT
-
-2810 kill YACXST
-
-3040 killhouse Chinese 1
-
-3070 kill NAINDP
-
-3100 kill NAMISL
-
-3130 kill NARADR
-
-3160 kill NAPRIS
-
-3190 kill NANRCT
-
-3220 killhouse PsiCorps 1
-
-3250 kill YAPSIS
-
-3280 kill YATECH
-
-3310 kill NACLON
-
-3340 kill YAPPET
-
-3370 kill NANRCT
-
-3400 kill YAVULT
-
-3430 kill YAGNTC
-
-3460 killhouse PsiCorps1 1
-
-3490 kill YAPSIS
-
-3520 kill YATECH
-
-3550 kill NACLON
-
-3580 kill YAVULT
-
-3610 kill YACXST
-
-3640 kill NANRCT
-
-3670 killhouse PsiCorps2 1
-
-3700 kill YAPSIS
-
-3730 kill YATECH
-
-3760 kill NACLON
-
-3790 kill YAVULT
-
-3820 kill YACXST
-
-4050 killhouse Chinese 1
-
-4080 kill NAINDP
-
-4110 kill NAMISL
-
-4140 kill NARADR
-
-4170 kill NAPRIS
-
-4200 kill NANRCT
-
-4230 killhouse PsiCorps 1
-
-4260 kill YAPSIS
-
-4290 kill YATECH
-
-4320 kill NACLON
-
-4350 kill YAPPET
-
-4380 kill NANRCT
-
-4410 kill YAVULT
-
-4440 kill YAGNTC
-
-4470 killhouse PsiCorps1 1
-
-4500 kill YAPSIS
-
-4530 kill YATECH
-
-4560 kill NACLON
-
-4590 kill YAVULT
-
-4620 kill YACXST
-
-4650 kill NANRCT
-
-4680 killhouse PsiCorps2 1
-
-4710 kill YAPSIS
-
-4740 kill YATECH
-
-4770 kill NACLON
-
-4800 kill YAVULT
-
-4830 kill YACXST
-
-5060 killhouse Chinese 1
-
-5090 kill NAINDP
-
-5120 kill NAMISL
-
-5150 kill NARADR
-
-5180 kill NAPRIS
-
-5210 kill NANRCT
-
-5240 killhouse PsiCorps 1
-
-5270 kill YAPSIS
-
-5300 kill YATECH
-
-5330 kill NACLON
-
-5360 kill YAPPET
-
-5390 kill NANRCT
-
-5420 kill YAVULT
-
-5450 kill YAGNTC
-
-5480 killhouse PsiCorps1 1
-
-5510 kill YAPSIS
-
-5540 kill YATECH
-
-5570 kill NACLON
-
-5600 kill YAVULT
-
-5630 kill YACXST
-
-5660 kill NANRCT
-
-5690 killhouse PsiCorps2 1
-
-5720 kill YAPSIS
-
-5750 kill YATECH
-
-5780 kill NACLON
-
-5810 kill YAVULT
-
-5840 kill YACXST
-
-6070 killhouse Chinese 1
-
-6100 kill NAINDP
-
-6130 kill NAMISL
-
-6160 kill NARADR
-
-6190 kill NAPRIS
-
-6220 kill NANRCT
-
-6250 killhouse PsiCorps 1
-
-6280 kill YAPSIS
-
-6310 kill YATECH
-
-6340 kill NACLON
-
-6370 kill YAPPET
-
-6400 kill NANRCT
-
-6430 kill YAVULT
-
-6460 kill YAGNTC
-
-6490 killhouse PsiCorps1 1
-
-6520 kill YAPSIS
-
-6550 kill YATECH
-
-6580 kill NACLON
-
-6610 kill YAVULT
-
-6640 kill YACXST
-
-6670 kill NANRCT
-
-6700 killhouse PsiCorps2 1
-
-6730 kill YAPSIS
-
-6760 kill YATECH
-
-6790 kill NACLON
-
-6820 kill YAVULT
-
-6850 kill YACXST
-
-7080 killhouse Chinese 1
-
-7110 kill NAINDP
-
-7140 kill NAMISL
-
-7170 kill NARADR
-
-7200 kill NAPRIS
-
-7230 kill NANRCT
-
-7260 killhouse PsiCorps 1
-
-7290 kill YAPSIS
-
-7320 kill YATECH
-
-7350 kill NACLON
-
-7380 kill YAPPET
-
-7410 kill NANRCT
-
-7440 kill YAVULT
-
-7470 kill YAGNTC
-
-7500 killhouse PsiCorps1 1
-
-7530 kill YAPSIS
-
-7560 kill YATECH
-
-7590 kill NACLON
-
-7620 kill YAVULT
-
-7650 kill YACXST
-
-7680 kill NANRCT
-
-7710 killhouse PsiCorps2 1
-
-7740 kill YAPSIS
-
-7770 kill YATECH
-
-7800 kill NACLON
-
-7830 kill YAVULT
-
-7860 kill YACXST
-
-8090 killhouse Chinese 1
-
-8120 kill NAINDP
-
-8150 kill NAMISL
-
-8180 kill NARADR
-
-8210 kill NAPRIS
-
-8240 kill NANRCT
-
-8270 killhouse PsiCorps 1
-
-8300 kill YAPSIS
-
-8330 kill YATECH
-
-8360 kill NACLON
-
-8390 kill YAPPET
-
-8420 kill NANRCT
-
-8450 kill YAVULT
-
-8480 kill YAGNTC
-
-8510 killhouse PsiCorps1 1
-
-8540 kill YAPSIS
-
-8570 kill YATECH
-
-8600 kill NACLON
-
-8630 kill YAVULT
-
-8660 kill YACXST
-
-8690 kill NANRCT
-
-8720 killhouse PsiCorps2 1
-
-8750 kill YAPSIS
-
-8780 kill YATECH
-
-8810 kill NACLON
-
-8840 kill YAVULT
-
-8870 kill YACXST
-
-9100 killhouse Chinese 1
-
-9130 kill NAINDP
-
-9160 kill NAMISL
-
-9190 kill NARADR
-
-9220 kill NAPRIS
-
-9250 kill NANRCT
-
-9280 killhouse PsiCorps 1
-
-9310 kill YAPSIS
-
-9340 kill YATECH
-
-9370 kill NACLON
-
-9400 kill YAPPET
-
-9430 kill NANRCT
-
-9460 kill YAVULT
-
-9490 kill YAGNTC
-
-9520 killhouse PsiCorps1 1
-
-9550 kill YAPSIS
-
-9580 kill YATECH
-
-9610 kill NACLON
-
-9640 kill YAVULT
-
-9670 kill YACXST
-
-9700 kill NANRCT
-
-9730 killhouse PsiCorps2 1
-
-9760 kill YAPSIS
-
-9790 kill YATECH
-
-9820 kill NACLON
-
-9850 kill YAVULT
-
-9880 kill YACXST
-
-10110 killhouse Chinese 1
-
-10140 kill NAINDP
-
-10170 kill NAMISL
-
-10200 kill NARADR
-
-10230 kill NAPRIS
-
-10260 kill NANRCT
-
-10290 killhouse PsiCorps 1
-
-10320 kill YAPSIS
-
-10350 kill YATECH
-
-10380 kill NACLON
-
-10410 kill YAPPET
-
-10440 kill NANRCT
-
-10470 kill YAVULT
-
-10500 kill YAGNTC
-
-10530 killhouse PsiCorps1 1
-
-10560 kill YAPSIS
-
-10590 kill YATECH
-
-10620 kill NACLON
-
-10650 kill YAVULT
-
-10680 kill YACXST
-
-10710 kill NANRCT
-
-10740 killhouse PsiCorps2 1
-
-10770 kill YAPSIS
-
-10800 kill YATECH
-
-10830 kill NACLON
-
-10860 kill YAVULT
-
-10890 kill YACXST
-
-11120 killhouse Chinese 1
-
-11150 kill NAINDP
-
-11180 kill NAMISL
-
-11210 kill NARADR
-
-11240 kill NAPRIS
-
-11270 kill NANRCT
-
-11300 killhouse PsiCorps 1
-
-11330 kill YAPSIS
-
-11360 kill YATECH
-
-11390 kill NACLON
-
-11420 kill YAPPET
-
-11450 kill NANRCT
-
-11480 kill YAVULT
-
-11510 kill YAGNTC
-
-11540 killhouse PsiCorps1 1
-
-11570 kill YAPSIS
-
-11600 kill YATECH
-
-11630 kill NACLON
-
-11660 kill YAVULT
-
-11690 kill YACXST
-
-11720 kill NANRCT
-
-11750 killhouse PsiCorps2 1
-
-11780 kill YAPSIS
-
-11810 kill YATECH
-
-11840 kill NACLON
-
-11870 kill YAVULT
-
-11900 kill YACXST
-
-12130 killhouse Chinese 1
-
-12160 kill NAINDP
-
-12190 kill NAMISL
-
-12220 kill NARADR
-
-12250 kill NAPRIS
-
-12280 kill NANRCT
-
-12310 killhouse PsiCorps 1
-
-12340 kill YAPSIS
-
-12370 kill YATECH
-
-12400 kill NACLON
-
-12430 kill YAPPET
-
-12460 kill NANRCT
-
-12490 kill YAVULT
-
-12520 kill YAGNTC
-
-12550 killhouse PsiCorps1 1
-
-12580 kill YAPSIS
-
-12610 kill YATECH
-
-12640 kill NACLON
-
-12670 kill YAVULT
-
-12700 kill YACXST
-
-12730 kill NANRCT
-
-12760 killhouse PsiCorps2 1
-
-12790 kill YAPSIS
-
-12820 kill YATECH
-
-12850 kill NACLON
-
-12880 kill YAVULT
-
-12910 kill YACXST
-
-13140 killhouse Chinese 1
-
-13170 kill NAINDP
-
-13200 kill NAMISL
-
-13230 kill NARADR
-
-13260 kill NAPRIS
-
-13290 kill NANRCT
-
-13320 killhouse PsiCorps 1
-
-13350 kill YAPSIS
-
-13380 kill YATECH
-
-13410 kill NACLON
-
-13440 kill YAPPET
-
-13470 kill NANRCT
-
-13500 kill YAVULT
-
-13530 kill YAGNTC
-
-13560 killhouse PsiCorps1 1
-
-13590 kill YAPSIS
-
-13620 kill YATECH
-
-13650 kill NACLON
-
-13680 kill YAVULT
-
-13710 kill YACXST
-
-13740 kill NANRCT
-
-13770 killhouse PsiCorps2 1
-
-13800 kill YAPSIS
-
-13830 kill YATECH
-
-13860 kill NACLON
-
-13890 kill YAVULT
-
-13920 kill YACXST
-14150 waittrigger 01000598 1500
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+910 findpath HTNK 222 164
+910 findpath HTNK 56 184
+911 planmove HTNK 160 262
+911 planmove TTNK 160 262
+911 planmove V3 160 262
+911 planmove HCAN 160 262
+911 planmove RAVA 160 262
+911 planmove E2 160 262
+911 planmove SHOCK 160 262
+911 planmove FLAMER 160 262
+911 planmove FLAKT 160 262
+911 planmove DESO 160 262
+911 killhouse PsiCorps_House 3
+911 killhouse PsiCorps1_House 3
+911 killhouse PsiCorps2_House 3
+911 killhouse Chinese_House 3
+911 killhouse ScorpionCell_House 3
+911 killhouse Headquaters_House 3
+911 killhouse Control_RU_House 3
+911 place HTNK
+911 produce HTNK
+2411 planmove HTNK 160 262
+2411 planmove TTNK 160 262
+2411 planmove V3 160 262
+2411 planmove HCAN 160 262
+2411 planmove RAVA 160 262
+2411 planmove E2 160 262
+2411 planmove SHOCK 160 262
+2411 planmove FLAMER 160 262
+2411 planmove FLAKT 160 262
+2411 planmove DESO 160 262
+2411 killhouse PsiCorps_House 3
+2411 killhouse PsiCorps1_House 3
+2411 killhouse PsiCorps2_House 3
+2411 killhouse Chinese_House 3
+2411 killhouse ScorpionCell_House 3
+2411 killhouse Headquaters_House 3
+2411 killhouse Control_RU_House 3
+2411 place HTNK
+2411 produce HTNK
+3911 planmove HTNK 160 262
+3911 planmove TTNK 160 262
+3911 planmove V3 160 262
+3911 planmove HCAN 160 262
+3911 planmove RAVA 160 262
+3911 planmove E2 160 262
+3911 planmove SHOCK 160 262
+3911 planmove FLAMER 160 262
+3911 planmove FLAKT 160 262
+3911 planmove DESO 160 262
+3911 killhouse PsiCorps_House 3
+3911 killhouse PsiCorps1_House 3
+3911 killhouse PsiCorps2_House 3
+3911 killhouse Chinese_House 3
+3911 killhouse ScorpionCell_House 3
+3911 killhouse Headquaters_House 3
+3911 killhouse Control_RU_House 3
+3911 place HTNK
+3911 produce HTNK
+4911 planmove HTNK 220 235
+4911 planmove TTNK 220 235
+4911 planmove V3 220 235
+4911 planmove HCAN 220 235
+4911 planmove RAVA 220 235
+4911 planmove E2 220 235
+4911 planmove SHOCK 220 235
+4911 planmove FLAMER 220 235
+4911 planmove FLAKT 220 235
+4911 planmove DESO 220 235
+4911 killhouse PsiCorps_House 3
+4911 killhouse PsiCorps1_House 3
+4911 killhouse PsiCorps2_House 3
+4911 killhouse Chinese_House 3
+4911 killhouse ScorpionCell_House 3
+4911 killhouse Headquaters_House 3
+4911 killhouse Control_RU_House 3
+4911 place HTNK
+4911 produce HTNK
+6411 planmove HTNK 220 235
+6411 planmove TTNK 220 235
+6411 planmove V3 220 235
+6411 planmove HCAN 220 235
+6411 planmove RAVA 220 235
+6411 planmove E2 220 235
+6411 planmove SHOCK 220 235
+6411 planmove FLAMER 220 235
+6411 planmove FLAKT 220 235
+6411 planmove DESO 220 235
+6411 killhouse PsiCorps_House 3
+6411 killhouse PsiCorps1_House 3
+6411 killhouse PsiCorps2_House 3
+6411 killhouse Chinese_House 3
+6411 killhouse ScorpionCell_House 3
+6411 killhouse Headquaters_House 3
+6411 killhouse Control_RU_House 3
+6411 place HTNK
+6411 produce HTNK
+7911 planmove HTNK 220 235
+7911 planmove TTNK 220 235
+7911 planmove V3 220 235
+7911 planmove HCAN 220 235
+7911 planmove RAVA 220 235
+7911 planmove E2 220 235
+7911 planmove SHOCK 220 235
+7911 planmove FLAMER 220 235
+7911 planmove FLAKT 220 235
+7911 planmove DESO 220 235
+7911 killhouse PsiCorps_House 3
+7911 killhouse PsiCorps1_House 3
+7911 killhouse PsiCorps2_House 3
+7911 killhouse Chinese_House 3
+7911 killhouse ScorpionCell_House 3
+7911 killhouse Headquaters_House 3
+7911 killhouse Control_RU_House 3
+7911 place HTNK
+7911 produce HTNK
+8911 planmove HTNK 221 166
+8911 planmove TTNK 221 166
+8911 planmove V3 221 166
+8911 planmove HCAN 221 166
+8911 planmove RAVA 221 166
+8911 planmove E2 221 166
+8911 planmove SHOCK 221 166
+8911 planmove FLAMER 221 166
+8911 planmove FLAKT 221 166
+8911 planmove DESO 221 166
+8911 killhouse PsiCorps_House 3
+8911 killhouse PsiCorps1_House 3
+8911 killhouse PsiCorps2_House 3
+8911 killhouse Chinese_House 3
+8911 killhouse ScorpionCell_House 3
+8911 killhouse Headquaters_House 3
+8911 killhouse Control_RU_House 3
+8911 place HTNK
+8911 produce HTNK
+10411 planmove HTNK 221 166
+10411 planmove TTNK 221 166
+10411 planmove V3 221 166
+10411 planmove HCAN 221 166
+10411 planmove RAVA 221 166
+10411 planmove E2 221 166
+10411 planmove SHOCK 221 166
+10411 planmove FLAMER 221 166
+10411 planmove FLAKT 221 166
+10411 planmove DESO 221 166
+10411 killhouse PsiCorps_House 3
+10411 killhouse PsiCorps1_House 3
+10411 killhouse PsiCorps2_House 3
+10411 killhouse Chinese_House 3
+10411 killhouse ScorpionCell_House 3
+10411 killhouse Headquaters_House 3
+10411 killhouse Control_RU_House 3
+10411 place HTNK
+10411 produce HTNK
+11911 planmove HTNK 221 166
+11911 planmove TTNK 221 166
+11911 planmove V3 221 166
+11911 planmove HCAN 221 166
+11911 planmove RAVA 221 166
+11911 planmove E2 221 166
+11911 planmove SHOCK 221 166
+11911 planmove FLAMER 221 166
+11911 planmove FLAKT 221 166
+11911 planmove DESO 221 166
+11911 killhouse PsiCorps_House 3
+11911 killhouse PsiCorps1_House 3
+11911 killhouse PsiCorps2_House 3
+11911 killhouse Chinese_House 3
+11911 killhouse ScorpionCell_House 3
+11911 killhouse Headquaters_House 3
+11911 killhouse Control_RU_House 3
+11911 place HTNK
+11911 produce HTNK
+12911 findpath HTNK 222 165
+12911 findpath HTNK 222 164
+12911 findpath HTNK 222 163
+12911 findpath HTNK 224 163
+12911 findpath HTNK 220 163
+12911 findpath HTNK 222 160
+12911 findpath HTNK 222 150
+12911 findpath HTNK 200 160
+12911 findpath HTNK 170 160
+12911 findpath HTNK 137 160
+12911 findpath HTNK 100 170
+12911 findpath HTNK 70 176
+12911 findpath HTNK 56 184
+12912 planmove HTNK 222 163
+12912 planmove TTNK 223 163
+12912 planmove V3 221 163
+12912 planmove HCAN 224 163
+12912 planmove RAVA 220 163
+12912 planmove E2 225 163
+12912 planmove SHOCK 222 163
+12912 planmove FLAMER 223 163
+12912 planmove FLAKT 221 163
+12912 planmove DESO 224 163
+12912 killhouse PsiCorps_House 3
+12912 killhouse PsiCorps1_House 3
+12912 killhouse PsiCorps2_House 3
+12912 killhouse Chinese_House 3
+12912 killhouse ScorpionCell_House 3
+12912 killhouse Headquaters_House 3
+12912 killhouse Control_RU_House 3
+12912 place HTNK
+12912 produce HTNK
+13912 planmove HTNK 222 163
+13912 planmove TTNK 223 163
+13912 planmove V3 221 163
+13912 planmove HCAN 224 163
+13912 planmove RAVA 220 163
+13912 planmove E2 225 163
+13912 planmove SHOCK 222 163
+13912 planmove FLAMER 223 163
+13912 planmove FLAKT 221 163
+13912 planmove DESO 224 163
+13912 killhouse PsiCorps_House 3
+13912 killhouse PsiCorps1_House 3
+13912 killhouse PsiCorps2_House 3
+13912 killhouse Chinese_House 3
+13912 killhouse ScorpionCell_House 3
+13912 killhouse Headquaters_House 3
+13912 killhouse Control_RU_House 3
+13912 place HTNK
+13912 produce HTNK
+14912 waittrigger 01000050 3000
+14913 waittrigger 01000276 1500
+14915 killhouse PsiCorps_House 3
+14915 killhouse PsiCorps1_House 3
+14915 killhouse PsiCorps2_House 3
+14915 killhouse Chinese_House 3
+14915 killhouse ScorpionCell_House 3
+14915 killhouse Headquaters_House 3
+14915 killhouse Control_RU_House 3
+14915 place HTNK
+14915 produce HTNK
+14915 strikeobj NAPSYB 54 174 1 all
+14945 waitgone NAPSYB 54 174 1 2500
+14946 killhouse PsiCorps_House 3
+14946 killhouse PsiCorps1_House 3
+14946 killhouse PsiCorps2_House 3
+14946 killhouse Chinese_House 3
+14946 killhouse ScorpionCell_House 3
+14946 killhouse Headquaters_House 3
+14946 killhouse Control_RU_House 3
+14946 place HTNK
+14946 produce HTNK
+14946 strikeobj NAPSYB 54 174 1 all
+14976 waitgone NAPSYB 54 174 1 2500
+14977 killhouse PsiCorps_House 3
+14977 killhouse PsiCorps1_House 3
+14977 killhouse PsiCorps2_House 3
+14977 killhouse Chinese_House 3
+14977 killhouse ScorpionCell_House 3
+14977 killhouse Headquaters_House 3
+14977 killhouse Control_RU_House 3
+14977 place HTNK
+14977 produce HTNK
+14977 strikeobj NAPSYB 54 174 1 all
+15007 waitgone NAPSYB 54 174 1 2500
+15008 killhouse PsiCorps_House 3
+15008 killhouse PsiCorps1_House 3
+15008 killhouse PsiCorps2_House 3
+15008 killhouse Chinese_House 3
+15008 killhouse ScorpionCell_House 3
+15008 killhouse Headquaters_House 3
+15008 killhouse Control_RU_House 3
+15008 place HTNK
+15008 produce HTNK
+15008 strikeobj NAPSYB 54 174 1 all
+15038 waitgone NAPSYB 54 174 1 2500
+15039 killhouse PsiCorps_House 3
+15039 killhouse PsiCorps1_House 3
+15039 killhouse PsiCorps2_House 3
+15039 killhouse Chinese_House 3
+15039 killhouse ScorpionCell_House 3
+15039 killhouse Headquaters_House 3
+15039 killhouse Control_RU_House 3
+15039 place HTNK
+15039 produce HTNK
+15039 strikeobj NAPSYB 54 174 1 all
+15069 waitgone NAPSYB 54 174 1 2500
+15070 killhouse PsiCorps_House 3
+15070 killhouse PsiCorps1_House 3
+15070 killhouse PsiCorps2_House 3
+15070 killhouse Chinese_House 3
+15070 killhouse ScorpionCell_House 3
+15070 killhouse Headquaters_House 3
+15070 killhouse Control_RU_House 3
+15070 place HTNK
+15070 produce HTNK
+15070 strikeobj YAGGUN 57 177 1 all
+15100 waitgone YAGGUN 57 177 1 2500
+15101 killhouse PsiCorps_House 3
+15101 killhouse PsiCorps1_House 3
+15101 killhouse PsiCorps2_House 3
+15101 killhouse Chinese_House 3
+15101 killhouse ScorpionCell_House 3
+15101 killhouse Headquaters_House 3
+15101 killhouse Control_RU_House 3
+15101 place HTNK
+15101 produce HTNK
+15101 strikeobj YAGGUN 57 177 1 all
+15131 waitgone YAGGUN 57 177 1 2500
+15132 killhouse PsiCorps_House 3
+15132 killhouse PsiCorps1_House 3
+15132 killhouse PsiCorps2_House 3
+15132 killhouse Chinese_House 3
+15132 killhouse ScorpionCell_House 3
+15132 killhouse Headquaters_House 3
+15132 killhouse Control_RU_House 3
+15132 place HTNK
+15132 produce HTNK
+15132 strikeobj YAGGUN 57 177 1 all
+15162 waitgone YAGGUN 57 177 1 2500
+15163 killhouse PsiCorps_House 3
+15163 killhouse PsiCorps1_House 3
+15163 killhouse PsiCorps2_House 3
+15163 killhouse Chinese_House 3
+15163 killhouse ScorpionCell_House 3
+15163 killhouse Headquaters_House 3
+15163 killhouse Control_RU_House 3
+15163 place HTNK
+15163 produce HTNK
+15163 strikeobj YAGGUN 57 177 1 all
+15193 waitgone YAGGUN 57 177 1 2500
+15194 killhouse PsiCorps_House 3
+15194 killhouse PsiCorps1_House 3
+15194 killhouse PsiCorps2_House 3
+15194 killhouse Chinese_House 3
+15194 killhouse ScorpionCell_House 3
+15194 killhouse Headquaters_House 3
+15194 killhouse Control_RU_House 3
+15194 place HTNK
+15194 produce HTNK
+15194 strikeobj YAGGUN 57 177 1 all
+15224 waitgone YAGGUN 57 177 1 2500
+15225 killhouse PsiCorps_House 3
+15225 killhouse PsiCorps1_House 3
+15225 killhouse PsiCorps2_House 3
+15225 killhouse Chinese_House 3
+15225 killhouse ScorpionCell_House 3
+15225 killhouse Headquaters_House 3
+15225 killhouse Control_RU_House 3
+15225 place HTNK
+15225 produce HTNK
+15225 strikeobj YAGGUN 57 172 1 all
+15255 waitgone YAGGUN 57 172 1 2500
+15256 killhouse PsiCorps_House 3
+15256 killhouse PsiCorps1_House 3
+15256 killhouse PsiCorps2_House 3
+15256 killhouse Chinese_House 3
+15256 killhouse ScorpionCell_House 3
+15256 killhouse Headquaters_House 3
+15256 killhouse Control_RU_House 3
+15256 place HTNK
+15256 produce HTNK
+15256 strikeobj YAGGUN 57 172 1 all
+15286 waitgone YAGGUN 57 172 1 2500
+15287 killhouse PsiCorps_House 3
+15287 killhouse PsiCorps1_House 3
+15287 killhouse PsiCorps2_House 3
+15287 killhouse Chinese_House 3
+15287 killhouse ScorpionCell_House 3
+15287 killhouse Headquaters_House 3
+15287 killhouse Control_RU_House 3
+15287 place HTNK
+15287 produce HTNK
+15287 strikeobj YAGGUN 57 172 1 all
+15317 waitgone YAGGUN 57 172 1 2500
+15318 killhouse PsiCorps_House 3
+15318 killhouse PsiCorps1_House 3
+15318 killhouse PsiCorps2_House 3
+15318 killhouse Chinese_House 3
+15318 killhouse ScorpionCell_House 3
+15318 killhouse Headquaters_House 3
+15318 killhouse Control_RU_House 3
+15318 place HTNK
+15318 produce HTNK
+15318 strikeobj YAGGUN 57 172 1 all
+15348 waitgone YAGGUN 57 172 1 2500
+15349 killhouse PsiCorps_House 3
+15349 killhouse PsiCorps1_House 3
+15349 killhouse PsiCorps2_House 3
+15349 killhouse Chinese_House 3
+15349 killhouse ScorpionCell_House 3
+15349 killhouse Headquaters_House 3
+15349 killhouse Control_RU_House 3
+15349 place HTNK
+15349 produce HTNK
+15349 strikeobj YAGGUN 57 172 1 all
+15379 waitgone YAGGUN 57 172 1 2500
+15380 killhouse PsiCorps_House 3
+15380 killhouse PsiCorps1_House 3
+15380 killhouse PsiCorps2_House 3
+15380 killhouse Chinese_House 3
+15380 killhouse ScorpionCell_House 3
+15380 killhouse Headquaters_House 3
+15380 killhouse Control_RU_House 3
+15380 place HTNK
+15380 produce HTNK
+15380 strikeobj YAHADE 60 179 1 all
+15410 waitgone YAHADE 60 179 1 2500
+15411 killhouse PsiCorps_House 3
+15411 killhouse PsiCorps1_House 3
+15411 killhouse PsiCorps2_House 3
+15411 killhouse Chinese_House 3
+15411 killhouse ScorpionCell_House 3
+15411 killhouse Headquaters_House 3
+15411 killhouse Control_RU_House 3
+15411 place HTNK
+15411 produce HTNK
+15411 strikeobj YAHADE 60 179 1 all
+15441 waitgone YAHADE 60 179 1 2500
+15442 killhouse PsiCorps_House 3
+15442 killhouse PsiCorps1_House 3
+15442 killhouse PsiCorps2_House 3
+15442 killhouse Chinese_House 3
+15442 killhouse ScorpionCell_House 3
+15442 killhouse Headquaters_House 3
+15442 killhouse Control_RU_House 3
+15442 place HTNK
+15442 produce HTNK
+15442 strikeobj YAHADE 60 179 1 all
+15472 waitgone YAHADE 60 179 1 2500
+15473 killhouse PsiCorps_House 3
+15473 killhouse PsiCorps1_House 3
+15473 killhouse PsiCorps2_House 3
+15473 killhouse Chinese_House 3
+15473 killhouse ScorpionCell_House 3
+15473 killhouse Headquaters_House 3
+15473 killhouse Control_RU_House 3
+15473 place HTNK
+15473 produce HTNK
+15473 strikeobj YAHADE 60 179 1 all
+15503 waitgone YAHADE 60 179 1 2500
+15504 killhouse PsiCorps_House 3
+15504 killhouse PsiCorps1_House 3
+15504 killhouse PsiCorps2_House 3
+15504 killhouse Chinese_House 3
+15504 killhouse ScorpionCell_House 3
+15504 killhouse Headquaters_House 3
+15504 killhouse Control_RU_House 3
+15504 place HTNK
+15504 produce HTNK
+15504 strikeobj YAHADE 60 179 1 all
+15534 waitgone YAHADE 60 179 1 2500
+15535 killhouse PsiCorps_House 3
+15535 killhouse PsiCorps1_House 3
+15535 killhouse PsiCorps2_House 3
+15535 killhouse Chinese_House 3
+15535 killhouse ScorpionCell_House 3
+15535 killhouse Headquaters_House 3
+15535 killhouse Control_RU_House 3
+15535 place HTNK
+15535 produce HTNK
+15535 strikeobj YAGGUN 52 177 1 all
+15565 waitgone YAGGUN 52 177 1 2500
+15566 killhouse PsiCorps_House 3
+15566 killhouse PsiCorps1_House 3
+15566 killhouse PsiCorps2_House 3
+15566 killhouse Chinese_House 3
+15566 killhouse ScorpionCell_House 3
+15566 killhouse Headquaters_House 3
+15566 killhouse Control_RU_House 3
+15566 place HTNK
+15566 produce HTNK
+15566 strikeobj YAGGUN 52 177 1 all
+15596 waitgone YAGGUN 52 177 1 2500
+15597 killhouse PsiCorps_House 3
+15597 killhouse PsiCorps1_House 3
+15597 killhouse PsiCorps2_House 3
+15597 killhouse Chinese_House 3
+15597 killhouse ScorpionCell_House 3
+15597 killhouse Headquaters_House 3
+15597 killhouse Control_RU_House 3
+15597 place HTNK
+15597 produce HTNK
+15597 strikeobj YAGGUN 52 177 1 all
+15627 waitgone YAGGUN 52 177 1 2500
+15628 killhouse PsiCorps_House 3
+15628 killhouse PsiCorps1_House 3
+15628 killhouse PsiCorps2_House 3
+15628 killhouse Chinese_House 3
+15628 killhouse ScorpionCell_House 3
+15628 killhouse Headquaters_House 3
+15628 killhouse Control_RU_House 3
+15628 place HTNK
+15628 produce HTNK
+15628 strikeobj YAGGUN 52 177 1 all
+15658 waitgone YAGGUN 52 177 1 2500
+15659 killhouse PsiCorps_House 3
+15659 killhouse PsiCorps1_House 3
+15659 killhouse PsiCorps2_House 3
+15659 killhouse Chinese_House 3
+15659 killhouse ScorpionCell_House 3
+15659 killhouse Headquaters_House 3
+15659 killhouse Control_RU_House 3
+15659 place HTNK
+15659 produce HTNK
+15659 strikeobj YAGGUN 52 177 1 all
+15689 waitgone YAGGUN 52 177 1 2500
+15690 killhouse PsiCorps_House 3
+15690 killhouse PsiCorps1_House 3
+15690 killhouse PsiCorps2_House 3
+15690 killhouse Chinese_House 3
+15690 killhouse ScorpionCell_House 3
+15690 killhouse Headquaters_House 3
+15690 killhouse Control_RU_House 3
+15690 place HTNK
+15690 produce HTNK
+15690 strikeobj YAGGUN 52 172 1 all
+15720 waitgone YAGGUN 52 172 1 2500
+15721 killhouse PsiCorps_House 3
+15721 killhouse PsiCorps1_House 3
+15721 killhouse PsiCorps2_House 3
+15721 killhouse Chinese_House 3
+15721 killhouse ScorpionCell_House 3
+15721 killhouse Headquaters_House 3
+15721 killhouse Control_RU_House 3
+15721 place HTNK
+15721 produce HTNK
+15721 strikeobj YAGGUN 52 172 1 all
+15751 waitgone YAGGUN 52 172 1 2500
+15752 killhouse PsiCorps_House 3
+15752 killhouse PsiCorps1_House 3
+15752 killhouse PsiCorps2_House 3
+15752 killhouse Chinese_House 3
+15752 killhouse ScorpionCell_House 3
+15752 killhouse Headquaters_House 3
+15752 killhouse Control_RU_House 3
+15752 place HTNK
+15752 produce HTNK
+15752 strikeobj YAGGUN 52 172 1 all
+15782 waitgone YAGGUN 52 172 1 2500
+15783 killhouse PsiCorps_House 3
+15783 killhouse PsiCorps1_House 3
+15783 killhouse PsiCorps2_House 3
+15783 killhouse Chinese_House 3
+15783 killhouse ScorpionCell_House 3
+15783 killhouse Headquaters_House 3
+15783 killhouse Control_RU_House 3
+15783 place HTNK
+15783 produce HTNK
+15783 strikeobj YAGGUN 52 172 1 all
+15813 waitgone YAGGUN 52 172 1 2500
+15814 killhouse PsiCorps_House 3
+15814 killhouse PsiCorps1_House 3
+15814 killhouse PsiCorps2_House 3
+15814 killhouse Chinese_House 3
+15814 killhouse ScorpionCell_House 3
+15814 killhouse Headquaters_House 3
+15814 killhouse Control_RU_House 3
+15814 place HTNK
+15814 produce HTNK
+15814 strikeobj YAGGUN 52 172 1 all
+15844 waitgone YAGGUN 52 172 1 2500
+15846 waittrigger 01000278 4000
+15847 killhouse PsiCorps_House 3
+15847 killhouse PsiCorps1_House 3
+15847 killhouse PsiCorps2_House 3
+15847 killhouse Chinese_House 3
+15847 killhouse ScorpionCell_House 3
+15847 killhouse Headquaters_House 3
+15847 killhouse Control_RU_House 3
+15847 place HTNK
+15847 produce HTNK
+15947 killhouse PsiCorps_House 3
+15947 killhouse PsiCorps1_House 3
+15947 killhouse PsiCorps2_House 3
+15947 killhouse Chinese_House 3
+15947 killhouse ScorpionCell_House 3
+15947 killhouse Headquaters_House 3
+15947 killhouse Control_RU_House 3
+15947 place HTNK
+15947 produce HTNK
+16047 killhouse PsiCorps_House 3
+16047 killhouse PsiCorps1_House 3
+16047 killhouse PsiCorps2_House 3
+16047 killhouse Chinese_House 3
+16047 killhouse ScorpionCell_House 3
+16047 killhouse Headquaters_House 3
+16047 killhouse Control_RU_House 3
+16047 place HTNK
+16047 produce HTNK
+16147 killhouse PsiCorps_House 3
+16147 killhouse PsiCorps1_House 3
+16147 killhouse PsiCorps2_House 3
+16147 killhouse Chinese_House 3
+16147 killhouse ScorpionCell_House 3
+16147 killhouse Headquaters_House 3
+16147 killhouse Control_RU_House 3
+16147 place HTNK
+16147 produce HTNK
+16247 killhouse PsiCorps_House 3
+16247 killhouse PsiCorps1_House 3
+16247 killhouse PsiCorps2_House 3
+16247 killhouse Chinese_House 3
+16247 killhouse ScorpionCell_House 3
+16247 killhouse Headquaters_House 3
+16247 killhouse Control_RU_House 3
+16247 place HTNK
+16247 produce HTNK
+16347 killhouse PsiCorps_House 3
+16347 killhouse PsiCorps1_House 3
+16347 killhouse PsiCorps2_House 3
+16347 killhouse Chinese_House 3
+16347 killhouse ScorpionCell_House 3
+16347 killhouse Headquaters_House 3
+16347 killhouse Control_RU_House 3
+16347 place HTNK
+16347 produce HTNK
+16447 killhouse PsiCorps_House 3
+16447 killhouse PsiCorps1_House 3
+16447 killhouse PsiCorps2_House 3
+16447 killhouse Chinese_House 3
+16447 killhouse ScorpionCell_House 3
+16447 killhouse Headquaters_House 3
+16447 killhouse Control_RU_House 3
+16447 place HTNK
+16447 produce HTNK
+16547 killhouse PsiCorps_House 3
+16547 killhouse PsiCorps1_House 3
+16547 killhouse PsiCorps2_House 3
+16547 killhouse Chinese_House 3
+16547 killhouse ScorpionCell_House 3
+16547 killhouse Headquaters_House 3
+16547 killhouse Control_RU_House 3
+16547 place HTNK
+16547 produce HTNK
+16647 killhouse PsiCorps_House 3
+16647 killhouse PsiCorps1_House 3
+16647 killhouse PsiCorps2_House 3
+16647 killhouse Chinese_House 3
+16647 killhouse ScorpionCell_House 3
+16647 killhouse Headquaters_House 3
+16647 killhouse Control_RU_House 3
+16647 place HTNK
+16647 produce HTNK
+16747 killhouse PsiCorps_House 3
+16747 killhouse PsiCorps1_House 3
+16747 killhouse PsiCorps2_House 3
+16747 killhouse Chinese_House 3
+16747 killhouse ScorpionCell_House 3
+16747 killhouse Headquaters_House 3
+16747 killhouse Control_RU_House 3
+16747 place HTNK
+16747 produce HTNK
+16847 killhouse PsiCorps_House 3
+16847 killhouse PsiCorps1_House 3
+16847 killhouse PsiCorps2_House 3
+16847 killhouse Chinese_House 3
+16847 killhouse ScorpionCell_House 3
+16847 killhouse Headquaters_House 3
+16847 killhouse Control_RU_House 3
+16847 place HTNK
+16847 produce HTNK
+16947 killhouse PsiCorps_House 3
+16947 killhouse PsiCorps1_House 3
+16947 killhouse PsiCorps2_House 3
+16947 killhouse Chinese_House 3
+16947 killhouse ScorpionCell_House 3
+16947 killhouse Headquaters_House 3
+16947 killhouse Control_RU_House 3
+16947 place HTNK
+16947 produce HTNK
+17047 killhouse PsiCorps_House 3
+17047 killhouse PsiCorps1_House 3
+17047 killhouse PsiCorps2_House 3
+17047 killhouse Chinese_House 3
+17047 killhouse ScorpionCell_House 3
+17047 killhouse Headquaters_House 3
+17047 killhouse Control_RU_House 3
+17047 place HTNK
+17047 produce HTNK
+17147 killhouse PsiCorps_House 3
+17147 killhouse PsiCorps1_House 3
+17147 killhouse PsiCorps2_House 3
+17147 killhouse Chinese_House 3
+17147 killhouse ScorpionCell_House 3
+17147 killhouse Headquaters_House 3
+17147 killhouse Control_RU_House 3
+17147 place HTNK
+17147 produce HTNK
+17247 killhouse PsiCorps_House 3
+17247 killhouse PsiCorps1_House 3
+17247 killhouse PsiCorps2_House 3
+17247 killhouse Chinese_House 3
+17247 killhouse ScorpionCell_House 3
+17247 killhouse Headquaters_House 3
+17247 killhouse Control_RU_House 3
+17247 place HTNK
+17247 produce HTNK
+17348 capture ENGINEER 34 157
+17348 killhouse PsiCorps_House 3
+17348 killhouse PsiCorps1_House 3
+17348 killhouse PsiCorps2_House 3
+17348 killhouse Chinese_House 3
+17348 killhouse ScorpionCell_House 3
+17348 killhouse Headquaters_House 3
+17348 killhouse Control_RU_House 3
+17348 place HTNK
+17348 produce HTNK
+17648 capture ENGINEER 34 157
+17648 killhouse PsiCorps_House 3
+17648 killhouse PsiCorps1_House 3
+17648 killhouse PsiCorps2_House 3
+17648 killhouse Chinese_House 3
+17648 killhouse ScorpionCell_House 3
+17648 killhouse Headquaters_House 3
+17648 killhouse Control_RU_House 3
+17648 place HTNK
+17648 produce HTNK
+17948 capture ENGINEER 34 157
+17948 killhouse PsiCorps_House 3
+17948 killhouse PsiCorps1_House 3
+17948 killhouse PsiCorps2_House 3
+17948 killhouse Chinese_House 3
+17948 killhouse ScorpionCell_House 3
+17948 killhouse Headquaters_House 3
+17948 killhouse Control_RU_House 3
+17948 place HTNK
+17948 produce HTNK
+18248 capture ENGINEER 34 157
+18248 killhouse PsiCorps_House 3
+18248 killhouse PsiCorps1_House 3
+18248 killhouse PsiCorps2_House 3
+18248 killhouse Chinese_House 3
+18248 killhouse ScorpionCell_House 3
+18248 killhouse Headquaters_House 3
+18248 killhouse Control_RU_House 3
+18248 place HTNK
+18248 produce HTNK
+18548 capture ENGINEER 34 157
+18548 killhouse PsiCorps_House 3
+18548 killhouse PsiCorps1_House 3
+18548 killhouse PsiCorps2_House 3
+18548 killhouse Chinese_House 3
+18548 killhouse ScorpionCell_House 3
+18548 killhouse Headquaters_House 3
+18548 killhouse Control_RU_House 3
+18548 place HTNK
+18548 produce HTNK
+18848 capture ENGINEER 34 157
+18848 killhouse PsiCorps_House 3
+18848 killhouse PsiCorps1_House 3
+18848 killhouse PsiCorps2_House 3
+18848 killhouse Chinese_House 3
+18848 killhouse ScorpionCell_House 3
+18848 killhouse Headquaters_House 3
+18848 killhouse Control_RU_House 3
+18848 place HTNK
+18848 produce HTNK
+19148 capture ENGINEER 34 157
+19148 killhouse PsiCorps_House 3
+19148 killhouse PsiCorps1_House 3
+19148 killhouse PsiCorps2_House 3
+19148 killhouse Chinese_House 3
+19148 killhouse ScorpionCell_House 3
+19148 killhouse Headquaters_House 3
+19148 killhouse Control_RU_House 3
+19148 place HTNK
+19148 produce HTNK
+19448 capture ENGINEER 34 157
+19448 killhouse PsiCorps_House 3
+19448 killhouse PsiCorps1_House 3
+19448 killhouse PsiCorps2_House 3
+19448 killhouse Chinese_House 3
+19448 killhouse ScorpionCell_House 3
+19448 killhouse Headquaters_House 3
+19448 killhouse Control_RU_House 3
+19448 place HTNK
+19448 produce HTNK
+19748 capture ENGINEER 34 157
+19748 killhouse PsiCorps_House 3
+19748 killhouse PsiCorps1_House 3
+19748 killhouse PsiCorps2_House 3
+19748 killhouse Chinese_House 3
+19748 killhouse ScorpionCell_House 3
+19748 killhouse Headquaters_House 3
+19748 killhouse Control_RU_House 3
+19748 place HTNK
+19748 produce HTNK
+20048 capture ENGINEER 34 157
+20048 killhouse PsiCorps_House 3
+20048 killhouse PsiCorps1_House 3
+20048 killhouse PsiCorps2_House 3
+20048 killhouse Chinese_House 3
+20048 killhouse ScorpionCell_House 3
+20048 killhouse Headquaters_House 3
+20048 killhouse Control_RU_House 3
+20048 place HTNK
+20048 produce HTNK
+20348 waittrigger 01000292 3000
+20350 waittrigger 01000582 14000
+20351 killhouse PsiCorps_House 3
+20351 killhouse PsiCorps1_House 3
+20351 killhouse PsiCorps2_House 3
+20351 killhouse Chinese_House 3
+20351 killhouse ScorpionCell_House 3
+20351 killhouse Headquaters_House 3
+20351 killhouse Control_RU_House 3
+20351 place HTNK
+20351 produce HTNK
+20451 killhouse PsiCorps_House 3
+20451 killhouse PsiCorps1_House 3
+20451 killhouse PsiCorps2_House 3
+20451 killhouse Chinese_House 3
+20451 killhouse ScorpionCell_House 3
+20451 killhouse Headquaters_House 3
+20451 killhouse Control_RU_House 3
+20451 place HTNK
+20451 produce HTNK
+20551 killhouse PsiCorps_House 3
+20551 killhouse PsiCorps1_House 3
+20551 killhouse PsiCorps2_House 3
+20551 killhouse Chinese_House 3
+20551 killhouse ScorpionCell_House 3
+20551 killhouse Headquaters_House 3
+20551 killhouse Control_RU_House 3
+20551 place HTNK
+20551 produce HTNK
+20651 killhouse PsiCorps_House 3
+20651 killhouse PsiCorps1_House 3
+20651 killhouse PsiCorps2_House 3
+20651 killhouse Chinese_House 3
+20651 killhouse ScorpionCell_House 3
+20651 killhouse Headquaters_House 3
+20651 killhouse Control_RU_House 3
+20651 place HTNK
+20651 produce HTNK
+20751 killhouse PsiCorps_House 3
+20751 killhouse PsiCorps1_House 3
+20751 killhouse PsiCorps2_House 3
+20751 killhouse Chinese_House 3
+20751 killhouse ScorpionCell_House 3
+20751 killhouse Headquaters_House 3
+20751 killhouse Control_RU_House 3
+20751 place HTNK
+20751 produce HTNK
+20851 killhouse PsiCorps_House 3
+20851 killhouse PsiCorps1_House 3
+20851 killhouse PsiCorps2_House 3
+20851 killhouse Chinese_House 3
+20851 killhouse ScorpionCell_House 3
+20851 killhouse Headquaters_House 3
+20851 killhouse Control_RU_House 3
+20851 place HTNK
+20851 produce HTNK
+20952 move SMCV 40 150
+20952 killhouse PsiCorps_House 3
+20952 killhouse PsiCorps1_House 3
+20952 killhouse PsiCorps2_House 3
+20952 killhouse Chinese_House 3
+20952 killhouse ScorpionCell_House 3
+20952 killhouse Headquaters_House 3
+20952 killhouse Control_RU_House 3
+20952 place HTNK
+20952 produce HTNK
+21352 select SMCV
+21352 command DeployObject
+21353 killhouse PsiCorps_House 3
+21353 killhouse PsiCorps1_House 3
+21353 killhouse PsiCorps2_House 3
+21353 killhouse Chinese_House 3
+21353 killhouse ScorpionCell_House 3
+21353 killhouse Headquaters_House 3
+21353 killhouse Control_RU_House 3
+21353 place HTNK
+21353 produce HTNK
+21503 move SMCV 44 154
+21503 killhouse PsiCorps_House 3
+21503 killhouse PsiCorps1_House 3
+21503 killhouse PsiCorps2_House 3
+21503 killhouse Chinese_House 3
+21503 killhouse ScorpionCell_House 3
+21503 killhouse Headquaters_House 3
+21503 killhouse Control_RU_House 3
+21503 place HTNK
+21503 produce HTNK
+21903 select SMCV
+21903 command DeployObject
+21904 killhouse PsiCorps_House 3
+21904 killhouse PsiCorps1_House 3
+21904 killhouse PsiCorps2_House 3
+21904 killhouse Chinese_House 3
+21904 killhouse ScorpionCell_House 3
+21904 killhouse Headquaters_House 3
+21904 killhouse Control_RU_House 3
+21904 place HTNK
+21904 produce HTNK
+22054 move SMCV 38 146
+22054 killhouse PsiCorps_House 3
+22054 killhouse PsiCorps1_House 3
+22054 killhouse PsiCorps2_House 3
+22054 killhouse Chinese_House 3
+22054 killhouse ScorpionCell_House 3
+22054 killhouse Headquaters_House 3
+22054 killhouse Control_RU_House 3
+22054 place HTNK
+22054 produce HTNK
+22454 select SMCV
+22454 command DeployObject
+22455 killhouse PsiCorps_House 3
+22455 killhouse PsiCorps1_House 3
+22455 killhouse PsiCorps2_House 3
+22455 killhouse Chinese_House 3
+22455 killhouse ScorpionCell_House 3
+22455 killhouse Headquaters_House 3
+22455 killhouse Control_RU_House 3
+22455 place HTNK
+22455 produce HTNK
+22605 move SMCV 48 160
+22605 killhouse PsiCorps_House 3
+22605 killhouse PsiCorps1_House 3
+22605 killhouse PsiCorps2_House 3
+22605 killhouse Chinese_House 3
+22605 killhouse ScorpionCell_House 3
+22605 killhouse Headquaters_House 3
+22605 killhouse Control_RU_House 3
+22605 place HTNK
+22605 produce HTNK
+23005 select SMCV
+23005 command DeployObject
+23006 killhouse PsiCorps_House 3
+23006 killhouse PsiCorps1_House 3
+23006 killhouse PsiCorps2_House 3
+23006 killhouse Chinese_House 3
+23006 killhouse ScorpionCell_House 3
+23006 killhouse Headquaters_House 3
+23006 killhouse Control_RU_House 3
+23006 place HTNK
+23006 produce HTNK
+23156 move SMCV 42 166
+23156 killhouse PsiCorps_House 3
+23156 killhouse PsiCorps1_House 3
+23156 killhouse PsiCorps2_House 3
+23156 killhouse Chinese_House 3
+23156 killhouse ScorpionCell_House 3
+23156 killhouse Headquaters_House 3
+23156 killhouse Control_RU_House 3
+23156 place HTNK
+23156 produce HTNK
+23556 select SMCV
+23556 command DeployObject
+23557 killhouse PsiCorps_House 3
+23557 killhouse PsiCorps1_House 3
+23557 killhouse PsiCorps2_House 3
+23557 killhouse Chinese_House 3
+23557 killhouse ScorpionCell_House 3
+23557 killhouse Headquaters_House 3
+23557 killhouse Control_RU_House 3
+23557 place HTNK
+23557 produce HTNK
+23707 produce NAPOWR
+23708 place NAPOWR
+23708 killhouse PsiCorps_House 3
+23708 killhouse PsiCorps1_House 3
+23708 killhouse PsiCorps2_House 3
+23708 killhouse Chinese_House 3
+23708 killhouse ScorpionCell_House 3
+23708 killhouse Headquaters_House 3
+23708 killhouse Control_RU_House 3
+23708 place HTNK
+23708 produce HTNK
+23768 place NAPOWR
+23768 killhouse PsiCorps_House 3
+23768 killhouse PsiCorps1_House 3
+23768 killhouse PsiCorps2_House 3
+23768 killhouse Chinese_House 3
+23768 killhouse ScorpionCell_House 3
+23768 killhouse Headquaters_House 3
+23768 killhouse Control_RU_House 3
+23768 place HTNK
+23768 produce HTNK
+23828 place NAPOWR
+23828 killhouse PsiCorps_House 3
+23828 killhouse PsiCorps1_House 3
+23828 killhouse PsiCorps2_House 3
+23828 killhouse Chinese_House 3
+23828 killhouse ScorpionCell_House 3
+23828 killhouse Headquaters_House 3
+23828 killhouse Control_RU_House 3
+23828 place HTNK
+23828 produce HTNK
+23888 place NAPOWR
+23888 killhouse PsiCorps_House 3
+23888 killhouse PsiCorps1_House 3
+23888 killhouse PsiCorps2_House 3
+23888 killhouse Chinese_House 3
+23888 killhouse ScorpionCell_House 3
+23888 killhouse Headquaters_House 3
+23888 killhouse Control_RU_House 3
+23888 place HTNK
+23888 produce HTNK
+23948 place NAPOWR
+23948 killhouse PsiCorps_House 3
+23948 killhouse PsiCorps1_House 3
+23948 killhouse PsiCorps2_House 3
+23948 killhouse Chinese_House 3
+23948 killhouse ScorpionCell_House 3
+23948 killhouse Headquaters_House 3
+23948 killhouse Control_RU_House 3
+23948 place HTNK
+23948 produce HTNK
+24008 place NAPOWR
+24008 killhouse PsiCorps_House 3
+24008 killhouse PsiCorps1_House 3
+24008 killhouse PsiCorps2_House 3
+24008 killhouse Chinese_House 3
+24008 killhouse ScorpionCell_House 3
+24008 killhouse Headquaters_House 3
+24008 killhouse Control_RU_House 3
+24008 place HTNK
+24008 produce HTNK
+24068 place NAPOWR
+24068 killhouse PsiCorps_House 3
+24068 killhouse PsiCorps1_House 3
+24068 killhouse PsiCorps2_House 3
+24068 killhouse Chinese_House 3
+24068 killhouse ScorpionCell_House 3
+24068 killhouse Headquaters_House 3
+24068 killhouse Control_RU_House 3
+24068 place HTNK
+24068 produce HTNK
+24128 place NAPOWR
+24128 killhouse PsiCorps_House 3
+24128 killhouse PsiCorps1_House 3
+24128 killhouse PsiCorps2_House 3
+24128 killhouse Chinese_House 3
+24128 killhouse ScorpionCell_House 3
+24128 killhouse Headquaters_House 3
+24128 killhouse Control_RU_House 3
+24128 place HTNK
+24128 produce HTNK
+24188 place NAPOWR
+24188 killhouse PsiCorps_House 3
+24188 killhouse PsiCorps1_House 3
+24188 killhouse PsiCorps2_House 3
+24188 killhouse Chinese_House 3
+24188 killhouse ScorpionCell_House 3
+24188 killhouse Headquaters_House 3
+24188 killhouse Control_RU_House 3
+24188 place HTNK
+24188 produce HTNK
+24248 place NAPOWR
+24248 killhouse PsiCorps_House 3
+24248 killhouse PsiCorps1_House 3
+24248 killhouse PsiCorps2_House 3
+24248 killhouse Chinese_House 3
+24248 killhouse ScorpionCell_House 3
+24248 killhouse Headquaters_House 3
+24248 killhouse Control_RU_House 3
+24248 place HTNK
+24248 produce HTNK
+24308 place NAPOWR
+24308 killhouse PsiCorps_House 3
+24308 killhouse PsiCorps1_House 3
+24308 killhouse PsiCorps2_House 3
+24308 killhouse Chinese_House 3
+24308 killhouse ScorpionCell_House 3
+24308 killhouse Headquaters_House 3
+24308 killhouse Control_RU_House 3
+24308 place HTNK
+24308 produce HTNK
+24368 place NAPOWR
+24368 killhouse PsiCorps_House 3
+24368 killhouse PsiCorps1_House 3
+24368 killhouse PsiCorps2_House 3
+24368 killhouse Chinese_House 3
+24368 killhouse ScorpionCell_House 3
+24368 killhouse Headquaters_House 3
+24368 killhouse Control_RU_House 3
+24368 place HTNK
+24368 produce HTNK
+24428 place NAPOWR
+24428 killhouse PsiCorps_House 3
+24428 killhouse PsiCorps1_House 3
+24428 killhouse PsiCorps2_House 3
+24428 killhouse Chinese_House 3
+24428 killhouse ScorpionCell_House 3
+24428 killhouse Headquaters_House 3
+24428 killhouse Control_RU_House 3
+24428 place HTNK
+24428 produce HTNK
+24488 place NAPOWR
+24488 killhouse PsiCorps_House 3
+24488 killhouse PsiCorps1_House 3
+24488 killhouse PsiCorps2_House 3
+24488 killhouse Chinese_House 3
+24488 killhouse ScorpionCell_House 3
+24488 killhouse Headquaters_House 3
+24488 killhouse Control_RU_House 3
+24488 place HTNK
+24488 produce HTNK
+24548 place NAPOWR
+24548 killhouse PsiCorps_House 3
+24548 killhouse PsiCorps1_House 3
+24548 killhouse PsiCorps2_House 3
+24548 killhouse Chinese_House 3
+24548 killhouse ScorpionCell_House 3
+24548 killhouse Headquaters_House 3
+24548 killhouse Control_RU_House 3
+24548 place HTNK
+24548 produce HTNK
+24608 place NAPOWR
+24608 killhouse PsiCorps_House 3
+24608 killhouse PsiCorps1_House 3
+24608 killhouse PsiCorps2_House 3
+24608 killhouse Chinese_House 3
+24608 killhouse ScorpionCell_House 3
+24608 killhouse Headquaters_House 3
+24608 killhouse Control_RU_House 3
+24608 place HTNK
+24608 produce HTNK
+24668 place NAPOWR
+24668 killhouse PsiCorps_House 3
+24668 killhouse PsiCorps1_House 3
+24668 killhouse PsiCorps2_House 3
+24668 killhouse Chinese_House 3
+24668 killhouse ScorpionCell_House 3
+24668 killhouse Headquaters_House 3
+24668 killhouse Control_RU_House 3
+24668 place HTNK
+24668 produce HTNK
+24728 place NAPOWR
+24728 killhouse PsiCorps_House 3
+24728 killhouse PsiCorps1_House 3
+24728 killhouse PsiCorps2_House 3
+24728 killhouse Chinese_House 3
+24728 killhouse ScorpionCell_House 3
+24728 killhouse Headquaters_House 3
+24728 killhouse Control_RU_House 3
+24728 place HTNK
+24728 produce HTNK
+24788 place NAPOWR
+24788 killhouse PsiCorps_House 3
+24788 killhouse PsiCorps1_House 3
+24788 killhouse PsiCorps2_House 3
+24788 killhouse Chinese_House 3
+24788 killhouse ScorpionCell_House 3
+24788 killhouse Headquaters_House 3
+24788 killhouse Control_RU_House 3
+24788 place HTNK
+24788 produce HTNK
+24848 place NAPOWR
+24848 killhouse PsiCorps_House 3
+24848 killhouse PsiCorps1_House 3
+24848 killhouse PsiCorps2_House 3
+24848 killhouse Chinese_House 3
+24848 killhouse ScorpionCell_House 3
+24848 killhouse Headquaters_House 3
+24848 killhouse Control_RU_House 3
+24848 place HTNK
+24848 produce HTNK
+24908 place NAPOWR
+24908 killhouse PsiCorps_House 3
+24908 killhouse PsiCorps1_House 3
+24908 killhouse PsiCorps2_House 3
+24908 killhouse Chinese_House 3
+24908 killhouse ScorpionCell_House 3
+24908 killhouse Headquaters_House 3
+24908 killhouse Control_RU_House 3
+24908 place HTNK
+24908 produce HTNK
+24968 place NAPOWR
+24968 killhouse PsiCorps_House 3
+24968 killhouse PsiCorps1_House 3
+24968 killhouse PsiCorps2_House 3
+24968 killhouse Chinese_House 3
+24968 killhouse ScorpionCell_House 3
+24968 killhouse Headquaters_House 3
+24968 killhouse Control_RU_House 3
+24968 place HTNK
+24968 produce HTNK
+25008 produce NAREFN
+25009 place NAREFN
+25009 killhouse PsiCorps_House 3
+25009 killhouse PsiCorps1_House 3
+25009 killhouse PsiCorps2_House 3
+25009 killhouse Chinese_House 3
+25009 killhouse ScorpionCell_House 3
+25009 killhouse Headquaters_House 3
+25009 killhouse Control_RU_House 3
+25009 place HTNK
+25009 produce HTNK
+25069 place NAREFN
+25069 killhouse PsiCorps_House 3
+25069 killhouse PsiCorps1_House 3
+25069 killhouse PsiCorps2_House 3
+25069 killhouse Chinese_House 3
+25069 killhouse ScorpionCell_House 3
+25069 killhouse Headquaters_House 3
+25069 killhouse Control_RU_House 3
+25069 place HTNK
+25069 produce HTNK
+25129 place NAREFN
+25129 killhouse PsiCorps_House 3
+25129 killhouse PsiCorps1_House 3
+25129 killhouse PsiCorps2_House 3
+25129 killhouse Chinese_House 3
+25129 killhouse ScorpionCell_House 3
+25129 killhouse Headquaters_House 3
+25129 killhouse Control_RU_House 3
+25129 place HTNK
+25129 produce HTNK
+25189 place NAREFN
+25189 killhouse PsiCorps_House 3
+25189 killhouse PsiCorps1_House 3
+25189 killhouse PsiCorps2_House 3
+25189 killhouse Chinese_House 3
+25189 killhouse ScorpionCell_House 3
+25189 killhouse Headquaters_House 3
+25189 killhouse Control_RU_House 3
+25189 place HTNK
+25189 produce HTNK
+25249 place NAREFN
+25249 killhouse PsiCorps_House 3
+25249 killhouse PsiCorps1_House 3
+25249 killhouse PsiCorps2_House 3
+25249 killhouse Chinese_House 3
+25249 killhouse ScorpionCell_House 3
+25249 killhouse Headquaters_House 3
+25249 killhouse Control_RU_House 3
+25249 place HTNK
+25249 produce HTNK
+25309 place NAREFN
+25309 killhouse PsiCorps_House 3
+25309 killhouse PsiCorps1_House 3
+25309 killhouse PsiCorps2_House 3
+25309 killhouse Chinese_House 3
+25309 killhouse ScorpionCell_House 3
+25309 killhouse Headquaters_House 3
+25309 killhouse Control_RU_House 3
+25309 place HTNK
+25309 produce HTNK
+25369 place NAREFN
+25369 killhouse PsiCorps_House 3
+25369 killhouse PsiCorps1_House 3
+25369 killhouse PsiCorps2_House 3
+25369 killhouse Chinese_House 3
+25369 killhouse ScorpionCell_House 3
+25369 killhouse Headquaters_House 3
+25369 killhouse Control_RU_House 3
+25369 place HTNK
+25369 produce HTNK
+25429 place NAREFN
+25429 killhouse PsiCorps_House 3
+25429 killhouse PsiCorps1_House 3
+25429 killhouse PsiCorps2_House 3
+25429 killhouse Chinese_House 3
+25429 killhouse ScorpionCell_House 3
+25429 killhouse Headquaters_House 3
+25429 killhouse Control_RU_House 3
+25429 place HTNK
+25429 produce HTNK
+25489 place NAREFN
+25489 killhouse PsiCorps_House 3
+25489 killhouse PsiCorps1_House 3
+25489 killhouse PsiCorps2_House 3
+25489 killhouse Chinese_House 3
+25489 killhouse ScorpionCell_House 3
+25489 killhouse Headquaters_House 3
+25489 killhouse Control_RU_House 3
+25489 place HTNK
+25489 produce HTNK
+25549 place NAREFN
+25549 killhouse PsiCorps_House 3
+25549 killhouse PsiCorps1_House 3
+25549 killhouse PsiCorps2_House 3
+25549 killhouse Chinese_House 3
+25549 killhouse ScorpionCell_House 3
+25549 killhouse Headquaters_House 3
+25549 killhouse Control_RU_House 3
+25549 place HTNK
+25549 produce HTNK
+25609 place NAREFN
+25609 killhouse PsiCorps_House 3
+25609 killhouse PsiCorps1_House 3
+25609 killhouse PsiCorps2_House 3
+25609 killhouse Chinese_House 3
+25609 killhouse ScorpionCell_House 3
+25609 killhouse Headquaters_House 3
+25609 killhouse Control_RU_House 3
+25609 place HTNK
+25609 produce HTNK
+25669 place NAREFN
+25669 killhouse PsiCorps_House 3
+25669 killhouse PsiCorps1_House 3
+25669 killhouse PsiCorps2_House 3
+25669 killhouse Chinese_House 3
+25669 killhouse ScorpionCell_House 3
+25669 killhouse Headquaters_House 3
+25669 killhouse Control_RU_House 3
+25669 place HTNK
+25669 produce HTNK
+25729 place NAREFN
+25729 killhouse PsiCorps_House 3
+25729 killhouse PsiCorps1_House 3
+25729 killhouse PsiCorps2_House 3
+25729 killhouse Chinese_House 3
+25729 killhouse ScorpionCell_House 3
+25729 killhouse Headquaters_House 3
+25729 killhouse Control_RU_House 3
+25729 place HTNK
+25729 produce HTNK
+25789 place NAREFN
+25789 killhouse PsiCorps_House 3
+25789 killhouse PsiCorps1_House 3
+25789 killhouse PsiCorps2_House 3
+25789 killhouse Chinese_House 3
+25789 killhouse ScorpionCell_House 3
+25789 killhouse Headquaters_House 3
+25789 killhouse Control_RU_House 3
+25789 place HTNK
+25789 produce HTNK
+25849 place NAREFN
+25849 killhouse PsiCorps_House 3
+25849 killhouse PsiCorps1_House 3
+25849 killhouse PsiCorps2_House 3
+25849 killhouse Chinese_House 3
+25849 killhouse ScorpionCell_House 3
+25849 killhouse Headquaters_House 3
+25849 killhouse Control_RU_House 3
+25849 place HTNK
+25849 produce HTNK
+25909 place NAREFN
+25909 killhouse PsiCorps_House 3
+25909 killhouse PsiCorps1_House 3
+25909 killhouse PsiCorps2_House 3
+25909 killhouse Chinese_House 3
+25909 killhouse ScorpionCell_House 3
+25909 killhouse Headquaters_House 3
+25909 killhouse Control_RU_House 3
+25909 place HTNK
+25909 produce HTNK
+25969 place NAREFN
+25969 killhouse PsiCorps_House 3
+25969 killhouse PsiCorps1_House 3
+25969 killhouse PsiCorps2_House 3
+25969 killhouse Chinese_House 3
+25969 killhouse ScorpionCell_House 3
+25969 killhouse Headquaters_House 3
+25969 killhouse Control_RU_House 3
+25969 place HTNK
+25969 produce HTNK
+26029 place NAREFN
+26029 killhouse PsiCorps_House 3
+26029 killhouse PsiCorps1_House 3
+26029 killhouse PsiCorps2_House 3
+26029 killhouse Chinese_House 3
+26029 killhouse ScorpionCell_House 3
+26029 killhouse Headquaters_House 3
+26029 killhouse Control_RU_House 3
+26029 place HTNK
+26029 produce HTNK
+26089 place NAREFN
+26089 killhouse PsiCorps_House 3
+26089 killhouse PsiCorps1_House 3
+26089 killhouse PsiCorps2_House 3
+26089 killhouse Chinese_House 3
+26089 killhouse ScorpionCell_House 3
+26089 killhouse Headquaters_House 3
+26089 killhouse Control_RU_House 3
+26089 place HTNK
+26089 produce HTNK
+26149 place NAREFN
+26149 killhouse PsiCorps_House 3
+26149 killhouse PsiCorps1_House 3
+26149 killhouse PsiCorps2_House 3
+26149 killhouse Chinese_House 3
+26149 killhouse ScorpionCell_House 3
+26149 killhouse Headquaters_House 3
+26149 killhouse Control_RU_House 3
+26149 place HTNK
+26149 produce HTNK
+26209 place NAREFN
+26209 killhouse PsiCorps_House 3
+26209 killhouse PsiCorps1_House 3
+26209 killhouse PsiCorps2_House 3
+26209 killhouse Chinese_House 3
+26209 killhouse ScorpionCell_House 3
+26209 killhouse Headquaters_House 3
+26209 killhouse Control_RU_House 3
+26209 place HTNK
+26209 produce HTNK
+26269 place NAREFN
+26269 killhouse PsiCorps_House 3
+26269 killhouse PsiCorps1_House 3
+26269 killhouse PsiCorps2_House 3
+26269 killhouse Chinese_House 3
+26269 killhouse ScorpionCell_House 3
+26269 killhouse Headquaters_House 3
+26269 killhouse Control_RU_House 3
+26269 place HTNK
+26269 produce HTNK
+26309 produce NAHAND
+26310 place NAHAND
+26310 killhouse PsiCorps_House 3
+26310 killhouse PsiCorps1_House 3
+26310 killhouse PsiCorps2_House 3
+26310 killhouse Chinese_House 3
+26310 killhouse ScorpionCell_House 3
+26310 killhouse Headquaters_House 3
+26310 killhouse Control_RU_House 3
+26310 place HTNK
+26310 produce HTNK
+26370 place NAHAND
+26370 killhouse PsiCorps_House 3
+26370 killhouse PsiCorps1_House 3
+26370 killhouse PsiCorps2_House 3
+26370 killhouse Chinese_House 3
+26370 killhouse ScorpionCell_House 3
+26370 killhouse Headquaters_House 3
+26370 killhouse Control_RU_House 3
+26370 place HTNK
+26370 produce HTNK
+26430 place NAHAND
+26430 killhouse PsiCorps_House 3
+26430 killhouse PsiCorps1_House 3
+26430 killhouse PsiCorps2_House 3
+26430 killhouse Chinese_House 3
+26430 killhouse ScorpionCell_House 3
+26430 killhouse Headquaters_House 3
+26430 killhouse Control_RU_House 3
+26430 place HTNK
+26430 produce HTNK
+26490 place NAHAND
+26490 killhouse PsiCorps_House 3
+26490 killhouse PsiCorps1_House 3
+26490 killhouse PsiCorps2_House 3
+26490 killhouse Chinese_House 3
+26490 killhouse ScorpionCell_House 3
+26490 killhouse Headquaters_House 3
+26490 killhouse Control_RU_House 3
+26490 place HTNK
+26490 produce HTNK
+26550 place NAHAND
+26550 killhouse PsiCorps_House 3
+26550 killhouse PsiCorps1_House 3
+26550 killhouse PsiCorps2_House 3
+26550 killhouse Chinese_House 3
+26550 killhouse ScorpionCell_House 3
+26550 killhouse Headquaters_House 3
+26550 killhouse Control_RU_House 3
+26550 place HTNK
+26550 produce HTNK
+26610 place NAHAND
+26610 killhouse PsiCorps_House 3
+26610 killhouse PsiCorps1_House 3
+26610 killhouse PsiCorps2_House 3
+26610 killhouse Chinese_House 3
+26610 killhouse ScorpionCell_House 3
+26610 killhouse Headquaters_House 3
+26610 killhouse Control_RU_House 3
+26610 place HTNK
+26610 produce HTNK
+26670 place NAHAND
+26670 killhouse PsiCorps_House 3
+26670 killhouse PsiCorps1_House 3
+26670 killhouse PsiCorps2_House 3
+26670 killhouse Chinese_House 3
+26670 killhouse ScorpionCell_House 3
+26670 killhouse Headquaters_House 3
+26670 killhouse Control_RU_House 3
+26670 place HTNK
+26670 produce HTNK
+26730 place NAHAND
+26730 killhouse PsiCorps_House 3
+26730 killhouse PsiCorps1_House 3
+26730 killhouse PsiCorps2_House 3
+26730 killhouse Chinese_House 3
+26730 killhouse ScorpionCell_House 3
+26730 killhouse Headquaters_House 3
+26730 killhouse Control_RU_House 3
+26730 place HTNK
+26730 produce HTNK
+26790 place NAHAND
+26790 killhouse PsiCorps_House 3
+26790 killhouse PsiCorps1_House 3
+26790 killhouse PsiCorps2_House 3
+26790 killhouse Chinese_House 3
+26790 killhouse ScorpionCell_House 3
+26790 killhouse Headquaters_House 3
+26790 killhouse Control_RU_House 3
+26790 place HTNK
+26790 produce HTNK
+26850 place NAHAND
+26850 killhouse PsiCorps_House 3
+26850 killhouse PsiCorps1_House 3
+26850 killhouse PsiCorps2_House 3
+26850 killhouse Chinese_House 3
+26850 killhouse ScorpionCell_House 3
+26850 killhouse Headquaters_House 3
+26850 killhouse Control_RU_House 3
+26850 place HTNK
+26850 produce HTNK
+26910 place NAHAND
+26910 killhouse PsiCorps_House 3
+26910 killhouse PsiCorps1_House 3
+26910 killhouse PsiCorps2_House 3
+26910 killhouse Chinese_House 3
+26910 killhouse ScorpionCell_House 3
+26910 killhouse Headquaters_House 3
+26910 killhouse Control_RU_House 3
+26910 place HTNK
+26910 produce HTNK
+26970 place NAHAND
+26970 killhouse PsiCorps_House 3
+26970 killhouse PsiCorps1_House 3
+26970 killhouse PsiCorps2_House 3
+26970 killhouse Chinese_House 3
+26970 killhouse ScorpionCell_House 3
+26970 killhouse Headquaters_House 3
+26970 killhouse Control_RU_House 3
+26970 place HTNK
+26970 produce HTNK
+27030 place NAHAND
+27030 killhouse PsiCorps_House 3
+27030 killhouse PsiCorps1_House 3
+27030 killhouse PsiCorps2_House 3
+27030 killhouse Chinese_House 3
+27030 killhouse ScorpionCell_House 3
+27030 killhouse Headquaters_House 3
+27030 killhouse Control_RU_House 3
+27030 place HTNK
+27030 produce HTNK
+27090 place NAHAND
+27090 killhouse PsiCorps_House 3
+27090 killhouse PsiCorps1_House 3
+27090 killhouse PsiCorps2_House 3
+27090 killhouse Chinese_House 3
+27090 killhouse ScorpionCell_House 3
+27090 killhouse Headquaters_House 3
+27090 killhouse Control_RU_House 3
+27090 place HTNK
+27090 produce HTNK
+27150 place NAHAND
+27150 killhouse PsiCorps_House 3
+27150 killhouse PsiCorps1_House 3
+27150 killhouse PsiCorps2_House 3
+27150 killhouse Chinese_House 3
+27150 killhouse ScorpionCell_House 3
+27150 killhouse Headquaters_House 3
+27150 killhouse Control_RU_House 3
+27150 place HTNK
+27150 produce HTNK
+27210 place NAHAND
+27210 killhouse PsiCorps_House 3
+27210 killhouse PsiCorps1_House 3
+27210 killhouse PsiCorps2_House 3
+27210 killhouse Chinese_House 3
+27210 killhouse ScorpionCell_House 3
+27210 killhouse Headquaters_House 3
+27210 killhouse Control_RU_House 3
+27210 place HTNK
+27210 produce HTNK
+27270 place NAHAND
+27270 killhouse PsiCorps_House 3
+27270 killhouse PsiCorps1_House 3
+27270 killhouse PsiCorps2_House 3
+27270 killhouse Chinese_House 3
+27270 killhouse ScorpionCell_House 3
+27270 killhouse Headquaters_House 3
+27270 killhouse Control_RU_House 3
+27270 place HTNK
+27270 produce HTNK
+27330 place NAHAND
+27330 killhouse PsiCorps_House 3
+27330 killhouse PsiCorps1_House 3
+27330 killhouse PsiCorps2_House 3
+27330 killhouse Chinese_House 3
+27330 killhouse ScorpionCell_House 3
+27330 killhouse Headquaters_House 3
+27330 killhouse Control_RU_House 3
+27330 place HTNK
+27330 produce HTNK
+27390 place NAHAND
+27390 killhouse PsiCorps_House 3
+27390 killhouse PsiCorps1_House 3
+27390 killhouse PsiCorps2_House 3
+27390 killhouse Chinese_House 3
+27390 killhouse ScorpionCell_House 3
+27390 killhouse Headquaters_House 3
+27390 killhouse Control_RU_House 3
+27390 place HTNK
+27390 produce HTNK
+27450 place NAHAND
+27450 killhouse PsiCorps_House 3
+27450 killhouse PsiCorps1_House 3
+27450 killhouse PsiCorps2_House 3
+27450 killhouse Chinese_House 3
+27450 killhouse ScorpionCell_House 3
+27450 killhouse Headquaters_House 3
+27450 killhouse Control_RU_House 3
+27450 place HTNK
+27450 produce HTNK
+27510 place NAHAND
+27510 killhouse PsiCorps_House 3
+27510 killhouse PsiCorps1_House 3
+27510 killhouse PsiCorps2_House 3
+27510 killhouse Chinese_House 3
+27510 killhouse ScorpionCell_House 3
+27510 killhouse Headquaters_House 3
+27510 killhouse Control_RU_House 3
+27510 place HTNK
+27510 produce HTNK
+27570 place NAHAND
+27570 killhouse PsiCorps_House 3
+27570 killhouse PsiCorps1_House 3
+27570 killhouse PsiCorps2_House 3
+27570 killhouse Chinese_House 3
+27570 killhouse ScorpionCell_House 3
+27570 killhouse Headquaters_House 3
+27570 killhouse Control_RU_House 3
+27570 place HTNK
+27570 produce HTNK
+27610 produce NAWEAP
+27611 place NAWEAP
+27611 killhouse PsiCorps_House 3
+27611 killhouse PsiCorps1_House 3
+27611 killhouse PsiCorps2_House 3
+27611 killhouse Chinese_House 3
+27611 killhouse ScorpionCell_House 3
+27611 killhouse Headquaters_House 3
+27611 killhouse Control_RU_House 3
+27611 place HTNK
+27611 produce HTNK
+27671 place NAWEAP
+27671 killhouse PsiCorps_House 3
+27671 killhouse PsiCorps1_House 3
+27671 killhouse PsiCorps2_House 3
+27671 killhouse Chinese_House 3
+27671 killhouse ScorpionCell_House 3
+27671 killhouse Headquaters_House 3
+27671 killhouse Control_RU_House 3
+27671 place HTNK
+27671 produce HTNK
+27731 place NAWEAP
+27731 killhouse PsiCorps_House 3
+27731 killhouse PsiCorps1_House 3
+27731 killhouse PsiCorps2_House 3
+27731 killhouse Chinese_House 3
+27731 killhouse ScorpionCell_House 3
+27731 killhouse Headquaters_House 3
+27731 killhouse Control_RU_House 3
+27731 place HTNK
+27731 produce HTNK
+27791 place NAWEAP
+27791 killhouse PsiCorps_House 3
+27791 killhouse PsiCorps1_House 3
+27791 killhouse PsiCorps2_House 3
+27791 killhouse Chinese_House 3
+27791 killhouse ScorpionCell_House 3
+27791 killhouse Headquaters_House 3
+27791 killhouse Control_RU_House 3
+27791 place HTNK
+27791 produce HTNK
+27851 place NAWEAP
+27851 killhouse PsiCorps_House 3
+27851 killhouse PsiCorps1_House 3
+27851 killhouse PsiCorps2_House 3
+27851 killhouse Chinese_House 3
+27851 killhouse ScorpionCell_House 3
+27851 killhouse Headquaters_House 3
+27851 killhouse Control_RU_House 3
+27851 place HTNK
+27851 produce HTNK
+27911 place NAWEAP
+27911 killhouse PsiCorps_House 3
+27911 killhouse PsiCorps1_House 3
+27911 killhouse PsiCorps2_House 3
+27911 killhouse Chinese_House 3
+27911 killhouse ScorpionCell_House 3
+27911 killhouse Headquaters_House 3
+27911 killhouse Control_RU_House 3
+27911 place HTNK
+27911 produce HTNK
+27971 place NAWEAP
+27971 killhouse PsiCorps_House 3
+27971 killhouse PsiCorps1_House 3
+27971 killhouse PsiCorps2_House 3
+27971 killhouse Chinese_House 3
+27971 killhouse ScorpionCell_House 3
+27971 killhouse Headquaters_House 3
+27971 killhouse Control_RU_House 3
+27971 place HTNK
+27971 produce HTNK
+28031 place NAWEAP
+28031 killhouse PsiCorps_House 3
+28031 killhouse PsiCorps1_House 3
+28031 killhouse PsiCorps2_House 3
+28031 killhouse Chinese_House 3
+28031 killhouse ScorpionCell_House 3
+28031 killhouse Headquaters_House 3
+28031 killhouse Control_RU_House 3
+28031 place HTNK
+28031 produce HTNK
+28091 place NAWEAP
+28091 killhouse PsiCorps_House 3
+28091 killhouse PsiCorps1_House 3
+28091 killhouse PsiCorps2_House 3
+28091 killhouse Chinese_House 3
+28091 killhouse ScorpionCell_House 3
+28091 killhouse Headquaters_House 3
+28091 killhouse Control_RU_House 3
+28091 place HTNK
+28091 produce HTNK
+28151 place NAWEAP
+28151 killhouse PsiCorps_House 3
+28151 killhouse PsiCorps1_House 3
+28151 killhouse PsiCorps2_House 3
+28151 killhouse Chinese_House 3
+28151 killhouse ScorpionCell_House 3
+28151 killhouse Headquaters_House 3
+28151 killhouse Control_RU_House 3
+28151 place HTNK
+28151 produce HTNK
+28211 place NAWEAP
+28211 killhouse PsiCorps_House 3
+28211 killhouse PsiCorps1_House 3
+28211 killhouse PsiCorps2_House 3
+28211 killhouse Chinese_House 3
+28211 killhouse ScorpionCell_House 3
+28211 killhouse Headquaters_House 3
+28211 killhouse Control_RU_House 3
+28211 place HTNK
+28211 produce HTNK
+28271 place NAWEAP
+28271 killhouse PsiCorps_House 3
+28271 killhouse PsiCorps1_House 3
+28271 killhouse PsiCorps2_House 3
+28271 killhouse Chinese_House 3
+28271 killhouse ScorpionCell_House 3
+28271 killhouse Headquaters_House 3
+28271 killhouse Control_RU_House 3
+28271 place HTNK
+28271 produce HTNK
+28331 place NAWEAP
+28331 killhouse PsiCorps_House 3
+28331 killhouse PsiCorps1_House 3
+28331 killhouse PsiCorps2_House 3
+28331 killhouse Chinese_House 3
+28331 killhouse ScorpionCell_House 3
+28331 killhouse Headquaters_House 3
+28331 killhouse Control_RU_House 3
+28331 place HTNK
+28331 produce HTNK
+28391 place NAWEAP
+28391 killhouse PsiCorps_House 3
+28391 killhouse PsiCorps1_House 3
+28391 killhouse PsiCorps2_House 3
+28391 killhouse Chinese_House 3
+28391 killhouse ScorpionCell_House 3
+28391 killhouse Headquaters_House 3
+28391 killhouse Control_RU_House 3
+28391 place HTNK
+28391 produce HTNK
+28451 place NAWEAP
+28451 killhouse PsiCorps_House 3
+28451 killhouse PsiCorps1_House 3
+28451 killhouse PsiCorps2_House 3
+28451 killhouse Chinese_House 3
+28451 killhouse ScorpionCell_House 3
+28451 killhouse Headquaters_House 3
+28451 killhouse Control_RU_House 3
+28451 place HTNK
+28451 produce HTNK
+28511 place NAWEAP
+28511 killhouse PsiCorps_House 3
+28511 killhouse PsiCorps1_House 3
+28511 killhouse PsiCorps2_House 3
+28511 killhouse Chinese_House 3
+28511 killhouse ScorpionCell_House 3
+28511 killhouse Headquaters_House 3
+28511 killhouse Control_RU_House 3
+28511 place HTNK
+28511 produce HTNK
+28571 place NAWEAP
+28571 killhouse PsiCorps_House 3
+28571 killhouse PsiCorps1_House 3
+28571 killhouse PsiCorps2_House 3
+28571 killhouse Chinese_House 3
+28571 killhouse ScorpionCell_House 3
+28571 killhouse Headquaters_House 3
+28571 killhouse Control_RU_House 3
+28571 place HTNK
+28571 produce HTNK
+28631 place NAWEAP
+28631 killhouse PsiCorps_House 3
+28631 killhouse PsiCorps1_House 3
+28631 killhouse PsiCorps2_House 3
+28631 killhouse Chinese_House 3
+28631 killhouse ScorpionCell_House 3
+28631 killhouse Headquaters_House 3
+28631 killhouse Control_RU_House 3
+28631 place HTNK
+28631 produce HTNK
+28691 place NAWEAP
+28691 killhouse PsiCorps_House 3
+28691 killhouse PsiCorps1_House 3
+28691 killhouse PsiCorps2_House 3
+28691 killhouse Chinese_House 3
+28691 killhouse ScorpionCell_House 3
+28691 killhouse Headquaters_House 3
+28691 killhouse Control_RU_House 3
+28691 place HTNK
+28691 produce HTNK
+28751 place NAWEAP
+28751 killhouse PsiCorps_House 3
+28751 killhouse PsiCorps1_House 3
+28751 killhouse PsiCorps2_House 3
+28751 killhouse Chinese_House 3
+28751 killhouse ScorpionCell_House 3
+28751 killhouse Headquaters_House 3
+28751 killhouse Control_RU_House 3
+28751 place HTNK
+28751 produce HTNK
+28811 place NAWEAP
+28811 killhouse PsiCorps_House 3
+28811 killhouse PsiCorps1_House 3
+28811 killhouse PsiCorps2_House 3
+28811 killhouse Chinese_House 3
+28811 killhouse ScorpionCell_House 3
+28811 killhouse Headquaters_House 3
+28811 killhouse Control_RU_House 3
+28811 place HTNK
+28811 produce HTNK
+28871 place NAWEAP
+28871 killhouse PsiCorps_House 3
+28871 killhouse PsiCorps1_House 3
+28871 killhouse PsiCorps2_House 3
+28871 killhouse Chinese_House 3
+28871 killhouse ScorpionCell_House 3
+28871 killhouse Headquaters_House 3
+28871 killhouse Control_RU_House 3
+28871 place HTNK
+28871 produce HTNK
+28912 killhouse PsiCorps_House 3
+28912 killhouse PsiCorps1_House 3
+28912 killhouse PsiCorps2_House 3
+28912 killhouse Chinese_House 3
+28912 killhouse ScorpionCell_House 3
+28912 killhouse Headquaters_House 3
+28912 killhouse Control_RU_House 3
+28912 place HTNK
+28912 produce HTNK
+28912 strikeobj NARADR 86 123 1 all
+28942 waitgone NARADR 86 123 1 1200
+28943 killhouse PsiCorps_House 3
+28943 killhouse PsiCorps1_House 3
+28943 killhouse PsiCorps2_House 3
+28943 killhouse Chinese_House 3
+28943 killhouse ScorpionCell_House 3
+28943 killhouse Headquaters_House 3
+28943 killhouse Control_RU_House 3
+28943 place HTNK
+28943 produce HTNK
+28943 strikeobj NARADR 86 123 1 all
+28973 waitgone NARADR 86 123 1 1200
+28974 killhouse PsiCorps_House 3
+28974 killhouse PsiCorps1_House 3
+28974 killhouse PsiCorps2_House 3
+28974 killhouse Chinese_House 3
+28974 killhouse ScorpionCell_House 3
+28974 killhouse Headquaters_House 3
+28974 killhouse Control_RU_House 3
+28974 place HTNK
+28974 produce HTNK
+28974 strikeobj NARADR 86 123 1 all
+29004 waitgone NARADR 86 123 1 1200
+29005 killhouse PsiCorps_House 3
+29005 killhouse PsiCorps1_House 3
+29005 killhouse PsiCorps2_House 3
+29005 killhouse Chinese_House 3
+29005 killhouse ScorpionCell_House 3
+29005 killhouse Headquaters_House 3
+29005 killhouse Control_RU_House 3
+29005 place HTNK
+29005 produce HTNK
+29005 strikeobj NANRCT 89 122 1 all
+29035 waitgone NANRCT 89 122 1 1200
+29036 killhouse PsiCorps_House 3
+29036 killhouse PsiCorps1_House 3
+29036 killhouse PsiCorps2_House 3
+29036 killhouse Chinese_House 3
+29036 killhouse ScorpionCell_House 3
+29036 killhouse Headquaters_House 3
+29036 killhouse Control_RU_House 3
+29036 place HTNK
+29036 produce HTNK
+29036 strikeobj NANRCT 89 122 1 all
+29066 waitgone NANRCT 89 122 1 1200
+29067 killhouse PsiCorps_House 3
+29067 killhouse PsiCorps1_House 3
+29067 killhouse PsiCorps2_House 3
+29067 killhouse Chinese_House 3
+29067 killhouse ScorpionCell_House 3
+29067 killhouse Headquaters_House 3
+29067 killhouse Control_RU_House 3
+29067 place HTNK
+29067 produce HTNK
+29067 strikeobj NANRCT 89 122 1 all
+29097 waitgone NANRCT 89 122 1 1200
+29098 killhouse PsiCorps_House 3
+29098 killhouse PsiCorps1_House 3
+29098 killhouse PsiCorps2_House 3
+29098 killhouse Chinese_House 3
+29098 killhouse ScorpionCell_House 3
+29098 killhouse Headquaters_House 3
+29098 killhouse Control_RU_House 3
+29098 place HTNK
+29098 produce HTNK
+29098 strikeobj NANRCT 89 117 1 all
+29128 waitgone NANRCT 89 117 1 1200
+29129 killhouse PsiCorps_House 3
+29129 killhouse PsiCorps1_House 3
+29129 killhouse PsiCorps2_House 3
+29129 killhouse Chinese_House 3
+29129 killhouse ScorpionCell_House 3
+29129 killhouse Headquaters_House 3
+29129 killhouse Control_RU_House 3
+29129 place HTNK
+29129 produce HTNK
+29129 strikeobj NANRCT 89 117 1 all
+29159 waitgone NANRCT 89 117 1 1200
+29160 killhouse PsiCorps_House 3
+29160 killhouse PsiCorps1_House 3
+29160 killhouse PsiCorps2_House 3
+29160 killhouse Chinese_House 3
+29160 killhouse ScorpionCell_House 3
+29160 killhouse Headquaters_House 3
+29160 killhouse Control_RU_House 3
+29160 place HTNK
+29160 produce HTNK
+29160 strikeobj NANRCT 89 117 1 all
+29190 waitgone NANRCT 89 117 1 1200
+29191 killhouse PsiCorps_House 3
+29191 killhouse PsiCorps1_House 3
+29191 killhouse PsiCorps2_House 3
+29191 killhouse Chinese_House 3
+29191 killhouse ScorpionCell_House 3
+29191 killhouse Headquaters_House 3
+29191 killhouse Control_RU_House 3
+29191 place HTNK
+29191 produce HTNK
+29191 strikeobj NAINDP 103 116 1 all
+29221 waitgone NAINDP 103 116 1 1200
+29222 killhouse PsiCorps_House 3
+29222 killhouse PsiCorps1_House 3
+29222 killhouse PsiCorps2_House 3
+29222 killhouse Chinese_House 3
+29222 killhouse ScorpionCell_House 3
+29222 killhouse Headquaters_House 3
+29222 killhouse Control_RU_House 3
+29222 place HTNK
+29222 produce HTNK
+29222 strikeobj NAINDP 103 116 1 all
+29252 waitgone NAINDP 103 116 1 1200
+29253 killhouse PsiCorps_House 3
+29253 killhouse PsiCorps1_House 3
+29253 killhouse PsiCorps2_House 3
+29253 killhouse Chinese_House 3
+29253 killhouse ScorpionCell_House 3
+29253 killhouse Headquaters_House 3
+29253 killhouse Control_RU_House 3
+29253 place HTNK
+29253 produce HTNK
+29253 strikeobj NAINDP 103 116 1 all
+29283 waitgone NAINDP 103 116 1 1200
+29284 killhouse PsiCorps_House 3
+29284 killhouse PsiCorps1_House 3
+29284 killhouse PsiCorps2_House 3
+29284 killhouse Chinese_House 3
+29284 killhouse ScorpionCell_House 3
+29284 killhouse Headquaters_House 3
+29284 killhouse Control_RU_House 3
+29284 place HTNK
+29284 produce HTNK
+29284 strikeobj NAHAND 108 118 1 all
+29314 waitgone NAHAND 108 118 1 1200
+29315 killhouse PsiCorps_House 3
+29315 killhouse PsiCorps1_House 3
+29315 killhouse PsiCorps2_House 3
+29315 killhouse Chinese_House 3
+29315 killhouse ScorpionCell_House 3
+29315 killhouse Headquaters_House 3
+29315 killhouse Control_RU_House 3
+29315 place HTNK
+29315 produce HTNK
+29315 strikeobj NAHAND 108 118 1 all
+29345 waitgone NAHAND 108 118 1 1200
+29346 killhouse PsiCorps_House 3
+29346 killhouse PsiCorps1_House 3
+29346 killhouse PsiCorps2_House 3
+29346 killhouse Chinese_House 3
+29346 killhouse ScorpionCell_House 3
+29346 killhouse Headquaters_House 3
+29346 killhouse Control_RU_House 3
+29346 place HTNK
+29346 produce HTNK
+29346 strikeobj NAHAND 108 118 1 all
+29376 waitgone NAHAND 108 118 1 1200
+29377 killhouse PsiCorps_House 3
+29377 killhouse PsiCorps1_House 3
+29377 killhouse PsiCorps2_House 3
+29377 killhouse Chinese_House 3
+29377 killhouse ScorpionCell_House 3
+29377 killhouse Headquaters_House 3
+29377 killhouse Control_RU_House 3
+29377 place HTNK
+29377 produce HTNK
+29377 strikeobj NAPRIS 109 131 1 all
+29407 waitgone NAPRIS 109 131 1 1200
+29408 killhouse PsiCorps_House 3
+29408 killhouse PsiCorps1_House 3
+29408 killhouse PsiCorps2_House 3
+29408 killhouse Chinese_House 3
+29408 killhouse ScorpionCell_House 3
+29408 killhouse Headquaters_House 3
+29408 killhouse Control_RU_House 3
+29408 place HTNK
+29408 produce HTNK
+29408 strikeobj NAPRIS 109 131 1 all
+29438 waitgone NAPRIS 109 131 1 1200
+29439 killhouse PsiCorps_House 3
+29439 killhouse PsiCorps1_House 3
+29439 killhouse PsiCorps2_House 3
+29439 killhouse Chinese_House 3
+29439 killhouse ScorpionCell_House 3
+29439 killhouse Headquaters_House 3
+29439 killhouse Control_RU_House 3
+29439 place HTNK
+29439 produce HTNK
+29439 strikeobj NAPRIS 109 131 1 all
+29469 waitgone NAPRIS 109 131 1 1200
+29470 killhouse PsiCorps_House 3
+29470 killhouse PsiCorps1_House 3
+29470 killhouse PsiCorps2_House 3
+29470 killhouse Chinese_House 3
+29470 killhouse ScorpionCell_House 3
+29470 killhouse Headquaters_House 3
+29470 killhouse Control_RU_House 3
+29470 place HTNK
+29470 produce HTNK
+29470 strikeobj NAWEAP 101 131 1 all
+29500 waitgone NAWEAP 101 131 1 1200
+29501 killhouse PsiCorps_House 3
+29501 killhouse PsiCorps1_House 3
+29501 killhouse PsiCorps2_House 3
+29501 killhouse Chinese_House 3
+29501 killhouse ScorpionCell_House 3
+29501 killhouse Headquaters_House 3
+29501 killhouse Control_RU_House 3
+29501 place HTNK
+29501 produce HTNK
+29501 strikeobj NAWEAP 101 131 1 all
+29531 waitgone NAWEAP 101 131 1 1200
+29532 killhouse PsiCorps_House 3
+29532 killhouse PsiCorps1_House 3
+29532 killhouse PsiCorps2_House 3
+29532 killhouse Chinese_House 3
+29532 killhouse ScorpionCell_House 3
+29532 killhouse Headquaters_House 3
+29532 killhouse Control_RU_House 3
+29532 place HTNK
+29532 produce HTNK
+29532 strikeobj NAWEAP 101 131 1 all
+29562 waitgone NAWEAP 101 131 1 1200
+29564 killhouse PsiCorps_House 3
+29564 killhouse PsiCorps1_House 3
+29564 killhouse PsiCorps2_House 3
+29564 killhouse Chinese_House 3
+29564 killhouse ScorpionCell_House 3
+29564 killhouse Headquaters_House 3
+29564 killhouse Control_RU_House 3
+29564 place HTNK
+29564 produce HTNK
+29564 strikeobj YACXST 129 122 1 all
+29594 waitgone YACXST 129 122 1 1200
+29595 killhouse PsiCorps_House 3
+29595 killhouse PsiCorps1_House 3
+29595 killhouse PsiCorps2_House 3
+29595 killhouse Chinese_House 3
+29595 killhouse ScorpionCell_House 3
+29595 killhouse Headquaters_House 3
+29595 killhouse Control_RU_House 3
+29595 place HTNK
+29595 produce HTNK
+29595 strikeobj YACXST 129 122 1 all
+29625 waitgone YACXST 129 122 1 1200
+29626 killhouse PsiCorps_House 3
+29626 killhouse PsiCorps1_House 3
+29626 killhouse PsiCorps2_House 3
+29626 killhouse Chinese_House 3
+29626 killhouse ScorpionCell_House 3
+29626 killhouse Headquaters_House 3
+29626 killhouse Control_RU_House 3
+29626 place HTNK
+29626 produce HTNK
+29626 strikeobj YACXST 129 122 1 all
+29656 waitgone YACXST 129 122 1 1200
+29657 killhouse PsiCorps_House 3
+29657 killhouse PsiCorps1_House 3
+29657 killhouse PsiCorps2_House 3
+29657 killhouse Chinese_House 3
+29657 killhouse ScorpionCell_House 3
+29657 killhouse Headquaters_House 3
+29657 killhouse Control_RU_House 3
+29657 place HTNK
+29657 produce HTNK
+29657 strikeobj YAPSIS 128 118 1 all
+29687 waitgone YAPSIS 128 118 1 1200
+29688 killhouse PsiCorps_House 3
+29688 killhouse PsiCorps1_House 3
+29688 killhouse PsiCorps2_House 3
+29688 killhouse Chinese_House 3
+29688 killhouse ScorpionCell_House 3
+29688 killhouse Headquaters_House 3
+29688 killhouse Control_RU_House 3
+29688 place HTNK
+29688 produce HTNK
+29688 strikeobj YAPSIS 128 118 1 all
+29718 waitgone YAPSIS 128 118 1 1200
+29719 killhouse PsiCorps_House 3
+29719 killhouse PsiCorps1_House 3
+29719 killhouse PsiCorps2_House 3
+29719 killhouse Chinese_House 3
+29719 killhouse ScorpionCell_House 3
+29719 killhouse Headquaters_House 3
+29719 killhouse Control_RU_House 3
+29719 place HTNK
+29719 produce HTNK
+29719 strikeobj YAPSIS 128 118 1 all
+29749 waitgone YAPSIS 128 118 1 1200
+29750 killhouse PsiCorps_House 3
+29750 killhouse PsiCorps1_House 3
+29750 killhouse PsiCorps2_House 3
+29750 killhouse Chinese_House 3
+29750 killhouse ScorpionCell_House 3
+29750 killhouse Headquaters_House 3
+29750 killhouse Control_RU_House 3
+29750 place HTNK
+29750 produce HTNK
+29750 strikeobj YAVULT 132 118 1 all
+29780 waitgone YAVULT 132 118 1 1200
+29781 killhouse PsiCorps_House 3
+29781 killhouse PsiCorps1_House 3
+29781 killhouse PsiCorps2_House 3
+29781 killhouse Chinese_House 3
+29781 killhouse ScorpionCell_House 3
+29781 killhouse Headquaters_House 3
+29781 killhouse Control_RU_House 3
+29781 place HTNK
+29781 produce HTNK
+29781 strikeobj YAVULT 132 118 1 all
+29811 waitgone YAVULT 132 118 1 1200
+29812 killhouse PsiCorps_House 3
+29812 killhouse PsiCorps1_House 3
+29812 killhouse PsiCorps2_House 3
+29812 killhouse Chinese_House 3
+29812 killhouse ScorpionCell_House 3
+29812 killhouse Headquaters_House 3
+29812 killhouse Control_RU_House 3
+29812 place HTNK
+29812 produce HTNK
+29812 strikeobj YAVULT 132 118 1 all
+29842 waitgone YAVULT 132 118 1 1200
+29843 killhouse PsiCorps_House 3
+29843 killhouse PsiCorps1_House 3
+29843 killhouse PsiCorps2_House 3
+29843 killhouse Chinese_House 3
+29843 killhouse ScorpionCell_House 3
+29843 killhouse Headquaters_House 3
+29843 killhouse Control_RU_House 3
+29843 place HTNK
+29843 produce HTNK
+29843 strikeobj YAWEAP 136 118 1 all
+29873 waitgone YAWEAP 136 118 1 1200
+29874 killhouse PsiCorps_House 3
+29874 killhouse PsiCorps1_House 3
+29874 killhouse PsiCorps2_House 3
+29874 killhouse Chinese_House 3
+29874 killhouse ScorpionCell_House 3
+29874 killhouse Headquaters_House 3
+29874 killhouse Control_RU_House 3
+29874 place HTNK
+29874 produce HTNK
+29874 strikeobj YAWEAP 136 118 1 all
+29904 waitgone YAWEAP 136 118 1 1200
+29905 killhouse PsiCorps_House 3
+29905 killhouse PsiCorps1_House 3
+29905 killhouse PsiCorps2_House 3
+29905 killhouse Chinese_House 3
+29905 killhouse ScorpionCell_House 3
+29905 killhouse Headquaters_House 3
+29905 killhouse Control_RU_House 3
+29905 place HTNK
+29905 produce HTNK
+29905 strikeobj YAWEAP 136 118 1 all
+29935 waitgone YAWEAP 136 118 1 1200
+29936 killhouse PsiCorps_House 3
+29936 killhouse PsiCorps1_House 3
+29936 killhouse PsiCorps2_House 3
+29936 killhouse Chinese_House 3
+29936 killhouse ScorpionCell_House 3
+29936 killhouse Headquaters_House 3
+29936 killhouse Control_RU_House 3
+29936 place HTNK
+29936 produce HTNK
+29936 strikeobj YABRCK 136 123 1 all
+29966 waitgone YABRCK 136 123 1 1200
+29967 killhouse PsiCorps_House 3
+29967 killhouse PsiCorps1_House 3
+29967 killhouse PsiCorps2_House 3
+29967 killhouse Chinese_House 3
+29967 killhouse ScorpionCell_House 3
+29967 killhouse Headquaters_House 3
+29967 killhouse Control_RU_House 3
+29967 place HTNK
+29967 produce HTNK
+29967 strikeobj YABRCK 136 123 1 all
+29997 waitgone YABRCK 136 123 1 1200
+29998 killhouse PsiCorps_House 3
+29998 killhouse PsiCorps1_House 3
+29998 killhouse PsiCorps2_House 3
+29998 killhouse Chinese_House 3
+29998 killhouse ScorpionCell_House 3
+29998 killhouse Headquaters_House 3
+29998 killhouse Control_RU_House 3
+29998 place HTNK
+29998 produce HTNK
+29998 strikeobj YABRCK 136 123 1 all
+30028 waitgone YABRCK 136 123 1 1200
+30029 killhouse PsiCorps_House 3
+30029 killhouse PsiCorps1_House 3
+30029 killhouse PsiCorps2_House 3
+30029 killhouse Chinese_House 3
+30029 killhouse ScorpionCell_House 3
+30029 killhouse Headquaters_House 3
+30029 killhouse Control_RU_House 3
+30029 place HTNK
+30029 produce HTNK
+30029 strikeobj YAWEAP 135 128 1 all
+30059 waitgone YAWEAP 135 128 1 1200
+30060 killhouse PsiCorps_House 3
+30060 killhouse PsiCorps1_House 3
+30060 killhouse PsiCorps2_House 3
+30060 killhouse Chinese_House 3
+30060 killhouse ScorpionCell_House 3
+30060 killhouse Headquaters_House 3
+30060 killhouse Control_RU_House 3
+30060 place HTNK
+30060 produce HTNK
+30060 strikeobj YAWEAP 135 128 1 all
+30090 waitgone YAWEAP 135 128 1 1200
+30091 killhouse PsiCorps_House 3
+30091 killhouse PsiCorps1_House 3
+30091 killhouse PsiCorps2_House 3
+30091 killhouse Chinese_House 3
+30091 killhouse ScorpionCell_House 3
+30091 killhouse Headquaters_House 3
+30091 killhouse Control_RU_House 3
+30091 place HTNK
+30091 produce HTNK
+30091 strikeobj YAWEAP 135 128 1 all
+30121 waitgone YAWEAP 135 128 1 1200
+30122 killhouse PsiCorps_House 3
+30122 killhouse PsiCorps1_House 3
+30122 killhouse PsiCorps2_House 3
+30122 killhouse Chinese_House 3
+30122 killhouse ScorpionCell_House 3
+30122 killhouse Headquaters_House 3
+30122 killhouse Control_RU_House 3
+30122 place HTNK
+30122 produce HTNK
+30122 strikeobj YATECH 130 129 1 all
+30152 waitgone YATECH 130 129 1 1200
+30153 killhouse PsiCorps_House 3
+30153 killhouse PsiCorps1_House 3
+30153 killhouse PsiCorps2_House 3
+30153 killhouse Chinese_House 3
+30153 killhouse ScorpionCell_House 3
+30153 killhouse Headquaters_House 3
+30153 killhouse Control_RU_House 3
+30153 place HTNK
+30153 produce HTNK
+30153 strikeobj YATECH 130 129 1 all
+30183 waitgone YATECH 130 129 1 1200
+30184 killhouse PsiCorps_House 3
+30184 killhouse PsiCorps1_House 3
+30184 killhouse PsiCorps2_House 3
+30184 killhouse Chinese_House 3
+30184 killhouse ScorpionCell_House 3
+30184 killhouse Headquaters_House 3
+30184 killhouse Control_RU_House 3
+30184 place HTNK
+30184 produce HTNK
+30184 strikeobj YATECH 130 129 1 all
+30214 waitgone YATECH 130 129 1 1200
+30215 killhouse PsiCorps_House 3
+30215 killhouse PsiCorps1_House 3
+30215 killhouse PsiCorps2_House 3
+30215 killhouse Chinese_House 3
+30215 killhouse ScorpionCell_House 3
+30215 killhouse Headquaters_House 3
+30215 killhouse Control_RU_House 3
+30215 place HTNK
+30215 produce HTNK
+30215 strikeobj NACLON 182 125 1 all
+30245 waitgone NACLON 182 125 1 1200
+30246 killhouse PsiCorps_House 3
+30246 killhouse PsiCorps1_House 3
+30246 killhouse PsiCorps2_House 3
+30246 killhouse Chinese_House 3
+30246 killhouse ScorpionCell_House 3
+30246 killhouse Headquaters_House 3
+30246 killhouse Control_RU_House 3
+30246 place HTNK
+30246 produce HTNK
+30246 strikeobj NACLON 182 125 1 all
+30276 waitgone NACLON 182 125 1 1200
+30277 killhouse PsiCorps_House 3
+30277 killhouse PsiCorps1_House 3
+30277 killhouse PsiCorps2_House 3
+30277 killhouse Chinese_House 3
+30277 killhouse ScorpionCell_House 3
+30277 killhouse Headquaters_House 3
+30277 killhouse Control_RU_House 3
+30277 place HTNK
+30277 produce HTNK
+30277 strikeobj NACLON 182 125 1 all
+30307 waitgone NACLON 182 125 1 1200
+30308 killhouse PsiCorps_House 3
+30308 killhouse PsiCorps1_House 3
+30308 killhouse PsiCorps2_House 3
+30308 killhouse Chinese_House 3
+30308 killhouse ScorpionCell_House 3
+30308 killhouse Headquaters_House 3
+30308 killhouse Control_RU_House 3
+30308 place HTNK
+30308 produce HTNK
+30308 strikeobj NACLON 182 141 1 all
+30338 waitgone NACLON 182 141 1 1200
+30339 killhouse PsiCorps_House 3
+30339 killhouse PsiCorps1_House 3
+30339 killhouse PsiCorps2_House 3
+30339 killhouse Chinese_House 3
+30339 killhouse ScorpionCell_House 3
+30339 killhouse Headquaters_House 3
+30339 killhouse Control_RU_House 3
+30339 place HTNK
+30339 produce HTNK
+30339 strikeobj NACLON 182 141 1 all
+30369 waitgone NACLON 182 141 1 1200
+30370 killhouse PsiCorps_House 3
+30370 killhouse PsiCorps1_House 3
+30370 killhouse PsiCorps2_House 3
+30370 killhouse Chinese_House 3
+30370 killhouse ScorpionCell_House 3
+30370 killhouse Headquaters_House 3
+30370 killhouse Control_RU_House 3
+30370 place HTNK
+30370 produce HTNK
+30370 strikeobj NACLON 182 141 1 all
+30400 waitgone NACLON 182 141 1 1200
+30402 killhouse PsiCorps_House 3
+30402 killhouse PsiCorps1_House 3
+30402 killhouse PsiCorps2_House 3
+30402 killhouse Chinese_House 3
+30402 killhouse ScorpionCell_House 3
+30402 killhouse Headquaters_House 3
+30402 killhouse Control_RU_House 3
+30402 place HTNK
+30402 produce HTNK
+30402 strikeobj NANRCT 164 193 1 all
+30432 waitgone NANRCT 164 193 1 1200
+30433 killhouse PsiCorps_House 3
+30433 killhouse PsiCorps1_House 3
+30433 killhouse PsiCorps2_House 3
+30433 killhouse Chinese_House 3
+30433 killhouse ScorpionCell_House 3
+30433 killhouse Headquaters_House 3
+30433 killhouse Control_RU_House 3
+30433 place HTNK
+30433 produce HTNK
+30433 strikeobj NANRCT 164 193 1 all
+30463 waitgone NANRCT 164 193 1 1200
+30464 killhouse PsiCorps_House 3
+30464 killhouse PsiCorps1_House 3
+30464 killhouse PsiCorps2_House 3
+30464 killhouse Chinese_House 3
+30464 killhouse ScorpionCell_House 3
+30464 killhouse Headquaters_House 3
+30464 killhouse Control_RU_House 3
+30464 place HTNK
+30464 produce HTNK
+30464 strikeobj NANRCT 164 193 1 all
+30494 waitgone NANRCT 164 193 1 1200
+30495 killhouse PsiCorps_House 3
+30495 killhouse PsiCorps1_House 3
+30495 killhouse PsiCorps2_House 3
+30495 killhouse Chinese_House 3
+30495 killhouse ScorpionCell_House 3
+30495 killhouse Headquaters_House 3
+30495 killhouse Control_RU_House 3
+30495 place HTNK
+30495 produce HTNK
+30495 strikeobj YAWEAP 160 198 1 all
+30525 waitgone YAWEAP 160 198 1 1200
+30526 killhouse PsiCorps_House 3
+30526 killhouse PsiCorps1_House 3
+30526 killhouse PsiCorps2_House 3
+30526 killhouse Chinese_House 3
+30526 killhouse ScorpionCell_House 3
+30526 killhouse Headquaters_House 3
+30526 killhouse Control_RU_House 3
+30526 place HTNK
+30526 produce HTNK
+30526 strikeobj YAWEAP 160 198 1 all
+30556 waitgone YAWEAP 160 198 1 1200
+30557 killhouse PsiCorps_House 3
+30557 killhouse PsiCorps1_House 3
+30557 killhouse PsiCorps2_House 3
+30557 killhouse Chinese_House 3
+30557 killhouse ScorpionCell_House 3
+30557 killhouse Headquaters_House 3
+30557 killhouse Control_RU_House 3
+30557 place HTNK
+30557 produce HTNK
+30557 strikeobj YAWEAP 160 198 1 all
+30587 waitgone YAWEAP 160 198 1 1200
+30588 killhouse PsiCorps_House 3
+30588 killhouse PsiCorps1_House 3
+30588 killhouse PsiCorps2_House 3
+30588 killhouse Chinese_House 3
+30588 killhouse ScorpionCell_House 3
+30588 killhouse Headquaters_House 3
+30588 killhouse Control_RU_House 3
+30588 place HTNK
+30588 produce HTNK
+30588 strikeobj NACLON 167 200 1 all
+30618 waitgone NACLON 167 200 1 1200
+30619 killhouse PsiCorps_House 3
+30619 killhouse PsiCorps1_House 3
+30619 killhouse PsiCorps2_House 3
+30619 killhouse Chinese_House 3
+30619 killhouse ScorpionCell_House 3
+30619 killhouse Headquaters_House 3
+30619 killhouse Control_RU_House 3
+30619 place HTNK
+30619 produce HTNK
+30619 strikeobj NACLON 167 200 1 all
+30649 waitgone NACLON 167 200 1 1200
+30650 killhouse PsiCorps_House 3
+30650 killhouse PsiCorps1_House 3
+30650 killhouse PsiCorps2_House 3
+30650 killhouse Chinese_House 3
+30650 killhouse ScorpionCell_House 3
+30650 killhouse Headquaters_House 3
+30650 killhouse Control_RU_House 3
+30650 place HTNK
+30650 produce HTNK
+30650 strikeobj NACLON 167 200 1 all
+30680 waitgone NACLON 167 200 1 1200
+30681 killhouse PsiCorps_House 3
+30681 killhouse PsiCorps1_House 3
+30681 killhouse PsiCorps2_House 3
+30681 killhouse Chinese_House 3
+30681 killhouse ScorpionCell_House 3
+30681 killhouse Headquaters_House 3
+30681 killhouse Control_RU_House 3
+30681 place HTNK
+30681 produce HTNK
+30681 strikeobj YATECH 167 205 1 all
+30711 waitgone YATECH 167 205 1 1200
+30712 killhouse PsiCorps_House 3
+30712 killhouse PsiCorps1_House 3
+30712 killhouse PsiCorps2_House 3
+30712 killhouse Chinese_House 3
+30712 killhouse ScorpionCell_House 3
+30712 killhouse Headquaters_House 3
+30712 killhouse Control_RU_House 3
+30712 place HTNK
+30712 produce HTNK
+30712 strikeobj YATECH 167 205 1 all
+30742 waitgone YATECH 167 205 1 1200
+30743 killhouse PsiCorps_House 3
+30743 killhouse PsiCorps1_House 3
+30743 killhouse PsiCorps2_House 3
+30743 killhouse Chinese_House 3
+30743 killhouse ScorpionCell_House 3
+30743 killhouse Headquaters_House 3
+30743 killhouse Control_RU_House 3
+30743 place HTNK
+30743 produce HTNK
+30743 strikeobj YATECH 167 205 1 all
+30773 waitgone YATECH 167 205 1 1200
+30774 killhouse PsiCorps_House 3
+30774 killhouse PsiCorps1_House 3
+30774 killhouse PsiCorps2_House 3
+30774 killhouse Chinese_House 3
+30774 killhouse ScorpionCell_House 3
+30774 killhouse Headquaters_House 3
+30774 killhouse Control_RU_House 3
+30774 place HTNK
+30774 produce HTNK
+30774 strikeobj NACLON 167 210 1 all
+30804 waitgone NACLON 167 210 1 1200
+30805 killhouse PsiCorps_House 3
+30805 killhouse PsiCorps1_House 3
+30805 killhouse PsiCorps2_House 3
+30805 killhouse Chinese_House 3
+30805 killhouse ScorpionCell_House 3
+30805 killhouse Headquaters_House 3
+30805 killhouse Control_RU_House 3
+30805 place HTNK
+30805 produce HTNK
+30805 strikeobj NACLON 167 210 1 all
+30835 waitgone NACLON 167 210 1 1200
+30836 killhouse PsiCorps_House 3
+30836 killhouse PsiCorps1_House 3
+30836 killhouse PsiCorps2_House 3
+30836 killhouse Chinese_House 3
+30836 killhouse ScorpionCell_House 3
+30836 killhouse Headquaters_House 3
+30836 killhouse Control_RU_House 3
+30836 place HTNK
+30836 produce HTNK
+30836 strikeobj NACLON 167 210 1 all
+30866 waitgone NACLON 167 210 1 1200
+30867 killhouse PsiCorps_House 3
+30867 killhouse PsiCorps1_House 3
+30867 killhouse PsiCorps2_House 3
+30867 killhouse Chinese_House 3
+30867 killhouse ScorpionCell_House 3
+30867 killhouse Headquaters_House 3
+30867 killhouse Control_RU_House 3
+30867 place HTNK
+30867 produce HTNK
+30867 strikeobj YAPSIS 162 205 1 all
+30897 waitgone YAPSIS 162 205 1 1200
+30898 killhouse PsiCorps_House 3
+30898 killhouse PsiCorps1_House 3
+30898 killhouse PsiCorps2_House 3
+30898 killhouse Chinese_House 3
+30898 killhouse ScorpionCell_House 3
+30898 killhouse Headquaters_House 3
+30898 killhouse Control_RU_House 3
+30898 place HTNK
+30898 produce HTNK
+30898 strikeobj YAPSIS 162 205 1 all
+30928 waitgone YAPSIS 162 205 1 1200
+30929 killhouse PsiCorps_House 3
+30929 killhouse PsiCorps1_House 3
+30929 killhouse PsiCorps2_House 3
+30929 killhouse Chinese_House 3
+30929 killhouse ScorpionCell_House 3
+30929 killhouse Headquaters_House 3
+30929 killhouse Control_RU_House 3
+30929 place HTNK
+30929 produce HTNK
+30929 strikeobj YAPSIS 162 205 1 all
+30959 waitgone YAPSIS 162 205 1 1200
+30960 killhouse PsiCorps_House 3
+30960 killhouse PsiCorps1_House 3
+30960 killhouse PsiCorps2_House 3
+30960 killhouse Chinese_House 3
+30960 killhouse ScorpionCell_House 3
+30960 killhouse Headquaters_House 3
+30960 killhouse Control_RU_House 3
+30960 place HTNK
+30960 produce HTNK
+30960 strikeobj YAVULT 156 205 1 all
+30990 waitgone YAVULT 156 205 1 1200
+30991 killhouse PsiCorps_House 3
+30991 killhouse PsiCorps1_House 3
+30991 killhouse PsiCorps2_House 3
+30991 killhouse Chinese_House 3
+30991 killhouse ScorpionCell_House 3
+30991 killhouse Headquaters_House 3
+30991 killhouse Control_RU_House 3
+30991 place HTNK
+30991 produce HTNK
+30991 strikeobj YAVULT 156 205 1 all
+31021 waitgone YAVULT 156 205 1 1200
+31022 killhouse PsiCorps_House 3
+31022 killhouse PsiCorps1_House 3
+31022 killhouse PsiCorps2_House 3
+31022 killhouse Chinese_House 3
+31022 killhouse ScorpionCell_House 3
+31022 killhouse Headquaters_House 3
+31022 killhouse Control_RU_House 3
+31022 place HTNK
+31022 produce HTNK
+31022 strikeobj YAVULT 156 205 1 all
+31052 waitgone YAVULT 156 205 1 1200
+31053 killhouse PsiCorps_House 3
+31053 killhouse PsiCorps1_House 3
+31053 killhouse PsiCorps2_House 3
+31053 killhouse Chinese_House 3
+31053 killhouse ScorpionCell_House 3
+31053 killhouse Headquaters_House 3
+31053 killhouse Control_RU_House 3
+31053 place HTNK
+31053 produce HTNK
+31053 strikeobj YAWEAP 160 211 1 all
+31083 waitgone YAWEAP 160 211 1 1200
+31084 killhouse PsiCorps_House 3
+31084 killhouse PsiCorps1_House 3
+31084 killhouse PsiCorps2_House 3
+31084 killhouse Chinese_House 3
+31084 killhouse ScorpionCell_House 3
+31084 killhouse Headquaters_House 3
+31084 killhouse Control_RU_House 3
+31084 place HTNK
+31084 produce HTNK
+31084 strikeobj YAWEAP 160 211 1 all
+31114 waitgone YAWEAP 160 211 1 1200
+31115 killhouse PsiCorps_House 3
+31115 killhouse PsiCorps1_House 3
+31115 killhouse PsiCorps2_House 3
+31115 killhouse Chinese_House 3
+31115 killhouse ScorpionCell_House 3
+31115 killhouse Headquaters_House 3
+31115 killhouse Control_RU_House 3
+31115 place HTNK
+31115 produce HTNK
+31115 strikeobj YAWEAP 160 211 1 all
+31145 waitgone YAWEAP 160 211 1 1200
+31146 killhouse PsiCorps_House 3
+31146 killhouse PsiCorps1_House 3
+31146 killhouse PsiCorps2_House 3
+31146 killhouse Chinese_House 3
+31146 killhouse ScorpionCell_House 3
+31146 killhouse Headquaters_House 3
+31146 killhouse Control_RU_House 3
+31146 place HTNK
+31146 produce HTNK
+31146 strikeobj YABRCK 164 241 1 all
+31176 waitgone YABRCK 164 241 1 1200
+31177 killhouse PsiCorps_House 3
+31177 killhouse PsiCorps1_House 3
+31177 killhouse PsiCorps2_House 3
+31177 killhouse Chinese_House 3
+31177 killhouse ScorpionCell_House 3
+31177 killhouse Headquaters_House 3
+31177 killhouse Control_RU_House 3
+31177 place HTNK
+31177 produce HTNK
+31177 strikeobj YABRCK 164 241 1 all
+31207 waitgone YABRCK 164 241 1 1200
+31208 killhouse PsiCorps_House 3
+31208 killhouse PsiCorps1_House 3
+31208 killhouse PsiCorps2_House 3
+31208 killhouse Chinese_House 3
+31208 killhouse ScorpionCell_House 3
+31208 killhouse Headquaters_House 3
+31208 killhouse Control_RU_House 3
+31208 place HTNK
+31208 produce HTNK
+31208 strikeobj YABRCK 164 241 1 all
+31238 waitgone YABRCK 164 241 1 1200
+31239 killhouse PsiCorps_House 3
+31239 killhouse PsiCorps1_House 3
+31239 killhouse PsiCorps2_House 3
+31239 killhouse Chinese_House 3
+31239 killhouse ScorpionCell_House 3
+31239 killhouse Headquaters_House 3
+31239 killhouse Control_RU_House 3
+31239 place HTNK
+31239 produce HTNK
+31239 strikeobj YAAIRF 170 244 1 all
+31269 waitgone YAAIRF 170 244 1 1200
+31270 killhouse PsiCorps_House 3
+31270 killhouse PsiCorps1_House 3
+31270 killhouse PsiCorps2_House 3
+31270 killhouse Chinese_House 3
+31270 killhouse ScorpionCell_House 3
+31270 killhouse Headquaters_House 3
+31270 killhouse Control_RU_House 3
+31270 place HTNK
+31270 produce HTNK
+31270 strikeobj YAAIRF 170 244 1 all
+31300 waitgone YAAIRF 170 244 1 1200
+31301 killhouse PsiCorps_House 3
+31301 killhouse PsiCorps1_House 3
+31301 killhouse PsiCorps2_House 3
+31301 killhouse Chinese_House 3
+31301 killhouse ScorpionCell_House 3
+31301 killhouse Headquaters_House 3
+31301 killhouse Control_RU_House 3
+31301 place HTNK
+31301 produce HTNK
+31301 strikeobj YAAIRF 170 244 1 all
+31331 waitgone YAAIRF 170 244 1 1200
+31332 killhouse PsiCorps_House 3
+31332 killhouse PsiCorps1_House 3
+31332 killhouse PsiCorps2_House 3
+31332 killhouse Chinese_House 3
+31332 killhouse ScorpionCell_House 3
+31332 killhouse Headquaters_House 3
+31332 killhouse Control_RU_House 3
+31332 place HTNK
+31332 produce HTNK
+31332 strikeobj YACXST 169 251 1 all
+31362 waitgone YACXST 169 251 1 1200
+31363 killhouse PsiCorps_House 3
+31363 killhouse PsiCorps1_House 3
+31363 killhouse PsiCorps2_House 3
+31363 killhouse Chinese_House 3
+31363 killhouse ScorpionCell_House 3
+31363 killhouse Headquaters_House 3
+31363 killhouse Control_RU_House 3
+31363 place HTNK
+31363 produce HTNK
+31363 strikeobj YACXST 169 251 1 all
+31393 waitgone YACXST 169 251 1 1200
+31394 killhouse PsiCorps_House 3
+31394 killhouse PsiCorps1_House 3
+31394 killhouse PsiCorps2_House 3
+31394 killhouse Chinese_House 3
+31394 killhouse ScorpionCell_House 3
+31394 killhouse Headquaters_House 3
+31394 killhouse Control_RU_House 3
+31394 place HTNK
+31394 produce HTNK
+31394 strikeobj YACXST 169 251 1 all
+31424 waitgone YACXST 169 251 1 1200
+31426 killhouse PsiCorps_House 3
+31426 killhouse PsiCorps1_House 3
+31426 killhouse PsiCorps2_House 3
+31426 killhouse Chinese_House 3
+31426 killhouse ScorpionCell_House 3
+31426 killhouse Headquaters_House 3
+31426 killhouse Control_RU_House 3
+31426 place HTNK
+31426 produce HTNK
+31426 strikeobj YAYARD 174 78 1 all
+31456 waitgone YAYARD 174 78 1 1200
+31457 killhouse PsiCorps_House 3
+31457 killhouse PsiCorps1_House 3
+31457 killhouse PsiCorps2_House 3
+31457 killhouse Chinese_House 3
+31457 killhouse ScorpionCell_House 3
+31457 killhouse Headquaters_House 3
+31457 killhouse Control_RU_House 3
+31457 place HTNK
+31457 produce HTNK
+31457 strikeobj YAYARD 174 78 1 all
+31487 waitgone YAYARD 174 78 1 1200
+31488 killhouse PsiCorps_House 3
+31488 killhouse PsiCorps1_House 3
+31488 killhouse PsiCorps2_House 3
+31488 killhouse Chinese_House 3
+31488 killhouse ScorpionCell_House 3
+31488 killhouse Headquaters_House 3
+31488 killhouse Control_RU_House 3
+31488 place HTNK
+31488 produce HTNK
+31488 strikeobj YAYARD 174 78 1 all
+31518 waitgone YAYARD 174 78 1 1200
+31519 killhouse PsiCorps_House 3
+31519 killhouse PsiCorps1_House 3
+31519 killhouse PsiCorps2_House 3
+31519 killhouse Chinese_House 3
+31519 killhouse ScorpionCell_House 3
+31519 killhouse Headquaters_House 3
+31519 killhouse Control_RU_House 3
+31519 place HTNK
+31519 produce HTNK
+31519 strikeobj NACLON 186 78 1 all
+31549 waitgone NACLON 186 78 1 1200
+31550 killhouse PsiCorps_House 3
+31550 killhouse PsiCorps1_House 3
+31550 killhouse PsiCorps2_House 3
+31550 killhouse Chinese_House 3
+31550 killhouse ScorpionCell_House 3
+31550 killhouse Headquaters_House 3
+31550 killhouse Control_RU_House 3
+31550 place HTNK
+31550 produce HTNK
+31550 strikeobj NACLON 186 78 1 all
+31580 waitgone NACLON 186 78 1 1200
+31581 killhouse PsiCorps_House 3
+31581 killhouse PsiCorps1_House 3
+31581 killhouse PsiCorps2_House 3
+31581 killhouse Chinese_House 3
+31581 killhouse ScorpionCell_House 3
+31581 killhouse Headquaters_House 3
+31581 killhouse Control_RU_House 3
+31581 place HTNK
+31581 produce HTNK
+31581 strikeobj NACLON 186 78 1 all
+31611 waitgone NACLON 186 78 1 1200
+31612 killhouse PsiCorps_House 3
+31612 killhouse PsiCorps1_House 3
+31612 killhouse PsiCorps2_House 3
+31612 killhouse Chinese_House 3
+31612 killhouse ScorpionCell_House 3
+31612 killhouse Headquaters_House 3
+31612 killhouse Control_RU_House 3
+31612 place HTNK
+31612 produce HTNK
+31612 strikeobj NACLON 190 78 1 all
+31642 waitgone NACLON 190 78 1 1200
+31643 killhouse PsiCorps_House 3
+31643 killhouse PsiCorps1_House 3
+31643 killhouse PsiCorps2_House 3
+31643 killhouse Chinese_House 3
+31643 killhouse ScorpionCell_House 3
+31643 killhouse Headquaters_House 3
+31643 killhouse Control_RU_House 3
+31643 place HTNK
+31643 produce HTNK
+31643 strikeobj NACLON 190 78 1 all
+31673 waitgone NACLON 190 78 1 1200
+31674 killhouse PsiCorps_House 3
+31674 killhouse PsiCorps1_House 3
+31674 killhouse PsiCorps2_House 3
+31674 killhouse Chinese_House 3
+31674 killhouse ScorpionCell_House 3
+31674 killhouse Headquaters_House 3
+31674 killhouse Control_RU_House 3
+31674 place HTNK
+31674 produce HTNK
+31674 strikeobj NACLON 190 78 1 all
+31704 waitgone NACLON 190 78 1 1200
+31705 killhouse PsiCorps_House 3
+31705 killhouse PsiCorps1_House 3
+31705 killhouse PsiCorps2_House 3
+31705 killhouse Chinese_House 3
+31705 killhouse ScorpionCell_House 3
+31705 killhouse Headquaters_House 3
+31705 killhouse Control_RU_House 3
+31705 place HTNK
+31705 produce HTNK
+31705 strikeobj YAVULT 189 71 1 all
+31735 waitgone YAVULT 189 71 1 1200
+31736 killhouse PsiCorps_House 3
+31736 killhouse PsiCorps1_House 3
+31736 killhouse PsiCorps2_House 3
+31736 killhouse Chinese_House 3
+31736 killhouse ScorpionCell_House 3
+31736 killhouse Headquaters_House 3
+31736 killhouse Control_RU_House 3
+31736 place HTNK
+31736 produce HTNK
+31736 strikeobj YAVULT 189 71 1 all
+31766 waitgone YAVULT 189 71 1 1200
+31767 killhouse PsiCorps_House 3
+31767 killhouse PsiCorps1_House 3
+31767 killhouse PsiCorps2_House 3
+31767 killhouse Chinese_House 3
+31767 killhouse ScorpionCell_House 3
+31767 killhouse Headquaters_House 3
+31767 killhouse Control_RU_House 3
+31767 place HTNK
+31767 produce HTNK
+31767 strikeobj YAVULT 189 71 1 all
+31797 waitgone YAVULT 189 71 1 1200
+31798 killhouse PsiCorps_House 3
+31798 killhouse PsiCorps1_House 3
+31798 killhouse PsiCorps2_House 3
+31798 killhouse Chinese_House 3
+31798 killhouse ScorpionCell_House 3
+31798 killhouse Headquaters_House 3
+31798 killhouse Control_RU_House 3
+31798 place HTNK
+31798 produce HTNK
+31798 strikeobj YAPSIS 186 59 1 all
+31828 waitgone YAPSIS 186 59 1 1200
+31829 killhouse PsiCorps_House 3
+31829 killhouse PsiCorps1_House 3
+31829 killhouse PsiCorps2_House 3
+31829 killhouse Chinese_House 3
+31829 killhouse ScorpionCell_House 3
+31829 killhouse Headquaters_House 3
+31829 killhouse Control_RU_House 3
+31829 place HTNK
+31829 produce HTNK
+31829 strikeobj YAPSIS 186 59 1 all
+31859 waitgone YAPSIS 186 59 1 1200
+31860 killhouse PsiCorps_House 3
+31860 killhouse PsiCorps1_House 3
+31860 killhouse PsiCorps2_House 3
+31860 killhouse Chinese_House 3
+31860 killhouse ScorpionCell_House 3
+31860 killhouse Headquaters_House 3
+31860 killhouse Control_RU_House 3
+31860 place HTNK
+31860 produce HTNK
+31860 strikeobj YAPSIS 186 59 1 all
+31890 waitgone YAPSIS 186 59 1 1200
+31891 killhouse PsiCorps_House 3
+31891 killhouse PsiCorps1_House 3
+31891 killhouse PsiCorps2_House 3
+31891 killhouse Chinese_House 3
+31891 killhouse ScorpionCell_House 3
+31891 killhouse Headquaters_House 3
+31891 killhouse Control_RU_House 3
+31891 place HTNK
+31891 produce HTNK
+31891 strikeobj YATECH 181 49 1 all
+31921 waitgone YATECH 181 49 1 1200
+31922 killhouse PsiCorps_House 3
+31922 killhouse PsiCorps1_House 3
+31922 killhouse PsiCorps2_House 3
+31922 killhouse Chinese_House 3
+31922 killhouse ScorpionCell_House 3
+31922 killhouse Headquaters_House 3
+31922 killhouse Control_RU_House 3
+31922 place HTNK
+31922 produce HTNK
+31922 strikeobj YATECH 181 49 1 all
+31952 waitgone YATECH 181 49 1 1200
+31953 killhouse PsiCorps_House 3
+31953 killhouse PsiCorps1_House 3
+31953 killhouse PsiCorps2_House 3
+31953 killhouse Chinese_House 3
+31953 killhouse ScorpionCell_House 3
+31953 killhouse Headquaters_House 3
+31953 killhouse Control_RU_House 3
+31953 place HTNK
+31953 produce HTNK
+31953 strikeobj YATECH 181 49 1 all
+31983 waitgone YATECH 181 49 1 1200
+31984 killhouse PsiCorps_House 3
+31984 killhouse PsiCorps1_House 3
+31984 killhouse PsiCorps2_House 3
+31984 killhouse Chinese_House 3
+31984 killhouse ScorpionCell_House 3
+31984 killhouse Headquaters_House 3
+31984 killhouse Control_RU_House 3
+31984 place HTNK
+31984 produce HTNK
+31984 strikeobj NANRCT 188 44 1 all
+32014 waitgone NANRCT 188 44 1 1200
+32015 killhouse PsiCorps_House 3
+32015 killhouse PsiCorps1_House 3
+32015 killhouse PsiCorps2_House 3
+32015 killhouse Chinese_House 3
+32015 killhouse ScorpionCell_House 3
+32015 killhouse Headquaters_House 3
+32015 killhouse Control_RU_House 3
+32015 place HTNK
+32015 produce HTNK
+32015 strikeobj NANRCT 188 44 1 all
+32045 waitgone NANRCT 188 44 1 1200
+32046 killhouse PsiCorps_House 3
+32046 killhouse PsiCorps1_House 3
+32046 killhouse PsiCorps2_House 3
+32046 killhouse Chinese_House 3
+32046 killhouse ScorpionCell_House 3
+32046 killhouse Headquaters_House 3
+32046 killhouse Control_RU_House 3
+32046 place HTNK
+32046 produce HTNK
+32046 strikeobj NANRCT 188 44 1 all
+32076 waitgone NANRCT 188 44 1 1200
+32077 killhouse PsiCorps_House 3
+32077 killhouse PsiCorps1_House 3
+32077 killhouse PsiCorps2_House 3
+32077 killhouse Chinese_House 3
+32077 killhouse ScorpionCell_House 3
+32077 killhouse Headquaters_House 3
+32077 killhouse Control_RU_House 3
+32077 place HTNK
+32077 produce HTNK
+32077 strikeobj YAGNTC 180 37 1 all
+32107 waitgone YAGNTC 180 37 1 1200
+32108 killhouse PsiCorps_House 3
+32108 killhouse PsiCorps1_House 3
+32108 killhouse PsiCorps2_House 3
+32108 killhouse Chinese_House 3
+32108 killhouse ScorpionCell_House 3
+32108 killhouse Headquaters_House 3
+32108 killhouse Control_RU_House 3
+32108 place HTNK
+32108 produce HTNK
+32108 strikeobj YAGNTC 180 37 1 all
+32138 waitgone YAGNTC 180 37 1 1200
+32139 killhouse PsiCorps_House 3
+32139 killhouse PsiCorps1_House 3
+32139 killhouse PsiCorps2_House 3
+32139 killhouse Chinese_House 3
+32139 killhouse ScorpionCell_House 3
+32139 killhouse Headquaters_House 3
+32139 killhouse Control_RU_House 3
+32139 place HTNK
+32139 produce HTNK
+32139 strikeobj YAGNTC 180 37 1 all
+32169 waitgone YAGNTC 180 37 1 1200
+32170 killhouse PsiCorps_House 3
+32170 killhouse PsiCorps1_House 3
+32170 killhouse PsiCorps2_House 3
+32170 killhouse Chinese_House 3
+32170 killhouse ScorpionCell_House 3
+32170 killhouse Headquaters_House 3
+32170 killhouse Control_RU_House 3
+32170 place HTNK
+32170 produce HTNK
+32170 strikeobj YABRCK 166 47 1 all
+32200 waitgone YABRCK 166 47 1 1200
+32201 killhouse PsiCorps_House 3
+32201 killhouse PsiCorps1_House 3
+32201 killhouse PsiCorps2_House 3
+32201 killhouse Chinese_House 3
+32201 killhouse ScorpionCell_House 3
+32201 killhouse Headquaters_House 3
+32201 killhouse Control_RU_House 3
+32201 place HTNK
+32201 produce HTNK
+32201 strikeobj YABRCK 166 47 1 all
+32231 waitgone YABRCK 166 47 1 1200
+32232 killhouse PsiCorps_House 3
+32232 killhouse PsiCorps1_House 3
+32232 killhouse PsiCorps2_House 3
+32232 killhouse Chinese_House 3
+32232 killhouse ScorpionCell_House 3
+32232 killhouse Headquaters_House 3
+32232 killhouse Control_RU_House 3
+32232 place HTNK
+32232 produce HTNK
+32232 strikeobj YABRCK 166 47 1 all
+32262 waitgone YABRCK 166 47 1 1200
+32263 killhouse PsiCorps_House 3
+32263 killhouse PsiCorps1_House 3
+32263 killhouse PsiCorps2_House 3
+32263 killhouse Chinese_House 3
+32263 killhouse ScorpionCell_House 3
+32263 killhouse Headquaters_House 3
+32263 killhouse Control_RU_House 3
+32263 place HTNK
+32263 produce HTNK
+32263 strikeobj YAAIRF 158 43 1 all
+32293 waitgone YAAIRF 158 43 1 1200
+32294 killhouse PsiCorps_House 3
+32294 killhouse PsiCorps1_House 3
+32294 killhouse PsiCorps2_House 3
+32294 killhouse Chinese_House 3
+32294 killhouse ScorpionCell_House 3
+32294 killhouse Headquaters_House 3
+32294 killhouse Control_RU_House 3
+32294 place HTNK
+32294 produce HTNK
+32294 strikeobj YAAIRF 158 43 1 all
+32324 waitgone YAAIRF 158 43 1 1200
+32325 killhouse PsiCorps_House 3
+32325 killhouse PsiCorps1_House 3
+32325 killhouse PsiCorps2_House 3
+32325 killhouse Chinese_House 3
+32325 killhouse ScorpionCell_House 3
+32325 killhouse Headquaters_House 3
+32325 killhouse Control_RU_House 3
+32325 place HTNK
+32325 produce HTNK
+32325 strikeobj YAAIRF 158 43 1 all
+32355 waitgone YAAIRF 158 43 1 1200
+32356 killhouse PsiCorps_House 3
+32356 killhouse PsiCorps1_House 3
+32356 killhouse PsiCorps2_House 3
+32356 killhouse Chinese_House 3
+32356 killhouse ScorpionCell_House 3
+32356 killhouse Headquaters_House 3
+32356 killhouse Control_RU_House 3
+32356 place HTNK
+32356 produce HTNK
+32356 strikeobj NANRCT 174 60 1 all
+32386 waitgone NANRCT 174 60 1 1200
+32387 killhouse PsiCorps_House 3
+32387 killhouse PsiCorps1_House 3
+32387 killhouse PsiCorps2_House 3
+32387 killhouse Chinese_House 3
+32387 killhouse ScorpionCell_House 3
+32387 killhouse Headquaters_House 3
+32387 killhouse Control_RU_House 3
+32387 place HTNK
+32387 produce HTNK
+32387 strikeobj NANRCT 174 60 1 all
+32417 waitgone NANRCT 174 60 1 1200
+32418 killhouse PsiCorps_House 3
+32418 killhouse PsiCorps1_House 3
+32418 killhouse PsiCorps2_House 3
+32418 killhouse Chinese_House 3
+32418 killhouse ScorpionCell_House 3
+32418 killhouse Headquaters_House 3
+32418 killhouse Control_RU_House 3
+32418 place HTNK
+32418 produce HTNK
+32418 strikeobj NANRCT 174 60 1 all
+32448 waitgone NANRCT 174 60 1 1200
+32451 killhouse PsiCorps_House 3
+32451 killhouse PsiCorps1_House 3
+32451 killhouse PsiCorps2_House 3
+32451 killhouse Chinese_House 3
+32451 killhouse ScorpionCell_House 3
+32451 killhouse Headquaters_House 3
+32451 killhouse Control_RU_House 3
+32451 place HTNK
+32451 produce HTNK
+32451 strikeobj * 100 130 300 all
+32452 waitgone * 100 130 300 400
+32453 killhouse PsiCorps_House 3
+32453 killhouse PsiCorps1_House 3
+32453 killhouse PsiCorps2_House 3
+32453 killhouse Chinese_House 3
+32453 killhouse ScorpionCell_House 3
+32453 killhouse Headquaters_House 3
+32453 killhouse Control_RU_House 3
+32453 place HTNK
+32453 produce HTNK
+32453 strikeobj * 100 130 300 all
+32454 waitgone * 100 130 300 400
+32455 killhouse PsiCorps_House 3
+32455 killhouse PsiCorps1_House 3
+32455 killhouse PsiCorps2_House 3
+32455 killhouse Chinese_House 3
+32455 killhouse ScorpionCell_House 3
+32455 killhouse Headquaters_House 3
+32455 killhouse Control_RU_House 3
+32455 place HTNK
+32455 produce HTNK
+32455 strikeobj * 100 130 300 all
+32456 waitgone * 100 130 300 400
+32457 strikeobj GACNST 100 130 300 all
+32457 strikeobj NACNST 100 130 300 all
+32457 strikeobj YACNST 100 130 300 all
+32457 strikeobj GAWEAP 100 130 300 all
+32457 strikeobj NAWEAP 100 130 300 all
+32457 strikeobj YAWEAP 100 130 300 all
+32457 strikeobj GAAIRC 100 130 300 all
+32457 strikeobj GAYARD 100 130 300 all
+32457 strikeobj NAYARD 100 130 300 all
+32457 strikeobj YAYARD 100 130 300 all
+32457 strikeobj GAPILE 100 130 300 all
+32457 strikeobj NAHAND 100 130 300 all
+32457 strikeobj YABRCK 100 130 300 all
+32457 killhouse PsiCorps_House 3
+32457 killhouse PsiCorps1_House 3
+32457 killhouse PsiCorps2_House 3
+32457 killhouse Chinese_House 3
+32457 killhouse ScorpionCell_House 3
+32457 killhouse Headquaters_House 3
+32457 killhouse Control_RU_House 3
+32457 place HTNK
+32457 produce HTNK
+32657 killhouse PsiCorps_House 3
+32657 killhouse PsiCorps1_House 3
+32657 killhouse PsiCorps2_House 3
+32657 killhouse Chinese_House 3
+32657 killhouse ScorpionCell_House 3
+32657 killhouse Headquaters_House 3
+32657 killhouse Control_RU_House 3
+32657 place HTNK
+32657 produce HTNK
+32857 killhouse PsiCorps_House 3
+32857 killhouse PsiCorps1_House 3
+32857 killhouse PsiCorps2_House 3
+32857 killhouse Chinese_House 3
+32857 killhouse ScorpionCell_House 3
+32857 killhouse Headquaters_House 3
+32857 killhouse Control_RU_House 3
+32857 place HTNK
+32857 produce HTNK
+33057 killhouse PsiCorps_House 3
+33057 killhouse PsiCorps1_House 3
+33057 killhouse PsiCorps2_House 3
+33057 killhouse Chinese_House 3
+33057 killhouse ScorpionCell_House 3
+33057 killhouse Headquaters_House 3
+33057 killhouse Control_RU_House 3
+33057 place HTNK
+33057 produce HTNK
+33057 strikeobj * 100 130 300 all
+33058 waitgone * 100 130 300 400
+33059 killhouse PsiCorps_House 3
+33059 killhouse PsiCorps1_House 3
+33059 killhouse PsiCorps2_House 3
+33059 killhouse Chinese_House 3
+33059 killhouse ScorpionCell_House 3
+33059 killhouse Headquaters_House 3
+33059 killhouse Control_RU_House 3
+33059 place HTNK
+33059 produce HTNK
+33059 strikeobj * 100 130 300 all
+33060 waitgone * 100 130 300 400
+33061 killhouse PsiCorps_House 3
+33061 killhouse PsiCorps1_House 3
+33061 killhouse PsiCorps2_House 3
+33061 killhouse Chinese_House 3
+33061 killhouse ScorpionCell_House 3
+33061 killhouse Headquaters_House 3
+33061 killhouse Control_RU_House 3
+33061 place HTNK
+33061 produce HTNK
+33061 strikeobj * 100 130 300 all
+33062 waitgone * 100 130 300 400
+33063 killhouse PsiCorps_House 3
+33063 killhouse PsiCorps1_House 3
+33063 killhouse PsiCorps2_House 3
+33063 killhouse Chinese_House 3
+33063 killhouse ScorpionCell_House 3
+33063 killhouse Headquaters_House 3
+33063 killhouse Control_RU_House 3
+33063 place HTNK
+33063 produce HTNK
+33063 strikeobj * 100 130 300 all
+33064 waitgone * 100 130 300 400
+33065 strikeobj GACNST 100 130 300 all
+33065 strikeobj NACNST 100 130 300 all
+33065 strikeobj YACNST 100 130 300 all
+33065 strikeobj GAWEAP 100 130 300 all
+33065 strikeobj NAWEAP 100 130 300 all
+33065 strikeobj YAWEAP 100 130 300 all
+33065 strikeobj GAAIRC 100 130 300 all
+33065 strikeobj GAYARD 100 130 300 all
+33065 strikeobj NAYARD 100 130 300 all
+33065 strikeobj YAYARD 100 130 300 all
+33065 strikeobj GAPILE 100 130 300 all
+33065 strikeobj NAHAND 100 130 300 all
+33065 strikeobj YABRCK 100 130 300 all
+33065 killhouse PsiCorps_House 3
+33065 killhouse PsiCorps1_House 3
+33065 killhouse PsiCorps2_House 3
+33065 killhouse Chinese_House 3
+33065 killhouse ScorpionCell_House 3
+33065 killhouse Headquaters_House 3
+33065 killhouse Control_RU_House 3
+33065 place HTNK
+33065 produce HTNK
+33265 killhouse PsiCorps_House 3
+33265 killhouse PsiCorps1_House 3
+33265 killhouse PsiCorps2_House 3
+33265 killhouse Chinese_House 3
+33265 killhouse ScorpionCell_House 3
+33265 killhouse Headquaters_House 3
+33265 killhouse Control_RU_House 3
+33265 place HTNK
+33265 produce HTNK
+33465 killhouse PsiCorps_House 3
+33465 killhouse PsiCorps1_House 3
+33465 killhouse PsiCorps2_House 3
+33465 killhouse Chinese_House 3
+33465 killhouse ScorpionCell_House 3
+33465 killhouse Headquaters_House 3
+33465 killhouse Control_RU_House 3
+33465 place HTNK
+33465 produce HTNK
+33665 killhouse PsiCorps_House 3
+33665 killhouse PsiCorps1_House 3
+33665 killhouse PsiCorps2_House 3
+33665 killhouse Chinese_House 3
+33665 killhouse ScorpionCell_House 3
+33665 killhouse Headquaters_House 3
+33665 killhouse Control_RU_House 3
+33665 place HTNK
+33665 produce HTNK
+33665 strikeobj * 100 130 300 all
+33666 waitgone * 100 130 300 400
+33667 killhouse PsiCorps_House 3
+33667 killhouse PsiCorps1_House 3
+33667 killhouse PsiCorps2_House 3
+33667 killhouse Chinese_House 3
+33667 killhouse ScorpionCell_House 3
+33667 killhouse Headquaters_House 3
+33667 killhouse Control_RU_House 3
+33667 place HTNK
+33667 produce HTNK
+33667 strikeobj * 100 130 300 all
+33668 waitgone * 100 130 300 400
+33669 killhouse PsiCorps_House 3
+33669 killhouse PsiCorps1_House 3
+33669 killhouse PsiCorps2_House 3
+33669 killhouse Chinese_House 3
+33669 killhouse ScorpionCell_House 3
+33669 killhouse Headquaters_House 3
+33669 killhouse Control_RU_House 3
+33669 place HTNK
+33669 produce HTNK
+33669 strikeobj * 100 130 300 all
+33670 waitgone * 100 130 300 400
+33671 killhouse PsiCorps_House 3
+33671 killhouse PsiCorps1_House 3
+33671 killhouse PsiCorps2_House 3
+33671 killhouse Chinese_House 3
+33671 killhouse ScorpionCell_House 3
+33671 killhouse Headquaters_House 3
+33671 killhouse Control_RU_House 3
+33671 place HTNK
+33671 produce HTNK
+33671 strikeobj * 100 130 300 all
+33672 waitgone * 100 130 300 400
+33673 strikeobj GACNST 100 130 300 all
+33673 strikeobj NACNST 100 130 300 all
+33673 strikeobj YACNST 100 130 300 all
+33673 strikeobj GAWEAP 100 130 300 all
+33673 strikeobj NAWEAP 100 130 300 all
+33673 strikeobj YAWEAP 100 130 300 all
+33673 strikeobj GAAIRC 100 130 300 all
+33673 strikeobj GAYARD 100 130 300 all
+33673 strikeobj NAYARD 100 130 300 all
+33673 strikeobj YAYARD 100 130 300 all
+33673 strikeobj GAPILE 100 130 300 all
+33673 strikeobj NAHAND 100 130 300 all
+33673 strikeobj YABRCK 100 130 300 all
+33673 killhouse PsiCorps_House 3
+33673 killhouse PsiCorps1_House 3
+33673 killhouse PsiCorps2_House 3
+33673 killhouse Chinese_House 3
+33673 killhouse ScorpionCell_House 3
+33673 killhouse Headquaters_House 3
+33673 killhouse Control_RU_House 3
+33673 place HTNK
+33673 produce HTNK
+33873 killhouse PsiCorps_House 3
+33873 killhouse PsiCorps1_House 3
+33873 killhouse PsiCorps2_House 3
+33873 killhouse Chinese_House 3
+33873 killhouse ScorpionCell_House 3
+33873 killhouse Headquaters_House 3
+33873 killhouse Control_RU_House 3
+33873 place HTNK
+33873 produce HTNK
+34073 killhouse PsiCorps_House 3
+34073 killhouse PsiCorps1_House 3
+34073 killhouse PsiCorps2_House 3
+34073 killhouse Chinese_House 3
+34073 killhouse ScorpionCell_House 3
+34073 killhouse Headquaters_House 3
+34073 killhouse Control_RU_House 3
+34073 place HTNK
+34073 produce HTNK
+34273 killhouse PsiCorps_House 3
+34273 killhouse PsiCorps1_House 3
+34273 killhouse PsiCorps2_House 3
+34273 killhouse Chinese_House 3
+34273 killhouse ScorpionCell_House 3
+34273 killhouse Headquaters_House 3
+34273 killhouse Control_RU_House 3
+34273 place HTNK
+34273 produce HTNK
+34273 strikeobj * 100 130 300 all
+34274 waitgone * 100 130 300 400
+34275 killhouse PsiCorps_House 3
+34275 killhouse PsiCorps1_House 3
+34275 killhouse PsiCorps2_House 3
+34275 killhouse Chinese_House 3
+34275 killhouse ScorpionCell_House 3
+34275 killhouse Headquaters_House 3
+34275 killhouse Control_RU_House 3
+34275 place HTNK
+34275 produce HTNK
+34275 strikeobj * 100 130 300 all
+34276 waitgone * 100 130 300 400
+34277 killhouse PsiCorps_House 3
+34277 killhouse PsiCorps1_House 3
+34277 killhouse PsiCorps2_House 3
+34277 killhouse Chinese_House 3
+34277 killhouse ScorpionCell_House 3
+34277 killhouse Headquaters_House 3
+34277 killhouse Control_RU_House 3
+34277 place HTNK
+34277 produce HTNK
+34277 strikeobj * 100 130 300 all
+34278 waitgone * 100 130 300 400
+34279 killhouse PsiCorps_House 3
+34279 killhouse PsiCorps1_House 3
+34279 killhouse PsiCorps2_House 3
+34279 killhouse Chinese_House 3
+34279 killhouse ScorpionCell_House 3
+34279 killhouse Headquaters_House 3
+34279 killhouse Control_RU_House 3
+34279 place HTNK
+34279 produce HTNK
+34279 strikeobj * 100 130 300 all
+34280 waitgone * 100 130 300 400
+34281 strikeobj GACNST 100 130 300 all
+34281 strikeobj NACNST 100 130 300 all
+34281 strikeobj YACNST 100 130 300 all
+34281 strikeobj GAWEAP 100 130 300 all
+34281 strikeobj NAWEAP 100 130 300 all
+34281 strikeobj YAWEAP 100 130 300 all
+34281 strikeobj GAAIRC 100 130 300 all
+34281 strikeobj GAYARD 100 130 300 all
+34281 strikeobj NAYARD 100 130 300 all
+34281 strikeobj YAYARD 100 130 300 all
+34281 strikeobj GAPILE 100 130 300 all
+34281 strikeobj NAHAND 100 130 300 all
+34281 strikeobj YABRCK 100 130 300 all
+34281 killhouse PsiCorps_House 3
+34281 killhouse PsiCorps1_House 3
+34281 killhouse PsiCorps2_House 3
+34281 killhouse Chinese_House 3
+34281 killhouse ScorpionCell_House 3
+34281 killhouse Headquaters_House 3
+34281 killhouse Control_RU_House 3
+34281 place HTNK
+34281 produce HTNK
+34481 killhouse PsiCorps_House 3
+34481 killhouse PsiCorps1_House 3
+34481 killhouse PsiCorps2_House 3
+34481 killhouse Chinese_House 3
+34481 killhouse ScorpionCell_House 3
+34481 killhouse Headquaters_House 3
+34481 killhouse Control_RU_House 3
+34481 place HTNK
+34481 produce HTNK
+34681 killhouse PsiCorps_House 3
+34681 killhouse PsiCorps1_House 3
+34681 killhouse PsiCorps2_House 3
+34681 killhouse Chinese_House 3
+34681 killhouse ScorpionCell_House 3
+34681 killhouse Headquaters_House 3
+34681 killhouse Control_RU_House 3
+34681 place HTNK
+34681 produce HTNK
+34881 killhouse PsiCorps_House 3
+34881 killhouse PsiCorps1_House 3
+34881 killhouse PsiCorps2_House 3
+34881 killhouse Chinese_House 3
+34881 killhouse ScorpionCell_House 3
+34881 killhouse Headquaters_House 3
+34881 killhouse Control_RU_House 3
+34881 place HTNK
+34881 produce HTNK
+34881 strikeobj * 100 130 300 all
+34882 waitgone * 100 130 300 400
+34883 killhouse PsiCorps_House 3
+34883 killhouse PsiCorps1_House 3
+34883 killhouse PsiCorps2_House 3
+34883 killhouse Chinese_House 3
+34883 killhouse ScorpionCell_House 3
+34883 killhouse Headquaters_House 3
+34883 killhouse Control_RU_House 3
+34883 place HTNK
+34883 produce HTNK
+34883 strikeobj * 100 130 300 all
+34884 waitgone * 100 130 300 400
+34885 killhouse PsiCorps_House 3
+34885 killhouse PsiCorps1_House 3
+34885 killhouse PsiCorps2_House 3
+34885 killhouse Chinese_House 3
+34885 killhouse ScorpionCell_House 3
+34885 killhouse Headquaters_House 3
+34885 killhouse Control_RU_House 3
+34885 place HTNK
+34885 produce HTNK
+34885 strikeobj * 100 130 300 all
+34886 waitgone * 100 130 300 400
+34887 killhouse PsiCorps_House 3
+34887 killhouse PsiCorps1_House 3
+34887 killhouse PsiCorps2_House 3
+34887 killhouse Chinese_House 3
+34887 killhouse ScorpionCell_House 3
+34887 killhouse Headquaters_House 3
+34887 killhouse Control_RU_House 3
+34887 place HTNK
+34887 produce HTNK
+34887 strikeobj * 100 130 300 all
+34888 waitgone * 100 130 300 400
+34889 strikeobj GACNST 100 130 300 all
+34889 strikeobj NACNST 100 130 300 all
+34889 strikeobj YACNST 100 130 300 all
+34889 strikeobj GAWEAP 100 130 300 all
+34889 strikeobj NAWEAP 100 130 300 all
+34889 strikeobj YAWEAP 100 130 300 all
+34889 strikeobj GAAIRC 100 130 300 all
+34889 strikeobj GAYARD 100 130 300 all
+34889 strikeobj NAYARD 100 130 300 all
+34889 strikeobj YAYARD 100 130 300 all
+34889 strikeobj GAPILE 100 130 300 all
+34889 strikeobj NAHAND 100 130 300 all
+34889 strikeobj YABRCK 100 130 300 all
+34889 killhouse PsiCorps_House 3
+34889 killhouse PsiCorps1_House 3
+34889 killhouse PsiCorps2_House 3
+34889 killhouse Chinese_House 3
+34889 killhouse ScorpionCell_House 3
+34889 killhouse Headquaters_House 3
+34889 killhouse Control_RU_House 3
+34889 place HTNK
+34889 produce HTNK
+35089 killhouse PsiCorps_House 3
+35089 killhouse PsiCorps1_House 3
+35089 killhouse PsiCorps2_House 3
+35089 killhouse Chinese_House 3
+35089 killhouse ScorpionCell_House 3
+35089 killhouse Headquaters_House 3
+35089 killhouse Control_RU_House 3
+35089 place HTNK
+35089 produce HTNK
+35289 killhouse PsiCorps_House 3
+35289 killhouse PsiCorps1_House 3
+35289 killhouse PsiCorps2_House 3
+35289 killhouse Chinese_House 3
+35289 killhouse ScorpionCell_House 3
+35289 killhouse Headquaters_House 3
+35289 killhouse Control_RU_House 3
+35289 place HTNK
+35289 produce HTNK
+35489 killhouse PsiCorps_House 3
+35489 killhouse PsiCorps1_House 3
+35489 killhouse PsiCorps2_House 3
+35489 killhouse Chinese_House 3
+35489 killhouse ScorpionCell_House 3
+35489 killhouse Headquaters_House 3
+35489 killhouse Control_RU_House 3
+35489 place HTNK
+35489 produce HTNK
+35489 strikeobj * 100 130 300 all
+35490 waitgone * 100 130 300 400
+35491 killhouse PsiCorps_House 3
+35491 killhouse PsiCorps1_House 3
+35491 killhouse PsiCorps2_House 3
+35491 killhouse Chinese_House 3
+35491 killhouse ScorpionCell_House 3
+35491 killhouse Headquaters_House 3
+35491 killhouse Control_RU_House 3
+35491 place HTNK
+35491 produce HTNK
+35491 strikeobj * 100 130 300 all
+35492 waitgone * 100 130 300 400
+35493 killhouse PsiCorps_House 3
+35493 killhouse PsiCorps1_House 3
+35493 killhouse PsiCorps2_House 3
+35493 killhouse Chinese_House 3
+35493 killhouse ScorpionCell_House 3
+35493 killhouse Headquaters_House 3
+35493 killhouse Control_RU_House 3
+35493 place HTNK
+35493 produce HTNK
+35493 strikeobj * 100 130 300 all
+35494 waitgone * 100 130 300 400
+35495 killhouse PsiCorps_House 3
+35495 killhouse PsiCorps1_House 3
+35495 killhouse PsiCorps2_House 3
+35495 killhouse Chinese_House 3
+35495 killhouse ScorpionCell_House 3
+35495 killhouse Headquaters_House 3
+35495 killhouse Control_RU_House 3
+35495 place HTNK
+35495 produce HTNK
+35495 strikeobj * 100 130 300 all
+35496 waitgone * 100 130 300 400
+35497 strikeobj GACNST 100 130 300 all
+35497 strikeobj NACNST 100 130 300 all
+35497 strikeobj YACNST 100 130 300 all
+35497 strikeobj GAWEAP 100 130 300 all
+35497 strikeobj NAWEAP 100 130 300 all
+35497 strikeobj YAWEAP 100 130 300 all
+35497 strikeobj GAAIRC 100 130 300 all
+35497 strikeobj GAYARD 100 130 300 all
+35497 strikeobj NAYARD 100 130 300 all
+35497 strikeobj YAYARD 100 130 300 all
+35497 strikeobj GAPILE 100 130 300 all
+35497 strikeobj NAHAND 100 130 300 all
+35497 strikeobj YABRCK 100 130 300 all
+35497 killhouse PsiCorps_House 3
+35497 killhouse PsiCorps1_House 3
+35497 killhouse PsiCorps2_House 3
+35497 killhouse Chinese_House 3
+35497 killhouse ScorpionCell_House 3
+35497 killhouse Headquaters_House 3
+35497 killhouse Control_RU_House 3
+35497 place HTNK
+35497 produce HTNK
+35697 killhouse PsiCorps_House 3
+35697 killhouse PsiCorps1_House 3
+35697 killhouse PsiCorps2_House 3
+35697 killhouse Chinese_House 3
+35697 killhouse ScorpionCell_House 3
+35697 killhouse Headquaters_House 3
+35697 killhouse Control_RU_House 3
+35697 place HTNK
+35697 produce HTNK
+35897 killhouse PsiCorps_House 3
+35897 killhouse PsiCorps1_House 3
+35897 killhouse PsiCorps2_House 3
+35897 killhouse Chinese_House 3
+35897 killhouse ScorpionCell_House 3
+35897 killhouse Headquaters_House 3
+35897 killhouse Control_RU_House 3
+35897 place HTNK
+35897 produce HTNK
+36097 killhouse PsiCorps_House 3
+36097 killhouse PsiCorps1_House 3
+36097 killhouse PsiCorps2_House 3
+36097 killhouse Chinese_House 3
+36097 killhouse ScorpionCell_House 3
+36097 killhouse Headquaters_House 3
+36097 killhouse Control_RU_House 3
+36097 place HTNK
+36097 produce HTNK
+36097 strikeobj * 100 130 300 all
+36098 waitgone * 100 130 300 400
+36099 killhouse PsiCorps_House 3
+36099 killhouse PsiCorps1_House 3
+36099 killhouse PsiCorps2_House 3
+36099 killhouse Chinese_House 3
+36099 killhouse ScorpionCell_House 3
+36099 killhouse Headquaters_House 3
+36099 killhouse Control_RU_House 3
+36099 place HTNK
+36099 produce HTNK
+36099 strikeobj * 100 130 300 all
+36100 waitgone * 100 130 300 400
+36101 killhouse PsiCorps_House 3
+36101 killhouse PsiCorps1_House 3
+36101 killhouse PsiCorps2_House 3
+36101 killhouse Chinese_House 3
+36101 killhouse ScorpionCell_House 3
+36101 killhouse Headquaters_House 3
+36101 killhouse Control_RU_House 3
+36101 place HTNK
+36101 produce HTNK
+36101 strikeobj * 100 130 300 all
+36102 waitgone * 100 130 300 400
+36103 killhouse PsiCorps_House 3
+36103 killhouse PsiCorps1_House 3
+36103 killhouse PsiCorps2_House 3
+36103 killhouse Chinese_House 3
+36103 killhouse ScorpionCell_House 3
+36103 killhouse Headquaters_House 3
+36103 killhouse Control_RU_House 3
+36103 place HTNK
+36103 produce HTNK
+36103 strikeobj * 100 130 300 all
+36104 waitgone * 100 130 300 400
+36105 strikeobj GACNST 100 130 300 all
+36105 strikeobj NACNST 100 130 300 all
+36105 strikeobj YACNST 100 130 300 all
+36105 strikeobj GAWEAP 100 130 300 all
+36105 strikeobj NAWEAP 100 130 300 all
+36105 strikeobj YAWEAP 100 130 300 all
+36105 strikeobj GAAIRC 100 130 300 all
+36105 strikeobj GAYARD 100 130 300 all
+36105 strikeobj NAYARD 100 130 300 all
+36105 strikeobj YAYARD 100 130 300 all
+36105 strikeobj GAPILE 100 130 300 all
+36105 strikeobj NAHAND 100 130 300 all
+36105 strikeobj YABRCK 100 130 300 all
+36105 killhouse PsiCorps_House 3
+36105 killhouse PsiCorps1_House 3
+36105 killhouse PsiCorps2_House 3
+36105 killhouse Chinese_House 3
+36105 killhouse ScorpionCell_House 3
+36105 killhouse Headquaters_House 3
+36105 killhouse Control_RU_House 3
+36105 place HTNK
+36105 produce HTNK
+36305 killhouse PsiCorps_House 3
+36305 killhouse PsiCorps1_House 3
+36305 killhouse PsiCorps2_House 3
+36305 killhouse Chinese_House 3
+36305 killhouse ScorpionCell_House 3
+36305 killhouse Headquaters_House 3
+36305 killhouse Control_RU_House 3
+36305 place HTNK
+36305 produce HTNK
+36505 killhouse PsiCorps_House 3
+36505 killhouse PsiCorps1_House 3
+36505 killhouse PsiCorps2_House 3
+36505 killhouse Chinese_House 3
+36505 killhouse ScorpionCell_House 3
+36505 killhouse Headquaters_House 3
+36505 killhouse Control_RU_House 3
+36505 place HTNK
+36505 produce HTNK
+36705 killhouse PsiCorps_House 3
+36705 killhouse PsiCorps1_House 3
+36705 killhouse PsiCorps2_House 3
+36705 killhouse Chinese_House 3
+36705 killhouse ScorpionCell_House 3
+36705 killhouse Headquaters_House 3
+36705 killhouse Control_RU_House 3
+36705 place HTNK
+36705 produce HTNK
+36705 strikeobj * 100 130 300 all
+36706 waitgone * 100 130 300 400
+36707 killhouse PsiCorps_House 3
+36707 killhouse PsiCorps1_House 3
+36707 killhouse PsiCorps2_House 3
+36707 killhouse Chinese_House 3
+36707 killhouse ScorpionCell_House 3
+36707 killhouse Headquaters_House 3
+36707 killhouse Control_RU_House 3
+36707 place HTNK
+36707 produce HTNK
+36707 strikeobj * 100 130 300 all
+36708 waitgone * 100 130 300 400
+36709 killhouse PsiCorps_House 3
+36709 killhouse PsiCorps1_House 3
+36709 killhouse PsiCorps2_House 3
+36709 killhouse Chinese_House 3
+36709 killhouse ScorpionCell_House 3
+36709 killhouse Headquaters_House 3
+36709 killhouse Control_RU_House 3
+36709 place HTNK
+36709 produce HTNK
+36709 strikeobj * 100 130 300 all
+36710 waitgone * 100 130 300 400
+36711 killhouse PsiCorps_House 3
+36711 killhouse PsiCorps1_House 3
+36711 killhouse PsiCorps2_House 3
+36711 killhouse Chinese_House 3
+36711 killhouse ScorpionCell_House 3
+36711 killhouse Headquaters_House 3
+36711 killhouse Control_RU_House 3
+36711 place HTNK
+36711 produce HTNK
+36711 strikeobj * 100 130 300 all
+36712 waitgone * 100 130 300 400
+36713 strikeobj GACNST 100 130 300 all
+36713 strikeobj NACNST 100 130 300 all
+36713 strikeobj YACNST 100 130 300 all
+36713 strikeobj GAWEAP 100 130 300 all
+36713 strikeobj NAWEAP 100 130 300 all
+36713 strikeobj YAWEAP 100 130 300 all
+36713 strikeobj GAAIRC 100 130 300 all
+36713 strikeobj GAYARD 100 130 300 all
+36713 strikeobj NAYARD 100 130 300 all
+36713 strikeobj YAYARD 100 130 300 all
+36713 strikeobj GAPILE 100 130 300 all
+36713 strikeobj NAHAND 100 130 300 all
+36713 strikeobj YABRCK 100 130 300 all
+36713 killhouse PsiCorps_House 3
+36713 killhouse PsiCorps1_House 3
+36713 killhouse PsiCorps2_House 3
+36713 killhouse Chinese_House 3
+36713 killhouse ScorpionCell_House 3
+36713 killhouse Headquaters_House 3
+36713 killhouse Control_RU_House 3
+36713 place HTNK
+36713 produce HTNK
+36913 killhouse PsiCorps_House 3
+36913 killhouse PsiCorps1_House 3
+36913 killhouse PsiCorps2_House 3
+36913 killhouse Chinese_House 3
+36913 killhouse ScorpionCell_House 3
+36913 killhouse Headquaters_House 3
+36913 killhouse Control_RU_House 3
+36913 place HTNK
+36913 produce HTNK
+37113 killhouse PsiCorps_House 3
+37113 killhouse PsiCorps1_House 3
+37113 killhouse PsiCorps2_House 3
+37113 killhouse Chinese_House 3
+37113 killhouse ScorpionCell_House 3
+37113 killhouse Headquaters_House 3
+37113 killhouse Control_RU_House 3
+37113 place HTNK
+37113 produce HTNK
+37313 killhouse PsiCorps_House 3
+37313 killhouse PsiCorps1_House 3
+37313 killhouse PsiCorps2_House 3
+37313 killhouse Chinese_House 3
+37313 killhouse ScorpionCell_House 3
+37313 killhouse Headquaters_House 3
+37313 killhouse Control_RU_House 3
+37313 place HTNK
+37313 produce HTNK
+37313 strikeobj * 100 130 300 all
+37314 waitgone * 100 130 300 400
+37315 killhouse PsiCorps_House 3
+37315 killhouse PsiCorps1_House 3
+37315 killhouse PsiCorps2_House 3
+37315 killhouse Chinese_House 3
+37315 killhouse ScorpionCell_House 3
+37315 killhouse Headquaters_House 3
+37315 killhouse Control_RU_House 3
+37315 place HTNK
+37315 produce HTNK
+37315 strikeobj * 100 130 300 all
+37316 waitgone * 100 130 300 400
+37317 killhouse PsiCorps_House 3
+37317 killhouse PsiCorps1_House 3
+37317 killhouse PsiCorps2_House 3
+37317 killhouse Chinese_House 3
+37317 killhouse ScorpionCell_House 3
+37317 killhouse Headquaters_House 3
+37317 killhouse Control_RU_House 3
+37317 place HTNK
+37317 produce HTNK
+37317 strikeobj * 100 130 300 all
+37318 waitgone * 100 130 300 400
+37319 killhouse PsiCorps_House 3
+37319 killhouse PsiCorps1_House 3
+37319 killhouse PsiCorps2_House 3
+37319 killhouse Chinese_House 3
+37319 killhouse ScorpionCell_House 3
+37319 killhouse Headquaters_House 3
+37319 killhouse Control_RU_House 3
+37319 place HTNK
+37319 produce HTNK
+37319 strikeobj * 100 130 300 all
+37320 waitgone * 100 130 300 400
+37321 strikeobj GACNST 100 130 300 all
+37321 strikeobj NACNST 100 130 300 all
+37321 strikeobj YACNST 100 130 300 all
+37321 strikeobj GAWEAP 100 130 300 all
+37321 strikeobj NAWEAP 100 130 300 all
+37321 strikeobj YAWEAP 100 130 300 all
+37321 strikeobj GAAIRC 100 130 300 all
+37321 strikeobj GAYARD 100 130 300 all
+37321 strikeobj NAYARD 100 130 300 all
+37321 strikeobj YAYARD 100 130 300 all
+37321 strikeobj GAPILE 100 130 300 all
+37321 strikeobj NAHAND 100 130 300 all
+37321 strikeobj YABRCK 100 130 300 all
+37321 killhouse PsiCorps_House 3
+37321 killhouse PsiCorps1_House 3
+37321 killhouse PsiCorps2_House 3
+37321 killhouse Chinese_House 3
+37321 killhouse ScorpionCell_House 3
+37321 killhouse Headquaters_House 3
+37321 killhouse Control_RU_House 3
+37321 place HTNK
+37321 produce HTNK
+37521 killhouse PsiCorps_House 3
+37521 killhouse PsiCorps1_House 3
+37521 killhouse PsiCorps2_House 3
+37521 killhouse Chinese_House 3
+37521 killhouse ScorpionCell_House 3
+37521 killhouse Headquaters_House 3
+37521 killhouse Control_RU_House 3
+37521 place HTNK
+37521 produce HTNK
+37721 killhouse PsiCorps_House 3
+37721 killhouse PsiCorps1_House 3
+37721 killhouse PsiCorps2_House 3
+37721 killhouse Chinese_House 3
+37721 killhouse ScorpionCell_House 3
+37721 killhouse Headquaters_House 3
+37721 killhouse Control_RU_House 3
+37721 place HTNK
+37721 produce HTNK
+37921 killhouse PsiCorps_House 3
+37921 killhouse PsiCorps1_House 3
+37921 killhouse PsiCorps2_House 3
+37921 killhouse Chinese_House 3
+37921 killhouse ScorpionCell_House 3
+37921 killhouse Headquaters_House 3
+37921 killhouse Control_RU_House 3
+37921 place HTNK
+37921 produce HTNK
+37921 strikeobj * 100 130 300 all
+37922 waitgone * 100 130 300 400
+37923 killhouse PsiCorps_House 3
+37923 killhouse PsiCorps1_House 3
+37923 killhouse PsiCorps2_House 3
+37923 killhouse Chinese_House 3
+37923 killhouse ScorpionCell_House 3
+37923 killhouse Headquaters_House 3
+37923 killhouse Control_RU_House 3
+37923 place HTNK
+37923 produce HTNK
+37923 strikeobj * 100 130 300 all
+37924 waitgone * 100 130 300 400
+37925 killhouse PsiCorps_House 3
+37925 killhouse PsiCorps1_House 3
+37925 killhouse PsiCorps2_House 3
+37925 killhouse Chinese_House 3
+37925 killhouse ScorpionCell_House 3
+37925 killhouse Headquaters_House 3
+37925 killhouse Control_RU_House 3
+37925 place HTNK
+37925 produce HTNK
+37925 strikeobj * 100 130 300 all
+37926 waitgone * 100 130 300 400
+37927 killhouse PsiCorps_House 3
+37927 killhouse PsiCorps1_House 3
+37927 killhouse PsiCorps2_House 3
+37927 killhouse Chinese_House 3
+37927 killhouse ScorpionCell_House 3
+37927 killhouse Headquaters_House 3
+37927 killhouse Control_RU_House 3
+37927 place HTNK
+37927 produce HTNK
+37927 strikeobj * 100 130 300 all
+37928 waitgone * 100 130 300 400
+37929 strikeobj GACNST 100 130 300 all
+37929 strikeobj NACNST 100 130 300 all
+37929 strikeobj YACNST 100 130 300 all
+37929 strikeobj GAWEAP 100 130 300 all
+37929 strikeobj NAWEAP 100 130 300 all
+37929 strikeobj YAWEAP 100 130 300 all
+37929 strikeobj GAAIRC 100 130 300 all
+37929 strikeobj GAYARD 100 130 300 all
+37929 strikeobj NAYARD 100 130 300 all
+37929 strikeobj YAYARD 100 130 300 all
+37929 strikeobj GAPILE 100 130 300 all
+37929 strikeobj NAHAND 100 130 300 all
+37929 strikeobj YABRCK 100 130 300 all
+37929 killhouse PsiCorps_House 3
+37929 killhouse PsiCorps1_House 3
+37929 killhouse PsiCorps2_House 3
+37929 killhouse Chinese_House 3
+37929 killhouse ScorpionCell_House 3
+37929 killhouse Headquaters_House 3
+37929 killhouse Control_RU_House 3
+37929 place HTNK
+37929 produce HTNK
+38129 killhouse PsiCorps_House 3
+38129 killhouse PsiCorps1_House 3
+38129 killhouse PsiCorps2_House 3
+38129 killhouse Chinese_House 3
+38129 killhouse ScorpionCell_House 3
+38129 killhouse Headquaters_House 3
+38129 killhouse Control_RU_House 3
+38129 place HTNK
+38129 produce HTNK
+38329 killhouse PsiCorps_House 3
+38329 killhouse PsiCorps1_House 3
+38329 killhouse PsiCorps2_House 3
+38329 killhouse Chinese_House 3
+38329 killhouse ScorpionCell_House 3
+38329 killhouse Headquaters_House 3
+38329 killhouse Control_RU_House 3
+38329 place HTNK
+38329 produce HTNK
+38529 killhouse PsiCorps_House 3
+38529 killhouse PsiCorps1_House 3
+38529 killhouse PsiCorps2_House 3
+38529 killhouse Chinese_House 3
+38529 killhouse ScorpionCell_House 3
+38529 killhouse Headquaters_House 3
+38529 killhouse Control_RU_House 3
+38529 place HTNK
+38529 produce HTNK
+38529 strikeobj * 100 130 300 all
+38530 waitgone * 100 130 300 400
+38532 waittrigger 01000592 3000
+38533 waittrigger 01000598 3000
+38834 quit
