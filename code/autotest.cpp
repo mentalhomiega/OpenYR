@@ -250,6 +250,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <crtdbg.h>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
@@ -14461,6 +14462,17 @@ static bool Read_Script(char const * filename, int depth)
 }
 
 
+// A failed assertion of a Debug build goes to stderr and into a crash report. The C runtime would show a message box and wait for an answer.
+static void Report_Assertions_Without_A_Box(void)
+{
+	_set_error_mode(_OUT_TO_STDERR);
+	for (int kind : {_CRT_ERROR, _CRT_ASSERT}) {
+		_CrtSetReportMode(kind, _CRTDBG_MODE_FILE);
+		_CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
+	}
+}
+
+
 /// <summary>
 /// Reads a test script and turns unattended mode on. Steps are played in file order.
 /// </summary>
@@ -14472,6 +14484,7 @@ bool AutoTest_Load(char const * filename)
 		return(false);
 	}
 	Active = true;
+	Report_Assertions_Without_A_Box();
 	return(true);
 }
 

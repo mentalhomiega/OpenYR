@@ -3,7 +3,7 @@
 `-AUTOTEST=<script>` runs a game that tests itself. The window stays hidden, the game behaves as
 though it has the focus, and it ignores the real mouse and keyboard: the cursor rests at (200, 200)
 with no button pressed, and it is never captured, confined or moved. A crash saves its report
-without showing the crash dialog. A test can therefore run while someone uses the computer.
+without showing the crash dialog, and so does a failed assertion of a Debug build. A test can therefore run while someone uses the computer.
 
 Combine it with `-SPAWN` to start a skirmish straight away. `scripts/run_autotest.ps1`, in the OpenYR tools repository (the workspace that hosts this one), writes a muted settings file and a `SPAWN.INI`, then starts
 the game this way.
