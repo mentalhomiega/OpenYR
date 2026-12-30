@@ -23,18 +23,12 @@
 
 namespace Fuzz
 {
-	// Calls the function with a straw over the bytes. A BufferStraw of length zero reads without
-	// a limit, so an empty input gets a straw that has nothing to give.
+	// Calls the function with a straw over the bytes.
 	template <typename Function>
 	void With_Straw(Bytes const & bytes, Function && function)
 	{
-		if (bytes.empty()) {
-			Straw nothing;
-			function(nothing);
-		} else {
-			BufferStraw straw(bytes.data(), (int)bytes.size());
-			function(straw);
-		}
+		BufferStraw straw(bytes.data(), (int)bytes.size());
+		function(straw);
 	}
 
 
