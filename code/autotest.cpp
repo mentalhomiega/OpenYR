@@ -5626,6 +5626,37 @@ static void Listhouse_Step(StepType const & step)
 }
 
 
+// mapobjects: writes every object on the map in short form, several to a line, each as its type, rtti, cell and strength, with an
+// i after an insignificant one. A line names the house of its objects, and a last line says how many there were.
+static void Mapobjects_Step(StepType const &)
+{
+	constexpr std::size_t line_length = 700;
+	std::map<HouseClass const *, std::string> lines;
+	int count = 0;
+	auto const write = [](HouseClass const * house, std::string & line) {
+		DebugString("AUTOTEST   mapobjects %s:%s\n", house->Class->Name(), line.c_str());
+		line.clear();
+	};
+	For_Technos(
+		[](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0);},
+		[&](TechnoClass * techno) {
+			std::string & line = lines[techno->House];
+			line += std::string(" ") + techno->TClass->Name() + "/" + std::to_string((int)techno->What_Am_I()) + "/" + std::to_string((int)techno->Get_Cell().X) + ","
+				+ std::to_string((int)techno->Get_Cell().Y) + "/" + std::to_string(techno->Strength) + (techno->TClass->IsInsignificant ? "i" : "");
+			count++;
+			if (line.size() >= line_length) {
+				write(techno->House, line);
+			}
+		});
+	for (auto & [house, line] : lines) {
+		if (!line.empty()) {
+			write(house, line);
+		}
+	}
+	DebugString("AUTOTEST   mapobjects done: %d objects\n", count);
+}
+
+
 // threatscan <TypeID> <ThreatType flags>: the target the first object of the type owned by a house that is no ally of the player picks anywhere on the map for those flags.
 static void Threatscan_Step(StepType const & step)
 {
@@ -13164,6 +13195,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
+		{"mapobjects", Mapobjects_Step},
 		{"soldierwatch", Soldierwatch_Step},
 		{"loadwatch", Loadwatch_Step},
 		{"allhunt", Allhunt_Step},
