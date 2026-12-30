@@ -24,17 +24,17 @@
 			<div class="setting tall" id="modes-row" desc="The screen size the game switches to. You are asked to keep it before it stays."><span class="caption">Resolution</span><div id="modes" class="list"><div class="rows">
 				<div class="item" data-for="mode : modes" data-class-selected="it_index == selected" data-event-click="queue('select', it_index)">{{mode.label}}</div>
 			</div></div></div>
-			<div class="setting" id="scale-row" desc="The size of the menus and in-game panels. Automatic picks one that fits the screen."><span class="caption">UI scale</span><select id="scale" data-value="scale" data-event-change="queue('scale', ev.value)">
+			<div class="setting" id="scale-row" desc="The size of the menus and in-game panels. Auto picks one that fits the screen."><span class="caption">UI scale</span><select id="scale" data-value="scale" data-event-change="queue('scale', ev.value)">
 				<option data-for="entry : scales" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
-			<div class="setting" id="windowsize-row" desc="The size of the game window when it is not fullscreen. Match resolution uses the screen size."><span class="caption">Window size</span><select id="windowsize" data-value="windowsize" data-event-change="queue('windowsize', ev.value)">
+			<div class="setting" id="windowsize-row" desc="The size of the game window when it is not fullscreen. Match resolution uses the size picked under Resolution."><span class="caption">Window size</span><select id="windowsize" data-value="windowsize" data-event-change="queue('windowsize', ev.value)">
 				<option data-for="entry : windowsizes" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
 
 			<p class="section">Window</p>
 			<label class="check setting" id="switch-fullscreen" desc="Fills the screen with a borderless window. Off runs the game in a window."><span class="caption">Fullscreen</span><input type="checkbox" id="fullscreen" data-attrif-checked="fullscreen" data-event-click="queue('fullscreen', fullscreen ? 0 : 1)"/></label>
 			<label class="check setting" id="switch-vsync" desc="Waits for the screen to refresh before it draws a frame, which stops tearing. It can add a little delay."><span class="caption">V-Sync</span><input type="checkbox" id="vsync" data-attrif-checked="vsync" data-event-click="queue('vsync', vsync ? 0 : 1)"/></label>
-			<div class="setting" id="framelimit-row" desc="The most frames a second the game draws. Off leaves the rate uncapped."><span class="caption">Frame rate limit</span><select id="framelimit" data-value="framelimit" data-event-change="queue('framelimit', ev.value)">
+			<div class="setting" id="framelimit-row" desc="The most frames a second the game draws. Display refresh follows the screen, and Unlimited sets no cap."><span class="caption">Frame rate limit</span><select id="framelimit" data-value="framelimit" data-event-change="queue('framelimit', ev.value)">
 				<option data-for="entry : framelimits" data-attr-value="it_index">{{entry.label}}</option>
 			</select></div>
 			<label class="check setting" id="switch-show-fps" desc="Shows the frames drawn each second in the corner of the screen."><span class="caption">Show FPS</span><input type="checkbox" id="show-fps" data-attrif-checked="showfps" data-event-click="queue('showfps', showfps ? 0 : 1)"/></label>

@@ -65,7 +65,7 @@ static std::string_view const STATE_STEPS[] = {
 	"samplechanges", "samplevisible", "spawntrack", "sampleprod", "samplevet", "samplesuper", "samplebullets", "sampleslaves",
 	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "killanims", "landed",
 	"vanims", "movesounds", "particles", "veinholes", "treehit", "trees", "randommap", "terrainonore",
-	"triggercoverage", "trigaction", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
+	"triggercoverage", "trigaction", "tagactions", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
 	"crate", "crateat", "cratecensus", "occupy", "rank", "veterancy", "credits", "uimd", "ally", "transfer",
 	"beacontext", "savefields", "factories", "psychic", "psychiclines", "produceai", "findpath",
 	"enemyfindpath", "cellthreat", "cellwalk", "removecrate", "entergrid", "cmove", "hunt", "idle", "givemission", "repairmission",

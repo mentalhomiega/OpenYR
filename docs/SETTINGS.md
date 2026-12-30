@@ -8,7 +8,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 
 | Setting | Tab | Key | Default |
 |---|---|---|---|
-| Power and harvester counters | Game | `[Options] ShowSidebarCounters` | off |
+| Sidebar counters | Game | `[Options] ShowSidebarCounters` | off |
 | Autosave (Off, 5, 10, 15, 30 minutes of play) | Game | `[Options] AutoSaveMinutes` | 10 |
 | Objective saves | Game | `[Options] AutoSaveObjectives` | on |
 | Record replays | Game | `[Options] RecordReplays` | off |
@@ -26,7 +26,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Modern interface | Graphics | `[Options] InterfaceStyle` (`Modern` or `Classic`) | Modern |
 | Motion smoothing | Graphics | `[Video] RenderFrameRate` | Match display |
 | Extended zoom | Graphics | `[Video] ZoomOutView` (`Original` or `4K`) | `Original` |
-| Whole effects on buildings | Graphics | `[Video] EffectsOverBuildings` | on |
+| Whole effects | Graphics | `[Video] EffectsOverBuildings` | on |
 | Airstrike recharge | Graphics | `[Options] AirstrikeRechargeCue` | on |
 | Live pause background | Graphics | `[Options] LiveMenuBackground` | on |
 | Performance overlay | Graphics | `[Video] PerfOverlay` (`Off`, `Basic` or `Detailed`) | `Off` |
@@ -42,11 +42,11 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Lobby alerts | Audio | `[Audio] LobbyAlerts` (`On`, `Sound Only` or `Off`) | On |
 | Render thread, Fastest graphics card, Parallel path searches, Path search threads | Performance | `[Video] RenderThread`, `[Video] FastestGpu`, `[Options] ParallelPaths`, `[Options] PathThreads` | off, on, off, Auto |
 
-- Power and harvester counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
+- Sidebar counters draws the power surplus and the harvesters at work beside the credits. A mod or map can show them whatever the setting says.
 - Support powers tab is described on [its key page](../manual/content/keys/supportpowerstab--client-settings.md). The tab has a command that shows it, `SupportPowersTab`, with no default key.
 - Extended zoom: see [`ZoomOutView`](../manual/content/keys/zoomoutview--client-settings.md).
 - Background playback: see [`KeepMoviesPlaying`](../manual/content/keys/keepmoviesplaying--client-settings.md). Off pauses a movie while the window is out of focus, as Yuri's Revenge does, and the log line `BINK <name>: paused out of focus` shows it. A mod forces it either way with `[AudioVisual] KeepMoviesPlaying=yes` or `no` ([the rules key](../manual/content/keys/keepmoviesplaying--global-rules.md)); the force wins over the player's choice and is not kept in saved games.
-- Whole effects on buildings: see [`EffectsOverBuildings`](../manual/content/keys/effectsoverbuildings--client-settings.md). A mod forces it either way with `[AudioVisual] EffectsOverBuildings`.
+- Whole effects: see [`EffectsOverBuildings`](../manual/content/keys/effectsoverbuildings--client-settings.md). A mod forces it either way with `[AudioVisual] EffectsOverBuildings`.
 - Airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
 - Blocked cell markers: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
@@ -58,7 +58,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 ## The registry
 
 Each converted client setting is one table entry in `code/optionsettings.cpp`. From that entry the
-engine reads and writes the `RA2MD.INI` key, builds its row on a settings page and greys the row.
+engine reads and writes the `RA2MD.INI` key, builds its row on a settings page and grays the row.
 The registry code is in `code/settingregistry.h`, and the page rows are in `code/ui/uisettingrows.h`. A page marked `.DebugOnly` in `Pages[]`, such as the Debug page, shows only in Debug mode.
 
 Settings that are not converted stay in `OptionsClass::Load_Settings` and `Save_Settings`. The in-game interface
@@ -83,8 +83,8 @@ The fields are:
 | `.Names` | A table of file names for a `.Number`, saved as text. An unknown name reads as `.Default`. |
 | `.Page`, `.Group`, `.Label`, `.Tip` | The settings page, the group heading, and the row's text. Without `.Label` the setting has no row. |
 | `.Fold` | The name of a fold the group sits in. See [Folds and presets](#folds-and-presets). |
-| `.Needs` | The key of another row on the same page. This row is greyed while that one is off or greyed. |
-| `.Condition` | A reason for greying that is not a setting, such as `SettingCondition::MODERN_INTERFACE`. The page answers it. |
+| `.Needs` | The key of another row on the same page. This row is grayed while that one is off or grayed. |
+| `.Condition` | A reason for graying that is not a setting, such as `SettingCondition::MODERN_INTERFACE`. The page answers it. |
 | `.NeedsRestart` | Adds "Applies at the next start." to the tip. |
 | `.SwitchOn` | Shows a `.Names` setting as a switch: ticking it picks this value, unless the page opened on another non-off value. |
 | `.Off` | The value a `.SwitchOn` switch gives when it is cleared, for a setting whose default is the switched-on value. |
@@ -169,7 +169,7 @@ not held. The choice is never stored and has no key in `RA2MD.INI`. The page rea
 holds, and "Custom" when none is. A settings file therefore reads as the right preset whatever build wrote it, and
 changing any covered row by hand switches the choice to Custom. Choosing Custom changes nothing. Choosing a preset
 sets its rows on the page like a hand change, so they reach `Options` on OK through the usual apply path, and Cancel
-drops them. The choice greys with the condition the declaration names.
+drops them. The choice grays with the condition the declaration names.
 
 The Graphics page has one preset choice, Preset under the heading Graphics quality. Its presets name the **Modern
 interface** switch of the Interface group (`InterfaceStyle`, the key `ModernInterface` in the declaration) and
@@ -188,10 +188,10 @@ Enhanced is the default of every row it names, so a settings file with none of t
 uses the classic sidebar and draws with the processor, as Yuri's Revenge does. Enhanced adds the modern interface and drawing with the
 graphics card, which leave the picture as it was. Smooth also draws vehicles and aircraft from their 3D models, turning
 and moving smoothly, at four times the map's pixels. A row a preset does not name, such as the sharpness slider under
-Classic and Enhanced, **Steady vehicle placement**, **Stacked shadows**, **Whole effects on buildings**, the sidebar rows and opacity, the UI
+Classic and Enhanced, **Steady vehicle placement**, **Stacked shadows**, **Whole effects**, the sidebar rows and opacity, the UI
 font and the scaling filter, keeps its value and does not change the reading. None of the rows changes the game's
 state, so every preset plays the same game and is allowed in multiplayer. A preset sets no renderer. The choice is not
-greyed in the classic interface, since Enhanced and Smooth turn the modern interface back on.
+grayed in the classic interface, since Enhanced and Smooth turn the modern interface back on.
 
 ## What the table order decides
 
@@ -202,12 +202,12 @@ keep a saved file's key order, add a converted key at the place its old `Put_` c
 A page shows its rows grouped: each group under its `.Group` heading, in the order the table first names the group. A preset choice comes first, and the groups of a fold follow its button at the place its first group would be.
 The row markup is one `data-for` block in the template `ui/setting-rows.rml`, which `ui/graphics.rml` and `ui/settingspage.rml` both insert; it needs no edit for a new row.
 
-## Reading and greying
+## Reading and graying
 
 A key the file does not hold keeps the member's value. Unknown keys and sections in a settings
 file are never touched: a save only rewrites declared keys.
 
-`UI_Setting_Row_Execute` ignores an intent for a greyed row, the same check the row's markup shows. On the Graphics page, `Set_Declared_Settings`
+`UI_Setting_Row_Execute` ignores an intent for a grayed row, the same check the row's markup shows. On the Graphics page, `Set_Declared_Settings`
 writes every row back when any value changed, then calls `Apply_HDR_Highlights`.
 
 ## Converted settings

@@ -1,0 +1,9 @@
+; Trigger action 502 of Phobos (Generate Random Number) between two numbers further apart than an int can hold. Local 5 gets a number
+; from -2000000000 to 2000000000, local 6 one from 0 to 2147483647 and local 7 one from the lowest int to the highest.
+; Expected: three "done" lines and the "variables" line with local 6 at 0 or more, then the quit. Before, the game hung at 100.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/trigaction-phobos-random-span.txt -Uncapped -StopAfterSteps -Seconds 60 -Filter "AUTOTEST   (variables|trigactionline|quit)|Exception"
+100 trigactionline 1,502,0,5,-2000000000,2000000000,0,0,A
+101 trigactionline 1,502,0,6,2147483647,0,0,0,A
+102 trigactionline 1,502,0,7,-2147483648,2147483647,0,0,A
+110 variables
+120 quit

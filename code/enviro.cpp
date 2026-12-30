@@ -15,6 +15,7 @@
 
 #include "enviro.h"
 
+#include "computerai.h"
 #include "globals.h"
 #include "house.h"
 #include "savestream.h"
@@ -142,8 +143,16 @@ bool EnvironmentClass::Save(SaveStreamClass & stream)
 /// <param name="stream">The stream carrying the members.</param>
 void EnvironmentClass::Serialize(SaveStreamClass & stream)
 {
-	stream.Serialize(Globals);
-	stream.Serialize(ExtraGlobals);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(Globals);
+		stream.Serialize(ExtraGlobals);
+	} else {
+		// An earlier save holds flags.
+		bool flags[ARRAY_SIZE(Globals)] = {};
+		stream.Serialize(flags);
+		std::copy(std::begin(flags), std::end(flags), std::begin(Globals));
+		ExtraGlobals.clear();
+	}
 	stream.Serialize(CarryOverMoney);
 	stream.Serialize(MissionTimer);
 	stream.Serialize(Difficulty);

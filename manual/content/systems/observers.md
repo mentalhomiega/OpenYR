@@ -88,7 +88,7 @@ In the modern interface, a person who watches gets a screen of their own in plac
 | Page | What the table shows |
 | --- | --- |
 | None | No table |
-| Basic | Cash, power used and made, kills, losses, score, and orders in the last minute (APM) |
+| Basic | Cash, power used and made, kills, losses, score, orders in the last minute (APM), and camera moves in the last minute (Camera) |
 | Economy | Income in the last minute, ore harvested, money spent, harvesters, refineries and oil derricks |
 | Combat | The value destroyed and lost, units and buildings killed and lost, and the value of the army |
 | Army | A picture with a count for each kind of unit, the most valuable kind first |

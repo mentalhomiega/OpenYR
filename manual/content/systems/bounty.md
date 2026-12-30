@@ -63,6 +63,6 @@ A bounty follows any kill that names a destroyer. That covers damage from a weap
 
 ## Display
 
-`Bounty.Display=yes` on the destroyer's type shows the amount as `+$300` or `-$300` over the spot where the destroyed object stood. A destroyer's type that does not set `Bounty.Display` follows [`BountyDisplay`](/keys/bountydisplay/) in `[AudioVisual]`. The text rises and disappears after about 75 game frames, in the colour of the destroyer's owner.
+`Bounty.Display=yes` on the destroyer's type shows the amount as `+$300` or `-$300` over the spot where the destroyed object stood. A destroyer's type that does not set `Bounty.Display` follows [`BountyDisplay`](/keys/bountydisplay/) in `[AudioVisual]`. The text rises and disappears after about 75 game frames, in the color of the destroyer's owner.
 
 Every player sees it, whichever house the destroyer belongs to, provided that spot is on their screen while the text lasts. Nothing is shown for an amount of 0. A negative amount is shown in full, even when the house had less to lose.

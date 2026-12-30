@@ -153,7 +153,7 @@ PassengerDeletion.Soylent=yes       ; pays for enemy passengers
 
 An erased passenger dies with its own passengers, plays [`PassengerDeletion.ReportSound`](/keys/passengerdeletion.reportsound/) and one [`PassengerDeletion.Anim`](/keys/passengerdeletion.anim/) at the transport, and counts as killed by the transport unless [`PassengerDeletion.DontScore=yes`](/keys/passengerdeletion.dontscore/). A parasite inside it gets out first. [`PassengerDeletion.Soylent=yes`](/keys/passengerdeletion.soylent/) pays the transport's owner for it.
 
-With [`PassengerDeletion.DisplaySoylent=yes`](/keys/passengerdeletion.displaysoylent/) the amount shows at the transport's centre in its owner's colour; the Phobos key `PassengerDeletion.DisplaySoylentOffset` is not read.
+With [`PassengerDeletion.DisplaySoylent=yes`](/keys/passengerdeletion.displaysoylent/) the amount shows at the transport's center in its owner's color; the Phobos key `PassengerDeletion.DisplaySoylentOffset` is not read.
 
 ## Showing the hold
 
