@@ -1763,13 +1763,25 @@ void Backend_Set_VSync(bool vsync)
 }
 
 
+// Keeps the next quad inside the frame's part of the window. The screen shake moves the layer past an edge of the frame, where
+// a window of another shape shows its bars.
+static void Clip_Layer_To_Frame(Rect const & frame)
+{
+	int const left = std::max(frame.X, 0);
+	int const top = std::max(frame.Y, 0);
+	int const right = std::min(frame.X + frame.Width, _DrawableWidth);
+	int const bottom = std::min(frame.Y + frame.Height, _DrawableHeight);
+	bgfx::setScissor((uint16_t)left, (uint16_t)top, (uint16_t)std::max(right - left, 0), (uint16_t)std::max(bottom - top, 0));
+}
+
+
 /// <summary>
 /// Draws a moving layer that is shown larger than its own size at a scale that is not a whole number. It is magnified
 /// to the next whole multiple with point sampling and drawn with linear sampling, as the pixel art filter does for the
 /// frame, so its pixels do not differ in size. False means nothing was submitted and the layer should be drawn the
 /// plain way, as a layer at a whole multiple of its size is.
 /// </summary>
-static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp)
+static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const & layer, int texturewidth, int textureheight, QuadSource const & shown, unsigned int clamp, Rect const & frame)
 {
 	double const shownwidth = double(layer.ShownWidth) * texturewidth / layer.Width;
 	double const shownheight = double(layer.ShownHeight) * textureheight / layer.Height;
@@ -1795,6 +1807,7 @@ static bool Submit_Moving_Layer(bgfx::TextureHandle texture, BackendLayer const 
 		return(false);
 	}
 	bool const flipv = bgfx::getCaps()->originBottomLeft;
+	Clip_Layer_To_Frame(frame);
 	return(Submit_Shifted_Quad(VIEW_PRESENT, bgfx::getTexture(_PrescaleTarget), (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp, flipv));
 }
 
@@ -1880,12 +1893,16 @@ static bool Present_With_Layer(void const * pixels, int pitch, int destx, int de
 		}
 	}
 
+	Rect const frame(destx, desty, destwidth, destheight);
 	bool const layer_masked = _MaskView && bgfx::isValid(layermask);
 	bool layer_drawn = false;
 	if (layer_missing) {
 		layer_drawn = true;
 	} else if (!layer_masked && !layer_shrunk && layer.Moving) {
-		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp);
+		layer_drawn = Submit_Moving_Layer(layertexture, layer, layerwidth, layerheight, shown, clamp, frame);
+	}
+	if (!layer_drawn) {
+		Clip_Layer_To_Frame(frame);
 	}
 	if (!layer_drawn && !Submit_Shifted_Quad(VIEW_PRESENT, layer_masked ? layermask : layertexture, (float)layer.DestX, (float)layer.DestY, (float)layer.DestWidth, (float)layer.DestHeight, clamp | (layer_shrunk ? 0 : BGFX_SAMPLER_POINT), false, false, shown)) {
 		return(false);

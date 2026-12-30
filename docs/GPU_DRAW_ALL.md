@@ -280,7 +280,7 @@ Order: what causes the longest frames first, then what the processor pays in eve
 | 1 (steps 1 to 4 done) | The tile layer, in the five steps of the `gpu-terrain` design: ground tiles; the layer's shape blits; layer targets; the kept targets with the software layer stopped; shroud, fog and light as shader inputs | Full redraws of 70 to 190 ms, the layer, depth and alpha uploads, the deferred light fade | `GpuTerrain`, off | `layercheck` at steps 1 and 2 and `gpucheck` from step 3, with 0 pixels differing at each step; `drawevents` with no layer redraw for a light change at step 5 |
 | 2 | The interface: `HudFramework` on by default, then documents or quads for the super weapon bar, the side counters and the frame graph, and textures for the radar, the build icons and the power bar | 0.25 ms a draw on ETOTAL, and the frame's key fill, copy, compare and widening | `HudFramework` | The interface tests in both styles; a draw with no frame upload |
 | 3 | Marks and quads: health bars and pips as one instanced quad a bar, and every blit as an instance in place of six vertices | 7.5 ms a draw for a very large selection; the vertex limit | `GpuInstancedQuads`, off | `gpu-mass-select-check.txt` at 0 differing |
-| 4 | Effects that force a software pass: the chronoshift effect as a shader and the screen shake as an offset of the map layer | The software pass and the whole-frame copies while they run | With the effect | `gpucheck` during the effect |
+| 4 | Effects that force a software pass: the chronoshift effect as a shader (the screen shake as an offset of the map layer is done) | The software pass and the whole-frame copies while they run | With the effect | `gpucheck` during the effect |
 | 5 | Voxels by default: `GpuVoxels=yes` once it is no slower in the headline scene | Voxel pictures made by the processor | `GpuVoxels` | [GPU_DIRECT_VOXELS.md](GPU_DIRECT_VOXELS.md) |
 | 6 | Movies: the decoded YUV planes as textures, converted and scaled by a shader; loading, score and credits screens as documents or textured quads | Colour conversion and the stretch of every movie frame; whole-frame copies | `GpuMovies`, off | A frame dump of a movie compared with the software's |
 | 7 | The emissive mask written only on the GPU (the depth test of line pixels is done) | The mask's memory; the software layer that stage 1 still draws for the mask | None | `gpucheck`, `maskcheck` |
@@ -486,7 +486,6 @@ fixed list of its largest size (65,535 draws), as it had before it sized them by
 ## Not checked
 
 - Movies, loading screens, the score screen, the chronoshift effect and the screen shake have no times here.
-- The screen shake with a map the GPU drew.
 - No run was made on a slow processor or on integrated graphics; [A slower PC](#a-slower-pc) says what the
   stand-in covers.
 - A zoom step and a falling bridge on the stock map, and the bridge and large-explosion cases in general: no
