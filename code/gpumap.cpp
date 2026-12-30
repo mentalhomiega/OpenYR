@@ -691,6 +691,7 @@ static bool _UploadChecked = [] {
 static std::unordered_map<Store const *, std::vector<unsigned short>> _UploadCopies;
 static int _UploadDifferences = 0;
 static int _NamedUploads = 0;
+static bool _IsSteadySeen = false;
 
 static bool Upload_Is_Checked(void)
 {
@@ -710,12 +711,16 @@ void GpuMap_Set_Upload_Check(bool enabled)
 {
 	if (_UploadChecked && !enabled) {
 		DebugString("UPLOAD_CHECK differences %d, uploads of named rectangles %s\n", _UploadDifferences + Kept_Copy_Unannounced_Count(), _NamedUploads > 0 ? "yes" : "no");
+		if (_IsSteadySeen) {
+			DebugString("UPLOAD_CHECK steady pages: yes\n");
+		}
 	}
 	_UploadChecked = enabled;
 	Kept_Copy_Set_Check(enabled);
 	_UploadCopies.clear();
 	_UploadDifferences = 0;
 	_NamedUploads = 0;
+	_IsSteadySeen = false;
 }
 
 
@@ -780,6 +785,7 @@ static bool Fill_R16_Watched(Store & store, unsigned short const * values, int w
 	// whole redraw are not sent again when it ends.
 	std::size_t const page = WriteWatch_Page_Size();
 	bool const listed = WriteWatch_Take(values, bytes, runs, true, true);
+	_IsSteadySeen = _IsSteadySeen || (Upload_Is_Checked() && WriteWatch_Steady_Count(values) > 0);
 	bool const named = written != NULL && written->Take(rects);
 	sent.clear();
 	if (!listed || !store.Tracked || store.Width != width || store.Height != rows) {
