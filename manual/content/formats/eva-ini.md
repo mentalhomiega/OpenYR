@@ -76,10 +76,10 @@ An announcement asked for again within the pause after the same line ended is dr
 RepeatPause=8
 
 [EVA_UnitReady]
-RepeatPause=0
+RepeatPause=3
 ```
 
-The first call of a line in a match is never dropped. These lines have no pause unless their own section gives one: a line of `CRITICAL` priority and a line that reports a completed objective. [Play speech](/mapping/actions/taction-play-speech/) and the incoming-transmission call speak whatever the pause says. The lines `RA2Eva=` adds take the `[General]` of their own file.
+The first call of a line in a match is never dropped. These lines have no pause unless their own section gives one: a line of `CRITICAL` priority, a line that reports a completed objective, and the lines `EVA_ConstructionComplete`, `EVA_UnitReady`, `EVA_NewConstructionOptions`, `EVA_PlayerDefeated`, `EVA_PlayerResigned`, `EVA_AllianceFormed` and `EVA_AllianceBroken`. [Play speech](/mapping/actions/taction-play-speech/) and the incoming-transmission call speak whatever the pause says. The lines `RA2Eva=` adds take the `[General]` of their own file.
 
 ## The voice
 

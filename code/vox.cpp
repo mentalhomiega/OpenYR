@@ -38,6 +38,7 @@
 #include "voxqueue.h"
 
 #include <algorithm>
+#include <iterator>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -1292,12 +1293,23 @@ static bool Is_Stock_Objective_Line(std::string const & name)
 }
 
 
+// Does each call of the line tell the player something new, such as another finished building or another defeated player?
+static bool Is_News_Line(std::string const & name)
+{
+	static char const * const NEWS[] = {
+		"EVA_ConstructionComplete", "EVA_UnitReady", "EVA_NewConstructionOptions",
+		"EVA_PlayerDefeated", "EVA_PlayerResigned", "EVA_AllianceFormed", "EVA_AllianceBroken"
+	};
+	return(std::any_of(std::begin(NEWS), std::end(NEWS), [&name](char const * news) {return(stricmp(name.c_str(), news) == 0);}));
+}
+
+
 // The pause before a line is spoken again, in milliseconds: its own RepeatPause, or else the file's. A line of
-// CRITICAL priority or one that reports an objective has none unless its section sets one.
+// CRITICAL priority, one that reports an objective and one that brings news have none unless their section sets one.
 static int Eva_Repeat_Pause(CCINIClass const & ini, EvaLineType const & line)
 {
 	double pause = ini.Get_Float("General", "RepeatPause", DEFAULT_REPEAT_PAUSE);
-	if (line.Priority >= PRIORITY_CRITICAL || line.IsObjectiveComplete) {
+	if (line.Priority >= PRIORITY_CRITICAL || line.IsObjectiveComplete || Is_News_Line(line.Name)) {
 		pause = 0.0;
 	}
 	pause = ini.Get_Float(line.Name.c_str(), "RepeatPause", pause);
