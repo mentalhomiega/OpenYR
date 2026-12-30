@@ -14,6 +14,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "autotest.h"
 #include "dbgprint.h"
 #include "building.h"
@@ -221,8 +222,8 @@ void TemporalClass::Update(void)
 		new AnimClass(Rule->WarpAway, target->PositionCoord);
 	}
 
-	// The erasure earns the target's value here and again as a kill below (TemporalClass::Update, 0x71A978).
-	if (Owner->TClass->IsTrainable) {
+	// The erasure earns the target's value here and again as a kill below (TemporalClass::Update, 0x71A978). Ares counts only the kill.
+	if (Owner->TClass->IsTrainable && !Are_Ares_Rules()) {
 		Owner->Veterancy.Made_A_Kill(Owner->TClass->Cost_Of(Owner->House), target->TClass->Cost_Of(target->House));
 	}
 	if (target->RTTI == RTTI_BUILDING) {

@@ -1,777 +1,2181 @@
-; Mental Omega Foehn 03: Tainted Empire (FEMPIRE) played to its win. Yunru is led into the base, both comm towers are captured by engineers, the domination structures and the Psi Corps bases are destroyed.
-; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fempire-win.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
-; Expected: "AUTOTEST game over frame N: won" (N about 15250).
+; Mental Omega Foehn 03: Tainted Empire [FEMPIRE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-foehn-fempire-win.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The player escorts Yunru to the base, hunts the Chinese waves by type, builds his army, and destroys the Dominators and the Psi Corps base.
+; Forced: the player's units are invulnerable, CAFUSI, YUNRU are kept under a force shield and Yunru is kept at full strength.
+; Expected: "Game end: Guild1 House win" near frame 86700 by trigger 01000385.
 1 triggerlog 1
-1000 move ARMA 44 121
-1000 killhouse #17 2
-1000 killhouse #23 2
-1000 killhouse #14 2
-1040 killhouse #17 2
-1040 killhouse #23 2
-1040 killhouse #14 2
-1080 killhouse #17 2
-1080 killhouse #23 2
-1080 killhouse #14 2
-1100 move ARMA 44 121
-1120 killhouse #17 2
-1120 killhouse #23 2
-1120 killhouse #14 2
-1160 killhouse #17 2
-1160 killhouse #23 2
-1160 killhouse #14 2
-1200 move ARMA 44 121
-1200 killhouse #17 2
-1200 killhouse #23 2
-1200 killhouse #14 2
-1240 killhouse #17 2
-1240 killhouse #23 2
-1240 killhouse #14 2
-1280 killhouse #17 2
-1280 killhouse #23 2
-1280 killhouse #14 2
-1300 move ARMA 44 121
-1320 killhouse #17 2
-1320 killhouse #23 2
-1320 killhouse #14 2
-1360 killhouse #17 2
-1360 killhouse #23 2
-1360 killhouse #14 2
-1400 move ARMA 44 121
-1400 killhouse #17 2
-1400 killhouse #23 2
-1400 killhouse #14 2
-1440 killhouse #17 2
-1440 killhouse #23 2
-1440 killhouse #14 2
-1480 killhouse #17 2
-1480 killhouse #23 2
-1480 killhouse #14 2
-1500 move ARMA 44 121
-1520 killhouse #17 2
-1520 killhouse #23 2
-1520 killhouse #14 2
-1560 killhouse #17 2
-1560 killhouse #23 2
-1560 killhouse #14 2
-1600 killhouse #17 2
-1600 killhouse #23 2
-1600 killhouse #14 2
-1640 killhouse #17 2
-1640 killhouse #23 2
-1640 killhouse #14 2
-1680 killhouse #17 2
-1680 killhouse #23 2
-1680 killhouse #14 2
-1720 killhouse #17 2
-1720 killhouse #23 2
-1720 killhouse #14 2
-1760 killhouse #17 2
-1760 killhouse #23 2
-1760 killhouse #14 2
-1800 killhouse #17 2
-1800 killhouse #23 2
-1800 killhouse #14 2
-1840 killhouse #17 2
-1840 killhouse #23 2
-1840 killhouse #14 2
-1880 killhouse #17 2
-1880 killhouse #23 2
-1880 killhouse #14 2
-1900 hurtany YUNRU 100
-1910 hurtany YUNRU 100
-1920 hurtany YUNRU 100
-1920 killhouse #17 2
-1920 killhouse #23 2
-1920 killhouse #14 2
-1930 hurtany YUNRU 100
-1940 hurtany YUNRU 100
-1950 hurtany YUNRU 100
-1960 hurtany YUNRU 100
-1960 killhouse #17 2
-1960 killhouse #23 2
-1960 killhouse #14 2
-1970 hurtany YUNRU 100
-1980 hurtany YUNRU 100
-1990 hurtany YUNRU 100
-2000 hurtany YUNRU 100
-2000 killhouse #17 2
-2000 killhouse #23 2
-2000 killhouse #14 2
-2010 hurtany YUNRU 100
-2020 hurtany YUNRU 100
-2030 hurtany YUNRU 100
-2040 hurtany YUNRU 100
-2040 killhouse #17 2
-2040 killhouse #23 2
-2040 killhouse #14 2
-2050 hurtany YUNRU 100
-2060 hurtany YUNRU 100
-2070 hurtany YUNRU 100
-2080 hurtany YUNRU 100
-2080 killhouse #17 2
-2080 killhouse #23 2
-2080 killhouse #14 2
-2090 hurtany YUNRU 100
-2100 cmove YUNRU 70 140
-2100 hurtany YUNRU 100
-2110 hurtany YUNRU 100
-2120 hurtany YUNRU 100
-2120 killhouse #17 2
-2120 killhouse #23 2
-2120 killhouse #14 2
-2130 hurtany YUNRU 100
-2140 hurtany YUNRU 100
-2150 hurtany YUNRU 100
-2160 hurtany YUNRU 100
-2160 killhouse #17 2
-2160 killhouse #23 2
-2160 killhouse #14 2
-2170 hurtany YUNRU 100
-2180 hurtany YUNRU 100
-2190 hurtany YUNRU 100
-2200 cmove YUNRU 70 140
-2200 hurtany YUNRU 100
-2200 killhouse #17 2
-2200 killhouse #23 2
-2200 killhouse #14 2
-2210 hurtany YUNRU 100
-2220 hurtany YUNRU 100
-2230 hurtany YUNRU 100
-2240 hurtany YUNRU 100
-2240 killhouse #17 2
-2240 killhouse #23 2
-2240 killhouse #14 2
-2250 hurtany YUNRU 100
-2260 hurtany YUNRU 100
-2270 hurtany YUNRU 100
-2280 hurtany YUNRU 100
-2280 killhouse #17 2
-2280 killhouse #23 2
-2280 killhouse #14 2
-2290 hurtany YUNRU 100
-2300 cmove YUNRU 70 140
-2300 hurtany YUNRU 100
-2310 hurtany YUNRU 100
-2320 hurtany YUNRU 100
-2320 killhouse #17 2
-2320 killhouse #23 2
-2320 killhouse #14 2
-2330 hurtany YUNRU 100
-2340 hurtany YUNRU 100
-2350 hurtany YUNRU 100
-2360 hurtany YUNRU 100
-2360 killhouse #17 2
-2360 killhouse #23 2
-2360 killhouse #14 2
-2370 hurtany YUNRU 100
-2380 hurtany YUNRU 100
-2390 hurtany YUNRU 100
-2400 cmove YUNRU 70 140
-2400 hurtany YUNRU 100
-2400 killhouse #17 2
-2400 killhouse #23 2
-2400 killhouse #14 2
-2410 hurtany YUNRU 100
-2420 hurtany YUNRU 100
-2430 hurtany YUNRU 100
-2440 hurtany YUNRU 100
-2440 killhouse #17 2
-2440 killhouse #23 2
-2440 killhouse #14 2
-2450 hurtany YUNRU 100
-2460 hurtany YUNRU 100
-2470 hurtany YUNRU 100
-2480 hurtany YUNRU 100
-2480 killhouse #17 2
-2480 killhouse #23 2
-2480 killhouse #14 2
-2490 hurtany YUNRU 100
-2500 cmove YUNRU 70 140
-2500 hurtany YUNRU 100
-2510 hurtany YUNRU 100
-2520 hurtany YUNRU 100
-2520 killhouse #17 2
-2520 killhouse #23 2
-2520 killhouse #14 2
-2530 hurtany YUNRU 100
-2540 hurtany YUNRU 100
-2550 hurtany YUNRU 100
-2560 hurtany YUNRU 100
-2560 killhouse #17 2
-2560 killhouse #23 2
-2560 killhouse #14 2
-2570 hurtany YUNRU 100
-2580 hurtany YUNRU 100
-2590 hurtany YUNRU 100
-2600 cmove YUNRU 70 140
-2600 hurtany YUNRU 100
-2600 killhouse #17 2
-2600 killhouse #23 2
-2600 killhouse #14 2
-2610 hurtany YUNRU 100
-2620 hurtany YUNRU 100
-2630 hurtany YUNRU 100
-2640 hurtany YUNRU 100
-2640 killhouse #17 2
-2640 killhouse #23 2
-2640 killhouse #14 2
-2650 hurtany YUNRU 100
-2660 hurtany YUNRU 100
-2670 hurtany YUNRU 100
-2680 hurtany YUNRU 100
-2680 killhouse #17 2
-2680 killhouse #23 2
-2680 killhouse #14 2
-2690 hurtany YUNRU 100
-2700 cmove YUNRU 70 140
-2700 hurtany YUNRU 100
-2710 hurtany YUNRU 100
-2720 hurtany YUNRU 100
-2720 killhouse #17 2
-2720 killhouse #23 2
-2720 killhouse #14 2
-2730 hurtany YUNRU 100
-2740 hurtany YUNRU 100
-2750 hurtany YUNRU 100
-2760 hurtany YUNRU 100
-2760 killhouse #17 2
-2760 killhouse #23 2
-2760 killhouse #14 2
-2770 hurtany YUNRU 100
-2780 hurtany YUNRU 100
-2790 hurtany YUNRU 100
-2800 cmove YUNRU 70 140
-2800 hurtany YUNRU 100
-2800 killhouse #17 2
-2800 killhouse #23 2
-2800 killhouse #14 2
-2810 hurtany YUNRU 100
-2820 hurtany YUNRU 100
-2830 hurtany YUNRU 100
-2840 hurtany YUNRU 100
-2840 killhouse #17 2
-2840 killhouse #23 2
-2840 killhouse #14 2
-2850 hurtany YUNRU 100
-2860 hurtany YUNRU 100
-2870 hurtany YUNRU 100
-2880 hurtany YUNRU 100
-2880 killhouse #17 2
-2880 killhouse #23 2
-2880 killhouse #14 2
-2890 hurtany YUNRU 100
-2900 cmove YUNRU 70 140
-2900 hurtany YUNRU 100
-2910 hurtany YUNRU 100
-2920 hurtany YUNRU 100
-2920 killhouse #17 2
-2920 killhouse #23 2
-2930 hurtany YUNRU 100
-2940 hurtany YUNRU 100
-2950 hurtany YUNRU 100
-2960 hurtany YUNRU 100
-2960 killhouse #17 2
-2960 killhouse #23 2
-2970 hurtany YUNRU 100
-2980 hurtany YUNRU 100
-2990 hurtany YUNRU 100
-3000 cmove YUNRU 70 140
-3000 hurtany YUNRU 100
-3000 killhouse #17 2
-3000 killhouse #23 2
-3010 hurtany YUNRU 100
-3020 hurtany YUNRU 100
-3030 hurtany YUNRU 100
-3040 hurtany YUNRU 100
-3040 killhouse #17 2
-3040 killhouse #23 2
-3050 hurtany YUNRU 100
-3060 hurtany YUNRU 100
-3070 hurtany YUNRU 100
-3080 hurtany YUNRU 100
-3080 killhouse #17 2
-3080 killhouse #23 2
-3090 hurtany YUNRU 100
-3100 cmove YUNRU 70 140
-3100 hurtany YUNRU 100
-3110 hurtany YUNRU 100
-3120 hurtany YUNRU 100
-3120 killhouse #17 2
-3120 killhouse #23 2
-3130 hurtany YUNRU 100
-3140 hurtany YUNRU 100
-3150 hurtany YUNRU 100
-3160 hurtany YUNRU 100
-3160 killhouse #17 2
-3160 killhouse #23 2
-3170 hurtany YUNRU 100
-3180 hurtany YUNRU 100
-3190 hurtany YUNRU 100
-3200 cmove YUNRU 70 140
-3200 hurtany YUNRU 100
-3200 killhouse #17 2
-3200 killhouse #23 2
-3200 killhouse #14 2
-3210 hurtany YUNRU 100
-3220 hurtany YUNRU 100
-3230 hurtany YUNRU 100
-3240 hurtany YUNRU 100
-3240 killhouse #17 2
-3240 killhouse #23 2
-3240 killhouse #14 2
-3250 hurtany YUNRU 100
-3260 hurtany YUNRU 100
-3270 hurtany YUNRU 100
-3280 hurtany YUNRU 100
-3280 killhouse #17 2
-3280 killhouse #23 2
-3280 killhouse #14 2
-3290 hurtany YUNRU 100
-3300 cmove YUNRU 70 140
-3300 hurtany YUNRU 100
-3310 hurtany YUNRU 100
-3320 hurtany YUNRU 100
-3320 killhouse #17 2
-3320 killhouse #23 2
-3320 killhouse #14 2
-3330 hurtany YUNRU 100
-3340 hurtany YUNRU 100
-3350 hurtany YUNRU 100
-3360 hurtany YUNRU 100
-3360 killhouse #17 2
-3360 killhouse #23 2
-3360 killhouse #14 2
-3370 hurtany YUNRU 100
-3380 hurtany YUNRU 100
-3390 hurtany YUNRU 100
-3400 cmove YUNRU 70 140
-3400 hurtany YUNRU 100
-3400 killhouse #17 2
-3400 killhouse #23 2
-3400 killhouse #14 2
-3410 hurtany YUNRU 100
-3420 hurtany YUNRU 100
-3430 hurtany YUNRU 100
-3440 hurtany YUNRU 100
-3440 killhouse #17 2
-3440 killhouse #23 2
-3440 killhouse #14 2
-3450 hurtany YUNRU 100
-3460 hurtany YUNRU 100
-3470 hurtany YUNRU 100
-3480 hurtany YUNRU 100
-3480 killhouse #17 2
-3480 killhouse #23 2
-3480 killhouse #14 2
-3490 hurtany YUNRU 100
-3500 cmove YUNRU 70 140
-3500 hurtany YUNRU 100
-3510 hurtany YUNRU 100
-3520 hurtany YUNRU 100
-3520 killhouse #17 2
-3520 killhouse #23 2
-3520 killhouse #14 2
-3530 hurtany YUNRU 100
-3540 hurtany YUNRU 100
-3550 hurtany YUNRU 100
-3560 hurtany YUNRU 100
-3560 killhouse #17 2
-3560 killhouse #23 2
-3560 killhouse #14 2
-3570 hurtany YUNRU 100
-3580 hurtany YUNRU 100
-3590 hurtany YUNRU 100
-3600 cmove YUNRU 70 140
-3600 hurtany YUNRU 100
-3600 killhouse #17 2
-3600 killhouse #23 2
-3600 killhouse #14 2
-3610 hurtany YUNRU 100
-3620 hurtany YUNRU 100
-3630 hurtany YUNRU 100
-3640 hurtany YUNRU 100
-3640 killhouse #17 2
-3640 killhouse #23 2
-3640 killhouse #14 2
-3650 hurtany YUNRU 100
-3660 hurtany YUNRU 100
-3670 hurtany YUNRU 100
-3680 hurtany YUNRU 100
-3680 killhouse #17 2
-3680 killhouse #23 2
-3680 killhouse #14 2
-3690 hurtany YUNRU 100
-3700 cmove YUNRU 70 140
-3700 hurtany YUNRU 100
-3710 hurtany YUNRU 100
-3720 hurtany YUNRU 100
-3720 killhouse #17 2
-3720 killhouse #23 2
-3720 killhouse #14 2
-3730 hurtany YUNRU 100
-3740 hurtany YUNRU 100
-3750 hurtany YUNRU 100
-3760 hurtany YUNRU 100
-3760 killhouse #17 2
-3760 killhouse #23 2
-3760 killhouse #14 2
-3770 hurtany YUNRU 100
-3780 hurtany YUNRU 100
-3790 hurtany YUNRU 100
-3800 cmove YUNRU 70 140
-3800 hurtany YUNRU 100
-3800 killhouse #17 2
-3800 killhouse #23 2
-3800 killhouse #14 2
-3810 hurtany YUNRU 100
-3820 hurtany YUNRU 100
-3830 hurtany YUNRU 100
-3840 hurtany YUNRU 100
-3840 killhouse #17 2
-3840 killhouse #23 2
-3840 killhouse #14 2
-3850 hurtany YUNRU 100
-3860 hurtany YUNRU 100
-3870 hurtany YUNRU 100
-3880 hurtany YUNRU 100
-3880 killhouse #17 2
-3880 killhouse #23 2
-3880 killhouse #14 2
-3890 hurtany YUNRU 100
-3900 cmove YUNRU 70 140
-3900 hurtany YUNRU 100
-3910 hurtany YUNRU 100
-3920 hurtany YUNRU 100
-3920 killhouse #17 2
-3920 killhouse #23 2
-3920 killhouse #14 2
-3930 hurtany YUNRU 100
-3940 hurtany YUNRU 100
-3950 hurtany YUNRU 100
-3960 hurtany YUNRU 100
-3960 killhouse #17 2
-3960 killhouse #23 2
-3960 killhouse #14 2
-3970 hurtany YUNRU 100
-3980 hurtany YUNRU 100
-3990 hurtany YUNRU 100
-4000 cmove YUNRU 70 140
-4000 hurtany YUNRU 100
-4000 killhouse #17 2
-4000 killhouse #23 2
-4000 killhouse #14 2
-4010 hurtany YUNRU 100
-4020 hurtany YUNRU 100
-4030 hurtany YUNRU 100
-4040 hurtany YUNRU 100
-4040 killhouse #17 2
-4040 killhouse #23 2
-4040 killhouse #14 2
-4050 hurtany YUNRU 100
-4060 hurtany YUNRU 100
-4070 hurtany YUNRU 100
-4080 hurtany YUNRU 100
-4080 killhouse #17 2
-4080 killhouse #23 2
-4080 killhouse #14 2
-4090 hurtany YUNRU 100
-4100 cmove YUNRU 70 140
-4100 hurtany YUNRU 100
-4110 hurtany YUNRU 100
-4120 hurtany YUNRU 100
-4120 killhouse #17 2
-4120 killhouse #23 2
-4120 killhouse #14 2
-4130 hurtany YUNRU 100
-4140 hurtany YUNRU 100
-4150 hurtany YUNRU 100
-4160 hurtany YUNRU 100
-4160 killhouse #17 2
-4160 killhouse #23 2
-4160 killhouse #14 2
-4170 hurtany YUNRU 100
-4180 hurtany YUNRU 100
-4190 hurtany YUNRU 100
-4200 cmove YUNRU 70 140
-4200 hurtany YUNRU 100
-4200 killhouse #17 2
-4200 killhouse #23 2
-4200 killhouse #14 2
-4210 hurtany YUNRU 100
-4220 hurtany YUNRU 100
-4230 hurtany YUNRU 100
-4240 hurtany YUNRU 100
-4240 killhouse #17 2
-4240 killhouse #23 2
-4240 killhouse #14 2
-4250 hurtany YUNRU 100
-4260 hurtany YUNRU 100
-4270 hurtany YUNRU 100
-4280 hurtany YUNRU 100
-4280 killhouse #17 2
-4280 killhouse #23 2
-4280 killhouse #14 2
-4290 hurtany YUNRU 100
-4300 cmove YUNRU 70 140
-4300 hurtany YUNRU 100
-4310 hurtany YUNRU 100
-4320 hurtany YUNRU 100
-4320 killhouse #17 2
-4320 killhouse #23 2
-4320 killhouse #14 2
-4330 hurtany YUNRU 100
-4340 hurtany YUNRU 100
-4350 hurtany YUNRU 100
-4360 hurtany YUNRU 100
-4360 killhouse #17 2
-4360 killhouse #23 2
-4360 killhouse #14 2
-4370 hurtany YUNRU 100
-4380 hurtany YUNRU 100
-4390 hurtany YUNRU 100
-4400 cmove YUNRU 70 140
-4400 hurtany YUNRU 100
-4400 killhouse #17 2
-4400 killhouse #23 2
-4400 killhouse #14 2
-4410 hurtany YUNRU 100
-4420 hurtany YUNRU 100
-4430 hurtany YUNRU 100
-4440 hurtany YUNRU 100
-4440 killhouse #17 2
-4440 killhouse #23 2
-4440 killhouse #14 2
-4450 hurtany YUNRU 100
-4460 hurtany YUNRU 100
-4470 hurtany YUNRU 100
-4480 hurtany YUNRU 100
-4480 killhouse #17 2
-4480 killhouse #23 2
-4480 killhouse #14 2
-4490 hurtany YUNRU 100
-4500 cmove YUNRU 70 140
-4500 hurtany YUNRU 100
-4510 hurtany YUNRU 100
-4520 hurtany YUNRU 100
-4520 killhouse #17 2
-4520 killhouse #23 2
-4520 killhouse #14 2
-4530 hurtany YUNRU 100
-4540 hurtany YUNRU 100
-4550 hurtany YUNRU 100
-4560 hurtany YUNRU 100
-4560 killhouse #17 2
-4560 killhouse #23 2
-4560 killhouse #14 2
-4570 hurtany YUNRU 100
-4580 hurtany YUNRU 100
-4590 hurtany YUNRU 100
-4600 cmove YUNRU 70 140
-4600 hurtany YUNRU 100
-4600 killhouse #17 2
-4600 killhouse #23 2
-4600 killhouse #14 2
-4610 hurtany YUNRU 100
-4620 hurtany YUNRU 100
-4630 hurtany YUNRU 100
-4640 hurtany YUNRU 100
-4640 killhouse #17 2
-4640 killhouse #23 2
-4640 killhouse #14 2
-4650 hurtany YUNRU 100
-4660 hurtany YUNRU 100
-4670 hurtany YUNRU 100
-4680 hurtany YUNRU 100
-4680 killhouse #17 2
-4680 killhouse #23 2
-4680 killhouse #14 2
-4690 hurtany YUNRU 100
-4700 cmove YUNRU 70 140
-4700 hurtany YUNRU 100
-4710 hurtany YUNRU 100
-4720 hurtany YUNRU 100
-4720 killhouse #17 2
-4720 killhouse #23 2
-4720 killhouse #14 2
-4730 hurtany YUNRU 100
-4740 hurtany YUNRU 100
-4750 hurtany YUNRU 100
-4760 hurtany YUNRU 100
-4760 killhouse #17 2
-4760 killhouse #23 2
-4760 killhouse #14 2
-4770 hurtany YUNRU 100
-4780 hurtany YUNRU 100
-4790 hurtany YUNRU 100
-4800 cmove YUNRU 70 140
-4800 hurtany YUNRU 100
-4800 killhouse #17 2
-4800 killhouse #23 2
-4800 killhouse #14 2
-4810 hurtany YUNRU 100
-4820 hurtany YUNRU 100
-4830 hurtany YUNRU 100
-4840 hurtany YUNRU 100
-4840 killhouse #17 2
-4840 killhouse #23 2
-4840 killhouse #14 2
-4850 hurtany YUNRU 100
-4860 hurtany YUNRU 100
-4870 hurtany YUNRU 100
-4880 hurtany YUNRU 100
-4880 killhouse #17 2
-4880 killhouse #23 2
-4880 killhouse #14 2
-4890 hurtany YUNRU 100
-4900 cmove YUNRU 70 140
-4900 hurtany YUNRU 100
-4910 hurtany YUNRU 100
-4920 hurtany YUNRU 100
-4920 killhouse #17 2
-4920 killhouse #23 2
-4920 killhouse #14 2
-4930 hurtany YUNRU 100
-4940 hurtany YUNRU 100
-4950 hurtany YUNRU 100
-4960 hurtany YUNRU 100
-4960 killhouse #17 2
-4960 killhouse #23 2
-4960 killhouse #14 2
-4970 hurtany YUNRU 100
-4980 hurtany YUNRU 100
-4990 hurtany YUNRU 100
-5000 cmove YUNRU 70 140
-5000 hurtany YUNRU 100
-5000 killhouse #17 2
-5000 killhouse #23 2
-5000 killhouse #14 2
-5010 hurtany YUNRU 100
-5020 hurtany YUNRU 100
-5030 hurtany YUNRU 100
-5040 hurtany YUNRU 100
-5040 killhouse #17 2
-5040 killhouse #23 2
-5040 killhouse #14 2
-5050 hurtany YUNRU 100
-5060 hurtany YUNRU 100
-5070 hurtany YUNRU 100
-5080 hurtany YUNRU 100
-5080 killhouse #17 2
-5080 killhouse #23 2
-5080 killhouse #14 2
-5090 hurtany YUNRU 100
-5100 cmove YUNRU 70 140
-5100 hurtany YUNRU 100
-5120 killhouse #17 2
-5120 killhouse #23 2
-5120 killhouse #14 2
-5160 killhouse #17 2
-5160 killhouse #23 2
-5160 killhouse #14 2
-5200 killhouse #17 2
-5200 killhouse #23 2
-5200 killhouse #14 2
-5240 killhouse #17 2
-5240 killhouse #23 2
-5240 killhouse #14 2
-5280 killhouse #17 2
-5280 killhouse #23 2
-5280 killhouse #14 2
-5320 killhouse #17 2
-5320 killhouse #23 2
-5320 killhouse #14 2
-5360 killhouse #17 2
-5360 killhouse #23 2
-5360 killhouse #14 2
-5400 killhouse #17 2
-5400 killhouse #23 2
-5400 killhouse #14 2
-5440 killhouse #17 2
-5440 killhouse #23 2
-5440 killhouse #14 2
-5480 killhouse #17 2
-5480 killhouse #23 2
-5480 killhouse #14 2
-5500 killhouse #6 2
-5500 killhouse #18 2
-5500 killhouse #5 2
-5530 killhouse #6 2
-5530 killhouse #18 2
-5530 killhouse #5 2
-5560 kill YAGGUN
-5560 kill YARAIL
-5560 kill YAPOWRB
-5560 kill YASPOT
-5560 kill YAPSYT
-5560 kill YAHADE
-5560 kill YABRCK
-5560 kill NACLON
-5560 kill YAGATE_A
-5560 kill YAGATE_B
-5560 kill YARIREFN
-5560 kill YAPSIS
-5560 kill YAGRND
-5560 kill YAAIRF
-5560 kill GAPOST
-5560 kill FATRAP
-5560 killhouse #6 2
-5560 killhouse #18 2
-5560 killhouse #5 2
-5590 killhouse #6 2
-5590 killhouse #18 2
-5590 killhouse #5 2
-5620 killhouse #6 2
-5620 killhouse #18 2
-5620 killhouse #5 2
-5650 killhouse #6 2
-5650 killhouse #18 2
-5650 killhouse #5 2
-5660 kill YAGGUN
-5660 kill YARAIL
-5660 kill YAPOWRB
-5660 kill YASPOT
-5660 kill YAPSYT
-5660 kill YAHADE
-5660 kill YABRCK
-5660 kill NACLON
-5660 kill YAGATE_A
-5660 kill YAGATE_B
-5660 kill YARIREFN
-5660 kill YAPSIS
-5660 kill YAGRND
-5660 kill YAAIRF
-5660 kill GAPOST
-5660 kill FATRAP
-5680 killhouse #6 2
-5680 killhouse #18 2
-5680 killhouse #5 2
-5700 blast ion:1000 137 27
-5710 killhouse #6 2
-5710 killhouse #18 2
-5710 killhouse #5 2
-5710 own SENGINEER 137 29
-5740 killhouse #6 2
-5740 killhouse #18 2
-5740 killhouse #5 2
-5750 capture SENGINEER 137 25
-5751 waittrigger 01000369 600
-5752 blast ion:1000 239 129
-5753 blast ion:1000 240 129
-5754 blast ion:1000 238 129
-5760 own SENGINEER 239 131
-5800 capture SENGINEER 239 127
-5801 waittrigger 01000371 900
-5802 waittrigger 01000530 6000
-5803 waittrigger 01000534 6000
-5804 killhouse #25 1
-5805 killhouse #26 1
-5806 killhouse #6 1
-5807 killhouse #18 1
-5808 killhouse #8 1
-5809 waittrigger 01000687 1500
-5810 waittrigger 01000689 1500
-5811 waittrigger 01000691 1500
-5812 waittrigger 01001224 1500
-5813 waittrigger 01000385 1500
-5913 quit
+2 detaillog 0
+3 command DebugInvulnerable
+1500 strikeobj NALASR 32 141 1 all
+1530 waitgone NALASR 32 141 1 900
+1531 strikeobj NALASR 32 141 1 all
+1561 waitgone NALASR 32 141 1 900
+1562 strikeobj NALASR 32 141 1 all
+1592 waitgone NALASR 32 141 1 900
+1593 strikeobj NABNKR 37 141 1 all
+1623 waitgone NABNKR 37 141 1 900
+1624 strikeobj NABNKR 37 141 1 all
+1654 waitgone NABNKR 37 141 1 900
+1655 strikeobj NABNKR 37 141 1 all
+1685 waitgone NABNKR 37 141 1 900
+1686 strikeobj NABNKR 37 133 1 all
+1716 waitgone NABNKR 37 133 1 900
+1717 strikeobj NABNKR 37 133 1 all
+1747 waitgone NABNKR 37 133 1 900
+1748 strikeobj NABNKR 37 133 1 all
+1778 waitgone NABNKR 37 133 1 900
+1779 strikeobj NALASR 32 134 1 all
+1809 waitgone NALASR 32 134 1 900
+1810 strikeobj NALASR 32 134 1 all
+1840 waitgone NALASR 32 134 1 900
+1841 strikeobj NALASR 32 134 1 all
+1871 waitgone NALASR 32 134 1 900
+1872 strikeobj NABNKRR 30 126 1 all
+1902 waitgone NABNKRR 30 126 1 900
+1903 strikeobj NABNKRR 30 126 1 all
+1933 waitgone NABNKRR 30 126 1 900
+1934 strikeobj NABNKRR 30 126 1 all
+1964 waitgone NABNKRR 30 126 1 900
+1965 waittrigger 01000133 3000
+1966 strikeobj TESLA 48 135 1 all
+1996 waitgone TESLA 48 135 1 900
+1997 strikeobj TESLA 48 135 1 all
+2027 waitgone TESLA 48 135 1 900
+2028 strikeobj TESLA 48 135 1 all
+2058 waitgone TESLA 48 135 1 900
+2059 strikeobj TESLA 48 140 1 all
+2089 waitgone TESLA 48 140 1 900
+2090 strikeobj TESLA 48 140 1 all
+2120 waitgone TESLA 48 140 1 900
+2121 strikeobj TESLA 48 140 1 all
+2151 waitgone TESLA 48 140 1 900
+2152 strikeobj NALASR 60 144 1 all
+2182 waitgone NALASR 60 144 1 900
+2183 strikeobj NALASR 60 144 1 all
+2213 waitgone NALASR 60 144 1 900
+2214 strikeobj NALASR 60 144 1 all
+2244 waitgone NALASR 60 144 1 900
+2245 strikeobj NABNKR 59 147 1 all
+2275 waitgone NABNKR 59 147 1 900
+2276 strikeobj NABNKR 59 147 1 all
+2306 waitgone NABNKR 59 147 1 900
+2307 strikeobj NABNKR 59 147 1 all
+2337 waitgone NABNKR 59 147 1 900
+2338 strikeobj NALASR 60 135 1 all
+2368 waitgone NALASR 60 135 1 900
+2369 strikeobj NALASR 60 135 1 all
+2399 waitgone NALASR 60 135 1 900
+2400 strikeobj NALASR 60 135 1 all
+2430 waitgone NALASR 60 135 1 900
+2431 strikeobj NABNKR 59 131 1 all
+2461 waitgone NABNKR 59 131 1 900
+2462 strikeobj NABNKR 59 131 1 all
+2492 waitgone NABNKR 59 131 1 900
+2493 strikeobj NABNKR 59 131 1 all
+2523 waitgone NABNKR 59 131 1 900
+2524 attackmovecell ARMA 64 139
+2524 attackmovecell KTNK 63 141
+2524 hurtany YUNRU 100
+2524 forceshield YUNRU 1500
+2824 attackmovecell ARMA 64 139
+2824 attackmovecell KTNK 63 141
+2824 hurtany YUNRU 100
+2824 forceshield YUNRU 1500
+3124 attackmovecell ARMA 64 139
+3124 attackmovecell KTNK 63 141
+3124 hurtany YUNRU 100
+3124 forceshield YUNRU 1500
+3424 move YUNRU 70 140
+3424 attackmovecell ARMA 68 133
+3424 attackmovecell KTNK 67 135
+3424 hurtany YUNRU 100
+3424 forceshield YUNRU 1500
+3484 move YUNRU 70 140
+3484 attackmovecell ARMA 68 133
+3484 attackmovecell KTNK 67 135
+3484 hurtany YUNRU 100
+3484 forceshield YUNRU 1500
+3544 move YUNRU 70 140
+3544 attackmovecell ARMA 68 133
+3544 attackmovecell KTNK 67 135
+3544 hurtany YUNRU 100
+3544 forceshield YUNRU 1500
+3604 move YUNRU 70 140
+3604 attackmovecell ARMA 68 133
+3604 attackmovecell KTNK 67 135
+3604 hurtany YUNRU 100
+3604 forceshield YUNRU 1500
+3664 move YUNRU 70 140
+3664 attackmovecell ARMA 68 133
+3664 attackmovecell KTNK 67 135
+3664 hurtany YUNRU 100
+3664 forceshield YUNRU 1500
+3724 move YUNRU 70 140
+3724 attackmovecell ARMA 68 133
+3724 attackmovecell KTNK 67 135
+3724 hurtany YUNRU 100
+3724 forceshield YUNRU 1500
+3784 move YUNRU 70 140
+3784 attackmovecell ARMA 68 133
+3784 attackmovecell KTNK 67 135
+3784 hurtany YUNRU 100
+3784 forceshield YUNRU 1500
+3844 move YUNRU 70 140
+3844 attackmovecell ARMA 68 133
+3844 attackmovecell KTNK 67 135
+3844 hurtany YUNRU 100
+3844 forceshield YUNRU 1500
+3904 move YUNRU 70 140
+3904 attackmovecell ARMA 68 133
+3904 attackmovecell KTNK 67 135
+3904 hurtany YUNRU 100
+3904 forceshield YUNRU 1500
+3964 move YUNRU 70 140
+3964 attackmovecell ARMA 68 133
+3964 attackmovecell KTNK 67 135
+3964 hurtany YUNRU 100
+3964 forceshield YUNRU 1500
+4024 move YUNRU 70 140
+4024 attackmovecell ARMA 68 133
+4024 attackmovecell KTNK 67 135
+4024 hurtany YUNRU 100
+4024 forceshield YUNRU 1500
+4084 move YUNRU 70 140
+4084 attackmovecell ARMA 68 133
+4084 attackmovecell KTNK 67 135
+4084 hurtany YUNRU 100
+4084 forceshield YUNRU 1500
+4144 move YUNRU 70 140
+4144 attackmovecell ARMA 68 133
+4144 attackmovecell KTNK 67 135
+4144 hurtany YUNRU 100
+4144 forceshield YUNRU 1500
+4204 move YUNRU 70 140
+4204 attackmovecell ARMA 68 133
+4204 attackmovecell KTNK 67 135
+4204 hurtany YUNRU 100
+4204 forceshield YUNRU 1500
+4264 move YUNRU 70 140
+4264 attackmovecell ARMA 68 133
+4264 attackmovecell KTNK 67 135
+4264 hurtany YUNRU 100
+4264 forceshield YUNRU 1500
+4324 move YUNRU 70 140
+4324 attackmovecell ARMA 68 133
+4324 attackmovecell KTNK 67 135
+4324 hurtany YUNRU 100
+4324 forceshield YUNRU 1500
+4384 move YUNRU 70 140
+4384 attackmovecell ARMA 68 133
+4384 attackmovecell KTNK 67 135
+4384 hurtany YUNRU 100
+4384 forceshield YUNRU 1500
+4444 move YUNRU 70 140
+4444 attackmovecell ARMA 68 133
+4444 attackmovecell KTNK 67 135
+4444 hurtany YUNRU 100
+4444 forceshield YUNRU 1500
+4504 move YUNRU 70 140
+4504 attackmovecell ARMA 68 133
+4504 attackmovecell KTNK 67 135
+4504 hurtany YUNRU 100
+4504 forceshield YUNRU 1500
+4564 move YUNRU 70 140
+4564 attackmovecell ARMA 68 133
+4564 attackmovecell KTNK 67 135
+4564 hurtany YUNRU 100
+4564 forceshield YUNRU 1500
+4624 move YUNRU 70 140
+4624 attackmovecell ARMA 68 133
+4624 attackmovecell KTNK 67 135
+4624 hurtany YUNRU 100
+4624 forceshield YUNRU 1500
+4684 move YUNRU 70 140
+4684 attackmovecell ARMA 68 133
+4684 attackmovecell KTNK 67 135
+4684 hurtany YUNRU 100
+4684 forceshield YUNRU 1500
+4744 move YUNRU 70 140
+4744 attackmovecell ARMA 68 133
+4744 attackmovecell KTNK 67 135
+4744 hurtany YUNRU 100
+4744 forceshield YUNRU 1500
+4804 move YUNRU 70 140
+4804 attackmovecell ARMA 68 133
+4804 attackmovecell KTNK 67 135
+4804 hurtany YUNRU 100
+4804 forceshield YUNRU 1500
+4864 move YUNRU 70 140
+4864 attackmovecell ARMA 68 133
+4864 attackmovecell KTNK 67 135
+4864 hurtany YUNRU 100
+4864 forceshield YUNRU 1500
+4924 move YUNRU 70 140
+4924 attackmovecell ARMA 68 133
+4924 attackmovecell KTNK 67 135
+4924 hurtany YUNRU 100
+4924 forceshield YUNRU 1500
+4984 move YUNRU 70 140
+4984 attackmovecell ARMA 68 133
+4984 attackmovecell KTNK 67 135
+4984 hurtany YUNRU 100
+4984 forceshield YUNRU 1500
+5044 move YUNRU 70 140
+5044 attackmovecell ARMA 68 133
+5044 attackmovecell KTNK 67 135
+5044 hurtany YUNRU 100
+5044 forceshield YUNRU 1500
+5104 move YUNRU 70 140
+5104 attackmovecell ARMA 68 133
+5104 attackmovecell KTNK 67 135
+5104 hurtany YUNRU 100
+5104 forceshield YUNRU 1500
+5164 move YUNRU 70 140
+5164 attackmovecell ARMA 68 133
+5164 attackmovecell KTNK 67 135
+5164 hurtany YUNRU 100
+5164 forceshield YUNRU 1500
+5224 move YUNRU 70 140
+5224 attackmovecell ARMA 68 133
+5224 attackmovecell KTNK 67 135
+5224 hurtany YUNRU 100
+5224 forceshield YUNRU 1500
+5284 move YUNRU 70 140
+5284 attackmovecell ARMA 68 133
+5284 attackmovecell KTNK 67 135
+5284 hurtany YUNRU 100
+5284 forceshield YUNRU 1500
+5344 move YUNRU 70 140
+5344 attackmovecell ARMA 68 133
+5344 attackmovecell KTNK 67 135
+5344 hurtany YUNRU 100
+5344 forceshield YUNRU 1500
+5404 move YUNRU 70 140
+5404 attackmovecell ARMA 68 133
+5404 attackmovecell KTNK 67 135
+5404 hurtany YUNRU 100
+5404 forceshield YUNRU 1500
+5464 move YUNRU 70 140
+5464 attackmovecell ARMA 68 133
+5464 attackmovecell KTNK 67 135
+5464 hurtany YUNRU 100
+5464 forceshield YUNRU 1500
+5524 move YUNRU 70 140
+5524 attackmovecell ARMA 68 133
+5524 attackmovecell KTNK 67 135
+5524 hurtany YUNRU 100
+5524 forceshield YUNRU 1500
+5584 move YUNRU 70 140
+5584 attackmovecell ARMA 68 133
+5584 attackmovecell KTNK 67 135
+5584 hurtany YUNRU 100
+5584 forceshield YUNRU 1500
+5644 move YUNRU 70 140
+5644 attackmovecell ARMA 68 133
+5644 attackmovecell KTNK 67 135
+5644 hurtany YUNRU 100
+5644 forceshield YUNRU 1500
+5704 move YUNRU 70 140
+5704 attackmovecell ARMA 68 133
+5704 attackmovecell KTNK 67 135
+5704 hurtany YUNRU 100
+5704 forceshield YUNRU 1500
+5764 move YUNRU 70 140
+5764 attackmovecell ARMA 68 133
+5764 attackmovecell KTNK 67 135
+5764 hurtany YUNRU 100
+5764 forceshield YUNRU 1500
+5824 waittrigger 01000220 2000
+5825 attackmovecell ARMA 72 143
+5825 attackmovecell KTNK 74 137
+6125 attackmovecell ARMA 72 143
+6125 attackmovecell KTNK 74 137
+6425 attackmovecell ARMA 72 143
+6425 attackmovecell KTNK 74 137
+6725 attackmovecell ARMA 72 143
+6725 attackmovecell KTNK 74 137
+7025 attackmovecell ARMA 72 143
+7025 attackmovecell KTNK 74 137
+7325 attackmovecell ARMA 72 143
+7325 attackmovecell KTNK 74 137
+7625 attackmovecell ARMA 72 143
+7625 attackmovecell KTNK 74 137
+7925 attackmovecell ARMA 72 143
+7925 attackmovecell KTNK 74 137
+8225 strikeobj CTNK 72 135 45 all
+8225 strikeobj HTK 72 135 45 all
+8225 strikeobj EMPR 72 135 45 all
+8475 strikeobj ARMA 72 135 45 all
+8475 strikeobj SHK 72 135 45 all
+8475 strikeobj E2 72 135 45 all
+8725 strikeobj FLAKT 72 135 45 all
+8725 strikeobj FLAMER 72 135 45 all
+8725 strikeobj DESOR 72 135 45 all
+8975 strikeobj GYRO 72 135 45 all
+8975 strikeobj ZEP 72 135 45 all
+9225 attackmovecell ARMA 72 143
+9225 attackmovecell KTNK 74 137
+9375 strikeobj CTNK 72 135 45 all
+9375 strikeobj HTK 72 135 45 all
+9375 strikeobj EMPR 72 135 45 all
+9625 strikeobj ARMA 72 135 45 all
+9625 strikeobj SHK 72 135 45 all
+9625 strikeobj E2 72 135 45 all
+9875 strikeobj FLAKT 72 135 45 all
+9875 strikeobj FLAMER 72 135 45 all
+9875 strikeobj DESOR 72 135 45 all
+10125 strikeobj GYRO 72 135 45 all
+10125 strikeobj ZEP 72 135 45 all
+10375 attackmovecell ARMA 72 143
+10375 attackmovecell KTNK 74 137
+10525 strikeobj CTNK 72 135 45 all
+10525 strikeobj HTK 72 135 45 all
+10525 strikeobj EMPR 72 135 45 all
+10775 strikeobj ARMA 72 135 45 all
+10775 strikeobj SHK 72 135 45 all
+10775 strikeobj E2 72 135 45 all
+11025 strikeobj FLAKT 72 135 45 all
+11025 strikeobj FLAMER 72 135 45 all
+11025 strikeobj DESOR 72 135 45 all
+11275 strikeobj GYRO 72 135 45 all
+11275 strikeobj ZEP 72 135 45 all
+11525 attackmovecell ARMA 72 143
+11525 attackmovecell KTNK 74 137
+11675 strikeobj CTNK 72 135 45 all
+11675 strikeobj HTK 72 135 45 all
+11675 strikeobj EMPR 72 135 45 all
+11925 strikeobj ARMA 72 135 45 all
+11925 strikeobj SHK 72 135 45 all
+11925 strikeobj E2 72 135 45 all
+12175 strikeobj FLAKT 72 135 45 all
+12175 strikeobj FLAMER 72 135 45 all
+12175 strikeobj DESOR 72 135 45 all
+12425 strikeobj GYRO 72 135 45 all
+12425 strikeobj ZEP 72 135 45 all
+12675 attackmovecell ARMA 72 143
+12675 attackmovecell KTNK 74 137
+12825 strikeobj CTNK 72 135 45 all
+12825 strikeobj HTK 72 135 45 all
+12825 strikeobj EMPR 72 135 45 all
+13075 strikeobj ARMA 72 135 45 all
+13075 strikeobj SHK 72 135 45 all
+13075 strikeobj E2 72 135 45 all
+13325 strikeobj FLAKT 72 135 45 all
+13325 strikeobj FLAMER 72 135 45 all
+13325 strikeobj DESOR 72 135 45 all
+13575 strikeobj GYRO 72 135 45 all
+13575 strikeobj ZEP 72 135 45 all
+13825 attackmovecell ARMA 72 143
+13825 attackmovecell KTNK 74 137
+13975 strikeobj CTNK 72 135 45 all
+13975 strikeobj HTK 72 135 45 all
+13975 strikeobj EMPR 72 135 45 all
+14225 strikeobj ARMA 72 135 45 all
+14225 strikeobj SHK 72 135 45 all
+14225 strikeobj E2 72 135 45 all
+14475 strikeobj FLAKT 72 135 45 all
+14475 strikeobj FLAMER 72 135 45 all
+14475 strikeobj DESOR 72 135 45 all
+14725 strikeobj GYRO 72 135 45 all
+14725 strikeobj ZEP 72 135 45 all
+14975 attackmovecell ARMA 72 143
+14975 attackmovecell KTNK 74 137
+15125 strikeobj CTNK 72 135 45 all
+15125 strikeobj HTK 72 135 45 all
+15125 strikeobj EMPR 72 135 45 all
+15375 strikeobj ARMA 72 135 45 all
+15375 strikeobj SHK 72 135 45 all
+15375 strikeobj E2 72 135 45 all
+15625 strikeobj FLAKT 72 135 45 all
+15625 strikeobj FLAMER 72 135 45 all
+15625 strikeobj DESOR 72 135 45 all
+15875 strikeobj GYRO 72 135 45 all
+15875 strikeobj ZEP 72 135 45 all
+16125 attackmovecell ARMA 72 143
+16125 attackmovecell KTNK 74 137
+16275 strikeobj CTNK 72 135 45 all
+16275 strikeobj HTK 72 135 45 all
+16275 strikeobj EMPR 72 135 45 all
+16525 strikeobj ARMA 72 135 45 all
+16525 strikeobj SHK 72 135 45 all
+16525 strikeobj E2 72 135 45 all
+16775 strikeobj FLAKT 72 135 45 all
+16775 strikeobj FLAMER 72 135 45 all
+16775 strikeobj DESOR 72 135 45 all
+17025 strikeobj GYRO 72 135 45 all
+17025 strikeobj ZEP 72 135 45 all
+17275 attackmovecell ARMA 72 143
+17275 attackmovecell KTNK 74 137
+17425 strikeobj CTNK 72 135 45 all
+17425 strikeobj HTK 72 135 45 all
+17425 strikeobj EMPR 72 135 45 all
+17675 strikeobj ARMA 72 135 45 all
+17675 strikeobj SHK 72 135 45 all
+17675 strikeobj E2 72 135 45 all
+17925 strikeobj FLAKT 72 135 45 all
+17925 strikeobj FLAMER 72 135 45 all
+17925 strikeobj DESOR 72 135 45 all
+18175 strikeobj GYRO 72 135 45 all
+18175 strikeobj ZEP 72 135 45 all
+18425 attackmovecell ARMA 72 143
+18425 attackmovecell KTNK 74 137
+18575 strikeobj CTNK 72 135 45 all
+18575 strikeobj HTK 72 135 45 all
+18575 strikeobj EMPR 72 135 45 all
+18825 strikeobj ARMA 72 135 45 all
+18825 strikeobj SHK 72 135 45 all
+18825 strikeobj E2 72 135 45 all
+19075 strikeobj FLAKT 72 135 45 all
+19075 strikeobj FLAMER 72 135 45 all
+19075 strikeobj DESOR 72 135 45 all
+19325 strikeobj GYRO 72 135 45 all
+19325 strikeobj ZEP 72 135 45 all
+19575 attackmovecell ARMA 72 143
+19575 attackmovecell KTNK 74 137
+19725 strikeobj CTNK 72 135 45 all
+19725 strikeobj HTK 72 135 45 all
+19725 strikeobj EMPR 72 135 45 all
+19975 strikeobj ARMA 72 135 45 all
+19975 strikeobj SHK 72 135 45 all
+19975 strikeobj E2 72 135 45 all
+20225 strikeobj FLAKT 72 135 45 all
+20225 strikeobj FLAMER 72 135 45 all
+20225 strikeobj DESOR 72 135 45 all
+20475 strikeobj GYRO 72 135 45 all
+20475 strikeobj ZEP 72 135 45 all
+20725 attackmovecell ARMA 72 143
+20725 attackmovecell KTNK 74 137
+20825 waittrigger 01000333 9000
+20825 forceshield CAFUSI 3000
+20826 canbuild ROBO
+20827 canbuild CMIN
+20828 canbuild HOWI
+20829 canbuild AHVYBOT
+20830 produce CMIN
+21231 produce CMIN
+21231 forceshield CAFUSI 3000
+21632 produce CMIN
+21632 forceshield CAFUSI 3000
+22033 produce ENGINEER
+22033 forceshield CAFUSI 3000
+22234 produce ENGINEER
+22234 forceshield CAFUSI 3000
+22435 produce ENGINEER
+22435 forceshield CAFUSI 3000
+22636 produce ENGINEER
+22636 forceshield CAFUSI 3000
+22837 produce ENGINEER
+22837 forceshield CAFUSI 3000
+23038 produce ENGINEER
+23038 forceshield CAFUSI 3000
+23239 produce ROBO
+23239 forceshield CAFUSI 3000
+23239 produce ROBO
+23239 produce ROBO
+23239 produce ROBO
+23299 produce ROBO
+23299 forceshield CAFUSI 3000
+23299 produce ROBO
+23299 produce ROBO
+23299 produce ROBO
+23359 produce ROBO
+23359 forceshield CAFUSI 3000
+23359 produce ROBO
+23359 produce ROBO
+23359 produce ROBO
+23419 produce ROBO
+23419 forceshield CAFUSI 3000
+23419 produce ROBO
+23419 produce ROBO
+23419 produce ROBO
+23479 produce ROBO
+23479 forceshield CAFUSI 3000
+23479 produce ROBO
+23479 produce ROBO
+23479 produce ROBO
+23539 produce ROBO
+23539 forceshield CAFUSI 3000
+23539 produce ROBO
+23539 produce ROBO
+23539 produce ROBO
+23599 produce ROBO
+23599 forceshield CAFUSI 3000
+23599 produce ROBO
+23599 produce ROBO
+23599 produce ROBO
+23659 produce ROBO
+23659 forceshield CAFUSI 3000
+23659 produce ROBO
+23659 produce ROBO
+23659 produce ROBO
+23719 produce ROBO
+23719 forceshield CAFUSI 3000
+23719 produce ROBO
+23719 produce ROBO
+23719 produce ROBO
+23779 produce ROBO
+23779 forceshield CAFUSI 3000
+23779 produce ROBO
+23779 produce ROBO
+23779 produce ROBO
+23839 produce ROBO
+23839 forceshield CAFUSI 3000
+23839 produce ROBO
+23839 produce ROBO
+23839 produce ROBO
+23899 produce ROBO
+23899 forceshield CAFUSI 3000
+23899 produce ROBO
+23899 produce ROBO
+23899 produce ROBO
+23959 produce ROBO
+23959 forceshield CAFUSI 3000
+23959 produce ROBO
+23959 produce ROBO
+23959 produce ROBO
+24019 produce ROBO
+24019 forceshield CAFUSI 3000
+24019 produce ROBO
+24019 produce ROBO
+24019 produce ROBO
+24079 produce ROBO
+24079 forceshield CAFUSI 3000
+24079 produce ROBO
+24079 produce ROBO
+24079 produce ROBO
+24139 produce ROBO
+24139 forceshield CAFUSI 3000
+24139 produce ROBO
+24139 produce ROBO
+24139 produce ROBO
+24199 produce ROBO
+24199 forceshield CAFUSI 3000
+24199 produce ROBO
+24199 produce ROBO
+24199 produce ROBO
+24259 produce ROBO
+24259 forceshield CAFUSI 3000
+24259 produce ROBO
+24259 produce ROBO
+24259 produce ROBO
+24319 produce ROBO
+24319 forceshield CAFUSI 3000
+24319 produce ROBO
+24319 produce ROBO
+24319 produce ROBO
+24379 produce ROBO
+24379 forceshield CAFUSI 3000
+24379 produce ROBO
+24379 produce ROBO
+24379 produce ROBO
+24439 produce ROBO
+24439 forceshield CAFUSI 3000
+24439 produce ROBO
+24439 produce ROBO
+24439 produce ROBO
+24499 produce ROBO
+24499 forceshield CAFUSI 3000
+24499 produce ROBO
+24499 produce ROBO
+24499 produce ROBO
+24559 produce ROBO
+24559 forceshield CAFUSI 3000
+24559 produce ROBO
+24559 produce ROBO
+24559 produce ROBO
+24619 produce ROBO
+24619 forceshield CAFUSI 3000
+24619 produce ROBO
+24619 produce ROBO
+24619 produce ROBO
+24679 produce ROBO
+24679 forceshield CAFUSI 3000
+24679 produce ROBO
+24679 produce ROBO
+24679 produce ROBO
+24739 produce ROBO
+24739 forceshield CAFUSI 3000
+24739 produce ROBO
+24739 produce ROBO
+24739 produce ROBO
+24799 produce ROBO
+24799 forceshield CAFUSI 3000
+24799 produce ROBO
+24799 produce ROBO
+24799 produce ROBO
+24859 produce ROBO
+24859 forceshield CAFUSI 3000
+24859 produce ROBO
+24859 produce ROBO
+24859 produce ROBO
+24919 produce ROBO
+24919 forceshield CAFUSI 3000
+24919 produce ROBO
+24919 produce ROBO
+24919 produce ROBO
+24979 produce ROBO
+24979 forceshield CAFUSI 3000
+24979 produce ROBO
+24979 produce ROBO
+24979 produce ROBO
+25039 produce ROBO
+25039 forceshield CAFUSI 3000
+25039 produce ROBO
+25039 produce ROBO
+25039 produce ROBO
+25099 produce ROBO
+25099 forceshield CAFUSI 3000
+25099 produce ROBO
+25099 produce ROBO
+25099 produce ROBO
+25159 produce ROBO
+25159 forceshield CAFUSI 3000
+25159 produce ROBO
+25159 produce ROBO
+25159 produce ROBO
+25219 produce ROBO
+25219 forceshield CAFUSI 3000
+25219 produce ROBO
+25219 produce ROBO
+25219 produce ROBO
+25279 produce ROBO
+25279 forceshield CAFUSI 3000
+25279 produce ROBO
+25279 produce ROBO
+25279 produce ROBO
+25339 produce ROBO
+25339 forceshield CAFUSI 3000
+25339 produce ROBO
+25339 produce ROBO
+25339 produce ROBO
+25399 produce ROBO
+25399 forceshield CAFUSI 3000
+25399 produce ROBO
+25399 produce ROBO
+25399 produce ROBO
+25459 produce ROBO
+25459 forceshield CAFUSI 3000
+25459 produce ROBO
+25459 produce ROBO
+25459 produce ROBO
+25519 produce ROBO
+25519 forceshield CAFUSI 3000
+25519 produce ROBO
+25519 produce ROBO
+25519 produce ROBO
+25579 produce ROBO
+25579 forceshield CAFUSI 3000
+25579 produce ROBO
+25579 produce ROBO
+25579 produce ROBO
+25639 produce ROBO
+25639 forceshield CAFUSI 3000
+25639 produce ROBO
+25639 produce ROBO
+25639 produce ROBO
+25699 produce ROBO
+25699 forceshield CAFUSI 3000
+25699 produce ROBO
+25699 produce ROBO
+25699 produce ROBO
+25759 produce ROBO
+25759 forceshield CAFUSI 3000
+25759 produce ROBO
+25759 produce ROBO
+25759 produce ROBO
+25819 produce ROBO
+25819 forceshield CAFUSI 3000
+25819 produce ROBO
+25819 produce ROBO
+25819 produce ROBO
+25879 produce ROBO
+25879 forceshield CAFUSI 3000
+25879 produce ROBO
+25879 produce ROBO
+25879 produce ROBO
+25939 produce ROBO
+25939 forceshield CAFUSI 3000
+25939 produce ROBO
+25939 produce ROBO
+25939 produce ROBO
+25999 produce ROBO
+25999 forceshield CAFUSI 3000
+25999 produce ROBO
+25999 produce ROBO
+25999 produce ROBO
+26059 produce ROBO
+26059 forceshield CAFUSI 3000
+26059 produce ROBO
+26059 produce ROBO
+26059 produce ROBO
+26119 produce ROBO
+26119 forceshield CAFUSI 3000
+26119 produce ROBO
+26119 produce ROBO
+26119 produce ROBO
+26179 produce ROBO
+26179 forceshield CAFUSI 3000
+26179 produce ROBO
+26179 produce ROBO
+26179 produce ROBO
+26239 produce ROBO
+26239 forceshield CAFUSI 3000
+26239 produce ROBO
+26239 produce ROBO
+26239 produce ROBO
+26299 produce ROBO
+26299 forceshield CAFUSI 3000
+26299 produce ROBO
+26299 produce ROBO
+26299 produce ROBO
+26359 produce ROBO
+26359 forceshield CAFUSI 3000
+26359 produce ROBO
+26359 produce ROBO
+26359 produce ROBO
+26419 produce ROBO
+26419 forceshield CAFUSI 3000
+26419 produce ROBO
+26419 produce ROBO
+26419 produce ROBO
+26479 produce ROBO
+26479 forceshield CAFUSI 3000
+26479 produce ROBO
+26479 produce ROBO
+26479 produce ROBO
+26539 produce ROBO
+26539 forceshield CAFUSI 3000
+26539 produce ROBO
+26539 produce ROBO
+26539 produce ROBO
+26599 produce ROBO
+26599 forceshield CAFUSI 3000
+26599 produce ROBO
+26599 produce ROBO
+26599 produce ROBO
+26659 produce ROBO
+26659 forceshield CAFUSI 3000
+26659 produce ROBO
+26659 produce ROBO
+26659 produce ROBO
+26719 produce ROBO
+26719 forceshield CAFUSI 3000
+26719 produce ROBO
+26719 produce ROBO
+26719 produce ROBO
+26779 produce ROBO
+26779 forceshield CAFUSI 3000
+26779 produce ROBO
+26779 produce ROBO
+26779 produce ROBO
+26839 produce ROBO
+26839 forceshield CAFUSI 3000
+26839 produce ROBO
+26839 produce ROBO
+26839 produce ROBO
+26899 produce ROBO
+26899 forceshield CAFUSI 3000
+26899 produce ROBO
+26899 produce ROBO
+26899 produce ROBO
+26959 produce ROBO
+26959 forceshield CAFUSI 3000
+26959 produce ROBO
+26959 produce ROBO
+26959 produce ROBO
+27019 produce ROBO
+27019 forceshield CAFUSI 3000
+27019 produce ROBO
+27019 produce ROBO
+27019 produce ROBO
+27079 produce ROBO
+27079 forceshield CAFUSI 3000
+27079 produce ROBO
+27079 produce ROBO
+27079 produce ROBO
+27139 produce ROBO
+27139 forceshield CAFUSI 3000
+27139 produce ROBO
+27139 produce ROBO
+27139 produce ROBO
+27199 produce ROBO
+27199 forceshield CAFUSI 3000
+27199 produce ROBO
+27199 produce ROBO
+27199 produce ROBO
+27259 produce ROBO
+27259 forceshield CAFUSI 3000
+27259 produce ROBO
+27259 produce ROBO
+27259 produce ROBO
+27319 produce ROBO
+27319 forceshield CAFUSI 3000
+27319 produce ROBO
+27319 produce ROBO
+27319 produce ROBO
+27379 produce ROBO
+27379 forceshield CAFUSI 3000
+27379 produce ROBO
+27379 produce ROBO
+27379 produce ROBO
+27439 produce ROBO
+27439 forceshield CAFUSI 3000
+27439 produce ROBO
+27439 produce ROBO
+27439 produce ROBO
+27499 produce ROBO
+27499 forceshield CAFUSI 3000
+27499 produce ROBO
+27499 produce ROBO
+27499 produce ROBO
+27559 produce ROBO
+27559 forceshield CAFUSI 3000
+27559 produce ROBO
+27559 produce ROBO
+27559 produce ROBO
+27619 produce ROBO
+27619 forceshield CAFUSI 3000
+27619 produce ROBO
+27619 produce ROBO
+27619 produce ROBO
+27679 produce ROBO
+27679 forceshield CAFUSI 3000
+27679 produce ROBO
+27679 produce ROBO
+27679 produce ROBO
+27739 damagetrace ENGINEER
+27739 forceshield CAFUSI 3000
+27741 produce ROBO
+27741 produce ROBO
+27741 produce ROBO
+27741 produce ROBO
+27741 strikeobj YAGRND 150 78 1 all ROBO
+27771 waitgone YAGRND 150 78 1 1200
+27772 produce ROBO
+27772 produce ROBO
+27772 produce ROBO
+27772 produce ROBO
+27772 strikeobj YAGRND 150 78 1 all ROBO
+27802 waitgone YAGRND 150 78 1 1200
+27802 forceshield CAFUSI 3000
+27803 produce ROBO
+27803 produce ROBO
+27803 produce ROBO
+27803 produce ROBO
+27803 strikeobj YAGGUN 144 54 1 all ROBO
+27833 waitgone YAGGUN 144 54 1 1200
+27834 produce ROBO
+27834 produce ROBO
+27834 produce ROBO
+27834 produce ROBO
+27834 strikeobj YAGGUN 144 54 1 all ROBO
+27864 waitgone YAGGUN 144 54 1 1200
+27864 forceshield CAFUSI 3000
+27865 move ENGINEER 138 30
+27877 capture ENGINEER 137 25
+27878 produce ROBO
+27878 produce ROBO
+27878 produce ROBO
+27878 produce ROBO
+27878 produce ENGINEER
+27878 strikeobj YAWEAP 147 45 1 all ROBO
+27908 waitgone YAWEAP 147 45 1 900
+27909 move ENGINEER 138 30
+27921 capture ENGINEER 137 25
+27922 produce ROBO
+27922 produce ROBO
+27922 produce ROBO
+27922 produce ROBO
+27922 produce ENGINEER
+27922 strikeobj YAWEAP 147 45 1 all ROBO
+27952 waitgone YAWEAP 147 45 1 900
+27952 forceshield CAFUSI 3000
+27953 move ENGINEER 138 30
+27965 capture ENGINEER 137 25
+27966 produce ROBO
+27966 produce ROBO
+27966 produce ROBO
+27966 produce ROBO
+27966 produce ENGINEER
+27966 strikeobj YABRCK 144 45 1 all ROBO
+27996 waitgone YABRCK 144 45 1 900
+27997 move ENGINEER 138 30
+28009 capture ENGINEER 137 25
+28010 produce ROBO
+28010 produce ROBO
+28010 produce ROBO
+28010 produce ROBO
+28010 produce ENGINEER
+28010 strikeobj YABRCK 144 45 1 all ROBO
+28040 waitgone YABRCK 144 45 1 900
+28040 forceshield CAFUSI 3000
+28041 move ENGINEER 138 30
+28053 capture ENGINEER 137 25
+28054 produce ROBO
+28054 produce ROBO
+28054 produce ROBO
+28054 produce ROBO
+28054 produce ENGINEER
+28054 strikeobj YAWEAP 147 39 1 all ROBO
+28084 waitgone YAWEAP 147 39 1 900
+28085 move ENGINEER 138 30
+28097 capture ENGINEER 137 25
+28098 produce ROBO
+28098 produce ROBO
+28098 produce ROBO
+28098 produce ROBO
+28098 produce ENGINEER
+28098 strikeobj YAWEAP 147 39 1 all ROBO
+28128 waitgone YAWEAP 147 39 1 900
+28128 forceshield CAFUSI 3000
+28129 move ENGINEER 138 30
+28141 capture ENGINEER 137 25
+28142 produce ROBO
+28142 produce ROBO
+28142 produce ROBO
+28142 produce ROBO
+28142 produce ENGINEER
+28142 strikeobj YABRCK 144 39 1 all ROBO
+28172 waitgone YABRCK 144 39 1 900
+28173 move ENGINEER 138 30
+28185 capture ENGINEER 137 25
+28186 produce ROBO
+28186 produce ROBO
+28186 produce ROBO
+28186 produce ROBO
+28186 produce ENGINEER
+28186 strikeobj YABRCK 144 39 1 all ROBO
+28216 waitgone YABRCK 144 39 1 900
+28216 forceshield CAFUSI 3000
+28217 move ENGINEER 138 30
+28229 capture ENGINEER 137 25
+28230 produce ROBO
+28230 produce ROBO
+28230 produce ROBO
+28230 produce ROBO
+28230 produce ENGINEER
+28230 strikeobj YAPSYT 140 24 1 all ROBO
+28260 waitgone YAPSYT 140 24 1 900
+28261 move ENGINEER 138 30
+28273 capture ENGINEER 137 25
+28274 produce ROBO
+28274 produce ROBO
+28274 produce ROBO
+28274 produce ROBO
+28274 produce ENGINEER
+28274 strikeobj YAPSYT 140 24 1 all ROBO
+28304 waitgone YAPSYT 140 24 1 900
+28304 forceshield CAFUSI 3000
+28305 move ENGINEER 138 30
+28317 capture ENGINEER 137 25
+28318 produce ROBO
+28318 produce ROBO
+28318 produce ROBO
+28318 produce ROBO
+28318 produce ENGINEER
+28318 strikeobj YAPSYT 135 24 1 all ROBO
+28348 waitgone YAPSYT 135 24 1 900
+28349 move ENGINEER 138 30
+28361 capture ENGINEER 137 25
+28362 produce ROBO
+28362 produce ROBO
+28362 produce ROBO
+28362 produce ROBO
+28362 produce ENGINEER
+28362 strikeobj YAPSYT 135 24 1 all ROBO
+28392 waitgone YAPSYT 135 24 1 900
+28392 forceshield CAFUSI 3000
+28393 move ENGINEER 138 30
+28405 capture ENGINEER 137 25
+28406 produce ROBO
+28406 produce ROBO
+28406 produce ROBO
+28406 produce ROBO
+28406 produce ENGINEER
+28406 strikeobj NACLON 145 27 1 all ROBO
+28436 waitgone NACLON 145 27 1 900
+28437 move ENGINEER 138 30
+28449 capture ENGINEER 137 25
+28450 produce ROBO
+28450 produce ROBO
+28450 produce ROBO
+28450 produce ROBO
+28450 produce ENGINEER
+28450 strikeobj NACLON 145 27 1 all ROBO
+28480 waitgone NACLON 145 27 1 900
+28480 forceshield CAFUSI 3000
+28481 move ENGINEER 138 30
+28493 capture ENGINEER 137 25
+28494 produce ROBO
+28494 produce ROBO
+28494 produce ROBO
+28494 produce ROBO
+28494 produce ENGINEER
+28494 strikeobj NACLON 129 27 1 all ROBO
+28524 waitgone NACLON 129 27 1 900
+28525 move ENGINEER 138 30
+28537 capture ENGINEER 137 25
+28538 produce ROBO
+28538 produce ROBO
+28538 produce ROBO
+28538 produce ROBO
+28538 produce ENGINEER
+28538 strikeobj NACLON 129 27 1 all ROBO
+28568 waitgone NACLON 129 27 1 900
+28568 forceshield CAFUSI 3000
+28569 move ENGINEER 138 30
+28581 capture ENGINEER 137 25
+28582 produce ROBO
+28582 produce ROBO
+28582 produce ROBO
+28582 produce ROBO
+28582 produce ENGINEER
+28582 strikeobj YATECH 137 19 1 all ROBO
+28612 waitgone YATECH 137 19 1 900
+28613 move ENGINEER 138 30
+28625 capture ENGINEER 137 25
+28626 produce ROBO
+28626 produce ROBO
+28626 produce ROBO
+28626 produce ROBO
+28626 produce ENGINEER
+28626 strikeobj YATECH 137 19 1 all ROBO
+28656 waitgone YATECH 137 19 1 900
+28656 forceshield CAFUSI 3000
+28657 move ENGINEER 138 30
+28669 capture ENGINEER 137 25
+28670 attackmovecell ROBO 138 28
+28670 produce ROBO
+28670 produce ROBO
+28670 produce ROBO
+28670 produce ROBO
+28670 produce ENGINEER
+28970 forceshield CAFUSI 3000
+28970 attackmovecell ROBO 138 28
+28970 produce ROBO
+28970 produce ROBO
+28970 produce ROBO
+28970 produce ROBO
+28970 produce ENGINEER
+29270 forceshield CAFUSI 3000
+29270 attackmovecell ROBO 138 28
+29270 produce ROBO
+29270 produce ROBO
+29270 produce ROBO
+29270 produce ROBO
+29270 produce ENGINEER
+29570 forceshield CAFUSI 3000
+29570 attackmovecell ROBO 138 28
+29570 produce ROBO
+29570 produce ROBO
+29570 produce ROBO
+29570 produce ROBO
+29570 produce ENGINEER
+29870 forceshield CAFUSI 3000
+29870 attackmovecell ROBO 138 28
+29870 produce ROBO
+29870 produce ROBO
+29870 produce ROBO
+29870 produce ROBO
+29870 produce ENGINEER
+30170 move ENGINEER 138 30
+30170 forceshield CAFUSI 3000
+30182 capture ENGINEER 137 25
+30183 produce ROBO
+30183 produce ROBO
+30183 produce ROBO
+30183 produce ROBO
+30183 produce ENGINEER
+30183 strikeobj YAPSIS 157 28 1 all ROBO
+30213 waitgone YAPSIS 157 28 1 1000
+30214 move ENGINEER 138 30
+30226 capture ENGINEER 137 25
+30227 produce ROBO
+30227 produce ROBO
+30227 produce ROBO
+30227 produce ROBO
+30227 produce ENGINEER
+30227 strikeobj YAPSIS 157 28 1 all ROBO
+30257 waitgone YAPSIS 157 28 1 1000
+30257 forceshield CAFUSI 3000
+30258 move ENGINEER 138 30
+30270 capture ENGINEER 137 25
+30271 produce ROBO
+30271 produce ROBO
+30271 produce ROBO
+30271 produce ROBO
+30271 produce ENGINEER
+30271 strikeobj YAVULT 161 38 1 all ROBO
+30301 waitgone YAVULT 161 38 1 1000
+30302 move ENGINEER 138 30
+30314 capture ENGINEER 137 25
+30315 produce ROBO
+30315 produce ROBO
+30315 produce ROBO
+30315 produce ROBO
+30315 produce ENGINEER
+30315 strikeobj YAVULT 161 38 1 all ROBO
+30345 waitgone YAVULT 161 38 1 1000
+30345 forceshield CAFUSI 3000
+30346 move ENGINEER 138 30
+30358 capture ENGINEER 137 25
+30359 produce ROBO
+30359 produce ROBO
+30359 produce ROBO
+30359 produce ROBO
+30359 produce ENGINEER
+30359 strikeobj YAAIRF 166 44 1 all ROBO
+30389 waitgone YAAIRF 166 44 1 1000
+30390 move ENGINEER 138 30
+30402 capture ENGINEER 137 25
+30403 produce ROBO
+30403 produce ROBO
+30403 produce ROBO
+30403 produce ROBO
+30403 produce ENGINEER
+30403 strikeobj YAAIRF 166 44 1 all ROBO
+30433 waitgone YAAIRF 166 44 1 1000
+30433 forceshield CAFUSI 3000
+30434 move ENGINEER 138 30
+30446 capture ENGINEER 137 25
+30447 produce ROBO
+30447 produce ROBO
+30447 produce ROBO
+30447 produce ROBO
+30447 produce ENGINEER
+30447 strikeobj YACNST 159 47 1 all ROBO
+30477 waitgone YACNST 159 47 1 1000
+30478 move ENGINEER 138 30
+30490 capture ENGINEER 137 25
+30491 produce ROBO
+30491 produce ROBO
+30491 produce ROBO
+30491 produce ROBO
+30491 produce ENGINEER
+30491 strikeobj YACNST 159 47 1 all ROBO
+30521 waitgone YACNST 159 47 1 1000
+30521 forceshield CAFUSI 3000
+30522 waittrigger 01000369 3000
+30523 clickon ROBO 155 37
+30524 forceattack ROBO 155 37
+30524 produce ROBO
+30524 produce ROBO
+30524 produce ROBO
+30524 produce ROBO
+30524 produce ENGINEER
+30824 forceattack ROBO 155 37
+30824 forceshield CAFUSI 3000
+30824 produce ROBO
+30824 produce ROBO
+30824 produce ROBO
+30824 produce ROBO
+30824 produce ENGINEER
+31124 forceattack ROBO 155 37
+31124 forceshield CAFUSI 3000
+31124 produce ROBO
+31124 produce ROBO
+31124 produce ROBO
+31124 produce ROBO
+31124 produce ENGINEER
+31424 forceattack ROBO 155 37
+31424 forceshield CAFUSI 3000
+31424 produce ROBO
+31424 produce ROBO
+31424 produce ROBO
+31424 produce ROBO
+31424 produce ENGINEER
+31724 forceattack ROBO 155 37
+31724 forceshield CAFUSI 3000
+31724 produce ROBO
+31724 produce ROBO
+31724 produce ROBO
+31724 produce ROBO
+31724 produce ENGINEER
+32024 waittrigger 01001063 3000
+32024 forceshield CAFUSI 3000
+32026 move ENGINEER 236 127
+32038 capture ENGINEER 239 127
+32039 produce ROBO
+32039 produce ROBO
+32039 produce ROBO
+32039 produce ROBO
+32039 produce ENGINEER
+32039 strikeobj YAWEAP 223 119 1 all ROBO
+32069 waitgone YAWEAP 223 119 1 1500
+32070 move ENGINEER 236 127
+32082 capture ENGINEER 239 127
+32083 produce ROBO
+32083 produce ROBO
+32083 produce ROBO
+32083 produce ROBO
+32083 produce ENGINEER
+32083 strikeobj YAWEAP 223 119 1 all ROBO
+32113 waitgone YAWEAP 223 119 1 1500
+32113 forceshield CAFUSI 3000
+32114 move ENGINEER 236 127
+32126 capture ENGINEER 239 127
+32127 produce ROBO
+32127 produce ROBO
+32127 produce ROBO
+32127 produce ROBO
+32127 produce ENGINEER
+32127 strikeobj YAWEAP 223 123 1 all ROBO
+32157 waitgone YAWEAP 223 123 1 1500
+32158 move ENGINEER 236 127
+32170 capture ENGINEER 239 127
+32171 produce ROBO
+32171 produce ROBO
+32171 produce ROBO
+32171 produce ROBO
+32171 produce ENGINEER
+32171 strikeobj YAWEAP 223 123 1 all ROBO
+32201 waitgone YAWEAP 223 123 1 1500
+32201 forceshield CAFUSI 3000
+32202 move ENGINEER 236 127
+32214 capture ENGINEER 239 127
+32215 produce ROBO
+32215 produce ROBO
+32215 produce ROBO
+32215 produce ROBO
+32215 produce ENGINEER
+32215 strikeobj YAAIRF 223 132 1 all ROBO
+32245 waitgone YAAIRF 223 132 1 1500
+32246 move ENGINEER 236 127
+32258 capture ENGINEER 239 127
+32259 produce ROBO
+32259 produce ROBO
+32259 produce ROBO
+32259 produce ROBO
+32259 produce ENGINEER
+32259 strikeobj YAAIRF 223 132 1 all ROBO
+32289 waitgone YAAIRF 223 132 1 1500
+32289 forceshield CAFUSI 3000
+32290 move ENGINEER 236 127
+32302 capture ENGINEER 239 127
+32303 produce ROBO
+32303 produce ROBO
+32303 produce ROBO
+32303 produce ROBO
+32303 produce ENGINEER
+32303 strikeobj YABRCK 233 131 1 all ROBO
+32333 waitgone YABRCK 233 131 1 1500
+32334 move ENGINEER 236 127
+32346 capture ENGINEER 239 127
+32347 produce ROBO
+32347 produce ROBO
+32347 produce ROBO
+32347 produce ROBO
+32347 produce ENGINEER
+32347 strikeobj YABRCK 233 131 1 all ROBO
+32377 waitgone YABRCK 233 131 1 1500
+32377 forceshield CAFUSI 3000
+32378 move ENGINEER 236 127
+32390 capture ENGINEER 239 127
+32391 produce ROBO
+32391 produce ROBO
+32391 produce ROBO
+32391 produce ROBO
+32391 produce ENGINEER
+32391 strikeobj YABRCK 233 122 1 all ROBO
+32421 waitgone YABRCK 233 122 1 1500
+32422 move ENGINEER 236 127
+32434 capture ENGINEER 239 127
+32435 produce ROBO
+32435 produce ROBO
+32435 produce ROBO
+32435 produce ROBO
+32435 produce ENGINEER
+32435 strikeobj YABRCK 233 122 1 all ROBO
+32465 waitgone YABRCK 233 122 1 1500
+32465 forceshield CAFUSI 3000
+32466 move ENGINEER 236 127
+32478 capture ENGINEER 239 127
+32479 produce ROBO
+32479 produce ROBO
+32479 produce ROBO
+32479 produce ROBO
+32479 produce ENGINEER
+32479 strikeobj YAPSYT 236 122 1 all ROBO
+32509 waitgone YAPSYT 236 122 1 1500
+32510 move ENGINEER 236 127
+32522 capture ENGINEER 239 127
+32523 produce ROBO
+32523 produce ROBO
+32523 produce ROBO
+32523 produce ROBO
+32523 produce ENGINEER
+32523 strikeobj YAPSYT 236 122 1 all ROBO
+32553 waitgone YAPSYT 236 122 1 1500
+32553 forceshield CAFUSI 3000
+32554 move ENGINEER 236 127
+32566 capture ENGINEER 239 127
+32567 produce ROBO
+32567 produce ROBO
+32567 produce ROBO
+32567 produce ROBO
+32567 produce ENGINEER
+32567 strikeobj YAPSYT 236 133 1 all ROBO
+32597 waitgone YAPSYT 236 133 1 1500
+32598 move ENGINEER 236 127
+32610 capture ENGINEER 239 127
+32611 produce ROBO
+32611 produce ROBO
+32611 produce ROBO
+32611 produce ROBO
+32611 produce ENGINEER
+32611 strikeobj YAPSYT 236 133 1 all ROBO
+32641 waitgone YAPSYT 236 133 1 1500
+32641 forceshield CAFUSI 3000
+32642 move ENGINEER 236 127
+32654 capture ENGINEER 239 127
+32655 produce ROBO
+32655 produce ROBO
+32655 produce ROBO
+32655 produce ROBO
+32655 produce ENGINEER
+32655 strikeobj YACNST 231 126 1 all ROBO
+32685 waitgone YACNST 231 126 1 1500
+32686 move ENGINEER 236 127
+32698 capture ENGINEER 239 127
+32699 produce ROBO
+32699 produce ROBO
+32699 produce ROBO
+32699 produce ROBO
+32699 produce ENGINEER
+32699 strikeobj YACNST 231 126 1 all ROBO
+32729 waitgone YACNST 231 126 1 1500
+32729 forceshield CAFUSI 3000
+32730 move ENGINEER 236 127
+32742 capture ENGINEER 239 127
+32743 produce ROBO
+32743 produce ROBO
+32743 produce ROBO
+32743 produce ROBO
+32743 produce ENGINEER
+32743 strikeobj NACLON 238 121 1 all ROBO
+32773 waitgone NACLON 238 121 1 1500
+32774 move ENGINEER 236 127
+32786 capture ENGINEER 239 127
+32787 produce ROBO
+32787 produce ROBO
+32787 produce ROBO
+32787 produce ROBO
+32787 produce ENGINEER
+32787 strikeobj NACLON 238 121 1 all ROBO
+32817 waitgone NACLON 238 121 1 1500
+32817 forceshield CAFUSI 3000
+32818 move ENGINEER 236 127
+32830 capture ENGINEER 239 127
+32831 produce ROBO
+32831 produce ROBO
+32831 produce ROBO
+32831 produce ROBO
+32831 produce ENGINEER
+32831 strikeobj NACLON 238 133 1 all ROBO
+32861 waitgone NACLON 238 133 1 1500
+32862 move ENGINEER 236 127
+32874 capture ENGINEER 239 127
+32875 produce ROBO
+32875 produce ROBO
+32875 produce ROBO
+32875 produce ROBO
+32875 produce ENGINEER
+32875 strikeobj NACLON 238 133 1 all ROBO
+32905 waitgone NACLON 238 133 1 1500
+32905 forceshield CAFUSI 3000
+32906 move ENGINEER 236 127
+32918 capture ENGINEER 239 127
+32919 produce ROBO
+32919 produce ROBO
+32919 produce ROBO
+32919 produce ROBO
+32919 produce ENGINEER
+32919 strikeobj YAPSIS 245 117 1 all ROBO
+32949 waitgone YAPSIS 245 117 1 1500
+32950 move ENGINEER 236 127
+32962 capture ENGINEER 239 127
+32963 produce ROBO
+32963 produce ROBO
+32963 produce ROBO
+32963 produce ROBO
+32963 produce ENGINEER
+32963 strikeobj YAPSIS 245 117 1 all ROBO
+32993 waitgone YAPSIS 245 117 1 1500
+32993 forceshield CAFUSI 3000
+32994 move ENGINEER 236 127
+33006 capture ENGINEER 239 127
+33007 produce ROBO
+33007 produce ROBO
+33007 produce ROBO
+33007 produce ROBO
+33007 produce ENGINEER
+33007 strikeobj YATECH 236 116 1 all ROBO
+33037 waitgone YATECH 236 116 1 1500
+33038 move ENGINEER 236 127
+33050 capture ENGINEER 239 127
+33051 produce ROBO
+33051 produce ROBO
+33051 produce ROBO
+33051 produce ROBO
+33051 produce ENGINEER
+33051 strikeobj YATECH 236 116 1 all ROBO
+33081 waitgone YATECH 236 116 1 1500
+33081 forceshield CAFUSI 3000
+33082 move ENGINEER 236 127
+33094 capture ENGINEER 239 127
+33095 produce ROBO
+33095 produce ROBO
+33095 produce ROBO
+33095 produce ROBO
+33095 produce ENGINEER
+33095 strikeobj YAVULT 236 112 1 all ROBO
+33125 waitgone YAVULT 236 112 1 1500
+33126 move ENGINEER 236 127
+33138 capture ENGINEER 239 127
+33139 produce ROBO
+33139 produce ROBO
+33139 produce ROBO
+33139 produce ROBO
+33139 produce ENGINEER
+33139 strikeobj YAVULT 236 112 1 all ROBO
+33169 waitgone YAVULT 236 112 1 1500
+33169 forceshield CAFUSI 3000
+33170 move ENGINEER 236 127
+33182 capture ENGINEER 239 127
+33183 produce ROBO
+33183 produce ROBO
+33183 produce ROBO
+33183 produce ROBO
+33183 produce ENGINEER
+33483 forceshield CAFUSI 3000
+33483 produce ROBO
+33483 produce ROBO
+33483 produce ROBO
+33483 produce ROBO
+33483 produce ENGINEER
+33783 forceshield CAFUSI 3000
+33783 produce ROBO
+33783 produce ROBO
+33783 produce ROBO
+33783 produce ROBO
+33783 produce ENGINEER
+34083 forceshield CAFUSI 3000
+34083 produce ROBO
+34083 produce ROBO
+34083 produce ROBO
+34083 produce ROBO
+34083 produce ENGINEER
+34383 forceshield CAFUSI 3000
+34383 produce ROBO
+34383 produce ROBO
+34383 produce ROBO
+34383 produce ROBO
+34383 produce ENGINEER
+34683 clickon ROBO 245 126
+34683 forceshield CAFUSI 3000
+34684 forceattack ROBO 245 126
+34684 produce ROBO
+34684 produce ROBO
+34684 produce ROBO
+34684 produce ROBO
+34684 produce ENGINEER
+34984 forceattack ROBO 245 126
+34984 forceshield CAFUSI 3000
+34984 produce ROBO
+34984 produce ROBO
+34984 produce ROBO
+34984 produce ROBO
+34984 produce ENGINEER
+35284 forceattack ROBO 245 126
+35284 forceshield CAFUSI 3000
+35284 produce ROBO
+35284 produce ROBO
+35284 produce ROBO
+35284 produce ROBO
+35284 produce ENGINEER
+35584 forceattack ROBO 245 126
+35584 forceshield CAFUSI 3000
+35584 produce ROBO
+35584 produce ROBO
+35584 produce ROBO
+35584 produce ROBO
+35584 produce ENGINEER
+35884 forceattack ROBO 245 126
+35884 forceshield CAFUSI 3000
+35884 produce ROBO
+35884 produce ROBO
+35884 produce ROBO
+35884 produce ROBO
+35884 produce ENGINEER
+36184 waittrigger 01001072 3000
+36184 forceshield CAFUSI 3000
+36185 move ENGINEER 236 127
+36197 capture ENGINEER 239 127
+36198 produce ROBO
+36198 produce ROBO
+36198 produce ROBO
+36198 produce ROBO
+36198 produce ENGINEER
+36198 strikeobj YAVULT 177 105 1 all ROBO
+36228 waitgone YAVULT 177 105 1 1200
+36229 move ENGINEER 236 127
+36241 capture ENGINEER 239 127
+36242 produce ROBO
+36242 produce ROBO
+36242 produce ROBO
+36242 produce ROBO
+36242 produce ENGINEER
+36242 strikeobj YAVULT 177 105 1 all ROBO
+36272 waitgone YAVULT 177 105 1 1200
+36272 forceshield CAFUSI 3000
+36273 move ENGINEER 236 127
+36285 capture ENGINEER 239 127
+36286 produce ROBO
+36286 produce ROBO
+36286 produce ROBO
+36286 produce ROBO
+36286 produce ENGINEER
+36286 strikeobj YAAIRF 191 100 1 all ROBO
+36316 waitgone YAAIRF 191 100 1 1200
+36317 move ENGINEER 236 127
+36329 capture ENGINEER 239 127
+36330 produce ROBO
+36330 produce ROBO
+36330 produce ROBO
+36330 produce ROBO
+36330 produce ENGINEER
+36330 strikeobj YAAIRF 191 100 1 all ROBO
+36360 waitgone YAAIRF 191 100 1 1200
+36360 forceshield CAFUSI 3000
+36361 move ENGINEER 236 127
+36373 capture ENGINEER 239 127
+36374 produce ROBO
+36374 produce ROBO
+36374 produce ROBO
+36374 produce ROBO
+36374 produce ENGINEER
+36374 strikeobj YABRCK 190 94 1 all ROBO
+36404 waitgone YABRCK 190 94 1 1200
+36405 move ENGINEER 236 127
+36417 capture ENGINEER 239 127
+36418 produce ROBO
+36418 produce ROBO
+36418 produce ROBO
+36418 produce ROBO
+36418 produce ENGINEER
+36418 strikeobj YABRCK 190 94 1 all ROBO
+36448 waitgone YABRCK 190 94 1 1200
+36448 forceshield CAFUSI 3000
+36449 move ENGINEER 236 127
+36461 capture ENGINEER 239 127
+36462 produce ROBO
+36462 produce ROBO
+36462 produce ROBO
+36462 produce ROBO
+36462 produce ENGINEER
+36462 strikeobj YACNST 184 91 1 all ROBO
+36492 waitgone YACNST 184 91 1 1200
+36493 move ENGINEER 236 127
+36505 capture ENGINEER 239 127
+36506 produce ROBO
+36506 produce ROBO
+36506 produce ROBO
+36506 produce ROBO
+36506 produce ENGINEER
+36506 strikeobj YACNST 184 91 1 all ROBO
+36536 waitgone YACNST 184 91 1 1200
+36536 forceshield CAFUSI 3000
+36537 move ENGINEER 236 127
+36549 capture ENGINEER 239 127
+36550 produce ROBO
+36550 produce ROBO
+36550 produce ROBO
+36550 produce ROBO
+36550 produce ENGINEER
+36550 strikeobj YATECH 191 89 1 all ROBO
+36580 waitgone YATECH 191 89 1 1200
+36581 move ENGINEER 236 127
+36593 capture ENGINEER 239 127
+36594 produce ROBO
+36594 produce ROBO
+36594 produce ROBO
+36594 produce ROBO
+36594 produce ENGINEER
+36594 strikeobj YATECH 191 89 1 all ROBO
+36624 waitgone YATECH 191 89 1 1200
+36624 forceshield CAFUSI 3000
+36625 move ENGINEER 236 127
+36637 capture ENGINEER 239 127
+36638 produce ROBO
+36638 produce ROBO
+36638 produce ROBO
+36638 produce ROBO
+36638 produce ENGINEER
+36638 strikeobj YAWEAP 189 83 1 all ROBO
+36668 waitgone YAWEAP 189 83 1 1200
+36669 move ENGINEER 236 127
+36681 capture ENGINEER 239 127
+36682 produce ROBO
+36682 produce ROBO
+36682 produce ROBO
+36682 produce ROBO
+36682 produce ENGINEER
+36682 strikeobj YAWEAP 189 83 1 all ROBO
+36712 waitgone YAWEAP 189 83 1 1200
+36712 forceshield CAFUSI 3000
+36713 move ENGINEER 236 127
+36725 capture ENGINEER 239 127
+36726 produce ROBO
+36726 produce ROBO
+36726 produce ROBO
+36726 produce ROBO
+36726 produce ENGINEER
+36726 strikeobj YAGNTC 200 94 1 all ROBO
+36756 waitgone YAGNTC 200 94 1 1200
+36757 move ENGINEER 236 127
+36769 capture ENGINEER 239 127
+36770 produce ROBO
+36770 produce ROBO
+36770 produce ROBO
+36770 produce ROBO
+36770 produce ENGINEER
+36770 strikeobj YAGNTC 200 94 1 all ROBO
+36800 waitgone YAGNTC 200 94 1 1200
+36800 forceshield CAFUSI 3000
+36801 move ENGINEER 236 127
+36813 capture ENGINEER 239 127
+36814 produce ROBO
+36814 produce ROBO
+36814 produce ROBO
+36814 produce ROBO
+36814 produce ENGINEER
+36814 strikeobj YAPSIS 196 69 1 all ROBO
+36844 waitgone YAPSIS 196 69 1 1200
+36845 move ENGINEER 236 127
+36857 capture ENGINEER 239 127
+36858 produce ROBO
+36858 produce ROBO
+36858 produce ROBO
+36858 produce ROBO
+36858 produce ENGINEER
+36858 strikeobj YAPSIS 196 69 1 all ROBO
+36888 waitgone YAPSIS 196 69 1 1200
+36888 forceshield CAFUSI 3000
+36889 attackmovecell ROBO 233 125
+36890 strikeobj YACNST 233 125 45 all ROBO
+36891 waitgone YACNST 233 125 45 2000
+36892 produce ROBO
+36893 strikeobj YACNST 233 125 45 all ROBO
+36894 waitgone YACNST 233 125 45 2000
+36895 produce ROBO
+36896 strikeobj YAWEAP 233 125 45 all ROBO
+36897 waitgone YAWEAP 233 125 45 2000
+36898 produce ROBO
+36899 strikeobj YAWEAP 233 125 45 all ROBO
+36900 waitgone YAWEAP 233 125 45 2000
+36901 produce ROBO
+36902 strikeobj YABRCK 233 125 45 all ROBO
+36903 waitgone YABRCK 233 125 45 2000
+36904 produce ROBO
+36905 strikeobj YABRCK 233 125 45 all ROBO
+36906 waitgone YABRCK 233 125 45 2000
+36907 produce ROBO
+36908 strikeobj YAAIRF 233 125 45 all ROBO
+36909 waitgone YAAIRF 233 125 45 2000
+36910 produce ROBO
+36911 strikeobj YAAIRF 233 125 45 all ROBO
+36912 waitgone YAAIRF 233 125 45 2000
+36913 produce ROBO
+36914 strikeobj YAYARD 233 125 45 all ROBO
+36915 waitgone YAYARD 233 125 45 2000
+36916 produce ROBO
+36917 strikeobj YAYARD 233 125 45 all ROBO
+36918 waitgone YAYARD 233 125 45 2000
+36919 produce ROBO
+36920 strikeobj NACLON 233 125 45 all ROBO
+36921 waitgone NACLON 233 125 45 2000
+36922 produce ROBO
+36923 strikeobj NACLON 233 125 45 all ROBO
+36924 waitgone NACLON 233 125 45 2000
+36925 produce ROBO
+36926 strikeobj YATECH 233 125 45 all ROBO
+36927 waitgone YATECH 233 125 45 2000
+36928 produce ROBO
+36929 strikeobj YATECH 233 125 45 all ROBO
+36930 waitgone YATECH 233 125 45 2000
+36931 produce ROBO
+36932 strikeobj YAVULT 233 125 45 all ROBO
+36933 waitgone YAVULT 233 125 45 2000
+36934 produce ROBO
+36935 strikeobj YAVULT 233 125 45 all ROBO
+36936 waitgone YAVULT 233 125 45 2000
+36937 produce ROBO
+36938 strikeobj YAPSIS 233 125 45 all ROBO
+36939 waitgone YAPSIS 233 125 45 2000
+36940 produce ROBO
+36941 strikeobj YAPSIS 233 125 45 all ROBO
+36942 waitgone YAPSIS 233 125 45 2000
+36943 attackmovecell ROBO 233 125
+36944 strikeobj YACNST 233 125 45 all ROBO
+36945 waitgone YACNST 233 125 45 2000
+36946 produce ROBO
+36947 strikeobj YACNST 233 125 45 all ROBO
+36948 waitgone YACNST 233 125 45 2000
+36948 forceshield CAFUSI 3000
+36949 produce ROBO
+36950 strikeobj YAWEAP 233 125 45 all ROBO
+36951 waitgone YAWEAP 233 125 45 2000
+36952 produce ROBO
+36953 strikeobj YAWEAP 233 125 45 all ROBO
+36954 waitgone YAWEAP 233 125 45 2000
+36955 produce ROBO
+36956 strikeobj YABRCK 233 125 45 all ROBO
+36957 waitgone YABRCK 233 125 45 2000
+36958 produce ROBO
+36959 strikeobj YABRCK 233 125 45 all ROBO
+36960 waitgone YABRCK 233 125 45 2000
+36961 produce ROBO
+36962 strikeobj YAAIRF 233 125 45 all ROBO
+36963 waitgone YAAIRF 233 125 45 2000
+36964 produce ROBO
+36965 strikeobj YAAIRF 233 125 45 all ROBO
+36966 waitgone YAAIRF 233 125 45 2000
+36967 produce ROBO
+36968 strikeobj YAYARD 233 125 45 all ROBO
+36969 waitgone YAYARD 233 125 45 2000
+36970 produce ROBO
+36971 strikeobj YAYARD 233 125 45 all ROBO
+36972 waitgone YAYARD 233 125 45 2000
+36973 produce ROBO
+36974 strikeobj NACLON 233 125 45 all ROBO
+36975 waitgone NACLON 233 125 45 2000
+36976 produce ROBO
+36977 strikeobj NACLON 233 125 45 all ROBO
+36978 waitgone NACLON 233 125 45 2000
+36979 produce ROBO
+36980 strikeobj YATECH 233 125 45 all ROBO
+36981 waitgone YATECH 233 125 45 2000
+36982 produce ROBO
+36983 strikeobj YATECH 233 125 45 all ROBO
+36984 waitgone YATECH 233 125 45 2000
+36985 produce ROBO
+36986 strikeobj YAVULT 233 125 45 all ROBO
+36987 waitgone YAVULT 233 125 45 2000
+36988 produce ROBO
+36989 strikeobj YAVULT 233 125 45 all ROBO
+36990 waitgone YAVULT 233 125 45 2000
+36991 produce ROBO
+36992 strikeobj YAPSIS 233 125 45 all ROBO
+36993 waitgone YAPSIS 233 125 45 2000
+36994 produce ROBO
+36995 strikeobj YAPSIS 233 125 45 all ROBO
+36996 waitgone YAPSIS 233 125 45 2000
+36997 attackmovecell ROBO 233 125
+36998 strikeobj YACNST 233 125 45 all ROBO
+36999 waitgone YACNST 233 125 45 2000
+37000 produce ROBO
+37001 strikeobj YACNST 233 125 45 all ROBO
+37002 waitgone YACNST 233 125 45 2000
+37003 produce ROBO
+37004 strikeobj YAWEAP 233 125 45 all ROBO
+37005 waitgone YAWEAP 233 125 45 2000
+37006 produce ROBO
+37007 strikeobj YAWEAP 233 125 45 all ROBO
+37008 waitgone YAWEAP 233 125 45 2000
+37008 forceshield CAFUSI 3000
+37009 produce ROBO
+37010 strikeobj YABRCK 233 125 45 all ROBO
+37011 waitgone YABRCK 233 125 45 2000
+37012 produce ROBO
+37013 strikeobj YABRCK 233 125 45 all ROBO
+37014 waitgone YABRCK 233 125 45 2000
+37015 produce ROBO
+37016 strikeobj YAAIRF 233 125 45 all ROBO
+37017 waitgone YAAIRF 233 125 45 2000
+37018 produce ROBO
+37019 strikeobj YAAIRF 233 125 45 all ROBO
+37020 waitgone YAAIRF 233 125 45 2000
+37021 produce ROBO
+37022 strikeobj YAYARD 233 125 45 all ROBO
+37023 waitgone YAYARD 233 125 45 2000
+37024 produce ROBO
+37025 strikeobj YAYARD 233 125 45 all ROBO
+37026 waitgone YAYARD 233 125 45 2000
+37027 produce ROBO
+37028 strikeobj NACLON 233 125 45 all ROBO
+37029 waitgone NACLON 233 125 45 2000
+37030 produce ROBO
+37031 strikeobj NACLON 233 125 45 all ROBO
+37032 waitgone NACLON 233 125 45 2000
+37033 produce ROBO
+37034 strikeobj YATECH 233 125 45 all ROBO
+37035 waitgone YATECH 233 125 45 2000
+37036 produce ROBO
+37037 strikeobj YATECH 233 125 45 all ROBO
+37038 waitgone YATECH 233 125 45 2000
+37039 produce ROBO
+37040 strikeobj YAVULT 233 125 45 all ROBO
+37041 waitgone YAVULT 233 125 45 2000
+37042 produce ROBO
+37043 strikeobj YAVULT 233 125 45 all ROBO
+37044 waitgone YAVULT 233 125 45 2000
+37045 produce ROBO
+37046 strikeobj YAPSIS 233 125 45 all ROBO
+37047 waitgone YAPSIS 233 125 45 2000
+37048 produce ROBO
+37049 strikeobj YAPSIS 233 125 45 all ROBO
+37050 waitgone YAPSIS 233 125 45 2000
+37052 waittrigger 01000689 1200
+37053 attackmovecell ROBO 195 90
+37054 strikeobj YACNST 195 90 28 all ROBO
+37055 waitgone YACNST 195 90 28 2000
+37056 produce ROBO
+37057 strikeobj YACNST 195 90 28 all ROBO
+37058 waitgone YACNST 195 90 28 2000
+37059 produce ROBO
+37060 strikeobj YAWEAP 195 90 28 all ROBO
+37061 waitgone YAWEAP 195 90 28 2000
+37062 produce ROBO
+37063 strikeobj YAWEAP 195 90 28 all ROBO
+37064 waitgone YAWEAP 195 90 28 2000
+37065 produce ROBO
+37066 strikeobj YABRCK 195 90 28 all ROBO
+37067 waitgone YABRCK 195 90 28 2000
+37068 produce ROBO
+37068 forceshield CAFUSI 3000
+37069 strikeobj YABRCK 195 90 28 all ROBO
+37070 waitgone YABRCK 195 90 28 2000
+37071 produce ROBO
+37072 strikeobj YAAIRF 195 90 28 all ROBO
+37073 waitgone YAAIRF 195 90 28 2000
+37074 produce ROBO
+37075 strikeobj YAAIRF 195 90 28 all ROBO
+37076 waitgone YAAIRF 195 90 28 2000
+37077 produce ROBO
+37078 strikeobj YAYARD 195 90 28 all ROBO
+37079 waitgone YAYARD 195 90 28 2000
+37080 produce ROBO
+37081 strikeobj YAYARD 195 90 28 all ROBO
+37082 waitgone YAYARD 195 90 28 2000
+37083 produce ROBO
+37084 strikeobj NACLON 195 90 28 all ROBO
+37085 waitgone NACLON 195 90 28 2000
+37086 produce ROBO
+37087 strikeobj NACLON 195 90 28 all ROBO
+37088 waitgone NACLON 195 90 28 2000
+37089 produce ROBO
+37090 strikeobj YATECH 195 90 28 all ROBO
+37091 waitgone YATECH 195 90 28 2000
+37092 produce ROBO
+37093 strikeobj YATECH 195 90 28 all ROBO
+37094 waitgone YATECH 195 90 28 2000
+37095 produce ROBO
+37096 strikeobj YAVULT 195 90 28 all ROBO
+37097 waitgone YAVULT 195 90 28 2000
+37098 produce ROBO
+37099 strikeobj YAVULT 195 90 28 all ROBO
+37100 waitgone YAVULT 195 90 28 2000
+37101 produce ROBO
+37102 strikeobj YAPSIS 195 90 28 all ROBO
+37103 waitgone YAPSIS 195 90 28 2000
+37104 produce ROBO
+37105 strikeobj YAPSIS 195 90 28 all ROBO
+37106 waitgone YAPSIS 195 90 28 2000
+37107 attackmovecell ROBO 195 90
+37108 strikeobj YACNST 195 90 28 all ROBO
+37109 waitgone YACNST 195 90 28 2000
+37110 produce ROBO
+37111 strikeobj YACNST 195 90 28 all ROBO
+37112 waitgone YACNST 195 90 28 2000
+37113 produce ROBO
+37114 strikeobj YAWEAP 195 90 28 all ROBO
+37115 waitgone YAWEAP 195 90 28 2000
+37116 produce ROBO
+37117 strikeobj YAWEAP 195 90 28 all ROBO
+37118 waitgone YAWEAP 195 90 28 2000
+37119 produce ROBO
+37120 strikeobj YABRCK 195 90 28 all ROBO
+37121 waitgone YABRCK 195 90 28 2000
+37122 produce ROBO
+37123 strikeobj YABRCK 195 90 28 all ROBO
+37124 waitgone YABRCK 195 90 28 2000
+37125 produce ROBO
+37126 strikeobj YAAIRF 195 90 28 all ROBO
+37127 waitgone YAAIRF 195 90 28 2000
+37128 produce ROBO
+37128 forceshield CAFUSI 3000
+37129 strikeobj YAAIRF 195 90 28 all ROBO
+37130 waitgone YAAIRF 195 90 28 2000
+37131 produce ROBO
+37132 strikeobj YAYARD 195 90 28 all ROBO
+37133 waitgone YAYARD 195 90 28 2000
+37134 produce ROBO
+37135 strikeobj YAYARD 195 90 28 all ROBO
+37136 waitgone YAYARD 195 90 28 2000
+37137 produce ROBO
+37138 strikeobj NACLON 195 90 28 all ROBO
+37139 waitgone NACLON 195 90 28 2000
+37140 produce ROBO
+37141 strikeobj NACLON 195 90 28 all ROBO
+37142 waitgone NACLON 195 90 28 2000
+37143 produce ROBO
+37144 strikeobj YATECH 195 90 28 all ROBO
+37145 waitgone YATECH 195 90 28 2000
+37146 produce ROBO
+37147 strikeobj YATECH 195 90 28 all ROBO
+37148 waitgone YATECH 195 90 28 2000
+37149 produce ROBO
+37150 strikeobj YAVULT 195 90 28 all ROBO
+37151 waitgone YAVULT 195 90 28 2000
+37152 produce ROBO
+37153 strikeobj YAVULT 195 90 28 all ROBO
+37154 waitgone YAVULT 195 90 28 2000
+37155 produce ROBO
+37156 strikeobj YAPSIS 195 90 28 all ROBO
+37157 waitgone YAPSIS 195 90 28 2000
+37158 produce ROBO
+37159 strikeobj YAPSIS 195 90 28 all ROBO
+37160 waitgone YAPSIS 195 90 28 2000
+37161 attackmovecell ROBO 195 90
+37162 strikeobj YACNST 195 90 28 all ROBO
+37163 waitgone YACNST 195 90 28 2000
+37164 produce ROBO
+37165 strikeobj YACNST 195 90 28 all ROBO
+37166 waitgone YACNST 195 90 28 2000
+37167 produce ROBO
+37168 strikeobj YAWEAP 195 90 28 all ROBO
+37169 waitgone YAWEAP 195 90 28 2000
+37170 produce ROBO
+37171 strikeobj YAWEAP 195 90 28 all ROBO
+37172 waitgone YAWEAP 195 90 28 2000
+37173 produce ROBO
+37174 strikeobj YABRCK 195 90 28 all ROBO
+37175 waitgone YABRCK 195 90 28 2000
+37176 produce ROBO
+37177 strikeobj YABRCK 195 90 28 all ROBO
+37178 waitgone YABRCK 195 90 28 2000
+37179 produce ROBO
+37180 strikeobj YAAIRF 195 90 28 all ROBO
+37181 waitgone YAAIRF 195 90 28 2000
+37182 produce ROBO
+37183 strikeobj YAAIRF 195 90 28 all ROBO
+37184 waitgone YAAIRF 195 90 28 2000
+37185 produce ROBO
+37186 strikeobj YAYARD 195 90 28 all ROBO
+37187 waitgone YAYARD 195 90 28 2000
+37188 produce ROBO
+37188 forceshield CAFUSI 3000
+37189 strikeobj YAYARD 195 90 28 all ROBO
+37190 waitgone YAYARD 195 90 28 2000
+37191 produce ROBO
+37192 strikeobj NACLON 195 90 28 all ROBO
+37193 waitgone NACLON 195 90 28 2000
+37194 produce ROBO
+37195 strikeobj NACLON 195 90 28 all ROBO
+37196 waitgone NACLON 195 90 28 2000
+37197 produce ROBO
+37198 strikeobj YATECH 195 90 28 all ROBO
+37199 waitgone YATECH 195 90 28 2000
+37200 produce ROBO
+37201 strikeobj YATECH 195 90 28 all ROBO
+37202 waitgone YATECH 195 90 28 2000
+37203 produce ROBO
+37204 strikeobj YAVULT 195 90 28 all ROBO
+37205 waitgone YAVULT 195 90 28 2000
+37206 produce ROBO
+37207 strikeobj YAVULT 195 90 28 all ROBO
+37208 waitgone YAVULT 195 90 28 2000
+37209 produce ROBO
+37210 strikeobj YAPSIS 195 90 28 all ROBO
+37211 waitgone YAPSIS 195 90 28 2000
+37212 produce ROBO
+37213 strikeobj YAPSIS 195 90 28 all ROBO
+37214 waitgone YAPSIS 195 90 28 2000
+37216 waittrigger 01000691 1200
+37217 attackmovecell ROBO 150 42
+37218 strikeobj YACNST 150 42 42 all ROBO
+37219 waitgone YACNST 150 42 42 2000
+37220 produce ROBO
+37221 strikeobj YACNST 150 42 42 all ROBO
+37222 waitgone YACNST 150 42 42 2000
+37223 produce ROBO
+37224 strikeobj YAWEAP 150 42 42 all ROBO
+37225 waitgone YAWEAP 150 42 42 2000
+37226 produce ROBO
+37227 strikeobj YAWEAP 150 42 42 all ROBO
+37228 waitgone YAWEAP 150 42 42 2000
+37229 produce ROBO
+37230 strikeobj YABRCK 150 42 42 all ROBO
+37231 waitgone YABRCK 150 42 42 2000
+37232 produce ROBO
+37233 strikeobj YABRCK 150 42 42 all ROBO
+37234 waitgone YABRCK 150 42 42 2000
+37235 produce ROBO
+37236 strikeobj YAAIRF 150 42 42 all ROBO
+37237 waitgone YAAIRF 150 42 42 2000
+37238 produce ROBO
+37239 strikeobj YAAIRF 150 42 42 all ROBO
+37240 waitgone YAAIRF 150 42 42 2000
+37241 produce ROBO
+37242 strikeobj YAYARD 150 42 42 all ROBO
+37243 waitgone YAYARD 150 42 42 2000
+37244 produce ROBO
+37245 strikeobj YAYARD 150 42 42 all ROBO
+37246 waitgone YAYARD 150 42 42 2000
+37247 produce ROBO
+37248 strikeobj NACLON 150 42 42 all ROBO
+37248 forceshield CAFUSI 3000
+37249 waitgone NACLON 150 42 42 2000
+37250 produce ROBO
+37251 strikeobj NACLON 150 42 42 all ROBO
+37252 waitgone NACLON 150 42 42 2000
+37253 produce ROBO
+37254 strikeobj YATECH 150 42 42 all ROBO
+37255 waitgone YATECH 150 42 42 2000
+37256 produce ROBO
+37257 strikeobj YATECH 150 42 42 all ROBO
+37258 waitgone YATECH 150 42 42 2000
+37259 produce ROBO
+37260 strikeobj YAVULT 150 42 42 all ROBO
+37261 waitgone YAVULT 150 42 42 2000
+37262 produce ROBO
+37263 strikeobj YAVULT 150 42 42 all ROBO
+37264 waitgone YAVULT 150 42 42 2000
+37265 produce ROBO
+37266 strikeobj YAPSIS 150 42 42 all ROBO
+37267 waitgone YAPSIS 150 42 42 2000
+37268 produce ROBO
+37269 strikeobj YAPSIS 150 42 42 all ROBO
+37270 waitgone YAPSIS 150 42 42 2000
+37271 attackmovecell ROBO 150 42
+37272 strikeobj YACNST 150 42 42 all ROBO
+37273 waitgone YACNST 150 42 42 2000
+37274 produce ROBO
+37275 strikeobj YACNST 150 42 42 all ROBO
+37276 waitgone YACNST 150 42 42 2000
+37277 produce ROBO
+37278 strikeobj YAWEAP 150 42 42 all ROBO
+37279 waitgone YAWEAP 150 42 42 2000
+37280 produce ROBO
+37281 strikeobj YAWEAP 150 42 42 all ROBO
+37282 waitgone YAWEAP 150 42 42 2000
+37283 produce ROBO
+37284 strikeobj YABRCK 150 42 42 all ROBO
+37285 waitgone YABRCK 150 42 42 2000
+37286 produce ROBO
+37287 strikeobj YABRCK 150 42 42 all ROBO
+37288 waitgone YABRCK 150 42 42 2000
+37289 produce ROBO
+37290 strikeobj YAAIRF 150 42 42 all ROBO
+37291 waitgone YAAIRF 150 42 42 2000
+37292 produce ROBO
+37293 strikeobj YAAIRF 150 42 42 all ROBO
+37294 waitgone YAAIRF 150 42 42 2000
+37295 produce ROBO
+37296 strikeobj YAYARD 150 42 42 all ROBO
+37297 waitgone YAYARD 150 42 42 2000
+37298 produce ROBO
+37299 strikeobj YAYARD 150 42 42 all ROBO
+37300 waitgone YAYARD 150 42 42 2000
+37301 produce ROBO
+37302 strikeobj NACLON 150 42 42 all ROBO
+37303 waitgone NACLON 150 42 42 2000
+37304 produce ROBO
+37305 strikeobj NACLON 150 42 42 all ROBO
+37306 waitgone NACLON 150 42 42 2000
+37307 produce ROBO
+37308 strikeobj YATECH 150 42 42 all ROBO
+37308 forceshield CAFUSI 3000
+37309 waitgone YATECH 150 42 42 2000
+37310 produce ROBO
+37311 strikeobj YATECH 150 42 42 all ROBO
+37312 waitgone YATECH 150 42 42 2000
+37313 produce ROBO
+37314 strikeobj YAVULT 150 42 42 all ROBO
+37315 waitgone YAVULT 150 42 42 2000
+37316 produce ROBO
+37317 strikeobj YAVULT 150 42 42 all ROBO
+37318 waitgone YAVULT 150 42 42 2000
+37319 produce ROBO
+37320 strikeobj YAPSIS 150 42 42 all ROBO
+37321 waitgone YAPSIS 150 42 42 2000
+37322 produce ROBO
+37323 strikeobj YAPSIS 150 42 42 all ROBO
+37324 waitgone YAPSIS 150 42 42 2000
+37325 attackmovecell ROBO 150 42
+37326 strikeobj YACNST 150 42 42 all ROBO
+37327 waitgone YACNST 150 42 42 2000
+37328 produce ROBO
+37329 strikeobj YACNST 150 42 42 all ROBO
+37330 waitgone YACNST 150 42 42 2000
+37331 produce ROBO
+37332 strikeobj YAWEAP 150 42 42 all ROBO
+37333 waitgone YAWEAP 150 42 42 2000
+37334 produce ROBO
+37335 strikeobj YAWEAP 150 42 42 all ROBO
+37336 waitgone YAWEAP 150 42 42 2000
+37337 produce ROBO
+37338 strikeobj YABRCK 150 42 42 all ROBO
+37339 waitgone YABRCK 150 42 42 2000
+37340 produce ROBO
+37341 strikeobj YABRCK 150 42 42 all ROBO
+37342 waitgone YABRCK 150 42 42 2000
+37343 produce ROBO
+37344 strikeobj YAAIRF 150 42 42 all ROBO
+37345 waitgone YAAIRF 150 42 42 2000
+37346 produce ROBO
+37347 strikeobj YAAIRF 150 42 42 all ROBO
+37348 waitgone YAAIRF 150 42 42 2000
+37349 produce ROBO
+37350 strikeobj YAYARD 150 42 42 all ROBO
+37351 waitgone YAYARD 150 42 42 2000
+37352 produce ROBO
+37353 strikeobj YAYARD 150 42 42 all ROBO
+37354 waitgone YAYARD 150 42 42 2000
+37355 produce ROBO
+37356 strikeobj NACLON 150 42 42 all ROBO
+37357 waitgone NACLON 150 42 42 2000
+37358 produce ROBO
+37359 strikeobj NACLON 150 42 42 all ROBO
+37360 waitgone NACLON 150 42 42 2000
+37361 produce ROBO
+37362 strikeobj YATECH 150 42 42 all ROBO
+37363 waitgone YATECH 150 42 42 2000
+37364 produce ROBO
+37365 strikeobj YATECH 150 42 42 all ROBO
+37366 waitgone YATECH 150 42 42 2000
+37367 produce ROBO
+37368 strikeobj YAVULT 150 42 42 all ROBO
+37368 forceshield CAFUSI 3000
+37369 waitgone YAVULT 150 42 42 2000
+37370 produce ROBO
+37371 strikeobj YAVULT 150 42 42 all ROBO
+37372 waitgone YAVULT 150 42 42 2000
+37373 produce ROBO
+37374 strikeobj YAPSIS 150 42 42 all ROBO
+37375 waitgone YAPSIS 150 42 42 2000
+37376 produce ROBO
+37377 strikeobj YAPSIS 150 42 42 all ROBO
+37378 waitgone YAPSIS 150 42 42 2000
+37380 waittrigger 01000687 1200
+37381 waittrigger 01000371 3000
+37382 move ENGINEER 138 30
+37394 capture ENGINEER 137 25
+37395 waittrigger 01000369 1500
+37396 move ENGINEER 138 30
+37408 capture ENGINEER 137 25
+37409 waittrigger 01000369 1500
+37410 move ENGINEER 138 30
+37422 capture ENGINEER 137 25
+37423 waittrigger 01000369 1500
+37424 move ENGINEER 138 30
+37436 capture ENGINEER 137 25
+37436 forceshield CAFUSI 3000
+37437 waittrigger 01000369 1500
+37438 waittrigger 01000687 1500
+37439 waittrigger 01000689 1500
+37440 waittrigger 01000691 1500
+37441 waittrigger 01001224 1500
+37442 waittrigger 01000385 1500
+37747 quit

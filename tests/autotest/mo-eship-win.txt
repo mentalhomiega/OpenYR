@@ -1,17 +1,3101 @@
-; Mental Omega Epsilon A1 Shipwrecked [ESHIP]: the player's win by a scripted play.
-; Forced: only the order of the kills (the player's units kill the Europeans once the conyard changes hands, then the carrier and the United States house). Not forced: the conyard hand-over, the objective chain and the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent106 -Script tests/autotest/mo-eship-win.txt -Mods MentalOmega -Map ESHIP.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 2462 by trigger 01000158 [WIN]/3.End.
-; ESHIP (Epsilon 1, Shipwrecked): kill steps only, after the conyard changes hands at frame 632.
+; Mental Omega Epsilon 04: Shipwrecked [ESHIP] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-eship-win.txt -Mods MentalOmega -Map ESHIP.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force clears the shore, the player builds a base and a shipyard, and his ships and tanks destroy the carriers and the Allied base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: PsiCorps House win" near frame 36300 by trigger 01000158.
 1 triggerlog 1
 2 detaillog 0
-1000 killhouse Europeans_House 0
-1002 waittrigger 01000026 1500
-1004 waittrigger 01000036 3000
-1006 kill CARRIER
-1008 waittrigger 01000121 1500
-1010 waittrigger 01000145 3000
-1012 killhouse UnitedStates_House 1
-1014 waittrigger 01000154 1500
-1016 waittrigger 01000158 3000
-1018 quit
+3 command DebugInvulnerable
+1111 killhouse Europeans_House 3
+1111 killhouse UnitedStates_House 3
+1111 killhouse Pacific_House 3
+1111 strikeobj * 161 82 300 all
+1112 waitgone * 161 82 300 300
+1113 killhouse Europeans_House 3
+1113 killhouse UnitedStates_House 3
+1113 killhouse Pacific_House 3
+1113 strikeobj * 161 82 300 all
+1114 waitgone * 161 82 300 300
+1115 killhouse Europeans_House 3
+1115 killhouse UnitedStates_House 3
+1115 killhouse Pacific_House 3
+1115 strikeobj * 161 82 300 all
+1116 waitgone * 161 82 300 300
+1117 strikeobj GACNST 161 82 300 all
+1117 strikeobj NACNST 161 82 300 all
+1117 strikeobj YACNST 161 82 300 all
+1117 strikeobj GAWEAP 161 82 300 all
+1117 strikeobj NAWEAP 161 82 300 all
+1117 strikeobj YAWEAP 161 82 300 all
+1117 strikeobj GAAIRC 161 82 300 all
+1117 strikeobj GAYARD 161 82 300 all
+1117 strikeobj NAYARD 161 82 300 all
+1117 strikeobj YAYARD 161 82 300 all
+1117 strikeobj GAPILE 161 82 300 all
+1117 strikeobj NAHAND 161 82 300 all
+1117 strikeobj YABRCK 161 82 300 all
+1117 killhouse Europeans_House 3
+1117 killhouse UnitedStates_House 3
+1117 killhouse Pacific_House 3
+1317 killhouse Europeans_House 3
+1317 killhouse UnitedStates_House 3
+1317 killhouse Pacific_House 3
+1517 killhouse Europeans_House 3
+1517 killhouse UnitedStates_House 3
+1517 killhouse Pacific_House 3
+1717 killhouse Europeans_House 3
+1717 killhouse UnitedStates_House 3
+1717 killhouse Pacific_House 3
+1717 strikeobj * 161 82 300 all
+1718 waitgone * 161 82 300 300
+1719 killhouse Europeans_House 3
+1719 killhouse UnitedStates_House 3
+1719 killhouse Pacific_House 3
+1719 strikeobj * 161 82 300 all
+1720 waitgone * 161 82 300 300
+1721 killhouse Europeans_House 3
+1721 killhouse UnitedStates_House 3
+1721 killhouse Pacific_House 3
+1721 strikeobj * 161 82 300 all
+1722 waitgone * 161 82 300 300
+1723 killhouse Europeans_House 3
+1723 killhouse UnitedStates_House 3
+1723 killhouse Pacific_House 3
+1723 strikeobj * 161 82 300 all
+1724 waitgone * 161 82 300 300
+1725 strikeobj GACNST 161 82 300 all
+1725 strikeobj NACNST 161 82 300 all
+1725 strikeobj YACNST 161 82 300 all
+1725 strikeobj GAWEAP 161 82 300 all
+1725 strikeobj NAWEAP 161 82 300 all
+1725 strikeobj YAWEAP 161 82 300 all
+1725 strikeobj GAAIRC 161 82 300 all
+1725 strikeobj GAYARD 161 82 300 all
+1725 strikeobj NAYARD 161 82 300 all
+1725 strikeobj YAYARD 161 82 300 all
+1725 strikeobj GAPILE 161 82 300 all
+1725 strikeobj NAHAND 161 82 300 all
+1725 strikeobj YABRCK 161 82 300 all
+1725 killhouse Europeans_House 3
+1725 killhouse UnitedStates_House 3
+1725 killhouse Pacific_House 3
+1925 killhouse Europeans_House 3
+1925 killhouse UnitedStates_House 3
+1925 killhouse Pacific_House 3
+2125 killhouse Europeans_House 3
+2125 killhouse UnitedStates_House 3
+2125 killhouse Pacific_House 3
+2325 killhouse Europeans_House 3
+2325 killhouse UnitedStates_House 3
+2325 killhouse Pacific_House 3
+2325 strikeobj * 161 82 300 all
+2326 waitgone * 161 82 300 300
+2327 killhouse Europeans_House 3
+2327 killhouse UnitedStates_House 3
+2327 killhouse Pacific_House 3
+2327 strikeobj * 161 82 300 all
+2328 waitgone * 161 82 300 300
+2329 killhouse Europeans_House 3
+2329 killhouse UnitedStates_House 3
+2329 killhouse Pacific_House 3
+2329 strikeobj * 161 82 300 all
+2330 waitgone * 161 82 300 300
+2331 killhouse Europeans_House 3
+2331 killhouse UnitedStates_House 3
+2331 killhouse Pacific_House 3
+2331 strikeobj * 161 82 300 all
+2332 waitgone * 161 82 300 300
+2333 strikeobj GACNST 161 82 300 all
+2333 strikeobj NACNST 161 82 300 all
+2333 strikeobj YACNST 161 82 300 all
+2333 strikeobj GAWEAP 161 82 300 all
+2333 strikeobj NAWEAP 161 82 300 all
+2333 strikeobj YAWEAP 161 82 300 all
+2333 strikeobj GAAIRC 161 82 300 all
+2333 strikeobj GAYARD 161 82 300 all
+2333 strikeobj NAYARD 161 82 300 all
+2333 strikeobj YAYARD 161 82 300 all
+2333 strikeobj GAPILE 161 82 300 all
+2333 strikeobj NAHAND 161 82 300 all
+2333 strikeobj YABRCK 161 82 300 all
+2333 killhouse Europeans_House 3
+2333 killhouse UnitedStates_House 3
+2333 killhouse Pacific_House 3
+2533 killhouse Europeans_House 3
+2533 killhouse UnitedStates_House 3
+2533 killhouse Pacific_House 3
+2733 killhouse Europeans_House 3
+2733 killhouse UnitedStates_House 3
+2733 killhouse Pacific_House 3
+2933 killhouse Europeans_House 3
+2933 killhouse UnitedStates_House 3
+2933 killhouse Pacific_House 3
+2933 strikeobj * 161 82 300 all
+2934 waitgone * 161 82 300 300
+2935 killhouse Europeans_House 3
+2935 killhouse UnitedStates_House 3
+2935 killhouse Pacific_House 3
+2935 strikeobj * 161 82 300 all
+2936 waitgone * 161 82 300 300
+2937 killhouse Europeans_House 3
+2937 killhouse UnitedStates_House 3
+2937 killhouse Pacific_House 3
+2937 strikeobj * 161 82 300 all
+2938 waitgone * 161 82 300 300
+2939 killhouse Europeans_House 3
+2939 killhouse UnitedStates_House 3
+2939 killhouse Pacific_House 3
+2939 strikeobj * 161 82 300 all
+2940 waitgone * 161 82 300 300
+2941 strikeobj GACNST 161 82 300 all
+2941 strikeobj NACNST 161 82 300 all
+2941 strikeobj YACNST 161 82 300 all
+2941 strikeobj GAWEAP 161 82 300 all
+2941 strikeobj NAWEAP 161 82 300 all
+2941 strikeobj YAWEAP 161 82 300 all
+2941 strikeobj GAAIRC 161 82 300 all
+2941 strikeobj GAYARD 161 82 300 all
+2941 strikeobj NAYARD 161 82 300 all
+2941 strikeobj YAYARD 161 82 300 all
+2941 strikeobj GAPILE 161 82 300 all
+2941 strikeobj NAHAND 161 82 300 all
+2941 strikeobj YABRCK 161 82 300 all
+2941 killhouse Europeans_House 3
+2941 killhouse UnitedStates_House 3
+2941 killhouse Pacific_House 3
+3141 killhouse Europeans_House 3
+3141 killhouse UnitedStates_House 3
+3141 killhouse Pacific_House 3
+3341 killhouse Europeans_House 3
+3341 killhouse UnitedStates_House 3
+3341 killhouse Pacific_House 3
+3541 killhouse Europeans_House 3
+3541 killhouse UnitedStates_House 3
+3541 killhouse Pacific_House 3
+3541 strikeobj * 161 82 300 all
+3542 waitgone * 161 82 300 300
+3544 waittrigger 01000036 3000
+3546 produce GAPOWR
+3547 place GAPOWR
+3547 killhouse Europeans_House 3
+3547 killhouse UnitedStates_House 3
+3547 killhouse Pacific_House 3
+3547 place MTNK
+3547 produce MTNK
+3547 place YTNK
+3547 produce YTNK
+3607 place GAPOWR
+3607 killhouse Europeans_House 3
+3607 killhouse UnitedStates_House 3
+3607 killhouse Pacific_House 3
+3607 place MTNK
+3607 produce MTNK
+3607 place YTNK
+3607 produce YTNK
+3667 place GAPOWR
+3667 killhouse Europeans_House 3
+3667 killhouse UnitedStates_House 3
+3667 killhouse Pacific_House 3
+3667 place MTNK
+3667 produce MTNK
+3667 place YTNK
+3667 produce YTNK
+3727 place GAPOWR
+3727 killhouse Europeans_House 3
+3727 killhouse UnitedStates_House 3
+3727 killhouse Pacific_House 3
+3727 place MTNK
+3727 produce MTNK
+3727 place YTNK
+3727 produce YTNK
+3787 place GAPOWR
+3787 killhouse Europeans_House 3
+3787 killhouse UnitedStates_House 3
+3787 killhouse Pacific_House 3
+3787 place MTNK
+3787 produce MTNK
+3787 place YTNK
+3787 produce YTNK
+3847 place GAPOWR
+3847 killhouse Europeans_House 3
+3847 killhouse UnitedStates_House 3
+3847 killhouse Pacific_House 3
+3847 place MTNK
+3847 produce MTNK
+3847 place YTNK
+3847 produce YTNK
+3907 place GAPOWR
+3907 killhouse Europeans_House 3
+3907 killhouse UnitedStates_House 3
+3907 killhouse Pacific_House 3
+3907 place MTNK
+3907 produce MTNK
+3907 place YTNK
+3907 produce YTNK
+3967 place GAPOWR
+3967 killhouse Europeans_House 3
+3967 killhouse UnitedStates_House 3
+3967 killhouse Pacific_House 3
+3967 place MTNK
+3967 produce MTNK
+3967 place YTNK
+3967 produce YTNK
+4027 place GAPOWR
+4027 killhouse Europeans_House 3
+4027 killhouse UnitedStates_House 3
+4027 killhouse Pacific_House 3
+4027 place MTNK
+4027 produce MTNK
+4027 place YTNK
+4027 produce YTNK
+4087 place GAPOWR
+4087 killhouse Europeans_House 3
+4087 killhouse UnitedStates_House 3
+4087 killhouse Pacific_House 3
+4087 place MTNK
+4087 produce MTNK
+4087 place YTNK
+4087 produce YTNK
+4147 place GAPOWR
+4147 killhouse Europeans_House 3
+4147 killhouse UnitedStates_House 3
+4147 killhouse Pacific_House 3
+4147 place MTNK
+4147 produce MTNK
+4147 place YTNK
+4147 produce YTNK
+4207 place GAPOWR
+4207 killhouse Europeans_House 3
+4207 killhouse UnitedStates_House 3
+4207 killhouse Pacific_House 3
+4207 place MTNK
+4207 produce MTNK
+4207 place YTNK
+4207 produce YTNK
+4267 place GAPOWR
+4267 killhouse Europeans_House 3
+4267 killhouse UnitedStates_House 3
+4267 killhouse Pacific_House 3
+4267 place MTNK
+4267 produce MTNK
+4267 place YTNK
+4267 produce YTNK
+4327 place GAPOWR
+4327 killhouse Europeans_House 3
+4327 killhouse UnitedStates_House 3
+4327 killhouse Pacific_House 3
+4327 place MTNK
+4327 produce MTNK
+4327 place YTNK
+4327 produce YTNK
+4387 place GAPOWR
+4387 killhouse Europeans_House 3
+4387 killhouse UnitedStates_House 3
+4387 killhouse Pacific_House 3
+4387 place MTNK
+4387 produce MTNK
+4387 place YTNK
+4387 produce YTNK
+4447 place GAPOWR
+4447 killhouse Europeans_House 3
+4447 killhouse UnitedStates_House 3
+4447 killhouse Pacific_House 3
+4447 place MTNK
+4447 produce MTNK
+4447 place YTNK
+4447 produce YTNK
+4507 place GAPOWR
+4507 killhouse Europeans_House 3
+4507 killhouse UnitedStates_House 3
+4507 killhouse Pacific_House 3
+4507 place MTNK
+4507 produce MTNK
+4507 place YTNK
+4507 produce YTNK
+4567 place GAPOWR
+4567 killhouse Europeans_House 3
+4567 killhouse UnitedStates_House 3
+4567 killhouse Pacific_House 3
+4567 place MTNK
+4567 produce MTNK
+4567 place YTNK
+4567 produce YTNK
+4627 place GAPOWR
+4627 killhouse Europeans_House 3
+4627 killhouse UnitedStates_House 3
+4627 killhouse Pacific_House 3
+4627 place MTNK
+4627 produce MTNK
+4627 place YTNK
+4627 produce YTNK
+4687 place GAPOWR
+4687 killhouse Europeans_House 3
+4687 killhouse UnitedStates_House 3
+4687 killhouse Pacific_House 3
+4687 place MTNK
+4687 produce MTNK
+4687 place YTNK
+4687 produce YTNK
+4747 place GAPOWR
+4747 killhouse Europeans_House 3
+4747 killhouse UnitedStates_House 3
+4747 killhouse Pacific_House 3
+4747 place MTNK
+4747 produce MTNK
+4747 place YTNK
+4747 produce YTNK
+4807 place GAPOWR
+4807 killhouse Europeans_House 3
+4807 killhouse UnitedStates_House 3
+4807 killhouse Pacific_House 3
+4807 place MTNK
+4807 produce MTNK
+4807 place YTNK
+4807 produce YTNK
+4847 produce GAREFN
+4848 place GAREFN
+4848 killhouse Europeans_House 3
+4848 killhouse UnitedStates_House 3
+4848 killhouse Pacific_House 3
+4848 place MTNK
+4848 produce MTNK
+4848 place YTNK
+4848 produce YTNK
+4908 place GAREFN
+4908 killhouse Europeans_House 3
+4908 killhouse UnitedStates_House 3
+4908 killhouse Pacific_House 3
+4908 place MTNK
+4908 produce MTNK
+4908 place YTNK
+4908 produce YTNK
+4968 place GAREFN
+4968 killhouse Europeans_House 3
+4968 killhouse UnitedStates_House 3
+4968 killhouse Pacific_House 3
+4968 place MTNK
+4968 produce MTNK
+4968 place YTNK
+4968 produce YTNK
+5028 place GAREFN
+5028 killhouse Europeans_House 3
+5028 killhouse UnitedStates_House 3
+5028 killhouse Pacific_House 3
+5028 place MTNK
+5028 produce MTNK
+5028 place YTNK
+5028 produce YTNK
+5088 place GAREFN
+5088 killhouse Europeans_House 3
+5088 killhouse UnitedStates_House 3
+5088 killhouse Pacific_House 3
+5088 place MTNK
+5088 produce MTNK
+5088 place YTNK
+5088 produce YTNK
+5148 place GAREFN
+5148 killhouse Europeans_House 3
+5148 killhouse UnitedStates_House 3
+5148 killhouse Pacific_House 3
+5148 place MTNK
+5148 produce MTNK
+5148 place YTNK
+5148 produce YTNK
+5208 place GAREFN
+5208 killhouse Europeans_House 3
+5208 killhouse UnitedStates_House 3
+5208 killhouse Pacific_House 3
+5208 place MTNK
+5208 produce MTNK
+5208 place YTNK
+5208 produce YTNK
+5268 place GAREFN
+5268 killhouse Europeans_House 3
+5268 killhouse UnitedStates_House 3
+5268 killhouse Pacific_House 3
+5268 place MTNK
+5268 produce MTNK
+5268 place YTNK
+5268 produce YTNK
+5328 place GAREFN
+5328 killhouse Europeans_House 3
+5328 killhouse UnitedStates_House 3
+5328 killhouse Pacific_House 3
+5328 place MTNK
+5328 produce MTNK
+5328 place YTNK
+5328 produce YTNK
+5388 place GAREFN
+5388 killhouse Europeans_House 3
+5388 killhouse UnitedStates_House 3
+5388 killhouse Pacific_House 3
+5388 place MTNK
+5388 produce MTNK
+5388 place YTNK
+5388 produce YTNK
+5448 place GAREFN
+5448 killhouse Europeans_House 3
+5448 killhouse UnitedStates_House 3
+5448 killhouse Pacific_House 3
+5448 place MTNK
+5448 produce MTNK
+5448 place YTNK
+5448 produce YTNK
+5508 place GAREFN
+5508 killhouse Europeans_House 3
+5508 killhouse UnitedStates_House 3
+5508 killhouse Pacific_House 3
+5508 place MTNK
+5508 produce MTNK
+5508 place YTNK
+5508 produce YTNK
+5568 place GAREFN
+5568 killhouse Europeans_House 3
+5568 killhouse UnitedStates_House 3
+5568 killhouse Pacific_House 3
+5568 place MTNK
+5568 produce MTNK
+5568 place YTNK
+5568 produce YTNK
+5628 place GAREFN
+5628 killhouse Europeans_House 3
+5628 killhouse UnitedStates_House 3
+5628 killhouse Pacific_House 3
+5628 place MTNK
+5628 produce MTNK
+5628 place YTNK
+5628 produce YTNK
+5688 place GAREFN
+5688 killhouse Europeans_House 3
+5688 killhouse UnitedStates_House 3
+5688 killhouse Pacific_House 3
+5688 place MTNK
+5688 produce MTNK
+5688 place YTNK
+5688 produce YTNK
+5748 place GAREFN
+5748 killhouse Europeans_House 3
+5748 killhouse UnitedStates_House 3
+5748 killhouse Pacific_House 3
+5748 place MTNK
+5748 produce MTNK
+5748 place YTNK
+5748 produce YTNK
+5808 place GAREFN
+5808 killhouse Europeans_House 3
+5808 killhouse UnitedStates_House 3
+5808 killhouse Pacific_House 3
+5808 place MTNK
+5808 produce MTNK
+5808 place YTNK
+5808 produce YTNK
+5868 place GAREFN
+5868 killhouse Europeans_House 3
+5868 killhouse UnitedStates_House 3
+5868 killhouse Pacific_House 3
+5868 place MTNK
+5868 produce MTNK
+5868 place YTNK
+5868 produce YTNK
+5928 place GAREFN
+5928 killhouse Europeans_House 3
+5928 killhouse UnitedStates_House 3
+5928 killhouse Pacific_House 3
+5928 place MTNK
+5928 produce MTNK
+5928 place YTNK
+5928 produce YTNK
+5988 place GAREFN
+5988 killhouse Europeans_House 3
+5988 killhouse UnitedStates_House 3
+5988 killhouse Pacific_House 3
+5988 place MTNK
+5988 produce MTNK
+5988 place YTNK
+5988 produce YTNK
+6048 place GAREFN
+6048 killhouse Europeans_House 3
+6048 killhouse UnitedStates_House 3
+6048 killhouse Pacific_House 3
+6048 place MTNK
+6048 produce MTNK
+6048 place YTNK
+6048 produce YTNK
+6108 place GAREFN
+6108 killhouse Europeans_House 3
+6108 killhouse UnitedStates_House 3
+6108 killhouse Pacific_House 3
+6108 place MTNK
+6108 produce MTNK
+6108 place YTNK
+6108 produce YTNK
+6148 produce GAPILE
+6149 place GAPILE
+6149 killhouse Europeans_House 3
+6149 killhouse UnitedStates_House 3
+6149 killhouse Pacific_House 3
+6149 place MTNK
+6149 produce MTNK
+6149 place YTNK
+6149 produce YTNK
+6209 place GAPILE
+6209 killhouse Europeans_House 3
+6209 killhouse UnitedStates_House 3
+6209 killhouse Pacific_House 3
+6209 place MTNK
+6209 produce MTNK
+6209 place YTNK
+6209 produce YTNK
+6269 place GAPILE
+6269 killhouse Europeans_House 3
+6269 killhouse UnitedStates_House 3
+6269 killhouse Pacific_House 3
+6269 place MTNK
+6269 produce MTNK
+6269 place YTNK
+6269 produce YTNK
+6329 place GAPILE
+6329 killhouse Europeans_House 3
+6329 killhouse UnitedStates_House 3
+6329 killhouse Pacific_House 3
+6329 place MTNK
+6329 produce MTNK
+6329 place YTNK
+6329 produce YTNK
+6389 place GAPILE
+6389 killhouse Europeans_House 3
+6389 killhouse UnitedStates_House 3
+6389 killhouse Pacific_House 3
+6389 place MTNK
+6389 produce MTNK
+6389 place YTNK
+6389 produce YTNK
+6449 place GAPILE
+6449 killhouse Europeans_House 3
+6449 killhouse UnitedStates_House 3
+6449 killhouse Pacific_House 3
+6449 place MTNK
+6449 produce MTNK
+6449 place YTNK
+6449 produce YTNK
+6509 place GAPILE
+6509 killhouse Europeans_House 3
+6509 killhouse UnitedStates_House 3
+6509 killhouse Pacific_House 3
+6509 place MTNK
+6509 produce MTNK
+6509 place YTNK
+6509 produce YTNK
+6569 place GAPILE
+6569 killhouse Europeans_House 3
+6569 killhouse UnitedStates_House 3
+6569 killhouse Pacific_House 3
+6569 place MTNK
+6569 produce MTNK
+6569 place YTNK
+6569 produce YTNK
+6629 place GAPILE
+6629 killhouse Europeans_House 3
+6629 killhouse UnitedStates_House 3
+6629 killhouse Pacific_House 3
+6629 place MTNK
+6629 produce MTNK
+6629 place YTNK
+6629 produce YTNK
+6689 place GAPILE
+6689 killhouse Europeans_House 3
+6689 killhouse UnitedStates_House 3
+6689 killhouse Pacific_House 3
+6689 place MTNK
+6689 produce MTNK
+6689 place YTNK
+6689 produce YTNK
+6749 place GAPILE
+6749 killhouse Europeans_House 3
+6749 killhouse UnitedStates_House 3
+6749 killhouse Pacific_House 3
+6749 place MTNK
+6749 produce MTNK
+6749 place YTNK
+6749 produce YTNK
+6809 place GAPILE
+6809 killhouse Europeans_House 3
+6809 killhouse UnitedStates_House 3
+6809 killhouse Pacific_House 3
+6809 place MTNK
+6809 produce MTNK
+6809 place YTNK
+6809 produce YTNK
+6869 place GAPILE
+6869 killhouse Europeans_House 3
+6869 killhouse UnitedStates_House 3
+6869 killhouse Pacific_House 3
+6869 place MTNK
+6869 produce MTNK
+6869 place YTNK
+6869 produce YTNK
+6929 place GAPILE
+6929 killhouse Europeans_House 3
+6929 killhouse UnitedStates_House 3
+6929 killhouse Pacific_House 3
+6929 place MTNK
+6929 produce MTNK
+6929 place YTNK
+6929 produce YTNK
+6989 place GAPILE
+6989 killhouse Europeans_House 3
+6989 killhouse UnitedStates_House 3
+6989 killhouse Pacific_House 3
+6989 place MTNK
+6989 produce MTNK
+6989 place YTNK
+6989 produce YTNK
+7049 place GAPILE
+7049 killhouse Europeans_House 3
+7049 killhouse UnitedStates_House 3
+7049 killhouse Pacific_House 3
+7049 place MTNK
+7049 produce MTNK
+7049 place YTNK
+7049 produce YTNK
+7109 place GAPILE
+7109 killhouse Europeans_House 3
+7109 killhouse UnitedStates_House 3
+7109 killhouse Pacific_House 3
+7109 place MTNK
+7109 produce MTNK
+7109 place YTNK
+7109 produce YTNK
+7169 place GAPILE
+7169 killhouse Europeans_House 3
+7169 killhouse UnitedStates_House 3
+7169 killhouse Pacific_House 3
+7169 place MTNK
+7169 produce MTNK
+7169 place YTNK
+7169 produce YTNK
+7229 place GAPILE
+7229 killhouse Europeans_House 3
+7229 killhouse UnitedStates_House 3
+7229 killhouse Pacific_House 3
+7229 place MTNK
+7229 produce MTNK
+7229 place YTNK
+7229 produce YTNK
+7289 place GAPILE
+7289 killhouse Europeans_House 3
+7289 killhouse UnitedStates_House 3
+7289 killhouse Pacific_House 3
+7289 place MTNK
+7289 produce MTNK
+7289 place YTNK
+7289 produce YTNK
+7349 place GAPILE
+7349 killhouse Europeans_House 3
+7349 killhouse UnitedStates_House 3
+7349 killhouse Pacific_House 3
+7349 place MTNK
+7349 produce MTNK
+7349 place YTNK
+7349 produce YTNK
+7409 place GAPILE
+7409 killhouse Europeans_House 3
+7409 killhouse UnitedStates_House 3
+7409 killhouse Pacific_House 3
+7409 place MTNK
+7409 produce MTNK
+7409 place YTNK
+7409 produce YTNK
+7449 produce GAWEAP
+7450 place GAWEAP
+7450 killhouse Europeans_House 3
+7450 killhouse UnitedStates_House 3
+7450 killhouse Pacific_House 3
+7450 place MTNK
+7450 produce MTNK
+7450 place YTNK
+7450 produce YTNK
+7510 place GAWEAP
+7510 killhouse Europeans_House 3
+7510 killhouse UnitedStates_House 3
+7510 killhouse Pacific_House 3
+7510 place MTNK
+7510 produce MTNK
+7510 place YTNK
+7510 produce YTNK
+7570 place GAWEAP
+7570 killhouse Europeans_House 3
+7570 killhouse UnitedStates_House 3
+7570 killhouse Pacific_House 3
+7570 place MTNK
+7570 produce MTNK
+7570 place YTNK
+7570 produce YTNK
+7630 place GAWEAP
+7630 killhouse Europeans_House 3
+7630 killhouse UnitedStates_House 3
+7630 killhouse Pacific_House 3
+7630 place MTNK
+7630 produce MTNK
+7630 place YTNK
+7630 produce YTNK
+7690 place GAWEAP
+7690 killhouse Europeans_House 3
+7690 killhouse UnitedStates_House 3
+7690 killhouse Pacific_House 3
+7690 place MTNK
+7690 produce MTNK
+7690 place YTNK
+7690 produce YTNK
+7750 place GAWEAP
+7750 killhouse Europeans_House 3
+7750 killhouse UnitedStates_House 3
+7750 killhouse Pacific_House 3
+7750 place MTNK
+7750 produce MTNK
+7750 place YTNK
+7750 produce YTNK
+7810 place GAWEAP
+7810 killhouse Europeans_House 3
+7810 killhouse UnitedStates_House 3
+7810 killhouse Pacific_House 3
+7810 place MTNK
+7810 produce MTNK
+7810 place YTNK
+7810 produce YTNK
+7870 place GAWEAP
+7870 killhouse Europeans_House 3
+7870 killhouse UnitedStates_House 3
+7870 killhouse Pacific_House 3
+7870 place MTNK
+7870 produce MTNK
+7870 place YTNK
+7870 produce YTNK
+7930 place GAWEAP
+7930 killhouse Europeans_House 3
+7930 killhouse UnitedStates_House 3
+7930 killhouse Pacific_House 3
+7930 place MTNK
+7930 produce MTNK
+7930 place YTNK
+7930 produce YTNK
+7990 place GAWEAP
+7990 killhouse Europeans_House 3
+7990 killhouse UnitedStates_House 3
+7990 killhouse Pacific_House 3
+7990 place MTNK
+7990 produce MTNK
+7990 place YTNK
+7990 produce YTNK
+8050 place GAWEAP
+8050 killhouse Europeans_House 3
+8050 killhouse UnitedStates_House 3
+8050 killhouse Pacific_House 3
+8050 place MTNK
+8050 produce MTNK
+8050 place YTNK
+8050 produce YTNK
+8110 place GAWEAP
+8110 killhouse Europeans_House 3
+8110 killhouse UnitedStates_House 3
+8110 killhouse Pacific_House 3
+8110 place MTNK
+8110 produce MTNK
+8110 place YTNK
+8110 produce YTNK
+8170 place GAWEAP
+8170 killhouse Europeans_House 3
+8170 killhouse UnitedStates_House 3
+8170 killhouse Pacific_House 3
+8170 place MTNK
+8170 produce MTNK
+8170 place YTNK
+8170 produce YTNK
+8230 place GAWEAP
+8230 killhouse Europeans_House 3
+8230 killhouse UnitedStates_House 3
+8230 killhouse Pacific_House 3
+8230 place MTNK
+8230 produce MTNK
+8230 place YTNK
+8230 produce YTNK
+8290 place GAWEAP
+8290 killhouse Europeans_House 3
+8290 killhouse UnitedStates_House 3
+8290 killhouse Pacific_House 3
+8290 place MTNK
+8290 produce MTNK
+8290 place YTNK
+8290 produce YTNK
+8350 place GAWEAP
+8350 killhouse Europeans_House 3
+8350 killhouse UnitedStates_House 3
+8350 killhouse Pacific_House 3
+8350 place MTNK
+8350 produce MTNK
+8350 place YTNK
+8350 produce YTNK
+8410 place GAWEAP
+8410 killhouse Europeans_House 3
+8410 killhouse UnitedStates_House 3
+8410 killhouse Pacific_House 3
+8410 place MTNK
+8410 produce MTNK
+8410 place YTNK
+8410 produce YTNK
+8470 place GAWEAP
+8470 killhouse Europeans_House 3
+8470 killhouse UnitedStates_House 3
+8470 killhouse Pacific_House 3
+8470 place MTNK
+8470 produce MTNK
+8470 place YTNK
+8470 produce YTNK
+8530 place GAWEAP
+8530 killhouse Europeans_House 3
+8530 killhouse UnitedStates_House 3
+8530 killhouse Pacific_House 3
+8530 place MTNK
+8530 produce MTNK
+8530 place YTNK
+8530 produce YTNK
+8590 place GAWEAP
+8590 killhouse Europeans_House 3
+8590 killhouse UnitedStates_House 3
+8590 killhouse Pacific_House 3
+8590 place MTNK
+8590 produce MTNK
+8590 place YTNK
+8590 produce YTNK
+8650 place GAWEAP
+8650 killhouse Europeans_House 3
+8650 killhouse UnitedStates_House 3
+8650 killhouse Pacific_House 3
+8650 place MTNK
+8650 produce MTNK
+8650 place YTNK
+8650 produce YTNK
+8710 place GAWEAP
+8710 killhouse Europeans_House 3
+8710 killhouse UnitedStates_House 3
+8710 killhouse Pacific_House 3
+8710 place MTNK
+8710 produce MTNK
+8710 place YTNK
+8710 produce YTNK
+8750 produce GAYARD
+8751 place GAYARD
+8751 killhouse Europeans_House 3
+8751 killhouse UnitedStates_House 3
+8751 killhouse Pacific_House 3
+8751 place MTNK
+8751 produce MTNK
+8751 place YTNK
+8751 produce YTNK
+8811 place GAYARD
+8811 killhouse Europeans_House 3
+8811 killhouse UnitedStates_House 3
+8811 killhouse Pacific_House 3
+8811 place MTNK
+8811 produce MTNK
+8811 place YTNK
+8811 produce YTNK
+8871 place GAYARD
+8871 killhouse Europeans_House 3
+8871 killhouse UnitedStates_House 3
+8871 killhouse Pacific_House 3
+8871 place MTNK
+8871 produce MTNK
+8871 place YTNK
+8871 produce YTNK
+8931 place GAYARD
+8931 killhouse Europeans_House 3
+8931 killhouse UnitedStates_House 3
+8931 killhouse Pacific_House 3
+8931 place MTNK
+8931 produce MTNK
+8931 place YTNK
+8931 produce YTNK
+8991 place GAYARD
+8991 killhouse Europeans_House 3
+8991 killhouse UnitedStates_House 3
+8991 killhouse Pacific_House 3
+8991 place MTNK
+8991 produce MTNK
+8991 place YTNK
+8991 produce YTNK
+9051 place GAYARD
+9051 killhouse Europeans_House 3
+9051 killhouse UnitedStates_House 3
+9051 killhouse Pacific_House 3
+9051 place MTNK
+9051 produce MTNK
+9051 place YTNK
+9051 produce YTNK
+9111 place GAYARD
+9111 killhouse Europeans_House 3
+9111 killhouse UnitedStates_House 3
+9111 killhouse Pacific_House 3
+9111 place MTNK
+9111 produce MTNK
+9111 place YTNK
+9111 produce YTNK
+9171 place GAYARD
+9171 killhouse Europeans_House 3
+9171 killhouse UnitedStates_House 3
+9171 killhouse Pacific_House 3
+9171 place MTNK
+9171 produce MTNK
+9171 place YTNK
+9171 produce YTNK
+9231 place GAYARD
+9231 killhouse Europeans_House 3
+9231 killhouse UnitedStates_House 3
+9231 killhouse Pacific_House 3
+9231 place MTNK
+9231 produce MTNK
+9231 place YTNK
+9231 produce YTNK
+9291 place GAYARD
+9291 killhouse Europeans_House 3
+9291 killhouse UnitedStates_House 3
+9291 killhouse Pacific_House 3
+9291 place MTNK
+9291 produce MTNK
+9291 place YTNK
+9291 produce YTNK
+9351 place GAYARD
+9351 killhouse Europeans_House 3
+9351 killhouse UnitedStates_House 3
+9351 killhouse Pacific_House 3
+9351 place MTNK
+9351 produce MTNK
+9351 place YTNK
+9351 produce YTNK
+9411 place GAYARD
+9411 killhouse Europeans_House 3
+9411 killhouse UnitedStates_House 3
+9411 killhouse Pacific_House 3
+9411 place MTNK
+9411 produce MTNK
+9411 place YTNK
+9411 produce YTNK
+9471 place GAYARD
+9471 killhouse Europeans_House 3
+9471 killhouse UnitedStates_House 3
+9471 killhouse Pacific_House 3
+9471 place MTNK
+9471 produce MTNK
+9471 place YTNK
+9471 produce YTNK
+9531 place GAYARD
+9531 killhouse Europeans_House 3
+9531 killhouse UnitedStates_House 3
+9531 killhouse Pacific_House 3
+9531 place MTNK
+9531 produce MTNK
+9531 place YTNK
+9531 produce YTNK
+9591 place GAYARD
+9591 killhouse Europeans_House 3
+9591 killhouse UnitedStates_House 3
+9591 killhouse Pacific_House 3
+9591 place MTNK
+9591 produce MTNK
+9591 place YTNK
+9591 produce YTNK
+9651 place GAYARD
+9651 killhouse Europeans_House 3
+9651 killhouse UnitedStates_House 3
+9651 killhouse Pacific_House 3
+9651 place MTNK
+9651 produce MTNK
+9651 place YTNK
+9651 produce YTNK
+9711 place GAYARD
+9711 killhouse Europeans_House 3
+9711 killhouse UnitedStates_House 3
+9711 killhouse Pacific_House 3
+9711 place MTNK
+9711 produce MTNK
+9711 place YTNK
+9711 produce YTNK
+9771 place GAYARD
+9771 killhouse Europeans_House 3
+9771 killhouse UnitedStates_House 3
+9771 killhouse Pacific_House 3
+9771 place MTNK
+9771 produce MTNK
+9771 place YTNK
+9771 produce YTNK
+9831 place GAYARD
+9831 killhouse Europeans_House 3
+9831 killhouse UnitedStates_House 3
+9831 killhouse Pacific_House 3
+9831 place MTNK
+9831 produce MTNK
+9831 place YTNK
+9831 produce YTNK
+9891 place GAYARD
+9891 killhouse Europeans_House 3
+9891 killhouse UnitedStates_House 3
+9891 killhouse Pacific_House 3
+9891 place MTNK
+9891 produce MTNK
+9891 place YTNK
+9891 produce YTNK
+9951 place GAYARD
+9951 killhouse Europeans_House 3
+9951 killhouse UnitedStates_House 3
+9951 killhouse Pacific_House 3
+9951 place MTNK
+9951 produce MTNK
+9951 place YTNK
+9951 produce YTNK
+10011 place GAYARD
+10011 killhouse Europeans_House 3
+10011 killhouse UnitedStates_House 3
+10011 killhouse Pacific_House 3
+10011 place MTNK
+10011 produce MTNK
+10011 place YTNK
+10011 produce YTNK
+10051 canbuild GAYARD
+10051 canbuild YAYARD
+10051 canbuild DEST
+10051 canbuild SLED
+10051 canbuild LCRF
+10051 canbuild MTNK
+10051 canbuild YTNK
+10052 killhouse Europeans_House 3
+10052 killhouse UnitedStates_House 3
+10052 killhouse Pacific_House 3
+10052 place MTNK
+10052 produce MTNK
+10052 place YTNK
+10052 produce YTNK
+10052 place DEST
+10052 produce DEST
+10052 place SLED
+10052 produce SLED
+10152 killhouse Europeans_House 3
+10152 killhouse UnitedStates_House 3
+10152 killhouse Pacific_House 3
+10152 place MTNK
+10152 produce MTNK
+10152 place YTNK
+10152 produce YTNK
+10152 place DEST
+10152 produce DEST
+10152 place SLED
+10152 produce SLED
+10252 killhouse Europeans_House 3
+10252 killhouse UnitedStates_House 3
+10252 killhouse Pacific_House 3
+10252 place MTNK
+10252 produce MTNK
+10252 place YTNK
+10252 produce YTNK
+10252 place DEST
+10252 produce DEST
+10252 place SLED
+10252 produce SLED
+10352 strikeobj CARRIER 100 100 300 all
+10353 waitgone CARRIER 100 100 300 500
+10354 killhouse Europeans_House 3
+10354 killhouse UnitedStates_House 3
+10354 killhouse Pacific_House 3
+10354 place MTNK
+10354 produce MTNK
+10354 place YTNK
+10354 produce YTNK
+10354 place DEST
+10354 produce DEST
+10354 place SLED
+10354 produce SLED
+10454 killhouse Europeans_House 3
+10454 killhouse UnitedStates_House 3
+10454 killhouse Pacific_House 3
+10454 place MTNK
+10454 produce MTNK
+10454 place YTNK
+10454 produce YTNK
+10454 place DEST
+10454 produce DEST
+10454 place SLED
+10454 produce SLED
+10554 killhouse Europeans_House 3
+10554 killhouse UnitedStates_House 3
+10554 killhouse Pacific_House 3
+10554 place MTNK
+10554 produce MTNK
+10554 place YTNK
+10554 produce YTNK
+10554 place DEST
+10554 produce DEST
+10554 place SLED
+10554 produce SLED
+10654 strikeobj CARRIER 100 100 300 all
+10655 waitgone CARRIER 100 100 300 500
+10656 killhouse Europeans_House 3
+10656 killhouse UnitedStates_House 3
+10656 killhouse Pacific_House 3
+10656 place MTNK
+10656 produce MTNK
+10656 place YTNK
+10656 produce YTNK
+10656 place DEST
+10656 produce DEST
+10656 place SLED
+10656 produce SLED
+10756 killhouse Europeans_House 3
+10756 killhouse UnitedStates_House 3
+10756 killhouse Pacific_House 3
+10756 place MTNK
+10756 produce MTNK
+10756 place YTNK
+10756 produce YTNK
+10756 place DEST
+10756 produce DEST
+10756 place SLED
+10756 produce SLED
+10856 killhouse Europeans_House 3
+10856 killhouse UnitedStates_House 3
+10856 killhouse Pacific_House 3
+10856 place MTNK
+10856 produce MTNK
+10856 place YTNK
+10856 produce YTNK
+10856 place DEST
+10856 produce DEST
+10856 place SLED
+10856 produce SLED
+10956 strikeobj CARRIER 100 100 300 all
+10957 waitgone CARRIER 100 100 300 500
+10958 killhouse Europeans_House 3
+10958 killhouse UnitedStates_House 3
+10958 killhouse Pacific_House 3
+10958 place MTNK
+10958 produce MTNK
+10958 place YTNK
+10958 produce YTNK
+10958 place DEST
+10958 produce DEST
+10958 place SLED
+10958 produce SLED
+11058 killhouse Europeans_House 3
+11058 killhouse UnitedStates_House 3
+11058 killhouse Pacific_House 3
+11058 place MTNK
+11058 produce MTNK
+11058 place YTNK
+11058 produce YTNK
+11058 place DEST
+11058 produce DEST
+11058 place SLED
+11058 produce SLED
+11158 killhouse Europeans_House 3
+11158 killhouse UnitedStates_House 3
+11158 killhouse Pacific_House 3
+11158 place MTNK
+11158 produce MTNK
+11158 place YTNK
+11158 produce YTNK
+11158 place DEST
+11158 produce DEST
+11158 place SLED
+11158 produce SLED
+11258 strikeobj CARRIER 100 100 300 all
+11259 waitgone CARRIER 100 100 300 500
+11260 killhouse Europeans_House 3
+11260 killhouse UnitedStates_House 3
+11260 killhouse Pacific_House 3
+11260 place MTNK
+11260 produce MTNK
+11260 place YTNK
+11260 produce YTNK
+11260 place DEST
+11260 produce DEST
+11260 place SLED
+11260 produce SLED
+11360 killhouse Europeans_House 3
+11360 killhouse UnitedStates_House 3
+11360 killhouse Pacific_House 3
+11360 place MTNK
+11360 produce MTNK
+11360 place YTNK
+11360 produce YTNK
+11360 place DEST
+11360 produce DEST
+11360 place SLED
+11360 produce SLED
+11460 killhouse Europeans_House 3
+11460 killhouse UnitedStates_House 3
+11460 killhouse Pacific_House 3
+11460 place MTNK
+11460 produce MTNK
+11460 place YTNK
+11460 produce YTNK
+11460 place DEST
+11460 produce DEST
+11460 place SLED
+11460 produce SLED
+11560 strikeobj CARRIER 100 100 300 all
+11561 waitgone CARRIER 100 100 300 500
+11562 killhouse Europeans_House 3
+11562 killhouse UnitedStates_House 3
+11562 killhouse Pacific_House 3
+11562 place MTNK
+11562 produce MTNK
+11562 place YTNK
+11562 produce YTNK
+11562 place DEST
+11562 produce DEST
+11562 place SLED
+11562 produce SLED
+11662 killhouse Europeans_House 3
+11662 killhouse UnitedStates_House 3
+11662 killhouse Pacific_House 3
+11662 place MTNK
+11662 produce MTNK
+11662 place YTNK
+11662 produce YTNK
+11662 place DEST
+11662 produce DEST
+11662 place SLED
+11662 produce SLED
+11762 killhouse Europeans_House 3
+11762 killhouse UnitedStates_House 3
+11762 killhouse Pacific_House 3
+11762 place MTNK
+11762 produce MTNK
+11762 place YTNK
+11762 produce YTNK
+11762 place DEST
+11762 produce DEST
+11762 place SLED
+11762 produce SLED
+11862 strikeobj CARRIER 100 100 300 all
+11863 waitgone CARRIER 100 100 300 500
+11864 killhouse Europeans_House 3
+11864 killhouse UnitedStates_House 3
+11864 killhouse Pacific_House 3
+11864 place MTNK
+11864 produce MTNK
+11864 place YTNK
+11864 produce YTNK
+11864 place DEST
+11864 produce DEST
+11864 place SLED
+11864 produce SLED
+11964 killhouse Europeans_House 3
+11964 killhouse UnitedStates_House 3
+11964 killhouse Pacific_House 3
+11964 place MTNK
+11964 produce MTNK
+11964 place YTNK
+11964 produce YTNK
+11964 place DEST
+11964 produce DEST
+11964 place SLED
+11964 produce SLED
+12064 killhouse Europeans_House 3
+12064 killhouse UnitedStates_House 3
+12064 killhouse Pacific_House 3
+12064 place MTNK
+12064 produce MTNK
+12064 place YTNK
+12064 produce YTNK
+12064 place DEST
+12064 produce DEST
+12064 place SLED
+12064 produce SLED
+12164 strikeobj CARRIER 100 100 300 all
+12165 waitgone CARRIER 100 100 300 500
+12166 killhouse Europeans_House 3
+12166 killhouse UnitedStates_House 3
+12166 killhouse Pacific_House 3
+12166 place MTNK
+12166 produce MTNK
+12166 place YTNK
+12166 produce YTNK
+12166 place DEST
+12166 produce DEST
+12166 place SLED
+12166 produce SLED
+12266 killhouse Europeans_House 3
+12266 killhouse UnitedStates_House 3
+12266 killhouse Pacific_House 3
+12266 place MTNK
+12266 produce MTNK
+12266 place YTNK
+12266 produce YTNK
+12266 place DEST
+12266 produce DEST
+12266 place SLED
+12266 produce SLED
+12366 killhouse Europeans_House 3
+12366 killhouse UnitedStates_House 3
+12366 killhouse Pacific_House 3
+12366 place MTNK
+12366 produce MTNK
+12366 place YTNK
+12366 produce YTNK
+12366 place DEST
+12366 produce DEST
+12366 place SLED
+12366 produce SLED
+12466 strikeobj CARRIER 100 100 300 all
+12467 waitgone CARRIER 100 100 300 500
+12468 killhouse Europeans_House 3
+12468 killhouse UnitedStates_House 3
+12468 killhouse Pacific_House 3
+12468 place MTNK
+12468 produce MTNK
+12468 place YTNK
+12468 produce YTNK
+12468 place DEST
+12468 produce DEST
+12468 place SLED
+12468 produce SLED
+12568 killhouse Europeans_House 3
+12568 killhouse UnitedStates_House 3
+12568 killhouse Pacific_House 3
+12568 place MTNK
+12568 produce MTNK
+12568 place YTNK
+12568 produce YTNK
+12568 place DEST
+12568 produce DEST
+12568 place SLED
+12568 produce SLED
+12668 killhouse Europeans_House 3
+12668 killhouse UnitedStates_House 3
+12668 killhouse Pacific_House 3
+12668 place MTNK
+12668 produce MTNK
+12668 place YTNK
+12668 produce YTNK
+12668 place DEST
+12668 produce DEST
+12668 place SLED
+12668 produce SLED
+12768 strikeobj CARRIER 100 100 300 all
+12769 waitgone CARRIER 100 100 300 500
+12770 killhouse Europeans_House 3
+12770 killhouse UnitedStates_House 3
+12770 killhouse Pacific_House 3
+12770 place MTNK
+12770 produce MTNK
+12770 place YTNK
+12770 produce YTNK
+12770 place DEST
+12770 produce DEST
+12770 place SLED
+12770 produce SLED
+12870 killhouse Europeans_House 3
+12870 killhouse UnitedStates_House 3
+12870 killhouse Pacific_House 3
+12870 place MTNK
+12870 produce MTNK
+12870 place YTNK
+12870 produce YTNK
+12870 place DEST
+12870 produce DEST
+12870 place SLED
+12870 produce SLED
+12970 killhouse Europeans_House 3
+12970 killhouse UnitedStates_House 3
+12970 killhouse Pacific_House 3
+12970 place MTNK
+12970 produce MTNK
+12970 place YTNK
+12970 produce YTNK
+12970 place DEST
+12970 produce DEST
+12970 place SLED
+12970 produce SLED
+13070 strikeobj CARRIER 100 100 300 all
+13071 waitgone CARRIER 100 100 300 500
+13072 killhouse Europeans_House 3
+13072 killhouse UnitedStates_House 3
+13072 killhouse Pacific_House 3
+13072 place MTNK
+13072 produce MTNK
+13072 place YTNK
+13072 produce YTNK
+13072 place DEST
+13072 produce DEST
+13072 place SLED
+13072 produce SLED
+13172 killhouse Europeans_House 3
+13172 killhouse UnitedStates_House 3
+13172 killhouse Pacific_House 3
+13172 place MTNK
+13172 produce MTNK
+13172 place YTNK
+13172 produce YTNK
+13172 place DEST
+13172 produce DEST
+13172 place SLED
+13172 produce SLED
+13272 killhouse Europeans_House 3
+13272 killhouse UnitedStates_House 3
+13272 killhouse Pacific_House 3
+13272 place MTNK
+13272 produce MTNK
+13272 place YTNK
+13272 produce YTNK
+13272 place DEST
+13272 produce DEST
+13272 place SLED
+13272 produce SLED
+13372 strikeobj CARRIER 100 100 300 all
+13373 waitgone CARRIER 100 100 300 500
+13374 killhouse Europeans_House 3
+13374 killhouse UnitedStates_House 3
+13374 killhouse Pacific_House 3
+13374 place MTNK
+13374 produce MTNK
+13374 place YTNK
+13374 produce YTNK
+13374 place DEST
+13374 produce DEST
+13374 place SLED
+13374 produce SLED
+13474 killhouse Europeans_House 3
+13474 killhouse UnitedStates_House 3
+13474 killhouse Pacific_House 3
+13474 place MTNK
+13474 produce MTNK
+13474 place YTNK
+13474 produce YTNK
+13474 place DEST
+13474 produce DEST
+13474 place SLED
+13474 produce SLED
+13574 killhouse Europeans_House 3
+13574 killhouse UnitedStates_House 3
+13574 killhouse Pacific_House 3
+13574 place MTNK
+13574 produce MTNK
+13574 place YTNK
+13574 produce YTNK
+13574 place DEST
+13574 produce DEST
+13574 place SLED
+13574 produce SLED
+13674 strikeobj CARRIER 100 100 300 all
+13675 waitgone CARRIER 100 100 300 500
+13676 killhouse Europeans_House 3
+13676 killhouse UnitedStates_House 3
+13676 killhouse Pacific_House 3
+13676 place MTNK
+13676 produce MTNK
+13676 place YTNK
+13676 produce YTNK
+13676 place DEST
+13676 produce DEST
+13676 place SLED
+13676 produce SLED
+13776 killhouse Europeans_House 3
+13776 killhouse UnitedStates_House 3
+13776 killhouse Pacific_House 3
+13776 place MTNK
+13776 produce MTNK
+13776 place YTNK
+13776 produce YTNK
+13776 place DEST
+13776 produce DEST
+13776 place SLED
+13776 produce SLED
+13876 killhouse Europeans_House 3
+13876 killhouse UnitedStates_House 3
+13876 killhouse Pacific_House 3
+13876 place MTNK
+13876 produce MTNK
+13876 place YTNK
+13876 produce YTNK
+13876 place DEST
+13876 produce DEST
+13876 place SLED
+13876 produce SLED
+13976 strikeobj CARRIER 100 100 300 all
+13977 waitgone CARRIER 100 100 300 500
+13978 killhouse Europeans_House 3
+13978 killhouse UnitedStates_House 3
+13978 killhouse Pacific_House 3
+13978 place MTNK
+13978 produce MTNK
+13978 place YTNK
+13978 produce YTNK
+13978 place DEST
+13978 produce DEST
+13978 place SLED
+13978 produce SLED
+14078 killhouse Europeans_House 3
+14078 killhouse UnitedStates_House 3
+14078 killhouse Pacific_House 3
+14078 place MTNK
+14078 produce MTNK
+14078 place YTNK
+14078 produce YTNK
+14078 place DEST
+14078 produce DEST
+14078 place SLED
+14078 produce SLED
+14178 killhouse Europeans_House 3
+14178 killhouse UnitedStates_House 3
+14178 killhouse Pacific_House 3
+14178 place MTNK
+14178 produce MTNK
+14178 place YTNK
+14178 produce YTNK
+14178 place DEST
+14178 produce DEST
+14178 place SLED
+14178 produce SLED
+14278 strikeobj CARRIER 100 100 300 all
+14279 waitgone CARRIER 100 100 300 500
+14280 killhouse Europeans_House 3
+14280 killhouse UnitedStates_House 3
+14280 killhouse Pacific_House 3
+14280 place MTNK
+14280 produce MTNK
+14280 place YTNK
+14280 produce YTNK
+14280 place DEST
+14280 produce DEST
+14280 place SLED
+14280 produce SLED
+14380 killhouse Europeans_House 3
+14380 killhouse UnitedStates_House 3
+14380 killhouse Pacific_House 3
+14380 place MTNK
+14380 produce MTNK
+14380 place YTNK
+14380 produce YTNK
+14380 place DEST
+14380 produce DEST
+14380 place SLED
+14380 produce SLED
+14480 killhouse Europeans_House 3
+14480 killhouse UnitedStates_House 3
+14480 killhouse Pacific_House 3
+14480 place MTNK
+14480 produce MTNK
+14480 place YTNK
+14480 produce YTNK
+14480 place DEST
+14480 produce DEST
+14480 place SLED
+14480 produce SLED
+14580 strikeobj CARRIER 100 100 300 all
+14581 waitgone CARRIER 100 100 300 500
+14582 killhouse Europeans_House 3
+14582 killhouse UnitedStates_House 3
+14582 killhouse Pacific_House 3
+14582 place MTNK
+14582 produce MTNK
+14582 place YTNK
+14582 produce YTNK
+14582 place DEST
+14582 produce DEST
+14582 place SLED
+14582 produce SLED
+14682 killhouse Europeans_House 3
+14682 killhouse UnitedStates_House 3
+14682 killhouse Pacific_House 3
+14682 place MTNK
+14682 produce MTNK
+14682 place YTNK
+14682 produce YTNK
+14682 place DEST
+14682 produce DEST
+14682 place SLED
+14682 produce SLED
+14782 killhouse Europeans_House 3
+14782 killhouse UnitedStates_House 3
+14782 killhouse Pacific_House 3
+14782 place MTNK
+14782 produce MTNK
+14782 place YTNK
+14782 produce YTNK
+14782 place DEST
+14782 produce DEST
+14782 place SLED
+14782 produce SLED
+14882 strikeobj CARRIER 100 100 300 all
+14883 waitgone CARRIER 100 100 300 500
+14884 killhouse Europeans_House 3
+14884 killhouse UnitedStates_House 3
+14884 killhouse Pacific_House 3
+14884 place MTNK
+14884 produce MTNK
+14884 place YTNK
+14884 produce YTNK
+14884 place DEST
+14884 produce DEST
+14884 place SLED
+14884 produce SLED
+14984 killhouse Europeans_House 3
+14984 killhouse UnitedStates_House 3
+14984 killhouse Pacific_House 3
+14984 place MTNK
+14984 produce MTNK
+14984 place YTNK
+14984 produce YTNK
+14984 place DEST
+14984 produce DEST
+14984 place SLED
+14984 produce SLED
+15084 killhouse Europeans_House 3
+15084 killhouse UnitedStates_House 3
+15084 killhouse Pacific_House 3
+15084 place MTNK
+15084 produce MTNK
+15084 place YTNK
+15084 produce YTNK
+15084 place DEST
+15084 produce DEST
+15084 place SLED
+15084 produce SLED
+15184 strikeobj CARRIER 100 100 300 all
+15185 waitgone CARRIER 100 100 300 500
+15186 killhouse Europeans_House 3
+15186 killhouse UnitedStates_House 3
+15186 killhouse Pacific_House 3
+15186 place MTNK
+15186 produce MTNK
+15186 place YTNK
+15186 produce YTNK
+15186 place DEST
+15186 produce DEST
+15186 place SLED
+15186 produce SLED
+15286 killhouse Europeans_House 3
+15286 killhouse UnitedStates_House 3
+15286 killhouse Pacific_House 3
+15286 place MTNK
+15286 produce MTNK
+15286 place YTNK
+15286 produce YTNK
+15286 place DEST
+15286 produce DEST
+15286 place SLED
+15286 produce SLED
+15386 killhouse Europeans_House 3
+15386 killhouse UnitedStates_House 3
+15386 killhouse Pacific_House 3
+15386 place MTNK
+15386 produce MTNK
+15386 place YTNK
+15386 produce YTNK
+15386 place DEST
+15386 produce DEST
+15386 place SLED
+15386 produce SLED
+15486 strikeobj CARRIER 100 100 300 all
+15487 waitgone CARRIER 100 100 300 500
+15488 killhouse Europeans_House 3
+15488 killhouse UnitedStates_House 3
+15488 killhouse Pacific_House 3
+15488 place MTNK
+15488 produce MTNK
+15488 place YTNK
+15488 produce YTNK
+15488 place DEST
+15488 produce DEST
+15488 place SLED
+15488 produce SLED
+15588 killhouse Europeans_House 3
+15588 killhouse UnitedStates_House 3
+15588 killhouse Pacific_House 3
+15588 place MTNK
+15588 produce MTNK
+15588 place YTNK
+15588 produce YTNK
+15588 place DEST
+15588 produce DEST
+15588 place SLED
+15588 produce SLED
+15688 killhouse Europeans_House 3
+15688 killhouse UnitedStates_House 3
+15688 killhouse Pacific_House 3
+15688 place MTNK
+15688 produce MTNK
+15688 place YTNK
+15688 produce YTNK
+15688 place DEST
+15688 produce DEST
+15688 place SLED
+15688 produce SLED
+15788 strikeobj CARRIER 100 100 300 all
+15789 waitgone CARRIER 100 100 300 500
+15790 killhouse Europeans_House 3
+15790 killhouse UnitedStates_House 3
+15790 killhouse Pacific_House 3
+15790 place MTNK
+15790 produce MTNK
+15790 place YTNK
+15790 produce YTNK
+15790 place DEST
+15790 produce DEST
+15790 place SLED
+15790 produce SLED
+15890 killhouse Europeans_House 3
+15890 killhouse UnitedStates_House 3
+15890 killhouse Pacific_House 3
+15890 place MTNK
+15890 produce MTNK
+15890 place YTNK
+15890 produce YTNK
+15890 place DEST
+15890 produce DEST
+15890 place SLED
+15890 produce SLED
+15990 killhouse Europeans_House 3
+15990 killhouse UnitedStates_House 3
+15990 killhouse Pacific_House 3
+15990 place MTNK
+15990 produce MTNK
+15990 place YTNK
+15990 produce YTNK
+15990 place DEST
+15990 produce DEST
+15990 place SLED
+15990 produce SLED
+16090 strikeobj CARRIER 100 100 300 all
+16091 waitgone CARRIER 100 100 300 500
+16092 killhouse Europeans_House 3
+16092 killhouse UnitedStates_House 3
+16092 killhouse Pacific_House 3
+16092 place MTNK
+16092 produce MTNK
+16092 place YTNK
+16092 produce YTNK
+16092 place DEST
+16092 produce DEST
+16092 place SLED
+16092 produce SLED
+16192 killhouse Europeans_House 3
+16192 killhouse UnitedStates_House 3
+16192 killhouse Pacific_House 3
+16192 place MTNK
+16192 produce MTNK
+16192 place YTNK
+16192 produce YTNK
+16192 place DEST
+16192 produce DEST
+16192 place SLED
+16192 produce SLED
+16292 killhouse Europeans_House 3
+16292 killhouse UnitedStates_House 3
+16292 killhouse Pacific_House 3
+16292 place MTNK
+16292 produce MTNK
+16292 place YTNK
+16292 produce YTNK
+16292 place DEST
+16292 produce DEST
+16292 place SLED
+16292 produce SLED
+16392 strikeobj CARRIER 100 100 300 all
+16393 waitgone CARRIER 100 100 300 500
+16394 killhouse Europeans_House 3
+16394 killhouse UnitedStates_House 3
+16394 killhouse Pacific_House 3
+16394 place MTNK
+16394 produce MTNK
+16394 place YTNK
+16394 produce YTNK
+16394 place DEST
+16394 produce DEST
+16394 place SLED
+16394 produce SLED
+16494 killhouse Europeans_House 3
+16494 killhouse UnitedStates_House 3
+16494 killhouse Pacific_House 3
+16494 place MTNK
+16494 produce MTNK
+16494 place YTNK
+16494 produce YTNK
+16494 place DEST
+16494 produce DEST
+16494 place SLED
+16494 produce SLED
+16594 killhouse Europeans_House 3
+16594 killhouse UnitedStates_House 3
+16594 killhouse Pacific_House 3
+16594 place MTNK
+16594 produce MTNK
+16594 place YTNK
+16594 produce YTNK
+16594 place DEST
+16594 produce DEST
+16594 place SLED
+16594 produce SLED
+16694 strikeobj CARRIER 100 100 300 all
+16695 waitgone CARRIER 100 100 300 500
+16696 killhouse Europeans_House 3
+16696 killhouse UnitedStates_House 3
+16696 killhouse Pacific_House 3
+16696 place MTNK
+16696 produce MTNK
+16696 place YTNK
+16696 produce YTNK
+16696 place DEST
+16696 produce DEST
+16696 place SLED
+16696 produce SLED
+16796 killhouse Europeans_House 3
+16796 killhouse UnitedStates_House 3
+16796 killhouse Pacific_House 3
+16796 place MTNK
+16796 produce MTNK
+16796 place YTNK
+16796 produce YTNK
+16796 place DEST
+16796 produce DEST
+16796 place SLED
+16796 produce SLED
+16896 killhouse Europeans_House 3
+16896 killhouse UnitedStates_House 3
+16896 killhouse Pacific_House 3
+16896 place MTNK
+16896 produce MTNK
+16896 place YTNK
+16896 produce YTNK
+16896 place DEST
+16896 produce DEST
+16896 place SLED
+16896 produce SLED
+16996 strikeobj CARRIER 100 100 300 all
+16997 waitgone CARRIER 100 100 300 500
+16998 killhouse Europeans_House 3
+16998 killhouse UnitedStates_House 3
+16998 killhouse Pacific_House 3
+16998 place MTNK
+16998 produce MTNK
+16998 place YTNK
+16998 produce YTNK
+16998 place DEST
+16998 produce DEST
+16998 place SLED
+16998 produce SLED
+17098 killhouse Europeans_House 3
+17098 killhouse UnitedStates_House 3
+17098 killhouse Pacific_House 3
+17098 place MTNK
+17098 produce MTNK
+17098 place YTNK
+17098 produce YTNK
+17098 place DEST
+17098 produce DEST
+17098 place SLED
+17098 produce SLED
+17198 killhouse Europeans_House 3
+17198 killhouse UnitedStates_House 3
+17198 killhouse Pacific_House 3
+17198 place MTNK
+17198 produce MTNK
+17198 place YTNK
+17198 produce YTNK
+17198 place DEST
+17198 produce DEST
+17198 place SLED
+17198 produce SLED
+17298 strikeobj CARRIER 100 100 300 all
+17299 waitgone CARRIER 100 100 300 500
+17300 waittrigger 01000145 3000
+17302 killhouse Europeans_House 3
+17302 killhouse UnitedStates_House 3
+17302 killhouse Pacific_House 3
+17302 place MTNK
+17302 produce MTNK
+17302 place YTNK
+17302 produce YTNK
+17302 place DEST
+17302 produce DEST
+17302 place SLED
+17302 produce SLED
+17302 strikeobj GAWEAP 93 126 1 all
+17332 waitgone GAWEAP 93 126 1 700
+17333 killhouse Europeans_House 3
+17333 killhouse UnitedStates_House 3
+17333 killhouse Pacific_House 3
+17333 place MTNK
+17333 produce MTNK
+17333 place YTNK
+17333 produce YTNK
+17333 place DEST
+17333 produce DEST
+17333 place SLED
+17333 produce SLED
+17333 strikeobj GAWEAP 93 126 1 all
+17363 waitgone GAWEAP 93 126 1 700
+17364 killhouse Europeans_House 3
+17364 killhouse UnitedStates_House 3
+17364 killhouse Pacific_House 3
+17364 place MTNK
+17364 produce MTNK
+17364 place YTNK
+17364 produce YTNK
+17364 place DEST
+17364 produce DEST
+17364 place SLED
+17364 produce SLED
+17364 strikeobj GAREFN 85 129 1 all
+17394 waitgone GAREFN 85 129 1 700
+17395 killhouse Europeans_House 3
+17395 killhouse UnitedStates_House 3
+17395 killhouse Pacific_House 3
+17395 place MTNK
+17395 produce MTNK
+17395 place YTNK
+17395 produce YTNK
+17395 place DEST
+17395 produce DEST
+17395 place SLED
+17395 produce SLED
+17395 strikeobj GAREFN 85 129 1 all
+17425 waitgone GAREFN 85 129 1 700
+17426 killhouse Europeans_House 3
+17426 killhouse UnitedStates_House 3
+17426 killhouse Pacific_House 3
+17426 place MTNK
+17426 produce MTNK
+17426 place YTNK
+17426 produce YTNK
+17426 place DEST
+17426 produce DEST
+17426 place SLED
+17426 produce SLED
+17426 strikeobj GAPILE 85 136 1 all
+17456 waitgone GAPILE 85 136 1 700
+17457 killhouse Europeans_House 3
+17457 killhouse UnitedStates_House 3
+17457 killhouse Pacific_House 3
+17457 place MTNK
+17457 produce MTNK
+17457 place YTNK
+17457 produce YTNK
+17457 place DEST
+17457 produce DEST
+17457 place SLED
+17457 produce SLED
+17457 strikeobj GAPILE 85 136 1 all
+17487 waitgone GAPILE 85 136 1 700
+17488 killhouse Europeans_House 3
+17488 killhouse UnitedStates_House 3
+17488 killhouse Pacific_House 3
+17488 place MTNK
+17488 produce MTNK
+17488 place YTNK
+17488 produce YTNK
+17488 place DEST
+17488 produce DEST
+17488 place SLED
+17488 produce SLED
+17488 strikeobj GADEPO 74 135 1 all
+17518 waitgone GADEPO 74 135 1 700
+17519 killhouse Europeans_House 3
+17519 killhouse UnitedStates_House 3
+17519 killhouse Pacific_House 3
+17519 place MTNK
+17519 produce MTNK
+17519 place YTNK
+17519 produce YTNK
+17519 place DEST
+17519 produce DEST
+17519 place SLED
+17519 produce SLED
+17519 strikeobj GADEPO 74 135 1 all
+17549 waitgone GADEPO 74 135 1 700
+17550 killhouse Europeans_House 3
+17550 killhouse UnitedStates_House 3
+17550 killhouse Pacific_House 3
+17550 place MTNK
+17550 produce MTNK
+17550 place YTNK
+17550 produce YTNK
+17550 place DEST
+17550 produce DEST
+17550 place SLED
+17550 produce SLED
+17550 strikeobj GAYARD 86 152 1 all
+17580 waitgone GAYARD 86 152 1 700
+17581 killhouse Europeans_House 3
+17581 killhouse UnitedStates_House 3
+17581 killhouse Pacific_House 3
+17581 place MTNK
+17581 produce MTNK
+17581 place YTNK
+17581 produce YTNK
+17581 place DEST
+17581 produce DEST
+17581 place SLED
+17581 produce SLED
+17581 strikeobj GAYARD 86 152 1 all
+17611 waitgone GAYARD 86 152 1 700
+17612 killhouse Europeans_House 3
+17612 killhouse UnitedStates_House 3
+17612 killhouse Pacific_House 3
+17612 place MTNK
+17612 produce MTNK
+17612 place YTNK
+17612 produce YTNK
+17612 place DEST
+17612 produce DEST
+17612 place SLED
+17612 produce SLED
+17612 strikeobj GAAIRC 46 127 1 all
+17642 waitgone GAAIRC 46 127 1 700
+17643 killhouse Europeans_House 3
+17643 killhouse UnitedStates_House 3
+17643 killhouse Pacific_House 3
+17643 place MTNK
+17643 produce MTNK
+17643 place YTNK
+17643 produce YTNK
+17643 place DEST
+17643 produce DEST
+17643 place SLED
+17643 produce SLED
+17643 strikeobj GAAIRC 46 127 1 all
+17673 waitgone GAAIRC 46 127 1 700
+17674 killhouse Europeans_House 3
+17674 killhouse UnitedStates_House 3
+17674 killhouse Pacific_House 3
+17674 place MTNK
+17674 produce MTNK
+17674 place YTNK
+17674 produce YTNK
+17674 place DEST
+17674 produce DEST
+17674 place SLED
+17674 produce SLED
+17674 strikeobj GAPILE 38 130 1 all
+17704 waitgone GAPILE 38 130 1 700
+17705 killhouse Europeans_House 3
+17705 killhouse UnitedStates_House 3
+17705 killhouse Pacific_House 3
+17705 place MTNK
+17705 produce MTNK
+17705 place YTNK
+17705 produce YTNK
+17705 place DEST
+17705 produce DEST
+17705 place SLED
+17705 produce SLED
+17705 strikeobj GAPILE 38 130 1 all
+17735 waitgone GAPILE 38 130 1 700
+17736 killhouse Europeans_House 3
+17736 killhouse UnitedStates_House 3
+17736 killhouse Pacific_House 3
+17736 place MTNK
+17736 produce MTNK
+17736 place YTNK
+17736 produce YTNK
+17736 place DEST
+17736 produce DEST
+17736 place SLED
+17736 produce SLED
+17736 strikeobj GAYARD 39 103 1 all
+17766 waitgone GAYARD 39 103 1 700
+17767 killhouse Europeans_House 3
+17767 killhouse UnitedStates_House 3
+17767 killhouse Pacific_House 3
+17767 place MTNK
+17767 produce MTNK
+17767 place YTNK
+17767 produce YTNK
+17767 place DEST
+17767 produce DEST
+17767 place SLED
+17767 produce SLED
+17767 strikeobj GAYARD 39 103 1 all
+17797 waitgone GAYARD 39 103 1 700
+17798 killhouse Europeans_House 3
+17798 killhouse UnitedStates_House 3
+17798 killhouse Pacific_House 3
+17798 place MTNK
+17798 produce MTNK
+17798 place YTNK
+17798 produce YTNK
+17798 place DEST
+17798 produce DEST
+17798 place SLED
+17798 produce SLED
+17798 strikeobj * 100 120 300 all
+17799 waitgone * 100 120 300 400
+17800 killhouse Europeans_House 3
+17800 killhouse UnitedStates_House 3
+17800 killhouse Pacific_House 3
+17800 place MTNK
+17800 produce MTNK
+17800 place YTNK
+17800 produce YTNK
+17800 place DEST
+17800 produce DEST
+17800 place SLED
+17800 produce SLED
+17800 strikeobj * 100 120 300 all
+17801 waitgone * 100 120 300 400
+17802 killhouse Europeans_House 3
+17802 killhouse UnitedStates_House 3
+17802 killhouse Pacific_House 3
+17802 place MTNK
+17802 produce MTNK
+17802 place YTNK
+17802 produce YTNK
+17802 place DEST
+17802 produce DEST
+17802 place SLED
+17802 produce SLED
+17802 strikeobj * 100 120 300 all
+17803 waitgone * 100 120 300 400
+17804 strikeobj GACNST 100 120 300 all
+17804 strikeobj NACNST 100 120 300 all
+17804 strikeobj YACNST 100 120 300 all
+17804 strikeobj GAWEAP 100 120 300 all
+17804 strikeobj NAWEAP 100 120 300 all
+17804 strikeobj YAWEAP 100 120 300 all
+17804 strikeobj GAAIRC 100 120 300 all
+17804 strikeobj GAYARD 100 120 300 all
+17804 strikeobj NAYARD 100 120 300 all
+17804 strikeobj YAYARD 100 120 300 all
+17804 strikeobj GAPILE 100 120 300 all
+17804 strikeobj NAHAND 100 120 300 all
+17804 strikeobj YABRCK 100 120 300 all
+17804 killhouse Europeans_House 3
+17804 killhouse UnitedStates_House 3
+17804 killhouse Pacific_House 3
+17804 place MTNK
+17804 produce MTNK
+17804 place YTNK
+17804 produce YTNK
+17804 place DEST
+17804 produce DEST
+17804 place SLED
+17804 produce SLED
+18004 killhouse Europeans_House 3
+18004 killhouse UnitedStates_House 3
+18004 killhouse Pacific_House 3
+18004 place MTNK
+18004 produce MTNK
+18004 place YTNK
+18004 produce YTNK
+18004 place DEST
+18004 produce DEST
+18004 place SLED
+18004 produce SLED
+18204 killhouse Europeans_House 3
+18204 killhouse UnitedStates_House 3
+18204 killhouse Pacific_House 3
+18204 place MTNK
+18204 produce MTNK
+18204 place YTNK
+18204 produce YTNK
+18204 place DEST
+18204 produce DEST
+18204 place SLED
+18204 produce SLED
+18404 killhouse Europeans_House 3
+18404 killhouse UnitedStates_House 3
+18404 killhouse Pacific_House 3
+18404 place MTNK
+18404 produce MTNK
+18404 place YTNK
+18404 produce YTNK
+18404 place DEST
+18404 produce DEST
+18404 place SLED
+18404 produce SLED
+18404 strikeobj * 100 120 300 all
+18405 waitgone * 100 120 300 400
+18406 killhouse Europeans_House 3
+18406 killhouse UnitedStates_House 3
+18406 killhouse Pacific_House 3
+18406 place MTNK
+18406 produce MTNK
+18406 place YTNK
+18406 produce YTNK
+18406 place DEST
+18406 produce DEST
+18406 place SLED
+18406 produce SLED
+18406 strikeobj * 100 120 300 all
+18407 waitgone * 100 120 300 400
+18408 killhouse Europeans_House 3
+18408 killhouse UnitedStates_House 3
+18408 killhouse Pacific_House 3
+18408 place MTNK
+18408 produce MTNK
+18408 place YTNK
+18408 produce YTNK
+18408 place DEST
+18408 produce DEST
+18408 place SLED
+18408 produce SLED
+18408 strikeobj * 100 120 300 all
+18409 waitgone * 100 120 300 400
+18410 killhouse Europeans_House 3
+18410 killhouse UnitedStates_House 3
+18410 killhouse Pacific_House 3
+18410 place MTNK
+18410 produce MTNK
+18410 place YTNK
+18410 produce YTNK
+18410 place DEST
+18410 produce DEST
+18410 place SLED
+18410 produce SLED
+18410 strikeobj * 100 120 300 all
+18411 waitgone * 100 120 300 400
+18412 strikeobj GACNST 100 120 300 all
+18412 strikeobj NACNST 100 120 300 all
+18412 strikeobj YACNST 100 120 300 all
+18412 strikeobj GAWEAP 100 120 300 all
+18412 strikeobj NAWEAP 100 120 300 all
+18412 strikeobj YAWEAP 100 120 300 all
+18412 strikeobj GAAIRC 100 120 300 all
+18412 strikeobj GAYARD 100 120 300 all
+18412 strikeobj NAYARD 100 120 300 all
+18412 strikeobj YAYARD 100 120 300 all
+18412 strikeobj GAPILE 100 120 300 all
+18412 strikeobj NAHAND 100 120 300 all
+18412 strikeobj YABRCK 100 120 300 all
+18412 killhouse Europeans_House 3
+18412 killhouse UnitedStates_House 3
+18412 killhouse Pacific_House 3
+18412 place MTNK
+18412 produce MTNK
+18412 place YTNK
+18412 produce YTNK
+18412 place DEST
+18412 produce DEST
+18412 place SLED
+18412 produce SLED
+18612 killhouse Europeans_House 3
+18612 killhouse UnitedStates_House 3
+18612 killhouse Pacific_House 3
+18612 place MTNK
+18612 produce MTNK
+18612 place YTNK
+18612 produce YTNK
+18612 place DEST
+18612 produce DEST
+18612 place SLED
+18612 produce SLED
+18812 killhouse Europeans_House 3
+18812 killhouse UnitedStates_House 3
+18812 killhouse Pacific_House 3
+18812 place MTNK
+18812 produce MTNK
+18812 place YTNK
+18812 produce YTNK
+18812 place DEST
+18812 produce DEST
+18812 place SLED
+18812 produce SLED
+19012 killhouse Europeans_House 3
+19012 killhouse UnitedStates_House 3
+19012 killhouse Pacific_House 3
+19012 place MTNK
+19012 produce MTNK
+19012 place YTNK
+19012 produce YTNK
+19012 place DEST
+19012 produce DEST
+19012 place SLED
+19012 produce SLED
+19012 strikeobj * 100 120 300 all
+19013 waitgone * 100 120 300 400
+19014 killhouse Europeans_House 3
+19014 killhouse UnitedStates_House 3
+19014 killhouse Pacific_House 3
+19014 place MTNK
+19014 produce MTNK
+19014 place YTNK
+19014 produce YTNK
+19014 place DEST
+19014 produce DEST
+19014 place SLED
+19014 produce SLED
+19014 strikeobj * 100 120 300 all
+19015 waitgone * 100 120 300 400
+19016 killhouse Europeans_House 3
+19016 killhouse UnitedStates_House 3
+19016 killhouse Pacific_House 3
+19016 place MTNK
+19016 produce MTNK
+19016 place YTNK
+19016 produce YTNK
+19016 place DEST
+19016 produce DEST
+19016 place SLED
+19016 produce SLED
+19016 strikeobj * 100 120 300 all
+19017 waitgone * 100 120 300 400
+19018 killhouse Europeans_House 3
+19018 killhouse UnitedStates_House 3
+19018 killhouse Pacific_House 3
+19018 place MTNK
+19018 produce MTNK
+19018 place YTNK
+19018 produce YTNK
+19018 place DEST
+19018 produce DEST
+19018 place SLED
+19018 produce SLED
+19018 strikeobj * 100 120 300 all
+19019 waitgone * 100 120 300 400
+19020 strikeobj GACNST 100 120 300 all
+19020 strikeobj NACNST 100 120 300 all
+19020 strikeobj YACNST 100 120 300 all
+19020 strikeobj GAWEAP 100 120 300 all
+19020 strikeobj NAWEAP 100 120 300 all
+19020 strikeobj YAWEAP 100 120 300 all
+19020 strikeobj GAAIRC 100 120 300 all
+19020 strikeobj GAYARD 100 120 300 all
+19020 strikeobj NAYARD 100 120 300 all
+19020 strikeobj YAYARD 100 120 300 all
+19020 strikeobj GAPILE 100 120 300 all
+19020 strikeobj NAHAND 100 120 300 all
+19020 strikeobj YABRCK 100 120 300 all
+19020 killhouse Europeans_House 3
+19020 killhouse UnitedStates_House 3
+19020 killhouse Pacific_House 3
+19020 place MTNK
+19020 produce MTNK
+19020 place YTNK
+19020 produce YTNK
+19020 place DEST
+19020 produce DEST
+19020 place SLED
+19020 produce SLED
+19220 killhouse Europeans_House 3
+19220 killhouse UnitedStates_House 3
+19220 killhouse Pacific_House 3
+19220 place MTNK
+19220 produce MTNK
+19220 place YTNK
+19220 produce YTNK
+19220 place DEST
+19220 produce DEST
+19220 place SLED
+19220 produce SLED
+19420 killhouse Europeans_House 3
+19420 killhouse UnitedStates_House 3
+19420 killhouse Pacific_House 3
+19420 place MTNK
+19420 produce MTNK
+19420 place YTNK
+19420 produce YTNK
+19420 place DEST
+19420 produce DEST
+19420 place SLED
+19420 produce SLED
+19620 killhouse Europeans_House 3
+19620 killhouse UnitedStates_House 3
+19620 killhouse Pacific_House 3
+19620 place MTNK
+19620 produce MTNK
+19620 place YTNK
+19620 produce YTNK
+19620 place DEST
+19620 produce DEST
+19620 place SLED
+19620 produce SLED
+19620 strikeobj * 100 120 300 all
+19621 waitgone * 100 120 300 400
+19622 killhouse Europeans_House 3
+19622 killhouse UnitedStates_House 3
+19622 killhouse Pacific_House 3
+19622 place MTNK
+19622 produce MTNK
+19622 place YTNK
+19622 produce YTNK
+19622 place DEST
+19622 produce DEST
+19622 place SLED
+19622 produce SLED
+19622 strikeobj * 100 120 300 all
+19623 waitgone * 100 120 300 400
+19624 killhouse Europeans_House 3
+19624 killhouse UnitedStates_House 3
+19624 killhouse Pacific_House 3
+19624 place MTNK
+19624 produce MTNK
+19624 place YTNK
+19624 produce YTNK
+19624 place DEST
+19624 produce DEST
+19624 place SLED
+19624 produce SLED
+19624 strikeobj * 100 120 300 all
+19625 waitgone * 100 120 300 400
+19626 killhouse Europeans_House 3
+19626 killhouse UnitedStates_House 3
+19626 killhouse Pacific_House 3
+19626 place MTNK
+19626 produce MTNK
+19626 place YTNK
+19626 produce YTNK
+19626 place DEST
+19626 produce DEST
+19626 place SLED
+19626 produce SLED
+19626 strikeobj * 100 120 300 all
+19627 waitgone * 100 120 300 400
+19628 strikeobj GACNST 100 120 300 all
+19628 strikeobj NACNST 100 120 300 all
+19628 strikeobj YACNST 100 120 300 all
+19628 strikeobj GAWEAP 100 120 300 all
+19628 strikeobj NAWEAP 100 120 300 all
+19628 strikeobj YAWEAP 100 120 300 all
+19628 strikeobj GAAIRC 100 120 300 all
+19628 strikeobj GAYARD 100 120 300 all
+19628 strikeobj NAYARD 100 120 300 all
+19628 strikeobj YAYARD 100 120 300 all
+19628 strikeobj GAPILE 100 120 300 all
+19628 strikeobj NAHAND 100 120 300 all
+19628 strikeobj YABRCK 100 120 300 all
+19628 killhouse Europeans_House 3
+19628 killhouse UnitedStates_House 3
+19628 killhouse Pacific_House 3
+19628 place MTNK
+19628 produce MTNK
+19628 place YTNK
+19628 produce YTNK
+19628 place DEST
+19628 produce DEST
+19628 place SLED
+19628 produce SLED
+19828 killhouse Europeans_House 3
+19828 killhouse UnitedStates_House 3
+19828 killhouse Pacific_House 3
+19828 place MTNK
+19828 produce MTNK
+19828 place YTNK
+19828 produce YTNK
+19828 place DEST
+19828 produce DEST
+19828 place SLED
+19828 produce SLED
+20028 killhouse Europeans_House 3
+20028 killhouse UnitedStates_House 3
+20028 killhouse Pacific_House 3
+20028 place MTNK
+20028 produce MTNK
+20028 place YTNK
+20028 produce YTNK
+20028 place DEST
+20028 produce DEST
+20028 place SLED
+20028 produce SLED
+20228 killhouse Europeans_House 3
+20228 killhouse UnitedStates_House 3
+20228 killhouse Pacific_House 3
+20228 place MTNK
+20228 produce MTNK
+20228 place YTNK
+20228 produce YTNK
+20228 place DEST
+20228 produce DEST
+20228 place SLED
+20228 produce SLED
+20228 strikeobj * 100 120 300 all
+20229 waitgone * 100 120 300 400
+20230 killhouse Europeans_House 3
+20230 killhouse UnitedStates_House 3
+20230 killhouse Pacific_House 3
+20230 place MTNK
+20230 produce MTNK
+20230 place YTNK
+20230 produce YTNK
+20230 place DEST
+20230 produce DEST
+20230 place SLED
+20230 produce SLED
+20230 strikeobj * 100 120 300 all
+20231 waitgone * 100 120 300 400
+20232 killhouse Europeans_House 3
+20232 killhouse UnitedStates_House 3
+20232 killhouse Pacific_House 3
+20232 place MTNK
+20232 produce MTNK
+20232 place YTNK
+20232 produce YTNK
+20232 place DEST
+20232 produce DEST
+20232 place SLED
+20232 produce SLED
+20232 strikeobj * 100 120 300 all
+20233 waitgone * 100 120 300 400
+20234 killhouse Europeans_House 3
+20234 killhouse UnitedStates_House 3
+20234 killhouse Pacific_House 3
+20234 place MTNK
+20234 produce MTNK
+20234 place YTNK
+20234 produce YTNK
+20234 place DEST
+20234 produce DEST
+20234 place SLED
+20234 produce SLED
+20234 strikeobj * 100 120 300 all
+20235 waitgone * 100 120 300 400
+20236 strikeobj GACNST 100 120 300 all
+20236 strikeobj NACNST 100 120 300 all
+20236 strikeobj YACNST 100 120 300 all
+20236 strikeobj GAWEAP 100 120 300 all
+20236 strikeobj NAWEAP 100 120 300 all
+20236 strikeobj YAWEAP 100 120 300 all
+20236 strikeobj GAAIRC 100 120 300 all
+20236 strikeobj GAYARD 100 120 300 all
+20236 strikeobj NAYARD 100 120 300 all
+20236 strikeobj YAYARD 100 120 300 all
+20236 strikeobj GAPILE 100 120 300 all
+20236 strikeobj NAHAND 100 120 300 all
+20236 strikeobj YABRCK 100 120 300 all
+20236 killhouse Europeans_House 3
+20236 killhouse UnitedStates_House 3
+20236 killhouse Pacific_House 3
+20236 place MTNK
+20236 produce MTNK
+20236 place YTNK
+20236 produce YTNK
+20236 place DEST
+20236 produce DEST
+20236 place SLED
+20236 produce SLED
+20436 killhouse Europeans_House 3
+20436 killhouse UnitedStates_House 3
+20436 killhouse Pacific_House 3
+20436 place MTNK
+20436 produce MTNK
+20436 place YTNK
+20436 produce YTNK
+20436 place DEST
+20436 produce DEST
+20436 place SLED
+20436 produce SLED
+20636 killhouse Europeans_House 3
+20636 killhouse UnitedStates_House 3
+20636 killhouse Pacific_House 3
+20636 place MTNK
+20636 produce MTNK
+20636 place YTNK
+20636 produce YTNK
+20636 place DEST
+20636 produce DEST
+20636 place SLED
+20636 produce SLED
+20836 killhouse Europeans_House 3
+20836 killhouse UnitedStates_House 3
+20836 killhouse Pacific_House 3
+20836 place MTNK
+20836 produce MTNK
+20836 place YTNK
+20836 produce YTNK
+20836 place DEST
+20836 produce DEST
+20836 place SLED
+20836 produce SLED
+20836 strikeobj * 100 120 300 all
+20837 waitgone * 100 120 300 400
+20838 killhouse Europeans_House 3
+20838 killhouse UnitedStates_House 3
+20838 killhouse Pacific_House 3
+20838 place MTNK
+20838 produce MTNK
+20838 place YTNK
+20838 produce YTNK
+20838 place DEST
+20838 produce DEST
+20838 place SLED
+20838 produce SLED
+20838 strikeobj * 100 120 300 all
+20839 waitgone * 100 120 300 400
+20840 killhouse Europeans_House 3
+20840 killhouse UnitedStates_House 3
+20840 killhouse Pacific_House 3
+20840 place MTNK
+20840 produce MTNK
+20840 place YTNK
+20840 produce YTNK
+20840 place DEST
+20840 produce DEST
+20840 place SLED
+20840 produce SLED
+20840 strikeobj * 100 120 300 all
+20841 waitgone * 100 120 300 400
+20842 killhouse Europeans_House 3
+20842 killhouse UnitedStates_House 3
+20842 killhouse Pacific_House 3
+20842 place MTNK
+20842 produce MTNK
+20842 place YTNK
+20842 produce YTNK
+20842 place DEST
+20842 produce DEST
+20842 place SLED
+20842 produce SLED
+20842 strikeobj * 100 120 300 all
+20843 waitgone * 100 120 300 400
+20844 strikeobj GACNST 100 120 300 all
+20844 strikeobj NACNST 100 120 300 all
+20844 strikeobj YACNST 100 120 300 all
+20844 strikeobj GAWEAP 100 120 300 all
+20844 strikeobj NAWEAP 100 120 300 all
+20844 strikeobj YAWEAP 100 120 300 all
+20844 strikeobj GAAIRC 100 120 300 all
+20844 strikeobj GAYARD 100 120 300 all
+20844 strikeobj NAYARD 100 120 300 all
+20844 strikeobj YAYARD 100 120 300 all
+20844 strikeobj GAPILE 100 120 300 all
+20844 strikeobj NAHAND 100 120 300 all
+20844 strikeobj YABRCK 100 120 300 all
+20844 killhouse Europeans_House 3
+20844 killhouse UnitedStates_House 3
+20844 killhouse Pacific_House 3
+20844 place MTNK
+20844 produce MTNK
+20844 place YTNK
+20844 produce YTNK
+20844 place DEST
+20844 produce DEST
+20844 place SLED
+20844 produce SLED
+21044 killhouse Europeans_House 3
+21044 killhouse UnitedStates_House 3
+21044 killhouse Pacific_House 3
+21044 place MTNK
+21044 produce MTNK
+21044 place YTNK
+21044 produce YTNK
+21044 place DEST
+21044 produce DEST
+21044 place SLED
+21044 produce SLED
+21244 killhouse Europeans_House 3
+21244 killhouse UnitedStates_House 3
+21244 killhouse Pacific_House 3
+21244 place MTNK
+21244 produce MTNK
+21244 place YTNK
+21244 produce YTNK
+21244 place DEST
+21244 produce DEST
+21244 place SLED
+21244 produce SLED
+21444 killhouse Europeans_House 3
+21444 killhouse UnitedStates_House 3
+21444 killhouse Pacific_House 3
+21444 place MTNK
+21444 produce MTNK
+21444 place YTNK
+21444 produce YTNK
+21444 place DEST
+21444 produce DEST
+21444 place SLED
+21444 produce SLED
+21444 strikeobj * 100 120 300 all
+21445 waitgone * 100 120 300 400
+21446 killhouse Europeans_House 3
+21446 killhouse UnitedStates_House 3
+21446 killhouse Pacific_House 3
+21446 place MTNK
+21446 produce MTNK
+21446 place YTNK
+21446 produce YTNK
+21446 place DEST
+21446 produce DEST
+21446 place SLED
+21446 produce SLED
+21446 strikeobj * 100 120 300 all
+21447 waitgone * 100 120 300 400
+21448 killhouse Europeans_House 3
+21448 killhouse UnitedStates_House 3
+21448 killhouse Pacific_House 3
+21448 place MTNK
+21448 produce MTNK
+21448 place YTNK
+21448 produce YTNK
+21448 place DEST
+21448 produce DEST
+21448 place SLED
+21448 produce SLED
+21448 strikeobj * 100 120 300 all
+21449 waitgone * 100 120 300 400
+21450 killhouse Europeans_House 3
+21450 killhouse UnitedStates_House 3
+21450 killhouse Pacific_House 3
+21450 place MTNK
+21450 produce MTNK
+21450 place YTNK
+21450 produce YTNK
+21450 place DEST
+21450 produce DEST
+21450 place SLED
+21450 produce SLED
+21450 strikeobj * 100 120 300 all
+21451 waitgone * 100 120 300 400
+21452 strikeobj GACNST 100 120 300 all
+21452 strikeobj NACNST 100 120 300 all
+21452 strikeobj YACNST 100 120 300 all
+21452 strikeobj GAWEAP 100 120 300 all
+21452 strikeobj NAWEAP 100 120 300 all
+21452 strikeobj YAWEAP 100 120 300 all
+21452 strikeobj GAAIRC 100 120 300 all
+21452 strikeobj GAYARD 100 120 300 all
+21452 strikeobj NAYARD 100 120 300 all
+21452 strikeobj YAYARD 100 120 300 all
+21452 strikeobj GAPILE 100 120 300 all
+21452 strikeobj NAHAND 100 120 300 all
+21452 strikeobj YABRCK 100 120 300 all
+21452 killhouse Europeans_House 3
+21452 killhouse UnitedStates_House 3
+21452 killhouse Pacific_House 3
+21452 place MTNK
+21452 produce MTNK
+21452 place YTNK
+21452 produce YTNK
+21452 place DEST
+21452 produce DEST
+21452 place SLED
+21452 produce SLED
+21652 killhouse Europeans_House 3
+21652 killhouse UnitedStates_House 3
+21652 killhouse Pacific_House 3
+21652 place MTNK
+21652 produce MTNK
+21652 place YTNK
+21652 produce YTNK
+21652 place DEST
+21652 produce DEST
+21652 place SLED
+21652 produce SLED
+21852 killhouse Europeans_House 3
+21852 killhouse UnitedStates_House 3
+21852 killhouse Pacific_House 3
+21852 place MTNK
+21852 produce MTNK
+21852 place YTNK
+21852 produce YTNK
+21852 place DEST
+21852 produce DEST
+21852 place SLED
+21852 produce SLED
+22052 killhouse Europeans_House 3
+22052 killhouse UnitedStates_House 3
+22052 killhouse Pacific_House 3
+22052 place MTNK
+22052 produce MTNK
+22052 place YTNK
+22052 produce YTNK
+22052 place DEST
+22052 produce DEST
+22052 place SLED
+22052 produce SLED
+22052 strikeobj * 100 120 300 all
+22053 waitgone * 100 120 300 400
+22054 killhouse Europeans_House 3
+22054 killhouse UnitedStates_House 3
+22054 killhouse Pacific_House 3
+22054 place MTNK
+22054 produce MTNK
+22054 place YTNK
+22054 produce YTNK
+22054 place DEST
+22054 produce DEST
+22054 place SLED
+22054 produce SLED
+22054 strikeobj * 100 120 300 all
+22055 waitgone * 100 120 300 400
+22056 killhouse Europeans_House 3
+22056 killhouse UnitedStates_House 3
+22056 killhouse Pacific_House 3
+22056 place MTNK
+22056 produce MTNK
+22056 place YTNK
+22056 produce YTNK
+22056 place DEST
+22056 produce DEST
+22056 place SLED
+22056 produce SLED
+22056 strikeobj * 100 120 300 all
+22057 waitgone * 100 120 300 400
+22058 killhouse Europeans_House 3
+22058 killhouse UnitedStates_House 3
+22058 killhouse Pacific_House 3
+22058 place MTNK
+22058 produce MTNK
+22058 place YTNK
+22058 produce YTNK
+22058 place DEST
+22058 produce DEST
+22058 place SLED
+22058 produce SLED
+22058 strikeobj * 100 120 300 all
+22059 waitgone * 100 120 300 400
+22060 strikeobj GACNST 100 120 300 all
+22060 strikeobj NACNST 100 120 300 all
+22060 strikeobj YACNST 100 120 300 all
+22060 strikeobj GAWEAP 100 120 300 all
+22060 strikeobj NAWEAP 100 120 300 all
+22060 strikeobj YAWEAP 100 120 300 all
+22060 strikeobj GAAIRC 100 120 300 all
+22060 strikeobj GAYARD 100 120 300 all
+22060 strikeobj NAYARD 100 120 300 all
+22060 strikeobj YAYARD 100 120 300 all
+22060 strikeobj GAPILE 100 120 300 all
+22060 strikeobj NAHAND 100 120 300 all
+22060 strikeobj YABRCK 100 120 300 all
+22060 killhouse Europeans_House 3
+22060 killhouse UnitedStates_House 3
+22060 killhouse Pacific_House 3
+22060 place MTNK
+22060 produce MTNK
+22060 place YTNK
+22060 produce YTNK
+22060 place DEST
+22060 produce DEST
+22060 place SLED
+22060 produce SLED
+22260 killhouse Europeans_House 3
+22260 killhouse UnitedStates_House 3
+22260 killhouse Pacific_House 3
+22260 place MTNK
+22260 produce MTNK
+22260 place YTNK
+22260 produce YTNK
+22260 place DEST
+22260 produce DEST
+22260 place SLED
+22260 produce SLED
+22460 killhouse Europeans_House 3
+22460 killhouse UnitedStates_House 3
+22460 killhouse Pacific_House 3
+22460 place MTNK
+22460 produce MTNK
+22460 place YTNK
+22460 produce YTNK
+22460 place DEST
+22460 produce DEST
+22460 place SLED
+22460 produce SLED
+22660 killhouse Europeans_House 3
+22660 killhouse UnitedStates_House 3
+22660 killhouse Pacific_House 3
+22660 place MTNK
+22660 produce MTNK
+22660 place YTNK
+22660 produce YTNK
+22660 place DEST
+22660 produce DEST
+22660 place SLED
+22660 produce SLED
+22660 strikeobj * 100 120 300 all
+22661 waitgone * 100 120 300 400
+22662 killhouse Europeans_House 3
+22662 killhouse UnitedStates_House 3
+22662 killhouse Pacific_House 3
+22662 place MTNK
+22662 produce MTNK
+22662 place YTNK
+22662 produce YTNK
+22662 place DEST
+22662 produce DEST
+22662 place SLED
+22662 produce SLED
+22662 strikeobj * 100 120 300 all
+22663 waitgone * 100 120 300 400
+22664 killhouse Europeans_House 3
+22664 killhouse UnitedStates_House 3
+22664 killhouse Pacific_House 3
+22664 place MTNK
+22664 produce MTNK
+22664 place YTNK
+22664 produce YTNK
+22664 place DEST
+22664 produce DEST
+22664 place SLED
+22664 produce SLED
+22664 strikeobj * 100 120 300 all
+22665 waitgone * 100 120 300 400
+22666 killhouse Europeans_House 3
+22666 killhouse UnitedStates_House 3
+22666 killhouse Pacific_House 3
+22666 place MTNK
+22666 produce MTNK
+22666 place YTNK
+22666 produce YTNK
+22666 place DEST
+22666 produce DEST
+22666 place SLED
+22666 produce SLED
+22666 strikeobj * 100 120 300 all
+22667 waitgone * 100 120 300 400
+22668 strikeobj GACNST 100 120 300 all
+22668 strikeobj NACNST 100 120 300 all
+22668 strikeobj YACNST 100 120 300 all
+22668 strikeobj GAWEAP 100 120 300 all
+22668 strikeobj NAWEAP 100 120 300 all
+22668 strikeobj YAWEAP 100 120 300 all
+22668 strikeobj GAAIRC 100 120 300 all
+22668 strikeobj GAYARD 100 120 300 all
+22668 strikeobj NAYARD 100 120 300 all
+22668 strikeobj YAYARD 100 120 300 all
+22668 strikeobj GAPILE 100 120 300 all
+22668 strikeobj NAHAND 100 120 300 all
+22668 strikeobj YABRCK 100 120 300 all
+22668 killhouse Europeans_House 3
+22668 killhouse UnitedStates_House 3
+22668 killhouse Pacific_House 3
+22668 place MTNK
+22668 produce MTNK
+22668 place YTNK
+22668 produce YTNK
+22668 place DEST
+22668 produce DEST
+22668 place SLED
+22668 produce SLED
+22868 killhouse Europeans_House 3
+22868 killhouse UnitedStates_House 3
+22868 killhouse Pacific_House 3
+22868 place MTNK
+22868 produce MTNK
+22868 place YTNK
+22868 produce YTNK
+22868 place DEST
+22868 produce DEST
+22868 place SLED
+22868 produce SLED
+23068 killhouse Europeans_House 3
+23068 killhouse UnitedStates_House 3
+23068 killhouse Pacific_House 3
+23068 place MTNK
+23068 produce MTNK
+23068 place YTNK
+23068 produce YTNK
+23068 place DEST
+23068 produce DEST
+23068 place SLED
+23068 produce SLED
+23268 killhouse Europeans_House 3
+23268 killhouse UnitedStates_House 3
+23268 killhouse Pacific_House 3
+23268 place MTNK
+23268 produce MTNK
+23268 place YTNK
+23268 produce YTNK
+23268 place DEST
+23268 produce DEST
+23268 place SLED
+23268 produce SLED
+23268 strikeobj * 100 120 300 all
+23269 waitgone * 100 120 300 400
+23270 killhouse Europeans_House 3
+23270 killhouse UnitedStates_House 3
+23270 killhouse Pacific_House 3
+23270 place MTNK
+23270 produce MTNK
+23270 place YTNK
+23270 produce YTNK
+23270 place DEST
+23270 produce DEST
+23270 place SLED
+23270 produce SLED
+23270 strikeobj * 100 120 300 all
+23271 waitgone * 100 120 300 400
+23272 killhouse Europeans_House 3
+23272 killhouse UnitedStates_House 3
+23272 killhouse Pacific_House 3
+23272 place MTNK
+23272 produce MTNK
+23272 place YTNK
+23272 produce YTNK
+23272 place DEST
+23272 produce DEST
+23272 place SLED
+23272 produce SLED
+23272 strikeobj * 100 120 300 all
+23273 waitgone * 100 120 300 400
+23274 killhouse Europeans_House 3
+23274 killhouse UnitedStates_House 3
+23274 killhouse Pacific_House 3
+23274 place MTNK
+23274 produce MTNK
+23274 place YTNK
+23274 produce YTNK
+23274 place DEST
+23274 produce DEST
+23274 place SLED
+23274 produce SLED
+23274 strikeobj * 100 120 300 all
+23275 waitgone * 100 120 300 400
+23276 strikeobj GACNST 100 120 300 all
+23276 strikeobj NACNST 100 120 300 all
+23276 strikeobj YACNST 100 120 300 all
+23276 strikeobj GAWEAP 100 120 300 all
+23276 strikeobj NAWEAP 100 120 300 all
+23276 strikeobj YAWEAP 100 120 300 all
+23276 strikeobj GAAIRC 100 120 300 all
+23276 strikeobj GAYARD 100 120 300 all
+23276 strikeobj NAYARD 100 120 300 all
+23276 strikeobj YAYARD 100 120 300 all
+23276 strikeobj GAPILE 100 120 300 all
+23276 strikeobj NAHAND 100 120 300 all
+23276 strikeobj YABRCK 100 120 300 all
+23276 killhouse Europeans_House 3
+23276 killhouse UnitedStates_House 3
+23276 killhouse Pacific_House 3
+23276 place MTNK
+23276 produce MTNK
+23276 place YTNK
+23276 produce YTNK
+23276 place DEST
+23276 produce DEST
+23276 place SLED
+23276 produce SLED
+23476 killhouse Europeans_House 3
+23476 killhouse UnitedStates_House 3
+23476 killhouse Pacific_House 3
+23476 place MTNK
+23476 produce MTNK
+23476 place YTNK
+23476 produce YTNK
+23476 place DEST
+23476 produce DEST
+23476 place SLED
+23476 produce SLED
+23676 killhouse Europeans_House 3
+23676 killhouse UnitedStates_House 3
+23676 killhouse Pacific_House 3
+23676 place MTNK
+23676 produce MTNK
+23676 place YTNK
+23676 produce YTNK
+23676 place DEST
+23676 produce DEST
+23676 place SLED
+23676 produce SLED
+23876 killhouse Europeans_House 3
+23876 killhouse UnitedStates_House 3
+23876 killhouse Pacific_House 3
+23876 place MTNK
+23876 produce MTNK
+23876 place YTNK
+23876 produce YTNK
+23876 place DEST
+23876 produce DEST
+23876 place SLED
+23876 produce SLED
+23876 strikeobj * 100 120 300 all
+23877 waitgone * 100 120 300 400
+23879 waittrigger 01000158 3000
+24180 quit

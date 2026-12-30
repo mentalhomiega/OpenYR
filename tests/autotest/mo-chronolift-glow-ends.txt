@@ -1,0 +1,17 @@
+; Mental Omega's Chronolift moves a structure. Its second click names an endless portal animation, which a chronoshift does not play.
+; Expected: the GAPILE from 60,39 stands at 63,42 at frame 400, and "liveanims CHRONOLF" then lists 0 animations.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-chronolift-glow-ends.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Filter "SUPER|AUTOTEST  .*(GAPILE|liveanim)|Exception"
+40 own GACNST 30 53
+41 own NANRCT 35 54
+43 own GACLAB 46 55
+44 own GACSPH 40 60
+45 own GAPILE 60 39
+60 reveal
+100 grant ChronoliftSpecial
+100 grant PostliftSpecial
+101 fire ChronoliftSpecial 60 39
+110 fire PostliftSpecial 63 42
+400 where GAPILE
+400 liveanims CHRONOLF
+410 quit

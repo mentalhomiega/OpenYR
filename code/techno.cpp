@@ -10442,7 +10442,7 @@ SurfaceRegion TechnoClass::Techno_Render_Voxel_Object(VoxelDataStruct const & vo
 		if (SinkingYOffset > 0) {
 			cliprect = Intersect(cliprect, Rect(0, 0, TacticalRect.Width, SinkingYOffset - TacticalMap->TacPixelY));
 		} else if (IsSinking) {
-			Calculate_Sinking_Offset(region.Bounds.Height, point.Y);
+			Set_Sinking_Waterline(point.Y + region.Point.Y + region.Bounds.Height);
 		}
 	}
 
@@ -10566,22 +10566,13 @@ void TechnoClass::Techno_Blit_Voxel(StaticBufferClass::Entry const & entry, Poin
 
 
 /// <summary>
-/// Determines where a sinking object should be clipped off.
-/// This routine works out the screen row below which the object is no longer to be drawn,
-/// so that it appears to slide beneath the surface rather than simply vanish. A few facings
-/// need the waterline nudged up before they look right.
+/// Notes the map row below which a sinking object is no longer drawn, so that it slides beneath the surface.
+/// gamemd takes the bottom of the first picture drawn after the object starts to sink (0x70714A, 0x73BF4F).
 /// </summary>
-/// <param name="height">Pixel height of the object's drawn image.</param>
-/// <param name="y">The screen row the object is being drawn at.</param>
-void TechnoClass::Calculate_Sinking_Offset(short height, int y) const
+/// <param name="bottom">The view row under the lowest row of the object's picture.</param>
+void TechnoClass::Set_Sinking_Waterline(int bottom) const
 {
-	SinkingYOffset = TacticalMap->TacPixelY + height + y - 10;
-	FacingType dir = PrimaryFacing.Current().As_Dir8();
-	if (dir == FACING_N || dir == FACING_W) {
-		SinkingYOffset -= 8;
-	} else if (dir == FACING_NW) {
-		SinkingYOffset -= 12;
-	}
+	SinkingYOffset = TacticalMap->TacPixelY + bottom;
 }
 
 

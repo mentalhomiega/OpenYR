@@ -1,0 +1,22 @@
+; Under Ares rules a Chrono Legionnaire (CLEG) earns the value of what it erases once, and nothing for a friendly target. Without
+; Ares it earns the value twice (temporal-experience.txt).
+; Expected: at frame 900, the "veterancy CLEG" line has experience equal to the cost of the Lasher (LTNK) divided by the cost of the
+; Legionnaire times VeteranRatio. At frame 1800, after it has erased the player's own Rhino (HTNK), the experience is the same.
+; Before the fix it was twice that at frame 900 and grew again for the player's own Rhino.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-temporal-experience-once.txt -Mods MentalOmega -Map XMP29U2.MAP -Uncapped -Seconds 120 -Filter "AUTOTEST   veterancy|AUTOTEST   where|Exception"
+20 view 71 72
+30 reveal
+36 enemy NACNST 110 120
+40 own CLEG 70 72
+41 enemy LTNK 74 72
+50 veterancy LTNK
+52 veterancy CLEG
+60 strike CLEG 74 72
+900 where LTNK
+901 veterancy CLEG
+910 own HTNK 74 74
+911 veterancy HTNK
+920 forceattack CLEG 74 74
+1800 where HTNK
+1801 veterancy CLEG
+1810 quit

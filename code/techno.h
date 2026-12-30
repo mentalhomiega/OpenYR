@@ -1178,7 +1178,7 @@ class TechnoClass :	public RadioClass,
 		virtual void Do_Cloak(bool silent=false);
 		virtual void Do_Shimmer(void) override;
 		int Get_Predator_Offset(void) const;
-		void Calculate_Sinking_Offset(short height, int y) const;
+		void Set_Sinking_Waterline(int bottom) const;
 		void Draw_Target_Laser(void) const;
 		static void Draw_Double_Selection_Bracket(Coord const & coord1, Coord const & coord2, int color);
 		static void Draw_Single_Selection_Bracket(Coord const & coord1, Coord const & coord2, int color);

@@ -1,0 +1,20 @@
+; The trigger actions that destroy a house's objects (119 to 122) work on the player's house while the invulnerable units cheat is on,
+; as they do without it: gamemd destroys the objects outright (0x4FC790, 0x4FC6D0). A normal hit is still blocked.
+; House number 8997 names the triggering house, here the player's, after its GI walks onto the tagged cell.
+; Run: scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/invulnerable-cheat-mission-destroy.txt -Map XMP29U2.MAP -Seconds 90 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (count|sprung ATEV|trigaction 12|hurtat)|Exception"
+; Expected: one GAPOWR and one E1 left after the hit of 5000; the action 120 done and no GAPOWR left; the action 121 done and no E1 left.
+5 command DebugInvulnerable
+30 command CenterBase
+300 own E1 60 36
+305 own GAPOWR 66 36
+310 reveal
+400 hurtat 66 36 5000
+420 count GAPOWR
+500 tagevent cell 1,0,-1 2 63 36
+540 move E1 63 36
+700 trigaction 120 8997 0
+710 count GAPOWR
+711 count E1
+720 trigaction 121 8997 0
+730 count E1
+760 quit

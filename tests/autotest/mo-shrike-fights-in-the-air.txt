@@ -1,0 +1,23 @@
+; An aircraft with an anti-air weapon keeps an airborne target and flies at it. gamemd's aircraft drop every airborne target; with Ares
+; they fight in the air with a weapon whose projectile has AA=yes. A Shrike Nest sends its Shrike at a Kirov.
+; Expected: the Shrike has tarcom ZEP and a height far above 0 at frame 150, `fire frame` lines name SHRIKE with FlyingDroneRocket, and
+; the Kirov has less than 2000 strength at frame 300. Before the fix, the Shrike lost its target each frame, sank to the ground beside the
+; nest and never fired.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-shrike-fights-in-the-air.txt -Mods MentalOmega -Map XMP29U2.MAP -Uncapped -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST   lift|fire frame|Exception"
+20 view 71 72
+30 reveal
+31 firelog 1
+35 own GACNST 80 80
+36 enemy NACNST 110 120
+38 own GAPOWR 76 88
+38 own GAPOWR 80 88
+40 own FAGUAR 71 72
+60 enemy ZEP 77 66
+62 enemymove ZEP 74 69
+150 where SHRIKE
+150 lift SHRIKE
+150 windowshot shrike-150
+200 lift SHRIKE
+300 where ZEP
+300 windowshot shrike-300
+310 quit

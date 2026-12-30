@@ -1,0 +1,14 @@
+; A long turreted ship keeps its bow while it tips up and sinks. The hull, turret and barrel are composed on a 256 pixel surface; on a
+; 160 pixel one the raised bow was cut off in a straight line 80 pixels above the ship's center.
+; The waterline is the bottom of the ship's picture at its first sinking draw.
+; Expected: `bow` has a mean of about 101 (the gray hull) and not about 135 (the beach behind it), and the row of HCRUIS is 2132, not 2114.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-cruiser-sinks-whole.txt -Mods MentalOmega -Map XMP08T2.MAP -Width 1920 -Height 1080 -Uncapped -Seconds 120 -Filter "AUTOTEST windowdark|AUTOTEST   sinkrow|Exception"
+20 view 76 64
+30 reveal
+40 neutral HCRUIS 76 64
+60 kill HCRUIS
+75 windowshot sink-15
+76 sinkrow HCRUIS
+105 windowdark bow 1228 468 20 16
+105 windowshot sink-45
+110 quit

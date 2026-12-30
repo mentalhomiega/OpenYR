@@ -1,154 +1,1691 @@
-; Mental Omega Epsilon 14 Huehuecoyotl [EHUEHUE]: the player's win by a scripted play.
-; Forced: the Latin dogs and terror drones that kill the infiltrators killed every 100 frames during the infiltration, the nine Ob2 base structure types killed (no attacker), and from the Stallion call all enemy units and structures killed in sweeps so Rahn (ASSN) can cross the map. Not forced: the infiltration of the NACLON, the objective chain, Rahn boarding the Stallion (clickon: Enter) and the ending.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-ehuehue-win.txt -Mods MentalOmega -Map EHUEHUE.MAP -Campaign -Width 640 -Height 480 -Seconds 400 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 7060 by trigger 01000496 [END]4 True End.
-; EHUEHUE (Epsilon 14, Huehuecoyotl): Rahn (ASSN, tagged: his death loses) is created after objective 1 and must reach the Stallion (SHAD, Headquaters) 140 cells away; the enemy lines kill him, hence the sweeps. Step frames are on a clock that stops during waits.
+; Mental Omega Epsilon 14: Huehuecoyotl [EHUEHUE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-ehuehue-win.txt -Mods MentalOmega -Map EHUEHUE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The intruders take the outposts, the Brutes destroy the base, and the assassin boards the Stallion.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and SHAD is kept under a force shield.
+; Expected: "Game end: Headquaters House win" near frame 18400 by trigger 01000496.
 1 triggerlog 1
 2 detaillog 0
-1300 waittrigger 01000134 600
-1301 capture INTRUDER 95 191 2
-1320 kill DOG
-1320 kill DRON
-1420 kill DOG
-1420 kill DRON
-1520 kill DOG
-1520 kill DRON
-1620 kill DOG
-1620 kill DRON
-1720 kill DOG
-1720 kill DRON
-1820 kill DOG
-1820 kill DRON
-1920 kill DOG
-1920 kill DRON
-2020 kill DOG
-2020 kill DRON
-2120 kill DOG
-2120 kill DRON
-2220 kill DOG
-2220 kill DRON
-2320 kill DOG
-2320 kill DRON
-2420 kill DOG
-2420 kill DRON
-2520 kill DOG
-2520 kill DRON
-2620 kill DOG
-2620 kill DRON
-2720 kill DOG
-2720 kill DRON
-2900 waittrigger 01000191 4000
-2901 waittrigger 01000163 600
-2902 waittrigger 01000181 3000
-2903 kill NAHAND
-2903 kill NAWEAP
-2903 kill NACNST
-2903 kill NAAIR
-2903 kill NARADR
-2903 kill NAPRIS
-2903 kill NATECHC
-2903 kill NAINDP
-2903 kill NANRCT
-2904 waittrigger 01000295 600
-2905 waittrigger 01000484 2000
-2906 clickon ASSN 98 56
-2906 kill CACHIG03
-2906 killhouse Chinese_House 1
-2906 killhouse Latin_House 1
-2906 killhouse USSR_House 1
-2906 killhouse Europeans_House 1
-2906 killhouse UnitedStates_House 1
-2906 killhouse Pacific_House 1
-2910 killhouse Latin_House 2
-2910 killhouse Chinese_House 2
-2910 killhouse USSR_House 2
-2910 killhouse Europeans_House 2
-2910 killhouse UnitedStates_House 2
-2910 killhouse Pacific_House 2
-2970 killhouse Latin_House 2
-2970 killhouse Chinese_House 2
-2970 killhouse USSR_House 2
-2970 killhouse Europeans_House 2
-2970 killhouse UnitedStates_House 2
-2970 killhouse Pacific_House 2
-3030 killhouse Latin_House 2
-3030 killhouse Chinese_House 2
-3030 killhouse USSR_House 2
-3030 killhouse Europeans_House 2
-3030 killhouse UnitedStates_House 2
-3030 killhouse Pacific_House 2
-3090 killhouse Latin_House 2
-3090 killhouse Chinese_House 2
-3090 killhouse USSR_House 2
-3090 killhouse Europeans_House 2
-3090 killhouse UnitedStates_House 2
-3090 killhouse Pacific_House 2
-3150 killhouse Latin_House 2
-3150 killhouse Chinese_House 2
-3150 killhouse USSR_House 2
-3150 killhouse Europeans_House 2
-3150 killhouse UnitedStates_House 2
-3150 killhouse Pacific_House 2
-3210 killhouse Latin_House 2
-3210 killhouse Chinese_House 2
-3210 killhouse USSR_House 2
-3210 killhouse Europeans_House 2
-3210 killhouse UnitedStates_House 2
-3210 killhouse Pacific_House 2
-3270 killhouse Latin_House 2
-3270 killhouse Chinese_House 2
-3270 killhouse USSR_House 2
-3270 killhouse Europeans_House 2
-3270 killhouse UnitedStates_House 2
-3270 killhouse Pacific_House 2
-3330 killhouse Latin_House 2
-3330 killhouse Chinese_House 2
-3330 killhouse USSR_House 2
-3330 killhouse Europeans_House 2
-3330 killhouse UnitedStates_House 2
-3330 killhouse Pacific_House 2
-3390 killhouse Latin_House 2
-3390 killhouse Chinese_House 2
-3390 killhouse USSR_House 2
-3390 killhouse Europeans_House 2
-3390 killhouse UnitedStates_House 2
-3390 killhouse Pacific_House 2
-3450 killhouse Latin_House 2
-3450 killhouse Chinese_House 2
-3450 killhouse USSR_House 2
-3450 killhouse Europeans_House 2
-3450 killhouse UnitedStates_House 2
-3450 killhouse Pacific_House 2
-3510 killhouse Latin_House 2
-3510 killhouse Chinese_House 2
-3510 killhouse USSR_House 2
-3510 killhouse Europeans_House 2
-3510 killhouse UnitedStates_House 2
-3510 killhouse Pacific_House 2
-3570 killhouse Latin_House 2
-3570 killhouse Chinese_House 2
-3570 killhouse USSR_House 2
-3570 killhouse Europeans_House 2
-3570 killhouse UnitedStates_House 2
-3570 killhouse Pacific_House 2
-3630 killhouse Latin_House 2
-3630 killhouse Chinese_House 2
-3630 killhouse USSR_House 2
-3630 killhouse Europeans_House 2
-3630 killhouse UnitedStates_House 2
-3630 killhouse Pacific_House 2
-3690 killhouse Latin_House 2
-3690 killhouse Chinese_House 2
-3690 killhouse USSR_House 2
-3690 killhouse Europeans_House 2
-3690 killhouse UnitedStates_House 2
-3690 killhouse Pacific_House 2
-3750 killhouse Latin_House 2
-3750 killhouse Chinese_House 2
-3750 killhouse USSR_House 2
-3750 killhouse Europeans_House 2
-3750 killhouse UnitedStates_House 2
-3750 killhouse Pacific_House 2
-3800 waittrigger 01000488 3000
-3801 waittrigger 01000496 1500
-3802 quit
+3 command DebugInvulnerable
+30 waittrigger 01000134 1500
+32 capture INTRUDER 95 191 2
+32 killhouse USSR_House 3
+32 killhouse Latin_House 3
+32 killhouse Chinese_House 3
+32 killhouse Pacific_House 3
+32 killhouse Europeans_House 3
+32 place BRUTE
+32 produce BRUTE
+32 place INIT
+32 produce INIT
+1032 capture INTRUDER 95 191 2
+1032 killhouse USSR_House 3
+1032 killhouse Latin_House 3
+1032 killhouse Chinese_House 3
+1032 killhouse Pacific_House 3
+1032 killhouse Europeans_House 3
+1032 place BRUTE
+1032 produce BRUTE
+1032 place INIT
+1032 produce INIT
+2032 capture INTRUDER 95 191 2
+2032 killhouse USSR_House 3
+2032 killhouse Latin_House 3
+2032 killhouse Chinese_House 3
+2032 killhouse Pacific_House 3
+2032 killhouse Europeans_House 3
+2032 place BRUTE
+2032 produce BRUTE
+2032 place INIT
+2032 produce INIT
+3032 waittrigger 01000191 3000
+3033 waittrigger 01000181 3000
+3034 killhouse USSR_House 3
+3034 killhouse Latin_House 3
+3034 killhouse Chinese_House 3
+3034 killhouse Pacific_House 3
+3034 killhouse Europeans_House 3
+3034 place BRUTE
+3034 produce BRUTE
+3034 place INIT
+3034 produce INIT
+3134 killhouse USSR_House 3
+3134 killhouse Latin_House 3
+3134 killhouse Chinese_House 3
+3134 killhouse Pacific_House 3
+3134 killhouse Europeans_House 3
+3134 place BRUTE
+3134 produce BRUTE
+3134 place INIT
+3134 produce INIT
+3234 killhouse USSR_House 3
+3234 killhouse Latin_House 3
+3234 killhouse Chinese_House 3
+3234 killhouse Pacific_House 3
+3234 killhouse Europeans_House 3
+3234 place BRUTE
+3234 produce BRUTE
+3234 place INIT
+3234 produce INIT
+3334 killhouse USSR_House 3
+3334 killhouse Latin_House 3
+3334 killhouse Chinese_House 3
+3334 killhouse Pacific_House 3
+3334 killhouse Europeans_House 3
+3334 place BRUTE
+3334 produce BRUTE
+3334 place INIT
+3334 produce INIT
+3434 killhouse USSR_House 3
+3434 killhouse Latin_House 3
+3434 killhouse Chinese_House 3
+3434 killhouse Pacific_House 3
+3434 killhouse Europeans_House 3
+3434 place BRUTE
+3434 produce BRUTE
+3434 place INIT
+3434 produce INIT
+3534 killhouse USSR_House 3
+3534 killhouse Latin_House 3
+3534 killhouse Chinese_House 3
+3534 killhouse Pacific_House 3
+3534 killhouse Europeans_House 3
+3534 place BRUTE
+3534 produce BRUTE
+3534 place INIT
+3534 produce INIT
+3634 canbuild BRUTE
+3634 canbuild INIT
+3634 canbuild LTNK
+3635 killhouse USSR_House 3
+3635 killhouse Latin_House 3
+3635 killhouse Chinese_House 3
+3635 killhouse Pacific_House 3
+3635 killhouse Europeans_House 3
+3635 place BRUTE
+3635 produce BRUTE
+3635 place INIT
+3635 produce INIT
+3635 strikeobj NAHAND 94 199 1 all
+3665 waitgone NAHAND 94 199 1 900
+3666 killhouse USSR_House 3
+3666 killhouse Latin_House 3
+3666 killhouse Chinese_House 3
+3666 killhouse Pacific_House 3
+3666 killhouse Europeans_House 3
+3666 place BRUTE
+3666 produce BRUTE
+3666 place INIT
+3666 produce INIT
+3666 strikeobj NAHAND 94 199 1 all
+3696 waitgone NAHAND 94 199 1 900
+3697 killhouse USSR_House 3
+3697 killhouse Latin_House 3
+3697 killhouse Chinese_House 3
+3697 killhouse Pacific_House 3
+3697 killhouse Europeans_House 3
+3697 place BRUTE
+3697 produce BRUTE
+3697 place INIT
+3697 produce INIT
+3697 strikeobj NALASR 92 196 1 all
+3727 waitgone NALASR 92 196 1 900
+3728 killhouse USSR_House 3
+3728 killhouse Latin_House 3
+3728 killhouse Chinese_House 3
+3728 killhouse Pacific_House 3
+3728 killhouse Europeans_House 3
+3728 place BRUTE
+3728 produce BRUTE
+3728 place INIT
+3728 produce INIT
+3728 strikeobj NALASR 92 196 1 all
+3758 waitgone NALASR 92 196 1 900
+3759 killhouse USSR_House 3
+3759 killhouse Latin_House 3
+3759 killhouse Chinese_House 3
+3759 killhouse Pacific_House 3
+3759 killhouse Europeans_House 3
+3759 place BRUTE
+3759 produce BRUTE
+3759 place INIT
+3759 produce INIT
+3759 strikeobj TESLA 92 191 1 all
+3789 waitgone TESLA 92 191 1 900
+3790 killhouse USSR_House 3
+3790 killhouse Latin_House 3
+3790 killhouse Chinese_House 3
+3790 killhouse Pacific_House 3
+3790 killhouse Europeans_House 3
+3790 place BRUTE
+3790 produce BRUTE
+3790 place INIT
+3790 produce INIT
+3790 strikeobj TESLA 92 191 1 all
+3820 waitgone TESLA 92 191 1 900
+3821 killhouse USSR_House 3
+3821 killhouse Latin_House 3
+3821 killhouse Chinese_House 3
+3821 killhouse Pacific_House 3
+3821 killhouse Europeans_House 3
+3821 place BRUTE
+3821 produce BRUTE
+3821 place INIT
+3821 produce INIT
+3821 strikeobj NASPOT 98 188 1 all
+3851 waitgone NASPOT 98 188 1 900
+3852 killhouse USSR_House 3
+3852 killhouse Latin_House 3
+3852 killhouse Chinese_House 3
+3852 killhouse Pacific_House 3
+3852 killhouse Europeans_House 3
+3852 place BRUTE
+3852 produce BRUTE
+3852 place INIT
+3852 produce INIT
+3852 strikeobj NASPOT 98 188 1 all
+3882 waitgone NASPOT 98 188 1 900
+3883 killhouse USSR_House 3
+3883 killhouse Latin_House 3
+3883 killhouse Chinese_House 3
+3883 killhouse Pacific_House 3
+3883 killhouse Europeans_House 3
+3883 place BRUTE
+3883 produce BRUTE
+3883 place INIT
+3883 produce INIT
+3883 strikeobj NAFLAK 100 189 1 all
+3913 waitgone NAFLAK 100 189 1 900
+3914 killhouse USSR_House 3
+3914 killhouse Latin_House 3
+3914 killhouse Chinese_House 3
+3914 killhouse Pacific_House 3
+3914 killhouse Europeans_House 3
+3914 place BRUTE
+3914 produce BRUTE
+3914 place INIT
+3914 produce INIT
+3914 strikeobj NAFLAK 100 189 1 all
+3944 waitgone NAFLAK 100 189 1 900
+3945 killhouse USSR_House 3
+3945 killhouse Latin_House 3
+3945 killhouse Chinese_House 3
+3945 killhouse Pacific_House 3
+3945 killhouse Europeans_House 3
+3945 place BRUTE
+3945 produce BRUTE
+3945 place INIT
+3945 produce INIT
+3945 strikeobj NANRCT 105 190 1 all
+3975 waitgone NANRCT 105 190 1 900
+3976 killhouse USSR_House 3
+3976 killhouse Latin_House 3
+3976 killhouse Chinese_House 3
+3976 killhouse Pacific_House 3
+3976 killhouse Europeans_House 3
+3976 place BRUTE
+3976 produce BRUTE
+3976 place INIT
+3976 produce INIT
+3976 strikeobj NANRCT 105 190 1 all
+4006 waitgone NANRCT 105 190 1 900
+4007 killhouse USSR_House 3
+4007 killhouse Latin_House 3
+4007 killhouse Chinese_House 3
+4007 killhouse Pacific_House 3
+4007 killhouse Europeans_House 3
+4007 place BRUTE
+4007 produce BRUTE
+4007 place INIT
+4007 produce INIT
+4007 strikeobj TESLA 110 188 1 all
+4037 waitgone TESLA 110 188 1 900
+4038 killhouse USSR_House 3
+4038 killhouse Latin_House 3
+4038 killhouse Chinese_House 3
+4038 killhouse Pacific_House 3
+4038 killhouse Europeans_House 3
+4038 place BRUTE
+4038 produce BRUTE
+4038 place INIT
+4038 produce INIT
+4038 strikeobj TESLA 110 188 1 all
+4068 waitgone TESLA 110 188 1 900
+4069 killhouse USSR_House 3
+4069 killhouse Latin_House 3
+4069 killhouse Chinese_House 3
+4069 killhouse Pacific_House 3
+4069 killhouse Europeans_House 3
+4069 place BRUTE
+4069 produce BRUTE
+4069 place INIT
+4069 produce INIT
+4069 strikeobj NASPOT 110 194 1 all
+4099 waitgone NASPOT 110 194 1 900
+4100 killhouse USSR_House 3
+4100 killhouse Latin_House 3
+4100 killhouse Chinese_House 3
+4100 killhouse Pacific_House 3
+4100 killhouse Europeans_House 3
+4100 place BRUTE
+4100 produce BRUTE
+4100 place INIT
+4100 produce INIT
+4100 strikeobj NASPOT 110 194 1 all
+4130 waitgone NASPOT 110 194 1 900
+4131 killhouse USSR_House 3
+4131 killhouse Latin_House 3
+4131 killhouse Chinese_House 3
+4131 killhouse Pacific_House 3
+4131 killhouse Europeans_House 3
+4131 place BRUTE
+4131 produce BRUTE
+4131 place INIT
+4131 produce INIT
+4131 strikeobj NABNKR 114 194 1 all
+4161 waitgone NABNKR 114 194 1 900
+4162 killhouse USSR_House 3
+4162 killhouse Latin_House 3
+4162 killhouse Chinese_House 3
+4162 killhouse Pacific_House 3
+4162 killhouse Europeans_House 3
+4162 place BRUTE
+4162 produce BRUTE
+4162 place INIT
+4162 produce INIT
+4162 strikeobj NABNKR 114 194 1 all
+4192 waitgone NABNKR 114 194 1 900
+4193 killhouse USSR_House 3
+4193 killhouse Latin_House 3
+4193 killhouse Chinese_House 3
+4193 killhouse Pacific_House 3
+4193 killhouse Europeans_House 3
+4193 place BRUTE
+4193 produce BRUTE
+4193 place INIT
+4193 produce INIT
+4193 strikeobj NAFLAK 108 200 1 all
+4223 waitgone NAFLAK 108 200 1 900
+4224 killhouse USSR_House 3
+4224 killhouse Latin_House 3
+4224 killhouse Chinese_House 3
+4224 killhouse Pacific_House 3
+4224 killhouse Europeans_House 3
+4224 place BRUTE
+4224 produce BRUTE
+4224 place INIT
+4224 produce INIT
+4224 strikeobj NAFLAK 108 200 1 all
+4254 waitgone NAFLAK 108 200 1 900
+4255 killhouse USSR_House 3
+4255 killhouse Latin_House 3
+4255 killhouse Chinese_House 3
+4255 killhouse Pacific_House 3
+4255 killhouse Europeans_House 3
+4255 place BRUTE
+4255 produce BRUTE
+4255 place INIT
+4255 produce INIT
+4255 strikeobj NAPOWR 107 202 1 all
+4285 waitgone NAPOWR 107 202 1 900
+4286 killhouse USSR_House 3
+4286 killhouse Latin_House 3
+4286 killhouse Chinese_House 3
+4286 killhouse Pacific_House 3
+4286 killhouse Europeans_House 3
+4286 place BRUTE
+4286 produce BRUTE
+4286 place INIT
+4286 produce INIT
+4286 strikeobj NAPOWR 107 202 1 all
+4316 waitgone NAPOWR 107 202 1 900
+4317 killhouse USSR_House 3
+4317 killhouse Latin_House 3
+4317 killhouse Chinese_House 3
+4317 killhouse Pacific_House 3
+4317 killhouse Europeans_House 3
+4317 place BRUTE
+4317 produce BRUTE
+4317 place INIT
+4317 produce INIT
+4317 strikeobj NAPOWR 107 205 1 all
+4347 waitgone NAPOWR 107 205 1 900
+4348 killhouse USSR_House 3
+4348 killhouse Latin_House 3
+4348 killhouse Chinese_House 3
+4348 killhouse Pacific_House 3
+4348 killhouse Europeans_House 3
+4348 place BRUTE
+4348 produce BRUTE
+4348 place INIT
+4348 produce INIT
+4348 strikeobj NAPOWR 107 205 1 all
+4378 waitgone NAPOWR 107 205 1 900
+4379 killhouse USSR_House 3
+4379 killhouse Latin_House 3
+4379 killhouse Chinese_House 3
+4379 killhouse Pacific_House 3
+4379 killhouse Europeans_House 3
+4379 place BRUTE
+4379 produce BRUTE
+4379 place INIT
+4379 produce INIT
+4379 strikeobj NAPOWR 107 208 1 all
+4409 waitgone NAPOWR 107 208 1 900
+4410 killhouse USSR_House 3
+4410 killhouse Latin_House 3
+4410 killhouse Chinese_House 3
+4410 killhouse Pacific_House 3
+4410 killhouse Europeans_House 3
+4410 place BRUTE
+4410 produce BRUTE
+4410 place INIT
+4410 produce INIT
+4410 strikeobj NAPOWR 107 208 1 all
+4440 waitgone NAPOWR 107 208 1 900
+4441 killhouse USSR_House 3
+4441 killhouse Latin_House 3
+4441 killhouse Chinese_House 3
+4441 killhouse Pacific_House 3
+4441 killhouse Europeans_House 3
+4441 place BRUTE
+4441 produce BRUTE
+4441 place INIT
+4441 produce INIT
+4441 strikeobj NAPOWR 107 211 1 all
+4471 waitgone NAPOWR 107 211 1 900
+4472 killhouse USSR_House 3
+4472 killhouse Latin_House 3
+4472 killhouse Chinese_House 3
+4472 killhouse Pacific_House 3
+4472 killhouse Europeans_House 3
+4472 place BRUTE
+4472 produce BRUTE
+4472 place INIT
+4472 produce INIT
+4472 strikeobj NAPOWR 107 211 1 all
+4502 waitgone NAPOWR 107 211 1 900
+4503 killhouse USSR_House 3
+4503 killhouse Latin_House 3
+4503 killhouse Chinese_House 3
+4503 killhouse Pacific_House 3
+4503 killhouse Europeans_House 3
+4503 place BRUTE
+4503 produce BRUTE
+4503 place INIT
+4503 produce INIT
+4503 strikeobj NARADR 104 210 1 all
+4533 waitgone NARADR 104 210 1 900
+4534 killhouse USSR_House 3
+4534 killhouse Latin_House 3
+4534 killhouse Chinese_House 3
+4534 killhouse Pacific_House 3
+4534 killhouse Europeans_House 3
+4534 place BRUTE
+4534 produce BRUTE
+4534 place INIT
+4534 produce INIT
+4534 strikeobj NARADR 104 210 1 all
+4564 waitgone NARADR 104 210 1 900
+4565 killhouse USSR_House 3
+4565 killhouse Latin_House 3
+4565 killhouse Chinese_House 3
+4565 killhouse Pacific_House 3
+4565 killhouse Europeans_House 3
+4565 place BRUTE
+4565 produce BRUTE
+4565 place INIT
+4565 produce INIT
+4565 strikeobj NAHAND 101 209 1 all
+4595 waitgone NAHAND 101 209 1 900
+4596 killhouse USSR_House 3
+4596 killhouse Latin_House 3
+4596 killhouse Chinese_House 3
+4596 killhouse Pacific_House 3
+4596 killhouse Europeans_House 3
+4596 place BRUTE
+4596 produce BRUTE
+4596 place INIT
+4596 produce INIT
+4596 strikeobj NAHAND 101 209 1 all
+4626 waitgone NAHAND 101 209 1 900
+4627 killhouse USSR_House 3
+4627 killhouse Latin_House 3
+4627 killhouse Chinese_House 3
+4627 killhouse Pacific_House 3
+4627 killhouse Europeans_House 3
+4627 place BRUTE
+4627 produce BRUTE
+4627 place INIT
+4627 produce INIT
+4627 strikeobj NAFLAK 98 209 1 all
+4657 waitgone NAFLAK 98 209 1 900
+4658 killhouse USSR_House 3
+4658 killhouse Latin_House 3
+4658 killhouse Chinese_House 3
+4658 killhouse Pacific_House 3
+4658 killhouse Europeans_House 3
+4658 place BRUTE
+4658 produce BRUTE
+4658 place INIT
+4658 produce INIT
+4658 strikeobj NAFLAK 98 209 1 all
+4688 waitgone NAFLAK 98 209 1 900
+4689 killhouse USSR_House 3
+4689 killhouse Latin_House 3
+4689 killhouse Chinese_House 3
+4689 killhouse Pacific_House 3
+4689 killhouse Europeans_House 3
+4689 place BRUTE
+4689 produce BRUTE
+4689 place INIT
+4689 produce INIT
+4689 strikeobj TESLA 98 212 1 all
+4719 waitgone TESLA 98 212 1 900
+4720 killhouse USSR_House 3
+4720 killhouse Latin_House 3
+4720 killhouse Chinese_House 3
+4720 killhouse Pacific_House 3
+4720 killhouse Europeans_House 3
+4720 place BRUTE
+4720 produce BRUTE
+4720 place INIT
+4720 produce INIT
+4720 strikeobj TESLA 98 212 1 all
+4750 waitgone TESLA 98 212 1 900
+4751 killhouse USSR_House 3
+4751 killhouse Latin_House 3
+4751 killhouse Chinese_House 3
+4751 killhouse Pacific_House 3
+4751 killhouse Europeans_House 3
+4751 place BRUTE
+4751 produce BRUTE
+4751 place INIT
+4751 produce INIT
+4751 strikeobj NALASR 95 214 1 all
+4781 waitgone NALASR 95 214 1 900
+4782 killhouse USSR_House 3
+4782 killhouse Latin_House 3
+4782 killhouse Chinese_House 3
+4782 killhouse Pacific_House 3
+4782 killhouse Europeans_House 3
+4782 place BRUTE
+4782 produce BRUTE
+4782 place INIT
+4782 produce INIT
+4782 strikeobj NALASR 95 214 1 all
+4812 waitgone NALASR 95 214 1 900
+4813 killhouse USSR_House 3
+4813 killhouse Latin_House 3
+4813 killhouse Chinese_House 3
+4813 killhouse Pacific_House 3
+4813 killhouse Europeans_House 3
+4813 place BRUTE
+4813 produce BRUTE
+4813 place INIT
+4813 produce INIT
+4813 strikeobj NASPOT 93 213 1 all
+4843 waitgone NASPOT 93 213 1 900
+4844 killhouse USSR_House 3
+4844 killhouse Latin_House 3
+4844 killhouse Chinese_House 3
+4844 killhouse Pacific_House 3
+4844 killhouse Europeans_House 3
+4844 place BRUTE
+4844 produce BRUTE
+4844 place INIT
+4844 produce INIT
+4844 strikeobj NASPOT 93 213 1 all
+4874 waitgone NASPOT 93 213 1 900
+4875 killhouse USSR_House 3
+4875 killhouse Latin_House 3
+4875 killhouse Chinese_House 3
+4875 killhouse Pacific_House 3
+4875 killhouse Europeans_House 3
+4875 place BRUTE
+4875 produce BRUTE
+4875 place INIT
+4875 produce INIT
+4875 strikeobj NAPOWR 89 212 1 all
+4905 waitgone NAPOWR 89 212 1 900
+4906 killhouse USSR_House 3
+4906 killhouse Latin_House 3
+4906 killhouse Chinese_House 3
+4906 killhouse Pacific_House 3
+4906 killhouse Europeans_House 3
+4906 place BRUTE
+4906 produce BRUTE
+4906 place INIT
+4906 produce INIT
+4906 strikeobj NAPOWR 89 212 1 all
+4936 waitgone NAPOWR 89 212 1 900
+4937 killhouse USSR_House 3
+4937 killhouse Latin_House 3
+4937 killhouse Chinese_House 3
+4937 killhouse Pacific_House 3
+4937 killhouse Europeans_House 3
+4937 place BRUTE
+4937 produce BRUTE
+4937 place INIT
+4937 produce INIT
+4937 strikeobj NAINDP 88 207 1 all
+4967 waitgone NAINDP 88 207 1 900
+4968 killhouse USSR_House 3
+4968 killhouse Latin_House 3
+4968 killhouse Chinese_House 3
+4968 killhouse Pacific_House 3
+4968 killhouse Europeans_House 3
+4968 place BRUTE
+4968 produce BRUTE
+4968 place INIT
+4968 produce INIT
+4968 strikeobj NAINDP 88 207 1 all
+4998 waitgone NAINDP 88 207 1 900
+4999 killhouse USSR_House 3
+4999 killhouse Latin_House 3
+4999 killhouse Chinese_House 3
+4999 killhouse Pacific_House 3
+4999 killhouse Europeans_House 3
+4999 place BRUTE
+4999 produce BRUTE
+4999 place INIT
+4999 produce INIT
+4999 strikeobj NASPOT 88 203 1 all
+5029 waitgone NASPOT 88 203 1 900
+5030 killhouse USSR_House 3
+5030 killhouse Latin_House 3
+5030 killhouse Chinese_House 3
+5030 killhouse Pacific_House 3
+5030 killhouse Europeans_House 3
+5030 place BRUTE
+5030 produce BRUTE
+5030 place INIT
+5030 produce INIT
+5030 strikeobj NASPOT 88 203 1 all
+5060 waitgone NASPOT 88 203 1 900
+5061 killhouse USSR_House 3
+5061 killhouse Latin_House 3
+5061 killhouse Chinese_House 3
+5061 killhouse Pacific_House 3
+5061 killhouse Europeans_House 3
+5061 place BRUTE
+5061 produce BRUTE
+5061 place INIT
+5061 produce INIT
+5061 strikeobj NABNKR 86 203 1 all
+5091 waitgone NABNKR 86 203 1 900
+5092 killhouse USSR_House 3
+5092 killhouse Latin_House 3
+5092 killhouse Chinese_House 3
+5092 killhouse Pacific_House 3
+5092 killhouse Europeans_House 3
+5092 place BRUTE
+5092 produce BRUTE
+5092 place INIT
+5092 produce INIT
+5092 strikeobj NABNKR 86 203 1 all
+5122 waitgone NABNKR 86 203 1 900
+5123 killhouse USSR_House 3
+5123 killhouse Latin_House 3
+5123 killhouse Chinese_House 3
+5123 killhouse Pacific_House 3
+5123 killhouse Europeans_House 3
+5123 place BRUTE
+5123 produce BRUTE
+5123 place INIT
+5123 produce INIT
+5123 strikeobj NAPOWR 90 203 1 all
+5153 waitgone NAPOWR 90 203 1 900
+5154 killhouse USSR_House 3
+5154 killhouse Latin_House 3
+5154 killhouse Chinese_House 3
+5154 killhouse Pacific_House 3
+5154 killhouse Europeans_House 3
+5154 place BRUTE
+5154 produce BRUTE
+5154 place INIT
+5154 produce INIT
+5154 strikeobj NAPOWR 90 203 1 all
+5184 waitgone NAPOWR 90 203 1 900
+5185 killhouse USSR_House 3
+5185 killhouse Latin_House 3
+5185 killhouse Chinese_House 3
+5185 killhouse Pacific_House 3
+5185 killhouse Europeans_House 3
+5185 place BRUTE
+5185 produce BRUTE
+5185 place INIT
+5185 produce INIT
+5185 strikeobj NAHOSP 95 203 1 all
+5215 waitgone NAHOSP 95 203 1 900
+5216 killhouse USSR_House 3
+5216 killhouse Latin_House 3
+5216 killhouse Chinese_House 3
+5216 killhouse Pacific_House 3
+5216 killhouse Europeans_House 3
+5216 place BRUTE
+5216 produce BRUTE
+5216 place INIT
+5216 produce INIT
+5216 strikeobj NAHOSP 95 203 1 all
+5246 waitgone NAHOSP 95 203 1 900
+5247 killhouse USSR_House 3
+5247 killhouse Latin_House 3
+5247 killhouse Chinese_House 3
+5247 killhouse Pacific_House 3
+5247 killhouse Europeans_House 3
+5247 place BRUTE
+5247 produce BRUTE
+5247 place INIT
+5247 produce INIT
+5247 strikeobj NACNST 101 202 1 all
+5277 waitgone NACNST 101 202 1 900
+5278 killhouse USSR_House 3
+5278 killhouse Latin_House 3
+5278 killhouse Chinese_House 3
+5278 killhouse Pacific_House 3
+5278 killhouse Europeans_House 3
+5278 place BRUTE
+5278 produce BRUTE
+5278 place INIT
+5278 produce INIT
+5278 strikeobj NACNST 101 202 1 all
+5308 waitgone NACNST 101 202 1 900
+5309 killhouse USSR_House 3
+5309 killhouse Latin_House 3
+5309 killhouse Chinese_House 3
+5309 killhouse Pacific_House 3
+5309 killhouse Europeans_House 3
+5309 place BRUTE
+5309 produce BRUTE
+5309 place INIT
+5309 produce INIT
+5309 strikeobj NASPOT 103 213 1 all
+5339 waitgone NASPOT 103 213 1 900
+5340 killhouse USSR_House 3
+5340 killhouse Latin_House 3
+5340 killhouse Chinese_House 3
+5340 killhouse Pacific_House 3
+5340 killhouse Europeans_House 3
+5340 place BRUTE
+5340 produce BRUTE
+5340 place INIT
+5340 produce INIT
+5340 strikeobj NASPOT 103 213 1 all
+5370 waitgone NASPOT 103 213 1 900
+5371 killhouse USSR_House 3
+5371 killhouse Latin_House 3
+5371 killhouse Chinese_House 3
+5371 killhouse Pacific_House 3
+5371 killhouse Europeans_House 3
+5371 place BRUTE
+5371 produce BRUTE
+5371 place INIT
+5371 produce INIT
+5371 strikeobj NALASR 101 214 1 all
+5401 waitgone NALASR 101 214 1 900
+5402 killhouse USSR_House 3
+5402 killhouse Latin_House 3
+5402 killhouse Chinese_House 3
+5402 killhouse Pacific_House 3
+5402 killhouse Europeans_House 3
+5402 place BRUTE
+5402 produce BRUTE
+5402 place INIT
+5402 produce INIT
+5402 strikeobj NALASR 101 214 1 all
+5432 waitgone NALASR 101 214 1 900
+5433 killhouse USSR_House 3
+5433 killhouse Latin_House 3
+5433 killhouse Chinese_House 3
+5433 killhouse Pacific_House 3
+5433 killhouse Europeans_House 3
+5433 place BRUTE
+5433 produce BRUTE
+5433 place INIT
+5433 produce INIT
+5433 strikeobj TESLA 110 213 1 all
+5463 waitgone TESLA 110 213 1 900
+5464 killhouse USSR_House 3
+5464 killhouse Latin_House 3
+5464 killhouse Chinese_House 3
+5464 killhouse Pacific_House 3
+5464 killhouse Europeans_House 3
+5464 place BRUTE
+5464 produce BRUTE
+5464 place INIT
+5464 produce INIT
+5464 strikeobj TESLA 110 213 1 all
+5494 waitgone TESLA 110 213 1 900
+5495 killhouse USSR_House 3
+5495 killhouse Latin_House 3
+5495 killhouse Chinese_House 3
+5495 killhouse Pacific_House 3
+5495 killhouse Europeans_House 3
+5495 place BRUTE
+5495 produce BRUTE
+5495 place INIT
+5495 produce INIT
+5495 strikeobj NAMORT 131 187 1 all
+5525 waitgone NAMORT 131 187 1 900
+5526 killhouse USSR_House 3
+5526 killhouse Latin_House 3
+5526 killhouse Chinese_House 3
+5526 killhouse Pacific_House 3
+5526 killhouse Europeans_House 3
+5526 place BRUTE
+5526 produce BRUTE
+5526 place INIT
+5526 produce INIT
+5526 strikeobj NAMORT 131 187 1 all
+5556 waitgone NAMORT 131 187 1 900
+5557 killhouse USSR_House 3
+5557 killhouse Latin_House 3
+5557 killhouse Chinese_House 3
+5557 killhouse Pacific_House 3
+5557 killhouse Europeans_House 3
+5557 place BRUTE
+5557 produce BRUTE
+5557 place INIT
+5557 produce INIT
+5557 strikeobj NALASR 113 176 1 all
+5587 waitgone NALASR 113 176 1 900
+5588 killhouse USSR_House 3
+5588 killhouse Latin_House 3
+5588 killhouse Chinese_House 3
+5588 killhouse Pacific_House 3
+5588 killhouse Europeans_House 3
+5588 place BRUTE
+5588 produce BRUTE
+5588 place INIT
+5588 produce INIT
+5588 strikeobj NALASR 113 176 1 all
+5618 waitgone NALASR 113 176 1 900
+5619 killhouse USSR_House 3
+5619 killhouse Latin_House 3
+5619 killhouse Chinese_House 3
+5619 killhouse Pacific_House 3
+5619 killhouse Europeans_House 3
+5619 place BRUTE
+5619 produce BRUTE
+5619 place INIT
+5619 produce INIT
+5619 strikeobj NAMORT 110 176 1 all
+5649 waitgone NAMORT 110 176 1 900
+5650 killhouse USSR_House 3
+5650 killhouse Latin_House 3
+5650 killhouse Chinese_House 3
+5650 killhouse Pacific_House 3
+5650 killhouse Europeans_House 3
+5650 place BRUTE
+5650 produce BRUTE
+5650 place INIT
+5650 produce INIT
+5650 strikeobj NAMORT 110 176 1 all
+5680 waitgone NAMORT 110 176 1 900
+5681 killhouse USSR_House 3
+5681 killhouse Latin_House 3
+5681 killhouse Chinese_House 3
+5681 killhouse Pacific_House 3
+5681 killhouse Europeans_House 3
+5681 place BRUTE
+5681 produce BRUTE
+5681 place INIT
+5681 produce INIT
+5681 strikeobj NAREFN 106 167 1 all
+5711 waitgone NAREFN 106 167 1 900
+5712 killhouse USSR_House 3
+5712 killhouse Latin_House 3
+5712 killhouse Chinese_House 3
+5712 killhouse Pacific_House 3
+5712 killhouse Europeans_House 3
+5712 place BRUTE
+5712 produce BRUTE
+5712 place INIT
+5712 produce INIT
+5712 strikeobj NAREFN 106 167 1 all
+5742 waitgone NAREFN 106 167 1 900
+5743 killhouse USSR_House 3
+5743 killhouse Latin_House 3
+5743 killhouse Chinese_House 3
+5743 killhouse Pacific_House 3
+5743 killhouse Europeans_House 3
+5743 place BRUTE
+5743 produce BRUTE
+5743 place INIT
+5743 produce INIT
+5743 strikeobj TESLA 104 168 1 all
+5773 waitgone TESLA 104 168 1 900
+5774 killhouse USSR_House 3
+5774 killhouse Latin_House 3
+5774 killhouse Chinese_House 3
+5774 killhouse Pacific_House 3
+5774 killhouse Europeans_House 3
+5774 place BRUTE
+5774 produce BRUTE
+5774 place INIT
+5774 produce INIT
+5774 strikeobj TESLA 104 168 1 all
+5804 waitgone TESLA 104 168 1 900
+5805 killhouse USSR_House 3
+5805 killhouse Latin_House 3
+5805 killhouse Chinese_House 3
+5805 killhouse Pacific_House 3
+5805 killhouse Europeans_House 3
+5805 place BRUTE
+5805 produce BRUTE
+5805 place INIT
+5805 produce INIT
+5805 strikeobj NALASR 114 167 1 all
+5835 waitgone NALASR 114 167 1 900
+5836 killhouse USSR_House 3
+5836 killhouse Latin_House 3
+5836 killhouse Chinese_House 3
+5836 killhouse Pacific_House 3
+5836 killhouse Europeans_House 3
+5836 place BRUTE
+5836 produce BRUTE
+5836 place INIT
+5836 produce INIT
+5836 strikeobj NALASR 114 167 1 all
+5866 waitgone NALASR 114 167 1 900
+5867 killhouse USSR_House 3
+5867 killhouse Latin_House 3
+5867 killhouse Chinese_House 3
+5867 killhouse Pacific_House 3
+5867 killhouse Europeans_House 3
+5867 place BRUTE
+5867 produce BRUTE
+5867 place INIT
+5867 produce INIT
+5867 strikeobj NAHOSP 118 170 1 all
+5897 waitgone NAHOSP 118 170 1 900
+5898 killhouse USSR_House 3
+5898 killhouse Latin_House 3
+5898 killhouse Chinese_House 3
+5898 killhouse Pacific_House 3
+5898 killhouse Europeans_House 3
+5898 place BRUTE
+5898 produce BRUTE
+5898 place INIT
+5898 produce INIT
+5898 strikeobj NAHOSP 118 170 1 all
+5928 waitgone NAHOSP 118 170 1 900
+5929 killhouse USSR_House 3
+5929 killhouse Latin_House 3
+5929 killhouse Chinese_House 3
+5929 killhouse Pacific_House 3
+5929 killhouse Europeans_House 3
+5929 place BRUTE
+5929 produce BRUTE
+5929 place INIT
+5929 produce INIT
+5929 strikeobj NAMORT 82 176 1 all
+5959 waitgone NAMORT 82 176 1 900
+5960 killhouse USSR_House 3
+5960 killhouse Latin_House 3
+5960 killhouse Chinese_House 3
+5960 killhouse Pacific_House 3
+5960 killhouse Europeans_House 3
+5960 place BRUTE
+5960 produce BRUTE
+5960 place INIT
+5960 produce INIT
+5960 strikeobj NAMORT 82 176 1 all
+5990 waitgone NAMORT 82 176 1 900
+5991 killhouse USSR_House 3
+5991 killhouse Latin_House 3
+5991 killhouse Chinese_House 3
+5991 killhouse Pacific_House 3
+5991 killhouse Europeans_House 3
+5991 place BRUTE
+5991 produce BRUTE
+5991 place INIT
+5991 produce INIT
+5991 strikeobj NALASR 82 178 1 all
+6021 waitgone NALASR 82 178 1 900
+6022 killhouse USSR_House 3
+6022 killhouse Latin_House 3
+6022 killhouse Chinese_House 3
+6022 killhouse Pacific_House 3
+6022 killhouse Europeans_House 3
+6022 place BRUTE
+6022 produce BRUTE
+6022 place INIT
+6022 produce INIT
+6022 strikeobj NALASR 82 178 1 all
+6052 waitgone NALASR 82 178 1 900
+6053 killhouse USSR_House 3
+6053 killhouse Latin_House 3
+6053 killhouse Chinese_House 3
+6053 killhouse Pacific_House 3
+6053 killhouse Europeans_House 3
+6053 place BRUTE
+6053 produce BRUTE
+6053 place INIT
+6053 produce INIT
+6053 strikeobj NASPOT 80 182 1 all
+6083 waitgone NASPOT 80 182 1 900
+6084 killhouse USSR_House 3
+6084 killhouse Latin_House 3
+6084 killhouse Chinese_House 3
+6084 killhouse Pacific_House 3
+6084 killhouse Europeans_House 3
+6084 place BRUTE
+6084 produce BRUTE
+6084 place INIT
+6084 produce INIT
+6084 strikeobj NASPOT 80 182 1 all
+6114 waitgone NASPOT 80 182 1 900
+6115 killhouse USSR_House 3
+6115 killhouse Latin_House 3
+6115 killhouse Chinese_House 3
+6115 killhouse Pacific_House 3
+6115 killhouse Europeans_House 3
+6115 place BRUTE
+6115 produce BRUTE
+6115 place INIT
+6115 produce INIT
+6115 strikeobj NAREFN 79 184 1 all
+6145 waitgone NAREFN 79 184 1 900
+6146 killhouse USSR_House 3
+6146 killhouse Latin_House 3
+6146 killhouse Chinese_House 3
+6146 killhouse Pacific_House 3
+6146 killhouse Europeans_House 3
+6146 place BRUTE
+6146 produce BRUTE
+6146 place INIT
+6146 produce INIT
+6146 strikeobj NAREFN 79 184 1 all
+6176 waitgone NAREFN 79 184 1 900
+6177 killhouse USSR_House 3
+6177 killhouse Latin_House 3
+6177 killhouse Chinese_House 3
+6177 killhouse Pacific_House 3
+6177 killhouse Europeans_House 3
+6177 place BRUTE
+6177 produce BRUTE
+6177 place INIT
+6177 produce INIT
+6177 strikeobj NAFLAK 22 135 1 all
+6207 waitgone NAFLAK 22 135 1 900
+6208 killhouse USSR_House 3
+6208 killhouse Latin_House 3
+6208 killhouse Chinese_House 3
+6208 killhouse Pacific_House 3
+6208 killhouse Europeans_House 3
+6208 place BRUTE
+6208 produce BRUTE
+6208 place INIT
+6208 produce INIT
+6208 strikeobj NAFLAK 22 135 1 all
+6238 waitgone NAFLAK 22 135 1 900
+6239 killhouse USSR_House 3
+6239 killhouse Latin_House 3
+6239 killhouse Chinese_House 3
+6239 killhouse Pacific_House 3
+6239 killhouse Europeans_House 3
+6239 place BRUTE
+6239 produce BRUTE
+6239 place INIT
+6239 produce INIT
+6239 strikeobj NALASR 22 131 1 all
+6269 waitgone NALASR 22 131 1 900
+6270 killhouse USSR_House 3
+6270 killhouse Latin_House 3
+6270 killhouse Chinese_House 3
+6270 killhouse Pacific_House 3
+6270 killhouse Europeans_House 3
+6270 place BRUTE
+6270 produce BRUTE
+6270 place INIT
+6270 produce INIT
+6270 strikeobj NALASR 22 131 1 all
+6300 waitgone NALASR 22 131 1 900
+6301 killhouse USSR_House 3
+6301 killhouse Latin_House 3
+6301 killhouse Chinese_House 3
+6301 killhouse Pacific_House 3
+6301 killhouse Europeans_House 3
+6301 place BRUTE
+6301 produce BRUTE
+6301 place INIT
+6301 produce INIT
+6301 strikeobj NAPOWR 18 133 1 all
+6331 waitgone NAPOWR 18 133 1 900
+6332 killhouse USSR_House 3
+6332 killhouse Latin_House 3
+6332 killhouse Chinese_House 3
+6332 killhouse Pacific_House 3
+6332 killhouse Europeans_House 3
+6332 place BRUTE
+6332 produce BRUTE
+6332 place INIT
+6332 produce INIT
+6332 strikeobj NAPOWR 18 133 1 all
+6362 waitgone NAPOWR 18 133 1 900
+6363 killhouse USSR_House 3
+6363 killhouse Latin_House 3
+6363 killhouse Chinese_House 3
+6363 killhouse Pacific_House 3
+6363 killhouse Europeans_House 3
+6363 place BRUTE
+6363 produce BRUTE
+6363 place INIT
+6363 produce INIT
+6363 strikeobj NAWEAP 17 128 1 all
+6393 waitgone NAWEAP 17 128 1 900
+6394 killhouse USSR_House 3
+6394 killhouse Latin_House 3
+6394 killhouse Chinese_House 3
+6394 killhouse Pacific_House 3
+6394 killhouse Europeans_House 3
+6394 place BRUTE
+6394 produce BRUTE
+6394 place INIT
+6394 produce INIT
+6394 strikeobj NAWEAP 17 128 1 all
+6424 waitgone NAWEAP 17 128 1 900
+6425 killhouse USSR_House 3
+6425 killhouse Latin_House 3
+6425 killhouse Chinese_House 3
+6425 killhouse Pacific_House 3
+6425 killhouse Europeans_House 3
+6425 place BRUTE
+6425 produce BRUTE
+6425 place INIT
+6425 produce INIT
+6425 strikeobj NOTHING 94 38 1 all
+6455 waitgone NOTHING 94 38 1 900
+6456 killhouse USSR_House 3
+6456 killhouse Latin_House 3
+6456 killhouse Chinese_House 3
+6456 killhouse Pacific_House 3
+6456 killhouse Europeans_House 3
+6456 place BRUTE
+6456 produce BRUTE
+6456 place INIT
+6456 produce INIT
+6456 strikeobj NOTHING 94 38 1 all
+6486 waitgone NOTHING 94 38 1 900
+6487 killhouse USSR_House 3
+6487 killhouse Latin_House 3
+6487 killhouse Chinese_House 3
+6487 killhouse Pacific_House 3
+6487 killhouse Europeans_House 3
+6487 place BRUTE
+6487 produce BRUTE
+6487 place INIT
+6487 produce INIT
+6487 strikeobj NAHAND 204 125 1 all
+6517 waitgone NAHAND 204 125 1 900
+6518 killhouse USSR_House 3
+6518 killhouse Latin_House 3
+6518 killhouse Chinese_House 3
+6518 killhouse Pacific_House 3
+6518 killhouse Europeans_House 3
+6518 place BRUTE
+6518 produce BRUTE
+6518 place INIT
+6518 produce INIT
+6518 strikeobj NAHAND 204 125 1 all
+6548 waitgone NAHAND 204 125 1 900
+6550 killhouse USSR_House 3
+6550 killhouse Latin_House 3
+6550 killhouse Chinese_House 3
+6550 killhouse Pacific_House 3
+6550 killhouse Europeans_House 3
+6550 place BRUTE
+6550 produce BRUTE
+6550 place INIT
+6550 produce INIT
+6550 strikeobj * 97 195 300 all
+6551 waitgone * 97 195 300 400
+6552 killhouse USSR_House 3
+6552 killhouse Latin_House 3
+6552 killhouse Chinese_House 3
+6552 killhouse Pacific_House 3
+6552 killhouse Europeans_House 3
+6552 place BRUTE
+6552 produce BRUTE
+6552 place INIT
+6552 produce INIT
+6552 strikeobj * 97 195 300 all
+6553 waitgone * 97 195 300 400
+6554 killhouse USSR_House 3
+6554 killhouse Latin_House 3
+6554 killhouse Chinese_House 3
+6554 killhouse Pacific_House 3
+6554 killhouse Europeans_House 3
+6554 place BRUTE
+6554 produce BRUTE
+6554 place INIT
+6554 produce INIT
+6554 strikeobj * 97 195 300 all
+6555 waitgone * 97 195 300 400
+6556 strikeobj GACNST 97 195 300 all
+6556 strikeobj NACNST 97 195 300 all
+6556 strikeobj YACNST 97 195 300 all
+6556 strikeobj GAWEAP 97 195 300 all
+6556 strikeobj NAWEAP 97 195 300 all
+6556 strikeobj YAWEAP 97 195 300 all
+6556 strikeobj GAAIRC 97 195 300 all
+6556 strikeobj GAYARD 97 195 300 all
+6556 strikeobj NAYARD 97 195 300 all
+6556 strikeobj YAYARD 97 195 300 all
+6556 strikeobj GAPILE 97 195 300 all
+6556 strikeobj NAHAND 97 195 300 all
+6556 strikeobj YABRCK 97 195 300 all
+6556 killhouse USSR_House 3
+6556 killhouse Latin_House 3
+6556 killhouse Chinese_House 3
+6556 killhouse Pacific_House 3
+6556 killhouse Europeans_House 3
+6556 place BRUTE
+6556 produce BRUTE
+6556 place INIT
+6556 produce INIT
+6756 killhouse USSR_House 3
+6756 killhouse Latin_House 3
+6756 killhouse Chinese_House 3
+6756 killhouse Pacific_House 3
+6756 killhouse Europeans_House 3
+6756 place BRUTE
+6756 produce BRUTE
+6756 place INIT
+6756 produce INIT
+6956 killhouse USSR_House 3
+6956 killhouse Latin_House 3
+6956 killhouse Chinese_House 3
+6956 killhouse Pacific_House 3
+6956 killhouse Europeans_House 3
+6956 place BRUTE
+6956 produce BRUTE
+6956 place INIT
+6956 produce INIT
+7156 killhouse USSR_House 3
+7156 killhouse Latin_House 3
+7156 killhouse Chinese_House 3
+7156 killhouse Pacific_House 3
+7156 killhouse Europeans_House 3
+7156 place BRUTE
+7156 produce BRUTE
+7156 place INIT
+7156 produce INIT
+7156 strikeobj * 97 195 300 all
+7157 waitgone * 97 195 300 400
+7158 killhouse USSR_House 3
+7158 killhouse Latin_House 3
+7158 killhouse Chinese_House 3
+7158 killhouse Pacific_House 3
+7158 killhouse Europeans_House 3
+7158 place BRUTE
+7158 produce BRUTE
+7158 place INIT
+7158 produce INIT
+7158 strikeobj * 97 195 300 all
+7159 waitgone * 97 195 300 400
+7160 killhouse USSR_House 3
+7160 killhouse Latin_House 3
+7160 killhouse Chinese_House 3
+7160 killhouse Pacific_House 3
+7160 killhouse Europeans_House 3
+7160 place BRUTE
+7160 produce BRUTE
+7160 place INIT
+7160 produce INIT
+7160 strikeobj * 97 195 300 all
+7161 waitgone * 97 195 300 400
+7162 killhouse USSR_House 3
+7162 killhouse Latin_House 3
+7162 killhouse Chinese_House 3
+7162 killhouse Pacific_House 3
+7162 killhouse Europeans_House 3
+7162 place BRUTE
+7162 produce BRUTE
+7162 place INIT
+7162 produce INIT
+7162 strikeobj * 97 195 300 all
+7163 waitgone * 97 195 300 400
+7164 strikeobj GACNST 97 195 300 all
+7164 strikeobj NACNST 97 195 300 all
+7164 strikeobj YACNST 97 195 300 all
+7164 strikeobj GAWEAP 97 195 300 all
+7164 strikeobj NAWEAP 97 195 300 all
+7164 strikeobj YAWEAP 97 195 300 all
+7164 strikeobj GAAIRC 97 195 300 all
+7164 strikeobj GAYARD 97 195 300 all
+7164 strikeobj NAYARD 97 195 300 all
+7164 strikeobj YAYARD 97 195 300 all
+7164 strikeobj GAPILE 97 195 300 all
+7164 strikeobj NAHAND 97 195 300 all
+7164 strikeobj YABRCK 97 195 300 all
+7164 killhouse USSR_House 3
+7164 killhouse Latin_House 3
+7164 killhouse Chinese_House 3
+7164 killhouse Pacific_House 3
+7164 killhouse Europeans_House 3
+7164 place BRUTE
+7164 produce BRUTE
+7164 place INIT
+7164 produce INIT
+7364 killhouse USSR_House 3
+7364 killhouse Latin_House 3
+7364 killhouse Chinese_House 3
+7364 killhouse Pacific_House 3
+7364 killhouse Europeans_House 3
+7364 place BRUTE
+7364 produce BRUTE
+7364 place INIT
+7364 produce INIT
+7564 killhouse USSR_House 3
+7564 killhouse Latin_House 3
+7564 killhouse Chinese_House 3
+7564 killhouse Pacific_House 3
+7564 killhouse Europeans_House 3
+7564 place BRUTE
+7564 produce BRUTE
+7564 place INIT
+7564 produce INIT
+7764 killhouse USSR_House 3
+7764 killhouse Latin_House 3
+7764 killhouse Chinese_House 3
+7764 killhouse Pacific_House 3
+7764 killhouse Europeans_House 3
+7764 place BRUTE
+7764 produce BRUTE
+7764 place INIT
+7764 produce INIT
+7764 strikeobj * 97 195 300 all
+7765 waitgone * 97 195 300 400
+7766 killhouse USSR_House 3
+7766 killhouse Latin_House 3
+7766 killhouse Chinese_House 3
+7766 killhouse Pacific_House 3
+7766 killhouse Europeans_House 3
+7766 place BRUTE
+7766 produce BRUTE
+7766 place INIT
+7766 produce INIT
+7766 strikeobj * 97 195 300 all
+7767 waitgone * 97 195 300 400
+7768 killhouse USSR_House 3
+7768 killhouse Latin_House 3
+7768 killhouse Chinese_House 3
+7768 killhouse Pacific_House 3
+7768 killhouse Europeans_House 3
+7768 place BRUTE
+7768 produce BRUTE
+7768 place INIT
+7768 produce INIT
+7768 strikeobj * 97 195 300 all
+7769 waitgone * 97 195 300 400
+7770 killhouse USSR_House 3
+7770 killhouse Latin_House 3
+7770 killhouse Chinese_House 3
+7770 killhouse Pacific_House 3
+7770 killhouse Europeans_House 3
+7770 place BRUTE
+7770 produce BRUTE
+7770 place INIT
+7770 produce INIT
+7770 strikeobj * 97 195 300 all
+7771 waitgone * 97 195 300 400
+7772 strikeobj GACNST 97 195 300 all
+7772 strikeobj NACNST 97 195 300 all
+7772 strikeobj YACNST 97 195 300 all
+7772 strikeobj GAWEAP 97 195 300 all
+7772 strikeobj NAWEAP 97 195 300 all
+7772 strikeobj YAWEAP 97 195 300 all
+7772 strikeobj GAAIRC 97 195 300 all
+7772 strikeobj GAYARD 97 195 300 all
+7772 strikeobj NAYARD 97 195 300 all
+7772 strikeobj YAYARD 97 195 300 all
+7772 strikeobj GAPILE 97 195 300 all
+7772 strikeobj NAHAND 97 195 300 all
+7772 strikeobj YABRCK 97 195 300 all
+7772 killhouse USSR_House 3
+7772 killhouse Latin_House 3
+7772 killhouse Chinese_House 3
+7772 killhouse Pacific_House 3
+7772 killhouse Europeans_House 3
+7772 place BRUTE
+7772 produce BRUTE
+7772 place INIT
+7772 produce INIT
+7972 killhouse USSR_House 3
+7972 killhouse Latin_House 3
+7972 killhouse Chinese_House 3
+7972 killhouse Pacific_House 3
+7972 killhouse Europeans_House 3
+7972 place BRUTE
+7972 produce BRUTE
+7972 place INIT
+7972 produce INIT
+8172 killhouse USSR_House 3
+8172 killhouse Latin_House 3
+8172 killhouse Chinese_House 3
+8172 killhouse Pacific_House 3
+8172 killhouse Europeans_House 3
+8172 place BRUTE
+8172 produce BRUTE
+8172 place INIT
+8172 produce INIT
+8372 killhouse USSR_House 3
+8372 killhouse Latin_House 3
+8372 killhouse Chinese_House 3
+8372 killhouse Pacific_House 3
+8372 killhouse Europeans_House 3
+8372 place BRUTE
+8372 produce BRUTE
+8372 place INIT
+8372 produce INIT
+8372 strikeobj * 97 195 300 all
+8373 waitgone * 97 195 300 400
+8374 killhouse USSR_House 3
+8374 killhouse Latin_House 3
+8374 killhouse Chinese_House 3
+8374 killhouse Pacific_House 3
+8374 killhouse Europeans_House 3
+8374 place BRUTE
+8374 produce BRUTE
+8374 place INIT
+8374 produce INIT
+8374 strikeobj * 97 195 300 all
+8375 waitgone * 97 195 300 400
+8376 killhouse USSR_House 3
+8376 killhouse Latin_House 3
+8376 killhouse Chinese_House 3
+8376 killhouse Pacific_House 3
+8376 killhouse Europeans_House 3
+8376 place BRUTE
+8376 produce BRUTE
+8376 place INIT
+8376 produce INIT
+8376 strikeobj * 97 195 300 all
+8377 waitgone * 97 195 300 400
+8378 killhouse USSR_House 3
+8378 killhouse Latin_House 3
+8378 killhouse Chinese_House 3
+8378 killhouse Pacific_House 3
+8378 killhouse Europeans_House 3
+8378 place BRUTE
+8378 produce BRUTE
+8378 place INIT
+8378 produce INIT
+8378 strikeobj * 97 195 300 all
+8379 waitgone * 97 195 300 400
+8380 strikeobj GACNST 97 195 300 all
+8380 strikeobj NACNST 97 195 300 all
+8380 strikeobj YACNST 97 195 300 all
+8380 strikeobj GAWEAP 97 195 300 all
+8380 strikeobj NAWEAP 97 195 300 all
+8380 strikeobj YAWEAP 97 195 300 all
+8380 strikeobj GAAIRC 97 195 300 all
+8380 strikeobj GAYARD 97 195 300 all
+8380 strikeobj NAYARD 97 195 300 all
+8380 strikeobj YAYARD 97 195 300 all
+8380 strikeobj GAPILE 97 195 300 all
+8380 strikeobj NAHAND 97 195 300 all
+8380 strikeobj YABRCK 97 195 300 all
+8380 killhouse USSR_House 3
+8380 killhouse Latin_House 3
+8380 killhouse Chinese_House 3
+8380 killhouse Pacific_House 3
+8380 killhouse Europeans_House 3
+8380 place BRUTE
+8380 produce BRUTE
+8380 place INIT
+8380 produce INIT
+8580 killhouse USSR_House 3
+8580 killhouse Latin_House 3
+8580 killhouse Chinese_House 3
+8580 killhouse Pacific_House 3
+8580 killhouse Europeans_House 3
+8580 place BRUTE
+8580 produce BRUTE
+8580 place INIT
+8580 produce INIT
+8780 killhouse USSR_House 3
+8780 killhouse Latin_House 3
+8780 killhouse Chinese_House 3
+8780 killhouse Pacific_House 3
+8780 killhouse Europeans_House 3
+8780 place BRUTE
+8780 produce BRUTE
+8780 place INIT
+8780 produce INIT
+8980 killhouse USSR_House 3
+8980 killhouse Latin_House 3
+8980 killhouse Chinese_House 3
+8980 killhouse Pacific_House 3
+8980 killhouse Europeans_House 3
+8980 place BRUTE
+8980 produce BRUTE
+8980 place INIT
+8980 produce INIT
+8980 strikeobj * 97 195 300 all
+8981 waitgone * 97 195 300 400
+8982 killhouse USSR_House 3
+8982 killhouse Latin_House 3
+8982 killhouse Chinese_House 3
+8982 killhouse Pacific_House 3
+8982 killhouse Europeans_House 3
+8982 place BRUTE
+8982 produce BRUTE
+8982 place INIT
+8982 produce INIT
+8982 strikeobj * 97 195 300 all
+8983 waitgone * 97 195 300 400
+8984 killhouse USSR_House 3
+8984 killhouse Latin_House 3
+8984 killhouse Chinese_House 3
+8984 killhouse Pacific_House 3
+8984 killhouse Europeans_House 3
+8984 place BRUTE
+8984 produce BRUTE
+8984 place INIT
+8984 produce INIT
+8984 strikeobj * 97 195 300 all
+8985 waitgone * 97 195 300 400
+8986 killhouse USSR_House 3
+8986 killhouse Latin_House 3
+8986 killhouse Chinese_House 3
+8986 killhouse Pacific_House 3
+8986 killhouse Europeans_House 3
+8986 place BRUTE
+8986 produce BRUTE
+8986 place INIT
+8986 produce INIT
+8986 strikeobj * 97 195 300 all
+8987 waitgone * 97 195 300 400
+8988 strikeobj GACNST 97 195 300 all
+8988 strikeobj NACNST 97 195 300 all
+8988 strikeobj YACNST 97 195 300 all
+8988 strikeobj GAWEAP 97 195 300 all
+8988 strikeobj NAWEAP 97 195 300 all
+8988 strikeobj YAWEAP 97 195 300 all
+8988 strikeobj GAAIRC 97 195 300 all
+8988 strikeobj GAYARD 97 195 300 all
+8988 strikeobj NAYARD 97 195 300 all
+8988 strikeobj YAYARD 97 195 300 all
+8988 strikeobj GAPILE 97 195 300 all
+8988 strikeobj NAHAND 97 195 300 all
+8988 strikeobj YABRCK 97 195 300 all
+8988 killhouse USSR_House 3
+8988 killhouse Latin_House 3
+8988 killhouse Chinese_House 3
+8988 killhouse Pacific_House 3
+8988 killhouse Europeans_House 3
+8988 place BRUTE
+8988 produce BRUTE
+8988 place INIT
+8988 produce INIT
+9188 killhouse USSR_House 3
+9188 killhouse Latin_House 3
+9188 killhouse Chinese_House 3
+9188 killhouse Pacific_House 3
+9188 killhouse Europeans_House 3
+9188 place BRUTE
+9188 produce BRUTE
+9188 place INIT
+9188 produce INIT
+9388 killhouse USSR_House 3
+9388 killhouse Latin_House 3
+9388 killhouse Chinese_House 3
+9388 killhouse Pacific_House 3
+9388 killhouse Europeans_House 3
+9388 place BRUTE
+9388 produce BRUTE
+9388 place INIT
+9388 produce INIT
+9588 killhouse USSR_House 3
+9588 killhouse Latin_House 3
+9588 killhouse Chinese_House 3
+9588 killhouse Pacific_House 3
+9588 killhouse Europeans_House 3
+9588 place BRUTE
+9588 produce BRUTE
+9588 place INIT
+9588 produce INIT
+9588 strikeobj * 97 195 300 all
+9589 waitgone * 97 195 300 400
+9591 waittrigger 01000295 1500
+9592 waittrigger 01000484 2500
+9593 findpath ASSN 98 58
+9594 clickon ASSN 98 56
+9594 killhouse USSR_House 3
+9594 killhouse Latin_House 3
+9594 killhouse Chinese_House 3
+9594 killhouse Pacific_House 3
+9594 killhouse Europeans_House 3
+9594 place BRUTE
+9594 produce BRUTE
+9594 place INIT
+9594 produce INIT
+9594 forceshield SHAD 300
+10094 clickon ASSN 98 56
+10094 killhouse USSR_House 3
+10094 killhouse Latin_House 3
+10094 killhouse Chinese_House 3
+10094 killhouse Pacific_House 3
+10094 killhouse Europeans_House 3
+10094 place BRUTE
+10094 produce BRUTE
+10094 place INIT
+10094 produce INIT
+10094 forceshield SHAD 300
+10594 clickon ASSN 98 56
+10594 killhouse USSR_House 3
+10594 killhouse Latin_House 3
+10594 killhouse Chinese_House 3
+10594 killhouse Pacific_House 3
+10594 killhouse Europeans_House 3
+10594 place BRUTE
+10594 produce BRUTE
+10594 place INIT
+10594 produce INIT
+10594 forceshield SHAD 300
+11094 clickon ASSN 98 56
+11094 killhouse USSR_House 3
+11094 killhouse Latin_House 3
+11094 killhouse Chinese_House 3
+11094 killhouse Pacific_House 3
+11094 killhouse Europeans_House 3
+11094 place BRUTE
+11094 produce BRUTE
+11094 place INIT
+11094 produce INIT
+11094 forceshield SHAD 300
+11594 clickon ASSN 98 56
+11594 killhouse USSR_House 3
+11594 killhouse Latin_House 3
+11594 killhouse Chinese_House 3
+11594 killhouse Pacific_House 3
+11594 killhouse Europeans_House 3
+11594 place BRUTE
+11594 produce BRUTE
+11594 place INIT
+11594 produce INIT
+11594 forceshield SHAD 300
+12094 clickon ASSN 98 56
+12094 killhouse USSR_House 3
+12094 killhouse Latin_House 3
+12094 killhouse Chinese_House 3
+12094 killhouse Pacific_House 3
+12094 killhouse Europeans_House 3
+12094 place BRUTE
+12094 produce BRUTE
+12094 place INIT
+12094 produce INIT
+12094 forceshield SHAD 300
+12594 clickon ASSN 98 56
+12594 killhouse USSR_House 3
+12594 killhouse Latin_House 3
+12594 killhouse Chinese_House 3
+12594 killhouse Pacific_House 3
+12594 killhouse Europeans_House 3
+12594 place BRUTE
+12594 produce BRUTE
+12594 place INIT
+12594 produce INIT
+12594 forceshield SHAD 300
+13094 clickon ASSN 98 56
+13094 killhouse USSR_House 3
+13094 killhouse Latin_House 3
+13094 killhouse Chinese_House 3
+13094 killhouse Pacific_House 3
+13094 killhouse Europeans_House 3
+13094 place BRUTE
+13094 produce BRUTE
+13094 place INIT
+13094 produce INIT
+13094 forceshield SHAD 300
+13594 clickon ASSN 98 56
+13594 killhouse USSR_House 3
+13594 killhouse Latin_House 3
+13594 killhouse Chinese_House 3
+13594 killhouse Pacific_House 3
+13594 killhouse Europeans_House 3
+13594 place BRUTE
+13594 produce BRUTE
+13594 place INIT
+13594 produce INIT
+13594 forceshield SHAD 300
+14094 clickon ASSN 98 56
+14094 killhouse USSR_House 3
+14094 killhouse Latin_House 3
+14094 killhouse Chinese_House 3
+14094 killhouse Pacific_House 3
+14094 killhouse Europeans_House 3
+14094 place BRUTE
+14094 produce BRUTE
+14094 place INIT
+14094 produce INIT
+14094 forceshield SHAD 300
+14594 clickon ASSN 98 56
+14594 killhouse USSR_House 3
+14594 killhouse Latin_House 3
+14594 killhouse Chinese_House 3
+14594 killhouse Pacific_House 3
+14594 killhouse Europeans_House 3
+14594 place BRUTE
+14594 produce BRUTE
+14594 place INIT
+14594 produce INIT
+14594 forceshield SHAD 300
+15094 clickon ASSN 98 56
+15094 killhouse USSR_House 3
+15094 killhouse Latin_House 3
+15094 killhouse Chinese_House 3
+15094 killhouse Pacific_House 3
+15094 killhouse Europeans_House 3
+15094 place BRUTE
+15094 produce BRUTE
+15094 place INIT
+15094 produce INIT
+15094 forceshield SHAD 300
+15594 waittrigger 01000488 3000
+15595 waittrigger 01000496 1500
+15896 quit

@@ -1,1012 +1,3486 @@
-; Mental Omega Allied mission Allied 11 Panic (APANIC): the BFRT convoy drives its whole route (about 15000 frames) while every USSR, Chinese, RU_Forces and CN_Forces unit is killed each 60 frames so the ambush groups cannot destroy it (named with their underscores, which killhouse reads as spaces after trying the exact name); the MCV deploys on its own; forced: the four enemy bases are destroyed once the BFRT is in position, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-panic-win.txt -Mods MentalOmega -Map APANIC.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 11: Panic Cycle [APANIC] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-panic-win.txt -Mods MentalOmega -Map APANIC.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The convoy drives its whole route, the player builds a base, and his tanks destroy the Soviet bases.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and AMCV, BFRT are kept under a force shield.
+; Expected: "Game end: Europeans House win" near frame 47700 by trigger 01000176.
 1 triggerlog 1
-600 killhouse USSR 2
-600 killhouse Chinese 2
-600 killhouse RU_Forces 2
-600 killhouse CN_Forces 2
-660 killhouse USSR 2
-660 killhouse Chinese 2
-660 killhouse RU_Forces 2
-660 killhouse CN_Forces 2
-720 killhouse USSR 2
-720 killhouse Chinese 2
-720 killhouse RU_Forces 2
-720 killhouse CN_Forces 2
-780 killhouse USSR 2
-780 killhouse Chinese 2
-780 killhouse RU_Forces 2
-780 killhouse CN_Forces 2
-840 killhouse USSR 2
-840 killhouse Chinese 2
-840 killhouse RU_Forces 2
-840 killhouse CN_Forces 2
-900 killhouse USSR 2
-900 killhouse Chinese 2
-900 killhouse RU_Forces 2
-900 killhouse CN_Forces 2
-960 killhouse USSR 2
-960 killhouse Chinese 2
-960 killhouse RU_Forces 2
-960 killhouse CN_Forces 2
-1020 killhouse USSR 2
-1020 killhouse Chinese 2
-1020 killhouse RU_Forces 2
-1020 killhouse CN_Forces 2
-1080 killhouse USSR 2
-1080 killhouse Chinese 2
-1080 killhouse RU_Forces 2
-1080 killhouse CN_Forces 2
-1140 killhouse USSR 2
-1140 killhouse Chinese 2
-1140 killhouse RU_Forces 2
-1140 killhouse CN_Forces 2
-1200 killhouse USSR 2
-1200 killhouse Chinese 2
-1200 killhouse RU_Forces 2
-1200 killhouse CN_Forces 2
-1260 killhouse USSR 2
-1260 killhouse Chinese 2
-1260 killhouse RU_Forces 2
-1260 killhouse CN_Forces 2
-1320 killhouse USSR 2
-1320 killhouse Chinese 2
-1320 killhouse RU_Forces 2
-1320 killhouse CN_Forces 2
-1380 killhouse USSR 2
-1380 killhouse Chinese 2
-1380 killhouse RU_Forces 2
-1380 killhouse CN_Forces 2
-1440 killhouse USSR 2
-1440 killhouse Chinese 2
-1440 killhouse RU_Forces 2
-1440 killhouse CN_Forces 2
-1500 killhouse USSR 2
-1500 killhouse Chinese 2
-1500 killhouse RU_Forces 2
-1500 killhouse CN_Forces 2
-1560 killhouse USSR 2
-1560 killhouse Chinese 2
-1560 killhouse RU_Forces 2
-1560 killhouse CN_Forces 2
-1620 killhouse USSR 2
-1620 killhouse Chinese 2
-1620 killhouse RU_Forces 2
-1620 killhouse CN_Forces 2
-1680 killhouse USSR 2
-1680 killhouse Chinese 2
-1680 killhouse RU_Forces 2
-1680 killhouse CN_Forces 2
-1740 killhouse USSR 2
-1740 killhouse Chinese 2
-1740 killhouse RU_Forces 2
-1740 killhouse CN_Forces 2
-1800 killhouse USSR 2
-1800 killhouse Chinese 2
-1800 killhouse RU_Forces 2
-1800 killhouse CN_Forces 2
-1860 killhouse USSR 2
-1860 killhouse Chinese 2
-1860 killhouse RU_Forces 2
-1860 killhouse CN_Forces 2
-1920 killhouse USSR 2
-1920 killhouse Chinese 2
-1920 killhouse RU_Forces 2
-1920 killhouse CN_Forces 2
-1980 killhouse USSR 2
-1980 killhouse Chinese 2
-1980 killhouse RU_Forces 2
-1980 killhouse CN_Forces 2
-2040 killhouse USSR 2
-2040 killhouse Chinese 2
-2040 killhouse RU_Forces 2
-2040 killhouse CN_Forces 2
-2100 killhouse USSR 2
-2100 killhouse Chinese 2
-2100 killhouse RU_Forces 2
-2100 killhouse CN_Forces 2
-2160 killhouse USSR 2
-2160 killhouse Chinese 2
-2160 killhouse RU_Forces 2
-2160 killhouse CN_Forces 2
-2220 killhouse USSR 2
-2220 killhouse Chinese 2
-2220 killhouse RU_Forces 2
-2220 killhouse CN_Forces 2
-2280 killhouse USSR 2
-2280 killhouse Chinese 2
-2280 killhouse RU_Forces 2
-2280 killhouse CN_Forces 2
-2340 killhouse USSR 2
-2340 killhouse Chinese 2
-2340 killhouse RU_Forces 2
-2340 killhouse CN_Forces 2
-2400 killhouse USSR 2
-2400 killhouse Chinese 2
-2400 killhouse RU_Forces 2
-2400 killhouse CN_Forces 2
-2460 killhouse USSR 2
-2460 killhouse Chinese 2
-2460 killhouse RU_Forces 2
-2460 killhouse CN_Forces 2
-2520 killhouse USSR 2
-2520 killhouse Chinese 2
-2520 killhouse RU_Forces 2
-2520 killhouse CN_Forces 2
-2580 killhouse USSR 2
-2580 killhouse Chinese 2
-2580 killhouse RU_Forces 2
-2580 killhouse CN_Forces 2
-2640 killhouse USSR 2
-2640 killhouse Chinese 2
-2640 killhouse RU_Forces 2
-2640 killhouse CN_Forces 2
-2700 killhouse USSR 2
-2700 killhouse Chinese 2
-2700 killhouse RU_Forces 2
-2700 killhouse CN_Forces 2
-2760 killhouse USSR 2
-2760 killhouse Chinese 2
-2760 killhouse RU_Forces 2
-2760 killhouse CN_Forces 2
-2820 killhouse USSR 2
-2820 killhouse Chinese 2
-2820 killhouse RU_Forces 2
-2820 killhouse CN_Forces 2
-2880 killhouse USSR 2
-2880 killhouse Chinese 2
-2880 killhouse RU_Forces 2
-2880 killhouse CN_Forces 2
-2940 killhouse USSR 2
-2940 killhouse Chinese 2
-2940 killhouse RU_Forces 2
-2940 killhouse CN_Forces 2
-3000 killhouse USSR 2
-3000 killhouse Chinese 2
-3000 killhouse RU_Forces 2
-3000 killhouse CN_Forces 2
-3060 killhouse USSR 2
-3060 killhouse Chinese 2
-3060 killhouse RU_Forces 2
-3060 killhouse CN_Forces 2
-3120 killhouse USSR 2
-3120 killhouse Chinese 2
-3120 killhouse RU_Forces 2
-3120 killhouse CN_Forces 2
-3180 killhouse USSR 2
-3180 killhouse Chinese 2
-3180 killhouse RU_Forces 2
-3180 killhouse CN_Forces 2
-3240 killhouse USSR 2
-3240 killhouse Chinese 2
-3240 killhouse RU_Forces 2
-3240 killhouse CN_Forces 2
-3300 killhouse USSR 2
-3300 killhouse Chinese 2
-3300 killhouse RU_Forces 2
-3300 killhouse CN_Forces 2
-3360 killhouse USSR 2
-3360 killhouse Chinese 2
-3360 killhouse RU_Forces 2
-3360 killhouse CN_Forces 2
-3420 killhouse USSR 2
-3420 killhouse Chinese 2
-3420 killhouse RU_Forces 2
-3420 killhouse CN_Forces 2
-3480 killhouse USSR 2
-3480 killhouse Chinese 2
-3480 killhouse RU_Forces 2
-3480 killhouse CN_Forces 2
-3540 killhouse USSR 2
-3540 killhouse Chinese 2
-3540 killhouse RU_Forces 2
-3540 killhouse CN_Forces 2
-3600 killhouse USSR 2
-3600 killhouse Chinese 2
-3600 killhouse RU_Forces 2
-3600 killhouse CN_Forces 2
-3660 killhouse USSR 2
-3660 killhouse Chinese 2
-3660 killhouse RU_Forces 2
-3660 killhouse CN_Forces 2
-3720 killhouse USSR 2
-3720 killhouse Chinese 2
-3720 killhouse RU_Forces 2
-3720 killhouse CN_Forces 2
-3780 killhouse USSR 2
-3780 killhouse Chinese 2
-3780 killhouse RU_Forces 2
-3780 killhouse CN_Forces 2
-3840 killhouse USSR 2
-3840 killhouse Chinese 2
-3840 killhouse RU_Forces 2
-3840 killhouse CN_Forces 2
-3900 killhouse USSR 2
-3900 killhouse Chinese 2
-3900 killhouse RU_Forces 2
-3900 killhouse CN_Forces 2
-3960 killhouse USSR 2
-3960 killhouse Chinese 2
-3960 killhouse RU_Forces 2
-3960 killhouse CN_Forces 2
-4020 killhouse USSR 2
-4020 killhouse Chinese 2
-4020 killhouse RU_Forces 2
-4020 killhouse CN_Forces 2
-4080 killhouse USSR 2
-4080 killhouse Chinese 2
-4080 killhouse RU_Forces 2
-4080 killhouse CN_Forces 2
-4140 killhouse USSR 2
-4140 killhouse Chinese 2
-4140 killhouse RU_Forces 2
-4140 killhouse CN_Forces 2
-4200 killhouse USSR 2
-4200 killhouse Chinese 2
-4200 killhouse RU_Forces 2
-4200 killhouse CN_Forces 2
-4260 killhouse USSR 2
-4260 killhouse Chinese 2
-4260 killhouse RU_Forces 2
-4260 killhouse CN_Forces 2
-4320 killhouse USSR 2
-4320 killhouse Chinese 2
-4320 killhouse RU_Forces 2
-4320 killhouse CN_Forces 2
-4380 killhouse USSR 2
-4380 killhouse Chinese 2
-4380 killhouse RU_Forces 2
-4380 killhouse CN_Forces 2
-4440 killhouse USSR 2
-4440 killhouse Chinese 2
-4440 killhouse RU_Forces 2
-4440 killhouse CN_Forces 2
-4500 killhouse USSR 2
-4500 killhouse Chinese 2
-4500 killhouse RU_Forces 2
-4500 killhouse CN_Forces 2
-4560 killhouse USSR 2
-4560 killhouse Chinese 2
-4560 killhouse RU_Forces 2
-4560 killhouse CN_Forces 2
-4620 killhouse USSR 2
-4620 killhouse Chinese 2
-4620 killhouse RU_Forces 2
-4620 killhouse CN_Forces 2
-4680 killhouse USSR 2
-4680 killhouse Chinese 2
-4680 killhouse RU_Forces 2
-4680 killhouse CN_Forces 2
-4740 killhouse USSR 2
-4740 killhouse Chinese 2
-4740 killhouse RU_Forces 2
-4740 killhouse CN_Forces 2
-4800 killhouse USSR 2
-4800 killhouse Chinese 2
-4800 killhouse RU_Forces 2
-4800 killhouse CN_Forces 2
-4860 killhouse USSR 2
-4860 killhouse Chinese 2
-4860 killhouse RU_Forces 2
-4860 killhouse CN_Forces 2
-4920 killhouse USSR 2
-4920 killhouse Chinese 2
-4920 killhouse RU_Forces 2
-4920 killhouse CN_Forces 2
-4980 killhouse USSR 2
-4980 killhouse Chinese 2
-4980 killhouse RU_Forces 2
-4980 killhouse CN_Forces 2
-5040 killhouse USSR 2
-5040 killhouse Chinese 2
-5040 killhouse RU_Forces 2
-5040 killhouse CN_Forces 2
-5100 killhouse USSR 2
-5100 killhouse Chinese 2
-5100 killhouse RU_Forces 2
-5100 killhouse CN_Forces 2
-5160 killhouse USSR 2
-5160 killhouse Chinese 2
-5160 killhouse RU_Forces 2
-5160 killhouse CN_Forces 2
-5220 killhouse USSR 2
-5220 killhouse Chinese 2
-5220 killhouse RU_Forces 2
-5220 killhouse CN_Forces 2
-5280 killhouse USSR 2
-5280 killhouse Chinese 2
-5280 killhouse RU_Forces 2
-5280 killhouse CN_Forces 2
-5340 killhouse USSR 2
-5340 killhouse Chinese 2
-5340 killhouse RU_Forces 2
-5340 killhouse CN_Forces 2
-5400 killhouse USSR 2
-5400 killhouse Chinese 2
-5400 killhouse RU_Forces 2
-5400 killhouse CN_Forces 2
-5460 killhouse USSR 2
-5460 killhouse Chinese 2
-5460 killhouse RU_Forces 2
-5460 killhouse CN_Forces 2
-5520 killhouse USSR 2
-5520 killhouse Chinese 2
-5520 killhouse RU_Forces 2
-5520 killhouse CN_Forces 2
-5580 killhouse USSR 2
-5580 killhouse Chinese 2
-5580 killhouse RU_Forces 2
-5580 killhouse CN_Forces 2
-5640 killhouse USSR 2
-5640 killhouse Chinese 2
-5640 killhouse RU_Forces 2
-5640 killhouse CN_Forces 2
-5700 killhouse USSR 2
-5700 killhouse Chinese 2
-5700 killhouse RU_Forces 2
-5700 killhouse CN_Forces 2
-5760 killhouse USSR 2
-5760 killhouse Chinese 2
-5760 killhouse RU_Forces 2
-5760 killhouse CN_Forces 2
-5820 killhouse USSR 2
-5820 killhouse Chinese 2
-5820 killhouse RU_Forces 2
-5820 killhouse CN_Forces 2
-5880 killhouse USSR 2
-5880 killhouse Chinese 2
-5880 killhouse RU_Forces 2
-5880 killhouse CN_Forces 2
-5940 killhouse USSR 2
-5940 killhouse Chinese 2
-5940 killhouse RU_Forces 2
-5940 killhouse CN_Forces 2
-6000 killhouse USSR 2
-6000 killhouse Chinese 2
-6000 killhouse RU_Forces 2
-6000 killhouse CN_Forces 2
-6060 killhouse USSR 2
-6060 killhouse Chinese 2
-6060 killhouse RU_Forces 2
-6060 killhouse CN_Forces 2
-6120 killhouse USSR 2
-6120 killhouse Chinese 2
-6120 killhouse RU_Forces 2
-6120 killhouse CN_Forces 2
-6180 killhouse USSR 2
-6180 killhouse Chinese 2
-6180 killhouse RU_Forces 2
-6180 killhouse CN_Forces 2
-6240 killhouse USSR 2
-6240 killhouse Chinese 2
-6240 killhouse RU_Forces 2
-6240 killhouse CN_Forces 2
-6300 killhouse USSR 2
-6300 killhouse Chinese 2
-6300 killhouse RU_Forces 2
-6300 killhouse CN_Forces 2
-6360 killhouse USSR 2
-6360 killhouse Chinese 2
-6360 killhouse RU_Forces 2
-6360 killhouse CN_Forces 2
-6420 killhouse USSR 2
-6420 killhouse Chinese 2
-6420 killhouse RU_Forces 2
-6420 killhouse CN_Forces 2
-6480 killhouse USSR 2
-6480 killhouse Chinese 2
-6480 killhouse RU_Forces 2
-6480 killhouse CN_Forces 2
-6540 killhouse USSR 2
-6540 killhouse Chinese 2
-6540 killhouse RU_Forces 2
-6540 killhouse CN_Forces 2
-6600 killhouse USSR 2
-6600 killhouse Chinese 2
-6600 killhouse RU_Forces 2
-6600 killhouse CN_Forces 2
-6660 killhouse USSR 2
-6660 killhouse Chinese 2
-6660 killhouse RU_Forces 2
-6660 killhouse CN_Forces 2
-6720 killhouse USSR 2
-6720 killhouse Chinese 2
-6720 killhouse RU_Forces 2
-6720 killhouse CN_Forces 2
-6780 killhouse USSR 2
-6780 killhouse Chinese 2
-6780 killhouse RU_Forces 2
-6780 killhouse CN_Forces 2
-6840 killhouse USSR 2
-6840 killhouse Chinese 2
-6840 killhouse RU_Forces 2
-6840 killhouse CN_Forces 2
-6900 killhouse USSR 2
-6900 killhouse Chinese 2
-6900 killhouse RU_Forces 2
-6900 killhouse CN_Forces 2
-6960 killhouse USSR 2
-6960 killhouse Chinese 2
-6960 killhouse RU_Forces 2
-6960 killhouse CN_Forces 2
-7020 killhouse USSR 2
-7020 killhouse Chinese 2
-7020 killhouse RU_Forces 2
-7020 killhouse CN_Forces 2
-7080 killhouse USSR 2
-7080 killhouse Chinese 2
-7080 killhouse RU_Forces 2
-7080 killhouse CN_Forces 2
-7140 killhouse USSR 2
-7140 killhouse Chinese 2
-7140 killhouse RU_Forces 2
-7140 killhouse CN_Forces 2
-7200 killhouse USSR 2
-7200 killhouse Chinese 2
-7200 killhouse RU_Forces 2
-7200 killhouse CN_Forces 2
-7260 killhouse USSR 2
-7260 killhouse Chinese 2
-7260 killhouse RU_Forces 2
-7260 killhouse CN_Forces 2
-7320 killhouse USSR 2
-7320 killhouse Chinese 2
-7320 killhouse RU_Forces 2
-7320 killhouse CN_Forces 2
-7380 killhouse USSR 2
-7380 killhouse Chinese 2
-7380 killhouse RU_Forces 2
-7380 killhouse CN_Forces 2
-7440 killhouse USSR 2
-7440 killhouse Chinese 2
-7440 killhouse RU_Forces 2
-7440 killhouse CN_Forces 2
-7500 killhouse USSR 2
-7500 killhouse Chinese 2
-7500 killhouse RU_Forces 2
-7500 killhouse CN_Forces 2
-7560 killhouse USSR 2
-7560 killhouse Chinese 2
-7560 killhouse RU_Forces 2
-7560 killhouse CN_Forces 2
-7620 killhouse USSR 2
-7620 killhouse Chinese 2
-7620 killhouse RU_Forces 2
-7620 killhouse CN_Forces 2
-7680 killhouse USSR 2
-7680 killhouse Chinese 2
-7680 killhouse RU_Forces 2
-7680 killhouse CN_Forces 2
-7740 killhouse USSR 2
-7740 killhouse Chinese 2
-7740 killhouse RU_Forces 2
-7740 killhouse CN_Forces 2
-7800 killhouse USSR 2
-7800 killhouse Chinese 2
-7800 killhouse RU_Forces 2
-7800 killhouse CN_Forces 2
-7860 killhouse USSR 2
-7860 killhouse Chinese 2
-7860 killhouse RU_Forces 2
-7860 killhouse CN_Forces 2
-7920 killhouse USSR 2
-7920 killhouse Chinese 2
-7920 killhouse RU_Forces 2
-7920 killhouse CN_Forces 2
-7980 killhouse USSR 2
-7980 killhouse Chinese 2
-7980 killhouse RU_Forces 2
-7980 killhouse CN_Forces 2
-8040 killhouse USSR 2
-8040 killhouse Chinese 2
-8040 killhouse RU_Forces 2
-8040 killhouse CN_Forces 2
-8100 killhouse USSR 2
-8100 killhouse Chinese 2
-8100 killhouse RU_Forces 2
-8100 killhouse CN_Forces 2
-8160 killhouse USSR 2
-8160 killhouse Chinese 2
-8160 killhouse RU_Forces 2
-8160 killhouse CN_Forces 2
-8220 killhouse USSR 2
-8220 killhouse Chinese 2
-8220 killhouse RU_Forces 2
-8220 killhouse CN_Forces 2
-8280 killhouse USSR 2
-8280 killhouse Chinese 2
-8280 killhouse RU_Forces 2
-8280 killhouse CN_Forces 2
-8340 killhouse USSR 2
-8340 killhouse Chinese 2
-8340 killhouse RU_Forces 2
-8340 killhouse CN_Forces 2
-8400 killhouse USSR 2
-8400 killhouse Chinese 2
-8400 killhouse RU_Forces 2
-8400 killhouse CN_Forces 2
-8460 killhouse USSR 2
-8460 killhouse Chinese 2
-8460 killhouse RU_Forces 2
-8460 killhouse CN_Forces 2
-8520 killhouse USSR 2
-8520 killhouse Chinese 2
-8520 killhouse RU_Forces 2
-8520 killhouse CN_Forces 2
-8580 killhouse USSR 2
-8580 killhouse Chinese 2
-8580 killhouse RU_Forces 2
-8580 killhouse CN_Forces 2
-8640 killhouse USSR 2
-8640 killhouse Chinese 2
-8640 killhouse RU_Forces 2
-8640 killhouse CN_Forces 2
-8700 killhouse USSR 2
-8700 killhouse Chinese 2
-8700 killhouse RU_Forces 2
-8700 killhouse CN_Forces 2
-8760 killhouse USSR 2
-8760 killhouse Chinese 2
-8760 killhouse RU_Forces 2
-8760 killhouse CN_Forces 2
-8820 killhouse USSR 2
-8820 killhouse Chinese 2
-8820 killhouse RU_Forces 2
-8820 killhouse CN_Forces 2
-8880 killhouse USSR 2
-8880 killhouse Chinese 2
-8880 killhouse RU_Forces 2
-8880 killhouse CN_Forces 2
-8940 killhouse USSR 2
-8940 killhouse Chinese 2
-8940 killhouse RU_Forces 2
-8940 killhouse CN_Forces 2
-9000 killhouse USSR 2
-9000 killhouse Chinese 2
-9000 killhouse RU_Forces 2
-9000 killhouse CN_Forces 2
-9060 killhouse USSR 2
-9060 killhouse Chinese 2
-9060 killhouse RU_Forces 2
-9060 killhouse CN_Forces 2
-9120 killhouse USSR 2
-9120 killhouse Chinese 2
-9120 killhouse RU_Forces 2
-9120 killhouse CN_Forces 2
-9180 killhouse USSR 2
-9180 killhouse Chinese 2
-9180 killhouse RU_Forces 2
-9180 killhouse CN_Forces 2
-9240 killhouse USSR 2
-9240 killhouse Chinese 2
-9240 killhouse RU_Forces 2
-9240 killhouse CN_Forces 2
-9300 killhouse USSR 2
-9300 killhouse Chinese 2
-9300 killhouse RU_Forces 2
-9300 killhouse CN_Forces 2
-9360 killhouse USSR 2
-9360 killhouse Chinese 2
-9360 killhouse RU_Forces 2
-9360 killhouse CN_Forces 2
-9420 killhouse USSR 2
-9420 killhouse Chinese 2
-9420 killhouse RU_Forces 2
-9420 killhouse CN_Forces 2
-9480 killhouse USSR 2
-9480 killhouse Chinese 2
-9480 killhouse RU_Forces 2
-9480 killhouse CN_Forces 2
-9540 killhouse USSR 2
-9540 killhouse Chinese 2
-9540 killhouse RU_Forces 2
-9540 killhouse CN_Forces 2
-9600 killhouse USSR 2
-9600 killhouse Chinese 2
-9600 killhouse RU_Forces 2
-9600 killhouse CN_Forces 2
-9660 killhouse USSR 2
-9660 killhouse Chinese 2
-9660 killhouse RU_Forces 2
-9660 killhouse CN_Forces 2
-9720 killhouse USSR 2
-9720 killhouse Chinese 2
-9720 killhouse RU_Forces 2
-9720 killhouse CN_Forces 2
-9780 killhouse USSR 2
-9780 killhouse Chinese 2
-9780 killhouse RU_Forces 2
-9780 killhouse CN_Forces 2
-9840 killhouse USSR 2
-9840 killhouse Chinese 2
-9840 killhouse RU_Forces 2
-9840 killhouse CN_Forces 2
-9900 killhouse USSR 2
-9900 killhouse Chinese 2
-9900 killhouse RU_Forces 2
-9900 killhouse CN_Forces 2
-9960 killhouse USSR 2
-9960 killhouse Chinese 2
-9960 killhouse RU_Forces 2
-9960 killhouse CN_Forces 2
-10020 killhouse USSR 2
-10020 killhouse Chinese 2
-10020 killhouse RU_Forces 2
-10020 killhouse CN_Forces 2
-10080 killhouse USSR 2
-10080 killhouse Chinese 2
-10080 killhouse RU_Forces 2
-10080 killhouse CN_Forces 2
-10140 killhouse USSR 2
-10140 killhouse Chinese 2
-10140 killhouse RU_Forces 2
-10140 killhouse CN_Forces 2
-10200 killhouse USSR 2
-10200 killhouse Chinese 2
-10200 killhouse RU_Forces 2
-10200 killhouse CN_Forces 2
-10260 killhouse USSR 2
-10260 killhouse Chinese 2
-10260 killhouse RU_Forces 2
-10260 killhouse CN_Forces 2
-10320 killhouse USSR 2
-10320 killhouse Chinese 2
-10320 killhouse RU_Forces 2
-10320 killhouse CN_Forces 2
-10380 killhouse USSR 2
-10380 killhouse Chinese 2
-10380 killhouse RU_Forces 2
-10380 killhouse CN_Forces 2
-10440 killhouse USSR 2
-10440 killhouse Chinese 2
-10440 killhouse RU_Forces 2
-10440 killhouse CN_Forces 2
-10500 killhouse USSR 2
-10500 killhouse Chinese 2
-10500 killhouse RU_Forces 2
-10500 killhouse CN_Forces 2
-10560 killhouse USSR 2
-10560 killhouse Chinese 2
-10560 killhouse RU_Forces 2
-10560 killhouse CN_Forces 2
-10620 killhouse USSR 2
-10620 killhouse Chinese 2
-10620 killhouse RU_Forces 2
-10620 killhouse CN_Forces 2
-10680 killhouse USSR 2
-10680 killhouse Chinese 2
-10680 killhouse RU_Forces 2
-10680 killhouse CN_Forces 2
-10740 killhouse USSR 2
-10740 killhouse Chinese 2
-10740 killhouse RU_Forces 2
-10740 killhouse CN_Forces 2
-10800 killhouse USSR 2
-10800 killhouse Chinese 2
-10800 killhouse RU_Forces 2
-10800 killhouse CN_Forces 2
-10860 killhouse USSR 2
-10860 killhouse Chinese 2
-10860 killhouse RU_Forces 2
-10860 killhouse CN_Forces 2
-10920 killhouse USSR 2
-10920 killhouse Chinese 2
-10920 killhouse RU_Forces 2
-10920 killhouse CN_Forces 2
-10980 killhouse USSR 2
-10980 killhouse Chinese 2
-10980 killhouse RU_Forces 2
-10980 killhouse CN_Forces 2
-11040 killhouse USSR 2
-11040 killhouse Chinese 2
-11040 killhouse RU_Forces 2
-11040 killhouse CN_Forces 2
-11100 killhouse USSR 2
-11100 killhouse Chinese 2
-11100 killhouse RU_Forces 2
-11100 killhouse CN_Forces 2
-11160 killhouse USSR 2
-11160 killhouse Chinese 2
-11160 killhouse RU_Forces 2
-11160 killhouse CN_Forces 2
-11220 killhouse USSR 2
-11220 killhouse Chinese 2
-11220 killhouse RU_Forces 2
-11220 killhouse CN_Forces 2
-11280 killhouse USSR 2
-11280 killhouse Chinese 2
-11280 killhouse RU_Forces 2
-11280 killhouse CN_Forces 2
-11340 killhouse USSR 2
-11340 killhouse Chinese 2
-11340 killhouse RU_Forces 2
-11340 killhouse CN_Forces 2
-11400 killhouse USSR 2
-11400 killhouse Chinese 2
-11400 killhouse RU_Forces 2
-11400 killhouse CN_Forces 2
-11460 killhouse USSR 2
-11460 killhouse Chinese 2
-11460 killhouse RU_Forces 2
-11460 killhouse CN_Forces 2
-11520 killhouse USSR 2
-11520 killhouse Chinese 2
-11520 killhouse RU_Forces 2
-11520 killhouse CN_Forces 2
-11580 killhouse USSR 2
-11580 killhouse Chinese 2
-11580 killhouse RU_Forces 2
-11580 killhouse CN_Forces 2
-11640 killhouse USSR 2
-11640 killhouse Chinese 2
-11640 killhouse RU_Forces 2
-11640 killhouse CN_Forces 2
-11700 killhouse USSR 2
-11700 killhouse Chinese 2
-11700 killhouse RU_Forces 2
-11700 killhouse CN_Forces 2
-11760 killhouse USSR 2
-11760 killhouse Chinese 2
-11760 killhouse RU_Forces 2
-11760 killhouse CN_Forces 2
-11820 killhouse USSR 2
-11820 killhouse Chinese 2
-11820 killhouse RU_Forces 2
-11820 killhouse CN_Forces 2
-11880 killhouse USSR 2
-11880 killhouse Chinese 2
-11880 killhouse RU_Forces 2
-11880 killhouse CN_Forces 2
-11940 killhouse USSR 2
-11940 killhouse Chinese 2
-11940 killhouse RU_Forces 2
-11940 killhouse CN_Forces 2
-12000 killhouse USSR 2
-12000 killhouse Chinese 2
-12000 killhouse RU_Forces 2
-12000 killhouse CN_Forces 2
-12060 killhouse USSR 2
-12060 killhouse Chinese 2
-12060 killhouse RU_Forces 2
-12060 killhouse CN_Forces 2
-12120 killhouse USSR 2
-12120 killhouse Chinese 2
-12120 killhouse RU_Forces 2
-12120 killhouse CN_Forces 2
-12180 killhouse USSR 2
-12180 killhouse Chinese 2
-12180 killhouse RU_Forces 2
-12180 killhouse CN_Forces 2
-12240 killhouse USSR 2
-12240 killhouse Chinese 2
-12240 killhouse RU_Forces 2
-12240 killhouse CN_Forces 2
-12300 killhouse USSR 2
-12300 killhouse Chinese 2
-12300 killhouse RU_Forces 2
-12300 killhouse CN_Forces 2
-12360 killhouse USSR 2
-12360 killhouse Chinese 2
-12360 killhouse RU_Forces 2
-12360 killhouse CN_Forces 2
-12420 killhouse USSR 2
-12420 killhouse Chinese 2
-12420 killhouse RU_Forces 2
-12420 killhouse CN_Forces 2
-12480 killhouse USSR 2
-12480 killhouse Chinese 2
-12480 killhouse RU_Forces 2
-12480 killhouse CN_Forces 2
-12540 killhouse USSR 2
-12540 killhouse Chinese 2
-12540 killhouse RU_Forces 2
-12540 killhouse CN_Forces 2
-12600 killhouse USSR 2
-12600 killhouse Chinese 2
-12600 killhouse RU_Forces 2
-12600 killhouse CN_Forces 2
-12660 killhouse USSR 2
-12660 killhouse Chinese 2
-12660 killhouse RU_Forces 2
-12660 killhouse CN_Forces 2
-12720 killhouse USSR 2
-12720 killhouse Chinese 2
-12720 killhouse RU_Forces 2
-12720 killhouse CN_Forces 2
-12780 killhouse USSR 2
-12780 killhouse Chinese 2
-12780 killhouse RU_Forces 2
-12780 killhouse CN_Forces 2
-12840 killhouse USSR 2
-12840 killhouse Chinese 2
-12840 killhouse RU_Forces 2
-12840 killhouse CN_Forces 2
-12900 killhouse USSR 2
-12900 killhouse Chinese 2
-12900 killhouse RU_Forces 2
-12900 killhouse CN_Forces 2
-12960 killhouse USSR 2
-12960 killhouse Chinese 2
-12960 killhouse RU_Forces 2
-12960 killhouse CN_Forces 2
-13020 killhouse USSR 2
-13020 killhouse Chinese 2
-13020 killhouse RU_Forces 2
-13020 killhouse CN_Forces 2
-13080 killhouse USSR 2
-13080 killhouse Chinese 2
-13080 killhouse RU_Forces 2
-13080 killhouse CN_Forces 2
-13140 killhouse USSR 2
-13140 killhouse Chinese 2
-13140 killhouse RU_Forces 2
-13140 killhouse CN_Forces 2
-13200 killhouse USSR 2
-13200 killhouse Chinese 2
-13200 killhouse RU_Forces 2
-13200 killhouse CN_Forces 2
-13260 killhouse USSR 2
-13260 killhouse Chinese 2
-13260 killhouse RU_Forces 2
-13260 killhouse CN_Forces 2
-13320 killhouse USSR 2
-13320 killhouse Chinese 2
-13320 killhouse RU_Forces 2
-13320 killhouse CN_Forces 2
-13380 killhouse USSR 2
-13380 killhouse Chinese 2
-13380 killhouse RU_Forces 2
-13380 killhouse CN_Forces 2
-13440 killhouse USSR 2
-13440 killhouse Chinese 2
-13440 killhouse RU_Forces 2
-13440 killhouse CN_Forces 2
-13500 killhouse USSR 2
-13500 killhouse Chinese 2
-13500 killhouse RU_Forces 2
-13500 killhouse CN_Forces 2
-13560 killhouse USSR 2
-13560 killhouse Chinese 2
-13560 killhouse RU_Forces 2
-13560 killhouse CN_Forces 2
-13620 killhouse USSR 2
-13620 killhouse Chinese 2
-13620 killhouse RU_Forces 2
-13620 killhouse CN_Forces 2
-13680 killhouse USSR 2
-13680 killhouse Chinese 2
-13680 killhouse RU_Forces 2
-13680 killhouse CN_Forces 2
-13740 killhouse USSR 2
-13740 killhouse Chinese 2
-13740 killhouse RU_Forces 2
-13740 killhouse CN_Forces 2
-13800 killhouse USSR 2
-13800 killhouse Chinese 2
-13800 killhouse RU_Forces 2
-13800 killhouse CN_Forces 2
-13860 killhouse USSR 2
-13860 killhouse Chinese 2
-13860 killhouse RU_Forces 2
-13860 killhouse CN_Forces 2
-13920 killhouse USSR 2
-13920 killhouse Chinese 2
-13920 killhouse RU_Forces 2
-13920 killhouse CN_Forces 2
-13980 killhouse USSR 2
-13980 killhouse Chinese 2
-13980 killhouse RU_Forces 2
-13980 killhouse CN_Forces 2
-14040 killhouse USSR 2
-14040 killhouse Chinese 2
-14040 killhouse RU_Forces 2
-14040 killhouse CN_Forces 2
-14100 killhouse USSR 2
-14100 killhouse Chinese 2
-14100 killhouse RU_Forces 2
-14100 killhouse CN_Forces 2
-14160 killhouse USSR 2
-14160 killhouse Chinese 2
-14160 killhouse RU_Forces 2
-14160 killhouse CN_Forces 2
-14220 killhouse USSR 2
-14220 killhouse Chinese 2
-14220 killhouse RU_Forces 2
-14220 killhouse CN_Forces 2
-14280 killhouse USSR 2
-14280 killhouse Chinese 2
-14280 killhouse RU_Forces 2
-14280 killhouse CN_Forces 2
-14340 killhouse USSR 2
-14340 killhouse Chinese 2
-14340 killhouse RU_Forces 2
-14340 killhouse CN_Forces 2
-14400 killhouse USSR 2
-14400 killhouse Chinese 2
-14400 killhouse RU_Forces 2
-14400 killhouse CN_Forces 2
-14460 killhouse USSR 2
-14460 killhouse Chinese 2
-14460 killhouse RU_Forces 2
-14460 killhouse CN_Forces 2
-14520 killhouse USSR 2
-14520 killhouse Chinese 2
-14520 killhouse RU_Forces 2
-14520 killhouse CN_Forces 2
-14580 killhouse USSR 2
-14580 killhouse Chinese 2
-14580 killhouse RU_Forces 2
-14580 killhouse CN_Forces 2
-14640 killhouse USSR 2
-14640 killhouse Chinese 2
-14640 killhouse RU_Forces 2
-14640 killhouse CN_Forces 2
-14700 killhouse USSR 2
-14700 killhouse Chinese 2
-14700 killhouse RU_Forces 2
-14700 killhouse CN_Forces 2
-14760 killhouse USSR 2
-14760 killhouse Chinese 2
-14760 killhouse RU_Forces 2
-14760 killhouse CN_Forces 2
-14820 killhouse USSR 2
-14820 killhouse Chinese 2
-14820 killhouse RU_Forces 2
-14820 killhouse CN_Forces 2
-14880 killhouse USSR 2
-14880 killhouse Chinese 2
-14880 killhouse RU_Forces 2
-14880 killhouse CN_Forces 2
-14940 killhouse USSR 2
-14940 killhouse Chinese 2
-14940 killhouse RU_Forces 2
-14940 killhouse CN_Forces 2
-15000 killhouse USSR 2
-15000 killhouse Chinese 2
-15000 killhouse RU_Forces 2
-15000 killhouse CN_Forces 2
-15000 killhouse USSR 1
-15000 killhouse Chinese 1
-15000 killhouse RU_Forces 1
-15000 killhouse CN_Forces 1
-15060 killhouse USSR 2
-15060 killhouse Chinese 2
-15060 killhouse RU_Forces 2
-15060 killhouse CN_Forces 2
-15100 killhouse USSR 1
-15100 killhouse Chinese 1
-15100 killhouse RU_Forces 1
-15100 killhouse CN_Forces 1
-15120 killhouse USSR 2
-15120 killhouse Chinese 2
-15120 killhouse RU_Forces 2
-15120 killhouse CN_Forces 2
-15180 killhouse USSR 2
-15180 killhouse Chinese 2
-15180 killhouse RU_Forces 2
-15180 killhouse CN_Forces 2
-15200 killhouse USSR 1
-15200 killhouse Chinese 1
-15200 killhouse RU_Forces 1
-15200 killhouse CN_Forces 1
-15240 killhouse USSR 2
-15240 killhouse Chinese 2
-15240 killhouse RU_Forces 2
-15240 killhouse CN_Forces 2
-15300 killhouse USSR 2
-15300 killhouse Chinese 2
-15300 killhouse RU_Forces 2
-15300 killhouse CN_Forces 2
-15300 killhouse USSR 1
-15300 killhouse Chinese 1
-15300 killhouse RU_Forces 1
-15300 killhouse CN_Forces 1
-15400 killhouse USSR 1
-15400 killhouse Chinese 1
-15400 killhouse RU_Forces 1
-15400 killhouse CN_Forces 1
-15500 killhouse USSR 1
-15500 killhouse Chinese 1
-15500 killhouse RU_Forces 1
-15500 killhouse CN_Forces 1
-17000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+10 killhouse USSR_House 3
+10 killhouse Chinese_House 3
+10 killhouse RU_Forces_House 3
+10 killhouse CN_Forces_House 3
+10 place MTNK
+10 produce MTNK
+10 place ABRM
+10 produce ABRM
+110 killhouse USSR_House 3
+110 killhouse Chinese_House 3
+110 killhouse RU_Forces 3
+110 killhouse CN_Forces 3
+110 forceshield BFRT 200
+110 forceshield AMCV 200
+210 killhouse USSR_House 3
+210 killhouse Chinese_House 3
+210 killhouse RU_Forces 3
+210 killhouse CN_Forces 3
+210 forceshield BFRT 200
+210 forceshield AMCV 200
+310 killhouse USSR_House 3
+310 killhouse Chinese_House 3
+310 killhouse RU_Forces 3
+310 killhouse CN_Forces 3
+310 forceshield BFRT 200
+310 forceshield AMCV 200
+410 killhouse USSR_House 3
+410 killhouse Chinese_House 3
+410 killhouse RU_Forces 3
+410 killhouse CN_Forces 3
+410 forceshield BFRT 200
+410 forceshield AMCV 200
+510 killhouse USSR_House 3
+510 killhouse Chinese_House 3
+510 killhouse RU_Forces 3
+510 killhouse CN_Forces 3
+510 forceshield BFRT 200
+510 forceshield AMCV 200
+610 killhouse USSR_House 3
+610 killhouse Chinese_House 3
+610 killhouse RU_Forces 3
+610 killhouse CN_Forces 3
+610 forceshield BFRT 200
+610 forceshield AMCV 200
+710 killhouse USSR_House 3
+710 killhouse Chinese_House 3
+710 killhouse RU_Forces 3
+710 killhouse CN_Forces 3
+710 forceshield BFRT 200
+710 forceshield AMCV 200
+810 killhouse USSR_House 3
+810 killhouse Chinese_House 3
+810 killhouse RU_Forces 3
+810 killhouse CN_Forces 3
+810 forceshield BFRT 200
+810 forceshield AMCV 200
+910 killhouse USSR_House 3
+910 killhouse Chinese_House 3
+910 killhouse RU_Forces 3
+910 killhouse CN_Forces 3
+910 forceshield BFRT 200
+910 forceshield AMCV 200
+1010 killhouse USSR_House 3
+1010 killhouse Chinese_House 3
+1010 killhouse RU_Forces 3
+1010 killhouse CN_Forces 3
+1010 forceshield BFRT 200
+1010 forceshield AMCV 200
+1110 killhouse USSR_House 3
+1110 killhouse Chinese_House 3
+1110 killhouse RU_Forces 3
+1110 killhouse CN_Forces 3
+1110 forceshield BFRT 200
+1110 forceshield AMCV 200
+1210 killhouse USSR_House 3
+1210 killhouse Chinese_House 3
+1210 killhouse RU_Forces 3
+1210 killhouse CN_Forces 3
+1210 forceshield BFRT 200
+1210 forceshield AMCV 200
+1310 killhouse USSR_House 3
+1310 killhouse Chinese_House 3
+1310 killhouse RU_Forces 3
+1310 killhouse CN_Forces 3
+1310 forceshield BFRT 200
+1310 forceshield AMCV 200
+1410 killhouse USSR_House 3
+1410 killhouse Chinese_House 3
+1410 killhouse RU_Forces 3
+1410 killhouse CN_Forces 3
+1410 forceshield BFRT 200
+1410 forceshield AMCV 200
+1510 killhouse USSR_House 3
+1510 killhouse Chinese_House 3
+1510 killhouse RU_Forces 3
+1510 killhouse CN_Forces 3
+1510 forceshield BFRT 200
+1510 forceshield AMCV 200
+1610 killhouse USSR_House 3
+1610 killhouse Chinese_House 3
+1610 killhouse RU_Forces 3
+1610 killhouse CN_Forces 3
+1610 forceshield BFRT 200
+1610 forceshield AMCV 200
+1710 killhouse USSR_House 3
+1710 killhouse Chinese_House 3
+1710 killhouse RU_Forces 3
+1710 killhouse CN_Forces 3
+1710 forceshield BFRT 200
+1710 forceshield AMCV 200
+1810 killhouse USSR_House 3
+1810 killhouse Chinese_House 3
+1810 killhouse RU_Forces 3
+1810 killhouse CN_Forces 3
+1810 forceshield BFRT 200
+1810 forceshield AMCV 200
+1910 killhouse USSR_House 3
+1910 killhouse Chinese_House 3
+1910 killhouse RU_Forces 3
+1910 killhouse CN_Forces 3
+1910 forceshield BFRT 200
+1910 forceshield AMCV 200
+2010 killhouse USSR_House 3
+2010 killhouse Chinese_House 3
+2010 killhouse RU_Forces 3
+2010 killhouse CN_Forces 3
+2010 forceshield BFRT 200
+2010 forceshield AMCV 200
+2110 killhouse USSR_House 3
+2110 killhouse Chinese_House 3
+2110 killhouse RU_Forces 3
+2110 killhouse CN_Forces 3
+2110 forceshield BFRT 200
+2110 forceshield AMCV 200
+2210 killhouse USSR_House 3
+2210 killhouse Chinese_House 3
+2210 killhouse RU_Forces 3
+2210 killhouse CN_Forces 3
+2210 forceshield BFRT 200
+2210 forceshield AMCV 200
+2310 killhouse USSR_House 3
+2310 killhouse Chinese_House 3
+2310 killhouse RU_Forces 3
+2310 killhouse CN_Forces 3
+2310 forceshield BFRT 200
+2310 forceshield AMCV 200
+2410 killhouse USSR_House 3
+2410 killhouse Chinese_House 3
+2410 killhouse RU_Forces 3
+2410 killhouse CN_Forces 3
+2410 forceshield BFRT 200
+2410 forceshield AMCV 200
+2510 killhouse USSR_House 3
+2510 killhouse Chinese_House 3
+2510 killhouse RU_Forces 3
+2510 killhouse CN_Forces 3
+2510 forceshield BFRT 200
+2510 forceshield AMCV 200
+2610 killhouse USSR_House 3
+2610 killhouse Chinese_House 3
+2610 killhouse RU_Forces 3
+2610 killhouse CN_Forces 3
+2610 forceshield BFRT 200
+2610 forceshield AMCV 200
+2710 killhouse USSR_House 3
+2710 killhouse Chinese_House 3
+2710 killhouse RU_Forces 3
+2710 killhouse CN_Forces 3
+2710 forceshield BFRT 200
+2710 forceshield AMCV 200
+2810 killhouse USSR_House 3
+2810 killhouse Chinese_House 3
+2810 killhouse RU_Forces 3
+2810 killhouse CN_Forces 3
+2810 forceshield BFRT 200
+2810 forceshield AMCV 200
+2910 killhouse USSR_House 3
+2910 killhouse Chinese_House 3
+2910 killhouse RU_Forces 3
+2910 killhouse CN_Forces 3
+2910 forceshield BFRT 200
+2910 forceshield AMCV 200
+3010 killhouse USSR_House 3
+3010 killhouse Chinese_House 3
+3010 killhouse RU_Forces 3
+3010 killhouse CN_Forces 3
+3010 forceshield BFRT 200
+3010 forceshield AMCV 200
+3110 killhouse USSR_House 3
+3110 killhouse Chinese_House 3
+3110 killhouse RU_Forces 3
+3110 killhouse CN_Forces 3
+3110 forceshield BFRT 200
+3110 forceshield AMCV 200
+3210 killhouse USSR_House 3
+3210 killhouse Chinese_House 3
+3210 killhouse RU_Forces 3
+3210 killhouse CN_Forces 3
+3210 forceshield BFRT 200
+3210 forceshield AMCV 200
+3310 killhouse USSR_House 3
+3310 killhouse Chinese_House 3
+3310 killhouse RU_Forces 3
+3310 killhouse CN_Forces 3
+3310 forceshield BFRT 200
+3310 forceshield AMCV 200
+3410 killhouse USSR_House 3
+3410 killhouse Chinese_House 3
+3410 killhouse RU_Forces 3
+3410 killhouse CN_Forces 3
+3410 forceshield BFRT 200
+3410 forceshield AMCV 200
+3510 killhouse USSR_House 3
+3510 killhouse Chinese_House 3
+3510 killhouse RU_Forces 3
+3510 killhouse CN_Forces 3
+3510 forceshield BFRT 200
+3510 forceshield AMCV 200
+3610 killhouse USSR_House 3
+3610 killhouse Chinese_House 3
+3610 killhouse RU_Forces 3
+3610 killhouse CN_Forces 3
+3610 forceshield BFRT 200
+3610 forceshield AMCV 200
+3710 killhouse USSR_House 3
+3710 killhouse Chinese_House 3
+3710 killhouse RU_Forces 3
+3710 killhouse CN_Forces 3
+3710 forceshield BFRT 200
+3710 forceshield AMCV 200
+3810 killhouse USSR_House 3
+3810 killhouse Chinese_House 3
+3810 killhouse RU_Forces 3
+3810 killhouse CN_Forces 3
+3810 forceshield BFRT 200
+3810 forceshield AMCV 200
+3910 killhouse USSR_House 3
+3910 killhouse Chinese_House 3
+3910 killhouse RU_Forces 3
+3910 killhouse CN_Forces 3
+3910 forceshield BFRT 200
+3910 forceshield AMCV 200
+4010 killhouse USSR_House 3
+4010 killhouse Chinese_House 3
+4010 killhouse RU_Forces 3
+4010 killhouse CN_Forces 3
+4010 forceshield BFRT 200
+4010 forceshield AMCV 200
+4110 killhouse USSR_House 3
+4110 killhouse Chinese_House 3
+4110 killhouse RU_Forces 3
+4110 killhouse CN_Forces 3
+4110 forceshield BFRT 200
+4110 forceshield AMCV 200
+4210 killhouse USSR_House 3
+4210 killhouse Chinese_House 3
+4210 killhouse RU_Forces 3
+4210 killhouse CN_Forces 3
+4210 forceshield BFRT 200
+4210 forceshield AMCV 200
+4310 killhouse USSR_House 3
+4310 killhouse Chinese_House 3
+4310 killhouse RU_Forces 3
+4310 killhouse CN_Forces 3
+4310 forceshield BFRT 200
+4310 forceshield AMCV 200
+4410 killhouse USSR_House 3
+4410 killhouse Chinese_House 3
+4410 killhouse RU_Forces 3
+4410 killhouse CN_Forces 3
+4410 forceshield BFRT 200
+4410 forceshield AMCV 200
+4510 killhouse USSR_House 3
+4510 killhouse Chinese_House 3
+4510 killhouse RU_Forces 3
+4510 killhouse CN_Forces 3
+4510 forceshield BFRT 200
+4510 forceshield AMCV 200
+4610 killhouse USSR_House 3
+4610 killhouse Chinese_House 3
+4610 killhouse RU_Forces 3
+4610 killhouse CN_Forces 3
+4610 forceshield BFRT 200
+4610 forceshield AMCV 200
+4710 killhouse USSR_House 3
+4710 killhouse Chinese_House 3
+4710 killhouse RU_Forces 3
+4710 killhouse CN_Forces 3
+4710 forceshield BFRT 200
+4710 forceshield AMCV 200
+4810 killhouse USSR_House 3
+4810 killhouse Chinese_House 3
+4810 killhouse RU_Forces 3
+4810 killhouse CN_Forces 3
+4810 forceshield BFRT 200
+4810 forceshield AMCV 200
+4910 killhouse USSR_House 3
+4910 killhouse Chinese_House 3
+4910 killhouse RU_Forces 3
+4910 killhouse CN_Forces 3
+4910 forceshield BFRT 200
+4910 forceshield AMCV 200
+5010 killhouse USSR_House 3
+5010 killhouse Chinese_House 3
+5010 killhouse RU_Forces 3
+5010 killhouse CN_Forces 3
+5010 forceshield BFRT 200
+5010 forceshield AMCV 200
+5110 killhouse USSR_House 3
+5110 killhouse Chinese_House 3
+5110 killhouse RU_Forces 3
+5110 killhouse CN_Forces 3
+5110 forceshield BFRT 200
+5110 forceshield AMCV 200
+5210 killhouse USSR_House 3
+5210 killhouse Chinese_House 3
+5210 killhouse RU_Forces 3
+5210 killhouse CN_Forces 3
+5210 forceshield BFRT 200
+5210 forceshield AMCV 200
+5310 killhouse USSR_House 3
+5310 killhouse Chinese_House 3
+5310 killhouse RU_Forces 3
+5310 killhouse CN_Forces 3
+5310 forceshield BFRT 200
+5310 forceshield AMCV 200
+5410 killhouse USSR_House 3
+5410 killhouse Chinese_House 3
+5410 killhouse RU_Forces 3
+5410 killhouse CN_Forces 3
+5410 forceshield BFRT 200
+5410 forceshield AMCV 200
+5510 killhouse USSR_House 3
+5510 killhouse Chinese_House 3
+5510 killhouse RU_Forces 3
+5510 killhouse CN_Forces 3
+5510 forceshield BFRT 200
+5510 forceshield AMCV 200
+5610 killhouse USSR_House 3
+5610 killhouse Chinese_House 3
+5610 killhouse RU_Forces 3
+5610 killhouse CN_Forces 3
+5610 forceshield BFRT 200
+5610 forceshield AMCV 200
+5710 killhouse USSR_House 3
+5710 killhouse Chinese_House 3
+5710 killhouse RU_Forces 3
+5710 killhouse CN_Forces 3
+5710 forceshield BFRT 200
+5710 forceshield AMCV 200
+5810 killhouse USSR_House 3
+5810 killhouse Chinese_House 3
+5810 killhouse RU_Forces 3
+5810 killhouse CN_Forces 3
+5810 forceshield BFRT 200
+5810 forceshield AMCV 200
+5910 killhouse USSR_House 3
+5910 killhouse Chinese_House 3
+5910 killhouse RU_Forces 3
+5910 killhouse CN_Forces 3
+5910 forceshield BFRT 200
+5910 forceshield AMCV 200
+6010 killhouse USSR_House 3
+6010 killhouse Chinese_House 3
+6010 killhouse RU_Forces 3
+6010 killhouse CN_Forces 3
+6010 forceshield BFRT 200
+6010 forceshield AMCV 200
+6110 killhouse USSR_House 3
+6110 killhouse Chinese_House 3
+6110 killhouse RU_Forces 3
+6110 killhouse CN_Forces 3
+6110 forceshield BFRT 200
+6110 forceshield AMCV 200
+6210 killhouse USSR_House 3
+6210 killhouse Chinese_House 3
+6210 killhouse RU_Forces 3
+6210 killhouse CN_Forces 3
+6210 forceshield BFRT 200
+6210 forceshield AMCV 200
+6310 killhouse USSR_House 3
+6310 killhouse Chinese_House 3
+6310 killhouse RU_Forces 3
+6310 killhouse CN_Forces 3
+6310 forceshield BFRT 200
+6310 forceshield AMCV 200
+6410 killhouse USSR_House 3
+6410 killhouse Chinese_House 3
+6410 killhouse RU_Forces 3
+6410 killhouse CN_Forces 3
+6410 forceshield BFRT 200
+6410 forceshield AMCV 200
+6510 killhouse USSR_House 3
+6510 killhouse Chinese_House 3
+6510 killhouse RU_Forces 3
+6510 killhouse CN_Forces 3
+6510 forceshield BFRT 200
+6510 forceshield AMCV 200
+6610 killhouse USSR_House 3
+6610 killhouse Chinese_House 3
+6610 killhouse RU_Forces 3
+6610 killhouse CN_Forces 3
+6610 forceshield BFRT 200
+6610 forceshield AMCV 200
+6710 killhouse USSR_House 3
+6710 killhouse Chinese_House 3
+6710 killhouse RU_Forces 3
+6710 killhouse CN_Forces 3
+6710 forceshield BFRT 200
+6710 forceshield AMCV 200
+6810 killhouse USSR_House 3
+6810 killhouse Chinese_House 3
+6810 killhouse RU_Forces 3
+6810 killhouse CN_Forces 3
+6810 forceshield BFRT 200
+6810 forceshield AMCV 200
+6910 killhouse USSR_House 3
+6910 killhouse Chinese_House 3
+6910 killhouse RU_Forces 3
+6910 killhouse CN_Forces 3
+6910 forceshield BFRT 200
+6910 forceshield AMCV 200
+7010 killhouse USSR_House 3
+7010 killhouse Chinese_House 3
+7010 killhouse RU_Forces 3
+7010 killhouse CN_Forces 3
+7010 forceshield BFRT 200
+7010 forceshield AMCV 200
+7110 killhouse USSR_House 3
+7110 killhouse Chinese_House 3
+7110 killhouse RU_Forces 3
+7110 killhouse CN_Forces 3
+7110 forceshield BFRT 200
+7110 forceshield AMCV 200
+7210 killhouse USSR_House 3
+7210 killhouse Chinese_House 3
+7210 killhouse RU_Forces 3
+7210 killhouse CN_Forces 3
+7210 forceshield BFRT 200
+7210 forceshield AMCV 200
+7310 killhouse USSR_House 3
+7310 killhouse Chinese_House 3
+7310 killhouse RU_Forces 3
+7310 killhouse CN_Forces 3
+7310 forceshield BFRT 200
+7310 forceshield AMCV 200
+7410 killhouse USSR_House 3
+7410 killhouse Chinese_House 3
+7410 killhouse RU_Forces 3
+7410 killhouse CN_Forces 3
+7410 forceshield BFRT 200
+7410 forceshield AMCV 200
+7510 killhouse USSR_House 3
+7510 killhouse Chinese_House 3
+7510 killhouse RU_Forces 3
+7510 killhouse CN_Forces 3
+7510 forceshield BFRT 200
+7510 forceshield AMCV 200
+7610 killhouse USSR_House 3
+7610 killhouse Chinese_House 3
+7610 killhouse RU_Forces 3
+7610 killhouse CN_Forces 3
+7610 forceshield BFRT 200
+7610 forceshield AMCV 200
+7710 killhouse USSR_House 3
+7710 killhouse Chinese_House 3
+7710 killhouse RU_Forces 3
+7710 killhouse CN_Forces 3
+7710 forceshield BFRT 200
+7710 forceshield AMCV 200
+7810 killhouse USSR_House 3
+7810 killhouse Chinese_House 3
+7810 killhouse RU_Forces 3
+7810 killhouse CN_Forces 3
+7810 forceshield BFRT 200
+7810 forceshield AMCV 200
+7910 killhouse USSR_House 3
+7910 killhouse Chinese_House 3
+7910 killhouse RU_Forces 3
+7910 killhouse CN_Forces 3
+7910 forceshield BFRT 200
+7910 forceshield AMCV 200
+8010 killhouse USSR_House 3
+8010 killhouse Chinese_House 3
+8010 killhouse RU_Forces 3
+8010 killhouse CN_Forces 3
+8010 forceshield BFRT 200
+8010 forceshield AMCV 200
+8110 killhouse USSR_House 3
+8110 killhouse Chinese_House 3
+8110 killhouse RU_Forces 3
+8110 killhouse CN_Forces 3
+8110 forceshield BFRT 200
+8110 forceshield AMCV 200
+8210 killhouse USSR_House 3
+8210 killhouse Chinese_House 3
+8210 killhouse RU_Forces 3
+8210 killhouse CN_Forces 3
+8210 forceshield BFRT 200
+8210 forceshield AMCV 200
+8310 killhouse USSR_House 3
+8310 killhouse Chinese_House 3
+8310 killhouse RU_Forces 3
+8310 killhouse CN_Forces 3
+8310 forceshield BFRT 200
+8310 forceshield AMCV 200
+8410 killhouse USSR_House 3
+8410 killhouse Chinese_House 3
+8410 killhouse RU_Forces 3
+8410 killhouse CN_Forces 3
+8410 forceshield BFRT 200
+8410 forceshield AMCV 200
+8510 killhouse USSR_House 3
+8510 killhouse Chinese_House 3
+8510 killhouse RU_Forces 3
+8510 killhouse CN_Forces 3
+8510 forceshield BFRT 200
+8510 forceshield AMCV 200
+8610 killhouse USSR_House 3
+8610 killhouse Chinese_House 3
+8610 killhouse RU_Forces 3
+8610 killhouse CN_Forces 3
+8610 forceshield BFRT 200
+8610 forceshield AMCV 200
+8710 killhouse USSR_House 3
+8710 killhouse Chinese_House 3
+8710 killhouse RU_Forces 3
+8710 killhouse CN_Forces 3
+8710 forceshield BFRT 200
+8710 forceshield AMCV 200
+8810 killhouse USSR_House 3
+8810 killhouse Chinese_House 3
+8810 killhouse RU_Forces 3
+8810 killhouse CN_Forces 3
+8810 forceshield BFRT 200
+8810 forceshield AMCV 200
+8910 killhouse USSR_House 3
+8910 killhouse Chinese_House 3
+8910 killhouse RU_Forces 3
+8910 killhouse CN_Forces 3
+8910 forceshield BFRT 200
+8910 forceshield AMCV 200
+9010 killhouse USSR_House 3
+9010 killhouse Chinese_House 3
+9010 killhouse RU_Forces 3
+9010 killhouse CN_Forces 3
+9010 forceshield BFRT 200
+9010 forceshield AMCV 200
+9110 killhouse USSR_House 3
+9110 killhouse Chinese_House 3
+9110 killhouse RU_Forces 3
+9110 killhouse CN_Forces 3
+9110 forceshield BFRT 200
+9110 forceshield AMCV 200
+9210 killhouse USSR_House 3
+9210 killhouse Chinese_House 3
+9210 killhouse RU_Forces 3
+9210 killhouse CN_Forces 3
+9210 forceshield BFRT 200
+9210 forceshield AMCV 200
+9310 killhouse USSR_House 3
+9310 killhouse Chinese_House 3
+9310 killhouse RU_Forces 3
+9310 killhouse CN_Forces 3
+9310 forceshield BFRT 200
+9310 forceshield AMCV 200
+9410 killhouse USSR_House 3
+9410 killhouse Chinese_House 3
+9410 killhouse RU_Forces 3
+9410 killhouse CN_Forces 3
+9410 forceshield BFRT 200
+9410 forceshield AMCV 200
+9510 killhouse USSR_House 3
+9510 killhouse Chinese_House 3
+9510 killhouse RU_Forces 3
+9510 killhouse CN_Forces 3
+9510 forceshield BFRT 200
+9510 forceshield AMCV 200
+9610 killhouse USSR_House 3
+9610 killhouse Chinese_House 3
+9610 killhouse RU_Forces 3
+9610 killhouse CN_Forces 3
+9610 forceshield BFRT 200
+9610 forceshield AMCV 200
+9710 killhouse USSR_House 3
+9710 killhouse Chinese_House 3
+9710 killhouse RU_Forces 3
+9710 killhouse CN_Forces 3
+9710 forceshield BFRT 200
+9710 forceshield AMCV 200
+9810 killhouse USSR_House 3
+9810 killhouse Chinese_House 3
+9810 killhouse RU_Forces 3
+9810 killhouse CN_Forces 3
+9810 forceshield BFRT 200
+9810 forceshield AMCV 200
+9910 killhouse USSR_House 3
+9910 killhouse Chinese_House 3
+9910 killhouse RU_Forces 3
+9910 killhouse CN_Forces 3
+9910 forceshield BFRT 200
+9910 forceshield AMCV 200
+10010 killhouse USSR_House 3
+10010 killhouse Chinese_House 3
+10010 killhouse RU_Forces 3
+10010 killhouse CN_Forces 3
+10010 forceshield BFRT 200
+10010 forceshield AMCV 200
+10110 killhouse USSR_House 3
+10110 killhouse Chinese_House 3
+10110 killhouse RU_Forces 3
+10110 killhouse CN_Forces 3
+10110 forceshield BFRT 200
+10110 forceshield AMCV 200
+10210 killhouse USSR_House 3
+10210 killhouse Chinese_House 3
+10210 killhouse RU_Forces 3
+10210 killhouse CN_Forces 3
+10210 forceshield BFRT 200
+10210 forceshield AMCV 200
+10310 killhouse USSR_House 3
+10310 killhouse Chinese_House 3
+10310 killhouse RU_Forces 3
+10310 killhouse CN_Forces 3
+10310 forceshield BFRT 200
+10310 forceshield AMCV 200
+10410 killhouse USSR_House 3
+10410 killhouse Chinese_House 3
+10410 killhouse RU_Forces 3
+10410 killhouse CN_Forces 3
+10410 forceshield BFRT 200
+10410 forceshield AMCV 200
+10510 killhouse USSR_House 3
+10510 killhouse Chinese_House 3
+10510 killhouse RU_Forces 3
+10510 killhouse CN_Forces 3
+10510 forceshield BFRT 200
+10510 forceshield AMCV 200
+10610 killhouse USSR_House 3
+10610 killhouse Chinese_House 3
+10610 killhouse RU_Forces 3
+10610 killhouse CN_Forces 3
+10610 forceshield BFRT 200
+10610 forceshield AMCV 200
+10710 killhouse USSR_House 3
+10710 killhouse Chinese_House 3
+10710 killhouse RU_Forces 3
+10710 killhouse CN_Forces 3
+10710 forceshield BFRT 200
+10710 forceshield AMCV 200
+10810 killhouse USSR_House 3
+10810 killhouse Chinese_House 3
+10810 killhouse RU_Forces 3
+10810 killhouse CN_Forces 3
+10810 forceshield BFRT 200
+10810 forceshield AMCV 200
+10910 killhouse USSR_House 3
+10910 killhouse Chinese_House 3
+10910 killhouse RU_Forces 3
+10910 killhouse CN_Forces 3
+10910 forceshield BFRT 200
+10910 forceshield AMCV 200
+11010 killhouse USSR_House 3
+11010 killhouse Chinese_House 3
+11010 killhouse RU_Forces 3
+11010 killhouse CN_Forces 3
+11010 forceshield BFRT 200
+11010 forceshield AMCV 200
+11110 killhouse USSR_House 3
+11110 killhouse Chinese_House 3
+11110 killhouse RU_Forces 3
+11110 killhouse CN_Forces 3
+11110 forceshield BFRT 200
+11110 forceshield AMCV 200
+11210 killhouse USSR_House 3
+11210 killhouse Chinese_House 3
+11210 killhouse RU_Forces 3
+11210 killhouse CN_Forces 3
+11210 forceshield BFRT 200
+11210 forceshield AMCV 200
+11310 killhouse USSR_House 3
+11310 killhouse Chinese_House 3
+11310 killhouse RU_Forces 3
+11310 killhouse CN_Forces 3
+11310 forceshield BFRT 200
+11310 forceshield AMCV 200
+11410 killhouse USSR_House 3
+11410 killhouse Chinese_House 3
+11410 killhouse RU_Forces 3
+11410 killhouse CN_Forces 3
+11410 forceshield BFRT 200
+11410 forceshield AMCV 200
+11510 killhouse USSR_House 3
+11510 killhouse Chinese_House 3
+11510 killhouse RU_Forces 3
+11510 killhouse CN_Forces 3
+11510 forceshield BFRT 200
+11510 forceshield AMCV 200
+11610 killhouse USSR_House 3
+11610 killhouse Chinese_House 3
+11610 killhouse RU_Forces 3
+11610 killhouse CN_Forces 3
+11610 forceshield BFRT 200
+11610 forceshield AMCV 200
+11710 killhouse USSR_House 3
+11710 killhouse Chinese_House 3
+11710 killhouse RU_Forces 3
+11710 killhouse CN_Forces 3
+11710 forceshield BFRT 200
+11710 forceshield AMCV 200
+11810 killhouse USSR_House 3
+11810 killhouse Chinese_House 3
+11810 killhouse RU_Forces 3
+11810 killhouse CN_Forces 3
+11810 forceshield BFRT 200
+11810 forceshield AMCV 200
+11910 killhouse USSR_House 3
+11910 killhouse Chinese_House 3
+11910 killhouse RU_Forces 3
+11910 killhouse CN_Forces 3
+11910 forceshield BFRT 200
+11910 forceshield AMCV 200
+12010 killhouse USSR_House 3
+12010 killhouse Chinese_House 3
+12010 killhouse RU_Forces 3
+12010 killhouse CN_Forces 3
+12010 forceshield BFRT 200
+12010 forceshield AMCV 200
+12110 killhouse USSR_House 3
+12110 killhouse Chinese_House 3
+12110 killhouse RU_Forces 3
+12110 killhouse CN_Forces 3
+12110 forceshield BFRT 200
+12110 forceshield AMCV 200
+12210 killhouse USSR_House 3
+12210 killhouse Chinese_House 3
+12210 killhouse RU_Forces 3
+12210 killhouse CN_Forces 3
+12210 forceshield BFRT 200
+12210 forceshield AMCV 200
+12310 killhouse USSR_House 3
+12310 killhouse Chinese_House 3
+12310 killhouse RU_Forces 3
+12310 killhouse CN_Forces 3
+12310 forceshield BFRT 200
+12310 forceshield AMCV 200
+12410 killhouse USSR_House 3
+12410 killhouse Chinese_House 3
+12410 killhouse RU_Forces 3
+12410 killhouse CN_Forces 3
+12410 forceshield BFRT 200
+12410 forceshield AMCV 200
+12510 killhouse USSR_House 3
+12510 killhouse Chinese_House 3
+12510 killhouse RU_Forces 3
+12510 killhouse CN_Forces 3
+12510 forceshield BFRT 200
+12510 forceshield AMCV 200
+12610 killhouse USSR_House 3
+12610 killhouse Chinese_House 3
+12610 killhouse RU_Forces 3
+12610 killhouse CN_Forces 3
+12610 forceshield BFRT 200
+12610 forceshield AMCV 200
+12710 killhouse USSR_House 3
+12710 killhouse Chinese_House 3
+12710 killhouse RU_Forces 3
+12710 killhouse CN_Forces 3
+12710 forceshield BFRT 200
+12710 forceshield AMCV 200
+12810 killhouse USSR_House 3
+12810 killhouse Chinese_House 3
+12810 killhouse RU_Forces 3
+12810 killhouse CN_Forces 3
+12810 forceshield BFRT 200
+12810 forceshield AMCV 200
+12910 killhouse USSR_House 3
+12910 killhouse Chinese_House 3
+12910 killhouse RU_Forces 3
+12910 killhouse CN_Forces 3
+12910 forceshield BFRT 200
+12910 forceshield AMCV 200
+13010 killhouse USSR_House 3
+13010 killhouse Chinese_House 3
+13010 killhouse RU_Forces 3
+13010 killhouse CN_Forces 3
+13010 forceshield BFRT 200
+13010 forceshield AMCV 200
+13110 killhouse USSR_House 3
+13110 killhouse Chinese_House 3
+13110 killhouse RU_Forces 3
+13110 killhouse CN_Forces 3
+13110 forceshield BFRT 200
+13110 forceshield AMCV 200
+13210 killhouse USSR_House 3
+13210 killhouse Chinese_House 3
+13210 killhouse RU_Forces 3
+13210 killhouse CN_Forces 3
+13210 forceshield BFRT 200
+13210 forceshield AMCV 200
+13310 killhouse USSR_House 3
+13310 killhouse Chinese_House 3
+13310 killhouse RU_Forces 3
+13310 killhouse CN_Forces 3
+13310 forceshield BFRT 200
+13310 forceshield AMCV 200
+13410 killhouse USSR_House 3
+13410 killhouse Chinese_House 3
+13410 killhouse RU_Forces 3
+13410 killhouse CN_Forces 3
+13410 forceshield BFRT 200
+13410 forceshield AMCV 200
+13510 killhouse USSR_House 3
+13510 killhouse Chinese_House 3
+13510 killhouse RU_Forces 3
+13510 killhouse CN_Forces 3
+13510 forceshield BFRT 200
+13510 forceshield AMCV 200
+13610 killhouse USSR_House 3
+13610 killhouse Chinese_House 3
+13610 killhouse RU_Forces 3
+13610 killhouse CN_Forces 3
+13610 forceshield BFRT 200
+13610 forceshield AMCV 200
+13710 killhouse USSR_House 3
+13710 killhouse Chinese_House 3
+13710 killhouse RU_Forces 3
+13710 killhouse CN_Forces 3
+13710 forceshield BFRT 200
+13710 forceshield AMCV 200
+13810 killhouse USSR_House 3
+13810 killhouse Chinese_House 3
+13810 killhouse RU_Forces 3
+13810 killhouse CN_Forces 3
+13810 forceshield BFRT 200
+13810 forceshield AMCV 200
+13910 killhouse USSR_House 3
+13910 killhouse Chinese_House 3
+13910 killhouse RU_Forces 3
+13910 killhouse CN_Forces 3
+13910 forceshield BFRT 200
+13910 forceshield AMCV 200
+14010 killhouse USSR_House 3
+14010 killhouse Chinese_House 3
+14010 killhouse RU_Forces 3
+14010 killhouse CN_Forces 3
+14010 forceshield BFRT 200
+14010 forceshield AMCV 200
+14110 killhouse USSR_House 3
+14110 killhouse Chinese_House 3
+14110 killhouse RU_Forces 3
+14110 killhouse CN_Forces 3
+14110 forceshield BFRT 200
+14110 forceshield AMCV 200
+14210 killhouse USSR_House 3
+14210 killhouse Chinese_House 3
+14210 killhouse RU_Forces 3
+14210 killhouse CN_Forces 3
+14210 forceshield BFRT 200
+14210 forceshield AMCV 200
+14310 killhouse USSR_House 3
+14310 killhouse Chinese_House 3
+14310 killhouse RU_Forces 3
+14310 killhouse CN_Forces 3
+14310 forceshield BFRT 200
+14310 forceshield AMCV 200
+14410 killhouse USSR_House 3
+14410 killhouse Chinese_House 3
+14410 killhouse RU_Forces 3
+14410 killhouse CN_Forces 3
+14410 forceshield BFRT 200
+14410 forceshield AMCV 200
+14510 killhouse USSR_House 3
+14510 killhouse Chinese_House 3
+14510 killhouse RU_Forces 3
+14510 killhouse CN_Forces 3
+14510 forceshield BFRT 200
+14510 forceshield AMCV 200
+14610 killhouse USSR_House 3
+14610 killhouse Chinese_House 3
+14610 killhouse RU_Forces 3
+14610 killhouse CN_Forces 3
+14610 forceshield BFRT 200
+14610 forceshield AMCV 200
+14710 killhouse USSR_House 3
+14710 killhouse Chinese_House 3
+14710 killhouse RU_Forces 3
+14710 killhouse CN_Forces 3
+14710 forceshield BFRT 200
+14710 forceshield AMCV 200
+14810 killhouse USSR_House 3
+14810 killhouse Chinese_House 3
+14810 killhouse RU_Forces 3
+14810 killhouse CN_Forces 3
+14810 forceshield BFRT 200
+14810 forceshield AMCV 200
+14910 killhouse USSR_House 3
+14910 killhouse Chinese_House 3
+14910 killhouse RU_Forces 3
+14910 killhouse CN_Forces 3
+14910 forceshield BFRT 200
+14910 forceshield AMCV 200
+15010 killhouse USSR_House 3
+15010 killhouse Chinese_House 3
+15010 killhouse RU_Forces 3
+15010 killhouse CN_Forces 3
+15010 forceshield BFRT 200
+15010 forceshield AMCV 200
+15110 killhouse USSR_House 3
+15110 killhouse Chinese_House 3
+15110 killhouse RU_Forces 3
+15110 killhouse CN_Forces 3
+15110 forceshield BFRT 200
+15110 forceshield AMCV 200
+15210 killhouse USSR_House 3
+15210 killhouse Chinese_House 3
+15210 killhouse RU_Forces 3
+15210 killhouse CN_Forces 3
+15210 forceshield BFRT 200
+15210 forceshield AMCV 200
+15310 killhouse USSR_House 3
+15310 killhouse Chinese_House 3
+15310 killhouse RU_Forces 3
+15310 killhouse CN_Forces 3
+15310 forceshield BFRT 200
+15310 forceshield AMCV 200
+15410 killhouse USSR_House 3
+15410 killhouse Chinese_House 3
+15410 killhouse RU_Forces 3
+15410 killhouse CN_Forces 3
+15410 forceshield BFRT 200
+15410 forceshield AMCV 200
+15510 killhouse USSR_House 3
+15510 killhouse Chinese_House 3
+15510 killhouse RU_Forces 3
+15510 killhouse CN_Forces 3
+15510 forceshield BFRT 200
+15510 forceshield AMCV 200
+15610 killhouse USSR_House 3
+15610 killhouse Chinese_House 3
+15610 killhouse RU_Forces 3
+15610 killhouse CN_Forces 3
+15610 forceshield BFRT 200
+15610 forceshield AMCV 200
+15710 killhouse USSR_House 3
+15710 killhouse Chinese_House 3
+15710 killhouse RU_Forces 3
+15710 killhouse CN_Forces 3
+15710 forceshield BFRT 200
+15710 forceshield AMCV 200
+15810 killhouse USSR_House 3
+15810 killhouse Chinese_House 3
+15810 killhouse RU_Forces 3
+15810 killhouse CN_Forces 3
+15810 forceshield BFRT 200
+15810 forceshield AMCV 200
+15910 killhouse USSR_House 3
+15910 killhouse Chinese_House 3
+15910 killhouse RU_Forces 3
+15910 killhouse CN_Forces 3
+15910 forceshield BFRT 200
+15910 forceshield AMCV 200
+16010 killhouse USSR_House 3
+16010 killhouse Chinese_House 3
+16010 killhouse RU_Forces 3
+16010 killhouse CN_Forces 3
+16010 forceshield BFRT 200
+16010 forceshield AMCV 200
+16111 waittrigger 01000129 3000
+16112 produce GAPOWR
+16113 place GAPOWR
+16113 killhouse USSR_House 3
+16113 killhouse Chinese_House 3
+16113 killhouse RU_Forces 3
+16113 killhouse CN_Forces 3
+16113 place MTNK
+16113 produce MTNK
+16113 place ABRM
+16113 produce ABRM
+16173 place GAPOWR
+16173 killhouse USSR_House 3
+16173 killhouse Chinese_House 3
+16173 killhouse RU_Forces 3
+16173 killhouse CN_Forces 3
+16173 place MTNK
+16173 produce MTNK
+16173 place ABRM
+16173 produce ABRM
+16233 place GAPOWR
+16233 killhouse USSR_House 3
+16233 killhouse Chinese_House 3
+16233 killhouse RU_Forces 3
+16233 killhouse CN_Forces 3
+16233 place MTNK
+16233 produce MTNK
+16233 place ABRM
+16233 produce ABRM
+16293 place GAPOWR
+16293 killhouse USSR_House 3
+16293 killhouse Chinese_House 3
+16293 killhouse RU_Forces 3
+16293 killhouse CN_Forces 3
+16293 place MTNK
+16293 produce MTNK
+16293 place ABRM
+16293 produce ABRM
+16353 place GAPOWR
+16353 killhouse USSR_House 3
+16353 killhouse Chinese_House 3
+16353 killhouse RU_Forces 3
+16353 killhouse CN_Forces 3
+16353 place MTNK
+16353 produce MTNK
+16353 place ABRM
+16353 produce ABRM
+16413 place GAPOWR
+16413 killhouse USSR_House 3
+16413 killhouse Chinese_House 3
+16413 killhouse RU_Forces 3
+16413 killhouse CN_Forces 3
+16413 place MTNK
+16413 produce MTNK
+16413 place ABRM
+16413 produce ABRM
+16473 place GAPOWR
+16473 killhouse USSR_House 3
+16473 killhouse Chinese_House 3
+16473 killhouse RU_Forces 3
+16473 killhouse CN_Forces 3
+16473 place MTNK
+16473 produce MTNK
+16473 place ABRM
+16473 produce ABRM
+16533 place GAPOWR
+16533 killhouse USSR_House 3
+16533 killhouse Chinese_House 3
+16533 killhouse RU_Forces 3
+16533 killhouse CN_Forces 3
+16533 place MTNK
+16533 produce MTNK
+16533 place ABRM
+16533 produce ABRM
+16593 place GAPOWR
+16593 killhouse USSR_House 3
+16593 killhouse Chinese_House 3
+16593 killhouse RU_Forces 3
+16593 killhouse CN_Forces 3
+16593 place MTNK
+16593 produce MTNK
+16593 place ABRM
+16593 produce ABRM
+16653 place GAPOWR
+16653 killhouse USSR_House 3
+16653 killhouse Chinese_House 3
+16653 killhouse RU_Forces 3
+16653 killhouse CN_Forces 3
+16653 place MTNK
+16653 produce MTNK
+16653 place ABRM
+16653 produce ABRM
+16713 place GAPOWR
+16713 killhouse USSR_House 3
+16713 killhouse Chinese_House 3
+16713 killhouse RU_Forces 3
+16713 killhouse CN_Forces 3
+16713 place MTNK
+16713 produce MTNK
+16713 place ABRM
+16713 produce ABRM
+16773 place GAPOWR
+16773 killhouse USSR_House 3
+16773 killhouse Chinese_House 3
+16773 killhouse RU_Forces 3
+16773 killhouse CN_Forces 3
+16773 place MTNK
+16773 produce MTNK
+16773 place ABRM
+16773 produce ABRM
+16833 place GAPOWR
+16833 killhouse USSR_House 3
+16833 killhouse Chinese_House 3
+16833 killhouse RU_Forces 3
+16833 killhouse CN_Forces 3
+16833 place MTNK
+16833 produce MTNK
+16833 place ABRM
+16833 produce ABRM
+16893 place GAPOWR
+16893 killhouse USSR_House 3
+16893 killhouse Chinese_House 3
+16893 killhouse RU_Forces 3
+16893 killhouse CN_Forces 3
+16893 place MTNK
+16893 produce MTNK
+16893 place ABRM
+16893 produce ABRM
+16953 place GAPOWR
+16953 killhouse USSR_House 3
+16953 killhouse Chinese_House 3
+16953 killhouse RU_Forces 3
+16953 killhouse CN_Forces 3
+16953 place MTNK
+16953 produce MTNK
+16953 place ABRM
+16953 produce ABRM
+17013 place GAPOWR
+17013 killhouse USSR_House 3
+17013 killhouse Chinese_House 3
+17013 killhouse RU_Forces 3
+17013 killhouse CN_Forces 3
+17013 place MTNK
+17013 produce MTNK
+17013 place ABRM
+17013 produce ABRM
+17073 place GAPOWR
+17073 killhouse USSR_House 3
+17073 killhouse Chinese_House 3
+17073 killhouse RU_Forces 3
+17073 killhouse CN_Forces 3
+17073 place MTNK
+17073 produce MTNK
+17073 place ABRM
+17073 produce ABRM
+17133 place GAPOWR
+17133 killhouse USSR_House 3
+17133 killhouse Chinese_House 3
+17133 killhouse RU_Forces 3
+17133 killhouse CN_Forces 3
+17133 place MTNK
+17133 produce MTNK
+17133 place ABRM
+17133 produce ABRM
+17193 place GAPOWR
+17193 killhouse USSR_House 3
+17193 killhouse Chinese_House 3
+17193 killhouse RU_Forces 3
+17193 killhouse CN_Forces 3
+17193 place MTNK
+17193 produce MTNK
+17193 place ABRM
+17193 produce ABRM
+17253 place GAPOWR
+17253 killhouse USSR_House 3
+17253 killhouse Chinese_House 3
+17253 killhouse RU_Forces 3
+17253 killhouse CN_Forces 3
+17253 place MTNK
+17253 produce MTNK
+17253 place ABRM
+17253 produce ABRM
+17313 place GAPOWR
+17313 killhouse USSR_House 3
+17313 killhouse Chinese_House 3
+17313 killhouse RU_Forces 3
+17313 killhouse CN_Forces 3
+17313 place MTNK
+17313 produce MTNK
+17313 place ABRM
+17313 produce ABRM
+17373 place GAPOWR
+17373 killhouse USSR_House 3
+17373 killhouse Chinese_House 3
+17373 killhouse RU_Forces 3
+17373 killhouse CN_Forces 3
+17373 place MTNK
+17373 produce MTNK
+17373 place ABRM
+17373 produce ABRM
+17413 produce GAREFN
+17414 place GAREFN
+17414 killhouse USSR_House 3
+17414 killhouse Chinese_House 3
+17414 killhouse RU_Forces 3
+17414 killhouse CN_Forces 3
+17414 place MTNK
+17414 produce MTNK
+17414 place ABRM
+17414 produce ABRM
+17474 place GAREFN
+17474 killhouse USSR_House 3
+17474 killhouse Chinese_House 3
+17474 killhouse RU_Forces 3
+17474 killhouse CN_Forces 3
+17474 place MTNK
+17474 produce MTNK
+17474 place ABRM
+17474 produce ABRM
+17534 place GAREFN
+17534 killhouse USSR_House 3
+17534 killhouse Chinese_House 3
+17534 killhouse RU_Forces 3
+17534 killhouse CN_Forces 3
+17534 place MTNK
+17534 produce MTNK
+17534 place ABRM
+17534 produce ABRM
+17594 place GAREFN
+17594 killhouse USSR_House 3
+17594 killhouse Chinese_House 3
+17594 killhouse RU_Forces 3
+17594 killhouse CN_Forces 3
+17594 place MTNK
+17594 produce MTNK
+17594 place ABRM
+17594 produce ABRM
+17654 place GAREFN
+17654 killhouse USSR_House 3
+17654 killhouse Chinese_House 3
+17654 killhouse RU_Forces 3
+17654 killhouse CN_Forces 3
+17654 place MTNK
+17654 produce MTNK
+17654 place ABRM
+17654 produce ABRM
+17714 place GAREFN
+17714 killhouse USSR_House 3
+17714 killhouse Chinese_House 3
+17714 killhouse RU_Forces 3
+17714 killhouse CN_Forces 3
+17714 place MTNK
+17714 produce MTNK
+17714 place ABRM
+17714 produce ABRM
+17774 place GAREFN
+17774 killhouse USSR_House 3
+17774 killhouse Chinese_House 3
+17774 killhouse RU_Forces 3
+17774 killhouse CN_Forces 3
+17774 place MTNK
+17774 produce MTNK
+17774 place ABRM
+17774 produce ABRM
+17834 place GAREFN
+17834 killhouse USSR_House 3
+17834 killhouse Chinese_House 3
+17834 killhouse RU_Forces 3
+17834 killhouse CN_Forces 3
+17834 place MTNK
+17834 produce MTNK
+17834 place ABRM
+17834 produce ABRM
+17894 place GAREFN
+17894 killhouse USSR_House 3
+17894 killhouse Chinese_House 3
+17894 killhouse RU_Forces 3
+17894 killhouse CN_Forces 3
+17894 place MTNK
+17894 produce MTNK
+17894 place ABRM
+17894 produce ABRM
+17954 place GAREFN
+17954 killhouse USSR_House 3
+17954 killhouse Chinese_House 3
+17954 killhouse RU_Forces 3
+17954 killhouse CN_Forces 3
+17954 place MTNK
+17954 produce MTNK
+17954 place ABRM
+17954 produce ABRM
+18014 place GAREFN
+18014 killhouse USSR_House 3
+18014 killhouse Chinese_House 3
+18014 killhouse RU_Forces 3
+18014 killhouse CN_Forces 3
+18014 place MTNK
+18014 produce MTNK
+18014 place ABRM
+18014 produce ABRM
+18074 place GAREFN
+18074 killhouse USSR_House 3
+18074 killhouse Chinese_House 3
+18074 killhouse RU_Forces 3
+18074 killhouse CN_Forces 3
+18074 place MTNK
+18074 produce MTNK
+18074 place ABRM
+18074 produce ABRM
+18134 place GAREFN
+18134 killhouse USSR_House 3
+18134 killhouse Chinese_House 3
+18134 killhouse RU_Forces 3
+18134 killhouse CN_Forces 3
+18134 place MTNK
+18134 produce MTNK
+18134 place ABRM
+18134 produce ABRM
+18194 place GAREFN
+18194 killhouse USSR_House 3
+18194 killhouse Chinese_House 3
+18194 killhouse RU_Forces 3
+18194 killhouse CN_Forces 3
+18194 place MTNK
+18194 produce MTNK
+18194 place ABRM
+18194 produce ABRM
+18254 place GAREFN
+18254 killhouse USSR_House 3
+18254 killhouse Chinese_House 3
+18254 killhouse RU_Forces 3
+18254 killhouse CN_Forces 3
+18254 place MTNK
+18254 produce MTNK
+18254 place ABRM
+18254 produce ABRM
+18314 place GAREFN
+18314 killhouse USSR_House 3
+18314 killhouse Chinese_House 3
+18314 killhouse RU_Forces 3
+18314 killhouse CN_Forces 3
+18314 place MTNK
+18314 produce MTNK
+18314 place ABRM
+18314 produce ABRM
+18374 place GAREFN
+18374 killhouse USSR_House 3
+18374 killhouse Chinese_House 3
+18374 killhouse RU_Forces 3
+18374 killhouse CN_Forces 3
+18374 place MTNK
+18374 produce MTNK
+18374 place ABRM
+18374 produce ABRM
+18434 place GAREFN
+18434 killhouse USSR_House 3
+18434 killhouse Chinese_House 3
+18434 killhouse RU_Forces 3
+18434 killhouse CN_Forces 3
+18434 place MTNK
+18434 produce MTNK
+18434 place ABRM
+18434 produce ABRM
+18494 place GAREFN
+18494 killhouse USSR_House 3
+18494 killhouse Chinese_House 3
+18494 killhouse RU_Forces 3
+18494 killhouse CN_Forces 3
+18494 place MTNK
+18494 produce MTNK
+18494 place ABRM
+18494 produce ABRM
+18554 place GAREFN
+18554 killhouse USSR_House 3
+18554 killhouse Chinese_House 3
+18554 killhouse RU_Forces 3
+18554 killhouse CN_Forces 3
+18554 place MTNK
+18554 produce MTNK
+18554 place ABRM
+18554 produce ABRM
+18614 place GAREFN
+18614 killhouse USSR_House 3
+18614 killhouse Chinese_House 3
+18614 killhouse RU_Forces 3
+18614 killhouse CN_Forces 3
+18614 place MTNK
+18614 produce MTNK
+18614 place ABRM
+18614 produce ABRM
+18674 place GAREFN
+18674 killhouse USSR_House 3
+18674 killhouse Chinese_House 3
+18674 killhouse RU_Forces 3
+18674 killhouse CN_Forces 3
+18674 place MTNK
+18674 produce MTNK
+18674 place ABRM
+18674 produce ABRM
+18714 produce GAPILE
+18715 place GAPILE
+18715 killhouse USSR_House 3
+18715 killhouse Chinese_House 3
+18715 killhouse RU_Forces 3
+18715 killhouse CN_Forces 3
+18715 place MTNK
+18715 produce MTNK
+18715 place ABRM
+18715 produce ABRM
+18775 place GAPILE
+18775 killhouse USSR_House 3
+18775 killhouse Chinese_House 3
+18775 killhouse RU_Forces 3
+18775 killhouse CN_Forces 3
+18775 place MTNK
+18775 produce MTNK
+18775 place ABRM
+18775 produce ABRM
+18835 place GAPILE
+18835 killhouse USSR_House 3
+18835 killhouse Chinese_House 3
+18835 killhouse RU_Forces 3
+18835 killhouse CN_Forces 3
+18835 place MTNK
+18835 produce MTNK
+18835 place ABRM
+18835 produce ABRM
+18895 place GAPILE
+18895 killhouse USSR_House 3
+18895 killhouse Chinese_House 3
+18895 killhouse RU_Forces 3
+18895 killhouse CN_Forces 3
+18895 place MTNK
+18895 produce MTNK
+18895 place ABRM
+18895 produce ABRM
+18955 place GAPILE
+18955 killhouse USSR_House 3
+18955 killhouse Chinese_House 3
+18955 killhouse RU_Forces 3
+18955 killhouse CN_Forces 3
+18955 place MTNK
+18955 produce MTNK
+18955 place ABRM
+18955 produce ABRM
+19015 place GAPILE
+19015 killhouse USSR_House 3
+19015 killhouse Chinese_House 3
+19015 killhouse RU_Forces 3
+19015 killhouse CN_Forces 3
+19015 place MTNK
+19015 produce MTNK
+19015 place ABRM
+19015 produce ABRM
+19075 place GAPILE
+19075 killhouse USSR_House 3
+19075 killhouse Chinese_House 3
+19075 killhouse RU_Forces 3
+19075 killhouse CN_Forces 3
+19075 place MTNK
+19075 produce MTNK
+19075 place ABRM
+19075 produce ABRM
+19135 place GAPILE
+19135 killhouse USSR_House 3
+19135 killhouse Chinese_House 3
+19135 killhouse RU_Forces 3
+19135 killhouse CN_Forces 3
+19135 place MTNK
+19135 produce MTNK
+19135 place ABRM
+19135 produce ABRM
+19195 place GAPILE
+19195 killhouse USSR_House 3
+19195 killhouse Chinese_House 3
+19195 killhouse RU_Forces 3
+19195 killhouse CN_Forces 3
+19195 place MTNK
+19195 produce MTNK
+19195 place ABRM
+19195 produce ABRM
+19255 place GAPILE
+19255 killhouse USSR_House 3
+19255 killhouse Chinese_House 3
+19255 killhouse RU_Forces 3
+19255 killhouse CN_Forces 3
+19255 place MTNK
+19255 produce MTNK
+19255 place ABRM
+19255 produce ABRM
+19315 place GAPILE
+19315 killhouse USSR_House 3
+19315 killhouse Chinese_House 3
+19315 killhouse RU_Forces 3
+19315 killhouse CN_Forces 3
+19315 place MTNK
+19315 produce MTNK
+19315 place ABRM
+19315 produce ABRM
+19375 place GAPILE
+19375 killhouse USSR_House 3
+19375 killhouse Chinese_House 3
+19375 killhouse RU_Forces 3
+19375 killhouse CN_Forces 3
+19375 place MTNK
+19375 produce MTNK
+19375 place ABRM
+19375 produce ABRM
+19435 place GAPILE
+19435 killhouse USSR_House 3
+19435 killhouse Chinese_House 3
+19435 killhouse RU_Forces 3
+19435 killhouse CN_Forces 3
+19435 place MTNK
+19435 produce MTNK
+19435 place ABRM
+19435 produce ABRM
+19495 place GAPILE
+19495 killhouse USSR_House 3
+19495 killhouse Chinese_House 3
+19495 killhouse RU_Forces 3
+19495 killhouse CN_Forces 3
+19495 place MTNK
+19495 produce MTNK
+19495 place ABRM
+19495 produce ABRM
+19555 place GAPILE
+19555 killhouse USSR_House 3
+19555 killhouse Chinese_House 3
+19555 killhouse RU_Forces 3
+19555 killhouse CN_Forces 3
+19555 place MTNK
+19555 produce MTNK
+19555 place ABRM
+19555 produce ABRM
+19615 place GAPILE
+19615 killhouse USSR_House 3
+19615 killhouse Chinese_House 3
+19615 killhouse RU_Forces 3
+19615 killhouse CN_Forces 3
+19615 place MTNK
+19615 produce MTNK
+19615 place ABRM
+19615 produce ABRM
+19675 place GAPILE
+19675 killhouse USSR_House 3
+19675 killhouse Chinese_House 3
+19675 killhouse RU_Forces 3
+19675 killhouse CN_Forces 3
+19675 place MTNK
+19675 produce MTNK
+19675 place ABRM
+19675 produce ABRM
+19735 place GAPILE
+19735 killhouse USSR_House 3
+19735 killhouse Chinese_House 3
+19735 killhouse RU_Forces 3
+19735 killhouse CN_Forces 3
+19735 place MTNK
+19735 produce MTNK
+19735 place ABRM
+19735 produce ABRM
+19795 place GAPILE
+19795 killhouse USSR_House 3
+19795 killhouse Chinese_House 3
+19795 killhouse RU_Forces 3
+19795 killhouse CN_Forces 3
+19795 place MTNK
+19795 produce MTNK
+19795 place ABRM
+19795 produce ABRM
+19855 place GAPILE
+19855 killhouse USSR_House 3
+19855 killhouse Chinese_House 3
+19855 killhouse RU_Forces 3
+19855 killhouse CN_Forces 3
+19855 place MTNK
+19855 produce MTNK
+19855 place ABRM
+19855 produce ABRM
+19915 place GAPILE
+19915 killhouse USSR_House 3
+19915 killhouse Chinese_House 3
+19915 killhouse RU_Forces 3
+19915 killhouse CN_Forces 3
+19915 place MTNK
+19915 produce MTNK
+19915 place ABRM
+19915 produce ABRM
+19975 place GAPILE
+19975 killhouse USSR_House 3
+19975 killhouse Chinese_House 3
+19975 killhouse RU_Forces 3
+19975 killhouse CN_Forces 3
+19975 place MTNK
+19975 produce MTNK
+19975 place ABRM
+19975 produce ABRM
+20015 produce GAWEAP
+20016 place GAWEAP
+20016 killhouse USSR_House 3
+20016 killhouse Chinese_House 3
+20016 killhouse RU_Forces 3
+20016 killhouse CN_Forces 3
+20016 place MTNK
+20016 produce MTNK
+20016 place ABRM
+20016 produce ABRM
+20076 place GAWEAP
+20076 killhouse USSR_House 3
+20076 killhouse Chinese_House 3
+20076 killhouse RU_Forces 3
+20076 killhouse CN_Forces 3
+20076 place MTNK
+20076 produce MTNK
+20076 place ABRM
+20076 produce ABRM
+20136 place GAWEAP
+20136 killhouse USSR_House 3
+20136 killhouse Chinese_House 3
+20136 killhouse RU_Forces 3
+20136 killhouse CN_Forces 3
+20136 place MTNK
+20136 produce MTNK
+20136 place ABRM
+20136 produce ABRM
+20196 place GAWEAP
+20196 killhouse USSR_House 3
+20196 killhouse Chinese_House 3
+20196 killhouse RU_Forces 3
+20196 killhouse CN_Forces 3
+20196 place MTNK
+20196 produce MTNK
+20196 place ABRM
+20196 produce ABRM
+20256 place GAWEAP
+20256 killhouse USSR_House 3
+20256 killhouse Chinese_House 3
+20256 killhouse RU_Forces 3
+20256 killhouse CN_Forces 3
+20256 place MTNK
+20256 produce MTNK
+20256 place ABRM
+20256 produce ABRM
+20316 place GAWEAP
+20316 killhouse USSR_House 3
+20316 killhouse Chinese_House 3
+20316 killhouse RU_Forces 3
+20316 killhouse CN_Forces 3
+20316 place MTNK
+20316 produce MTNK
+20316 place ABRM
+20316 produce ABRM
+20376 place GAWEAP
+20376 killhouse USSR_House 3
+20376 killhouse Chinese_House 3
+20376 killhouse RU_Forces 3
+20376 killhouse CN_Forces 3
+20376 place MTNK
+20376 produce MTNK
+20376 place ABRM
+20376 produce ABRM
+20436 place GAWEAP
+20436 killhouse USSR_House 3
+20436 killhouse Chinese_House 3
+20436 killhouse RU_Forces 3
+20436 killhouse CN_Forces 3
+20436 place MTNK
+20436 produce MTNK
+20436 place ABRM
+20436 produce ABRM
+20496 place GAWEAP
+20496 killhouse USSR_House 3
+20496 killhouse Chinese_House 3
+20496 killhouse RU_Forces 3
+20496 killhouse CN_Forces 3
+20496 place MTNK
+20496 produce MTNK
+20496 place ABRM
+20496 produce ABRM
+20556 place GAWEAP
+20556 killhouse USSR_House 3
+20556 killhouse Chinese_House 3
+20556 killhouse RU_Forces 3
+20556 killhouse CN_Forces 3
+20556 place MTNK
+20556 produce MTNK
+20556 place ABRM
+20556 produce ABRM
+20616 place GAWEAP
+20616 killhouse USSR_House 3
+20616 killhouse Chinese_House 3
+20616 killhouse RU_Forces 3
+20616 killhouse CN_Forces 3
+20616 place MTNK
+20616 produce MTNK
+20616 place ABRM
+20616 produce ABRM
+20676 place GAWEAP
+20676 killhouse USSR_House 3
+20676 killhouse Chinese_House 3
+20676 killhouse RU_Forces 3
+20676 killhouse CN_Forces 3
+20676 place MTNK
+20676 produce MTNK
+20676 place ABRM
+20676 produce ABRM
+20736 place GAWEAP
+20736 killhouse USSR_House 3
+20736 killhouse Chinese_House 3
+20736 killhouse RU_Forces 3
+20736 killhouse CN_Forces 3
+20736 place MTNK
+20736 produce MTNK
+20736 place ABRM
+20736 produce ABRM
+20796 place GAWEAP
+20796 killhouse USSR_House 3
+20796 killhouse Chinese_House 3
+20796 killhouse RU_Forces 3
+20796 killhouse CN_Forces 3
+20796 place MTNK
+20796 produce MTNK
+20796 place ABRM
+20796 produce ABRM
+20856 place GAWEAP
+20856 killhouse USSR_House 3
+20856 killhouse Chinese_House 3
+20856 killhouse RU_Forces 3
+20856 killhouse CN_Forces 3
+20856 place MTNK
+20856 produce MTNK
+20856 place ABRM
+20856 produce ABRM
+20916 place GAWEAP
+20916 killhouse USSR_House 3
+20916 killhouse Chinese_House 3
+20916 killhouse RU_Forces 3
+20916 killhouse CN_Forces 3
+20916 place MTNK
+20916 produce MTNK
+20916 place ABRM
+20916 produce ABRM
+20976 place GAWEAP
+20976 killhouse USSR_House 3
+20976 killhouse Chinese_House 3
+20976 killhouse RU_Forces 3
+20976 killhouse CN_Forces 3
+20976 place MTNK
+20976 produce MTNK
+20976 place ABRM
+20976 produce ABRM
+21036 place GAWEAP
+21036 killhouse USSR_House 3
+21036 killhouse Chinese_House 3
+21036 killhouse RU_Forces 3
+21036 killhouse CN_Forces 3
+21036 place MTNK
+21036 produce MTNK
+21036 place ABRM
+21036 produce ABRM
+21096 place GAWEAP
+21096 killhouse USSR_House 3
+21096 killhouse Chinese_House 3
+21096 killhouse RU_Forces 3
+21096 killhouse CN_Forces 3
+21096 place MTNK
+21096 produce MTNK
+21096 place ABRM
+21096 produce ABRM
+21156 place GAWEAP
+21156 killhouse USSR_House 3
+21156 killhouse Chinese_House 3
+21156 killhouse RU_Forces 3
+21156 killhouse CN_Forces 3
+21156 place MTNK
+21156 produce MTNK
+21156 place ABRM
+21156 produce ABRM
+21216 place GAWEAP
+21216 killhouse USSR_House 3
+21216 killhouse Chinese_House 3
+21216 killhouse RU_Forces 3
+21216 killhouse CN_Forces 3
+21216 place MTNK
+21216 produce MTNK
+21216 place ABRM
+21216 produce ABRM
+21276 place GAWEAP
+21276 killhouse USSR_House 3
+21276 killhouse Chinese_House 3
+21276 killhouse RU_Forces 3
+21276 killhouse CN_Forces 3
+21276 place MTNK
+21276 produce MTNK
+21276 place ABRM
+21276 produce ABRM
+21316 killhouse USSR_House 3
+21316 killhouse Chinese_House 3
+21316 killhouse RU_Forces 3
+21316 killhouse CN_Forces 3
+21316 place MTNK
+21316 produce MTNK
+21316 place ABRM
+21316 produce ABRM
+21376 killhouse USSR_House 3
+21376 killhouse Chinese_House 3
+21376 killhouse RU_Forces 3
+21376 killhouse CN_Forces 3
+21376 place MTNK
+21376 produce MTNK
+21376 place ABRM
+21376 produce ABRM
+21436 killhouse USSR_House 3
+21436 killhouse Chinese_House 3
+21436 killhouse RU_Forces 3
+21436 killhouse CN_Forces 3
+21436 place MTNK
+21436 produce MTNK
+21436 place ABRM
+21436 produce ABRM
+21496 killhouse USSR_House 3
+21496 killhouse Chinese_House 3
+21496 killhouse RU_Forces 3
+21496 killhouse CN_Forces 3
+21496 place MTNK
+21496 produce MTNK
+21496 place ABRM
+21496 produce ABRM
+21556 killhouse USSR_House 3
+21556 killhouse Chinese_House 3
+21556 killhouse RU_Forces 3
+21556 killhouse CN_Forces 3
+21556 place MTNK
+21556 produce MTNK
+21556 place ABRM
+21556 produce ABRM
+21616 killhouse USSR_House 3
+21616 killhouse Chinese_House 3
+21616 killhouse RU_Forces 3
+21616 killhouse CN_Forces 3
+21616 place MTNK
+21616 produce MTNK
+21616 place ABRM
+21616 produce ABRM
+21676 killhouse USSR_House 3
+21676 killhouse Chinese_House 3
+21676 killhouse RU_Forces 3
+21676 killhouse CN_Forces 3
+21676 place MTNK
+21676 produce MTNK
+21676 place ABRM
+21676 produce ABRM
+21736 killhouse USSR_House 3
+21736 killhouse Chinese_House 3
+21736 killhouse RU_Forces 3
+21736 killhouse CN_Forces 3
+21736 place MTNK
+21736 produce MTNK
+21736 place ABRM
+21736 produce ABRM
+21796 killhouse USSR_House 3
+21796 killhouse Chinese_House 3
+21796 killhouse RU_Forces 3
+21796 killhouse CN_Forces 3
+21796 place MTNK
+21796 produce MTNK
+21796 place ABRM
+21796 produce ABRM
+21856 killhouse USSR_House 3
+21856 killhouse Chinese_House 3
+21856 killhouse RU_Forces 3
+21856 killhouse CN_Forces 3
+21856 place MTNK
+21856 produce MTNK
+21856 place ABRM
+21856 produce ABRM
+21916 killhouse USSR_House 3
+21916 killhouse Chinese_House 3
+21916 killhouse RU_Forces 3
+21916 killhouse CN_Forces 3
+21916 place MTNK
+21916 produce MTNK
+21916 place ABRM
+21916 produce ABRM
+21976 killhouse USSR_House 3
+21976 killhouse Chinese_House 3
+21976 killhouse RU_Forces 3
+21976 killhouse CN_Forces 3
+21976 place MTNK
+21976 produce MTNK
+21976 place ABRM
+21976 produce ABRM
+22036 killhouse USSR_House 3
+22036 killhouse Chinese_House 3
+22036 killhouse RU_Forces 3
+22036 killhouse CN_Forces 3
+22036 place MTNK
+22036 produce MTNK
+22036 place ABRM
+22036 produce ABRM
+22096 killhouse USSR_House 3
+22096 killhouse Chinese_House 3
+22096 killhouse RU_Forces 3
+22096 killhouse CN_Forces 3
+22096 place MTNK
+22096 produce MTNK
+22096 place ABRM
+22096 produce ABRM
+22156 killhouse USSR_House 3
+22156 killhouse Chinese_House 3
+22156 killhouse RU_Forces 3
+22156 killhouse CN_Forces 3
+22156 place MTNK
+22156 produce MTNK
+22156 place ABRM
+22156 produce ABRM
+22216 killhouse USSR_House 3
+22216 killhouse Chinese_House 3
+22216 killhouse RU_Forces 3
+22216 killhouse CN_Forces 3
+22216 place MTNK
+22216 produce MTNK
+22216 place ABRM
+22216 produce ABRM
+22276 killhouse USSR_House 3
+22276 killhouse Chinese_House 3
+22276 killhouse RU_Forces 3
+22276 killhouse CN_Forces 3
+22276 place MTNK
+22276 produce MTNK
+22276 place ABRM
+22276 produce ABRM
+22336 killhouse USSR_House 3
+22336 killhouse Chinese_House 3
+22336 killhouse RU_Forces 3
+22336 killhouse CN_Forces 3
+22336 place MTNK
+22336 produce MTNK
+22336 place ABRM
+22336 produce ABRM
+22396 killhouse USSR_House 3
+22396 killhouse Chinese_House 3
+22396 killhouse RU_Forces 3
+22396 killhouse CN_Forces 3
+22396 place MTNK
+22396 produce MTNK
+22396 place ABRM
+22396 produce ABRM
+22456 killhouse USSR_House 3
+22456 killhouse Chinese_House 3
+22456 killhouse RU_Forces 3
+22456 killhouse CN_Forces 3
+22456 place MTNK
+22456 produce MTNK
+22456 place ABRM
+22456 produce ABRM
+22516 killhouse USSR_House 3
+22516 killhouse Chinese_House 3
+22516 killhouse RU_Forces 3
+22516 killhouse CN_Forces 3
+22516 place MTNK
+22516 produce MTNK
+22516 place ABRM
+22516 produce ABRM
+22576 killhouse USSR_House 3
+22576 killhouse Chinese_House 3
+22576 killhouse RU_Forces 3
+22576 killhouse CN_Forces 3
+22576 place MTNK
+22576 produce MTNK
+22576 place ABRM
+22576 produce ABRM
+22636 killhouse USSR_House 3
+22636 killhouse Chinese_House 3
+22636 killhouse RU_Forces 3
+22636 killhouse CN_Forces 3
+22636 place MTNK
+22636 produce MTNK
+22636 place ABRM
+22636 produce ABRM
+22696 killhouse USSR_House 3
+22696 killhouse Chinese_House 3
+22696 killhouse RU_Forces 3
+22696 killhouse CN_Forces 3
+22696 place MTNK
+22696 produce MTNK
+22696 place ABRM
+22696 produce ABRM
+22756 killhouse USSR_House 3
+22756 killhouse Chinese_House 3
+22756 killhouse RU_Forces 3
+22756 killhouse CN_Forces 3
+22756 place MTNK
+22756 produce MTNK
+22756 place ABRM
+22756 produce ABRM
+22816 killhouse USSR_House 3
+22816 killhouse Chinese_House 3
+22816 killhouse RU_Forces 3
+22816 killhouse CN_Forces 3
+22816 place MTNK
+22816 produce MTNK
+22816 place ABRM
+22816 produce ABRM
+22876 killhouse USSR_House 3
+22876 killhouse Chinese_House 3
+22876 killhouse RU_Forces 3
+22876 killhouse CN_Forces 3
+22876 place MTNK
+22876 produce MTNK
+22876 place ABRM
+22876 produce ABRM
+22936 killhouse USSR_House 3
+22936 killhouse Chinese_House 3
+22936 killhouse RU_Forces 3
+22936 killhouse CN_Forces 3
+22936 place MTNK
+22936 produce MTNK
+22936 place ABRM
+22936 produce ABRM
+22996 killhouse USSR_House 3
+22996 killhouse Chinese_House 3
+22996 killhouse RU_Forces 3
+22996 killhouse CN_Forces 3
+22996 place MTNK
+22996 produce MTNK
+22996 place ABRM
+22996 produce ABRM
+23056 killhouse USSR_House 3
+23056 killhouse Chinese_House 3
+23056 killhouse RU_Forces 3
+23056 killhouse CN_Forces 3
+23056 place MTNK
+23056 produce MTNK
+23056 place ABRM
+23056 produce ABRM
+23116 killhouse USSR_House 3
+23116 killhouse Chinese_House 3
+23116 killhouse RU_Forces 3
+23116 killhouse CN_Forces 3
+23116 place MTNK
+23116 produce MTNK
+23116 place ABRM
+23116 produce ABRM
+23176 killhouse USSR_House 3
+23176 killhouse Chinese_House 3
+23176 killhouse RU_Forces 3
+23176 killhouse CN_Forces 3
+23176 place MTNK
+23176 produce MTNK
+23176 place ABRM
+23176 produce ABRM
+23236 killhouse USSR_House 3
+23236 killhouse Chinese_House 3
+23236 killhouse RU_Forces 3
+23236 killhouse CN_Forces 3
+23236 place MTNK
+23236 produce MTNK
+23236 place ABRM
+23236 produce ABRM
+23296 killhouse USSR_House 3
+23296 killhouse Chinese_House 3
+23296 killhouse RU_Forces 3
+23296 killhouse CN_Forces 3
+23296 place MTNK
+23296 produce MTNK
+23296 place ABRM
+23296 produce ABRM
+23356 killhouse USSR_House 3
+23356 killhouse Chinese_House 3
+23356 killhouse RU_Forces 3
+23356 killhouse CN_Forces 3
+23356 place MTNK
+23356 produce MTNK
+23356 place ABRM
+23356 produce ABRM
+23416 killhouse USSR_House 3
+23416 killhouse Chinese_House 3
+23416 killhouse RU_Forces 3
+23416 killhouse CN_Forces 3
+23416 place MTNK
+23416 produce MTNK
+23416 place ABRM
+23416 produce ABRM
+23476 killhouse USSR_House 3
+23476 killhouse Chinese_House 3
+23476 killhouse RU_Forces 3
+23476 killhouse CN_Forces 3
+23476 place MTNK
+23476 produce MTNK
+23476 place ABRM
+23476 produce ABRM
+23536 killhouse USSR_House 3
+23536 killhouse Chinese_House 3
+23536 killhouse RU_Forces 3
+23536 killhouse CN_Forces 3
+23536 place MTNK
+23536 produce MTNK
+23536 place ABRM
+23536 produce ABRM
+23596 killhouse USSR_House 3
+23596 killhouse Chinese_House 3
+23596 killhouse RU_Forces 3
+23596 killhouse CN_Forces 3
+23596 place MTNK
+23596 produce MTNK
+23596 place ABRM
+23596 produce ABRM
+23656 killhouse USSR_House 3
+23656 killhouse Chinese_House 3
+23656 killhouse RU_Forces 3
+23656 killhouse CN_Forces 3
+23656 place MTNK
+23656 produce MTNK
+23656 place ABRM
+23656 produce ABRM
+23716 killhouse USSR_House 3
+23716 killhouse Chinese_House 3
+23716 killhouse RU_Forces 3
+23716 killhouse CN_Forces 3
+23716 place MTNK
+23716 produce MTNK
+23716 place ABRM
+23716 produce ABRM
+23776 killhouse USSR_House 3
+23776 killhouse Chinese_House 3
+23776 killhouse RU_Forces 3
+23776 killhouse CN_Forces 3
+23776 place MTNK
+23776 produce MTNK
+23776 place ABRM
+23776 produce ABRM
+23836 killhouse USSR_House 3
+23836 killhouse Chinese_House 3
+23836 killhouse RU_Forces 3
+23836 killhouse CN_Forces 3
+23836 place MTNK
+23836 produce MTNK
+23836 place ABRM
+23836 produce ABRM
+23896 killhouse USSR_House 3
+23896 killhouse Chinese_House 3
+23896 killhouse RU_Forces 3
+23896 killhouse CN_Forces 3
+23896 place MTNK
+23896 produce MTNK
+23896 place ABRM
+23896 produce ABRM
+23956 killhouse USSR_House 3
+23956 killhouse Chinese_House 3
+23956 killhouse RU_Forces 3
+23956 killhouse CN_Forces 3
+23956 place MTNK
+23956 produce MTNK
+23956 place ABRM
+23956 produce ABRM
+24016 killhouse USSR_House 3
+24016 killhouse Chinese_House 3
+24016 killhouse RU_Forces 3
+24016 killhouse CN_Forces 3
+24016 place MTNK
+24016 produce MTNK
+24016 place ABRM
+24016 produce ABRM
+24076 killhouse USSR_House 3
+24076 killhouse Chinese_House 3
+24076 killhouse RU_Forces 3
+24076 killhouse CN_Forces 3
+24076 place MTNK
+24076 produce MTNK
+24076 place ABRM
+24076 produce ABRM
+24136 killhouse USSR_House 3
+24136 killhouse Chinese_House 3
+24136 killhouse RU_Forces 3
+24136 killhouse CN_Forces 3
+24136 place MTNK
+24136 produce MTNK
+24136 place ABRM
+24136 produce ABRM
+24196 killhouse USSR_House 3
+24196 killhouse Chinese_House 3
+24196 killhouse RU_Forces 3
+24196 killhouse CN_Forces 3
+24196 place MTNK
+24196 produce MTNK
+24196 place ABRM
+24196 produce ABRM
+24256 killhouse USSR_House 3
+24256 killhouse Chinese_House 3
+24256 killhouse RU_Forces 3
+24256 killhouse CN_Forces 3
+24256 place MTNK
+24256 produce MTNK
+24256 place ABRM
+24256 produce ABRM
+24317 killhouse USSR_House 3
+24317 killhouse Chinese_House 3
+24317 killhouse RU_Forces 3
+24317 killhouse CN_Forces 3
+24317 place MTNK
+24317 produce MTNK
+24317 place ABRM
+24317 produce ABRM
+24317 strikeobj NAAIR 72 100 1 all
+24347 waitgone NAAIR 72 100 1 700
+24348 killhouse USSR_House 3
+24348 killhouse Chinese_House 3
+24348 killhouse RU_Forces 3
+24348 killhouse CN_Forces 3
+24348 place MTNK
+24348 produce MTNK
+24348 place ABRM
+24348 produce ABRM
+24348 strikeobj NAAIR 72 100 1 all
+24378 waitgone NAAIR 72 100 1 700
+24379 killhouse USSR_House 3
+24379 killhouse Chinese_House 3
+24379 killhouse RU_Forces 3
+24379 killhouse CN_Forces 3
+24379 place MTNK
+24379 produce MTNK
+24379 place ABRM
+24379 produce ABRM
+24379 strikeobj NAREFN 65 101 1 all
+24409 waitgone NAREFN 65 101 1 700
+24410 killhouse USSR_House 3
+24410 killhouse Chinese_House 3
+24410 killhouse RU_Forces 3
+24410 killhouse CN_Forces 3
+24410 place MTNK
+24410 produce MTNK
+24410 place ABRM
+24410 produce ABRM
+24410 strikeobj NAREFN 65 101 1 all
+24440 waitgone NAREFN 65 101 1 700
+24441 killhouse USSR_House 3
+24441 killhouse Chinese_House 3
+24441 killhouse RU_Forces 3
+24441 killhouse CN_Forces 3
+24441 place MTNK
+24441 produce MTNK
+24441 place ABRM
+24441 produce ABRM
+24441 strikeobj NANRCT 60 90 1 all
+24471 waitgone NANRCT 60 90 1 700
+24472 killhouse USSR_House 3
+24472 killhouse Chinese_House 3
+24472 killhouse RU_Forces 3
+24472 killhouse CN_Forces 3
+24472 place MTNK
+24472 produce MTNK
+24472 place ABRM
+24472 produce ABRM
+24472 strikeobj NANRCT 60 90 1 all
+24502 waitgone NANRCT 60 90 1 700
+24503 killhouse USSR_House 3
+24503 killhouse Chinese_House 3
+24503 killhouse RU_Forces 3
+24503 killhouse CN_Forces 3
+24503 place MTNK
+24503 produce MTNK
+24503 place ABRM
+24503 produce ABRM
+24503 strikeobj NAREFN 70 82 1 all
+24533 waitgone NAREFN 70 82 1 700
+24534 killhouse USSR_House 3
+24534 killhouse Chinese_House 3
+24534 killhouse RU_Forces 3
+24534 killhouse CN_Forces 3
+24534 place MTNK
+24534 produce MTNK
+24534 place ABRM
+24534 produce ABRM
+24534 strikeobj NAREFN 70 82 1 all
+24564 waitgone NAREFN 70 82 1 700
+24565 killhouse USSR_House 3
+24565 killhouse Chinese_House 3
+24565 killhouse RU_Forces 3
+24565 killhouse CN_Forces 3
+24565 place MTNK
+24565 produce MTNK
+24565 place ABRM
+24565 produce ABRM
+24565 strikeobj NAWEAP 73 87 1 all
+24595 waitgone NAWEAP 73 87 1 700
+24596 killhouse USSR_House 3
+24596 killhouse Chinese_House 3
+24596 killhouse RU_Forces 3
+24596 killhouse CN_Forces 3
+24596 place MTNK
+24596 produce MTNK
+24596 place ABRM
+24596 produce ABRM
+24596 strikeobj NAWEAP 73 87 1 all
+24626 waitgone NAWEAP 73 87 1 700
+24627 killhouse USSR_House 3
+24627 killhouse Chinese_House 3
+24627 killhouse RU_Forces 3
+24627 killhouse CN_Forces 3
+24627 place MTNK
+24627 produce MTNK
+24627 place ABRM
+24627 produce ABRM
+24627 strikeobj NAHAND 78 95 1 all
+24657 waitgone NAHAND 78 95 1 700
+24658 killhouse USSR_House 3
+24658 killhouse Chinese_House 3
+24658 killhouse RU_Forces 3
+24658 killhouse CN_Forces 3
+24658 place MTNK
+24658 produce MTNK
+24658 place ABRM
+24658 produce ABRM
+24658 strikeobj NAHAND 78 95 1 all
+24688 waitgone NAHAND 78 95 1 700
+24689 killhouse USSR_House 3
+24689 killhouse Chinese_House 3
+24689 killhouse RU_Forces 3
+24689 killhouse CN_Forces 3
+24689 place MTNK
+24689 produce MTNK
+24689 place ABRM
+24689 produce ABRM
+24689 strikeobj NARADR 83 89 1 all
+24719 waitgone NARADR 83 89 1 700
+24720 killhouse USSR_House 3
+24720 killhouse Chinese_House 3
+24720 killhouse RU_Forces 3
+24720 killhouse CN_Forces 3
+24720 place MTNK
+24720 produce MTNK
+24720 place ABRM
+24720 produce ABRM
+24720 strikeobj NARADR 83 89 1 all
+24750 waitgone NARADR 83 89 1 700
+24751 killhouse USSR_House 3
+24751 killhouse Chinese_House 3
+24751 killhouse RU_Forces 3
+24751 killhouse CN_Forces 3
+24751 place MTNK
+24751 produce MTNK
+24751 place ABRM
+24751 produce ABRM
+24751 strikeobj NAWEAP 85 78 1 all
+24781 waitgone NAWEAP 85 78 1 700
+24782 killhouse USSR_House 3
+24782 killhouse Chinese_House 3
+24782 killhouse RU_Forces 3
+24782 killhouse CN_Forces 3
+24782 place MTNK
+24782 produce MTNK
+24782 place ABRM
+24782 produce ABRM
+24782 strikeobj NAWEAP 85 78 1 all
+24812 waitgone NAWEAP 85 78 1 700
+24813 killhouse USSR_House 3
+24813 killhouse Chinese_House 3
+24813 killhouse RU_Forces 3
+24813 killhouse CN_Forces 3
+24813 place MTNK
+24813 produce MTNK
+24813 place ABRM
+24813 produce ABRM
+24813 strikeobj NAINDP 85 72 1 all
+24843 waitgone NAINDP 85 72 1 700
+24844 killhouse USSR_House 3
+24844 killhouse Chinese_House 3
+24844 killhouse RU_Forces 3
+24844 killhouse CN_Forces 3
+24844 place MTNK
+24844 produce MTNK
+24844 place ABRM
+24844 produce ABRM
+24844 strikeobj NAINDP 85 72 1 all
+24874 waitgone NAINDP 85 72 1 700
+24875 killhouse USSR_House 3
+24875 killhouse Chinese_House 3
+24875 killhouse RU_Forces 3
+24875 killhouse CN_Forces 3
+24875 place MTNK
+24875 produce MTNK
+24875 place ABRM
+24875 produce ABRM
+24875 strikeobj NAPRIS 87 66 1 all
+24905 waitgone NAPRIS 87 66 1 700
+24906 killhouse USSR_House 3
+24906 killhouse Chinese_House 3
+24906 killhouse RU_Forces 3
+24906 killhouse CN_Forces 3
+24906 place MTNK
+24906 produce MTNK
+24906 place ABRM
+24906 produce ABRM
+24906 strikeobj NAPRIS 87 66 1 all
+24936 waitgone NAPRIS 87 66 1 700
+24937 killhouse USSR_House 3
+24937 killhouse Chinese_House 3
+24937 killhouse RU_Forces 3
+24937 killhouse CN_Forces 3
+24937 place MTNK
+24937 produce MTNK
+24937 place ABRM
+24937 produce ABRM
+24937 strikeobj NAEMPS 81 67 1 all
+24967 waitgone NAEMPS 81 67 1 700
+24968 killhouse USSR_House 3
+24968 killhouse Chinese_House 3
+24968 killhouse RU_Forces 3
+24968 killhouse CN_Forces 3
+24968 place MTNK
+24968 produce MTNK
+24968 place ABRM
+24968 produce ABRM
+24968 strikeobj NAEMPS 81 67 1 all
+24998 waitgone NAEMPS 81 67 1 700
+24999 killhouse USSR_House 3
+24999 killhouse Chinese_House 3
+24999 killhouse RU_Forces 3
+24999 killhouse CN_Forces 3
+24999 place MTNK
+24999 produce MTNK
+24999 place ABRM
+24999 produce ABRM
+24999 strikeobj NANRCT 77 71 1 all
+25029 waitgone NANRCT 77 71 1 700
+25030 killhouse USSR_House 3
+25030 killhouse Chinese_House 3
+25030 killhouse RU_Forces 3
+25030 killhouse CN_Forces 3
+25030 place MTNK
+25030 produce MTNK
+25030 place ABRM
+25030 produce ABRM
+25030 strikeobj NANRCT 77 71 1 all
+25060 waitgone NANRCT 77 71 1 700
+25061 killhouse USSR_House 3
+25061 killhouse Chinese_House 3
+25061 killhouse RU_Forces 3
+25061 killhouse CN_Forces 3
+25061 place MTNK
+25061 produce MTNK
+25061 place ABRM
+25061 produce ABRM
+25061 strikeobj NACNST 69 75 1 all
+25091 waitgone NACNST 69 75 1 700
+25092 killhouse USSR_House 3
+25092 killhouse Chinese_House 3
+25092 killhouse RU_Forces 3
+25092 killhouse CN_Forces 3
+25092 place MTNK
+25092 produce MTNK
+25092 place ABRM
+25092 produce ABRM
+25092 strikeobj NACNST 69 75 1 all
+25122 waitgone NACNST 69 75 1 700
+25123 killhouse USSR_House 3
+25123 killhouse Chinese_House 3
+25123 killhouse RU_Forces 3
+25123 killhouse CN_Forces 3
+25123 place MTNK
+25123 produce MTNK
+25123 place ABRM
+25123 produce ABRM
+25123 strikeobj NAREFN 45 109 1 all
+25153 waitgone NAREFN 45 109 1 700
+25154 killhouse USSR_House 3
+25154 killhouse Chinese_House 3
+25154 killhouse RU_Forces 3
+25154 killhouse CN_Forces 3
+25154 place MTNK
+25154 produce MTNK
+25154 place ABRM
+25154 produce ABRM
+25154 strikeobj NAREFN 45 109 1 all
+25184 waitgone NAREFN 45 109 1 700
+25185 killhouse USSR_House 3
+25185 killhouse Chinese_House 3
+25185 killhouse RU_Forces 3
+25185 killhouse CN_Forces 3
+25185 place MTNK
+25185 produce MTNK
+25185 place ABRM
+25185 produce ABRM
+25185 strikeobj YAPSIS 42 111 1 all
+25215 waitgone YAPSIS 42 111 1 700
+25216 killhouse USSR_House 3
+25216 killhouse Chinese_House 3
+25216 killhouse RU_Forces 3
+25216 killhouse CN_Forces 3
+25216 place MTNK
+25216 produce MTNK
+25216 place ABRM
+25216 produce ABRM
+25216 strikeobj YAPSIS 42 111 1 all
+25246 waitgone YAPSIS 42 111 1 700
+25247 killhouse USSR_House 3
+25247 killhouse Chinese_House 3
+25247 killhouse RU_Forces 3
+25247 killhouse CN_Forces 3
+25247 place MTNK
+25247 produce MTNK
+25247 place ABRM
+25247 produce ABRM
+25247 strikeobj NAREFN 45 115 1 all
+25277 waitgone NAREFN 45 115 1 700
+25278 killhouse USSR_House 3
+25278 killhouse Chinese_House 3
+25278 killhouse RU_Forces 3
+25278 killhouse CN_Forces 3
+25278 place MTNK
+25278 produce MTNK
+25278 place ABRM
+25278 produce ABRM
+25278 strikeobj NAREFN 45 115 1 all
+25308 waitgone NAREFN 45 115 1 700
+25309 killhouse USSR_House 3
+25309 killhouse Chinese_House 3
+25309 killhouse RU_Forces 3
+25309 killhouse CN_Forces 3
+25309 place MTNK
+25309 produce MTNK
+25309 place ABRM
+25309 produce ABRM
+25309 strikeobj NAWEAP 38 123 1 all
+25339 waitgone NAWEAP 38 123 1 700
+25340 killhouse USSR_House 3
+25340 killhouse Chinese_House 3
+25340 killhouse RU_Forces 3
+25340 killhouse CN_Forces 3
+25340 place MTNK
+25340 produce MTNK
+25340 place ABRM
+25340 produce ABRM
+25340 strikeobj NAWEAP 38 123 1 all
+25370 waitgone NAWEAP 38 123 1 700
+25371 killhouse USSR_House 3
+25371 killhouse Chinese_House 3
+25371 killhouse RU_Forces 3
+25371 killhouse CN_Forces 3
+25371 place MTNK
+25371 produce MTNK
+25371 place ABRM
+25371 produce ABRM
+25371 strikeobj NAAIR 32 119 1 all
+25401 waitgone NAAIR 32 119 1 700
+25402 killhouse USSR_House 3
+25402 killhouse Chinese_House 3
+25402 killhouse RU_Forces 3
+25402 killhouse CN_Forces 3
+25402 place MTNK
+25402 produce MTNK
+25402 place ABRM
+25402 produce ABRM
+25402 strikeobj NAAIR 32 119 1 all
+25432 waitgone NAAIR 32 119 1 700
+25433 killhouse USSR_House 3
+25433 killhouse Chinese_House 3
+25433 killhouse RU_Forces 3
+25433 killhouse CN_Forces 3
+25433 place MTNK
+25433 produce MTNK
+25433 place ABRM
+25433 produce ABRM
+25433 strikeobj NACNST 32 112 1 all
+25463 waitgone NACNST 32 112 1 700
+25464 killhouse USSR_House 3
+25464 killhouse Chinese_House 3
+25464 killhouse RU_Forces 3
+25464 killhouse CN_Forces 3
+25464 place MTNK
+25464 produce MTNK
+25464 place ABRM
+25464 produce ABRM
+25464 strikeobj NACNST 32 112 1 all
+25494 waitgone NACNST 32 112 1 700
+25495 killhouse USSR_House 3
+25495 killhouse Chinese_House 3
+25495 killhouse RU_Forces 3
+25495 killhouse CN_Forces 3
+25495 place MTNK
+25495 produce MTNK
+25495 place ABRM
+25495 produce ABRM
+25495 strikeobj NANRCT 39 105 1 all
+25525 waitgone NANRCT 39 105 1 700
+25526 killhouse USSR_House 3
+25526 killhouse Chinese_House 3
+25526 killhouse RU_Forces 3
+25526 killhouse CN_Forces 3
+25526 place MTNK
+25526 produce MTNK
+25526 place ABRM
+25526 produce ABRM
+25526 strikeobj NANRCT 39 105 1 all
+25556 waitgone NANRCT 39 105 1 700
+25557 killhouse USSR_House 3
+25557 killhouse Chinese_House 3
+25557 killhouse RU_Forces 3
+25557 killhouse CN_Forces 3
+25557 place MTNK
+25557 produce MTNK
+25557 place ABRM
+25557 produce ABRM
+25557 strikeobj NAHAND 30 126 1 all
+25587 waitgone NAHAND 30 126 1 700
+25588 killhouse USSR_House 3
+25588 killhouse Chinese_House 3
+25588 killhouse RU_Forces 3
+25588 killhouse CN_Forces 3
+25588 place MTNK
+25588 produce MTNK
+25588 place ABRM
+25588 produce ABRM
+25588 strikeobj NAHAND 30 126 1 all
+25618 waitgone NAHAND 30 126 1 700
+25619 killhouse USSR_House 3
+25619 killhouse Chinese_House 3
+25619 killhouse RU_Forces 3
+25619 killhouse CN_Forces 3
+25619 place MTNK
+25619 produce MTNK
+25619 place ABRM
+25619 produce ABRM
+25619 strikeobj NAWEAP 23 129 1 all
+25649 waitgone NAWEAP 23 129 1 700
+25650 killhouse USSR_House 3
+25650 killhouse Chinese_House 3
+25650 killhouse RU_Forces 3
+25650 killhouse CN_Forces 3
+25650 place MTNK
+25650 produce MTNK
+25650 place ABRM
+25650 produce ABRM
+25650 strikeobj NAWEAP 23 129 1 all
+25680 waitgone NAWEAP 23 129 1 700
+25681 killhouse USSR_House 3
+25681 killhouse Chinese_House 3
+25681 killhouse RU_Forces 3
+25681 killhouse CN_Forces 3
+25681 place MTNK
+25681 produce MTNK
+25681 place ABRM
+25681 produce ABRM
+25681 strikeobj NATECHR 22 134 1 all
+25711 waitgone NATECHR 22 134 1 700
+25712 killhouse USSR_House 3
+25712 killhouse Chinese_House 3
+25712 killhouse RU_Forces 3
+25712 killhouse CN_Forces 3
+25712 place MTNK
+25712 produce MTNK
+25712 place ABRM
+25712 produce ABRM
+25712 strikeobj NATECHR 22 134 1 all
+25742 waitgone NATECHR 22 134 1 700
+25743 killhouse USSR_House 3
+25743 killhouse Chinese_House 3
+25743 killhouse RU_Forces 3
+25743 killhouse CN_Forces 3
+25743 place MTNK
+25743 produce MTNK
+25743 place ABRM
+25743 produce ABRM
+25743 strikeobj NACLON 27 134 1 all
+25773 waitgone NACLON 27 134 1 700
+25774 killhouse USSR_House 3
+25774 killhouse Chinese_House 3
+25774 killhouse RU_Forces 3
+25774 killhouse CN_Forces 3
+25774 place MTNK
+25774 produce MTNK
+25774 place ABRM
+25774 produce ABRM
+25774 strikeobj NACLON 27 134 1 all
+25804 waitgone NACLON 27 134 1 700
+25805 killhouse USSR_House 3
+25805 killhouse Chinese_House 3
+25805 killhouse RU_Forces 3
+25805 killhouse CN_Forces 3
+25805 place MTNK
+25805 produce MTNK
+25805 place ABRM
+25805 produce ABRM
+25805 strikeobj NAPRIS 31 137 1 all
+25835 waitgone NAPRIS 31 137 1 700
+25836 killhouse USSR_House 3
+25836 killhouse Chinese_House 3
+25836 killhouse RU_Forces 3
+25836 killhouse CN_Forces 3
+25836 place MTNK
+25836 produce MTNK
+25836 place ABRM
+25836 produce ABRM
+25836 strikeobj NAPRIS 31 137 1 all
+25866 waitgone NAPRIS 31 137 1 700
+25867 killhouse USSR_House 3
+25867 killhouse Chinese_House 3
+25867 killhouse RU_Forces 3
+25867 killhouse CN_Forces 3
+25867 place MTNK
+25867 produce MTNK
+25867 place ABRM
+25867 produce ABRM
+25867 strikeobj NARADR 35 132 1 all
+25897 waitgone NARADR 35 132 1 700
+25898 killhouse USSR_House 3
+25898 killhouse Chinese_House 3
+25898 killhouse RU_Forces 3
+25898 killhouse CN_Forces 3
+25898 place MTNK
+25898 produce MTNK
+25898 place ABRM
+25898 produce ABRM
+25898 strikeobj NARADR 35 132 1 all
+25928 waitgone NARADR 35 132 1 700
+25929 killhouse USSR_House 3
+25929 killhouse Chinese_House 3
+25929 killhouse RU_Forces 3
+25929 killhouse CN_Forces 3
+25929 place MTNK
+25929 produce MTNK
+25929 place ABRM
+25929 produce ABRM
+25929 strikeobj NANRCT 17 127 1 all
+25959 waitgone NANRCT 17 127 1 700
+25960 killhouse USSR_House 3
+25960 killhouse Chinese_House 3
+25960 killhouse RU_Forces 3
+25960 killhouse CN_Forces 3
+25960 place MTNK
+25960 produce MTNK
+25960 place ABRM
+25960 produce ABRM
+25960 strikeobj NANRCT 17 127 1 all
+25990 waitgone NANRCT 17 127 1 700
+25991 killhouse USSR_House 3
+25991 killhouse Chinese_House 3
+25991 killhouse RU_Forces 3
+25991 killhouse CN_Forces 3
+25991 place MTNK
+25991 produce MTNK
+25991 place ABRM
+25991 produce ABRM
+25991 strikeobj * 100 130 300 all
+25992 waitgone * 100 130 300 400
+25993 killhouse USSR_House 3
+25993 killhouse Chinese_House 3
+25993 killhouse RU_Forces 3
+25993 killhouse CN_Forces 3
+25993 place MTNK
+25993 produce MTNK
+25993 place ABRM
+25993 produce ABRM
+25993 strikeobj * 100 130 300 all
+25994 waitgone * 100 130 300 400
+25995 killhouse USSR_House 3
+25995 killhouse Chinese_House 3
+25995 killhouse RU_Forces 3
+25995 killhouse CN_Forces 3
+25995 place MTNK
+25995 produce MTNK
+25995 place ABRM
+25995 produce ABRM
+25995 strikeobj * 100 130 300 all
+25996 waitgone * 100 130 300 400
+25997 strikeobj GACNST 100 130 300 all
+25997 strikeobj NACNST 100 130 300 all
+25997 strikeobj YACNST 100 130 300 all
+25997 strikeobj GAWEAP 100 130 300 all
+25997 strikeobj NAWEAP 100 130 300 all
+25997 strikeobj YAWEAP 100 130 300 all
+25997 strikeobj GAAIRC 100 130 300 all
+25997 strikeobj GAYARD 100 130 300 all
+25997 strikeobj NAYARD 100 130 300 all
+25997 strikeobj YAYARD 100 130 300 all
+25997 strikeobj GAPILE 100 130 300 all
+25997 strikeobj NAHAND 100 130 300 all
+25997 strikeobj YABRCK 100 130 300 all
+25997 killhouse USSR_House 3
+25997 killhouse Chinese_House 3
+25997 killhouse RU_Forces 3
+25997 killhouse CN_Forces 3
+25997 place MTNK
+25997 produce MTNK
+25997 place ABRM
+25997 produce ABRM
+26197 killhouse USSR_House 3
+26197 killhouse Chinese_House 3
+26197 killhouse RU_Forces 3
+26197 killhouse CN_Forces 3
+26197 place MTNK
+26197 produce MTNK
+26197 place ABRM
+26197 produce ABRM
+26397 killhouse USSR_House 3
+26397 killhouse Chinese_House 3
+26397 killhouse RU_Forces 3
+26397 killhouse CN_Forces 3
+26397 place MTNK
+26397 produce MTNK
+26397 place ABRM
+26397 produce ABRM
+26597 killhouse USSR_House 3
+26597 killhouse Chinese_House 3
+26597 killhouse RU_Forces 3
+26597 killhouse CN_Forces 3
+26597 place MTNK
+26597 produce MTNK
+26597 place ABRM
+26597 produce ABRM
+26597 strikeobj * 100 130 300 all
+26598 waitgone * 100 130 300 400
+26599 killhouse USSR_House 3
+26599 killhouse Chinese_House 3
+26599 killhouse RU_Forces 3
+26599 killhouse CN_Forces 3
+26599 place MTNK
+26599 produce MTNK
+26599 place ABRM
+26599 produce ABRM
+26599 strikeobj * 100 130 300 all
+26600 waitgone * 100 130 300 400
+26601 killhouse USSR_House 3
+26601 killhouse Chinese_House 3
+26601 killhouse RU_Forces 3
+26601 killhouse CN_Forces 3
+26601 place MTNK
+26601 produce MTNK
+26601 place ABRM
+26601 produce ABRM
+26601 strikeobj * 100 130 300 all
+26602 waitgone * 100 130 300 400
+26603 killhouse USSR_House 3
+26603 killhouse Chinese_House 3
+26603 killhouse RU_Forces 3
+26603 killhouse CN_Forces 3
+26603 place MTNK
+26603 produce MTNK
+26603 place ABRM
+26603 produce ABRM
+26603 strikeobj * 100 130 300 all
+26604 waitgone * 100 130 300 400
+26605 strikeobj GACNST 100 130 300 all
+26605 strikeobj NACNST 100 130 300 all
+26605 strikeobj YACNST 100 130 300 all
+26605 strikeobj GAWEAP 100 130 300 all
+26605 strikeobj NAWEAP 100 130 300 all
+26605 strikeobj YAWEAP 100 130 300 all
+26605 strikeobj GAAIRC 100 130 300 all
+26605 strikeobj GAYARD 100 130 300 all
+26605 strikeobj NAYARD 100 130 300 all
+26605 strikeobj YAYARD 100 130 300 all
+26605 strikeobj GAPILE 100 130 300 all
+26605 strikeobj NAHAND 100 130 300 all
+26605 strikeobj YABRCK 100 130 300 all
+26605 killhouse USSR_House 3
+26605 killhouse Chinese_House 3
+26605 killhouse RU_Forces 3
+26605 killhouse CN_Forces 3
+26605 place MTNK
+26605 produce MTNK
+26605 place ABRM
+26605 produce ABRM
+26805 killhouse USSR_House 3
+26805 killhouse Chinese_House 3
+26805 killhouse RU_Forces 3
+26805 killhouse CN_Forces 3
+26805 place MTNK
+26805 produce MTNK
+26805 place ABRM
+26805 produce ABRM
+27005 killhouse USSR_House 3
+27005 killhouse Chinese_House 3
+27005 killhouse RU_Forces 3
+27005 killhouse CN_Forces 3
+27005 place MTNK
+27005 produce MTNK
+27005 place ABRM
+27005 produce ABRM
+27205 killhouse USSR_House 3
+27205 killhouse Chinese_House 3
+27205 killhouse RU_Forces 3
+27205 killhouse CN_Forces 3
+27205 place MTNK
+27205 produce MTNK
+27205 place ABRM
+27205 produce ABRM
+27205 strikeobj * 100 130 300 all
+27206 waitgone * 100 130 300 400
+27207 killhouse USSR_House 3
+27207 killhouse Chinese_House 3
+27207 killhouse RU_Forces 3
+27207 killhouse CN_Forces 3
+27207 place MTNK
+27207 produce MTNK
+27207 place ABRM
+27207 produce ABRM
+27207 strikeobj * 100 130 300 all
+27208 waitgone * 100 130 300 400
+27209 killhouse USSR_House 3
+27209 killhouse Chinese_House 3
+27209 killhouse RU_Forces 3
+27209 killhouse CN_Forces 3
+27209 place MTNK
+27209 produce MTNK
+27209 place ABRM
+27209 produce ABRM
+27209 strikeobj * 100 130 300 all
+27210 waitgone * 100 130 300 400
+27211 killhouse USSR_House 3
+27211 killhouse Chinese_House 3
+27211 killhouse RU_Forces 3
+27211 killhouse CN_Forces 3
+27211 place MTNK
+27211 produce MTNK
+27211 place ABRM
+27211 produce ABRM
+27211 strikeobj * 100 130 300 all
+27212 waitgone * 100 130 300 400
+27213 strikeobj GACNST 100 130 300 all
+27213 strikeobj NACNST 100 130 300 all
+27213 strikeobj YACNST 100 130 300 all
+27213 strikeobj GAWEAP 100 130 300 all
+27213 strikeobj NAWEAP 100 130 300 all
+27213 strikeobj YAWEAP 100 130 300 all
+27213 strikeobj GAAIRC 100 130 300 all
+27213 strikeobj GAYARD 100 130 300 all
+27213 strikeobj NAYARD 100 130 300 all
+27213 strikeobj YAYARD 100 130 300 all
+27213 strikeobj GAPILE 100 130 300 all
+27213 strikeobj NAHAND 100 130 300 all
+27213 strikeobj YABRCK 100 130 300 all
+27213 killhouse USSR_House 3
+27213 killhouse Chinese_House 3
+27213 killhouse RU_Forces 3
+27213 killhouse CN_Forces 3
+27213 place MTNK
+27213 produce MTNK
+27213 place ABRM
+27213 produce ABRM
+27413 killhouse USSR_House 3
+27413 killhouse Chinese_House 3
+27413 killhouse RU_Forces 3
+27413 killhouse CN_Forces 3
+27413 place MTNK
+27413 produce MTNK
+27413 place ABRM
+27413 produce ABRM
+27613 killhouse USSR_House 3
+27613 killhouse Chinese_House 3
+27613 killhouse RU_Forces 3
+27613 killhouse CN_Forces 3
+27613 place MTNK
+27613 produce MTNK
+27613 place ABRM
+27613 produce ABRM
+27813 killhouse USSR_House 3
+27813 killhouse Chinese_House 3
+27813 killhouse RU_Forces 3
+27813 killhouse CN_Forces 3
+27813 place MTNK
+27813 produce MTNK
+27813 place ABRM
+27813 produce ABRM
+27813 strikeobj * 100 130 300 all
+27814 waitgone * 100 130 300 400
+27815 killhouse USSR_House 3
+27815 killhouse Chinese_House 3
+27815 killhouse RU_Forces 3
+27815 killhouse CN_Forces 3
+27815 place MTNK
+27815 produce MTNK
+27815 place ABRM
+27815 produce ABRM
+27815 strikeobj * 100 130 300 all
+27816 waitgone * 100 130 300 400
+27817 killhouse USSR_House 3
+27817 killhouse Chinese_House 3
+27817 killhouse RU_Forces 3
+27817 killhouse CN_Forces 3
+27817 place MTNK
+27817 produce MTNK
+27817 place ABRM
+27817 produce ABRM
+27817 strikeobj * 100 130 300 all
+27818 waitgone * 100 130 300 400
+27819 killhouse USSR_House 3
+27819 killhouse Chinese_House 3
+27819 killhouse RU_Forces 3
+27819 killhouse CN_Forces 3
+27819 place MTNK
+27819 produce MTNK
+27819 place ABRM
+27819 produce ABRM
+27819 strikeobj * 100 130 300 all
+27820 waitgone * 100 130 300 400
+27821 strikeobj GACNST 100 130 300 all
+27821 strikeobj NACNST 100 130 300 all
+27821 strikeobj YACNST 100 130 300 all
+27821 strikeobj GAWEAP 100 130 300 all
+27821 strikeobj NAWEAP 100 130 300 all
+27821 strikeobj YAWEAP 100 130 300 all
+27821 strikeobj GAAIRC 100 130 300 all
+27821 strikeobj GAYARD 100 130 300 all
+27821 strikeobj NAYARD 100 130 300 all
+27821 strikeobj YAYARD 100 130 300 all
+27821 strikeobj GAPILE 100 130 300 all
+27821 strikeobj NAHAND 100 130 300 all
+27821 strikeobj YABRCK 100 130 300 all
+27821 killhouse USSR_House 3
+27821 killhouse Chinese_House 3
+27821 killhouse RU_Forces 3
+27821 killhouse CN_Forces 3
+27821 place MTNK
+27821 produce MTNK
+27821 place ABRM
+27821 produce ABRM
+28021 killhouse USSR_House 3
+28021 killhouse Chinese_House 3
+28021 killhouse RU_Forces 3
+28021 killhouse CN_Forces 3
+28021 place MTNK
+28021 produce MTNK
+28021 place ABRM
+28021 produce ABRM
+28221 killhouse USSR_House 3
+28221 killhouse Chinese_House 3
+28221 killhouse RU_Forces 3
+28221 killhouse CN_Forces 3
+28221 place MTNK
+28221 produce MTNK
+28221 place ABRM
+28221 produce ABRM
+28421 killhouse USSR_House 3
+28421 killhouse Chinese_House 3
+28421 killhouse RU_Forces 3
+28421 killhouse CN_Forces 3
+28421 place MTNK
+28421 produce MTNK
+28421 place ABRM
+28421 produce ABRM
+28421 strikeobj * 100 130 300 all
+28422 waitgone * 100 130 300 400
+28423 killhouse USSR_House 3
+28423 killhouse Chinese_House 3
+28423 killhouse RU_Forces 3
+28423 killhouse CN_Forces 3
+28423 place MTNK
+28423 produce MTNK
+28423 place ABRM
+28423 produce ABRM
+28423 strikeobj * 100 130 300 all
+28424 waitgone * 100 130 300 400
+28425 killhouse USSR_House 3
+28425 killhouse Chinese_House 3
+28425 killhouse RU_Forces 3
+28425 killhouse CN_Forces 3
+28425 place MTNK
+28425 produce MTNK
+28425 place ABRM
+28425 produce ABRM
+28425 strikeobj * 100 130 300 all
+28426 waitgone * 100 130 300 400
+28427 killhouse USSR_House 3
+28427 killhouse Chinese_House 3
+28427 killhouse RU_Forces 3
+28427 killhouse CN_Forces 3
+28427 place MTNK
+28427 produce MTNK
+28427 place ABRM
+28427 produce ABRM
+28427 strikeobj * 100 130 300 all
+28428 waitgone * 100 130 300 400
+28429 strikeobj GACNST 100 130 300 all
+28429 strikeobj NACNST 100 130 300 all
+28429 strikeobj YACNST 100 130 300 all
+28429 strikeobj GAWEAP 100 130 300 all
+28429 strikeobj NAWEAP 100 130 300 all
+28429 strikeobj YAWEAP 100 130 300 all
+28429 strikeobj GAAIRC 100 130 300 all
+28429 strikeobj GAYARD 100 130 300 all
+28429 strikeobj NAYARD 100 130 300 all
+28429 strikeobj YAYARD 100 130 300 all
+28429 strikeobj GAPILE 100 130 300 all
+28429 strikeobj NAHAND 100 130 300 all
+28429 strikeobj YABRCK 100 130 300 all
+28429 killhouse USSR_House 3
+28429 killhouse Chinese_House 3
+28429 killhouse RU_Forces 3
+28429 killhouse CN_Forces 3
+28429 place MTNK
+28429 produce MTNK
+28429 place ABRM
+28429 produce ABRM
+28629 killhouse USSR_House 3
+28629 killhouse Chinese_House 3
+28629 killhouse RU_Forces 3
+28629 killhouse CN_Forces 3
+28629 place MTNK
+28629 produce MTNK
+28629 place ABRM
+28629 produce ABRM
+28829 killhouse USSR_House 3
+28829 killhouse Chinese_House 3
+28829 killhouse RU_Forces 3
+28829 killhouse CN_Forces 3
+28829 place MTNK
+28829 produce MTNK
+28829 place ABRM
+28829 produce ABRM
+29029 killhouse USSR_House 3
+29029 killhouse Chinese_House 3
+29029 killhouse RU_Forces 3
+29029 killhouse CN_Forces 3
+29029 place MTNK
+29029 produce MTNK
+29029 place ABRM
+29029 produce ABRM
+29029 strikeobj * 100 130 300 all
+29030 waitgone * 100 130 300 400
+29031 killhouse USSR_House 3
+29031 killhouse Chinese_House 3
+29031 killhouse RU_Forces 3
+29031 killhouse CN_Forces 3
+29031 place MTNK
+29031 produce MTNK
+29031 place ABRM
+29031 produce ABRM
+29031 strikeobj * 100 130 300 all
+29032 waitgone * 100 130 300 400
+29033 killhouse USSR_House 3
+29033 killhouse Chinese_House 3
+29033 killhouse RU_Forces 3
+29033 killhouse CN_Forces 3
+29033 place MTNK
+29033 produce MTNK
+29033 place ABRM
+29033 produce ABRM
+29033 strikeobj * 100 130 300 all
+29034 waitgone * 100 130 300 400
+29035 killhouse USSR_House 3
+29035 killhouse Chinese_House 3
+29035 killhouse RU_Forces 3
+29035 killhouse CN_Forces 3
+29035 place MTNK
+29035 produce MTNK
+29035 place ABRM
+29035 produce ABRM
+29035 strikeobj * 100 130 300 all
+29036 waitgone * 100 130 300 400
+29037 strikeobj GACNST 100 130 300 all
+29037 strikeobj NACNST 100 130 300 all
+29037 strikeobj YACNST 100 130 300 all
+29037 strikeobj GAWEAP 100 130 300 all
+29037 strikeobj NAWEAP 100 130 300 all
+29037 strikeobj YAWEAP 100 130 300 all
+29037 strikeobj GAAIRC 100 130 300 all
+29037 strikeobj GAYARD 100 130 300 all
+29037 strikeobj NAYARD 100 130 300 all
+29037 strikeobj YAYARD 100 130 300 all
+29037 strikeobj GAPILE 100 130 300 all
+29037 strikeobj NAHAND 100 130 300 all
+29037 strikeobj YABRCK 100 130 300 all
+29037 killhouse USSR_House 3
+29037 killhouse Chinese_House 3
+29037 killhouse RU_Forces 3
+29037 killhouse CN_Forces 3
+29037 place MTNK
+29037 produce MTNK
+29037 place ABRM
+29037 produce ABRM
+29237 killhouse USSR_House 3
+29237 killhouse Chinese_House 3
+29237 killhouse RU_Forces 3
+29237 killhouse CN_Forces 3
+29237 place MTNK
+29237 produce MTNK
+29237 place ABRM
+29237 produce ABRM
+29437 killhouse USSR_House 3
+29437 killhouse Chinese_House 3
+29437 killhouse RU_Forces 3
+29437 killhouse CN_Forces 3
+29437 place MTNK
+29437 produce MTNK
+29437 place ABRM
+29437 produce ABRM
+29637 killhouse USSR_House 3
+29637 killhouse Chinese_House 3
+29637 killhouse RU_Forces 3
+29637 killhouse CN_Forces 3
+29637 place MTNK
+29637 produce MTNK
+29637 place ABRM
+29637 produce ABRM
+29637 strikeobj * 100 130 300 all
+29638 waitgone * 100 130 300 400
+29639 killhouse USSR_House 3
+29639 killhouse Chinese_House 3
+29639 killhouse RU_Forces 3
+29639 killhouse CN_Forces 3
+29639 place MTNK
+29639 produce MTNK
+29639 place ABRM
+29639 produce ABRM
+29639 strikeobj * 100 130 300 all
+29640 waitgone * 100 130 300 400
+29641 killhouse USSR_House 3
+29641 killhouse Chinese_House 3
+29641 killhouse RU_Forces 3
+29641 killhouse CN_Forces 3
+29641 place MTNK
+29641 produce MTNK
+29641 place ABRM
+29641 produce ABRM
+29641 strikeobj * 100 130 300 all
+29642 waitgone * 100 130 300 400
+29643 killhouse USSR_House 3
+29643 killhouse Chinese_House 3
+29643 killhouse RU_Forces 3
+29643 killhouse CN_Forces 3
+29643 place MTNK
+29643 produce MTNK
+29643 place ABRM
+29643 produce ABRM
+29643 strikeobj * 100 130 300 all
+29644 waitgone * 100 130 300 400
+29645 strikeobj GACNST 100 130 300 all
+29645 strikeobj NACNST 100 130 300 all
+29645 strikeobj YACNST 100 130 300 all
+29645 strikeobj GAWEAP 100 130 300 all
+29645 strikeobj NAWEAP 100 130 300 all
+29645 strikeobj YAWEAP 100 130 300 all
+29645 strikeobj GAAIRC 100 130 300 all
+29645 strikeobj GAYARD 100 130 300 all
+29645 strikeobj NAYARD 100 130 300 all
+29645 strikeobj YAYARD 100 130 300 all
+29645 strikeobj GAPILE 100 130 300 all
+29645 strikeobj NAHAND 100 130 300 all
+29645 strikeobj YABRCK 100 130 300 all
+29645 killhouse USSR_House 3
+29645 killhouse Chinese_House 3
+29645 killhouse RU_Forces 3
+29645 killhouse CN_Forces 3
+29645 place MTNK
+29645 produce MTNK
+29645 place ABRM
+29645 produce ABRM
+29845 killhouse USSR_House 3
+29845 killhouse Chinese_House 3
+29845 killhouse RU_Forces 3
+29845 killhouse CN_Forces 3
+29845 place MTNK
+29845 produce MTNK
+29845 place ABRM
+29845 produce ABRM
+30045 killhouse USSR_House 3
+30045 killhouse Chinese_House 3
+30045 killhouse RU_Forces 3
+30045 killhouse CN_Forces 3
+30045 place MTNK
+30045 produce MTNK
+30045 place ABRM
+30045 produce ABRM
+30245 killhouse USSR_House 3
+30245 killhouse Chinese_House 3
+30245 killhouse RU_Forces 3
+30245 killhouse CN_Forces 3
+30245 place MTNK
+30245 produce MTNK
+30245 place ABRM
+30245 produce ABRM
+30245 strikeobj * 100 130 300 all
+30246 waitgone * 100 130 300 400
+30247 killhouse USSR_House 3
+30247 killhouse Chinese_House 3
+30247 killhouse RU_Forces 3
+30247 killhouse CN_Forces 3
+30247 place MTNK
+30247 produce MTNK
+30247 place ABRM
+30247 produce ABRM
+30247 strikeobj * 100 130 300 all
+30248 waitgone * 100 130 300 400
+30249 killhouse USSR_House 3
+30249 killhouse Chinese_House 3
+30249 killhouse RU_Forces 3
+30249 killhouse CN_Forces 3
+30249 place MTNK
+30249 produce MTNK
+30249 place ABRM
+30249 produce ABRM
+30249 strikeobj * 100 130 300 all
+30250 waitgone * 100 130 300 400
+30251 killhouse USSR_House 3
+30251 killhouse Chinese_House 3
+30251 killhouse RU_Forces 3
+30251 killhouse CN_Forces 3
+30251 place MTNK
+30251 produce MTNK
+30251 place ABRM
+30251 produce ABRM
+30251 strikeobj * 100 130 300 all
+30252 waitgone * 100 130 300 400
+30253 strikeobj GACNST 100 130 300 all
+30253 strikeobj NACNST 100 130 300 all
+30253 strikeobj YACNST 100 130 300 all
+30253 strikeobj GAWEAP 100 130 300 all
+30253 strikeobj NAWEAP 100 130 300 all
+30253 strikeobj YAWEAP 100 130 300 all
+30253 strikeobj GAAIRC 100 130 300 all
+30253 strikeobj GAYARD 100 130 300 all
+30253 strikeobj NAYARD 100 130 300 all
+30253 strikeobj YAYARD 100 130 300 all
+30253 strikeobj GAPILE 100 130 300 all
+30253 strikeobj NAHAND 100 130 300 all
+30253 strikeobj YABRCK 100 130 300 all
+30253 killhouse USSR_House 3
+30253 killhouse Chinese_House 3
+30253 killhouse RU_Forces 3
+30253 killhouse CN_Forces 3
+30253 place MTNK
+30253 produce MTNK
+30253 place ABRM
+30253 produce ABRM
+30453 killhouse USSR_House 3
+30453 killhouse Chinese_House 3
+30453 killhouse RU_Forces 3
+30453 killhouse CN_Forces 3
+30453 place MTNK
+30453 produce MTNK
+30453 place ABRM
+30453 produce ABRM
+30653 killhouse USSR_House 3
+30653 killhouse Chinese_House 3
+30653 killhouse RU_Forces 3
+30653 killhouse CN_Forces 3
+30653 place MTNK
+30653 produce MTNK
+30653 place ABRM
+30653 produce ABRM
+30853 killhouse USSR_House 3
+30853 killhouse Chinese_House 3
+30853 killhouse RU_Forces 3
+30853 killhouse CN_Forces 3
+30853 place MTNK
+30853 produce MTNK
+30853 place ABRM
+30853 produce ABRM
+30853 strikeobj * 100 130 300 all
+30854 waitgone * 100 130 300 400
+30855 killhouse USSR_House 3
+30855 killhouse Chinese_House 3
+30855 killhouse RU_Forces 3
+30855 killhouse CN_Forces 3
+30855 place MTNK
+30855 produce MTNK
+30855 place ABRM
+30855 produce ABRM
+30855 strikeobj * 100 130 300 all
+30856 waitgone * 100 130 300 400
+30857 killhouse USSR_House 3
+30857 killhouse Chinese_House 3
+30857 killhouse RU_Forces 3
+30857 killhouse CN_Forces 3
+30857 place MTNK
+30857 produce MTNK
+30857 place ABRM
+30857 produce ABRM
+30857 strikeobj * 100 130 300 all
+30858 waitgone * 100 130 300 400
+30859 killhouse USSR_House 3
+30859 killhouse Chinese_House 3
+30859 killhouse RU_Forces 3
+30859 killhouse CN_Forces 3
+30859 place MTNK
+30859 produce MTNK
+30859 place ABRM
+30859 produce ABRM
+30859 strikeobj * 100 130 300 all
+30860 waitgone * 100 130 300 400
+30861 strikeobj GACNST 100 130 300 all
+30861 strikeobj NACNST 100 130 300 all
+30861 strikeobj YACNST 100 130 300 all
+30861 strikeobj GAWEAP 100 130 300 all
+30861 strikeobj NAWEAP 100 130 300 all
+30861 strikeobj YAWEAP 100 130 300 all
+30861 strikeobj GAAIRC 100 130 300 all
+30861 strikeobj GAYARD 100 130 300 all
+30861 strikeobj NAYARD 100 130 300 all
+30861 strikeobj YAYARD 100 130 300 all
+30861 strikeobj GAPILE 100 130 300 all
+30861 strikeobj NAHAND 100 130 300 all
+30861 strikeobj YABRCK 100 130 300 all
+30861 killhouse USSR_House 3
+30861 killhouse Chinese_House 3
+30861 killhouse RU_Forces 3
+30861 killhouse CN_Forces 3
+30861 place MTNK
+30861 produce MTNK
+30861 place ABRM
+30861 produce ABRM
+31061 killhouse USSR_House 3
+31061 killhouse Chinese_House 3
+31061 killhouse RU_Forces 3
+31061 killhouse CN_Forces 3
+31061 place MTNK
+31061 produce MTNK
+31061 place ABRM
+31061 produce ABRM
+31261 killhouse USSR_House 3
+31261 killhouse Chinese_House 3
+31261 killhouse RU_Forces 3
+31261 killhouse CN_Forces 3
+31261 place MTNK
+31261 produce MTNK
+31261 place ABRM
+31261 produce ABRM
+31461 killhouse USSR_House 3
+31461 killhouse Chinese_House 3
+31461 killhouse RU_Forces 3
+31461 killhouse CN_Forces 3
+31461 place MTNK
+31461 produce MTNK
+31461 place ABRM
+31461 produce ABRM
+31461 strikeobj * 100 130 300 all
+31462 waitgone * 100 130 300 400
+31463 killhouse USSR_House 3
+31463 killhouse Chinese_House 3
+31463 killhouse RU_Forces 3
+31463 killhouse CN_Forces 3
+31463 place MTNK
+31463 produce MTNK
+31463 place ABRM
+31463 produce ABRM
+31463 strikeobj * 100 130 300 all
+31464 waitgone * 100 130 300 400
+31465 killhouse USSR_House 3
+31465 killhouse Chinese_House 3
+31465 killhouse RU_Forces 3
+31465 killhouse CN_Forces 3
+31465 place MTNK
+31465 produce MTNK
+31465 place ABRM
+31465 produce ABRM
+31465 strikeobj * 100 130 300 all
+31466 waitgone * 100 130 300 400
+31467 killhouse USSR_House 3
+31467 killhouse Chinese_House 3
+31467 killhouse RU_Forces 3
+31467 killhouse CN_Forces 3
+31467 place MTNK
+31467 produce MTNK
+31467 place ABRM
+31467 produce ABRM
+31467 strikeobj * 100 130 300 all
+31468 waitgone * 100 130 300 400
+31469 strikeobj GACNST 100 130 300 all
+31469 strikeobj NACNST 100 130 300 all
+31469 strikeobj YACNST 100 130 300 all
+31469 strikeobj GAWEAP 100 130 300 all
+31469 strikeobj NAWEAP 100 130 300 all
+31469 strikeobj YAWEAP 100 130 300 all
+31469 strikeobj GAAIRC 100 130 300 all
+31469 strikeobj GAYARD 100 130 300 all
+31469 strikeobj NAYARD 100 130 300 all
+31469 strikeobj YAYARD 100 130 300 all
+31469 strikeobj GAPILE 100 130 300 all
+31469 strikeobj NAHAND 100 130 300 all
+31469 strikeobj YABRCK 100 130 300 all
+31469 killhouse USSR_House 3
+31469 killhouse Chinese_House 3
+31469 killhouse RU_Forces 3
+31469 killhouse CN_Forces 3
+31469 place MTNK
+31469 produce MTNK
+31469 place ABRM
+31469 produce ABRM
+31669 killhouse USSR_House 3
+31669 killhouse Chinese_House 3
+31669 killhouse RU_Forces 3
+31669 killhouse CN_Forces 3
+31669 place MTNK
+31669 produce MTNK
+31669 place ABRM
+31669 produce ABRM
+31869 killhouse USSR_House 3
+31869 killhouse Chinese_House 3
+31869 killhouse RU_Forces 3
+31869 killhouse CN_Forces 3
+31869 place MTNK
+31869 produce MTNK
+31869 place ABRM
+31869 produce ABRM
+32069 killhouse USSR_House 3
+32069 killhouse Chinese_House 3
+32069 killhouse RU_Forces 3
+32069 killhouse CN_Forces 3
+32069 place MTNK
+32069 produce MTNK
+32069 place ABRM
+32069 produce ABRM
+32069 strikeobj * 100 130 300 all
+32070 waitgone * 100 130 300 400
+32072 waittrigger 01000176 3000
+32374 quit

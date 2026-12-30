@@ -1,0 +1,21 @@
+; A vehicle thief boards its own side's transports, also those with VehicleThief.Allowed=no, a key about theft (Mental Omega's Huntress
+; and the Watercat, the Voyager and the Stinger). An enemy vehicle with the key still cannot be stolen.
+; Expected: the cursor over the own SEAT, LCRF and STING is Enter and over the enemy LCRF Select. At frame 400 the SEAT holds the HUNTR:
+; "where HUNTR" gives limbo 1.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-huntress-boards-transport.txt -Mods MentalOmega -Country 9 -AICountries 5 -Uncapped -Seconds 120 -Filter "AUTOTEST   (where|cursor)|Exception"
+40 own FACNST 30 53
+45 own HUNTR 48 41
+46 own SEAT 50 42
+47 own LCRF 54 45
+48 own STING 48 46
+49 enemy LCRF 60 50
+50 emp 3000 60 50
+60 reveal
+70 cursor HUNTR 50 42
+71 cursor HUNTR 54 45
+72 cursor HUNTR 48 46
+73 cursor HUNTR 60 50
+80 clickon HUNTR 50 42
+400 where HUNTR
+410 quit

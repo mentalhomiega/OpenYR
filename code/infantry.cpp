@@ -3786,10 +3786,13 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 	**	See if it's a thief attacking an enemy vehicle, let him CAPTURE it.
 	*/
 	if (House->Is_Player_Control() && Class->IsVehicleThief && object->RTTI != RTTI_BUILDING && object->Considered_Vehicle()) {
-		if (object->TClass->IsTrain || !object->TClass->IsVehicleThiefAllowed || Is_Theft_Refused((TechnoClass const *)object)) {
+		if (object->TClass->IsTrain) {
 			return(ACTION_SELECT);
 		}
 		if (((UnitClass *)object)->House != House) {
+			if (!object->TClass->IsVehicleThiefAllowed || Is_Theft_Refused((TechnoClass const *)object)) {
+				return(ACTION_SELECT);
+			}
 			if (Scen->Special.IsHarvesterImmune && Rule->HarvesterUnit.Is_In_List(((UnitClass *)object)->Class)) {
 				return(ACTION_SELECT);
 			}

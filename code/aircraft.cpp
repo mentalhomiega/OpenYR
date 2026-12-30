@@ -641,6 +641,18 @@ bool AircraftClass::Plan_Waits_For_Rearm(void) const
 }
 
 
+/// <summary>
+/// Determines whether the aircraft keeps a target that is in the air and flies toward it.
+/// gamemd's aircraft drop every airborne target (0x414BB0 and 0x41AA80). With Ares they fight in the
+/// air with a weapon whose projectile has AA=yes. An aircraft attacks with its primary weapon.
+/// </summary>
+static bool Can_Hold_Airborne_Target(AircraftClass const & aircraft)
+{
+	WeaponTypeClass const * const weapon = aircraft.PrimaryWeapon;
+	return(Are_Ares_Rules() && weapon != NULL && weapon->Bullet != NULL && weapon->Bullet->IsAntiAircraft);
+}
+
+
 /***********************************************************************************************
  * AircraftClass::AI -- Processes the normal non-graphic AI for the aircraft.                  *
  *                                                                                             *
@@ -683,7 +695,7 @@ void AircraftClass::AI(void)
 	}
 
 	if (TarCom != NULL) {
-		if (TarCom->In_Air()) {
+		if (TarCom->In_Air() && !Can_Hold_Airborne_Target(*this)) {
 			Assign_Target(NULL);
 		} else if (TarCom->Is_Techno() && !House->Is_Ally(TarCom) && ((TechnoClass*)TarCom)->Cloak == CLOAKED && !((TechnoClass*)TarCom)->Is_Sensed_By_House(House)) {
 			Assign_Target(NULL);
@@ -4023,9 +4035,11 @@ void AircraftClass::Assign_Destination(AbstractClass * dest, bool immediate)
 		/*
 		 * A flying aircraft that is told to go somewhere must abort any landing
 		 * approach it might be in the middle of. In Ares rules a spawned aircraft may
-		 * still head for an owner that flies, as the drones of Mental Omega's Quetzal do.
+		 * still head for an owner that flies, as the drones of Mental Omega's Quetzal do,
+		 * and an aircraft with an anti-air weapon for the airborne target it attacks.
 		 */
-		if (dest->In_Air() && !(dest == SpawnOwner && Are_Ares_Rules())) {
+		bool const can_follow = (dest == SpawnOwner && Are_Ares_Rules()) || (dest == TarCom && Can_Hold_Airborne_Target(*this));
+		if (dest->In_Air() && !can_follow) {
 			dest = NULL;
 		} else {
 

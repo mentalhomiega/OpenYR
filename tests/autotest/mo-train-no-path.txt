@@ -1,7 +1,8 @@
 ; The cars of a train keep their orders when the engine finds no way ahead (FootClass::Basic_Path, gamemd 0x4D3EEB, reads leftover memory then).
 ; Needs the Mental Omega files in game\Mods\MentalOmega. The mission is Mental Omega Allied 24 Hamartia [AHAMARTIA]; the steps are the start of mo-hamartia-win.
 ; At frame 6202 the subway train looks ahead and finds no path. Before the fix its three cars then stood in one of two places, by chance.
-; Expected at frame 6225: the three SSUBCAR lines always name the same cells and destinations.
+; Expected at frame 6225: the three SSUBCAR lines always name the same cells and destinations, and at 7000 the train is on its way again, near 202,43.
+; Since reinforcements leave a structure on their own cell, the train is sent to 242,75 and finds a way. Before, it was sent to 241,76 beside the track and stood at 242,77 for good. So the engine no longer runs out of ways here, and the test only shows that the train keeps going.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/mo-train-no-path.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "where SSUBCAR|Exception"
 1 triggerlog 0
 2 detaillog 0
@@ -195,4 +196,5 @@
 6180 killhouse AirforceEps_House 3
 6220 killhouse AirforceEps_House 3
 6225 where SSUBCAR
-6226 quit
+7000 where SSUBCAR
+7001 quit

@@ -588,7 +588,7 @@ weapon slot of a multi-turret vehicle. A turret and a barrel each have a cache o
 barrel are keyed by facing, frame and pitch, and only while both recoil offsets are zero. When the buffer
 is full every cache is cleared, as before.
 
-A turreted vehicle is assembled from its hull, turret and barrel on a 160 by 160 scratch surface and then
+A turreted vehicle is assembled from its hull, turret and barrel on a 256 by 256 scratch surface and then
 drawn to the map in one piece. The finished picture is cached too, keyed by the hull, turret and barrel
 keys, and copied onto the scratch surface in place of the three part draws. A picture is kept only when it
 lies wholly on the scratch surface and the buffer is less than half full, and these pictures are dropped

@@ -1,0 +1,15 @@
+; A nuclear missile leaves from the center of its silo's pad (PrimaryFirePixelOffset=0,44), where the raised missile stood.
+; The power stays ready for 140 frames first, so the silo has opened and raised its missile when it fires.
+; Expected: 12 frames after the launch `pad`, a strip over the center of the pad, has darkest value 0 (the missile) and `right`, 18 pixels
+; to the right, has 39 (the silo wall). A missile that starts 5/8 of a cell north of the center swaps the two.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/nuke-leaves-pad.txt -Width 1920 -Height 1080 -Uncapped -Seconds 100 -Filter "AUTOTEST windowdark|Exception"
+20 view 60 46
+22 own GAPOWR 56 40
+24 own NAMISL 60 46
+35 reveal
+60 grant NukeSpecial
+200 fire NukeSpecial 42 50
+212 windowdark pad 954 425 8 15
+212 windowdark right 972 425 8 15
+212 windowshot nuke-leaves-pad
+220 quit

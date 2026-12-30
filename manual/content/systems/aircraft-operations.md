@@ -72,6 +72,8 @@ A hover attack and a fighter pass both start from a firing position chosen on a 
 
 An aircraft that is not a fighter also has to be turned to within about 11 degrees of its target before it fires. Every other reason an aircraft cannot fire, such as reloading or a target out of range, is judged first, so it takes precedence over a wrong heading.
 
+An aircraft drops a target that is in the air. In a mod that declares armor types under `[ArmorTypes]`, as an Ares mod does, it keeps such a target, and flies after it, when the projectile of its primary weapon is [`AA=yes`](/keys/aa/).
+
 ## Landing at a structure
 
 An aircraft that has gone idle in the air looks for a structure to dock at before it considers landing in the open. This applies when its type lists [`Dock`](/keys/dock/) buildings, and it has no enter order under way. A team member that has not entered the map yet is left alone. A move order does not stop the search, so an aircraft with `Dock` buildings that finishes a move heads for a free bay instead of landing where the move ended.

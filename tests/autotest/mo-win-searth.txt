@@ -1,292 +1,4764 @@
-; Mental Omega Soviet 22: Earthrise (SEARTH) played to its win: the steps force what the player would cause (named below), every later link runs on its own.
+; Mental Omega Soviet 22: Earthrise [SEARTH] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent98 -Script src-agent98/tests/autotest/mo-win-searth.txt -Mods MentalOmega -Map SEARTH.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
-; Expected: game over: won from [WIN]/3. End Scenario
-; forced-win script for SEARTH, generated from the trigger chain
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-searth.txt -Mods MentalOmega -Map SEARTH.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The MCV deploys, the player builds a base, his tanks destroy every factory, laboratory, reactor and launch pad of the Psi Corps, and the rest sells out.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: USSR House win" near frame 75200 by trigger 01000315.
 1 triggerlog 1
-1 detaillog 0
-1 waittrigger 01000058 4000
-;; r0 01000349 no factories PsiCorps
-10 killhouse PsiCorps 1
-;; r0 01000349 destroy YAVULT
-40 kill YAVULT
-;; r0 01000349 destroy YAPSIS
-70 kill YAPSIS
-;; r0 01000349 destroy YATECH
-100 kill YATECH
-;; r0 01000349 destroy YACOMD
-130 kill YACOMD
-;; r0 01000349 destroy NACLON
-160 kill NACLON
-;; r0 01000349 destroy YAPPET
-190 kill YAPPET
-;; r0 01000349 destroy NANRCT
-220 kill NANRCT
-;; r0 01000349 destroy YAROCK
-250 kill YAROCK
-;; r0 01000311 destroy house Guild2
-280 killhouse Guild2 0
-;; r0 01000315 own YAROCK
-;; r0 01000315 UNHANDLED capture_asset TECHTYPE_EXISTS YAROCK  at -1,-1
-
-510 killhouse PsiCorps 1
-
-540 kill YAVULT
-
-570 kill YAPSIS
-
-600 kill YATECH
-
-630 kill YACOMD
-
-660 kill NACLON
-
-690 kill YAPPET
-
-720 kill NANRCT
-
-750 kill YAROCK
-
-780 killhouse Guild2 0
-
-1010 killhouse PsiCorps 1
-
-1040 kill YAVULT
-
-1070 kill YAPSIS
-
-1100 kill YATECH
-
-1130 kill YACOMD
-
-1160 kill NACLON
-
-1190 kill YAPPET
-
-1220 kill NANRCT
-
-1250 kill YAROCK
-
-1280 killhouse Guild2 0
-
-1510 killhouse PsiCorps 1
-
-1540 kill YAVULT
-
-1570 kill YAPSIS
-
-1600 kill YATECH
-
-1630 kill YACOMD
-
-1660 kill NACLON
-
-1690 kill YAPPET
-
-1720 kill NANRCT
-
-1750 kill YAROCK
-
-1780 killhouse Guild2 0
-
-2010 killhouse PsiCorps 1
-
-2040 kill YAVULT
-
-2070 kill YAPSIS
-
-2100 kill YATECH
-
-2130 kill YACOMD
-
-2160 kill NACLON
-
-2190 kill YAPPET
-
-2220 kill NANRCT
-
-2250 kill YAROCK
-
-2280 killhouse Guild2 0
-
-2510 killhouse PsiCorps 1
-
-2540 kill YAVULT
-
-2570 kill YAPSIS
-
-2600 kill YATECH
-
-2630 kill YACOMD
-
-2660 kill NACLON
-
-2690 kill YAPPET
-
-2720 kill NANRCT
-
-2750 kill YAROCK
-
-2780 killhouse Guild2 0
-
-3010 killhouse PsiCorps 1
-
-3040 kill YAVULT
-
-3070 kill YAPSIS
-
-3100 kill YATECH
-
-3130 kill YACOMD
-
-3160 kill NACLON
-
-3190 kill YAPPET
-
-3220 kill NANRCT
-
-3250 kill YAROCK
-
-3280 killhouse Guild2 0
-
-3510 killhouse PsiCorps 1
-
-3540 kill YAVULT
-
-3570 kill YAPSIS
-
-3600 kill YATECH
-
-3630 kill YACOMD
-
-3660 kill NACLON
-
-3690 kill YAPPET
-
-3720 kill NANRCT
-
-3750 kill YAROCK
-
-3780 killhouse Guild2 0
-
-4010 killhouse PsiCorps 1
-
-4040 kill YAVULT
-
-4070 kill YAPSIS
-
-4100 kill YATECH
-
-4130 kill YACOMD
-
-4160 kill NACLON
-
-4190 kill YAPPET
-
-4220 kill NANRCT
-
-4250 kill YAROCK
-
-4280 killhouse Guild2 0
-
-4510 killhouse PsiCorps 1
-
-4540 kill YAVULT
-
-4570 kill YAPSIS
-
-4600 kill YATECH
-
-4630 kill YACOMD
-
-4660 kill NACLON
-
-4690 kill YAPPET
-
-4720 kill NANRCT
-
-4750 kill YAROCK
-
-4780 killhouse Guild2 0
-
-5010 killhouse PsiCorps 1
-
-5040 kill YAVULT
-
-5070 kill YAPSIS
-
-5100 kill YATECH
-
-5130 kill YACOMD
-
-5160 kill NACLON
-
-5190 kill YAPPET
-
-5220 kill NANRCT
-
-5250 kill YAROCK
-
-5280 killhouse Guild2 0
-
-5510 killhouse PsiCorps 1
-
-5540 kill YAVULT
-
-5570 kill YAPSIS
-
-5600 kill YATECH
-
-5630 kill YACOMD
-
-5660 kill NACLON
-
-5690 kill YAPPET
-
-5720 kill NANRCT
-
-5750 kill YAROCK
-
-5780 killhouse Guild2 0
-
-6010 killhouse PsiCorps 1
-
-6040 kill YAVULT
-
-6070 kill YAPSIS
-
-6100 kill YATECH
-
-6130 kill YACOMD
-
-6160 kill NACLON
-
-6190 kill YAPPET
-
-6220 kill NANRCT
-
-6250 kill YAROCK
-
-6280 killhouse Guild2 0
-
-6510 killhouse PsiCorps 1
-
-6540 kill YAVULT
-
-6570 kill YAPSIS
-
-6600 kill YATECH
-
-6630 kill YACOMD
-
-6660 kill NACLON
-
-6690 kill YAPPET
-
-6720 kill NANRCT
-
-6750 kill YAROCK
-
-6780 killhouse Guild2 0
-7010 waittrigger 01000315 1500
-300 quit
+2 detaillog 0
+3 command DebugInvulnerable
+710 killhouse PsiCorps_House 3
+710 killhouse UnitedStates_House 3
+710 killhouse ScorpionCell_House 3
+710 killhouse Guild2_House 3
+710 place HTNK
+710 produce HTNK
+810 killhouse PsiCorps_House 3
+810 killhouse UnitedStates_House 3
+810 killhouse ScorpionCell_House 3
+810 killhouse Guild2_House 3
+810 place HTNK
+810 produce HTNK
+910 killhouse PsiCorps_House 3
+910 killhouse UnitedStates_House 3
+910 killhouse ScorpionCell_House 3
+910 killhouse Guild2_House 3
+910 place HTNK
+910 produce HTNK
+1010 killhouse PsiCorps_House 3
+1010 killhouse UnitedStates_House 3
+1010 killhouse ScorpionCell_House 3
+1010 killhouse Guild2_House 3
+1010 place HTNK
+1010 produce HTNK
+1110 killhouse PsiCorps_House 3
+1110 killhouse UnitedStates_House 3
+1110 killhouse ScorpionCell_House 3
+1110 killhouse Guild2_House 3
+1110 place HTNK
+1110 produce HTNK
+1210 killhouse PsiCorps_House 3
+1210 killhouse UnitedStates_House 3
+1210 killhouse ScorpionCell_House 3
+1210 killhouse Guild2_House 3
+1210 place HTNK
+1210 produce HTNK
+1310 killhouse PsiCorps_House 3
+1310 killhouse UnitedStates_House 3
+1310 killhouse ScorpionCell_House 3
+1310 killhouse Guild2_House 3
+1310 place HTNK
+1310 produce HTNK
+1410 killhouse PsiCorps_House 3
+1410 killhouse UnitedStates_House 3
+1410 killhouse ScorpionCell_House 3
+1410 killhouse Guild2_House 3
+1410 place HTNK
+1410 produce HTNK
+1510 killhouse PsiCorps_House 3
+1510 killhouse UnitedStates_House 3
+1510 killhouse ScorpionCell_House 3
+1510 killhouse Guild2_House 3
+1510 place HTNK
+1510 produce HTNK
+1610 killhouse PsiCorps_House 3
+1610 killhouse UnitedStates_House 3
+1610 killhouse ScorpionCell_House 3
+1610 killhouse Guild2_House 3
+1610 place HTNK
+1610 produce HTNK
+1710 killhouse PsiCorps_House 3
+1710 killhouse UnitedStates_House 3
+1710 killhouse ScorpionCell_House 3
+1710 killhouse Guild2_House 3
+1710 place HTNK
+1710 produce HTNK
+1810 killhouse PsiCorps_House 3
+1810 killhouse UnitedStates_House 3
+1810 killhouse ScorpionCell_House 3
+1810 killhouse Guild2_House 3
+1810 place HTNK
+1810 produce HTNK
+1910 killhouse PsiCorps_House 3
+1910 killhouse UnitedStates_House 3
+1910 killhouse ScorpionCell_House 3
+1910 killhouse Guild2_House 3
+1910 place HTNK
+1910 produce HTNK
+2010 killhouse PsiCorps_House 3
+2010 killhouse UnitedStates_House 3
+2010 killhouse ScorpionCell_House 3
+2010 killhouse Guild2_House 3
+2010 place HTNK
+2010 produce HTNK
+2110 killhouse PsiCorps_House 3
+2110 killhouse UnitedStates_House 3
+2110 killhouse ScorpionCell_House 3
+2110 killhouse Guild2_House 3
+2110 place HTNK
+2110 produce HTNK
+2210 killhouse PsiCorps_House 3
+2210 killhouse UnitedStates_House 3
+2210 killhouse ScorpionCell_House 3
+2210 killhouse Guild2_House 3
+2210 place HTNK
+2210 produce HTNK
+2310 killhouse PsiCorps_House 3
+2310 killhouse UnitedStates_House 3
+2310 killhouse ScorpionCell_House 3
+2310 killhouse Guild2_House 3
+2310 place HTNK
+2310 produce HTNK
+2410 killhouse PsiCorps_House 3
+2410 killhouse UnitedStates_House 3
+2410 killhouse ScorpionCell_House 3
+2410 killhouse Guild2_House 3
+2410 place HTNK
+2410 produce HTNK
+2510 killhouse PsiCorps_House 3
+2510 killhouse UnitedStates_House 3
+2510 killhouse ScorpionCell_House 3
+2510 killhouse Guild2_House 3
+2510 place HTNK
+2510 produce HTNK
+2610 killhouse PsiCorps_House 3
+2610 killhouse UnitedStates_House 3
+2610 killhouse ScorpionCell_House 3
+2610 killhouse Guild2_House 3
+2610 place HTNK
+2610 produce HTNK
+2710 killhouse PsiCorps_House 3
+2710 killhouse UnitedStates_House 3
+2710 killhouse ScorpionCell_House 3
+2710 killhouse Guild2_House 3
+2710 place HTNK
+2710 produce HTNK
+2810 killhouse PsiCorps_House 3
+2810 killhouse UnitedStates_House 3
+2810 killhouse ScorpionCell_House 3
+2810 killhouse Guild2_House 3
+2810 place HTNK
+2810 produce HTNK
+2910 killhouse PsiCorps_House 3
+2910 killhouse UnitedStates_House 3
+2910 killhouse ScorpionCell_House 3
+2910 killhouse Guild2_House 3
+2910 place HTNK
+2910 produce HTNK
+3010 killhouse PsiCorps_House 3
+3010 killhouse UnitedStates_House 3
+3010 killhouse ScorpionCell_House 3
+3010 killhouse Guild2_House 3
+3010 place HTNK
+3010 produce HTNK
+3110 killhouse PsiCorps_House 3
+3110 killhouse UnitedStates_House 3
+3110 killhouse ScorpionCell_House 3
+3110 killhouse Guild2_House 3
+3110 place HTNK
+3110 produce HTNK
+3210 move HTNK 101 190
+3210 move MWF 101 190
+3210 move MAMM 101 190
+3210 move SCAR 101 190
+3210 move DRON 101 190
+3210 move SENGINEER 101 190
+3210 move VOLKOV 101 190
+3210 move CHITZ 101 190
+3210 move SHOCK 101 190
+3210 move DESOR 101 190
+3210 killhouse PsiCorps_House 3
+3210 killhouse UnitedStates_House 3
+3210 killhouse ScorpionCell_House 3
+3210 killhouse Guild2_House 3
+3210 place HTNK
+3210 produce HTNK
+3810 move SMCV 88 182
+3810 killhouse PsiCorps_House 3
+3810 killhouse UnitedStates_House 3
+3810 killhouse ScorpionCell_House 3
+3810 killhouse Guild2_House 3
+3810 place HTNK
+3810 produce HTNK
+4610 select SMCV
+4610 command DeployObject
+4611 killhouse PsiCorps_House 3
+4611 killhouse UnitedStates_House 3
+4611 killhouse ScorpionCell_House 3
+4611 killhouse Guild2_House 3
+4611 place HTNK
+4611 produce HTNK
+4761 move SMCV 99 185
+4761 killhouse PsiCorps_House 3
+4761 killhouse UnitedStates_House 3
+4761 killhouse ScorpionCell_House 3
+4761 killhouse Guild2_House 3
+4761 place HTNK
+4761 produce HTNK
+5561 select SMCV
+5561 command DeployObject
+5562 killhouse PsiCorps_House 3
+5562 killhouse UnitedStates_House 3
+5562 killhouse ScorpionCell_House 3
+5562 killhouse Guild2_House 3
+5562 place HTNK
+5562 produce HTNK
+5712 move SMCV 104 184
+5712 killhouse PsiCorps_House 3
+5712 killhouse UnitedStates_House 3
+5712 killhouse ScorpionCell_House 3
+5712 killhouse Guild2_House 3
+5712 place HTNK
+5712 produce HTNK
+6512 select SMCV
+6512 command DeployObject
+6513 killhouse PsiCorps_House 3
+6513 killhouse UnitedStates_House 3
+6513 killhouse ScorpionCell_House 3
+6513 killhouse Guild2_House 3
+6513 place HTNK
+6513 produce HTNK
+6663 move SMCV 96 188
+6663 killhouse PsiCorps_House 3
+6663 killhouse UnitedStates_House 3
+6663 killhouse ScorpionCell_House 3
+6663 killhouse Guild2_House 3
+6663 place HTNK
+6663 produce HTNK
+7463 select SMCV
+7463 command DeployObject
+7464 killhouse PsiCorps_House 3
+7464 killhouse UnitedStates_House 3
+7464 killhouse ScorpionCell_House 3
+7464 killhouse Guild2_House 3
+7464 place HTNK
+7464 produce HTNK
+7614 move SMCV 93 191
+7614 killhouse PsiCorps_House 3
+7614 killhouse UnitedStates_House 3
+7614 killhouse ScorpionCell_House 3
+7614 killhouse Guild2_House 3
+7614 place HTNK
+7614 produce HTNK
+8414 select SMCV
+8414 command DeployObject
+8415 killhouse PsiCorps_House 3
+8415 killhouse UnitedStates_House 3
+8415 killhouse ScorpionCell_House 3
+8415 killhouse Guild2_House 3
+8415 place HTNK
+8415 produce HTNK
+8565 move SMCV 88 182
+8565 killhouse PsiCorps_House 3
+8565 killhouse UnitedStates_House 3
+8565 killhouse ScorpionCell_House 3
+8565 killhouse Guild2_House 3
+8565 place HTNK
+8565 produce HTNK
+9365 select SMCV
+9365 command DeployObject
+9366 killhouse PsiCorps_House 3
+9366 killhouse UnitedStates_House 3
+9366 killhouse ScorpionCell_House 3
+9366 killhouse Guild2_House 3
+9366 place HTNK
+9366 produce HTNK
+9516 move SMCV 83 171
+9516 killhouse PsiCorps_House 3
+9516 killhouse UnitedStates_House 3
+9516 killhouse ScorpionCell_House 3
+9516 killhouse Guild2_House 3
+9516 place HTNK
+9516 produce HTNK
+10316 select SMCV
+10316 command DeployObject
+10317 killhouse PsiCorps_House 3
+10317 killhouse UnitedStates_House 3
+10317 killhouse ScorpionCell_House 3
+10317 killhouse Guild2_House 3
+10317 place HTNK
+10317 produce HTNK
+10467 move SMCV 99 213
+10467 killhouse PsiCorps_House 3
+10467 killhouse UnitedStates_House 3
+10467 killhouse ScorpionCell_House 3
+10467 killhouse Guild2_House 3
+10467 place HTNK
+10467 produce HTNK
+11267 select SMCV
+11267 command DeployObject
+11268 killhouse PsiCorps_House 3
+11268 killhouse UnitedStates_House 3
+11268 killhouse ScorpionCell_House 3
+11268 killhouse Guild2_House 3
+11268 place HTNK
+11268 produce HTNK
+11419 produce NAPOWR
+11420 place NAPOWR
+11420 killhouse PsiCorps_House 3
+11420 killhouse UnitedStates_House 3
+11420 killhouse ScorpionCell_House 3
+11420 killhouse Guild2_House 3
+11420 place HTNK
+11420 produce HTNK
+11480 place NAPOWR
+11480 killhouse PsiCorps_House 3
+11480 killhouse UnitedStates_House 3
+11480 killhouse ScorpionCell_House 3
+11480 killhouse Guild2_House 3
+11480 place HTNK
+11480 produce HTNK
+11540 place NAPOWR
+11540 killhouse PsiCorps_House 3
+11540 killhouse UnitedStates_House 3
+11540 killhouse ScorpionCell_House 3
+11540 killhouse Guild2_House 3
+11540 place HTNK
+11540 produce HTNK
+11600 place NAPOWR
+11600 killhouse PsiCorps_House 3
+11600 killhouse UnitedStates_House 3
+11600 killhouse ScorpionCell_House 3
+11600 killhouse Guild2_House 3
+11600 place HTNK
+11600 produce HTNK
+11660 place NAPOWR
+11660 killhouse PsiCorps_House 3
+11660 killhouse UnitedStates_House 3
+11660 killhouse ScorpionCell_House 3
+11660 killhouse Guild2_House 3
+11660 place HTNK
+11660 produce HTNK
+11720 place NAPOWR
+11720 killhouse PsiCorps_House 3
+11720 killhouse UnitedStates_House 3
+11720 killhouse ScorpionCell_House 3
+11720 killhouse Guild2_House 3
+11720 place HTNK
+11720 produce HTNK
+11780 place NAPOWR
+11780 killhouse PsiCorps_House 3
+11780 killhouse UnitedStates_House 3
+11780 killhouse ScorpionCell_House 3
+11780 killhouse Guild2_House 3
+11780 place HTNK
+11780 produce HTNK
+11840 place NAPOWR
+11840 killhouse PsiCorps_House 3
+11840 killhouse UnitedStates_House 3
+11840 killhouse ScorpionCell_House 3
+11840 killhouse Guild2_House 3
+11840 place HTNK
+11840 produce HTNK
+11900 place NAPOWR
+11900 killhouse PsiCorps_House 3
+11900 killhouse UnitedStates_House 3
+11900 killhouse ScorpionCell_House 3
+11900 killhouse Guild2_House 3
+11900 place HTNK
+11900 produce HTNK
+11960 place NAPOWR
+11960 killhouse PsiCorps_House 3
+11960 killhouse UnitedStates_House 3
+11960 killhouse ScorpionCell_House 3
+11960 killhouse Guild2_House 3
+11960 place HTNK
+11960 produce HTNK
+12020 place NAPOWR
+12020 killhouse PsiCorps_House 3
+12020 killhouse UnitedStates_House 3
+12020 killhouse ScorpionCell_House 3
+12020 killhouse Guild2_House 3
+12020 place HTNK
+12020 produce HTNK
+12080 place NAPOWR
+12080 killhouse PsiCorps_House 3
+12080 killhouse UnitedStates_House 3
+12080 killhouse ScorpionCell_House 3
+12080 killhouse Guild2_House 3
+12080 place HTNK
+12080 produce HTNK
+12140 place NAPOWR
+12140 killhouse PsiCorps_House 3
+12140 killhouse UnitedStates_House 3
+12140 killhouse ScorpionCell_House 3
+12140 killhouse Guild2_House 3
+12140 place HTNK
+12140 produce HTNK
+12200 place NAPOWR
+12200 killhouse PsiCorps_House 3
+12200 killhouse UnitedStates_House 3
+12200 killhouse ScorpionCell_House 3
+12200 killhouse Guild2_House 3
+12200 place HTNK
+12200 produce HTNK
+12260 place NAPOWR
+12260 killhouse PsiCorps_House 3
+12260 killhouse UnitedStates_House 3
+12260 killhouse ScorpionCell_House 3
+12260 killhouse Guild2_House 3
+12260 place HTNK
+12260 produce HTNK
+12320 place NAPOWR
+12320 killhouse PsiCorps_House 3
+12320 killhouse UnitedStates_House 3
+12320 killhouse ScorpionCell_House 3
+12320 killhouse Guild2_House 3
+12320 place HTNK
+12320 produce HTNK
+12380 place NAPOWR
+12380 killhouse PsiCorps_House 3
+12380 killhouse UnitedStates_House 3
+12380 killhouse ScorpionCell_House 3
+12380 killhouse Guild2_House 3
+12380 place HTNK
+12380 produce HTNK
+12440 place NAPOWR
+12440 killhouse PsiCorps_House 3
+12440 killhouse UnitedStates_House 3
+12440 killhouse ScorpionCell_House 3
+12440 killhouse Guild2_House 3
+12440 place HTNK
+12440 produce HTNK
+12500 place NAPOWR
+12500 killhouse PsiCorps_House 3
+12500 killhouse UnitedStates_House 3
+12500 killhouse ScorpionCell_House 3
+12500 killhouse Guild2_House 3
+12500 place HTNK
+12500 produce HTNK
+12560 place NAPOWR
+12560 killhouse PsiCorps_House 3
+12560 killhouse UnitedStates_House 3
+12560 killhouse ScorpionCell_House 3
+12560 killhouse Guild2_House 3
+12560 place HTNK
+12560 produce HTNK
+12620 place NAPOWR
+12620 killhouse PsiCorps_House 3
+12620 killhouse UnitedStates_House 3
+12620 killhouse ScorpionCell_House 3
+12620 killhouse Guild2_House 3
+12620 place HTNK
+12620 produce HTNK
+12680 place NAPOWR
+12680 killhouse PsiCorps_House 3
+12680 killhouse UnitedStates_House 3
+12680 killhouse ScorpionCell_House 3
+12680 killhouse Guild2_House 3
+12680 place HTNK
+12680 produce HTNK
+12720 produce NAPOWR
+12721 place NAPOWR
+12721 killhouse PsiCorps_House 3
+12721 killhouse UnitedStates_House 3
+12721 killhouse ScorpionCell_House 3
+12721 killhouse Guild2_House 3
+12721 place HTNK
+12721 produce HTNK
+12781 place NAPOWR
+12781 killhouse PsiCorps_House 3
+12781 killhouse UnitedStates_House 3
+12781 killhouse ScorpionCell_House 3
+12781 killhouse Guild2_House 3
+12781 place HTNK
+12781 produce HTNK
+12841 place NAPOWR
+12841 killhouse PsiCorps_House 3
+12841 killhouse UnitedStates_House 3
+12841 killhouse ScorpionCell_House 3
+12841 killhouse Guild2_House 3
+12841 place HTNK
+12841 produce HTNK
+12901 place NAPOWR
+12901 killhouse PsiCorps_House 3
+12901 killhouse UnitedStates_House 3
+12901 killhouse ScorpionCell_House 3
+12901 killhouse Guild2_House 3
+12901 place HTNK
+12901 produce HTNK
+12961 place NAPOWR
+12961 killhouse PsiCorps_House 3
+12961 killhouse UnitedStates_House 3
+12961 killhouse ScorpionCell_House 3
+12961 killhouse Guild2_House 3
+12961 place HTNK
+12961 produce HTNK
+13021 place NAPOWR
+13021 killhouse PsiCorps_House 3
+13021 killhouse UnitedStates_House 3
+13021 killhouse ScorpionCell_House 3
+13021 killhouse Guild2_House 3
+13021 place HTNK
+13021 produce HTNK
+13081 place NAPOWR
+13081 killhouse PsiCorps_House 3
+13081 killhouse UnitedStates_House 3
+13081 killhouse ScorpionCell_House 3
+13081 killhouse Guild2_House 3
+13081 place HTNK
+13081 produce HTNK
+13141 place NAPOWR
+13141 killhouse PsiCorps_House 3
+13141 killhouse UnitedStates_House 3
+13141 killhouse ScorpionCell_House 3
+13141 killhouse Guild2_House 3
+13141 place HTNK
+13141 produce HTNK
+13201 place NAPOWR
+13201 killhouse PsiCorps_House 3
+13201 killhouse UnitedStates_House 3
+13201 killhouse ScorpionCell_House 3
+13201 killhouse Guild2_House 3
+13201 place HTNK
+13201 produce HTNK
+13261 place NAPOWR
+13261 killhouse PsiCorps_House 3
+13261 killhouse UnitedStates_House 3
+13261 killhouse ScorpionCell_House 3
+13261 killhouse Guild2_House 3
+13261 place HTNK
+13261 produce HTNK
+13321 place NAPOWR
+13321 killhouse PsiCorps_House 3
+13321 killhouse UnitedStates_House 3
+13321 killhouse ScorpionCell_House 3
+13321 killhouse Guild2_House 3
+13321 place HTNK
+13321 produce HTNK
+13381 place NAPOWR
+13381 killhouse PsiCorps_House 3
+13381 killhouse UnitedStates_House 3
+13381 killhouse ScorpionCell_House 3
+13381 killhouse Guild2_House 3
+13381 place HTNK
+13381 produce HTNK
+13441 place NAPOWR
+13441 killhouse PsiCorps_House 3
+13441 killhouse UnitedStates_House 3
+13441 killhouse ScorpionCell_House 3
+13441 killhouse Guild2_House 3
+13441 place HTNK
+13441 produce HTNK
+13501 place NAPOWR
+13501 killhouse PsiCorps_House 3
+13501 killhouse UnitedStates_House 3
+13501 killhouse ScorpionCell_House 3
+13501 killhouse Guild2_House 3
+13501 place HTNK
+13501 produce HTNK
+13561 place NAPOWR
+13561 killhouse PsiCorps_House 3
+13561 killhouse UnitedStates_House 3
+13561 killhouse ScorpionCell_House 3
+13561 killhouse Guild2_House 3
+13561 place HTNK
+13561 produce HTNK
+13621 place NAPOWR
+13621 killhouse PsiCorps_House 3
+13621 killhouse UnitedStates_House 3
+13621 killhouse ScorpionCell_House 3
+13621 killhouse Guild2_House 3
+13621 place HTNK
+13621 produce HTNK
+13681 place NAPOWR
+13681 killhouse PsiCorps_House 3
+13681 killhouse UnitedStates_House 3
+13681 killhouse ScorpionCell_House 3
+13681 killhouse Guild2_House 3
+13681 place HTNK
+13681 produce HTNK
+13741 place NAPOWR
+13741 killhouse PsiCorps_House 3
+13741 killhouse UnitedStates_House 3
+13741 killhouse ScorpionCell_House 3
+13741 killhouse Guild2_House 3
+13741 place HTNK
+13741 produce HTNK
+13801 place NAPOWR
+13801 killhouse PsiCorps_House 3
+13801 killhouse UnitedStates_House 3
+13801 killhouse ScorpionCell_House 3
+13801 killhouse Guild2_House 3
+13801 place HTNK
+13801 produce HTNK
+13861 place NAPOWR
+13861 killhouse PsiCorps_House 3
+13861 killhouse UnitedStates_House 3
+13861 killhouse ScorpionCell_House 3
+13861 killhouse Guild2_House 3
+13861 place HTNK
+13861 produce HTNK
+13921 place NAPOWR
+13921 killhouse PsiCorps_House 3
+13921 killhouse UnitedStates_House 3
+13921 killhouse ScorpionCell_House 3
+13921 killhouse Guild2_House 3
+13921 place HTNK
+13921 produce HTNK
+13981 place NAPOWR
+13981 killhouse PsiCorps_House 3
+13981 killhouse UnitedStates_House 3
+13981 killhouse ScorpionCell_House 3
+13981 killhouse Guild2_House 3
+13981 place HTNK
+13981 produce HTNK
+14021 produce NAREFN
+14022 place NAREFN
+14022 killhouse PsiCorps_House 3
+14022 killhouse UnitedStates_House 3
+14022 killhouse ScorpionCell_House 3
+14022 killhouse Guild2_House 3
+14022 place HTNK
+14022 produce HTNK
+14082 place NAREFN
+14082 killhouse PsiCorps_House 3
+14082 killhouse UnitedStates_House 3
+14082 killhouse ScorpionCell_House 3
+14082 killhouse Guild2_House 3
+14082 place HTNK
+14082 produce HTNK
+14142 place NAREFN
+14142 killhouse PsiCorps_House 3
+14142 killhouse UnitedStates_House 3
+14142 killhouse ScorpionCell_House 3
+14142 killhouse Guild2_House 3
+14142 place HTNK
+14142 produce HTNK
+14202 place NAREFN
+14202 killhouse PsiCorps_House 3
+14202 killhouse UnitedStates_House 3
+14202 killhouse ScorpionCell_House 3
+14202 killhouse Guild2_House 3
+14202 place HTNK
+14202 produce HTNK
+14262 place NAREFN
+14262 killhouse PsiCorps_House 3
+14262 killhouse UnitedStates_House 3
+14262 killhouse ScorpionCell_House 3
+14262 killhouse Guild2_House 3
+14262 place HTNK
+14262 produce HTNK
+14322 place NAREFN
+14322 killhouse PsiCorps_House 3
+14322 killhouse UnitedStates_House 3
+14322 killhouse ScorpionCell_House 3
+14322 killhouse Guild2_House 3
+14322 place HTNK
+14322 produce HTNK
+14382 place NAREFN
+14382 killhouse PsiCorps_House 3
+14382 killhouse UnitedStates_House 3
+14382 killhouse ScorpionCell_House 3
+14382 killhouse Guild2_House 3
+14382 place HTNK
+14382 produce HTNK
+14442 place NAREFN
+14442 killhouse PsiCorps_House 3
+14442 killhouse UnitedStates_House 3
+14442 killhouse ScorpionCell_House 3
+14442 killhouse Guild2_House 3
+14442 place HTNK
+14442 produce HTNK
+14502 place NAREFN
+14502 killhouse PsiCorps_House 3
+14502 killhouse UnitedStates_House 3
+14502 killhouse ScorpionCell_House 3
+14502 killhouse Guild2_House 3
+14502 place HTNK
+14502 produce HTNK
+14562 place NAREFN
+14562 killhouse PsiCorps_House 3
+14562 killhouse UnitedStates_House 3
+14562 killhouse ScorpionCell_House 3
+14562 killhouse Guild2_House 3
+14562 place HTNK
+14562 produce HTNK
+14622 place NAREFN
+14622 killhouse PsiCorps_House 3
+14622 killhouse UnitedStates_House 3
+14622 killhouse ScorpionCell_House 3
+14622 killhouse Guild2_House 3
+14622 place HTNK
+14622 produce HTNK
+14682 place NAREFN
+14682 killhouse PsiCorps_House 3
+14682 killhouse UnitedStates_House 3
+14682 killhouse ScorpionCell_House 3
+14682 killhouse Guild2_House 3
+14682 place HTNK
+14682 produce HTNK
+14742 place NAREFN
+14742 killhouse PsiCorps_House 3
+14742 killhouse UnitedStates_House 3
+14742 killhouse ScorpionCell_House 3
+14742 killhouse Guild2_House 3
+14742 place HTNK
+14742 produce HTNK
+14802 place NAREFN
+14802 killhouse PsiCorps_House 3
+14802 killhouse UnitedStates_House 3
+14802 killhouse ScorpionCell_House 3
+14802 killhouse Guild2_House 3
+14802 place HTNK
+14802 produce HTNK
+14862 place NAREFN
+14862 killhouse PsiCorps_House 3
+14862 killhouse UnitedStates_House 3
+14862 killhouse ScorpionCell_House 3
+14862 killhouse Guild2_House 3
+14862 place HTNK
+14862 produce HTNK
+14922 place NAREFN
+14922 killhouse PsiCorps_House 3
+14922 killhouse UnitedStates_House 3
+14922 killhouse ScorpionCell_House 3
+14922 killhouse Guild2_House 3
+14922 place HTNK
+14922 produce HTNK
+14982 place NAREFN
+14982 killhouse PsiCorps_House 3
+14982 killhouse UnitedStates_House 3
+14982 killhouse ScorpionCell_House 3
+14982 killhouse Guild2_House 3
+14982 place HTNK
+14982 produce HTNK
+15042 place NAREFN
+15042 killhouse PsiCorps_House 3
+15042 killhouse UnitedStates_House 3
+15042 killhouse ScorpionCell_House 3
+15042 killhouse Guild2_House 3
+15042 place HTNK
+15042 produce HTNK
+15102 place NAREFN
+15102 killhouse PsiCorps_House 3
+15102 killhouse UnitedStates_House 3
+15102 killhouse ScorpionCell_House 3
+15102 killhouse Guild2_House 3
+15102 place HTNK
+15102 produce HTNK
+15162 place NAREFN
+15162 killhouse PsiCorps_House 3
+15162 killhouse UnitedStates_House 3
+15162 killhouse ScorpionCell_House 3
+15162 killhouse Guild2_House 3
+15162 place HTNK
+15162 produce HTNK
+15222 place NAREFN
+15222 killhouse PsiCorps_House 3
+15222 killhouse UnitedStates_House 3
+15222 killhouse ScorpionCell_House 3
+15222 killhouse Guild2_House 3
+15222 place HTNK
+15222 produce HTNK
+15282 place NAREFN
+15282 killhouse PsiCorps_House 3
+15282 killhouse UnitedStates_House 3
+15282 killhouse ScorpionCell_House 3
+15282 killhouse Guild2_House 3
+15282 place HTNK
+15282 produce HTNK
+15322 produce NAHAND
+15323 place NAHAND
+15323 killhouse PsiCorps_House 3
+15323 killhouse UnitedStates_House 3
+15323 killhouse ScorpionCell_House 3
+15323 killhouse Guild2_House 3
+15323 place HTNK
+15323 produce HTNK
+15383 place NAHAND
+15383 killhouse PsiCorps_House 3
+15383 killhouse UnitedStates_House 3
+15383 killhouse ScorpionCell_House 3
+15383 killhouse Guild2_House 3
+15383 place HTNK
+15383 produce HTNK
+15443 place NAHAND
+15443 killhouse PsiCorps_House 3
+15443 killhouse UnitedStates_House 3
+15443 killhouse ScorpionCell_House 3
+15443 killhouse Guild2_House 3
+15443 place HTNK
+15443 produce HTNK
+15503 place NAHAND
+15503 killhouse PsiCorps_House 3
+15503 killhouse UnitedStates_House 3
+15503 killhouse ScorpionCell_House 3
+15503 killhouse Guild2_House 3
+15503 place HTNK
+15503 produce HTNK
+15563 place NAHAND
+15563 killhouse PsiCorps_House 3
+15563 killhouse UnitedStates_House 3
+15563 killhouse ScorpionCell_House 3
+15563 killhouse Guild2_House 3
+15563 place HTNK
+15563 produce HTNK
+15623 place NAHAND
+15623 killhouse PsiCorps_House 3
+15623 killhouse UnitedStates_House 3
+15623 killhouse ScorpionCell_House 3
+15623 killhouse Guild2_House 3
+15623 place HTNK
+15623 produce HTNK
+15683 place NAHAND
+15683 killhouse PsiCorps_House 3
+15683 killhouse UnitedStates_House 3
+15683 killhouse ScorpionCell_House 3
+15683 killhouse Guild2_House 3
+15683 place HTNK
+15683 produce HTNK
+15743 place NAHAND
+15743 killhouse PsiCorps_House 3
+15743 killhouse UnitedStates_House 3
+15743 killhouse ScorpionCell_House 3
+15743 killhouse Guild2_House 3
+15743 place HTNK
+15743 produce HTNK
+15803 place NAHAND
+15803 killhouse PsiCorps_House 3
+15803 killhouse UnitedStates_House 3
+15803 killhouse ScorpionCell_House 3
+15803 killhouse Guild2_House 3
+15803 place HTNK
+15803 produce HTNK
+15863 place NAHAND
+15863 killhouse PsiCorps_House 3
+15863 killhouse UnitedStates_House 3
+15863 killhouse ScorpionCell_House 3
+15863 killhouse Guild2_House 3
+15863 place HTNK
+15863 produce HTNK
+15923 place NAHAND
+15923 killhouse PsiCorps_House 3
+15923 killhouse UnitedStates_House 3
+15923 killhouse ScorpionCell_House 3
+15923 killhouse Guild2_House 3
+15923 place HTNK
+15923 produce HTNK
+15983 place NAHAND
+15983 killhouse PsiCorps_House 3
+15983 killhouse UnitedStates_House 3
+15983 killhouse ScorpionCell_House 3
+15983 killhouse Guild2_House 3
+15983 place HTNK
+15983 produce HTNK
+16043 place NAHAND
+16043 killhouse PsiCorps_House 3
+16043 killhouse UnitedStates_House 3
+16043 killhouse ScorpionCell_House 3
+16043 killhouse Guild2_House 3
+16043 place HTNK
+16043 produce HTNK
+16103 place NAHAND
+16103 killhouse PsiCorps_House 3
+16103 killhouse UnitedStates_House 3
+16103 killhouse ScorpionCell_House 3
+16103 killhouse Guild2_House 3
+16103 place HTNK
+16103 produce HTNK
+16163 place NAHAND
+16163 killhouse PsiCorps_House 3
+16163 killhouse UnitedStates_House 3
+16163 killhouse ScorpionCell_House 3
+16163 killhouse Guild2_House 3
+16163 place HTNK
+16163 produce HTNK
+16223 place NAHAND
+16223 killhouse PsiCorps_House 3
+16223 killhouse UnitedStates_House 3
+16223 killhouse ScorpionCell_House 3
+16223 killhouse Guild2_House 3
+16223 place HTNK
+16223 produce HTNK
+16283 place NAHAND
+16283 killhouse PsiCorps_House 3
+16283 killhouse UnitedStates_House 3
+16283 killhouse ScorpionCell_House 3
+16283 killhouse Guild2_House 3
+16283 place HTNK
+16283 produce HTNK
+16343 place NAHAND
+16343 killhouse PsiCorps_House 3
+16343 killhouse UnitedStates_House 3
+16343 killhouse ScorpionCell_House 3
+16343 killhouse Guild2_House 3
+16343 place HTNK
+16343 produce HTNK
+16403 place NAHAND
+16403 killhouse PsiCorps_House 3
+16403 killhouse UnitedStates_House 3
+16403 killhouse ScorpionCell_House 3
+16403 killhouse Guild2_House 3
+16403 place HTNK
+16403 produce HTNK
+16463 place NAHAND
+16463 killhouse PsiCorps_House 3
+16463 killhouse UnitedStates_House 3
+16463 killhouse ScorpionCell_House 3
+16463 killhouse Guild2_House 3
+16463 place HTNK
+16463 produce HTNK
+16523 place NAHAND
+16523 killhouse PsiCorps_House 3
+16523 killhouse UnitedStates_House 3
+16523 killhouse ScorpionCell_House 3
+16523 killhouse Guild2_House 3
+16523 place HTNK
+16523 produce HTNK
+16583 place NAHAND
+16583 killhouse PsiCorps_House 3
+16583 killhouse UnitedStates_House 3
+16583 killhouse ScorpionCell_House 3
+16583 killhouse Guild2_House 3
+16583 place HTNK
+16583 produce HTNK
+16623 produce NAWEAP
+16624 place NAWEAP
+16624 killhouse PsiCorps_House 3
+16624 killhouse UnitedStates_House 3
+16624 killhouse ScorpionCell_House 3
+16624 killhouse Guild2_House 3
+16624 place HTNK
+16624 produce HTNK
+16684 place NAWEAP
+16684 killhouse PsiCorps_House 3
+16684 killhouse UnitedStates_House 3
+16684 killhouse ScorpionCell_House 3
+16684 killhouse Guild2_House 3
+16684 place HTNK
+16684 produce HTNK
+16744 place NAWEAP
+16744 killhouse PsiCorps_House 3
+16744 killhouse UnitedStates_House 3
+16744 killhouse ScorpionCell_House 3
+16744 killhouse Guild2_House 3
+16744 place HTNK
+16744 produce HTNK
+16804 place NAWEAP
+16804 killhouse PsiCorps_House 3
+16804 killhouse UnitedStates_House 3
+16804 killhouse ScorpionCell_House 3
+16804 killhouse Guild2_House 3
+16804 place HTNK
+16804 produce HTNK
+16864 place NAWEAP
+16864 killhouse PsiCorps_House 3
+16864 killhouse UnitedStates_House 3
+16864 killhouse ScorpionCell_House 3
+16864 killhouse Guild2_House 3
+16864 place HTNK
+16864 produce HTNK
+16924 place NAWEAP
+16924 killhouse PsiCorps_House 3
+16924 killhouse UnitedStates_House 3
+16924 killhouse ScorpionCell_House 3
+16924 killhouse Guild2_House 3
+16924 place HTNK
+16924 produce HTNK
+16984 place NAWEAP
+16984 killhouse PsiCorps_House 3
+16984 killhouse UnitedStates_House 3
+16984 killhouse ScorpionCell_House 3
+16984 killhouse Guild2_House 3
+16984 place HTNK
+16984 produce HTNK
+17044 place NAWEAP
+17044 killhouse PsiCorps_House 3
+17044 killhouse UnitedStates_House 3
+17044 killhouse ScorpionCell_House 3
+17044 killhouse Guild2_House 3
+17044 place HTNK
+17044 produce HTNK
+17104 place NAWEAP
+17104 killhouse PsiCorps_House 3
+17104 killhouse UnitedStates_House 3
+17104 killhouse ScorpionCell_House 3
+17104 killhouse Guild2_House 3
+17104 place HTNK
+17104 produce HTNK
+17164 place NAWEAP
+17164 killhouse PsiCorps_House 3
+17164 killhouse UnitedStates_House 3
+17164 killhouse ScorpionCell_House 3
+17164 killhouse Guild2_House 3
+17164 place HTNK
+17164 produce HTNK
+17224 place NAWEAP
+17224 killhouse PsiCorps_House 3
+17224 killhouse UnitedStates_House 3
+17224 killhouse ScorpionCell_House 3
+17224 killhouse Guild2_House 3
+17224 place HTNK
+17224 produce HTNK
+17284 place NAWEAP
+17284 killhouse PsiCorps_House 3
+17284 killhouse UnitedStates_House 3
+17284 killhouse ScorpionCell_House 3
+17284 killhouse Guild2_House 3
+17284 place HTNK
+17284 produce HTNK
+17344 place NAWEAP
+17344 killhouse PsiCorps_House 3
+17344 killhouse UnitedStates_House 3
+17344 killhouse ScorpionCell_House 3
+17344 killhouse Guild2_House 3
+17344 place HTNK
+17344 produce HTNK
+17404 place NAWEAP
+17404 killhouse PsiCorps_House 3
+17404 killhouse UnitedStates_House 3
+17404 killhouse ScorpionCell_House 3
+17404 killhouse Guild2_House 3
+17404 place HTNK
+17404 produce HTNK
+17464 place NAWEAP
+17464 killhouse PsiCorps_House 3
+17464 killhouse UnitedStates_House 3
+17464 killhouse ScorpionCell_House 3
+17464 killhouse Guild2_House 3
+17464 place HTNK
+17464 produce HTNK
+17524 place NAWEAP
+17524 killhouse PsiCorps_House 3
+17524 killhouse UnitedStates_House 3
+17524 killhouse ScorpionCell_House 3
+17524 killhouse Guild2_House 3
+17524 place HTNK
+17524 produce HTNK
+17584 place NAWEAP
+17584 killhouse PsiCorps_House 3
+17584 killhouse UnitedStates_House 3
+17584 killhouse ScorpionCell_House 3
+17584 killhouse Guild2_House 3
+17584 place HTNK
+17584 produce HTNK
+17644 place NAWEAP
+17644 killhouse PsiCorps_House 3
+17644 killhouse UnitedStates_House 3
+17644 killhouse ScorpionCell_House 3
+17644 killhouse Guild2_House 3
+17644 place HTNK
+17644 produce HTNK
+17704 place NAWEAP
+17704 killhouse PsiCorps_House 3
+17704 killhouse UnitedStates_House 3
+17704 killhouse ScorpionCell_House 3
+17704 killhouse Guild2_House 3
+17704 place HTNK
+17704 produce HTNK
+17764 place NAWEAP
+17764 killhouse PsiCorps_House 3
+17764 killhouse UnitedStates_House 3
+17764 killhouse ScorpionCell_House 3
+17764 killhouse Guild2_House 3
+17764 place HTNK
+17764 produce HTNK
+17824 place NAWEAP
+17824 killhouse PsiCorps_House 3
+17824 killhouse UnitedStates_House 3
+17824 killhouse ScorpionCell_House 3
+17824 killhouse Guild2_House 3
+17824 place HTNK
+17824 produce HTNK
+17884 place NAWEAP
+17884 killhouse PsiCorps_House 3
+17884 killhouse UnitedStates_House 3
+17884 killhouse ScorpionCell_House 3
+17884 killhouse Guild2_House 3
+17884 place HTNK
+17884 produce HTNK
+17924 produce NAPOWR
+17925 place NAPOWR
+17925 killhouse PsiCorps_House 3
+17925 killhouse UnitedStates_House 3
+17925 killhouse ScorpionCell_House 3
+17925 killhouse Guild2_House 3
+17925 place HTNK
+17925 produce HTNK
+17985 place NAPOWR
+17985 killhouse PsiCorps_House 3
+17985 killhouse UnitedStates_House 3
+17985 killhouse ScorpionCell_House 3
+17985 killhouse Guild2_House 3
+17985 place HTNK
+17985 produce HTNK
+18045 place NAPOWR
+18045 killhouse PsiCorps_House 3
+18045 killhouse UnitedStates_House 3
+18045 killhouse ScorpionCell_House 3
+18045 killhouse Guild2_House 3
+18045 place HTNK
+18045 produce HTNK
+18105 place NAPOWR
+18105 killhouse PsiCorps_House 3
+18105 killhouse UnitedStates_House 3
+18105 killhouse ScorpionCell_House 3
+18105 killhouse Guild2_House 3
+18105 place HTNK
+18105 produce HTNK
+18165 place NAPOWR
+18165 killhouse PsiCorps_House 3
+18165 killhouse UnitedStates_House 3
+18165 killhouse ScorpionCell_House 3
+18165 killhouse Guild2_House 3
+18165 place HTNK
+18165 produce HTNK
+18225 place NAPOWR
+18225 killhouse PsiCorps_House 3
+18225 killhouse UnitedStates_House 3
+18225 killhouse ScorpionCell_House 3
+18225 killhouse Guild2_House 3
+18225 place HTNK
+18225 produce HTNK
+18285 place NAPOWR
+18285 killhouse PsiCorps_House 3
+18285 killhouse UnitedStates_House 3
+18285 killhouse ScorpionCell_House 3
+18285 killhouse Guild2_House 3
+18285 place HTNK
+18285 produce HTNK
+18345 place NAPOWR
+18345 killhouse PsiCorps_House 3
+18345 killhouse UnitedStates_House 3
+18345 killhouse ScorpionCell_House 3
+18345 killhouse Guild2_House 3
+18345 place HTNK
+18345 produce HTNK
+18405 place NAPOWR
+18405 killhouse PsiCorps_House 3
+18405 killhouse UnitedStates_House 3
+18405 killhouse ScorpionCell_House 3
+18405 killhouse Guild2_House 3
+18405 place HTNK
+18405 produce HTNK
+18465 place NAPOWR
+18465 killhouse PsiCorps_House 3
+18465 killhouse UnitedStates_House 3
+18465 killhouse ScorpionCell_House 3
+18465 killhouse Guild2_House 3
+18465 place HTNK
+18465 produce HTNK
+18525 place NAPOWR
+18525 killhouse PsiCorps_House 3
+18525 killhouse UnitedStates_House 3
+18525 killhouse ScorpionCell_House 3
+18525 killhouse Guild2_House 3
+18525 place HTNK
+18525 produce HTNK
+18585 place NAPOWR
+18585 killhouse PsiCorps_House 3
+18585 killhouse UnitedStates_House 3
+18585 killhouse ScorpionCell_House 3
+18585 killhouse Guild2_House 3
+18585 place HTNK
+18585 produce HTNK
+18645 place NAPOWR
+18645 killhouse PsiCorps_House 3
+18645 killhouse UnitedStates_House 3
+18645 killhouse ScorpionCell_House 3
+18645 killhouse Guild2_House 3
+18645 place HTNK
+18645 produce HTNK
+18705 place NAPOWR
+18705 killhouse PsiCorps_House 3
+18705 killhouse UnitedStates_House 3
+18705 killhouse ScorpionCell_House 3
+18705 killhouse Guild2_House 3
+18705 place HTNK
+18705 produce HTNK
+18765 place NAPOWR
+18765 killhouse PsiCorps_House 3
+18765 killhouse UnitedStates_House 3
+18765 killhouse ScorpionCell_House 3
+18765 killhouse Guild2_House 3
+18765 place HTNK
+18765 produce HTNK
+18825 place NAPOWR
+18825 killhouse PsiCorps_House 3
+18825 killhouse UnitedStates_House 3
+18825 killhouse ScorpionCell_House 3
+18825 killhouse Guild2_House 3
+18825 place HTNK
+18825 produce HTNK
+18885 place NAPOWR
+18885 killhouse PsiCorps_House 3
+18885 killhouse UnitedStates_House 3
+18885 killhouse ScorpionCell_House 3
+18885 killhouse Guild2_House 3
+18885 place HTNK
+18885 produce HTNK
+18945 place NAPOWR
+18945 killhouse PsiCorps_House 3
+18945 killhouse UnitedStates_House 3
+18945 killhouse ScorpionCell_House 3
+18945 killhouse Guild2_House 3
+18945 place HTNK
+18945 produce HTNK
+19005 place NAPOWR
+19005 killhouse PsiCorps_House 3
+19005 killhouse UnitedStates_House 3
+19005 killhouse ScorpionCell_House 3
+19005 killhouse Guild2_House 3
+19005 place HTNK
+19005 produce HTNK
+19065 place NAPOWR
+19065 killhouse PsiCorps_House 3
+19065 killhouse UnitedStates_House 3
+19065 killhouse ScorpionCell_House 3
+19065 killhouse Guild2_House 3
+19065 place HTNK
+19065 produce HTNK
+19125 place NAPOWR
+19125 killhouse PsiCorps_House 3
+19125 killhouse UnitedStates_House 3
+19125 killhouse ScorpionCell_House 3
+19125 killhouse Guild2_House 3
+19125 place HTNK
+19125 produce HTNK
+19185 place NAPOWR
+19185 killhouse PsiCorps_House 3
+19185 killhouse UnitedStates_House 3
+19185 killhouse ScorpionCell_House 3
+19185 killhouse Guild2_House 3
+19185 place HTNK
+19185 produce HTNK
+19225 canbuild HTNK
+19225 canbuild SENGINEER
+19226 killhouse PsiCorps_House 3
+19226 killhouse UnitedStates_House 3
+19226 killhouse ScorpionCell_House 3
+19226 killhouse Guild2_House 3
+19226 place HTNK
+19226 produce HTNK
+19286 killhouse PsiCorps_House 3
+19286 killhouse UnitedStates_House 3
+19286 killhouse ScorpionCell_House 3
+19286 killhouse Guild2_House 3
+19286 place HTNK
+19286 produce HTNK
+19346 killhouse PsiCorps_House 3
+19346 killhouse UnitedStates_House 3
+19346 killhouse ScorpionCell_House 3
+19346 killhouse Guild2_House 3
+19346 place HTNK
+19346 produce HTNK
+19406 killhouse PsiCorps_House 3
+19406 killhouse UnitedStates_House 3
+19406 killhouse ScorpionCell_House 3
+19406 killhouse Guild2_House 3
+19406 place HTNK
+19406 produce HTNK
+19466 killhouse PsiCorps_House 3
+19466 killhouse UnitedStates_House 3
+19466 killhouse ScorpionCell_House 3
+19466 killhouse Guild2_House 3
+19466 place HTNK
+19466 produce HTNK
+19526 killhouse PsiCorps_House 3
+19526 killhouse UnitedStates_House 3
+19526 killhouse ScorpionCell_House 3
+19526 killhouse Guild2_House 3
+19526 place HTNK
+19526 produce HTNK
+19586 killhouse PsiCorps_House 3
+19586 killhouse UnitedStates_House 3
+19586 killhouse ScorpionCell_House 3
+19586 killhouse Guild2_House 3
+19586 place HTNK
+19586 produce HTNK
+19646 killhouse PsiCorps_House 3
+19646 killhouse UnitedStates_House 3
+19646 killhouse ScorpionCell_House 3
+19646 killhouse Guild2_House 3
+19646 place HTNK
+19646 produce HTNK
+19706 killhouse PsiCorps_House 3
+19706 killhouse UnitedStates_House 3
+19706 killhouse ScorpionCell_House 3
+19706 killhouse Guild2_House 3
+19706 place HTNK
+19706 produce HTNK
+19766 killhouse PsiCorps_House 3
+19766 killhouse UnitedStates_House 3
+19766 killhouse ScorpionCell_House 3
+19766 killhouse Guild2_House 3
+19766 place HTNK
+19766 produce HTNK
+19826 killhouse PsiCorps_House 3
+19826 killhouse UnitedStates_House 3
+19826 killhouse ScorpionCell_House 3
+19826 killhouse Guild2_House 3
+19826 place HTNK
+19826 produce HTNK
+19886 killhouse PsiCorps_House 3
+19886 killhouse UnitedStates_House 3
+19886 killhouse ScorpionCell_House 3
+19886 killhouse Guild2_House 3
+19886 place HTNK
+19886 produce HTNK
+19946 killhouse PsiCorps_House 3
+19946 killhouse UnitedStates_House 3
+19946 killhouse ScorpionCell_House 3
+19946 killhouse Guild2_House 3
+19946 place HTNK
+19946 produce HTNK
+20006 killhouse PsiCorps_House 3
+20006 killhouse UnitedStates_House 3
+20006 killhouse ScorpionCell_House 3
+20006 killhouse Guild2_House 3
+20006 place HTNK
+20006 produce HTNK
+20066 killhouse PsiCorps_House 3
+20066 killhouse UnitedStates_House 3
+20066 killhouse ScorpionCell_House 3
+20066 killhouse Guild2_House 3
+20066 place HTNK
+20066 produce HTNK
+20126 killhouse PsiCorps_House 3
+20126 killhouse UnitedStates_House 3
+20126 killhouse ScorpionCell_House 3
+20126 killhouse Guild2_House 3
+20126 place HTNK
+20126 produce HTNK
+20186 killhouse PsiCorps_House 3
+20186 killhouse UnitedStates_House 3
+20186 killhouse ScorpionCell_House 3
+20186 killhouse Guild2_House 3
+20186 place HTNK
+20186 produce HTNK
+20246 killhouse PsiCorps_House 3
+20246 killhouse UnitedStates_House 3
+20246 killhouse ScorpionCell_House 3
+20246 killhouse Guild2_House 3
+20246 place HTNK
+20246 produce HTNK
+20306 killhouse PsiCorps_House 3
+20306 killhouse UnitedStates_House 3
+20306 killhouse ScorpionCell_House 3
+20306 killhouse Guild2_House 3
+20306 place HTNK
+20306 produce HTNK
+20366 killhouse PsiCorps_House 3
+20366 killhouse UnitedStates_House 3
+20366 killhouse ScorpionCell_House 3
+20366 killhouse Guild2_House 3
+20366 place HTNK
+20366 produce HTNK
+20426 killhouse PsiCorps_House 3
+20426 killhouse UnitedStates_House 3
+20426 killhouse ScorpionCell_House 3
+20426 killhouse Guild2_House 3
+20426 place HTNK
+20426 produce HTNK
+20486 killhouse PsiCorps_House 3
+20486 killhouse UnitedStates_House 3
+20486 killhouse ScorpionCell_House 3
+20486 killhouse Guild2_House 3
+20486 place HTNK
+20486 produce HTNK
+20546 killhouse PsiCorps_House 3
+20546 killhouse UnitedStates_House 3
+20546 killhouse ScorpionCell_House 3
+20546 killhouse Guild2_House 3
+20546 place HTNK
+20546 produce HTNK
+20606 killhouse PsiCorps_House 3
+20606 killhouse UnitedStates_House 3
+20606 killhouse ScorpionCell_House 3
+20606 killhouse Guild2_House 3
+20606 place HTNK
+20606 produce HTNK
+20666 killhouse PsiCorps_House 3
+20666 killhouse UnitedStates_House 3
+20666 killhouse ScorpionCell_House 3
+20666 killhouse Guild2_House 3
+20666 place HTNK
+20666 produce HTNK
+20726 killhouse PsiCorps_House 3
+20726 killhouse UnitedStates_House 3
+20726 killhouse ScorpionCell_House 3
+20726 killhouse Guild2_House 3
+20726 place HTNK
+20726 produce HTNK
+20786 killhouse PsiCorps_House 3
+20786 killhouse UnitedStates_House 3
+20786 killhouse ScorpionCell_House 3
+20786 killhouse Guild2_House 3
+20786 place HTNK
+20786 produce HTNK
+20846 killhouse PsiCorps_House 3
+20846 killhouse UnitedStates_House 3
+20846 killhouse ScorpionCell_House 3
+20846 killhouse Guild2_House 3
+20846 place HTNK
+20846 produce HTNK
+20906 killhouse PsiCorps_House 3
+20906 killhouse UnitedStates_House 3
+20906 killhouse ScorpionCell_House 3
+20906 killhouse Guild2_House 3
+20906 place HTNK
+20906 produce HTNK
+20966 killhouse PsiCorps_House 3
+20966 killhouse UnitedStates_House 3
+20966 killhouse ScorpionCell_House 3
+20966 killhouse Guild2_House 3
+20966 place HTNK
+20966 produce HTNK
+21026 killhouse PsiCorps_House 3
+21026 killhouse UnitedStates_House 3
+21026 killhouse ScorpionCell_House 3
+21026 killhouse Guild2_House 3
+21026 place HTNK
+21026 produce HTNK
+21086 killhouse PsiCorps_House 3
+21086 killhouse UnitedStates_House 3
+21086 killhouse ScorpionCell_House 3
+21086 killhouse Guild2_House 3
+21086 place HTNK
+21086 produce HTNK
+21146 killhouse PsiCorps_House 3
+21146 killhouse UnitedStates_House 3
+21146 killhouse ScorpionCell_House 3
+21146 killhouse Guild2_House 3
+21146 place HTNK
+21146 produce HTNK
+21206 killhouse PsiCorps_House 3
+21206 killhouse UnitedStates_House 3
+21206 killhouse ScorpionCell_House 3
+21206 killhouse Guild2_House 3
+21206 place HTNK
+21206 produce HTNK
+21266 killhouse PsiCorps_House 3
+21266 killhouse UnitedStates_House 3
+21266 killhouse ScorpionCell_House 3
+21266 killhouse Guild2_House 3
+21266 place HTNK
+21266 produce HTNK
+21326 killhouse PsiCorps_House 3
+21326 killhouse UnitedStates_House 3
+21326 killhouse ScorpionCell_House 3
+21326 killhouse Guild2_House 3
+21326 place HTNK
+21326 produce HTNK
+21386 killhouse PsiCorps_House 3
+21386 killhouse UnitedStates_House 3
+21386 killhouse ScorpionCell_House 3
+21386 killhouse Guild2_House 3
+21386 place HTNK
+21386 produce HTNK
+21446 killhouse PsiCorps_House 3
+21446 killhouse UnitedStates_House 3
+21446 killhouse ScorpionCell_House 3
+21446 killhouse Guild2_House 3
+21446 place HTNK
+21446 produce HTNK
+21506 killhouse PsiCorps_House 3
+21506 killhouse UnitedStates_House 3
+21506 killhouse ScorpionCell_House 3
+21506 killhouse Guild2_House 3
+21506 place HTNK
+21506 produce HTNK
+21566 killhouse PsiCorps_House 3
+21566 killhouse UnitedStates_House 3
+21566 killhouse ScorpionCell_House 3
+21566 killhouse Guild2_House 3
+21566 place HTNK
+21566 produce HTNK
+21626 killhouse PsiCorps_House 3
+21626 killhouse UnitedStates_House 3
+21626 killhouse ScorpionCell_House 3
+21626 killhouse Guild2_House 3
+21626 place HTNK
+21626 produce HTNK
+21686 killhouse PsiCorps_House 3
+21686 killhouse UnitedStates_House 3
+21686 killhouse ScorpionCell_House 3
+21686 killhouse Guild2_House 3
+21686 place HTNK
+21686 produce HTNK
+21746 killhouse PsiCorps_House 3
+21746 killhouse UnitedStates_House 3
+21746 killhouse ScorpionCell_House 3
+21746 killhouse Guild2_House 3
+21746 place HTNK
+21746 produce HTNK
+21806 killhouse PsiCorps_House 3
+21806 killhouse UnitedStates_House 3
+21806 killhouse ScorpionCell_House 3
+21806 killhouse Guild2_House 3
+21806 place HTNK
+21806 produce HTNK
+21866 killhouse PsiCorps_House 3
+21866 killhouse UnitedStates_House 3
+21866 killhouse ScorpionCell_House 3
+21866 killhouse Guild2_House 3
+21866 place HTNK
+21866 produce HTNK
+21926 killhouse PsiCorps_House 3
+21926 killhouse UnitedStates_House 3
+21926 killhouse ScorpionCell_House 3
+21926 killhouse Guild2_House 3
+21926 place HTNK
+21926 produce HTNK
+21986 killhouse PsiCorps_House 3
+21986 killhouse UnitedStates_House 3
+21986 killhouse ScorpionCell_House 3
+21986 killhouse Guild2_House 3
+21986 place HTNK
+21986 produce HTNK
+22046 killhouse PsiCorps_House 3
+22046 killhouse UnitedStates_House 3
+22046 killhouse ScorpionCell_House 3
+22046 killhouse Guild2_House 3
+22046 place HTNK
+22046 produce HTNK
+22106 killhouse PsiCorps_House 3
+22106 killhouse UnitedStates_House 3
+22106 killhouse ScorpionCell_House 3
+22106 killhouse Guild2_House 3
+22106 place HTNK
+22106 produce HTNK
+22166 killhouse PsiCorps_House 3
+22166 killhouse UnitedStates_House 3
+22166 killhouse ScorpionCell_House 3
+22166 killhouse Guild2_House 3
+22166 place HTNK
+22166 produce HTNK
+22226 killhouse PsiCorps_House 3
+22226 killhouse UnitedStates_House 3
+22226 killhouse ScorpionCell_House 3
+22226 killhouse Guild2_House 3
+22226 place HTNK
+22226 produce HTNK
+22286 killhouse PsiCorps_House 3
+22286 killhouse UnitedStates_House 3
+22286 killhouse ScorpionCell_House 3
+22286 killhouse Guild2_House 3
+22286 place HTNK
+22286 produce HTNK
+22346 killhouse PsiCorps_House 3
+22346 killhouse UnitedStates_House 3
+22346 killhouse ScorpionCell_House 3
+22346 killhouse Guild2_House 3
+22346 place HTNK
+22346 produce HTNK
+22406 killhouse PsiCorps_House 3
+22406 killhouse UnitedStates_House 3
+22406 killhouse ScorpionCell_House 3
+22406 killhouse Guild2_House 3
+22406 place HTNK
+22406 produce HTNK
+22466 killhouse PsiCorps_House 3
+22466 killhouse UnitedStates_House 3
+22466 killhouse ScorpionCell_House 3
+22466 killhouse Guild2_House 3
+22466 place HTNK
+22466 produce HTNK
+22526 killhouse PsiCorps_House 3
+22526 killhouse UnitedStates_House 3
+22526 killhouse ScorpionCell_House 3
+22526 killhouse Guild2_House 3
+22526 place HTNK
+22526 produce HTNK
+22586 killhouse PsiCorps_House 3
+22586 killhouse UnitedStates_House 3
+22586 killhouse ScorpionCell_House 3
+22586 killhouse Guild2_House 3
+22586 place HTNK
+22586 produce HTNK
+22646 killhouse PsiCorps_House 3
+22646 killhouse UnitedStates_House 3
+22646 killhouse ScorpionCell_House 3
+22646 killhouse Guild2_House 3
+22646 place HTNK
+22646 produce HTNK
+22706 killhouse PsiCorps_House 3
+22706 killhouse UnitedStates_House 3
+22706 killhouse ScorpionCell_House 3
+22706 killhouse Guild2_House 3
+22706 place HTNK
+22706 produce HTNK
+22766 killhouse PsiCorps_House 3
+22766 killhouse UnitedStates_House 3
+22766 killhouse ScorpionCell_House 3
+22766 killhouse Guild2_House 3
+22766 place HTNK
+22766 produce HTNK
+22826 killhouse PsiCorps_House 3
+22826 killhouse UnitedStates_House 3
+22826 killhouse ScorpionCell_House 3
+22826 killhouse Guild2_House 3
+22826 place HTNK
+22826 produce HTNK
+22886 killhouse PsiCorps_House 3
+22886 killhouse UnitedStates_House 3
+22886 killhouse ScorpionCell_House 3
+22886 killhouse Guild2_House 3
+22886 place HTNK
+22886 produce HTNK
+22946 killhouse PsiCorps_House 3
+22946 killhouse UnitedStates_House 3
+22946 killhouse ScorpionCell_House 3
+22946 killhouse Guild2_House 3
+22946 place HTNK
+22946 produce HTNK
+23006 killhouse PsiCorps_House 3
+23006 killhouse UnitedStates_House 3
+23006 killhouse ScorpionCell_House 3
+23006 killhouse Guild2_House 3
+23006 place HTNK
+23006 produce HTNK
+23066 killhouse PsiCorps_House 3
+23066 killhouse UnitedStates_House 3
+23066 killhouse ScorpionCell_House 3
+23066 killhouse Guild2_House 3
+23066 place HTNK
+23066 produce HTNK
+23126 killhouse PsiCorps_House 3
+23126 killhouse UnitedStates_House 3
+23126 killhouse ScorpionCell_House 3
+23126 killhouse Guild2_House 3
+23126 place HTNK
+23126 produce HTNK
+23186 killhouse PsiCorps_House 3
+23186 killhouse UnitedStates_House 3
+23186 killhouse ScorpionCell_House 3
+23186 killhouse Guild2_House 3
+23186 place HTNK
+23186 produce HTNK
+23246 killhouse PsiCorps_House 3
+23246 killhouse UnitedStates_House 3
+23246 killhouse ScorpionCell_House 3
+23246 killhouse Guild2_House 3
+23246 place HTNK
+23246 produce HTNK
+23306 killhouse PsiCorps_House 3
+23306 killhouse UnitedStates_House 3
+23306 killhouse ScorpionCell_House 3
+23306 killhouse Guild2_House 3
+23306 place HTNK
+23306 produce HTNK
+23366 killhouse PsiCorps_House 3
+23366 killhouse UnitedStates_House 3
+23366 killhouse ScorpionCell_House 3
+23366 killhouse Guild2_House 3
+23366 place HTNK
+23366 produce HTNK
+23426 killhouse PsiCorps_House 3
+23426 killhouse UnitedStates_House 3
+23426 killhouse ScorpionCell_House 3
+23426 killhouse Guild2_House 3
+23426 place HTNK
+23426 produce HTNK
+23486 killhouse PsiCorps_House 3
+23486 killhouse UnitedStates_House 3
+23486 killhouse ScorpionCell_House 3
+23486 killhouse Guild2_House 3
+23486 place HTNK
+23486 produce HTNK
+23546 killhouse PsiCorps_House 3
+23546 killhouse UnitedStates_House 3
+23546 killhouse ScorpionCell_House 3
+23546 killhouse Guild2_House 3
+23546 place HTNK
+23546 produce HTNK
+23606 killhouse PsiCorps_House 3
+23606 killhouse UnitedStates_House 3
+23606 killhouse ScorpionCell_House 3
+23606 killhouse Guild2_House 3
+23606 place HTNK
+23606 produce HTNK
+23666 killhouse PsiCorps_House 3
+23666 killhouse UnitedStates_House 3
+23666 killhouse ScorpionCell_House 3
+23666 killhouse Guild2_House 3
+23666 place HTNK
+23666 produce HTNK
+23726 killhouse PsiCorps_House 3
+23726 killhouse UnitedStates_House 3
+23726 killhouse ScorpionCell_House 3
+23726 killhouse Guild2_House 3
+23726 place HTNK
+23726 produce HTNK
+23786 killhouse PsiCorps_House 3
+23786 killhouse UnitedStates_House 3
+23786 killhouse ScorpionCell_House 3
+23786 killhouse Guild2_House 3
+23786 place HTNK
+23786 produce HTNK
+23846 killhouse PsiCorps_House 3
+23846 killhouse UnitedStates_House 3
+23846 killhouse ScorpionCell_House 3
+23846 killhouse Guild2_House 3
+23846 place HTNK
+23846 produce HTNK
+23906 killhouse PsiCorps_House 3
+23906 killhouse UnitedStates_House 3
+23906 killhouse ScorpionCell_House 3
+23906 killhouse Guild2_House 3
+23906 place HTNK
+23906 produce HTNK
+23966 killhouse PsiCorps_House 3
+23966 killhouse UnitedStates_House 3
+23966 killhouse ScorpionCell_House 3
+23966 killhouse Guild2_House 3
+23966 place HTNK
+23966 produce HTNK
+24026 killhouse PsiCorps_House 3
+24026 killhouse UnitedStates_House 3
+24026 killhouse ScorpionCell_House 3
+24026 killhouse Guild2_House 3
+24026 place HTNK
+24026 produce HTNK
+24086 killhouse PsiCorps_House 3
+24086 killhouse UnitedStates_House 3
+24086 killhouse ScorpionCell_House 3
+24086 killhouse Guild2_House 3
+24086 place HTNK
+24086 produce HTNK
+24146 killhouse PsiCorps_House 3
+24146 killhouse UnitedStates_House 3
+24146 killhouse ScorpionCell_House 3
+24146 killhouse Guild2_House 3
+24146 place HTNK
+24146 produce HTNK
+24206 killhouse PsiCorps_House 3
+24206 killhouse UnitedStates_House 3
+24206 killhouse ScorpionCell_House 3
+24206 killhouse Guild2_House 3
+24206 place HTNK
+24206 produce HTNK
+24266 killhouse PsiCorps_House 3
+24266 killhouse UnitedStates_House 3
+24266 killhouse ScorpionCell_House 3
+24266 killhouse Guild2_House 3
+24266 place HTNK
+24266 produce HTNK
+24326 killhouse PsiCorps_House 3
+24326 killhouse UnitedStates_House 3
+24326 killhouse ScorpionCell_House 3
+24326 killhouse Guild2_House 3
+24326 place HTNK
+24326 produce HTNK
+24386 killhouse PsiCorps_House 3
+24386 killhouse UnitedStates_House 3
+24386 killhouse ScorpionCell_House 3
+24386 killhouse Guild2_House 3
+24386 place HTNK
+24386 produce HTNK
+24446 killhouse PsiCorps_House 3
+24446 killhouse UnitedStates_House 3
+24446 killhouse ScorpionCell_House 3
+24446 killhouse Guild2_House 3
+24446 place HTNK
+24446 produce HTNK
+24506 killhouse PsiCorps_House 3
+24506 killhouse UnitedStates_House 3
+24506 killhouse ScorpionCell_House 3
+24506 killhouse Guild2_House 3
+24506 place HTNK
+24506 produce HTNK
+24566 killhouse PsiCorps_House 3
+24566 killhouse UnitedStates_House 3
+24566 killhouse ScorpionCell_House 3
+24566 killhouse Guild2_House 3
+24566 place HTNK
+24566 produce HTNK
+24626 killhouse PsiCorps_House 3
+24626 killhouse UnitedStates_House 3
+24626 killhouse ScorpionCell_House 3
+24626 killhouse Guild2_House 3
+24626 place HTNK
+24626 produce HTNK
+24686 killhouse PsiCorps_House 3
+24686 killhouse UnitedStates_House 3
+24686 killhouse ScorpionCell_House 3
+24686 killhouse Guild2_House 3
+24686 place HTNK
+24686 produce HTNK
+24746 killhouse PsiCorps_House 3
+24746 killhouse UnitedStates_House 3
+24746 killhouse ScorpionCell_House 3
+24746 killhouse Guild2_House 3
+24746 place HTNK
+24746 produce HTNK
+24806 killhouse PsiCorps_House 3
+24806 killhouse UnitedStates_House 3
+24806 killhouse ScorpionCell_House 3
+24806 killhouse Guild2_House 3
+24806 place HTNK
+24806 produce HTNK
+24866 killhouse PsiCorps_House 3
+24866 killhouse UnitedStates_House 3
+24866 killhouse ScorpionCell_House 3
+24866 killhouse Guild2_House 3
+24866 place HTNK
+24866 produce HTNK
+24926 killhouse PsiCorps_House 3
+24926 killhouse UnitedStates_House 3
+24926 killhouse ScorpionCell_House 3
+24926 killhouse Guild2_House 3
+24926 place HTNK
+24926 produce HTNK
+24986 killhouse PsiCorps_House 3
+24986 killhouse UnitedStates_House 3
+24986 killhouse ScorpionCell_House 3
+24986 killhouse Guild2_House 3
+24986 place HTNK
+24986 produce HTNK
+25046 killhouse PsiCorps_House 3
+25046 killhouse UnitedStates_House 3
+25046 killhouse ScorpionCell_House 3
+25046 killhouse Guild2_House 3
+25046 place HTNK
+25046 produce HTNK
+25106 killhouse PsiCorps_House 3
+25106 killhouse UnitedStates_House 3
+25106 killhouse ScorpionCell_House 3
+25106 killhouse Guild2_House 3
+25106 place HTNK
+25106 produce HTNK
+25166 killhouse PsiCorps_House 3
+25166 killhouse UnitedStates_House 3
+25166 killhouse ScorpionCell_House 3
+25166 killhouse Guild2_House 3
+25166 place HTNK
+25166 produce HTNK
+25227 killhouse PsiCorps_House 3
+25227 killhouse UnitedStates_House 3
+25227 killhouse ScorpionCell_House 3
+25227 killhouse Guild2_House 3
+25227 place HTNK
+25227 produce HTNK
+25227 strikeobj YAPOWR 99 168 1 all
+25257 waitgone YAPOWR 99 168 1 600
+25258 killhouse PsiCorps_House 3
+25258 killhouse UnitedStates_House 3
+25258 killhouse ScorpionCell_House 3
+25258 killhouse Guild2_House 3
+25258 place HTNK
+25258 produce HTNK
+25258 strikeobj YAPOWR 99 168 1 all
+25288 waitgone YAPOWR 99 168 1 600
+25289 killhouse PsiCorps_House 3
+25289 killhouse UnitedStates_House 3
+25289 killhouse ScorpionCell_House 3
+25289 killhouse Guild2_House 3
+25289 place HTNK
+25289 produce HTNK
+25289 strikeobj YAPOWR 102 167 1 all
+25319 waitgone YAPOWR 102 167 1 600
+25320 killhouse PsiCorps_House 3
+25320 killhouse UnitedStates_House 3
+25320 killhouse ScorpionCell_House 3
+25320 killhouse Guild2_House 3
+25320 place HTNK
+25320 produce HTNK
+25320 strikeobj YAPOWR 102 167 1 all
+25350 waitgone YAPOWR 102 167 1 600
+25351 killhouse PsiCorps_House 3
+25351 killhouse UnitedStates_House 3
+25351 killhouse ScorpionCell_House 3
+25351 killhouse Guild2_House 3
+25351 place HTNK
+25351 produce HTNK
+25351 strikeobj NACLON 138 150 1 all
+25381 waitgone NACLON 138 150 1 600
+25382 killhouse PsiCorps_House 3
+25382 killhouse UnitedStates_House 3
+25382 killhouse ScorpionCell_House 3
+25382 killhouse Guild2_House 3
+25382 place HTNK
+25382 produce HTNK
+25382 strikeobj NACLON 138 150 1 all
+25412 waitgone NACLON 138 150 1 600
+25413 killhouse PsiCorps_House 3
+25413 killhouse UnitedStates_House 3
+25413 killhouse ScorpionCell_House 3
+25413 killhouse Guild2_House 3
+25413 place HTNK
+25413 produce HTNK
+25413 strikeobj YAPOWR 139 147 1 all
+25443 waitgone YAPOWR 139 147 1 600
+25444 killhouse PsiCorps_House 3
+25444 killhouse UnitedStates_House 3
+25444 killhouse ScorpionCell_House 3
+25444 killhouse Guild2_House 3
+25444 place HTNK
+25444 produce HTNK
+25444 strikeobj YAPOWR 139 147 1 all
+25474 waitgone YAPOWR 139 147 1 600
+25475 killhouse PsiCorps_House 3
+25475 killhouse UnitedStates_House 3
+25475 killhouse ScorpionCell_House 3
+25475 killhouse Guild2_House 3
+25475 place HTNK
+25475 produce HTNK
+25475 strikeobj YAPOWR 142 148 1 all
+25505 waitgone YAPOWR 142 148 1 600
+25506 killhouse PsiCorps_House 3
+25506 killhouse UnitedStates_House 3
+25506 killhouse ScorpionCell_House 3
+25506 killhouse Guild2_House 3
+25506 place HTNK
+25506 produce HTNK
+25506 strikeobj YAPOWR 142 148 1 all
+25536 waitgone YAPOWR 142 148 1 600
+25537 killhouse PsiCorps_House 3
+25537 killhouse UnitedStates_House 3
+25537 killhouse ScorpionCell_House 3
+25537 killhouse Guild2_House 3
+25537 place HTNK
+25537 produce HTNK
+25537 strikeobj YAPOWR 145 147 1 all
+25567 waitgone YAPOWR 145 147 1 600
+25568 killhouse PsiCorps_House 3
+25568 killhouse UnitedStates_House 3
+25568 killhouse ScorpionCell_House 3
+25568 killhouse Guild2_House 3
+25568 place HTNK
+25568 produce HTNK
+25568 strikeobj YAPOWR 145 147 1 all
+25598 waitgone YAPOWR 145 147 1 600
+25599 killhouse PsiCorps_House 3
+25599 killhouse UnitedStates_House 3
+25599 killhouse ScorpionCell_House 3
+25599 killhouse Guild2_House 3
+25599 place HTNK
+25599 produce HTNK
+25599 strikeobj YAPSYT 147 159 1 all
+25629 waitgone YAPSYT 147 159 1 600
+25630 killhouse PsiCorps_House 3
+25630 killhouse UnitedStates_House 3
+25630 killhouse ScorpionCell_House 3
+25630 killhouse Guild2_House 3
+25630 place HTNK
+25630 produce HTNK
+25630 strikeobj YAPSYT 147 159 1 all
+25660 waitgone YAPSYT 147 159 1 600
+25661 killhouse PsiCorps_House 3
+25661 killhouse UnitedStates_House 3
+25661 killhouse ScorpionCell_House 3
+25661 killhouse Guild2_House 3
+25661 place HTNK
+25661 produce HTNK
+25661 strikeobj YAGRND2 139 117 1 all
+25691 waitgone YAGRND2 139 117 1 600
+25692 killhouse PsiCorps_House 3
+25692 killhouse UnitedStates_House 3
+25692 killhouse ScorpionCell_House 3
+25692 killhouse Guild2_House 3
+25692 place HTNK
+25692 produce HTNK
+25692 strikeobj YAGRND2 139 117 1 all
+25722 waitgone YAGRND2 139 117 1 600
+25723 killhouse PsiCorps_House 3
+25723 killhouse UnitedStates_House 3
+25723 killhouse ScorpionCell_House 3
+25723 killhouse Guild2_House 3
+25723 place HTNK
+25723 produce HTNK
+25723 strikeobj YAPOWRB 131 104 1 all
+25753 waitgone YAPOWRB 131 104 1 600
+25754 killhouse PsiCorps_House 3
+25754 killhouse UnitedStates_House 3
+25754 killhouse ScorpionCell_House 3
+25754 killhouse Guild2_House 3
+25754 place HTNK
+25754 produce HTNK
+25754 strikeobj YAPOWRB 131 104 1 all
+25784 waitgone YAPOWRB 131 104 1 600
+25785 killhouse PsiCorps_House 3
+25785 killhouse UnitedStates_House 3
+25785 killhouse ScorpionCell_House 3
+25785 killhouse Guild2_House 3
+25785 place HTNK
+25785 produce HTNK
+25785 strikeobj YAPOWRB 131 95 1 all
+25815 waitgone YAPOWRB 131 95 1 600
+25816 killhouse PsiCorps_House 3
+25816 killhouse UnitedStates_House 3
+25816 killhouse ScorpionCell_House 3
+25816 killhouse Guild2_House 3
+25816 place HTNK
+25816 produce HTNK
+25816 strikeobj YAPOWRB 131 95 1 all
+25846 waitgone YAPOWRB 131 95 1 600
+25847 killhouse PsiCorps_House 3
+25847 killhouse UnitedStates_House 3
+25847 killhouse ScorpionCell_House 3
+25847 killhouse Guild2_House 3
+25847 place HTNK
+25847 produce HTNK
+25847 strikeobj YAPOWRB 122 95 1 all
+25877 waitgone YAPOWRB 122 95 1 600
+25878 killhouse PsiCorps_House 3
+25878 killhouse UnitedStates_House 3
+25878 killhouse ScorpionCell_House 3
+25878 killhouse Guild2_House 3
+25878 place HTNK
+25878 produce HTNK
+25878 strikeobj YAPOWRB 122 95 1 all
+25908 waitgone YAPOWRB 122 95 1 600
+25909 killhouse PsiCorps_House 3
+25909 killhouse UnitedStates_House 3
+25909 killhouse ScorpionCell_House 3
+25909 killhouse Guild2_House 3
+25909 place HTNK
+25909 produce HTNK
+25909 strikeobj YAPSYT 114 97 1 all
+25939 waitgone YAPSYT 114 97 1 600
+25940 killhouse PsiCorps_House 3
+25940 killhouse UnitedStates_House 3
+25940 killhouse ScorpionCell_House 3
+25940 killhouse Guild2_House 3
+25940 place HTNK
+25940 produce HTNK
+25940 strikeobj YAPSYT 114 97 1 all
+25970 waitgone YAPSYT 114 97 1 600
+25971 killhouse PsiCorps_House 3
+25971 killhouse UnitedStates_House 3
+25971 killhouse ScorpionCell_House 3
+25971 killhouse Guild2_House 3
+25971 place HTNK
+25971 produce HTNK
+25971 strikeobj YAPOWRB 122 104 1 all
+26001 waitgone YAPOWRB 122 104 1 600
+26002 killhouse PsiCorps_House 3
+26002 killhouse UnitedStates_House 3
+26002 killhouse ScorpionCell_House 3
+26002 killhouse Guild2_House 3
+26002 place HTNK
+26002 produce HTNK
+26002 strikeobj YAPOWRB 122 104 1 all
+26032 waitgone YAPOWRB 122 104 1 600
+26033 killhouse PsiCorps_House 3
+26033 killhouse UnitedStates_House 3
+26033 killhouse ScorpionCell_House 3
+26033 killhouse Guild2_House 3
+26033 place HTNK
+26033 produce HTNK
+26033 strikeobj YAGRND2 107 112 1 all
+26063 waitgone YAGRND2 107 112 1 600
+26064 killhouse PsiCorps_House 3
+26064 killhouse UnitedStates_House 3
+26064 killhouse ScorpionCell_House 3
+26064 killhouse Guild2_House 3
+26064 place HTNK
+26064 produce HTNK
+26064 strikeobj YAGRND2 107 112 1 all
+26094 waitgone YAGRND2 107 112 1 600
+26095 killhouse PsiCorps_House 3
+26095 killhouse UnitedStates_House 3
+26095 killhouse ScorpionCell_House 3
+26095 killhouse Guild2_House 3
+26095 place HTNK
+26095 produce HTNK
+26095 strikeobj YAPSYT 110 120 1 all
+26125 waitgone YAPSYT 110 120 1 600
+26126 killhouse PsiCorps_House 3
+26126 killhouse UnitedStates_House 3
+26126 killhouse ScorpionCell_House 3
+26126 killhouse Guild2_House 3
+26126 place HTNK
+26126 produce HTNK
+26126 strikeobj YAPSYT 110 120 1 all
+26156 waitgone YAPSYT 110 120 1 600
+26157 killhouse PsiCorps_House 3
+26157 killhouse UnitedStates_House 3
+26157 killhouse ScorpionCell_House 3
+26157 killhouse Guild2_House 3
+26157 place HTNK
+26157 produce HTNK
+26157 strikeobj YAPSYT 91 127 1 all
+26187 waitgone YAPSYT 91 127 1 600
+26188 killhouse PsiCorps_House 3
+26188 killhouse UnitedStates_House 3
+26188 killhouse ScorpionCell_House 3
+26188 killhouse Guild2_House 3
+26188 place HTNK
+26188 produce HTNK
+26188 strikeobj YAPSYT 91 127 1 all
+26218 waitgone YAPSYT 91 127 1 600
+26219 killhouse PsiCorps_House 3
+26219 killhouse UnitedStates_House 3
+26219 killhouse ScorpionCell_House 3
+26219 killhouse Guild2_House 3
+26219 place HTNK
+26219 produce HTNK
+26219 strikeobj YAPSYT 85 87 1 all
+26249 waitgone YAPSYT 85 87 1 600
+26250 killhouse PsiCorps_House 3
+26250 killhouse UnitedStates_House 3
+26250 killhouse ScorpionCell_House 3
+26250 killhouse Guild2_House 3
+26250 place HTNK
+26250 produce HTNK
+26250 strikeobj YAPSYT 85 87 1 all
+26280 waitgone YAPSYT 85 87 1 600
+26281 killhouse PsiCorps_House 3
+26281 killhouse UnitedStates_House 3
+26281 killhouse ScorpionCell_House 3
+26281 killhouse Guild2_House 3
+26281 place HTNK
+26281 produce HTNK
+26281 strikeobj YAPSYT 85 81 1 all
+26311 waitgone YAPSYT 85 81 1 600
+26312 killhouse PsiCorps_House 3
+26312 killhouse UnitedStates_House 3
+26312 killhouse ScorpionCell_House 3
+26312 killhouse Guild2_House 3
+26312 place HTNK
+26312 produce HTNK
+26312 strikeobj YAPSYT 85 81 1 all
+26342 waitgone YAPSYT 85 81 1 600
+26343 killhouse PsiCorps_House 3
+26343 killhouse UnitedStates_House 3
+26343 killhouse ScorpionCell_House 3
+26343 killhouse Guild2_House 3
+26343 place HTNK
+26343 produce HTNK
+26343 strikeobj YAPSYT 95 74 1 all
+26373 waitgone YAPSYT 95 74 1 600
+26374 killhouse PsiCorps_House 3
+26374 killhouse UnitedStates_House 3
+26374 killhouse ScorpionCell_House 3
+26374 killhouse Guild2_House 3
+26374 place HTNK
+26374 produce HTNK
+26374 strikeobj YAPSYT 95 74 1 all
+26404 waitgone YAPSYT 95 74 1 600
+26405 killhouse PsiCorps_House 3
+26405 killhouse UnitedStates_House 3
+26405 killhouse ScorpionCell_House 3
+26405 killhouse Guild2_House 3
+26405 place HTNK
+26405 produce HTNK
+26405 strikeobj YAWEAP 105 82 1 all
+26435 waitgone YAWEAP 105 82 1 600
+26436 killhouse PsiCorps_House 3
+26436 killhouse UnitedStates_House 3
+26436 killhouse ScorpionCell_House 3
+26436 killhouse Guild2_House 3
+26436 place HTNK
+26436 produce HTNK
+26436 strikeobj YAWEAP 105 82 1 all
+26466 waitgone YAWEAP 105 82 1 600
+26467 killhouse PsiCorps_House 3
+26467 killhouse UnitedStates_House 3
+26467 killhouse ScorpionCell_House 3
+26467 killhouse Guild2_House 3
+26467 place HTNK
+26467 produce HTNK
+26467 strikeobj YAWEAP 105 86 1 all
+26497 waitgone YAWEAP 105 86 1 600
+26498 killhouse PsiCorps_House 3
+26498 killhouse UnitedStates_House 3
+26498 killhouse ScorpionCell_House 3
+26498 killhouse Guild2_House 3
+26498 place HTNK
+26498 produce HTNK
+26498 strikeobj YAWEAP 105 86 1 all
+26528 waitgone YAWEAP 105 86 1 600
+26529 killhouse PsiCorps_House 3
+26529 killhouse UnitedStates_House 3
+26529 killhouse ScorpionCell_House 3
+26529 killhouse Guild2_House 3
+26529 place HTNK
+26529 produce HTNK
+26529 strikeobj YAPSYT 119 71 1 all
+26559 waitgone YAPSYT 119 71 1 600
+26560 killhouse PsiCorps_House 3
+26560 killhouse UnitedStates_House 3
+26560 killhouse ScorpionCell_House 3
+26560 killhouse Guild2_House 3
+26560 place HTNK
+26560 produce HTNK
+26560 strikeobj YAPSYT 119 71 1 all
+26590 waitgone YAPSYT 119 71 1 600
+26591 killhouse PsiCorps_House 3
+26591 killhouse UnitedStates_House 3
+26591 killhouse ScorpionCell_House 3
+26591 killhouse Guild2_House 3
+26591 place HTNK
+26591 produce HTNK
+26591 strikeobj YAPOWR 124 62 1 all
+26621 waitgone YAPOWR 124 62 1 600
+26622 killhouse PsiCorps_House 3
+26622 killhouse UnitedStates_House 3
+26622 killhouse ScorpionCell_House 3
+26622 killhouse Guild2_House 3
+26622 place HTNK
+26622 produce HTNK
+26622 strikeobj YAPOWR 124 62 1 all
+26652 waitgone YAPOWR 124 62 1 600
+26653 killhouse PsiCorps_House 3
+26653 killhouse UnitedStates_House 3
+26653 killhouse ScorpionCell_House 3
+26653 killhouse Guild2_House 3
+26653 place HTNK
+26653 produce HTNK
+26653 strikeobj YAPOWR 124 59 1 all
+26683 waitgone YAPOWR 124 59 1 600
+26684 killhouse PsiCorps_House 3
+26684 killhouse UnitedStates_House 3
+26684 killhouse ScorpionCell_House 3
+26684 killhouse Guild2_House 3
+26684 place HTNK
+26684 produce HTNK
+26684 strikeobj YAPOWR 124 59 1 all
+26714 waitgone YAPOWR 124 59 1 600
+26715 killhouse PsiCorps_House 3
+26715 killhouse UnitedStates_House 3
+26715 killhouse ScorpionCell_House 3
+26715 killhouse Guild2_House 3
+26715 place HTNK
+26715 produce HTNK
+26715 strikeobj YAPOWR 127 60 1 all
+26745 waitgone YAPOWR 127 60 1 600
+26746 killhouse PsiCorps_House 3
+26746 killhouse UnitedStates_House 3
+26746 killhouse ScorpionCell_House 3
+26746 killhouse Guild2_House 3
+26746 place HTNK
+26746 produce HTNK
+26746 strikeobj YAPOWR 127 60 1 all
+26776 waitgone YAPOWR 127 60 1 600
+26777 killhouse PsiCorps_House 3
+26777 killhouse UnitedStates_House 3
+26777 killhouse ScorpionCell_House 3
+26777 killhouse Guild2_House 3
+26777 place HTNK
+26777 produce HTNK
+26777 strikeobj YAPOWR 127 63 1 all
+26807 waitgone YAPOWR 127 63 1 600
+26808 killhouse PsiCorps_House 3
+26808 killhouse UnitedStates_House 3
+26808 killhouse ScorpionCell_House 3
+26808 killhouse Guild2_House 3
+26808 place HTNK
+26808 produce HTNK
+26808 strikeobj YAPOWR 127 63 1 all
+26838 waitgone YAPOWR 127 63 1 600
+26839 killhouse PsiCorps_House 3
+26839 killhouse UnitedStates_House 3
+26839 killhouse ScorpionCell_House 3
+26839 killhouse Guild2_House 3
+26839 place HTNK
+26839 produce HTNK
+26839 strikeobj YAPOWR 127 57 1 all
+26869 waitgone YAPOWR 127 57 1 600
+26870 killhouse PsiCorps_House 3
+26870 killhouse UnitedStates_House 3
+26870 killhouse ScorpionCell_House 3
+26870 killhouse Guild2_House 3
+26870 place HTNK
+26870 produce HTNK
+26870 strikeobj YAPOWR 127 57 1 all
+26900 waitgone YAPOWR 127 57 1 600
+26901 killhouse PsiCorps_House 3
+26901 killhouse UnitedStates_House 3
+26901 killhouse ScorpionCell_House 3
+26901 killhouse Guild2_House 3
+26901 place HTNK
+26901 produce HTNK
+26901 strikeobj YAPOWR 127 54 1 all
+26931 waitgone YAPOWR 127 54 1 600
+26932 killhouse PsiCorps_House 3
+26932 killhouse UnitedStates_House 3
+26932 killhouse ScorpionCell_House 3
+26932 killhouse Guild2_House 3
+26932 place HTNK
+26932 produce HTNK
+26932 strikeobj YAPOWR 127 54 1 all
+26962 waitgone YAPOWR 127 54 1 600
+26963 killhouse PsiCorps_House 3
+26963 killhouse UnitedStates_House 3
+26963 killhouse ScorpionCell_House 3
+26963 killhouse Guild2_House 3
+26963 place HTNK
+26963 produce HTNK
+26963 strikeobj YAPOWR 127 51 1 all
+26993 waitgone YAPOWR 127 51 1 600
+26994 killhouse PsiCorps_House 3
+26994 killhouse UnitedStates_House 3
+26994 killhouse ScorpionCell_House 3
+26994 killhouse Guild2_House 3
+26994 place HTNK
+26994 produce HTNK
+26994 strikeobj YAPOWR 127 51 1 all
+27024 waitgone YAPOWR 127 51 1 600
+27025 killhouse PsiCorps_House 3
+27025 killhouse UnitedStates_House 3
+27025 killhouse ScorpionCell_House 3
+27025 killhouse Guild2_House 3
+27025 place HTNK
+27025 produce HTNK
+27025 strikeobj YAPOWR 124 52 1 all
+27055 waitgone YAPOWR 124 52 1 600
+27056 killhouse PsiCorps_House 3
+27056 killhouse UnitedStates_House 3
+27056 killhouse ScorpionCell_House 3
+27056 killhouse Guild2_House 3
+27056 place HTNK
+27056 produce HTNK
+27056 strikeobj YAPOWR 124 52 1 all
+27086 waitgone YAPOWR 124 52 1 600
+27087 killhouse PsiCorps_House 3
+27087 killhouse UnitedStates_House 3
+27087 killhouse ScorpionCell_House 3
+27087 killhouse Guild2_House 3
+27087 place HTNK
+27087 produce HTNK
+27087 strikeobj YAPOWR 124 55 1 all
+27117 waitgone YAPOWR 124 55 1 600
+27118 killhouse PsiCorps_House 3
+27118 killhouse UnitedStates_House 3
+27118 killhouse ScorpionCell_House 3
+27118 killhouse Guild2_House 3
+27118 place HTNK
+27118 produce HTNK
+27118 strikeobj YAPOWR 124 55 1 all
+27148 waitgone YAPOWR 124 55 1 600
+27149 killhouse PsiCorps_House 3
+27149 killhouse UnitedStates_House 3
+27149 killhouse ScorpionCell_House 3
+27149 killhouse Guild2_House 3
+27149 place HTNK
+27149 produce HTNK
+27149 strikeobj YACNST 115 51 1 all
+27179 waitgone YACNST 115 51 1 600
+27180 killhouse PsiCorps_House 3
+27180 killhouse UnitedStates_House 3
+27180 killhouse ScorpionCell_House 3
+27180 killhouse Guild2_House 3
+27180 place HTNK
+27180 produce HTNK
+27180 strikeobj YACNST 115 51 1 all
+27210 waitgone YACNST 115 51 1 600
+27211 killhouse PsiCorps_House 3
+27211 killhouse UnitedStates_House 3
+27211 killhouse ScorpionCell_House 3
+27211 killhouse Guild2_House 3
+27211 place HTNK
+27211 produce HTNK
+27211 strikeobj YABRCK 109 59 1 all
+27241 waitgone YABRCK 109 59 1 600
+27242 killhouse PsiCorps_House 3
+27242 killhouse UnitedStates_House 3
+27242 killhouse ScorpionCell_House 3
+27242 killhouse Guild2_House 3
+27242 place HTNK
+27242 produce HTNK
+27242 strikeobj YABRCK 109 59 1 all
+27272 waitgone YABRCK 109 59 1 600
+27273 killhouse PsiCorps_House 3
+27273 killhouse UnitedStates_House 3
+27273 killhouse ScorpionCell_House 3
+27273 killhouse Guild2_House 3
+27273 place HTNK
+27273 produce HTNK
+27273 strikeobj NACLON 104 60 1 all
+27303 waitgone NACLON 104 60 1 600
+27304 killhouse PsiCorps_House 3
+27304 killhouse UnitedStates_House 3
+27304 killhouse ScorpionCell_House 3
+27304 killhouse Guild2_House 3
+27304 place HTNK
+27304 produce HTNK
+27304 strikeobj NACLON 104 60 1 all
+27334 waitgone NACLON 104 60 1 600
+27335 killhouse PsiCorps_House 3
+27335 killhouse UnitedStates_House 3
+27335 killhouse ScorpionCell_House 3
+27335 killhouse Guild2_House 3
+27335 place HTNK
+27335 produce HTNK
+27335 strikeobj YAVULT 101 61 1 all
+27365 waitgone YAVULT 101 61 1 600
+27366 killhouse PsiCorps_House 3
+27366 killhouse UnitedStates_House 3
+27366 killhouse ScorpionCell_House 3
+27366 killhouse Guild2_House 3
+27366 place HTNK
+27366 produce HTNK
+27366 strikeobj YAVULT 101 61 1 all
+27396 waitgone YAVULT 101 61 1 600
+27397 killhouse PsiCorps_House 3
+27397 killhouse UnitedStates_House 3
+27397 killhouse ScorpionCell_House 3
+27397 killhouse Guild2_House 3
+27397 place HTNK
+27397 produce HTNK
+27397 strikeobj NACLON 98 60 1 all
+27427 waitgone NACLON 98 60 1 600
+27428 killhouse PsiCorps_House 3
+27428 killhouse UnitedStates_House 3
+27428 killhouse ScorpionCell_House 3
+27428 killhouse Guild2_House 3
+27428 place HTNK
+27428 produce HTNK
+27428 strikeobj NACLON 98 60 1 all
+27458 waitgone NACLON 98 60 1 600
+27459 killhouse PsiCorps_House 3
+27459 killhouse UnitedStates_House 3
+27459 killhouse ScorpionCell_House 3
+27459 killhouse Guild2_House 3
+27459 place HTNK
+27459 produce HTNK
+27459 strikeobj YAPSYT 95 61 1 all
+27489 waitgone YAPSYT 95 61 1 600
+27490 killhouse PsiCorps_House 3
+27490 killhouse UnitedStates_House 3
+27490 killhouse ScorpionCell_House 3
+27490 killhouse Guild2_House 3
+27490 place HTNK
+27490 produce HTNK
+27490 strikeobj YAPSYT 95 61 1 all
+27520 waitgone YAPSYT 95 61 1 600
+27521 killhouse PsiCorps_House 3
+27521 killhouse UnitedStates_House 3
+27521 killhouse ScorpionCell_House 3
+27521 killhouse Guild2_House 3
+27521 place HTNK
+27521 produce HTNK
+27521 strikeobj YAGRND2 97 54 1 all
+27551 waitgone YAGRND2 97 54 1 600
+27552 killhouse PsiCorps_House 3
+27552 killhouse UnitedStates_House 3
+27552 killhouse ScorpionCell_House 3
+27552 killhouse Guild2_House 3
+27552 place HTNK
+27552 produce HTNK
+27552 strikeobj YAGRND2 97 54 1 all
+27582 waitgone YAGRND2 97 54 1 600
+27583 killhouse PsiCorps_House 3
+27583 killhouse UnitedStates_House 3
+27583 killhouse ScorpionCell_House 3
+27583 killhouse Guild2_House 3
+27583 place HTNK
+27583 produce HTNK
+27583 strikeobj YAGRND2 101 49 1 all
+27613 waitgone YAGRND2 101 49 1 600
+27614 killhouse PsiCorps_House 3
+27614 killhouse UnitedStates_House 3
+27614 killhouse ScorpionCell_House 3
+27614 killhouse Guild2_House 3
+27614 place HTNK
+27614 produce HTNK
+27614 strikeobj YAGRND2 101 49 1 all
+27644 waitgone YAGRND2 101 49 1 600
+27645 killhouse PsiCorps_House 3
+27645 killhouse UnitedStates_House 3
+27645 killhouse ScorpionCell_House 3
+27645 killhouse Guild2_House 3
+27645 place HTNK
+27645 produce HTNK
+27645 strikeobj YAGRND2 105 54 1 all
+27675 waitgone YAGRND2 105 54 1 600
+27676 killhouse PsiCorps_House 3
+27676 killhouse UnitedStates_House 3
+27676 killhouse ScorpionCell_House 3
+27676 killhouse Guild2_House 3
+27676 place HTNK
+27676 produce HTNK
+27676 strikeobj YAGRND2 105 54 1 all
+27706 waitgone YAGRND2 105 54 1 600
+27707 killhouse PsiCorps_House 3
+27707 killhouse UnitedStates_House 3
+27707 killhouse ScorpionCell_House 3
+27707 killhouse Guild2_House 3
+27707 place HTNK
+27707 produce HTNK
+27707 strikeobj YABRCK 109 65 1 all
+27737 waitgone YABRCK 109 65 1 600
+27738 killhouse PsiCorps_House 3
+27738 killhouse UnitedStates_House 3
+27738 killhouse ScorpionCell_House 3
+27738 killhouse Guild2_House 3
+27738 place HTNK
+27738 produce HTNK
+27738 strikeobj YABRCK 109 65 1 all
+27768 waitgone YABRCK 109 65 1 600
+27769 killhouse PsiCorps_House 3
+27769 killhouse UnitedStates_House 3
+27769 killhouse ScorpionCell_House 3
+27769 killhouse Guild2_House 3
+27769 place HTNK
+27769 produce HTNK
+27769 strikeobj YAAIRF 115 39 1 all
+27799 waitgone YAAIRF 115 39 1 600
+27800 killhouse PsiCorps_House 3
+27800 killhouse UnitedStates_House 3
+27800 killhouse ScorpionCell_House 3
+27800 killhouse Guild2_House 3
+27800 place HTNK
+27800 produce HTNK
+27800 strikeobj YAAIRF 115 39 1 all
+27830 waitgone YAAIRF 115 39 1 600
+27831 killhouse PsiCorps_House 3
+27831 killhouse UnitedStates_House 3
+27831 killhouse ScorpionCell_House 3
+27831 killhouse Guild2_House 3
+27831 place HTNK
+27831 produce HTNK
+27831 strikeobj YAAIRF 116 30 1 all
+27861 waitgone YAAIRF 116 30 1 600
+27862 killhouse PsiCorps_House 3
+27862 killhouse UnitedStates_House 3
+27862 killhouse ScorpionCell_House 3
+27862 killhouse Guild2_House 3
+27862 place HTNK
+27862 produce HTNK
+27862 strikeobj YAAIRF 116 30 1 all
+27892 waitgone YAAIRF 116 30 1 600
+27893 killhouse PsiCorps_House 3
+27893 killhouse UnitedStates_House 3
+27893 killhouse ScorpionCell_House 3
+27893 killhouse Guild2_House 3
+27893 place HTNK
+27893 produce HTNK
+27893 strikeobj YAPOWR 124 33 1 all
+27923 waitgone YAPOWR 124 33 1 600
+27924 killhouse PsiCorps_House 3
+27924 killhouse UnitedStates_House 3
+27924 killhouse ScorpionCell_House 3
+27924 killhouse Guild2_House 3
+27924 place HTNK
+27924 produce HTNK
+27924 strikeobj YAPOWR 124 33 1 all
+27954 waitgone YAPOWR 124 33 1 600
+27955 killhouse PsiCorps_House 3
+27955 killhouse UnitedStates_House 3
+27955 killhouse ScorpionCell_House 3
+27955 killhouse Guild2_House 3
+27955 place HTNK
+27955 produce HTNK
+27955 strikeobj YAPOWR 126 30 1 all
+27985 waitgone YAPOWR 126 30 1 600
+27986 killhouse PsiCorps_House 3
+27986 killhouse UnitedStates_House 3
+27986 killhouse ScorpionCell_House 3
+27986 killhouse Guild2_House 3
+27986 place HTNK
+27986 produce HTNK
+27986 strikeobj YAPOWR 126 30 1 all
+28016 waitgone YAPOWR 126 30 1 600
+28017 killhouse PsiCorps_House 3
+28017 killhouse UnitedStates_House 3
+28017 killhouse ScorpionCell_House 3
+28017 killhouse Guild2_House 3
+28017 place HTNK
+28017 produce HTNK
+28017 strikeobj YACOMD 129 30 1 all
+28047 waitgone YACOMD 129 30 1 600
+28048 killhouse PsiCorps_House 3
+28048 killhouse UnitedStates_House 3
+28048 killhouse ScorpionCell_House 3
+28048 killhouse Guild2_House 3
+28048 place HTNK
+28048 produce HTNK
+28048 strikeobj YACOMD 129 30 1 all
+28078 waitgone YACOMD 129 30 1 600
+28079 killhouse PsiCorps_House 3
+28079 killhouse UnitedStates_House 3
+28079 killhouse ScorpionCell_House 3
+28079 killhouse Guild2_House 3
+28079 place HTNK
+28079 produce HTNK
+28079 strikeobj YAPOWR 126 27 1 all
+28109 waitgone YAPOWR 126 27 1 600
+28110 killhouse PsiCorps_House 3
+28110 killhouse UnitedStates_House 3
+28110 killhouse ScorpionCell_House 3
+28110 killhouse Guild2_House 3
+28110 place HTNK
+28110 produce HTNK
+28110 strikeobj YAPOWR 126 27 1 all
+28140 waitgone YAPOWR 126 27 1 600
+28141 killhouse PsiCorps_House 3
+28141 killhouse UnitedStates_House 3
+28141 killhouse ScorpionCell_House 3
+28141 killhouse Guild2_House 3
+28141 place HTNK
+28141 produce HTNK
+28141 strikeobj YAPOWR 128 24 1 all
+28171 waitgone YAPOWR 128 24 1 600
+28172 killhouse PsiCorps_House 3
+28172 killhouse UnitedStates_House 3
+28172 killhouse ScorpionCell_House 3
+28172 killhouse Guild2_House 3
+28172 place HTNK
+28172 produce HTNK
+28172 strikeobj YAPOWR 128 24 1 all
+28202 waitgone YAPOWR 128 24 1 600
+28203 killhouse PsiCorps_House 3
+28203 killhouse UnitedStates_House 3
+28203 killhouse ScorpionCell_House 3
+28203 killhouse Guild2_House 3
+28203 place HTNK
+28203 produce HTNK
+28203 strikeobj YAPOWR 132 24 1 all
+28233 waitgone YAPOWR 132 24 1 600
+28234 killhouse PsiCorps_House 3
+28234 killhouse UnitedStates_House 3
+28234 killhouse ScorpionCell_House 3
+28234 killhouse Guild2_House 3
+28234 place HTNK
+28234 produce HTNK
+28234 strikeobj YAPOWR 132 24 1 all
+28264 waitgone YAPOWR 132 24 1 600
+28265 killhouse PsiCorps_House 3
+28265 killhouse UnitedStates_House 3
+28265 killhouse ScorpionCell_House 3
+28265 killhouse Guild2_House 3
+28265 place HTNK
+28265 produce HTNK
+28265 strikeobj YAPOWR 134 27 1 all
+28295 waitgone YAPOWR 134 27 1 600
+28296 killhouse PsiCorps_House 3
+28296 killhouse UnitedStates_House 3
+28296 killhouse ScorpionCell_House 3
+28296 killhouse Guild2_House 3
+28296 place HTNK
+28296 produce HTNK
+28296 strikeobj YAPOWR 134 27 1 all
+28326 waitgone YAPOWR 134 27 1 600
+28327 killhouse PsiCorps_House 3
+28327 killhouse UnitedStates_House 3
+28327 killhouse ScorpionCell_House 3
+28327 killhouse Guild2_House 3
+28327 place HTNK
+28327 produce HTNK
+28327 strikeobj YAPOWR 134 30 1 all
+28357 waitgone YAPOWR 134 30 1 600
+28358 killhouse PsiCorps_House 3
+28358 killhouse UnitedStates_House 3
+28358 killhouse ScorpionCell_House 3
+28358 killhouse Guild2_House 3
+28358 place HTNK
+28358 produce HTNK
+28358 strikeobj YAPOWR 134 30 1 all
+28388 waitgone YAPOWR 134 30 1 600
+28389 killhouse PsiCorps_House 3
+28389 killhouse UnitedStates_House 3
+28389 killhouse ScorpionCell_House 3
+28389 killhouse Guild2_House 3
+28389 place HTNK
+28389 produce HTNK
+28389 strikeobj YAPOWR 136 33 1 all
+28419 waitgone YAPOWR 136 33 1 600
+28420 killhouse PsiCorps_House 3
+28420 killhouse UnitedStates_House 3
+28420 killhouse ScorpionCell_House 3
+28420 killhouse Guild2_House 3
+28420 place HTNK
+28420 produce HTNK
+28420 strikeobj YAPOWR 136 33 1 all
+28450 waitgone YAPOWR 136 33 1 600
+28451 killhouse PsiCorps_House 3
+28451 killhouse UnitedStates_House 3
+28451 killhouse ScorpionCell_House 3
+28451 killhouse Guild2_House 3
+28451 place HTNK
+28451 produce HTNK
+28451 strikeobj YAPSYT 134 39 1 all
+28481 waitgone YAPSYT 134 39 1 600
+28482 killhouse PsiCorps_House 3
+28482 killhouse UnitedStates_House 3
+28482 killhouse ScorpionCell_House 3
+28482 killhouse Guild2_House 3
+28482 place HTNK
+28482 produce HTNK
+28482 strikeobj YAPSYT 134 39 1 all
+28512 waitgone YAPSYT 134 39 1 600
+28513 killhouse PsiCorps_House 3
+28513 killhouse UnitedStates_House 3
+28513 killhouse ScorpionCell_House 3
+28513 killhouse Guild2_House 3
+28513 place HTNK
+28513 produce HTNK
+28513 strikeobj YAPSIS 130 38 1 all
+28543 waitgone YAPSIS 130 38 1 600
+28544 killhouse PsiCorps_House 3
+28544 killhouse UnitedStates_House 3
+28544 killhouse ScorpionCell_House 3
+28544 killhouse Guild2_House 3
+28544 place HTNK
+28544 produce HTNK
+28544 strikeobj YAPSIS 130 38 1 all
+28574 waitgone YAPSIS 130 38 1 600
+28575 killhouse PsiCorps_House 3
+28575 killhouse UnitedStates_House 3
+28575 killhouse ScorpionCell_House 3
+28575 killhouse Guild2_House 3
+28575 place HTNK
+28575 produce HTNK
+28575 strikeobj YAPSYT 127 39 1 all
+28605 waitgone YAPSYT 127 39 1 600
+28606 killhouse PsiCorps_House 3
+28606 killhouse UnitedStates_House 3
+28606 killhouse ScorpionCell_House 3
+28606 killhouse Guild2_House 3
+28606 place HTNK
+28606 produce HTNK
+28606 strikeobj YAPSYT 127 39 1 all
+28636 waitgone YAPSYT 127 39 1 600
+28637 killhouse PsiCorps_House 3
+28637 killhouse UnitedStates_House 3
+28637 killhouse ScorpionCell_House 3
+28637 killhouse Guild2_House 3
+28637 place HTNK
+28637 produce HTNK
+28637 strikeobj YAPOWRB 142 38 1 all
+28667 waitgone YAPOWRB 142 38 1 600
+28668 killhouse PsiCorps_House 3
+28668 killhouse UnitedStates_House 3
+28668 killhouse ScorpionCell_House 3
+28668 killhouse Guild2_House 3
+28668 place HTNK
+28668 produce HTNK
+28668 strikeobj YAPOWRB 142 38 1 all
+28698 waitgone YAPOWRB 142 38 1 600
+28699 killhouse PsiCorps_House 3
+28699 killhouse UnitedStates_House 3
+28699 killhouse ScorpionCell_House 3
+28699 killhouse Guild2_House 3
+28699 place HTNK
+28699 produce HTNK
+28699 strikeobj YAPOWRB 142 35 1 all
+28729 waitgone YAPOWRB 142 35 1 600
+28730 killhouse PsiCorps_House 3
+28730 killhouse UnitedStates_House 3
+28730 killhouse ScorpionCell_House 3
+28730 killhouse Guild2_House 3
+28730 place HTNK
+28730 produce HTNK
+28730 strikeobj YAPOWRB 142 35 1 all
+28760 waitgone YAPOWRB 142 35 1 600
+28761 killhouse PsiCorps_House 3
+28761 killhouse UnitedStates_House 3
+28761 killhouse ScorpionCell_House 3
+28761 killhouse Guild2_House 3
+28761 place HTNK
+28761 produce HTNK
+28761 strikeobj NANRCT 143 31 1 all
+28791 waitgone NANRCT 143 31 1 600
+28792 killhouse PsiCorps_House 3
+28792 killhouse UnitedStates_House 3
+28792 killhouse ScorpionCell_House 3
+28792 killhouse Guild2_House 3
+28792 place HTNK
+28792 produce HTNK
+28792 strikeobj NANRCT 143 31 1 all
+28822 waitgone NANRCT 143 31 1 600
+28823 killhouse PsiCorps_House 3
+28823 killhouse UnitedStates_House 3
+28823 killhouse ScorpionCell_House 3
+28823 killhouse Guild2_House 3
+28823 place HTNK
+28823 produce HTNK
+28823 strikeobj YAPOWRB 147 35 1 all
+28853 waitgone YAPOWRB 147 35 1 600
+28854 killhouse PsiCorps_House 3
+28854 killhouse UnitedStates_House 3
+28854 killhouse ScorpionCell_House 3
+28854 killhouse Guild2_House 3
+28854 place HTNK
+28854 produce HTNK
+28854 strikeobj YAPOWRB 147 35 1 all
+28884 waitgone YAPOWRB 147 35 1 600
+28885 killhouse PsiCorps_House 3
+28885 killhouse UnitedStates_House 3
+28885 killhouse ScorpionCell_House 3
+28885 killhouse Guild2_House 3
+28885 place HTNK
+28885 produce HTNK
+28885 strikeobj YAPOWRB 147 38 1 all
+28915 waitgone YAPOWRB 147 38 1 600
+28916 killhouse PsiCorps_House 3
+28916 killhouse UnitedStates_House 3
+28916 killhouse ScorpionCell_House 3
+28916 killhouse Guild2_House 3
+28916 place HTNK
+28916 produce HTNK
+28916 strikeobj YAPOWRB 147 38 1 all
+28946 waitgone YAPOWRB 147 38 1 600
+28947 killhouse PsiCorps_House 3
+28947 killhouse UnitedStates_House 3
+28947 killhouse ScorpionCell_House 3
+28947 killhouse Guild2_House 3
+28947 place HTNK
+28947 produce HTNK
+28947 strikeobj NANRCT 169 62 1 all
+28977 waitgone NANRCT 169 62 1 600
+28978 killhouse PsiCorps_House 3
+28978 killhouse UnitedStates_House 3
+28978 killhouse ScorpionCell_House 3
+28978 killhouse Guild2_House 3
+28978 place HTNK
+28978 produce HTNK
+28978 strikeobj NANRCT 169 62 1 all
+29008 waitgone NANRCT 169 62 1 600
+29009 killhouse PsiCorps_House 3
+29009 killhouse UnitedStates_House 3
+29009 killhouse ScorpionCell_House 3
+29009 killhouse Guild2_House 3
+29009 place HTNK
+29009 produce HTNK
+29009 strikeobj YAPOWRB 172 69 1 all
+29039 waitgone YAPOWRB 172 69 1 600
+29040 killhouse PsiCorps_House 3
+29040 killhouse UnitedStates_House 3
+29040 killhouse ScorpionCell_House 3
+29040 killhouse Guild2_House 3
+29040 place HTNK
+29040 produce HTNK
+29040 strikeobj YAPOWRB 172 69 1 all
+29070 waitgone YAPOWRB 172 69 1 600
+29071 killhouse PsiCorps_House 3
+29071 killhouse UnitedStates_House 3
+29071 killhouse ScorpionCell_House 3
+29071 killhouse Guild2_House 3
+29071 place HTNK
+29071 produce HTNK
+29071 strikeobj YAPOWRB 176 69 1 all
+29101 waitgone YAPOWRB 176 69 1 600
+29102 killhouse PsiCorps_House 3
+29102 killhouse UnitedStates_House 3
+29102 killhouse ScorpionCell_House 3
+29102 killhouse Guild2_House 3
+29102 place HTNK
+29102 produce HTNK
+29102 strikeobj YAPOWRB 176 69 1 all
+29132 waitgone YAPOWRB 176 69 1 600
+29133 killhouse PsiCorps_House 3
+29133 killhouse UnitedStates_House 3
+29133 killhouse ScorpionCell_House 3
+29133 killhouse Guild2_House 3
+29133 place HTNK
+29133 produce HTNK
+29133 strikeobj YAPOWRB 179 72 1 all
+29163 waitgone YAPOWRB 179 72 1 600
+29164 killhouse PsiCorps_House 3
+29164 killhouse UnitedStates_House 3
+29164 killhouse ScorpionCell_House 3
+29164 killhouse Guild2_House 3
+29164 place HTNK
+29164 produce HTNK
+29164 strikeobj YAPOWRB 179 72 1 all
+29194 waitgone YAPOWRB 179 72 1 600
+29195 killhouse PsiCorps_House 3
+29195 killhouse UnitedStates_House 3
+29195 killhouse ScorpionCell_House 3
+29195 killhouse Guild2_House 3
+29195 place HTNK
+29195 produce HTNK
+29195 strikeobj YAPOWRB 179 76 1 all
+29225 waitgone YAPOWRB 179 76 1 600
+29226 killhouse PsiCorps_House 3
+29226 killhouse UnitedStates_House 3
+29226 killhouse ScorpionCell_House 3
+29226 killhouse Guild2_House 3
+29226 place HTNK
+29226 produce HTNK
+29226 strikeobj YAPOWRB 179 76 1 all
+29256 waitgone YAPOWRB 179 76 1 600
+29257 killhouse PsiCorps_House 3
+29257 killhouse UnitedStates_House 3
+29257 killhouse ScorpionCell_House 3
+29257 killhouse Guild2_House 3
+29257 place HTNK
+29257 produce HTNK
+29257 strikeobj YAPOWRB 176 79 1 all
+29287 waitgone YAPOWRB 176 79 1 600
+29288 killhouse PsiCorps_House 3
+29288 killhouse UnitedStates_House 3
+29288 killhouse ScorpionCell_House 3
+29288 killhouse Guild2_House 3
+29288 place HTNK
+29288 produce HTNK
+29288 strikeobj YAPOWRB 176 79 1 all
+29318 waitgone YAPOWRB 176 79 1 600
+29319 killhouse PsiCorps_House 3
+29319 killhouse UnitedStates_House 3
+29319 killhouse ScorpionCell_House 3
+29319 killhouse Guild2_House 3
+29319 place HTNK
+29319 produce HTNK
+29319 strikeobj YAPOWRB 172 79 1 all
+29349 waitgone YAPOWRB 172 79 1 600
+29350 killhouse PsiCorps_House 3
+29350 killhouse UnitedStates_House 3
+29350 killhouse ScorpionCell_House 3
+29350 killhouse Guild2_House 3
+29350 place HTNK
+29350 produce HTNK
+29350 strikeobj YAPOWRB 172 79 1 all
+29380 waitgone YAPOWRB 172 79 1 600
+29381 killhouse PsiCorps_House 3
+29381 killhouse UnitedStates_House 3
+29381 killhouse ScorpionCell_House 3
+29381 killhouse Guild2_House 3
+29381 place HTNK
+29381 produce HTNK
+29381 strikeobj YAPOWRB 169 76 1 all
+29411 waitgone YAPOWRB 169 76 1 600
+29412 killhouse PsiCorps_House 3
+29412 killhouse UnitedStates_House 3
+29412 killhouse ScorpionCell_House 3
+29412 killhouse Guild2_House 3
+29412 place HTNK
+29412 produce HTNK
+29412 strikeobj YAPOWRB 169 76 1 all
+29442 waitgone YAPOWRB 169 76 1 600
+29443 killhouse PsiCorps_House 3
+29443 killhouse UnitedStates_House 3
+29443 killhouse ScorpionCell_House 3
+29443 killhouse Guild2_House 3
+29443 place HTNK
+29443 produce HTNK
+29443 strikeobj YAPOWRB 169 72 1 all
+29473 waitgone YAPOWRB 169 72 1 600
+29474 killhouse PsiCorps_House 3
+29474 killhouse UnitedStates_House 3
+29474 killhouse ScorpionCell_House 3
+29474 killhouse Guild2_House 3
+29474 place HTNK
+29474 produce HTNK
+29474 strikeobj YAPOWRB 169 72 1 all
+29504 waitgone YAPOWRB 169 72 1 600
+29505 killhouse PsiCorps_House 3
+29505 killhouse UnitedStates_House 3
+29505 killhouse ScorpionCell_House 3
+29505 killhouse Guild2_House 3
+29505 place HTNK
+29505 produce HTNK
+29505 strikeobj YACNST 173 73 1 all
+29535 waitgone YACNST 173 73 1 600
+29536 killhouse PsiCorps_House 3
+29536 killhouse UnitedStates_House 3
+29536 killhouse ScorpionCell_House 3
+29536 killhouse Guild2_House 3
+29536 place HTNK
+29536 produce HTNK
+29536 strikeobj YACNST 173 73 1 all
+29566 waitgone YACNST 173 73 1 600
+29567 killhouse PsiCorps_House 3
+29567 killhouse UnitedStates_House 3
+29567 killhouse ScorpionCell_House 3
+29567 killhouse Guild2_House 3
+29567 place HTNK
+29567 produce HTNK
+29567 strikeobj YABRCK 162 78 1 all
+29597 waitgone YABRCK 162 78 1 600
+29598 killhouse PsiCorps_House 3
+29598 killhouse UnitedStates_House 3
+29598 killhouse ScorpionCell_House 3
+29598 killhouse Guild2_House 3
+29598 place HTNK
+29598 produce HTNK
+29598 strikeobj YABRCK 162 78 1 all
+29628 waitgone YABRCK 162 78 1 600
+29629 killhouse PsiCorps_House 3
+29629 killhouse UnitedStates_House 3
+29629 killhouse ScorpionCell_House 3
+29629 killhouse Guild2_House 3
+29629 place HTNK
+29629 produce HTNK
+29629 strikeobj YABRCK 162 83 1 all
+29659 waitgone YABRCK 162 83 1 600
+29660 killhouse PsiCorps_House 3
+29660 killhouse UnitedStates_House 3
+29660 killhouse ScorpionCell_House 3
+29660 killhouse Guild2_House 3
+29660 place HTNK
+29660 produce HTNK
+29660 strikeobj YABRCK 162 83 1 all
+29690 waitgone YABRCK 162 83 1 600
+29691 killhouse PsiCorps_House 3
+29691 killhouse UnitedStates_House 3
+29691 killhouse ScorpionCell_House 3
+29691 killhouse Guild2_House 3
+29691 place HTNK
+29691 produce HTNK
+29691 strikeobj YAPOWR 155 88 1 all
+29721 waitgone YAPOWR 155 88 1 600
+29722 killhouse PsiCorps_House 3
+29722 killhouse UnitedStates_House 3
+29722 killhouse ScorpionCell_House 3
+29722 killhouse Guild2_House 3
+29722 place HTNK
+29722 produce HTNK
+29722 strikeobj YAPOWR 155 88 1 all
+29752 waitgone YAPOWR 155 88 1 600
+29753 killhouse PsiCorps_House 3
+29753 killhouse UnitedStates_House 3
+29753 killhouse ScorpionCell_House 3
+29753 killhouse Guild2_House 3
+29753 place HTNK
+29753 produce HTNK
+29753 strikeobj YAPOWR 158 91 1 all
+29783 waitgone YAPOWR 158 91 1 600
+29784 killhouse PsiCorps_House 3
+29784 killhouse UnitedStates_House 3
+29784 killhouse ScorpionCell_House 3
+29784 killhouse Guild2_House 3
+29784 place HTNK
+29784 produce HTNK
+29784 strikeobj YAPOWR 158 91 1 all
+29814 waitgone YAPOWR 158 91 1 600
+29815 killhouse PsiCorps_House 3
+29815 killhouse UnitedStates_House 3
+29815 killhouse ScorpionCell_House 3
+29815 killhouse Guild2_House 3
+29815 place HTNK
+29815 produce HTNK
+29815 strikeobj YAPOWR 155 94 1 all
+29845 waitgone YAPOWR 155 94 1 600
+29846 killhouse PsiCorps_House 3
+29846 killhouse UnitedStates_House 3
+29846 killhouse ScorpionCell_House 3
+29846 killhouse Guild2_House 3
+29846 place HTNK
+29846 produce HTNK
+29846 strikeobj YAPOWR 155 94 1 all
+29876 waitgone YAPOWR 155 94 1 600
+29877 killhouse PsiCorps_House 3
+29877 killhouse UnitedStates_House 3
+29877 killhouse ScorpionCell_House 3
+29877 killhouse Guild2_House 3
+29877 place HTNK
+29877 produce HTNK
+29877 strikeobj YAPOWR 152 97 1 all
+29907 waitgone YAPOWR 152 97 1 600
+29908 killhouse PsiCorps_House 3
+29908 killhouse UnitedStates_House 3
+29908 killhouse ScorpionCell_House 3
+29908 killhouse Guild2_House 3
+29908 place HTNK
+29908 produce HTNK
+29908 strikeobj YAPOWR 152 97 1 all
+29938 waitgone YAPOWR 152 97 1 600
+29939 killhouse PsiCorps_House 3
+29939 killhouse UnitedStates_House 3
+29939 killhouse ScorpionCell_House 3
+29939 killhouse Guild2_House 3
+29939 place HTNK
+29939 produce HTNK
+29939 strikeobj YAPOWR 149 100 1 all
+29969 waitgone YAPOWR 149 100 1 600
+29970 killhouse PsiCorps_House 3
+29970 killhouse UnitedStates_House 3
+29970 killhouse ScorpionCell_House 3
+29970 killhouse Guild2_House 3
+29970 place HTNK
+29970 produce HTNK
+29970 strikeobj YAPOWR 149 100 1 all
+30000 waitgone YAPOWR 149 100 1 600
+30001 killhouse PsiCorps_House 3
+30001 killhouse UnitedStates_House 3
+30001 killhouse ScorpionCell_House 3
+30001 killhouse Guild2_House 3
+30001 place HTNK
+30001 produce HTNK
+30001 strikeobj YAPOWR 146 103 1 all
+30031 waitgone YAPOWR 146 103 1 600
+30032 killhouse PsiCorps_House 3
+30032 killhouse UnitedStates_House 3
+30032 killhouse ScorpionCell_House 3
+30032 killhouse Guild2_House 3
+30032 place HTNK
+30032 produce HTNK
+30032 strikeobj YAPOWR 146 103 1 all
+30062 waitgone YAPOWR 146 103 1 600
+30063 killhouse PsiCorps_House 3
+30063 killhouse UnitedStates_House 3
+30063 killhouse ScorpionCell_House 3
+30063 killhouse Guild2_House 3
+30063 place HTNK
+30063 produce HTNK
+30063 strikeobj YAPOWR 143 100 1 all
+30093 waitgone YAPOWR 143 100 1 600
+30094 killhouse PsiCorps_House 3
+30094 killhouse UnitedStates_House 3
+30094 killhouse ScorpionCell_House 3
+30094 killhouse Guild2_House 3
+30094 place HTNK
+30094 produce HTNK
+30094 strikeobj YAPOWR 143 100 1 all
+30124 waitgone YAPOWR 143 100 1 600
+30125 killhouse PsiCorps_House 3
+30125 killhouse UnitedStates_House 3
+30125 killhouse ScorpionCell_House 3
+30125 killhouse Guild2_House 3
+30125 place HTNK
+30125 produce HTNK
+30125 strikeobj YAPOWR 146 97 1 all
+30155 waitgone YAPOWR 146 97 1 600
+30156 killhouse PsiCorps_House 3
+30156 killhouse UnitedStates_House 3
+30156 killhouse ScorpionCell_House 3
+30156 killhouse Guild2_House 3
+30156 place HTNK
+30156 produce HTNK
+30156 strikeobj YAPOWR 146 97 1 all
+30186 waitgone YAPOWR 146 97 1 600
+30187 killhouse PsiCorps_House 3
+30187 killhouse UnitedStates_House 3
+30187 killhouse ScorpionCell_House 3
+30187 killhouse Guild2_House 3
+30187 place HTNK
+30187 produce HTNK
+30187 strikeobj YAPOWR 149 94 1 all
+30217 waitgone YAPOWR 149 94 1 600
+30218 killhouse PsiCorps_House 3
+30218 killhouse UnitedStates_House 3
+30218 killhouse ScorpionCell_House 3
+30218 killhouse Guild2_House 3
+30218 place HTNK
+30218 produce HTNK
+30218 strikeobj YAPOWR 149 94 1 all
+30248 waitgone YAPOWR 149 94 1 600
+30249 killhouse PsiCorps_House 3
+30249 killhouse UnitedStates_House 3
+30249 killhouse ScorpionCell_House 3
+30249 killhouse Guild2_House 3
+30249 place HTNK
+30249 produce HTNK
+30249 strikeobj YAPOWR 152 91 1 all
+30279 waitgone YAPOWR 152 91 1 600
+30280 killhouse PsiCorps_House 3
+30280 killhouse UnitedStates_House 3
+30280 killhouse ScorpionCell_House 3
+30280 killhouse Guild2_House 3
+30280 place HTNK
+30280 produce HTNK
+30280 strikeobj YAPOWR 152 91 1 all
+30310 waitgone YAPOWR 152 91 1 600
+30311 killhouse PsiCorps_House 3
+30311 killhouse UnitedStates_House 3
+30311 killhouse ScorpionCell_House 3
+30311 killhouse Guild2_House 3
+30311 place HTNK
+30311 produce HTNK
+30311 strikeobj YAPSYT 144 92 1 all
+30341 waitgone YAPSYT 144 92 1 600
+30342 killhouse PsiCorps_House 3
+30342 killhouse UnitedStates_House 3
+30342 killhouse ScorpionCell_House 3
+30342 killhouse Guild2_House 3
+30342 place HTNK
+30342 produce HTNK
+30342 strikeobj YAPSYT 144 92 1 all
+30372 waitgone YAPSYT 144 92 1 600
+30373 killhouse PsiCorps_House 3
+30373 killhouse UnitedStates_House 3
+30373 killhouse ScorpionCell_House 3
+30373 killhouse Guild2_House 3
+30373 place HTNK
+30373 produce HTNK
+30373 strikeobj YATECH 142 83 1 all
+30403 waitgone YATECH 142 83 1 600
+30404 killhouse PsiCorps_House 3
+30404 killhouse UnitedStates_House 3
+30404 killhouse ScorpionCell_House 3
+30404 killhouse Guild2_House 3
+30404 place HTNK
+30404 produce HTNK
+30404 strikeobj YATECH 142 83 1 all
+30434 waitgone YATECH 142 83 1 600
+30435 killhouse PsiCorps_House 3
+30435 killhouse UnitedStates_House 3
+30435 killhouse ScorpionCell_House 3
+30435 killhouse Guild2_House 3
+30435 place HTNK
+30435 produce HTNK
+30435 strikeobj YATECH 136 83 1 all
+30465 waitgone YATECH 136 83 1 600
+30466 killhouse PsiCorps_House 3
+30466 killhouse UnitedStates_House 3
+30466 killhouse ScorpionCell_House 3
+30466 killhouse Guild2_House 3
+30466 place HTNK
+30466 produce HTNK
+30466 strikeobj YATECH 136 83 1 all
+30496 waitgone YATECH 136 83 1 600
+30497 killhouse PsiCorps_House 3
+30497 killhouse UnitedStates_House 3
+30497 killhouse ScorpionCell_House 3
+30497 killhouse Guild2_House 3
+30497 place HTNK
+30497 produce HTNK
+30497 strikeobj YATECH 130 83 1 all
+30527 waitgone YATECH 130 83 1 600
+30528 killhouse PsiCorps_House 3
+30528 killhouse UnitedStates_House 3
+30528 killhouse ScorpionCell_House 3
+30528 killhouse Guild2_House 3
+30528 place HTNK
+30528 produce HTNK
+30528 strikeobj YATECH 130 83 1 all
+30558 waitgone YATECH 130 83 1 600
+30559 killhouse PsiCorps_House 3
+30559 killhouse UnitedStates_House 3
+30559 killhouse ScorpionCell_House 3
+30559 killhouse Guild2_House 3
+30559 place HTNK
+30559 produce HTNK
+30559 strikeobj YAPSYT 162 114 1 all
+30589 waitgone YAPSYT 162 114 1 600
+30590 killhouse PsiCorps_House 3
+30590 killhouse UnitedStates_House 3
+30590 killhouse ScorpionCell_House 3
+30590 killhouse Guild2_House 3
+30590 place HTNK
+30590 produce HTNK
+30590 strikeobj YAPSYT 162 114 1 all
+30620 waitgone YAPSYT 162 114 1 600
+30621 killhouse PsiCorps_House 3
+30621 killhouse UnitedStates_House 3
+30621 killhouse ScorpionCell_House 3
+30621 killhouse Guild2_House 3
+30621 place HTNK
+30621 produce HTNK
+30621 strikeobj YABRCK 172 118 1 all
+30651 waitgone YABRCK 172 118 1 600
+30652 killhouse PsiCorps_House 3
+30652 killhouse UnitedStates_House 3
+30652 killhouse ScorpionCell_House 3
+30652 killhouse Guild2_House 3
+30652 place HTNK
+30652 produce HTNK
+30652 strikeobj YABRCK 172 118 1 all
+30682 waitgone YABRCK 172 118 1 600
+30683 killhouse PsiCorps_House 3
+30683 killhouse UnitedStates_House 3
+30683 killhouse ScorpionCell_House 3
+30683 killhouse Guild2_House 3
+30683 place HTNK
+30683 produce HTNK
+30683 strikeobj YAPOWR 176 117 1 all
+30713 waitgone YAPOWR 176 117 1 600
+30714 killhouse PsiCorps_House 3
+30714 killhouse UnitedStates_House 3
+30714 killhouse ScorpionCell_House 3
+30714 killhouse Guild2_House 3
+30714 place HTNK
+30714 produce HTNK
+30714 strikeobj YAPOWR 176 117 1 all
+30744 waitgone YAPOWR 176 117 1 600
+30745 killhouse PsiCorps_House 3
+30745 killhouse UnitedStates_House 3
+30745 killhouse ScorpionCell_House 3
+30745 killhouse Guild2_House 3
+30745 place HTNK
+30745 produce HTNK
+30745 strikeobj YAPOWR 176 120 1 all
+30775 waitgone YAPOWR 176 120 1 600
+30776 killhouse PsiCorps_House 3
+30776 killhouse UnitedStates_House 3
+30776 killhouse ScorpionCell_House 3
+30776 killhouse Guild2_House 3
+30776 place HTNK
+30776 produce HTNK
+30776 strikeobj YAPOWR 176 120 1 all
+30806 waitgone YAPOWR 176 120 1 600
+30807 killhouse PsiCorps_House 3
+30807 killhouse UnitedStates_House 3
+30807 killhouse ScorpionCell_House 3
+30807 killhouse Guild2_House 3
+30807 place HTNK
+30807 produce HTNK
+30807 strikeobj YAPOWR 179 117 1 all
+30837 waitgone YAPOWR 179 117 1 600
+30838 killhouse PsiCorps_House 3
+30838 killhouse UnitedStates_House 3
+30838 killhouse ScorpionCell_House 3
+30838 killhouse Guild2_House 3
+30838 place HTNK
+30838 produce HTNK
+30838 strikeobj YAPOWR 179 117 1 all
+30868 waitgone YAPOWR 179 117 1 600
+30869 killhouse PsiCorps_House 3
+30869 killhouse UnitedStates_House 3
+30869 killhouse ScorpionCell_House 3
+30869 killhouse Guild2_House 3
+30869 place HTNK
+30869 produce HTNK
+30869 strikeobj YAPSIS 197 96 1 all
+30899 waitgone YAPSIS 197 96 1 600
+30900 killhouse PsiCorps_House 3
+30900 killhouse UnitedStates_House 3
+30900 killhouse ScorpionCell_House 3
+30900 killhouse Guild2_House 3
+30900 place HTNK
+30900 produce HTNK
+30900 strikeobj YAPSIS 197 96 1 all
+30930 waitgone YAPSIS 197 96 1 600
+30931 killhouse PsiCorps_House 3
+30931 killhouse UnitedStates_House 3
+30931 killhouse ScorpionCell_House 3
+30931 killhouse Guild2_House 3
+30931 place HTNK
+30931 produce HTNK
+30931 strikeobj YAPSYT 202 101 1 all
+30961 waitgone YAPSYT 202 101 1 600
+30962 killhouse PsiCorps_House 3
+30962 killhouse UnitedStates_House 3
+30962 killhouse ScorpionCell_House 3
+30962 killhouse Guild2_House 3
+30962 place HTNK
+30962 produce HTNK
+30962 strikeobj YAPSYT 202 101 1 all
+30992 waitgone YAPSYT 202 101 1 600
+30993 killhouse PsiCorps_House 3
+30993 killhouse UnitedStates_House 3
+30993 killhouse ScorpionCell_House 3
+30993 killhouse Guild2_House 3
+30993 place HTNK
+30993 produce HTNK
+30993 strikeobj NANRCT 186 79 1 all
+31023 waitgone NANRCT 186 79 1 600
+31024 killhouse PsiCorps_House 3
+31024 killhouse UnitedStates_House 3
+31024 killhouse ScorpionCell_House 3
+31024 killhouse Guild2_House 3
+31024 place HTNK
+31024 produce HTNK
+31024 strikeobj NANRCT 186 79 1 all
+31054 waitgone NANRCT 186 79 1 600
+31055 killhouse PsiCorps_House 3
+31055 killhouse UnitedStates_House 3
+31055 killhouse ScorpionCell_House 3
+31055 killhouse Guild2_House 3
+31055 place HTNK
+31055 produce HTNK
+31055 strikeobj YAAIRF 106 35 1 all
+31085 waitgone YAAIRF 106 35 1 600
+31086 killhouse PsiCorps_House 3
+31086 killhouse UnitedStates_House 3
+31086 killhouse ScorpionCell_House 3
+31086 killhouse Guild2_House 3
+31086 place HTNK
+31086 produce HTNK
+31086 strikeobj YAAIRF 106 35 1 all
+31116 waitgone YAAIRF 106 35 1 600
+31117 killhouse PsiCorps_House 3
+31117 killhouse UnitedStates_House 3
+31117 killhouse ScorpionCell_House 3
+31117 killhouse Guild2_House 3
+31117 place HTNK
+31117 produce HTNK
+31117 strikeobj YAPSYT 49 94 1 all
+31147 waitgone YAPSYT 49 94 1 600
+31148 killhouse PsiCorps_House 3
+31148 killhouse UnitedStates_House 3
+31148 killhouse ScorpionCell_House 3
+31148 killhouse Guild2_House 3
+31148 place HTNK
+31148 produce HTNK
+31148 strikeobj YAPSYT 49 94 1 all
+31178 waitgone YAPSYT 49 94 1 600
+31179 killhouse PsiCorps_House 3
+31179 killhouse UnitedStates_House 3
+31179 killhouse ScorpionCell_House 3
+31179 killhouse Guild2_House 3
+31179 place HTNK
+31179 produce HTNK
+31179 strikeobj NACLON 51 97 1 all
+31209 waitgone NACLON 51 97 1 600
+31210 killhouse PsiCorps_House 3
+31210 killhouse UnitedStates_House 3
+31210 killhouse ScorpionCell_House 3
+31210 killhouse Guild2_House 3
+31210 place HTNK
+31210 produce HTNK
+31210 strikeobj NACLON 51 97 1 all
+31240 waitgone NACLON 51 97 1 600
+31241 killhouse PsiCorps_House 3
+31241 killhouse UnitedStates_House 3
+31241 killhouse ScorpionCell_House 3
+31241 killhouse Guild2_House 3
+31241 place HTNK
+31241 produce HTNK
+31241 strikeobj YAGRND2 47 98 1 all
+31271 waitgone YAGRND2 47 98 1 600
+31272 killhouse PsiCorps_House 3
+31272 killhouse UnitedStates_House 3
+31272 killhouse ScorpionCell_House 3
+31272 killhouse Guild2_House 3
+31272 place HTNK
+31272 produce HTNK
+31272 strikeobj YAGRND2 47 98 1 all
+31302 waitgone YAGRND2 47 98 1 600
+31303 killhouse PsiCorps_House 3
+31303 killhouse UnitedStates_House 3
+31303 killhouse ScorpionCell_House 3
+31303 killhouse Guild2_House 3
+31303 place HTNK
+31303 produce HTNK
+31303 strikeobj YAPOWR 44 99 1 all
+31333 waitgone YAPOWR 44 99 1 600
+31334 killhouse PsiCorps_House 3
+31334 killhouse UnitedStates_House 3
+31334 killhouse ScorpionCell_House 3
+31334 killhouse Guild2_House 3
+31334 place HTNK
+31334 produce HTNK
+31334 strikeobj YAPOWR 44 99 1 all
+31364 waitgone YAPOWR 44 99 1 600
+31365 killhouse PsiCorps_House 3
+31365 killhouse UnitedStates_House 3
+31365 killhouse ScorpionCell_House 3
+31365 killhouse Guild2_House 3
+31365 place HTNK
+31365 produce HTNK
+31365 strikeobj YAPOWR 48 102 1 all
+31395 waitgone YAPOWR 48 102 1 600
+31396 killhouse PsiCorps_House 3
+31396 killhouse UnitedStates_House 3
+31396 killhouse ScorpionCell_House 3
+31396 killhouse Guild2_House 3
+31396 place HTNK
+31396 produce HTNK
+31396 strikeobj YAPOWR 48 102 1 all
+31426 waitgone YAPOWR 48 102 1 600
+31427 killhouse PsiCorps_House 3
+31427 killhouse UnitedStates_House 3
+31427 killhouse ScorpionCell_House 3
+31427 killhouse Guild2_House 3
+31427 place HTNK
+31427 produce HTNK
+31427 strikeobj YABRCK 27 117 1 all
+31457 waitgone YABRCK 27 117 1 600
+31458 killhouse PsiCorps_House 3
+31458 killhouse UnitedStates_House 3
+31458 killhouse ScorpionCell_House 3
+31458 killhouse Guild2_House 3
+31458 place HTNK
+31458 produce HTNK
+31458 strikeobj YABRCK 27 117 1 all
+31488 waitgone YABRCK 27 117 1 600
+31489 killhouse PsiCorps_House 3
+31489 killhouse UnitedStates_House 3
+31489 killhouse ScorpionCell_House 3
+31489 killhouse Guild2_House 3
+31489 place HTNK
+31489 produce HTNK
+31489 strikeobj YAPOWR 24 112 1 all
+31519 waitgone YAPOWR 24 112 1 600
+31520 killhouse PsiCorps_House 3
+31520 killhouse UnitedStates_House 3
+31520 killhouse ScorpionCell_House 3
+31520 killhouse Guild2_House 3
+31520 place HTNK
+31520 produce HTNK
+31520 strikeobj YAPOWR 24 112 1 all
+31550 waitgone YAPOWR 24 112 1 600
+31551 killhouse PsiCorps_House 3
+31551 killhouse UnitedStates_House 3
+31551 killhouse ScorpionCell_House 3
+31551 killhouse Guild2_House 3
+31551 place HTNK
+31551 produce HTNK
+31551 strikeobj YAPOWR 21 110 1 all
+31581 waitgone YAPOWR 21 110 1 600
+31582 killhouse PsiCorps_House 3
+31582 killhouse UnitedStates_House 3
+31582 killhouse ScorpionCell_House 3
+31582 killhouse Guild2_House 3
+31582 place HTNK
+31582 produce HTNK
+31582 strikeobj YAPOWR 21 110 1 all
+31612 waitgone YAPOWR 21 110 1 600
+31613 killhouse PsiCorps_House 3
+31613 killhouse UnitedStates_House 3
+31613 killhouse ScorpionCell_House 3
+31613 killhouse Guild2_House 3
+31613 place HTNK
+31613 produce HTNK
+31613 strikeobj YAPOWR 20 113 1 all
+31643 waitgone YAPOWR 20 113 1 600
+31644 killhouse PsiCorps_House 3
+31644 killhouse UnitedStates_House 3
+31644 killhouse ScorpionCell_House 3
+31644 killhouse Guild2_House 3
+31644 place HTNK
+31644 produce HTNK
+31644 strikeobj YAPOWR 20 113 1 all
+31674 waitgone YAPOWR 20 113 1 600
+31675 killhouse PsiCorps_House 3
+31675 killhouse UnitedStates_House 3
+31675 killhouse ScorpionCell_House 3
+31675 killhouse Guild2_House 3
+31675 place HTNK
+31675 produce HTNK
+31675 strikeobj YAPSIS 27 124 1 all
+31705 waitgone YAPSIS 27 124 1 600
+31706 killhouse PsiCorps_House 3
+31706 killhouse UnitedStates_House 3
+31706 killhouse ScorpionCell_House 3
+31706 killhouse Guild2_House 3
+31706 place HTNK
+31706 produce HTNK
+31706 strikeobj YAPSIS 27 124 1 all
+31736 waitgone YAPSIS 27 124 1 600
+31737 killhouse PsiCorps_House 3
+31737 killhouse UnitedStates_House 3
+31737 killhouse ScorpionCell_House 3
+31737 killhouse Guild2_House 3
+31737 place HTNK
+31737 produce HTNK
+31737 strikeobj YAPOWR 24 129 1 all
+31767 waitgone YAPOWR 24 129 1 600
+31768 killhouse PsiCorps_House 3
+31768 killhouse UnitedStates_House 3
+31768 killhouse ScorpionCell_House 3
+31768 killhouse Guild2_House 3
+31768 place HTNK
+31768 produce HTNK
+31768 strikeobj YAPOWR 24 129 1 all
+31798 waitgone YAPOWR 24 129 1 600
+31799 killhouse PsiCorps_House 3
+31799 killhouse UnitedStates_House 3
+31799 killhouse ScorpionCell_House 3
+31799 killhouse Guild2_House 3
+31799 place HTNK
+31799 produce HTNK
+31799 strikeobj YAPOWR 21 131 1 all
+31829 waitgone YAPOWR 21 131 1 600
+31830 killhouse PsiCorps_House 3
+31830 killhouse UnitedStates_House 3
+31830 killhouse ScorpionCell_House 3
+31830 killhouse Guild2_House 3
+31830 place HTNK
+31830 produce HTNK
+31830 strikeobj YAPOWR 21 131 1 all
+31860 waitgone YAPOWR 21 131 1 600
+31861 killhouse PsiCorps_House 3
+31861 killhouse UnitedStates_House 3
+31861 killhouse ScorpionCell_House 3
+31861 killhouse Guild2_House 3
+31861 place HTNK
+31861 produce HTNK
+31861 strikeobj YAPOWR 20 128 1 all
+31891 waitgone YAPOWR 20 128 1 600
+31892 killhouse PsiCorps_House 3
+31892 killhouse UnitedStates_House 3
+31892 killhouse ScorpionCell_House 3
+31892 killhouse Guild2_House 3
+31892 place HTNK
+31892 produce HTNK
+31892 strikeobj YAPOWR 20 128 1 all
+31922 waitgone YAPOWR 20 128 1 600
+31923 killhouse PsiCorps_House 3
+31923 killhouse UnitedStates_House 3
+31923 killhouse ScorpionCell_House 3
+31923 killhouse Guild2_House 3
+31923 strikeobj YAWEAP 100 100 300 all
+31924 waitgone YAWEAP 100 100 300 1500
+31925 killhouse PsiCorps_House 3
+31925 killhouse UnitedStates_House 3
+31925 killhouse ScorpionCell_House 3
+31925 killhouse Guild2_House 3
+31925 strikeobj YAAIRF 100 100 300 all
+31926 waitgone YAAIRF 100 100 300 1500
+31927 killhouse PsiCorps_House 3
+31927 killhouse UnitedStates_House 3
+31927 killhouse ScorpionCell_House 3
+31927 killhouse Guild2_House 3
+31927 strikeobj YACNST 100 100 300 all
+31928 waitgone YACNST 100 100 300 1500
+31929 killhouse PsiCorps_House 3
+31929 killhouse UnitedStates_House 3
+31929 killhouse ScorpionCell_House 3
+31929 killhouse Guild2_House 3
+31929 strikeobj YABRCK 100 100 300 all
+31930 waitgone YABRCK 100 100 300 1500
+31931 killhouse PsiCorps_House 3
+31931 killhouse UnitedStates_House 3
+31931 killhouse ScorpionCell_House 3
+31931 killhouse Guild2_House 3
+31931 strikeobj YAVULT 100 100 300 all
+31932 waitgone YAVULT 100 100 300 1500
+31933 killhouse PsiCorps_House 3
+31933 killhouse UnitedStates_House 3
+31933 killhouse ScorpionCell_House 3
+31933 killhouse Guild2_House 3
+31933 strikeobj YAPSIS 100 100 300 all
+31934 waitgone YAPSIS 100 100 300 1500
+31935 killhouse PsiCorps_House 3
+31935 killhouse UnitedStates_House 3
+31935 killhouse ScorpionCell_House 3
+31935 killhouse Guild2_House 3
+31935 strikeobj YATECH 100 100 300 all
+31936 waitgone YATECH 100 100 300 1500
+31937 killhouse PsiCorps_House 3
+31937 killhouse UnitedStates_House 3
+31937 killhouse ScorpionCell_House 3
+31937 killhouse Guild2_House 3
+31937 strikeobj NACLON 100 100 300 all
+31938 waitgone NACLON 100 100 300 1500
+31939 killhouse PsiCorps_House 3
+31939 killhouse UnitedStates_House 3
+31939 killhouse ScorpionCell_House 3
+31939 killhouse Guild2_House 3
+31939 strikeobj YAPPET 100 100 300 all
+31940 waitgone YAPPET 100 100 300 1500
+31941 killhouse PsiCorps_House 3
+31941 killhouse UnitedStates_House 3
+31941 killhouse ScorpionCell_House 3
+31941 killhouse Guild2_House 3
+31941 strikeobj NANRCT 100 100 300 all
+31942 waitgone NANRCT 100 100 300 1500
+31943 killhouse PsiCorps_House 3
+31943 killhouse UnitedStates_House 3
+31943 killhouse ScorpionCell_House 3
+31943 killhouse Guild2_House 3
+31943 strikeobj YACOMD 100 100 300 all
+31944 waitgone YACOMD 100 100 300 1500
+31945 killhouse PsiCorps_House 3
+31945 killhouse UnitedStates_House 3
+31945 killhouse ScorpionCell_House 3
+31945 killhouse Guild2_House 3
+31945 strikeobj YAROCK 100 100 300 all
+31946 waitgone YAROCK 100 100 300 1500
+31947 killhouse PsiCorps_House 3
+31947 killhouse UnitedStates_House 3
+31947 killhouse ScorpionCell_House 3
+31947 killhouse Guild2_House 3
+31947 strikeobj YAWEAP 100 100 300 all
+31948 waitgone YAWEAP 100 100 300 1500
+31949 killhouse PsiCorps_House 3
+31949 killhouse UnitedStates_House 3
+31949 killhouse ScorpionCell_House 3
+31949 killhouse Guild2_House 3
+31949 strikeobj YAAIRF 100 100 300 all
+31950 waitgone YAAIRF 100 100 300 1500
+31951 killhouse PsiCorps_House 3
+31951 killhouse UnitedStates_House 3
+31951 killhouse ScorpionCell_House 3
+31951 killhouse Guild2_House 3
+31951 strikeobj YACNST 100 100 300 all
+31952 waitgone YACNST 100 100 300 1500
+31953 killhouse PsiCorps_House 3
+31953 killhouse UnitedStates_House 3
+31953 killhouse ScorpionCell_House 3
+31953 killhouse Guild2_House 3
+31953 strikeobj YABRCK 100 100 300 all
+31954 waitgone YABRCK 100 100 300 1500
+31955 killhouse PsiCorps_House 3
+31955 killhouse UnitedStates_House 3
+31955 killhouse ScorpionCell_House 3
+31955 killhouse Guild2_House 3
+31955 strikeobj YAVULT 100 100 300 all
+31956 waitgone YAVULT 100 100 300 1500
+31957 killhouse PsiCorps_House 3
+31957 killhouse UnitedStates_House 3
+31957 killhouse ScorpionCell_House 3
+31957 killhouse Guild2_House 3
+31957 strikeobj YAPSIS 100 100 300 all
+31958 waitgone YAPSIS 100 100 300 1500
+31959 killhouse PsiCorps_House 3
+31959 killhouse UnitedStates_House 3
+31959 killhouse ScorpionCell_House 3
+31959 killhouse Guild2_House 3
+31959 strikeobj YATECH 100 100 300 all
+31960 waitgone YATECH 100 100 300 1500
+31961 killhouse PsiCorps_House 3
+31961 killhouse UnitedStates_House 3
+31961 killhouse ScorpionCell_House 3
+31961 killhouse Guild2_House 3
+31961 strikeobj NACLON 100 100 300 all
+31962 waitgone NACLON 100 100 300 1500
+31963 killhouse PsiCorps_House 3
+31963 killhouse UnitedStates_House 3
+31963 killhouse ScorpionCell_House 3
+31963 killhouse Guild2_House 3
+31963 strikeobj YAPPET 100 100 300 all
+31964 waitgone YAPPET 100 100 300 1500
+31965 killhouse PsiCorps_House 3
+31965 killhouse UnitedStates_House 3
+31965 killhouse ScorpionCell_House 3
+31965 killhouse Guild2_House 3
+31965 strikeobj NANRCT 100 100 300 all
+31966 waitgone NANRCT 100 100 300 1500
+31967 killhouse PsiCorps_House 3
+31967 killhouse UnitedStates_House 3
+31967 killhouse ScorpionCell_House 3
+31967 killhouse Guild2_House 3
+31967 strikeobj YACOMD 100 100 300 all
+31968 waitgone YACOMD 100 100 300 1500
+31969 killhouse PsiCorps_House 3
+31969 killhouse UnitedStates_House 3
+31969 killhouse ScorpionCell_House 3
+31969 killhouse Guild2_House 3
+31969 strikeobj YAROCK 100 100 300 all
+31970 waitgone YAROCK 100 100 300 1500
+31971 killhouse PsiCorps_House 3
+31971 killhouse UnitedStates_House 3
+31971 killhouse ScorpionCell_House 3
+31971 killhouse Guild2_House 3
+31971 strikeobj YAWEAP 100 100 300 all
+31972 waitgone YAWEAP 100 100 300 1500
+31973 killhouse PsiCorps_House 3
+31973 killhouse UnitedStates_House 3
+31973 killhouse ScorpionCell_House 3
+31973 killhouse Guild2_House 3
+31973 strikeobj YAAIRF 100 100 300 all
+31974 waitgone YAAIRF 100 100 300 1500
+31975 killhouse PsiCorps_House 3
+31975 killhouse UnitedStates_House 3
+31975 killhouse ScorpionCell_House 3
+31975 killhouse Guild2_House 3
+31975 strikeobj YACNST 100 100 300 all
+31976 waitgone YACNST 100 100 300 1500
+31977 killhouse PsiCorps_House 3
+31977 killhouse UnitedStates_House 3
+31977 killhouse ScorpionCell_House 3
+31977 killhouse Guild2_House 3
+31977 strikeobj YABRCK 100 100 300 all
+31978 waitgone YABRCK 100 100 300 1500
+31979 killhouse PsiCorps_House 3
+31979 killhouse UnitedStates_House 3
+31979 killhouse ScorpionCell_House 3
+31979 killhouse Guild2_House 3
+31979 strikeobj YAVULT 100 100 300 all
+31980 waitgone YAVULT 100 100 300 1500
+31981 killhouse PsiCorps_House 3
+31981 killhouse UnitedStates_House 3
+31981 killhouse ScorpionCell_House 3
+31981 killhouse Guild2_House 3
+31981 strikeobj YAPSIS 100 100 300 all
+31982 waitgone YAPSIS 100 100 300 1500
+31983 killhouse PsiCorps_House 3
+31983 killhouse UnitedStates_House 3
+31983 killhouse ScorpionCell_House 3
+31983 killhouse Guild2_House 3
+31983 strikeobj YATECH 100 100 300 all
+31984 waitgone YATECH 100 100 300 1500
+31985 killhouse PsiCorps_House 3
+31985 killhouse UnitedStates_House 3
+31985 killhouse ScorpionCell_House 3
+31985 killhouse Guild2_House 3
+31985 strikeobj NACLON 100 100 300 all
+31986 waitgone NACLON 100 100 300 1500
+31987 killhouse PsiCorps_House 3
+31987 killhouse UnitedStates_House 3
+31987 killhouse ScorpionCell_House 3
+31987 killhouse Guild2_House 3
+31987 strikeobj YAPPET 100 100 300 all
+31988 waitgone YAPPET 100 100 300 1500
+31989 killhouse PsiCorps_House 3
+31989 killhouse UnitedStates_House 3
+31989 killhouse ScorpionCell_House 3
+31989 killhouse Guild2_House 3
+31989 strikeobj NANRCT 100 100 300 all
+31990 waitgone NANRCT 100 100 300 1500
+31991 killhouse PsiCorps_House 3
+31991 killhouse UnitedStates_House 3
+31991 killhouse ScorpionCell_House 3
+31991 killhouse Guild2_House 3
+31991 strikeobj YACOMD 100 100 300 all
+31992 waitgone YACOMD 100 100 300 1500
+31993 killhouse PsiCorps_House 3
+31993 killhouse UnitedStates_House 3
+31993 killhouse ScorpionCell_House 3
+31993 killhouse Guild2_House 3
+31993 strikeobj YAROCK 100 100 300 all
+31994 waitgone YAROCK 100 100 300 1500
+31995 killhouse PsiCorps_House 3
+31995 killhouse UnitedStates_House 3
+31995 killhouse ScorpionCell_House 3
+31995 killhouse Guild2_House 3
+31995 strikeobj YAWEAP 100 100 300 all
+31996 waitgone YAWEAP 100 100 300 1500
+31997 killhouse PsiCorps_House 3
+31997 killhouse UnitedStates_House 3
+31997 killhouse ScorpionCell_House 3
+31997 killhouse Guild2_House 3
+31997 strikeobj YAAIRF 100 100 300 all
+31998 waitgone YAAIRF 100 100 300 1500
+31999 killhouse PsiCorps_House 3
+31999 killhouse UnitedStates_House 3
+31999 killhouse ScorpionCell_House 3
+31999 killhouse Guild2_House 3
+31999 strikeobj YACNST 100 100 300 all
+32000 waitgone YACNST 100 100 300 1500
+32001 killhouse PsiCorps_House 3
+32001 killhouse UnitedStates_House 3
+32001 killhouse ScorpionCell_House 3
+32001 killhouse Guild2_House 3
+32001 strikeobj YABRCK 100 100 300 all
+32002 waitgone YABRCK 100 100 300 1500
+32003 killhouse PsiCorps_House 3
+32003 killhouse UnitedStates_House 3
+32003 killhouse ScorpionCell_House 3
+32003 killhouse Guild2_House 3
+32003 strikeobj YAVULT 100 100 300 all
+32004 waitgone YAVULT 100 100 300 1500
+32005 killhouse PsiCorps_House 3
+32005 killhouse UnitedStates_House 3
+32005 killhouse ScorpionCell_House 3
+32005 killhouse Guild2_House 3
+32005 strikeobj YAPSIS 100 100 300 all
+32006 waitgone YAPSIS 100 100 300 1500
+32007 killhouse PsiCorps_House 3
+32007 killhouse UnitedStates_House 3
+32007 killhouse ScorpionCell_House 3
+32007 killhouse Guild2_House 3
+32007 strikeobj YATECH 100 100 300 all
+32008 waitgone YATECH 100 100 300 1500
+32009 killhouse PsiCorps_House 3
+32009 killhouse UnitedStates_House 3
+32009 killhouse ScorpionCell_House 3
+32009 killhouse Guild2_House 3
+32009 strikeobj NACLON 100 100 300 all
+32010 waitgone NACLON 100 100 300 1500
+32011 killhouse PsiCorps_House 3
+32011 killhouse UnitedStates_House 3
+32011 killhouse ScorpionCell_House 3
+32011 killhouse Guild2_House 3
+32011 strikeobj YAPPET 100 100 300 all
+32012 waitgone YAPPET 100 100 300 1500
+32013 killhouse PsiCorps_House 3
+32013 killhouse UnitedStates_House 3
+32013 killhouse ScorpionCell_House 3
+32013 killhouse Guild2_House 3
+32013 strikeobj NANRCT 100 100 300 all
+32014 waitgone NANRCT 100 100 300 1500
+32015 killhouse PsiCorps_House 3
+32015 killhouse UnitedStates_House 3
+32015 killhouse ScorpionCell_House 3
+32015 killhouse Guild2_House 3
+32015 strikeobj YACOMD 100 100 300 all
+32016 waitgone YACOMD 100 100 300 1500
+32017 killhouse PsiCorps_House 3
+32017 killhouse UnitedStates_House 3
+32017 killhouse ScorpionCell_House 3
+32017 killhouse Guild2_House 3
+32017 strikeobj YAROCK 100 100 300 all
+32018 waitgone YAROCK 100 100 300 1500
+32019 killhouse PsiCorps_House 3
+32019 killhouse UnitedStates_House 3
+32019 killhouse ScorpionCell_House 3
+32019 killhouse Guild2_House 3
+32019 strikeobj YAWEAP 100 100 300 all
+32020 waitgone YAWEAP 100 100 300 1500
+32021 killhouse PsiCorps_House 3
+32021 killhouse UnitedStates_House 3
+32021 killhouse ScorpionCell_House 3
+32021 killhouse Guild2_House 3
+32021 strikeobj YAAIRF 100 100 300 all
+32022 waitgone YAAIRF 100 100 300 1500
+32023 killhouse PsiCorps_House 3
+32023 killhouse UnitedStates_House 3
+32023 killhouse ScorpionCell_House 3
+32023 killhouse Guild2_House 3
+32023 strikeobj YACNST 100 100 300 all
+32024 waitgone YACNST 100 100 300 1500
+32025 killhouse PsiCorps_House 3
+32025 killhouse UnitedStates_House 3
+32025 killhouse ScorpionCell_House 3
+32025 killhouse Guild2_House 3
+32025 strikeobj YABRCK 100 100 300 all
+32026 waitgone YABRCK 100 100 300 1500
+32027 killhouse PsiCorps_House 3
+32027 killhouse UnitedStates_House 3
+32027 killhouse ScorpionCell_House 3
+32027 killhouse Guild2_House 3
+32027 strikeobj YAVULT 100 100 300 all
+32028 waitgone YAVULT 100 100 300 1500
+32029 killhouse PsiCorps_House 3
+32029 killhouse UnitedStates_House 3
+32029 killhouse ScorpionCell_House 3
+32029 killhouse Guild2_House 3
+32029 strikeobj YAPSIS 100 100 300 all
+32030 waitgone YAPSIS 100 100 300 1500
+32031 killhouse PsiCorps_House 3
+32031 killhouse UnitedStates_House 3
+32031 killhouse ScorpionCell_House 3
+32031 killhouse Guild2_House 3
+32031 strikeobj YATECH 100 100 300 all
+32032 waitgone YATECH 100 100 300 1500
+32033 killhouse PsiCorps_House 3
+32033 killhouse UnitedStates_House 3
+32033 killhouse ScorpionCell_House 3
+32033 killhouse Guild2_House 3
+32033 strikeobj NACLON 100 100 300 all
+32034 waitgone NACLON 100 100 300 1500
+32035 killhouse PsiCorps_House 3
+32035 killhouse UnitedStates_House 3
+32035 killhouse ScorpionCell_House 3
+32035 killhouse Guild2_House 3
+32035 strikeobj YAPPET 100 100 300 all
+32036 waitgone YAPPET 100 100 300 1500
+32037 killhouse PsiCorps_House 3
+32037 killhouse UnitedStates_House 3
+32037 killhouse ScorpionCell_House 3
+32037 killhouse Guild2_House 3
+32037 strikeobj NANRCT 100 100 300 all
+32038 waitgone NANRCT 100 100 300 1500
+32039 killhouse PsiCorps_House 3
+32039 killhouse UnitedStates_House 3
+32039 killhouse ScorpionCell_House 3
+32039 killhouse Guild2_House 3
+32039 strikeobj YACOMD 100 100 300 all
+32040 waitgone YACOMD 100 100 300 1500
+32041 killhouse PsiCorps_House 3
+32041 killhouse UnitedStates_House 3
+32041 killhouse ScorpionCell_House 3
+32041 killhouse Guild2_House 3
+32041 strikeobj YAROCK 100 100 300 all
+32042 waitgone YAROCK 100 100 300 1500
+32043 killhouse PsiCorps_House 3
+32043 killhouse UnitedStates_House 3
+32043 killhouse ScorpionCell_House 3
+32043 killhouse Guild2_House 3
+32043 strikeobj YAWEAP 100 100 300 all
+32044 waitgone YAWEAP 100 100 300 1500
+32045 killhouse PsiCorps_House 3
+32045 killhouse UnitedStates_House 3
+32045 killhouse ScorpionCell_House 3
+32045 killhouse Guild2_House 3
+32045 strikeobj YAAIRF 100 100 300 all
+32046 waitgone YAAIRF 100 100 300 1500
+32047 killhouse PsiCorps_House 3
+32047 killhouse UnitedStates_House 3
+32047 killhouse ScorpionCell_House 3
+32047 killhouse Guild2_House 3
+32047 strikeobj YACNST 100 100 300 all
+32048 waitgone YACNST 100 100 300 1500
+32049 killhouse PsiCorps_House 3
+32049 killhouse UnitedStates_House 3
+32049 killhouse ScorpionCell_House 3
+32049 killhouse Guild2_House 3
+32049 strikeobj YABRCK 100 100 300 all
+32050 waitgone YABRCK 100 100 300 1500
+32051 killhouse PsiCorps_House 3
+32051 killhouse UnitedStates_House 3
+32051 killhouse ScorpionCell_House 3
+32051 killhouse Guild2_House 3
+32051 strikeobj YAVULT 100 100 300 all
+32052 waitgone YAVULT 100 100 300 1500
+32053 killhouse PsiCorps_House 3
+32053 killhouse UnitedStates_House 3
+32053 killhouse ScorpionCell_House 3
+32053 killhouse Guild2_House 3
+32053 strikeobj YAPSIS 100 100 300 all
+32054 waitgone YAPSIS 100 100 300 1500
+32055 killhouse PsiCorps_House 3
+32055 killhouse UnitedStates_House 3
+32055 killhouse ScorpionCell_House 3
+32055 killhouse Guild2_House 3
+32055 strikeobj YATECH 100 100 300 all
+32056 waitgone YATECH 100 100 300 1500
+32057 killhouse PsiCorps_House 3
+32057 killhouse UnitedStates_House 3
+32057 killhouse ScorpionCell_House 3
+32057 killhouse Guild2_House 3
+32057 strikeobj NACLON 100 100 300 all
+32058 waitgone NACLON 100 100 300 1500
+32059 killhouse PsiCorps_House 3
+32059 killhouse UnitedStates_House 3
+32059 killhouse ScorpionCell_House 3
+32059 killhouse Guild2_House 3
+32059 strikeobj YAPPET 100 100 300 all
+32060 waitgone YAPPET 100 100 300 1500
+32061 killhouse PsiCorps_House 3
+32061 killhouse UnitedStates_House 3
+32061 killhouse ScorpionCell_House 3
+32061 killhouse Guild2_House 3
+32061 strikeobj NANRCT 100 100 300 all
+32062 waitgone NANRCT 100 100 300 1500
+32063 killhouse PsiCorps_House 3
+32063 killhouse UnitedStates_House 3
+32063 killhouse ScorpionCell_House 3
+32063 killhouse Guild2_House 3
+32063 strikeobj YACOMD 100 100 300 all
+32064 waitgone YACOMD 100 100 300 1500
+32065 killhouse PsiCorps_House 3
+32065 killhouse UnitedStates_House 3
+32065 killhouse ScorpionCell_House 3
+32065 killhouse Guild2_House 3
+32065 strikeobj YAROCK 100 100 300 all
+32066 waitgone YAROCK 100 100 300 1500
+32067 killhouse PsiCorps_House 3
+32067 killhouse UnitedStates_House 3
+32067 killhouse ScorpionCell_House 3
+32067 killhouse Guild2_House 3
+32067 strikeobj YAWEAP 100 100 300 all
+32068 waitgone YAWEAP 100 100 300 1500
+32069 killhouse PsiCorps_House 3
+32069 killhouse UnitedStates_House 3
+32069 killhouse ScorpionCell_House 3
+32069 killhouse Guild2_House 3
+32069 strikeobj YAAIRF 100 100 300 all
+32070 waitgone YAAIRF 100 100 300 1500
+32071 killhouse PsiCorps_House 3
+32071 killhouse UnitedStates_House 3
+32071 killhouse ScorpionCell_House 3
+32071 killhouse Guild2_House 3
+32071 strikeobj YACNST 100 100 300 all
+32072 waitgone YACNST 100 100 300 1500
+32073 killhouse PsiCorps_House 3
+32073 killhouse UnitedStates_House 3
+32073 killhouse ScorpionCell_House 3
+32073 killhouse Guild2_House 3
+32073 strikeobj YABRCK 100 100 300 all
+32074 waitgone YABRCK 100 100 300 1500
+32075 killhouse PsiCorps_House 3
+32075 killhouse UnitedStates_House 3
+32075 killhouse ScorpionCell_House 3
+32075 killhouse Guild2_House 3
+32075 strikeobj YAVULT 100 100 300 all
+32076 waitgone YAVULT 100 100 300 1500
+32077 killhouse PsiCorps_House 3
+32077 killhouse UnitedStates_House 3
+32077 killhouse ScorpionCell_House 3
+32077 killhouse Guild2_House 3
+32077 strikeobj YAPSIS 100 100 300 all
+32078 waitgone YAPSIS 100 100 300 1500
+32079 killhouse PsiCorps_House 3
+32079 killhouse UnitedStates_House 3
+32079 killhouse ScorpionCell_House 3
+32079 killhouse Guild2_House 3
+32079 strikeobj YATECH 100 100 300 all
+32080 waitgone YATECH 100 100 300 1500
+32081 killhouse PsiCorps_House 3
+32081 killhouse UnitedStates_House 3
+32081 killhouse ScorpionCell_House 3
+32081 killhouse Guild2_House 3
+32081 strikeobj NACLON 100 100 300 all
+32082 waitgone NACLON 100 100 300 1500
+32083 killhouse PsiCorps_House 3
+32083 killhouse UnitedStates_House 3
+32083 killhouse ScorpionCell_House 3
+32083 killhouse Guild2_House 3
+32083 strikeobj YAPPET 100 100 300 all
+32084 waitgone YAPPET 100 100 300 1500
+32085 killhouse PsiCorps_House 3
+32085 killhouse UnitedStates_House 3
+32085 killhouse ScorpionCell_House 3
+32085 killhouse Guild2_House 3
+32085 strikeobj NANRCT 100 100 300 all
+32086 waitgone NANRCT 100 100 300 1500
+32087 killhouse PsiCorps_House 3
+32087 killhouse UnitedStates_House 3
+32087 killhouse ScorpionCell_House 3
+32087 killhouse Guild2_House 3
+32087 strikeobj YACOMD 100 100 300 all
+32088 waitgone YACOMD 100 100 300 1500
+32089 killhouse PsiCorps_House 3
+32089 killhouse UnitedStates_House 3
+32089 killhouse ScorpionCell_House 3
+32089 killhouse Guild2_House 3
+32089 strikeobj YAROCK 100 100 300 all
+32090 waitgone YAROCK 100 100 300 1500
+32091 killhouse PsiCorps_House 3
+32091 killhouse UnitedStates_House 3
+32091 killhouse ScorpionCell_House 3
+32091 killhouse Guild2_House 3
+32091 strikeobj YAWEAP 100 100 300 all
+32092 waitgone YAWEAP 100 100 300 1500
+32093 killhouse PsiCorps_House 3
+32093 killhouse UnitedStates_House 3
+32093 killhouse ScorpionCell_House 3
+32093 killhouse Guild2_House 3
+32093 strikeobj YAAIRF 100 100 300 all
+32094 waitgone YAAIRF 100 100 300 1500
+32095 killhouse PsiCorps_House 3
+32095 killhouse UnitedStates_House 3
+32095 killhouse ScorpionCell_House 3
+32095 killhouse Guild2_House 3
+32095 strikeobj YACNST 100 100 300 all
+32096 waitgone YACNST 100 100 300 1500
+32097 killhouse PsiCorps_House 3
+32097 killhouse UnitedStates_House 3
+32097 killhouse ScorpionCell_House 3
+32097 killhouse Guild2_House 3
+32097 strikeobj YABRCK 100 100 300 all
+32098 waitgone YABRCK 100 100 300 1500
+32099 killhouse PsiCorps_House 3
+32099 killhouse UnitedStates_House 3
+32099 killhouse ScorpionCell_House 3
+32099 killhouse Guild2_House 3
+32099 strikeobj YAVULT 100 100 300 all
+32100 waitgone YAVULT 100 100 300 1500
+32101 killhouse PsiCorps_House 3
+32101 killhouse UnitedStates_House 3
+32101 killhouse ScorpionCell_House 3
+32101 killhouse Guild2_House 3
+32101 strikeobj YAPSIS 100 100 300 all
+32102 waitgone YAPSIS 100 100 300 1500
+32103 killhouse PsiCorps_House 3
+32103 killhouse UnitedStates_House 3
+32103 killhouse ScorpionCell_House 3
+32103 killhouse Guild2_House 3
+32103 strikeobj YATECH 100 100 300 all
+32104 waitgone YATECH 100 100 300 1500
+32105 killhouse PsiCorps_House 3
+32105 killhouse UnitedStates_House 3
+32105 killhouse ScorpionCell_House 3
+32105 killhouse Guild2_House 3
+32105 strikeobj NACLON 100 100 300 all
+32106 waitgone NACLON 100 100 300 1500
+32107 killhouse PsiCorps_House 3
+32107 killhouse UnitedStates_House 3
+32107 killhouse ScorpionCell_House 3
+32107 killhouse Guild2_House 3
+32107 strikeobj YAPPET 100 100 300 all
+32108 waitgone YAPPET 100 100 300 1500
+32109 killhouse PsiCorps_House 3
+32109 killhouse UnitedStates_House 3
+32109 killhouse ScorpionCell_House 3
+32109 killhouse Guild2_House 3
+32109 strikeobj NANRCT 100 100 300 all
+32110 waitgone NANRCT 100 100 300 1500
+32111 killhouse PsiCorps_House 3
+32111 killhouse UnitedStates_House 3
+32111 killhouse ScorpionCell_House 3
+32111 killhouse Guild2_House 3
+32111 strikeobj YACOMD 100 100 300 all
+32112 waitgone YACOMD 100 100 300 1500
+32113 killhouse PsiCorps_House 3
+32113 killhouse UnitedStates_House 3
+32113 killhouse ScorpionCell_House 3
+32113 killhouse Guild2_House 3
+32113 strikeobj YAROCK 100 100 300 all
+32114 waitgone YAROCK 100 100 300 1500
+32116 waittrigger 01000349 6000
+32117 killhouse PsiCorps_House 3
+32117 killhouse UnitedStates_House 3
+32117 killhouse ScorpionCell_House 3
+32117 killhouse Guild2_House 3
+32117 place HTNK
+32117 produce HTNK
+32117 strikeobj * 100 100 300 all
+32118 waitgone * 100 100 300 400
+32119 killhouse PsiCorps_House 3
+32119 killhouse UnitedStates_House 3
+32119 killhouse ScorpionCell_House 3
+32119 killhouse Guild2_House 3
+32119 place HTNK
+32119 produce HTNK
+32119 strikeobj * 100 100 300 all
+32120 waitgone * 100 100 300 400
+32121 killhouse PsiCorps_House 3
+32121 killhouse UnitedStates_House 3
+32121 killhouse ScorpionCell_House 3
+32121 killhouse Guild2_House 3
+32121 place HTNK
+32121 produce HTNK
+32121 strikeobj * 100 100 300 all
+32122 waitgone * 100 100 300 400
+32123 strikeobj GACNST 100 100 300 all
+32123 strikeobj NACNST 100 100 300 all
+32123 strikeobj YACNST 100 100 300 all
+32123 strikeobj GAWEAP 100 100 300 all
+32123 strikeobj NAWEAP 100 100 300 all
+32123 strikeobj YAWEAP 100 100 300 all
+32123 strikeobj GAAIRC 100 100 300 all
+32123 strikeobj GAYARD 100 100 300 all
+32123 strikeobj NAYARD 100 100 300 all
+32123 strikeobj YAYARD 100 100 300 all
+32123 strikeobj GAPILE 100 100 300 all
+32123 strikeobj NAHAND 100 100 300 all
+32123 strikeobj YABRCK 100 100 300 all
+32123 killhouse PsiCorps_House 3
+32123 killhouse UnitedStates_House 3
+32123 killhouse ScorpionCell_House 3
+32123 killhouse Guild2_House 3
+32123 place HTNK
+32123 produce HTNK
+32323 killhouse PsiCorps_House 3
+32323 killhouse UnitedStates_House 3
+32323 killhouse ScorpionCell_House 3
+32323 killhouse Guild2_House 3
+32323 place HTNK
+32323 produce HTNK
+32523 killhouse PsiCorps_House 3
+32523 killhouse UnitedStates_House 3
+32523 killhouse ScorpionCell_House 3
+32523 killhouse Guild2_House 3
+32523 place HTNK
+32523 produce HTNK
+32723 killhouse PsiCorps_House 3
+32723 killhouse UnitedStates_House 3
+32723 killhouse ScorpionCell_House 3
+32723 killhouse Guild2_House 3
+32723 place HTNK
+32723 produce HTNK
+32723 strikeobj * 100 100 300 all
+32724 waitgone * 100 100 300 400
+32725 killhouse PsiCorps_House 3
+32725 killhouse UnitedStates_House 3
+32725 killhouse ScorpionCell_House 3
+32725 killhouse Guild2_House 3
+32725 place HTNK
+32725 produce HTNK
+32725 strikeobj * 100 100 300 all
+32726 waitgone * 100 100 300 400
+32727 killhouse PsiCorps_House 3
+32727 killhouse UnitedStates_House 3
+32727 killhouse ScorpionCell_House 3
+32727 killhouse Guild2_House 3
+32727 place HTNK
+32727 produce HTNK
+32727 strikeobj * 100 100 300 all
+32728 waitgone * 100 100 300 400
+32729 killhouse PsiCorps_House 3
+32729 killhouse UnitedStates_House 3
+32729 killhouse ScorpionCell_House 3
+32729 killhouse Guild2_House 3
+32729 place HTNK
+32729 produce HTNK
+32729 strikeobj * 100 100 300 all
+32730 waitgone * 100 100 300 400
+32731 strikeobj GACNST 100 100 300 all
+32731 strikeobj NACNST 100 100 300 all
+32731 strikeobj YACNST 100 100 300 all
+32731 strikeobj GAWEAP 100 100 300 all
+32731 strikeobj NAWEAP 100 100 300 all
+32731 strikeobj YAWEAP 100 100 300 all
+32731 strikeobj GAAIRC 100 100 300 all
+32731 strikeobj GAYARD 100 100 300 all
+32731 strikeobj NAYARD 100 100 300 all
+32731 strikeobj YAYARD 100 100 300 all
+32731 strikeobj GAPILE 100 100 300 all
+32731 strikeobj NAHAND 100 100 300 all
+32731 strikeobj YABRCK 100 100 300 all
+32731 killhouse PsiCorps_House 3
+32731 killhouse UnitedStates_House 3
+32731 killhouse ScorpionCell_House 3
+32731 killhouse Guild2_House 3
+32731 place HTNK
+32731 produce HTNK
+32931 killhouse PsiCorps_House 3
+32931 killhouse UnitedStates_House 3
+32931 killhouse ScorpionCell_House 3
+32931 killhouse Guild2_House 3
+32931 place HTNK
+32931 produce HTNK
+33131 killhouse PsiCorps_House 3
+33131 killhouse UnitedStates_House 3
+33131 killhouse ScorpionCell_House 3
+33131 killhouse Guild2_House 3
+33131 place HTNK
+33131 produce HTNK
+33331 killhouse PsiCorps_House 3
+33331 killhouse UnitedStates_House 3
+33331 killhouse ScorpionCell_House 3
+33331 killhouse Guild2_House 3
+33331 place HTNK
+33331 produce HTNK
+33331 strikeobj * 100 100 300 all
+33332 waitgone * 100 100 300 400
+33333 killhouse PsiCorps_House 3
+33333 killhouse UnitedStates_House 3
+33333 killhouse ScorpionCell_House 3
+33333 killhouse Guild2_House 3
+33333 place HTNK
+33333 produce HTNK
+33333 strikeobj * 100 100 300 all
+33334 waitgone * 100 100 300 400
+33335 killhouse PsiCorps_House 3
+33335 killhouse UnitedStates_House 3
+33335 killhouse ScorpionCell_House 3
+33335 killhouse Guild2_House 3
+33335 place HTNK
+33335 produce HTNK
+33335 strikeobj * 100 100 300 all
+33336 waitgone * 100 100 300 400
+33337 killhouse PsiCorps_House 3
+33337 killhouse UnitedStates_House 3
+33337 killhouse ScorpionCell_House 3
+33337 killhouse Guild2_House 3
+33337 place HTNK
+33337 produce HTNK
+33337 strikeobj * 100 100 300 all
+33338 waitgone * 100 100 300 400
+33339 strikeobj GACNST 100 100 300 all
+33339 strikeobj NACNST 100 100 300 all
+33339 strikeobj YACNST 100 100 300 all
+33339 strikeobj GAWEAP 100 100 300 all
+33339 strikeobj NAWEAP 100 100 300 all
+33339 strikeobj YAWEAP 100 100 300 all
+33339 strikeobj GAAIRC 100 100 300 all
+33339 strikeobj GAYARD 100 100 300 all
+33339 strikeobj NAYARD 100 100 300 all
+33339 strikeobj YAYARD 100 100 300 all
+33339 strikeobj GAPILE 100 100 300 all
+33339 strikeobj NAHAND 100 100 300 all
+33339 strikeobj YABRCK 100 100 300 all
+33339 killhouse PsiCorps_House 3
+33339 killhouse UnitedStates_House 3
+33339 killhouse ScorpionCell_House 3
+33339 killhouse Guild2_House 3
+33339 place HTNK
+33339 produce HTNK
+33539 killhouse PsiCorps_House 3
+33539 killhouse UnitedStates_House 3
+33539 killhouse ScorpionCell_House 3
+33539 killhouse Guild2_House 3
+33539 place HTNK
+33539 produce HTNK
+33739 killhouse PsiCorps_House 3
+33739 killhouse UnitedStates_House 3
+33739 killhouse ScorpionCell_House 3
+33739 killhouse Guild2_House 3
+33739 place HTNK
+33739 produce HTNK
+33939 killhouse PsiCorps_House 3
+33939 killhouse UnitedStates_House 3
+33939 killhouse ScorpionCell_House 3
+33939 killhouse Guild2_House 3
+33939 place HTNK
+33939 produce HTNK
+33939 strikeobj * 100 100 300 all
+33940 waitgone * 100 100 300 400
+33941 killhouse PsiCorps_House 3
+33941 killhouse UnitedStates_House 3
+33941 killhouse ScorpionCell_House 3
+33941 killhouse Guild2_House 3
+33941 place HTNK
+33941 produce HTNK
+33941 strikeobj * 100 100 300 all
+33942 waitgone * 100 100 300 400
+33943 killhouse PsiCorps_House 3
+33943 killhouse UnitedStates_House 3
+33943 killhouse ScorpionCell_House 3
+33943 killhouse Guild2_House 3
+33943 place HTNK
+33943 produce HTNK
+33943 strikeobj * 100 100 300 all
+33944 waitgone * 100 100 300 400
+33945 killhouse PsiCorps_House 3
+33945 killhouse UnitedStates_House 3
+33945 killhouse ScorpionCell_House 3
+33945 killhouse Guild2_House 3
+33945 place HTNK
+33945 produce HTNK
+33945 strikeobj * 100 100 300 all
+33946 waitgone * 100 100 300 400
+33947 strikeobj GACNST 100 100 300 all
+33947 strikeobj NACNST 100 100 300 all
+33947 strikeobj YACNST 100 100 300 all
+33947 strikeobj GAWEAP 100 100 300 all
+33947 strikeobj NAWEAP 100 100 300 all
+33947 strikeobj YAWEAP 100 100 300 all
+33947 strikeobj GAAIRC 100 100 300 all
+33947 strikeobj GAYARD 100 100 300 all
+33947 strikeobj NAYARD 100 100 300 all
+33947 strikeobj YAYARD 100 100 300 all
+33947 strikeobj GAPILE 100 100 300 all
+33947 strikeobj NAHAND 100 100 300 all
+33947 strikeobj YABRCK 100 100 300 all
+33947 killhouse PsiCorps_House 3
+33947 killhouse UnitedStates_House 3
+33947 killhouse ScorpionCell_House 3
+33947 killhouse Guild2_House 3
+33947 place HTNK
+33947 produce HTNK
+34147 killhouse PsiCorps_House 3
+34147 killhouse UnitedStates_House 3
+34147 killhouse ScorpionCell_House 3
+34147 killhouse Guild2_House 3
+34147 place HTNK
+34147 produce HTNK
+34347 killhouse PsiCorps_House 3
+34347 killhouse UnitedStates_House 3
+34347 killhouse ScorpionCell_House 3
+34347 killhouse Guild2_House 3
+34347 place HTNK
+34347 produce HTNK
+34547 killhouse PsiCorps_House 3
+34547 killhouse UnitedStates_House 3
+34547 killhouse ScorpionCell_House 3
+34547 killhouse Guild2_House 3
+34547 place HTNK
+34547 produce HTNK
+34547 strikeobj * 100 100 300 all
+34548 waitgone * 100 100 300 400
+34549 killhouse PsiCorps_House 3
+34549 killhouse UnitedStates_House 3
+34549 killhouse ScorpionCell_House 3
+34549 killhouse Guild2_House 3
+34549 place HTNK
+34549 produce HTNK
+34549 strikeobj * 100 100 300 all
+34550 waitgone * 100 100 300 400
+34551 killhouse PsiCorps_House 3
+34551 killhouse UnitedStates_House 3
+34551 killhouse ScorpionCell_House 3
+34551 killhouse Guild2_House 3
+34551 place HTNK
+34551 produce HTNK
+34551 strikeobj * 100 100 300 all
+34552 waitgone * 100 100 300 400
+34553 killhouse PsiCorps_House 3
+34553 killhouse UnitedStates_House 3
+34553 killhouse ScorpionCell_House 3
+34553 killhouse Guild2_House 3
+34553 place HTNK
+34553 produce HTNK
+34553 strikeobj * 100 100 300 all
+34554 waitgone * 100 100 300 400
+34555 strikeobj GACNST 100 100 300 all
+34555 strikeobj NACNST 100 100 300 all
+34555 strikeobj YACNST 100 100 300 all
+34555 strikeobj GAWEAP 100 100 300 all
+34555 strikeobj NAWEAP 100 100 300 all
+34555 strikeobj YAWEAP 100 100 300 all
+34555 strikeobj GAAIRC 100 100 300 all
+34555 strikeobj GAYARD 100 100 300 all
+34555 strikeobj NAYARD 100 100 300 all
+34555 strikeobj YAYARD 100 100 300 all
+34555 strikeobj GAPILE 100 100 300 all
+34555 strikeobj NAHAND 100 100 300 all
+34555 strikeobj YABRCK 100 100 300 all
+34555 killhouse PsiCorps_House 3
+34555 killhouse UnitedStates_House 3
+34555 killhouse ScorpionCell_House 3
+34555 killhouse Guild2_House 3
+34555 place HTNK
+34555 produce HTNK
+34755 killhouse PsiCorps_House 3
+34755 killhouse UnitedStates_House 3
+34755 killhouse ScorpionCell_House 3
+34755 killhouse Guild2_House 3
+34755 place HTNK
+34755 produce HTNK
+34955 killhouse PsiCorps_House 3
+34955 killhouse UnitedStates_House 3
+34955 killhouse ScorpionCell_House 3
+34955 killhouse Guild2_House 3
+34955 place HTNK
+34955 produce HTNK
+35155 killhouse PsiCorps_House 3
+35155 killhouse UnitedStates_House 3
+35155 killhouse ScorpionCell_House 3
+35155 killhouse Guild2_House 3
+35155 place HTNK
+35155 produce HTNK
+35155 strikeobj * 100 100 300 all
+35156 waitgone * 100 100 300 400
+35157 killhouse PsiCorps_House 3
+35157 killhouse UnitedStates_House 3
+35157 killhouse ScorpionCell_House 3
+35157 killhouse Guild2_House 3
+35157 place HTNK
+35157 produce HTNK
+35157 strikeobj * 100 100 300 all
+35158 waitgone * 100 100 300 400
+35159 killhouse PsiCorps_House 3
+35159 killhouse UnitedStates_House 3
+35159 killhouse ScorpionCell_House 3
+35159 killhouse Guild2_House 3
+35159 place HTNK
+35159 produce HTNK
+35159 strikeobj * 100 100 300 all
+35160 waitgone * 100 100 300 400
+35161 killhouse PsiCorps_House 3
+35161 killhouse UnitedStates_House 3
+35161 killhouse ScorpionCell_House 3
+35161 killhouse Guild2_House 3
+35161 place HTNK
+35161 produce HTNK
+35161 strikeobj * 100 100 300 all
+35162 waitgone * 100 100 300 400
+35163 strikeobj GACNST 100 100 300 all
+35163 strikeobj NACNST 100 100 300 all
+35163 strikeobj YACNST 100 100 300 all
+35163 strikeobj GAWEAP 100 100 300 all
+35163 strikeobj NAWEAP 100 100 300 all
+35163 strikeobj YAWEAP 100 100 300 all
+35163 strikeobj GAAIRC 100 100 300 all
+35163 strikeobj GAYARD 100 100 300 all
+35163 strikeobj NAYARD 100 100 300 all
+35163 strikeobj YAYARD 100 100 300 all
+35163 strikeobj GAPILE 100 100 300 all
+35163 strikeobj NAHAND 100 100 300 all
+35163 strikeobj YABRCK 100 100 300 all
+35163 killhouse PsiCorps_House 3
+35163 killhouse UnitedStates_House 3
+35163 killhouse ScorpionCell_House 3
+35163 killhouse Guild2_House 3
+35163 place HTNK
+35163 produce HTNK
+35363 killhouse PsiCorps_House 3
+35363 killhouse UnitedStates_House 3
+35363 killhouse ScorpionCell_House 3
+35363 killhouse Guild2_House 3
+35363 place HTNK
+35363 produce HTNK
+35563 killhouse PsiCorps_House 3
+35563 killhouse UnitedStates_House 3
+35563 killhouse ScorpionCell_House 3
+35563 killhouse Guild2_House 3
+35563 place HTNK
+35563 produce HTNK
+35763 killhouse PsiCorps_House 3
+35763 killhouse UnitedStates_House 3
+35763 killhouse ScorpionCell_House 3
+35763 killhouse Guild2_House 3
+35763 place HTNK
+35763 produce HTNK
+35763 strikeobj * 100 100 300 all
+35764 waitgone * 100 100 300 400
+35765 killhouse PsiCorps_House 3
+35765 killhouse UnitedStates_House 3
+35765 killhouse ScorpionCell_House 3
+35765 killhouse Guild2_House 3
+35765 place HTNK
+35765 produce HTNK
+35765 strikeobj * 100 100 300 all
+35766 waitgone * 100 100 300 400
+35767 killhouse PsiCorps_House 3
+35767 killhouse UnitedStates_House 3
+35767 killhouse ScorpionCell_House 3
+35767 killhouse Guild2_House 3
+35767 place HTNK
+35767 produce HTNK
+35767 strikeobj * 100 100 300 all
+35768 waitgone * 100 100 300 400
+35769 killhouse PsiCorps_House 3
+35769 killhouse UnitedStates_House 3
+35769 killhouse ScorpionCell_House 3
+35769 killhouse Guild2_House 3
+35769 place HTNK
+35769 produce HTNK
+35769 strikeobj * 100 100 300 all
+35770 waitgone * 100 100 300 400
+35771 strikeobj GACNST 100 100 300 all
+35771 strikeobj NACNST 100 100 300 all
+35771 strikeobj YACNST 100 100 300 all
+35771 strikeobj GAWEAP 100 100 300 all
+35771 strikeobj NAWEAP 100 100 300 all
+35771 strikeobj YAWEAP 100 100 300 all
+35771 strikeobj GAAIRC 100 100 300 all
+35771 strikeobj GAYARD 100 100 300 all
+35771 strikeobj NAYARD 100 100 300 all
+35771 strikeobj YAYARD 100 100 300 all
+35771 strikeobj GAPILE 100 100 300 all
+35771 strikeobj NAHAND 100 100 300 all
+35771 strikeobj YABRCK 100 100 300 all
+35771 killhouse PsiCorps_House 3
+35771 killhouse UnitedStates_House 3
+35771 killhouse ScorpionCell_House 3
+35771 killhouse Guild2_House 3
+35771 place HTNK
+35771 produce HTNK
+35971 killhouse PsiCorps_House 3
+35971 killhouse UnitedStates_House 3
+35971 killhouse ScorpionCell_House 3
+35971 killhouse Guild2_House 3
+35971 place HTNK
+35971 produce HTNK
+36171 killhouse PsiCorps_House 3
+36171 killhouse UnitedStates_House 3
+36171 killhouse ScorpionCell_House 3
+36171 killhouse Guild2_House 3
+36171 place HTNK
+36171 produce HTNK
+36371 killhouse PsiCorps_House 3
+36371 killhouse UnitedStates_House 3
+36371 killhouse ScorpionCell_House 3
+36371 killhouse Guild2_House 3
+36371 place HTNK
+36371 produce HTNK
+36371 strikeobj * 100 100 300 all
+36372 waitgone * 100 100 300 400
+36373 killhouse PsiCorps_House 3
+36373 killhouse UnitedStates_House 3
+36373 killhouse ScorpionCell_House 3
+36373 killhouse Guild2_House 3
+36373 place HTNK
+36373 produce HTNK
+36373 strikeobj * 100 100 300 all
+36374 waitgone * 100 100 300 400
+36375 killhouse PsiCorps_House 3
+36375 killhouse UnitedStates_House 3
+36375 killhouse ScorpionCell_House 3
+36375 killhouse Guild2_House 3
+36375 place HTNK
+36375 produce HTNK
+36375 strikeobj * 100 100 300 all
+36376 waitgone * 100 100 300 400
+36377 killhouse PsiCorps_House 3
+36377 killhouse UnitedStates_House 3
+36377 killhouse ScorpionCell_House 3
+36377 killhouse Guild2_House 3
+36377 place HTNK
+36377 produce HTNK
+36377 strikeobj * 100 100 300 all
+36378 waitgone * 100 100 300 400
+36379 strikeobj GACNST 100 100 300 all
+36379 strikeobj NACNST 100 100 300 all
+36379 strikeobj YACNST 100 100 300 all
+36379 strikeobj GAWEAP 100 100 300 all
+36379 strikeobj NAWEAP 100 100 300 all
+36379 strikeobj YAWEAP 100 100 300 all
+36379 strikeobj GAAIRC 100 100 300 all
+36379 strikeobj GAYARD 100 100 300 all
+36379 strikeobj NAYARD 100 100 300 all
+36379 strikeobj YAYARD 100 100 300 all
+36379 strikeobj GAPILE 100 100 300 all
+36379 strikeobj NAHAND 100 100 300 all
+36379 strikeobj YABRCK 100 100 300 all
+36379 killhouse PsiCorps_House 3
+36379 killhouse UnitedStates_House 3
+36379 killhouse ScorpionCell_House 3
+36379 killhouse Guild2_House 3
+36379 place HTNK
+36379 produce HTNK
+36579 killhouse PsiCorps_House 3
+36579 killhouse UnitedStates_House 3
+36579 killhouse ScorpionCell_House 3
+36579 killhouse Guild2_House 3
+36579 place HTNK
+36579 produce HTNK
+36779 killhouse PsiCorps_House 3
+36779 killhouse UnitedStates_House 3
+36779 killhouse ScorpionCell_House 3
+36779 killhouse Guild2_House 3
+36779 place HTNK
+36779 produce HTNK
+36979 killhouse PsiCorps_House 3
+36979 killhouse UnitedStates_House 3
+36979 killhouse ScorpionCell_House 3
+36979 killhouse Guild2_House 3
+36979 place HTNK
+36979 produce HTNK
+36979 strikeobj * 100 100 300 all
+36980 waitgone * 100 100 300 400
+36981 killhouse PsiCorps_House 3
+36981 killhouse UnitedStates_House 3
+36981 killhouse ScorpionCell_House 3
+36981 killhouse Guild2_House 3
+36981 place HTNK
+36981 produce HTNK
+36981 strikeobj * 100 100 300 all
+36982 waitgone * 100 100 300 400
+36983 killhouse PsiCorps_House 3
+36983 killhouse UnitedStates_House 3
+36983 killhouse ScorpionCell_House 3
+36983 killhouse Guild2_House 3
+36983 place HTNK
+36983 produce HTNK
+36983 strikeobj * 100 100 300 all
+36984 waitgone * 100 100 300 400
+36985 killhouse PsiCorps_House 3
+36985 killhouse UnitedStates_House 3
+36985 killhouse ScorpionCell_House 3
+36985 killhouse Guild2_House 3
+36985 place HTNK
+36985 produce HTNK
+36985 strikeobj * 100 100 300 all
+36986 waitgone * 100 100 300 400
+36987 strikeobj GACNST 100 100 300 all
+36987 strikeobj NACNST 100 100 300 all
+36987 strikeobj YACNST 100 100 300 all
+36987 strikeobj GAWEAP 100 100 300 all
+36987 strikeobj NAWEAP 100 100 300 all
+36987 strikeobj YAWEAP 100 100 300 all
+36987 strikeobj GAAIRC 100 100 300 all
+36987 strikeobj GAYARD 100 100 300 all
+36987 strikeobj NAYARD 100 100 300 all
+36987 strikeobj YAYARD 100 100 300 all
+36987 strikeobj GAPILE 100 100 300 all
+36987 strikeobj NAHAND 100 100 300 all
+36987 strikeobj YABRCK 100 100 300 all
+36987 killhouse PsiCorps_House 3
+36987 killhouse UnitedStates_House 3
+36987 killhouse ScorpionCell_House 3
+36987 killhouse Guild2_House 3
+36987 place HTNK
+36987 produce HTNK
+37187 killhouse PsiCorps_House 3
+37187 killhouse UnitedStates_House 3
+37187 killhouse ScorpionCell_House 3
+37187 killhouse Guild2_House 3
+37187 place HTNK
+37187 produce HTNK
+37387 killhouse PsiCorps_House 3
+37387 killhouse UnitedStates_House 3
+37387 killhouse ScorpionCell_House 3
+37387 killhouse Guild2_House 3
+37387 place HTNK
+37387 produce HTNK
+37587 killhouse PsiCorps_House 3
+37587 killhouse UnitedStates_House 3
+37587 killhouse ScorpionCell_House 3
+37587 killhouse Guild2_House 3
+37587 place HTNK
+37587 produce HTNK
+37587 strikeobj * 100 100 300 all
+37588 waitgone * 100 100 300 400
+37589 killhouse PsiCorps_House 3
+37589 killhouse UnitedStates_House 3
+37589 killhouse ScorpionCell_House 3
+37589 killhouse Guild2_House 3
+37589 place HTNK
+37589 produce HTNK
+37589 strikeobj * 100 100 300 all
+37590 waitgone * 100 100 300 400
+37591 killhouse PsiCorps_House 3
+37591 killhouse UnitedStates_House 3
+37591 killhouse ScorpionCell_House 3
+37591 killhouse Guild2_House 3
+37591 place HTNK
+37591 produce HTNK
+37591 strikeobj * 100 100 300 all
+37592 waitgone * 100 100 300 400
+37593 killhouse PsiCorps_House 3
+37593 killhouse UnitedStates_House 3
+37593 killhouse ScorpionCell_House 3
+37593 killhouse Guild2_House 3
+37593 place HTNK
+37593 produce HTNK
+37593 strikeobj * 100 100 300 all
+37594 waitgone * 100 100 300 400
+37595 strikeobj GACNST 100 100 300 all
+37595 strikeobj NACNST 100 100 300 all
+37595 strikeobj YACNST 100 100 300 all
+37595 strikeobj GAWEAP 100 100 300 all
+37595 strikeobj NAWEAP 100 100 300 all
+37595 strikeobj YAWEAP 100 100 300 all
+37595 strikeobj GAAIRC 100 100 300 all
+37595 strikeobj GAYARD 100 100 300 all
+37595 strikeobj NAYARD 100 100 300 all
+37595 strikeobj YAYARD 100 100 300 all
+37595 strikeobj GAPILE 100 100 300 all
+37595 strikeobj NAHAND 100 100 300 all
+37595 strikeobj YABRCK 100 100 300 all
+37595 killhouse PsiCorps_House 3
+37595 killhouse UnitedStates_House 3
+37595 killhouse ScorpionCell_House 3
+37595 killhouse Guild2_House 3
+37595 place HTNK
+37595 produce HTNK
+37795 killhouse PsiCorps_House 3
+37795 killhouse UnitedStates_House 3
+37795 killhouse ScorpionCell_House 3
+37795 killhouse Guild2_House 3
+37795 place HTNK
+37795 produce HTNK
+37995 killhouse PsiCorps_House 3
+37995 killhouse UnitedStates_House 3
+37995 killhouse ScorpionCell_House 3
+37995 killhouse Guild2_House 3
+37995 place HTNK
+37995 produce HTNK
+38195 killhouse PsiCorps_House 3
+38195 killhouse UnitedStates_House 3
+38195 killhouse ScorpionCell_House 3
+38195 killhouse Guild2_House 3
+38195 place HTNK
+38195 produce HTNK
+38195 strikeobj * 100 100 300 all
+38196 waitgone * 100 100 300 400
+38198 waittrigger 01000315 2500
+38499 quit
