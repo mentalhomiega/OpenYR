@@ -1,0 +1,45 @@
+; The advanced Computer AI builds an MCV (SMCV) for a new ore field and lets it leave the war factory (NAWEAP) before it sends it there.
+; An order in the door was lost: the vehicle drove to the field, turned back to the base and went a second time, or never got out.
+; Expected with ComputerAI=Advanced: from the first SMCV after frame 8000 that is not in limbo on, no "mission Area Guard" with a way to 69,70.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-mcv-door.txt -AICountries 5 -Seconds 160 -Uncapped -Settings "[Settings]`nComputerAI=Advanced`nCredits=5000" -Filter "aireason .* SMCV|where SMCV of .* limbo 0|Exception"
+10 command CenterBase
+20 reveal
+990 enemy NADEPT 58 96
+1000 enemy NAPOWR 58 92
+1001 enemy NAPOWR 62 92
+1002 enemy NAREFN 66 92
+1003 enemy NAHAND 74 92
+1004 enemy NAWEAP 58 100
+2002 kill NACNST
+10000 where SMCV
+10100 where SMCV
+10200 where SMCV
+10300 where SMCV
+10400 where SMCV
+10500 where SMCV
+10600 where SMCV
+10700 where SMCV
+10800 where SMCV
+10900 where SMCV
+11000 where SMCV
+11100 where SMCV
+11200 where SMCV
+11300 where SMCV
+11400 where SMCV
+11500 where SMCV
+11600 where SMCV
+11700 where SMCV
+11800 where SMCV
+11900 where SMCV
+12000 where SMCV
+12100 where SMCV
+12200 where SMCV
+12300 where SMCV
+12400 where SMCV
+12500 where SMCV
+12600 where SMCV
+12700 where SMCV
+12800 where SMCV
+12900 where SMCV
+13000 where SMCV
+13010 quit

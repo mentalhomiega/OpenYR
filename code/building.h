@@ -647,6 +647,7 @@ class BuildingClass : public TechnoClass
 		virtual Rect Get_Render_Rect(void) override;
 		virtual void Draw_Radial_Indicator(void) const override;
 		// Draws the weapon range ring of a selected defence when the Show defence range option is on.
+		int Defence_Range_Radius(void) const;
 		void Draw_Defence_Range(void) const;
 		virtual void Draw_Wrench_Icon(Rect const & cliprect) const override;
 		bool Is_Wrench_Shown_To(HouseClass const * viewer) const;

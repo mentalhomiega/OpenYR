@@ -6025,6 +6025,7 @@ int HouseClass::AI_Unit(void)
 	int const target = EconomyRules::Harvester_Target(Is_Advanced_AI() ? AdvancedAIRules::Harvesters_Per_Refinery(by_rules, Available_Money()) : by_rules, ref,
 		Get_First_Acted(Rule->BuildRefinery) != NULL, EconomyRules::Difficulty_Entry(Rule->AISlaveMinerNumber, level));
 	int const gatherers = Count_Resource_Gatherers();
+	int const worth_it = Is_Advanced_AI() && AdvancedAI != nullptr ? AdvancedAI->Harvesters_Worth_It() : target;
 
 	/*
 	**	A computer controlled house will try to build a replacement
@@ -6032,7 +6033,7 @@ int HouseClass::AI_Unit(void)
 	*/
 	UnitTypeClass const * harvester = Get_First_Acted(Rule->HarvesterUnit);
 	if (harvester != NULL) {
-		if (IQ >= Rule->IQHarvester && !IsTiberiumShort && !Is_Human_Player() && gatherers < target) {
+		if (IQ >= Rule->IQHarvester && !IsTiberiumShort && !Is_Human_Player() && gatherers < std::min(target, worth_it)) {
 			if ((unsigned int)harvester->Level <= (unsigned int)Control.TechLevel) {
 				BuildUnit = harvester->HeapID;
 				return(TICKS_PER_SECOND);
@@ -11561,6 +11562,13 @@ void HouseClass::AI_Super_Weapons(void)
 						Place_Special_Blast((SuperWeaponType)SuperWeapon.ID(super), cell);
 						break;
 					}
+
+					case SUPER_IRON_CURTAIN:
+						// The other computer players leave it to their teams, which the advanced one does without.
+						if (Leads_Own_Army()) {
+							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SHIELD));
+						}
+						break;
 
 					case SUPER_LIGHTNING_STORM:
 						// One storm at a time (HouseClass::Fire_LightningStorm).

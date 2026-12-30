@@ -1045,6 +1045,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	RAMFileClass launch_file(launch_text.data(), static_cast<int>(launch_text.size()));
 	ini.Load(launch_file, false);
 	SpawnConfig.Read_INI(ini);
+	SpawnConfig.PeopleHere = AutoTest_Active() && ini.Get_Bool("Settings", "PeopleHere", false);
 	Spawner_Log_Unread(SpawnConfig);
 
 	SpawnerConfigClass::LaunchType const launch_type = SpawnConfig.Launch_Type();

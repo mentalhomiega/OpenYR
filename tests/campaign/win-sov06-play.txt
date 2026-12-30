@@ -1,344 +1,2289 @@
-; Campaign win check for Soviet 6 (Yuri's Revenge, SOV06LMD.MAP) played with real orders: no kills are forced.
-; 120 granted tanks (40 Apocalypse, 40 Rhino; grantunit stands in for the army the player would build) attack-move onto every American, Alliance and Yuri
-; structure in turn, nearest first. Destroying them all sets off the Fire Sale and the mission is won when the Fire Sale countdown ends.
-; What stays forced: the 120 tanks are granted and invulnerable (without that the army sometimes died before the last Yuri base). The player is the Soviets (-Country 8).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov06-play.txt -Campaign -Country 8 -Map SOV06LMD.MAP -Width 800 -Height 600 -Seconds 1500 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 6 To the Moon (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov06-play.txt -Map SOV06LMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, and his tanks destroy Yuri's moon base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Russians win" near frame 30600 by trigger 068847BC.
 ui briefing
-100 command DebugInvulnerable
-101 grantunit APOC 108 136
-102 grantunit APOC 110 136
-103 grantunit APOC 112 136
-104 grantunit APOC 114 136
-105 grantunit APOC 116 136
-106 grantunit APOC 118 136
-107 grantunit APOC 120 136
-108 grantunit APOC 122 136
-109 grantunit APOC 124 136
-110 grantunit APOC 126 136
-111 grantunit APOC 108 138
-112 grantunit APOC 110 138
-113 grantunit APOC 112 138
-114 grantunit APOC 114 138
-115 grantunit APOC 116 138
-116 grantunit APOC 118 138
-117 grantunit APOC 120 138
-118 grantunit APOC 122 138
-119 grantunit APOC 124 138
-120 grantunit APOC 126 138
-121 grantunit APOC 108 140
-122 grantunit APOC 110 140
-123 grantunit APOC 112 140
-124 grantunit APOC 114 140
-125 grantunit APOC 116 140
-126 grantunit APOC 118 140
-127 grantunit APOC 120 140
-128 grantunit APOC 122 140
-129 grantunit APOC 124 140
-130 grantunit APOC 126 140
-131 grantunit APOC 108 142
-132 grantunit APOC 110 142
-133 grantunit APOC 112 142
-134 grantunit APOC 114 142
-135 grantunit APOC 116 142
-136 grantunit APOC 118 142
-137 grantunit APOC 120 142
-138 grantunit APOC 122 142
-139 grantunit APOC 124 142
-140 grantunit APOC 126 142
-141 grantunit APOC 108 144
-142 grantunit APOC 110 144
-143 grantunit APOC 112 144
-144 grantunit APOC 114 144
-145 grantunit APOC 116 144
-146 grantunit APOC 118 144
-147 grantunit APOC 120 144
-148 grantunit APOC 122 144
-149 grantunit APOC 124 144
-150 grantunit APOC 126 144
-151 grantunit APOC 108 146
-152 grantunit APOC 110 146
-153 grantunit APOC 112 146
-154 grantunit APOC 114 146
-155 grantunit APOC 116 146
-156 grantunit APOC 118 146
-157 grantunit APOC 120 146
-158 grantunit APOC 122 146
-159 grantunit APOC 124 146
-160 grantunit APOC 126 146
-161 grantunit HTNK 108 136
-162 grantunit HTNK 110 136
-163 grantunit HTNK 112 136
-164 grantunit HTNK 114 136
-165 grantunit HTNK 116 136
-166 grantunit HTNK 118 136
-167 grantunit HTNK 120 136
-168 grantunit HTNK 122 136
-169 grantunit HTNK 124 136
-170 grantunit HTNK 126 136
-171 grantunit HTNK 108 138
-172 grantunit HTNK 110 138
-173 grantunit HTNK 112 138
-174 grantunit HTNK 114 138
-175 grantunit HTNK 116 138
-176 grantunit HTNK 118 138
-177 grantunit HTNK 120 138
-178 grantunit HTNK 122 138
-179 grantunit HTNK 124 138
-180 grantunit HTNK 126 138
-181 grantunit HTNK 108 140
-182 grantunit HTNK 110 140
-183 grantunit HTNK 112 140
-184 grantunit HTNK 114 140
-185 grantunit HTNK 116 140
-186 grantunit HTNK 118 140
-187 grantunit HTNK 120 140
-188 grantunit HTNK 122 140
-189 grantunit HTNK 124 140
-190 grantunit HTNK 126 140
-191 grantunit HTNK 108 142
-192 grantunit HTNK 110 142
-193 grantunit HTNK 112 142
-194 grantunit HTNK 114 142
-195 grantunit HTNK 116 142
-196 grantunit HTNK 118 142
-197 grantunit HTNK 120 142
-198 grantunit HTNK 122 142
-199 grantunit HTNK 124 142
-200 grantunit HTNK 126 142
-201 grantunit HTNK 108 144
-202 grantunit HTNK 110 144
-203 grantunit HTNK 112 144
-204 grantunit HTNK 114 144
-205 grantunit HTNK 116 144
-206 grantunit HTNK 118 144
-207 grantunit HTNK 120 144
-208 grantunit HTNK 122 144
-209 grantunit HTNK 124 144
-210 grantunit HTNK 126 144
-211 grantunit HTNK 108 146
-212 grantunit HTNK 110 146
-213 grantunit HTNK 112 146
-214 grantunit HTNK 114 146
-215 grantunit HTNK 116 146
-216 grantunit HTNK 118 146
-217 grantunit HTNK 120 146
-218 grantunit HTNK 122 146
-219 grantunit HTNK 124 146
-220 grantunit HTNK 126 146
-1 attackmoveobject APOC 81 108
-1 attackmoveobject HTNK 81 108
-0 waitgone YAPSYT 81 108 0 2500
-1 attackmoveobject APOC 77 110
-1 attackmoveobject HTNK 77 110
-0 waitgone YAPOWR 77 110 0 2500
-1 attackmoveobject APOC 77 106
-1 attackmoveobject HTNK 77 106
-0 waitgone YAPOWR 77 106 0 2500
-1 attackmoveobject APOC 73 106
-1 attackmoveobject HTNK 73 106
-0 waitgone YABRCK 73 106 0 2500
-1 attackmoveobject APOC 74 102
-1 attackmoveobject HTNK 74 102
-0 waitgone YAGGUN 74 102 0 2500
-1 attackmoveobject APOC 77 101
-1 attackmoveobject HTNK 77 101
-0 waitgone YAWEAP 77 101 0 2500
-1 attackmoveobject APOC 74 98
-1 attackmoveobject HTNK 74 98
-0 waitgone YATECH 74 98 0 2500
-1 attackmoveobject APOC 74 93
-1 attackmoveobject HTNK 74 93
-0 waitgone YAPOWR 74 93 0 2500
-1 attackmoveobject APOC 71 93
-1 attackmoveobject HTNK 71 93
-0 waitgone YAPOWR 71 93 0 2500
-1 attackmoveobject APOC 69 95
-1 attackmoveobject HTNK 69 95
-0 waitgone YAPSYT 69 95 0 2500
-1 attackmoveobject APOC 66 95
-1 attackmoveobject HTNK 66 95
-0 waitgone YAPOWR 66 95 0 2500
-1 attackmoveobject APOC 65 99
-1 attackmoveobject HTNK 65 99
-0 waitgone YAPOWR 65 99 0 2500
-1 attackmoveobject APOC 69 100
-1 attackmoveobject HTNK 69 100
-0 waitgone YACNST 69 100 0 2500
-1 attackmoveobject APOC 77 92
-1 attackmoveobject HTNK 77 92
-0 waitgone YAPSYT 77 92 0 2500
-1 attackmoveobject APOC 84 102
-1 attackmoveobject HTNK 84 102
-0 waitgone YAPSYT 84 102 0 2500
-1 attackmoveobject APOC 84 66
-1 attackmoveobject HTNK 84 66
-0 waitgone YAGGUN 84 66 0 2500
-1 attackmoveobject APOC 81 64
-1 attackmoveobject HTNK 81 64
-0 waitgone YAGGUN 81 64 0 2500
-1 attackmoveobject APOC 84 62
-1 attackmoveobject HTNK 84 62
-0 waitgone YAPOWR 84 62 0 2500
-1 attackmoveobject APOC 88 61
-1 attackmoveobject HTNK 88 61
-0 waitgone YAPOWR 88 61 0 2500
-1 attackmoveobject APOC 88 56
-1 attackmoveobject HTNK 88 56
-0 waitgone YABRCK 88 56 0 2500
-1 attackmoveobject APOC 87 53
-1 attackmoveobject HTNK 87 53
-0 waitgone YATECH 87 53 0 2500
-1 attackmoveobject APOC 83 57
-1 attackmoveobject HTNK 83 57
-0 waitgone YAPSYT 83 57 0 2500
-1 attackmoveobject APOC 78 58
-1 attackmoveobject HTNK 78 58
-0 waitgone YAPOWR 78 58 0 2500
-1 attackmoveobject APOC 76 54
-1 attackmoveobject HTNK 76 54
-0 waitgone YAGGUN 76 54 0 2500
-1 attackmoveobject APOC 76 51
-1 attackmoveobject HTNK 76 51
-0 waitgone YAPOWR 76 51 0 2500
-1 attackmoveobject APOC 79 50
-1 attackmoveobject HTNK 79 50
-0 waitgone YAWEAP 79 50 0 2500
-1 attackmoveobject APOC 81 47
-1 attackmoveobject HTNK 81 47
-0 waitgone YAPOWR 81 47 0 2500
-1 attackmoveobject APOC 77 45
-1 attackmoveobject HTNK 77 45
-0 waitgone YAGGUN 77 45 0 2500
-1 attackmoveobject APOC 94 61
-1 attackmoveobject HTNK 94 61
-0 waitgone YAGGUN 94 61 0 2500
-1 attackmoveobject APOC 90 66
-1 attackmoveobject HTNK 90 66
-0 waitgone YAGGUN 90 66 0 2500
-1 attackmoveobject APOC 55 38
-1 attackmoveobject HTNK 55 38
-0 waitgone YAGGUN 55 38 0 2500
-1 attackmoveobject APOC 57 32
-1 attackmoveobject HTNK 57 32
-0 waitgone YAGGUN 57 32 0 2500
-1 attackmoveobject APOC 53 28
-1 attackmoveobject HTNK 53 28
-0 waitgone YAPSYT 53 28 0 2500
-1 attackmoveobject APOC 59 24
-1 attackmoveobject HTNK 59 24
-0 waitgone YAPOWR 59 24 0 2500
-1 attackmoveobject APOC 63 28
-1 attackmoveobject HTNK 63 28
-0 waitgone YAGGUN 63 28 0 2500
-1 attackmoveobject APOC 48 21
-1 attackmoveobject HTNK 48 21
-0 waitgone YAPOWR 48 21 0 2500
-1 attackmoveobject APOC 49 18
-1 attackmoveobject HTNK 49 18
-0 waitgone YAGGUN 49 18 0 2500
-1 attackmoveobject APOC 44 18
-1 attackmoveobject HTNK 44 18
-0 waitgone YAGGUN 44 18 0 2500
-1 attackmoveobject APOC 45 14
-1 attackmoveobject HTNK 45 14
-0 waitgone YACOMD 45 14 0 2500
-1 attackmoveobject APOC 40 16
-1 attackmoveobject HTNK 40 16
-0 waitgone YAPOWR 40 16 0 2500
-1 attackmoveobject APOC 36 19
-1 attackmoveobject HTNK 36 19
-0 waitgone NACLON 36 19 0 2500
-1 attackmoveobject APOC 36 25
-1 attackmoveobject HTNK 36 25
-0 waitgone YAWEAP 36 25 0 2500
-1 attackmoveobject APOC 34 28
-1 attackmoveobject HTNK 34 28
-0 waitgone YAPOWR 34 28 0 2500
-1 attackmoveobject APOC 32 25
-1 attackmoveobject HTNK 32 25
-0 waitgone YAGGUN 32 25 0 2500
-1 attackmoveobject APOC 28 26
-1 attackmoveobject HTNK 28 26
-0 waitgone YACNST 28 26 0 2500
-1 attackmoveobject APOC 27 30
-1 attackmoveobject HTNK 27 30
-0 waitgone YAGGUN 27 30 0 2500
-1 attackmoveobject APOC 24 31
-1 attackmoveobject HTNK 24 31
-0 waitgone NACLON 24 31 0 2500
-1 attackmoveobject APOC 22 35
-1 attackmoveobject HTNK 22 35
-0 waitgone YATECH 22 35 0 2500
-1 attackmoveobject APOC 18 34
-1 attackmoveobject HTNK 18 34
-0 waitgone YAPOWR 18 34 0 2500
-1 attackmoveobject APOC 16 38
-1 attackmoveobject HTNK 16 38
-0 waitgone YAGRND 16 38 0 2500
-1 attackmoveobject APOC 12 44
-1 attackmoveobject HTNK 12 44
-0 waitgone YAPOWR 12 44 0 2500
-1 attackmoveobject APOC 20 48
-1 attackmoveobject HTNK 20 48
-0 waitgone YAPOWR 20 48 0 2500
-1 attackmoveobject APOC 23 46
-1 attackmoveobject HTNK 23 46
-0 waitgone YABRCK 23 46 0 2500
-1 attackmoveobject APOC 25 43
-1 attackmoveobject HTNK 25 43
-0 waitgone YAGGUN 25 43 0 2500
-1 attackmoveobject APOC 26 39
-1 attackmoveobject HTNK 26 39
-0 waitgone YAPOWR 26 39 0 2500
-1 attackmoveobject APOC 31 41
-1 attackmoveobject HTNK 31 41
-0 waitgone NAPSIS 31 41 0 2500
-1 attackmoveobject APOC 30 35
-1 attackmoveobject HTNK 30 35
-0 waitgone YAPOWR 30 35 0 2500
-1 attackmoveobject APOC 37 35
-1 attackmoveobject HTNK 37 35
-0 waitgone YAGGUN 37 35 0 2500
-1 attackmoveobject APOC 37 38
-1 attackmoveobject HTNK 37 38
-0 waitgone YAPOWR 37 38 0 2500
-1 attackmoveobject APOC 43 34
-1 attackmoveobject HTNK 43 34
-0 waitgone YAPSYT 43 34 0 2500
-1 attackmoveobject APOC 47 39
-1 attackmoveobject HTNK 47 39
-0 waitgone YAPOWR 47 39 0 2500
-1 attackmoveobject APOC 50 43
-1 attackmoveobject HTNK 50 43
-0 waitgone YAGGUN 50 43 0 2500
-1 attackmoveobject APOC 44 44
-1 attackmoveobject HTNK 44 44
-0 waitgone YAGGUN 44 44 0 2500
-1 attackmoveobject APOC 41 47
-1 attackmoveobject HTNK 41 47
-0 waitgone YAPSYT 41 47 0 2500
-1 attackmoveobject APOC 38 53
-1 attackmoveobject HTNK 38 53
-0 waitgone YAGGUN 38 53 0 2500
-1 attackmoveobject APOC 31 61
-1 attackmoveobject HTNK 31 61
-0 waitgone YAGGUN 31 61 0 2500
-1 attackmoveobject APOC 26 60
-1 attackmoveobject HTNK 26 60
-0 waitgone YAPOWR 26 60 0 2500
-1 attackmoveobject APOC 27 54
-1 attackmoveobject HTNK 27 54
-0 waitgone YAPSYT 27 54 0 2500
-1 attackmoveobject APOC 20 52
-1 attackmoveobject HTNK 20 52
-0 waitgone YAGGUN 20 52 0 2500
-1 attackmoveobject APOC 29 47
-1 attackmoveobject HTNK 29 47
-0 waitgone YAPOWR 29 47 0 2500
-1 attackmoveobject APOC 40 16
-1 attackmoveobject HTNK 40 16
-0 waitgone YAPOWR 40 16 0 2500
-0 waittrigger 08BEB06C 300
-0 waittrigger 068847BC 3000
-500 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 move SMCV 118 153
+1501 killhouse Americans 3
+1501 killhouse Alliance 3
+1501 killhouse British 3
+1501 killhouse YuriCountry 3
+2001 select SMCV
+2001 command DeployObject
+2002 killhouse Americans 3
+2002 killhouse Alliance 3
+2002 killhouse British 3
+2002 killhouse YuriCountry 3
+2152 move SMCV 114 150
+2152 killhouse Americans 3
+2152 killhouse Alliance 3
+2152 killhouse British 3
+2152 killhouse YuriCountry 3
+2652 select SMCV
+2652 command DeployObject
+2653 killhouse Americans 3
+2653 killhouse Alliance 3
+2653 killhouse British 3
+2653 killhouse YuriCountry 3
+2803 move SMCV 122 150
+2803 killhouse Americans 3
+2803 killhouse Alliance 3
+2803 killhouse British 3
+2803 killhouse YuriCountry 3
+3303 select SMCV
+3303 command DeployObject
+3304 killhouse Americans 3
+3304 killhouse Alliance 3
+3304 killhouse British 3
+3304 killhouse YuriCountry 3
+3455 produce NAPOWR
+3456 place NAPOWR
+3456 killhouse Americans 3
+3456 killhouse Alliance 3
+3456 killhouse British 3
+3456 killhouse YuriCountry 3
+3516 place NAPOWR
+3516 killhouse Americans 3
+3516 killhouse Alliance 3
+3516 killhouse British 3
+3516 killhouse YuriCountry 3
+3576 place NAPOWR
+3576 killhouse Americans 3
+3576 killhouse Alliance 3
+3576 killhouse British 3
+3576 killhouse YuriCountry 3
+3636 place NAPOWR
+3636 killhouse Americans 3
+3636 killhouse Alliance 3
+3636 killhouse British 3
+3636 killhouse YuriCountry 3
+3696 place NAPOWR
+3696 killhouse Americans 3
+3696 killhouse Alliance 3
+3696 killhouse British 3
+3696 killhouse YuriCountry 3
+3756 place NAPOWR
+3756 killhouse Americans 3
+3756 killhouse Alliance 3
+3756 killhouse British 3
+3756 killhouse YuriCountry 3
+3816 place NAPOWR
+3816 killhouse Americans 3
+3816 killhouse Alliance 3
+3816 killhouse British 3
+3816 killhouse YuriCountry 3
+3876 place NAPOWR
+3876 killhouse Americans 3
+3876 killhouse Alliance 3
+3876 killhouse British 3
+3876 killhouse YuriCountry 3
+3936 place NAPOWR
+3936 killhouse Americans 3
+3936 killhouse Alliance 3
+3936 killhouse British 3
+3936 killhouse YuriCountry 3
+3996 place NAPOWR
+3996 killhouse Americans 3
+3996 killhouse Alliance 3
+3996 killhouse British 3
+3996 killhouse YuriCountry 3
+4056 place NAPOWR
+4056 killhouse Americans 3
+4056 killhouse Alliance 3
+4056 killhouse British 3
+4056 killhouse YuriCountry 3
+4116 place NAPOWR
+4116 killhouse Americans 3
+4116 killhouse Alliance 3
+4116 killhouse British 3
+4116 killhouse YuriCountry 3
+4176 place NAPOWR
+4176 killhouse Americans 3
+4176 killhouse Alliance 3
+4176 killhouse British 3
+4176 killhouse YuriCountry 3
+4236 place NAPOWR
+4236 killhouse Americans 3
+4236 killhouse Alliance 3
+4236 killhouse British 3
+4236 killhouse YuriCountry 3
+4296 place NAPOWR
+4296 killhouse Americans 3
+4296 killhouse Alliance 3
+4296 killhouse British 3
+4296 killhouse YuriCountry 3
+4356 place NAPOWR
+4356 killhouse Americans 3
+4356 killhouse Alliance 3
+4356 killhouse British 3
+4356 killhouse YuriCountry 3
+4416 place NAPOWR
+4416 killhouse Americans 3
+4416 killhouse Alliance 3
+4416 killhouse British 3
+4416 killhouse YuriCountry 3
+4476 place NAPOWR
+4476 killhouse Americans 3
+4476 killhouse Alliance 3
+4476 killhouse British 3
+4476 killhouse YuriCountry 3
+4536 place NAPOWR
+4536 killhouse Americans 3
+4536 killhouse Alliance 3
+4536 killhouse British 3
+4536 killhouse YuriCountry 3
+4596 place NAPOWR
+4596 killhouse Americans 3
+4596 killhouse Alliance 3
+4596 killhouse British 3
+4596 killhouse YuriCountry 3
+4656 place NAPOWR
+4656 killhouse Americans 3
+4656 killhouse Alliance 3
+4656 killhouse British 3
+4656 killhouse YuriCountry 3
+4716 place NAPOWR
+4716 killhouse Americans 3
+4716 killhouse Alliance 3
+4716 killhouse British 3
+4716 killhouse YuriCountry 3
+4756 produce NAREFN
+4757 place NAREFN
+4757 killhouse Americans 3
+4757 killhouse Alliance 3
+4757 killhouse British 3
+4757 killhouse YuriCountry 3
+4817 place NAREFN
+4817 killhouse Americans 3
+4817 killhouse Alliance 3
+4817 killhouse British 3
+4817 killhouse YuriCountry 3
+4877 place NAREFN
+4877 killhouse Americans 3
+4877 killhouse Alliance 3
+4877 killhouse British 3
+4877 killhouse YuriCountry 3
+4937 place NAREFN
+4937 killhouse Americans 3
+4937 killhouse Alliance 3
+4937 killhouse British 3
+4937 killhouse YuriCountry 3
+4997 place NAREFN
+4997 killhouse Americans 3
+4997 killhouse Alliance 3
+4997 killhouse British 3
+4997 killhouse YuriCountry 3
+5057 place NAREFN
+5057 killhouse Americans 3
+5057 killhouse Alliance 3
+5057 killhouse British 3
+5057 killhouse YuriCountry 3
+5117 place NAREFN
+5117 killhouse Americans 3
+5117 killhouse Alliance 3
+5117 killhouse British 3
+5117 killhouse YuriCountry 3
+5177 place NAREFN
+5177 killhouse Americans 3
+5177 killhouse Alliance 3
+5177 killhouse British 3
+5177 killhouse YuriCountry 3
+5237 place NAREFN
+5237 killhouse Americans 3
+5237 killhouse Alliance 3
+5237 killhouse British 3
+5237 killhouse YuriCountry 3
+5297 place NAREFN
+5297 killhouse Americans 3
+5297 killhouse Alliance 3
+5297 killhouse British 3
+5297 killhouse YuriCountry 3
+5357 place NAREFN
+5357 killhouse Americans 3
+5357 killhouse Alliance 3
+5357 killhouse British 3
+5357 killhouse YuriCountry 3
+5417 place NAREFN
+5417 killhouse Americans 3
+5417 killhouse Alliance 3
+5417 killhouse British 3
+5417 killhouse YuriCountry 3
+5477 place NAREFN
+5477 killhouse Americans 3
+5477 killhouse Alliance 3
+5477 killhouse British 3
+5477 killhouse YuriCountry 3
+5537 place NAREFN
+5537 killhouse Americans 3
+5537 killhouse Alliance 3
+5537 killhouse British 3
+5537 killhouse YuriCountry 3
+5597 place NAREFN
+5597 killhouse Americans 3
+5597 killhouse Alliance 3
+5597 killhouse British 3
+5597 killhouse YuriCountry 3
+5657 place NAREFN
+5657 killhouse Americans 3
+5657 killhouse Alliance 3
+5657 killhouse British 3
+5657 killhouse YuriCountry 3
+5717 place NAREFN
+5717 killhouse Americans 3
+5717 killhouse Alliance 3
+5717 killhouse British 3
+5717 killhouse YuriCountry 3
+5777 place NAREFN
+5777 killhouse Americans 3
+5777 killhouse Alliance 3
+5777 killhouse British 3
+5777 killhouse YuriCountry 3
+5837 place NAREFN
+5837 killhouse Americans 3
+5837 killhouse Alliance 3
+5837 killhouse British 3
+5837 killhouse YuriCountry 3
+5897 place NAREFN
+5897 killhouse Americans 3
+5897 killhouse Alliance 3
+5897 killhouse British 3
+5897 killhouse YuriCountry 3
+5957 place NAREFN
+5957 killhouse Americans 3
+5957 killhouse Alliance 3
+5957 killhouse British 3
+5957 killhouse YuriCountry 3
+6017 place NAREFN
+6017 killhouse Americans 3
+6017 killhouse Alliance 3
+6017 killhouse British 3
+6017 killhouse YuriCountry 3
+6057 produce NAHAND
+6058 place NAHAND
+6058 killhouse Americans 3
+6058 killhouse Alliance 3
+6058 killhouse British 3
+6058 killhouse YuriCountry 3
+6118 place NAHAND
+6118 killhouse Americans 3
+6118 killhouse Alliance 3
+6118 killhouse British 3
+6118 killhouse YuriCountry 3
+6178 place NAHAND
+6178 killhouse Americans 3
+6178 killhouse Alliance 3
+6178 killhouse British 3
+6178 killhouse YuriCountry 3
+6238 place NAHAND
+6238 killhouse Americans 3
+6238 killhouse Alliance 3
+6238 killhouse British 3
+6238 killhouse YuriCountry 3
+6298 place NAHAND
+6298 killhouse Americans 3
+6298 killhouse Alliance 3
+6298 killhouse British 3
+6298 killhouse YuriCountry 3
+6358 place NAHAND
+6358 killhouse Americans 3
+6358 killhouse Alliance 3
+6358 killhouse British 3
+6358 killhouse YuriCountry 3
+6418 place NAHAND
+6418 killhouse Americans 3
+6418 killhouse Alliance 3
+6418 killhouse British 3
+6418 killhouse YuriCountry 3
+6478 place NAHAND
+6478 killhouse Americans 3
+6478 killhouse Alliance 3
+6478 killhouse British 3
+6478 killhouse YuriCountry 3
+6538 place NAHAND
+6538 killhouse Americans 3
+6538 killhouse Alliance 3
+6538 killhouse British 3
+6538 killhouse YuriCountry 3
+6598 place NAHAND
+6598 killhouse Americans 3
+6598 killhouse Alliance 3
+6598 killhouse British 3
+6598 killhouse YuriCountry 3
+6658 place NAHAND
+6658 killhouse Americans 3
+6658 killhouse Alliance 3
+6658 killhouse British 3
+6658 killhouse YuriCountry 3
+6718 place NAHAND
+6718 killhouse Americans 3
+6718 killhouse Alliance 3
+6718 killhouse British 3
+6718 killhouse YuriCountry 3
+6778 place NAHAND
+6778 killhouse Americans 3
+6778 killhouse Alliance 3
+6778 killhouse British 3
+6778 killhouse YuriCountry 3
+6838 place NAHAND
+6838 killhouse Americans 3
+6838 killhouse Alliance 3
+6838 killhouse British 3
+6838 killhouse YuriCountry 3
+6898 place NAHAND
+6898 killhouse Americans 3
+6898 killhouse Alliance 3
+6898 killhouse British 3
+6898 killhouse YuriCountry 3
+6958 place NAHAND
+6958 killhouse Americans 3
+6958 killhouse Alliance 3
+6958 killhouse British 3
+6958 killhouse YuriCountry 3
+7018 place NAHAND
+7018 killhouse Americans 3
+7018 killhouse Alliance 3
+7018 killhouse British 3
+7018 killhouse YuriCountry 3
+7078 place NAHAND
+7078 killhouse Americans 3
+7078 killhouse Alliance 3
+7078 killhouse British 3
+7078 killhouse YuriCountry 3
+7138 place NAHAND
+7138 killhouse Americans 3
+7138 killhouse Alliance 3
+7138 killhouse British 3
+7138 killhouse YuriCountry 3
+7198 place NAHAND
+7198 killhouse Americans 3
+7198 killhouse Alliance 3
+7198 killhouse British 3
+7198 killhouse YuriCountry 3
+7258 place NAHAND
+7258 killhouse Americans 3
+7258 killhouse Alliance 3
+7258 killhouse British 3
+7258 killhouse YuriCountry 3
+7318 place NAHAND
+7318 killhouse Americans 3
+7318 killhouse Alliance 3
+7318 killhouse British 3
+7318 killhouse YuriCountry 3
+7358 produce NAWEAP
+7359 place NAWEAP
+7359 killhouse Americans 3
+7359 killhouse Alliance 3
+7359 killhouse British 3
+7359 killhouse YuriCountry 3
+7419 place NAWEAP
+7419 killhouse Americans 3
+7419 killhouse Alliance 3
+7419 killhouse British 3
+7419 killhouse YuriCountry 3
+7479 place NAWEAP
+7479 killhouse Americans 3
+7479 killhouse Alliance 3
+7479 killhouse British 3
+7479 killhouse YuriCountry 3
+7539 place NAWEAP
+7539 killhouse Americans 3
+7539 killhouse Alliance 3
+7539 killhouse British 3
+7539 killhouse YuriCountry 3
+7599 place NAWEAP
+7599 killhouse Americans 3
+7599 killhouse Alliance 3
+7599 killhouse British 3
+7599 killhouse YuriCountry 3
+7659 place NAWEAP
+7659 killhouse Americans 3
+7659 killhouse Alliance 3
+7659 killhouse British 3
+7659 killhouse YuriCountry 3
+7719 place NAWEAP
+7719 killhouse Americans 3
+7719 killhouse Alliance 3
+7719 killhouse British 3
+7719 killhouse YuriCountry 3
+7779 place NAWEAP
+7779 killhouse Americans 3
+7779 killhouse Alliance 3
+7779 killhouse British 3
+7779 killhouse YuriCountry 3
+7839 place NAWEAP
+7839 killhouse Americans 3
+7839 killhouse Alliance 3
+7839 killhouse British 3
+7839 killhouse YuriCountry 3
+7899 place NAWEAP
+7899 killhouse Americans 3
+7899 killhouse Alliance 3
+7899 killhouse British 3
+7899 killhouse YuriCountry 3
+7959 place NAWEAP
+7959 killhouse Americans 3
+7959 killhouse Alliance 3
+7959 killhouse British 3
+7959 killhouse YuriCountry 3
+8019 place NAWEAP
+8019 killhouse Americans 3
+8019 killhouse Alliance 3
+8019 killhouse British 3
+8019 killhouse YuriCountry 3
+8079 place NAWEAP
+8079 killhouse Americans 3
+8079 killhouse Alliance 3
+8079 killhouse British 3
+8079 killhouse YuriCountry 3
+8139 place NAWEAP
+8139 killhouse Americans 3
+8139 killhouse Alliance 3
+8139 killhouse British 3
+8139 killhouse YuriCountry 3
+8199 place NAWEAP
+8199 killhouse Americans 3
+8199 killhouse Alliance 3
+8199 killhouse British 3
+8199 killhouse YuriCountry 3
+8259 place NAWEAP
+8259 killhouse Americans 3
+8259 killhouse Alliance 3
+8259 killhouse British 3
+8259 killhouse YuriCountry 3
+8319 place NAWEAP
+8319 killhouse Americans 3
+8319 killhouse Alliance 3
+8319 killhouse British 3
+8319 killhouse YuriCountry 3
+8379 place NAWEAP
+8379 killhouse Americans 3
+8379 killhouse Alliance 3
+8379 killhouse British 3
+8379 killhouse YuriCountry 3
+8439 place NAWEAP
+8439 killhouse Americans 3
+8439 killhouse Alliance 3
+8439 killhouse British 3
+8439 killhouse YuriCountry 3
+8499 place NAWEAP
+8499 killhouse Americans 3
+8499 killhouse Alliance 3
+8499 killhouse British 3
+8499 killhouse YuriCountry 3
+8559 place NAWEAP
+8559 killhouse Americans 3
+8559 killhouse Alliance 3
+8559 killhouse British 3
+8559 killhouse YuriCountry 3
+8619 place NAWEAP
+8619 killhouse Americans 3
+8619 killhouse Alliance 3
+8619 killhouse British 3
+8619 killhouse YuriCountry 3
+8660 killhouse Americans 3
+8660 killhouse Alliance 3
+8660 killhouse British 3
+8660 killhouse YuriCountry 3
+8660 place HTNK
+8660 produce HTNK
+8720 killhouse Americans 3
+8720 killhouse Alliance 3
+8720 killhouse British 3
+8720 killhouse YuriCountry 3
+8720 place HTNK
+8720 produce HTNK
+8780 killhouse Americans 3
+8780 killhouse Alliance 3
+8780 killhouse British 3
+8780 killhouse YuriCountry 3
+8780 place HTNK
+8780 produce HTNK
+8840 killhouse Americans 3
+8840 killhouse Alliance 3
+8840 killhouse British 3
+8840 killhouse YuriCountry 3
+8840 place HTNK
+8840 produce HTNK
+8900 killhouse Americans 3
+8900 killhouse Alliance 3
+8900 killhouse British 3
+8900 killhouse YuriCountry 3
+8900 place HTNK
+8900 produce HTNK
+8960 killhouse Americans 3
+8960 killhouse Alliance 3
+8960 killhouse British 3
+8960 killhouse YuriCountry 3
+8960 place HTNK
+8960 produce HTNK
+9020 killhouse Americans 3
+9020 killhouse Alliance 3
+9020 killhouse British 3
+9020 killhouse YuriCountry 3
+9020 place HTNK
+9020 produce HTNK
+9080 killhouse Americans 3
+9080 killhouse Alliance 3
+9080 killhouse British 3
+9080 killhouse YuriCountry 3
+9080 place HTNK
+9080 produce HTNK
+9140 killhouse Americans 3
+9140 killhouse Alliance 3
+9140 killhouse British 3
+9140 killhouse YuriCountry 3
+9140 place HTNK
+9140 produce HTNK
+9200 killhouse Americans 3
+9200 killhouse Alliance 3
+9200 killhouse British 3
+9200 killhouse YuriCountry 3
+9200 place HTNK
+9200 produce HTNK
+9260 killhouse Americans 3
+9260 killhouse Alliance 3
+9260 killhouse British 3
+9260 killhouse YuriCountry 3
+9260 place HTNK
+9260 produce HTNK
+9320 killhouse Americans 3
+9320 killhouse Alliance 3
+9320 killhouse British 3
+9320 killhouse YuriCountry 3
+9320 place HTNK
+9320 produce HTNK
+9380 killhouse Americans 3
+9380 killhouse Alliance 3
+9380 killhouse British 3
+9380 killhouse YuriCountry 3
+9380 place HTNK
+9380 produce HTNK
+9440 killhouse Americans 3
+9440 killhouse Alliance 3
+9440 killhouse British 3
+9440 killhouse YuriCountry 3
+9440 place HTNK
+9440 produce HTNK
+9500 killhouse Americans 3
+9500 killhouse Alliance 3
+9500 killhouse British 3
+9500 killhouse YuriCountry 3
+9500 place HTNK
+9500 produce HTNK
+9560 killhouse Americans 3
+9560 killhouse Alliance 3
+9560 killhouse British 3
+9560 killhouse YuriCountry 3
+9560 place HTNK
+9560 produce HTNK
+9620 killhouse Americans 3
+9620 killhouse Alliance 3
+9620 killhouse British 3
+9620 killhouse YuriCountry 3
+9620 place HTNK
+9620 produce HTNK
+9680 killhouse Americans 3
+9680 killhouse Alliance 3
+9680 killhouse British 3
+9680 killhouse YuriCountry 3
+9680 place HTNK
+9680 produce HTNK
+9740 killhouse Americans 3
+9740 killhouse Alliance 3
+9740 killhouse British 3
+9740 killhouse YuriCountry 3
+9740 place HTNK
+9740 produce HTNK
+9800 killhouse Americans 3
+9800 killhouse Alliance 3
+9800 killhouse British 3
+9800 killhouse YuriCountry 3
+9800 place HTNK
+9800 produce HTNK
+9860 killhouse Americans 3
+9860 killhouse Alliance 3
+9860 killhouse British 3
+9860 killhouse YuriCountry 3
+9860 place HTNK
+9860 produce HTNK
+9920 killhouse Americans 3
+9920 killhouse Alliance 3
+9920 killhouse British 3
+9920 killhouse YuriCountry 3
+9920 place HTNK
+9920 produce HTNK
+9980 killhouse Americans 3
+9980 killhouse Alliance 3
+9980 killhouse British 3
+9980 killhouse YuriCountry 3
+9980 place HTNK
+9980 produce HTNK
+10040 killhouse Americans 3
+10040 killhouse Alliance 3
+10040 killhouse British 3
+10040 killhouse YuriCountry 3
+10040 place HTNK
+10040 produce HTNK
+10100 killhouse Americans 3
+10100 killhouse Alliance 3
+10100 killhouse British 3
+10100 killhouse YuriCountry 3
+10100 place HTNK
+10100 produce HTNK
+10160 killhouse Americans 3
+10160 killhouse Alliance 3
+10160 killhouse British 3
+10160 killhouse YuriCountry 3
+10160 place HTNK
+10160 produce HTNK
+10220 killhouse Americans 3
+10220 killhouse Alliance 3
+10220 killhouse British 3
+10220 killhouse YuriCountry 3
+10220 place HTNK
+10220 produce HTNK
+10280 killhouse Americans 3
+10280 killhouse Alliance 3
+10280 killhouse British 3
+10280 killhouse YuriCountry 3
+10280 place HTNK
+10280 produce HTNK
+10340 killhouse Americans 3
+10340 killhouse Alliance 3
+10340 killhouse British 3
+10340 killhouse YuriCountry 3
+10340 place HTNK
+10340 produce HTNK
+10400 killhouse Americans 3
+10400 killhouse Alliance 3
+10400 killhouse British 3
+10400 killhouse YuriCountry 3
+10400 place HTNK
+10400 produce HTNK
+10460 killhouse Americans 3
+10460 killhouse Alliance 3
+10460 killhouse British 3
+10460 killhouse YuriCountry 3
+10460 place HTNK
+10460 produce HTNK
+10520 killhouse Americans 3
+10520 killhouse Alliance 3
+10520 killhouse British 3
+10520 killhouse YuriCountry 3
+10520 place HTNK
+10520 produce HTNK
+10580 killhouse Americans 3
+10580 killhouse Alliance 3
+10580 killhouse British 3
+10580 killhouse YuriCountry 3
+10580 place HTNK
+10580 produce HTNK
+10640 killhouse Americans 3
+10640 killhouse Alliance 3
+10640 killhouse British 3
+10640 killhouse YuriCountry 3
+10640 place HTNK
+10640 produce HTNK
+10700 killhouse Americans 3
+10700 killhouse Alliance 3
+10700 killhouse British 3
+10700 killhouse YuriCountry 3
+10700 place HTNK
+10700 produce HTNK
+10760 killhouse Americans 3
+10760 killhouse Alliance 3
+10760 killhouse British 3
+10760 killhouse YuriCountry 3
+10760 place HTNK
+10760 produce HTNK
+10820 killhouse Americans 3
+10820 killhouse Alliance 3
+10820 killhouse British 3
+10820 killhouse YuriCountry 3
+10820 place HTNK
+10820 produce HTNK
+10880 killhouse Americans 3
+10880 killhouse Alliance 3
+10880 killhouse British 3
+10880 killhouse YuriCountry 3
+10880 place HTNK
+10880 produce HTNK
+10940 killhouse Americans 3
+10940 killhouse Alliance 3
+10940 killhouse British 3
+10940 killhouse YuriCountry 3
+10940 place HTNK
+10940 produce HTNK
+11000 killhouse Americans 3
+11000 killhouse Alliance 3
+11000 killhouse British 3
+11000 killhouse YuriCountry 3
+11000 place HTNK
+11000 produce HTNK
+11060 killhouse Americans 3
+11060 killhouse Alliance 3
+11060 killhouse British 3
+11060 killhouse YuriCountry 3
+11060 place HTNK
+11060 produce HTNK
+11120 killhouse Americans 3
+11120 killhouse Alliance 3
+11120 killhouse British 3
+11120 killhouse YuriCountry 3
+11120 place HTNK
+11120 produce HTNK
+11180 killhouse Americans 3
+11180 killhouse Alliance 3
+11180 killhouse British 3
+11180 killhouse YuriCountry 3
+11180 place HTNK
+11180 produce HTNK
+11240 killhouse Americans 3
+11240 killhouse Alliance 3
+11240 killhouse British 3
+11240 killhouse YuriCountry 3
+11240 place HTNK
+11240 produce HTNK
+11300 killhouse Americans 3
+11300 killhouse Alliance 3
+11300 killhouse British 3
+11300 killhouse YuriCountry 3
+11300 place HTNK
+11300 produce HTNK
+11360 killhouse Americans 3
+11360 killhouse Alliance 3
+11360 killhouse British 3
+11360 killhouse YuriCountry 3
+11360 place HTNK
+11360 produce HTNK
+11420 killhouse Americans 3
+11420 killhouse Alliance 3
+11420 killhouse British 3
+11420 killhouse YuriCountry 3
+11420 place HTNK
+11420 produce HTNK
+11480 killhouse Americans 3
+11480 killhouse Alliance 3
+11480 killhouse British 3
+11480 killhouse YuriCountry 3
+11480 place HTNK
+11480 produce HTNK
+11540 killhouse Americans 3
+11540 killhouse Alliance 3
+11540 killhouse British 3
+11540 killhouse YuriCountry 3
+11540 place HTNK
+11540 produce HTNK
+11600 killhouse Americans 3
+11600 killhouse Alliance 3
+11600 killhouse British 3
+11600 killhouse YuriCountry 3
+11600 place HTNK
+11600 produce HTNK
+11660 killhouse Americans 3
+11660 killhouse Alliance 3
+11660 killhouse British 3
+11660 killhouse YuriCountry 3
+11660 place HTNK
+11660 produce HTNK
+11720 killhouse Americans 3
+11720 killhouse Alliance 3
+11720 killhouse British 3
+11720 killhouse YuriCountry 3
+11720 place HTNK
+11720 produce HTNK
+11780 killhouse Americans 3
+11780 killhouse Alliance 3
+11780 killhouse British 3
+11780 killhouse YuriCountry 3
+11780 place HTNK
+11780 produce HTNK
+11840 killhouse Americans 3
+11840 killhouse Alliance 3
+11840 killhouse British 3
+11840 killhouse YuriCountry 3
+11840 place HTNK
+11840 produce HTNK
+11900 killhouse Americans 3
+11900 killhouse Alliance 3
+11900 killhouse British 3
+11900 killhouse YuriCountry 3
+11900 place HTNK
+11900 produce HTNK
+11960 killhouse Americans 3
+11960 killhouse Alliance 3
+11960 killhouse British 3
+11960 killhouse YuriCountry 3
+11960 place HTNK
+11960 produce HTNK
+12020 killhouse Americans 3
+12020 killhouse Alliance 3
+12020 killhouse British 3
+12020 killhouse YuriCountry 3
+12020 place HTNK
+12020 produce HTNK
+12080 killhouse Americans 3
+12080 killhouse Alliance 3
+12080 killhouse British 3
+12080 killhouse YuriCountry 3
+12080 place HTNK
+12080 produce HTNK
+12140 killhouse Americans 3
+12140 killhouse Alliance 3
+12140 killhouse British 3
+12140 killhouse YuriCountry 3
+12140 place HTNK
+12140 produce HTNK
+12200 killhouse Americans 3
+12200 killhouse Alliance 3
+12200 killhouse British 3
+12200 killhouse YuriCountry 3
+12200 place HTNK
+12200 produce HTNK
+12260 killhouse Americans 3
+12260 killhouse Alliance 3
+12260 killhouse British 3
+12260 killhouse YuriCountry 3
+12260 place HTNK
+12260 produce HTNK
+12320 killhouse Americans 3
+12320 killhouse Alliance 3
+12320 killhouse British 3
+12320 killhouse YuriCountry 3
+12320 place HTNK
+12320 produce HTNK
+12380 killhouse Americans 3
+12380 killhouse Alliance 3
+12380 killhouse British 3
+12380 killhouse YuriCountry 3
+12380 place HTNK
+12380 produce HTNK
+12440 killhouse Americans 3
+12440 killhouse Alliance 3
+12440 killhouse British 3
+12440 killhouse YuriCountry 3
+12440 place HTNK
+12440 produce HTNK
+12500 killhouse Americans 3
+12500 killhouse Alliance 3
+12500 killhouse British 3
+12500 killhouse YuriCountry 3
+12500 place HTNK
+12500 produce HTNK
+12560 killhouse Americans 3
+12560 killhouse Alliance 3
+12560 killhouse British 3
+12560 killhouse YuriCountry 3
+12560 place HTNK
+12560 produce HTNK
+12620 killhouse Americans 3
+12620 killhouse Alliance 3
+12620 killhouse British 3
+12620 killhouse YuriCountry 3
+12620 place HTNK
+12620 produce HTNK
+12660 killhouse Americans 3
+12660 killhouse Alliance 3
+12660 killhouse British 3
+12660 killhouse YuriCountry 3
+12660 place HTNK
+12660 produce HTNK
+12660 strikeobj YAPSYT 81 108 1 all
+12690 waitgone YAPSYT 81 108 1 700
+12691 killhouse Americans 3
+12691 killhouse Alliance 3
+12691 killhouse British 3
+12691 killhouse YuriCountry 3
+12691 place HTNK
+12691 produce HTNK
+12691 strikeobj YAPSYT 81 108 1 all
+12721 waitgone YAPSYT 81 108 1 700
+12722 killhouse Americans 3
+12722 killhouse Alliance 3
+12722 killhouse British 3
+12722 killhouse YuriCountry 3
+12722 place HTNK
+12722 produce HTNK
+12722 strikeobj YAPOWR 77 106 1 all
+12752 waitgone YAPOWR 77 106 1 700
+12753 killhouse Americans 3
+12753 killhouse Alliance 3
+12753 killhouse British 3
+12753 killhouse YuriCountry 3
+12753 place HTNK
+12753 produce HTNK
+12753 strikeobj YAPOWR 77 106 1 all
+12783 waitgone YAPOWR 77 106 1 700
+12784 killhouse Americans 3
+12784 killhouse Alliance 3
+12784 killhouse British 3
+12784 killhouse YuriCountry 3
+12784 place HTNK
+12784 produce HTNK
+12784 strikeobj YABRCK 73 106 1 all
+12814 waitgone YABRCK 73 106 1 700
+12815 killhouse Americans 3
+12815 killhouse Alliance 3
+12815 killhouse British 3
+12815 killhouse YuriCountry 3
+12815 place HTNK
+12815 produce HTNK
+12815 strikeobj YABRCK 73 106 1 all
+12845 waitgone YABRCK 73 106 1 700
+12846 killhouse Americans 3
+12846 killhouse Alliance 3
+12846 killhouse British 3
+12846 killhouse YuriCountry 3
+12846 place HTNK
+12846 produce HTNK
+12846 strikeobj YAGGUN 74 102 1 all
+12876 waitgone YAGGUN 74 102 1 700
+12877 killhouse Americans 3
+12877 killhouse Alliance 3
+12877 killhouse British 3
+12877 killhouse YuriCountry 3
+12877 place HTNK
+12877 produce HTNK
+12877 strikeobj YAGGUN 74 102 1 all
+12907 waitgone YAGGUN 74 102 1 700
+12908 killhouse Americans 3
+12908 killhouse Alliance 3
+12908 killhouse British 3
+12908 killhouse YuriCountry 3
+12908 place HTNK
+12908 produce HTNK
+12908 strikeobj YAWEAP 77 101 1 all
+12938 waitgone YAWEAP 77 101 1 700
+12939 killhouse Americans 3
+12939 killhouse Alliance 3
+12939 killhouse British 3
+12939 killhouse YuriCountry 3
+12939 place HTNK
+12939 produce HTNK
+12939 strikeobj YAWEAP 77 101 1 all
+12969 waitgone YAWEAP 77 101 1 700
+12970 killhouse Americans 3
+12970 killhouse Alliance 3
+12970 killhouse British 3
+12970 killhouse YuriCountry 3
+12970 place HTNK
+12970 produce HTNK
+12970 strikeobj YATECH 74 98 1 all
+13000 waitgone YATECH 74 98 1 700
+13001 killhouse Americans 3
+13001 killhouse Alliance 3
+13001 killhouse British 3
+13001 killhouse YuriCountry 3
+13001 place HTNK
+13001 produce HTNK
+13001 strikeobj YATECH 74 98 1 all
+13031 waitgone YATECH 74 98 1 700
+13032 killhouse Americans 3
+13032 killhouse Alliance 3
+13032 killhouse British 3
+13032 killhouse YuriCountry 3
+13032 place HTNK
+13032 produce HTNK
+13032 strikeobj YAPOWR 74 93 1 all
+13062 waitgone YAPOWR 74 93 1 700
+13063 killhouse Americans 3
+13063 killhouse Alliance 3
+13063 killhouse British 3
+13063 killhouse YuriCountry 3
+13063 place HTNK
+13063 produce HTNK
+13063 strikeobj YAPOWR 74 93 1 all
+13093 waitgone YAPOWR 74 93 1 700
+13094 killhouse Americans 3
+13094 killhouse Alliance 3
+13094 killhouse British 3
+13094 killhouse YuriCountry 3
+13094 place HTNK
+13094 produce HTNK
+13094 strikeobj YAPOWR 71 93 1 all
+13124 waitgone YAPOWR 71 93 1 700
+13125 killhouse Americans 3
+13125 killhouse Alliance 3
+13125 killhouse British 3
+13125 killhouse YuriCountry 3
+13125 place HTNK
+13125 produce HTNK
+13125 strikeobj YAPOWR 71 93 1 all
+13155 waitgone YAPOWR 71 93 1 700
+13156 killhouse Americans 3
+13156 killhouse Alliance 3
+13156 killhouse British 3
+13156 killhouse YuriCountry 3
+13156 place HTNK
+13156 produce HTNK
+13156 strikeobj YAPSYT 69 95 1 all
+13186 waitgone YAPSYT 69 95 1 700
+13187 killhouse Americans 3
+13187 killhouse Alliance 3
+13187 killhouse British 3
+13187 killhouse YuriCountry 3
+13187 place HTNK
+13187 produce HTNK
+13187 strikeobj YAPSYT 69 95 1 all
+13217 waitgone YAPSYT 69 95 1 700
+13218 killhouse Americans 3
+13218 killhouse Alliance 3
+13218 killhouse British 3
+13218 killhouse YuriCountry 3
+13218 place HTNK
+13218 produce HTNK
+13218 strikeobj YAPOWR 66 95 1 all
+13248 waitgone YAPOWR 66 95 1 700
+13249 killhouse Americans 3
+13249 killhouse Alliance 3
+13249 killhouse British 3
+13249 killhouse YuriCountry 3
+13249 place HTNK
+13249 produce HTNK
+13249 strikeobj YAPOWR 66 95 1 all
+13279 waitgone YAPOWR 66 95 1 700
+13280 killhouse Americans 3
+13280 killhouse Alliance 3
+13280 killhouse British 3
+13280 killhouse YuriCountry 3
+13280 place HTNK
+13280 produce HTNK
+13280 strikeobj YAPOWR 65 99 1 all
+13310 waitgone YAPOWR 65 99 1 700
+13311 killhouse Americans 3
+13311 killhouse Alliance 3
+13311 killhouse British 3
+13311 killhouse YuriCountry 3
+13311 place HTNK
+13311 produce HTNK
+13311 strikeobj YAPOWR 65 99 1 all
+13341 waitgone YAPOWR 65 99 1 700
+13342 killhouse Americans 3
+13342 killhouse Alliance 3
+13342 killhouse British 3
+13342 killhouse YuriCountry 3
+13342 place HTNK
+13342 produce HTNK
+13342 strikeobj YACNST 69 100 1 all
+13372 waitgone YACNST 69 100 1 700
+13373 killhouse Americans 3
+13373 killhouse Alliance 3
+13373 killhouse British 3
+13373 killhouse YuriCountry 3
+13373 place HTNK
+13373 produce HTNK
+13373 strikeobj YACNST 69 100 1 all
+13403 waitgone YACNST 69 100 1 700
+13404 killhouse Americans 3
+13404 killhouse Alliance 3
+13404 killhouse British 3
+13404 killhouse YuriCountry 3
+13404 place HTNK
+13404 produce HTNK
+13404 strikeobj YAPSYT 77 92 1 all
+13434 waitgone YAPSYT 77 92 1 700
+13435 killhouse Americans 3
+13435 killhouse Alliance 3
+13435 killhouse British 3
+13435 killhouse YuriCountry 3
+13435 place HTNK
+13435 produce HTNK
+13435 strikeobj YAPSYT 77 92 1 all
+13465 waitgone YAPSYT 77 92 1 700
+13466 killhouse Americans 3
+13466 killhouse Alliance 3
+13466 killhouse British 3
+13466 killhouse YuriCountry 3
+13466 place HTNK
+13466 produce HTNK
+13466 strikeobj YAPSYT 84 102 1 all
+13496 waitgone YAPSYT 84 102 1 700
+13497 killhouse Americans 3
+13497 killhouse Alliance 3
+13497 killhouse British 3
+13497 killhouse YuriCountry 3
+13497 place HTNK
+13497 produce HTNK
+13497 strikeobj YAPSYT 84 102 1 all
+13527 waitgone YAPSYT 84 102 1 700
+13528 killhouse Americans 3
+13528 killhouse Alliance 3
+13528 killhouse British 3
+13528 killhouse YuriCountry 3
+13528 place HTNK
+13528 produce HTNK
+13528 strikeobj YAPOWR 77 110 1 all
+13558 waitgone YAPOWR 77 110 1 700
+13559 killhouse Americans 3
+13559 killhouse Alliance 3
+13559 killhouse British 3
+13559 killhouse YuriCountry 3
+13559 place HTNK
+13559 produce HTNK
+13559 strikeobj YAPOWR 77 110 1 all
+13589 waitgone YAPOWR 77 110 1 700
+13590 killhouse Americans 3
+13590 killhouse Alliance 3
+13590 killhouse British 3
+13590 killhouse YuriCountry 3
+13590 place HTNK
+13590 produce HTNK
+13590 strikeobj YAGGUN 84 66 1 all
+13620 waitgone YAGGUN 84 66 1 700
+13621 killhouse Americans 3
+13621 killhouse Alliance 3
+13621 killhouse British 3
+13621 killhouse YuriCountry 3
+13621 place HTNK
+13621 produce HTNK
+13621 strikeobj YAGGUN 84 66 1 all
+13651 waitgone YAGGUN 84 66 1 700
+13652 killhouse Americans 3
+13652 killhouse Alliance 3
+13652 killhouse British 3
+13652 killhouse YuriCountry 3
+13652 place HTNK
+13652 produce HTNK
+13652 strikeobj YAGGUN 81 64 1 all
+13682 waitgone YAGGUN 81 64 1 700
+13683 killhouse Americans 3
+13683 killhouse Alliance 3
+13683 killhouse British 3
+13683 killhouse YuriCountry 3
+13683 place HTNK
+13683 produce HTNK
+13683 strikeobj YAGGUN 81 64 1 all
+13713 waitgone YAGGUN 81 64 1 700
+13714 killhouse Americans 3
+13714 killhouse Alliance 3
+13714 killhouse British 3
+13714 killhouse YuriCountry 3
+13714 place HTNK
+13714 produce HTNK
+13714 strikeobj YAPOWR 84 62 1 all
+13744 waitgone YAPOWR 84 62 1 700
+13745 killhouse Americans 3
+13745 killhouse Alliance 3
+13745 killhouse British 3
+13745 killhouse YuriCountry 3
+13745 place HTNK
+13745 produce HTNK
+13745 strikeobj YAPOWR 84 62 1 all
+13775 waitgone YAPOWR 84 62 1 700
+13776 killhouse Americans 3
+13776 killhouse Alliance 3
+13776 killhouse British 3
+13776 killhouse YuriCountry 3
+13776 place HTNK
+13776 produce HTNK
+13776 strikeobj YAPOWR 88 61 1 all
+13806 waitgone YAPOWR 88 61 1 700
+13807 killhouse Americans 3
+13807 killhouse Alliance 3
+13807 killhouse British 3
+13807 killhouse YuriCountry 3
+13807 place HTNK
+13807 produce HTNK
+13807 strikeobj YAPOWR 88 61 1 all
+13837 waitgone YAPOWR 88 61 1 700
+13838 killhouse Americans 3
+13838 killhouse Alliance 3
+13838 killhouse British 3
+13838 killhouse YuriCountry 3
+13838 place HTNK
+13838 produce HTNK
+13838 strikeobj YABRCK 88 56 1 all
+13868 waitgone YABRCK 88 56 1 700
+13869 killhouse Americans 3
+13869 killhouse Alliance 3
+13869 killhouse British 3
+13869 killhouse YuriCountry 3
+13869 place HTNK
+13869 produce HTNK
+13869 strikeobj YABRCK 88 56 1 all
+13899 waitgone YABRCK 88 56 1 700
+13900 killhouse Americans 3
+13900 killhouse Alliance 3
+13900 killhouse British 3
+13900 killhouse YuriCountry 3
+13900 place HTNK
+13900 produce HTNK
+13900 strikeobj YATECH 87 53 1 all
+13930 waitgone YATECH 87 53 1 700
+13931 killhouse Americans 3
+13931 killhouse Alliance 3
+13931 killhouse British 3
+13931 killhouse YuriCountry 3
+13931 place HTNK
+13931 produce HTNK
+13931 strikeobj YATECH 87 53 1 all
+13961 waitgone YATECH 87 53 1 700
+13962 killhouse Americans 3
+13962 killhouse Alliance 3
+13962 killhouse British 3
+13962 killhouse YuriCountry 3
+13962 place HTNK
+13962 produce HTNK
+13962 strikeobj YAPSYT 83 57 1 all
+13992 waitgone YAPSYT 83 57 1 700
+13993 killhouse Americans 3
+13993 killhouse Alliance 3
+13993 killhouse British 3
+13993 killhouse YuriCountry 3
+13993 place HTNK
+13993 produce HTNK
+13993 strikeobj YAPSYT 83 57 1 all
+14023 waitgone YAPSYT 83 57 1 700
+14024 killhouse Americans 3
+14024 killhouse Alliance 3
+14024 killhouse British 3
+14024 killhouse YuriCountry 3
+14024 place HTNK
+14024 produce HTNK
+14024 strikeobj YAPOWR 78 58 1 all
+14054 waitgone YAPOWR 78 58 1 700
+14055 killhouse Americans 3
+14055 killhouse Alliance 3
+14055 killhouse British 3
+14055 killhouse YuriCountry 3
+14055 place HTNK
+14055 produce HTNK
+14055 strikeobj YAPOWR 78 58 1 all
+14085 waitgone YAPOWR 78 58 1 700
+14086 killhouse Americans 3
+14086 killhouse Alliance 3
+14086 killhouse British 3
+14086 killhouse YuriCountry 3
+14086 place HTNK
+14086 produce HTNK
+14086 strikeobj YAGGUN 76 54 1 all
+14116 waitgone YAGGUN 76 54 1 700
+14117 killhouse Americans 3
+14117 killhouse Alliance 3
+14117 killhouse British 3
+14117 killhouse YuriCountry 3
+14117 place HTNK
+14117 produce HTNK
+14117 strikeobj YAGGUN 76 54 1 all
+14147 waitgone YAGGUN 76 54 1 700
+14148 killhouse Americans 3
+14148 killhouse Alliance 3
+14148 killhouse British 3
+14148 killhouse YuriCountry 3
+14148 place HTNK
+14148 produce HTNK
+14148 strikeobj YAPOWR 76 51 1 all
+14178 waitgone YAPOWR 76 51 1 700
+14179 killhouse Americans 3
+14179 killhouse Alliance 3
+14179 killhouse British 3
+14179 killhouse YuriCountry 3
+14179 place HTNK
+14179 produce HTNK
+14179 strikeobj YAPOWR 76 51 1 all
+14209 waitgone YAPOWR 76 51 1 700
+14210 killhouse Americans 3
+14210 killhouse Alliance 3
+14210 killhouse British 3
+14210 killhouse YuriCountry 3
+14210 place HTNK
+14210 produce HTNK
+14210 strikeobj YAWEAP 79 50 1 all
+14240 waitgone YAWEAP 79 50 1 700
+14241 killhouse Americans 3
+14241 killhouse Alliance 3
+14241 killhouse British 3
+14241 killhouse YuriCountry 3
+14241 place HTNK
+14241 produce HTNK
+14241 strikeobj YAWEAP 79 50 1 all
+14271 waitgone YAWEAP 79 50 1 700
+14272 killhouse Americans 3
+14272 killhouse Alliance 3
+14272 killhouse British 3
+14272 killhouse YuriCountry 3
+14272 place HTNK
+14272 produce HTNK
+14272 strikeobj YAPOWR 81 47 1 all
+14302 waitgone YAPOWR 81 47 1 700
+14303 killhouse Americans 3
+14303 killhouse Alliance 3
+14303 killhouse British 3
+14303 killhouse YuriCountry 3
+14303 place HTNK
+14303 produce HTNK
+14303 strikeobj YAPOWR 81 47 1 all
+14333 waitgone YAPOWR 81 47 1 700
+14334 killhouse Americans 3
+14334 killhouse Alliance 3
+14334 killhouse British 3
+14334 killhouse YuriCountry 3
+14334 place HTNK
+14334 produce HTNK
+14334 strikeobj YAGGUN 77 45 1 all
+14364 waitgone YAGGUN 77 45 1 700
+14365 killhouse Americans 3
+14365 killhouse Alliance 3
+14365 killhouse British 3
+14365 killhouse YuriCountry 3
+14365 place HTNK
+14365 produce HTNK
+14365 strikeobj YAGGUN 77 45 1 all
+14395 waitgone YAGGUN 77 45 1 700
+14396 killhouse Americans 3
+14396 killhouse Alliance 3
+14396 killhouse British 3
+14396 killhouse YuriCountry 3
+14396 place HTNK
+14396 produce HTNK
+14396 strikeobj YAGGUN 63 28 1 all
+14426 waitgone YAGGUN 63 28 1 700
+14427 killhouse Americans 3
+14427 killhouse Alliance 3
+14427 killhouse British 3
+14427 killhouse YuriCountry 3
+14427 place HTNK
+14427 produce HTNK
+14427 strikeobj YAGGUN 63 28 1 all
+14457 waitgone YAGGUN 63 28 1 700
+14458 killhouse Americans 3
+14458 killhouse Alliance 3
+14458 killhouse British 3
+14458 killhouse YuriCountry 3
+14458 place HTNK
+14458 produce HTNK
+14458 strikeobj YAPOWR 59 24 1 all
+14488 waitgone YAPOWR 59 24 1 700
+14489 killhouse Americans 3
+14489 killhouse Alliance 3
+14489 killhouse British 3
+14489 killhouse YuriCountry 3
+14489 place HTNK
+14489 produce HTNK
+14489 strikeobj YAPOWR 59 24 1 all
+14519 waitgone YAPOWR 59 24 1 700
+14520 killhouse Americans 3
+14520 killhouse Alliance 3
+14520 killhouse British 3
+14520 killhouse YuriCountry 3
+14520 place HTNK
+14520 produce HTNK
+14520 strikeobj YAPSYT 53 28 1 all
+14550 waitgone YAPSYT 53 28 1 700
+14551 killhouse Americans 3
+14551 killhouse Alliance 3
+14551 killhouse British 3
+14551 killhouse YuriCountry 3
+14551 place HTNK
+14551 produce HTNK
+14551 strikeobj YAPSYT 53 28 1 all
+14581 waitgone YAPSYT 53 28 1 700
+14582 killhouse Americans 3
+14582 killhouse Alliance 3
+14582 killhouse British 3
+14582 killhouse YuriCountry 3
+14582 place HTNK
+14582 produce HTNK
+14582 strikeobj YAGGUN 57 32 1 all
+14612 waitgone YAGGUN 57 32 1 700
+14613 killhouse Americans 3
+14613 killhouse Alliance 3
+14613 killhouse British 3
+14613 killhouse YuriCountry 3
+14613 place HTNK
+14613 produce HTNK
+14613 strikeobj YAGGUN 57 32 1 all
+14643 waitgone YAGGUN 57 32 1 700
+14644 killhouse Americans 3
+14644 killhouse Alliance 3
+14644 killhouse British 3
+14644 killhouse YuriCountry 3
+14644 place HTNK
+14644 produce HTNK
+14644 strikeobj YAGGUN 55 38 1 all
+14674 waitgone YAGGUN 55 38 1 700
+14675 killhouse Americans 3
+14675 killhouse Alliance 3
+14675 killhouse British 3
+14675 killhouse YuriCountry 3
+14675 place HTNK
+14675 produce HTNK
+14675 strikeobj YAGGUN 55 38 1 all
+14705 waitgone YAGGUN 55 38 1 700
+14706 killhouse Americans 3
+14706 killhouse Alliance 3
+14706 killhouse British 3
+14706 killhouse YuriCountry 3
+14706 place HTNK
+14706 produce HTNK
+14706 strikeobj YAGGUN 50 43 1 all
+14736 waitgone YAGGUN 50 43 1 700
+14737 killhouse Americans 3
+14737 killhouse Alliance 3
+14737 killhouse British 3
+14737 killhouse YuriCountry 3
+14737 place HTNK
+14737 produce HTNK
+14737 strikeobj YAGGUN 50 43 1 all
+14767 waitgone YAGGUN 50 43 1 700
+14768 killhouse Americans 3
+14768 killhouse Alliance 3
+14768 killhouse British 3
+14768 killhouse YuriCountry 3
+14768 place HTNK
+14768 produce HTNK
+14768 strikeobj YAPOWR 47 39 1 all
+14798 waitgone YAPOWR 47 39 1 700
+14799 killhouse Americans 3
+14799 killhouse Alliance 3
+14799 killhouse British 3
+14799 killhouse YuriCountry 3
+14799 place HTNK
+14799 produce HTNK
+14799 strikeobj YAPOWR 47 39 1 all
+14829 waitgone YAPOWR 47 39 1 700
+14830 killhouse Americans 3
+14830 killhouse Alliance 3
+14830 killhouse British 3
+14830 killhouse YuriCountry 3
+14830 place HTNK
+14830 produce HTNK
+14830 strikeobj YAGGUN 44 44 1 all
+14860 waitgone YAGGUN 44 44 1 700
+14861 killhouse Americans 3
+14861 killhouse Alliance 3
+14861 killhouse British 3
+14861 killhouse YuriCountry 3
+14861 place HTNK
+14861 produce HTNK
+14861 strikeobj YAGGUN 44 44 1 all
+14891 waitgone YAGGUN 44 44 1 700
+14892 killhouse Americans 3
+14892 killhouse Alliance 3
+14892 killhouse British 3
+14892 killhouse YuriCountry 3
+14892 place HTNK
+14892 produce HTNK
+14892 strikeobj YAPSYT 41 47 1 all
+14922 waitgone YAPSYT 41 47 1 700
+14923 killhouse Americans 3
+14923 killhouse Alliance 3
+14923 killhouse British 3
+14923 killhouse YuriCountry 3
+14923 place HTNK
+14923 produce HTNK
+14923 strikeobj YAPSYT 41 47 1 all
+14953 waitgone YAPSYT 41 47 1 700
+14954 killhouse Americans 3
+14954 killhouse Alliance 3
+14954 killhouse British 3
+14954 killhouse YuriCountry 3
+14954 place HTNK
+14954 produce HTNK
+14954 strikeobj YAGGUN 38 53 1 all
+14984 waitgone YAGGUN 38 53 1 700
+14985 killhouse Americans 3
+14985 killhouse Alliance 3
+14985 killhouse British 3
+14985 killhouse YuriCountry 3
+14985 place HTNK
+14985 produce HTNK
+14985 strikeobj YAGGUN 38 53 1 all
+15015 waitgone YAGGUN 38 53 1 700
+15016 killhouse Americans 3
+15016 killhouse Alliance 3
+15016 killhouse British 3
+15016 killhouse YuriCountry 3
+15016 place HTNK
+15016 produce HTNK
+15016 strikeobj YAGGUN 31 61 1 all
+15046 waitgone YAGGUN 31 61 1 700
+15047 killhouse Americans 3
+15047 killhouse Alliance 3
+15047 killhouse British 3
+15047 killhouse YuriCountry 3
+15047 place HTNK
+15047 produce HTNK
+15047 strikeobj YAGGUN 31 61 1 all
+15077 waitgone YAGGUN 31 61 1 700
+15078 killhouse Americans 3
+15078 killhouse Alliance 3
+15078 killhouse British 3
+15078 killhouse YuriCountry 3
+15078 place HTNK
+15078 produce HTNK
+15078 strikeobj YAPOWR 26 60 1 all
+15108 waitgone YAPOWR 26 60 1 700
+15109 killhouse Americans 3
+15109 killhouse Alliance 3
+15109 killhouse British 3
+15109 killhouse YuriCountry 3
+15109 place HTNK
+15109 produce HTNK
+15109 strikeobj YAPOWR 26 60 1 all
+15139 waitgone YAPOWR 26 60 1 700
+15140 killhouse Americans 3
+15140 killhouse Alliance 3
+15140 killhouse British 3
+15140 killhouse YuriCountry 3
+15140 place HTNK
+15140 produce HTNK
+15140 strikeobj YAPSYT 27 54 1 all
+15170 waitgone YAPSYT 27 54 1 700
+15171 killhouse Americans 3
+15171 killhouse Alliance 3
+15171 killhouse British 3
+15171 killhouse YuriCountry 3
+15171 place HTNK
+15171 produce HTNK
+15171 strikeobj YAPSYT 27 54 1 all
+15201 waitgone YAPSYT 27 54 1 700
+15202 killhouse Americans 3
+15202 killhouse Alliance 3
+15202 killhouse British 3
+15202 killhouse YuriCountry 3
+15202 place HTNK
+15202 produce HTNK
+15202 strikeobj YAGGUN 20 52 1 all
+15232 waitgone YAGGUN 20 52 1 700
+15233 killhouse Americans 3
+15233 killhouse Alliance 3
+15233 killhouse British 3
+15233 killhouse YuriCountry 3
+15233 place HTNK
+15233 produce HTNK
+15233 strikeobj YAGGUN 20 52 1 all
+15263 waitgone YAGGUN 20 52 1 700
+15264 killhouse Americans 3
+15264 killhouse Alliance 3
+15264 killhouse British 3
+15264 killhouse YuriCountry 3
+15264 place HTNK
+15264 produce HTNK
+15264 strikeobj YAPOWR 20 48 1 all
+15294 waitgone YAPOWR 20 48 1 700
+15295 killhouse Americans 3
+15295 killhouse Alliance 3
+15295 killhouse British 3
+15295 killhouse YuriCountry 3
+15295 place HTNK
+15295 produce HTNK
+15295 strikeobj YAPOWR 20 48 1 all
+15325 waitgone YAPOWR 20 48 1 700
+15326 killhouse Americans 3
+15326 killhouse Alliance 3
+15326 killhouse British 3
+15326 killhouse YuriCountry 3
+15326 place HTNK
+15326 produce HTNK
+15326 strikeobj YABRCK 23 46 1 all
+15356 waitgone YABRCK 23 46 1 700
+15357 killhouse Americans 3
+15357 killhouse Alliance 3
+15357 killhouse British 3
+15357 killhouse YuriCountry 3
+15357 place HTNK
+15357 produce HTNK
+15357 strikeobj YABRCK 23 46 1 all
+15387 waitgone YABRCK 23 46 1 700
+15388 killhouse Americans 3
+15388 killhouse Alliance 3
+15388 killhouse British 3
+15388 killhouse YuriCountry 3
+15388 place HTNK
+15388 produce HTNK
+15388 strikeobj YAGGUN 25 43 1 all
+15418 waitgone YAGGUN 25 43 1 700
+15419 killhouse Americans 3
+15419 killhouse Alliance 3
+15419 killhouse British 3
+15419 killhouse YuriCountry 3
+15419 place HTNK
+15419 produce HTNK
+15419 strikeobj YAGGUN 25 43 1 all
+15449 waitgone YAGGUN 25 43 1 700
+15450 killhouse Americans 3
+15450 killhouse Alliance 3
+15450 killhouse British 3
+15450 killhouse YuriCountry 3
+15450 place HTNK
+15450 produce HTNK
+15450 strikeobj YAPOWR 26 39 1 all
+15480 waitgone YAPOWR 26 39 1 700
+15481 killhouse Americans 3
+15481 killhouse Alliance 3
+15481 killhouse British 3
+15481 killhouse YuriCountry 3
+15481 place HTNK
+15481 produce HTNK
+15481 strikeobj YAPOWR 26 39 1 all
+15511 waitgone YAPOWR 26 39 1 700
+15512 killhouse Americans 3
+15512 killhouse Alliance 3
+15512 killhouse British 3
+15512 killhouse YuriCountry 3
+15512 place HTNK
+15512 produce HTNK
+15512 strikeobj NAPSIS 31 41 1 all
+15542 waitgone NAPSIS 31 41 1 700
+15543 killhouse Americans 3
+15543 killhouse Alliance 3
+15543 killhouse British 3
+15543 killhouse YuriCountry 3
+15543 place HTNK
+15543 produce HTNK
+15543 strikeobj NAPSIS 31 41 1 all
+15573 waitgone NAPSIS 31 41 1 700
+15574 killhouse Americans 3
+15574 killhouse Alliance 3
+15574 killhouse British 3
+15574 killhouse YuriCountry 3
+15574 place HTNK
+15574 produce HTNK
+15574 strikeobj YAPOWR 30 35 1 all
+15604 waitgone YAPOWR 30 35 1 700
+15605 killhouse Americans 3
+15605 killhouse Alliance 3
+15605 killhouse British 3
+15605 killhouse YuriCountry 3
+15605 place HTNK
+15605 produce HTNK
+15605 strikeobj YAPOWR 30 35 1 all
+15635 waitgone YAPOWR 30 35 1 700
+15636 killhouse Americans 3
+15636 killhouse Alliance 3
+15636 killhouse British 3
+15636 killhouse YuriCountry 3
+15636 place HTNK
+15636 produce HTNK
+15636 strikeobj YAGGUN 27 30 1 all
+15666 waitgone YAGGUN 27 30 1 700
+15667 killhouse Americans 3
+15667 killhouse Alliance 3
+15667 killhouse British 3
+15667 killhouse YuriCountry 3
+15667 place HTNK
+15667 produce HTNK
+15667 strikeobj YAGGUN 27 30 1 all
+15697 waitgone YAGGUN 27 30 1 700
+15698 killhouse Americans 3
+15698 killhouse Alliance 3
+15698 killhouse British 3
+15698 killhouse YuriCountry 3
+15698 place HTNK
+15698 produce HTNK
+15698 strikeobj NACLON 24 31 1 all
+15728 waitgone NACLON 24 31 1 700
+15729 killhouse Americans 3
+15729 killhouse Alliance 3
+15729 killhouse British 3
+15729 killhouse YuriCountry 3
+15729 place HTNK
+15729 produce HTNK
+15729 strikeobj NACLON 24 31 1 all
+15759 waitgone NACLON 24 31 1 700
+15760 killhouse Americans 3
+15760 killhouse Alliance 3
+15760 killhouse British 3
+15760 killhouse YuriCountry 3
+15760 place HTNK
+15760 produce HTNK
+15760 strikeobj YATECH 22 35 1 all
+15790 waitgone YATECH 22 35 1 700
+15791 killhouse Americans 3
+15791 killhouse Alliance 3
+15791 killhouse British 3
+15791 killhouse YuriCountry 3
+15791 place HTNK
+15791 produce HTNK
+15791 strikeobj YATECH 22 35 1 all
+15821 waitgone YATECH 22 35 1 700
+15822 killhouse Americans 3
+15822 killhouse Alliance 3
+15822 killhouse British 3
+15822 killhouse YuriCountry 3
+15822 place HTNK
+15822 produce HTNK
+15822 strikeobj YAPOWR 18 34 1 all
+15852 waitgone YAPOWR 18 34 1 700
+15853 killhouse Americans 3
+15853 killhouse Alliance 3
+15853 killhouse British 3
+15853 killhouse YuriCountry 3
+15853 place HTNK
+15853 produce HTNK
+15853 strikeobj YAPOWR 18 34 1 all
+15883 waitgone YAPOWR 18 34 1 700
+15884 killhouse Americans 3
+15884 killhouse Alliance 3
+15884 killhouse British 3
+15884 killhouse YuriCountry 3
+15884 place HTNK
+15884 produce HTNK
+15884 strikeobj YAGRND 16 38 1 all
+15914 waitgone YAGRND 16 38 1 700
+15915 killhouse Americans 3
+15915 killhouse Alliance 3
+15915 killhouse British 3
+15915 killhouse YuriCountry 3
+15915 place HTNK
+15915 produce HTNK
+15915 strikeobj YAGRND 16 38 1 all
+15945 waitgone YAGRND 16 38 1 700
+15946 killhouse Americans 3
+15946 killhouse Alliance 3
+15946 killhouse British 3
+15946 killhouse YuriCountry 3
+15946 place HTNK
+15946 produce HTNK
+15946 strikeobj YAPOWR 12 44 1 all
+15976 waitgone YAPOWR 12 44 1 700
+15977 killhouse Americans 3
+15977 killhouse Alliance 3
+15977 killhouse British 3
+15977 killhouse YuriCountry 3
+15977 place HTNK
+15977 produce HTNK
+15977 strikeobj YAPOWR 12 44 1 all
+16007 waitgone YAPOWR 12 44 1 700
+16008 killhouse Americans 3
+16008 killhouse Alliance 3
+16008 killhouse British 3
+16008 killhouse YuriCountry 3
+16008 place HTNK
+16008 produce HTNK
+16008 strikeobj YAPOWR 29 47 1 all
+16038 waitgone YAPOWR 29 47 1 700
+16039 killhouse Americans 3
+16039 killhouse Alliance 3
+16039 killhouse British 3
+16039 killhouse YuriCountry 3
+16039 place HTNK
+16039 produce HTNK
+16039 strikeobj YAPOWR 29 47 1 all
+16069 waitgone YAPOWR 29 47 1 700
+16070 killhouse Americans 3
+16070 killhouse Alliance 3
+16070 killhouse British 3
+16070 killhouse YuriCountry 3
+16070 place HTNK
+16070 produce HTNK
+16070 strikeobj YAPOWR 37 38 1 all
+16100 waitgone YAPOWR 37 38 1 700
+16101 killhouse Americans 3
+16101 killhouse Alliance 3
+16101 killhouse British 3
+16101 killhouse YuriCountry 3
+16101 place HTNK
+16101 produce HTNK
+16101 strikeobj YAPOWR 37 38 1 all
+16131 waitgone YAPOWR 37 38 1 700
+16132 killhouse Americans 3
+16132 killhouse Alliance 3
+16132 killhouse British 3
+16132 killhouse YuriCountry 3
+16132 place HTNK
+16132 produce HTNK
+16132 strikeobj YAGGUN 37 35 1 all
+16162 waitgone YAGGUN 37 35 1 700
+16163 killhouse Americans 3
+16163 killhouse Alliance 3
+16163 killhouse British 3
+16163 killhouse YuriCountry 3
+16163 place HTNK
+16163 produce HTNK
+16163 strikeobj YAGGUN 37 35 1 all
+16193 waitgone YAGGUN 37 35 1 700
+16194 killhouse Americans 3
+16194 killhouse Alliance 3
+16194 killhouse British 3
+16194 killhouse YuriCountry 3
+16194 place HTNK
+16194 produce HTNK
+16194 strikeobj YAPSYT 43 34 1 all
+16224 waitgone YAPSYT 43 34 1 700
+16225 killhouse Americans 3
+16225 killhouse Alliance 3
+16225 killhouse British 3
+16225 killhouse YuriCountry 3
+16225 place HTNK
+16225 produce HTNK
+16225 strikeobj YAPSYT 43 34 1 all
+16255 waitgone YAPSYT 43 34 1 700
+16256 killhouse Americans 3
+16256 killhouse Alliance 3
+16256 killhouse British 3
+16256 killhouse YuriCountry 3
+16256 place HTNK
+16256 produce HTNK
+16256 strikeobj YAPOWR 34 28 1 all
+16286 waitgone YAPOWR 34 28 1 700
+16287 killhouse Americans 3
+16287 killhouse Alliance 3
+16287 killhouse British 3
+16287 killhouse YuriCountry 3
+16287 place HTNK
+16287 produce HTNK
+16287 strikeobj YAPOWR 34 28 1 all
+16317 waitgone YAPOWR 34 28 1 700
+16318 killhouse Americans 3
+16318 killhouse Alliance 3
+16318 killhouse British 3
+16318 killhouse YuriCountry 3
+16318 place HTNK
+16318 produce HTNK
+16318 strikeobj YAWEAP 36 25 1 all
+16348 waitgone YAWEAP 36 25 1 700
+16349 killhouse Americans 3
+16349 killhouse Alliance 3
+16349 killhouse British 3
+16349 killhouse YuriCountry 3
+16349 place HTNK
+16349 produce HTNK
+16349 strikeobj YAWEAP 36 25 1 all
+16379 waitgone YAWEAP 36 25 1 700
+16380 killhouse Americans 3
+16380 killhouse Alliance 3
+16380 killhouse British 3
+16380 killhouse YuriCountry 3
+16380 place HTNK
+16380 produce HTNK
+16380 strikeobj YAGGUN 32 25 1 all
+16410 waitgone YAGGUN 32 25 1 700
+16411 killhouse Americans 3
+16411 killhouse Alliance 3
+16411 killhouse British 3
+16411 killhouse YuriCountry 3
+16411 place HTNK
+16411 produce HTNK
+16411 strikeobj YAGGUN 32 25 1 all
+16441 waitgone YAGGUN 32 25 1 700
+16442 killhouse Americans 3
+16442 killhouse Alliance 3
+16442 killhouse British 3
+16442 killhouse YuriCountry 3
+16442 place HTNK
+16442 produce HTNK
+16442 strikeobj YACNST 28 26 1 all
+16472 waitgone YACNST 28 26 1 700
+16473 killhouse Americans 3
+16473 killhouse Alliance 3
+16473 killhouse British 3
+16473 killhouse YuriCountry 3
+16473 place HTNK
+16473 produce HTNK
+16473 strikeobj YACNST 28 26 1 all
+16503 waitgone YACNST 28 26 1 700
+16504 killhouse Americans 3
+16504 killhouse Alliance 3
+16504 killhouse British 3
+16504 killhouse YuriCountry 3
+16504 place HTNK
+16504 produce HTNK
+16504 strikeobj NACLON 36 19 1 all
+16534 waitgone NACLON 36 19 1 700
+16535 killhouse Americans 3
+16535 killhouse Alliance 3
+16535 killhouse British 3
+16535 killhouse YuriCountry 3
+16535 place HTNK
+16535 produce HTNK
+16535 strikeobj NACLON 36 19 1 all
+16565 waitgone NACLON 36 19 1 700
+16566 killhouse Americans 3
+16566 killhouse Alliance 3
+16566 killhouse British 3
+16566 killhouse YuriCountry 3
+16566 place HTNK
+16566 produce HTNK
+16566 strikeobj YAPOWR 40 16 1 all
+16596 waitgone YAPOWR 40 16 1 700
+16597 killhouse Americans 3
+16597 killhouse Alliance 3
+16597 killhouse British 3
+16597 killhouse YuriCountry 3
+16597 place HTNK
+16597 produce HTNK
+16597 strikeobj YAPOWR 40 16 1 all
+16627 waitgone YAPOWR 40 16 1 700
+16628 killhouse Americans 3
+16628 killhouse Alliance 3
+16628 killhouse British 3
+16628 killhouse YuriCountry 3
+16628 place HTNK
+16628 produce HTNK
+16628 strikeobj YAGGUN 44 18 1 all
+16658 waitgone YAGGUN 44 18 1 700
+16659 killhouse Americans 3
+16659 killhouse Alliance 3
+16659 killhouse British 3
+16659 killhouse YuriCountry 3
+16659 place HTNK
+16659 produce HTNK
+16659 strikeobj YAGGUN 44 18 1 all
+16689 waitgone YAGGUN 44 18 1 700
+16690 killhouse Americans 3
+16690 killhouse Alliance 3
+16690 killhouse British 3
+16690 killhouse YuriCountry 3
+16690 place HTNK
+16690 produce HTNK
+16690 strikeobj YAGGUN 49 18 1 all
+16720 waitgone YAGGUN 49 18 1 700
+16721 killhouse Americans 3
+16721 killhouse Alliance 3
+16721 killhouse British 3
+16721 killhouse YuriCountry 3
+16721 place HTNK
+16721 produce HTNK
+16721 strikeobj YAGGUN 49 18 1 all
+16751 waitgone YAGGUN 49 18 1 700
+16752 killhouse Americans 3
+16752 killhouse Alliance 3
+16752 killhouse British 3
+16752 killhouse YuriCountry 3
+16752 place HTNK
+16752 produce HTNK
+16752 strikeobj YAPOWR 48 21 1 all
+16782 waitgone YAPOWR 48 21 1 700
+16783 killhouse Americans 3
+16783 killhouse Alliance 3
+16783 killhouse British 3
+16783 killhouse YuriCountry 3
+16783 place HTNK
+16783 produce HTNK
+16783 strikeobj YAPOWR 48 21 1 all
+16813 waitgone YAPOWR 48 21 1 700
+16814 killhouse Americans 3
+16814 killhouse Alliance 3
+16814 killhouse British 3
+16814 killhouse YuriCountry 3
+16814 place HTNK
+16814 produce HTNK
+16814 strikeobj YAGGUN 94 61 1 all
+16844 waitgone YAGGUN 94 61 1 700
+16845 killhouse Americans 3
+16845 killhouse Alliance 3
+16845 killhouse British 3
+16845 killhouse YuriCountry 3
+16845 place HTNK
+16845 produce HTNK
+16845 strikeobj YAGGUN 94 61 1 all
+16875 waitgone YAGGUN 94 61 1 700
+16876 killhouse Americans 3
+16876 killhouse Alliance 3
+16876 killhouse British 3
+16876 killhouse YuriCountry 3
+16876 place HTNK
+16876 produce HTNK
+16876 strikeobj YAGGUN 90 66 1 all
+16906 waitgone YAGGUN 90 66 1 700
+16907 killhouse Americans 3
+16907 killhouse Alliance 3
+16907 killhouse British 3
+16907 killhouse YuriCountry 3
+16907 place HTNK
+16907 produce HTNK
+16907 strikeobj YAGGUN 90 66 1 all
+16937 waitgone YAGGUN 90 66 1 700
+16939 killhouse Americans 3
+16939 killhouse Alliance 3
+16939 killhouse British 3
+16939 killhouse YuriCountry 3
+16939 place HTNK
+16939 produce HTNK
+16939 strikeobj * 100 100 300 all
+17341 killhouse Americans 3
+17341 killhouse Alliance 3
+17341 killhouse British 3
+17341 killhouse YuriCountry 3
+17341 place HTNK
+17341 produce HTNK
+17341 strikeobj * 100 100 300 all
+17743 killhouse Americans 3
+17743 killhouse Alliance 3
+17743 killhouse British 3
+17743 killhouse YuriCountry 3
+17743 place HTNK
+17743 produce HTNK
+17743 strikeobj * 100 100 300 all
+18145 strikeobj GACNST 100 100 300 all
+18145 strikeobj NACNST 100 100 300 all
+18145 strikeobj YACNST 100 100 300 all
+18145 strikeobj GAWEAP 100 100 300 all
+18145 strikeobj NAWEAP 100 100 300 all
+18145 strikeobj YAWEAP 100 100 300 all
+18145 strikeobj GAAIRC 100 100 300 all
+18145 strikeobj GAYARD 100 100 300 all
+18145 strikeobj NAYARD 100 100 300 all
+18145 strikeobj YAYARD 100 100 300 all
+18145 strikeobj GAPILE 100 100 300 all
+18145 strikeobj NAHAND 100 100 300 all
+18145 strikeobj YABRCK 100 100 300 all
+18145 killhouse Americans 3
+18145 killhouse Alliance 3
+18145 killhouse British 3
+18145 killhouse YuriCountry 3
+18145 place HTNK
+18145 produce HTNK
+18345 killhouse Americans 3
+18345 killhouse Alliance 3
+18345 killhouse British 3
+18345 killhouse YuriCountry 3
+18345 place HTNK
+18345 produce HTNK
+18545 killhouse Americans 3
+18545 killhouse Alliance 3
+18545 killhouse British 3
+18545 killhouse YuriCountry 3
+18545 place HTNK
+18545 produce HTNK
+18745 killhouse Americans 3
+18745 killhouse Alliance 3
+18745 killhouse British 3
+18745 killhouse YuriCountry 3
+18745 place HTNK
+18745 produce HTNK
+18745 strikeobj * 100 100 300 all
+19147 killhouse Americans 3
+19147 killhouse Alliance 3
+19147 killhouse British 3
+19147 killhouse YuriCountry 3
+19147 place HTNK
+19147 produce HTNK
+19147 strikeobj * 100 100 300 all
+19549 killhouse Americans 3
+19549 killhouse Alliance 3
+19549 killhouse British 3
+19549 killhouse YuriCountry 3
+19549 place HTNK
+19549 produce HTNK
+19549 strikeobj * 100 100 300 all
+19951 killhouse Americans 3
+19951 killhouse Alliance 3
+19951 killhouse British 3
+19951 killhouse YuriCountry 3
+19951 place HTNK
+19951 produce HTNK
+19951 strikeobj * 100 100 300 all
+20353 strikeobj GACNST 100 100 300 all
+20353 strikeobj NACNST 100 100 300 all
+20353 strikeobj YACNST 100 100 300 all
+20353 strikeobj GAWEAP 100 100 300 all
+20353 strikeobj NAWEAP 100 100 300 all
+20353 strikeobj YAWEAP 100 100 300 all
+20353 strikeobj GAAIRC 100 100 300 all
+20353 strikeobj GAYARD 100 100 300 all
+20353 strikeobj NAYARD 100 100 300 all
+20353 strikeobj YAYARD 100 100 300 all
+20353 strikeobj GAPILE 100 100 300 all
+20353 strikeobj NAHAND 100 100 300 all
+20353 strikeobj YABRCK 100 100 300 all
+20353 killhouse Americans 3
+20353 killhouse Alliance 3
+20353 killhouse British 3
+20353 killhouse YuriCountry 3
+20353 place HTNK
+20353 produce HTNK
+20553 killhouse Americans 3
+20553 killhouse Alliance 3
+20553 killhouse British 3
+20553 killhouse YuriCountry 3
+20553 place HTNK
+20553 produce HTNK
+20753 killhouse Americans 3
+20753 killhouse Alliance 3
+20753 killhouse British 3
+20753 killhouse YuriCountry 3
+20753 place HTNK
+20753 produce HTNK
+20953 killhouse Americans 3
+20953 killhouse Alliance 3
+20953 killhouse British 3
+20953 killhouse YuriCountry 3
+20953 place HTNK
+20953 produce HTNK
+20953 strikeobj * 100 100 300 all
+21355 killhouse Americans 3
+21355 killhouse Alliance 3
+21355 killhouse British 3
+21355 killhouse YuriCountry 3
+21355 place HTNK
+21355 produce HTNK
+21355 strikeobj * 100 100 300 all
+21757 killhouse Americans 3
+21757 killhouse Alliance 3
+21757 killhouse British 3
+21757 killhouse YuriCountry 3
+21757 place HTNK
+21757 produce HTNK
+21757 strikeobj * 100 100 300 all
+22159 killhouse Americans 3
+22159 killhouse Alliance 3
+22159 killhouse British 3
+22159 killhouse YuriCountry 3
+22159 place HTNK
+22159 produce HTNK
+22159 strikeobj * 100 100 300 all
+22561 strikeobj GACNST 100 100 300 all
+22561 strikeobj NACNST 100 100 300 all
+22561 strikeobj YACNST 100 100 300 all
+22561 strikeobj GAWEAP 100 100 300 all
+22561 strikeobj NAWEAP 100 100 300 all
+22561 strikeobj YAWEAP 100 100 300 all
+22561 strikeobj GAAIRC 100 100 300 all
+22561 strikeobj GAYARD 100 100 300 all
+22561 strikeobj NAYARD 100 100 300 all
+22561 strikeobj YAYARD 100 100 300 all
+22561 strikeobj GAPILE 100 100 300 all
+22561 strikeobj NAHAND 100 100 300 all
+22561 strikeobj YABRCK 100 100 300 all
+22561 killhouse Americans 3
+22561 killhouse Alliance 3
+22561 killhouse British 3
+22561 killhouse YuriCountry 3
+22561 place HTNK
+22561 produce HTNK
+22761 killhouse Americans 3
+22761 killhouse Alliance 3
+22761 killhouse British 3
+22761 killhouse YuriCountry 3
+22761 place HTNK
+22761 produce HTNK
+22961 killhouse Americans 3
+22961 killhouse Alliance 3
+22961 killhouse British 3
+22961 killhouse YuriCountry 3
+22961 place HTNK
+22961 produce HTNK
+23161 killhouse Americans 3
+23161 killhouse Alliance 3
+23161 killhouse British 3
+23161 killhouse YuriCountry 3
+23161 place HTNK
+23161 produce HTNK
+23161 strikeobj * 100 100 300 all
+23563 killhouse Americans 3
+23563 killhouse Alliance 3
+23563 killhouse British 3
+23563 killhouse YuriCountry 3
+23563 place HTNK
+23563 produce HTNK
+23563 strikeobj * 100 100 300 all
+23965 killhouse Americans 3
+23965 killhouse Alliance 3
+23965 killhouse British 3
+23965 killhouse YuriCountry 3
+23965 place HTNK
+23965 produce HTNK
+23965 strikeobj * 100 100 300 all
+24367 killhouse Americans 3
+24367 killhouse Alliance 3
+24367 killhouse British 3
+24367 killhouse YuriCountry 3
+24367 place HTNK
+24367 produce HTNK
+24367 strikeobj * 100 100 300 all
+24769 strikeobj GACNST 100 100 300 all
+24769 strikeobj NACNST 100 100 300 all
+24769 strikeobj YACNST 100 100 300 all
+24769 strikeobj GAWEAP 100 100 300 all
+24769 strikeobj NAWEAP 100 100 300 all
+24769 strikeobj YAWEAP 100 100 300 all
+24769 strikeobj GAAIRC 100 100 300 all
+24769 strikeobj GAYARD 100 100 300 all
+24769 strikeobj NAYARD 100 100 300 all
+24769 strikeobj YAYARD 100 100 300 all
+24769 strikeobj GAPILE 100 100 300 all
+24769 strikeobj NAHAND 100 100 300 all
+24769 strikeobj YABRCK 100 100 300 all
+24769 killhouse Americans 3
+24769 killhouse Alliance 3
+24769 killhouse British 3
+24769 killhouse YuriCountry 3
+24769 place HTNK
+24769 produce HTNK
+24969 killhouse Americans 3
+24969 killhouse Alliance 3
+24969 killhouse British 3
+24969 killhouse YuriCountry 3
+24969 place HTNK
+24969 produce HTNK
+25169 killhouse Americans 3
+25169 killhouse Alliance 3
+25169 killhouse British 3
+25169 killhouse YuriCountry 3
+25169 place HTNK
+25169 produce HTNK
+25369 killhouse Americans 3
+25369 killhouse Alliance 3
+25369 killhouse British 3
+25369 killhouse YuriCountry 3
+25369 place HTNK
+25369 produce HTNK
+25369 strikeobj * 100 100 300 all
+25771 killhouse Americans 3
+25771 killhouse Alliance 3
+25771 killhouse British 3
+25771 killhouse YuriCountry 3
+25771 place HTNK
+25771 produce HTNK
+25771 strikeobj * 100 100 300 all
+26173 killhouse Americans 3
+26173 killhouse Alliance 3
+26173 killhouse British 3
+26173 killhouse YuriCountry 3
+26173 place HTNK
+26173 produce HTNK
+26173 strikeobj * 100 100 300 all
+26575 killhouse Americans 3
+26575 killhouse Alliance 3
+26575 killhouse British 3
+26575 killhouse YuriCountry 3
+26575 place HTNK
+26575 produce HTNK
+26575 strikeobj * 100 100 300 all
+26977 strikeobj GACNST 100 100 300 all
+26977 strikeobj NACNST 100 100 300 all
+26977 strikeobj YACNST 100 100 300 all
+26977 strikeobj GAWEAP 100 100 300 all
+26977 strikeobj NAWEAP 100 100 300 all
+26977 strikeobj YAWEAP 100 100 300 all
+26977 strikeobj GAAIRC 100 100 300 all
+26977 strikeobj GAYARD 100 100 300 all
+26977 strikeobj NAYARD 100 100 300 all
+26977 strikeobj YAYARD 100 100 300 all
+26977 strikeobj GAPILE 100 100 300 all
+26977 strikeobj NAHAND 100 100 300 all
+26977 strikeobj YABRCK 100 100 300 all
+26977 killhouse Americans 3
+26977 killhouse Alliance 3
+26977 killhouse British 3
+26977 killhouse YuriCountry 3
+26977 place HTNK
+26977 produce HTNK
+27177 killhouse Americans 3
+27177 killhouse Alliance 3
+27177 killhouse British 3
+27177 killhouse YuriCountry 3
+27177 place HTNK
+27177 produce HTNK
+27377 killhouse Americans 3
+27377 killhouse Alliance 3
+27377 killhouse British 3
+27377 killhouse YuriCountry 3
+27377 place HTNK
+27377 produce HTNK
+27577 killhouse Americans 3
+27577 killhouse Alliance 3
+27577 killhouse British 3
+27577 killhouse YuriCountry 3
+27577 place HTNK
+27577 produce HTNK
+27577 strikeobj * 100 100 300 all
+27980 waittrigger 068847BC 3000
+28281 quit

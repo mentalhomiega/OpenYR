@@ -36,6 +36,8 @@ Decisions about the base, the units, the attacks, the superweapons and the main 
 
 The main enemy is the one with the most known structures, those near the base before others, and stays the same until another is clearly ahead.
 
+The Iron Curtain goes to the place among its own vehicles in a fight where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it.
+
 ## The base
 
 The next structure is the first of these needs that is not met. The house builds a missing prerequisite first.
@@ -43,19 +45,19 @@ The next structure is the first of these needs that is not met. The house builds
 1. Power, when the base draws more than it makes. A plant also comes before any structure that would cause that.
 2. A barracks, when more than 5,000 credits are at hand, and two base defenses when enemies are near.
 3. A refinery, a war factory, and a second refinery.
-4. Two base defenses in any case, and four with more than 30,000 credits.
+4. Two base defenses, and four with more than 30,000 credits. In the first 12 minutes these wait until enemies are near or a structure is lost.
 5. A third refinery while there is ore for it, the radar and a second war factory, and more factories while those it has are busy and much money is left.
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
-8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five.
+8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five. Ore more than 10 cells from the yard counts for less, down to 30 percent of its worth at the edge.
 9. The technology center, then more war factories and barracks when all of them are busy and money is left.
 10. Everything else its side can build, the cheapest first, when it can be paid at once.
 
-With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second barracks, a second refinery, a base defense, a third barracks, a third refinery, a second war factory and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
+With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
 Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between, and prefers units that are built fast.
 
-It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits.
+It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
 With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar and the technology center after that.
 
@@ -65,7 +67,7 @@ When less than 14,000 credits of ore are left in reach of its yards, it looks fo
 
 A structure on land goes where a free border around it is left. When there is no such place, it goes on any free ground that touches the base. The house does not pick a place in front of a factory's exit, on the straight way between a refinery and the nearest ore, or where the structure would cut the free ground around it in two. A factory also needs free ground in front of its own exit, and a refinery where its harvesters unload. A structure without a place is left out for two minutes.
 
-Refineries go to the side of the base where the most ore lies. The kind and the place of a base defense are picked [as with Improved](/systems/ai-base-building/#the-computer-ai-option). A structure the house lost is not rebuilt by itself: it comes back when it is needed.
+Refineries go to the side of the base where the most ore lies. When the nearest free place is more than 18 cells from the middle of that ore, no refinery is built for that ore alone during the next 5 minutes. The kind and the place of a base defense are picked [as with Improved](/systems/ai-base-building/#the-computer-ai-option). A structure the house lost is not rebuilt by itself: it comes back when it is needed.
 
 ## The units
 
@@ -85,7 +87,7 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - The more soldiers an attack has, the wider its lines are, from three columns below 12 soldiers to eleven from 160 on.
 - Those who are more than 18 cells behind when an attack strikes do not walk into the fight one by one. Five or more follow as a group of their own, and fewer go back to the rally point.
 - An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
-- The odds of an attack count the enemies known at its target and a third of the known ones elsewhere, as some of those come to help. Until its first attack on the ground has arrived, the computer player takes the enemies to have at least three quarters of what its own army is worth, and three fifths of what is missing to stand at the target. After each attack it corrects its estimate by the most enemies that were around its soldiers at one time, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
+- The odds of an attack count the enemies known at its target and a third of the known ones elsewhere, as some of those come to help. Until its first attack on the ground has arrived, the computer player takes the enemies to have an army worth as much as its own, and four fifths of what it does not know of it to stand at the target. After each attack it corrects its estimate by the most enemies that were around its soldiers at one time, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
 - An army that has not attacked for 3 minutes also takes a target with few guards when the odds at the other one are too low, and goes with less than the plan's `MinValue`, down to 3,000 credits.
 - An attack of 20 soldiers or more turns back when fewer than 40 percent of them are left, unless its odds are still 200 or better.
 - In a battle, on the attack and at the base, each soldier shoots at the armed enemy in its reach that falls soonest for its price, and no more of them shoot at one enemy than it takes. They leave a target only for one that is worth half as much again.
@@ -112,7 +114,7 @@ Vehicles that become another type when they deploy, by [`Convert.Deploy`](/keys/
 
 ## Defense
 
-While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and when it is too weak, attacks that have not begun turn back, except from enemies worth less than a fifth of them. When eight or more of its nearest soldiers are sure to win, only these go. As long as the nearest ones who stay have odds of 180, the others are free to attack at the same time. They leave no home guard then, and prefer the structures of the player whose soldiers are at the base.
+While the enemies are known to have an army, 6 percent of the reserve stay at home, and 13 percent in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and when it is too weak, attacks that have not begun turn back, except from enemies worth less than a fifth of them. When eight or more of its nearest soldiers are sure to win, only these go. As long as the nearest ones who stay have odds of 180, the others are free to attack at the same time. They leave no home guard then, and prefer the structures of the player whose soldiers are at the base.
 
 Up to twelve soldiers stand 6 cells from the construction yards and factories, on different sides of each. Those who kill an engineer soonest for their price come first. The house trains one of these for each yard, war factory and barracks and one more, at most six; for most sides that is a dog. Between two and six of the nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base, fewer when there are several of them.
 
@@ -124,7 +126,7 @@ A house without a construction yard and with no way to get one sends out everyon
 
 ## The plans
 
-`[AdvancedAIPlans]` lists the plans, and a section of the same name describes each. Without the list, the built-in plans `Raid`, `Push` and `Strike` apply. A listed plan that is built in keeps the values its section does not set.
+`[AdvancedAIPlans]` lists the plans, and a section of the same name describes each. Without the list, the built-in plans `Raid`, `Push` and `Strike` apply. `Raid` has a `Weight` of 0, so that only the raider style picks it. A listed plan that is built in keeps the values its section does not set.
 
 ```ini title="rulesmd.ini"
 [AdvancedAIPlans]
@@ -195,7 +197,7 @@ A style changes what the computer player prefers, and nothing about money, speed
 | `Retreat` | 100% | 80% | 120% | 100% |
 | `Patience` | 100% | 60% | 130% | 100% |
 | `Pause` | 100% | 70% | 100% | 60% |
-| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400% |
+| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400%, and 240 more |
 
 A rusher builds its second war factory before its third refinery. The raids of a raider have no `MaxTime`.
 

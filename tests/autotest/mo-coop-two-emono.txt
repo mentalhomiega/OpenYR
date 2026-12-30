@@ -1,0 +1,5186 @@
+; Mental Omega co-op mission Epsilon Monochromatic [coop_emono] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-emono.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-emono.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Both people destroy the Psychic Beacon, build bases, and their tanks destroy the two Allied bases.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: PsiCorps win" near frame 37600 (Lose action of trigger 01000285 '[WIN]/Actual Win').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+901 seat #0
+901 select PCV
+901 command DeployObject
+901 seat #1
+901 select PCV
+901 command DeployObject
+931 seat #0
+931 select MIND
+931 command DeployObject
+931 seat #1
+931 select MIND
+931 command DeployObject
+931 seat #0
+961 killhouse #2 3
+961 killhouse #3 3
+1061 killhouse #2 3
+1061 killhouse #3 3
+1162 seat #0
+1162 produce YAPOWR
+1162 seat #1
+1162 produce YAPOWR
+1163 seat #0
+1163 place YAPOWR
+1163 seat #1
+1163 place YAPOWR
+1163 seat #0
+1163 killhouse #2 3
+1163 killhouse #3 3
+1223 seat #0
+1223 place YAPOWR
+1223 seat #1
+1223 place YAPOWR
+1223 seat #0
+1223 killhouse #2 3
+1223 killhouse #3 3
+1283 seat #0
+1283 place YAPOWR
+1283 seat #1
+1283 place YAPOWR
+1283 seat #0
+1283 killhouse #2 3
+1283 killhouse #3 3
+1343 seat #0
+1343 place YAPOWR
+1343 seat #1
+1343 place YAPOWR
+1343 seat #0
+1343 killhouse #2 3
+1343 killhouse #3 3
+1403 seat #0
+1403 place YAPOWR
+1403 seat #1
+1403 place YAPOWR
+1403 seat #0
+1403 killhouse #2 3
+1403 killhouse #3 3
+1463 seat #0
+1463 place YAPOWR
+1463 seat #1
+1463 place YAPOWR
+1463 seat #0
+1463 killhouse #2 3
+1463 killhouse #3 3
+1523 seat #0
+1523 place YAPOWR
+1523 seat #1
+1523 place YAPOWR
+1523 seat #0
+1523 killhouse #2 3
+1523 killhouse #3 3
+1583 seat #0
+1583 place YAPOWR
+1583 seat #1
+1583 place YAPOWR
+1583 seat #0
+1583 killhouse #2 3
+1583 killhouse #3 3
+1643 seat #0
+1643 place YAPOWR
+1643 seat #1
+1643 place YAPOWR
+1643 seat #0
+1643 killhouse #2 3
+1643 killhouse #3 3
+1703 seat #0
+1703 place YAPOWR
+1703 seat #1
+1703 place YAPOWR
+1703 seat #0
+1703 killhouse #2 3
+1703 killhouse #3 3
+1763 seat #0
+1763 place YAPOWR
+1763 seat #1
+1763 place YAPOWR
+1763 seat #0
+1763 killhouse #2 3
+1763 killhouse #3 3
+1823 seat #0
+1823 place YAPOWR
+1823 seat #1
+1823 place YAPOWR
+1823 seat #0
+1823 killhouse #2 3
+1823 killhouse #3 3
+1883 seat #0
+1883 place YAPOWR
+1883 seat #1
+1883 place YAPOWR
+1883 seat #0
+1883 killhouse #2 3
+1883 killhouse #3 3
+1943 seat #0
+1943 place YAPOWR
+1943 seat #1
+1943 place YAPOWR
+1943 seat #0
+1943 killhouse #2 3
+1943 killhouse #3 3
+2003 seat #0
+2003 place YAPOWR
+2003 seat #1
+2003 place YAPOWR
+2003 seat #0
+2003 killhouse #2 3
+2003 killhouse #3 3
+2063 seat #0
+2063 place YAPOWR
+2063 seat #1
+2063 place YAPOWR
+2063 seat #0
+2063 killhouse #2 3
+2063 killhouse #3 3
+2123 seat #0
+2123 place YAPOWR
+2123 seat #1
+2123 place YAPOWR
+2123 seat #0
+2123 killhouse #2 3
+2123 killhouse #3 3
+2183 seat #0
+2183 place YAPOWR
+2183 seat #1
+2183 place YAPOWR
+2183 seat #0
+2183 killhouse #2 3
+2183 killhouse #3 3
+2243 seat #0
+2243 place YAPOWR
+2243 seat #1
+2243 place YAPOWR
+2243 seat #0
+2243 killhouse #2 3
+2243 killhouse #3 3
+2303 seat #0
+2303 place YAPOWR
+2303 seat #1
+2303 place YAPOWR
+2303 seat #0
+2303 killhouse #2 3
+2303 killhouse #3 3
+2363 seat #0
+2363 place YAPOWR
+2363 seat #1
+2363 place YAPOWR
+2363 seat #0
+2363 killhouse #2 3
+2363 killhouse #3 3
+2423 seat #0
+2423 place YAPOWR
+2423 seat #1
+2423 place YAPOWR
+2423 seat #0
+2423 killhouse #2 3
+2423 killhouse #3 3
+2463 seat #0
+2463 produce YARIREFN
+2463 seat #1
+2463 produce YARIREFN
+2464 seat #0
+2464 place YARIREFN
+2464 seat #1
+2464 place YARIREFN
+2464 seat #0
+2464 killhouse #2 3
+2464 killhouse #3 3
+2524 seat #0
+2524 place YARIREFN
+2524 seat #1
+2524 place YARIREFN
+2524 seat #0
+2524 killhouse #2 3
+2524 killhouse #3 3
+2584 seat #0
+2584 place YARIREFN
+2584 seat #1
+2584 place YARIREFN
+2584 seat #0
+2584 killhouse #2 3
+2584 killhouse #3 3
+2644 seat #0
+2644 place YARIREFN
+2644 seat #1
+2644 place YARIREFN
+2644 seat #0
+2644 killhouse #2 3
+2644 killhouse #3 3
+2704 seat #0
+2704 place YARIREFN
+2704 seat #1
+2704 place YARIREFN
+2704 seat #0
+2704 killhouse #2 3
+2704 killhouse #3 3
+2764 seat #0
+2764 place YARIREFN
+2764 seat #1
+2764 place YARIREFN
+2764 seat #0
+2764 killhouse #2 3
+2764 killhouse #3 3
+2824 seat #0
+2824 place YARIREFN
+2824 seat #1
+2824 place YARIREFN
+2824 seat #0
+2824 killhouse #2 3
+2824 killhouse #3 3
+2884 seat #0
+2884 place YARIREFN
+2884 seat #1
+2884 place YARIREFN
+2884 seat #0
+2884 killhouse #2 3
+2884 killhouse #3 3
+2944 seat #0
+2944 place YARIREFN
+2944 seat #1
+2944 place YARIREFN
+2944 seat #0
+2944 killhouse #2 3
+2944 killhouse #3 3
+3004 seat #0
+3004 place YARIREFN
+3004 seat #1
+3004 place YARIREFN
+3004 seat #0
+3004 killhouse #2 3
+3004 killhouse #3 3
+3064 seat #0
+3064 place YARIREFN
+3064 seat #1
+3064 place YARIREFN
+3064 seat #0
+3064 killhouse #2 3
+3064 killhouse #3 3
+3124 seat #0
+3124 place YARIREFN
+3124 seat #1
+3124 place YARIREFN
+3124 seat #0
+3124 killhouse #2 3
+3124 killhouse #3 3
+3184 seat #0
+3184 place YARIREFN
+3184 seat #1
+3184 place YARIREFN
+3184 seat #0
+3184 killhouse #2 3
+3184 killhouse #3 3
+3244 seat #0
+3244 place YARIREFN
+3244 seat #1
+3244 place YARIREFN
+3244 seat #0
+3244 killhouse #2 3
+3244 killhouse #3 3
+3304 seat #0
+3304 place YARIREFN
+3304 seat #1
+3304 place YARIREFN
+3304 seat #0
+3304 killhouse #2 3
+3304 killhouse #3 3
+3364 seat #0
+3364 place YARIREFN
+3364 seat #1
+3364 place YARIREFN
+3364 seat #0
+3364 killhouse #2 3
+3364 killhouse #3 3
+3424 seat #0
+3424 place YARIREFN
+3424 seat #1
+3424 place YARIREFN
+3424 seat #0
+3424 killhouse #2 3
+3424 killhouse #3 3
+3484 seat #0
+3484 place YARIREFN
+3484 seat #1
+3484 place YARIREFN
+3484 seat #0
+3484 killhouse #2 3
+3484 killhouse #3 3
+3544 seat #0
+3544 place YARIREFN
+3544 seat #1
+3544 place YARIREFN
+3544 seat #0
+3544 killhouse #2 3
+3544 killhouse #3 3
+3604 seat #0
+3604 place YARIREFN
+3604 seat #1
+3604 place YARIREFN
+3604 seat #0
+3604 killhouse #2 3
+3604 killhouse #3 3
+3664 seat #0
+3664 place YARIREFN
+3664 seat #1
+3664 place YARIREFN
+3664 seat #0
+3664 killhouse #2 3
+3664 killhouse #3 3
+3724 seat #0
+3724 place YARIREFN
+3724 seat #1
+3724 place YARIREFN
+3724 seat #0
+3724 killhouse #2 3
+3724 killhouse #3 3
+3764 seat #0
+3764 produce YABRCK
+3764 seat #1
+3764 produce YABRCK
+3765 seat #0
+3765 place YABRCK
+3765 seat #1
+3765 place YABRCK
+3765 seat #0
+3765 killhouse #2 3
+3765 killhouse #3 3
+3825 seat #0
+3825 place YABRCK
+3825 seat #1
+3825 place YABRCK
+3825 seat #0
+3825 killhouse #2 3
+3825 killhouse #3 3
+3885 seat #0
+3885 place YABRCK
+3885 seat #1
+3885 place YABRCK
+3885 seat #0
+3885 killhouse #2 3
+3885 killhouse #3 3
+3945 seat #0
+3945 place YABRCK
+3945 seat #1
+3945 place YABRCK
+3945 seat #0
+3945 killhouse #2 3
+3945 killhouse #3 3
+4005 seat #0
+4005 place YABRCK
+4005 seat #1
+4005 place YABRCK
+4005 seat #0
+4005 killhouse #2 3
+4005 killhouse #3 3
+4065 seat #0
+4065 place YABRCK
+4065 seat #1
+4065 place YABRCK
+4065 seat #0
+4065 killhouse #2 3
+4065 killhouse #3 3
+4125 seat #0
+4125 place YABRCK
+4125 seat #1
+4125 place YABRCK
+4125 seat #0
+4125 killhouse #2 3
+4125 killhouse #3 3
+4185 seat #0
+4185 place YABRCK
+4185 seat #1
+4185 place YABRCK
+4185 seat #0
+4185 killhouse #2 3
+4185 killhouse #3 3
+4245 seat #0
+4245 place YABRCK
+4245 seat #1
+4245 place YABRCK
+4245 seat #0
+4245 killhouse #2 3
+4245 killhouse #3 3
+4305 seat #0
+4305 place YABRCK
+4305 seat #1
+4305 place YABRCK
+4305 seat #0
+4305 killhouse #2 3
+4305 killhouse #3 3
+4365 seat #0
+4365 place YABRCK
+4365 seat #1
+4365 place YABRCK
+4365 seat #0
+4365 killhouse #2 3
+4365 killhouse #3 3
+4425 seat #0
+4425 place YABRCK
+4425 seat #1
+4425 place YABRCK
+4425 seat #0
+4425 killhouse #2 3
+4425 killhouse #3 3
+4485 seat #0
+4485 place YABRCK
+4485 seat #1
+4485 place YABRCK
+4485 seat #0
+4485 killhouse #2 3
+4485 killhouse #3 3
+4545 seat #0
+4545 place YABRCK
+4545 seat #1
+4545 place YABRCK
+4545 seat #0
+4545 killhouse #2 3
+4545 killhouse #3 3
+4605 seat #0
+4605 place YABRCK
+4605 seat #1
+4605 place YABRCK
+4605 seat #0
+4605 killhouse #2 3
+4605 killhouse #3 3
+4665 seat #0
+4665 place YABRCK
+4665 seat #1
+4665 place YABRCK
+4665 seat #0
+4665 killhouse #2 3
+4665 killhouse #3 3
+4725 seat #0
+4725 place YABRCK
+4725 seat #1
+4725 place YABRCK
+4725 seat #0
+4725 killhouse #2 3
+4725 killhouse #3 3
+4785 seat #0
+4785 place YABRCK
+4785 seat #1
+4785 place YABRCK
+4785 seat #0
+4785 killhouse #2 3
+4785 killhouse #3 3
+4845 seat #0
+4845 place YABRCK
+4845 seat #1
+4845 place YABRCK
+4845 seat #0
+4845 killhouse #2 3
+4845 killhouse #3 3
+4905 seat #0
+4905 place YABRCK
+4905 seat #1
+4905 place YABRCK
+4905 seat #0
+4905 killhouse #2 3
+4905 killhouse #3 3
+4965 seat #0
+4965 place YABRCK
+4965 seat #1
+4965 place YABRCK
+4965 seat #0
+4965 killhouse #2 3
+4965 killhouse #3 3
+5025 seat #0
+5025 place YABRCK
+5025 seat #1
+5025 place YABRCK
+5025 seat #0
+5025 killhouse #2 3
+5025 killhouse #3 3
+5065 seat #0
+5065 produce YAWEAP
+5065 seat #1
+5065 produce YAWEAP
+5066 seat #0
+5066 place YAWEAP
+5066 seat #1
+5066 place YAWEAP
+5066 seat #0
+5066 killhouse #2 3
+5066 killhouse #3 3
+5126 seat #0
+5126 place YAWEAP
+5126 seat #1
+5126 place YAWEAP
+5126 seat #0
+5126 killhouse #2 3
+5126 killhouse #3 3
+5186 seat #0
+5186 place YAWEAP
+5186 seat #1
+5186 place YAWEAP
+5186 seat #0
+5186 killhouse #2 3
+5186 killhouse #3 3
+5246 seat #0
+5246 place YAWEAP
+5246 seat #1
+5246 place YAWEAP
+5246 seat #0
+5246 killhouse #2 3
+5246 killhouse #3 3
+5306 seat #0
+5306 place YAWEAP
+5306 seat #1
+5306 place YAWEAP
+5306 seat #0
+5306 killhouse #2 3
+5306 killhouse #3 3
+5366 seat #0
+5366 place YAWEAP
+5366 seat #1
+5366 place YAWEAP
+5366 seat #0
+5366 killhouse #2 3
+5366 killhouse #3 3
+5426 seat #0
+5426 place YAWEAP
+5426 seat #1
+5426 place YAWEAP
+5426 seat #0
+5426 killhouse #2 3
+5426 killhouse #3 3
+5486 seat #0
+5486 place YAWEAP
+5486 seat #1
+5486 place YAWEAP
+5486 seat #0
+5486 killhouse #2 3
+5486 killhouse #3 3
+5546 seat #0
+5546 place YAWEAP
+5546 seat #1
+5546 place YAWEAP
+5546 seat #0
+5546 killhouse #2 3
+5546 killhouse #3 3
+5606 seat #0
+5606 place YAWEAP
+5606 seat #1
+5606 place YAWEAP
+5606 seat #0
+5606 killhouse #2 3
+5606 killhouse #3 3
+5666 seat #0
+5666 place YAWEAP
+5666 seat #1
+5666 place YAWEAP
+5666 seat #0
+5666 killhouse #2 3
+5666 killhouse #3 3
+5726 seat #0
+5726 place YAWEAP
+5726 seat #1
+5726 place YAWEAP
+5726 seat #0
+5726 killhouse #2 3
+5726 killhouse #3 3
+5786 seat #0
+5786 place YAWEAP
+5786 seat #1
+5786 place YAWEAP
+5786 seat #0
+5786 killhouse #2 3
+5786 killhouse #3 3
+5846 seat #0
+5846 place YAWEAP
+5846 seat #1
+5846 place YAWEAP
+5846 seat #0
+5846 killhouse #2 3
+5846 killhouse #3 3
+5906 seat #0
+5906 place YAWEAP
+5906 seat #1
+5906 place YAWEAP
+5906 seat #0
+5906 killhouse #2 3
+5906 killhouse #3 3
+5966 seat #0
+5966 place YAWEAP
+5966 seat #1
+5966 place YAWEAP
+5966 seat #0
+5966 killhouse #2 3
+5966 killhouse #3 3
+6026 seat #0
+6026 place YAWEAP
+6026 seat #1
+6026 place YAWEAP
+6026 seat #0
+6026 killhouse #2 3
+6026 killhouse #3 3
+6086 seat #0
+6086 place YAWEAP
+6086 seat #1
+6086 place YAWEAP
+6086 seat #0
+6086 killhouse #2 3
+6086 killhouse #3 3
+6146 seat #0
+6146 place YAWEAP
+6146 seat #1
+6146 place YAWEAP
+6146 seat #0
+6146 killhouse #2 3
+6146 killhouse #3 3
+6206 seat #0
+6206 place YAWEAP
+6206 seat #1
+6206 place YAWEAP
+6206 seat #0
+6206 killhouse #2 3
+6206 killhouse #3 3
+6266 seat #0
+6266 place YAWEAP
+6266 seat #1
+6266 place YAWEAP
+6266 seat #0
+6266 killhouse #2 3
+6266 killhouse #3 3
+6326 seat #0
+6326 place YAWEAP
+6326 seat #1
+6326 place YAWEAP
+6326 seat #0
+6326 killhouse #2 3
+6326 killhouse #3 3
+6366 seat #0
+6366 produce YAWEAP
+6366 seat #1
+6366 produce YAWEAP
+6367 seat #0
+6367 place YAWEAP
+6367 seat #1
+6367 place YAWEAP
+6367 seat #0
+6367 killhouse #2 3
+6367 killhouse #3 3
+6427 seat #0
+6427 place YAWEAP
+6427 seat #1
+6427 place YAWEAP
+6427 seat #0
+6427 killhouse #2 3
+6427 killhouse #3 3
+6487 seat #0
+6487 place YAWEAP
+6487 seat #1
+6487 place YAWEAP
+6487 seat #0
+6487 killhouse #2 3
+6487 killhouse #3 3
+6547 seat #0
+6547 place YAWEAP
+6547 seat #1
+6547 place YAWEAP
+6547 seat #0
+6547 killhouse #2 3
+6547 killhouse #3 3
+6607 seat #0
+6607 place YAWEAP
+6607 seat #1
+6607 place YAWEAP
+6607 seat #0
+6607 killhouse #2 3
+6607 killhouse #3 3
+6667 seat #0
+6667 place YAWEAP
+6667 seat #1
+6667 place YAWEAP
+6667 seat #0
+6667 killhouse #2 3
+6667 killhouse #3 3
+6727 seat #0
+6727 place YAWEAP
+6727 seat #1
+6727 place YAWEAP
+6727 seat #0
+6727 killhouse #2 3
+6727 killhouse #3 3
+6787 seat #0
+6787 place YAWEAP
+6787 seat #1
+6787 place YAWEAP
+6787 seat #0
+6787 killhouse #2 3
+6787 killhouse #3 3
+6847 seat #0
+6847 place YAWEAP
+6847 seat #1
+6847 place YAWEAP
+6847 seat #0
+6847 killhouse #2 3
+6847 killhouse #3 3
+6907 seat #0
+6907 place YAWEAP
+6907 seat #1
+6907 place YAWEAP
+6907 seat #0
+6907 killhouse #2 3
+6907 killhouse #3 3
+6967 seat #0
+6967 place YAWEAP
+6967 seat #1
+6967 place YAWEAP
+6967 seat #0
+6967 killhouse #2 3
+6967 killhouse #3 3
+7027 seat #0
+7027 place YAWEAP
+7027 seat #1
+7027 place YAWEAP
+7027 seat #0
+7027 killhouse #2 3
+7027 killhouse #3 3
+7087 seat #0
+7087 place YAWEAP
+7087 seat #1
+7087 place YAWEAP
+7087 seat #0
+7087 killhouse #2 3
+7087 killhouse #3 3
+7147 seat #0
+7147 place YAWEAP
+7147 seat #1
+7147 place YAWEAP
+7147 seat #0
+7147 killhouse #2 3
+7147 killhouse #3 3
+7207 seat #0
+7207 place YAWEAP
+7207 seat #1
+7207 place YAWEAP
+7207 seat #0
+7207 killhouse #2 3
+7207 killhouse #3 3
+7267 seat #0
+7267 place YAWEAP
+7267 seat #1
+7267 place YAWEAP
+7267 seat #0
+7267 killhouse #2 3
+7267 killhouse #3 3
+7327 seat #0
+7327 place YAWEAP
+7327 seat #1
+7327 place YAWEAP
+7327 seat #0
+7327 killhouse #2 3
+7327 killhouse #3 3
+7387 seat #0
+7387 place YAWEAP
+7387 seat #1
+7387 place YAWEAP
+7387 seat #0
+7387 killhouse #2 3
+7387 killhouse #3 3
+7447 seat #0
+7447 place YAWEAP
+7447 seat #1
+7447 place YAWEAP
+7447 seat #0
+7447 killhouse #2 3
+7447 killhouse #3 3
+7507 seat #0
+7507 place YAWEAP
+7507 seat #1
+7507 place YAWEAP
+7507 seat #0
+7507 killhouse #2 3
+7507 killhouse #3 3
+7567 seat #0
+7567 place YAWEAP
+7567 seat #1
+7567 place YAWEAP
+7567 seat #0
+7567 killhouse #2 3
+7567 killhouse #3 3
+7627 seat #0
+7627 place YAWEAP
+7627 seat #1
+7627 place YAWEAP
+7627 seat #0
+7627 killhouse #2 3
+7627 killhouse #3 3
+7667 seat #0
+7667 produce YAPOWR
+7667 seat #1
+7667 produce YAPOWR
+7668 seat #0
+7668 place YAPOWR
+7668 seat #1
+7668 place YAPOWR
+7668 seat #0
+7668 killhouse #2 3
+7668 killhouse #3 3
+7728 seat #0
+7728 place YAPOWR
+7728 seat #1
+7728 place YAPOWR
+7728 seat #0
+7728 killhouse #2 3
+7728 killhouse #3 3
+7788 seat #0
+7788 place YAPOWR
+7788 seat #1
+7788 place YAPOWR
+7788 seat #0
+7788 killhouse #2 3
+7788 killhouse #3 3
+7848 seat #0
+7848 place YAPOWR
+7848 seat #1
+7848 place YAPOWR
+7848 seat #0
+7848 killhouse #2 3
+7848 killhouse #3 3
+7908 seat #0
+7908 place YAPOWR
+7908 seat #1
+7908 place YAPOWR
+7908 seat #0
+7908 killhouse #2 3
+7908 killhouse #3 3
+7968 seat #0
+7968 place YAPOWR
+7968 seat #1
+7968 place YAPOWR
+7968 seat #0
+7968 killhouse #2 3
+7968 killhouse #3 3
+8028 seat #0
+8028 place YAPOWR
+8028 seat #1
+8028 place YAPOWR
+8028 seat #0
+8028 killhouse #2 3
+8028 killhouse #3 3
+8088 seat #0
+8088 place YAPOWR
+8088 seat #1
+8088 place YAPOWR
+8088 seat #0
+8088 killhouse #2 3
+8088 killhouse #3 3
+8148 seat #0
+8148 place YAPOWR
+8148 seat #1
+8148 place YAPOWR
+8148 seat #0
+8148 killhouse #2 3
+8148 killhouse #3 3
+8208 seat #0
+8208 place YAPOWR
+8208 seat #1
+8208 place YAPOWR
+8208 seat #0
+8208 killhouse #2 3
+8208 killhouse #3 3
+8268 seat #0
+8268 place YAPOWR
+8268 seat #1
+8268 place YAPOWR
+8268 seat #0
+8268 killhouse #2 3
+8268 killhouse #3 3
+8328 seat #0
+8328 place YAPOWR
+8328 seat #1
+8328 place YAPOWR
+8328 seat #0
+8328 killhouse #2 3
+8328 killhouse #3 3
+8388 seat #0
+8388 place YAPOWR
+8388 seat #1
+8388 place YAPOWR
+8388 seat #0
+8388 killhouse #2 3
+8388 killhouse #3 3
+8448 seat #0
+8448 place YAPOWR
+8448 seat #1
+8448 place YAPOWR
+8448 seat #0
+8448 killhouse #2 3
+8448 killhouse #3 3
+8508 seat #0
+8508 place YAPOWR
+8508 seat #1
+8508 place YAPOWR
+8508 seat #0
+8508 killhouse #2 3
+8508 killhouse #3 3
+8568 seat #0
+8568 place YAPOWR
+8568 seat #1
+8568 place YAPOWR
+8568 seat #0
+8568 killhouse #2 3
+8568 killhouse #3 3
+8628 seat #0
+8628 place YAPOWR
+8628 seat #1
+8628 place YAPOWR
+8628 seat #0
+8628 killhouse #2 3
+8628 killhouse #3 3
+8688 seat #0
+8688 place YAPOWR
+8688 seat #1
+8688 place YAPOWR
+8688 seat #0
+8688 killhouse #2 3
+8688 killhouse #3 3
+8748 seat #0
+8748 place YAPOWR
+8748 seat #1
+8748 place YAPOWR
+8748 seat #0
+8748 killhouse #2 3
+8748 killhouse #3 3
+8808 seat #0
+8808 place YAPOWR
+8808 seat #1
+8808 place YAPOWR
+8808 seat #0
+8808 killhouse #2 3
+8808 killhouse #3 3
+8868 seat #0
+8868 place YAPOWR
+8868 seat #1
+8868 place YAPOWR
+8868 seat #0
+8868 killhouse #2 3
+8868 killhouse #3 3
+8928 seat #0
+8928 place YAPOWR
+8928 seat #1
+8928 place YAPOWR
+8928 seat #0
+8928 killhouse #2 3
+8928 killhouse #3 3
+8968 seat #0
+8968 produce YAWEAP
+8968 seat #1
+8968 produce YAWEAP
+8969 seat #0
+8969 place YAWEAP
+8969 seat #1
+8969 place YAWEAP
+8969 seat #0
+8969 killhouse #2 3
+8969 killhouse #3 3
+9029 seat #0
+9029 place YAWEAP
+9029 seat #1
+9029 place YAWEAP
+9029 seat #0
+9029 killhouse #2 3
+9029 killhouse #3 3
+9089 seat #0
+9089 place YAWEAP
+9089 seat #1
+9089 place YAWEAP
+9089 seat #0
+9089 killhouse #2 3
+9089 killhouse #3 3
+9149 seat #0
+9149 place YAWEAP
+9149 seat #1
+9149 place YAWEAP
+9149 seat #0
+9149 killhouse #2 3
+9149 killhouse #3 3
+9209 seat #0
+9209 place YAWEAP
+9209 seat #1
+9209 place YAWEAP
+9209 seat #0
+9209 killhouse #2 3
+9209 killhouse #3 3
+9269 seat #0
+9269 place YAWEAP
+9269 seat #1
+9269 place YAWEAP
+9269 seat #0
+9269 killhouse #2 3
+9269 killhouse #3 3
+9329 seat #0
+9329 place YAWEAP
+9329 seat #1
+9329 place YAWEAP
+9329 seat #0
+9329 killhouse #2 3
+9329 killhouse #3 3
+9389 seat #0
+9389 place YAWEAP
+9389 seat #1
+9389 place YAWEAP
+9389 seat #0
+9389 killhouse #2 3
+9389 killhouse #3 3
+9449 seat #0
+9449 place YAWEAP
+9449 seat #1
+9449 place YAWEAP
+9449 seat #0
+9449 killhouse #2 3
+9449 killhouse #3 3
+9509 seat #0
+9509 place YAWEAP
+9509 seat #1
+9509 place YAWEAP
+9509 seat #0
+9509 killhouse #2 3
+9509 killhouse #3 3
+9569 seat #0
+9569 place YAWEAP
+9569 seat #1
+9569 place YAWEAP
+9569 seat #0
+9569 killhouse #2 3
+9569 killhouse #3 3
+9629 seat #0
+9629 place YAWEAP
+9629 seat #1
+9629 place YAWEAP
+9629 seat #0
+9629 killhouse #2 3
+9629 killhouse #3 3
+9689 seat #0
+9689 place YAWEAP
+9689 seat #1
+9689 place YAWEAP
+9689 seat #0
+9689 killhouse #2 3
+9689 killhouse #3 3
+9749 seat #0
+9749 place YAWEAP
+9749 seat #1
+9749 place YAWEAP
+9749 seat #0
+9749 killhouse #2 3
+9749 killhouse #3 3
+9809 seat #0
+9809 place YAWEAP
+9809 seat #1
+9809 place YAWEAP
+9809 seat #0
+9809 killhouse #2 3
+9809 killhouse #3 3
+9869 seat #0
+9869 place YAWEAP
+9869 seat #1
+9869 place YAWEAP
+9869 seat #0
+9869 killhouse #2 3
+9869 killhouse #3 3
+9929 seat #0
+9929 place YAWEAP
+9929 seat #1
+9929 place YAWEAP
+9929 seat #0
+9929 killhouse #2 3
+9929 killhouse #3 3
+9989 seat #0
+9989 place YAWEAP
+9989 seat #1
+9989 place YAWEAP
+9989 seat #0
+9989 killhouse #2 3
+9989 killhouse #3 3
+10049 seat #0
+10049 place YAWEAP
+10049 seat #1
+10049 place YAWEAP
+10049 seat #0
+10049 killhouse #2 3
+10049 killhouse #3 3
+10109 seat #0
+10109 place YAWEAP
+10109 seat #1
+10109 place YAWEAP
+10109 seat #0
+10109 killhouse #2 3
+10109 killhouse #3 3
+10169 seat #0
+10169 place YAWEAP
+10169 seat #1
+10169 place YAWEAP
+10169 seat #0
+10169 killhouse #2 3
+10169 killhouse #3 3
+10229 seat #0
+10229 place YAWEAP
+10229 seat #1
+10229 place YAWEAP
+10229 seat #0
+10229 killhouse #2 3
+10229 killhouse #3 3
+10269 seat #0
+10270 killhouse #2 3
+10270 killhouse #3 3
+10270 seat #0
+10270 place LTNK
+10270 produce LTNK
+10270 place QTNK
+10270 produce QTNK
+10270 place YTNK
+10270 produce YTNK
+10270 seat #1
+10270 place LTNK
+10270 produce LTNK
+10270 place QTNK
+10270 produce QTNK
+10270 place YTNK
+10270 produce YTNK
+10270 seat #0
+10330 killhouse #2 3
+10330 killhouse #3 3
+10330 seat #0
+10330 place LTNK
+10330 produce LTNK
+10330 place QTNK
+10330 produce QTNK
+10330 place YTNK
+10330 produce YTNK
+10330 seat #1
+10330 place LTNK
+10330 produce LTNK
+10330 place QTNK
+10330 produce QTNK
+10330 place YTNK
+10330 produce YTNK
+10330 seat #0
+10390 killhouse #2 3
+10390 killhouse #3 3
+10390 seat #0
+10390 place LTNK
+10390 produce LTNK
+10390 place QTNK
+10390 produce QTNK
+10390 place YTNK
+10390 produce YTNK
+10390 seat #1
+10390 place LTNK
+10390 produce LTNK
+10390 place QTNK
+10390 produce QTNK
+10390 place YTNK
+10390 produce YTNK
+10390 seat #0
+10450 killhouse #2 3
+10450 killhouse #3 3
+10450 seat #0
+10450 place LTNK
+10450 produce LTNK
+10450 place QTNK
+10450 produce QTNK
+10450 place YTNK
+10450 produce YTNK
+10450 seat #1
+10450 place LTNK
+10450 produce LTNK
+10450 place QTNK
+10450 produce QTNK
+10450 place YTNK
+10450 produce YTNK
+10450 seat #0
+10510 killhouse #2 3
+10510 killhouse #3 3
+10510 seat #0
+10510 place LTNK
+10510 produce LTNK
+10510 place QTNK
+10510 produce QTNK
+10510 place YTNK
+10510 produce YTNK
+10510 seat #1
+10510 place LTNK
+10510 produce LTNK
+10510 place QTNK
+10510 produce QTNK
+10510 place YTNK
+10510 produce YTNK
+10510 seat #0
+10570 killhouse #2 3
+10570 killhouse #3 3
+10570 seat #0
+10570 place LTNK
+10570 produce LTNK
+10570 place QTNK
+10570 produce QTNK
+10570 place YTNK
+10570 produce YTNK
+10570 seat #1
+10570 place LTNK
+10570 produce LTNK
+10570 place QTNK
+10570 produce QTNK
+10570 place YTNK
+10570 produce YTNK
+10570 seat #0
+10630 killhouse #2 3
+10630 killhouse #3 3
+10630 seat #0
+10630 place LTNK
+10630 produce LTNK
+10630 place QTNK
+10630 produce QTNK
+10630 place YTNK
+10630 produce YTNK
+10630 seat #1
+10630 place LTNK
+10630 produce LTNK
+10630 place QTNK
+10630 produce QTNK
+10630 place YTNK
+10630 produce YTNK
+10630 seat #0
+10690 killhouse #2 3
+10690 killhouse #3 3
+10690 seat #0
+10690 place LTNK
+10690 produce LTNK
+10690 place QTNK
+10690 produce QTNK
+10690 place YTNK
+10690 produce YTNK
+10690 seat #1
+10690 place LTNK
+10690 produce LTNK
+10690 place QTNK
+10690 produce QTNK
+10690 place YTNK
+10690 produce YTNK
+10690 seat #0
+10750 killhouse #2 3
+10750 killhouse #3 3
+10750 seat #0
+10750 place LTNK
+10750 produce LTNK
+10750 place QTNK
+10750 produce QTNK
+10750 place YTNK
+10750 produce YTNK
+10750 seat #1
+10750 place LTNK
+10750 produce LTNK
+10750 place QTNK
+10750 produce QTNK
+10750 place YTNK
+10750 produce YTNK
+10750 seat #0
+10810 killhouse #2 3
+10810 killhouse #3 3
+10810 seat #0
+10810 place LTNK
+10810 produce LTNK
+10810 place QTNK
+10810 produce QTNK
+10810 place YTNK
+10810 produce YTNK
+10810 seat #1
+10810 place LTNK
+10810 produce LTNK
+10810 place QTNK
+10810 produce QTNK
+10810 place YTNK
+10810 produce YTNK
+10810 seat #0
+10870 killhouse #2 3
+10870 killhouse #3 3
+10870 seat #0
+10870 place LTNK
+10870 produce LTNK
+10870 place QTNK
+10870 produce QTNK
+10870 place YTNK
+10870 produce YTNK
+10870 seat #1
+10870 place LTNK
+10870 produce LTNK
+10870 place QTNK
+10870 produce QTNK
+10870 place YTNK
+10870 produce YTNK
+10870 seat #0
+10930 killhouse #2 3
+10930 killhouse #3 3
+10930 seat #0
+10930 place LTNK
+10930 produce LTNK
+10930 place QTNK
+10930 produce QTNK
+10930 place YTNK
+10930 produce YTNK
+10930 seat #1
+10930 place LTNK
+10930 produce LTNK
+10930 place QTNK
+10930 produce QTNK
+10930 place YTNK
+10930 produce YTNK
+10930 seat #0
+10990 killhouse #2 3
+10990 killhouse #3 3
+10990 seat #0
+10990 place LTNK
+10990 produce LTNK
+10990 place QTNK
+10990 produce QTNK
+10990 place YTNK
+10990 produce YTNK
+10990 seat #1
+10990 place LTNK
+10990 produce LTNK
+10990 place QTNK
+10990 produce QTNK
+10990 place YTNK
+10990 produce YTNK
+10990 seat #0
+11050 killhouse #2 3
+11050 killhouse #3 3
+11050 seat #0
+11050 place LTNK
+11050 produce LTNK
+11050 place QTNK
+11050 produce QTNK
+11050 place YTNK
+11050 produce YTNK
+11050 seat #1
+11050 place LTNK
+11050 produce LTNK
+11050 place QTNK
+11050 produce QTNK
+11050 place YTNK
+11050 produce YTNK
+11050 seat #0
+11110 killhouse #2 3
+11110 killhouse #3 3
+11110 seat #0
+11110 place LTNK
+11110 produce LTNK
+11110 place QTNK
+11110 produce QTNK
+11110 place YTNK
+11110 produce YTNK
+11110 seat #1
+11110 place LTNK
+11110 produce LTNK
+11110 place QTNK
+11110 produce QTNK
+11110 place YTNK
+11110 produce YTNK
+11110 seat #0
+11170 killhouse #2 3
+11170 killhouse #3 3
+11170 seat #0
+11170 place LTNK
+11170 produce LTNK
+11170 place QTNK
+11170 produce QTNK
+11170 place YTNK
+11170 produce YTNK
+11170 seat #1
+11170 place LTNK
+11170 produce LTNK
+11170 place QTNK
+11170 produce QTNK
+11170 place YTNK
+11170 produce YTNK
+11170 seat #0
+11230 killhouse #2 3
+11230 killhouse #3 3
+11230 seat #0
+11230 place LTNK
+11230 produce LTNK
+11230 place QTNK
+11230 produce QTNK
+11230 place YTNK
+11230 produce YTNK
+11230 seat #1
+11230 place LTNK
+11230 produce LTNK
+11230 place QTNK
+11230 produce QTNK
+11230 place YTNK
+11230 produce YTNK
+11230 seat #0
+11290 killhouse #2 3
+11290 killhouse #3 3
+11290 seat #0
+11290 place LTNK
+11290 produce LTNK
+11290 place QTNK
+11290 produce QTNK
+11290 place YTNK
+11290 produce YTNK
+11290 seat #1
+11290 place LTNK
+11290 produce LTNK
+11290 place QTNK
+11290 produce QTNK
+11290 place YTNK
+11290 produce YTNK
+11290 seat #0
+11350 killhouse #2 3
+11350 killhouse #3 3
+11350 seat #0
+11350 place LTNK
+11350 produce LTNK
+11350 place QTNK
+11350 produce QTNK
+11350 place YTNK
+11350 produce YTNK
+11350 seat #1
+11350 place LTNK
+11350 produce LTNK
+11350 place QTNK
+11350 produce QTNK
+11350 place YTNK
+11350 produce YTNK
+11350 seat #0
+11410 killhouse #2 3
+11410 killhouse #3 3
+11410 seat #0
+11410 place LTNK
+11410 produce LTNK
+11410 place QTNK
+11410 produce QTNK
+11410 place YTNK
+11410 produce YTNK
+11410 seat #1
+11410 place LTNK
+11410 produce LTNK
+11410 place QTNK
+11410 produce QTNK
+11410 place YTNK
+11410 produce YTNK
+11410 seat #0
+11470 killhouse #2 3
+11470 killhouse #3 3
+11470 seat #0
+11470 place LTNK
+11470 produce LTNK
+11470 place QTNK
+11470 produce QTNK
+11470 place YTNK
+11470 produce YTNK
+11470 seat #1
+11470 place LTNK
+11470 produce LTNK
+11470 place QTNK
+11470 produce QTNK
+11470 place YTNK
+11470 produce YTNK
+11470 seat #0
+11530 killhouse #2 3
+11530 killhouse #3 3
+11530 seat #0
+11530 place LTNK
+11530 produce LTNK
+11530 place QTNK
+11530 produce QTNK
+11530 place YTNK
+11530 produce YTNK
+11530 seat #1
+11530 place LTNK
+11530 produce LTNK
+11530 place QTNK
+11530 produce QTNK
+11530 place YTNK
+11530 produce YTNK
+11530 seat #0
+11590 killhouse #2 3
+11590 killhouse #3 3
+11590 seat #0
+11590 place LTNK
+11590 produce LTNK
+11590 place QTNK
+11590 produce QTNK
+11590 place YTNK
+11590 produce YTNK
+11590 seat #1
+11590 place LTNK
+11590 produce LTNK
+11590 place QTNK
+11590 produce QTNK
+11590 place YTNK
+11590 produce YTNK
+11590 seat #0
+11650 killhouse #2 3
+11650 killhouse #3 3
+11650 seat #0
+11650 place LTNK
+11650 produce LTNK
+11650 place QTNK
+11650 produce QTNK
+11650 place YTNK
+11650 produce YTNK
+11650 seat #1
+11650 place LTNK
+11650 produce LTNK
+11650 place QTNK
+11650 produce QTNK
+11650 place YTNK
+11650 produce YTNK
+11650 seat #0
+11710 killhouse #2 3
+11710 killhouse #3 3
+11710 seat #0
+11710 place LTNK
+11710 produce LTNK
+11710 place QTNK
+11710 produce QTNK
+11710 place YTNK
+11710 produce YTNK
+11710 seat #1
+11710 place LTNK
+11710 produce LTNK
+11710 place QTNK
+11710 produce QTNK
+11710 place YTNK
+11710 produce YTNK
+11710 seat #0
+11770 killhouse #2 3
+11770 killhouse #3 3
+11770 seat #0
+11770 place LTNK
+11770 produce LTNK
+11770 place QTNK
+11770 produce QTNK
+11770 place YTNK
+11770 produce YTNK
+11770 seat #1
+11770 place LTNK
+11770 produce LTNK
+11770 place QTNK
+11770 produce QTNK
+11770 place YTNK
+11770 produce YTNK
+11770 seat #0
+11830 killhouse #2 3
+11830 killhouse #3 3
+11830 seat #0
+11830 place LTNK
+11830 produce LTNK
+11830 place QTNK
+11830 produce QTNK
+11830 place YTNK
+11830 produce YTNK
+11830 seat #1
+11830 place LTNK
+11830 produce LTNK
+11830 place QTNK
+11830 produce QTNK
+11830 place YTNK
+11830 produce YTNK
+11830 seat #0
+11890 killhouse #2 3
+11890 killhouse #3 3
+11890 seat #0
+11890 place LTNK
+11890 produce LTNK
+11890 place QTNK
+11890 produce QTNK
+11890 place YTNK
+11890 produce YTNK
+11890 seat #1
+11890 place LTNK
+11890 produce LTNK
+11890 place QTNK
+11890 produce QTNK
+11890 place YTNK
+11890 produce YTNK
+11890 seat #0
+11950 killhouse #2 3
+11950 killhouse #3 3
+11950 seat #0
+11950 place LTNK
+11950 produce LTNK
+11950 place QTNK
+11950 produce QTNK
+11950 place YTNK
+11950 produce YTNK
+11950 seat #1
+11950 place LTNK
+11950 produce LTNK
+11950 place QTNK
+11950 produce QTNK
+11950 place YTNK
+11950 produce YTNK
+11950 seat #0
+12010 killhouse #2 3
+12010 killhouse #3 3
+12010 seat #0
+12010 place LTNK
+12010 produce LTNK
+12010 place QTNK
+12010 produce QTNK
+12010 place YTNK
+12010 produce YTNK
+12010 seat #1
+12010 place LTNK
+12010 produce LTNK
+12010 place QTNK
+12010 produce QTNK
+12010 place YTNK
+12010 produce YTNK
+12010 seat #0
+12070 killhouse #2 3
+12070 killhouse #3 3
+12070 seat #0
+12070 place LTNK
+12070 produce LTNK
+12070 place QTNK
+12070 produce QTNK
+12070 place YTNK
+12070 produce YTNK
+12070 seat #1
+12070 place LTNK
+12070 produce LTNK
+12070 place QTNK
+12070 produce QTNK
+12070 place YTNK
+12070 produce YTNK
+12070 seat #0
+12130 killhouse #2 3
+12130 killhouse #3 3
+12130 seat #0
+12130 place LTNK
+12130 produce LTNK
+12130 place QTNK
+12130 produce QTNK
+12130 place YTNK
+12130 produce YTNK
+12130 seat #1
+12130 place LTNK
+12130 produce LTNK
+12130 place QTNK
+12130 produce QTNK
+12130 place YTNK
+12130 produce YTNK
+12130 seat #0
+12190 killhouse #2 3
+12190 killhouse #3 3
+12190 seat #0
+12190 place LTNK
+12190 produce LTNK
+12190 place QTNK
+12190 produce QTNK
+12190 place YTNK
+12190 produce YTNK
+12190 seat #1
+12190 place LTNK
+12190 produce LTNK
+12190 place QTNK
+12190 produce QTNK
+12190 place YTNK
+12190 produce YTNK
+12190 seat #0
+12250 killhouse #2 3
+12250 killhouse #3 3
+12250 seat #0
+12250 place LTNK
+12250 produce LTNK
+12250 place QTNK
+12250 produce QTNK
+12250 place YTNK
+12250 produce YTNK
+12250 seat #1
+12250 place LTNK
+12250 produce LTNK
+12250 place QTNK
+12250 produce QTNK
+12250 place YTNK
+12250 produce YTNK
+12250 seat #0
+12310 killhouse #2 3
+12310 killhouse #3 3
+12310 seat #0
+12310 place LTNK
+12310 produce LTNK
+12310 place QTNK
+12310 produce QTNK
+12310 place YTNK
+12310 produce YTNK
+12310 seat #1
+12310 place LTNK
+12310 produce LTNK
+12310 place QTNK
+12310 produce QTNK
+12310 place YTNK
+12310 produce YTNK
+12310 seat #0
+12370 killhouse #2 3
+12370 killhouse #3 3
+12370 seat #0
+12370 place LTNK
+12370 produce LTNK
+12370 place QTNK
+12370 produce QTNK
+12370 place YTNK
+12370 produce YTNK
+12370 seat #1
+12370 place LTNK
+12370 produce LTNK
+12370 place QTNK
+12370 produce QTNK
+12370 place YTNK
+12370 produce YTNK
+12370 seat #0
+12430 killhouse #2 3
+12430 killhouse #3 3
+12430 seat #0
+12430 place LTNK
+12430 produce LTNK
+12430 place QTNK
+12430 produce QTNK
+12430 place YTNK
+12430 produce YTNK
+12430 seat #1
+12430 place LTNK
+12430 produce LTNK
+12430 place QTNK
+12430 produce QTNK
+12430 place YTNK
+12430 produce YTNK
+12430 seat #0
+12490 killhouse #2 3
+12490 killhouse #3 3
+12490 seat #0
+12490 place LTNK
+12490 produce LTNK
+12490 place QTNK
+12490 produce QTNK
+12490 place YTNK
+12490 produce YTNK
+12490 seat #1
+12490 place LTNK
+12490 produce LTNK
+12490 place QTNK
+12490 produce QTNK
+12490 place YTNK
+12490 produce YTNK
+12490 seat #0
+12550 killhouse #2 3
+12550 killhouse #3 3
+12550 seat #0
+12550 place LTNK
+12550 produce LTNK
+12550 place QTNK
+12550 produce QTNK
+12550 place YTNK
+12550 produce YTNK
+12550 seat #1
+12550 place LTNK
+12550 produce LTNK
+12550 place QTNK
+12550 produce QTNK
+12550 place YTNK
+12550 produce YTNK
+12550 seat #0
+12610 killhouse #2 3
+12610 killhouse #3 3
+12610 seat #0
+12610 place LTNK
+12610 produce LTNK
+12610 place QTNK
+12610 produce QTNK
+12610 place YTNK
+12610 produce YTNK
+12610 seat #1
+12610 place LTNK
+12610 produce LTNK
+12610 place QTNK
+12610 produce QTNK
+12610 place YTNK
+12610 produce YTNK
+12610 seat #0
+12670 killhouse #2 3
+12670 killhouse #3 3
+12670 seat #0
+12670 place LTNK
+12670 produce LTNK
+12670 place QTNK
+12670 produce QTNK
+12670 place YTNK
+12670 produce YTNK
+12670 seat #1
+12670 place LTNK
+12670 produce LTNK
+12670 place QTNK
+12670 produce QTNK
+12670 place YTNK
+12670 produce YTNK
+12670 seat #0
+12730 killhouse #2 3
+12730 killhouse #3 3
+12730 seat #0
+12730 place LTNK
+12730 produce LTNK
+12730 place QTNK
+12730 produce QTNK
+12730 place YTNK
+12730 produce YTNK
+12730 seat #1
+12730 place LTNK
+12730 produce LTNK
+12730 place QTNK
+12730 produce QTNK
+12730 place YTNK
+12730 produce YTNK
+12730 seat #0
+12790 killhouse #2 3
+12790 killhouse #3 3
+12790 seat #0
+12790 place LTNK
+12790 produce LTNK
+12790 place QTNK
+12790 produce QTNK
+12790 place YTNK
+12790 produce YTNK
+12790 seat #1
+12790 place LTNK
+12790 produce LTNK
+12790 place QTNK
+12790 produce QTNK
+12790 place YTNK
+12790 produce YTNK
+12790 seat #0
+12850 killhouse #2 3
+12850 killhouse #3 3
+12850 seat #0
+12850 place LTNK
+12850 produce LTNK
+12850 place QTNK
+12850 produce QTNK
+12850 place YTNK
+12850 produce YTNK
+12850 seat #1
+12850 place LTNK
+12850 produce LTNK
+12850 place QTNK
+12850 produce QTNK
+12850 place YTNK
+12850 produce YTNK
+12850 seat #0
+12910 killhouse #2 3
+12910 killhouse #3 3
+12910 seat #0
+12910 place LTNK
+12910 produce LTNK
+12910 place QTNK
+12910 produce QTNK
+12910 place YTNK
+12910 produce YTNK
+12910 seat #1
+12910 place LTNK
+12910 produce LTNK
+12910 place QTNK
+12910 produce QTNK
+12910 place YTNK
+12910 produce YTNK
+12910 seat #0
+12970 killhouse #2 3
+12970 killhouse #3 3
+12970 seat #0
+12970 place LTNK
+12970 produce LTNK
+12970 place QTNK
+12970 produce QTNK
+12970 place YTNK
+12970 produce YTNK
+12970 seat #1
+12970 place LTNK
+12970 produce LTNK
+12970 place QTNK
+12970 produce QTNK
+12970 place YTNK
+12970 produce YTNK
+12970 seat #0
+13030 killhouse #2 3
+13030 killhouse #3 3
+13030 seat #0
+13030 place LTNK
+13030 produce LTNK
+13030 place QTNK
+13030 produce QTNK
+13030 place YTNK
+13030 produce YTNK
+13030 seat #1
+13030 place LTNK
+13030 produce LTNK
+13030 place QTNK
+13030 produce QTNK
+13030 place YTNK
+13030 produce YTNK
+13030 seat #0
+13090 killhouse #2 3
+13090 killhouse #3 3
+13090 seat #0
+13090 place LTNK
+13090 produce LTNK
+13090 place QTNK
+13090 produce QTNK
+13090 place YTNK
+13090 produce YTNK
+13090 seat #1
+13090 place LTNK
+13090 produce LTNK
+13090 place QTNK
+13090 produce QTNK
+13090 place YTNK
+13090 produce YTNK
+13090 seat #0
+13150 killhouse #2 3
+13150 killhouse #3 3
+13150 seat #0
+13150 place LTNK
+13150 produce LTNK
+13150 place QTNK
+13150 produce QTNK
+13150 place YTNK
+13150 produce YTNK
+13150 seat #1
+13150 place LTNK
+13150 produce LTNK
+13150 place QTNK
+13150 produce QTNK
+13150 place YTNK
+13150 produce YTNK
+13150 seat #0
+13210 killhouse #2 3
+13210 killhouse #3 3
+13210 seat #0
+13210 place LTNK
+13210 produce LTNK
+13210 place QTNK
+13210 produce QTNK
+13210 place YTNK
+13210 produce YTNK
+13210 seat #1
+13210 place LTNK
+13210 produce LTNK
+13210 place QTNK
+13210 produce QTNK
+13210 place YTNK
+13210 produce YTNK
+13210 seat #0
+13270 killhouse #2 3
+13270 killhouse #3 3
+13270 seat #0
+13270 place LTNK
+13270 produce LTNK
+13270 place QTNK
+13270 produce QTNK
+13270 place YTNK
+13270 produce YTNK
+13270 seat #1
+13270 place LTNK
+13270 produce LTNK
+13270 place QTNK
+13270 produce QTNK
+13270 place YTNK
+13270 produce YTNK
+13270 seat #0
+13330 killhouse #2 3
+13330 killhouse #3 3
+13330 seat #0
+13330 place LTNK
+13330 produce LTNK
+13330 place QTNK
+13330 produce QTNK
+13330 place YTNK
+13330 produce YTNK
+13330 seat #1
+13330 place LTNK
+13330 produce LTNK
+13330 place QTNK
+13330 produce QTNK
+13330 place YTNK
+13330 produce YTNK
+13330 seat #0
+13390 killhouse #2 3
+13390 killhouse #3 3
+13390 seat #0
+13390 place LTNK
+13390 produce LTNK
+13390 place QTNK
+13390 produce QTNK
+13390 place YTNK
+13390 produce YTNK
+13390 seat #1
+13390 place LTNK
+13390 produce LTNK
+13390 place QTNK
+13390 produce QTNK
+13390 place YTNK
+13390 produce YTNK
+13390 seat #0
+13450 killhouse #2 3
+13450 killhouse #3 3
+13450 seat #0
+13450 place LTNK
+13450 produce LTNK
+13450 place QTNK
+13450 produce QTNK
+13450 place YTNK
+13450 produce YTNK
+13450 seat #1
+13450 place LTNK
+13450 produce LTNK
+13450 place QTNK
+13450 produce QTNK
+13450 place YTNK
+13450 produce YTNK
+13450 seat #0
+13510 killhouse #2 3
+13510 killhouse #3 3
+13510 seat #0
+13510 place LTNK
+13510 produce LTNK
+13510 place QTNK
+13510 produce QTNK
+13510 place YTNK
+13510 produce YTNK
+13510 seat #1
+13510 place LTNK
+13510 produce LTNK
+13510 place QTNK
+13510 produce QTNK
+13510 place YTNK
+13510 produce YTNK
+13510 seat #0
+13570 killhouse #2 3
+13570 killhouse #3 3
+13570 seat #0
+13570 place LTNK
+13570 produce LTNK
+13570 place QTNK
+13570 produce QTNK
+13570 place YTNK
+13570 produce YTNK
+13570 seat #1
+13570 place LTNK
+13570 produce LTNK
+13570 place QTNK
+13570 produce QTNK
+13570 place YTNK
+13570 produce YTNK
+13570 seat #0
+13630 killhouse #2 3
+13630 killhouse #3 3
+13630 seat #0
+13630 place LTNK
+13630 produce LTNK
+13630 place QTNK
+13630 produce QTNK
+13630 place YTNK
+13630 produce YTNK
+13630 seat #1
+13630 place LTNK
+13630 produce LTNK
+13630 place QTNK
+13630 produce QTNK
+13630 place YTNK
+13630 produce YTNK
+13630 seat #0
+13690 killhouse #2 3
+13690 killhouse #3 3
+13690 seat #0
+13690 place LTNK
+13690 produce LTNK
+13690 place QTNK
+13690 produce QTNK
+13690 place YTNK
+13690 produce YTNK
+13690 seat #1
+13690 place LTNK
+13690 produce LTNK
+13690 place QTNK
+13690 produce QTNK
+13690 place YTNK
+13690 produce YTNK
+13690 seat #0
+13750 killhouse #2 3
+13750 killhouse #3 3
+13750 seat #0
+13750 place LTNK
+13750 produce LTNK
+13750 place QTNK
+13750 produce QTNK
+13750 place YTNK
+13750 produce YTNK
+13750 seat #1
+13750 place LTNK
+13750 produce LTNK
+13750 place QTNK
+13750 produce QTNK
+13750 place YTNK
+13750 produce YTNK
+13750 seat #0
+13810 killhouse #2 3
+13810 killhouse #3 3
+13810 seat #0
+13810 place LTNK
+13810 produce LTNK
+13810 place QTNK
+13810 produce QTNK
+13810 place YTNK
+13810 produce YTNK
+13810 seat #1
+13810 place LTNK
+13810 produce LTNK
+13810 place QTNK
+13810 produce QTNK
+13810 place YTNK
+13810 produce YTNK
+13810 seat #0
+13870 killhouse #2 3
+13870 killhouse #3 3
+13870 seat #0
+13870 place LTNK
+13870 produce LTNK
+13870 place QTNK
+13870 produce QTNK
+13870 place YTNK
+13870 produce YTNK
+13870 seat #1
+13870 place LTNK
+13870 produce LTNK
+13870 place QTNK
+13870 produce QTNK
+13870 place YTNK
+13870 produce YTNK
+13870 seat #0
+13930 killhouse #2 3
+13930 killhouse #3 3
+13930 seat #0
+13930 place LTNK
+13930 produce LTNK
+13930 place QTNK
+13930 produce QTNK
+13930 place YTNK
+13930 produce YTNK
+13930 seat #1
+13930 place LTNK
+13930 produce LTNK
+13930 place QTNK
+13930 produce QTNK
+13930 place YTNK
+13930 produce YTNK
+13930 seat #0
+13990 killhouse #2 3
+13990 killhouse #3 3
+13990 seat #0
+13990 place LTNK
+13990 produce LTNK
+13990 place QTNK
+13990 produce QTNK
+13990 place YTNK
+13990 produce YTNK
+13990 seat #1
+13990 place LTNK
+13990 produce LTNK
+13990 place QTNK
+13990 produce QTNK
+13990 place YTNK
+13990 produce YTNK
+13990 seat #0
+14050 killhouse #2 3
+14050 killhouse #3 3
+14050 seat #0
+14050 place LTNK
+14050 produce LTNK
+14050 place QTNK
+14050 produce QTNK
+14050 place YTNK
+14050 produce YTNK
+14050 seat #1
+14050 place LTNK
+14050 produce LTNK
+14050 place QTNK
+14050 produce QTNK
+14050 place YTNK
+14050 produce YTNK
+14050 seat #0
+14110 killhouse #2 3
+14110 killhouse #3 3
+14110 seat #0
+14110 place LTNK
+14110 produce LTNK
+14110 place QTNK
+14110 produce QTNK
+14110 place YTNK
+14110 produce YTNK
+14110 seat #1
+14110 place LTNK
+14110 produce LTNK
+14110 place QTNK
+14110 produce QTNK
+14110 place YTNK
+14110 produce YTNK
+14110 seat #0
+14170 killhouse #2 3
+14170 killhouse #3 3
+14170 seat #0
+14170 place LTNK
+14170 produce LTNK
+14170 place QTNK
+14170 produce QTNK
+14170 place YTNK
+14170 produce YTNK
+14170 seat #1
+14170 place LTNK
+14170 produce LTNK
+14170 place QTNK
+14170 produce QTNK
+14170 place YTNK
+14170 produce YTNK
+14170 seat #0
+14230 killhouse #2 3
+14230 killhouse #3 3
+14230 seat #0
+14230 place LTNK
+14230 produce LTNK
+14230 place QTNK
+14230 produce QTNK
+14230 place YTNK
+14230 produce YTNK
+14230 seat #1
+14230 place LTNK
+14230 produce LTNK
+14230 place QTNK
+14230 produce QTNK
+14230 place YTNK
+14230 produce YTNK
+14230 seat #0
+14290 killhouse #2 3
+14290 killhouse #3 3
+14290 seat #0
+14290 place LTNK
+14290 produce LTNK
+14290 place QTNK
+14290 produce QTNK
+14290 place YTNK
+14290 produce YTNK
+14290 seat #1
+14290 place LTNK
+14290 produce LTNK
+14290 place QTNK
+14290 produce QTNK
+14290 place YTNK
+14290 produce YTNK
+14290 seat #0
+14350 killhouse #2 3
+14350 killhouse #3 3
+14350 seat #0
+14350 place LTNK
+14350 produce LTNK
+14350 place QTNK
+14350 produce QTNK
+14350 place YTNK
+14350 produce YTNK
+14350 seat #1
+14350 place LTNK
+14350 produce LTNK
+14350 place QTNK
+14350 produce QTNK
+14350 place YTNK
+14350 produce YTNK
+14350 seat #0
+14410 killhouse #2 3
+14410 killhouse #3 3
+14410 seat #0
+14410 place LTNK
+14410 produce LTNK
+14410 place QTNK
+14410 produce QTNK
+14410 place YTNK
+14410 produce YTNK
+14410 seat #1
+14410 place LTNK
+14410 produce LTNK
+14410 place QTNK
+14410 produce QTNK
+14410 place YTNK
+14410 produce YTNK
+14410 seat #0
+14470 killhouse #2 3
+14470 killhouse #3 3
+14470 seat #0
+14470 place LTNK
+14470 produce LTNK
+14470 place QTNK
+14470 produce QTNK
+14470 place YTNK
+14470 produce YTNK
+14470 seat #1
+14470 place LTNK
+14470 produce LTNK
+14470 place QTNK
+14470 produce QTNK
+14470 place YTNK
+14470 produce YTNK
+14470 seat #0
+14530 killhouse #2 3
+14530 killhouse #3 3
+14530 seat #0
+14530 place LTNK
+14530 produce LTNK
+14530 place QTNK
+14530 produce QTNK
+14530 place YTNK
+14530 produce YTNK
+14530 seat #1
+14530 place LTNK
+14530 produce LTNK
+14530 place QTNK
+14530 produce QTNK
+14530 place YTNK
+14530 produce YTNK
+14530 seat #0
+14590 killhouse #2 3
+14590 killhouse #3 3
+14590 seat #0
+14590 place LTNK
+14590 produce LTNK
+14590 place QTNK
+14590 produce QTNK
+14590 place YTNK
+14590 produce YTNK
+14590 seat #1
+14590 place LTNK
+14590 produce LTNK
+14590 place QTNK
+14590 produce QTNK
+14590 place YTNK
+14590 produce YTNK
+14590 seat #0
+14650 killhouse #2 3
+14650 killhouse #3 3
+14650 seat #0
+14650 place LTNK
+14650 produce LTNK
+14650 place QTNK
+14650 produce QTNK
+14650 place YTNK
+14650 produce YTNK
+14650 seat #1
+14650 place LTNK
+14650 produce LTNK
+14650 place QTNK
+14650 produce QTNK
+14650 place YTNK
+14650 produce YTNK
+14650 seat #0
+14710 killhouse #2 3
+14710 killhouse #3 3
+14710 seat #0
+14710 place LTNK
+14710 produce LTNK
+14710 place QTNK
+14710 produce QTNK
+14710 place YTNK
+14710 produce YTNK
+14710 seat #1
+14710 place LTNK
+14710 produce LTNK
+14710 place QTNK
+14710 produce QTNK
+14710 place YTNK
+14710 produce YTNK
+14710 seat #0
+14770 killhouse #2 3
+14770 killhouse #3 3
+14770 seat #0
+14770 place LTNK
+14770 produce LTNK
+14770 place QTNK
+14770 produce QTNK
+14770 place YTNK
+14770 produce YTNK
+14770 seat #1
+14770 place LTNK
+14770 produce LTNK
+14770 place QTNK
+14770 produce QTNK
+14770 place YTNK
+14770 produce YTNK
+14770 seat #0
+14830 killhouse #2 3
+14830 killhouse #3 3
+14830 seat #0
+14830 place LTNK
+14830 produce LTNK
+14830 place QTNK
+14830 produce QTNK
+14830 place YTNK
+14830 produce YTNK
+14830 seat #1
+14830 place LTNK
+14830 produce LTNK
+14830 place QTNK
+14830 produce QTNK
+14830 place YTNK
+14830 produce YTNK
+14830 seat #0
+14890 killhouse #2 3
+14890 killhouse #3 3
+14890 seat #0
+14890 place LTNK
+14890 produce LTNK
+14890 place QTNK
+14890 produce QTNK
+14890 place YTNK
+14890 produce YTNK
+14890 seat #1
+14890 place LTNK
+14890 produce LTNK
+14890 place QTNK
+14890 produce QTNK
+14890 place YTNK
+14890 produce YTNK
+14890 seat #0
+14950 killhouse #2 3
+14950 killhouse #3 3
+14950 seat #0
+14950 place LTNK
+14950 produce LTNK
+14950 place QTNK
+14950 produce QTNK
+14950 place YTNK
+14950 produce YTNK
+14950 seat #1
+14950 place LTNK
+14950 produce LTNK
+14950 place QTNK
+14950 produce QTNK
+14950 place YTNK
+14950 produce YTNK
+14950 seat #0
+15010 killhouse #2 3
+15010 killhouse #3 3
+15010 seat #0
+15010 place LTNK
+15010 produce LTNK
+15010 place QTNK
+15010 produce QTNK
+15010 place YTNK
+15010 produce YTNK
+15010 seat #1
+15010 place LTNK
+15010 produce LTNK
+15010 place QTNK
+15010 produce QTNK
+15010 place YTNK
+15010 produce YTNK
+15010 seat #0
+15070 killhouse #2 3
+15070 killhouse #3 3
+15070 seat #0
+15070 place LTNK
+15070 produce LTNK
+15070 place QTNK
+15070 produce QTNK
+15070 place YTNK
+15070 produce YTNK
+15070 seat #1
+15070 place LTNK
+15070 produce LTNK
+15070 place QTNK
+15070 produce QTNK
+15070 place YTNK
+15070 produce YTNK
+15070 seat #0
+15130 killhouse #2 3
+15130 killhouse #3 3
+15130 seat #0
+15130 place LTNK
+15130 produce LTNK
+15130 place QTNK
+15130 produce QTNK
+15130 place YTNK
+15130 produce YTNK
+15130 seat #1
+15130 place LTNK
+15130 produce LTNK
+15130 place QTNK
+15130 produce QTNK
+15130 place YTNK
+15130 produce YTNK
+15130 seat #0
+15190 killhouse #2 3
+15190 killhouse #3 3
+15190 seat #0
+15190 place LTNK
+15190 produce LTNK
+15190 place QTNK
+15190 produce QTNK
+15190 place YTNK
+15190 produce YTNK
+15190 seat #1
+15190 place LTNK
+15190 produce LTNK
+15190 place QTNK
+15190 produce QTNK
+15190 place YTNK
+15190 produce YTNK
+15190 seat #0
+15250 killhouse #2 3
+15250 killhouse #3 3
+15250 seat #0
+15250 place LTNK
+15250 produce LTNK
+15250 place QTNK
+15250 produce QTNK
+15250 place YTNK
+15250 produce YTNK
+15250 seat #1
+15250 place LTNK
+15250 produce LTNK
+15250 place QTNK
+15250 produce QTNK
+15250 place YTNK
+15250 produce YTNK
+15250 seat #0
+15310 killhouse #2 3
+15310 killhouse #3 3
+15310 seat #0
+15310 place LTNK
+15310 produce LTNK
+15310 place QTNK
+15310 produce QTNK
+15310 place YTNK
+15310 produce YTNK
+15310 seat #1
+15310 place LTNK
+15310 produce LTNK
+15310 place QTNK
+15310 produce QTNK
+15310 place YTNK
+15310 produce YTNK
+15310 seat #0
+15370 killhouse #2 3
+15370 killhouse #3 3
+15370 seat #0
+15370 place LTNK
+15370 produce LTNK
+15370 place QTNK
+15370 produce QTNK
+15370 place YTNK
+15370 produce YTNK
+15370 seat #1
+15370 place LTNK
+15370 produce LTNK
+15370 place QTNK
+15370 produce QTNK
+15370 place YTNK
+15370 produce YTNK
+15370 seat #0
+15430 killhouse #2 3
+15430 killhouse #3 3
+15430 seat #0
+15430 place LTNK
+15430 produce LTNK
+15430 place QTNK
+15430 produce QTNK
+15430 place YTNK
+15430 produce YTNK
+15430 seat #1
+15430 place LTNK
+15430 produce LTNK
+15430 place QTNK
+15430 produce QTNK
+15430 place YTNK
+15430 produce YTNK
+15430 seat #0
+15490 killhouse #2 3
+15490 killhouse #3 3
+15490 seat #0
+15490 place LTNK
+15490 produce LTNK
+15490 place QTNK
+15490 produce QTNK
+15490 place YTNK
+15490 produce YTNK
+15490 seat #1
+15490 place LTNK
+15490 produce LTNK
+15490 place QTNK
+15490 produce QTNK
+15490 place YTNK
+15490 produce YTNK
+15490 seat #0
+15550 killhouse #2 3
+15550 killhouse #3 3
+15550 seat #0
+15550 place LTNK
+15550 produce LTNK
+15550 place QTNK
+15550 produce QTNK
+15550 place YTNK
+15550 produce YTNK
+15550 seat #1
+15550 place LTNK
+15550 produce LTNK
+15550 place QTNK
+15550 produce QTNK
+15550 place YTNK
+15550 produce YTNK
+15550 seat #0
+15610 killhouse #2 3
+15610 killhouse #3 3
+15610 seat #0
+15610 place LTNK
+15610 produce LTNK
+15610 place QTNK
+15610 produce QTNK
+15610 place YTNK
+15610 produce YTNK
+15610 seat #1
+15610 place LTNK
+15610 produce LTNK
+15610 place QTNK
+15610 produce QTNK
+15610 place YTNK
+15610 produce YTNK
+15610 seat #0
+15670 killhouse #2 3
+15670 killhouse #3 3
+15670 seat #0
+15670 place LTNK
+15670 produce LTNK
+15670 place QTNK
+15670 produce QTNK
+15670 place YTNK
+15670 produce YTNK
+15670 seat #1
+15670 place LTNK
+15670 produce LTNK
+15670 place QTNK
+15670 produce QTNK
+15670 place YTNK
+15670 produce YTNK
+15670 seat #0
+15730 killhouse #2 3
+15730 killhouse #3 3
+15730 seat #0
+15730 place LTNK
+15730 produce LTNK
+15730 place QTNK
+15730 produce QTNK
+15730 place YTNK
+15730 produce YTNK
+15730 seat #1
+15730 place LTNK
+15730 produce LTNK
+15730 place QTNK
+15730 produce QTNK
+15730 place YTNK
+15730 produce YTNK
+15730 seat #0
+15790 killhouse #2 3
+15790 killhouse #3 3
+15790 seat #0
+15790 place LTNK
+15790 produce LTNK
+15790 place QTNK
+15790 produce QTNK
+15790 place YTNK
+15790 produce YTNK
+15790 seat #1
+15790 place LTNK
+15790 produce LTNK
+15790 place QTNK
+15790 produce QTNK
+15790 place YTNK
+15790 produce YTNK
+15790 seat #0
+15850 killhouse #2 3
+15850 killhouse #3 3
+15850 seat #0
+15850 place LTNK
+15850 produce LTNK
+15850 place QTNK
+15850 produce QTNK
+15850 place YTNK
+15850 produce YTNK
+15850 seat #1
+15850 place LTNK
+15850 produce LTNK
+15850 place QTNK
+15850 produce QTNK
+15850 place YTNK
+15850 produce YTNK
+15850 seat #0
+15910 killhouse #2 3
+15910 killhouse #3 3
+15910 seat #0
+15910 place LTNK
+15910 produce LTNK
+15910 place QTNK
+15910 produce QTNK
+15910 place YTNK
+15910 produce YTNK
+15910 seat #1
+15910 place LTNK
+15910 produce LTNK
+15910 place QTNK
+15910 produce QTNK
+15910 place YTNK
+15910 produce YTNK
+15910 seat #0
+15970 killhouse #2 3
+15970 killhouse #3 3
+15970 seat #0
+15970 place LTNK
+15970 produce LTNK
+15970 place QTNK
+15970 produce QTNK
+15970 place YTNK
+15970 produce YTNK
+15970 seat #1
+15970 place LTNK
+15970 produce LTNK
+15970 place QTNK
+15970 produce QTNK
+15970 place YTNK
+15970 produce YTNK
+15970 seat #0
+16030 killhouse #2 3
+16030 killhouse #3 3
+16030 seat #0
+16030 place LTNK
+16030 produce LTNK
+16030 place QTNK
+16030 produce QTNK
+16030 place YTNK
+16030 produce YTNK
+16030 seat #1
+16030 place LTNK
+16030 produce LTNK
+16030 place QTNK
+16030 produce QTNK
+16030 place YTNK
+16030 produce YTNK
+16030 seat #0
+16090 killhouse #2 3
+16090 killhouse #3 3
+16090 seat #0
+16090 place LTNK
+16090 produce LTNK
+16090 place QTNK
+16090 produce QTNK
+16090 place YTNK
+16090 produce YTNK
+16090 seat #1
+16090 place LTNK
+16090 produce LTNK
+16090 place QTNK
+16090 produce QTNK
+16090 place YTNK
+16090 produce YTNK
+16090 seat #0
+16150 killhouse #2 3
+16150 killhouse #3 3
+16150 seat #0
+16150 place LTNK
+16150 produce LTNK
+16150 place QTNK
+16150 produce QTNK
+16150 place YTNK
+16150 produce YTNK
+16150 seat #1
+16150 place LTNK
+16150 produce LTNK
+16150 place QTNK
+16150 produce QTNK
+16150 place YTNK
+16150 produce YTNK
+16150 seat #0
+16210 killhouse #2 3
+16210 killhouse #3 3
+16210 seat #0
+16210 place LTNK
+16210 produce LTNK
+16210 place QTNK
+16210 produce QTNK
+16210 place YTNK
+16210 produce YTNK
+16210 seat #1
+16210 place LTNK
+16210 produce LTNK
+16210 place QTNK
+16210 produce QTNK
+16210 place YTNK
+16210 produce YTNK
+16271 seat #0
+16271 place LTNK
+16271 produce LTNK
+16271 place QTNK
+16271 produce QTNK
+16271 place YTNK
+16271 produce YTNK
+16271 seat #1
+16271 place LTNK
+16271 produce LTNK
+16271 place QTNK
+16271 produce QTNK
+16271 place YTNK
+16271 produce YTNK
+16271 seat #0
+16271 killhouse #2 3
+16271 killhouse #3 3
+16271 seat #0
+16271 groupstrike * 100 100 300 * 300
+16271 seat #1
+16271 groupstrike * 100 100 300 * 300
+16573 seat #0
+16573 place LTNK
+16573 produce LTNK
+16573 place QTNK
+16573 produce QTNK
+16573 place YTNK
+16573 produce YTNK
+16573 seat #1
+16573 place LTNK
+16573 produce LTNK
+16573 place QTNK
+16573 produce QTNK
+16573 place YTNK
+16573 produce YTNK
+16573 seat #0
+16573 killhouse #2 3
+16573 killhouse #3 3
+16573 seat #0
+16573 groupstrike * 100 100 300 * 300
+16573 seat #1
+16573 groupstrike * 100 100 300 * 300
+16875 seat #0
+16875 place LTNK
+16875 produce LTNK
+16875 place QTNK
+16875 produce QTNK
+16875 place YTNK
+16875 produce YTNK
+16875 seat #1
+16875 place LTNK
+16875 produce LTNK
+16875 place QTNK
+16875 produce QTNK
+16875 place YTNK
+16875 produce YTNK
+16875 seat #0
+16875 killhouse #2 3
+16875 killhouse #3 3
+16875 seat #0
+16875 groupstrike * 100 100 300 * 300
+16875 seat #1
+16875 groupstrike * 100 100 300 * 300
+17177 seat #0
+17177 place LTNK
+17177 produce LTNK
+17177 place QTNK
+17177 produce QTNK
+17177 place YTNK
+17177 produce YTNK
+17177 seat #1
+17177 place LTNK
+17177 produce LTNK
+17177 place QTNK
+17177 produce QTNK
+17177 place YTNK
+17177 produce YTNK
+17177 seat #0
+17177 killhouse #2 3
+17177 killhouse #3 3
+17177 seat #0
+17177 groupstrike * 100 100 300 * 300
+17177 seat #1
+17177 groupstrike * 100 100 300 * 300
+17479 seat #0
+17479 place LTNK
+17479 produce LTNK
+17479 place QTNK
+17479 produce QTNK
+17479 place YTNK
+17479 produce YTNK
+17479 seat #1
+17479 place LTNK
+17479 produce LTNK
+17479 place QTNK
+17479 produce QTNK
+17479 place YTNK
+17479 produce YTNK
+17479 seat #0
+17479 killhouse #2 3
+17479 killhouse #3 3
+17479 seat #0
+17479 groupstrike * 100 100 300 * 300
+17479 seat #1
+17479 groupstrike * 100 100 300 * 300
+17781 seat #0
+17781 place LTNK
+17781 produce LTNK
+17781 place QTNK
+17781 produce QTNK
+17781 place YTNK
+17781 produce YTNK
+17781 seat #1
+17781 place LTNK
+17781 produce LTNK
+17781 place QTNK
+17781 produce QTNK
+17781 place YTNK
+17781 produce YTNK
+17781 seat #0
+17781 killhouse #2 3
+17781 killhouse #3 3
+17781 seat #0
+17781 strikeobj * 100 100 300 all
+17781 seat #1
+17781 strikeobj * 100 100 300 all
+18083 seat #0
+18083 place LTNK
+18083 produce LTNK
+18083 place QTNK
+18083 produce QTNK
+18083 place YTNK
+18083 produce YTNK
+18083 seat #1
+18083 place LTNK
+18083 produce LTNK
+18083 place QTNK
+18083 produce QTNK
+18083 place YTNK
+18083 produce YTNK
+18083 seat #0
+18083 killhouse #2 3
+18083 killhouse #3 3
+18083 seat #0
+18083 groupstrike * 100 100 300 * 300
+18083 seat #1
+18083 groupstrike * 100 100 300 * 300
+18385 seat #0
+18385 place LTNK
+18385 produce LTNK
+18385 place QTNK
+18385 produce QTNK
+18385 place YTNK
+18385 produce YTNK
+18385 seat #1
+18385 place LTNK
+18385 produce LTNK
+18385 place QTNK
+18385 produce QTNK
+18385 place YTNK
+18385 produce YTNK
+18385 seat #0
+18385 killhouse #2 3
+18385 killhouse #3 3
+18385 seat #0
+18385 groupstrike * 100 100 300 * 300
+18385 seat #1
+18385 groupstrike * 100 100 300 * 300
+18687 seat #0
+18687 place LTNK
+18687 produce LTNK
+18687 place QTNK
+18687 produce QTNK
+18687 place YTNK
+18687 produce YTNK
+18687 seat #1
+18687 place LTNK
+18687 produce LTNK
+18687 place QTNK
+18687 produce QTNK
+18687 place YTNK
+18687 produce YTNK
+18687 seat #0
+18687 killhouse #2 3
+18687 killhouse #3 3
+18687 seat #0
+18687 groupstrike * 100 100 300 * 300
+18687 seat #1
+18687 groupstrike * 100 100 300 * 300
+18989 seat #0
+18989 place LTNK
+18989 produce LTNK
+18989 place QTNK
+18989 produce QTNK
+18989 place YTNK
+18989 produce YTNK
+18989 seat #1
+18989 place LTNK
+18989 produce LTNK
+18989 place QTNK
+18989 produce QTNK
+18989 place YTNK
+18989 produce YTNK
+18989 seat #0
+18989 killhouse #2 3
+18989 killhouse #3 3
+18989 seat #0
+18989 groupstrike * 100 100 300 * 300
+18989 seat #1
+18989 groupstrike * 100 100 300 * 300
+19293 seat #0
+19293 place LTNK
+19293 produce LTNK
+19293 place QTNK
+19293 produce QTNK
+19293 place YTNK
+19293 produce YTNK
+19293 seat #1
+19293 place LTNK
+19293 produce LTNK
+19293 place QTNK
+19293 produce QTNK
+19293 place YTNK
+19293 produce YTNK
+19293 seat #0
+19293 killhouse #2 3
+19293 killhouse #3 3
+19293 seat #0
+19293 groupstrike * 100 100 300 * 300
+19293 seat #1
+19293 groupstrike * 100 100 300 * 300
+19595 seat #0
+19595 place LTNK
+19595 produce LTNK
+19595 place QTNK
+19595 produce QTNK
+19595 place YTNK
+19595 produce YTNK
+19595 seat #1
+19595 place LTNK
+19595 produce LTNK
+19595 place QTNK
+19595 produce QTNK
+19595 place YTNK
+19595 produce YTNK
+19595 seat #0
+19595 killhouse #2 3
+19595 killhouse #3 3
+19595 seat #0
+19595 strikeobj * 100 100 300 all
+19595 seat #1
+19595 strikeobj * 100 100 300 all
+19897 seat #0
+19897 place LTNK
+19897 produce LTNK
+19897 place QTNK
+19897 produce QTNK
+19897 place YTNK
+19897 produce YTNK
+19897 seat #1
+19897 place LTNK
+19897 produce LTNK
+19897 place QTNK
+19897 produce QTNK
+19897 place YTNK
+19897 produce YTNK
+19897 seat #0
+19897 killhouse #2 3
+19897 killhouse #3 3
+19897 seat #0
+19897 groupstrike * 100 100 300 * 300
+19897 seat #1
+19897 groupstrike * 100 100 300 * 300
+20199 seat #0
+20199 place LTNK
+20199 produce LTNK
+20199 place QTNK
+20199 produce QTNK
+20199 place YTNK
+20199 produce YTNK
+20199 seat #1
+20199 place LTNK
+20199 produce LTNK
+20199 place QTNK
+20199 produce QTNK
+20199 place YTNK
+20199 produce YTNK
+20199 seat #0
+20199 killhouse #2 3
+20199 killhouse #3 3
+20199 seat #0
+20199 groupstrike * 100 100 300 * 300
+20199 seat #1
+20199 groupstrike * 100 100 300 * 300
+20501 seat #0
+20501 place LTNK
+20501 produce LTNK
+20501 place QTNK
+20501 produce QTNK
+20501 place YTNK
+20501 produce YTNK
+20501 seat #1
+20501 place LTNK
+20501 produce LTNK
+20501 place QTNK
+20501 produce QTNK
+20501 place YTNK
+20501 produce YTNK
+20501 seat #0
+20501 killhouse #2 3
+20501 killhouse #3 3
+20501 seat #0
+20501 groupstrike * 100 100 300 * 300
+20501 seat #1
+20501 groupstrike * 100 100 300 * 300
+20803 seat #0
+20803 place LTNK
+20803 produce LTNK
+20803 place QTNK
+20803 produce QTNK
+20803 place YTNK
+20803 produce YTNK
+20803 seat #1
+20803 place LTNK
+20803 produce LTNK
+20803 place QTNK
+20803 produce QTNK
+20803 place YTNK
+20803 produce YTNK
+20803 seat #0
+20803 killhouse #2 3
+20803 killhouse #3 3
+20803 seat #0
+20803 groupstrike * 100 100 300 * 300
+20803 seat #1
+20803 groupstrike * 100 100 300 * 300
+21105 seat #0
+21105 place LTNK
+21105 produce LTNK
+21105 place QTNK
+21105 produce QTNK
+21105 place YTNK
+21105 produce YTNK
+21105 seat #1
+21105 place LTNK
+21105 produce LTNK
+21105 place QTNK
+21105 produce QTNK
+21105 place YTNK
+21105 produce YTNK
+21105 seat #0
+21105 killhouse #2 3
+21105 killhouse #3 3
+21105 seat #0
+21105 groupstrike * 100 100 300 * 300
+21105 seat #1
+21105 groupstrike * 100 100 300 * 300
+21407 seat #0
+21407 place LTNK
+21407 produce LTNK
+21407 place QTNK
+21407 produce QTNK
+21407 place YTNK
+21407 produce YTNK
+21407 seat #1
+21407 place LTNK
+21407 produce LTNK
+21407 place QTNK
+21407 produce QTNK
+21407 place YTNK
+21407 produce YTNK
+21407 seat #0
+21407 killhouse #2 3
+21407 killhouse #3 3
+21407 seat #0
+21407 strikeobj * 100 100 300 all
+21407 seat #1
+21407 strikeobj * 100 100 300 all
+21709 seat #0
+21709 place LTNK
+21709 produce LTNK
+21709 place QTNK
+21709 produce QTNK
+21709 place YTNK
+21709 produce YTNK
+21709 seat #1
+21709 place LTNK
+21709 produce LTNK
+21709 place QTNK
+21709 produce QTNK
+21709 place YTNK
+21709 produce YTNK
+21709 seat #0
+21709 killhouse #2 3
+21709 killhouse #3 3
+21709 seat #0
+21709 groupstrike * 100 100 300 * 300
+21709 seat #1
+21709 groupstrike * 100 100 300 * 300
+22011 seat #0
+22011 place LTNK
+22011 produce LTNK
+22011 place QTNK
+22011 produce QTNK
+22011 place YTNK
+22011 produce YTNK
+22011 seat #1
+22011 place LTNK
+22011 produce LTNK
+22011 place QTNK
+22011 produce QTNK
+22011 place YTNK
+22011 produce YTNK
+22011 seat #0
+22011 killhouse #2 3
+22011 killhouse #3 3
+22011 seat #0
+22011 groupstrike * 100 100 300 * 300
+22011 seat #1
+22011 groupstrike * 100 100 300 * 300
+22315 seat #0
+22315 place LTNK
+22315 produce LTNK
+22315 place QTNK
+22315 produce QTNK
+22315 place YTNK
+22315 produce YTNK
+22315 seat #1
+22315 place LTNK
+22315 produce LTNK
+22315 place QTNK
+22315 produce QTNK
+22315 place YTNK
+22315 produce YTNK
+22315 seat #0
+22315 killhouse #2 3
+22315 killhouse #3 3
+22315 seat #0
+22315 groupstrike * 100 100 300 * 300
+22315 seat #1
+22315 groupstrike * 100 100 300 * 300
+22617 seat #0
+22617 place LTNK
+22617 produce LTNK
+22617 place QTNK
+22617 produce QTNK
+22617 place YTNK
+22617 produce YTNK
+22617 seat #1
+22617 place LTNK
+22617 produce LTNK
+22617 place QTNK
+22617 produce QTNK
+22617 place YTNK
+22617 produce YTNK
+22617 seat #0
+22617 killhouse #2 3
+22617 killhouse #3 3
+22617 seat #0
+22617 groupstrike * 100 100 300 * 300
+22617 seat #1
+22617 groupstrike * 100 100 300 * 300
+22919 seat #0
+22919 place LTNK
+22919 produce LTNK
+22919 place QTNK
+22919 produce QTNK
+22919 place YTNK
+22919 produce YTNK
+22919 seat #1
+22919 place LTNK
+22919 produce LTNK
+22919 place QTNK
+22919 produce QTNK
+22919 place YTNK
+22919 produce YTNK
+22919 seat #0
+22919 killhouse #2 3
+22919 killhouse #3 3
+22919 seat #0
+22919 groupstrike * 100 100 300 * 300
+22919 seat #1
+22919 groupstrike * 100 100 300 * 300
+23221 seat #0
+23221 place LTNK
+23221 produce LTNK
+23221 place QTNK
+23221 produce QTNK
+23221 place YTNK
+23221 produce YTNK
+23221 seat #1
+23221 place LTNK
+23221 produce LTNK
+23221 place QTNK
+23221 produce QTNK
+23221 place YTNK
+23221 produce YTNK
+23221 seat #0
+23221 killhouse #2 3
+23221 killhouse #3 3
+23221 seat #0
+23221 strikeobj * 100 100 300 all
+23221 seat #1
+23221 strikeobj * 100 100 300 all
+23523 seat #0
+23523 place LTNK
+23523 produce LTNK
+23523 place QTNK
+23523 produce QTNK
+23523 place YTNK
+23523 produce YTNK
+23523 seat #1
+23523 place LTNK
+23523 produce LTNK
+23523 place QTNK
+23523 produce QTNK
+23523 place YTNK
+23523 produce YTNK
+23523 seat #0
+23523 killhouse #2 3
+23523 killhouse #3 3
+23523 seat #0
+23523 groupstrike * 100 100 300 * 300
+23523 seat #1
+23523 groupstrike * 100 100 300 * 300
+23825 seat #0
+23825 place LTNK
+23825 produce LTNK
+23825 place QTNK
+23825 produce QTNK
+23825 place YTNK
+23825 produce YTNK
+23825 seat #1
+23825 place LTNK
+23825 produce LTNK
+23825 place QTNK
+23825 produce QTNK
+23825 place YTNK
+23825 produce YTNK
+23825 seat #0
+23825 killhouse #2 3
+23825 killhouse #3 3
+23825 seat #0
+23825 groupstrike * 100 100 300 * 300
+23825 seat #1
+23825 groupstrike * 100 100 300 * 300
+24127 seat #0
+24127 place LTNK
+24127 produce LTNK
+24127 place QTNK
+24127 produce QTNK
+24127 place YTNK
+24127 produce YTNK
+24127 seat #1
+24127 place LTNK
+24127 produce LTNK
+24127 place QTNK
+24127 produce QTNK
+24127 place YTNK
+24127 produce YTNK
+24127 seat #0
+24127 killhouse #2 3
+24127 killhouse #3 3
+24127 seat #0
+24127 groupstrike * 100 100 300 * 300
+24127 seat #1
+24127 groupstrike * 100 100 300 * 300
+24429 seat #0
+24429 place LTNK
+24429 produce LTNK
+24429 place QTNK
+24429 produce QTNK
+24429 place YTNK
+24429 produce YTNK
+24429 seat #1
+24429 place LTNK
+24429 produce LTNK
+24429 place QTNK
+24429 produce QTNK
+24429 place YTNK
+24429 produce YTNK
+24429 seat #0
+24429 killhouse #2 3
+24429 killhouse #3 3
+24429 seat #0
+24429 groupstrike * 100 100 300 * 300
+24429 seat #1
+24429 groupstrike * 100 100 300 * 300
+24731 seat #0
+24731 place LTNK
+24731 produce LTNK
+24731 place QTNK
+24731 produce QTNK
+24731 place YTNK
+24731 produce YTNK
+24731 seat #1
+24731 place LTNK
+24731 produce LTNK
+24731 place QTNK
+24731 produce QTNK
+24731 place YTNK
+24731 produce YTNK
+24731 seat #0
+24731 killhouse #2 3
+24731 killhouse #3 3
+24731 seat #0
+24731 groupstrike * 100 100 300 * 300
+24731 seat #1
+24731 groupstrike * 100 100 300 * 300
+25033 seat #0
+25033 place LTNK
+25033 produce LTNK
+25033 place QTNK
+25033 produce QTNK
+25033 place YTNK
+25033 produce YTNK
+25033 seat #1
+25033 place LTNK
+25033 produce LTNK
+25033 place QTNK
+25033 produce QTNK
+25033 place YTNK
+25033 produce YTNK
+25033 seat #0
+25033 killhouse #2 3
+25033 killhouse #3 3
+25033 seat #0
+25033 strikeobj * 100 100 300 all
+25033 seat #1
+25033 strikeobj * 100 100 300 all
+25337 seat #0
+25337 place LTNK
+25337 produce LTNK
+25337 place QTNK
+25337 produce QTNK
+25337 place YTNK
+25337 produce YTNK
+25337 seat #1
+25337 place LTNK
+25337 produce LTNK
+25337 place QTNK
+25337 produce QTNK
+25337 place YTNK
+25337 produce YTNK
+25337 seat #0
+25337 killhouse #2 3
+25337 killhouse #3 3
+25337 seat #0
+25337 groupstrike * 100 100 300 * 300
+25337 seat #1
+25337 groupstrike * 100 100 300 * 300
+25639 seat #0
+25639 place LTNK
+25639 produce LTNK
+25639 place QTNK
+25639 produce QTNK
+25639 place YTNK
+25639 produce YTNK
+25639 seat #1
+25639 place LTNK
+25639 produce LTNK
+25639 place QTNK
+25639 produce QTNK
+25639 place YTNK
+25639 produce YTNK
+25639 seat #0
+25639 killhouse #2 3
+25639 killhouse #3 3
+25639 seat #0
+25639 groupstrike * 100 100 300 * 300
+25639 seat #1
+25639 groupstrike * 100 100 300 * 300
+25941 seat #0
+25941 place LTNK
+25941 produce LTNK
+25941 place QTNK
+25941 produce QTNK
+25941 place YTNK
+25941 produce YTNK
+25941 seat #1
+25941 place LTNK
+25941 produce LTNK
+25941 place QTNK
+25941 produce QTNK
+25941 place YTNK
+25941 produce YTNK
+25941 seat #0
+25941 killhouse #2 3
+25941 killhouse #3 3
+25941 seat #0
+25941 groupstrike * 100 100 300 * 300
+25941 seat #1
+25941 groupstrike * 100 100 300 * 300
+26243 seat #0
+26243 place LTNK
+26243 produce LTNK
+26243 place QTNK
+26243 produce QTNK
+26243 place YTNK
+26243 produce YTNK
+26243 seat #1
+26243 place LTNK
+26243 produce LTNK
+26243 place QTNK
+26243 produce QTNK
+26243 place YTNK
+26243 produce YTNK
+26243 seat #0
+26243 killhouse #2 3
+26243 killhouse #3 3
+26243 seat #0
+26243 groupstrike * 100 100 300 * 300
+26243 seat #1
+26243 groupstrike * 100 100 300 * 300
+26545 seat #0
+26545 place LTNK
+26545 produce LTNK
+26545 place QTNK
+26545 produce QTNK
+26545 place YTNK
+26545 produce YTNK
+26545 seat #1
+26545 place LTNK
+26545 produce LTNK
+26545 place QTNK
+26545 produce QTNK
+26545 place YTNK
+26545 produce YTNK
+26545 seat #0
+26545 killhouse #2 3
+26545 killhouse #3 3
+26545 seat #0
+26545 groupstrike * 100 100 300 * 300
+26545 seat #1
+26545 groupstrike * 100 100 300 * 300
+26847 seat #0
+26847 place LTNK
+26847 produce LTNK
+26847 place QTNK
+26847 produce QTNK
+26847 place YTNK
+26847 produce YTNK
+26847 seat #1
+26847 place LTNK
+26847 produce LTNK
+26847 place QTNK
+26847 produce QTNK
+26847 place YTNK
+26847 produce YTNK
+26847 seat #0
+26847 killhouse #2 3
+26847 killhouse #3 3
+26847 seat #0
+26847 strikeobj * 100 100 300 all
+26847 seat #1
+26847 strikeobj * 100 100 300 all
+27149 seat #0
+27149 place LTNK
+27149 produce LTNK
+27149 place QTNK
+27149 produce QTNK
+27149 place YTNK
+27149 produce YTNK
+27149 seat #1
+27149 place LTNK
+27149 produce LTNK
+27149 place QTNK
+27149 produce QTNK
+27149 place YTNK
+27149 produce YTNK
+27149 seat #0
+27149 killhouse #2 3
+27149 killhouse #3 3
+27149 seat #0
+27149 groupstrike * 100 100 300 * 300
+27149 seat #1
+27149 groupstrike * 100 100 300 * 300
+27451 seat #0
+27451 place LTNK
+27451 produce LTNK
+27451 place QTNK
+27451 produce QTNK
+27451 place YTNK
+27451 produce YTNK
+27451 seat #1
+27451 place LTNK
+27451 produce LTNK
+27451 place QTNK
+27451 produce QTNK
+27451 place YTNK
+27451 produce YTNK
+27451 seat #0
+27451 killhouse #2 3
+27451 killhouse #3 3
+27451 seat #0
+27451 groupstrike * 100 100 300 * 300
+27451 seat #1
+27451 groupstrike * 100 100 300 * 300
+27753 seat #0
+27753 place LTNK
+27753 produce LTNK
+27753 place QTNK
+27753 produce QTNK
+27753 place YTNK
+27753 produce YTNK
+27753 seat #1
+27753 place LTNK
+27753 produce LTNK
+27753 place QTNK
+27753 produce QTNK
+27753 place YTNK
+27753 produce YTNK
+27753 seat #0
+27753 killhouse #2 3
+27753 killhouse #3 3
+27753 seat #0
+27753 groupstrike * 100 100 300 * 300
+27753 seat #1
+27753 groupstrike * 100 100 300 * 300
+28055 seat #0
+28055 place LTNK
+28055 produce LTNK
+28055 place QTNK
+28055 produce QTNK
+28055 place YTNK
+28055 produce YTNK
+28055 seat #1
+28055 place LTNK
+28055 produce LTNK
+28055 place QTNK
+28055 produce QTNK
+28055 place YTNK
+28055 produce YTNK
+28055 seat #0
+28055 killhouse #2 3
+28055 killhouse #3 3
+28055 seat #0
+28055 groupstrike * 100 100 300 * 300
+28055 seat #1
+28055 groupstrike * 100 100 300 * 300
+28359 seat #0
+28359 place LTNK
+28359 produce LTNK
+28359 place QTNK
+28359 produce QTNK
+28359 place YTNK
+28359 produce YTNK
+28359 seat #1
+28359 place LTNK
+28359 produce LTNK
+28359 place QTNK
+28359 produce QTNK
+28359 place YTNK
+28359 produce YTNK
+28359 seat #0
+28359 killhouse #2 3
+28359 killhouse #3 3
+28359 seat #0
+28359 groupstrike * 100 100 300 * 300
+28359 seat #1
+28359 groupstrike * 100 100 300 * 300
+28661 seat #0
+28661 place LTNK
+28661 produce LTNK
+28661 place QTNK
+28661 produce QTNK
+28661 place YTNK
+28661 produce YTNK
+28661 seat #1
+28661 place LTNK
+28661 produce LTNK
+28661 place QTNK
+28661 produce QTNK
+28661 place YTNK
+28661 produce YTNK
+28661 seat #0
+28661 killhouse #2 3
+28661 killhouse #3 3
+28661 seat #0
+28661 strikeobj * 100 100 300 all
+28661 seat #1
+28661 strikeobj * 100 100 300 all
+28963 seat #0
+28963 place LTNK
+28963 produce LTNK
+28963 place QTNK
+28963 produce QTNK
+28963 place YTNK
+28963 produce YTNK
+28963 seat #1
+28963 place LTNK
+28963 produce LTNK
+28963 place QTNK
+28963 produce QTNK
+28963 place YTNK
+28963 produce YTNK
+28963 seat #0
+28963 killhouse #2 3
+28963 killhouse #3 3
+28963 seat #0
+28963 groupstrike * 100 100 300 * 300
+28963 seat #1
+28963 groupstrike * 100 100 300 * 300
+29265 seat #0
+29265 place LTNK
+29265 produce LTNK
+29265 place QTNK
+29265 produce QTNK
+29265 place YTNK
+29265 produce YTNK
+29265 seat #1
+29265 place LTNK
+29265 produce LTNK
+29265 place QTNK
+29265 produce QTNK
+29265 place YTNK
+29265 produce YTNK
+29265 seat #0
+29265 killhouse #2 3
+29265 killhouse #3 3
+29265 seat #0
+29265 groupstrike * 100 100 300 * 300
+29265 seat #1
+29265 groupstrike * 100 100 300 * 300
+29567 seat #0
+29567 place LTNK
+29567 produce LTNK
+29567 place QTNK
+29567 produce QTNK
+29567 place YTNK
+29567 produce YTNK
+29567 seat #1
+29567 place LTNK
+29567 produce LTNK
+29567 place QTNK
+29567 produce QTNK
+29567 place YTNK
+29567 produce YTNK
+29567 seat #0
+29567 killhouse #2 3
+29567 killhouse #3 3
+29567 seat #0
+29567 groupstrike * 100 100 300 * 300
+29567 seat #1
+29567 groupstrike * 100 100 300 * 300
+29869 seat #0
+29869 place LTNK
+29869 produce LTNK
+29869 place QTNK
+29869 produce QTNK
+29869 place YTNK
+29869 produce YTNK
+29869 seat #1
+29869 place LTNK
+29869 produce LTNK
+29869 place QTNK
+29869 produce QTNK
+29869 place YTNK
+29869 produce YTNK
+29869 seat #0
+29869 killhouse #2 3
+29869 killhouse #3 3
+29869 seat #0
+29869 groupstrike * 100 100 300 * 300
+29869 seat #1
+29869 groupstrike * 100 100 300 * 300
+30171 seat #0
+30171 place LTNK
+30171 produce LTNK
+30171 place QTNK
+30171 produce QTNK
+30171 place YTNK
+30171 produce YTNK
+30171 seat #1
+30171 place LTNK
+30171 produce LTNK
+30171 place QTNK
+30171 produce QTNK
+30171 place YTNK
+30171 produce YTNK
+30171 seat #0
+30171 killhouse #2 3
+30171 killhouse #3 3
+30171 seat #0
+30171 groupstrike * 100 100 300 * 300
+30171 seat #1
+30171 groupstrike * 100 100 300 * 300
+30473 seat #0
+30473 place LTNK
+30473 produce LTNK
+30473 place QTNK
+30473 produce QTNK
+30473 place YTNK
+30473 produce YTNK
+30473 seat #1
+30473 place LTNK
+30473 produce LTNK
+30473 place QTNK
+30473 produce QTNK
+30473 place YTNK
+30473 produce YTNK
+30473 seat #0
+30473 killhouse #2 3
+30473 killhouse #3 3
+30473 seat #0
+30473 strikeobj * 100 100 300 all
+30473 seat #1
+30473 strikeobj * 100 100 300 all
+30775 seat #0
+30775 place LTNK
+30775 produce LTNK
+30775 place QTNK
+30775 produce QTNK
+30775 place YTNK
+30775 produce YTNK
+30775 seat #1
+30775 place LTNK
+30775 produce LTNK
+30775 place QTNK
+30775 produce QTNK
+30775 place YTNK
+30775 produce YTNK
+30775 seat #0
+30775 killhouse #2 3
+30775 killhouse #3 3
+30775 seat #0
+30775 groupstrike * 100 100 300 * 300
+30775 seat #1
+30775 groupstrike * 100 100 300 * 300
+31077 seat #0
+31077 place LTNK
+31077 produce LTNK
+31077 place QTNK
+31077 produce QTNK
+31077 place YTNK
+31077 produce YTNK
+31077 seat #1
+31077 place LTNK
+31077 produce LTNK
+31077 place QTNK
+31077 produce QTNK
+31077 place YTNK
+31077 produce YTNK
+31077 seat #0
+31077 killhouse #2 3
+31077 killhouse #3 3
+31077 seat #0
+31077 groupstrike * 100 100 300 * 300
+31077 seat #1
+31077 groupstrike * 100 100 300 * 300
+31381 seat #0
+31381 place LTNK
+31381 produce LTNK
+31381 place QTNK
+31381 produce QTNK
+31381 place YTNK
+31381 produce YTNK
+31381 seat #1
+31381 place LTNK
+31381 produce LTNK
+31381 place QTNK
+31381 produce QTNK
+31381 place YTNK
+31381 produce YTNK
+31381 seat #0
+31381 killhouse #2 3
+31381 killhouse #3 3
+31381 seat #0
+31381 groupstrike * 100 100 300 * 300
+31381 seat #1
+31381 groupstrike * 100 100 300 * 300
+31683 seat #0
+31683 place LTNK
+31683 produce LTNK
+31683 place QTNK
+31683 produce QTNK
+31683 place YTNK
+31683 produce YTNK
+31683 seat #1
+31683 place LTNK
+31683 produce LTNK
+31683 place QTNK
+31683 produce QTNK
+31683 place YTNK
+31683 produce YTNK
+31683 seat #0
+31683 killhouse #2 3
+31683 killhouse #3 3
+31683 seat #0
+31683 groupstrike * 100 100 300 * 300
+31683 seat #1
+31683 groupstrike * 100 100 300 * 300
+31985 seat #0
+31985 place LTNK
+31985 produce LTNK
+31985 place QTNK
+31985 produce QTNK
+31985 place YTNK
+31985 produce YTNK
+31985 seat #1
+31985 place LTNK
+31985 produce LTNK
+31985 place QTNK
+31985 produce QTNK
+31985 place YTNK
+31985 produce YTNK
+31985 seat #0
+31985 killhouse #2 3
+31985 killhouse #3 3
+31985 seat #0
+31985 groupstrike * 100 100 300 * 300
+31985 seat #1
+31985 groupstrike * 100 100 300 * 300
+32287 seat #0
+32287 place LTNK
+32287 produce LTNK
+32287 place QTNK
+32287 produce QTNK
+32287 place YTNK
+32287 produce YTNK
+32287 seat #1
+32287 place LTNK
+32287 produce LTNK
+32287 place QTNK
+32287 produce QTNK
+32287 place YTNK
+32287 produce YTNK
+32287 seat #0
+32287 killhouse #2 3
+32287 killhouse #3 3
+32287 seat #0
+32287 strikeobj * 100 100 300 all
+32287 seat #1
+32287 strikeobj * 100 100 300 all
+32589 seat #0
+32589 place LTNK
+32589 produce LTNK
+32589 place QTNK
+32589 produce QTNK
+32589 place YTNK
+32589 produce YTNK
+32589 seat #1
+32589 place LTNK
+32589 produce LTNK
+32589 place QTNK
+32589 produce QTNK
+32589 place YTNK
+32589 produce YTNK
+32589 seat #0
+32589 killhouse #2 3
+32589 killhouse #3 3
+32589 seat #0
+32589 groupstrike * 100 100 300 * 300
+32589 seat #1
+32589 groupstrike * 100 100 300 * 300
+32891 seat #0
+32891 place LTNK
+32891 produce LTNK
+32891 place QTNK
+32891 produce QTNK
+32891 place YTNK
+32891 produce YTNK
+32891 seat #1
+32891 place LTNK
+32891 produce LTNK
+32891 place QTNK
+32891 produce QTNK
+32891 place YTNK
+32891 produce YTNK
+32891 seat #0
+32891 killhouse #2 3
+32891 killhouse #3 3
+32891 seat #0
+32891 groupstrike * 100 100 300 * 300
+32891 seat #1
+32891 groupstrike * 100 100 300 * 300
+33193 seat #0
+33193 place LTNK
+33193 produce LTNK
+33193 place QTNK
+33193 produce QTNK
+33193 place YTNK
+33193 produce YTNK
+33193 seat #1
+33193 place LTNK
+33193 produce LTNK
+33193 place QTNK
+33193 produce QTNK
+33193 place YTNK
+33193 produce YTNK
+33193 seat #0
+33193 killhouse #2 3
+33193 killhouse #3 3
+33193 seat #0
+33193 groupstrike * 100 100 300 * 300
+33193 seat #1
+33193 groupstrike * 100 100 300 * 300
+33495 seat #0
+33495 place LTNK
+33495 produce LTNK
+33495 place QTNK
+33495 produce QTNK
+33495 place YTNK
+33495 produce YTNK
+33495 seat #1
+33495 place LTNK
+33495 produce LTNK
+33495 place QTNK
+33495 produce QTNK
+33495 place YTNK
+33495 produce YTNK
+33495 seat #0
+33495 killhouse #2 3
+33495 killhouse #3 3
+33495 seat #0
+33495 groupstrike * 100 100 300 * 300
+33495 seat #1
+33495 groupstrike * 100 100 300 * 300
+33797 seat #0
+33797 place LTNK
+33797 produce LTNK
+33797 place QTNK
+33797 produce QTNK
+33797 place YTNK
+33797 produce YTNK
+33797 seat #1
+33797 place LTNK
+33797 produce LTNK
+33797 place QTNK
+33797 produce QTNK
+33797 place YTNK
+33797 produce YTNK
+33797 seat #0
+33797 killhouse #2 3
+33797 killhouse #3 3
+33797 seat #0
+33797 groupstrike * 100 100 300 * 300
+33797 seat #1
+33797 groupstrike * 100 100 300 * 300
+34099 seat #0
+34099 place LTNK
+34099 produce LTNK
+34099 place QTNK
+34099 produce QTNK
+34099 place YTNK
+34099 produce YTNK
+34099 seat #1
+34099 place LTNK
+34099 produce LTNK
+34099 place QTNK
+34099 produce QTNK
+34099 place YTNK
+34099 produce YTNK
+34099 seat #0
+34099 killhouse #2 3
+34099 killhouse #3 3
+34099 seat #0
+34099 strikeobj * 100 100 300 all
+34099 seat #1
+34099 strikeobj * 100 100 300 all
+34403 seat #0
+34403 place LTNK
+34403 produce LTNK
+34403 place QTNK
+34403 produce QTNK
+34403 place YTNK
+34403 produce YTNK
+34403 seat #1
+34403 place LTNK
+34403 produce LTNK
+34403 place QTNK
+34403 produce QTNK
+34403 place YTNK
+34403 produce YTNK
+34403 seat #0
+34403 killhouse #2 3
+34403 killhouse #3 3
+34403 seat #0
+34403 groupstrike * 100 100 300 * 300
+34403 seat #1
+34403 groupstrike * 100 100 300 * 300
+34705 seat #0
+34705 place LTNK
+34705 produce LTNK
+34705 place QTNK
+34705 produce QTNK
+34705 place YTNK
+34705 produce YTNK
+34705 seat #1
+34705 place LTNK
+34705 produce LTNK
+34705 place QTNK
+34705 produce QTNK
+34705 place YTNK
+34705 produce YTNK
+34705 seat #0
+34705 killhouse #2 3
+34705 killhouse #3 3
+34705 seat #0
+34705 groupstrike * 100 100 300 * 300
+34705 seat #1
+34705 groupstrike * 100 100 300 * 300
+35007 seat #0
+35007 place LTNK
+35007 produce LTNK
+35007 place QTNK
+35007 produce QTNK
+35007 place YTNK
+35007 produce YTNK
+35007 seat #1
+35007 place LTNK
+35007 produce LTNK
+35007 place QTNK
+35007 produce QTNK
+35007 place YTNK
+35007 produce YTNK
+35007 seat #0
+35007 killhouse #2 3
+35007 killhouse #3 3
+35007 seat #0
+35007 groupstrike * 100 100 300 * 300
+35007 seat #1
+35007 groupstrike * 100 100 300 * 300
+35309 seat #0
+35309 place LTNK
+35309 produce LTNK
+35309 place QTNK
+35309 produce QTNK
+35309 place YTNK
+35309 produce YTNK
+35309 seat #1
+35309 place LTNK
+35309 produce LTNK
+35309 place QTNK
+35309 produce QTNK
+35309 place YTNK
+35309 produce YTNK
+35309 seat #0
+35309 killhouse #2 3
+35309 killhouse #3 3
+35309 seat #0
+35309 groupstrike * 100 100 300 * 300
+35309 seat #1
+35309 groupstrike * 100 100 300 * 300
+35611 seat #0
+35611 place LTNK
+35611 produce LTNK
+35611 place QTNK
+35611 produce QTNK
+35611 place YTNK
+35611 produce YTNK
+35611 seat #1
+35611 place LTNK
+35611 produce LTNK
+35611 place QTNK
+35611 produce QTNK
+35611 place YTNK
+35611 produce YTNK
+35611 seat #0
+35611 killhouse #2 3
+35611 killhouse #3 3
+35611 seat #0
+35611 groupstrike * 100 100 300 * 300
+35611 seat #1
+35611 groupstrike * 100 100 300 * 300
+35913 seat #0
+35913 place LTNK
+35913 produce LTNK
+35913 place QTNK
+35913 produce QTNK
+35913 place YTNK
+35913 produce YTNK
+35913 seat #1
+35913 place LTNK
+35913 produce LTNK
+35913 place QTNK
+35913 produce QTNK
+35913 place YTNK
+35913 produce YTNK
+35913 seat #0
+35913 killhouse #2 3
+35913 killhouse #3 3
+35913 seat #0
+35913 strikeobj * 100 100 300 all
+35913 seat #1
+35913 strikeobj * 100 100 300 all
+36215 seat #0
+36215 place LTNK
+36215 produce LTNK
+36215 place QTNK
+36215 produce QTNK
+36215 place YTNK
+36215 produce YTNK
+36215 seat #1
+36215 place LTNK
+36215 produce LTNK
+36215 place QTNK
+36215 produce QTNK
+36215 place YTNK
+36215 produce YTNK
+36215 seat #0
+36215 killhouse #2 3
+36215 killhouse #3 3
+36215 seat #0
+36215 groupstrike * 100 100 300 * 300
+36215 seat #1
+36215 groupstrike * 100 100 300 * 300
+36517 seat #0
+36517 place LTNK
+36517 produce LTNK
+36517 place QTNK
+36517 produce QTNK
+36517 place YTNK
+36517 produce YTNK
+36517 seat #1
+36517 place LTNK
+36517 produce LTNK
+36517 place QTNK
+36517 produce QTNK
+36517 place YTNK
+36517 produce YTNK
+36517 seat #0
+36517 killhouse #2 3
+36517 killhouse #3 3
+36517 seat #0
+36517 groupstrike * 100 100 300 * 300
+36517 seat #1
+36517 groupstrike * 100 100 300 * 300
+36819 seat #0
+36819 place LTNK
+36819 produce LTNK
+36819 place QTNK
+36819 produce QTNK
+36819 place YTNK
+36819 produce YTNK
+36819 seat #1
+36819 place LTNK
+36819 produce LTNK
+36819 place QTNK
+36819 produce QTNK
+36819 place YTNK
+36819 produce YTNK
+36819 seat #0
+36819 killhouse #2 3
+36819 killhouse #3 3
+36819 seat #0
+36819 groupstrike * 100 100 300 * 300
+36819 seat #1
+36819 groupstrike * 100 100 300 * 300
+37121 seat #0
+37121 place LTNK
+37121 produce LTNK
+37121 place QTNK
+37121 produce QTNK
+37121 place YTNK
+37121 produce YTNK
+37121 seat #1
+37121 place LTNK
+37121 produce LTNK
+37121 place QTNK
+37121 produce QTNK
+37121 place YTNK
+37121 produce YTNK
+37121 seat #0
+37121 killhouse #2 3
+37121 killhouse #3 3
+37121 seat #0
+37121 groupstrike * 100 100 300 * 300
+37121 seat #1
+37121 groupstrike * 100 100 300 * 300
+37425 seat #0
+37425 place LTNK
+37425 produce LTNK
+37425 place QTNK
+37425 produce QTNK
+37425 place YTNK
+37425 produce YTNK
+37425 seat #1
+37425 place LTNK
+37425 produce LTNK
+37425 place QTNK
+37425 produce QTNK
+37425 place YTNK
+37425 produce YTNK
+37425 seat #0
+37425 killhouse #2 3
+37425 killhouse #3 3
+37425 seat #0
+37425 groupstrike * 100 100 300 * 300
+37425 seat #1
+37425 groupstrike * 100 100 300 * 300
+37727 seat #0
+37727 place LTNK
+37727 produce LTNK
+37727 place QTNK
+37727 produce QTNK
+37727 place YTNK
+37727 produce YTNK
+37727 seat #1
+37727 place LTNK
+37727 produce LTNK
+37727 place QTNK
+37727 produce QTNK
+37727 place YTNK
+37727 produce YTNK
+37727 seat #0
+37727 killhouse #2 3
+37727 killhouse #3 3
+37727 seat #0
+37727 strikeobj * 100 100 300 all
+37727 seat #1
+37727 strikeobj * 100 100 300 all
+38029 seat #0
+38029 place LTNK
+38029 produce LTNK
+38029 place QTNK
+38029 produce QTNK
+38029 place YTNK
+38029 produce YTNK
+38029 seat #1
+38029 place LTNK
+38029 produce LTNK
+38029 place QTNK
+38029 produce QTNK
+38029 place YTNK
+38029 produce YTNK
+38029 seat #0
+38029 killhouse #2 3
+38029 killhouse #3 3
+38029 seat #0
+38029 groupstrike * 100 100 300 * 300
+38029 seat #1
+38029 groupstrike * 100 100 300 * 300
+38331 seat #0
+38331 place LTNK
+38331 produce LTNK
+38331 place QTNK
+38331 produce QTNK
+38331 place YTNK
+38331 produce YTNK
+38331 seat #1
+38331 place LTNK
+38331 produce LTNK
+38331 place QTNK
+38331 produce QTNK
+38331 place YTNK
+38331 produce YTNK
+38331 seat #0
+38331 killhouse #2 3
+38331 killhouse #3 3
+38331 seat #0
+38331 groupstrike * 100 100 300 * 300
+38331 seat #1
+38331 groupstrike * 100 100 300 * 300
+38633 seat #0
+38633 place LTNK
+38633 produce LTNK
+38633 place QTNK
+38633 produce QTNK
+38633 place YTNK
+38633 produce YTNK
+38633 seat #1
+38633 place LTNK
+38633 produce LTNK
+38633 place QTNK
+38633 produce QTNK
+38633 place YTNK
+38633 produce YTNK
+38633 seat #0
+38633 killhouse #2 3
+38633 killhouse #3 3
+38633 seat #0
+38633 groupstrike * 100 100 300 * 300
+38633 seat #1
+38633 groupstrike * 100 100 300 * 300
+38935 seat #0
+38935 place LTNK
+38935 produce LTNK
+38935 place QTNK
+38935 produce QTNK
+38935 place YTNK
+38935 produce YTNK
+38935 seat #1
+38935 place LTNK
+38935 produce LTNK
+38935 place QTNK
+38935 produce QTNK
+38935 place YTNK
+38935 produce YTNK
+38935 seat #0
+38935 killhouse #2 3
+38935 killhouse #3 3
+38935 seat #0
+38935 groupstrike * 100 100 300 * 300
+38935 seat #1
+38935 groupstrike * 100 100 300 * 300
+39237 seat #0
+39237 place LTNK
+39237 produce LTNK
+39237 place QTNK
+39237 produce QTNK
+39237 place YTNK
+39237 produce YTNK
+39237 seat #1
+39237 place LTNK
+39237 produce LTNK
+39237 place QTNK
+39237 produce QTNK
+39237 place YTNK
+39237 produce YTNK
+39237 seat #0
+39237 killhouse #2 3
+39237 killhouse #3 3
+39237 seat #0
+39237 groupstrike * 100 100 300 * 300
+39237 seat #1
+39237 groupstrike * 100 100 300 * 300
+39539 seat #0
+39539 place LTNK
+39539 produce LTNK
+39539 place QTNK
+39539 produce QTNK
+39539 place YTNK
+39539 produce YTNK
+39539 seat #1
+39539 place LTNK
+39539 produce LTNK
+39539 place QTNK
+39539 produce QTNK
+39539 place YTNK
+39539 produce YTNK
+39539 seat #0
+39539 killhouse #2 3
+39539 killhouse #3 3
+39539 seat #0
+39539 strikeobj * 100 100 300 all
+39539 seat #1
+39539 strikeobj * 100 100 300 all
+39841 seat #0
+39841 place LTNK
+39841 produce LTNK
+39841 place QTNK
+39841 produce QTNK
+39841 place YTNK
+39841 produce YTNK
+39841 seat #1
+39841 place LTNK
+39841 produce LTNK
+39841 place QTNK
+39841 produce QTNK
+39841 place YTNK
+39841 produce YTNK
+39841 seat #0
+39841 killhouse #2 3
+39841 killhouse #3 3
+39841 seat #0
+39841 groupstrike * 100 100 300 * 300
+39841 seat #1
+39841 groupstrike * 100 100 300 * 300
+40143 seat #0
+40143 place LTNK
+40143 produce LTNK
+40143 place QTNK
+40143 produce QTNK
+40143 place YTNK
+40143 produce YTNK
+40143 seat #1
+40143 place LTNK
+40143 produce LTNK
+40143 place QTNK
+40143 produce QTNK
+40143 place YTNK
+40143 produce YTNK
+40143 seat #0
+40143 killhouse #2 3
+40143 killhouse #3 3
+40143 seat #0
+40143 groupstrike * 100 100 300 * 300
+40143 seat #1
+40143 groupstrike * 100 100 300 * 300
+40447 seat #0
+40447 place LTNK
+40447 produce LTNK
+40447 place QTNK
+40447 produce QTNK
+40447 place YTNK
+40447 produce YTNK
+40447 seat #1
+40447 place LTNK
+40447 produce LTNK
+40447 place QTNK
+40447 produce QTNK
+40447 place YTNK
+40447 produce YTNK
+40447 seat #0
+40447 killhouse #2 3
+40447 killhouse #3 3
+40447 seat #0
+40447 groupstrike * 100 100 300 * 300
+40447 seat #1
+40447 groupstrike * 100 100 300 * 300
+40749 seat #0
+40749 place LTNK
+40749 produce LTNK
+40749 place QTNK
+40749 produce QTNK
+40749 place YTNK
+40749 produce YTNK
+40749 seat #1
+40749 place LTNK
+40749 produce LTNK
+40749 place QTNK
+40749 produce QTNK
+40749 place YTNK
+40749 produce YTNK
+40749 seat #0
+40749 killhouse #2 3
+40749 killhouse #3 3
+40749 seat #0
+40749 groupstrike * 100 100 300 * 300
+40749 seat #1
+40749 groupstrike * 100 100 300 * 300
+41051 seat #0
+41051 place LTNK
+41051 produce LTNK
+41051 place QTNK
+41051 produce QTNK
+41051 place YTNK
+41051 produce YTNK
+41051 seat #1
+41051 place LTNK
+41051 produce LTNK
+41051 place QTNK
+41051 produce QTNK
+41051 place YTNK
+41051 produce YTNK
+41051 seat #0
+41051 killhouse #2 3
+41051 killhouse #3 3
+41051 seat #0
+41051 groupstrike * 100 100 300 * 300
+41051 seat #1
+41051 groupstrike * 100 100 300 * 300
+41353 seat #0
+41353 place LTNK
+41353 produce LTNK
+41353 place QTNK
+41353 produce QTNK
+41353 place YTNK
+41353 produce YTNK
+41353 seat #1
+41353 place LTNK
+41353 produce LTNK
+41353 place QTNK
+41353 produce QTNK
+41353 place YTNK
+41353 produce YTNK
+41353 seat #0
+41353 killhouse #2 3
+41353 killhouse #3 3
+41353 seat #0
+41353 strikeobj * 100 100 300 all
+41353 seat #1
+41353 strikeobj * 100 100 300 all
+41655 seat #0
+41655 place LTNK
+41655 produce LTNK
+41655 place QTNK
+41655 produce QTNK
+41655 place YTNK
+41655 produce YTNK
+41655 seat #1
+41655 place LTNK
+41655 produce LTNK
+41655 place QTNK
+41655 produce QTNK
+41655 place YTNK
+41655 produce YTNK
+41655 seat #0
+41655 killhouse #2 3
+41655 killhouse #3 3
+41655 seat #0
+41655 groupstrike * 100 100 300 * 300
+41655 seat #1
+41655 groupstrike * 100 100 300 * 300
+41957 seat #0
+41957 place LTNK
+41957 produce LTNK
+41957 place QTNK
+41957 produce QTNK
+41957 place YTNK
+41957 produce YTNK
+41957 seat #1
+41957 place LTNK
+41957 produce LTNK
+41957 place QTNK
+41957 produce QTNK
+41957 place YTNK
+41957 produce YTNK
+41957 seat #0
+41957 killhouse #2 3
+41957 killhouse #3 3
+41957 seat #0
+41957 groupstrike * 100 100 300 * 300
+41957 seat #1
+41957 groupstrike * 100 100 300 * 300
+42259 seat #0
+42259 place LTNK
+42259 produce LTNK
+42259 place QTNK
+42259 produce QTNK
+42259 place YTNK
+42259 produce YTNK
+42259 seat #1
+42259 place LTNK
+42259 produce LTNK
+42259 place QTNK
+42259 produce QTNK
+42259 place YTNK
+42259 produce YTNK
+42259 seat #0
+42259 killhouse #2 3
+42259 killhouse #3 3
+42259 seat #0
+42259 groupstrike * 100 100 300 * 300
+42259 seat #1
+42259 groupstrike * 100 100 300 * 300
+42561 seat #0
+42561 place LTNK
+42561 produce LTNK
+42561 place QTNK
+42561 produce QTNK
+42561 place YTNK
+42561 produce YTNK
+42561 seat #1
+42561 place LTNK
+42561 produce LTNK
+42561 place QTNK
+42561 produce QTNK
+42561 place YTNK
+42561 produce YTNK
+42561 seat #0
+42561 killhouse #2 3
+42561 killhouse #3 3
+42561 seat #0
+42561 groupstrike * 100 100 300 * 300
+42561 seat #1
+42561 groupstrike * 100 100 300 * 300
+42863 seat #0
+42863 place LTNK
+42863 produce LTNK
+42863 place QTNK
+42863 produce QTNK
+42863 place YTNK
+42863 produce YTNK
+42863 seat #1
+42863 place LTNK
+42863 produce LTNK
+42863 place QTNK
+42863 produce QTNK
+42863 place YTNK
+42863 produce YTNK
+42863 seat #0
+42863 killhouse #2 3
+42863 killhouse #3 3
+42863 seat #0
+42863 groupstrike * 100 100 300 * 300
+42863 seat #1
+42863 groupstrike * 100 100 300 * 300
+43165 seat #0
+43165 place LTNK
+43165 produce LTNK
+43165 place QTNK
+43165 produce QTNK
+43165 place YTNK
+43165 produce YTNK
+43165 seat #1
+43165 place LTNK
+43165 produce LTNK
+43165 place QTNK
+43165 produce QTNK
+43165 place YTNK
+43165 produce YTNK
+43165 seat #0
+43165 killhouse #2 3
+43165 killhouse #3 3
+43165 seat #0
+43165 strikeobj * 100 100 300 all
+43165 seat #1
+43165 strikeobj * 100 100 300 all
+43469 seat #0
+43469 place LTNK
+43469 produce LTNK
+43469 place QTNK
+43469 produce QTNK
+43469 place YTNK
+43469 produce YTNK
+43469 seat #1
+43469 place LTNK
+43469 produce LTNK
+43469 place QTNK
+43469 produce QTNK
+43469 place YTNK
+43469 produce YTNK
+43469 seat #0
+43469 killhouse #2 3
+43469 killhouse #3 3
+43469 seat #0
+43469 groupstrike * 100 100 300 * 300
+43469 seat #1
+43469 groupstrike * 100 100 300 * 300
+43771 seat #0
+43771 place LTNK
+43771 produce LTNK
+43771 place QTNK
+43771 produce QTNK
+43771 place YTNK
+43771 produce YTNK
+43771 seat #1
+43771 place LTNK
+43771 produce LTNK
+43771 place QTNK
+43771 produce QTNK
+43771 place YTNK
+43771 produce YTNK
+43771 seat #0
+43771 killhouse #2 3
+43771 killhouse #3 3
+43771 seat #0
+43771 groupstrike * 100 100 300 * 300
+43771 seat #1
+43771 groupstrike * 100 100 300 * 300
+44073 seat #0
+44073 place LTNK
+44073 produce LTNK
+44073 place QTNK
+44073 produce QTNK
+44073 place YTNK
+44073 produce YTNK
+44073 seat #1
+44073 place LTNK
+44073 produce LTNK
+44073 place QTNK
+44073 produce QTNK
+44073 place YTNK
+44073 produce YTNK
+44073 seat #0
+44073 killhouse #2 3
+44073 killhouse #3 3
+44073 seat #0
+44073 groupstrike * 100 100 300 * 300
+44073 seat #1
+44073 groupstrike * 100 100 300 * 300
+44375 seat #0
+44375 place LTNK
+44375 produce LTNK
+44375 place QTNK
+44375 produce QTNK
+44375 place YTNK
+44375 produce YTNK
+44375 seat #1
+44375 place LTNK
+44375 produce LTNK
+44375 place QTNK
+44375 produce QTNK
+44375 place YTNK
+44375 produce YTNK
+44375 seat #0
+44375 killhouse #2 3
+44375 killhouse #3 3
+44375 seat #0
+44375 groupstrike * 100 100 300 * 300
+44375 seat #1
+44375 groupstrike * 100 100 300 * 300
+44677 seat #0
+44677 place LTNK
+44677 produce LTNK
+44677 place QTNK
+44677 produce QTNK
+44677 place YTNK
+44677 produce YTNK
+44677 seat #1
+44677 place LTNK
+44677 produce LTNK
+44677 place QTNK
+44677 produce QTNK
+44677 place YTNK
+44677 produce YTNK
+44677 seat #0
+44677 killhouse #2 3
+44677 killhouse #3 3
+44677 seat #0
+44677 groupstrike * 100 100 300 * 300
+44677 seat #1
+44677 groupstrike * 100 100 300 * 300
+44979 seat #0
+44979 place LTNK
+44979 produce LTNK
+44979 place QTNK
+44979 produce QTNK
+44979 place YTNK
+44979 produce YTNK
+44979 seat #1
+44979 place LTNK
+44979 produce LTNK
+44979 place QTNK
+44979 produce QTNK
+44979 place YTNK
+44979 produce YTNK
+44979 seat #0
+44979 killhouse #2 3
+44979 killhouse #3 3
+44979 seat #0
+44979 strikeobj * 100 100 300 all
+44979 seat #1
+44979 strikeobj * 100 100 300 all
+45281 seat #0
+45281 place LTNK
+45281 produce LTNK
+45281 place QTNK
+45281 produce QTNK
+45281 place YTNK
+45281 produce YTNK
+45281 seat #1
+45281 place LTNK
+45281 produce LTNK
+45281 place QTNK
+45281 produce QTNK
+45281 place YTNK
+45281 produce YTNK
+45281 seat #0
+45281 killhouse #2 3
+45281 killhouse #3 3
+45281 seat #0
+45281 groupstrike * 100 100 300 * 300
+45281 seat #1
+45281 groupstrike * 100 100 300 * 300
+45583 seat #0
+45583 place LTNK
+45583 produce LTNK
+45583 place QTNK
+45583 produce QTNK
+45583 place YTNK
+45583 produce YTNK
+45583 seat #1
+45583 place LTNK
+45583 produce LTNK
+45583 place QTNK
+45583 produce QTNK
+45583 place YTNK
+45583 produce YTNK
+45583 seat #0
+45583 killhouse #2 3
+45583 killhouse #3 3
+45583 seat #0
+45583 groupstrike * 100 100 300 * 300
+45583 seat #1
+45583 groupstrike * 100 100 300 * 300
+45885 seat #0
+45885 place LTNK
+45885 produce LTNK
+45885 place QTNK
+45885 produce QTNK
+45885 place YTNK
+45885 produce YTNK
+45885 seat #1
+45885 place LTNK
+45885 produce LTNK
+45885 place QTNK
+45885 produce QTNK
+45885 place YTNK
+45885 produce YTNK
+45885 seat #0
+45885 killhouse #2 3
+45885 killhouse #3 3
+45885 seat #0
+45885 groupstrike * 100 100 300 * 300
+45885 seat #1
+45885 groupstrike * 100 100 300 * 300
+46187 seat #0
+46187 place LTNK
+46187 produce LTNK
+46187 place QTNK
+46187 produce QTNK
+46187 place YTNK
+46187 produce YTNK
+46187 seat #1
+46187 place LTNK
+46187 produce LTNK
+46187 place QTNK
+46187 produce QTNK
+46187 place YTNK
+46187 produce YTNK
+46187 seat #0
+46187 killhouse #2 3
+46187 killhouse #3 3
+46187 seat #0
+46187 groupstrike * 100 100 300 * 300
+46187 seat #1
+46187 groupstrike * 100 100 300 * 300
+46491 seat #0
+46491 place LTNK
+46491 produce LTNK
+46491 place QTNK
+46491 produce QTNK
+46491 place YTNK
+46491 produce YTNK
+46491 seat #1
+46491 place LTNK
+46491 produce LTNK
+46491 place QTNK
+46491 produce QTNK
+46491 place YTNK
+46491 produce YTNK
+46491 seat #0
+46491 killhouse #2 3
+46491 killhouse #3 3
+46491 seat #0
+46491 groupstrike * 100 100 300 * 300
+46491 seat #1
+46491 groupstrike * 100 100 300 * 300
+46793 seat #0
+46793 place LTNK
+46793 produce LTNK
+46793 place QTNK
+46793 produce QTNK
+46793 place YTNK
+46793 produce YTNK
+46793 seat #1
+46793 place LTNK
+46793 produce LTNK
+46793 place QTNK
+46793 produce QTNK
+46793 place YTNK
+46793 produce YTNK
+46793 seat #0
+46793 killhouse #2 3
+46793 killhouse #3 3
+46793 seat #0
+46793 strikeobj * 100 100 300 all
+46793 seat #1
+46793 strikeobj * 100 100 300 all
+47095 seat #0
+47095 place LTNK
+47095 produce LTNK
+47095 place QTNK
+47095 produce QTNK
+47095 place YTNK
+47095 produce YTNK
+47095 seat #1
+47095 place LTNK
+47095 produce LTNK
+47095 place QTNK
+47095 produce QTNK
+47095 place YTNK
+47095 produce YTNK
+47095 seat #0
+47095 killhouse #2 3
+47095 killhouse #3 3
+47095 seat #0
+47095 groupstrike * 100 100 300 * 300
+47095 seat #1
+47095 groupstrike * 100 100 300 * 300
+47397 seat #0
+47397 place LTNK
+47397 produce LTNK
+47397 place QTNK
+47397 produce QTNK
+47397 place YTNK
+47397 produce YTNK
+47397 seat #1
+47397 place LTNK
+47397 produce LTNK
+47397 place QTNK
+47397 produce QTNK
+47397 place YTNK
+47397 produce YTNK
+47397 seat #0
+47397 killhouse #2 3
+47397 killhouse #3 3
+47397 seat #0
+47397 groupstrike * 100 100 300 * 300
+47397 seat #1
+47397 groupstrike * 100 100 300 * 300
+47699 seat #0
+47699 place LTNK
+47699 produce LTNK
+47699 place QTNK
+47699 produce QTNK
+47699 place YTNK
+47699 produce YTNK
+47699 seat #1
+47699 place LTNK
+47699 produce LTNK
+47699 place QTNK
+47699 produce QTNK
+47699 place YTNK
+47699 produce YTNK
+47699 seat #0
+47699 killhouse #2 3
+47699 killhouse #3 3
+47699 seat #0
+47699 groupstrike * 100 100 300 * 300
+47699 seat #1
+47699 groupstrike * 100 100 300 * 300
+48001 seat #0
+48001 place LTNK
+48001 produce LTNK
+48001 place QTNK
+48001 produce QTNK
+48001 place YTNK
+48001 produce YTNK
+48001 seat #1
+48001 place LTNK
+48001 produce LTNK
+48001 place QTNK
+48001 produce QTNK
+48001 place YTNK
+48001 produce YTNK
+48001 seat #0
+48001 killhouse #2 3
+48001 killhouse #3 3
+48001 seat #0
+48001 groupstrike * 100 100 300 * 300
+48001 seat #1
+48001 groupstrike * 100 100 300 * 300
+48303 seat #0
+48303 place LTNK
+48303 produce LTNK
+48303 place QTNK
+48303 produce QTNK
+48303 place YTNK
+48303 produce YTNK
+48303 seat #1
+48303 place LTNK
+48303 produce LTNK
+48303 place QTNK
+48303 produce QTNK
+48303 place YTNK
+48303 produce YTNK
+48303 seat #0
+48303 killhouse #2 3
+48303 killhouse #3 3
+48303 seat #0
+48303 groupstrike * 100 100 300 * 300
+48303 seat #1
+48303 groupstrike * 100 100 300 * 300
+48605 seat #0
+48605 place LTNK
+48605 produce LTNK
+48605 place QTNK
+48605 produce QTNK
+48605 place YTNK
+48605 produce YTNK
+48605 seat #1
+48605 place LTNK
+48605 produce LTNK
+48605 place QTNK
+48605 produce QTNK
+48605 place YTNK
+48605 produce YTNK
+48605 seat #0
+48605 killhouse #2 3
+48605 killhouse #3 3
+48605 seat #0
+48605 strikeobj * 100 100 300 all
+48605 seat #1
+48605 strikeobj * 100 100 300 all
+48907 seat #0
+48907 place LTNK
+48907 produce LTNK
+48907 place QTNK
+48907 produce QTNK
+48907 place YTNK
+48907 produce YTNK
+48907 seat #1
+48907 place LTNK
+48907 produce LTNK
+48907 place QTNK
+48907 produce QTNK
+48907 place YTNK
+48907 produce YTNK
+48907 seat #0
+48907 killhouse #2 3
+48907 killhouse #3 3
+48907 seat #0
+48907 groupstrike * 100 100 300 * 300
+48907 seat #1
+48907 groupstrike * 100 100 300 * 300
+49209 seat #0
+49209 place LTNK
+49209 produce LTNK
+49209 place QTNK
+49209 produce QTNK
+49209 place YTNK
+49209 produce YTNK
+49209 seat #1
+49209 place LTNK
+49209 produce LTNK
+49209 place QTNK
+49209 produce QTNK
+49209 place YTNK
+49209 produce YTNK
+49209 seat #0
+49209 killhouse #2 3
+49209 killhouse #3 3
+49209 seat #0
+49209 groupstrike * 100 100 300 * 300
+49209 seat #1
+49209 groupstrike * 100 100 300 * 300
+49513 seat #0
+49513 place LTNK
+49513 produce LTNK
+49513 place QTNK
+49513 produce QTNK
+49513 place YTNK
+49513 produce YTNK
+49513 seat #1
+49513 place LTNK
+49513 produce LTNK
+49513 place QTNK
+49513 produce QTNK
+49513 place YTNK
+49513 produce YTNK
+49513 seat #0
+49513 killhouse #2 3
+49513 killhouse #3 3
+49513 seat #0
+49513 groupstrike * 100 100 300 * 300
+49513 seat #1
+49513 groupstrike * 100 100 300 * 300
+49815 seat #0
+49815 place LTNK
+49815 produce LTNK
+49815 place QTNK
+49815 produce QTNK
+49815 place YTNK
+49815 produce YTNK
+49815 seat #1
+49815 place LTNK
+49815 produce LTNK
+49815 place QTNK
+49815 produce QTNK
+49815 place YTNK
+49815 produce YTNK
+49815 seat #0
+49815 killhouse #2 3
+49815 killhouse #3 3
+49815 seat #0
+49815 groupstrike * 100 100 300 * 300
+49815 seat #1
+49815 groupstrike * 100 100 300 * 300
+49815 seat #0
+50416 quit

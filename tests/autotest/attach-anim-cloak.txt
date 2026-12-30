@@ -1,0 +1,25 @@
+; The animation of an attached effect is removed while its object is cloaked, and its damage or healing stops with it; the effect itself
+; stays (Ares, AttachEffect.Animation). An object that is only a target of that healing gets it cloaked or not. Mental Omega's Drakuv and
+; Apocalypse heal through such an animation, so they do not heal under a Chimera Core, while soldiers cloaked by one are healed.
+; The mod attach-anim-cloak (pass it with -Mods) gives the Apocalypse (HTNK, can cloak) and the Grizzly (MTNK, cannot) a healing RING1.
+; Expected at frame 200, before the hits: HTNK and E2 cloaked (cloak 2), MTNK not. At 400 the GI and the conscript (E2, cloaked) beside
+; the Grizzly are at full strength again, and the GI beside the cloaked Apocalypse still has the strength the hit left it at 210.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/attach-anim-cloak.txt -Mods src-agent142/tests/autotest/attach-anim-cloak -Uncapped -Seconds 90 -Filter "AUTOTEST visible|AUTOTEST   liveanims|Exception"
+30 command CenterBase
+35 reveal
+40 own HTNK 60 42
+40 own E1 62 42
+40 own MTNK 70 42
+40 own E1 72 42
+40 own E2 70 44
+45 sample HTNK 100000
+45 sample MTNK 100000
+45 sample E1 100000
+45 sample E2 100000
+200 samplevisible 100
+201 liveanims RING1
+205 damage E1 50
+205 damage E2 50
+210 samplevisible 10
+220 samplevisible 100
+410 quit

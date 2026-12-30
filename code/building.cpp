@@ -8348,8 +8348,10 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 	if (WhomToRepay == target) {
 		Set_Ref(this, WhomToRepay, NULL);
 	}
+	// An occupant leaves the list only when it is removed from the game. One that changes hands with its house stays inside, as gamemd's
+	// SetOwningHouse (0x7014A0) clears only what aims at the object; dropped here, it would stay in limbo and count for its house for good.
 	bool lost_occupant = false;
-	for (int index = Occupants.Count() - 1; index >= 0; index--) {
+	for (int index = all ? Occupants.Count() - 1 : -1; index >= 0; index--) {
 		if (Occupants[index] == target) {
 			Occupants.Delete(Occupants[index]);
 			Referrer_Removed(this, target);
@@ -13736,22 +13738,35 @@ bool BuildingClass::Is_Radial_Indicator_Shown(void) const
 
 
 /// <summary>
-/// Draws the weapon range ring of this defence while it is selected and the Show defence range
-/// option is on. Like the radial indicator, the ring is drawn only for the owning player and only
-/// while the structure has power. A type with a radial indicator draws its own ring instead.
+/// Fetches the radius of the weapon range ring this defence shows while it is selected and the Show
+/// defence range option is on. Like the radial indicator, the ring is drawn only for the owning
+/// player and only while the structure has power. A type with a radial indicator draws its own ring
+/// instead, and RadialIndicatorRadius=0 leaves the ring out. A weapon that only a superweapon fires
+/// is no defence.
 /// </summary>
-void BuildingClass::Draw_Defence_Range(void) const
+/// <returns>Returns with the radius in cells, or 0 for no ring.</returns>
+int BuildingClass::Defence_Range_Radius(void) const
 {
-	if (Class->IsHasRadialIndicator || !Options.ShowDefenceRange) {
-		return;
+	if (Class->IsHasRadialIndicator || !Options.ShowDefenceRange || Class->RadialIndicatorRadius < 0.0 || Class->IsEMPulseCannon) {
+		return(0);
 	}
 	WeaponDataStruct const * weapon = Class->Get_Weapon(0);
 	if (weapon == NULL || weapon->Weapon == NULL || !Is_Powered_On() || !House->Is_Player_Control()) {
-		return;
+		return(0);
 	}
+	return(weapon->Weapon->Range / CELL_LEPTON);
+}
 
-	int const range = weapon->Weapon->Range / CELL_LEPTON;
-	TacticalMap->Draw_Range_Ring(Center_Coord(), range, House_Display_RGB(House));
+
+/// <summary>
+/// Draws the weapon range ring of this defence in its house's colour.
+/// </summary>
+void BuildingClass::Draw_Defence_Range(void) const
+{
+	int const range = Defence_Range_Radius();
+	if (range > 0) {
+		TacticalMap->Draw_Range_Ring(Center_Coord(), range, House_Display_RGB(House));
+	}
 }
 
 

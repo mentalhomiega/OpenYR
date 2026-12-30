@@ -1,0 +1,11 @@
+; Mental Omega co-op mission Epsilon Brain Reset [coop_epain] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-epain.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-epain.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The two people hold the Tech Center until the timer has run out; no order is given.
+; Forced: the units of both are invulnerable.
+; Expected: "Game end: PsiCorps win" near frame 34200 (Lose action of trigger 01000672 '[Win]').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+40902 seat #0
+40903 quit

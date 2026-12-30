@@ -1,85 +1,1381 @@
-; Campaign win check for Soviet 12 (Red Alert 2). Thirty-six Kirov airships (grantunit) stand in for the fleet a player would build; everything after is an order.
-; The airships fly west over the Allied bases and bomb the Chronosphere (GACSPH) at 68,129, whose destruction springs "Win Condition_Timer"; the ending movie and the win follow.
-; Ground units cannot leave the start: the Soviet base is on its own landmass.
-; Expected: "AUTOTEST game over frame N: won" (frame 5198 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov12.txt -Campaign -Map SOV12S.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 200 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Soviet 12 Polar Storm (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov12.txt -Map SOV12S.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, and his army destroys the Chronosphere.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 24000 by trigger 0CDA750C.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit ZEP 160 100
-11 grantunit ZEP 162 100
-12 grantunit ZEP 164 100
-13 grantunit ZEP 166 100
-14 grantunit ZEP 160 102
-15 grantunit ZEP 162 102
-16 grantunit ZEP 164 102
-17 grantunit ZEP 166 102
-18 grantunit ZEP 160 104
-19 grantunit ZEP 162 104
-20 grantunit ZEP 164 104
-21 grantunit ZEP 166 104
-22 grantunit ZEP 160 106
-23 grantunit ZEP 162 106
-24 grantunit ZEP 164 106
-25 grantunit ZEP 166 106
-26 grantunit ZEP 160 108
-27 grantunit ZEP 162 108
-28 grantunit ZEP 164 108
-29 grantunit ZEP 166 108
-30 grantunit ZEP 160 110
-31 grantunit ZEP 162 110
-32 grantunit ZEP 164 110
-33 grantunit ZEP 166 110
-34 grantunit ZEP 160 112
-35 grantunit ZEP 162 112
-36 grantunit ZEP 164 112
-37 grantunit ZEP 166 112
-38 grantunit ZEP 160 114
-39 grantunit ZEP 162 114
-40 grantunit ZEP 164 114
-41 grantunit ZEP 166 114
-42 grantunit ZEP 160 116
-43 grantunit ZEP 162 116
-44 grantunit ZEP 164 116
-45 grantunit ZEP 166 116
-200 strikeobj GACSPH 68 129 3 all
-400 strikeobj GACSPH 68 129 3 all
-600 strikeobj GACSPH 68 129 3 all
-800 strikeobj GACSPH 68 129 3 all
-1000 strikeobj GACSPH 68 129 3 all
-1200 strikeobj GACSPH 68 129 3 all
-1400 strikeobj GACSPH 68 129 3 all
-1600 strikeobj GACSPH 68 129 3 all
-1800 strikeobj GACSPH 68 129 3 all
-2000 strikeobj GACSPH 68 129 3 all
-2200 strikeobj GACSPH 68 129 3 all
-2400 strikeobj GACSPH 68 129 3 all
-2600 strikeobj GACSPH 68 129 3 all
-2800 strikeobj GACSPH 68 129 3 all
-3000 strikeobj GACSPH 68 129 3 all
-3200 strikeobj GACSPH 68 129 3 all
-3400 strikeobj GACSPH 68 129 3 all
-3600 strikeobj GACSPH 68 129 3 all
-3800 strikeobj GACSPH 68 129 3 all
-4000 strikeobj GACSPH 68 129 3 all
-4200 strikeobj GACSPH 68 129 3 all
-4400 strikeobj GACSPH 68 129 3 all
-4600 strikeobj GACSPH 68 129 3 all
-4800 strikeobj GACSPH 68 129 3 all
-5000 strikeobj GACSPH 68 129 3 all
-5200 strikeobj GACSPH 68 129 3 all
-5400 strikeobj GACSPH 68 129 3 all
-5600 strikeobj GACSPH 68 129 3 all
-5800 strikeobj GACSPH 68 129 3 all
-6000 strikeobj GACSPH 68 129 3 all
-6200 strikeobj GACSPH 68 129 3 all
-6400 strikeobj GACSPH 68 129 3 all
-6600 strikeobj GACSPH 68 129 3 all
-6800 strikeobj GACSPH 68 129 3 all
-7000 strikeobj GACSPH 68 129 3 all
-7200 strikeobj GACSPH 68 129 3 all
-7400 strikeobj GACSPH 68 129 3 all
-7600 strikeobj GACSPH 68 129 3 all
-7800 strikeobj GACSPH 68 129 3 all
-3000 counts player
+2 detaillog 0
+3 command DebugInvulnerable
+900 produce NAPOWR
+901 place NAPOWR
+901 killhouse BadGuy1_House 3
+901 killhouse BadGuy2_House 3
+901 killhouse BadGuy3_House 3
+961 place NAPOWR
+961 killhouse BadGuy1_House 3
+961 killhouse BadGuy2_House 3
+961 killhouse BadGuy3_House 3
+1021 place NAPOWR
+1021 killhouse BadGuy1_House 3
+1021 killhouse BadGuy2_House 3
+1021 killhouse BadGuy3_House 3
+1081 place NAPOWR
+1081 killhouse BadGuy1_House 3
+1081 killhouse BadGuy2_House 3
+1081 killhouse BadGuy3_House 3
+1141 place NAPOWR
+1141 killhouse BadGuy1_House 3
+1141 killhouse BadGuy2_House 3
+1141 killhouse BadGuy3_House 3
+1201 place NAPOWR
+1201 killhouse BadGuy1_House 3
+1201 killhouse BadGuy2_House 3
+1201 killhouse BadGuy3_House 3
+1261 place NAPOWR
+1261 killhouse BadGuy1_House 3
+1261 killhouse BadGuy2_House 3
+1261 killhouse BadGuy3_House 3
+1321 place NAPOWR
+1321 killhouse BadGuy1_House 3
+1321 killhouse BadGuy2_House 3
+1321 killhouse BadGuy3_House 3
+1381 place NAPOWR
+1381 killhouse BadGuy1_House 3
+1381 killhouse BadGuy2_House 3
+1381 killhouse BadGuy3_House 3
+1441 place NAPOWR
+1441 killhouse BadGuy1_House 3
+1441 killhouse BadGuy2_House 3
+1441 killhouse BadGuy3_House 3
+1501 place NAPOWR
+1501 killhouse BadGuy1_House 3
+1501 killhouse BadGuy2_House 3
+1501 killhouse BadGuy3_House 3
+1561 place NAPOWR
+1561 killhouse BadGuy1_House 3
+1561 killhouse BadGuy2_House 3
+1561 killhouse BadGuy3_House 3
+1621 place NAPOWR
+1621 killhouse BadGuy1_House 3
+1621 killhouse BadGuy2_House 3
+1621 killhouse BadGuy3_House 3
+1681 place NAPOWR
+1681 killhouse BadGuy1_House 3
+1681 killhouse BadGuy2_House 3
+1681 killhouse BadGuy3_House 3
+1741 place NAPOWR
+1741 killhouse BadGuy1_House 3
+1741 killhouse BadGuy2_House 3
+1741 killhouse BadGuy3_House 3
+1801 place NAPOWR
+1801 killhouse BadGuy1_House 3
+1801 killhouse BadGuy2_House 3
+1801 killhouse BadGuy3_House 3
+1861 place NAPOWR
+1861 killhouse BadGuy1_House 3
+1861 killhouse BadGuy2_House 3
+1861 killhouse BadGuy3_House 3
+1921 place NAPOWR
+1921 killhouse BadGuy1_House 3
+1921 killhouse BadGuy2_House 3
+1921 killhouse BadGuy3_House 3
+1981 place NAPOWR
+1981 killhouse BadGuy1_House 3
+1981 killhouse BadGuy2_House 3
+1981 killhouse BadGuy3_House 3
+2041 place NAPOWR
+2041 killhouse BadGuy1_House 3
+2041 killhouse BadGuy2_House 3
+2041 killhouse BadGuy3_House 3
+2101 place NAPOWR
+2101 killhouse BadGuy1_House 3
+2101 killhouse BadGuy2_House 3
+2101 killhouse BadGuy3_House 3
+2161 place NAPOWR
+2161 killhouse BadGuy1_House 3
+2161 killhouse BadGuy2_House 3
+2161 killhouse BadGuy3_House 3
+2201 produce NAREFN
+2202 place NAREFN
+2202 killhouse BadGuy1_House 3
+2202 killhouse BadGuy2_House 3
+2202 killhouse BadGuy3_House 3
+2262 place NAREFN
+2262 killhouse BadGuy1_House 3
+2262 killhouse BadGuy2_House 3
+2262 killhouse BadGuy3_House 3
+2322 place NAREFN
+2322 killhouse BadGuy1_House 3
+2322 killhouse BadGuy2_House 3
+2322 killhouse BadGuy3_House 3
+2382 place NAREFN
+2382 killhouse BadGuy1_House 3
+2382 killhouse BadGuy2_House 3
+2382 killhouse BadGuy3_House 3
+2442 place NAREFN
+2442 killhouse BadGuy1_House 3
+2442 killhouse BadGuy2_House 3
+2442 killhouse BadGuy3_House 3
+2502 place NAREFN
+2502 killhouse BadGuy1_House 3
+2502 killhouse BadGuy2_House 3
+2502 killhouse BadGuy3_House 3
+2562 place NAREFN
+2562 killhouse BadGuy1_House 3
+2562 killhouse BadGuy2_House 3
+2562 killhouse BadGuy3_House 3
+2622 place NAREFN
+2622 killhouse BadGuy1_House 3
+2622 killhouse BadGuy2_House 3
+2622 killhouse BadGuy3_House 3
+2682 place NAREFN
+2682 killhouse BadGuy1_House 3
+2682 killhouse BadGuy2_House 3
+2682 killhouse BadGuy3_House 3
+2742 place NAREFN
+2742 killhouse BadGuy1_House 3
+2742 killhouse BadGuy2_House 3
+2742 killhouse BadGuy3_House 3
+2802 place NAREFN
+2802 killhouse BadGuy1_House 3
+2802 killhouse BadGuy2_House 3
+2802 killhouse BadGuy3_House 3
+2862 place NAREFN
+2862 killhouse BadGuy1_House 3
+2862 killhouse BadGuy2_House 3
+2862 killhouse BadGuy3_House 3
+2922 place NAREFN
+2922 killhouse BadGuy1_House 3
+2922 killhouse BadGuy2_House 3
+2922 killhouse BadGuy3_House 3
+2982 place NAREFN
+2982 killhouse BadGuy1_House 3
+2982 killhouse BadGuy2_House 3
+2982 killhouse BadGuy3_House 3
+3042 place NAREFN
+3042 killhouse BadGuy1_House 3
+3042 killhouse BadGuy2_House 3
+3042 killhouse BadGuy3_House 3
+3102 place NAREFN
+3102 killhouse BadGuy1_House 3
+3102 killhouse BadGuy2_House 3
+3102 killhouse BadGuy3_House 3
+3162 place NAREFN
+3162 killhouse BadGuy1_House 3
+3162 killhouse BadGuy2_House 3
+3162 killhouse BadGuy3_House 3
+3222 place NAREFN
+3222 killhouse BadGuy1_House 3
+3222 killhouse BadGuy2_House 3
+3222 killhouse BadGuy3_House 3
+3282 place NAREFN
+3282 killhouse BadGuy1_House 3
+3282 killhouse BadGuy2_House 3
+3282 killhouse BadGuy3_House 3
+3342 place NAREFN
+3342 killhouse BadGuy1_House 3
+3342 killhouse BadGuy2_House 3
+3342 killhouse BadGuy3_House 3
+3402 place NAREFN
+3402 killhouse BadGuy1_House 3
+3402 killhouse BadGuy2_House 3
+3402 killhouse BadGuy3_House 3
+3462 place NAREFN
+3462 killhouse BadGuy1_House 3
+3462 killhouse BadGuy2_House 3
+3462 killhouse BadGuy3_House 3
+3502 produce NAWEAP
+3503 place NAWEAP
+3503 killhouse BadGuy1_House 3
+3503 killhouse BadGuy2_House 3
+3503 killhouse BadGuy3_House 3
+3563 place NAWEAP
+3563 killhouse BadGuy1_House 3
+3563 killhouse BadGuy2_House 3
+3563 killhouse BadGuy3_House 3
+3623 place NAWEAP
+3623 killhouse BadGuy1_House 3
+3623 killhouse BadGuy2_House 3
+3623 killhouse BadGuy3_House 3
+3683 place NAWEAP
+3683 killhouse BadGuy1_House 3
+3683 killhouse BadGuy2_House 3
+3683 killhouse BadGuy3_House 3
+3743 place NAWEAP
+3743 killhouse BadGuy1_House 3
+3743 killhouse BadGuy2_House 3
+3743 killhouse BadGuy3_House 3
+3803 place NAWEAP
+3803 killhouse BadGuy1_House 3
+3803 killhouse BadGuy2_House 3
+3803 killhouse BadGuy3_House 3
+3863 place NAWEAP
+3863 killhouse BadGuy1_House 3
+3863 killhouse BadGuy2_House 3
+3863 killhouse BadGuy3_House 3
+3923 place NAWEAP
+3923 killhouse BadGuy1_House 3
+3923 killhouse BadGuy2_House 3
+3923 killhouse BadGuy3_House 3
+3983 place NAWEAP
+3983 killhouse BadGuy1_House 3
+3983 killhouse BadGuy2_House 3
+3983 killhouse BadGuy3_House 3
+4043 place NAWEAP
+4043 killhouse BadGuy1_House 3
+4043 killhouse BadGuy2_House 3
+4043 killhouse BadGuy3_House 3
+4103 place NAWEAP
+4103 killhouse BadGuy1_House 3
+4103 killhouse BadGuy2_House 3
+4103 killhouse BadGuy3_House 3
+4163 place NAWEAP
+4163 killhouse BadGuy1_House 3
+4163 killhouse BadGuy2_House 3
+4163 killhouse BadGuy3_House 3
+4223 place NAWEAP
+4223 killhouse BadGuy1_House 3
+4223 killhouse BadGuy2_House 3
+4223 killhouse BadGuy3_House 3
+4283 place NAWEAP
+4283 killhouse BadGuy1_House 3
+4283 killhouse BadGuy2_House 3
+4283 killhouse BadGuy3_House 3
+4343 place NAWEAP
+4343 killhouse BadGuy1_House 3
+4343 killhouse BadGuy2_House 3
+4343 killhouse BadGuy3_House 3
+4403 place NAWEAP
+4403 killhouse BadGuy1_House 3
+4403 killhouse BadGuy2_House 3
+4403 killhouse BadGuy3_House 3
+4463 place NAWEAP
+4463 killhouse BadGuy1_House 3
+4463 killhouse BadGuy2_House 3
+4463 killhouse BadGuy3_House 3
+4523 place NAWEAP
+4523 killhouse BadGuy1_House 3
+4523 killhouse BadGuy2_House 3
+4523 killhouse BadGuy3_House 3
+4583 place NAWEAP
+4583 killhouse BadGuy1_House 3
+4583 killhouse BadGuy2_House 3
+4583 killhouse BadGuy3_House 3
+4643 place NAWEAP
+4643 killhouse BadGuy1_House 3
+4643 killhouse BadGuy2_House 3
+4643 killhouse BadGuy3_House 3
+4703 place NAWEAP
+4703 killhouse BadGuy1_House 3
+4703 killhouse BadGuy2_House 3
+4703 killhouse BadGuy3_House 3
+4763 place NAWEAP
+4763 killhouse BadGuy1_House 3
+4763 killhouse BadGuy2_House 3
+4763 killhouse BadGuy3_House 3
+4803 produce NAPOWR
+4804 place NAPOWR
+4804 killhouse BadGuy1_House 3
+4804 killhouse BadGuy2_House 3
+4804 killhouse BadGuy3_House 3
+4864 place NAPOWR
+4864 killhouse BadGuy1_House 3
+4864 killhouse BadGuy2_House 3
+4864 killhouse BadGuy3_House 3
+4924 place NAPOWR
+4924 killhouse BadGuy1_House 3
+4924 killhouse BadGuy2_House 3
+4924 killhouse BadGuy3_House 3
+4984 place NAPOWR
+4984 killhouse BadGuy1_House 3
+4984 killhouse BadGuy2_House 3
+4984 killhouse BadGuy3_House 3
+5044 place NAPOWR
+5044 killhouse BadGuy1_House 3
+5044 killhouse BadGuy2_House 3
+5044 killhouse BadGuy3_House 3
+5104 place NAPOWR
+5104 killhouse BadGuy1_House 3
+5104 killhouse BadGuy2_House 3
+5104 killhouse BadGuy3_House 3
+5164 place NAPOWR
+5164 killhouse BadGuy1_House 3
+5164 killhouse BadGuy2_House 3
+5164 killhouse BadGuy3_House 3
+5224 place NAPOWR
+5224 killhouse BadGuy1_House 3
+5224 killhouse BadGuy2_House 3
+5224 killhouse BadGuy3_House 3
+5284 place NAPOWR
+5284 killhouse BadGuy1_House 3
+5284 killhouse BadGuy2_House 3
+5284 killhouse BadGuy3_House 3
+5344 place NAPOWR
+5344 killhouse BadGuy1_House 3
+5344 killhouse BadGuy2_House 3
+5344 killhouse BadGuy3_House 3
+5404 place NAPOWR
+5404 killhouse BadGuy1_House 3
+5404 killhouse BadGuy2_House 3
+5404 killhouse BadGuy3_House 3
+5464 place NAPOWR
+5464 killhouse BadGuy1_House 3
+5464 killhouse BadGuy2_House 3
+5464 killhouse BadGuy3_House 3
+5524 place NAPOWR
+5524 killhouse BadGuy1_House 3
+5524 killhouse BadGuy2_House 3
+5524 killhouse BadGuy3_House 3
+5584 place NAPOWR
+5584 killhouse BadGuy1_House 3
+5584 killhouse BadGuy2_House 3
+5584 killhouse BadGuy3_House 3
+5644 place NAPOWR
+5644 killhouse BadGuy1_House 3
+5644 killhouse BadGuy2_House 3
+5644 killhouse BadGuy3_House 3
+5704 place NAPOWR
+5704 killhouse BadGuy1_House 3
+5704 killhouse BadGuy2_House 3
+5704 killhouse BadGuy3_House 3
+5764 place NAPOWR
+5764 killhouse BadGuy1_House 3
+5764 killhouse BadGuy2_House 3
+5764 killhouse BadGuy3_House 3
+5824 place NAPOWR
+5824 killhouse BadGuy1_House 3
+5824 killhouse BadGuy2_House 3
+5824 killhouse BadGuy3_House 3
+5884 place NAPOWR
+5884 killhouse BadGuy1_House 3
+5884 killhouse BadGuy2_House 3
+5884 killhouse BadGuy3_House 3
+5944 place NAPOWR
+5944 killhouse BadGuy1_House 3
+5944 killhouse BadGuy2_House 3
+5944 killhouse BadGuy3_House 3
+6004 place NAPOWR
+6004 killhouse BadGuy1_House 3
+6004 killhouse BadGuy2_House 3
+6004 killhouse BadGuy3_House 3
+6064 place NAPOWR
+6064 killhouse BadGuy1_House 3
+6064 killhouse BadGuy2_House 3
+6064 killhouse BadGuy3_House 3
+6104 produce NATECH
+6105 place NATECH
+6105 killhouse BadGuy1_House 3
+6105 killhouse BadGuy2_House 3
+6105 killhouse BadGuy3_House 3
+6165 place NATECH
+6165 killhouse BadGuy1_House 3
+6165 killhouse BadGuy2_House 3
+6165 killhouse BadGuy3_House 3
+6225 place NATECH
+6225 killhouse BadGuy1_House 3
+6225 killhouse BadGuy2_House 3
+6225 killhouse BadGuy3_House 3
+6285 place NATECH
+6285 killhouse BadGuy1_House 3
+6285 killhouse BadGuy2_House 3
+6285 killhouse BadGuy3_House 3
+6345 place NATECH
+6345 killhouse BadGuy1_House 3
+6345 killhouse BadGuy2_House 3
+6345 killhouse BadGuy3_House 3
+6405 place NATECH
+6405 killhouse BadGuy1_House 3
+6405 killhouse BadGuy2_House 3
+6405 killhouse BadGuy3_House 3
+6465 place NATECH
+6465 killhouse BadGuy1_House 3
+6465 killhouse BadGuy2_House 3
+6465 killhouse BadGuy3_House 3
+6525 place NATECH
+6525 killhouse BadGuy1_House 3
+6525 killhouse BadGuy2_House 3
+6525 killhouse BadGuy3_House 3
+6585 place NATECH
+6585 killhouse BadGuy1_House 3
+6585 killhouse BadGuy2_House 3
+6585 killhouse BadGuy3_House 3
+6645 place NATECH
+6645 killhouse BadGuy1_House 3
+6645 killhouse BadGuy2_House 3
+6645 killhouse BadGuy3_House 3
+6705 place NATECH
+6705 killhouse BadGuy1_House 3
+6705 killhouse BadGuy2_House 3
+6705 killhouse BadGuy3_House 3
+6765 place NATECH
+6765 killhouse BadGuy1_House 3
+6765 killhouse BadGuy2_House 3
+6765 killhouse BadGuy3_House 3
+6825 place NATECH
+6825 killhouse BadGuy1_House 3
+6825 killhouse BadGuy2_House 3
+6825 killhouse BadGuy3_House 3
+6885 place NATECH
+6885 killhouse BadGuy1_House 3
+6885 killhouse BadGuy2_House 3
+6885 killhouse BadGuy3_House 3
+6945 place NATECH
+6945 killhouse BadGuy1_House 3
+6945 killhouse BadGuy2_House 3
+6945 killhouse BadGuy3_House 3
+7005 place NATECH
+7005 killhouse BadGuy1_House 3
+7005 killhouse BadGuy2_House 3
+7005 killhouse BadGuy3_House 3
+7065 place NATECH
+7065 killhouse BadGuy1_House 3
+7065 killhouse BadGuy2_House 3
+7065 killhouse BadGuy3_House 3
+7125 place NATECH
+7125 killhouse BadGuy1_House 3
+7125 killhouse BadGuy2_House 3
+7125 killhouse BadGuy3_House 3
+7185 place NATECH
+7185 killhouse BadGuy1_House 3
+7185 killhouse BadGuy2_House 3
+7185 killhouse BadGuy3_House 3
+7245 place NATECH
+7245 killhouse BadGuy1_House 3
+7245 killhouse BadGuy2_House 3
+7245 killhouse BadGuy3_House 3
+7305 place NATECH
+7305 killhouse BadGuy1_House 3
+7305 killhouse BadGuy2_House 3
+7305 killhouse BadGuy3_House 3
+7365 place NATECH
+7365 killhouse BadGuy1_House 3
+7365 killhouse BadGuy2_House 3
+7365 killhouse BadGuy3_House 3
+7406 produce HARV
+7406 place HARV
+7406 killhouse BadGuy1_House 3
+7406 killhouse BadGuy2_House 3
+7406 killhouse BadGuy3_House 3
+7606 produce HARV
+7606 place HARV
+7606 killhouse BadGuy1_House 3
+7606 killhouse BadGuy2_House 3
+7606 killhouse BadGuy3_House 3
+7806 produce HARV
+7806 place HARV
+7806 killhouse BadGuy1_House 3
+7806 killhouse BadGuy2_House 3
+7806 killhouse BadGuy3_House 3
+8006 produce HARV
+8006 place HARV
+8006 killhouse BadGuy1_House 3
+8006 killhouse BadGuy2_House 3
+8006 killhouse BadGuy3_House 3
+8206 produce HARV
+8206 place HARV
+8206 killhouse BadGuy1_House 3
+8206 killhouse BadGuy2_House 3
+8206 killhouse BadGuy3_House 3
+8406 produce HARV
+8406 place HARV
+8406 killhouse BadGuy1_House 3
+8406 killhouse BadGuy2_House 3
+8406 killhouse BadGuy3_House 3
+8606 produce HARV
+8606 place HARV
+8606 killhouse BadGuy1_House 3
+8606 killhouse BadGuy2_House 3
+8606 killhouse BadGuy3_House 3
+8806 killhouse BadGuy1_House 3
+8806 killhouse BadGuy2_House 3
+8806 killhouse BadGuy3_House 3
+8806 place ZEP
+8806 produce ZEP
+8866 killhouse BadGuy1_House 3
+8866 killhouse BadGuy2_House 3
+8866 killhouse BadGuy3_House 3
+8866 place ZEP
+8866 produce ZEP
+8926 killhouse BadGuy1_House 3
+8926 killhouse BadGuy2_House 3
+8926 killhouse BadGuy3_House 3
+8926 place ZEP
+8926 produce ZEP
+8986 killhouse BadGuy1_House 3
+8986 killhouse BadGuy2_House 3
+8986 killhouse BadGuy3_House 3
+8986 place ZEP
+8986 produce ZEP
+9046 killhouse BadGuy1_House 3
+9046 killhouse BadGuy2_House 3
+9046 killhouse BadGuy3_House 3
+9046 place ZEP
+9046 produce ZEP
+9106 killhouse BadGuy1_House 3
+9106 killhouse BadGuy2_House 3
+9106 killhouse BadGuy3_House 3
+9106 place ZEP
+9106 produce ZEP
+9166 killhouse BadGuy1_House 3
+9166 killhouse BadGuy2_House 3
+9166 killhouse BadGuy3_House 3
+9166 place ZEP
+9166 produce ZEP
+9226 killhouse BadGuy1_House 3
+9226 killhouse BadGuy2_House 3
+9226 killhouse BadGuy3_House 3
+9226 place ZEP
+9226 produce ZEP
+9286 killhouse BadGuy1_House 3
+9286 killhouse BadGuy2_House 3
+9286 killhouse BadGuy3_House 3
+9286 place ZEP
+9286 produce ZEP
+9346 killhouse BadGuy1_House 3
+9346 killhouse BadGuy2_House 3
+9346 killhouse BadGuy3_House 3
+9346 place ZEP
+9346 produce ZEP
+9406 killhouse BadGuy1_House 3
+9406 killhouse BadGuy2_House 3
+9406 killhouse BadGuy3_House 3
+9406 place ZEP
+9406 produce ZEP
+9466 killhouse BadGuy1_House 3
+9466 killhouse BadGuy2_House 3
+9466 killhouse BadGuy3_House 3
+9466 place ZEP
+9466 produce ZEP
+9526 killhouse BadGuy1_House 3
+9526 killhouse BadGuy2_House 3
+9526 killhouse BadGuy3_House 3
+9526 place ZEP
+9526 produce ZEP
+9586 killhouse BadGuy1_House 3
+9586 killhouse BadGuy2_House 3
+9586 killhouse BadGuy3_House 3
+9586 place ZEP
+9586 produce ZEP
+9646 killhouse BadGuy1_House 3
+9646 killhouse BadGuy2_House 3
+9646 killhouse BadGuy3_House 3
+9646 place ZEP
+9646 produce ZEP
+9706 killhouse BadGuy1_House 3
+9706 killhouse BadGuy2_House 3
+9706 killhouse BadGuy3_House 3
+9706 place ZEP
+9706 produce ZEP
+9766 killhouse BadGuy1_House 3
+9766 killhouse BadGuy2_House 3
+9766 killhouse BadGuy3_House 3
+9766 place ZEP
+9766 produce ZEP
+9826 killhouse BadGuy1_House 3
+9826 killhouse BadGuy2_House 3
+9826 killhouse BadGuy3_House 3
+9826 place ZEP
+9826 produce ZEP
+9886 killhouse BadGuy1_House 3
+9886 killhouse BadGuy2_House 3
+9886 killhouse BadGuy3_House 3
+9886 place ZEP
+9886 produce ZEP
+9946 killhouse BadGuy1_House 3
+9946 killhouse BadGuy2_House 3
+9946 killhouse BadGuy3_House 3
+9946 place ZEP
+9946 produce ZEP
+10006 killhouse BadGuy1_House 3
+10006 killhouse BadGuy2_House 3
+10006 killhouse BadGuy3_House 3
+10006 place ZEP
+10006 produce ZEP
+10066 killhouse BadGuy1_House 3
+10066 killhouse BadGuy2_House 3
+10066 killhouse BadGuy3_House 3
+10066 place ZEP
+10066 produce ZEP
+10126 killhouse BadGuy1_House 3
+10126 killhouse BadGuy2_House 3
+10126 killhouse BadGuy3_House 3
+10126 place ZEP
+10126 produce ZEP
+10186 killhouse BadGuy1_House 3
+10186 killhouse BadGuy2_House 3
+10186 killhouse BadGuy3_House 3
+10186 place ZEP
+10186 produce ZEP
+10246 killhouse BadGuy1_House 3
+10246 killhouse BadGuy2_House 3
+10246 killhouse BadGuy3_House 3
+10246 place ZEP
+10246 produce ZEP
+10306 killhouse BadGuy1_House 3
+10306 killhouse BadGuy2_House 3
+10306 killhouse BadGuy3_House 3
+10306 place ZEP
+10306 produce ZEP
+10366 killhouse BadGuy1_House 3
+10366 killhouse BadGuy2_House 3
+10366 killhouse BadGuy3_House 3
+10366 place ZEP
+10366 produce ZEP
+10426 killhouse BadGuy1_House 3
+10426 killhouse BadGuy2_House 3
+10426 killhouse BadGuy3_House 3
+10426 place ZEP
+10426 produce ZEP
+10486 killhouse BadGuy1_House 3
+10486 killhouse BadGuy2_House 3
+10486 killhouse BadGuy3_House 3
+10486 place ZEP
+10486 produce ZEP
+10546 killhouse BadGuy1_House 3
+10546 killhouse BadGuy2_House 3
+10546 killhouse BadGuy3_House 3
+10546 place ZEP
+10546 produce ZEP
+10606 killhouse BadGuy1_House 3
+10606 killhouse BadGuy2_House 3
+10606 killhouse BadGuy3_House 3
+10606 place ZEP
+10606 produce ZEP
+10666 killhouse BadGuy1_House 3
+10666 killhouse BadGuy2_House 3
+10666 killhouse BadGuy3_House 3
+10666 place ZEP
+10666 produce ZEP
+10726 killhouse BadGuy1_House 3
+10726 killhouse BadGuy2_House 3
+10726 killhouse BadGuy3_House 3
+10726 place ZEP
+10726 produce ZEP
+10786 killhouse BadGuy1_House 3
+10786 killhouse BadGuy2_House 3
+10786 killhouse BadGuy3_House 3
+10786 place ZEP
+10786 produce ZEP
+10846 killhouse BadGuy1_House 3
+10846 killhouse BadGuy2_House 3
+10846 killhouse BadGuy3_House 3
+10846 place ZEP
+10846 produce ZEP
+10906 killhouse BadGuy1_House 3
+10906 killhouse BadGuy2_House 3
+10906 killhouse BadGuy3_House 3
+10906 place ZEP
+10906 produce ZEP
+10966 killhouse BadGuy1_House 3
+10966 killhouse BadGuy2_House 3
+10966 killhouse BadGuy3_House 3
+10966 place ZEP
+10966 produce ZEP
+11026 killhouse BadGuy1_House 3
+11026 killhouse BadGuy2_House 3
+11026 killhouse BadGuy3_House 3
+11026 place ZEP
+11026 produce ZEP
+11086 killhouse BadGuy1_House 3
+11086 killhouse BadGuy2_House 3
+11086 killhouse BadGuy3_House 3
+11086 place ZEP
+11086 produce ZEP
+11146 killhouse BadGuy1_House 3
+11146 killhouse BadGuy2_House 3
+11146 killhouse BadGuy3_House 3
+11146 place ZEP
+11146 produce ZEP
+11206 killhouse BadGuy1_House 3
+11206 killhouse BadGuy2_House 3
+11206 killhouse BadGuy3_House 3
+11206 place ZEP
+11206 produce ZEP
+11266 killhouse BadGuy1_House 3
+11266 killhouse BadGuy2_House 3
+11266 killhouse BadGuy3_House 3
+11266 place ZEP
+11266 produce ZEP
+11326 killhouse BadGuy1_House 3
+11326 killhouse BadGuy2_House 3
+11326 killhouse BadGuy3_House 3
+11326 place ZEP
+11326 produce ZEP
+11386 killhouse BadGuy1_House 3
+11386 killhouse BadGuy2_House 3
+11386 killhouse BadGuy3_House 3
+11386 place ZEP
+11386 produce ZEP
+11446 killhouse BadGuy1_House 3
+11446 killhouse BadGuy2_House 3
+11446 killhouse BadGuy3_House 3
+11446 place ZEP
+11446 produce ZEP
+11506 killhouse BadGuy1_House 3
+11506 killhouse BadGuy2_House 3
+11506 killhouse BadGuy3_House 3
+11506 place ZEP
+11506 produce ZEP
+11566 killhouse BadGuy1_House 3
+11566 killhouse BadGuy2_House 3
+11566 killhouse BadGuy3_House 3
+11566 place ZEP
+11566 produce ZEP
+11626 killhouse BadGuy1_House 3
+11626 killhouse BadGuy2_House 3
+11626 killhouse BadGuy3_House 3
+11626 place ZEP
+11626 produce ZEP
+11686 killhouse BadGuy1_House 3
+11686 killhouse BadGuy2_House 3
+11686 killhouse BadGuy3_House 3
+11686 place ZEP
+11686 produce ZEP
+11746 killhouse BadGuy1_House 3
+11746 killhouse BadGuy2_House 3
+11746 killhouse BadGuy3_House 3
+11746 place ZEP
+11746 produce ZEP
+11806 killhouse BadGuy1_House 3
+11806 killhouse BadGuy2_House 3
+11806 killhouse BadGuy3_House 3
+11806 place ZEP
+11806 produce ZEP
+11866 killhouse BadGuy1_House 3
+11866 killhouse BadGuy2_House 3
+11866 killhouse BadGuy3_House 3
+11866 place ZEP
+11866 produce ZEP
+11926 killhouse BadGuy1_House 3
+11926 killhouse BadGuy2_House 3
+11926 killhouse BadGuy3_House 3
+11926 place ZEP
+11926 produce ZEP
+11986 killhouse BadGuy1_House 3
+11986 killhouse BadGuy2_House 3
+11986 killhouse BadGuy3_House 3
+11986 place ZEP
+11986 produce ZEP
+12046 killhouse BadGuy1_House 3
+12046 killhouse BadGuy2_House 3
+12046 killhouse BadGuy3_House 3
+12046 place ZEP
+12046 produce ZEP
+12106 killhouse BadGuy1_House 3
+12106 killhouse BadGuy2_House 3
+12106 killhouse BadGuy3_House 3
+12106 place ZEP
+12106 produce ZEP
+12166 killhouse BadGuy1_House 3
+12166 killhouse BadGuy2_House 3
+12166 killhouse BadGuy3_House 3
+12166 place ZEP
+12166 produce ZEP
+12226 killhouse BadGuy1_House 3
+12226 killhouse BadGuy2_House 3
+12226 killhouse BadGuy3_House 3
+12226 place ZEP
+12226 produce ZEP
+12286 killhouse BadGuy1_House 3
+12286 killhouse BadGuy2_House 3
+12286 killhouse BadGuy3_House 3
+12286 place ZEP
+12286 produce ZEP
+12346 killhouse BadGuy1_House 3
+12346 killhouse BadGuy2_House 3
+12346 killhouse BadGuy3_House 3
+12346 place ZEP
+12346 produce ZEP
+12406 killhouse BadGuy1_House 3
+12406 killhouse BadGuy2_House 3
+12406 killhouse BadGuy3_House 3
+12406 place ZEP
+12406 produce ZEP
+12466 killhouse BadGuy1_House 3
+12466 killhouse BadGuy2_House 3
+12466 killhouse BadGuy3_House 3
+12466 place ZEP
+12466 produce ZEP
+12526 killhouse BadGuy1_House 3
+12526 killhouse BadGuy2_House 3
+12526 killhouse BadGuy3_House 3
+12526 place ZEP
+12526 produce ZEP
+12586 killhouse BadGuy1_House 3
+12586 killhouse BadGuy2_House 3
+12586 killhouse BadGuy3_House 3
+12586 place ZEP
+12586 produce ZEP
+12646 killhouse BadGuy1_House 3
+12646 killhouse BadGuy2_House 3
+12646 killhouse BadGuy3_House 3
+12646 place ZEP
+12646 produce ZEP
+12706 killhouse BadGuy1_House 3
+12706 killhouse BadGuy2_House 3
+12706 killhouse BadGuy3_House 3
+12706 place ZEP
+12706 produce ZEP
+12766 killhouse BadGuy1_House 3
+12766 killhouse BadGuy2_House 3
+12766 killhouse BadGuy3_House 3
+12766 place ZEP
+12766 produce ZEP
+12826 killhouse BadGuy1_House 3
+12826 killhouse BadGuy2_House 3
+12826 killhouse BadGuy3_House 3
+12826 place ZEP
+12826 produce ZEP
+12886 killhouse BadGuy1_House 3
+12886 killhouse BadGuy2_House 3
+12886 killhouse BadGuy3_House 3
+12886 place ZEP
+12886 produce ZEP
+12946 killhouse BadGuy1_House 3
+12946 killhouse BadGuy2_House 3
+12946 killhouse BadGuy3_House 3
+12946 place ZEP
+12946 produce ZEP
+13006 killhouse BadGuy1_House 3
+13006 killhouse BadGuy2_House 3
+13006 killhouse BadGuy3_House 3
+13006 place ZEP
+13006 produce ZEP
+13066 killhouse BadGuy1_House 3
+13066 killhouse BadGuy2_House 3
+13066 killhouse BadGuy3_House 3
+13066 place ZEP
+13066 produce ZEP
+13126 killhouse BadGuy1_House 3
+13126 killhouse BadGuy2_House 3
+13126 killhouse BadGuy3_House 3
+13126 place ZEP
+13126 produce ZEP
+13186 killhouse BadGuy1_House 3
+13186 killhouse BadGuy2_House 3
+13186 killhouse BadGuy3_House 3
+13186 place ZEP
+13186 produce ZEP
+13246 killhouse BadGuy1_House 3
+13246 killhouse BadGuy2_House 3
+13246 killhouse BadGuy3_House 3
+13246 place ZEP
+13246 produce ZEP
+13306 killhouse BadGuy1_House 3
+13306 killhouse BadGuy2_House 3
+13306 killhouse BadGuy3_House 3
+13306 place ZEP
+13306 produce ZEP
+13366 killhouse BadGuy1_House 3
+13366 killhouse BadGuy2_House 3
+13366 killhouse BadGuy3_House 3
+13366 place ZEP
+13366 produce ZEP
+13426 killhouse BadGuy1_House 3
+13426 killhouse BadGuy2_House 3
+13426 killhouse BadGuy3_House 3
+13426 place ZEP
+13426 produce ZEP
+13486 killhouse BadGuy1_House 3
+13486 killhouse BadGuy2_House 3
+13486 killhouse BadGuy3_House 3
+13486 place ZEP
+13486 produce ZEP
+13546 killhouse BadGuy1_House 3
+13546 killhouse BadGuy2_House 3
+13546 killhouse BadGuy3_House 3
+13546 place ZEP
+13546 produce ZEP
+13606 killhouse BadGuy1_House 3
+13606 killhouse BadGuy2_House 3
+13606 killhouse BadGuy3_House 3
+13606 place ZEP
+13606 produce ZEP
+13666 killhouse BadGuy1_House 3
+13666 killhouse BadGuy2_House 3
+13666 killhouse BadGuy3_House 3
+13666 place ZEP
+13666 produce ZEP
+13726 killhouse BadGuy1_House 3
+13726 killhouse BadGuy2_House 3
+13726 killhouse BadGuy3_House 3
+13726 place ZEP
+13726 produce ZEP
+13786 killhouse BadGuy1_House 3
+13786 killhouse BadGuy2_House 3
+13786 killhouse BadGuy3_House 3
+13786 place ZEP
+13786 produce ZEP
+13846 killhouse BadGuy1_House 3
+13846 killhouse BadGuy2_House 3
+13846 killhouse BadGuy3_House 3
+13846 place ZEP
+13846 produce ZEP
+13906 killhouse BadGuy1_House 3
+13906 killhouse BadGuy2_House 3
+13906 killhouse BadGuy3_House 3
+13906 place ZEP
+13906 produce ZEP
+13966 killhouse BadGuy1_House 3
+13966 killhouse BadGuy2_House 3
+13966 killhouse BadGuy3_House 3
+13966 place ZEP
+13966 produce ZEP
+14026 killhouse BadGuy1_House 3
+14026 killhouse BadGuy2_House 3
+14026 killhouse BadGuy3_House 3
+14026 place ZEP
+14026 produce ZEP
+14086 killhouse BadGuy1_House 3
+14086 killhouse BadGuy2_House 3
+14086 killhouse BadGuy3_House 3
+14086 place ZEP
+14086 produce ZEP
+14146 killhouse BadGuy1_House 3
+14146 killhouse BadGuy2_House 3
+14146 killhouse BadGuy3_House 3
+14146 place ZEP
+14146 produce ZEP
+14206 killhouse BadGuy1_House 3
+14206 killhouse BadGuy2_House 3
+14206 killhouse BadGuy3_House 3
+14206 place ZEP
+14206 produce ZEP
+14266 killhouse BadGuy1_House 3
+14266 killhouse BadGuy2_House 3
+14266 killhouse BadGuy3_House 3
+14266 place ZEP
+14266 produce ZEP
+14326 killhouse BadGuy1_House 3
+14326 killhouse BadGuy2_House 3
+14326 killhouse BadGuy3_House 3
+14326 place ZEP
+14326 produce ZEP
+14386 killhouse BadGuy1_House 3
+14386 killhouse BadGuy2_House 3
+14386 killhouse BadGuy3_House 3
+14386 place ZEP
+14386 produce ZEP
+14446 killhouse BadGuy1_House 3
+14446 killhouse BadGuy2_House 3
+14446 killhouse BadGuy3_House 3
+14446 place ZEP
+14446 produce ZEP
+14506 killhouse BadGuy1_House 3
+14506 killhouse BadGuy2_House 3
+14506 killhouse BadGuy3_House 3
+14506 place ZEP
+14506 produce ZEP
+14566 killhouse BadGuy1_House 3
+14566 killhouse BadGuy2_House 3
+14566 killhouse BadGuy3_House 3
+14566 place ZEP
+14566 produce ZEP
+14626 killhouse BadGuy1_House 3
+14626 killhouse BadGuy2_House 3
+14626 killhouse BadGuy3_House 3
+14626 place ZEP
+14626 produce ZEP
+14686 killhouse BadGuy1_House 3
+14686 killhouse BadGuy2_House 3
+14686 killhouse BadGuy3_House 3
+14686 place ZEP
+14686 produce ZEP
+14746 killhouse BadGuy1_House 3
+14746 killhouse BadGuy2_House 3
+14746 killhouse BadGuy3_House 3
+14746 place ZEP
+14746 produce ZEP
+14806 killhouse BadGuy1_House 3
+14806 killhouse BadGuy2_House 3
+14806 killhouse BadGuy3_House 3
+14806 place ZEP
+14806 produce ZEP
+14866 killhouse BadGuy1_House 3
+14866 killhouse BadGuy2_House 3
+14866 killhouse BadGuy3_House 3
+14866 place ZEP
+14866 produce ZEP
+14926 killhouse BadGuy1_House 3
+14926 killhouse BadGuy2_House 3
+14926 killhouse BadGuy3_House 3
+14926 place ZEP
+14926 produce ZEP
+14986 killhouse BadGuy1_House 3
+14986 killhouse BadGuy2_House 3
+14986 killhouse BadGuy3_House 3
+14986 place ZEP
+14986 produce ZEP
+15046 killhouse BadGuy1_House 3
+15046 killhouse BadGuy2_House 3
+15046 killhouse BadGuy3_House 3
+15046 place ZEP
+15046 produce ZEP
+15106 killhouse BadGuy1_House 3
+15106 killhouse BadGuy2_House 3
+15106 killhouse BadGuy3_House 3
+15106 place ZEP
+15106 produce ZEP
+15166 killhouse BadGuy1_House 3
+15166 killhouse BadGuy2_House 3
+15166 killhouse BadGuy3_House 3
+15166 place ZEP
+15166 produce ZEP
+15226 killhouse BadGuy1_House 3
+15226 killhouse BadGuy2_House 3
+15226 killhouse BadGuy3_House 3
+15226 place ZEP
+15226 produce ZEP
+15286 killhouse BadGuy1_House 3
+15286 killhouse BadGuy2_House 3
+15286 killhouse BadGuy3_House 3
+15286 place ZEP
+15286 produce ZEP
+15346 killhouse BadGuy1_House 3
+15346 killhouse BadGuy2_House 3
+15346 killhouse BadGuy3_House 3
+15346 place ZEP
+15346 produce ZEP
+15406 killhouse BadGuy1_House 3
+15406 killhouse BadGuy2_House 3
+15406 killhouse BadGuy3_House 3
+15406 place ZEP
+15406 produce ZEP
+15466 killhouse BadGuy1_House 3
+15466 killhouse BadGuy2_House 3
+15466 killhouse BadGuy3_House 3
+15466 place ZEP
+15466 produce ZEP
+15526 killhouse BadGuy1_House 3
+15526 killhouse BadGuy2_House 3
+15526 killhouse BadGuy3_House 3
+15526 place ZEP
+15526 produce ZEP
+15586 killhouse BadGuy1_House 3
+15586 killhouse BadGuy2_House 3
+15586 killhouse BadGuy3_House 3
+15586 place ZEP
+15586 produce ZEP
+15646 killhouse BadGuy1_House 3
+15646 killhouse BadGuy2_House 3
+15646 killhouse BadGuy3_House 3
+15646 place ZEP
+15646 produce ZEP
+15706 killhouse BadGuy1_House 3
+15706 killhouse BadGuy2_House 3
+15706 killhouse BadGuy3_House 3
+15706 place ZEP
+15706 produce ZEP
+15766 killhouse BadGuy1_House 3
+15766 killhouse BadGuy2_House 3
+15766 killhouse BadGuy3_House 3
+15766 place ZEP
+15766 produce ZEP
+15826 killhouse BadGuy1_House 3
+15826 killhouse BadGuy2_House 3
+15826 killhouse BadGuy3_House 3
+15826 place ZEP
+15826 produce ZEP
+15886 killhouse BadGuy1_House 3
+15886 killhouse BadGuy2_House 3
+15886 killhouse BadGuy3_House 3
+15886 place ZEP
+15886 produce ZEP
+15946 killhouse BadGuy1_House 3
+15946 killhouse BadGuy2_House 3
+15946 killhouse BadGuy3_House 3
+15946 place ZEP
+15946 produce ZEP
+16006 killhouse BadGuy1_House 3
+16006 killhouse BadGuy2_House 3
+16006 killhouse BadGuy3_House 3
+16006 place ZEP
+16006 produce ZEP
+16066 killhouse BadGuy1_House 3
+16066 killhouse BadGuy2_House 3
+16066 killhouse BadGuy3_House 3
+16066 place ZEP
+16066 produce ZEP
+16126 killhouse BadGuy1_House 3
+16126 killhouse BadGuy2_House 3
+16126 killhouse BadGuy3_House 3
+16126 place ZEP
+16126 produce ZEP
+16186 killhouse BadGuy1_House 3
+16186 killhouse BadGuy2_House 3
+16186 killhouse BadGuy3_House 3
+16186 place ZEP
+16186 produce ZEP
+16246 killhouse BadGuy1_House 3
+16246 killhouse BadGuy2_House 3
+16246 killhouse BadGuy3_House 3
+16246 place ZEP
+16246 produce ZEP
+16306 killhouse BadGuy1_House 3
+16306 killhouse BadGuy2_House 3
+16306 killhouse BadGuy3_House 3
+16306 place ZEP
+16306 produce ZEP
+16366 killhouse BadGuy1_House 3
+16366 killhouse BadGuy2_House 3
+16366 killhouse BadGuy3_House 3
+16366 place ZEP
+16366 produce ZEP
+16426 killhouse BadGuy1_House 3
+16426 killhouse BadGuy2_House 3
+16426 killhouse BadGuy3_House 3
+16426 place ZEP
+16426 produce ZEP
+16486 killhouse BadGuy1_House 3
+16486 killhouse BadGuy2_House 3
+16486 killhouse BadGuy3_House 3
+16486 place ZEP
+16486 produce ZEP
+16546 killhouse BadGuy1_House 3
+16546 killhouse BadGuy2_House 3
+16546 killhouse BadGuy3_House 3
+16546 place ZEP
+16546 produce ZEP
+16606 killhouse BadGuy1_House 3
+16606 killhouse BadGuy2_House 3
+16606 killhouse BadGuy3_House 3
+16606 place ZEP
+16606 produce ZEP
+16666 killhouse BadGuy1_House 3
+16666 killhouse BadGuy2_House 3
+16666 killhouse BadGuy3_House 3
+16666 place ZEP
+16666 produce ZEP
+16726 killhouse BadGuy1_House 3
+16726 killhouse BadGuy2_House 3
+16726 killhouse BadGuy3_House 3
+16726 place ZEP
+16726 produce ZEP
+16786 killhouse BadGuy1_House 3
+16786 killhouse BadGuy2_House 3
+16786 killhouse BadGuy3_House 3
+16786 place ZEP
+16786 produce ZEP
+16846 killhouse BadGuy1_House 3
+16846 killhouse BadGuy2_House 3
+16846 killhouse BadGuy3_House 3
+16846 place ZEP
+16846 produce ZEP
+16906 killhouse BadGuy1_House 3
+16906 killhouse BadGuy2_House 3
+16906 killhouse BadGuy3_House 3
+16906 place ZEP
+16906 produce ZEP
+16966 killhouse BadGuy1_House 3
+16966 killhouse BadGuy2_House 3
+16966 killhouse BadGuy3_House 3
+16966 place ZEP
+16966 produce ZEP
+17026 killhouse BadGuy1_House 3
+17026 killhouse BadGuy2_House 3
+17026 killhouse BadGuy3_House 3
+17026 place ZEP
+17026 produce ZEP
+17086 killhouse BadGuy1_House 3
+17086 killhouse BadGuy2_House 3
+17086 killhouse BadGuy3_House 3
+17086 place ZEP
+17086 produce ZEP
+17146 killhouse BadGuy1_House 3
+17146 killhouse BadGuy2_House 3
+17146 killhouse BadGuy3_House 3
+17146 place ZEP
+17146 produce ZEP
+17206 killhouse BadGuy1_House 3
+17206 killhouse BadGuy2_House 3
+17206 killhouse BadGuy3_House 3
+17206 place ZEP
+17206 produce ZEP
+17266 killhouse BadGuy1_House 3
+17266 killhouse BadGuy2_House 3
+17266 killhouse BadGuy3_House 3
+17266 place ZEP
+17266 produce ZEP
+17326 killhouse BadGuy1_House 3
+17326 killhouse BadGuy2_House 3
+17326 killhouse BadGuy3_House 3
+17326 place ZEP
+17326 produce ZEP
+17386 killhouse BadGuy1_House 3
+17386 killhouse BadGuy2_House 3
+17386 killhouse BadGuy3_House 3
+17386 place ZEP
+17386 produce ZEP
+17446 killhouse BadGuy1_House 3
+17446 killhouse BadGuy2_House 3
+17446 killhouse BadGuy3_House 3
+17446 place ZEP
+17446 produce ZEP
+17506 killhouse BadGuy1_House 3
+17506 killhouse BadGuy2_House 3
+17506 killhouse BadGuy3_House 3
+17506 place ZEP
+17506 produce ZEP
+17566 killhouse BadGuy1_House 3
+17566 killhouse BadGuy2_House 3
+17566 killhouse BadGuy3_House 3
+17566 place ZEP
+17566 produce ZEP
+17626 killhouse BadGuy1_House 3
+17626 killhouse BadGuy2_House 3
+17626 killhouse BadGuy3_House 3
+17626 place ZEP
+17626 produce ZEP
+17686 killhouse BadGuy1_House 3
+17686 killhouse BadGuy2_House 3
+17686 killhouse BadGuy3_House 3
+17686 place ZEP
+17686 produce ZEP
+17746 killhouse BadGuy1_House 3
+17746 killhouse BadGuy2_House 3
+17746 killhouse BadGuy3_House 3
+17746 place ZEP
+17746 produce ZEP
+17807 killhouse BadGuy1_House 3
+17807 killhouse BadGuy2_House 3
+17807 killhouse BadGuy3_House 3
+17807 place ZEP
+17807 produce ZEP
+17808 strikeobj GACSPH 68 129 300 all ZEP
+17809 waitgone GACSPH 68 129 300 1500
+17810 killhouse BadGuy1_House 3
+17810 killhouse BadGuy2_House 3
+17810 killhouse BadGuy3_House 3
+17810 place ZEP
+17810 produce ZEP
+17811 strikeobj GACSPH 68 129 300 all ZEP
+17812 waitgone GACSPH 68 129 300 1500
+17813 killhouse BadGuy1_House 3
+17813 killhouse BadGuy2_House 3
+17813 killhouse BadGuy3_House 3
+17813 place ZEP
+17813 produce ZEP
+17814 strikeobj GACSPH 68 129 300 all ZEP
+17815 waitgone GACSPH 68 129 300 1500
+17816 killhouse BadGuy1_House 3
+17816 killhouse BadGuy2_House 3
+17816 killhouse BadGuy3_House 3
+17816 place ZEP
+17816 produce ZEP
+17817 strikeobj GACSPH 68 129 300 all ZEP
+17818 waitgone GACSPH 68 129 300 1500
+17819 killhouse BadGuy1_House 3
+17819 killhouse BadGuy2_House 3
+17819 killhouse BadGuy3_House 3
+17819 place ZEP
+17819 produce ZEP
+17820 strikeobj GACSPH 68 129 300 all ZEP
+17821 waitgone GACSPH 68 129 300 1500
+17822 killhouse BadGuy1_House 3
+17822 killhouse BadGuy2_House 3
+17822 killhouse BadGuy3_House 3
+17822 place ZEP
+17822 produce ZEP
+17823 strikeobj GACSPH 68 129 300 all ZEP
+17824 waitgone GACSPH 68 129 300 1500
+17825 killhouse BadGuy1_House 3
+17825 killhouse BadGuy2_House 3
+17825 killhouse BadGuy3_House 3
+17825 place ZEP
+17825 produce ZEP
+17826 strikeobj GACSPH 68 129 300 all ZEP
+17827 waitgone GACSPH 68 129 300 1500
+17828 killhouse BadGuy1_House 3
+17828 killhouse BadGuy2_House 3
+17828 killhouse BadGuy3_House 3
+17828 place ZEP
+17828 produce ZEP
+17829 strikeobj GACSPH 68 129 300 all ZEP
+17830 waitgone GACSPH 68 129 300 1500
+17831 killhouse BadGuy1_House 3
+17831 killhouse BadGuy2_House 3
+17831 killhouse BadGuy3_House 3
+17831 place ZEP
+17831 produce ZEP
+17832 strikeobj GACSPH 68 129 300 all ZEP
+17833 waitgone GACSPH 68 129 300 1500
+17834 killhouse BadGuy1_House 3
+17834 killhouse BadGuy2_House 3
+17834 killhouse BadGuy3_House 3
+17834 place ZEP
+17834 produce ZEP
+17835 strikeobj GACSPH 68 129 300 all ZEP
+17836 waitgone GACSPH 68 129 300 1500
+17837 killhouse BadGuy1_House 3
+17837 killhouse BadGuy2_House 3
+17837 killhouse BadGuy3_House 3
+17837 place ZEP
+17837 produce ZEP
+17838 strikeobj GACSPH 68 129 300 all ZEP
+17839 waitgone GACSPH 68 129 300 1500
+17840 killhouse BadGuy1_House 3
+17840 killhouse BadGuy2_House 3
+17840 killhouse BadGuy3_House 3
+17840 place ZEP
+17840 produce ZEP
+17841 strikeobj GACSPH 68 129 300 all ZEP
+17842 waitgone GACSPH 68 129 300 1500
+17843 killhouse BadGuy1_House 3
+17843 killhouse BadGuy2_House 3
+17843 killhouse BadGuy3_House 3
+17843 place ZEP
+17843 produce ZEP
+17844 strikeobj GACSPH 68 129 300 all ZEP
+17845 waitgone GACSPH 68 129 300 1500
+17846 killhouse BadGuy1_House 3
+17846 killhouse BadGuy2_House 3
+17846 killhouse BadGuy3_House 3
+17846 place ZEP
+17846 produce ZEP
+17847 strikeobj GACSPH 68 129 300 all ZEP
+17848 waitgone GACSPH 68 129 300 1500
+17849 killhouse BadGuy1_House 3
+17849 killhouse BadGuy2_House 3
+17849 killhouse BadGuy3_House 3
+17849 place ZEP
+17849 produce ZEP
+17850 strikeobj GACSPH 68 129 300 all ZEP
+17851 waitgone GACSPH 68 129 300 1500
+17852 killhouse BadGuy1_House 3
+17852 killhouse BadGuy2_House 3
+17852 killhouse BadGuy3_House 3
+17852 place ZEP
+17852 produce ZEP
+17853 strikeobj GACSPH 68 129 300 all ZEP
+17854 waitgone GACSPH 68 129 300 1500
+17855 killhouse BadGuy1_House 3
+17855 killhouse BadGuy2_House 3
+17855 killhouse BadGuy3_House 3
+17855 place ZEP
+17855 produce ZEP
+17856 strikeobj GACSPH 68 129 300 all ZEP
+17857 waitgone GACSPH 68 129 300 1500
+17858 killhouse BadGuy1_House 3
+17858 killhouse BadGuy2_House 3
+17858 killhouse BadGuy3_House 3
+17858 place ZEP
+17858 produce ZEP
+17859 strikeobj GACSPH 68 129 300 all ZEP
+17860 waitgone GACSPH 68 129 300 1500
+17861 killhouse BadGuy1_House 3
+17861 killhouse BadGuy2_House 3
+17861 killhouse BadGuy3_House 3
+17861 place ZEP
+17861 produce ZEP
+17862 strikeobj GACSPH 68 129 300 all ZEP
+17863 waitgone GACSPH 68 129 300 1500
+17864 killhouse BadGuy1_House 3
+17864 killhouse BadGuy2_House 3
+17864 killhouse BadGuy3_House 3
+17864 place ZEP
+17864 produce ZEP
+17865 strikeobj GACSPH 68 129 300 all ZEP
+17866 waitgone GACSPH 68 129 300 1500
+18168 quit

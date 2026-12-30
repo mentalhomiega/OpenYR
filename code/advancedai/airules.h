@@ -132,6 +132,21 @@ constexpr int Harvesters_Per_Refinery(int by_rules, int money)
 }
 
 
+// How much ore so many cells from a construction yard counts for, in percent of ore beside it. A harvester brings less of the far ore home.
+constexpr int Ore_Share(int cells)
+{
+	return(std::clamp(130 - cells * 3, 30, 100));
+}
+
+
+// How many harvesters the ore around a base is worth at most, given its worth in credits. Fewer than two would stop the income with the first loss.
+constexpr int Harvesters_For_Ore(int credits)
+{
+	constexpr int LEAST_EACH = 2000;
+	return(std::max(2, credits / LEAST_EACH));
+}
+
+
 // How many refineries the ore around a base feeds, given its worth in credits.
 constexpr int Refineries_For_Ore(int credits)
 {
@@ -183,11 +198,11 @@ constexpr int Odds_After_Waiting(int odds, int rounds)
 }
 
 
-// What the enemies still unseen at a place are worth, in credits. Until an attack has met them, the enemies are taken to have an army of at
-// least three quarters of the house's own, and three fifths of that at the place.
+// What the enemies still unseen at a place are worth, in credits. Until an attack has met them, the enemies are taken to have an army as
+// large as the house's own, and four fifths of what is not known of it at the place.
 constexpr int Unseen_Defenders(long long known, long long own)
 {
-	return(static_cast<int>(std::max(own * 3 / 4 - known, 0LL) * 3 / 5));
+	return(static_cast<int>(std::max(own - known, 0LL) * 4 / 5));
 }
 
 

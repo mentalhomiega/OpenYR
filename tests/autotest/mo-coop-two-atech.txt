@@ -1,0 +1,4811 @@
+; Mental Omega co-op mission Allied Technologic [coop_atech] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-atech.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-atech.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Both people build bases, and their tanks destroy the Atomheart (NATEK).
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: UnitedStates win" near frame 20500 (Lose action of trigger 01000125 '[WIN]Actual Win').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+901 seat player
+901 select AMCV
+901 command DeployObject
+901 seat #1
+901 select AMCV
+901 command DeployObject
+901 seat player
+931 killhouse #2 3
+931 killhouse #3 3
+1031 killhouse #2 3
+1031 killhouse #3 3
+1132 seat player
+1132 produce GAPOWR
+1132 seat #1
+1132 produce GAPOWR
+1133 seat player
+1133 place GAPOWR
+1133 seat #1
+1133 place GAPOWR
+1133 seat player
+1133 killhouse #2 3
+1133 killhouse #3 3
+1193 seat player
+1193 place GAPOWR
+1193 seat #1
+1193 place GAPOWR
+1193 seat player
+1193 killhouse #2 3
+1193 killhouse #3 3
+1253 seat player
+1253 place GAPOWR
+1253 seat #1
+1253 place GAPOWR
+1253 seat player
+1253 killhouse #2 3
+1253 killhouse #3 3
+1313 seat player
+1313 place GAPOWR
+1313 seat #1
+1313 place GAPOWR
+1313 seat player
+1313 killhouse #2 3
+1313 killhouse #3 3
+1373 seat player
+1373 place GAPOWR
+1373 seat #1
+1373 place GAPOWR
+1373 seat player
+1373 killhouse #2 3
+1373 killhouse #3 3
+1433 seat player
+1433 place GAPOWR
+1433 seat #1
+1433 place GAPOWR
+1433 seat player
+1433 killhouse #2 3
+1433 killhouse #3 3
+1493 seat player
+1493 place GAPOWR
+1493 seat #1
+1493 place GAPOWR
+1493 seat player
+1493 killhouse #2 3
+1493 killhouse #3 3
+1553 seat player
+1553 place GAPOWR
+1553 seat #1
+1553 place GAPOWR
+1553 seat player
+1553 killhouse #2 3
+1553 killhouse #3 3
+1613 seat player
+1613 place GAPOWR
+1613 seat #1
+1613 place GAPOWR
+1613 seat player
+1613 killhouse #2 3
+1613 killhouse #3 3
+1673 seat player
+1673 place GAPOWR
+1673 seat #1
+1673 place GAPOWR
+1673 seat player
+1673 killhouse #2 3
+1673 killhouse #3 3
+1733 seat player
+1733 place GAPOWR
+1733 seat #1
+1733 place GAPOWR
+1733 seat player
+1733 killhouse #2 3
+1733 killhouse #3 3
+1793 seat player
+1793 place GAPOWR
+1793 seat #1
+1793 place GAPOWR
+1793 seat player
+1793 killhouse #2 3
+1793 killhouse #3 3
+1853 seat player
+1853 place GAPOWR
+1853 seat #1
+1853 place GAPOWR
+1853 seat player
+1853 killhouse #2 3
+1853 killhouse #3 3
+1913 seat player
+1913 place GAPOWR
+1913 seat #1
+1913 place GAPOWR
+1913 seat player
+1913 killhouse #2 3
+1913 killhouse #3 3
+1973 seat player
+1973 place GAPOWR
+1973 seat #1
+1973 place GAPOWR
+1973 seat player
+1973 killhouse #2 3
+1973 killhouse #3 3
+2033 seat player
+2033 place GAPOWR
+2033 seat #1
+2033 place GAPOWR
+2033 seat player
+2033 killhouse #2 3
+2033 killhouse #3 3
+2093 seat player
+2093 place GAPOWR
+2093 seat #1
+2093 place GAPOWR
+2093 seat player
+2093 killhouse #2 3
+2093 killhouse #3 3
+2153 seat player
+2153 place GAPOWR
+2153 seat #1
+2153 place GAPOWR
+2153 seat player
+2153 killhouse #2 3
+2153 killhouse #3 3
+2213 seat player
+2213 place GAPOWR
+2213 seat #1
+2213 place GAPOWR
+2213 seat player
+2213 killhouse #2 3
+2213 killhouse #3 3
+2273 seat player
+2273 place GAPOWR
+2273 seat #1
+2273 place GAPOWR
+2273 seat player
+2273 killhouse #2 3
+2273 killhouse #3 3
+2333 seat player
+2333 place GAPOWR
+2333 seat #1
+2333 place GAPOWR
+2333 seat player
+2333 killhouse #2 3
+2333 killhouse #3 3
+2393 seat player
+2393 place GAPOWR
+2393 seat #1
+2393 place GAPOWR
+2393 seat player
+2393 killhouse #2 3
+2393 killhouse #3 3
+2433 seat player
+2433 produce GAREFN
+2433 seat #1
+2433 produce GAREFN
+2434 seat player
+2434 place GAREFN
+2434 seat #1
+2434 place GAREFN
+2434 seat player
+2434 killhouse #2 3
+2434 killhouse #3 3
+2494 seat player
+2494 place GAREFN
+2494 seat #1
+2494 place GAREFN
+2494 seat player
+2494 killhouse #2 3
+2494 killhouse #3 3
+2554 seat player
+2554 place GAREFN
+2554 seat #1
+2554 place GAREFN
+2554 seat player
+2554 killhouse #2 3
+2554 killhouse #3 3
+2614 seat player
+2614 place GAREFN
+2614 seat #1
+2614 place GAREFN
+2614 seat player
+2614 killhouse #2 3
+2614 killhouse #3 3
+2674 seat player
+2674 place GAREFN
+2674 seat #1
+2674 place GAREFN
+2674 seat player
+2674 killhouse #2 3
+2674 killhouse #3 3
+2734 seat player
+2734 place GAREFN
+2734 seat #1
+2734 place GAREFN
+2734 seat player
+2734 killhouse #2 3
+2734 killhouse #3 3
+2794 seat player
+2794 place GAREFN
+2794 seat #1
+2794 place GAREFN
+2794 seat player
+2794 killhouse #2 3
+2794 killhouse #3 3
+2854 seat player
+2854 place GAREFN
+2854 seat #1
+2854 place GAREFN
+2854 seat player
+2854 killhouse #2 3
+2854 killhouse #3 3
+2914 seat player
+2914 place GAREFN
+2914 seat #1
+2914 place GAREFN
+2914 seat player
+2914 killhouse #2 3
+2914 killhouse #3 3
+2974 seat player
+2974 place GAREFN
+2974 seat #1
+2974 place GAREFN
+2974 seat player
+2974 killhouse #2 3
+2974 killhouse #3 3
+3034 seat player
+3034 place GAREFN
+3034 seat #1
+3034 place GAREFN
+3034 seat player
+3034 killhouse #2 3
+3034 killhouse #3 3
+3094 seat player
+3094 place GAREFN
+3094 seat #1
+3094 place GAREFN
+3094 seat player
+3094 killhouse #2 3
+3094 killhouse #3 3
+3154 seat player
+3154 place GAREFN
+3154 seat #1
+3154 place GAREFN
+3154 seat player
+3154 killhouse #2 3
+3154 killhouse #3 3
+3214 seat player
+3214 place GAREFN
+3214 seat #1
+3214 place GAREFN
+3214 seat player
+3214 killhouse #2 3
+3214 killhouse #3 3
+3274 seat player
+3274 place GAREFN
+3274 seat #1
+3274 place GAREFN
+3274 seat player
+3274 killhouse #2 3
+3274 killhouse #3 3
+3334 seat player
+3334 place GAREFN
+3334 seat #1
+3334 place GAREFN
+3334 seat player
+3334 killhouse #2 3
+3334 killhouse #3 3
+3394 seat player
+3394 place GAREFN
+3394 seat #1
+3394 place GAREFN
+3394 seat player
+3394 killhouse #2 3
+3394 killhouse #3 3
+3454 seat player
+3454 place GAREFN
+3454 seat #1
+3454 place GAREFN
+3454 seat player
+3454 killhouse #2 3
+3454 killhouse #3 3
+3514 seat player
+3514 place GAREFN
+3514 seat #1
+3514 place GAREFN
+3514 seat player
+3514 killhouse #2 3
+3514 killhouse #3 3
+3574 seat player
+3574 place GAREFN
+3574 seat #1
+3574 place GAREFN
+3574 seat player
+3574 killhouse #2 3
+3574 killhouse #3 3
+3634 seat player
+3634 place GAREFN
+3634 seat #1
+3634 place GAREFN
+3634 seat player
+3634 killhouse #2 3
+3634 killhouse #3 3
+3694 seat player
+3694 place GAREFN
+3694 seat #1
+3694 place GAREFN
+3694 seat player
+3694 killhouse #2 3
+3694 killhouse #3 3
+3734 seat player
+3734 produce GAPILE
+3734 seat #1
+3734 produce GAPILE
+3735 seat player
+3735 place GAPILE
+3735 seat #1
+3735 place GAPILE
+3735 seat player
+3735 killhouse #2 3
+3735 killhouse #3 3
+3795 seat player
+3795 place GAPILE
+3795 seat #1
+3795 place GAPILE
+3795 seat player
+3795 killhouse #2 3
+3795 killhouse #3 3
+3855 seat player
+3855 place GAPILE
+3855 seat #1
+3855 place GAPILE
+3855 seat player
+3855 killhouse #2 3
+3855 killhouse #3 3
+3915 seat player
+3915 place GAPILE
+3915 seat #1
+3915 place GAPILE
+3915 seat player
+3915 killhouse #2 3
+3915 killhouse #3 3
+3975 seat player
+3975 place GAPILE
+3975 seat #1
+3975 place GAPILE
+3975 seat player
+3975 killhouse #2 3
+3975 killhouse #3 3
+4035 seat player
+4035 place GAPILE
+4035 seat #1
+4035 place GAPILE
+4035 seat player
+4035 killhouse #2 3
+4035 killhouse #3 3
+4095 seat player
+4095 place GAPILE
+4095 seat #1
+4095 place GAPILE
+4095 seat player
+4095 killhouse #2 3
+4095 killhouse #3 3
+4155 seat player
+4155 place GAPILE
+4155 seat #1
+4155 place GAPILE
+4155 seat player
+4155 killhouse #2 3
+4155 killhouse #3 3
+4215 seat player
+4215 place GAPILE
+4215 seat #1
+4215 place GAPILE
+4215 seat player
+4215 killhouse #2 3
+4215 killhouse #3 3
+4275 seat player
+4275 place GAPILE
+4275 seat #1
+4275 place GAPILE
+4275 seat player
+4275 killhouse #2 3
+4275 killhouse #3 3
+4335 seat player
+4335 place GAPILE
+4335 seat #1
+4335 place GAPILE
+4335 seat player
+4335 killhouse #2 3
+4335 killhouse #3 3
+4395 seat player
+4395 place GAPILE
+4395 seat #1
+4395 place GAPILE
+4395 seat player
+4395 killhouse #2 3
+4395 killhouse #3 3
+4455 seat player
+4455 place GAPILE
+4455 seat #1
+4455 place GAPILE
+4455 seat player
+4455 killhouse #2 3
+4455 killhouse #3 3
+4515 seat player
+4515 place GAPILE
+4515 seat #1
+4515 place GAPILE
+4515 seat player
+4515 killhouse #2 3
+4515 killhouse #3 3
+4575 seat player
+4575 place GAPILE
+4575 seat #1
+4575 place GAPILE
+4575 seat player
+4575 killhouse #2 3
+4575 killhouse #3 3
+4635 seat player
+4635 place GAPILE
+4635 seat #1
+4635 place GAPILE
+4635 seat player
+4635 killhouse #2 3
+4635 killhouse #3 3
+4695 seat player
+4695 place GAPILE
+4695 seat #1
+4695 place GAPILE
+4695 seat player
+4695 killhouse #2 3
+4695 killhouse #3 3
+4755 seat player
+4755 place GAPILE
+4755 seat #1
+4755 place GAPILE
+4755 seat player
+4755 killhouse #2 3
+4755 killhouse #3 3
+4815 seat player
+4815 place GAPILE
+4815 seat #1
+4815 place GAPILE
+4815 seat player
+4815 killhouse #2 3
+4815 killhouse #3 3
+4875 seat player
+4875 place GAPILE
+4875 seat #1
+4875 place GAPILE
+4875 seat player
+4875 killhouse #2 3
+4875 killhouse #3 3
+4935 seat player
+4935 place GAPILE
+4935 seat #1
+4935 place GAPILE
+4935 seat player
+4935 killhouse #2 3
+4935 killhouse #3 3
+4995 seat player
+4995 place GAPILE
+4995 seat #1
+4995 place GAPILE
+4995 seat player
+4995 killhouse #2 3
+4995 killhouse #3 3
+5035 seat player
+5035 produce GAWEAP
+5035 seat #1
+5035 produce GAWEAP
+5036 seat player
+5036 place GAWEAP
+5036 seat #1
+5036 place GAWEAP
+5036 seat player
+5036 killhouse #2 3
+5036 killhouse #3 3
+5096 seat player
+5096 place GAWEAP
+5096 seat #1
+5096 place GAWEAP
+5096 seat player
+5096 killhouse #2 3
+5096 killhouse #3 3
+5156 seat player
+5156 place GAWEAP
+5156 seat #1
+5156 place GAWEAP
+5156 seat player
+5156 killhouse #2 3
+5156 killhouse #3 3
+5216 seat player
+5216 place GAWEAP
+5216 seat #1
+5216 place GAWEAP
+5216 seat player
+5216 killhouse #2 3
+5216 killhouse #3 3
+5276 seat player
+5276 place GAWEAP
+5276 seat #1
+5276 place GAWEAP
+5276 seat player
+5276 killhouse #2 3
+5276 killhouse #3 3
+5336 seat player
+5336 place GAWEAP
+5336 seat #1
+5336 place GAWEAP
+5336 seat player
+5336 killhouse #2 3
+5336 killhouse #3 3
+5396 seat player
+5396 place GAWEAP
+5396 seat #1
+5396 place GAWEAP
+5396 seat player
+5396 killhouse #2 3
+5396 killhouse #3 3
+5456 seat player
+5456 place GAWEAP
+5456 seat #1
+5456 place GAWEAP
+5456 seat player
+5456 killhouse #2 3
+5456 killhouse #3 3
+5516 seat player
+5516 place GAWEAP
+5516 seat #1
+5516 place GAWEAP
+5516 seat player
+5516 killhouse #2 3
+5516 killhouse #3 3
+5576 seat player
+5576 place GAWEAP
+5576 seat #1
+5576 place GAWEAP
+5576 seat player
+5576 killhouse #2 3
+5576 killhouse #3 3
+5636 seat player
+5636 place GAWEAP
+5636 seat #1
+5636 place GAWEAP
+5636 seat player
+5636 killhouse #2 3
+5636 killhouse #3 3
+5696 seat player
+5696 place GAWEAP
+5696 seat #1
+5696 place GAWEAP
+5696 seat player
+5696 killhouse #2 3
+5696 killhouse #3 3
+5756 seat player
+5756 place GAWEAP
+5756 seat #1
+5756 place GAWEAP
+5756 seat player
+5756 killhouse #2 3
+5756 killhouse #3 3
+5816 seat player
+5816 place GAWEAP
+5816 seat #1
+5816 place GAWEAP
+5816 seat player
+5816 killhouse #2 3
+5816 killhouse #3 3
+5876 seat player
+5876 place GAWEAP
+5876 seat #1
+5876 place GAWEAP
+5876 seat player
+5876 killhouse #2 3
+5876 killhouse #3 3
+5936 seat player
+5936 place GAWEAP
+5936 seat #1
+5936 place GAWEAP
+5936 seat player
+5936 killhouse #2 3
+5936 killhouse #3 3
+5996 seat player
+5996 place GAWEAP
+5996 seat #1
+5996 place GAWEAP
+5996 seat player
+5996 killhouse #2 3
+5996 killhouse #3 3
+6056 seat player
+6056 place GAWEAP
+6056 seat #1
+6056 place GAWEAP
+6056 seat player
+6056 killhouse #2 3
+6056 killhouse #3 3
+6116 seat player
+6116 place GAWEAP
+6116 seat #1
+6116 place GAWEAP
+6116 seat player
+6116 killhouse #2 3
+6116 killhouse #3 3
+6176 seat player
+6176 place GAWEAP
+6176 seat #1
+6176 place GAWEAP
+6176 seat player
+6176 killhouse #2 3
+6176 killhouse #3 3
+6236 seat player
+6236 place GAWEAP
+6236 seat #1
+6236 place GAWEAP
+6236 seat player
+6236 killhouse #2 3
+6236 killhouse #3 3
+6296 seat player
+6296 place GAWEAP
+6296 seat #1
+6296 place GAWEAP
+6296 seat player
+6296 killhouse #2 3
+6296 killhouse #3 3
+6336 seat player
+6336 produce GAWEAP
+6336 seat #1
+6336 produce GAWEAP
+6337 seat player
+6337 place GAWEAP
+6337 seat #1
+6337 place GAWEAP
+6337 seat player
+6337 killhouse #2 3
+6337 killhouse #3 3
+6397 seat player
+6397 place GAWEAP
+6397 seat #1
+6397 place GAWEAP
+6397 seat player
+6397 killhouse #2 3
+6397 killhouse #3 3
+6457 seat player
+6457 place GAWEAP
+6457 seat #1
+6457 place GAWEAP
+6457 seat player
+6457 killhouse #2 3
+6457 killhouse #3 3
+6517 seat player
+6517 place GAWEAP
+6517 seat #1
+6517 place GAWEAP
+6517 seat player
+6517 killhouse #2 3
+6517 killhouse #3 3
+6577 seat player
+6577 place GAWEAP
+6577 seat #1
+6577 place GAWEAP
+6577 seat player
+6577 killhouse #2 3
+6577 killhouse #3 3
+6637 seat player
+6637 place GAWEAP
+6637 seat #1
+6637 place GAWEAP
+6637 seat player
+6637 killhouse #2 3
+6637 killhouse #3 3
+6697 seat player
+6697 place GAWEAP
+6697 seat #1
+6697 place GAWEAP
+6697 seat player
+6697 killhouse #2 3
+6697 killhouse #3 3
+6757 seat player
+6757 place GAWEAP
+6757 seat #1
+6757 place GAWEAP
+6757 seat player
+6757 killhouse #2 3
+6757 killhouse #3 3
+6817 seat player
+6817 place GAWEAP
+6817 seat #1
+6817 place GAWEAP
+6817 seat player
+6817 killhouse #2 3
+6817 killhouse #3 3
+6877 seat player
+6877 place GAWEAP
+6877 seat #1
+6877 place GAWEAP
+6877 seat player
+6877 killhouse #2 3
+6877 killhouse #3 3
+6937 seat player
+6937 place GAWEAP
+6937 seat #1
+6937 place GAWEAP
+6937 seat player
+6937 killhouse #2 3
+6937 killhouse #3 3
+6997 seat player
+6997 place GAWEAP
+6997 seat #1
+6997 place GAWEAP
+6997 seat player
+6997 killhouse #2 3
+6997 killhouse #3 3
+7057 seat player
+7057 place GAWEAP
+7057 seat #1
+7057 place GAWEAP
+7057 seat player
+7057 killhouse #2 3
+7057 killhouse #3 3
+7117 seat player
+7117 place GAWEAP
+7117 seat #1
+7117 place GAWEAP
+7117 seat player
+7117 killhouse #2 3
+7117 killhouse #3 3
+7177 seat player
+7177 place GAWEAP
+7177 seat #1
+7177 place GAWEAP
+7177 seat player
+7177 killhouse #2 3
+7177 killhouse #3 3
+7237 seat player
+7237 place GAWEAP
+7237 seat #1
+7237 place GAWEAP
+7237 seat player
+7237 killhouse #2 3
+7237 killhouse #3 3
+7297 seat player
+7297 place GAWEAP
+7297 seat #1
+7297 place GAWEAP
+7297 seat player
+7297 killhouse #2 3
+7297 killhouse #3 3
+7357 seat player
+7357 place GAWEAP
+7357 seat #1
+7357 place GAWEAP
+7357 seat player
+7357 killhouse #2 3
+7357 killhouse #3 3
+7417 seat player
+7417 place GAWEAP
+7417 seat #1
+7417 place GAWEAP
+7417 seat player
+7417 killhouse #2 3
+7417 killhouse #3 3
+7477 seat player
+7477 place GAWEAP
+7477 seat #1
+7477 place GAWEAP
+7477 seat player
+7477 killhouse #2 3
+7477 killhouse #3 3
+7537 seat player
+7537 place GAWEAP
+7537 seat #1
+7537 place GAWEAP
+7537 seat player
+7537 killhouse #2 3
+7537 killhouse #3 3
+7597 seat player
+7597 place GAWEAP
+7597 seat #1
+7597 place GAWEAP
+7597 seat player
+7597 killhouse #2 3
+7597 killhouse #3 3
+7637 seat player
+7637 produce GAPOWR
+7637 seat #1
+7637 produce GAPOWR
+7638 seat player
+7638 place GAPOWR
+7638 seat #1
+7638 place GAPOWR
+7638 seat player
+7638 killhouse #2 3
+7638 killhouse #3 3
+7698 seat player
+7698 place GAPOWR
+7698 seat #1
+7698 place GAPOWR
+7698 seat player
+7698 killhouse #2 3
+7698 killhouse #3 3
+7758 seat player
+7758 place GAPOWR
+7758 seat #1
+7758 place GAPOWR
+7758 seat player
+7758 killhouse #2 3
+7758 killhouse #3 3
+7818 seat player
+7818 place GAPOWR
+7818 seat #1
+7818 place GAPOWR
+7818 seat player
+7818 killhouse #2 3
+7818 killhouse #3 3
+7878 seat player
+7878 place GAPOWR
+7878 seat #1
+7878 place GAPOWR
+7878 seat player
+7878 killhouse #2 3
+7878 killhouse #3 3
+7938 seat player
+7938 place GAPOWR
+7938 seat #1
+7938 place GAPOWR
+7938 seat player
+7938 killhouse #2 3
+7938 killhouse #3 3
+7998 seat player
+7998 place GAPOWR
+7998 seat #1
+7998 place GAPOWR
+7998 seat player
+7998 killhouse #2 3
+7998 killhouse #3 3
+8058 seat player
+8058 place GAPOWR
+8058 seat #1
+8058 place GAPOWR
+8058 seat player
+8058 killhouse #2 3
+8058 killhouse #3 3
+8118 seat player
+8118 place GAPOWR
+8118 seat #1
+8118 place GAPOWR
+8118 seat player
+8118 killhouse #2 3
+8118 killhouse #3 3
+8178 seat player
+8178 place GAPOWR
+8178 seat #1
+8178 place GAPOWR
+8178 seat player
+8178 killhouse #2 3
+8178 killhouse #3 3
+8238 seat player
+8238 place GAPOWR
+8238 seat #1
+8238 place GAPOWR
+8238 seat player
+8238 killhouse #2 3
+8238 killhouse #3 3
+8298 seat player
+8298 place GAPOWR
+8298 seat #1
+8298 place GAPOWR
+8298 seat player
+8298 killhouse #2 3
+8298 killhouse #3 3
+8358 seat player
+8358 place GAPOWR
+8358 seat #1
+8358 place GAPOWR
+8358 seat player
+8358 killhouse #2 3
+8358 killhouse #3 3
+8418 seat player
+8418 place GAPOWR
+8418 seat #1
+8418 place GAPOWR
+8418 seat player
+8418 killhouse #2 3
+8418 killhouse #3 3
+8478 seat player
+8478 place GAPOWR
+8478 seat #1
+8478 place GAPOWR
+8478 seat player
+8478 killhouse #2 3
+8478 killhouse #3 3
+8538 seat player
+8538 place GAPOWR
+8538 seat #1
+8538 place GAPOWR
+8538 seat player
+8538 killhouse #2 3
+8538 killhouse #3 3
+8598 seat player
+8598 place GAPOWR
+8598 seat #1
+8598 place GAPOWR
+8598 seat player
+8598 killhouse #2 3
+8598 killhouse #3 3
+8658 seat player
+8658 place GAPOWR
+8658 seat #1
+8658 place GAPOWR
+8658 seat player
+8658 killhouse #2 3
+8658 killhouse #3 3
+8718 seat player
+8718 place GAPOWR
+8718 seat #1
+8718 place GAPOWR
+8718 seat player
+8718 killhouse #2 3
+8718 killhouse #3 3
+8778 seat player
+8778 place GAPOWR
+8778 seat #1
+8778 place GAPOWR
+8778 seat player
+8778 killhouse #2 3
+8778 killhouse #3 3
+8838 seat player
+8838 place GAPOWR
+8838 seat #1
+8838 place GAPOWR
+8838 seat player
+8838 killhouse #2 3
+8838 killhouse #3 3
+8898 seat player
+8898 place GAPOWR
+8898 seat #1
+8898 place GAPOWR
+8898 seat player
+8898 killhouse #2 3
+8898 killhouse #3 3
+8938 seat player
+8938 produce GAWEAP
+8938 seat #1
+8938 produce GAWEAP
+8939 seat player
+8939 place GAWEAP
+8939 seat #1
+8939 place GAWEAP
+8939 seat player
+8939 killhouse #2 3
+8939 killhouse #3 3
+8999 seat player
+8999 place GAWEAP
+8999 seat #1
+8999 place GAWEAP
+8999 seat player
+8999 killhouse #2 3
+8999 killhouse #3 3
+9059 seat player
+9059 place GAWEAP
+9059 seat #1
+9059 place GAWEAP
+9059 seat player
+9059 killhouse #2 3
+9059 killhouse #3 3
+9119 seat player
+9119 place GAWEAP
+9119 seat #1
+9119 place GAWEAP
+9119 seat player
+9119 killhouse #2 3
+9119 killhouse #3 3
+9179 seat player
+9179 place GAWEAP
+9179 seat #1
+9179 place GAWEAP
+9179 seat player
+9179 killhouse #2 3
+9179 killhouse #3 3
+9239 seat player
+9239 place GAWEAP
+9239 seat #1
+9239 place GAWEAP
+9239 seat player
+9239 killhouse #2 3
+9239 killhouse #3 3
+9299 seat player
+9299 place GAWEAP
+9299 seat #1
+9299 place GAWEAP
+9299 seat player
+9299 killhouse #2 3
+9299 killhouse #3 3
+9359 seat player
+9359 place GAWEAP
+9359 seat #1
+9359 place GAWEAP
+9359 seat player
+9359 killhouse #2 3
+9359 killhouse #3 3
+9419 seat player
+9419 place GAWEAP
+9419 seat #1
+9419 place GAWEAP
+9419 seat player
+9419 killhouse #2 3
+9419 killhouse #3 3
+9479 seat player
+9479 place GAWEAP
+9479 seat #1
+9479 place GAWEAP
+9479 seat player
+9479 killhouse #2 3
+9479 killhouse #3 3
+9539 seat player
+9539 place GAWEAP
+9539 seat #1
+9539 place GAWEAP
+9539 seat player
+9539 killhouse #2 3
+9539 killhouse #3 3
+9599 seat player
+9599 place GAWEAP
+9599 seat #1
+9599 place GAWEAP
+9599 seat player
+9599 killhouse #2 3
+9599 killhouse #3 3
+9659 seat player
+9659 place GAWEAP
+9659 seat #1
+9659 place GAWEAP
+9659 seat player
+9659 killhouse #2 3
+9659 killhouse #3 3
+9719 seat player
+9719 place GAWEAP
+9719 seat #1
+9719 place GAWEAP
+9719 seat player
+9719 killhouse #2 3
+9719 killhouse #3 3
+9779 seat player
+9779 place GAWEAP
+9779 seat #1
+9779 place GAWEAP
+9779 seat player
+9779 killhouse #2 3
+9779 killhouse #3 3
+9839 seat player
+9839 place GAWEAP
+9839 seat #1
+9839 place GAWEAP
+9839 seat player
+9839 killhouse #2 3
+9839 killhouse #3 3
+9899 seat player
+9899 place GAWEAP
+9899 seat #1
+9899 place GAWEAP
+9899 seat player
+9899 killhouse #2 3
+9899 killhouse #3 3
+9959 seat player
+9959 place GAWEAP
+9959 seat #1
+9959 place GAWEAP
+9959 seat player
+9959 killhouse #2 3
+9959 killhouse #3 3
+10019 seat player
+10019 place GAWEAP
+10019 seat #1
+10019 place GAWEAP
+10019 seat player
+10019 killhouse #2 3
+10019 killhouse #3 3
+10079 seat player
+10079 place GAWEAP
+10079 seat #1
+10079 place GAWEAP
+10079 seat player
+10079 killhouse #2 3
+10079 killhouse #3 3
+10139 seat player
+10139 place GAWEAP
+10139 seat #1
+10139 place GAWEAP
+10139 seat player
+10139 killhouse #2 3
+10139 killhouse #3 3
+10199 seat player
+10199 place GAWEAP
+10199 seat #1
+10199 place GAWEAP
+10199 seat player
+10199 killhouse #2 3
+10199 killhouse #3 3
+10239 seat player
+10240 killhouse #2 3
+10240 killhouse #3 3
+10240 seat player
+10240 place ABRM
+10240 produce ABRM
+10240 place ETNK
+10240 produce ETNK
+10240 place MTNK
+10240 produce MTNK
+10240 place KTNK
+10240 produce KTNK
+10240 seat #1
+10240 place ABRM
+10240 produce ABRM
+10240 place ETNK
+10240 produce ETNK
+10240 place MTNK
+10240 produce MTNK
+10240 place KTNK
+10240 produce KTNK
+10240 seat player
+10300 killhouse #2 3
+10300 killhouse #3 3
+10300 seat player
+10300 place ABRM
+10300 produce ABRM
+10300 place ETNK
+10300 produce ETNK
+10300 place MTNK
+10300 produce MTNK
+10300 place KTNK
+10300 produce KTNK
+10300 seat #1
+10300 place ABRM
+10300 produce ABRM
+10300 place ETNK
+10300 produce ETNK
+10300 place MTNK
+10300 produce MTNK
+10300 place KTNK
+10300 produce KTNK
+10300 seat player
+10360 killhouse #2 3
+10360 killhouse #3 3
+10360 seat player
+10360 place ABRM
+10360 produce ABRM
+10360 place ETNK
+10360 produce ETNK
+10360 place MTNK
+10360 produce MTNK
+10360 place KTNK
+10360 produce KTNK
+10360 seat #1
+10360 place ABRM
+10360 produce ABRM
+10360 place ETNK
+10360 produce ETNK
+10360 place MTNK
+10360 produce MTNK
+10360 place KTNK
+10360 produce KTNK
+10360 seat player
+10420 killhouse #2 3
+10420 killhouse #3 3
+10420 seat player
+10420 place ABRM
+10420 produce ABRM
+10420 place ETNK
+10420 produce ETNK
+10420 place MTNK
+10420 produce MTNK
+10420 place KTNK
+10420 produce KTNK
+10420 seat #1
+10420 place ABRM
+10420 produce ABRM
+10420 place ETNK
+10420 produce ETNK
+10420 place MTNK
+10420 produce MTNK
+10420 place KTNK
+10420 produce KTNK
+10420 seat player
+10480 killhouse #2 3
+10480 killhouse #3 3
+10480 seat player
+10480 place ABRM
+10480 produce ABRM
+10480 place ETNK
+10480 produce ETNK
+10480 place MTNK
+10480 produce MTNK
+10480 place KTNK
+10480 produce KTNK
+10480 seat #1
+10480 place ABRM
+10480 produce ABRM
+10480 place ETNK
+10480 produce ETNK
+10480 place MTNK
+10480 produce MTNK
+10480 place KTNK
+10480 produce KTNK
+10480 seat player
+10540 killhouse #2 3
+10540 killhouse #3 3
+10540 seat player
+10540 place ABRM
+10540 produce ABRM
+10540 place ETNK
+10540 produce ETNK
+10540 place MTNK
+10540 produce MTNK
+10540 place KTNK
+10540 produce KTNK
+10540 seat #1
+10540 place ABRM
+10540 produce ABRM
+10540 place ETNK
+10540 produce ETNK
+10540 place MTNK
+10540 produce MTNK
+10540 place KTNK
+10540 produce KTNK
+10540 seat player
+10600 killhouse #2 3
+10600 killhouse #3 3
+10600 seat player
+10600 place ABRM
+10600 produce ABRM
+10600 place ETNK
+10600 produce ETNK
+10600 place MTNK
+10600 produce MTNK
+10600 place KTNK
+10600 produce KTNK
+10600 seat #1
+10600 place ABRM
+10600 produce ABRM
+10600 place ETNK
+10600 produce ETNK
+10600 place MTNK
+10600 produce MTNK
+10600 place KTNK
+10600 produce KTNK
+10600 seat player
+10660 killhouse #2 3
+10660 killhouse #3 3
+10660 seat player
+10660 place ABRM
+10660 produce ABRM
+10660 place ETNK
+10660 produce ETNK
+10660 place MTNK
+10660 produce MTNK
+10660 place KTNK
+10660 produce KTNK
+10660 seat #1
+10660 place ABRM
+10660 produce ABRM
+10660 place ETNK
+10660 produce ETNK
+10660 place MTNK
+10660 produce MTNK
+10660 place KTNK
+10660 produce KTNK
+10660 seat player
+10720 killhouse #2 3
+10720 killhouse #3 3
+10720 seat player
+10720 place ABRM
+10720 produce ABRM
+10720 place ETNK
+10720 produce ETNK
+10720 place MTNK
+10720 produce MTNK
+10720 place KTNK
+10720 produce KTNK
+10720 seat #1
+10720 place ABRM
+10720 produce ABRM
+10720 place ETNK
+10720 produce ETNK
+10720 place MTNK
+10720 produce MTNK
+10720 place KTNK
+10720 produce KTNK
+10720 seat player
+10780 killhouse #2 3
+10780 killhouse #3 3
+10780 seat player
+10780 place ABRM
+10780 produce ABRM
+10780 place ETNK
+10780 produce ETNK
+10780 place MTNK
+10780 produce MTNK
+10780 place KTNK
+10780 produce KTNK
+10780 seat #1
+10780 place ABRM
+10780 produce ABRM
+10780 place ETNK
+10780 produce ETNK
+10780 place MTNK
+10780 produce MTNK
+10780 place KTNK
+10780 produce KTNK
+10780 seat player
+10840 killhouse #2 3
+10840 killhouse #3 3
+10840 seat player
+10840 place ABRM
+10840 produce ABRM
+10840 place ETNK
+10840 produce ETNK
+10840 place MTNK
+10840 produce MTNK
+10840 place KTNK
+10840 produce KTNK
+10840 seat #1
+10840 place ABRM
+10840 produce ABRM
+10840 place ETNK
+10840 produce ETNK
+10840 place MTNK
+10840 produce MTNK
+10840 place KTNK
+10840 produce KTNK
+10840 seat player
+10900 killhouse #2 3
+10900 killhouse #3 3
+10900 seat player
+10900 place ABRM
+10900 produce ABRM
+10900 place ETNK
+10900 produce ETNK
+10900 place MTNK
+10900 produce MTNK
+10900 place KTNK
+10900 produce KTNK
+10900 seat #1
+10900 place ABRM
+10900 produce ABRM
+10900 place ETNK
+10900 produce ETNK
+10900 place MTNK
+10900 produce MTNK
+10900 place KTNK
+10900 produce KTNK
+10900 seat player
+10960 killhouse #2 3
+10960 killhouse #3 3
+10960 seat player
+10960 place ABRM
+10960 produce ABRM
+10960 place ETNK
+10960 produce ETNK
+10960 place MTNK
+10960 produce MTNK
+10960 place KTNK
+10960 produce KTNK
+10960 seat #1
+10960 place ABRM
+10960 produce ABRM
+10960 place ETNK
+10960 produce ETNK
+10960 place MTNK
+10960 produce MTNK
+10960 place KTNK
+10960 produce KTNK
+10960 seat player
+11020 killhouse #2 3
+11020 killhouse #3 3
+11020 seat player
+11020 place ABRM
+11020 produce ABRM
+11020 place ETNK
+11020 produce ETNK
+11020 place MTNK
+11020 produce MTNK
+11020 place KTNK
+11020 produce KTNK
+11020 seat #1
+11020 place ABRM
+11020 produce ABRM
+11020 place ETNK
+11020 produce ETNK
+11020 place MTNK
+11020 produce MTNK
+11020 place KTNK
+11020 produce KTNK
+11020 seat player
+11080 killhouse #2 3
+11080 killhouse #3 3
+11080 seat player
+11080 place ABRM
+11080 produce ABRM
+11080 place ETNK
+11080 produce ETNK
+11080 place MTNK
+11080 produce MTNK
+11080 place KTNK
+11080 produce KTNK
+11080 seat #1
+11080 place ABRM
+11080 produce ABRM
+11080 place ETNK
+11080 produce ETNK
+11080 place MTNK
+11080 produce MTNK
+11080 place KTNK
+11080 produce KTNK
+11080 seat player
+11140 killhouse #2 3
+11140 killhouse #3 3
+11140 seat player
+11140 place ABRM
+11140 produce ABRM
+11140 place ETNK
+11140 produce ETNK
+11140 place MTNK
+11140 produce MTNK
+11140 place KTNK
+11140 produce KTNK
+11140 seat #1
+11140 place ABRM
+11140 produce ABRM
+11140 place ETNK
+11140 produce ETNK
+11140 place MTNK
+11140 produce MTNK
+11140 place KTNK
+11140 produce KTNK
+11140 seat player
+11200 killhouse #2 3
+11200 killhouse #3 3
+11200 seat player
+11200 place ABRM
+11200 produce ABRM
+11200 place ETNK
+11200 produce ETNK
+11200 place MTNK
+11200 produce MTNK
+11200 place KTNK
+11200 produce KTNK
+11200 seat #1
+11200 place ABRM
+11200 produce ABRM
+11200 place ETNK
+11200 produce ETNK
+11200 place MTNK
+11200 produce MTNK
+11200 place KTNK
+11200 produce KTNK
+11200 seat player
+11260 killhouse #2 3
+11260 killhouse #3 3
+11260 seat player
+11260 place ABRM
+11260 produce ABRM
+11260 place ETNK
+11260 produce ETNK
+11260 place MTNK
+11260 produce MTNK
+11260 place KTNK
+11260 produce KTNK
+11260 seat #1
+11260 place ABRM
+11260 produce ABRM
+11260 place ETNK
+11260 produce ETNK
+11260 place MTNK
+11260 produce MTNK
+11260 place KTNK
+11260 produce KTNK
+11260 seat player
+11320 killhouse #2 3
+11320 killhouse #3 3
+11320 seat player
+11320 place ABRM
+11320 produce ABRM
+11320 place ETNK
+11320 produce ETNK
+11320 place MTNK
+11320 produce MTNK
+11320 place KTNK
+11320 produce KTNK
+11320 seat #1
+11320 place ABRM
+11320 produce ABRM
+11320 place ETNK
+11320 produce ETNK
+11320 place MTNK
+11320 produce MTNK
+11320 place KTNK
+11320 produce KTNK
+11320 seat player
+11380 killhouse #2 3
+11380 killhouse #3 3
+11380 seat player
+11380 place ABRM
+11380 produce ABRM
+11380 place ETNK
+11380 produce ETNK
+11380 place MTNK
+11380 produce MTNK
+11380 place KTNK
+11380 produce KTNK
+11380 seat #1
+11380 place ABRM
+11380 produce ABRM
+11380 place ETNK
+11380 produce ETNK
+11380 place MTNK
+11380 produce MTNK
+11380 place KTNK
+11380 produce KTNK
+11380 seat player
+11440 killhouse #2 3
+11440 killhouse #3 3
+11440 seat player
+11440 place ABRM
+11440 produce ABRM
+11440 place ETNK
+11440 produce ETNK
+11440 place MTNK
+11440 produce MTNK
+11440 place KTNK
+11440 produce KTNK
+11440 seat #1
+11440 place ABRM
+11440 produce ABRM
+11440 place ETNK
+11440 produce ETNK
+11440 place MTNK
+11440 produce MTNK
+11440 place KTNK
+11440 produce KTNK
+11440 seat player
+11500 killhouse #2 3
+11500 killhouse #3 3
+11500 seat player
+11500 place ABRM
+11500 produce ABRM
+11500 place ETNK
+11500 produce ETNK
+11500 place MTNK
+11500 produce MTNK
+11500 place KTNK
+11500 produce KTNK
+11500 seat #1
+11500 place ABRM
+11500 produce ABRM
+11500 place ETNK
+11500 produce ETNK
+11500 place MTNK
+11500 produce MTNK
+11500 place KTNK
+11500 produce KTNK
+11500 seat player
+11560 killhouse #2 3
+11560 killhouse #3 3
+11560 seat player
+11560 place ABRM
+11560 produce ABRM
+11560 place ETNK
+11560 produce ETNK
+11560 place MTNK
+11560 produce MTNK
+11560 place KTNK
+11560 produce KTNK
+11560 seat #1
+11560 place ABRM
+11560 produce ABRM
+11560 place ETNK
+11560 produce ETNK
+11560 place MTNK
+11560 produce MTNK
+11560 place KTNK
+11560 produce KTNK
+11560 seat player
+11620 killhouse #2 3
+11620 killhouse #3 3
+11620 seat player
+11620 place ABRM
+11620 produce ABRM
+11620 place ETNK
+11620 produce ETNK
+11620 place MTNK
+11620 produce MTNK
+11620 place KTNK
+11620 produce KTNK
+11620 seat #1
+11620 place ABRM
+11620 produce ABRM
+11620 place ETNK
+11620 produce ETNK
+11620 place MTNK
+11620 produce MTNK
+11620 place KTNK
+11620 produce KTNK
+11620 seat player
+11680 killhouse #2 3
+11680 killhouse #3 3
+11680 seat player
+11680 place ABRM
+11680 produce ABRM
+11680 place ETNK
+11680 produce ETNK
+11680 place MTNK
+11680 produce MTNK
+11680 place KTNK
+11680 produce KTNK
+11680 seat #1
+11680 place ABRM
+11680 produce ABRM
+11680 place ETNK
+11680 produce ETNK
+11680 place MTNK
+11680 produce MTNK
+11680 place KTNK
+11680 produce KTNK
+11680 seat player
+11740 killhouse #2 3
+11740 killhouse #3 3
+11740 seat player
+11740 place ABRM
+11740 produce ABRM
+11740 place ETNK
+11740 produce ETNK
+11740 place MTNK
+11740 produce MTNK
+11740 place KTNK
+11740 produce KTNK
+11740 seat #1
+11740 place ABRM
+11740 produce ABRM
+11740 place ETNK
+11740 produce ETNK
+11740 place MTNK
+11740 produce MTNK
+11740 place KTNK
+11740 produce KTNK
+11740 seat player
+11800 killhouse #2 3
+11800 killhouse #3 3
+11800 seat player
+11800 place ABRM
+11800 produce ABRM
+11800 place ETNK
+11800 produce ETNK
+11800 place MTNK
+11800 produce MTNK
+11800 place KTNK
+11800 produce KTNK
+11800 seat #1
+11800 place ABRM
+11800 produce ABRM
+11800 place ETNK
+11800 produce ETNK
+11800 place MTNK
+11800 produce MTNK
+11800 place KTNK
+11800 produce KTNK
+11800 seat player
+11860 killhouse #2 3
+11860 killhouse #3 3
+11860 seat player
+11860 place ABRM
+11860 produce ABRM
+11860 place ETNK
+11860 produce ETNK
+11860 place MTNK
+11860 produce MTNK
+11860 place KTNK
+11860 produce KTNK
+11860 seat #1
+11860 place ABRM
+11860 produce ABRM
+11860 place ETNK
+11860 produce ETNK
+11860 place MTNK
+11860 produce MTNK
+11860 place KTNK
+11860 produce KTNK
+11860 seat player
+11920 killhouse #2 3
+11920 killhouse #3 3
+11920 seat player
+11920 place ABRM
+11920 produce ABRM
+11920 place ETNK
+11920 produce ETNK
+11920 place MTNK
+11920 produce MTNK
+11920 place KTNK
+11920 produce KTNK
+11920 seat #1
+11920 place ABRM
+11920 produce ABRM
+11920 place ETNK
+11920 produce ETNK
+11920 place MTNK
+11920 produce MTNK
+11920 place KTNK
+11920 produce KTNK
+11920 seat player
+11980 killhouse #2 3
+11980 killhouse #3 3
+11980 seat player
+11980 place ABRM
+11980 produce ABRM
+11980 place ETNK
+11980 produce ETNK
+11980 place MTNK
+11980 produce MTNK
+11980 place KTNK
+11980 produce KTNK
+11980 seat #1
+11980 place ABRM
+11980 produce ABRM
+11980 place ETNK
+11980 produce ETNK
+11980 place MTNK
+11980 produce MTNK
+11980 place KTNK
+11980 produce KTNK
+11980 seat player
+12040 killhouse #2 3
+12040 killhouse #3 3
+12040 seat player
+12040 place ABRM
+12040 produce ABRM
+12040 place ETNK
+12040 produce ETNK
+12040 place MTNK
+12040 produce MTNK
+12040 place KTNK
+12040 produce KTNK
+12040 seat #1
+12040 place ABRM
+12040 produce ABRM
+12040 place ETNK
+12040 produce ETNK
+12040 place MTNK
+12040 produce MTNK
+12040 place KTNK
+12040 produce KTNK
+12040 seat player
+12100 killhouse #2 3
+12100 killhouse #3 3
+12100 seat player
+12100 place ABRM
+12100 produce ABRM
+12100 place ETNK
+12100 produce ETNK
+12100 place MTNK
+12100 produce MTNK
+12100 place KTNK
+12100 produce KTNK
+12100 seat #1
+12100 place ABRM
+12100 produce ABRM
+12100 place ETNK
+12100 produce ETNK
+12100 place MTNK
+12100 produce MTNK
+12100 place KTNK
+12100 produce KTNK
+12100 seat player
+12160 killhouse #2 3
+12160 killhouse #3 3
+12160 seat player
+12160 place ABRM
+12160 produce ABRM
+12160 place ETNK
+12160 produce ETNK
+12160 place MTNK
+12160 produce MTNK
+12160 place KTNK
+12160 produce KTNK
+12160 seat #1
+12160 place ABRM
+12160 produce ABRM
+12160 place ETNK
+12160 produce ETNK
+12160 place MTNK
+12160 produce MTNK
+12160 place KTNK
+12160 produce KTNK
+12160 seat player
+12220 killhouse #2 3
+12220 killhouse #3 3
+12220 seat player
+12220 place ABRM
+12220 produce ABRM
+12220 place ETNK
+12220 produce ETNK
+12220 place MTNK
+12220 produce MTNK
+12220 place KTNK
+12220 produce KTNK
+12220 seat #1
+12220 place ABRM
+12220 produce ABRM
+12220 place ETNK
+12220 produce ETNK
+12220 place MTNK
+12220 produce MTNK
+12220 place KTNK
+12220 produce KTNK
+12220 seat player
+12280 killhouse #2 3
+12280 killhouse #3 3
+12280 seat player
+12280 place ABRM
+12280 produce ABRM
+12280 place ETNK
+12280 produce ETNK
+12280 place MTNK
+12280 produce MTNK
+12280 place KTNK
+12280 produce KTNK
+12280 seat #1
+12280 place ABRM
+12280 produce ABRM
+12280 place ETNK
+12280 produce ETNK
+12280 place MTNK
+12280 produce MTNK
+12280 place KTNK
+12280 produce KTNK
+12280 seat player
+12340 killhouse #2 3
+12340 killhouse #3 3
+12340 seat player
+12340 place ABRM
+12340 produce ABRM
+12340 place ETNK
+12340 produce ETNK
+12340 place MTNK
+12340 produce MTNK
+12340 place KTNK
+12340 produce KTNK
+12340 seat #1
+12340 place ABRM
+12340 produce ABRM
+12340 place ETNK
+12340 produce ETNK
+12340 place MTNK
+12340 produce MTNK
+12340 place KTNK
+12340 produce KTNK
+12340 seat player
+12400 killhouse #2 3
+12400 killhouse #3 3
+12400 seat player
+12400 place ABRM
+12400 produce ABRM
+12400 place ETNK
+12400 produce ETNK
+12400 place MTNK
+12400 produce MTNK
+12400 place KTNK
+12400 produce KTNK
+12400 seat #1
+12400 place ABRM
+12400 produce ABRM
+12400 place ETNK
+12400 produce ETNK
+12400 place MTNK
+12400 produce MTNK
+12400 place KTNK
+12400 produce KTNK
+12400 seat player
+12460 killhouse #2 3
+12460 killhouse #3 3
+12460 seat player
+12460 place ABRM
+12460 produce ABRM
+12460 place ETNK
+12460 produce ETNK
+12460 place MTNK
+12460 produce MTNK
+12460 place KTNK
+12460 produce KTNK
+12460 seat #1
+12460 place ABRM
+12460 produce ABRM
+12460 place ETNK
+12460 produce ETNK
+12460 place MTNK
+12460 produce MTNK
+12460 place KTNK
+12460 produce KTNK
+12460 seat player
+12520 killhouse #2 3
+12520 killhouse #3 3
+12520 seat player
+12520 place ABRM
+12520 produce ABRM
+12520 place ETNK
+12520 produce ETNK
+12520 place MTNK
+12520 produce MTNK
+12520 place KTNK
+12520 produce KTNK
+12520 seat #1
+12520 place ABRM
+12520 produce ABRM
+12520 place ETNK
+12520 produce ETNK
+12520 place MTNK
+12520 produce MTNK
+12520 place KTNK
+12520 produce KTNK
+12520 seat player
+12580 killhouse #2 3
+12580 killhouse #3 3
+12580 seat player
+12580 place ABRM
+12580 produce ABRM
+12580 place ETNK
+12580 produce ETNK
+12580 place MTNK
+12580 produce MTNK
+12580 place KTNK
+12580 produce KTNK
+12580 seat #1
+12580 place ABRM
+12580 produce ABRM
+12580 place ETNK
+12580 produce ETNK
+12580 place MTNK
+12580 produce MTNK
+12580 place KTNK
+12580 produce KTNK
+12580 seat player
+12640 killhouse #2 3
+12640 killhouse #3 3
+12640 seat player
+12640 place ABRM
+12640 produce ABRM
+12640 place ETNK
+12640 produce ETNK
+12640 place MTNK
+12640 produce MTNK
+12640 place KTNK
+12640 produce KTNK
+12640 seat #1
+12640 place ABRM
+12640 produce ABRM
+12640 place ETNK
+12640 produce ETNK
+12640 place MTNK
+12640 produce MTNK
+12640 place KTNK
+12640 produce KTNK
+12640 seat player
+12700 killhouse #2 3
+12700 killhouse #3 3
+12700 seat player
+12700 place ABRM
+12700 produce ABRM
+12700 place ETNK
+12700 produce ETNK
+12700 place MTNK
+12700 produce MTNK
+12700 place KTNK
+12700 produce KTNK
+12700 seat #1
+12700 place ABRM
+12700 produce ABRM
+12700 place ETNK
+12700 produce ETNK
+12700 place MTNK
+12700 produce MTNK
+12700 place KTNK
+12700 produce KTNK
+12700 seat player
+12760 killhouse #2 3
+12760 killhouse #3 3
+12760 seat player
+12760 place ABRM
+12760 produce ABRM
+12760 place ETNK
+12760 produce ETNK
+12760 place MTNK
+12760 produce MTNK
+12760 place KTNK
+12760 produce KTNK
+12760 seat #1
+12760 place ABRM
+12760 produce ABRM
+12760 place ETNK
+12760 produce ETNK
+12760 place MTNK
+12760 produce MTNK
+12760 place KTNK
+12760 produce KTNK
+12760 seat player
+12820 killhouse #2 3
+12820 killhouse #3 3
+12820 seat player
+12820 place ABRM
+12820 produce ABRM
+12820 place ETNK
+12820 produce ETNK
+12820 place MTNK
+12820 produce MTNK
+12820 place KTNK
+12820 produce KTNK
+12820 seat #1
+12820 place ABRM
+12820 produce ABRM
+12820 place ETNK
+12820 produce ETNK
+12820 place MTNK
+12820 produce MTNK
+12820 place KTNK
+12820 produce KTNK
+12820 seat player
+12880 killhouse #2 3
+12880 killhouse #3 3
+12880 seat player
+12880 place ABRM
+12880 produce ABRM
+12880 place ETNK
+12880 produce ETNK
+12880 place MTNK
+12880 produce MTNK
+12880 place KTNK
+12880 produce KTNK
+12880 seat #1
+12880 place ABRM
+12880 produce ABRM
+12880 place ETNK
+12880 produce ETNK
+12880 place MTNK
+12880 produce MTNK
+12880 place KTNK
+12880 produce KTNK
+12880 seat player
+12940 killhouse #2 3
+12940 killhouse #3 3
+12940 seat player
+12940 place ABRM
+12940 produce ABRM
+12940 place ETNK
+12940 produce ETNK
+12940 place MTNK
+12940 produce MTNK
+12940 place KTNK
+12940 produce KTNK
+12940 seat #1
+12940 place ABRM
+12940 produce ABRM
+12940 place ETNK
+12940 produce ETNK
+12940 place MTNK
+12940 produce MTNK
+12940 place KTNK
+12940 produce KTNK
+12940 seat player
+13000 killhouse #2 3
+13000 killhouse #3 3
+13000 seat player
+13000 place ABRM
+13000 produce ABRM
+13000 place ETNK
+13000 produce ETNK
+13000 place MTNK
+13000 produce MTNK
+13000 place KTNK
+13000 produce KTNK
+13000 seat #1
+13000 place ABRM
+13000 produce ABRM
+13000 place ETNK
+13000 produce ETNK
+13000 place MTNK
+13000 produce MTNK
+13000 place KTNK
+13000 produce KTNK
+13000 seat player
+13060 killhouse #2 3
+13060 killhouse #3 3
+13060 seat player
+13060 place ABRM
+13060 produce ABRM
+13060 place ETNK
+13060 produce ETNK
+13060 place MTNK
+13060 produce MTNK
+13060 place KTNK
+13060 produce KTNK
+13060 seat #1
+13060 place ABRM
+13060 produce ABRM
+13060 place ETNK
+13060 produce ETNK
+13060 place MTNK
+13060 produce MTNK
+13060 place KTNK
+13060 produce KTNK
+13060 seat player
+13120 killhouse #2 3
+13120 killhouse #3 3
+13120 seat player
+13120 place ABRM
+13120 produce ABRM
+13120 place ETNK
+13120 produce ETNK
+13120 place MTNK
+13120 produce MTNK
+13120 place KTNK
+13120 produce KTNK
+13120 seat #1
+13120 place ABRM
+13120 produce ABRM
+13120 place ETNK
+13120 produce ETNK
+13120 place MTNK
+13120 produce MTNK
+13120 place KTNK
+13120 produce KTNK
+13120 seat player
+13180 killhouse #2 3
+13180 killhouse #3 3
+13180 seat player
+13180 place ABRM
+13180 produce ABRM
+13180 place ETNK
+13180 produce ETNK
+13180 place MTNK
+13180 produce MTNK
+13180 place KTNK
+13180 produce KTNK
+13180 seat #1
+13180 place ABRM
+13180 produce ABRM
+13180 place ETNK
+13180 produce ETNK
+13180 place MTNK
+13180 produce MTNK
+13180 place KTNK
+13180 produce KTNK
+13180 seat player
+13240 killhouse #2 3
+13240 killhouse #3 3
+13240 seat player
+13240 place ABRM
+13240 produce ABRM
+13240 place ETNK
+13240 produce ETNK
+13240 place MTNK
+13240 produce MTNK
+13240 place KTNK
+13240 produce KTNK
+13240 seat #1
+13240 place ABRM
+13240 produce ABRM
+13240 place ETNK
+13240 produce ETNK
+13240 place MTNK
+13240 produce MTNK
+13240 place KTNK
+13240 produce KTNK
+13240 seat player
+13300 killhouse #2 3
+13300 killhouse #3 3
+13300 seat player
+13300 place ABRM
+13300 produce ABRM
+13300 place ETNK
+13300 produce ETNK
+13300 place MTNK
+13300 produce MTNK
+13300 place KTNK
+13300 produce KTNK
+13300 seat #1
+13300 place ABRM
+13300 produce ABRM
+13300 place ETNK
+13300 produce ETNK
+13300 place MTNK
+13300 produce MTNK
+13300 place KTNK
+13300 produce KTNK
+13300 seat player
+13360 killhouse #2 3
+13360 killhouse #3 3
+13360 seat player
+13360 place ABRM
+13360 produce ABRM
+13360 place ETNK
+13360 produce ETNK
+13360 place MTNK
+13360 produce MTNK
+13360 place KTNK
+13360 produce KTNK
+13360 seat #1
+13360 place ABRM
+13360 produce ABRM
+13360 place ETNK
+13360 produce ETNK
+13360 place MTNK
+13360 produce MTNK
+13360 place KTNK
+13360 produce KTNK
+13360 seat player
+13420 killhouse #2 3
+13420 killhouse #3 3
+13420 seat player
+13420 place ABRM
+13420 produce ABRM
+13420 place ETNK
+13420 produce ETNK
+13420 place MTNK
+13420 produce MTNK
+13420 place KTNK
+13420 produce KTNK
+13420 seat #1
+13420 place ABRM
+13420 produce ABRM
+13420 place ETNK
+13420 produce ETNK
+13420 place MTNK
+13420 produce MTNK
+13420 place KTNK
+13420 produce KTNK
+13420 seat player
+13480 killhouse #2 3
+13480 killhouse #3 3
+13480 seat player
+13480 place ABRM
+13480 produce ABRM
+13480 place ETNK
+13480 produce ETNK
+13480 place MTNK
+13480 produce MTNK
+13480 place KTNK
+13480 produce KTNK
+13480 seat #1
+13480 place ABRM
+13480 produce ABRM
+13480 place ETNK
+13480 produce ETNK
+13480 place MTNK
+13480 produce MTNK
+13480 place KTNK
+13480 produce KTNK
+13480 seat player
+13540 killhouse #2 3
+13540 killhouse #3 3
+13540 seat player
+13540 place ABRM
+13540 produce ABRM
+13540 place ETNK
+13540 produce ETNK
+13540 place MTNK
+13540 produce MTNK
+13540 place KTNK
+13540 produce KTNK
+13540 seat #1
+13540 place ABRM
+13540 produce ABRM
+13540 place ETNK
+13540 produce ETNK
+13540 place MTNK
+13540 produce MTNK
+13540 place KTNK
+13540 produce KTNK
+13540 seat player
+13600 killhouse #2 3
+13600 killhouse #3 3
+13600 seat player
+13600 place ABRM
+13600 produce ABRM
+13600 place ETNK
+13600 produce ETNK
+13600 place MTNK
+13600 produce MTNK
+13600 place KTNK
+13600 produce KTNK
+13600 seat #1
+13600 place ABRM
+13600 produce ABRM
+13600 place ETNK
+13600 produce ETNK
+13600 place MTNK
+13600 produce MTNK
+13600 place KTNK
+13600 produce KTNK
+13600 seat player
+13660 killhouse #2 3
+13660 killhouse #3 3
+13660 seat player
+13660 place ABRM
+13660 produce ABRM
+13660 place ETNK
+13660 produce ETNK
+13660 place MTNK
+13660 produce MTNK
+13660 place KTNK
+13660 produce KTNK
+13660 seat #1
+13660 place ABRM
+13660 produce ABRM
+13660 place ETNK
+13660 produce ETNK
+13660 place MTNK
+13660 produce MTNK
+13660 place KTNK
+13660 produce KTNK
+13660 seat player
+13720 killhouse #2 3
+13720 killhouse #3 3
+13720 seat player
+13720 place ABRM
+13720 produce ABRM
+13720 place ETNK
+13720 produce ETNK
+13720 place MTNK
+13720 produce MTNK
+13720 place KTNK
+13720 produce KTNK
+13720 seat #1
+13720 place ABRM
+13720 produce ABRM
+13720 place ETNK
+13720 produce ETNK
+13720 place MTNK
+13720 produce MTNK
+13720 place KTNK
+13720 produce KTNK
+13720 seat player
+13780 killhouse #2 3
+13780 killhouse #3 3
+13780 seat player
+13780 place ABRM
+13780 produce ABRM
+13780 place ETNK
+13780 produce ETNK
+13780 place MTNK
+13780 produce MTNK
+13780 place KTNK
+13780 produce KTNK
+13780 seat #1
+13780 place ABRM
+13780 produce ABRM
+13780 place ETNK
+13780 produce ETNK
+13780 place MTNK
+13780 produce MTNK
+13780 place KTNK
+13780 produce KTNK
+13780 seat player
+13840 killhouse #2 3
+13840 killhouse #3 3
+13840 seat player
+13840 place ABRM
+13840 produce ABRM
+13840 place ETNK
+13840 produce ETNK
+13840 place MTNK
+13840 produce MTNK
+13840 place KTNK
+13840 produce KTNK
+13840 seat #1
+13840 place ABRM
+13840 produce ABRM
+13840 place ETNK
+13840 produce ETNK
+13840 place MTNK
+13840 produce MTNK
+13840 place KTNK
+13840 produce KTNK
+13840 seat player
+13900 killhouse #2 3
+13900 killhouse #3 3
+13900 seat player
+13900 place ABRM
+13900 produce ABRM
+13900 place ETNK
+13900 produce ETNK
+13900 place MTNK
+13900 produce MTNK
+13900 place KTNK
+13900 produce KTNK
+13900 seat #1
+13900 place ABRM
+13900 produce ABRM
+13900 place ETNK
+13900 produce ETNK
+13900 place MTNK
+13900 produce MTNK
+13900 place KTNK
+13900 produce KTNK
+13900 seat player
+13960 killhouse #2 3
+13960 killhouse #3 3
+13960 seat player
+13960 place ABRM
+13960 produce ABRM
+13960 place ETNK
+13960 produce ETNK
+13960 place MTNK
+13960 produce MTNK
+13960 place KTNK
+13960 produce KTNK
+13960 seat #1
+13960 place ABRM
+13960 produce ABRM
+13960 place ETNK
+13960 produce ETNK
+13960 place MTNK
+13960 produce MTNK
+13960 place KTNK
+13960 produce KTNK
+13960 seat player
+14020 killhouse #2 3
+14020 killhouse #3 3
+14020 seat player
+14020 place ABRM
+14020 produce ABRM
+14020 place ETNK
+14020 produce ETNK
+14020 place MTNK
+14020 produce MTNK
+14020 place KTNK
+14020 produce KTNK
+14020 seat #1
+14020 place ABRM
+14020 produce ABRM
+14020 place ETNK
+14020 produce ETNK
+14020 place MTNK
+14020 produce MTNK
+14020 place KTNK
+14020 produce KTNK
+14020 seat player
+14080 killhouse #2 3
+14080 killhouse #3 3
+14080 seat player
+14080 place ABRM
+14080 produce ABRM
+14080 place ETNK
+14080 produce ETNK
+14080 place MTNK
+14080 produce MTNK
+14080 place KTNK
+14080 produce KTNK
+14080 seat #1
+14080 place ABRM
+14080 produce ABRM
+14080 place ETNK
+14080 produce ETNK
+14080 place MTNK
+14080 produce MTNK
+14080 place KTNK
+14080 produce KTNK
+14080 seat player
+14140 killhouse #2 3
+14140 killhouse #3 3
+14140 seat player
+14140 place ABRM
+14140 produce ABRM
+14140 place ETNK
+14140 produce ETNK
+14140 place MTNK
+14140 produce MTNK
+14140 place KTNK
+14140 produce KTNK
+14140 seat #1
+14140 place ABRM
+14140 produce ABRM
+14140 place ETNK
+14140 produce ETNK
+14140 place MTNK
+14140 produce MTNK
+14140 place KTNK
+14140 produce KTNK
+14140 seat player
+14200 killhouse #2 3
+14200 killhouse #3 3
+14200 seat player
+14200 place ABRM
+14200 produce ABRM
+14200 place ETNK
+14200 produce ETNK
+14200 place MTNK
+14200 produce MTNK
+14200 place KTNK
+14200 produce KTNK
+14200 seat #1
+14200 place ABRM
+14200 produce ABRM
+14200 place ETNK
+14200 produce ETNK
+14200 place MTNK
+14200 produce MTNK
+14200 place KTNK
+14200 produce KTNK
+14200 seat player
+14260 killhouse #2 3
+14260 killhouse #3 3
+14260 seat player
+14260 place ABRM
+14260 produce ABRM
+14260 place ETNK
+14260 produce ETNK
+14260 place MTNK
+14260 produce MTNK
+14260 place KTNK
+14260 produce KTNK
+14260 seat #1
+14260 place ABRM
+14260 produce ABRM
+14260 place ETNK
+14260 produce ETNK
+14260 place MTNK
+14260 produce MTNK
+14260 place KTNK
+14260 produce KTNK
+14260 seat player
+14320 killhouse #2 3
+14320 killhouse #3 3
+14320 seat player
+14320 place ABRM
+14320 produce ABRM
+14320 place ETNK
+14320 produce ETNK
+14320 place MTNK
+14320 produce MTNK
+14320 place KTNK
+14320 produce KTNK
+14320 seat #1
+14320 place ABRM
+14320 produce ABRM
+14320 place ETNK
+14320 produce ETNK
+14320 place MTNK
+14320 produce MTNK
+14320 place KTNK
+14320 produce KTNK
+14320 seat player
+14380 killhouse #2 3
+14380 killhouse #3 3
+14380 seat player
+14380 place ABRM
+14380 produce ABRM
+14380 place ETNK
+14380 produce ETNK
+14380 place MTNK
+14380 produce MTNK
+14380 place KTNK
+14380 produce KTNK
+14380 seat #1
+14380 place ABRM
+14380 produce ABRM
+14380 place ETNK
+14380 produce ETNK
+14380 place MTNK
+14380 produce MTNK
+14380 place KTNK
+14380 produce KTNK
+14380 seat player
+14440 killhouse #2 3
+14440 killhouse #3 3
+14440 seat player
+14440 place ABRM
+14440 produce ABRM
+14440 place ETNK
+14440 produce ETNK
+14440 place MTNK
+14440 produce MTNK
+14440 place KTNK
+14440 produce KTNK
+14440 seat #1
+14440 place ABRM
+14440 produce ABRM
+14440 place ETNK
+14440 produce ETNK
+14440 place MTNK
+14440 produce MTNK
+14440 place KTNK
+14440 produce KTNK
+14440 seat player
+14500 killhouse #2 3
+14500 killhouse #3 3
+14500 seat player
+14500 place ABRM
+14500 produce ABRM
+14500 place ETNK
+14500 produce ETNK
+14500 place MTNK
+14500 produce MTNK
+14500 place KTNK
+14500 produce KTNK
+14500 seat #1
+14500 place ABRM
+14500 produce ABRM
+14500 place ETNK
+14500 produce ETNK
+14500 place MTNK
+14500 produce MTNK
+14500 place KTNK
+14500 produce KTNK
+14500 seat player
+14560 killhouse #2 3
+14560 killhouse #3 3
+14560 seat player
+14560 place ABRM
+14560 produce ABRM
+14560 place ETNK
+14560 produce ETNK
+14560 place MTNK
+14560 produce MTNK
+14560 place KTNK
+14560 produce KTNK
+14560 seat #1
+14560 place ABRM
+14560 produce ABRM
+14560 place ETNK
+14560 produce ETNK
+14560 place MTNK
+14560 produce MTNK
+14560 place KTNK
+14560 produce KTNK
+14560 seat player
+14620 killhouse #2 3
+14620 killhouse #3 3
+14620 seat player
+14620 place ABRM
+14620 produce ABRM
+14620 place ETNK
+14620 produce ETNK
+14620 place MTNK
+14620 produce MTNK
+14620 place KTNK
+14620 produce KTNK
+14620 seat #1
+14620 place ABRM
+14620 produce ABRM
+14620 place ETNK
+14620 produce ETNK
+14620 place MTNK
+14620 produce MTNK
+14620 place KTNK
+14620 produce KTNK
+14620 seat player
+14680 killhouse #2 3
+14680 killhouse #3 3
+14680 seat player
+14680 place ABRM
+14680 produce ABRM
+14680 place ETNK
+14680 produce ETNK
+14680 place MTNK
+14680 produce MTNK
+14680 place KTNK
+14680 produce KTNK
+14680 seat #1
+14680 place ABRM
+14680 produce ABRM
+14680 place ETNK
+14680 produce ETNK
+14680 place MTNK
+14680 produce MTNK
+14680 place KTNK
+14680 produce KTNK
+14680 seat player
+14740 killhouse #2 3
+14740 killhouse #3 3
+14740 seat player
+14740 place ABRM
+14740 produce ABRM
+14740 place ETNK
+14740 produce ETNK
+14740 place MTNK
+14740 produce MTNK
+14740 place KTNK
+14740 produce KTNK
+14740 seat #1
+14740 place ABRM
+14740 produce ABRM
+14740 place ETNK
+14740 produce ETNK
+14740 place MTNK
+14740 produce MTNK
+14740 place KTNK
+14740 produce KTNK
+14740 seat player
+14800 killhouse #2 3
+14800 killhouse #3 3
+14800 seat player
+14800 place ABRM
+14800 produce ABRM
+14800 place ETNK
+14800 produce ETNK
+14800 place MTNK
+14800 produce MTNK
+14800 place KTNK
+14800 produce KTNK
+14800 seat #1
+14800 place ABRM
+14800 produce ABRM
+14800 place ETNK
+14800 produce ETNK
+14800 place MTNK
+14800 produce MTNK
+14800 place KTNK
+14800 produce KTNK
+14800 seat player
+14860 killhouse #2 3
+14860 killhouse #3 3
+14860 seat player
+14860 place ABRM
+14860 produce ABRM
+14860 place ETNK
+14860 produce ETNK
+14860 place MTNK
+14860 produce MTNK
+14860 place KTNK
+14860 produce KTNK
+14860 seat #1
+14860 place ABRM
+14860 produce ABRM
+14860 place ETNK
+14860 produce ETNK
+14860 place MTNK
+14860 produce MTNK
+14860 place KTNK
+14860 produce KTNK
+14860 seat player
+14920 killhouse #2 3
+14920 killhouse #3 3
+14920 seat player
+14920 place ABRM
+14920 produce ABRM
+14920 place ETNK
+14920 produce ETNK
+14920 place MTNK
+14920 produce MTNK
+14920 place KTNK
+14920 produce KTNK
+14920 seat #1
+14920 place ABRM
+14920 produce ABRM
+14920 place ETNK
+14920 produce ETNK
+14920 place MTNK
+14920 produce MTNK
+14920 place KTNK
+14920 produce KTNK
+14920 seat player
+14980 killhouse #2 3
+14980 killhouse #3 3
+14980 seat player
+14980 place ABRM
+14980 produce ABRM
+14980 place ETNK
+14980 produce ETNK
+14980 place MTNK
+14980 produce MTNK
+14980 place KTNK
+14980 produce KTNK
+14980 seat #1
+14980 place ABRM
+14980 produce ABRM
+14980 place ETNK
+14980 produce ETNK
+14980 place MTNK
+14980 produce MTNK
+14980 place KTNK
+14980 produce KTNK
+14980 seat player
+15040 killhouse #2 3
+15040 killhouse #3 3
+15040 seat player
+15040 place ABRM
+15040 produce ABRM
+15040 place ETNK
+15040 produce ETNK
+15040 place MTNK
+15040 produce MTNK
+15040 place KTNK
+15040 produce KTNK
+15040 seat #1
+15040 place ABRM
+15040 produce ABRM
+15040 place ETNK
+15040 produce ETNK
+15040 place MTNK
+15040 produce MTNK
+15040 place KTNK
+15040 produce KTNK
+15040 seat player
+15100 killhouse #2 3
+15100 killhouse #3 3
+15100 seat player
+15100 place ABRM
+15100 produce ABRM
+15100 place ETNK
+15100 produce ETNK
+15100 place MTNK
+15100 produce MTNK
+15100 place KTNK
+15100 produce KTNK
+15100 seat #1
+15100 place ABRM
+15100 produce ABRM
+15100 place ETNK
+15100 produce ETNK
+15100 place MTNK
+15100 produce MTNK
+15100 place KTNK
+15100 produce KTNK
+15100 seat player
+15160 killhouse #2 3
+15160 killhouse #3 3
+15160 seat player
+15160 place ABRM
+15160 produce ABRM
+15160 place ETNK
+15160 produce ETNK
+15160 place MTNK
+15160 produce MTNK
+15160 place KTNK
+15160 produce KTNK
+15160 seat #1
+15160 place ABRM
+15160 produce ABRM
+15160 place ETNK
+15160 produce ETNK
+15160 place MTNK
+15160 produce MTNK
+15160 place KTNK
+15160 produce KTNK
+15160 seat player
+15220 killhouse #2 3
+15220 killhouse #3 3
+15220 seat player
+15220 place ABRM
+15220 produce ABRM
+15220 place ETNK
+15220 produce ETNK
+15220 place MTNK
+15220 produce MTNK
+15220 place KTNK
+15220 produce KTNK
+15220 seat #1
+15220 place ABRM
+15220 produce ABRM
+15220 place ETNK
+15220 produce ETNK
+15220 place MTNK
+15220 produce MTNK
+15220 place KTNK
+15220 produce KTNK
+15220 seat player
+15280 killhouse #2 3
+15280 killhouse #3 3
+15280 seat player
+15280 place ABRM
+15280 produce ABRM
+15280 place ETNK
+15280 produce ETNK
+15280 place MTNK
+15280 produce MTNK
+15280 place KTNK
+15280 produce KTNK
+15280 seat #1
+15280 place ABRM
+15280 produce ABRM
+15280 place ETNK
+15280 produce ETNK
+15280 place MTNK
+15280 produce MTNK
+15280 place KTNK
+15280 produce KTNK
+15280 seat player
+15340 killhouse #2 3
+15340 killhouse #3 3
+15340 seat player
+15340 place ABRM
+15340 produce ABRM
+15340 place ETNK
+15340 produce ETNK
+15340 place MTNK
+15340 produce MTNK
+15340 place KTNK
+15340 produce KTNK
+15340 seat #1
+15340 place ABRM
+15340 produce ABRM
+15340 place ETNK
+15340 produce ETNK
+15340 place MTNK
+15340 produce MTNK
+15340 place KTNK
+15340 produce KTNK
+15340 seat player
+15400 killhouse #2 3
+15400 killhouse #3 3
+15400 seat player
+15400 place ABRM
+15400 produce ABRM
+15400 place ETNK
+15400 produce ETNK
+15400 place MTNK
+15400 produce MTNK
+15400 place KTNK
+15400 produce KTNK
+15400 seat #1
+15400 place ABRM
+15400 produce ABRM
+15400 place ETNK
+15400 produce ETNK
+15400 place MTNK
+15400 produce MTNK
+15400 place KTNK
+15400 produce KTNK
+15400 seat player
+15460 killhouse #2 3
+15460 killhouse #3 3
+15460 seat player
+15460 place ABRM
+15460 produce ABRM
+15460 place ETNK
+15460 produce ETNK
+15460 place MTNK
+15460 produce MTNK
+15460 place KTNK
+15460 produce KTNK
+15460 seat #1
+15460 place ABRM
+15460 produce ABRM
+15460 place ETNK
+15460 produce ETNK
+15460 place MTNK
+15460 produce MTNK
+15460 place KTNK
+15460 produce KTNK
+15460 seat player
+15520 killhouse #2 3
+15520 killhouse #3 3
+15520 seat player
+15520 place ABRM
+15520 produce ABRM
+15520 place ETNK
+15520 produce ETNK
+15520 place MTNK
+15520 produce MTNK
+15520 place KTNK
+15520 produce KTNK
+15520 seat #1
+15520 place ABRM
+15520 produce ABRM
+15520 place ETNK
+15520 produce ETNK
+15520 place MTNK
+15520 produce MTNK
+15520 place KTNK
+15520 produce KTNK
+15520 seat player
+15580 killhouse #2 3
+15580 killhouse #3 3
+15580 seat player
+15580 place ABRM
+15580 produce ABRM
+15580 place ETNK
+15580 produce ETNK
+15580 place MTNK
+15580 produce MTNK
+15580 place KTNK
+15580 produce KTNK
+15580 seat #1
+15580 place ABRM
+15580 produce ABRM
+15580 place ETNK
+15580 produce ETNK
+15580 place MTNK
+15580 produce MTNK
+15580 place KTNK
+15580 produce KTNK
+15580 seat player
+15640 killhouse #2 3
+15640 killhouse #3 3
+15640 seat player
+15640 place ABRM
+15640 produce ABRM
+15640 place ETNK
+15640 produce ETNK
+15640 place MTNK
+15640 produce MTNK
+15640 place KTNK
+15640 produce KTNK
+15640 seat #1
+15640 place ABRM
+15640 produce ABRM
+15640 place ETNK
+15640 produce ETNK
+15640 place MTNK
+15640 produce MTNK
+15640 place KTNK
+15640 produce KTNK
+15640 seat player
+15700 killhouse #2 3
+15700 killhouse #3 3
+15700 seat player
+15700 place ABRM
+15700 produce ABRM
+15700 place ETNK
+15700 produce ETNK
+15700 place MTNK
+15700 produce MTNK
+15700 place KTNK
+15700 produce KTNK
+15700 seat #1
+15700 place ABRM
+15700 produce ABRM
+15700 place ETNK
+15700 produce ETNK
+15700 place MTNK
+15700 produce MTNK
+15700 place KTNK
+15700 produce KTNK
+15700 seat player
+15760 killhouse #2 3
+15760 killhouse #3 3
+15760 seat player
+15760 place ABRM
+15760 produce ABRM
+15760 place ETNK
+15760 produce ETNK
+15760 place MTNK
+15760 produce MTNK
+15760 place KTNK
+15760 produce KTNK
+15760 seat #1
+15760 place ABRM
+15760 produce ABRM
+15760 place ETNK
+15760 produce ETNK
+15760 place MTNK
+15760 produce MTNK
+15760 place KTNK
+15760 produce KTNK
+15760 seat player
+15820 killhouse #2 3
+15820 killhouse #3 3
+15820 seat player
+15820 place ABRM
+15820 produce ABRM
+15820 place ETNK
+15820 produce ETNK
+15820 place MTNK
+15820 produce MTNK
+15820 place KTNK
+15820 produce KTNK
+15820 seat #1
+15820 place ABRM
+15820 produce ABRM
+15820 place ETNK
+15820 produce ETNK
+15820 place MTNK
+15820 produce MTNK
+15820 place KTNK
+15820 produce KTNK
+15820 seat player
+15880 killhouse #2 3
+15880 killhouse #3 3
+15880 seat player
+15880 place ABRM
+15880 produce ABRM
+15880 place ETNK
+15880 produce ETNK
+15880 place MTNK
+15880 produce MTNK
+15880 place KTNK
+15880 produce KTNK
+15880 seat #1
+15880 place ABRM
+15880 produce ABRM
+15880 place ETNK
+15880 produce ETNK
+15880 place MTNK
+15880 produce MTNK
+15880 place KTNK
+15880 produce KTNK
+15880 seat player
+15940 killhouse #2 3
+15940 killhouse #3 3
+15940 seat player
+15940 place ABRM
+15940 produce ABRM
+15940 place ETNK
+15940 produce ETNK
+15940 place MTNK
+15940 produce MTNK
+15940 place KTNK
+15940 produce KTNK
+15940 seat #1
+15940 place ABRM
+15940 produce ABRM
+15940 place ETNK
+15940 produce ETNK
+15940 place MTNK
+15940 produce MTNK
+15940 place KTNK
+15940 produce KTNK
+15940 seat player
+16000 killhouse #2 3
+16000 killhouse #3 3
+16000 seat player
+16000 place ABRM
+16000 produce ABRM
+16000 place ETNK
+16000 produce ETNK
+16000 place MTNK
+16000 produce MTNK
+16000 place KTNK
+16000 produce KTNK
+16000 seat #1
+16000 place ABRM
+16000 produce ABRM
+16000 place ETNK
+16000 produce ETNK
+16000 place MTNK
+16000 produce MTNK
+16000 place KTNK
+16000 produce KTNK
+16000 seat player
+16060 killhouse #2 3
+16060 killhouse #3 3
+16060 seat player
+16060 place ABRM
+16060 produce ABRM
+16060 place ETNK
+16060 produce ETNK
+16060 place MTNK
+16060 produce MTNK
+16060 place KTNK
+16060 produce KTNK
+16060 seat #1
+16060 place ABRM
+16060 produce ABRM
+16060 place ETNK
+16060 produce ETNK
+16060 place MTNK
+16060 produce MTNK
+16060 place KTNK
+16060 produce KTNK
+16060 seat player
+16120 killhouse #2 3
+16120 killhouse #3 3
+16120 seat player
+16120 place ABRM
+16120 produce ABRM
+16120 place ETNK
+16120 produce ETNK
+16120 place MTNK
+16120 produce MTNK
+16120 place KTNK
+16120 produce KTNK
+16120 seat #1
+16120 place ABRM
+16120 produce ABRM
+16120 place ETNK
+16120 produce ETNK
+16120 place MTNK
+16120 produce MTNK
+16120 place KTNK
+16120 produce KTNK
+16120 seat player
+16180 killhouse #2 3
+16180 killhouse #3 3
+16180 seat player
+16180 place ABRM
+16180 produce ABRM
+16180 place ETNK
+16180 produce ETNK
+16180 place MTNK
+16180 produce MTNK
+16180 place KTNK
+16180 produce KTNK
+16180 seat #1
+16180 place ABRM
+16180 produce ABRM
+16180 place ETNK
+16180 produce ETNK
+16180 place MTNK
+16180 produce MTNK
+16180 place KTNK
+16180 produce KTNK
+16240 seat player
+16241 killhouse #2 3
+16241 killhouse #3 3
+16241 seat player
+16241 place ABRM
+16241 produce ABRM
+16241 place ETNK
+16241 produce ETNK
+16241 place MTNK
+16241 produce MTNK
+16241 place KTNK
+16241 produce KTNK
+16241 seat #1
+16241 place ABRM
+16241 produce ABRM
+16241 place ETNK
+16241 produce ETNK
+16241 place MTNK
+16241 produce MTNK
+16241 place KTNK
+16241 produce KTNK
+16241 seat player
+16241 strikeobj NATEK 100 100 300 all
+16241 seat #1
+16241 strikeobj NATEK 100 100 300 all
+16241 seat player
+16242 waitgone NATEK 100 100 300 900
+16243 killhouse #2 3
+16243 killhouse #3 3
+16243 seat player
+16243 place ABRM
+16243 produce ABRM
+16243 place ETNK
+16243 produce ETNK
+16243 place MTNK
+16243 produce MTNK
+16243 place KTNK
+16243 produce KTNK
+16243 seat #1
+16243 place ABRM
+16243 produce ABRM
+16243 place ETNK
+16243 produce ETNK
+16243 place MTNK
+16243 produce MTNK
+16243 place KTNK
+16243 produce KTNK
+16243 seat player
+16243 strikeobj NATEK 100 100 300 all
+16243 seat #1
+16243 strikeobj NATEK 100 100 300 all
+16243 seat player
+16244 waitgone NATEK 100 100 300 900
+16245 killhouse #2 3
+16245 killhouse #3 3
+16245 seat player
+16245 place ABRM
+16245 produce ABRM
+16245 place ETNK
+16245 produce ETNK
+16245 place MTNK
+16245 produce MTNK
+16245 place KTNK
+16245 produce KTNK
+16245 seat #1
+16245 place ABRM
+16245 produce ABRM
+16245 place ETNK
+16245 produce ETNK
+16245 place MTNK
+16245 produce MTNK
+16245 place KTNK
+16245 produce KTNK
+16245 seat player
+16245 strikeobj NATEK 100 100 300 all
+16245 seat #1
+16245 strikeobj NATEK 100 100 300 all
+16245 seat player
+16246 waitgone NATEK 100 100 300 900
+16247 killhouse #2 3
+16247 killhouse #3 3
+16247 seat player
+16247 place ABRM
+16247 produce ABRM
+16247 place ETNK
+16247 produce ETNK
+16247 place MTNK
+16247 produce MTNK
+16247 place KTNK
+16247 produce KTNK
+16247 seat #1
+16247 place ABRM
+16247 produce ABRM
+16247 place ETNK
+16247 produce ETNK
+16247 place MTNK
+16247 produce MTNK
+16247 place KTNK
+16247 produce KTNK
+16247 seat player
+16247 strikeobj NATEK 100 100 300 all
+16247 seat #1
+16247 strikeobj NATEK 100 100 300 all
+16247 seat player
+16248 waitgone NATEK 100 100 300 900
+16249 killhouse #2 3
+16249 killhouse #3 3
+16249 seat player
+16249 place ABRM
+16249 produce ABRM
+16249 place ETNK
+16249 produce ETNK
+16249 place MTNK
+16249 produce MTNK
+16249 place KTNK
+16249 produce KTNK
+16249 seat #1
+16249 place ABRM
+16249 produce ABRM
+16249 place ETNK
+16249 produce ETNK
+16249 place MTNK
+16249 produce MTNK
+16249 place KTNK
+16249 produce KTNK
+16249 seat player
+16249 strikeobj NATEK 100 100 300 all
+16249 seat #1
+16249 strikeobj NATEK 100 100 300 all
+16249 seat player
+16250 waitgone NATEK 100 100 300 900
+16251 killhouse #2 3
+16251 killhouse #3 3
+16251 seat player
+16251 place ABRM
+16251 produce ABRM
+16251 place ETNK
+16251 produce ETNK
+16251 place MTNK
+16251 produce MTNK
+16251 place KTNK
+16251 produce KTNK
+16251 seat #1
+16251 place ABRM
+16251 produce ABRM
+16251 place ETNK
+16251 produce ETNK
+16251 place MTNK
+16251 produce MTNK
+16251 place KTNK
+16251 produce KTNK
+16251 seat player
+16251 strikeobj NATEK 100 100 300 all
+16251 seat #1
+16251 strikeobj NATEK 100 100 300 all
+16251 seat player
+16252 waitgone NATEK 100 100 300 900
+16253 killhouse #2 3
+16253 killhouse #3 3
+16253 seat player
+16253 place ABRM
+16253 produce ABRM
+16253 place ETNK
+16253 produce ETNK
+16253 place MTNK
+16253 produce MTNK
+16253 place KTNK
+16253 produce KTNK
+16253 seat #1
+16253 place ABRM
+16253 produce ABRM
+16253 place ETNK
+16253 produce ETNK
+16253 place MTNK
+16253 produce MTNK
+16253 place KTNK
+16253 produce KTNK
+16253 seat player
+16253 strikeobj NATEK 100 100 300 all
+16253 seat #1
+16253 strikeobj NATEK 100 100 300 all
+16253 seat player
+16254 waitgone NATEK 100 100 300 900
+16255 killhouse #2 3
+16255 killhouse #3 3
+16255 seat player
+16255 place ABRM
+16255 produce ABRM
+16255 place ETNK
+16255 produce ETNK
+16255 place MTNK
+16255 produce MTNK
+16255 place KTNK
+16255 produce KTNK
+16255 seat #1
+16255 place ABRM
+16255 produce ABRM
+16255 place ETNK
+16255 produce ETNK
+16255 place MTNK
+16255 produce MTNK
+16255 place KTNK
+16255 produce KTNK
+16255 seat player
+16255 strikeobj NATEK 100 100 300 all
+16255 seat #1
+16255 strikeobj NATEK 100 100 300 all
+16255 seat player
+16256 waitgone NATEK 100 100 300 900
+16257 killhouse #2 3
+16257 killhouse #3 3
+16257 seat player
+16257 place ABRM
+16257 produce ABRM
+16257 place ETNK
+16257 produce ETNK
+16257 place MTNK
+16257 produce MTNK
+16257 place KTNK
+16257 produce KTNK
+16257 seat #1
+16257 place ABRM
+16257 produce ABRM
+16257 place ETNK
+16257 produce ETNK
+16257 place MTNK
+16257 produce MTNK
+16257 place KTNK
+16257 produce KTNK
+16257 seat player
+16257 strikeobj NATEK 100 100 300 all
+16257 seat #1
+16257 strikeobj NATEK 100 100 300 all
+16257 seat player
+16258 waitgone NATEK 100 100 300 900
+16259 killhouse #2 3
+16259 killhouse #3 3
+16259 seat player
+16259 place ABRM
+16259 produce ABRM
+16259 place ETNK
+16259 produce ETNK
+16259 place MTNK
+16259 produce MTNK
+16259 place KTNK
+16259 produce KTNK
+16259 seat #1
+16259 place ABRM
+16259 produce ABRM
+16259 place ETNK
+16259 produce ETNK
+16259 place MTNK
+16259 produce MTNK
+16259 place KTNK
+16259 produce KTNK
+16259 seat player
+16259 strikeobj NATEK 100 100 300 all
+16259 seat #1
+16259 strikeobj NATEK 100 100 300 all
+16259 seat player
+16260 waitgone NATEK 100 100 300 900
+16261 killhouse #2 3
+16261 killhouse #3 3
+16261 seat player
+16261 place ABRM
+16261 produce ABRM
+16261 place ETNK
+16261 produce ETNK
+16261 place MTNK
+16261 produce MTNK
+16261 place KTNK
+16261 produce KTNK
+16261 seat #1
+16261 place ABRM
+16261 produce ABRM
+16261 place ETNK
+16261 produce ETNK
+16261 place MTNK
+16261 produce MTNK
+16261 place KTNK
+16261 produce KTNK
+16261 seat player
+16261 strikeobj NATEK 100 100 300 all
+16261 seat #1
+16261 strikeobj NATEK 100 100 300 all
+16261 seat player
+16262 waitgone NATEK 100 100 300 900
+16263 killhouse #2 3
+16263 killhouse #3 3
+16263 seat player
+16263 place ABRM
+16263 produce ABRM
+16263 place ETNK
+16263 produce ETNK
+16263 place MTNK
+16263 produce MTNK
+16263 place KTNK
+16263 produce KTNK
+16263 seat #1
+16263 place ABRM
+16263 produce ABRM
+16263 place ETNK
+16263 produce ETNK
+16263 place MTNK
+16263 produce MTNK
+16263 place KTNK
+16263 produce KTNK
+16263 seat player
+16263 strikeobj NATEK 100 100 300 all
+16263 seat #1
+16263 strikeobj NATEK 100 100 300 all
+16263 seat player
+16264 waitgone NATEK 100 100 300 900
+16265 killhouse #2 3
+16265 killhouse #3 3
+16265 seat player
+16265 place ABRM
+16265 produce ABRM
+16265 place ETNK
+16265 produce ETNK
+16265 place MTNK
+16265 produce MTNK
+16265 place KTNK
+16265 produce KTNK
+16265 seat #1
+16265 place ABRM
+16265 produce ABRM
+16265 place ETNK
+16265 produce ETNK
+16265 place MTNK
+16265 produce MTNK
+16265 place KTNK
+16265 produce KTNK
+16265 seat player
+16265 strikeobj NATEK 100 100 300 all
+16265 seat #1
+16265 strikeobj NATEK 100 100 300 all
+16265 seat player
+16266 waitgone NATEK 100 100 300 900
+16267 killhouse #2 3
+16267 killhouse #3 3
+16267 seat player
+16267 place ABRM
+16267 produce ABRM
+16267 place ETNK
+16267 produce ETNK
+16267 place MTNK
+16267 produce MTNK
+16267 place KTNK
+16267 produce KTNK
+16267 seat #1
+16267 place ABRM
+16267 produce ABRM
+16267 place ETNK
+16267 produce ETNK
+16267 place MTNK
+16267 produce MTNK
+16267 place KTNK
+16267 produce KTNK
+16267 seat player
+16267 strikeobj NATEK 100 100 300 all
+16267 seat #1
+16267 strikeobj NATEK 100 100 300 all
+16267 seat player
+16268 waitgone NATEK 100 100 300 900
+16269 seat player
+16270 killhouse #2 3
+16270 killhouse #3 3
+16270 seat player
+16270 place ABRM
+16270 produce ABRM
+16270 place ETNK
+16270 produce ETNK
+16270 place MTNK
+16270 produce MTNK
+16270 place KTNK
+16270 produce KTNK
+16270 seat #1
+16270 place ABRM
+16270 produce ABRM
+16270 place ETNK
+16270 produce ETNK
+16270 place MTNK
+16270 produce MTNK
+16270 place KTNK
+16270 produce KTNK
+16270 seat player
+16270 groupstrike * 100 100 300 * 300
+16270 seat #1
+16270 groupstrike * 100 100 300 * 300
+16270 seat player
+16271 wait 600
+16272 killhouse #2 3
+16272 killhouse #3 3
+16272 seat player
+16272 place ABRM
+16272 produce ABRM
+16272 place ETNK
+16272 produce ETNK
+16272 place MTNK
+16272 produce MTNK
+16272 place KTNK
+16272 produce KTNK
+16272 seat #1
+16272 place ABRM
+16272 produce ABRM
+16272 place ETNK
+16272 produce ETNK
+16272 place MTNK
+16272 produce MTNK
+16272 place KTNK
+16272 produce KTNK
+16272 seat player
+16272 groupstrike * 100 100 300 * 300
+16272 seat #1
+16272 groupstrike * 100 100 300 * 300
+16272 seat player
+16273 wait 600
+16274 killhouse #2 3
+16274 killhouse #3 3
+16274 seat player
+16274 place ABRM
+16274 produce ABRM
+16274 place ETNK
+16274 produce ETNK
+16274 place MTNK
+16274 produce MTNK
+16274 place KTNK
+16274 produce KTNK
+16274 seat #1
+16274 place ABRM
+16274 produce ABRM
+16274 place ETNK
+16274 produce ETNK
+16274 place MTNK
+16274 produce MTNK
+16274 place KTNK
+16274 produce KTNK
+16274 seat player
+16274 groupstrike * 100 100 300 * 300
+16274 seat #1
+16274 groupstrike * 100 100 300 * 300
+16274 seat player
+16275 wait 600
+16276 killhouse #2 3
+16276 killhouse #3 3
+16276 seat player
+16276 place ABRM
+16276 produce ABRM
+16276 place ETNK
+16276 produce ETNK
+16276 place MTNK
+16276 produce MTNK
+16276 place KTNK
+16276 produce KTNK
+16276 seat #1
+16276 place ABRM
+16276 produce ABRM
+16276 place ETNK
+16276 produce ETNK
+16276 place MTNK
+16276 produce MTNK
+16276 place KTNK
+16276 produce KTNK
+16276 seat player
+16276 groupstrike * 100 100 300 * 300
+16276 seat #1
+16276 groupstrike * 100 100 300 * 300
+16276 seat player
+16277 wait 600
+16278 killhouse #2 3
+16278 killhouse #3 3
+16278 seat player
+16278 place ABRM
+16278 produce ABRM
+16278 place ETNK
+16278 produce ETNK
+16278 place MTNK
+16278 produce MTNK
+16278 place KTNK
+16278 produce KTNK
+16278 seat #1
+16278 place ABRM
+16278 produce ABRM
+16278 place ETNK
+16278 produce ETNK
+16278 place MTNK
+16278 produce MTNK
+16278 place KTNK
+16278 produce KTNK
+16278 seat player
+16278 groupstrike * 100 100 300 * 300
+16278 seat #1
+16278 groupstrike * 100 100 300 * 300
+16278 seat player
+16279 wait 600
+16280 killhouse #2 3
+16280 killhouse #3 3
+16280 seat player
+16280 place ABRM
+16280 produce ABRM
+16280 place ETNK
+16280 produce ETNK
+16280 place MTNK
+16280 produce MTNK
+16280 place KTNK
+16280 produce KTNK
+16280 seat #1
+16280 place ABRM
+16280 produce ABRM
+16280 place ETNK
+16280 produce ETNK
+16280 place MTNK
+16280 produce MTNK
+16280 place KTNK
+16280 produce KTNK
+16280 seat player
+16280 strikeobj * 100 100 300 all
+16280 seat #1
+16280 strikeobj * 100 100 300 all
+16280 seat player
+16882 killhouse #2 3
+16882 killhouse #3 3
+16882 seat player
+16882 place ABRM
+16882 produce ABRM
+16882 place ETNK
+16882 produce ETNK
+16882 place MTNK
+16882 produce MTNK
+16882 place KTNK
+16882 produce KTNK
+16882 seat #1
+16882 place ABRM
+16882 produce ABRM
+16882 place ETNK
+16882 produce ETNK
+16882 place MTNK
+16882 produce MTNK
+16882 place KTNK
+16882 produce KTNK
+16882 seat player
+16882 groupstrike * 100 100 300 * 300
+16882 seat #1
+16882 groupstrike * 100 100 300 * 300
+16882 seat player
+16883 wait 600
+16884 killhouse #2 3
+16884 killhouse #3 3
+16884 seat player
+16884 place ABRM
+16884 produce ABRM
+16884 place ETNK
+16884 produce ETNK
+16884 place MTNK
+16884 produce MTNK
+16884 place KTNK
+16884 produce KTNK
+16884 seat #1
+16884 place ABRM
+16884 produce ABRM
+16884 place ETNK
+16884 produce ETNK
+16884 place MTNK
+16884 produce MTNK
+16884 place KTNK
+16884 produce KTNK
+16884 seat player
+16884 groupstrike * 100 100 300 * 300
+16884 seat #1
+16884 groupstrike * 100 100 300 * 300
+16884 seat player
+16885 wait 600
+16886 killhouse #2 3
+16886 killhouse #3 3
+16886 seat player
+16886 place ABRM
+16886 produce ABRM
+16886 place ETNK
+16886 produce ETNK
+16886 place MTNK
+16886 produce MTNK
+16886 place KTNK
+16886 produce KTNK
+16886 seat #1
+16886 place ABRM
+16886 produce ABRM
+16886 place ETNK
+16886 produce ETNK
+16886 place MTNK
+16886 produce MTNK
+16886 place KTNK
+16886 produce KTNK
+16886 seat player
+16886 groupstrike * 100 100 300 * 300
+16886 seat #1
+16886 groupstrike * 100 100 300 * 300
+16886 seat player
+16887 wait 600
+16888 killhouse #2 3
+16888 killhouse #3 3
+16888 seat player
+16888 place ABRM
+16888 produce ABRM
+16888 place ETNK
+16888 produce ETNK
+16888 place MTNK
+16888 produce MTNK
+16888 place KTNK
+16888 produce KTNK
+16888 seat #1
+16888 place ABRM
+16888 produce ABRM
+16888 place ETNK
+16888 produce ETNK
+16888 place MTNK
+16888 produce MTNK
+16888 place KTNK
+16888 produce KTNK
+16888 seat player
+16888 groupstrike * 100 100 300 * 300
+16888 seat #1
+16888 groupstrike * 100 100 300 * 300
+16888 seat player
+16889 wait 600
+16890 seat player
+16891 killhouse #2 3
+16891 killhouse #3 3
+16891 seat player
+16891 place ABRM
+16891 produce ABRM
+16891 place ETNK
+16891 produce ETNK
+16891 place MTNK
+16891 produce MTNK
+16891 place KTNK
+16891 produce KTNK
+16891 seat #1
+16891 place ABRM
+16891 produce ABRM
+16891 place ETNK
+16891 produce ETNK
+16891 place MTNK
+16891 produce MTNK
+16891 place KTNK
+16891 produce KTNK
+16891 seat player
+16891 groupstrike * 100 100 300 * 300
+16891 seat #1
+16891 groupstrike * 100 100 300 * 300
+16891 seat player
+16892 wait 600
+16893 killhouse #2 3
+16893 killhouse #3 3
+16893 seat player
+16893 place ABRM
+16893 produce ABRM
+16893 place ETNK
+16893 produce ETNK
+16893 place MTNK
+16893 produce MTNK
+16893 place KTNK
+16893 produce KTNK
+16893 seat #1
+16893 place ABRM
+16893 produce ABRM
+16893 place ETNK
+16893 produce ETNK
+16893 place MTNK
+16893 produce MTNK
+16893 place KTNK
+16893 produce KTNK
+16893 seat player
+16893 strikeobj * 100 100 300 all
+16893 seat #1
+16893 strikeobj * 100 100 300 all
+16893 seat player
+17495 killhouse #2 3
+17495 killhouse #3 3
+17495 seat player
+17495 place ABRM
+17495 produce ABRM
+17495 place ETNK
+17495 produce ETNK
+17495 place MTNK
+17495 produce MTNK
+17495 place KTNK
+17495 produce KTNK
+17495 seat #1
+17495 place ABRM
+17495 produce ABRM
+17495 place ETNK
+17495 produce ETNK
+17495 place MTNK
+17495 produce MTNK
+17495 place KTNK
+17495 produce KTNK
+17495 seat player
+17495 groupstrike * 100 100 300 * 300
+17495 seat #1
+17495 groupstrike * 100 100 300 * 300
+17495 seat player
+17496 wait 600
+17497 killhouse #2 3
+17497 killhouse #3 3
+17497 seat player
+17497 place ABRM
+17497 produce ABRM
+17497 place ETNK
+17497 produce ETNK
+17497 place MTNK
+17497 produce MTNK
+17497 place KTNK
+17497 produce KTNK
+17497 seat #1
+17497 place ABRM
+17497 produce ABRM
+17497 place ETNK
+17497 produce ETNK
+17497 place MTNK
+17497 produce MTNK
+17497 place KTNK
+17497 produce KTNK
+17497 seat player
+17497 groupstrike * 100 100 300 * 300
+17497 seat #1
+17497 groupstrike * 100 100 300 * 300
+17497 seat player
+17498 wait 600
+17499 killhouse #2 3
+17499 killhouse #3 3
+17499 seat player
+17499 place ABRM
+17499 produce ABRM
+17499 place ETNK
+17499 produce ETNK
+17499 place MTNK
+17499 produce MTNK
+17499 place KTNK
+17499 produce KTNK
+17499 seat #1
+17499 place ABRM
+17499 produce ABRM
+17499 place ETNK
+17499 produce ETNK
+17499 place MTNK
+17499 produce MTNK
+17499 place KTNK
+17499 produce KTNK
+17499 seat player
+17499 groupstrike * 100 100 300 * 300
+17499 seat #1
+17499 groupstrike * 100 100 300 * 300
+17499 seat player
+17500 wait 600
+17501 killhouse #2 3
+17501 killhouse #3 3
+17501 seat player
+17501 place ABRM
+17501 produce ABRM
+17501 place ETNK
+17501 produce ETNK
+17501 place MTNK
+17501 produce MTNK
+17501 place KTNK
+17501 produce KTNK
+17501 seat #1
+17501 place ABRM
+17501 produce ABRM
+17501 place ETNK
+17501 produce ETNK
+17501 place MTNK
+17501 produce MTNK
+17501 place KTNK
+17501 produce KTNK
+17501 seat player
+17501 groupstrike * 100 100 300 * 300
+17501 seat #1
+17501 groupstrike * 100 100 300 * 300
+17501 seat player
+17502 wait 600
+17503 killhouse #2 3
+17503 killhouse #3 3
+17503 seat player
+17503 place ABRM
+17503 produce ABRM
+17503 place ETNK
+17503 produce ETNK
+17503 place MTNK
+17503 produce MTNK
+17503 place KTNK
+17503 produce KTNK
+17503 seat #1
+17503 place ABRM
+17503 produce ABRM
+17503 place ETNK
+17503 produce ETNK
+17503 place MTNK
+17503 produce MTNK
+17503 place KTNK
+17503 produce KTNK
+17503 seat player
+17503 groupstrike * 100 100 300 * 300
+17503 seat #1
+17503 groupstrike * 100 100 300 * 300
+17503 seat player
+17504 wait 600
+17505 killhouse #2 3
+17505 killhouse #3 3
+17505 seat player
+17505 place ABRM
+17505 produce ABRM
+17505 place ETNK
+17505 produce ETNK
+17505 place MTNK
+17505 produce MTNK
+17505 place KTNK
+17505 produce KTNK
+17505 seat #1
+17505 place ABRM
+17505 produce ABRM
+17505 place ETNK
+17505 produce ETNK
+17505 place MTNK
+17505 produce MTNK
+17505 place KTNK
+17505 produce KTNK
+17505 seat player
+17505 strikeobj * 100 100 300 all
+17505 seat #1
+17505 strikeobj * 100 100 300 all
+17505 seat player
+18107 killhouse #2 3
+18107 killhouse #3 3
+18107 seat player
+18107 place ABRM
+18107 produce ABRM
+18107 place ETNK
+18107 produce ETNK
+18107 place MTNK
+18107 produce MTNK
+18107 place KTNK
+18107 produce KTNK
+18107 seat #1
+18107 place ABRM
+18107 produce ABRM
+18107 place ETNK
+18107 produce ETNK
+18107 place MTNK
+18107 produce MTNK
+18107 place KTNK
+18107 produce KTNK
+18107 seat player
+18107 groupstrike * 100 100 300 * 300
+18107 seat #1
+18107 groupstrike * 100 100 300 * 300
+18107 seat player
+18108 wait 600
+18109 killhouse #2 3
+18109 killhouse #3 3
+18109 seat player
+18109 place ABRM
+18109 produce ABRM
+18109 place ETNK
+18109 produce ETNK
+18109 place MTNK
+18109 produce MTNK
+18109 place KTNK
+18109 produce KTNK
+18109 seat #1
+18109 place ABRM
+18109 produce ABRM
+18109 place ETNK
+18109 produce ETNK
+18109 place MTNK
+18109 produce MTNK
+18109 place KTNK
+18109 produce KTNK
+18109 seat player
+18109 groupstrike * 100 100 300 * 300
+18109 seat #1
+18109 groupstrike * 100 100 300 * 300
+18109 seat player
+18110 wait 600
+18111 seat player
+18112 killhouse #2 3
+18112 killhouse #3 3
+18112 seat player
+18112 place ABRM
+18112 produce ABRM
+18112 place ETNK
+18112 produce ETNK
+18112 place MTNK
+18112 produce MTNK
+18112 place KTNK
+18112 produce KTNK
+18112 seat #1
+18112 place ABRM
+18112 produce ABRM
+18112 place ETNK
+18112 produce ETNK
+18112 place MTNK
+18112 produce MTNK
+18112 place KTNK
+18112 produce KTNK
+18112 seat player
+18112 groupstrike * 100 100 300 * 300
+18112 seat #1
+18112 groupstrike * 100 100 300 * 300
+18112 seat player
+18113 wait 600
+18114 killhouse #2 3
+18114 killhouse #3 3
+18114 seat player
+18114 place ABRM
+18114 produce ABRM
+18114 place ETNK
+18114 produce ETNK
+18114 place MTNK
+18114 produce MTNK
+18114 place KTNK
+18114 produce KTNK
+18114 seat #1
+18114 place ABRM
+18114 produce ABRM
+18114 place ETNK
+18114 produce ETNK
+18114 place MTNK
+18114 produce MTNK
+18114 place KTNK
+18114 produce KTNK
+18114 seat player
+18114 groupstrike * 100 100 300 * 300
+18114 seat #1
+18114 groupstrike * 100 100 300 * 300
+18114 seat player
+18115 wait 600
+18116 killhouse #2 3
+18116 killhouse #3 3
+18116 seat player
+18116 place ABRM
+18116 produce ABRM
+18116 place ETNK
+18116 produce ETNK
+18116 place MTNK
+18116 produce MTNK
+18116 place KTNK
+18116 produce KTNK
+18116 seat #1
+18116 place ABRM
+18116 produce ABRM
+18116 place ETNK
+18116 produce ETNK
+18116 place MTNK
+18116 produce MTNK
+18116 place KTNK
+18116 produce KTNK
+18116 seat player
+18116 groupstrike * 100 100 300 * 300
+18116 seat #1
+18116 groupstrike * 100 100 300 * 300
+18116 seat player
+18117 wait 600
+18118 killhouse #2 3
+18118 killhouse #3 3
+18118 seat player
+18118 place ABRM
+18118 produce ABRM
+18118 place ETNK
+18118 produce ETNK
+18118 place MTNK
+18118 produce MTNK
+18118 place KTNK
+18118 produce KTNK
+18118 seat #1
+18118 place ABRM
+18118 produce ABRM
+18118 place ETNK
+18118 produce ETNK
+18118 place MTNK
+18118 produce MTNK
+18118 place KTNK
+18118 produce KTNK
+18118 seat player
+18118 strikeobj * 100 100 300 all
+18118 seat #1
+18118 strikeobj * 100 100 300 all
+18118 seat player
+18720 killhouse #2 3
+18720 killhouse #3 3
+18720 seat player
+18720 place ABRM
+18720 produce ABRM
+18720 place ETNK
+18720 produce ETNK
+18720 place MTNK
+18720 produce MTNK
+18720 place KTNK
+18720 produce KTNK
+18720 seat #1
+18720 place ABRM
+18720 produce ABRM
+18720 place ETNK
+18720 produce ETNK
+18720 place MTNK
+18720 produce MTNK
+18720 place KTNK
+18720 produce KTNK
+18720 seat player
+18720 groupstrike * 100 100 300 * 300
+18720 seat #1
+18720 groupstrike * 100 100 300 * 300
+18720 seat player
+18721 wait 600
+18722 killhouse #2 3
+18722 killhouse #3 3
+18722 seat player
+18722 place ABRM
+18722 produce ABRM
+18722 place ETNK
+18722 produce ETNK
+18722 place MTNK
+18722 produce MTNK
+18722 place KTNK
+18722 produce KTNK
+18722 seat #1
+18722 place ABRM
+18722 produce ABRM
+18722 place ETNK
+18722 produce ETNK
+18722 place MTNK
+18722 produce MTNK
+18722 place KTNK
+18722 produce KTNK
+18722 seat player
+18722 groupstrike * 100 100 300 * 300
+18722 seat #1
+18722 groupstrike * 100 100 300 * 300
+18722 seat player
+18723 wait 600
+18724 killhouse #2 3
+18724 killhouse #3 3
+18724 seat player
+18724 place ABRM
+18724 produce ABRM
+18724 place ETNK
+18724 produce ETNK
+18724 place MTNK
+18724 produce MTNK
+18724 place KTNK
+18724 produce KTNK
+18724 seat #1
+18724 place ABRM
+18724 produce ABRM
+18724 place ETNK
+18724 produce ETNK
+18724 place MTNK
+18724 produce MTNK
+18724 place KTNK
+18724 produce KTNK
+18724 seat player
+18724 groupstrike * 100 100 300 * 300
+18724 seat #1
+18724 groupstrike * 100 100 300 * 300
+18724 seat player
+18725 wait 600
+18726 killhouse #2 3
+18726 killhouse #3 3
+18726 seat player
+18726 place ABRM
+18726 produce ABRM
+18726 place ETNK
+18726 produce ETNK
+18726 place MTNK
+18726 produce MTNK
+18726 place KTNK
+18726 produce KTNK
+18726 seat #1
+18726 place ABRM
+18726 produce ABRM
+18726 place ETNK
+18726 produce ETNK
+18726 place MTNK
+18726 produce MTNK
+18726 place KTNK
+18726 produce KTNK
+18726 seat player
+18726 groupstrike * 100 100 300 * 300
+18726 seat #1
+18726 groupstrike * 100 100 300 * 300
+18726 seat player
+18727 wait 600
+18728 killhouse #2 3
+18728 killhouse #3 3
+18728 seat player
+18728 place ABRM
+18728 produce ABRM
+18728 place ETNK
+18728 produce ETNK
+18728 place MTNK
+18728 produce MTNK
+18728 place KTNK
+18728 produce KTNK
+18728 seat #1
+18728 place ABRM
+18728 produce ABRM
+18728 place ETNK
+18728 produce ETNK
+18728 place MTNK
+18728 produce MTNK
+18728 place KTNK
+18728 produce KTNK
+18728 seat player
+18728 groupstrike * 100 100 300 * 300
+18728 seat #1
+18728 groupstrike * 100 100 300 * 300
+18728 seat player
+18729 wait 600
+18730 killhouse #2 3
+18730 killhouse #3 3
+18730 seat player
+18730 place ABRM
+18730 produce ABRM
+18730 place ETNK
+18730 produce ETNK
+18730 place MTNK
+18730 produce MTNK
+18730 place KTNK
+18730 produce KTNK
+18730 seat #1
+18730 place ABRM
+18730 produce ABRM
+18730 place ETNK
+18730 produce ETNK
+18730 place MTNK
+18730 produce MTNK
+18730 place KTNK
+18730 produce KTNK
+18730 seat player
+18730 strikeobj * 100 100 300 all
+18730 seat #1
+18730 strikeobj * 100 100 300 all
+19332 seat player
+19333 killhouse #2 3
+19333 killhouse #3 3
+19333 seat player
+19333 place ABRM
+19333 produce ABRM
+19333 place ETNK
+19333 produce ETNK
+19333 place MTNK
+19333 produce MTNK
+19333 place KTNK
+19333 produce KTNK
+19333 seat #1
+19333 place ABRM
+19333 produce ABRM
+19333 place ETNK
+19333 produce ETNK
+19333 place MTNK
+19333 produce MTNK
+19333 place KTNK
+19333 produce KTNK
+19333 seat player
+19333 groupstrike * 100 100 300 * 300
+19333 seat #1
+19333 groupstrike * 100 100 300 * 300
+19333 seat player
+19334 wait 600
+19335 killhouse #2 3
+19335 killhouse #3 3
+19335 seat player
+19335 place ABRM
+19335 produce ABRM
+19335 place ETNK
+19335 produce ETNK
+19335 place MTNK
+19335 produce MTNK
+19335 place KTNK
+19335 produce KTNK
+19335 seat #1
+19335 place ABRM
+19335 produce ABRM
+19335 place ETNK
+19335 produce ETNK
+19335 place MTNK
+19335 produce MTNK
+19335 place KTNK
+19335 produce KTNK
+19335 seat player
+19335 groupstrike * 100 100 300 * 300
+19335 seat #1
+19335 groupstrike * 100 100 300 * 300
+19335 seat player
+19336 wait 600
+19337 killhouse #2 3
+19337 killhouse #3 3
+19337 seat player
+19337 place ABRM
+19337 produce ABRM
+19337 place ETNK
+19337 produce ETNK
+19337 place MTNK
+19337 produce MTNK
+19337 place KTNK
+19337 produce KTNK
+19337 seat #1
+19337 place ABRM
+19337 produce ABRM
+19337 place ETNK
+19337 produce ETNK
+19337 place MTNK
+19337 produce MTNK
+19337 place KTNK
+19337 produce KTNK
+19337 seat player
+19337 groupstrike * 100 100 300 * 300
+19337 seat #1
+19337 groupstrike * 100 100 300 * 300
+19337 seat player
+19338 wait 600
+19339 killhouse #2 3
+19339 killhouse #3 3
+19339 seat player
+19339 place ABRM
+19339 produce ABRM
+19339 place ETNK
+19339 produce ETNK
+19339 place MTNK
+19339 produce MTNK
+19339 place KTNK
+19339 produce KTNK
+19339 seat #1
+19339 place ABRM
+19339 produce ABRM
+19339 place ETNK
+19339 produce ETNK
+19339 place MTNK
+19339 produce MTNK
+19339 place KTNK
+19339 produce KTNK
+19339 seat player
+19339 groupstrike * 100 100 300 * 300
+19339 seat #1
+19339 groupstrike * 100 100 300 * 300
+19339 seat player
+19340 wait 600
+19341 killhouse #2 3
+19341 killhouse #3 3
+19341 seat player
+19341 place ABRM
+19341 produce ABRM
+19341 place ETNK
+19341 produce ETNK
+19341 place MTNK
+19341 produce MTNK
+19341 place KTNK
+19341 produce KTNK
+19341 seat #1
+19341 place ABRM
+19341 produce ABRM
+19341 place ETNK
+19341 produce ETNK
+19341 place MTNK
+19341 produce MTNK
+19341 place KTNK
+19341 produce KTNK
+19341 seat player
+19341 groupstrike * 100 100 300 * 300
+19341 seat #1
+19341 groupstrike * 100 100 300 * 300
+19341 seat player
+19342 wait 600
+19343 killhouse #2 3
+19343 killhouse #3 3
+19343 seat player
+19343 place ABRM
+19343 produce ABRM
+19343 place ETNK
+19343 produce ETNK
+19343 place MTNK
+19343 produce MTNK
+19343 place KTNK
+19343 produce KTNK
+19343 seat #1
+19343 place ABRM
+19343 produce ABRM
+19343 place ETNK
+19343 produce ETNK
+19343 place MTNK
+19343 produce MTNK
+19343 place KTNK
+19343 produce KTNK
+19343 seat player
+19343 strikeobj * 100 100 300 all
+19343 seat #1
+19343 strikeobj * 100 100 300 all
+19343 seat player
+19945 killhouse #2 3
+19945 killhouse #3 3
+19945 seat player
+19945 place ABRM
+19945 produce ABRM
+19945 place ETNK
+19945 produce ETNK
+19945 place MTNK
+19945 produce MTNK
+19945 place KTNK
+19945 produce KTNK
+19945 seat #1
+19945 place ABRM
+19945 produce ABRM
+19945 place ETNK
+19945 produce ETNK
+19945 place MTNK
+19945 produce MTNK
+19945 place KTNK
+19945 produce KTNK
+19945 seat player
+19945 groupstrike * 100 100 300 * 300
+19945 seat #1
+19945 groupstrike * 100 100 300 * 300
+19945 seat player
+19946 wait 600
+19947 killhouse #2 3
+19947 killhouse #3 3
+19947 seat player
+19947 place ABRM
+19947 produce ABRM
+19947 place ETNK
+19947 produce ETNK
+19947 place MTNK
+19947 produce MTNK
+19947 place KTNK
+19947 produce KTNK
+19947 seat #1
+19947 place ABRM
+19947 produce ABRM
+19947 place ETNK
+19947 produce ETNK
+19947 place MTNK
+19947 produce MTNK
+19947 place KTNK
+19947 produce KTNK
+19947 seat player
+19947 groupstrike * 100 100 300 * 300
+19947 seat #1
+19947 groupstrike * 100 100 300 * 300
+19947 seat player
+19948 wait 600
+19949 killhouse #2 3
+19949 killhouse #3 3
+19949 seat player
+19949 place ABRM
+19949 produce ABRM
+19949 place ETNK
+19949 produce ETNK
+19949 place MTNK
+19949 produce MTNK
+19949 place KTNK
+19949 produce KTNK
+19949 seat #1
+19949 place ABRM
+19949 produce ABRM
+19949 place ETNK
+19949 produce ETNK
+19949 place MTNK
+19949 produce MTNK
+19949 place KTNK
+19949 produce KTNK
+19949 seat player
+19949 groupstrike * 100 100 300 * 300
+19949 seat #1
+19949 groupstrike * 100 100 300 * 300
+19949 seat player
+19950 wait 600
+19951 killhouse #2 3
+19951 killhouse #3 3
+19951 seat player
+19951 place ABRM
+19951 produce ABRM
+19951 place ETNK
+19951 produce ETNK
+19951 place MTNK
+19951 produce MTNK
+19951 place KTNK
+19951 produce KTNK
+19951 seat #1
+19951 place ABRM
+19951 produce ABRM
+19951 place ETNK
+19951 produce ETNK
+19951 place MTNK
+19951 produce MTNK
+19951 place KTNK
+19951 produce KTNK
+19951 seat player
+19951 groupstrike * 100 100 300 * 300
+19951 seat #1
+19951 groupstrike * 100 100 300 * 300
+19951 seat player
+19952 wait 600
+19953 seat player
+19954 killhouse #2 3
+19954 killhouse #3 3
+19954 seat player
+19954 place ABRM
+19954 produce ABRM
+19954 place ETNK
+19954 produce ETNK
+19954 place MTNK
+19954 produce MTNK
+19954 place KTNK
+19954 produce KTNK
+19954 seat #1
+19954 place ABRM
+19954 produce ABRM
+19954 place ETNK
+19954 produce ETNK
+19954 place MTNK
+19954 produce MTNK
+19954 place KTNK
+19954 produce KTNK
+19954 seat player
+19954 groupstrike * 100 100 300 * 300
+19954 seat #1
+19954 groupstrike * 100 100 300 * 300
+19954 seat player
+19955 wait 600
+19956 killhouse #2 3
+19956 killhouse #3 3
+19956 seat player
+19956 place ABRM
+19956 produce ABRM
+19956 place ETNK
+19956 produce ETNK
+19956 place MTNK
+19956 produce MTNK
+19956 place KTNK
+19956 produce KTNK
+19956 seat #1
+19956 place ABRM
+19956 produce ABRM
+19956 place ETNK
+19956 produce ETNK
+19956 place MTNK
+19956 produce MTNK
+19956 place KTNK
+19956 produce KTNK
+19956 seat player
+19956 strikeobj * 100 100 300 all
+19956 seat #1
+19956 strikeobj * 100 100 300 all
+19956 seat player
+20558 killhouse #2 3
+20558 killhouse #3 3
+20558 seat player
+20558 place ABRM
+20558 produce ABRM
+20558 place ETNK
+20558 produce ETNK
+20558 place MTNK
+20558 produce MTNK
+20558 place KTNK
+20558 produce KTNK
+20558 seat #1
+20558 place ABRM
+20558 produce ABRM
+20558 place ETNK
+20558 produce ETNK
+20558 place MTNK
+20558 produce MTNK
+20558 place KTNK
+20558 produce KTNK
+20558 seat player
+20558 groupstrike * 100 100 300 * 300
+20558 seat #1
+20558 groupstrike * 100 100 300 * 300
+20558 seat player
+20559 wait 600
+20560 killhouse #2 3
+20560 killhouse #3 3
+20560 seat player
+20560 place ABRM
+20560 produce ABRM
+20560 place ETNK
+20560 produce ETNK
+20560 place MTNK
+20560 produce MTNK
+20560 place KTNK
+20560 produce KTNK
+20560 seat #1
+20560 place ABRM
+20560 produce ABRM
+20560 place ETNK
+20560 produce ETNK
+20560 place MTNK
+20560 produce MTNK
+20560 place KTNK
+20560 produce KTNK
+20560 seat player
+20560 groupstrike * 100 100 300 * 300
+20560 seat #1
+20560 groupstrike * 100 100 300 * 300
+20560 seat player
+20561 wait 600
+20562 killhouse #2 3
+20562 killhouse #3 3
+20562 seat player
+20562 place ABRM
+20562 produce ABRM
+20562 place ETNK
+20562 produce ETNK
+20562 place MTNK
+20562 produce MTNK
+20562 place KTNK
+20562 produce KTNK
+20562 seat #1
+20562 place ABRM
+20562 produce ABRM
+20562 place ETNK
+20562 produce ETNK
+20562 place MTNK
+20562 produce MTNK
+20562 place KTNK
+20562 produce KTNK
+20562 seat player
+20562 groupstrike * 100 100 300 * 300
+20562 seat #1
+20562 groupstrike * 100 100 300 * 300
+20562 seat player
+20563 wait 600
+20564 killhouse #2 3
+20564 killhouse #3 3
+20564 seat player
+20564 place ABRM
+20564 produce ABRM
+20564 place ETNK
+20564 produce ETNK
+20564 place MTNK
+20564 produce MTNK
+20564 place KTNK
+20564 produce KTNK
+20564 seat #1
+20564 place ABRM
+20564 produce ABRM
+20564 place ETNK
+20564 produce ETNK
+20564 place MTNK
+20564 produce MTNK
+20564 place KTNK
+20564 produce KTNK
+20564 seat player
+20564 groupstrike * 100 100 300 * 300
+20564 seat #1
+20564 groupstrike * 100 100 300 * 300
+20564 seat player
+20565 wait 600
+20566 killhouse #2 3
+20566 killhouse #3 3
+20566 seat player
+20566 place ABRM
+20566 produce ABRM
+20566 place ETNK
+20566 produce ETNK
+20566 place MTNK
+20566 produce MTNK
+20566 place KTNK
+20566 produce KTNK
+20566 seat #1
+20566 place ABRM
+20566 produce ABRM
+20566 place ETNK
+20566 produce ETNK
+20566 place MTNK
+20566 produce MTNK
+20566 place KTNK
+20566 produce KTNK
+20566 seat player
+20566 groupstrike * 100 100 300 * 300
+20566 seat #1
+20566 groupstrike * 100 100 300 * 300
+20566 seat player
+20567 wait 600
+20867 quit

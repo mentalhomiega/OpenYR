@@ -27,6 +27,7 @@ enum class AimType {
 	DROP,			// Beside the known enemy structure with the least guard.
 	REVEAL,			// The part of the enemies' ground that was out of sight the longest.
 	BASE,			// The closest known enemy structure.
+	SHIELD,			// Where the most of its own vehicles fight side by side, for an Iron Curtain.
 };
 
 Cell Place_To_Aim(HouseClass const & house, KnowledgeClass const & knowledge, AimType aim);

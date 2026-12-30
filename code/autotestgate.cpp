@@ -33,7 +33,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"zoomlevel", "gpumemory", "layercheck", "layerpaint", "layerpainted", "layerdrop", "layerkeep", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
 	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
-	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
+	"overlaypresent", "scriptedzoom", "defencerange", "flyingtexts", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "slowdraws", "drawstats", "drawevents", "missiontext", "glyphs",
 	"showfps", "skiprender", "slowframe", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
@@ -46,7 +46,7 @@ static std::string_view const VIEW_STEPS[] = {
 };
 
 static std::string_view const EVENT_STEPS[] = {
-	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "key", "hold", "release", "winkey", "wintype",
+	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "groupmove", "groupstrike", "key", "hold", "release", "winkey", "wintype",
 	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
 	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
 	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
@@ -80,7 +80,7 @@ static std::string_view const STATE_STEPS[] = {
 	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
 	"overpower", "reaction", "tickedoff", "radarevents", "ruleanims", "canfire", "cloakcell", "blast", "shake",
 	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "variables", "anger", "killhouse", "deleteinside",
-	"mpainodes", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
+	"mpainodes", "seat", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
 	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
 	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",
 	"spots", "airstrike", "mapobjects", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",

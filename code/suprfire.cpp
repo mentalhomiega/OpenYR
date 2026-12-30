@@ -771,7 +771,7 @@ bool Place_Delivered(TechnoClass * object, Cell const & target, bool quiet_build
 /// <summary>
 /// Brings in the units and buildings of Deliver.Types at the cell, owned by Deliver.Owner (the firing
 /// house unless the weapon names another). Each object takes the first free cell around the target;
-/// one that finds no room is dropped. Buildings appear complete unless Deliver.Buildups=yes. A
+/// one that finds no room is dropped. Buildings build up, as Ares has them since 0.C, unless Deliver.Buildups=no. A
 /// computer house's units go hunting, and every other unit guards the area.
 /// </summary>
 void SuperClass::Unit_Delivery(Cell const & cell) const

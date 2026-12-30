@@ -1,18 +1,890 @@
-; Mental Omega Epsilon 13: The Conqueror [EDILEMMA]: the player's win by a scripted play.
-; Forced: the three objective targets destroyed without an attacker (the NANRCT reactors, the ICBM silos, Romanov RMNV). Not forced: the three objectives, the Romanov chase and the ending chain to the win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-edilemma-win.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 3220 by trigger 01000438 [Ending] 5 WIN.
-; EDILEMMA (Epsilon 13, The Conqueror): each objective completes on a TECHTYPE_DOES_NOT_EXIST event, so a kill with no attacker is enough.
+; Mental Omega Epsilon 13 The Conqueror [EDILEMMA] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-edilemma-win.txt -Mods MentalOmega -Map EDILEMMA.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The assassins blow up the reactors through the barrels, the Adepts and the army stop the eight missile trucks, and the army kills Romanov.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: PsiCorps House win" near frame 17900 by trigger 01000438.
 1 triggerlog 1
 2 detaillog 0
-500 waittrigger 01000081 3000
-502 kill NANRCT
-504 waittrigger 01000085 600
-506 waittrigger 01000158 4000
-508 kill ICBM
-510 waittrigger 01000162 1500
-512 waittrigger 01000423 4000
-514 kill RMNV
-516 waittrigger 01000425 1500
-518 waittrigger 01000438 3000
-520 quit
+3 command DebugInvulnerable
+110 waittrigger 01000081 3000
+111 findpath SHADOWF 225 160
+111 findpath SHADOWF 212 158
+111 findpath SHADOWF 178 87
+111 findpath SHADOWF 172 78
+111 findpath SHADOWF 180 81
+111 findpath SHADOWF 175 88
+111 findpath SHADOWF 170 82
+112 view 215 234
+121 windowcell move 215 234
+124 windowcell click 215 234
+129 selected
+129 view 150 208
+138 windowcell move 150 208
+141 windowcell click 150 208
+148 view 217 234
+157 windowcell move 217 234
+160 windowcell click 217 234
+165 selected
+165 view 226 159
+174 windowcell move 226 159
+177 windowcell click 226 159
+184 view 215 236
+193 windowcell move 215 236
+196 windowcell click 215 236
+201 selected
+201 view 149 208
+210 windowcell move 149 208
+213 windowcell click 149 208
+220 view 217 236
+229 windowcell move 217 236
+232 windowcell click 217 236
+237 selected
+237 view 148 258
+246 windowcell move 148 258
+249 windowcell click 148 258
+256 view 215 238
+265 windowcell move 215 238
+268 windowcell click 215 238
+273 selected
+273 view 150 258
+282 windowcell move 150 258
+285 windowcell click 150 258
+292 view 217 238
+301 windowcell move 217 238
+304 windowcell click 217 238
+309 selected
+309 view 178 88
+318 windowcell move 178 88
+321 windowcell click 178 88
+3334 forceattack SHADOWF 221 158 78
+3535 forceattack SHADOWF 221 158 78
+3736 forceattack SHADOWF 221 158 78
+3937 forceattack SHADOWF 149 202 9
+3937 forceattack SHADOWF 147 263 9
+3937 forceattack SHADOWF 178 84 11
+4038 forceattack SHADOWF 221 158 78
+4159 forceattack SHADOWF 216 158 78
+4280 forceattack SHADOWF 221 158 78
+4280 forceattack SHADOWF 149 202 9
+4280 forceattack SHADOWF 147 263 9
+4280 forceattack SHADOWF 178 84 11
+4401 waittrigger 01000085 3000
+4402 waittrigger 01000158 4000
+4404 killhouse USSR_House 3
+4404 killhouse Latin_House 3
+4404 groupmove YURI 224 107 8 220 133
+4404 groupmove YURI 47 151 8 45 137
+4404 groupmove YURI 156 57 8 147 57
+4404 groupmove YURI 237 148 8 231 180
+4404 groupstrike YURI 220 133 9 ICBM 14
+4404 groupstrike YURI 45 137 9 ICBM 14
+4404 groupstrike YURI 147 57 9 ICBM 14
+4404 groupstrike YURI 231 180 9 ICBM 14
+4454 killhouse USSR_House 3
+4454 killhouse Latin_House 3
+4454 groupmove YURI 224 107 8 220 133
+4454 groupmove YURI 47 151 8 45 137
+4454 groupmove YURI 156 57 8 147 57
+4454 groupmove YURI 237 148 8 231 180
+4454 groupstrike YURI 220 133 9 ICBM 14
+4454 groupstrike YURI 45 137 9 ICBM 14
+4454 groupstrike YURI 147 57 9 ICBM 14
+4454 groupstrike YURI 231 180 9 ICBM 14
+4504 killhouse USSR_House 3
+4504 killhouse Latin_House 3
+4504 groupmove YURI 224 107 8 220 133
+4504 groupmove YURI 47 151 8 45 137
+4504 groupmove YURI 156 57 8 147 57
+4504 groupmove YURI 237 148 8 231 180
+4504 groupstrike YURI 220 133 9 ICBM 14
+4504 groupstrike YURI 45 137 9 ICBM 14
+4504 groupstrike YURI 147 57 9 ICBM 14
+4504 groupstrike YURI 231 180 9 ICBM 14
+4554 killhouse USSR_House 3
+4554 killhouse Latin_House 3
+4554 groupmove YURI 224 107 8 220 133
+4554 groupmove YURI 47 151 8 45 137
+4554 groupmove YURI 156 57 8 147 57
+4554 groupmove YURI 237 148 8 231 180
+4554 groupstrike YURI 220 133 9 ICBM 14
+4554 groupstrike YURI 45 137 9 ICBM 14
+4554 groupstrike YURI 147 57 9 ICBM 14
+4554 groupstrike YURI 231 180 9 ICBM 14
+4604 killhouse USSR_House 3
+4604 killhouse Latin_House 3
+4604 groupmove YURI 224 107 8 220 133
+4604 groupmove YURI 47 151 8 45 137
+4604 groupmove YURI 156 57 8 147 57
+4604 groupmove YURI 237 148 8 231 180
+4604 groupstrike YURI 220 133 9 ICBM 14
+4604 groupstrike YURI 45 137 9 ICBM 14
+4604 groupstrike YURI 147 57 9 ICBM 14
+4604 groupstrike YURI 231 180 9 ICBM 14
+4654 killhouse USSR_House 3
+4654 killhouse Latin_House 3
+4654 groupmove YURI 224 107 8 220 133
+4654 groupmove YURI 47 151 8 45 137
+4654 groupmove YURI 156 57 8 147 57
+4654 groupmove YURI 237 148 8 231 180
+4654 groupstrike YURI 220 133 9 ICBM 14
+4654 groupstrike YURI 45 137 9 ICBM 14
+4654 groupstrike YURI 147 57 9 ICBM 14
+4654 groupstrike YURI 231 180 9 ICBM 14
+4704 killhouse USSR_House 3
+4704 killhouse Latin_House 3
+4704 groupmove YURI 224 107 8 220 133
+4704 groupmove YURI 47 151 8 45 137
+4704 groupmove YURI 156 57 8 147 57
+4704 groupmove YURI 237 148 8 231 180
+4704 groupstrike YURI 220 133 9 ICBM 14
+4704 groupstrike YURI 45 137 9 ICBM 14
+4704 groupstrike YURI 147 57 9 ICBM 14
+4704 groupstrike YURI 231 180 9 ICBM 14
+4754 killhouse USSR_House 3
+4754 killhouse Latin_House 3
+4754 groupmove YURI 224 107 8 220 133
+4754 groupmove YURI 47 151 8 45 137
+4754 groupmove YURI 156 57 8 147 57
+4754 groupmove YURI 237 148 8 231 180
+4754 groupstrike YURI 220 133 9 ICBM 14
+4754 groupstrike YURI 45 137 9 ICBM 14
+4754 groupstrike YURI 147 57 9 ICBM 14
+4754 groupstrike YURI 231 180 9 ICBM 14
+4804 killhouse USSR_House 3
+4804 killhouse Latin_House 3
+4804 groupmove YURI 224 107 8 220 133
+4804 groupmove YURI 47 151 8 45 137
+4804 groupmove YURI 156 57 8 147 57
+4804 groupmove YURI 237 148 8 231 180
+4804 groupstrike YURI 220 133 9 ICBM 14
+4804 groupstrike YURI 45 137 9 ICBM 14
+4804 groupstrike YURI 147 57 9 ICBM 14
+4804 groupstrike YURI 231 180 9 ICBM 14
+4854 killhouse USSR_House 3
+4854 killhouse Latin_House 3
+4854 groupmove YURI 224 107 8 220 133
+4854 groupmove YURI 47 151 8 45 137
+4854 groupmove YURI 156 57 8 147 57
+4854 groupmove YURI 237 148 8 231 180
+4854 groupstrike YURI 220 133 9 ICBM 14
+4854 groupstrike YURI 45 137 9 ICBM 14
+4854 groupstrike YURI 147 57 9 ICBM 14
+4854 groupstrike YURI 231 180 9 ICBM 14
+4904 killhouse USSR_House 3
+4904 killhouse Latin_House 3
+4904 groupmove YURI 224 107 8 220 133
+4904 groupmove YURI 47 151 8 45 137
+4904 groupmove YURI 156 57 8 147 57
+4904 groupmove YURI 237 148 8 231 180
+4904 groupstrike YURI 220 133 9 ICBM 14
+4904 groupstrike YURI 45 137 9 ICBM 14
+4904 groupstrike YURI 147 57 9 ICBM 14
+4904 groupstrike YURI 231 180 9 ICBM 14
+4954 killhouse USSR_House 3
+4954 killhouse Latin_House 3
+4954 groupmove YURI 224 107 8 220 133
+4954 groupmove YURI 47 151 8 45 137
+4954 groupmove YURI 156 57 8 147 57
+4954 groupmove YURI 237 148 8 231 180
+4954 groupstrike YURI 220 133 9 ICBM 14
+4954 groupstrike YURI 45 137 9 ICBM 14
+4954 groupstrike YURI 147 57 9 ICBM 14
+4954 groupstrike YURI 231 180 9 ICBM 14
+5004 killhouse USSR_House 3
+5004 killhouse Latin_House 3
+5004 groupmove YURI 224 107 8 220 133
+5004 groupmove YURI 47 151 8 45 137
+5004 groupmove YURI 156 57 8 147 57
+5004 groupmove YURI 237 148 8 231 180
+5004 groupstrike YURI 220 133 9 ICBM 14
+5004 groupstrike YURI 45 137 9 ICBM 14
+5004 groupstrike YURI 147 57 9 ICBM 14
+5004 groupstrike YURI 231 180 9 ICBM 14
+5054 killhouse USSR_House 3
+5054 killhouse Latin_House 3
+5054 groupmove YURI 224 107 8 220 133
+5054 groupmove YURI 47 151 8 45 137
+5054 groupmove YURI 156 57 8 147 57
+5054 groupmove YURI 237 148 8 231 180
+5054 groupstrike YURI 220 133 9 ICBM 14
+5054 groupstrike YURI 45 137 9 ICBM 14
+5054 groupstrike YURI 147 57 9 ICBM 14
+5054 groupstrike YURI 231 180 9 ICBM 14
+5104 killhouse USSR_House 3
+5104 killhouse Latin_House 3
+5104 groupmove YURI 224 107 8 220 133
+5104 groupmove YURI 47 151 8 45 137
+5104 groupmove YURI 156 57 8 147 57
+5104 groupmove YURI 237 148 8 231 180
+5104 groupstrike YURI 220 133 9 ICBM 14
+5104 groupstrike YURI 45 137 9 ICBM 14
+5104 groupstrike YURI 147 57 9 ICBM 14
+5104 groupstrike YURI 231 180 9 ICBM 14
+5154 killhouse USSR_House 3
+5154 killhouse Latin_House 3
+5154 groupmove YURI 224 107 8 220 133
+5154 groupmove YURI 47 151 8 45 137
+5154 groupmove YURI 156 57 8 147 57
+5154 groupmove YURI 237 148 8 231 180
+5154 groupstrike YURI 220 133 9 ICBM 14
+5154 groupstrike YURI 45 137 9 ICBM 14
+5154 groupstrike YURI 147 57 9 ICBM 14
+5154 groupstrike YURI 231 180 9 ICBM 14
+5204 killhouse USSR_House 3
+5204 killhouse Latin_House 3
+5204 groupmove YURI 224 107 8 220 133
+5204 groupmove YURI 47 151 8 45 137
+5204 groupmove YURI 156 57 8 147 57
+5204 groupmove YURI 237 148 8 231 180
+5204 groupstrike YURI 220 133 9 ICBM 14
+5204 groupstrike YURI 45 137 9 ICBM 14
+5204 groupstrike YURI 147 57 9 ICBM 14
+5204 groupstrike YURI 231 180 9 ICBM 14
+5254 killhouse USSR_House 3
+5254 killhouse Latin_House 3
+5254 groupmove YURI 224 107 8 220 133
+5254 groupmove YURI 47 151 8 45 137
+5254 groupmove YURI 156 57 8 147 57
+5254 groupmove YURI 237 148 8 231 180
+5254 groupstrike YURI 220 133 9 ICBM 14
+5254 groupstrike YURI 45 137 9 ICBM 14
+5254 groupstrike YURI 147 57 9 ICBM 14
+5254 groupstrike YURI 231 180 9 ICBM 14
+5304 killhouse USSR_House 3
+5304 killhouse Latin_House 3
+5304 groupmove YURI 224 107 8 220 133
+5304 groupmove YURI 47 151 8 45 137
+5304 groupmove YURI 156 57 8 147 57
+5304 groupmove YURI 237 148 8 231 180
+5304 groupstrike YURI 220 133 9 ICBM 14
+5304 groupstrike YURI 45 137 9 ICBM 14
+5304 groupstrike YURI 147 57 9 ICBM 14
+5304 groupstrike YURI 231 180 9 ICBM 14
+5354 killhouse USSR_House 3
+5354 killhouse Latin_House 3
+5354 groupmove YURI 224 107 8 220 133
+5354 groupmove YURI 47 151 8 45 137
+5354 groupmove YURI 156 57 8 147 57
+5354 groupmove YURI 237 148 8 231 180
+5354 groupstrike YURI 220 133 9 ICBM 14
+5354 groupstrike YURI 45 137 9 ICBM 14
+5354 groupstrike YURI 147 57 9 ICBM 14
+5354 groupstrike YURI 231 180 9 ICBM 14
+5404 killhouse USSR_House 3
+5404 killhouse Latin_House 3
+5404 groupmove YURI 224 107 8 220 133
+5404 groupmove YURI 47 151 8 45 137
+5404 groupmove YURI 156 57 8 147 57
+5404 groupmove YURI 237 148 8 231 180
+5404 groupstrike YURI 220 133 9 ICBM 14
+5404 groupstrike YURI 45 137 9 ICBM 14
+5404 groupstrike YURI 147 57 9 ICBM 14
+5404 groupstrike YURI 231 180 9 ICBM 14
+5454 killhouse USSR_House 3
+5454 killhouse Latin_House 3
+5454 groupmove YURI 224 107 8 220 133
+5454 groupmove YURI 47 151 8 45 137
+5454 groupmove YURI 156 57 8 147 57
+5454 groupmove YURI 237 148 8 231 180
+5454 groupstrike YURI 220 133 9 ICBM 14
+5454 groupstrike YURI 45 137 9 ICBM 14
+5454 groupstrike YURI 147 57 9 ICBM 14
+5454 groupstrike YURI 231 180 9 ICBM 14
+5504 killhouse USSR_House 3
+5504 killhouse Latin_House 3
+5504 groupmove YURI 224 107 8 220 133
+5504 groupmove YURI 47 151 8 45 137
+5504 groupmove YURI 156 57 8 147 57
+5504 groupmove YURI 237 148 8 231 180
+5504 groupstrike YURI 220 133 9 ICBM 14
+5504 groupstrike YURI 45 137 9 ICBM 14
+5504 groupstrike YURI 147 57 9 ICBM 14
+5504 groupstrike YURI 231 180 9 ICBM 14
+5554 killhouse USSR_House 3
+5554 killhouse Latin_House 3
+5554 groupmove YURI 224 107 8 220 133
+5554 groupmove YURI 47 151 8 45 137
+5554 groupmove YURI 156 57 8 147 57
+5554 groupmove YURI 237 148 8 231 180
+5554 groupstrike YURI 220 133 9 ICBM 14
+5554 groupstrike YURI 45 137 9 ICBM 14
+5554 groupstrike YURI 147 57 9 ICBM 14
+5554 groupstrike YURI 231 180 9 ICBM 14
+5604 killhouse USSR_House 3
+5604 killhouse Latin_House 3
+5604 groupmove YURI 224 107 8 220 133
+5604 groupmove YURI 47 151 8 45 137
+5604 groupmove YURI 156 57 8 147 57
+5604 groupmove YURI 237 148 8 231 180
+5604 groupstrike YURI 220 133 9 ICBM 14
+5604 groupstrike YURI 45 137 9 ICBM 14
+5604 groupstrike YURI 147 57 9 ICBM 14
+5604 groupstrike YURI 231 180 9 ICBM 14
+5654 killhouse USSR_House 3
+5654 killhouse Latin_House 3
+5654 groupmove YURI 224 107 8 220 133
+5654 groupmove YURI 47 151 8 45 137
+5654 groupmove YURI 156 57 8 147 57
+5654 groupmove YURI 237 148 8 231 180
+5654 groupstrike YURI 220 133 9 ICBM 14
+5654 groupstrike YURI 45 137 9 ICBM 14
+5654 groupstrike YURI 147 57 9 ICBM 14
+5654 groupstrike YURI 231 180 9 ICBM 14
+5704 killhouse USSR_House 3
+5704 killhouse Latin_House 3
+5704 groupmove YURI 224 107 8 220 133
+5704 groupmove YURI 47 151 8 45 137
+5704 groupmove YURI 156 57 8 147 57
+5704 groupmove YURI 237 148 8 231 180
+5704 groupstrike YURI 220 133 9 ICBM 14
+5704 groupstrike YURI 45 137 9 ICBM 14
+5704 groupstrike YURI 147 57 9 ICBM 14
+5704 groupstrike YURI 231 180 9 ICBM 14
+5754 killhouse USSR_House 3
+5754 killhouse Latin_House 3
+5754 groupmove YURI 224 107 8 220 133
+5754 groupmove YURI 47 151 8 45 137
+5754 groupmove YURI 156 57 8 147 57
+5754 groupmove YURI 237 148 8 231 180
+5754 groupstrike YURI 220 133 9 ICBM 14
+5754 groupstrike YURI 45 137 9 ICBM 14
+5754 groupstrike YURI 147 57 9 ICBM 14
+5754 groupstrike YURI 231 180 9 ICBM 14
+5804 killhouse USSR_House 3
+5804 killhouse Latin_House 3
+5804 groupmove YURI 224 107 8 220 133
+5804 groupmove YURI 47 151 8 45 137
+5804 groupmove YURI 156 57 8 147 57
+5804 groupmove YURI 237 148 8 231 180
+5804 groupstrike YURI 220 133 9 ICBM 14
+5804 groupstrike YURI 45 137 9 ICBM 14
+5804 groupstrike YURI 147 57 9 ICBM 14
+5804 groupstrike YURI 231 180 9 ICBM 14
+5854 killhouse USSR_House 3
+5854 killhouse Latin_House 3
+5854 groupmove YURI 224 107 8 220 133
+5854 groupmove YURI 47 151 8 45 137
+5854 groupmove YURI 156 57 8 147 57
+5854 groupmove YURI 237 148 8 231 180
+5854 groupstrike YURI 220 133 9 ICBM 14
+5854 groupstrike YURI 45 137 9 ICBM 14
+5854 groupstrike YURI 147 57 9 ICBM 14
+5854 groupstrike YURI 231 180 9 ICBM 14
+5904 killhouse USSR_House 3
+5904 killhouse Latin_House 3
+5904 groupmove YURI 224 107 8 220 133
+5904 groupmove YURI 47 151 8 45 137
+5904 groupmove YURI 156 57 8 147 57
+5904 groupmove YURI 237 148 8 231 180
+5904 groupstrike YURI 220 133 9 ICBM 14
+5904 groupstrike YURI 45 137 9 ICBM 14
+5904 groupstrike YURI 147 57 9 ICBM 14
+5904 groupstrike YURI 231 180 9 ICBM 14
+5954 killhouse USSR_House 3
+5954 killhouse Latin_House 3
+5954 groupmove YURI 224 107 8 220 133
+5954 groupmove YURI 47 151 8 45 137
+5954 groupmove YURI 156 57 8 147 57
+5954 groupmove YURI 237 148 8 231 180
+5954 groupstrike YURI 220 133 9 ICBM 14
+5954 groupstrike YURI 45 137 9 ICBM 14
+5954 groupstrike YURI 147 57 9 ICBM 14
+5954 groupstrike YURI 231 180 9 ICBM 14
+6004 killhouse USSR_House 3
+6004 killhouse Latin_House 3
+6004 groupmove YURI 224 107 8 220 133
+6004 groupmove YURI 47 151 8 45 137
+6004 groupmove YURI 156 57 8 147 57
+6004 groupmove YURI 237 148 8 231 180
+6004 groupstrike YURI 220 133 9 ICBM 14
+6004 groupstrike YURI 45 137 9 ICBM 14
+6004 groupstrike YURI 147 57 9 ICBM 14
+6004 groupstrike YURI 231 180 9 ICBM 14
+6054 killhouse USSR_House 3
+6054 killhouse Latin_House 3
+6054 groupmove YURI 224 107 8 220 133
+6054 groupmove YURI 47 151 8 45 137
+6054 groupmove YURI 156 57 8 147 57
+6054 groupmove YURI 237 148 8 231 180
+6054 groupstrike YURI 220 133 9 ICBM 14
+6054 groupstrike YURI 45 137 9 ICBM 14
+6054 groupstrike YURI 147 57 9 ICBM 14
+6054 groupstrike YURI 231 180 9 ICBM 14
+6104 killhouse USSR_House 3
+6104 killhouse Latin_House 3
+6104 groupmove YURI 224 107 8 220 133
+6104 groupmove YURI 47 151 8 45 137
+6104 groupmove YURI 156 57 8 147 57
+6104 groupmove YURI 237 148 8 231 180
+6104 groupstrike YURI 220 133 9 ICBM 14
+6104 groupstrike YURI 45 137 9 ICBM 14
+6104 groupstrike YURI 147 57 9 ICBM 14
+6104 groupstrike YURI 231 180 9 ICBM 14
+6154 killhouse USSR_House 3
+6154 killhouse Latin_House 3
+6154 groupmove YURI 224 107 8 220 133
+6154 groupmove YURI 47 151 8 45 137
+6154 groupmove YURI 156 57 8 147 57
+6154 groupmove YURI 237 148 8 231 180
+6154 groupstrike YURI 220 133 9 ICBM 14
+6154 groupstrike YURI 45 137 9 ICBM 14
+6154 groupstrike YURI 147 57 9 ICBM 14
+6154 groupstrike YURI 231 180 9 ICBM 14
+6204 killhouse USSR_House 3
+6204 killhouse Latin_House 3
+6204 groupmove YURI 224 107 8 220 133
+6204 groupmove YURI 47 151 8 45 137
+6204 groupmove YURI 156 57 8 147 57
+6204 groupmove YURI 237 148 8 231 180
+6204 groupstrike YURI 220 133 9 ICBM 14
+6204 groupstrike YURI 45 137 9 ICBM 14
+6204 groupstrike YURI 147 57 9 ICBM 14
+6204 groupstrike YURI 231 180 9 ICBM 14
+6254 killhouse USSR_House 3
+6254 killhouse Latin_House 3
+6254 groupmove YURI 224 107 8 220 133
+6254 groupmove YURI 47 151 8 45 137
+6254 groupmove YURI 156 57 8 147 57
+6254 groupmove YURI 237 148 8 231 180
+6254 groupstrike YURI 220 133 9 ICBM 14
+6254 groupstrike YURI 45 137 9 ICBM 14
+6254 groupstrike YURI 147 57 9 ICBM 14
+6254 groupstrike YURI 231 180 9 ICBM 14
+6304 killhouse USSR_House 3
+6304 killhouse Latin_House 3
+6304 groupmove YURI 224 107 8 220 133
+6304 groupmove YURI 47 151 8 45 137
+6304 groupmove YURI 156 57 8 147 57
+6304 groupmove YURI 237 148 8 231 180
+6304 groupstrike YURI 220 133 9 ICBM 14
+6304 groupstrike YURI 45 137 9 ICBM 14
+6304 groupstrike YURI 147 57 9 ICBM 14
+6304 groupstrike YURI 231 180 9 ICBM 14
+6354 killhouse USSR_House 3
+6354 killhouse Latin_House 3
+6354 groupmove YURI 224 107 8 220 133
+6354 groupmove YURI 47 151 8 45 137
+6354 groupmove YURI 156 57 8 147 57
+6354 groupmove YURI 237 148 8 231 180
+6354 groupstrike YURI 220 133 9 ICBM 14
+6354 groupstrike YURI 45 137 9 ICBM 14
+6354 groupstrike YURI 147 57 9 ICBM 14
+6354 groupstrike YURI 231 180 9 ICBM 14
+6404 killhouse USSR_House 3
+6404 killhouse Latin_House 3
+6404 groupmove YURI 224 107 8 220 133
+6404 groupmove YURI 47 151 8 45 137
+6404 groupmove YURI 156 57 8 147 57
+6404 groupmove YURI 237 148 8 231 180
+6404 groupstrike YURI 220 133 9 ICBM 14
+6404 groupstrike YURI 45 137 9 ICBM 14
+6404 groupstrike YURI 147 57 9 ICBM 14
+6404 groupstrike YURI 231 180 9 ICBM 14
+6454 killhouse USSR_House 3
+6454 killhouse Latin_House 3
+6454 groupmove YURI 224 107 8 220 133
+6454 groupmove YURI 47 151 8 45 137
+6454 groupmove YURI 156 57 8 147 57
+6454 groupmove YURI 237 148 8 231 180
+6454 groupstrike YURI 220 133 9 ICBM 14
+6454 groupstrike YURI 45 137 9 ICBM 14
+6454 groupstrike YURI 147 57 9 ICBM 14
+6454 groupstrike YURI 231 180 9 ICBM 14
+6504 killhouse USSR_House 3
+6504 killhouse Latin_House 3
+6504 groupmove YURI 224 107 8 220 133
+6504 groupmove YURI 47 151 8 45 137
+6504 groupmove YURI 156 57 8 147 57
+6504 groupmove YURI 237 148 8 231 180
+6504 groupstrike YURI 220 133 9 ICBM 14
+6504 groupstrike YURI 45 137 9 ICBM 14
+6504 groupstrike YURI 147 57 9 ICBM 14
+6504 groupstrike YURI 231 180 9 ICBM 14
+6554 killhouse USSR_House 3
+6554 killhouse Latin_House 3
+6554 groupmove YURI 224 107 8 220 133
+6554 groupmove YURI 47 151 8 45 137
+6554 groupmove YURI 156 57 8 147 57
+6554 groupmove YURI 237 148 8 231 180
+6554 groupstrike YURI 220 133 9 ICBM 14
+6554 groupstrike YURI 45 137 9 ICBM 14
+6554 groupstrike YURI 147 57 9 ICBM 14
+6554 groupstrike YURI 231 180 9 ICBM 14
+6604 killhouse USSR_House 3
+6604 killhouse Latin_House 3
+6604 groupmove YURI 224 107 8 220 133
+6604 groupmove YURI 47 151 8 45 137
+6604 groupmove YURI 156 57 8 147 57
+6604 groupmove YURI 237 148 8 231 180
+6604 groupstrike YURI 220 133 9 ICBM 14
+6604 groupstrike YURI 45 137 9 ICBM 14
+6604 groupstrike YURI 147 57 9 ICBM 14
+6604 groupstrike YURI 231 180 9 ICBM 14
+6654 killhouse USSR_House 3
+6654 killhouse Latin_House 3
+6654 groupmove YURI 224 107 8 220 133
+6654 groupmove YURI 47 151 8 45 137
+6654 groupmove YURI 156 57 8 147 57
+6654 groupmove YURI 237 148 8 231 180
+6654 groupstrike YURI 220 133 9 ICBM 14
+6654 groupstrike YURI 45 137 9 ICBM 14
+6654 groupstrike YURI 147 57 9 ICBM 14
+6654 groupstrike YURI 231 180 9 ICBM 14
+6704 killhouse USSR_House 3
+6704 killhouse Latin_House 3
+6704 groupmove YURI 224 107 8 220 133
+6704 groupmove YURI 47 151 8 45 137
+6704 groupmove YURI 156 57 8 147 57
+6704 groupmove YURI 237 148 8 231 180
+6704 groupstrike YURI 220 133 9 ICBM 14
+6704 groupstrike YURI 45 137 9 ICBM 14
+6704 groupstrike YURI 147 57 9 ICBM 14
+6704 groupstrike YURI 231 180 9 ICBM 14
+6754 killhouse USSR_House 3
+6754 killhouse Latin_House 3
+6754 groupmove YURI 224 107 8 220 133
+6754 groupmove YURI 47 151 8 45 137
+6754 groupmove YURI 156 57 8 147 57
+6754 groupmove YURI 237 148 8 231 180
+6754 groupstrike YURI 220 133 9 ICBM 14
+6754 groupstrike YURI 45 137 9 ICBM 14
+6754 groupstrike YURI 147 57 9 ICBM 14
+6754 groupstrike YURI 231 180 9 ICBM 14
+6804 killhouse USSR_House 3
+6804 killhouse Latin_House 3
+6804 groupmove YURI 224 107 8 220 133
+6804 groupmove YURI 47 151 8 45 137
+6804 groupmove YURI 156 57 8 147 57
+6804 groupmove YURI 237 148 8 231 180
+6804 groupstrike YURI 220 133 9 ICBM 14
+6804 groupstrike YURI 45 137 9 ICBM 14
+6804 groupstrike YURI 147 57 9 ICBM 14
+6804 groupstrike YURI 231 180 9 ICBM 14
+6854 killhouse USSR_House 3
+6854 killhouse Latin_House 3
+6854 groupmove YURI 224 107 8 220 133
+6854 groupmove YURI 47 151 8 45 137
+6854 groupmove YURI 156 57 8 147 57
+6854 groupmove YURI 237 148 8 231 180
+6854 groupstrike YURI 220 133 9 ICBM 14
+6854 groupstrike YURI 45 137 9 ICBM 14
+6854 groupstrike YURI 147 57 9 ICBM 14
+6854 groupstrike YURI 231 180 9 ICBM 14
+6904 killhouse USSR_House 3
+6904 killhouse Latin_House 3
+6904 groupmove YURI 224 107 8 220 133
+6904 groupmove YURI 47 151 8 45 137
+6904 groupmove YURI 156 57 8 147 57
+6904 groupmove YURI 237 148 8 231 180
+6904 groupstrike YURI 220 133 9 ICBM 14
+6904 groupstrike YURI 45 137 9 ICBM 14
+6904 groupstrike YURI 147 57 9 ICBM 14
+6904 groupstrike YURI 231 180 9 ICBM 14
+6954 killhouse USSR_House 3
+6954 killhouse Latin_House 3
+6954 groupmove YURI 224 107 8 220 133
+6954 groupmove YURI 47 151 8 45 137
+6954 groupmove YURI 156 57 8 147 57
+6954 groupmove YURI 237 148 8 231 180
+6954 groupstrike YURI 220 133 9 ICBM 14
+6954 groupstrike YURI 45 137 9 ICBM 14
+6954 groupstrike YURI 147 57 9 ICBM 14
+6954 groupstrike YURI 231 180 9 ICBM 14
+7004 killhouse USSR_House 3
+7004 killhouse Latin_House 3
+7004 groupmove YURI 224 107 8 220 133
+7004 groupmove YURI 47 151 8 45 137
+7004 groupmove YURI 156 57 8 147 57
+7004 groupmove YURI 237 148 8 231 180
+7004 groupstrike YURI 220 133 9 ICBM 14
+7004 groupstrike YURI 45 137 9 ICBM 14
+7004 groupstrike YURI 147 57 9 ICBM 14
+7004 groupstrike YURI 231 180 9 ICBM 14
+7054 killhouse USSR_House 3
+7054 killhouse Latin_House 3
+7054 groupmove YURI 224 107 8 220 133
+7054 groupmove YURI 47 151 8 45 137
+7054 groupmove YURI 156 57 8 147 57
+7054 groupmove YURI 237 148 8 231 180
+7054 groupstrike YURI 220 133 9 ICBM 14
+7054 groupstrike YURI 45 137 9 ICBM 14
+7054 groupstrike YURI 147 57 9 ICBM 14
+7054 groupstrike YURI 231 180 9 ICBM 14
+7104 killhouse USSR_House 3
+7104 killhouse Latin_House 3
+7104 groupmove YURI 224 107 8 220 133
+7104 groupmove YURI 47 151 8 45 137
+7104 groupmove YURI 156 57 8 147 57
+7104 groupmove YURI 237 148 8 231 180
+7104 groupstrike YURI 220 133 9 ICBM 14
+7104 groupstrike YURI 45 137 9 ICBM 14
+7104 groupstrike YURI 147 57 9 ICBM 14
+7104 groupstrike YURI 231 180 9 ICBM 14
+7154 killhouse USSR_House 3
+7154 killhouse Latin_House 3
+7154 groupmove YURI 224 107 8 220 133
+7154 groupmove YURI 47 151 8 45 137
+7154 groupmove YURI 156 57 8 147 57
+7154 groupmove YURI 237 148 8 231 180
+7154 groupstrike YURI 220 133 9 ICBM 14
+7154 groupstrike YURI 45 137 9 ICBM 14
+7154 groupstrike YURI 147 57 9 ICBM 14
+7154 groupstrike YURI 231 180 9 ICBM 14
+7204 killhouse USSR_House 3
+7204 killhouse Latin_House 3
+7204 groupmove YURI 224 107 8 220 133
+7204 groupmove YURI 47 151 8 45 137
+7204 groupmove YURI 156 57 8 147 57
+7204 groupmove YURI 237 148 8 231 180
+7204 groupstrike YURI 220 133 9 ICBM 14
+7204 groupstrike YURI 45 137 9 ICBM 14
+7204 groupstrike YURI 147 57 9 ICBM 14
+7204 groupstrike YURI 231 180 9 ICBM 14
+7254 killhouse USSR_House 3
+7254 killhouse Latin_House 3
+7254 groupmove YURI 224 107 8 220 133
+7254 groupmove YURI 47 151 8 45 137
+7254 groupmove YURI 156 57 8 147 57
+7254 groupmove YURI 237 148 8 231 180
+7254 groupstrike YURI 220 133 9 ICBM 14
+7254 groupstrike YURI 45 137 9 ICBM 14
+7254 groupstrike YURI 147 57 9 ICBM 14
+7254 groupstrike YURI 231 180 9 ICBM 14
+7304 killhouse USSR_House 3
+7304 killhouse Latin_House 3
+7304 groupmove YURI 224 107 8 220 133
+7304 groupmove YURI 47 151 8 45 137
+7304 groupmove YURI 156 57 8 147 57
+7304 groupmove YURI 237 148 8 231 180
+7304 groupstrike YURI 220 133 9 ICBM 14
+7304 groupstrike YURI 45 137 9 ICBM 14
+7304 groupstrike YURI 147 57 9 ICBM 14
+7304 groupstrike YURI 231 180 9 ICBM 14
+7354 killhouse USSR_House 3
+7354 killhouse Latin_House 3
+7354 groupmove YURI 224 107 8 220 133
+7354 groupmove YURI 47 151 8 45 137
+7354 groupmove YURI 156 57 8 147 57
+7354 groupmove YURI 237 148 8 231 180
+7354 groupstrike YURI 220 133 9 ICBM 14
+7354 groupstrike YURI 45 137 9 ICBM 14
+7354 groupstrike YURI 147 57 9 ICBM 14
+7354 groupstrike YURI 231 180 9 ICBM 14
+7404 killhouse USSR_House 3
+7404 killhouse Latin_House 3
+7404 groupmove YURI 224 107 8 220 133
+7404 groupmove YURI 47 151 8 45 137
+7404 groupmove YURI 156 57 8 147 57
+7404 groupmove YURI 237 148 8 231 180
+7404 groupstrike YURI 220 133 9 ICBM 14
+7404 groupstrike YURI 45 137 9 ICBM 14
+7404 groupstrike YURI 147 57 9 ICBM 14
+7404 groupstrike YURI 231 180 9 ICBM 14
+7454 killhouse USSR_House 3
+7454 killhouse Latin_House 3
+7454 groupmove YURI 224 107 8 220 133
+7454 groupmove YURI 47 151 8 45 137
+7454 groupmove YURI 156 57 8 147 57
+7454 groupmove YURI 237 148 8 231 180
+7454 groupstrike YURI 220 133 9 ICBM 14
+7454 groupstrike YURI 45 137 9 ICBM 14
+7454 groupstrike YURI 147 57 9 ICBM 14
+7454 groupstrike YURI 231 180 9 ICBM 14
+7504 killhouse USSR_House 3
+7504 killhouse Latin_House 3
+7504 groupmove YURI 224 107 8 220 133
+7504 groupmove YURI 47 151 8 45 137
+7504 groupmove YURI 156 57 8 147 57
+7504 groupmove YURI 237 148 8 231 180
+7504 groupstrike YURI 220 133 9 ICBM 14
+7504 groupstrike YURI 45 137 9 ICBM 14
+7504 groupstrike YURI 147 57 9 ICBM 14
+7504 groupstrike YURI 231 180 9 ICBM 14
+7554 killhouse USSR_House 3
+7554 killhouse Latin_House 3
+7554 groupmove YURI 224 107 8 220 133
+7554 groupmove YURI 47 151 8 45 137
+7554 groupmove YURI 156 57 8 147 57
+7554 groupmove YURI 237 148 8 231 180
+7554 groupstrike YURI 220 133 9 ICBM 14
+7554 groupstrike YURI 45 137 9 ICBM 14
+7554 groupstrike YURI 147 57 9 ICBM 14
+7554 groupstrike YURI 231 180 9 ICBM 14
+7604 killhouse USSR_House 3
+7604 killhouse Latin_House 3
+7604 groupmove YURI 224 107 8 220 133
+7604 groupmove YURI 47 151 8 45 137
+7604 groupmove YURI 156 57 8 147 57
+7604 groupmove YURI 237 148 8 231 180
+7604 groupstrike YURI 220 133 9 ICBM 14
+7604 groupstrike YURI 45 137 9 ICBM 14
+7604 groupstrike YURI 147 57 9 ICBM 14
+7604 groupstrike YURI 231 180 9 ICBM 14
+7654 killhouse USSR_House 3
+7654 killhouse Latin_House 3
+7654 groupmove YURI 224 107 8 220 133
+7654 groupmove YURI 47 151 8 45 137
+7654 groupmove YURI 156 57 8 147 57
+7654 groupmove YURI 237 148 8 231 180
+7654 groupstrike YURI 220 133 9 ICBM 14
+7654 groupstrike YURI 45 137 9 ICBM 14
+7654 groupstrike YURI 147 57 9 ICBM 14
+7654 groupstrike YURI 231 180 9 ICBM 14
+7704 killhouse USSR_House 3
+7704 killhouse Latin_House 3
+7704 groupmove YURI 224 107 8 220 133
+7704 groupmove YURI 47 151 8 45 137
+7704 groupmove YURI 156 57 8 147 57
+7704 groupmove YURI 237 148 8 231 180
+7704 groupstrike YURI 220 133 9 ICBM 14
+7704 groupstrike YURI 45 137 9 ICBM 14
+7704 groupstrike YURI 147 57 9 ICBM 14
+7704 groupstrike YURI 231 180 9 ICBM 14
+7754 killhouse USSR_House 3
+7754 killhouse Latin_House 3
+7754 groupmove YURI 224 107 8 220 133
+7754 groupmove YURI 47 151 8 45 137
+7754 groupmove YURI 156 57 8 147 57
+7754 groupmove YURI 237 148 8 231 180
+7754 groupstrike YURI 220 133 9 ICBM 14
+7754 groupstrike YURI 45 137 9 ICBM 14
+7754 groupstrike YURI 147 57 9 ICBM 14
+7754 groupstrike YURI 231 180 9 ICBM 14
+7804 killhouse USSR_House 3
+7804 killhouse Latin_House 3
+7804 groupmove YURI 224 107 8 220 133
+7804 groupmove YURI 47 151 8 45 137
+7804 groupmove YURI 156 57 8 147 57
+7804 groupmove YURI 237 148 8 231 180
+7804 groupstrike YURI 220 133 9 ICBM 14
+7804 groupstrike YURI 45 137 9 ICBM 14
+7804 groupstrike YURI 147 57 9 ICBM 14
+7804 groupstrike YURI 231 180 9 ICBM 14
+7854 killhouse USSR_House 3
+7854 killhouse Latin_House 3
+7854 groupmove YURI 224 107 8 220 133
+7854 groupmove YURI 47 151 8 45 137
+7854 groupmove YURI 156 57 8 147 57
+7854 groupmove YURI 237 148 8 231 180
+7854 groupstrike YURI 220 133 9 ICBM 14
+7854 groupstrike YURI 45 137 9 ICBM 14
+7854 groupstrike YURI 147 57 9 ICBM 14
+7854 groupstrike YURI 231 180 9 ICBM 14
+7904 killhouse USSR_House 3
+7904 killhouse Latin_House 3
+7904 groupmove YURI 224 107 8 220 133
+7904 groupmove YURI 47 151 8 45 137
+7904 groupmove YURI 156 57 8 147 57
+7904 groupmove YURI 237 148 8 231 180
+7904 groupstrike YURI 220 133 9 ICBM 14
+7904 groupstrike YURI 45 137 9 ICBM 14
+7904 groupstrike YURI 147 57 9 ICBM 14
+7904 groupstrike YURI 231 180 9 ICBM 14
+7954 killhouse USSR_House 3
+7954 killhouse Latin_House 3
+7954 groupmove YURI 224 107 8 220 133
+7954 groupmove YURI 47 151 8 45 137
+7954 groupmove YURI 156 57 8 147 57
+7954 groupmove YURI 237 148 8 231 180
+7954 groupstrike YURI 220 133 9 ICBM 14
+7954 groupstrike YURI 45 137 9 ICBM 14
+7954 groupstrike YURI 147 57 9 ICBM 14
+7954 groupstrike YURI 231 180 9 ICBM 14
+8004 killhouse USSR_House 3
+8004 killhouse Latin_House 3
+8004 groupmove YURI 224 107 8 220 133
+8004 groupmove YURI 47 151 8 45 137
+8004 groupmove YURI 156 57 8 147 57
+8004 groupmove YURI 237 148 8 231 180
+8004 groupstrike YURI 220 133 9 ICBM 14
+8004 groupstrike YURI 45 137 9 ICBM 14
+8004 groupstrike YURI 147 57 9 ICBM 14
+8004 groupstrike YURI 231 180 9 ICBM 14
+8054 killhouse USSR_House 3
+8054 killhouse Latin_House 3
+8054 groupmove YURI 224 107 8 220 133
+8054 groupmove YURI 47 151 8 45 137
+8054 groupmove YURI 156 57 8 147 57
+8054 groupmove YURI 237 148 8 231 180
+8054 groupstrike YURI 220 133 9 ICBM 14
+8054 groupstrike YURI 45 137 9 ICBM 14
+8054 groupstrike YURI 147 57 9 ICBM 14
+8054 groupstrike YURI 231 180 9 ICBM 14
+8105 waittrigger 01000162 12000
+8107 waittrigger 01000423 1500
+8108 strikeobj RMNV 131 166 60 all
+8108 killhouse USSR_House 3
+8108 killhouse Latin_House 3
+8208 strikeobj RMNV 131 166 60 all
+8208 killhouse USSR_House 3
+8208 killhouse Latin_House 3
+8308 strikeobj RMNV 131 166 60 all
+8308 killhouse USSR_House 3
+8308 killhouse Latin_House 3
+8408 strikeobj RMNV 131 166 60 all
+8408 killhouse USSR_House 3
+8408 killhouse Latin_House 3
+8508 strikeobj RMNV 131 166 60 all
+8508 killhouse USSR_House 3
+8508 killhouse Latin_House 3
+8608 strikeobj RMNV 131 166 60 all
+8608 killhouse USSR_House 3
+8608 killhouse Latin_House 3
+8708 strikeobj RMNV 131 166 60 all
+8708 killhouse USSR_House 3
+8708 killhouse Latin_House 3
+8808 strikeobj RMNV 131 166 60 all
+8808 killhouse USSR_House 3
+8808 killhouse Latin_House 3
+8908 strikeobj RMNV 131 166 60 all
+8908 killhouse USSR_House 3
+8908 killhouse Latin_House 3
+9008 strikeobj RMNV 131 166 60 all
+9008 killhouse USSR_House 3
+9008 killhouse Latin_House 3
+9108 strikeobj RMNV 131 166 60 all
+9108 killhouse USSR_House 3
+9108 killhouse Latin_House 3
+9208 strikeobj RMNV 131 166 60 all
+9208 killhouse USSR_House 3
+9208 killhouse Latin_House 3
+9308 strikeobj RMNV 131 166 60 all
+9308 killhouse USSR_House 3
+9308 killhouse Latin_House 3
+9408 strikeobj RMNV 131 166 60 all
+9408 killhouse USSR_House 3
+9408 killhouse Latin_House 3
+9508 strikeobj RMNV 131 166 60 all
+9508 killhouse USSR_House 3
+9508 killhouse Latin_House 3
+9608 strikeobj RMNV 131 166 60 all
+9608 killhouse USSR_House 3
+9608 killhouse Latin_House 3
+9708 strikeobj RMNV 131 166 60 all
+9708 killhouse USSR_House 3
+9708 killhouse Latin_House 3
+9808 strikeobj RMNV 131 166 60 all
+9808 killhouse USSR_House 3
+9808 killhouse Latin_House 3
+9908 strikeobj RMNV 131 166 60 all
+9908 killhouse USSR_House 3
+9908 killhouse Latin_House 3
+10008 strikeobj RMNV 131 166 60 all
+10008 killhouse USSR_House 3
+10008 killhouse Latin_House 3
+10108 strikeobj RMNV 131 166 60 all
+10108 killhouse USSR_House 3
+10108 killhouse Latin_House 3
+10208 strikeobj RMNV 131 166 60 all
+10208 killhouse USSR_House 3
+10208 killhouse Latin_House 3
+10308 strikeobj RMNV 131 166 60 all
+10308 killhouse USSR_House 3
+10308 killhouse Latin_House 3
+10408 strikeobj RMNV 131 166 60 all
+10408 killhouse USSR_House 3
+10408 killhouse Latin_House 3
+10508 waittrigger 01000425 2500
+10509 waittrigger 01000438 2500
+10810 quit

@@ -34,6 +34,7 @@ class AdvancedAIClass
 		// Puts the next structure on the base plan. The house calls it before it picks what to build.
 		void Plan_Structure(void);
 		UnitTypeClass const * Base_Unit_To_Build(void);
+		int Harvesters_Worth_It(void) const {return(Planner.Harvesters_Worth_It());}
 
 		// Whether it leads the army itself. If not, the house goes on with its teams.
 		bool Leads_Army(void) const {return(Army.Is_In_Command());}

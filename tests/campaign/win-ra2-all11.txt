@@ -1,196 +1,1753 @@
-; Campaign win check for Allied 11 (Red Alert 2). Seventy-two Prism tanks (grantunit) guard the base island while the mission runs to
-; "Heeeere's Cuuuba", which on Normal sets local 0 at 1260 seconds (frame 18900): the view grows to the south, the nuclear silos pass
-; to BadGuy2 and "Win (Nukes KIA)" is enabled. Then fifty-three Grizzly and twenty-one Prism tanks (grantunit, as a chronoshift
-; would bring them) appear by the Soviet base, on the ground that has a way to the silos (cellwalk). The orders attack one Nuclear Missile Silo
-; (NAMISL) after the other, and each is given again while the silo stands, as a player would click again.
-; The silos' destruction springs "Win (Nukes KIA)" and the chain ends in "Win (Game Over)".
-; Expected: "AUTOTEST game over frame N: won" (frame 20335 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all11.txt -Campaign -Map ALL11T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 720 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 11 Fallout (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all11.txt -Map ALL11T.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The player builds five airfields, and his Harriers destroy the three Nuclear Missile Silos.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 25600 by trigger 0CD424DC.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit SREF 96 116
-11 grantunit SREF 98 116
-12 grantunit SREF 100 116
-13 grantunit SREF 102 116
-14 grantunit SREF 104 116
-15 grantunit SREF 106 116
-16 grantunit SREF 108 116
-17 grantunit SREF 110 116
-18 grantunit SREF 112 116
-19 grantunit SREF 114 116
-20 grantunit SREF 116 116
-21 grantunit SREF 118 116
-22 grantunit SREF 96 118
-23 grantunit SREF 98 118
-24 grantunit SREF 100 118
-25 grantunit SREF 102 118
-26 grantunit SREF 104 118
-27 grantunit SREF 106 118
-28 grantunit SREF 108 118
-29 grantunit SREF 110 118
-30 grantunit SREF 112 118
-31 grantunit SREF 114 118
-32 grantunit SREF 116 118
-33 grantunit SREF 118 118
-34 grantunit SREF 96 120
-35 grantunit SREF 98 120
-36 grantunit SREF 100 120
-37 grantunit SREF 102 120
-38 grantunit SREF 104 120
-39 grantunit SREF 106 120
-40 grantunit SREF 108 120
-41 grantunit SREF 110 120
-42 grantunit SREF 112 120
-43 grantunit SREF 114 120
-44 grantunit SREF 116 120
-45 grantunit SREF 118 120
-46 grantunit SREF 96 122
-47 grantunit SREF 98 122
-48 grantunit SREF 100 122
-49 grantunit SREF 102 122
-50 grantunit SREF 104 122
-51 grantunit SREF 106 122
-52 grantunit SREF 108 122
-53 grantunit SREF 110 122
-54 grantunit SREF 112 122
-55 grantunit SREF 114 122
-56 grantunit SREF 116 122
-57 grantunit SREF 118 122
-58 grantunit SREF 96 124
-59 grantunit SREF 98 124
-60 grantunit SREF 100 124
-61 grantunit SREF 102 124
-62 grantunit SREF 104 124
-63 grantunit SREF 106 124
-64 grantunit SREF 108 124
-65 grantunit SREF 110 124
-66 grantunit SREF 112 124
-67 grantunit SREF 114 124
-68 grantunit SREF 116 124
-69 grantunit SREF 118 124
-70 grantunit SREF 96 126
-71 grantunit SREF 98 126
-72 grantunit SREF 100 126
-73 grantunit SREF 102 126
-74 grantunit SREF 104 126
-75 grantunit SREF 106 126
-76 grantunit SREF 108 126
-77 grantunit SREF 110 126
-78 grantunit SREF 112 126
-79 grantunit SREF 114 126
-80 grantunit SREF 116 126
-81 grantunit SREF 118 126
-1010 waitlocal 0 1 25000
-1100 grantunit MTNK 158 189
-1101 grantunit MTNK 161 189
-1102 grantunit MTNK 164 189
-1103 grantunit MTNK 167 189
-1104 grantunit MTNK 170 189
-1105 grantunit MTNK 158 192
-1106 grantunit MTNK 161 192
-1107 grantunit MTNK 164 192
-1108 grantunit MTNK 167 192
-1109 grantunit MTNK 170 192
-1110 grantunit MTNK 158 195
-1111 grantunit MTNK 161 195
-1112 grantunit MTNK 164 195
-1113 grantunit MTNK 167 195
-1114 grantunit MTNK 170 195
-1115 grantunit MTNK 158 198
-1116 grantunit MTNK 161 198
-1117 grantunit MTNK 164 198
-1118 grantunit MTNK 167 198
-1119 grantunit MTNK 170 198
-1120 grantunit MTNK 158 201
-1121 grantunit MTNK 161 201
-1122 grantunit MTNK 164 201
-1123 grantunit MTNK 167 201
-1124 grantunit MTNK 170 201
-1135 grantunit MTNK 172 185
-1140 grantunit MTNK 160 188
-1141 grantunit MTNK 163 188
-1142 grantunit MTNK 166 188
-1143 grantunit MTNK 169 188
-1144 grantunit MTNK 172 188
-1148 grantunit MTNK 157 191
-1149 grantunit MTNK 160 191
-1150 grantunit MTNK 163 191
-1151 grantunit MTNK 166 191
-1152 grantunit MTNK 169 191
-1153 grantunit MTNK 172 191
-1157 grantunit MTNK 157 194
-1158 grantunit MTNK 160 194
-1159 grantunit MTNK 163 194
-1160 grantunit MTNK 166 194
-1161 grantunit MTNK 169 194
-1162 grantunit MTNK 172 194
-1166 grantunit MTNK 157 197
-1167 grantunit MTNK 160 197
-1168 grantunit MTNK 163 197
-1169 grantunit MTNK 166 197
-1170 grantunit MTNK 169 197
-1175 grantunit MTNK 157 200
-1176 grantunit MTNK 160 200
-1177 grantunit MTNK 163 200
-1178 grantunit MTNK 166 200
-1179 grantunit MTNK 169 200
-1202 grantunit SREF 154 203
-1203 grantunit SREF 157 203
-1204 grantunit SREF 160 203
-1205 grantunit SREF 163 203
-1206 grantunit SREF 166 203
-1207 grantunit SREF 169 203
-1208 grantunit SREF 172 203
-1211 grantunit SREF 154 206
-1212 grantunit SREF 157 206
-1213 grantunit SREF 160 206
-1214 grantunit SREF 163 206
-1215 grantunit SREF 166 206
-1216 grantunit SREF 169 206
-1217 grantunit SREF 172 206
-1220 grantunit SREF 154 209
-1221 grantunit SREF 157 209
-1222 grantunit SREF 160 209
-1223 grantunit SREF 163 209
-1224 grantunit SREF 166 209
-1225 grantunit SREF 169 209
-1226 grantunit SREF 172 209
-1400 strikeobj NAMISL 184 202 1 all
-1401 waitgone NAMISL 184 202 1 400
-1402 strikeobj NAMISL 184 202 1 all
-1403 waitgone NAMISL 184 202 1 400
-1404 strikeobj NAMISL 184 202 1 all
-1405 waitgone NAMISL 184 202 1 400
-1406 strikeobj NAMISL 184 202 1 all
-1407 waitgone NAMISL 184 202 1 400
-1408 strikeobj NAMISL 184 202 1 all
-1409 waitgone NAMISL 184 202 1 400
-1410 strikeobj NAMISL 184 202 1 all
-1411 waitgone NAMISL 184 202 1 400
-1412 strikeobj NAMISL 186 196 1 all
-1413 waitgone NAMISL 186 196 1 400
-1414 strikeobj NAMISL 186 196 1 all
-1415 waitgone NAMISL 186 196 1 400
-1416 strikeobj NAMISL 186 196 1 all
-1417 waitgone NAMISL 186 196 1 400
-1418 strikeobj NAMISL 186 196 1 all
-1419 waitgone NAMISL 186 196 1 400
-1420 strikeobj NAMISL 186 196 1 all
-1421 waitgone NAMISL 186 196 1 400
-1422 strikeobj NAMISL 186 196 1 all
-1423 waitgone NAMISL 186 196 1 400
-1424 strikeobj NAMISL 192 194 1 all
-1425 waitgone NAMISL 192 194 1 400
-1426 strikeobj NAMISL 192 194 1 all
-1427 waitgone NAMISL 192 194 1 400
-1428 strikeobj NAMISL 192 194 1 all
-1429 waitgone NAMISL 192 194 1 400
-1430 strikeobj NAMISL 192 194 1 all
-1431 waitgone NAMISL 192 194 1 400
-1432 strikeobj NAMISL 192 194 1 all
-1433 waitgone NAMISL 192 194 1 400
-1434 strikeobj NAMISL 192 194 1 all
-1435 waitgone NAMISL 192 194 1 400
-3400 quit
+2 detaillog 0
+3 command DebugInvulnerable
+901 produce GAAIRC
+902 place GAAIRC
+902 killhouse BadGuy1_House 3
+902 killhouse BadGuy2_House 3
+902 killhouse BadGuy3_House 3
+962 place GAAIRC
+962 killhouse BadGuy1_House 3
+962 killhouse BadGuy2_House 3
+962 killhouse BadGuy3_House 3
+1022 place GAAIRC
+1022 killhouse BadGuy1_House 3
+1022 killhouse BadGuy2_House 3
+1022 killhouse BadGuy3_House 3
+1082 place GAAIRC
+1082 killhouse BadGuy1_House 3
+1082 killhouse BadGuy2_House 3
+1082 killhouse BadGuy3_House 3
+1142 place GAAIRC
+1142 killhouse BadGuy1_House 3
+1142 killhouse BadGuy2_House 3
+1142 killhouse BadGuy3_House 3
+1202 place GAAIRC
+1202 killhouse BadGuy1_House 3
+1202 killhouse BadGuy2_House 3
+1202 killhouse BadGuy3_House 3
+1262 place GAAIRC
+1262 killhouse BadGuy1_House 3
+1262 killhouse BadGuy2_House 3
+1262 killhouse BadGuy3_House 3
+1322 place GAAIRC
+1322 killhouse BadGuy1_House 3
+1322 killhouse BadGuy2_House 3
+1322 killhouse BadGuy3_House 3
+1382 place GAAIRC
+1382 killhouse BadGuy1_House 3
+1382 killhouse BadGuy2_House 3
+1382 killhouse BadGuy3_House 3
+1442 place GAAIRC
+1442 killhouse BadGuy1_House 3
+1442 killhouse BadGuy2_House 3
+1442 killhouse BadGuy3_House 3
+1502 place GAAIRC
+1502 killhouse BadGuy1_House 3
+1502 killhouse BadGuy2_House 3
+1502 killhouse BadGuy3_House 3
+1562 place GAAIRC
+1562 killhouse BadGuy1_House 3
+1562 killhouse BadGuy2_House 3
+1562 killhouse BadGuy3_House 3
+1622 place GAAIRC
+1622 killhouse BadGuy1_House 3
+1622 killhouse BadGuy2_House 3
+1622 killhouse BadGuy3_House 3
+1682 place GAAIRC
+1682 killhouse BadGuy1_House 3
+1682 killhouse BadGuy2_House 3
+1682 killhouse BadGuy3_House 3
+1742 place GAAIRC
+1742 killhouse BadGuy1_House 3
+1742 killhouse BadGuy2_House 3
+1742 killhouse BadGuy3_House 3
+1802 place GAAIRC
+1802 killhouse BadGuy1_House 3
+1802 killhouse BadGuy2_House 3
+1802 killhouse BadGuy3_House 3
+1862 place GAAIRC
+1862 killhouse BadGuy1_House 3
+1862 killhouse BadGuy2_House 3
+1862 killhouse BadGuy3_House 3
+1922 place GAAIRC
+1922 killhouse BadGuy1_House 3
+1922 killhouse BadGuy2_House 3
+1922 killhouse BadGuy3_House 3
+1982 place GAAIRC
+1982 killhouse BadGuy1_House 3
+1982 killhouse BadGuy2_House 3
+1982 killhouse BadGuy3_House 3
+2042 place GAAIRC
+2042 killhouse BadGuy1_House 3
+2042 killhouse BadGuy2_House 3
+2042 killhouse BadGuy3_House 3
+2102 place GAAIRC
+2102 killhouse BadGuy1_House 3
+2102 killhouse BadGuy2_House 3
+2102 killhouse BadGuy3_House 3
+2162 place GAAIRC
+2162 killhouse BadGuy1_House 3
+2162 killhouse BadGuy2_House 3
+2162 killhouse BadGuy3_House 3
+2202 produce GAAIRC
+2203 place GAAIRC
+2203 killhouse BadGuy1_House 3
+2203 killhouse BadGuy2_House 3
+2203 killhouse BadGuy3_House 3
+2263 place GAAIRC
+2263 killhouse BadGuy1_House 3
+2263 killhouse BadGuy2_House 3
+2263 killhouse BadGuy3_House 3
+2323 place GAAIRC
+2323 killhouse BadGuy1_House 3
+2323 killhouse BadGuy2_House 3
+2323 killhouse BadGuy3_House 3
+2383 place GAAIRC
+2383 killhouse BadGuy1_House 3
+2383 killhouse BadGuy2_House 3
+2383 killhouse BadGuy3_House 3
+2443 place GAAIRC
+2443 killhouse BadGuy1_House 3
+2443 killhouse BadGuy2_House 3
+2443 killhouse BadGuy3_House 3
+2503 place GAAIRC
+2503 killhouse BadGuy1_House 3
+2503 killhouse BadGuy2_House 3
+2503 killhouse BadGuy3_House 3
+2563 place GAAIRC
+2563 killhouse BadGuy1_House 3
+2563 killhouse BadGuy2_House 3
+2563 killhouse BadGuy3_House 3
+2623 place GAAIRC
+2623 killhouse BadGuy1_House 3
+2623 killhouse BadGuy2_House 3
+2623 killhouse BadGuy3_House 3
+2683 place GAAIRC
+2683 killhouse BadGuy1_House 3
+2683 killhouse BadGuy2_House 3
+2683 killhouse BadGuy3_House 3
+2743 place GAAIRC
+2743 killhouse BadGuy1_House 3
+2743 killhouse BadGuy2_House 3
+2743 killhouse BadGuy3_House 3
+2803 place GAAIRC
+2803 killhouse BadGuy1_House 3
+2803 killhouse BadGuy2_House 3
+2803 killhouse BadGuy3_House 3
+2863 place GAAIRC
+2863 killhouse BadGuy1_House 3
+2863 killhouse BadGuy2_House 3
+2863 killhouse BadGuy3_House 3
+2923 place GAAIRC
+2923 killhouse BadGuy1_House 3
+2923 killhouse BadGuy2_House 3
+2923 killhouse BadGuy3_House 3
+2983 place GAAIRC
+2983 killhouse BadGuy1_House 3
+2983 killhouse BadGuy2_House 3
+2983 killhouse BadGuy3_House 3
+3043 place GAAIRC
+3043 killhouse BadGuy1_House 3
+3043 killhouse BadGuy2_House 3
+3043 killhouse BadGuy3_House 3
+3103 place GAAIRC
+3103 killhouse BadGuy1_House 3
+3103 killhouse BadGuy2_House 3
+3103 killhouse BadGuy3_House 3
+3163 place GAAIRC
+3163 killhouse BadGuy1_House 3
+3163 killhouse BadGuy2_House 3
+3163 killhouse BadGuy3_House 3
+3223 place GAAIRC
+3223 killhouse BadGuy1_House 3
+3223 killhouse BadGuy2_House 3
+3223 killhouse BadGuy3_House 3
+3283 place GAAIRC
+3283 killhouse BadGuy1_House 3
+3283 killhouse BadGuy2_House 3
+3283 killhouse BadGuy3_House 3
+3343 place GAAIRC
+3343 killhouse BadGuy1_House 3
+3343 killhouse BadGuy2_House 3
+3343 killhouse BadGuy3_House 3
+3403 place GAAIRC
+3403 killhouse BadGuy1_House 3
+3403 killhouse BadGuy2_House 3
+3403 killhouse BadGuy3_House 3
+3463 place GAAIRC
+3463 killhouse BadGuy1_House 3
+3463 killhouse BadGuy2_House 3
+3463 killhouse BadGuy3_House 3
+3503 produce GAPOWR
+3504 place GAPOWR
+3504 killhouse BadGuy1_House 3
+3504 killhouse BadGuy2_House 3
+3504 killhouse BadGuy3_House 3
+3564 place GAPOWR
+3564 killhouse BadGuy1_House 3
+3564 killhouse BadGuy2_House 3
+3564 killhouse BadGuy3_House 3
+3624 place GAPOWR
+3624 killhouse BadGuy1_House 3
+3624 killhouse BadGuy2_House 3
+3624 killhouse BadGuy3_House 3
+3684 place GAPOWR
+3684 killhouse BadGuy1_House 3
+3684 killhouse BadGuy2_House 3
+3684 killhouse BadGuy3_House 3
+3744 place GAPOWR
+3744 killhouse BadGuy1_House 3
+3744 killhouse BadGuy2_House 3
+3744 killhouse BadGuy3_House 3
+3804 place GAPOWR
+3804 killhouse BadGuy1_House 3
+3804 killhouse BadGuy2_House 3
+3804 killhouse BadGuy3_House 3
+3864 place GAPOWR
+3864 killhouse BadGuy1_House 3
+3864 killhouse BadGuy2_House 3
+3864 killhouse BadGuy3_House 3
+3924 place GAPOWR
+3924 killhouse BadGuy1_House 3
+3924 killhouse BadGuy2_House 3
+3924 killhouse BadGuy3_House 3
+3984 place GAPOWR
+3984 killhouse BadGuy1_House 3
+3984 killhouse BadGuy2_House 3
+3984 killhouse BadGuy3_House 3
+4044 place GAPOWR
+4044 killhouse BadGuy1_House 3
+4044 killhouse BadGuy2_House 3
+4044 killhouse BadGuy3_House 3
+4104 place GAPOWR
+4104 killhouse BadGuy1_House 3
+4104 killhouse BadGuy2_House 3
+4104 killhouse BadGuy3_House 3
+4164 place GAPOWR
+4164 killhouse BadGuy1_House 3
+4164 killhouse BadGuy2_House 3
+4164 killhouse BadGuy3_House 3
+4224 place GAPOWR
+4224 killhouse BadGuy1_House 3
+4224 killhouse BadGuy2_House 3
+4224 killhouse BadGuy3_House 3
+4284 place GAPOWR
+4284 killhouse BadGuy1_House 3
+4284 killhouse BadGuy2_House 3
+4284 killhouse BadGuy3_House 3
+4344 place GAPOWR
+4344 killhouse BadGuy1_House 3
+4344 killhouse BadGuy2_House 3
+4344 killhouse BadGuy3_House 3
+4404 place GAPOWR
+4404 killhouse BadGuy1_House 3
+4404 killhouse BadGuy2_House 3
+4404 killhouse BadGuy3_House 3
+4464 place GAPOWR
+4464 killhouse BadGuy1_House 3
+4464 killhouse BadGuy2_House 3
+4464 killhouse BadGuy3_House 3
+4524 place GAPOWR
+4524 killhouse BadGuy1_House 3
+4524 killhouse BadGuy2_House 3
+4524 killhouse BadGuy3_House 3
+4584 place GAPOWR
+4584 killhouse BadGuy1_House 3
+4584 killhouse BadGuy2_House 3
+4584 killhouse BadGuy3_House 3
+4644 place GAPOWR
+4644 killhouse BadGuy1_House 3
+4644 killhouse BadGuy2_House 3
+4644 killhouse BadGuy3_House 3
+4704 place GAPOWR
+4704 killhouse BadGuy1_House 3
+4704 killhouse BadGuy2_House 3
+4704 killhouse BadGuy3_House 3
+4764 place GAPOWR
+4764 killhouse BadGuy1_House 3
+4764 killhouse BadGuy2_House 3
+4764 killhouse BadGuy3_House 3
+4804 produce GAAIRC
+4805 place GAAIRC
+4805 killhouse BadGuy1_House 3
+4805 killhouse BadGuy2_House 3
+4805 killhouse BadGuy3_House 3
+4865 place GAAIRC
+4865 killhouse BadGuy1_House 3
+4865 killhouse BadGuy2_House 3
+4865 killhouse BadGuy3_House 3
+4925 place GAAIRC
+4925 killhouse BadGuy1_House 3
+4925 killhouse BadGuy2_House 3
+4925 killhouse BadGuy3_House 3
+4985 place GAAIRC
+4985 killhouse BadGuy1_House 3
+4985 killhouse BadGuy2_House 3
+4985 killhouse BadGuy3_House 3
+5045 place GAAIRC
+5045 killhouse BadGuy1_House 3
+5045 killhouse BadGuy2_House 3
+5045 killhouse BadGuy3_House 3
+5105 place GAAIRC
+5105 killhouse BadGuy1_House 3
+5105 killhouse BadGuy2_House 3
+5105 killhouse BadGuy3_House 3
+5165 place GAAIRC
+5165 killhouse BadGuy1_House 3
+5165 killhouse BadGuy2_House 3
+5165 killhouse BadGuy3_House 3
+5225 place GAAIRC
+5225 killhouse BadGuy1_House 3
+5225 killhouse BadGuy2_House 3
+5225 killhouse BadGuy3_House 3
+5285 place GAAIRC
+5285 killhouse BadGuy1_House 3
+5285 killhouse BadGuy2_House 3
+5285 killhouse BadGuy3_House 3
+5345 place GAAIRC
+5345 killhouse BadGuy1_House 3
+5345 killhouse BadGuy2_House 3
+5345 killhouse BadGuy3_House 3
+5405 place GAAIRC
+5405 killhouse BadGuy1_House 3
+5405 killhouse BadGuy2_House 3
+5405 killhouse BadGuy3_House 3
+5465 place GAAIRC
+5465 killhouse BadGuy1_House 3
+5465 killhouse BadGuy2_House 3
+5465 killhouse BadGuy3_House 3
+5525 place GAAIRC
+5525 killhouse BadGuy1_House 3
+5525 killhouse BadGuy2_House 3
+5525 killhouse BadGuy3_House 3
+5585 place GAAIRC
+5585 killhouse BadGuy1_House 3
+5585 killhouse BadGuy2_House 3
+5585 killhouse BadGuy3_House 3
+5645 place GAAIRC
+5645 killhouse BadGuy1_House 3
+5645 killhouse BadGuy2_House 3
+5645 killhouse BadGuy3_House 3
+5705 place GAAIRC
+5705 killhouse BadGuy1_House 3
+5705 killhouse BadGuy2_House 3
+5705 killhouse BadGuy3_House 3
+5765 place GAAIRC
+5765 killhouse BadGuy1_House 3
+5765 killhouse BadGuy2_House 3
+5765 killhouse BadGuy3_House 3
+5825 place GAAIRC
+5825 killhouse BadGuy1_House 3
+5825 killhouse BadGuy2_House 3
+5825 killhouse BadGuy3_House 3
+5885 place GAAIRC
+5885 killhouse BadGuy1_House 3
+5885 killhouse BadGuy2_House 3
+5885 killhouse BadGuy3_House 3
+5945 place GAAIRC
+5945 killhouse BadGuy1_House 3
+5945 killhouse BadGuy2_House 3
+5945 killhouse BadGuy3_House 3
+6005 place GAAIRC
+6005 killhouse BadGuy1_House 3
+6005 killhouse BadGuy2_House 3
+6005 killhouse BadGuy3_House 3
+6065 place GAAIRC
+6065 killhouse BadGuy1_House 3
+6065 killhouse BadGuy2_House 3
+6065 killhouse BadGuy3_House 3
+6105 produce GAAIRC
+6106 place GAAIRC
+6106 killhouse BadGuy1_House 3
+6106 killhouse BadGuy2_House 3
+6106 killhouse BadGuy3_House 3
+6166 place GAAIRC
+6166 killhouse BadGuy1_House 3
+6166 killhouse BadGuy2_House 3
+6166 killhouse BadGuy3_House 3
+6226 place GAAIRC
+6226 killhouse BadGuy1_House 3
+6226 killhouse BadGuy2_House 3
+6226 killhouse BadGuy3_House 3
+6286 place GAAIRC
+6286 killhouse BadGuy1_House 3
+6286 killhouse BadGuy2_House 3
+6286 killhouse BadGuy3_House 3
+6346 place GAAIRC
+6346 killhouse BadGuy1_House 3
+6346 killhouse BadGuy2_House 3
+6346 killhouse BadGuy3_House 3
+6406 place GAAIRC
+6406 killhouse BadGuy1_House 3
+6406 killhouse BadGuy2_House 3
+6406 killhouse BadGuy3_House 3
+6466 place GAAIRC
+6466 killhouse BadGuy1_House 3
+6466 killhouse BadGuy2_House 3
+6466 killhouse BadGuy3_House 3
+6526 place GAAIRC
+6526 killhouse BadGuy1_House 3
+6526 killhouse BadGuy2_House 3
+6526 killhouse BadGuy3_House 3
+6586 place GAAIRC
+6586 killhouse BadGuy1_House 3
+6586 killhouse BadGuy2_House 3
+6586 killhouse BadGuy3_House 3
+6646 place GAAIRC
+6646 killhouse BadGuy1_House 3
+6646 killhouse BadGuy2_House 3
+6646 killhouse BadGuy3_House 3
+6706 place GAAIRC
+6706 killhouse BadGuy1_House 3
+6706 killhouse BadGuy2_House 3
+6706 killhouse BadGuy3_House 3
+6766 place GAAIRC
+6766 killhouse BadGuy1_House 3
+6766 killhouse BadGuy2_House 3
+6766 killhouse BadGuy3_House 3
+6826 place GAAIRC
+6826 killhouse BadGuy1_House 3
+6826 killhouse BadGuy2_House 3
+6826 killhouse BadGuy3_House 3
+6886 place GAAIRC
+6886 killhouse BadGuy1_House 3
+6886 killhouse BadGuy2_House 3
+6886 killhouse BadGuy3_House 3
+6946 place GAAIRC
+6946 killhouse BadGuy1_House 3
+6946 killhouse BadGuy2_House 3
+6946 killhouse BadGuy3_House 3
+7006 place GAAIRC
+7006 killhouse BadGuy1_House 3
+7006 killhouse BadGuy2_House 3
+7006 killhouse BadGuy3_House 3
+7066 place GAAIRC
+7066 killhouse BadGuy1_House 3
+7066 killhouse BadGuy2_House 3
+7066 killhouse BadGuy3_House 3
+7126 place GAAIRC
+7126 killhouse BadGuy1_House 3
+7126 killhouse BadGuy2_House 3
+7126 killhouse BadGuy3_House 3
+7186 place GAAIRC
+7186 killhouse BadGuy1_House 3
+7186 killhouse BadGuy2_House 3
+7186 killhouse BadGuy3_House 3
+7246 place GAAIRC
+7246 killhouse BadGuy1_House 3
+7246 killhouse BadGuy2_House 3
+7246 killhouse BadGuy3_House 3
+7306 place GAAIRC
+7306 killhouse BadGuy1_House 3
+7306 killhouse BadGuy2_House 3
+7306 killhouse BadGuy3_House 3
+7366 place GAAIRC
+7366 killhouse BadGuy1_House 3
+7366 killhouse BadGuy2_House 3
+7366 killhouse BadGuy3_House 3
+7406 killhouse BadGuy1_House 3
+7406 killhouse BadGuy2_House 3
+7406 killhouse BadGuy3_House 3
+7406 place ORCA
+7406 produce ORCA
+7466 killhouse BadGuy1_House 3
+7466 killhouse BadGuy2_House 3
+7466 killhouse BadGuy3_House 3
+7466 place ORCA
+7466 produce ORCA
+7526 killhouse BadGuy1_House 3
+7526 killhouse BadGuy2_House 3
+7526 killhouse BadGuy3_House 3
+7526 place ORCA
+7526 produce ORCA
+7586 killhouse BadGuy1_House 3
+7586 killhouse BadGuy2_House 3
+7586 killhouse BadGuy3_House 3
+7586 place ORCA
+7586 produce ORCA
+7646 killhouse BadGuy1_House 3
+7646 killhouse BadGuy2_House 3
+7646 killhouse BadGuy3_House 3
+7646 place ORCA
+7646 produce ORCA
+7706 killhouse BadGuy1_House 3
+7706 killhouse BadGuy2_House 3
+7706 killhouse BadGuy3_House 3
+7706 place ORCA
+7706 produce ORCA
+7766 killhouse BadGuy1_House 3
+7766 killhouse BadGuy2_House 3
+7766 killhouse BadGuy3_House 3
+7766 place ORCA
+7766 produce ORCA
+7826 killhouse BadGuy1_House 3
+7826 killhouse BadGuy2_House 3
+7826 killhouse BadGuy3_House 3
+7826 place ORCA
+7826 produce ORCA
+7886 killhouse BadGuy1_House 3
+7886 killhouse BadGuy2_House 3
+7886 killhouse BadGuy3_House 3
+7886 place ORCA
+7886 produce ORCA
+7946 killhouse BadGuy1_House 3
+7946 killhouse BadGuy2_House 3
+7946 killhouse BadGuy3_House 3
+7946 place ORCA
+7946 produce ORCA
+8006 killhouse BadGuy1_House 3
+8006 killhouse BadGuy2_House 3
+8006 killhouse BadGuy3_House 3
+8006 place ORCA
+8006 produce ORCA
+8066 killhouse BadGuy1_House 3
+8066 killhouse BadGuy2_House 3
+8066 killhouse BadGuy3_House 3
+8066 place ORCA
+8066 produce ORCA
+8126 killhouse BadGuy1_House 3
+8126 killhouse BadGuy2_House 3
+8126 killhouse BadGuy3_House 3
+8126 place ORCA
+8126 produce ORCA
+8186 killhouse BadGuy1_House 3
+8186 killhouse BadGuy2_House 3
+8186 killhouse BadGuy3_House 3
+8186 place ORCA
+8186 produce ORCA
+8246 killhouse BadGuy1_House 3
+8246 killhouse BadGuy2_House 3
+8246 killhouse BadGuy3_House 3
+8246 place ORCA
+8246 produce ORCA
+8306 killhouse BadGuy1_House 3
+8306 killhouse BadGuy2_House 3
+8306 killhouse BadGuy3_House 3
+8306 place ORCA
+8306 produce ORCA
+8366 killhouse BadGuy1_House 3
+8366 killhouse BadGuy2_House 3
+8366 killhouse BadGuy3_House 3
+8366 place ORCA
+8366 produce ORCA
+8426 killhouse BadGuy1_House 3
+8426 killhouse BadGuy2_House 3
+8426 killhouse BadGuy3_House 3
+8426 place ORCA
+8426 produce ORCA
+8486 killhouse BadGuy1_House 3
+8486 killhouse BadGuy2_House 3
+8486 killhouse BadGuy3_House 3
+8486 place ORCA
+8486 produce ORCA
+8546 killhouse BadGuy1_House 3
+8546 killhouse BadGuy2_House 3
+8546 killhouse BadGuy3_House 3
+8546 place ORCA
+8546 produce ORCA
+8606 killhouse BadGuy1_House 3
+8606 killhouse BadGuy2_House 3
+8606 killhouse BadGuy3_House 3
+8606 place ORCA
+8606 produce ORCA
+8666 killhouse BadGuy1_House 3
+8666 killhouse BadGuy2_House 3
+8666 killhouse BadGuy3_House 3
+8666 place ORCA
+8666 produce ORCA
+8726 killhouse BadGuy1_House 3
+8726 killhouse BadGuy2_House 3
+8726 killhouse BadGuy3_House 3
+8726 place ORCA
+8726 produce ORCA
+8786 killhouse BadGuy1_House 3
+8786 killhouse BadGuy2_House 3
+8786 killhouse BadGuy3_House 3
+8786 place ORCA
+8786 produce ORCA
+8846 killhouse BadGuy1_House 3
+8846 killhouse BadGuy2_House 3
+8846 killhouse BadGuy3_House 3
+8846 place ORCA
+8846 produce ORCA
+8906 killhouse BadGuy1_House 3
+8906 killhouse BadGuy2_House 3
+8906 killhouse BadGuy3_House 3
+8906 place ORCA
+8906 produce ORCA
+8966 killhouse BadGuy1_House 3
+8966 killhouse BadGuy2_House 3
+8966 killhouse BadGuy3_House 3
+8966 place ORCA
+8966 produce ORCA
+9026 killhouse BadGuy1_House 3
+9026 killhouse BadGuy2_House 3
+9026 killhouse BadGuy3_House 3
+9026 place ORCA
+9026 produce ORCA
+9086 killhouse BadGuy1_House 3
+9086 killhouse BadGuy2_House 3
+9086 killhouse BadGuy3_House 3
+9086 place ORCA
+9086 produce ORCA
+9146 killhouse BadGuy1_House 3
+9146 killhouse BadGuy2_House 3
+9146 killhouse BadGuy3_House 3
+9146 place ORCA
+9146 produce ORCA
+9206 killhouse BadGuy1_House 3
+9206 killhouse BadGuy2_House 3
+9206 killhouse BadGuy3_House 3
+9206 place ORCA
+9206 produce ORCA
+9266 killhouse BadGuy1_House 3
+9266 killhouse BadGuy2_House 3
+9266 killhouse BadGuy3_House 3
+9266 place ORCA
+9266 produce ORCA
+9326 killhouse BadGuy1_House 3
+9326 killhouse BadGuy2_House 3
+9326 killhouse BadGuy3_House 3
+9326 place ORCA
+9326 produce ORCA
+9386 killhouse BadGuy1_House 3
+9386 killhouse BadGuy2_House 3
+9386 killhouse BadGuy3_House 3
+9386 place ORCA
+9386 produce ORCA
+9446 killhouse BadGuy1_House 3
+9446 killhouse BadGuy2_House 3
+9446 killhouse BadGuy3_House 3
+9446 place ORCA
+9446 produce ORCA
+9506 killhouse BadGuy1_House 3
+9506 killhouse BadGuy2_House 3
+9506 killhouse BadGuy3_House 3
+9506 place ORCA
+9506 produce ORCA
+9566 killhouse BadGuy1_House 3
+9566 killhouse BadGuy2_House 3
+9566 killhouse BadGuy3_House 3
+9566 place ORCA
+9566 produce ORCA
+9626 killhouse BadGuy1_House 3
+9626 killhouse BadGuy2_House 3
+9626 killhouse BadGuy3_House 3
+9626 place ORCA
+9626 produce ORCA
+9686 killhouse BadGuy1_House 3
+9686 killhouse BadGuy2_House 3
+9686 killhouse BadGuy3_House 3
+9686 place ORCA
+9686 produce ORCA
+9746 killhouse BadGuy1_House 3
+9746 killhouse BadGuy2_House 3
+9746 killhouse BadGuy3_House 3
+9746 place ORCA
+9746 produce ORCA
+9806 killhouse BadGuy1_House 3
+9806 killhouse BadGuy2_House 3
+9806 killhouse BadGuy3_House 3
+9806 place ORCA
+9806 produce ORCA
+9866 killhouse BadGuy1_House 3
+9866 killhouse BadGuy2_House 3
+9866 killhouse BadGuy3_House 3
+9866 place ORCA
+9866 produce ORCA
+9926 killhouse BadGuy1_House 3
+9926 killhouse BadGuy2_House 3
+9926 killhouse BadGuy3_House 3
+9926 place ORCA
+9926 produce ORCA
+9986 killhouse BadGuy1_House 3
+9986 killhouse BadGuy2_House 3
+9986 killhouse BadGuy3_House 3
+9986 place ORCA
+9986 produce ORCA
+10046 killhouse BadGuy1_House 3
+10046 killhouse BadGuy2_House 3
+10046 killhouse BadGuy3_House 3
+10046 place ORCA
+10046 produce ORCA
+10106 killhouse BadGuy1_House 3
+10106 killhouse BadGuy2_House 3
+10106 killhouse BadGuy3_House 3
+10106 place ORCA
+10106 produce ORCA
+10166 killhouse BadGuy1_House 3
+10166 killhouse BadGuy2_House 3
+10166 killhouse BadGuy3_House 3
+10166 place ORCA
+10166 produce ORCA
+10226 killhouse BadGuy1_House 3
+10226 killhouse BadGuy2_House 3
+10226 killhouse BadGuy3_House 3
+10226 place ORCA
+10226 produce ORCA
+10286 killhouse BadGuy1_House 3
+10286 killhouse BadGuy2_House 3
+10286 killhouse BadGuy3_House 3
+10286 place ORCA
+10286 produce ORCA
+10346 killhouse BadGuy1_House 3
+10346 killhouse BadGuy2_House 3
+10346 killhouse BadGuy3_House 3
+10346 place ORCA
+10346 produce ORCA
+10406 killhouse BadGuy1_House 3
+10406 killhouse BadGuy2_House 3
+10406 killhouse BadGuy3_House 3
+10406 place ORCA
+10406 produce ORCA
+10466 killhouse BadGuy1_House 3
+10466 killhouse BadGuy2_House 3
+10466 killhouse BadGuy3_House 3
+10466 place ORCA
+10466 produce ORCA
+10526 killhouse BadGuy1_House 3
+10526 killhouse BadGuy2_House 3
+10526 killhouse BadGuy3_House 3
+10526 place ORCA
+10526 produce ORCA
+10586 killhouse BadGuy1_House 3
+10586 killhouse BadGuy2_House 3
+10586 killhouse BadGuy3_House 3
+10586 place ORCA
+10586 produce ORCA
+10646 killhouse BadGuy1_House 3
+10646 killhouse BadGuy2_House 3
+10646 killhouse BadGuy3_House 3
+10646 place ORCA
+10646 produce ORCA
+10706 killhouse BadGuy1_House 3
+10706 killhouse BadGuy2_House 3
+10706 killhouse BadGuy3_House 3
+10706 place ORCA
+10706 produce ORCA
+10766 killhouse BadGuy1_House 3
+10766 killhouse BadGuy2_House 3
+10766 killhouse BadGuy3_House 3
+10766 place ORCA
+10766 produce ORCA
+10826 killhouse BadGuy1_House 3
+10826 killhouse BadGuy2_House 3
+10826 killhouse BadGuy3_House 3
+10826 place ORCA
+10826 produce ORCA
+10886 killhouse BadGuy1_House 3
+10886 killhouse BadGuy2_House 3
+10886 killhouse BadGuy3_House 3
+10886 place ORCA
+10886 produce ORCA
+10946 killhouse BadGuy1_House 3
+10946 killhouse BadGuy2_House 3
+10946 killhouse BadGuy3_House 3
+10946 place ORCA
+10946 produce ORCA
+11006 killhouse BadGuy1_House 3
+11006 killhouse BadGuy2_House 3
+11006 killhouse BadGuy3_House 3
+11006 place ORCA
+11006 produce ORCA
+11066 killhouse BadGuy1_House 3
+11066 killhouse BadGuy2_House 3
+11066 killhouse BadGuy3_House 3
+11066 place ORCA
+11066 produce ORCA
+11126 killhouse BadGuy1_House 3
+11126 killhouse BadGuy2_House 3
+11126 killhouse BadGuy3_House 3
+11126 place ORCA
+11126 produce ORCA
+11186 killhouse BadGuy1_House 3
+11186 killhouse BadGuy2_House 3
+11186 killhouse BadGuy3_House 3
+11186 place ORCA
+11186 produce ORCA
+11246 killhouse BadGuy1_House 3
+11246 killhouse BadGuy2_House 3
+11246 killhouse BadGuy3_House 3
+11246 place ORCA
+11246 produce ORCA
+11306 killhouse BadGuy1_House 3
+11306 killhouse BadGuy2_House 3
+11306 killhouse BadGuy3_House 3
+11306 place ORCA
+11306 produce ORCA
+11366 killhouse BadGuy1_House 3
+11366 killhouse BadGuy2_House 3
+11366 killhouse BadGuy3_House 3
+11366 place ORCA
+11366 produce ORCA
+11426 killhouse BadGuy1_House 3
+11426 killhouse BadGuy2_House 3
+11426 killhouse BadGuy3_House 3
+11426 place ORCA
+11426 produce ORCA
+11486 killhouse BadGuy1_House 3
+11486 killhouse BadGuy2_House 3
+11486 killhouse BadGuy3_House 3
+11486 place ORCA
+11486 produce ORCA
+11546 killhouse BadGuy1_House 3
+11546 killhouse BadGuy2_House 3
+11546 killhouse BadGuy3_House 3
+11546 place ORCA
+11546 produce ORCA
+11606 killhouse BadGuy1_House 3
+11606 killhouse BadGuy2_House 3
+11606 killhouse BadGuy3_House 3
+11606 place ORCA
+11606 produce ORCA
+11666 killhouse BadGuy1_House 3
+11666 killhouse BadGuy2_House 3
+11666 killhouse BadGuy3_House 3
+11666 place ORCA
+11666 produce ORCA
+11726 killhouse BadGuy1_House 3
+11726 killhouse BadGuy2_House 3
+11726 killhouse BadGuy3_House 3
+11726 place ORCA
+11726 produce ORCA
+11786 killhouse BadGuy1_House 3
+11786 killhouse BadGuy2_House 3
+11786 killhouse BadGuy3_House 3
+11786 place ORCA
+11786 produce ORCA
+11846 killhouse BadGuy1_House 3
+11846 killhouse BadGuy2_House 3
+11846 killhouse BadGuy3_House 3
+11846 place ORCA
+11846 produce ORCA
+11906 killhouse BadGuy1_House 3
+11906 killhouse BadGuy2_House 3
+11906 killhouse BadGuy3_House 3
+11906 place ORCA
+11906 produce ORCA
+11966 killhouse BadGuy1_House 3
+11966 killhouse BadGuy2_House 3
+11966 killhouse BadGuy3_House 3
+11966 place ORCA
+11966 produce ORCA
+12026 killhouse BadGuy1_House 3
+12026 killhouse BadGuy2_House 3
+12026 killhouse BadGuy3_House 3
+12026 place ORCA
+12026 produce ORCA
+12086 killhouse BadGuy1_House 3
+12086 killhouse BadGuy2_House 3
+12086 killhouse BadGuy3_House 3
+12086 place ORCA
+12086 produce ORCA
+12146 killhouse BadGuy1_House 3
+12146 killhouse BadGuy2_House 3
+12146 killhouse BadGuy3_House 3
+12146 place ORCA
+12146 produce ORCA
+12206 killhouse BadGuy1_House 3
+12206 killhouse BadGuy2_House 3
+12206 killhouse BadGuy3_House 3
+12206 place ORCA
+12206 produce ORCA
+12266 killhouse BadGuy1_House 3
+12266 killhouse BadGuy2_House 3
+12266 killhouse BadGuy3_House 3
+12266 place ORCA
+12266 produce ORCA
+12326 killhouse BadGuy1_House 3
+12326 killhouse BadGuy2_House 3
+12326 killhouse BadGuy3_House 3
+12326 place ORCA
+12326 produce ORCA
+12386 killhouse BadGuy1_House 3
+12386 killhouse BadGuy2_House 3
+12386 killhouse BadGuy3_House 3
+12386 place ORCA
+12386 produce ORCA
+12446 killhouse BadGuy1_House 3
+12446 killhouse BadGuy2_House 3
+12446 killhouse BadGuy3_House 3
+12446 place ORCA
+12446 produce ORCA
+12506 killhouse BadGuy1_House 3
+12506 killhouse BadGuy2_House 3
+12506 killhouse BadGuy3_House 3
+12506 place ORCA
+12506 produce ORCA
+12566 killhouse BadGuy1_House 3
+12566 killhouse BadGuy2_House 3
+12566 killhouse BadGuy3_House 3
+12566 place ORCA
+12566 produce ORCA
+12626 killhouse BadGuy1_House 3
+12626 killhouse BadGuy2_House 3
+12626 killhouse BadGuy3_House 3
+12626 place ORCA
+12626 produce ORCA
+12686 killhouse BadGuy1_House 3
+12686 killhouse BadGuy2_House 3
+12686 killhouse BadGuy3_House 3
+12686 place ORCA
+12686 produce ORCA
+12746 killhouse BadGuy1_House 3
+12746 killhouse BadGuy2_House 3
+12746 killhouse BadGuy3_House 3
+12746 place ORCA
+12746 produce ORCA
+12806 killhouse BadGuy1_House 3
+12806 killhouse BadGuy2_House 3
+12806 killhouse BadGuy3_House 3
+12806 place ORCA
+12806 produce ORCA
+12866 killhouse BadGuy1_House 3
+12866 killhouse BadGuy2_House 3
+12866 killhouse BadGuy3_House 3
+12866 place ORCA
+12866 produce ORCA
+12926 killhouse BadGuy1_House 3
+12926 killhouse BadGuy2_House 3
+12926 killhouse BadGuy3_House 3
+12926 place ORCA
+12926 produce ORCA
+12986 killhouse BadGuy1_House 3
+12986 killhouse BadGuy2_House 3
+12986 killhouse BadGuy3_House 3
+12986 place ORCA
+12986 produce ORCA
+13046 killhouse BadGuy1_House 3
+13046 killhouse BadGuy2_House 3
+13046 killhouse BadGuy3_House 3
+13046 place ORCA
+13046 produce ORCA
+13106 killhouse BadGuy1_House 3
+13106 killhouse BadGuy2_House 3
+13106 killhouse BadGuy3_House 3
+13106 place ORCA
+13106 produce ORCA
+13166 killhouse BadGuy1_House 3
+13166 killhouse BadGuy2_House 3
+13166 killhouse BadGuy3_House 3
+13166 place ORCA
+13166 produce ORCA
+13226 killhouse BadGuy1_House 3
+13226 killhouse BadGuy2_House 3
+13226 killhouse BadGuy3_House 3
+13226 place ORCA
+13226 produce ORCA
+13286 killhouse BadGuy1_House 3
+13286 killhouse BadGuy2_House 3
+13286 killhouse BadGuy3_House 3
+13286 place ORCA
+13286 produce ORCA
+13346 killhouse BadGuy1_House 3
+13346 killhouse BadGuy2_House 3
+13346 killhouse BadGuy3_House 3
+13346 place ORCA
+13346 produce ORCA
+13406 killhouse BadGuy1_House 3
+13406 killhouse BadGuy2_House 3
+13406 killhouse BadGuy3_House 3
+13406 place ORCA
+13406 produce ORCA
+13466 killhouse BadGuy1_House 3
+13466 killhouse BadGuy2_House 3
+13466 killhouse BadGuy3_House 3
+13466 place ORCA
+13466 produce ORCA
+13526 killhouse BadGuy1_House 3
+13526 killhouse BadGuy2_House 3
+13526 killhouse BadGuy3_House 3
+13526 place ORCA
+13526 produce ORCA
+13586 killhouse BadGuy1_House 3
+13586 killhouse BadGuy2_House 3
+13586 killhouse BadGuy3_House 3
+13586 place ORCA
+13586 produce ORCA
+13646 killhouse BadGuy1_House 3
+13646 killhouse BadGuy2_House 3
+13646 killhouse BadGuy3_House 3
+13646 place ORCA
+13646 produce ORCA
+13706 killhouse BadGuy1_House 3
+13706 killhouse BadGuy2_House 3
+13706 killhouse BadGuy3_House 3
+13706 place ORCA
+13706 produce ORCA
+13766 killhouse BadGuy1_House 3
+13766 killhouse BadGuy2_House 3
+13766 killhouse BadGuy3_House 3
+13766 place ORCA
+13766 produce ORCA
+13826 killhouse BadGuy1_House 3
+13826 killhouse BadGuy2_House 3
+13826 killhouse BadGuy3_House 3
+13826 place ORCA
+13826 produce ORCA
+13886 killhouse BadGuy1_House 3
+13886 killhouse BadGuy2_House 3
+13886 killhouse BadGuy3_House 3
+13886 place ORCA
+13886 produce ORCA
+13946 killhouse BadGuy1_House 3
+13946 killhouse BadGuy2_House 3
+13946 killhouse BadGuy3_House 3
+13946 place ORCA
+13946 produce ORCA
+14006 killhouse BadGuy1_House 3
+14006 killhouse BadGuy2_House 3
+14006 killhouse BadGuy3_House 3
+14006 place ORCA
+14006 produce ORCA
+14066 killhouse BadGuy1_House 3
+14066 killhouse BadGuy2_House 3
+14066 killhouse BadGuy3_House 3
+14066 place ORCA
+14066 produce ORCA
+14126 killhouse BadGuy1_House 3
+14126 killhouse BadGuy2_House 3
+14126 killhouse BadGuy3_House 3
+14126 place ORCA
+14126 produce ORCA
+14186 killhouse BadGuy1_House 3
+14186 killhouse BadGuy2_House 3
+14186 killhouse BadGuy3_House 3
+14186 place ORCA
+14186 produce ORCA
+14246 killhouse BadGuy1_House 3
+14246 killhouse BadGuy2_House 3
+14246 killhouse BadGuy3_House 3
+14246 place ORCA
+14246 produce ORCA
+14306 killhouse BadGuy1_House 3
+14306 killhouse BadGuy2_House 3
+14306 killhouse BadGuy3_House 3
+14306 place ORCA
+14306 produce ORCA
+14366 killhouse BadGuy1_House 3
+14366 killhouse BadGuy2_House 3
+14366 killhouse BadGuy3_House 3
+14366 place ORCA
+14366 produce ORCA
+14426 killhouse BadGuy1_House 3
+14426 killhouse BadGuy2_House 3
+14426 killhouse BadGuy3_House 3
+14426 place ORCA
+14426 produce ORCA
+14486 killhouse BadGuy1_House 3
+14486 killhouse BadGuy2_House 3
+14486 killhouse BadGuy3_House 3
+14486 place ORCA
+14486 produce ORCA
+14546 killhouse BadGuy1_House 3
+14546 killhouse BadGuy2_House 3
+14546 killhouse BadGuy3_House 3
+14546 place ORCA
+14546 produce ORCA
+14606 killhouse BadGuy1_House 3
+14606 killhouse BadGuy2_House 3
+14606 killhouse BadGuy3_House 3
+14606 place ORCA
+14606 produce ORCA
+14666 killhouse BadGuy1_House 3
+14666 killhouse BadGuy2_House 3
+14666 killhouse BadGuy3_House 3
+14666 place ORCA
+14666 produce ORCA
+14726 killhouse BadGuy1_House 3
+14726 killhouse BadGuy2_House 3
+14726 killhouse BadGuy3_House 3
+14726 place ORCA
+14726 produce ORCA
+14786 killhouse BadGuy1_House 3
+14786 killhouse BadGuy2_House 3
+14786 killhouse BadGuy3_House 3
+14786 place ORCA
+14786 produce ORCA
+14846 killhouse BadGuy1_House 3
+14846 killhouse BadGuy2_House 3
+14846 killhouse BadGuy3_House 3
+14846 place ORCA
+14846 produce ORCA
+14906 killhouse BadGuy1_House 3
+14906 killhouse BadGuy2_House 3
+14906 killhouse BadGuy3_House 3
+14906 place ORCA
+14906 produce ORCA
+14966 killhouse BadGuy1_House 3
+14966 killhouse BadGuy2_House 3
+14966 killhouse BadGuy3_House 3
+14966 place ORCA
+14966 produce ORCA
+15026 killhouse BadGuy1_House 3
+15026 killhouse BadGuy2_House 3
+15026 killhouse BadGuy3_House 3
+15026 place ORCA
+15026 produce ORCA
+15086 killhouse BadGuy1_House 3
+15086 killhouse BadGuy2_House 3
+15086 killhouse BadGuy3_House 3
+15086 place ORCA
+15086 produce ORCA
+15146 killhouse BadGuy1_House 3
+15146 killhouse BadGuy2_House 3
+15146 killhouse BadGuy3_House 3
+15146 place ORCA
+15146 produce ORCA
+15206 killhouse BadGuy1_House 3
+15206 killhouse BadGuy2_House 3
+15206 killhouse BadGuy3_House 3
+15206 place ORCA
+15206 produce ORCA
+15266 killhouse BadGuy1_House 3
+15266 killhouse BadGuy2_House 3
+15266 killhouse BadGuy3_House 3
+15266 place ORCA
+15266 produce ORCA
+15326 killhouse BadGuy1_House 3
+15326 killhouse BadGuy2_House 3
+15326 killhouse BadGuy3_House 3
+15326 place ORCA
+15326 produce ORCA
+15386 killhouse BadGuy1_House 3
+15386 killhouse BadGuy2_House 3
+15386 killhouse BadGuy3_House 3
+15386 place ORCA
+15386 produce ORCA
+15446 killhouse BadGuy1_House 3
+15446 killhouse BadGuy2_House 3
+15446 killhouse BadGuy3_House 3
+15446 place ORCA
+15446 produce ORCA
+15506 killhouse BadGuy1_House 3
+15506 killhouse BadGuy2_House 3
+15506 killhouse BadGuy3_House 3
+15506 place ORCA
+15506 produce ORCA
+15566 killhouse BadGuy1_House 3
+15566 killhouse BadGuy2_House 3
+15566 killhouse BadGuy3_House 3
+15566 place ORCA
+15566 produce ORCA
+15626 killhouse BadGuy1_House 3
+15626 killhouse BadGuy2_House 3
+15626 killhouse BadGuy3_House 3
+15626 place ORCA
+15626 produce ORCA
+15686 killhouse BadGuy1_House 3
+15686 killhouse BadGuy2_House 3
+15686 killhouse BadGuy3_House 3
+15686 place ORCA
+15686 produce ORCA
+15746 killhouse BadGuy1_House 3
+15746 killhouse BadGuy2_House 3
+15746 killhouse BadGuy3_House 3
+15746 place ORCA
+15746 produce ORCA
+15806 killhouse BadGuy1_House 3
+15806 killhouse BadGuy2_House 3
+15806 killhouse BadGuy3_House 3
+15806 place ORCA
+15806 produce ORCA
+15866 killhouse BadGuy1_House 3
+15866 killhouse BadGuy2_House 3
+15866 killhouse BadGuy3_House 3
+15866 place ORCA
+15866 produce ORCA
+15926 killhouse BadGuy1_House 3
+15926 killhouse BadGuy2_House 3
+15926 killhouse BadGuy3_House 3
+15926 place ORCA
+15926 produce ORCA
+15986 killhouse BadGuy1_House 3
+15986 killhouse BadGuy2_House 3
+15986 killhouse BadGuy3_House 3
+15986 place ORCA
+15986 produce ORCA
+16046 killhouse BadGuy1_House 3
+16046 killhouse BadGuy2_House 3
+16046 killhouse BadGuy3_House 3
+16046 place ORCA
+16046 produce ORCA
+16106 killhouse BadGuy1_House 3
+16106 killhouse BadGuy2_House 3
+16106 killhouse BadGuy3_House 3
+16106 place ORCA
+16106 produce ORCA
+16166 killhouse BadGuy1_House 3
+16166 killhouse BadGuy2_House 3
+16166 killhouse BadGuy3_House 3
+16166 place ORCA
+16166 produce ORCA
+16226 killhouse BadGuy1_House 3
+16226 killhouse BadGuy2_House 3
+16226 killhouse BadGuy3_House 3
+16226 place ORCA
+16226 produce ORCA
+16286 killhouse BadGuy1_House 3
+16286 killhouse BadGuy2_House 3
+16286 killhouse BadGuy3_House 3
+16286 place ORCA
+16286 produce ORCA
+16346 killhouse BadGuy1_House 3
+16346 killhouse BadGuy2_House 3
+16346 killhouse BadGuy3_House 3
+16346 place ORCA
+16346 produce ORCA
+16406 killhouse BadGuy1_House 3
+16406 killhouse BadGuy2_House 3
+16406 killhouse BadGuy3_House 3
+16406 place ORCA
+16406 produce ORCA
+16466 killhouse BadGuy1_House 3
+16466 killhouse BadGuy2_House 3
+16466 killhouse BadGuy3_House 3
+16466 place ORCA
+16466 produce ORCA
+16526 killhouse BadGuy1_House 3
+16526 killhouse BadGuy2_House 3
+16526 killhouse BadGuy3_House 3
+16526 place ORCA
+16526 produce ORCA
+16586 killhouse BadGuy1_House 3
+16586 killhouse BadGuy2_House 3
+16586 killhouse BadGuy3_House 3
+16586 place ORCA
+16586 produce ORCA
+16646 killhouse BadGuy1_House 3
+16646 killhouse BadGuy2_House 3
+16646 killhouse BadGuy3_House 3
+16646 place ORCA
+16646 produce ORCA
+16706 killhouse BadGuy1_House 3
+16706 killhouse BadGuy2_House 3
+16706 killhouse BadGuy3_House 3
+16706 place ORCA
+16706 produce ORCA
+16766 killhouse BadGuy1_House 3
+16766 killhouse BadGuy2_House 3
+16766 killhouse BadGuy3_House 3
+16766 place ORCA
+16766 produce ORCA
+16826 killhouse BadGuy1_House 3
+16826 killhouse BadGuy2_House 3
+16826 killhouse BadGuy3_House 3
+16826 place ORCA
+16826 produce ORCA
+16886 killhouse BadGuy1_House 3
+16886 killhouse BadGuy2_House 3
+16886 killhouse BadGuy3_House 3
+16886 place ORCA
+16886 produce ORCA
+16946 killhouse BadGuy1_House 3
+16946 killhouse BadGuy2_House 3
+16946 killhouse BadGuy3_House 3
+16946 place ORCA
+16946 produce ORCA
+17006 killhouse BadGuy1_House 3
+17006 killhouse BadGuy2_House 3
+17006 killhouse BadGuy3_House 3
+17006 place ORCA
+17006 produce ORCA
+17066 killhouse BadGuy1_House 3
+17066 killhouse BadGuy2_House 3
+17066 killhouse BadGuy3_House 3
+17066 place ORCA
+17066 produce ORCA
+17126 killhouse BadGuy1_House 3
+17126 killhouse BadGuy2_House 3
+17126 killhouse BadGuy3_House 3
+17126 place ORCA
+17126 produce ORCA
+17186 killhouse BadGuy1_House 3
+17186 killhouse BadGuy2_House 3
+17186 killhouse BadGuy3_House 3
+17186 place ORCA
+17186 produce ORCA
+17246 killhouse BadGuy1_House 3
+17246 killhouse BadGuy2_House 3
+17246 killhouse BadGuy3_House 3
+17246 place ORCA
+17246 produce ORCA
+17306 killhouse BadGuy1_House 3
+17306 killhouse BadGuy2_House 3
+17306 killhouse BadGuy3_House 3
+17306 place ORCA
+17306 produce ORCA
+17366 killhouse BadGuy1_House 3
+17366 killhouse BadGuy2_House 3
+17366 killhouse BadGuy3_House 3
+17366 place ORCA
+17366 produce ORCA
+17426 killhouse BadGuy1_House 3
+17426 killhouse BadGuy2_House 3
+17426 killhouse BadGuy3_House 3
+17426 place ORCA
+17426 produce ORCA
+17486 killhouse BadGuy1_House 3
+17486 killhouse BadGuy2_House 3
+17486 killhouse BadGuy3_House 3
+17486 place ORCA
+17486 produce ORCA
+17546 killhouse BadGuy1_House 3
+17546 killhouse BadGuy2_House 3
+17546 killhouse BadGuy3_House 3
+17546 place ORCA
+17546 produce ORCA
+17606 killhouse BadGuy1_House 3
+17606 killhouse BadGuy2_House 3
+17606 killhouse BadGuy3_House 3
+17606 place ORCA
+17606 produce ORCA
+17666 killhouse BadGuy1_House 3
+17666 killhouse BadGuy2_House 3
+17666 killhouse BadGuy3_House 3
+17666 place ORCA
+17666 produce ORCA
+17726 killhouse BadGuy1_House 3
+17726 killhouse BadGuy2_House 3
+17726 killhouse BadGuy3_House 3
+17726 place ORCA
+17726 produce ORCA
+17786 killhouse BadGuy1_House 3
+17786 killhouse BadGuy2_House 3
+17786 killhouse BadGuy3_House 3
+17786 place ORCA
+17786 produce ORCA
+17846 killhouse BadGuy1_House 3
+17846 killhouse BadGuy2_House 3
+17846 killhouse BadGuy3_House 3
+17846 place ORCA
+17846 produce ORCA
+17907 waittrigger 07A1260C 6000
+17908 killhouse BadGuy1_House 3
+17908 killhouse BadGuy2_House 3
+17908 killhouse BadGuy3_House 3
+17908 place ORCA
+17908 produce ORCA
+17909 strikeobj NAMISL 186 197 300 all ORCA
+17910 waitgone NAMISL 186 197 300 900
+17911 killhouse BadGuy1_House 3
+17911 killhouse BadGuy2_House 3
+17911 killhouse BadGuy3_House 3
+17911 place ORCA
+17911 produce ORCA
+17912 strikeobj NAMISL 186 197 300 all ORCA
+17913 waitgone NAMISL 186 197 300 900
+17914 killhouse BadGuy1_House 3
+17914 killhouse BadGuy2_House 3
+17914 killhouse BadGuy3_House 3
+17914 place ORCA
+17914 produce ORCA
+17915 strikeobj NAMISL 186 197 300 all ORCA
+17916 waitgone NAMISL 186 197 300 900
+17917 killhouse BadGuy1_House 3
+17917 killhouse BadGuy2_House 3
+17917 killhouse BadGuy3_House 3
+17917 place ORCA
+17917 produce ORCA
+17918 strikeobj NAMISL 186 197 300 all ORCA
+17919 waitgone NAMISL 186 197 300 900
+17920 killhouse BadGuy1_House 3
+17920 killhouse BadGuy2_House 3
+17920 killhouse BadGuy3_House 3
+17920 place ORCA
+17920 produce ORCA
+17921 strikeobj NAMISL 186 197 300 all ORCA
+17922 waitgone NAMISL 186 197 300 900
+17923 killhouse BadGuy1_House 3
+17923 killhouse BadGuy2_House 3
+17923 killhouse BadGuy3_House 3
+17923 place ORCA
+17923 produce ORCA
+17924 strikeobj NAMISL 186 197 300 all ORCA
+17925 waitgone NAMISL 186 197 300 900
+17926 killhouse BadGuy1_House 3
+17926 killhouse BadGuy2_House 3
+17926 killhouse BadGuy3_House 3
+17926 place ORCA
+17926 produce ORCA
+17927 strikeobj NAMISL 186 197 300 all ORCA
+17928 waitgone NAMISL 186 197 300 900
+17929 killhouse BadGuy1_House 3
+17929 killhouse BadGuy2_House 3
+17929 killhouse BadGuy3_House 3
+17929 place ORCA
+17929 produce ORCA
+17930 strikeobj NAMISL 186 197 300 all ORCA
+17931 waitgone NAMISL 186 197 300 900
+17932 killhouse BadGuy1_House 3
+17932 killhouse BadGuy2_House 3
+17932 killhouse BadGuy3_House 3
+17932 place ORCA
+17932 produce ORCA
+17933 strikeobj NAMISL 186 197 300 all ORCA
+17934 waitgone NAMISL 186 197 300 900
+17935 killhouse BadGuy1_House 3
+17935 killhouse BadGuy2_House 3
+17935 killhouse BadGuy3_House 3
+17935 place ORCA
+17935 produce ORCA
+17936 strikeobj NAMISL 186 197 300 all ORCA
+17937 waitgone NAMISL 186 197 300 900
+17938 killhouse BadGuy1_House 3
+17938 killhouse BadGuy2_House 3
+17938 killhouse BadGuy3_House 3
+17938 place ORCA
+17938 produce ORCA
+17939 strikeobj NAMISL 186 197 300 all ORCA
+17940 waitgone NAMISL 186 197 300 900
+17941 killhouse BadGuy1_House 3
+17941 killhouse BadGuy2_House 3
+17941 killhouse BadGuy3_House 3
+17941 place ORCA
+17941 produce ORCA
+17942 strikeobj NAMISL 186 197 300 all ORCA
+17943 waitgone NAMISL 186 197 300 900
+17944 killhouse BadGuy1_House 3
+17944 killhouse BadGuy2_House 3
+17944 killhouse BadGuy3_House 3
+17944 place ORCA
+17944 produce ORCA
+17945 strikeobj NAMISL 186 197 300 all ORCA
+17946 waitgone NAMISL 186 197 300 900
+17947 killhouse BadGuy1_House 3
+17947 killhouse BadGuy2_House 3
+17947 killhouse BadGuy3_House 3
+17947 place ORCA
+17947 produce ORCA
+17948 strikeobj NAMISL 186 197 300 all ORCA
+17949 waitgone NAMISL 186 197 300 900
+17950 killhouse BadGuy1_House 3
+17950 killhouse BadGuy2_House 3
+17950 killhouse BadGuy3_House 3
+17950 place ORCA
+17950 produce ORCA
+17951 strikeobj NAMISL 186 197 300 all ORCA
+17952 waitgone NAMISL 186 197 300 900
+17953 killhouse BadGuy1_House 3
+17953 killhouse BadGuy2_House 3
+17953 killhouse BadGuy3_House 3
+17953 place ORCA
+17953 produce ORCA
+17954 strikeobj NAMISL 186 197 300 all ORCA
+17955 waitgone NAMISL 186 197 300 900
+17956 killhouse BadGuy1_House 3
+17956 killhouse BadGuy2_House 3
+17956 killhouse BadGuy3_House 3
+17956 place ORCA
+17956 produce ORCA
+17957 strikeobj NAMISL 186 197 300 all ORCA
+17958 waitgone NAMISL 186 197 300 900
+17959 killhouse BadGuy1_House 3
+17959 killhouse BadGuy2_House 3
+17959 killhouse BadGuy3_House 3
+17959 place ORCA
+17959 produce ORCA
+17960 strikeobj NAMISL 186 197 300 all ORCA
+17961 waitgone NAMISL 186 197 300 900
+17962 killhouse BadGuy1_House 3
+17962 killhouse BadGuy2_House 3
+17962 killhouse BadGuy3_House 3
+17962 place ORCA
+17962 produce ORCA
+17963 strikeobj NAMISL 186 197 300 all ORCA
+17964 waitgone NAMISL 186 197 300 900
+17965 killhouse BadGuy1_House 3
+17965 killhouse BadGuy2_House 3
+17965 killhouse BadGuy3_House 3
+17965 place ORCA
+17965 produce ORCA
+17966 strikeobj NAMISL 186 197 300 all ORCA
+17967 waitgone NAMISL 186 197 300 900
+17968 killhouse BadGuy1_House 3
+17968 killhouse BadGuy2_House 3
+17968 killhouse BadGuy3_House 3
+17968 place ORCA
+17968 produce ORCA
+17969 strikeobj NAMISL 186 197 300 all ORCA
+17970 waitgone NAMISL 186 197 300 900
+17971 killhouse BadGuy1_House 3
+17971 killhouse BadGuy2_House 3
+17971 killhouse BadGuy3_House 3
+17971 place ORCA
+17971 produce ORCA
+17972 strikeobj NAMISL 186 197 300 all ORCA
+17973 waitgone NAMISL 186 197 300 900
+17974 killhouse BadGuy1_House 3
+17974 killhouse BadGuy2_House 3
+17974 killhouse BadGuy3_House 3
+17974 place ORCA
+17974 produce ORCA
+17975 strikeobj NAMISL 186 197 300 all ORCA
+17976 waitgone NAMISL 186 197 300 900
+17977 killhouse BadGuy1_House 3
+17977 killhouse BadGuy2_House 3
+17977 killhouse BadGuy3_House 3
+17977 place ORCA
+17977 produce ORCA
+17978 strikeobj NAMISL 186 197 300 all ORCA
+17979 waitgone NAMISL 186 197 300 900
+17980 killhouse BadGuy1_House 3
+17980 killhouse BadGuy2_House 3
+17980 killhouse BadGuy3_House 3
+17980 place ORCA
+17980 produce ORCA
+17981 strikeobj NAMISL 186 197 300 all ORCA
+17982 waitgone NAMISL 186 197 300 900
+17983 killhouse BadGuy1_House 3
+17983 killhouse BadGuy2_House 3
+17983 killhouse BadGuy3_House 3
+17983 place ORCA
+17983 produce ORCA
+17984 strikeobj NAMISL 186 197 300 all ORCA
+17985 waitgone NAMISL 186 197 300 900
+17986 killhouse BadGuy1_House 3
+17986 killhouse BadGuy2_House 3
+17986 killhouse BadGuy3_House 3
+17986 place ORCA
+17986 produce ORCA
+17987 strikeobj NAMISL 186 197 300 all ORCA
+17988 waitgone NAMISL 186 197 300 900
+17989 killhouse BadGuy1_House 3
+17989 killhouse BadGuy2_House 3
+17989 killhouse BadGuy3_House 3
+17989 place ORCA
+17989 produce ORCA
+17990 strikeobj NAMISL 186 197 300 all ORCA
+17991 waitgone NAMISL 186 197 300 900
+17992 killhouse BadGuy1_House 3
+17992 killhouse BadGuy2_House 3
+17992 killhouse BadGuy3_House 3
+17992 place ORCA
+17992 produce ORCA
+17993 strikeobj NAMISL 186 197 300 all ORCA
+17994 waitgone NAMISL 186 197 300 900
+17995 killhouse BadGuy1_House 3
+17995 killhouse BadGuy2_House 3
+17995 killhouse BadGuy3_House 3
+17995 place ORCA
+17995 produce ORCA
+17996 strikeobj NAMISL 186 197 300 all ORCA
+17997 waitgone NAMISL 186 197 300 900
+17998 killhouse BadGuy1_House 3
+17998 killhouse BadGuy2_House 3
+17998 killhouse BadGuy3_House 3
+17998 place ORCA
+17998 produce ORCA
+17999 strikeobj NAMISL 186 197 300 all ORCA
+18000 waitgone NAMISL 186 197 300 900
+18001 killhouse BadGuy1_House 3
+18001 killhouse BadGuy2_House 3
+18001 killhouse BadGuy3_House 3
+18001 place ORCA
+18001 produce ORCA
+18002 strikeobj NAMISL 186 197 300 all ORCA
+18003 waitgone NAMISL 186 197 300 900
+18004 killhouse BadGuy1_House 3
+18004 killhouse BadGuy2_House 3
+18004 killhouse BadGuy3_House 3
+18004 place ORCA
+18004 produce ORCA
+18005 strikeobj NAMISL 186 197 300 all ORCA
+18006 waitgone NAMISL 186 197 300 900
+18007 killhouse BadGuy1_House 3
+18007 killhouse BadGuy2_House 3
+18007 killhouse BadGuy3_House 3
+18007 place ORCA
+18007 produce ORCA
+18008 strikeobj NAMISL 186 197 300 all ORCA
+18009 waitgone NAMISL 186 197 300 900
+18010 killhouse BadGuy1_House 3
+18010 killhouse BadGuy2_House 3
+18010 killhouse BadGuy3_House 3
+18010 place ORCA
+18010 produce ORCA
+18011 strikeobj NAMISL 186 197 300 all ORCA
+18012 waitgone NAMISL 186 197 300 900
+18013 killhouse BadGuy1_House 3
+18013 killhouse BadGuy2_House 3
+18013 killhouse BadGuy3_House 3
+18013 place ORCA
+18013 produce ORCA
+18014 strikeobj NAMISL 186 197 300 all ORCA
+18015 waitgone NAMISL 186 197 300 900
+18016 killhouse BadGuy1_House 3
+18016 killhouse BadGuy2_House 3
+18016 killhouse BadGuy3_House 3
+18016 place ORCA
+18016 produce ORCA
+18017 strikeobj NAMISL 186 197 300 all ORCA
+18018 waitgone NAMISL 186 197 300 900
+18019 killhouse BadGuy1_House 3
+18019 killhouse BadGuy2_House 3
+18019 killhouse BadGuy3_House 3
+18019 place ORCA
+18019 produce ORCA
+18020 strikeobj NAMISL 186 197 300 all ORCA
+18021 waitgone NAMISL 186 197 300 900
+18022 killhouse BadGuy1_House 3
+18022 killhouse BadGuy2_House 3
+18022 killhouse BadGuy3_House 3
+18022 place ORCA
+18022 produce ORCA
+18023 strikeobj NAMISL 186 197 300 all ORCA
+18024 waitgone NAMISL 186 197 300 900
+18025 killhouse BadGuy1_House 3
+18025 killhouse BadGuy2_House 3
+18025 killhouse BadGuy3_House 3
+18025 place ORCA
+18025 produce ORCA
+18026 strikeobj NAMISL 186 197 300 all ORCA
+18027 waitgone NAMISL 186 197 300 900
+18028 killhouse BadGuy1_House 3
+18028 killhouse BadGuy2_House 3
+18028 killhouse BadGuy3_House 3
+18028 place ORCA
+18028 produce ORCA
+18029 strikeobj NAMISL 186 197 300 all ORCA
+18030 waitgone NAMISL 186 197 300 900
+18031 killhouse BadGuy1_House 3
+18031 killhouse BadGuy2_House 3
+18031 killhouse BadGuy3_House 3
+18031 place ORCA
+18031 produce ORCA
+18032 strikeobj NAMISL 186 197 300 all ORCA
+18033 waitgone NAMISL 186 197 300 900
+18034 killhouse BadGuy1_House 3
+18034 killhouse BadGuy2_House 3
+18034 killhouse BadGuy3_House 3
+18034 place ORCA
+18034 produce ORCA
+18035 strikeobj NAMISL 186 197 300 all ORCA
+18036 waitgone NAMISL 186 197 300 900
+18037 killhouse BadGuy1_House 3
+18037 killhouse BadGuy2_House 3
+18037 killhouse BadGuy3_House 3
+18037 place ORCA
+18037 produce ORCA
+18038 strikeobj NAMISL 186 197 300 all ORCA
+18039 waitgone NAMISL 186 197 300 900
+18040 killhouse BadGuy1_House 3
+18040 killhouse BadGuy2_House 3
+18040 killhouse BadGuy3_House 3
+18040 place ORCA
+18040 produce ORCA
+18041 strikeobj NAMISL 186 197 300 all ORCA
+18042 waitgone NAMISL 186 197 300 900
+18043 killhouse BadGuy1_House 3
+18043 killhouse BadGuy2_House 3
+18043 killhouse BadGuy3_House 3
+18043 place ORCA
+18043 produce ORCA
+18044 strikeobj NAMISL 186 197 300 all ORCA
+18045 waitgone NAMISL 186 197 300 900
+18046 killhouse BadGuy1_House 3
+18046 killhouse BadGuy2_House 3
+18046 killhouse BadGuy3_House 3
+18046 place ORCA
+18046 produce ORCA
+18047 strikeobj NAMISL 186 197 300 all ORCA
+18048 waitgone NAMISL 186 197 300 900
+18049 killhouse BadGuy1_House 3
+18049 killhouse BadGuy2_House 3
+18049 killhouse BadGuy3_House 3
+18049 place ORCA
+18049 produce ORCA
+18050 strikeobj NAMISL 186 197 300 all ORCA
+18051 waitgone NAMISL 186 197 300 900
+18052 killhouse BadGuy1_House 3
+18052 killhouse BadGuy2_House 3
+18052 killhouse BadGuy3_House 3
+18052 place ORCA
+18052 produce ORCA
+18053 strikeobj NAMISL 186 197 300 all ORCA
+18054 waitgone NAMISL 186 197 300 900
+18055 killhouse BadGuy1_House 3
+18055 killhouse BadGuy2_House 3
+18055 killhouse BadGuy3_House 3
+18055 place ORCA
+18055 produce ORCA
+18056 strikeobj NAMISL 186 197 300 all ORCA
+18057 waitgone NAMISL 186 197 300 900
+18058 killhouse BadGuy1_House 3
+18058 killhouse BadGuy2_House 3
+18058 killhouse BadGuy3_House 3
+18058 place ORCA
+18058 produce ORCA
+18059 strikeobj NAMISL 186 197 300 all ORCA
+18060 waitgone NAMISL 186 197 300 900
+18061 killhouse BadGuy1_House 3
+18061 killhouse BadGuy2_House 3
+18061 killhouse BadGuy3_House 3
+18061 place ORCA
+18061 produce ORCA
+18062 strikeobj NAMISL 186 197 300 all ORCA
+18063 waitgone NAMISL 186 197 300 900
+18064 killhouse BadGuy1_House 3
+18064 killhouse BadGuy2_House 3
+18064 killhouse BadGuy3_House 3
+18064 place ORCA
+18064 produce ORCA
+18065 strikeobj NAMISL 186 197 300 all ORCA
+18066 waitgone NAMISL 186 197 300 900
+18067 killhouse BadGuy1_House 3
+18067 killhouse BadGuy2_House 3
+18067 killhouse BadGuy3_House 3
+18067 place ORCA
+18067 produce ORCA
+18068 strikeobj NAMISL 186 197 300 all ORCA
+18069 waitgone NAMISL 186 197 300 900
+18070 killhouse BadGuy1_House 3
+18070 killhouse BadGuy2_House 3
+18070 killhouse BadGuy3_House 3
+18070 place ORCA
+18070 produce ORCA
+18071 strikeobj NAMISL 186 197 300 all ORCA
+18072 waitgone NAMISL 186 197 300 900
+18073 killhouse BadGuy1_House 3
+18073 killhouse BadGuy2_House 3
+18073 killhouse BadGuy3_House 3
+18073 place ORCA
+18073 produce ORCA
+18074 strikeobj NAMISL 186 197 300 all ORCA
+18075 waitgone NAMISL 186 197 300 900
+18076 killhouse BadGuy1_House 3
+18076 killhouse BadGuy2_House 3
+18076 killhouse BadGuy3_House 3
+18076 place ORCA
+18076 produce ORCA
+18077 strikeobj NAMISL 186 197 300 all ORCA
+18078 waitgone NAMISL 186 197 300 900
+18079 killhouse BadGuy1_House 3
+18079 killhouse BadGuy2_House 3
+18079 killhouse BadGuy3_House 3
+18079 place ORCA
+18079 produce ORCA
+18080 strikeobj NAMISL 186 197 300 all ORCA
+18081 waitgone NAMISL 186 197 300 900
+18082 killhouse BadGuy1_House 3
+18082 killhouse BadGuy2_House 3
+18082 killhouse BadGuy3_House 3
+18082 place ORCA
+18082 produce ORCA
+18083 strikeobj NAMISL 186 197 300 all ORCA
+18084 waitgone NAMISL 186 197 300 900
+18085 killhouse BadGuy1_House 3
+18085 killhouse BadGuy2_House 3
+18085 killhouse BadGuy3_House 3
+18085 place ORCA
+18085 produce ORCA
+18086 strikeobj NAMISL 186 197 300 all ORCA
+18087 waitgone NAMISL 186 197 300 900
+18089 waittrigger 0CD424DC 3000
+18390 quit

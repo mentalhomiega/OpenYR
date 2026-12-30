@@ -1,1268 +1,4479 @@
-; Campaign win check for Allied 4 (Yuri's Revenge), played with real orders: no forced kills, no forced triggers.
-; The Arabs' six Psychic Towers mind-control any tank that comes near the Bio Reactors, so the army is Robot Tanks: they are
-; ImmuneToPsionics and hover. The Robot Control Center and two power plants (own) and the 153 Robot Tanks and four Grizzlies
-; (grantunit) stand in for what a player builds. The Robot Tanks destroy the eight Bio Reactors (Einstein is rescued),
-; then sweep Yuri's base type by type, strike and wait for the type to be gone, and hunt the
-; Slave Miners and their deployed refineries, also those that have moved to another ore field. 'It's OVER!' needs every Yuri building and unit destroyed.
-; Meanwhile the four Grizzlies at home attack the Initiates and the Yuri Clone that come for the Robot Control Center, without which the Robot Tanks stop.
-; At the end the Robot Tanks come home for the Yuri Clone at the power plants (82,175): he takes over a Grizzly there,
-; and the mission is won only when he is dead too.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-play.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui line clicks through the briefing page; the mission needs a window of at least 800x600.
+; Allied 4 Tomb Raided (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all04-play.txt -Map ALL04DMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base with a Robot Control Center, and his Robot and Grizzly tanks destroy Yuri's base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Americans win" near frame 53500 by trigger 0682668C.
 ui briefing
-5 own GAPOWR 70 175
-6 own GAPOWR 74 175
-7 own GAROBO 78 175
-8 grantunit MTNK 74 172
-9 grantunit MTNK 76 172
-9 grantunit MTNK 78 172
-9 grantunit MTNK 80 172
-10 grantunit ROBO 62 140
-11 grantunit ROBO 64 140
-12 grantunit ROBO 66 140
-13 grantunit ROBO 68 140
-14 grantunit ROBO 70 140
-15 grantunit ROBO 72 140
-16 grantunit ROBO 74 140
-17 grantunit ROBO 76 140
-18 grantunit ROBO 78 140
-19 grantunit ROBO 80 140
-20 grantunit ROBO 82 140
-21 grantunit ROBO 84 140
-22 grantunit ROBO 86 140
-23 grantunit ROBO 88 140
-24 grantunit ROBO 90 140
-25 grantunit ROBO 92 140
-26 grantunit ROBO 94 140
-27 grantunit ROBO 62 142
-28 grantunit ROBO 64 142
-29 grantunit ROBO 66 142
-30 grantunit ROBO 68 142
-31 grantunit ROBO 70 142
-32 grantunit ROBO 72 142
-33 grantunit ROBO 74 142
-34 grantunit ROBO 76 142
-35 grantunit ROBO 78 142
-36 grantunit ROBO 80 142
-37 grantunit ROBO 82 142
-38 grantunit ROBO 84 142
-39 grantunit ROBO 86 142
-40 grantunit ROBO 88 142
-41 grantunit ROBO 90 142
-42 grantunit ROBO 92 142
-43 grantunit ROBO 94 142
-44 grantunit ROBO 62 144
-45 grantunit ROBO 64 144
-46 grantunit ROBO 66 144
-47 grantunit ROBO 68 144
-48 grantunit ROBO 70 144
-49 grantunit ROBO 72 144
-50 grantunit ROBO 74 144
-51 grantunit ROBO 76 144
-52 grantunit ROBO 78 144
-53 grantunit ROBO 80 144
-54 grantunit ROBO 82 144
-55 grantunit ROBO 84 144
-56 grantunit ROBO 86 144
-57 grantunit ROBO 88 144
-58 grantunit ROBO 90 144
-59 grantunit ROBO 92 144
-60 grantunit ROBO 94 144
-61 grantunit ROBO 62 146
-62 grantunit ROBO 64 146
-63 grantunit ROBO 66 146
-64 grantunit ROBO 68 146
-65 grantunit ROBO 70 146
-66 grantunit ROBO 72 146
-67 grantunit ROBO 74 146
-68 grantunit ROBO 76 146
-69 grantunit ROBO 78 146
-70 grantunit ROBO 80 146
-71 grantunit ROBO 82 146
-72 grantunit ROBO 84 146
-73 grantunit ROBO 86 146
-74 grantunit ROBO 88 146
-75 grantunit ROBO 90 146
-76 grantunit ROBO 92 146
-77 grantunit ROBO 94 146
-78 grantunit ROBO 62 148
-79 grantunit ROBO 64 148
-80 grantunit ROBO 66 148
-81 grantunit ROBO 68 148
-82 grantunit ROBO 70 148
-83 grantunit ROBO 72 148
-84 grantunit ROBO 74 148
-85 grantunit ROBO 76 148
-86 grantunit ROBO 78 148
-87 grantunit ROBO 80 148
-88 grantunit ROBO 82 148
-89 grantunit ROBO 84 148
-90 grantunit ROBO 86 148
-91 grantunit ROBO 88 148
-92 grantunit ROBO 90 148
-93 grantunit ROBO 92 148
-94 grantunit ROBO 94 148
-95 grantunit ROBO 62 150
-96 grantunit ROBO 64 150
-97 grantunit ROBO 66 150
-98 grantunit ROBO 68 150
-99 grantunit ROBO 70 150
-100 grantunit ROBO 72 150
-101 grantunit ROBO 74 150
-102 grantunit ROBO 76 150
-103 grantunit ROBO 78 150
-104 grantunit ROBO 80 150
-105 grantunit ROBO 82 150
-106 grantunit ROBO 84 150
-107 grantunit ROBO 86 150
-108 grantunit ROBO 88 150
-109 grantunit ROBO 90 150
-110 grantunit ROBO 92 150
-111 grantunit ROBO 94 150
-112 grantunit ROBO 62 152
-113 grantunit ROBO 64 152
-114 grantunit ROBO 66 152
-115 grantunit ROBO 68 152
-116 grantunit ROBO 70 152
-117 grantunit ROBO 72 152
-118 grantunit ROBO 74 152
-119 grantunit ROBO 76 152
-120 grantunit ROBO 78 152
-121 grantunit ROBO 80 152
-122 grantunit ROBO 82 152
-123 grantunit ROBO 84 152
-124 grantunit ROBO 86 152
-125 grantunit ROBO 88 152
-126 grantunit ROBO 90 152
-127 grantunit ROBO 92 152
-128 grantunit ROBO 94 152
-129 grantunit ROBO 62 154
-130 grantunit ROBO 64 154
-131 grantunit ROBO 66 154
-132 grantunit ROBO 68 154
-133 grantunit ROBO 70 154
-134 grantunit ROBO 72 154
-135 grantunit ROBO 74 154
-136 grantunit ROBO 76 154
-137 grantunit ROBO 78 154
-138 grantunit ROBO 80 154
-139 grantunit ROBO 82 154
-140 grantunit ROBO 84 154
-141 grantunit ROBO 86 154
-142 grantunit ROBO 88 154
-143 grantunit ROBO 90 154
-144 grantunit ROBO 92 154
-145 grantunit ROBO 94 154
-146 grantunit ROBO 62 156
-147 grantunit ROBO 64 156
-148 grantunit ROBO 66 156
-149 grantunit ROBO 68 156
-150 grantunit ROBO 70 156
-151 grantunit ROBO 72 156
-152 grantunit ROBO 74 156
-153 grantunit ROBO 76 156
-154 grantunit ROBO 78 156
-155 grantunit ROBO 80 156
-156 grantunit ROBO 82 156
-157 grantunit ROBO 84 156
-158 grantunit ROBO 86 156
-159 grantunit ROBO 88 156
-160 grantunit ROBO 90 156
-161 grantunit ROBO 92 156
-162 grantunit ROBO 94 156
-300 planmove ROBO 85 114
-310 waitcell ROBO 85 114 14 2500
-320 strikeobj YAPOWR 83 96 14 land ROBO
-325 counts Americans
-420 strikeobj YAPOWR 83 96 14 land ROBO
-520 strikeobj YAPOWR 83 96 14 land ROBO
-620 strikeobj YAPOWR 83 96 14 land ROBO
-720 strikeobj YAPOWR 83 96 14 land ROBO
-820 strikeobj YAPOWR 83 96 14 land ROBO
-825 counts Americans
-920 strikeobj YAPOWR 83 96 14 land ROBO
-1020 strikeobj YAPOWR 83 96 14 land ROBO
-1120 strikeobj YAPOWR 83 96 14 land ROBO
-1220 strikeobj YAPOWR 83 96 14 land ROBO
-1320 strikeobj YAPOWR 83 96 14 land ROBO
-1325 counts Americans
-1420 strikeobj YAPOWR 83 96 14 land ROBO
-1520 strikeobj YAPOWR 83 96 14 land ROBO
-1620 strikeobj YAPOWR 83 96 14 land ROBO
-1720 strikeobj YAPOWR 83 96 14 land ROBO
-1820 strikeobj YAPOWR 83 96 14 land ROBO
-1825 counts Americans
-1920 strikeobj YAPOWR 83 96 14 land ROBO
-2020 strikeobj YAPOWR 83 96 14 land ROBO
-2120 strikeobj YAPOWR 83 96 14 land ROBO
-2220 strikeobj YAPOWR 83 96 14 land ROBO
-2320 strikeobj YAPOWR 83 96 14 land ROBO
-2325 counts Americans
-2420 strikeobj YAPOWR 83 96 14 land ROBO
-2520 strikeobj YAPOWR 83 96 14 land ROBO
-2620 strikeobj YAPOWR 83 96 14 land ROBO
-2720 strikeobj YAPOWR 83 96 14 land ROBO
-2820 strikeobj YAPOWR 83 96 14 land ROBO
-2825 counts Americans
-2920 counts Americans
-2921 planmove ROBO 122 62
-2930 waitcell ROBO 122 62 20 3000
-2940 strikeobj YACNST 140 45 30 land ROBO
-2941 waitgone YACNST 140 45 30 250
-2942 strikeobj YACNST 140 45 30 land ROBO
-2942 strikeobj INIT 78 172 14 land MTNK
-2942 strikeobj YURI 78 172 14 land MTNK
-2943 waitgone YACNST 140 45 30 250
-2944 strikeobj YACNST 140 45 30 land ROBO
-2944 strikeobj INIT 78 172 14 land MTNK
-2944 strikeobj YURI 78 172 14 land MTNK
-2945 waitgone YACNST 140 45 30 250
-2946 strikeobj YACNST 140 45 30 land ROBO
-2946 strikeobj INIT 78 172 14 land MTNK
-2946 strikeobj YURI 78 172 14 land MTNK
-2947 waitgone YACNST 140 45 30 250
-2948 strikeobj YACNST 140 45 30 land ROBO
-2948 strikeobj INIT 78 172 14 land MTNK
-2948 strikeobj YURI 78 172 14 land MTNK
-2949 waitgone YACNST 140 45 30 250
-2950 strikeobj YACNST 140 45 30 land ROBO
-2950 strikeobj INIT 78 172 14 land MTNK
-2950 strikeobj YURI 78 172 14 land MTNK
-2951 waitgone YACNST 140 45 30 250
-2952 strikeobj YACNST 140 45 30 land ROBO
-2952 strikeobj INIT 78 172 14 land MTNK
-2952 strikeobj YURI 78 172 14 land MTNK
-2953 waitgone YACNST 140 45 30 250
-2954 strikeobj YACNST 140 45 30 land ROBO
-2954 strikeobj INIT 78 172 14 land MTNK
-2954 strikeobj YURI 78 172 14 land MTNK
-2955 waitgone YACNST 140 45 30 250
-2956 strikeobj YAWEAP 140 45 30 land ROBO
-2956 strikeobj INIT 78 172 14 land MTNK
-2956 strikeobj YURI 78 172 14 land MTNK
-2957 waitgone YAWEAP 140 45 30 250
-2958 strikeobj YAWEAP 140 45 30 land ROBO
-2958 strikeobj INIT 78 172 14 land MTNK
-2958 strikeobj YURI 78 172 14 land MTNK
-2959 waitgone YAWEAP 140 45 30 250
-2960 strikeobj YAWEAP 140 45 30 land ROBO
-2960 strikeobj INIT 78 172 14 land MTNK
-2960 strikeobj YURI 78 172 14 land MTNK
-2961 waitgone YAWEAP 140 45 30 250
-2962 strikeobj YAWEAP 140 45 30 land ROBO
-2962 strikeobj INIT 78 172 14 land MTNK
-2962 strikeobj YURI 78 172 14 land MTNK
-2963 waitgone YAWEAP 140 45 30 250
-2964 strikeobj YAWEAP 140 45 30 land ROBO
-2964 strikeobj INIT 78 172 14 land MTNK
-2964 strikeobj YURI 78 172 14 land MTNK
-2965 waitgone YAWEAP 140 45 30 250
-2966 strikeobj YAWEAP 140 45 30 land ROBO
-2966 strikeobj INIT 78 172 14 land MTNK
-2966 strikeobj YURI 78 172 14 land MTNK
-2967 waitgone YAWEAP 140 45 30 250
-2968 strikeobj YAWEAP 140 45 30 land ROBO
-2968 strikeobj INIT 78 172 14 land MTNK
-2968 strikeobj YURI 78 172 14 land MTNK
-2969 waitgone YAWEAP 140 45 30 250
-2970 strikeobj YAWEAP 140 45 30 land ROBO
-2970 strikeobj INIT 78 172 14 land MTNK
-2970 strikeobj YURI 78 172 14 land MTNK
-2971 waitgone YAWEAP 140 45 30 250
-2972 strikeobj YABRCK 140 45 30 land ROBO
-2972 strikeobj INIT 78 172 14 land MTNK
-2972 strikeobj YURI 78 172 14 land MTNK
-2973 waitgone YABRCK 140 45 30 250
-2974 strikeobj YABRCK 140 45 30 land ROBO
-2974 strikeobj INIT 78 172 14 land MTNK
-2974 strikeobj YURI 78 172 14 land MTNK
-2975 waitgone YABRCK 140 45 30 250
-2976 strikeobj YABRCK 140 45 30 land ROBO
-2976 strikeobj INIT 78 172 14 land MTNK
-2976 strikeobj YURI 78 172 14 land MTNK
-2977 waitgone YABRCK 140 45 30 250
-2978 strikeobj YABRCK 140 45 30 land ROBO
-2978 strikeobj INIT 78 172 14 land MTNK
-2978 strikeobj YURI 78 172 14 land MTNK
-2979 waitgone YABRCK 140 45 30 250
-2980 strikeobj YABRCK 140 45 30 land ROBO
-2980 strikeobj INIT 78 172 14 land MTNK
-2980 strikeobj YURI 78 172 14 land MTNK
-2981 waitgone YABRCK 140 45 30 250
-2982 strikeobj YABRCK 140 45 30 land ROBO
-2982 strikeobj INIT 78 172 14 land MTNK
-2982 strikeobj YURI 78 172 14 land MTNK
-2983 waitgone YABRCK 140 45 30 250
-2984 strikeobj YABRCK 140 45 30 land ROBO
-2984 strikeobj INIT 78 172 14 land MTNK
-2984 strikeobj YURI 78 172 14 land MTNK
-2985 waitgone YABRCK 140 45 30 250
-2986 strikeobj YABRCK 140 45 30 land ROBO
-2986 strikeobj INIT 78 172 14 land MTNK
-2986 strikeobj YURI 78 172 14 land MTNK
-2987 waitgone YABRCK 140 45 30 250
-2988 strikeobj NAPSIS 140 45 30 land ROBO
-2988 strikeobj INIT 78 172 14 land MTNK
-2988 strikeobj YURI 78 172 14 land MTNK
-2989 waitgone NAPSIS 140 45 30 250
-2990 strikeobj NAPSIS 140 45 30 land ROBO
-2990 strikeobj INIT 78 172 14 land MTNK
-2990 strikeobj YURI 78 172 14 land MTNK
-2991 waitgone NAPSIS 140 45 30 250
-2992 strikeobj NAPSIS 140 45 30 land ROBO
-2992 strikeobj INIT 78 172 14 land MTNK
-2992 strikeobj YURI 78 172 14 land MTNK
-2993 waitgone NAPSIS 140 45 30 250
-2994 strikeobj NAPSIS 140 45 30 land ROBO
-2994 strikeobj INIT 78 172 14 land MTNK
-2994 strikeobj YURI 78 172 14 land MTNK
-2995 waitgone NAPSIS 140 45 30 250
-2996 strikeobj NAPSIS 140 45 30 land ROBO
-2996 strikeobj INIT 78 172 14 land MTNK
-2996 strikeobj YURI 78 172 14 land MTNK
-2997 waitgone NAPSIS 140 45 30 250
-2998 strikeobj NAPSIS 140 45 30 land ROBO
-2998 strikeobj INIT 78 172 14 land MTNK
-2998 strikeobj YURI 78 172 14 land MTNK
-2999 waitgone NAPSIS 140 45 30 250
-3000 strikeobj NAPSIS 140 45 30 land ROBO
-3000 strikeobj INIT 78 172 14 land MTNK
-3000 strikeobj YURI 78 172 14 land MTNK
-3001 waitgone NAPSIS 140 45 30 250
-3002 strikeobj NAPSIS 140 45 30 land ROBO
-3002 strikeobj INIT 78 172 14 land MTNK
-3002 strikeobj YURI 78 172 14 land MTNK
-3003 waitgone NAPSIS 140 45 30 250
-3004 strikeobj NACLON 140 45 30 land ROBO
-3004 strikeobj INIT 78 172 14 land MTNK
-3004 strikeobj YURI 78 172 14 land MTNK
-3005 waitgone NACLON 140 45 30 250
-3006 strikeobj NACLON 140 45 30 land ROBO
-3006 strikeobj INIT 78 172 14 land MTNK
-3006 strikeobj YURI 78 172 14 land MTNK
-3007 waitgone NACLON 140 45 30 250
-3008 strikeobj NACLON 140 45 30 land ROBO
-3008 strikeobj INIT 78 172 14 land MTNK
-3008 strikeobj YURI 78 172 14 land MTNK
-3009 waitgone NACLON 140 45 30 250
-3010 strikeobj NACLON 140 45 30 land ROBO
-3010 strikeobj INIT 78 172 14 land MTNK
-3010 strikeobj YURI 78 172 14 land MTNK
-3011 waitgone NACLON 140 45 30 250
-3012 strikeobj NACLON 140 45 30 land ROBO
-3012 strikeobj INIT 78 172 14 land MTNK
-3012 strikeobj YURI 78 172 14 land MTNK
-3013 waitgone NACLON 140 45 30 250
-3014 strikeobj NACLON 140 45 30 land ROBO
-3014 strikeobj INIT 78 172 14 land MTNK
-3014 strikeobj YURI 78 172 14 land MTNK
-3015 waitgone NACLON 140 45 30 250
-3016 strikeobj NACLON 140 45 30 land ROBO
-3016 strikeobj INIT 78 172 14 land MTNK
-3016 strikeobj YURI 78 172 14 land MTNK
-3017 waitgone NACLON 140 45 30 250
-3018 strikeobj NACLON 140 45 30 land ROBO
-3018 strikeobj INIT 78 172 14 land MTNK
-3018 strikeobj YURI 78 172 14 land MTNK
-3019 waitgone NACLON 140 45 30 250
-3020 strikeobj YATECH 140 45 30 land ROBO
-3020 strikeobj INIT 78 172 14 land MTNK
-3020 strikeobj YURI 78 172 14 land MTNK
-3021 waitgone YATECH 140 45 30 250
-3022 strikeobj YATECH 140 45 30 land ROBO
-3022 strikeobj INIT 78 172 14 land MTNK
-3022 strikeobj YURI 78 172 14 land MTNK
-3023 waitgone YATECH 140 45 30 250
-3024 strikeobj YATECH 140 45 30 land ROBO
-3024 strikeobj INIT 78 172 14 land MTNK
-3024 strikeobj YURI 78 172 14 land MTNK
-3025 waitgone YATECH 140 45 30 250
-3026 strikeobj YATECH 140 45 30 land ROBO
-3026 strikeobj INIT 78 172 14 land MTNK
-3026 strikeobj YURI 78 172 14 land MTNK
-3027 waitgone YATECH 140 45 30 250
-3028 strikeobj YATECH 140 45 30 land ROBO
-3028 strikeobj INIT 78 172 14 land MTNK
-3028 strikeobj YURI 78 172 14 land MTNK
-3029 waitgone YATECH 140 45 30 250
-3030 strikeobj YATECH 140 45 30 land ROBO
-3030 strikeobj INIT 78 172 14 land MTNK
-3030 strikeobj YURI 78 172 14 land MTNK
-3031 waitgone YATECH 140 45 30 250
-3032 strikeobj YATECH 140 45 30 land ROBO
-3032 strikeobj INIT 78 172 14 land MTNK
-3032 strikeobj YURI 78 172 14 land MTNK
-3033 waitgone YATECH 140 45 30 250
-3034 strikeobj YATECH 140 45 30 land ROBO
-3034 strikeobj INIT 78 172 14 land MTNK
-3034 strikeobj YURI 78 172 14 land MTNK
-3035 waitgone YATECH 140 45 30 250
-3036 strikeobj YAGGUN 140 45 30 land ROBO
-3036 strikeobj INIT 78 172 14 land MTNK
-3036 strikeobj YURI 78 172 14 land MTNK
-3037 waitgone YAGGUN 140 45 30 250
-3038 strikeobj YAGGUN 140 45 30 land ROBO
-3038 strikeobj INIT 78 172 14 land MTNK
-3038 strikeobj YURI 78 172 14 land MTNK
-3039 waitgone YAGGUN 140 45 30 250
-3040 strikeobj YAGGUN 140 45 30 land ROBO
-3040 strikeobj INIT 78 172 14 land MTNK
-3040 strikeobj YURI 78 172 14 land MTNK
-3041 waitgone YAGGUN 140 45 30 250
-3042 strikeobj YAGGUN 140 45 30 land ROBO
-3042 strikeobj INIT 78 172 14 land MTNK
-3042 strikeobj YURI 78 172 14 land MTNK
-3043 waitgone YAGGUN 140 45 30 250
-3044 strikeobj YAGGUN 140 45 30 land ROBO
-3044 strikeobj INIT 78 172 14 land MTNK
-3044 strikeobj YURI 78 172 14 land MTNK
-3045 waitgone YAGGUN 140 45 30 250
-3046 strikeobj YAGGUN 140 45 30 land ROBO
-3046 strikeobj INIT 78 172 14 land MTNK
-3046 strikeobj YURI 78 172 14 land MTNK
-3047 waitgone YAGGUN 140 45 30 250
-3048 strikeobj YAGGUN 140 45 30 land ROBO
-3048 strikeobj INIT 78 172 14 land MTNK
-3048 strikeobj YURI 78 172 14 land MTNK
-3049 waitgone YAGGUN 140 45 30 250
-3050 strikeobj YAGGUN 140 45 30 land ROBO
-3050 strikeobj INIT 78 172 14 land MTNK
-3050 strikeobj YURI 78 172 14 land MTNK
-3051 waitgone YAGGUN 140 45 30 250
-3052 strikeobj YAPSYT 140 45 30 land ROBO
-3052 strikeobj INIT 78 172 14 land MTNK
-3052 strikeobj YURI 78 172 14 land MTNK
-3053 waitgone YAPSYT 140 45 30 250
-3054 strikeobj YAPSYT 140 45 30 land ROBO
-3054 strikeobj INIT 78 172 14 land MTNK
-3054 strikeobj YURI 78 172 14 land MTNK
-3055 waitgone YAPSYT 140 45 30 250
-3056 strikeobj YAPSYT 140 45 30 land ROBO
-3056 strikeobj INIT 78 172 14 land MTNK
-3056 strikeobj YURI 78 172 14 land MTNK
-3057 waitgone YAPSYT 140 45 30 250
-3058 strikeobj YAPSYT 140 45 30 land ROBO
-3058 strikeobj INIT 78 172 14 land MTNK
-3058 strikeobj YURI 78 172 14 land MTNK
-3059 waitgone YAPSYT 140 45 30 250
-3060 strikeobj YAPSYT 140 45 30 land ROBO
-3060 strikeobj INIT 78 172 14 land MTNK
-3060 strikeobj YURI 78 172 14 land MTNK
-3061 waitgone YAPSYT 140 45 30 250
-3062 strikeobj YAPSYT 140 45 30 land ROBO
-3062 strikeobj INIT 78 172 14 land MTNK
-3062 strikeobj YURI 78 172 14 land MTNK
-3063 waitgone YAPSYT 140 45 30 250
-3064 strikeobj YAPSYT 140 45 30 land ROBO
-3064 strikeobj INIT 78 172 14 land MTNK
-3064 strikeobj YURI 78 172 14 land MTNK
-3065 waitgone YAPSYT 140 45 30 250
-3066 strikeobj YAPSYT 140 45 30 land ROBO
-3066 strikeobj INIT 78 172 14 land MTNK
-3066 strikeobj YURI 78 172 14 land MTNK
-3067 waitgone YAPSYT 140 45 30 250
-3068 strikeobj YAPOWR 140 45 30 land ROBO
-3068 strikeobj INIT 78 172 14 land MTNK
-3068 strikeobj YURI 78 172 14 land MTNK
-3069 waitgone YAPOWR 140 45 30 250
-3070 strikeobj YAPOWR 140 45 30 land ROBO
-3070 strikeobj INIT 78 172 14 land MTNK
-3070 strikeobj YURI 78 172 14 land MTNK
-3071 waitgone YAPOWR 140 45 30 250
-3072 strikeobj YAPOWR 140 45 30 land ROBO
-3072 strikeobj INIT 78 172 14 land MTNK
-3072 strikeobj YURI 78 172 14 land MTNK
-3073 waitgone YAPOWR 140 45 30 250
-3074 strikeobj YAPOWR 140 45 30 land ROBO
-3074 strikeobj INIT 78 172 14 land MTNK
-3074 strikeobj YURI 78 172 14 land MTNK
-3075 waitgone YAPOWR 140 45 30 250
-3076 strikeobj YAPOWR 140 45 30 land ROBO
-3076 strikeobj INIT 78 172 14 land MTNK
-3076 strikeobj YURI 78 172 14 land MTNK
-3077 waitgone YAPOWR 140 45 30 250
-3078 strikeobj YAPOWR 140 45 30 land ROBO
-3078 strikeobj INIT 78 172 14 land MTNK
-3078 strikeobj YURI 78 172 14 land MTNK
-3079 waitgone YAPOWR 140 45 30 250
-3080 strikeobj YAPOWR 140 45 30 land ROBO
-3080 strikeobj INIT 78 172 14 land MTNK
-3080 strikeobj YURI 78 172 14 land MTNK
-3081 waitgone YAPOWR 140 45 30 250
-3082 strikeobj YAPOWR 140 45 30 land ROBO
-3082 strikeobj INIT 78 172 14 land MTNK
-3082 strikeobj YURI 78 172 14 land MTNK
-3083 waitgone YAPOWR 140 45 30 250
-3084 strikeobj INIT 140 45 30 land ROBO
-3084 strikeobj INIT 78 172 14 land MTNK
-3084 strikeobj YURI 78 172 14 land MTNK
-3085 waitgone INIT 140 45 30 250
-3086 strikeobj INIT 140 45 30 land ROBO
-3086 strikeobj INIT 78 172 14 land MTNK
-3086 strikeobj YURI 78 172 14 land MTNK
-3087 waitgone INIT 140 45 30 250
-3088 strikeobj INIT 140 45 30 land ROBO
-3088 strikeobj INIT 78 172 14 land MTNK
-3088 strikeobj YURI 78 172 14 land MTNK
-3089 waitgone INIT 140 45 30 250
-3090 strikeobj INIT 140 45 30 land ROBO
-3090 strikeobj INIT 78 172 14 land MTNK
-3090 strikeobj YURI 78 172 14 land MTNK
-3091 waitgone INIT 140 45 30 250
-3092 strikeobj INIT 140 45 30 land ROBO
-3092 strikeobj INIT 78 172 14 land MTNK
-3092 strikeobj YURI 78 172 14 land MTNK
-3093 waitgone INIT 140 45 30 250
-3094 strikeobj INIT 140 45 30 land ROBO
-3094 strikeobj INIT 78 172 14 land MTNK
-3094 strikeobj YURI 78 172 14 land MTNK
-3095 waitgone INIT 140 45 30 250
-3096 strikeobj INIT 140 45 30 land ROBO
-3096 strikeobj INIT 78 172 14 land MTNK
-3096 strikeobj YURI 78 172 14 land MTNK
-3097 waitgone INIT 140 45 30 250
-3098 strikeobj INIT 140 45 30 land ROBO
-3098 strikeobj INIT 78 172 14 land MTNK
-3098 strikeobj YURI 78 172 14 land MTNK
-3099 waitgone INIT 140 45 30 250
-3100 strikeobj YURI 140 45 30 land ROBO
-3100 strikeobj INIT 78 172 14 land MTNK
-3100 strikeobj YURI 78 172 14 land MTNK
-3101 waitgone YURI 140 45 30 250
-3102 strikeobj YURI 140 45 30 land ROBO
-3102 strikeobj INIT 78 172 14 land MTNK
-3102 strikeobj YURI 78 172 14 land MTNK
-3103 waitgone YURI 140 45 30 250
-3104 strikeobj YURI 140 45 30 land ROBO
-3104 strikeobj INIT 78 172 14 land MTNK
-3104 strikeobj YURI 78 172 14 land MTNK
-3105 waitgone YURI 140 45 30 250
-3106 strikeobj YURI 140 45 30 land ROBO
-3106 strikeobj INIT 78 172 14 land MTNK
-3106 strikeobj YURI 78 172 14 land MTNK
-3107 waitgone YURI 140 45 30 250
-3108 strikeobj YURI 140 45 30 land ROBO
-3108 strikeobj INIT 78 172 14 land MTNK
-3108 strikeobj YURI 78 172 14 land MTNK
-3109 waitgone YURI 140 45 30 250
-3110 strikeobj YURI 140 45 30 land ROBO
-3110 strikeobj INIT 78 172 14 land MTNK
-3110 strikeobj YURI 78 172 14 land MTNK
-3111 waitgone YURI 140 45 30 250
-3112 strikeobj YURI 140 45 30 land ROBO
-3112 strikeobj INIT 78 172 14 land MTNK
-3112 strikeobj YURI 78 172 14 land MTNK
-3113 waitgone YURI 140 45 30 250
-3114 strikeobj YURI 140 45 30 land ROBO
-3114 strikeobj INIT 78 172 14 land MTNK
-3114 strikeobj YURI 78 172 14 land MTNK
-3115 waitgone YURI 140 45 30 250
-3116 strikeobj YHVR 140 45 30 land ROBO
-3116 strikeobj INIT 78 172 14 land MTNK
-3116 strikeobj YURI 78 172 14 land MTNK
-3117 waitgone YHVR 140 45 30 250
-3118 strikeobj YHVR 140 45 30 land ROBO
-3118 strikeobj INIT 78 172 14 land MTNK
-3118 strikeobj YURI 78 172 14 land MTNK
-3119 waitgone YHVR 140 45 30 250
-3120 strikeobj YHVR 140 45 30 land ROBO
-3120 strikeobj INIT 78 172 14 land MTNK
-3120 strikeobj YURI 78 172 14 land MTNK
-3121 waitgone YHVR 140 45 30 250
-3122 strikeobj YHVR 140 45 30 land ROBO
-3122 strikeobj INIT 78 172 14 land MTNK
-3122 strikeobj YURI 78 172 14 land MTNK
-3123 waitgone YHVR 140 45 30 250
-3124 strikeobj YHVR 140 45 30 land ROBO
-3124 strikeobj INIT 78 172 14 land MTNK
-3124 strikeobj YURI 78 172 14 land MTNK
-3125 waitgone YHVR 140 45 30 250
-3126 strikeobj YHVR 140 45 30 land ROBO
-3126 strikeobj INIT 78 172 14 land MTNK
-3126 strikeobj YURI 78 172 14 land MTNK
-3127 waitgone YHVR 140 45 30 250
-3128 strikeobj YHVR 140 45 30 land ROBO
-3128 strikeobj INIT 78 172 14 land MTNK
-3128 strikeobj YURI 78 172 14 land MTNK
-3129 waitgone YHVR 140 45 30 250
-3130 strikeobj YHVR 140 45 30 land ROBO
-3130 strikeobj INIT 78 172 14 land MTNK
-3130 strikeobj YURI 78 172 14 land MTNK
-3131 waitgone YHVR 140 45 30 250
-3132 strikeobj YTNK 140 45 30 land ROBO
-3132 strikeobj INIT 78 172 14 land MTNK
-3132 strikeobj YURI 78 172 14 land MTNK
-3133 waitgone YTNK 140 45 30 250
-3134 strikeobj YTNK 140 45 30 land ROBO
-3134 strikeobj INIT 78 172 14 land MTNK
-3134 strikeobj YURI 78 172 14 land MTNK
-3135 waitgone YTNK 140 45 30 250
-3136 strikeobj YTNK 140 45 30 land ROBO
-3136 strikeobj INIT 78 172 14 land MTNK
-3136 strikeobj YURI 78 172 14 land MTNK
-3137 waitgone YTNK 140 45 30 250
-3138 strikeobj YTNK 140 45 30 land ROBO
-3138 strikeobj INIT 78 172 14 land MTNK
-3138 strikeobj YURI 78 172 14 land MTNK
-3139 waitgone YTNK 140 45 30 250
-3140 strikeobj YTNK 140 45 30 land ROBO
-3140 strikeobj INIT 78 172 14 land MTNK
-3140 strikeobj YURI 78 172 14 land MTNK
-3141 waitgone YTNK 140 45 30 250
-3142 strikeobj YTNK 140 45 30 land ROBO
-3142 strikeobj INIT 78 172 14 land MTNK
-3142 strikeobj YURI 78 172 14 land MTNK
-3143 waitgone YTNK 140 45 30 250
-3144 strikeobj YTNK 140 45 30 land ROBO
-3144 strikeobj INIT 78 172 14 land MTNK
-3144 strikeobj YURI 78 172 14 land MTNK
-3145 waitgone YTNK 140 45 30 250
-3146 strikeobj YTNK 140 45 30 land ROBO
-3146 strikeobj INIT 78 172 14 land MTNK
-3146 strikeobj YURI 78 172 14 land MTNK
-3147 waitgone YTNK 140 45 30 250
-3148 strikeobj LTNK 140 45 30 land ROBO
-3148 strikeobj INIT 78 172 14 land MTNK
-3148 strikeobj YURI 78 172 14 land MTNK
-3149 waitgone LTNK 140 45 30 250
-3150 strikeobj LTNK 140 45 30 land ROBO
-3150 strikeobj INIT 78 172 14 land MTNK
-3150 strikeobj YURI 78 172 14 land MTNK
-3151 waitgone LTNK 140 45 30 250
-3152 strikeobj LTNK 140 45 30 land ROBO
-3152 strikeobj INIT 78 172 14 land MTNK
-3152 strikeobj YURI 78 172 14 land MTNK
-3153 waitgone LTNK 140 45 30 250
-3154 strikeobj LTNK 140 45 30 land ROBO
-3154 strikeobj INIT 78 172 14 land MTNK
-3154 strikeobj YURI 78 172 14 land MTNK
-3155 waitgone LTNK 140 45 30 250
-3156 strikeobj LTNK 140 45 30 land ROBO
-3156 strikeobj INIT 78 172 14 land MTNK
-3156 strikeobj YURI 78 172 14 land MTNK
-3157 waitgone LTNK 140 45 30 250
-3158 strikeobj LTNK 140 45 30 land ROBO
-3158 strikeobj INIT 78 172 14 land MTNK
-3158 strikeobj YURI 78 172 14 land MTNK
-3159 waitgone LTNK 140 45 30 250
-3160 strikeobj LTNK 140 45 30 land ROBO
-3160 strikeobj INIT 78 172 14 land MTNK
-3160 strikeobj YURI 78 172 14 land MTNK
-3161 waitgone LTNK 140 45 30 250
-3162 strikeobj LTNK 140 45 30 land ROBO
-3162 strikeobj INIT 78 172 14 land MTNK
-3162 strikeobj YURI 78 172 14 land MTNK
-3163 waitgone LTNK 140 45 30 250
-3164 strikeobj YAREFN 129 73 15 land ROBO
-3165 waitgone YAREFN 129 73 15 250
-3166 strikeobj YAREFN 129 73 15 land ROBO
-3167 waitgone YAREFN 129 73 15 250
-3168 strikeobj YAREFN 129 73 15 land ROBO
-3169 waitgone YAREFN 129 73 15 250
-3170 strikeobj YAREFN 129 73 15 land ROBO
-3171 waitgone YAREFN 129 73 15 250
-3172 strikeobj YAREFN 129 73 15 land ROBO
-3173 waitgone YAREFN 129 73 15 250
-3174 strikeobj YAREFN 129 73 15 land ROBO
-3175 waitgone YAREFN 129 73 15 250
-3176 strikeobj YAREFN 129 73 15 land ROBO
-3177 waitgone YAREFN 129 73 15 250
-3178 strikeobj YAREFN 129 73 15 land ROBO
-3179 waitgone YAREFN 129 73 15 250
-3180 strikeobj SLAV 133 78 15 land ROBO
-3181 waitgone SLAV 133 78 15 250
-3182 strikeobj SLAV 133 78 15 land ROBO
-3183 waitgone SLAV 133 78 15 250
-3184 strikeobj SLAV 133 78 15 land ROBO
-3185 waitgone SLAV 133 78 15 250
-3186 strikeobj SLAV 133 78 15 land ROBO
-3187 waitgone SLAV 133 78 15 250
-3188 strikeobj SLAV 133 78 15 land ROBO
-3189 waitgone SLAV 133 78 15 250
-3190 strikeobj SLAV 133 78 15 land ROBO
-3191 waitgone SLAV 133 78 15 250
-3192 strikeobj SLAV 133 78 15 land ROBO
-3193 waitgone SLAV 133 78 15 250
-3194 strikeobj SLAV 133 78 15 land ROBO
-3195 waitgone SLAV 133 78 15 250
-3196 strikeobj YAREFN 102 35 15 land ROBO
-3197 waitgone YAREFN 102 35 15 250
-3198 strikeobj YAREFN 102 35 15 land ROBO
-3199 waitgone YAREFN 102 35 15 250
-3200 strikeobj YAREFN 102 35 15 land ROBO
-3201 waitgone YAREFN 102 35 15 250
-3202 strikeobj YAREFN 102 35 15 land ROBO
-3203 waitgone YAREFN 102 35 15 250
-3204 strikeobj YAREFN 102 35 15 land ROBO
-3205 waitgone YAREFN 102 35 15 250
-3206 strikeobj YAREFN 102 35 15 land ROBO
-3207 waitgone YAREFN 102 35 15 250
-3208 strikeobj YAREFN 102 35 15 land ROBO
-3209 waitgone YAREFN 102 35 15 250
-3210 strikeobj YAREFN 102 35 15 land ROBO
-3211 waitgone YAREFN 102 35 15 250
-3212 strikeobj SLAV 98 36 15 land ROBO
-3213 waitgone SLAV 98 36 15 250
-3214 strikeobj SLAV 98 36 15 land ROBO
-3215 waitgone SLAV 98 36 15 250
-3216 strikeobj SLAV 98 36 15 land ROBO
-3217 waitgone SLAV 98 36 15 250
-3218 strikeobj SLAV 98 36 15 land ROBO
-3219 waitgone SLAV 98 36 15 250
-3220 strikeobj SLAV 98 36 15 land ROBO
-3221 waitgone SLAV 98 36 15 250
-3222 strikeobj SLAV 98 36 15 land ROBO
-3223 waitgone SLAV 98 36 15 250
-3224 strikeobj SLAV 98 36 15 land ROBO
-3225 waitgone SLAV 98 36 15 250
-3226 strikeobj SLAV 98 36 15 land ROBO
-3227 waitgone SLAV 98 36 15 250
-3228 strikeobj INIT 75 175 8 land MTNK
-3229 counts YuriCountry
-3230 counts Americans
-3231 strikeobj YACNST 140 45 30 land ROBO
-3231 strikeobj INIT 78 172 14 land MTNK
-3231 strikeobj YURI 78 172 14 land MTNK
-3232 waitgone YACNST 140 45 30 250
-3233 strikeobj YACNST 140 45 30 land ROBO
-3233 strikeobj INIT 78 172 14 land MTNK
-3233 strikeobj YURI 78 172 14 land MTNK
-3234 waitgone YACNST 140 45 30 250
-3235 strikeobj YACNST 140 45 30 land ROBO
-3235 strikeobj INIT 78 172 14 land MTNK
-3235 strikeobj YURI 78 172 14 land MTNK
-3236 waitgone YACNST 140 45 30 250
-3237 strikeobj YACNST 140 45 30 land ROBO
-3237 strikeobj INIT 78 172 14 land MTNK
-3237 strikeobj YURI 78 172 14 land MTNK
-3238 waitgone YACNST 140 45 30 250
-3239 strikeobj YACNST 140 45 30 land ROBO
-3239 strikeobj INIT 78 172 14 land MTNK
-3239 strikeobj YURI 78 172 14 land MTNK
-3240 waitgone YACNST 140 45 30 250
-3241 strikeobj YACNST 140 45 30 land ROBO
-3241 strikeobj INIT 78 172 14 land MTNK
-3241 strikeobj YURI 78 172 14 land MTNK
-3242 waitgone YACNST 140 45 30 250
-3243 strikeobj YACNST 140 45 30 land ROBO
-3243 strikeobj INIT 78 172 14 land MTNK
-3243 strikeobj YURI 78 172 14 land MTNK
-3244 waitgone YACNST 140 45 30 250
-3245 strikeobj YACNST 140 45 30 land ROBO
-3245 strikeobj INIT 78 172 14 land MTNK
-3245 strikeobj YURI 78 172 14 land MTNK
-3246 waitgone YACNST 140 45 30 250
-3247 strikeobj YAWEAP 140 45 30 land ROBO
-3247 strikeobj INIT 78 172 14 land MTNK
-3247 strikeobj YURI 78 172 14 land MTNK
-3248 waitgone YAWEAP 140 45 30 250
-3249 strikeobj YAWEAP 140 45 30 land ROBO
-3249 strikeobj INIT 78 172 14 land MTNK
-3249 strikeobj YURI 78 172 14 land MTNK
-3250 waitgone YAWEAP 140 45 30 250
-3251 strikeobj YAWEAP 140 45 30 land ROBO
-3251 strikeobj INIT 78 172 14 land MTNK
-3251 strikeobj YURI 78 172 14 land MTNK
-3252 waitgone YAWEAP 140 45 30 250
-3253 strikeobj YAWEAP 140 45 30 land ROBO
-3253 strikeobj INIT 78 172 14 land MTNK
-3253 strikeobj YURI 78 172 14 land MTNK
-3254 waitgone YAWEAP 140 45 30 250
-3255 strikeobj YAWEAP 140 45 30 land ROBO
-3255 strikeobj INIT 78 172 14 land MTNK
-3255 strikeobj YURI 78 172 14 land MTNK
-3256 waitgone YAWEAP 140 45 30 250
-3257 strikeobj YAWEAP 140 45 30 land ROBO
-3257 strikeobj INIT 78 172 14 land MTNK
-3257 strikeobj YURI 78 172 14 land MTNK
-3258 waitgone YAWEAP 140 45 30 250
-3259 strikeobj YAWEAP 140 45 30 land ROBO
-3259 strikeobj INIT 78 172 14 land MTNK
-3259 strikeobj YURI 78 172 14 land MTNK
-3260 waitgone YAWEAP 140 45 30 250
-3261 strikeobj YAWEAP 140 45 30 land ROBO
-3261 strikeobj INIT 78 172 14 land MTNK
-3261 strikeobj YURI 78 172 14 land MTNK
-3262 waitgone YAWEAP 140 45 30 250
-3263 strikeobj YABRCK 140 45 30 land ROBO
-3263 strikeobj INIT 78 172 14 land MTNK
-3263 strikeobj YURI 78 172 14 land MTNK
-3264 waitgone YABRCK 140 45 30 250
-3265 strikeobj YABRCK 140 45 30 land ROBO
-3265 strikeobj INIT 78 172 14 land MTNK
-3265 strikeobj YURI 78 172 14 land MTNK
-3266 waitgone YABRCK 140 45 30 250
-3267 strikeobj YABRCK 140 45 30 land ROBO
-3267 strikeobj INIT 78 172 14 land MTNK
-3267 strikeobj YURI 78 172 14 land MTNK
-3268 waitgone YABRCK 140 45 30 250
-3269 strikeobj YABRCK 140 45 30 land ROBO
-3269 strikeobj INIT 78 172 14 land MTNK
-3269 strikeobj YURI 78 172 14 land MTNK
-3270 waitgone YABRCK 140 45 30 250
-3271 strikeobj YABRCK 140 45 30 land ROBO
-3271 strikeobj INIT 78 172 14 land MTNK
-3271 strikeobj YURI 78 172 14 land MTNK
-3272 waitgone YABRCK 140 45 30 250
-3273 strikeobj YABRCK 140 45 30 land ROBO
-3273 strikeobj INIT 78 172 14 land MTNK
-3273 strikeobj YURI 78 172 14 land MTNK
-3274 waitgone YABRCK 140 45 30 250
-3275 strikeobj YABRCK 140 45 30 land ROBO
-3275 strikeobj INIT 78 172 14 land MTNK
-3275 strikeobj YURI 78 172 14 land MTNK
-3276 waitgone YABRCK 140 45 30 250
-3277 strikeobj YABRCK 140 45 30 land ROBO
-3277 strikeobj INIT 78 172 14 land MTNK
-3277 strikeobj YURI 78 172 14 land MTNK
-3278 waitgone YABRCK 140 45 30 250
-3279 strikeobj NAPSIS 140 45 30 land ROBO
-3279 strikeobj INIT 78 172 14 land MTNK
-3279 strikeobj YURI 78 172 14 land MTNK
-3280 waitgone NAPSIS 140 45 30 250
-3281 strikeobj NAPSIS 140 45 30 land ROBO
-3281 strikeobj INIT 78 172 14 land MTNK
-3281 strikeobj YURI 78 172 14 land MTNK
-3282 waitgone NAPSIS 140 45 30 250
-3283 strikeobj NAPSIS 140 45 30 land ROBO
-3283 strikeobj INIT 78 172 14 land MTNK
-3283 strikeobj YURI 78 172 14 land MTNK
-3284 waitgone NAPSIS 140 45 30 250
-3285 strikeobj NAPSIS 140 45 30 land ROBO
-3285 strikeobj INIT 78 172 14 land MTNK
-3285 strikeobj YURI 78 172 14 land MTNK
-3286 waitgone NAPSIS 140 45 30 250
-3287 strikeobj NAPSIS 140 45 30 land ROBO
-3287 strikeobj INIT 78 172 14 land MTNK
-3287 strikeobj YURI 78 172 14 land MTNK
-3288 waitgone NAPSIS 140 45 30 250
-3289 strikeobj NAPSIS 140 45 30 land ROBO
-3289 strikeobj INIT 78 172 14 land MTNK
-3289 strikeobj YURI 78 172 14 land MTNK
-3290 waitgone NAPSIS 140 45 30 250
-3291 strikeobj NAPSIS 140 45 30 land ROBO
-3291 strikeobj INIT 78 172 14 land MTNK
-3291 strikeobj YURI 78 172 14 land MTNK
-3292 waitgone NAPSIS 140 45 30 250
-3293 strikeobj NAPSIS 140 45 30 land ROBO
-3293 strikeobj INIT 78 172 14 land MTNK
-3293 strikeobj YURI 78 172 14 land MTNK
-3294 waitgone NAPSIS 140 45 30 250
-3295 strikeobj NACLON 140 45 30 land ROBO
-3295 strikeobj INIT 78 172 14 land MTNK
-3295 strikeobj YURI 78 172 14 land MTNK
-3296 waitgone NACLON 140 45 30 250
-3297 strikeobj NACLON 140 45 30 land ROBO
-3297 strikeobj INIT 78 172 14 land MTNK
-3297 strikeobj YURI 78 172 14 land MTNK
-3298 waitgone NACLON 140 45 30 250
-3299 strikeobj NACLON 140 45 30 land ROBO
-3299 strikeobj INIT 78 172 14 land MTNK
-3299 strikeobj YURI 78 172 14 land MTNK
-3300 waitgone NACLON 140 45 30 250
-3301 strikeobj NACLON 140 45 30 land ROBO
-3301 strikeobj INIT 78 172 14 land MTNK
-3301 strikeobj YURI 78 172 14 land MTNK
-3302 waitgone NACLON 140 45 30 250
-3303 strikeobj NACLON 140 45 30 land ROBO
-3303 strikeobj INIT 78 172 14 land MTNK
-3303 strikeobj YURI 78 172 14 land MTNK
-3304 waitgone NACLON 140 45 30 250
-3305 strikeobj NACLON 140 45 30 land ROBO
-3305 strikeobj INIT 78 172 14 land MTNK
-3305 strikeobj YURI 78 172 14 land MTNK
-3306 waitgone NACLON 140 45 30 250
-3307 strikeobj NACLON 140 45 30 land ROBO
-3307 strikeobj INIT 78 172 14 land MTNK
-3307 strikeobj YURI 78 172 14 land MTNK
-3308 waitgone NACLON 140 45 30 250
-3309 strikeobj NACLON 140 45 30 land ROBO
-3309 strikeobj INIT 78 172 14 land MTNK
-3309 strikeobj YURI 78 172 14 land MTNK
-3310 waitgone NACLON 140 45 30 250
-3311 strikeobj YATECH 140 45 30 land ROBO
-3311 strikeobj INIT 78 172 14 land MTNK
-3311 strikeobj YURI 78 172 14 land MTNK
-3312 waitgone YATECH 140 45 30 250
-3313 strikeobj YATECH 140 45 30 land ROBO
-3313 strikeobj INIT 78 172 14 land MTNK
-3313 strikeobj YURI 78 172 14 land MTNK
-3314 waitgone YATECH 140 45 30 250
-3315 strikeobj YATECH 140 45 30 land ROBO
-3315 strikeobj INIT 78 172 14 land MTNK
-3315 strikeobj YURI 78 172 14 land MTNK
-3316 waitgone YATECH 140 45 30 250
-3317 strikeobj YATECH 140 45 30 land ROBO
-3317 strikeobj INIT 78 172 14 land MTNK
-3317 strikeobj YURI 78 172 14 land MTNK
-3318 waitgone YATECH 140 45 30 250
-3319 strikeobj YATECH 140 45 30 land ROBO
-3319 strikeobj INIT 78 172 14 land MTNK
-3319 strikeobj YURI 78 172 14 land MTNK
-3320 waitgone YATECH 140 45 30 250
-3321 strikeobj YATECH 140 45 30 land ROBO
-3321 strikeobj INIT 78 172 14 land MTNK
-3321 strikeobj YURI 78 172 14 land MTNK
-3322 waitgone YATECH 140 45 30 250
-3323 strikeobj YATECH 140 45 30 land ROBO
-3323 strikeobj INIT 78 172 14 land MTNK
-3323 strikeobj YURI 78 172 14 land MTNK
-3324 waitgone YATECH 140 45 30 250
-3325 strikeobj YATECH 140 45 30 land ROBO
-3325 strikeobj INIT 78 172 14 land MTNK
-3325 strikeobj YURI 78 172 14 land MTNK
-3326 waitgone YATECH 140 45 30 250
-3327 strikeobj YAGGUN 140 45 30 land ROBO
-3327 strikeobj INIT 78 172 14 land MTNK
-3327 strikeobj YURI 78 172 14 land MTNK
-3328 waitgone YAGGUN 140 45 30 250
-3329 strikeobj YAGGUN 140 45 30 land ROBO
-3329 strikeobj INIT 78 172 14 land MTNK
-3329 strikeobj YURI 78 172 14 land MTNK
-3330 waitgone YAGGUN 140 45 30 250
-3331 strikeobj YAGGUN 140 45 30 land ROBO
-3331 strikeobj INIT 78 172 14 land MTNK
-3331 strikeobj YURI 78 172 14 land MTNK
-3332 waitgone YAGGUN 140 45 30 250
-3333 strikeobj YAGGUN 140 45 30 land ROBO
-3333 strikeobj INIT 78 172 14 land MTNK
-3333 strikeobj YURI 78 172 14 land MTNK
-3334 waitgone YAGGUN 140 45 30 250
-3335 strikeobj YAGGUN 140 45 30 land ROBO
-3335 strikeobj INIT 78 172 14 land MTNK
-3335 strikeobj YURI 78 172 14 land MTNK
-3336 waitgone YAGGUN 140 45 30 250
-3337 strikeobj YAGGUN 140 45 30 land ROBO
-3337 strikeobj INIT 78 172 14 land MTNK
-3337 strikeobj YURI 78 172 14 land MTNK
-3338 waitgone YAGGUN 140 45 30 250
-3339 strikeobj YAGGUN 140 45 30 land ROBO
-3339 strikeobj INIT 78 172 14 land MTNK
-3339 strikeobj YURI 78 172 14 land MTNK
-3340 waitgone YAGGUN 140 45 30 250
-3341 strikeobj YAGGUN 140 45 30 land ROBO
-3341 strikeobj INIT 78 172 14 land MTNK
-3341 strikeobj YURI 78 172 14 land MTNK
-3342 waitgone YAGGUN 140 45 30 250
-3343 strikeobj YAPSYT 140 45 30 land ROBO
-3343 strikeobj INIT 78 172 14 land MTNK
-3343 strikeobj YURI 78 172 14 land MTNK
-3344 waitgone YAPSYT 140 45 30 250
-3345 strikeobj YAPSYT 140 45 30 land ROBO
-3345 strikeobj INIT 78 172 14 land MTNK
-3345 strikeobj YURI 78 172 14 land MTNK
-3346 waitgone YAPSYT 140 45 30 250
-3347 strikeobj YAPSYT 140 45 30 land ROBO
-3347 strikeobj INIT 78 172 14 land MTNK
-3347 strikeobj YURI 78 172 14 land MTNK
-3348 waitgone YAPSYT 140 45 30 250
-3349 strikeobj YAPSYT 140 45 30 land ROBO
-3349 strikeobj INIT 78 172 14 land MTNK
-3349 strikeobj YURI 78 172 14 land MTNK
-3350 waitgone YAPSYT 140 45 30 250
-3351 strikeobj YAPSYT 140 45 30 land ROBO
-3351 strikeobj INIT 78 172 14 land MTNK
-3351 strikeobj YURI 78 172 14 land MTNK
-3352 waitgone YAPSYT 140 45 30 250
-3353 strikeobj YAPSYT 140 45 30 land ROBO
-3353 strikeobj INIT 78 172 14 land MTNK
-3353 strikeobj YURI 78 172 14 land MTNK
-3354 waitgone YAPSYT 140 45 30 250
-3355 strikeobj YAPSYT 140 45 30 land ROBO
-3355 strikeobj INIT 78 172 14 land MTNK
-3355 strikeobj YURI 78 172 14 land MTNK
-3356 waitgone YAPSYT 140 45 30 250
-3357 strikeobj YAPSYT 140 45 30 land ROBO
-3357 strikeobj INIT 78 172 14 land MTNK
-3357 strikeobj YURI 78 172 14 land MTNK
-3358 waitgone YAPSYT 140 45 30 250
-3359 strikeobj YAPOWR 140 45 30 land ROBO
-3359 strikeobj INIT 78 172 14 land MTNK
-3359 strikeobj YURI 78 172 14 land MTNK
-3360 waitgone YAPOWR 140 45 30 250
-3361 strikeobj YAPOWR 140 45 30 land ROBO
-3361 strikeobj INIT 78 172 14 land MTNK
-3361 strikeobj YURI 78 172 14 land MTNK
-3362 waitgone YAPOWR 140 45 30 250
-3363 strikeobj YAPOWR 140 45 30 land ROBO
-3363 strikeobj INIT 78 172 14 land MTNK
-3363 strikeobj YURI 78 172 14 land MTNK
-3364 waitgone YAPOWR 140 45 30 250
-3365 strikeobj YAPOWR 140 45 30 land ROBO
-3365 strikeobj INIT 78 172 14 land MTNK
-3365 strikeobj YURI 78 172 14 land MTNK
-3366 waitgone YAPOWR 140 45 30 250
-3367 strikeobj YAPOWR 140 45 30 land ROBO
-3367 strikeobj INIT 78 172 14 land MTNK
-3367 strikeobj YURI 78 172 14 land MTNK
-3368 waitgone YAPOWR 140 45 30 250
-3369 strikeobj YAPOWR 140 45 30 land ROBO
-3369 strikeobj INIT 78 172 14 land MTNK
-3369 strikeobj YURI 78 172 14 land MTNK
-3370 waitgone YAPOWR 140 45 30 250
-3371 strikeobj YAPOWR 140 45 30 land ROBO
-3371 strikeobj INIT 78 172 14 land MTNK
-3371 strikeobj YURI 78 172 14 land MTNK
-3372 waitgone YAPOWR 140 45 30 250
-3373 strikeobj YAPOWR 140 45 30 land ROBO
-3373 strikeobj INIT 78 172 14 land MTNK
-3373 strikeobj YURI 78 172 14 land MTNK
-3374 waitgone YAPOWR 140 45 30 250
-3375 strikeobj INIT 140 45 30 land ROBO
-3375 strikeobj INIT 78 172 14 land MTNK
-3375 strikeobj YURI 78 172 14 land MTNK
-3376 waitgone INIT 140 45 30 250
-3377 strikeobj INIT 140 45 30 land ROBO
-3377 strikeobj INIT 78 172 14 land MTNK
-3377 strikeobj YURI 78 172 14 land MTNK
-3378 waitgone INIT 140 45 30 250
-3379 strikeobj INIT 140 45 30 land ROBO
-3379 strikeobj INIT 78 172 14 land MTNK
-3379 strikeobj YURI 78 172 14 land MTNK
-3380 waitgone INIT 140 45 30 250
-3381 strikeobj INIT 140 45 30 land ROBO
-3381 strikeobj INIT 78 172 14 land MTNK
-3381 strikeobj YURI 78 172 14 land MTNK
-3382 waitgone INIT 140 45 30 250
-3383 strikeobj INIT 140 45 30 land ROBO
-3383 strikeobj INIT 78 172 14 land MTNK
-3383 strikeobj YURI 78 172 14 land MTNK
-3384 waitgone INIT 140 45 30 250
-3385 strikeobj INIT 140 45 30 land ROBO
-3385 strikeobj INIT 78 172 14 land MTNK
-3385 strikeobj YURI 78 172 14 land MTNK
-3386 waitgone INIT 140 45 30 250
-3387 strikeobj INIT 140 45 30 land ROBO
-3387 strikeobj INIT 78 172 14 land MTNK
-3387 strikeobj YURI 78 172 14 land MTNK
-3388 waitgone INIT 140 45 30 250
-3389 strikeobj INIT 140 45 30 land ROBO
-3389 strikeobj INIT 78 172 14 land MTNK
-3389 strikeobj YURI 78 172 14 land MTNK
-3390 waitgone INIT 140 45 30 250
-3391 strikeobj YURI 140 45 30 land ROBO
-3391 strikeobj INIT 78 172 14 land MTNK
-3391 strikeobj YURI 78 172 14 land MTNK
-3392 waitgone YURI 140 45 30 250
-3393 strikeobj YURI 140 45 30 land ROBO
-3393 strikeobj INIT 78 172 14 land MTNK
-3393 strikeobj YURI 78 172 14 land MTNK
-3394 waitgone YURI 140 45 30 250
-3395 strikeobj YURI 140 45 30 land ROBO
-3395 strikeobj INIT 78 172 14 land MTNK
-3395 strikeobj YURI 78 172 14 land MTNK
-3396 waitgone YURI 140 45 30 250
-3397 strikeobj YURI 140 45 30 land ROBO
-3397 strikeobj INIT 78 172 14 land MTNK
-3397 strikeobj YURI 78 172 14 land MTNK
-3398 waitgone YURI 140 45 30 250
-3399 strikeobj YURI 140 45 30 land ROBO
-3399 strikeobj INIT 78 172 14 land MTNK
-3399 strikeobj YURI 78 172 14 land MTNK
-3400 waitgone YURI 140 45 30 250
-3401 strikeobj YURI 140 45 30 land ROBO
-3401 strikeobj INIT 78 172 14 land MTNK
-3401 strikeobj YURI 78 172 14 land MTNK
-3402 waitgone YURI 140 45 30 250
-3403 strikeobj YURI 140 45 30 land ROBO
-3403 strikeobj INIT 78 172 14 land MTNK
-3403 strikeobj YURI 78 172 14 land MTNK
-3404 waitgone YURI 140 45 30 250
-3405 strikeobj YURI 140 45 30 land ROBO
-3405 strikeobj INIT 78 172 14 land MTNK
-3405 strikeobj YURI 78 172 14 land MTNK
-3406 waitgone YURI 140 45 30 250
-3407 strikeobj YHVR 140 45 30 land ROBO
-3407 strikeobj INIT 78 172 14 land MTNK
-3407 strikeobj YURI 78 172 14 land MTNK
-3408 waitgone YHVR 140 45 30 250
-3409 strikeobj YHVR 140 45 30 land ROBO
-3409 strikeobj INIT 78 172 14 land MTNK
-3409 strikeobj YURI 78 172 14 land MTNK
-3410 waitgone YHVR 140 45 30 250
-3411 strikeobj YHVR 140 45 30 land ROBO
-3411 strikeobj INIT 78 172 14 land MTNK
-3411 strikeobj YURI 78 172 14 land MTNK
-3412 waitgone YHVR 140 45 30 250
-3413 strikeobj YHVR 140 45 30 land ROBO
-3413 strikeobj INIT 78 172 14 land MTNK
-3413 strikeobj YURI 78 172 14 land MTNK
-3414 waitgone YHVR 140 45 30 250
-3415 strikeobj YHVR 140 45 30 land ROBO
-3415 strikeobj INIT 78 172 14 land MTNK
-3415 strikeobj YURI 78 172 14 land MTNK
-3416 waitgone YHVR 140 45 30 250
-3417 strikeobj YHVR 140 45 30 land ROBO
-3417 strikeobj INIT 78 172 14 land MTNK
-3417 strikeobj YURI 78 172 14 land MTNK
-3418 waitgone YHVR 140 45 30 250
-3419 strikeobj YHVR 140 45 30 land ROBO
-3419 strikeobj INIT 78 172 14 land MTNK
-3419 strikeobj YURI 78 172 14 land MTNK
-3420 waitgone YHVR 140 45 30 250
-3421 strikeobj YHVR 140 45 30 land ROBO
-3421 strikeobj INIT 78 172 14 land MTNK
-3421 strikeobj YURI 78 172 14 land MTNK
-3422 waitgone YHVR 140 45 30 250
-3423 strikeobj YTNK 140 45 30 land ROBO
-3423 strikeobj INIT 78 172 14 land MTNK
-3423 strikeobj YURI 78 172 14 land MTNK
-3424 waitgone YTNK 140 45 30 250
-3425 strikeobj YTNK 140 45 30 land ROBO
-3425 strikeobj INIT 78 172 14 land MTNK
-3425 strikeobj YURI 78 172 14 land MTNK
-3426 waitgone YTNK 140 45 30 250
-3427 strikeobj YTNK 140 45 30 land ROBO
-3427 strikeobj INIT 78 172 14 land MTNK
-3427 strikeobj YURI 78 172 14 land MTNK
-3428 waitgone YTNK 140 45 30 250
-3429 strikeobj YTNK 140 45 30 land ROBO
-3429 strikeobj INIT 78 172 14 land MTNK
-3429 strikeobj YURI 78 172 14 land MTNK
-3430 waitgone YTNK 140 45 30 250
-3431 strikeobj YTNK 140 45 30 land ROBO
-3431 strikeobj INIT 78 172 14 land MTNK
-3431 strikeobj YURI 78 172 14 land MTNK
-3432 waitgone YTNK 140 45 30 250
-3433 strikeobj YTNK 140 45 30 land ROBO
-3433 strikeobj INIT 78 172 14 land MTNK
-3433 strikeobj YURI 78 172 14 land MTNK
-3434 waitgone YTNK 140 45 30 250
-3435 strikeobj YTNK 140 45 30 land ROBO
-3435 strikeobj INIT 78 172 14 land MTNK
-3435 strikeobj YURI 78 172 14 land MTNK
-3436 waitgone YTNK 140 45 30 250
-3437 strikeobj YTNK 140 45 30 land ROBO
-3437 strikeobj INIT 78 172 14 land MTNK
-3437 strikeobj YURI 78 172 14 land MTNK
-3438 waitgone YTNK 140 45 30 250
-3439 strikeobj LTNK 140 45 30 land ROBO
-3439 strikeobj INIT 78 172 14 land MTNK
-3439 strikeobj YURI 78 172 14 land MTNK
-3440 waitgone LTNK 140 45 30 250
-3441 strikeobj LTNK 140 45 30 land ROBO
-3441 strikeobj INIT 78 172 14 land MTNK
-3441 strikeobj YURI 78 172 14 land MTNK
-3442 waitgone LTNK 140 45 30 250
-3443 strikeobj LTNK 140 45 30 land ROBO
-3443 strikeobj INIT 78 172 14 land MTNK
-3443 strikeobj YURI 78 172 14 land MTNK
-3444 waitgone LTNK 140 45 30 250
-3445 strikeobj LTNK 140 45 30 land ROBO
-3445 strikeobj INIT 78 172 14 land MTNK
-3445 strikeobj YURI 78 172 14 land MTNK
-3446 waitgone LTNK 140 45 30 250
-3447 strikeobj LTNK 140 45 30 land ROBO
-3447 strikeobj INIT 78 172 14 land MTNK
-3447 strikeobj YURI 78 172 14 land MTNK
-3448 waitgone LTNK 140 45 30 250
-3449 strikeobj LTNK 140 45 30 land ROBO
-3449 strikeobj INIT 78 172 14 land MTNK
-3449 strikeobj YURI 78 172 14 land MTNK
-3450 waitgone LTNK 140 45 30 250
-3451 strikeobj LTNK 140 45 30 land ROBO
-3451 strikeobj INIT 78 172 14 land MTNK
-3451 strikeobj YURI 78 172 14 land MTNK
-3452 waitgone LTNK 140 45 30 250
-3453 strikeobj LTNK 140 45 30 land ROBO
-3453 strikeobj INIT 78 172 14 land MTNK
-3453 strikeobj YURI 78 172 14 land MTNK
-3454 waitgone LTNK 140 45 30 250
-3455 strikeobj YAREFN 129 73 15 land ROBO
-3456 waitgone YAREFN 129 73 15 250
-3457 strikeobj YAREFN 129 73 15 land ROBO
-3458 waitgone YAREFN 129 73 15 250
-3459 strikeobj YAREFN 129 73 15 land ROBO
-3460 waitgone YAREFN 129 73 15 250
-3461 strikeobj YAREFN 129 73 15 land ROBO
-3462 waitgone YAREFN 129 73 15 250
-3463 strikeobj YAREFN 129 73 15 land ROBO
-3464 waitgone YAREFN 129 73 15 250
-3465 strikeobj YAREFN 129 73 15 land ROBO
-3466 waitgone YAREFN 129 73 15 250
-3467 strikeobj YAREFN 129 73 15 land ROBO
-3468 waitgone YAREFN 129 73 15 250
-3469 strikeobj YAREFN 129 73 15 land ROBO
-3470 waitgone YAREFN 129 73 15 250
-3471 strikeobj SLAV 133 78 15 land ROBO
-3472 waitgone SLAV 133 78 15 250
-3473 strikeobj SLAV 133 78 15 land ROBO
-3474 waitgone SLAV 133 78 15 250
-3475 strikeobj SLAV 133 78 15 land ROBO
-3476 waitgone SLAV 133 78 15 250
-3477 strikeobj SLAV 133 78 15 land ROBO
-3478 waitgone SLAV 133 78 15 250
-3479 strikeobj SLAV 133 78 15 land ROBO
-3480 waitgone SLAV 133 78 15 250
-3481 strikeobj SLAV 133 78 15 land ROBO
-3482 waitgone SLAV 133 78 15 250
-3483 strikeobj SLAV 133 78 15 land ROBO
-3484 waitgone SLAV 133 78 15 250
-3485 strikeobj SLAV 133 78 15 land ROBO
-3486 waitgone SLAV 133 78 15 250
-3487 strikeobj YAREFN 102 35 15 land ROBO
-3488 waitgone YAREFN 102 35 15 250
-3489 strikeobj YAREFN 102 35 15 land ROBO
-3490 waitgone YAREFN 102 35 15 250
-3491 strikeobj YAREFN 102 35 15 land ROBO
-3492 waitgone YAREFN 102 35 15 250
-3493 strikeobj YAREFN 102 35 15 land ROBO
-3494 waitgone YAREFN 102 35 15 250
-3495 strikeobj YAREFN 102 35 15 land ROBO
-3496 waitgone YAREFN 102 35 15 250
-3497 strikeobj YAREFN 102 35 15 land ROBO
-3498 waitgone YAREFN 102 35 15 250
-3499 strikeobj YAREFN 102 35 15 land ROBO
-3500 waitgone YAREFN 102 35 15 250
-3501 strikeobj YAREFN 102 35 15 land ROBO
-3502 waitgone YAREFN 102 35 15 250
-3503 strikeobj SLAV 98 36 15 land ROBO
-3504 waitgone SLAV 98 36 15 250
-3505 strikeobj SLAV 98 36 15 land ROBO
-3506 waitgone SLAV 98 36 15 250
-3507 strikeobj SLAV 98 36 15 land ROBO
-3508 waitgone SLAV 98 36 15 250
-3509 strikeobj SLAV 98 36 15 land ROBO
-3510 waitgone SLAV 98 36 15 250
-3511 strikeobj SLAV 98 36 15 land ROBO
-3512 waitgone SLAV 98 36 15 250
-3513 strikeobj SLAV 98 36 15 land ROBO
-3514 waitgone SLAV 98 36 15 250
-3515 strikeobj SLAV 98 36 15 land ROBO
-3516 waitgone SLAV 98 36 15 250
-3517 strikeobj SLAV 98 36 15 land ROBO
-3518 waitgone SLAV 98 36 15 250
-3518 strikeobj YAREFN 88 50 30 land ROBO
-3518 waitgone YAREFN 88 50 30 600
-3518 strikeobj SMIN 88 50 30 land ROBO
-3518 waitgone SMIN 88 50 30 600
-3518 strikeobj YAREFN 88 50 30 land ROBO
-3518 waitgone YAREFN 88 50 30 600
-3518 strikeobj SMIN 88 50 30 land ROBO
-3518 waitgone SMIN 88 50 30 600
-3518 strikeobj YAREFN 88 50 30 land ROBO
-3518 waitgone YAREFN 88 50 30 600
-3518 strikeobj SMIN 88 50 30 land ROBO
-3518 waitgone SMIN 88 50 30 600
-3519 strikeobj INIT 75 175 8 land MTNK
-3520 counts YuriCountry
-3521 counts Americans
-3522 counts YuriCountry
-3523 listhouse YuriCountry
-3530 strikeobj YURI 78 175 15 land ROBO
-3680 strikeobj INIT 78 175 15 land ROBO
-3830 strikeobj YURI 78 175 15 land ROBO
-3980 strikeobj INIT 78 175 15 land ROBO
-4130 strikeobj YURI 78 175 15 land ROBO
-4280 strikeobj INIT 78 175 15 land ROBO
-4430 strikeobj YURI 78 175 15 land ROBO
-4580 strikeobj INIT 78 175 15 land ROBO
-4730 strikeobj YURI 78 175 15 land ROBO
-4880 strikeobj INIT 78 175 15 land ROBO
-5030 strikeobj YURI 78 175 15 land ROBO
-5180 strikeobj INIT 78 175 15 land ROBO
-5330 strikeobj YURI 78 175 15 land ROBO
-5480 strikeobj INIT 78 175 15 land ROBO
-5630 strikeobj YURI 78 175 15 land ROBO
-5780 strikeobj INIT 78 175 15 land ROBO
-5930 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1201 move AMCV 80 180
+1201 killhouse French 3
+1201 killhouse Arabs 3
+1201 killhouse Russians 3
+1201 killhouse YuriCountry 3
+1701 select AMCV
+1701 command DeployObject
+1702 killhouse French 3
+1702 killhouse Arabs 3
+1702 killhouse Russians 3
+1702 killhouse YuriCountry 3
+1852 move AMCV 76 178
+1852 killhouse French 3
+1852 killhouse Arabs 3
+1852 killhouse Russians 3
+1852 killhouse YuriCountry 3
+2352 select AMCV
+2352 command DeployObject
+2353 killhouse French 3
+2353 killhouse Arabs 3
+2353 killhouse Russians 3
+2353 killhouse YuriCountry 3
+2503 move AMCV 84 176
+2503 killhouse French 3
+2503 killhouse Arabs 3
+2503 killhouse Russians 3
+2503 killhouse YuriCountry 3
+3003 select AMCV
+3003 command DeployObject
+3004 killhouse French 3
+3004 killhouse Arabs 3
+3004 killhouse Russians 3
+3004 killhouse YuriCountry 3
+3155 produce GAPOWR
+3156 place GAPOWR
+3156 killhouse French 3
+3156 killhouse Arabs 3
+3156 killhouse Russians 3
+3156 killhouse YuriCountry 3
+3216 place GAPOWR
+3216 killhouse French 3
+3216 killhouse Arabs 3
+3216 killhouse Russians 3
+3216 killhouse YuriCountry 3
+3276 place GAPOWR
+3276 killhouse French 3
+3276 killhouse Arabs 3
+3276 killhouse Russians 3
+3276 killhouse YuriCountry 3
+3336 place GAPOWR
+3336 killhouse French 3
+3336 killhouse Arabs 3
+3336 killhouse Russians 3
+3336 killhouse YuriCountry 3
+3396 place GAPOWR
+3396 killhouse French 3
+3396 killhouse Arabs 3
+3396 killhouse Russians 3
+3396 killhouse YuriCountry 3
+3456 place GAPOWR
+3456 killhouse French 3
+3456 killhouse Arabs 3
+3456 killhouse Russians 3
+3456 killhouse YuriCountry 3
+3516 place GAPOWR
+3516 killhouse French 3
+3516 killhouse Arabs 3
+3516 killhouse Russians 3
+3516 killhouse YuriCountry 3
+3576 place GAPOWR
+3576 killhouse French 3
+3576 killhouse Arabs 3
+3576 killhouse Russians 3
+3576 killhouse YuriCountry 3
+3636 place GAPOWR
+3636 killhouse French 3
+3636 killhouse Arabs 3
+3636 killhouse Russians 3
+3636 killhouse YuriCountry 3
+3696 place GAPOWR
+3696 killhouse French 3
+3696 killhouse Arabs 3
+3696 killhouse Russians 3
+3696 killhouse YuriCountry 3
+3756 place GAPOWR
+3756 killhouse French 3
+3756 killhouse Arabs 3
+3756 killhouse Russians 3
+3756 killhouse YuriCountry 3
+3816 place GAPOWR
+3816 killhouse French 3
+3816 killhouse Arabs 3
+3816 killhouse Russians 3
+3816 killhouse YuriCountry 3
+3876 place GAPOWR
+3876 killhouse French 3
+3876 killhouse Arabs 3
+3876 killhouse Russians 3
+3876 killhouse YuriCountry 3
+3936 place GAPOWR
+3936 killhouse French 3
+3936 killhouse Arabs 3
+3936 killhouse Russians 3
+3936 killhouse YuriCountry 3
+3996 place GAPOWR
+3996 killhouse French 3
+3996 killhouse Arabs 3
+3996 killhouse Russians 3
+3996 killhouse YuriCountry 3
+4056 place GAPOWR
+4056 killhouse French 3
+4056 killhouse Arabs 3
+4056 killhouse Russians 3
+4056 killhouse YuriCountry 3
+4116 place GAPOWR
+4116 killhouse French 3
+4116 killhouse Arabs 3
+4116 killhouse Russians 3
+4116 killhouse YuriCountry 3
+4176 place GAPOWR
+4176 killhouse French 3
+4176 killhouse Arabs 3
+4176 killhouse Russians 3
+4176 killhouse YuriCountry 3
+4236 place GAPOWR
+4236 killhouse French 3
+4236 killhouse Arabs 3
+4236 killhouse Russians 3
+4236 killhouse YuriCountry 3
+4296 place GAPOWR
+4296 killhouse French 3
+4296 killhouse Arabs 3
+4296 killhouse Russians 3
+4296 killhouse YuriCountry 3
+4356 place GAPOWR
+4356 killhouse French 3
+4356 killhouse Arabs 3
+4356 killhouse Russians 3
+4356 killhouse YuriCountry 3
+4416 place GAPOWR
+4416 killhouse French 3
+4416 killhouse Arabs 3
+4416 killhouse Russians 3
+4416 killhouse YuriCountry 3
+4456 produce GAREFN
+4457 place GAREFN
+4457 killhouse French 3
+4457 killhouse Arabs 3
+4457 killhouse Russians 3
+4457 killhouse YuriCountry 3
+4517 place GAREFN
+4517 killhouse French 3
+4517 killhouse Arabs 3
+4517 killhouse Russians 3
+4517 killhouse YuriCountry 3
+4577 place GAREFN
+4577 killhouse French 3
+4577 killhouse Arabs 3
+4577 killhouse Russians 3
+4577 killhouse YuriCountry 3
+4637 place GAREFN
+4637 killhouse French 3
+4637 killhouse Arabs 3
+4637 killhouse Russians 3
+4637 killhouse YuriCountry 3
+4697 place GAREFN
+4697 killhouse French 3
+4697 killhouse Arabs 3
+4697 killhouse Russians 3
+4697 killhouse YuriCountry 3
+4757 place GAREFN
+4757 killhouse French 3
+4757 killhouse Arabs 3
+4757 killhouse Russians 3
+4757 killhouse YuriCountry 3
+4817 place GAREFN
+4817 killhouse French 3
+4817 killhouse Arabs 3
+4817 killhouse Russians 3
+4817 killhouse YuriCountry 3
+4877 place GAREFN
+4877 killhouse French 3
+4877 killhouse Arabs 3
+4877 killhouse Russians 3
+4877 killhouse YuriCountry 3
+4937 place GAREFN
+4937 killhouse French 3
+4937 killhouse Arabs 3
+4937 killhouse Russians 3
+4937 killhouse YuriCountry 3
+4997 place GAREFN
+4997 killhouse French 3
+4997 killhouse Arabs 3
+4997 killhouse Russians 3
+4997 killhouse YuriCountry 3
+5057 place GAREFN
+5057 killhouse French 3
+5057 killhouse Arabs 3
+5057 killhouse Russians 3
+5057 killhouse YuriCountry 3
+5117 place GAREFN
+5117 killhouse French 3
+5117 killhouse Arabs 3
+5117 killhouse Russians 3
+5117 killhouse YuriCountry 3
+5177 place GAREFN
+5177 killhouse French 3
+5177 killhouse Arabs 3
+5177 killhouse Russians 3
+5177 killhouse YuriCountry 3
+5237 place GAREFN
+5237 killhouse French 3
+5237 killhouse Arabs 3
+5237 killhouse Russians 3
+5237 killhouse YuriCountry 3
+5297 place GAREFN
+5297 killhouse French 3
+5297 killhouse Arabs 3
+5297 killhouse Russians 3
+5297 killhouse YuriCountry 3
+5357 place GAREFN
+5357 killhouse French 3
+5357 killhouse Arabs 3
+5357 killhouse Russians 3
+5357 killhouse YuriCountry 3
+5417 place GAREFN
+5417 killhouse French 3
+5417 killhouse Arabs 3
+5417 killhouse Russians 3
+5417 killhouse YuriCountry 3
+5477 place GAREFN
+5477 killhouse French 3
+5477 killhouse Arabs 3
+5477 killhouse Russians 3
+5477 killhouse YuriCountry 3
+5537 place GAREFN
+5537 killhouse French 3
+5537 killhouse Arabs 3
+5537 killhouse Russians 3
+5537 killhouse YuriCountry 3
+5597 place GAREFN
+5597 killhouse French 3
+5597 killhouse Arabs 3
+5597 killhouse Russians 3
+5597 killhouse YuriCountry 3
+5657 place GAREFN
+5657 killhouse French 3
+5657 killhouse Arabs 3
+5657 killhouse Russians 3
+5657 killhouse YuriCountry 3
+5717 place GAREFN
+5717 killhouse French 3
+5717 killhouse Arabs 3
+5717 killhouse Russians 3
+5717 killhouse YuriCountry 3
+5757 produce GAPILE
+5758 place GAPILE
+5758 killhouse French 3
+5758 killhouse Arabs 3
+5758 killhouse Russians 3
+5758 killhouse YuriCountry 3
+5818 place GAPILE
+5818 killhouse French 3
+5818 killhouse Arabs 3
+5818 killhouse Russians 3
+5818 killhouse YuriCountry 3
+5878 place GAPILE
+5878 killhouse French 3
+5878 killhouse Arabs 3
+5878 killhouse Russians 3
+5878 killhouse YuriCountry 3
+5938 place GAPILE
+5938 killhouse French 3
+5938 killhouse Arabs 3
+5938 killhouse Russians 3
+5938 killhouse YuriCountry 3
+5998 place GAPILE
+5998 killhouse French 3
+5998 killhouse Arabs 3
+5998 killhouse Russians 3
+5998 killhouse YuriCountry 3
+6058 place GAPILE
+6058 killhouse French 3
+6058 killhouse Arabs 3
+6058 killhouse Russians 3
+6058 killhouse YuriCountry 3
+6118 place GAPILE
+6118 killhouse French 3
+6118 killhouse Arabs 3
+6118 killhouse Russians 3
+6118 killhouse YuriCountry 3
+6178 place GAPILE
+6178 killhouse French 3
+6178 killhouse Arabs 3
+6178 killhouse Russians 3
+6178 killhouse YuriCountry 3
+6238 place GAPILE
+6238 killhouse French 3
+6238 killhouse Arabs 3
+6238 killhouse Russians 3
+6238 killhouse YuriCountry 3
+6298 place GAPILE
+6298 killhouse French 3
+6298 killhouse Arabs 3
+6298 killhouse Russians 3
+6298 killhouse YuriCountry 3
+6358 place GAPILE
+6358 killhouse French 3
+6358 killhouse Arabs 3
+6358 killhouse Russians 3
+6358 killhouse YuriCountry 3
+6418 place GAPILE
+6418 killhouse French 3
+6418 killhouse Arabs 3
+6418 killhouse Russians 3
+6418 killhouse YuriCountry 3
+6478 place GAPILE
+6478 killhouse French 3
+6478 killhouse Arabs 3
+6478 killhouse Russians 3
+6478 killhouse YuriCountry 3
+6538 place GAPILE
+6538 killhouse French 3
+6538 killhouse Arabs 3
+6538 killhouse Russians 3
+6538 killhouse YuriCountry 3
+6598 place GAPILE
+6598 killhouse French 3
+6598 killhouse Arabs 3
+6598 killhouse Russians 3
+6598 killhouse YuriCountry 3
+6658 place GAPILE
+6658 killhouse French 3
+6658 killhouse Arabs 3
+6658 killhouse Russians 3
+6658 killhouse YuriCountry 3
+6718 place GAPILE
+6718 killhouse French 3
+6718 killhouse Arabs 3
+6718 killhouse Russians 3
+6718 killhouse YuriCountry 3
+6778 place GAPILE
+6778 killhouse French 3
+6778 killhouse Arabs 3
+6778 killhouse Russians 3
+6778 killhouse YuriCountry 3
+6838 place GAPILE
+6838 killhouse French 3
+6838 killhouse Arabs 3
+6838 killhouse Russians 3
+6838 killhouse YuriCountry 3
+6898 place GAPILE
+6898 killhouse French 3
+6898 killhouse Arabs 3
+6898 killhouse Russians 3
+6898 killhouse YuriCountry 3
+6958 place GAPILE
+6958 killhouse French 3
+6958 killhouse Arabs 3
+6958 killhouse Russians 3
+6958 killhouse YuriCountry 3
+7018 place GAPILE
+7018 killhouse French 3
+7018 killhouse Arabs 3
+7018 killhouse Russians 3
+7018 killhouse YuriCountry 3
+7058 produce GAWEAP
+7059 place GAWEAP
+7059 killhouse French 3
+7059 killhouse Arabs 3
+7059 killhouse Russians 3
+7059 killhouse YuriCountry 3
+7119 place GAWEAP
+7119 killhouse French 3
+7119 killhouse Arabs 3
+7119 killhouse Russians 3
+7119 killhouse YuriCountry 3
+7179 place GAWEAP
+7179 killhouse French 3
+7179 killhouse Arabs 3
+7179 killhouse Russians 3
+7179 killhouse YuriCountry 3
+7239 place GAWEAP
+7239 killhouse French 3
+7239 killhouse Arabs 3
+7239 killhouse Russians 3
+7239 killhouse YuriCountry 3
+7299 place GAWEAP
+7299 killhouse French 3
+7299 killhouse Arabs 3
+7299 killhouse Russians 3
+7299 killhouse YuriCountry 3
+7359 place GAWEAP
+7359 killhouse French 3
+7359 killhouse Arabs 3
+7359 killhouse Russians 3
+7359 killhouse YuriCountry 3
+7419 place GAWEAP
+7419 killhouse French 3
+7419 killhouse Arabs 3
+7419 killhouse Russians 3
+7419 killhouse YuriCountry 3
+7479 place GAWEAP
+7479 killhouse French 3
+7479 killhouse Arabs 3
+7479 killhouse Russians 3
+7479 killhouse YuriCountry 3
+7539 place GAWEAP
+7539 killhouse French 3
+7539 killhouse Arabs 3
+7539 killhouse Russians 3
+7539 killhouse YuriCountry 3
+7599 place GAWEAP
+7599 killhouse French 3
+7599 killhouse Arabs 3
+7599 killhouse Russians 3
+7599 killhouse YuriCountry 3
+7659 place GAWEAP
+7659 killhouse French 3
+7659 killhouse Arabs 3
+7659 killhouse Russians 3
+7659 killhouse YuriCountry 3
+7719 place GAWEAP
+7719 killhouse French 3
+7719 killhouse Arabs 3
+7719 killhouse Russians 3
+7719 killhouse YuriCountry 3
+7779 place GAWEAP
+7779 killhouse French 3
+7779 killhouse Arabs 3
+7779 killhouse Russians 3
+7779 killhouse YuriCountry 3
+7839 place GAWEAP
+7839 killhouse French 3
+7839 killhouse Arabs 3
+7839 killhouse Russians 3
+7839 killhouse YuriCountry 3
+7899 place GAWEAP
+7899 killhouse French 3
+7899 killhouse Arabs 3
+7899 killhouse Russians 3
+7899 killhouse YuriCountry 3
+7959 place GAWEAP
+7959 killhouse French 3
+7959 killhouse Arabs 3
+7959 killhouse Russians 3
+7959 killhouse YuriCountry 3
+8019 place GAWEAP
+8019 killhouse French 3
+8019 killhouse Arabs 3
+8019 killhouse Russians 3
+8019 killhouse YuriCountry 3
+8079 place GAWEAP
+8079 killhouse French 3
+8079 killhouse Arabs 3
+8079 killhouse Russians 3
+8079 killhouse YuriCountry 3
+8139 place GAWEAP
+8139 killhouse French 3
+8139 killhouse Arabs 3
+8139 killhouse Russians 3
+8139 killhouse YuriCountry 3
+8199 place GAWEAP
+8199 killhouse French 3
+8199 killhouse Arabs 3
+8199 killhouse Russians 3
+8199 killhouse YuriCountry 3
+8259 place GAWEAP
+8259 killhouse French 3
+8259 killhouse Arabs 3
+8259 killhouse Russians 3
+8259 killhouse YuriCountry 3
+8319 place GAWEAP
+8319 killhouse French 3
+8319 killhouse Arabs 3
+8319 killhouse Russians 3
+8319 killhouse YuriCountry 3
+8359 produce GAPOWR
+8360 place GAPOWR
+8360 killhouse French 3
+8360 killhouse Arabs 3
+8360 killhouse Russians 3
+8360 killhouse YuriCountry 3
+8420 place GAPOWR
+8420 killhouse French 3
+8420 killhouse Arabs 3
+8420 killhouse Russians 3
+8420 killhouse YuriCountry 3
+8480 place GAPOWR
+8480 killhouse French 3
+8480 killhouse Arabs 3
+8480 killhouse Russians 3
+8480 killhouse YuriCountry 3
+8540 place GAPOWR
+8540 killhouse French 3
+8540 killhouse Arabs 3
+8540 killhouse Russians 3
+8540 killhouse YuriCountry 3
+8600 place GAPOWR
+8600 killhouse French 3
+8600 killhouse Arabs 3
+8600 killhouse Russians 3
+8600 killhouse YuriCountry 3
+8660 place GAPOWR
+8660 killhouse French 3
+8660 killhouse Arabs 3
+8660 killhouse Russians 3
+8660 killhouse YuriCountry 3
+8720 place GAPOWR
+8720 killhouse French 3
+8720 killhouse Arabs 3
+8720 killhouse Russians 3
+8720 killhouse YuriCountry 3
+8780 place GAPOWR
+8780 killhouse French 3
+8780 killhouse Arabs 3
+8780 killhouse Russians 3
+8780 killhouse YuriCountry 3
+8840 place GAPOWR
+8840 killhouse French 3
+8840 killhouse Arabs 3
+8840 killhouse Russians 3
+8840 killhouse YuriCountry 3
+8900 place GAPOWR
+8900 killhouse French 3
+8900 killhouse Arabs 3
+8900 killhouse Russians 3
+8900 killhouse YuriCountry 3
+8960 place GAPOWR
+8960 killhouse French 3
+8960 killhouse Arabs 3
+8960 killhouse Russians 3
+8960 killhouse YuriCountry 3
+9020 place GAPOWR
+9020 killhouse French 3
+9020 killhouse Arabs 3
+9020 killhouse Russians 3
+9020 killhouse YuriCountry 3
+9080 place GAPOWR
+9080 killhouse French 3
+9080 killhouse Arabs 3
+9080 killhouse Russians 3
+9080 killhouse YuriCountry 3
+9140 place GAPOWR
+9140 killhouse French 3
+9140 killhouse Arabs 3
+9140 killhouse Russians 3
+9140 killhouse YuriCountry 3
+9200 place GAPOWR
+9200 killhouse French 3
+9200 killhouse Arabs 3
+9200 killhouse Russians 3
+9200 killhouse YuriCountry 3
+9260 place GAPOWR
+9260 killhouse French 3
+9260 killhouse Arabs 3
+9260 killhouse Russians 3
+9260 killhouse YuriCountry 3
+9320 place GAPOWR
+9320 killhouse French 3
+9320 killhouse Arabs 3
+9320 killhouse Russians 3
+9320 killhouse YuriCountry 3
+9380 place GAPOWR
+9380 killhouse French 3
+9380 killhouse Arabs 3
+9380 killhouse Russians 3
+9380 killhouse YuriCountry 3
+9440 place GAPOWR
+9440 killhouse French 3
+9440 killhouse Arabs 3
+9440 killhouse Russians 3
+9440 killhouse YuriCountry 3
+9500 place GAPOWR
+9500 killhouse French 3
+9500 killhouse Arabs 3
+9500 killhouse Russians 3
+9500 killhouse YuriCountry 3
+9560 place GAPOWR
+9560 killhouse French 3
+9560 killhouse Arabs 3
+9560 killhouse Russians 3
+9560 killhouse YuriCountry 3
+9620 place GAPOWR
+9620 killhouse French 3
+9620 killhouse Arabs 3
+9620 killhouse Russians 3
+9620 killhouse YuriCountry 3
+9660 produce GAAIRC
+9661 place GAAIRC
+9661 killhouse French 3
+9661 killhouse Arabs 3
+9661 killhouse Russians 3
+9661 killhouse YuriCountry 3
+9721 place GAAIRC
+9721 killhouse French 3
+9721 killhouse Arabs 3
+9721 killhouse Russians 3
+9721 killhouse YuriCountry 3
+9781 place GAAIRC
+9781 killhouse French 3
+9781 killhouse Arabs 3
+9781 killhouse Russians 3
+9781 killhouse YuriCountry 3
+9841 place GAAIRC
+9841 killhouse French 3
+9841 killhouse Arabs 3
+9841 killhouse Russians 3
+9841 killhouse YuriCountry 3
+9901 place GAAIRC
+9901 killhouse French 3
+9901 killhouse Arabs 3
+9901 killhouse Russians 3
+9901 killhouse YuriCountry 3
+9961 place GAAIRC
+9961 killhouse French 3
+9961 killhouse Arabs 3
+9961 killhouse Russians 3
+9961 killhouse YuriCountry 3
+10021 place GAAIRC
+10021 killhouse French 3
+10021 killhouse Arabs 3
+10021 killhouse Russians 3
+10021 killhouse YuriCountry 3
+10081 place GAAIRC
+10081 killhouse French 3
+10081 killhouse Arabs 3
+10081 killhouse Russians 3
+10081 killhouse YuriCountry 3
+10141 place GAAIRC
+10141 killhouse French 3
+10141 killhouse Arabs 3
+10141 killhouse Russians 3
+10141 killhouse YuriCountry 3
+10201 place GAAIRC
+10201 killhouse French 3
+10201 killhouse Arabs 3
+10201 killhouse Russians 3
+10201 killhouse YuriCountry 3
+10261 place GAAIRC
+10261 killhouse French 3
+10261 killhouse Arabs 3
+10261 killhouse Russians 3
+10261 killhouse YuriCountry 3
+10321 place GAAIRC
+10321 killhouse French 3
+10321 killhouse Arabs 3
+10321 killhouse Russians 3
+10321 killhouse YuriCountry 3
+10381 place GAAIRC
+10381 killhouse French 3
+10381 killhouse Arabs 3
+10381 killhouse Russians 3
+10381 killhouse YuriCountry 3
+10441 place GAAIRC
+10441 killhouse French 3
+10441 killhouse Arabs 3
+10441 killhouse Russians 3
+10441 killhouse YuriCountry 3
+10501 place GAAIRC
+10501 killhouse French 3
+10501 killhouse Arabs 3
+10501 killhouse Russians 3
+10501 killhouse YuriCountry 3
+10561 place GAAIRC
+10561 killhouse French 3
+10561 killhouse Arabs 3
+10561 killhouse Russians 3
+10561 killhouse YuriCountry 3
+10621 place GAAIRC
+10621 killhouse French 3
+10621 killhouse Arabs 3
+10621 killhouse Russians 3
+10621 killhouse YuriCountry 3
+10681 place GAAIRC
+10681 killhouse French 3
+10681 killhouse Arabs 3
+10681 killhouse Russians 3
+10681 killhouse YuriCountry 3
+10741 place GAAIRC
+10741 killhouse French 3
+10741 killhouse Arabs 3
+10741 killhouse Russians 3
+10741 killhouse YuriCountry 3
+10801 place GAAIRC
+10801 killhouse French 3
+10801 killhouse Arabs 3
+10801 killhouse Russians 3
+10801 killhouse YuriCountry 3
+10861 place GAAIRC
+10861 killhouse French 3
+10861 killhouse Arabs 3
+10861 killhouse Russians 3
+10861 killhouse YuriCountry 3
+10921 place GAAIRC
+10921 killhouse French 3
+10921 killhouse Arabs 3
+10921 killhouse Russians 3
+10921 killhouse YuriCountry 3
+10961 produce GAPOWR
+10962 place GAPOWR
+10962 killhouse French 3
+10962 killhouse Arabs 3
+10962 killhouse Russians 3
+10962 killhouse YuriCountry 3
+11022 place GAPOWR
+11022 killhouse French 3
+11022 killhouse Arabs 3
+11022 killhouse Russians 3
+11022 killhouse YuriCountry 3
+11082 place GAPOWR
+11082 killhouse French 3
+11082 killhouse Arabs 3
+11082 killhouse Russians 3
+11082 killhouse YuriCountry 3
+11142 place GAPOWR
+11142 killhouse French 3
+11142 killhouse Arabs 3
+11142 killhouse Russians 3
+11142 killhouse YuriCountry 3
+11202 place GAPOWR
+11202 killhouse French 3
+11202 killhouse Arabs 3
+11202 killhouse Russians 3
+11202 killhouse YuriCountry 3
+11262 place GAPOWR
+11262 killhouse French 3
+11262 killhouse Arabs 3
+11262 killhouse Russians 3
+11262 killhouse YuriCountry 3
+11322 place GAPOWR
+11322 killhouse French 3
+11322 killhouse Arabs 3
+11322 killhouse Russians 3
+11322 killhouse YuriCountry 3
+11382 place GAPOWR
+11382 killhouse French 3
+11382 killhouse Arabs 3
+11382 killhouse Russians 3
+11382 killhouse YuriCountry 3
+11442 place GAPOWR
+11442 killhouse French 3
+11442 killhouse Arabs 3
+11442 killhouse Russians 3
+11442 killhouse YuriCountry 3
+11502 place GAPOWR
+11502 killhouse French 3
+11502 killhouse Arabs 3
+11502 killhouse Russians 3
+11502 killhouse YuriCountry 3
+11562 place GAPOWR
+11562 killhouse French 3
+11562 killhouse Arabs 3
+11562 killhouse Russians 3
+11562 killhouse YuriCountry 3
+11622 place GAPOWR
+11622 killhouse French 3
+11622 killhouse Arabs 3
+11622 killhouse Russians 3
+11622 killhouse YuriCountry 3
+11682 place GAPOWR
+11682 killhouse French 3
+11682 killhouse Arabs 3
+11682 killhouse Russians 3
+11682 killhouse YuriCountry 3
+11742 place GAPOWR
+11742 killhouse French 3
+11742 killhouse Arabs 3
+11742 killhouse Russians 3
+11742 killhouse YuriCountry 3
+11802 place GAPOWR
+11802 killhouse French 3
+11802 killhouse Arabs 3
+11802 killhouse Russians 3
+11802 killhouse YuriCountry 3
+11862 place GAPOWR
+11862 killhouse French 3
+11862 killhouse Arabs 3
+11862 killhouse Russians 3
+11862 killhouse YuriCountry 3
+11922 place GAPOWR
+11922 killhouse French 3
+11922 killhouse Arabs 3
+11922 killhouse Russians 3
+11922 killhouse YuriCountry 3
+11982 place GAPOWR
+11982 killhouse French 3
+11982 killhouse Arabs 3
+11982 killhouse Russians 3
+11982 killhouse YuriCountry 3
+12042 place GAPOWR
+12042 killhouse French 3
+12042 killhouse Arabs 3
+12042 killhouse Russians 3
+12042 killhouse YuriCountry 3
+12102 place GAPOWR
+12102 killhouse French 3
+12102 killhouse Arabs 3
+12102 killhouse Russians 3
+12102 killhouse YuriCountry 3
+12162 place GAPOWR
+12162 killhouse French 3
+12162 killhouse Arabs 3
+12162 killhouse Russians 3
+12162 killhouse YuriCountry 3
+12222 place GAPOWR
+12222 killhouse French 3
+12222 killhouse Arabs 3
+12222 killhouse Russians 3
+12222 killhouse YuriCountry 3
+12262 produce GAROBO
+12263 place GAROBO
+12263 killhouse French 3
+12263 killhouse Arabs 3
+12263 killhouse Russians 3
+12263 killhouse YuriCountry 3
+12323 place GAROBO
+12323 killhouse French 3
+12323 killhouse Arabs 3
+12323 killhouse Russians 3
+12323 killhouse YuriCountry 3
+12383 place GAROBO
+12383 killhouse French 3
+12383 killhouse Arabs 3
+12383 killhouse Russians 3
+12383 killhouse YuriCountry 3
+12443 place GAROBO
+12443 killhouse French 3
+12443 killhouse Arabs 3
+12443 killhouse Russians 3
+12443 killhouse YuriCountry 3
+12503 place GAROBO
+12503 killhouse French 3
+12503 killhouse Arabs 3
+12503 killhouse Russians 3
+12503 killhouse YuriCountry 3
+12563 place GAROBO
+12563 killhouse French 3
+12563 killhouse Arabs 3
+12563 killhouse Russians 3
+12563 killhouse YuriCountry 3
+12623 place GAROBO
+12623 killhouse French 3
+12623 killhouse Arabs 3
+12623 killhouse Russians 3
+12623 killhouse YuriCountry 3
+12683 place GAROBO
+12683 killhouse French 3
+12683 killhouse Arabs 3
+12683 killhouse Russians 3
+12683 killhouse YuriCountry 3
+12743 place GAROBO
+12743 killhouse French 3
+12743 killhouse Arabs 3
+12743 killhouse Russians 3
+12743 killhouse YuriCountry 3
+12803 place GAROBO
+12803 killhouse French 3
+12803 killhouse Arabs 3
+12803 killhouse Russians 3
+12803 killhouse YuriCountry 3
+12863 place GAROBO
+12863 killhouse French 3
+12863 killhouse Arabs 3
+12863 killhouse Russians 3
+12863 killhouse YuriCountry 3
+12923 place GAROBO
+12923 killhouse French 3
+12923 killhouse Arabs 3
+12923 killhouse Russians 3
+12923 killhouse YuriCountry 3
+12983 place GAROBO
+12983 killhouse French 3
+12983 killhouse Arabs 3
+12983 killhouse Russians 3
+12983 killhouse YuriCountry 3
+13043 place GAROBO
+13043 killhouse French 3
+13043 killhouse Arabs 3
+13043 killhouse Russians 3
+13043 killhouse YuriCountry 3
+13103 place GAROBO
+13103 killhouse French 3
+13103 killhouse Arabs 3
+13103 killhouse Russians 3
+13103 killhouse YuriCountry 3
+13163 place GAROBO
+13163 killhouse French 3
+13163 killhouse Arabs 3
+13163 killhouse Russians 3
+13163 killhouse YuriCountry 3
+13223 place GAROBO
+13223 killhouse French 3
+13223 killhouse Arabs 3
+13223 killhouse Russians 3
+13223 killhouse YuriCountry 3
+13283 place GAROBO
+13283 killhouse French 3
+13283 killhouse Arabs 3
+13283 killhouse Russians 3
+13283 killhouse YuriCountry 3
+13343 place GAROBO
+13343 killhouse French 3
+13343 killhouse Arabs 3
+13343 killhouse Russians 3
+13343 killhouse YuriCountry 3
+13403 place GAROBO
+13403 killhouse French 3
+13403 killhouse Arabs 3
+13403 killhouse Russians 3
+13403 killhouse YuriCountry 3
+13463 place GAROBO
+13463 killhouse French 3
+13463 killhouse Arabs 3
+13463 killhouse Russians 3
+13463 killhouse YuriCountry 3
+13523 place GAROBO
+13523 killhouse French 3
+13523 killhouse Arabs 3
+13523 killhouse Russians 3
+13523 killhouse YuriCountry 3
+13563 produce GAPOWR
+13564 place GAPOWR
+13564 killhouse French 3
+13564 killhouse Arabs 3
+13564 killhouse Russians 3
+13564 killhouse YuriCountry 3
+13624 place GAPOWR
+13624 killhouse French 3
+13624 killhouse Arabs 3
+13624 killhouse Russians 3
+13624 killhouse YuriCountry 3
+13684 place GAPOWR
+13684 killhouse French 3
+13684 killhouse Arabs 3
+13684 killhouse Russians 3
+13684 killhouse YuriCountry 3
+13744 place GAPOWR
+13744 killhouse French 3
+13744 killhouse Arabs 3
+13744 killhouse Russians 3
+13744 killhouse YuriCountry 3
+13804 place GAPOWR
+13804 killhouse French 3
+13804 killhouse Arabs 3
+13804 killhouse Russians 3
+13804 killhouse YuriCountry 3
+13864 place GAPOWR
+13864 killhouse French 3
+13864 killhouse Arabs 3
+13864 killhouse Russians 3
+13864 killhouse YuriCountry 3
+13924 place GAPOWR
+13924 killhouse French 3
+13924 killhouse Arabs 3
+13924 killhouse Russians 3
+13924 killhouse YuriCountry 3
+13984 place GAPOWR
+13984 killhouse French 3
+13984 killhouse Arabs 3
+13984 killhouse Russians 3
+13984 killhouse YuriCountry 3
+14044 place GAPOWR
+14044 killhouse French 3
+14044 killhouse Arabs 3
+14044 killhouse Russians 3
+14044 killhouse YuriCountry 3
+14104 place GAPOWR
+14104 killhouse French 3
+14104 killhouse Arabs 3
+14104 killhouse Russians 3
+14104 killhouse YuriCountry 3
+14164 place GAPOWR
+14164 killhouse French 3
+14164 killhouse Arabs 3
+14164 killhouse Russians 3
+14164 killhouse YuriCountry 3
+14224 place GAPOWR
+14224 killhouse French 3
+14224 killhouse Arabs 3
+14224 killhouse Russians 3
+14224 killhouse YuriCountry 3
+14284 place GAPOWR
+14284 killhouse French 3
+14284 killhouse Arabs 3
+14284 killhouse Russians 3
+14284 killhouse YuriCountry 3
+14344 place GAPOWR
+14344 killhouse French 3
+14344 killhouse Arabs 3
+14344 killhouse Russians 3
+14344 killhouse YuriCountry 3
+14404 place GAPOWR
+14404 killhouse French 3
+14404 killhouse Arabs 3
+14404 killhouse Russians 3
+14404 killhouse YuriCountry 3
+14464 place GAPOWR
+14464 killhouse French 3
+14464 killhouse Arabs 3
+14464 killhouse Russians 3
+14464 killhouse YuriCountry 3
+14524 place GAPOWR
+14524 killhouse French 3
+14524 killhouse Arabs 3
+14524 killhouse Russians 3
+14524 killhouse YuriCountry 3
+14584 place GAPOWR
+14584 killhouse French 3
+14584 killhouse Arabs 3
+14584 killhouse Russians 3
+14584 killhouse YuriCountry 3
+14644 place GAPOWR
+14644 killhouse French 3
+14644 killhouse Arabs 3
+14644 killhouse Russians 3
+14644 killhouse YuriCountry 3
+14704 place GAPOWR
+14704 killhouse French 3
+14704 killhouse Arabs 3
+14704 killhouse Russians 3
+14704 killhouse YuriCountry 3
+14764 place GAPOWR
+14764 killhouse French 3
+14764 killhouse Arabs 3
+14764 killhouse Russians 3
+14764 killhouse YuriCountry 3
+14824 place GAPOWR
+14824 killhouse French 3
+14824 killhouse Arabs 3
+14824 killhouse Russians 3
+14824 killhouse YuriCountry 3
+14865 produce CMIN
+14865 killhouse French 3
+14865 killhouse Arabs 3
+14865 killhouse Russians 3
+14865 killhouse YuriCountry 3
+14965 produce CMIN
+14965 killhouse French 3
+14965 killhouse Arabs 3
+14965 killhouse Russians 3
+14965 killhouse YuriCountry 3
+15065 produce CMIN
+15065 killhouse French 3
+15065 killhouse Arabs 3
+15065 killhouse Russians 3
+15065 killhouse YuriCountry 3
+15165 produce CMIN
+15165 killhouse French 3
+15165 killhouse Arabs 3
+15165 killhouse Russians 3
+15165 killhouse YuriCountry 3
+15265 produce CMIN
+15265 killhouse French 3
+15265 killhouse Arabs 3
+15265 killhouse Russians 3
+15265 killhouse YuriCountry 3
+15365 produce CMIN
+15365 killhouse French 3
+15365 killhouse Arabs 3
+15365 killhouse Russians 3
+15365 killhouse YuriCountry 3
+15465 produce CMIN
+15465 killhouse French 3
+15465 killhouse Arabs 3
+15465 killhouse Russians 3
+15465 killhouse YuriCountry 3
+15565 produce CMIN
+15565 killhouse French 3
+15565 killhouse Arabs 3
+15565 killhouse Russians 3
+15565 killhouse YuriCountry 3
+15665 produce CMIN
+15665 killhouse French 3
+15665 killhouse Arabs 3
+15665 killhouse Russians 3
+15665 killhouse YuriCountry 3
+15765 produce CMIN
+15765 killhouse French 3
+15765 killhouse Arabs 3
+15765 killhouse Russians 3
+15765 killhouse YuriCountry 3
+15865 produce CMIN
+15865 killhouse French 3
+15865 killhouse Arabs 3
+15865 killhouse Russians 3
+15865 killhouse YuriCountry 3
+15965 produce CMIN
+15965 killhouse French 3
+15965 killhouse Arabs 3
+15965 killhouse Russians 3
+15965 killhouse YuriCountry 3
+16065 produce CMIN
+16065 killhouse French 3
+16065 killhouse Arabs 3
+16065 killhouse Russians 3
+16065 killhouse YuriCountry 3
+16165 produce CMIN
+16165 killhouse French 3
+16165 killhouse Arabs 3
+16165 killhouse Russians 3
+16165 killhouse YuriCountry 3
+16265 produce CMIN
+16265 killhouse French 3
+16265 killhouse Arabs 3
+16265 killhouse Russians 3
+16265 killhouse YuriCountry 3
+16365 produce CMIN
+16365 killhouse French 3
+16365 killhouse Arabs 3
+16365 killhouse Russians 3
+16365 killhouse YuriCountry 3
+16465 killhouse French 3
+16465 killhouse Arabs 3
+16465 killhouse Russians 3
+16465 killhouse YuriCountry 3
+16465 place ROBO
+16465 produce ROBO
+16465 place MTNK
+16465 produce MTNK
+16525 killhouse French 3
+16525 killhouse Arabs 3
+16525 killhouse Russians 3
+16525 killhouse YuriCountry 3
+16525 place ROBO
+16525 produce ROBO
+16525 place MTNK
+16525 produce MTNK
+16585 killhouse French 3
+16585 killhouse Arabs 3
+16585 killhouse Russians 3
+16585 killhouse YuriCountry 3
+16585 place ROBO
+16585 produce ROBO
+16585 place MTNK
+16585 produce MTNK
+16645 killhouse French 3
+16645 killhouse Arabs 3
+16645 killhouse Russians 3
+16645 killhouse YuriCountry 3
+16645 place ROBO
+16645 produce ROBO
+16645 place MTNK
+16645 produce MTNK
+16705 killhouse French 3
+16705 killhouse Arabs 3
+16705 killhouse Russians 3
+16705 killhouse YuriCountry 3
+16705 place ROBO
+16705 produce ROBO
+16705 place MTNK
+16705 produce MTNK
+16765 killhouse French 3
+16765 killhouse Arabs 3
+16765 killhouse Russians 3
+16765 killhouse YuriCountry 3
+16765 place ROBO
+16765 produce ROBO
+16765 place MTNK
+16765 produce MTNK
+16825 killhouse French 3
+16825 killhouse Arabs 3
+16825 killhouse Russians 3
+16825 killhouse YuriCountry 3
+16825 place ROBO
+16825 produce ROBO
+16825 place MTNK
+16825 produce MTNK
+16885 killhouse French 3
+16885 killhouse Arabs 3
+16885 killhouse Russians 3
+16885 killhouse YuriCountry 3
+16885 place ROBO
+16885 produce ROBO
+16885 place MTNK
+16885 produce MTNK
+16945 killhouse French 3
+16945 killhouse Arabs 3
+16945 killhouse Russians 3
+16945 killhouse YuriCountry 3
+16945 place ROBO
+16945 produce ROBO
+16945 place MTNK
+16945 produce MTNK
+17005 killhouse French 3
+17005 killhouse Arabs 3
+17005 killhouse Russians 3
+17005 killhouse YuriCountry 3
+17005 place ROBO
+17005 produce ROBO
+17005 place MTNK
+17005 produce MTNK
+17065 killhouse French 3
+17065 killhouse Arabs 3
+17065 killhouse Russians 3
+17065 killhouse YuriCountry 3
+17065 place ROBO
+17065 produce ROBO
+17065 place MTNK
+17065 produce MTNK
+17125 killhouse French 3
+17125 killhouse Arabs 3
+17125 killhouse Russians 3
+17125 killhouse YuriCountry 3
+17125 place ROBO
+17125 produce ROBO
+17125 place MTNK
+17125 produce MTNK
+17185 killhouse French 3
+17185 killhouse Arabs 3
+17185 killhouse Russians 3
+17185 killhouse YuriCountry 3
+17185 place ROBO
+17185 produce ROBO
+17185 place MTNK
+17185 produce MTNK
+17245 killhouse French 3
+17245 killhouse Arabs 3
+17245 killhouse Russians 3
+17245 killhouse YuriCountry 3
+17245 place ROBO
+17245 produce ROBO
+17245 place MTNK
+17245 produce MTNK
+17305 killhouse French 3
+17305 killhouse Arabs 3
+17305 killhouse Russians 3
+17305 killhouse YuriCountry 3
+17305 place ROBO
+17305 produce ROBO
+17305 place MTNK
+17305 produce MTNK
+17365 killhouse French 3
+17365 killhouse Arabs 3
+17365 killhouse Russians 3
+17365 killhouse YuriCountry 3
+17365 place ROBO
+17365 produce ROBO
+17365 place MTNK
+17365 produce MTNK
+17425 killhouse French 3
+17425 killhouse Arabs 3
+17425 killhouse Russians 3
+17425 killhouse YuriCountry 3
+17425 place ROBO
+17425 produce ROBO
+17425 place MTNK
+17425 produce MTNK
+17485 killhouse French 3
+17485 killhouse Arabs 3
+17485 killhouse Russians 3
+17485 killhouse YuriCountry 3
+17485 place ROBO
+17485 produce ROBO
+17485 place MTNK
+17485 produce MTNK
+17545 killhouse French 3
+17545 killhouse Arabs 3
+17545 killhouse Russians 3
+17545 killhouse YuriCountry 3
+17545 place ROBO
+17545 produce ROBO
+17545 place MTNK
+17545 produce MTNK
+17605 killhouse French 3
+17605 killhouse Arabs 3
+17605 killhouse Russians 3
+17605 killhouse YuriCountry 3
+17605 place ROBO
+17605 produce ROBO
+17605 place MTNK
+17605 produce MTNK
+17665 killhouse French 3
+17665 killhouse Arabs 3
+17665 killhouse Russians 3
+17665 killhouse YuriCountry 3
+17665 place ROBO
+17665 produce ROBO
+17665 place MTNK
+17665 produce MTNK
+17725 killhouse French 3
+17725 killhouse Arabs 3
+17725 killhouse Russians 3
+17725 killhouse YuriCountry 3
+17725 place ROBO
+17725 produce ROBO
+17725 place MTNK
+17725 produce MTNK
+17785 killhouse French 3
+17785 killhouse Arabs 3
+17785 killhouse Russians 3
+17785 killhouse YuriCountry 3
+17785 place ROBO
+17785 produce ROBO
+17785 place MTNK
+17785 produce MTNK
+17845 killhouse French 3
+17845 killhouse Arabs 3
+17845 killhouse Russians 3
+17845 killhouse YuriCountry 3
+17845 place ROBO
+17845 produce ROBO
+17845 place MTNK
+17845 produce MTNK
+17905 killhouse French 3
+17905 killhouse Arabs 3
+17905 killhouse Russians 3
+17905 killhouse YuriCountry 3
+17905 place ROBO
+17905 produce ROBO
+17905 place MTNK
+17905 produce MTNK
+17965 killhouse French 3
+17965 killhouse Arabs 3
+17965 killhouse Russians 3
+17965 killhouse YuriCountry 3
+17965 place ROBO
+17965 produce ROBO
+17965 place MTNK
+17965 produce MTNK
+18025 killhouse French 3
+18025 killhouse Arabs 3
+18025 killhouse Russians 3
+18025 killhouse YuriCountry 3
+18025 place ROBO
+18025 produce ROBO
+18025 place MTNK
+18025 produce MTNK
+18085 killhouse French 3
+18085 killhouse Arabs 3
+18085 killhouse Russians 3
+18085 killhouse YuriCountry 3
+18085 place ROBO
+18085 produce ROBO
+18085 place MTNK
+18085 produce MTNK
+18145 killhouse French 3
+18145 killhouse Arabs 3
+18145 killhouse Russians 3
+18145 killhouse YuriCountry 3
+18145 place ROBO
+18145 produce ROBO
+18145 place MTNK
+18145 produce MTNK
+18205 killhouse French 3
+18205 killhouse Arabs 3
+18205 killhouse Russians 3
+18205 killhouse YuriCountry 3
+18205 place ROBO
+18205 produce ROBO
+18205 place MTNK
+18205 produce MTNK
+18265 killhouse French 3
+18265 killhouse Arabs 3
+18265 killhouse Russians 3
+18265 killhouse YuriCountry 3
+18265 place ROBO
+18265 produce ROBO
+18265 place MTNK
+18265 produce MTNK
+18325 killhouse French 3
+18325 killhouse Arabs 3
+18325 killhouse Russians 3
+18325 killhouse YuriCountry 3
+18325 place ROBO
+18325 produce ROBO
+18325 place MTNK
+18325 produce MTNK
+18385 killhouse French 3
+18385 killhouse Arabs 3
+18385 killhouse Russians 3
+18385 killhouse YuriCountry 3
+18385 place ROBO
+18385 produce ROBO
+18385 place MTNK
+18385 produce MTNK
+18445 killhouse French 3
+18445 killhouse Arabs 3
+18445 killhouse Russians 3
+18445 killhouse YuriCountry 3
+18445 place ROBO
+18445 produce ROBO
+18445 place MTNK
+18445 produce MTNK
+18505 killhouse French 3
+18505 killhouse Arabs 3
+18505 killhouse Russians 3
+18505 killhouse YuriCountry 3
+18505 place ROBO
+18505 produce ROBO
+18505 place MTNK
+18505 produce MTNK
+18565 killhouse French 3
+18565 killhouse Arabs 3
+18565 killhouse Russians 3
+18565 killhouse YuriCountry 3
+18565 place ROBO
+18565 produce ROBO
+18565 place MTNK
+18565 produce MTNK
+18625 killhouse French 3
+18625 killhouse Arabs 3
+18625 killhouse Russians 3
+18625 killhouse YuriCountry 3
+18625 place ROBO
+18625 produce ROBO
+18625 place MTNK
+18625 produce MTNK
+18685 killhouse French 3
+18685 killhouse Arabs 3
+18685 killhouse Russians 3
+18685 killhouse YuriCountry 3
+18685 place ROBO
+18685 produce ROBO
+18685 place MTNK
+18685 produce MTNK
+18745 killhouse French 3
+18745 killhouse Arabs 3
+18745 killhouse Russians 3
+18745 killhouse YuriCountry 3
+18745 place ROBO
+18745 produce ROBO
+18745 place MTNK
+18745 produce MTNK
+18805 killhouse French 3
+18805 killhouse Arabs 3
+18805 killhouse Russians 3
+18805 killhouse YuriCountry 3
+18805 place ROBO
+18805 produce ROBO
+18805 place MTNK
+18805 produce MTNK
+18865 killhouse French 3
+18865 killhouse Arabs 3
+18865 killhouse Russians 3
+18865 killhouse YuriCountry 3
+18865 place ROBO
+18865 produce ROBO
+18865 place MTNK
+18865 produce MTNK
+18925 killhouse French 3
+18925 killhouse Arabs 3
+18925 killhouse Russians 3
+18925 killhouse YuriCountry 3
+18925 place ROBO
+18925 produce ROBO
+18925 place MTNK
+18925 produce MTNK
+18985 killhouse French 3
+18985 killhouse Arabs 3
+18985 killhouse Russians 3
+18985 killhouse YuriCountry 3
+18985 place ROBO
+18985 produce ROBO
+18985 place MTNK
+18985 produce MTNK
+19045 killhouse French 3
+19045 killhouse Arabs 3
+19045 killhouse Russians 3
+19045 killhouse YuriCountry 3
+19045 place ROBO
+19045 produce ROBO
+19045 place MTNK
+19045 produce MTNK
+19105 killhouse French 3
+19105 killhouse Arabs 3
+19105 killhouse Russians 3
+19105 killhouse YuriCountry 3
+19105 place ROBO
+19105 produce ROBO
+19105 place MTNK
+19105 produce MTNK
+19165 killhouse French 3
+19165 killhouse Arabs 3
+19165 killhouse Russians 3
+19165 killhouse YuriCountry 3
+19165 place ROBO
+19165 produce ROBO
+19165 place MTNK
+19165 produce MTNK
+19225 killhouse French 3
+19225 killhouse Arabs 3
+19225 killhouse Russians 3
+19225 killhouse YuriCountry 3
+19225 place ROBO
+19225 produce ROBO
+19225 place MTNK
+19225 produce MTNK
+19285 killhouse French 3
+19285 killhouse Arabs 3
+19285 killhouse Russians 3
+19285 killhouse YuriCountry 3
+19285 place ROBO
+19285 produce ROBO
+19285 place MTNK
+19285 produce MTNK
+19345 killhouse French 3
+19345 killhouse Arabs 3
+19345 killhouse Russians 3
+19345 killhouse YuriCountry 3
+19345 place ROBO
+19345 produce ROBO
+19345 place MTNK
+19345 produce MTNK
+19405 killhouse French 3
+19405 killhouse Arabs 3
+19405 killhouse Russians 3
+19405 killhouse YuriCountry 3
+19405 place ROBO
+19405 produce ROBO
+19405 place MTNK
+19405 produce MTNK
+19465 killhouse French 3
+19465 killhouse Arabs 3
+19465 killhouse Russians 3
+19465 killhouse YuriCountry 3
+19465 place ROBO
+19465 produce ROBO
+19465 place MTNK
+19465 produce MTNK
+19525 killhouse French 3
+19525 killhouse Arabs 3
+19525 killhouse Russians 3
+19525 killhouse YuriCountry 3
+19525 place ROBO
+19525 produce ROBO
+19525 place MTNK
+19525 produce MTNK
+19585 killhouse French 3
+19585 killhouse Arabs 3
+19585 killhouse Russians 3
+19585 killhouse YuriCountry 3
+19585 place ROBO
+19585 produce ROBO
+19585 place MTNK
+19585 produce MTNK
+19645 killhouse French 3
+19645 killhouse Arabs 3
+19645 killhouse Russians 3
+19645 killhouse YuriCountry 3
+19645 place ROBO
+19645 produce ROBO
+19645 place MTNK
+19645 produce MTNK
+19705 killhouse French 3
+19705 killhouse Arabs 3
+19705 killhouse Russians 3
+19705 killhouse YuriCountry 3
+19705 place ROBO
+19705 produce ROBO
+19705 place MTNK
+19705 produce MTNK
+19765 killhouse French 3
+19765 killhouse Arabs 3
+19765 killhouse Russians 3
+19765 killhouse YuriCountry 3
+19765 place ROBO
+19765 produce ROBO
+19765 place MTNK
+19765 produce MTNK
+19825 killhouse French 3
+19825 killhouse Arabs 3
+19825 killhouse Russians 3
+19825 killhouse YuriCountry 3
+19825 place ROBO
+19825 produce ROBO
+19825 place MTNK
+19825 produce MTNK
+19885 killhouse French 3
+19885 killhouse Arabs 3
+19885 killhouse Russians 3
+19885 killhouse YuriCountry 3
+19885 place ROBO
+19885 produce ROBO
+19885 place MTNK
+19885 produce MTNK
+19945 killhouse French 3
+19945 killhouse Arabs 3
+19945 killhouse Russians 3
+19945 killhouse YuriCountry 3
+19945 place ROBO
+19945 produce ROBO
+19945 place MTNK
+19945 produce MTNK
+20005 killhouse French 3
+20005 killhouse Arabs 3
+20005 killhouse Russians 3
+20005 killhouse YuriCountry 3
+20005 place ROBO
+20005 produce ROBO
+20005 place MTNK
+20005 produce MTNK
+20065 killhouse French 3
+20065 killhouse Arabs 3
+20065 killhouse Russians 3
+20065 killhouse YuriCountry 3
+20065 place ROBO
+20065 produce ROBO
+20065 place MTNK
+20065 produce MTNK
+20125 killhouse French 3
+20125 killhouse Arabs 3
+20125 killhouse Russians 3
+20125 killhouse YuriCountry 3
+20125 place ROBO
+20125 produce ROBO
+20125 place MTNK
+20125 produce MTNK
+20185 killhouse French 3
+20185 killhouse Arabs 3
+20185 killhouse Russians 3
+20185 killhouse YuriCountry 3
+20185 place ROBO
+20185 produce ROBO
+20185 place MTNK
+20185 produce MTNK
+20245 killhouse French 3
+20245 killhouse Arabs 3
+20245 killhouse Russians 3
+20245 killhouse YuriCountry 3
+20245 place ROBO
+20245 produce ROBO
+20245 place MTNK
+20245 produce MTNK
+20305 killhouse French 3
+20305 killhouse Arabs 3
+20305 killhouse Russians 3
+20305 killhouse YuriCountry 3
+20305 place ROBO
+20305 produce ROBO
+20305 place MTNK
+20305 produce MTNK
+20365 killhouse French 3
+20365 killhouse Arabs 3
+20365 killhouse Russians 3
+20365 killhouse YuriCountry 3
+20365 place ROBO
+20365 produce ROBO
+20365 place MTNK
+20365 produce MTNK
+20425 killhouse French 3
+20425 killhouse Arabs 3
+20425 killhouse Russians 3
+20425 killhouse YuriCountry 3
+20425 place ROBO
+20425 produce ROBO
+20425 place MTNK
+20425 produce MTNK
+20485 killhouse French 3
+20485 killhouse Arabs 3
+20485 killhouse Russians 3
+20485 killhouse YuriCountry 3
+20485 place ROBO
+20485 produce ROBO
+20485 place MTNK
+20485 produce MTNK
+20545 killhouse French 3
+20545 killhouse Arabs 3
+20545 killhouse Russians 3
+20545 killhouse YuriCountry 3
+20545 place ROBO
+20545 produce ROBO
+20545 place MTNK
+20545 produce MTNK
+20605 killhouse French 3
+20605 killhouse Arabs 3
+20605 killhouse Russians 3
+20605 killhouse YuriCountry 3
+20605 place ROBO
+20605 produce ROBO
+20605 place MTNK
+20605 produce MTNK
+20665 killhouse French 3
+20665 killhouse Arabs 3
+20665 killhouse Russians 3
+20665 killhouse YuriCountry 3
+20665 place ROBO
+20665 produce ROBO
+20665 place MTNK
+20665 produce MTNK
+20725 killhouse French 3
+20725 killhouse Arabs 3
+20725 killhouse Russians 3
+20725 killhouse YuriCountry 3
+20725 place ROBO
+20725 produce ROBO
+20725 place MTNK
+20725 produce MTNK
+20785 killhouse French 3
+20785 killhouse Arabs 3
+20785 killhouse Russians 3
+20785 killhouse YuriCountry 3
+20785 place ROBO
+20785 produce ROBO
+20785 place MTNK
+20785 produce MTNK
+20845 killhouse French 3
+20845 killhouse Arabs 3
+20845 killhouse Russians 3
+20845 killhouse YuriCountry 3
+20845 place ROBO
+20845 produce ROBO
+20845 place MTNK
+20845 produce MTNK
+20905 killhouse French 3
+20905 killhouse Arabs 3
+20905 killhouse Russians 3
+20905 killhouse YuriCountry 3
+20905 place ROBO
+20905 produce ROBO
+20905 place MTNK
+20905 produce MTNK
+20965 killhouse French 3
+20965 killhouse Arabs 3
+20965 killhouse Russians 3
+20965 killhouse YuriCountry 3
+20965 place ROBO
+20965 produce ROBO
+20965 place MTNK
+20965 produce MTNK
+21025 killhouse French 3
+21025 killhouse Arabs 3
+21025 killhouse Russians 3
+21025 killhouse YuriCountry 3
+21025 place ROBO
+21025 produce ROBO
+21025 place MTNK
+21025 produce MTNK
+21085 killhouse French 3
+21085 killhouse Arabs 3
+21085 killhouse Russians 3
+21085 killhouse YuriCountry 3
+21085 place ROBO
+21085 produce ROBO
+21085 place MTNK
+21085 produce MTNK
+21145 killhouse French 3
+21145 killhouse Arabs 3
+21145 killhouse Russians 3
+21145 killhouse YuriCountry 3
+21145 place ROBO
+21145 produce ROBO
+21145 place MTNK
+21145 produce MTNK
+21205 killhouse French 3
+21205 killhouse Arabs 3
+21205 killhouse Russians 3
+21205 killhouse YuriCountry 3
+21205 place ROBO
+21205 produce ROBO
+21205 place MTNK
+21205 produce MTNK
+21265 killhouse French 3
+21265 killhouse Arabs 3
+21265 killhouse Russians 3
+21265 killhouse YuriCountry 3
+21265 place ROBO
+21265 produce ROBO
+21265 place MTNK
+21265 produce MTNK
+21325 killhouse French 3
+21325 killhouse Arabs 3
+21325 killhouse Russians 3
+21325 killhouse YuriCountry 3
+21325 place ROBO
+21325 produce ROBO
+21325 place MTNK
+21325 produce MTNK
+21385 killhouse French 3
+21385 killhouse Arabs 3
+21385 killhouse Russians 3
+21385 killhouse YuriCountry 3
+21385 place ROBO
+21385 produce ROBO
+21385 place MTNK
+21385 produce MTNK
+21445 killhouse French 3
+21445 killhouse Arabs 3
+21445 killhouse Russians 3
+21445 killhouse YuriCountry 3
+21445 place ROBO
+21445 produce ROBO
+21445 place MTNK
+21445 produce MTNK
+21505 killhouse French 3
+21505 killhouse Arabs 3
+21505 killhouse Russians 3
+21505 killhouse YuriCountry 3
+21505 place ROBO
+21505 produce ROBO
+21505 place MTNK
+21505 produce MTNK
+21565 killhouse French 3
+21565 killhouse Arabs 3
+21565 killhouse Russians 3
+21565 killhouse YuriCountry 3
+21565 place ROBO
+21565 produce ROBO
+21565 place MTNK
+21565 produce MTNK
+21625 killhouse French 3
+21625 killhouse Arabs 3
+21625 killhouse Russians 3
+21625 killhouse YuriCountry 3
+21625 place ROBO
+21625 produce ROBO
+21625 place MTNK
+21625 produce MTNK
+21685 killhouse French 3
+21685 killhouse Arabs 3
+21685 killhouse Russians 3
+21685 killhouse YuriCountry 3
+21685 place ROBO
+21685 produce ROBO
+21685 place MTNK
+21685 produce MTNK
+21745 killhouse French 3
+21745 killhouse Arabs 3
+21745 killhouse Russians 3
+21745 killhouse YuriCountry 3
+21745 place ROBO
+21745 produce ROBO
+21745 place MTNK
+21745 produce MTNK
+21805 killhouse French 3
+21805 killhouse Arabs 3
+21805 killhouse Russians 3
+21805 killhouse YuriCountry 3
+21805 place ROBO
+21805 produce ROBO
+21805 place MTNK
+21805 produce MTNK
+21865 killhouse French 3
+21865 killhouse Arabs 3
+21865 killhouse Russians 3
+21865 killhouse YuriCountry 3
+21865 place ROBO
+21865 produce ROBO
+21865 place MTNK
+21865 produce MTNK
+21925 killhouse French 3
+21925 killhouse Arabs 3
+21925 killhouse Russians 3
+21925 killhouse YuriCountry 3
+21925 place ROBO
+21925 produce ROBO
+21925 place MTNK
+21925 produce MTNK
+21985 killhouse French 3
+21985 killhouse Arabs 3
+21985 killhouse Russians 3
+21985 killhouse YuriCountry 3
+21985 place ROBO
+21985 produce ROBO
+21985 place MTNK
+21985 produce MTNK
+22045 killhouse French 3
+22045 killhouse Arabs 3
+22045 killhouse Russians 3
+22045 killhouse YuriCountry 3
+22045 place ROBO
+22045 produce ROBO
+22045 place MTNK
+22045 produce MTNK
+22105 killhouse French 3
+22105 killhouse Arabs 3
+22105 killhouse Russians 3
+22105 killhouse YuriCountry 3
+22105 place ROBO
+22105 produce ROBO
+22105 place MTNK
+22105 produce MTNK
+22165 killhouse French 3
+22165 killhouse Arabs 3
+22165 killhouse Russians 3
+22165 killhouse YuriCountry 3
+22165 place ROBO
+22165 produce ROBO
+22165 place MTNK
+22165 produce MTNK
+22225 killhouse French 3
+22225 killhouse Arabs 3
+22225 killhouse Russians 3
+22225 killhouse YuriCountry 3
+22225 place ROBO
+22225 produce ROBO
+22225 place MTNK
+22225 produce MTNK
+22285 killhouse French 3
+22285 killhouse Arabs 3
+22285 killhouse Russians 3
+22285 killhouse YuriCountry 3
+22285 place ROBO
+22285 produce ROBO
+22285 place MTNK
+22285 produce MTNK
+22345 killhouse French 3
+22345 killhouse Arabs 3
+22345 killhouse Russians 3
+22345 killhouse YuriCountry 3
+22345 place ROBO
+22345 produce ROBO
+22345 place MTNK
+22345 produce MTNK
+22405 killhouse French 3
+22405 killhouse Arabs 3
+22405 killhouse Russians 3
+22405 killhouse YuriCountry 3
+22405 place ROBO
+22405 produce ROBO
+22405 place MTNK
+22405 produce MTNK
+22465 killhouse French 3
+22465 killhouse Arabs 3
+22465 killhouse Russians 3
+22465 killhouse YuriCountry 3
+22465 place ROBO
+22465 produce ROBO
+22465 place MTNK
+22465 produce MTNK
+22525 killhouse French 3
+22525 killhouse Arabs 3
+22525 killhouse Russians 3
+22525 killhouse YuriCountry 3
+22525 place ROBO
+22525 produce ROBO
+22525 place MTNK
+22525 produce MTNK
+22585 killhouse French 3
+22585 killhouse Arabs 3
+22585 killhouse Russians 3
+22585 killhouse YuriCountry 3
+22585 place ROBO
+22585 produce ROBO
+22585 place MTNK
+22585 produce MTNK
+22645 killhouse French 3
+22645 killhouse Arabs 3
+22645 killhouse Russians 3
+22645 killhouse YuriCountry 3
+22645 place ROBO
+22645 produce ROBO
+22645 place MTNK
+22645 produce MTNK
+22705 killhouse French 3
+22705 killhouse Arabs 3
+22705 killhouse Russians 3
+22705 killhouse YuriCountry 3
+22705 place ROBO
+22705 produce ROBO
+22705 place MTNK
+22705 produce MTNK
+22765 killhouse French 3
+22765 killhouse Arabs 3
+22765 killhouse Russians 3
+22765 killhouse YuriCountry 3
+22765 place ROBO
+22765 produce ROBO
+22765 place MTNK
+22765 produce MTNK
+22825 killhouse French 3
+22825 killhouse Arabs 3
+22825 killhouse Russians 3
+22825 killhouse YuriCountry 3
+22825 place ROBO
+22825 produce ROBO
+22825 place MTNK
+22825 produce MTNK
+22885 killhouse French 3
+22885 killhouse Arabs 3
+22885 killhouse Russians 3
+22885 killhouse YuriCountry 3
+22885 place ROBO
+22885 produce ROBO
+22885 place MTNK
+22885 produce MTNK
+22945 killhouse French 3
+22945 killhouse Arabs 3
+22945 killhouse Russians 3
+22945 killhouse YuriCountry 3
+22945 place ROBO
+22945 produce ROBO
+22945 place MTNK
+22945 produce MTNK
+23005 killhouse French 3
+23005 killhouse Arabs 3
+23005 killhouse Russians 3
+23005 killhouse YuriCountry 3
+23005 place ROBO
+23005 produce ROBO
+23005 place MTNK
+23005 produce MTNK
+23065 killhouse French 3
+23065 killhouse Arabs 3
+23065 killhouse Russians 3
+23065 killhouse YuriCountry 3
+23065 place ROBO
+23065 produce ROBO
+23065 place MTNK
+23065 produce MTNK
+23125 killhouse French 3
+23125 killhouse Arabs 3
+23125 killhouse Russians 3
+23125 killhouse YuriCountry 3
+23125 place ROBO
+23125 produce ROBO
+23125 place MTNK
+23125 produce MTNK
+23185 killhouse French 3
+23185 killhouse Arabs 3
+23185 killhouse Russians 3
+23185 killhouse YuriCountry 3
+23185 place ROBO
+23185 produce ROBO
+23185 place MTNK
+23185 produce MTNK
+23245 killhouse French 3
+23245 killhouse Arabs 3
+23245 killhouse Russians 3
+23245 killhouse YuriCountry 3
+23245 place ROBO
+23245 produce ROBO
+23245 place MTNK
+23245 produce MTNK
+23305 killhouse French 3
+23305 killhouse Arabs 3
+23305 killhouse Russians 3
+23305 killhouse YuriCountry 3
+23305 place ROBO
+23305 produce ROBO
+23305 place MTNK
+23305 produce MTNK
+23365 killhouse French 3
+23365 killhouse Arabs 3
+23365 killhouse Russians 3
+23365 killhouse YuriCountry 3
+23365 place ROBO
+23365 produce ROBO
+23365 place MTNK
+23365 produce MTNK
+23425 killhouse French 3
+23425 killhouse Arabs 3
+23425 killhouse Russians 3
+23425 killhouse YuriCountry 3
+23425 place ROBO
+23425 produce ROBO
+23425 place MTNK
+23425 produce MTNK
+23485 killhouse French 3
+23485 killhouse Arabs 3
+23485 killhouse Russians 3
+23485 killhouse YuriCountry 3
+23485 place ROBO
+23485 produce ROBO
+23485 place MTNK
+23485 produce MTNK
+23545 killhouse French 3
+23545 killhouse Arabs 3
+23545 killhouse Russians 3
+23545 killhouse YuriCountry 3
+23545 place ROBO
+23545 produce ROBO
+23545 place MTNK
+23545 produce MTNK
+23605 killhouse French 3
+23605 killhouse Arabs 3
+23605 killhouse Russians 3
+23605 killhouse YuriCountry 3
+23605 place ROBO
+23605 produce ROBO
+23605 place MTNK
+23605 produce MTNK
+23665 killhouse French 3
+23665 killhouse Arabs 3
+23665 killhouse Russians 3
+23665 killhouse YuriCountry 3
+23665 place ROBO
+23665 produce ROBO
+23665 place MTNK
+23665 produce MTNK
+23725 killhouse French 3
+23725 killhouse Arabs 3
+23725 killhouse Russians 3
+23725 killhouse YuriCountry 3
+23725 place ROBO
+23725 produce ROBO
+23725 place MTNK
+23725 produce MTNK
+23785 killhouse French 3
+23785 killhouse Arabs 3
+23785 killhouse Russians 3
+23785 killhouse YuriCountry 3
+23785 place ROBO
+23785 produce ROBO
+23785 place MTNK
+23785 produce MTNK
+23845 killhouse French 3
+23845 killhouse Arabs 3
+23845 killhouse Russians 3
+23845 killhouse YuriCountry 3
+23845 place ROBO
+23845 produce ROBO
+23845 place MTNK
+23845 produce MTNK
+23905 killhouse French 3
+23905 killhouse Arabs 3
+23905 killhouse Russians 3
+23905 killhouse YuriCountry 3
+23905 place ROBO
+23905 produce ROBO
+23905 place MTNK
+23905 produce MTNK
+23965 killhouse French 3
+23965 killhouse Arabs 3
+23965 killhouse Russians 3
+23965 killhouse YuriCountry 3
+23965 place ROBO
+23965 produce ROBO
+23965 place MTNK
+23965 produce MTNK
+24025 killhouse French 3
+24025 killhouse Arabs 3
+24025 killhouse Russians 3
+24025 killhouse YuriCountry 3
+24025 place ROBO
+24025 produce ROBO
+24025 place MTNK
+24025 produce MTNK
+24085 killhouse French 3
+24085 killhouse Arabs 3
+24085 killhouse Russians 3
+24085 killhouse YuriCountry 3
+24085 place ROBO
+24085 produce ROBO
+24085 place MTNK
+24085 produce MTNK
+24145 killhouse French 3
+24145 killhouse Arabs 3
+24145 killhouse Russians 3
+24145 killhouse YuriCountry 3
+24145 place ROBO
+24145 produce ROBO
+24145 place MTNK
+24145 produce MTNK
+24205 killhouse French 3
+24205 killhouse Arabs 3
+24205 killhouse Russians 3
+24205 killhouse YuriCountry 3
+24205 place ROBO
+24205 produce ROBO
+24205 place MTNK
+24205 produce MTNK
+24265 killhouse French 3
+24265 killhouse Arabs 3
+24265 killhouse Russians 3
+24265 killhouse YuriCountry 3
+24265 place ROBO
+24265 produce ROBO
+24265 place MTNK
+24265 produce MTNK
+24325 killhouse French 3
+24325 killhouse Arabs 3
+24325 killhouse Russians 3
+24325 killhouse YuriCountry 3
+24325 place ROBO
+24325 produce ROBO
+24325 place MTNK
+24325 produce MTNK
+24385 killhouse French 3
+24385 killhouse Arabs 3
+24385 killhouse Russians 3
+24385 killhouse YuriCountry 3
+24385 place ROBO
+24385 produce ROBO
+24385 place MTNK
+24385 produce MTNK
+24445 killhouse French 3
+24445 killhouse Arabs 3
+24445 killhouse Russians 3
+24445 killhouse YuriCountry 3
+24445 place ROBO
+24445 produce ROBO
+24445 place MTNK
+24445 produce MTNK
+24505 killhouse French 3
+24505 killhouse Arabs 3
+24505 killhouse Russians 3
+24505 killhouse YuriCountry 3
+24505 place ROBO
+24505 produce ROBO
+24505 place MTNK
+24505 produce MTNK
+24565 killhouse French 3
+24565 killhouse Arabs 3
+24565 killhouse Russians 3
+24565 killhouse YuriCountry 3
+24565 place ROBO
+24565 produce ROBO
+24565 place MTNK
+24565 produce MTNK
+24625 killhouse French 3
+24625 killhouse Arabs 3
+24625 killhouse Russians 3
+24625 killhouse YuriCountry 3
+24625 place ROBO
+24625 produce ROBO
+24625 place MTNK
+24625 produce MTNK
+24685 killhouse French 3
+24685 killhouse Arabs 3
+24685 killhouse Russians 3
+24685 killhouse YuriCountry 3
+24685 place ROBO
+24685 produce ROBO
+24685 place MTNK
+24685 produce MTNK
+24745 killhouse French 3
+24745 killhouse Arabs 3
+24745 killhouse Russians 3
+24745 killhouse YuriCountry 3
+24745 place ROBO
+24745 produce ROBO
+24745 place MTNK
+24745 produce MTNK
+24805 killhouse French 3
+24805 killhouse Arabs 3
+24805 killhouse Russians 3
+24805 killhouse YuriCountry 3
+24805 place ROBO
+24805 produce ROBO
+24805 place MTNK
+24805 produce MTNK
+24865 killhouse French 3
+24865 killhouse Arabs 3
+24865 killhouse Russians 3
+24865 killhouse YuriCountry 3
+24865 place ROBO
+24865 produce ROBO
+24865 place MTNK
+24865 produce MTNK
+24925 killhouse French 3
+24925 killhouse Arabs 3
+24925 killhouse Russians 3
+24925 killhouse YuriCountry 3
+24925 place ROBO
+24925 produce ROBO
+24925 place MTNK
+24925 produce MTNK
+24985 killhouse French 3
+24985 killhouse Arabs 3
+24985 killhouse Russians 3
+24985 killhouse YuriCountry 3
+24985 place ROBO
+24985 produce ROBO
+24985 place MTNK
+24985 produce MTNK
+25045 killhouse French 3
+25045 killhouse Arabs 3
+25045 killhouse Russians 3
+25045 killhouse YuriCountry 3
+25045 place ROBO
+25045 produce ROBO
+25045 place MTNK
+25045 produce MTNK
+25105 killhouse French 3
+25105 killhouse Arabs 3
+25105 killhouse Russians 3
+25105 killhouse YuriCountry 3
+25105 place ROBO
+25105 produce ROBO
+25105 place MTNK
+25105 produce MTNK
+25165 killhouse French 3
+25165 killhouse Arabs 3
+25165 killhouse Russians 3
+25165 killhouse YuriCountry 3
+25165 place ROBO
+25165 produce ROBO
+25165 place MTNK
+25165 produce MTNK
+25225 killhouse French 3
+25225 killhouse Arabs 3
+25225 killhouse Russians 3
+25225 killhouse YuriCountry 3
+25225 place ROBO
+25225 produce ROBO
+25225 place MTNK
+25225 produce MTNK
+25285 killhouse French 3
+25285 killhouse Arabs 3
+25285 killhouse Russians 3
+25285 killhouse YuriCountry 3
+25285 place ROBO
+25285 produce ROBO
+25285 place MTNK
+25285 produce MTNK
+25345 killhouse French 3
+25345 killhouse Arabs 3
+25345 killhouse Russians 3
+25345 killhouse YuriCountry 3
+25345 place ROBO
+25345 produce ROBO
+25345 place MTNK
+25345 produce MTNK
+25405 killhouse French 3
+25405 killhouse Arabs 3
+25405 killhouse Russians 3
+25405 killhouse YuriCountry 3
+25405 place ROBO
+25405 produce ROBO
+25405 place MTNK
+25405 produce MTNK
+25466 killhouse French 3
+25466 killhouse Arabs 3
+25466 killhouse Russians 3
+25466 killhouse YuriCountry 3
+25466 place ROBO
+25466 produce ROBO
+25466 place MTNK
+25466 produce MTNK
+25466 strikeobj YAGGUN 71 107 1 all
+25496 waitgone YAGGUN 71 107 1 700
+25497 killhouse French 3
+25497 killhouse Arabs 3
+25497 killhouse Russians 3
+25497 killhouse YuriCountry 3
+25497 place ROBO
+25497 produce ROBO
+25497 place MTNK
+25497 produce MTNK
+25497 strikeobj YAGGUN 71 107 1 all
+25527 waitgone YAGGUN 71 107 1 700
+25528 killhouse French 3
+25528 killhouse Arabs 3
+25528 killhouse Russians 3
+25528 killhouse YuriCountry 3
+25528 place ROBO
+25528 produce ROBO
+25528 place MTNK
+25528 produce MTNK
+25528 strikeobj YAPOWR 74 102 1 all
+25558 waitgone YAPOWR 74 102 1 700
+25559 killhouse French 3
+25559 killhouse Arabs 3
+25559 killhouse Russians 3
+25559 killhouse YuriCountry 3
+25559 place ROBO
+25559 produce ROBO
+25559 place MTNK
+25559 produce MTNK
+25559 strikeobj YAPOWR 74 102 1 all
+25589 waitgone YAPOWR 74 102 1 700
+25590 killhouse French 3
+25590 killhouse Arabs 3
+25590 killhouse Russians 3
+25590 killhouse YuriCountry 3
+25590 place ROBO
+25590 produce ROBO
+25590 place MTNK
+25590 produce MTNK
+25590 strikeobj YAPSYT 72 99 1 all
+25620 waitgone YAPSYT 72 99 1 700
+25621 killhouse French 3
+25621 killhouse Arabs 3
+25621 killhouse Russians 3
+25621 killhouse YuriCountry 3
+25621 place ROBO
+25621 produce ROBO
+25621 place MTNK
+25621 produce MTNK
+25621 strikeobj YAPSYT 72 99 1 all
+25651 waitgone YAPSYT 72 99 1 700
+25652 killhouse French 3
+25652 killhouse Arabs 3
+25652 killhouse Russians 3
+25652 killhouse YuriCountry 3
+25652 place ROBO
+25652 produce ROBO
+25652 place MTNK
+25652 produce MTNK
+25652 strikeobj YAPOWR 74 98 1 all
+25682 waitgone YAPOWR 74 98 1 700
+25683 killhouse French 3
+25683 killhouse Arabs 3
+25683 killhouse Russians 3
+25683 killhouse YuriCountry 3
+25683 place ROBO
+25683 produce ROBO
+25683 place MTNK
+25683 produce MTNK
+25683 strikeobj YAPOWR 74 98 1 all
+25713 waitgone YAPOWR 74 98 1 700
+25714 killhouse French 3
+25714 killhouse Arabs 3
+25714 killhouse Russians 3
+25714 killhouse YuriCountry 3
+25714 place ROBO
+25714 produce ROBO
+25714 place MTNK
+25714 produce MTNK
+25714 strikeobj YAPOWR 74 94 1 all
+25744 waitgone YAPOWR 74 94 1 700
+25745 killhouse French 3
+25745 killhouse Arabs 3
+25745 killhouse Russians 3
+25745 killhouse YuriCountry 3
+25745 place ROBO
+25745 produce ROBO
+25745 place MTNK
+25745 produce MTNK
+25745 strikeobj YAPOWR 74 94 1 all
+25775 waitgone YAPOWR 74 94 1 700
+25776 killhouse French 3
+25776 killhouse Arabs 3
+25776 killhouse Russians 3
+25776 killhouse YuriCountry 3
+25776 place ROBO
+25776 produce ROBO
+25776 place MTNK
+25776 produce MTNK
+25776 strikeobj YAPOWR 74 90 1 all
+25806 waitgone YAPOWR 74 90 1 700
+25807 killhouse French 3
+25807 killhouse Arabs 3
+25807 killhouse Russians 3
+25807 killhouse YuriCountry 3
+25807 place ROBO
+25807 produce ROBO
+25807 place MTNK
+25807 produce MTNK
+25807 strikeobj YAPOWR 74 90 1 all
+25837 waitgone YAPOWR 74 90 1 700
+25838 killhouse French 3
+25838 killhouse Arabs 3
+25838 killhouse Russians 3
+25838 killhouse YuriCountry 3
+25838 place ROBO
+25838 produce ROBO
+25838 place MTNK
+25838 produce MTNK
+25838 strikeobj YAGGUN 71 87 1 all
+25868 waitgone YAGGUN 71 87 1 700
+25869 killhouse French 3
+25869 killhouse Arabs 3
+25869 killhouse Russians 3
+25869 killhouse YuriCountry 3
+25869 place ROBO
+25869 produce ROBO
+25869 place MTNK
+25869 produce MTNK
+25869 strikeobj YAGGUN 71 87 1 all
+25899 waitgone YAGGUN 71 87 1 700
+25900 killhouse French 3
+25900 killhouse Arabs 3
+25900 killhouse Russians 3
+25900 killhouse YuriCountry 3
+25900 place ROBO
+25900 produce ROBO
+25900 place MTNK
+25900 produce MTNK
+25900 strikeobj YAPSYT 80 88 1 all
+25930 waitgone YAPSYT 80 88 1 700
+25931 killhouse French 3
+25931 killhouse Arabs 3
+25931 killhouse Russians 3
+25931 killhouse YuriCountry 3
+25931 place ROBO
+25931 produce ROBO
+25931 place MTNK
+25931 produce MTNK
+25931 strikeobj YAPSYT 80 88 1 all
+25961 waitgone YAPSYT 80 88 1 700
+25962 killhouse French 3
+25962 killhouse Arabs 3
+25962 killhouse Russians 3
+25962 killhouse YuriCountry 3
+25962 place ROBO
+25962 produce ROBO
+25962 place MTNK
+25962 produce MTNK
+25962 strikeobj YAPPET 83 93 1 all
+25992 waitgone YAPPET 83 93 1 700
+25993 killhouse French 3
+25993 killhouse Arabs 3
+25993 killhouse Russians 3
+25993 killhouse YuriCountry 3
+25993 place ROBO
+25993 produce ROBO
+25993 place MTNK
+25993 produce MTNK
+25993 strikeobj YAPPET 83 93 1 all
+26023 waitgone YAPPET 83 93 1 700
+26024 killhouse French 3
+26024 killhouse Arabs 3
+26024 killhouse Russians 3
+26024 killhouse YuriCountry 3
+26024 place ROBO
+26024 produce ROBO
+26024 place MTNK
+26024 produce MTNK
+26024 strikeobj YAPSYT 87 88 1 all
+26054 waitgone YAPSYT 87 88 1 700
+26055 killhouse French 3
+26055 killhouse Arabs 3
+26055 killhouse Russians 3
+26055 killhouse YuriCountry 3
+26055 place ROBO
+26055 produce ROBO
+26055 place MTNK
+26055 produce MTNK
+26055 strikeobj YAPSYT 87 88 1 all
+26085 waitgone YAPSYT 87 88 1 700
+26086 killhouse French 3
+26086 killhouse Arabs 3
+26086 killhouse Russians 3
+26086 killhouse YuriCountry 3
+26086 place ROBO
+26086 produce ROBO
+26086 place MTNK
+26086 produce MTNK
+26086 strikeobj YAPOWR 92 90 1 all
+26116 waitgone YAPOWR 92 90 1 700
+26117 killhouse French 3
+26117 killhouse Arabs 3
+26117 killhouse Russians 3
+26117 killhouse YuriCountry 3
+26117 place ROBO
+26117 produce ROBO
+26117 place MTNK
+26117 produce MTNK
+26117 strikeobj YAPOWR 92 90 1 all
+26147 waitgone YAPOWR 92 90 1 700
+26148 killhouse French 3
+26148 killhouse Arabs 3
+26148 killhouse Russians 3
+26148 killhouse YuriCountry 3
+26148 place ROBO
+26148 produce ROBO
+26148 place MTNK
+26148 produce MTNK
+26148 strikeobj YAPOWR 92 94 1 all
+26178 waitgone YAPOWR 92 94 1 700
+26179 killhouse French 3
+26179 killhouse Arabs 3
+26179 killhouse Russians 3
+26179 killhouse YuriCountry 3
+26179 place ROBO
+26179 produce ROBO
+26179 place MTNK
+26179 produce MTNK
+26179 strikeobj YAPOWR 92 94 1 all
+26209 waitgone YAPOWR 92 94 1 700
+26210 killhouse French 3
+26210 killhouse Arabs 3
+26210 killhouse Russians 3
+26210 killhouse YuriCountry 3
+26210 place ROBO
+26210 produce ROBO
+26210 place MTNK
+26210 produce MTNK
+26210 strikeobj YAPOWR 92 98 1 all
+26240 waitgone YAPOWR 92 98 1 700
+26241 killhouse French 3
+26241 killhouse Arabs 3
+26241 killhouse Russians 3
+26241 killhouse YuriCountry 3
+26241 place ROBO
+26241 produce ROBO
+26241 place MTNK
+26241 produce MTNK
+26241 strikeobj YAPOWR 92 98 1 all
+26271 waitgone YAPOWR 92 98 1 700
+26272 killhouse French 3
+26272 killhouse Arabs 3
+26272 killhouse Russians 3
+26272 killhouse YuriCountry 3
+26272 place ROBO
+26272 produce ROBO
+26272 place MTNK
+26272 produce MTNK
+26272 strikeobj YAPSYT 95 99 1 all
+26302 waitgone YAPSYT 95 99 1 700
+26303 killhouse French 3
+26303 killhouse Arabs 3
+26303 killhouse Russians 3
+26303 killhouse YuriCountry 3
+26303 place ROBO
+26303 produce ROBO
+26303 place MTNK
+26303 produce MTNK
+26303 strikeobj YAPSYT 95 99 1 all
+26333 waitgone YAPSYT 95 99 1 700
+26334 killhouse French 3
+26334 killhouse Arabs 3
+26334 killhouse Russians 3
+26334 killhouse YuriCountry 3
+26334 place ROBO
+26334 produce ROBO
+26334 place MTNK
+26334 produce MTNK
+26334 strikeobj YAGGUN 97 97 1 all
+26364 waitgone YAGGUN 97 97 1 700
+26365 killhouse French 3
+26365 killhouse Arabs 3
+26365 killhouse Russians 3
+26365 killhouse YuriCountry 3
+26365 place ROBO
+26365 produce ROBO
+26365 place MTNK
+26365 produce MTNK
+26365 strikeobj YAGGUN 97 97 1 all
+26395 waitgone YAGGUN 97 97 1 700
+26396 killhouse French 3
+26396 killhouse Arabs 3
+26396 killhouse Russians 3
+26396 killhouse YuriCountry 3
+26396 place ROBO
+26396 produce ROBO
+26396 place MTNK
+26396 produce MTNK
+26396 strikeobj YAPOWR 92 102 1 all
+26426 waitgone YAPOWR 92 102 1 700
+26427 killhouse French 3
+26427 killhouse Arabs 3
+26427 killhouse Russians 3
+26427 killhouse YuriCountry 3
+26427 place ROBO
+26427 produce ROBO
+26427 place MTNK
+26427 produce MTNK
+26427 strikeobj YAPOWR 92 102 1 all
+26457 waitgone YAPOWR 92 102 1 700
+26458 killhouse French 3
+26458 killhouse Arabs 3
+26458 killhouse Russians 3
+26458 killhouse YuriCountry 3
+26458 place ROBO
+26458 produce ROBO
+26458 place MTNK
+26458 produce MTNK
+26458 strikeobj YAPSYT 91 106 1 all
+26488 waitgone YAPSYT 91 106 1 700
+26489 killhouse French 3
+26489 killhouse Arabs 3
+26489 killhouse Russians 3
+26489 killhouse YuriCountry 3
+26489 place ROBO
+26489 produce ROBO
+26489 place MTNK
+26489 produce MTNK
+26489 strikeobj YAPSYT 91 106 1 all
+26519 waitgone YAPSYT 91 106 1 700
+26520 killhouse French 3
+26520 killhouse Arabs 3
+26520 killhouse Russians 3
+26520 killhouse YuriCountry 3
+26520 place ROBO
+26520 produce ROBO
+26520 place MTNK
+26520 produce MTNK
+26520 strikeobj YAGGUN 96 107 1 all
+26550 waitgone YAGGUN 96 107 1 700
+26551 killhouse French 3
+26551 killhouse Arabs 3
+26551 killhouse Russians 3
+26551 killhouse YuriCountry 3
+26551 place ROBO
+26551 produce ROBO
+26551 place MTNK
+26551 produce MTNK
+26551 strikeobj YAGGUN 96 107 1 all
+26581 waitgone YAGGUN 96 107 1 700
+26582 killhouse French 3
+26582 killhouse Arabs 3
+26582 killhouse Russians 3
+26582 killhouse YuriCountry 3
+26582 place ROBO
+26582 produce ROBO
+26582 place MTNK
+26582 produce MTNK
+26582 strikeobj YAPSYT 78 106 1 all
+26612 waitgone YAPSYT 78 106 1 700
+26613 killhouse French 3
+26613 killhouse Arabs 3
+26613 killhouse Russians 3
+26613 killhouse YuriCountry 3
+26613 place ROBO
+26613 produce ROBO
+26613 place MTNK
+26613 produce MTNK
+26613 strikeobj YAPSYT 78 106 1 all
+26643 waitgone YAPSYT 78 106 1 700
+26644 killhouse French 3
+26644 killhouse Arabs 3
+26644 killhouse Russians 3
+26644 killhouse YuriCountry 3
+26644 place ROBO
+26644 produce ROBO
+26644 place MTNK
+26644 produce MTNK
+26644 strikeobj YAGGUN 70 97 1 all
+26674 waitgone YAGGUN 70 97 1 700
+26675 killhouse French 3
+26675 killhouse Arabs 3
+26675 killhouse Russians 3
+26675 killhouse YuriCountry 3
+26675 place ROBO
+26675 produce ROBO
+26675 place MTNK
+26675 produce MTNK
+26675 strikeobj YAGGUN 70 97 1 all
+26705 waitgone YAGGUN 70 97 1 700
+26706 killhouse French 3
+26706 killhouse Arabs 3
+26706 killhouse Russians 3
+26706 killhouse YuriCountry 3
+26706 place ROBO
+26706 produce ROBO
+26706 place MTNK
+26706 produce MTNK
+26706 strikeobj YAGGUN 96 87 1 all
+26736 waitgone YAGGUN 96 87 1 700
+26737 killhouse French 3
+26737 killhouse Arabs 3
+26737 killhouse Russians 3
+26737 killhouse YuriCountry 3
+26737 place ROBO
+26737 produce ROBO
+26737 place MTNK
+26737 produce MTNK
+26737 strikeobj YAGGUN 96 87 1 all
+26767 waitgone YAGGUN 96 87 1 700
+26768 killhouse French 3
+26768 killhouse Arabs 3
+26768 killhouse Russians 3
+26768 killhouse YuriCountry 3
+26768 place ROBO
+26768 produce ROBO
+26768 place MTNK
+26768 produce MTNK
+26768 strikeobj YAGGUN 127 55 1 all
+26798 waitgone YAGGUN 127 55 1 700
+26799 killhouse French 3
+26799 killhouse Arabs 3
+26799 killhouse Russians 3
+26799 killhouse YuriCountry 3
+26799 place ROBO
+26799 produce ROBO
+26799 place MTNK
+26799 produce MTNK
+26799 strikeobj YAGGUN 127 55 1 all
+26829 waitgone YAGGUN 127 55 1 700
+26830 killhouse French 3
+26830 killhouse Arabs 3
+26830 killhouse Russians 3
+26830 killhouse YuriCountry 3
+26830 place ROBO
+26830 produce ROBO
+26830 place MTNK
+26830 produce MTNK
+26830 strikeobj YAPOWR 128 52 1 all
+26860 waitgone YAPOWR 128 52 1 700
+26861 killhouse French 3
+26861 killhouse Arabs 3
+26861 killhouse Russians 3
+26861 killhouse YuriCountry 3
+26861 place ROBO
+26861 produce ROBO
+26861 place MTNK
+26861 produce MTNK
+26861 strikeobj YAPOWR 128 52 1 all
+26891 waitgone YAPOWR 128 52 1 700
+26892 killhouse French 3
+26892 killhouse Arabs 3
+26892 killhouse Russians 3
+26892 killhouse YuriCountry 3
+26892 place ROBO
+26892 produce ROBO
+26892 place MTNK
+26892 produce MTNK
+26892 strikeobj YAPSYT 131 51 1 all
+26922 waitgone YAPSYT 131 51 1 700
+26923 killhouse French 3
+26923 killhouse Arabs 3
+26923 killhouse Russians 3
+26923 killhouse YuriCountry 3
+26923 place ROBO
+26923 produce ROBO
+26923 place MTNK
+26923 produce MTNK
+26923 strikeobj YAPSYT 131 51 1 all
+26953 waitgone YAPSYT 131 51 1 700
+26954 killhouse French 3
+26954 killhouse Arabs 3
+26954 killhouse Russians 3
+26954 killhouse YuriCountry 3
+26954 place ROBO
+26954 produce ROBO
+26954 place MTNK
+26954 produce MTNK
+26954 strikeobj YAPOWR 133 45 1 all
+26984 waitgone YAPOWR 133 45 1 700
+26985 killhouse French 3
+26985 killhouse Arabs 3
+26985 killhouse Russians 3
+26985 killhouse YuriCountry 3
+26985 place ROBO
+26985 produce ROBO
+26985 place MTNK
+26985 produce MTNK
+26985 strikeobj YAPOWR 133 45 1 all
+27015 waitgone YAPOWR 133 45 1 700
+27016 killhouse French 3
+27016 killhouse Arabs 3
+27016 killhouse Russians 3
+27016 killhouse YuriCountry 3
+27016 place ROBO
+27016 produce ROBO
+27016 place MTNK
+27016 produce MTNK
+27016 strikeobj NACLON 136 41 1 all
+27046 waitgone NACLON 136 41 1 700
+27047 killhouse French 3
+27047 killhouse Arabs 3
+27047 killhouse Russians 3
+27047 killhouse YuriCountry 3
+27047 place ROBO
+27047 produce ROBO
+27047 place MTNK
+27047 produce MTNK
+27047 strikeobj NACLON 136 41 1 all
+27077 waitgone NACLON 136 41 1 700
+27078 killhouse French 3
+27078 killhouse Arabs 3
+27078 killhouse Russians 3
+27078 killhouse YuriCountry 3
+27078 place ROBO
+27078 produce ROBO
+27078 place MTNK
+27078 produce MTNK
+27078 strikeobj NAPSIS 140 43 1 all
+27108 waitgone NAPSIS 140 43 1 700
+27109 killhouse French 3
+27109 killhouse Arabs 3
+27109 killhouse Russians 3
+27109 killhouse YuriCountry 3
+27109 place ROBO
+27109 produce ROBO
+27109 place MTNK
+27109 produce MTNK
+27109 strikeobj NAPSIS 140 43 1 all
+27139 waitgone NAPSIS 140 43 1 700
+27140 killhouse French 3
+27140 killhouse Arabs 3
+27140 killhouse Russians 3
+27140 killhouse YuriCountry 3
+27140 place ROBO
+27140 produce ROBO
+27140 place MTNK
+27140 produce MTNK
+27140 strikeobj YAGGUN 139 45 1 all
+27170 waitgone YAGGUN 139 45 1 700
+27171 killhouse French 3
+27171 killhouse Arabs 3
+27171 killhouse Russians 3
+27171 killhouse YuriCountry 3
+27171 place ROBO
+27171 produce ROBO
+27171 place MTNK
+27171 produce MTNK
+27171 strikeobj YAGGUN 139 45 1 all
+27201 waitgone YAGGUN 139 45 1 700
+27202 killhouse French 3
+27202 killhouse Arabs 3
+27202 killhouse Russians 3
+27202 killhouse YuriCountry 3
+27202 place ROBO
+27202 produce ROBO
+27202 place MTNK
+27202 produce MTNK
+27202 strikeobj YAPOWR 138 49 1 all
+27232 waitgone YAPOWR 138 49 1 700
+27233 killhouse French 3
+27233 killhouse Arabs 3
+27233 killhouse Russians 3
+27233 killhouse YuriCountry 3
+27233 place ROBO
+27233 produce ROBO
+27233 place MTNK
+27233 produce MTNK
+27233 strikeobj YAPOWR 138 49 1 all
+27263 waitgone YAPOWR 138 49 1 700
+27264 killhouse French 3
+27264 killhouse Arabs 3
+27264 killhouse Russians 3
+27264 killhouse YuriCountry 3
+27264 place ROBO
+27264 produce ROBO
+27264 place MTNK
+27264 produce MTNK
+27264 strikeobj YAPOWR 143 48 1 all
+27294 waitgone YAPOWR 143 48 1 700
+27295 killhouse French 3
+27295 killhouse Arabs 3
+27295 killhouse Russians 3
+27295 killhouse YuriCountry 3
+27295 place ROBO
+27295 produce ROBO
+27295 place MTNK
+27295 produce MTNK
+27295 strikeobj YAPOWR 143 48 1 all
+27325 waitgone YAPOWR 143 48 1 700
+27326 killhouse French 3
+27326 killhouse Arabs 3
+27326 killhouse Russians 3
+27326 killhouse YuriCountry 3
+27326 place ROBO
+27326 produce ROBO
+27326 place MTNK
+27326 produce MTNK
+27326 strikeobj YAPOWR 143 51 1 all
+27356 waitgone YAPOWR 143 51 1 700
+27357 killhouse French 3
+27357 killhouse Arabs 3
+27357 killhouse Russians 3
+27357 killhouse YuriCountry 3
+27357 place ROBO
+27357 produce ROBO
+27357 place MTNK
+27357 produce MTNK
+27357 strikeobj YAPOWR 143 51 1 all
+27387 waitgone YAPOWR 143 51 1 700
+27388 killhouse French 3
+27388 killhouse Arabs 3
+27388 killhouse Russians 3
+27388 killhouse YuriCountry 3
+27388 place ROBO
+27388 produce ROBO
+27388 place MTNK
+27388 produce MTNK
+27388 strikeobj YAPSYT 142 55 1 all
+27418 waitgone YAPSYT 142 55 1 700
+27419 killhouse French 3
+27419 killhouse Arabs 3
+27419 killhouse Russians 3
+27419 killhouse YuriCountry 3
+27419 place ROBO
+27419 produce ROBO
+27419 place MTNK
+27419 produce MTNK
+27419 strikeobj YAPSYT 142 55 1 all
+27449 waitgone YAPSYT 142 55 1 700
+27450 killhouse French 3
+27450 killhouse Arabs 3
+27450 killhouse Russians 3
+27450 killhouse YuriCountry 3
+27450 place ROBO
+27450 produce ROBO
+27450 place MTNK
+27450 produce MTNK
+27450 strikeobj YAGGUN 139 56 1 all
+27480 waitgone YAGGUN 139 56 1 700
+27481 killhouse French 3
+27481 killhouse Arabs 3
+27481 killhouse Russians 3
+27481 killhouse YuriCountry 3
+27481 place ROBO
+27481 produce ROBO
+27481 place MTNK
+27481 produce MTNK
+27481 strikeobj YAGGUN 139 56 1 all
+27511 waitgone YAGGUN 139 56 1 700
+27512 killhouse French 3
+27512 killhouse Arabs 3
+27512 killhouse Russians 3
+27512 killhouse YuriCountry 3
+27512 place ROBO
+27512 produce ROBO
+27512 place MTNK
+27512 produce MTNK
+27512 strikeobj YAGGUN 135 56 1 all
+27542 waitgone YAGGUN 135 56 1 700
+27543 killhouse French 3
+27543 killhouse Arabs 3
+27543 killhouse Russians 3
+27543 killhouse YuriCountry 3
+27543 place ROBO
+27543 produce ROBO
+27543 place MTNK
+27543 produce MTNK
+27543 strikeobj YAGGUN 135 56 1 all
+27573 waitgone YAGGUN 135 56 1 700
+27574 killhouse French 3
+27574 killhouse Arabs 3
+27574 killhouse Russians 3
+27574 killhouse YuriCountry 3
+27574 place ROBO
+27574 produce ROBO
+27574 place MTNK
+27574 produce MTNK
+27574 strikeobj YAGGUN 145 56 1 all
+27604 waitgone YAGGUN 145 56 1 700
+27605 killhouse French 3
+27605 killhouse Arabs 3
+27605 killhouse Russians 3
+27605 killhouse YuriCountry 3
+27605 place ROBO
+27605 produce ROBO
+27605 place MTNK
+27605 produce MTNK
+27605 strikeobj YAGGUN 145 56 1 all
+27635 waitgone YAGGUN 145 56 1 700
+27636 killhouse French 3
+27636 killhouse Arabs 3
+27636 killhouse Russians 3
+27636 killhouse YuriCountry 3
+27636 place ROBO
+27636 produce ROBO
+27636 place MTNK
+27636 produce MTNK
+27636 strikeobj YAGGUN 149 56 1 all
+27666 waitgone YAGGUN 149 56 1 700
+27667 killhouse French 3
+27667 killhouse Arabs 3
+27667 killhouse Russians 3
+27667 killhouse YuriCountry 3
+27667 place ROBO
+27667 produce ROBO
+27667 place MTNK
+27667 produce MTNK
+27667 strikeobj YAGGUN 149 56 1 all
+27697 waitgone YAGGUN 149 56 1 700
+27698 killhouse French 3
+27698 killhouse Arabs 3
+27698 killhouse Russians 3
+27698 killhouse YuriCountry 3
+27698 place ROBO
+27698 produce ROBO
+27698 place MTNK
+27698 produce MTNK
+27698 strikeobj YAPSYT 153 55 1 all
+27728 waitgone YAPSYT 153 55 1 700
+27729 killhouse French 3
+27729 killhouse Arabs 3
+27729 killhouse Russians 3
+27729 killhouse YuriCountry 3
+27729 place ROBO
+27729 produce ROBO
+27729 place MTNK
+27729 produce MTNK
+27729 strikeobj YAPSYT 153 55 1 all
+27759 waitgone YAPSYT 153 55 1 700
+27760 killhouse French 3
+27760 killhouse Arabs 3
+27760 killhouse Russians 3
+27760 killhouse YuriCountry 3
+27760 place ROBO
+27760 produce ROBO
+27760 place MTNK
+27760 produce MTNK
+27760 strikeobj YAGGUN 154 49 1 all
+27790 waitgone YAGGUN 154 49 1 700
+27791 killhouse French 3
+27791 killhouse Arabs 3
+27791 killhouse Russians 3
+27791 killhouse YuriCountry 3
+27791 place ROBO
+27791 produce ROBO
+27791 place MTNK
+27791 produce MTNK
+27791 strikeobj YAGGUN 154 49 1 all
+27821 waitgone YAGGUN 154 49 1 700
+27822 killhouse French 3
+27822 killhouse Arabs 3
+27822 killhouse Russians 3
+27822 killhouse YuriCountry 3
+27822 place ROBO
+27822 produce ROBO
+27822 place MTNK
+27822 produce MTNK
+27822 strikeobj YAPSYT 155 46 1 all
+27852 waitgone YAPSYT 155 46 1 700
+27853 killhouse French 3
+27853 killhouse Arabs 3
+27853 killhouse Russians 3
+27853 killhouse YuriCountry 3
+27853 place ROBO
+27853 produce ROBO
+27853 place MTNK
+27853 produce MTNK
+27853 strikeobj YAPSYT 155 46 1 all
+27883 waitgone YAPSYT 155 46 1 700
+27884 killhouse French 3
+27884 killhouse Arabs 3
+27884 killhouse Russians 3
+27884 killhouse YuriCountry 3
+27884 place ROBO
+27884 produce ROBO
+27884 place MTNK
+27884 produce MTNK
+27884 strikeobj YAPOWR 152 45 1 all
+27914 waitgone YAPOWR 152 45 1 700
+27915 killhouse French 3
+27915 killhouse Arabs 3
+27915 killhouse Russians 3
+27915 killhouse YuriCountry 3
+27915 place ROBO
+27915 produce ROBO
+27915 place MTNK
+27915 produce MTNK
+27915 strikeobj YAPOWR 152 45 1 all
+27945 waitgone YAPOWR 152 45 1 700
+27946 killhouse French 3
+27946 killhouse Arabs 3
+27946 killhouse Russians 3
+27946 killhouse YuriCountry 3
+27946 place ROBO
+27946 produce ROBO
+27946 place MTNK
+27946 produce MTNK
+27946 strikeobj YAPOWR 152 43 1 all
+27976 waitgone YAPOWR 152 43 1 700
+27977 killhouse French 3
+27977 killhouse Arabs 3
+27977 killhouse Russians 3
+27977 killhouse YuriCountry 3
+27977 place ROBO
+27977 produce ROBO
+27977 place MTNK
+27977 produce MTNK
+27977 strikeobj YAPOWR 152 43 1 all
+28007 waitgone YAPOWR 152 43 1 700
+28008 killhouse French 3
+28008 killhouse Arabs 3
+28008 killhouse Russians 3
+28008 killhouse YuriCountry 3
+28008 place ROBO
+28008 produce ROBO
+28008 place MTNK
+28008 produce MTNK
+28008 strikeobj YAGGUN 155 42 1 all
+28038 waitgone YAGGUN 155 42 1 700
+28039 killhouse French 3
+28039 killhouse Arabs 3
+28039 killhouse Russians 3
+28039 killhouse YuriCountry 3
+28039 place ROBO
+28039 produce ROBO
+28039 place MTNK
+28039 produce MTNK
+28039 strikeobj YAGGUN 155 42 1 all
+28069 waitgone YAGGUN 155 42 1 700
+28070 killhouse French 3
+28070 killhouse Arabs 3
+28070 killhouse Russians 3
+28070 killhouse YuriCountry 3
+28070 place ROBO
+28070 produce ROBO
+28070 place MTNK
+28070 produce MTNK
+28070 strikeobj YAGGUN 147 48 1 all
+28100 waitgone YAGGUN 147 48 1 700
+28101 killhouse French 3
+28101 killhouse Arabs 3
+28101 killhouse Russians 3
+28101 killhouse YuriCountry 3
+28101 place ROBO
+28101 produce ROBO
+28101 place MTNK
+28101 produce MTNK
+28101 strikeobj YAGGUN 147 48 1 all
+28131 waitgone YAGGUN 147 48 1 700
+28132 killhouse French 3
+28132 killhouse Arabs 3
+28132 killhouse Russians 3
+28132 killhouse YuriCountry 3
+28132 place ROBO
+28132 produce ROBO
+28132 place MTNK
+28132 produce MTNK
+28132 strikeobj YATECH 145 44 1 all
+28162 waitgone YATECH 145 44 1 700
+28163 killhouse French 3
+28163 killhouse Arabs 3
+28163 killhouse Russians 3
+28163 killhouse YuriCountry 3
+28163 place ROBO
+28163 produce ROBO
+28163 place MTNK
+28163 produce MTNK
+28163 strikeobj YATECH 145 44 1 all
+28193 waitgone YATECH 145 44 1 700
+28194 killhouse French 3
+28194 killhouse Arabs 3
+28194 killhouse Russians 3
+28194 killhouse YuriCountry 3
+28194 place ROBO
+28194 produce ROBO
+28194 place MTNK
+28194 produce MTNK
+28194 strikeobj YAPSYT 145 40 1 all
+28224 waitgone YAPSYT 145 40 1 700
+28225 killhouse French 3
+28225 killhouse Arabs 3
+28225 killhouse Russians 3
+28225 killhouse YuriCountry 3
+28225 place ROBO
+28225 produce ROBO
+28225 place MTNK
+28225 produce MTNK
+28225 strikeobj YAPSYT 145 40 1 all
+28255 waitgone YAPSYT 145 40 1 700
+28256 killhouse French 3
+28256 killhouse Arabs 3
+28256 killhouse Russians 3
+28256 killhouse YuriCountry 3
+28256 place ROBO
+28256 produce ROBO
+28256 place MTNK
+28256 produce MTNK
+28256 strikeobj YACNST 145 35 1 all
+28286 waitgone YACNST 145 35 1 700
+28287 killhouse French 3
+28287 killhouse Arabs 3
+28287 killhouse Russians 3
+28287 killhouse YuriCountry 3
+28287 place ROBO
+28287 produce ROBO
+28287 place MTNK
+28287 produce MTNK
+28287 strikeobj YACNST 145 35 1 all
+28317 waitgone YACNST 145 35 1 700
+28318 killhouse French 3
+28318 killhouse Arabs 3
+28318 killhouse Russians 3
+28318 killhouse YuriCountry 3
+28318 place ROBO
+28318 produce ROBO
+28318 place MTNK
+28318 produce MTNK
+28318 strikeobj YABRCK 142 30 1 all
+28348 waitgone YABRCK 142 30 1 700
+28349 killhouse French 3
+28349 killhouse Arabs 3
+28349 killhouse Russians 3
+28349 killhouse YuriCountry 3
+28349 place ROBO
+28349 produce ROBO
+28349 place MTNK
+28349 produce MTNK
+28349 strikeobj YABRCK 142 30 1 all
+28379 waitgone YABRCK 142 30 1 700
+28380 killhouse French 3
+28380 killhouse Arabs 3
+28380 killhouse Russians 3
+28380 killhouse YuriCountry 3
+28380 place ROBO
+28380 produce ROBO
+28380 place MTNK
+28380 produce MTNK
+28380 strikeobj YAPOWR 137 32 1 all
+28410 waitgone YAPOWR 137 32 1 700
+28411 killhouse French 3
+28411 killhouse Arabs 3
+28411 killhouse Russians 3
+28411 killhouse YuriCountry 3
+28411 place ROBO
+28411 produce ROBO
+28411 place MTNK
+28411 produce MTNK
+28411 strikeobj YAPOWR 137 32 1 all
+28441 waitgone YAPOWR 137 32 1 700
+28442 killhouse French 3
+28442 killhouse Arabs 3
+28442 killhouse Russians 3
+28442 killhouse YuriCountry 3
+28442 place ROBO
+28442 produce ROBO
+28442 place MTNK
+28442 produce MTNK
+28442 strikeobj YAGGUN 134 31 1 all
+28472 waitgone YAGGUN 134 31 1 700
+28473 killhouse French 3
+28473 killhouse Arabs 3
+28473 killhouse Russians 3
+28473 killhouse YuriCountry 3
+28473 place ROBO
+28473 produce ROBO
+28473 place MTNK
+28473 produce MTNK
+28473 strikeobj YAGGUN 134 31 1 all
+28503 waitgone YAGGUN 134 31 1 700
+28504 killhouse French 3
+28504 killhouse Arabs 3
+28504 killhouse Russians 3
+28504 killhouse YuriCountry 3
+28504 place ROBO
+28504 produce ROBO
+28504 place MTNK
+28504 produce MTNK
+28504 strikeobj YAPSYT 136 29 1 all
+28534 waitgone YAPSYT 136 29 1 700
+28535 killhouse French 3
+28535 killhouse Arabs 3
+28535 killhouse Russians 3
+28535 killhouse YuriCountry 3
+28535 place ROBO
+28535 produce ROBO
+28535 place MTNK
+28535 produce MTNK
+28535 strikeobj YAPSYT 136 29 1 all
+28565 waitgone YAPSYT 136 29 1 700
+28566 killhouse French 3
+28566 killhouse Arabs 3
+28566 killhouse Russians 3
+28566 killhouse YuriCountry 3
+28566 place ROBO
+28566 produce ROBO
+28566 place MTNK
+28566 produce MTNK
+28566 strikeobj YAPOWR 134 34 1 all
+28596 waitgone YAPOWR 134 34 1 700
+28597 killhouse French 3
+28597 killhouse Arabs 3
+28597 killhouse Russians 3
+28597 killhouse YuriCountry 3
+28597 place ROBO
+28597 produce ROBO
+28597 place MTNK
+28597 produce MTNK
+28597 strikeobj YAPOWR 134 34 1 all
+28627 waitgone YAPOWR 134 34 1 700
+28628 killhouse French 3
+28628 killhouse Arabs 3
+28628 killhouse Russians 3
+28628 killhouse YuriCountry 3
+28628 place ROBO
+28628 produce ROBO
+28628 place MTNK
+28628 produce MTNK
+28628 strikeobj YAPSYT 131 34 1 all
+28658 waitgone YAPSYT 131 34 1 700
+28659 killhouse French 3
+28659 killhouse Arabs 3
+28659 killhouse Russians 3
+28659 killhouse YuriCountry 3
+28659 place ROBO
+28659 produce ROBO
+28659 place MTNK
+28659 produce MTNK
+28659 strikeobj YAPSYT 131 34 1 all
+28689 waitgone YAPSYT 131 34 1 700
+28690 killhouse French 3
+28690 killhouse Arabs 3
+28690 killhouse Russians 3
+28690 killhouse YuriCountry 3
+28690 place ROBO
+28690 produce ROBO
+28690 place MTNK
+28690 produce MTNK
+28690 strikeobj YAPOWR 131 37 1 all
+28720 waitgone YAPOWR 131 37 1 700
+28721 killhouse French 3
+28721 killhouse Arabs 3
+28721 killhouse Russians 3
+28721 killhouse YuriCountry 3
+28721 place ROBO
+28721 produce ROBO
+28721 place MTNK
+28721 produce MTNK
+28721 strikeobj YAPOWR 131 37 1 all
+28751 waitgone YAPOWR 131 37 1 700
+28752 killhouse French 3
+28752 killhouse Arabs 3
+28752 killhouse Russians 3
+28752 killhouse YuriCountry 3
+28752 place ROBO
+28752 produce ROBO
+28752 place MTNK
+28752 produce MTNK
+28752 strikeobj YAPOWR 129 39 1 all
+28782 waitgone YAPOWR 129 39 1 700
+28783 killhouse French 3
+28783 killhouse Arabs 3
+28783 killhouse Russians 3
+28783 killhouse YuriCountry 3
+28783 place ROBO
+28783 produce ROBO
+28783 place MTNK
+28783 produce MTNK
+28783 strikeobj YAPOWR 129 39 1 all
+28813 waitgone YAPOWR 129 39 1 700
+28814 killhouse French 3
+28814 killhouse Arabs 3
+28814 killhouse Russians 3
+28814 killhouse YuriCountry 3
+28814 place ROBO
+28814 produce ROBO
+28814 place MTNK
+28814 produce MTNK
+28814 strikeobj YAGGUN 126 42 1 all
+28844 waitgone YAGGUN 126 42 1 700
+28845 killhouse French 3
+28845 killhouse Arabs 3
+28845 killhouse Russians 3
+28845 killhouse YuriCountry 3
+28845 place ROBO
+28845 produce ROBO
+28845 place MTNK
+28845 produce MTNK
+28845 strikeobj YAGGUN 126 42 1 all
+28875 waitgone YAGGUN 126 42 1 700
+28876 killhouse French 3
+28876 killhouse Arabs 3
+28876 killhouse Russians 3
+28876 killhouse YuriCountry 3
+28876 place ROBO
+28876 produce ROBO
+28876 place MTNK
+28876 produce MTNK
+28876 strikeobj YAGGUN 126 46 1 all
+28906 waitgone YAGGUN 126 46 1 700
+28907 killhouse French 3
+28907 killhouse Arabs 3
+28907 killhouse Russians 3
+28907 killhouse YuriCountry 3
+28907 place ROBO
+28907 produce ROBO
+28907 place MTNK
+28907 produce MTNK
+28907 strikeobj YAGGUN 126 46 1 all
+28937 waitgone YAGGUN 126 46 1 700
+28938 killhouse French 3
+28938 killhouse Arabs 3
+28938 killhouse Russians 3
+28938 killhouse YuriCountry 3
+28938 place ROBO
+28938 produce ROBO
+28938 place MTNK
+28938 produce MTNK
+28938 strikeobj YAGGUN 127 35 1 all
+28968 waitgone YAGGUN 127 35 1 700
+28969 killhouse French 3
+28969 killhouse Arabs 3
+28969 killhouse Russians 3
+28969 killhouse YuriCountry 3
+28969 place ROBO
+28969 produce ROBO
+28969 place MTNK
+28969 produce MTNK
+28969 strikeobj YAGGUN 127 35 1 all
+28999 waitgone YAGGUN 127 35 1 700
+29000 killhouse French 3
+29000 killhouse Arabs 3
+29000 killhouse Russians 3
+29000 killhouse YuriCountry 3
+29000 place ROBO
+29000 produce ROBO
+29000 place MTNK
+29000 produce MTNK
+29000 strikeobj YAWEAP 137 36 1 all
+29030 waitgone YAWEAP 137 36 1 700
+29031 killhouse French 3
+29031 killhouse Arabs 3
+29031 killhouse Russians 3
+29031 killhouse YuriCountry 3
+29031 place ROBO
+29031 produce ROBO
+29031 place MTNK
+29031 produce MTNK
+29031 strikeobj YAWEAP 137 36 1 all
+29061 waitgone YAWEAP 137 36 1 700
+29063 killhouse French 3
+29063 killhouse Arabs 3
+29063 killhouse Russians 3
+29063 killhouse YuriCountry 3
+29063 place ROBO
+29063 produce ROBO
+29063 place MTNK
+29063 produce MTNK
+29063 strikeobj * 100 60 300 all
+29965 killhouse French 3
+29965 killhouse Arabs 3
+29965 killhouse Russians 3
+29965 killhouse YuriCountry 3
+29965 place ROBO
+29965 produce ROBO
+29965 place MTNK
+29965 produce MTNK
+29965 strikeobj * 100 60 300 all
+30867 killhouse French 3
+30867 killhouse Arabs 3
+30867 killhouse Russians 3
+30867 killhouse YuriCountry 3
+30867 place ROBO
+30867 produce ROBO
+30867 place MTNK
+30867 produce MTNK
+30867 strikeobj * 100 60 300 all
+31769 strikeobj GACNST 100 60 300 all
+31769 strikeobj NACNST 100 60 300 all
+31769 strikeobj YACNST 100 60 300 all
+31769 strikeobj GAWEAP 100 60 300 all
+31769 strikeobj NAWEAP 100 60 300 all
+31769 strikeobj YAWEAP 100 60 300 all
+31769 strikeobj GAAIRC 100 60 300 all
+31769 strikeobj GAYARD 100 60 300 all
+31769 strikeobj NAYARD 100 60 300 all
+31769 strikeobj YAYARD 100 60 300 all
+31769 strikeobj GAPILE 100 60 300 all
+31769 strikeobj NAHAND 100 60 300 all
+31769 strikeobj YABRCK 100 60 300 all
+31769 killhouse French 3
+31769 killhouse Arabs 3
+31769 killhouse Russians 3
+31769 killhouse YuriCountry 3
+31769 place ROBO
+31769 produce ROBO
+31769 place MTNK
+31769 produce MTNK
+31969 killhouse French 3
+31969 killhouse Arabs 3
+31969 killhouse Russians 3
+31969 killhouse YuriCountry 3
+31969 place ROBO
+31969 produce ROBO
+31969 place MTNK
+31969 produce MTNK
+32169 killhouse French 3
+32169 killhouse Arabs 3
+32169 killhouse Russians 3
+32169 killhouse YuriCountry 3
+32169 place ROBO
+32169 produce ROBO
+32169 place MTNK
+32169 produce MTNK
+32369 killhouse French 3
+32369 killhouse Arabs 3
+32369 killhouse Russians 3
+32369 killhouse YuriCountry 3
+32369 place ROBO
+32369 produce ROBO
+32369 place MTNK
+32369 produce MTNK
+32369 strikeobj * 100 60 300 all
+33271 killhouse French 3
+33271 killhouse Arabs 3
+33271 killhouse Russians 3
+33271 killhouse YuriCountry 3
+33271 place ROBO
+33271 produce ROBO
+33271 place MTNK
+33271 produce MTNK
+33271 strikeobj * 100 60 300 all
+34173 killhouse French 3
+34173 killhouse Arabs 3
+34173 killhouse Russians 3
+34173 killhouse YuriCountry 3
+34173 place ROBO
+34173 produce ROBO
+34173 place MTNK
+34173 produce MTNK
+34173 strikeobj * 100 60 300 all
+35075 killhouse French 3
+35075 killhouse Arabs 3
+35075 killhouse Russians 3
+35075 killhouse YuriCountry 3
+35075 place ROBO
+35075 produce ROBO
+35075 place MTNK
+35075 produce MTNK
+35075 strikeobj * 100 60 300 all
+35977 strikeobj GACNST 100 60 300 all
+35977 strikeobj NACNST 100 60 300 all
+35977 strikeobj YACNST 100 60 300 all
+35977 strikeobj GAWEAP 100 60 300 all
+35977 strikeobj NAWEAP 100 60 300 all
+35977 strikeobj YAWEAP 100 60 300 all
+35977 strikeobj GAAIRC 100 60 300 all
+35977 strikeobj GAYARD 100 60 300 all
+35977 strikeobj NAYARD 100 60 300 all
+35977 strikeobj YAYARD 100 60 300 all
+35977 strikeobj GAPILE 100 60 300 all
+35977 strikeobj NAHAND 100 60 300 all
+35977 strikeobj YABRCK 100 60 300 all
+35977 killhouse French 3
+35977 killhouse Arabs 3
+35977 killhouse Russians 3
+35977 killhouse YuriCountry 3
+35977 place ROBO
+35977 produce ROBO
+35977 place MTNK
+35977 produce MTNK
+36177 killhouse French 3
+36177 killhouse Arabs 3
+36177 killhouse Russians 3
+36177 killhouse YuriCountry 3
+36177 place ROBO
+36177 produce ROBO
+36177 place MTNK
+36177 produce MTNK
+36377 killhouse French 3
+36377 killhouse Arabs 3
+36377 killhouse Russians 3
+36377 killhouse YuriCountry 3
+36377 place ROBO
+36377 produce ROBO
+36377 place MTNK
+36377 produce MTNK
+36577 killhouse French 3
+36577 killhouse Arabs 3
+36577 killhouse Russians 3
+36577 killhouse YuriCountry 3
+36577 place ROBO
+36577 produce ROBO
+36577 place MTNK
+36577 produce MTNK
+36577 strikeobj * 100 60 300 all
+37479 killhouse French 3
+37479 killhouse Arabs 3
+37479 killhouse Russians 3
+37479 killhouse YuriCountry 3
+37479 place ROBO
+37479 produce ROBO
+37479 place MTNK
+37479 produce MTNK
+37479 strikeobj * 100 60 300 all
+38381 killhouse French 3
+38381 killhouse Arabs 3
+38381 killhouse Russians 3
+38381 killhouse YuriCountry 3
+38381 place ROBO
+38381 produce ROBO
+38381 place MTNK
+38381 produce MTNK
+38381 strikeobj * 100 60 300 all
+39283 killhouse French 3
+39283 killhouse Arabs 3
+39283 killhouse Russians 3
+39283 killhouse YuriCountry 3
+39283 place ROBO
+39283 produce ROBO
+39283 place MTNK
+39283 produce MTNK
+39283 strikeobj * 100 60 300 all
+40185 strikeobj GACNST 100 60 300 all
+40185 strikeobj NACNST 100 60 300 all
+40185 strikeobj YACNST 100 60 300 all
+40185 strikeobj GAWEAP 100 60 300 all
+40185 strikeobj NAWEAP 100 60 300 all
+40185 strikeobj YAWEAP 100 60 300 all
+40185 strikeobj GAAIRC 100 60 300 all
+40185 strikeobj GAYARD 100 60 300 all
+40185 strikeobj NAYARD 100 60 300 all
+40185 strikeobj YAYARD 100 60 300 all
+40185 strikeobj GAPILE 100 60 300 all
+40185 strikeobj NAHAND 100 60 300 all
+40185 strikeobj YABRCK 100 60 300 all
+40185 killhouse French 3
+40185 killhouse Arabs 3
+40185 killhouse Russians 3
+40185 killhouse YuriCountry 3
+40185 place ROBO
+40185 produce ROBO
+40185 place MTNK
+40185 produce MTNK
+40385 killhouse French 3
+40385 killhouse Arabs 3
+40385 killhouse Russians 3
+40385 killhouse YuriCountry 3
+40385 place ROBO
+40385 produce ROBO
+40385 place MTNK
+40385 produce MTNK
+40585 killhouse French 3
+40585 killhouse Arabs 3
+40585 killhouse Russians 3
+40585 killhouse YuriCountry 3
+40585 place ROBO
+40585 produce ROBO
+40585 place MTNK
+40585 produce MTNK
+40785 killhouse French 3
+40785 killhouse Arabs 3
+40785 killhouse Russians 3
+40785 killhouse YuriCountry 3
+40785 place ROBO
+40785 produce ROBO
+40785 place MTNK
+40785 produce MTNK
+40785 strikeobj * 100 60 300 all
+41687 killhouse French 3
+41687 killhouse Arabs 3
+41687 killhouse Russians 3
+41687 killhouse YuriCountry 3
+41687 place ROBO
+41687 produce ROBO
+41687 place MTNK
+41687 produce MTNK
+41687 strikeobj * 100 60 300 all
+42589 killhouse French 3
+42589 killhouse Arabs 3
+42589 killhouse Russians 3
+42589 killhouse YuriCountry 3
+42589 place ROBO
+42589 produce ROBO
+42589 place MTNK
+42589 produce MTNK
+42589 strikeobj * 100 60 300 all
+43491 killhouse French 3
+43491 killhouse Arabs 3
+43491 killhouse Russians 3
+43491 killhouse YuriCountry 3
+43491 place ROBO
+43491 produce ROBO
+43491 place MTNK
+43491 produce MTNK
+43491 strikeobj * 100 60 300 all
+44393 strikeobj GACNST 100 60 300 all
+44393 strikeobj NACNST 100 60 300 all
+44393 strikeobj YACNST 100 60 300 all
+44393 strikeobj GAWEAP 100 60 300 all
+44393 strikeobj NAWEAP 100 60 300 all
+44393 strikeobj YAWEAP 100 60 300 all
+44393 strikeobj GAAIRC 100 60 300 all
+44393 strikeobj GAYARD 100 60 300 all
+44393 strikeobj NAYARD 100 60 300 all
+44393 strikeobj YAYARD 100 60 300 all
+44393 strikeobj GAPILE 100 60 300 all
+44393 strikeobj NAHAND 100 60 300 all
+44393 strikeobj YABRCK 100 60 300 all
+44393 killhouse French 3
+44393 killhouse Arabs 3
+44393 killhouse Russians 3
+44393 killhouse YuriCountry 3
+44393 place ROBO
+44393 produce ROBO
+44393 place MTNK
+44393 produce MTNK
+44593 killhouse French 3
+44593 killhouse Arabs 3
+44593 killhouse Russians 3
+44593 killhouse YuriCountry 3
+44593 place ROBO
+44593 produce ROBO
+44593 place MTNK
+44593 produce MTNK
+44793 killhouse French 3
+44793 killhouse Arabs 3
+44793 killhouse Russians 3
+44793 killhouse YuriCountry 3
+44793 place ROBO
+44793 produce ROBO
+44793 place MTNK
+44793 produce MTNK
+44993 killhouse French 3
+44993 killhouse Arabs 3
+44993 killhouse Russians 3
+44993 killhouse YuriCountry 3
+44993 place ROBO
+44993 produce ROBO
+44993 place MTNK
+44993 produce MTNK
+44993 strikeobj * 100 60 300 all
+45895 killhouse French 3
+45895 killhouse Arabs 3
+45895 killhouse Russians 3
+45895 killhouse YuriCountry 3
+45895 place ROBO
+45895 produce ROBO
+45895 place MTNK
+45895 produce MTNK
+45895 strikeobj * 100 60 300 all
+46797 killhouse French 3
+46797 killhouse Arabs 3
+46797 killhouse Russians 3
+46797 killhouse YuriCountry 3
+46797 place ROBO
+46797 produce ROBO
+46797 place MTNK
+46797 produce MTNK
+46797 strikeobj * 100 60 300 all
+47699 killhouse French 3
+47699 killhouse Arabs 3
+47699 killhouse Russians 3
+47699 killhouse YuriCountry 3
+47699 place ROBO
+47699 produce ROBO
+47699 place MTNK
+47699 produce MTNK
+47699 strikeobj * 100 60 300 all
+48601 strikeobj GACNST 100 60 300 all
+48601 strikeobj NACNST 100 60 300 all
+48601 strikeobj YACNST 100 60 300 all
+48601 strikeobj GAWEAP 100 60 300 all
+48601 strikeobj NAWEAP 100 60 300 all
+48601 strikeobj YAWEAP 100 60 300 all
+48601 strikeobj GAAIRC 100 60 300 all
+48601 strikeobj GAYARD 100 60 300 all
+48601 strikeobj NAYARD 100 60 300 all
+48601 strikeobj YAYARD 100 60 300 all
+48601 strikeobj GAPILE 100 60 300 all
+48601 strikeobj NAHAND 100 60 300 all
+48601 strikeobj YABRCK 100 60 300 all
+48601 killhouse French 3
+48601 killhouse Arabs 3
+48601 killhouse Russians 3
+48601 killhouse YuriCountry 3
+48601 place ROBO
+48601 produce ROBO
+48601 place MTNK
+48601 produce MTNK
+48801 killhouse French 3
+48801 killhouse Arabs 3
+48801 killhouse Russians 3
+48801 killhouse YuriCountry 3
+48801 place ROBO
+48801 produce ROBO
+48801 place MTNK
+48801 produce MTNK
+49001 killhouse French 3
+49001 killhouse Arabs 3
+49001 killhouse Russians 3
+49001 killhouse YuriCountry 3
+49001 place ROBO
+49001 produce ROBO
+49001 place MTNK
+49001 produce MTNK
+49201 killhouse French 3
+49201 killhouse Arabs 3
+49201 killhouse Russians 3
+49201 killhouse YuriCountry 3
+49201 place ROBO
+49201 produce ROBO
+49201 place MTNK
+49201 produce MTNK
+49201 strikeobj * 100 60 300 all
+50103 killhouse French 3
+50103 killhouse Arabs 3
+50103 killhouse Russians 3
+50103 killhouse YuriCountry 3
+50103 place ROBO
+50103 produce ROBO
+50103 place MTNK
+50103 produce MTNK
+50103 strikeobj * 100 60 300 all
+51005 killhouse French 3
+51005 killhouse Arabs 3
+51005 killhouse Russians 3
+51005 killhouse YuriCountry 3
+51005 place ROBO
+51005 produce ROBO
+51005 place MTNK
+51005 produce MTNK
+51005 strikeobj * 100 60 300 all
+51907 killhouse French 3
+51907 killhouse Arabs 3
+51907 killhouse Russians 3
+51907 killhouse YuriCountry 3
+51907 place ROBO
+51907 produce ROBO
+51907 place MTNK
+51907 produce MTNK
+51907 strikeobj * 100 60 300 all
+52809 strikeobj GACNST 100 60 300 all
+52809 strikeobj NACNST 100 60 300 all
+52809 strikeobj YACNST 100 60 300 all
+52809 strikeobj GAWEAP 100 60 300 all
+52809 strikeobj NAWEAP 100 60 300 all
+52809 strikeobj YAWEAP 100 60 300 all
+52809 strikeobj GAAIRC 100 60 300 all
+52809 strikeobj GAYARD 100 60 300 all
+52809 strikeobj NAYARD 100 60 300 all
+52809 strikeobj YAYARD 100 60 300 all
+52809 strikeobj GAPILE 100 60 300 all
+52809 strikeobj NAHAND 100 60 300 all
+52809 strikeobj YABRCK 100 60 300 all
+52809 killhouse French 3
+52809 killhouse Arabs 3
+52809 killhouse Russians 3
+52809 killhouse YuriCountry 3
+52809 place ROBO
+52809 produce ROBO
+52809 place MTNK
+52809 produce MTNK
+53009 killhouse French 3
+53009 killhouse Arabs 3
+53009 killhouse Russians 3
+53009 killhouse YuriCountry 3
+53009 place ROBO
+53009 produce ROBO
+53009 place MTNK
+53009 produce MTNK
+53209 killhouse French 3
+53209 killhouse Arabs 3
+53209 killhouse Russians 3
+53209 killhouse YuriCountry 3
+53209 place ROBO
+53209 produce ROBO
+53209 place MTNK
+53209 produce MTNK
+53409 killhouse French 3
+53409 killhouse Arabs 3
+53409 killhouse Russians 3
+53409 killhouse YuriCountry 3
+53409 place ROBO
+53409 produce ROBO
+53409 place MTNK
+53409 produce MTNK
+53409 strikeobj * 100 60 300 all
+54311 killhouse French 3
+54311 killhouse Arabs 3
+54311 killhouse Russians 3
+54311 killhouse YuriCountry 3
+54311 place ROBO
+54311 produce ROBO
+54311 place MTNK
+54311 produce MTNK
+54311 strikeobj * 100 60 300 all
+55213 killhouse French 3
+55213 killhouse Arabs 3
+55213 killhouse Russians 3
+55213 killhouse YuriCountry 3
+55213 place ROBO
+55213 produce ROBO
+55213 place MTNK
+55213 produce MTNK
+55213 strikeobj * 100 60 300 all
+56115 killhouse French 3
+56115 killhouse Arabs 3
+56115 killhouse Russians 3
+56115 killhouse YuriCountry 3
+56115 place ROBO
+56115 produce ROBO
+56115 place MTNK
+56115 produce MTNK
+56115 strikeobj * 100 60 300 all
+57017 strikeobj GACNST 100 60 300 all
+57017 strikeobj NACNST 100 60 300 all
+57017 strikeobj YACNST 100 60 300 all
+57017 strikeobj GAWEAP 100 60 300 all
+57017 strikeobj NAWEAP 100 60 300 all
+57017 strikeobj YAWEAP 100 60 300 all
+57017 strikeobj GAAIRC 100 60 300 all
+57017 strikeobj GAYARD 100 60 300 all
+57017 strikeobj NAYARD 100 60 300 all
+57017 strikeobj YAYARD 100 60 300 all
+57017 strikeobj GAPILE 100 60 300 all
+57017 strikeobj NAHAND 100 60 300 all
+57017 strikeobj YABRCK 100 60 300 all
+57017 killhouse French 3
+57017 killhouse Arabs 3
+57017 killhouse Russians 3
+57017 killhouse YuriCountry 3
+57017 place ROBO
+57017 produce ROBO
+57017 place MTNK
+57017 produce MTNK
+57217 killhouse French 3
+57217 killhouse Arabs 3
+57217 killhouse Russians 3
+57217 killhouse YuriCountry 3
+57217 place ROBO
+57217 produce ROBO
+57217 place MTNK
+57217 produce MTNK
+57417 killhouse French 3
+57417 killhouse Arabs 3
+57417 killhouse Russians 3
+57417 killhouse YuriCountry 3
+57417 place ROBO
+57417 produce ROBO
+57417 place MTNK
+57417 produce MTNK
+57617 killhouse French 3
+57617 killhouse Arabs 3
+57617 killhouse Russians 3
+57617 killhouse YuriCountry 3
+57617 place ROBO
+57617 produce ROBO
+57617 place MTNK
+57617 produce MTNK
+57617 strikeobj * 100 60 300 all
+58519 killhouse French 3
+58519 killhouse Arabs 3
+58519 killhouse Russians 3
+58519 killhouse YuriCountry 3
+58519 place ROBO
+58519 produce ROBO
+58519 place MTNK
+58519 produce MTNK
+58519 strikeobj * 100 60 300 all
+59421 killhouse French 3
+59421 killhouse Arabs 3
+59421 killhouse Russians 3
+59421 killhouse YuriCountry 3
+59421 place ROBO
+59421 produce ROBO
+59421 place MTNK
+59421 produce MTNK
+59421 strikeobj * 100 60 300 all
+60323 killhouse French 3
+60323 killhouse Arabs 3
+60323 killhouse Russians 3
+60323 killhouse YuriCountry 3
+60323 place ROBO
+60323 produce ROBO
+60323 place MTNK
+60323 produce MTNK
+60323 strikeobj * 100 60 300 all
+61225 strikeobj GACNST 100 60 300 all
+61225 strikeobj NACNST 100 60 300 all
+61225 strikeobj YACNST 100 60 300 all
+61225 strikeobj GAWEAP 100 60 300 all
+61225 strikeobj NAWEAP 100 60 300 all
+61225 strikeobj YAWEAP 100 60 300 all
+61225 strikeobj GAAIRC 100 60 300 all
+61225 strikeobj GAYARD 100 60 300 all
+61225 strikeobj NAYARD 100 60 300 all
+61225 strikeobj YAYARD 100 60 300 all
+61225 strikeobj GAPILE 100 60 300 all
+61225 strikeobj NAHAND 100 60 300 all
+61225 strikeobj YABRCK 100 60 300 all
+61225 killhouse French 3
+61225 killhouse Arabs 3
+61225 killhouse Russians 3
+61225 killhouse YuriCountry 3
+61225 place ROBO
+61225 produce ROBO
+61225 place MTNK
+61225 produce MTNK
+61425 killhouse French 3
+61425 killhouse Arabs 3
+61425 killhouse Russians 3
+61425 killhouse YuriCountry 3
+61425 place ROBO
+61425 produce ROBO
+61425 place MTNK
+61425 produce MTNK
+61625 killhouse French 3
+61625 killhouse Arabs 3
+61625 killhouse Russians 3
+61625 killhouse YuriCountry 3
+61625 place ROBO
+61625 produce ROBO
+61625 place MTNK
+61625 produce MTNK
+61825 killhouse French 3
+61825 killhouse Arabs 3
+61825 killhouse Russians 3
+61825 killhouse YuriCountry 3
+61825 place ROBO
+61825 produce ROBO
+61825 place MTNK
+61825 produce MTNK
+61825 strikeobj * 100 60 300 all
+62727 killhouse French 3
+62727 killhouse Arabs 3
+62727 killhouse Russians 3
+62727 killhouse YuriCountry 3
+62727 place ROBO
+62727 produce ROBO
+62727 place MTNK
+62727 produce MTNK
+62727 strikeobj * 100 60 300 all
+63629 killhouse French 3
+63629 killhouse Arabs 3
+63629 killhouse Russians 3
+63629 killhouse YuriCountry 3
+63629 place ROBO
+63629 produce ROBO
+63629 place MTNK
+63629 produce MTNK
+63629 strikeobj * 100 60 300 all
+64531 killhouse French 3
+64531 killhouse Arabs 3
+64531 killhouse Russians 3
+64531 killhouse YuriCountry 3
+64531 place ROBO
+64531 produce ROBO
+64531 place MTNK
+64531 produce MTNK
+64531 strikeobj * 100 60 300 all
+65433 strikeobj GACNST 100 60 300 all
+65433 strikeobj NACNST 100 60 300 all
+65433 strikeobj YACNST 100 60 300 all
+65433 strikeobj GAWEAP 100 60 300 all
+65433 strikeobj NAWEAP 100 60 300 all
+65433 strikeobj YAWEAP 100 60 300 all
+65433 strikeobj GAAIRC 100 60 300 all
+65433 strikeobj GAYARD 100 60 300 all
+65433 strikeobj NAYARD 100 60 300 all
+65433 strikeobj YAYARD 100 60 300 all
+65433 strikeobj GAPILE 100 60 300 all
+65433 strikeobj NAHAND 100 60 300 all
+65433 strikeobj YABRCK 100 60 300 all
+65433 killhouse French 3
+65433 killhouse Arabs 3
+65433 killhouse Russians 3
+65433 killhouse YuriCountry 3
+65433 place ROBO
+65433 produce ROBO
+65433 place MTNK
+65433 produce MTNK
+65633 killhouse French 3
+65633 killhouse Arabs 3
+65633 killhouse Russians 3
+65633 killhouse YuriCountry 3
+65633 place ROBO
+65633 produce ROBO
+65633 place MTNK
+65633 produce MTNK
+65833 killhouse French 3
+65833 killhouse Arabs 3
+65833 killhouse Russians 3
+65833 killhouse YuriCountry 3
+65833 place ROBO
+65833 produce ROBO
+65833 place MTNK
+65833 produce MTNK
+66033 killhouse French 3
+66033 killhouse Arabs 3
+66033 killhouse Russians 3
+66033 killhouse YuriCountry 3
+66033 place ROBO
+66033 produce ROBO
+66033 place MTNK
+66033 produce MTNK
+66033 strikeobj * 100 60 300 all
+66935 killhouse French 3
+66935 killhouse Arabs 3
+66935 killhouse Russians 3
+66935 killhouse YuriCountry 3
+66935 place ROBO
+66935 produce ROBO
+66935 place MTNK
+66935 produce MTNK
+66935 strikeobj * 100 60 300 all
+67837 killhouse French 3
+67837 killhouse Arabs 3
+67837 killhouse Russians 3
+67837 killhouse YuriCountry 3
+67837 place ROBO
+67837 produce ROBO
+67837 place MTNK
+67837 produce MTNK
+67837 strikeobj * 100 60 300 all
+68739 killhouse French 3
+68739 killhouse Arabs 3
+68739 killhouse Russians 3
+68739 killhouse YuriCountry 3
+68739 place ROBO
+68739 produce ROBO
+68739 place MTNK
+68739 produce MTNK
+68739 strikeobj * 100 60 300 all
+69641 strikeobj GACNST 100 60 300 all
+69641 strikeobj NACNST 100 60 300 all
+69641 strikeobj YACNST 100 60 300 all
+69641 strikeobj GAWEAP 100 60 300 all
+69641 strikeobj NAWEAP 100 60 300 all
+69641 strikeobj YAWEAP 100 60 300 all
+69641 strikeobj GAAIRC 100 60 300 all
+69641 strikeobj GAYARD 100 60 300 all
+69641 strikeobj NAYARD 100 60 300 all
+69641 strikeobj YAYARD 100 60 300 all
+69641 strikeobj GAPILE 100 60 300 all
+69641 strikeobj NAHAND 100 60 300 all
+69641 strikeobj YABRCK 100 60 300 all
+69641 killhouse French 3
+69641 killhouse Arabs 3
+69641 killhouse Russians 3
+69641 killhouse YuriCountry 3
+69641 place ROBO
+69641 produce ROBO
+69641 place MTNK
+69641 produce MTNK
+69841 killhouse French 3
+69841 killhouse Arabs 3
+69841 killhouse Russians 3
+69841 killhouse YuriCountry 3
+69841 place ROBO
+69841 produce ROBO
+69841 place MTNK
+69841 produce MTNK
+70041 killhouse French 3
+70041 killhouse Arabs 3
+70041 killhouse Russians 3
+70041 killhouse YuriCountry 3
+70041 place ROBO
+70041 produce ROBO
+70041 place MTNK
+70041 produce MTNK
+70241 killhouse French 3
+70241 killhouse Arabs 3
+70241 killhouse Russians 3
+70241 killhouse YuriCountry 3
+70241 place ROBO
+70241 produce ROBO
+70241 place MTNK
+70241 produce MTNK
+70241 strikeobj * 100 60 300 all
+71143 killhouse French 3
+71143 killhouse Arabs 3
+71143 killhouse Russians 3
+71143 killhouse YuriCountry 3
+71143 place ROBO
+71143 produce ROBO
+71143 place MTNK
+71143 produce MTNK
+71143 strikeobj * 100 60 300 all
+72045 killhouse French 3
+72045 killhouse Arabs 3
+72045 killhouse Russians 3
+72045 killhouse YuriCountry 3
+72045 place ROBO
+72045 produce ROBO
+72045 place MTNK
+72045 produce MTNK
+72045 strikeobj * 100 60 300 all
+72947 killhouse French 3
+72947 killhouse Arabs 3
+72947 killhouse Russians 3
+72947 killhouse YuriCountry 3
+72947 place ROBO
+72947 produce ROBO
+72947 place MTNK
+72947 produce MTNK
+72947 strikeobj * 100 60 300 all
+73849 strikeobj GACNST 100 60 300 all
+73849 strikeobj NACNST 100 60 300 all
+73849 strikeobj YACNST 100 60 300 all
+73849 strikeobj GAWEAP 100 60 300 all
+73849 strikeobj NAWEAP 100 60 300 all
+73849 strikeobj YAWEAP 100 60 300 all
+73849 strikeobj GAAIRC 100 60 300 all
+73849 strikeobj GAYARD 100 60 300 all
+73849 strikeobj NAYARD 100 60 300 all
+73849 strikeobj YAYARD 100 60 300 all
+73849 strikeobj GAPILE 100 60 300 all
+73849 strikeobj NAHAND 100 60 300 all
+73849 strikeobj YABRCK 100 60 300 all
+73849 killhouse French 3
+73849 killhouse Arabs 3
+73849 killhouse Russians 3
+73849 killhouse YuriCountry 3
+73849 place ROBO
+73849 produce ROBO
+73849 place MTNK
+73849 produce MTNK
+74049 killhouse French 3
+74049 killhouse Arabs 3
+74049 killhouse Russians 3
+74049 killhouse YuriCountry 3
+74049 place ROBO
+74049 produce ROBO
+74049 place MTNK
+74049 produce MTNK
+74249 killhouse French 3
+74249 killhouse Arabs 3
+74249 killhouse Russians 3
+74249 killhouse YuriCountry 3
+74249 place ROBO
+74249 produce ROBO
+74249 place MTNK
+74249 produce MTNK
+74449 killhouse French 3
+74449 killhouse Arabs 3
+74449 killhouse Russians 3
+74449 killhouse YuriCountry 3
+74449 place ROBO
+74449 produce ROBO
+74449 place MTNK
+74449 produce MTNK
+74449 strikeobj * 100 60 300 all
+75351 killhouse French 3
+75351 killhouse Arabs 3
+75351 killhouse Russians 3
+75351 killhouse YuriCountry 3
+75351 place ROBO
+75351 produce ROBO
+75351 place MTNK
+75351 produce MTNK
+75351 strikeobj * 100 60 300 all
+76253 killhouse French 3
+76253 killhouse Arabs 3
+76253 killhouse Russians 3
+76253 killhouse YuriCountry 3
+76253 place ROBO
+76253 produce ROBO
+76253 place MTNK
+76253 produce MTNK
+76253 strikeobj * 100 60 300 all
+77155 killhouse French 3
+77155 killhouse Arabs 3
+77155 killhouse Russians 3
+77155 killhouse YuriCountry 3
+77155 place ROBO
+77155 produce ROBO
+77155 place MTNK
+77155 produce MTNK
+77155 strikeobj * 100 60 300 all
+78057 strikeobj GACNST 100 60 300 all
+78057 strikeobj NACNST 100 60 300 all
+78057 strikeobj YACNST 100 60 300 all
+78057 strikeobj GAWEAP 100 60 300 all
+78057 strikeobj NAWEAP 100 60 300 all
+78057 strikeobj YAWEAP 100 60 300 all
+78057 strikeobj GAAIRC 100 60 300 all
+78057 strikeobj GAYARD 100 60 300 all
+78057 strikeobj NAYARD 100 60 300 all
+78057 strikeobj YAYARD 100 60 300 all
+78057 strikeobj GAPILE 100 60 300 all
+78057 strikeobj NAHAND 100 60 300 all
+78057 strikeobj YABRCK 100 60 300 all
+78057 killhouse French 3
+78057 killhouse Arabs 3
+78057 killhouse Russians 3
+78057 killhouse YuriCountry 3
+78057 place ROBO
+78057 produce ROBO
+78057 place MTNK
+78057 produce MTNK
+78257 killhouse French 3
+78257 killhouse Arabs 3
+78257 killhouse Russians 3
+78257 killhouse YuriCountry 3
+78257 place ROBO
+78257 produce ROBO
+78257 place MTNK
+78257 produce MTNK
+78457 killhouse French 3
+78457 killhouse Arabs 3
+78457 killhouse Russians 3
+78457 killhouse YuriCountry 3
+78457 place ROBO
+78457 produce ROBO
+78457 place MTNK
+78457 produce MTNK
+78657 killhouse French 3
+78657 killhouse Arabs 3
+78657 killhouse Russians 3
+78657 killhouse YuriCountry 3
+78657 place ROBO
+78657 produce ROBO
+78657 place MTNK
+78657 produce MTNK
+78657 strikeobj * 100 60 300 all
+79559 killhouse French 3
+79559 killhouse Arabs 3
+79559 killhouse Russians 3
+79559 killhouse YuriCountry 3
+79559 place ROBO
+79559 produce ROBO
+79559 place MTNK
+79559 produce MTNK
+79559 strikeobj * 100 60 300 all
+80461 killhouse French 3
+80461 killhouse Arabs 3
+80461 killhouse Russians 3
+80461 killhouse YuriCountry 3
+80461 place ROBO
+80461 produce ROBO
+80461 place MTNK
+80461 produce MTNK
+80461 strikeobj * 100 60 300 all
+81363 killhouse French 3
+81363 killhouse Arabs 3
+81363 killhouse Russians 3
+81363 killhouse YuriCountry 3
+81363 place ROBO
+81363 produce ROBO
+81363 place MTNK
+81363 produce MTNK
+81363 strikeobj * 100 60 300 all
+82265 strikeobj GACNST 100 60 300 all
+82265 strikeobj NACNST 100 60 300 all
+82265 strikeobj YACNST 100 60 300 all
+82265 strikeobj GAWEAP 100 60 300 all
+82265 strikeobj NAWEAP 100 60 300 all
+82265 strikeobj YAWEAP 100 60 300 all
+82265 strikeobj GAAIRC 100 60 300 all
+82265 strikeobj GAYARD 100 60 300 all
+82265 strikeobj NAYARD 100 60 300 all
+82265 strikeobj YAYARD 100 60 300 all
+82265 strikeobj GAPILE 100 60 300 all
+82265 strikeobj NAHAND 100 60 300 all
+82265 strikeobj YABRCK 100 60 300 all
+82265 killhouse French 3
+82265 killhouse Arabs 3
+82265 killhouse Russians 3
+82265 killhouse YuriCountry 3
+82265 place ROBO
+82265 produce ROBO
+82265 place MTNK
+82265 produce MTNK
+82465 killhouse French 3
+82465 killhouse Arabs 3
+82465 killhouse Russians 3
+82465 killhouse YuriCountry 3
+82465 place ROBO
+82465 produce ROBO
+82465 place MTNK
+82465 produce MTNK
+82665 killhouse French 3
+82665 killhouse Arabs 3
+82665 killhouse Russians 3
+82665 killhouse YuriCountry 3
+82665 place ROBO
+82665 produce ROBO
+82665 place MTNK
+82665 produce MTNK
+82865 killhouse French 3
+82865 killhouse Arabs 3
+82865 killhouse Russians 3
+82865 killhouse YuriCountry 3
+82865 place ROBO
+82865 produce ROBO
+82865 place MTNK
+82865 produce MTNK
+82865 strikeobj * 100 60 300 all
+83767 killhouse French 3
+83767 killhouse Arabs 3
+83767 killhouse Russians 3
+83767 killhouse YuriCountry 3
+83767 place ROBO
+83767 produce ROBO
+83767 place MTNK
+83767 produce MTNK
+83767 strikeobj * 100 60 300 all
+84669 killhouse French 3
+84669 killhouse Arabs 3
+84669 killhouse Russians 3
+84669 killhouse YuriCountry 3
+84669 place ROBO
+84669 produce ROBO
+84669 place MTNK
+84669 produce MTNK
+84669 strikeobj * 100 60 300 all
+85571 killhouse French 3
+85571 killhouse Arabs 3
+85571 killhouse Russians 3
+85571 killhouse YuriCountry 3
+85571 place ROBO
+85571 produce ROBO
+85571 place MTNK
+85571 produce MTNK
+85571 strikeobj * 100 60 300 all
+86473 strikeobj GACNST 100 60 300 all
+86473 strikeobj NACNST 100 60 300 all
+86473 strikeobj YACNST 100 60 300 all
+86473 strikeobj GAWEAP 100 60 300 all
+86473 strikeobj NAWEAP 100 60 300 all
+86473 strikeobj YAWEAP 100 60 300 all
+86473 strikeobj GAAIRC 100 60 300 all
+86473 strikeobj GAYARD 100 60 300 all
+86473 strikeobj NAYARD 100 60 300 all
+86473 strikeobj YAYARD 100 60 300 all
+86473 strikeobj GAPILE 100 60 300 all
+86473 strikeobj NAHAND 100 60 300 all
+86473 strikeobj YABRCK 100 60 300 all
+86473 killhouse French 3
+86473 killhouse Arabs 3
+86473 killhouse Russians 3
+86473 killhouse YuriCountry 3
+86473 place ROBO
+86473 produce ROBO
+86473 place MTNK
+86473 produce MTNK
+86865 quit

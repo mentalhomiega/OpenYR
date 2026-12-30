@@ -1,0 +1,1189 @@
+; Mental Omega co-op mission Soviet Combustion [coop_scomb] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-scomb.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-scomb.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The first person crosses the bridge while Morales takes the hovercraft to the blockade; a Saboteur enters the shield command, an Engineer repairs the northern bridge, the hovercraft meets him there, and both clear the airstrip and hold it until the plane is loaded.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Latin win" near frame 56800 (Lose action of trigger 01000192 '[Win] WIN').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+2401 seat #0
+2402 groupmove * 100 100 300 152 142
+2403 seat #1
+2403 groupmove * 100 100 300 127 198
+2403 seat #0
+2404 killhouse #2 3
+2404 killhouse #3 3
+2704 killhouse #2 3
+2704 killhouse #3 3
+3004 killhouse #2 3
+3004 killhouse #3 3
+3304 groupmove * 100 100 300 152 142
+3305 seat #1
+3305 groupmove * 100 100 300 127 198
+3305 seat #0
+3306 killhouse #2 3
+3306 killhouse #3 3
+3606 killhouse #2 3
+3606 killhouse #3 3
+3906 killhouse #2 3
+3906 killhouse #3 3
+4206 groupmove * 100 100 300 152 142
+4207 seat #1
+4207 groupmove * 100 100 300 127 198
+4207 seat #0
+4208 killhouse #2 3
+4208 killhouse #3 3
+4508 killhouse #2 3
+4508 killhouse #3 3
+4808 killhouse #2 3
+4808 killhouse #3 3
+5108 groupmove * 100 100 300 152 142
+5109 seat #1
+5109 groupmove * 100 100 300 127 198
+5109 seat #0
+5110 killhouse #2 3
+5110 killhouse #3 3
+5410 killhouse #2 3
+5410 killhouse #3 3
+5710 killhouse #2 3
+5710 killhouse #3 3
+6010 groupmove * 100 100 300 152 142
+6011 seat #1
+6011 clickon MORALES 127 198 LCRF
+6011 clickon TERROR 127 198 LCRF
+6011 seat #0
+6012 killhouse #2 3
+6012 killhouse #3 3
+6312 killhouse #2 3
+6312 killhouse #3 3
+6612 killhouse #2 3
+6612 killhouse #3 3
+6912 groupmove * 100 100 300 152 142
+6913 seat #1
+6913 clickon MORALES 127 198 LCRF
+6913 clickon TERROR 127 198 LCRF
+6913 seat #0
+6914 killhouse #2 3
+6914 killhouse #3 3
+7214 killhouse #2 3
+7214 killhouse #3 3
+7514 killhouse #2 3
+7514 killhouse #3 3
+7814 groupmove * 100 100 300 152 142
+7815 seat #1
+7815 clickon MORALES 127 198 LCRF
+7815 clickon TERROR 127 198 LCRF
+7815 seat #0
+7816 killhouse #2 3
+7816 killhouse #3 3
+8116 killhouse #2 3
+8116 killhouse #3 3
+8416 killhouse #2 3
+8416 killhouse #3 3
+8716 groupmove * 100 100 300 152 142
+8717 seat #1
+8717 groupmove LCRF 100 100 300 128 142
+8717 seat #0
+8718 killhouse #2 3
+8718 killhouse #3 3
+9018 killhouse #2 3
+9018 killhouse #3 3
+9318 killhouse #2 3
+9318 killhouse #3 3
+9618 groupmove * 100 100 300 152 142
+9619 seat #1
+9619 groupmove LCRF 100 100 300 128 142
+9619 seat #0
+9620 killhouse #2 3
+9620 killhouse #3 3
+9920 killhouse #2 3
+9920 killhouse #3 3
+10220 killhouse #2 3
+10220 killhouse #3 3
+10520 groupmove * 100 100 300 152 142
+10521 seat #1
+10521 groupmove LCRF 100 100 300 128 142
+10521 seat #0
+10522 killhouse #2 3
+10522 killhouse #3 3
+10822 killhouse #2 3
+10822 killhouse #3 3
+11122 killhouse #2 3
+11122 killhouse #3 3
+11422 groupmove * 100 100 300 152 142
+11423 seat #1
+11423 groupmove LCRF 100 100 300 128 142
+11423 seat #0
+11424 killhouse #2 3
+11424 killhouse #3 3
+11724 killhouse #2 3
+11724 killhouse #3 3
+12024 killhouse #2 3
+12024 killhouse #3 3
+12324 groupmove * 100 100 300 152 142
+12325 seat #1
+12325 groupmove LCRF 100 100 300 128 142
+12325 seat #0
+12326 killhouse #2 3
+12326 killhouse #3 3
+12626 killhouse #2 3
+12626 killhouse #3 3
+12926 killhouse #2 3
+12926 killhouse #3 3
+13226 waittrigger 01000284 6000
+13227 killhouse #2 3
+13227 killhouse #3 3
+13377 killhouse #2 3
+13377 killhouse #3 3
+13527 seat #0
+13528 killhouse #2 3
+13528 killhouse #3 3
+13528 seat #0
+13528 capture SBTR 146 84
+13528 seat #1
+13528 capture SBTR 146 84
+13528 seat #0
+13529 killhouse #2 3
+13529 killhouse #3 3
+13829 killhouse #2 3
+13829 killhouse #3 3
+14129 killhouse #2 3
+14129 killhouse #3 3
+14429 killhouse #2 3
+14429 killhouse #3 3
+14429 seat #0
+14429 capture SBTR 146 84
+14429 seat #1
+14429 capture SBTR 146 84
+14429 seat #0
+14430 killhouse #2 3
+14430 killhouse #3 3
+14730 killhouse #2 3
+14730 killhouse #3 3
+15030 killhouse #2 3
+15030 killhouse #3 3
+15330 killhouse #2 3
+15330 killhouse #3 3
+15330 seat #0
+15330 capture SBTR 146 84
+15330 seat #1
+15330 capture SBTR 146 84
+15330 seat #0
+15331 killhouse #2 3
+15331 killhouse #3 3
+15631 killhouse #2 3
+15631 killhouse #3 3
+15931 killhouse #2 3
+15931 killhouse #3 3
+16231 killhouse #2 3
+16231 killhouse #3 3
+16231 seat #0
+16231 capture SBTR 146 84
+16231 seat #1
+16231 capture SBTR 146 84
+16231 seat #0
+16232 killhouse #2 3
+16232 killhouse #3 3
+16532 killhouse #2 3
+16532 killhouse #3 3
+16832 killhouse #2 3
+16832 killhouse #3 3
+17132 killhouse #2 3
+17132 killhouse #3 3
+17132 seat #0
+17132 capture SBTR 146 84
+17132 seat #1
+17132 capture SBTR 146 84
+17132 seat #0
+17133 killhouse #2 3
+17133 killhouse #3 3
+17433 killhouse #2 3
+17433 killhouse #3 3
+17733 killhouse #2 3
+17733 killhouse #3 3
+18033 killhouse #2 3
+18033 killhouse #3 3
+18033 seat #0
+18033 capture SBTR 146 84
+18033 seat #1
+18033 capture SBTR 146 84
+18033 seat #0
+18034 killhouse #2 3
+18034 killhouse #3 3
+18334 killhouse #2 3
+18334 killhouse #3 3
+18634 killhouse #2 3
+18634 killhouse #3 3
+18934 killhouse #2 3
+18934 killhouse #3 3
+18934 seat #0
+18934 capture SBTR 146 84
+18934 seat #1
+18934 capture SBTR 146 84
+18934 seat #0
+18935 killhouse #2 3
+18935 killhouse #3 3
+19235 killhouse #2 3
+19235 killhouse #3 3
+19535 killhouse #2 3
+19535 killhouse #3 3
+19835 killhouse #2 3
+19835 killhouse #3 3
+19835 seat #0
+19835 capture SBTR 146 84
+19835 seat #1
+19835 capture SBTR 146 84
+19835 seat #0
+19836 killhouse #2 3
+19836 killhouse #3 3
+20136 killhouse #2 3
+20136 killhouse #3 3
+20436 killhouse #2 3
+20436 killhouse #3 3
+20736 killhouse #2 3
+20736 killhouse #3 3
+20736 seat #0
+20736 capture SBTR 146 84
+20736 seat #1
+20736 capture SBTR 146 84
+20736 seat #0
+20737 killhouse #2 3
+20737 killhouse #3 3
+21037 killhouse #2 3
+21037 killhouse #3 3
+21337 killhouse #2 3
+21337 killhouse #3 3
+21637 killhouse #2 3
+21637 killhouse #3 3
+21637 seat #0
+21637 capture SBTR 146 84
+21637 seat #1
+21637 capture SBTR 146 84
+21637 seat #0
+21638 killhouse #2 3
+21638 killhouse #3 3
+21938 killhouse #2 3
+21938 killhouse #3 3
+22238 killhouse #2 3
+22238 killhouse #3 3
+22538 waittrigger 01000098 4000
+22539 killhouse #2 3
+22539 killhouse #3 3
+22639 killhouse #2 3
+22639 killhouse #3 3
+22739 killhouse #2 3
+22739 killhouse #3 3
+22839 killhouse #2 3
+22839 killhouse #3 3
+22939 killhouse #2 3
+22939 killhouse #3 3
+23039 killhouse #2 3
+23039 killhouse #3 3
+23139 killhouse #2 3
+23139 killhouse #3 3
+23239 seat #0
+23240 killhouse #2 3
+23240 killhouse #3 3
+23240 seat #0
+23240 capture SENGINEER 67 109
+23240 seat #1
+23240 capture SENGINEER 67 109
+23240 seat #0
+23241 killhouse #2 3
+23241 killhouse #3 3
+23541 killhouse #2 3
+23541 killhouse #3 3
+23841 killhouse #2 3
+23841 killhouse #3 3
+24141 killhouse #2 3
+24141 killhouse #3 3
+24141 seat #0
+24141 capture SENGINEER 67 109
+24141 seat #1
+24141 capture SENGINEER 67 109
+24141 seat #0
+24142 killhouse #2 3
+24142 killhouse #3 3
+24442 killhouse #2 3
+24442 killhouse #3 3
+24742 killhouse #2 3
+24742 killhouse #3 3
+25042 killhouse #2 3
+25042 killhouse #3 3
+25042 seat #0
+25042 capture SENGINEER 67 109
+25042 seat #1
+25042 capture SENGINEER 67 109
+25042 seat #0
+25043 killhouse #2 3
+25043 killhouse #3 3
+25343 killhouse #2 3
+25343 killhouse #3 3
+25643 killhouse #2 3
+25643 killhouse #3 3
+25943 killhouse #2 3
+25943 killhouse #3 3
+25943 seat #0
+25943 capture SENGINEER 67 109
+25943 seat #1
+25943 capture SENGINEER 67 109
+25943 seat #0
+25944 killhouse #2 3
+25944 killhouse #3 3
+26244 killhouse #2 3
+26244 killhouse #3 3
+26544 killhouse #2 3
+26544 killhouse #3 3
+26844 killhouse #2 3
+26844 killhouse #3 3
+26844 seat #0
+26844 capture SENGINEER 67 109
+26844 seat #1
+26844 capture SENGINEER 67 109
+26844 seat #0
+26845 killhouse #2 3
+26845 killhouse #3 3
+27145 killhouse #2 3
+27145 killhouse #3 3
+27445 killhouse #2 3
+27445 killhouse #3 3
+27745 killhouse #2 3
+27745 killhouse #3 3
+27745 seat #0
+27745 capture SENGINEER 67 109
+27745 seat #1
+27745 capture SENGINEER 67 109
+27745 seat #0
+27746 killhouse #2 3
+27746 killhouse #3 3
+28046 killhouse #2 3
+28046 killhouse #3 3
+28346 killhouse #2 3
+28346 killhouse #3 3
+28646 killhouse #2 3
+28646 killhouse #3 3
+28646 seat #0
+28646 capture SENGINEER 67 109
+28646 seat #1
+28646 capture SENGINEER 67 109
+28646 seat #0
+28647 killhouse #2 3
+28647 killhouse #3 3
+28947 killhouse #2 3
+28947 killhouse #3 3
+29247 killhouse #2 3
+29247 killhouse #3 3
+29547 killhouse #2 3
+29547 killhouse #3 3
+29547 seat #0
+29547 capture SENGINEER 67 109
+29547 seat #1
+29547 capture SENGINEER 67 109
+29547 seat #0
+29548 killhouse #2 3
+29548 killhouse #3 3
+29848 killhouse #2 3
+29848 killhouse #3 3
+30148 killhouse #2 3
+30148 killhouse #3 3
+30448 killhouse #2 3
+30448 killhouse #3 3
+30448 seat #0
+30448 capture SENGINEER 67 109
+30448 seat #1
+30448 capture SENGINEER 67 109
+30448 seat #0
+30449 killhouse #2 3
+30449 killhouse #3 3
+30749 killhouse #2 3
+30749 killhouse #3 3
+31049 killhouse #2 3
+31049 killhouse #3 3
+31349 killhouse #2 3
+31349 killhouse #3 3
+31349 seat #0
+31349 capture SENGINEER 67 109
+31349 seat #1
+31349 capture SENGINEER 67 109
+31349 seat #0
+31350 killhouse #2 3
+31350 killhouse #3 3
+31650 killhouse #2 3
+31650 killhouse #3 3
+31950 killhouse #2 3
+31950 killhouse #3 3
+32250 waittrigger 01000308 4000
+32252 seat #1
+32252 groupmove LCRF 100 100 300 69 109
+32252 groupmove MORALES 100 100 300 69 109
+32252 seat #0
+32252 groupmove * 100 100 300 72 100
+32253 killhouse #2 3
+32253 killhouse #3 3
+32553 killhouse #2 3
+32553 killhouse #3 3
+32853 killhouse #2 3
+32853 killhouse #3 3
+33153 seat #1
+33153 groupmove LCRF 100 100 300 69 109
+33153 groupmove MORALES 100 100 300 69 109
+33153 seat #0
+33153 groupmove * 100 100 300 72 100
+33154 killhouse #2 3
+33154 killhouse #3 3
+33454 killhouse #2 3
+33454 killhouse #3 3
+33754 killhouse #2 3
+33754 killhouse #3 3
+34054 seat #1
+34054 groupmove LCRF 100 100 300 69 109
+34054 groupmove MORALES 100 100 300 69 109
+34054 seat #0
+34054 groupmove * 100 100 300 72 100
+34055 killhouse #2 3
+34055 killhouse #3 3
+34355 killhouse #2 3
+34355 killhouse #3 3
+34655 killhouse #2 3
+34655 killhouse #3 3
+34955 seat #1
+34955 groupmove LCRF 100 100 300 69 109
+34955 groupmove MORALES 100 100 300 69 109
+34955 seat #0
+34955 groupmove * 100 100 300 72 100
+34956 killhouse #2 3
+34956 killhouse #3 3
+35256 killhouse #2 3
+35256 killhouse #3 3
+35556 killhouse #2 3
+35556 killhouse #3 3
+35856 seat #1
+35856 groupmove LCRF 100 100 300 69 109
+35856 groupmove MORALES 100 100 300 69 109
+35856 seat #0
+35856 groupmove * 100 100 300 72 100
+35857 killhouse #2 3
+35857 killhouse #3 3
+36157 killhouse #2 3
+36157 killhouse #3 3
+36457 killhouse #2 3
+36457 killhouse #3 3
+36757 seat #1
+36757 groupmove LCRF 100 100 300 69 109
+36757 groupmove MORALES 100 100 300 69 109
+36757 seat #0
+36757 groupmove * 100 100 300 72 100
+36758 killhouse #2 3
+36758 killhouse #3 3
+37058 killhouse #2 3
+37058 killhouse #3 3
+37358 killhouse #2 3
+37358 killhouse #3 3
+37658 seat #1
+37658 groupmove LCRF 100 100 300 69 109
+37658 groupmove MORALES 100 100 300 69 109
+37658 seat #0
+37658 groupmove * 100 100 300 72 100
+37659 killhouse #2 3
+37659 killhouse #3 3
+37959 killhouse #2 3
+37959 killhouse #3 3
+38259 killhouse #2 3
+38259 killhouse #3 3
+38559 seat #1
+38559 groupmove LCRF 100 100 300 69 109
+38559 groupmove MORALES 100 100 300 69 109
+38559 seat #0
+38559 groupmove * 100 100 300 72 100
+38560 killhouse #2 3
+38560 killhouse #3 3
+38860 killhouse #2 3
+38860 killhouse #3 3
+39160 killhouse #2 3
+39160 killhouse #3 3
+39460 seat #1
+39460 groupmove LCRF 100 100 300 69 109
+39460 groupmove MORALES 100 100 300 69 109
+39460 seat #0
+39460 groupmove * 100 100 300 72 100
+39461 killhouse #2 3
+39461 killhouse #3 3
+39761 killhouse #2 3
+39761 killhouse #3 3
+40061 killhouse #2 3
+40061 killhouse #3 3
+40361 seat #1
+40361 groupmove LCRF 100 100 300 69 109
+40361 groupmove MORALES 100 100 300 69 109
+40361 seat #0
+40361 groupmove * 100 100 300 72 100
+40362 killhouse #2 3
+40362 killhouse #3 3
+40662 killhouse #2 3
+40662 killhouse #3 3
+40962 killhouse #2 3
+40962 killhouse #3 3
+41262 waittrigger 01000416 4000
+41263 seat #0
+41264 killhouse #2 3
+41264 killhouse #3 3
+41264 seat #0
+41264 strikeobj ABRM2 95 60 60 all
+41264 seat #1
+41264 strikeobj ABRM2 95 60 60 all
+41264 seat #0
+41265 waitgone ABRM2 95 60 60 700
+41266 killhouse #2 3
+41266 killhouse #3 3
+41266 seat #0
+41266 strikeobj KINGS 95 60 60 all
+41266 seat #1
+41266 strikeobj KINGS 95 60 60 all
+41266 seat #0
+41267 waitgone KINGS 95 60 60 700
+41268 killhouse #2 3
+41268 killhouse #3 3
+41268 seat #0
+41268 strikeobj DEVI 95 60 60 all
+41268 seat #1
+41268 strikeobj DEVI 95 60 60 all
+41268 seat #0
+41269 waitgone DEVI 95 60 60 700
+41270 killhouse #2 3
+41270 killhouse #3 3
+41270 seat #0
+41270 strikeobj RAIL 95 60 60 all
+41270 seat #1
+41270 strikeobj RAIL 95 60 60 all
+41270 seat #0
+41271 waitgone RAIL 95 60 60 700
+41272 killhouse #2 3
+41272 killhouse #3 3
+41272 seat #0
+41272 strikeobj ABRM2 95 60 60 all
+41272 seat #1
+41272 strikeobj ABRM2 95 60 60 all
+41272 seat #0
+41273 waitgone ABRM2 95 60 60 700
+41274 killhouse #2 3
+41274 killhouse #3 3
+41274 seat #0
+41274 strikeobj KINGS 95 60 60 all
+41274 seat #1
+41274 strikeobj KINGS 95 60 60 all
+41274 seat #0
+41275 waitgone KINGS 95 60 60 700
+41276 killhouse #2 3
+41276 killhouse #3 3
+41276 seat #0
+41276 strikeobj DEVI 95 60 60 all
+41276 seat #1
+41276 strikeobj DEVI 95 60 60 all
+41276 seat #0
+41277 waitgone DEVI 95 60 60 700
+41278 killhouse #2 3
+41278 killhouse #3 3
+41278 seat #0
+41278 strikeobj RAIL 95 60 60 all
+41278 seat #1
+41278 strikeobj RAIL 95 60 60 all
+41278 seat #0
+41279 waitgone RAIL 95 60 60 700
+41280 killhouse #2 3
+41280 killhouse #3 3
+41280 seat #0
+41280 strikeobj ABRM2 95 60 60 all
+41280 seat #1
+41280 strikeobj ABRM2 95 60 60 all
+41280 seat #0
+41281 waitgone ABRM2 95 60 60 700
+41282 killhouse #2 3
+41282 killhouse #3 3
+41282 seat #0
+41282 strikeobj KINGS 95 60 60 all
+41282 seat #1
+41282 strikeobj KINGS 95 60 60 all
+41282 seat #0
+41283 waitgone KINGS 95 60 60 700
+41284 killhouse #2 3
+41284 killhouse #3 3
+41284 seat #0
+41284 strikeobj DEVI 95 60 60 all
+41284 seat #1
+41284 strikeobj DEVI 95 60 60 all
+41284 seat #0
+41285 waitgone DEVI 95 60 60 700
+41286 killhouse #2 3
+41286 killhouse #3 3
+41286 seat #0
+41286 strikeobj RAIL 95 60 60 all
+41286 seat #1
+41286 strikeobj RAIL 95 60 60 all
+41286 seat #0
+41287 waitgone RAIL 95 60 60 700
+41288 killhouse #2 3
+41288 killhouse #3 3
+41288 seat #0
+41288 strikeobj ABRM2 95 60 60 all
+41288 seat #1
+41288 strikeobj ABRM2 95 60 60 all
+41288 seat #0
+41289 waitgone ABRM2 95 60 60 700
+41290 killhouse #2 3
+41290 killhouse #3 3
+41290 seat #0
+41290 strikeobj KINGS 95 60 60 all
+41290 seat #1
+41290 strikeobj KINGS 95 60 60 all
+41290 seat #0
+41291 waitgone KINGS 95 60 60 700
+41292 killhouse #2 3
+41292 killhouse #3 3
+41292 seat #0
+41292 strikeobj DEVI 95 60 60 all
+41292 seat #1
+41292 strikeobj DEVI 95 60 60 all
+41292 seat #0
+41293 waitgone DEVI 95 60 60 700
+41294 killhouse #2 3
+41294 killhouse #3 3
+41294 seat #0
+41294 strikeobj RAIL 95 60 60 all
+41294 seat #1
+41294 strikeobj RAIL 95 60 60 all
+41294 seat #0
+41295 waitgone RAIL 95 60 60 700
+41296 killhouse #2 3
+41296 killhouse #3 3
+41296 seat #0
+41296 strikeobj ABRM2 95 60 60 all
+41296 seat #1
+41296 strikeobj ABRM2 95 60 60 all
+41296 seat #0
+41297 waitgone ABRM2 95 60 60 700
+41298 killhouse #2 3
+41298 killhouse #3 3
+41298 seat #0
+41298 strikeobj KINGS 95 60 60 all
+41298 seat #1
+41298 strikeobj KINGS 95 60 60 all
+41298 seat #0
+41299 waitgone KINGS 95 60 60 700
+41300 killhouse #2 3
+41300 killhouse #3 3
+41300 seat #0
+41300 strikeobj DEVI 95 60 60 all
+41300 seat #1
+41300 strikeobj DEVI 95 60 60 all
+41300 seat #0
+41301 waitgone DEVI 95 60 60 700
+41302 killhouse #2 3
+41302 killhouse #3 3
+41302 seat #0
+41302 strikeobj RAIL 95 60 60 all
+41302 seat #1
+41302 strikeobj RAIL 95 60 60 all
+41302 seat #0
+41303 waitgone RAIL 95 60 60 700
+41304 killhouse #2 3
+41304 killhouse #3 3
+41304 seat #0
+41304 strikeobj ABRM2 95 60 60 all
+41304 seat #1
+41304 strikeobj ABRM2 95 60 60 all
+41304 seat #0
+41305 waitgone ABRM2 95 60 60 700
+41306 killhouse #2 3
+41306 killhouse #3 3
+41306 seat #0
+41306 strikeobj KINGS 95 60 60 all
+41306 seat #1
+41306 strikeobj KINGS 95 60 60 all
+41306 seat #0
+41307 waitgone KINGS 95 60 60 700
+41308 killhouse #2 3
+41308 killhouse #3 3
+41308 seat #0
+41308 strikeobj DEVI 95 60 60 all
+41308 seat #1
+41308 strikeobj DEVI 95 60 60 all
+41308 seat #0
+41309 waitgone DEVI 95 60 60 700
+41310 killhouse #2 3
+41310 killhouse #3 3
+41310 seat #0
+41310 strikeobj RAIL 95 60 60 all
+41310 seat #1
+41310 strikeobj RAIL 95 60 60 all
+41310 seat #0
+41311 waitgone RAIL 95 60 60 700
+41312 killhouse #2 3
+41312 killhouse #3 3
+41312 seat #0
+41312 strikeobj ABRM2 95 60 60 all
+41312 seat #1
+41312 strikeobj ABRM2 95 60 60 all
+41312 seat #0
+41313 waitgone ABRM2 95 60 60 700
+41314 killhouse #2 3
+41314 killhouse #3 3
+41314 seat #0
+41314 strikeobj KINGS 95 60 60 all
+41314 seat #1
+41314 strikeobj KINGS 95 60 60 all
+41314 seat #0
+41315 waitgone KINGS 95 60 60 700
+41316 killhouse #2 3
+41316 killhouse #3 3
+41316 seat #0
+41316 strikeobj DEVI 95 60 60 all
+41316 seat #1
+41316 strikeobj DEVI 95 60 60 all
+41316 seat #0
+41317 waitgone DEVI 95 60 60 700
+41318 killhouse #2 3
+41318 killhouse #3 3
+41318 seat #0
+41318 strikeobj RAIL 95 60 60 all
+41318 seat #1
+41318 strikeobj RAIL 95 60 60 all
+41318 seat #0
+41319 waitgone RAIL 95 60 60 700
+41320 killhouse #2 3
+41320 killhouse #3 3
+41320 seat #0
+41320 strikeobj ABRM2 95 60 60 all
+41320 seat #1
+41320 strikeobj ABRM2 95 60 60 all
+41320 seat #0
+41321 waitgone ABRM2 95 60 60 700
+41322 killhouse #2 3
+41322 killhouse #3 3
+41322 seat #0
+41322 strikeobj KINGS 95 60 60 all
+41322 seat #1
+41322 strikeobj KINGS 95 60 60 all
+41322 seat #0
+41323 waitgone KINGS 95 60 60 700
+41324 killhouse #2 3
+41324 killhouse #3 3
+41324 seat #0
+41324 strikeobj DEVI 95 60 60 all
+41324 seat #1
+41324 strikeobj DEVI 95 60 60 all
+41324 seat #0
+41325 waitgone DEVI 95 60 60 700
+41326 killhouse #2 3
+41326 killhouse #3 3
+41326 seat #0
+41326 strikeobj RAIL 95 60 60 all
+41326 seat #1
+41326 strikeobj RAIL 95 60 60 all
+41326 seat #0
+41327 waitgone RAIL 95 60 60 700
+41328 seat #0
+41329 waittrigger 01000453 2000
+41330 killhouse #2 3
+41330 killhouse #3 3
+41390 killhouse #2 3
+41390 killhouse #3 3
+41450 killhouse #2 3
+41450 killhouse #3 3
+41510 killhouse #2 3
+41510 killhouse #3 3
+41570 killhouse #2 3
+41570 killhouse #3 3
+41630 killhouse #2 3
+41630 killhouse #3 3
+41690 killhouse #2 3
+41690 killhouse #3 3
+41750 killhouse #2 3
+41750 killhouse #3 3
+41810 killhouse #2 3
+41810 killhouse #3 3
+41870 killhouse #2 3
+41870 killhouse #3 3
+41930 killhouse #2 3
+41930 killhouse #3 3
+41990 killhouse #2 3
+41990 killhouse #3 3
+42050 killhouse #2 3
+42050 killhouse #3 3
+42110 killhouse #2 3
+42110 killhouse #3 3
+42170 killhouse #2 3
+42170 killhouse #3 3
+42230 killhouse #2 3
+42230 killhouse #3 3
+42290 killhouse #2 3
+42290 killhouse #3 3
+42350 killhouse #2 3
+42350 killhouse #3 3
+42410 killhouse #2 3
+42410 killhouse #3 3
+42470 killhouse #2 3
+42470 killhouse #3 3
+42530 killhouse #2 3
+42530 killhouse #3 3
+42590 killhouse #2 3
+42590 killhouse #3 3
+42650 killhouse #2 3
+42650 killhouse #3 3
+42710 killhouse #2 3
+42710 killhouse #3 3
+42770 killhouse #2 3
+42770 killhouse #3 3
+42830 killhouse #2 3
+42830 killhouse #3 3
+42890 killhouse #2 3
+42890 killhouse #3 3
+42950 killhouse #2 3
+42950 killhouse #3 3
+43010 killhouse #2 3
+43010 killhouse #3 3
+43070 killhouse #2 3
+43070 killhouse #3 3
+43130 killhouse #2 3
+43130 killhouse #3 3
+43190 killhouse #2 3
+43190 killhouse #3 3
+43250 killhouse #2 3
+43250 killhouse #3 3
+43310 killhouse #2 3
+43310 killhouse #3 3
+43370 killhouse #2 3
+43370 killhouse #3 3
+43430 killhouse #2 3
+43430 killhouse #3 3
+43490 killhouse #2 3
+43490 killhouse #3 3
+43550 killhouse #2 3
+43550 killhouse #3 3
+43610 killhouse #2 3
+43610 killhouse #3 3
+43670 killhouse #2 3
+43670 killhouse #3 3
+43730 killhouse #2 3
+43730 killhouse #3 3
+43790 killhouse #2 3
+43790 killhouse #3 3
+43850 killhouse #2 3
+43850 killhouse #3 3
+43910 killhouse #2 3
+43910 killhouse #3 3
+43970 killhouse #2 3
+43970 killhouse #3 3
+44030 killhouse #2 3
+44030 killhouse #3 3
+44090 killhouse #2 3
+44090 killhouse #3 3
+44150 killhouse #2 3
+44150 killhouse #3 3
+44210 killhouse #2 3
+44210 killhouse #3 3
+44270 killhouse #2 3
+44270 killhouse #3 3
+44330 killhouse #2 3
+44330 killhouse #3 3
+44390 killhouse #2 3
+44390 killhouse #3 3
+44450 killhouse #2 3
+44450 killhouse #3 3
+44510 killhouse #2 3
+44510 killhouse #3 3
+44570 killhouse #2 3
+44570 killhouse #3 3
+44630 killhouse #2 3
+44630 killhouse #3 3
+44690 killhouse #2 3
+44690 killhouse #3 3
+44750 killhouse #2 3
+44750 killhouse #3 3
+44810 killhouse #2 3
+44810 killhouse #3 3
+44870 killhouse #2 3
+44870 killhouse #3 3
+44930 killhouse #2 3
+44930 killhouse #3 3
+44990 killhouse #2 3
+44990 killhouse #3 3
+45050 killhouse #2 3
+45050 killhouse #3 3
+45110 killhouse #2 3
+45110 killhouse #3 3
+45170 killhouse #2 3
+45170 killhouse #3 3
+45230 killhouse #2 3
+45230 killhouse #3 3
+45290 killhouse #2 3
+45290 killhouse #3 3
+45350 killhouse #2 3
+45350 killhouse #3 3
+45410 killhouse #2 3
+45410 killhouse #3 3
+45470 killhouse #2 3
+45470 killhouse #3 3
+45530 killhouse #2 3
+45530 killhouse #3 3
+45590 killhouse #2 3
+45590 killhouse #3 3
+45650 killhouse #2 3
+45650 killhouse #3 3
+45710 killhouse #2 3
+45710 killhouse #3 3
+45770 killhouse #2 3
+45770 killhouse #3 3
+45830 killhouse #2 3
+45830 killhouse #3 3
+45890 killhouse #2 3
+45890 killhouse #3 3
+45950 killhouse #2 3
+45950 killhouse #3 3
+46010 killhouse #2 3
+46010 killhouse #3 3
+46070 killhouse #2 3
+46070 killhouse #3 3
+46130 killhouse #2 3
+46130 killhouse #3 3
+46190 killhouse #2 3
+46190 killhouse #3 3
+46250 killhouse #2 3
+46250 killhouse #3 3
+46310 killhouse #2 3
+46310 killhouse #3 3
+46370 killhouse #2 3
+46370 killhouse #3 3
+46430 killhouse #2 3
+46430 killhouse #3 3
+46490 killhouse #2 3
+46490 killhouse #3 3
+46550 killhouse #2 3
+46550 killhouse #3 3
+46610 killhouse #2 3
+46610 killhouse #3 3
+46670 killhouse #2 3
+46670 killhouse #3 3
+46730 killhouse #2 3
+46730 killhouse #3 3
+46790 killhouse #2 3
+46790 killhouse #3 3
+46850 killhouse #2 3
+46850 killhouse #3 3
+46910 killhouse #2 3
+46910 killhouse #3 3
+46970 killhouse #2 3
+46970 killhouse #3 3
+47030 killhouse #2 3
+47030 killhouse #3 3
+47090 killhouse #2 3
+47090 killhouse #3 3
+47150 killhouse #2 3
+47150 killhouse #3 3
+47210 killhouse #2 3
+47210 killhouse #3 3
+47270 killhouse #2 3
+47270 killhouse #3 3
+47330 killhouse #2 3
+47330 killhouse #3 3
+47390 killhouse #2 3
+47390 killhouse #3 3
+47450 killhouse #2 3
+47450 killhouse #3 3
+47510 killhouse #2 3
+47510 killhouse #3 3
+47570 killhouse #2 3
+47570 killhouse #3 3
+47630 killhouse #2 3
+47630 killhouse #3 3
+47690 killhouse #2 3
+47690 killhouse #3 3
+47750 killhouse #2 3
+47750 killhouse #3 3
+47810 killhouse #2 3
+47810 killhouse #3 3
+47870 killhouse #2 3
+47870 killhouse #3 3
+47930 killhouse #2 3
+47930 killhouse #3 3
+47990 killhouse #2 3
+47990 killhouse #3 3
+48050 killhouse #2 3
+48050 killhouse #3 3
+48110 killhouse #2 3
+48110 killhouse #3 3
+48170 killhouse #2 3
+48170 killhouse #3 3
+48230 killhouse #2 3
+48230 killhouse #3 3
+48290 killhouse #2 3
+48290 killhouse #3 3
+48350 killhouse #2 3
+48350 killhouse #3 3
+48410 killhouse #2 3
+48410 killhouse #3 3
+48470 killhouse #2 3
+48470 killhouse #3 3
+48530 killhouse #2 3
+48530 killhouse #3 3
+48590 killhouse #2 3
+48590 killhouse #3 3
+48650 killhouse #2 3
+48650 killhouse #3 3
+48710 killhouse #2 3
+48710 killhouse #3 3
+48770 killhouse #2 3
+48770 killhouse #3 3
+48830 killhouse #2 3
+48830 killhouse #3 3
+48890 killhouse #2 3
+48890 killhouse #3 3
+48950 killhouse #2 3
+48950 killhouse #3 3
+49010 killhouse #2 3
+49010 killhouse #3 3
+49070 killhouse #2 3
+49070 killhouse #3 3
+49130 killhouse #2 3
+49130 killhouse #3 3
+49190 killhouse #2 3
+49190 killhouse #3 3
+49250 killhouse #2 3
+49250 killhouse #3 3
+49310 killhouse #2 3
+49310 killhouse #3 3
+49370 killhouse #2 3
+49370 killhouse #3 3
+49430 killhouse #2 3
+49430 killhouse #3 3
+49490 killhouse #2 3
+49490 killhouse #3 3
+49550 killhouse #2 3
+49550 killhouse #3 3
+49610 killhouse #2 3
+49610 killhouse #3 3
+49670 killhouse #2 3
+49670 killhouse #3 3
+49730 killhouse #2 3
+49730 killhouse #3 3
+49790 killhouse #2 3
+49790 killhouse #3 3
+49850 killhouse #2 3
+49850 killhouse #3 3
+49910 killhouse #2 3
+49910 killhouse #3 3
+49970 killhouse #2 3
+49970 killhouse #3 3
+50030 killhouse #2 3
+50030 killhouse #3 3
+50090 killhouse #2 3
+50090 killhouse #3 3
+50150 killhouse #2 3
+50150 killhouse #3 3
+50210 killhouse #2 3
+50210 killhouse #3 3
+50270 killhouse #2 3
+50270 killhouse #3 3
+50330 killhouse #2 3
+50330 killhouse #3 3
+50390 killhouse #2 3
+50390 killhouse #3 3
+50450 killhouse #2 3
+50450 killhouse #3 3
+50510 killhouse #2 3
+50510 killhouse #3 3
+50570 killhouse #2 3
+50570 killhouse #3 3
+50630 killhouse #2 3
+50630 killhouse #3 3
+50690 killhouse #2 3
+50690 killhouse #3 3
+50750 killhouse #2 3
+50750 killhouse #3 3
+50810 killhouse #2 3
+50810 killhouse #3 3
+50870 killhouse #2 3
+50870 killhouse #3 3
+50930 killhouse #2 3
+50930 killhouse #3 3
+50990 killhouse #2 3
+50990 killhouse #3 3
+51050 killhouse #2 3
+51050 killhouse #3 3
+51110 killhouse #2 3
+51110 killhouse #3 3
+51170 killhouse #2 3
+51170 killhouse #3 3
+51230 killhouse #2 3
+51230 killhouse #3 3
+51290 killhouse #2 3
+51290 killhouse #3 3
+51350 killhouse #2 3
+51350 killhouse #3 3
+51410 killhouse #2 3
+51410 killhouse #3 3
+51470 killhouse #2 3
+51470 killhouse #3 3
+51530 killhouse #2 3
+51530 killhouse #3 3
+51590 killhouse #2 3
+51590 killhouse #3 3
+51650 killhouse #2 3
+51650 killhouse #3 3
+51710 killhouse #2 3
+51710 killhouse #3 3
+51770 killhouse #2 3
+51770 killhouse #3 3
+51830 killhouse #2 3
+51830 killhouse #3 3
+51890 killhouse #2 3
+51890 killhouse #3 3
+51950 killhouse #2 3
+51950 killhouse #3 3
+52010 killhouse #2 3
+52010 killhouse #3 3
+52070 killhouse #2 3
+52070 killhouse #3 3
+52130 killhouse #2 3
+52130 killhouse #3 3
+52190 killhouse #2 3
+52190 killhouse #3 3
+52250 killhouse #2 3
+52250 killhouse #3 3
+52310 killhouse #2 3
+52310 killhouse #3 3
+52370 killhouse #2 3
+52370 killhouse #3 3
+52430 killhouse #2 3
+52430 killhouse #3 3
+52490 killhouse #2 3
+52490 killhouse #3 3
+52550 killhouse #2 3
+52550 killhouse #3 3
+52610 killhouse #2 3
+52610 killhouse #3 3
+52670 killhouse #2 3
+52670 killhouse #3 3
+52730 killhouse #2 3
+52730 killhouse #3 3
+52790 killhouse #2 3
+52790 killhouse #3 3
+52850 killhouse #2 3
+52850 killhouse #3 3
+52910 killhouse #2 3
+52910 killhouse #3 3
+52970 killhouse #2 3
+52970 killhouse #3 3
+53030 killhouse #2 3
+53030 killhouse #3 3
+53090 killhouse #2 3
+53090 killhouse #3 3
+53150 killhouse #2 3
+53150 killhouse #3 3
+53210 killhouse #2 3
+53210 killhouse #3 3
+53270 killhouse #2 3
+53270 killhouse #3 3
+53330 waittrigger 01000192 4000
+53632 seat #0
+53633 quit
