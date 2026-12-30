@@ -207,4 +207,244 @@
 2148 killhouse #3 3
 2298 killhouse #2 3
 2298 killhouse #3 3
-2744 quit
+2448 killhouse #2 3
+2448 killhouse #3 3
+2448 seat player
+2448 groupstrike * 100 100 300 * 25
+2448 seat #1
+2448 groupstrike * 100 100 300 * 25
+2448 seat player
+2449 killhouse #2 3
+2449 killhouse #3 3
+2599 killhouse #2 3
+2599 killhouse #3 3
+2749 killhouse #2 3
+2749 killhouse #3 3
+2749 seat player
+2749 groupstrike * 100 100 300 * 25
+2749 seat #1
+2749 groupstrike * 100 100 300 * 25
+2749 seat player
+2750 killhouse #2 3
+2750 killhouse #3 3
+2900 killhouse #2 3
+2900 killhouse #3 3
+3050 killhouse #2 3
+3050 killhouse #3 3
+3050 seat player
+3050 groupstrike * 100 100 300 * 25
+3050 seat #1
+3050 groupstrike * 100 100 300 * 25
+3050 seat player
+3051 killhouse #2 3
+3051 killhouse #3 3
+3201 killhouse #2 3
+3201 killhouse #3 3
+3351 killhouse #2 3
+3351 killhouse #3 3
+3351 seat player
+3351 groupstrike * 100 100 300 * 25
+3351 seat #1
+3351 groupstrike * 100 100 300 * 25
+3351 seat player
+3352 killhouse #2 3
+3352 killhouse #3 3
+3502 killhouse #2 3
+3502 killhouse #3 3
+3652 killhouse #2 3
+3652 killhouse #3 3
+3652 seat player
+3652 groupstrike * 100 100 300 * 25
+3652 seat #1
+3652 groupstrike * 100 100 300 * 25
+3652 seat player
+3653 killhouse #2 3
+3653 killhouse #3 3
+3803 killhouse #2 3
+3803 killhouse #3 3
+3953 killhouse #2 3
+3953 killhouse #3 3
+3953 seat player
+3953 groupstrike * 100 100 300 * 25
+3953 seat #1
+3953 groupstrike * 100 100 300 * 25
+3953 seat player
+3954 killhouse #2 3
+3954 killhouse #3 3
+4104 killhouse #2 3
+4104 killhouse #3 3
+4254 killhouse #2 3
+4254 killhouse #3 3
+4254 seat player
+4254 groupstrike * 100 100 300 * 25
+4254 seat #1
+4254 groupstrike * 100 100 300 * 25
+4254 seat player
+4255 killhouse #2 3
+4255 killhouse #3 3
+4405 killhouse #2 3
+4405 killhouse #3 3
+4555 killhouse #2 3
+4555 killhouse #3 3
+4555 seat player
+4555 groupstrike * 100 100 300 * 25
+4555 seat #1
+4555 groupstrike * 100 100 300 * 25
+4555 seat player
+4556 killhouse #2 3
+4556 killhouse #3 3
+4706 killhouse #2 3
+4706 killhouse #3 3
+4856 killhouse #2 3
+4856 killhouse #3 3
+4856 seat player
+4856 groupstrike * 100 100 300 * 25
+4856 seat #1
+4856 groupstrike * 100 100 300 * 25
+4856 seat player
+4857 killhouse #2 3
+4857 killhouse #3 3
+5007 killhouse #2 3
+5007 killhouse #3 3
+5157 killhouse #2 3
+5157 killhouse #3 3
+5157 seat player
+5157 groupstrike * 100 100 300 * 25
+5157 seat #1
+5157 groupstrike * 100 100 300 * 25
+5157 seat player
+5158 killhouse #2 3
+5158 killhouse #3 3
+5308 killhouse #2 3
+5308 killhouse #3 3
+5458 killhouse #2 3
+5458 killhouse #3 3
+5458 seat player
+5458 groupstrike * 100 100 300 * 25
+5458 seat #1
+5458 groupstrike * 100 100 300 * 25
+5458 seat player
+5459 killhouse #2 3
+5459 killhouse #3 3
+5609 killhouse #2 3
+5609 killhouse #3 3
+5759 killhouse #2 3
+5759 killhouse #3 3
+5759 seat player
+5759 groupstrike * 100 100 300 * 25
+5759 seat #1
+5759 groupstrike * 100 100 300 * 25
+5759 seat player
+5760 killhouse #2 3
+5760 killhouse #3 3
+5910 killhouse #2 3
+5910 killhouse #3 3
+6060 killhouse #2 3
+6060 killhouse #3 3
+6060 seat player
+6060 groupstrike * 100 100 300 * 25
+6060 seat #1
+6060 groupstrike * 100 100 300 * 25
+6060 seat player
+6061 killhouse #2 3
+6061 killhouse #3 3
+6211 killhouse #2 3
+6211 killhouse #3 3
+6361 killhouse #2 3
+6361 killhouse #3 3
+6361 seat player
+6361 groupstrike * 100 100 300 * 25
+6361 seat #1
+6361 groupstrike * 100 100 300 * 25
+6361 seat player
+6362 killhouse #2 3
+6362 killhouse #3 3
+6512 killhouse #2 3
+6512 killhouse #3 3
+6662 killhouse #2 3
+6662 killhouse #3 3
+6662 seat player
+6662 groupstrike * 100 100 300 * 25
+6662 seat #1
+6662 groupstrike * 100 100 300 * 25
+6662 seat player
+6663 killhouse #2 3
+6663 killhouse #3 3
+6813 killhouse #2 3
+6813 killhouse #3 3
+6963 killhouse #2 3
+6963 killhouse #3 3
+6963 seat player
+6963 groupstrike * 100 100 300 * 25
+6963 seat #1
+6963 groupstrike * 100 100 300 * 25
+6963 seat player
+6964 killhouse #2 3
+6964 killhouse #3 3
+7114 killhouse #2 3
+7114 killhouse #3 3
+7264 killhouse #2 3
+7264 killhouse #3 3
+7264 seat player
+7264 groupstrike * 100 100 300 * 25
+7264 seat #1
+7264 groupstrike * 100 100 300 * 25
+7264 seat player
+7265 killhouse #2 3
+7265 killhouse #3 3
+7415 killhouse #2 3
+7415 killhouse #3 3
+7565 killhouse #2 3
+7565 killhouse #3 3
+7565 seat player
+7565 groupstrike * 100 100 300 * 25
+7565 seat #1
+7565 groupstrike * 100 100 300 * 25
+7565 seat player
+7566 killhouse #2 3
+7566 killhouse #3 3
+7716 killhouse #2 3
+7716 killhouse #3 3
+7866 killhouse #2 3
+7866 killhouse #3 3
+7866 seat player
+7866 groupstrike * 100 100 300 * 25
+7866 seat #1
+7866 groupstrike * 100 100 300 * 25
+7866 seat player
+7867 killhouse #2 3
+7867 killhouse #3 3
+8017 killhouse #2 3
+8017 killhouse #3 3
+8167 killhouse #2 3
+8167 killhouse #3 3
+8167 seat player
+8167 groupstrike * 100 100 300 * 25
+8167 seat #1
+8167 groupstrike * 100 100 300 * 25
+8167 seat player
+8168 killhouse #2 3
+8168 killhouse #3 3
+8318 killhouse #2 3
+8318 killhouse #3 3
+8468 killhouse #2 3
+8468 killhouse #3 3
+8468 seat player
+8468 groupstrike * 100 100 300 * 25
+8468 seat #1
+8468 groupstrike * 100 100 300 * 25
+8468 seat player
+8469 killhouse #2 3
+8469 killhouse #3 3
+8619 killhouse #2 3
+8619 killhouse #3 3
+8769 killhouse #2 3
+8769 killhouse #3 3
+8769 seat player
+8769 groupstrike * 100 100 300 * 25
+8769 seat #1
+8769 groupstrike * 100 100 300 * 25
+8769 seat player
+8770 killhouse #2 3
+8770 killhouse #3 3
+9134 quit

@@ -2553,4 +2553,4 @@
 36952 waitgone BGGY 100 100 300 900
 36953 waittrigger 01000406 1500
 36954 seat player
-36955 quit
+38600 quit

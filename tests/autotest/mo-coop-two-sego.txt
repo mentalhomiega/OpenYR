@@ -185,4 +185,29 @@
 19437 groupmove YUNRU 100 100 300 205 111
 19438 killhouse #2 3
 19438 killhouse #3 3
-20017 quit
+19738 killhouse #2 3
+19738 killhouse #3 3
+20038 groupmove YUNRU 100 100 300 205 111
+20039 killhouse #2 3
+20039 killhouse #3 3
+20339 killhouse #2 3
+20339 killhouse #3 3
+20639 groupmove YUNRU 100 100 300 205 111
+20640 killhouse #2 3
+20640 killhouse #3 3
+20940 killhouse #2 3
+20940 killhouse #3 3
+21240 groupmove YUNRU 100 100 300 205 111
+21241 killhouse #2 3
+21241 killhouse #3 3
+21541 killhouse #2 3
+21541 killhouse #3 3
+21841 groupmove YUNRU 100 100 300 205 111
+21842 killhouse #2 3
+21842 killhouse #3 3
+22142 killhouse #2 3
+22142 killhouse #3 3
+22442 groupmove YUNRU 100 100 300 205 111
+22443 killhouse #2 3
+22443 killhouse #3 3
+22917 quit
