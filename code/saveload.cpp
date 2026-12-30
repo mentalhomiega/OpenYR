@@ -656,6 +656,7 @@ static bool Put_All(SaveStreamClass & stream, int save_net)
 	}
 
 	if (!Save_Section(stream, "Object order", [&]() {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());})) return(false);
+	if (!Save_Section(stream, "Subzones", [&]() {std::vector<int> subzones = Map.Copy_Subzones(); stream.Serialize(subzones); return(!stream.Was_Error());})) return(false);
 
 	return(!stream.Was_Error());
 }
@@ -970,6 +971,13 @@ static bool Get_All(SaveStreamClass & stream, SaveVersionInfo const & info)
 			return(false);
 		}
 		Object_Order_Put_Back(order);
+
+		// Reset_All_Subzones above numbers the subzones in another order than the changes of the terrain during the match did.
+		std::vector<int> subzones;
+		stream.Serialize(subzones);
+		if (stream.Was_Error() || !Map.Put_Back_Subzones(subzones)) {
+			return(false);
+		}
 	}
 
 	// The types read their art as they load, so the probe listings stay until every record is in.

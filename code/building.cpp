@@ -12533,6 +12533,9 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(FiringOccupantIndex);
 	stream.Serialize(Upgrades);
 	stream.Serialize(LastSuperWeaponIndex);
+	if (stream.Revision() >= 191) {
+		stream.Serialize(EMPulseTarget);
+	}
 	stream.Serialize(TurretIndex);
 	stream.Serialize(BuildingLight);
 	stream.Serialize(GateTimer);
