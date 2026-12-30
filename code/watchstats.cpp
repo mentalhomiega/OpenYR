@@ -248,10 +248,18 @@ void Read_Powers(HouseClass const & house, WatchFigures & figures)
 	}
 }
 
+// A plane no factory makes, such as a spy plane or the plane of a paradrop, comes with a superweapon and has no icon of its own.
+bool Is_Called_Plane(TechnoClass const & unit)
+{
+	int const level = unit.TClass->Level;
+	return(unit.RTTI == RTTI_AIRCRAFT && (level < 0 || level > unit.House->Control.TechLevel));
+}
+
+
 void Read_Unit(TechnoClass const & unit, WatchFigures & figures, ArmyMap & army)
 {
 	// A slave miner's slaves and a carrier's planes come with their owner.
-	if (unit.SlaveOwner != NULL || unit.SpawnOwner != NULL) {
+	if (unit.SlaveOwner != NULL || unit.SpawnOwner != NULL || Is_Called_Plane(unit)) {
 		return;
 	}
 	if (Is_Harvester(unit)) {
