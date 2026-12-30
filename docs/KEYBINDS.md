@@ -57,7 +57,7 @@ Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelect
 ## New command behaviour
 
 - `TypeSelect` selects the player's units on screen whose types match the selection, when the key is released within half a second. A longer press does nothing, as in gamemd.
-- `CombatantSelect` selects the player's armed units on screen. When they are all selected already, it selects every armed unit the player owns. A harvester counts as armed, since its stock weapon is a 20 mm gun. The decompile does not confirm gamemd's test for a combatant, so this rule may differ.
+- `CombatantSelect` selects the player's units on screen whose type has `IsSelectableCombatant=yes`. When they are all selected already, it selects every such unit the player owns. This is gamemd's test (`007325c0`).
 - `HealthNav` selects the red units on the first press, then yellow, then green, and then red again. A band with no unit is skipped. The units come from the current selection, or from every unit the player owns when nothing is selected. Later presses keep that source while the selection still holds the last result. A unit of that source that has been destroyed, is off the map, such as inside a transport, or has changed owner is passed over.
 - `VeterancyNav` runs the same cycle over elite, veteran and green units.
 - `PlaceBeacon` puts a beacon on the next cell clicked, and `Delete` deletes the selected beacon of the player's own. Both work in multiplayer games only; in a single-player or skirmish game they do nothing, as in gamemd.

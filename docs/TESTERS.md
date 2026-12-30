@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-Beta 37.3 (experimental), 28 December 2026
+Beta 37.4 (experimental), 30 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It plays Yuri's Revenge
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
@@ -180,10 +180,10 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
-2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
-   nickname and the password. Press Start when everyone has accepted. It stays off while everyone
+2. To host, type a password, which the lobby requires for now, press Host Game and choose a map. Tell
+   your friends your nickname and the password. Press Start when everyone has accepted. It stays off while everyone
    is on one team and there is no computer player.
-3. To join, type the password if there is one, pick the host's game and press Join. A new game can
+3. To join, type the password, pick the host's game and press Join. A new game can
    take up to 30 seconds to show in the list. Set your side, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
@@ -194,7 +194,8 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 6. Connect only once from each PC. Don't run two copies at the same time. CnCNet's chat server bans
    an internet address that makes too many connections.
 
-The game list has no chat; the room has. A room seats up to 16 players.
+The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room
+seats up to 16 players.
 
 ### CnCNet client
 
@@ -282,7 +283,7 @@ ScreenHeight=1080
 
 ## Known issues
 
-These are the known issues of Beta 37.3.
+These are the known issues of Beta 37.4.
 
 Not finished:
 
@@ -296,8 +297,10 @@ Mental Omega:
 
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
   have not played one online since. If a match goes out of sync, send us the report from every player.
-- Some missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL] and some of the
-  late Epsilon and Foehn missions.
+- Some missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL], Allied 05: Bad Apple
+  [ABADAPPLE], Epsilon 13: The Conqueror [EDILEMMA] and the Special Op Obstinate [AOBST].
+- Some missions of the pack Foehn Rising cannot be finished yet. A later build brings the
+  trigger actions they need.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
   The map's own timers cause it, in the original too. Restart the mission.
 - Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
@@ -310,7 +313,7 @@ Other problems:
   with the map name.
 - After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
   in our Discord instead.
-- Saves from Beta 36.3 to 37.2 load. Older saves do not.
+- Saves from Beta 36.3 to 37.3 load. Older saves do not.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
 
@@ -337,65 +340,65 @@ With each problem, tell us:
 
 - what you did, step by step, and the map or mission;
 - what you expected and what happened;
-- the version text at the bottom left of the title menu, such as `Beta 37.3 (a1b2c3d, x64)`.
+- the version text at the bottom left of the title menu, such as `Beta 37.4 (a1b2c3d, x64)`.
 
 Attach a screenshot if you can, and the zip from Report Problem. Without the zip, attach the newest
 file in the `Debug` folder next to `OpenYRGame.exe`, and after a crash the newest folder in
 `Exceptions` beside it.
 
-## What changed in Beta 37.3
+## What changed in Beta 37.4
 
-Every player in a match needs 37.3; it does not play with 37.2. Replays play only in the build that
-recorded them.
+A hotfix. Every player in a match needs 37.4; it does not play with 37.3. Replays play only in the build
+that recorded them.
 
-Multiplayer and lobbies:
+Missions:
 
-- The drop-down lists of a mod's game options open with the mouse. Before, a click set the first or
-  second choice, such as a game speed of 5 or 6.
-- A LAN match on a map that is a separate file starts for every player.
-- Others on the network can watch a LAN match that is already running, three minutes behind.
-- Skirmish, LAN and online rooms offer the stock game modes, such as Free For All, Megawealth and
-  Naval War.
-- Skirmish has a Harvester Truce switch.
-- A color shows as a stripe on its button, and computer players have names that tell them apart.
-- The LAN game list shows each game's mods. A player whose game is gone leaves the room, and you can
-  host again after a match.
-- A match cannot start with everyone on one team.
-- A beaten player sees that they are out and watching. Computer players fight on when only spectators
-  are left.
+- Campaign computer players build on past a structure that finds no place.
+- Missions allow building next to an ally's construction yard, as the original does.
+- Maps that name a country of their own start its houses, teams and triggers.
+- Reinforcements come out of a structure on the cell the map gives.
+- In Mental Omega missions, a superweapon whose structure is switched off waits until it is switched on.
 
-Replays:
+Freezes and crashes:
 
-- A timeline at the bottom goes to any moment, earlier or later.
-- A replay shows the whole map from the start.
+- Fixed freezes when a transport with a Cyclops Walker inside is destroyed, and at the end of a full
+  tunnel.
+- Fixed crashes with a vehicle turned back at a tunnel, an empty INI file, and mission packs that hold a
+  map without a `[Basic]` section.
+- Fixed false freeze reports from closing the game and from the Windows file window.
 
-Graphics and speed:
+Units and weapons:
 
-- Explosions and smoke on a building are drawn whole, without boxes or cut edges. Graphics > Whole
-  effects on buildings turns this off.
-- Thin fences no longer flicker while the map moves.
-- The pause after an order to a very large group is much shorter, and very large selections and
-  pulsing buildings cost less to draw.
-- The player's screenshot key saves the map instead of a magenta or black picture.
+- Player units no longer open fire by themselves on buildings that pose no threat.
+- Select Combatants (P) picks the units the original picks. It left out attack dogs, Crazy Ivans and Terror
+  Drones, and Mental Omega's Duplicants, Bloaticks and Deviatresses.
+- Holding Ctrl and Shift no longer blocks the waypoint key, so attack-moves can be planned.
+- Soldiers in a Bio Reactor come out when it is destroyed.
+- A homing missile keeps its height until it is close to a Kirov or another flying target.
+- A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
+- Mental Omega: Shrikes, Dybbuks and the Kingsnake's drone fight aircraft, soldiers leave a sold or
+  destroyed Medic Bunker, the Huntress boards transports, and Chrono Legionnaires earn experience once
+  for each kill.
 
-Gameplay:
+Graphics:
 
-- Infantry scatter without a delay.
-- Fixed Chrono Miners waiting before they unload, aircraft that ignored orders after leaving a pad,
-  units that dropped their next order and trains that could put a match out of sync.
-- A computer Yuri no longer builds Slave Miners without end, and computer players build at the
-  original's pace.
-- Fixed crashes with teleporting soldiers and with searchlight towers that change owner.
-- Fixed Mental Omega teams, EMP effects, superweapon rules and co-op partners that stopped missions.
+- Many sonic waves, magnetic beams and shockwaves at once, and range rings, no longer slow the game down.
+- The graphics card draws the map in the classic interface too. Large battles run several times faster
+  there, at about the speed of the modern interface.
+- The classic interface no longer flickers while it zooms.
+- Strong explosions shake the map again, not only the interface.
+- Mental Omega's shells have their own colors, and messages have the color of their player.
+- Fixed glows left behind by the Chronolift, cut-off sinking cruisers, the nuclear missile's jump at
+  launch and the outline of the emblem on the score screen.
 
-Menus and sound:
+Menus and multiplayer:
 
-- The arrow keys walk the menus, Escape goes back one menu, and the pause menu lists the keys.
-- A build button's tooltip shows the build time and what a dark button waits for.
-- Accessibility > Announcer text writes what the announcer says. The in-game messages are larger on
-  screens up to 1920x1080.
-- The window's close button closes the game.
-- The Mods page fills the window, and the map list opens at once.
+- The mission list opens much faster with a large mission pack.
+- The Mods page knows the mission pack Foehn Rising. The known issues list what does not work yet.
+- A match no longer refuses players who installed the same mod with different OpenYR builds.
+- A LAN match waits until every player has the latest options before it starts.
+- When online players do not run the same game, all of them are told what differs.
+- Crash and freeze reports hold the log of the match they are about.
 
 Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 

@@ -2244,3 +2244,21 @@ What each variant does:
 - Both together add up: 31 to 61% more frames a second.
 
 The 64-bit build does not play the same game as the 32-bit build. Each repeats its own hash lines in every run, and the two agree on coop_awither and DYZ to frame 4,000, but their hashes part on Unthinkable at frame 5,556, on EMIGDAL between frames 4,651 and 4,680, and on coop_paradoxPVP between frames 1,861 and 1,890. [BUILDING.md](BUILDING.md#why-the-build-is-64-bit-only) gives the cause, which we have not narrowed to one function, and what follows for network games, replays, saves and movies.
+
+## The classic interface on the graphics card, December 2026
+
+With `GpuRender=yes`, the default, the graphics card drew the map view in the modern interface only. It now draws it in
+the classic interface too ([GPU_MAP.md](GPU_MAP.md)). We compared the classic interface with `GpuRender=no`, which draws
+as the classic interface always did before, the classic interface with `GpuRender=yes`, and the modern one, in turn, for
+three rounds at 3840x2160 with `VSync=no` and `FrameRateLimit=0` over game frames 3,500 to 4,300. Other builds and games
+ran on the PC, so compare the columns and not the times themselves. The numbers are means of the three rounds.
+
+| ms a frame | Classic, software | Classic, graphics card | Modern |
+|---|---|---|---|
+| ETOTAL (`ZoomOutView=4K`, furthest zoom), whole frame | 69.3 | 12.6 | 10.6 |
+| ETOTAL, `draw.objects` | 33.6 | 3.8 | 3.2 |
+| ETOTAL, `draw.tilecopy` | 9.1 | 0.0 | 0.0 |
+| ETOTAL, `present.upload` | 15.7 | 1.5 | 1.2 |
+| Skirmish on XMP29U2 with one computer player, whole frame | 11.5 | 1.5 | 1.9 |
+
+The `hash` lines, every 100 frames, were the same in all three.
