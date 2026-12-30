@@ -21,9 +21,9 @@ enum BgfxViewType : unsigned short
 	VIEW_MAPLAYERREAD,
 	VIEW_MAPSHADOW,
 	VIEW_MAPDRAW,
-	// Each sonic wave in a map pass continues the drawing in the next of these views.
+	// Each blit of a map pass that reads the picture under it continues the drawing in the next of these views.
 	VIEW_MAPWAVE,
-	VIEW_MAPWAVE_LAST = VIEW_MAPWAVE + 7,
+	VIEW_MAPWAVE_LAST = VIEW_MAPWAVE + 127,
 	// Builds the emissive plane of a pass that listed its plane writes.
 	VIEW_MAPPLANE,
 	// Builds the emissive mask of a pass with GPU voxels from the plane and the voxel parts.
