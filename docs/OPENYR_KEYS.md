@@ -37,7 +37,7 @@ The From column says where a key comes from:
 ## Contents
 
 - [Rules](#rules): 1263 entries
-- [Art](#art): 43 entries
+- [Art](#art): 42 entries
 - [Client settings](#client-settings): 98 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 15 entries
@@ -1472,7 +1472,7 @@ Bounty.Value=200
 | [`CreateUnit.SpawnAnim`](../manual/content/keys/createunit.spawnanim.md) | `none` | Animations played where the unit appears. | Phobos |
 | [`CreateUnit.SpawnHeight`](../manual/content/keys/createunit.spawnheight.md) | `-1` | The height above the ground the unit is created at. | Phobos |
 | [`CreateUnit.SpawnParachutedInAir`](../manual/content/keys/createunit.spawnparachutedinair.md) | `no` | An airborne animation creates its unit under a parachute. | Phobos |
-| [`CustomPalette`](../manual/content/keys/custompalette--animtype.md) | none; the animation is drawn through the shared animation palette | Names a palette file that an animation, or a projectile or particle showing the same picture, is drawn through. | Ares |
+| [`CustomPalette`](../manual/content/keys/custompalette.md) | none; the animation is drawn through the shared animation palette | Names a palette file that an animation, or a projectile showing the same picture, is drawn through. | Ares |
 | [`Damage.Delay`](../manual/content/keys/damage.delay.md) | 0, so the damage applies on every animation frame | The animation frames between two applications of an animation's Damage. | Ares, Phobos |
 | [`Emissive`](../manual/content/keys/emissive--animtype.md) | Computed; see the page | `Emissive` sets how strongly the animation's picture can rise above paper white on HDR output. | OpenYR |
 | [`MakeInfantryOwner`](../manual/content/keys/makeinfantryowner--animtype.md) | `invoker` | The house that owns the soldier a MakeInfantry animation makes. | Ares |
@@ -1516,12 +1516,6 @@ Bounty.Value=200
 | [`CameoPalette`](../manual/content/keys/cameopalette.md) | `CAMEO.PAL` | The palette file an object's sidebar cameo is drawn with. | Ares |
 | [`CameoPCX`](../manual/content/keys/cameopcx.md) | (none) | The PCX picture drawn as an object's sidebar cameo instead of its `Cameo=` shape. | Ares |
 | [`Palette`](../manual/content/keys/palette--aircrafttype.md) | none, so the object uses the palette of its house colour | The palette file this object type is drawn with. | Ares |
-
-### ParticleType
-
-| Key | Default | Effect | From |
-| --- | --- | --- | --- |
-| [`CustomPalette`](../manual/content/keys/custompalette--particletype.md) | the particle's own Palette, or the animation palette | Names a palette file that an animation, or a projectile or particle showing the same picture, is drawn through. | Ares |
 
 ### TerrainType
 

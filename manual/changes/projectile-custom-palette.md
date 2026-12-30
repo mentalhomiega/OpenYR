@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-A projectile is now drawn through the [`CustomPalette=`](/keys/custompalette/#scope-animtype) of its image, as Ares does. Twenty Mental Omega projectiles have one, such as the shells of Uragan, the Tarchia Cannon and the Gharial, and they showed as balls of random colors before.
+A projectile is now drawn through the [`CustomPalette=`](/keys/custompalette/) of its image, as Ares does. Twenty Mental Omega projectiles have one, such as the shells of Uragan, the Tarchia Cannon and the Gharial, and they showed as balls of random colors before.
