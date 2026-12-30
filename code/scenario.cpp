@@ -4464,7 +4464,11 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExtraWaypoints);
 	stream.Serialize(MissionTimer);
 	stream.Serialize(MissionTimerText);
-	stream.Serialize(MissionTimerLook);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(MissionTimerLook);
+	} else {
+		MissionTimerLook = MissionTimerLookType();
+	}
 	stream.Serialize(ShroudTimer);
 	stream.Serialize(FogTimer);
 	stream.Serialize(IceGrowthTimer);
@@ -4493,8 +4497,13 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Percent);
 	stream.Serialize(GlobalFlags);
 	stream.Serialize(LocalFlags);
-	stream.Serialize(ExtraVariables[false]);
-	stream.Serialize(ExtraVariables[true]);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(ExtraVariables[false]);
+		stream.Serialize(ExtraVariables[true]);
+	} else {
+		// Those declared now are of the scenario before the load. The global ones come from the rules and were reset with it.
+		Clear_Extra_Variables(false);
+	}
 	stream.Serialize(Views);
 	stream.Serialize(BridgeCount);
 	stream.Serialize(IsFreeRadar);

@@ -13787,7 +13787,9 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOnWaypointPatrol);
 	stream.Serialize(NearbyObject);
 	stream.Serialize(StunDuration);
-	stream.Serialize(DeathCrate);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(DeathCrate);
+	}
 	stream.Serialize(WeaponsDisabledFrames);
 	stream.Serialize(IsDeactivated);
 	stream.Serialize(LimpetType);

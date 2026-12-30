@@ -43,6 +43,8 @@
 #include "typelist.h"
 #include "types.h"
 
+#include "computerai.h"
+
 #include "campaign.hh"
 #include "diff.hh"
 #include "house.hh"
@@ -402,7 +404,14 @@ class ScenarioClass {
 			void Serialize(S & stream)
 			{
 				stream.Serialize(VariableName);
-				stream.Serialize(Value);
+				if (stream.Revision() >= COMPUTER_AI_REVISION) {
+					stream.Serialize(Value);
+				} else {
+					// An earlier save holds a flag.
+					bool flag = false;
+					stream.Serialize(flag);
+					Value = flag;
+				}
 			}
 		};
 
