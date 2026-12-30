@@ -1332,7 +1332,11 @@ void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
 	Emissive_After_Fill(*LogicalSurface, xpanrect);
 	Emissive_After_Fill(*LogicalSurface, ypanrect);
 	GpuLayer_Begin_Pass(*TileSurface, TacticalRect, fullredraw, GpuDraw_Layer_Is_Gpus());
-	if (!fullredraw) {
+	if (fullredraw) {
+		// The whole view covers them.
+		CellRedraw.clear();
+		DirtyAreas.Clear();
+	} else {
 		Clip_Dirty_Areas(xoffset, yoffset);
 	}
 	Note_Layer_Writes(xpanrect, ypanrect, fullredraw);
