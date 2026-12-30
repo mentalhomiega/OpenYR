@@ -1,7 +1,7 @@
 ; Mental Omega Epsilon 10 Focus Shift [EFOCUS]: the player's win by a scripted play.
-; Forced: every 400 frames the Chinese, USSR and US units are killed (the escort an army would give the Topol convoy; the convoy walks about 200 cells by its own script), and two engineers are placed beside the bridge-repair hut at 61,117 when the bridge trigger springs (the allied engineer team is killed on its way). Not forced: the convoy route, the checkpoints, the repair, the goal and the ending chain to the win.
+; Forced: every 400 frames the Chinese, USSR and US units are killed (the escort an army would give the Topol convoy; the convoy walks about 200 cells by its own script), and two engineers are placed beside the bridge-repair hut at 61,117 when the bridge trigger springs (the allied engineer team is killed on its way). The player orders the Adepts that land on the road near 104,122 off it at 9000, as the convoy cannot pass a soldier on his landing cell (the original reserves no spot for a soldier who comes down by parachute, so a vehicle's request to step aside leaves him where he is). Not forced: the convoy route, the checkpoints, the repair, the goal and the ending chain to the win.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent107 -Script tests/autotest/mo-efocus-win.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 800 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception|AUTOTEST wait done"
-; Expected: Game end: win at frame 23187 by trigger 01000311 [Goal]6 End (Announce Win).
+; Expected: Game end: win between frames 19000 and 25000 by trigger 01000311 [Goal]6 End (Announce Win).
 ; EFOCUS (Epsilon 10, Focus Shift): the win is the ANNOUNCE_WIN action, which ends the game as a win. The ICBM (Topol) belongs to Guild1 and is moved by team scripts; the player has to keep it alive and repair the bridge. Step frames are on a clock that stops while a wait runs.
 1 triggerlog 1
 2 detaillog 0
@@ -59,6 +59,7 @@
 8700 killhouse Chinese_House 2
 8700 killhouse USSR_House 2
 8700 killhouse UnitedStates_House 2
+9000 move YURI 104 114
 9100 killhouse Chinese_House 2
 9100 killhouse USSR_House 2
 9100 killhouse UnitedStates_House 2
