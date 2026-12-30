@@ -14,7 +14,7 @@ the fallback on a renderer other than Direct3D 11. Each stage is behind a `[Vide
 
 ## What the processor still draws
 
-All of this is in the modern interface with `GpuRender=yes`, the default. Costs are from the Mental Omega mission
+All of this was measured in the modern interface with `GpuRender=yes`, the default. Costs are from the Mental Omega mission
 ETOTAL (Epsilon 22) at 3840x2160 with a 3840x2160 map view (`ZoomOutView=4K`, the furthest zoom without debug
 mode), game frames 1,400 to 4,000 with no input, `VSync=no`, `FrameRateLimit=0`, `RenderFrameRate=240`, as means of
 the per-second `Perf` averages. Five other test games ran on the PC during that run, so read the times as upper

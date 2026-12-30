@@ -771,6 +771,12 @@ static void Draw_Match_Label(Surface & surface)
 }
 
 
+bool Gpu_Draws_Map(void)
+{
+	return(Options.GpuRender && !Debug_Map && Video_Map_Layer_Supported());
+}
+
+
 /***********************************************************************************************
  * GScreenClass::Render -- General drawing dispatcher an display update function.              *
  *                                                                                             *
@@ -840,7 +846,7 @@ void GScreenClass::Render(void)
 	};
 
 	// The chronoshift effect swirls a snapshot of the finished map view, which only the software pass holds.
-	bool const gpu_render = Options.GpuRender && Modern_Interface() && Video_Map_Layer_Supported() && !Chrono_Screen_Effect_Is_Running();
+	bool const gpu_render = Gpu_Draws_Map() && !Chrono_Screen_Effect_Is_Running();
 	bool map_redraw = redraw && !_MapPictureKept;
 	_MapPictureKept = false;
 	ShadowOnce_Set_Enabled(!Options.ShadowStacking);

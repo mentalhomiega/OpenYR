@@ -405,7 +405,7 @@ void Allocate_Map_Surfaces(KeptMapPicture const * kept)
 			_SpareComposite.reset(std::exchange(MapCompositeSurface, nullptr));
 			_SpareTiles.reset(std::exchange(MapTileSurface, nullptr));
 			DSurface const * const tiles = dynamic_cast<DSurface const *>(_SpareTiles.get());
-			if (tiles != NULL && Options.GpuRender && Modern_Interface() && Video_Map_Layer_Supported()) {
+			if (tiles != NULL && Gpu_Draws_Map()) {
 				GpuDraw_Preload_Tile_Layer(*tiles);
 			}
 		} else {

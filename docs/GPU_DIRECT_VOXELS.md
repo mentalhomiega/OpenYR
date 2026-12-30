@@ -1309,7 +1309,7 @@ A pass picks its route like this:
 
 | Condition | Voxel objects are drawn by |
 |---|---|
-| `GpuRender=no`, the classic interface, or a pass `Pass_Misfit` refuses | The software |
+| `GpuRender=no`, or a pass `Pass_Misfit` refuses | The software |
 | `GpuVoxels=no` | The software voxel renderer, shown as ordinary blits |
 | `GpuVoxels=yes`, Direct3D 11 with vertex ID support | The GPU, straight into the pass |
 | `GpuVoxels=yes` without vertex ID support, or when the voxel program or its textures could not be made | The software, which draws every pass that has a voxel object |
