@@ -376,6 +376,7 @@ Units and weapons:
 - Soldiers in a Bio Reactor come out when it is destroyed.
 - A homing missile keeps its height until it is close to a Kirov or another flying target.
 - A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
+- Mental Omega: a Robot Tank that comes back from water to land no longer runs out of shots for good.
 - Mental Omega: Shrikes, Dybbuks and the Kingsnake's drone fight aircraft, soldiers leave a sold or
   destroyed Medic Bunker, the Huntress boards transports, and Chrono Legionnaires earn experience once
   for each kill.
