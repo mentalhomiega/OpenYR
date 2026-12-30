@@ -56,6 +56,6 @@ button
 #movies .item.header
 {
 	margin-top: var(--gap-2);
-	border-left: 3dp #4d3d6b;
+	border-left: 3dp var(--t-column-edge, #4d3d6b);
 	font-size: var(--font-body);
 }

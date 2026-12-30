@@ -134,9 +134,9 @@
 	line-height: 28dp;
 	text-align: center;
 	font-size: var(--font-head);
-	background-color: #1d1730b8;
-	border-top: 1dp #4d3d6b;
-	border-bottom: 1dp #4d3d6b;
+	background-color: var(--t-panel, #1d1730b8);
+	border-top: 1dp var(--t-column-edge, #4d3d6b);
+	border-bottom: 1dp var(--t-column-edge, #4d3d6b);
 }
 
 .page-settings .section:first-child
@@ -164,15 +164,15 @@
 	line-height: 30dp;
 	text-align: left;
 	font-size: var(--font-head);
-	background-color: #2a2145;
-	border: 2dp #8b78c4;
+	background-color: var(--t-select, #2a2145);
+	border: 2dp var(--t-edge, #8b78c4);
 	border-radius: 4dp;
 }
 
 .page-settings .fold-row > button.fold:hover, .page-settings .fold-row > button.fold:focus
 {
-	background-color: #3b2f63;
-	border-color: #c8b8ff;
+	background-color: var(--t-hover-top, #3b2f63);
+	border-color: var(--t-accent-strong, #c8b8ff);
 }
 
 .page-settings button.fold .fold-mark
@@ -204,7 +204,7 @@
 	width: 97%;
 	margin: 0 3% 10dp 0;
 	padding: 6dp 10dp;
-	border-left: 4dp #c8b8ff;
+	border-left: 4dp var(--t-accent-strong, #c8b8ff);
 	background-color: #ffffff14;
 	line-height: 20dp;
 }
@@ -275,7 +275,7 @@
 /* A setting that cannot be changed right now shows its label greyed. */
 .page-settings .setting.disabled > .caption
 {
-	color: #6a6388;
+	color: var(--t-disabled-text, #6a6388);
 }
 
 /* A list that a setting holds, such as the resolutions, takes the full width of its row. */
