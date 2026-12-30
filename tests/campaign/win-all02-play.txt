@@ -2,7 +2,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all02-play.txt -Map ALL02UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
 ; The MCV deploys, the player builds a base, and his tanks destroy both of Yuri's bases.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Americans win" near frame 25000 by trigger 0CDDC22C.
+; Expected: "Game end: Americans win" near frame 25400 by trigger 0CDDC22C.
 ui briefing
 1 triggerlog 1
 2 detaillog 0

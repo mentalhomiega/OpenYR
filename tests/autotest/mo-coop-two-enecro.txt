@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-enecro.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-enecro.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Both people order what the map gives them.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: PsiCorps win" near frame 37500 (Lose action of trigger 01000059 '[Win] 03').
+; Expected: "Game end: PsiCorps win" near frame 37600 (Lose action of trigger 01000059 '[Win] 03').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

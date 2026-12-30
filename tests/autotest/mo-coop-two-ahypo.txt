@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-ahypo.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-ahypo.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Both people destroy the four power plants, build bases with the vehicles that arrive, hold out until the evacuation is over, and destroy everything the enemy owns.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Pacific win" near frame 44100 (Lose action of trigger 01000433 '[Win] Win3').
+; Expected: "Game end: Pacific win" near frame 45500 (Lose action of trigger 01000433 '[Win] Win3').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

@@ -2,7 +2,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov06.txt -Map SOV06T.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
 ; The submarines destroy the American fleet and its shipyards.
 ; Forced: the player's units are invulnerable.
-; Expected: "Game end: Player House win" near frame 44200 by trigger 0B0B04AC.
+; Expected: "Game end: Player House win" near frame 34300 by trigger 0B0B04AC.
 ui briefing
 0 requirera2
 1 triggerlog 1

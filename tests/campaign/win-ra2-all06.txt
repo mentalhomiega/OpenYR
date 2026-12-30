@@ -2,7 +2,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all06.txt -Map ALL06U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
 ; The MCV drives to the landing and deploys, the player builds a base, and his tanks destroy the Soviet bases.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Player House win" near frame 31900 by trigger 0AD1A66C.
+; Expected: "Game end: Player House win" near frame 31700 by trigger 0AD1A66C.
 ui briefing
 0 requirera2
 1 triggerlog 1

@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-obst-win.txt -Mods MentalOmega -Map AOBST.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The force destroys the Psychic Beacon, the Stallion flies the spies to the island, and the player destroys the Psi Corps base.
 ; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and PRES, SHAD are kept under a force shield.
-; Expected: "Game end: UnitedStates House win" near frame 42100 by trigger 01000331.
+; Expected: "Game end: UnitedStates House win" near frame 42900 by trigger 01000331.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-abalance.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-abalance.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Engineers repair the two bridges, both people build bases, take the two harbours with heavy tanks, and at last destroy everything the enemy owns.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Europeans win" near frame 22100 (Lose action of trigger 01000676 '[WIN]Win KeepAlive').
+; Expected: "Game end: Europeans win" near frame 22900 (Lose action of trigger 01000676 '[WIN]Win KeepAlive').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

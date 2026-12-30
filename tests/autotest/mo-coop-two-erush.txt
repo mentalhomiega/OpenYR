@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-erush.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-erush.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The two starting forces stop the supply vehicles (VCARR).
 ; Forced: the units of both are invulnerable.
-; Expected: "Game end: ScorpionCell win" near frame 4300 (Lose action of trigger 01000113 '[Win]Actual Win').
+; Expected: "Game end: ScorpionCell win" near frame 4400 (Lose action of trigger 01000113 '[Win]Actual Win').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-ala.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-ala.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Both people build bases, and their tanks destroy the two Soviet bases.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: UnitedStates win" near frame 24700 (no hostile house or no person left alive).
+; Expected: "Game end: UnitedStates win" near frame 20800 (no hostile house or no person left alive).
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

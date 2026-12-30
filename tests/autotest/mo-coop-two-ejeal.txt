@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-ejeal.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-ejeal.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The two forces destroy the three Lightning Rods, a soldier enters the battery, and then both forces destroy it.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: PsiCorps win" near frame 16700 (Lose action of trigger 01000415 '[Win] 03').
+; Expected: "Game end: PsiCorps win" near frame 16300 (Lose action of trigger 01000415 '[Win] 03').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

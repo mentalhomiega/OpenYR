@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-sthunder.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-sthunder.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Both people destroy the Tesla Reactor with the storm troops of the start, then the war factory, and at last everything the enemy owns.
 ; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: USSR win" near frame 33900 (Lose action of trigger 01000005 '[Glob] Actual Win').
+; Expected: "Game end: USSR win" near frame 42400 (Lose action of trigger 01000005 '[Glob] Actual Win').
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable

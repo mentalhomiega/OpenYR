@@ -2,7 +2,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all05-play.txt -Map ALL05UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
 ; The player adds a war factory and miners, his tanks destroy the base, and Destroyers join them for the ships and the shipyards.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Player House win" near frame 76800 by trigger 093759FC.
+; Expected: "Game end: Player House win" near frame 59200 by trigger 093759FC.
 ui briefing
 1 triggerlog 1
 2 detaillog 0

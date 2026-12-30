@@ -2,7 +2,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov03-play.txt -Map SOV03UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
 ; The player's tanks destroy the Psychic Beacon, then the Psychic Dominator and Yuri's base.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Soviets win" near frame 7200 by trigger 0BF382DC.
+; Expected: "Game end: Soviets win" near frame 7300 by trigger 0BF382DC.
 ui briefing
 1 triggerlog 1
 2 detaillog 0
