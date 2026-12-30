@@ -153,7 +153,7 @@ does not read (`SaveVersionInfo::Reads_Revision`) before it reads the content.
 The load dialog lists such a save when its internal version matches, marked as
 incompatible, and refuses to load it.
 
-A build reads its own revision. Revision 191 reads 190 as well, which held no
+A build reads its own revision. Revision 191 reads 190 and 189 as well, which held no
 Computer AI setting, none of the losses a computer house remembers, not the order the objects were made in and not the number of numbered starts of the map, and 189, which held a house's kill counts for the first
 twenty houses only; the class that changed asks `SaveStreamClass::Revision` and
 reads the old layout. A further raise of `REVISION` stops reading both unless

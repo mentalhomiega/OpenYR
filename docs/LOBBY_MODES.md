@@ -76,14 +76,14 @@ where the preview's own start mark does, from the map's `[Waypoints]` and `[Map]
 disc with the number; a seat's pin is a square in the seat's colour. Clicking a free pin gives the player's own seat that start.
 The LAN room and the CnCNet room show the same pins over their preview. In the CnCNet room a pin is taken by the player whose start it is, in that player's colour, and a click on a free pin sets the player's own start through the room's start choice. The LAN room has the same choice: the host takes it, and refuses a start another player holds.
 
-The skirmish lobby also offers presets: the bar above the options saves the current setup under a typed name in `LobbyPresets.ini` of the user folder, in the layout of the remembered setup, and loads or deletes a saved one. A mod can turn the bar off with `Presets=no` in `[Lobby]` of its `mod.ini`.
+The skirmish lobby also offers presets: Presets saves the current setup under a typed name in `LobbyPresets.ini` of the user folder, in the layout of the remembered setup, and loads or deletes a saved one. A mod can turn the bar off with `Presets=no` in `[Lobby]` of its `mod.ini`.
 
 ## The CnCNet room
 
 The room of the built-in CnCNet lobby shows the same declarations under the options file's `[MultiplayerGameLobby]`
 section, whose game speed drop-down and the like differ from the skirmish's. Its host picks the mode from a drop-down
 that lists every declared mode, `MultiplayerOnly` ones too, and sets the options as rows. A mode whose
-`HumanPlayersOnly` is true takes the AI players away. The map picker lists the maps the mode offers, and choosing a mode
+`HumanPlayersOnly` is true takes the computer players away. The map picker lists the maps the mode offers, and choosing a mode
 the shown map is not in moves the room to the first map on hand that the mode offers, as the skirmish lobby does. The
 declared options replace the room's own switches and the speed, units, tech and credits sliders; Extra Seats and the
 spectator options stay.
@@ -118,13 +118,13 @@ relay opens.
 The room and the lobby have these controls beside the player list. Each is labelled in words, and none needs a new
 protocol.
 
-The host has Kick, Ban, Lock and Auto-start. All four act on the chat network's own commands, which the stock CnCNet
+The host has Remove, Ban, Lock and Auto-start. All four act on the chat network's own commands, which the stock CnCNet
 client uses too, so a stock client in the channel sees nothing it does not know.
 
 | Control | What the host's copy does | On the wire |
 | --- | --- | --- |
-| Kick | Tells the guest why (`OYRREFUSE`), then removes it. | `KICK` |
-| Ban | Kicks, then refuses the nick for the rest of this room's session. A ban is never written to a file. | `MODE #room +b nick!*@*` before the `KICK`; a nick that gets in anyway is kicked again |
+| Remove | Tells the guest why (`OYRREFUSE`), then removes it. On a computer player's row it takes that player out of the match. | `KICK` |
+| Ban | Removes the guest, then refuses the nick for the rest of this room's session. A ban is never written to a file. | `MODE #room +b nick!*@*` before the `KICK`; a nick that gets in anyway is kicked again |
 | Lock / Unlock | Nobody new gets in; the players in the room stay. The game list shows the padlock. | `MODE #room +i` and `-i`; the room's `GAME` listing carries the locked flag |
 | Auto-start | Starts the match by itself the moment every guest is ready, as a press of Start does. | Nothing: it only changes when the host's own screen presses Start |
 
@@ -146,7 +146,7 @@ The list is `CnCNetIgnore.ini` in the user folder: a `[Format]` `Version=1` entr
 nicks. It holds nicks only and is kept between sessions. A nick matches without regard to case, with the chat network's
 folding of `[]\~` and `{}|^`.
 
-The host's Start reads Force start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
+The host's Start reads Force Start while guests are not ready and the start can be forced; it asks first and names them. The messages and the rules are in NETCODE.md under Force start.
 
 The code: `CnCNetRoomClass::Ban_Player`, `Set_Locked`, `Set_Auto_Start` (`code/cncnet/cncnetroom.*`), `CnCNetIgnoreListClass`
 (`code/cncnet/cncnetignore.*`), `CnCNetLobbyClass::Set_Ignored`, and the file in `code/ui/uicncnetignore.*`.
@@ -162,7 +162,7 @@ whose files give another signature, or no such mode, or whose copy lacks the mod
 start note and cannot accept. Older builds do not know this line, so every machine in a LAN game needs the same build.
 
 Both machines apply the choice as the game starts: the launch keys for the map set the match options and the multiplayer
-mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayersOnly` is true sets the AI players to 0.
+mode, and the map's overlays merge as a skirmish's do. A mode whose `HumanPlayersOnly` is true takes the computer players away.
 
 ## Spectators
 
@@ -176,7 +176,7 @@ view to see in place of the build panel ([INGAME_UI.md](INGAME_UI.md#spectator-v
 The shared rules are in `code/spectators.*`: the 16-person cap, who joins as a player or a watcher, the count of sides that
 can fight, the "Watching:" line and the host's `/spectators on|off` command. A match needs two sides that can fight
 (a computer player is a side, and players of one team are one side). The LAN lobby and the CnCNet room share
-`Room_Sides_Problem`: when there is only one side, the start note says so and neither Start nor Force start goes ahead.
+`Room_Sides_Problem`: when there is only one side, the start note says so and neither Start nor Force Start goes ahead.
 One person alone with no spectator gets the room's usual message instead. A co-op map clears the teams, so its people
 are not held back.
 
@@ -263,24 +263,24 @@ and these keys of the mode's section: `CoopDifficultyLevel` (the computer seats'
 
 The lobbies then show:
 
-- The skirmish lobby's first row is the person, on team 1, with the countries and colors the map allows, and no start a
-  computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team 2 the
+- The skirmish lobby's first row is the person, on team A, with the countries and colors the map allows, and no start a
+  computer seat holds. One locked row follows for each computer seat, with the level, country, color, start and team B the
   map names, and the rows after them are closed. Each locked row says "Set by the map" in its tip. The person's own rows
   come back when a mode or map with no fixed seats is chosen, and the settings file keeps those, not the map's.
-- The LAN lobby lists the computer seats after the people as rows the map sets, locks the AI players and AI level at the
-  map's, and greys the countries the map bars. The host moves a player who holds a barred country or color to the first
+- The LAN lobby lists the computer seats after the people as rows the map sets, with the number and difficulty the map
+  names, and greys the countries the map bars. The host moves a player who holds a barred country or color to the first
   one allowed. When the match starts, every machine seats the computer players the map names, with those handicaps and
   starts, and puts all the people on one team and the computer players on another when the houses are made.
 - A mode with `ForceNoTeams` shows every team as None and locks the team column; `ForceRandomStartLocations` does the
   same for the start column.
 
-- The CnCNet room lists the computer seats as the LAN lobby does and locks the AI players and AI level. The host takes
+- The CnCNet room lists the computer seats as locked rows, as the LAN lobby does. The host takes
   every player off a country, color or start the map keeps and gives them the first one allowed, puts them on no team,
   and refuses a later request for one. The computer seats do not count toward the people the room seats, so a person who
   joins once those are taken watches. The match's launch file seats the computer players after the people, as the client
   writes them (`AIPlayers`, `[HouseCountries]`, `[HouseColors]`, `[HouseHandicaps]`, `[SpawnLocations]`), and every copy
-  joins the teams from `[LobbyChoice]`. The game list shows the people's seats only. The host's own AI players and AI
-  level return with the next map that fixes no seats.
+  joins the teams from `[LobbyChoice]`. The game list shows the people's seats only. The host's own computer players
+  return with the next map that fixes no seats.
 
 A mod's `[Lobby] CoopEnemiesAllied=no` leaves each computer seat on its own team instead of one team of allies.
 
@@ -305,8 +305,10 @@ with fewer than eight colors keeps the stock list.
 
 ## Player limits
 
-We do not read `EnforceMaxPlayers`. The skirmish lobby, the LAN lobby and the room always refuse a game with more
-people and computer players than the map has starts. A LAN host may start with computer players and no other
+We do not read `EnforceMaxPlayers`. A map seats as many players as it numbers starts. The game
+option Extra Seats lets the skirmish lobby, the LAN lobby and the room seat more, up to 16 in all, and those players start on
+open ground ([MULTIPLAYER_MODES.md](MULTIPLAYER_MODES.md#matches-of-more-than-eight-players)). The lobby refuses a game with more people and
+computer players than that, and its note says whether more Extra Seats would hold them. A LAN host may start with computer players and no other
 person; with no computer players either, the lobby says "Only one player?".
 
 ## Random maps of 9 to 16 players
@@ -336,7 +338,7 @@ so the lobbies treat both alike.
   LAN lobby's `LN` line, in the room's `LobbyMode` option with `GameMode=` in the launch file, in a replay's launch text and
   in a save. Loading the save sets the mode again.
 - **Free For All** takes the teams away and locks the Allies allowed switch off. **Team Alliance** greys the None team and
-  locks alliances during the match. In a skirmish it puts the person on team 1 and the computer players on team 4, as gamemd
+  locks alliances during the match. In a skirmish it puts the person on team A and the computer players on team D, as gamemd
   does. In a network room a person without a team joins team A or B, whichever is smaller, and the computer players share a
   team of their own. The teams a skirmish had before come back with another mode.
 - **Unholy Alliance** is always played with bases, so the Bases switch is ticked and locked.

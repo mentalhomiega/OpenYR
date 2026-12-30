@@ -4,7 +4,7 @@ Options > Accessibility has two controls for the correction:
 
 | Control | Key | Values | Default |
 | --- | --- | --- | --- |
-| Colour-blind mode | `[Video] ColorBlindMode` | `Off`, `Protanopia`, `Deuteranopia`, `Tritanopia` | `Off` |
+| Color-blind mode | `[Video] ColorBlindMode` | `Off`, `Protanopia`, `Deuteranopia`, `Tritanopia` | `Off` |
 | Strength | `[Video] ColorBlindStrength` | 0 to 100 in the settings file, in steps of 5 on the slider | 100 |
 
 The correction is one 3x3 matrix on linear RGB for each deficiency. The composite pass applies it to the whole picture, so the units, the terrain and the interface all change together. The manual describes the keys [`ColorBlindMode`](../manual/content/keys/colorblindmode--client-settings.md) and [`ColorBlindStrength`](../manual/content/keys/colorblindstrength--client-settings.md). [`Brightness`](../manual/content/keys/brightness--client-settings.md) and [`Gamma`](../manual/content/keys/gamma--client-settings.md) use the same hook.
