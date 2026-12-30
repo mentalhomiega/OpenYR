@@ -26,7 +26,8 @@ ui click addcomputer
 ui click addcomputer
 ui click addcomputer
 ui click addcomputer
-ui wait 70000
+ui waittext seats|Guesty 240
+ui wait 20000
 ui shot host-guest-accepted
 ui click go
 ui wait 1500
