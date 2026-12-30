@@ -12607,6 +12607,9 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SecretProduct);
 	stream.Serialize(PsiWarnAnim);
 	stream.Serialize(PadPassFrame);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(EMPulseTarget);
+	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
 		Forget_Anim_Writes();

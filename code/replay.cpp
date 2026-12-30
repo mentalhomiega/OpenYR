@@ -160,7 +160,6 @@ struct BesideType
 	std::vector<BeaconClass> Beacons;
 	ObjectOrder Order;
 	std::vector<std::pair<int, int>> RadiationTimers;
-	std::vector<std::pair<int, Cell>> PulseTargets;		// The place of each EM pulse cannon that is about to fire, and its cell.
 };
 
 // Where the watcher of a recording can go back to. The match can also start again, from Start and the options it had.
@@ -801,11 +800,6 @@ BesideType Collect_Beside(void)
 	beside.Beacons = Beacons.Copy();
 	beside.Order = Object_Order_Copy();
 	beside.RadiationTimers = RadSiteClass::Copy_Timers();
-	for (int index = 0; index < Buildings.Count(); index++) {
-		if (Buildings[index]->EMPulseTarget != CELL_NONE) {
-			beside.PulseTargets.emplace_back(index, Buildings[index]->EMPulseTarget);
-		}
-	}
 	return(beside);
 }
 
@@ -822,11 +816,6 @@ bool Put_Back_Beside(BesideType const & beside)
 	Beacons.Put_Back(beside.Beacons);
 	Object_Order_Put_Back(beside.Order);
 	RadSiteClass::Put_Back_Timers(beside.RadiationTimers);
-	for (auto const & [index, cell] : beside.PulseTargets) {
-		if (index < Buildings.Count()) {
-			Buildings[index]->EMPulseTarget = cell;
-		}
-	}
 	SimStateHash const hash = Compute_Sim_State_Hash();
 	return(hash.State == beside.Hash.State && hash.Targets == beside.Hash.Targets);
 }
