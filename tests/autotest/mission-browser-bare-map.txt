@@ -1,0 +1,19 @@
+; The mission browser opens when a mission pack holds a map without a [Basic] section. The browser reads only that section and [#include]
+; of each map, and an empty text given to the INI reader read past its end.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/mission-browser-bare-map.txt -Menus -MenuStyle Modern -Mods "src-agent142/tests/autotest/mission-packs-bare-map" -Seconds 90 -Filter "AUTOTEST text|UISCRIPT|Exception"
+; Expected: "AUTOTEST text" names the mission "BARETEST", its file name, and the script ends with "UISCRIPT quit". Before, the game
+; crashed at "UISCRIPT press Campaign" with an access violation in BufferStraw::Get.
+ui waitfor backdrop 60
+ui wait 1500
+ui waitbutton Single Player 60
+ui press Single Player
+ui wait 1200
+ui waitbutton Campaign 60
+ui press Campaign
+ui waitfor missions 60
+ui wait 1500
+ui press Custom
+ui wait 1000
+ui text #title
+ui shot mission-browser-bare-map
+ui quit

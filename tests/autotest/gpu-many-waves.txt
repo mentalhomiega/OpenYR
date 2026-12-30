@@ -1,0 +1,45 @@
+; Checks that the GPU draws a pass that shows twelve shockwaves, each of which reads the picture under it; a pass took at most eight once.
+; The overlay ion-ripple-gpu.ini gives the Grizzly's warhead the whole shockwave, and the blast step sets twelve off in one frame, some over each other.
+; Run it twice. With GpuRender=yes the GPU draws the passes, and "GPU_FALLBACKS 0" is expected twice; with the limit of eight the second line was
+; "GPU_FALLBACKS 61: waves 61". With GpuRender=no the replay check compares the recorded pass with the picture the software drew, and the GPU check compares
+; the GPU's picture of the record with its replay; the filter keeps a line only when the pictures differ or the GPU refuses the pass, so none shows.
+; Run: scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/gpu-many-waves.txt -Seconds 120 -Country 8 -Width 1280 -Height 720 -Settings "[Video]`nGpuRender=yes" -Filter "GPU_FALLBACKS|GPU_DIFF .*(differing [1-9]|waves are more)|GPU_REPLAY .*(unsupported|differing) [1-9]|Exception|: quit"
+10 rules ion-ripple-gpu.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 51 40
+41 own MTNK 53 39
+42 own E1 53 41
+43 own E1 54 42
+45 view 52 40
+90 gpufallbacks
+100 blast AP:1 52 40
+100 blast AP:1 53 41
+100 blast AP:1 49 40
+100 blast AP:1 52 36
+100 blast AP:1 56 40
+100 blast AP:1 52 44
+100 blast AP:1 48 36
+100 blast AP:1 56 36
+100 blast AP:1 48 44
+100 blast AP:1 56 44
+100 blast AP:1 50 42
+100 blast AP:1 54 38
+160 gpufallbacks
+190 gpucheck 1
+191 gpureplay 1
+200 blast AP:1 52 40
+200 blast AP:1 53 41
+200 blast AP:1 49 40
+200 blast AP:1 52 36
+200 blast AP:1 56 40
+200 blast AP:1 52 44
+200 blast AP:1 48 36
+200 blast AP:1 56 36
+200 blast AP:1 48 44
+200 blast AP:1 56 44
+200 blast AP:1 50 42
+200 blast AP:1 54 38
+300 gpucheck 0
+301 gpureplay 0
+302 quit
