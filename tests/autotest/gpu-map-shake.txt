@@ -1,0 +1,26 @@
+; The screen shake moves a map view that the graphics card drew along with the rest of the picture, at zoom 1 and zoomed out.
+; Expected: the screen lines show the offset of each shake, and in the shots gpushake-b-start and gpushake-f-zoomshake the map has moved as far as the
+; command strip and the sidebar have, the same as with GpuRender=no. Before the fix the map stood still while the interface shook.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/gpu-map-shake.txt -Map XMP29U2.MAP -AIPlayers 1 -Width 1280 -Height 720 -Seconds 240 -Settings "[Options]`nInterfaceStyle=Classic`n[Video]`nGpuRender=yes" -Filter "AUTOTEST   screen|GPU_FALLBACKS|Exception|: quit"
+5 rules gpu-map-shake.ini
+10 command CenterBase
+12 reveal
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+40 view 53 40
+100 windowshot gpushake-a-still asis
+110 shake CometWH
+110 screen
+110 windowshot gpushake-b-start asis
+111 screen
+111 windowshot gpushake-c-next asis
+113 screen
+113 windowshot gpushake-d-back asis
+150 zoom 0.7
+160 windowshot gpushake-e-zoomstill asis
+170 shake CometWH
+170 windowshot gpushake-f-zoomshake asis
+173 screen
+173 windowshot gpushake-g-zoomback asis
+190 gpufallbacks
+200 quit
