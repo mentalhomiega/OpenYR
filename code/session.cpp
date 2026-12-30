@@ -70,6 +70,7 @@
 #include "deploymentconfig.h"
 #include "gamedirs.h"		// for Search_Files.
 #include "globals.h"
+#include "goptions.h"
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "mixfile.h"
@@ -2211,6 +2212,15 @@ void SessionClass::Forget_Last_Match(void)
 	Clear_Vector(&Computers);
 	Options.Reset_Unoffered();
 	MPMode_Clear_Current();
+}
+
+
+void SessionClass::Set_Mission_Options(void)
+{
+	Options.SWAllowed = true;
+	Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
+	Options.Bases = Rule->IsMPBasesOn;
+	::Options.Give_Back_Game_Speed();
 }
 
 

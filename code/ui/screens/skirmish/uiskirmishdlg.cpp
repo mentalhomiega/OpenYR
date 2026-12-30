@@ -478,7 +478,7 @@ static void Commit(UISkirmishState const & state)
 	UI_Room_Write_Session(state);
 	// A skirmish has no switch for this and keeps the rules' own answer.
 	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
-	Options.GameSpeed = Session.Options.GameSpeed;
+	Options.Play_Match_At(Session.Options.GameSpeed);
 
 	Seat_Players(state);
 

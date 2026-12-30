@@ -2650,6 +2650,9 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	Rule->Addition(ini);
 	Limit_RA2_Player_Types(ini);
 	DebugString("Finished Rule->Addition() with scenario overrides\n");
+	if (Session.Type == GAME_NORMAL) {
+		Session.Set_Mission_Options();
+	}
 	HouseTypeClass::Prepare_RA2_Numbering(ini);
 	AutoTest_Require_RA2_Numbering(HouseTypeClass::RA2_Numbering_Loaded());
 	MapParse::Begin_Map(Scen->ScenarioName, Log_Map_Problem);

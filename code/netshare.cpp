@@ -606,10 +606,8 @@ bool DecodePubGameopt(char * options, char * name)
 		Seed = atol(token);
 	}
 
+	// The host's own game speed. The match plays at the speed of the lobby, further on in the packet.
 	token = strtok(NULL, ",");
-	if (token != NULL) {
-		Options.GameSpeed = atol(token);
-	}
 
 	token = strtok(NULL, ",");
 	if (token != NULL) {
@@ -943,7 +941,7 @@ void PregameSetup(void)
 	Frame = 0;
 	Session.NumPlayers = Session.Players.Count();
 	DebugString("Pregame setup for %d players.\n", Session.NumPlayers);
-	Options.GameSpeed = Session.Options.GameSpeed;
+	Options.Play_Match_At(Session.Options.GameSpeed);
 	Session.CommProtocol = DEFAULT_COMM_PROTOCOL;
 	Commit_Session_Specials();
 }

@@ -604,6 +604,10 @@ class SessionClass
 		// Forgets the setup of the last match of this run that the next one may leave unsaid.
 		void Forget_Last_Match(void);
 
+		// Gives a mission the options its rules name and the player's own game speed, whatever a lobby last chose. Call it once
+		// the rules are read.
+		void Set_Mission_Options(void);
+
 		// Sets this machine's house and colour, and makes the colour the preferred one too.
 		void Set_Local_Look(int house, int color, unsigned int custom)
 		{
