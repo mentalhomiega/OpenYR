@@ -4,6 +4,7 @@
 ; (grantunit) stand in for what a player builds. The Robot Tanks destroy the eight Bio Reactors (Einstein is rescued),
 ; then sweep Yuri's base type by type, strike and wait for the type to be gone, and hunt the
 ; Slave Miners and their deployed refineries, also those that have moved to another ore field. 'It's OVER!' needs every Yuri building and unit destroyed.
+; Meanwhile the four Grizzlies at home attack the Initiates and the Yuri Clone that come for the Robot Control Center, without which the Robot Tanks stop.
 ; At the end the Robot Tanks come home for the Yuri Clone at the power plants (82,175): he takes over a Grizzly there,
 ; and the mission is won only when he is dead too.
 ; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all04-play.txt -Campaign -Map ALL04DMD.MAP -Width 800 -Height 600 -Seconds 600 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
@@ -209,226 +210,448 @@ ui briefing
 2940 strikeobj YACNST 140 45 30 land ROBO
 2941 waitgone YACNST 140 45 30 250
 2942 strikeobj YACNST 140 45 30 land ROBO
+2942 strikeobj INIT 78 172 14 land MTNK
+2942 strikeobj YURI 78 172 14 land MTNK
 2943 waitgone YACNST 140 45 30 250
 2944 strikeobj YACNST 140 45 30 land ROBO
+2944 strikeobj INIT 78 172 14 land MTNK
+2944 strikeobj YURI 78 172 14 land MTNK
 2945 waitgone YACNST 140 45 30 250
 2946 strikeobj YACNST 140 45 30 land ROBO
+2946 strikeobj INIT 78 172 14 land MTNK
+2946 strikeobj YURI 78 172 14 land MTNK
 2947 waitgone YACNST 140 45 30 250
 2948 strikeobj YACNST 140 45 30 land ROBO
+2948 strikeobj INIT 78 172 14 land MTNK
+2948 strikeobj YURI 78 172 14 land MTNK
 2949 waitgone YACNST 140 45 30 250
 2950 strikeobj YACNST 140 45 30 land ROBO
+2950 strikeobj INIT 78 172 14 land MTNK
+2950 strikeobj YURI 78 172 14 land MTNK
 2951 waitgone YACNST 140 45 30 250
 2952 strikeobj YACNST 140 45 30 land ROBO
+2952 strikeobj INIT 78 172 14 land MTNK
+2952 strikeobj YURI 78 172 14 land MTNK
 2953 waitgone YACNST 140 45 30 250
 2954 strikeobj YACNST 140 45 30 land ROBO
+2954 strikeobj INIT 78 172 14 land MTNK
+2954 strikeobj YURI 78 172 14 land MTNK
 2955 waitgone YACNST 140 45 30 250
 2956 strikeobj YAWEAP 140 45 30 land ROBO
+2956 strikeobj INIT 78 172 14 land MTNK
+2956 strikeobj YURI 78 172 14 land MTNK
 2957 waitgone YAWEAP 140 45 30 250
 2958 strikeobj YAWEAP 140 45 30 land ROBO
+2958 strikeobj INIT 78 172 14 land MTNK
+2958 strikeobj YURI 78 172 14 land MTNK
 2959 waitgone YAWEAP 140 45 30 250
 2960 strikeobj YAWEAP 140 45 30 land ROBO
+2960 strikeobj INIT 78 172 14 land MTNK
+2960 strikeobj YURI 78 172 14 land MTNK
 2961 waitgone YAWEAP 140 45 30 250
 2962 strikeobj YAWEAP 140 45 30 land ROBO
+2962 strikeobj INIT 78 172 14 land MTNK
+2962 strikeobj YURI 78 172 14 land MTNK
 2963 waitgone YAWEAP 140 45 30 250
 2964 strikeobj YAWEAP 140 45 30 land ROBO
+2964 strikeobj INIT 78 172 14 land MTNK
+2964 strikeobj YURI 78 172 14 land MTNK
 2965 waitgone YAWEAP 140 45 30 250
 2966 strikeobj YAWEAP 140 45 30 land ROBO
+2966 strikeobj INIT 78 172 14 land MTNK
+2966 strikeobj YURI 78 172 14 land MTNK
 2967 waitgone YAWEAP 140 45 30 250
 2968 strikeobj YAWEAP 140 45 30 land ROBO
+2968 strikeobj INIT 78 172 14 land MTNK
+2968 strikeobj YURI 78 172 14 land MTNK
 2969 waitgone YAWEAP 140 45 30 250
 2970 strikeobj YAWEAP 140 45 30 land ROBO
+2970 strikeobj INIT 78 172 14 land MTNK
+2970 strikeobj YURI 78 172 14 land MTNK
 2971 waitgone YAWEAP 140 45 30 250
 2972 strikeobj YABRCK 140 45 30 land ROBO
+2972 strikeobj INIT 78 172 14 land MTNK
+2972 strikeobj YURI 78 172 14 land MTNK
 2973 waitgone YABRCK 140 45 30 250
 2974 strikeobj YABRCK 140 45 30 land ROBO
+2974 strikeobj INIT 78 172 14 land MTNK
+2974 strikeobj YURI 78 172 14 land MTNK
 2975 waitgone YABRCK 140 45 30 250
 2976 strikeobj YABRCK 140 45 30 land ROBO
+2976 strikeobj INIT 78 172 14 land MTNK
+2976 strikeobj YURI 78 172 14 land MTNK
 2977 waitgone YABRCK 140 45 30 250
 2978 strikeobj YABRCK 140 45 30 land ROBO
+2978 strikeobj INIT 78 172 14 land MTNK
+2978 strikeobj YURI 78 172 14 land MTNK
 2979 waitgone YABRCK 140 45 30 250
 2980 strikeobj YABRCK 140 45 30 land ROBO
+2980 strikeobj INIT 78 172 14 land MTNK
+2980 strikeobj YURI 78 172 14 land MTNK
 2981 waitgone YABRCK 140 45 30 250
 2982 strikeobj YABRCK 140 45 30 land ROBO
+2982 strikeobj INIT 78 172 14 land MTNK
+2982 strikeobj YURI 78 172 14 land MTNK
 2983 waitgone YABRCK 140 45 30 250
 2984 strikeobj YABRCK 140 45 30 land ROBO
+2984 strikeobj INIT 78 172 14 land MTNK
+2984 strikeobj YURI 78 172 14 land MTNK
 2985 waitgone YABRCK 140 45 30 250
 2986 strikeobj YABRCK 140 45 30 land ROBO
+2986 strikeobj INIT 78 172 14 land MTNK
+2986 strikeobj YURI 78 172 14 land MTNK
 2987 waitgone YABRCK 140 45 30 250
 2988 strikeobj NAPSIS 140 45 30 land ROBO
+2988 strikeobj INIT 78 172 14 land MTNK
+2988 strikeobj YURI 78 172 14 land MTNK
 2989 waitgone NAPSIS 140 45 30 250
 2990 strikeobj NAPSIS 140 45 30 land ROBO
+2990 strikeobj INIT 78 172 14 land MTNK
+2990 strikeobj YURI 78 172 14 land MTNK
 2991 waitgone NAPSIS 140 45 30 250
 2992 strikeobj NAPSIS 140 45 30 land ROBO
+2992 strikeobj INIT 78 172 14 land MTNK
+2992 strikeobj YURI 78 172 14 land MTNK
 2993 waitgone NAPSIS 140 45 30 250
 2994 strikeobj NAPSIS 140 45 30 land ROBO
+2994 strikeobj INIT 78 172 14 land MTNK
+2994 strikeobj YURI 78 172 14 land MTNK
 2995 waitgone NAPSIS 140 45 30 250
 2996 strikeobj NAPSIS 140 45 30 land ROBO
+2996 strikeobj INIT 78 172 14 land MTNK
+2996 strikeobj YURI 78 172 14 land MTNK
 2997 waitgone NAPSIS 140 45 30 250
 2998 strikeobj NAPSIS 140 45 30 land ROBO
+2998 strikeobj INIT 78 172 14 land MTNK
+2998 strikeobj YURI 78 172 14 land MTNK
 2999 waitgone NAPSIS 140 45 30 250
 3000 strikeobj NAPSIS 140 45 30 land ROBO
+3000 strikeobj INIT 78 172 14 land MTNK
+3000 strikeobj YURI 78 172 14 land MTNK
 3001 waitgone NAPSIS 140 45 30 250
 3002 strikeobj NAPSIS 140 45 30 land ROBO
+3002 strikeobj INIT 78 172 14 land MTNK
+3002 strikeobj YURI 78 172 14 land MTNK
 3003 waitgone NAPSIS 140 45 30 250
 3004 strikeobj NACLON 140 45 30 land ROBO
+3004 strikeobj INIT 78 172 14 land MTNK
+3004 strikeobj YURI 78 172 14 land MTNK
 3005 waitgone NACLON 140 45 30 250
 3006 strikeobj NACLON 140 45 30 land ROBO
+3006 strikeobj INIT 78 172 14 land MTNK
+3006 strikeobj YURI 78 172 14 land MTNK
 3007 waitgone NACLON 140 45 30 250
 3008 strikeobj NACLON 140 45 30 land ROBO
+3008 strikeobj INIT 78 172 14 land MTNK
+3008 strikeobj YURI 78 172 14 land MTNK
 3009 waitgone NACLON 140 45 30 250
 3010 strikeobj NACLON 140 45 30 land ROBO
+3010 strikeobj INIT 78 172 14 land MTNK
+3010 strikeobj YURI 78 172 14 land MTNK
 3011 waitgone NACLON 140 45 30 250
 3012 strikeobj NACLON 140 45 30 land ROBO
+3012 strikeobj INIT 78 172 14 land MTNK
+3012 strikeobj YURI 78 172 14 land MTNK
 3013 waitgone NACLON 140 45 30 250
 3014 strikeobj NACLON 140 45 30 land ROBO
+3014 strikeobj INIT 78 172 14 land MTNK
+3014 strikeobj YURI 78 172 14 land MTNK
 3015 waitgone NACLON 140 45 30 250
 3016 strikeobj NACLON 140 45 30 land ROBO
+3016 strikeobj INIT 78 172 14 land MTNK
+3016 strikeobj YURI 78 172 14 land MTNK
 3017 waitgone NACLON 140 45 30 250
 3018 strikeobj NACLON 140 45 30 land ROBO
+3018 strikeobj INIT 78 172 14 land MTNK
+3018 strikeobj YURI 78 172 14 land MTNK
 3019 waitgone NACLON 140 45 30 250
 3020 strikeobj YATECH 140 45 30 land ROBO
+3020 strikeobj INIT 78 172 14 land MTNK
+3020 strikeobj YURI 78 172 14 land MTNK
 3021 waitgone YATECH 140 45 30 250
 3022 strikeobj YATECH 140 45 30 land ROBO
+3022 strikeobj INIT 78 172 14 land MTNK
+3022 strikeobj YURI 78 172 14 land MTNK
 3023 waitgone YATECH 140 45 30 250
 3024 strikeobj YATECH 140 45 30 land ROBO
+3024 strikeobj INIT 78 172 14 land MTNK
+3024 strikeobj YURI 78 172 14 land MTNK
 3025 waitgone YATECH 140 45 30 250
 3026 strikeobj YATECH 140 45 30 land ROBO
+3026 strikeobj INIT 78 172 14 land MTNK
+3026 strikeobj YURI 78 172 14 land MTNK
 3027 waitgone YATECH 140 45 30 250
 3028 strikeobj YATECH 140 45 30 land ROBO
+3028 strikeobj INIT 78 172 14 land MTNK
+3028 strikeobj YURI 78 172 14 land MTNK
 3029 waitgone YATECH 140 45 30 250
 3030 strikeobj YATECH 140 45 30 land ROBO
+3030 strikeobj INIT 78 172 14 land MTNK
+3030 strikeobj YURI 78 172 14 land MTNK
 3031 waitgone YATECH 140 45 30 250
 3032 strikeobj YATECH 140 45 30 land ROBO
+3032 strikeobj INIT 78 172 14 land MTNK
+3032 strikeobj YURI 78 172 14 land MTNK
 3033 waitgone YATECH 140 45 30 250
 3034 strikeobj YATECH 140 45 30 land ROBO
+3034 strikeobj INIT 78 172 14 land MTNK
+3034 strikeobj YURI 78 172 14 land MTNK
 3035 waitgone YATECH 140 45 30 250
 3036 strikeobj YAGGUN 140 45 30 land ROBO
+3036 strikeobj INIT 78 172 14 land MTNK
+3036 strikeobj YURI 78 172 14 land MTNK
 3037 waitgone YAGGUN 140 45 30 250
 3038 strikeobj YAGGUN 140 45 30 land ROBO
+3038 strikeobj INIT 78 172 14 land MTNK
+3038 strikeobj YURI 78 172 14 land MTNK
 3039 waitgone YAGGUN 140 45 30 250
 3040 strikeobj YAGGUN 140 45 30 land ROBO
+3040 strikeobj INIT 78 172 14 land MTNK
+3040 strikeobj YURI 78 172 14 land MTNK
 3041 waitgone YAGGUN 140 45 30 250
 3042 strikeobj YAGGUN 140 45 30 land ROBO
+3042 strikeobj INIT 78 172 14 land MTNK
+3042 strikeobj YURI 78 172 14 land MTNK
 3043 waitgone YAGGUN 140 45 30 250
 3044 strikeobj YAGGUN 140 45 30 land ROBO
+3044 strikeobj INIT 78 172 14 land MTNK
+3044 strikeobj YURI 78 172 14 land MTNK
 3045 waitgone YAGGUN 140 45 30 250
 3046 strikeobj YAGGUN 140 45 30 land ROBO
+3046 strikeobj INIT 78 172 14 land MTNK
+3046 strikeobj YURI 78 172 14 land MTNK
 3047 waitgone YAGGUN 140 45 30 250
 3048 strikeobj YAGGUN 140 45 30 land ROBO
+3048 strikeobj INIT 78 172 14 land MTNK
+3048 strikeobj YURI 78 172 14 land MTNK
 3049 waitgone YAGGUN 140 45 30 250
 3050 strikeobj YAGGUN 140 45 30 land ROBO
+3050 strikeobj INIT 78 172 14 land MTNK
+3050 strikeobj YURI 78 172 14 land MTNK
 3051 waitgone YAGGUN 140 45 30 250
 3052 strikeobj YAPSYT 140 45 30 land ROBO
+3052 strikeobj INIT 78 172 14 land MTNK
+3052 strikeobj YURI 78 172 14 land MTNK
 3053 waitgone YAPSYT 140 45 30 250
 3054 strikeobj YAPSYT 140 45 30 land ROBO
+3054 strikeobj INIT 78 172 14 land MTNK
+3054 strikeobj YURI 78 172 14 land MTNK
 3055 waitgone YAPSYT 140 45 30 250
 3056 strikeobj YAPSYT 140 45 30 land ROBO
+3056 strikeobj INIT 78 172 14 land MTNK
+3056 strikeobj YURI 78 172 14 land MTNK
 3057 waitgone YAPSYT 140 45 30 250
 3058 strikeobj YAPSYT 140 45 30 land ROBO
+3058 strikeobj INIT 78 172 14 land MTNK
+3058 strikeobj YURI 78 172 14 land MTNK
 3059 waitgone YAPSYT 140 45 30 250
 3060 strikeobj YAPSYT 140 45 30 land ROBO
+3060 strikeobj INIT 78 172 14 land MTNK
+3060 strikeobj YURI 78 172 14 land MTNK
 3061 waitgone YAPSYT 140 45 30 250
 3062 strikeobj YAPSYT 140 45 30 land ROBO
+3062 strikeobj INIT 78 172 14 land MTNK
+3062 strikeobj YURI 78 172 14 land MTNK
 3063 waitgone YAPSYT 140 45 30 250
 3064 strikeobj YAPSYT 140 45 30 land ROBO
+3064 strikeobj INIT 78 172 14 land MTNK
+3064 strikeobj YURI 78 172 14 land MTNK
 3065 waitgone YAPSYT 140 45 30 250
 3066 strikeobj YAPSYT 140 45 30 land ROBO
+3066 strikeobj INIT 78 172 14 land MTNK
+3066 strikeobj YURI 78 172 14 land MTNK
 3067 waitgone YAPSYT 140 45 30 250
 3068 strikeobj YAPOWR 140 45 30 land ROBO
+3068 strikeobj INIT 78 172 14 land MTNK
+3068 strikeobj YURI 78 172 14 land MTNK
 3069 waitgone YAPOWR 140 45 30 250
 3070 strikeobj YAPOWR 140 45 30 land ROBO
+3070 strikeobj INIT 78 172 14 land MTNK
+3070 strikeobj YURI 78 172 14 land MTNK
 3071 waitgone YAPOWR 140 45 30 250
 3072 strikeobj YAPOWR 140 45 30 land ROBO
+3072 strikeobj INIT 78 172 14 land MTNK
+3072 strikeobj YURI 78 172 14 land MTNK
 3073 waitgone YAPOWR 140 45 30 250
 3074 strikeobj YAPOWR 140 45 30 land ROBO
+3074 strikeobj INIT 78 172 14 land MTNK
+3074 strikeobj YURI 78 172 14 land MTNK
 3075 waitgone YAPOWR 140 45 30 250
 3076 strikeobj YAPOWR 140 45 30 land ROBO
+3076 strikeobj INIT 78 172 14 land MTNK
+3076 strikeobj YURI 78 172 14 land MTNK
 3077 waitgone YAPOWR 140 45 30 250
 3078 strikeobj YAPOWR 140 45 30 land ROBO
+3078 strikeobj INIT 78 172 14 land MTNK
+3078 strikeobj YURI 78 172 14 land MTNK
 3079 waitgone YAPOWR 140 45 30 250
 3080 strikeobj YAPOWR 140 45 30 land ROBO
+3080 strikeobj INIT 78 172 14 land MTNK
+3080 strikeobj YURI 78 172 14 land MTNK
 3081 waitgone YAPOWR 140 45 30 250
 3082 strikeobj YAPOWR 140 45 30 land ROBO
+3082 strikeobj INIT 78 172 14 land MTNK
+3082 strikeobj YURI 78 172 14 land MTNK
 3083 waitgone YAPOWR 140 45 30 250
 3084 strikeobj INIT 140 45 30 land ROBO
+3084 strikeobj INIT 78 172 14 land MTNK
+3084 strikeobj YURI 78 172 14 land MTNK
 3085 waitgone INIT 140 45 30 250
 3086 strikeobj INIT 140 45 30 land ROBO
+3086 strikeobj INIT 78 172 14 land MTNK
+3086 strikeobj YURI 78 172 14 land MTNK
 3087 waitgone INIT 140 45 30 250
 3088 strikeobj INIT 140 45 30 land ROBO
+3088 strikeobj INIT 78 172 14 land MTNK
+3088 strikeobj YURI 78 172 14 land MTNK
 3089 waitgone INIT 140 45 30 250
 3090 strikeobj INIT 140 45 30 land ROBO
+3090 strikeobj INIT 78 172 14 land MTNK
+3090 strikeobj YURI 78 172 14 land MTNK
 3091 waitgone INIT 140 45 30 250
 3092 strikeobj INIT 140 45 30 land ROBO
+3092 strikeobj INIT 78 172 14 land MTNK
+3092 strikeobj YURI 78 172 14 land MTNK
 3093 waitgone INIT 140 45 30 250
 3094 strikeobj INIT 140 45 30 land ROBO
+3094 strikeobj INIT 78 172 14 land MTNK
+3094 strikeobj YURI 78 172 14 land MTNK
 3095 waitgone INIT 140 45 30 250
 3096 strikeobj INIT 140 45 30 land ROBO
+3096 strikeobj INIT 78 172 14 land MTNK
+3096 strikeobj YURI 78 172 14 land MTNK
 3097 waitgone INIT 140 45 30 250
 3098 strikeobj INIT 140 45 30 land ROBO
+3098 strikeobj INIT 78 172 14 land MTNK
+3098 strikeobj YURI 78 172 14 land MTNK
 3099 waitgone INIT 140 45 30 250
 3100 strikeobj YURI 140 45 30 land ROBO
+3100 strikeobj INIT 78 172 14 land MTNK
+3100 strikeobj YURI 78 172 14 land MTNK
 3101 waitgone YURI 140 45 30 250
 3102 strikeobj YURI 140 45 30 land ROBO
+3102 strikeobj INIT 78 172 14 land MTNK
+3102 strikeobj YURI 78 172 14 land MTNK
 3103 waitgone YURI 140 45 30 250
 3104 strikeobj YURI 140 45 30 land ROBO
+3104 strikeobj INIT 78 172 14 land MTNK
+3104 strikeobj YURI 78 172 14 land MTNK
 3105 waitgone YURI 140 45 30 250
 3106 strikeobj YURI 140 45 30 land ROBO
+3106 strikeobj INIT 78 172 14 land MTNK
+3106 strikeobj YURI 78 172 14 land MTNK
 3107 waitgone YURI 140 45 30 250
 3108 strikeobj YURI 140 45 30 land ROBO
+3108 strikeobj INIT 78 172 14 land MTNK
+3108 strikeobj YURI 78 172 14 land MTNK
 3109 waitgone YURI 140 45 30 250
 3110 strikeobj YURI 140 45 30 land ROBO
+3110 strikeobj INIT 78 172 14 land MTNK
+3110 strikeobj YURI 78 172 14 land MTNK
 3111 waitgone YURI 140 45 30 250
 3112 strikeobj YURI 140 45 30 land ROBO
+3112 strikeobj INIT 78 172 14 land MTNK
+3112 strikeobj YURI 78 172 14 land MTNK
 3113 waitgone YURI 140 45 30 250
 3114 strikeobj YURI 140 45 30 land ROBO
+3114 strikeobj INIT 78 172 14 land MTNK
+3114 strikeobj YURI 78 172 14 land MTNK
 3115 waitgone YURI 140 45 30 250
 3116 strikeobj YHVR 140 45 30 land ROBO
+3116 strikeobj INIT 78 172 14 land MTNK
+3116 strikeobj YURI 78 172 14 land MTNK
 3117 waitgone YHVR 140 45 30 250
 3118 strikeobj YHVR 140 45 30 land ROBO
+3118 strikeobj INIT 78 172 14 land MTNK
+3118 strikeobj YURI 78 172 14 land MTNK
 3119 waitgone YHVR 140 45 30 250
 3120 strikeobj YHVR 140 45 30 land ROBO
+3120 strikeobj INIT 78 172 14 land MTNK
+3120 strikeobj YURI 78 172 14 land MTNK
 3121 waitgone YHVR 140 45 30 250
 3122 strikeobj YHVR 140 45 30 land ROBO
+3122 strikeobj INIT 78 172 14 land MTNK
+3122 strikeobj YURI 78 172 14 land MTNK
 3123 waitgone YHVR 140 45 30 250
 3124 strikeobj YHVR 140 45 30 land ROBO
+3124 strikeobj INIT 78 172 14 land MTNK
+3124 strikeobj YURI 78 172 14 land MTNK
 3125 waitgone YHVR 140 45 30 250
 3126 strikeobj YHVR 140 45 30 land ROBO
+3126 strikeobj INIT 78 172 14 land MTNK
+3126 strikeobj YURI 78 172 14 land MTNK
 3127 waitgone YHVR 140 45 30 250
 3128 strikeobj YHVR 140 45 30 land ROBO
+3128 strikeobj INIT 78 172 14 land MTNK
+3128 strikeobj YURI 78 172 14 land MTNK
 3129 waitgone YHVR 140 45 30 250
 3130 strikeobj YHVR 140 45 30 land ROBO
+3130 strikeobj INIT 78 172 14 land MTNK
+3130 strikeobj YURI 78 172 14 land MTNK
 3131 waitgone YHVR 140 45 30 250
 3132 strikeobj YTNK 140 45 30 land ROBO
+3132 strikeobj INIT 78 172 14 land MTNK
+3132 strikeobj YURI 78 172 14 land MTNK
 3133 waitgone YTNK 140 45 30 250
 3134 strikeobj YTNK 140 45 30 land ROBO
+3134 strikeobj INIT 78 172 14 land MTNK
+3134 strikeobj YURI 78 172 14 land MTNK
 3135 waitgone YTNK 140 45 30 250
 3136 strikeobj YTNK 140 45 30 land ROBO
+3136 strikeobj INIT 78 172 14 land MTNK
+3136 strikeobj YURI 78 172 14 land MTNK
 3137 waitgone YTNK 140 45 30 250
 3138 strikeobj YTNK 140 45 30 land ROBO
+3138 strikeobj INIT 78 172 14 land MTNK
+3138 strikeobj YURI 78 172 14 land MTNK
 3139 waitgone YTNK 140 45 30 250
 3140 strikeobj YTNK 140 45 30 land ROBO
+3140 strikeobj INIT 78 172 14 land MTNK
+3140 strikeobj YURI 78 172 14 land MTNK
 3141 waitgone YTNK 140 45 30 250
 3142 strikeobj YTNK 140 45 30 land ROBO
+3142 strikeobj INIT 78 172 14 land MTNK
+3142 strikeobj YURI 78 172 14 land MTNK
 3143 waitgone YTNK 140 45 30 250
 3144 strikeobj YTNK 140 45 30 land ROBO
+3144 strikeobj INIT 78 172 14 land MTNK
+3144 strikeobj YURI 78 172 14 land MTNK
 3145 waitgone YTNK 140 45 30 250
 3146 strikeobj YTNK 140 45 30 land ROBO
+3146 strikeobj INIT 78 172 14 land MTNK
+3146 strikeobj YURI 78 172 14 land MTNK
 3147 waitgone YTNK 140 45 30 250
 3148 strikeobj LTNK 140 45 30 land ROBO
+3148 strikeobj INIT 78 172 14 land MTNK
+3148 strikeobj YURI 78 172 14 land MTNK
 3149 waitgone LTNK 140 45 30 250
 3150 strikeobj LTNK 140 45 30 land ROBO
+3150 strikeobj INIT 78 172 14 land MTNK
+3150 strikeobj YURI 78 172 14 land MTNK
 3151 waitgone LTNK 140 45 30 250
 3152 strikeobj LTNK 140 45 30 land ROBO
+3152 strikeobj INIT 78 172 14 land MTNK
+3152 strikeobj YURI 78 172 14 land MTNK
 3153 waitgone LTNK 140 45 30 250
 3154 strikeobj LTNK 140 45 30 land ROBO
+3154 strikeobj INIT 78 172 14 land MTNK
+3154 strikeobj YURI 78 172 14 land MTNK
 3155 waitgone LTNK 140 45 30 250
 3156 strikeobj LTNK 140 45 30 land ROBO
+3156 strikeobj INIT 78 172 14 land MTNK
+3156 strikeobj YURI 78 172 14 land MTNK
 3157 waitgone LTNK 140 45 30 250
 3158 strikeobj LTNK 140 45 30 land ROBO
+3158 strikeobj INIT 78 172 14 land MTNK
+3158 strikeobj YURI 78 172 14 land MTNK
 3159 waitgone LTNK 140 45 30 250
 3160 strikeobj LTNK 140 45 30 land ROBO
+3160 strikeobj INIT 78 172 14 land MTNK
+3160 strikeobj YURI 78 172 14 land MTNK
 3161 waitgone LTNK 140 45 30 250
 3162 strikeobj LTNK 140 45 30 land ROBO
+3162 strikeobj INIT 78 172 14 land MTNK
+3162 strikeobj YURI 78 172 14 land MTNK
 3163 waitgone LTNK 140 45 30 250
 3164 strikeobj YAREFN 129 73 15 land ROBO
 3165 waitgone YAREFN 129 73 15 250
@@ -498,228 +721,452 @@ ui briefing
 3229 counts YuriCountry
 3230 counts Americans
 3231 strikeobj YACNST 140 45 30 land ROBO
+3231 strikeobj INIT 78 172 14 land MTNK
+3231 strikeobj YURI 78 172 14 land MTNK
 3232 waitgone YACNST 140 45 30 250
 3233 strikeobj YACNST 140 45 30 land ROBO
+3233 strikeobj INIT 78 172 14 land MTNK
+3233 strikeobj YURI 78 172 14 land MTNK
 3234 waitgone YACNST 140 45 30 250
 3235 strikeobj YACNST 140 45 30 land ROBO
+3235 strikeobj INIT 78 172 14 land MTNK
+3235 strikeobj YURI 78 172 14 land MTNK
 3236 waitgone YACNST 140 45 30 250
 3237 strikeobj YACNST 140 45 30 land ROBO
+3237 strikeobj INIT 78 172 14 land MTNK
+3237 strikeobj YURI 78 172 14 land MTNK
 3238 waitgone YACNST 140 45 30 250
 3239 strikeobj YACNST 140 45 30 land ROBO
+3239 strikeobj INIT 78 172 14 land MTNK
+3239 strikeobj YURI 78 172 14 land MTNK
 3240 waitgone YACNST 140 45 30 250
 3241 strikeobj YACNST 140 45 30 land ROBO
+3241 strikeobj INIT 78 172 14 land MTNK
+3241 strikeobj YURI 78 172 14 land MTNK
 3242 waitgone YACNST 140 45 30 250
 3243 strikeobj YACNST 140 45 30 land ROBO
+3243 strikeobj INIT 78 172 14 land MTNK
+3243 strikeobj YURI 78 172 14 land MTNK
 3244 waitgone YACNST 140 45 30 250
 3245 strikeobj YACNST 140 45 30 land ROBO
+3245 strikeobj INIT 78 172 14 land MTNK
+3245 strikeobj YURI 78 172 14 land MTNK
 3246 waitgone YACNST 140 45 30 250
 3247 strikeobj YAWEAP 140 45 30 land ROBO
+3247 strikeobj INIT 78 172 14 land MTNK
+3247 strikeobj YURI 78 172 14 land MTNK
 3248 waitgone YAWEAP 140 45 30 250
 3249 strikeobj YAWEAP 140 45 30 land ROBO
+3249 strikeobj INIT 78 172 14 land MTNK
+3249 strikeobj YURI 78 172 14 land MTNK
 3250 waitgone YAWEAP 140 45 30 250
 3251 strikeobj YAWEAP 140 45 30 land ROBO
+3251 strikeobj INIT 78 172 14 land MTNK
+3251 strikeobj YURI 78 172 14 land MTNK
 3252 waitgone YAWEAP 140 45 30 250
 3253 strikeobj YAWEAP 140 45 30 land ROBO
+3253 strikeobj INIT 78 172 14 land MTNK
+3253 strikeobj YURI 78 172 14 land MTNK
 3254 waitgone YAWEAP 140 45 30 250
 3255 strikeobj YAWEAP 140 45 30 land ROBO
+3255 strikeobj INIT 78 172 14 land MTNK
+3255 strikeobj YURI 78 172 14 land MTNK
 3256 waitgone YAWEAP 140 45 30 250
 3257 strikeobj YAWEAP 140 45 30 land ROBO
+3257 strikeobj INIT 78 172 14 land MTNK
+3257 strikeobj YURI 78 172 14 land MTNK
 3258 waitgone YAWEAP 140 45 30 250
 3259 strikeobj YAWEAP 140 45 30 land ROBO
+3259 strikeobj INIT 78 172 14 land MTNK
+3259 strikeobj YURI 78 172 14 land MTNK
 3260 waitgone YAWEAP 140 45 30 250
 3261 strikeobj YAWEAP 140 45 30 land ROBO
+3261 strikeobj INIT 78 172 14 land MTNK
+3261 strikeobj YURI 78 172 14 land MTNK
 3262 waitgone YAWEAP 140 45 30 250
 3263 strikeobj YABRCK 140 45 30 land ROBO
+3263 strikeobj INIT 78 172 14 land MTNK
+3263 strikeobj YURI 78 172 14 land MTNK
 3264 waitgone YABRCK 140 45 30 250
 3265 strikeobj YABRCK 140 45 30 land ROBO
+3265 strikeobj INIT 78 172 14 land MTNK
+3265 strikeobj YURI 78 172 14 land MTNK
 3266 waitgone YABRCK 140 45 30 250
 3267 strikeobj YABRCK 140 45 30 land ROBO
+3267 strikeobj INIT 78 172 14 land MTNK
+3267 strikeobj YURI 78 172 14 land MTNK
 3268 waitgone YABRCK 140 45 30 250
 3269 strikeobj YABRCK 140 45 30 land ROBO
+3269 strikeobj INIT 78 172 14 land MTNK
+3269 strikeobj YURI 78 172 14 land MTNK
 3270 waitgone YABRCK 140 45 30 250
 3271 strikeobj YABRCK 140 45 30 land ROBO
+3271 strikeobj INIT 78 172 14 land MTNK
+3271 strikeobj YURI 78 172 14 land MTNK
 3272 waitgone YABRCK 140 45 30 250
 3273 strikeobj YABRCK 140 45 30 land ROBO
+3273 strikeobj INIT 78 172 14 land MTNK
+3273 strikeobj YURI 78 172 14 land MTNK
 3274 waitgone YABRCK 140 45 30 250
 3275 strikeobj YABRCK 140 45 30 land ROBO
+3275 strikeobj INIT 78 172 14 land MTNK
+3275 strikeobj YURI 78 172 14 land MTNK
 3276 waitgone YABRCK 140 45 30 250
 3277 strikeobj YABRCK 140 45 30 land ROBO
+3277 strikeobj INIT 78 172 14 land MTNK
+3277 strikeobj YURI 78 172 14 land MTNK
 3278 waitgone YABRCK 140 45 30 250
 3279 strikeobj NAPSIS 140 45 30 land ROBO
+3279 strikeobj INIT 78 172 14 land MTNK
+3279 strikeobj YURI 78 172 14 land MTNK
 3280 waitgone NAPSIS 140 45 30 250
 3281 strikeobj NAPSIS 140 45 30 land ROBO
+3281 strikeobj INIT 78 172 14 land MTNK
+3281 strikeobj YURI 78 172 14 land MTNK
 3282 waitgone NAPSIS 140 45 30 250
 3283 strikeobj NAPSIS 140 45 30 land ROBO
+3283 strikeobj INIT 78 172 14 land MTNK
+3283 strikeobj YURI 78 172 14 land MTNK
 3284 waitgone NAPSIS 140 45 30 250
 3285 strikeobj NAPSIS 140 45 30 land ROBO
+3285 strikeobj INIT 78 172 14 land MTNK
+3285 strikeobj YURI 78 172 14 land MTNK
 3286 waitgone NAPSIS 140 45 30 250
 3287 strikeobj NAPSIS 140 45 30 land ROBO
+3287 strikeobj INIT 78 172 14 land MTNK
+3287 strikeobj YURI 78 172 14 land MTNK
 3288 waitgone NAPSIS 140 45 30 250
 3289 strikeobj NAPSIS 140 45 30 land ROBO
+3289 strikeobj INIT 78 172 14 land MTNK
+3289 strikeobj YURI 78 172 14 land MTNK
 3290 waitgone NAPSIS 140 45 30 250
 3291 strikeobj NAPSIS 140 45 30 land ROBO
+3291 strikeobj INIT 78 172 14 land MTNK
+3291 strikeobj YURI 78 172 14 land MTNK
 3292 waitgone NAPSIS 140 45 30 250
 3293 strikeobj NAPSIS 140 45 30 land ROBO
+3293 strikeobj INIT 78 172 14 land MTNK
+3293 strikeobj YURI 78 172 14 land MTNK
 3294 waitgone NAPSIS 140 45 30 250
 3295 strikeobj NACLON 140 45 30 land ROBO
+3295 strikeobj INIT 78 172 14 land MTNK
+3295 strikeobj YURI 78 172 14 land MTNK
 3296 waitgone NACLON 140 45 30 250
 3297 strikeobj NACLON 140 45 30 land ROBO
+3297 strikeobj INIT 78 172 14 land MTNK
+3297 strikeobj YURI 78 172 14 land MTNK
 3298 waitgone NACLON 140 45 30 250
 3299 strikeobj NACLON 140 45 30 land ROBO
+3299 strikeobj INIT 78 172 14 land MTNK
+3299 strikeobj YURI 78 172 14 land MTNK
 3300 waitgone NACLON 140 45 30 250
 3301 strikeobj NACLON 140 45 30 land ROBO
+3301 strikeobj INIT 78 172 14 land MTNK
+3301 strikeobj YURI 78 172 14 land MTNK
 3302 waitgone NACLON 140 45 30 250
 3303 strikeobj NACLON 140 45 30 land ROBO
+3303 strikeobj INIT 78 172 14 land MTNK
+3303 strikeobj YURI 78 172 14 land MTNK
 3304 waitgone NACLON 140 45 30 250
 3305 strikeobj NACLON 140 45 30 land ROBO
+3305 strikeobj INIT 78 172 14 land MTNK
+3305 strikeobj YURI 78 172 14 land MTNK
 3306 waitgone NACLON 140 45 30 250
 3307 strikeobj NACLON 140 45 30 land ROBO
+3307 strikeobj INIT 78 172 14 land MTNK
+3307 strikeobj YURI 78 172 14 land MTNK
 3308 waitgone NACLON 140 45 30 250
 3309 strikeobj NACLON 140 45 30 land ROBO
+3309 strikeobj INIT 78 172 14 land MTNK
+3309 strikeobj YURI 78 172 14 land MTNK
 3310 waitgone NACLON 140 45 30 250
 3311 strikeobj YATECH 140 45 30 land ROBO
+3311 strikeobj INIT 78 172 14 land MTNK
+3311 strikeobj YURI 78 172 14 land MTNK
 3312 waitgone YATECH 140 45 30 250
 3313 strikeobj YATECH 140 45 30 land ROBO
+3313 strikeobj INIT 78 172 14 land MTNK
+3313 strikeobj YURI 78 172 14 land MTNK
 3314 waitgone YATECH 140 45 30 250
 3315 strikeobj YATECH 140 45 30 land ROBO
+3315 strikeobj INIT 78 172 14 land MTNK
+3315 strikeobj YURI 78 172 14 land MTNK
 3316 waitgone YATECH 140 45 30 250
 3317 strikeobj YATECH 140 45 30 land ROBO
+3317 strikeobj INIT 78 172 14 land MTNK
+3317 strikeobj YURI 78 172 14 land MTNK
 3318 waitgone YATECH 140 45 30 250
 3319 strikeobj YATECH 140 45 30 land ROBO
+3319 strikeobj INIT 78 172 14 land MTNK
+3319 strikeobj YURI 78 172 14 land MTNK
 3320 waitgone YATECH 140 45 30 250
 3321 strikeobj YATECH 140 45 30 land ROBO
+3321 strikeobj INIT 78 172 14 land MTNK
+3321 strikeobj YURI 78 172 14 land MTNK
 3322 waitgone YATECH 140 45 30 250
 3323 strikeobj YATECH 140 45 30 land ROBO
+3323 strikeobj INIT 78 172 14 land MTNK
+3323 strikeobj YURI 78 172 14 land MTNK
 3324 waitgone YATECH 140 45 30 250
 3325 strikeobj YATECH 140 45 30 land ROBO
+3325 strikeobj INIT 78 172 14 land MTNK
+3325 strikeobj YURI 78 172 14 land MTNK
 3326 waitgone YATECH 140 45 30 250
 3327 strikeobj YAGGUN 140 45 30 land ROBO
+3327 strikeobj INIT 78 172 14 land MTNK
+3327 strikeobj YURI 78 172 14 land MTNK
 3328 waitgone YAGGUN 140 45 30 250
 3329 strikeobj YAGGUN 140 45 30 land ROBO
+3329 strikeobj INIT 78 172 14 land MTNK
+3329 strikeobj YURI 78 172 14 land MTNK
 3330 waitgone YAGGUN 140 45 30 250
 3331 strikeobj YAGGUN 140 45 30 land ROBO
+3331 strikeobj INIT 78 172 14 land MTNK
+3331 strikeobj YURI 78 172 14 land MTNK
 3332 waitgone YAGGUN 140 45 30 250
 3333 strikeobj YAGGUN 140 45 30 land ROBO
+3333 strikeobj INIT 78 172 14 land MTNK
+3333 strikeobj YURI 78 172 14 land MTNK
 3334 waitgone YAGGUN 140 45 30 250
 3335 strikeobj YAGGUN 140 45 30 land ROBO
+3335 strikeobj INIT 78 172 14 land MTNK
+3335 strikeobj YURI 78 172 14 land MTNK
 3336 waitgone YAGGUN 140 45 30 250
 3337 strikeobj YAGGUN 140 45 30 land ROBO
+3337 strikeobj INIT 78 172 14 land MTNK
+3337 strikeobj YURI 78 172 14 land MTNK
 3338 waitgone YAGGUN 140 45 30 250
 3339 strikeobj YAGGUN 140 45 30 land ROBO
+3339 strikeobj INIT 78 172 14 land MTNK
+3339 strikeobj YURI 78 172 14 land MTNK
 3340 waitgone YAGGUN 140 45 30 250
 3341 strikeobj YAGGUN 140 45 30 land ROBO
+3341 strikeobj INIT 78 172 14 land MTNK
+3341 strikeobj YURI 78 172 14 land MTNK
 3342 waitgone YAGGUN 140 45 30 250
 3343 strikeobj YAPSYT 140 45 30 land ROBO
+3343 strikeobj INIT 78 172 14 land MTNK
+3343 strikeobj YURI 78 172 14 land MTNK
 3344 waitgone YAPSYT 140 45 30 250
 3345 strikeobj YAPSYT 140 45 30 land ROBO
+3345 strikeobj INIT 78 172 14 land MTNK
+3345 strikeobj YURI 78 172 14 land MTNK
 3346 waitgone YAPSYT 140 45 30 250
 3347 strikeobj YAPSYT 140 45 30 land ROBO
+3347 strikeobj INIT 78 172 14 land MTNK
+3347 strikeobj YURI 78 172 14 land MTNK
 3348 waitgone YAPSYT 140 45 30 250
 3349 strikeobj YAPSYT 140 45 30 land ROBO
+3349 strikeobj INIT 78 172 14 land MTNK
+3349 strikeobj YURI 78 172 14 land MTNK
 3350 waitgone YAPSYT 140 45 30 250
 3351 strikeobj YAPSYT 140 45 30 land ROBO
+3351 strikeobj INIT 78 172 14 land MTNK
+3351 strikeobj YURI 78 172 14 land MTNK
 3352 waitgone YAPSYT 140 45 30 250
 3353 strikeobj YAPSYT 140 45 30 land ROBO
+3353 strikeobj INIT 78 172 14 land MTNK
+3353 strikeobj YURI 78 172 14 land MTNK
 3354 waitgone YAPSYT 140 45 30 250
 3355 strikeobj YAPSYT 140 45 30 land ROBO
+3355 strikeobj INIT 78 172 14 land MTNK
+3355 strikeobj YURI 78 172 14 land MTNK
 3356 waitgone YAPSYT 140 45 30 250
 3357 strikeobj YAPSYT 140 45 30 land ROBO
+3357 strikeobj INIT 78 172 14 land MTNK
+3357 strikeobj YURI 78 172 14 land MTNK
 3358 waitgone YAPSYT 140 45 30 250
 3359 strikeobj YAPOWR 140 45 30 land ROBO
+3359 strikeobj INIT 78 172 14 land MTNK
+3359 strikeobj YURI 78 172 14 land MTNK
 3360 waitgone YAPOWR 140 45 30 250
 3361 strikeobj YAPOWR 140 45 30 land ROBO
+3361 strikeobj INIT 78 172 14 land MTNK
+3361 strikeobj YURI 78 172 14 land MTNK
 3362 waitgone YAPOWR 140 45 30 250
 3363 strikeobj YAPOWR 140 45 30 land ROBO
+3363 strikeobj INIT 78 172 14 land MTNK
+3363 strikeobj YURI 78 172 14 land MTNK
 3364 waitgone YAPOWR 140 45 30 250
 3365 strikeobj YAPOWR 140 45 30 land ROBO
+3365 strikeobj INIT 78 172 14 land MTNK
+3365 strikeobj YURI 78 172 14 land MTNK
 3366 waitgone YAPOWR 140 45 30 250
 3367 strikeobj YAPOWR 140 45 30 land ROBO
+3367 strikeobj INIT 78 172 14 land MTNK
+3367 strikeobj YURI 78 172 14 land MTNK
 3368 waitgone YAPOWR 140 45 30 250
 3369 strikeobj YAPOWR 140 45 30 land ROBO
+3369 strikeobj INIT 78 172 14 land MTNK
+3369 strikeobj YURI 78 172 14 land MTNK
 3370 waitgone YAPOWR 140 45 30 250
 3371 strikeobj YAPOWR 140 45 30 land ROBO
+3371 strikeobj INIT 78 172 14 land MTNK
+3371 strikeobj YURI 78 172 14 land MTNK
 3372 waitgone YAPOWR 140 45 30 250
 3373 strikeobj YAPOWR 140 45 30 land ROBO
+3373 strikeobj INIT 78 172 14 land MTNK
+3373 strikeobj YURI 78 172 14 land MTNK
 3374 waitgone YAPOWR 140 45 30 250
 3375 strikeobj INIT 140 45 30 land ROBO
+3375 strikeobj INIT 78 172 14 land MTNK
+3375 strikeobj YURI 78 172 14 land MTNK
 3376 waitgone INIT 140 45 30 250
 3377 strikeobj INIT 140 45 30 land ROBO
+3377 strikeobj INIT 78 172 14 land MTNK
+3377 strikeobj YURI 78 172 14 land MTNK
 3378 waitgone INIT 140 45 30 250
 3379 strikeobj INIT 140 45 30 land ROBO
+3379 strikeobj INIT 78 172 14 land MTNK
+3379 strikeobj YURI 78 172 14 land MTNK
 3380 waitgone INIT 140 45 30 250
 3381 strikeobj INIT 140 45 30 land ROBO
+3381 strikeobj INIT 78 172 14 land MTNK
+3381 strikeobj YURI 78 172 14 land MTNK
 3382 waitgone INIT 140 45 30 250
 3383 strikeobj INIT 140 45 30 land ROBO
+3383 strikeobj INIT 78 172 14 land MTNK
+3383 strikeobj YURI 78 172 14 land MTNK
 3384 waitgone INIT 140 45 30 250
 3385 strikeobj INIT 140 45 30 land ROBO
+3385 strikeobj INIT 78 172 14 land MTNK
+3385 strikeobj YURI 78 172 14 land MTNK
 3386 waitgone INIT 140 45 30 250
 3387 strikeobj INIT 140 45 30 land ROBO
+3387 strikeobj INIT 78 172 14 land MTNK
+3387 strikeobj YURI 78 172 14 land MTNK
 3388 waitgone INIT 140 45 30 250
 3389 strikeobj INIT 140 45 30 land ROBO
+3389 strikeobj INIT 78 172 14 land MTNK
+3389 strikeobj YURI 78 172 14 land MTNK
 3390 waitgone INIT 140 45 30 250
 3391 strikeobj YURI 140 45 30 land ROBO
+3391 strikeobj INIT 78 172 14 land MTNK
+3391 strikeobj YURI 78 172 14 land MTNK
 3392 waitgone YURI 140 45 30 250
 3393 strikeobj YURI 140 45 30 land ROBO
+3393 strikeobj INIT 78 172 14 land MTNK
+3393 strikeobj YURI 78 172 14 land MTNK
 3394 waitgone YURI 140 45 30 250
 3395 strikeobj YURI 140 45 30 land ROBO
+3395 strikeobj INIT 78 172 14 land MTNK
+3395 strikeobj YURI 78 172 14 land MTNK
 3396 waitgone YURI 140 45 30 250
 3397 strikeobj YURI 140 45 30 land ROBO
+3397 strikeobj INIT 78 172 14 land MTNK
+3397 strikeobj YURI 78 172 14 land MTNK
 3398 waitgone YURI 140 45 30 250
 3399 strikeobj YURI 140 45 30 land ROBO
+3399 strikeobj INIT 78 172 14 land MTNK
+3399 strikeobj YURI 78 172 14 land MTNK
 3400 waitgone YURI 140 45 30 250
 3401 strikeobj YURI 140 45 30 land ROBO
+3401 strikeobj INIT 78 172 14 land MTNK
+3401 strikeobj YURI 78 172 14 land MTNK
 3402 waitgone YURI 140 45 30 250
 3403 strikeobj YURI 140 45 30 land ROBO
+3403 strikeobj INIT 78 172 14 land MTNK
+3403 strikeobj YURI 78 172 14 land MTNK
 3404 waitgone YURI 140 45 30 250
 3405 strikeobj YURI 140 45 30 land ROBO
+3405 strikeobj INIT 78 172 14 land MTNK
+3405 strikeobj YURI 78 172 14 land MTNK
 3406 waitgone YURI 140 45 30 250
 3407 strikeobj YHVR 140 45 30 land ROBO
+3407 strikeobj INIT 78 172 14 land MTNK
+3407 strikeobj YURI 78 172 14 land MTNK
 3408 waitgone YHVR 140 45 30 250
 3409 strikeobj YHVR 140 45 30 land ROBO
+3409 strikeobj INIT 78 172 14 land MTNK
+3409 strikeobj YURI 78 172 14 land MTNK
 3410 waitgone YHVR 140 45 30 250
 3411 strikeobj YHVR 140 45 30 land ROBO
+3411 strikeobj INIT 78 172 14 land MTNK
+3411 strikeobj YURI 78 172 14 land MTNK
 3412 waitgone YHVR 140 45 30 250
 3413 strikeobj YHVR 140 45 30 land ROBO
+3413 strikeobj INIT 78 172 14 land MTNK
+3413 strikeobj YURI 78 172 14 land MTNK
 3414 waitgone YHVR 140 45 30 250
 3415 strikeobj YHVR 140 45 30 land ROBO
+3415 strikeobj INIT 78 172 14 land MTNK
+3415 strikeobj YURI 78 172 14 land MTNK
 3416 waitgone YHVR 140 45 30 250
 3417 strikeobj YHVR 140 45 30 land ROBO
+3417 strikeobj INIT 78 172 14 land MTNK
+3417 strikeobj YURI 78 172 14 land MTNK
 3418 waitgone YHVR 140 45 30 250
 3419 strikeobj YHVR 140 45 30 land ROBO
+3419 strikeobj INIT 78 172 14 land MTNK
+3419 strikeobj YURI 78 172 14 land MTNK
 3420 waitgone YHVR 140 45 30 250
 3421 strikeobj YHVR 140 45 30 land ROBO
+3421 strikeobj INIT 78 172 14 land MTNK
+3421 strikeobj YURI 78 172 14 land MTNK
 3422 waitgone YHVR 140 45 30 250
 3423 strikeobj YTNK 140 45 30 land ROBO
+3423 strikeobj INIT 78 172 14 land MTNK
+3423 strikeobj YURI 78 172 14 land MTNK
 3424 waitgone YTNK 140 45 30 250
 3425 strikeobj YTNK 140 45 30 land ROBO
+3425 strikeobj INIT 78 172 14 land MTNK
+3425 strikeobj YURI 78 172 14 land MTNK
 3426 waitgone YTNK 140 45 30 250
 3427 strikeobj YTNK 140 45 30 land ROBO
+3427 strikeobj INIT 78 172 14 land MTNK
+3427 strikeobj YURI 78 172 14 land MTNK
 3428 waitgone YTNK 140 45 30 250
 3429 strikeobj YTNK 140 45 30 land ROBO
+3429 strikeobj INIT 78 172 14 land MTNK
+3429 strikeobj YURI 78 172 14 land MTNK
 3430 waitgone YTNK 140 45 30 250
 3431 strikeobj YTNK 140 45 30 land ROBO
+3431 strikeobj INIT 78 172 14 land MTNK
+3431 strikeobj YURI 78 172 14 land MTNK
 3432 waitgone YTNK 140 45 30 250
 3433 strikeobj YTNK 140 45 30 land ROBO
+3433 strikeobj INIT 78 172 14 land MTNK
+3433 strikeobj YURI 78 172 14 land MTNK
 3434 waitgone YTNK 140 45 30 250
 3435 strikeobj YTNK 140 45 30 land ROBO
+3435 strikeobj INIT 78 172 14 land MTNK
+3435 strikeobj YURI 78 172 14 land MTNK
 3436 waitgone YTNK 140 45 30 250
 3437 strikeobj YTNK 140 45 30 land ROBO
+3437 strikeobj INIT 78 172 14 land MTNK
+3437 strikeobj YURI 78 172 14 land MTNK
 3438 waitgone YTNK 140 45 30 250
 3439 strikeobj LTNK 140 45 30 land ROBO
+3439 strikeobj INIT 78 172 14 land MTNK
+3439 strikeobj YURI 78 172 14 land MTNK
 3440 waitgone LTNK 140 45 30 250
 3441 strikeobj LTNK 140 45 30 land ROBO
+3441 strikeobj INIT 78 172 14 land MTNK
+3441 strikeobj YURI 78 172 14 land MTNK
 3442 waitgone LTNK 140 45 30 250
 3443 strikeobj LTNK 140 45 30 land ROBO
+3443 strikeobj INIT 78 172 14 land MTNK
+3443 strikeobj YURI 78 172 14 land MTNK
 3444 waitgone LTNK 140 45 30 250
 3445 strikeobj LTNK 140 45 30 land ROBO
+3445 strikeobj INIT 78 172 14 land MTNK
+3445 strikeobj YURI 78 172 14 land MTNK
 3446 waitgone LTNK 140 45 30 250
 3447 strikeobj LTNK 140 45 30 land ROBO
+3447 strikeobj INIT 78 172 14 land MTNK
+3447 strikeobj YURI 78 172 14 land MTNK
 3448 waitgone LTNK 140 45 30 250
 3449 strikeobj LTNK 140 45 30 land ROBO
+3449 strikeobj INIT 78 172 14 land MTNK
+3449 strikeobj YURI 78 172 14 land MTNK
 3450 waitgone LTNK 140 45 30 250
 3451 strikeobj LTNK 140 45 30 land ROBO
+3451 strikeobj INIT 78 172 14 land MTNK
+3451 strikeobj YURI 78 172 14 land MTNK
 3452 waitgone LTNK 140 45 30 250
 3453 strikeobj LTNK 140 45 30 land ROBO
+3453 strikeobj INIT 78 172 14 land MTNK
+3453 strikeobj YURI 78 172 14 land MTNK
 3454 waitgone LTNK 140 45 30 250
 3455 strikeobj YAREFN 129 73 15 land ROBO
 3456 waitgone YAREFN 129 73 15 250

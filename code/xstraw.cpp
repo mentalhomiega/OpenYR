@@ -67,11 +67,9 @@ int BufferStraw::Get(void * source, int slen)
 	int total = 0;
 
 	if (Is_Valid() && source != NULL && slen > 0) {
-		int len = slen;
-		if (BufferPtr.Get_Size() != 0) {
-			int theoretical_max = BufferPtr.Get_Size() - Index;
-			len = (slen < theoretical_max) ? slen : theoretical_max;
-		}
+		// The original takes a length of 0 for a buffer without an end and reads past an empty one.
+		int const left = BufferPtr.Get_Size() - Index;
+		int const len = (slen < left) ? slen : left;
 
 		if (len > 0) {
 			memmove(source, ((char*)BufferPtr.Get_Buffer()) + Index, len);

@@ -2,9 +2,11 @@
 ; the player's side keeps hitting her with a warhead whose effect shows a damaging dust animation (LIBRADUST3). The dust's
 ; warhead hurts only the allies of the tower's house. Expected: Libra is still there with 7500 strength at frames 1500 and
 ; 3000. When the dust belonged to no house, it counted as Libra's own and burned her to death, and because the takeoff of the
-; Paradox Engine waits for a living Libra, the mission stopped there. Forced: her arrival, by its trigger.
+; Paradox Engine waits for a living Libra, the mission stopped there. Forced: her arrival, by its trigger, and a force shield on
+; Siegfried, whose death loses the mission while nobody defends him.
 ; Needs the Mental Omega files in Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script tests/autotest/mo-hamartia-libra-dust.txt -Mods MentalOmega -Map AHAMARTIA.MAP -Campaign -Width 640 -Height 480 -Seconds 300 -Uncapped -Filter "AUTOTEST quit|Game end:|Exception|where LIBRA"
+150 forceshield ASIEG 60000
 290 runtrigger 01000760
 300 runtrigger 01001634
 400 where LIBRA

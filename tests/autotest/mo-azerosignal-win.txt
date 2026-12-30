@@ -3,9 +3,9 @@
 ; On Normal the wall round the last relay station has no gap by then, so tanks are ordered to shoot a hole at 131,55 for the engineer.
 ; Also won with -Difficulty 0 and -Difficulty 2.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-azerosignal-win.txt -Mods MentalOmega -Map AZEROSIGNAL.MAP -Campaign -Width 640 -Height 480 -Seconds 600 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|timed out|Exception"
-; The two engineers in the transports get out, the Cavaliers shoot a gap in the wall around the relay at 167,101, and the three engineers capture the relays at 68,106, 167,101 and 129,53. The Cavaliers and Mirage Tanks then destroy every Soviet building.
+; The two engineers in the transports get out, the Cavaliers shoot a gap in the wall around the relay at 167,101, and the three engineers capture the relays at 68,106, 167,101 and 129,53. The Cavaliers and Mirage Tanks then destroy every Soviet building; from 65730 on they look for each type anywhere in the base, as the Soviets rebuild in other places.
 ; Forced: the player's units are invulnerable, Terror Drones are destroyed (one inside an invulnerable tank never comes out), and enemy units the player can see are destroyed. No objective, trigger or wall is forced.
-; Expected: "Game end: Europeans House win" between frames 47000 and 62000.
+; Expected: "Game end: Europeans House win" between frames 47000 and 72000.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -4774,8 +4774,46 @@
 65700 killhouse Latin_House 3
 65707 strikeobj NAAIR 146 46 0 all MTNK
 65707 strikeobj CAFARM01 130 115 0 all MGTK
-65730 attackmovecell MTNK 128 60
-65730 attackmovecell MGTK 125 45
+65730 strikeobj NAGATE_B 128 45 60 all MTNK
+65730 strikeobj NAGATE_A 128 45 60 all MTNK
+65730 strikeobj NADRON 128 45 60 all MTNK
+65730 strikeobj NAHOSP 128 45 60 all MTNK
+65730 strikeobj NASPOT 128 45 60 all MTNK
+65730 strikeobj NABNKR 128 45 60 all MTNK
+65730 strikeobj NAFLAK 128 45 60 all MTNK
+65730 strikeobj NAPRIS 128 45 60 all MTNK
+65730 strikeobj TESLA 128 45 60 all MTNK
+65730 strikeobj NALASR 128 45 60 all MTNK
+65730 strikeobj NAMISL 128 45 60 all MTNK
+65730 strikeobj NATECHR 128 45 60 all MTNK
+65730 strikeobj NARADR 128 45 60 all MTNK
+65730 strikeobj NAAIR 128 45 60 all MTNK
+65730 strikeobj NAREFN 128 45 60 all MTNK
+65730 strikeobj NAPOWR 128 45 60 all MTNK
+65730 strikeobj NANRCT 128 45 60 all MTNK
+65730 strikeobj NAHAND 128 45 60 all MTNK
+65730 strikeobj NAWEAP 128 45 60 all MTNK
+65730 strikeobj NACNST 128 45 60 all MTNK
+65730 strikeobj NAGATE_B 128 45 60 all MGTK
+65730 strikeobj NAGATE_A 128 45 60 all MGTK
+65730 strikeobj NADRON 128 45 60 all MGTK
+65730 strikeobj NAHOSP 128 45 60 all MGTK
+65730 strikeobj NASPOT 128 45 60 all MGTK
+65730 strikeobj NABNKR 128 45 60 all MGTK
+65730 strikeobj NAFLAK 128 45 60 all MGTK
+65730 strikeobj NAPRIS 128 45 60 all MGTK
+65730 strikeobj TESLA 128 45 60 all MGTK
+65730 strikeobj NALASR 128 45 60 all MGTK
+65730 strikeobj NAMISL 128 45 60 all MGTK
+65730 strikeobj NATECHR 128 45 60 all MGTK
+65730 strikeobj NARADR 128 45 60 all MGTK
+65730 strikeobj NAAIR 128 45 60 all MGTK
+65730 strikeobj NANRCT 128 45 60 all MGTK
+65730 strikeobj NAHAND 128 45 60 all MGTK
+65730 strikeobj NAWEAP 128 45 60 all MGTK
+65730 strikeobj NACNST 128 45 60 all MGTK
+65730 strikeobj NAREFN 128 45 60 all MGTK
+65730 strikeobj NAPOWR 128 45 60 all MGTK
 65740 killhouse USSR_House 3
 65740 killhouse Latin_House 3
 65780 killhouse USSR_House 3
@@ -4795,6 +4833,46 @@
 66000 kill DRON
 66020 killhouse USSR_House 3
 66020 killhouse Latin_House 3
+66030 strikeobj NAGATE_B 128 45 60 all MTNK
+66030 strikeobj NAGATE_A 128 45 60 all MTNK
+66030 strikeobj NADRON 128 45 60 all MTNK
+66030 strikeobj NAHOSP 128 45 60 all MTNK
+66030 strikeobj NASPOT 128 45 60 all MTNK
+66030 strikeobj NABNKR 128 45 60 all MTNK
+66030 strikeobj NAFLAK 128 45 60 all MTNK
+66030 strikeobj NAPRIS 128 45 60 all MTNK
+66030 strikeobj TESLA 128 45 60 all MTNK
+66030 strikeobj NALASR 128 45 60 all MTNK
+66030 strikeobj NAMISL 128 45 60 all MTNK
+66030 strikeobj NATECHR 128 45 60 all MTNK
+66030 strikeobj NARADR 128 45 60 all MTNK
+66030 strikeobj NAAIR 128 45 60 all MTNK
+66030 strikeobj NAREFN 128 45 60 all MTNK
+66030 strikeobj NAPOWR 128 45 60 all MTNK
+66030 strikeobj NANRCT 128 45 60 all MTNK
+66030 strikeobj NAHAND 128 45 60 all MTNK
+66030 strikeobj NAWEAP 128 45 60 all MTNK
+66030 strikeobj NACNST 128 45 60 all MTNK
+66030 strikeobj NAGATE_B 128 45 60 all MGTK
+66030 strikeobj NAGATE_A 128 45 60 all MGTK
+66030 strikeobj NADRON 128 45 60 all MGTK
+66030 strikeobj NAHOSP 128 45 60 all MGTK
+66030 strikeobj NASPOT 128 45 60 all MGTK
+66030 strikeobj NABNKR 128 45 60 all MGTK
+66030 strikeobj NAFLAK 128 45 60 all MGTK
+66030 strikeobj NAPRIS 128 45 60 all MGTK
+66030 strikeobj TESLA 128 45 60 all MGTK
+66030 strikeobj NALASR 128 45 60 all MGTK
+66030 strikeobj NAMISL 128 45 60 all MGTK
+66030 strikeobj NATECHR 128 45 60 all MGTK
+66030 strikeobj NARADR 128 45 60 all MGTK
+66030 strikeobj NAAIR 128 45 60 all MGTK
+66030 strikeobj NANRCT 128 45 60 all MGTK
+66030 strikeobj NAHAND 128 45 60 all MGTK
+66030 strikeobj NAWEAP 128 45 60 all MGTK
+66030 strikeobj NACNST 128 45 60 all MGTK
+66030 strikeobj NAREFN 128 45 60 all MGTK
+66030 strikeobj NAPOWR 128 45 60 all MGTK
 66060 killhouse USSR_House 3
 66060 killhouse Latin_House 3
 66100 kill DRON
@@ -4812,8 +4890,46 @@
 66300 kill DRON
 66300 killhouse USSR_House 3
 66300 killhouse Latin_House 3
-66330 attackmovecell MTNK 128 60
-66330 attackmovecell MGTK 125 45
+66330 strikeobj NAGATE_B 128 45 60 all MTNK
+66330 strikeobj NAGATE_A 128 45 60 all MTNK
+66330 strikeobj NADRON 128 45 60 all MTNK
+66330 strikeobj NAHOSP 128 45 60 all MTNK
+66330 strikeobj NASPOT 128 45 60 all MTNK
+66330 strikeobj NABNKR 128 45 60 all MTNK
+66330 strikeobj NAFLAK 128 45 60 all MTNK
+66330 strikeobj NAPRIS 128 45 60 all MTNK
+66330 strikeobj TESLA 128 45 60 all MTNK
+66330 strikeobj NALASR 128 45 60 all MTNK
+66330 strikeobj NAMISL 128 45 60 all MTNK
+66330 strikeobj NATECHR 128 45 60 all MTNK
+66330 strikeobj NARADR 128 45 60 all MTNK
+66330 strikeobj NAAIR 128 45 60 all MTNK
+66330 strikeobj NAREFN 128 45 60 all MTNK
+66330 strikeobj NAPOWR 128 45 60 all MTNK
+66330 strikeobj NANRCT 128 45 60 all MTNK
+66330 strikeobj NAHAND 128 45 60 all MTNK
+66330 strikeobj NAWEAP 128 45 60 all MTNK
+66330 strikeobj NACNST 128 45 60 all MTNK
+66330 strikeobj NAGATE_B 128 45 60 all MGTK
+66330 strikeobj NAGATE_A 128 45 60 all MGTK
+66330 strikeobj NADRON 128 45 60 all MGTK
+66330 strikeobj NAHOSP 128 45 60 all MGTK
+66330 strikeobj NASPOT 128 45 60 all MGTK
+66330 strikeobj NABNKR 128 45 60 all MGTK
+66330 strikeobj NAFLAK 128 45 60 all MGTK
+66330 strikeobj NAPRIS 128 45 60 all MGTK
+66330 strikeobj TESLA 128 45 60 all MGTK
+66330 strikeobj NALASR 128 45 60 all MGTK
+66330 strikeobj NAMISL 128 45 60 all MGTK
+66330 strikeobj NATECHR 128 45 60 all MGTK
+66330 strikeobj NARADR 128 45 60 all MGTK
+66330 strikeobj NAAIR 128 45 60 all MGTK
+66330 strikeobj NANRCT 128 45 60 all MGTK
+66330 strikeobj NAHAND 128 45 60 all MGTK
+66330 strikeobj NAWEAP 128 45 60 all MGTK
+66330 strikeobj NACNST 128 45 60 all MGTK
+66330 strikeobj NAREFN 128 45 60 all MGTK
+66330 strikeobj NAPOWR 128 45 60 all MGTK
 66340 killhouse USSR_House 3
 66340 killhouse Latin_House 3
 66380 killhouse USSR_House 3
@@ -4833,6 +4949,46 @@
 66600 kill DRON
 66620 killhouse USSR_House 3
 66620 killhouse Latin_House 3
+66630 strikeobj NAGATE_B 128 45 60 all MTNK
+66630 strikeobj NAGATE_A 128 45 60 all MTNK
+66630 strikeobj NADRON 128 45 60 all MTNK
+66630 strikeobj NAHOSP 128 45 60 all MTNK
+66630 strikeobj NASPOT 128 45 60 all MTNK
+66630 strikeobj NABNKR 128 45 60 all MTNK
+66630 strikeobj NAFLAK 128 45 60 all MTNK
+66630 strikeobj NAPRIS 128 45 60 all MTNK
+66630 strikeobj TESLA 128 45 60 all MTNK
+66630 strikeobj NALASR 128 45 60 all MTNK
+66630 strikeobj NAMISL 128 45 60 all MTNK
+66630 strikeobj NATECHR 128 45 60 all MTNK
+66630 strikeobj NARADR 128 45 60 all MTNK
+66630 strikeobj NAAIR 128 45 60 all MTNK
+66630 strikeobj NAREFN 128 45 60 all MTNK
+66630 strikeobj NAPOWR 128 45 60 all MTNK
+66630 strikeobj NANRCT 128 45 60 all MTNK
+66630 strikeobj NAHAND 128 45 60 all MTNK
+66630 strikeobj NAWEAP 128 45 60 all MTNK
+66630 strikeobj NACNST 128 45 60 all MTNK
+66630 strikeobj NAGATE_B 128 45 60 all MGTK
+66630 strikeobj NAGATE_A 128 45 60 all MGTK
+66630 strikeobj NADRON 128 45 60 all MGTK
+66630 strikeobj NAHOSP 128 45 60 all MGTK
+66630 strikeobj NASPOT 128 45 60 all MGTK
+66630 strikeobj NABNKR 128 45 60 all MGTK
+66630 strikeobj NAFLAK 128 45 60 all MGTK
+66630 strikeobj NAPRIS 128 45 60 all MGTK
+66630 strikeobj TESLA 128 45 60 all MGTK
+66630 strikeobj NALASR 128 45 60 all MGTK
+66630 strikeobj NAMISL 128 45 60 all MGTK
+66630 strikeobj NATECHR 128 45 60 all MGTK
+66630 strikeobj NARADR 128 45 60 all MGTK
+66630 strikeobj NAAIR 128 45 60 all MGTK
+66630 strikeobj NANRCT 128 45 60 all MGTK
+66630 strikeobj NAHAND 128 45 60 all MGTK
+66630 strikeobj NAWEAP 128 45 60 all MGTK
+66630 strikeobj NACNST 128 45 60 all MGTK
+66630 strikeobj NAREFN 128 45 60 all MGTK
+66630 strikeobj NAPOWR 128 45 60 all MGTK
 66660 killhouse USSR_House 3
 66660 killhouse Latin_House 3
 66700 kill DRON
@@ -4850,8 +5006,46 @@
 66900 kill DRON
 66900 killhouse USSR_House 3
 66900 killhouse Latin_House 3
-66930 attackmovecell MTNK 128 60
-66930 attackmovecell MGTK 125 45
+66930 strikeobj NAGATE_B 128 45 60 all MTNK
+66930 strikeobj NAGATE_A 128 45 60 all MTNK
+66930 strikeobj NADRON 128 45 60 all MTNK
+66930 strikeobj NAHOSP 128 45 60 all MTNK
+66930 strikeobj NASPOT 128 45 60 all MTNK
+66930 strikeobj NABNKR 128 45 60 all MTNK
+66930 strikeobj NAFLAK 128 45 60 all MTNK
+66930 strikeobj NAPRIS 128 45 60 all MTNK
+66930 strikeobj TESLA 128 45 60 all MTNK
+66930 strikeobj NALASR 128 45 60 all MTNK
+66930 strikeobj NAMISL 128 45 60 all MTNK
+66930 strikeobj NATECHR 128 45 60 all MTNK
+66930 strikeobj NARADR 128 45 60 all MTNK
+66930 strikeobj NAAIR 128 45 60 all MTNK
+66930 strikeobj NAREFN 128 45 60 all MTNK
+66930 strikeobj NAPOWR 128 45 60 all MTNK
+66930 strikeobj NANRCT 128 45 60 all MTNK
+66930 strikeobj NAHAND 128 45 60 all MTNK
+66930 strikeobj NAWEAP 128 45 60 all MTNK
+66930 strikeobj NACNST 128 45 60 all MTNK
+66930 strikeobj NAGATE_B 128 45 60 all MGTK
+66930 strikeobj NAGATE_A 128 45 60 all MGTK
+66930 strikeobj NADRON 128 45 60 all MGTK
+66930 strikeobj NAHOSP 128 45 60 all MGTK
+66930 strikeobj NASPOT 128 45 60 all MGTK
+66930 strikeobj NABNKR 128 45 60 all MGTK
+66930 strikeobj NAFLAK 128 45 60 all MGTK
+66930 strikeobj NAPRIS 128 45 60 all MGTK
+66930 strikeobj TESLA 128 45 60 all MGTK
+66930 strikeobj NALASR 128 45 60 all MGTK
+66930 strikeobj NAMISL 128 45 60 all MGTK
+66930 strikeobj NATECHR 128 45 60 all MGTK
+66930 strikeobj NARADR 128 45 60 all MGTK
+66930 strikeobj NAAIR 128 45 60 all MGTK
+66930 strikeobj NANRCT 128 45 60 all MGTK
+66930 strikeobj NAHAND 128 45 60 all MGTK
+66930 strikeobj NAWEAP 128 45 60 all MGTK
+66930 strikeobj NACNST 128 45 60 all MGTK
+66930 strikeobj NAREFN 128 45 60 all MGTK
+66930 strikeobj NAPOWR 128 45 60 all MGTK
 66940 killhouse USSR_House 3
 66940 killhouse Latin_House 3
 66980 killhouse USSR_House 3
@@ -4871,6 +5065,46 @@
 67200 kill DRON
 67220 killhouse USSR_House 3
 67220 killhouse Latin_House 3
+67230 strikeobj NAGATE_B 128 45 60 all MTNK
+67230 strikeobj NAGATE_A 128 45 60 all MTNK
+67230 strikeobj NADRON 128 45 60 all MTNK
+67230 strikeobj NAHOSP 128 45 60 all MTNK
+67230 strikeobj NASPOT 128 45 60 all MTNK
+67230 strikeobj NABNKR 128 45 60 all MTNK
+67230 strikeobj NAFLAK 128 45 60 all MTNK
+67230 strikeobj NAPRIS 128 45 60 all MTNK
+67230 strikeobj TESLA 128 45 60 all MTNK
+67230 strikeobj NALASR 128 45 60 all MTNK
+67230 strikeobj NAMISL 128 45 60 all MTNK
+67230 strikeobj NATECHR 128 45 60 all MTNK
+67230 strikeobj NARADR 128 45 60 all MTNK
+67230 strikeobj NAAIR 128 45 60 all MTNK
+67230 strikeobj NAREFN 128 45 60 all MTNK
+67230 strikeobj NAPOWR 128 45 60 all MTNK
+67230 strikeobj NANRCT 128 45 60 all MTNK
+67230 strikeobj NAHAND 128 45 60 all MTNK
+67230 strikeobj NAWEAP 128 45 60 all MTNK
+67230 strikeobj NACNST 128 45 60 all MTNK
+67230 strikeobj NAGATE_B 128 45 60 all MGTK
+67230 strikeobj NAGATE_A 128 45 60 all MGTK
+67230 strikeobj NADRON 128 45 60 all MGTK
+67230 strikeobj NAHOSP 128 45 60 all MGTK
+67230 strikeobj NASPOT 128 45 60 all MGTK
+67230 strikeobj NABNKR 128 45 60 all MGTK
+67230 strikeobj NAFLAK 128 45 60 all MGTK
+67230 strikeobj NAPRIS 128 45 60 all MGTK
+67230 strikeobj TESLA 128 45 60 all MGTK
+67230 strikeobj NALASR 128 45 60 all MGTK
+67230 strikeobj NAMISL 128 45 60 all MGTK
+67230 strikeobj NATECHR 128 45 60 all MGTK
+67230 strikeobj NARADR 128 45 60 all MGTK
+67230 strikeobj NAAIR 128 45 60 all MGTK
+67230 strikeobj NANRCT 128 45 60 all MGTK
+67230 strikeobj NAHAND 128 45 60 all MGTK
+67230 strikeobj NAWEAP 128 45 60 all MGTK
+67230 strikeobj NACNST 128 45 60 all MGTK
+67230 strikeobj NAREFN 128 45 60 all MGTK
+67230 strikeobj NAPOWR 128 45 60 all MGTK
 67260 killhouse USSR_House 3
 67260 killhouse Latin_House 3
 67300 kill DRON
@@ -4888,8 +5122,46 @@
 67500 kill DRON
 67500 killhouse USSR_House 3
 67500 killhouse Latin_House 3
-67530 attackmovecell MTNK 128 60
-67530 attackmovecell MGTK 125 45
+67530 strikeobj NAGATE_B 128 45 60 all MTNK
+67530 strikeobj NAGATE_A 128 45 60 all MTNK
+67530 strikeobj NADRON 128 45 60 all MTNK
+67530 strikeobj NAHOSP 128 45 60 all MTNK
+67530 strikeobj NASPOT 128 45 60 all MTNK
+67530 strikeobj NABNKR 128 45 60 all MTNK
+67530 strikeobj NAFLAK 128 45 60 all MTNK
+67530 strikeobj NAPRIS 128 45 60 all MTNK
+67530 strikeobj TESLA 128 45 60 all MTNK
+67530 strikeobj NALASR 128 45 60 all MTNK
+67530 strikeobj NAMISL 128 45 60 all MTNK
+67530 strikeobj NATECHR 128 45 60 all MTNK
+67530 strikeobj NARADR 128 45 60 all MTNK
+67530 strikeobj NAAIR 128 45 60 all MTNK
+67530 strikeobj NAREFN 128 45 60 all MTNK
+67530 strikeobj NAPOWR 128 45 60 all MTNK
+67530 strikeobj NANRCT 128 45 60 all MTNK
+67530 strikeobj NAHAND 128 45 60 all MTNK
+67530 strikeobj NAWEAP 128 45 60 all MTNK
+67530 strikeobj NACNST 128 45 60 all MTNK
+67530 strikeobj NAGATE_B 128 45 60 all MGTK
+67530 strikeobj NAGATE_A 128 45 60 all MGTK
+67530 strikeobj NADRON 128 45 60 all MGTK
+67530 strikeobj NAHOSP 128 45 60 all MGTK
+67530 strikeobj NASPOT 128 45 60 all MGTK
+67530 strikeobj NABNKR 128 45 60 all MGTK
+67530 strikeobj NAFLAK 128 45 60 all MGTK
+67530 strikeobj NAPRIS 128 45 60 all MGTK
+67530 strikeobj TESLA 128 45 60 all MGTK
+67530 strikeobj NALASR 128 45 60 all MGTK
+67530 strikeobj NAMISL 128 45 60 all MGTK
+67530 strikeobj NATECHR 128 45 60 all MGTK
+67530 strikeobj NARADR 128 45 60 all MGTK
+67530 strikeobj NAAIR 128 45 60 all MGTK
+67530 strikeobj NANRCT 128 45 60 all MGTK
+67530 strikeobj NAHAND 128 45 60 all MGTK
+67530 strikeobj NAWEAP 128 45 60 all MGTK
+67530 strikeobj NACNST 128 45 60 all MGTK
+67530 strikeobj NAREFN 128 45 60 all MGTK
+67530 strikeobj NAPOWR 128 45 60 all MGTK
 67540 killhouse USSR_House 3
 67540 killhouse Latin_House 3
 67580 killhouse USSR_House 3
@@ -4909,6 +5181,46 @@
 67800 kill DRON
 67820 killhouse USSR_House 3
 67820 killhouse Latin_House 3
+67830 strikeobj NAGATE_B 128 45 60 all MTNK
+67830 strikeobj NAGATE_A 128 45 60 all MTNK
+67830 strikeobj NADRON 128 45 60 all MTNK
+67830 strikeobj NAHOSP 128 45 60 all MTNK
+67830 strikeobj NASPOT 128 45 60 all MTNK
+67830 strikeobj NABNKR 128 45 60 all MTNK
+67830 strikeobj NAFLAK 128 45 60 all MTNK
+67830 strikeobj NAPRIS 128 45 60 all MTNK
+67830 strikeobj TESLA 128 45 60 all MTNK
+67830 strikeobj NALASR 128 45 60 all MTNK
+67830 strikeobj NAMISL 128 45 60 all MTNK
+67830 strikeobj NATECHR 128 45 60 all MTNK
+67830 strikeobj NARADR 128 45 60 all MTNK
+67830 strikeobj NAAIR 128 45 60 all MTNK
+67830 strikeobj NAREFN 128 45 60 all MTNK
+67830 strikeobj NAPOWR 128 45 60 all MTNK
+67830 strikeobj NANRCT 128 45 60 all MTNK
+67830 strikeobj NAHAND 128 45 60 all MTNK
+67830 strikeobj NAWEAP 128 45 60 all MTNK
+67830 strikeobj NACNST 128 45 60 all MTNK
+67830 strikeobj NAGATE_B 128 45 60 all MGTK
+67830 strikeobj NAGATE_A 128 45 60 all MGTK
+67830 strikeobj NADRON 128 45 60 all MGTK
+67830 strikeobj NAHOSP 128 45 60 all MGTK
+67830 strikeobj NASPOT 128 45 60 all MGTK
+67830 strikeobj NABNKR 128 45 60 all MGTK
+67830 strikeobj NAFLAK 128 45 60 all MGTK
+67830 strikeobj NAPRIS 128 45 60 all MGTK
+67830 strikeobj TESLA 128 45 60 all MGTK
+67830 strikeobj NALASR 128 45 60 all MGTK
+67830 strikeobj NAMISL 128 45 60 all MGTK
+67830 strikeobj NATECHR 128 45 60 all MGTK
+67830 strikeobj NARADR 128 45 60 all MGTK
+67830 strikeobj NAAIR 128 45 60 all MGTK
+67830 strikeobj NANRCT 128 45 60 all MGTK
+67830 strikeobj NAHAND 128 45 60 all MGTK
+67830 strikeobj NAWEAP 128 45 60 all MGTK
+67830 strikeobj NACNST 128 45 60 all MGTK
+67830 strikeobj NAREFN 128 45 60 all MGTK
+67830 strikeobj NAPOWR 128 45 60 all MGTK
 67860 killhouse USSR_House 3
 67860 killhouse Latin_House 3
 67900 kill DRON
@@ -4926,8 +5238,46 @@
 68100 kill DRON
 68100 killhouse USSR_House 3
 68100 killhouse Latin_House 3
-68130 attackmovecell MTNK 128 60
-68130 attackmovecell MGTK 125 45
+68130 strikeobj NAGATE_B 128 45 60 all MTNK
+68130 strikeobj NAGATE_A 128 45 60 all MTNK
+68130 strikeobj NADRON 128 45 60 all MTNK
+68130 strikeobj NAHOSP 128 45 60 all MTNK
+68130 strikeobj NASPOT 128 45 60 all MTNK
+68130 strikeobj NABNKR 128 45 60 all MTNK
+68130 strikeobj NAFLAK 128 45 60 all MTNK
+68130 strikeobj NAPRIS 128 45 60 all MTNK
+68130 strikeobj TESLA 128 45 60 all MTNK
+68130 strikeobj NALASR 128 45 60 all MTNK
+68130 strikeobj NAMISL 128 45 60 all MTNK
+68130 strikeobj NATECHR 128 45 60 all MTNK
+68130 strikeobj NARADR 128 45 60 all MTNK
+68130 strikeobj NAAIR 128 45 60 all MTNK
+68130 strikeobj NAREFN 128 45 60 all MTNK
+68130 strikeobj NAPOWR 128 45 60 all MTNK
+68130 strikeobj NANRCT 128 45 60 all MTNK
+68130 strikeobj NAHAND 128 45 60 all MTNK
+68130 strikeobj NAWEAP 128 45 60 all MTNK
+68130 strikeobj NACNST 128 45 60 all MTNK
+68130 strikeobj NAGATE_B 128 45 60 all MGTK
+68130 strikeobj NAGATE_A 128 45 60 all MGTK
+68130 strikeobj NADRON 128 45 60 all MGTK
+68130 strikeobj NAHOSP 128 45 60 all MGTK
+68130 strikeobj NASPOT 128 45 60 all MGTK
+68130 strikeobj NABNKR 128 45 60 all MGTK
+68130 strikeobj NAFLAK 128 45 60 all MGTK
+68130 strikeobj NAPRIS 128 45 60 all MGTK
+68130 strikeobj TESLA 128 45 60 all MGTK
+68130 strikeobj NALASR 128 45 60 all MGTK
+68130 strikeobj NAMISL 128 45 60 all MGTK
+68130 strikeobj NATECHR 128 45 60 all MGTK
+68130 strikeobj NARADR 128 45 60 all MGTK
+68130 strikeobj NAAIR 128 45 60 all MGTK
+68130 strikeobj NANRCT 128 45 60 all MGTK
+68130 strikeobj NAHAND 128 45 60 all MGTK
+68130 strikeobj NAWEAP 128 45 60 all MGTK
+68130 strikeobj NACNST 128 45 60 all MGTK
+68130 strikeobj NAREFN 128 45 60 all MGTK
+68130 strikeobj NAPOWR 128 45 60 all MGTK
 68140 killhouse USSR_House 3
 68140 killhouse Latin_House 3
 68180 killhouse USSR_House 3
@@ -4947,6 +5297,46 @@
 68400 kill DRON
 68420 killhouse USSR_House 3
 68420 killhouse Latin_House 3
+68430 strikeobj NAGATE_B 128 45 60 all MTNK
+68430 strikeobj NAGATE_A 128 45 60 all MTNK
+68430 strikeobj NADRON 128 45 60 all MTNK
+68430 strikeobj NAHOSP 128 45 60 all MTNK
+68430 strikeobj NASPOT 128 45 60 all MTNK
+68430 strikeobj NABNKR 128 45 60 all MTNK
+68430 strikeobj NAFLAK 128 45 60 all MTNK
+68430 strikeobj NAPRIS 128 45 60 all MTNK
+68430 strikeobj TESLA 128 45 60 all MTNK
+68430 strikeobj NALASR 128 45 60 all MTNK
+68430 strikeobj NAMISL 128 45 60 all MTNK
+68430 strikeobj NATECHR 128 45 60 all MTNK
+68430 strikeobj NARADR 128 45 60 all MTNK
+68430 strikeobj NAAIR 128 45 60 all MTNK
+68430 strikeobj NAREFN 128 45 60 all MTNK
+68430 strikeobj NAPOWR 128 45 60 all MTNK
+68430 strikeobj NANRCT 128 45 60 all MTNK
+68430 strikeobj NAHAND 128 45 60 all MTNK
+68430 strikeobj NAWEAP 128 45 60 all MTNK
+68430 strikeobj NACNST 128 45 60 all MTNK
+68430 strikeobj NAGATE_B 128 45 60 all MGTK
+68430 strikeobj NAGATE_A 128 45 60 all MGTK
+68430 strikeobj NADRON 128 45 60 all MGTK
+68430 strikeobj NAHOSP 128 45 60 all MGTK
+68430 strikeobj NASPOT 128 45 60 all MGTK
+68430 strikeobj NABNKR 128 45 60 all MGTK
+68430 strikeobj NAFLAK 128 45 60 all MGTK
+68430 strikeobj NAPRIS 128 45 60 all MGTK
+68430 strikeobj TESLA 128 45 60 all MGTK
+68430 strikeobj NALASR 128 45 60 all MGTK
+68430 strikeobj NAMISL 128 45 60 all MGTK
+68430 strikeobj NATECHR 128 45 60 all MGTK
+68430 strikeobj NARADR 128 45 60 all MGTK
+68430 strikeobj NAAIR 128 45 60 all MGTK
+68430 strikeobj NANRCT 128 45 60 all MGTK
+68430 strikeobj NAHAND 128 45 60 all MGTK
+68430 strikeobj NAWEAP 128 45 60 all MGTK
+68430 strikeobj NACNST 128 45 60 all MGTK
+68430 strikeobj NAREFN 128 45 60 all MGTK
+68430 strikeobj NAPOWR 128 45 60 all MGTK
 68460 killhouse USSR_House 3
 68460 killhouse Latin_House 3
 68500 kill DRON
@@ -4964,8 +5354,46 @@
 68700 kill DRON
 68700 killhouse USSR_House 3
 68700 killhouse Latin_House 3
-68730 attackmovecell MTNK 128 60
-68730 attackmovecell MGTK 125 45
+68730 strikeobj NAGATE_B 128 45 60 all MTNK
+68730 strikeobj NAGATE_A 128 45 60 all MTNK
+68730 strikeobj NADRON 128 45 60 all MTNK
+68730 strikeobj NAHOSP 128 45 60 all MTNK
+68730 strikeobj NASPOT 128 45 60 all MTNK
+68730 strikeobj NABNKR 128 45 60 all MTNK
+68730 strikeobj NAFLAK 128 45 60 all MTNK
+68730 strikeobj NAPRIS 128 45 60 all MTNK
+68730 strikeobj TESLA 128 45 60 all MTNK
+68730 strikeobj NALASR 128 45 60 all MTNK
+68730 strikeobj NAMISL 128 45 60 all MTNK
+68730 strikeobj NATECHR 128 45 60 all MTNK
+68730 strikeobj NARADR 128 45 60 all MTNK
+68730 strikeobj NAAIR 128 45 60 all MTNK
+68730 strikeobj NAREFN 128 45 60 all MTNK
+68730 strikeobj NAPOWR 128 45 60 all MTNK
+68730 strikeobj NANRCT 128 45 60 all MTNK
+68730 strikeobj NAHAND 128 45 60 all MTNK
+68730 strikeobj NAWEAP 128 45 60 all MTNK
+68730 strikeobj NACNST 128 45 60 all MTNK
+68730 strikeobj NAGATE_B 128 45 60 all MGTK
+68730 strikeobj NAGATE_A 128 45 60 all MGTK
+68730 strikeobj NADRON 128 45 60 all MGTK
+68730 strikeobj NAHOSP 128 45 60 all MGTK
+68730 strikeobj NASPOT 128 45 60 all MGTK
+68730 strikeobj NABNKR 128 45 60 all MGTK
+68730 strikeobj NAFLAK 128 45 60 all MGTK
+68730 strikeobj NAPRIS 128 45 60 all MGTK
+68730 strikeobj TESLA 128 45 60 all MGTK
+68730 strikeobj NALASR 128 45 60 all MGTK
+68730 strikeobj NAMISL 128 45 60 all MGTK
+68730 strikeobj NATECHR 128 45 60 all MGTK
+68730 strikeobj NARADR 128 45 60 all MGTK
+68730 strikeobj NAAIR 128 45 60 all MGTK
+68730 strikeobj NANRCT 128 45 60 all MGTK
+68730 strikeobj NAHAND 128 45 60 all MGTK
+68730 strikeobj NAWEAP 128 45 60 all MGTK
+68730 strikeobj NACNST 128 45 60 all MGTK
+68730 strikeobj NAREFN 128 45 60 all MGTK
+68730 strikeobj NAPOWR 128 45 60 all MGTK
 68740 killhouse USSR_House 3
 68740 killhouse Latin_House 3
 68780 killhouse USSR_House 3
@@ -4985,6 +5413,46 @@
 69000 kill DRON
 69020 killhouse USSR_House 3
 69020 killhouse Latin_House 3
+69030 strikeobj NAGATE_B 128 45 60 all MTNK
+69030 strikeobj NAGATE_A 128 45 60 all MTNK
+69030 strikeobj NADRON 128 45 60 all MTNK
+69030 strikeobj NAHOSP 128 45 60 all MTNK
+69030 strikeobj NASPOT 128 45 60 all MTNK
+69030 strikeobj NABNKR 128 45 60 all MTNK
+69030 strikeobj NAFLAK 128 45 60 all MTNK
+69030 strikeobj NAPRIS 128 45 60 all MTNK
+69030 strikeobj TESLA 128 45 60 all MTNK
+69030 strikeobj NALASR 128 45 60 all MTNK
+69030 strikeobj NAMISL 128 45 60 all MTNK
+69030 strikeobj NATECHR 128 45 60 all MTNK
+69030 strikeobj NARADR 128 45 60 all MTNK
+69030 strikeobj NAAIR 128 45 60 all MTNK
+69030 strikeobj NAREFN 128 45 60 all MTNK
+69030 strikeobj NAPOWR 128 45 60 all MTNK
+69030 strikeobj NANRCT 128 45 60 all MTNK
+69030 strikeobj NAHAND 128 45 60 all MTNK
+69030 strikeobj NAWEAP 128 45 60 all MTNK
+69030 strikeobj NACNST 128 45 60 all MTNK
+69030 strikeobj NAGATE_B 128 45 60 all MGTK
+69030 strikeobj NAGATE_A 128 45 60 all MGTK
+69030 strikeobj NADRON 128 45 60 all MGTK
+69030 strikeobj NAHOSP 128 45 60 all MGTK
+69030 strikeobj NASPOT 128 45 60 all MGTK
+69030 strikeobj NABNKR 128 45 60 all MGTK
+69030 strikeobj NAFLAK 128 45 60 all MGTK
+69030 strikeobj NAPRIS 128 45 60 all MGTK
+69030 strikeobj TESLA 128 45 60 all MGTK
+69030 strikeobj NALASR 128 45 60 all MGTK
+69030 strikeobj NAMISL 128 45 60 all MGTK
+69030 strikeobj NATECHR 128 45 60 all MGTK
+69030 strikeobj NARADR 128 45 60 all MGTK
+69030 strikeobj NAAIR 128 45 60 all MGTK
+69030 strikeobj NANRCT 128 45 60 all MGTK
+69030 strikeobj NAHAND 128 45 60 all MGTK
+69030 strikeobj NAWEAP 128 45 60 all MGTK
+69030 strikeobj NACNST 128 45 60 all MGTK
+69030 strikeobj NAREFN 128 45 60 all MGTK
+69030 strikeobj NAPOWR 128 45 60 all MGTK
 69060 killhouse USSR_House 3
 69060 killhouse Latin_House 3
 69100 kill DRON
@@ -5002,8 +5470,46 @@
 69300 kill DRON
 69300 killhouse USSR_House 3
 69300 killhouse Latin_House 3
-69330 attackmovecell MTNK 128 60
-69330 attackmovecell MGTK 125 45
+69330 strikeobj NAGATE_B 128 45 60 all MTNK
+69330 strikeobj NAGATE_A 128 45 60 all MTNK
+69330 strikeobj NADRON 128 45 60 all MTNK
+69330 strikeobj NAHOSP 128 45 60 all MTNK
+69330 strikeobj NASPOT 128 45 60 all MTNK
+69330 strikeobj NABNKR 128 45 60 all MTNK
+69330 strikeobj NAFLAK 128 45 60 all MTNK
+69330 strikeobj NAPRIS 128 45 60 all MTNK
+69330 strikeobj TESLA 128 45 60 all MTNK
+69330 strikeobj NALASR 128 45 60 all MTNK
+69330 strikeobj NAMISL 128 45 60 all MTNK
+69330 strikeobj NATECHR 128 45 60 all MTNK
+69330 strikeobj NARADR 128 45 60 all MTNK
+69330 strikeobj NAAIR 128 45 60 all MTNK
+69330 strikeobj NAREFN 128 45 60 all MTNK
+69330 strikeobj NAPOWR 128 45 60 all MTNK
+69330 strikeobj NANRCT 128 45 60 all MTNK
+69330 strikeobj NAHAND 128 45 60 all MTNK
+69330 strikeobj NAWEAP 128 45 60 all MTNK
+69330 strikeobj NACNST 128 45 60 all MTNK
+69330 strikeobj NAGATE_B 128 45 60 all MGTK
+69330 strikeobj NAGATE_A 128 45 60 all MGTK
+69330 strikeobj NADRON 128 45 60 all MGTK
+69330 strikeobj NAHOSP 128 45 60 all MGTK
+69330 strikeobj NASPOT 128 45 60 all MGTK
+69330 strikeobj NABNKR 128 45 60 all MGTK
+69330 strikeobj NAFLAK 128 45 60 all MGTK
+69330 strikeobj NAPRIS 128 45 60 all MGTK
+69330 strikeobj TESLA 128 45 60 all MGTK
+69330 strikeobj NALASR 128 45 60 all MGTK
+69330 strikeobj NAMISL 128 45 60 all MGTK
+69330 strikeobj NATECHR 128 45 60 all MGTK
+69330 strikeobj NARADR 128 45 60 all MGTK
+69330 strikeobj NAAIR 128 45 60 all MGTK
+69330 strikeobj NANRCT 128 45 60 all MGTK
+69330 strikeobj NAHAND 128 45 60 all MGTK
+69330 strikeobj NAWEAP 128 45 60 all MGTK
+69330 strikeobj NACNST 128 45 60 all MGTK
+69330 strikeobj NAREFN 128 45 60 all MGTK
+69330 strikeobj NAPOWR 128 45 60 all MGTK
 69340 killhouse USSR_House 3
 69340 killhouse Latin_House 3
 69380 killhouse USSR_House 3
@@ -5023,6 +5529,46 @@
 69600 kill DRON
 69620 killhouse USSR_House 3
 69620 killhouse Latin_House 3
+69630 strikeobj NAGATE_B 128 45 60 all MTNK
+69630 strikeobj NAGATE_A 128 45 60 all MTNK
+69630 strikeobj NADRON 128 45 60 all MTNK
+69630 strikeobj NAHOSP 128 45 60 all MTNK
+69630 strikeobj NASPOT 128 45 60 all MTNK
+69630 strikeobj NABNKR 128 45 60 all MTNK
+69630 strikeobj NAFLAK 128 45 60 all MTNK
+69630 strikeobj NAPRIS 128 45 60 all MTNK
+69630 strikeobj TESLA 128 45 60 all MTNK
+69630 strikeobj NALASR 128 45 60 all MTNK
+69630 strikeobj NAMISL 128 45 60 all MTNK
+69630 strikeobj NATECHR 128 45 60 all MTNK
+69630 strikeobj NARADR 128 45 60 all MTNK
+69630 strikeobj NAAIR 128 45 60 all MTNK
+69630 strikeobj NAREFN 128 45 60 all MTNK
+69630 strikeobj NAPOWR 128 45 60 all MTNK
+69630 strikeobj NANRCT 128 45 60 all MTNK
+69630 strikeobj NAHAND 128 45 60 all MTNK
+69630 strikeobj NAWEAP 128 45 60 all MTNK
+69630 strikeobj NACNST 128 45 60 all MTNK
+69630 strikeobj NAGATE_B 128 45 60 all MGTK
+69630 strikeobj NAGATE_A 128 45 60 all MGTK
+69630 strikeobj NADRON 128 45 60 all MGTK
+69630 strikeobj NAHOSP 128 45 60 all MGTK
+69630 strikeobj NASPOT 128 45 60 all MGTK
+69630 strikeobj NABNKR 128 45 60 all MGTK
+69630 strikeobj NAFLAK 128 45 60 all MGTK
+69630 strikeobj NAPRIS 128 45 60 all MGTK
+69630 strikeobj TESLA 128 45 60 all MGTK
+69630 strikeobj NALASR 128 45 60 all MGTK
+69630 strikeobj NAMISL 128 45 60 all MGTK
+69630 strikeobj NATECHR 128 45 60 all MGTK
+69630 strikeobj NARADR 128 45 60 all MGTK
+69630 strikeobj NAAIR 128 45 60 all MGTK
+69630 strikeobj NANRCT 128 45 60 all MGTK
+69630 strikeobj NAHAND 128 45 60 all MGTK
+69630 strikeobj NAWEAP 128 45 60 all MGTK
+69630 strikeobj NACNST 128 45 60 all MGTK
+69630 strikeobj NAREFN 128 45 60 all MGTK
+69630 strikeobj NAPOWR 128 45 60 all MGTK
 69660 killhouse USSR_House 3
 69660 killhouse Latin_House 3
 69700 kill DRON
@@ -5040,8 +5586,46 @@
 69900 kill DRON
 69900 killhouse USSR_House 3
 69900 killhouse Latin_House 3
-69930 attackmovecell MTNK 128 60
-69930 attackmovecell MGTK 125 45
+69930 strikeobj NAGATE_B 128 45 60 all MTNK
+69930 strikeobj NAGATE_A 128 45 60 all MTNK
+69930 strikeobj NADRON 128 45 60 all MTNK
+69930 strikeobj NAHOSP 128 45 60 all MTNK
+69930 strikeobj NASPOT 128 45 60 all MTNK
+69930 strikeobj NABNKR 128 45 60 all MTNK
+69930 strikeobj NAFLAK 128 45 60 all MTNK
+69930 strikeobj NAPRIS 128 45 60 all MTNK
+69930 strikeobj TESLA 128 45 60 all MTNK
+69930 strikeobj NALASR 128 45 60 all MTNK
+69930 strikeobj NAMISL 128 45 60 all MTNK
+69930 strikeobj NATECHR 128 45 60 all MTNK
+69930 strikeobj NARADR 128 45 60 all MTNK
+69930 strikeobj NAAIR 128 45 60 all MTNK
+69930 strikeobj NAREFN 128 45 60 all MTNK
+69930 strikeobj NAPOWR 128 45 60 all MTNK
+69930 strikeobj NANRCT 128 45 60 all MTNK
+69930 strikeobj NAHAND 128 45 60 all MTNK
+69930 strikeobj NAWEAP 128 45 60 all MTNK
+69930 strikeobj NACNST 128 45 60 all MTNK
+69930 strikeobj NAGATE_B 128 45 60 all MGTK
+69930 strikeobj NAGATE_A 128 45 60 all MGTK
+69930 strikeobj NADRON 128 45 60 all MGTK
+69930 strikeobj NAHOSP 128 45 60 all MGTK
+69930 strikeobj NASPOT 128 45 60 all MGTK
+69930 strikeobj NABNKR 128 45 60 all MGTK
+69930 strikeobj NAFLAK 128 45 60 all MGTK
+69930 strikeobj NAPRIS 128 45 60 all MGTK
+69930 strikeobj TESLA 128 45 60 all MGTK
+69930 strikeobj NALASR 128 45 60 all MGTK
+69930 strikeobj NAMISL 128 45 60 all MGTK
+69930 strikeobj NATECHR 128 45 60 all MGTK
+69930 strikeobj NARADR 128 45 60 all MGTK
+69930 strikeobj NAAIR 128 45 60 all MGTK
+69930 strikeobj NANRCT 128 45 60 all MGTK
+69930 strikeobj NAHAND 128 45 60 all MGTK
+69930 strikeobj NAWEAP 128 45 60 all MGTK
+69930 strikeobj NACNST 128 45 60 all MGTK
+69930 strikeobj NAREFN 128 45 60 all MGTK
+69930 strikeobj NAPOWR 128 45 60 all MGTK
 69940 killhouse USSR_House 3
 69940 killhouse Latin_House 3
 69980 killhouse USSR_House 3
@@ -5061,6 +5645,46 @@
 70200 kill DRON
 70220 killhouse USSR_House 3
 70220 killhouse Latin_House 3
+70230 strikeobj NAGATE_B 128 45 60 all MTNK
+70230 strikeobj NAGATE_A 128 45 60 all MTNK
+70230 strikeobj NADRON 128 45 60 all MTNK
+70230 strikeobj NAHOSP 128 45 60 all MTNK
+70230 strikeobj NASPOT 128 45 60 all MTNK
+70230 strikeobj NABNKR 128 45 60 all MTNK
+70230 strikeobj NAFLAK 128 45 60 all MTNK
+70230 strikeobj NAPRIS 128 45 60 all MTNK
+70230 strikeobj TESLA 128 45 60 all MTNK
+70230 strikeobj NALASR 128 45 60 all MTNK
+70230 strikeobj NAMISL 128 45 60 all MTNK
+70230 strikeobj NATECHR 128 45 60 all MTNK
+70230 strikeobj NARADR 128 45 60 all MTNK
+70230 strikeobj NAAIR 128 45 60 all MTNK
+70230 strikeobj NAREFN 128 45 60 all MTNK
+70230 strikeobj NAPOWR 128 45 60 all MTNK
+70230 strikeobj NANRCT 128 45 60 all MTNK
+70230 strikeobj NAHAND 128 45 60 all MTNK
+70230 strikeobj NAWEAP 128 45 60 all MTNK
+70230 strikeobj NACNST 128 45 60 all MTNK
+70230 strikeobj NAGATE_B 128 45 60 all MGTK
+70230 strikeobj NAGATE_A 128 45 60 all MGTK
+70230 strikeobj NADRON 128 45 60 all MGTK
+70230 strikeobj NAHOSP 128 45 60 all MGTK
+70230 strikeobj NASPOT 128 45 60 all MGTK
+70230 strikeobj NABNKR 128 45 60 all MGTK
+70230 strikeobj NAFLAK 128 45 60 all MGTK
+70230 strikeobj NAPRIS 128 45 60 all MGTK
+70230 strikeobj TESLA 128 45 60 all MGTK
+70230 strikeobj NALASR 128 45 60 all MGTK
+70230 strikeobj NAMISL 128 45 60 all MGTK
+70230 strikeobj NATECHR 128 45 60 all MGTK
+70230 strikeobj NARADR 128 45 60 all MGTK
+70230 strikeobj NAAIR 128 45 60 all MGTK
+70230 strikeobj NANRCT 128 45 60 all MGTK
+70230 strikeobj NAHAND 128 45 60 all MGTK
+70230 strikeobj NAWEAP 128 45 60 all MGTK
+70230 strikeobj NACNST 128 45 60 all MGTK
+70230 strikeobj NAREFN 128 45 60 all MGTK
+70230 strikeobj NAPOWR 128 45 60 all MGTK
 70260 killhouse USSR_House 3
 70260 killhouse Latin_House 3
 70300 kill DRON
@@ -5078,8 +5702,46 @@
 70500 kill DRON
 70500 killhouse USSR_House 3
 70500 killhouse Latin_House 3
-70530 attackmovecell MTNK 128 60
-70530 attackmovecell MGTK 125 45
+70530 strikeobj NAGATE_B 128 45 60 all MTNK
+70530 strikeobj NAGATE_A 128 45 60 all MTNK
+70530 strikeobj NADRON 128 45 60 all MTNK
+70530 strikeobj NAHOSP 128 45 60 all MTNK
+70530 strikeobj NASPOT 128 45 60 all MTNK
+70530 strikeobj NABNKR 128 45 60 all MTNK
+70530 strikeobj NAFLAK 128 45 60 all MTNK
+70530 strikeobj NAPRIS 128 45 60 all MTNK
+70530 strikeobj TESLA 128 45 60 all MTNK
+70530 strikeobj NALASR 128 45 60 all MTNK
+70530 strikeobj NAMISL 128 45 60 all MTNK
+70530 strikeobj NATECHR 128 45 60 all MTNK
+70530 strikeobj NARADR 128 45 60 all MTNK
+70530 strikeobj NAAIR 128 45 60 all MTNK
+70530 strikeobj NAREFN 128 45 60 all MTNK
+70530 strikeobj NAPOWR 128 45 60 all MTNK
+70530 strikeobj NANRCT 128 45 60 all MTNK
+70530 strikeobj NAHAND 128 45 60 all MTNK
+70530 strikeobj NAWEAP 128 45 60 all MTNK
+70530 strikeobj NACNST 128 45 60 all MTNK
+70530 strikeobj NAGATE_B 128 45 60 all MGTK
+70530 strikeobj NAGATE_A 128 45 60 all MGTK
+70530 strikeobj NADRON 128 45 60 all MGTK
+70530 strikeobj NAHOSP 128 45 60 all MGTK
+70530 strikeobj NASPOT 128 45 60 all MGTK
+70530 strikeobj NABNKR 128 45 60 all MGTK
+70530 strikeobj NAFLAK 128 45 60 all MGTK
+70530 strikeobj NAPRIS 128 45 60 all MGTK
+70530 strikeobj TESLA 128 45 60 all MGTK
+70530 strikeobj NALASR 128 45 60 all MGTK
+70530 strikeobj NAMISL 128 45 60 all MGTK
+70530 strikeobj NATECHR 128 45 60 all MGTK
+70530 strikeobj NARADR 128 45 60 all MGTK
+70530 strikeobj NAAIR 128 45 60 all MGTK
+70530 strikeobj NANRCT 128 45 60 all MGTK
+70530 strikeobj NAHAND 128 45 60 all MGTK
+70530 strikeobj NAWEAP 128 45 60 all MGTK
+70530 strikeobj NACNST 128 45 60 all MGTK
+70530 strikeobj NAREFN 128 45 60 all MGTK
+70530 strikeobj NAPOWR 128 45 60 all MGTK
 70540 killhouse USSR_House 3
 70540 killhouse Latin_House 3
 70580 killhouse USSR_House 3
@@ -5099,6 +5761,46 @@
 70800 kill DRON
 70820 killhouse USSR_House 3
 70820 killhouse Latin_House 3
+70830 strikeobj NAGATE_B 128 45 60 all MTNK
+70830 strikeobj NAGATE_A 128 45 60 all MTNK
+70830 strikeobj NADRON 128 45 60 all MTNK
+70830 strikeobj NAHOSP 128 45 60 all MTNK
+70830 strikeobj NASPOT 128 45 60 all MTNK
+70830 strikeobj NABNKR 128 45 60 all MTNK
+70830 strikeobj NAFLAK 128 45 60 all MTNK
+70830 strikeobj NAPRIS 128 45 60 all MTNK
+70830 strikeobj TESLA 128 45 60 all MTNK
+70830 strikeobj NALASR 128 45 60 all MTNK
+70830 strikeobj NAMISL 128 45 60 all MTNK
+70830 strikeobj NATECHR 128 45 60 all MTNK
+70830 strikeobj NARADR 128 45 60 all MTNK
+70830 strikeobj NAAIR 128 45 60 all MTNK
+70830 strikeobj NAREFN 128 45 60 all MTNK
+70830 strikeobj NAPOWR 128 45 60 all MTNK
+70830 strikeobj NANRCT 128 45 60 all MTNK
+70830 strikeobj NAHAND 128 45 60 all MTNK
+70830 strikeobj NAWEAP 128 45 60 all MTNK
+70830 strikeobj NACNST 128 45 60 all MTNK
+70830 strikeobj NAGATE_B 128 45 60 all MGTK
+70830 strikeobj NAGATE_A 128 45 60 all MGTK
+70830 strikeobj NADRON 128 45 60 all MGTK
+70830 strikeobj NAHOSP 128 45 60 all MGTK
+70830 strikeobj NASPOT 128 45 60 all MGTK
+70830 strikeobj NABNKR 128 45 60 all MGTK
+70830 strikeobj NAFLAK 128 45 60 all MGTK
+70830 strikeobj NAPRIS 128 45 60 all MGTK
+70830 strikeobj TESLA 128 45 60 all MGTK
+70830 strikeobj NALASR 128 45 60 all MGTK
+70830 strikeobj NAMISL 128 45 60 all MGTK
+70830 strikeobj NATECHR 128 45 60 all MGTK
+70830 strikeobj NARADR 128 45 60 all MGTK
+70830 strikeobj NAAIR 128 45 60 all MGTK
+70830 strikeobj NANRCT 128 45 60 all MGTK
+70830 strikeobj NAHAND 128 45 60 all MGTK
+70830 strikeobj NAWEAP 128 45 60 all MGTK
+70830 strikeobj NACNST 128 45 60 all MGTK
+70830 strikeobj NAREFN 128 45 60 all MGTK
+70830 strikeobj NAPOWR 128 45 60 all MGTK
 70860 killhouse USSR_House 3
 70860 killhouse Latin_House 3
 70900 kill DRON
@@ -5116,8 +5818,46 @@
 71100 kill DRON
 71100 killhouse USSR_House 3
 71100 killhouse Latin_House 3
-71130 attackmovecell MTNK 128 60
-71130 attackmovecell MGTK 125 45
+71130 strikeobj NAGATE_B 128 45 60 all MTNK
+71130 strikeobj NAGATE_A 128 45 60 all MTNK
+71130 strikeobj NADRON 128 45 60 all MTNK
+71130 strikeobj NAHOSP 128 45 60 all MTNK
+71130 strikeobj NASPOT 128 45 60 all MTNK
+71130 strikeobj NABNKR 128 45 60 all MTNK
+71130 strikeobj NAFLAK 128 45 60 all MTNK
+71130 strikeobj NAPRIS 128 45 60 all MTNK
+71130 strikeobj TESLA 128 45 60 all MTNK
+71130 strikeobj NALASR 128 45 60 all MTNK
+71130 strikeobj NAMISL 128 45 60 all MTNK
+71130 strikeobj NATECHR 128 45 60 all MTNK
+71130 strikeobj NARADR 128 45 60 all MTNK
+71130 strikeobj NAAIR 128 45 60 all MTNK
+71130 strikeobj NAREFN 128 45 60 all MTNK
+71130 strikeobj NAPOWR 128 45 60 all MTNK
+71130 strikeobj NANRCT 128 45 60 all MTNK
+71130 strikeobj NAHAND 128 45 60 all MTNK
+71130 strikeobj NAWEAP 128 45 60 all MTNK
+71130 strikeobj NACNST 128 45 60 all MTNK
+71130 strikeobj NAGATE_B 128 45 60 all MGTK
+71130 strikeobj NAGATE_A 128 45 60 all MGTK
+71130 strikeobj NADRON 128 45 60 all MGTK
+71130 strikeobj NAHOSP 128 45 60 all MGTK
+71130 strikeobj NASPOT 128 45 60 all MGTK
+71130 strikeobj NABNKR 128 45 60 all MGTK
+71130 strikeobj NAFLAK 128 45 60 all MGTK
+71130 strikeobj NAPRIS 128 45 60 all MGTK
+71130 strikeobj TESLA 128 45 60 all MGTK
+71130 strikeobj NALASR 128 45 60 all MGTK
+71130 strikeobj NAMISL 128 45 60 all MGTK
+71130 strikeobj NATECHR 128 45 60 all MGTK
+71130 strikeobj NARADR 128 45 60 all MGTK
+71130 strikeobj NAAIR 128 45 60 all MGTK
+71130 strikeobj NANRCT 128 45 60 all MGTK
+71130 strikeobj NAHAND 128 45 60 all MGTK
+71130 strikeobj NAWEAP 128 45 60 all MGTK
+71130 strikeobj NACNST 128 45 60 all MGTK
+71130 strikeobj NAREFN 128 45 60 all MGTK
+71130 strikeobj NAPOWR 128 45 60 all MGTK
 71140 killhouse USSR_House 3
 71140 killhouse Latin_House 3
 71180 killhouse USSR_House 3
@@ -5137,6 +5877,46 @@
 71400 kill DRON
 71420 killhouse USSR_House 3
 71420 killhouse Latin_House 3
+71430 strikeobj NAGATE_B 128 45 60 all MTNK
+71430 strikeobj NAGATE_A 128 45 60 all MTNK
+71430 strikeobj NADRON 128 45 60 all MTNK
+71430 strikeobj NAHOSP 128 45 60 all MTNK
+71430 strikeobj NASPOT 128 45 60 all MTNK
+71430 strikeobj NABNKR 128 45 60 all MTNK
+71430 strikeobj NAFLAK 128 45 60 all MTNK
+71430 strikeobj NAPRIS 128 45 60 all MTNK
+71430 strikeobj TESLA 128 45 60 all MTNK
+71430 strikeobj NALASR 128 45 60 all MTNK
+71430 strikeobj NAMISL 128 45 60 all MTNK
+71430 strikeobj NATECHR 128 45 60 all MTNK
+71430 strikeobj NARADR 128 45 60 all MTNK
+71430 strikeobj NAAIR 128 45 60 all MTNK
+71430 strikeobj NAREFN 128 45 60 all MTNK
+71430 strikeobj NAPOWR 128 45 60 all MTNK
+71430 strikeobj NANRCT 128 45 60 all MTNK
+71430 strikeobj NAHAND 128 45 60 all MTNK
+71430 strikeobj NAWEAP 128 45 60 all MTNK
+71430 strikeobj NACNST 128 45 60 all MTNK
+71430 strikeobj NAGATE_B 128 45 60 all MGTK
+71430 strikeobj NAGATE_A 128 45 60 all MGTK
+71430 strikeobj NADRON 128 45 60 all MGTK
+71430 strikeobj NAHOSP 128 45 60 all MGTK
+71430 strikeobj NASPOT 128 45 60 all MGTK
+71430 strikeobj NABNKR 128 45 60 all MGTK
+71430 strikeobj NAFLAK 128 45 60 all MGTK
+71430 strikeobj NAPRIS 128 45 60 all MGTK
+71430 strikeobj TESLA 128 45 60 all MGTK
+71430 strikeobj NALASR 128 45 60 all MGTK
+71430 strikeobj NAMISL 128 45 60 all MGTK
+71430 strikeobj NATECHR 128 45 60 all MGTK
+71430 strikeobj NARADR 128 45 60 all MGTK
+71430 strikeobj NAAIR 128 45 60 all MGTK
+71430 strikeobj NANRCT 128 45 60 all MGTK
+71430 strikeobj NAHAND 128 45 60 all MGTK
+71430 strikeobj NAWEAP 128 45 60 all MGTK
+71430 strikeobj NACNST 128 45 60 all MGTK
+71430 strikeobj NAREFN 128 45 60 all MGTK
+71430 strikeobj NAPOWR 128 45 60 all MGTK
 71460 killhouse USSR_House 3
 71460 killhouse Latin_House 3
 71500 kill DRON
@@ -5154,8 +5934,46 @@
 71700 kill DRON
 71700 killhouse USSR_House 3
 71700 killhouse Latin_House 3
-71730 attackmovecell MTNK 128 60
-71730 attackmovecell MGTK 125 45
+71730 strikeobj NAGATE_B 128 45 60 all MTNK
+71730 strikeobj NAGATE_A 128 45 60 all MTNK
+71730 strikeobj NADRON 128 45 60 all MTNK
+71730 strikeobj NAHOSP 128 45 60 all MTNK
+71730 strikeobj NASPOT 128 45 60 all MTNK
+71730 strikeobj NABNKR 128 45 60 all MTNK
+71730 strikeobj NAFLAK 128 45 60 all MTNK
+71730 strikeobj NAPRIS 128 45 60 all MTNK
+71730 strikeobj TESLA 128 45 60 all MTNK
+71730 strikeobj NALASR 128 45 60 all MTNK
+71730 strikeobj NAMISL 128 45 60 all MTNK
+71730 strikeobj NATECHR 128 45 60 all MTNK
+71730 strikeobj NARADR 128 45 60 all MTNK
+71730 strikeobj NAAIR 128 45 60 all MTNK
+71730 strikeobj NAREFN 128 45 60 all MTNK
+71730 strikeobj NAPOWR 128 45 60 all MTNK
+71730 strikeobj NANRCT 128 45 60 all MTNK
+71730 strikeobj NAHAND 128 45 60 all MTNK
+71730 strikeobj NAWEAP 128 45 60 all MTNK
+71730 strikeobj NACNST 128 45 60 all MTNK
+71730 strikeobj NAGATE_B 128 45 60 all MGTK
+71730 strikeobj NAGATE_A 128 45 60 all MGTK
+71730 strikeobj NADRON 128 45 60 all MGTK
+71730 strikeobj NAHOSP 128 45 60 all MGTK
+71730 strikeobj NASPOT 128 45 60 all MGTK
+71730 strikeobj NABNKR 128 45 60 all MGTK
+71730 strikeobj NAFLAK 128 45 60 all MGTK
+71730 strikeobj NAPRIS 128 45 60 all MGTK
+71730 strikeobj TESLA 128 45 60 all MGTK
+71730 strikeobj NALASR 128 45 60 all MGTK
+71730 strikeobj NAMISL 128 45 60 all MGTK
+71730 strikeobj NATECHR 128 45 60 all MGTK
+71730 strikeobj NARADR 128 45 60 all MGTK
+71730 strikeobj NAAIR 128 45 60 all MGTK
+71730 strikeobj NANRCT 128 45 60 all MGTK
+71730 strikeobj NAHAND 128 45 60 all MGTK
+71730 strikeobj NAWEAP 128 45 60 all MGTK
+71730 strikeobj NACNST 128 45 60 all MGTK
+71730 strikeobj NAREFN 128 45 60 all MGTK
+71730 strikeobj NAPOWR 128 45 60 all MGTK
 71740 killhouse USSR_House 3
 71740 killhouse Latin_House 3
 71780 killhouse USSR_House 3
@@ -5175,6 +5993,46 @@
 72000 kill DRON
 72020 killhouse USSR_House 3
 72020 killhouse Latin_House 3
+72030 strikeobj NAGATE_B 128 45 60 all MTNK
+72030 strikeobj NAGATE_A 128 45 60 all MTNK
+72030 strikeobj NADRON 128 45 60 all MTNK
+72030 strikeobj NAHOSP 128 45 60 all MTNK
+72030 strikeobj NASPOT 128 45 60 all MTNK
+72030 strikeobj NABNKR 128 45 60 all MTNK
+72030 strikeobj NAFLAK 128 45 60 all MTNK
+72030 strikeobj NAPRIS 128 45 60 all MTNK
+72030 strikeobj TESLA 128 45 60 all MTNK
+72030 strikeobj NALASR 128 45 60 all MTNK
+72030 strikeobj NAMISL 128 45 60 all MTNK
+72030 strikeobj NATECHR 128 45 60 all MTNK
+72030 strikeobj NARADR 128 45 60 all MTNK
+72030 strikeobj NAAIR 128 45 60 all MTNK
+72030 strikeobj NAREFN 128 45 60 all MTNK
+72030 strikeobj NAPOWR 128 45 60 all MTNK
+72030 strikeobj NANRCT 128 45 60 all MTNK
+72030 strikeobj NAHAND 128 45 60 all MTNK
+72030 strikeobj NAWEAP 128 45 60 all MTNK
+72030 strikeobj NACNST 128 45 60 all MTNK
+72030 strikeobj NAGATE_B 128 45 60 all MGTK
+72030 strikeobj NAGATE_A 128 45 60 all MGTK
+72030 strikeobj NADRON 128 45 60 all MGTK
+72030 strikeobj NAHOSP 128 45 60 all MGTK
+72030 strikeobj NASPOT 128 45 60 all MGTK
+72030 strikeobj NABNKR 128 45 60 all MGTK
+72030 strikeobj NAFLAK 128 45 60 all MGTK
+72030 strikeobj NAPRIS 128 45 60 all MGTK
+72030 strikeobj TESLA 128 45 60 all MGTK
+72030 strikeobj NALASR 128 45 60 all MGTK
+72030 strikeobj NAMISL 128 45 60 all MGTK
+72030 strikeobj NATECHR 128 45 60 all MGTK
+72030 strikeobj NARADR 128 45 60 all MGTK
+72030 strikeobj NAAIR 128 45 60 all MGTK
+72030 strikeobj NANRCT 128 45 60 all MGTK
+72030 strikeobj NAHAND 128 45 60 all MGTK
+72030 strikeobj NAWEAP 128 45 60 all MGTK
+72030 strikeobj NACNST 128 45 60 all MGTK
+72030 strikeobj NAREFN 128 45 60 all MGTK
+72030 strikeobj NAPOWR 128 45 60 all MGTK
 72060 killhouse USSR_House 3
 72060 killhouse Latin_House 3
 72100 kill DRON
@@ -5192,8 +6050,46 @@
 72300 kill DRON
 72300 killhouse USSR_House 3
 72300 killhouse Latin_House 3
-72330 attackmovecell MTNK 128 60
-72330 attackmovecell MGTK 125 45
+72330 strikeobj NAGATE_B 128 45 60 all MTNK
+72330 strikeobj NAGATE_A 128 45 60 all MTNK
+72330 strikeobj NADRON 128 45 60 all MTNK
+72330 strikeobj NAHOSP 128 45 60 all MTNK
+72330 strikeobj NASPOT 128 45 60 all MTNK
+72330 strikeobj NABNKR 128 45 60 all MTNK
+72330 strikeobj NAFLAK 128 45 60 all MTNK
+72330 strikeobj NAPRIS 128 45 60 all MTNK
+72330 strikeobj TESLA 128 45 60 all MTNK
+72330 strikeobj NALASR 128 45 60 all MTNK
+72330 strikeobj NAMISL 128 45 60 all MTNK
+72330 strikeobj NATECHR 128 45 60 all MTNK
+72330 strikeobj NARADR 128 45 60 all MTNK
+72330 strikeobj NAAIR 128 45 60 all MTNK
+72330 strikeobj NAREFN 128 45 60 all MTNK
+72330 strikeobj NAPOWR 128 45 60 all MTNK
+72330 strikeobj NANRCT 128 45 60 all MTNK
+72330 strikeobj NAHAND 128 45 60 all MTNK
+72330 strikeobj NAWEAP 128 45 60 all MTNK
+72330 strikeobj NACNST 128 45 60 all MTNK
+72330 strikeobj NAGATE_B 128 45 60 all MGTK
+72330 strikeobj NAGATE_A 128 45 60 all MGTK
+72330 strikeobj NADRON 128 45 60 all MGTK
+72330 strikeobj NAHOSP 128 45 60 all MGTK
+72330 strikeobj NASPOT 128 45 60 all MGTK
+72330 strikeobj NABNKR 128 45 60 all MGTK
+72330 strikeobj NAFLAK 128 45 60 all MGTK
+72330 strikeobj NAPRIS 128 45 60 all MGTK
+72330 strikeobj TESLA 128 45 60 all MGTK
+72330 strikeobj NALASR 128 45 60 all MGTK
+72330 strikeobj NAMISL 128 45 60 all MGTK
+72330 strikeobj NATECHR 128 45 60 all MGTK
+72330 strikeobj NARADR 128 45 60 all MGTK
+72330 strikeobj NAAIR 128 45 60 all MGTK
+72330 strikeobj NANRCT 128 45 60 all MGTK
+72330 strikeobj NAHAND 128 45 60 all MGTK
+72330 strikeobj NAWEAP 128 45 60 all MGTK
+72330 strikeobj NACNST 128 45 60 all MGTK
+72330 strikeobj NAREFN 128 45 60 all MGTK
+72330 strikeobj NAPOWR 128 45 60 all MGTK
 72340 killhouse USSR_House 3
 72340 killhouse Latin_House 3
 72380 killhouse USSR_House 3
@@ -5213,6 +6109,46 @@
 72600 kill DRON
 72620 killhouse USSR_House 3
 72620 killhouse Latin_House 3
+72630 strikeobj NAGATE_B 128 45 60 all MTNK
+72630 strikeobj NAGATE_A 128 45 60 all MTNK
+72630 strikeobj NADRON 128 45 60 all MTNK
+72630 strikeobj NAHOSP 128 45 60 all MTNK
+72630 strikeobj NASPOT 128 45 60 all MTNK
+72630 strikeobj NABNKR 128 45 60 all MTNK
+72630 strikeobj NAFLAK 128 45 60 all MTNK
+72630 strikeobj NAPRIS 128 45 60 all MTNK
+72630 strikeobj TESLA 128 45 60 all MTNK
+72630 strikeobj NALASR 128 45 60 all MTNK
+72630 strikeobj NAMISL 128 45 60 all MTNK
+72630 strikeobj NATECHR 128 45 60 all MTNK
+72630 strikeobj NARADR 128 45 60 all MTNK
+72630 strikeobj NAAIR 128 45 60 all MTNK
+72630 strikeobj NAREFN 128 45 60 all MTNK
+72630 strikeobj NAPOWR 128 45 60 all MTNK
+72630 strikeobj NANRCT 128 45 60 all MTNK
+72630 strikeobj NAHAND 128 45 60 all MTNK
+72630 strikeobj NAWEAP 128 45 60 all MTNK
+72630 strikeobj NACNST 128 45 60 all MTNK
+72630 strikeobj NAGATE_B 128 45 60 all MGTK
+72630 strikeobj NAGATE_A 128 45 60 all MGTK
+72630 strikeobj NADRON 128 45 60 all MGTK
+72630 strikeobj NAHOSP 128 45 60 all MGTK
+72630 strikeobj NASPOT 128 45 60 all MGTK
+72630 strikeobj NABNKR 128 45 60 all MGTK
+72630 strikeobj NAFLAK 128 45 60 all MGTK
+72630 strikeobj NAPRIS 128 45 60 all MGTK
+72630 strikeobj TESLA 128 45 60 all MGTK
+72630 strikeobj NALASR 128 45 60 all MGTK
+72630 strikeobj NAMISL 128 45 60 all MGTK
+72630 strikeobj NATECHR 128 45 60 all MGTK
+72630 strikeobj NARADR 128 45 60 all MGTK
+72630 strikeobj NAAIR 128 45 60 all MGTK
+72630 strikeobj NANRCT 128 45 60 all MGTK
+72630 strikeobj NAHAND 128 45 60 all MGTK
+72630 strikeobj NAWEAP 128 45 60 all MGTK
+72630 strikeobj NACNST 128 45 60 all MGTK
+72630 strikeobj NAREFN 128 45 60 all MGTK
+72630 strikeobj NAPOWR 128 45 60 all MGTK
 72660 killhouse USSR_House 3
 72660 killhouse Latin_House 3
 72700 kill DRON
@@ -5230,8 +6166,46 @@
 72900 kill DRON
 72900 killhouse USSR_House 3
 72900 killhouse Latin_House 3
-72930 attackmovecell MTNK 128 60
-72930 attackmovecell MGTK 125 45
+72930 strikeobj NAGATE_B 128 45 60 all MTNK
+72930 strikeobj NAGATE_A 128 45 60 all MTNK
+72930 strikeobj NADRON 128 45 60 all MTNK
+72930 strikeobj NAHOSP 128 45 60 all MTNK
+72930 strikeobj NASPOT 128 45 60 all MTNK
+72930 strikeobj NABNKR 128 45 60 all MTNK
+72930 strikeobj NAFLAK 128 45 60 all MTNK
+72930 strikeobj NAPRIS 128 45 60 all MTNK
+72930 strikeobj TESLA 128 45 60 all MTNK
+72930 strikeobj NALASR 128 45 60 all MTNK
+72930 strikeobj NAMISL 128 45 60 all MTNK
+72930 strikeobj NATECHR 128 45 60 all MTNK
+72930 strikeobj NARADR 128 45 60 all MTNK
+72930 strikeobj NAAIR 128 45 60 all MTNK
+72930 strikeobj NAREFN 128 45 60 all MTNK
+72930 strikeobj NAPOWR 128 45 60 all MTNK
+72930 strikeobj NANRCT 128 45 60 all MTNK
+72930 strikeobj NAHAND 128 45 60 all MTNK
+72930 strikeobj NAWEAP 128 45 60 all MTNK
+72930 strikeobj NACNST 128 45 60 all MTNK
+72930 strikeobj NAGATE_B 128 45 60 all MGTK
+72930 strikeobj NAGATE_A 128 45 60 all MGTK
+72930 strikeobj NADRON 128 45 60 all MGTK
+72930 strikeobj NAHOSP 128 45 60 all MGTK
+72930 strikeobj NASPOT 128 45 60 all MGTK
+72930 strikeobj NABNKR 128 45 60 all MGTK
+72930 strikeobj NAFLAK 128 45 60 all MGTK
+72930 strikeobj NAPRIS 128 45 60 all MGTK
+72930 strikeobj TESLA 128 45 60 all MGTK
+72930 strikeobj NALASR 128 45 60 all MGTK
+72930 strikeobj NAMISL 128 45 60 all MGTK
+72930 strikeobj NATECHR 128 45 60 all MGTK
+72930 strikeobj NARADR 128 45 60 all MGTK
+72930 strikeobj NAAIR 128 45 60 all MGTK
+72930 strikeobj NANRCT 128 45 60 all MGTK
+72930 strikeobj NAHAND 128 45 60 all MGTK
+72930 strikeobj NAWEAP 128 45 60 all MGTK
+72930 strikeobj NACNST 128 45 60 all MGTK
+72930 strikeobj NAREFN 128 45 60 all MGTK
+72930 strikeobj NAPOWR 128 45 60 all MGTK
 72940 killhouse USSR_House 3
 72940 killhouse Latin_House 3
 72980 killhouse USSR_House 3
@@ -5251,6 +6225,46 @@
 73200 kill DRON
 73220 killhouse USSR_House 3
 73220 killhouse Latin_House 3
+73230 strikeobj NAGATE_B 128 45 60 all MTNK
+73230 strikeobj NAGATE_A 128 45 60 all MTNK
+73230 strikeobj NADRON 128 45 60 all MTNK
+73230 strikeobj NAHOSP 128 45 60 all MTNK
+73230 strikeobj NASPOT 128 45 60 all MTNK
+73230 strikeobj NABNKR 128 45 60 all MTNK
+73230 strikeobj NAFLAK 128 45 60 all MTNK
+73230 strikeobj NAPRIS 128 45 60 all MTNK
+73230 strikeobj TESLA 128 45 60 all MTNK
+73230 strikeobj NALASR 128 45 60 all MTNK
+73230 strikeobj NAMISL 128 45 60 all MTNK
+73230 strikeobj NATECHR 128 45 60 all MTNK
+73230 strikeobj NARADR 128 45 60 all MTNK
+73230 strikeobj NAAIR 128 45 60 all MTNK
+73230 strikeobj NAREFN 128 45 60 all MTNK
+73230 strikeobj NAPOWR 128 45 60 all MTNK
+73230 strikeobj NANRCT 128 45 60 all MTNK
+73230 strikeobj NAHAND 128 45 60 all MTNK
+73230 strikeobj NAWEAP 128 45 60 all MTNK
+73230 strikeobj NACNST 128 45 60 all MTNK
+73230 strikeobj NAGATE_B 128 45 60 all MGTK
+73230 strikeobj NAGATE_A 128 45 60 all MGTK
+73230 strikeobj NADRON 128 45 60 all MGTK
+73230 strikeobj NAHOSP 128 45 60 all MGTK
+73230 strikeobj NASPOT 128 45 60 all MGTK
+73230 strikeobj NABNKR 128 45 60 all MGTK
+73230 strikeobj NAFLAK 128 45 60 all MGTK
+73230 strikeobj NAPRIS 128 45 60 all MGTK
+73230 strikeobj TESLA 128 45 60 all MGTK
+73230 strikeobj NALASR 128 45 60 all MGTK
+73230 strikeobj NAMISL 128 45 60 all MGTK
+73230 strikeobj NATECHR 128 45 60 all MGTK
+73230 strikeobj NARADR 128 45 60 all MGTK
+73230 strikeobj NAAIR 128 45 60 all MGTK
+73230 strikeobj NANRCT 128 45 60 all MGTK
+73230 strikeobj NAHAND 128 45 60 all MGTK
+73230 strikeobj NAWEAP 128 45 60 all MGTK
+73230 strikeobj NACNST 128 45 60 all MGTK
+73230 strikeobj NAREFN 128 45 60 all MGTK
+73230 strikeobj NAPOWR 128 45 60 all MGTK
 73260 killhouse USSR_House 3
 73260 killhouse Latin_House 3
 73300 kill DRON
@@ -5268,8 +6282,46 @@
 73500 kill DRON
 73500 killhouse USSR_House 3
 73500 killhouse Latin_House 3
-73530 attackmovecell MTNK 128 60
-73530 attackmovecell MGTK 125 45
+73530 strikeobj NAGATE_B 128 45 60 all MTNK
+73530 strikeobj NAGATE_A 128 45 60 all MTNK
+73530 strikeobj NADRON 128 45 60 all MTNK
+73530 strikeobj NAHOSP 128 45 60 all MTNK
+73530 strikeobj NASPOT 128 45 60 all MTNK
+73530 strikeobj NABNKR 128 45 60 all MTNK
+73530 strikeobj NAFLAK 128 45 60 all MTNK
+73530 strikeobj NAPRIS 128 45 60 all MTNK
+73530 strikeobj TESLA 128 45 60 all MTNK
+73530 strikeobj NALASR 128 45 60 all MTNK
+73530 strikeobj NAMISL 128 45 60 all MTNK
+73530 strikeobj NATECHR 128 45 60 all MTNK
+73530 strikeobj NARADR 128 45 60 all MTNK
+73530 strikeobj NAAIR 128 45 60 all MTNK
+73530 strikeobj NAREFN 128 45 60 all MTNK
+73530 strikeobj NAPOWR 128 45 60 all MTNK
+73530 strikeobj NANRCT 128 45 60 all MTNK
+73530 strikeobj NAHAND 128 45 60 all MTNK
+73530 strikeobj NAWEAP 128 45 60 all MTNK
+73530 strikeobj NACNST 128 45 60 all MTNK
+73530 strikeobj NAGATE_B 128 45 60 all MGTK
+73530 strikeobj NAGATE_A 128 45 60 all MGTK
+73530 strikeobj NADRON 128 45 60 all MGTK
+73530 strikeobj NAHOSP 128 45 60 all MGTK
+73530 strikeobj NASPOT 128 45 60 all MGTK
+73530 strikeobj NABNKR 128 45 60 all MGTK
+73530 strikeobj NAFLAK 128 45 60 all MGTK
+73530 strikeobj NAPRIS 128 45 60 all MGTK
+73530 strikeobj TESLA 128 45 60 all MGTK
+73530 strikeobj NALASR 128 45 60 all MGTK
+73530 strikeobj NAMISL 128 45 60 all MGTK
+73530 strikeobj NATECHR 128 45 60 all MGTK
+73530 strikeobj NARADR 128 45 60 all MGTK
+73530 strikeobj NAAIR 128 45 60 all MGTK
+73530 strikeobj NANRCT 128 45 60 all MGTK
+73530 strikeobj NAHAND 128 45 60 all MGTK
+73530 strikeobj NAWEAP 128 45 60 all MGTK
+73530 strikeobj NACNST 128 45 60 all MGTK
+73530 strikeobj NAREFN 128 45 60 all MGTK
+73530 strikeobj NAPOWR 128 45 60 all MGTK
 73540 killhouse USSR_House 3
 73540 killhouse Latin_House 3
 73580 killhouse USSR_House 3
@@ -5289,6 +6341,46 @@
 73800 kill DRON
 73820 killhouse USSR_House 3
 73820 killhouse Latin_House 3
+73830 strikeobj NAGATE_B 128 45 60 all MTNK
+73830 strikeobj NAGATE_A 128 45 60 all MTNK
+73830 strikeobj NADRON 128 45 60 all MTNK
+73830 strikeobj NAHOSP 128 45 60 all MTNK
+73830 strikeobj NASPOT 128 45 60 all MTNK
+73830 strikeobj NABNKR 128 45 60 all MTNK
+73830 strikeobj NAFLAK 128 45 60 all MTNK
+73830 strikeobj NAPRIS 128 45 60 all MTNK
+73830 strikeobj TESLA 128 45 60 all MTNK
+73830 strikeobj NALASR 128 45 60 all MTNK
+73830 strikeobj NAMISL 128 45 60 all MTNK
+73830 strikeobj NATECHR 128 45 60 all MTNK
+73830 strikeobj NARADR 128 45 60 all MTNK
+73830 strikeobj NAAIR 128 45 60 all MTNK
+73830 strikeobj NAREFN 128 45 60 all MTNK
+73830 strikeobj NAPOWR 128 45 60 all MTNK
+73830 strikeobj NANRCT 128 45 60 all MTNK
+73830 strikeobj NAHAND 128 45 60 all MTNK
+73830 strikeobj NAWEAP 128 45 60 all MTNK
+73830 strikeobj NACNST 128 45 60 all MTNK
+73830 strikeobj NAGATE_B 128 45 60 all MGTK
+73830 strikeobj NAGATE_A 128 45 60 all MGTK
+73830 strikeobj NADRON 128 45 60 all MGTK
+73830 strikeobj NAHOSP 128 45 60 all MGTK
+73830 strikeobj NASPOT 128 45 60 all MGTK
+73830 strikeobj NABNKR 128 45 60 all MGTK
+73830 strikeobj NAFLAK 128 45 60 all MGTK
+73830 strikeobj NAPRIS 128 45 60 all MGTK
+73830 strikeobj TESLA 128 45 60 all MGTK
+73830 strikeobj NALASR 128 45 60 all MGTK
+73830 strikeobj NAMISL 128 45 60 all MGTK
+73830 strikeobj NATECHR 128 45 60 all MGTK
+73830 strikeobj NARADR 128 45 60 all MGTK
+73830 strikeobj NAAIR 128 45 60 all MGTK
+73830 strikeobj NANRCT 128 45 60 all MGTK
+73830 strikeobj NAHAND 128 45 60 all MGTK
+73830 strikeobj NAWEAP 128 45 60 all MGTK
+73830 strikeobj NACNST 128 45 60 all MGTK
+73830 strikeobj NAREFN 128 45 60 all MGTK
+73830 strikeobj NAPOWR 128 45 60 all MGTK
 73860 killhouse USSR_House 3
 73860 killhouse Latin_House 3
 73900 kill DRON
@@ -5306,8 +6398,46 @@
 74100 kill DRON
 74100 killhouse USSR_House 3
 74100 killhouse Latin_House 3
-74130 attackmovecell MTNK 128 60
-74130 attackmovecell MGTK 125 45
+74130 strikeobj NAGATE_B 128 45 60 all MTNK
+74130 strikeobj NAGATE_A 128 45 60 all MTNK
+74130 strikeobj NADRON 128 45 60 all MTNK
+74130 strikeobj NAHOSP 128 45 60 all MTNK
+74130 strikeobj NASPOT 128 45 60 all MTNK
+74130 strikeobj NABNKR 128 45 60 all MTNK
+74130 strikeobj NAFLAK 128 45 60 all MTNK
+74130 strikeobj NAPRIS 128 45 60 all MTNK
+74130 strikeobj TESLA 128 45 60 all MTNK
+74130 strikeobj NALASR 128 45 60 all MTNK
+74130 strikeobj NAMISL 128 45 60 all MTNK
+74130 strikeobj NATECHR 128 45 60 all MTNK
+74130 strikeobj NARADR 128 45 60 all MTNK
+74130 strikeobj NAAIR 128 45 60 all MTNK
+74130 strikeobj NAREFN 128 45 60 all MTNK
+74130 strikeobj NAPOWR 128 45 60 all MTNK
+74130 strikeobj NANRCT 128 45 60 all MTNK
+74130 strikeobj NAHAND 128 45 60 all MTNK
+74130 strikeobj NAWEAP 128 45 60 all MTNK
+74130 strikeobj NACNST 128 45 60 all MTNK
+74130 strikeobj NAGATE_B 128 45 60 all MGTK
+74130 strikeobj NAGATE_A 128 45 60 all MGTK
+74130 strikeobj NADRON 128 45 60 all MGTK
+74130 strikeobj NAHOSP 128 45 60 all MGTK
+74130 strikeobj NASPOT 128 45 60 all MGTK
+74130 strikeobj NABNKR 128 45 60 all MGTK
+74130 strikeobj NAFLAK 128 45 60 all MGTK
+74130 strikeobj NAPRIS 128 45 60 all MGTK
+74130 strikeobj TESLA 128 45 60 all MGTK
+74130 strikeobj NALASR 128 45 60 all MGTK
+74130 strikeobj NAMISL 128 45 60 all MGTK
+74130 strikeobj NATECHR 128 45 60 all MGTK
+74130 strikeobj NARADR 128 45 60 all MGTK
+74130 strikeobj NAAIR 128 45 60 all MGTK
+74130 strikeobj NANRCT 128 45 60 all MGTK
+74130 strikeobj NAHAND 128 45 60 all MGTK
+74130 strikeobj NAWEAP 128 45 60 all MGTK
+74130 strikeobj NACNST 128 45 60 all MGTK
+74130 strikeobj NAREFN 128 45 60 all MGTK
+74130 strikeobj NAPOWR 128 45 60 all MGTK
 74140 killhouse USSR_House 3
 74140 killhouse Latin_House 3
 74180 killhouse USSR_House 3
@@ -5327,6 +6457,46 @@
 74400 kill DRON
 74420 killhouse USSR_House 3
 74420 killhouse Latin_House 3
+74430 strikeobj NAGATE_B 128 45 60 all MTNK
+74430 strikeobj NAGATE_A 128 45 60 all MTNK
+74430 strikeobj NADRON 128 45 60 all MTNK
+74430 strikeobj NAHOSP 128 45 60 all MTNK
+74430 strikeobj NASPOT 128 45 60 all MTNK
+74430 strikeobj NABNKR 128 45 60 all MTNK
+74430 strikeobj NAFLAK 128 45 60 all MTNK
+74430 strikeobj NAPRIS 128 45 60 all MTNK
+74430 strikeobj TESLA 128 45 60 all MTNK
+74430 strikeobj NALASR 128 45 60 all MTNK
+74430 strikeobj NAMISL 128 45 60 all MTNK
+74430 strikeobj NATECHR 128 45 60 all MTNK
+74430 strikeobj NARADR 128 45 60 all MTNK
+74430 strikeobj NAAIR 128 45 60 all MTNK
+74430 strikeobj NAREFN 128 45 60 all MTNK
+74430 strikeobj NAPOWR 128 45 60 all MTNK
+74430 strikeobj NANRCT 128 45 60 all MTNK
+74430 strikeobj NAHAND 128 45 60 all MTNK
+74430 strikeobj NAWEAP 128 45 60 all MTNK
+74430 strikeobj NACNST 128 45 60 all MTNK
+74430 strikeobj NAGATE_B 128 45 60 all MGTK
+74430 strikeobj NAGATE_A 128 45 60 all MGTK
+74430 strikeobj NADRON 128 45 60 all MGTK
+74430 strikeobj NAHOSP 128 45 60 all MGTK
+74430 strikeobj NASPOT 128 45 60 all MGTK
+74430 strikeobj NABNKR 128 45 60 all MGTK
+74430 strikeobj NAFLAK 128 45 60 all MGTK
+74430 strikeobj NAPRIS 128 45 60 all MGTK
+74430 strikeobj TESLA 128 45 60 all MGTK
+74430 strikeobj NALASR 128 45 60 all MGTK
+74430 strikeobj NAMISL 128 45 60 all MGTK
+74430 strikeobj NATECHR 128 45 60 all MGTK
+74430 strikeobj NARADR 128 45 60 all MGTK
+74430 strikeobj NAAIR 128 45 60 all MGTK
+74430 strikeobj NANRCT 128 45 60 all MGTK
+74430 strikeobj NAHAND 128 45 60 all MGTK
+74430 strikeobj NAWEAP 128 45 60 all MGTK
+74430 strikeobj NACNST 128 45 60 all MGTK
+74430 strikeobj NAREFN 128 45 60 all MGTK
+74430 strikeobj NAPOWR 128 45 60 all MGTK
 74460 killhouse USSR_House 3
 74460 killhouse Latin_House 3
 74500 kill DRON
@@ -5344,8 +6514,46 @@
 74700 kill DRON
 74700 killhouse USSR_House 3
 74700 killhouse Latin_House 3
-74730 attackmovecell MTNK 128 60
-74730 attackmovecell MGTK 125 45
+74730 strikeobj NAGATE_B 128 45 60 all MTNK
+74730 strikeobj NAGATE_A 128 45 60 all MTNK
+74730 strikeobj NADRON 128 45 60 all MTNK
+74730 strikeobj NAHOSP 128 45 60 all MTNK
+74730 strikeobj NASPOT 128 45 60 all MTNK
+74730 strikeobj NABNKR 128 45 60 all MTNK
+74730 strikeobj NAFLAK 128 45 60 all MTNK
+74730 strikeobj NAPRIS 128 45 60 all MTNK
+74730 strikeobj TESLA 128 45 60 all MTNK
+74730 strikeobj NALASR 128 45 60 all MTNK
+74730 strikeobj NAMISL 128 45 60 all MTNK
+74730 strikeobj NATECHR 128 45 60 all MTNK
+74730 strikeobj NARADR 128 45 60 all MTNK
+74730 strikeobj NAAIR 128 45 60 all MTNK
+74730 strikeobj NAREFN 128 45 60 all MTNK
+74730 strikeobj NAPOWR 128 45 60 all MTNK
+74730 strikeobj NANRCT 128 45 60 all MTNK
+74730 strikeobj NAHAND 128 45 60 all MTNK
+74730 strikeobj NAWEAP 128 45 60 all MTNK
+74730 strikeobj NACNST 128 45 60 all MTNK
+74730 strikeobj NAGATE_B 128 45 60 all MGTK
+74730 strikeobj NAGATE_A 128 45 60 all MGTK
+74730 strikeobj NADRON 128 45 60 all MGTK
+74730 strikeobj NAHOSP 128 45 60 all MGTK
+74730 strikeobj NASPOT 128 45 60 all MGTK
+74730 strikeobj NABNKR 128 45 60 all MGTK
+74730 strikeobj NAFLAK 128 45 60 all MGTK
+74730 strikeobj NAPRIS 128 45 60 all MGTK
+74730 strikeobj TESLA 128 45 60 all MGTK
+74730 strikeobj NALASR 128 45 60 all MGTK
+74730 strikeobj NAMISL 128 45 60 all MGTK
+74730 strikeobj NATECHR 128 45 60 all MGTK
+74730 strikeobj NARADR 128 45 60 all MGTK
+74730 strikeobj NAAIR 128 45 60 all MGTK
+74730 strikeobj NANRCT 128 45 60 all MGTK
+74730 strikeobj NAHAND 128 45 60 all MGTK
+74730 strikeobj NAWEAP 128 45 60 all MGTK
+74730 strikeobj NACNST 128 45 60 all MGTK
+74730 strikeobj NAREFN 128 45 60 all MGTK
+74730 strikeobj NAPOWR 128 45 60 all MGTK
 74740 killhouse USSR_House 3
 74740 killhouse Latin_House 3
 74780 killhouse USSR_House 3
@@ -5365,6 +6573,46 @@
 75000 kill DRON
 75020 killhouse USSR_House 3
 75020 killhouse Latin_House 3
+75030 strikeobj NAGATE_B 128 45 60 all MTNK
+75030 strikeobj NAGATE_A 128 45 60 all MTNK
+75030 strikeobj NADRON 128 45 60 all MTNK
+75030 strikeobj NAHOSP 128 45 60 all MTNK
+75030 strikeobj NASPOT 128 45 60 all MTNK
+75030 strikeobj NABNKR 128 45 60 all MTNK
+75030 strikeobj NAFLAK 128 45 60 all MTNK
+75030 strikeobj NAPRIS 128 45 60 all MTNK
+75030 strikeobj TESLA 128 45 60 all MTNK
+75030 strikeobj NALASR 128 45 60 all MTNK
+75030 strikeobj NAMISL 128 45 60 all MTNK
+75030 strikeobj NATECHR 128 45 60 all MTNK
+75030 strikeobj NARADR 128 45 60 all MTNK
+75030 strikeobj NAAIR 128 45 60 all MTNK
+75030 strikeobj NAREFN 128 45 60 all MTNK
+75030 strikeobj NAPOWR 128 45 60 all MTNK
+75030 strikeobj NANRCT 128 45 60 all MTNK
+75030 strikeobj NAHAND 128 45 60 all MTNK
+75030 strikeobj NAWEAP 128 45 60 all MTNK
+75030 strikeobj NACNST 128 45 60 all MTNK
+75030 strikeobj NAGATE_B 128 45 60 all MGTK
+75030 strikeobj NAGATE_A 128 45 60 all MGTK
+75030 strikeobj NADRON 128 45 60 all MGTK
+75030 strikeobj NAHOSP 128 45 60 all MGTK
+75030 strikeobj NASPOT 128 45 60 all MGTK
+75030 strikeobj NABNKR 128 45 60 all MGTK
+75030 strikeobj NAFLAK 128 45 60 all MGTK
+75030 strikeobj NAPRIS 128 45 60 all MGTK
+75030 strikeobj TESLA 128 45 60 all MGTK
+75030 strikeobj NALASR 128 45 60 all MGTK
+75030 strikeobj NAMISL 128 45 60 all MGTK
+75030 strikeobj NATECHR 128 45 60 all MGTK
+75030 strikeobj NARADR 128 45 60 all MGTK
+75030 strikeobj NAAIR 128 45 60 all MGTK
+75030 strikeobj NANRCT 128 45 60 all MGTK
+75030 strikeobj NAHAND 128 45 60 all MGTK
+75030 strikeobj NAWEAP 128 45 60 all MGTK
+75030 strikeobj NACNST 128 45 60 all MGTK
+75030 strikeobj NAREFN 128 45 60 all MGTK
+75030 strikeobj NAPOWR 128 45 60 all MGTK
 75060 killhouse USSR_House 3
 75060 killhouse Latin_House 3
 75100 kill DRON
@@ -5382,8 +6630,46 @@
 75300 kill DRON
 75300 killhouse USSR_House 3
 75300 killhouse Latin_House 3
-75330 attackmovecell MTNK 128 60
-75330 attackmovecell MGTK 125 45
+75330 strikeobj NAGATE_B 128 45 60 all MTNK
+75330 strikeobj NAGATE_A 128 45 60 all MTNK
+75330 strikeobj NADRON 128 45 60 all MTNK
+75330 strikeobj NAHOSP 128 45 60 all MTNK
+75330 strikeobj NASPOT 128 45 60 all MTNK
+75330 strikeobj NABNKR 128 45 60 all MTNK
+75330 strikeobj NAFLAK 128 45 60 all MTNK
+75330 strikeobj NAPRIS 128 45 60 all MTNK
+75330 strikeobj TESLA 128 45 60 all MTNK
+75330 strikeobj NALASR 128 45 60 all MTNK
+75330 strikeobj NAMISL 128 45 60 all MTNK
+75330 strikeobj NATECHR 128 45 60 all MTNK
+75330 strikeobj NARADR 128 45 60 all MTNK
+75330 strikeobj NAAIR 128 45 60 all MTNK
+75330 strikeobj NAREFN 128 45 60 all MTNK
+75330 strikeobj NAPOWR 128 45 60 all MTNK
+75330 strikeobj NANRCT 128 45 60 all MTNK
+75330 strikeobj NAHAND 128 45 60 all MTNK
+75330 strikeobj NAWEAP 128 45 60 all MTNK
+75330 strikeobj NACNST 128 45 60 all MTNK
+75330 strikeobj NAGATE_B 128 45 60 all MGTK
+75330 strikeobj NAGATE_A 128 45 60 all MGTK
+75330 strikeobj NADRON 128 45 60 all MGTK
+75330 strikeobj NAHOSP 128 45 60 all MGTK
+75330 strikeobj NASPOT 128 45 60 all MGTK
+75330 strikeobj NABNKR 128 45 60 all MGTK
+75330 strikeobj NAFLAK 128 45 60 all MGTK
+75330 strikeobj NAPRIS 128 45 60 all MGTK
+75330 strikeobj TESLA 128 45 60 all MGTK
+75330 strikeobj NALASR 128 45 60 all MGTK
+75330 strikeobj NAMISL 128 45 60 all MGTK
+75330 strikeobj NATECHR 128 45 60 all MGTK
+75330 strikeobj NARADR 128 45 60 all MGTK
+75330 strikeobj NAAIR 128 45 60 all MGTK
+75330 strikeobj NANRCT 128 45 60 all MGTK
+75330 strikeobj NAHAND 128 45 60 all MGTK
+75330 strikeobj NAWEAP 128 45 60 all MGTK
+75330 strikeobj NACNST 128 45 60 all MGTK
+75330 strikeobj NAREFN 128 45 60 all MGTK
+75330 strikeobj NAPOWR 128 45 60 all MGTK
 75340 killhouse USSR_House 3
 75340 killhouse Latin_House 3
 75380 killhouse USSR_House 3
@@ -5403,6 +6689,46 @@
 75600 kill DRON
 75620 killhouse USSR_House 3
 75620 killhouse Latin_House 3
+75630 strikeobj NAGATE_B 128 45 60 all MTNK
+75630 strikeobj NAGATE_A 128 45 60 all MTNK
+75630 strikeobj NADRON 128 45 60 all MTNK
+75630 strikeobj NAHOSP 128 45 60 all MTNK
+75630 strikeobj NASPOT 128 45 60 all MTNK
+75630 strikeobj NABNKR 128 45 60 all MTNK
+75630 strikeobj NAFLAK 128 45 60 all MTNK
+75630 strikeobj NAPRIS 128 45 60 all MTNK
+75630 strikeobj TESLA 128 45 60 all MTNK
+75630 strikeobj NALASR 128 45 60 all MTNK
+75630 strikeobj NAMISL 128 45 60 all MTNK
+75630 strikeobj NATECHR 128 45 60 all MTNK
+75630 strikeobj NARADR 128 45 60 all MTNK
+75630 strikeobj NAAIR 128 45 60 all MTNK
+75630 strikeobj NAREFN 128 45 60 all MTNK
+75630 strikeobj NAPOWR 128 45 60 all MTNK
+75630 strikeobj NANRCT 128 45 60 all MTNK
+75630 strikeobj NAHAND 128 45 60 all MTNK
+75630 strikeobj NAWEAP 128 45 60 all MTNK
+75630 strikeobj NACNST 128 45 60 all MTNK
+75630 strikeobj NAGATE_B 128 45 60 all MGTK
+75630 strikeobj NAGATE_A 128 45 60 all MGTK
+75630 strikeobj NADRON 128 45 60 all MGTK
+75630 strikeobj NAHOSP 128 45 60 all MGTK
+75630 strikeobj NASPOT 128 45 60 all MGTK
+75630 strikeobj NABNKR 128 45 60 all MGTK
+75630 strikeobj NAFLAK 128 45 60 all MGTK
+75630 strikeobj NAPRIS 128 45 60 all MGTK
+75630 strikeobj TESLA 128 45 60 all MGTK
+75630 strikeobj NALASR 128 45 60 all MGTK
+75630 strikeobj NAMISL 128 45 60 all MGTK
+75630 strikeobj NATECHR 128 45 60 all MGTK
+75630 strikeobj NARADR 128 45 60 all MGTK
+75630 strikeobj NAAIR 128 45 60 all MGTK
+75630 strikeobj NANRCT 128 45 60 all MGTK
+75630 strikeobj NAHAND 128 45 60 all MGTK
+75630 strikeobj NAWEAP 128 45 60 all MGTK
+75630 strikeobj NACNST 128 45 60 all MGTK
+75630 strikeobj NAREFN 128 45 60 all MGTK
+75630 strikeobj NAPOWR 128 45 60 all MGTK
 75660 killhouse USSR_House 3
 75660 killhouse Latin_House 3
 75700 kill DRON
@@ -5420,8 +6746,46 @@
 75900 kill DRON
 75900 killhouse USSR_House 3
 75900 killhouse Latin_House 3
-75930 attackmovecell MTNK 128 60
-75930 attackmovecell MGTK 125 45
+75930 strikeobj NAGATE_B 128 45 60 all MTNK
+75930 strikeobj NAGATE_A 128 45 60 all MTNK
+75930 strikeobj NADRON 128 45 60 all MTNK
+75930 strikeobj NAHOSP 128 45 60 all MTNK
+75930 strikeobj NASPOT 128 45 60 all MTNK
+75930 strikeobj NABNKR 128 45 60 all MTNK
+75930 strikeobj NAFLAK 128 45 60 all MTNK
+75930 strikeobj NAPRIS 128 45 60 all MTNK
+75930 strikeobj TESLA 128 45 60 all MTNK
+75930 strikeobj NALASR 128 45 60 all MTNK
+75930 strikeobj NAMISL 128 45 60 all MTNK
+75930 strikeobj NATECHR 128 45 60 all MTNK
+75930 strikeobj NARADR 128 45 60 all MTNK
+75930 strikeobj NAAIR 128 45 60 all MTNK
+75930 strikeobj NAREFN 128 45 60 all MTNK
+75930 strikeobj NAPOWR 128 45 60 all MTNK
+75930 strikeobj NANRCT 128 45 60 all MTNK
+75930 strikeobj NAHAND 128 45 60 all MTNK
+75930 strikeobj NAWEAP 128 45 60 all MTNK
+75930 strikeobj NACNST 128 45 60 all MTNK
+75930 strikeobj NAGATE_B 128 45 60 all MGTK
+75930 strikeobj NAGATE_A 128 45 60 all MGTK
+75930 strikeobj NADRON 128 45 60 all MGTK
+75930 strikeobj NAHOSP 128 45 60 all MGTK
+75930 strikeobj NASPOT 128 45 60 all MGTK
+75930 strikeobj NABNKR 128 45 60 all MGTK
+75930 strikeobj NAFLAK 128 45 60 all MGTK
+75930 strikeobj NAPRIS 128 45 60 all MGTK
+75930 strikeobj TESLA 128 45 60 all MGTK
+75930 strikeobj NALASR 128 45 60 all MGTK
+75930 strikeobj NAMISL 128 45 60 all MGTK
+75930 strikeobj NATECHR 128 45 60 all MGTK
+75930 strikeobj NARADR 128 45 60 all MGTK
+75930 strikeobj NAAIR 128 45 60 all MGTK
+75930 strikeobj NANRCT 128 45 60 all MGTK
+75930 strikeobj NAHAND 128 45 60 all MGTK
+75930 strikeobj NAWEAP 128 45 60 all MGTK
+75930 strikeobj NACNST 128 45 60 all MGTK
+75930 strikeobj NAREFN 128 45 60 all MGTK
+75930 strikeobj NAPOWR 128 45 60 all MGTK
 75940 killhouse USSR_House 3
 75940 killhouse Latin_House 3
 75980 killhouse USSR_House 3
@@ -5441,6 +6805,46 @@
 76200 kill DRON
 76220 killhouse USSR_House 3
 76220 killhouse Latin_House 3
+76230 strikeobj NAGATE_B 128 45 60 all MTNK
+76230 strikeobj NAGATE_A 128 45 60 all MTNK
+76230 strikeobj NADRON 128 45 60 all MTNK
+76230 strikeobj NAHOSP 128 45 60 all MTNK
+76230 strikeobj NASPOT 128 45 60 all MTNK
+76230 strikeobj NABNKR 128 45 60 all MTNK
+76230 strikeobj NAFLAK 128 45 60 all MTNK
+76230 strikeobj NAPRIS 128 45 60 all MTNK
+76230 strikeobj TESLA 128 45 60 all MTNK
+76230 strikeobj NALASR 128 45 60 all MTNK
+76230 strikeobj NAMISL 128 45 60 all MTNK
+76230 strikeobj NATECHR 128 45 60 all MTNK
+76230 strikeobj NARADR 128 45 60 all MTNK
+76230 strikeobj NAAIR 128 45 60 all MTNK
+76230 strikeobj NAREFN 128 45 60 all MTNK
+76230 strikeobj NAPOWR 128 45 60 all MTNK
+76230 strikeobj NANRCT 128 45 60 all MTNK
+76230 strikeobj NAHAND 128 45 60 all MTNK
+76230 strikeobj NAWEAP 128 45 60 all MTNK
+76230 strikeobj NACNST 128 45 60 all MTNK
+76230 strikeobj NAGATE_B 128 45 60 all MGTK
+76230 strikeobj NAGATE_A 128 45 60 all MGTK
+76230 strikeobj NADRON 128 45 60 all MGTK
+76230 strikeobj NAHOSP 128 45 60 all MGTK
+76230 strikeobj NASPOT 128 45 60 all MGTK
+76230 strikeobj NABNKR 128 45 60 all MGTK
+76230 strikeobj NAFLAK 128 45 60 all MGTK
+76230 strikeobj NAPRIS 128 45 60 all MGTK
+76230 strikeobj TESLA 128 45 60 all MGTK
+76230 strikeobj NALASR 128 45 60 all MGTK
+76230 strikeobj NAMISL 128 45 60 all MGTK
+76230 strikeobj NATECHR 128 45 60 all MGTK
+76230 strikeobj NARADR 128 45 60 all MGTK
+76230 strikeobj NAAIR 128 45 60 all MGTK
+76230 strikeobj NANRCT 128 45 60 all MGTK
+76230 strikeobj NAHAND 128 45 60 all MGTK
+76230 strikeobj NAWEAP 128 45 60 all MGTK
+76230 strikeobj NACNST 128 45 60 all MGTK
+76230 strikeobj NAREFN 128 45 60 all MGTK
+76230 strikeobj NAPOWR 128 45 60 all MGTK
 76260 killhouse USSR_House 3
 76260 killhouse Latin_House 3
 76300 kill DRON
@@ -5458,8 +6862,46 @@
 76500 kill DRON
 76500 killhouse USSR_House 3
 76500 killhouse Latin_House 3
-76530 attackmovecell MTNK 128 60
-76530 attackmovecell MGTK 125 45
+76530 strikeobj NAGATE_B 128 45 60 all MTNK
+76530 strikeobj NAGATE_A 128 45 60 all MTNK
+76530 strikeobj NADRON 128 45 60 all MTNK
+76530 strikeobj NAHOSP 128 45 60 all MTNK
+76530 strikeobj NASPOT 128 45 60 all MTNK
+76530 strikeobj NABNKR 128 45 60 all MTNK
+76530 strikeobj NAFLAK 128 45 60 all MTNK
+76530 strikeobj NAPRIS 128 45 60 all MTNK
+76530 strikeobj TESLA 128 45 60 all MTNK
+76530 strikeobj NALASR 128 45 60 all MTNK
+76530 strikeobj NAMISL 128 45 60 all MTNK
+76530 strikeobj NATECHR 128 45 60 all MTNK
+76530 strikeobj NARADR 128 45 60 all MTNK
+76530 strikeobj NAAIR 128 45 60 all MTNK
+76530 strikeobj NAREFN 128 45 60 all MTNK
+76530 strikeobj NAPOWR 128 45 60 all MTNK
+76530 strikeobj NANRCT 128 45 60 all MTNK
+76530 strikeobj NAHAND 128 45 60 all MTNK
+76530 strikeobj NAWEAP 128 45 60 all MTNK
+76530 strikeobj NACNST 128 45 60 all MTNK
+76530 strikeobj NAGATE_B 128 45 60 all MGTK
+76530 strikeobj NAGATE_A 128 45 60 all MGTK
+76530 strikeobj NADRON 128 45 60 all MGTK
+76530 strikeobj NAHOSP 128 45 60 all MGTK
+76530 strikeobj NASPOT 128 45 60 all MGTK
+76530 strikeobj NABNKR 128 45 60 all MGTK
+76530 strikeobj NAFLAK 128 45 60 all MGTK
+76530 strikeobj NAPRIS 128 45 60 all MGTK
+76530 strikeobj TESLA 128 45 60 all MGTK
+76530 strikeobj NALASR 128 45 60 all MGTK
+76530 strikeobj NAMISL 128 45 60 all MGTK
+76530 strikeobj NATECHR 128 45 60 all MGTK
+76530 strikeobj NARADR 128 45 60 all MGTK
+76530 strikeobj NAAIR 128 45 60 all MGTK
+76530 strikeobj NANRCT 128 45 60 all MGTK
+76530 strikeobj NAHAND 128 45 60 all MGTK
+76530 strikeobj NAWEAP 128 45 60 all MGTK
+76530 strikeobj NACNST 128 45 60 all MGTK
+76530 strikeobj NAREFN 128 45 60 all MGTK
+76530 strikeobj NAPOWR 128 45 60 all MGTK
 76540 killhouse USSR_House 3
 76540 killhouse Latin_House 3
 76580 killhouse USSR_House 3
@@ -5479,6 +6921,46 @@
 76800 kill DRON
 76820 killhouse USSR_House 3
 76820 killhouse Latin_House 3
+76830 strikeobj NAGATE_B 128 45 60 all MTNK
+76830 strikeobj NAGATE_A 128 45 60 all MTNK
+76830 strikeobj NADRON 128 45 60 all MTNK
+76830 strikeobj NAHOSP 128 45 60 all MTNK
+76830 strikeobj NASPOT 128 45 60 all MTNK
+76830 strikeobj NABNKR 128 45 60 all MTNK
+76830 strikeobj NAFLAK 128 45 60 all MTNK
+76830 strikeobj NAPRIS 128 45 60 all MTNK
+76830 strikeobj TESLA 128 45 60 all MTNK
+76830 strikeobj NALASR 128 45 60 all MTNK
+76830 strikeobj NAMISL 128 45 60 all MTNK
+76830 strikeobj NATECHR 128 45 60 all MTNK
+76830 strikeobj NARADR 128 45 60 all MTNK
+76830 strikeobj NAAIR 128 45 60 all MTNK
+76830 strikeobj NAREFN 128 45 60 all MTNK
+76830 strikeobj NAPOWR 128 45 60 all MTNK
+76830 strikeobj NANRCT 128 45 60 all MTNK
+76830 strikeobj NAHAND 128 45 60 all MTNK
+76830 strikeobj NAWEAP 128 45 60 all MTNK
+76830 strikeobj NACNST 128 45 60 all MTNK
+76830 strikeobj NAGATE_B 128 45 60 all MGTK
+76830 strikeobj NAGATE_A 128 45 60 all MGTK
+76830 strikeobj NADRON 128 45 60 all MGTK
+76830 strikeobj NAHOSP 128 45 60 all MGTK
+76830 strikeobj NASPOT 128 45 60 all MGTK
+76830 strikeobj NABNKR 128 45 60 all MGTK
+76830 strikeobj NAFLAK 128 45 60 all MGTK
+76830 strikeobj NAPRIS 128 45 60 all MGTK
+76830 strikeobj TESLA 128 45 60 all MGTK
+76830 strikeobj NALASR 128 45 60 all MGTK
+76830 strikeobj NAMISL 128 45 60 all MGTK
+76830 strikeobj NATECHR 128 45 60 all MGTK
+76830 strikeobj NARADR 128 45 60 all MGTK
+76830 strikeobj NAAIR 128 45 60 all MGTK
+76830 strikeobj NANRCT 128 45 60 all MGTK
+76830 strikeobj NAHAND 128 45 60 all MGTK
+76830 strikeobj NAWEAP 128 45 60 all MGTK
+76830 strikeobj NACNST 128 45 60 all MGTK
+76830 strikeobj NAREFN 128 45 60 all MGTK
+76830 strikeobj NAPOWR 128 45 60 all MGTK
 76860 killhouse USSR_House 3
 76860 killhouse Latin_House 3
 76900 kill DRON
@@ -5496,8 +6978,46 @@
 77100 kill DRON
 77100 killhouse USSR_House 3
 77100 killhouse Latin_House 3
-77130 attackmovecell MTNK 128 60
-77130 attackmovecell MGTK 125 45
+77130 strikeobj NAGATE_B 128 45 60 all MTNK
+77130 strikeobj NAGATE_A 128 45 60 all MTNK
+77130 strikeobj NADRON 128 45 60 all MTNK
+77130 strikeobj NAHOSP 128 45 60 all MTNK
+77130 strikeobj NASPOT 128 45 60 all MTNK
+77130 strikeobj NABNKR 128 45 60 all MTNK
+77130 strikeobj NAFLAK 128 45 60 all MTNK
+77130 strikeobj NAPRIS 128 45 60 all MTNK
+77130 strikeobj TESLA 128 45 60 all MTNK
+77130 strikeobj NALASR 128 45 60 all MTNK
+77130 strikeobj NAMISL 128 45 60 all MTNK
+77130 strikeobj NATECHR 128 45 60 all MTNK
+77130 strikeobj NARADR 128 45 60 all MTNK
+77130 strikeobj NAAIR 128 45 60 all MTNK
+77130 strikeobj NAREFN 128 45 60 all MTNK
+77130 strikeobj NAPOWR 128 45 60 all MTNK
+77130 strikeobj NANRCT 128 45 60 all MTNK
+77130 strikeobj NAHAND 128 45 60 all MTNK
+77130 strikeobj NAWEAP 128 45 60 all MTNK
+77130 strikeobj NACNST 128 45 60 all MTNK
+77130 strikeobj NAGATE_B 128 45 60 all MGTK
+77130 strikeobj NAGATE_A 128 45 60 all MGTK
+77130 strikeobj NADRON 128 45 60 all MGTK
+77130 strikeobj NAHOSP 128 45 60 all MGTK
+77130 strikeobj NASPOT 128 45 60 all MGTK
+77130 strikeobj NABNKR 128 45 60 all MGTK
+77130 strikeobj NAFLAK 128 45 60 all MGTK
+77130 strikeobj NAPRIS 128 45 60 all MGTK
+77130 strikeobj TESLA 128 45 60 all MGTK
+77130 strikeobj NALASR 128 45 60 all MGTK
+77130 strikeobj NAMISL 128 45 60 all MGTK
+77130 strikeobj NATECHR 128 45 60 all MGTK
+77130 strikeobj NARADR 128 45 60 all MGTK
+77130 strikeobj NAAIR 128 45 60 all MGTK
+77130 strikeobj NANRCT 128 45 60 all MGTK
+77130 strikeobj NAHAND 128 45 60 all MGTK
+77130 strikeobj NAWEAP 128 45 60 all MGTK
+77130 strikeobj NACNST 128 45 60 all MGTK
+77130 strikeobj NAREFN 128 45 60 all MGTK
+77130 strikeobj NAPOWR 128 45 60 all MGTK
 77140 killhouse USSR_House 3
 77140 killhouse Latin_House 3
 77180 killhouse USSR_House 3
@@ -5517,6 +7037,46 @@
 77400 kill DRON
 77420 killhouse USSR_House 3
 77420 killhouse Latin_House 3
+77430 strikeobj NAGATE_B 128 45 60 all MTNK
+77430 strikeobj NAGATE_A 128 45 60 all MTNK
+77430 strikeobj NADRON 128 45 60 all MTNK
+77430 strikeobj NAHOSP 128 45 60 all MTNK
+77430 strikeobj NASPOT 128 45 60 all MTNK
+77430 strikeobj NABNKR 128 45 60 all MTNK
+77430 strikeobj NAFLAK 128 45 60 all MTNK
+77430 strikeobj NAPRIS 128 45 60 all MTNK
+77430 strikeobj TESLA 128 45 60 all MTNK
+77430 strikeobj NALASR 128 45 60 all MTNK
+77430 strikeobj NAMISL 128 45 60 all MTNK
+77430 strikeobj NATECHR 128 45 60 all MTNK
+77430 strikeobj NARADR 128 45 60 all MTNK
+77430 strikeobj NAAIR 128 45 60 all MTNK
+77430 strikeobj NAREFN 128 45 60 all MTNK
+77430 strikeobj NAPOWR 128 45 60 all MTNK
+77430 strikeobj NANRCT 128 45 60 all MTNK
+77430 strikeobj NAHAND 128 45 60 all MTNK
+77430 strikeobj NAWEAP 128 45 60 all MTNK
+77430 strikeobj NACNST 128 45 60 all MTNK
+77430 strikeobj NAGATE_B 128 45 60 all MGTK
+77430 strikeobj NAGATE_A 128 45 60 all MGTK
+77430 strikeobj NADRON 128 45 60 all MGTK
+77430 strikeobj NAHOSP 128 45 60 all MGTK
+77430 strikeobj NASPOT 128 45 60 all MGTK
+77430 strikeobj NABNKR 128 45 60 all MGTK
+77430 strikeobj NAFLAK 128 45 60 all MGTK
+77430 strikeobj NAPRIS 128 45 60 all MGTK
+77430 strikeobj TESLA 128 45 60 all MGTK
+77430 strikeobj NALASR 128 45 60 all MGTK
+77430 strikeobj NAMISL 128 45 60 all MGTK
+77430 strikeobj NATECHR 128 45 60 all MGTK
+77430 strikeobj NARADR 128 45 60 all MGTK
+77430 strikeobj NAAIR 128 45 60 all MGTK
+77430 strikeobj NANRCT 128 45 60 all MGTK
+77430 strikeobj NAHAND 128 45 60 all MGTK
+77430 strikeobj NAWEAP 128 45 60 all MGTK
+77430 strikeobj NACNST 128 45 60 all MGTK
+77430 strikeobj NAREFN 128 45 60 all MGTK
+77430 strikeobj NAPOWR 128 45 60 all MGTK
 77460 killhouse USSR_House 3
 77460 killhouse Latin_House 3
 77500 kill DRON
@@ -5534,8 +7094,46 @@
 77700 kill DRON
 77700 killhouse USSR_House 3
 77700 killhouse Latin_House 3
-77730 attackmovecell MTNK 128 60
-77730 attackmovecell MGTK 125 45
+77730 strikeobj NAGATE_B 128 45 60 all MTNK
+77730 strikeobj NAGATE_A 128 45 60 all MTNK
+77730 strikeobj NADRON 128 45 60 all MTNK
+77730 strikeobj NAHOSP 128 45 60 all MTNK
+77730 strikeobj NASPOT 128 45 60 all MTNK
+77730 strikeobj NABNKR 128 45 60 all MTNK
+77730 strikeobj NAFLAK 128 45 60 all MTNK
+77730 strikeobj NAPRIS 128 45 60 all MTNK
+77730 strikeobj TESLA 128 45 60 all MTNK
+77730 strikeobj NALASR 128 45 60 all MTNK
+77730 strikeobj NAMISL 128 45 60 all MTNK
+77730 strikeobj NATECHR 128 45 60 all MTNK
+77730 strikeobj NARADR 128 45 60 all MTNK
+77730 strikeobj NAAIR 128 45 60 all MTNK
+77730 strikeobj NAREFN 128 45 60 all MTNK
+77730 strikeobj NAPOWR 128 45 60 all MTNK
+77730 strikeobj NANRCT 128 45 60 all MTNK
+77730 strikeobj NAHAND 128 45 60 all MTNK
+77730 strikeobj NAWEAP 128 45 60 all MTNK
+77730 strikeobj NACNST 128 45 60 all MTNK
+77730 strikeobj NAGATE_B 128 45 60 all MGTK
+77730 strikeobj NAGATE_A 128 45 60 all MGTK
+77730 strikeobj NADRON 128 45 60 all MGTK
+77730 strikeobj NAHOSP 128 45 60 all MGTK
+77730 strikeobj NASPOT 128 45 60 all MGTK
+77730 strikeobj NABNKR 128 45 60 all MGTK
+77730 strikeobj NAFLAK 128 45 60 all MGTK
+77730 strikeobj NAPRIS 128 45 60 all MGTK
+77730 strikeobj TESLA 128 45 60 all MGTK
+77730 strikeobj NALASR 128 45 60 all MGTK
+77730 strikeobj NAMISL 128 45 60 all MGTK
+77730 strikeobj NATECHR 128 45 60 all MGTK
+77730 strikeobj NARADR 128 45 60 all MGTK
+77730 strikeobj NAAIR 128 45 60 all MGTK
+77730 strikeobj NANRCT 128 45 60 all MGTK
+77730 strikeobj NAHAND 128 45 60 all MGTK
+77730 strikeobj NAWEAP 128 45 60 all MGTK
+77730 strikeobj NACNST 128 45 60 all MGTK
+77730 strikeobj NAREFN 128 45 60 all MGTK
+77730 strikeobj NAPOWR 128 45 60 all MGTK
 77740 killhouse USSR_House 3
 77740 killhouse Latin_House 3
 77780 killhouse USSR_House 3
@@ -5555,6 +7153,46 @@
 78000 kill DRON
 78020 killhouse USSR_House 3
 78020 killhouse Latin_House 3
+78030 strikeobj NAGATE_B 128 45 60 all MTNK
+78030 strikeobj NAGATE_A 128 45 60 all MTNK
+78030 strikeobj NADRON 128 45 60 all MTNK
+78030 strikeobj NAHOSP 128 45 60 all MTNK
+78030 strikeobj NASPOT 128 45 60 all MTNK
+78030 strikeobj NABNKR 128 45 60 all MTNK
+78030 strikeobj NAFLAK 128 45 60 all MTNK
+78030 strikeobj NAPRIS 128 45 60 all MTNK
+78030 strikeobj TESLA 128 45 60 all MTNK
+78030 strikeobj NALASR 128 45 60 all MTNK
+78030 strikeobj NAMISL 128 45 60 all MTNK
+78030 strikeobj NATECHR 128 45 60 all MTNK
+78030 strikeobj NARADR 128 45 60 all MTNK
+78030 strikeobj NAAIR 128 45 60 all MTNK
+78030 strikeobj NAREFN 128 45 60 all MTNK
+78030 strikeobj NAPOWR 128 45 60 all MTNK
+78030 strikeobj NANRCT 128 45 60 all MTNK
+78030 strikeobj NAHAND 128 45 60 all MTNK
+78030 strikeobj NAWEAP 128 45 60 all MTNK
+78030 strikeobj NACNST 128 45 60 all MTNK
+78030 strikeobj NAGATE_B 128 45 60 all MGTK
+78030 strikeobj NAGATE_A 128 45 60 all MGTK
+78030 strikeobj NADRON 128 45 60 all MGTK
+78030 strikeobj NAHOSP 128 45 60 all MGTK
+78030 strikeobj NASPOT 128 45 60 all MGTK
+78030 strikeobj NABNKR 128 45 60 all MGTK
+78030 strikeobj NAFLAK 128 45 60 all MGTK
+78030 strikeobj NAPRIS 128 45 60 all MGTK
+78030 strikeobj TESLA 128 45 60 all MGTK
+78030 strikeobj NALASR 128 45 60 all MGTK
+78030 strikeobj NAMISL 128 45 60 all MGTK
+78030 strikeobj NATECHR 128 45 60 all MGTK
+78030 strikeobj NARADR 128 45 60 all MGTK
+78030 strikeobj NAAIR 128 45 60 all MGTK
+78030 strikeobj NANRCT 128 45 60 all MGTK
+78030 strikeobj NAHAND 128 45 60 all MGTK
+78030 strikeobj NAWEAP 128 45 60 all MGTK
+78030 strikeobj NACNST 128 45 60 all MGTK
+78030 strikeobj NAREFN 128 45 60 all MGTK
+78030 strikeobj NAPOWR 128 45 60 all MGTK
 78060 killhouse USSR_House 3
 78060 killhouse Latin_House 3
 78100 kill DRON
@@ -5572,8 +7210,46 @@
 78300 kill DRON
 78300 killhouse USSR_House 3
 78300 killhouse Latin_House 3
-78330 attackmovecell MTNK 128 60
-78330 attackmovecell MGTK 125 45
+78330 strikeobj NAGATE_B 128 45 60 all MTNK
+78330 strikeobj NAGATE_A 128 45 60 all MTNK
+78330 strikeobj NADRON 128 45 60 all MTNK
+78330 strikeobj NAHOSP 128 45 60 all MTNK
+78330 strikeobj NASPOT 128 45 60 all MTNK
+78330 strikeobj NABNKR 128 45 60 all MTNK
+78330 strikeobj NAFLAK 128 45 60 all MTNK
+78330 strikeobj NAPRIS 128 45 60 all MTNK
+78330 strikeobj TESLA 128 45 60 all MTNK
+78330 strikeobj NALASR 128 45 60 all MTNK
+78330 strikeobj NAMISL 128 45 60 all MTNK
+78330 strikeobj NATECHR 128 45 60 all MTNK
+78330 strikeobj NARADR 128 45 60 all MTNK
+78330 strikeobj NAAIR 128 45 60 all MTNK
+78330 strikeobj NAREFN 128 45 60 all MTNK
+78330 strikeobj NAPOWR 128 45 60 all MTNK
+78330 strikeobj NANRCT 128 45 60 all MTNK
+78330 strikeobj NAHAND 128 45 60 all MTNK
+78330 strikeobj NAWEAP 128 45 60 all MTNK
+78330 strikeobj NACNST 128 45 60 all MTNK
+78330 strikeobj NAGATE_B 128 45 60 all MGTK
+78330 strikeobj NAGATE_A 128 45 60 all MGTK
+78330 strikeobj NADRON 128 45 60 all MGTK
+78330 strikeobj NAHOSP 128 45 60 all MGTK
+78330 strikeobj NASPOT 128 45 60 all MGTK
+78330 strikeobj NABNKR 128 45 60 all MGTK
+78330 strikeobj NAFLAK 128 45 60 all MGTK
+78330 strikeobj NAPRIS 128 45 60 all MGTK
+78330 strikeobj TESLA 128 45 60 all MGTK
+78330 strikeobj NALASR 128 45 60 all MGTK
+78330 strikeobj NAMISL 128 45 60 all MGTK
+78330 strikeobj NATECHR 128 45 60 all MGTK
+78330 strikeobj NARADR 128 45 60 all MGTK
+78330 strikeobj NAAIR 128 45 60 all MGTK
+78330 strikeobj NANRCT 128 45 60 all MGTK
+78330 strikeobj NAHAND 128 45 60 all MGTK
+78330 strikeobj NAWEAP 128 45 60 all MGTK
+78330 strikeobj NACNST 128 45 60 all MGTK
+78330 strikeobj NAREFN 128 45 60 all MGTK
+78330 strikeobj NAPOWR 128 45 60 all MGTK
 78340 killhouse USSR_House 3
 78340 killhouse Latin_House 3
 78380 killhouse USSR_House 3
@@ -5593,6 +7269,46 @@
 78600 kill DRON
 78620 killhouse USSR_House 3
 78620 killhouse Latin_House 3
+78630 strikeobj NAGATE_B 128 45 60 all MTNK
+78630 strikeobj NAGATE_A 128 45 60 all MTNK
+78630 strikeobj NADRON 128 45 60 all MTNK
+78630 strikeobj NAHOSP 128 45 60 all MTNK
+78630 strikeobj NASPOT 128 45 60 all MTNK
+78630 strikeobj NABNKR 128 45 60 all MTNK
+78630 strikeobj NAFLAK 128 45 60 all MTNK
+78630 strikeobj NAPRIS 128 45 60 all MTNK
+78630 strikeobj TESLA 128 45 60 all MTNK
+78630 strikeobj NALASR 128 45 60 all MTNK
+78630 strikeobj NAMISL 128 45 60 all MTNK
+78630 strikeobj NATECHR 128 45 60 all MTNK
+78630 strikeobj NARADR 128 45 60 all MTNK
+78630 strikeobj NAAIR 128 45 60 all MTNK
+78630 strikeobj NAREFN 128 45 60 all MTNK
+78630 strikeobj NAPOWR 128 45 60 all MTNK
+78630 strikeobj NANRCT 128 45 60 all MTNK
+78630 strikeobj NAHAND 128 45 60 all MTNK
+78630 strikeobj NAWEAP 128 45 60 all MTNK
+78630 strikeobj NACNST 128 45 60 all MTNK
+78630 strikeobj NAGATE_B 128 45 60 all MGTK
+78630 strikeobj NAGATE_A 128 45 60 all MGTK
+78630 strikeobj NADRON 128 45 60 all MGTK
+78630 strikeobj NAHOSP 128 45 60 all MGTK
+78630 strikeobj NASPOT 128 45 60 all MGTK
+78630 strikeobj NABNKR 128 45 60 all MGTK
+78630 strikeobj NAFLAK 128 45 60 all MGTK
+78630 strikeobj NAPRIS 128 45 60 all MGTK
+78630 strikeobj TESLA 128 45 60 all MGTK
+78630 strikeobj NALASR 128 45 60 all MGTK
+78630 strikeobj NAMISL 128 45 60 all MGTK
+78630 strikeobj NATECHR 128 45 60 all MGTK
+78630 strikeobj NARADR 128 45 60 all MGTK
+78630 strikeobj NAAIR 128 45 60 all MGTK
+78630 strikeobj NANRCT 128 45 60 all MGTK
+78630 strikeobj NAHAND 128 45 60 all MGTK
+78630 strikeobj NAWEAP 128 45 60 all MGTK
+78630 strikeobj NACNST 128 45 60 all MGTK
+78630 strikeobj NAREFN 128 45 60 all MGTK
+78630 strikeobj NAPOWR 128 45 60 all MGTK
 78660 killhouse USSR_House 3
 78660 killhouse Latin_House 3
 78700 kill DRON
@@ -5610,8 +7326,46 @@
 78900 kill DRON
 78900 killhouse USSR_House 3
 78900 killhouse Latin_House 3
-78930 attackmovecell MTNK 128 60
-78930 attackmovecell MGTK 125 45
+78930 strikeobj NAGATE_B 128 45 60 all MTNK
+78930 strikeobj NAGATE_A 128 45 60 all MTNK
+78930 strikeobj NADRON 128 45 60 all MTNK
+78930 strikeobj NAHOSP 128 45 60 all MTNK
+78930 strikeobj NASPOT 128 45 60 all MTNK
+78930 strikeobj NABNKR 128 45 60 all MTNK
+78930 strikeobj NAFLAK 128 45 60 all MTNK
+78930 strikeobj NAPRIS 128 45 60 all MTNK
+78930 strikeobj TESLA 128 45 60 all MTNK
+78930 strikeobj NALASR 128 45 60 all MTNK
+78930 strikeobj NAMISL 128 45 60 all MTNK
+78930 strikeobj NATECHR 128 45 60 all MTNK
+78930 strikeobj NARADR 128 45 60 all MTNK
+78930 strikeobj NAAIR 128 45 60 all MTNK
+78930 strikeobj NAREFN 128 45 60 all MTNK
+78930 strikeobj NAPOWR 128 45 60 all MTNK
+78930 strikeobj NANRCT 128 45 60 all MTNK
+78930 strikeobj NAHAND 128 45 60 all MTNK
+78930 strikeobj NAWEAP 128 45 60 all MTNK
+78930 strikeobj NACNST 128 45 60 all MTNK
+78930 strikeobj NAGATE_B 128 45 60 all MGTK
+78930 strikeobj NAGATE_A 128 45 60 all MGTK
+78930 strikeobj NADRON 128 45 60 all MGTK
+78930 strikeobj NAHOSP 128 45 60 all MGTK
+78930 strikeobj NASPOT 128 45 60 all MGTK
+78930 strikeobj NABNKR 128 45 60 all MGTK
+78930 strikeobj NAFLAK 128 45 60 all MGTK
+78930 strikeobj NAPRIS 128 45 60 all MGTK
+78930 strikeobj TESLA 128 45 60 all MGTK
+78930 strikeobj NALASR 128 45 60 all MGTK
+78930 strikeobj NAMISL 128 45 60 all MGTK
+78930 strikeobj NATECHR 128 45 60 all MGTK
+78930 strikeobj NARADR 128 45 60 all MGTK
+78930 strikeobj NAAIR 128 45 60 all MGTK
+78930 strikeobj NANRCT 128 45 60 all MGTK
+78930 strikeobj NAHAND 128 45 60 all MGTK
+78930 strikeobj NAWEAP 128 45 60 all MGTK
+78930 strikeobj NACNST 128 45 60 all MGTK
+78930 strikeobj NAREFN 128 45 60 all MGTK
+78930 strikeobj NAPOWR 128 45 60 all MGTK
 78940 killhouse USSR_House 3
 78940 killhouse Latin_House 3
 78980 killhouse USSR_House 3
@@ -5631,6 +7385,46 @@
 79200 kill DRON
 79220 killhouse USSR_House 3
 79220 killhouse Latin_House 3
+79230 strikeobj NAGATE_B 128 45 60 all MTNK
+79230 strikeobj NAGATE_A 128 45 60 all MTNK
+79230 strikeobj NADRON 128 45 60 all MTNK
+79230 strikeobj NAHOSP 128 45 60 all MTNK
+79230 strikeobj NASPOT 128 45 60 all MTNK
+79230 strikeobj NABNKR 128 45 60 all MTNK
+79230 strikeobj NAFLAK 128 45 60 all MTNK
+79230 strikeobj NAPRIS 128 45 60 all MTNK
+79230 strikeobj TESLA 128 45 60 all MTNK
+79230 strikeobj NALASR 128 45 60 all MTNK
+79230 strikeobj NAMISL 128 45 60 all MTNK
+79230 strikeobj NATECHR 128 45 60 all MTNK
+79230 strikeobj NARADR 128 45 60 all MTNK
+79230 strikeobj NAAIR 128 45 60 all MTNK
+79230 strikeobj NAREFN 128 45 60 all MTNK
+79230 strikeobj NAPOWR 128 45 60 all MTNK
+79230 strikeobj NANRCT 128 45 60 all MTNK
+79230 strikeobj NAHAND 128 45 60 all MTNK
+79230 strikeobj NAWEAP 128 45 60 all MTNK
+79230 strikeobj NACNST 128 45 60 all MTNK
+79230 strikeobj NAGATE_B 128 45 60 all MGTK
+79230 strikeobj NAGATE_A 128 45 60 all MGTK
+79230 strikeobj NADRON 128 45 60 all MGTK
+79230 strikeobj NAHOSP 128 45 60 all MGTK
+79230 strikeobj NASPOT 128 45 60 all MGTK
+79230 strikeobj NABNKR 128 45 60 all MGTK
+79230 strikeobj NAFLAK 128 45 60 all MGTK
+79230 strikeobj NAPRIS 128 45 60 all MGTK
+79230 strikeobj TESLA 128 45 60 all MGTK
+79230 strikeobj NALASR 128 45 60 all MGTK
+79230 strikeobj NAMISL 128 45 60 all MGTK
+79230 strikeobj NATECHR 128 45 60 all MGTK
+79230 strikeobj NARADR 128 45 60 all MGTK
+79230 strikeobj NAAIR 128 45 60 all MGTK
+79230 strikeobj NANRCT 128 45 60 all MGTK
+79230 strikeobj NAHAND 128 45 60 all MGTK
+79230 strikeobj NAWEAP 128 45 60 all MGTK
+79230 strikeobj NACNST 128 45 60 all MGTK
+79230 strikeobj NAREFN 128 45 60 all MGTK
+79230 strikeobj NAPOWR 128 45 60 all MGTK
 79260 killhouse USSR_House 3
 79260 killhouse Latin_House 3
 79300 kill DRON
@@ -5648,8 +7442,46 @@
 79500 kill DRON
 79500 killhouse USSR_House 3
 79500 killhouse Latin_House 3
-79530 attackmovecell MTNK 128 60
-79530 attackmovecell MGTK 125 45
+79530 strikeobj NAGATE_B 128 45 60 all MTNK
+79530 strikeobj NAGATE_A 128 45 60 all MTNK
+79530 strikeobj NADRON 128 45 60 all MTNK
+79530 strikeobj NAHOSP 128 45 60 all MTNK
+79530 strikeobj NASPOT 128 45 60 all MTNK
+79530 strikeobj NABNKR 128 45 60 all MTNK
+79530 strikeobj NAFLAK 128 45 60 all MTNK
+79530 strikeobj NAPRIS 128 45 60 all MTNK
+79530 strikeobj TESLA 128 45 60 all MTNK
+79530 strikeobj NALASR 128 45 60 all MTNK
+79530 strikeobj NAMISL 128 45 60 all MTNK
+79530 strikeobj NATECHR 128 45 60 all MTNK
+79530 strikeobj NARADR 128 45 60 all MTNK
+79530 strikeobj NAAIR 128 45 60 all MTNK
+79530 strikeobj NAREFN 128 45 60 all MTNK
+79530 strikeobj NAPOWR 128 45 60 all MTNK
+79530 strikeobj NANRCT 128 45 60 all MTNK
+79530 strikeobj NAHAND 128 45 60 all MTNK
+79530 strikeobj NAWEAP 128 45 60 all MTNK
+79530 strikeobj NACNST 128 45 60 all MTNK
+79530 strikeobj NAGATE_B 128 45 60 all MGTK
+79530 strikeobj NAGATE_A 128 45 60 all MGTK
+79530 strikeobj NADRON 128 45 60 all MGTK
+79530 strikeobj NAHOSP 128 45 60 all MGTK
+79530 strikeobj NASPOT 128 45 60 all MGTK
+79530 strikeobj NABNKR 128 45 60 all MGTK
+79530 strikeobj NAFLAK 128 45 60 all MGTK
+79530 strikeobj NAPRIS 128 45 60 all MGTK
+79530 strikeobj TESLA 128 45 60 all MGTK
+79530 strikeobj NALASR 128 45 60 all MGTK
+79530 strikeobj NAMISL 128 45 60 all MGTK
+79530 strikeobj NATECHR 128 45 60 all MGTK
+79530 strikeobj NARADR 128 45 60 all MGTK
+79530 strikeobj NAAIR 128 45 60 all MGTK
+79530 strikeobj NANRCT 128 45 60 all MGTK
+79530 strikeobj NAHAND 128 45 60 all MGTK
+79530 strikeobj NAWEAP 128 45 60 all MGTK
+79530 strikeobj NACNST 128 45 60 all MGTK
+79530 strikeobj NAREFN 128 45 60 all MGTK
+79530 strikeobj NAPOWR 128 45 60 all MGTK
 79540 killhouse USSR_House 3
 79540 killhouse Latin_House 3
 79580 killhouse USSR_House 3
@@ -5669,6 +7501,46 @@
 79800 kill DRON
 79820 killhouse USSR_House 3
 79820 killhouse Latin_House 3
+79830 strikeobj NAGATE_B 128 45 60 all MTNK
+79830 strikeobj NAGATE_A 128 45 60 all MTNK
+79830 strikeobj NADRON 128 45 60 all MTNK
+79830 strikeobj NAHOSP 128 45 60 all MTNK
+79830 strikeobj NASPOT 128 45 60 all MTNK
+79830 strikeobj NABNKR 128 45 60 all MTNK
+79830 strikeobj NAFLAK 128 45 60 all MTNK
+79830 strikeobj NAPRIS 128 45 60 all MTNK
+79830 strikeobj TESLA 128 45 60 all MTNK
+79830 strikeobj NALASR 128 45 60 all MTNK
+79830 strikeobj NAMISL 128 45 60 all MTNK
+79830 strikeobj NATECHR 128 45 60 all MTNK
+79830 strikeobj NARADR 128 45 60 all MTNK
+79830 strikeobj NAAIR 128 45 60 all MTNK
+79830 strikeobj NAREFN 128 45 60 all MTNK
+79830 strikeobj NAPOWR 128 45 60 all MTNK
+79830 strikeobj NANRCT 128 45 60 all MTNK
+79830 strikeobj NAHAND 128 45 60 all MTNK
+79830 strikeobj NAWEAP 128 45 60 all MTNK
+79830 strikeobj NACNST 128 45 60 all MTNK
+79830 strikeobj NAGATE_B 128 45 60 all MGTK
+79830 strikeobj NAGATE_A 128 45 60 all MGTK
+79830 strikeobj NADRON 128 45 60 all MGTK
+79830 strikeobj NAHOSP 128 45 60 all MGTK
+79830 strikeobj NASPOT 128 45 60 all MGTK
+79830 strikeobj NABNKR 128 45 60 all MGTK
+79830 strikeobj NAFLAK 128 45 60 all MGTK
+79830 strikeobj NAPRIS 128 45 60 all MGTK
+79830 strikeobj TESLA 128 45 60 all MGTK
+79830 strikeobj NALASR 128 45 60 all MGTK
+79830 strikeobj NAMISL 128 45 60 all MGTK
+79830 strikeobj NATECHR 128 45 60 all MGTK
+79830 strikeobj NARADR 128 45 60 all MGTK
+79830 strikeobj NAAIR 128 45 60 all MGTK
+79830 strikeobj NANRCT 128 45 60 all MGTK
+79830 strikeobj NAHAND 128 45 60 all MGTK
+79830 strikeobj NAWEAP 128 45 60 all MGTK
+79830 strikeobj NACNST 128 45 60 all MGTK
+79830 strikeobj NAREFN 128 45 60 all MGTK
+79830 strikeobj NAPOWR 128 45 60 all MGTK
 79860 killhouse USSR_House 3
 79860 killhouse Latin_House 3
 79900 kill DRON
@@ -5685,8 +7557,46 @@
 80060 killhouse Latin_House 3
 80100 killhouse USSR_House 3
 80100 killhouse Latin_House 3
-80130 attackmovecell MTNK 128 60
-80130 attackmovecell MGTK 125 45
+80130 strikeobj NAGATE_B 128 45 60 all MTNK
+80130 strikeobj NAGATE_A 128 45 60 all MTNK
+80130 strikeobj NADRON 128 45 60 all MTNK
+80130 strikeobj NAHOSP 128 45 60 all MTNK
+80130 strikeobj NASPOT 128 45 60 all MTNK
+80130 strikeobj NABNKR 128 45 60 all MTNK
+80130 strikeobj NAFLAK 128 45 60 all MTNK
+80130 strikeobj NAPRIS 128 45 60 all MTNK
+80130 strikeobj TESLA 128 45 60 all MTNK
+80130 strikeobj NALASR 128 45 60 all MTNK
+80130 strikeobj NAMISL 128 45 60 all MTNK
+80130 strikeobj NATECHR 128 45 60 all MTNK
+80130 strikeobj NARADR 128 45 60 all MTNK
+80130 strikeobj NAAIR 128 45 60 all MTNK
+80130 strikeobj NAREFN 128 45 60 all MTNK
+80130 strikeobj NAPOWR 128 45 60 all MTNK
+80130 strikeobj NANRCT 128 45 60 all MTNK
+80130 strikeobj NAHAND 128 45 60 all MTNK
+80130 strikeobj NAWEAP 128 45 60 all MTNK
+80130 strikeobj NACNST 128 45 60 all MTNK
+80130 strikeobj NAGATE_B 128 45 60 all MGTK
+80130 strikeobj NAGATE_A 128 45 60 all MGTK
+80130 strikeobj NADRON 128 45 60 all MGTK
+80130 strikeobj NAHOSP 128 45 60 all MGTK
+80130 strikeobj NASPOT 128 45 60 all MGTK
+80130 strikeobj NABNKR 128 45 60 all MGTK
+80130 strikeobj NAFLAK 128 45 60 all MGTK
+80130 strikeobj NAPRIS 128 45 60 all MGTK
+80130 strikeobj TESLA 128 45 60 all MGTK
+80130 strikeobj NALASR 128 45 60 all MGTK
+80130 strikeobj NAMISL 128 45 60 all MGTK
+80130 strikeobj NATECHR 128 45 60 all MGTK
+80130 strikeobj NARADR 128 45 60 all MGTK
+80130 strikeobj NAAIR 128 45 60 all MGTK
+80130 strikeobj NANRCT 128 45 60 all MGTK
+80130 strikeobj NAHAND 128 45 60 all MGTK
+80130 strikeobj NAWEAP 128 45 60 all MGTK
+80130 strikeobj NACNST 128 45 60 all MGTK
+80130 strikeobj NAREFN 128 45 60 all MGTK
+80130 strikeobj NAPOWR 128 45 60 all MGTK
 80140 killhouse USSR_House 3
 80140 killhouse Latin_House 3
 80180 killhouse USSR_House 3
@@ -5703,6 +7613,46 @@
 80380 killhouse Latin_House 3
 80420 killhouse USSR_House 3
 80420 killhouse Latin_House 3
+80430 strikeobj NAGATE_B 128 45 60 all MTNK
+80430 strikeobj NAGATE_A 128 45 60 all MTNK
+80430 strikeobj NADRON 128 45 60 all MTNK
+80430 strikeobj NAHOSP 128 45 60 all MTNK
+80430 strikeobj NASPOT 128 45 60 all MTNK
+80430 strikeobj NABNKR 128 45 60 all MTNK
+80430 strikeobj NAFLAK 128 45 60 all MTNK
+80430 strikeobj NAPRIS 128 45 60 all MTNK
+80430 strikeobj TESLA 128 45 60 all MTNK
+80430 strikeobj NALASR 128 45 60 all MTNK
+80430 strikeobj NAMISL 128 45 60 all MTNK
+80430 strikeobj NATECHR 128 45 60 all MTNK
+80430 strikeobj NARADR 128 45 60 all MTNK
+80430 strikeobj NAAIR 128 45 60 all MTNK
+80430 strikeobj NAREFN 128 45 60 all MTNK
+80430 strikeobj NAPOWR 128 45 60 all MTNK
+80430 strikeobj NANRCT 128 45 60 all MTNK
+80430 strikeobj NAHAND 128 45 60 all MTNK
+80430 strikeobj NAWEAP 128 45 60 all MTNK
+80430 strikeobj NACNST 128 45 60 all MTNK
+80430 strikeobj NAGATE_B 128 45 60 all MGTK
+80430 strikeobj NAGATE_A 128 45 60 all MGTK
+80430 strikeobj NADRON 128 45 60 all MGTK
+80430 strikeobj NAHOSP 128 45 60 all MGTK
+80430 strikeobj NASPOT 128 45 60 all MGTK
+80430 strikeobj NABNKR 128 45 60 all MGTK
+80430 strikeobj NAFLAK 128 45 60 all MGTK
+80430 strikeobj NAPRIS 128 45 60 all MGTK
+80430 strikeobj TESLA 128 45 60 all MGTK
+80430 strikeobj NALASR 128 45 60 all MGTK
+80430 strikeobj NAMISL 128 45 60 all MGTK
+80430 strikeobj NATECHR 128 45 60 all MGTK
+80430 strikeobj NARADR 128 45 60 all MGTK
+80430 strikeobj NAAIR 128 45 60 all MGTK
+80430 strikeobj NANRCT 128 45 60 all MGTK
+80430 strikeobj NAHAND 128 45 60 all MGTK
+80430 strikeobj NAWEAP 128 45 60 all MGTK
+80430 strikeobj NACNST 128 45 60 all MGTK
+80430 strikeobj NAREFN 128 45 60 all MGTK
+80430 strikeobj NAPOWR 128 45 60 all MGTK
 80460 killhouse USSR_House 3
 80460 killhouse Latin_House 3
 80500 killhouse USSR_House 3

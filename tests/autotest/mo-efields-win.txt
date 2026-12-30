@@ -1,7 +1,7 @@
 ; Mental Omega Epsilon Killing Fields [EFIELDS]: won by the player's orders alone.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-efields-win.txt -Mods MentalOmega -Map EFIELDS.MAP -Campaign -Width 640 -Height 480 -Seconds 900 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
-; The way: the Initiates destroy the four watch towers of the main camp, are seen, and reach Rashidi at 38,99 before he is taken away (trigger 01000049). The tanks of the last reinforcements destroy the three Coal Plants, everybody destroys the anti-air units on the airstrip (01000360), and Rashidi boards the cargo plane near 76,114 (01000127).
+; The way: the Initiates destroy the four watch towers of the main camp, are seen, and reach Rashidi at 38,99 before he is taken away (trigger 01000049). The tanks of the last reinforcements destroy the three Coal Plants, everybody destroys the anti-air units on the airstrip (01000360), and Rashidi boards the cargo plane near 76,114 (01000127). The plane moves aside for the player's units, so he is sent to wherever it stands.
 ; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
 ; Expected: Game end: win at about frame 28000 to 36000 by trigger 01000054 [Win]Escape Plane 5: Victory Fuse. Some waits time out while the units look for the last anti-air soldiers.
 1 triggerlog 1
@@ -432,41 +432,11 @@
 6483 move INIT 73 112
 6783 move RHAD 75 112
 6783 move INIT 73 112
-7083 clickon RHAD 76 114
-7083 clickon RHAD 76 115
-7083 clickon RHAD 76 113
-7083 clickon RHAD 77 114
-7083 clickon RHAD 75 114
-7083 clickon RHAD 77 115
-7083 clickon RHAD 75 115
-7383 clickon RHAD 76 114
-7383 clickon RHAD 76 115
-7383 clickon RHAD 76 113
-7383 clickon RHAD 77 114
-7383 clickon RHAD 75 114
-7383 clickon RHAD 77 115
-7383 clickon RHAD 75 115
-7683 clickon RHAD 76 114
-7683 clickon RHAD 76 115
-7683 clickon RHAD 76 113
-7683 clickon RHAD 77 114
-7683 clickon RHAD 75 114
-7683 clickon RHAD 77 115
-7683 clickon RHAD 75 115
-7983 clickon RHAD 76 114
-7983 clickon RHAD 76 115
-7983 clickon RHAD 76 113
-7983 clickon RHAD 77 114
-7983 clickon RHAD 75 114
-7983 clickon RHAD 77 115
-7983 clickon RHAD 75 115
-8283 clickon RHAD 76 114
-8283 clickon RHAD 76 115
-8283 clickon RHAD 76 113
-8283 clickon RHAD 77 114
-8283 clickon RHAD 75 114
-8283 clickon RHAD 77 115
-8283 clickon RHAD 75 115
+7083 clickon RHAD 76 114 CIVP
+7383 clickon RHAD 76 114 CIVP
+7683 clickon RHAD 76 114 CIVP
+7983 clickon RHAD 76 114 CIVP
+8283 clickon RHAD 76 114 CIVP
 8583 waittrigger 01000127 1500
 8584 waittrigger 01000054 2000
 8885 quit

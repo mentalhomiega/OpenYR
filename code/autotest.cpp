@@ -1087,14 +1087,15 @@ bool Strike_Attacker_Allows(TechnoClass const * techno, std::string const & atta
 
 
 // The nearest live object of the type within radius cells of the cell, whoever owns it except the player and its allies.
-// A type of * stands for any type that is neither Insignificant nor DontScore.
-TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius)
+// With friends, theirs count too. A type of * stands for any type that is neither Insignificant nor DontScore.
+TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, bool friends = false)
 {
 	TechnoClass * target = NULL;
 	int bestdistance = 0;
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->IsInLimbo || !techno->IsActive || techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) continue;
+		if (techno->IsInLimbo || !techno->IsActive) continue;
+		if (!friends && (techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr))) continue;
 		if (name == "*") {
 			// Any type the house counts as owned, which is what the destroyed-house events read.
 			if (techno->TClass->IsInsignificant || techno->TClass->IsDontScore) continue;
@@ -7498,9 +7499,11 @@ static void Disguiseas_Step(StepType const & step)
 }
 
 
+// With a fifth word the target is the object of that type nearest to the cell, so a target that has moved is still found.
 static void Action_Probe(StepType const & step, bool click)
 {
-	ObjectClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
+	Cell const cell(step.X, step.Y);
+	ObjectClass * target = step.Words.size() > 5 ? Strike_Target(step.Words[5], cell.X, cell.Y, 1000, true) : Techno_Over_Cell(cell);
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		if (Is_Player_Or_Control_Object(techno) && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {

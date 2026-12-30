@@ -812,6 +812,18 @@ void Test_Identify_Mod(void)
 	content::InstallOptionsType options;
 	Check(content::Install_Mod_From_Path(mod, places, (root / "MyMod").wstring(), options, error) == content::ResultType::Done && fs::exists(root / "game" / "Mods" / "MyMod" / "mod.ini"), "what it finds installs");
 
+	content::ModType big;
+	Write(root / "blank" / "big.mix", "x");
+	Write(root / "blank" / "mod.ini", "");
+	Check(content::Identify_Mod(data, (root / "blank").wstring(), L"", big, error) && big.Id == L"Big", "a known mod with an empty mod.ini is still known");
+	Check(content::Install_Mod_From_Path(big, places, (root / "blank").wstring(), options, error) == content::ResultType::Done && Read(root / "game" / "Mods" / "Big" / "mod.ini") == big.Manifest, "and gets the mod.ini of OpenYR");
+	Check(Read(root / "blank" / "mod.ini").empty(), "the chosen folder keeps its own file");
+	Write(root / "wrapped.zip", Make_Zip({{"Top/big.mix", "x"}, {"Top/mod.ini", " \n"}}));
+	Check(content::Install_Mod_From_Path(big, places, (root / "wrapped.zip").wstring(), options, error) == content::ResultType::Done && Read(root / "game" / "Mods" / "Big" / "mod.ini") == big.Manifest, "so does one in a top folder");
+	Write(root / "own" / "big.mix", "x");
+	Write(root / "own" / "mod.ini", "[Mod]\nName=Own\n");
+	Check(content::Install_Mod_From_Path(big, places, (root / "own").wstring(), options, error) == content::ResultType::Done && Read(root / "game" / "Mods" / "Big" / "mod.ini") == "[Mod]\nName=Own\n", "a mod.ini that describes the mod stays");
+
 	Write(root / "plain.zip", Make_Zip({{"readme.txt", "x"}, {"deep/er/mod.ini", "[Mod]\n"}}));
 	Check(!content::Identify_Mod(data, (root / "plain.zip").wstring(), L"", mod, error) && error.find(L"mod.ini") != std::wstring::npos, "a zip with no mod.ini near its top is refused");
 	Write(root / "mod.rar", "Rar!");
