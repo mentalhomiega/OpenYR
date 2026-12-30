@@ -1450,6 +1450,12 @@ void Test_Lobby_Input_Limits(void)
 	Check(Allowed(NET_REQ_PREVIEW, true, false, true) && !Allowed(NET_REQ_PREVIEW, true, false, false) && !Allowed(NET_REQ_PREVIEW, false, true, true),
 		"only a host sends the preview, and only to a player in the room");
 	Check(Allowed(NET_CHAT_ANNOUNCE, false, false, false), "other lobby commands are not gated");
+	NetGlobal::LobbySender talker;
+	Check(NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "outside a room everybody's chat is shown");
+	talker.InRoom = true;
+	Check(!NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "a room does not show the chat of a machine that is not in it");
+	talker.IsMember = true;
+	Check(NetGlobal::Lobby_Sender_Allowed(NET_MESSAGE, talker), "a room shows the chat of its players");
 }
 
 

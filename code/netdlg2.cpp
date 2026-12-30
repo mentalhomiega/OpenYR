@@ -155,6 +155,7 @@ static bool Lobby_Packet_Allowed(void)
 	NetGlobal::LobbySender sender;
 	sender.WeAreHost = Net2LobbyPhase == NET2_LOBBY_HOST;
 	sender.IsHost = Lobby_Host_Known && Session.GAddress == Lobby_Host_Address;
+	sender.InRoom = JoinState == JOIN_CONFIRMED;
 	sender.AcceptOnly = Session.GPacket.Options.Buf[0] == 'A';
 	// A request for the preview carries no name.
 	bool const is_named = Session.GPacket.Command != NET_REQ_PREVIEW;
@@ -3070,7 +3071,7 @@ static void Get_Join_Responses(void)
 			// If we're in a game, the sender must be in our game.
 			//.....................................................................
 			if ( JoinState==JOIN_CONFIRMED) {
-				if (Session.GPacket.Message.NameCRC ==
+				if (Lobby_Packet_Allowed() && Session.GPacket.Message.NameCRC ==
 					Compute_Name_CRC(Session.GameName)) {
 					PMessagePrintf(ColorUser, "[%s] %s", Session.GPacket.Name, Session.GPacket.Message.Buf);
 					Sound_Effect(Rule->IncomingMessage);

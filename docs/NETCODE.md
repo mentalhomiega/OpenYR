@@ -365,7 +365,7 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 | Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
 | Roster | The roster never holds more than `MAX_NETWORK_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
 | Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |
-| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE`, `NET_REJECT_JOIN` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`, and it answers `NET_REQ_PREVIEW` only for the address of a player in the room. |
+| Sender | `NET_CONFIRM_JOIN`, `NET_GO`, `NET_LOADGAME`, `NET_PREVIEW_MODE`, `NET_REJECT_JOIN` and the full options in `NET_PUB_GAMEOPT` count only from the address a guest sent its join request to. A player's accept status and `NET_PRIV_GAMEOPT` count only from the roster address that holds the packet's name. Only a host takes `NET_QUERY_JOIN`, and it answers `NET_REQ_PREVIEW` only for the address of a player in the room. In a room, a `NET_MESSAGE` is shown only from the roster address that holds its name. |
 
 A host that runs a mod with `MPUnitCount` above 100 is refused by its guests; the lobby's own limit is 10.
 

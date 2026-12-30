@@ -833,7 +833,7 @@ namespace NetGlobal
 	/// options, the preview) must come from the host's address; the host's own lobby ignores them. Packets
 	/// that speak for a player (private options, an accept status) must come from that player's
 	/// address, not just carry the name. A request to join goes to the host only, and only a player in
-	/// the room is sent the preview.</remarks>
+	/// the room is sent the preview. A room shows the chat of its own players; outside a room everybody's is shown.</remarks>
 	bool Lobby_Sender_Allowed(NetCommandType command, LobbySender const & sender) noexcept
 	{
 		switch (command) {
@@ -858,6 +858,9 @@ namespace NetGlobal
 
 			case NET_QUERY_JOIN:
 				return(sender.WeAreHost);
+
+			case NET_MESSAGE:
+				return(!sender.InRoom || sender.IsMember);
 
 			default:
 				return(true);
