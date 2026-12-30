@@ -255,6 +255,10 @@ class ScenarioClass {
 		};
 		MissionTimerLookType MissionTimerLook;
 
+		// Whether a construction yard may move in this match: as a trigger action set it (Phobos), or else as the options do.
+		std::optional<bool> MCVRedeployOverride;
+		bool Is_MCV_Redeploy_Allowed(void) const;
+
 		/*
 		**	The shroud regrowth (if enabled) is regulated by this timer. When the
 		**	timer expires, the shroud will regrow one step.

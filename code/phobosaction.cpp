@@ -227,7 +227,7 @@ void For_Each_Tagged(DynamicVectorClass<T *> const & objects, TriggerClass * tri
 // As in Phobos, the option counts only where the original allows a construction yard to move: not in a campaign mission.
 void Toggle_MCV_Redeploy(PhobosParams const & params)
 {
-	Session.Options.MCVRedeploy = params.Param3 != 0;
+	Scen->MCVRedeployOverride = params.Param3 != 0;
 }
 
 

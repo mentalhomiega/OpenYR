@@ -355,6 +355,7 @@ void ScenarioClass::Reset(void)
 	MissionTimer.Stop();
 	MissionTimerText[0] = '\0';
 	MissionTimerLook = MissionTimerLookType();
+	MCVRedeployOverride.reset();
 	ShroudTimer = 0;
 	FogTimer = 0;
 	IceGrowthTimer = 0;
@@ -4466,8 +4467,10 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MissionTimerText);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(MissionTimerLook);
+		stream.Serialize(MCVRedeployOverride);
 	} else {
 		MissionTimerLook = MissionTimerLookType();
+		MCVRedeployOverride.reset();
 	}
 	stream.Serialize(ShroudTimer);
 	stream.Serialize(FogTimer);
@@ -4580,6 +4583,12 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	if (stream.Is_Loading()) {
 		StartWaypointLimit = starts;
 	}
+}
+
+
+bool ScenarioClass::Is_MCV_Redeploy_Allowed(void) const
+{
+	return(MCVRedeployOverride.value_or(Session.Options.MCVRedeploy));
 }
 
 
