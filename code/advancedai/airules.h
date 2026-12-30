@@ -102,6 +102,8 @@ inline int Cells_Between(Cell const & from, Cell const & to)
 
 // With more money than this, in credits, a house does not lack money but factories to spend it in.
 constexpr int WELL_OFF = 12000;
+// With this much, the technology comes before more of the same, and there may be more factories.
+constexpr int RICH = 30000;
 // With this much, more ore would not help before the match is over.
 constexpr int ORE_IS_NOTHING = 100000;
 

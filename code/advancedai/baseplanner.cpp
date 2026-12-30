@@ -52,8 +52,6 @@ constexpr int PLAN_FRAMES = 90 * TICKS_PER_SECOND;
 constexpr int NO_PLACE_FRAMES = 2 * TICKS_PER_MINUTE;
 constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
 constexpr int BLOCKS_WIDE = KnowledgeClass::BLOCKS_WIDE;
-// With this much money the technology comes before more of the same, and there may be more factories.
-constexpr int RICH = 30000;
 
 
 namespace {
@@ -102,14 +100,16 @@ HoldingsType Holdings(HouseClass const & house)
 struct FactoriesType {
 	int Count = 0;
 	int Busy = 0;
+	bool TakeTurns = false;		// Only one of them works at a time, and each further one makes that one faster.
 
-	bool Are_Busy(void) const {return(Count > 0 && Busy == Count);}
+	bool Are_Busy(void) const {return(Count > 0 && Busy >= (TakeTurns ? 1 : Count));}
 };
 
 
 FactoriesType Factories_For(HouseClass const & house, RTTIType kind)
 {
 	FactoriesType factories;
+	factories.TakeTurns = !Rule->IsAllowParallelAIQueues;
 	for (int index = 0; index < Buildings.Count(); index++) {
 		BuildingClass const & building = *Buildings[index];
 		if (building.House == &house && !building.IsInLimbo && building.Class->ToBuild == kind && !building.Class->IsNaval) {
@@ -256,7 +256,7 @@ UnitTypeClass const * BasePlannerClass::Base_Unit_To_Build(HouseClass & house) c
 {
 	UnitTypeClass const * const type = house.Country_Unit(Rule->BaseUnit);
 	int const money = house.Available_Money();
-	int const yards = std::max(money > 4 * RICH ? 3 : money > RICH ? 2 : 1, NewField != Cell(0, 0) ? 2 : 1);
+	int const yards = std::max(money > 4 * AdvancedAIRules::RICH ? 3 : money > AdvancedAIRules::RICH ? 2 : 1, NewField != Cell(0, 0) ? 2 : 1);
 	if (type == NULL || house.ConYards.Count() >= yards) {
 		return(NULL);
 	}
@@ -350,7 +350,7 @@ void BasePlannerClass::Look_For_New_Field(HouseClass & house)
 	if (NewField != Cell(0, 0) && (yard == NULL || AdvancedAIRules::Cells_Between(yard->Get_Cell(), NewField) <= FIELD_REACH / 2 || Frame - NewFieldFrame > SETTLE_FRAMES)) {
 		NewField = Cell(0, 0);
 	}
-	if (SearchRow >= 0 || NewField != Cell(0, 0) || house.ConYards.Count() == 0 || OreInReach >= ORE_LOW || house.Available_Money() > RICH || Frame - NewFieldFrame < SETTLE_FRAMES) {
+	if (SearchRow >= 0 || NewField != Cell(0, 0) || house.ConYards.Count() == 0 || OreInReach >= ORE_LOW || house.Available_Money() > AdvancedAIRules::RICH || Frame - NewFieldFrame < SETTLE_FRAMES) {
 		return;
 	}
 	SearchRow = 0;
@@ -488,7 +488,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	int const money = house.Available_Money();
 	int const minutes = Frame / TICKS_PER_MINUTE;
 	// Then the time to build things is what is short, and more ore would not help.
-	bool const is_rich = money > RICH;
+	bool const is_rich = money > AdvancedAIRules::RICH;
 	UnitTypeClass const * const base_unit = house.Country_Unit(Rule->BaseUnit);
 
 	auto step = [&](BuildingTypeClass const * wanted, char const * reason, bool urgent) {
@@ -562,7 +562,27 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
 	// The money at the start is only worth something once it is spent, and barracks turn it into an army the soonest.
 	BuildingTypeClass const * const camp = house.Get_First_Acted(Rule->BuildBarracks);
-	if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
+	if (is_rich && soldiers.TakeTurns && !naval.IsMainForce) {
+		auto camps = [&](int count) { want(soldiers.Count < count, camp, "more barracks, much money unspent", false); };
+		auto plants = [&](int count) { want(vehicles.Count < count, weapons, "more war factories, much money unspent", false); };
+		camps(2);
+		guard(holdings.Defenses < 1, "first defenses");
+		camps(3);
+		plants(2);
+		if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
+			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
+		}
+		guard(holdings.Defenses < 2, "first defenses");
+		camps(5);
+		plants(3);
+		want(radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
+		camps(6);
+		plants(4);
+		want(tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
+		guard(holdings.Defenses < 4, "first defenses");
+		camps(8);
+		plants(7);
+	} else if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
 		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);

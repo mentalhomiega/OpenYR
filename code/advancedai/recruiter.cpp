@@ -143,7 +143,7 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
-void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
+void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
 {
 	bool const wants_reach = reach == ReachType::DISTANT;
 	std::vector<RankType> & ranks = Ranks[kind];
@@ -154,6 +154,11 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
+		// Where one factory of a kind works at a time, a house with much money has only its time to lose.
+		if (!Rule->IsAllowParallelAIQueues && house.Available_Money() > AdvancedAIRules::RICH) {
+			constexpr int LEAST_TIME = 25;
+			value = static_cast<int>(value * 100LL / std::max(LEAST_TIME, static_cast<int>(type.BuildTimeMultiplier * 100)));
+		}
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {

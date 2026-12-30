@@ -36,7 +36,7 @@ class RecruiterClass
 		};
 
 		// Works out anew what the types of one kind are worth.
-		void Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach);
+		void Rank(HouseClass & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach);
 
 		// Notes what soldiers of a type destroyed or were lost, in credits.
 		void Remember(TechnoTypeClass const & type, int destroyed, int lost);
