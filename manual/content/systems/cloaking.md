@@ -50,7 +50,7 @@ Cloakable=yes          ; the vehicle can hide by itself
 CloakingSpeed=5        ; how many frames it spends on each fade stage
 ```
 
-A cloaking field grows one cell of radius at a time and collapses the same way. A collapsing field removes the cloak from every cell it reached, including cells another generator of the house also covers. When the collapse ends, each other powered generator of the house within two times the field radius plus 4 cells and with a finished field regrows its field from its centre, so the shared cells are cloaked again after a short gap.
+A cloaking field grows one cell of radius at a time and collapses the same way. A collapsing field removes the cloak from every cell it reached, including cells another generator of the house also covers. When the collapse ends, each other powered generator of the house within two times the field radius plus 4 cells and with a finished field regrows its field from its center, so the shared cells are cloaked again after a short gap.
 
 ## Hiding an object
 
@@ -257,7 +257,7 @@ The local player's radar asks these questions in order and uses the first answer
 
 1. Is it `Invisible=yes`, sinking, no longer alive, or in limbo? Then it is never plotted, for any house.
 2. Does it belong to a house under the local player's control? Then it is plotted once the player has discovered it.
-3. Is the cell under its centre outside the playable area that [`LocalSize`](/keys/localsize/) declares? Then it is not plotted.
+3. Is the cell under its center outside the playable area that [`LocalSize`](/keys/localsize/) declares? Then it is not plotted.
 4. Is it in plain view? It is plotted when all of these hold: it is not fogged, not hidden, not under shroud, not more than 20 leptons below ground level, and it does not hold the `RADAR_INVISIBLE` [veteran ability](/systems/veterancy/#abilities).
 5. Otherwise, it is plotted only while the player senses its cell.
 

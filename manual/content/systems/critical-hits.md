@@ -37,7 +37,7 @@ Critical hits come only from a projectile's burst. That includes a full detonati
 
 ## Which objects can be hit
 
-A warhead without `CellSpread` can hit only the object its projectile was fired at, when the burst is within 64 leptons of that object's centre. A warhead with `CellSpread` can hit every object whose centre is within that many cells of the burst, measured in three dimensions, whoever owns it. Objects inside a transport or a building cannot be hit.
+A warhead without `CellSpread` can hit only the object its projectile was fired at, when the burst is within 64 leptons of that object's center. A warhead with `CellSpread` can hit every object whose center is within that many cells of the burst, measured in three dimensions, whoever owns it. Objects inside a transport or a building cannot be hit.
 
 A critical hit lands on an object only when all of these hold:
 
@@ -60,13 +60,13 @@ The firer's [attached effects](/systems/attached-effect-types/) then change it. 
 
 A warhead deals no critical hits and makes no rolls, whatever its chance, unless it has a `Crit.ExtraDamage` above 0, a `Crit.Warhead`, a `Crit.AnimList` or `Crit.ActiveChanceAnims`. When the final chance is 0 or less, no roll is made.
 
-One roll decides for every object the burst reaches. With [`Crit.ApplyChancePerTarget=yes`](/keys/crit.applychancepertarget/#scope-warheadtype), each object gets its own roll. The rolls use the game's synchronised random numbers, so every player in a multiplayer game sees the same hits. A chance of 1 or more always lands.
+One roll decides for every object the burst reaches. With [`Crit.ApplyChancePerTarget=yes`](/keys/crit.applychancepertarget/#scope-warheadtype), each object gets its own roll. The rolls use the game's synchronized random numbers, so every player in a multiplayer game sees the same hits. A chance of 1 or more always lands.
 
 ## The extra damage
 
 Critical hits are dealt before the warhead's own damage, so the health limits judge an object before the burst hurts it.
 
-Without `Crit.Warhead`, each object takes `Crit.ExtraDamage` with the projectile's own warhead, adjusted by that warhead's `Verses` against its armor, and a shield takes its share first. With `Crit.Warhead`, that warhead goes off at each object's centre with `Crit.ExtraDamage` as its damage, aimed at the object. It shows its own animation, light and debris and can deal its own critical hits, unless [`Crit.Warhead.FullDetonation=no`](/keys/crit.warhead.fulldetonation/) makes it deal blast damage only. Either way its `CellSpread` can reach other objects too. A chain of `Crit.Warhead` values that leads back to a warhead whose critical hits are being dealt stops there.
+Without `Crit.Warhead`, each object takes `Crit.ExtraDamage` with the projectile's own warhead, adjusted by that warhead's `Verses` against its armor, and a shield takes its share first. With `Crit.Warhead`, that warhead goes off at each object's center with `Crit.ExtraDamage` as its damage, aimed at the object. It shows its own animation, light and debris and can deal its own critical hits, unless [`Crit.Warhead.FullDetonation=no`](/keys/crit.warhead.fulldetonation/) makes it deal blast damage only. Either way its `CellSpread` can reach other objects too. A chain of `Crit.Warhead` values that leads back to a warhead whose critical hits are being dealt stops there.
 
 With [`Crit.ExtraDamage.ApplyFirepowerMult=yes`](/keys/crit.extradamage.applyfirepowermult/#scope-warheadtype), the damage is multiplied by the firer's firepower bonuses as they stand when the projectile bursts, with the fraction dropped: its house and object firepower, attached effects, and the veteran firepower ability. A projectile whose firer is gone deals the plain damage.
 

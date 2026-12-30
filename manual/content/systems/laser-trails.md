@@ -60,10 +60,10 @@ An object type's art gives trails with numbered entries, starting at 0:
 | Key | Value |
 |---|---|
 | `LaserTrailN.Type` | The laser trail type. The list of trails ends at the first number without one, or with one `[LaserTrailTypes]` does not list. |
-| `LaserTrailN.FLH` | Where the trail starts, as forward, lateral and height offsets in leptons from the object's centre, turned with the object as it is drawn. The default is `0,0,0`. |
+| `LaserTrailN.FLH` | Where the trail starts, as forward, lateral and height offsets in leptons from the object's center, turned with the object as it is drawn. The default is `0,0,0`. |
 | `LaserTrailN.IsOnTurret` | With `yes`, the offset turns with the turret as well, from the turret's `TurretOffset`. The default is `no`. |
 
-An [attached effect type](/systems/attached-effect-types/) with [`LaserTrail.Type`](/keys/lasertrail.type/) adds one trail from the object's centre while the object holds the effect.
+An [attached effect type](/systems/attached-effect-types/) with [`LaserTrail.Type`](/keys/lasertrail.type/) adds one trail from the object's center while the object holds the effect.
 
 An object inside a transport, or otherwise off the map, draws nothing, and its trails start afresh where it comes back.
 
@@ -71,7 +71,7 @@ An object inside a transport, or otherwise off the map, draws nothing, and its t
 
 A trail lays its next straight segment once its starting point is more than [`SegmentLength`](/keys/segmentlength/) leptons, in three dimensions, from where the last segment ended. With [`IgnoreVertical=yes`](/keys/ignorevertical/), a segment that moved 16 leptons or less across the ground on both map axes moves the trail on but is not drawn.
 
-Each segment is drawn as an [`IsHouseColor=yes`](/keys/ishousecolor/#scope-weapontype) weapon's beam is: [`Thickness`](/keys/thickness/) pairs of lines on either side of the path, the first pair at half the trail's colour and each further pair at half the one inside it. [`IsIntense=yes`](/keys/isintense/) starts the first pair at twice the colour. The colour is [`Color`](/keys/color/#scope-lasertrailtype), or with [`IsHouseColor=yes`](/keys/ishousecolor/#scope-lasertrailtype) the house laser colour of the object's owner or of the house that fired the projectile. The segment fades to nothing over [`FadeDuration`](/keys/fadeduration/) frames.
+Each segment is drawn as an [`IsHouseColor=yes`](/keys/ishousecolor/#scope-weapontype) weapon's beam is: [`Thickness`](/keys/thickness/) pairs of lines on either side of the path, the first pair at half the trail's color and each further pair at half the one inside it. [`IsIntense=yes`](/keys/isintense/) starts the first pair at twice the color. The color is [`Color`](/keys/color/#scope-lasertrailtype), or with [`IsHouseColor=yes`](/keys/ishousecolor/#scope-lasertrailtype) the house laser color of the object's owner or of the house that fired the projectile. The segment fades to nothing over [`FadeDuration`](/keys/fadeduration/) frames.
 
 ## Cloaked objects
 

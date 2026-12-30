@@ -29,7 +29,7 @@ Every row has a country, a color, a team and a start position, and the last colu
 
 A computer player is named after its AI. A number follows only when the same AI is there more than once: two Classic players and one Improved are "Classic 1", "Classic 2" and "Improved". The match, the score screen, the messages and replays show the same names.
 
-With a mod that declares lobby modes, a co-op or challenge map sets the seats itself: you are on team A, and each computer seat the map names is a locked row with its country, color, start and team. Those players use the Classic AI.
+With a mod that declares lobby modes, a co-op or challenge map sets the seats itself: the player is on team A, and each computer seat the map names is a locked row with its country, color, start and team. Those players use the Classic AI.
 
 A game with no computer player starts with the person alone, whatever the person's team. A game with computer players starts only when its players are not all on one team; otherwise the screen says so and stays open. A game with more players than the map's start positions and the added seats hold shows a message and keeps the screen open. Choosing Spectator as the first row's country makes the person [watch](/systems/observers/) the computer players.
 
