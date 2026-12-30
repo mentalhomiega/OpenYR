@@ -387,7 +387,7 @@ R"ART(
 
 	char line[512];
 
-	snprintf(line, sizeof(line), "Version  : OpenTS %s (%s %s build)\n", OPENTS_VERSION, OPENTS_ARCH, BuildType);
+	snprintf(line, sizeof(line), "Version  : OpenYR %s (%s %s build)\n", OPENTS_VERSION, OPENTS_ARCH, BuildType);
 	Write_Message_Locked(line, false);
 
 	snprintf(line, sizeof(line), "Commit   : %s on %s%s\n", OPENTS_COMMIT, OPENTS_BRANCH,
