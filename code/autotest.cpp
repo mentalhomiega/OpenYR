@@ -553,13 +553,15 @@ static int SeatHouse = -1;
 class SeatScope
 {
 	public:
-		SeatScope(void) : Player(PlayerPtr) {if (SeatHouse >= 0 && SeatHouse < Houses.Count()) PlayerPtr = Houses[SeatHouse];}
-		~SeatScope(void) {PlayerPtr = Player;}
+		SeatScope(void) : Player(PlayerPtr), IsSeated(SeatHouse >= 0 && SeatHouse < Houses.Count()) {if (IsSeated) PlayerPtr = Houses[SeatHouse];}
+		// A step that loads a game leaves the player of that game, so only a changed seat is given back.
+		~SeatScope(void) {if (IsSeated) PlayerPtr = Player;}
 		SeatScope(SeatScope const &) = delete;
 		SeatScope & operator = (SeatScope const &) = delete;
 
 	private:
 		HouseClass * Player;
+		bool IsSeated;
 };
 
 
@@ -2427,14 +2429,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone and waitreplay pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone, waitreplay and waitgame pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
-// waitreplay is: frame, command, timeout.
+// waitreplay and waitgame are: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2449,6 +2451,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
 	{"waitreplay", 2, 2},
+	{"waitgame", 2, 2},
 };
 
 
@@ -2644,7 +2647,17 @@ bool Wait_Met(std::vector<std::string> const & words)
 	if (command == "waitreplay") {
 		return(Replay_Is_Playing());
 	}
+	if (command == "waitgame") {
+		return(Frame < WaitBegan);
+	}
 	return(false);
+}
+
+
+// Is the step at the front a waitgame that has begun? The frames of the new game are lower than its own.
+bool Is_Next_Game_Awaited(void)
+{
+	return(Next < Steps.size() && WaitChecked == Next && Steps[Next].Command == "waitgame");
 }
 
 
@@ -2660,7 +2673,9 @@ bool Wait_Over(StepType const & step)
 		return(false);
 	}
 	int const end = met ? Frame : start + timeout;
-	WaitShift = end - step.Frame;
+	// The lines after a waitgame count from the start of the new game.
+	bool const is_new_game = met && step.Command == "waitgame";
+	WaitShift = is_new_game ? 0 : end - step.Frame;
 	if (met) {
 		DebugString("AUTOTEST wait done at frame %d: %s\n", end, step.Line.c_str());
 	} else {
@@ -11782,6 +11797,22 @@ static void Viewstate_Step(StepType const &)
 }
 
 
+// carriedover: logs what an earlier game or a lobby of this run could leave behind for the game that runs now.
+static void Carriedover_Step(StepType const &)
+{
+	int unmeasured = 0;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const & type = *AnimTypes[index];
+		if (type.IsNewTheater && type.ImageData != NULL && type.LoopEnd == 0) {
+			unmeasured++;
+		}
+	}
+	DebugString("AUTOTEST carriedover frame %d: order lines %d, unmeasured animations %d, chrono effect %d, superweapons %d, build off ally %d, "
+		"bases %d, game speed %d\n", Frame, std::max((int)TechnoClass::ActionLineTimer.Value(), 0), unmeasured, Chrono_Screen_Effect_Is_Running() ? 1 : 0,
+		Session.Options.SWAllowed ? 1 : 0, Session.Options.BuildOffAlly ? 1 : 0, Session.Options.Bases ? 1 : 0, Options.GameSpeed);
+}
+
+
 // shellmaps: logs which listed maps the menu battle's automatic pick takes and which it rejects, and why.
 static void Shellmaps_Step(StepType const &)
 {
@@ -12308,6 +12339,36 @@ static void Cinematic_Step(StepType const &)
 static void Statedump_Step(StepType const & step)
 {
 	DebugString("AUTOTEST statedump %s: %s\n", step.Argument.c_str(), Dump_Game_State(step.Argument.c_str()) ? "written" : "failed");
+}
+
+
+// globals <path>: writes the program's variables, as compare_globals.py reads them: the base address and the number of sections, then
+// each writable section of the program file as its place, its size and its bytes. Two games that start the same hold the same values.
+static void Globals_Step(StepType const & step)
+{
+	bool written = false;
+#ifdef _WIN32
+	std::uint8_t const * const base = reinterpret_cast<std::uint8_t const *>(GetModuleHandle(NULL));
+	IMAGE_NT_HEADERS const * const headers = reinterpret_cast<IMAGE_NT_HEADERS const *>(base + reinterpret_cast<IMAGE_DOS_HEADER const *>(base)->e_lfanew);
+	std::vector<IMAGE_SECTION_HEADER const *> sections;
+	for (int index = 0; index < headers->FileHeader.NumberOfSections; index++) {
+		IMAGE_SECTION_HEADER const * const section = IMAGE_FIRST_SECTION(headers) + index;
+		if ((section->Characteristics & IMAGE_SCN_MEM_WRITE) != 0) {
+			sections.push_back(section);
+		}
+	}
+	std::ofstream out(step.Argument, std::ios::binary);
+	std::uint64_t const head[] = {reinterpret_cast<std::uintptr_t>(base), sections.size()};
+	out.write(reinterpret_cast<char const *>(head), sizeof(head));
+	for (IMAGE_SECTION_HEADER const * section : sections) {
+		std::uint64_t const place[] = {section->VirtualAddress, section->Misc.VirtualSize};
+		out.write(reinterpret_cast<char const *>(place), sizeof(place));
+		out.write(reinterpret_cast<char const *>(base + section->VirtualAddress), section->Misc.VirtualSize);
+	}
+	out.flush();
+	written = out.good();
+#endif
+	DebugString("AUTOTEST globals frame %d %s: %s\n", Frame, step.Argument.c_str(), written ? "written" : "failed");
 }
 
 
@@ -13826,6 +13887,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"skipscore", Skipscore_Step},
 		{"lansession", Lansession_Step},
 		{"zoomlevel", Zoomlevel_Step},
+		{"carriedover", Carriedover_Step},
 		{"gpumemory", Gpumemory_Step},
 		{"layercheck", Layercheck_Step},
 		{"layerdrop", Layerdrop_Step},
@@ -13873,6 +13935,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"saveparts", Saveparts_Step},
 		{"savetime", Savetime_Step},
 		{"statedump", Statedump_Step},
+		{"globals", Globals_Step},
 		{"typecrc", Typecrc_Step},
 		{"hashparts", Hashparts_Step},
 		{"perflog", Perflog_Step},
@@ -14435,7 +14498,7 @@ static void Add_UI_Script_Line(char const * line)
 static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
-		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
+		"searchdir", "statedump", "globals", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
 		"binding", "scheme", "missiontext", "glyphs", "watchlive", "hirestage", "framedump"};
 	return(names.contains(command));
 }
@@ -14714,7 +14777,7 @@ void AutoTest_Frame(void)
 		std::exit(0);
 	}
 	Advance_Right_Drag();
-	while (Next < Steps.size() && Steps[Next].Frame + WaitShift <= Frame) {
+	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {
