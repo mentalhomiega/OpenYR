@@ -1,0 +1,14 @@
+; The messages at the top left print in the color of their house, not in the text color Mental Omega's UI file gives to dialogs.
+; Expected: message100.tga shows the player's line in his teal and the warning in the enemy's red. `windowdark` over the player's line gives
+; a mean of about 35; grey text gives 67.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-messages-house-color.txt -Mods MentalOmega -Country 0 -AICountries 5 -Width 1920 -Height 1080 -Uncapped -Seconds 120 -Settings "[Options]`r`nMessageSize=100" -Filter "AUTOTEST (windowdark|  messageline)|Exception"
+20 view 60 50
+30 reveal
+35 own GACNST 30 53
+50 message 900 MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+60 enemy NAMISL 60 40
+80 messagelines
+80 windowshot message100
+82 windowdark playerline 0 0 200 14
+90 quit

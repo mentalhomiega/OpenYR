@@ -416,5 +416,9 @@ class UnitTypeClass : public TechnoTypeClass
 		static void const * LargeVisceroidShapes;
 };
 
+// The square surface a turreted vehicle is composed on, 256 pixels wide in gamemd (0x7473FA).
+int const UNIT_COMPOSITE_SIZE = 256;
+int const UNIT_COMPOSITE_CENTER = UNIT_COMPOSITE_SIZE / 2;
+
 extern Surface * EightBitSurface;
 extern ConvertClass * EightBitDrawer;

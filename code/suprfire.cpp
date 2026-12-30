@@ -795,6 +795,11 @@ void SuperClass::Unit_Delivery(Cell const & cell) const
 		if (object->RTTI != RTTI_BUILDING) {
 			object->Assign_Mission(owner->Is_Human_Player() ? MISSION_GUARD_AREA : MISSION_HUNT);
 			object->Commence();
+			// A type that never lands takes off from where it was put down (Ares).
+			// The locomotor gets the order itself, since a soldier's Assign_Destination ignores its own cell.
+			if (object->TClass->IsBalloonHover) {
+				static_cast<FootClass *>(object)->Locomotion->Move_To(object->PositionCoord);
+			}
 		}
 	}
 	DebugString("SUPER %s delivered %d of %d objects near %d,%d\n", Class->Name(), delivered, keys.DeliverTypes.Count(), (int)cell.X, (int)cell.Y);

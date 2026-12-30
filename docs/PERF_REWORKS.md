@@ -250,7 +250,7 @@ What the check found drawing to write, and what we did:
 
 | Value | Written by | Now |
 | --- | --- | --- |
-| `TechnoClass::SinkingYOffset`, the waterline row of a sinking object | `Calculate_Sinking_Offset`, at the first draw of the sinking object | Still saved, so a ship saved while sinking loads with the same waterline (`tests/autotest/sinking-row-load.txt`), and left out of the snapshot as part of the player's view. The row comes from the height of the ship's picture at its first sinking draw; stage 2 must work it out outside the draw before the thread of stage 4. |
+| `TechnoClass::SinkingYOffset`, the waterline row of a sinking object | `Set_Sinking_Waterline`, at the first draw of the sinking object | Still saved, so a ship saved while sinking loads with the same waterline (`tests/autotest/sinking-row-load.txt`), and left out of the snapshot as part of the player's view. The row comes from the bottom of the ship's picture at its first sinking draw; stage 2 must work it out outside the draw before the thread of stage 4. |
 | `TunnelLocomotionClass::IsUnderground` | `Z_Adjust`, when a draw saw the dig-in 40% done | Set by `Process_Digging_In` in the game frame. Nothing reads it. |
 | `ObjectClass::IsToDisplay`, the redraw flag | Every `Render` clears it | Not saved, and out of the single-player sync checksum. |
 | `BuildingClass::LastRenderRect`, `LastRenderCoord`, `LastRenderOffset` and `BuildingTypeClass::DrawRect` | `Get_Render_Rect` and `Get_Draw_Rect` keep their last answer | Not saved. |

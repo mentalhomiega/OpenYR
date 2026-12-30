@@ -1130,7 +1130,7 @@ static void Give_Attack_Order(TechnoClass * techno, AbstractClass * target, bool
 
 // strikeobj: the nearest live object of the type within radius cells of the cell is the target,
 // whoever owns it except the player and its allies. Every armed unit and infantry the player owns
-// is ordered to attack it. A target that moves stays the target, and an object that dies is
+// is ordered to attack it, and aircraft of the attacker type when one is named. A target that moves stays the target, and an object that dies is
 // replaced by the next strikeobj line.
 void Strike_Object(std::string const & name, int x, int y, int radius, std::string const & side, std::string const & attacker)
 {
@@ -1158,6 +1158,14 @@ void Strike_Object(std::string const & name, int x, int y, int radius, std::stri
 		InfantryClass * infantry = Infantry[index];
 		if (Strike_Attacker_Allows(infantry, attacker) && !infantry->IsInLimbo && infantry->Is_Weapon_Equipped() && Strike_Side_Allows(infantry->TClass->IsNaval, side)) {
 			Give_Attack_Order(infantry, target, network);
+			orders++;
+		}
+	}
+	// Aircraft attack only when the line names their type.
+	for (int index = 0; index < Aircraft.Count() && !attacker.empty(); index++) {
+		AircraftClass * aircraft = Aircraft[index];
+		if (Strike_Attacker_Allows(aircraft, attacker) && !aircraft->IsInLimbo && aircraft->Is_Weapon_Equipped()) {
+			Give_Attack_Order(aircraft, target, network);
 			orders++;
 		}
 	}

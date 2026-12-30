@@ -1,0 +1,27 @@
+; A support power that delivers objects puts them on the ground, and those that never land then take off (Ares, Type=UnitDelivery).
+; Expected at frame 500: the MOTHRA of Mental Omega's Scout Raven, the RUINER, the D_VIPER and D_QUETZ of the Decoy Squadron and the
+; F_KSNAK of Kingsnakes are in the air (agl above 0).
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-delivered-flyers-take-off.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Filter "SUPER|AUTOTEST   airborne|Exception"
+40 own GACNST 30 53
+41 own NANRCT 35 54
+42 own GACLAB 46 55
+43 own GAAIRC 77 55
+44 own YAVULT 60 39
+45 own FAWEAP 40 60
+60 reveal
+90 credits 90000
+95 grant RavenSpecial
+96 fire RavenSpecial 60 45
+100 grant KingsnakesSpecial
+101 fire KingsnakesSpecial 55 59
+120 grant RuinerSpecial
+121 fire RuinerSpecial 62 42
+130 grant DecoySquadronSpecial
+131 fire DecoySquadronSpecial 70 50
+500 airborne F_KSNAK
+500 airborne MOTHRA
+500 airborne RUINER
+500 airborne D_VIPER
+500 airborne D_QUETZ
+510 quit
