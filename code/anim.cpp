@@ -121,6 +121,24 @@
 #include <algorithm>
 #include <cmath>
 #include <intrin.h>
+#include <string>
+#include <unordered_map>
+
+
+namespace {
+
+// What the alternative drawer of an animation was made from: the place of a scheme in ColorSchemes, or -1 for no drawer,
+// and the palette file it is drawn through, if any.
+struct DrawerSource
+{
+	int Scheme = -1;
+	std::string Palette;
+};
+
+// The drawers the animations of a game being loaded had. Post_Load_Game looks them up, when the schemes are in place.
+std::unordered_map<AnimClass const *, DrawerSource> LoadedDrawers;
+
+}
 
 
 /***********************************************************************************************
@@ -1823,7 +1841,18 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Class);
 	stream.Serialize(xObject);
 	stream.Serialize(OwnerHouse);
-	// AlternativeDrawer -- a palette converter of the running session.
+	// AlternativeDrawer is a palette converter of the running session, so what it was made from is saved.
+	if (stream.Revision() >= 191) {
+		DrawerSource source;
+		if (stream.Is_Saving()) {
+			source.Scheme = Scheme_Drawer_Source(AlternativeDrawer, source.Palette);
+		}
+		stream.Serialize(source.Scheme);
+		stream.Serialize(source.Palette);
+		if (stream.Is_Loading()) {
+			LoadedDrawers[this] = source;
+		}
+	}
 	stream.Serialize(AlternativeBrightness);
 	stream.Serialize(ZAdjust);
 	stream.Serialize(YSortAdjust);
@@ -1857,8 +1886,8 @@ void AnimClass::Serialize(SaveStreamClass & stream)
 
 /// <summary>
 /// Restores what the animation record could not carry.
-/// The alternative drawer names a converter belonging to the running session, so it is
-/// cleared here and picked up again by Post_Load_Game once the whole game is in place.
+/// The alternative drawer is a converter of the running session, so it is cleared here.
+/// Post_Load_Game sets it again once the whole game is in place.
 /// </summary>
 void AnimClass::Post_Load(void)
 {
@@ -2222,7 +2251,8 @@ bool AnimClass::Is_Valid_Flaming_Guy_Cell(Cell const & cell)
 
 /// <summary>
 /// Restores what every animation's save record leaves out once a game is loaded: the alternative
-/// drawer of tiberium and flaming guy animations, and the start sound that each update re-aims.
+/// drawer, and the start sound that each update re-aims. A save older than revision 191 does not say
+/// which drawer it was, so there only tiberium and flaming guy animations get one, as in gamemd.
 /// </summary>
 /// <remarks>This routine tends to the entire animation list, so it need only be called
 /// once per load.</remarks>
@@ -2248,6 +2278,23 @@ void AnimClass::Post_Load_Game(void)
 			anim->AlternativeDrawer = ColorSchemes[House_Display_Scheme(PlayerPtr)]->Converter;
 		}
 	}
+
+	for (int i = 0; i < Anims.Count(); i++) {
+		auto const found = LoadedDrawers.find(Anims[i]);
+		if (found == LoadedDrawers.end()) {
+			continue;
+		}
+		ConvertClass * drawer = NULL;
+		if (found->second.Scheme >= 0 && found->second.Scheme < ColorSchemes.Count()) {
+			ColorScheme const & scheme = *ColorSchemes[found->second.Scheme];
+			drawer = Palette_Scheme_Drawer(found->second.Palette, scheme);
+			if (drawer == NULL) {
+				drawer = scheme.Converter;
+			}
+		}
+		Anims[i]->AlternativeDrawer = drawer;
+	}
+	LoadedDrawers.clear();
 }
 
 
