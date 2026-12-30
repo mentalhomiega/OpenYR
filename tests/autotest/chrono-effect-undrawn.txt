@@ -1,0 +1,12 @@
+; The chronoshift screen effect gives the input back after its last frame even when no frame is drawn.
+; It lasts 30 + 45 + 30 frames, from 100 to 205.
+; Expected: "locked 1" in the scriptzoom line of frame 200 and "locked 0" in those of 210 and 215.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/chrono-effect-undrawn.txt -Seconds 60 -Uncapped -Filter "AUTOTEST scriptzoom|Exception"
+30 command CenterBase
+90 skiprender 1
+100 chrono 30
+200 scriptzoom
+210 scriptzoom
+212 skiprender 0
+215 scriptzoom
+220 quit

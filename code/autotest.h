@@ -122,6 +122,8 @@ void AutoTest_Frame_Dump(char const * argument);
 void AutoTest_Frame_Dump_Present(void);
 // Draws the pictures the film step wants of this game frame. True when it did, and the frame then needs no wait and no other redraw.
 bool AutoTest_Film_Frame(void);
+// Whether the script asks for game frames without drawing (the skiprender step).
+bool AutoTest_Skip_Render(void);
 // Every map draw calls this before it draws, for the drawnpath step.
 void AutoTest_Note_Map_Draw(void);
 void AutoTest_Load_Pace(void);

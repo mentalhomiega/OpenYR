@@ -4259,6 +4259,15 @@ static void Chrono_Step(StepType const & step)
 }
 
 
+// skiprender <0|1>: 1 runs the game frames without drawing them.
+static bool SkipRenderWanted = false;
+
+static void Skiprender_Step(StepType const & step)
+{
+	SkipRenderWanted = step.Argument_Int() != 0;
+}
+
+
 // hotkey <key>: the command the key is bound to, given as a virtual-key code or a letter.
 static void Hotkey_Step(StepType const & step)
 {
@@ -13080,6 +13089,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"canbuild", Can_Build_Step},
 		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
 		{"chrono", Chrono_Step},
+		{"skiprender", Skiprender_Step},
 		{"hotkey", Hotkey_Step},
 		{"key", [](StepType const & step) {Send_Key(step, ScriptReceiver::KEYBOARD);}},
 		{"hold", [](StepType const & step) {Hold_Key(step, true);}},
@@ -13923,6 +13933,13 @@ bool AutoTest_Film_Frame(void)
 		FilmCount++;
 	}
 	return(true);
+}
+
+
+// Whether the script asks for game frames without drawing (the skiprender step).
+bool AutoTest_Skip_Render(void)
+{
+	return(SkipRenderWanted);
 }
 
 

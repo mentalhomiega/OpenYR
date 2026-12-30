@@ -574,7 +574,7 @@ static void Process_Player_Input(void)
 static void Render_Match_View(void)
 {
 	Update_Fogged_Objects();
-	if (!AgentBridge_Skip_Render()) {
+	if (!AgentBridge_Skip_Render() && !AutoTest_Skip_Render()) {
 		if (!Is_View_Due()) {
 			return;
 		}
@@ -791,6 +791,7 @@ bool Main_Loop(void)
 		Queue_AI();
 	}
 	Remember_Off_Map_Cell_Location();
+	Chrono_Screen_Effect_AI();
 	Sync_Leave_Frame_Logic();
 	RenderScene_Fill();
 
