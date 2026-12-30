@@ -1,0 +1,17 @@
+; As in gamemd (0x722440), harvested cells use up the spreads of the passes, so the field gains few cells. Six Chrono Miners of the player mine the field of XMP08T2 while ore spreads and grows fast.
+; Expected: compare the Riparius cells at frame 14000 of the two scripts; no Exception.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/ore-spread-original.txt -Mods src-agent145/tests/autotest/ore-spread-original -Map XMP08T2.MAP -Seconds 90 -Uncapped -Filter "ore Riparius|Exception"
+35 reveal
+38 own GACNST 55 72
+40 own GAREFN 47 72
+45 own CMIN 43 74
+45 own CMIN 42 72
+45 own CMIN 43 70
+45 own CMIN 41 75
+45 own CMIN 40 73
+45 own CMIN 42 76
+50 harvestmission CMIN
+60 census ore
+6000 census ore
+14000 census ore
+14010 quit

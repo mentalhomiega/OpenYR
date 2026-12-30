@@ -63240,6 +63240,24 @@ TiberiumSpawnType:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
+TiberiumSpreadFix:
+  key: TiberiumSpreadFix
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsTiberiumSpreadFix
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 TiberiumSpreadRadius:
   key: TiberiumSpreadRadius
   scopes:

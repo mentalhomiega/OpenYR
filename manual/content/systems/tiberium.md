@@ -35,6 +35,7 @@ keys:
   - TiberiumLongScan
   - TiberiumProof
   - TiberiumShortScan
+  - TiberiumSpreadFix
   - TiberiumSpreads
   - TiberiumToSpawn
   - Value
@@ -160,7 +161,9 @@ A neighbor accepts growth when all of the following hold, tested in this order:
 
 The four simple slopes each raise two adjacent corners of the cell. No sloped cell accepts Tiberium, whatever its shape. Corner, steep and double slopes also lose any Tiberium a map places on them as the map loads.
 
-Only a cell that has a neighbor accepting growth spends budget. A cell with none, or one that fails the spread tests, leaves the queue without spending any.
+Only a cell that has a neighbor accepting growth spends budget. A cell with none leaves the queue without spending any.
+
+A cell that fails the spread tests, such as one that has been harvested bare, spends budget as well and seeds nothing. With more than one free neighbor it goes straight back to the front of the queue. Harvested cells therefore slow a field's spread down, and enough of them use up every pass until the queue is rebuilt. [`TiberiumSpreadFix=yes`](/keys/tiberiumspreadfix/) takes such a cell out of the queue without spending any budget.
 
 A cell that had more than one free neighbor goes straight back to the front of the queue, so it usually seeds again in the same pass. A cell that seeds its last free neighbor is not queued to spread again until the queue is rebuilt, even if a neighbor is later cleared. The spread queue is rebuilt at the same times as the growth queue.
 
