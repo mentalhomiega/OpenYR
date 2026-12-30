@@ -167,6 +167,10 @@ void Read_Map_Basic(char const * map, std::string & name, bool & ending)
 		return;
 	}
 	std::string const lines = Basic_Lines(std::string_view((char const *)bytes.data(), bytes.size()));
+	// A straw takes a length of 0 for a buffer without an end.
+	if (lines.empty()) {
+		return;
+	}
 	BufferStraw straw(lines.data(), (int)lines.size());
 	CCINIClass ini;
 	ini.Load(straw, false, false, map);
