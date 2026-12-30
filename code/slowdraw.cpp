@@ -30,7 +30,7 @@ extern int Frame;
 namespace {
 
 char const * const Event_Names[SLOW_DRAW_EVENT_COUNT] = {
-	"fallback", "layer redraw", "large upload", "atlas full", "texture made", "redraw asked",
+	"fallback", "layer redraw", "large upload", "atlas full", "texture made", "redraw asked", "voxels full",
 };
 
 char const * const Kind_Names[SLOW_SAMPLE_KIND_COUNT] = {"frame", "draw", "present"};

@@ -248,6 +248,7 @@
 
 #include "bench.hh"
 #include "simmath.h"
+#include "slowdraw.h"
 #include "tevent.h"
 #include "tube.hh"
 #include "watchstats.h"
@@ -10070,7 +10071,7 @@ void Prepare_Voxel_Body(VoxelDataStruct const & voxeldata, Matrix3D const & matr
 }
 
 
-// A body picture of a type with DisableVoxelCache=yes, found by every input of its rendering. The picture lives in VoxelStaticBuffer.
+// A picture of a body that is drawn without a cache key, found by every input of its rendering. The picture lives in ExactVoxelBuffer.
 struct ExactVoxelPicture
 {
 	GpuVoxelPrepKey Key;
@@ -10081,11 +10082,20 @@ struct ExactVoxelPicture
 std::size_t const EXACT_VOXEL_PICTURE_LIMIT = 4096;
 
 std::unordered_map<std::uint64_t, ExactVoxelPicture> ExactVoxelPictures;
+// Apart from VoxelStaticBuffer: a keyed picture is the first one rendered under its key, so what else fills that buffer
+// would decide when it is rendered afresh and what the vehicle looks like.
+StaticBufferClass ExactVoxelBuffer(32000000);
 unsigned ExactVoxelPicturesGeneration = 0;
 
 bool IsExactVoxelChecked = Environment_Is_Set("OPENYR_EXACT_VOXEL_CHECK");
 int ExactVoxelHits = 0;
 int ExactVoxelDifferences = 0;
+
+void Clear_Exact_Voxel_Pictures(void)
+{
+	ExactVoxelPictures.clear();
+	ExactVoxelBuffer.Reset();
+}
 
 // Renders the body again and compares it with the picture kept for the same inputs.
 void Check_Exact_Voxel_Picture(StaticBufferClass::Entry const & kept, VoxelDataStruct const & voxeldata, Matrix3D const & matrix, int frame)
@@ -10096,7 +10106,7 @@ void Check_Exact_Voxel_Picture(StaticBufferClass::Entry const & kept, VoxelDataS
 	StaticBufferClass::Entry const * const fresh = fresh_buffer.Add(*VoxelDrawSystem::Get_Surface(), VoxelDrawSystem::Render());
 	std::size_t const length = fresh != NULL ? fresh_buffer.Used() - sizeof(StaticBufferClass::Entry) : 0;
 	bool const same = fresh != NULL && fresh->X == kept.X && fresh->Y == kept.Y && fresh->Width == kept.Width && fresh->Height == kept.Height
-		&& (length == 0 || (VoxelStaticBuffer.Contains(kept.Data + length - 1) && std::memcmp(fresh->Data, kept.Data, length) == 0));
+		&& (length == 0 || (ExactVoxelBuffer.Contains(kept.Data + length - 1) && std::memcmp(fresh->Data, kept.Data, length) == 0));
 	if (!same) {
 		ExactVoxelDifferences++;
 		DebugString("EXACT VOXEL CHECK DIFFERENCE frame %d\n", Frame);
@@ -10107,7 +10117,7 @@ void Check_Exact_Voxel_Picture(StaticBufferClass::Entry const & kept, VoxelDataS
 ExactVoxelPicture * Find_Or_Note_Exact_Voxel_Picture(GpuVoxelPrepKey const & key)
 {
 	if (ExactVoxelPicturesGeneration != ObjectTypeClass::VoxelIndexGeneration) {
-		ExactVoxelPictures.clear();
+		Clear_Exact_Voxel_Pictures();
 		ExactVoxelPicturesGeneration = ObjectTypeClass::VoxelIndexGeneration;
 	}
 	std::uint64_t const hash = GpuDraw_Prep_Key_Hash(key);
@@ -10122,10 +10132,11 @@ ExactVoxelPicture * Find_Or_Note_Exact_Voxel_Picture(GpuVoxelPrepKey const & key
 	}
 	if (ExactVoxelPictures.size() >= EXACT_VOXEL_PICTURE_LIMIT) {
 		std::erase_if(ExactVoxelPictures, [](auto const & item) { return(item.second.Entry == NULL); });
+		if (ExactVoxelPictures.size() >= EXACT_VOXEL_PICTURE_LIMIT) {
+			Clear_Exact_Voxel_Pictures();
+		}
 	}
-	if (ExactVoxelPictures.size() < EXACT_VOXEL_PICTURE_LIMIT) {
-		ExactVoxelPictures[hash] = ExactVoxelPicture{ key, NULL };
-	}
+	ExactVoxelPictures[hash] = ExactVoxelPicture{ key, NULL };
 	return(NULL);
 }
 
@@ -10265,12 +10276,13 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 	}
 
 	/*
-	 * TechnoClass::DrawVoxel (0x706640) renders a type with DisableVoxelCache=yes on every draw. A picture
+	 * TechnoClass::DrawVoxel (0x706640) renders a body without a key on every draw: a type with
+	 * DisableVoxelCache=yes, a body at an angle no key names, a turret with a frame of its own. A picture
 	 * rendered from the same libraries, frame, matrix and light holds the same pixels, so it is kept from the
 	 * second draw with those inputs. A sinking body is clipped by the render path and is rendered as before.
 	 */
 	ExactVoxelPicture * exact = NULL;
-	bool const exact_wanted = key == -1 && TClass->IsDisableVoxelCache && UseVoxelCache && !GpuDraw_Voxels_Wanted() && !composited_voxel
+	bool const exact_wanted = key == -1 && UseVoxelCache && !GpuDraw_Voxels_Wanted()
 		&& !IsSinking && SinkingYOffset <= 0 && voxeldata.VoxLib != NULL;
 	if (exact_wanted) {
 		GpuVoxelPrepKey const exact_key = GpuDraw_Prep_Key(*voxeldata.VoxLib, voxeldata.MotLib, frame, matrix, VoxelLightSource, (float)Rule->VoxelSpecularStrength,
@@ -10295,15 +10307,19 @@ void TechnoClass::Draw_Voxel(VoxelDataStruct const & voxeldata, int frame, int k
 	note_body(Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
 	UnitCompositeDirtyRect = Union(UnitCompositeDirtyRect, Rect(region.Point.X + point.X, region.Point.Y + point.Y, region.Bounds.Width, region.Bounds.Height));
 
-	// The shared buffer is left at least half free for the keyed pictures, as the turreted vehicle pictures leave it.
-	if (exact != NULL && VoxelStaticBuffer.Used() < VoxelStaticBuffer.Capacity() / 2) {
-		exact->Entry = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
+	if (exact != NULL) {
+		exact->Entry = ExactVoxelBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
+		if (exact->Entry == NULL) {
+			Slow_Draw_Note(SLOW_DRAW_VOXELS_FULL);
+			Clear_Exact_Voxel_Pictures();
+		}
 	}
 
 	if (key == -1) return;
 
 	StaticBufferClass::Entry * data = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
 	if (data == NULL || !cache->Add_Index(key, data)) {
+		Slow_Draw_Note(SLOW_DRAW_VOXELS_FULL);
 		Class_Of()->Clear_Voxel_Indexes();
 		if (data == NULL) {
 			data = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
@@ -10351,6 +10367,7 @@ void TechnoClass::Techno_Draw_Voxel_Shadow(VoxelDataStruct const & voxeldata, in
 			StaticBufferClass::Entry * data = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
 			if (data == NULL || !cache->Add_Index(key, data)) {
 				added = false;
+				Slow_Draw_Note(SLOW_DRAW_VOXELS_FULL);
 				Class_Of()->Clear_Voxel_Indexes();
 				if (data == NULL) {
 					data = VoxelStaticBuffer.Add(*VoxelDrawSystem::Get_Surface(), region);
