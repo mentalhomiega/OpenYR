@@ -1,0 +1,28 @@
+; Disable weapons (script line 70, Ares scripts page) keeps the team's members from firing for the line's number of frames, and sonar
+; reveal (69) decloaks them and keeps them from cloaking for as long. A computer team of one cloaked Conscript runs 70,300 and 69,300 at
+; frame 420, then guards beside the player's unarmed Grizzly, which appears at frame 425.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/teams-disable-weapons.txt -AICountries 1 -Uncapped -Seconds 90 -Filter "AUTOTEST   (where|visual|cloak)|TEAMTRACE|known action|Exception"
+; Expected: at 410 the Conscript's visual line shows character 5 (cloaked). At 440 it shows character 0 with a delay of 283, and at 600 and
+; 700 a shorter delay. The Grizzly keeps strength 9000 at 440, 600 and 700 although the Conscript has it as its target, and has less at
+; 900. TEAMTRACE shows lines 0, 1 and 2. Before the lines were known the log said "script line 70 is not a known action; the team stays on
+; it", and the Grizzly had less than 9000 at 600.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+1 teamtrace 1
+35 reveal
+300 rules teams-disable-weapons-rules.ini
+301 spawn E2 52 92
+310 teamini teams-disable-weapons.ini
+410 where E2
+420 team TSTDIST
+425 own MTNK 54 92
+440 where E2
+440 where MTNK
+600 where E2
+600 where MTNK
+700 where E2
+700 where MTNK
+900 where E2
+900 where MTNK
+910 quit

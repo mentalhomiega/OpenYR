@@ -3549,6 +3549,18 @@ void BuildingClass::Assign_Target(AbstractClass * target)
  *=============================================================================================*/
 int BuildingClass::Exit_Object(TechnoClass * base)
 {
+	return(Exit_Object_Toward(base, CELL_NONE));
+}
+
+
+/// <summary>
+/// Releases an object from this structure as Exit_Object does. A structure that is neither a barracks nor a weapons
+/// factory lets it out on the wanted cell when that cell is free (BuildingClass::KickOutUnit, 0x443C60).
+/// </summary>
+/// <param name="wanted">The cell to leave to; CELL_NONE for any free cell beside the structure.</param>
+/// <returns>2 when the object left, 1 when it must try again later, 0 when it could not leave.</returns>
+int BuildingClass::Exit_Object_Toward(TechnoClass * base, Cell const & wanted)
+{
 	if (!base) return(0);
 
 	/*
@@ -3563,7 +3575,7 @@ int BuildingClass::Exit_Object(TechnoClass * base)
 
 		case RTTI_INFANTRY:
 		case RTTI_UNIT:
-			return(Exit_Foot(base));
+			return(Exit_Foot(base, wanted));
 
 		case RTTI_BUILDING:
 			return(Exit_Structure(base));
@@ -3666,7 +3678,7 @@ int BuildingClass::Exit_Aircraft(TechnoClass * base)
 /// or armory.
 /// </summary>
 /// <returns>2 when the object left, 1 when it must try again later, 0 when it could not leave.</returns>
-int BuildingClass::Exit_Foot(TechnoClass * base)
+int BuildingClass::Exit_Foot(TechnoClass * base, Cell const & wanted)
 {
 	if (!Class->IsHospital) {
 
@@ -3697,7 +3709,7 @@ int BuildingClass::Exit_Foot(TechnoClass * base)
 		return(Exit_Weapons_Factory(base));
 	}
 	if (Class->ToBuild != RTTI_INFANTRYTYPE && !Class->IsHospital && !Class->IsArmory && !Class->IsCloning) {
-		return(Exit_Vehicle_Door(base));
+		return(Exit_Vehicle_Door(base, wanted));
 	}
 	return(Exit_Infantry(base));
 }
@@ -3838,9 +3850,11 @@ void BuildingClass::Send_Computer_Unit_To_Guard(TechnoClass * base)
 /// Puts a vehicle built by a factory other than a weapons factory at its door and sends it to the exit cell.
 /// Returns as Exit_Foot does.
 /// </summary>
-int BuildingClass::Exit_Vehicle_Door(TechnoClass * base)
+int BuildingClass::Exit_Vehicle_Door(TechnoClass * base, Cell const & wanted)
 {
-	Cell exitcell = Find_Exit_Cell(base);
+	// The wanted cell is tried before the cells around the building (BuildingClass::FindExitCell, 0x44EFB0).
+	bool const wanted_is_free = wanted != CELL_NONE && Map.In_Radar(wanted) && base->Can_Enter_Cell(&Map[wanted], FACING_NONE, -1, NULL, false) == MOVE_OK;
+	Cell exitcell = wanted_is_free ? wanted : Find_Exit_Cell(base);
 	if (exitcell == CELL_NONE) {
 		return(0);
 	}

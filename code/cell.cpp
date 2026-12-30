@@ -1712,6 +1712,21 @@ static ObjectClass * Occupant_After(ObjectClass const * object, Cell const & cel
 }
 
 
+/// <summary>
+/// Lists the objects that stand in this cell, in the order of its chain.
+/// An object that moves leaves the chain and joins it again at the head, so a loop that may move the objects goes
+/// through this list and not through the chain itself.
+/// </summary>
+std::vector<ObjectClass *> CellClass::Occupiers(bool bridge) const
+{
+	std::vector<ObjectClass *> list;
+	for (ObjectClass * object = Cell_Occupier(bridge); object != NULL; object = object->Next) {
+		list.push_back(object);
+	}
+	return(list);
+}
+
+
 /***********************************************************************************************
  * CellClass::Occupy_Down -- Flag occupation of specified cell.                                *
  *                                                                                             *
@@ -3429,23 +3444,15 @@ void CellClass::Incoming(Coord const & threat, bool forced, bool nokidding, bool
 		}
 	}
 
-	object = Cell_Occupier(bridge);
-
-	DynamicVectorClass<ObjectClass *> objs;
-	while (object != NULL) {
-		objs.Add(object);
-		object = object->Next;
-	}
-
-	for (int i = 0; i < objs.Count(); i++) {
+	for (ObjectClass * occupier : Occupiers(bridge)) {
 
 		/*
 		**	Special check to make sure that friendly units never scatter.
 		*/
-		techno = Dynamic_Cast<TechnoClass *>(objs[i]);
+		techno = Dynamic_Cast<TechnoClass *>(occupier);
 		if (elite || nokidding || Rule->IsScatter ||
 			(techno != NULL && ((techno->Has_Ability(ABILITY_SCATTER) || techno->House->IQ >= Rule->IQScatter)))) {
-			objs[i]->Scatter(threat, forced, nokidding);
+			occupier->Scatter(threat, forced, nokidding);
 		}
 	}
 }

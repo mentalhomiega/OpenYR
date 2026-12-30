@@ -4114,3 +4114,23 @@ team_missions:
   need: NEED_NONE
   parameters: []
   status: generated
+- id: TMISSION_SONAR_REVEAL
+  kind: team-mission
+  index: 69
+  editor_name: Sonar reveal
+  editor_description: Keeps team members from cloaking for a number of frames.
+  need: NEED_NUMBER
+  parameters:
+  - name: Number
+    type: integer
+  status: generated
+- id: TMISSION_DISABLE_WEAPONS
+  kind: team-mission
+  index: 70
+  editor_name: Disable weapons
+  editor_description: Keeps team members from firing for a number of frames.
+  need: NEED_NUMBER
+  parameters:
+  - name: Number
+    type: integer
+  status: generated

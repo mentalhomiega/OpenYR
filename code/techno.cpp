@@ -8249,12 +8249,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	// A Sonar.Duration warhead decloaks an object it hits and keeps it from cloaking for that many frames, at least as long as
 	// the delay it already has (Ares).
 	if (warhead != NULL && warhead->SonarDuration > 0 && !negative && Strength > 0 && effects_apply) {
-		if (Cloak == CLOAKED || Cloak == CLOAKING) {
-			Do_Uncloak();
-		}
-		if ((int)CloakDelay < warhead->SonarDuration) {
-			CloakDelay = warhead->SonarDuration;
-		}
+		Sonar_Reveal(warhead->SonarDuration);
 	}
 
 	// A KillDriver warhead with a nonzero Verses against the armor takes a vehicle's driver instead of damaging it (Ares).
@@ -9199,6 +9194,21 @@ void TechnoClass::Do_Uncloak(bool silent)
 		if (!silent) {
 			Play_Cloak_Sound(true);
 		}
+	}
+}
+
+
+/// <summary>
+/// Decloaks this object and keeps it from cloaking for that many frames, or for the delay it already has when that is longer.
+/// </summary>
+/// <param name="frames">The number of frames.</param>
+void TechnoClass::Sonar_Reveal(int frames)
+{
+	if (Cloak == CLOAKED || Cloak == CLOAKING) {
+		Do_Uncloak();
+	}
+	if ((int)CloakDelay < frames) {
+		CloakDelay = frames;
 	}
 }
 

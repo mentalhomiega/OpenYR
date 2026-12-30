@@ -46,6 +46,8 @@
 #include "smudge.hh"
 #include "tiberium.hh"
 
+#include <vector>
+
 class FoggedObjectClass;
 class LightConvertClass;
 class TagClass;
@@ -575,6 +577,7 @@ class CellClass : public AbstractClass
 		ObjectClass * Cell_Find_Object(RTTIType rtti, bool bridge=false) const;
 		ObjectClass * Cell_Object(Point2D const & xy=Point2D(0, 0), bool bridge=false) const;
 		ObjectClass * Cell_Occupier(bool bridge=false) const {return(bridge ? BridgeOccupierPtr : OccupierPtr);}
+		std::vector<ObjectClass *> Occupiers(bool bridge=false) const;
 		ObjectClass * Cell_Bridge_Occupier(void) const { return(BridgeOccupierPtr); }
 		TechnoClass * Cell_Techno(Point2D const & xy=Point2D(0, 0), bool bridge=false, TechnoClass const * notthis=NULL) const;
 		TerrainClass * Cell_Terrain(bool bridge=false) const;

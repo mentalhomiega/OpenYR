@@ -79,7 +79,7 @@
  * HISTORY:                                                                                    *
  *   06/25/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-static bool _Pop_Group_Out_Of_Object(FootClass * group, TechnoClass * object)
+static bool _Pop_Group_Out_Of_Object(FootClass * group, TechnoClass * object, Cell const & origin)
 {
 	assert(group != NULL && object != NULL);
 	int quantity = 0;
@@ -96,10 +96,10 @@ static bool _Pop_Group_Out_Of_Object(FootClass * group, TechnoClass * object)
 		switch ((RTTIType)object->RTTI) {
 
 			/*
-			**	The infantry just walks out of a building.
+			**	The infantry just walks out of a building, onto the reinforcement's own cell when it can (gamemd 0x65D8E0).
 			*/
 			case RTTI_BUILDING:
-				if (object->Exit_Object(todo) != 2) {
+				if (static_cast<BuildingClass *>(object)->Exit_Object_Toward(todo, origin) != 2) {
 					delete todo;
 				} else {
 					object->Transmit_Message(RADIO_OVER_OUT);
@@ -521,7 +521,7 @@ bool Do_Reinforcements(TeamTypeClass * teamtype, WAYPOINT wp)
 		TechnoClass * candidate = _Who_Can_Pop_Out_Of(origin);
 
 		if (candidate != NULL) {
-			return(_Pop_Group_Out_Of_Object(object, candidate));
+			return(_Pop_Group_Out_Of_Object(object, candidate, origin));
 		}
 	}
 

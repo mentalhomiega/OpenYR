@@ -323,6 +323,10 @@ enum ParamCodeType {
 };
 
 
+// Phobos numbers its own actions from 500. This one saves the game, as Create Autosave does here.
+constexpr int PHOBOS_ACTION_SAVE_GAME = 500;
+
+
 /// <summary>
 /// Constructor for the trigger action object.
 /// The new action is registered with the action heap and the trackers, but does nothing at
@@ -525,6 +529,9 @@ void TActionClass::Read_INI(void)
 	Extra = 0;
 	Text[0] = '\0';
 	int action = MapParse::Next_Int();
+	if (action == PHOBOS_ACTION_SAVE_GAME) {
+		action = TACTION_CREATE_AUTOSAVE;
+	}
 	Action = TActionType(action);
 	if (action < TACTION_NONE || action >= TACTION_COUNT) {
 		DebugString("TAction: map uses action %d, which this engine does not know; it does nothing\n", action);

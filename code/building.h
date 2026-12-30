@@ -640,6 +640,7 @@ class BuildingClass : public TechnoClass
 		virtual void Set_Occupy_Bit(Coord const & coord) override;
 		virtual void Clear_Occupy_Bit(Coord const & coord) override;
 		virtual int Exit_Object(TechnoClass * base) override;
+		int Exit_Object_Toward(TechnoClass * base, Cell const & wanted);
 		virtual bool Render(Rect &, bool forced, bool extras_only) const override;
 		virtual void Draw_It(Point2D const & point, Rect const & cliprect) const override;
 		virtual void Editor_Draw_It(Point2D const & point, Rect const & cliprect) const override;
@@ -875,10 +876,10 @@ class BuildingClass : public TechnoClass
 		int Exit_Naval_Object(TechnoClass * base);
 		int Exit_Aircraft(TechnoClass * base);
 		RadioMessageType Receive_Docking(RadioClass * from, intptr_t & param);
-		int Exit_Foot(TechnoClass * base);
+		int Exit_Foot(TechnoClass * base, Cell const & wanted);
 		int Exit_Weapons_Factory(TechnoClass * base);
 		bool Shares_Exit_With(BuildingClass const & other) const;
-		int Exit_Vehicle_Door(TechnoClass * base);
+		int Exit_Vehicle_Door(TechnoClass * base, Cell const & wanted);
 		int Exit_Infantry(TechnoClass * base);
 		int Exit_Refinery(TechnoClass * base);
 		int Exit_Structure(TechnoClass * base);

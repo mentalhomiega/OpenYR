@@ -774,6 +774,8 @@ void TeamClass::AI(void)
 			INVOKE(ENTER_BIO_REACTOR);
 			INVOKE(ENTER_BATTLE_BUNKER);
 			INVOKE(CONVERT_TYPE);
+			INVOKE(SONAR_REVEAL);
+			INVOKE(DISABLE_WEAPONS);
 			INVOKE(AUXILIARY_POWER);
 			INVOKE(KILL_DRIVERS);
 			INVOKE(TAKE_VEHICLES);
@@ -2665,6 +2667,37 @@ void TeamClass::TMission_CONVERT_TYPE(TeamMissionClass *, bool)
 			InfantryClass * soldier = (InfantryClass *)unit;
 			soldier->Convert_To(soldier->Class->ConvertScript);
 		}
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Decloaks every member of the team and keeps it from cloaking for the line's number of frames (Ares script line 69).
+/// A line of 0 frames lets the members cloak again. The step ends at once.
+/// </summary>
+void TeamClass::TMission_SONAR_REVEAL(TeamMissionClass * mission, bool)
+{
+	int const frames = std::max(mission->Data.Value, 0);
+	for (FootClass * unit = Member; unit != NULL; unit = unit->Member) {
+		if (frames > 0) {
+			unit->Sonar_Reveal(frames);
+		} else {
+			unit->CloakDelay = 0;
+		}
+	}
+	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Keeps every member of the team from firing for the line's number of frames (Ares script line 70). A line of 0
+/// frames lets the members fire again. The step ends at once.
+/// </summary>
+void TeamClass::TMission_DISABLE_WEAPONS(TeamMissionClass * mission, bool)
+{
+	for (FootClass * unit = Member; unit != NULL; unit = unit->Member) {
+		unit->WeaponsDisabledFrames = std::max(mission->Data.Value, 0);
 	}
 	IsNextMission = true;
 }
