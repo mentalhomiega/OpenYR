@@ -8341,8 +8341,10 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 	if (WhomToRepay == target) {
 		Set_Ref(this, WhomToRepay, NULL);
 	}
+	// An occupant leaves the list only when it is removed from the game. One that changes hands with its house stays inside, as gamemd's
+	// SetOwningHouse (0x7014A0) clears only what aims at the object; dropped here, it would stay in limbo and count for its house for good.
 	bool lost_occupant = false;
-	for (int index = Occupants.Count() - 1; index >= 0; index--) {
+	for (int index = all ? Occupants.Count() - 1 : -1; index >= 0; index--) {
 		if (Occupants[index] == target) {
 			Occupants.Delete(Occupants[index]);
 			Referrer_Removed(this, target);
