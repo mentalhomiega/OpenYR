@@ -10,6 +10,8 @@ source_files:
   - code/startstate.cpp
 related:
   - type: using
+    id: reporting-problems
+  - type: using
     id: debug-logging
   - type: using
     id: crash-reports
@@ -114,5 +116,7 @@ To find the object whose state differs, compare the checksum table. In each list
 The corrupted checksum is compared only if it belongs to a frame whose checksum is sent, a multiple of the frame send rate. On any other frame, no machine sees the corruption and the test writes no report.
 
 ## Before sharing a report
+
+The game offers to send the report after the match; see [Reporting a problem](/using/reporting-problems/).
 
 A report names the other players as they appeared in the lobby. It does not contain network addresses. Read it before attaching it to a public bug report, as with a [debug log](/using/debug-logging/#before-sharing-a-log).

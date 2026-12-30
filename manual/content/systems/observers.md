@@ -8,11 +8,14 @@ keys:
   - ShroudRate
   - FogRate
   - CreditTicks
+  - SpectatorPage
 related:
   - type: format
     id: spawn-ini
   - type: format
     id: save-games
+  - type: system
+    id: replays
   - type: system
     id: map-visibility
   - type: system
@@ -72,9 +75,33 @@ Lines spoken to everyone still reach an observer. These include another player's
 
 Radar events follow the same rule: the only ones an observer sees are those a scenario scripts.
 
-## The sidebar and the credit readout
+## The modern interface
 
-The [sidebar](/systems/sidebar/) stays up, with nothing on either strip. Its credit readout shows how long the match has run instead of money. The time counts real seconds while the game is not paused, and reads `Time:MM:SS`, or `Time:HH:MM:SS` once the match has run an hour. The readout plays no [`CreditTicks`](/keys/creditticks/) sound.
+In the modern interface, a person who watches gets a screen of their own in place of the build panel and the command bar. Three kinds of viewer get it: a spectator, anyone who plays a [replay](/systems/replays/), and a player who was beaten or surrendered in a network match that others play on, once none of their allies is left in it. While an ally still plays, a beaten player keeps the build panel, and the top of the map reads "You are out. To leave: Options, Leave Match".
+
+- At the top left are the Options button and a menu that picks the page of the table under it. The table has one row for each player, in the player's color. A beaten player's name is struck through. The mouse wheel scrolls a table too long for the screen.
+- At the top center is the match clock.
+- At the top right is the minimap. The menu under it shows the whole map or the match as one player sees it. Below that stand the values of the selected objects, for each owner.
+- At the bottom right is a card with the picture, name, kind, owner, cost and strength of one selected object.
+- A beaten player also gets a "You are out" notice with a Leave Match button at the bottom center.
+
+| Page | What the table shows |
+| --- | --- |
+| None | No table |
+| Basic | Cash, power used and made, kills, losses, score, and orders in the last minute (APM) |
+| Economy | Income in the last minute, ore harvested, money spent, harvesters, refineries and oil derricks |
+| Combat | The value destroyed and lost, units and buildings killed and lost, and the value of the army |
+| Army | A picture with a count for each kind of unit, the most valuable kind first |
+| Production | What each player builds: buildings, defenses, infantry, vehicles, ships and aircraft, each with its progress |
+| Support powers | A picture for each superweapon and support power, with the time left |
+
+[`SpectatorPage`](/keys/spectatorpage/) remembers the page. After a saved game is loaded, the figures for harvest, income, value destroyed and lost, and APM start from zero.
+
+A selection box selects the units of several players together. Selecting gives no order.
+
+## The classic sidebar and credit readout
+
+In the classic interface the [sidebar](/systems/sidebar/) stays up, with nothing on either strip. Its credit readout shows how long the match has run instead of money. The time counts real seconds while the game is not paused, and reads `Time:MM:SS`, or `Time:HH:MM:SS` once the match has run an hour. The readout plays no [`CreditTicks`](/keys/creditticks/) sound.
 
 ## Coach mode
 
@@ -114,7 +141,7 @@ When an observer [leaves](/systems/leaving-a-match/), the departure is announced
 
 ## Watching a running match
 
-The host of a LAN game can switch on Late Spectators in the room. The switch is off whenever a room opens. People on the same network can then watch the match after it has started: the running game in the Network games list has a Watch button. They see the match with a delay of three minutes, or of what the mod's [`LateSpectatorDelay`](/formats/mod-ini/) says, and cannot give orders. Up to four people can watch. Unlimited Spectators, beside it in the room, lifts that limit; the game itself stops at 1000, with at most four from one address. Each spectator takes a part of the host's network speed.
+The host of a LAN game can switch on Late Spectators in the room. The switch is off whenever a room opens. People on the same network can then watch the match after it has started: the running game in the Network games list has a Watch button. They see the match with a delay of three minutes, or of what the mod's [`LateSpectatorDelay`](/formats/mod-ini/) says, and cannot give orders. Up to four people can watch. The Unlimited switch beside it in the room lifts that limit; the game itself stops at 1000, with at most four from one address. Each spectator takes a part of the host's network speed.
 
 A late spectator has no seat in the match. The players' machines wait for nothing from them, and their leaving is not announced. They need the same build of the game and the same mods as the host.
 
