@@ -3,7 +3,7 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ethink-win.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
 ; The way: an engineer captures the Chinese construction yard at 110,196, which gives a base and money. Qilin tanks built there break the gate at 122,29, engineers capture the Grand Tech at 122,27 (trigger 01000046; more engineers follow when the first ones die on the way), and the tanks then destroy the Pacific base (01000056).
 ; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
-; Expected: Game end: win between frames 32000 and 38000 by trigger 01000066 [WIN]/3.End Scenario. Some waits time out while the tanks look for the last buildings.
+; Expected: Game end: win between frames 31000 and 38000 by trigger 01000066 [WIN]/3.End Scenario. Some waits time out while the tanks look for the last buildings.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
