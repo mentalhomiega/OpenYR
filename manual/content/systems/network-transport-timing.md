@@ -9,7 +9,7 @@ In a network game, each machine keeps one private connection to every other play
 
 ## Measuring a link
 
-A clean measurement is the round trip of a packet that was sent only once and then acknowledged. An acknowledgement for a resent packet does not count, because it could answer any of the copies. The first clean measurement sets the link's smoothed round trip. Each later one moves it one eighth of the way toward the new value.
+A clean measurement is the round trip of a packet that was acknowledged before its first retry. It runs from the first send, so when the first copy was lost and an [early copy](#early-copies) arrived, it reads up to 150 ms too long. An acknowledgement after a retry does not count, because it could answer any of the copies. The first clean measurement sets the link's smoothed round trip. Each later one moves it one eighth of the way toward the new value.
 
 A link without a clean measurement takes its first estimate from the first acknowledgement it receives, even one for a resent packet. Without this, a link slower than its first retry delay would always resend before the acknowledgement arrived and could never be measured. This provisional estimate paces retries, but the link still counts as unmeasured for network synchronization. The first clean measurement also replaces a provisional estimate instead of averaging with it.
 
@@ -17,11 +17,17 @@ Measurement starts over when every player is ready at the start of a game or aft
 
 A frame packet normally asks for an acknowledgement only when it carries commands, so a player who issues no commands would leave its links unmeasured. In a [compressed game](/systems/network-synchronization/) with more than one player, a frame packet therefore asks for an acknowledgement at least every 32 frames while any private link lacks a clean measurement. The first frame packet of the game asks for one. This lets a quiet player's links be measured before the first timing evaluation.
 
+## Early copies
+
+On a link that has an estimate, a packet that asks for an acknowledgement is sent again 50, 100 and 150 ms after the first send, until it is acknowledged or its first retry is due. A lost command then usually arrives about 50 ms late. A link that answers within 50 ms sends no early copy. The receiver uses the first copy that arrives and ignores the rest.
+
+A frame packet without commands gets no early copy, because the next frame packet replaces it.
+
 ## Retry timing
 
 A measured link's retry timeout is its smoothed round trip plus four times that round trip's variation, held between 100 and 4000 ms.
 
-A packet's first retry waits for the retry timeout that was in effect when the packet was first sent. Each further retry of the same packet doubles the wait, up to the connection timeout.
+A packet's first retry waits for the retry timeout that was in effect when the packet was first sent. Each further retry of the same packet doubles the wait, up to 200 ms or the first wait, whichever is longer. The wait is never longer than the connection timeout.
 
 A link that has no estimate yet uses the fixed retry interval and connection timeout that the game sets for the session, with the connection timeout held between 2 and 30 seconds. Its retries double in the same way.
 

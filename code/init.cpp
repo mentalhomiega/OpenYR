@@ -5950,12 +5950,19 @@ class PlanningModeCommandClass : public CommandClass
 			return("Hold to plan orders for the selected units, then release to carry them out.");
 		}
 		virtual void Execute(void) const {
-			// The hold key is the first key bound to this command; a button press passes -1 instead.
+			// The hold key is the bound key that is down, as the command can have several, or the first one when none is; a button
+			// press passes -1 instead.
 			int hold_key = -1;
 			for (int index = 0; index < HotkeyCommands.Count(); index++) {
 				if (HotkeyCommands.Fetch_By_Position(index) == this) {
-					hold_key = HotkeyCommands.Fetch_ID_By_Position(index) & 0xFF;
-					break;
+					int const bound_key = HotkeyCommands.Fetch_ID_By_Position(index) & 0xFF;
+					if (Keyboard->Down(KeyNumType(bound_key))) {
+						hold_key = bound_key;
+						break;
+					}
+					if (hold_key < 0) {
+						hold_key = bound_key;
+					}
 				}
 			}
 			Map.Planning_Mode_Control(1, hold_key);

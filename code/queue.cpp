@@ -287,6 +287,9 @@ FrameSyncStruct::FrameSyncStruct(void)
 }
 
 
+// Two players who each lost the other's last packet both wait until one of them sends again.
+static constexpr int WAIT_FRAMESYNC_RESEND_DELTA = TIMER_SECOND / 10;
+
 //........................................................................
 // Frame-sync'ing variables
 //........................................................................
@@ -1101,7 +1104,7 @@ static void Queue_AI_Multiplayer(void)
 	// Frame-sync'ing: wait until it's OK to advance to the next frame.
 	//------------------------------------------------------------------------
 	rc = Wait_For_Players (0, net,
-	TIMER_SECOND, /// (Session.MaxAhead << 3),
+	WAIT_FRAMESYNC_RESEND_DELTA,
 	std::max((int) net->Response_Time() * 3, _timings[Session.Type].FRAMESYNC_TIMEOUT ),
 	Session.ReconnectTimeout,
 	multi_packet_buf, multi_packet_max, SentCommandCount, TheirFrameSync);

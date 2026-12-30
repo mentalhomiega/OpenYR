@@ -4486,9 +4486,10 @@ static void Text_Color_Step(StepType const &)
 static void Bind_Step(StepType const & step)
 {
 	HotkeyTrigger const trigger = (step.Y >= 0 && step.Y <= 3) ? (HotkeyTrigger)step.Y : HOTKEY_PRESS;
-	Hotkey_Assign(HotkeyBindings, step.Argument, 0, step.X, trigger, true);
+	bool const secondary = Word(step.Words, 5) == "secondary";
+	Hotkey_Assign(HotkeyBindings, step.Argument, secondary ? 1 : 0, step.X, trigger, true);
 	Apply_Hotkeys();
-	DebugString("AUTOTEST   bind %s key %d %s\n", step.Argument.c_str(), step.X, Hotkey_Trigger_Name(trigger));
+	DebugString("AUTOTEST   bind %s key %d %s%s\n", step.Argument.c_str(), step.X, Hotkey_Trigger_Name(trigger), secondary ? " secondary" : "");
 }
 
 

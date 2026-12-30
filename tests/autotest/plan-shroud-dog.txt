@@ -1,0 +1,46 @@
+; An attack dog scouting black shroud with a plan of attack-move legs: the planning key held with Ctrl and Shift, four clicks.
+; Expected: every cell line logs mapped 0 before the clicks, planstate DOG shows orders 4 running 0 with the keys held, and the where
+; lines show the dog on an attack-move (attackmove to x,y) to 67,47, 55,47, 52,40 and 58,38 in turn. On the second leg it kills the engineer
+; at 60,47 and goes on. At the end it stands at 58,38 with orders 0 running 0.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/plan-shroud-dog.txt -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST +(planstate|where|cell|windowcell)|Exception"
+30 scheme Classic
+32 view 60 42
+40 grantunit DOG 60 42
+42 spawn ENGINEER 60 47
+50 select DOG
+52 cell 67 47
+52 cell 55 47
+52 cell 52 40
+52 cell 58 38
+60 hold 17 ctrl
+61 hold 16 ctrl shift
+64 hold 90 ctrl shift
+68 windowcell click 67 47
+75 windowcell click 55 47
+82 windowcell click 52 40
+89 windowcell click 58 38
+96 planstate DOG
+100 release 90 ctrl shift
+102 release 16 ctrl
+103 release 17
+106 planstate DOG
+106 where DOG
+150 planstate DOG
+150 where DOG
+200 planstate DOG
+200 where DOG
+250 planstate DOG
+250 where DOG
+300 planstate DOG
+300 where DOG
+350 planstate DOG
+350 where DOG
+400 planstate DOG
+400 where DOG
+500 planstate DOG
+500 where DOG
+600 planstate DOG
+600 where DOG
+800 planstate DOG
+800 where DOG
+810 quit

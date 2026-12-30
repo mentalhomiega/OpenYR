@@ -1,0 +1,256 @@
+; A plan committed while its units still carry out an order: every unit finishes that order first, then goes to its two waypoints.
+; gamemd's commit (0x637E00, testing 0x638C70) starts a plan at once only for a unit on Guard, or on an attack or area guard aimed at
+; a cell. Any other unit takes it when it goes idle (0x709A40), when its jumpjet locomotor reaches the destination (0x54BD30, 0x54BFF0),
+; or when its hold after a teleport ends (0x719BF0).
+; First orders at frame 340: MTNK, Rocketeer (JUMPJET), Kirov (ZEP), Chrono Legionnaire (CLEG) and Night Hawk (SHAD) move to column 58, E1 and
+; E2 attack-move there, HTNK attacks an engineer at 60,52. The plan is a move to column 54 and one to column 50; E2's legs are attack-moves.
+; Expected: at frame 361 planstate shows orders 2 running 1 leg -1 for each unit still on its first order. The where lines then show nav
+; 58 (HTNK: target 60,52), then nav 54, then nav 50, and at frame 1300 every unit stands on column 50 with planstate orders 0 running 0.
+; Before the fix JUMPJET and ZEP stayed at column 58 with orders 2 running 1, and CLEG there with orders 1 running 1.
+; Run: scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/plan-after-order.txt -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST +(planstate|where)|Exception"
+30 command CenterBase
+300 grantunit MTNK 50 46
+300 grantunit E1 50 49
+300 grantunit HTNK 50 52
+300 grantunit E2 50 55
+300 grantunit JUMPJET 50 58
+300 grantunit ZEP 50 61
+300 grantunit CLEG 50 64
+300 grantunit SHAD 50 67
+305 reveal
+306 spawn ENGINEER 60 52
+340 clickcell MTNK 58 46
+340 attackmovecell E1 58 49
+340 forceattack HTNK 60 52
+340 attackmovecell E2 58 55
+340 clickcell JUMPJET 58 58
+340 clickcell ZEP 58 61
+340 clickcell CLEG 58 64
+340 clickcell SHAD 58 67
+350 planning 1
+352 planmove MTNK 54 46
+352 planmove E1 54 49
+352 planmove HTNK 54 52
+352 attackmovecell E2 54 55
+352 planmove JUMPJET 54 58
+352 planmove ZEP 54 61
+352 planmove CLEG 54 64
+352 planmove SHAD 54 67
+354 planmove MTNK 50 46
+354 planmove E1 50 49
+354 planmove HTNK 50 52
+354 attackmovecell E2 50 55
+354 planmove JUMPJET 50 58
+354 planmove ZEP 50 61
+354 planmove CLEG 50 64
+354 planmove SHAD 50 67
+360 planning 0
+361 planstate MTNK
+361 where MTNK
+361 planstate E1
+361 where E1
+361 planstate HTNK
+361 where HTNK
+361 planstate E2
+361 where E2
+361 planstate JUMPJET
+361 where JUMPJET
+361 planstate ZEP
+361 where ZEP
+361 planstate CLEG
+361 where CLEG
+361 planstate SHAD
+361 where SHAD
+400 planstate MTNK
+400 where MTNK
+400 planstate E1
+400 where E1
+400 planstate HTNK
+400 where HTNK
+400 planstate E2
+400 where E2
+400 planstate JUMPJET
+400 where JUMPJET
+400 planstate ZEP
+400 where ZEP
+400 planstate CLEG
+400 where CLEG
+400 planstate SHAD
+400 where SHAD
+440 planstate MTNK
+440 where MTNK
+440 planstate E1
+440 where E1
+440 planstate HTNK
+440 where HTNK
+440 planstate E2
+440 where E2
+440 planstate JUMPJET
+440 where JUMPJET
+440 planstate ZEP
+440 where ZEP
+440 planstate CLEG
+440 where CLEG
+440 planstate SHAD
+440 where SHAD
+480 planstate MTNK
+480 where MTNK
+480 planstate E1
+480 where E1
+480 planstate HTNK
+480 where HTNK
+480 planstate E2
+480 where E2
+480 planstate JUMPJET
+480 where JUMPJET
+480 planstate ZEP
+480 where ZEP
+480 planstate CLEG
+480 where CLEG
+480 planstate SHAD
+480 where SHAD
+520 planstate MTNK
+520 where MTNK
+520 planstate E1
+520 where E1
+520 planstate HTNK
+520 where HTNK
+520 planstate E2
+520 where E2
+520 planstate JUMPJET
+520 where JUMPJET
+520 planstate ZEP
+520 where ZEP
+520 planstate CLEG
+520 where CLEG
+520 planstate SHAD
+520 where SHAD
+560 planstate MTNK
+560 where MTNK
+560 planstate E1
+560 where E1
+560 planstate HTNK
+560 where HTNK
+560 planstate E2
+560 where E2
+560 planstate JUMPJET
+560 where JUMPJET
+560 planstate ZEP
+560 where ZEP
+560 planstate CLEG
+560 where CLEG
+560 planstate SHAD
+560 where SHAD
+600 planstate MTNK
+600 where MTNK
+600 planstate E1
+600 where E1
+600 planstate HTNK
+600 where HTNK
+600 planstate E2
+600 where E2
+600 planstate JUMPJET
+600 where JUMPJET
+600 planstate ZEP
+600 where ZEP
+600 planstate CLEG
+600 where CLEG
+600 planstate SHAD
+600 where SHAD
+650 planstate MTNK
+650 where MTNK
+650 planstate E1
+650 where E1
+650 planstate HTNK
+650 where HTNK
+650 planstate E2
+650 where E2
+650 planstate JUMPJET
+650 where JUMPJET
+650 planstate ZEP
+650 where ZEP
+650 planstate CLEG
+650 where CLEG
+650 planstate SHAD
+650 where SHAD
+700 planstate MTNK
+700 where MTNK
+700 planstate E1
+700 where E1
+700 planstate HTNK
+700 where HTNK
+700 planstate E2
+700 where E2
+700 planstate JUMPJET
+700 where JUMPJET
+700 planstate ZEP
+700 where ZEP
+700 planstate CLEG
+700 where CLEG
+700 planstate SHAD
+700 where SHAD
+800 planstate MTNK
+800 where MTNK
+800 planstate E1
+800 where E1
+800 planstate HTNK
+800 where HTNK
+800 planstate E2
+800 where E2
+800 planstate JUMPJET
+800 where JUMPJET
+800 planstate ZEP
+800 where ZEP
+800 planstate CLEG
+800 where CLEG
+800 planstate SHAD
+800 where SHAD
+900 planstate MTNK
+900 where MTNK
+900 planstate E1
+900 where E1
+900 planstate HTNK
+900 where HTNK
+900 planstate E2
+900 where E2
+900 planstate JUMPJET
+900 where JUMPJET
+900 planstate ZEP
+900 where ZEP
+900 planstate CLEG
+900 where CLEG
+900 planstate SHAD
+900 where SHAD
+1000 planstate MTNK
+1000 where MTNK
+1000 planstate E1
+1000 where E1
+1000 planstate HTNK
+1000 where HTNK
+1000 planstate E2
+1000 where E2
+1000 planstate JUMPJET
+1000 where JUMPJET
+1000 planstate ZEP
+1000 where ZEP
+1000 planstate CLEG
+1000 where CLEG
+1000 planstate SHAD
+1000 where SHAD
+1300 planstate MTNK
+1300 where MTNK
+1300 planstate E1
+1300 where E1
+1300 planstate HTNK
+1300 where HTNK
+1300 planstate E2
+1300 where E2
+1300 planstate JUMPJET
+1300 where JUMPJET
+1300 planstate ZEP
+1300 where ZEP
+1300 planstate CLEG
+1300 where CLEG
+1300 planstate SHAD
+1300 where SHAD
+1310 quit

@@ -453,8 +453,9 @@ class FootClass : public TechnoClass
 		bool IsPlanRunning;
 
 		/*
-		 * This is true when the unit went idle as it was placed on the map (it just left a transport, say) while
-		 * its plan runs. Its next planned order is issued on its next update, after the placing code has given its own order.
+		 * This is true when the unit went idle as it was placed on the map (it just left a transport, say), or reached
+		 * its destination by a jumpjet locomotor, or is held after a teleport, while its plan runs. Its next planned
+		 * order is issued on its next update outside a hold, after the placing code has given its own order.
 		 */
 		bool IsPlanAdvanceDeferred;
 

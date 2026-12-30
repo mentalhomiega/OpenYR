@@ -1,7 +1,61 @@
 # Build history
 
-What changed in each play-test build before Beta 37.3, newest first. Current notes are in
+What changed in each play-test build before Beta 37.4, newest first. Current notes are in
 [TESTERS.md](TESTERS.md). An entry describes its own build, and later builds may have changed it.
+
+## New in Beta 37.3
+
+Every player in a match needs 37.3; it does not play with 37.2. Replays play only in the build that
+recorded them.
+
+Multiplayer and lobbies:
+
+- The drop-down lists of a mod's game options open with the mouse. Before, a click set the first or
+  second choice, such as a game speed of 5 or 6.
+- A LAN match on a map that is a separate file starts for every player.
+- Others on the network can watch a LAN match that is already running, three minutes behind.
+- Skirmish, LAN and online rooms offer the stock game modes, such as Free For All, Megawealth and
+  Naval War.
+- Skirmish has a Harvester Truce switch.
+- A color shows as a stripe on its button, and computer players have names that tell them apart.
+- The LAN game list shows each game's mods. A player whose game is gone leaves the room, and you can
+  host again after a match.
+- A match cannot start with everyone on one team.
+- A beaten player sees that they are out and watching. Computer players fight on when only spectators
+  are left.
+
+Replays:
+
+- A timeline at the bottom goes to any moment, earlier or later.
+- A replay shows the whole map from the start.
+
+Graphics and speed:
+
+- Explosions and smoke on a building are drawn whole, without boxes or cut edges. Graphics > Whole
+  effects on buildings turns this off.
+- Thin fences no longer flicker while the map moves.
+- The pause after an order to a very large group is much shorter, and very large selections and
+  pulsing buildings cost less to draw.
+- The player's screenshot key saves the map instead of a magenta or black picture.
+
+Gameplay:
+
+- Infantry scatter without a delay.
+- Fixed Chrono Miners waiting before they unload, aircraft that ignored orders after leaving a pad,
+  units that dropped their next order and trains that could put a match out of sync.
+- A computer Yuri no longer builds Slave Miners without end, and computer players build at the
+  original's pace.
+- Fixed crashes with teleporting soldiers and with searchlight towers that change owner.
+- Fixed Mental Omega teams, EMP effects, superweapon rules and co-op partners that stopped missions.
+
+Menus and sound:
+
+- The arrow keys walk the menus, Escape goes back one menu, and the pause menu lists the keys.
+- A build button's tooltip shows the build time and what a dark button waits for.
+- Accessibility > Announcer text writes what the announcer says. The in-game messages are larger on
+  screens up to 1920x1080.
+- The window's close button closes the game.
+- The Mods page fills the window, and the map list opens at once.
 
 ## New in Beta 37.2
 
