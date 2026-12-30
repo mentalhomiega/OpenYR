@@ -539,6 +539,24 @@ TechnoTypeClass const * Find_Type(std::string const & name)
 }
 
 
+// The place in Houses of the person the steps act as, or -1 for the local player (seat step).
+static int SeatHouse = -1;
+
+
+// While a step runs, the local player is the house the seat step named, so its orders are that person's.
+class SeatScope
+{
+	public:
+		SeatScope(void) : Player(PlayerPtr) {if (SeatHouse >= 0 && SeatHouse < Houses.Count()) PlayerPtr = Houses[SeatHouse];}
+		~SeatScope(void) {PlayerPtr = Player;}
+		SeatScope(SeatScope const &) = delete;
+		SeatScope & operator = (SeatScope const &) = delete;
+
+	private:
+		HouseClass * Player;
+};
+
+
 // Whether the object belongs to the player's own house.
 static bool Is_Player_Object(TechnoClass const * techno)
 {
@@ -4224,11 +4242,95 @@ static void Tilecells_Step(StepType const & step)
 }
 
 
+// seat <House>: the steps from here on act as the person of that house, for a match whose launch file seats several people at this
+// machine (PeopleHere). "seat player" goes back to the first one.
+static void Seat_Step(StepType const & step)
+{
+	SeatHouse = stricmp(step.Argument.c_str(), "player") == 0 ? -1 : Houses.ID(Named_House(step.Argument));
+	DebugString("AUTOTEST   seat %s: house %d\n", step.Argument.c_str(), SeatHouse);
+}
+
+
 // strikeobj <TypeID> x y [radius]: see Strike_Object.
 static void Strikeobj_Step(StepType const & step)
 {
 	std::vector<std::string> const & words = step.Words;
 	Strike_Object(step.Argument, step.X, step.Y, Number(words, 5, 3), Word(words, 6), Word(words, 7));
+}
+
+
+// Is this one of the player's soldiers, vehicles or aircraft of the type (* for any type) on the map within radius cells of the cell?
+static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Cell const & center, int radius)
+{
+	if (!techno->Is_Foot() || techno->IsInLimbo || !techno->IsActive || !Is_Player_Object(techno)) return(false);
+	if (name != "*" && stricmp(techno->TClass->Name(), name.c_str()) != 0) return(false);
+	Cell const cell = techno->Get_Cell();
+	int const dx = cell.X - center.X;
+	int const dy = cell.Y - center.Y;
+	return(dx * dx + dy * dy <= radius * radius);
+}
+
+
+// groupmove <TypeID|*> x y radius tx ty: the player's objects of the type within radius cells of x,y get a move to tx,ty, as a click
+// on the ground with only them selected gives.
+static void Groupmove_Step(StepType const & step)
+{
+	Cell const goal(Number(step.Words, 6, 0), Number(step.Words, 7, 0));
+	int orders = 0;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)));},
+		[&](TechnoClass * techno) {
+			techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[goal]);
+			orders++;
+		});
+	DebugString("AUTOTEST   groupmove %s near %d,%d to %d,%d: %d orders\n", step.Argument.c_str(), step.X, step.Y, goal.X, goal.Y, orders);
+}
+
+
+// groupstrike <TypeID|*> x y radius <TargetTypeID> [target radius]: the player's armed objects of the type within radius cells of x,y
+// each attack the object of the target type that is nearest to them, within the target radius (12) of themselves. Two of them share a
+// target only when there are more of them than targets. One whose mind control is full is left alone, since a new
+// target would set its captive free, and so is one that still has a live target of that type.
+static void Groupstrike_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 6);
+	int const reach = Number(step.Words, 7, 12);
+	std::vector<TechnoClass *> attackers;
+	std::vector<TechnoClass *> taken;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)) && techno->Is_Weapon_Equipped());},
+		[&](TechnoClass * techno) {
+			if (techno->CaptureManager && techno->CaptureManager->Cannot_Control_Any_More()) return;
+			TechnoClass * const target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
+			if (target != NULL && !PlayerPtr->Is_Ally(target) && stricmp(target->TClass->Name(), name.c_str()) == 0) {
+				taken.push_back(target);
+			} else {
+				attackers.push_back(techno);
+			}
+		});
+	int orders = 0;
+	for (TechnoClass * attacker : attackers) {
+		TechnoClass * best = NULL;
+		int best_rank = 0;
+		For_Technos(
+			[&](TechnoClass * techno) {
+				return(!techno->IsInLimbo && techno->IsActive && !PlayerPtr->Is_Ally(techno) && stricmp(techno->TClass->Name(), name.c_str()) == 0);
+			},
+			[&](TechnoClass * techno) {
+				int const distance = attacker->Distance(techno) / CELL_LEPTON_W;
+				if (distance > reach) return;
+				int const rank = distance + 1000 * (int)std::count(taken.begin(), taken.end(), techno);
+				if (best == NULL || rank < best_rank) {
+					best = techno;
+					best_rank = rank;
+				}
+			});
+		if (best == NULL) continue;
+		Give_Attack_Order(attacker, best, Network_Game());
+		taken.push_back(best);
+		orders++;
+	}
+	DebugString("AUTOTEST   groupstrike %s near %d,%d on %s: %d orders\n", step.Argument.c_str(), step.X, step.Y, name.c_str(), orders);
 }
 
 
@@ -13031,7 +13133,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sampleai", Sampleai_Step},
 		{"sampleharvest", Sampleharvest_Step},
 		{"stop", Stop_Step},
+		{"seat", Seat_Step},
 		{"strikeobj", Strikeobj_Step},
+		{"groupmove", Groupmove_Step},
+		{"groupstrike", Groupstrike_Step},
 		{"scatter", Scatter_Step},
 		{"canbuild", Can_Build_Step},
 		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
@@ -13609,6 +13714,7 @@ void Run(StepType const & step)
 	auto const & handlers = Step_Handlers();
 	auto const handler = handlers.find(std::string_view(step.Command));
 	if (handler != handlers.end()) {
+		SeatScope const scope;
 		handler->second(step);
 		return;
 	}

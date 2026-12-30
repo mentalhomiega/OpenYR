@@ -211,6 +211,9 @@ class SpawnerConfigClass
 		// The match's seats, and where in them the machine reading the file sits.
 		std::array<SlotType, SLOT_COUNT> Slots;
 		int HumanCount = 0;
+
+		// Every human seat of the file plays at this machine and no network is opened (a test run's PeopleHere entry).
+		bool PeopleHere = false;
 		int LocalSlot = 0;
 
 	private:

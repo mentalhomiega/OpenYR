@@ -46,7 +46,7 @@ static std::string_view const VIEW_STEPS[] = {
 };
 
 static std::string_view const EVENT_STEPS[] = {
-	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "key", "hold", "release", "winkey", "wintype",
+	"hutclick", "wpsend", "cursor", "stop", "strikeobj", "groupmove", "groupstrike", "key", "hold", "release", "winkey", "wintype",
 	"alliance", "sell", "repairon", "superbarclick", "superbarfire", "poweroff", "rally", "rallyclick",
 	"beacon", "primary", "command", "produce", "place", "placeat", "move", "order", "attack", "strike",
 	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
@@ -80,7 +80,7 @@ static std::string_view const STATE_STEPS[] = {
 	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
 	"overpower", "reaction", "tickedoff", "radarevents", "ruleanims", "canfire", "cloakcell", "blast", "shake",
 	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "variables", "anger", "killhouse", "deleteinside",
-	"mpainodes", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
+	"mpainodes", "seat", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
 	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
 	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",
 	"spots", "airstrike", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",

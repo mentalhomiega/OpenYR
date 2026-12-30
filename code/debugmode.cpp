@@ -254,7 +254,9 @@ bool Debug_Cheat_Active(DebugCheat cheat)
 
 bool Debug_Cheat_Active_For(DebugCheat cheat, HouseClass const * house)
 {
-	return(house != NULL && house == PlayerPtr && Debug_Cheat_Active(cheat));
+	// Offline every person plays at this machine, so a test run that seats two people there covers both.
+	bool const here = house == PlayerPtr || (house != NULL && Session.Type == GAME_SKIRMISH && house->Is_Human_Player());
+	return(house != NULL && here && Debug_Cheat_Active(cheat));
 }
 
 

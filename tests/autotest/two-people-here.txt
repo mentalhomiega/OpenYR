@@ -1,0 +1,28 @@
+; Two people at one machine (PeopleHere=yes in the launch file) and the seat, groupmove and groupstrike steps. Americans is the first
+; person, British the second, Africans the computer. Each person gets three Rhino tanks, the computer three War Miners.
+; Expected: "seat #1: house 1"; the first groupmove (as British) writes "3 orders" and moves only the British tanks, to 66,50; the second
+; (as Americans) moves only the American tanks, to 54,50; the first groupstrike writes "3 orders" and the three where HTNK lines of the
+; British show three different HARV targets; the second groupstrike, one frame later, writes "0 orders", since each tank still has its target.
+; At frame 900 all three HARV have lost strength, and the game is not over.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/two-people-here.txt -SpawnIni src-agent138/tests/autotest/two-people-here-spawn.ini -Uncapped -Seconds 60 -Filter "AUTOTEST   (seat|groupmove|groupstrike|where (HTNK|HARV))|game over|Exception"
+40 own HTNK 57 40
+40 own HTNK 57 42
+40 own HTNK 57 44
+41 seat #1
+42 own HTNK 62 40
+42 own HTNK 62 42
+42 own HTNK 62 44
+45 groupmove HTNK 60 42 8 66 50
+46 seat player
+47 groupmove HTNK 60 42 8 54 50
+350 where HTNK
+351 houseunit HARV@Africans 66 54
+351 houseunit HARV@Africans 68 54
+351 houseunit HARV@Africans 64 54
+352 seat #1
+353 groupstrike HTNK 66 50 6 HARV 12
+354 groupstrike HTNK 66 50 6 HARV 12
+356 where HTNK
+356 where HARV
+900 where HARV
+910 quit
