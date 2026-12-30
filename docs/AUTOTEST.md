@@ -843,6 +843,8 @@ A Red Alert 2 campaign mission does open the briefing page, after the loading sc
 
 `ui waitgame <frame> [seconds]` waits until the match has reached that frame, for 120 seconds unless it is given another number. A match already past the frame when the step begins does not count, so after a click that starts or restarts a mission the step waits for the new one. `ui wait <milliseconds>` also waits until the interface has been drawn once for every 50 milliseconds, so a slow machine gets as far in it as a fast one.
 
+`ui longestpass` starts to time the passes of the interface, and `ui longestpass <milliseconds>` logs `AUTOTEST longestpass under N ms: yes` or `no` for the passes since then, with the longest in a `UISCRIPT` line of its own. Put them around the step that opens a screen to check that the menu does not freeze while it opens.
+
 `ui measure <name> <x> <y> <w> <h>` logs the same `AUTOTEST windowdark` line as the game script's step of that name, for the window as it shows with a menu open. With `maskprobe 2` the window shows the emissive mask, so the line tells whether a menu zeroes the mask under it (`tests/autotest/hdr-mask-menu.txt`).
 
 `tests/campaign/win-<mission>.txt` holds one script for each of the fourteen missions. Each forces what the map's triggers wait for, with `killhouse`, `killtag`, `own` and
