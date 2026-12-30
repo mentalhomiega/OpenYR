@@ -1359,9 +1359,8 @@ void Net2ServiceGameList(void)
 /// agrees on the rules, the scenario, and who is playing what.
 /// </summary>
 /// <param name="out">Buffer to build the encoded option string within.</param>
-/// <remarks>Be sure the destination buffer is big enough for the options and an entry for
-/// every player in the game.</remarks>
-void Net2EncodeGameopt(char *out, int size)
+/// <returns>The players that found no room in the buffer, as a second option string, or an empty string.</returns>
+std::string Net2EncodeGameopt(char *out, int size)
 {
 	// A comma in the map's name would split its field and shift every field after it, so the name is escaped.
 	std::string const description = GameoptRules::Escape_Description(Session.Options.ScenarioDescription);
@@ -1396,22 +1395,22 @@ void Net2EncodeGameopt(char *out, int size)
 		digest_field.c_str());
 	if (length < 0 || length >= size) {
 		DebugString("Game options do not fit the packet\n");
-		return;
+		return(std::string());
 	}
+
+	std::vector<std::string> rows;
 
 	for (int i = 0; i < Session.Players.Count(); i++) {
 		char colortext[32];
 		Player_Color_Text(colortext, sizeof(colortext), Session.Players[i]->Player.Color, Session.Players[i]->Player.CustomColor);
-		int written = snprintf(out + length, size - length, "%s,%d,%s,%d,%d,", Session.Players[i]->Name,
-				Session.Players[i]->Player.IsObserver ? LOBBY_SPECTATOR_SIDE : Session.Players[i]->Player.House, colortext,
-				Session.Players[i]->Player.Team, Session.Players[i]->Player.SpawnChoice);
-		if (written < 0 || written >= size - length) {
-			DebugString("Game options do not fit the packet for player %d\n", i);
-			out[length] = '\0';
-			return;
-		}
-		length += written;
+		rows.push_back(std::string(Session.Players[i]->Name) + ","
+				+ std::to_string(Session.Players[i]->Player.IsObserver ? LOBBY_SPECTATOR_SIDE : Session.Players[i]->Player.House) + "," + colortext + ","
+				+ std::to_string(Session.Players[i]->Player.Team) + "," + std::to_string(Session.Players[i]->Player.SpawnChoice) + ",");
 	}
+
+	GameoptRules::RosterText const roster = GameoptRules::Split_Roster(rows, size - length - 1, size - 1);
+	strcpy(out + length, roster.First.c_str());
+	return(roster.More);
 }
 
 

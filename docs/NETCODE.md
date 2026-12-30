@@ -383,7 +383,7 @@ Guests also keep to the names in the host's options text. A player who is no lon
 
 A LAN match holds up to 16 players: MAX_NETWORK_PLAYERS people, and in all MAX_MATCH_HOUSES houses with computer players. A room of the built-in CnCNet lobby holds up to 16 too; see [CnCNet rooms above eight players](#cncnet-rooms-above-eight-players). A room of the CnCNet client, and every launch file the client writes, stays at MAX_CNCNET_PLAYERS (8). A launch file may seat up to 16 people.
 
-No packet has a per-player array. The roster travels as name, house and colour in the game options text, which stays under MAX_GAMEOPT_LENGTH with 16 players. Event IDs are house indexes, so 16 fit.
+No packet has a per-player array. The roster travels as name, house, colour, team and start in the game options text of at most MAX_GAMEOPT_LENGTH bytes. Players that do not fit, as 16 long names in three-byte letters do not, follow in a second text, `P<tag>,<rows>`, and the first then ends with `+<tag>`. The tag is a hash of all the rows, so a guest joins two texts of one roster only, in whichever order they arrive (`GameoptRules::Split_Roster`, `RosterReaderClass`). Event IDs are house indexes, so 16 fit.
 
 The network version carries a revision in its top byte (`NETWORK_REVISION` in [`code/version.h`](../code/version.h)), and `Build_Number` carries it in its last part. Builds up to Beta 37 compare only these two, so the revision has to rise when a new build must refuse them. Newer builds compare the build id first; see [Two builds that meet](#two-builds-that-meet).
 

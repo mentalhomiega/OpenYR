@@ -81,6 +81,46 @@ void Test_Digest(void)
 	Check(std::string(Field_Digest("fd/ldLFz+0=")) == "fd/ldLFz+0=", "a digest is read unchanged");
 }
 
+
+// Sixteen players with the longest names the lobby takes, 16 characters of three bytes each.
+void Test_Roster(void)
+{
+	std::vector<std::string> names;
+	std::vector<std::string> rows;
+	for (int player = 0; player < 16; player++) {
+		std::string name;
+		for (int letter = 0; letter < 16; letter++) {
+			name += player == letter ? "\xe7\x8e\x8b" : "\xe6\x9c\xac";
+		}
+		names.push_back(name);
+		rows.push_back(name + ",10,15:ff00ff,3,15,");
+	}
+	GameoptRules::RosterText const text = GameoptRules::Split_Roster(rows, 899 - 250, 899);
+	Check(text.First.size() <= 899 - 250 && text.More.size() <= 899 && !text.More.empty(), "a roster too long for one text is split in two that fit");
+	std::string const tag = text.More.substr(1, 8);
+	Check(text.More[0] == 'P' && text.First.ends_with("+" + tag), "both parts carry the tag of the whole");
+	std::string all;
+	for (std::string const & row : rows) {
+		all += row;
+	}
+	Check(text.First.substr(0, text.First.size() - 9) + text.More.substr(10) == all, "no row is lost");
+
+	std::size_t const length = all.size();
+	GameoptRules::RosterText const whole = GameoptRules::Split_Roster(rows, length, 899);
+	Check(whole.First == all && whole.More.empty(), "a roster that fits is sent as before");
+
+	std::vector<std::string> const first(names.begin(), names.begin() + 9);
+	std::vector<std::string> const more(names.begin() + 9, names.end());
+	GameoptRules::RosterReaderClass reader;
+	Check(!reader.Take_First(first, tag), "the first part alone is not the roster");
+	Check(reader.Take_More(more, tag) && reader.Names() == names, "with the second part it is");
+	Check(!reader.Take_First(first, "00000000"), "a second part of another roster does not complete it");
+	Check(!reader.Take_More(more, tag) && reader.Take_More(more, "00000000"), "until its own arrives");
+	Check(reader.Take_First(names, "") && reader.Names() == names && !reader.Take_More(more, tag), "a whole roster needs no second part");
+	GameoptRules::RosterReaderClass late;
+	Check(!late.Take_More(more, tag) && late.Take_First(first, tag) && late.Names() == names, "the parts may arrive in either order");
+}
+
 }
 
 
@@ -90,6 +130,7 @@ int main(void)
 	Test_Unescape();
 	Test_RoundTrip();
 	Test_Digest();
+	Test_Roster();
 	std::printf("%d checks, %d failed\n", Checked, Failures);
 	return(Failures == 0 ? 0 : 1);
 }
