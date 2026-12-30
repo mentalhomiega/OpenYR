@@ -1200,7 +1200,7 @@ gives 0 at seven frames of it.
   the same rule `Upload_Pass_Stores` follows.
 - Replays and determinism. The direct route reads prepared objects, matrices and blits and writes only render-side
   caches. It must not draw from the sync random generator or write object fields beyond those the draw code writes
-  today (`TechnoClass::Draw_Voxel` calls `Calculate_Sinking_Offset`, which sets `SinkingYOffset`). Check:
+  today (`TechnoClass::Draw_Voxel` calls `Set_Sinking_Waterline`, which sets `SinkingYOffset`). Check:
   `pacing-determinism.txt` and the `--hash` comparison of `scripts/compare_digests.py` identical with the key on and
   off, plus a `syncrec` run.
 - Other bgfx backends. The map and voxel shaders are embedded for Direct3D 11 only (`BGFX_EMBEDDED_SHADER_D3D11` in
