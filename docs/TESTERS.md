@@ -370,7 +370,7 @@ Freezes and crashes:
 
 Units and weapons:
 
-- Your units no longer attack buildings that pose no threat by themselves.
+- Player units no longer open fire by themselves on buildings that pose no threat.
 - Soldiers in a Bio Reactor come out when it is destroyed.
 - A homing missile keeps its height until it is close to a Kirov or another flying target.
 - A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
