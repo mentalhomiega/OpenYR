@@ -12192,11 +12192,12 @@ static void Perfoverlay_Step(StepType const & step)
 static double _PerfWindowStart = 0.0;
 
 // perfwindow <start|report> [name]: marks the start of a timed window, or logs the game frame intervals and
-// present gaps recorded since the mark. Recording must be on (perflog 1).
+// present gaps recorded since the mark. A mark turns the recording on for the rest of the run, so one window can be reported several times.
 static void Perfwindow_Step(StepType const & step)
 {
 	double const now = Monotonic_Nanoseconds() / 1e6;
 	if (step.Argument == "start") {
+		Perf_Set_User(PERF_USER_WINDOW, true);
 		_PerfWindowStart = now;
 		DebugString("AUTOTEST perfwindow start\n");
 		return;
