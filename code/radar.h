@@ -213,6 +213,7 @@ class RadarClass: public DisplayClass
 
 		void Radar_Cell(Cell const & cell);
 		void Resolve_Radar_Point(Point2D const & point, Cell & cell, ObjectClass *& object);
+		void Center_View_On(Cell cell);
 		void Set_Radar_State(bool on);
 
 		void Toggle_Radar(bool on);

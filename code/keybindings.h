@@ -79,6 +79,9 @@ char const * Hotkey_Trigger_Prefix(HotkeyTrigger trigger);
 // The modifier bits of a key identifier: Shift, Control and Alt, as keyboard.h defines them.
 int const HOTKEY_MODIFIER_BITS = 0x700;
 
+// Every bit a binding's key can have: the virtual-key code, the modifiers and the release bit.
+int const HOTKEY_KEY_BITS = 0xFFF;
+
 // Whether the key is modifier bits alone, such as Ctrl+Shift, with no key. The engine never receives such a key
 // as a press; the commands that read a held key test it instead.
 bool Hotkey_Is_Modifier_Only(int key);
@@ -126,6 +129,12 @@ struct HotkeyFile
 // command, [Hotkey2] the secondary key, and the trigger sections give a trigger other than Press. A line
 // with no key, a key that is not a number, or a key the file already binds with its trigger is dropped.
 HotkeyFile Hotkey_File_Read(std::vector<HotkeyFileSection> const & sections);
+
+// Checks a keyboard file somebody else may have written, which Hotkey_File_Read would read as far as it can. Returns
+// what is wrong with it as a sentence for the player, or an empty string when every line of it can be used. A file is
+// refused when it binds nothing, when a newer game wrote it, when a key, a trigger or the scheme is none, when two
+// commands share a key and a trigger, and when none of its commands is in the list of those the game has.
+std::string Hotkey_File_Problem(std::vector<HotkeyFileSection> const & sections, std::vector<std::string> const & commands);
 
 // Writes the sections of a keyboard file, the version it is written at, and the given settings.
 std::vector<HotkeyFileSection> Hotkey_File_Sections(std::vector<HotkeyEntry> const & entries, KeyboardScheme scheme, unsigned int double_press_ms, unsigned int hold_ms);

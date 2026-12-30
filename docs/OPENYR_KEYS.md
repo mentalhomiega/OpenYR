@@ -38,7 +38,7 @@ The From column says where a key comes from:
 
 - [Rules](#rules): 1265 entries
 - [Art](#art): 43 entries
-- [Client settings](#client-settings): 98 entries
+- [Client settings](#client-settings): 99 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 15 entries
 - [SPAWN.INI](#spawnini): 67 entries
@@ -1618,6 +1618,7 @@ SystemCursor=no
 | [`LiveMenuBackground`](../manual/content/keys/livemenubackground.md) | `yes` | Keeps the battlefield moving behind the in-game menus of a multiplayer match. | OpenYR |
 | [`MenuStyle`](../manual/content/keys/menustyle--client-settings.md) | `Modern` | `MenuStyle=` chooses how the menus look. | OpenYR |
 | [`MessageSize`](../manual/content/keys/messagesize--client-settings.md) | `0` | `MessageSize=` sets the size of the messages at the top left of the map in percent of the size the `InterfaceScale` gives the game's font, from 50 to 200. | OpenYR |
+| [`MinimapRightClick`](../manual/content/keys/minimaprightclick.md) | `no` | Lets a right click on the minimap move the view in the Modern control scheme. | OpenYR |
 | [`Mods`](../manual/content/keys/mods--client-settings.md) | The list in `Mods=` under `[Paths]` in `OPENTS.INI`, or no mods when that file gives none | The mods this player starts the game with, in the order they are read. | OpenYR |
 | [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md) | `yes` | Draws the game's text with the font Yuri's Revenge ships, even when a mod ships a font of its own. | OpenYR |
 | [`PacketLog`](../manual/content/keys/packetlog--client-settings.md) | `no` | `PacketLog=yes` records when each packet, game frame and wait of a network match happens, as the `-PACKETLOG` command-line switch does. | OpenYR |

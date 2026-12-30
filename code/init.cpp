@@ -8399,6 +8399,23 @@ bool Hotkey_Wheel(int delta, int modifiers)
 }
 
 
+// The sections of a keyboard file.
+static std::vector<HotkeyFileSection> Keyboard_Sections(CCINIClass const & ini)
+{
+	std::vector<HotkeyFileSection> sections;
+	for (char const * name : { "Defaults", "Hotkey", "Hotkey2", "HotkeyTrigger", "HotkeyTrigger2" }) {
+		HotkeyFileSection section;
+		section.Name = name;
+		for (int index = 0; index < ini.Entry_Count(name); index++) {
+			std::string const entry = ini.Get_Entry(name, index);
+			section.Lines.push_back({ entry, ini.Get_String(name, entry.c_str(), "") });
+		}
+		sections.push_back(section);
+	}
+	return(sections);
+}
+
+
 /// <summary>
 /// Reads the bindings from the keyboard file, KEYBOARDMD.INI by default. A file that cannot be loaded
 /// gives the Classic bindings. A file from an older build is upgraded to the defaults of its scheme in
@@ -8422,25 +8439,23 @@ bool Init_Hotkeys(void)
 		return(false);
 	}
 
-	std::vector<HotkeyFileSection> sections;
-	char const * const names[] = { "Defaults", "Hotkey", "Hotkey2", "HotkeyTrigger", "HotkeyTrigger2" };
-	for (char const * name : names) {
-		HotkeyFileSection section;
-		section.Name = name;
-		for (int index = 0; index < ini.Entry_Count(name); index++) {
-			std::string const entry = ini.Get_Entry(name, index);
-			section.Lines.push_back({ entry, ini.Get_String(name, entry.c_str(), "") });
-		}
-		sections.push_back(section);
-	}
-
-	HotkeyFile const read = Hotkey_File_Read(sections);
+	HotkeyFile const read = Hotkey_File_Read(Keyboard_Sections(ini));
 	HotkeyScheme = read.Scheme;
 	HotkeyDoublePressMs = read.DoublePressMs;
 	HotkeyHoldMs = read.HoldMs;
 	HotkeyBindings = read.Entries;
 	Upgrade_Hotkeys(HotkeyBindings, read.Version, HotkeyScheme);
 	return(true);
+}
+
+
+static void Put_Hotkeys(CCINIClass & ini, HotkeyFile const & keys)
+{
+	for (HotkeyFileSection const & section : Hotkey_File_Sections(keys.Entries, keys.Scheme, keys.DoublePressMs, keys.HoldMs)) {
+		for (HotkeyFileLine const & line : section.Lines) {
+			ini.Put_String(section.Name.c_str(), line.Name.c_str(), line.Value.c_str());
+		}
+	}
 }
 
 
@@ -8451,14 +8466,56 @@ bool Init_Hotkeys(void)
 void Save_Hotkeys(void)
 {
 	CCINIClass ini;
-	for (HotkeyFileSection const & section : Hotkey_File_Sections(HotkeyBindings, HotkeyScheme, HotkeyDoublePressMs, HotkeyHoldMs)) {
-		for (HotkeyFileLine const & line : section.Lines) {
-			ini.Put_String(section.Name.c_str(), line.Name.c_str(), line.Value.c_str());
-		}
-	}
+	Put_Hotkeys(ini, { .Scheme = HotkeyScheme, .DoublePressMs = HotkeyDoublePressMs, .HoldMs = HotkeyHoldMs, .Entries = HotkeyBindings });
 
 	CDFileClass file(DeploymentConfig.KeyboardFile.c_str());
 	ini.Save(file, false);
+}
+
+
+/// <summary>
+/// Writes key bindings to a file for the player to keep or pass on. A file already at the path is replaced only once the
+/// new one is written whole.
+/// </summary>
+/// <returns>bool; Was the file written?</returns>
+bool Export_Hotkeys(char const * path, HotkeyFile const & keys)
+{
+	CCINIClass ini;
+	Put_Hotkeys(ini, keys);
+	return(ini.Save_Replacing(path, false));
+}
+
+
+/// <summary>
+/// Reads key bindings from a file, which may come from another player, a build before this one or Yuri's Revenge. The
+/// game's own bindings stay as they are.
+/// </summary>
+/// <param name="path">The file.</param>
+/// <param name="keys">Receives the bindings, brought up to the current defaults; unchanged when the file is refused.</param>
+/// <returns>Why the file is refused, as a sentence for the player, or an empty string.</returns>
+std::string Import_Hotkeys(char const * path, HotkeyFile & keys)
+{
+	static int const LARGEST = 256 * 1024;
+	RawFileClass file(path);
+	if (!file.Is_Available()) {
+		return("The file is missing.");
+	}
+	CCINIClass ini;
+	if (file.Size() > LARGEST || !ini.Load(file, false)) {
+		return("It is not a key bindings file.");
+	}
+
+	std::vector<std::string> commands;
+	for (int index = 0; index < AllCommands.Count(); index++) {
+		commands.push_back(AllCommands[index]->Get_Unique_Name());
+	}
+	std::vector<HotkeyFileSection> const sections = Keyboard_Sections(ini);
+	std::string const problem = Hotkey_File_Problem(sections, commands);
+	if (problem.empty()) {
+		keys = Hotkey_File_Read(sections);
+		Upgrade_Hotkeys(keys.Entries, keys.Version, keys.Scheme);
+	}
+	return(problem);
 }
 
 

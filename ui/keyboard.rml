@@ -45,6 +45,10 @@
 			</div></div>
 			<div id="list-footer">
 				<button id="reset-category" data-event-click="queue('resetcategory')">Reset category</button>
+				<button id="import" tip="Reads the keys from KeyBindings.ini in the folder of your settings. A file with a mistake changes nothing." data-event-click="queue('import')">Import</button>
+				<button id="export" tip="Writes the keys to KeyBindings.ini in the folder of your settings, to keep them or pass them on." data-event-click="queue('export')">Export</button>
+				<span id="list-spacer"></span>
+				<label class="check" id="minimap-click" for="minimapclick" tip="A right click on the minimap moves the view there and keeps the selection. Off, the click clears the selection. Always on in the Classic scheme, as in the original game."><input type="checkbox" id="minimapclick" data-attrif-checked="minimapclick || scheme == 0" data-attrif-disabled="scheme == 0" data-event-click="queue('minimapclick', minimapclick ? 0 : 1)"/><span class="caption">Minimap right click</span></label>
 			</div>
 		</div>
 		<div id="side">

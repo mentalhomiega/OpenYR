@@ -27238,7 +27238,7 @@ GameMode:
     value_type: string
     status: needs_review
     _provenance:
-      default_candidate: null
+      default_candidate: ''
       declared_in: SessionClass
       member: null
       source: code/session.cpp
@@ -38854,6 +38854,24 @@ MindControlSize:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+MinimapRightClick:
+  key: MinimapRightClick
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: boolean
+    status: generated
+    _provenance:
+      default_candidate: 'no'
+      declared_in: OptionsClass
+      member: MinimapRightClick
+      source: code/optionsettings.cpp
+      guard: null
+    level: OptionsClass
 MinimumAIDefensiveTeams:
   key: MinimumAIDefensiveTeams
   scopes:
@@ -42139,7 +42157,7 @@ Official:
     _provenance:
       default_candidate: 'no'
       declared_in: SessionClass
-      member: null
+      member: info
       source: code/session.cpp
       guard: null
     level: SessionClass

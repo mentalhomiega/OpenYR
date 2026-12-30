@@ -9,7 +9,7 @@
 
 #pragma once
 
-#include "keybinddefaults.h"
+#include "keybindings.h"
 #include "ui/uiscreen.h"
 
 #include <memory>
@@ -51,6 +51,10 @@ struct UIHotkeyRow
 };
 
 
+// The file Export writes and Import reads, in the folder that holds the player's settings.
+constexpr char const * UI_KEYBOARD_SHARED_FILE = "KeyBindings.ini";
+
+
 class UIKeyboardServiceClass
 {
 	public:
@@ -58,7 +62,13 @@ class UIKeyboardServiceClass
 		virtual std::string Key_Name(int key) = 0;
 		virtual bool Confirm(void) = 0;
 		virtual std::vector<HotkeyEntry> Defaults(int scheme) = 0;
-		virtual void Save(std::vector<HotkeyEntry> const & bindings, int scheme) = 0;
+		virtual void Save(HotkeyFile const & keys, bool minimap_right_click) = 0;
+
+		// Writes the shared file and returns what to tell the player, or an empty string when the player kept an older one.
+		virtual std::string Export(HotkeyFile const & keys) = 0;
+
+		// Reads the shared file into keys. Returns why it is refused, or an empty string.
+		virtual std::string Import(HotkeyFile & keys) = 0;
 };
 
 
@@ -69,6 +79,11 @@ struct UIKeyboardState
 
 	// The control scheme: 0 is Classic and 1 is Modern.
 	int Scheme = 0;
+	unsigned int DoublePressMs = HOTKEY_DOUBLE_PRESS_MS;
+	unsigned int HoldMs = HOTKEY_HOLD_MS;
+
+	// A right click on the minimap moves the view. The Classic scheme does so whatever this says.
+	bool MinimapRightClick = false;
 
 	// The category filter: 0 lists every command, and n lists the category n - 1.
 	std::vector<std::string> Categories;
@@ -116,6 +131,8 @@ class UIKeyboardPresenterClass : public UIPresenterClass
 		void Reset_Category(void);
 		void Reset_All(void);
 		void Change_Scheme(int scheme);
+		void Import(void);
+		HotkeyFile Keys(void) const;
 		void Refuse(int reason);
 		std::string Unbound_Notice(std::vector<HotkeyEntry> const & before, int category) const;
 		std::string Slot_Text(int command, int slot);

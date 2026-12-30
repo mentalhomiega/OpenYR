@@ -287,6 +287,8 @@ The pane sits below the credit readout. [The radar map](/systems/map-visibility/
 
 With something selected, a left click in the radar picture can act as a click on that cell in the tactical view. It does so when the selection's action there is a move, blocked move, attack, enter, capture, sabotage or harvest. Any other left click, including every click with nothing selected, recenters the tactical view on that cell. The new view is kept within the playable area.
 
+A right click in the radar picture recenters the view in the Classic control scheme, as in Yuri's Revenge, and keeps the selection. In the Modern scheme it clears the selection, unless [`MinimapRightClick`](/keys/minimaprightclick/) is on.
+
 :::caution[Radar Toggle does nothing in a campaign]
 [Radar Toggle](/commands/toggleradar/) switches the pane between the multiplayer name and kill list and the radar map, or the blank frame when the player has no radar. In a campaign game the command does nothing. Nothing else shows the name and kill list, so a campaign never shows it.
 :::

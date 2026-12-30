@@ -83,6 +83,21 @@ A key pressed with Shift, Ctrl or Alt is captured with those modifiers, such as 
 
 Reset to defaults and Reset category unbind each command that the scheme gives no key, and the notice names it. The restored defaults replace the bindings of the commands they cover. Classic gives [Attack move](/commands/attackmove/) Control with Shift held, so a Classic reset of Commands replaces a Mouse 5 binding to it. A scheme change replaces every binding.
 
+### Import and export
+
+Export writes the keys the page shows, with the scheme and the timings, to `KeyBindings.ini` in the folder that holds the player's settings. It asks before it replaces an older file. Import reads that file into the page. OK then keeps the keys, and Cancel leaves them as they were.
+
+The file has the format of this page, so a `KEYBOARDMD.INI` of Yuri's Revenge or of an older build can be renamed and imported. An older version is brought up to date as [Version](#version) describes. Import checks the whole file first and changes nothing when it finds one of these, and the notice says which:
+
+- no key bindings, or none for a command the game has;
+- a key that is not a number, or a number that is not a key;
+- a trigger or a scheme with an unknown name;
+- two commands with the same key and trigger;
+- a `Version=` that is not a number, or that a newer build wrote;
+- a file larger than 256 KB.
+
+A command the game does not know is passed over when the rest of the file is sound.
+
 ## Rules for a line
 
 - A key that is not a number, or is `0`, is ignored.

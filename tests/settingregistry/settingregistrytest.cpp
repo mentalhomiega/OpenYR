@@ -285,6 +285,7 @@ struct Old_Gpu
 	bool AirstrikeRechargeCue = true;
 	bool BlockedPlacementCross = true;
 	bool AnnouncerText = false;
+	bool MinimapRightClick = false;
 	bool LiveMenuBackground = true;
 	bool OriginalGameFont = true;
 	bool GlyphFallback = true;
@@ -349,6 +350,7 @@ void Old_Load(INIClass const & ini, Old_Gpu & old)
 	old.AirstrikeRechargeCue = ini.Get_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	old.BlockedPlacementCross = ini.Get_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	old.AnnouncerText = ini.Get_Bool("Options", "AnnouncerText", old.AnnouncerText);
+	old.MinimapRightClick = ini.Get_Bool("Options", "MinimapRightClick", old.MinimapRightClick);
 	old.LiveMenuBackground = ini.Get_Bool("Options", "LiveMenuBackground", old.LiveMenuBackground);
 	old.OriginalGameFont = ini.Get_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	old.GlyphFallback = ini.Get_Bool("Options", "GlyphFallback", old.GlyphFallback);
@@ -412,6 +414,7 @@ void Old_Save(INIClass & ini, Old_Gpu const & old)
 	ini.Put_Bool("Options", "AirstrikeRechargeCue", old.AirstrikeRechargeCue);
 	ini.Put_Bool("Options", "BlockedPlacementCross", old.BlockedPlacementCross);
 	ini.Put_Bool("Options", "AnnouncerText", old.AnnouncerText);
+	ini.Put_Bool("Options", "MinimapRightClick", old.MinimapRightClick);
 	ini.Put_Bool("Options", "LiveMenuBackground", old.LiveMenuBackground);
 	ini.Put_Bool("Options", "OriginalGameFont", old.OriginalGameFont);
 	ini.Put_Bool("Options", "GlyphFallback", old.GlyphFallback);
@@ -497,7 +500,7 @@ void Test_Real_Table(void)
 
 	std::vector<std::string> const old_order = {
 		"GpuRender", "GpuVoxels", "GpuVoxelSmooth", "GpuVoxelSubpixel", "GpuVoxelScale", "GpuVoxelLayerDepth", "GpuVoxelCloak", "GpuVoxelCull", "GpuVoxelVisibleSets", "GpuBlitGrouping", "GpuVoxelBatching", "GpuKeptFrames", "GpuKeptDraws", "GpuTerrain", "RenderItems", "SteadyVoxelPlacement", "ShadowStacking", "EffectsOverBuildings", "StockArtFixes",
-		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "AnnouncerText", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
+		"RenderThread", "FastestGpu", "ParallelPaths", "PathThreads", "PerfOverlay", "ZoomOutView", "AirstrikeRechargeCue", "BlockedPlacementCross", "AnnouncerText", "MinimapRightClick", "LiveMenuBackground", "OriginalGameFont", "GlyphFallback", "AutoSaveObjectives", "KeepMoviesPlaying", "ShowDefenceRange", "CombatSelectionFirst", "FlatPlacementGrid", "SupportPowersTab", "CameoLabelPlates", "SidebarSorting", "MenuBattle", "HudFramework",
 		"SidebarRows", "SidebarOpacity", "ShowFPS", "ShowFrameGraph", "ClassicGameSpeeds", "HudSeparateParts", "PanelArt", "HudScale", "MessageSize", "SpectatorPage",
 		"SoundMix", "DuckEffects", "LobbyAlerts",
 	};
