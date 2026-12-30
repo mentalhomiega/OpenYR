@@ -9,6 +9,8 @@ source_files:
   - code/init.cpp
 related:
   - type: using
+    id: reporting-problems
+  - type: using
     id: debug-logging
   - type: command
     id: launch:exception-test
@@ -110,5 +112,7 @@ Nothing is timed before the first message pump after the game's one-time initial
 [`-EXCEPTIONTEST=<fault>`](/using/command-line/exception-test) raises a chosen fault, so crash reporting can be checked on a given machine without waiting for a real crash.
 
 ## Before sharing a folder
+
+The game offers to send the folder at its next start; see [Reporting a problem](/using/reporting-problems/).
 
 Read `debug-tail.log` before attaching the folder to a public bug report. It is the end of the debug log, and can include player names and network addresses from multiplayer sessions; see [Debug logs and console](/using/debug-logging/#before-sharing-a-log).

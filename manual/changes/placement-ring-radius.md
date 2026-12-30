@@ -1,6 +1,7 @@
 ---
 title: Take the placement ring's size from RadialIndicatorRadius
 category: fix
+release: 0.2.0
 targets:
 - type: key
   id: RadialIndicatorRadius

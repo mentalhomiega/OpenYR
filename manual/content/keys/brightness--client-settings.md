@@ -12,4 +12,4 @@ when_omitted:
 
 The brightness scales the light of the picture after the colour-blind correction and before the [`Gamma`](/keys/gamma/) curve. On HDR output it scales the light before it is set against [`HDRPaperWhite`](/keys/hdrpaperwhite/), so SDR white moves with it. The setting changes the presented picture only. The game's art, its rules and its saved games are not affected.
 
-The Brightness slider on the Display page of the settings writes this key, and the change takes effect when the page is accepted with OK. On a renderer other than Direct3D 11 the picture is drawn without the change.
+The Brightness slider on the Graphics page of the settings writes this key, and the change takes effect when the page is accepted with OK. On a renderer other than Direct3D 11 the picture is drawn without the change.

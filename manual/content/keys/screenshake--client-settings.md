@@ -11,4 +11,4 @@ when_omitted:
 
 Other shakes do not move the picture at either setting. The routine that building sales and destroyed units call does nothing.
 
-The **Screen shake** switch on the Game Controls page of the settings sets the key, and the change applies at once.
+The **Screen shake** switch on the Accessibility page of the settings sets the key, and the change applies at once.

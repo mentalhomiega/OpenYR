@@ -13,4 +13,4 @@ when_omitted:
 
 At `Auto`, the game uses the SDR content brightness that Windows is set to for the display. That is the brightness Windows gives ordinary content in HDR mode. When Windows reports no value, the game uses 200 nits.
 
-The setting has no effect while HDR output is off. The Paper white slider on the Display page of the settings changes it at once, while the game runs.
+The setting has no effect while HDR output is off. The Paper white slider on the Graphics page of the settings changes it at once, while the game runs.

@@ -15,4 +15,4 @@ Windows ships the bitmap face as one file per writing system, and the game loads
 
 On a machine without the bitmap face files installed, the scalable face is used.
 
-The **Pixel-perfect UI font** switch on the Display page of the settings sets the key. The game applies the choice when the next screen opens, so the Display page keeps its current face until it closes.
+The **Pixel-perfect UI font** switch on the Graphics page of the settings sets the key. The game applies the choice when the next screen opens, so the Graphics page keeps its current face until it closes.

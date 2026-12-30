@@ -13,7 +13,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Objective saves | Game | `[Options] AutoSaveObjectives` | on |
 | Record replays | Game | `[Options] RecordReplays` | off |
 | Debug mode | Game | `[Options] DebugMode` | off |
-| Defence range | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
+| Defense range | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
 | Combat units first | Debug | `[Options] CombatSelectionFirst` | on |
 | Flat placement grid | Debug | `[Options] FlatPlacementGrid` | on |
 | Support powers tab | Debug | `[Options] SupportPowersTab` | on |
@@ -34,7 +34,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Announcer text | Accessibility | `[Options] AnnouncerText` | off |
 | Original game font | Graphics | `[Options] OriginalGameFont` | on |
 | Backup font | Graphics | `[Options] GlyphFallback` | on |
-| Colour-blind mode and strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
+| Color-blind mode, Strength | Accessibility | `[Video] ColorBlindMode`, `ColorBlindStrength` | off |
 | Master volume | Audio | `[Audio] MasterVolume` (0 to 1) | 1 |
 | Mute | Audio | `[Audio] Mute` | off |
 | Speech priority | Audio | `[Audio] DuckEffects` | on |
@@ -49,7 +49,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 - Airstrike recharge: see [`AirstrikeRechargeCue`](../manual/content/keys/airstrikerechargecue--client-settings.md).
 - Blocked cell markers: see [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md).
 - Original game font: see [`OriginalGameFont`](../manual/content/keys/originalgamefont--client-settings.md). The log line `Game font:` names the archive the font came from.
-- Glyph fallback: see [`GlyphFallback`](../manual/content/keys/glyphfallback--client-settings.md). The log lines `Game font: glyph fallback` and `Glyph fallback:` show the setting and the faces in use.
+- Backup font: see [`GlyphFallback`](../manual/content/keys/glyphfallback--client-settings.md). The log lines `Game font: glyph fallback` and `Glyph fallback:` show the setting and the faces in use.
 - Motion smoothing Off draws one picture for each game frame, as the original does; the other values draw extra pictures between frames to show movement smoothly. Gameplay is the same.
 - Modern sound mix and Speech priority: see [`SoundMix`](../manual/content/keys/soundmix--client-settings.md) and [`DuckEffects`](../manual/content/keys/duckeffects--client-settings.md).
 - A mod can name its own music archive with `[Archives] Theme=` in its `mod.ini`; the manual's [mod.ini page](../manual/content/formats/mod-ini.md) describes it.
@@ -171,7 +171,7 @@ sets its rows on the page like a hand change, so they reach `Options` on OK thro
 drops them. The choice greys with the condition the declaration names.
 
 The Graphics page has one preset choice, Preset under the heading Graphics quality. Its presets name the **Modern
-in-game interface** switch of the Interface group (`InterfaceStyle`, the key `ModernInterface` in the declaration) and
+interface** switch of the Interface group (`InterfaceStyle`, the key `ModernInterface` in the declaration) and
 rows of the Advanced fold. The third preset's name is its label in `Graphics_Presets`, so one edit renames it.
 
 | Row | Classic | Enhanced | Smooth |
@@ -219,7 +219,7 @@ Under `[Video]`: `GpuRender`, `GpuVoxels`, `GpuVoxelSmooth`, `GpuVoxelSubpixel`,
 - `ZoomOutView` is the Extended zoom switch on the Graphics page. A value the file holds that is not `Original` or `4K` reads as `Original`. [PERFORMANCE.md](PERFORMANCE.md#zoom-changes) describes the zoom limit.
 - `ShowSidebarCounters` is not converted. `OptionsClass::Load_Settings` reads it, and its row is in the game controls dialog (`ui/gamectrl.rml`) and on the classic menu style's options page (`ui/classicopt.rml`).
 
-- `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows`, `SidebarOpacity`, `ShowFPS` and `ShowFrameGraph` have no row here, since the Display page shows them with its own.
+- `HudFramework`, `HudSeparateParts`, `PanelArt` and `HudScale` (the HUD size, 50 to 200 percent) are rows on the Interface page; the others need `HudFramework`. The page shows `HudScale` as the HUD size buttons. `SidebarRows` and `SidebarOpacity` are hand-written rows of the Graphics page, and `ShowFPS` one of the Display page. `ShowFrameGraph` has no row.
 
 - `SpectatorPage` (`None`, `Basic`, `Economy`, `Combat`, `Army`, `Production` or `Powers`) has no row: the picker above the spectator's table sets it ([INGAME_UI.md](INGAME_UI.md#spectator-view)).
 

@@ -11,6 +11,6 @@ A soldier of a `Civilian=yes` type counts as a civilian evacuee unless it is a t
 
 When an evacuee boards an aircraft transport, the transport switches to the Retreat mission. It finishes any movement already under way, then flies for a cell on the edge its house's planes fly in from ([`Edge`](/keys/edge/)).
 
-An aircraft on the Retreat mission that is outside the playable area is removed together with everything aboard. Each evacuee removed this way marks its own house, not the transport's, as having evacuated a civilian. The mark is never cleared. Only the [Civilians Evacuated](/mapping/events/tevent-evac-civilian/) trigger event reads it, and that event [can never be satisfied](/systems/trigger-springing/#three-events-that-cannot-be-reached).
+An aircraft on the Retreat mission that is outside the playable area is removed together with everything aboard. Each evacuee removed this way marks its own house, not the transport's, as having evacuated a civilian. The mark is never cleared. Only the [Civilians Evacuated](/mapping/events/tevent-evac-civilian/) trigger event reads it, and that event [can never be satisfied](/systems/trigger-springing/#four-events-that-cannot-be-reached).
 
 This setting does nothing else. Running from danger is [`Fraidycat=yes`](/keys/fraidycat/), and showing another type's identity is [`Disguised=yes`](/keys/disguised/).
