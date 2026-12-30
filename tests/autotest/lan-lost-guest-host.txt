@@ -13,7 +13,7 @@ ui click new
 ui waitfor swatch0 60
 ui waittext seats|Guest2 240
 ui wait 30000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui text #chat
 ui shot lan-lost-guest-host
 ui wait 25000

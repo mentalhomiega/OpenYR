@@ -16,7 +16,7 @@ ui wait 1000
 ui press Join
 ui wait 8000
 ui text #seatnote
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui shot room16-guest-lobby
 ui press Accept
 ui wait 3000

@@ -14,6 +14,6 @@ ui waittext seats|Guest2 240
 ui wait 3000
 ui stall 40000
 ui wait 4000
-ui count #seats .seat
+ui count #seats .seat:not(.open)
 ui shot lan-lost-host-host
 ui quit
