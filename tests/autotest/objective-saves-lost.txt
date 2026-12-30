@@ -10,7 +10,6 @@
 212 own NAPOWR 108 100
 213 own NAPOWR 100 104
 1300 command DebugLoseMission
-ui briefing
 ui waitfor restart 120
 ui wait 1500
 ui click load

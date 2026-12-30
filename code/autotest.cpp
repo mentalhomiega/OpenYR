@@ -2400,13 +2400,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal and waitgone pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone and waitreplay pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
+// waitreplay is: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2420,6 +2421,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waittrigger", 3, 3},
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
+	{"waitreplay", 2, 2},
 };
 
 
@@ -2611,6 +2613,9 @@ bool Wait_Met(std::vector<std::string> const & words)
 		bool value = false;
 		bool const legal = Scen->Fetch_Local_Value(Number(words, 2, -1), value);
 		return(legal && value == (Number(words, 3, 0) != 0));
+	}
+	if (command == "waitreplay") {
+		return(Replay_Is_Playing());
 	}
 	return(false);
 }
@@ -10806,6 +10811,15 @@ static void Computerai_Step(StepType const & step)
 }
 
 
+// housenames: writes the name each house shows to the players.
+static void Housenames_Step(StepType const &)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		DebugString("AUTOTEST   house %d %s is named %s\n", index, Houses[index]->Class->Name(), (char const *)Houses[index]->IniName);
+	}
+}
+
+
 // aistyle <house> <style>: the style of an advanced computer player: Balanced, Rusher, Defender or Raider. Every copy of a network match has to
 // set the same one in the same frame.
 static void Aistyle_Step(StepType const & step)
@@ -12202,11 +12216,12 @@ static void Perfoverlay_Step(StepType const & step)
 static double _PerfWindowStart = 0.0;
 
 // perfwindow <start|report> [name]: marks the start of a timed window, or logs the game frame intervals and
-// present gaps recorded since the mark. Recording must be on (perflog 1).
+// present gaps recorded since the mark. A mark turns the recording on for the rest of the run, so one window can be reported several times.
 static void Perfwindow_Step(StepType const & step)
 {
 	double const now = Monotonic_Nanoseconds() / 1e6;
 	if (step.Argument == "start") {
+		Perf_Set_User(PERF_USER_WINDOW, true);
 		_PerfWindowStart = now;
 		DebugString("AUTOTEST perfwindow start\n");
 		return;
@@ -12632,6 +12647,23 @@ static TechnoClass * Ground_Or_Deck_Techno(Cell const & cell)
 }
 
 
+// pathahead <TypeID> <x> <y>: each foot object of that type, whoever owns it, keeps the first step of its path and searches on
+// from there to the cell, as a driving object does before its path runs out.
+static void Pathahead_Step(StepType const & step)
+{
+	Cell const cell(step.X, step.Y);
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass * techno = Technos[index];
+		if (techno->Is_Foot() && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+			FootClass * foot = static_cast<FootClass *>(techno);
+			foot->Basic_Path(cell, 1);
+			DebugString("AUTOTEST   pathahead %s at %d,%d to %d,%d: %s\n", foot->TClass->Name(), foot->Get_Cell().X, foot->Get_Cell().Y, step.X, step.Y,
+				foot->Path[0] == FACING_NONE ? "no first step" : foot->Path[1] == FACING_NONE ? "none" : "found");
+		}
+	}
+}
+
+
 // cellattack x y tx ty: the object on cell x,y, whoever owns it, attacks what stands on cell tx,ty, on the ground or else on
 // a bridge deck. A test with several objects of one type gives each its own target this way.
 static void Cellattack_Step(StepType const & step)
@@ -12935,6 +12967,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 {
 	static std::unordered_map<std::string_view, void (*)(StepType const &)> const handlers = {
 		{"aistrike", Aistrike_Step},
+		{"pathahead", Pathahead_Step},
 		{"cellattack", Cellattack_Step},
 		{"cameopcx", Cameopcx_Step},
 		{"wrench", Wrench_Step},
@@ -13466,6 +13499,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},
+		{"housenames", Housenames_Step},
 		{"aiknows", Aiknows_Step},
 		{"aistyle", Aistyle_Step},
 		{"aidefense", Aidefense_Step},

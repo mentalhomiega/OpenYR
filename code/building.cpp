@@ -3239,6 +3239,9 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 	Cell const * offset;
 	Cell cell;
 
+	// gamemd walks one pointer along the foundation for the passengers and then for the crew and the smudges, so each passenger
+	// takes the first cell left from them (0x442D90). With more passengers than cells it reads past the list; we stop at its end.
+	int cells_taken = Class->Is_Absorber() && !Class->Is_Tunnel_Entrance() ? Held_Cargo().How_Many() : 0;
 	Release_Passengers_On_Loss();
 	if (!IsSurvivorless) {
 		Release_Patients();
@@ -3249,6 +3252,9 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 	*/
 	cell = PositionCell;
 	offset = Occupy_List();
+	for (; cells_taken > 0 && *offset != REFRESH_EOL; cells_taken--) {
+		offset++;
+	}
 	int odds = 2;
 	if (WhomToRepay != NULL) odds -= 1;
 	if (IsCaptured) odds += 6;
@@ -12601,6 +12607,9 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SecretProduct);
 	stream.Serialize(PsiWarnAnim);
 	stream.Serialize(PadPassFrame);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(EMPulseTarget);
+	}
 	if (stream.Is_Loading()) {
 		IsShieldTinted = false;
 		Forget_Anim_Writes();

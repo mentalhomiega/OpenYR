@@ -1693,14 +1693,17 @@ bool FootClass::Is_Leaving_War_Factory(void) const
 /// locomotor and turns new moves away. A drive locomotor with a path but no destination never starts, and a team sends
 /// only a member with no destination on its way, so the object would stand for good. An unloading object keeps its order.
 /// One that is leaving a war factory goes on to the door cell, because it takes no other order before it is out and the
-/// factory builds nothing more until then.
+/// factory builds nothing more until then. No locomotor finishes a move of a paralysed object, so it goes on when the
+/// paralysis ends (FootClass::AI).
 /// </summary>
 void FootClass::Forget_Stopped_Order(void)
 {
 	if (NavCom != NULL && Mission != MISSION_UNLOAD && Coord(Locomotion->Destination()) == COORD_NONE) {
 		Path[0] = FACING_NONE;
 		if (Is_Leaving_War_Factory()) {
-			Locomotion->Move_To(NavCom->Destination_Coord_For(this));
+			if (ParalysisTimer == 0) {
+				Locomotion->Move_To(NavCom->Destination_Coord_For(this));
+			}
 		} else {
 			Assign_Destination(NULL);
 		}
@@ -4782,6 +4785,12 @@ void FootClass::AI(void)
 	}
 
 	BASECLASS::AI();
+
+	// An EMP that ended during the paralysis left the way out of the war factory to this moment (Forget_Stopped_Order).
+	if (IsActive && !IsInLimbo && ParalysisTimer == 1 && StunDuration == 0 && Is_Leaving_War_Factory()) {
+		ParalysisTimer = 0;
+		Forget_Stopped_Order();
+	}
 
 	if (IsPlanAdvanceDeferred) {
 		IsPlanAdvanceDeferred = false;

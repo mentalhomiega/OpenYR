@@ -51,5 +51,8 @@ bool WriteWatch_Take(void const * memory, std::size_t size, std::vector<std::pai
 // are written again. Call it once the values of those pages have been read whole.
 void WriteWatch_Release(void const * memory, std::size_t first, std::size_t end);
 
+// The number of pages of the block that are steady now. For the upload check and tests.
+std::size_t WriteWatch_Steady_Count(void const * memory);
+
 // The size in bytes of the pages WriteWatch_Take lists.
 std::size_t WriteWatch_Page_Size(void);

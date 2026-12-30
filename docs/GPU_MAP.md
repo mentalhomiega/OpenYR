@@ -93,7 +93,8 @@ when they are written again. That is one upload more than the page needed, which
 writes for a few passes does not turn steady. A pass that finds more than a quarter of a buffer's pages written, or more than 64
 separate runs of them, resets all pages at once and turns none steady, so a scroll leaves no steady pages behind.
 While no page is steady or one pass short of it, the watch is read and reset in one call, as before.
-`tests/autotest/steady-redraw-uploads.txt` scrolls past two such structures under the upload check.
+`tests/autotest/steady-redraw-uploads.txt` scrolls past two such structures under the upload check,
+which writes `UPLOAD_CHECK steady pages: yes` at its end when it met a steady page.
 
 The emissive mask under the map view goes to the GPU with `GpuVoxels` while the mask is kept
 ([EMISSIVE_MASK.md](EMISSIVE_MASK.md)). A pass compares it with the copy the GPU holds in tiles of 32 by 16 pixels

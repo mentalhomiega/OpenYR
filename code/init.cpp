@@ -438,6 +438,10 @@ static void Install_INI_Include_Reader(void)
  *=============================================================================================*/
 int Init_Game(int , char * [])
 {
+	// The start asks for some five hundred files that are optional, each in every search path. Their folders are listed once and
+	// the listings go when the start is over, so a file that a menu page or a download adds later is found.
+	FileProbeScope const probes;
+
 	DebugString("Init Game\n");
 	Scen = new ScenarioClass;
 

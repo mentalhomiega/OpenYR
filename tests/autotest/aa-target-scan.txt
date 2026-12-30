@@ -3,6 +3,8 @@
 ; The frame 52 and 53 scans run while the Rocketeer is still under 208 leptons, so it is not In_Air.
 ; Each threatscan line picks one target: flags 4 is a full scan, 5 a range scan, 6 an area scan, 13 a range scan that also
 ; counts infantry, and 21 a range scan that also counts vehicles (a landed aircraft is a vehicle).
+; Infantry are counted when the flag 8 is set: a Rhino (HTNK) at 60,32 scans its range for vehicles only (17) and picks nothing,
+; and with infantry (9) picks the infantryman at 62,32.
 ; Run: scripts/run_autotest.ps1 -Build agent6 -Script src-agent6/tests/autotest/aa-target-scan.txt -Seconds 120
 30 command CenterBase
 35 reveal
@@ -24,4 +26,8 @@
 312 threatscan NASAM 6
 313 threatscan NASAM 13
 314 threatscan NASAM 21
+390 spawn HTNK 60 32
+391 grantunit E1 62 32
+392 threatscan HTNK 17
+393 threatscan HTNK 9
 400 quit

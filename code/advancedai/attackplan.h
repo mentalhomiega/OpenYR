@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "advancedai/airules.h"
 #include "advancedai/roles.h"
 
 #include <array>
@@ -67,6 +68,9 @@ struct AttackPlanType {
 		stream.Serialize(Pause);
 		stream.Serialize(Engineers);
 		stream.Serialize(Mix);
+		if (stream.Is_Loading()) {
+			Target = static_cast<TargetType>(AdvancedAIRules::Saved_Choice(static_cast<int>(Target), static_cast<int>(TargetType::COUNT)));
+		}
 	}
 };
 

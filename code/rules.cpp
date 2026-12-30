@@ -4527,6 +4527,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(MPGameSpeed);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(MPComputerAI);
+		MPComputerAI = Computer_AI_From_Number(static_cast<int>(MPComputerAI));
 	}
 	stream.Serialize(AlliesAllowed);
 	stream.Serialize(AllyChangeAllowed);
