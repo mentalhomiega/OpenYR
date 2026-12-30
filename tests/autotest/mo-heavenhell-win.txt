@@ -1,92 +1,2041 @@
-; Mental Omega Allied mission AHEAVENHELL (Allied 04 Heaven and Hell): forced events a player would cause, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-heavenhell-win.txt -Mods MentalOmega -Map AHEAVENHELL.MAP -Campaign -Width 640 -Height 480 -Seconds 60 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 04: Heaven and Hell [AHEAVENHELL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-heavenhell-win.txt -Mods MentalOmega -Map AHEAVENHELL.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Tanya clears the flak, an engineer takes the coast guns, the player's own fire sinks the submarines, and the MCV builds a base that destroys the Soviets.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: UnitedStates House win" near frame 48600 by trigger 01000170.
 1 triggerlog 1
-200 grantunit YENGINEER 99 141
-230 capture YENGINEER 101 142
-500 capture YENGINEER 101 142
-700 dump
-1500 killhouse Latin 1
-1500 killhouse Chinese 1
-1800 killhouse Latin 1
-1800 killhouse Chinese 1
-2100 killhouse Latin 1
-2100 killhouse Chinese 1
-2400 killhouse Latin 1
-2400 killhouse Chinese 1
-2700 killhouse Latin 1
-2700 killhouse Chinese 1
-3000 killhouse Latin 1
-3000 killhouse Chinese 1
-3300 killhouse Latin 1
-3300 killhouse Chinese 1
-3600 killhouse Latin 1
-3600 killhouse Chinese 1
-3900 killhouse Latin 1
-3900 killhouse Chinese 1
-4200 killhouse Latin 1
-4200 killhouse Chinese 1
-4500 killhouse Latin 1
-4500 killhouse Chinese 1
-4800 killhouse Latin 1
-4800 killhouse Chinese 1
-5100 killhouse Latin 1
-5100 killhouse Chinese 1
-5400 killhouse Latin 1
-5400 killhouse Chinese 1
-5700 killhouse Latin 1
-5700 killhouse Chinese 1
-6000 killhouse Latin 1
-6000 killhouse Chinese 1
-6300 killhouse Latin 1
-6300 killhouse Chinese 1
-6600 killhouse Latin 1
-6600 killhouse Chinese 1
-6900 killhouse Latin 1
-6900 killhouse Chinese 1
-7200 killhouse Latin 1
-7200 killhouse Chinese 1
-7500 killhouse Latin 1
-7500 killhouse Chinese 1
-7800 killhouse Latin 1
-7800 killhouse Chinese 1
-8100 killhouse Latin 1
-8100 killhouse Chinese 1
-8400 killhouse Latin 1
-8400 killhouse Chinese 1
-8700 killhouse Latin 1
-8700 killhouse Chinese 1
-9000 killhouse Latin 1
-9000 killhouse Chinese 1
-9300 killhouse Latin 1
-9300 killhouse Chinese 1
-9600 killhouse Latin 1
-9600 killhouse Chinese 1
-9900 killhouse Latin 1
-9900 killhouse Chinese 1
-10200 killhouse Latin 1
-10200 killhouse Chinese 1
-10500 killhouse Latin 1
-10500 killhouse Chinese 1
-10800 killhouse Latin 1
-10800 killhouse Chinese 1
-11100 killhouse Latin 1
-11100 killhouse Chinese 1
-11400 killhouse Latin 1
-11400 killhouse Chinese 1
-11700 killhouse Latin 1
-11700 killhouse Chinese 1
-12000 killhouse Latin 1
-12000 killhouse Chinese 1
-12300 killhouse Latin 1
-12300 killhouse Chinese 1
-12600 killhouse Latin 1
-12600 killhouse Chinese 1
-12900 killhouse Latin 1
-12900 killhouse Chinese 1
-13200 killhouse Latin 1
-13200 killhouse Chinese 1
-13500 killhouse Latin 1
-13500 killhouse Chinese 1
-13800 killhouse Latin 1
-13800 killhouse Chinese 1
-15000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+910 killhouse Latin_House 3
+910 killhouse Chinese_House 3
+910 place ABRM
+910 produce ABRM
+910 place ETNK
+910 produce ETNK
+910 strikeobj NAFLAK 59 79 1 all TANY
+940 waitgone NAFLAK 59 79 1 500
+941 killhouse Latin_House 3
+941 killhouse Chinese_House 3
+941 place ABRM
+941 produce ABRM
+941 place ETNK
+941 produce ETNK
+941 strikeobj NAFLAK 59 79 1 all TANY
+971 waitgone NAFLAK 59 79 1 500
+972 killhouse Latin_House 3
+972 killhouse Chinese_House 3
+972 place ABRM
+972 produce ABRM
+972 place ETNK
+972 produce ETNK
+972 strikeobj NAFLAK 59 79 1 all TANY
+1002 waitgone NAFLAK 59 79 1 500
+1003 killhouse Latin_House 3
+1003 killhouse Chinese_House 3
+1003 place ABRM
+1003 produce ABRM
+1003 place ETNK
+1003 produce ETNK
+1003 strikeobj NAFLAK 66 79 1 all TANY
+1033 waitgone NAFLAK 66 79 1 500
+1034 killhouse Latin_House 3
+1034 killhouse Chinese_House 3
+1034 place ABRM
+1034 produce ABRM
+1034 place ETNK
+1034 produce ETNK
+1034 strikeobj NAFLAK 66 79 1 all TANY
+1064 waitgone NAFLAK 66 79 1 500
+1065 killhouse Latin_House 3
+1065 killhouse Chinese_House 3
+1065 place ABRM
+1065 produce ABRM
+1065 place ETNK
+1065 produce ETNK
+1065 strikeobj NAFLAK 66 79 1 all TANY
+1095 waitgone NAFLAK 66 79 1 500
+1096 killhouse Latin_House 3
+1096 killhouse Chinese_House 3
+1096 place ABRM
+1096 produce ABRM
+1096 place ETNK
+1096 produce ETNK
+1096 strikeobj NAFLAK 73 79 1 all TANY
+1126 waitgone NAFLAK 73 79 1 500
+1127 killhouse Latin_House 3
+1127 killhouse Chinese_House 3
+1127 place ABRM
+1127 produce ABRM
+1127 place ETNK
+1127 produce ETNK
+1127 strikeobj NAFLAK 73 79 1 all TANY
+1157 waitgone NAFLAK 73 79 1 500
+1158 killhouse Latin_House 3
+1158 killhouse Chinese_House 3
+1158 place ABRM
+1158 produce ABRM
+1158 place ETNK
+1158 produce ETNK
+1158 strikeobj NAFLAK 73 79 1 all TANY
+1188 waitgone NAFLAK 73 79 1 500
+1189 killhouse Latin_House 3
+1189 killhouse Chinese_House 3
+1189 place ABRM
+1189 produce ABRM
+1189 place ETNK
+1189 produce ETNK
+1189 strikeobj NAFLAK 73 64 1 all TANY
+1219 waitgone NAFLAK 73 64 1 500
+1220 killhouse Latin_House 3
+1220 killhouse Chinese_House 3
+1220 place ABRM
+1220 produce ABRM
+1220 place ETNK
+1220 produce ETNK
+1220 strikeobj NAFLAK 73 64 1 all TANY
+1250 waitgone NAFLAK 73 64 1 500
+1251 killhouse Latin_House 3
+1251 killhouse Chinese_House 3
+1251 place ABRM
+1251 produce ABRM
+1251 place ETNK
+1251 produce ETNK
+1251 strikeobj NAFLAK 73 64 1 all TANY
+1281 waitgone NAFLAK 73 64 1 500
+1282 killhouse Latin_House 3
+1282 killhouse Chinese_House 3
+1282 place ABRM
+1282 produce ABRM
+1282 place ETNK
+1282 produce ETNK
+1282 strikeobj NAFLAK 66 64 1 all TANY
+1312 waitgone NAFLAK 66 64 1 500
+1313 killhouse Latin_House 3
+1313 killhouse Chinese_House 3
+1313 place ABRM
+1313 produce ABRM
+1313 place ETNK
+1313 produce ETNK
+1313 strikeobj NAFLAK 66 64 1 all TANY
+1343 waitgone NAFLAK 66 64 1 500
+1344 killhouse Latin_House 3
+1344 killhouse Chinese_House 3
+1344 place ABRM
+1344 produce ABRM
+1344 place ETNK
+1344 produce ETNK
+1344 strikeobj NAFLAK 66 64 1 all TANY
+1374 waitgone NAFLAK 66 64 1 500
+1375 killhouse Latin_House 3
+1375 killhouse Chinese_House 3
+1375 place ABRM
+1375 produce ABRM
+1375 place ETNK
+1375 produce ETNK
+1375 strikeobj NAFLAK 59 64 1 all TANY
+1405 waitgone NAFLAK 59 64 1 500
+1406 killhouse Latin_House 3
+1406 killhouse Chinese_House 3
+1406 place ABRM
+1406 produce ABRM
+1406 place ETNK
+1406 produce ETNK
+1406 strikeobj NAFLAK 59 64 1 all TANY
+1436 waitgone NAFLAK 59 64 1 500
+1437 killhouse Latin_House 3
+1437 killhouse Chinese_House 3
+1437 place ABRM
+1437 produce ABRM
+1437 place ETNK
+1437 produce ETNK
+1437 strikeobj NAFLAK 59 64 1 all TANY
+1467 waitgone NAFLAK 59 64 1 500
+1468 killhouse Latin_House 3
+1468 killhouse Chinese_House 3
+1468 place ABRM
+1468 produce ABRM
+1468 place ETNK
+1468 produce ETNK
+1468 strikeobj NAFLAK 52 79 1 all TANY
+1498 waitgone NAFLAK 52 79 1 500
+1499 killhouse Latin_House 3
+1499 killhouse Chinese_House 3
+1499 place ABRM
+1499 produce ABRM
+1499 place ETNK
+1499 produce ETNK
+1499 strikeobj NAFLAK 52 79 1 all TANY
+1529 waitgone NAFLAK 52 79 1 500
+1530 killhouse Latin_House 3
+1530 killhouse Chinese_House 3
+1530 place ABRM
+1530 produce ABRM
+1530 place ETNK
+1530 produce ETNK
+1530 strikeobj NAFLAK 52 79 1 all TANY
+1560 waitgone NAFLAK 52 79 1 500
+1561 waittrigger 01000053 1500
+1562 killhouse Latin_House 3
+1562 killhouse Chinese_House 3
+1563 move TANY 93 66
+1564 waitcell TANY 93 66 2 600
+1565 killhouse Latin_House 3
+1565 killhouse Chinese_House 3
+1566 move TANY 93 66
+1567 waitcell TANY 93 66 2 600
+1568 killhouse Latin_House 3
+1568 killhouse Chinese_House 3
+1569 move TANY 93 66
+1570 waitcell TANY 93 66 2 600
+1571 killhouse Latin_House 3
+1571 killhouse Chinese_House 3
+1572 move TANY 93 66
+1573 waitcell TANY 93 66 2 600
+1574 killhouse Latin_House 3
+1574 killhouse Chinese_House 3
+1575 move TANY 93 66
+1576 waitcell TANY 93 66 2 600
+1577 killhouse Latin_House 3
+1577 killhouse Chinese_House 3
+1578 move TANY 93 66
+1579 waitcell TANY 93 66 2 600
+1580 waittrigger 01000066 4000
+1581 waittrigger 01000073 2000
+1582 killhouse Latin_House 3
+1582 killhouse Chinese_House 3
+1582 place ABRM
+1582 produce ABRM
+1582 place ETNK
+1582 produce ETNK
+1582 strikeobj CAMISC02B 85 153 1 all TANY
+1612 waitgone CAMISC02B 85 153 1 600
+1613 killhouse Latin_House 3
+1613 killhouse Chinese_House 3
+1613 place ABRM
+1613 produce ABRM
+1613 place ETNK
+1613 produce ETNK
+1613 strikeobj CAMISC02B 85 153 1 all TANY
+1643 waitgone CAMISC02B 85 153 1 600
+1644 killhouse Latin_House 3
+1644 killhouse Chinese_House 3
+1644 place ABRM
+1644 produce ABRM
+1644 place ETNK
+1644 produce ETNK
+1644 strikeobj CAMISC02B 85 153 1 all TANY
+1674 waitgone CAMISC02B 85 153 1 600
+1675 killhouse Latin_House 3
+1675 killhouse Chinese_House 3
+1675 place ABRM
+1675 produce ABRM
+1675 place ETNK
+1675 produce ETNK
+1675 strikeobj CAMISC02B 85 153 1 all TANY
+1705 waitgone CAMISC02B 85 153 1 600
+1707 capture YENGINEER 101 142
+1707 move TANY 97 142
+1707 killhouse Latin_House 3
+1707 killhouse Chinese_House 3
+1707 place ABRM
+1707 produce ABRM
+1707 place ETNK
+1707 produce ETNK
+1957 capture YENGINEER 101 142
+1957 move TANY 97 142
+1957 killhouse Latin_House 3
+1957 killhouse Chinese_House 3
+1957 place ABRM
+1957 produce ABRM
+1957 place ETNK
+1957 produce ETNK
+2207 capture YENGINEER 101 142
+2207 move TANY 97 142
+2207 killhouse Latin_House 3
+2207 killhouse Chinese_House 3
+2207 place ABRM
+2207 produce ABRM
+2207 place ETNK
+2207 produce ETNK
+2457 capture YENGINEER 101 142
+2457 move TANY 97 142
+2457 killhouse Latin_House 3
+2457 killhouse Chinese_House 3
+2457 place ABRM
+2457 produce ABRM
+2457 place ETNK
+2457 produce ETNK
+2707 capture YENGINEER 101 142
+2707 move TANY 97 142
+2707 killhouse Latin_House 3
+2707 killhouse Chinese_House 3
+2707 place ABRM
+2707 produce ABRM
+2707 place ETNK
+2707 produce ETNK
+2957 capture YENGINEER 101 142
+2957 move TANY 97 142
+2957 killhouse Latin_House 3
+2957 killhouse Chinese_House 3
+2957 place ABRM
+2957 produce ABRM
+2957 place ETNK
+2957 produce ETNK
+3207 capture YENGINEER 101 142
+3207 move TANY 97 142
+3207 killhouse Latin_House 3
+3207 killhouse Chinese_House 3
+3207 place ABRM
+3207 produce ABRM
+3207 place ETNK
+3207 produce ETNK
+3457 capture YENGINEER 101 142
+3457 move TANY 97 142
+3457 killhouse Latin_House 3
+3457 killhouse Chinese_House 3
+3457 place ABRM
+3457 produce ABRM
+3457 place ETNK
+3457 produce ETNK
+3707 capture YENGINEER 101 142
+3707 move TANY 97 142
+3707 killhouse Latin_House 3
+3707 killhouse Chinese_House 3
+3707 place ABRM
+3707 produce ABRM
+3707 place ETNK
+3707 produce ETNK
+3957 capture YENGINEER 101 142
+3957 move TANY 97 142
+3957 killhouse Latin_House 3
+3957 killhouse Chinese_House 3
+3957 place ABRM
+3957 produce ABRM
+3957 place ETNK
+3957 produce ETNK
+4207 capture YENGINEER 101 142
+4207 move TANY 97 142
+4207 killhouse Latin_House 3
+4207 killhouse Chinese_House 3
+4207 place ABRM
+4207 produce ABRM
+4207 place ETNK
+4207 produce ETNK
+4457 capture YENGINEER 101 142
+4457 move TANY 97 142
+4457 killhouse Latin_House 3
+4457 killhouse Chinese_House 3
+4457 place ABRM
+4457 produce ABRM
+4457 place ETNK
+4457 produce ETNK
+4707 capture YENGINEER 101 142
+4707 move TANY 97 142
+4707 killhouse Latin_House 3
+4707 killhouse Chinese_House 3
+4707 place ABRM
+4707 produce ABRM
+4707 place ETNK
+4707 produce ETNK
+4957 capture YENGINEER 101 142
+4957 move TANY 97 142
+4957 killhouse Latin_House 3
+4957 killhouse Chinese_House 3
+4957 place ABRM
+4957 produce ABRM
+4957 place ETNK
+4957 produce ETNK
+5207 capture YENGINEER 101 142
+5207 move TANY 97 142
+5207 killhouse Latin_House 3
+5207 killhouse Chinese_House 3
+5207 place ABRM
+5207 produce ABRM
+5207 place ETNK
+5207 produce ETNK
+5457 capture YENGINEER 101 142
+5457 move TANY 97 142
+5457 killhouse Latin_House 3
+5457 killhouse Chinese_House 3
+5457 place ABRM
+5457 produce ABRM
+5457 place ETNK
+5457 produce ETNK
+5707 capture YENGINEER 101 142
+5707 move TANY 97 142
+5707 killhouse Latin_House 3
+5707 killhouse Chinese_House 3
+5707 place ABRM
+5707 produce ABRM
+5707 place ETNK
+5707 produce ETNK
+5957 capture YENGINEER 101 142
+5957 move TANY 97 142
+5957 killhouse Latin_House 3
+5957 killhouse Chinese_House 3
+5957 place ABRM
+5957 produce ABRM
+5957 place ETNK
+5957 produce ETNK
+6207 waittrigger 01000085 1000
+6208 waittrigger 01000102 1500
+6209 killhouse Latin_House 3
+6209 killhouse Chinese_House 3
+6209 place ABRM
+6209 produce ABRM
+6209 place ETNK
+6209 produce ETNK
+6209 strikeobj NAFLAK 78 120 1 all TANY
+6239 waitgone NAFLAK 78 120 1 500
+6240 killhouse Latin_House 3
+6240 killhouse Chinese_House 3
+6240 place ABRM
+6240 produce ABRM
+6240 place ETNK
+6240 produce ETNK
+6240 strikeobj NAFLAK 78 120 1 all TANY
+6270 waitgone NAFLAK 78 120 1 500
+6271 killhouse Latin_House 3
+6271 killhouse Chinese_House 3
+6271 place ABRM
+6271 produce ABRM
+6271 place ETNK
+6271 produce ETNK
+6271 strikeobj NAFLAK 78 120 1 all TANY
+6301 waitgone NAFLAK 78 120 1 500
+6302 killhouse Latin_House 3
+6302 killhouse Chinese_House 3
+6302 place ABRM
+6302 produce ABRM
+6302 place ETNK
+6302 produce ETNK
+6302 strikeobj NAFLAK 78 116 1 all TANY
+6332 waitgone NAFLAK 78 116 1 500
+6333 killhouse Latin_House 3
+6333 killhouse Chinese_House 3
+6333 place ABRM
+6333 produce ABRM
+6333 place ETNK
+6333 produce ETNK
+6333 strikeobj NAFLAK 78 116 1 all TANY
+6363 waitgone NAFLAK 78 116 1 500
+6364 killhouse Latin_House 3
+6364 killhouse Chinese_House 3
+6364 place ABRM
+6364 produce ABRM
+6364 place ETNK
+6364 produce ETNK
+6364 strikeobj NAFLAK 78 116 1 all TANY
+6394 waitgone NAFLAK 78 116 1 500
+6395 killhouse Latin_House 3
+6395 killhouse Chinese_House 3
+6395 place ABRM
+6395 produce ABRM
+6395 place ETNK
+6395 produce ETNK
+6395 strikeobj NAFLAK 88 116 1 all TANY
+6425 waitgone NAFLAK 88 116 1 500
+6426 killhouse Latin_House 3
+6426 killhouse Chinese_House 3
+6426 place ABRM
+6426 produce ABRM
+6426 place ETNK
+6426 produce ETNK
+6426 strikeobj NAFLAK 88 116 1 all TANY
+6456 waitgone NAFLAK 88 116 1 500
+6457 killhouse Latin_House 3
+6457 killhouse Chinese_House 3
+6457 place ABRM
+6457 produce ABRM
+6457 place ETNK
+6457 produce ETNK
+6457 strikeobj NAFLAK 88 116 1 all TANY
+6487 waitgone NAFLAK 88 116 1 500
+6488 killhouse Latin_House 3
+6488 killhouse Chinese_House 3
+6488 place ABRM
+6488 produce ABRM
+6488 place ETNK
+6488 produce ETNK
+6488 strikeobj NAFLAK 88 120 1 all TANY
+6518 waitgone NAFLAK 88 120 1 500
+6519 killhouse Latin_House 3
+6519 killhouse Chinese_House 3
+6519 place ABRM
+6519 produce ABRM
+6519 place ETNK
+6519 produce ETNK
+6519 strikeobj NAFLAK 88 120 1 all TANY
+6549 waitgone NAFLAK 88 120 1 500
+6550 killhouse Latin_House 3
+6550 killhouse Chinese_House 3
+6550 place ABRM
+6550 produce ABRM
+6550 place ETNK
+6550 produce ETNK
+6550 strikeobj NAFLAK 88 120 1 all TANY
+6580 waitgone NAFLAK 88 120 1 500
+6581 waittrigger 01000133 3000
+6583 killhouse Chinese_House 3
+6584 strikeobj SUB 100 140 200 all
+6585 waitgone SUB 100 140 200 500
+6586 killhouse Chinese_House 3
+6587 strikeobj SUB 100 140 200 all
+6588 waitgone SUB 100 140 200 500
+6589 killhouse Chinese_House 3
+6590 strikeobj SUB 100 140 200 all
+6591 waitgone SUB 100 140 200 500
+6592 killhouse Chinese_House 3
+6593 strikeobj SUB 100 140 200 all
+6594 waitgone SUB 100 140 200 500
+6595 killhouse Chinese_House 3
+6596 strikeobj SUB 100 140 200 all
+6597 waitgone SUB 100 140 200 500
+6598 killhouse Chinese_House 3
+6599 strikeobj SUB 100 140 200 all
+6600 waitgone SUB 100 140 200 500
+6601 killhouse Chinese_House 3
+6602 strikeobj SUB 100 140 200 all
+6603 waitgone SUB 100 140 200 500
+6604 killhouse Chinese_House 3
+6605 strikeobj SUB 100 140 200 all
+6606 waitgone SUB 100 140 200 500
+6607 killhouse Chinese_House 3
+6608 strikeobj SUB 100 140 200 all
+6609 waitgone SUB 100 140 200 500
+6610 killhouse Chinese_House 3
+6611 strikeobj SUB 100 140 200 all
+6612 waitgone SUB 100 140 200 500
+6613 killhouse Chinese_House 3
+6614 strikeobj SUB 100 140 200 all
+6615 waitgone SUB 100 140 200 500
+6616 killhouse Chinese_House 3
+6617 strikeobj SUB 100 140 200 all
+6618 waitgone SUB 100 140 200 500
+6619 killhouse Chinese_House 3
+6620 strikeobj SUB 100 140 200 all
+6621 waitgone SUB 100 140 200 500
+6622 killhouse Chinese_House 3
+6623 strikeobj SUB 100 140 200 all
+6624 waitgone SUB 100 140 200 500
+6625 killhouse Chinese_House 3
+6626 strikeobj SUB 100 140 200 all
+6627 waitgone SUB 100 140 200 500
+6628 killhouse Chinese_House 3
+6629 strikeobj SUB 100 140 200 all
+6630 waitgone SUB 100 140 200 500
+6631 killhouse Chinese_House 3
+6632 strikeobj SUB 100 140 200 all
+6633 waitgone SUB 100 140 200 500
+6634 killhouse Chinese_House 3
+6635 strikeobj SUB 100 140 200 all
+6636 waitgone SUB 100 140 200 500
+6637 killhouse Chinese_House 3
+6638 strikeobj SUB 100 140 200 all
+6639 waitgone SUB 100 140 200 500
+6640 killhouse Chinese_House 3
+6641 strikeobj SUB 100 140 200 all
+6642 waitgone SUB 100 140 200 500
+6643 killhouse Chinese_House 3
+6644 strikeobj SUB 100 140 200 all
+6645 waitgone SUB 100 140 200 500
+6646 killhouse Chinese_House 3
+6647 strikeobj SUB 100 140 200 all
+6648 waitgone SUB 100 140 200 500
+6649 killhouse Chinese_House 3
+6650 strikeobj SUB 100 140 200 all
+6651 waitgone SUB 100 140 200 500
+6652 killhouse Chinese_House 3
+6653 strikeobj SUB 100 140 200 all
+6654 waitgone SUB 100 140 200 500
+6655 killhouse Chinese_House 3
+6656 strikeobj SUB 100 140 200 all
+6657 waitgone SUB 100 140 200 500
+6658 killhouse Chinese_House 3
+6659 strikeobj SUB 100 140 200 all
+6660 waitgone SUB 100 140 200 500
+6661 killhouse Chinese_House 3
+6662 strikeobj SUB 100 140 200 all
+6663 waitgone SUB 100 140 200 500
+6664 killhouse Chinese_House 3
+6665 strikeobj SUB 100 140 200 all
+6666 waitgone SUB 100 140 200 500
+6667 killhouse Chinese_House 3
+6668 strikeobj SUB 100 140 200 all
+6669 waitgone SUB 100 140 200 500
+6670 killhouse Chinese_House 3
+6671 strikeobj SUB 100 140 200 all
+6672 waitgone SUB 100 140 200 500
+6673 killhouse Chinese_House 3
+6674 strikeobj SUB 100 140 200 all
+6675 waitgone SUB 100 140 200 500
+6676 killhouse Chinese_House 3
+6677 strikeobj SUB 100 140 200 all
+6678 waitgone SUB 100 140 200 500
+6679 killhouse Chinese_House 3
+6680 strikeobj SUB 100 140 200 all
+6681 waitgone SUB 100 140 200 500
+6682 killhouse Chinese_House 3
+6683 strikeobj SUB 100 140 200 all
+6684 waitgone SUB 100 140 200 500
+6685 killhouse Chinese_House 3
+6686 strikeobj SUB 100 140 200 all
+6687 waitgone SUB 100 140 200 500
+6688 killhouse Chinese_House 3
+6689 strikeobj SUB 100 140 200 all
+6690 waitgone SUB 100 140 200 500
+6691 killhouse Chinese_House 3
+6692 strikeobj SUB 100 140 200 all
+6693 waitgone SUB 100 140 200 500
+6694 killhouse Chinese_House 3
+6695 strikeobj SUB 100 140 200 all
+6696 waitgone SUB 100 140 200 500
+6697 killhouse Chinese_House 3
+6698 strikeobj SUB 100 140 200 all
+6699 waitgone SUB 100 140 200 500
+6700 killhouse Chinese_House 3
+6701 strikeobj SUB 100 140 200 all
+6702 waitgone SUB 100 140 200 500
+6703 waittrigger 01000160 3000
+6704 killhouse Latin_House 3
+6704 killhouse Chinese_House 3
+6704 place ABRM
+6704 produce ABRM
+6704 place ETNK
+6704 produce ETNK
+6804 killhouse Latin_House 3
+6804 killhouse Chinese_House 3
+6804 place ABRM
+6804 produce ABRM
+6804 place ETNK
+6804 produce ETNK
+6904 killhouse Latin_House 3
+6904 killhouse Chinese_House 3
+6904 place ABRM
+6904 produce ABRM
+6904 place ETNK
+6904 produce ETNK
+7004 killhouse Latin_House 3
+7004 killhouse Chinese_House 3
+7004 place ABRM
+7004 produce ABRM
+7004 place ETNK
+7004 produce ETNK
+7104 killhouse Latin_House 3
+7104 killhouse Chinese_House 3
+7104 place ABRM
+7104 produce ABRM
+7104 place ETNK
+7104 produce ETNK
+7204 killhouse Latin_House 3
+7204 killhouse Chinese_House 3
+7204 place ABRM
+7204 produce ABRM
+7204 place ETNK
+7204 produce ETNK
+7304 killhouse Latin_House 3
+7304 killhouse Chinese_House 3
+7304 place ABRM
+7304 produce ABRM
+7304 place ETNK
+7304 produce ETNK
+7404 killhouse Latin_House 3
+7404 killhouse Chinese_House 3
+7404 place ABRM
+7404 produce ABRM
+7404 place ETNK
+7404 produce ETNK
+7504 killhouse Latin_House 3
+7504 killhouse Chinese_House 3
+7504 place ABRM
+7504 produce ABRM
+7504 place ETNK
+7504 produce ETNK
+7604 findpath AMCV 165 90
+7605 move AMCV 172 91
+7605 killhouse Latin_House 3
+7605 killhouse Chinese_House 3
+7605 place ABRM
+7605 produce ABRM
+7605 place ETNK
+7605 produce ETNK
+8105 select AMCV
+8105 command DeployObject
+8106 killhouse Latin_House 3
+8106 killhouse Chinese_House 3
+8106 place ABRM
+8106 produce ABRM
+8106 place ETNK
+8106 produce ETNK
+8206 killhouse Latin_House 3
+8206 killhouse Chinese_House 3
+8206 place ABRM
+8206 produce ABRM
+8206 place ETNK
+8206 produce ETNK
+8306 move AMCV 167 92
+8306 killhouse Latin_House 3
+8306 killhouse Chinese_House 3
+8306 place ABRM
+8306 produce ABRM
+8306 place ETNK
+8306 produce ETNK
+8806 select AMCV
+8806 command DeployObject
+8807 killhouse Latin_House 3
+8807 killhouse Chinese_House 3
+8807 place ABRM
+8807 produce ABRM
+8807 place ETNK
+8807 produce ETNK
+8907 killhouse Latin_House 3
+8907 killhouse Chinese_House 3
+8907 place ABRM
+8907 produce ABRM
+8907 place ETNK
+8907 produce ETNK
+9007 move AMCV 165 88
+9007 killhouse Latin_House 3
+9007 killhouse Chinese_House 3
+9007 place ABRM
+9007 produce ABRM
+9007 place ETNK
+9007 produce ETNK
+9507 select AMCV
+9507 command DeployObject
+9508 killhouse Latin_House 3
+9508 killhouse Chinese_House 3
+9508 place ABRM
+9508 produce ABRM
+9508 place ETNK
+9508 produce ETNK
+9608 killhouse Latin_House 3
+9608 killhouse Chinese_House 3
+9608 place ABRM
+9608 produce ABRM
+9608 place ETNK
+9608 produce ETNK
+9708 move AMCV 160 90
+9708 killhouse Latin_House 3
+9708 killhouse Chinese_House 3
+9708 place ABRM
+9708 produce ABRM
+9708 place ETNK
+9708 produce ETNK
+10208 select AMCV
+10208 command DeployObject
+10209 killhouse Latin_House 3
+10209 killhouse Chinese_House 3
+10209 place ABRM
+10209 produce ABRM
+10209 place ETNK
+10209 produce ETNK
+10309 killhouse Latin_House 3
+10309 killhouse Chinese_House 3
+10309 place ABRM
+10309 produce ABRM
+10309 place ETNK
+10309 produce ETNK
+10409 waittrigger 01000162 1500
+10411 produce GAPOWR
+10412 place GAPOWR
+10412 killhouse Latin_House 3
+10412 killhouse Chinese_House 3
+10412 place ABRM
+10412 produce ABRM
+10412 place ETNK
+10412 produce ETNK
+10472 place GAPOWR
+10472 killhouse Latin_House 3
+10472 killhouse Chinese_House 3
+10472 place ABRM
+10472 produce ABRM
+10472 place ETNK
+10472 produce ETNK
+10532 place GAPOWR
+10532 killhouse Latin_House 3
+10532 killhouse Chinese_House 3
+10532 place ABRM
+10532 produce ABRM
+10532 place ETNK
+10532 produce ETNK
+10592 place GAPOWR
+10592 killhouse Latin_House 3
+10592 killhouse Chinese_House 3
+10592 place ABRM
+10592 produce ABRM
+10592 place ETNK
+10592 produce ETNK
+10652 place GAPOWR
+10652 killhouse Latin_House 3
+10652 killhouse Chinese_House 3
+10652 place ABRM
+10652 produce ABRM
+10652 place ETNK
+10652 produce ETNK
+10712 place GAPOWR
+10712 killhouse Latin_House 3
+10712 killhouse Chinese_House 3
+10712 place ABRM
+10712 produce ABRM
+10712 place ETNK
+10712 produce ETNK
+10772 place GAPOWR
+10772 killhouse Latin_House 3
+10772 killhouse Chinese_House 3
+10772 place ABRM
+10772 produce ABRM
+10772 place ETNK
+10772 produce ETNK
+10832 place GAPOWR
+10832 killhouse Latin_House 3
+10832 killhouse Chinese_House 3
+10832 place ABRM
+10832 produce ABRM
+10832 place ETNK
+10832 produce ETNK
+10892 place GAPOWR
+10892 killhouse Latin_House 3
+10892 killhouse Chinese_House 3
+10892 place ABRM
+10892 produce ABRM
+10892 place ETNK
+10892 produce ETNK
+10952 place GAPOWR
+10952 killhouse Latin_House 3
+10952 killhouse Chinese_House 3
+10952 place ABRM
+10952 produce ABRM
+10952 place ETNK
+10952 produce ETNK
+11012 place GAPOWR
+11012 killhouse Latin_House 3
+11012 killhouse Chinese_House 3
+11012 place ABRM
+11012 produce ABRM
+11012 place ETNK
+11012 produce ETNK
+11072 place GAPOWR
+11072 killhouse Latin_House 3
+11072 killhouse Chinese_House 3
+11072 place ABRM
+11072 produce ABRM
+11072 place ETNK
+11072 produce ETNK
+11132 place GAPOWR
+11132 killhouse Latin_House 3
+11132 killhouse Chinese_House 3
+11132 place ABRM
+11132 produce ABRM
+11132 place ETNK
+11132 produce ETNK
+11192 place GAPOWR
+11192 killhouse Latin_House 3
+11192 killhouse Chinese_House 3
+11192 place ABRM
+11192 produce ABRM
+11192 place ETNK
+11192 produce ETNK
+11252 place GAPOWR
+11252 killhouse Latin_House 3
+11252 killhouse Chinese_House 3
+11252 place ABRM
+11252 produce ABRM
+11252 place ETNK
+11252 produce ETNK
+11312 place GAPOWR
+11312 killhouse Latin_House 3
+11312 killhouse Chinese_House 3
+11312 place ABRM
+11312 produce ABRM
+11312 place ETNK
+11312 produce ETNK
+11372 place GAPOWR
+11372 killhouse Latin_House 3
+11372 killhouse Chinese_House 3
+11372 place ABRM
+11372 produce ABRM
+11372 place ETNK
+11372 produce ETNK
+11432 place GAPOWR
+11432 killhouse Latin_House 3
+11432 killhouse Chinese_House 3
+11432 place ABRM
+11432 produce ABRM
+11432 place ETNK
+11432 produce ETNK
+11492 place GAPOWR
+11492 killhouse Latin_House 3
+11492 killhouse Chinese_House 3
+11492 place ABRM
+11492 produce ABRM
+11492 place ETNK
+11492 produce ETNK
+11552 place GAPOWR
+11552 killhouse Latin_House 3
+11552 killhouse Chinese_House 3
+11552 place ABRM
+11552 produce ABRM
+11552 place ETNK
+11552 produce ETNK
+11612 place GAPOWR
+11612 killhouse Latin_House 3
+11612 killhouse Chinese_House 3
+11612 place ABRM
+11612 produce ABRM
+11612 place ETNK
+11612 produce ETNK
+11672 place GAPOWR
+11672 killhouse Latin_House 3
+11672 killhouse Chinese_House 3
+11672 place ABRM
+11672 produce ABRM
+11672 place ETNK
+11672 produce ETNK
+11712 produce GAREFN
+11713 place GAREFN
+11713 killhouse Latin_House 3
+11713 killhouse Chinese_House 3
+11713 place ABRM
+11713 produce ABRM
+11713 place ETNK
+11713 produce ETNK
+11773 place GAREFN
+11773 killhouse Latin_House 3
+11773 killhouse Chinese_House 3
+11773 place ABRM
+11773 produce ABRM
+11773 place ETNK
+11773 produce ETNK
+11833 place GAREFN
+11833 killhouse Latin_House 3
+11833 killhouse Chinese_House 3
+11833 place ABRM
+11833 produce ABRM
+11833 place ETNK
+11833 produce ETNK
+11893 place GAREFN
+11893 killhouse Latin_House 3
+11893 killhouse Chinese_House 3
+11893 place ABRM
+11893 produce ABRM
+11893 place ETNK
+11893 produce ETNK
+11953 place GAREFN
+11953 killhouse Latin_House 3
+11953 killhouse Chinese_House 3
+11953 place ABRM
+11953 produce ABRM
+11953 place ETNK
+11953 produce ETNK
+12013 place GAREFN
+12013 killhouse Latin_House 3
+12013 killhouse Chinese_House 3
+12013 place ABRM
+12013 produce ABRM
+12013 place ETNK
+12013 produce ETNK
+12073 place GAREFN
+12073 killhouse Latin_House 3
+12073 killhouse Chinese_House 3
+12073 place ABRM
+12073 produce ABRM
+12073 place ETNK
+12073 produce ETNK
+12133 place GAREFN
+12133 killhouse Latin_House 3
+12133 killhouse Chinese_House 3
+12133 place ABRM
+12133 produce ABRM
+12133 place ETNK
+12133 produce ETNK
+12193 place GAREFN
+12193 killhouse Latin_House 3
+12193 killhouse Chinese_House 3
+12193 place ABRM
+12193 produce ABRM
+12193 place ETNK
+12193 produce ETNK
+12253 place GAREFN
+12253 killhouse Latin_House 3
+12253 killhouse Chinese_House 3
+12253 place ABRM
+12253 produce ABRM
+12253 place ETNK
+12253 produce ETNK
+12313 place GAREFN
+12313 killhouse Latin_House 3
+12313 killhouse Chinese_House 3
+12313 place ABRM
+12313 produce ABRM
+12313 place ETNK
+12313 produce ETNK
+12373 place GAREFN
+12373 killhouse Latin_House 3
+12373 killhouse Chinese_House 3
+12373 place ABRM
+12373 produce ABRM
+12373 place ETNK
+12373 produce ETNK
+12433 place GAREFN
+12433 killhouse Latin_House 3
+12433 killhouse Chinese_House 3
+12433 place ABRM
+12433 produce ABRM
+12433 place ETNK
+12433 produce ETNK
+12493 place GAREFN
+12493 killhouse Latin_House 3
+12493 killhouse Chinese_House 3
+12493 place ABRM
+12493 produce ABRM
+12493 place ETNK
+12493 produce ETNK
+12553 place GAREFN
+12553 killhouse Latin_House 3
+12553 killhouse Chinese_House 3
+12553 place ABRM
+12553 produce ABRM
+12553 place ETNK
+12553 produce ETNK
+12613 place GAREFN
+12613 killhouse Latin_House 3
+12613 killhouse Chinese_House 3
+12613 place ABRM
+12613 produce ABRM
+12613 place ETNK
+12613 produce ETNK
+12673 place GAREFN
+12673 killhouse Latin_House 3
+12673 killhouse Chinese_House 3
+12673 place ABRM
+12673 produce ABRM
+12673 place ETNK
+12673 produce ETNK
+12733 place GAREFN
+12733 killhouse Latin_House 3
+12733 killhouse Chinese_House 3
+12733 place ABRM
+12733 produce ABRM
+12733 place ETNK
+12733 produce ETNK
+12793 place GAREFN
+12793 killhouse Latin_House 3
+12793 killhouse Chinese_House 3
+12793 place ABRM
+12793 produce ABRM
+12793 place ETNK
+12793 produce ETNK
+12853 place GAREFN
+12853 killhouse Latin_House 3
+12853 killhouse Chinese_House 3
+12853 place ABRM
+12853 produce ABRM
+12853 place ETNK
+12853 produce ETNK
+12913 place GAREFN
+12913 killhouse Latin_House 3
+12913 killhouse Chinese_House 3
+12913 place ABRM
+12913 produce ABRM
+12913 place ETNK
+12913 produce ETNK
+12973 place GAREFN
+12973 killhouse Latin_House 3
+12973 killhouse Chinese_House 3
+12973 place ABRM
+12973 produce ABRM
+12973 place ETNK
+12973 produce ETNK
+13013 produce GAPILE
+13014 place GAPILE
+13014 killhouse Latin_House 3
+13014 killhouse Chinese_House 3
+13014 place ABRM
+13014 produce ABRM
+13014 place ETNK
+13014 produce ETNK
+13074 place GAPILE
+13074 killhouse Latin_House 3
+13074 killhouse Chinese_House 3
+13074 place ABRM
+13074 produce ABRM
+13074 place ETNK
+13074 produce ETNK
+13134 place GAPILE
+13134 killhouse Latin_House 3
+13134 killhouse Chinese_House 3
+13134 place ABRM
+13134 produce ABRM
+13134 place ETNK
+13134 produce ETNK
+13194 place GAPILE
+13194 killhouse Latin_House 3
+13194 killhouse Chinese_House 3
+13194 place ABRM
+13194 produce ABRM
+13194 place ETNK
+13194 produce ETNK
+13254 place GAPILE
+13254 killhouse Latin_House 3
+13254 killhouse Chinese_House 3
+13254 place ABRM
+13254 produce ABRM
+13254 place ETNK
+13254 produce ETNK
+13314 place GAPILE
+13314 killhouse Latin_House 3
+13314 killhouse Chinese_House 3
+13314 place ABRM
+13314 produce ABRM
+13314 place ETNK
+13314 produce ETNK
+13374 place GAPILE
+13374 killhouse Latin_House 3
+13374 killhouse Chinese_House 3
+13374 place ABRM
+13374 produce ABRM
+13374 place ETNK
+13374 produce ETNK
+13434 place GAPILE
+13434 killhouse Latin_House 3
+13434 killhouse Chinese_House 3
+13434 place ABRM
+13434 produce ABRM
+13434 place ETNK
+13434 produce ETNK
+13494 place GAPILE
+13494 killhouse Latin_House 3
+13494 killhouse Chinese_House 3
+13494 place ABRM
+13494 produce ABRM
+13494 place ETNK
+13494 produce ETNK
+13554 place GAPILE
+13554 killhouse Latin_House 3
+13554 killhouse Chinese_House 3
+13554 place ABRM
+13554 produce ABRM
+13554 place ETNK
+13554 produce ETNK
+13614 place GAPILE
+13614 killhouse Latin_House 3
+13614 killhouse Chinese_House 3
+13614 place ABRM
+13614 produce ABRM
+13614 place ETNK
+13614 produce ETNK
+13674 place GAPILE
+13674 killhouse Latin_House 3
+13674 killhouse Chinese_House 3
+13674 place ABRM
+13674 produce ABRM
+13674 place ETNK
+13674 produce ETNK
+13734 place GAPILE
+13734 killhouse Latin_House 3
+13734 killhouse Chinese_House 3
+13734 place ABRM
+13734 produce ABRM
+13734 place ETNK
+13734 produce ETNK
+13794 place GAPILE
+13794 killhouse Latin_House 3
+13794 killhouse Chinese_House 3
+13794 place ABRM
+13794 produce ABRM
+13794 place ETNK
+13794 produce ETNK
+13854 place GAPILE
+13854 killhouse Latin_House 3
+13854 killhouse Chinese_House 3
+13854 place ABRM
+13854 produce ABRM
+13854 place ETNK
+13854 produce ETNK
+13914 place GAPILE
+13914 killhouse Latin_House 3
+13914 killhouse Chinese_House 3
+13914 place ABRM
+13914 produce ABRM
+13914 place ETNK
+13914 produce ETNK
+13974 place GAPILE
+13974 killhouse Latin_House 3
+13974 killhouse Chinese_House 3
+13974 place ABRM
+13974 produce ABRM
+13974 place ETNK
+13974 produce ETNK
+14034 place GAPILE
+14034 killhouse Latin_House 3
+14034 killhouse Chinese_House 3
+14034 place ABRM
+14034 produce ABRM
+14034 place ETNK
+14034 produce ETNK
+14094 place GAPILE
+14094 killhouse Latin_House 3
+14094 killhouse Chinese_House 3
+14094 place ABRM
+14094 produce ABRM
+14094 place ETNK
+14094 produce ETNK
+14154 place GAPILE
+14154 killhouse Latin_House 3
+14154 killhouse Chinese_House 3
+14154 place ABRM
+14154 produce ABRM
+14154 place ETNK
+14154 produce ETNK
+14214 place GAPILE
+14214 killhouse Latin_House 3
+14214 killhouse Chinese_House 3
+14214 place ABRM
+14214 produce ABRM
+14214 place ETNK
+14214 produce ETNK
+14274 place GAPILE
+14274 killhouse Latin_House 3
+14274 killhouse Chinese_House 3
+14274 place ABRM
+14274 produce ABRM
+14274 place ETNK
+14274 produce ETNK
+14314 produce GAWEAP
+14315 place GAWEAP
+14315 killhouse Latin_House 3
+14315 killhouse Chinese_House 3
+14315 place ABRM
+14315 produce ABRM
+14315 place ETNK
+14315 produce ETNK
+14375 place GAWEAP
+14375 killhouse Latin_House 3
+14375 killhouse Chinese_House 3
+14375 place ABRM
+14375 produce ABRM
+14375 place ETNK
+14375 produce ETNK
+14435 place GAWEAP
+14435 killhouse Latin_House 3
+14435 killhouse Chinese_House 3
+14435 place ABRM
+14435 produce ABRM
+14435 place ETNK
+14435 produce ETNK
+14495 place GAWEAP
+14495 killhouse Latin_House 3
+14495 killhouse Chinese_House 3
+14495 place ABRM
+14495 produce ABRM
+14495 place ETNK
+14495 produce ETNK
+14555 place GAWEAP
+14555 killhouse Latin_House 3
+14555 killhouse Chinese_House 3
+14555 place ABRM
+14555 produce ABRM
+14555 place ETNK
+14555 produce ETNK
+14615 place GAWEAP
+14615 killhouse Latin_House 3
+14615 killhouse Chinese_House 3
+14615 place ABRM
+14615 produce ABRM
+14615 place ETNK
+14615 produce ETNK
+14675 place GAWEAP
+14675 killhouse Latin_House 3
+14675 killhouse Chinese_House 3
+14675 place ABRM
+14675 produce ABRM
+14675 place ETNK
+14675 produce ETNK
+14735 place GAWEAP
+14735 killhouse Latin_House 3
+14735 killhouse Chinese_House 3
+14735 place ABRM
+14735 produce ABRM
+14735 place ETNK
+14735 produce ETNK
+14795 place GAWEAP
+14795 killhouse Latin_House 3
+14795 killhouse Chinese_House 3
+14795 place ABRM
+14795 produce ABRM
+14795 place ETNK
+14795 produce ETNK
+14855 place GAWEAP
+14855 killhouse Latin_House 3
+14855 killhouse Chinese_House 3
+14855 place ABRM
+14855 produce ABRM
+14855 place ETNK
+14855 produce ETNK
+14915 place GAWEAP
+14915 killhouse Latin_House 3
+14915 killhouse Chinese_House 3
+14915 place ABRM
+14915 produce ABRM
+14915 place ETNK
+14915 produce ETNK
+14975 place GAWEAP
+14975 killhouse Latin_House 3
+14975 killhouse Chinese_House 3
+14975 place ABRM
+14975 produce ABRM
+14975 place ETNK
+14975 produce ETNK
+15035 place GAWEAP
+15035 killhouse Latin_House 3
+15035 killhouse Chinese_House 3
+15035 place ABRM
+15035 produce ABRM
+15035 place ETNK
+15035 produce ETNK
+15095 place GAWEAP
+15095 killhouse Latin_House 3
+15095 killhouse Chinese_House 3
+15095 place ABRM
+15095 produce ABRM
+15095 place ETNK
+15095 produce ETNK
+15155 place GAWEAP
+15155 killhouse Latin_House 3
+15155 killhouse Chinese_House 3
+15155 place ABRM
+15155 produce ABRM
+15155 place ETNK
+15155 produce ETNK
+15215 place GAWEAP
+15215 killhouse Latin_House 3
+15215 killhouse Chinese_House 3
+15215 place ABRM
+15215 produce ABRM
+15215 place ETNK
+15215 produce ETNK
+15275 place GAWEAP
+15275 killhouse Latin_House 3
+15275 killhouse Chinese_House 3
+15275 place ABRM
+15275 produce ABRM
+15275 place ETNK
+15275 produce ETNK
+15335 place GAWEAP
+15335 killhouse Latin_House 3
+15335 killhouse Chinese_House 3
+15335 place ABRM
+15335 produce ABRM
+15335 place ETNK
+15335 produce ETNK
+15395 place GAWEAP
+15395 killhouse Latin_House 3
+15395 killhouse Chinese_House 3
+15395 place ABRM
+15395 produce ABRM
+15395 place ETNK
+15395 produce ETNK
+15455 place GAWEAP
+15455 killhouse Latin_House 3
+15455 killhouse Chinese_House 3
+15455 place ABRM
+15455 produce ABRM
+15455 place ETNK
+15455 produce ETNK
+15515 place GAWEAP
+15515 killhouse Latin_House 3
+15515 killhouse Chinese_House 3
+15515 place ABRM
+15515 produce ABRM
+15515 place ETNK
+15515 produce ETNK
+15575 place GAWEAP
+15575 killhouse Latin_House 3
+15575 killhouse Chinese_House 3
+15575 place ABRM
+15575 produce ABRM
+15575 place ETNK
+15575 produce ETNK
+15615 killhouse Latin_House 3
+15615 killhouse Chinese_House 3
+15615 place ABRM
+15615 produce ABRM
+15615 place ETNK
+15615 produce ETNK
+15675 killhouse Latin_House 3
+15675 killhouse Chinese_House 3
+15675 place ABRM
+15675 produce ABRM
+15675 place ETNK
+15675 produce ETNK
+15735 killhouse Latin_House 3
+15735 killhouse Chinese_House 3
+15735 place ABRM
+15735 produce ABRM
+15735 place ETNK
+15735 produce ETNK
+15795 killhouse Latin_House 3
+15795 killhouse Chinese_House 3
+15795 place ABRM
+15795 produce ABRM
+15795 place ETNK
+15795 produce ETNK
+15855 killhouse Latin_House 3
+15855 killhouse Chinese_House 3
+15855 place ABRM
+15855 produce ABRM
+15855 place ETNK
+15855 produce ETNK
+15915 killhouse Latin_House 3
+15915 killhouse Chinese_House 3
+15915 place ABRM
+15915 produce ABRM
+15915 place ETNK
+15915 produce ETNK
+15975 killhouse Latin_House 3
+15975 killhouse Chinese_House 3
+15975 place ABRM
+15975 produce ABRM
+15975 place ETNK
+15975 produce ETNK
+16035 killhouse Latin_House 3
+16035 killhouse Chinese_House 3
+16035 place ABRM
+16035 produce ABRM
+16035 place ETNK
+16035 produce ETNK
+16095 killhouse Latin_House 3
+16095 killhouse Chinese_House 3
+16095 place ABRM
+16095 produce ABRM
+16095 place ETNK
+16095 produce ETNK
+16155 killhouse Latin_House 3
+16155 killhouse Chinese_House 3
+16155 place ABRM
+16155 produce ABRM
+16155 place ETNK
+16155 produce ETNK
+16215 killhouse Latin_House 3
+16215 killhouse Chinese_House 3
+16215 place ABRM
+16215 produce ABRM
+16215 place ETNK
+16215 produce ETNK
+16275 killhouse Latin_House 3
+16275 killhouse Chinese_House 3
+16275 place ABRM
+16275 produce ABRM
+16275 place ETNK
+16275 produce ETNK
+16335 killhouse Latin_House 3
+16335 killhouse Chinese_House 3
+16335 place ABRM
+16335 produce ABRM
+16335 place ETNK
+16335 produce ETNK
+16395 killhouse Latin_House 3
+16395 killhouse Chinese_House 3
+16395 place ABRM
+16395 produce ABRM
+16395 place ETNK
+16395 produce ETNK
+16455 killhouse Latin_House 3
+16455 killhouse Chinese_House 3
+16455 place ABRM
+16455 produce ABRM
+16455 place ETNK
+16455 produce ETNK
+16515 killhouse Latin_House 3
+16515 killhouse Chinese_House 3
+16515 place ABRM
+16515 produce ABRM
+16515 place ETNK
+16515 produce ETNK
+16575 killhouse Latin_House 3
+16575 killhouse Chinese_House 3
+16575 place ABRM
+16575 produce ABRM
+16575 place ETNK
+16575 produce ETNK
+16635 killhouse Latin_House 3
+16635 killhouse Chinese_House 3
+16635 place ABRM
+16635 produce ABRM
+16635 place ETNK
+16635 produce ETNK
+16695 killhouse Latin_House 3
+16695 killhouse Chinese_House 3
+16695 place ABRM
+16695 produce ABRM
+16695 place ETNK
+16695 produce ETNK
+16755 killhouse Latin_House 3
+16755 killhouse Chinese_House 3
+16755 place ABRM
+16755 produce ABRM
+16755 place ETNK
+16755 produce ETNK
+16815 killhouse Latin_House 3
+16815 killhouse Chinese_House 3
+16815 place ABRM
+16815 produce ABRM
+16815 place ETNK
+16815 produce ETNK
+16875 killhouse Latin_House 3
+16875 killhouse Chinese_House 3
+16875 place ABRM
+16875 produce ABRM
+16875 place ETNK
+16875 produce ETNK
+16935 killhouse Latin_House 3
+16935 killhouse Chinese_House 3
+16935 place ABRM
+16935 produce ABRM
+16935 place ETNK
+16935 produce ETNK
+16995 killhouse Latin_House 3
+16995 killhouse Chinese_House 3
+16995 place ABRM
+16995 produce ABRM
+16995 place ETNK
+16995 produce ETNK
+17055 killhouse Latin_House 3
+17055 killhouse Chinese_House 3
+17055 place ABRM
+17055 produce ABRM
+17055 place ETNK
+17055 produce ETNK
+17115 killhouse Latin_House 3
+17115 killhouse Chinese_House 3
+17115 place ABRM
+17115 produce ABRM
+17115 place ETNK
+17115 produce ETNK
+17175 killhouse Latin_House 3
+17175 killhouse Chinese_House 3
+17175 place ABRM
+17175 produce ABRM
+17175 place ETNK
+17175 produce ETNK
+17235 killhouse Latin_House 3
+17235 killhouse Chinese_House 3
+17235 place ABRM
+17235 produce ABRM
+17235 place ETNK
+17235 produce ETNK
+17295 killhouse Latin_House 3
+17295 killhouse Chinese_House 3
+17295 place ABRM
+17295 produce ABRM
+17295 place ETNK
+17295 produce ETNK
+17355 killhouse Latin_House 3
+17355 killhouse Chinese_House 3
+17355 place ABRM
+17355 produce ABRM
+17355 place ETNK
+17355 produce ETNK
+17415 killhouse Latin_House 3
+17415 killhouse Chinese_House 3
+17415 place ABRM
+17415 produce ABRM
+17415 place ETNK
+17415 produce ETNK
+17475 killhouse Latin_House 3
+17475 killhouse Chinese_House 3
+17475 place ABRM
+17475 produce ABRM
+17475 place ETNK
+17475 produce ETNK
+17535 killhouse Latin_House 3
+17535 killhouse Chinese_House 3
+17535 place ABRM
+17535 produce ABRM
+17535 place ETNK
+17535 produce ETNK
+17595 killhouse Latin_House 3
+17595 killhouse Chinese_House 3
+17595 place ABRM
+17595 produce ABRM
+17595 place ETNK
+17595 produce ETNK
+17655 killhouse Latin_House 3
+17655 killhouse Chinese_House 3
+17655 place ABRM
+17655 produce ABRM
+17655 place ETNK
+17655 produce ETNK
+17715 killhouse Latin_House 3
+17715 killhouse Chinese_House 3
+17715 place ABRM
+17715 produce ABRM
+17715 place ETNK
+17715 produce ETNK
+17775 killhouse Latin_House 3
+17775 killhouse Chinese_House 3
+17775 place ABRM
+17775 produce ABRM
+17775 place ETNK
+17775 produce ETNK
+17835 killhouse Latin_House 3
+17835 killhouse Chinese_House 3
+17835 place ABRM
+17835 produce ABRM
+17835 place ETNK
+17835 produce ETNK
+17895 killhouse Latin_House 3
+17895 killhouse Chinese_House 3
+17895 place ABRM
+17895 produce ABRM
+17895 place ETNK
+17895 produce ETNK
+17955 killhouse Latin_House 3
+17955 killhouse Chinese_House 3
+17955 place ABRM
+17955 produce ABRM
+17955 place ETNK
+17955 produce ETNK
+18015 killhouse Latin_House 3
+18015 killhouse Chinese_House 3
+18015 place ABRM
+18015 produce ABRM
+18015 place ETNK
+18015 produce ETNK
+18075 killhouse Latin_House 3
+18075 killhouse Chinese_House 3
+18075 place ABRM
+18075 produce ABRM
+18075 place ETNK
+18075 produce ETNK
+18135 killhouse Latin_House 3
+18135 killhouse Chinese_House 3
+18135 place ABRM
+18135 produce ABRM
+18135 place ETNK
+18135 produce ETNK
+18195 killhouse Latin_House 3
+18195 killhouse Chinese_House 3
+18195 place ABRM
+18195 produce ABRM
+18195 place ETNK
+18195 produce ETNK
+18255 killhouse Latin_House 3
+18255 killhouse Chinese_House 3
+18255 place ABRM
+18255 produce ABRM
+18255 place ETNK
+18255 produce ETNK
+18315 killhouse Latin_House 3
+18315 killhouse Chinese_House 3
+18315 place ABRM
+18315 produce ABRM
+18315 place ETNK
+18315 produce ETNK
+18375 killhouse Latin_House 3
+18375 killhouse Chinese_House 3
+18375 place ABRM
+18375 produce ABRM
+18375 place ETNK
+18375 produce ETNK
+18435 killhouse Latin_House 3
+18435 killhouse Chinese_House 3
+18435 place ABRM
+18435 produce ABRM
+18435 place ETNK
+18435 produce ETNK
+18495 killhouse Latin_House 3
+18495 killhouse Chinese_House 3
+18495 place ABRM
+18495 produce ABRM
+18495 place ETNK
+18495 produce ETNK
+18555 killhouse Latin_House 3
+18555 killhouse Chinese_House 3
+18555 place ABRM
+18555 produce ABRM
+18555 place ETNK
+18555 produce ETNK
+18616 killhouse Latin_House 3
+18616 killhouse Chinese_House 3
+18616 place ABRM
+18616 produce ABRM
+18616 place ETNK
+18616 produce ETNK
+18616 strikeobj NAPRIS 99 42 1 all
+18646 waitgone NAPRIS 99 42 1 700
+18647 killhouse Latin_House 3
+18647 killhouse Chinese_House 3
+18647 place ABRM
+18647 produce ABRM
+18647 place ETNK
+18647 produce ETNK
+18647 strikeobj NAPRIS 99 42 1 all
+18677 waitgone NAPRIS 99 42 1 700
+18678 killhouse Latin_House 3
+18678 killhouse Chinese_House 3
+18678 place ABRM
+18678 produce ABRM
+18678 place ETNK
+18678 produce ETNK
+18678 strikeobj NAREFN 101 37 1 all
+18708 waitgone NAREFN 101 37 1 700
+18709 killhouse Latin_House 3
+18709 killhouse Chinese_House 3
+18709 place ABRM
+18709 produce ABRM
+18709 place ETNK
+18709 produce ETNK
+18709 strikeobj NAREFN 101 37 1 all
+18739 waitgone NAREFN 101 37 1 700
+18740 killhouse Latin_House 3
+18740 killhouse Chinese_House 3
+18740 place ABRM
+18740 produce ABRM
+18740 place ETNK
+18740 produce ETNK
+18740 strikeobj NANRCT 94 29 1 all
+18770 waitgone NANRCT 94 29 1 700
+18771 killhouse Latin_House 3
+18771 killhouse Chinese_House 3
+18771 place ABRM
+18771 produce ABRM
+18771 place ETNK
+18771 produce ETNK
+18771 strikeobj NANRCT 94 29 1 all
+18801 waitgone NANRCT 94 29 1 700
+18802 killhouse Latin_House 3
+18802 killhouse Chinese_House 3
+18802 place ABRM
+18802 produce ABRM
+18802 place ETNK
+18802 produce ETNK
+18802 strikeobj NARADR 84 53 1 all
+18832 waitgone NARADR 84 53 1 700
+18833 killhouse Latin_House 3
+18833 killhouse Chinese_House 3
+18833 place ABRM
+18833 produce ABRM
+18833 place ETNK
+18833 produce ETNK
+18833 strikeobj NARADR 84 53 1 all
+18863 waitgone NARADR 84 53 1 700
+18864 killhouse Latin_House 3
+18864 killhouse Chinese_House 3
+18864 place ABRM
+18864 produce ABRM
+18864 place ETNK
+18864 produce ETNK
+18864 strikeobj * 100 60 300 all
+18865 waitgone * 100 60 300 400
+18866 killhouse Latin_House 3
+18866 killhouse Chinese_House 3
+18866 place ABRM
+18866 produce ABRM
+18866 place ETNK
+18866 produce ETNK
+18866 strikeobj * 100 60 300 all
+18867 waitgone * 100 60 300 400
+18868 killhouse Latin_House 3
+18868 killhouse Chinese_House 3
+18868 place ABRM
+18868 produce ABRM
+18868 place ETNK
+18868 produce ETNK
+18868 strikeobj * 100 60 300 all
+18869 waitgone * 100 60 300 400
+18870 strikeobj GACNST 100 60 300 all
+18870 strikeobj NACNST 100 60 300 all
+18870 strikeobj YACNST 100 60 300 all
+18870 strikeobj GAWEAP 100 60 300 all
+18870 strikeobj NAWEAP 100 60 300 all
+18870 strikeobj YAWEAP 100 60 300 all
+18870 strikeobj GAAIRC 100 60 300 all
+18870 strikeobj GAYARD 100 60 300 all
+18870 strikeobj NAYARD 100 60 300 all
+18870 strikeobj YAYARD 100 60 300 all
+18870 strikeobj GAPILE 100 60 300 all
+18870 strikeobj NAHAND 100 60 300 all
+18870 strikeobj YABRCK 100 60 300 all
+18870 killhouse Latin_House 3
+18870 killhouse Chinese_House 3
+18870 place ABRM
+18870 produce ABRM
+18870 place ETNK
+18870 produce ETNK
+19070 killhouse Latin_House 3
+19070 killhouse Chinese_House 3
+19070 place ABRM
+19070 produce ABRM
+19070 place ETNK
+19070 produce ETNK
+19270 killhouse Latin_House 3
+19270 killhouse Chinese_House 3
+19270 place ABRM
+19270 produce ABRM
+19270 place ETNK
+19270 produce ETNK
+19470 killhouse Latin_House 3
+19470 killhouse Chinese_House 3
+19470 place ABRM
+19470 produce ABRM
+19470 place ETNK
+19470 produce ETNK
+19470 strikeobj * 100 60 300 all
+19471 waitgone * 100 60 300 400
+19472 killhouse Latin_House 3
+19472 killhouse Chinese_House 3
+19472 place ABRM
+19472 produce ABRM
+19472 place ETNK
+19472 produce ETNK
+19472 strikeobj * 100 60 300 all
+19473 waitgone * 100 60 300 400
+19474 killhouse Latin_House 3
+19474 killhouse Chinese_House 3
+19474 place ABRM
+19474 produce ABRM
+19474 place ETNK
+19474 produce ETNK
+19474 strikeobj * 100 60 300 all
+19475 waitgone * 100 60 300 400
+19476 killhouse Latin_House 3
+19476 killhouse Chinese_House 3
+19476 place ABRM
+19476 produce ABRM
+19476 place ETNK
+19476 produce ETNK
+19476 strikeobj * 100 60 300 all
+19477 waitgone * 100 60 300 400
+19478 strikeobj GACNST 100 60 300 all
+19478 strikeobj NACNST 100 60 300 all
+19478 strikeobj YACNST 100 60 300 all
+19478 strikeobj GAWEAP 100 60 300 all
+19478 strikeobj NAWEAP 100 60 300 all
+19478 strikeobj YAWEAP 100 60 300 all
+19478 strikeobj GAAIRC 100 60 300 all
+19478 strikeobj GAYARD 100 60 300 all
+19478 strikeobj NAYARD 100 60 300 all
+19478 strikeobj YAYARD 100 60 300 all
+19478 strikeobj GAPILE 100 60 300 all
+19478 strikeobj NAHAND 100 60 300 all
+19478 strikeobj YABRCK 100 60 300 all
+19478 killhouse Latin_House 3
+19478 killhouse Chinese_House 3
+19478 place ABRM
+19478 produce ABRM
+19478 place ETNK
+19478 produce ETNK
+19678 killhouse Latin_House 3
+19678 killhouse Chinese_House 3
+19678 place ABRM
+19678 produce ABRM
+19678 place ETNK
+19678 produce ETNK
+19878 killhouse Latin_House 3
+19878 killhouse Chinese_House 3
+19878 place ABRM
+19878 produce ABRM
+19878 place ETNK
+19878 produce ETNK
+20078 killhouse Latin_House 3
+20078 killhouse Chinese_House 3
+20078 place ABRM
+20078 produce ABRM
+20078 place ETNK
+20078 produce ETNK
+20078 strikeobj * 100 60 300 all
+20079 waitgone * 100 60 300 400
+20080 killhouse Latin_House 3
+20080 killhouse Chinese_House 3
+20080 place ABRM
+20080 produce ABRM
+20080 place ETNK
+20080 produce ETNK
+20080 strikeobj * 100 60 300 all
+20081 waitgone * 100 60 300 400
+20082 killhouse Latin_House 3
+20082 killhouse Chinese_House 3
+20082 place ABRM
+20082 produce ABRM
+20082 place ETNK
+20082 produce ETNK
+20082 strikeobj * 100 60 300 all
+20083 waitgone * 100 60 300 400
+20084 killhouse Latin_House 3
+20084 killhouse Chinese_House 3
+20084 place ABRM
+20084 produce ABRM
+20084 place ETNK
+20084 produce ETNK
+20084 strikeobj * 100 60 300 all
+20085 waitgone * 100 60 300 400
+20086 strikeobj GACNST 100 60 300 all
+20086 strikeobj NACNST 100 60 300 all
+20086 strikeobj YACNST 100 60 300 all
+20086 strikeobj GAWEAP 100 60 300 all
+20086 strikeobj NAWEAP 100 60 300 all
+20086 strikeobj YAWEAP 100 60 300 all
+20086 strikeobj GAAIRC 100 60 300 all
+20086 strikeobj GAYARD 100 60 300 all
+20086 strikeobj NAYARD 100 60 300 all
+20086 strikeobj YAYARD 100 60 300 all
+20086 strikeobj GAPILE 100 60 300 all
+20086 strikeobj NAHAND 100 60 300 all
+20086 strikeobj YABRCK 100 60 300 all
+20086 killhouse Latin_House 3
+20086 killhouse Chinese_House 3
+20086 place ABRM
+20086 produce ABRM
+20086 place ETNK
+20086 produce ETNK
+20286 killhouse Latin_House 3
+20286 killhouse Chinese_House 3
+20286 place ABRM
+20286 produce ABRM
+20286 place ETNK
+20286 produce ETNK
+20486 killhouse Latin_House 3
+20486 killhouse Chinese_House 3
+20486 place ABRM
+20486 produce ABRM
+20486 place ETNK
+20486 produce ETNK
+20686 killhouse Latin_House 3
+20686 killhouse Chinese_House 3
+20686 place ABRM
+20686 produce ABRM
+20686 place ETNK
+20686 produce ETNK
+20686 strikeobj * 100 60 300 all
+20687 waitgone * 100 60 300 400
+20688 killhouse Latin_House 3
+20688 killhouse Chinese_House 3
+20688 place ABRM
+20688 produce ABRM
+20688 place ETNK
+20688 produce ETNK
+20688 strikeobj * 100 60 300 all
+20689 waitgone * 100 60 300 400
+20690 killhouse Latin_House 3
+20690 killhouse Chinese_House 3
+20690 place ABRM
+20690 produce ABRM
+20690 place ETNK
+20690 produce ETNK
+20690 strikeobj * 100 60 300 all
+20691 waitgone * 100 60 300 400
+20692 killhouse Latin_House 3
+20692 killhouse Chinese_House 3
+20692 place ABRM
+20692 produce ABRM
+20692 place ETNK
+20692 produce ETNK
+20692 strikeobj * 100 60 300 all
+20693 waitgone * 100 60 300 400
+20694 strikeobj GACNST 100 60 300 all
+20694 strikeobj NACNST 100 60 300 all
+20694 strikeobj YACNST 100 60 300 all
+20694 strikeobj GAWEAP 100 60 300 all
+20694 strikeobj NAWEAP 100 60 300 all
+20694 strikeobj YAWEAP 100 60 300 all
+20694 strikeobj GAAIRC 100 60 300 all
+20694 strikeobj GAYARD 100 60 300 all
+20694 strikeobj NAYARD 100 60 300 all
+20694 strikeobj YAYARD 100 60 300 all
+20694 strikeobj GAPILE 100 60 300 all
+20694 strikeobj NAHAND 100 60 300 all
+20694 strikeobj YABRCK 100 60 300 all
+20694 killhouse Latin_House 3
+20694 killhouse Chinese_House 3
+20694 place ABRM
+20694 produce ABRM
+20694 place ETNK
+20694 produce ETNK
+20894 killhouse Latin_House 3
+20894 killhouse Chinese_House 3
+20894 place ABRM
+20894 produce ABRM
+20894 place ETNK
+20894 produce ETNK
+21094 killhouse Latin_House 3
+21094 killhouse Chinese_House 3
+21094 place ABRM
+21094 produce ABRM
+21094 place ETNK
+21094 produce ETNK
+21294 killhouse Latin_House 3
+21294 killhouse Chinese_House 3
+21294 place ABRM
+21294 produce ABRM
+21294 place ETNK
+21294 produce ETNK
+21294 strikeobj * 100 60 300 all
+21295 waitgone * 100 60 300 400
+21296 killhouse Latin_House 3
+21296 killhouse Chinese_House 3
+21296 place ABRM
+21296 produce ABRM
+21296 place ETNK
+21296 produce ETNK
+21296 strikeobj * 100 60 300 all
+21297 waitgone * 100 60 300 400
+21298 killhouse Latin_House 3
+21298 killhouse Chinese_House 3
+21298 place ABRM
+21298 produce ABRM
+21298 place ETNK
+21298 produce ETNK
+21298 strikeobj * 100 60 300 all
+21299 waitgone * 100 60 300 400
+21300 killhouse Latin_House 3
+21300 killhouse Chinese_House 3
+21300 place ABRM
+21300 produce ABRM
+21300 place ETNK
+21300 produce ETNK
+21300 strikeobj * 100 60 300 all
+21301 waitgone * 100 60 300 400
+21302 strikeobj GACNST 100 60 300 all
+21302 strikeobj NACNST 100 60 300 all
+21302 strikeobj YACNST 100 60 300 all
+21302 strikeobj GAWEAP 100 60 300 all
+21302 strikeobj NAWEAP 100 60 300 all
+21302 strikeobj YAWEAP 100 60 300 all
+21302 strikeobj GAAIRC 100 60 300 all
+21302 strikeobj GAYARD 100 60 300 all
+21302 strikeobj NAYARD 100 60 300 all
+21302 strikeobj YAYARD 100 60 300 all
+21302 strikeobj GAPILE 100 60 300 all
+21302 strikeobj NAHAND 100 60 300 all
+21302 strikeobj YABRCK 100 60 300 all
+21302 killhouse Latin_House 3
+21302 killhouse Chinese_House 3
+21302 place ABRM
+21302 produce ABRM
+21302 place ETNK
+21302 produce ETNK
+21502 killhouse Latin_House 3
+21502 killhouse Chinese_House 3
+21502 place ABRM
+21502 produce ABRM
+21502 place ETNK
+21502 produce ETNK
+21702 killhouse Latin_House 3
+21702 killhouse Chinese_House 3
+21702 place ABRM
+21702 produce ABRM
+21702 place ETNK
+21702 produce ETNK
+21902 killhouse Latin_House 3
+21902 killhouse Chinese_House 3
+21902 place ABRM
+21902 produce ABRM
+21902 place ETNK
+21902 produce ETNK
+21902 strikeobj * 100 60 300 all
+21903 waitgone * 100 60 300 400
+21905 waittrigger 01000170 3000
+22206 quit

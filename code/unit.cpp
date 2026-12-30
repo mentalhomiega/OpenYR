@@ -130,6 +130,7 @@
 #include "combat.h"
 #include "conquer.h"
 #include "dbgprint.h"
+#include "debugmode.h"
 #include "objectkeyrules.h"
 #include "draw.h"
 #include "drive.h"
@@ -2977,10 +2978,10 @@ bool UnitClass::Is_Composite_Fudged(void) const
 }
 
 
-// Where a rectangle of the scratch surface lands on the destination. The unit is composed at (80, 80) there.
+// Where a rectangle of the scratch surface lands on the destination. The unit is composed at its center.
 static Rect Composite_Screen_Rect(Rect const & dirty, Point2D drawpoint)
 {
-	return(Rect(drawpoint.X + dirty.X - 80, drawpoint.Y + dirty.Y - 80, dirty.Width, dirty.Height));
+	return(Rect(drawpoint.X + dirty.X - UNIT_COMPOSITE_CENTER, drawpoint.Y + dirty.Y - UNIT_COMPOSITE_CENTER, dirty.Width, dirty.Height));
 }
 
 
@@ -3050,7 +3051,7 @@ void UnitClass::Unit_Blit_Voxel(Surface & surface, Point2D drawpoint, Rect clipr
 	Rect rect = Composite_Screen_Rect(UnitCompositeDirtyRect, drawpoint);
 
 	if (IsSinking && SinkingYOffset == 0) {
-		Calculate_Sinking_Offset(rect.Y + cliprect.Y, UnitCompositeDirtyRect.Height);
+		Set_Sinking_Waterline(rect.Y + rect.Height);
 	}
 
 	if (fudge) {
@@ -3082,7 +3083,7 @@ void UnitClass::Unit_Blit_Voxel(Surface & surface, Point2D drawpoint, Rect clipr
 /// <param name="drawpoint">The pixel position to center the unit upon.</param>
 /// <param name="cliprect">The clipping rectangle to draw within.</param>
 /// <param name="brightness">The lighting level to blit the unit at.</param>
-/// <param name="entry">The cached composite, captured from the scratch surface with the unit at (80, 80).</param>
+/// <param name="entry">The cached composite, captured from the scratch surface with the unit at its center.</param>
 /// <returns>Returns false, with nothing drawn, for a vehicle that is not in the plain visual state, is
 /// sinking, warping or sorted in two pieces, a draw that the clip cuts, or a pass with the shadow plane
 /// on or an emissive draw strength set. Those go through the scratch surface.</returns>
@@ -3095,7 +3096,7 @@ bool UnitClass::Unit_Blit_Composite(Surface & surface, Point2D drawpoint, Rect c
 		return(false);
 	}
 
-	Rect const dirty(Point2D(entry.X + 80, entry.Y + 80), entry.Width, entry.Height);
+	Rect const dirty(Point2D(entry.X + UNIT_COMPOSITE_CENTER, entry.Y + UNIT_COMPOSITE_CENTER), entry.Width, entry.Height);
 	Rect const rect = Composite_Screen_Rect(dirty, drawpoint);
 
 	// A composite wholly outside the clip draws nothing in the scratch route either. A clipped one takes
@@ -3223,7 +3224,7 @@ void UnitClass::Unit_Draw_Voxel(Point2D xdrawpoint, Rect xcliprect, int brightne
 	Surface * old_surface = LogicalSurface;
 	if (has_turret) {
 		LogicalSurface = EightBitSurface;
-		drawpoint = Point2D(80, 80);
+		drawpoint = Point2D(UNIT_COMPOSITE_CENTER, UNIT_COMPOSITE_CENTER);
 		flags = ShapeFlags_Type(SHAPE_ALPHA|SHAPE_ZGRAD);
 		cliprect = LogicalSurface->Get_Rect();
 		IsCompositingToEightBitSurface = true;
@@ -3529,7 +3530,7 @@ void UnitClass::Unit_Draw_Shape(Point2D xdrawpoint, Rect xcliprect, int brightne
 
 		Surface * old_surface = LogicalSurface;
 		LogicalSurface = EightBitSurface;
-		Point2D pt = Point2D(80,80);
+		Point2D pt = Point2D(UNIT_COMPOSITE_CENTER, UNIT_COMPOSITE_CENTER);
 
 		Matrix3D nmtx;
 		Rect srect = LogicalSurface->Get_Rect();
@@ -3682,13 +3683,13 @@ bool UnitClass::Is_Omni_Crushable(TechnoClass const * object) const
 
 /// <summary>
 /// Can this vehicle crush the object, as ObjectClass::IsCrushable (0x5F6CD0) decides. Allies are
-/// not excluded here, so callers apply their own ally rule.
+/// not excluded here, so callers apply their own ally rule. The invulnerable cheat protects from it.
 /// </summary>
 /// <param name="object">The occupant or path blocker to test.</param>
 /// <returns>bool; Is the object a valid target for crushing by this vehicle?</returns>
 bool UnitClass::Can_Crush(ObjectClass const * object) const
 {
-	if (object == NULL) return(false);
+	if (object == NULL || Debug_Blocks_Damage(object)) return(false);
 	if (!object->Is_Techno()) return(object->Class_Of()->IsCrushable);
 
 	TechnoClass const * techno = static_cast<TechnoClass const *>(object);

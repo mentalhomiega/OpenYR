@@ -1,244 +1,3092 @@
-; Mental Omega Allied Special Op: Gridlock (AGRID): the chain to the win is short: entering both Rocket Control Units (YARCON at 118,212 and 124,212, tags 607 and 614) sets locals 83 and 84, trigger 533 enables 539, then 374 (Objective 2 Complete), 461 and the win 469 nine seconds later; the missile-timer triggers only add a loss when it runs out. Forced: two engineers granted next to the units (the army starts 170 cells north in the Epsilon area) and ordered in with capture, the PsiCorps, Latin, PC2 and PC3 units killed every 10 frames and their YAGGUN, YARAIL, YARIFTAI, YAPSIS, NACLON and YAHADE structures killed (a player fights through that base).
-; The Iron Curtain Devices (NAIRON) go first: while one stands, a house allied with the owner of the two units shields them and no engineer can enter; the last shield runs out within 500 frames.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent104 -Script tests/autotest/mo-grid-win.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied Special Op 5: Gridlock [AGRID] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-grid-win.txt -Mods MentalOmega -Map AGRID.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The player builds a base, his tanks destroy the three Iron Curtains, and two engineers take the control centers of the rocket.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: UnitedStates House win" near frame 24500 by trigger 01000469.
 1 triggerlog 1
-150 killhouse PsiCorps 2
-150 killhouse Latin 2
-150 killhouse PC2 2
-150 killhouse PC3 2
-150 kill YAGGUN
-150 kill YARAIL
-150 kill YARIFTAI
-150 kill YAPSIS
-150 kill NACLON
-150 kill YAHADE
-150 kill NAIRON
-160 killhouse PsiCorps 2
-160 killhouse Latin 2
-160 killhouse PC2 2
-160 killhouse PC3 2
-170 killhouse PsiCorps 2
-170 killhouse Latin 2
-170 killhouse PC2 2
-170 killhouse PC3 2
-180 killhouse PsiCorps 2
-180 killhouse Latin 2
-180 killhouse PC2 2
-180 killhouse PC3 2
-190 killhouse PsiCorps 2
-190 killhouse Latin 2
-190 killhouse PC2 2
-190 killhouse PC3 2
-200 killhouse PsiCorps 2
-200 killhouse Latin 2
-200 killhouse PC2 2
-200 killhouse PC3 2
-220 killhouse PsiCorps 2
-220 killhouse Latin 2
-220 killhouse PC2 2
-220 killhouse PC3 2
-230 killhouse PsiCorps 2
-230 killhouse Latin 2
-230 killhouse PC2 2
-230 killhouse PC3 2
-240 killhouse PsiCorps 2
-240 killhouse Latin 2
-240 killhouse PC2 2
-240 killhouse PC3 2
-250 killhouse PsiCorps 2
-250 killhouse Latin 2
-250 killhouse PC2 2
-250 killhouse PC3 2
-250 kill YAGGUN
-250 kill YARAIL
-250 kill YARIFTAI
-250 kill YAPSIS
-250 kill NACLON
-250 kill YAHADE
-260 killhouse PsiCorps 2
-260 killhouse Latin 2
-260 killhouse PC2 2
-260 killhouse PC3 2
-270 killhouse PsiCorps 2
-270 killhouse Latin 2
-270 killhouse PC2 2
-270 killhouse PC3 2
-280 killhouse PsiCorps 2
-280 killhouse Latin 2
-280 killhouse PC2 2
-280 killhouse PC3 2
-290 killhouse PsiCorps 2
-290 killhouse Latin 2
-290 killhouse PC2 2
-290 killhouse PC3 2
-300 killhouse PsiCorps 2
-300 killhouse Latin 2
-300 killhouse PC2 2
-300 killhouse PC3 2
-310 killhouse PsiCorps 2
-310 killhouse Latin 2
-310 killhouse PC2 2
-310 killhouse PC3 2
-320 killhouse PsiCorps 2
-320 killhouse Latin 2
-320 killhouse PC2 2
-320 killhouse PC3 2
-330 killhouse PsiCorps 2
-330 killhouse Latin 2
-330 killhouse PC2 2
-330 killhouse PC3 2
-340 killhouse PsiCorps 2
-340 killhouse Latin 2
-340 killhouse PC2 2
-340 killhouse PC3 2
-350 killhouse PsiCorps 2
-350 killhouse Latin 2
-350 killhouse PC2 2
-350 killhouse PC3 2
-350 kill YAGGUN
-350 kill YARAIL
-350 kill YARIFTAI
-350 kill YAPSIS
-350 kill NACLON
-350 kill YAHADE
-360 killhouse PsiCorps 2
-360 killhouse Latin 2
-360 killhouse PC2 2
-360 killhouse PC3 2
-370 killhouse PsiCorps 2
-370 killhouse Latin 2
-370 killhouse PC2 2
-370 killhouse PC3 2
-380 killhouse PsiCorps 2
-380 killhouse Latin 2
-380 killhouse PC2 2
-380 killhouse PC3 2
-390 killhouse PsiCorps 2
-390 killhouse Latin 2
-390 killhouse PC2 2
-390 killhouse PC3 2
-400 killhouse PsiCorps 2
-400 killhouse Latin 2
-400 killhouse PC2 2
-400 killhouse PC3 2
-410 killhouse PsiCorps 2
-410 killhouse Latin 2
-410 killhouse PC2 2
-410 killhouse PC3 2
-420 killhouse PsiCorps 2
-420 killhouse Latin 2
-420 killhouse PC2 2
-420 killhouse PC3 2
-430 killhouse PsiCorps 2
-430 killhouse Latin 2
-430 killhouse PC2 2
-430 killhouse PC3 2
-440 killhouse PsiCorps 2
-440 killhouse Latin 2
-440 killhouse PC2 2
-440 killhouse PC3 2
-450 killhouse PsiCorps 2
-450 killhouse Latin 2
-450 killhouse PC2 2
-450 killhouse PC3 2
-460 killhouse PsiCorps 2
-460 killhouse Latin 2
-460 killhouse PC2 2
-460 killhouse PC3 2
-470 killhouse PsiCorps 2
-470 killhouse Latin 2
-470 killhouse PC2 2
-470 killhouse PC3 2
-480 killhouse PsiCorps 2
-480 killhouse Latin 2
-480 killhouse PC2 2
-480 killhouse PC3 2
-490 killhouse PsiCorps 2
-490 killhouse Latin 2
-490 killhouse PC2 2
-490 killhouse PC3 2
-500 killhouse PsiCorps 2
-500 killhouse Latin 2
-500 killhouse PC2 2
-500 killhouse PC3 2
-510 killhouse PsiCorps 2
-510 killhouse Latin 2
-510 killhouse PC2 2
-510 killhouse PC3 2
-520 killhouse PsiCorps 2
-520 killhouse Latin 2
-520 killhouse PC2 2
-520 killhouse PC3 2
-530 killhouse PsiCorps 2
-530 killhouse Latin 2
-530 killhouse PC2 2
-530 killhouse PC3 2
-540 killhouse PsiCorps 2
-540 killhouse Latin 2
-540 killhouse PC2 2
-540 killhouse PC3 2
-550 killhouse PsiCorps 2
-550 killhouse Latin 2
-550 killhouse PC2 2
-550 killhouse PC3 2
-560 killhouse PsiCorps 2
-560 killhouse Latin 2
-560 killhouse PC2 2
-560 killhouse PC3 2
-570 killhouse PsiCorps 2
-570 killhouse Latin 2
-570 killhouse PC2 2
-570 killhouse PC3 2
-580 killhouse PsiCorps 2
-580 killhouse Latin 2
-580 killhouse PC2 2
-580 killhouse PC3 2
-590 killhouse PsiCorps 2
-590 killhouse Latin 2
-590 killhouse PC2 2
-590 killhouse PC3 2
-600 grantunit ENGINEER 119 209
-600 grantunit ENGINEER 123 209
-600 killhouse PsiCorps 2
-600 killhouse Latin 2
-600 killhouse PC2 2
-600 killhouse PC3 2
-610 killhouse PsiCorps 2
-610 killhouse Latin 2
-610 killhouse PC2 2
-610 killhouse PC3 2
-620 killhouse PsiCorps 2
-620 killhouse Latin 2
-620 killhouse PC2 2
-620 killhouse PC3 2
-630 killhouse PsiCorps 2
-630 killhouse Latin 2
-630 killhouse PC2 2
-630 killhouse PC3 2
-640 killhouse PsiCorps 2
-640 killhouse Latin 2
-640 killhouse PC2 2
-640 killhouse PC3 2
-650 killhouse PsiCorps 2
-650 killhouse Latin 2
-650 killhouse PC2 2
-650 killhouse PC3 2
-660 killhouse PsiCorps 2
-660 killhouse Latin 2
-660 killhouse PC2 2
-660 killhouse PC3 2
-670 killhouse PsiCorps 2
-670 killhouse Latin 2
-670 killhouse PC2 2
-670 killhouse PC3 2
-680 killhouse PsiCorps 2
-680 killhouse Latin 2
-680 killhouse PC2 2
-680 killhouse PC3 2
-690 killhouse PsiCorps 2
-690 killhouse Latin 2
-690 killhouse PC2 2
-690 killhouse PC3 2
-800 capture ENGINEER 118 212 1
-801 capture ENGINEER 124 212 1
-1700 quit
+2 detaillog 0
+3 command DebugInvulnerable
+1710 planmove ABRM 118 86
+1710 planmove ETNK 118 86
+1710 planmove ROBO 118 86
+1710 planmove FV 118 86
+1710 planmove BASS 118 86
+1710 planmove COMA 118 86
+1710 planmove E1 118 86
+1710 planmove GGI 118 86
+1710 planmove ENFO 118 86
+1710 planmove RIOT 118 86
+1710 planmove GHOST 118 86
+1710 killhouse PsiCorps_House 3
+1710 killhouse Latin_House 3
+1710 killhouse PC2_House 3
+1710 killhouse PC3_House 3
+1710 killhouse ScorpionCell_House 3
+1710 killhouse Guild1_House 3
+1710 killhouse Guild2_House 3
+1710 place ABRM
+1710 produce ABRM
+2010 planmove ABRM 118 86
+2010 planmove ETNK 118 86
+2010 planmove ROBO 118 86
+2010 planmove FV 118 86
+2010 planmove BASS 118 86
+2010 planmove COMA 118 86
+2010 planmove E1 118 86
+2010 planmove GGI 118 86
+2010 planmove ENFO 118 86
+2010 planmove RIOT 118 86
+2010 planmove GHOST 118 86
+2010 killhouse PsiCorps_House 3
+2010 killhouse Latin_House 3
+2010 killhouse PC2_House 3
+2010 killhouse PC3_House 3
+2010 killhouse ScorpionCell_House 3
+2010 killhouse Guild1_House 3
+2010 killhouse Guild2_House 3
+2010 place ABRM
+2010 produce ABRM
+2310 strikeobj * 120 92 25 all
+2311 killhouse PsiCorps_House 3
+2311 killhouse Latin_House 3
+2311 killhouse PC2_House 3
+2311 killhouse PC3_House 3
+2311 killhouse ScorpionCell_House 3
+2311 killhouse Guild1_House 3
+2311 killhouse Guild2_House 3
+2311 place ABRM
+2311 produce ABRM
+2361 killhouse PsiCorps_House 3
+2361 killhouse Latin_House 3
+2361 killhouse PC2_House 3
+2361 killhouse PC3_House 3
+2361 killhouse ScorpionCell_House 3
+2361 killhouse Guild1_House 3
+2361 killhouse Guild2_House 3
+2361 place ABRM
+2361 produce ABRM
+2411 killhouse PsiCorps_House 3
+2411 killhouse Latin_House 3
+2411 killhouse PC2_House 3
+2411 killhouse PC3_House 3
+2411 killhouse ScorpionCell_House 3
+2411 killhouse Guild1_House 3
+2411 killhouse Guild2_House 3
+2411 place ABRM
+2411 produce ABRM
+2461 killhouse PsiCorps_House 3
+2461 killhouse Latin_House 3
+2461 killhouse PC2_House 3
+2461 killhouse PC3_House 3
+2461 killhouse ScorpionCell_House 3
+2461 killhouse Guild1_House 3
+2461 killhouse Guild2_House 3
+2461 place ABRM
+2461 produce ABRM
+2511 strikeobj * 120 92 25 all
+2512 killhouse PsiCorps_House 3
+2512 killhouse Latin_House 3
+2512 killhouse PC2_House 3
+2512 killhouse PC3_House 3
+2512 killhouse ScorpionCell_House 3
+2512 killhouse Guild1_House 3
+2512 killhouse Guild2_House 3
+2512 place ABRM
+2512 produce ABRM
+2562 killhouse PsiCorps_House 3
+2562 killhouse Latin_House 3
+2562 killhouse PC2_House 3
+2562 killhouse PC3_House 3
+2562 killhouse ScorpionCell_House 3
+2562 killhouse Guild1_House 3
+2562 killhouse Guild2_House 3
+2562 place ABRM
+2562 produce ABRM
+2612 killhouse PsiCorps_House 3
+2612 killhouse Latin_House 3
+2612 killhouse PC2_House 3
+2612 killhouse PC3_House 3
+2612 killhouse ScorpionCell_House 3
+2612 killhouse Guild1_House 3
+2612 killhouse Guild2_House 3
+2612 place ABRM
+2612 produce ABRM
+2662 killhouse PsiCorps_House 3
+2662 killhouse Latin_House 3
+2662 killhouse PC2_House 3
+2662 killhouse PC3_House 3
+2662 killhouse ScorpionCell_House 3
+2662 killhouse Guild1_House 3
+2662 killhouse Guild2_House 3
+2662 place ABRM
+2662 produce ABRM
+2712 strikeobj * 120 92 25 all
+2713 killhouse PsiCorps_House 3
+2713 killhouse Latin_House 3
+2713 killhouse PC2_House 3
+2713 killhouse PC3_House 3
+2713 killhouse ScorpionCell_House 3
+2713 killhouse Guild1_House 3
+2713 killhouse Guild2_House 3
+2713 place ABRM
+2713 produce ABRM
+2763 killhouse PsiCorps_House 3
+2763 killhouse Latin_House 3
+2763 killhouse PC2_House 3
+2763 killhouse PC3_House 3
+2763 killhouse ScorpionCell_House 3
+2763 killhouse Guild1_House 3
+2763 killhouse Guild2_House 3
+2763 place ABRM
+2763 produce ABRM
+2813 killhouse PsiCorps_House 3
+2813 killhouse Latin_House 3
+2813 killhouse PC2_House 3
+2813 killhouse PC3_House 3
+2813 killhouse ScorpionCell_House 3
+2813 killhouse Guild1_House 3
+2813 killhouse Guild2_House 3
+2813 place ABRM
+2813 produce ABRM
+2863 killhouse PsiCorps_House 3
+2863 killhouse Latin_House 3
+2863 killhouse PC2_House 3
+2863 killhouse PC3_House 3
+2863 killhouse ScorpionCell_House 3
+2863 killhouse Guild1_House 3
+2863 killhouse Guild2_House 3
+2863 place ABRM
+2863 produce ABRM
+2913 strikeobj * 120 92 25 all
+2914 killhouse PsiCorps_House 3
+2914 killhouse Latin_House 3
+2914 killhouse PC2_House 3
+2914 killhouse PC3_House 3
+2914 killhouse ScorpionCell_House 3
+2914 killhouse Guild1_House 3
+2914 killhouse Guild2_House 3
+2914 place ABRM
+2914 produce ABRM
+2964 killhouse PsiCorps_House 3
+2964 killhouse Latin_House 3
+2964 killhouse PC2_House 3
+2964 killhouse PC3_House 3
+2964 killhouse ScorpionCell_House 3
+2964 killhouse Guild1_House 3
+2964 killhouse Guild2_House 3
+2964 place ABRM
+2964 produce ABRM
+3014 killhouse PsiCorps_House 3
+3014 killhouse Latin_House 3
+3014 killhouse PC2_House 3
+3014 killhouse PC3_House 3
+3014 killhouse ScorpionCell_House 3
+3014 killhouse Guild1_House 3
+3014 killhouse Guild2_House 3
+3014 place ABRM
+3014 produce ABRM
+3064 killhouse PsiCorps_House 3
+3064 killhouse Latin_House 3
+3064 killhouse PC2_House 3
+3064 killhouse PC3_House 3
+3064 killhouse ScorpionCell_House 3
+3064 killhouse Guild1_House 3
+3064 killhouse Guild2_House 3
+3064 place ABRM
+3064 produce ABRM
+3114 strikeobj * 120 92 25 all
+3115 killhouse PsiCorps_House 3
+3115 killhouse Latin_House 3
+3115 killhouse PC2_House 3
+3115 killhouse PC3_House 3
+3115 killhouse ScorpionCell_House 3
+3115 killhouse Guild1_House 3
+3115 killhouse Guild2_House 3
+3115 place ABRM
+3115 produce ABRM
+3165 killhouse PsiCorps_House 3
+3165 killhouse Latin_House 3
+3165 killhouse PC2_House 3
+3165 killhouse PC3_House 3
+3165 killhouse ScorpionCell_House 3
+3165 killhouse Guild1_House 3
+3165 killhouse Guild2_House 3
+3165 place ABRM
+3165 produce ABRM
+3215 killhouse PsiCorps_House 3
+3215 killhouse Latin_House 3
+3215 killhouse PC2_House 3
+3215 killhouse PC3_House 3
+3215 killhouse ScorpionCell_House 3
+3215 killhouse Guild1_House 3
+3215 killhouse Guild2_House 3
+3215 place ABRM
+3215 produce ABRM
+3265 killhouse PsiCorps_House 3
+3265 killhouse Latin_House 3
+3265 killhouse PC2_House 3
+3265 killhouse PC3_House 3
+3265 killhouse ScorpionCell_House 3
+3265 killhouse Guild1_House 3
+3265 killhouse Guild2_House 3
+3265 place ABRM
+3265 produce ABRM
+3315 strikeobj * 120 92 25 all
+3316 killhouse PsiCorps_House 3
+3316 killhouse Latin_House 3
+3316 killhouse PC2_House 3
+3316 killhouse PC3_House 3
+3316 killhouse ScorpionCell_House 3
+3316 killhouse Guild1_House 3
+3316 killhouse Guild2_House 3
+3316 place ABRM
+3316 produce ABRM
+3366 killhouse PsiCorps_House 3
+3366 killhouse Latin_House 3
+3366 killhouse PC2_House 3
+3366 killhouse PC3_House 3
+3366 killhouse ScorpionCell_House 3
+3366 killhouse Guild1_House 3
+3366 killhouse Guild2_House 3
+3366 place ABRM
+3366 produce ABRM
+3416 killhouse PsiCorps_House 3
+3416 killhouse Latin_House 3
+3416 killhouse PC2_House 3
+3416 killhouse PC3_House 3
+3416 killhouse ScorpionCell_House 3
+3416 killhouse Guild1_House 3
+3416 killhouse Guild2_House 3
+3416 place ABRM
+3416 produce ABRM
+3466 killhouse PsiCorps_House 3
+3466 killhouse Latin_House 3
+3466 killhouse PC2_House 3
+3466 killhouse PC3_House 3
+3466 killhouse ScorpionCell_House 3
+3466 killhouse Guild1_House 3
+3466 killhouse Guild2_House 3
+3466 place ABRM
+3466 produce ABRM
+3516 strikeobj * 120 92 25 all
+3517 killhouse PsiCorps_House 3
+3517 killhouse Latin_House 3
+3517 killhouse PC2_House 3
+3517 killhouse PC3_House 3
+3517 killhouse ScorpionCell_House 3
+3517 killhouse Guild1_House 3
+3517 killhouse Guild2_House 3
+3517 place ABRM
+3517 produce ABRM
+3567 killhouse PsiCorps_House 3
+3567 killhouse Latin_House 3
+3567 killhouse PC2_House 3
+3567 killhouse PC3_House 3
+3567 killhouse ScorpionCell_House 3
+3567 killhouse Guild1_House 3
+3567 killhouse Guild2_House 3
+3567 place ABRM
+3567 produce ABRM
+3617 killhouse PsiCorps_House 3
+3617 killhouse Latin_House 3
+3617 killhouse PC2_House 3
+3617 killhouse PC3_House 3
+3617 killhouse ScorpionCell_House 3
+3617 killhouse Guild1_House 3
+3617 killhouse Guild2_House 3
+3617 place ABRM
+3617 produce ABRM
+3667 killhouse PsiCorps_House 3
+3667 killhouse Latin_House 3
+3667 killhouse PC2_House 3
+3667 killhouse PC3_House 3
+3667 killhouse ScorpionCell_House 3
+3667 killhouse Guild1_House 3
+3667 killhouse Guild2_House 3
+3667 place ABRM
+3667 produce ABRM
+3717 strikeobj * 120 92 25 all
+3718 killhouse PsiCorps_House 3
+3718 killhouse Latin_House 3
+3718 killhouse PC2_House 3
+3718 killhouse PC3_House 3
+3718 killhouse ScorpionCell_House 3
+3718 killhouse Guild1_House 3
+3718 killhouse Guild2_House 3
+3718 place ABRM
+3718 produce ABRM
+3768 killhouse PsiCorps_House 3
+3768 killhouse Latin_House 3
+3768 killhouse PC2_House 3
+3768 killhouse PC3_House 3
+3768 killhouse ScorpionCell_House 3
+3768 killhouse Guild1_House 3
+3768 killhouse Guild2_House 3
+3768 place ABRM
+3768 produce ABRM
+3818 killhouse PsiCorps_House 3
+3818 killhouse Latin_House 3
+3818 killhouse PC2_House 3
+3818 killhouse PC3_House 3
+3818 killhouse ScorpionCell_House 3
+3818 killhouse Guild1_House 3
+3818 killhouse Guild2_House 3
+3818 place ABRM
+3818 produce ABRM
+3868 killhouse PsiCorps_House 3
+3868 killhouse Latin_House 3
+3868 killhouse PC2_House 3
+3868 killhouse PC3_House 3
+3868 killhouse ScorpionCell_House 3
+3868 killhouse Guild1_House 3
+3868 killhouse Guild2_House 3
+3868 place ABRM
+3868 produce ABRM
+3918 strikeobj * 120 92 25 all
+3919 killhouse PsiCorps_House 3
+3919 killhouse Latin_House 3
+3919 killhouse PC2_House 3
+3919 killhouse PC3_House 3
+3919 killhouse ScorpionCell_House 3
+3919 killhouse Guild1_House 3
+3919 killhouse Guild2_House 3
+3919 place ABRM
+3919 produce ABRM
+3969 killhouse PsiCorps_House 3
+3969 killhouse Latin_House 3
+3969 killhouse PC2_House 3
+3969 killhouse PC3_House 3
+3969 killhouse ScorpionCell_House 3
+3969 killhouse Guild1_House 3
+3969 killhouse Guild2_House 3
+3969 place ABRM
+3969 produce ABRM
+4019 killhouse PsiCorps_House 3
+4019 killhouse Latin_House 3
+4019 killhouse PC2_House 3
+4019 killhouse PC3_House 3
+4019 killhouse ScorpionCell_House 3
+4019 killhouse Guild1_House 3
+4019 killhouse Guild2_House 3
+4019 place ABRM
+4019 produce ABRM
+4069 killhouse PsiCorps_House 3
+4069 killhouse Latin_House 3
+4069 killhouse PC2_House 3
+4069 killhouse PC3_House 3
+4069 killhouse ScorpionCell_House 3
+4069 killhouse Guild1_House 3
+4069 killhouse Guild2_House 3
+4069 place ABRM
+4069 produce ABRM
+4119 strikeobj * 120 92 25 all
+4120 killhouse PsiCorps_House 3
+4120 killhouse Latin_House 3
+4120 killhouse PC2_House 3
+4120 killhouse PC3_House 3
+4120 killhouse ScorpionCell_House 3
+4120 killhouse Guild1_House 3
+4120 killhouse Guild2_House 3
+4120 place ABRM
+4120 produce ABRM
+4170 killhouse PsiCorps_House 3
+4170 killhouse Latin_House 3
+4170 killhouse PC2_House 3
+4170 killhouse PC3_House 3
+4170 killhouse ScorpionCell_House 3
+4170 killhouse Guild1_House 3
+4170 killhouse Guild2_House 3
+4170 place ABRM
+4170 produce ABRM
+4220 killhouse PsiCorps_House 3
+4220 killhouse Latin_House 3
+4220 killhouse PC2_House 3
+4220 killhouse PC3_House 3
+4220 killhouse ScorpionCell_House 3
+4220 killhouse Guild1_House 3
+4220 killhouse Guild2_House 3
+4220 place ABRM
+4220 produce ABRM
+4270 killhouse PsiCorps_House 3
+4270 killhouse Latin_House 3
+4270 killhouse PC2_House 3
+4270 killhouse PC3_House 3
+4270 killhouse ScorpionCell_House 3
+4270 killhouse Guild1_House 3
+4270 killhouse Guild2_House 3
+4270 place ABRM
+4270 produce ABRM
+4320 strikeobj * 120 92 25 all
+4321 killhouse PsiCorps_House 3
+4321 killhouse Latin_House 3
+4321 killhouse PC2_House 3
+4321 killhouse PC3_House 3
+4321 killhouse ScorpionCell_House 3
+4321 killhouse Guild1_House 3
+4321 killhouse Guild2_House 3
+4321 place ABRM
+4321 produce ABRM
+4371 killhouse PsiCorps_House 3
+4371 killhouse Latin_House 3
+4371 killhouse PC2_House 3
+4371 killhouse PC3_House 3
+4371 killhouse ScorpionCell_House 3
+4371 killhouse Guild1_House 3
+4371 killhouse Guild2_House 3
+4371 place ABRM
+4371 produce ABRM
+4421 killhouse PsiCorps_House 3
+4421 killhouse Latin_House 3
+4421 killhouse PC2_House 3
+4421 killhouse PC3_House 3
+4421 killhouse ScorpionCell_House 3
+4421 killhouse Guild1_House 3
+4421 killhouse Guild2_House 3
+4421 place ABRM
+4421 produce ABRM
+4471 killhouse PsiCorps_House 3
+4471 killhouse Latin_House 3
+4471 killhouse PC2_House 3
+4471 killhouse PC3_House 3
+4471 killhouse ScorpionCell_House 3
+4471 killhouse Guild1_House 3
+4471 killhouse Guild2_House 3
+4471 place ABRM
+4471 produce ABRM
+4521 strikeobj * 120 92 25 all
+4522 killhouse PsiCorps_House 3
+4522 killhouse Latin_House 3
+4522 killhouse PC2_House 3
+4522 killhouse PC3_House 3
+4522 killhouse ScorpionCell_House 3
+4522 killhouse Guild1_House 3
+4522 killhouse Guild2_House 3
+4522 place ABRM
+4522 produce ABRM
+4572 killhouse PsiCorps_House 3
+4572 killhouse Latin_House 3
+4572 killhouse PC2_House 3
+4572 killhouse PC3_House 3
+4572 killhouse ScorpionCell_House 3
+4572 killhouse Guild1_House 3
+4572 killhouse Guild2_House 3
+4572 place ABRM
+4572 produce ABRM
+4622 killhouse PsiCorps_House 3
+4622 killhouse Latin_House 3
+4622 killhouse PC2_House 3
+4622 killhouse PC3_House 3
+4622 killhouse ScorpionCell_House 3
+4622 killhouse Guild1_House 3
+4622 killhouse Guild2_House 3
+4622 place ABRM
+4622 produce ABRM
+4672 killhouse PsiCorps_House 3
+4672 killhouse Latin_House 3
+4672 killhouse PC2_House 3
+4672 killhouse PC3_House 3
+4672 killhouse ScorpionCell_House 3
+4672 killhouse Guild1_House 3
+4672 killhouse Guild2_House 3
+4672 place ABRM
+4672 produce ABRM
+4722 strikeobj * 120 92 25 all
+4723 killhouse PsiCorps_House 3
+4723 killhouse Latin_House 3
+4723 killhouse PC2_House 3
+4723 killhouse PC3_House 3
+4723 killhouse ScorpionCell_House 3
+4723 killhouse Guild1_House 3
+4723 killhouse Guild2_House 3
+4723 place ABRM
+4723 produce ABRM
+4773 killhouse PsiCorps_House 3
+4773 killhouse Latin_House 3
+4773 killhouse PC2_House 3
+4773 killhouse PC3_House 3
+4773 killhouse ScorpionCell_House 3
+4773 killhouse Guild1_House 3
+4773 killhouse Guild2_House 3
+4773 place ABRM
+4773 produce ABRM
+4823 killhouse PsiCorps_House 3
+4823 killhouse Latin_House 3
+4823 killhouse PC2_House 3
+4823 killhouse PC3_House 3
+4823 killhouse ScorpionCell_House 3
+4823 killhouse Guild1_House 3
+4823 killhouse Guild2_House 3
+4823 place ABRM
+4823 produce ABRM
+4873 killhouse PsiCorps_House 3
+4873 killhouse Latin_House 3
+4873 killhouse PC2_House 3
+4873 killhouse PC3_House 3
+4873 killhouse ScorpionCell_House 3
+4873 killhouse Guild1_House 3
+4873 killhouse Guild2_House 3
+4873 place ABRM
+4873 produce ABRM
+4923 strikeobj * 120 92 25 all
+4924 killhouse PsiCorps_House 3
+4924 killhouse Latin_House 3
+4924 killhouse PC2_House 3
+4924 killhouse PC3_House 3
+4924 killhouse ScorpionCell_House 3
+4924 killhouse Guild1_House 3
+4924 killhouse Guild2_House 3
+4924 place ABRM
+4924 produce ABRM
+4974 killhouse PsiCorps_House 3
+4974 killhouse Latin_House 3
+4974 killhouse PC2_House 3
+4974 killhouse PC3_House 3
+4974 killhouse ScorpionCell_House 3
+4974 killhouse Guild1_House 3
+4974 killhouse Guild2_House 3
+4974 place ABRM
+4974 produce ABRM
+5024 killhouse PsiCorps_House 3
+5024 killhouse Latin_House 3
+5024 killhouse PC2_House 3
+5024 killhouse PC3_House 3
+5024 killhouse ScorpionCell_House 3
+5024 killhouse Guild1_House 3
+5024 killhouse Guild2_House 3
+5024 place ABRM
+5024 produce ABRM
+5074 killhouse PsiCorps_House 3
+5074 killhouse Latin_House 3
+5074 killhouse PC2_House 3
+5074 killhouse PC3_House 3
+5074 killhouse ScorpionCell_House 3
+5074 killhouse Guild1_House 3
+5074 killhouse Guild2_House 3
+5074 place ABRM
+5074 produce ABRM
+5124 strikeobj * 120 92 25 all
+5125 killhouse PsiCorps_House 3
+5125 killhouse Latin_House 3
+5125 killhouse PC2_House 3
+5125 killhouse PC3_House 3
+5125 killhouse ScorpionCell_House 3
+5125 killhouse Guild1_House 3
+5125 killhouse Guild2_House 3
+5125 place ABRM
+5125 produce ABRM
+5175 killhouse PsiCorps_House 3
+5175 killhouse Latin_House 3
+5175 killhouse PC2_House 3
+5175 killhouse PC3_House 3
+5175 killhouse ScorpionCell_House 3
+5175 killhouse Guild1_House 3
+5175 killhouse Guild2_House 3
+5175 place ABRM
+5175 produce ABRM
+5225 killhouse PsiCorps_House 3
+5225 killhouse Latin_House 3
+5225 killhouse PC2_House 3
+5225 killhouse PC3_House 3
+5225 killhouse ScorpionCell_House 3
+5225 killhouse Guild1_House 3
+5225 killhouse Guild2_House 3
+5225 place ABRM
+5225 produce ABRM
+5275 killhouse PsiCorps_House 3
+5275 killhouse Latin_House 3
+5275 killhouse PC2_House 3
+5275 killhouse PC3_House 3
+5275 killhouse ScorpionCell_House 3
+5275 killhouse Guild1_House 3
+5275 killhouse Guild2_House 3
+5275 place ABRM
+5275 produce ABRM
+5325 strikeobj * 120 92 25 all
+5326 killhouse PsiCorps_House 3
+5326 killhouse Latin_House 3
+5326 killhouse PC2_House 3
+5326 killhouse PC3_House 3
+5326 killhouse ScorpionCell_House 3
+5326 killhouse Guild1_House 3
+5326 killhouse Guild2_House 3
+5326 place ABRM
+5326 produce ABRM
+5376 killhouse PsiCorps_House 3
+5376 killhouse Latin_House 3
+5376 killhouse PC2_House 3
+5376 killhouse PC3_House 3
+5376 killhouse ScorpionCell_House 3
+5376 killhouse Guild1_House 3
+5376 killhouse Guild2_House 3
+5376 place ABRM
+5376 produce ABRM
+5426 killhouse PsiCorps_House 3
+5426 killhouse Latin_House 3
+5426 killhouse PC2_House 3
+5426 killhouse PC3_House 3
+5426 killhouse ScorpionCell_House 3
+5426 killhouse Guild1_House 3
+5426 killhouse Guild2_House 3
+5426 place ABRM
+5426 produce ABRM
+5476 killhouse PsiCorps_House 3
+5476 killhouse Latin_House 3
+5476 killhouse PC2_House 3
+5476 killhouse PC3_House 3
+5476 killhouse ScorpionCell_House 3
+5476 killhouse Guild1_House 3
+5476 killhouse Guild2_House 3
+5476 place ABRM
+5476 produce ABRM
+5526 strikeobj * 120 92 25 all
+5527 killhouse PsiCorps_House 3
+5527 killhouse Latin_House 3
+5527 killhouse PC2_House 3
+5527 killhouse PC3_House 3
+5527 killhouse ScorpionCell_House 3
+5527 killhouse Guild1_House 3
+5527 killhouse Guild2_House 3
+5527 place ABRM
+5527 produce ABRM
+5577 killhouse PsiCorps_House 3
+5577 killhouse Latin_House 3
+5577 killhouse PC2_House 3
+5577 killhouse PC3_House 3
+5577 killhouse ScorpionCell_House 3
+5577 killhouse Guild1_House 3
+5577 killhouse Guild2_House 3
+5577 place ABRM
+5577 produce ABRM
+5627 killhouse PsiCorps_House 3
+5627 killhouse Latin_House 3
+5627 killhouse PC2_House 3
+5627 killhouse PC3_House 3
+5627 killhouse ScorpionCell_House 3
+5627 killhouse Guild1_House 3
+5627 killhouse Guild2_House 3
+5627 place ABRM
+5627 produce ABRM
+5677 killhouse PsiCorps_House 3
+5677 killhouse Latin_House 3
+5677 killhouse PC2_House 3
+5677 killhouse PC3_House 3
+5677 killhouse ScorpionCell_House 3
+5677 killhouse Guild1_House 3
+5677 killhouse Guild2_House 3
+5677 place ABRM
+5677 produce ABRM
+5727 strikeobj * 120 92 25 all
+5728 killhouse PsiCorps_House 3
+5728 killhouse Latin_House 3
+5728 killhouse PC2_House 3
+5728 killhouse PC3_House 3
+5728 killhouse ScorpionCell_House 3
+5728 killhouse Guild1_House 3
+5728 killhouse Guild2_House 3
+5728 place ABRM
+5728 produce ABRM
+5778 killhouse PsiCorps_House 3
+5778 killhouse Latin_House 3
+5778 killhouse PC2_House 3
+5778 killhouse PC3_House 3
+5778 killhouse ScorpionCell_House 3
+5778 killhouse Guild1_House 3
+5778 killhouse Guild2_House 3
+5778 place ABRM
+5778 produce ABRM
+5828 killhouse PsiCorps_House 3
+5828 killhouse Latin_House 3
+5828 killhouse PC2_House 3
+5828 killhouse PC3_House 3
+5828 killhouse ScorpionCell_House 3
+5828 killhouse Guild1_House 3
+5828 killhouse Guild2_House 3
+5828 place ABRM
+5828 produce ABRM
+5878 killhouse PsiCorps_House 3
+5878 killhouse Latin_House 3
+5878 killhouse PC2_House 3
+5878 killhouse PC3_House 3
+5878 killhouse ScorpionCell_House 3
+5878 killhouse Guild1_House 3
+5878 killhouse Guild2_House 3
+5878 place ABRM
+5878 produce ABRM
+5928 strikeobj * 120 92 25 all
+5929 killhouse PsiCorps_House 3
+5929 killhouse Latin_House 3
+5929 killhouse PC2_House 3
+5929 killhouse PC3_House 3
+5929 killhouse ScorpionCell_House 3
+5929 killhouse Guild1_House 3
+5929 killhouse Guild2_House 3
+5929 place ABRM
+5929 produce ABRM
+5979 killhouse PsiCorps_House 3
+5979 killhouse Latin_House 3
+5979 killhouse PC2_House 3
+5979 killhouse PC3_House 3
+5979 killhouse ScorpionCell_House 3
+5979 killhouse Guild1_House 3
+5979 killhouse Guild2_House 3
+5979 place ABRM
+5979 produce ABRM
+6029 killhouse PsiCorps_House 3
+6029 killhouse Latin_House 3
+6029 killhouse PC2_House 3
+6029 killhouse PC3_House 3
+6029 killhouse ScorpionCell_House 3
+6029 killhouse Guild1_House 3
+6029 killhouse Guild2_House 3
+6029 place ABRM
+6029 produce ABRM
+6079 killhouse PsiCorps_House 3
+6079 killhouse Latin_House 3
+6079 killhouse PC2_House 3
+6079 killhouse PC3_House 3
+6079 killhouse ScorpionCell_House 3
+6079 killhouse Guild1_House 3
+6079 killhouse Guild2_House 3
+6079 place ABRM
+6079 produce ABRM
+6129 strikeobj * 120 92 25 all
+6130 killhouse PsiCorps_House 3
+6130 killhouse Latin_House 3
+6130 killhouse PC2_House 3
+6130 killhouse PC3_House 3
+6130 killhouse ScorpionCell_House 3
+6130 killhouse Guild1_House 3
+6130 killhouse Guild2_House 3
+6130 place ABRM
+6130 produce ABRM
+6180 killhouse PsiCorps_House 3
+6180 killhouse Latin_House 3
+6180 killhouse PC2_House 3
+6180 killhouse PC3_House 3
+6180 killhouse ScorpionCell_House 3
+6180 killhouse Guild1_House 3
+6180 killhouse Guild2_House 3
+6180 place ABRM
+6180 produce ABRM
+6230 killhouse PsiCorps_House 3
+6230 killhouse Latin_House 3
+6230 killhouse PC2_House 3
+6230 killhouse PC3_House 3
+6230 killhouse ScorpionCell_House 3
+6230 killhouse Guild1_House 3
+6230 killhouse Guild2_House 3
+6230 place ABRM
+6230 produce ABRM
+6280 killhouse PsiCorps_House 3
+6280 killhouse Latin_House 3
+6280 killhouse PC2_House 3
+6280 killhouse PC3_House 3
+6280 killhouse ScorpionCell_House 3
+6280 killhouse Guild1_House 3
+6280 killhouse Guild2_House 3
+6280 place ABRM
+6280 produce ABRM
+6330 strikeobj * 120 92 25 all
+6331 killhouse PsiCorps_House 3
+6331 killhouse Latin_House 3
+6331 killhouse PC2_House 3
+6331 killhouse PC3_House 3
+6331 killhouse ScorpionCell_House 3
+6331 killhouse Guild1_House 3
+6331 killhouse Guild2_House 3
+6331 place ABRM
+6331 produce ABRM
+6381 killhouse PsiCorps_House 3
+6381 killhouse Latin_House 3
+6381 killhouse PC2_House 3
+6381 killhouse PC3_House 3
+6381 killhouse ScorpionCell_House 3
+6381 killhouse Guild1_House 3
+6381 killhouse Guild2_House 3
+6381 place ABRM
+6381 produce ABRM
+6431 killhouse PsiCorps_House 3
+6431 killhouse Latin_House 3
+6431 killhouse PC2_House 3
+6431 killhouse PC3_House 3
+6431 killhouse ScorpionCell_House 3
+6431 killhouse Guild1_House 3
+6431 killhouse Guild2_House 3
+6431 place ABRM
+6431 produce ABRM
+6481 killhouse PsiCorps_House 3
+6481 killhouse Latin_House 3
+6481 killhouse PC2_House 3
+6481 killhouse PC3_House 3
+6481 killhouse ScorpionCell_House 3
+6481 killhouse Guild1_House 3
+6481 killhouse Guild2_House 3
+6481 place ABRM
+6481 produce ABRM
+6531 strikeobj * 120 92 25 all
+6532 killhouse PsiCorps_House 3
+6532 killhouse Latin_House 3
+6532 killhouse PC2_House 3
+6532 killhouse PC3_House 3
+6532 killhouse ScorpionCell_House 3
+6532 killhouse Guild1_House 3
+6532 killhouse Guild2_House 3
+6532 place ABRM
+6532 produce ABRM
+6582 killhouse PsiCorps_House 3
+6582 killhouse Latin_House 3
+6582 killhouse PC2_House 3
+6582 killhouse PC3_House 3
+6582 killhouse ScorpionCell_House 3
+6582 killhouse Guild1_House 3
+6582 killhouse Guild2_House 3
+6582 place ABRM
+6582 produce ABRM
+6632 killhouse PsiCorps_House 3
+6632 killhouse Latin_House 3
+6632 killhouse PC2_House 3
+6632 killhouse PC3_House 3
+6632 killhouse ScorpionCell_House 3
+6632 killhouse Guild1_House 3
+6632 killhouse Guild2_House 3
+6632 place ABRM
+6632 produce ABRM
+6682 killhouse PsiCorps_House 3
+6682 killhouse Latin_House 3
+6682 killhouse PC2_House 3
+6682 killhouse PC3_House 3
+6682 killhouse ScorpionCell_House 3
+6682 killhouse Guild1_House 3
+6682 killhouse Guild2_House 3
+6682 place ABRM
+6682 produce ABRM
+6732 strikeobj * 120 92 25 all
+6733 killhouse PsiCorps_House 3
+6733 killhouse Latin_House 3
+6733 killhouse PC2_House 3
+6733 killhouse PC3_House 3
+6733 killhouse ScorpionCell_House 3
+6733 killhouse Guild1_House 3
+6733 killhouse Guild2_House 3
+6733 place ABRM
+6733 produce ABRM
+6783 killhouse PsiCorps_House 3
+6783 killhouse Latin_House 3
+6783 killhouse PC2_House 3
+6783 killhouse PC3_House 3
+6783 killhouse ScorpionCell_House 3
+6783 killhouse Guild1_House 3
+6783 killhouse Guild2_House 3
+6783 place ABRM
+6783 produce ABRM
+6833 killhouse PsiCorps_House 3
+6833 killhouse Latin_House 3
+6833 killhouse PC2_House 3
+6833 killhouse PC3_House 3
+6833 killhouse ScorpionCell_House 3
+6833 killhouse Guild1_House 3
+6833 killhouse Guild2_House 3
+6833 place ABRM
+6833 produce ABRM
+6883 killhouse PsiCorps_House 3
+6883 killhouse Latin_House 3
+6883 killhouse PC2_House 3
+6883 killhouse PC3_House 3
+6883 killhouse ScorpionCell_House 3
+6883 killhouse Guild1_House 3
+6883 killhouse Guild2_House 3
+6883 place ABRM
+6883 produce ABRM
+6933 strikeobj * 120 92 25 all
+6934 killhouse PsiCorps_House 3
+6934 killhouse Latin_House 3
+6934 killhouse PC2_House 3
+6934 killhouse PC3_House 3
+6934 killhouse ScorpionCell_House 3
+6934 killhouse Guild1_House 3
+6934 killhouse Guild2_House 3
+6934 place ABRM
+6934 produce ABRM
+6984 killhouse PsiCorps_House 3
+6984 killhouse Latin_House 3
+6984 killhouse PC2_House 3
+6984 killhouse PC3_House 3
+6984 killhouse ScorpionCell_House 3
+6984 killhouse Guild1_House 3
+6984 killhouse Guild2_House 3
+6984 place ABRM
+6984 produce ABRM
+7034 killhouse PsiCorps_House 3
+7034 killhouse Latin_House 3
+7034 killhouse PC2_House 3
+7034 killhouse PC3_House 3
+7034 killhouse ScorpionCell_House 3
+7034 killhouse Guild1_House 3
+7034 killhouse Guild2_House 3
+7034 place ABRM
+7034 produce ABRM
+7084 killhouse PsiCorps_House 3
+7084 killhouse Latin_House 3
+7084 killhouse PC2_House 3
+7084 killhouse PC3_House 3
+7084 killhouse ScorpionCell_House 3
+7084 killhouse Guild1_House 3
+7084 killhouse Guild2_House 3
+7084 place ABRM
+7084 produce ABRM
+7135 waittrigger 01000317 6000
+7137 produce GAPOWR
+7138 place GAPOWR
+7138 killhouse PsiCorps_House 3
+7138 killhouse Latin_House 3
+7138 killhouse PC2_House 3
+7138 killhouse PC3_House 3
+7138 killhouse ScorpionCell_House 3
+7138 killhouse Guild1_House 3
+7138 killhouse Guild2_House 3
+7138 place ABRM
+7138 produce ABRM
+7198 place GAPOWR
+7198 killhouse PsiCorps_House 3
+7198 killhouse Latin_House 3
+7198 killhouse PC2_House 3
+7198 killhouse PC3_House 3
+7198 killhouse ScorpionCell_House 3
+7198 killhouse Guild1_House 3
+7198 killhouse Guild2_House 3
+7198 place ABRM
+7198 produce ABRM
+7258 place GAPOWR
+7258 killhouse PsiCorps_House 3
+7258 killhouse Latin_House 3
+7258 killhouse PC2_House 3
+7258 killhouse PC3_House 3
+7258 killhouse ScorpionCell_House 3
+7258 killhouse Guild1_House 3
+7258 killhouse Guild2_House 3
+7258 place ABRM
+7258 produce ABRM
+7318 place GAPOWR
+7318 killhouse PsiCorps_House 3
+7318 killhouse Latin_House 3
+7318 killhouse PC2_House 3
+7318 killhouse PC3_House 3
+7318 killhouse ScorpionCell_House 3
+7318 killhouse Guild1_House 3
+7318 killhouse Guild2_House 3
+7318 place ABRM
+7318 produce ABRM
+7378 place GAPOWR
+7378 killhouse PsiCorps_House 3
+7378 killhouse Latin_House 3
+7378 killhouse PC2_House 3
+7378 killhouse PC3_House 3
+7378 killhouse ScorpionCell_House 3
+7378 killhouse Guild1_House 3
+7378 killhouse Guild2_House 3
+7378 place ABRM
+7378 produce ABRM
+7438 place GAPOWR
+7438 killhouse PsiCorps_House 3
+7438 killhouse Latin_House 3
+7438 killhouse PC2_House 3
+7438 killhouse PC3_House 3
+7438 killhouse ScorpionCell_House 3
+7438 killhouse Guild1_House 3
+7438 killhouse Guild2_House 3
+7438 place ABRM
+7438 produce ABRM
+7498 place GAPOWR
+7498 killhouse PsiCorps_House 3
+7498 killhouse Latin_House 3
+7498 killhouse PC2_House 3
+7498 killhouse PC3_House 3
+7498 killhouse ScorpionCell_House 3
+7498 killhouse Guild1_House 3
+7498 killhouse Guild2_House 3
+7498 place ABRM
+7498 produce ABRM
+7558 place GAPOWR
+7558 killhouse PsiCorps_House 3
+7558 killhouse Latin_House 3
+7558 killhouse PC2_House 3
+7558 killhouse PC3_House 3
+7558 killhouse ScorpionCell_House 3
+7558 killhouse Guild1_House 3
+7558 killhouse Guild2_House 3
+7558 place ABRM
+7558 produce ABRM
+7618 place GAPOWR
+7618 killhouse PsiCorps_House 3
+7618 killhouse Latin_House 3
+7618 killhouse PC2_House 3
+7618 killhouse PC3_House 3
+7618 killhouse ScorpionCell_House 3
+7618 killhouse Guild1_House 3
+7618 killhouse Guild2_House 3
+7618 place ABRM
+7618 produce ABRM
+7678 place GAPOWR
+7678 killhouse PsiCorps_House 3
+7678 killhouse Latin_House 3
+7678 killhouse PC2_House 3
+7678 killhouse PC3_House 3
+7678 killhouse ScorpionCell_House 3
+7678 killhouse Guild1_House 3
+7678 killhouse Guild2_House 3
+7678 place ABRM
+7678 produce ABRM
+7738 place GAPOWR
+7738 killhouse PsiCorps_House 3
+7738 killhouse Latin_House 3
+7738 killhouse PC2_House 3
+7738 killhouse PC3_House 3
+7738 killhouse ScorpionCell_House 3
+7738 killhouse Guild1_House 3
+7738 killhouse Guild2_House 3
+7738 place ABRM
+7738 produce ABRM
+7798 place GAPOWR
+7798 killhouse PsiCorps_House 3
+7798 killhouse Latin_House 3
+7798 killhouse PC2_House 3
+7798 killhouse PC3_House 3
+7798 killhouse ScorpionCell_House 3
+7798 killhouse Guild1_House 3
+7798 killhouse Guild2_House 3
+7798 place ABRM
+7798 produce ABRM
+7858 place GAPOWR
+7858 killhouse PsiCorps_House 3
+7858 killhouse Latin_House 3
+7858 killhouse PC2_House 3
+7858 killhouse PC3_House 3
+7858 killhouse ScorpionCell_House 3
+7858 killhouse Guild1_House 3
+7858 killhouse Guild2_House 3
+7858 place ABRM
+7858 produce ABRM
+7918 place GAPOWR
+7918 killhouse PsiCorps_House 3
+7918 killhouse Latin_House 3
+7918 killhouse PC2_House 3
+7918 killhouse PC3_House 3
+7918 killhouse ScorpionCell_House 3
+7918 killhouse Guild1_House 3
+7918 killhouse Guild2_House 3
+7918 place ABRM
+7918 produce ABRM
+7978 place GAPOWR
+7978 killhouse PsiCorps_House 3
+7978 killhouse Latin_House 3
+7978 killhouse PC2_House 3
+7978 killhouse PC3_House 3
+7978 killhouse ScorpionCell_House 3
+7978 killhouse Guild1_House 3
+7978 killhouse Guild2_House 3
+7978 place ABRM
+7978 produce ABRM
+8038 place GAPOWR
+8038 killhouse PsiCorps_House 3
+8038 killhouse Latin_House 3
+8038 killhouse PC2_House 3
+8038 killhouse PC3_House 3
+8038 killhouse ScorpionCell_House 3
+8038 killhouse Guild1_House 3
+8038 killhouse Guild2_House 3
+8038 place ABRM
+8038 produce ABRM
+8098 place GAPOWR
+8098 killhouse PsiCorps_House 3
+8098 killhouse Latin_House 3
+8098 killhouse PC2_House 3
+8098 killhouse PC3_House 3
+8098 killhouse ScorpionCell_House 3
+8098 killhouse Guild1_House 3
+8098 killhouse Guild2_House 3
+8098 place ABRM
+8098 produce ABRM
+8158 place GAPOWR
+8158 killhouse PsiCorps_House 3
+8158 killhouse Latin_House 3
+8158 killhouse PC2_House 3
+8158 killhouse PC3_House 3
+8158 killhouse ScorpionCell_House 3
+8158 killhouse Guild1_House 3
+8158 killhouse Guild2_House 3
+8158 place ABRM
+8158 produce ABRM
+8218 place GAPOWR
+8218 killhouse PsiCorps_House 3
+8218 killhouse Latin_House 3
+8218 killhouse PC2_House 3
+8218 killhouse PC3_House 3
+8218 killhouse ScorpionCell_House 3
+8218 killhouse Guild1_House 3
+8218 killhouse Guild2_House 3
+8218 place ABRM
+8218 produce ABRM
+8278 place GAPOWR
+8278 killhouse PsiCorps_House 3
+8278 killhouse Latin_House 3
+8278 killhouse PC2_House 3
+8278 killhouse PC3_House 3
+8278 killhouse ScorpionCell_House 3
+8278 killhouse Guild1_House 3
+8278 killhouse Guild2_House 3
+8278 place ABRM
+8278 produce ABRM
+8338 place GAPOWR
+8338 killhouse PsiCorps_House 3
+8338 killhouse Latin_House 3
+8338 killhouse PC2_House 3
+8338 killhouse PC3_House 3
+8338 killhouse ScorpionCell_House 3
+8338 killhouse Guild1_House 3
+8338 killhouse Guild2_House 3
+8338 place ABRM
+8338 produce ABRM
+8398 place GAPOWR
+8398 killhouse PsiCorps_House 3
+8398 killhouse Latin_House 3
+8398 killhouse PC2_House 3
+8398 killhouse PC3_House 3
+8398 killhouse ScorpionCell_House 3
+8398 killhouse Guild1_House 3
+8398 killhouse Guild2_House 3
+8398 place ABRM
+8398 produce ABRM
+8438 produce GAREFN
+8439 place GAREFN
+8439 killhouse PsiCorps_House 3
+8439 killhouse Latin_House 3
+8439 killhouse PC2_House 3
+8439 killhouse PC3_House 3
+8439 killhouse ScorpionCell_House 3
+8439 killhouse Guild1_House 3
+8439 killhouse Guild2_House 3
+8439 place ABRM
+8439 produce ABRM
+8499 place GAREFN
+8499 killhouse PsiCorps_House 3
+8499 killhouse Latin_House 3
+8499 killhouse PC2_House 3
+8499 killhouse PC3_House 3
+8499 killhouse ScorpionCell_House 3
+8499 killhouse Guild1_House 3
+8499 killhouse Guild2_House 3
+8499 place ABRM
+8499 produce ABRM
+8559 place GAREFN
+8559 killhouse PsiCorps_House 3
+8559 killhouse Latin_House 3
+8559 killhouse PC2_House 3
+8559 killhouse PC3_House 3
+8559 killhouse ScorpionCell_House 3
+8559 killhouse Guild1_House 3
+8559 killhouse Guild2_House 3
+8559 place ABRM
+8559 produce ABRM
+8619 place GAREFN
+8619 killhouse PsiCorps_House 3
+8619 killhouse Latin_House 3
+8619 killhouse PC2_House 3
+8619 killhouse PC3_House 3
+8619 killhouse ScorpionCell_House 3
+8619 killhouse Guild1_House 3
+8619 killhouse Guild2_House 3
+8619 place ABRM
+8619 produce ABRM
+8679 place GAREFN
+8679 killhouse PsiCorps_House 3
+8679 killhouse Latin_House 3
+8679 killhouse PC2_House 3
+8679 killhouse PC3_House 3
+8679 killhouse ScorpionCell_House 3
+8679 killhouse Guild1_House 3
+8679 killhouse Guild2_House 3
+8679 place ABRM
+8679 produce ABRM
+8739 place GAREFN
+8739 killhouse PsiCorps_House 3
+8739 killhouse Latin_House 3
+8739 killhouse PC2_House 3
+8739 killhouse PC3_House 3
+8739 killhouse ScorpionCell_House 3
+8739 killhouse Guild1_House 3
+8739 killhouse Guild2_House 3
+8739 place ABRM
+8739 produce ABRM
+8799 place GAREFN
+8799 killhouse PsiCorps_House 3
+8799 killhouse Latin_House 3
+8799 killhouse PC2_House 3
+8799 killhouse PC3_House 3
+8799 killhouse ScorpionCell_House 3
+8799 killhouse Guild1_House 3
+8799 killhouse Guild2_House 3
+8799 place ABRM
+8799 produce ABRM
+8859 place GAREFN
+8859 killhouse PsiCorps_House 3
+8859 killhouse Latin_House 3
+8859 killhouse PC2_House 3
+8859 killhouse PC3_House 3
+8859 killhouse ScorpionCell_House 3
+8859 killhouse Guild1_House 3
+8859 killhouse Guild2_House 3
+8859 place ABRM
+8859 produce ABRM
+8919 place GAREFN
+8919 killhouse PsiCorps_House 3
+8919 killhouse Latin_House 3
+8919 killhouse PC2_House 3
+8919 killhouse PC3_House 3
+8919 killhouse ScorpionCell_House 3
+8919 killhouse Guild1_House 3
+8919 killhouse Guild2_House 3
+8919 place ABRM
+8919 produce ABRM
+8979 place GAREFN
+8979 killhouse PsiCorps_House 3
+8979 killhouse Latin_House 3
+8979 killhouse PC2_House 3
+8979 killhouse PC3_House 3
+8979 killhouse ScorpionCell_House 3
+8979 killhouse Guild1_House 3
+8979 killhouse Guild2_House 3
+8979 place ABRM
+8979 produce ABRM
+9039 place GAREFN
+9039 killhouse PsiCorps_House 3
+9039 killhouse Latin_House 3
+9039 killhouse PC2_House 3
+9039 killhouse PC3_House 3
+9039 killhouse ScorpionCell_House 3
+9039 killhouse Guild1_House 3
+9039 killhouse Guild2_House 3
+9039 place ABRM
+9039 produce ABRM
+9099 place GAREFN
+9099 killhouse PsiCorps_House 3
+9099 killhouse Latin_House 3
+9099 killhouse PC2_House 3
+9099 killhouse PC3_House 3
+9099 killhouse ScorpionCell_House 3
+9099 killhouse Guild1_House 3
+9099 killhouse Guild2_House 3
+9099 place ABRM
+9099 produce ABRM
+9159 place GAREFN
+9159 killhouse PsiCorps_House 3
+9159 killhouse Latin_House 3
+9159 killhouse PC2_House 3
+9159 killhouse PC3_House 3
+9159 killhouse ScorpionCell_House 3
+9159 killhouse Guild1_House 3
+9159 killhouse Guild2_House 3
+9159 place ABRM
+9159 produce ABRM
+9219 place GAREFN
+9219 killhouse PsiCorps_House 3
+9219 killhouse Latin_House 3
+9219 killhouse PC2_House 3
+9219 killhouse PC3_House 3
+9219 killhouse ScorpionCell_House 3
+9219 killhouse Guild1_House 3
+9219 killhouse Guild2_House 3
+9219 place ABRM
+9219 produce ABRM
+9279 place GAREFN
+9279 killhouse PsiCorps_House 3
+9279 killhouse Latin_House 3
+9279 killhouse PC2_House 3
+9279 killhouse PC3_House 3
+9279 killhouse ScorpionCell_House 3
+9279 killhouse Guild1_House 3
+9279 killhouse Guild2_House 3
+9279 place ABRM
+9279 produce ABRM
+9339 place GAREFN
+9339 killhouse PsiCorps_House 3
+9339 killhouse Latin_House 3
+9339 killhouse PC2_House 3
+9339 killhouse PC3_House 3
+9339 killhouse ScorpionCell_House 3
+9339 killhouse Guild1_House 3
+9339 killhouse Guild2_House 3
+9339 place ABRM
+9339 produce ABRM
+9399 place GAREFN
+9399 killhouse PsiCorps_House 3
+9399 killhouse Latin_House 3
+9399 killhouse PC2_House 3
+9399 killhouse PC3_House 3
+9399 killhouse ScorpionCell_House 3
+9399 killhouse Guild1_House 3
+9399 killhouse Guild2_House 3
+9399 place ABRM
+9399 produce ABRM
+9459 place GAREFN
+9459 killhouse PsiCorps_House 3
+9459 killhouse Latin_House 3
+9459 killhouse PC2_House 3
+9459 killhouse PC3_House 3
+9459 killhouse ScorpionCell_House 3
+9459 killhouse Guild1_House 3
+9459 killhouse Guild2_House 3
+9459 place ABRM
+9459 produce ABRM
+9519 place GAREFN
+9519 killhouse PsiCorps_House 3
+9519 killhouse Latin_House 3
+9519 killhouse PC2_House 3
+9519 killhouse PC3_House 3
+9519 killhouse ScorpionCell_House 3
+9519 killhouse Guild1_House 3
+9519 killhouse Guild2_House 3
+9519 place ABRM
+9519 produce ABRM
+9579 place GAREFN
+9579 killhouse PsiCorps_House 3
+9579 killhouse Latin_House 3
+9579 killhouse PC2_House 3
+9579 killhouse PC3_House 3
+9579 killhouse ScorpionCell_House 3
+9579 killhouse Guild1_House 3
+9579 killhouse Guild2_House 3
+9579 place ABRM
+9579 produce ABRM
+9639 place GAREFN
+9639 killhouse PsiCorps_House 3
+9639 killhouse Latin_House 3
+9639 killhouse PC2_House 3
+9639 killhouse PC3_House 3
+9639 killhouse ScorpionCell_House 3
+9639 killhouse Guild1_House 3
+9639 killhouse Guild2_House 3
+9639 place ABRM
+9639 produce ABRM
+9699 place GAREFN
+9699 killhouse PsiCorps_House 3
+9699 killhouse Latin_House 3
+9699 killhouse PC2_House 3
+9699 killhouse PC3_House 3
+9699 killhouse ScorpionCell_House 3
+9699 killhouse Guild1_House 3
+9699 killhouse Guild2_House 3
+9699 place ABRM
+9699 produce ABRM
+9739 produce GAPILE
+9740 place GAPILE
+9740 killhouse PsiCorps_House 3
+9740 killhouse Latin_House 3
+9740 killhouse PC2_House 3
+9740 killhouse PC3_House 3
+9740 killhouse ScorpionCell_House 3
+9740 killhouse Guild1_House 3
+9740 killhouse Guild2_House 3
+9740 place ABRM
+9740 produce ABRM
+9800 place GAPILE
+9800 killhouse PsiCorps_House 3
+9800 killhouse Latin_House 3
+9800 killhouse PC2_House 3
+9800 killhouse PC3_House 3
+9800 killhouse ScorpionCell_House 3
+9800 killhouse Guild1_House 3
+9800 killhouse Guild2_House 3
+9800 place ABRM
+9800 produce ABRM
+9860 place GAPILE
+9860 killhouse PsiCorps_House 3
+9860 killhouse Latin_House 3
+9860 killhouse PC2_House 3
+9860 killhouse PC3_House 3
+9860 killhouse ScorpionCell_House 3
+9860 killhouse Guild1_House 3
+9860 killhouse Guild2_House 3
+9860 place ABRM
+9860 produce ABRM
+9920 place GAPILE
+9920 killhouse PsiCorps_House 3
+9920 killhouse Latin_House 3
+9920 killhouse PC2_House 3
+9920 killhouse PC3_House 3
+9920 killhouse ScorpionCell_House 3
+9920 killhouse Guild1_House 3
+9920 killhouse Guild2_House 3
+9920 place ABRM
+9920 produce ABRM
+9980 place GAPILE
+9980 killhouse PsiCorps_House 3
+9980 killhouse Latin_House 3
+9980 killhouse PC2_House 3
+9980 killhouse PC3_House 3
+9980 killhouse ScorpionCell_House 3
+9980 killhouse Guild1_House 3
+9980 killhouse Guild2_House 3
+9980 place ABRM
+9980 produce ABRM
+10040 place GAPILE
+10040 killhouse PsiCorps_House 3
+10040 killhouse Latin_House 3
+10040 killhouse PC2_House 3
+10040 killhouse PC3_House 3
+10040 killhouse ScorpionCell_House 3
+10040 killhouse Guild1_House 3
+10040 killhouse Guild2_House 3
+10040 place ABRM
+10040 produce ABRM
+10100 place GAPILE
+10100 killhouse PsiCorps_House 3
+10100 killhouse Latin_House 3
+10100 killhouse PC2_House 3
+10100 killhouse PC3_House 3
+10100 killhouse ScorpionCell_House 3
+10100 killhouse Guild1_House 3
+10100 killhouse Guild2_House 3
+10100 place ABRM
+10100 produce ABRM
+10160 place GAPILE
+10160 killhouse PsiCorps_House 3
+10160 killhouse Latin_House 3
+10160 killhouse PC2_House 3
+10160 killhouse PC3_House 3
+10160 killhouse ScorpionCell_House 3
+10160 killhouse Guild1_House 3
+10160 killhouse Guild2_House 3
+10160 place ABRM
+10160 produce ABRM
+10220 place GAPILE
+10220 killhouse PsiCorps_House 3
+10220 killhouse Latin_House 3
+10220 killhouse PC2_House 3
+10220 killhouse PC3_House 3
+10220 killhouse ScorpionCell_House 3
+10220 killhouse Guild1_House 3
+10220 killhouse Guild2_House 3
+10220 place ABRM
+10220 produce ABRM
+10280 place GAPILE
+10280 killhouse PsiCorps_House 3
+10280 killhouse Latin_House 3
+10280 killhouse PC2_House 3
+10280 killhouse PC3_House 3
+10280 killhouse ScorpionCell_House 3
+10280 killhouse Guild1_House 3
+10280 killhouse Guild2_House 3
+10280 place ABRM
+10280 produce ABRM
+10340 place GAPILE
+10340 killhouse PsiCorps_House 3
+10340 killhouse Latin_House 3
+10340 killhouse PC2_House 3
+10340 killhouse PC3_House 3
+10340 killhouse ScorpionCell_House 3
+10340 killhouse Guild1_House 3
+10340 killhouse Guild2_House 3
+10340 place ABRM
+10340 produce ABRM
+10400 place GAPILE
+10400 killhouse PsiCorps_House 3
+10400 killhouse Latin_House 3
+10400 killhouse PC2_House 3
+10400 killhouse PC3_House 3
+10400 killhouse ScorpionCell_House 3
+10400 killhouse Guild1_House 3
+10400 killhouse Guild2_House 3
+10400 place ABRM
+10400 produce ABRM
+10460 place GAPILE
+10460 killhouse PsiCorps_House 3
+10460 killhouse Latin_House 3
+10460 killhouse PC2_House 3
+10460 killhouse PC3_House 3
+10460 killhouse ScorpionCell_House 3
+10460 killhouse Guild1_House 3
+10460 killhouse Guild2_House 3
+10460 place ABRM
+10460 produce ABRM
+10520 place GAPILE
+10520 killhouse PsiCorps_House 3
+10520 killhouse Latin_House 3
+10520 killhouse PC2_House 3
+10520 killhouse PC3_House 3
+10520 killhouse ScorpionCell_House 3
+10520 killhouse Guild1_House 3
+10520 killhouse Guild2_House 3
+10520 place ABRM
+10520 produce ABRM
+10580 place GAPILE
+10580 killhouse PsiCorps_House 3
+10580 killhouse Latin_House 3
+10580 killhouse PC2_House 3
+10580 killhouse PC3_House 3
+10580 killhouse ScorpionCell_House 3
+10580 killhouse Guild1_House 3
+10580 killhouse Guild2_House 3
+10580 place ABRM
+10580 produce ABRM
+10640 place GAPILE
+10640 killhouse PsiCorps_House 3
+10640 killhouse Latin_House 3
+10640 killhouse PC2_House 3
+10640 killhouse PC3_House 3
+10640 killhouse ScorpionCell_House 3
+10640 killhouse Guild1_House 3
+10640 killhouse Guild2_House 3
+10640 place ABRM
+10640 produce ABRM
+10700 place GAPILE
+10700 killhouse PsiCorps_House 3
+10700 killhouse Latin_House 3
+10700 killhouse PC2_House 3
+10700 killhouse PC3_House 3
+10700 killhouse ScorpionCell_House 3
+10700 killhouse Guild1_House 3
+10700 killhouse Guild2_House 3
+10700 place ABRM
+10700 produce ABRM
+10760 place GAPILE
+10760 killhouse PsiCorps_House 3
+10760 killhouse Latin_House 3
+10760 killhouse PC2_House 3
+10760 killhouse PC3_House 3
+10760 killhouse ScorpionCell_House 3
+10760 killhouse Guild1_House 3
+10760 killhouse Guild2_House 3
+10760 place ABRM
+10760 produce ABRM
+10820 place GAPILE
+10820 killhouse PsiCorps_House 3
+10820 killhouse Latin_House 3
+10820 killhouse PC2_House 3
+10820 killhouse PC3_House 3
+10820 killhouse ScorpionCell_House 3
+10820 killhouse Guild1_House 3
+10820 killhouse Guild2_House 3
+10820 place ABRM
+10820 produce ABRM
+10880 place GAPILE
+10880 killhouse PsiCorps_House 3
+10880 killhouse Latin_House 3
+10880 killhouse PC2_House 3
+10880 killhouse PC3_House 3
+10880 killhouse ScorpionCell_House 3
+10880 killhouse Guild1_House 3
+10880 killhouse Guild2_House 3
+10880 place ABRM
+10880 produce ABRM
+10940 place GAPILE
+10940 killhouse PsiCorps_House 3
+10940 killhouse Latin_House 3
+10940 killhouse PC2_House 3
+10940 killhouse PC3_House 3
+10940 killhouse ScorpionCell_House 3
+10940 killhouse Guild1_House 3
+10940 killhouse Guild2_House 3
+10940 place ABRM
+10940 produce ABRM
+11000 place GAPILE
+11000 killhouse PsiCorps_House 3
+11000 killhouse Latin_House 3
+11000 killhouse PC2_House 3
+11000 killhouse PC3_House 3
+11000 killhouse ScorpionCell_House 3
+11000 killhouse Guild1_House 3
+11000 killhouse Guild2_House 3
+11000 place ABRM
+11000 produce ABRM
+11040 produce GAWEAP
+11041 place GAWEAP
+11041 killhouse PsiCorps_House 3
+11041 killhouse Latin_House 3
+11041 killhouse PC2_House 3
+11041 killhouse PC3_House 3
+11041 killhouse ScorpionCell_House 3
+11041 killhouse Guild1_House 3
+11041 killhouse Guild2_House 3
+11041 place ABRM
+11041 produce ABRM
+11101 place GAWEAP
+11101 killhouse PsiCorps_House 3
+11101 killhouse Latin_House 3
+11101 killhouse PC2_House 3
+11101 killhouse PC3_House 3
+11101 killhouse ScorpionCell_House 3
+11101 killhouse Guild1_House 3
+11101 killhouse Guild2_House 3
+11101 place ABRM
+11101 produce ABRM
+11161 place GAWEAP
+11161 killhouse PsiCorps_House 3
+11161 killhouse Latin_House 3
+11161 killhouse PC2_House 3
+11161 killhouse PC3_House 3
+11161 killhouse ScorpionCell_House 3
+11161 killhouse Guild1_House 3
+11161 killhouse Guild2_House 3
+11161 place ABRM
+11161 produce ABRM
+11221 place GAWEAP
+11221 killhouse PsiCorps_House 3
+11221 killhouse Latin_House 3
+11221 killhouse PC2_House 3
+11221 killhouse PC3_House 3
+11221 killhouse ScorpionCell_House 3
+11221 killhouse Guild1_House 3
+11221 killhouse Guild2_House 3
+11221 place ABRM
+11221 produce ABRM
+11281 place GAWEAP
+11281 killhouse PsiCorps_House 3
+11281 killhouse Latin_House 3
+11281 killhouse PC2_House 3
+11281 killhouse PC3_House 3
+11281 killhouse ScorpionCell_House 3
+11281 killhouse Guild1_House 3
+11281 killhouse Guild2_House 3
+11281 place ABRM
+11281 produce ABRM
+11341 place GAWEAP
+11341 killhouse PsiCorps_House 3
+11341 killhouse Latin_House 3
+11341 killhouse PC2_House 3
+11341 killhouse PC3_House 3
+11341 killhouse ScorpionCell_House 3
+11341 killhouse Guild1_House 3
+11341 killhouse Guild2_House 3
+11341 place ABRM
+11341 produce ABRM
+11401 place GAWEAP
+11401 killhouse PsiCorps_House 3
+11401 killhouse Latin_House 3
+11401 killhouse PC2_House 3
+11401 killhouse PC3_House 3
+11401 killhouse ScorpionCell_House 3
+11401 killhouse Guild1_House 3
+11401 killhouse Guild2_House 3
+11401 place ABRM
+11401 produce ABRM
+11461 place GAWEAP
+11461 killhouse PsiCorps_House 3
+11461 killhouse Latin_House 3
+11461 killhouse PC2_House 3
+11461 killhouse PC3_House 3
+11461 killhouse ScorpionCell_House 3
+11461 killhouse Guild1_House 3
+11461 killhouse Guild2_House 3
+11461 place ABRM
+11461 produce ABRM
+11521 place GAWEAP
+11521 killhouse PsiCorps_House 3
+11521 killhouse Latin_House 3
+11521 killhouse PC2_House 3
+11521 killhouse PC3_House 3
+11521 killhouse ScorpionCell_House 3
+11521 killhouse Guild1_House 3
+11521 killhouse Guild2_House 3
+11521 place ABRM
+11521 produce ABRM
+11581 place GAWEAP
+11581 killhouse PsiCorps_House 3
+11581 killhouse Latin_House 3
+11581 killhouse PC2_House 3
+11581 killhouse PC3_House 3
+11581 killhouse ScorpionCell_House 3
+11581 killhouse Guild1_House 3
+11581 killhouse Guild2_House 3
+11581 place ABRM
+11581 produce ABRM
+11641 place GAWEAP
+11641 killhouse PsiCorps_House 3
+11641 killhouse Latin_House 3
+11641 killhouse PC2_House 3
+11641 killhouse PC3_House 3
+11641 killhouse ScorpionCell_House 3
+11641 killhouse Guild1_House 3
+11641 killhouse Guild2_House 3
+11641 place ABRM
+11641 produce ABRM
+11701 place GAWEAP
+11701 killhouse PsiCorps_House 3
+11701 killhouse Latin_House 3
+11701 killhouse PC2_House 3
+11701 killhouse PC3_House 3
+11701 killhouse ScorpionCell_House 3
+11701 killhouse Guild1_House 3
+11701 killhouse Guild2_House 3
+11701 place ABRM
+11701 produce ABRM
+11761 place GAWEAP
+11761 killhouse PsiCorps_House 3
+11761 killhouse Latin_House 3
+11761 killhouse PC2_House 3
+11761 killhouse PC3_House 3
+11761 killhouse ScorpionCell_House 3
+11761 killhouse Guild1_House 3
+11761 killhouse Guild2_House 3
+11761 place ABRM
+11761 produce ABRM
+11821 place GAWEAP
+11821 killhouse PsiCorps_House 3
+11821 killhouse Latin_House 3
+11821 killhouse PC2_House 3
+11821 killhouse PC3_House 3
+11821 killhouse ScorpionCell_House 3
+11821 killhouse Guild1_House 3
+11821 killhouse Guild2_House 3
+11821 place ABRM
+11821 produce ABRM
+11881 place GAWEAP
+11881 killhouse PsiCorps_House 3
+11881 killhouse Latin_House 3
+11881 killhouse PC2_House 3
+11881 killhouse PC3_House 3
+11881 killhouse ScorpionCell_House 3
+11881 killhouse Guild1_House 3
+11881 killhouse Guild2_House 3
+11881 place ABRM
+11881 produce ABRM
+11941 place GAWEAP
+11941 killhouse PsiCorps_House 3
+11941 killhouse Latin_House 3
+11941 killhouse PC2_House 3
+11941 killhouse PC3_House 3
+11941 killhouse ScorpionCell_House 3
+11941 killhouse Guild1_House 3
+11941 killhouse Guild2_House 3
+11941 place ABRM
+11941 produce ABRM
+12001 place GAWEAP
+12001 killhouse PsiCorps_House 3
+12001 killhouse Latin_House 3
+12001 killhouse PC2_House 3
+12001 killhouse PC3_House 3
+12001 killhouse ScorpionCell_House 3
+12001 killhouse Guild1_House 3
+12001 killhouse Guild2_House 3
+12001 place ABRM
+12001 produce ABRM
+12061 place GAWEAP
+12061 killhouse PsiCorps_House 3
+12061 killhouse Latin_House 3
+12061 killhouse PC2_House 3
+12061 killhouse PC3_House 3
+12061 killhouse ScorpionCell_House 3
+12061 killhouse Guild1_House 3
+12061 killhouse Guild2_House 3
+12061 place ABRM
+12061 produce ABRM
+12121 place GAWEAP
+12121 killhouse PsiCorps_House 3
+12121 killhouse Latin_House 3
+12121 killhouse PC2_House 3
+12121 killhouse PC3_House 3
+12121 killhouse ScorpionCell_House 3
+12121 killhouse Guild1_House 3
+12121 killhouse Guild2_House 3
+12121 place ABRM
+12121 produce ABRM
+12181 place GAWEAP
+12181 killhouse PsiCorps_House 3
+12181 killhouse Latin_House 3
+12181 killhouse PC2_House 3
+12181 killhouse PC3_House 3
+12181 killhouse ScorpionCell_House 3
+12181 killhouse Guild1_House 3
+12181 killhouse Guild2_House 3
+12181 place ABRM
+12181 produce ABRM
+12241 place GAWEAP
+12241 killhouse PsiCorps_House 3
+12241 killhouse Latin_House 3
+12241 killhouse PC2_House 3
+12241 killhouse PC3_House 3
+12241 killhouse ScorpionCell_House 3
+12241 killhouse Guild1_House 3
+12241 killhouse Guild2_House 3
+12241 place ABRM
+12241 produce ABRM
+12301 place GAWEAP
+12301 killhouse PsiCorps_House 3
+12301 killhouse Latin_House 3
+12301 killhouse PC2_House 3
+12301 killhouse PC3_House 3
+12301 killhouse ScorpionCell_House 3
+12301 killhouse Guild1_House 3
+12301 killhouse Guild2_House 3
+12301 place ABRM
+12301 produce ABRM
+12341 waittrigger 01000315 5000
+12342 findpath ENGINEER 119 214
+12342 findpath ABRM 122 214
+12343 killhouse PsiCorps_House 3
+12343 killhouse Latin_House 3
+12343 killhouse PC2_House 3
+12343 killhouse PC3_House 3
+12343 killhouse ScorpionCell_House 3
+12343 killhouse Guild1_House 3
+12343 killhouse Guild2_House 3
+12343 place ABRM
+12343 produce ABRM
+12343 strikeobj NAIRON 184 93 1 all
+12373 waitgone NAIRON 184 93 1 2500
+12374 killhouse PsiCorps_House 3
+12374 killhouse Latin_House 3
+12374 killhouse PC2_House 3
+12374 killhouse PC3_House 3
+12374 killhouse ScorpionCell_House 3
+12374 killhouse Guild1_House 3
+12374 killhouse Guild2_House 3
+12374 place ABRM
+12374 produce ABRM
+12374 strikeobj NAIRON 184 93 1 all
+12404 waitgone NAIRON 184 93 1 2500
+12405 killhouse PsiCorps_House 3
+12405 killhouse Latin_House 3
+12405 killhouse PC2_House 3
+12405 killhouse PC3_House 3
+12405 killhouse ScorpionCell_House 3
+12405 killhouse Guild1_House 3
+12405 killhouse Guild2_House 3
+12405 place ABRM
+12405 produce ABRM
+12405 strikeobj NAIRON 184 93 1 all
+12435 waitgone NAIRON 184 93 1 2500
+12436 killhouse PsiCorps_House 3
+12436 killhouse Latin_House 3
+12436 killhouse PC2_House 3
+12436 killhouse PC3_House 3
+12436 killhouse ScorpionCell_House 3
+12436 killhouse Guild1_House 3
+12436 killhouse Guild2_House 3
+12436 place ABRM
+12436 produce ABRM
+12436 strikeobj NAIRON 184 93 1 all
+12466 waitgone NAIRON 184 93 1 2500
+12467 killhouse PsiCorps_House 3
+12467 killhouse Latin_House 3
+12467 killhouse PC2_House 3
+12467 killhouse PC3_House 3
+12467 killhouse ScorpionCell_House 3
+12467 killhouse Guild1_House 3
+12467 killhouse Guild2_House 3
+12467 place ABRM
+12467 produce ABRM
+12467 strikeobj NAIRON 184 93 1 all
+12497 waitgone NAIRON 184 93 1 2500
+12498 killhouse PsiCorps_House 3
+12498 killhouse Latin_House 3
+12498 killhouse PC2_House 3
+12498 killhouse PC3_House 3
+12498 killhouse ScorpionCell_House 3
+12498 killhouse Guild1_House 3
+12498 killhouse Guild2_House 3
+12498 place ABRM
+12498 produce ABRM
+12498 strikeobj NAIRON 184 93 1 all
+12528 waitgone NAIRON 184 93 1 2500
+12529 killhouse PsiCorps_House 3
+12529 killhouse Latin_House 3
+12529 killhouse PC2_House 3
+12529 killhouse PC3_House 3
+12529 killhouse ScorpionCell_House 3
+12529 killhouse Guild1_House 3
+12529 killhouse Guild2_House 3
+12529 place ABRM
+12529 produce ABRM
+12529 strikeobj NAIRON 80 160 1 all
+12559 waitgone NAIRON 80 160 1 2500
+12560 killhouse PsiCorps_House 3
+12560 killhouse Latin_House 3
+12560 killhouse PC2_House 3
+12560 killhouse PC3_House 3
+12560 killhouse ScorpionCell_House 3
+12560 killhouse Guild1_House 3
+12560 killhouse Guild2_House 3
+12560 place ABRM
+12560 produce ABRM
+12560 strikeobj NAIRON 80 160 1 all
+12590 waitgone NAIRON 80 160 1 2500
+12591 killhouse PsiCorps_House 3
+12591 killhouse Latin_House 3
+12591 killhouse PC2_House 3
+12591 killhouse PC3_House 3
+12591 killhouse ScorpionCell_House 3
+12591 killhouse Guild1_House 3
+12591 killhouse Guild2_House 3
+12591 place ABRM
+12591 produce ABRM
+12591 strikeobj NAIRON 80 160 1 all
+12621 waitgone NAIRON 80 160 1 2500
+12622 killhouse PsiCorps_House 3
+12622 killhouse Latin_House 3
+12622 killhouse PC2_House 3
+12622 killhouse PC3_House 3
+12622 killhouse ScorpionCell_House 3
+12622 killhouse Guild1_House 3
+12622 killhouse Guild2_House 3
+12622 place ABRM
+12622 produce ABRM
+12622 strikeobj NAIRON 80 160 1 all
+12652 waitgone NAIRON 80 160 1 2500
+12653 killhouse PsiCorps_House 3
+12653 killhouse Latin_House 3
+12653 killhouse PC2_House 3
+12653 killhouse PC3_House 3
+12653 killhouse ScorpionCell_House 3
+12653 killhouse Guild1_House 3
+12653 killhouse Guild2_House 3
+12653 place ABRM
+12653 produce ABRM
+12653 strikeobj NAIRON 80 160 1 all
+12683 waitgone NAIRON 80 160 1 2500
+12684 killhouse PsiCorps_House 3
+12684 killhouse Latin_House 3
+12684 killhouse PC2_House 3
+12684 killhouse PC3_House 3
+12684 killhouse ScorpionCell_House 3
+12684 killhouse Guild1_House 3
+12684 killhouse Guild2_House 3
+12684 place ABRM
+12684 produce ABRM
+12684 strikeobj NAIRON 80 160 1 all
+12714 waitgone NAIRON 80 160 1 2500
+12715 killhouse PsiCorps_House 3
+12715 killhouse Latin_House 3
+12715 killhouse PC2_House 3
+12715 killhouse PC3_House 3
+12715 killhouse ScorpionCell_House 3
+12715 killhouse Guild1_House 3
+12715 killhouse Guild2_House 3
+12715 place ABRM
+12715 produce ABRM
+12715 strikeobj NAIRON 120 224 1 all
+12745 waitgone NAIRON 120 224 1 2500
+12746 killhouse PsiCorps_House 3
+12746 killhouse Latin_House 3
+12746 killhouse PC2_House 3
+12746 killhouse PC3_House 3
+12746 killhouse ScorpionCell_House 3
+12746 killhouse Guild1_House 3
+12746 killhouse Guild2_House 3
+12746 place ABRM
+12746 produce ABRM
+12746 strikeobj NAIRON 120 224 1 all
+12776 waitgone NAIRON 120 224 1 2500
+12777 killhouse PsiCorps_House 3
+12777 killhouse Latin_House 3
+12777 killhouse PC2_House 3
+12777 killhouse PC3_House 3
+12777 killhouse ScorpionCell_House 3
+12777 killhouse Guild1_House 3
+12777 killhouse Guild2_House 3
+12777 place ABRM
+12777 produce ABRM
+12777 strikeobj NAIRON 120 224 1 all
+12807 waitgone NAIRON 120 224 1 2500
+12808 killhouse PsiCorps_House 3
+12808 killhouse Latin_House 3
+12808 killhouse PC2_House 3
+12808 killhouse PC3_House 3
+12808 killhouse ScorpionCell_House 3
+12808 killhouse Guild1_House 3
+12808 killhouse Guild2_House 3
+12808 place ABRM
+12808 produce ABRM
+12808 strikeobj NAIRON 120 224 1 all
+12838 waitgone NAIRON 120 224 1 2500
+12839 killhouse PsiCorps_House 3
+12839 killhouse Latin_House 3
+12839 killhouse PC2_House 3
+12839 killhouse PC3_House 3
+12839 killhouse ScorpionCell_House 3
+12839 killhouse Guild1_House 3
+12839 killhouse Guild2_House 3
+12839 place ABRM
+12839 produce ABRM
+12839 strikeobj NAIRON 120 224 1 all
+12869 waitgone NAIRON 120 224 1 2500
+12870 killhouse PsiCorps_House 3
+12870 killhouse Latin_House 3
+12870 killhouse PC2_House 3
+12870 killhouse PC3_House 3
+12870 killhouse ScorpionCell_House 3
+12870 killhouse Guild1_House 3
+12870 killhouse Guild2_House 3
+12870 place ABRM
+12870 produce ABRM
+12870 strikeobj NAIRON 120 224 1 all
+12900 waitgone NAIRON 120 224 1 2500
+12902 killhouse PsiCorps_House 3
+12902 killhouse Latin_House 3
+12902 killhouse PC2_House 3
+12902 killhouse PC3_House 3
+12902 killhouse ScorpionCell_House 3
+12902 killhouse Guild1_House 3
+12902 killhouse Guild2_House 3
+12902 place ABRM
+12902 produce ABRM
+12902 produce ENGINEER
+12902 strikeobj YAPSYT 121 212 25 all
+12903 waitgone YAPSYT 121 212 25 900
+12904 killhouse PsiCorps_House 3
+12904 killhouse Latin_House 3
+12904 killhouse PC2_House 3
+12904 killhouse PC3_House 3
+12904 killhouse ScorpionCell_House 3
+12904 killhouse Guild1_House 3
+12904 killhouse Guild2_House 3
+12904 place ABRM
+12904 produce ABRM
+12904 produce ENGINEER
+12904 strikeobj YAGGUN 121 212 25 all
+12905 waitgone YAGGUN 121 212 25 900
+12906 killhouse PsiCorps_House 3
+12906 killhouse Latin_House 3
+12906 killhouse PC2_House 3
+12906 killhouse PC3_House 3
+12906 killhouse ScorpionCell_House 3
+12906 killhouse Guild1_House 3
+12906 killhouse Guild2_House 3
+12906 place ABRM
+12906 produce ABRM
+12906 produce ENGINEER
+12906 strikeobj YARIFTAI 121 212 25 all
+12907 waitgone YARIFTAI 121 212 25 900
+12908 killhouse PsiCorps_House 3
+12908 killhouse Latin_House 3
+12908 killhouse PC2_House 3
+12908 killhouse PC3_House 3
+12908 killhouse ScorpionCell_House 3
+12908 killhouse Guild1_House 3
+12908 killhouse Guild2_House 3
+12908 place ABRM
+12908 produce ABRM
+12908 produce ENGINEER
+12908 strikeobj NATBNK 121 212 25 all
+12909 waitgone NATBNK 121 212 25 900
+12910 killhouse PsiCorps_House 3
+12910 killhouse Latin_House 3
+12910 killhouse PC2_House 3
+12910 killhouse PC3_House 3
+12910 killhouse ScorpionCell_House 3
+12910 killhouse Guild1_House 3
+12910 killhouse Guild2_House 3
+12910 place ABRM
+12910 produce ABRM
+12910 produce ENGINEER
+12910 strikeobj YASPOT 121 212 25 all
+12911 waitgone YASPOT 121 212 25 900
+12912 killhouse PsiCorps_House 3
+12912 killhouse Latin_House 3
+12912 killhouse PC2_House 3
+12912 killhouse PC3_House 3
+12912 killhouse ScorpionCell_House 3
+12912 killhouse Guild1_House 3
+12912 killhouse Guild2_House 3
+12912 place ABRM
+12912 produce ABRM
+12912 produce ENGINEER
+12912 strikeobj YAHADE 121 212 25 all
+12913 waitgone YAHADE 121 212 25 900
+12914 killhouse PsiCorps_House 3
+12914 killhouse Latin_House 3
+12914 killhouse PC2_House 3
+12914 killhouse PC3_House 3
+12914 killhouse ScorpionCell_House 3
+12914 killhouse Guild1_House 3
+12914 killhouse Guild2_House 3
+12914 place ABRM
+12914 produce ABRM
+12914 produce ENGINEER
+12914 strikeobj YABRCK 121 212 25 all
+12915 waitgone YABRCK 121 212 25 900
+12916 killhouse PsiCorps_House 3
+12916 killhouse Latin_House 3
+12916 killhouse PC2_House 3
+12916 killhouse PC3_House 3
+12916 killhouse ScorpionCell_House 3
+12916 killhouse Guild1_House 3
+12916 killhouse Guild2_House 3
+12916 place ABRM
+12916 produce ABRM
+12916 produce ENGINEER
+12916 strikeobj YAPSIS 121 212 25 all
+12917 waitgone YAPSIS 121 212 25 900
+12918 killhouse PsiCorps_House 3
+12918 killhouse Latin_House 3
+12918 killhouse PC2_House 3
+12918 killhouse PC3_House 3
+12918 killhouse ScorpionCell_House 3
+12918 killhouse Guild1_House 3
+12918 killhouse Guild2_House 3
+12918 place ABRM
+12918 produce ABRM
+12918 produce ENGINEER
+12918 strikeobj YAPSYT 121 212 25 all
+12919 waitgone YAPSYT 121 212 25 900
+12920 killhouse PsiCorps_House 3
+12920 killhouse Latin_House 3
+12920 killhouse PC2_House 3
+12920 killhouse PC3_House 3
+12920 killhouse ScorpionCell_House 3
+12920 killhouse Guild1_House 3
+12920 killhouse Guild2_House 3
+12920 place ABRM
+12920 produce ABRM
+12920 produce ENGINEER
+12920 strikeobj YAGGUN 121 212 25 all
+12921 waitgone YAGGUN 121 212 25 900
+12922 killhouse PsiCorps_House 3
+12922 killhouse Latin_House 3
+12922 killhouse PC2_House 3
+12922 killhouse PC3_House 3
+12922 killhouse ScorpionCell_House 3
+12922 killhouse Guild1_House 3
+12922 killhouse Guild2_House 3
+12922 place ABRM
+12922 produce ABRM
+12922 produce ENGINEER
+12922 strikeobj YARIFTAI 121 212 25 all
+12923 waitgone YARIFTAI 121 212 25 900
+12924 killhouse PsiCorps_House 3
+12924 killhouse Latin_House 3
+12924 killhouse PC2_House 3
+12924 killhouse PC3_House 3
+12924 killhouse ScorpionCell_House 3
+12924 killhouse Guild1_House 3
+12924 killhouse Guild2_House 3
+12924 place ABRM
+12924 produce ABRM
+12924 produce ENGINEER
+12924 strikeobj NATBNK 121 212 25 all
+12925 waitgone NATBNK 121 212 25 900
+12926 killhouse PsiCorps_House 3
+12926 killhouse Latin_House 3
+12926 killhouse PC2_House 3
+12926 killhouse PC3_House 3
+12926 killhouse ScorpionCell_House 3
+12926 killhouse Guild1_House 3
+12926 killhouse Guild2_House 3
+12926 place ABRM
+12926 produce ABRM
+12926 produce ENGINEER
+12926 strikeobj YASPOT 121 212 25 all
+12927 waitgone YASPOT 121 212 25 900
+12928 killhouse PsiCorps_House 3
+12928 killhouse Latin_House 3
+12928 killhouse PC2_House 3
+12928 killhouse PC3_House 3
+12928 killhouse ScorpionCell_House 3
+12928 killhouse Guild1_House 3
+12928 killhouse Guild2_House 3
+12928 place ABRM
+12928 produce ABRM
+12928 produce ENGINEER
+12928 strikeobj YAHADE 121 212 25 all
+12929 waitgone YAHADE 121 212 25 900
+12930 killhouse PsiCorps_House 3
+12930 killhouse Latin_House 3
+12930 killhouse PC2_House 3
+12930 killhouse PC3_House 3
+12930 killhouse ScorpionCell_House 3
+12930 killhouse Guild1_House 3
+12930 killhouse Guild2_House 3
+12930 place ABRM
+12930 produce ABRM
+12930 produce ENGINEER
+12930 strikeobj YABRCK 121 212 25 all
+12931 waitgone YABRCK 121 212 25 900
+12932 killhouse PsiCorps_House 3
+12932 killhouse Latin_House 3
+12932 killhouse PC2_House 3
+12932 killhouse PC3_House 3
+12932 killhouse ScorpionCell_House 3
+12932 killhouse Guild1_House 3
+12932 killhouse Guild2_House 3
+12932 place ABRM
+12932 produce ABRM
+12932 produce ENGINEER
+12932 strikeobj YAPSIS 121 212 25 all
+12933 waitgone YAPSIS 121 212 25 900
+12934 planmove ENGINEER 121 216
+12934 killhouse PsiCorps_House 3
+12934 killhouse Latin_House 3
+12934 killhouse PC2_House 3
+12934 killhouse PC3_House 3
+12934 killhouse ScorpionCell_House 3
+12934 killhouse Guild1_House 3
+12934 killhouse Guild2_House 3
+12934 place ABRM
+12934 produce ABRM
+12934 produce ENGINEER
+14184 planmove ENGINEER 121 216
+14184 killhouse PsiCorps_House 3
+14184 killhouse Latin_House 3
+14184 killhouse PC2_House 3
+14184 killhouse PC3_House 3
+14184 killhouse ScorpionCell_House 3
+14184 killhouse Guild1_House 3
+14184 killhouse Guild2_House 3
+14184 place ABRM
+14184 produce ABRM
+14184 produce ENGINEER
+15435 capture ENGINEER 118 212 1
+15436 killhouse PsiCorps_House 3
+15436 killhouse Latin_House 3
+15436 killhouse PC2_House 3
+15436 killhouse PC3_House 3
+15436 killhouse ScorpionCell_House 3
+15436 killhouse Guild1_House 3
+15436 killhouse Guild2_House 3
+15436 place ABRM
+15436 produce ABRM
+15436 produce ENGINEER
+15536 killhouse PsiCorps_House 3
+15536 killhouse Latin_House 3
+15536 killhouse PC2_House 3
+15536 killhouse PC3_House 3
+15536 killhouse ScorpionCell_House 3
+15536 killhouse Guild1_House 3
+15536 killhouse Guild2_House 3
+15536 place ABRM
+15536 produce ABRM
+15536 produce ENGINEER
+15636 killhouse PsiCorps_House 3
+15636 killhouse Latin_House 3
+15636 killhouse PC2_House 3
+15636 killhouse PC3_House 3
+15636 killhouse ScorpionCell_House 3
+15636 killhouse Guild1_House 3
+15636 killhouse Guild2_House 3
+15636 place ABRM
+15636 produce ABRM
+15636 produce ENGINEER
+15736 killhouse PsiCorps_House 3
+15736 killhouse Latin_House 3
+15736 killhouse PC2_House 3
+15736 killhouse PC3_House 3
+15736 killhouse ScorpionCell_House 3
+15736 killhouse Guild1_House 3
+15736 killhouse Guild2_House 3
+15736 place ABRM
+15736 produce ABRM
+15736 produce ENGINEER
+15836 killhouse PsiCorps_House 3
+15836 killhouse Latin_House 3
+15836 killhouse PC2_House 3
+15836 killhouse PC3_House 3
+15836 killhouse ScorpionCell_House 3
+15836 killhouse Guild1_House 3
+15836 killhouse Guild2_House 3
+15836 place ABRM
+15836 produce ABRM
+15836 produce ENGINEER
+15936 killhouse PsiCorps_House 3
+15936 killhouse Latin_House 3
+15936 killhouse PC2_House 3
+15936 killhouse PC3_House 3
+15936 killhouse ScorpionCell_House 3
+15936 killhouse Guild1_House 3
+15936 killhouse Guild2_House 3
+15936 place ABRM
+15936 produce ABRM
+15936 produce ENGINEER
+16036 killhouse PsiCorps_House 3
+16036 killhouse Latin_House 3
+16036 killhouse PC2_House 3
+16036 killhouse PC3_House 3
+16036 killhouse ScorpionCell_House 3
+16036 killhouse Guild1_House 3
+16036 killhouse Guild2_House 3
+16036 place ABRM
+16036 produce ABRM
+16036 produce ENGINEER
+16136 capture ENGINEER 124 212 1
+16137 killhouse PsiCorps_House 3
+16137 killhouse Latin_House 3
+16137 killhouse PC2_House 3
+16137 killhouse PC3_House 3
+16137 killhouse ScorpionCell_House 3
+16137 killhouse Guild1_House 3
+16137 killhouse Guild2_House 3
+16137 place ABRM
+16137 produce ABRM
+16137 produce ENGINEER
+16237 killhouse PsiCorps_House 3
+16237 killhouse Latin_House 3
+16237 killhouse PC2_House 3
+16237 killhouse PC3_House 3
+16237 killhouse ScorpionCell_House 3
+16237 killhouse Guild1_House 3
+16237 killhouse Guild2_House 3
+16237 place ABRM
+16237 produce ABRM
+16237 produce ENGINEER
+16337 killhouse PsiCorps_House 3
+16337 killhouse Latin_House 3
+16337 killhouse PC2_House 3
+16337 killhouse PC3_House 3
+16337 killhouse ScorpionCell_House 3
+16337 killhouse Guild1_House 3
+16337 killhouse Guild2_House 3
+16337 place ABRM
+16337 produce ABRM
+16337 produce ENGINEER
+16437 killhouse PsiCorps_House 3
+16437 killhouse Latin_House 3
+16437 killhouse PC2_House 3
+16437 killhouse PC3_House 3
+16437 killhouse ScorpionCell_House 3
+16437 killhouse Guild1_House 3
+16437 killhouse Guild2_House 3
+16437 place ABRM
+16437 produce ABRM
+16437 produce ENGINEER
+16537 killhouse PsiCorps_House 3
+16537 killhouse Latin_House 3
+16537 killhouse PC2_House 3
+16537 killhouse PC3_House 3
+16537 killhouse ScorpionCell_House 3
+16537 killhouse Guild1_House 3
+16537 killhouse Guild2_House 3
+16537 place ABRM
+16537 produce ABRM
+16537 produce ENGINEER
+16637 killhouse PsiCorps_House 3
+16637 killhouse Latin_House 3
+16637 killhouse PC2_House 3
+16637 killhouse PC3_House 3
+16637 killhouse ScorpionCell_House 3
+16637 killhouse Guild1_House 3
+16637 killhouse Guild2_House 3
+16637 place ABRM
+16637 produce ABRM
+16637 produce ENGINEER
+16737 killhouse PsiCorps_House 3
+16737 killhouse Latin_House 3
+16737 killhouse PC2_House 3
+16737 killhouse PC3_House 3
+16737 killhouse ScorpionCell_House 3
+16737 killhouse Guild1_House 3
+16737 killhouse Guild2_House 3
+16737 place ABRM
+16737 produce ABRM
+16737 produce ENGINEER
+16837 capture ENGINEER 118 212 1
+16838 killhouse PsiCorps_House 3
+16838 killhouse Latin_House 3
+16838 killhouse PC2_House 3
+16838 killhouse PC3_House 3
+16838 killhouse ScorpionCell_House 3
+16838 killhouse Guild1_House 3
+16838 killhouse Guild2_House 3
+16838 place ABRM
+16838 produce ABRM
+16838 produce ENGINEER
+16938 killhouse PsiCorps_House 3
+16938 killhouse Latin_House 3
+16938 killhouse PC2_House 3
+16938 killhouse PC3_House 3
+16938 killhouse ScorpionCell_House 3
+16938 killhouse Guild1_House 3
+16938 killhouse Guild2_House 3
+16938 place ABRM
+16938 produce ABRM
+16938 produce ENGINEER
+17038 killhouse PsiCorps_House 3
+17038 killhouse Latin_House 3
+17038 killhouse PC2_House 3
+17038 killhouse PC3_House 3
+17038 killhouse ScorpionCell_House 3
+17038 killhouse Guild1_House 3
+17038 killhouse Guild2_House 3
+17038 place ABRM
+17038 produce ABRM
+17038 produce ENGINEER
+17138 killhouse PsiCorps_House 3
+17138 killhouse Latin_House 3
+17138 killhouse PC2_House 3
+17138 killhouse PC3_House 3
+17138 killhouse ScorpionCell_House 3
+17138 killhouse Guild1_House 3
+17138 killhouse Guild2_House 3
+17138 place ABRM
+17138 produce ABRM
+17138 produce ENGINEER
+17238 killhouse PsiCorps_House 3
+17238 killhouse Latin_House 3
+17238 killhouse PC2_House 3
+17238 killhouse PC3_House 3
+17238 killhouse ScorpionCell_House 3
+17238 killhouse Guild1_House 3
+17238 killhouse Guild2_House 3
+17238 place ABRM
+17238 produce ABRM
+17238 produce ENGINEER
+17338 killhouse PsiCorps_House 3
+17338 killhouse Latin_House 3
+17338 killhouse PC2_House 3
+17338 killhouse PC3_House 3
+17338 killhouse ScorpionCell_House 3
+17338 killhouse Guild1_House 3
+17338 killhouse Guild2_House 3
+17338 place ABRM
+17338 produce ABRM
+17338 produce ENGINEER
+17438 killhouse PsiCorps_House 3
+17438 killhouse Latin_House 3
+17438 killhouse PC2_House 3
+17438 killhouse PC3_House 3
+17438 killhouse ScorpionCell_House 3
+17438 killhouse Guild1_House 3
+17438 killhouse Guild2_House 3
+17438 place ABRM
+17438 produce ABRM
+17438 produce ENGINEER
+17538 capture ENGINEER 124 212 1
+17539 killhouse PsiCorps_House 3
+17539 killhouse Latin_House 3
+17539 killhouse PC2_House 3
+17539 killhouse PC3_House 3
+17539 killhouse ScorpionCell_House 3
+17539 killhouse Guild1_House 3
+17539 killhouse Guild2_House 3
+17539 place ABRM
+17539 produce ABRM
+17539 produce ENGINEER
+17639 killhouse PsiCorps_House 3
+17639 killhouse Latin_House 3
+17639 killhouse PC2_House 3
+17639 killhouse PC3_House 3
+17639 killhouse ScorpionCell_House 3
+17639 killhouse Guild1_House 3
+17639 killhouse Guild2_House 3
+17639 place ABRM
+17639 produce ABRM
+17639 produce ENGINEER
+17739 killhouse PsiCorps_House 3
+17739 killhouse Latin_House 3
+17739 killhouse PC2_House 3
+17739 killhouse PC3_House 3
+17739 killhouse ScorpionCell_House 3
+17739 killhouse Guild1_House 3
+17739 killhouse Guild2_House 3
+17739 place ABRM
+17739 produce ABRM
+17739 produce ENGINEER
+17839 killhouse PsiCorps_House 3
+17839 killhouse Latin_House 3
+17839 killhouse PC2_House 3
+17839 killhouse PC3_House 3
+17839 killhouse ScorpionCell_House 3
+17839 killhouse Guild1_House 3
+17839 killhouse Guild2_House 3
+17839 place ABRM
+17839 produce ABRM
+17839 produce ENGINEER
+17939 killhouse PsiCorps_House 3
+17939 killhouse Latin_House 3
+17939 killhouse PC2_House 3
+17939 killhouse PC3_House 3
+17939 killhouse ScorpionCell_House 3
+17939 killhouse Guild1_House 3
+17939 killhouse Guild2_House 3
+17939 place ABRM
+17939 produce ABRM
+17939 produce ENGINEER
+18039 killhouse PsiCorps_House 3
+18039 killhouse Latin_House 3
+18039 killhouse PC2_House 3
+18039 killhouse PC3_House 3
+18039 killhouse ScorpionCell_House 3
+18039 killhouse Guild1_House 3
+18039 killhouse Guild2_House 3
+18039 place ABRM
+18039 produce ABRM
+18039 produce ENGINEER
+18139 killhouse PsiCorps_House 3
+18139 killhouse Latin_House 3
+18139 killhouse PC2_House 3
+18139 killhouse PC3_House 3
+18139 killhouse ScorpionCell_House 3
+18139 killhouse Guild1_House 3
+18139 killhouse Guild2_House 3
+18139 place ABRM
+18139 produce ABRM
+18139 produce ENGINEER
+18239 capture ENGINEER 118 212 1
+18240 killhouse PsiCorps_House 3
+18240 killhouse Latin_House 3
+18240 killhouse PC2_House 3
+18240 killhouse PC3_House 3
+18240 killhouse ScorpionCell_House 3
+18240 killhouse Guild1_House 3
+18240 killhouse Guild2_House 3
+18240 place ABRM
+18240 produce ABRM
+18240 produce ENGINEER
+18340 killhouse PsiCorps_House 3
+18340 killhouse Latin_House 3
+18340 killhouse PC2_House 3
+18340 killhouse PC3_House 3
+18340 killhouse ScorpionCell_House 3
+18340 killhouse Guild1_House 3
+18340 killhouse Guild2_House 3
+18340 place ABRM
+18340 produce ABRM
+18340 produce ENGINEER
+18440 killhouse PsiCorps_House 3
+18440 killhouse Latin_House 3
+18440 killhouse PC2_House 3
+18440 killhouse PC3_House 3
+18440 killhouse ScorpionCell_House 3
+18440 killhouse Guild1_House 3
+18440 killhouse Guild2_House 3
+18440 place ABRM
+18440 produce ABRM
+18440 produce ENGINEER
+18540 killhouse PsiCorps_House 3
+18540 killhouse Latin_House 3
+18540 killhouse PC2_House 3
+18540 killhouse PC3_House 3
+18540 killhouse ScorpionCell_House 3
+18540 killhouse Guild1_House 3
+18540 killhouse Guild2_House 3
+18540 place ABRM
+18540 produce ABRM
+18540 produce ENGINEER
+18640 killhouse PsiCorps_House 3
+18640 killhouse Latin_House 3
+18640 killhouse PC2_House 3
+18640 killhouse PC3_House 3
+18640 killhouse ScorpionCell_House 3
+18640 killhouse Guild1_House 3
+18640 killhouse Guild2_House 3
+18640 place ABRM
+18640 produce ABRM
+18640 produce ENGINEER
+18740 killhouse PsiCorps_House 3
+18740 killhouse Latin_House 3
+18740 killhouse PC2_House 3
+18740 killhouse PC3_House 3
+18740 killhouse ScorpionCell_House 3
+18740 killhouse Guild1_House 3
+18740 killhouse Guild2_House 3
+18740 place ABRM
+18740 produce ABRM
+18740 produce ENGINEER
+18840 killhouse PsiCorps_House 3
+18840 killhouse Latin_House 3
+18840 killhouse PC2_House 3
+18840 killhouse PC3_House 3
+18840 killhouse ScorpionCell_House 3
+18840 killhouse Guild1_House 3
+18840 killhouse Guild2_House 3
+18840 place ABRM
+18840 produce ABRM
+18840 produce ENGINEER
+18940 capture ENGINEER 124 212 1
+18941 killhouse PsiCorps_House 3
+18941 killhouse Latin_House 3
+18941 killhouse PC2_House 3
+18941 killhouse PC3_House 3
+18941 killhouse ScorpionCell_House 3
+18941 killhouse Guild1_House 3
+18941 killhouse Guild2_House 3
+18941 place ABRM
+18941 produce ABRM
+18941 produce ENGINEER
+19041 killhouse PsiCorps_House 3
+19041 killhouse Latin_House 3
+19041 killhouse PC2_House 3
+19041 killhouse PC3_House 3
+19041 killhouse ScorpionCell_House 3
+19041 killhouse Guild1_House 3
+19041 killhouse Guild2_House 3
+19041 place ABRM
+19041 produce ABRM
+19041 produce ENGINEER
+19141 killhouse PsiCorps_House 3
+19141 killhouse Latin_House 3
+19141 killhouse PC2_House 3
+19141 killhouse PC3_House 3
+19141 killhouse ScorpionCell_House 3
+19141 killhouse Guild1_House 3
+19141 killhouse Guild2_House 3
+19141 place ABRM
+19141 produce ABRM
+19141 produce ENGINEER
+19241 killhouse PsiCorps_House 3
+19241 killhouse Latin_House 3
+19241 killhouse PC2_House 3
+19241 killhouse PC3_House 3
+19241 killhouse ScorpionCell_House 3
+19241 killhouse Guild1_House 3
+19241 killhouse Guild2_House 3
+19241 place ABRM
+19241 produce ABRM
+19241 produce ENGINEER
+19341 killhouse PsiCorps_House 3
+19341 killhouse Latin_House 3
+19341 killhouse PC2_House 3
+19341 killhouse PC3_House 3
+19341 killhouse ScorpionCell_House 3
+19341 killhouse Guild1_House 3
+19341 killhouse Guild2_House 3
+19341 place ABRM
+19341 produce ABRM
+19341 produce ENGINEER
+19441 killhouse PsiCorps_House 3
+19441 killhouse Latin_House 3
+19441 killhouse PC2_House 3
+19441 killhouse PC3_House 3
+19441 killhouse ScorpionCell_House 3
+19441 killhouse Guild1_House 3
+19441 killhouse Guild2_House 3
+19441 place ABRM
+19441 produce ABRM
+19441 produce ENGINEER
+19541 killhouse PsiCorps_House 3
+19541 killhouse Latin_House 3
+19541 killhouse PC2_House 3
+19541 killhouse PC3_House 3
+19541 killhouse ScorpionCell_House 3
+19541 killhouse Guild1_House 3
+19541 killhouse Guild2_House 3
+19541 place ABRM
+19541 produce ABRM
+19541 produce ENGINEER
+19641 capture ENGINEER 118 212 1
+19642 killhouse PsiCorps_House 3
+19642 killhouse Latin_House 3
+19642 killhouse PC2_House 3
+19642 killhouse PC3_House 3
+19642 killhouse ScorpionCell_House 3
+19642 killhouse Guild1_House 3
+19642 killhouse Guild2_House 3
+19642 place ABRM
+19642 produce ABRM
+19642 produce ENGINEER
+19742 killhouse PsiCorps_House 3
+19742 killhouse Latin_House 3
+19742 killhouse PC2_House 3
+19742 killhouse PC3_House 3
+19742 killhouse ScorpionCell_House 3
+19742 killhouse Guild1_House 3
+19742 killhouse Guild2_House 3
+19742 place ABRM
+19742 produce ABRM
+19742 produce ENGINEER
+19842 killhouse PsiCorps_House 3
+19842 killhouse Latin_House 3
+19842 killhouse PC2_House 3
+19842 killhouse PC3_House 3
+19842 killhouse ScorpionCell_House 3
+19842 killhouse Guild1_House 3
+19842 killhouse Guild2_House 3
+19842 place ABRM
+19842 produce ABRM
+19842 produce ENGINEER
+19942 killhouse PsiCorps_House 3
+19942 killhouse Latin_House 3
+19942 killhouse PC2_House 3
+19942 killhouse PC3_House 3
+19942 killhouse ScorpionCell_House 3
+19942 killhouse Guild1_House 3
+19942 killhouse Guild2_House 3
+19942 place ABRM
+19942 produce ABRM
+19942 produce ENGINEER
+20042 killhouse PsiCorps_House 3
+20042 killhouse Latin_House 3
+20042 killhouse PC2_House 3
+20042 killhouse PC3_House 3
+20042 killhouse ScorpionCell_House 3
+20042 killhouse Guild1_House 3
+20042 killhouse Guild2_House 3
+20042 place ABRM
+20042 produce ABRM
+20042 produce ENGINEER
+20142 killhouse PsiCorps_House 3
+20142 killhouse Latin_House 3
+20142 killhouse PC2_House 3
+20142 killhouse PC3_House 3
+20142 killhouse ScorpionCell_House 3
+20142 killhouse Guild1_House 3
+20142 killhouse Guild2_House 3
+20142 place ABRM
+20142 produce ABRM
+20142 produce ENGINEER
+20242 killhouse PsiCorps_House 3
+20242 killhouse Latin_House 3
+20242 killhouse PC2_House 3
+20242 killhouse PC3_House 3
+20242 killhouse ScorpionCell_House 3
+20242 killhouse Guild1_House 3
+20242 killhouse Guild2_House 3
+20242 place ABRM
+20242 produce ABRM
+20242 produce ENGINEER
+20342 capture ENGINEER 124 212 1
+20343 killhouse PsiCorps_House 3
+20343 killhouse Latin_House 3
+20343 killhouse PC2_House 3
+20343 killhouse PC3_House 3
+20343 killhouse ScorpionCell_House 3
+20343 killhouse Guild1_House 3
+20343 killhouse Guild2_House 3
+20343 place ABRM
+20343 produce ABRM
+20343 produce ENGINEER
+20443 killhouse PsiCorps_House 3
+20443 killhouse Latin_House 3
+20443 killhouse PC2_House 3
+20443 killhouse PC3_House 3
+20443 killhouse ScorpionCell_House 3
+20443 killhouse Guild1_House 3
+20443 killhouse Guild2_House 3
+20443 place ABRM
+20443 produce ABRM
+20443 produce ENGINEER
+20543 killhouse PsiCorps_House 3
+20543 killhouse Latin_House 3
+20543 killhouse PC2_House 3
+20543 killhouse PC3_House 3
+20543 killhouse ScorpionCell_House 3
+20543 killhouse Guild1_House 3
+20543 killhouse Guild2_House 3
+20543 place ABRM
+20543 produce ABRM
+20543 produce ENGINEER
+20643 killhouse PsiCorps_House 3
+20643 killhouse Latin_House 3
+20643 killhouse PC2_House 3
+20643 killhouse PC3_House 3
+20643 killhouse ScorpionCell_House 3
+20643 killhouse Guild1_House 3
+20643 killhouse Guild2_House 3
+20643 place ABRM
+20643 produce ABRM
+20643 produce ENGINEER
+20743 killhouse PsiCorps_House 3
+20743 killhouse Latin_House 3
+20743 killhouse PC2_House 3
+20743 killhouse PC3_House 3
+20743 killhouse ScorpionCell_House 3
+20743 killhouse Guild1_House 3
+20743 killhouse Guild2_House 3
+20743 place ABRM
+20743 produce ABRM
+20743 produce ENGINEER
+20843 killhouse PsiCorps_House 3
+20843 killhouse Latin_House 3
+20843 killhouse PC2_House 3
+20843 killhouse PC3_House 3
+20843 killhouse ScorpionCell_House 3
+20843 killhouse Guild1_House 3
+20843 killhouse Guild2_House 3
+20843 place ABRM
+20843 produce ABRM
+20843 produce ENGINEER
+20943 killhouse PsiCorps_House 3
+20943 killhouse Latin_House 3
+20943 killhouse PC2_House 3
+20943 killhouse PC3_House 3
+20943 killhouse ScorpionCell_House 3
+20943 killhouse Guild1_House 3
+20943 killhouse Guild2_House 3
+20943 place ABRM
+20943 produce ABRM
+20943 produce ENGINEER
+21043 capture ENGINEER 118 212 1
+21044 killhouse PsiCorps_House 3
+21044 killhouse Latin_House 3
+21044 killhouse PC2_House 3
+21044 killhouse PC3_House 3
+21044 killhouse ScorpionCell_House 3
+21044 killhouse Guild1_House 3
+21044 killhouse Guild2_House 3
+21044 place ABRM
+21044 produce ABRM
+21044 produce ENGINEER
+21144 killhouse PsiCorps_House 3
+21144 killhouse Latin_House 3
+21144 killhouse PC2_House 3
+21144 killhouse PC3_House 3
+21144 killhouse ScorpionCell_House 3
+21144 killhouse Guild1_House 3
+21144 killhouse Guild2_House 3
+21144 place ABRM
+21144 produce ABRM
+21144 produce ENGINEER
+21244 killhouse PsiCorps_House 3
+21244 killhouse Latin_House 3
+21244 killhouse PC2_House 3
+21244 killhouse PC3_House 3
+21244 killhouse ScorpionCell_House 3
+21244 killhouse Guild1_House 3
+21244 killhouse Guild2_House 3
+21244 place ABRM
+21244 produce ABRM
+21244 produce ENGINEER
+21344 killhouse PsiCorps_House 3
+21344 killhouse Latin_House 3
+21344 killhouse PC2_House 3
+21344 killhouse PC3_House 3
+21344 killhouse ScorpionCell_House 3
+21344 killhouse Guild1_House 3
+21344 killhouse Guild2_House 3
+21344 place ABRM
+21344 produce ABRM
+21344 produce ENGINEER
+21444 killhouse PsiCorps_House 3
+21444 killhouse Latin_House 3
+21444 killhouse PC2_House 3
+21444 killhouse PC3_House 3
+21444 killhouse ScorpionCell_House 3
+21444 killhouse Guild1_House 3
+21444 killhouse Guild2_House 3
+21444 place ABRM
+21444 produce ABRM
+21444 produce ENGINEER
+21544 killhouse PsiCorps_House 3
+21544 killhouse Latin_House 3
+21544 killhouse PC2_House 3
+21544 killhouse PC3_House 3
+21544 killhouse ScorpionCell_House 3
+21544 killhouse Guild1_House 3
+21544 killhouse Guild2_House 3
+21544 place ABRM
+21544 produce ABRM
+21544 produce ENGINEER
+21644 killhouse PsiCorps_House 3
+21644 killhouse Latin_House 3
+21644 killhouse PC2_House 3
+21644 killhouse PC3_House 3
+21644 killhouse ScorpionCell_House 3
+21644 killhouse Guild1_House 3
+21644 killhouse Guild2_House 3
+21644 place ABRM
+21644 produce ABRM
+21644 produce ENGINEER
+21744 capture ENGINEER 124 212 1
+21745 killhouse PsiCorps_House 3
+21745 killhouse Latin_House 3
+21745 killhouse PC2_House 3
+21745 killhouse PC3_House 3
+21745 killhouse ScorpionCell_House 3
+21745 killhouse Guild1_House 3
+21745 killhouse Guild2_House 3
+21745 place ABRM
+21745 produce ABRM
+21745 produce ENGINEER
+21845 killhouse PsiCorps_House 3
+21845 killhouse Latin_House 3
+21845 killhouse PC2_House 3
+21845 killhouse PC3_House 3
+21845 killhouse ScorpionCell_House 3
+21845 killhouse Guild1_House 3
+21845 killhouse Guild2_House 3
+21845 place ABRM
+21845 produce ABRM
+21845 produce ENGINEER
+21945 killhouse PsiCorps_House 3
+21945 killhouse Latin_House 3
+21945 killhouse PC2_House 3
+21945 killhouse PC3_House 3
+21945 killhouse ScorpionCell_House 3
+21945 killhouse Guild1_House 3
+21945 killhouse Guild2_House 3
+21945 place ABRM
+21945 produce ABRM
+21945 produce ENGINEER
+22045 killhouse PsiCorps_House 3
+22045 killhouse Latin_House 3
+22045 killhouse PC2_House 3
+22045 killhouse PC3_House 3
+22045 killhouse ScorpionCell_House 3
+22045 killhouse Guild1_House 3
+22045 killhouse Guild2_House 3
+22045 place ABRM
+22045 produce ABRM
+22045 produce ENGINEER
+22145 killhouse PsiCorps_House 3
+22145 killhouse Latin_House 3
+22145 killhouse PC2_House 3
+22145 killhouse PC3_House 3
+22145 killhouse ScorpionCell_House 3
+22145 killhouse Guild1_House 3
+22145 killhouse Guild2_House 3
+22145 place ABRM
+22145 produce ABRM
+22145 produce ENGINEER
+22245 killhouse PsiCorps_House 3
+22245 killhouse Latin_House 3
+22245 killhouse PC2_House 3
+22245 killhouse PC3_House 3
+22245 killhouse ScorpionCell_House 3
+22245 killhouse Guild1_House 3
+22245 killhouse Guild2_House 3
+22245 place ABRM
+22245 produce ABRM
+22245 produce ENGINEER
+22345 killhouse PsiCorps_House 3
+22345 killhouse Latin_House 3
+22345 killhouse PC2_House 3
+22345 killhouse PC3_House 3
+22345 killhouse ScorpionCell_House 3
+22345 killhouse Guild1_House 3
+22345 killhouse Guild2_House 3
+22345 place ABRM
+22345 produce ABRM
+22345 produce ENGINEER
+22445 capture ENGINEER 118 212 1
+22446 killhouse PsiCorps_House 3
+22446 killhouse Latin_House 3
+22446 killhouse PC2_House 3
+22446 killhouse PC3_House 3
+22446 killhouse ScorpionCell_House 3
+22446 killhouse Guild1_House 3
+22446 killhouse Guild2_House 3
+22446 place ABRM
+22446 produce ABRM
+22446 produce ENGINEER
+22546 killhouse PsiCorps_House 3
+22546 killhouse Latin_House 3
+22546 killhouse PC2_House 3
+22546 killhouse PC3_House 3
+22546 killhouse ScorpionCell_House 3
+22546 killhouse Guild1_House 3
+22546 killhouse Guild2_House 3
+22546 place ABRM
+22546 produce ABRM
+22546 produce ENGINEER
+22646 killhouse PsiCorps_House 3
+22646 killhouse Latin_House 3
+22646 killhouse PC2_House 3
+22646 killhouse PC3_House 3
+22646 killhouse ScorpionCell_House 3
+22646 killhouse Guild1_House 3
+22646 killhouse Guild2_House 3
+22646 place ABRM
+22646 produce ABRM
+22646 produce ENGINEER
+22746 killhouse PsiCorps_House 3
+22746 killhouse Latin_House 3
+22746 killhouse PC2_House 3
+22746 killhouse PC3_House 3
+22746 killhouse ScorpionCell_House 3
+22746 killhouse Guild1_House 3
+22746 killhouse Guild2_House 3
+22746 place ABRM
+22746 produce ABRM
+22746 produce ENGINEER
+22846 killhouse PsiCorps_House 3
+22846 killhouse Latin_House 3
+22846 killhouse PC2_House 3
+22846 killhouse PC3_House 3
+22846 killhouse ScorpionCell_House 3
+22846 killhouse Guild1_House 3
+22846 killhouse Guild2_House 3
+22846 place ABRM
+22846 produce ABRM
+22846 produce ENGINEER
+22946 killhouse PsiCorps_House 3
+22946 killhouse Latin_House 3
+22946 killhouse PC2_House 3
+22946 killhouse PC3_House 3
+22946 killhouse ScorpionCell_House 3
+22946 killhouse Guild1_House 3
+22946 killhouse Guild2_House 3
+22946 place ABRM
+22946 produce ABRM
+22946 produce ENGINEER
+23046 killhouse PsiCorps_House 3
+23046 killhouse Latin_House 3
+23046 killhouse PC2_House 3
+23046 killhouse PC3_House 3
+23046 killhouse ScorpionCell_House 3
+23046 killhouse Guild1_House 3
+23046 killhouse Guild2_House 3
+23046 place ABRM
+23046 produce ABRM
+23046 produce ENGINEER
+23146 capture ENGINEER 124 212 1
+23147 killhouse PsiCorps_House 3
+23147 killhouse Latin_House 3
+23147 killhouse PC2_House 3
+23147 killhouse PC3_House 3
+23147 killhouse ScorpionCell_House 3
+23147 killhouse Guild1_House 3
+23147 killhouse Guild2_House 3
+23147 place ABRM
+23147 produce ABRM
+23147 produce ENGINEER
+23247 killhouse PsiCorps_House 3
+23247 killhouse Latin_House 3
+23247 killhouse PC2_House 3
+23247 killhouse PC3_House 3
+23247 killhouse ScorpionCell_House 3
+23247 killhouse Guild1_House 3
+23247 killhouse Guild2_House 3
+23247 place ABRM
+23247 produce ABRM
+23247 produce ENGINEER
+23347 killhouse PsiCorps_House 3
+23347 killhouse Latin_House 3
+23347 killhouse PC2_House 3
+23347 killhouse PC3_House 3
+23347 killhouse ScorpionCell_House 3
+23347 killhouse Guild1_House 3
+23347 killhouse Guild2_House 3
+23347 place ABRM
+23347 produce ABRM
+23347 produce ENGINEER
+23447 killhouse PsiCorps_House 3
+23447 killhouse Latin_House 3
+23447 killhouse PC2_House 3
+23447 killhouse PC3_House 3
+23447 killhouse ScorpionCell_House 3
+23447 killhouse Guild1_House 3
+23447 killhouse Guild2_House 3
+23447 place ABRM
+23447 produce ABRM
+23447 produce ENGINEER
+23547 killhouse PsiCorps_House 3
+23547 killhouse Latin_House 3
+23547 killhouse PC2_House 3
+23547 killhouse PC3_House 3
+23547 killhouse ScorpionCell_House 3
+23547 killhouse Guild1_House 3
+23547 killhouse Guild2_House 3
+23547 place ABRM
+23547 produce ABRM
+23547 produce ENGINEER
+23647 killhouse PsiCorps_House 3
+23647 killhouse Latin_House 3
+23647 killhouse PC2_House 3
+23647 killhouse PC3_House 3
+23647 killhouse ScorpionCell_House 3
+23647 killhouse Guild1_House 3
+23647 killhouse Guild2_House 3
+23647 place ABRM
+23647 produce ABRM
+23647 produce ENGINEER
+23747 killhouse PsiCorps_House 3
+23747 killhouse Latin_House 3
+23747 killhouse PC2_House 3
+23747 killhouse PC3_House 3
+23747 killhouse ScorpionCell_House 3
+23747 killhouse Guild1_House 3
+23747 killhouse Guild2_House 3
+23747 place ABRM
+23747 produce ABRM
+23747 produce ENGINEER
+23848 waittrigger 01000374 1500
+23849 waittrigger 01000469 1500
+24150 quit

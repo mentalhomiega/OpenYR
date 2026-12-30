@@ -16,14 +16,14 @@
 1410 waittrigger 01000462 1500
 1420 waittrigger 01000503 100
 1430 killhouse LastGuard_House 0
-1500 strike YUNRU 112 158
+1500 strikeobj CACOOL04 112 158 1 all YUNRU
 1502 waittrigger 01001516 1500
-1504 strike YUNRU 112 149
+1504 strikeobj CACOOL04 112 149 1 all YUNRU
 1506 waittrigger 01001520 1500
 1508 killhouse LastGuard_House 0
-1510 strike YUNRU 134 149
+1510 strikeobj CACOOL04 134 149 1 all YUNRU
 1512 waittrigger 01001524 1500
-1514 strike YUNRU 134 158
+1514 strikeobj CACOOL04 134 158 1 all YUNRU
 1516 waittrigger 01001528 1500
 1520 killhouse LastGuard_House 0
 1540 killhouse LastGuard_House 0

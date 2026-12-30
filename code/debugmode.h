@@ -49,8 +49,11 @@ bool Debug_Cheat_Active(DebugCheat cheat);
 // Is the cheat on and the house the player's? The cheats act on the player's house only.
 bool Debug_Cheat_Active_For(DebugCheat cheat, HouseClass const * house);
 
-// Does the invulnerable cheat block damage to this object? Destroy Selected is not blocked on the object it removes.
+// Does the invulnerable cheat block damage to this object? Destroy_Despite_Cheat is not blocked on the object it removes.
 bool Debug_Blocks_Damage(ObjectClass const * object);
+
+// Destroys an object with a hit as large as its strength, whatever protects it, the invulnerable cheat included.
+void Destroy_Despite_Cheat(ObjectClass * object);
 
 // Turns a toggle cheat on or off and shows the result on screen. Does nothing unless Debug_Mode_Active().
 void Debug_Cheat_Toggle(DebugCheat cheat);

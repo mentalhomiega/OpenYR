@@ -131,7 +131,7 @@ void CreditClass::Graphic_Logic(bool forced)
 		if (Modern_Interface()) {
 			Rect const credits = Hud_Layout().Credits;
 			xx = credits.X + credits.Width / 2;
-			yy = credits.Y + 2;
+			yy = credits.Y + HUD_READOUT_TEXT_TOP;
 		}
 
 		/*

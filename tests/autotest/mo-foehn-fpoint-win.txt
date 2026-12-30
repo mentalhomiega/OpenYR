@@ -1,19 +1,5673 @@
-; Mental Omega Foehn 05: Vanishing Point (FPOINT) won through the Psi Corps buildings: the always-armed Mission Complete trigger fires when they are gone and the outro runs to the win.
-; Needs the Mental Omega files in game\Mods\MentalOmega. The script forces only what combat would do: it keeps the escorted object at full strength and destroys the enemy houses' units now and then.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent101 -Script tests/autotest/mo-foehn-fpoint-win.txt -Mods MentalOmega -Map FPOINT.MAP -Campaign -Difficulty 1 -Width 640 -Height 480 -Seconds 900 -Uncapped -Filter "AUTOTEST game over|Exception"
-; Expected: "AUTOTEST game over frame N: won" (N about 4050).
+; Mental Omega Foehn 05: Vanishing Point [FPOINT] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-foehn-fpoint-win.txt -Mods MentalOmega -Map FPOINT.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The player clicks the marker of the right landing, and his army destroys the Psi Corps bases.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Guild3 House win" near frame 18800 by trigger 01001777.
 1 triggerlog 1
-1500 killhouse #6 1
-1500 killhouse #14 1
-1500 killhouse #15 1
-1500 killhouse #16 1
-1500 killhouse #17 1
-1500 killhouse #18 1
-1500 killhouse #19 1
-1500 killhouse #20 1
-1500 killhouse #21 1
-1500 killhouse #22 1
-1500 killhouse #23 1
-1600 waittrigger 01001292 600
-1601 waittrigger 01001777 1500
-4000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+100 waittrigger 01000098 9000
+121 view 149 91
+132 windowcell move 149 91
+135 windowcell click 149 91
+136 waittrigger 01000256 200
+137 waittrigger 01000313 600
+138 killhouse PsiCorps_House 3
+138 killhouse Headquaters_House 3
+138 killhouse ScorpionCell_House 3
+138 killhouse PC01_House 3
+138 killhouse PC02_House 3
+138 killhouse PC03_House 3
+138 killhouse PC04_House 3
+138 killhouse PC05_House 3
+138 killhouse PC06_House 3
+138 killhouse PC07_House 3
+138 killhouse PC08_House 3
+138 killhouse PC09_House 3
+138 killhouse PC10_House 3
+238 killhouse PsiCorps_House 3
+238 killhouse Headquaters_House 3
+238 killhouse ScorpionCell_House 3
+238 killhouse PC01_House 3
+238 killhouse PC02_House 3
+238 killhouse PC03_House 3
+238 killhouse PC04_House 3
+238 killhouse PC05_House 3
+238 killhouse PC06_House 3
+238 killhouse PC07_House 3
+238 killhouse PC08_House 3
+238 killhouse PC09_House 3
+238 killhouse PC10_House 3
+338 killhouse PsiCorps_House 3
+338 killhouse Headquaters_House 3
+338 killhouse ScorpionCell_House 3
+338 killhouse PC01_House 3
+338 killhouse PC02_House 3
+338 killhouse PC03_House 3
+338 killhouse PC04_House 3
+338 killhouse PC05_House 3
+338 killhouse PC06_House 3
+338 killhouse PC07_House 3
+338 killhouse PC08_House 3
+338 killhouse PC09_House 3
+338 killhouse PC10_House 3
+438 killhouse PsiCorps_House 3
+438 killhouse Headquaters_House 3
+438 killhouse ScorpionCell_House 3
+438 killhouse PC01_House 3
+438 killhouse PC02_House 3
+438 killhouse PC03_House 3
+438 killhouse PC04_House 3
+438 killhouse PC05_House 3
+438 killhouse PC06_House 3
+438 killhouse PC07_House 3
+438 killhouse PC08_House 3
+438 killhouse PC09_House 3
+438 killhouse PC10_House 3
+538 killhouse PsiCorps_House 3
+538 killhouse Headquaters_House 3
+538 killhouse ScorpionCell_House 3
+538 killhouse PC01_House 3
+538 killhouse PC02_House 3
+538 killhouse PC03_House 3
+538 killhouse PC04_House 3
+538 killhouse PC05_House 3
+538 killhouse PC06_House 3
+538 killhouse PC07_House 3
+538 killhouse PC08_House 3
+538 killhouse PC09_House 3
+538 killhouse PC10_House 3
+638 killhouse PsiCorps_House 3
+638 killhouse Headquaters_House 3
+638 killhouse ScorpionCell_House 3
+638 killhouse PC01_House 3
+638 killhouse PC02_House 3
+638 killhouse PC03_House 3
+638 killhouse PC04_House 3
+638 killhouse PC05_House 3
+638 killhouse PC06_House 3
+638 killhouse PC07_House 3
+638 killhouse PC08_House 3
+638 killhouse PC09_House 3
+638 killhouse PC10_House 3
+738 killhouse PsiCorps_House 3
+738 killhouse Headquaters_House 3
+738 killhouse ScorpionCell_House 3
+738 killhouse PC01_House 3
+738 killhouse PC02_House 3
+738 killhouse PC03_House 3
+738 killhouse PC04_House 3
+738 killhouse PC05_House 3
+738 killhouse PC06_House 3
+738 killhouse PC07_House 3
+738 killhouse PC08_House 3
+738 killhouse PC09_House 3
+738 killhouse PC10_House 3
+838 killhouse PsiCorps_House 3
+838 killhouse Headquaters_House 3
+838 killhouse ScorpionCell_House 3
+838 killhouse PC01_House 3
+838 killhouse PC02_House 3
+838 killhouse PC03_House 3
+838 killhouse PC04_House 3
+838 killhouse PC05_House 3
+838 killhouse PC06_House 3
+838 killhouse PC07_House 3
+838 killhouse PC08_House 3
+838 killhouse PC09_House 3
+838 killhouse PC10_House 3
+938 killhouse PsiCorps_House 3
+938 killhouse Headquaters_House 3
+938 killhouse ScorpionCell_House 3
+938 killhouse PC01_House 3
+938 killhouse PC02_House 3
+938 killhouse PC03_House 3
+938 killhouse PC04_House 3
+938 killhouse PC05_House 3
+938 killhouse PC06_House 3
+938 killhouse PC07_House 3
+938 killhouse PC08_House 3
+938 killhouse PC09_House 3
+938 killhouse PC10_House 3
+1038 killhouse PsiCorps_House 3
+1038 killhouse Headquaters_House 3
+1038 killhouse ScorpionCell_House 3
+1038 killhouse PC01_House 3
+1038 killhouse PC02_House 3
+1038 killhouse PC03_House 3
+1038 killhouse PC04_House 3
+1038 killhouse PC05_House 3
+1038 killhouse PC06_House 3
+1038 killhouse PC07_House 3
+1038 killhouse PC08_House 3
+1038 killhouse PC09_House 3
+1038 killhouse PC10_House 3
+1138 killhouse PsiCorps_House 3
+1138 killhouse Headquaters_House 3
+1138 killhouse ScorpionCell_House 3
+1138 killhouse PC01_House 3
+1138 killhouse PC02_House 3
+1138 killhouse PC03_House 3
+1138 killhouse PC04_House 3
+1138 killhouse PC05_House 3
+1138 killhouse PC06_House 3
+1138 killhouse PC07_House 3
+1138 killhouse PC08_House 3
+1138 killhouse PC09_House 3
+1138 killhouse PC10_House 3
+1238 killhouse PsiCorps_House 3
+1238 killhouse Headquaters_House 3
+1238 killhouse ScorpionCell_House 3
+1238 killhouse PC01_House 3
+1238 killhouse PC02_House 3
+1238 killhouse PC03_House 3
+1238 killhouse PC04_House 3
+1238 killhouse PC05_House 3
+1238 killhouse PC06_House 3
+1238 killhouse PC07_House 3
+1238 killhouse PC08_House 3
+1238 killhouse PC09_House 3
+1238 killhouse PC10_House 3
+1338 killhouse PsiCorps_House 3
+1338 killhouse Headquaters_House 3
+1338 killhouse ScorpionCell_House 3
+1338 killhouse PC01_House 3
+1338 killhouse PC02_House 3
+1338 killhouse PC03_House 3
+1338 killhouse PC04_House 3
+1338 killhouse PC05_House 3
+1338 killhouse PC06_House 3
+1338 killhouse PC07_House 3
+1338 killhouse PC08_House 3
+1338 killhouse PC09_House 3
+1338 killhouse PC10_House 3
+1438 killhouse PsiCorps_House 3
+1438 killhouse Headquaters_House 3
+1438 killhouse ScorpionCell_House 3
+1438 killhouse PC01_House 3
+1438 killhouse PC02_House 3
+1438 killhouse PC03_House 3
+1438 killhouse PC04_House 3
+1438 killhouse PC05_House 3
+1438 killhouse PC06_House 3
+1438 killhouse PC07_House 3
+1438 killhouse PC08_House 3
+1438 killhouse PC09_House 3
+1438 killhouse PC10_House 3
+1538 killhouse PsiCorps_House 3
+1538 killhouse Headquaters_House 3
+1538 killhouse ScorpionCell_House 3
+1538 killhouse PC01_House 3
+1538 killhouse PC02_House 3
+1538 killhouse PC03_House 3
+1538 killhouse PC04_House 3
+1538 killhouse PC05_House 3
+1538 killhouse PC06_House 3
+1538 killhouse PC07_House 3
+1538 killhouse PC08_House 3
+1538 killhouse PC09_House 3
+1538 killhouse PC10_House 3
+1639 killhouse PsiCorps_House 3
+1639 killhouse Headquaters_House 3
+1639 killhouse ScorpionCell_House 3
+1639 killhouse PC01_House 3
+1639 killhouse PC02_House 3
+1639 killhouse PC03_House 3
+1639 killhouse PC04_House 3
+1639 killhouse PC05_House 3
+1639 killhouse PC06_House 3
+1639 killhouse PC07_House 3
+1639 killhouse PC08_House 3
+1639 killhouse PC09_House 3
+1639 killhouse PC10_House 3
+1639 strikeobj YAWEAP 150 124 1 all
+1669 waitgone YAWEAP 150 124 1 700
+1670 killhouse PsiCorps_House 3
+1670 killhouse Headquaters_House 3
+1670 killhouse ScorpionCell_House 3
+1670 killhouse PC01_House 3
+1670 killhouse PC02_House 3
+1670 killhouse PC03_House 3
+1670 killhouse PC04_House 3
+1670 killhouse PC05_House 3
+1670 killhouse PC06_House 3
+1670 killhouse PC07_House 3
+1670 killhouse PC08_House 3
+1670 killhouse PC09_House 3
+1670 killhouse PC10_House 3
+1670 strikeobj YAWEAP 150 124 1 all
+1700 waitgone YAWEAP 150 124 1 700
+1701 killhouse PsiCorps_House 3
+1701 killhouse Headquaters_House 3
+1701 killhouse ScorpionCell_House 3
+1701 killhouse PC01_House 3
+1701 killhouse PC02_House 3
+1701 killhouse PC03_House 3
+1701 killhouse PC04_House 3
+1701 killhouse PC05_House 3
+1701 killhouse PC06_House 3
+1701 killhouse PC07_House 3
+1701 killhouse PC08_House 3
+1701 killhouse PC09_House 3
+1701 killhouse PC10_House 3
+1701 strikeobj YAPOWR 147 124 1 all
+1731 waitgone YAPOWR 147 124 1 700
+1732 killhouse PsiCorps_House 3
+1732 killhouse Headquaters_House 3
+1732 killhouse ScorpionCell_House 3
+1732 killhouse PC01_House 3
+1732 killhouse PC02_House 3
+1732 killhouse PC03_House 3
+1732 killhouse PC04_House 3
+1732 killhouse PC05_House 3
+1732 killhouse PC06_House 3
+1732 killhouse PC07_House 3
+1732 killhouse PC08_House 3
+1732 killhouse PC09_House 3
+1732 killhouse PC10_House 3
+1732 strikeobj YAPOWR 147 124 1 all
+1762 waitgone YAPOWR 147 124 1 700
+1763 killhouse PsiCorps_House 3
+1763 killhouse Headquaters_House 3
+1763 killhouse ScorpionCell_House 3
+1763 killhouse PC01_House 3
+1763 killhouse PC02_House 3
+1763 killhouse PC03_House 3
+1763 killhouse PC04_House 3
+1763 killhouse PC05_House 3
+1763 killhouse PC06_House 3
+1763 killhouse PC07_House 3
+1763 killhouse PC08_House 3
+1763 killhouse PC09_House 3
+1763 killhouse PC10_House 3
+1763 strikeobj YAPOWR 148 128 1 all
+1793 waitgone YAPOWR 148 128 1 700
+1794 killhouse PsiCorps_House 3
+1794 killhouse Headquaters_House 3
+1794 killhouse ScorpionCell_House 3
+1794 killhouse PC01_House 3
+1794 killhouse PC02_House 3
+1794 killhouse PC03_House 3
+1794 killhouse PC04_House 3
+1794 killhouse PC05_House 3
+1794 killhouse PC06_House 3
+1794 killhouse PC07_House 3
+1794 killhouse PC08_House 3
+1794 killhouse PC09_House 3
+1794 killhouse PC10_House 3
+1794 strikeobj YAPOWR 148 128 1 all
+1824 waitgone YAPOWR 148 128 1 700
+1825 killhouse PsiCorps_House 3
+1825 killhouse Headquaters_House 3
+1825 killhouse ScorpionCell_House 3
+1825 killhouse PC01_House 3
+1825 killhouse PC02_House 3
+1825 killhouse PC03_House 3
+1825 killhouse PC04_House 3
+1825 killhouse PC05_House 3
+1825 killhouse PC06_House 3
+1825 killhouse PC07_House 3
+1825 killhouse PC08_House 3
+1825 killhouse PC09_House 3
+1825 killhouse PC10_House 3
+1825 strikeobj YAPOWR 148 132 1 all
+1855 waitgone YAPOWR 148 132 1 700
+1856 killhouse PsiCorps_House 3
+1856 killhouse Headquaters_House 3
+1856 killhouse ScorpionCell_House 3
+1856 killhouse PC01_House 3
+1856 killhouse PC02_House 3
+1856 killhouse PC03_House 3
+1856 killhouse PC04_House 3
+1856 killhouse PC05_House 3
+1856 killhouse PC06_House 3
+1856 killhouse PC07_House 3
+1856 killhouse PC08_House 3
+1856 killhouse PC09_House 3
+1856 killhouse PC10_House 3
+1856 strikeobj YAPOWR 148 132 1 all
+1886 waitgone YAPOWR 148 132 1 700
+1887 killhouse PsiCorps_House 3
+1887 killhouse Headquaters_House 3
+1887 killhouse ScorpionCell_House 3
+1887 killhouse PC01_House 3
+1887 killhouse PC02_House 3
+1887 killhouse PC03_House 3
+1887 killhouse PC04_House 3
+1887 killhouse PC05_House 3
+1887 killhouse PC06_House 3
+1887 killhouse PC07_House 3
+1887 killhouse PC08_House 3
+1887 killhouse PC09_House 3
+1887 killhouse PC10_House 3
+1887 strikeobj YAWEAP 150 135 1 all
+1917 waitgone YAWEAP 150 135 1 700
+1918 killhouse PsiCorps_House 3
+1918 killhouse Headquaters_House 3
+1918 killhouse ScorpionCell_House 3
+1918 killhouse PC01_House 3
+1918 killhouse PC02_House 3
+1918 killhouse PC03_House 3
+1918 killhouse PC04_House 3
+1918 killhouse PC05_House 3
+1918 killhouse PC06_House 3
+1918 killhouse PC07_House 3
+1918 killhouse PC08_House 3
+1918 killhouse PC09_House 3
+1918 killhouse PC10_House 3
+1918 strikeobj YAWEAP 150 135 1 all
+1948 waitgone YAWEAP 150 135 1 700
+1949 killhouse PsiCorps_House 3
+1949 killhouse Headquaters_House 3
+1949 killhouse ScorpionCell_House 3
+1949 killhouse PC01_House 3
+1949 killhouse PC02_House 3
+1949 killhouse PC03_House 3
+1949 killhouse PC04_House 3
+1949 killhouse PC05_House 3
+1949 killhouse PC06_House 3
+1949 killhouse PC07_House 3
+1949 killhouse PC08_House 3
+1949 killhouse PC09_House 3
+1949 killhouse PC10_House 3
+1949 strikeobj YAPOWR 147 136 1 all
+1979 waitgone YAPOWR 147 136 1 700
+1980 killhouse PsiCorps_House 3
+1980 killhouse Headquaters_House 3
+1980 killhouse ScorpionCell_House 3
+1980 killhouse PC01_House 3
+1980 killhouse PC02_House 3
+1980 killhouse PC03_House 3
+1980 killhouse PC04_House 3
+1980 killhouse PC05_House 3
+1980 killhouse PC06_House 3
+1980 killhouse PC07_House 3
+1980 killhouse PC08_House 3
+1980 killhouse PC09_House 3
+1980 killhouse PC10_House 3
+1980 strikeobj YAPOWR 147 136 1 all
+2010 waitgone YAPOWR 147 136 1 700
+2011 killhouse PsiCorps_House 3
+2011 killhouse Headquaters_House 3
+2011 killhouse ScorpionCell_House 3
+2011 killhouse PC01_House 3
+2011 killhouse PC02_House 3
+2011 killhouse PC03_House 3
+2011 killhouse PC04_House 3
+2011 killhouse PC05_House 3
+2011 killhouse PC06_House 3
+2011 killhouse PC07_House 3
+2011 killhouse PC08_House 3
+2011 killhouse PC09_House 3
+2011 killhouse PC10_House 3
+2011 strikeobj YAAIRF 139 133 1 all
+2041 waitgone YAAIRF 139 133 1 700
+2042 killhouse PsiCorps_House 3
+2042 killhouse Headquaters_House 3
+2042 killhouse ScorpionCell_House 3
+2042 killhouse PC01_House 3
+2042 killhouse PC02_House 3
+2042 killhouse PC03_House 3
+2042 killhouse PC04_House 3
+2042 killhouse PC05_House 3
+2042 killhouse PC06_House 3
+2042 killhouse PC07_House 3
+2042 killhouse PC08_House 3
+2042 killhouse PC09_House 3
+2042 killhouse PC10_House 3
+2042 strikeobj YAAIRF 139 133 1 all
+2072 waitgone YAAIRF 139 133 1 700
+2073 killhouse PsiCorps_House 3
+2073 killhouse Headquaters_House 3
+2073 killhouse ScorpionCell_House 3
+2073 killhouse PC01_House 3
+2073 killhouse PC02_House 3
+2073 killhouse PC03_House 3
+2073 killhouse PC04_House 3
+2073 killhouse PC05_House 3
+2073 killhouse PC06_House 3
+2073 killhouse PC07_House 3
+2073 killhouse PC08_House 3
+2073 killhouse PC09_House 3
+2073 killhouse PC10_House 3
+2073 strikeobj YABRCK 137 124 1 all
+2103 waitgone YABRCK 137 124 1 700
+2104 killhouse PsiCorps_House 3
+2104 killhouse Headquaters_House 3
+2104 killhouse ScorpionCell_House 3
+2104 killhouse PC01_House 3
+2104 killhouse PC02_House 3
+2104 killhouse PC03_House 3
+2104 killhouse PC04_House 3
+2104 killhouse PC05_House 3
+2104 killhouse PC06_House 3
+2104 killhouse PC07_House 3
+2104 killhouse PC08_House 3
+2104 killhouse PC09_House 3
+2104 killhouse PC10_House 3
+2104 strikeobj YABRCK 137 124 1 all
+2134 waitgone YABRCK 137 124 1 700
+2135 killhouse PsiCorps_House 3
+2135 killhouse Headquaters_House 3
+2135 killhouse ScorpionCell_House 3
+2135 killhouse PC01_House 3
+2135 killhouse PC02_House 3
+2135 killhouse PC03_House 3
+2135 killhouse PC04_House 3
+2135 killhouse PC05_House 3
+2135 killhouse PC06_House 3
+2135 killhouse PC07_House 3
+2135 killhouse PC08_House 3
+2135 killhouse PC09_House 3
+2135 killhouse PC10_House 3
+2135 strikeobj YAPOWR 139 146 1 all
+2165 waitgone YAPOWR 139 146 1 700
+2166 killhouse PsiCorps_House 3
+2166 killhouse Headquaters_House 3
+2166 killhouse ScorpionCell_House 3
+2166 killhouse PC01_House 3
+2166 killhouse PC02_House 3
+2166 killhouse PC03_House 3
+2166 killhouse PC04_House 3
+2166 killhouse PC05_House 3
+2166 killhouse PC06_House 3
+2166 killhouse PC07_House 3
+2166 killhouse PC08_House 3
+2166 killhouse PC09_House 3
+2166 killhouse PC10_House 3
+2166 strikeobj YAPOWR 139 146 1 all
+2196 waitgone YAPOWR 139 146 1 700
+2197 killhouse PsiCorps_House 3
+2197 killhouse Headquaters_House 3
+2197 killhouse ScorpionCell_House 3
+2197 killhouse PC01_House 3
+2197 killhouse PC02_House 3
+2197 killhouse PC03_House 3
+2197 killhouse PC04_House 3
+2197 killhouse PC05_House 3
+2197 killhouse PC06_House 3
+2197 killhouse PC07_House 3
+2197 killhouse PC08_House 3
+2197 killhouse PC09_House 3
+2197 killhouse PC10_House 3
+2197 strikeobj YAPOWR 135 146 1 all
+2227 waitgone YAPOWR 135 146 1 700
+2228 killhouse PsiCorps_House 3
+2228 killhouse Headquaters_House 3
+2228 killhouse ScorpionCell_House 3
+2228 killhouse PC01_House 3
+2228 killhouse PC02_House 3
+2228 killhouse PC03_House 3
+2228 killhouse PC04_House 3
+2228 killhouse PC05_House 3
+2228 killhouse PC06_House 3
+2228 killhouse PC07_House 3
+2228 killhouse PC08_House 3
+2228 killhouse PC09_House 3
+2228 killhouse PC10_House 3
+2228 strikeobj YAPOWR 135 146 1 all
+2258 waitgone YAPOWR 135 146 1 700
+2259 killhouse PsiCorps_House 3
+2259 killhouse Headquaters_House 3
+2259 killhouse ScorpionCell_House 3
+2259 killhouse PC01_House 3
+2259 killhouse PC02_House 3
+2259 killhouse PC03_House 3
+2259 killhouse PC04_House 3
+2259 killhouse PC05_House 3
+2259 killhouse PC06_House 3
+2259 killhouse PC07_House 3
+2259 killhouse PC08_House 3
+2259 killhouse PC09_House 3
+2259 killhouse PC10_House 3
+2259 strikeobj YAPOWR 131 146 1 all
+2289 waitgone YAPOWR 131 146 1 700
+2290 killhouse PsiCorps_House 3
+2290 killhouse Headquaters_House 3
+2290 killhouse ScorpionCell_House 3
+2290 killhouse PC01_House 3
+2290 killhouse PC02_House 3
+2290 killhouse PC03_House 3
+2290 killhouse PC04_House 3
+2290 killhouse PC05_House 3
+2290 killhouse PC06_House 3
+2290 killhouse PC07_House 3
+2290 killhouse PC08_House 3
+2290 killhouse PC09_House 3
+2290 killhouse PC10_House 3
+2290 strikeobj YAPOWR 131 146 1 all
+2320 waitgone YAPOWR 131 146 1 700
+2321 killhouse PsiCorps_House 3
+2321 killhouse Headquaters_House 3
+2321 killhouse ScorpionCell_House 3
+2321 killhouse PC01_House 3
+2321 killhouse PC02_House 3
+2321 killhouse PC03_House 3
+2321 killhouse PC04_House 3
+2321 killhouse PC05_House 3
+2321 killhouse PC06_House 3
+2321 killhouse PC07_House 3
+2321 killhouse PC08_House 3
+2321 killhouse PC09_House 3
+2321 killhouse PC10_House 3
+2321 strikeobj YAPOWR 127 146 1 all
+2351 waitgone YAPOWR 127 146 1 700
+2352 killhouse PsiCorps_House 3
+2352 killhouse Headquaters_House 3
+2352 killhouse ScorpionCell_House 3
+2352 killhouse PC01_House 3
+2352 killhouse PC02_House 3
+2352 killhouse PC03_House 3
+2352 killhouse PC04_House 3
+2352 killhouse PC05_House 3
+2352 killhouse PC06_House 3
+2352 killhouse PC07_House 3
+2352 killhouse PC08_House 3
+2352 killhouse PC09_House 3
+2352 killhouse PC10_House 3
+2352 strikeobj YAPOWR 127 146 1 all
+2382 waitgone YAPOWR 127 146 1 700
+2383 killhouse PsiCorps_House 3
+2383 killhouse Headquaters_House 3
+2383 killhouse ScorpionCell_House 3
+2383 killhouse PC01_House 3
+2383 killhouse PC02_House 3
+2383 killhouse PC03_House 3
+2383 killhouse PC04_House 3
+2383 killhouse PC05_House 3
+2383 killhouse PC06_House 3
+2383 killhouse PC07_House 3
+2383 killhouse PC08_House 3
+2383 killhouse PC09_House 3
+2383 killhouse PC10_House 3
+2383 strikeobj YAPSYT 130 151 1 all
+2413 waitgone YAPSYT 130 151 1 700
+2414 killhouse PsiCorps_House 3
+2414 killhouse Headquaters_House 3
+2414 killhouse ScorpionCell_House 3
+2414 killhouse PC01_House 3
+2414 killhouse PC02_House 3
+2414 killhouse PC03_House 3
+2414 killhouse PC04_House 3
+2414 killhouse PC05_House 3
+2414 killhouse PC06_House 3
+2414 killhouse PC07_House 3
+2414 killhouse PC08_House 3
+2414 killhouse PC09_House 3
+2414 killhouse PC10_House 3
+2414 strikeobj YAPSYT 130 151 1 all
+2444 waitgone YAPSYT 130 151 1 700
+2445 killhouse PsiCorps_House 3
+2445 killhouse Headquaters_House 3
+2445 killhouse ScorpionCell_House 3
+2445 killhouse PC01_House 3
+2445 killhouse PC02_House 3
+2445 killhouse PC03_House 3
+2445 killhouse PC04_House 3
+2445 killhouse PC05_House 3
+2445 killhouse PC06_House 3
+2445 killhouse PC07_House 3
+2445 killhouse PC08_House 3
+2445 killhouse PC09_House 3
+2445 killhouse PC10_House 3
+2445 strikeobj NACLON 122 150 1 all
+2475 waitgone NACLON 122 150 1 700
+2476 killhouse PsiCorps_House 3
+2476 killhouse Headquaters_House 3
+2476 killhouse ScorpionCell_House 3
+2476 killhouse PC01_House 3
+2476 killhouse PC02_House 3
+2476 killhouse PC03_House 3
+2476 killhouse PC04_House 3
+2476 killhouse PC05_House 3
+2476 killhouse PC06_House 3
+2476 killhouse PC07_House 3
+2476 killhouse PC08_House 3
+2476 killhouse PC09_House 3
+2476 killhouse PC10_House 3
+2476 strikeobj NACLON 122 150 1 all
+2506 waitgone NACLON 122 150 1 700
+2507 killhouse PsiCorps_House 3
+2507 killhouse Headquaters_House 3
+2507 killhouse ScorpionCell_House 3
+2507 killhouse PC01_House 3
+2507 killhouse PC02_House 3
+2507 killhouse PC03_House 3
+2507 killhouse PC04_House 3
+2507 killhouse PC05_House 3
+2507 killhouse PC06_House 3
+2507 killhouse PC07_House 3
+2507 killhouse PC08_House 3
+2507 killhouse PC09_House 3
+2507 killhouse PC10_House 3
+2507 strikeobj YABRCK 118 161 1 all
+2537 waitgone YABRCK 118 161 1 700
+2538 killhouse PsiCorps_House 3
+2538 killhouse Headquaters_House 3
+2538 killhouse ScorpionCell_House 3
+2538 killhouse PC01_House 3
+2538 killhouse PC02_House 3
+2538 killhouse PC03_House 3
+2538 killhouse PC04_House 3
+2538 killhouse PC05_House 3
+2538 killhouse PC06_House 3
+2538 killhouse PC07_House 3
+2538 killhouse PC08_House 3
+2538 killhouse PC09_House 3
+2538 killhouse PC10_House 3
+2538 strikeobj YABRCK 118 161 1 all
+2568 waitgone YABRCK 118 161 1 700
+2569 killhouse PsiCorps_House 3
+2569 killhouse Headquaters_House 3
+2569 killhouse ScorpionCell_House 3
+2569 killhouse PC01_House 3
+2569 killhouse PC02_House 3
+2569 killhouse PC03_House 3
+2569 killhouse PC04_House 3
+2569 killhouse PC05_House 3
+2569 killhouse PC06_House 3
+2569 killhouse PC07_House 3
+2569 killhouse PC08_House 3
+2569 killhouse PC09_House 3
+2569 killhouse PC10_House 3
+2569 strikeobj YABRCK 118 169 1 all
+2599 waitgone YABRCK 118 169 1 700
+2600 killhouse PsiCorps_House 3
+2600 killhouse Headquaters_House 3
+2600 killhouse ScorpionCell_House 3
+2600 killhouse PC01_House 3
+2600 killhouse PC02_House 3
+2600 killhouse PC03_House 3
+2600 killhouse PC04_House 3
+2600 killhouse PC05_House 3
+2600 killhouse PC06_House 3
+2600 killhouse PC07_House 3
+2600 killhouse PC08_House 3
+2600 killhouse PC09_House 3
+2600 killhouse PC10_House 3
+2600 strikeobj YABRCK 118 169 1 all
+2630 waitgone YABRCK 118 169 1 700
+2631 killhouse PsiCorps_House 3
+2631 killhouse Headquaters_House 3
+2631 killhouse ScorpionCell_House 3
+2631 killhouse PC01_House 3
+2631 killhouse PC02_House 3
+2631 killhouse PC03_House 3
+2631 killhouse PC04_House 3
+2631 killhouse PC05_House 3
+2631 killhouse PC06_House 3
+2631 killhouse PC07_House 3
+2631 killhouse PC08_House 3
+2631 killhouse PC09_House 3
+2631 killhouse PC10_House 3
+2631 strikeobj YARIREFN 122 172 1 all
+2661 waitgone YARIREFN 122 172 1 700
+2662 killhouse PsiCorps_House 3
+2662 killhouse Headquaters_House 3
+2662 killhouse ScorpionCell_House 3
+2662 killhouse PC01_House 3
+2662 killhouse PC02_House 3
+2662 killhouse PC03_House 3
+2662 killhouse PC04_House 3
+2662 killhouse PC05_House 3
+2662 killhouse PC06_House 3
+2662 killhouse PC07_House 3
+2662 killhouse PC08_House 3
+2662 killhouse PC09_House 3
+2662 killhouse PC10_House 3
+2662 strikeobj YARIREFN 122 172 1 all
+2692 waitgone YARIREFN 122 172 1 700
+2693 killhouse PsiCorps_House 3
+2693 killhouse Headquaters_House 3
+2693 killhouse ScorpionCell_House 3
+2693 killhouse PC01_House 3
+2693 killhouse PC02_House 3
+2693 killhouse PC03_House 3
+2693 killhouse PC04_House 3
+2693 killhouse PC05_House 3
+2693 killhouse PC06_House 3
+2693 killhouse PC07_House 3
+2693 killhouse PC08_House 3
+2693 killhouse PC09_House 3
+2693 killhouse PC10_House 3
+2693 strikeobj YAPSYT 123 177 1 all
+2723 waitgone YAPSYT 123 177 1 700
+2724 killhouse PsiCorps_House 3
+2724 killhouse Headquaters_House 3
+2724 killhouse ScorpionCell_House 3
+2724 killhouse PC01_House 3
+2724 killhouse PC02_House 3
+2724 killhouse PC03_House 3
+2724 killhouse PC04_House 3
+2724 killhouse PC05_House 3
+2724 killhouse PC06_House 3
+2724 killhouse PC07_House 3
+2724 killhouse PC08_House 3
+2724 killhouse PC09_House 3
+2724 killhouse PC10_House 3
+2724 strikeobj YAPSYT 123 177 1 all
+2754 waitgone YAPSYT 123 177 1 700
+2755 killhouse PsiCorps_House 3
+2755 killhouse Headquaters_House 3
+2755 killhouse ScorpionCell_House 3
+2755 killhouse PC01_House 3
+2755 killhouse PC02_House 3
+2755 killhouse PC03_House 3
+2755 killhouse PC04_House 3
+2755 killhouse PC05_House 3
+2755 killhouse PC06_House 3
+2755 killhouse PC07_House 3
+2755 killhouse PC08_House 3
+2755 killhouse PC09_House 3
+2755 killhouse PC10_House 3
+2755 strikeobj YAAIRF 117 175 1 all
+2785 waitgone YAAIRF 117 175 1 700
+2786 killhouse PsiCorps_House 3
+2786 killhouse Headquaters_House 3
+2786 killhouse ScorpionCell_House 3
+2786 killhouse PC01_House 3
+2786 killhouse PC02_House 3
+2786 killhouse PC03_House 3
+2786 killhouse PC04_House 3
+2786 killhouse PC05_House 3
+2786 killhouse PC06_House 3
+2786 killhouse PC07_House 3
+2786 killhouse PC08_House 3
+2786 killhouse PC09_House 3
+2786 killhouse PC10_House 3
+2786 strikeobj YAAIRF 117 175 1 all
+2816 waitgone YAAIRF 117 175 1 700
+2817 killhouse PsiCorps_House 3
+2817 killhouse Headquaters_House 3
+2817 killhouse ScorpionCell_House 3
+2817 killhouse PC01_House 3
+2817 killhouse PC02_House 3
+2817 killhouse PC03_House 3
+2817 killhouse PC04_House 3
+2817 killhouse PC05_House 3
+2817 killhouse PC06_House 3
+2817 killhouse PC07_House 3
+2817 killhouse PC08_House 3
+2817 killhouse PC09_House 3
+2817 killhouse PC10_House 3
+2817 strikeobj YATECH 110 177 1 all
+2847 waitgone YATECH 110 177 1 700
+2848 killhouse PsiCorps_House 3
+2848 killhouse Headquaters_House 3
+2848 killhouse ScorpionCell_House 3
+2848 killhouse PC01_House 3
+2848 killhouse PC02_House 3
+2848 killhouse PC03_House 3
+2848 killhouse PC04_House 3
+2848 killhouse PC05_House 3
+2848 killhouse PC06_House 3
+2848 killhouse PC07_House 3
+2848 killhouse PC08_House 3
+2848 killhouse PC09_House 3
+2848 killhouse PC10_House 3
+2848 strikeobj YATECH 110 177 1 all
+2878 waitgone YATECH 110 177 1 700
+2879 killhouse PsiCorps_House 3
+2879 killhouse Headquaters_House 3
+2879 killhouse ScorpionCell_House 3
+2879 killhouse PC01_House 3
+2879 killhouse PC02_House 3
+2879 killhouse PC03_House 3
+2879 killhouse PC04_House 3
+2879 killhouse PC05_House 3
+2879 killhouse PC06_House 3
+2879 killhouse PC07_House 3
+2879 killhouse PC08_House 3
+2879 killhouse PC09_House 3
+2879 killhouse PC10_House 3
+2879 strikeobj NACLON 103 176 1 all
+2909 waitgone NACLON 103 176 1 700
+2910 killhouse PsiCorps_House 3
+2910 killhouse Headquaters_House 3
+2910 killhouse ScorpionCell_House 3
+2910 killhouse PC01_House 3
+2910 killhouse PC02_House 3
+2910 killhouse PC03_House 3
+2910 killhouse PC04_House 3
+2910 killhouse PC05_House 3
+2910 killhouse PC06_House 3
+2910 killhouse PC07_House 3
+2910 killhouse PC08_House 3
+2910 killhouse PC09_House 3
+2910 killhouse PC10_House 3
+2910 strikeobj NACLON 103 176 1 all
+2940 waitgone NACLON 103 176 1 700
+2941 killhouse PsiCorps_House 3
+2941 killhouse Headquaters_House 3
+2941 killhouse ScorpionCell_House 3
+2941 killhouse PC01_House 3
+2941 killhouse PC02_House 3
+2941 killhouse PC03_House 3
+2941 killhouse PC04_House 3
+2941 killhouse PC05_House 3
+2941 killhouse PC06_House 3
+2941 killhouse PC07_House 3
+2941 killhouse PC08_House 3
+2941 killhouse PC09_House 3
+2941 killhouse PC10_House 3
+2941 strikeobj NACLON 96 176 1 all
+2971 waitgone NACLON 96 176 1 700
+2972 killhouse PsiCorps_House 3
+2972 killhouse Headquaters_House 3
+2972 killhouse ScorpionCell_House 3
+2972 killhouse PC01_House 3
+2972 killhouse PC02_House 3
+2972 killhouse PC03_House 3
+2972 killhouse PC04_House 3
+2972 killhouse PC05_House 3
+2972 killhouse PC06_House 3
+2972 killhouse PC07_House 3
+2972 killhouse PC08_House 3
+2972 killhouse PC09_House 3
+2972 killhouse PC10_House 3
+2972 strikeobj NACLON 96 176 1 all
+3002 waitgone NACLON 96 176 1 700
+3003 killhouse PsiCorps_House 3
+3003 killhouse Headquaters_House 3
+3003 killhouse ScorpionCell_House 3
+3003 killhouse PC01_House 3
+3003 killhouse PC02_House 3
+3003 killhouse PC03_House 3
+3003 killhouse PC04_House 3
+3003 killhouse PC05_House 3
+3003 killhouse PC06_House 3
+3003 killhouse PC07_House 3
+3003 killhouse PC08_House 3
+3003 killhouse PC09_House 3
+3003 killhouse PC10_House 3
+3003 strikeobj NACLON 96 169 1 all
+3033 waitgone NACLON 96 169 1 700
+3034 killhouse PsiCorps_House 3
+3034 killhouse Headquaters_House 3
+3034 killhouse ScorpionCell_House 3
+3034 killhouse PC01_House 3
+3034 killhouse PC02_House 3
+3034 killhouse PC03_House 3
+3034 killhouse PC04_House 3
+3034 killhouse PC05_House 3
+3034 killhouse PC06_House 3
+3034 killhouse PC07_House 3
+3034 killhouse PC08_House 3
+3034 killhouse PC09_House 3
+3034 killhouse PC10_House 3
+3034 strikeobj NACLON 96 169 1 all
+3064 waitgone NACLON 96 169 1 700
+3065 killhouse PsiCorps_House 3
+3065 killhouse Headquaters_House 3
+3065 killhouse ScorpionCell_House 3
+3065 killhouse PC01_House 3
+3065 killhouse PC02_House 3
+3065 killhouse PC03_House 3
+3065 killhouse PC04_House 3
+3065 killhouse PC05_House 3
+3065 killhouse PC06_House 3
+3065 killhouse PC07_House 3
+3065 killhouse PC08_House 3
+3065 killhouse PC09_House 3
+3065 killhouse PC10_House 3
+3065 strikeobj NACLON 103 169 1 all
+3095 waitgone NACLON 103 169 1 700
+3096 killhouse PsiCorps_House 3
+3096 killhouse Headquaters_House 3
+3096 killhouse ScorpionCell_House 3
+3096 killhouse PC01_House 3
+3096 killhouse PC02_House 3
+3096 killhouse PC03_House 3
+3096 killhouse PC04_House 3
+3096 killhouse PC05_House 3
+3096 killhouse PC06_House 3
+3096 killhouse PC07_House 3
+3096 killhouse PC08_House 3
+3096 killhouse PC09_House 3
+3096 killhouse PC10_House 3
+3096 strikeobj NACLON 103 169 1 all
+3126 waitgone NACLON 103 169 1 700
+3127 killhouse PsiCorps_House 3
+3127 killhouse Headquaters_House 3
+3127 killhouse ScorpionCell_House 3
+3127 killhouse PC01_House 3
+3127 killhouse PC02_House 3
+3127 killhouse PC03_House 3
+3127 killhouse PC04_House 3
+3127 killhouse PC05_House 3
+3127 killhouse PC06_House 3
+3127 killhouse PC07_House 3
+3127 killhouse PC08_House 3
+3127 killhouse PC09_House 3
+3127 killhouse PC10_House 3
+3127 strikeobj YAWEAP 109 169 1 all
+3157 waitgone YAWEAP 109 169 1 700
+3158 killhouse PsiCorps_House 3
+3158 killhouse Headquaters_House 3
+3158 killhouse ScorpionCell_House 3
+3158 killhouse PC01_House 3
+3158 killhouse PC02_House 3
+3158 killhouse PC03_House 3
+3158 killhouse PC04_House 3
+3158 killhouse PC05_House 3
+3158 killhouse PC06_House 3
+3158 killhouse PC07_House 3
+3158 killhouse PC08_House 3
+3158 killhouse PC09_House 3
+3158 killhouse PC10_House 3
+3158 strikeobj YAWEAP 109 169 1 all
+3188 waitgone YAWEAP 109 169 1 700
+3189 killhouse PsiCorps_House 3
+3189 killhouse Headquaters_House 3
+3189 killhouse ScorpionCell_House 3
+3189 killhouse PC01_House 3
+3189 killhouse PC02_House 3
+3189 killhouse PC03_House 3
+3189 killhouse PC04_House 3
+3189 killhouse PC05_House 3
+3189 killhouse PC06_House 3
+3189 killhouse PC07_House 3
+3189 killhouse PC08_House 3
+3189 killhouse PC09_House 3
+3189 killhouse PC10_House 3
+3189 strikeobj YAWEAP 109 161 1 all
+3219 waitgone YAWEAP 109 161 1 700
+3220 killhouse PsiCorps_House 3
+3220 killhouse Headquaters_House 3
+3220 killhouse ScorpionCell_House 3
+3220 killhouse PC01_House 3
+3220 killhouse PC02_House 3
+3220 killhouse PC03_House 3
+3220 killhouse PC04_House 3
+3220 killhouse PC05_House 3
+3220 killhouse PC06_House 3
+3220 killhouse PC07_House 3
+3220 killhouse PC08_House 3
+3220 killhouse PC09_House 3
+3220 killhouse PC10_House 3
+3220 strikeobj YAWEAP 109 161 1 all
+3250 waitgone YAWEAP 109 161 1 700
+3251 killhouse PsiCorps_House 3
+3251 killhouse Headquaters_House 3
+3251 killhouse ScorpionCell_House 3
+3251 killhouse PC01_House 3
+3251 killhouse PC02_House 3
+3251 killhouse PC03_House 3
+3251 killhouse PC04_House 3
+3251 killhouse PC05_House 3
+3251 killhouse PC06_House 3
+3251 killhouse PC07_House 3
+3251 killhouse PC08_House 3
+3251 killhouse PC09_House 3
+3251 killhouse PC10_House 3
+3251 strikeobj YAPSIS 110 155 1 all
+3281 waitgone YAPSIS 110 155 1 700
+3282 killhouse PsiCorps_House 3
+3282 killhouse Headquaters_House 3
+3282 killhouse ScorpionCell_House 3
+3282 killhouse PC01_House 3
+3282 killhouse PC02_House 3
+3282 killhouse PC03_House 3
+3282 killhouse PC04_House 3
+3282 killhouse PC05_House 3
+3282 killhouse PC06_House 3
+3282 killhouse PC07_House 3
+3282 killhouse PC08_House 3
+3282 killhouse PC09_House 3
+3282 killhouse PC10_House 3
+3282 strikeobj YAPSIS 110 155 1 all
+3312 waitgone YAPSIS 110 155 1 700
+3313 killhouse PsiCorps_House 3
+3313 killhouse Headquaters_House 3
+3313 killhouse ScorpionCell_House 3
+3313 killhouse PC01_House 3
+3313 killhouse PC02_House 3
+3313 killhouse PC03_House 3
+3313 killhouse PC04_House 3
+3313 killhouse PC05_House 3
+3313 killhouse PC06_House 3
+3313 killhouse PC07_House 3
+3313 killhouse PC08_House 3
+3313 killhouse PC09_House 3
+3313 killhouse PC10_House 3
+3313 strikeobj YAAIRF 106 154 1 all
+3343 waitgone YAAIRF 106 154 1 700
+3344 killhouse PsiCorps_House 3
+3344 killhouse Headquaters_House 3
+3344 killhouse ScorpionCell_House 3
+3344 killhouse PC01_House 3
+3344 killhouse PC02_House 3
+3344 killhouse PC03_House 3
+3344 killhouse PC04_House 3
+3344 killhouse PC05_House 3
+3344 killhouse PC06_House 3
+3344 killhouse PC07_House 3
+3344 killhouse PC08_House 3
+3344 killhouse PC09_House 3
+3344 killhouse PC10_House 3
+3344 strikeobj YAAIRF 106 154 1 all
+3374 waitgone YAAIRF 106 154 1 700
+3375 killhouse PsiCorps_House 3
+3375 killhouse Headquaters_House 3
+3375 killhouse ScorpionCell_House 3
+3375 killhouse PC01_House 3
+3375 killhouse PC02_House 3
+3375 killhouse PC03_House 3
+3375 killhouse PC04_House 3
+3375 killhouse PC05_House 3
+3375 killhouse PC06_House 3
+3375 killhouse PC07_House 3
+3375 killhouse PC08_House 3
+3375 killhouse PC09_House 3
+3375 killhouse PC10_House 3
+3375 strikeobj YAPSYT 101 159 1 all
+3405 waitgone YAPSYT 101 159 1 700
+3406 killhouse PsiCorps_House 3
+3406 killhouse Headquaters_House 3
+3406 killhouse ScorpionCell_House 3
+3406 killhouse PC01_House 3
+3406 killhouse PC02_House 3
+3406 killhouse PC03_House 3
+3406 killhouse PC04_House 3
+3406 killhouse PC05_House 3
+3406 killhouse PC06_House 3
+3406 killhouse PC07_House 3
+3406 killhouse PC08_House 3
+3406 killhouse PC09_House 3
+3406 killhouse PC10_House 3
+3406 strikeobj YAPSYT 101 159 1 all
+3436 waitgone YAPSYT 101 159 1 700
+3437 killhouse PsiCorps_House 3
+3437 killhouse Headquaters_House 3
+3437 killhouse ScorpionCell_House 3
+3437 killhouse PC01_House 3
+3437 killhouse PC02_House 3
+3437 killhouse PC03_House 3
+3437 killhouse PC04_House 3
+3437 killhouse PC05_House 3
+3437 killhouse PC06_House 3
+3437 killhouse PC07_House 3
+3437 killhouse PC08_House 3
+3437 killhouse PC09_House 3
+3437 killhouse PC10_House 3
+3437 strikeobj YAWEAP 98 162 1 all
+3467 waitgone YAWEAP 98 162 1 700
+3468 killhouse PsiCorps_House 3
+3468 killhouse Headquaters_House 3
+3468 killhouse ScorpionCell_House 3
+3468 killhouse PC01_House 3
+3468 killhouse PC02_House 3
+3468 killhouse PC03_House 3
+3468 killhouse PC04_House 3
+3468 killhouse PC05_House 3
+3468 killhouse PC06_House 3
+3468 killhouse PC07_House 3
+3468 killhouse PC08_House 3
+3468 killhouse PC09_House 3
+3468 killhouse PC10_House 3
+3468 strikeobj YAWEAP 98 162 1 all
+3498 waitgone YAWEAP 98 162 1 700
+3499 killhouse PsiCorps_House 3
+3499 killhouse Headquaters_House 3
+3499 killhouse ScorpionCell_House 3
+3499 killhouse PC01_House 3
+3499 killhouse PC02_House 3
+3499 killhouse PC03_House 3
+3499 killhouse PC04_House 3
+3499 killhouse PC05_House 3
+3499 killhouse PC06_House 3
+3499 killhouse PC07_House 3
+3499 killhouse PC08_House 3
+3499 killhouse PC09_House 3
+3499 killhouse PC10_House 3
+3499 strikeobj YAWEAP 88 173 1 all
+3529 waitgone YAWEAP 88 173 1 700
+3530 killhouse PsiCorps_House 3
+3530 killhouse Headquaters_House 3
+3530 killhouse ScorpionCell_House 3
+3530 killhouse PC01_House 3
+3530 killhouse PC02_House 3
+3530 killhouse PC03_House 3
+3530 killhouse PC04_House 3
+3530 killhouse PC05_House 3
+3530 killhouse PC06_House 3
+3530 killhouse PC07_House 3
+3530 killhouse PC08_House 3
+3530 killhouse PC09_House 3
+3530 killhouse PC10_House 3
+3530 strikeobj YAWEAP 88 173 1 all
+3560 waitgone YAWEAP 88 173 1 700
+3561 killhouse PsiCorps_House 3
+3561 killhouse Headquaters_House 3
+3561 killhouse ScorpionCell_House 3
+3561 killhouse PC01_House 3
+3561 killhouse PC02_House 3
+3561 killhouse PC03_House 3
+3561 killhouse PC04_House 3
+3561 killhouse PC05_House 3
+3561 killhouse PC06_House 3
+3561 killhouse PC07_House 3
+3561 killhouse PC08_House 3
+3561 killhouse PC09_House 3
+3561 killhouse PC10_House 3
+3561 strikeobj YAWEAP 88 177 1 all
+3591 waitgone YAWEAP 88 177 1 700
+3592 killhouse PsiCorps_House 3
+3592 killhouse Headquaters_House 3
+3592 killhouse ScorpionCell_House 3
+3592 killhouse PC01_House 3
+3592 killhouse PC02_House 3
+3592 killhouse PC03_House 3
+3592 killhouse PC04_House 3
+3592 killhouse PC05_House 3
+3592 killhouse PC06_House 3
+3592 killhouse PC07_House 3
+3592 killhouse PC08_House 3
+3592 killhouse PC09_House 3
+3592 killhouse PC10_House 3
+3592 strikeobj YAWEAP 88 177 1 all
+3622 waitgone YAWEAP 88 177 1 700
+3623 killhouse PsiCorps_House 3
+3623 killhouse Headquaters_House 3
+3623 killhouse ScorpionCell_House 3
+3623 killhouse PC01_House 3
+3623 killhouse PC02_House 3
+3623 killhouse PC03_House 3
+3623 killhouse PC04_House 3
+3623 killhouse PC05_House 3
+3623 killhouse PC06_House 3
+3623 killhouse PC07_House 3
+3623 killhouse PC08_House 3
+3623 killhouse PC09_House 3
+3623 killhouse PC10_House 3
+3623 strikeobj YAGRND 84 175 1 all
+3653 waitgone YAGRND 84 175 1 700
+3654 killhouse PsiCorps_House 3
+3654 killhouse Headquaters_House 3
+3654 killhouse ScorpionCell_House 3
+3654 killhouse PC01_House 3
+3654 killhouse PC02_House 3
+3654 killhouse PC03_House 3
+3654 killhouse PC04_House 3
+3654 killhouse PC05_House 3
+3654 killhouse PC06_House 3
+3654 killhouse PC07_House 3
+3654 killhouse PC08_House 3
+3654 killhouse PC09_House 3
+3654 killhouse PC10_House 3
+3654 strikeobj YAGRND 84 175 1 all
+3684 waitgone YAGRND 84 175 1 700
+3685 killhouse PsiCorps_House 3
+3685 killhouse Headquaters_House 3
+3685 killhouse ScorpionCell_House 3
+3685 killhouse PC01_House 3
+3685 killhouse PC02_House 3
+3685 killhouse PC03_House 3
+3685 killhouse PC04_House 3
+3685 killhouse PC05_House 3
+3685 killhouse PC06_House 3
+3685 killhouse PC07_House 3
+3685 killhouse PC08_House 3
+3685 killhouse PC09_House 3
+3685 killhouse PC10_House 3
+3685 strikeobj YARIREFN 76 147 1 all
+3715 waitgone YARIREFN 76 147 1 700
+3716 killhouse PsiCorps_House 3
+3716 killhouse Headquaters_House 3
+3716 killhouse ScorpionCell_House 3
+3716 killhouse PC01_House 3
+3716 killhouse PC02_House 3
+3716 killhouse PC03_House 3
+3716 killhouse PC04_House 3
+3716 killhouse PC05_House 3
+3716 killhouse PC06_House 3
+3716 killhouse PC07_House 3
+3716 killhouse PC08_House 3
+3716 killhouse PC09_House 3
+3716 killhouse PC10_House 3
+3716 strikeobj YARIREFN 76 147 1 all
+3746 waitgone YARIREFN 76 147 1 700
+3747 killhouse PsiCorps_House 3
+3747 killhouse Headquaters_House 3
+3747 killhouse ScorpionCell_House 3
+3747 killhouse PC01_House 3
+3747 killhouse PC02_House 3
+3747 killhouse PC03_House 3
+3747 killhouse PC04_House 3
+3747 killhouse PC05_House 3
+3747 killhouse PC06_House 3
+3747 killhouse PC07_House 3
+3747 killhouse PC08_House 3
+3747 killhouse PC09_House 3
+3747 killhouse PC10_House 3
+3747 strikeobj YAPSYT 89 142 1 all
+3777 waitgone YAPSYT 89 142 1 700
+3778 killhouse PsiCorps_House 3
+3778 killhouse Headquaters_House 3
+3778 killhouse ScorpionCell_House 3
+3778 killhouse PC01_House 3
+3778 killhouse PC02_House 3
+3778 killhouse PC03_House 3
+3778 killhouse PC04_House 3
+3778 killhouse PC05_House 3
+3778 killhouse PC06_House 3
+3778 killhouse PC07_House 3
+3778 killhouse PC08_House 3
+3778 killhouse PC09_House 3
+3778 killhouse PC10_House 3
+3778 strikeobj YAPSYT 89 142 1 all
+3808 waitgone YAPSYT 89 142 1 700
+3809 killhouse PsiCorps_House 3
+3809 killhouse Headquaters_House 3
+3809 killhouse ScorpionCell_House 3
+3809 killhouse PC01_House 3
+3809 killhouse PC02_House 3
+3809 killhouse PC03_House 3
+3809 killhouse PC04_House 3
+3809 killhouse PC05_House 3
+3809 killhouse PC06_House 3
+3809 killhouse PC07_House 3
+3809 killhouse PC08_House 3
+3809 killhouse PC09_House 3
+3809 killhouse PC10_House 3
+3809 strikeobj YAPOWR 89 137 1 all
+3839 waitgone YAPOWR 89 137 1 700
+3840 killhouse PsiCorps_House 3
+3840 killhouse Headquaters_House 3
+3840 killhouse ScorpionCell_House 3
+3840 killhouse PC01_House 3
+3840 killhouse PC02_House 3
+3840 killhouse PC03_House 3
+3840 killhouse PC04_House 3
+3840 killhouse PC05_House 3
+3840 killhouse PC06_House 3
+3840 killhouse PC07_House 3
+3840 killhouse PC08_House 3
+3840 killhouse PC09_House 3
+3840 killhouse PC10_House 3
+3840 strikeobj YAPOWR 89 137 1 all
+3870 waitgone YAPOWR 89 137 1 700
+3871 killhouse PsiCorps_House 3
+3871 killhouse Headquaters_House 3
+3871 killhouse ScorpionCell_House 3
+3871 killhouse PC01_House 3
+3871 killhouse PC02_House 3
+3871 killhouse PC03_House 3
+3871 killhouse PC04_House 3
+3871 killhouse PC05_House 3
+3871 killhouse PC06_House 3
+3871 killhouse PC07_House 3
+3871 killhouse PC08_House 3
+3871 killhouse PC09_House 3
+3871 killhouse PC10_House 3
+3871 strikeobj YAPOWR 93 137 1 all
+3901 waitgone YAPOWR 93 137 1 700
+3902 killhouse PsiCorps_House 3
+3902 killhouse Headquaters_House 3
+3902 killhouse ScorpionCell_House 3
+3902 killhouse PC01_House 3
+3902 killhouse PC02_House 3
+3902 killhouse PC03_House 3
+3902 killhouse PC04_House 3
+3902 killhouse PC05_House 3
+3902 killhouse PC06_House 3
+3902 killhouse PC07_House 3
+3902 killhouse PC08_House 3
+3902 killhouse PC09_House 3
+3902 killhouse PC10_House 3
+3902 strikeobj YAPOWR 93 137 1 all
+3932 waitgone YAPOWR 93 137 1 700
+3933 killhouse PsiCorps_House 3
+3933 killhouse Headquaters_House 3
+3933 killhouse ScorpionCell_House 3
+3933 killhouse PC01_House 3
+3933 killhouse PC02_House 3
+3933 killhouse PC03_House 3
+3933 killhouse PC04_House 3
+3933 killhouse PC05_House 3
+3933 killhouse PC06_House 3
+3933 killhouse PC07_House 3
+3933 killhouse PC08_House 3
+3933 killhouse PC09_House 3
+3933 killhouse PC10_House 3
+3933 strikeobj YAWEAP 97 139 1 all
+3963 waitgone YAWEAP 97 139 1 700
+3964 killhouse PsiCorps_House 3
+3964 killhouse Headquaters_House 3
+3964 killhouse ScorpionCell_House 3
+3964 killhouse PC01_House 3
+3964 killhouse PC02_House 3
+3964 killhouse PC03_House 3
+3964 killhouse PC04_House 3
+3964 killhouse PC05_House 3
+3964 killhouse PC06_House 3
+3964 killhouse PC07_House 3
+3964 killhouse PC08_House 3
+3964 killhouse PC09_House 3
+3964 killhouse PC10_House 3
+3964 strikeobj YAWEAP 97 139 1 all
+3994 waitgone YAWEAP 97 139 1 700
+3995 killhouse PsiCorps_House 3
+3995 killhouse Headquaters_House 3
+3995 killhouse ScorpionCell_House 3
+3995 killhouse PC01_House 3
+3995 killhouse PC02_House 3
+3995 killhouse PC03_House 3
+3995 killhouse PC04_House 3
+3995 killhouse PC05_House 3
+3995 killhouse PC06_House 3
+3995 killhouse PC07_House 3
+3995 killhouse PC08_House 3
+3995 killhouse PC09_House 3
+3995 killhouse PC10_House 3
+3995 strikeobj YAWEAP 103 139 1 all
+4025 waitgone YAWEAP 103 139 1 700
+4026 killhouse PsiCorps_House 3
+4026 killhouse Headquaters_House 3
+4026 killhouse ScorpionCell_House 3
+4026 killhouse PC01_House 3
+4026 killhouse PC02_House 3
+4026 killhouse PC03_House 3
+4026 killhouse PC04_House 3
+4026 killhouse PC05_House 3
+4026 killhouse PC06_House 3
+4026 killhouse PC07_House 3
+4026 killhouse PC08_House 3
+4026 killhouse PC09_House 3
+4026 killhouse PC10_House 3
+4026 strikeobj YAWEAP 103 139 1 all
+4056 waitgone YAWEAP 103 139 1 700
+4057 killhouse PsiCorps_House 3
+4057 killhouse Headquaters_House 3
+4057 killhouse ScorpionCell_House 3
+4057 killhouse PC01_House 3
+4057 killhouse PC02_House 3
+4057 killhouse PC03_House 3
+4057 killhouse PC04_House 3
+4057 killhouse PC05_House 3
+4057 killhouse PC06_House 3
+4057 killhouse PC07_House 3
+4057 killhouse PC08_House 3
+4057 killhouse PC09_House 3
+4057 killhouse PC10_House 3
+4057 strikeobj YAPOWR 110 137 1 all
+4087 waitgone YAPOWR 110 137 1 700
+4088 killhouse PsiCorps_House 3
+4088 killhouse Headquaters_House 3
+4088 killhouse ScorpionCell_House 3
+4088 killhouse PC01_House 3
+4088 killhouse PC02_House 3
+4088 killhouse PC03_House 3
+4088 killhouse PC04_House 3
+4088 killhouse PC05_House 3
+4088 killhouse PC06_House 3
+4088 killhouse PC07_House 3
+4088 killhouse PC08_House 3
+4088 killhouse PC09_House 3
+4088 killhouse PC10_House 3
+4088 strikeobj YAPOWR 110 137 1 all
+4118 waitgone YAPOWR 110 137 1 700
+4119 killhouse PsiCorps_House 3
+4119 killhouse Headquaters_House 3
+4119 killhouse ScorpionCell_House 3
+4119 killhouse PC01_House 3
+4119 killhouse PC02_House 3
+4119 killhouse PC03_House 3
+4119 killhouse PC04_House 3
+4119 killhouse PC05_House 3
+4119 killhouse PC06_House 3
+4119 killhouse PC07_House 3
+4119 killhouse PC08_House 3
+4119 killhouse PC09_House 3
+4119 killhouse PC10_House 3
+4119 strikeobj YAPSYT 160 170 1 all
+4149 waitgone YAPSYT 160 170 1 700
+4150 killhouse PsiCorps_House 3
+4150 killhouse Headquaters_House 3
+4150 killhouse ScorpionCell_House 3
+4150 killhouse PC01_House 3
+4150 killhouse PC02_House 3
+4150 killhouse PC03_House 3
+4150 killhouse PC04_House 3
+4150 killhouse PC05_House 3
+4150 killhouse PC06_House 3
+4150 killhouse PC07_House 3
+4150 killhouse PC08_House 3
+4150 killhouse PC09_House 3
+4150 killhouse PC10_House 3
+4150 strikeobj YAPSYT 160 170 1 all
+4180 waitgone YAPSYT 160 170 1 700
+4181 killhouse PsiCorps_House 3
+4181 killhouse Headquaters_House 3
+4181 killhouse ScorpionCell_House 3
+4181 killhouse PC01_House 3
+4181 killhouse PC02_House 3
+4181 killhouse PC03_House 3
+4181 killhouse PC04_House 3
+4181 killhouse PC05_House 3
+4181 killhouse PC06_House 3
+4181 killhouse PC07_House 3
+4181 killhouse PC08_House 3
+4181 killhouse PC09_House 3
+4181 killhouse PC10_House 3
+4181 strikeobj NACLON 172 168 1 all
+4211 waitgone NACLON 172 168 1 700
+4212 killhouse PsiCorps_House 3
+4212 killhouse Headquaters_House 3
+4212 killhouse ScorpionCell_House 3
+4212 killhouse PC01_House 3
+4212 killhouse PC02_House 3
+4212 killhouse PC03_House 3
+4212 killhouse PC04_House 3
+4212 killhouse PC05_House 3
+4212 killhouse PC06_House 3
+4212 killhouse PC07_House 3
+4212 killhouse PC08_House 3
+4212 killhouse PC09_House 3
+4212 killhouse PC10_House 3
+4212 strikeobj NACLON 172 168 1 all
+4242 waitgone NACLON 172 168 1 700
+4243 killhouse PsiCorps_House 3
+4243 killhouse Headquaters_House 3
+4243 killhouse ScorpionCell_House 3
+4243 killhouse PC01_House 3
+4243 killhouse PC02_House 3
+4243 killhouse PC03_House 3
+4243 killhouse PC04_House 3
+4243 killhouse PC05_House 3
+4243 killhouse PC06_House 3
+4243 killhouse PC07_House 3
+4243 killhouse PC08_House 3
+4243 killhouse PC09_House 3
+4243 killhouse PC10_House 3
+4243 strikeobj NACLON 172 165 1 all
+4273 waitgone NACLON 172 165 1 700
+4274 killhouse PsiCorps_House 3
+4274 killhouse Headquaters_House 3
+4274 killhouse ScorpionCell_House 3
+4274 killhouse PC01_House 3
+4274 killhouse PC02_House 3
+4274 killhouse PC03_House 3
+4274 killhouse PC04_House 3
+4274 killhouse PC05_House 3
+4274 killhouse PC06_House 3
+4274 killhouse PC07_House 3
+4274 killhouse PC08_House 3
+4274 killhouse PC09_House 3
+4274 killhouse PC10_House 3
+4274 strikeobj NACLON 172 165 1 all
+4304 waitgone NACLON 172 165 1 700
+4305 killhouse PsiCorps_House 3
+4305 killhouse Headquaters_House 3
+4305 killhouse ScorpionCell_House 3
+4305 killhouse PC01_House 3
+4305 killhouse PC02_House 3
+4305 killhouse PC03_House 3
+4305 killhouse PC04_House 3
+4305 killhouse PC05_House 3
+4305 killhouse PC06_House 3
+4305 killhouse PC07_House 3
+4305 killhouse PC08_House 3
+4305 killhouse PC09_House 3
+4305 killhouse PC10_House 3
+4305 strikeobj NACLON 176 165 1 all
+4335 waitgone NACLON 176 165 1 700
+4336 killhouse PsiCorps_House 3
+4336 killhouse Headquaters_House 3
+4336 killhouse ScorpionCell_House 3
+4336 killhouse PC01_House 3
+4336 killhouse PC02_House 3
+4336 killhouse PC03_House 3
+4336 killhouse PC04_House 3
+4336 killhouse PC05_House 3
+4336 killhouse PC06_House 3
+4336 killhouse PC07_House 3
+4336 killhouse PC08_House 3
+4336 killhouse PC09_House 3
+4336 killhouse PC10_House 3
+4336 strikeobj NACLON 176 165 1 all
+4366 waitgone NACLON 176 165 1 700
+4367 killhouse PsiCorps_House 3
+4367 killhouse Headquaters_House 3
+4367 killhouse ScorpionCell_House 3
+4367 killhouse PC01_House 3
+4367 killhouse PC02_House 3
+4367 killhouse PC03_House 3
+4367 killhouse PC04_House 3
+4367 killhouse PC05_House 3
+4367 killhouse PC06_House 3
+4367 killhouse PC07_House 3
+4367 killhouse PC08_House 3
+4367 killhouse PC09_House 3
+4367 killhouse PC10_House 3
+4367 strikeobj NACLON 176 168 1 all
+4397 waitgone NACLON 176 168 1 700
+4398 killhouse PsiCorps_House 3
+4398 killhouse Headquaters_House 3
+4398 killhouse ScorpionCell_House 3
+4398 killhouse PC01_House 3
+4398 killhouse PC02_House 3
+4398 killhouse PC03_House 3
+4398 killhouse PC04_House 3
+4398 killhouse PC05_House 3
+4398 killhouse PC06_House 3
+4398 killhouse PC07_House 3
+4398 killhouse PC08_House 3
+4398 killhouse PC09_House 3
+4398 killhouse PC10_House 3
+4398 strikeobj NACLON 176 168 1 all
+4428 waitgone NACLON 176 168 1 700
+4429 killhouse PsiCorps_House 3
+4429 killhouse Headquaters_House 3
+4429 killhouse ScorpionCell_House 3
+4429 killhouse PC01_House 3
+4429 killhouse PC02_House 3
+4429 killhouse PC03_House 3
+4429 killhouse PC04_House 3
+4429 killhouse PC05_House 3
+4429 killhouse PC06_House 3
+4429 killhouse PC07_House 3
+4429 killhouse PC08_House 3
+4429 killhouse PC09_House 3
+4429 killhouse PC10_House 3
+4429 strikeobj YAPOWR 182 169 1 all
+4459 waitgone YAPOWR 182 169 1 700
+4460 killhouse PsiCorps_House 3
+4460 killhouse Headquaters_House 3
+4460 killhouse ScorpionCell_House 3
+4460 killhouse PC01_House 3
+4460 killhouse PC02_House 3
+4460 killhouse PC03_House 3
+4460 killhouse PC04_House 3
+4460 killhouse PC05_House 3
+4460 killhouse PC06_House 3
+4460 killhouse PC07_House 3
+4460 killhouse PC08_House 3
+4460 killhouse PC09_House 3
+4460 killhouse PC10_House 3
+4460 strikeobj YAPOWR 182 169 1 all
+4490 waitgone YAPOWR 182 169 1 700
+4491 killhouse PsiCorps_House 3
+4491 killhouse Headquaters_House 3
+4491 killhouse ScorpionCell_House 3
+4491 killhouse PC01_House 3
+4491 killhouse PC02_House 3
+4491 killhouse PC03_House 3
+4491 killhouse PC04_House 3
+4491 killhouse PC05_House 3
+4491 killhouse PC06_House 3
+4491 killhouse PC07_House 3
+4491 killhouse PC08_House 3
+4491 killhouse PC09_House 3
+4491 killhouse PC10_House 3
+4491 strikeobj YAPOWR 182 166 1 all
+4521 waitgone YAPOWR 182 166 1 700
+4522 killhouse PsiCorps_House 3
+4522 killhouse Headquaters_House 3
+4522 killhouse ScorpionCell_House 3
+4522 killhouse PC01_House 3
+4522 killhouse PC02_House 3
+4522 killhouse PC03_House 3
+4522 killhouse PC04_House 3
+4522 killhouse PC05_House 3
+4522 killhouse PC06_House 3
+4522 killhouse PC07_House 3
+4522 killhouse PC08_House 3
+4522 killhouse PC09_House 3
+4522 killhouse PC10_House 3
+4522 strikeobj YAPOWR 182 166 1 all
+4552 waitgone YAPOWR 182 166 1 700
+4553 killhouse PsiCorps_House 3
+4553 killhouse Headquaters_House 3
+4553 killhouse ScorpionCell_House 3
+4553 killhouse PC01_House 3
+4553 killhouse PC02_House 3
+4553 killhouse PC03_House 3
+4553 killhouse PC04_House 3
+4553 killhouse PC05_House 3
+4553 killhouse PC06_House 3
+4553 killhouse PC07_House 3
+4553 killhouse PC08_House 3
+4553 killhouse PC09_House 3
+4553 killhouse PC10_House 3
+4553 strikeobj YAWEAP 187 166 1 all
+4583 waitgone YAWEAP 187 166 1 700
+4584 killhouse PsiCorps_House 3
+4584 killhouse Headquaters_House 3
+4584 killhouse ScorpionCell_House 3
+4584 killhouse PC01_House 3
+4584 killhouse PC02_House 3
+4584 killhouse PC03_House 3
+4584 killhouse PC04_House 3
+4584 killhouse PC05_House 3
+4584 killhouse PC06_House 3
+4584 killhouse PC07_House 3
+4584 killhouse PC08_House 3
+4584 killhouse PC09_House 3
+4584 killhouse PC10_House 3
+4584 strikeobj YAWEAP 187 166 1 all
+4614 waitgone YAWEAP 187 166 1 700
+4615 killhouse PsiCorps_House 3
+4615 killhouse Headquaters_House 3
+4615 killhouse ScorpionCell_House 3
+4615 killhouse PC01_House 3
+4615 killhouse PC02_House 3
+4615 killhouse PC03_House 3
+4615 killhouse PC04_House 3
+4615 killhouse PC05_House 3
+4615 killhouse PC06_House 3
+4615 killhouse PC07_House 3
+4615 killhouse PC08_House 3
+4615 killhouse PC09_House 3
+4615 killhouse PC10_House 3
+4615 strikeobj YAWEAP 187 174 1 all
+4645 waitgone YAWEAP 187 174 1 700
+4646 killhouse PsiCorps_House 3
+4646 killhouse Headquaters_House 3
+4646 killhouse ScorpionCell_House 3
+4646 killhouse PC01_House 3
+4646 killhouse PC02_House 3
+4646 killhouse PC03_House 3
+4646 killhouse PC04_House 3
+4646 killhouse PC05_House 3
+4646 killhouse PC06_House 3
+4646 killhouse PC07_House 3
+4646 killhouse PC08_House 3
+4646 killhouse PC09_House 3
+4646 killhouse PC10_House 3
+4646 strikeobj YAWEAP 187 174 1 all
+4676 waitgone YAWEAP 187 174 1 700
+4677 killhouse PsiCorps_House 3
+4677 killhouse Headquaters_House 3
+4677 killhouse ScorpionCell_House 3
+4677 killhouse PC01_House 3
+4677 killhouse PC02_House 3
+4677 killhouse PC03_House 3
+4677 killhouse PC04_House 3
+4677 killhouse PC05_House 3
+4677 killhouse PC06_House 3
+4677 killhouse PC07_House 3
+4677 killhouse PC08_House 3
+4677 killhouse PC09_House 3
+4677 killhouse PC10_House 3
+4677 strikeobj YAWEAP 187 179 1 all
+4707 waitgone YAWEAP 187 179 1 700
+4708 killhouse PsiCorps_House 3
+4708 killhouse Headquaters_House 3
+4708 killhouse ScorpionCell_House 3
+4708 killhouse PC01_House 3
+4708 killhouse PC02_House 3
+4708 killhouse PC03_House 3
+4708 killhouse PC04_House 3
+4708 killhouse PC05_House 3
+4708 killhouse PC06_House 3
+4708 killhouse PC07_House 3
+4708 killhouse PC08_House 3
+4708 killhouse PC09_House 3
+4708 killhouse PC10_House 3
+4708 strikeobj YAWEAP 187 179 1 all
+4738 waitgone YAWEAP 187 179 1 700
+4739 killhouse PsiCorps_House 3
+4739 killhouse Headquaters_House 3
+4739 killhouse ScorpionCell_House 3
+4739 killhouse PC01_House 3
+4739 killhouse PC02_House 3
+4739 killhouse PC03_House 3
+4739 killhouse PC04_House 3
+4739 killhouse PC05_House 3
+4739 killhouse PC06_House 3
+4739 killhouse PC07_House 3
+4739 killhouse PC08_House 3
+4739 killhouse PC09_House 3
+4739 killhouse PC10_House 3
+4739 strikeobj YAWEAP 182 188 1 all
+4769 waitgone YAWEAP 182 188 1 700
+4770 killhouse PsiCorps_House 3
+4770 killhouse Headquaters_House 3
+4770 killhouse ScorpionCell_House 3
+4770 killhouse PC01_House 3
+4770 killhouse PC02_House 3
+4770 killhouse PC03_House 3
+4770 killhouse PC04_House 3
+4770 killhouse PC05_House 3
+4770 killhouse PC06_House 3
+4770 killhouse PC07_House 3
+4770 killhouse PC08_House 3
+4770 killhouse PC09_House 3
+4770 killhouse PC10_House 3
+4770 strikeobj YAWEAP 182 188 1 all
+4800 waitgone YAWEAP 182 188 1 700
+4801 killhouse PsiCorps_House 3
+4801 killhouse Headquaters_House 3
+4801 killhouse ScorpionCell_House 3
+4801 killhouse PC01_House 3
+4801 killhouse PC02_House 3
+4801 killhouse PC03_House 3
+4801 killhouse PC04_House 3
+4801 killhouse PC05_House 3
+4801 killhouse PC06_House 3
+4801 killhouse PC07_House 3
+4801 killhouse PC08_House 3
+4801 killhouse PC09_House 3
+4801 killhouse PC10_House 3
+4801 strikeobj YAPOWR 176 190 1 all
+4831 waitgone YAPOWR 176 190 1 700
+4832 killhouse PsiCorps_House 3
+4832 killhouse Headquaters_House 3
+4832 killhouse ScorpionCell_House 3
+4832 killhouse PC01_House 3
+4832 killhouse PC02_House 3
+4832 killhouse PC03_House 3
+4832 killhouse PC04_House 3
+4832 killhouse PC05_House 3
+4832 killhouse PC06_House 3
+4832 killhouse PC07_House 3
+4832 killhouse PC08_House 3
+4832 killhouse PC09_House 3
+4832 killhouse PC10_House 3
+4832 strikeobj YAPOWR 176 190 1 all
+4862 waitgone YAPOWR 176 190 1 700
+4863 killhouse PsiCorps_House 3
+4863 killhouse Headquaters_House 3
+4863 killhouse ScorpionCell_House 3
+4863 killhouse PC01_House 3
+4863 killhouse PC02_House 3
+4863 killhouse PC03_House 3
+4863 killhouse PC04_House 3
+4863 killhouse PC05_House 3
+4863 killhouse PC06_House 3
+4863 killhouse PC07_House 3
+4863 killhouse PC08_House 3
+4863 killhouse PC09_House 3
+4863 killhouse PC10_House 3
+4863 strikeobj YAPOWR 176 186 1 all
+4893 waitgone YAPOWR 176 186 1 700
+4894 killhouse PsiCorps_House 3
+4894 killhouse Headquaters_House 3
+4894 killhouse ScorpionCell_House 3
+4894 killhouse PC01_House 3
+4894 killhouse PC02_House 3
+4894 killhouse PC03_House 3
+4894 killhouse PC04_House 3
+4894 killhouse PC05_House 3
+4894 killhouse PC06_House 3
+4894 killhouse PC07_House 3
+4894 killhouse PC08_House 3
+4894 killhouse PC09_House 3
+4894 killhouse PC10_House 3
+4894 strikeobj YAPOWR 176 186 1 all
+4924 waitgone YAPOWR 176 186 1 700
+4925 killhouse PsiCorps_House 3
+4925 killhouse Headquaters_House 3
+4925 killhouse ScorpionCell_House 3
+4925 killhouse PC01_House 3
+4925 killhouse PC02_House 3
+4925 killhouse PC03_House 3
+4925 killhouse PC04_House 3
+4925 killhouse PC05_House 3
+4925 killhouse PC06_House 3
+4925 killhouse PC07_House 3
+4925 killhouse PC08_House 3
+4925 killhouse PC09_House 3
+4925 killhouse PC10_House 3
+4925 strikeobj YAPOWR 172 186 1 all
+4955 waitgone YAPOWR 172 186 1 700
+4956 killhouse PsiCorps_House 3
+4956 killhouse Headquaters_House 3
+4956 killhouse ScorpionCell_House 3
+4956 killhouse PC01_House 3
+4956 killhouse PC02_House 3
+4956 killhouse PC03_House 3
+4956 killhouse PC04_House 3
+4956 killhouse PC05_House 3
+4956 killhouse PC06_House 3
+4956 killhouse PC07_House 3
+4956 killhouse PC08_House 3
+4956 killhouse PC09_House 3
+4956 killhouse PC10_House 3
+4956 strikeobj YAPOWR 172 186 1 all
+4986 waitgone YAPOWR 172 186 1 700
+4987 killhouse PsiCorps_House 3
+4987 killhouse Headquaters_House 3
+4987 killhouse ScorpionCell_House 3
+4987 killhouse PC01_House 3
+4987 killhouse PC02_House 3
+4987 killhouse PC03_House 3
+4987 killhouse PC04_House 3
+4987 killhouse PC05_House 3
+4987 killhouse PC06_House 3
+4987 killhouse PC07_House 3
+4987 killhouse PC08_House 3
+4987 killhouse PC09_House 3
+4987 killhouse PC10_House 3
+4987 strikeobj YAPSIS 164 199 1 all
+5017 waitgone YAPSIS 164 199 1 700
+5018 killhouse PsiCorps_House 3
+5018 killhouse Headquaters_House 3
+5018 killhouse ScorpionCell_House 3
+5018 killhouse PC01_House 3
+5018 killhouse PC02_House 3
+5018 killhouse PC03_House 3
+5018 killhouse PC04_House 3
+5018 killhouse PC05_House 3
+5018 killhouse PC06_House 3
+5018 killhouse PC07_House 3
+5018 killhouse PC08_House 3
+5018 killhouse PC09_House 3
+5018 killhouse PC10_House 3
+5018 strikeobj YAPSIS 164 199 1 all
+5048 waitgone YAPSIS 164 199 1 700
+5049 killhouse PsiCorps_House 3
+5049 killhouse Headquaters_House 3
+5049 killhouse ScorpionCell_House 3
+5049 killhouse PC01_House 3
+5049 killhouse PC02_House 3
+5049 killhouse PC03_House 3
+5049 killhouse PC04_House 3
+5049 killhouse PC05_House 3
+5049 killhouse PC06_House 3
+5049 killhouse PC07_House 3
+5049 killhouse PC08_House 3
+5049 killhouse PC09_House 3
+5049 killhouse PC10_House 3
+5049 strikeobj YACNST 157 198 1 all
+5079 waitgone YACNST 157 198 1 700
+5080 killhouse PsiCorps_House 3
+5080 killhouse Headquaters_House 3
+5080 killhouse ScorpionCell_House 3
+5080 killhouse PC01_House 3
+5080 killhouse PC02_House 3
+5080 killhouse PC03_House 3
+5080 killhouse PC04_House 3
+5080 killhouse PC05_House 3
+5080 killhouse PC06_House 3
+5080 killhouse PC07_House 3
+5080 killhouse PC08_House 3
+5080 killhouse PC09_House 3
+5080 killhouse PC10_House 3
+5080 strikeobj YACNST 157 198 1 all
+5110 waitgone YACNST 157 198 1 700
+5111 killhouse PsiCorps_House 3
+5111 killhouse Headquaters_House 3
+5111 killhouse ScorpionCell_House 3
+5111 killhouse PC01_House 3
+5111 killhouse PC02_House 3
+5111 killhouse PC03_House 3
+5111 killhouse PC04_House 3
+5111 killhouse PC05_House 3
+5111 killhouse PC06_House 3
+5111 killhouse PC07_House 3
+5111 killhouse PC08_House 3
+5111 killhouse PC09_House 3
+5111 killhouse PC10_House 3
+5111 strikeobj NAPSYB 150 199 1 all
+5141 waitgone NAPSYB 150 199 1 700
+5142 killhouse PsiCorps_House 3
+5142 killhouse Headquaters_House 3
+5142 killhouse ScorpionCell_House 3
+5142 killhouse PC01_House 3
+5142 killhouse PC02_House 3
+5142 killhouse PC03_House 3
+5142 killhouse PC04_House 3
+5142 killhouse PC05_House 3
+5142 killhouse PC06_House 3
+5142 killhouse PC07_House 3
+5142 killhouse PC08_House 3
+5142 killhouse PC09_House 3
+5142 killhouse PC10_House 3
+5142 strikeobj NAPSYB 150 199 1 all
+5172 waitgone NAPSYB 150 199 1 700
+5173 killhouse PsiCorps_House 3
+5173 killhouse Headquaters_House 3
+5173 killhouse ScorpionCell_House 3
+5173 killhouse PC01_House 3
+5173 killhouse PC02_House 3
+5173 killhouse PC03_House 3
+5173 killhouse PC04_House 3
+5173 killhouse PC05_House 3
+5173 killhouse PC06_House 3
+5173 killhouse PC07_House 3
+5173 killhouse PC08_House 3
+5173 killhouse PC09_House 3
+5173 killhouse PC10_House 3
+5173 strikeobj YAGRND 174 215 1 all
+5203 waitgone YAGRND 174 215 1 700
+5204 killhouse PsiCorps_House 3
+5204 killhouse Headquaters_House 3
+5204 killhouse ScorpionCell_House 3
+5204 killhouse PC01_House 3
+5204 killhouse PC02_House 3
+5204 killhouse PC03_House 3
+5204 killhouse PC04_House 3
+5204 killhouse PC05_House 3
+5204 killhouse PC06_House 3
+5204 killhouse PC07_House 3
+5204 killhouse PC08_House 3
+5204 killhouse PC09_House 3
+5204 killhouse PC10_House 3
+5204 strikeobj YAGRND 174 215 1 all
+5234 waitgone YAGRND 174 215 1 700
+5235 killhouse PsiCorps_House 3
+5235 killhouse Headquaters_House 3
+5235 killhouse ScorpionCell_House 3
+5235 killhouse PC01_House 3
+5235 killhouse PC02_House 3
+5235 killhouse PC03_House 3
+5235 killhouse PC04_House 3
+5235 killhouse PC05_House 3
+5235 killhouse PC06_House 3
+5235 killhouse PC07_House 3
+5235 killhouse PC08_House 3
+5235 killhouse PC09_House 3
+5235 killhouse PC10_House 3
+5235 strikeobj YAPOWR 182 216 1 all
+5265 waitgone YAPOWR 182 216 1 700
+5266 killhouse PsiCorps_House 3
+5266 killhouse Headquaters_House 3
+5266 killhouse ScorpionCell_House 3
+5266 killhouse PC01_House 3
+5266 killhouse PC02_House 3
+5266 killhouse PC03_House 3
+5266 killhouse PC04_House 3
+5266 killhouse PC05_House 3
+5266 killhouse PC06_House 3
+5266 killhouse PC07_House 3
+5266 killhouse PC08_House 3
+5266 killhouse PC09_House 3
+5266 killhouse PC10_House 3
+5266 strikeobj YAPOWR 182 216 1 all
+5296 waitgone YAPOWR 182 216 1 700
+5297 killhouse PsiCorps_House 3
+5297 killhouse Headquaters_House 3
+5297 killhouse ScorpionCell_House 3
+5297 killhouse PC01_House 3
+5297 killhouse PC02_House 3
+5297 killhouse PC03_House 3
+5297 killhouse PC04_House 3
+5297 killhouse PC05_House 3
+5297 killhouse PC06_House 3
+5297 killhouse PC07_House 3
+5297 killhouse PC08_House 3
+5297 killhouse PC09_House 3
+5297 killhouse PC10_House 3
+5297 strikeobj YAPSIS 186 216 1 all
+5327 waitgone YAPSIS 186 216 1 700
+5328 killhouse PsiCorps_House 3
+5328 killhouse Headquaters_House 3
+5328 killhouse ScorpionCell_House 3
+5328 killhouse PC01_House 3
+5328 killhouse PC02_House 3
+5328 killhouse PC03_House 3
+5328 killhouse PC04_House 3
+5328 killhouse PC05_House 3
+5328 killhouse PC06_House 3
+5328 killhouse PC07_House 3
+5328 killhouse PC08_House 3
+5328 killhouse PC09_House 3
+5328 killhouse PC10_House 3
+5328 strikeobj YAPSIS 186 216 1 all
+5358 waitgone YAPSIS 186 216 1 700
+5359 killhouse PsiCorps_House 3
+5359 killhouse Headquaters_House 3
+5359 killhouse ScorpionCell_House 3
+5359 killhouse PC01_House 3
+5359 killhouse PC02_House 3
+5359 killhouse PC03_House 3
+5359 killhouse PC04_House 3
+5359 killhouse PC05_House 3
+5359 killhouse PC06_House 3
+5359 killhouse PC07_House 3
+5359 killhouse PC08_House 3
+5359 killhouse PC09_House 3
+5359 killhouse PC10_House 3
+5359 strikeobj YAPOWR 190 216 1 all
+5389 waitgone YAPOWR 190 216 1 700
+5390 killhouse PsiCorps_House 3
+5390 killhouse Headquaters_House 3
+5390 killhouse ScorpionCell_House 3
+5390 killhouse PC01_House 3
+5390 killhouse PC02_House 3
+5390 killhouse PC03_House 3
+5390 killhouse PC04_House 3
+5390 killhouse PC05_House 3
+5390 killhouse PC06_House 3
+5390 killhouse PC07_House 3
+5390 killhouse PC08_House 3
+5390 killhouse PC09_House 3
+5390 killhouse PC10_House 3
+5390 strikeobj YAPOWR 190 216 1 all
+5420 waitgone YAPOWR 190 216 1 700
+5421 killhouse PsiCorps_House 3
+5421 killhouse Headquaters_House 3
+5421 killhouse ScorpionCell_House 3
+5421 killhouse PC01_House 3
+5421 killhouse PC02_House 3
+5421 killhouse PC03_House 3
+5421 killhouse PC04_House 3
+5421 killhouse PC05_House 3
+5421 killhouse PC06_House 3
+5421 killhouse PC07_House 3
+5421 killhouse PC08_House 3
+5421 killhouse PC09_House 3
+5421 killhouse PC10_House 3
+5421 strikeobj YAWEAP 187 222 1 all
+5451 waitgone YAWEAP 187 222 1 700
+5452 killhouse PsiCorps_House 3
+5452 killhouse Headquaters_House 3
+5452 killhouse ScorpionCell_House 3
+5452 killhouse PC01_House 3
+5452 killhouse PC02_House 3
+5452 killhouse PC03_House 3
+5452 killhouse PC04_House 3
+5452 killhouse PC05_House 3
+5452 killhouse PC06_House 3
+5452 killhouse PC07_House 3
+5452 killhouse PC08_House 3
+5452 killhouse PC09_House 3
+5452 killhouse PC10_House 3
+5452 strikeobj YAWEAP 187 222 1 all
+5482 waitgone YAWEAP 187 222 1 700
+5483 killhouse PsiCorps_House 3
+5483 killhouse Headquaters_House 3
+5483 killhouse ScorpionCell_House 3
+5483 killhouse PC01_House 3
+5483 killhouse PC02_House 3
+5483 killhouse PC03_House 3
+5483 killhouse PC04_House 3
+5483 killhouse PC05_House 3
+5483 killhouse PC06_House 3
+5483 killhouse PC07_House 3
+5483 killhouse PC08_House 3
+5483 killhouse PC09_House 3
+5483 killhouse PC10_House 3
+5483 strikeobj YAWEAP 187 227 1 all
+5513 waitgone YAWEAP 187 227 1 700
+5514 killhouse PsiCorps_House 3
+5514 killhouse Headquaters_House 3
+5514 killhouse ScorpionCell_House 3
+5514 killhouse PC01_House 3
+5514 killhouse PC02_House 3
+5514 killhouse PC03_House 3
+5514 killhouse PC04_House 3
+5514 killhouse PC05_House 3
+5514 killhouse PC06_House 3
+5514 killhouse PC07_House 3
+5514 killhouse PC08_House 3
+5514 killhouse PC09_House 3
+5514 killhouse PC10_House 3
+5514 strikeobj YAWEAP 187 227 1 all
+5544 waitgone YAWEAP 187 227 1 700
+5545 killhouse PsiCorps_House 3
+5545 killhouse Headquaters_House 3
+5545 killhouse ScorpionCell_House 3
+5545 killhouse PC01_House 3
+5545 killhouse PC02_House 3
+5545 killhouse PC03_House 3
+5545 killhouse PC04_House 3
+5545 killhouse PC05_House 3
+5545 killhouse PC06_House 3
+5545 killhouse PC07_House 3
+5545 killhouse PC08_House 3
+5545 killhouse PC09_House 3
+5545 killhouse PC10_House 3
+5545 strikeobj YAWEAP 187 234 1 all
+5575 waitgone YAWEAP 187 234 1 700
+5576 killhouse PsiCorps_House 3
+5576 killhouse Headquaters_House 3
+5576 killhouse ScorpionCell_House 3
+5576 killhouse PC01_House 3
+5576 killhouse PC02_House 3
+5576 killhouse PC03_House 3
+5576 killhouse PC04_House 3
+5576 killhouse PC05_House 3
+5576 killhouse PC06_House 3
+5576 killhouse PC07_House 3
+5576 killhouse PC08_House 3
+5576 killhouse PC09_House 3
+5576 killhouse PC10_House 3
+5576 strikeobj YAWEAP 187 234 1 all
+5606 waitgone YAWEAP 187 234 1 700
+5607 killhouse PsiCorps_House 3
+5607 killhouse Headquaters_House 3
+5607 killhouse ScorpionCell_House 3
+5607 killhouse PC01_House 3
+5607 killhouse PC02_House 3
+5607 killhouse PC03_House 3
+5607 killhouse PC04_House 3
+5607 killhouse PC05_House 3
+5607 killhouse PC06_House 3
+5607 killhouse PC07_House 3
+5607 killhouse PC08_House 3
+5607 killhouse PC09_House 3
+5607 killhouse PC10_House 3
+5607 strikeobj YAPOWR 184 234 1 all
+5637 waitgone YAPOWR 184 234 1 700
+5638 killhouse PsiCorps_House 3
+5638 killhouse Headquaters_House 3
+5638 killhouse ScorpionCell_House 3
+5638 killhouse PC01_House 3
+5638 killhouse PC02_House 3
+5638 killhouse PC03_House 3
+5638 killhouse PC04_House 3
+5638 killhouse PC05_House 3
+5638 killhouse PC06_House 3
+5638 killhouse PC07_House 3
+5638 killhouse PC08_House 3
+5638 killhouse PC09_House 3
+5638 killhouse PC10_House 3
+5638 strikeobj YAPOWR 184 234 1 all
+5668 waitgone YAPOWR 184 234 1 700
+5669 killhouse PsiCorps_House 3
+5669 killhouse Headquaters_House 3
+5669 killhouse ScorpionCell_House 3
+5669 killhouse PC01_House 3
+5669 killhouse PC02_House 3
+5669 killhouse PC03_House 3
+5669 killhouse PC04_House 3
+5669 killhouse PC05_House 3
+5669 killhouse PC06_House 3
+5669 killhouse PC07_House 3
+5669 killhouse PC08_House 3
+5669 killhouse PC09_House 3
+5669 killhouse PC10_House 3
+5669 strikeobj YAPOWR 181 234 1 all
+5699 waitgone YAPOWR 181 234 1 700
+5700 killhouse PsiCorps_House 3
+5700 killhouse Headquaters_House 3
+5700 killhouse ScorpionCell_House 3
+5700 killhouse PC01_House 3
+5700 killhouse PC02_House 3
+5700 killhouse PC03_House 3
+5700 killhouse PC04_House 3
+5700 killhouse PC05_House 3
+5700 killhouse PC06_House 3
+5700 killhouse PC07_House 3
+5700 killhouse PC08_House 3
+5700 killhouse PC09_House 3
+5700 killhouse PC10_House 3
+5700 strikeobj YAPOWR 181 234 1 all
+5730 waitgone YAPOWR 181 234 1 700
+5731 killhouse PsiCorps_House 3
+5731 killhouse Headquaters_House 3
+5731 killhouse ScorpionCell_House 3
+5731 killhouse PC01_House 3
+5731 killhouse PC02_House 3
+5731 killhouse PC03_House 3
+5731 killhouse PC04_House 3
+5731 killhouse PC05_House 3
+5731 killhouse PC06_House 3
+5731 killhouse PC07_House 3
+5731 killhouse PC08_House 3
+5731 killhouse PC09_House 3
+5731 killhouse PC10_House 3
+5731 strikeobj NACLON 176 235 1 all
+5761 waitgone NACLON 176 235 1 700
+5762 killhouse PsiCorps_House 3
+5762 killhouse Headquaters_House 3
+5762 killhouse ScorpionCell_House 3
+5762 killhouse PC01_House 3
+5762 killhouse PC02_House 3
+5762 killhouse PC03_House 3
+5762 killhouse PC04_House 3
+5762 killhouse PC05_House 3
+5762 killhouse PC06_House 3
+5762 killhouse PC07_House 3
+5762 killhouse PC08_House 3
+5762 killhouse PC09_House 3
+5762 killhouse PC10_House 3
+5762 strikeobj NACLON 176 235 1 all
+5792 waitgone NACLON 176 235 1 700
+5793 killhouse PsiCorps_House 3
+5793 killhouse Headquaters_House 3
+5793 killhouse ScorpionCell_House 3
+5793 killhouse PC01_House 3
+5793 killhouse PC02_House 3
+5793 killhouse PC03_House 3
+5793 killhouse PC04_House 3
+5793 killhouse PC05_House 3
+5793 killhouse PC06_House 3
+5793 killhouse PC07_House 3
+5793 killhouse PC08_House 3
+5793 killhouse PC09_House 3
+5793 killhouse PC10_House 3
+5793 strikeobj NACLON 172 235 1 all
+5823 waitgone NACLON 172 235 1 700
+5824 killhouse PsiCorps_House 3
+5824 killhouse Headquaters_House 3
+5824 killhouse ScorpionCell_House 3
+5824 killhouse PC01_House 3
+5824 killhouse PC02_House 3
+5824 killhouse PC03_House 3
+5824 killhouse PC04_House 3
+5824 killhouse PC05_House 3
+5824 killhouse PC06_House 3
+5824 killhouse PC07_House 3
+5824 killhouse PC08_House 3
+5824 killhouse PC09_House 3
+5824 killhouse PC10_House 3
+5824 strikeobj NACLON 172 235 1 all
+5854 waitgone NACLON 172 235 1 700
+5855 killhouse PsiCorps_House 3
+5855 killhouse Headquaters_House 3
+5855 killhouse ScorpionCell_House 3
+5855 killhouse PC01_House 3
+5855 killhouse PC02_House 3
+5855 killhouse PC03_House 3
+5855 killhouse PC04_House 3
+5855 killhouse PC05_House 3
+5855 killhouse PC06_House 3
+5855 killhouse PC07_House 3
+5855 killhouse PC08_House 3
+5855 killhouse PC09_House 3
+5855 killhouse PC10_House 3
+5855 strikeobj YAPSYT 163 230 1 all
+5885 waitgone YAPSYT 163 230 1 700
+5886 killhouse PsiCorps_House 3
+5886 killhouse Headquaters_House 3
+5886 killhouse ScorpionCell_House 3
+5886 killhouse PC01_House 3
+5886 killhouse PC02_House 3
+5886 killhouse PC03_House 3
+5886 killhouse PC04_House 3
+5886 killhouse PC05_House 3
+5886 killhouse PC06_House 3
+5886 killhouse PC07_House 3
+5886 killhouse PC08_House 3
+5886 killhouse PC09_House 3
+5886 killhouse PC10_House 3
+5886 strikeobj YAPSYT 163 230 1 all
+5916 waitgone YAPSYT 163 230 1 700
+5917 killhouse PsiCorps_House 3
+5917 killhouse Headquaters_House 3
+5917 killhouse ScorpionCell_House 3
+5917 killhouse PC01_House 3
+5917 killhouse PC02_House 3
+5917 killhouse PC03_House 3
+5917 killhouse PC04_House 3
+5917 killhouse PC05_House 3
+5917 killhouse PC06_House 3
+5917 killhouse PC07_House 3
+5917 killhouse PC08_House 3
+5917 killhouse PC09_House 3
+5917 killhouse PC10_House 3
+5917 strikeobj YABRCK 175 245 1 all
+5947 waitgone YABRCK 175 245 1 700
+5948 killhouse PsiCorps_House 3
+5948 killhouse Headquaters_House 3
+5948 killhouse ScorpionCell_House 3
+5948 killhouse PC01_House 3
+5948 killhouse PC02_House 3
+5948 killhouse PC03_House 3
+5948 killhouse PC04_House 3
+5948 killhouse PC05_House 3
+5948 killhouse PC06_House 3
+5948 killhouse PC07_House 3
+5948 killhouse PC08_House 3
+5948 killhouse PC09_House 3
+5948 killhouse PC10_House 3
+5948 strikeobj YABRCK 175 245 1 all
+5978 waitgone YABRCK 175 245 1 700
+5979 killhouse PsiCorps_House 3
+5979 killhouse Headquaters_House 3
+5979 killhouse ScorpionCell_House 3
+5979 killhouse PC01_House 3
+5979 killhouse PC02_House 3
+5979 killhouse PC03_House 3
+5979 killhouse PC04_House 3
+5979 killhouse PC05_House 3
+5979 killhouse PC06_House 3
+5979 killhouse PC07_House 3
+5979 killhouse PC08_House 3
+5979 killhouse PC09_House 3
+5979 killhouse PC10_House 3
+5979 strikeobj YAPOWR 181 244 1 all
+6009 waitgone YAPOWR 181 244 1 700
+6010 killhouse PsiCorps_House 3
+6010 killhouse Headquaters_House 3
+6010 killhouse ScorpionCell_House 3
+6010 killhouse PC01_House 3
+6010 killhouse PC02_House 3
+6010 killhouse PC03_House 3
+6010 killhouse PC04_House 3
+6010 killhouse PC05_House 3
+6010 killhouse PC06_House 3
+6010 killhouse PC07_House 3
+6010 killhouse PC08_House 3
+6010 killhouse PC09_House 3
+6010 killhouse PC10_House 3
+6010 strikeobj YAPOWR 181 244 1 all
+6040 waitgone YAPOWR 181 244 1 700
+6041 killhouse PsiCorps_House 3
+6041 killhouse Headquaters_House 3
+6041 killhouse ScorpionCell_House 3
+6041 killhouse PC01_House 3
+6041 killhouse PC02_House 3
+6041 killhouse PC03_House 3
+6041 killhouse PC04_House 3
+6041 killhouse PC05_House 3
+6041 killhouse PC06_House 3
+6041 killhouse PC07_House 3
+6041 killhouse PC08_House 3
+6041 killhouse PC09_House 3
+6041 killhouse PC10_House 3
+6041 strikeobj YAPOWR 181 247 1 all
+6071 waitgone YAPOWR 181 247 1 700
+6072 killhouse PsiCorps_House 3
+6072 killhouse Headquaters_House 3
+6072 killhouse ScorpionCell_House 3
+6072 killhouse PC01_House 3
+6072 killhouse PC02_House 3
+6072 killhouse PC03_House 3
+6072 killhouse PC04_House 3
+6072 killhouse PC05_House 3
+6072 killhouse PC06_House 3
+6072 killhouse PC07_House 3
+6072 killhouse PC08_House 3
+6072 killhouse PC09_House 3
+6072 killhouse PC10_House 3
+6072 strikeobj YAPOWR 181 247 1 all
+6102 waitgone YAPOWR 181 247 1 700
+6103 killhouse PsiCorps_House 3
+6103 killhouse Headquaters_House 3
+6103 killhouse ScorpionCell_House 3
+6103 killhouse PC01_House 3
+6103 killhouse PC02_House 3
+6103 killhouse PC03_House 3
+6103 killhouse PC04_House 3
+6103 killhouse PC05_House 3
+6103 killhouse PC06_House 3
+6103 killhouse PC07_House 3
+6103 killhouse PC08_House 3
+6103 killhouse PC09_House 3
+6103 killhouse PC10_House 3
+6103 strikeobj YAPOWR 184 247 1 all
+6133 waitgone YAPOWR 184 247 1 700
+6134 killhouse PsiCorps_House 3
+6134 killhouse Headquaters_House 3
+6134 killhouse ScorpionCell_House 3
+6134 killhouse PC01_House 3
+6134 killhouse PC02_House 3
+6134 killhouse PC03_House 3
+6134 killhouse PC04_House 3
+6134 killhouse PC05_House 3
+6134 killhouse PC06_House 3
+6134 killhouse PC07_House 3
+6134 killhouse PC08_House 3
+6134 killhouse PC09_House 3
+6134 killhouse PC10_House 3
+6134 strikeobj YAPOWR 184 247 1 all
+6164 waitgone YAPOWR 184 247 1 700
+6165 killhouse PsiCorps_House 3
+6165 killhouse Headquaters_House 3
+6165 killhouse ScorpionCell_House 3
+6165 killhouse PC01_House 3
+6165 killhouse PC02_House 3
+6165 killhouse PC03_House 3
+6165 killhouse PC04_House 3
+6165 killhouse PC05_House 3
+6165 killhouse PC06_House 3
+6165 killhouse PC07_House 3
+6165 killhouse PC08_House 3
+6165 killhouse PC09_House 3
+6165 killhouse PC10_House 3
+6165 strikeobj YAPOWR 184 244 1 all
+6195 waitgone YAPOWR 184 244 1 700
+6196 killhouse PsiCorps_House 3
+6196 killhouse Headquaters_House 3
+6196 killhouse ScorpionCell_House 3
+6196 killhouse PC01_House 3
+6196 killhouse PC02_House 3
+6196 killhouse PC03_House 3
+6196 killhouse PC04_House 3
+6196 killhouse PC05_House 3
+6196 killhouse PC06_House 3
+6196 killhouse PC07_House 3
+6196 killhouse PC08_House 3
+6196 killhouse PC09_House 3
+6196 killhouse PC10_House 3
+6196 strikeobj YAPOWR 184 244 1 all
+6226 waitgone YAPOWR 184 244 1 700
+6227 killhouse PsiCorps_House 3
+6227 killhouse Headquaters_House 3
+6227 killhouse ScorpionCell_House 3
+6227 killhouse PC01_House 3
+6227 killhouse PC02_House 3
+6227 killhouse PC03_House 3
+6227 killhouse PC04_House 3
+6227 killhouse PC05_House 3
+6227 killhouse PC06_House 3
+6227 killhouse PC07_House 3
+6227 killhouse PC08_House 3
+6227 killhouse PC09_House 3
+6227 killhouse PC10_House 3
+6227 strikeobj YAPOWR 191 249 1 all
+6257 waitgone YAPOWR 191 249 1 700
+6258 killhouse PsiCorps_House 3
+6258 killhouse Headquaters_House 3
+6258 killhouse ScorpionCell_House 3
+6258 killhouse PC01_House 3
+6258 killhouse PC02_House 3
+6258 killhouse PC03_House 3
+6258 killhouse PC04_House 3
+6258 killhouse PC05_House 3
+6258 killhouse PC06_House 3
+6258 killhouse PC07_House 3
+6258 killhouse PC08_House 3
+6258 killhouse PC09_House 3
+6258 killhouse PC10_House 3
+6258 strikeobj YAPOWR 191 249 1 all
+6288 waitgone YAPOWR 191 249 1 700
+6289 killhouse PsiCorps_House 3
+6289 killhouse Headquaters_House 3
+6289 killhouse ScorpionCell_House 3
+6289 killhouse PC01_House 3
+6289 killhouse PC02_House 3
+6289 killhouse PC03_House 3
+6289 killhouse PC04_House 3
+6289 killhouse PC05_House 3
+6289 killhouse PC06_House 3
+6289 killhouse PC07_House 3
+6289 killhouse PC08_House 3
+6289 killhouse PC09_House 3
+6289 killhouse PC10_House 3
+6289 strikeobj YAPOWR 191 252 1 all
+6319 waitgone YAPOWR 191 252 1 700
+6320 killhouse PsiCorps_House 3
+6320 killhouse Headquaters_House 3
+6320 killhouse ScorpionCell_House 3
+6320 killhouse PC01_House 3
+6320 killhouse PC02_House 3
+6320 killhouse PC03_House 3
+6320 killhouse PC04_House 3
+6320 killhouse PC05_House 3
+6320 killhouse PC06_House 3
+6320 killhouse PC07_House 3
+6320 killhouse PC08_House 3
+6320 killhouse PC09_House 3
+6320 killhouse PC10_House 3
+6320 strikeobj YAPOWR 191 252 1 all
+6350 waitgone YAPOWR 191 252 1 700
+6351 killhouse PsiCorps_House 3
+6351 killhouse Headquaters_House 3
+6351 killhouse ScorpionCell_House 3
+6351 killhouse PC01_House 3
+6351 killhouse PC02_House 3
+6351 killhouse PC03_House 3
+6351 killhouse PC04_House 3
+6351 killhouse PC05_House 3
+6351 killhouse PC06_House 3
+6351 killhouse PC07_House 3
+6351 killhouse PC08_House 3
+6351 killhouse PC09_House 3
+6351 killhouse PC10_House 3
+6351 strikeobj YAPOWR 213 247 1 all
+6381 waitgone YAPOWR 213 247 1 700
+6382 killhouse PsiCorps_House 3
+6382 killhouse Headquaters_House 3
+6382 killhouse ScorpionCell_House 3
+6382 killhouse PC01_House 3
+6382 killhouse PC02_House 3
+6382 killhouse PC03_House 3
+6382 killhouse PC04_House 3
+6382 killhouse PC05_House 3
+6382 killhouse PC06_House 3
+6382 killhouse PC07_House 3
+6382 killhouse PC08_House 3
+6382 killhouse PC09_House 3
+6382 killhouse PC10_House 3
+6382 strikeobj YAPOWR 213 247 1 all
+6412 waitgone YAPOWR 213 247 1 700
+6413 killhouse PsiCorps_House 3
+6413 killhouse Headquaters_House 3
+6413 killhouse ScorpionCell_House 3
+6413 killhouse PC01_House 3
+6413 killhouse PC02_House 3
+6413 killhouse PC03_House 3
+6413 killhouse PC04_House 3
+6413 killhouse PC05_House 3
+6413 killhouse PC06_House 3
+6413 killhouse PC07_House 3
+6413 killhouse PC08_House 3
+6413 killhouse PC09_House 3
+6413 killhouse PC10_House 3
+6413 strikeobj YAPOWR 213 244 1 all
+6443 waitgone YAPOWR 213 244 1 700
+6444 killhouse PsiCorps_House 3
+6444 killhouse Headquaters_House 3
+6444 killhouse ScorpionCell_House 3
+6444 killhouse PC01_House 3
+6444 killhouse PC02_House 3
+6444 killhouse PC03_House 3
+6444 killhouse PC04_House 3
+6444 killhouse PC05_House 3
+6444 killhouse PC06_House 3
+6444 killhouse PC07_House 3
+6444 killhouse PC08_House 3
+6444 killhouse PC09_House 3
+6444 killhouse PC10_House 3
+6444 strikeobj YAPOWR 213 244 1 all
+6474 waitgone YAPOWR 213 244 1 700
+6475 killhouse PsiCorps_House 3
+6475 killhouse Headquaters_House 3
+6475 killhouse ScorpionCell_House 3
+6475 killhouse PC01_House 3
+6475 killhouse PC02_House 3
+6475 killhouse PC03_House 3
+6475 killhouse PC04_House 3
+6475 killhouse PC05_House 3
+6475 killhouse PC06_House 3
+6475 killhouse PC07_House 3
+6475 killhouse PC08_House 3
+6475 killhouse PC09_House 3
+6475 killhouse PC10_House 3
+6475 strikeobj YAAIRF 205 223 1 all
+6505 waitgone YAAIRF 205 223 1 700
+6506 killhouse PsiCorps_House 3
+6506 killhouse Headquaters_House 3
+6506 killhouse ScorpionCell_House 3
+6506 killhouse PC01_House 3
+6506 killhouse PC02_House 3
+6506 killhouse PC03_House 3
+6506 killhouse PC04_House 3
+6506 killhouse PC05_House 3
+6506 killhouse PC06_House 3
+6506 killhouse PC07_House 3
+6506 killhouse PC08_House 3
+6506 killhouse PC09_House 3
+6506 killhouse PC10_House 3
+6506 strikeobj YAAIRF 205 223 1 all
+6536 waitgone YAAIRF 205 223 1 700
+6537 killhouse PsiCorps_House 3
+6537 killhouse Headquaters_House 3
+6537 killhouse ScorpionCell_House 3
+6537 killhouse PC01_House 3
+6537 killhouse PC02_House 3
+6537 killhouse PC03_House 3
+6537 killhouse PC04_House 3
+6537 killhouse PC05_House 3
+6537 killhouse PC06_House 3
+6537 killhouse PC07_House 3
+6537 killhouse PC08_House 3
+6537 killhouse PC09_House 3
+6537 killhouse PC10_House 3
+6537 strikeobj YAAIRF 200 223 1 all
+6567 waitgone YAAIRF 200 223 1 700
+6568 killhouse PsiCorps_House 3
+6568 killhouse Headquaters_House 3
+6568 killhouse ScorpionCell_House 3
+6568 killhouse PC01_House 3
+6568 killhouse PC02_House 3
+6568 killhouse PC03_House 3
+6568 killhouse PC04_House 3
+6568 killhouse PC05_House 3
+6568 killhouse PC06_House 3
+6568 killhouse PC07_House 3
+6568 killhouse PC08_House 3
+6568 killhouse PC09_House 3
+6568 killhouse PC10_House 3
+6568 strikeobj YAAIRF 200 223 1 all
+6598 waitgone YAAIRF 200 223 1 700
+6599 killhouse PsiCorps_House 3
+6599 killhouse Headquaters_House 3
+6599 killhouse ScorpionCell_House 3
+6599 killhouse PC01_House 3
+6599 killhouse PC02_House 3
+6599 killhouse PC03_House 3
+6599 killhouse PC04_House 3
+6599 killhouse PC05_House 3
+6599 killhouse PC06_House 3
+6599 killhouse PC07_House 3
+6599 killhouse PC08_House 3
+6599 killhouse PC09_House 3
+6599 killhouse PC10_House 3
+6599 strikeobj YAPOWR 201 217 1 all
+6629 waitgone YAPOWR 201 217 1 700
+6630 killhouse PsiCorps_House 3
+6630 killhouse Headquaters_House 3
+6630 killhouse ScorpionCell_House 3
+6630 killhouse PC01_House 3
+6630 killhouse PC02_House 3
+6630 killhouse PC03_House 3
+6630 killhouse PC04_House 3
+6630 killhouse PC05_House 3
+6630 killhouse PC06_House 3
+6630 killhouse PC07_House 3
+6630 killhouse PC08_House 3
+6630 killhouse PC09_House 3
+6630 killhouse PC10_House 3
+6630 strikeobj YAPOWR 201 217 1 all
+6660 waitgone YAPOWR 201 217 1 700
+6661 killhouse PsiCorps_House 3
+6661 killhouse Headquaters_House 3
+6661 killhouse ScorpionCell_House 3
+6661 killhouse PC01_House 3
+6661 killhouse PC02_House 3
+6661 killhouse PC03_House 3
+6661 killhouse PC04_House 3
+6661 killhouse PC05_House 3
+6661 killhouse PC06_House 3
+6661 killhouse PC07_House 3
+6661 killhouse PC08_House 3
+6661 killhouse PC09_House 3
+6661 killhouse PC10_House 3
+6661 strikeobj YAPOWR 205 217 1 all
+6691 waitgone YAPOWR 205 217 1 700
+6692 killhouse PsiCorps_House 3
+6692 killhouse Headquaters_House 3
+6692 killhouse ScorpionCell_House 3
+6692 killhouse PC01_House 3
+6692 killhouse PC02_House 3
+6692 killhouse PC03_House 3
+6692 killhouse PC04_House 3
+6692 killhouse PC05_House 3
+6692 killhouse PC06_House 3
+6692 killhouse PC07_House 3
+6692 killhouse PC08_House 3
+6692 killhouse PC09_House 3
+6692 killhouse PC10_House 3
+6692 strikeobj YAPOWR 205 217 1 all
+6722 waitgone YAPOWR 205 217 1 700
+6723 killhouse PsiCorps_House 3
+6723 killhouse Headquaters_House 3
+6723 killhouse ScorpionCell_House 3
+6723 killhouse PC01_House 3
+6723 killhouse PC02_House 3
+6723 killhouse PC03_House 3
+6723 killhouse PC04_House 3
+6723 killhouse PC05_House 3
+6723 killhouse PC06_House 3
+6723 killhouse PC07_House 3
+6723 killhouse PC08_House 3
+6723 killhouse PC09_House 3
+6723 killhouse PC10_House 3
+6723 strikeobj YABRCK 207 204 1 all
+6753 waitgone YABRCK 207 204 1 700
+6754 killhouse PsiCorps_House 3
+6754 killhouse Headquaters_House 3
+6754 killhouse ScorpionCell_House 3
+6754 killhouse PC01_House 3
+6754 killhouse PC02_House 3
+6754 killhouse PC03_House 3
+6754 killhouse PC04_House 3
+6754 killhouse PC05_House 3
+6754 killhouse PC06_House 3
+6754 killhouse PC07_House 3
+6754 killhouse PC08_House 3
+6754 killhouse PC09_House 3
+6754 killhouse PC10_House 3
+6754 strikeobj YABRCK 207 204 1 all
+6784 waitgone YABRCK 207 204 1 700
+6785 killhouse PsiCorps_House 3
+6785 killhouse Headquaters_House 3
+6785 killhouse ScorpionCell_House 3
+6785 killhouse PC01_House 3
+6785 killhouse PC02_House 3
+6785 killhouse PC03_House 3
+6785 killhouse PC04_House 3
+6785 killhouse PC05_House 3
+6785 killhouse PC06_House 3
+6785 killhouse PC07_House 3
+6785 killhouse PC08_House 3
+6785 killhouse PC09_House 3
+6785 killhouse PC10_House 3
+6785 strikeobj YAWEAP 212 204 1 all
+6815 waitgone YAWEAP 212 204 1 700
+6816 killhouse PsiCorps_House 3
+6816 killhouse Headquaters_House 3
+6816 killhouse ScorpionCell_House 3
+6816 killhouse PC01_House 3
+6816 killhouse PC02_House 3
+6816 killhouse PC03_House 3
+6816 killhouse PC04_House 3
+6816 killhouse PC05_House 3
+6816 killhouse PC06_House 3
+6816 killhouse PC07_House 3
+6816 killhouse PC08_House 3
+6816 killhouse PC09_House 3
+6816 killhouse PC10_House 3
+6816 strikeobj YAWEAP 212 204 1 all
+6846 waitgone YAWEAP 212 204 1 700
+6847 killhouse PsiCorps_House 3
+6847 killhouse Headquaters_House 3
+6847 killhouse ScorpionCell_House 3
+6847 killhouse PC01_House 3
+6847 killhouse PC02_House 3
+6847 killhouse PC03_House 3
+6847 killhouse PC04_House 3
+6847 killhouse PC05_House 3
+6847 killhouse PC06_House 3
+6847 killhouse PC07_House 3
+6847 killhouse PC08_House 3
+6847 killhouse PC09_House 3
+6847 killhouse PC10_House 3
+6847 strikeobj YAWEAP 212 198 1 all
+6877 waitgone YAWEAP 212 198 1 700
+6878 killhouse PsiCorps_House 3
+6878 killhouse Headquaters_House 3
+6878 killhouse ScorpionCell_House 3
+6878 killhouse PC01_House 3
+6878 killhouse PC02_House 3
+6878 killhouse PC03_House 3
+6878 killhouse PC04_House 3
+6878 killhouse PC05_House 3
+6878 killhouse PC06_House 3
+6878 killhouse PC07_House 3
+6878 killhouse PC08_House 3
+6878 killhouse PC09_House 3
+6878 killhouse PC10_House 3
+6878 strikeobj YAWEAP 212 198 1 all
+6908 waitgone YAWEAP 212 198 1 700
+6909 killhouse PsiCorps_House 3
+6909 killhouse Headquaters_House 3
+6909 killhouse ScorpionCell_House 3
+6909 killhouse PC01_House 3
+6909 killhouse PC02_House 3
+6909 killhouse PC03_House 3
+6909 killhouse PC04_House 3
+6909 killhouse PC05_House 3
+6909 killhouse PC06_House 3
+6909 killhouse PC07_House 3
+6909 killhouse PC08_House 3
+6909 killhouse PC09_House 3
+6909 killhouse PC10_House 3
+6909 strikeobj YAWEAP 212 192 1 all
+6939 waitgone YAWEAP 212 192 1 700
+6940 killhouse PsiCorps_House 3
+6940 killhouse Headquaters_House 3
+6940 killhouse ScorpionCell_House 3
+6940 killhouse PC01_House 3
+6940 killhouse PC02_House 3
+6940 killhouse PC03_House 3
+6940 killhouse PC04_House 3
+6940 killhouse PC05_House 3
+6940 killhouse PC06_House 3
+6940 killhouse PC07_House 3
+6940 killhouse PC08_House 3
+6940 killhouse PC09_House 3
+6940 killhouse PC10_House 3
+6940 strikeobj YAWEAP 212 192 1 all
+6970 waitgone YAWEAP 212 192 1 700
+6971 killhouse PsiCorps_House 3
+6971 killhouse Headquaters_House 3
+6971 killhouse ScorpionCell_House 3
+6971 killhouse PC01_House 3
+6971 killhouse PC02_House 3
+6971 killhouse PC03_House 3
+6971 killhouse PC04_House 3
+6971 killhouse PC05_House 3
+6971 killhouse PC06_House 3
+6971 killhouse PC07_House 3
+6971 killhouse PC08_House 3
+6971 killhouse PC09_House 3
+6971 killhouse PC10_House 3
+6971 strikeobj YABRCK 207 192 1 all
+7001 waitgone YABRCK 207 192 1 700
+7002 killhouse PsiCorps_House 3
+7002 killhouse Headquaters_House 3
+7002 killhouse ScorpionCell_House 3
+7002 killhouse PC01_House 3
+7002 killhouse PC02_House 3
+7002 killhouse PC03_House 3
+7002 killhouse PC04_House 3
+7002 killhouse PC05_House 3
+7002 killhouse PC06_House 3
+7002 killhouse PC07_House 3
+7002 killhouse PC08_House 3
+7002 killhouse PC09_House 3
+7002 killhouse PC10_House 3
+7002 strikeobj YABRCK 207 192 1 all
+7032 waitgone YABRCK 207 192 1 700
+7033 killhouse PsiCorps_House 3
+7033 killhouse Headquaters_House 3
+7033 killhouse ScorpionCell_House 3
+7033 killhouse PC01_House 3
+7033 killhouse PC02_House 3
+7033 killhouse PC03_House 3
+7033 killhouse PC04_House 3
+7033 killhouse PC05_House 3
+7033 killhouse PC06_House 3
+7033 killhouse PC07_House 3
+7033 killhouse PC08_House 3
+7033 killhouse PC09_House 3
+7033 killhouse PC10_House 3
+7033 strikeobj YAAIRF 206 197 1 all
+7063 waitgone YAAIRF 206 197 1 700
+7064 killhouse PsiCorps_House 3
+7064 killhouse Headquaters_House 3
+7064 killhouse ScorpionCell_House 3
+7064 killhouse PC01_House 3
+7064 killhouse PC02_House 3
+7064 killhouse PC03_House 3
+7064 killhouse PC04_House 3
+7064 killhouse PC05_House 3
+7064 killhouse PC06_House 3
+7064 killhouse PC07_House 3
+7064 killhouse PC08_House 3
+7064 killhouse PC09_House 3
+7064 killhouse PC10_House 3
+7064 strikeobj YAAIRF 206 197 1 all
+7094 waitgone YAAIRF 206 197 1 700
+7095 killhouse PsiCorps_House 3
+7095 killhouse Headquaters_House 3
+7095 killhouse ScorpionCell_House 3
+7095 killhouse PC01_House 3
+7095 killhouse PC02_House 3
+7095 killhouse PC03_House 3
+7095 killhouse PC04_House 3
+7095 killhouse PC05_House 3
+7095 killhouse PC06_House 3
+7095 killhouse PC07_House 3
+7095 killhouse PC08_House 3
+7095 killhouse PC09_House 3
+7095 killhouse PC10_House 3
+7095 strikeobj YABRCK 192 192 1 all
+7125 waitgone YABRCK 192 192 1 700
+7126 killhouse PsiCorps_House 3
+7126 killhouse Headquaters_House 3
+7126 killhouse ScorpionCell_House 3
+7126 killhouse PC01_House 3
+7126 killhouse PC02_House 3
+7126 killhouse PC03_House 3
+7126 killhouse PC04_House 3
+7126 killhouse PC05_House 3
+7126 killhouse PC06_House 3
+7126 killhouse PC07_House 3
+7126 killhouse PC08_House 3
+7126 killhouse PC09_House 3
+7126 killhouse PC10_House 3
+7126 strikeobj YABRCK 192 192 1 all
+7156 waitgone YABRCK 192 192 1 700
+7157 killhouse PsiCorps_House 3
+7157 killhouse Headquaters_House 3
+7157 killhouse ScorpionCell_House 3
+7157 killhouse PC01_House 3
+7157 killhouse PC02_House 3
+7157 killhouse PC03_House 3
+7157 killhouse PC04_House 3
+7157 killhouse PC05_House 3
+7157 killhouse PC06_House 3
+7157 killhouse PC07_House 3
+7157 killhouse PC08_House 3
+7157 killhouse PC09_House 3
+7157 killhouse PC10_House 3
+7157 strikeobj YAPOWR 201 182 1 all
+7187 waitgone YAPOWR 201 182 1 700
+7188 killhouse PsiCorps_House 3
+7188 killhouse Headquaters_House 3
+7188 killhouse ScorpionCell_House 3
+7188 killhouse PC01_House 3
+7188 killhouse PC02_House 3
+7188 killhouse PC03_House 3
+7188 killhouse PC04_House 3
+7188 killhouse PC05_House 3
+7188 killhouse PC06_House 3
+7188 killhouse PC07_House 3
+7188 killhouse PC08_House 3
+7188 killhouse PC09_House 3
+7188 killhouse PC10_House 3
+7188 strikeobj YAPOWR 201 182 1 all
+7218 waitgone YAPOWR 201 182 1 700
+7219 killhouse PsiCorps_House 3
+7219 killhouse Headquaters_House 3
+7219 killhouse ScorpionCell_House 3
+7219 killhouse PC01_House 3
+7219 killhouse PC02_House 3
+7219 killhouse PC03_House 3
+7219 killhouse PC04_House 3
+7219 killhouse PC05_House 3
+7219 killhouse PC06_House 3
+7219 killhouse PC07_House 3
+7219 killhouse PC08_House 3
+7219 killhouse PC09_House 3
+7219 killhouse PC10_House 3
+7219 strikeobj YAPOWR 205 182 1 all
+7249 waitgone YAPOWR 205 182 1 700
+7250 killhouse PsiCorps_House 3
+7250 killhouse Headquaters_House 3
+7250 killhouse ScorpionCell_House 3
+7250 killhouse PC01_House 3
+7250 killhouse PC02_House 3
+7250 killhouse PC03_House 3
+7250 killhouse PC04_House 3
+7250 killhouse PC05_House 3
+7250 killhouse PC06_House 3
+7250 killhouse PC07_House 3
+7250 killhouse PC08_House 3
+7250 killhouse PC09_House 3
+7250 killhouse PC10_House 3
+7250 strikeobj YAPOWR 205 182 1 all
+7280 waitgone YAPOWR 205 182 1 700
+7281 killhouse PsiCorps_House 3
+7281 killhouse Headquaters_House 3
+7281 killhouse ScorpionCell_House 3
+7281 killhouse PC01_House 3
+7281 killhouse PC02_House 3
+7281 killhouse PC03_House 3
+7281 killhouse PC04_House 3
+7281 killhouse PC05_House 3
+7281 killhouse PC06_House 3
+7281 killhouse PC07_House 3
+7281 killhouse PC08_House 3
+7281 killhouse PC09_House 3
+7281 killhouse PC10_House 3
+7281 strikeobj YAAIRF 205 173 1 all
+7311 waitgone YAAIRF 205 173 1 700
+7312 killhouse PsiCorps_House 3
+7312 killhouse Headquaters_House 3
+7312 killhouse ScorpionCell_House 3
+7312 killhouse PC01_House 3
+7312 killhouse PC02_House 3
+7312 killhouse PC03_House 3
+7312 killhouse PC04_House 3
+7312 killhouse PC05_House 3
+7312 killhouse PC06_House 3
+7312 killhouse PC07_House 3
+7312 killhouse PC08_House 3
+7312 killhouse PC09_House 3
+7312 killhouse PC10_House 3
+7312 strikeobj YAAIRF 205 173 1 all
+7342 waitgone YAAIRF 205 173 1 700
+7343 killhouse PsiCorps_House 3
+7343 killhouse Headquaters_House 3
+7343 killhouse ScorpionCell_House 3
+7343 killhouse PC01_House 3
+7343 killhouse PC02_House 3
+7343 killhouse PC03_House 3
+7343 killhouse PC04_House 3
+7343 killhouse PC05_House 3
+7343 killhouse PC06_House 3
+7343 killhouse PC07_House 3
+7343 killhouse PC08_House 3
+7343 killhouse PC09_House 3
+7343 killhouse PC10_House 3
+7343 strikeobj YAAIRF 200 173 1 all
+7373 waitgone YAAIRF 200 173 1 700
+7374 killhouse PsiCorps_House 3
+7374 killhouse Headquaters_House 3
+7374 killhouse ScorpionCell_House 3
+7374 killhouse PC01_House 3
+7374 killhouse PC02_House 3
+7374 killhouse PC03_House 3
+7374 killhouse PC04_House 3
+7374 killhouse PC05_House 3
+7374 killhouse PC06_House 3
+7374 killhouse PC07_House 3
+7374 killhouse PC08_House 3
+7374 killhouse PC09_House 3
+7374 killhouse PC10_House 3
+7374 strikeobj YAAIRF 200 173 1 all
+7404 waitgone YAAIRF 200 173 1 700
+7405 killhouse PsiCorps_House 3
+7405 killhouse Headquaters_House 3
+7405 killhouse ScorpionCell_House 3
+7405 killhouse PC01_House 3
+7405 killhouse PC02_House 3
+7405 killhouse PC03_House 3
+7405 killhouse PC04_House 3
+7405 killhouse PC05_House 3
+7405 killhouse PC06_House 3
+7405 killhouse PC07_House 3
+7405 killhouse PC08_House 3
+7405 killhouse PC09_House 3
+7405 killhouse PC10_House 3
+7405 strikeobj YATECH 196 157 1 all
+7435 waitgone YATECH 196 157 1 700
+7436 killhouse PsiCorps_House 3
+7436 killhouse Headquaters_House 3
+7436 killhouse ScorpionCell_House 3
+7436 killhouse PC01_House 3
+7436 killhouse PC02_House 3
+7436 killhouse PC03_House 3
+7436 killhouse PC04_House 3
+7436 killhouse PC05_House 3
+7436 killhouse PC06_House 3
+7436 killhouse PC07_House 3
+7436 killhouse PC08_House 3
+7436 killhouse PC09_House 3
+7436 killhouse PC10_House 3
+7436 strikeobj YATECH 196 157 1 all
+7466 waitgone YATECH 196 157 1 700
+7467 killhouse PsiCorps_House 3
+7467 killhouse Headquaters_House 3
+7467 killhouse ScorpionCell_House 3
+7467 killhouse PC01_House 3
+7467 killhouse PC02_House 3
+7467 killhouse PC03_House 3
+7467 killhouse PC04_House 3
+7467 killhouse PC05_House 3
+7467 killhouse PC06_House 3
+7467 killhouse PC07_House 3
+7467 killhouse PC08_House 3
+7467 killhouse PC09_House 3
+7467 killhouse PC10_House 3
+7467 strikeobj YAVULT 191 158 1 all
+7497 waitgone YAVULT 191 158 1 700
+7498 killhouse PsiCorps_House 3
+7498 killhouse Headquaters_House 3
+7498 killhouse ScorpionCell_House 3
+7498 killhouse PC01_House 3
+7498 killhouse PC02_House 3
+7498 killhouse PC03_House 3
+7498 killhouse PC04_House 3
+7498 killhouse PC05_House 3
+7498 killhouse PC06_House 3
+7498 killhouse PC07_House 3
+7498 killhouse PC08_House 3
+7498 killhouse PC09_House 3
+7498 killhouse PC10_House 3
+7498 strikeobj YAVULT 191 158 1 all
+7528 waitgone YAVULT 191 158 1 700
+7529 killhouse PsiCorps_House 3
+7529 killhouse Headquaters_House 3
+7529 killhouse ScorpionCell_House 3
+7529 killhouse PC01_House 3
+7529 killhouse PC02_House 3
+7529 killhouse PC03_House 3
+7529 killhouse PC04_House 3
+7529 killhouse PC05_House 3
+7529 killhouse PC06_House 3
+7529 killhouse PC07_House 3
+7529 killhouse PC08_House 3
+7529 killhouse PC09_House 3
+7529 killhouse PC10_House 3
+7529 strikeobj YAPOWR 191 151 1 all
+7559 waitgone YAPOWR 191 151 1 700
+7560 killhouse PsiCorps_House 3
+7560 killhouse Headquaters_House 3
+7560 killhouse ScorpionCell_House 3
+7560 killhouse PC01_House 3
+7560 killhouse PC02_House 3
+7560 killhouse PC03_House 3
+7560 killhouse PC04_House 3
+7560 killhouse PC05_House 3
+7560 killhouse PC06_House 3
+7560 killhouse PC07_House 3
+7560 killhouse PC08_House 3
+7560 killhouse PC09_House 3
+7560 killhouse PC10_House 3
+7560 strikeobj YAPOWR 191 151 1 all
+7590 waitgone YAPOWR 191 151 1 700
+7591 killhouse PsiCorps_House 3
+7591 killhouse Headquaters_House 3
+7591 killhouse ScorpionCell_House 3
+7591 killhouse PC01_House 3
+7591 killhouse PC02_House 3
+7591 killhouse PC03_House 3
+7591 killhouse PC04_House 3
+7591 killhouse PC05_House 3
+7591 killhouse PC06_House 3
+7591 killhouse PC07_House 3
+7591 killhouse PC08_House 3
+7591 killhouse PC09_House 3
+7591 killhouse PC10_House 3
+7591 strikeobj YAPOWR 191 148 1 all
+7621 waitgone YAPOWR 191 148 1 700
+7622 killhouse PsiCorps_House 3
+7622 killhouse Headquaters_House 3
+7622 killhouse ScorpionCell_House 3
+7622 killhouse PC01_House 3
+7622 killhouse PC02_House 3
+7622 killhouse PC03_House 3
+7622 killhouse PC04_House 3
+7622 killhouse PC05_House 3
+7622 killhouse PC06_House 3
+7622 killhouse PC07_House 3
+7622 killhouse PC08_House 3
+7622 killhouse PC09_House 3
+7622 killhouse PC10_House 3
+7622 strikeobj YAPOWR 191 148 1 all
+7652 waitgone YAPOWR 191 148 1 700
+7653 killhouse PsiCorps_House 3
+7653 killhouse Headquaters_House 3
+7653 killhouse ScorpionCell_House 3
+7653 killhouse PC01_House 3
+7653 killhouse PC02_House 3
+7653 killhouse PC03_House 3
+7653 killhouse PC04_House 3
+7653 killhouse PC05_House 3
+7653 killhouse PC06_House 3
+7653 killhouse PC07_House 3
+7653 killhouse PC08_House 3
+7653 killhouse PC09_House 3
+7653 killhouse PC10_House 3
+7653 strikeobj YAPOWR 184 153 1 all
+7683 waitgone YAPOWR 184 153 1 700
+7684 killhouse PsiCorps_House 3
+7684 killhouse Headquaters_House 3
+7684 killhouse ScorpionCell_House 3
+7684 killhouse PC01_House 3
+7684 killhouse PC02_House 3
+7684 killhouse PC03_House 3
+7684 killhouse PC04_House 3
+7684 killhouse PC05_House 3
+7684 killhouse PC06_House 3
+7684 killhouse PC07_House 3
+7684 killhouse PC08_House 3
+7684 killhouse PC09_House 3
+7684 killhouse PC10_House 3
+7684 strikeobj YAPOWR 184 153 1 all
+7714 waitgone YAPOWR 184 153 1 700
+7715 killhouse PsiCorps_House 3
+7715 killhouse Headquaters_House 3
+7715 killhouse ScorpionCell_House 3
+7715 killhouse PC01_House 3
+7715 killhouse PC02_House 3
+7715 killhouse PC03_House 3
+7715 killhouse PC04_House 3
+7715 killhouse PC05_House 3
+7715 killhouse PC06_House 3
+7715 killhouse PC07_House 3
+7715 killhouse PC08_House 3
+7715 killhouse PC09_House 3
+7715 killhouse PC10_House 3
+7715 strikeobj YAPOWR 181 153 1 all
+7745 waitgone YAPOWR 181 153 1 700
+7746 killhouse PsiCorps_House 3
+7746 killhouse Headquaters_House 3
+7746 killhouse ScorpionCell_House 3
+7746 killhouse PC01_House 3
+7746 killhouse PC02_House 3
+7746 killhouse PC03_House 3
+7746 killhouse PC04_House 3
+7746 killhouse PC05_House 3
+7746 killhouse PC06_House 3
+7746 killhouse PC07_House 3
+7746 killhouse PC08_House 3
+7746 killhouse PC09_House 3
+7746 killhouse PC10_House 3
+7746 strikeobj YAPOWR 181 153 1 all
+7776 waitgone YAPOWR 181 153 1 700
+7777 killhouse PsiCorps_House 3
+7777 killhouse Headquaters_House 3
+7777 killhouse ScorpionCell_House 3
+7777 killhouse PC01_House 3
+7777 killhouse PC02_House 3
+7777 killhouse PC03_House 3
+7777 killhouse PC04_House 3
+7777 killhouse PC05_House 3
+7777 killhouse PC06_House 3
+7777 killhouse PC07_House 3
+7777 killhouse PC08_House 3
+7777 killhouse PC09_House 3
+7777 killhouse PC10_House 3
+7777 strikeobj YAPOWR 181 156 1 all
+7807 waitgone YAPOWR 181 156 1 700
+7808 killhouse PsiCorps_House 3
+7808 killhouse Headquaters_House 3
+7808 killhouse ScorpionCell_House 3
+7808 killhouse PC01_House 3
+7808 killhouse PC02_House 3
+7808 killhouse PC03_House 3
+7808 killhouse PC04_House 3
+7808 killhouse PC05_House 3
+7808 killhouse PC06_House 3
+7808 killhouse PC07_House 3
+7808 killhouse PC08_House 3
+7808 killhouse PC09_House 3
+7808 killhouse PC10_House 3
+7808 strikeobj YAPOWR 181 156 1 all
+7838 waitgone YAPOWR 181 156 1 700
+7839 killhouse PsiCorps_House 3
+7839 killhouse Headquaters_House 3
+7839 killhouse ScorpionCell_House 3
+7839 killhouse PC01_House 3
+7839 killhouse PC02_House 3
+7839 killhouse PC03_House 3
+7839 killhouse PC04_House 3
+7839 killhouse PC05_House 3
+7839 killhouse PC06_House 3
+7839 killhouse PC07_House 3
+7839 killhouse PC08_House 3
+7839 killhouse PC09_House 3
+7839 killhouse PC10_House 3
+7839 strikeobj YAPOWR 184 156 1 all
+7869 waitgone YAPOWR 184 156 1 700
+7870 killhouse PsiCorps_House 3
+7870 killhouse Headquaters_House 3
+7870 killhouse ScorpionCell_House 3
+7870 killhouse PC01_House 3
+7870 killhouse PC02_House 3
+7870 killhouse PC03_House 3
+7870 killhouse PC04_House 3
+7870 killhouse PC05_House 3
+7870 killhouse PC06_House 3
+7870 killhouse PC07_House 3
+7870 killhouse PC08_House 3
+7870 killhouse PC09_House 3
+7870 killhouse PC10_House 3
+7870 strikeobj YAPOWR 184 156 1 all
+7900 waitgone YAPOWR 184 156 1 700
+7901 killhouse PsiCorps_House 3
+7901 killhouse Headquaters_House 3
+7901 killhouse ScorpionCell_House 3
+7901 killhouse PC01_House 3
+7901 killhouse PC02_House 3
+7901 killhouse PC03_House 3
+7901 killhouse PC04_House 3
+7901 killhouse PC05_House 3
+7901 killhouse PC06_House 3
+7901 killhouse PC07_House 3
+7901 killhouse PC08_House 3
+7901 killhouse PC09_House 3
+7901 killhouse PC10_House 3
+7901 strikeobj YABRCK 175 154 1 all
+7931 waitgone YABRCK 175 154 1 700
+7932 killhouse PsiCorps_House 3
+7932 killhouse Headquaters_House 3
+7932 killhouse ScorpionCell_House 3
+7932 killhouse PC01_House 3
+7932 killhouse PC02_House 3
+7932 killhouse PC03_House 3
+7932 killhouse PC04_House 3
+7932 killhouse PC05_House 3
+7932 killhouse PC06_House 3
+7932 killhouse PC07_House 3
+7932 killhouse PC08_House 3
+7932 killhouse PC09_House 3
+7932 killhouse PC10_House 3
+7932 strikeobj YABRCK 175 154 1 all
+7962 waitgone YABRCK 175 154 1 700
+7963 killhouse PsiCorps_House 3
+7963 killhouse Headquaters_House 3
+7963 killhouse ScorpionCell_House 3
+7963 killhouse PC01_House 3
+7963 killhouse PC02_House 3
+7963 killhouse PC03_House 3
+7963 killhouse PC04_House 3
+7963 killhouse PC05_House 3
+7963 killhouse PC06_House 3
+7963 killhouse PC07_House 3
+7963 killhouse PC08_House 3
+7963 killhouse PC09_House 3
+7963 killhouse PC10_House 3
+7963 strikeobj YAPOWR 213 155 1 all
+7993 waitgone YAPOWR 213 155 1 700
+7994 killhouse PsiCorps_House 3
+7994 killhouse Headquaters_House 3
+7994 killhouse ScorpionCell_House 3
+7994 killhouse PC01_House 3
+7994 killhouse PC02_House 3
+7994 killhouse PC03_House 3
+7994 killhouse PC04_House 3
+7994 killhouse PC05_House 3
+7994 killhouse PC06_House 3
+7994 killhouse PC07_House 3
+7994 killhouse PC08_House 3
+7994 killhouse PC09_House 3
+7994 killhouse PC10_House 3
+7994 strikeobj YAPOWR 213 155 1 all
+8024 waitgone YAPOWR 213 155 1 700
+8025 killhouse PsiCorps_House 3
+8025 killhouse Headquaters_House 3
+8025 killhouse ScorpionCell_House 3
+8025 killhouse PC01_House 3
+8025 killhouse PC02_House 3
+8025 killhouse PC03_House 3
+8025 killhouse PC04_House 3
+8025 killhouse PC05_House 3
+8025 killhouse PC06_House 3
+8025 killhouse PC07_House 3
+8025 killhouse PC08_House 3
+8025 killhouse PC09_House 3
+8025 killhouse PC10_House 3
+8025 strikeobj YAPOWR 213 152 1 all
+8055 waitgone YAPOWR 213 152 1 700
+8056 killhouse PsiCorps_House 3
+8056 killhouse Headquaters_House 3
+8056 killhouse ScorpionCell_House 3
+8056 killhouse PC01_House 3
+8056 killhouse PC02_House 3
+8056 killhouse PC03_House 3
+8056 killhouse PC04_House 3
+8056 killhouse PC05_House 3
+8056 killhouse PC06_House 3
+8056 killhouse PC07_House 3
+8056 killhouse PC08_House 3
+8056 killhouse PC09_House 3
+8056 killhouse PC10_House 3
+8056 strikeobj YAPOWR 213 152 1 all
+8086 waitgone YAPOWR 213 152 1 700
+8087 killhouse PsiCorps_House 3
+8087 killhouse Headquaters_House 3
+8087 killhouse ScorpionCell_House 3
+8087 killhouse PC01_House 3
+8087 killhouse PC02_House 3
+8087 killhouse PC03_House 3
+8087 killhouse PC04_House 3
+8087 killhouse PC05_House 3
+8087 killhouse PC06_House 3
+8087 killhouse PC07_House 3
+8087 killhouse PC08_House 3
+8087 killhouse PC09_House 3
+8087 killhouse PC10_House 3
+8087 strikeobj YABRCK 192 206 1 all
+8117 waitgone YABRCK 192 206 1 700
+8118 killhouse PsiCorps_House 3
+8118 killhouse Headquaters_House 3
+8118 killhouse ScorpionCell_House 3
+8118 killhouse PC01_House 3
+8118 killhouse PC02_House 3
+8118 killhouse PC03_House 3
+8118 killhouse PC04_House 3
+8118 killhouse PC05_House 3
+8118 killhouse PC06_House 3
+8118 killhouse PC07_House 3
+8118 killhouse PC08_House 3
+8118 killhouse PC09_House 3
+8118 killhouse PC10_House 3
+8118 strikeobj YABRCK 192 206 1 all
+8148 waitgone YABRCK 192 206 1 700
+8149 killhouse PsiCorps_House 3
+8149 killhouse Headquaters_House 3
+8149 killhouse ScorpionCell_House 3
+8149 killhouse PC01_House 3
+8149 killhouse PC02_House 3
+8149 killhouse PC03_House 3
+8149 killhouse PC04_House 3
+8149 killhouse PC05_House 3
+8149 killhouse PC06_House 3
+8149 killhouse PC07_House 3
+8149 killhouse PC08_House 3
+8149 killhouse PC09_House 3
+8149 killhouse PC10_House 3
+8149 strikeobj YAWEAP 182 210 1 all
+8179 waitgone YAWEAP 182 210 1 700
+8180 killhouse PsiCorps_House 3
+8180 killhouse Headquaters_House 3
+8180 killhouse ScorpionCell_House 3
+8180 killhouse PC01_House 3
+8180 killhouse PC02_House 3
+8180 killhouse PC03_House 3
+8180 killhouse PC04_House 3
+8180 killhouse PC05_House 3
+8180 killhouse PC06_House 3
+8180 killhouse PC07_House 3
+8180 killhouse PC08_House 3
+8180 killhouse PC09_House 3
+8180 killhouse PC10_House 3
+8180 strikeobj YAWEAP 182 210 1 all
+8210 waitgone YAWEAP 182 210 1 700
+8211 killhouse PsiCorps_House 3
+8211 killhouse Headquaters_House 3
+8211 killhouse ScorpionCell_House 3
+8211 killhouse PC01_House 3
+8211 killhouse PC02_House 3
+8211 killhouse PC03_House 3
+8211 killhouse PC04_House 3
+8211 killhouse PC05_House 3
+8211 killhouse PC06_House 3
+8211 killhouse PC07_House 3
+8211 killhouse PC08_House 3
+8211 killhouse PC09_House 3
+8211 killhouse PC10_House 3
+8211 strikeobj YAPOWR 161 266 1 all
+8241 waitgone YAPOWR 161 266 1 700
+8242 killhouse PsiCorps_House 3
+8242 killhouse Headquaters_House 3
+8242 killhouse ScorpionCell_House 3
+8242 killhouse PC01_House 3
+8242 killhouse PC02_House 3
+8242 killhouse PC03_House 3
+8242 killhouse PC04_House 3
+8242 killhouse PC05_House 3
+8242 killhouse PC06_House 3
+8242 killhouse PC07_House 3
+8242 killhouse PC08_House 3
+8242 killhouse PC09_House 3
+8242 killhouse PC10_House 3
+8242 strikeobj YAPOWR 161 266 1 all
+8272 waitgone YAPOWR 161 266 1 700
+8273 killhouse PsiCorps_House 3
+8273 killhouse Headquaters_House 3
+8273 killhouse ScorpionCell_House 3
+8273 killhouse PC01_House 3
+8273 killhouse PC02_House 3
+8273 killhouse PC03_House 3
+8273 killhouse PC04_House 3
+8273 killhouse PC05_House 3
+8273 killhouse PC06_House 3
+8273 killhouse PC07_House 3
+8273 killhouse PC08_House 3
+8273 killhouse PC09_House 3
+8273 killhouse PC10_House 3
+8273 strikeobj YAPOWR 161 269 1 all
+8303 waitgone YAPOWR 161 269 1 700
+8304 killhouse PsiCorps_House 3
+8304 killhouse Headquaters_House 3
+8304 killhouse ScorpionCell_House 3
+8304 killhouse PC01_House 3
+8304 killhouse PC02_House 3
+8304 killhouse PC03_House 3
+8304 killhouse PC04_House 3
+8304 killhouse PC05_House 3
+8304 killhouse PC06_House 3
+8304 killhouse PC07_House 3
+8304 killhouse PC08_House 3
+8304 killhouse PC09_House 3
+8304 killhouse PC10_House 3
+8304 strikeobj YAPOWR 161 269 1 all
+8334 waitgone YAPOWR 161 269 1 700
+8335 killhouse PsiCorps_House 3
+8335 killhouse Headquaters_House 3
+8335 killhouse ScorpionCell_House 3
+8335 killhouse PC01_House 3
+8335 killhouse PC02_House 3
+8335 killhouse PC03_House 3
+8335 killhouse PC04_House 3
+8335 killhouse PC05_House 3
+8335 killhouse PC06_House 3
+8335 killhouse PC07_House 3
+8335 killhouse PC08_House 3
+8335 killhouse PC09_House 3
+8335 killhouse PC10_House 3
+8335 strikeobj YAWEAP 151 271 1 all
+8365 waitgone YAWEAP 151 271 1 700
+8366 killhouse PsiCorps_House 3
+8366 killhouse Headquaters_House 3
+8366 killhouse ScorpionCell_House 3
+8366 killhouse PC01_House 3
+8366 killhouse PC02_House 3
+8366 killhouse PC03_House 3
+8366 killhouse PC04_House 3
+8366 killhouse PC05_House 3
+8366 killhouse PC06_House 3
+8366 killhouse PC07_House 3
+8366 killhouse PC08_House 3
+8366 killhouse PC09_House 3
+8366 killhouse PC10_House 3
+8366 strikeobj YAWEAP 151 271 1 all
+8396 waitgone YAWEAP 151 271 1 700
+8397 killhouse PsiCorps_House 3
+8397 killhouse Headquaters_House 3
+8397 killhouse ScorpionCell_House 3
+8397 killhouse PC01_House 3
+8397 killhouse PC02_House 3
+8397 killhouse PC03_House 3
+8397 killhouse PC04_House 3
+8397 killhouse PC05_House 3
+8397 killhouse PC06_House 3
+8397 killhouse PC07_House 3
+8397 killhouse PC08_House 3
+8397 killhouse PC09_House 3
+8397 killhouse PC10_House 3
+8397 strikeobj YAPOWR 148 271 1 all
+8427 waitgone YAPOWR 148 271 1 700
+8428 killhouse PsiCorps_House 3
+8428 killhouse Headquaters_House 3
+8428 killhouse ScorpionCell_House 3
+8428 killhouse PC01_House 3
+8428 killhouse PC02_House 3
+8428 killhouse PC03_House 3
+8428 killhouse PC04_House 3
+8428 killhouse PC05_House 3
+8428 killhouse PC06_House 3
+8428 killhouse PC07_House 3
+8428 killhouse PC08_House 3
+8428 killhouse PC09_House 3
+8428 killhouse PC10_House 3
+8428 strikeobj YAPOWR 148 271 1 all
+8458 waitgone YAPOWR 148 271 1 700
+8459 killhouse PsiCorps_House 3
+8459 killhouse Headquaters_House 3
+8459 killhouse ScorpionCell_House 3
+8459 killhouse PC01_House 3
+8459 killhouse PC02_House 3
+8459 killhouse PC03_House 3
+8459 killhouse PC04_House 3
+8459 killhouse PC05_House 3
+8459 killhouse PC06_House 3
+8459 killhouse PC07_House 3
+8459 killhouse PC08_House 3
+8459 killhouse PC09_House 3
+8459 killhouse PC10_House 3
+8459 strikeobj YABRCK 147 267 1 all
+8489 waitgone YABRCK 147 267 1 700
+8490 killhouse PsiCorps_House 3
+8490 killhouse Headquaters_House 3
+8490 killhouse ScorpionCell_House 3
+8490 killhouse PC01_House 3
+8490 killhouse PC02_House 3
+8490 killhouse PC03_House 3
+8490 killhouse PC04_House 3
+8490 killhouse PC05_House 3
+8490 killhouse PC06_House 3
+8490 killhouse PC07_House 3
+8490 killhouse PC08_House 3
+8490 killhouse PC09_House 3
+8490 killhouse PC10_House 3
+8490 strikeobj YABRCK 147 267 1 all
+8520 waitgone YABRCK 147 267 1 700
+8521 killhouse PsiCorps_House 3
+8521 killhouse Headquaters_House 3
+8521 killhouse ScorpionCell_House 3
+8521 killhouse PC01_House 3
+8521 killhouse PC02_House 3
+8521 killhouse PC03_House 3
+8521 killhouse PC04_House 3
+8521 killhouse PC05_House 3
+8521 killhouse PC06_House 3
+8521 killhouse PC07_House 3
+8521 killhouse PC08_House 3
+8521 killhouse PC09_House 3
+8521 killhouse PC10_House 3
+8521 strikeobj YAPOWR 148 264 1 all
+8551 waitgone YAPOWR 148 264 1 700
+8552 killhouse PsiCorps_House 3
+8552 killhouse Headquaters_House 3
+8552 killhouse ScorpionCell_House 3
+8552 killhouse PC01_House 3
+8552 killhouse PC02_House 3
+8552 killhouse PC03_House 3
+8552 killhouse PC04_House 3
+8552 killhouse PC05_House 3
+8552 killhouse PC06_House 3
+8552 killhouse PC07_House 3
+8552 killhouse PC08_House 3
+8552 killhouse PC09_House 3
+8552 killhouse PC10_House 3
+8552 strikeobj YAPOWR 148 264 1 all
+8582 waitgone YAPOWR 148 264 1 700
+8583 killhouse PsiCorps_House 3
+8583 killhouse Headquaters_House 3
+8583 killhouse ScorpionCell_House 3
+8583 killhouse PC01_House 3
+8583 killhouse PC02_House 3
+8583 killhouse PC03_House 3
+8583 killhouse PC04_House 3
+8583 killhouse PC05_House 3
+8583 killhouse PC06_House 3
+8583 killhouse PC07_House 3
+8583 killhouse PC08_House 3
+8583 killhouse PC09_House 3
+8583 killhouse PC10_House 3
+8583 strikeobj YAWEAP 151 262 1 all
+8613 waitgone YAWEAP 151 262 1 700
+8614 killhouse PsiCorps_House 3
+8614 killhouse Headquaters_House 3
+8614 killhouse ScorpionCell_House 3
+8614 killhouse PC01_House 3
+8614 killhouse PC02_House 3
+8614 killhouse PC03_House 3
+8614 killhouse PC04_House 3
+8614 killhouse PC05_House 3
+8614 killhouse PC06_House 3
+8614 killhouse PC07_House 3
+8614 killhouse PC08_House 3
+8614 killhouse PC09_House 3
+8614 killhouse PC10_House 3
+8614 strikeobj YAWEAP 151 262 1 all
+8644 waitgone YAWEAP 151 262 1 700
+8645 killhouse PsiCorps_House 3
+8645 killhouse Headquaters_House 3
+8645 killhouse ScorpionCell_House 3
+8645 killhouse PC01_House 3
+8645 killhouse PC02_House 3
+8645 killhouse PC03_House 3
+8645 killhouse PC04_House 3
+8645 killhouse PC05_House 3
+8645 killhouse PC06_House 3
+8645 killhouse PC07_House 3
+8645 killhouse PC08_House 3
+8645 killhouse PC09_House 3
+8645 killhouse PC10_House 3
+8645 strikeobj YAAIRF 139 268 1 all
+8675 waitgone YAAIRF 139 268 1 700
+8676 killhouse PsiCorps_House 3
+8676 killhouse Headquaters_House 3
+8676 killhouse ScorpionCell_House 3
+8676 killhouse PC01_House 3
+8676 killhouse PC02_House 3
+8676 killhouse PC03_House 3
+8676 killhouse PC04_House 3
+8676 killhouse PC05_House 3
+8676 killhouse PC06_House 3
+8676 killhouse PC07_House 3
+8676 killhouse PC08_House 3
+8676 killhouse PC09_House 3
+8676 killhouse PC10_House 3
+8676 strikeobj YAAIRF 139 268 1 all
+8706 waitgone YAAIRF 139 268 1 700
+8707 killhouse PsiCorps_House 3
+8707 killhouse Headquaters_House 3
+8707 killhouse ScorpionCell_House 3
+8707 killhouse PC01_House 3
+8707 killhouse PC02_House 3
+8707 killhouse PC03_House 3
+8707 killhouse PC04_House 3
+8707 killhouse PC05_House 3
+8707 killhouse PC06_House 3
+8707 killhouse PC07_House 3
+8707 killhouse PC08_House 3
+8707 killhouse PC09_House 3
+8707 killhouse PC10_House 3
+8707 strikeobj YAPOWR 125 254 1 all
+8737 waitgone YAPOWR 125 254 1 700
+8738 killhouse PsiCorps_House 3
+8738 killhouse Headquaters_House 3
+8738 killhouse ScorpionCell_House 3
+8738 killhouse PC01_House 3
+8738 killhouse PC02_House 3
+8738 killhouse PC03_House 3
+8738 killhouse PC04_House 3
+8738 killhouse PC05_House 3
+8738 killhouse PC06_House 3
+8738 killhouse PC07_House 3
+8738 killhouse PC08_House 3
+8738 killhouse PC09_House 3
+8738 killhouse PC10_House 3
+8738 strikeobj YAPOWR 125 254 1 all
+8768 waitgone YAPOWR 125 254 1 700
+8769 killhouse PsiCorps_House 3
+8769 killhouse Headquaters_House 3
+8769 killhouse ScorpionCell_House 3
+8769 killhouse PC01_House 3
+8769 killhouse PC02_House 3
+8769 killhouse PC03_House 3
+8769 killhouse PC04_House 3
+8769 killhouse PC05_House 3
+8769 killhouse PC06_House 3
+8769 killhouse PC07_House 3
+8769 killhouse PC08_House 3
+8769 killhouse PC09_House 3
+8769 killhouse PC10_House 3
+8769 strikeobj YAPOWR 122 257 1 all
+8799 waitgone YAPOWR 122 257 1 700
+8800 killhouse PsiCorps_House 3
+8800 killhouse Headquaters_House 3
+8800 killhouse ScorpionCell_House 3
+8800 killhouse PC01_House 3
+8800 killhouse PC02_House 3
+8800 killhouse PC03_House 3
+8800 killhouse PC04_House 3
+8800 killhouse PC05_House 3
+8800 killhouse PC06_House 3
+8800 killhouse PC07_House 3
+8800 killhouse PC08_House 3
+8800 killhouse PC09_House 3
+8800 killhouse PC10_House 3
+8800 strikeobj YAPOWR 122 257 1 all
+8830 waitgone YAPOWR 122 257 1 700
+8831 killhouse PsiCorps_House 3
+8831 killhouse Headquaters_House 3
+8831 killhouse ScorpionCell_House 3
+8831 killhouse PC01_House 3
+8831 killhouse PC02_House 3
+8831 killhouse PC03_House 3
+8831 killhouse PC04_House 3
+8831 killhouse PC05_House 3
+8831 killhouse PC06_House 3
+8831 killhouse PC07_House 3
+8831 killhouse PC08_House 3
+8831 killhouse PC09_House 3
+8831 killhouse PC10_House 3
+8831 strikeobj YAPOWR 119 260 1 all
+8861 waitgone YAPOWR 119 260 1 700
+8862 killhouse PsiCorps_House 3
+8862 killhouse Headquaters_House 3
+8862 killhouse ScorpionCell_House 3
+8862 killhouse PC01_House 3
+8862 killhouse PC02_House 3
+8862 killhouse PC03_House 3
+8862 killhouse PC04_House 3
+8862 killhouse PC05_House 3
+8862 killhouse PC06_House 3
+8862 killhouse PC07_House 3
+8862 killhouse PC08_House 3
+8862 killhouse PC09_House 3
+8862 killhouse PC10_House 3
+8862 strikeobj YAPOWR 119 260 1 all
+8892 waitgone YAPOWR 119 260 1 700
+8893 killhouse PsiCorps_House 3
+8893 killhouse Headquaters_House 3
+8893 killhouse ScorpionCell_House 3
+8893 killhouse PC01_House 3
+8893 killhouse PC02_House 3
+8893 killhouse PC03_House 3
+8893 killhouse PC04_House 3
+8893 killhouse PC05_House 3
+8893 killhouse PC06_House 3
+8893 killhouse PC07_House 3
+8893 killhouse PC08_House 3
+8893 killhouse PC09_House 3
+8893 killhouse PC10_House 3
+8893 strikeobj YAPOWR 115 261 1 all
+8923 waitgone YAPOWR 115 261 1 700
+8924 killhouse PsiCorps_House 3
+8924 killhouse Headquaters_House 3
+8924 killhouse ScorpionCell_House 3
+8924 killhouse PC01_House 3
+8924 killhouse PC02_House 3
+8924 killhouse PC03_House 3
+8924 killhouse PC04_House 3
+8924 killhouse PC05_House 3
+8924 killhouse PC06_House 3
+8924 killhouse PC07_House 3
+8924 killhouse PC08_House 3
+8924 killhouse PC09_House 3
+8924 killhouse PC10_House 3
+8924 strikeobj YAPOWR 115 261 1 all
+8954 waitgone YAPOWR 115 261 1 700
+8955 killhouse PsiCorps_House 3
+8955 killhouse Headquaters_House 3
+8955 killhouse ScorpionCell_House 3
+8955 killhouse PC01_House 3
+8955 killhouse PC02_House 3
+8955 killhouse PC03_House 3
+8955 killhouse PC04_House 3
+8955 killhouse PC05_House 3
+8955 killhouse PC06_House 3
+8955 killhouse PC07_House 3
+8955 killhouse PC08_House 3
+8955 killhouse PC09_House 3
+8955 killhouse PC10_House 3
+8955 strikeobj YAWEAP 103 259 1 all
+8985 waitgone YAWEAP 103 259 1 700
+8986 killhouse PsiCorps_House 3
+8986 killhouse Headquaters_House 3
+8986 killhouse ScorpionCell_House 3
+8986 killhouse PC01_House 3
+8986 killhouse PC02_House 3
+8986 killhouse PC03_House 3
+8986 killhouse PC04_House 3
+8986 killhouse PC05_House 3
+8986 killhouse PC06_House 3
+8986 killhouse PC07_House 3
+8986 killhouse PC08_House 3
+8986 killhouse PC09_House 3
+8986 killhouse PC10_House 3
+8986 strikeobj YAWEAP 103 259 1 all
+9016 waitgone YAWEAP 103 259 1 700
+9017 killhouse PsiCorps_House 3
+9017 killhouse Headquaters_House 3
+9017 killhouse ScorpionCell_House 3
+9017 killhouse PC01_House 3
+9017 killhouse PC02_House 3
+9017 killhouse PC03_House 3
+9017 killhouse PC04_House 3
+9017 killhouse PC05_House 3
+9017 killhouse PC06_House 3
+9017 killhouse PC07_House 3
+9017 killhouse PC08_House 3
+9017 killhouse PC09_House 3
+9017 killhouse PC10_House 3
+9017 strikeobj YAWEAP 97 259 1 all
+9047 waitgone YAWEAP 97 259 1 700
+9048 killhouse PsiCorps_House 3
+9048 killhouse Headquaters_House 3
+9048 killhouse ScorpionCell_House 3
+9048 killhouse PC01_House 3
+9048 killhouse PC02_House 3
+9048 killhouse PC03_House 3
+9048 killhouse PC04_House 3
+9048 killhouse PC05_House 3
+9048 killhouse PC06_House 3
+9048 killhouse PC07_House 3
+9048 killhouse PC08_House 3
+9048 killhouse PC09_House 3
+9048 killhouse PC10_House 3
+9048 strikeobj YAWEAP 97 259 1 all
+9078 waitgone YAWEAP 97 259 1 700
+9079 killhouse PsiCorps_House 3
+9079 killhouse Headquaters_House 3
+9079 killhouse ScorpionCell_House 3
+9079 killhouse PC01_House 3
+9079 killhouse PC02_House 3
+9079 killhouse PC03_House 3
+9079 killhouse PC04_House 3
+9079 killhouse PC05_House 3
+9079 killhouse PC06_House 3
+9079 killhouse PC07_House 3
+9079 killhouse PC08_House 3
+9079 killhouse PC09_House 3
+9079 killhouse PC10_House 3
+9079 strikeobj YAPOWR 92 261 1 all
+9109 waitgone YAPOWR 92 261 1 700
+9110 killhouse PsiCorps_House 3
+9110 killhouse Headquaters_House 3
+9110 killhouse ScorpionCell_House 3
+9110 killhouse PC01_House 3
+9110 killhouse PC02_House 3
+9110 killhouse PC03_House 3
+9110 killhouse PC04_House 3
+9110 killhouse PC05_House 3
+9110 killhouse PC06_House 3
+9110 killhouse PC07_House 3
+9110 killhouse PC08_House 3
+9110 killhouse PC09_House 3
+9110 killhouse PC10_House 3
+9110 strikeobj YAPOWR 92 261 1 all
+9140 waitgone YAPOWR 92 261 1 700
+9141 killhouse PsiCorps_House 3
+9141 killhouse Headquaters_House 3
+9141 killhouse ScorpionCell_House 3
+9141 killhouse PC01_House 3
+9141 killhouse PC02_House 3
+9141 killhouse PC03_House 3
+9141 killhouse PC04_House 3
+9141 killhouse PC05_House 3
+9141 killhouse PC06_House 3
+9141 killhouse PC07_House 3
+9141 killhouse PC08_House 3
+9141 killhouse PC09_House 3
+9141 killhouse PC10_House 3
+9141 strikeobj YAPOWR 88 261 1 all
+9171 waitgone YAPOWR 88 261 1 700
+9172 killhouse PsiCorps_House 3
+9172 killhouse Headquaters_House 3
+9172 killhouse ScorpionCell_House 3
+9172 killhouse PC01_House 3
+9172 killhouse PC02_House 3
+9172 killhouse PC03_House 3
+9172 killhouse PC04_House 3
+9172 killhouse PC05_House 3
+9172 killhouse PC06_House 3
+9172 killhouse PC07_House 3
+9172 killhouse PC08_House 3
+9172 killhouse PC09_House 3
+9172 killhouse PC10_House 3
+9172 strikeobj YAPOWR 88 261 1 all
+9202 waitgone YAPOWR 88 261 1 700
+9203 killhouse PsiCorps_House 3
+9203 killhouse Headquaters_House 3
+9203 killhouse ScorpionCell_House 3
+9203 killhouse PC01_House 3
+9203 killhouse PC02_House 3
+9203 killhouse PC03_House 3
+9203 killhouse PC04_House 3
+9203 killhouse PC05_House 3
+9203 killhouse PC06_House 3
+9203 killhouse PC07_House 3
+9203 killhouse PC08_House 3
+9203 killhouse PC09_House 3
+9203 killhouse PC10_House 3
+9203 strikeobj YAPSYT 89 258 1 all
+9233 waitgone YAPSYT 89 258 1 700
+9234 killhouse PsiCorps_House 3
+9234 killhouse Headquaters_House 3
+9234 killhouse ScorpionCell_House 3
+9234 killhouse PC01_House 3
+9234 killhouse PC02_House 3
+9234 killhouse PC03_House 3
+9234 killhouse PC04_House 3
+9234 killhouse PC05_House 3
+9234 killhouse PC06_House 3
+9234 killhouse PC07_House 3
+9234 killhouse PC08_House 3
+9234 killhouse PC09_House 3
+9234 killhouse PC10_House 3
+9234 strikeobj YAPSYT 89 258 1 all
+9264 waitgone YAPSYT 89 258 1 700
+9265 killhouse PsiCorps_House 3
+9265 killhouse Headquaters_House 3
+9265 killhouse ScorpionCell_House 3
+9265 killhouse PC01_House 3
+9265 killhouse PC02_House 3
+9265 killhouse PC03_House 3
+9265 killhouse PC04_House 3
+9265 killhouse PC05_House 3
+9265 killhouse PC06_House 3
+9265 killhouse PC07_House 3
+9265 killhouse PC08_House 3
+9265 killhouse PC09_House 3
+9265 killhouse PC10_House 3
+9265 strikeobj YARIREFN 76 250 1 all
+9295 waitgone YARIREFN 76 250 1 700
+9296 killhouse PsiCorps_House 3
+9296 killhouse Headquaters_House 3
+9296 killhouse ScorpionCell_House 3
+9296 killhouse PC01_House 3
+9296 killhouse PC02_House 3
+9296 killhouse PC03_House 3
+9296 killhouse PC04_House 3
+9296 killhouse PC05_House 3
+9296 killhouse PC06_House 3
+9296 killhouse PC07_House 3
+9296 killhouse PC08_House 3
+9296 killhouse PC09_House 3
+9296 killhouse PC10_House 3
+9296 strikeobj YARIREFN 76 250 1 all
+9326 waitgone YARIREFN 76 250 1 700
+9327 killhouse PsiCorps_House 3
+9327 killhouse Headquaters_House 3
+9327 killhouse ScorpionCell_House 3
+9327 killhouse PC01_House 3
+9327 killhouse PC02_House 3
+9327 killhouse PC03_House 3
+9327 killhouse PC04_House 3
+9327 killhouse PC05_House 3
+9327 killhouse PC06_House 3
+9327 killhouse PC07_House 3
+9327 killhouse PC08_House 3
+9327 killhouse PC09_House 3
+9327 killhouse PC10_House 3
+9327 strikeobj YAWEAP 98 236 1 all
+9357 waitgone YAWEAP 98 236 1 700
+9358 killhouse PsiCorps_House 3
+9358 killhouse Headquaters_House 3
+9358 killhouse ScorpionCell_House 3
+9358 killhouse PC01_House 3
+9358 killhouse PC02_House 3
+9358 killhouse PC03_House 3
+9358 killhouse PC04_House 3
+9358 killhouse PC05_House 3
+9358 killhouse PC06_House 3
+9358 killhouse PC07_House 3
+9358 killhouse PC08_House 3
+9358 killhouse PC09_House 3
+9358 killhouse PC10_House 3
+9358 strikeobj YAWEAP 98 236 1 all
+9388 waitgone YAWEAP 98 236 1 700
+9389 killhouse PsiCorps_House 3
+9389 killhouse Headquaters_House 3
+9389 killhouse ScorpionCell_House 3
+9389 killhouse PC01_House 3
+9389 killhouse PC02_House 3
+9389 killhouse PC03_House 3
+9389 killhouse PC04_House 3
+9389 killhouse PC05_House 3
+9389 killhouse PC06_House 3
+9389 killhouse PC07_House 3
+9389 killhouse PC08_House 3
+9389 killhouse PC09_House 3
+9389 killhouse PC10_House 3
+9389 strikeobj YAPSYT 101 241 1 all
+9419 waitgone YAPSYT 101 241 1 700
+9420 killhouse PsiCorps_House 3
+9420 killhouse Headquaters_House 3
+9420 killhouse ScorpionCell_House 3
+9420 killhouse PC01_House 3
+9420 killhouse PC02_House 3
+9420 killhouse PC03_House 3
+9420 killhouse PC04_House 3
+9420 killhouse PC05_House 3
+9420 killhouse PC06_House 3
+9420 killhouse PC07_House 3
+9420 killhouse PC08_House 3
+9420 killhouse PC09_House 3
+9420 killhouse PC10_House 3
+9420 strikeobj YAPSYT 101 241 1 all
+9450 waitgone YAPSYT 101 241 1 700
+9451 killhouse PsiCorps_House 3
+9451 killhouse Headquaters_House 3
+9451 killhouse ScorpionCell_House 3
+9451 killhouse PC01_House 3
+9451 killhouse PC02_House 3
+9451 killhouse PC03_House 3
+9451 killhouse PC04_House 3
+9451 killhouse PC05_House 3
+9451 killhouse PC06_House 3
+9451 killhouse PC07_House 3
+9451 killhouse PC08_House 3
+9451 killhouse PC09_House 3
+9451 killhouse PC10_House 3
+9451 strikeobj YAAIRF 106 242 1 all
+9481 waitgone YAAIRF 106 242 1 700
+9482 killhouse PsiCorps_House 3
+9482 killhouse Headquaters_House 3
+9482 killhouse ScorpionCell_House 3
+9482 killhouse PC01_House 3
+9482 killhouse PC02_House 3
+9482 killhouse PC03_House 3
+9482 killhouse PC04_House 3
+9482 killhouse PC05_House 3
+9482 killhouse PC06_House 3
+9482 killhouse PC07_House 3
+9482 killhouse PC08_House 3
+9482 killhouse PC09_House 3
+9482 killhouse PC10_House 3
+9482 strikeobj YAAIRF 106 242 1 all
+9512 waitgone YAAIRF 106 242 1 700
+9513 killhouse PsiCorps_House 3
+9513 killhouse Headquaters_House 3
+9513 killhouse ScorpionCell_House 3
+9513 killhouse PC01_House 3
+9513 killhouse PC02_House 3
+9513 killhouse PC03_House 3
+9513 killhouse PC04_House 3
+9513 killhouse PC05_House 3
+9513 killhouse PC06_House 3
+9513 killhouse PC07_House 3
+9513 killhouse PC08_House 3
+9513 killhouse PC09_House 3
+9513 killhouse PC10_House 3
+9513 strikeobj YAVULT 110 244 1 all
+9543 waitgone YAVULT 110 244 1 700
+9544 killhouse PsiCorps_House 3
+9544 killhouse Headquaters_House 3
+9544 killhouse ScorpionCell_House 3
+9544 killhouse PC01_House 3
+9544 killhouse PC02_House 3
+9544 killhouse PC03_House 3
+9544 killhouse PC04_House 3
+9544 killhouse PC05_House 3
+9544 killhouse PC06_House 3
+9544 killhouse PC07_House 3
+9544 killhouse PC08_House 3
+9544 killhouse PC09_House 3
+9544 killhouse PC10_House 3
+9544 strikeobj YAVULT 110 244 1 all
+9574 waitgone YAVULT 110 244 1 700
+9575 killhouse PsiCorps_House 3
+9575 killhouse Headquaters_House 3
+9575 killhouse ScorpionCell_House 3
+9575 killhouse PC01_House 3
+9575 killhouse PC02_House 3
+9575 killhouse PC03_House 3
+9575 killhouse PC04_House 3
+9575 killhouse PC05_House 3
+9575 killhouse PC06_House 3
+9575 killhouse PC07_House 3
+9575 killhouse PC08_House 3
+9575 killhouse PC09_House 3
+9575 killhouse PC10_House 3
+9575 strikeobj YAWEAP 109 237 1 all
+9605 waitgone YAWEAP 109 237 1 700
+9606 killhouse PsiCorps_House 3
+9606 killhouse Headquaters_House 3
+9606 killhouse ScorpionCell_House 3
+9606 killhouse PC01_House 3
+9606 killhouse PC02_House 3
+9606 killhouse PC03_House 3
+9606 killhouse PC04_House 3
+9606 killhouse PC05_House 3
+9606 killhouse PC06_House 3
+9606 killhouse PC07_House 3
+9606 killhouse PC08_House 3
+9606 killhouse PC09_House 3
+9606 killhouse PC10_House 3
+9606 strikeobj YAWEAP 109 237 1 all
+9636 waitgone YAWEAP 109 237 1 700
+9637 killhouse PsiCorps_House 3
+9637 killhouse Headquaters_House 3
+9637 killhouse ScorpionCell_House 3
+9637 killhouse PC01_House 3
+9637 killhouse PC02_House 3
+9637 killhouse PC03_House 3
+9637 killhouse PC04_House 3
+9637 killhouse PC05_House 3
+9637 killhouse PC06_House 3
+9637 killhouse PC07_House 3
+9637 killhouse PC08_House 3
+9637 killhouse PC09_House 3
+9637 killhouse PC10_House 3
+9637 strikeobj YAWEAP 109 229 1 all
+9667 waitgone YAWEAP 109 229 1 700
+9668 killhouse PsiCorps_House 3
+9668 killhouse Headquaters_House 3
+9668 killhouse ScorpionCell_House 3
+9668 killhouse PC01_House 3
+9668 killhouse PC02_House 3
+9668 killhouse PC03_House 3
+9668 killhouse PC04_House 3
+9668 killhouse PC05_House 3
+9668 killhouse PC06_House 3
+9668 killhouse PC07_House 3
+9668 killhouse PC08_House 3
+9668 killhouse PC09_House 3
+9668 killhouse PC10_House 3
+9668 strikeobj YAWEAP 109 229 1 all
+9698 waitgone YAWEAP 109 229 1 700
+9699 killhouse PsiCorps_House 3
+9699 killhouse Headquaters_House 3
+9699 killhouse ScorpionCell_House 3
+9699 killhouse PC01_House 3
+9699 killhouse PC02_House 3
+9699 killhouse PC03_House 3
+9699 killhouse PC04_House 3
+9699 killhouse PC05_House 3
+9699 killhouse PC06_House 3
+9699 killhouse PC07_House 3
+9699 killhouse PC08_House 3
+9699 killhouse PC09_House 3
+9699 killhouse PC10_House 3
+9699 strikeobj NACLON 103 229 1 all
+9729 waitgone NACLON 103 229 1 700
+9730 killhouse PsiCorps_House 3
+9730 killhouse Headquaters_House 3
+9730 killhouse ScorpionCell_House 3
+9730 killhouse PC01_House 3
+9730 killhouse PC02_House 3
+9730 killhouse PC03_House 3
+9730 killhouse PC04_House 3
+9730 killhouse PC05_House 3
+9730 killhouse PC06_House 3
+9730 killhouse PC07_House 3
+9730 killhouse PC08_House 3
+9730 killhouse PC09_House 3
+9730 killhouse PC10_House 3
+9730 strikeobj NACLON 103 229 1 all
+9760 waitgone NACLON 103 229 1 700
+9761 killhouse PsiCorps_House 3
+9761 killhouse Headquaters_House 3
+9761 killhouse ScorpionCell_House 3
+9761 killhouse PC01_House 3
+9761 killhouse PC02_House 3
+9761 killhouse PC03_House 3
+9761 killhouse PC04_House 3
+9761 killhouse PC05_House 3
+9761 killhouse PC06_House 3
+9761 killhouse PC07_House 3
+9761 killhouse PC08_House 3
+9761 killhouse PC09_House 3
+9761 killhouse PC10_House 3
+9761 strikeobj NACLON 103 225 1 all
+9791 waitgone NACLON 103 225 1 700
+9792 killhouse PsiCorps_House 3
+9792 killhouse Headquaters_House 3
+9792 killhouse ScorpionCell_House 3
+9792 killhouse PC01_House 3
+9792 killhouse PC02_House 3
+9792 killhouse PC03_House 3
+9792 killhouse PC04_House 3
+9792 killhouse PC05_House 3
+9792 killhouse PC06_House 3
+9792 killhouse PC07_House 3
+9792 killhouse PC08_House 3
+9792 killhouse PC09_House 3
+9792 killhouse PC10_House 3
+9792 strikeobj NACLON 103 225 1 all
+9822 waitgone NACLON 103 225 1 700
+9823 killhouse PsiCorps_House 3
+9823 killhouse Headquaters_House 3
+9823 killhouse ScorpionCell_House 3
+9823 killhouse PC01_House 3
+9823 killhouse PC02_House 3
+9823 killhouse PC03_House 3
+9823 killhouse PC04_House 3
+9823 killhouse PC05_House 3
+9823 killhouse PC06_House 3
+9823 killhouse PC07_House 3
+9823 killhouse PC08_House 3
+9823 killhouse PC09_House 3
+9823 killhouse PC10_House 3
+9823 strikeobj NACLON 103 221 1 all
+9853 waitgone NACLON 103 221 1 700
+9854 killhouse PsiCorps_House 3
+9854 killhouse Headquaters_House 3
+9854 killhouse ScorpionCell_House 3
+9854 killhouse PC01_House 3
+9854 killhouse PC02_House 3
+9854 killhouse PC03_House 3
+9854 killhouse PC04_House 3
+9854 killhouse PC05_House 3
+9854 killhouse PC06_House 3
+9854 killhouse PC07_House 3
+9854 killhouse PC08_House 3
+9854 killhouse PC09_House 3
+9854 killhouse PC10_House 3
+9854 strikeobj NACLON 103 221 1 all
+9884 waitgone NACLON 103 221 1 700
+9885 killhouse PsiCorps_House 3
+9885 killhouse Headquaters_House 3
+9885 killhouse ScorpionCell_House 3
+9885 killhouse PC01_House 3
+9885 killhouse PC02_House 3
+9885 killhouse PC03_House 3
+9885 killhouse PC04_House 3
+9885 killhouse PC05_House 3
+9885 killhouse PC06_House 3
+9885 killhouse PC07_House 3
+9885 killhouse PC08_House 3
+9885 killhouse PC09_House 3
+9885 killhouse PC10_House 3
+9885 strikeobj NACLON 99 221 1 all
+9915 waitgone NACLON 99 221 1 700
+9916 killhouse PsiCorps_House 3
+9916 killhouse Headquaters_House 3
+9916 killhouse ScorpionCell_House 3
+9916 killhouse PC01_House 3
+9916 killhouse PC02_House 3
+9916 killhouse PC03_House 3
+9916 killhouse PC04_House 3
+9916 killhouse PC05_House 3
+9916 killhouse PC06_House 3
+9916 killhouse PC07_House 3
+9916 killhouse PC08_House 3
+9916 killhouse PC09_House 3
+9916 killhouse PC10_House 3
+9916 strikeobj NACLON 99 221 1 all
+9946 waitgone NACLON 99 221 1 700
+9947 killhouse PsiCorps_House 3
+9947 killhouse Headquaters_House 3
+9947 killhouse ScorpionCell_House 3
+9947 killhouse PC01_House 3
+9947 killhouse PC02_House 3
+9947 killhouse PC03_House 3
+9947 killhouse PC04_House 3
+9947 killhouse PC05_House 3
+9947 killhouse PC06_House 3
+9947 killhouse PC07_House 3
+9947 killhouse PC08_House 3
+9947 killhouse PC09_House 3
+9947 killhouse PC10_House 3
+9947 strikeobj NACLON 99 225 1 all
+9977 waitgone NACLON 99 225 1 700
+9978 killhouse PsiCorps_House 3
+9978 killhouse Headquaters_House 3
+9978 killhouse ScorpionCell_House 3
+9978 killhouse PC01_House 3
+9978 killhouse PC02_House 3
+9978 killhouse PC03_House 3
+9978 killhouse PC04_House 3
+9978 killhouse PC05_House 3
+9978 killhouse PC06_House 3
+9978 killhouse PC07_House 3
+9978 killhouse PC08_House 3
+9978 killhouse PC09_House 3
+9978 killhouse PC10_House 3
+9978 strikeobj NACLON 99 225 1 all
+10008 waitgone NACLON 99 225 1 700
+10009 killhouse PsiCorps_House 3
+10009 killhouse Headquaters_House 3
+10009 killhouse ScorpionCell_House 3
+10009 killhouse PC01_House 3
+10009 killhouse PC02_House 3
+10009 killhouse PC03_House 3
+10009 killhouse PC04_House 3
+10009 killhouse PC05_House 3
+10009 killhouse PC06_House 3
+10009 killhouse PC07_House 3
+10009 killhouse PC08_House 3
+10009 killhouse PC09_House 3
+10009 killhouse PC10_House 3
+10009 strikeobj NACLON 99 229 1 all
+10039 waitgone NACLON 99 229 1 700
+10040 killhouse PsiCorps_House 3
+10040 killhouse Headquaters_House 3
+10040 killhouse ScorpionCell_House 3
+10040 killhouse PC01_House 3
+10040 killhouse PC02_House 3
+10040 killhouse PC03_House 3
+10040 killhouse PC04_House 3
+10040 killhouse PC05_House 3
+10040 killhouse PC06_House 3
+10040 killhouse PC07_House 3
+10040 killhouse PC08_House 3
+10040 killhouse PC09_House 3
+10040 killhouse PC10_House 3
+10040 strikeobj NACLON 99 229 1 all
+10070 waitgone NACLON 99 229 1 700
+10071 killhouse PsiCorps_House 3
+10071 killhouse Headquaters_House 3
+10071 killhouse ScorpionCell_House 3
+10071 killhouse PC01_House 3
+10071 killhouse PC02_House 3
+10071 killhouse PC03_House 3
+10071 killhouse PC04_House 3
+10071 killhouse PC05_House 3
+10071 killhouse PC06_House 3
+10071 killhouse PC07_House 3
+10071 killhouse PC08_House 3
+10071 killhouse PC09_House 3
+10071 killhouse PC10_House 3
+10071 strikeobj YAWEAP 89 227 1 all
+10101 waitgone YAWEAP 89 227 1 700
+10102 killhouse PsiCorps_House 3
+10102 killhouse Headquaters_House 3
+10102 killhouse ScorpionCell_House 3
+10102 killhouse PC01_House 3
+10102 killhouse PC02_House 3
+10102 killhouse PC03_House 3
+10102 killhouse PC04_House 3
+10102 killhouse PC05_House 3
+10102 killhouse PC06_House 3
+10102 killhouse PC07_House 3
+10102 killhouse PC08_House 3
+10102 killhouse PC09_House 3
+10102 killhouse PC10_House 3
+10102 strikeobj YAWEAP 89 227 1 all
+10132 waitgone YAWEAP 89 227 1 700
+10133 killhouse PsiCorps_House 3
+10133 killhouse Headquaters_House 3
+10133 killhouse ScorpionCell_House 3
+10133 killhouse PC01_House 3
+10133 killhouse PC02_House 3
+10133 killhouse PC03_House 3
+10133 killhouse PC04_House 3
+10133 killhouse PC05_House 3
+10133 killhouse PC06_House 3
+10133 killhouse PC07_House 3
+10133 killhouse PC08_House 3
+10133 killhouse PC09_House 3
+10133 killhouse PC10_House 3
+10133 strikeobj YAWEAP 89 222 1 all
+10163 waitgone YAWEAP 89 222 1 700
+10164 killhouse PsiCorps_House 3
+10164 killhouse Headquaters_House 3
+10164 killhouse ScorpionCell_House 3
+10164 killhouse PC01_House 3
+10164 killhouse PC02_House 3
+10164 killhouse PC03_House 3
+10164 killhouse PC04_House 3
+10164 killhouse PC05_House 3
+10164 killhouse PC06_House 3
+10164 killhouse PC07_House 3
+10164 killhouse PC08_House 3
+10164 killhouse PC09_House 3
+10164 killhouse PC10_House 3
+10164 strikeobj YAWEAP 89 222 1 all
+10194 waitgone YAWEAP 89 222 1 700
+10195 killhouse PsiCorps_House 3
+10195 killhouse Headquaters_House 3
+10195 killhouse ScorpionCell_House 3
+10195 killhouse PC01_House 3
+10195 killhouse PC02_House 3
+10195 killhouse PC03_House 3
+10195 killhouse PC04_House 3
+10195 killhouse PC05_House 3
+10195 killhouse PC06_House 3
+10195 killhouse PC07_House 3
+10195 killhouse PC08_House 3
+10195 killhouse PC09_House 3
+10195 killhouse PC10_House 3
+10195 strikeobj YAGRND 84 222 1 all
+10225 waitgone YAGRND 84 222 1 700
+10226 killhouse PsiCorps_House 3
+10226 killhouse Headquaters_House 3
+10226 killhouse ScorpionCell_House 3
+10226 killhouse PC01_House 3
+10226 killhouse PC02_House 3
+10226 killhouse PC03_House 3
+10226 killhouse PC04_House 3
+10226 killhouse PC05_House 3
+10226 killhouse PC06_House 3
+10226 killhouse PC07_House 3
+10226 killhouse PC08_House 3
+10226 killhouse PC09_House 3
+10226 killhouse PC10_House 3
+10226 strikeobj YAGRND 84 222 1 all
+10256 waitgone YAGRND 84 222 1 700
+10257 killhouse PsiCorps_House 3
+10257 killhouse Headquaters_House 3
+10257 killhouse ScorpionCell_House 3
+10257 killhouse PC01_House 3
+10257 killhouse PC02_House 3
+10257 killhouse PC03_House 3
+10257 killhouse PC04_House 3
+10257 killhouse PC05_House 3
+10257 killhouse PC06_House 3
+10257 killhouse PC07_House 3
+10257 killhouse PC08_House 3
+10257 killhouse PC09_House 3
+10257 killhouse PC10_House 3
+10257 strikeobj YATECH 112 222 1 all
+10287 waitgone YATECH 112 222 1 700
+10288 killhouse PsiCorps_House 3
+10288 killhouse Headquaters_House 3
+10288 killhouse ScorpionCell_House 3
+10288 killhouse PC01_House 3
+10288 killhouse PC02_House 3
+10288 killhouse PC03_House 3
+10288 killhouse PC04_House 3
+10288 killhouse PC05_House 3
+10288 killhouse PC06_House 3
+10288 killhouse PC07_House 3
+10288 killhouse PC08_House 3
+10288 killhouse PC09_House 3
+10288 killhouse PC10_House 3
+10288 strikeobj YATECH 112 222 1 all
+10318 waitgone YATECH 112 222 1 700
+10319 killhouse PsiCorps_House 3
+10319 killhouse Headquaters_House 3
+10319 killhouse ScorpionCell_House 3
+10319 killhouse PC01_House 3
+10319 killhouse PC02_House 3
+10319 killhouse PC03_House 3
+10319 killhouse PC04_House 3
+10319 killhouse PC05_House 3
+10319 killhouse PC06_House 3
+10319 killhouse PC07_House 3
+10319 killhouse PC08_House 3
+10319 killhouse PC09_House 3
+10319 killhouse PC10_House 3
+10319 strikeobj YAPSYT 119 226 1 all
+10349 waitgone YAPSYT 119 226 1 700
+10350 killhouse PsiCorps_House 3
+10350 killhouse Headquaters_House 3
+10350 killhouse ScorpionCell_House 3
+10350 killhouse PC01_House 3
+10350 killhouse PC02_House 3
+10350 killhouse PC03_House 3
+10350 killhouse PC04_House 3
+10350 killhouse PC05_House 3
+10350 killhouse PC06_House 3
+10350 killhouse PC07_House 3
+10350 killhouse PC08_House 3
+10350 killhouse PC09_House 3
+10350 killhouse PC10_House 3
+10350 strikeobj YAPSYT 119 226 1 all
+10380 waitgone YAPSYT 119 226 1 700
+10381 killhouse PsiCorps_House 3
+10381 killhouse Headquaters_House 3
+10381 killhouse ScorpionCell_House 3
+10381 killhouse PC01_House 3
+10381 killhouse PC02_House 3
+10381 killhouse PC03_House 3
+10381 killhouse PC04_House 3
+10381 killhouse PC05_House 3
+10381 killhouse PC06_House 3
+10381 killhouse PC07_House 3
+10381 killhouse PC08_House 3
+10381 killhouse PC09_House 3
+10381 killhouse PC10_House 3
+10381 strikeobj YABRCK 119 229 1 all
+10411 waitgone YABRCK 119 229 1 700
+10412 killhouse PsiCorps_House 3
+10412 killhouse Headquaters_House 3
+10412 killhouse ScorpionCell_House 3
+10412 killhouse PC01_House 3
+10412 killhouse PC02_House 3
+10412 killhouse PC03_House 3
+10412 killhouse PC04_House 3
+10412 killhouse PC05_House 3
+10412 killhouse PC06_House 3
+10412 killhouse PC07_House 3
+10412 killhouse PC08_House 3
+10412 killhouse PC09_House 3
+10412 killhouse PC10_House 3
+10412 strikeobj YABRCK 119 229 1 all
+10442 waitgone YABRCK 119 229 1 700
+10443 killhouse PsiCorps_House 3
+10443 killhouse Headquaters_House 3
+10443 killhouse ScorpionCell_House 3
+10443 killhouse PC01_House 3
+10443 killhouse PC02_House 3
+10443 killhouse PC03_House 3
+10443 killhouse PC04_House 3
+10443 killhouse PC05_House 3
+10443 killhouse PC06_House 3
+10443 killhouse PC07_House 3
+10443 killhouse PC08_House 3
+10443 killhouse PC09_House 3
+10443 killhouse PC10_House 3
+10443 strikeobj YARIREFN 123 226 1 all
+10473 waitgone YARIREFN 123 226 1 700
+10474 killhouse PsiCorps_House 3
+10474 killhouse Headquaters_House 3
+10474 killhouse ScorpionCell_House 3
+10474 killhouse PC01_House 3
+10474 killhouse PC02_House 3
+10474 killhouse PC03_House 3
+10474 killhouse PC04_House 3
+10474 killhouse PC05_House 3
+10474 killhouse PC06_House 3
+10474 killhouse PC07_House 3
+10474 killhouse PC08_House 3
+10474 killhouse PC09_House 3
+10474 killhouse PC10_House 3
+10474 strikeobj YARIREFN 123 226 1 all
+10504 waitgone YARIREFN 123 226 1 700
+10505 killhouse PsiCorps_House 3
+10505 killhouse Headquaters_House 3
+10505 killhouse ScorpionCell_House 3
+10505 killhouse PC01_House 3
+10505 killhouse PC02_House 3
+10505 killhouse PC03_House 3
+10505 killhouse PC04_House 3
+10505 killhouse PC05_House 3
+10505 killhouse PC06_House 3
+10505 killhouse PC07_House 3
+10505 killhouse PC08_House 3
+10505 killhouse PC09_House 3
+10505 killhouse PC10_House 3
+10505 strikeobj YAAIRF 122 220 1 all
+10535 waitgone YAAIRF 122 220 1 700
+10536 killhouse PsiCorps_House 3
+10536 killhouse Headquaters_House 3
+10536 killhouse ScorpionCell_House 3
+10536 killhouse PC01_House 3
+10536 killhouse PC02_House 3
+10536 killhouse PC03_House 3
+10536 killhouse PC04_House 3
+10536 killhouse PC05_House 3
+10536 killhouse PC06_House 3
+10536 killhouse PC07_House 3
+10536 killhouse PC08_House 3
+10536 killhouse PC09_House 3
+10536 killhouse PC10_House 3
+10536 strikeobj YAAIRF 122 220 1 all
+10566 waitgone YAAIRF 122 220 1 700
+10567 killhouse PsiCorps_House 3
+10567 killhouse Headquaters_House 3
+10567 killhouse ScorpionCell_House 3
+10567 killhouse PC01_House 3
+10567 killhouse PC02_House 3
+10567 killhouse PC03_House 3
+10567 killhouse PC04_House 3
+10567 killhouse PC05_House 3
+10567 killhouse PC06_House 3
+10567 killhouse PC07_House 3
+10567 killhouse PC08_House 3
+10567 killhouse PC09_House 3
+10567 killhouse PC10_House 3
+10567 strikeobj YABRCK 119 237 1 all
+10597 waitgone YABRCK 119 237 1 700
+10598 killhouse PsiCorps_House 3
+10598 killhouse Headquaters_House 3
+10598 killhouse ScorpionCell_House 3
+10598 killhouse PC01_House 3
+10598 killhouse PC02_House 3
+10598 killhouse PC03_House 3
+10598 killhouse PC04_House 3
+10598 killhouse PC05_House 3
+10598 killhouse PC06_House 3
+10598 killhouse PC07_House 3
+10598 killhouse PC08_House 3
+10598 killhouse PC09_House 3
+10598 killhouse PC10_House 3
+10598 strikeobj YABRCK 119 237 1 all
+10628 waitgone YABRCK 119 237 1 700
+10629 killhouse PsiCorps_House 3
+10629 killhouse Headquaters_House 3
+10629 killhouse ScorpionCell_House 3
+10629 killhouse PC01_House 3
+10629 killhouse PC02_House 3
+10629 killhouse PC03_House 3
+10629 killhouse PC04_House 3
+10629 killhouse PC05_House 3
+10629 killhouse PC06_House 3
+10629 killhouse PC07_House 3
+10629 killhouse PC08_House 3
+10629 killhouse PC09_House 3
+10629 killhouse PC10_House 3
+10629 strikeobj NACLON 122 249 1 all
+10659 waitgone NACLON 122 249 1 700
+10660 killhouse PsiCorps_House 3
+10660 killhouse Headquaters_House 3
+10660 killhouse ScorpionCell_House 3
+10660 killhouse PC01_House 3
+10660 killhouse PC02_House 3
+10660 killhouse PC03_House 3
+10660 killhouse PC04_House 3
+10660 killhouse PC05_House 3
+10660 killhouse PC06_House 3
+10660 killhouse PC07_House 3
+10660 killhouse PC08_House 3
+10660 killhouse PC09_House 3
+10660 killhouse PC10_House 3
+10660 strikeobj NACLON 122 249 1 all
+10690 waitgone NACLON 122 249 1 700
+10691 killhouse PsiCorps_House 3
+10691 killhouse Headquaters_House 3
+10691 killhouse ScorpionCell_House 3
+10691 killhouse PC01_House 3
+10691 killhouse PC02_House 3
+10691 killhouse PC03_House 3
+10691 killhouse PC04_House 3
+10691 killhouse PC05_House 3
+10691 killhouse PC06_House 3
+10691 killhouse PC07_House 3
+10691 killhouse PC08_House 3
+10691 killhouse PC09_House 3
+10691 killhouse PC10_House 3
+10691 strikeobj YAPSYT 131 249 1 all
+10721 waitgone YAPSYT 131 249 1 700
+10722 killhouse PsiCorps_House 3
+10722 killhouse Headquaters_House 3
+10722 killhouse ScorpionCell_House 3
+10722 killhouse PC01_House 3
+10722 killhouse PC02_House 3
+10722 killhouse PC03_House 3
+10722 killhouse PC04_House 3
+10722 killhouse PC05_House 3
+10722 killhouse PC06_House 3
+10722 killhouse PC07_House 3
+10722 killhouse PC08_House 3
+10722 killhouse PC09_House 3
+10722 killhouse PC10_House 3
+10722 strikeobj YAPSYT 131 249 1 all
+10752 waitgone YAPSYT 131 249 1 700
+10754 killhouse PsiCorps_House 3
+10754 killhouse Headquaters_House 3
+10754 killhouse ScorpionCell_House 3
+10754 killhouse PC01_House 3
+10754 killhouse PC02_House 3
+10754 killhouse PC03_House 3
+10754 killhouse PC04_House 3
+10754 killhouse PC05_House 3
+10754 killhouse PC06_House 3
+10754 killhouse PC07_House 3
+10754 killhouse PC08_House 3
+10754 killhouse PC09_House 3
+10754 killhouse PC10_House 3
+10755 strikeobj YAWEAP 190 160 300 all
+10756 waitgone YAWEAP 190 160 300 1500
+10757 killhouse PsiCorps_House 3
+10757 killhouse Headquaters_House 3
+10757 killhouse ScorpionCell_House 3
+10757 killhouse PC01_House 3
+10757 killhouse PC02_House 3
+10757 killhouse PC03_House 3
+10757 killhouse PC04_House 3
+10757 killhouse PC05_House 3
+10757 killhouse PC06_House 3
+10757 killhouse PC07_House 3
+10757 killhouse PC08_House 3
+10757 killhouse PC09_House 3
+10757 killhouse PC10_House 3
+10758 strikeobj YAWEAP 190 160 300 all
+10759 waitgone YAWEAP 190 160 300 1500
+10760 killhouse PsiCorps_House 3
+10760 killhouse Headquaters_House 3
+10760 killhouse ScorpionCell_House 3
+10760 killhouse PC01_House 3
+10760 killhouse PC02_House 3
+10760 killhouse PC03_House 3
+10760 killhouse PC04_House 3
+10760 killhouse PC05_House 3
+10760 killhouse PC06_House 3
+10760 killhouse PC07_House 3
+10760 killhouse PC08_House 3
+10760 killhouse PC09_House 3
+10760 killhouse PC10_House 3
+10761 strikeobj YAWEAP 190 160 300 all
+10762 waitgone YAWEAP 190 160 300 1500
+10763 killhouse PsiCorps_House 3
+10763 killhouse Headquaters_House 3
+10763 killhouse ScorpionCell_House 3
+10763 killhouse PC01_House 3
+10763 killhouse PC02_House 3
+10763 killhouse PC03_House 3
+10763 killhouse PC04_House 3
+10763 killhouse PC05_House 3
+10763 killhouse PC06_House 3
+10763 killhouse PC07_House 3
+10763 killhouse PC08_House 3
+10763 killhouse PC09_House 3
+10763 killhouse PC10_House 3
+10764 strikeobj YAWEAP 190 160 300 all
+10765 waitgone YAWEAP 190 160 300 1500
+10766 killhouse PsiCorps_House 3
+10766 killhouse Headquaters_House 3
+10766 killhouse ScorpionCell_House 3
+10766 killhouse PC01_House 3
+10766 killhouse PC02_House 3
+10766 killhouse PC03_House 3
+10766 killhouse PC04_House 3
+10766 killhouse PC05_House 3
+10766 killhouse PC06_House 3
+10766 killhouse PC07_House 3
+10766 killhouse PC08_House 3
+10766 killhouse PC09_House 3
+10766 killhouse PC10_House 3
+10767 strikeobj YAWEAP 190 160 300 all
+10768 waitgone YAWEAP 190 160 300 1500
+10769 killhouse PsiCorps_House 3
+10769 killhouse Headquaters_House 3
+10769 killhouse ScorpionCell_House 3
+10769 killhouse PC01_House 3
+10769 killhouse PC02_House 3
+10769 killhouse PC03_House 3
+10769 killhouse PC04_House 3
+10769 killhouse PC05_House 3
+10769 killhouse PC06_House 3
+10769 killhouse PC07_House 3
+10769 killhouse PC08_House 3
+10769 killhouse PC09_House 3
+10769 killhouse PC10_House 3
+10770 strikeobj YABRCK 190 160 300 all
+10771 waitgone YABRCK 190 160 300 1500
+10772 killhouse PsiCorps_House 3
+10772 killhouse Headquaters_House 3
+10772 killhouse ScorpionCell_House 3
+10772 killhouse PC01_House 3
+10772 killhouse PC02_House 3
+10772 killhouse PC03_House 3
+10772 killhouse PC04_House 3
+10772 killhouse PC05_House 3
+10772 killhouse PC06_House 3
+10772 killhouse PC07_House 3
+10772 killhouse PC08_House 3
+10772 killhouse PC09_House 3
+10772 killhouse PC10_House 3
+10773 strikeobj YABRCK 190 160 300 all
+10774 waitgone YABRCK 190 160 300 1500
+10775 killhouse PsiCorps_House 3
+10775 killhouse Headquaters_House 3
+10775 killhouse ScorpionCell_House 3
+10775 killhouse PC01_House 3
+10775 killhouse PC02_House 3
+10775 killhouse PC03_House 3
+10775 killhouse PC04_House 3
+10775 killhouse PC05_House 3
+10775 killhouse PC06_House 3
+10775 killhouse PC07_House 3
+10775 killhouse PC08_House 3
+10775 killhouse PC09_House 3
+10775 killhouse PC10_House 3
+10776 strikeobj YABRCK 190 160 300 all
+10777 waitgone YABRCK 190 160 300 1500
+10778 killhouse PsiCorps_House 3
+10778 killhouse Headquaters_House 3
+10778 killhouse ScorpionCell_House 3
+10778 killhouse PC01_House 3
+10778 killhouse PC02_House 3
+10778 killhouse PC03_House 3
+10778 killhouse PC04_House 3
+10778 killhouse PC05_House 3
+10778 killhouse PC06_House 3
+10778 killhouse PC07_House 3
+10778 killhouse PC08_House 3
+10778 killhouse PC09_House 3
+10778 killhouse PC10_House 3
+10779 strikeobj YABRCK 190 160 300 all
+10780 waitgone YABRCK 190 160 300 1500
+10781 killhouse PsiCorps_House 3
+10781 killhouse Headquaters_House 3
+10781 killhouse ScorpionCell_House 3
+10781 killhouse PC01_House 3
+10781 killhouse PC02_House 3
+10781 killhouse PC03_House 3
+10781 killhouse PC04_House 3
+10781 killhouse PC05_House 3
+10781 killhouse PC06_House 3
+10781 killhouse PC07_House 3
+10781 killhouse PC08_House 3
+10781 killhouse PC09_House 3
+10781 killhouse PC10_House 3
+10782 strikeobj YABRCK 190 160 300 all
+10783 waitgone YABRCK 190 160 300 1500
+10784 killhouse PsiCorps_House 3
+10784 killhouse Headquaters_House 3
+10784 killhouse ScorpionCell_House 3
+10784 killhouse PC01_House 3
+10784 killhouse PC02_House 3
+10784 killhouse PC03_House 3
+10784 killhouse PC04_House 3
+10784 killhouse PC05_House 3
+10784 killhouse PC06_House 3
+10784 killhouse PC07_House 3
+10784 killhouse PC08_House 3
+10784 killhouse PC09_House 3
+10784 killhouse PC10_House 3
+10785 strikeobj NACLON 190 160 300 all
+10786 waitgone NACLON 190 160 300 1500
+10787 killhouse PsiCorps_House 3
+10787 killhouse Headquaters_House 3
+10787 killhouse ScorpionCell_House 3
+10787 killhouse PC01_House 3
+10787 killhouse PC02_House 3
+10787 killhouse PC03_House 3
+10787 killhouse PC04_House 3
+10787 killhouse PC05_House 3
+10787 killhouse PC06_House 3
+10787 killhouse PC07_House 3
+10787 killhouse PC08_House 3
+10787 killhouse PC09_House 3
+10787 killhouse PC10_House 3
+10788 strikeobj NACLON 190 160 300 all
+10789 waitgone NACLON 190 160 300 1500
+10790 killhouse PsiCorps_House 3
+10790 killhouse Headquaters_House 3
+10790 killhouse ScorpionCell_House 3
+10790 killhouse PC01_House 3
+10790 killhouse PC02_House 3
+10790 killhouse PC03_House 3
+10790 killhouse PC04_House 3
+10790 killhouse PC05_House 3
+10790 killhouse PC06_House 3
+10790 killhouse PC07_House 3
+10790 killhouse PC08_House 3
+10790 killhouse PC09_House 3
+10790 killhouse PC10_House 3
+10791 strikeobj NACLON 190 160 300 all
+10792 waitgone NACLON 190 160 300 1500
+10793 killhouse PsiCorps_House 3
+10793 killhouse Headquaters_House 3
+10793 killhouse ScorpionCell_House 3
+10793 killhouse PC01_House 3
+10793 killhouse PC02_House 3
+10793 killhouse PC03_House 3
+10793 killhouse PC04_House 3
+10793 killhouse PC05_House 3
+10793 killhouse PC06_House 3
+10793 killhouse PC07_House 3
+10793 killhouse PC08_House 3
+10793 killhouse PC09_House 3
+10793 killhouse PC10_House 3
+10794 strikeobj NACLON 190 160 300 all
+10795 waitgone NACLON 190 160 300 1500
+10796 killhouse PsiCorps_House 3
+10796 killhouse Headquaters_House 3
+10796 killhouse ScorpionCell_House 3
+10796 killhouse PC01_House 3
+10796 killhouse PC02_House 3
+10796 killhouse PC03_House 3
+10796 killhouse PC04_House 3
+10796 killhouse PC05_House 3
+10796 killhouse PC06_House 3
+10796 killhouse PC07_House 3
+10796 killhouse PC08_House 3
+10796 killhouse PC09_House 3
+10796 killhouse PC10_House 3
+10797 strikeobj NACLON 190 160 300 all
+10798 waitgone NACLON 190 160 300 1500
+10799 killhouse PsiCorps_House 3
+10799 killhouse Headquaters_House 3
+10799 killhouse ScorpionCell_House 3
+10799 killhouse PC01_House 3
+10799 killhouse PC02_House 3
+10799 killhouse PC03_House 3
+10799 killhouse PC04_House 3
+10799 killhouse PC05_House 3
+10799 killhouse PC06_House 3
+10799 killhouse PC07_House 3
+10799 killhouse PC08_House 3
+10799 killhouse PC09_House 3
+10799 killhouse PC10_House 3
+10800 strikeobj NAPSYB 190 160 300 all
+10801 waitgone NAPSYB 190 160 300 1500
+10802 killhouse PsiCorps_House 3
+10802 killhouse Headquaters_House 3
+10802 killhouse ScorpionCell_House 3
+10802 killhouse PC01_House 3
+10802 killhouse PC02_House 3
+10802 killhouse PC03_House 3
+10802 killhouse PC04_House 3
+10802 killhouse PC05_House 3
+10802 killhouse PC06_House 3
+10802 killhouse PC07_House 3
+10802 killhouse PC08_House 3
+10802 killhouse PC09_House 3
+10802 killhouse PC10_House 3
+10803 strikeobj NAPSYB 190 160 300 all
+10804 waitgone NAPSYB 190 160 300 1500
+10805 killhouse PsiCorps_House 3
+10805 killhouse Headquaters_House 3
+10805 killhouse ScorpionCell_House 3
+10805 killhouse PC01_House 3
+10805 killhouse PC02_House 3
+10805 killhouse PC03_House 3
+10805 killhouse PC04_House 3
+10805 killhouse PC05_House 3
+10805 killhouse PC06_House 3
+10805 killhouse PC07_House 3
+10805 killhouse PC08_House 3
+10805 killhouse PC09_House 3
+10805 killhouse PC10_House 3
+10806 strikeobj NAPSYB 190 160 300 all
+10807 waitgone NAPSYB 190 160 300 1500
+10808 killhouse PsiCorps_House 3
+10808 killhouse Headquaters_House 3
+10808 killhouse ScorpionCell_House 3
+10808 killhouse PC01_House 3
+10808 killhouse PC02_House 3
+10808 killhouse PC03_House 3
+10808 killhouse PC04_House 3
+10808 killhouse PC05_House 3
+10808 killhouse PC06_House 3
+10808 killhouse PC07_House 3
+10808 killhouse PC08_House 3
+10808 killhouse PC09_House 3
+10808 killhouse PC10_House 3
+10809 strikeobj NAPSYB 190 160 300 all
+10810 waitgone NAPSYB 190 160 300 1500
+10811 killhouse PsiCorps_House 3
+10811 killhouse Headquaters_House 3
+10811 killhouse ScorpionCell_House 3
+10811 killhouse PC01_House 3
+10811 killhouse PC02_House 3
+10811 killhouse PC03_House 3
+10811 killhouse PC04_House 3
+10811 killhouse PC05_House 3
+10811 killhouse PC06_House 3
+10811 killhouse PC07_House 3
+10811 killhouse PC08_House 3
+10811 killhouse PC09_House 3
+10811 killhouse PC10_House 3
+10812 strikeobj NAPSYB 190 160 300 all
+10813 waitgone NAPSYB 190 160 300 1500
+10814 killhouse PsiCorps_House 3
+10814 killhouse Headquaters_House 3
+10814 killhouse ScorpionCell_House 3
+10814 killhouse PC01_House 3
+10814 killhouse PC02_House 3
+10814 killhouse PC03_House 3
+10814 killhouse PC04_House 3
+10814 killhouse PC05_House 3
+10814 killhouse PC06_House 3
+10814 killhouse PC07_House 3
+10814 killhouse PC08_House 3
+10814 killhouse PC09_House 3
+10814 killhouse PC10_House 3
+10815 strikeobj YAGNTC 190 160 300 all
+10816 waitgone YAGNTC 190 160 300 1500
+10817 killhouse PsiCorps_House 3
+10817 killhouse Headquaters_House 3
+10817 killhouse ScorpionCell_House 3
+10817 killhouse PC01_House 3
+10817 killhouse PC02_House 3
+10817 killhouse PC03_House 3
+10817 killhouse PC04_House 3
+10817 killhouse PC05_House 3
+10817 killhouse PC06_House 3
+10817 killhouse PC07_House 3
+10817 killhouse PC08_House 3
+10817 killhouse PC09_House 3
+10817 killhouse PC10_House 3
+10818 strikeobj YAGNTC 190 160 300 all
+10819 waitgone YAGNTC 190 160 300 1500
+10820 killhouse PsiCorps_House 3
+10820 killhouse Headquaters_House 3
+10820 killhouse ScorpionCell_House 3
+10820 killhouse PC01_House 3
+10820 killhouse PC02_House 3
+10820 killhouse PC03_House 3
+10820 killhouse PC04_House 3
+10820 killhouse PC05_House 3
+10820 killhouse PC06_House 3
+10820 killhouse PC07_House 3
+10820 killhouse PC08_House 3
+10820 killhouse PC09_House 3
+10820 killhouse PC10_House 3
+10821 strikeobj YAGNTC 190 160 300 all
+10822 waitgone YAGNTC 190 160 300 1500
+10823 killhouse PsiCorps_House 3
+10823 killhouse Headquaters_House 3
+10823 killhouse ScorpionCell_House 3
+10823 killhouse PC01_House 3
+10823 killhouse PC02_House 3
+10823 killhouse PC03_House 3
+10823 killhouse PC04_House 3
+10823 killhouse PC05_House 3
+10823 killhouse PC06_House 3
+10823 killhouse PC07_House 3
+10823 killhouse PC08_House 3
+10823 killhouse PC09_House 3
+10823 killhouse PC10_House 3
+10824 strikeobj YAGNTC 190 160 300 all
+10825 waitgone YAGNTC 190 160 300 1500
+10826 killhouse PsiCorps_House 3
+10826 killhouse Headquaters_House 3
+10826 killhouse ScorpionCell_House 3
+10826 killhouse PC01_House 3
+10826 killhouse PC02_House 3
+10826 killhouse PC03_House 3
+10826 killhouse PC04_House 3
+10826 killhouse PC05_House 3
+10826 killhouse PC06_House 3
+10826 killhouse PC07_House 3
+10826 killhouse PC08_House 3
+10826 killhouse PC09_House 3
+10826 killhouse PC10_House 3
+10827 strikeobj YAGNTC 190 160 300 all
+10828 waitgone YAGNTC 190 160 300 1500
+10829 killhouse PsiCorps_House 3
+10829 killhouse Headquaters_House 3
+10829 killhouse ScorpionCell_House 3
+10829 killhouse PC01_House 3
+10829 killhouse PC02_House 3
+10829 killhouse PC03_House 3
+10829 killhouse PC04_House 3
+10829 killhouse PC05_House 3
+10829 killhouse PC06_House 3
+10829 killhouse PC07_House 3
+10829 killhouse PC08_House 3
+10829 killhouse PC09_House 3
+10829 killhouse PC10_House 3
+10830 strikeobj YAPSIS 190 160 300 all
+10831 waitgone YAPSIS 190 160 300 1500
+10832 killhouse PsiCorps_House 3
+10832 killhouse Headquaters_House 3
+10832 killhouse ScorpionCell_House 3
+10832 killhouse PC01_House 3
+10832 killhouse PC02_House 3
+10832 killhouse PC03_House 3
+10832 killhouse PC04_House 3
+10832 killhouse PC05_House 3
+10832 killhouse PC06_House 3
+10832 killhouse PC07_House 3
+10832 killhouse PC08_House 3
+10832 killhouse PC09_House 3
+10832 killhouse PC10_House 3
+10833 strikeobj YAPSIS 190 160 300 all
+10834 waitgone YAPSIS 190 160 300 1500
+10835 killhouse PsiCorps_House 3
+10835 killhouse Headquaters_House 3
+10835 killhouse ScorpionCell_House 3
+10835 killhouse PC01_House 3
+10835 killhouse PC02_House 3
+10835 killhouse PC03_House 3
+10835 killhouse PC04_House 3
+10835 killhouse PC05_House 3
+10835 killhouse PC06_House 3
+10835 killhouse PC07_House 3
+10835 killhouse PC08_House 3
+10835 killhouse PC09_House 3
+10835 killhouse PC10_House 3
+10836 strikeobj YAPSIS 190 160 300 all
+10837 waitgone YAPSIS 190 160 300 1500
+10838 killhouse PsiCorps_House 3
+10838 killhouse Headquaters_House 3
+10838 killhouse ScorpionCell_House 3
+10838 killhouse PC01_House 3
+10838 killhouse PC02_House 3
+10838 killhouse PC03_House 3
+10838 killhouse PC04_House 3
+10838 killhouse PC05_House 3
+10838 killhouse PC06_House 3
+10838 killhouse PC07_House 3
+10838 killhouse PC08_House 3
+10838 killhouse PC09_House 3
+10838 killhouse PC10_House 3
+10839 strikeobj YAPSIS 190 160 300 all
+10840 waitgone YAPSIS 190 160 300 1500
+10841 killhouse PsiCorps_House 3
+10841 killhouse Headquaters_House 3
+10841 killhouse ScorpionCell_House 3
+10841 killhouse PC01_House 3
+10841 killhouse PC02_House 3
+10841 killhouse PC03_House 3
+10841 killhouse PC04_House 3
+10841 killhouse PC05_House 3
+10841 killhouse PC06_House 3
+10841 killhouse PC07_House 3
+10841 killhouse PC08_House 3
+10841 killhouse PC09_House 3
+10841 killhouse PC10_House 3
+10842 strikeobj YAPSIS 190 160 300 all
+10843 waitgone YAPSIS 190 160 300 1500
+10844 killhouse PsiCorps_House 3
+10844 killhouse Headquaters_House 3
+10844 killhouse ScorpionCell_House 3
+10844 killhouse PC01_House 3
+10844 killhouse PC02_House 3
+10844 killhouse PC03_House 3
+10844 killhouse PC04_House 3
+10844 killhouse PC05_House 3
+10844 killhouse PC06_House 3
+10844 killhouse PC07_House 3
+10844 killhouse PC08_House 3
+10844 killhouse PC09_House 3
+10844 killhouse PC10_House 3
+10845 strikeobj YATECH 190 160 300 all
+10846 waitgone YATECH 190 160 300 1500
+10847 killhouse PsiCorps_House 3
+10847 killhouse Headquaters_House 3
+10847 killhouse ScorpionCell_House 3
+10847 killhouse PC01_House 3
+10847 killhouse PC02_House 3
+10847 killhouse PC03_House 3
+10847 killhouse PC04_House 3
+10847 killhouse PC05_House 3
+10847 killhouse PC06_House 3
+10847 killhouse PC07_House 3
+10847 killhouse PC08_House 3
+10847 killhouse PC09_House 3
+10847 killhouse PC10_House 3
+10848 strikeobj YATECH 190 160 300 all
+10849 waitgone YATECH 190 160 300 1500
+10850 killhouse PsiCorps_House 3
+10850 killhouse Headquaters_House 3
+10850 killhouse ScorpionCell_House 3
+10850 killhouse PC01_House 3
+10850 killhouse PC02_House 3
+10850 killhouse PC03_House 3
+10850 killhouse PC04_House 3
+10850 killhouse PC05_House 3
+10850 killhouse PC06_House 3
+10850 killhouse PC07_House 3
+10850 killhouse PC08_House 3
+10850 killhouse PC09_House 3
+10850 killhouse PC10_House 3
+10851 strikeobj YATECH 190 160 300 all
+10852 waitgone YATECH 190 160 300 1500
+10853 killhouse PsiCorps_House 3
+10853 killhouse Headquaters_House 3
+10853 killhouse ScorpionCell_House 3
+10853 killhouse PC01_House 3
+10853 killhouse PC02_House 3
+10853 killhouse PC03_House 3
+10853 killhouse PC04_House 3
+10853 killhouse PC05_House 3
+10853 killhouse PC06_House 3
+10853 killhouse PC07_House 3
+10853 killhouse PC08_House 3
+10853 killhouse PC09_House 3
+10853 killhouse PC10_House 3
+10854 strikeobj YATECH 190 160 300 all
+10855 waitgone YATECH 190 160 300 1500
+10856 killhouse PsiCorps_House 3
+10856 killhouse Headquaters_House 3
+10856 killhouse ScorpionCell_House 3
+10856 killhouse PC01_House 3
+10856 killhouse PC02_House 3
+10856 killhouse PC03_House 3
+10856 killhouse PC04_House 3
+10856 killhouse PC05_House 3
+10856 killhouse PC06_House 3
+10856 killhouse PC07_House 3
+10856 killhouse PC08_House 3
+10856 killhouse PC09_House 3
+10856 killhouse PC10_House 3
+10857 strikeobj YATECH 190 160 300 all
+10858 waitgone YATECH 190 160 300 1500
+10859 killhouse PsiCorps_House 3
+10859 killhouse Headquaters_House 3
+10859 killhouse ScorpionCell_House 3
+10859 killhouse PC01_House 3
+10859 killhouse PC02_House 3
+10859 killhouse PC03_House 3
+10859 killhouse PC04_House 3
+10859 killhouse PC05_House 3
+10859 killhouse PC06_House 3
+10859 killhouse PC07_House 3
+10859 killhouse PC08_House 3
+10859 killhouse PC09_House 3
+10859 killhouse PC10_House 3
+10860 strikeobj YAVULT 190 160 300 all
+10861 waitgone YAVULT 190 160 300 1500
+10862 killhouse PsiCorps_House 3
+10862 killhouse Headquaters_House 3
+10862 killhouse ScorpionCell_House 3
+10862 killhouse PC01_House 3
+10862 killhouse PC02_House 3
+10862 killhouse PC03_House 3
+10862 killhouse PC04_House 3
+10862 killhouse PC05_House 3
+10862 killhouse PC06_House 3
+10862 killhouse PC07_House 3
+10862 killhouse PC08_House 3
+10862 killhouse PC09_House 3
+10862 killhouse PC10_House 3
+10863 strikeobj YAVULT 190 160 300 all
+10864 waitgone YAVULT 190 160 300 1500
+10865 killhouse PsiCorps_House 3
+10865 killhouse Headquaters_House 3
+10865 killhouse ScorpionCell_House 3
+10865 killhouse PC01_House 3
+10865 killhouse PC02_House 3
+10865 killhouse PC03_House 3
+10865 killhouse PC04_House 3
+10865 killhouse PC05_House 3
+10865 killhouse PC06_House 3
+10865 killhouse PC07_House 3
+10865 killhouse PC08_House 3
+10865 killhouse PC09_House 3
+10865 killhouse PC10_House 3
+10866 strikeobj YAVULT 190 160 300 all
+10867 waitgone YAVULT 190 160 300 1500
+10868 killhouse PsiCorps_House 3
+10868 killhouse Headquaters_House 3
+10868 killhouse ScorpionCell_House 3
+10868 killhouse PC01_House 3
+10868 killhouse PC02_House 3
+10868 killhouse PC03_House 3
+10868 killhouse PC04_House 3
+10868 killhouse PC05_House 3
+10868 killhouse PC06_House 3
+10868 killhouse PC07_House 3
+10868 killhouse PC08_House 3
+10868 killhouse PC09_House 3
+10868 killhouse PC10_House 3
+10869 strikeobj YAVULT 190 160 300 all
+10870 waitgone YAVULT 190 160 300 1500
+10871 killhouse PsiCorps_House 3
+10871 killhouse Headquaters_House 3
+10871 killhouse ScorpionCell_House 3
+10871 killhouse PC01_House 3
+10871 killhouse PC02_House 3
+10871 killhouse PC03_House 3
+10871 killhouse PC04_House 3
+10871 killhouse PC05_House 3
+10871 killhouse PC06_House 3
+10871 killhouse PC07_House 3
+10871 killhouse PC08_House 3
+10871 killhouse PC09_House 3
+10871 killhouse PC10_House 3
+10872 strikeobj YAVULT 190 160 300 all
+10873 waitgone YAVULT 190 160 300 1500
+10874 killhouse PsiCorps_House 3
+10874 killhouse Headquaters_House 3
+10874 killhouse ScorpionCell_House 3
+10874 killhouse PC01_House 3
+10874 killhouse PC02_House 3
+10874 killhouse PC03_House 3
+10874 killhouse PC04_House 3
+10874 killhouse PC05_House 3
+10874 killhouse PC06_House 3
+10874 killhouse PC07_House 3
+10874 killhouse PC08_House 3
+10874 killhouse PC09_House 3
+10874 killhouse PC10_House 3
+10875 strikeobj NAWEAP 190 160 300 all
+10876 waitgone NAWEAP 190 160 300 1500
+10877 killhouse PsiCorps_House 3
+10877 killhouse Headquaters_House 3
+10877 killhouse ScorpionCell_House 3
+10877 killhouse PC01_House 3
+10877 killhouse PC02_House 3
+10877 killhouse PC03_House 3
+10877 killhouse PC04_House 3
+10877 killhouse PC05_House 3
+10877 killhouse PC06_House 3
+10877 killhouse PC07_House 3
+10877 killhouse PC08_House 3
+10877 killhouse PC09_House 3
+10877 killhouse PC10_House 3
+10878 strikeobj NAWEAP 190 160 300 all
+10879 waitgone NAWEAP 190 160 300 1500
+10880 killhouse PsiCorps_House 3
+10880 killhouse Headquaters_House 3
+10880 killhouse ScorpionCell_House 3
+10880 killhouse PC01_House 3
+10880 killhouse PC02_House 3
+10880 killhouse PC03_House 3
+10880 killhouse PC04_House 3
+10880 killhouse PC05_House 3
+10880 killhouse PC06_House 3
+10880 killhouse PC07_House 3
+10880 killhouse PC08_House 3
+10880 killhouse PC09_House 3
+10880 killhouse PC10_House 3
+10881 strikeobj NAWEAP 190 160 300 all
+10882 waitgone NAWEAP 190 160 300 1500
+10883 killhouse PsiCorps_House 3
+10883 killhouse Headquaters_House 3
+10883 killhouse ScorpionCell_House 3
+10883 killhouse PC01_House 3
+10883 killhouse PC02_House 3
+10883 killhouse PC03_House 3
+10883 killhouse PC04_House 3
+10883 killhouse PC05_House 3
+10883 killhouse PC06_House 3
+10883 killhouse PC07_House 3
+10883 killhouse PC08_House 3
+10883 killhouse PC09_House 3
+10883 killhouse PC10_House 3
+10884 strikeobj NAWEAP 190 160 300 all
+10885 waitgone NAWEAP 190 160 300 1500
+10886 killhouse PsiCorps_House 3
+10886 killhouse Headquaters_House 3
+10886 killhouse ScorpionCell_House 3
+10886 killhouse PC01_House 3
+10886 killhouse PC02_House 3
+10886 killhouse PC03_House 3
+10886 killhouse PC04_House 3
+10886 killhouse PC05_House 3
+10886 killhouse PC06_House 3
+10886 killhouse PC07_House 3
+10886 killhouse PC08_House 3
+10886 killhouse PC09_House 3
+10886 killhouse PC10_House 3
+10887 strikeobj NAWEAP 190 160 300 all
+10888 waitgone NAWEAP 190 160 300 1500
+10889 killhouse PsiCorps_House 3
+10889 killhouse Headquaters_House 3
+10889 killhouse ScorpionCell_House 3
+10889 killhouse PC01_House 3
+10889 killhouse PC02_House 3
+10889 killhouse PC03_House 3
+10889 killhouse PC04_House 3
+10889 killhouse PC05_House 3
+10889 killhouse PC06_House 3
+10889 killhouse PC07_House 3
+10889 killhouse PC08_House 3
+10889 killhouse PC09_House 3
+10889 killhouse PC10_House 3
+10890 strikeobj GAWEAP 190 160 300 all
+10891 waitgone GAWEAP 190 160 300 1500
+10892 killhouse PsiCorps_House 3
+10892 killhouse Headquaters_House 3
+10892 killhouse ScorpionCell_House 3
+10892 killhouse PC01_House 3
+10892 killhouse PC02_House 3
+10892 killhouse PC03_House 3
+10892 killhouse PC04_House 3
+10892 killhouse PC05_House 3
+10892 killhouse PC06_House 3
+10892 killhouse PC07_House 3
+10892 killhouse PC08_House 3
+10892 killhouse PC09_House 3
+10892 killhouse PC10_House 3
+10893 strikeobj GAWEAP 190 160 300 all
+10894 waitgone GAWEAP 190 160 300 1500
+10895 killhouse PsiCorps_House 3
+10895 killhouse Headquaters_House 3
+10895 killhouse ScorpionCell_House 3
+10895 killhouse PC01_House 3
+10895 killhouse PC02_House 3
+10895 killhouse PC03_House 3
+10895 killhouse PC04_House 3
+10895 killhouse PC05_House 3
+10895 killhouse PC06_House 3
+10895 killhouse PC07_House 3
+10895 killhouse PC08_House 3
+10895 killhouse PC09_House 3
+10895 killhouse PC10_House 3
+10896 strikeobj GAWEAP 190 160 300 all
+10897 waitgone GAWEAP 190 160 300 1500
+10898 killhouse PsiCorps_House 3
+10898 killhouse Headquaters_House 3
+10898 killhouse ScorpionCell_House 3
+10898 killhouse PC01_House 3
+10898 killhouse PC02_House 3
+10898 killhouse PC03_House 3
+10898 killhouse PC04_House 3
+10898 killhouse PC05_House 3
+10898 killhouse PC06_House 3
+10898 killhouse PC07_House 3
+10898 killhouse PC08_House 3
+10898 killhouse PC09_House 3
+10898 killhouse PC10_House 3
+10899 strikeobj GAWEAP 190 160 300 all
+10900 waitgone GAWEAP 190 160 300 1500
+10901 killhouse PsiCorps_House 3
+10901 killhouse Headquaters_House 3
+10901 killhouse ScorpionCell_House 3
+10901 killhouse PC01_House 3
+10901 killhouse PC02_House 3
+10901 killhouse PC03_House 3
+10901 killhouse PC04_House 3
+10901 killhouse PC05_House 3
+10901 killhouse PC06_House 3
+10901 killhouse PC07_House 3
+10901 killhouse PC08_House 3
+10901 killhouse PC09_House 3
+10901 killhouse PC10_House 3
+10902 strikeobj GAWEAP 190 160 300 all
+10903 waitgone GAWEAP 190 160 300 1500
+10904 killhouse PsiCorps_House 3
+10904 killhouse Headquaters_House 3
+10904 killhouse ScorpionCell_House 3
+10904 killhouse PC01_House 3
+10904 killhouse PC02_House 3
+10904 killhouse PC03_House 3
+10904 killhouse PC04_House 3
+10904 killhouse PC05_House 3
+10904 killhouse PC06_House 3
+10904 killhouse PC07_House 3
+10904 killhouse PC08_House 3
+10904 killhouse PC09_House 3
+10904 killhouse PC10_House 3
+10905 strikeobj NAHAND 190 160 300 all
+10906 waitgone NAHAND 190 160 300 1500
+10907 killhouse PsiCorps_House 3
+10907 killhouse Headquaters_House 3
+10907 killhouse ScorpionCell_House 3
+10907 killhouse PC01_House 3
+10907 killhouse PC02_House 3
+10907 killhouse PC03_House 3
+10907 killhouse PC04_House 3
+10907 killhouse PC05_House 3
+10907 killhouse PC06_House 3
+10907 killhouse PC07_House 3
+10907 killhouse PC08_House 3
+10907 killhouse PC09_House 3
+10907 killhouse PC10_House 3
+10908 strikeobj NAHAND 190 160 300 all
+10909 waitgone NAHAND 190 160 300 1500
+10910 killhouse PsiCorps_House 3
+10910 killhouse Headquaters_House 3
+10910 killhouse ScorpionCell_House 3
+10910 killhouse PC01_House 3
+10910 killhouse PC02_House 3
+10910 killhouse PC03_House 3
+10910 killhouse PC04_House 3
+10910 killhouse PC05_House 3
+10910 killhouse PC06_House 3
+10910 killhouse PC07_House 3
+10910 killhouse PC08_House 3
+10910 killhouse PC09_House 3
+10910 killhouse PC10_House 3
+10911 strikeobj NAHAND 190 160 300 all
+10912 waitgone NAHAND 190 160 300 1500
+10913 killhouse PsiCorps_House 3
+10913 killhouse Headquaters_House 3
+10913 killhouse ScorpionCell_House 3
+10913 killhouse PC01_House 3
+10913 killhouse PC02_House 3
+10913 killhouse PC03_House 3
+10913 killhouse PC04_House 3
+10913 killhouse PC05_House 3
+10913 killhouse PC06_House 3
+10913 killhouse PC07_House 3
+10913 killhouse PC08_House 3
+10913 killhouse PC09_House 3
+10913 killhouse PC10_House 3
+10914 strikeobj NAHAND 190 160 300 all
+10915 waitgone NAHAND 190 160 300 1500
+10916 killhouse PsiCorps_House 3
+10916 killhouse Headquaters_House 3
+10916 killhouse ScorpionCell_House 3
+10916 killhouse PC01_House 3
+10916 killhouse PC02_House 3
+10916 killhouse PC03_House 3
+10916 killhouse PC04_House 3
+10916 killhouse PC05_House 3
+10916 killhouse PC06_House 3
+10916 killhouse PC07_House 3
+10916 killhouse PC08_House 3
+10916 killhouse PC09_House 3
+10916 killhouse PC10_House 3
+10917 strikeobj NAHAND 190 160 300 all
+10918 waitgone NAHAND 190 160 300 1500
+10919 killhouse PsiCorps_House 3
+10919 killhouse Headquaters_House 3
+10919 killhouse ScorpionCell_House 3
+10919 killhouse PC01_House 3
+10919 killhouse PC02_House 3
+10919 killhouse PC03_House 3
+10919 killhouse PC04_House 3
+10919 killhouse PC05_House 3
+10919 killhouse PC06_House 3
+10919 killhouse PC07_House 3
+10919 killhouse PC08_House 3
+10919 killhouse PC09_House 3
+10919 killhouse PC10_House 3
+10920 strikeobj YACNST 190 160 300 all
+10921 waitgone YACNST 190 160 300 1500
+10922 killhouse PsiCorps_House 3
+10922 killhouse Headquaters_House 3
+10922 killhouse ScorpionCell_House 3
+10922 killhouse PC01_House 3
+10922 killhouse PC02_House 3
+10922 killhouse PC03_House 3
+10922 killhouse PC04_House 3
+10922 killhouse PC05_House 3
+10922 killhouse PC06_House 3
+10922 killhouse PC07_House 3
+10922 killhouse PC08_House 3
+10922 killhouse PC09_House 3
+10922 killhouse PC10_House 3
+10923 strikeobj YACNST 190 160 300 all
+10924 waitgone YACNST 190 160 300 1500
+10925 killhouse PsiCorps_House 3
+10925 killhouse Headquaters_House 3
+10925 killhouse ScorpionCell_House 3
+10925 killhouse PC01_House 3
+10925 killhouse PC02_House 3
+10925 killhouse PC03_House 3
+10925 killhouse PC04_House 3
+10925 killhouse PC05_House 3
+10925 killhouse PC06_House 3
+10925 killhouse PC07_House 3
+10925 killhouse PC08_House 3
+10925 killhouse PC09_House 3
+10925 killhouse PC10_House 3
+10926 strikeobj YACNST 190 160 300 all
+10927 waitgone YACNST 190 160 300 1500
+10928 killhouse PsiCorps_House 3
+10928 killhouse Headquaters_House 3
+10928 killhouse ScorpionCell_House 3
+10928 killhouse PC01_House 3
+10928 killhouse PC02_House 3
+10928 killhouse PC03_House 3
+10928 killhouse PC04_House 3
+10928 killhouse PC05_House 3
+10928 killhouse PC06_House 3
+10928 killhouse PC07_House 3
+10928 killhouse PC08_House 3
+10928 killhouse PC09_House 3
+10928 killhouse PC10_House 3
+10929 strikeobj YACNST 190 160 300 all
+10930 waitgone YACNST 190 160 300 1500
+10931 killhouse PsiCorps_House 3
+10931 killhouse Headquaters_House 3
+10931 killhouse ScorpionCell_House 3
+10931 killhouse PC01_House 3
+10931 killhouse PC02_House 3
+10931 killhouse PC03_House 3
+10931 killhouse PC04_House 3
+10931 killhouse PC05_House 3
+10931 killhouse PC06_House 3
+10931 killhouse PC07_House 3
+10931 killhouse PC08_House 3
+10931 killhouse PC09_House 3
+10931 killhouse PC10_House 3
+10932 strikeobj YACNST 190 160 300 all
+10933 waitgone YACNST 190 160 300 1500
+10934 killhouse PsiCorps_House 3
+10934 killhouse Headquaters_House 3
+10934 killhouse ScorpionCell_House 3
+10934 killhouse PC01_House 3
+10934 killhouse PC02_House 3
+10934 killhouse PC03_House 3
+10934 killhouse PC04_House 3
+10934 killhouse PC05_House 3
+10934 killhouse PC06_House 3
+10934 killhouse PC07_House 3
+10934 killhouse PC08_House 3
+10934 killhouse PC09_House 3
+10934 killhouse PC10_House 3
+10935 strikeobj NACNST 190 160 300 all
+10936 waitgone NACNST 190 160 300 1500
+10937 killhouse PsiCorps_House 3
+10937 killhouse Headquaters_House 3
+10937 killhouse ScorpionCell_House 3
+10937 killhouse PC01_House 3
+10937 killhouse PC02_House 3
+10937 killhouse PC03_House 3
+10937 killhouse PC04_House 3
+10937 killhouse PC05_House 3
+10937 killhouse PC06_House 3
+10937 killhouse PC07_House 3
+10937 killhouse PC08_House 3
+10937 killhouse PC09_House 3
+10937 killhouse PC10_House 3
+10938 strikeobj NACNST 190 160 300 all
+10939 waitgone NACNST 190 160 300 1500
+10940 killhouse PsiCorps_House 3
+10940 killhouse Headquaters_House 3
+10940 killhouse ScorpionCell_House 3
+10940 killhouse PC01_House 3
+10940 killhouse PC02_House 3
+10940 killhouse PC03_House 3
+10940 killhouse PC04_House 3
+10940 killhouse PC05_House 3
+10940 killhouse PC06_House 3
+10940 killhouse PC07_House 3
+10940 killhouse PC08_House 3
+10940 killhouse PC09_House 3
+10940 killhouse PC10_House 3
+10941 strikeobj NACNST 190 160 300 all
+10942 waitgone NACNST 190 160 300 1500
+10943 killhouse PsiCorps_House 3
+10943 killhouse Headquaters_House 3
+10943 killhouse ScorpionCell_House 3
+10943 killhouse PC01_House 3
+10943 killhouse PC02_House 3
+10943 killhouse PC03_House 3
+10943 killhouse PC04_House 3
+10943 killhouse PC05_House 3
+10943 killhouse PC06_House 3
+10943 killhouse PC07_House 3
+10943 killhouse PC08_House 3
+10943 killhouse PC09_House 3
+10943 killhouse PC10_House 3
+10944 strikeobj NACNST 190 160 300 all
+10945 waitgone NACNST 190 160 300 1500
+10946 killhouse PsiCorps_House 3
+10946 killhouse Headquaters_House 3
+10946 killhouse ScorpionCell_House 3
+10946 killhouse PC01_House 3
+10946 killhouse PC02_House 3
+10946 killhouse PC03_House 3
+10946 killhouse PC04_House 3
+10946 killhouse PC05_House 3
+10946 killhouse PC06_House 3
+10946 killhouse PC07_House 3
+10946 killhouse PC08_House 3
+10946 killhouse PC09_House 3
+10946 killhouse PC10_House 3
+10947 strikeobj NACNST 190 160 300 all
+10948 waitgone NACNST 190 160 300 1500
+10949 killhouse PsiCorps_House 3
+10949 killhouse Headquaters_House 3
+10949 killhouse ScorpionCell_House 3
+10949 killhouse PC01_House 3
+10949 killhouse PC02_House 3
+10949 killhouse PC03_House 3
+10949 killhouse PC04_House 3
+10949 killhouse PC05_House 3
+10949 killhouse PC06_House 3
+10949 killhouse PC07_House 3
+10949 killhouse PC08_House 3
+10949 killhouse PC09_House 3
+10949 killhouse PC10_House 3
+10950 strikeobj YAYARD 190 160 300 all
+10951 waitgone YAYARD 190 160 300 1500
+10952 killhouse PsiCorps_House 3
+10952 killhouse Headquaters_House 3
+10952 killhouse ScorpionCell_House 3
+10952 killhouse PC01_House 3
+10952 killhouse PC02_House 3
+10952 killhouse PC03_House 3
+10952 killhouse PC04_House 3
+10952 killhouse PC05_House 3
+10952 killhouse PC06_House 3
+10952 killhouse PC07_House 3
+10952 killhouse PC08_House 3
+10952 killhouse PC09_House 3
+10952 killhouse PC10_House 3
+10953 strikeobj YAYARD 190 160 300 all
+10954 waitgone YAYARD 190 160 300 1500
+10955 killhouse PsiCorps_House 3
+10955 killhouse Headquaters_House 3
+10955 killhouse ScorpionCell_House 3
+10955 killhouse PC01_House 3
+10955 killhouse PC02_House 3
+10955 killhouse PC03_House 3
+10955 killhouse PC04_House 3
+10955 killhouse PC05_House 3
+10955 killhouse PC06_House 3
+10955 killhouse PC07_House 3
+10955 killhouse PC08_House 3
+10955 killhouse PC09_House 3
+10955 killhouse PC10_House 3
+10956 strikeobj YAYARD 190 160 300 all
+10957 waitgone YAYARD 190 160 300 1500
+10958 killhouse PsiCorps_House 3
+10958 killhouse Headquaters_House 3
+10958 killhouse ScorpionCell_House 3
+10958 killhouse PC01_House 3
+10958 killhouse PC02_House 3
+10958 killhouse PC03_House 3
+10958 killhouse PC04_House 3
+10958 killhouse PC05_House 3
+10958 killhouse PC06_House 3
+10958 killhouse PC07_House 3
+10958 killhouse PC08_House 3
+10958 killhouse PC09_House 3
+10958 killhouse PC10_House 3
+10959 strikeobj YAYARD 190 160 300 all
+10960 waitgone YAYARD 190 160 300 1500
+10961 killhouse PsiCorps_House 3
+10961 killhouse Headquaters_House 3
+10961 killhouse ScorpionCell_House 3
+10961 killhouse PC01_House 3
+10961 killhouse PC02_House 3
+10961 killhouse PC03_House 3
+10961 killhouse PC04_House 3
+10961 killhouse PC05_House 3
+10961 killhouse PC06_House 3
+10961 killhouse PC07_House 3
+10961 killhouse PC08_House 3
+10961 killhouse PC09_House 3
+10961 killhouse PC10_House 3
+10962 strikeobj YAYARD 190 160 300 all
+10963 waitgone YAYARD 190 160 300 1500
+10966 waittrigger 01001292 3000
+10967 waittrigger 01001777 3000
+11268 quit

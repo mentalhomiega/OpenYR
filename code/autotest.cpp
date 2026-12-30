@@ -1095,17 +1095,20 @@ bool Strike_Attacker_Allows(TechnoClass const * techno, std::string const & atta
 
 
 // The nearest live object of the type within radius cells of the cell, whoever owns it except the player and its allies.
-// A type of * stands for any type that is neither Insignificant nor DontScore.
-TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius)
+// With friends, theirs count too. A type of * stands for any type that is not Insignificant, DontScore or Immune, and for any
+// structure with soldiers in it.
+TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, bool friends = false)
 {
 	TechnoClass * target = NULL;
 	int bestdistance = 0;
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
-		if (techno->IsInLimbo || !techno->IsActive || techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr)) continue;
+		if (techno->IsInLimbo || !techno->IsActive) continue;
+		if (!friends && (techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr))) continue;
 		if (name == "*") {
-			// Any type the house counts as owned, which is what the destroyed-house events read.
-			if (techno->TClass->IsInsignificant || techno->TClass->IsDontScore) continue;
+			// Any type the house counts as owned, which is what the destroyed-house events read, and any structure with soldiers in it, who count too.
+			bool const garrisoned = techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0;
+			if (!garrisoned && (techno->TClass->IsInsignificant || techno->TClass->IsDontScore || techno->TClass->IsImmune)) continue;
 		} else if (stricmp(techno->TClass->Name(), name.c_str()) != 0) {
 			continue;
 		}
@@ -1137,7 +1140,7 @@ static void Give_Attack_Order(TechnoClass * techno, AbstractClass * target, bool
 
 // strikeobj: the nearest live object of the type within radius cells of the cell is the target,
 // whoever owns it except the player and its allies. Every armed unit and infantry the player owns
-// is ordered to attack it. A target that moves stays the target, and an object that dies is
+// is ordered to attack it, and aircraft of the attacker type when one is named. A target that moves stays the target, and an object that dies is
 // replaced by the next strikeobj line.
 void Strike_Object(std::string const & name, int x, int y, int radius, std::string const & side, std::string const & attacker)
 {
@@ -1165,6 +1168,14 @@ void Strike_Object(std::string const & name, int x, int y, int radius, std::stri
 		InfantryClass * infantry = Infantry[index];
 		if (Strike_Attacker_Allows(infantry, attacker) && !infantry->IsInLimbo && infantry->Is_Weapon_Equipped() && Strike_Side_Allows(infantry->TClass->IsNaval, side)) {
 			Give_Attack_Order(infantry, target, network);
+			orders++;
+		}
+	}
+	// Aircraft attack only when the line names their type.
+	for (int index = 0; index < Aircraft.Count() && !attacker.empty(); index++) {
+		AircraftClass * aircraft = Aircraft[index];
+		if (Strike_Attacker_Allows(aircraft, attacker) && !aircraft->IsInLimbo && aircraft->Is_Weapon_Equipped()) {
+			Give_Attack_Order(aircraft, target, network);
 			orders++;
 		}
 	}
@@ -7547,9 +7558,11 @@ static void Disguiseas_Step(StepType const & step)
 }
 
 
+// With a fifth word the target is the object of that type nearest to the cell, so a target that has moved is still found.
 static void Action_Probe(StepType const & step, bool click)
 {
-	ObjectClass * target = Techno_Over_Cell(Cell(step.X, step.Y));
+	Cell const cell(step.X, step.Y);
+	ObjectClass * target = step.Words.size() > 5 ? Strike_Target(step.Words[5], cell.X, cell.Y, 1000, true) : Techno_Over_Cell(cell);
 	for (int index = 0; index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		if (Is_Player_Or_Control_Object(techno) && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {

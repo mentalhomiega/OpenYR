@@ -1540,8 +1540,9 @@ void SuperClass::Finish_Placement(bool player)
 void SuperClass::Place(Cell const & cell, bool player, bool deferred)
 {
 	if (IsReady && Class->Type != SUPER_CHRONOSPHERE && !Class->UseChargeDrain) {
-		// A deferred shot played these when it was fired.
-		if (!deferred) {
+		// A deferred shot played these when it was fired. The second click of a chronoshift has none of its own (Ares):
+		// Mental Omega's Chronolift names an animation there that loops for good.
+		if (!deferred && Class->Type != SUPER_CHRONO_WARP) {
 			Play_Target_Effects(cell);
 		}
 		// The dominator, the nuclear missile and the lightning storm play theirs in place of a stock sound.

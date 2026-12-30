@@ -1,9 +1,9 @@
 ; Mental Omega Epsilon Think Different [ETHINK]: won by the player's orders alone.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent120 -Script src-agent120/tests/autotest/mo-ethink-win.txt -Mods MentalOmega -Map ETHINK.MAP -Campaign -Width 640 -Height 480 -Seconds 1200 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception|wait timed out"
-; The way: an engineer captures the Chinese construction yard at 110,196, which gives a base and money. Qilin tanks built there break the gate at 122,29, engineers capture the Grand Tech at 122,27 (trigger 01000046), and the tanks then destroy the Pacific base (01000056).
+; The way: an engineer captures the Chinese construction yard at 110,196, which gives a base and money. Qilin tanks built there break the gate at 122,29, engineers capture the Grand Tech at 122,27 (trigger 01000046; more engineers follow when the first ones die on the way), and the tanks then destroy the Pacific base (01000056).
 ; Forced: DebugInvulnerable. No unit is placed, killed or given by the script.
-; Expected: Game end: win between frames 32000 and 38000 by trigger 01000066 [WIN]/3.End Scenario. Some waits time out while the tanks look for the last buildings.
+; Expected: Game end: win between frames 31000 and 38000 by trigger 01000066 [WIN]/3.End Scenario. Some waits time out while the tanks look for the last buildings.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -294,18 +294,28 @@
 15961 produce CTNK
 16161 waitgone GAGATE_C 122 29 1 9000
 16163 capture SENGINEER 122 27
+16163 place SENGINEER
+16163 produce SENGINEER
 16163 place CTNK
 16163 produce CTNK
 16463 capture SENGINEER 122 27
+16463 place SENGINEER
+16463 produce SENGINEER
 16463 place CTNK
 16463 produce CTNK
 16763 capture SENGINEER 122 27
+16763 place SENGINEER
+16763 produce SENGINEER
 16763 place CTNK
 16763 produce CTNK
 17063 capture SENGINEER 122 27
+17063 place SENGINEER
+17063 produce SENGINEER
 17063 place CTNK
 17063 produce CTNK
 17363 capture SENGINEER 122 27
+17363 place SENGINEER
+17363 produce SENGINEER
 17363 place CTNK
 17363 produce CTNK
 17663 capture SENGINEER 122 27

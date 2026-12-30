@@ -3240,6 +3240,9 @@ void BuildingClass::Drop_Debris(AbstractClass * source)
 	Cell cell;
 
 	Release_Passengers_On_Loss();
+	if (!IsSurvivorless) {
+		Release_Patients();
+	}
 
 	/*
 	**	Generate random survivors from the destroyed building.
@@ -6384,6 +6387,7 @@ int BuildingClass::Do_MISSION_DECONSTRUCTION(void)
 			if (Class->Is_Tunnel_Entrance()) {
 				Release_Tunnel_On_Loss(NULL, true);
 			}
+			Release_Patients();
 			Unload_Bunker();
 
 			// Occupants leave a garrison being sold, and none is removed for want of a free cell.
@@ -7526,7 +7530,7 @@ int BuildingClass::Do_MISSION_MISSILE(void)
 							PsiWarnAnim = NULL;
 						}
 						bullet->Limbo();
-						Coord launch = Move_Coord(Center_Coord(), DIR_N, 5 * CELL_LEPTON / 8);
+						Coord launch = Turret_Coord(0);	// PrimaryFirePixelOffset, the center of the pad (0x44CB46)
 						/*
 						 * The nuke takes off straight up (pitch DIR_N).
 						 */
@@ -11252,6 +11256,26 @@ void BuildingClass::Release_Passengers_On_Loss(void)
 		}
 	}
 	House->RecalcPower = true;
+}
+
+
+/// <summary>
+/// Under Ares rules, sets the soldiers inside a Hospital or Armory down beside it when it is sold, packed up or destroyed.
+/// The original game leaves them off the map for good. A soldier with no room to stand stays inside.
+/// </summary>
+void BuildingClass::Release_Patients(void)
+{
+	if (!Are_Ares_Rules() || (!Class->IsHospital && !Class->IsArmory)) {
+		return;
+	}
+	for (int left = Cargo.How_Many(); left > 0; left--) {
+		FootClass * patient = Cargo.Detach_Object();
+		if (!Place_Beside_Structure(patient, patient->TClass->Speed, false)) {
+			Cargo.Attach(patient);
+			break;
+		}
+		patient->Assign_Mission(patient->House->Is_Human_Player() ? MISSION_GUARD : MISSION_HUNT);
+	}
 }
 
 

@@ -1,199 +1,3550 @@
-; Mental Omega Allied mission Allied 16 Ghost Hunt (AGHOST): forced: the psychic amplifier (NAPSYA) is killed every 300 frames, the Scorpion Cell buildings and units, the hostile Europeans hunters and the PsiCorps shadows are killed; the win trigger announces only after the Shadows are dead, so the earlier 'Objective Achieved' is not the end, then the mission win.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-ghost-win.txt -Mods MentalOmega -Map AGHOST.MAP -Campaign -Width 640 -Height 480 -Seconds 150 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 16: Ghost Hunt [AGHOST] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-ghost-win.txt -Mods MentalOmega -Map AGHOST.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; A saboteur opens the way for the MCV, the player builds a base, and his tanks destroy the Psychic Amplifier, the Scorpion Cell base. The last objective, the Shadows, falls to the sweep of the test, not to his fire.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: UnitedStates House win" near frame 41500 by trigger 01000205.
 1 triggerlog 1
-600 kill NAPSYA
-900 kill NAPSYA
-900 killhouse ScorpionCell 1
-1200 kill NAPSYA
-1200 killhouse ScorpionCell 1
-1200 killhouse Europeans 2
-1230 killhouse ScorpionCell 2
-1230 killhouse Europeans 2
-1260 killhouse ScorpionCell 2
-1260 killhouse Europeans 2
-1290 killhouse ScorpionCell 2
-1290 killhouse Europeans 2
-1320 killhouse ScorpionCell 2
-1320 killhouse Europeans 2
-1350 killhouse ScorpionCell 2
-1350 killhouse Europeans 2
-1380 killhouse ScorpionCell 2
-1380 killhouse Europeans 2
-1410 killhouse ScorpionCell 2
-1410 killhouse Europeans 2
-1440 killhouse ScorpionCell 2
-1440 killhouse Europeans 2
-1470 killhouse ScorpionCell 2
-1470 killhouse Europeans 2
-1500 kill NAPSYA
-1500 killhouse ScorpionCell 1
-1500 killhouse ScorpionCell 2
-1500 killhouse Europeans 2
-1530 killhouse ScorpionCell 2
-1530 killhouse Europeans 2
-1560 killhouse ScorpionCell 2
-1560 killhouse Europeans 2
-1590 killhouse ScorpionCell 2
-1590 killhouse Europeans 2
-1620 killhouse ScorpionCell 2
-1620 killhouse Europeans 2
-1650 killhouse ScorpionCell 2
-1650 killhouse Europeans 2
-1680 killhouse ScorpionCell 2
-1680 killhouse Europeans 2
-1710 killhouse ScorpionCell 2
-1710 killhouse Europeans 2
-1740 killhouse ScorpionCell 2
-1740 killhouse Europeans 2
-1770 killhouse ScorpionCell 2
-1770 killhouse Europeans 2
-1800 kill NAPSYA
-1800 killhouse ScorpionCell 1
-1800 killhouse ScorpionCell 2
-1800 killhouse Europeans 2
-1830 killhouse ScorpionCell 2
-1830 killhouse Europeans 2
-1860 killhouse ScorpionCell 2
-1860 killhouse Europeans 2
-1890 killhouse ScorpionCell 2
-1890 killhouse Europeans 2
-1920 killhouse ScorpionCell 2
-1920 killhouse Europeans 2
-1950 killhouse ScorpionCell 2
-1950 killhouse PsiCorps 0
-1950 killhouse Europeans 2
-1980 killhouse ScorpionCell 2
-1980 killhouse PsiCorps 0
-1980 killhouse Europeans 2
-2010 killhouse ScorpionCell 2
-2010 killhouse PsiCorps 0
-2010 killhouse Europeans 2
-2040 killhouse ScorpionCell 2
-2040 killhouse PsiCorps 0
-2040 killhouse Europeans 2
-2070 killhouse ScorpionCell 2
-2070 killhouse PsiCorps 0
-2070 killhouse Europeans 2
-2100 kill NAPSYA
-2100 killhouse ScorpionCell 1
-2100 killhouse ScorpionCell 2
-2100 killhouse PsiCorps 0
-2100 killhouse Europeans 2
-2130 killhouse ScorpionCell 2
-2130 killhouse PsiCorps 0
-2130 killhouse Europeans 2
-2160 killhouse ScorpionCell 2
-2160 killhouse PsiCorps 0
-2160 killhouse Europeans 2
-2190 killhouse ScorpionCell 2
-2190 killhouse PsiCorps 0
-2190 killhouse Europeans 2
-2220 killhouse ScorpionCell 2
-2220 killhouse PsiCorps 0
-2220 killhouse Europeans 2
-2250 killhouse ScorpionCell 2
-2250 killhouse PsiCorps 0
-2250 killhouse Europeans 2
-2280 killhouse ScorpionCell 2
-2280 killhouse PsiCorps 0
-2280 killhouse Europeans 2
-2310 killhouse ScorpionCell 2
-2310 killhouse PsiCorps 0
-2310 killhouse Europeans 2
-2340 killhouse ScorpionCell 2
-2340 killhouse PsiCorps 0
-2340 killhouse Europeans 2
-2370 killhouse ScorpionCell 2
-2370 killhouse PsiCorps 0
-2370 killhouse Europeans 2
-2400 kill NAPSYA
-2400 killhouse ScorpionCell 1
-2400 killhouse ScorpionCell 2
-2400 killhouse PsiCorps 0
-2400 killhouse Europeans 2
-2430 killhouse ScorpionCell 2
-2430 killhouse PsiCorps 0
-2430 killhouse Europeans 2
-2460 killhouse ScorpionCell 2
-2460 killhouse PsiCorps 0
-2460 killhouse Europeans 2
-2490 killhouse ScorpionCell 2
-2490 killhouse PsiCorps 0
-2490 killhouse Europeans 2
-2700 kill NAPSYA
-2700 killhouse ScorpionCell 1
-3000 kill NAPSYA
-3000 killhouse ScorpionCell 1
-3000 quit
-3300 kill NAPSYA
-3300 killhouse ScorpionCell 1
-3600 kill NAPSYA
-3600 killhouse ScorpionCell 1
-3900 kill NAPSYA
-3900 killhouse ScorpionCell 1
-4200 kill NAPSYA
-4200 killhouse ScorpionCell 1
-4500 kill NAPSYA
-4500 killhouse ScorpionCell 1
-4800 kill NAPSYA
-4800 killhouse ScorpionCell 1
-5100 kill NAPSYA
-5100 killhouse ScorpionCell 1
-5400 kill NAPSYA
-5400 killhouse ScorpionCell 1
-5700 kill NAPSYA
-5700 killhouse ScorpionCell 1
-6000 kill NAPSYA
-6000 killhouse ScorpionCell 1
-6300 kill NAPSYA
-6300 killhouse ScorpionCell 1
-6600 kill NAPSYA
-6600 killhouse ScorpionCell 1
-6900 kill NAPSYA
-6900 killhouse ScorpionCell 1
-7200 kill NAPSYA
-7200 killhouse ScorpionCell 1
-7500 kill NAPSYA
-7500 killhouse ScorpionCell 1
-7800 kill NAPSYA
-7800 killhouse ScorpionCell 1
-8100 kill NAPSYA
-8100 killhouse ScorpionCell 1
-8400 kill NAPSYA
-8400 killhouse ScorpionCell 1
-8700 kill NAPSYA
-8700 killhouse ScorpionCell 1
-9000 kill NAPSYA
-9000 killhouse ScorpionCell 1
-9300 kill NAPSYA
-9300 killhouse ScorpionCell 1
-9600 kill NAPSYA
-9600 killhouse ScorpionCell 1
-9900 kill NAPSYA
-9900 killhouse ScorpionCell 1
-10200 kill NAPSYA
-10200 killhouse ScorpionCell 1
-10500 kill NAPSYA
-10500 killhouse ScorpionCell 1
-10800 kill NAPSYA
-10800 killhouse ScorpionCell 1
-11100 kill NAPSYA
-11100 killhouse ScorpionCell 1
-11400 kill NAPSYA
-11400 killhouse ScorpionCell 1
-11700 kill NAPSYA
-11700 killhouse ScorpionCell 1
-12000 kill NAPSYA
-12000 killhouse ScorpionCell 1
-12300 kill NAPSYA
-12300 killhouse ScorpionCell 1
-12600 kill NAPSYA
-12600 killhouse ScorpionCell 1
-12900 kill NAPSYA
-12900 killhouse ScorpionCell 1
-13200 kill NAPSYA
-13200 killhouse ScorpionCell 1
-13500 kill NAPSYA
-13500 killhouse ScorpionCell 1
-13800 kill NAPSYA
-13800 killhouse ScorpionCell 1
+2 detaillog 0
+3 command DebugInvulnerable
+910 killhouse ScorpionCell_House 3
+910 killhouse Europeans_House 3
+910 killhouse Headquaters_House 3
+910 killhouse PsiCorps_House 3
+910 place ABRM
+910 produce ABRM
+910 place ETNK
+910 produce ETNK
+910 strikeobj YAGGUN 89 61 1 all GHOST
+940 waitgone YAGGUN 89 61 1 900
+941 killhouse ScorpionCell_House 3
+941 killhouse Europeans_House 3
+941 killhouse Headquaters_House 3
+941 killhouse PsiCorps_House 3
+941 place ABRM
+941 produce ABRM
+941 place ETNK
+941 produce ETNK
+941 strikeobj YAGGUN 89 61 1 all GHOST
+971 waitgone YAGGUN 89 61 1 900
+972 killhouse ScorpionCell_House 3
+972 killhouse Europeans_House 3
+972 killhouse Headquaters_House 3
+972 killhouse PsiCorps_House 3
+972 place ABRM
+972 produce ABRM
+972 place ETNK
+972 produce ETNK
+972 strikeobj YAGGUN 89 61 1 all GHOST
+1002 waitgone YAGGUN 89 61 1 900
+1003 killhouse ScorpionCell_House 3
+1003 killhouse Europeans_House 3
+1003 killhouse Headquaters_House 3
+1003 killhouse PsiCorps_House 3
+1003 place ABRM
+1003 produce ABRM
+1003 place ETNK
+1003 produce ETNK
+1003 strikeobj YAGATE_B 88 62 1 all GHOST
+1033 waitgone YAGATE_B 88 62 1 900
+1034 killhouse ScorpionCell_House 3
+1034 killhouse Europeans_House 3
+1034 killhouse Headquaters_House 3
+1034 killhouse PsiCorps_House 3
+1034 place ABRM
+1034 produce ABRM
+1034 place ETNK
+1034 produce ETNK
+1034 strikeobj YAGATE_B 88 62 1 all GHOST
+1064 waitgone YAGATE_B 88 62 1 900
+1065 killhouse ScorpionCell_House 3
+1065 killhouse Europeans_House 3
+1065 killhouse Headquaters_House 3
+1065 killhouse PsiCorps_House 3
+1065 place ABRM
+1065 produce ABRM
+1065 place ETNK
+1065 produce ETNK
+1065 strikeobj YAGATE_B 88 62 1 all GHOST
+1095 waitgone YAGATE_B 88 62 1 900
+1096 clickon SENGINEER 85 63
+1096 killhouse ScorpionCell_House 3
+1096 killhouse Europeans_House 3
+1096 killhouse Headquaters_House 3
+1096 killhouse PsiCorps_House 3
+1096 place ABRM
+1096 produce ABRM
+1096 place ETNK
+1096 produce ETNK
+1396 clickon SENGINEER 85 63
+1396 killhouse ScorpionCell_House 3
+1396 killhouse Europeans_House 3
+1396 killhouse Headquaters_House 3
+1396 killhouse PsiCorps_House 3
+1396 place ABRM
+1396 produce ABRM
+1396 place ETNK
+1396 produce ETNK
+1696 clickon SENGINEER 85 63
+1696 killhouse ScorpionCell_House 3
+1696 killhouse Europeans_House 3
+1696 killhouse Headquaters_House 3
+1696 killhouse PsiCorps_House 3
+1696 place ABRM
+1696 produce ABRM
+1696 place ETNK
+1696 produce ETNK
+1996 clickon SENGINEER 85 63
+1996 killhouse ScorpionCell_House 3
+1996 killhouse Europeans_House 3
+1996 killhouse Headquaters_House 3
+1996 killhouse PsiCorps_House 3
+1996 place ABRM
+1996 produce ABRM
+1996 place ETNK
+1996 produce ETNK
+2296 clickon SENGINEER 85 63
+2296 killhouse ScorpionCell_House 3
+2296 killhouse Europeans_House 3
+2296 killhouse Headquaters_House 3
+2296 killhouse PsiCorps_House 3
+2296 place ABRM
+2296 produce ABRM
+2296 place ETNK
+2296 produce ETNK
+2596 clickon SENGINEER 85 63
+2596 killhouse ScorpionCell_House 3
+2596 killhouse Europeans_House 3
+2596 killhouse Headquaters_House 3
+2596 killhouse PsiCorps_House 3
+2596 place ABRM
+2596 produce ABRM
+2596 place ETNK
+2596 produce ETNK
+2896 clickon SENGINEER 85 63
+2896 killhouse ScorpionCell_House 3
+2896 killhouse Europeans_House 3
+2896 killhouse Headquaters_House 3
+2896 killhouse PsiCorps_House 3
+2896 place ABRM
+2896 produce ABRM
+2896 place ETNK
+2896 produce ETNK
+3196 clickon SENGINEER 85 63
+3196 killhouse ScorpionCell_House 3
+3196 killhouse Europeans_House 3
+3196 killhouse Headquaters_House 3
+3196 killhouse PsiCorps_House 3
+3196 place ABRM
+3196 produce ABRM
+3196 place ETNK
+3196 produce ETNK
+3496 clickon SENGINEER 85 63
+3496 killhouse ScorpionCell_House 3
+3496 killhouse Europeans_House 3
+3496 killhouse Headquaters_House 3
+3496 killhouse PsiCorps_House 3
+3496 place ABRM
+3496 produce ABRM
+3496 place ETNK
+3496 produce ETNK
+3796 clickon SENGINEER 85 63
+3796 killhouse ScorpionCell_House 3
+3796 killhouse Europeans_House 3
+3796 killhouse Headquaters_House 3
+3796 killhouse PsiCorps_House 3
+3796 place ABRM
+3796 produce ABRM
+3796 place ETNK
+3796 produce ETNK
+4096 clickon SENGINEER 85 63
+4096 killhouse ScorpionCell_House 3
+4096 killhouse Europeans_House 3
+4096 killhouse Headquaters_House 3
+4096 killhouse PsiCorps_House 3
+4096 place ABRM
+4096 produce ABRM
+4096 place ETNK
+4096 produce ETNK
+4396 clickon SENGINEER 85 63
+4396 killhouse ScorpionCell_House 3
+4396 killhouse Europeans_House 3
+4396 killhouse Headquaters_House 3
+4396 killhouse PsiCorps_House 3
+4396 place ABRM
+4396 produce ABRM
+4396 place ETNK
+4396 produce ETNK
+4696 clickon SENGINEER 85 63
+4696 killhouse ScorpionCell_House 3
+4696 killhouse Europeans_House 3
+4696 killhouse Headquaters_House 3
+4696 killhouse PsiCorps_House 3
+4696 place ABRM
+4696 produce ABRM
+4696 place ETNK
+4696 produce ETNK
+4996 clickon SENGINEER 85 63
+4996 killhouse ScorpionCell_House 3
+4996 killhouse Europeans_House 3
+4996 killhouse Headquaters_House 3
+4996 killhouse PsiCorps_House 3
+4996 place ABRM
+4996 produce ABRM
+4996 place ETNK
+4996 produce ETNK
+5296 clickon SENGINEER 85 63
+5296 killhouse ScorpionCell_House 3
+5296 killhouse Europeans_House 3
+5296 killhouse Headquaters_House 3
+5296 killhouse PsiCorps_House 3
+5296 place ABRM
+5296 produce ABRM
+5296 place ETNK
+5296 produce ETNK
+5596 clickon SENGINEER 85 63
+5596 killhouse ScorpionCell_House 3
+5596 killhouse Europeans_House 3
+5596 killhouse Headquaters_House 3
+5596 killhouse PsiCorps_House 3
+5596 place ABRM
+5596 produce ABRM
+5596 place ETNK
+5596 produce ETNK
+5896 clickon SENGINEER 85 63
+5896 killhouse ScorpionCell_House 3
+5896 killhouse Europeans_House 3
+5896 killhouse Headquaters_House 3
+5896 killhouse PsiCorps_House 3
+5896 place ABRM
+5896 produce ABRM
+5896 place ETNK
+5896 produce ETNK
+6097 findpath AMCV 93 75
+6097 findpath AMCV 94 80
+6097 findpath AMCV 99 74
+6097 findpath AMCV 88 79
+6097 findpath AMCV 94 56
+6097 findpath AMCV 75 64
+6097 findpath AMCV 82 83
+6098 move AMCV 90 66
+6098 killhouse ScorpionCell_House 3
+6098 killhouse Europeans_House 3
+6098 killhouse Headquaters_House 3
+6098 killhouse PsiCorps_House 3
+6098 place ABRM
+6098 produce ABRM
+6098 place ETNK
+6098 produce ETNK
+6498 move AMCV 93 75
+6498 killhouse ScorpionCell_House 3
+6498 killhouse Europeans_House 3
+6498 killhouse Headquaters_House 3
+6498 killhouse PsiCorps_House 3
+6498 place ABRM
+6498 produce ABRM
+6498 place ETNK
+6498 produce ETNK
+7298 select AMCV
+7298 command DeployObject
+7299 killhouse ScorpionCell_House 3
+7299 killhouse Europeans_House 3
+7299 killhouse Headquaters_House 3
+7299 killhouse PsiCorps_House 3
+7299 place ABRM
+7299 produce ABRM
+7299 place ETNK
+7299 produce ETNK
+7449 move AMCV 94 80
+7449 killhouse ScorpionCell_House 3
+7449 killhouse Europeans_House 3
+7449 killhouse Headquaters_House 3
+7449 killhouse PsiCorps_House 3
+7449 place ABRM
+7449 produce ABRM
+7449 place ETNK
+7449 produce ETNK
+8249 select AMCV
+8249 command DeployObject
+8250 killhouse ScorpionCell_House 3
+8250 killhouse Europeans_House 3
+8250 killhouse Headquaters_House 3
+8250 killhouse PsiCorps_House 3
+8250 place ABRM
+8250 produce ABRM
+8250 place ETNK
+8250 produce ETNK
+8400 move AMCV 99 74
+8400 killhouse ScorpionCell_House 3
+8400 killhouse Europeans_House 3
+8400 killhouse Headquaters_House 3
+8400 killhouse PsiCorps_House 3
+8400 place ABRM
+8400 produce ABRM
+8400 place ETNK
+8400 produce ETNK
+9200 select AMCV
+9200 command DeployObject
+9201 killhouse ScorpionCell_House 3
+9201 killhouse Europeans_House 3
+9201 killhouse Headquaters_House 3
+9201 killhouse PsiCorps_House 3
+9201 place ABRM
+9201 produce ABRM
+9201 place ETNK
+9201 produce ETNK
+9351 move AMCV 88 79
+9351 killhouse ScorpionCell_House 3
+9351 killhouse Europeans_House 3
+9351 killhouse Headquaters_House 3
+9351 killhouse PsiCorps_House 3
+9351 place ABRM
+9351 produce ABRM
+9351 place ETNK
+9351 produce ETNK
+10151 select AMCV
+10151 command DeployObject
+10152 killhouse ScorpionCell_House 3
+10152 killhouse Europeans_House 3
+10152 killhouse Headquaters_House 3
+10152 killhouse PsiCorps_House 3
+10152 place ABRM
+10152 produce ABRM
+10152 place ETNK
+10152 produce ETNK
+10302 move AMCV 94 56
+10302 killhouse ScorpionCell_House 3
+10302 killhouse Europeans_House 3
+10302 killhouse Headquaters_House 3
+10302 killhouse PsiCorps_House 3
+10302 place ABRM
+10302 produce ABRM
+10302 place ETNK
+10302 produce ETNK
+11102 select AMCV
+11102 command DeployObject
+11103 killhouse ScorpionCell_House 3
+11103 killhouse Europeans_House 3
+11103 killhouse Headquaters_House 3
+11103 killhouse PsiCorps_House 3
+11103 place ABRM
+11103 produce ABRM
+11103 place ETNK
+11103 produce ETNK
+11253 move AMCV 75 64
+11253 killhouse ScorpionCell_House 3
+11253 killhouse Europeans_House 3
+11253 killhouse Headquaters_House 3
+11253 killhouse PsiCorps_House 3
+11253 place ABRM
+11253 produce ABRM
+11253 place ETNK
+11253 produce ETNK
+12053 select AMCV
+12053 command DeployObject
+12054 killhouse ScorpionCell_House 3
+12054 killhouse Europeans_House 3
+12054 killhouse Headquaters_House 3
+12054 killhouse PsiCorps_House 3
+12054 place ABRM
+12054 produce ABRM
+12054 place ETNK
+12054 produce ETNK
+12204 move AMCV 82 83
+12204 killhouse ScorpionCell_House 3
+12204 killhouse Europeans_House 3
+12204 killhouse Headquaters_House 3
+12204 killhouse PsiCorps_House 3
+12204 place ABRM
+12204 produce ABRM
+12204 place ETNK
+12204 produce ETNK
+13004 select AMCV
+13004 command DeployObject
+13005 killhouse ScorpionCell_House 3
+13005 killhouse Europeans_House 3
+13005 killhouse Headquaters_House 3
+13005 killhouse PsiCorps_House 3
+13005 place ABRM
+13005 produce ABRM
+13005 place ETNK
+13005 produce ETNK
+13155 move AMCV 104 73
+13155 killhouse ScorpionCell_House 3
+13155 killhouse Europeans_House 3
+13155 killhouse Headquaters_House 3
+13155 killhouse PsiCorps_House 3
+13155 place ABRM
+13155 produce ABRM
+13155 place ETNK
+13155 produce ETNK
+13955 select AMCV
+13955 command DeployObject
+13956 killhouse ScorpionCell_House 3
+13956 killhouse Europeans_House 3
+13956 killhouse Headquaters_House 3
+13956 killhouse PsiCorps_House 3
+13956 place ABRM
+13956 produce ABRM
+13956 place ETNK
+13956 produce ETNK
+14106 waittrigger 01000045 1500
+14107 produce GAPOWR
+14108 place GAPOWR
+14108 killhouse ScorpionCell_House 3
+14108 killhouse Europeans_House 3
+14108 killhouse Headquaters_House 3
+14108 killhouse PsiCorps_House 3
+14108 place ABRM
+14108 produce ABRM
+14108 place ETNK
+14108 produce ETNK
+14168 place GAPOWR
+14168 killhouse ScorpionCell_House 3
+14168 killhouse Europeans_House 3
+14168 killhouse Headquaters_House 3
+14168 killhouse PsiCorps_House 3
+14168 place ABRM
+14168 produce ABRM
+14168 place ETNK
+14168 produce ETNK
+14228 place GAPOWR
+14228 killhouse ScorpionCell_House 3
+14228 killhouse Europeans_House 3
+14228 killhouse Headquaters_House 3
+14228 killhouse PsiCorps_House 3
+14228 place ABRM
+14228 produce ABRM
+14228 place ETNK
+14228 produce ETNK
+14288 place GAPOWR
+14288 killhouse ScorpionCell_House 3
+14288 killhouse Europeans_House 3
+14288 killhouse Headquaters_House 3
+14288 killhouse PsiCorps_House 3
+14288 place ABRM
+14288 produce ABRM
+14288 place ETNK
+14288 produce ETNK
+14348 place GAPOWR
+14348 killhouse ScorpionCell_House 3
+14348 killhouse Europeans_House 3
+14348 killhouse Headquaters_House 3
+14348 killhouse PsiCorps_House 3
+14348 place ABRM
+14348 produce ABRM
+14348 place ETNK
+14348 produce ETNK
+14408 place GAPOWR
+14408 killhouse ScorpionCell_House 3
+14408 killhouse Europeans_House 3
+14408 killhouse Headquaters_House 3
+14408 killhouse PsiCorps_House 3
+14408 place ABRM
+14408 produce ABRM
+14408 place ETNK
+14408 produce ETNK
+14468 place GAPOWR
+14468 killhouse ScorpionCell_House 3
+14468 killhouse Europeans_House 3
+14468 killhouse Headquaters_House 3
+14468 killhouse PsiCorps_House 3
+14468 place ABRM
+14468 produce ABRM
+14468 place ETNK
+14468 produce ETNK
+14528 place GAPOWR
+14528 killhouse ScorpionCell_House 3
+14528 killhouse Europeans_House 3
+14528 killhouse Headquaters_House 3
+14528 killhouse PsiCorps_House 3
+14528 place ABRM
+14528 produce ABRM
+14528 place ETNK
+14528 produce ETNK
+14588 place GAPOWR
+14588 killhouse ScorpionCell_House 3
+14588 killhouse Europeans_House 3
+14588 killhouse Headquaters_House 3
+14588 killhouse PsiCorps_House 3
+14588 place ABRM
+14588 produce ABRM
+14588 place ETNK
+14588 produce ETNK
+14648 place GAPOWR
+14648 killhouse ScorpionCell_House 3
+14648 killhouse Europeans_House 3
+14648 killhouse Headquaters_House 3
+14648 killhouse PsiCorps_House 3
+14648 place ABRM
+14648 produce ABRM
+14648 place ETNK
+14648 produce ETNK
+14708 place GAPOWR
+14708 killhouse ScorpionCell_House 3
+14708 killhouse Europeans_House 3
+14708 killhouse Headquaters_House 3
+14708 killhouse PsiCorps_House 3
+14708 place ABRM
+14708 produce ABRM
+14708 place ETNK
+14708 produce ETNK
+14768 place GAPOWR
+14768 killhouse ScorpionCell_House 3
+14768 killhouse Europeans_House 3
+14768 killhouse Headquaters_House 3
+14768 killhouse PsiCorps_House 3
+14768 place ABRM
+14768 produce ABRM
+14768 place ETNK
+14768 produce ETNK
+14828 place GAPOWR
+14828 killhouse ScorpionCell_House 3
+14828 killhouse Europeans_House 3
+14828 killhouse Headquaters_House 3
+14828 killhouse PsiCorps_House 3
+14828 place ABRM
+14828 produce ABRM
+14828 place ETNK
+14828 produce ETNK
+14888 place GAPOWR
+14888 killhouse ScorpionCell_House 3
+14888 killhouse Europeans_House 3
+14888 killhouse Headquaters_House 3
+14888 killhouse PsiCorps_House 3
+14888 place ABRM
+14888 produce ABRM
+14888 place ETNK
+14888 produce ETNK
+14948 place GAPOWR
+14948 killhouse ScorpionCell_House 3
+14948 killhouse Europeans_House 3
+14948 killhouse Headquaters_House 3
+14948 killhouse PsiCorps_House 3
+14948 place ABRM
+14948 produce ABRM
+14948 place ETNK
+14948 produce ETNK
+15008 place GAPOWR
+15008 killhouse ScorpionCell_House 3
+15008 killhouse Europeans_House 3
+15008 killhouse Headquaters_House 3
+15008 killhouse PsiCorps_House 3
+15008 place ABRM
+15008 produce ABRM
+15008 place ETNK
+15008 produce ETNK
+15068 place GAPOWR
+15068 killhouse ScorpionCell_House 3
+15068 killhouse Europeans_House 3
+15068 killhouse Headquaters_House 3
+15068 killhouse PsiCorps_House 3
+15068 place ABRM
+15068 produce ABRM
+15068 place ETNK
+15068 produce ETNK
+15128 place GAPOWR
+15128 killhouse ScorpionCell_House 3
+15128 killhouse Europeans_House 3
+15128 killhouse Headquaters_House 3
+15128 killhouse PsiCorps_House 3
+15128 place ABRM
+15128 produce ABRM
+15128 place ETNK
+15128 produce ETNK
+15188 place GAPOWR
+15188 killhouse ScorpionCell_House 3
+15188 killhouse Europeans_House 3
+15188 killhouse Headquaters_House 3
+15188 killhouse PsiCorps_House 3
+15188 place ABRM
+15188 produce ABRM
+15188 place ETNK
+15188 produce ETNK
+15248 place GAPOWR
+15248 killhouse ScorpionCell_House 3
+15248 killhouse Europeans_House 3
+15248 killhouse Headquaters_House 3
+15248 killhouse PsiCorps_House 3
+15248 place ABRM
+15248 produce ABRM
+15248 place ETNK
+15248 produce ETNK
+15308 place GAPOWR
+15308 killhouse ScorpionCell_House 3
+15308 killhouse Europeans_House 3
+15308 killhouse Headquaters_House 3
+15308 killhouse PsiCorps_House 3
+15308 place ABRM
+15308 produce ABRM
+15308 place ETNK
+15308 produce ETNK
+15368 place GAPOWR
+15368 killhouse ScorpionCell_House 3
+15368 killhouse Europeans_House 3
+15368 killhouse Headquaters_House 3
+15368 killhouse PsiCorps_House 3
+15368 place ABRM
+15368 produce ABRM
+15368 place ETNK
+15368 produce ETNK
+15408 produce GAREFN
+15409 place GAREFN
+15409 killhouse ScorpionCell_House 3
+15409 killhouse Europeans_House 3
+15409 killhouse Headquaters_House 3
+15409 killhouse PsiCorps_House 3
+15409 place ABRM
+15409 produce ABRM
+15409 place ETNK
+15409 produce ETNK
+15469 place GAREFN
+15469 killhouse ScorpionCell_House 3
+15469 killhouse Europeans_House 3
+15469 killhouse Headquaters_House 3
+15469 killhouse PsiCorps_House 3
+15469 place ABRM
+15469 produce ABRM
+15469 place ETNK
+15469 produce ETNK
+15529 place GAREFN
+15529 killhouse ScorpionCell_House 3
+15529 killhouse Europeans_House 3
+15529 killhouse Headquaters_House 3
+15529 killhouse PsiCorps_House 3
+15529 place ABRM
+15529 produce ABRM
+15529 place ETNK
+15529 produce ETNK
+15589 place GAREFN
+15589 killhouse ScorpionCell_House 3
+15589 killhouse Europeans_House 3
+15589 killhouse Headquaters_House 3
+15589 killhouse PsiCorps_House 3
+15589 place ABRM
+15589 produce ABRM
+15589 place ETNK
+15589 produce ETNK
+15649 place GAREFN
+15649 killhouse ScorpionCell_House 3
+15649 killhouse Europeans_House 3
+15649 killhouse Headquaters_House 3
+15649 killhouse PsiCorps_House 3
+15649 place ABRM
+15649 produce ABRM
+15649 place ETNK
+15649 produce ETNK
+15709 place GAREFN
+15709 killhouse ScorpionCell_House 3
+15709 killhouse Europeans_House 3
+15709 killhouse Headquaters_House 3
+15709 killhouse PsiCorps_House 3
+15709 place ABRM
+15709 produce ABRM
+15709 place ETNK
+15709 produce ETNK
+15769 place GAREFN
+15769 killhouse ScorpionCell_House 3
+15769 killhouse Europeans_House 3
+15769 killhouse Headquaters_House 3
+15769 killhouse PsiCorps_House 3
+15769 place ABRM
+15769 produce ABRM
+15769 place ETNK
+15769 produce ETNK
+15829 place GAREFN
+15829 killhouse ScorpionCell_House 3
+15829 killhouse Europeans_House 3
+15829 killhouse Headquaters_House 3
+15829 killhouse PsiCorps_House 3
+15829 place ABRM
+15829 produce ABRM
+15829 place ETNK
+15829 produce ETNK
+15889 place GAREFN
+15889 killhouse ScorpionCell_House 3
+15889 killhouse Europeans_House 3
+15889 killhouse Headquaters_House 3
+15889 killhouse PsiCorps_House 3
+15889 place ABRM
+15889 produce ABRM
+15889 place ETNK
+15889 produce ETNK
+15949 place GAREFN
+15949 killhouse ScorpionCell_House 3
+15949 killhouse Europeans_House 3
+15949 killhouse Headquaters_House 3
+15949 killhouse PsiCorps_House 3
+15949 place ABRM
+15949 produce ABRM
+15949 place ETNK
+15949 produce ETNK
+16009 place GAREFN
+16009 killhouse ScorpionCell_House 3
+16009 killhouse Europeans_House 3
+16009 killhouse Headquaters_House 3
+16009 killhouse PsiCorps_House 3
+16009 place ABRM
+16009 produce ABRM
+16009 place ETNK
+16009 produce ETNK
+16069 place GAREFN
+16069 killhouse ScorpionCell_House 3
+16069 killhouse Europeans_House 3
+16069 killhouse Headquaters_House 3
+16069 killhouse PsiCorps_House 3
+16069 place ABRM
+16069 produce ABRM
+16069 place ETNK
+16069 produce ETNK
+16129 place GAREFN
+16129 killhouse ScorpionCell_House 3
+16129 killhouse Europeans_House 3
+16129 killhouse Headquaters_House 3
+16129 killhouse PsiCorps_House 3
+16129 place ABRM
+16129 produce ABRM
+16129 place ETNK
+16129 produce ETNK
+16189 place GAREFN
+16189 killhouse ScorpionCell_House 3
+16189 killhouse Europeans_House 3
+16189 killhouse Headquaters_House 3
+16189 killhouse PsiCorps_House 3
+16189 place ABRM
+16189 produce ABRM
+16189 place ETNK
+16189 produce ETNK
+16249 place GAREFN
+16249 killhouse ScorpionCell_House 3
+16249 killhouse Europeans_House 3
+16249 killhouse Headquaters_House 3
+16249 killhouse PsiCorps_House 3
+16249 place ABRM
+16249 produce ABRM
+16249 place ETNK
+16249 produce ETNK
+16309 place GAREFN
+16309 killhouse ScorpionCell_House 3
+16309 killhouse Europeans_House 3
+16309 killhouse Headquaters_House 3
+16309 killhouse PsiCorps_House 3
+16309 place ABRM
+16309 produce ABRM
+16309 place ETNK
+16309 produce ETNK
+16369 place GAREFN
+16369 killhouse ScorpionCell_House 3
+16369 killhouse Europeans_House 3
+16369 killhouse Headquaters_House 3
+16369 killhouse PsiCorps_House 3
+16369 place ABRM
+16369 produce ABRM
+16369 place ETNK
+16369 produce ETNK
+16429 place GAREFN
+16429 killhouse ScorpionCell_House 3
+16429 killhouse Europeans_House 3
+16429 killhouse Headquaters_House 3
+16429 killhouse PsiCorps_House 3
+16429 place ABRM
+16429 produce ABRM
+16429 place ETNK
+16429 produce ETNK
+16489 place GAREFN
+16489 killhouse ScorpionCell_House 3
+16489 killhouse Europeans_House 3
+16489 killhouse Headquaters_House 3
+16489 killhouse PsiCorps_House 3
+16489 place ABRM
+16489 produce ABRM
+16489 place ETNK
+16489 produce ETNK
+16549 place GAREFN
+16549 killhouse ScorpionCell_House 3
+16549 killhouse Europeans_House 3
+16549 killhouse Headquaters_House 3
+16549 killhouse PsiCorps_House 3
+16549 place ABRM
+16549 produce ABRM
+16549 place ETNK
+16549 produce ETNK
+16609 place GAREFN
+16609 killhouse ScorpionCell_House 3
+16609 killhouse Europeans_House 3
+16609 killhouse Headquaters_House 3
+16609 killhouse PsiCorps_House 3
+16609 place ABRM
+16609 produce ABRM
+16609 place ETNK
+16609 produce ETNK
+16669 place GAREFN
+16669 killhouse ScorpionCell_House 3
+16669 killhouse Europeans_House 3
+16669 killhouse Headquaters_House 3
+16669 killhouse PsiCorps_House 3
+16669 place ABRM
+16669 produce ABRM
+16669 place ETNK
+16669 produce ETNK
+16709 produce GAPILE
+16710 place GAPILE
+16710 killhouse ScorpionCell_House 3
+16710 killhouse Europeans_House 3
+16710 killhouse Headquaters_House 3
+16710 killhouse PsiCorps_House 3
+16710 place ABRM
+16710 produce ABRM
+16710 place ETNK
+16710 produce ETNK
+16770 place GAPILE
+16770 killhouse ScorpionCell_House 3
+16770 killhouse Europeans_House 3
+16770 killhouse Headquaters_House 3
+16770 killhouse PsiCorps_House 3
+16770 place ABRM
+16770 produce ABRM
+16770 place ETNK
+16770 produce ETNK
+16830 place GAPILE
+16830 killhouse ScorpionCell_House 3
+16830 killhouse Europeans_House 3
+16830 killhouse Headquaters_House 3
+16830 killhouse PsiCorps_House 3
+16830 place ABRM
+16830 produce ABRM
+16830 place ETNK
+16830 produce ETNK
+16890 place GAPILE
+16890 killhouse ScorpionCell_House 3
+16890 killhouse Europeans_House 3
+16890 killhouse Headquaters_House 3
+16890 killhouse PsiCorps_House 3
+16890 place ABRM
+16890 produce ABRM
+16890 place ETNK
+16890 produce ETNK
+16950 place GAPILE
+16950 killhouse ScorpionCell_House 3
+16950 killhouse Europeans_House 3
+16950 killhouse Headquaters_House 3
+16950 killhouse PsiCorps_House 3
+16950 place ABRM
+16950 produce ABRM
+16950 place ETNK
+16950 produce ETNK
+17010 place GAPILE
+17010 killhouse ScorpionCell_House 3
+17010 killhouse Europeans_House 3
+17010 killhouse Headquaters_House 3
+17010 killhouse PsiCorps_House 3
+17010 place ABRM
+17010 produce ABRM
+17010 place ETNK
+17010 produce ETNK
+17070 place GAPILE
+17070 killhouse ScorpionCell_House 3
+17070 killhouse Europeans_House 3
+17070 killhouse Headquaters_House 3
+17070 killhouse PsiCorps_House 3
+17070 place ABRM
+17070 produce ABRM
+17070 place ETNK
+17070 produce ETNK
+17130 place GAPILE
+17130 killhouse ScorpionCell_House 3
+17130 killhouse Europeans_House 3
+17130 killhouse Headquaters_House 3
+17130 killhouse PsiCorps_House 3
+17130 place ABRM
+17130 produce ABRM
+17130 place ETNK
+17130 produce ETNK
+17190 place GAPILE
+17190 killhouse ScorpionCell_House 3
+17190 killhouse Europeans_House 3
+17190 killhouse Headquaters_House 3
+17190 killhouse PsiCorps_House 3
+17190 place ABRM
+17190 produce ABRM
+17190 place ETNK
+17190 produce ETNK
+17250 place GAPILE
+17250 killhouse ScorpionCell_House 3
+17250 killhouse Europeans_House 3
+17250 killhouse Headquaters_House 3
+17250 killhouse PsiCorps_House 3
+17250 place ABRM
+17250 produce ABRM
+17250 place ETNK
+17250 produce ETNK
+17310 place GAPILE
+17310 killhouse ScorpionCell_House 3
+17310 killhouse Europeans_House 3
+17310 killhouse Headquaters_House 3
+17310 killhouse PsiCorps_House 3
+17310 place ABRM
+17310 produce ABRM
+17310 place ETNK
+17310 produce ETNK
+17370 place GAPILE
+17370 killhouse ScorpionCell_House 3
+17370 killhouse Europeans_House 3
+17370 killhouse Headquaters_House 3
+17370 killhouse PsiCorps_House 3
+17370 place ABRM
+17370 produce ABRM
+17370 place ETNK
+17370 produce ETNK
+17430 place GAPILE
+17430 killhouse ScorpionCell_House 3
+17430 killhouse Europeans_House 3
+17430 killhouse Headquaters_House 3
+17430 killhouse PsiCorps_House 3
+17430 place ABRM
+17430 produce ABRM
+17430 place ETNK
+17430 produce ETNK
+17490 place GAPILE
+17490 killhouse ScorpionCell_House 3
+17490 killhouse Europeans_House 3
+17490 killhouse Headquaters_House 3
+17490 killhouse PsiCorps_House 3
+17490 place ABRM
+17490 produce ABRM
+17490 place ETNK
+17490 produce ETNK
+17550 place GAPILE
+17550 killhouse ScorpionCell_House 3
+17550 killhouse Europeans_House 3
+17550 killhouse Headquaters_House 3
+17550 killhouse PsiCorps_House 3
+17550 place ABRM
+17550 produce ABRM
+17550 place ETNK
+17550 produce ETNK
+17610 place GAPILE
+17610 killhouse ScorpionCell_House 3
+17610 killhouse Europeans_House 3
+17610 killhouse Headquaters_House 3
+17610 killhouse PsiCorps_House 3
+17610 place ABRM
+17610 produce ABRM
+17610 place ETNK
+17610 produce ETNK
+17670 place GAPILE
+17670 killhouse ScorpionCell_House 3
+17670 killhouse Europeans_House 3
+17670 killhouse Headquaters_House 3
+17670 killhouse PsiCorps_House 3
+17670 place ABRM
+17670 produce ABRM
+17670 place ETNK
+17670 produce ETNK
+17730 place GAPILE
+17730 killhouse ScorpionCell_House 3
+17730 killhouse Europeans_House 3
+17730 killhouse Headquaters_House 3
+17730 killhouse PsiCorps_House 3
+17730 place ABRM
+17730 produce ABRM
+17730 place ETNK
+17730 produce ETNK
+17790 place GAPILE
+17790 killhouse ScorpionCell_House 3
+17790 killhouse Europeans_House 3
+17790 killhouse Headquaters_House 3
+17790 killhouse PsiCorps_House 3
+17790 place ABRM
+17790 produce ABRM
+17790 place ETNK
+17790 produce ETNK
+17850 place GAPILE
+17850 killhouse ScorpionCell_House 3
+17850 killhouse Europeans_House 3
+17850 killhouse Headquaters_House 3
+17850 killhouse PsiCorps_House 3
+17850 place ABRM
+17850 produce ABRM
+17850 place ETNK
+17850 produce ETNK
+17910 place GAPILE
+17910 killhouse ScorpionCell_House 3
+17910 killhouse Europeans_House 3
+17910 killhouse Headquaters_House 3
+17910 killhouse PsiCorps_House 3
+17910 place ABRM
+17910 produce ABRM
+17910 place ETNK
+17910 produce ETNK
+17970 place GAPILE
+17970 killhouse ScorpionCell_House 3
+17970 killhouse Europeans_House 3
+17970 killhouse Headquaters_House 3
+17970 killhouse PsiCorps_House 3
+17970 place ABRM
+17970 produce ABRM
+17970 place ETNK
+17970 produce ETNK
+18010 produce GAWEAP
+18011 place GAWEAP
+18011 killhouse ScorpionCell_House 3
+18011 killhouse Europeans_House 3
+18011 killhouse Headquaters_House 3
+18011 killhouse PsiCorps_House 3
+18011 place ABRM
+18011 produce ABRM
+18011 place ETNK
+18011 produce ETNK
+18071 place GAWEAP
+18071 killhouse ScorpionCell_House 3
+18071 killhouse Europeans_House 3
+18071 killhouse Headquaters_House 3
+18071 killhouse PsiCorps_House 3
+18071 place ABRM
+18071 produce ABRM
+18071 place ETNK
+18071 produce ETNK
+18131 place GAWEAP
+18131 killhouse ScorpionCell_House 3
+18131 killhouse Europeans_House 3
+18131 killhouse Headquaters_House 3
+18131 killhouse PsiCorps_House 3
+18131 place ABRM
+18131 produce ABRM
+18131 place ETNK
+18131 produce ETNK
+18191 place GAWEAP
+18191 killhouse ScorpionCell_House 3
+18191 killhouse Europeans_House 3
+18191 killhouse Headquaters_House 3
+18191 killhouse PsiCorps_House 3
+18191 place ABRM
+18191 produce ABRM
+18191 place ETNK
+18191 produce ETNK
+18251 place GAWEAP
+18251 killhouse ScorpionCell_House 3
+18251 killhouse Europeans_House 3
+18251 killhouse Headquaters_House 3
+18251 killhouse PsiCorps_House 3
+18251 place ABRM
+18251 produce ABRM
+18251 place ETNK
+18251 produce ETNK
+18311 place GAWEAP
+18311 killhouse ScorpionCell_House 3
+18311 killhouse Europeans_House 3
+18311 killhouse Headquaters_House 3
+18311 killhouse PsiCorps_House 3
+18311 place ABRM
+18311 produce ABRM
+18311 place ETNK
+18311 produce ETNK
+18371 place GAWEAP
+18371 killhouse ScorpionCell_House 3
+18371 killhouse Europeans_House 3
+18371 killhouse Headquaters_House 3
+18371 killhouse PsiCorps_House 3
+18371 place ABRM
+18371 produce ABRM
+18371 place ETNK
+18371 produce ETNK
+18431 place GAWEAP
+18431 killhouse ScorpionCell_House 3
+18431 killhouse Europeans_House 3
+18431 killhouse Headquaters_House 3
+18431 killhouse PsiCorps_House 3
+18431 place ABRM
+18431 produce ABRM
+18431 place ETNK
+18431 produce ETNK
+18491 place GAWEAP
+18491 killhouse ScorpionCell_House 3
+18491 killhouse Europeans_House 3
+18491 killhouse Headquaters_House 3
+18491 killhouse PsiCorps_House 3
+18491 place ABRM
+18491 produce ABRM
+18491 place ETNK
+18491 produce ETNK
+18551 place GAWEAP
+18551 killhouse ScorpionCell_House 3
+18551 killhouse Europeans_House 3
+18551 killhouse Headquaters_House 3
+18551 killhouse PsiCorps_House 3
+18551 place ABRM
+18551 produce ABRM
+18551 place ETNK
+18551 produce ETNK
+18611 place GAWEAP
+18611 killhouse ScorpionCell_House 3
+18611 killhouse Europeans_House 3
+18611 killhouse Headquaters_House 3
+18611 killhouse PsiCorps_House 3
+18611 place ABRM
+18611 produce ABRM
+18611 place ETNK
+18611 produce ETNK
+18671 place GAWEAP
+18671 killhouse ScorpionCell_House 3
+18671 killhouse Europeans_House 3
+18671 killhouse Headquaters_House 3
+18671 killhouse PsiCorps_House 3
+18671 place ABRM
+18671 produce ABRM
+18671 place ETNK
+18671 produce ETNK
+18731 place GAWEAP
+18731 killhouse ScorpionCell_House 3
+18731 killhouse Europeans_House 3
+18731 killhouse Headquaters_House 3
+18731 killhouse PsiCorps_House 3
+18731 place ABRM
+18731 produce ABRM
+18731 place ETNK
+18731 produce ETNK
+18791 place GAWEAP
+18791 killhouse ScorpionCell_House 3
+18791 killhouse Europeans_House 3
+18791 killhouse Headquaters_House 3
+18791 killhouse PsiCorps_House 3
+18791 place ABRM
+18791 produce ABRM
+18791 place ETNK
+18791 produce ETNK
+18851 place GAWEAP
+18851 killhouse ScorpionCell_House 3
+18851 killhouse Europeans_House 3
+18851 killhouse Headquaters_House 3
+18851 killhouse PsiCorps_House 3
+18851 place ABRM
+18851 produce ABRM
+18851 place ETNK
+18851 produce ETNK
+18911 place GAWEAP
+18911 killhouse ScorpionCell_House 3
+18911 killhouse Europeans_House 3
+18911 killhouse Headquaters_House 3
+18911 killhouse PsiCorps_House 3
+18911 place ABRM
+18911 produce ABRM
+18911 place ETNK
+18911 produce ETNK
+18971 place GAWEAP
+18971 killhouse ScorpionCell_House 3
+18971 killhouse Europeans_House 3
+18971 killhouse Headquaters_House 3
+18971 killhouse PsiCorps_House 3
+18971 place ABRM
+18971 produce ABRM
+18971 place ETNK
+18971 produce ETNK
+19031 place GAWEAP
+19031 killhouse ScorpionCell_House 3
+19031 killhouse Europeans_House 3
+19031 killhouse Headquaters_House 3
+19031 killhouse PsiCorps_House 3
+19031 place ABRM
+19031 produce ABRM
+19031 place ETNK
+19031 produce ETNK
+19091 place GAWEAP
+19091 killhouse ScorpionCell_House 3
+19091 killhouse Europeans_House 3
+19091 killhouse Headquaters_House 3
+19091 killhouse PsiCorps_House 3
+19091 place ABRM
+19091 produce ABRM
+19091 place ETNK
+19091 produce ETNK
+19151 place GAWEAP
+19151 killhouse ScorpionCell_House 3
+19151 killhouse Europeans_House 3
+19151 killhouse Headquaters_House 3
+19151 killhouse PsiCorps_House 3
+19151 place ABRM
+19151 produce ABRM
+19151 place ETNK
+19151 produce ETNK
+19211 place GAWEAP
+19211 killhouse ScorpionCell_House 3
+19211 killhouse Europeans_House 3
+19211 killhouse Headquaters_House 3
+19211 killhouse PsiCorps_House 3
+19211 place ABRM
+19211 produce ABRM
+19211 place ETNK
+19211 produce ETNK
+19271 place GAWEAP
+19271 killhouse ScorpionCell_House 3
+19271 killhouse Europeans_House 3
+19271 killhouse Headquaters_House 3
+19271 killhouse PsiCorps_House 3
+19271 place ABRM
+19271 produce ABRM
+19271 place ETNK
+19271 produce ETNK
+19311 killhouse ScorpionCell_House 3
+19311 killhouse Europeans_House 3
+19311 killhouse Headquaters_House 3
+19311 killhouse PsiCorps_House 3
+19311 place ABRM
+19311 produce ABRM
+19311 place ETNK
+19311 produce ETNK
+19371 killhouse ScorpionCell_House 3
+19371 killhouse Europeans_House 3
+19371 killhouse Headquaters_House 3
+19371 killhouse PsiCorps_House 3
+19371 place ABRM
+19371 produce ABRM
+19371 place ETNK
+19371 produce ETNK
+19431 killhouse ScorpionCell_House 3
+19431 killhouse Europeans_House 3
+19431 killhouse Headquaters_House 3
+19431 killhouse PsiCorps_House 3
+19431 place ABRM
+19431 produce ABRM
+19431 place ETNK
+19431 produce ETNK
+19491 killhouse ScorpionCell_House 3
+19491 killhouse Europeans_House 3
+19491 killhouse Headquaters_House 3
+19491 killhouse PsiCorps_House 3
+19491 place ABRM
+19491 produce ABRM
+19491 place ETNK
+19491 produce ETNK
+19551 killhouse ScorpionCell_House 3
+19551 killhouse Europeans_House 3
+19551 killhouse Headquaters_House 3
+19551 killhouse PsiCorps_House 3
+19551 place ABRM
+19551 produce ABRM
+19551 place ETNK
+19551 produce ETNK
+19611 killhouse ScorpionCell_House 3
+19611 killhouse Europeans_House 3
+19611 killhouse Headquaters_House 3
+19611 killhouse PsiCorps_House 3
+19611 place ABRM
+19611 produce ABRM
+19611 place ETNK
+19611 produce ETNK
+19671 killhouse ScorpionCell_House 3
+19671 killhouse Europeans_House 3
+19671 killhouse Headquaters_House 3
+19671 killhouse PsiCorps_House 3
+19671 place ABRM
+19671 produce ABRM
+19671 place ETNK
+19671 produce ETNK
+19731 killhouse ScorpionCell_House 3
+19731 killhouse Europeans_House 3
+19731 killhouse Headquaters_House 3
+19731 killhouse PsiCorps_House 3
+19731 place ABRM
+19731 produce ABRM
+19731 place ETNK
+19731 produce ETNK
+19791 killhouse ScorpionCell_House 3
+19791 killhouse Europeans_House 3
+19791 killhouse Headquaters_House 3
+19791 killhouse PsiCorps_House 3
+19791 place ABRM
+19791 produce ABRM
+19791 place ETNK
+19791 produce ETNK
+19851 killhouse ScorpionCell_House 3
+19851 killhouse Europeans_House 3
+19851 killhouse Headquaters_House 3
+19851 killhouse PsiCorps_House 3
+19851 place ABRM
+19851 produce ABRM
+19851 place ETNK
+19851 produce ETNK
+19911 killhouse ScorpionCell_House 3
+19911 killhouse Europeans_House 3
+19911 killhouse Headquaters_House 3
+19911 killhouse PsiCorps_House 3
+19911 place ABRM
+19911 produce ABRM
+19911 place ETNK
+19911 produce ETNK
+19971 killhouse ScorpionCell_House 3
+19971 killhouse Europeans_House 3
+19971 killhouse Headquaters_House 3
+19971 killhouse PsiCorps_House 3
+19971 place ABRM
+19971 produce ABRM
+19971 place ETNK
+19971 produce ETNK
+20031 killhouse ScorpionCell_House 3
+20031 killhouse Europeans_House 3
+20031 killhouse Headquaters_House 3
+20031 killhouse PsiCorps_House 3
+20031 place ABRM
+20031 produce ABRM
+20031 place ETNK
+20031 produce ETNK
+20091 killhouse ScorpionCell_House 3
+20091 killhouse Europeans_House 3
+20091 killhouse Headquaters_House 3
+20091 killhouse PsiCorps_House 3
+20091 place ABRM
+20091 produce ABRM
+20091 place ETNK
+20091 produce ETNK
+20151 killhouse ScorpionCell_House 3
+20151 killhouse Europeans_House 3
+20151 killhouse Headquaters_House 3
+20151 killhouse PsiCorps_House 3
+20151 place ABRM
+20151 produce ABRM
+20151 place ETNK
+20151 produce ETNK
+20211 killhouse ScorpionCell_House 3
+20211 killhouse Europeans_House 3
+20211 killhouse Headquaters_House 3
+20211 killhouse PsiCorps_House 3
+20211 place ABRM
+20211 produce ABRM
+20211 place ETNK
+20211 produce ETNK
+20271 killhouse ScorpionCell_House 3
+20271 killhouse Europeans_House 3
+20271 killhouse Headquaters_House 3
+20271 killhouse PsiCorps_House 3
+20271 place ABRM
+20271 produce ABRM
+20271 place ETNK
+20271 produce ETNK
+20331 killhouse ScorpionCell_House 3
+20331 killhouse Europeans_House 3
+20331 killhouse Headquaters_House 3
+20331 killhouse PsiCorps_House 3
+20331 place ABRM
+20331 produce ABRM
+20331 place ETNK
+20331 produce ETNK
+20391 killhouse ScorpionCell_House 3
+20391 killhouse Europeans_House 3
+20391 killhouse Headquaters_House 3
+20391 killhouse PsiCorps_House 3
+20391 place ABRM
+20391 produce ABRM
+20391 place ETNK
+20391 produce ETNK
+20451 killhouse ScorpionCell_House 3
+20451 killhouse Europeans_House 3
+20451 killhouse Headquaters_House 3
+20451 killhouse PsiCorps_House 3
+20451 place ABRM
+20451 produce ABRM
+20451 place ETNK
+20451 produce ETNK
+20511 killhouse ScorpionCell_House 3
+20511 killhouse Europeans_House 3
+20511 killhouse Headquaters_House 3
+20511 killhouse PsiCorps_House 3
+20511 place ABRM
+20511 produce ABRM
+20511 place ETNK
+20511 produce ETNK
+20571 killhouse ScorpionCell_House 3
+20571 killhouse Europeans_House 3
+20571 killhouse Headquaters_House 3
+20571 killhouse PsiCorps_House 3
+20571 place ABRM
+20571 produce ABRM
+20571 place ETNK
+20571 produce ETNK
+20631 killhouse ScorpionCell_House 3
+20631 killhouse Europeans_House 3
+20631 killhouse Headquaters_House 3
+20631 killhouse PsiCorps_House 3
+20631 place ABRM
+20631 produce ABRM
+20631 place ETNK
+20631 produce ETNK
+20691 killhouse ScorpionCell_House 3
+20691 killhouse Europeans_House 3
+20691 killhouse Headquaters_House 3
+20691 killhouse PsiCorps_House 3
+20691 place ABRM
+20691 produce ABRM
+20691 place ETNK
+20691 produce ETNK
+20751 killhouse ScorpionCell_House 3
+20751 killhouse Europeans_House 3
+20751 killhouse Headquaters_House 3
+20751 killhouse PsiCorps_House 3
+20751 place ABRM
+20751 produce ABRM
+20751 place ETNK
+20751 produce ETNK
+20811 killhouse ScorpionCell_House 3
+20811 killhouse Europeans_House 3
+20811 killhouse Headquaters_House 3
+20811 killhouse PsiCorps_House 3
+20811 place ABRM
+20811 produce ABRM
+20811 place ETNK
+20811 produce ETNK
+20871 killhouse ScorpionCell_House 3
+20871 killhouse Europeans_House 3
+20871 killhouse Headquaters_House 3
+20871 killhouse PsiCorps_House 3
+20871 place ABRM
+20871 produce ABRM
+20871 place ETNK
+20871 produce ETNK
+20931 killhouse ScorpionCell_House 3
+20931 killhouse Europeans_House 3
+20931 killhouse Headquaters_House 3
+20931 killhouse PsiCorps_House 3
+20931 place ABRM
+20931 produce ABRM
+20931 place ETNK
+20931 produce ETNK
+20991 killhouse ScorpionCell_House 3
+20991 killhouse Europeans_House 3
+20991 killhouse Headquaters_House 3
+20991 killhouse PsiCorps_House 3
+20991 place ABRM
+20991 produce ABRM
+20991 place ETNK
+20991 produce ETNK
+21051 killhouse ScorpionCell_House 3
+21051 killhouse Europeans_House 3
+21051 killhouse Headquaters_House 3
+21051 killhouse PsiCorps_House 3
+21051 place ABRM
+21051 produce ABRM
+21051 place ETNK
+21051 produce ETNK
+21111 killhouse ScorpionCell_House 3
+21111 killhouse Europeans_House 3
+21111 killhouse Headquaters_House 3
+21111 killhouse PsiCorps_House 3
+21111 place ABRM
+21111 produce ABRM
+21111 place ETNK
+21111 produce ETNK
+21171 killhouse ScorpionCell_House 3
+21171 killhouse Europeans_House 3
+21171 killhouse Headquaters_House 3
+21171 killhouse PsiCorps_House 3
+21171 place ABRM
+21171 produce ABRM
+21171 place ETNK
+21171 produce ETNK
+21231 killhouse ScorpionCell_House 3
+21231 killhouse Europeans_House 3
+21231 killhouse Headquaters_House 3
+21231 killhouse PsiCorps_House 3
+21231 place ABRM
+21231 produce ABRM
+21231 place ETNK
+21231 produce ETNK
+21291 killhouse ScorpionCell_House 3
+21291 killhouse Europeans_House 3
+21291 killhouse Headquaters_House 3
+21291 killhouse PsiCorps_House 3
+21291 place ABRM
+21291 produce ABRM
+21291 place ETNK
+21291 produce ETNK
+21351 killhouse ScorpionCell_House 3
+21351 killhouse Europeans_House 3
+21351 killhouse Headquaters_House 3
+21351 killhouse PsiCorps_House 3
+21351 place ABRM
+21351 produce ABRM
+21351 place ETNK
+21351 produce ETNK
+21411 killhouse ScorpionCell_House 3
+21411 killhouse Europeans_House 3
+21411 killhouse Headquaters_House 3
+21411 killhouse PsiCorps_House 3
+21411 place ABRM
+21411 produce ABRM
+21411 place ETNK
+21411 produce ETNK
+21471 killhouse ScorpionCell_House 3
+21471 killhouse Europeans_House 3
+21471 killhouse Headquaters_House 3
+21471 killhouse PsiCorps_House 3
+21471 place ABRM
+21471 produce ABRM
+21471 place ETNK
+21471 produce ETNK
+21531 killhouse ScorpionCell_House 3
+21531 killhouse Europeans_House 3
+21531 killhouse Headquaters_House 3
+21531 killhouse PsiCorps_House 3
+21531 place ABRM
+21531 produce ABRM
+21531 place ETNK
+21531 produce ETNK
+21591 killhouse ScorpionCell_House 3
+21591 killhouse Europeans_House 3
+21591 killhouse Headquaters_House 3
+21591 killhouse PsiCorps_House 3
+21591 place ABRM
+21591 produce ABRM
+21591 place ETNK
+21591 produce ETNK
+21651 killhouse ScorpionCell_House 3
+21651 killhouse Europeans_House 3
+21651 killhouse Headquaters_House 3
+21651 killhouse PsiCorps_House 3
+21651 place ABRM
+21651 produce ABRM
+21651 place ETNK
+21651 produce ETNK
+21711 killhouse ScorpionCell_House 3
+21711 killhouse Europeans_House 3
+21711 killhouse Headquaters_House 3
+21711 killhouse PsiCorps_House 3
+21711 place ABRM
+21711 produce ABRM
+21711 place ETNK
+21711 produce ETNK
+21771 killhouse ScorpionCell_House 3
+21771 killhouse Europeans_House 3
+21771 killhouse Headquaters_House 3
+21771 killhouse PsiCorps_House 3
+21771 place ABRM
+21771 produce ABRM
+21771 place ETNK
+21771 produce ETNK
+21831 killhouse ScorpionCell_House 3
+21831 killhouse Europeans_House 3
+21831 killhouse Headquaters_House 3
+21831 killhouse PsiCorps_House 3
+21831 place ABRM
+21831 produce ABRM
+21831 place ETNK
+21831 produce ETNK
+21891 killhouse ScorpionCell_House 3
+21891 killhouse Europeans_House 3
+21891 killhouse Headquaters_House 3
+21891 killhouse PsiCorps_House 3
+21891 place ABRM
+21891 produce ABRM
+21891 place ETNK
+21891 produce ETNK
+21951 killhouse ScorpionCell_House 3
+21951 killhouse Europeans_House 3
+21951 killhouse Headquaters_House 3
+21951 killhouse PsiCorps_House 3
+21951 place ABRM
+21951 produce ABRM
+21951 place ETNK
+21951 produce ETNK
+22011 killhouse ScorpionCell_House 3
+22011 killhouse Europeans_House 3
+22011 killhouse Headquaters_House 3
+22011 killhouse PsiCorps_House 3
+22011 place ABRM
+22011 produce ABRM
+22011 place ETNK
+22011 produce ETNK
+22071 killhouse ScorpionCell_House 3
+22071 killhouse Europeans_House 3
+22071 killhouse Headquaters_House 3
+22071 killhouse PsiCorps_House 3
+22071 place ABRM
+22071 produce ABRM
+22071 place ETNK
+22071 produce ETNK
+22131 killhouse ScorpionCell_House 3
+22131 killhouse Europeans_House 3
+22131 killhouse Headquaters_House 3
+22131 killhouse PsiCorps_House 3
+22131 place ABRM
+22131 produce ABRM
+22131 place ETNK
+22131 produce ETNK
+22191 killhouse ScorpionCell_House 3
+22191 killhouse Europeans_House 3
+22191 killhouse Headquaters_House 3
+22191 killhouse PsiCorps_House 3
+22191 place ABRM
+22191 produce ABRM
+22191 place ETNK
+22191 produce ETNK
+22251 killhouse ScorpionCell_House 3
+22251 killhouse Europeans_House 3
+22251 killhouse Headquaters_House 3
+22251 killhouse PsiCorps_House 3
+22251 place ABRM
+22251 produce ABRM
+22251 place ETNK
+22251 produce ETNK
+22311 killhouse ScorpionCell_House 3
+22311 killhouse Europeans_House 3
+22311 killhouse Headquaters_House 3
+22311 killhouse PsiCorps_House 3
+22311 place ABRM
+22311 produce ABRM
+22311 place ETNK
+22311 produce ETNK
+22371 killhouse ScorpionCell_House 3
+22371 killhouse Europeans_House 3
+22371 killhouse Headquaters_House 3
+22371 killhouse PsiCorps_House 3
+22371 place ABRM
+22371 produce ABRM
+22371 place ETNK
+22371 produce ETNK
+22431 killhouse ScorpionCell_House 3
+22431 killhouse Europeans_House 3
+22431 killhouse Headquaters_House 3
+22431 killhouse PsiCorps_House 3
+22431 place ABRM
+22431 produce ABRM
+22431 place ETNK
+22431 produce ETNK
+22491 killhouse ScorpionCell_House 3
+22491 killhouse Europeans_House 3
+22491 killhouse Headquaters_House 3
+22491 killhouse PsiCorps_House 3
+22491 place ABRM
+22491 produce ABRM
+22491 place ETNK
+22491 produce ETNK
+22551 killhouse ScorpionCell_House 3
+22551 killhouse Europeans_House 3
+22551 killhouse Headquaters_House 3
+22551 killhouse PsiCorps_House 3
+22551 place ABRM
+22551 produce ABRM
+22551 place ETNK
+22551 produce ETNK
+22611 killhouse ScorpionCell_House 3
+22611 killhouse Europeans_House 3
+22611 killhouse Headquaters_House 3
+22611 killhouse PsiCorps_House 3
+22611 place ABRM
+22611 produce ABRM
+22611 place ETNK
+22611 produce ETNK
+22671 killhouse ScorpionCell_House 3
+22671 killhouse Europeans_House 3
+22671 killhouse Headquaters_House 3
+22671 killhouse PsiCorps_House 3
+22671 place ABRM
+22671 produce ABRM
+22671 place ETNK
+22671 produce ETNK
+22731 killhouse ScorpionCell_House 3
+22731 killhouse Europeans_House 3
+22731 killhouse Headquaters_House 3
+22731 killhouse PsiCorps_House 3
+22731 place ABRM
+22731 produce ABRM
+22731 place ETNK
+22731 produce ETNK
+22791 killhouse ScorpionCell_House 3
+22791 killhouse Europeans_House 3
+22791 killhouse Headquaters_House 3
+22791 killhouse PsiCorps_House 3
+22791 place ABRM
+22791 produce ABRM
+22791 place ETNK
+22791 produce ETNK
+22851 killhouse ScorpionCell_House 3
+22851 killhouse Europeans_House 3
+22851 killhouse Headquaters_House 3
+22851 killhouse PsiCorps_House 3
+22851 place ABRM
+22851 produce ABRM
+22851 place ETNK
+22851 produce ETNK
+22912 killhouse ScorpionCell_House 3
+22912 killhouse Europeans_House 3
+22912 killhouse Headquaters_House 3
+22912 killhouse PsiCorps_House 3
+22912 place ABRM
+22912 produce ABRM
+22912 place ETNK
+22912 produce ETNK
+22912 strikeobj NAPSYA 118 217 1 all
+22942 waitgone NAPSYA 118 217 1 700
+22943 killhouse ScorpionCell_House 3
+22943 killhouse Europeans_House 3
+22943 killhouse Headquaters_House 3
+22943 killhouse PsiCorps_House 3
+22943 place ABRM
+22943 produce ABRM
+22943 place ETNK
+22943 produce ETNK
+22943 strikeobj NAPSYA 118 217 1 all
+22973 waitgone NAPSYA 118 217 1 700
+22974 killhouse ScorpionCell_House 3
+22974 killhouse Europeans_House 3
+22974 killhouse Headquaters_House 3
+22974 killhouse PsiCorps_House 3
+22974 place ABRM
+22974 produce ABRM
+22974 place ETNK
+22974 produce ETNK
+22974 strikeobj NAPSYA 118 217 1 all
+23004 waitgone NAPSYA 118 217 1 700
+23005 killhouse ScorpionCell_House 3
+23005 killhouse Europeans_House 3
+23005 killhouse Headquaters_House 3
+23005 killhouse PsiCorps_House 3
+23005 place ABRM
+23005 produce ABRM
+23005 place ETNK
+23005 produce ETNK
+23005 strikeobj NAPSYA 118 217 1 all
+23035 waitgone NAPSYA 118 217 1 700
+23036 killhouse ScorpionCell_House 3
+23036 killhouse Europeans_House 3
+23036 killhouse Headquaters_House 3
+23036 killhouse PsiCorps_House 3
+23036 place ABRM
+23036 produce ABRM
+23036 place ETNK
+23036 produce ETNK
+23036 strikeobj NAPSYA 118 217 1 all
+23066 waitgone NAPSYA 118 217 1 700
+23067 killhouse ScorpionCell_House 3
+23067 killhouse Europeans_House 3
+23067 killhouse Headquaters_House 3
+23067 killhouse PsiCorps_House 3
+23067 place ABRM
+23067 produce ABRM
+23067 place ETNK
+23067 produce ETNK
+23067 strikeobj NAPSYA 118 217 1 all
+23097 waitgone NAPSYA 118 217 1 700
+23098 killhouse ScorpionCell_House 3
+23098 killhouse Europeans_House 3
+23098 killhouse Headquaters_House 3
+23098 killhouse PsiCorps_House 3
+23098 place ABRM
+23098 produce ABRM
+23098 place ETNK
+23098 produce ETNK
+23098 strikeobj NAPSYA 118 217 1 all
+23128 waitgone NAPSYA 118 217 1 700
+23129 killhouse ScorpionCell_House 3
+23129 killhouse Europeans_House 3
+23129 killhouse Headquaters_House 3
+23129 killhouse PsiCorps_House 3
+23129 place ABRM
+23129 produce ABRM
+23129 place ETNK
+23129 produce ETNK
+23129 strikeobj NAPSYA 118 217 1 all
+23159 waitgone NAPSYA 118 217 1 700
+23160 killhouse ScorpionCell_House 3
+23160 killhouse Europeans_House 3
+23160 killhouse Headquaters_House 3
+23160 killhouse PsiCorps_House 3
+23160 place ABRM
+23160 produce ABRM
+23160 place ETNK
+23160 produce ETNK
+23160 strikeobj NAPSYA 118 217 1 all
+23190 waitgone NAPSYA 118 217 1 700
+23191 killhouse ScorpionCell_House 3
+23191 killhouse Europeans_House 3
+23191 killhouse Headquaters_House 3
+23191 killhouse PsiCorps_House 3
+23191 place ABRM
+23191 produce ABRM
+23191 place ETNK
+23191 produce ETNK
+23191 strikeobj NAPSYA 118 217 1 all
+23221 waitgone NAPSYA 118 217 1 700
+23222 waittrigger 01000190 3000
+23223 killhouse ScorpionCell_House 3
+23223 killhouse Europeans_House 3
+23223 killhouse Headquaters_House 3
+23223 killhouse PsiCorps_House 3
+23223 place ABRM
+23223 produce ABRM
+23223 place ETNK
+23223 produce ETNK
+23223 strikeobj YARIREFN 98 184 1 all
+23253 waitgone YARIREFN 98 184 1 700
+23254 killhouse ScorpionCell_House 3
+23254 killhouse Europeans_House 3
+23254 killhouse Headquaters_House 3
+23254 killhouse PsiCorps_House 3
+23254 place ABRM
+23254 produce ABRM
+23254 place ETNK
+23254 produce ETNK
+23254 strikeobj YARIREFN 98 184 1 all
+23284 waitgone YARIREFN 98 184 1 700
+23285 killhouse ScorpionCell_House 3
+23285 killhouse Europeans_House 3
+23285 killhouse Headquaters_House 3
+23285 killhouse PsiCorps_House 3
+23285 place ABRM
+23285 produce ABRM
+23285 place ETNK
+23285 produce ETNK
+23285 strikeobj YAPOWR 96 188 1 all
+23315 waitgone YAPOWR 96 188 1 700
+23316 killhouse ScorpionCell_House 3
+23316 killhouse Europeans_House 3
+23316 killhouse Headquaters_House 3
+23316 killhouse PsiCorps_House 3
+23316 place ABRM
+23316 produce ABRM
+23316 place ETNK
+23316 produce ETNK
+23316 strikeobj YAPOWR 96 188 1 all
+23346 waitgone YAPOWR 96 188 1 700
+23347 killhouse ScorpionCell_House 3
+23347 killhouse Europeans_House 3
+23347 killhouse Headquaters_House 3
+23347 killhouse PsiCorps_House 3
+23347 place ABRM
+23347 produce ABRM
+23347 place ETNK
+23347 produce ETNK
+23347 strikeobj YAPOWR 93 189 1 all
+23377 waitgone YAPOWR 93 189 1 700
+23378 killhouse ScorpionCell_House 3
+23378 killhouse Europeans_House 3
+23378 killhouse Headquaters_House 3
+23378 killhouse PsiCorps_House 3
+23378 place ABRM
+23378 produce ABRM
+23378 place ETNK
+23378 produce ETNK
+23378 strikeobj YAPOWR 93 189 1 all
+23408 waitgone YAPOWR 93 189 1 700
+23409 killhouse ScorpionCell_House 3
+23409 killhouse Europeans_House 3
+23409 killhouse Headquaters_House 3
+23409 killhouse PsiCorps_House 3
+23409 place ABRM
+23409 produce ABRM
+23409 place ETNK
+23409 produce ETNK
+23409 strikeobj YAPOWR 90 188 1 all
+23439 waitgone YAPOWR 90 188 1 700
+23440 killhouse ScorpionCell_House 3
+23440 killhouse Europeans_House 3
+23440 killhouse Headquaters_House 3
+23440 killhouse PsiCorps_House 3
+23440 place ABRM
+23440 produce ABRM
+23440 place ETNK
+23440 produce ETNK
+23440 strikeobj YAPOWR 90 188 1 all
+23470 waitgone YAPOWR 90 188 1 700
+23471 killhouse ScorpionCell_House 3
+23471 killhouse Europeans_House 3
+23471 killhouse Headquaters_House 3
+23471 killhouse PsiCorps_House 3
+23471 place ABRM
+23471 produce ABRM
+23471 place ETNK
+23471 produce ETNK
+23471 strikeobj YABRCK 90 191 1 all
+23501 waitgone YABRCK 90 191 1 700
+23502 killhouse ScorpionCell_House 3
+23502 killhouse Europeans_House 3
+23502 killhouse Headquaters_House 3
+23502 killhouse PsiCorps_House 3
+23502 place ABRM
+23502 produce ABRM
+23502 place ETNK
+23502 produce ETNK
+23502 strikeobj YABRCK 90 191 1 all
+23532 waitgone YABRCK 90 191 1 700
+23533 killhouse ScorpionCell_House 3
+23533 killhouse Europeans_House 3
+23533 killhouse Headquaters_House 3
+23533 killhouse PsiCorps_House 3
+23533 place ABRM
+23533 produce ABRM
+23533 place ETNK
+23533 produce ETNK
+23533 strikeobj YAWEAP 91 201 1 all
+23563 waitgone YAWEAP 91 201 1 700
+23564 killhouse ScorpionCell_House 3
+23564 killhouse Europeans_House 3
+23564 killhouse Headquaters_House 3
+23564 killhouse PsiCorps_House 3
+23564 place ABRM
+23564 produce ABRM
+23564 place ETNK
+23564 produce ETNK
+23564 strikeobj YAWEAP 91 201 1 all
+23594 waitgone YAWEAP 91 201 1 700
+23595 killhouse ScorpionCell_House 3
+23595 killhouse Europeans_House 3
+23595 killhouse Headquaters_House 3
+23595 killhouse PsiCorps_House 3
+23595 place ABRM
+23595 produce ABRM
+23595 place ETNK
+23595 produce ETNK
+23595 strikeobj YAPSIS 99 209 1 all
+23625 waitgone YAPSIS 99 209 1 700
+23626 killhouse ScorpionCell_House 3
+23626 killhouse Europeans_House 3
+23626 killhouse Headquaters_House 3
+23626 killhouse PsiCorps_House 3
+23626 place ABRM
+23626 produce ABRM
+23626 place ETNK
+23626 produce ETNK
+23626 strikeobj YAPSIS 99 209 1 all
+23656 waitgone YAPSIS 99 209 1 700
+23657 killhouse ScorpionCell_House 3
+23657 killhouse Europeans_House 3
+23657 killhouse Headquaters_House 3
+23657 killhouse PsiCorps_House 3
+23657 place ABRM
+23657 produce ABRM
+23657 place ETNK
+23657 produce ETNK
+23657 strikeobj YAPOWR 109 211 1 all
+23687 waitgone YAPOWR 109 211 1 700
+23688 killhouse ScorpionCell_House 3
+23688 killhouse Europeans_House 3
+23688 killhouse Headquaters_House 3
+23688 killhouse PsiCorps_House 3
+23688 place ABRM
+23688 produce ABRM
+23688 place ETNK
+23688 produce ETNK
+23688 strikeobj YAPOWR 109 211 1 all
+23718 waitgone YAPOWR 109 211 1 700
+23719 killhouse ScorpionCell_House 3
+23719 killhouse Europeans_House 3
+23719 killhouse Headquaters_House 3
+23719 killhouse PsiCorps_House 3
+23719 place ABRM
+23719 produce ABRM
+23719 place ETNK
+23719 produce ETNK
+23719 strikeobj YAPOWR 109 214 1 all
+23749 waitgone YAPOWR 109 214 1 700
+23750 killhouse ScorpionCell_House 3
+23750 killhouse Europeans_House 3
+23750 killhouse Headquaters_House 3
+23750 killhouse PsiCorps_House 3
+23750 place ABRM
+23750 produce ABRM
+23750 place ETNK
+23750 produce ETNK
+23750 strikeobj YAPOWR 109 214 1 all
+23780 waitgone YAPOWR 109 214 1 700
+23781 killhouse ScorpionCell_House 3
+23781 killhouse Europeans_House 3
+23781 killhouse Headquaters_House 3
+23781 killhouse PsiCorps_House 3
+23781 place ABRM
+23781 produce ABRM
+23781 place ETNK
+23781 produce ETNK
+23781 strikeobj YAPOWR 109 217 1 all
+23811 waitgone YAPOWR 109 217 1 700
+23812 killhouse ScorpionCell_House 3
+23812 killhouse Europeans_House 3
+23812 killhouse Headquaters_House 3
+23812 killhouse PsiCorps_House 3
+23812 place ABRM
+23812 produce ABRM
+23812 place ETNK
+23812 produce ETNK
+23812 strikeobj YAPOWR 109 217 1 all
+23842 waitgone YAPOWR 109 217 1 700
+23843 killhouse ScorpionCell_House 3
+23843 killhouse Europeans_House 3
+23843 killhouse Headquaters_House 3
+23843 killhouse PsiCorps_House 3
+23843 place ABRM
+23843 produce ABRM
+23843 place ETNK
+23843 produce ETNK
+23843 strikeobj NANRCT 110 220 1 all
+23873 waitgone NANRCT 110 220 1 700
+23874 killhouse ScorpionCell_House 3
+23874 killhouse Europeans_House 3
+23874 killhouse Headquaters_House 3
+23874 killhouse PsiCorps_House 3
+23874 place ABRM
+23874 produce ABRM
+23874 place ETNK
+23874 produce ETNK
+23874 strikeobj NANRCT 110 220 1 all
+23904 waitgone NANRCT 110 220 1 700
+23905 killhouse ScorpionCell_House 3
+23905 killhouse Europeans_House 3
+23905 killhouse Headquaters_House 3
+23905 killhouse PsiCorps_House 3
+23905 place ABRM
+23905 produce ABRM
+23905 place ETNK
+23905 produce ETNK
+23905 strikeobj NAPSYA 118 217 1 all
+23935 waitgone NAPSYA 118 217 1 700
+23936 killhouse ScorpionCell_House 3
+23936 killhouse Europeans_House 3
+23936 killhouse Headquaters_House 3
+23936 killhouse PsiCorps_House 3
+23936 place ABRM
+23936 produce ABRM
+23936 place ETNK
+23936 produce ETNK
+23936 strikeobj NAPSYA 118 217 1 all
+23966 waitgone NAPSYA 118 217 1 700
+23967 killhouse ScorpionCell_House 3
+23967 killhouse Europeans_House 3
+23967 killhouse Headquaters_House 3
+23967 killhouse PsiCorps_House 3
+23967 place ABRM
+23967 produce ABRM
+23967 place ETNK
+23967 produce ETNK
+23967 strikeobj YAPOWR 118 211 1 all
+23997 waitgone YAPOWR 118 211 1 700
+23998 killhouse ScorpionCell_House 3
+23998 killhouse Europeans_House 3
+23998 killhouse Headquaters_House 3
+23998 killhouse PsiCorps_House 3
+23998 place ABRM
+23998 produce ABRM
+23998 place ETNK
+23998 produce ETNK
+23998 strikeobj YAPOWR 118 211 1 all
+24028 waitgone YAPOWR 118 211 1 700
+24029 killhouse ScorpionCell_House 3
+24029 killhouse Europeans_House 3
+24029 killhouse Headquaters_House 3
+24029 killhouse PsiCorps_House 3
+24029 place ABRM
+24029 produce ABRM
+24029 place ETNK
+24029 produce ETNK
+24029 strikeobj YAPOWR 115 211 1 all
+24059 waitgone YAPOWR 115 211 1 700
+24060 killhouse ScorpionCell_House 3
+24060 killhouse Europeans_House 3
+24060 killhouse Headquaters_House 3
+24060 killhouse PsiCorps_House 3
+24060 place ABRM
+24060 produce ABRM
+24060 place ETNK
+24060 produce ETNK
+24060 strikeobj YAPOWR 115 211 1 all
+24090 waitgone YAPOWR 115 211 1 700
+24091 killhouse ScorpionCell_House 3
+24091 killhouse Europeans_House 3
+24091 killhouse Headquaters_House 3
+24091 killhouse PsiCorps_House 3
+24091 place ABRM
+24091 produce ABRM
+24091 place ETNK
+24091 produce ETNK
+24091 strikeobj YAPOWR 112 211 1 all
+24121 waitgone YAPOWR 112 211 1 700
+24122 killhouse ScorpionCell_House 3
+24122 killhouse Europeans_House 3
+24122 killhouse Headquaters_House 3
+24122 killhouse PsiCorps_House 3
+24122 place ABRM
+24122 produce ABRM
+24122 place ETNK
+24122 produce ETNK
+24122 strikeobj YAPOWR 112 211 1 all
+24152 waitgone YAPOWR 112 211 1 700
+24153 killhouse ScorpionCell_House 3
+24153 killhouse Europeans_House 3
+24153 killhouse Headquaters_House 3
+24153 killhouse PsiCorps_House 3
+24153 place ABRM
+24153 produce ABRM
+24153 place ETNK
+24153 produce ETNK
+24153 strikeobj YATECH 127 212 1 all
+24183 waitgone YATECH 127 212 1 700
+24184 killhouse ScorpionCell_House 3
+24184 killhouse Europeans_House 3
+24184 killhouse Headquaters_House 3
+24184 killhouse PsiCorps_House 3
+24184 place ABRM
+24184 produce ABRM
+24184 place ETNK
+24184 produce ETNK
+24184 strikeobj YATECH 127 212 1 all
+24214 waitgone YATECH 127 212 1 700
+24215 killhouse ScorpionCell_House 3
+24215 killhouse Europeans_House 3
+24215 killhouse Headquaters_House 3
+24215 killhouse PsiCorps_House 3
+24215 place ABRM
+24215 produce ABRM
+24215 place ETNK
+24215 produce ETNK
+24215 strikeobj YAPOWR 128 215 1 all
+24245 waitgone YAPOWR 128 215 1 700
+24246 killhouse ScorpionCell_House 3
+24246 killhouse Europeans_House 3
+24246 killhouse Headquaters_House 3
+24246 killhouse PsiCorps_House 3
+24246 place ABRM
+24246 produce ABRM
+24246 place ETNK
+24246 produce ETNK
+24246 strikeobj YAPOWR 128 215 1 all
+24276 waitgone YAPOWR 128 215 1 700
+24277 killhouse ScorpionCell_House 3
+24277 killhouse Europeans_House 3
+24277 killhouse Headquaters_House 3
+24277 killhouse PsiCorps_House 3
+24277 place ABRM
+24277 produce ABRM
+24277 place ETNK
+24277 produce ETNK
+24277 strikeobj YAPOWR 128 218 1 all
+24307 waitgone YAPOWR 128 218 1 700
+24308 killhouse ScorpionCell_House 3
+24308 killhouse Europeans_House 3
+24308 killhouse Headquaters_House 3
+24308 killhouse PsiCorps_House 3
+24308 place ABRM
+24308 produce ABRM
+24308 place ETNK
+24308 produce ETNK
+24308 strikeobj YAPOWR 128 218 1 all
+24338 waitgone YAPOWR 128 218 1 700
+24339 killhouse ScorpionCell_House 3
+24339 killhouse Europeans_House 3
+24339 killhouse Headquaters_House 3
+24339 killhouse PsiCorps_House 3
+24339 place ABRM
+24339 produce ABRM
+24339 place ETNK
+24339 produce ETNK
+24339 strikeobj YAVULT 133 196 1 all
+24369 waitgone YAVULT 133 196 1 700
+24370 killhouse ScorpionCell_House 3
+24370 killhouse Europeans_House 3
+24370 killhouse Headquaters_House 3
+24370 killhouse PsiCorps_House 3
+24370 place ABRM
+24370 produce ABRM
+24370 place ETNK
+24370 produce ETNK
+24370 strikeobj YAVULT 133 196 1 all
+24400 waitgone YAVULT 133 196 1 700
+24401 killhouse ScorpionCell_House 3
+24401 killhouse Europeans_House 3
+24401 killhouse Headquaters_House 3
+24401 killhouse PsiCorps_House 3
+24401 place ABRM
+24401 produce ABRM
+24401 place ETNK
+24401 produce ETNK
+24401 strikeobj YABRCK 138 192 1 all
+24431 waitgone YABRCK 138 192 1 700
+24432 killhouse ScorpionCell_House 3
+24432 killhouse Europeans_House 3
+24432 killhouse Headquaters_House 3
+24432 killhouse PsiCorps_House 3
+24432 place ABRM
+24432 produce ABRM
+24432 place ETNK
+24432 produce ETNK
+24432 strikeobj YABRCK 138 192 1 all
+24462 waitgone YABRCK 138 192 1 700
+24463 killhouse ScorpionCell_House 3
+24463 killhouse Europeans_House 3
+24463 killhouse Headquaters_House 3
+24463 killhouse PsiCorps_House 3
+24463 place ABRM
+24463 produce ABRM
+24463 place ETNK
+24463 produce ETNK
+24463 strikeobj YARIREFN 142 190 1 all
+24493 waitgone YARIREFN 142 190 1 700
+24494 killhouse ScorpionCell_House 3
+24494 killhouse Europeans_House 3
+24494 killhouse Headquaters_House 3
+24494 killhouse PsiCorps_House 3
+24494 place ABRM
+24494 produce ABRM
+24494 place ETNK
+24494 produce ETNK
+24494 strikeobj YARIREFN 142 190 1 all
+24524 waitgone YARIREFN 142 190 1 700
+24525 killhouse ScorpionCell_House 3
+24525 killhouse Europeans_House 3
+24525 killhouse Headquaters_House 3
+24525 killhouse PsiCorps_House 3
+24525 place ABRM
+24525 produce ABRM
+24525 place ETNK
+24525 produce ETNK
+24525 strikeobj YARIREFN 142 196 1 all
+24555 waitgone YARIREFN 142 196 1 700
+24556 killhouse ScorpionCell_House 3
+24556 killhouse Europeans_House 3
+24556 killhouse Headquaters_House 3
+24556 killhouse PsiCorps_House 3
+24556 place ABRM
+24556 produce ABRM
+24556 place ETNK
+24556 produce ETNK
+24556 strikeobj YARIREFN 142 196 1 all
+24586 waitgone YARIREFN 142 196 1 700
+24587 killhouse ScorpionCell_House 3
+24587 killhouse Europeans_House 3
+24587 killhouse Headquaters_House 3
+24587 killhouse PsiCorps_House 3
+24587 place ABRM
+24587 produce ABRM
+24587 place ETNK
+24587 produce ETNK
+24587 strikeobj YAPOWR 152 185 1 all
+24617 waitgone YAPOWR 152 185 1 700
+24618 killhouse ScorpionCell_House 3
+24618 killhouse Europeans_House 3
+24618 killhouse Headquaters_House 3
+24618 killhouse PsiCorps_House 3
+24618 place ABRM
+24618 produce ABRM
+24618 place ETNK
+24618 produce ETNK
+24618 strikeobj YAPOWR 152 185 1 all
+24648 waitgone YAPOWR 152 185 1 700
+24649 killhouse ScorpionCell_House 3
+24649 killhouse Europeans_House 3
+24649 killhouse Headquaters_House 3
+24649 killhouse PsiCorps_House 3
+24649 place ABRM
+24649 produce ABRM
+24649 place ETNK
+24649 produce ETNK
+24649 strikeobj YAPOWR 155 185 1 all
+24679 waitgone YAPOWR 155 185 1 700
+24680 killhouse ScorpionCell_House 3
+24680 killhouse Europeans_House 3
+24680 killhouse Headquaters_House 3
+24680 killhouse PsiCorps_House 3
+24680 place ABRM
+24680 produce ABRM
+24680 place ETNK
+24680 produce ETNK
+24680 strikeobj YAPOWR 155 185 1 all
+24710 waitgone YAPOWR 155 185 1 700
+24711 killhouse ScorpionCell_House 3
+24711 killhouse Europeans_House 3
+24711 killhouse Headquaters_House 3
+24711 killhouse PsiCorps_House 3
+24711 place ABRM
+24711 produce ABRM
+24711 place ETNK
+24711 produce ETNK
+24711 strikeobj YAPOWR 158 185 1 all
+24741 waitgone YAPOWR 158 185 1 700
+24742 killhouse ScorpionCell_House 3
+24742 killhouse Europeans_House 3
+24742 killhouse Headquaters_House 3
+24742 killhouse PsiCorps_House 3
+24742 place ABRM
+24742 produce ABRM
+24742 place ETNK
+24742 produce ETNK
+24742 strikeobj YAPOWR 158 185 1 all
+24772 waitgone YAPOWR 158 185 1 700
+24773 killhouse ScorpionCell_House 3
+24773 killhouse Europeans_House 3
+24773 killhouse Headquaters_House 3
+24773 killhouse PsiCorps_House 3
+24773 place ABRM
+24773 produce ABRM
+24773 place ETNK
+24773 produce ETNK
+24773 strikeobj YAGRND2 159 168 1 all
+24803 waitgone YAGRND2 159 168 1 700
+24804 killhouse ScorpionCell_House 3
+24804 killhouse Europeans_House 3
+24804 killhouse Headquaters_House 3
+24804 killhouse PsiCorps_House 3
+24804 place ABRM
+24804 produce ABRM
+24804 place ETNK
+24804 produce ETNK
+24804 strikeobj YAGRND2 159 168 1 all
+24834 waitgone YAGRND2 159 168 1 700
+24835 killhouse ScorpionCell_House 3
+24835 killhouse Europeans_House 3
+24835 killhouse Headquaters_House 3
+24835 killhouse PsiCorps_House 3
+24835 place ABRM
+24835 produce ABRM
+24835 place ETNK
+24835 produce ETNK
+24835 strikeobj YAAIRF 126 189 1 all
+24865 waitgone YAAIRF 126 189 1 700
+24866 killhouse ScorpionCell_House 3
+24866 killhouse Europeans_House 3
+24866 killhouse Headquaters_House 3
+24866 killhouse PsiCorps_House 3
+24866 place ABRM
+24866 produce ABRM
+24866 place ETNK
+24866 produce ETNK
+24866 strikeobj YAAIRF 126 189 1 all
+24896 waitgone YAAIRF 126 189 1 700
+24897 killhouse ScorpionCell_House 3
+24897 killhouse Europeans_House 3
+24897 killhouse Headquaters_House 3
+24897 killhouse PsiCorps_House 3
+24897 place ABRM
+24897 produce ABRM
+24897 place ETNK
+24897 produce ETNK
+24897 strikeobj YAWEAP 125 195 1 all
+24927 waitgone YAWEAP 125 195 1 700
+24928 killhouse ScorpionCell_House 3
+24928 killhouse Europeans_House 3
+24928 killhouse Headquaters_House 3
+24928 killhouse PsiCorps_House 3
+24928 place ABRM
+24928 produce ABRM
+24928 place ETNK
+24928 produce ETNK
+24928 strikeobj YAWEAP 125 195 1 all
+24958 waitgone YAWEAP 125 195 1 700
+24959 killhouse ScorpionCell_House 3
+24959 killhouse Europeans_House 3
+24959 killhouse Headquaters_House 3
+24959 killhouse PsiCorps_House 3
+24959 place ABRM
+24959 produce ABRM
+24959 place ETNK
+24959 produce ETNK
+24959 strikeobj YAPOWR 120 195 1 all
+24989 waitgone YAPOWR 120 195 1 700
+24990 killhouse ScorpionCell_House 3
+24990 killhouse Europeans_House 3
+24990 killhouse Headquaters_House 3
+24990 killhouse PsiCorps_House 3
+24990 place ABRM
+24990 produce ABRM
+24990 place ETNK
+24990 produce ETNK
+24990 strikeobj YAPOWR 120 195 1 all
+25020 waitgone YAPOWR 120 195 1 700
+25021 killhouse ScorpionCell_House 3
+25021 killhouse Europeans_House 3
+25021 killhouse Headquaters_House 3
+25021 killhouse PsiCorps_House 3
+25021 place ABRM
+25021 produce ABRM
+25021 place ETNK
+25021 produce ETNK
+25021 strikeobj YAPOWR 117 195 1 all
+25051 waitgone YAPOWR 117 195 1 700
+25052 killhouse ScorpionCell_House 3
+25052 killhouse Europeans_House 3
+25052 killhouse Headquaters_House 3
+25052 killhouse PsiCorps_House 3
+25052 place ABRM
+25052 produce ABRM
+25052 place ETNK
+25052 produce ETNK
+25052 strikeobj YAPOWR 117 195 1 all
+25082 waitgone YAPOWR 117 195 1 700
+25083 killhouse ScorpionCell_House 3
+25083 killhouse Europeans_House 3
+25083 killhouse Headquaters_House 3
+25083 killhouse PsiCorps_House 3
+25083 place ABRM
+25083 produce ABRM
+25083 place ETNK
+25083 produce ETNK
+25083 strikeobj YAPOWR 117 192 1 all
+25113 waitgone YAPOWR 117 192 1 700
+25114 killhouse ScorpionCell_House 3
+25114 killhouse Europeans_House 3
+25114 killhouse Headquaters_House 3
+25114 killhouse PsiCorps_House 3
+25114 place ABRM
+25114 produce ABRM
+25114 place ETNK
+25114 produce ETNK
+25114 strikeobj YAPOWR 117 192 1 all
+25144 waitgone YAPOWR 117 192 1 700
+25145 killhouse ScorpionCell_House 3
+25145 killhouse Europeans_House 3
+25145 killhouse Headquaters_House 3
+25145 killhouse PsiCorps_House 3
+25145 place ABRM
+25145 produce ABRM
+25145 place ETNK
+25145 produce ETNK
+25145 strikeobj YAPOWR 120 192 1 all
+25175 waitgone YAPOWR 120 192 1 700
+25176 killhouse ScorpionCell_House 3
+25176 killhouse Europeans_House 3
+25176 killhouse Headquaters_House 3
+25176 killhouse PsiCorps_House 3
+25176 place ABRM
+25176 produce ABRM
+25176 place ETNK
+25176 produce ETNK
+25176 strikeobj YAPOWR 120 192 1 all
+25206 waitgone YAPOWR 120 192 1 700
+25207 killhouse ScorpionCell_House 3
+25207 killhouse Europeans_House 3
+25207 killhouse Headquaters_House 3
+25207 killhouse PsiCorps_House 3
+25207 place ABRM
+25207 produce ABRM
+25207 place ETNK
+25207 produce ETNK
+25207 strikeobj YACNST 110 194 1 all
+25237 waitgone YACNST 110 194 1 700
+25238 killhouse ScorpionCell_House 3
+25238 killhouse Europeans_House 3
+25238 killhouse Headquaters_House 3
+25238 killhouse PsiCorps_House 3
+25238 place ABRM
+25238 produce ABRM
+25238 place ETNK
+25238 produce ETNK
+25238 strikeobj YACNST 110 194 1 all
+25268 waitgone YACNST 110 194 1 700
+25269 killhouse ScorpionCell_House 3
+25269 killhouse Europeans_House 3
+25269 killhouse Headquaters_House 3
+25269 killhouse PsiCorps_House 3
+25269 place ABRM
+25269 produce ABRM
+25269 place ETNK
+25269 produce ETNK
+25269 strikeobj YAGRND2 77 185 1 all
+25299 waitgone YAGRND2 77 185 1 700
+25300 killhouse ScorpionCell_House 3
+25300 killhouse Europeans_House 3
+25300 killhouse Headquaters_House 3
+25300 killhouse PsiCorps_House 3
+25300 place ABRM
+25300 produce ABRM
+25300 place ETNK
+25300 produce ETNK
+25300 strikeobj YAGRND2 77 185 1 all
+25330 waitgone YAGRND2 77 185 1 700
+25331 killhouse ScorpionCell_House 3
+25331 killhouse Europeans_House 3
+25331 killhouse Headquaters_House 3
+25331 killhouse PsiCorps_House 3
+25331 place ABRM
+25331 produce ABRM
+25331 place ETNK
+25331 produce ETNK
+25331 strikeobj NACLON 58 127 1 all
+25361 waitgone NACLON 58 127 1 700
+25362 killhouse ScorpionCell_House 3
+25362 killhouse Europeans_House 3
+25362 killhouse Headquaters_House 3
+25362 killhouse PsiCorps_House 3
+25362 place ABRM
+25362 produce ABRM
+25362 place ETNK
+25362 produce ETNK
+25362 strikeobj NACLON 58 127 1 all
+25392 waitgone NACLON 58 127 1 700
+25393 killhouse ScorpionCell_House 3
+25393 killhouse Europeans_House 3
+25393 killhouse Headquaters_House 3
+25393 killhouse PsiCorps_House 3
+25393 place ABRM
+25393 produce ABRM
+25393 place ETNK
+25393 produce ETNK
+25393 strikeobj YAGRND2 46 110 1 all
+25423 waitgone YAGRND2 46 110 1 700
+25424 killhouse ScorpionCell_House 3
+25424 killhouse Europeans_House 3
+25424 killhouse Headquaters_House 3
+25424 killhouse PsiCorps_House 3
+25424 place ABRM
+25424 produce ABRM
+25424 place ETNK
+25424 produce ETNK
+25424 strikeobj YAGRND2 46 110 1 all
+25454 waitgone YAGRND2 46 110 1 700
+25455 killhouse ScorpionCell_House 3
+25455 killhouse Europeans_House 3
+25455 killhouse Headquaters_House 3
+25455 killhouse PsiCorps_House 3
+25455 place ABRM
+25455 produce ABRM
+25455 place ETNK
+25455 produce ETNK
+25455 strikeobj NAPSYB 186 79 1 all
+25485 waitgone NAPSYB 186 79 1 700
+25486 killhouse ScorpionCell_House 3
+25486 killhouse Europeans_House 3
+25486 killhouse Headquaters_House 3
+25486 killhouse PsiCorps_House 3
+25486 place ABRM
+25486 produce ABRM
+25486 place ETNK
+25486 produce ETNK
+25486 strikeobj NAPSYB 186 79 1 all
+25516 waitgone NAPSYB 186 79 1 700
+25517 killhouse ScorpionCell_House 3
+25517 killhouse Europeans_House 3
+25517 killhouse Headquaters_House 3
+25517 killhouse PsiCorps_House 3
+25517 place ABRM
+25517 produce ABRM
+25517 place ETNK
+25517 produce ETNK
+25517 strikeobj YAPOWR 187 75 1 all
+25547 waitgone YAPOWR 187 75 1 700
+25548 killhouse ScorpionCell_House 3
+25548 killhouse Europeans_House 3
+25548 killhouse Headquaters_House 3
+25548 killhouse PsiCorps_House 3
+25548 place ABRM
+25548 produce ABRM
+25548 place ETNK
+25548 produce ETNK
+25548 strikeobj YAPOWR 187 75 1 all
+25578 waitgone YAPOWR 187 75 1 700
+25579 killhouse ScorpionCell_House 3
+25579 killhouse Europeans_House 3
+25579 killhouse Headquaters_House 3
+25579 killhouse PsiCorps_House 3
+25579 place ABRM
+25579 produce ABRM
+25579 place ETNK
+25579 produce ETNK
+25579 strikeobj YAPOWR 189 76 1 all
+25609 waitgone YAPOWR 189 76 1 700
+25610 killhouse ScorpionCell_House 3
+25610 killhouse Europeans_House 3
+25610 killhouse Headquaters_House 3
+25610 killhouse PsiCorps_House 3
+25610 place ABRM
+25610 produce ABRM
+25610 place ETNK
+25610 produce ETNK
+25610 strikeobj YAPOWR 189 76 1 all
+25640 waitgone YAPOWR 189 76 1 700
+25641 killhouse ScorpionCell_House 3
+25641 killhouse Europeans_House 3
+25641 killhouse Headquaters_House 3
+25641 killhouse PsiCorps_House 3
+25641 place ABRM
+25641 produce ABRM
+25641 place ETNK
+25641 produce ETNK
+25641 strikeobj NACLON 191 79 1 all
+25671 waitgone NACLON 191 79 1 700
+25672 killhouse ScorpionCell_House 3
+25672 killhouse Europeans_House 3
+25672 killhouse Headquaters_House 3
+25672 killhouse PsiCorps_House 3
+25672 place ABRM
+25672 produce ABRM
+25672 place ETNK
+25672 produce ETNK
+25672 strikeobj NACLON 191 79 1 all
+25702 waitgone NACLON 191 79 1 700
+25703 killhouse ScorpionCell_House 3
+25703 killhouse Europeans_House 3
+25703 killhouse Headquaters_House 3
+25703 killhouse PsiCorps_House 3
+25703 place ABRM
+25703 produce ABRM
+25703 place ETNK
+25703 produce ETNK
+25703 strikeobj YAPOWR 185 74 1 all
+25733 waitgone YAPOWR 185 74 1 700
+25734 killhouse ScorpionCell_House 3
+25734 killhouse Europeans_House 3
+25734 killhouse Headquaters_House 3
+25734 killhouse PsiCorps_House 3
+25734 place ABRM
+25734 produce ABRM
+25734 place ETNK
+25734 produce ETNK
+25734 strikeobj YAPOWR 185 74 1 all
+25764 waitgone YAPOWR 185 74 1 700
+25765 killhouse ScorpionCell_House 3
+25765 killhouse Europeans_House 3
+25765 killhouse Headquaters_House 3
+25765 killhouse PsiCorps_House 3
+25765 place ABRM
+25765 produce ABRM
+25765 place ETNK
+25765 produce ETNK
+25765 strikeobj YAGRND2 207 103 1 all
+25795 waitgone YAGRND2 207 103 1 700
+25796 killhouse ScorpionCell_House 3
+25796 killhouse Europeans_House 3
+25796 killhouse Headquaters_House 3
+25796 killhouse PsiCorps_House 3
+25796 place ABRM
+25796 produce ABRM
+25796 place ETNK
+25796 produce ETNK
+25796 strikeobj YAGRND2 207 103 1 all
+25826 waitgone YAGRND2 207 103 1 700
+25827 killhouse ScorpionCell_House 3
+25827 killhouse Europeans_House 3
+25827 killhouse Headquaters_House 3
+25827 killhouse PsiCorps_House 3
+25827 strikeobj YAPSIS 99 209 300 all
+25828 waitgone YAPSIS 99 209 300 1500
+25829 killhouse ScorpionCell_House 3
+25829 killhouse Europeans_House 3
+25829 killhouse Headquaters_House 3
+25829 killhouse PsiCorps_House 3
+25829 strikeobj NAPSYB 186 79 300 all
+25830 waitgone NAPSYB 186 79 300 1500
+25831 killhouse ScorpionCell_House 3
+25831 killhouse Europeans_House 3
+25831 killhouse Headquaters_House 3
+25831 killhouse PsiCorps_House 3
+25831 strikeobj YAWEAP 91 201 300 all
+25832 waitgone YAWEAP 91 201 300 1500
+25833 killhouse ScorpionCell_House 3
+25833 killhouse Europeans_House 3
+25833 killhouse Headquaters_House 3
+25833 killhouse PsiCorps_House 3
+25833 strikeobj YABRCK 90 191 300 all
+25834 waitgone YABRCK 90 191 300 1500
+25835 killhouse ScorpionCell_House 3
+25835 killhouse Europeans_House 3
+25835 killhouse Headquaters_House 3
+25835 killhouse PsiCorps_House 3
+25835 strikeobj YACNST 100 120 300 all
+25836 waitgone YACNST 100 120 300 1500
+25837 killhouse ScorpionCell_House 3
+25837 killhouse Europeans_House 3
+25837 killhouse Headquaters_House 3
+25837 killhouse PsiCorps_House 3
+25837 strikeobj YAAIRF 100 120 300 all
+25838 waitgone YAAIRF 100 120 300 1500
+25839 killhouse ScorpionCell_House 3
+25839 killhouse Europeans_House 3
+25839 killhouse Headquaters_House 3
+25839 killhouse PsiCorps_House 3
+25839 strikeobj YAPSIS 99 209 300 all
+25840 waitgone YAPSIS 99 209 300 1500
+25841 killhouse ScorpionCell_House 3
+25841 killhouse Europeans_House 3
+25841 killhouse Headquaters_House 3
+25841 killhouse PsiCorps_House 3
+25841 strikeobj NAPSYB 186 79 300 all
+25842 waitgone NAPSYB 186 79 300 1500
+25843 killhouse ScorpionCell_House 3
+25843 killhouse Europeans_House 3
+25843 killhouse Headquaters_House 3
+25843 killhouse PsiCorps_House 3
+25843 strikeobj YAWEAP 91 201 300 all
+25844 waitgone YAWEAP 91 201 300 1500
+25845 killhouse ScorpionCell_House 3
+25845 killhouse Europeans_House 3
+25845 killhouse Headquaters_House 3
+25845 killhouse PsiCorps_House 3
+25845 strikeobj YABRCK 90 191 300 all
+25846 waitgone YABRCK 90 191 300 1500
+25847 killhouse ScorpionCell_House 3
+25847 killhouse Europeans_House 3
+25847 killhouse Headquaters_House 3
+25847 killhouse PsiCorps_House 3
+25847 strikeobj YACNST 100 120 300 all
+25848 waitgone YACNST 100 120 300 1500
+25849 killhouse ScorpionCell_House 3
+25849 killhouse Europeans_House 3
+25849 killhouse Headquaters_House 3
+25849 killhouse PsiCorps_House 3
+25849 strikeobj YAAIRF 100 120 300 all
+25850 waitgone YAAIRF 100 120 300 1500
+25851 killhouse ScorpionCell_House 3
+25851 killhouse Europeans_House 3
+25851 killhouse Headquaters_House 3
+25851 killhouse PsiCorps_House 3
+25851 strikeobj YAPSIS 99 209 300 all
+25852 waitgone YAPSIS 99 209 300 1500
+25853 killhouse ScorpionCell_House 3
+25853 killhouse Europeans_House 3
+25853 killhouse Headquaters_House 3
+25853 killhouse PsiCorps_House 3
+25853 strikeobj NAPSYB 186 79 300 all
+25854 waitgone NAPSYB 186 79 300 1500
+25855 killhouse ScorpionCell_House 3
+25855 killhouse Europeans_House 3
+25855 killhouse Headquaters_House 3
+25855 killhouse PsiCorps_House 3
+25855 strikeobj YAWEAP 91 201 300 all
+25856 waitgone YAWEAP 91 201 300 1500
+25857 killhouse ScorpionCell_House 3
+25857 killhouse Europeans_House 3
+25857 killhouse Headquaters_House 3
+25857 killhouse PsiCorps_House 3
+25857 strikeobj YABRCK 90 191 300 all
+25858 waitgone YABRCK 90 191 300 1500
+25859 killhouse ScorpionCell_House 3
+25859 killhouse Europeans_House 3
+25859 killhouse Headquaters_House 3
+25859 killhouse PsiCorps_House 3
+25859 strikeobj YACNST 100 120 300 all
+25860 waitgone YACNST 100 120 300 1500
+25861 killhouse ScorpionCell_House 3
+25861 killhouse Europeans_House 3
+25861 killhouse Headquaters_House 3
+25861 killhouse PsiCorps_House 3
+25861 strikeobj YAAIRF 100 120 300 all
+25862 waitgone YAAIRF 100 120 300 1500
+25863 killhouse ScorpionCell_House 3
+25863 killhouse Europeans_House 3
+25863 killhouse Headquaters_House 3
+25863 killhouse PsiCorps_House 3
+25863 strikeobj YAPSIS 99 209 300 all
+25864 waitgone YAPSIS 99 209 300 1500
+25865 killhouse ScorpionCell_House 3
+25865 killhouse Europeans_House 3
+25865 killhouse Headquaters_House 3
+25865 killhouse PsiCorps_House 3
+25865 strikeobj NAPSYB 186 79 300 all
+25866 waitgone NAPSYB 186 79 300 1500
+25867 killhouse ScorpionCell_House 3
+25867 killhouse Europeans_House 3
+25867 killhouse Headquaters_House 3
+25867 killhouse PsiCorps_House 3
+25867 strikeobj YAWEAP 91 201 300 all
+25868 waitgone YAWEAP 91 201 300 1500
+25869 killhouse ScorpionCell_House 3
+25869 killhouse Europeans_House 3
+25869 killhouse Headquaters_House 3
+25869 killhouse PsiCorps_House 3
+25869 strikeobj YABRCK 90 191 300 all
+25870 waitgone YABRCK 90 191 300 1500
+25871 killhouse ScorpionCell_House 3
+25871 killhouse Europeans_House 3
+25871 killhouse Headquaters_House 3
+25871 killhouse PsiCorps_House 3
+25871 strikeobj YACNST 100 120 300 all
+25872 waitgone YACNST 100 120 300 1500
+25873 killhouse ScorpionCell_House 3
+25873 killhouse Europeans_House 3
+25873 killhouse Headquaters_House 3
+25873 killhouse PsiCorps_House 3
+25873 strikeobj YAAIRF 100 120 300 all
+25874 waitgone YAAIRF 100 120 300 1500
+25875 killhouse ScorpionCell_House 3
+25875 killhouse Europeans_House 3
+25875 killhouse Headquaters_House 3
+25875 killhouse PsiCorps_House 3
+25875 strikeobj YAPSIS 99 209 300 all
+25876 waitgone YAPSIS 99 209 300 1500
+25877 killhouse ScorpionCell_House 3
+25877 killhouse Europeans_House 3
+25877 killhouse Headquaters_House 3
+25877 killhouse PsiCorps_House 3
+25877 strikeobj NAPSYB 186 79 300 all
+25878 waitgone NAPSYB 186 79 300 1500
+25879 killhouse ScorpionCell_House 3
+25879 killhouse Europeans_House 3
+25879 killhouse Headquaters_House 3
+25879 killhouse PsiCorps_House 3
+25879 strikeobj YAWEAP 91 201 300 all
+25880 waitgone YAWEAP 91 201 300 1500
+25881 killhouse ScorpionCell_House 3
+25881 killhouse Europeans_House 3
+25881 killhouse Headquaters_House 3
+25881 killhouse PsiCorps_House 3
+25881 strikeobj YABRCK 90 191 300 all
+25882 waitgone YABRCK 90 191 300 1500
+25883 killhouse ScorpionCell_House 3
+25883 killhouse Europeans_House 3
+25883 killhouse Headquaters_House 3
+25883 killhouse PsiCorps_House 3
+25883 strikeobj YACNST 100 120 300 all
+25884 waitgone YACNST 100 120 300 1500
+25885 killhouse ScorpionCell_House 3
+25885 killhouse Europeans_House 3
+25885 killhouse Headquaters_House 3
+25885 killhouse PsiCorps_House 3
+25885 strikeobj YAAIRF 100 120 300 all
+25886 waitgone YAAIRF 100 120 300 1500
+25888 killhouse ScorpionCell_House 3
+25888 killhouse Europeans_House 3
+25888 killhouse Headquaters_House 3
+25888 killhouse PsiCorps_House 3
+25888 place ABRM
+25888 produce ABRM
+25888 place ETNK
+25888 produce ETNK
+25888 strikeobj * 100 150 300 all
+25889 waitgone * 100 150 300 400
+25890 killhouse ScorpionCell_House 3
+25890 killhouse Europeans_House 3
+25890 killhouse Headquaters_House 3
+25890 killhouse PsiCorps_House 3
+25890 place ABRM
+25890 produce ABRM
+25890 place ETNK
+25890 produce ETNK
+25890 strikeobj * 100 150 300 all
+25891 waitgone * 100 150 300 400
+25892 killhouse ScorpionCell_House 3
+25892 killhouse Europeans_House 3
+25892 killhouse Headquaters_House 3
+25892 killhouse PsiCorps_House 3
+25892 place ABRM
+25892 produce ABRM
+25892 place ETNK
+25892 produce ETNK
+25892 strikeobj * 100 150 300 all
+25893 waitgone * 100 150 300 400
+25894 strikeobj GACNST 100 150 300 all
+25894 strikeobj NACNST 100 150 300 all
+25894 strikeobj YACNST 100 150 300 all
+25894 strikeobj GAWEAP 100 150 300 all
+25894 strikeobj NAWEAP 100 150 300 all
+25894 strikeobj YAWEAP 100 150 300 all
+25894 strikeobj GAAIRC 100 150 300 all
+25894 strikeobj GAYARD 100 150 300 all
+25894 strikeobj NAYARD 100 150 300 all
+25894 strikeobj YAYARD 100 150 300 all
+25894 strikeobj GAPILE 100 150 300 all
+25894 strikeobj NAHAND 100 150 300 all
+25894 strikeobj YABRCK 100 150 300 all
+25894 killhouse ScorpionCell_House 3
+25894 killhouse Europeans_House 3
+25894 killhouse Headquaters_House 3
+25894 killhouse PsiCorps_House 3
+25894 place ABRM
+25894 produce ABRM
+25894 place ETNK
+25894 produce ETNK
+26094 killhouse ScorpionCell_House 3
+26094 killhouse Europeans_House 3
+26094 killhouse Headquaters_House 3
+26094 killhouse PsiCorps_House 3
+26094 place ABRM
+26094 produce ABRM
+26094 place ETNK
+26094 produce ETNK
+26294 killhouse ScorpionCell_House 3
+26294 killhouse Europeans_House 3
+26294 killhouse Headquaters_House 3
+26294 killhouse PsiCorps_House 3
+26294 place ABRM
+26294 produce ABRM
+26294 place ETNK
+26294 produce ETNK
+26494 killhouse ScorpionCell_House 3
+26494 killhouse Europeans_House 3
+26494 killhouse Headquaters_House 3
+26494 killhouse PsiCorps_House 3
+26494 place ABRM
+26494 produce ABRM
+26494 place ETNK
+26494 produce ETNK
+26494 strikeobj * 100 150 300 all
+26495 waitgone * 100 150 300 400
+26496 killhouse ScorpionCell_House 3
+26496 killhouse Europeans_House 3
+26496 killhouse Headquaters_House 3
+26496 killhouse PsiCorps_House 3
+26496 place ABRM
+26496 produce ABRM
+26496 place ETNK
+26496 produce ETNK
+26496 strikeobj * 100 150 300 all
+26497 waitgone * 100 150 300 400
+26498 killhouse ScorpionCell_House 3
+26498 killhouse Europeans_House 3
+26498 killhouse Headquaters_House 3
+26498 killhouse PsiCorps_House 3
+26498 place ABRM
+26498 produce ABRM
+26498 place ETNK
+26498 produce ETNK
+26498 strikeobj * 100 150 300 all
+26499 waitgone * 100 150 300 400
+26500 killhouse ScorpionCell_House 3
+26500 killhouse Europeans_House 3
+26500 killhouse Headquaters_House 3
+26500 killhouse PsiCorps_House 3
+26500 place ABRM
+26500 produce ABRM
+26500 place ETNK
+26500 produce ETNK
+26500 strikeobj * 100 150 300 all
+26501 waitgone * 100 150 300 400
+26502 strikeobj GACNST 100 150 300 all
+26502 strikeobj NACNST 100 150 300 all
+26502 strikeobj YACNST 100 150 300 all
+26502 strikeobj GAWEAP 100 150 300 all
+26502 strikeobj NAWEAP 100 150 300 all
+26502 strikeobj YAWEAP 100 150 300 all
+26502 strikeobj GAAIRC 100 150 300 all
+26502 strikeobj GAYARD 100 150 300 all
+26502 strikeobj NAYARD 100 150 300 all
+26502 strikeobj YAYARD 100 150 300 all
+26502 strikeobj GAPILE 100 150 300 all
+26502 strikeobj NAHAND 100 150 300 all
+26502 strikeobj YABRCK 100 150 300 all
+26502 killhouse ScorpionCell_House 3
+26502 killhouse Europeans_House 3
+26502 killhouse Headquaters_House 3
+26502 killhouse PsiCorps_House 3
+26502 place ABRM
+26502 produce ABRM
+26502 place ETNK
+26502 produce ETNK
+26702 killhouse ScorpionCell_House 3
+26702 killhouse Europeans_House 3
+26702 killhouse Headquaters_House 3
+26702 killhouse PsiCorps_House 3
+26702 place ABRM
+26702 produce ABRM
+26702 place ETNK
+26702 produce ETNK
+26902 killhouse ScorpionCell_House 3
+26902 killhouse Europeans_House 3
+26902 killhouse Headquaters_House 3
+26902 killhouse PsiCorps_House 3
+26902 place ABRM
+26902 produce ABRM
+26902 place ETNK
+26902 produce ETNK
+27102 killhouse ScorpionCell_House 3
+27102 killhouse Europeans_House 3
+27102 killhouse Headquaters_House 3
+27102 killhouse PsiCorps_House 3
+27102 place ABRM
+27102 produce ABRM
+27102 place ETNK
+27102 produce ETNK
+27102 strikeobj * 100 150 300 all
+27103 waitgone * 100 150 300 400
+27104 killhouse ScorpionCell_House 3
+27104 killhouse Europeans_House 3
+27104 killhouse Headquaters_House 3
+27104 killhouse PsiCorps_House 3
+27104 place ABRM
+27104 produce ABRM
+27104 place ETNK
+27104 produce ETNK
+27104 strikeobj * 100 150 300 all
+27105 waitgone * 100 150 300 400
+27106 killhouse ScorpionCell_House 3
+27106 killhouse Europeans_House 3
+27106 killhouse Headquaters_House 3
+27106 killhouse PsiCorps_House 3
+27106 place ABRM
+27106 produce ABRM
+27106 place ETNK
+27106 produce ETNK
+27106 strikeobj * 100 150 300 all
+27107 waitgone * 100 150 300 400
+27108 waittrigger 01000201 1500
+27109 killhouse ScorpionCell_House 3
+27109 killhouse Europeans_House 3
+27109 killhouse Headquaters_House 3
+27109 killhouse PsiCorps_House 3
+27109 place ABRM
+27109 produce ABRM
+27109 place ETNK
+27109 produce ETNK
+27209 killhouse ScorpionCell_House 3
+27209 killhouse Europeans_House 3
+27209 killhouse Headquaters_House 3
+27209 killhouse PsiCorps_House 3
+27209 place ABRM
+27209 produce ABRM
+27209 place ETNK
+27209 produce ETNK
+27309 killhouse ScorpionCell_House 3
+27309 killhouse Europeans_House 3
+27309 killhouse Headquaters_House 3
+27309 killhouse PsiCorps_House 3
+27309 place ABRM
+27309 produce ABRM
+27309 place ETNK
+27309 produce ETNK
+27409 killhouse ScorpionCell_House 3
+27409 killhouse Europeans_House 3
+27409 killhouse Headquaters_House 3
+27409 killhouse PsiCorps_House 3
+27409 place ABRM
+27409 produce ABRM
+27409 place ETNK
+27409 produce ETNK
+27509 killhouse ScorpionCell_House 3
+27509 killhouse Europeans_House 3
+27509 killhouse Headquaters_House 3
+27509 killhouse PsiCorps_House 3
+27509 place ABRM
+27509 produce ABRM
+27509 place ETNK
+27509 produce ETNK
+27609 killhouse ScorpionCell_House 3
+27609 killhouse Europeans_House 3
+27609 killhouse Headquaters_House 3
+27609 killhouse PsiCorps_House 3
+27609 place ABRM
+27609 produce ABRM
+27609 place ETNK
+27609 produce ETNK
+27709 killhouse ScorpionCell_House 3
+27709 killhouse Europeans_House 3
+27709 killhouse Headquaters_House 3
+27709 killhouse PsiCorps_House 3
+27709 place ABRM
+27709 produce ABRM
+27709 place ETNK
+27709 produce ETNK
+27809 killhouse ScorpionCell_House 3
+27809 killhouse Europeans_House 3
+27809 killhouse Headquaters_House 3
+27809 killhouse PsiCorps_House 3
+27809 place ABRM
+27809 produce ABRM
+27809 place ETNK
+27809 produce ETNK
+27909 killhouse ScorpionCell_House 3
+27909 killhouse Europeans_House 3
+27909 killhouse Headquaters_House 3
+27909 killhouse PsiCorps_House 3
+27909 place ABRM
+27909 produce ABRM
+27909 place ETNK
+27909 produce ETNK
+28009 killhouse ScorpionCell_House 3
+28009 killhouse Europeans_House 3
+28009 killhouse Headquaters_House 3
+28009 killhouse PsiCorps_House 3
+28009 place ABRM
+28009 produce ABRM
+28009 place ETNK
+28009 produce ETNK
+28109 killhouse ScorpionCell_House 3
+28109 killhouse Europeans_House 3
+28109 killhouse Headquaters_House 3
+28109 killhouse PsiCorps_House 3
+28109 place ABRM
+28109 produce ABRM
+28109 place ETNK
+28109 produce ETNK
+28209 killhouse ScorpionCell_House 3
+28209 killhouse Europeans_House 3
+28209 killhouse Headquaters_House 3
+28209 killhouse PsiCorps_House 3
+28209 place ABRM
+28209 produce ABRM
+28209 place ETNK
+28209 produce ETNK
+28309 killhouse ScorpionCell_House 3
+28309 killhouse Europeans_House 3
+28309 killhouse Headquaters_House 3
+28309 killhouse PsiCorps_House 3
+28309 place ABRM
+28309 produce ABRM
+28309 place ETNK
+28309 produce ETNK
+28409 killhouse ScorpionCell_House 3
+28409 killhouse Europeans_House 3
+28409 killhouse Headquaters_House 3
+28409 killhouse PsiCorps_House 3
+28409 place ABRM
+28409 produce ABRM
+28409 place ETNK
+28409 produce ETNK
+28509 killhouse ScorpionCell_House 3
+28509 killhouse Europeans_House 3
+28509 killhouse Headquaters_House 3
+28509 killhouse PsiCorps_House 3
+28509 place ABRM
+28509 produce ABRM
+28509 place ETNK
+28509 produce ETNK
+28609 killhouse ScorpionCell_House 3
+28609 killhouse Europeans_House 3
+28609 killhouse Headquaters_House 3
+28609 killhouse PsiCorps_House 3
+28609 place ABRM
+28609 produce ABRM
+28609 place ETNK
+28609 produce ETNK
+28709 killhouse ScorpionCell_House 3
+28709 killhouse Europeans_House 3
+28709 killhouse Headquaters_House 3
+28709 killhouse PsiCorps_House 3
+28709 place ABRM
+28709 produce ABRM
+28709 place ETNK
+28709 produce ETNK
+28809 killhouse ScorpionCell_House 3
+28809 killhouse Europeans_House 3
+28809 killhouse Headquaters_House 3
+28809 killhouse PsiCorps_House 3
+28809 place ABRM
+28809 produce ABRM
+28809 place ETNK
+28809 produce ETNK
+28909 killhouse ScorpionCell_House 3
+28909 killhouse Europeans_House 3
+28909 killhouse Headquaters_House 3
+28909 killhouse PsiCorps_House 3
+28909 place ABRM
+28909 produce ABRM
+28909 place ETNK
+28909 produce ETNK
+29009 killhouse ScorpionCell_House 3
+29009 killhouse Europeans_House 3
+29009 killhouse Headquaters_House 3
+29009 killhouse PsiCorps_House 3
+29009 place ABRM
+29009 produce ABRM
+29009 place ETNK
+29009 produce ETNK
+29109 killhouse ScorpionCell_House 3
+29109 killhouse Europeans_House 3
+29109 killhouse Headquaters_House 3
+29109 killhouse PsiCorps_House 3
+29109 place ABRM
+29109 produce ABRM
+29109 place ETNK
+29109 produce ETNK
+29209 killhouse ScorpionCell_House 3
+29209 killhouse Europeans_House 3
+29209 killhouse Headquaters_House 3
+29209 killhouse PsiCorps_House 3
+29209 place ABRM
+29209 produce ABRM
+29209 place ETNK
+29209 produce ETNK
+29309 killhouse ScorpionCell_House 3
+29309 killhouse Europeans_House 3
+29309 killhouse Headquaters_House 3
+29309 killhouse PsiCorps_House 3
+29309 place ABRM
+29309 produce ABRM
+29309 place ETNK
+29309 produce ETNK
+29409 killhouse ScorpionCell_House 3
+29409 killhouse Europeans_House 3
+29409 killhouse Headquaters_House 3
+29409 killhouse PsiCorps_House 3
+29409 place ABRM
+29409 produce ABRM
+29409 place ETNK
+29409 produce ETNK
+29509 killhouse ScorpionCell_House 3
+29509 killhouse Europeans_House 3
+29509 killhouse Headquaters_House 3
+29509 killhouse PsiCorps_House 3
+29509 place ABRM
+29509 produce ABRM
+29509 place ETNK
+29509 produce ETNK
+29609 killhouse ScorpionCell_House 3
+29609 killhouse Europeans_House 3
+29609 killhouse Headquaters_House 3
+29609 killhouse PsiCorps_House 3
+29609 place ABRM
+29609 produce ABRM
+29609 place ETNK
+29609 produce ETNK
+29609 strikeobj * 100 120 300 all
+29610 waitgone * 100 120 300 400
+29611 killhouse ScorpionCell_House 3
+29611 killhouse Europeans_House 3
+29611 killhouse Headquaters_House 3
+29611 killhouse PsiCorps_House 3
+29611 place ABRM
+29611 produce ABRM
+29611 place ETNK
+29611 produce ETNK
+29611 strikeobj * 100 120 300 all
+29612 waitgone * 100 120 300 400
+29613 killhouse ScorpionCell_House 3
+29613 killhouse Europeans_House 3
+29613 killhouse Headquaters_House 3
+29613 killhouse PsiCorps_House 3
+29613 place ABRM
+29613 produce ABRM
+29613 place ETNK
+29613 produce ETNK
+29613 strikeobj * 100 120 300 all
+29614 waitgone * 100 120 300 400
+29615 strikeobj GACNST 100 120 300 all
+29615 strikeobj NACNST 100 120 300 all
+29615 strikeobj YACNST 100 120 300 all
+29615 strikeobj GAWEAP 100 120 300 all
+29615 strikeobj NAWEAP 100 120 300 all
+29615 strikeobj YAWEAP 100 120 300 all
+29615 strikeobj GAAIRC 100 120 300 all
+29615 strikeobj GAYARD 100 120 300 all
+29615 strikeobj NAYARD 100 120 300 all
+29615 strikeobj YAYARD 100 120 300 all
+29615 strikeobj GAPILE 100 120 300 all
+29615 strikeobj NAHAND 100 120 300 all
+29615 strikeobj YABRCK 100 120 300 all
+29615 killhouse ScorpionCell_House 3
+29615 killhouse Europeans_House 3
+29615 killhouse Headquaters_House 3
+29615 killhouse PsiCorps_House 3
+29615 place ABRM
+29615 produce ABRM
+29615 place ETNK
+29615 produce ETNK
+29815 killhouse ScorpionCell_House 3
+29815 killhouse Europeans_House 3
+29815 killhouse Headquaters_House 3
+29815 killhouse PsiCorps_House 3
+29815 place ABRM
+29815 produce ABRM
+29815 place ETNK
+29815 produce ETNK
+30015 killhouse ScorpionCell_House 3
+30015 killhouse Europeans_House 3
+30015 killhouse Headquaters_House 3
+30015 killhouse PsiCorps_House 3
+30015 place ABRM
+30015 produce ABRM
+30015 place ETNK
+30015 produce ETNK
+30215 killhouse ScorpionCell_House 3
+30215 killhouse Europeans_House 3
+30215 killhouse Headquaters_House 3
+30215 killhouse PsiCorps_House 3
+30215 place ABRM
+30215 produce ABRM
+30215 place ETNK
+30215 produce ETNK
+30215 strikeobj * 100 120 300 all
+30216 waitgone * 100 120 300 400
+30217 killhouse ScorpionCell_House 3
+30217 killhouse Europeans_House 3
+30217 killhouse Headquaters_House 3
+30217 killhouse PsiCorps_House 3
+30217 place ABRM
+30217 produce ABRM
+30217 place ETNK
+30217 produce ETNK
+30217 strikeobj * 100 120 300 all
+30218 waitgone * 100 120 300 400
+30219 killhouse ScorpionCell_House 3
+30219 killhouse Europeans_House 3
+30219 killhouse Headquaters_House 3
+30219 killhouse PsiCorps_House 3
+30219 place ABRM
+30219 produce ABRM
+30219 place ETNK
+30219 produce ETNK
+30219 strikeobj * 100 120 300 all
+30220 waitgone * 100 120 300 400
+30221 killhouse ScorpionCell_House 3
+30221 killhouse Europeans_House 3
+30221 killhouse Headquaters_House 3
+30221 killhouse PsiCorps_House 3
+30221 place ABRM
+30221 produce ABRM
+30221 place ETNK
+30221 produce ETNK
+30221 strikeobj * 100 120 300 all
+30222 waitgone * 100 120 300 400
+30223 strikeobj GACNST 100 120 300 all
+30223 strikeobj NACNST 100 120 300 all
+30223 strikeobj YACNST 100 120 300 all
+30223 strikeobj GAWEAP 100 120 300 all
+30223 strikeobj NAWEAP 100 120 300 all
+30223 strikeobj YAWEAP 100 120 300 all
+30223 strikeobj GAAIRC 100 120 300 all
+30223 strikeobj GAYARD 100 120 300 all
+30223 strikeobj NAYARD 100 120 300 all
+30223 strikeobj YAYARD 100 120 300 all
+30223 strikeobj GAPILE 100 120 300 all
+30223 strikeobj NAHAND 100 120 300 all
+30223 strikeobj YABRCK 100 120 300 all
+30223 killhouse ScorpionCell_House 3
+30223 killhouse Europeans_House 3
+30223 killhouse Headquaters_House 3
+30223 killhouse PsiCorps_House 3
+30223 place ABRM
+30223 produce ABRM
+30223 place ETNK
+30223 produce ETNK
+30423 killhouse ScorpionCell_House 3
+30423 killhouse Europeans_House 3
+30423 killhouse Headquaters_House 3
+30423 killhouse PsiCorps_House 3
+30423 place ABRM
+30423 produce ABRM
+30423 place ETNK
+30423 produce ETNK
+30623 killhouse ScorpionCell_House 3
+30623 killhouse Europeans_House 3
+30623 killhouse Headquaters_House 3
+30623 killhouse PsiCorps_House 3
+30623 place ABRM
+30623 produce ABRM
+30623 place ETNK
+30623 produce ETNK
+30823 killhouse ScorpionCell_House 3
+30823 killhouse Europeans_House 3
+30823 killhouse Headquaters_House 3
+30823 killhouse PsiCorps_House 3
+30823 place ABRM
+30823 produce ABRM
+30823 place ETNK
+30823 produce ETNK
+30823 strikeobj * 100 120 300 all
+30824 waitgone * 100 120 300 400
+30825 killhouse ScorpionCell_House 3
+30825 killhouse Europeans_House 3
+30825 killhouse Headquaters_House 3
+30825 killhouse PsiCorps_House 3
+30825 place ABRM
+30825 produce ABRM
+30825 place ETNK
+30825 produce ETNK
+30825 strikeobj * 100 120 300 all
+30826 waitgone * 100 120 300 400
+30827 killhouse ScorpionCell_House 3
+30827 killhouse Europeans_House 3
+30827 killhouse Headquaters_House 3
+30827 killhouse PsiCorps_House 3
+30827 place ABRM
+30827 produce ABRM
+30827 place ETNK
+30827 produce ETNK
+30827 strikeobj * 100 120 300 all
+30828 waitgone * 100 120 300 400
+30829 killhouse ScorpionCell_House 3
+30829 killhouse Europeans_House 3
+30829 killhouse Headquaters_House 3
+30829 killhouse PsiCorps_House 3
+30829 place ABRM
+30829 produce ABRM
+30829 place ETNK
+30829 produce ETNK
+30829 strikeobj * 100 120 300 all
+30830 waitgone * 100 120 300 400
+30831 strikeobj GACNST 100 120 300 all
+30831 strikeobj NACNST 100 120 300 all
+30831 strikeobj YACNST 100 120 300 all
+30831 strikeobj GAWEAP 100 120 300 all
+30831 strikeobj NAWEAP 100 120 300 all
+30831 strikeobj YAWEAP 100 120 300 all
+30831 strikeobj GAAIRC 100 120 300 all
+30831 strikeobj GAYARD 100 120 300 all
+30831 strikeobj NAYARD 100 120 300 all
+30831 strikeobj YAYARD 100 120 300 all
+30831 strikeobj GAPILE 100 120 300 all
+30831 strikeobj NAHAND 100 120 300 all
+30831 strikeobj YABRCK 100 120 300 all
+30831 killhouse ScorpionCell_House 3
+30831 killhouse Europeans_House 3
+30831 killhouse Headquaters_House 3
+30831 killhouse PsiCorps_House 3
+30831 place ABRM
+30831 produce ABRM
+30831 place ETNK
+30831 produce ETNK
+31031 killhouse ScorpionCell_House 3
+31031 killhouse Europeans_House 3
+31031 killhouse Headquaters_House 3
+31031 killhouse PsiCorps_House 3
+31031 place ABRM
+31031 produce ABRM
+31031 place ETNK
+31031 produce ETNK
+31231 killhouse ScorpionCell_House 3
+31231 killhouse Europeans_House 3
+31231 killhouse Headquaters_House 3
+31231 killhouse PsiCorps_House 3
+31231 place ABRM
+31231 produce ABRM
+31231 place ETNK
+31231 produce ETNK
+31431 killhouse ScorpionCell_House 3
+31431 killhouse Europeans_House 3
+31431 killhouse Headquaters_House 3
+31431 killhouse PsiCorps_House 3
+31431 place ABRM
+31431 produce ABRM
+31431 place ETNK
+31431 produce ETNK
+31431 strikeobj * 100 120 300 all
+31432 waitgone * 100 120 300 400
+31433 killhouse ScorpionCell_House 3
+31433 killhouse Europeans_House 3
+31433 killhouse Headquaters_House 3
+31433 killhouse PsiCorps_House 3
+31433 place ABRM
+31433 produce ABRM
+31433 place ETNK
+31433 produce ETNK
+31433 strikeobj * 100 120 300 all
+31434 waitgone * 100 120 300 400
+31435 killhouse ScorpionCell_House 3
+31435 killhouse Europeans_House 3
+31435 killhouse Headquaters_House 3
+31435 killhouse PsiCorps_House 3
+31435 place ABRM
+31435 produce ABRM
+31435 place ETNK
+31435 produce ETNK
+31435 strikeobj * 100 120 300 all
+31436 waitgone * 100 120 300 400
+31437 killhouse ScorpionCell_House 3
+31437 killhouse Europeans_House 3
+31437 killhouse Headquaters_House 3
+31437 killhouse PsiCorps_House 3
+31437 place ABRM
+31437 produce ABRM
+31437 place ETNK
+31437 produce ETNK
+31437 strikeobj * 100 120 300 all
+31438 waitgone * 100 120 300 400
+31439 strikeobj GACNST 100 120 300 all
+31439 strikeobj NACNST 100 120 300 all
+31439 strikeobj YACNST 100 120 300 all
+31439 strikeobj GAWEAP 100 120 300 all
+31439 strikeobj NAWEAP 100 120 300 all
+31439 strikeobj YAWEAP 100 120 300 all
+31439 strikeobj GAAIRC 100 120 300 all
+31439 strikeobj GAYARD 100 120 300 all
+31439 strikeobj NAYARD 100 120 300 all
+31439 strikeobj YAYARD 100 120 300 all
+31439 strikeobj GAPILE 100 120 300 all
+31439 strikeobj NAHAND 100 120 300 all
+31439 strikeobj YABRCK 100 120 300 all
+31439 killhouse ScorpionCell_House 3
+31439 killhouse Europeans_House 3
+31439 killhouse Headquaters_House 3
+31439 killhouse PsiCorps_House 3
+31439 place ABRM
+31439 produce ABRM
+31439 place ETNK
+31439 produce ETNK
+31639 killhouse ScorpionCell_House 3
+31639 killhouse Europeans_House 3
+31639 killhouse Headquaters_House 3
+31639 killhouse PsiCorps_House 3
+31639 place ABRM
+31639 produce ABRM
+31639 place ETNK
+31639 produce ETNK
+31839 killhouse ScorpionCell_House 3
+31839 killhouse Europeans_House 3
+31839 killhouse Headquaters_House 3
+31839 killhouse PsiCorps_House 3
+31839 place ABRM
+31839 produce ABRM
+31839 place ETNK
+31839 produce ETNK
+32039 killhouse ScorpionCell_House 3
+32039 killhouse Europeans_House 3
+32039 killhouse Headquaters_House 3
+32039 killhouse PsiCorps_House 3
+32039 place ABRM
+32039 produce ABRM
+32039 place ETNK
+32039 produce ETNK
+32039 strikeobj * 100 120 300 all
+32040 waitgone * 100 120 300 400
+32041 killhouse ScorpionCell_House 3
+32041 killhouse Europeans_House 3
+32041 killhouse Headquaters_House 3
+32041 killhouse PsiCorps_House 3
+32041 place ABRM
+32041 produce ABRM
+32041 place ETNK
+32041 produce ETNK
+32041 strikeobj * 100 120 300 all
+32042 waitgone * 100 120 300 400
+32043 killhouse ScorpionCell_House 3
+32043 killhouse Europeans_House 3
+32043 killhouse Headquaters_House 3
+32043 killhouse PsiCorps_House 3
+32043 place ABRM
+32043 produce ABRM
+32043 place ETNK
+32043 produce ETNK
+32043 strikeobj * 100 120 300 all
+32044 waitgone * 100 120 300 400
+32045 killhouse ScorpionCell_House 3
+32045 killhouse Europeans_House 3
+32045 killhouse Headquaters_House 3
+32045 killhouse PsiCorps_House 3
+32045 place ABRM
+32045 produce ABRM
+32045 place ETNK
+32045 produce ETNK
+32045 strikeobj * 100 120 300 all
+32046 waitgone * 100 120 300 400
+32047 strikeobj GACNST 100 120 300 all
+32047 strikeobj NACNST 100 120 300 all
+32047 strikeobj YACNST 100 120 300 all
+32047 strikeobj GAWEAP 100 120 300 all
+32047 strikeobj NAWEAP 100 120 300 all
+32047 strikeobj YAWEAP 100 120 300 all
+32047 strikeobj GAAIRC 100 120 300 all
+32047 strikeobj GAYARD 100 120 300 all
+32047 strikeobj NAYARD 100 120 300 all
+32047 strikeobj YAYARD 100 120 300 all
+32047 strikeobj GAPILE 100 120 300 all
+32047 strikeobj NAHAND 100 120 300 all
+32047 strikeobj YABRCK 100 120 300 all
+32047 killhouse ScorpionCell_House 3
+32047 killhouse Europeans_House 3
+32047 killhouse Headquaters_House 3
+32047 killhouse PsiCorps_House 3
+32047 place ABRM
+32047 produce ABRM
+32047 place ETNK
+32047 produce ETNK
+32247 killhouse ScorpionCell_House 3
+32247 killhouse Europeans_House 3
+32247 killhouse Headquaters_House 3
+32247 killhouse PsiCorps_House 3
+32247 place ABRM
+32247 produce ABRM
+32247 place ETNK
+32247 produce ETNK
+32447 killhouse ScorpionCell_House 3
+32447 killhouse Europeans_House 3
+32447 killhouse Headquaters_House 3
+32447 killhouse PsiCorps_House 3
+32447 place ABRM
+32447 produce ABRM
+32447 place ETNK
+32447 produce ETNK
+32647 killhouse ScorpionCell_House 3
+32647 killhouse Europeans_House 3
+32647 killhouse Headquaters_House 3
+32647 killhouse PsiCorps_House 3
+32647 place ABRM
+32647 produce ABRM
+32647 place ETNK
+32647 produce ETNK
+32647 strikeobj * 100 120 300 all
+32648 waitgone * 100 120 300 400
+32650 waittrigger 01000205 2000
+32951 quit

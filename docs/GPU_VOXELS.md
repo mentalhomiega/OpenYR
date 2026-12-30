@@ -144,7 +144,7 @@ shows a part is recorded without pixels, and the map pass draws the part's layer
   and `VoxelLibrary::Setup_Shadow` gives the projection the software shadow drawer uses. A voxel animation's shadow is
   drawn the same way.
 - A turreted vehicle is one part with a piece for each of its hull, turret and barrel. The software composes them on
-  the 160 by 160 scratch surface, where a later piece replaces the pixels below it that it draws, and the scratch
+  the 256 by 256 scratch surface, where a later piece replaces the pixels below it that it draws, and the scratch
   surface passes each pixel through the colour translation of its own drawer. The GPU places each piece where it
   would land on the scratch surface and reads the palette texture's second block, which is the first run through that
   translation.

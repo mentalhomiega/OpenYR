@@ -1,0 +1,27 @@
+; A soldier healing inside a Medic Bunker walks out when the bunker is sold or destroyed in play (Ares). gamemd leaves him off the map
+; for good after a sale and kills him with a destroyed bunker.
+; Expected: the `where` lines at frame 108 say limbo 1 for E1 and E2 (inside), and at frame 300 limbo 0 and mission Guard for both.
+; Before the fix, E1 was still limbo 1 at frame 300 although his bunker was sold, and E2 was dead.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-medic-bunker-frees-soldier.txt -Mods MentalOmega -Map XMP29U2.MAP -Uncapped -Seconds 120 -Filter "AUTOTEST   where|AUTOTEST sell|Exception"
+20 view 71 72
+30 reveal
+36 enemy NACNST 110 120
+40 own NAHOSP 68 72
+40 own NAHOSP 78 72
+42 own E1 71 74
+42 own E2 81 74
+43 own HTNK 75 69
+44 hurtany E1 40 player
+44 hurtany E2 40 player
+46 enter E1 68 72
+46 enter E2 78 72
+108 where E1
+108 where E2
+109 hurtany NAHOSP 1 player
+110 forceattack HTNK 78 72
+112 sell 68 72
+300 where E1
+300 where E2
+300 where NAHOSP
+301 windowshot medic-bunker
+310 quit
