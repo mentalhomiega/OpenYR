@@ -1122,16 +1122,22 @@ static void Set_Inner_Text(Rml::Element * panel, Rml::String const & text)
 
 // Shows the desc attribute of the setting an element belongs to in the page's description element, if the page has one.
 // A lobby's tip line (the element lobbytip) shows the same text, and goes empty when the pointer or the focus is on
-// something with none, so it never keeps the words of a control that is no longer pointed at.
+// something with none, so it never keeps the words of a control that is no longer pointed at. The description element of a
+// lobby belongs to its options window and shows nothing of the controls behind that window.
 static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 {
 	if (doc == nullptr) {
 		return;
 	}
 	Rml::String const text = Plain_Markup(Description_Of(doc, element));
-	Set_Inner_Text(doc->GetElementById("lobbytip"), text);
-	if (!text.empty()) {
-		Set_Inner_Text(doc->GetElementById("description"), text);
+	Rml::Element * const lobbytip = doc->GetElementById("lobbytip");
+	Rml::Element * const description = doc->GetElementById("description");
+	Set_Inner_Text(lobbytip, text);
+	Rml::Element const * const window = lobbytip != nullptr ? doc->GetElementById("options-window") : nullptr;
+	if (window != nullptr && element != nullptr && element->Closest("#options-window") == nullptr) {
+		Set_Inner_Text(description, Rml::String());
+	} else if (!text.empty()) {
+		Set_Inner_Text(description, text);
 	}
 }
 
