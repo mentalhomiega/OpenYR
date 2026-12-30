@@ -445,16 +445,21 @@ void OverlayTypeClass::Post_Load(void)
 	Fetch_Voxel_Image();
 
 	if (!DemandLoad) {
+		// Fetch_Normal_Image measures the picture; the file is the one Read_INI and Init choose for a new game.
 		Fetch_Normal_Image();
 		char fullname[_MAX_FNAME+_MAX_EXT];
 		if (IsTheater) {
 			_makepath(fullname, NULL, NULL, GraphicName, TheaterClass::As_Reference(Scen->Theater).Suffix);
+			ImageData = Retrieve_Theater_Art(fullname);
 		} else {
 			_makepath(fullname, NULL, NULL, GraphicName, ".SHP");
-			Theater_Naming_Convention(fullname, Scen->Theater);
+			if (IsNewTheater) {
+				Theater_Naming_Convention(fullname, Scen->Theater);
+				ImageData = Retrieve_Theater_Art(fullname);
+			} else {
+				ImageData = MFCD::Retrieve(fullname);
+			}
 		}
-
-		ImageData = MFCD::Retrieve(fullname);
 	}
 }
 
