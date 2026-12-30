@@ -120,11 +120,9 @@ bool ParticleTypeClass::Read_INI(CCINIClass const & ini)
 		Translucent25State = ini.Get_Int(IniName, "Translucent25State", Translucent25State);
 
 		IsNormalized = ini.Get_Bool(IniName, "Normalized", IsNormalized);
+		// Only this key replaces ANIM.PAL. The CustomPalette of the picture's art section is for animations and projectiles (Ares).
 		if (ini.Is_Present(IniName, "Palette")) {
 			PaletteName = ini.Get_String(IniName, "Palette");
-		} else if (PaletteName.empty() && ArtINI.Is_Present(Graphic_Name(), "CustomPalette")) {
-			// The picture of a particle is drawn with the CustomPalette its art section names, as a mod sets it up for the same picture shown as an animation.
-			PaletteName = ArtINI.Get_String(Graphic_Name(), "CustomPalette");
 		}
 		ColorSpeed = ini.Get_Float(IniName, "ColorSpeed", ColorSpeed);
 
