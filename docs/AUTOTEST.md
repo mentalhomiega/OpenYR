@@ -173,6 +173,8 @@ A command runs once the game frame reaches its frame, in file order.
 | `liveanims [TypeID]` | Writes each live animation, or only those of the named type, with its cell, loops left, delay, rate, stage, and whether it is attached to a cell or an object, then how many it listed. With `sounds 1`, each update of an animation with a start sound writes a `Sound follows:` line at its cell |
 | `particlepalette <TypeID>` | Writes the `Palette` key of the particle type, which is the `CustomPalette` of the art section for its picture when the rules give none, and whether that palette file was found. A type without one logs an empty name and draws with the animation palette |
 | `particles [TypeID]` | Writes each live particle, or only those of the named type, with its animation state, the frames between state steps, translucency, speed, drift, position and flight path, then how many it listed |
+| `animcolors [TypeID]` | Writes the color scheme, the palette file (`-` for none) and the light each live animation, or only those of the named type, is drawn with in place of the animation palette, as `animcolors <type> scheme <n> palette <file> light <n>`. Scheme -1 means its own palette |
+| `typeart` | Notes the size and frame count of the picture each object type has in memory, cameos included, and lists the types that have lost theirs or have another one since the last `typeart` (`typeart lost <kind> <type>, was <w>x<h> frames <n>`, `typeart changed ...`), then how many. A `typeart` before a save and one after the load show whether the load finds the same files as a new game |
 | `killanims <TypeID>` | Deletes every live animation of the type, as an animation removed by another system would be, and logs how many it deleted |
 | `vanims [TypeID]` | Writes each live voxel animation, or only those of the named type, with its position and cell, then how many it listed. With `sounds 1`, each update of an animation with a start sound writes a `Sound follows:` line at its cell |
 | `movesounds [TypeID]` | Writes each foot object, or only those of the named type, with its cell, whether its move sound is playing, the frames left before it ends, and the sound, then how many are playing. With `sounds 1`, each update of a playing move sound writes a `Sound follows:` line at its cell |
@@ -565,7 +567,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `settilt <TypeID> <degrees> <thousandths>` | Tips each object of that type sideways by that angle with that rocking rate per frame, as a blast that rocked it past the limit would leave it. |
 | `savetime <count> [path]` | Builds a save that many times (1 to 100) on this frame without storing it as a saved game. It logs the time, size and checksum of each, and the time and size of each part of the last one. With a path, the content of each goes to `<path>.1`, `<path>.2` and so on; two saves of one frame still differ in the clocks they hold. |
 | `sidecounters` | Logs the text and colour each sidebar counter shows, as the last count left them. |
-| `statedump <path>` | Writes the game state a save would hold, and an index of its records, for comparing two runs. The player's view (the map view, the radar, the credit readout) and the scenario's elapsed timer are left out, since they differ between two runs of the same game. |
+| `statedump <path>` | Writes the game state a save would hold, an index of its records (`<path>.idx`) and the source line that wrote each value (`<path>.trc`), for comparing two runs. The player's view (the map view, the radar, the credit readout) and the scenario's elapsed timer are left out, since they differ between two runs of the same game. |
 | `superbar` | Logs whether the superweapon sidebar is on and shown, and the weapons it lists in order. |
 | `superbarclick <place> [1]` | Clicks the middle of the cameo at that place through the game window; -1 is the toggle button. A trailing 1 makes it a right click. |
 | `superbarfire <place>` | Fires the weapon at that place, as its hotkey does. |
@@ -914,7 +916,8 @@ destroying the computer house (Africans with the default `-AICountries`) ends th
 
 ## Saving and loading
 
-`command QuickSave` writes `QUICKSAVE.SAV` in the `Saved Games` folder of the user directory, and `command QuickLoad` loads it. A save made while the scenario's input is
+`command QuickSave` writes `QUICKSAVE.SAV` in the `Saved Games` folder of the user directory, and `command QuickLoad` loads it. The steps after a load run
+in the loaded game, so a step whose frame lies between the save and the load, written once before the load and once after it, runs in both. A save made while the scenario's input is
 locked writes nothing and logs nothing. A trigger's `LOCK_INPUT` action locks the input until an `UNLOCK_INPUT` action runs, and ALL01UMD.MAP locks it from its start until
 about frame 1500. The log has `SAVING GAME [<file> - <description>]`, then `... - Complete`, and `LOADING GAME [<file>]` for a load. A save's description is `Quick Save: `
 or `Auto-Save N: ` followed by the mission's name from its `UIName=` in `MISSIONMD.INI`.

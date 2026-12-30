@@ -1220,17 +1220,19 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 
 /// <summary>
 /// Writes the game state a save would hold, uncompressed, to the file named, and the offset
-/// and class of each object record in it, one per line, to that name with .idx added. Two
+/// and class of each object record in it, one per line, to that name with .idx added. The name
+/// with .trc added gets the offset of each value and the source line that saved it. Two
 /// dumps of games in the same state are the same bytes, so comparing dumps taken at the same
 /// frame shows which object differs. The game itself is left as it was.
 /// </summary>
-/// <returns>bool; Were both files written?</returns>
+/// <returns>bool; Were the files written?</returns>
 bool Dump_Game_State(char const * path)
 {
 	std::vector<unsigned char> content;
 	std::vector<SaveRecordMark> records;
+	std::vector<SaveTraceEntry> trace;
 
-	if (!Snapshot_Game_State(content, records)) {
+	if (!Snapshot_Game_State(content, records, &trace)) {
 		return(false);
 	}
 
@@ -1248,6 +1250,17 @@ bool Dump_Game_State(char const * path)
 	}
 	for (auto const & record : records) {
 		std::fprintf(file, "%u %s%s\n", record.Offset, record.Object == nullptr ? "section " : "", record.Name);
+	}
+	std::fclose(file);
+
+	std::string const tracepath = std::string(path) + ".trc";
+	file = std::fopen(tracepath.c_str(), "w");
+	if (file == nullptr) {
+		return(false);
+	}
+	for (SaveTraceEntry const & entry : trace) {
+		bool const part = entry.MemberFile != nullptr;
+		std::fprintf(file, "%u %s:%u\n", entry.Offset, part ? entry.MemberFile : entry.File, part ? entry.MemberLine : entry.Line);
 	}
 	std::fclose(file);
 	return(written);
