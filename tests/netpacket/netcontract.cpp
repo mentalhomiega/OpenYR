@@ -1264,7 +1264,8 @@ void Test_Gameopt_Text(void)
 	Check(switches("S1,1/0.4/9").second.Describe() == "Improved, computer 1 Classic, computer 2 Classic",
 		"what a later build says about a seat is skipped, and a Computer AI it names plays Classic");
 Check_Text("C", NetGlobal::DecodeError::NONE, "computer players at the default are understood");
-	Check_Text("C2b331-----", NetGlobal::DecodeError::NONE, "and so are chosen ones");
+	Check_Text("C23331-----", NetGlobal::DecodeError::NONE, "and so are chosen ones");
+	Check_Text("C24331", NetGlobal::DecodeError::INVALID_HOUSE, "a computer player with a country past the last house type is refused");
 	Check_Text("C2b33", NetGlobal::DecodeError::INVALID_GAMEOPT, "a seat cut short is refused");
 	Check_Text("C9----", NetGlobal::DecodeError::INVALID_GAMEOPT, "and so is a difficulty that does not exist");
 

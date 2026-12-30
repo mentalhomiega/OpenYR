@@ -573,7 +573,15 @@ namespace NetGlobal
 
 		if (text[0] == 'C') {
 			ComputerSeatListType seats;
-			return(Computer_Seats_From_Text(text + 1, seats) ? DecodeError::NONE : DecodeError::INVALID_GAMEOPT);
+			if (!Computer_Seats_From_Text(text + 1, seats)) {
+				return(DecodeError::INVALID_GAMEOPT);
+			}
+			for (ComputerSeatType const & seat : seats) {
+				if (seat.Country >= house_count) {
+					return(DecodeError::INVALID_HOUSE);
+				}
+			}
+			return(DecodeError::NONE);
 		}
 
 		if (text[0] == 'W') {
