@@ -3,4 +3,4 @@
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-record.txt -SpawnIni src-agent148/tests/autotest/advanced-ai-seats-spawn.ini -Seconds 180 -Uncapped -Filter "AUTOTEST computerai|aireason .* (marches|assaults)|Exception"
 0 recordreplay advancedai.rep
 20 computerai
-12000 quit
+16000 quit

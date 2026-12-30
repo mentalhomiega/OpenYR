@@ -219,6 +219,7 @@ class ArmyClass
 		void Go(FootClass & soldier, Cell const & cell, bool is_fighting);
 		void Attack(FootClass & soldier, TechnoClass & target);
 		bool Is_Packing_Up(FootClass & vehicle);
+		void Focus_Fire(KnowledgeClass const & knowledge, SoldiersType const & soldiers);
 
 		void Meet_Enemies(KnowledgeClass const & knowledge, SquadType & squad, Cell const & middle) const;
 		void Learn_From(HouseClass const & house, SquadType & squad);

@@ -424,6 +424,8 @@ void Add_Force(ForceList & force, TechnoTypeClass const & type, int amount, Mode
 int Trade_Value(TechnoTypeClass const & type, ForceList const & enemies)
 {
 	constexpr int BEST_TRADE = 400;
+	// What has nothing in sight to shoot at a flyer will not stay so: few flyers return their price.
+	int const free_trade = type.Is_Flyer() ? 100 : BEST_TRADE;
 	long long const price = std::max(1, type.Raw_Cost());
 	long long sum = 0;
 	long long weight = 0;
@@ -435,7 +437,7 @@ int Trade_Value(TechnoTypeClass const & type, ForceList const & enemies)
 		}
 		long long const kills = Damage_Rate(type, *enemy.Type, ModeType::EITHER, enemy.Mode);
 		long long const losses = Damage_Rate(*enemy.Type, type, enemy.Mode);
-		long long trade = kills > 0 ? BEST_TRADE : 0;
+		long long trade = kills > 0 ? free_trade : 0;
 		if (kills > 0 && losses > 0) {
 			// How many of the enemy one object beats, for what both cost. Cheap objects gain by their number, but less than in full.
 			trade = kills * std::max(1, type.MaxStrength) * 100 / (losses * std::max(1, enemy.Type->MaxStrength));

@@ -43,6 +43,8 @@ using AdvancedAIRoles::RoleType;
 constexpr int EXPECTED_WORTH = 3000;
 // The soldiers who cannot leave an island are only worth their price as its guard, in credits.
 constexpr int ISLAND_GUARD = 5000;
+// Aircraft that did worse than this so far, in percent, are not made any more while the army can walk to the enemy.
+constexpr int LEAST_FROM_AIRCRAFT = 60;
 
 
 template<typename F>
@@ -141,7 +143,7 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
-void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
+void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
 {
 	bool const wants_reach = reach == ReachType::DISTANT;
 	std::vector<RankType> & ranks = Ranks[kind];
@@ -152,6 +154,11 @@ void RecruiterClass::Rank(HouseClass const & house, KnowledgeClass const & knowl
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
+		// Where one factory of a kind works at a time, a house with much money has only its time to lose.
+		if (!Rule->IsAllowParallelAIQueues && house.Available_Money() > AdvancedAIRules::RICH) {
+			constexpr int LEAST_TIME = 25;
+			value = static_cast<int>(value * 100LL / std::max(LEAST_TIME, static_cast<int>(type.BuildTimeMultiplier * 100)));
+		}
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {
@@ -198,7 +205,7 @@ static int Aircraft_Berths(HouseClass const & house)
 }
 
 
-TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind) const
+TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind, ReachType reach) const
 {
 	// More than this many only stand in each other's way.
 	constexpr int MOST = 300;
@@ -221,8 +228,8 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		return(NULL);
 	}
 
-	// Vehicles come first when money is short; soldiers are slower and die to every blast.
-	int const most_soldiers = money > 10000 ? 70 : 40;
+	// Vehicles come first when money is short; soldiers are slower and die to every blast. A house that cannot spend its money takes both.
+	int const most_soldiers = money > AdvancedAIRules::WELL_OFF ? 100 : money > 10000 ? 70 : 40;
 	if (kind == SOLDIERS && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
 		return(NULL);
 	}
@@ -232,6 +239,9 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 			craft += Count_Of(house, *rank.Type);
 		}
 		if (money < 2000 || craft >= Aircraft_Berths(house)) {
+			return(NULL);
+		}
+		if (reach == ReachType::ANY && !Ranks[kind].empty() && Experience_With(*Ranks[kind].front().Type) < LEAST_FROM_AIRCRAFT) {
 			return(NULL);
 		}
 	}

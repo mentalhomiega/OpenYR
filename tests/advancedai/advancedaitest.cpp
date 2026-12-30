@@ -109,12 +109,13 @@ void Test_Square_Root(void)
 void Test_Learning(void)
 {
 	using namespace AdvancedAIRules;
+	Check(Harvesters_Per_Refinery(2, 5000) == 3 && Harvesters_Per_Refinery(2, 400000) == 2 && Harvesters_Per_Refinery(0, 5000) == 0, "one more harvester for each refinery, unless money is plentiful or the rules want none");
 	Check(Experience(0, 0, 500) == 100 && Experience(9000, 9000, 500) == 100, "a type without fights or with even ones keeps its rating");
-	Check(Experience(0, 500, 500) == 90 && Experience(0, 100000, 500) == 40, "losses lower it, slowly at first and never below 40 percent");
+	Check(Experience(0, 500, 500) == 85 && Experience(0, 100000, 500) == 15, "losses lower it, slowly at first and never below 15 percent");
 	Check(Learn_Surprise(100, 5000, 5000) == 100 && Learn_Surprise(100, 11000, 5000) == 125, "an attack that meets more than was known raises the guess");
 	Check(Learn_Surprise(300, 10000000, 0) == 300 && Learn_Surprise(50, 0, 10000000) == 50, "the guess stays between half and three times what is known");
 	Check(Bold_Surprise(300, 0) == 300 && Bold_Surprise(300, 1) == 200 && Bold_Surprise(100, 5) == 100, "each round of patience leaves less of the guess");
-	Check(Experience(5000, 0, 500) == 160 && Experience(2000, 0, 500) == 140, "what it destroyed raises it, up to 160 percent");
+	Check(Experience(5000, 0, 500) == 200 && Experience(2000, 0, 500) == 166, "what it destroyed raises it, up to 200 percent");
 }
 
 

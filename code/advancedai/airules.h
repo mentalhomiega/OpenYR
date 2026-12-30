@@ -100,6 +100,21 @@ inline int Cells_Between(Cell const & from, Cell const & to)
 }
 
 
+// With more money than this, in credits, a house does not lack money but factories to spend it in.
+constexpr int WELL_OFF = 12000;
+// With this much, the technology comes before more of the same, and there may be more factories.
+constexpr int RICH = 30000;
+// With this much, more ore would not help before the match is over.
+constexpr int ORE_IS_NOTHING = 100000;
+
+
+// How many harvesters the house keeps for each refinery, where the rules give a computer player so many. One more pays for itself in minutes.
+constexpr int Harvesters_Per_Refinery(int by_rules, int money)
+{
+	return(by_rules > 0 && money < ORE_IS_NOTHING ? by_rules + 1 : by_rules);
+}
+
+
 // How many refineries the ore around a base feeds, given its worth in credits.
 constexpr int Refineries_For_Ore(int credits)
 {
@@ -118,8 +133,8 @@ constexpr int Defenses_Wanted(int minutes, long long enemy_army, long long struc
 // How well a type did so far, in percent of a type that destroys as much as it costs. Few fights say little.
 constexpr int Experience(long long destroyed, long long lost, int price)
 {
-	long long const doubt = 4LL * price + 3000;
-	return(static_cast<int>(std::clamp((destroyed + doubt) * 100 / (lost + doubt), 40LL, 160LL)));
+	long long const doubt = 2LL * price + 2000;
+	return(static_cast<int>(std::clamp((destroyed + doubt) * 100 / (lost + doubt), 15LL, 200LL)));
 }
 
 

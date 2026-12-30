@@ -139,7 +139,7 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 			return(special);
 		}
 	}
-	return(Recruiter.Choose(House, kind));
+	return(Recruiter.Choose(House, kind, Reach_Wanted()));
 }
 
 
