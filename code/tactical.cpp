@@ -758,7 +758,9 @@ void Tactical::Render_Tiles(Rect const & xpanrect, Rect const & ypanrect, bool f
 	 * Either the whole view, or just the strips the pan exposed.
 	 */
 	if (fullredraw) {
+		Collect_Lit_Tiles();
 		Draw_Tiles(TacticalRect, TacticalRect);
+		End_Lit_Tiles();
 	} else {
 		if (xpanrect.Is_Valid()) {
 			Draw_Tiles(xpanrect, xpanrect);

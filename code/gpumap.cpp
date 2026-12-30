@@ -24,6 +24,7 @@
 #include "perfstat.h"
 #include "slowdraw.h"
 #include "renderthread.h"
+#include "rowbands.h"
 #include "writewatch.h"
 
 #include <algorithm>
@@ -661,12 +662,8 @@ static bool Fill_R16(Store & store, unsigned short const * values, int width, in
 }
 
 
-// Uploads rows first to end of the values, which are width values a row.
-static void Update_Rows(Store & store, unsigned short const * values, int width, int first, int end)
-{
-	uint32_t const size = (uint32_t)((std::size_t)(end - first) * width * sizeof(unsigned short));
-	Update_Texture(store.Handle, 0, first, width, end - first, bgfx::copy(values + (std::size_t)first * width, size));
-}
+// A smaller upload is copied sooner than the helper threads start.
+static uint32_t const BYTES_FOR_THREADS = 4 * 1024 * 1024;
 
 
 // Uploads one rectangle of the values, which are width values a row.
@@ -674,10 +671,24 @@ static void Update_Rect(Store & store, unsigned short const * values, int width,
 {
 	std::size_t const rowbytes = (std::size_t)rect.Width * sizeof(unsigned short);
 	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)(rowbytes * rect.Height));
-	for (int r = 0; r < rect.Height; r++) {
-		std::memcpy(memory->data + r * rowbytes, values + (std::size_t)(rect.Y + r) * width + rect.X, rowbytes);
+	auto const copy = [&](int first, int last) {
+		for (int r = first; r < last; r++) {
+			std::memcpy(memory->data + r * rowbytes, values + (std::size_t)(rect.Y + r) * width + rect.X, rowbytes);
+		}
+	};
+	if (memory->size < BYTES_FOR_THREADS) {
+		copy(0, rect.Height);
+	} else {
+		Draw_In_Row_Bands(rect.Height, copy);
 	}
 	Update_Texture(store.Handle, rect.X, rect.Y, rect.Width, rect.Height, memory);
+}
+
+
+// Uploads rows first to end of the values, which are width values a row.
+static void Update_Rows(Store & store, unsigned short const * values, int width, int first, int end)
+{
+	Update_Rect(store, values, width, Rect(0, first, width, end - first));
 }
 
 

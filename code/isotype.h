@@ -721,6 +721,12 @@ IsometricTileType Pick_Ice_Tile_Set(void);
 // One byte for each pixel of a cell's ISO_TILE_PIXEL_W by ISO_TILE_PIXEL_H rectangle: 0xDB where its tile covers it, a space elsewhere.
 unsigned char const * Iso_Tile_Mask(void);
 
+// Between these two, a tile that is lit and depth tested is only collected. The collected tiles are drawn together, in their
+// order and on several threads, by the second one and by Draw_Collected_Tiles, which whatever draws over a tile calls first.
+void Collect_Lit_Tiles(void);
+void End_Lit_Tiles(void);
+void Draw_Collected_Tiles(void);
+
 inline Point2D IsoTile_Dimensions(const IsometricTileTypeClass * isotype)
 {
 	int w = ((IsoTileSet const *)isotype->Get_Image_Data())->Map_Width();
