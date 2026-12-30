@@ -89,6 +89,8 @@ void Test_Needs(void)
 	using namespace AdvancedAIRules;
 	Check(Refineries_For_Ore(0) == 1 && Refineries_For_Ore(3000) == 2 && Refineries_For_Ore(13000) == 3 && Refineries_For_Ore(1000000) == 5,
 		"refineries follow the ore in reach");
+	Check(Ore_Share(0) == 100 && Ore_Share(10) == 100 && Ore_Share(20) == 70 && Ore_Share(45) == 30, "far ore counts for less");
+	Check(Harvesters_For_Ore(0) == 2 && Harvesters_For_Ore(8000) == 4 && Harvesters_For_Ore(60000) == 30, "harvesters follow the ore in reach, and two always pay");
 	Check(Defenses_Wanted(0, 0, 0) == 0 && Defenses_Wanted(6, 0, 0) == 2 && Defenses_Wanted(60, 0, 0) == 4, "a quiet match wants few defenses");
 	Check(Defenses_Wanted(6, 8000, 0) == 4 && Defenses_Wanted(6, 0, 3000) == 4 && Defenses_Wanted(6, 10000000, 0) == 40, "an army and losses want more");
 }
@@ -122,8 +124,8 @@ void Test_Learning(void)
 void Test_Unseen(void)
 {
 	using AdvancedAIRules::Unseen_Defenders;
-	Check(Unseen_Defenders(0, 10000) == 4500 && Unseen_Defenders(3000, 10000) == 2700, "of an enemy army nobody met yet, a part is still unseen");
-	Check(Unseen_Defenders(7500, 10000) == 0 && Unseen_Defenders(20000, 10000) == 0, "an enemy army known to be large holds nothing more");
+	Check(Unseen_Defenders(0, 10000) == 8000 && Unseen_Defenders(5000, 10000) == 4000, "of an enemy army nobody met yet, a part is still unseen");
+	Check(Unseen_Defenders(10000, 10000) == 0 && Unseen_Defenders(20000, 10000) == 0, "an enemy army known to be large holds nothing more");
 
 	using AdvancedAIRules::Odds_After_Waiting;
 	Check(Odds_After_Waiting(130, 0) == 130 && Odds_After_Waiting(130, 1) == 120 && Odds_After_Waiting(130, 3) == 100, "patience that runs out lowers the odds step by step");
@@ -144,7 +146,7 @@ void Test_Styles(void)
 	Check(Play_Style_From_Number(static_cast<int>(PlayStyleType::RAIDER)) == PlayStyleType::RAIDER && Play_Style_From_Number(-1) == PlayStyleType::BALANCED
 		&& Play_Style_From_Number(99) == PlayStyleType::BALANCED, "a saved number that is no style gives the balanced one");
 	PlayStyleWeightsType const & balanced = Play_Style_Weights(PlayStyleType::BALANCED);
-	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
+	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidExtra == 0 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
 		&& balanced.Retreat == 100 && balanced.Patience == 100 && balanced.Pause == 100 && !balanced.IsFactoryFirst, "the balanced style changes nothing");
 }
 

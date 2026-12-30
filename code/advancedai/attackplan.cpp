@@ -28,7 +28,7 @@ std::vector<AttackPlanType> Built_In_Attack_Plans(void)
 	AttackPlanType & raid = plans[0];
 	raid.Name = "Raid";
 	raid.Target = AttackPlanType::TargetType::ECONOMY;
-	raid.Weight = 60;
+	raid.Weight = 0;		// What a raid loses is missed in the next attack. The raider alone sends them.
 	raid.MinTime = 240;
 	raid.MaxTime = 1500;
 	raid.MinValue = 2500;
@@ -63,7 +63,7 @@ std::vector<AttackPlanType> Built_In_Attack_Plans(void)
 AttackPlanType Styled_Plan(AttackPlanType plan, PlayStyleWeightsType const & style)
 {
 	if (plan.Is_Raid()) {
-		plan.Weight = plan.Weight * style.RaidWeight / 100;
+		plan.Weight = plan.Weight * style.RaidWeight / 100 + style.RaidExtra;
 		plan.MaxTime = plan.MaxTime * style.RaidEnd / 100;
 	}
 	plan.MinTime = plan.MinTime * style.StartTime / 100;

@@ -41,6 +41,8 @@ constexpr int ORE_LOW = 14000;
 constexpr int FIELD_LEAST = 7000;
 // A refinery this near to a field serves it, and an enemy structure this near to one keeps the house away, in cells.
 constexpr int FIELD_REACH = 18;
+// The reason of a refinery that is wanted for its place alone.
+static char const NO_REFINERY_AT_ORE[] = "no refinery at the ore";
 constexpr int FIELD_DANGER = 28;
 // How long the house tries to settle at a field.
 constexpr int SETTLE_FRAMES = 6 * TICKS_PER_MINUTE;
@@ -240,7 +242,22 @@ int Weight_By_Ore(HouseClass const & house, Cell const & cell, int tie_breaker, 
 
 int BasePlannerClass::Refineries_Wanted(HouseClass const & house) const
 {
-	return(AdvancedAIRules::Refineries_For_Ore(OreInReach));
+	return(AdvancedAIRules::Refineries_For_Ore(OreWorth));
+}
+
+
+int BasePlannerClass::Harvesters_Worth_It(void) const
+{
+	return(AdvancedAIRules::Harvesters_For_Ore(OreInReach));
+}
+
+
+// Whether a refinery was to stand at this ore lately, and the base had no place near enough. The base grows, so it is tried again later.
+bool BasePlannerClass::Is_Too_Far(Cell const & ore) const
+{
+	constexpr int TRY_AGAIN = 5 * TICKS_PER_MINUTE;
+	constexpr int SAME = 10;		// The middle of a field moves as it is harvested.
+	return(FarOre != Cell(0, 0) && Frame - FarOreFrame < TRY_AGAIN && AdvancedAIRules::Cells_Between(FarOre, ore) <= SAME);
 }
 
 
@@ -283,7 +300,8 @@ void BasePlannerClass::Deploy_Base_Units(HouseClass & house)
 	}
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass & unit = *Units[index];
-		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.IsDeploying || (unit.NavCom != NULL && unit.CurrentMission != MISSION_HUNT)) {
+		// One that its war factory still lets out would never get out of the door with another order.
+		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || unit.IsTethered || !Rule->BaseUnit.Is_In_List(unit.Class) || unit.IsDeploying || (unit.NavCom != NULL && unit.CurrentMission != MISSION_HUNT)) {
 			continue;
 		}
 		if (!is_only_hope && NewField != Cell(0, 0) && unit.CurrentMission != MISSION_HUNT && AdvancedAIRules::Cells_Between(unit.Get_Cell(), NewField) > 4) {
@@ -323,6 +341,7 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house)
 		house.Base.PlacementCenter = house.ConYards[0]->Get_Cell();
 	}
 	OreInReach = 0;
+	OreWorth = 0;
 	OreCell = Cell(0, 0);
 	int best = 0;
 	for (int index = 0; index < std::max(1, house.ConYards.Count()); index++) {
@@ -333,6 +352,7 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house)
 		}
 		OreFieldType const field = Ore_Around(center);
 		OreInReach += field.Credits;
+		OreWorth += field.Worth;
 		int const need = field.Credits / (Refineries_Near(house, field.Middle) + 1);
 		if (need > best) {
 			best = need;
@@ -458,6 +478,7 @@ BasePlannerClass::OreFieldType BasePlannerClass::Ore_Around(Cell const & center)
 	long long sum_x = 0;
 	long long sum_y = 0;
 	long long weights = 0;
+	long long worth = 0;
 	for (int y = center.Y - ORE_REACH; y <= center.Y + ORE_REACH; y++) {
 		for (int x = center.X - ORE_REACH; x <= center.X + ORE_REACH; x++) {
 			Cell const cell(x, y);
@@ -470,7 +491,9 @@ BasePlannerClass::OreFieldType BasePlannerClass::Ore_Around(Cell const & center)
 			}
 			total += value;
 			// Near ore counts for more, so that two fields on opposite sides do not meet in the middle.
-			int const away = AdvancedAIRules::Cells_Between(cell, center) + 4;
+			int const distance = AdvancedAIRules::Cells_Between(cell, center);
+			int const away = distance + 4;
+			worth += value * AdvancedAIRules::Ore_Share(distance) / 100;
 			long long const weight = value * 1000LL / (away * away);
 			sum_x += x * weight;
 			sum_y += y * weight;
@@ -479,6 +502,7 @@ BasePlannerClass::OreFieldType BasePlannerClass::Ore_Around(Cell const & center)
 	}
 	OreFieldType field;
 	field.Credits = static_cast<int>(std::min(total, 1000000LL));
+	field.Worth = static_cast<int>(std::min(worth, 1000000LL));
 	field.Middle = weights > 0 ? Cell(static_cast<int>(sum_x / weights), static_cast<int>(sum_y / weights)) : center;
 	return(field);
 }
@@ -565,13 +589,18 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		}
 	};
 
+	// Until enemies come near, the yard has better things to do than defenses. Later the base has some in any case.
+	constexpr int QUIET_MINUTES = 12;
+	bool const is_quiet = !is_threatened && lost == 0 && minutes < QUIET_MINUTES;
+	auto first_defenses = [&](int count) { guard(!is_quiet && holdings.Defenses < count, "first defenses"); };
+
 	want(short_of_power, short_of_power ? house.AI_Power_Structure() : NULL, "short of power", true);
 	want(barracks == 0 && money > 5000, house.Get_First_Acted(Rule->BuildBarracks), "no barracks, money at hand", false);
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
 	want(refineries == 0, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
 	want(shipyards < std::min(naval.Yards, 1), shipyard, "ships are needed", false);
-	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
+	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0 && !Is_Too_Far(OreCell), refinery, NO_REFINERY_AT_ORE, true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
 	// The money at the start is only worth something once it is spent, and barracks turn it into an army the soonest.
@@ -580,31 +609,31 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		auto camps = [&](int count) { want(soldiers.Count < count, camp, "more barracks, much money unspent", false); };
 		auto plants = [&](int count) { want(vehicles.Count < count, weapons, "more war factories, much money unspent", false); };
 		camps(2);
-		guard(holdings.Defenses < 1, "first defenses");
+		first_defenses(1);
 		camps(3);
 		plants(2);
 		if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 		}
-		guard(holdings.Defenses < 2, "first defenses");
+		first_defenses(2);
 		camps(5);
 		plants(3);
 		want(radar != NULL && !holdings.Has(*radar), radar, "no radar, much money unspent", false);
 		camps(6);
 		plants(4);
 		want(tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
-		guard(holdings.Defenses < 4, "first defenses");
+		first_defenses(4);
 		camps(8);
 		plants(7);
 	} else if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
 		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
+		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
-		guard(holdings.Defenses < 1, "first defenses");
+		first_defenses(1);
 		want(soldiers.Count < 3, camp, "more barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", false);
-		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
-		guard(holdings.Defenses < 2, "first defenses");
+		first_defenses(2);
 		if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
 		}
@@ -612,7 +641,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		want(vehicles.Count < 3 && vehicles.Are_Busy(), weapons, "more war factories, much money unspent", false);
 	}
 	// Money does not limit them, and a yard is done with one long before the next factory.
-	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
+	first_defenses(is_rich ? 4 : std::min(2, defenses_wanted));
 	want(naval.IsMainForce && shipyards > 0, Step_To_Siege_Ship(house, holdings), "for ships with a long reach", false);
 	want(is_rich && vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
 	if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
@@ -724,6 +753,15 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 			house.Base.PlacementCenter = yard != NULL ? yard->Get_Cell() : home;
 			place = house.Where_To_Place_Building(type, Weight_By_Ore, OreCell.X + OreCell.Y * MAP_CELL_W);
 			house.Base.PlacementCenter = home;
+			if (place != Cell(0, 0) && Refineries_Near(house, OreCell) == 0 && AdvancedAIRules::Cells_Between(place, OreCell) > FIELD_REACH) {
+				FarOre = OreCell;
+				FarOreFrame = Frame;
+				AUTOTEST_LOG("aireason %s gets no nearer to the ore at %d,%d than %d,%d, frame %d\n", house.Class->Name(), OreCell.X, OreCell.Y, place.X, place.Y, Frame);
+				if (choice.Reason == NO_REFINERY_AT_ORE) {
+					Wanted = STRUCT_NONE;
+					return;
+				}
+			}
 		} else if (type->PowersUpBuilding.empty()) {
 			place = house.Where_To_Place_Building(type, HouseClass::Base_Cell_Weight_By_Distance, -1);
 		}

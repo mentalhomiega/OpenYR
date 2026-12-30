@@ -103,16 +103,29 @@ void RouteMapClass::Add_Danger(Cell const & cell, int worth)
 
 int RouteMapClass::Closest_Block(Cell const & cell) const
 {
+	constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
+	int const middle_row = std::clamp(cell.Y / BLOCK, 0, WIDE - 1);
+	int const middle_column = std::clamp(cell.X / BLOCK, 0, WIDE - 1);
 	int best = -1;
 	int best_distance = INT_MAX;
-	for (int block = 0; block < WIDE * WIDE; block++) {
-		if (Spots[block] == Cell(0, 0)) {
-			continue;
+	auto look = [&](int row, int column) {
+		int const block = row * WIDE + column;
+		if (column < 0 || column >= WIDE || Spots[block] == Cell(0, 0)) {
+			return;
 		}
 		int const distance = AdvancedAIRules::Cells_Between(Spots[block], cell);
-		if (distance < best_distance) {
+		if (distance < best_distance || (distance == best_distance && block < best)) {
 			best = block;
 			best_distance = distance;
+		}
+	};
+	// Ring by ring around the cell, until every spot farther out is too far away.
+	for (int ring = 0; ring < WIDE && best_distance > (ring - 1) * BLOCK; ring++) {
+		for (int row = std::max(0, middle_row - ring); row <= std::min(WIDE - 1, middle_row + ring); row++) {
+			bool const is_edge = row == middle_row - ring || row == middle_row + ring;
+			for (int column = middle_column - ring; column <= middle_column + ring; column += is_edge ? 1 : std::max(1, 2 * ring)) {
+				look(row, column);
+			}
 		}
 	}
 	return(best);
