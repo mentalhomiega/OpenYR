@@ -11,6 +11,7 @@
 
 #include "point.h"
 #include "rect.h"
+#include "scoreemblem.h"
 #include "theme.hh"
 
 #include <cstdint>
@@ -102,6 +103,8 @@ class ScoreStageClass
 		int KeyedWidth;
 		int KeyedHeight;
 		std::vector<std::vector<float>> KeyedFrames;
+		EmblemFrame KeyedUnlit;
+		EmblemOutline KeyedOutline;
 };
 
 
