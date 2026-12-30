@@ -46,6 +46,13 @@ std::string Palette_File_Name(std::string const & filename);
 ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme const & house, int red = 0, int green = 0, int blue = 0);
 
 /*
+ * Names what a converter in the colours of a house was built from: the place of its scheme in ColorSchemes, and the palette
+ * file when Palette_Scheme_Drawer made it (empty for the scheme's own converter). A tinted converter gives its plain one.
+ * Returns -1 for any other converter. A saved game holds these in place of the converter.
+ */
+int Scheme_Drawer_Source(ConvertClass const * drawer, std::string & filename);
+
+/*
  * Records the palette a plain drawer was built from, so Tinted_Drawer can build a copy of it with colours added.
  * Custom_Palette_Drawer records its own drawers; the drawer of a shared palette such as ANIM.PAL is recorded by its owner.
  */

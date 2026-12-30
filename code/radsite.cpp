@@ -231,12 +231,7 @@ void RadSiteClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RadTimeLeft);
 	stream.Serialize(LevelTimer);
 	stream.Serialize(LightTimer);
-	// The saved timers are read but not used. gamemd's RadSiteClass::Load restarts both,
-	// so a loaded site fades one step on its first update.
-	if (stream.Is_Loading()) {
-		LevelTimer = 0;
-		LightTimer = 0;
-	}
+	// gamemd's RadSiteClass::Load restarts both timers, so there a loaded site fades one step on its first update.
 	stream.Serialize(Light);
 }
 
@@ -253,24 +248,5 @@ void RadSiteClass::Serialize_All(SaveStreamClass & stream)
 	}
 	for (int index = 0; index < count; index++) {
 		Sites[index]->Serialize(stream);
-	}
-}
-
-
-std::vector<std::pair<int, int>> RadSiteClass::Copy_Timers(void)
-{
-	std::vector<std::pair<int, int>> timers;
-	for (int index = 0; index < Sites.Count(); index++) {
-		timers.emplace_back(Sites[index]->LevelTimer, Sites[index]->LightTimer);
-	}
-	return(timers);
-}
-
-
-void RadSiteClass::Put_Back_Timers(std::vector<std::pair<int, int>> const & timers)
-{
-	for (int index = 0; index < Sites.Count() && index < (int)timers.size(); index++) {
-		Sites[index]->LevelTimer = timers[index].first;
-		Sites[index]->LightTimer = timers[index].second;
 	}
 }

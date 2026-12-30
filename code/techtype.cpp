@@ -2645,12 +2645,14 @@ void TechnoTypeClass::Post_Load(void)
 		_makepath(fname, NULL, NULL, (const char *)GraphicName, ".SHP");
 		ImageData = MFCD::Retrieve(fname);
 
-		ArtINI.Get_String((const char *)GraphicName, "Cameo", "XXICON", buffer, sizeof(buffer));
-		if (stricmp(buffer, "XXICON") == 0) {
-			ArtINI.Get_String((const char *)IniName, "Cameo", "XXICON", buffer, sizeof(buffer));
+		CameoData = NULL;
+		if (!CameoFilename.empty()) {
+			_makepath(fname, NULL, NULL, CameoFilename, ".SHP");
+			CameoData = (const ShapeSet *)MFCD::Retrieve(fname);
 		}
-		_makepath(fname, NULL, NULL, buffer, ".SHP");
-		CameoData = (const ShapeSet *)MFCD::Retrieve(fname);
+		if (CameoData == NULL) {
+			CameoData = (const ShapeSet *)MFCD::Retrieve("XXICON.SHP");
+		}
 
 		ArtINI.Get_String((const char *)GraphicName, "CameoPCX", "", buffer, sizeof(buffer));
 		CameoPCX = buffer;

@@ -526,7 +526,7 @@ bool Has_Own_Text(Rml::Element * element)
 
 
 // Logs an AUTOTEST overflow line for each visible element with text of its own whose content reaches outside its box, and returns how many
-// there were. Scroll bars, sliders and boxes that scroll or clip their content are left out, since they overflow by design.
+// there were. Scroll bars, sliders and boxes that scroll or clip their own text are left out, since they overflow by design.
 int Log_Overflow_Element(Rml::Element * element, float dp, std::string const & screen)
 {
 	if (!element->IsVisible()) {
@@ -550,10 +550,8 @@ int Log_Overflow_Element(Rml::Element * element, float dp, std::string const & s
 			count++;
 		}
 	}
-	if (overflow == Rml::Style::Overflow::Visible) {
-		for (int child = 0; child < element->GetNumChildren(); child++) {
-			count += Log_Overflow_Element(element->GetChild(child), dp, screen);
-		}
+	for (int child = 0; child < element->GetNumChildren(); child++) {
+		count += Log_Overflow_Element(element->GetChild(child), dp, screen);
 	}
 	return(count);
 }

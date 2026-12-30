@@ -196,7 +196,7 @@ class AnimClass : public ObjectClass, public StageClass
 		/*
 		 * If this animation is to be drawn through a palette other than the standard animation
 		 * drawer, then this points to that converter. Tiberium debris and burning victims are
-		 * tinted this way. It cannot survive a save, so it is looked up again on loading.
+		 * tinted this way. A save holds what it was made from, and loading makes it again.
 		 */
 		ConvertClass * AlternativeDrawer;
 

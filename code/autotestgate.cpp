@@ -63,7 +63,7 @@ static std::string_view const STATE_STEPS[] = {
 	"crushcheck", "settarget", "threat", "hutc4", "c4watch", "airborne", "rocket", "spawns", "setammo", "waypoint",
 	"wpstate", "padstate", "wpcell", "wpset", "swaim", "speed", "sample", "sampletrace", "sampletarget",
 	"samplechanges", "samplevisible", "spawntrack", "sampleprod", "samplevet", "samplesuper", "samplebullets", "sampleslaves",
-	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "killanims", "landed",
+	"samplecrates", "sampleai", "sampleharvest", "scatter", "chrono", "liveanims", "animcolors", "typeart", "killanims", "landed",
 	"vanims", "movesounds", "particles", "veinholes", "treehit", "trees", "randommap", "terrainonore",
 	"triggercoverage", "trigaction", "tagactions", "tagevent", "tagtype", "trigactionline", "spyon", "infiltrate", "iq",
 	"crate", "crateat", "cratecensus", "occupy", "rank", "veterancy", "credits", "uimd", "ally", "transfer",
@@ -90,7 +90,7 @@ static std::string_view const STATE_STEPS[] = {
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "savetime",
-	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "loadstall", "exitstall", "rounding",
+	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "stallbusy", "loadstall", "exitstall", "rounding",
 	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
 };
 

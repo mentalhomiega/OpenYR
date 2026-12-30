@@ -1299,6 +1299,7 @@ void Post_Load_Game(void)
 	VeinholeMonsterClass::Init(Scen->Theater);
 	Rebuild_Grapple_Holders();
 	FootClass::Restore_Sensor_Radii();
+	ObjectClass::Restore_Line_Trails();
 	Gap_Post_Load_Game();
 
 	Map.Post_Load_Radar_Fixup();

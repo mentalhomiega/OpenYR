@@ -12,6 +12,7 @@
 #include <algorithm>
 
 #include "_ui.h"
+#include "abstype.h"
 #include "audio/audioengine.h"
 #include "globals.h"
 #include "goptions.h"
@@ -108,6 +109,12 @@ class UISoundEngineServiceClass : public UISoundServiceClass
 				}
 
 				char const * fullname = Theme.Full_Name(index);
+				// The Name= of a track is a string table label (0x00720480); a name without a string stays as it is written.
+				std::string text;
+				if (fullname != NULL && !Theme.Is_Custom(index)) {
+					char const * const label = AbstractTypeClass::Label_Text(fullname, text);
+					fullname = (label != NULL) ? label : fullname;
+				}
 				char buffer[100];
 				if (!Theme.Is_Custom(index) || Theme.Is_Length_Known(index) || timeGetTime() - begun < MEASURE_MS) {
 					int const length = Theme.Track_Length(index);

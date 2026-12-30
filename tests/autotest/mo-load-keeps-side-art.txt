@@ -1,0 +1,17 @@
+; The sidebar and the emblem of the radar stay those of the player's side when a saved game is loaded: Epsilon in Mental Omega. The archive of the side is
+; opened before the sides of the rules are read again, so it has to come from the rules file.
+; Expected: the same hudart lines before and after the load at frame 70, and the two pictures the same, so windowred reads the same colors.
+; Before the change the load took the archive and the emblem of another side.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-load-keeps-side-art.txt -Mods MentalOmega -Country 6 -Width 1024 -Height 768 -Uncapped -Seconds 90 -Settings "[Options]`nInterfaceStyle=Classic" -Filter "hudart|windowred|Exception"
+5 detaillog 0
+30 command CenterBase
+60 command QuickSave
+61 hudart
+65 windowred emblem 868 30 140 110
+66 windowshot side-a
+70 command QuickLoad
+61 hudart
+65 windowred emblem 868 30 140 110
+66 windowshot side-b
+75 quit

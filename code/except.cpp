@@ -512,10 +512,11 @@ static BOOL Guarded_Stack_Walk(HANDLE thread, STACKFRAME64 * frame, CONTEXT * co
 
 
 // A writer that faults leaves no Win32 error behind, so its exception code goes to fault instead.
-static BOOL Guarded_Mini_Dump_Write(HANDLE file, MINIDUMP_TYPE flags, MINIDUMP_EXCEPTION_INFORMATION * info, DWORD * fault)
+static BOOL Guarded_Mini_Dump_Write(HANDLE process, DWORD process_id, HANDLE file, MINIDUMP_TYPE flags,
+			MINIDUMP_EXCEPTION_INFORMATION * info, DWORD * fault)
 {
 	__try {
-		return(MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), file, flags, info, NULL, NULL));
+		return(MiniDumpWriteDump(process, process_id, file, flags, info, NULL, NULL));
 	} __except (EXCEPTION_EXECUTE_HANDLER) {
 		*fault = GetExceptionCode();
 		return(FALSE);
@@ -1273,6 +1274,119 @@ static bool Write_Whole_File(char const * path, void const * data, DWORD length,
 }
 
 
+// The longest the game waits for the dump writer. A writer that is still at work is left alone, since ending it could leave threads suspended.
+constexpr DWORD DUMP_WRITER_WAIT_MILLISECONDS = 60000;
+
+
+static MINIDUMP_TYPE Dump_Flags(bool full_memory)
+{
+	// A full memory dump already contains everything the indirect scan would collect, so
+	// asking for both only buys a pointer chase across every thread stack.
+	return(full_memory ? (MINIDUMP_TYPE)(MiniDumpNormal | MiniDumpWithDataSegs | MiniDumpWithFullMemory)
+				: (MINIDUMP_TYPE)(MiniDumpNormal | MiniDumpWithDataSegs | MiniDumpWithIndirectlyReferencedMemory));
+}
+
+
+/// <summary>
+/// Writes a minidump of a process, this one or the game that started this one to have it written.
+/// </summary>
+/// <param name="info">The thread that crashed and its exception, or null for a dump with no exception record.</param>
+/// <returns>Zero when the dump was written, otherwise the Win32 error, or the fault code when the writer faulted.</returns>
+static DWORD Write_Dump_Of(HANDLE process, DWORD process_id, char const * path, bool full_memory, MINIDUMP_EXCEPTION_INFORMATION * info)
+{
+	// Deliberately cached rather than written through: the dump is written as a long series
+	// of small writes, and forcing each one to the disk turns a full memory dump from seconds
+	// into minutes of apparent hang.
+	HANDLE const file = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
+				FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
+	if (file == INVALID_HANDLE_VALUE) {
+		return(GetLastError());
+	}
+
+	SetLastError(ERROR_SUCCESS);
+	DWORD fault = 0;
+	BOOL const written = Guarded_Mini_Dump_Write(process, process_id, file, Dump_Flags(full_memory), info, &fault);
+	DWORD const writer_error = GetLastError();
+	CloseHandle(file);
+
+	if (written != FALSE) {
+		return(0);
+	}
+	return((fault != 0) ? fault : (writer_error != 0) ? writer_error : ERROR_GEN_FAILURE);
+}
+
+
+/// <summary>
+/// Has a second copy of this program write a minidump of this process.
+/// </summary>
+/// <remarks>
+/// The writer suspends every thread of the process it reads until the dump is complete, and it allocates and loads modules
+/// while it does so. Written from inside, a dump waits for ever when one of the suspended threads holds the lock of the heap
+/// or of the loader, and the game with it. A writer in another process needs none of the game's locks.
+/// </remarks>
+/// <returns>Zero when the dump was written, otherwise the reason.</returns>
+static DWORD Write_Dump_From_Outside(char const * path, bool full_memory, DWORD thread_id, EXCEPTION_POINTERS * pointers)
+{
+	char command[MAX_PATH * 2 + 128];
+	int const length = snprintf(command, sizeof(command), "\"%s\"%s%lu,%lu,%p,%d,%s", ExecutablePath, EXCEPTION_DUMP_WRITER_SWITCH,
+				GetCurrentProcessId(), thread_id, (void *)pointers, full_memory ? 1 : 0, path);
+	if (length <= 0 || length >= (int)sizeof(command)) {
+		return(ERROR_BUFFER_OVERFLOW);
+	}
+
+	STARTUPINFOA startup;
+	memset(&startup, 0, sizeof(startup));
+	startup.cb = sizeof(startup);
+	PROCESS_INFORMATION writer;
+	memset(&writer, 0, sizeof(writer));
+	if (!CreateProcessA(ExecutablePath, command, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &startup, &writer)) {
+		return(GetLastError());
+	}
+
+	DWORD result = WAIT_TIMEOUT;
+	if (WaitForSingleObject(writer.hProcess, full_memory ? INFINITE : DUMP_WRITER_WAIT_MILLISECONDS) == WAIT_OBJECT_0) {
+		GetExitCodeProcess(writer.hProcess, &result);
+	}
+	CloseHandle(writer.hThread);
+	CloseHandle(writer.hProcess);
+	return(result);
+}
+
+
+void Exception_Run_Dump_Writer(void)
+{
+	char const * const request = strstr(GetCommandLineA(), EXCEPTION_DUMP_WRITER_SWITCH);
+	if (request == NULL) {
+		return;
+	}
+
+	unsigned long process_id = 0;
+	unsigned long thread_id = 0;
+	void * pointers = NULL;
+	int full_memory = 0;
+	int path_start = 0;
+	if (sscanf(request + strlen(EXCEPTION_DUMP_WRITER_SWITCH), "%lu,%lu,%p,%d,%n", &process_id, &thread_id, &pointers, &full_memory, &path_start) != 4
+				|| path_start == 0) {
+		TerminateProcess(GetCurrentProcess(), ERROR_INVALID_PARAMETER);
+	}
+
+	HANDLE const process = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ | PROCESS_DUP_HANDLE, FALSE, process_id);
+	if (process == NULL) {
+		TerminateProcess(GetCurrentProcess(), GetLastError());
+	}
+
+	MINIDUMP_EXCEPTION_INFORMATION info;
+	memset(&info, 0, sizeof(info));
+	info.ThreadId = thread_id;
+	info.ExceptionPointers = (EXCEPTION_POINTERS *)pointers;
+	info.ClientPointers = TRUE;
+
+	// Ended at once: nothing of the game has started, so nothing of it is shut down.
+	TerminateProcess(GetCurrentProcess(), Write_Dump_Of(process, process_id, request + strlen(EXCEPTION_DUMP_WRITER_SWITCH) + path_start,
+				full_memory != 0, (pointers != NULL) ? &info : NULL));
+}
+
+
 /// <summary>
 /// Writes a minidump of this process.
 /// </summary>
@@ -1293,50 +1407,28 @@ static bool Write_Mini_Dump(char const * path, bool full_memory, DWORD thread_id
 		return(false);
 	}
 
-	// Deliberately cached rather than written through: the dump is written as a long series
-	// of small writes, and forcing each one to the disk turns a full memory dump from seconds
-	// into minutes of apparent hang.
-	HANDLE const file = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS,
-				FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS, NULL);
-	if (file == INVALID_HANDLE_VALUE) {
-		if (error != NULL) {
-			*error = GetLastError();
-		}
-		return(false);
+	DWORD result = Write_Dump_From_Outside(path, full_memory, thread_id, pointers);
+
+	// After a crash there is no game left to stop, so the dump is then tried from inside. A stall may still pass.
+	if (result != 0 && pointers != NULL) {
+		MINIDUMP_EXCEPTION_INFORMATION info;
+		memset(&info, 0, sizeof(info));
+
+		// The dump normally runs on the dumper thread, so the thread to open the dump on has to
+		// be named explicitly. Left to itself the dump would present the reporting thread.
+		info.ThreadId = thread_id;
+		info.ExceptionPointers = pointers;
+		info.ClientPointers = FALSE;
+
+		EnterCriticalSection(&DbgHelpLock);
+		result = Write_Dump_Of(GetCurrentProcess(), GetCurrentProcessId(), path, full_memory, &info);
+		LeaveCriticalSection(&DbgHelpLock);
 	}
 
-	MINIDUMP_EXCEPTION_INFORMATION info;
-	memset(&info, 0, sizeof(info));
-
-	// The dump normally runs on the dumper thread, so the thread to open the dump on has to
-	// be named explicitly. Left to itself the dump would present the reporting thread.
-	info.ThreadId = thread_id;
-	info.ExceptionPointers = pointers;
-	info.ClientPointers = FALSE;
-
-	MINIDUMP_TYPE flags = (MINIDUMP_TYPE)(MiniDumpNormal | MiniDumpWithDataSegs
-				| MiniDumpWithIndirectlyReferencedMemory);
-	if (full_memory) {
-		// A full memory dump already contains everything the indirect scan would collect, so
-		// asking for both only buys a pointer chase across every thread stack.
-		flags = (MINIDUMP_TYPE)(MiniDumpNormal | MiniDumpWithDataSegs | MiniDumpWithFullMemory);
+	if (error != NULL) {
+		*error = result;
 	}
-
-	SetLastError(ERROR_SUCCESS);
-
-	DWORD fault = 0;
-	EnterCriticalSection(&DbgHelpLock);
-	BOOL const written = Guarded_Mini_Dump_Write(file, flags, (pointers != NULL) ? &info : NULL, &fault);
-	DWORD const writer_error = GetLastError();
-	LeaveCriticalSection(&DbgHelpLock);
-
-	CloseHandle(file);
-
-	if (written == FALSE && error != NULL) {
-		*error = (fault != 0) ? fault : writer_error;
-	}
-
-	return(written != FALSE);
+	return(result == 0);
 }
 
 

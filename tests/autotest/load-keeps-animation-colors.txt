@@ -1,0 +1,17 @@
+; An animation drawn in the colors of a house or a structure keeps them when a saved game is loaded: a parachute, and the animations of
+; structures that use the palette of the ground. The save names the color scheme and palette file; the palette itself is made anew.
+; Expected: the animcolors lines of frame 501, one of them of a PARACH, are the same before and after the load at frame 510.
+; Before the change the animations of a structure had wrong colors in the first frame, and a parachute for the rest of its way.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-keeps-animation-colors.txt -Map XMP29U2.MAP -Uncapped -Seconds 90 -Filter "AUTOTEST   (animcolors|liveanims:)|Exception"
+30 command CenterBase
+35 reveal
+40 own GAPOWR 52 40
+41 enemy NAPOWR 56 44
+42 own GATECH 46 54
+50 grant ParaDropSpecial
+51 fire ParaDropSpecial 50 40
+500 command QuickSave
+501 animcolors
+510 command QuickLoad
+501 animcolors
+515 quit

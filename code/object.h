@@ -229,7 +229,7 @@ class ObjectClass : public AbstractClass
 
 		/*
 		**	The fading line this object leaves behind it when its type has UseLineTrail=yes, or
-		**	NULL. The line is not saved and is not made again when a save is loaded.
+		**	NULL. The line is not saved; Restore_Line_Trails starts a new one after a load.
 		*/
 		class LineTrailClass * LineTrailer;
 
@@ -305,6 +305,8 @@ class ObjectClass : public AbstractClass
 		*/
 		virtual bool Limbo(void);
 		virtual bool Unlimbo(Coord const & , Dir256 facing = DIR_N);
+		void Start_Line_Trail(void);
+		static void Restore_Line_Trails(void);
 		virtual void Detach(AbstractClass const * target, bool all = true) override;
 		virtual void Detach_All(bool all=true);
 		virtual void Record_The_Kill(TechnoClass * );

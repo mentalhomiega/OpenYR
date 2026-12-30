@@ -1,0 +1,11 @@
+; As load-keeps-type-pictures.txt, for the types of Mental Omega.
+; Expected: "typeart lost 0 changed 0" twice.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-load-keeps-type-pictures.txt -Mods MentalOmega -Uncapped -Seconds 90 -Filter "AUTOTEST   typeart|Exception"
+30 command CenterBase
+35 reveal
+60 command QuickSave
+61 typeart
+70 command QuickLoad
+61 typeart
+75 quit
