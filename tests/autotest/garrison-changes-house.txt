@@ -1,0 +1,27 @@
+; The soldiers inside a garrisoned structure stay inside when a trigger gives everything of their house to another house. The player's
+; house (Americans) holds a civilian structure (CASANF01) with two GIs (E1), and a third GI stands outside. Trigger action 36 (Change
+; House on all) gives them all to the computer's house, whose fire sale then empties the structure.
+; Expected: the garrisons line after the change still shows CASANF01 with occupants 2/10, now of the Africans. After the sale the listhouse
+; lines show all three E1 with limbo 0, and the last counts line has 3 active soldiers of 3 owned. The player is defeated at frame 121, which
+; is expected: the action takes everything the house has. Before the fix the structure lost both soldiers at the change and went back to the
+; neutral house; the soldiers stayed in limbo with no structure around them and counted for the house for good (active 1 of 3), so the
+; Destroyed all land units event of the house never sprang (Allied 05 Bad Apple [ABADAPPLE]). gamemd's TechnoClass::SetOwningHouse (0x7014A0)
+; clears only what aims at the object.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/garrison-changes-house.txt -Uncapped -Seconds 60 -Filter "AUTOTEST   (garrison CASANF01|trigaction|counts|listhouse .*(E1|summary))|Exception"
+35 reveal
+40 own CASANF01 60 40
+41 own E1 57 40
+42 own E1 57 41
+43 own E1 57 43
+100 occupy E1 60 40
+101 occupy E1 60 40
+110 garrisons
+120 trigaction 36 5 0
+121 garrisons
+122 counts Africans
+130 garrisons
+140 allhunt Africans
+150 garrisons
+160 listhouse Africans
+160 counts Africans
+200 quit
