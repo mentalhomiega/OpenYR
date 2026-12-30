@@ -12,6 +12,7 @@
 #include "always.h"
 
 #include "advancedai/airules.h"
+#include "advancedai/style.h"
 
 #include <cstdio>
 
@@ -117,6 +118,34 @@ void Test_Learning(void)
 }
 
 
+void Test_Unseen(void)
+{
+	using AdvancedAIRules::Unseen_Defenders;
+	Check(Unseen_Defenders(0, 10000) == 4500 && Unseen_Defenders(3000, 10000) == 2700, "of an enemy army nobody met yet, a part is still unseen");
+	Check(Unseen_Defenders(7500, 10000) == 0 && Unseen_Defenders(20000, 10000) == 0, "an enemy army known to be large holds nothing more");
+
+	using AdvancedAIRules::Odds_After_Waiting;
+	Check(Odds_After_Waiting(130, 0) == 130 && Odds_After_Waiting(130, 1) == 120 && Odds_After_Waiting(130, 3) == 100, "patience that runs out lowers the odds step by step");
+	Check(Odds_After_Waiting(130, 50) == 100 && Odds_After_Waiting(90, 50) == 90, "odds worse than even are only taken by a plan that asks for them");
+}
+
+
+void Test_Styles(void)
+{
+	bool are_named = true;
+	for (int index = 0; index < static_cast<int>(PlayStyleType::COUNT); index++) {
+		PlayStyleType const style = static_cast<PlayStyleType>(index);
+		are_named = are_named && Play_Style_From_Key(Play_Style_Weights(style).Key, PlayStyleType::COUNT) == style;
+	}
+	Check(are_named, "each playing style is found by its name");
+	Check(Play_Style_From_Key("", PlayStyleType::RAIDER) == PlayStyleType::RAIDER, "a name that is no style changes nothing");
+	Check(&Play_Style_Weights(static_cast<PlayStyleType>(99)) == &Play_Style_Weights(PlayStyleType::BALANCED), "a style of a later build plays balanced");
+	PlayStyleWeightsType const & balanced = Play_Style_Weights(PlayStyleType::BALANCED);
+	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
+		&& balanced.Retreat == 100 && balanced.Patience == 100 && balanced.Pause == 100 && !balanced.IsFactoryFirst, "the balanced style changes nothing");
+}
+
+
 void Test_Retreat(void)
 {
 	using namespace AdvancedAIRules;
@@ -181,6 +210,8 @@ int main(void)
 	Test_Needs();
 	Test_Square_Root();
 	Test_Learning();
+	Test_Unseen();
+	Test_Styles();
 	Test_Retreat();
 	Test_Formation();
 	Test_Digging_In();

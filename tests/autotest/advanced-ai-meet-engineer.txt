@@ -1,0 +1,15 @@
+; Two conscripts (E2) of the advanced Computer AI go to meet an engineer of the player (ENGINEER) that walks to its construction yard
+; (NACNST) at 51,96 while it is still far outside the base.
+; Expected with ComputerAI=Advanced: "sends 2 soldiers to meet ENGINEER", and a loss line for the ENGINEER near 73,98, 20 cells from the yard.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/advanced-ai-meet-engineer.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* (meet|defends)|AUTOTEST loss|capture|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+590 enemy E2 76 98
+591 enemy E2 76 99
+592 enemy E2 77 98
+593 enemy E2 77 99
+594 enemy E2 76 100
+600 own ENGINEER 82 98
+604 spy ENGINEER 51 96
+2400 quit

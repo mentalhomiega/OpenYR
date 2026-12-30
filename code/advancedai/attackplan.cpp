@@ -12,6 +12,7 @@
 
 #include "advancedai/attackplan.h"
 
+#include "advancedai/style.h"
 #include "ccini.h"
 #include "strutil.h"
 
@@ -56,6 +57,22 @@ std::vector<AttackPlanType> Built_In_Attack_Plans(void)
 	strike.Engineers = 3;
 	strike.Mix[static_cast<int>(RoleType::SIEGE)] = 25;
 	return(plans);
+}
+
+
+AttackPlanType Styled_Plan(AttackPlanType plan, PlayStyleWeightsType const & style)
+{
+	if (plan.Is_Raid()) {
+		plan.Weight = plan.Weight * style.RaidWeight / 100;
+		plan.MaxTime = plan.MaxTime * style.RaidEnd / 100;
+	}
+	plan.MinTime = plan.MinTime * style.StartTime / 100;
+	plan.MinValue = plan.MinValue * style.ArmyValue / 100;
+	plan.Odds = plan.Odds * style.Odds / 100;
+	plan.Retreat = plan.Retreat * style.Retreat / 100;
+	plan.Patience = plan.Patience * style.Patience / 100;
+	plan.Pause = plan.Pause * style.Pause / 100;
+	return(plan);
 }
 
 

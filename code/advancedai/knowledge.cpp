@@ -163,7 +163,10 @@ void KnowledgeClass::Note(TechnoClass const & techno)
 	}
 	found->Type = techno.TClass;
 	found->Owner = techno.House;
-	found->Place = techno.Get_Cell();
+	if (found->Place != techno.Get_Cell()) {
+		found->Before = found->Place;
+		found->Place = techno.Get_Cell();
+	}
 	found->SeenFrame = Frame;
 	found->Health = std::clamp(techno.Strength * 100 / std::max(1, techno.TClass->MaxStrength), 1, 100);
 	found->IsPlaceKnown = true;

@@ -66,7 +66,7 @@ class ArmyClass
 		bool Wants_Reach(void) const {return(WantsReach);}
 
 		// The plan the army is being built for, or NULL.
-		AttackPlanType const * Current_Plan(void) const;
+		AttackPlanType const * Current_Plan(HouseClass const & house) const;
 
 		void Refill_Orders(void);
 
@@ -97,10 +97,12 @@ class ArmyClass
 			stream.Serialize(LastAlarmFrame);
 			stream.Serialize(Stances);
 			stream.Serialize(Surprise);
+			stream.Serialize(IsTested);
 			stream.Serialize(OrdersLeft);
 			stream.Serialize(Destroyed);
 			stream.Serialize(Lost);
 			stream.Serialize(BalanceFrame);
+			stream.Serialize(SoldFor);
 		}
 
 		template<typename C>
@@ -140,9 +142,8 @@ class ArmyClass
 			int ProgressFrame = 0;	// When its assault last did any damage.
 			int ProgressMark = 0;	// The lowest strength its targets had together, and how many they were.
 			int ProgressCount = 0;
-			std::vector<int> Met;	// The armed enemies its assault met, by ID, and what they are worth.
-			int MetWorth = 0;
-			int ExpectedWorth = 0;	// What was known at the target before.
+			int MetWorth = 0;		// The most enemies its assault had around it at one time, in credits.
+			int ExpectedWorth = 0;	// What it reckoned to meet at the target.
 			int Surprise = 100;		// The enemies it reckons with there against these, in percent.
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
@@ -162,7 +163,6 @@ class ArmyClass
 				stream.Serialize(ProgressFrame);
 				stream.Serialize(ProgressMark);
 				stream.Serialize(ProgressCount);
-				stream.Serialize(Met);
 				stream.Serialize(MetWorth);
 				stream.Serialize(ExpectedWorth);
 				stream.Serialize(Surprise);
@@ -210,6 +210,9 @@ class ArmyClass
 		void Stand_By(HouseClass const & house, SoldiersType soldiers, int strength);
 		void Stand_Guard(HouseClass const & house, SoldiersType const & garrison);
 		SoldiersType Stop_Intruders(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
+
+		SoldiersType Meet_On_The_Way(HouseClass const & house, KnowledgeClass const & knowledge, SoldiersType const & soldiers);
+		void Sell_What_Is_Lost(HouseClass const & house, KnowledgeClass const & knowledge);
 
 		// Whether the soldier is better off dug in where it is, and so takes no other order. It digs in here.
 		bool Holds_Dug_In(HouseClass const & house, FootClass & soldier);
@@ -261,9 +264,11 @@ class ArmyClass
 		int ThreatFrame = -1;			// When the present threat to the base was noticed, or -1.
 		int LastAlarmFrame = 0;
 		StancesClass Stances;
-		int Surprise = 150;				// The enemies its attacks meet against those that were known before, in percent.
+		int Surprise = 100;				// The enemies its attacks meet against those that were known before, in percent.
+		bool IsTested = false;			// Whether an attack of its own has met the enemies yet.
 		int OrdersLeft = 0;
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;
 		int BalanceFrame = 0;
+		std::vector<int> SoldFor;		// The engineers the house sold a structure for, by ID.
 };

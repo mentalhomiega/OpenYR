@@ -77,7 +77,7 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - The more soldiers an attack has, the wider its lines are, from three columns below 12 soldiers to eleven from 160 on.
 - Those who are more than 18 cells behind when an attack strikes do not walk into the fight one by one. Five or more follow as a group of their own, and fewer go back to the rally point.
 - An attack that meets too many defenders waits 80 seconds for help before it turns back, and the next attack goes to help one that is under way. When the army is worth more than twice the enemies' known one, the next attack goes somewhere else instead.
-- An attack usually meets more enemies than were known at its target. The computer player counts those known there at first half as many again, and corrects that after each attack by what it met, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
+- The odds of an attack count the enemies known at its target and a third of the known ones elsewhere, as some of those come to help. Until its first attack on the ground has arrived, the computer player takes the enemies to have at least three quarters of what its own army is worth, and three fifths of what is missing to stand at the target. After each attack it corrects its estimate by the most enemies that were around its soldiers at one time, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
 - An army that has not attacked for 3 minutes also takes a target with few guards when the odds at the other one are too low, and goes with less than the plan's `MinValue`, down to 3,000 credits.
 - An attack of 20 soldiers or more turns back when fewer than 40 percent of them are left, unless its odds are still 200 or better.
 - When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
@@ -106,6 +106,10 @@ Vehicles that become another type when they deploy, by [`Convert.Deploy`](/keys/
 While the enemies are known to have an army, a fifth of the reserve stays at home, and two fifths in the first 9 minutes. A plan with a `MaxValue` takes half of the reserve at most, and none sets out before the base has two defenses. The reserve meets enemies that come near the base, and when it is too weak, attacks that have not begun turn back, except from enemies worth less than a fifth of them. When eight or more of its nearest soldiers are sure to win, only these go. As long as the nearest ones who stay have odds of 180, the others are free to attack at the same time. They leave no home guard then, and prefer the structures of the player whose soldiers are at the base.
 
 Up to twelve soldiers stand 6 cells from the construction yards and factories, on different sides of each. Those who kill an engineer soonest for their price come first. The house trains one of these for each yard, war factory and barracks and one more, at most six; for most sides that is a dog. Between two and six of the nearest soldiers go after each engineer, spy, thief or transport that is seen within 18 cells of the base, fewer when there are several of them.
+
+Soldiers also go to meet engineers, spies, thieves and loaded transports that come closer while they are still 18 to 40 cells outside the base. Two to eight of those within 35 cells go, and only when they are worth twice the enemies who come along.
+
+When an engineer that walks closer is within 2 cells of a structure it can take, and no soldier or defense near can kill it in time, the house sells the structure. It sells one structure for each engineer.
 
 A house without a construction yard and with no way to get one sends out everyone it has, and does not call them back.
 
@@ -140,7 +144,7 @@ Mix.Raider=50
 | `MinSpeed` | `0` | The lowest [`Speed`](/keys/speed/) that may come along. |
 | `Odds` | `130` | What the force must be worth against the known enemies at the target, in percent. |
 | `Retreat` | `45` | The odds at which it turns back. |
-| `Patience` | `240` | The seconds it waits for these odds, counted from the last attack on the ground. After that, even odds will do, and each further wait of this length lowers them by 10, down to 70. A plan with a `MaxValue` gives way to another one instead. |
+| `Patience` | `240` | The seconds it waits for these odds, counted from the last attack on the ground. After that, odds of 120 will do, and each further wait of this length lowers them by 10, down to 100. A plan with a `MaxValue` gives way to another one instead. |
 | `Pause` | `30` | The seconds until the next attack can set out. |
 | `Engineers` | `0` | The engineers to train for the attack. `Push` and `Strike` have `3`. |
 | `Mix.AntiArmor`, `Mix.AntiInfantry`, `Mix.AntiAir`, `Mix.Siege`, `Mix.Raider` | `0` | How much more a type of that role is worth while the army is built for this plan, in percent. |
@@ -167,6 +171,24 @@ The ships wait off the naval yard and meet enemies that come within 26 cells of 
 Where the enemies can be reached by land, the house builds a naval yard only once it has seen armed enemy ships within 40 cells of its base, and then only as many ships as it takes to stay half as strong again as those it has seen.
 
 The house does not load its other soldiers into transports, and does not settle or take structures on other islands.
+
+## Playing styles
+
+A style changes what the computer player prefers, and nothing about money, speed, strength or sight. Each style changes the values of the attack plans, those of mods included. The game has no setting for it yet: the test step `aistyle` sets it, and every computer player is balanced otherwise.
+
+| | Balanced | Rusher | Defender | Raider |
+| --- | --- | --- | --- | --- |
+| Base defenses | 100% | 60% | 200% | 100% |
+| Soldiers kept at home | 100% | 50% | 150% | 100% |
+| `MinTime` | 100% | 60% | 150% | 75% |
+| `MinValue` | 100% | 60% | 150% | 100% |
+| `Odds` | 100% | 85% | 115% | 100% |
+| `Retreat` | 100% | 80% | 120% | 100% |
+| `Patience` | 100% | 60% | 130% | 100% |
+| `Pause` | 100% | 70% | 100% | 60% |
+| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400% |
+
+A rusher builds its second war factory before its third refinery. The raids of a raider have no `MaxTime`.
 
 ## Difficulty
 

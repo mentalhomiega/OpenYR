@@ -75,6 +75,10 @@ bool Is_Unwise(TechnoClass const & shooter, TechnoClass const & target)
 				if (WarheadRules::Warhead_Spares_House(is_own, is_friend, weapon->WarheadPtr->IsAffectsOwner, weapon->WarheadPtr->IsAffectsAllies)) {
 					continue;
 				}
+				// Nobody knows a disguised enemy for one, unless it is what he shoots at.
+				if (!is_friend && techno->DisguiseType != NULL && techno != &target) {
+					continue;
+				}
 				(is_friend ? harm : gain) += Toll(*weapon, *techno, distance);
 			}
 		}
