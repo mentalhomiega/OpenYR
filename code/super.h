@@ -110,6 +110,7 @@ class SuperClass : public AbstractClass
 		bool Check_Launch(Cell const & cell, bool player) const;
 		void Begin_Launch(Cell const & cell, bool player);
 		void Update_Deferred(void);
+		void Launch_And_Keep_Charge(Cell const & cell, bool player = false);
 		bool Launch_From_Warhead(Cell const & cell, bool real_launch, bool ignore_inhibitors, bool ignore_designators);
 		int Pending_Count(void) const {return((int)Pending.size());}
 		int Shots_Fired(void) const {return(ShotsFired);}

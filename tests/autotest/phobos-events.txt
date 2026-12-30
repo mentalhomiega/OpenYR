@@ -1,0 +1,31 @@
+; The trigger events that Phobos adds beside its comparisons: Shield Is Broken (600), House Owns (601) and Doesn't Own Techno Type (602), the
+; type that enters a cell (604) or one of a list (605), and AttachEffect Is Attached (606). House 0 is the player's and house 1 the computer's.
+; Expected: ATEV2 (602, house 0 owns no MTNK) springs at once, ATEV1 (601, house 0 owns one) at 101 with the player's tank, and ATEV3 (601,
+; house 1 owns one) never. ATEV4 (600) springs when the shield breaks at 160, not at the hit at 150. ATEV5 (606 for TestEffect) springs
+; about 150 frames after the Rhinos appear at 200 and ATEV6 (606 for another name) never. ATEV7 (604 for HTNK) and ATEV8 (605 for list 1)
+; spring as the Rhino reaches their cells, ATEV9 (605 for list 0, soldiers) and ATEV10 (604 of house 1) never, although it stops on each.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/phobos-events.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   (tagevent|sprung ATEV|where|damage)|shield |is not run by|Exception"
+10 rules phobos-events.ini
+30 command CenterBase
+35 reveal
+40 tagevent general 601,2,0,MTNK
+41 tagevent general 602,2,0,MTNK
+42 tagevent general 601,2,1,MTNK
+100 own MTNK 60 30
+110 tagevent MTNK 600,2,0,0
+150 damage MTNK 40
+160 damage MTNK 70
+200 own HTNK 60 36
+201 tagevent HTNK 606,2,0,TestEffect 0 60 36
+202 enemy HTNK 60 44
+203 tagevent HTNK 606,2,0,NOSUCHEFFECT 0 60 44
+210 tagevent cell 604,2,-1,HTNK 0 66 36
+211 tagevent cell 605,2,0,1 0 70 36
+212 tagevent cell 605,2,-1,0 0 74 36
+213 tagevent cell 604,2,1,HTNK 0 78 36
+400 move HTNK 66 36
+500 move HTNK 70 36
+600 move HTNK 74 36
+700 move HTNK 78 36
+800 where HTNK
+810 quit

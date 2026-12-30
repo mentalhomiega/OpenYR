@@ -246,7 +246,7 @@ void TriggerClass::Forget_Super_Weapon_Events(void)
 {
 	int index = 0;
 	for (TEventClass const * event = Class->FirstEvent; event != NULL; event = event->Next) {
-		if (event->Event == TEVENT_SUPER_ACTIVATED || event->Event == TEVENT_SUPER_NEAR_WAYPOINT) {
+		if (event->Event == TEVENT_SUPER_ACTIVATED || event->Event == TEVENT_SUPER_DEACTIVATED || event->Event == TEVENT_SUPER_NEAR_WAYPOINT) {
 			Flag_Event_Untripped(index);
 		}
 		index++;

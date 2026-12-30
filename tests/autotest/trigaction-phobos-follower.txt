@@ -1,0 +1,17 @@
+; Set Follower (Phobos trigger action 512) has the vehicle with that index in the list of units follow the vehicle the trigger is attached to.
+; The map's own civilian vehicles come first in that list; index 1 is a CAR at 58,42.
+; Expected: that CAR stays at 58,42 while the Rhino drives from 60,30 to 60,40, and after the action it comes along and ends beside the Rhino
+; at 70,48. The other seven cars never move.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/trigaction-phobos-follower.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 90 -Filter "AUTOTEST   (trigactionline|where (CAR|HTNK) of)|Exception"
+30 command CenterBase
+35 reveal
+40 own HTNK 60 30
+60 move HTNK 60 40
+300 where CAR
+301 where HTNK
+309 tagtype HTNK
+310 trigactionline 1,512,0,0,1,0,0,0,A
+320 move HTNK 70 48
+900 where CAR
+901 where HTNK
+910 quit

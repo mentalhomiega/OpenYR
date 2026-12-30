@@ -58,6 +58,8 @@ bool Reload_Rules(void)
 	RuleINI->Load(rules_again, false);
 	Drop_Stock_CraterLevel(*RuleINI);
 	Load_Mod_Overlays(ModOverlayType::RULES, *RuleINI);
+	Rule->AITargetTypeLists.clear();
+	Rule->AIScriptLists.clear();
 	Rule->Addition(*RuleINI);
 
 	// The map's own overrides were read over the rules when the game started, so they win again.

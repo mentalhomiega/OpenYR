@@ -22,10 +22,12 @@
 #include <fstream>
 #include <iterator>
 #include <map>
+#include <span>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "mapnumbers.h"
 #include "need.hh"
 #include "taction.hh"
 #include "tevent.hh"
@@ -358,14 +360,26 @@ void Json_Write(std::string & out, Json const & value, int depth)
 */
 
 template <std::size_t N>
-std::string Name_Of(MapNameEntry const (&table)[N], int value)
+std::string Name_Of(MapNameEntry const (&table)[N], std::span<MapNumbers::RangeType const> phobos, int value)
 {
 	for (MapNameEntry const & entry : table) {
 		if (entry.Value == value) {
 			return entry.Name;
 		}
 	}
+	if (MapNumbers::RangeType const * range = MapNumbers::Find(phobos, value)) {
+		return range->Name;
+	}
 	return "UNKNOWN_" + std::to_string(value);
+}
+
+
+/// Does the engine act on this number? It knows every one of its own, and the Phobos ones its shared list calls running.
+template <std::size_t N>
+bool Is_Supported(MapNameEntry const (&table)[N], std::span<MapNumbers::RangeType const> phobos, int value)
+{
+	return MapNumbers::Is_Run(phobos, value)
+		|| std::any_of(std::begin(table), std::end(table), [value](MapNameEntry const & entry) { return entry.Value == value; });
 }
 
 
@@ -580,6 +594,7 @@ struct Param {
 struct Command {
 	int Number = 0;
 	std::string Name;
+	bool Supported = true;
 	std::vector<Param> Params;
 };
 
@@ -608,6 +623,7 @@ Json Command_Json(Command const & command)
 	Json object = Json::Obj();
 	object.Set("number", Json::Num(command.Number));
 	object.Set("name", Json::Str(command.Name));
+	object.Set("supported", Json::Bool(command.Supported));
 	object.Set("params", Params_Json(command.Params));
 	return object;
 }
@@ -662,7 +678,8 @@ std::size_t Decode_Event(std::vector<std::string> const & fields, std::size_t at
 	int const code = To_Int(Field(fields, at + 1));
 	std::string const text = Field(fields, at + 2);
 	command.Number = number;
-	command.Name = Name_Of(kEventNames, number);
+	command.Name = Name_Of(kEventNames, MapNumbers::PhobosEvents, number);
+	command.Supported = Is_Supported(kEventNames, MapNumbers::PhobosEvents, number);
 	std::size_t used = 3;
 	switch (code) {
 		case 1:
@@ -692,7 +709,8 @@ Command Decode_Action(std::vector<std::string> const & fields, std::size_t at, M
 	std::string const last = Field(fields, at + 7);
 	std::string const rect = Field(fields, at + 3) + "," + Field(fields, at + 4) + "," + Field(fields, at + 5) + "," + Field(fields, at + 6);
 	command.Number = number;
-	command.Name = Name_Of(kActionNames, number);
+	command.Name = Name_Of(kActionNames, MapNumbers::PhobosActions, number);
+	command.Supported = Is_Supported(kActionNames, MapNumbers::PhobosActions, number);
 	bool waypoint_last = true;
 
 	switch (code) {
@@ -765,7 +783,8 @@ Command Decode_Mission(std::string const & line, MapFile const & map)
 	int const value = To_Int(Field(fields, 1));
 	Command command;
 	command.Number = number;
-	command.Name = Name_Of(kTeamMissionNames, number);
+	command.Name = Name_Of(kTeamMissionNames, MapNumbers::PhobosScriptLines, number);
+	command.Supported = Is_Supported(kTeamMissionNames, MapNumbers::PhobosScriptLines, number);
 	NeedType const need = Need_Of(kTeamMissionNeeds, number);
 	switch (need) {
 		case NEED_TEAM: {
@@ -848,10 +867,17 @@ std::vector<std::string> Sorted_Values(Ini const & ini, std::string const & sect
 }
 
 
-/// Returns the lines of a command with its kind, such as "event 4 DISCOVERED".
+/// Returns a command's name and parameters, with a remark when the engine does not act on its number.
+std::string Command_Text(Command const & command)
+{
+	return command.Name + Join_Params(command.Params) + (command.Supported ? "" : " (does nothing in this engine)");
+}
+
+
+/// Returns the line of a command with its kind, such as "event 4 DISCOVERED".
 std::string Command_Line(std::string const & kind, Command const & command)
 {
-	return "    " + kind + " " + std::to_string(command.Number) + " " + command.Name + Join_Params(command.Params);
+	return "    " + kind + " " + std::to_string(command.Number) + " " + Command_Text(command);
 }
 
 
@@ -1206,7 +1232,7 @@ Section Scripts_Section(Ini const & ini, MapFile const & map)
 				continue;
 			}
 			Command const step = Decode_Mission(ini.Get(id, key), map);
-			item.Lines.push_back("    " + key + " " + step.Name + Join_Params(step.Params));
+			item.Lines.push_back("    " + key + " " + Command_Text(step));
 			haystack_parts.push_back(step.Name + Join_Params(step.Params));
 			steps.Items.push_back(Command_Json(step));
 		}

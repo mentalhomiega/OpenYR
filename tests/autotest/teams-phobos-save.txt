@@ -1,0 +1,24 @@
+; A saved game keeps what a team remembers of Phobos's script lines: its target, its kill, the tries of line 12000 and their wait. The teams are
+; those of teams-phobos-targets.ini.
+; Expected: at 1830 TPTBT is attacking the vehicle at 64,66 and TPTCT is waiting for a target. Both carry on after the load at 1840: TPTCT gives up
+; at 1884 as without the load, and TPTBT goes on to the vehicle at 72,62 once the first is destroyed. The variables at 1838 are all 0, and those
+; at 2000 and 3000 hold locals 21 and 22.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/teams-phobos-save.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 200 -Filter "AUTOTEST   variables|AUTOTEST team |TEAMTRACE|AUTOTEST frame [0-9]+: command|Exception"
+1 teamtrace 1
+30 command CenterBase
+35 reveal
+300 rules teams-phobos-targets.ini
+311 teamini teams-phobos-targets.ini
+1680 own SMCV 72 62
+1681 own SMCV 64 66
+1682 hurtany SMCV 10 player
+1690 spawn MTNK 76 60
+1700 team TPTBT
+1810 spawn MTNK 70 58
+1820 team TPTCT
+1830 command QuickSave
+1838 variables
+1840 command QuickLoad
+2000 variables
+3000 variables
+3010 quit

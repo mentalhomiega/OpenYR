@@ -1,0 +1,9 @@
+; Set Next Scenario (Phobos trigger action 611) changes the mission that follows a won one in a campaign. The map SKIPSEL.MAP of the mod
+; tests/autotest/phobos-next-mission/ has SkipMapSelect=yes and names a next mission whose file is missing.
+; Expected: "AUTOTEST game over ... won", then "Reading scenario: ALL04UMD.MAP", which the action names, and no line about NOFILE.MAP.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/trigaction-phobos-next-mission.txt -Mods src-agent141/tests/autotest/phobos-next-mission -Campaign -Map SKIPSEL.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -Settings "[Options]`nDebugMode=yes" -Filter "AUTOTEST game over|AUTOTEST   trigactionline|NOFILE|Reading scenario|Exception"
+0 continuewin
+ui briefing
+90 trigactionline 1,611,4,ALL04UMD.MAP,0,0,0,0,A
+100 command DebugWinMission
+700 quit

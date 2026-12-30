@@ -1,0 +1,12 @@
+; Play Speech (script line 24) with Ares rules, as Phobos restores it; teams-play-speech.txt shows the silence with the stock rules.
+; Expected: as the team runs line 0 of its script, one "eva start" line for EVA_TestShort, the line 1 of the test mod's announcer list.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/teams-play-speech-ares.txt -Mods src-agent141/tests/autotest/audio-eva-rules -AICountries 1 -Width 800 -Height 600 -Seconds 90 -Uncapped -StopAfterSteps -Filter "AUTOTEST team|TEAMTRACE|AUDIOLOG.* eva |Exception"
+5 rules teams-play-speech-ares.ini
+10 sounds 2
+20 volume voice 1
+30 command CenterBase
+31 teamtrace 1
+300 spawn MTNK 70 60
+310 teamini teams-play-speech.ini
+320 team TSTSPET
+600 quit

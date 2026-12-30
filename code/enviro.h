@@ -11,6 +11,9 @@
 
 #include "win.h"
 
+#include <utility>
+#include <vector>
+
 #include "diff.hh"
 
 
@@ -37,7 +40,10 @@ class EnvironmentClass
 		 * They are handed back to the new scenario as it starts, which is how a campaign
 		 * remembers what the player did in an earlier mission.
 		 */
-		bool Globals[50];
+		int Globals[50];
+
+		// The same for the global variables that lie past them, by index.
+		std::vector<std::pair<int, int>> ExtraGlobals;
 
 		/*
 		 * This is the money the player still had when the previous mission was won. The new

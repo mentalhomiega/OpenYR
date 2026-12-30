@@ -342,5 +342,6 @@ class TActionClass : public AbstractClass
 };
 
 AttachType Attaches_To(TActionType event);
+void Show_Trigger_Text(char const * message);
 
 extern DynamicVectorClass<TActionClass *> Actions;

@@ -41,6 +41,7 @@
 
 #include "always.h"
 #include "mapparse.h"
+#include "mapnumbers.h"
 
 #include "tevent.h"
 
@@ -54,6 +55,7 @@
 #include "houstype.h"
 #include "incdec.h"
 #include "infatype.h"
+#include "phobosevent.h"
 #include "savestream.h"
 #include "scenario.h"
 #include "rules.h"
@@ -71,6 +73,8 @@
 #include "dbgprint.h"
 #include "vector.h"
 
+#include <algorithm>
+#include <initializer_list>
 #include <vector>
 
 DynamicVectorClass<TEventClass *> Events;
@@ -92,6 +96,9 @@ static int Count_Owned_By_All(TechnoTypeClass const * type)
  */
 static SuperClass const * FiredSuper = NULL;
 static Cell FiredCell;
+
+// The type of the object a building takes apart while the Reverse Engineers Type event is offered to its tag.
+static TechnoTypeClass const * ReversedType = NULL;
 
 
 /// <summary>
@@ -187,24 +194,24 @@ static const struct {
 	{"TechType exists...", "Triggers when at least the number given of objects of the type named exist, whoever owns them."},
 	{"TechType does not exist...", "Triggers when no object of the type named exists, whoever owns it."},
 	{"Paralyzed", "Triggers when a object is paralyzed under EMP effect or web."},
-	{"Under EMP by house... (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Removed EMP (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Removed EMP by house... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"Under EMP by house...", "Triggers when a weapon of the specified house disables the attached object by EMP."},
+	{"Removed EMP", "Triggers when a healing EMP brings the attached object back to work."},
+	{"Removed EMP by house...", "Triggers when a healing EMP of the specified house brings the attached object back to work."},
 	{"Enemy In Spotlight... (repeating)", "Triggers when an enemy unit enters the spotlight cast by the attached building. Unlike the other spotlight event, this one is re-tested every time the trigger is polled instead of staying satisfied once it has fired."},
-	{"Driver killed (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Driver killed by house... (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Vehicle taken (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Vehicle taken by house... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"Driver killed", "Triggers when the driver of the attached object is killed."},
+	{"Driver killed by house...", "Triggers when the specified house kills the driver of the attached object."},
+	{"Vehicle taken", "Triggers when a driver or a vehicle thief takes the attached object."},
+	{"Vehicle taken by house...", "Triggers when a driver or a vehicle thief of the specified house takes the attached object."},
 	{"Abducted", "Triggers when the attached object is abducted."},
 	{"Abducted by house...", "Triggers when a unit of the specified house abducts the attached object."},
 	{"Abducts something", "Triggers when the attached object abducts anything."},
-	{"Abducts something of house... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"Abducts something of house...", "Triggers when the attached object abducts a unit of the specified house."},
 	{"Super weapon activated...", "Triggers when the trigger's house fires the specified super weapon."},
-	{"Super weapon deactivated... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"Super weapon deactivated...", "Triggers when the trigger's house stops the specified super weapon, or it runs out. Only a charge-drain super weapon stops."},
 	{"Super weapon near waypoint...", "Triggers when any house fires the super weapon named near the specified waypoint."},
-	{"Reverse engineered... (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Reverse engineers anything (unsupported)", "Ares event this engine does not run; it never fires."},
-	{"Reverse engineers type... (unsupported)", "Ares event this engine does not run; it never fires."},
+	{"Reverse engineered...", "Triggers while the trigger's house can build the specified type because it took one apart."},
+	{"Reverse engineers anything", "Triggers when the attached building learns a type from an object it takes apart."},
+	{"Reverse engineers type...", "Triggers when the attached building learns from an object of the specified type."},
 	{"House owns TechType...", "Triggers while the trigger's house owns at least the number given of objects of the type named."},
 	{"House does not own TechType...", "Triggers while the trigger's house owns no more than the number given of objects of the type named, or fewer than it when HouseDoesNotOwnAtMost=no."},
 	{"Attacked or destroyed by any", "Triggers when the attached object is hit by anything, the fatal hit included."},
@@ -297,6 +304,9 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 	**	global flags are triggered only when the appropriate condition
 	**	is true.
 	*/
+	if (Event >= TEVENT_COUNT) {
+		return(Phobos_Event_Holds(*this, event, house, object));
+	}
 	switch (Event) {
 		case TEVENT_AMBIENT_LESS_THAN:
 			return(Scen->CurrentAmbientLight <= Data.Value);
@@ -315,25 +325,25 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			break;
 
 		case TEVENT_GLOBAL_SET: {
-			bool value;
+			bool value = false;
 			Scen->Fetch_Global_Value(Data.Value, value);
 			return(value);
 		}
 
 		case TEVENT_GLOBAL_CLEAR: {
-			bool value;
+			bool value = false;
 			Scen->Fetch_Global_Value(Data.Value, value);
 			return(!value);
 		}
 
 		case TEVENT_LOCAL_SET: {
-			bool value;
+			bool value = false;
 			Scen->Fetch_Local_Value(Data.Value, value);
 			return(value);
 		}
 
 		case TEVENT_LOCAL_CLEAR: {
-			bool value;
+			bool value = false;
 			Scen->Fetch_Local_Value(Data.Value, value);
 			return(!value);
 		}
@@ -381,6 +391,11 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			if (type == NULL || house == NULL) return(false);
 			int const owned = house->Owned_Count(type);
 			return(Rule->IsHouseDoesNotOwnAtMost ? owned <= Data.Value : owned < Data.Value);
+		}
+
+		case TEVENT_REVERSE_ENGINEERED: {
+			TechnoTypeClass const * type = Named_Techno_Type();
+			return(type != NULL && house != NULL && house->Has_Reversed_Version(type));
 		}
 
 	}
@@ -447,14 +462,20 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 			return(false);
 		}
 	}
-	else if (Event == TEVENT_ABDUCTED || Event == TEVENT_ABDUCTS_SOMETHING || Event == TEVENT_ATTACKED_OR_DESTROYED_ANY) {
+	else if (Event == TEVENT_ABDUCTED || Event == TEVENT_ABDUCTS_SOMETHING || Event == TEVENT_ATTACKED_OR_DESTROYED_ANY
+		|| Event == TEVENT_REMOVED_EMP || Event == TEVENT_DRIVER_KILLED || Event == TEVENT_VEHICLE_TAKEN || Event == TEVENT_REVERSE_ENGINEERS_ANYTHING) {
 		return(true);
 	}
-	else if (Event == TEVENT_ABDUCTED_BY_HOUSE || Event == TEVENT_ATTACKED_OR_DESTROYED_BY || Event == TEVENT_DESTROYED_BY_HOUSE) {
+	else if (Event == TEVENT_ABDUCTED_BY_HOUSE || Event == TEVENT_ATTACKED_OR_DESTROYED_BY || Event == TEVENT_DESTROYED_BY_HOUSE
+		|| Event == TEVENT_UNDER_EMP_BY_HOUSE || Event == TEVENT_REMOVED_EMP_BY_HOUSE || Event == TEVENT_DRIVER_KILLED_BY_HOUSE
+		|| Event == TEVENT_VEHICLE_TAKEN_BY_HOUSE || Event == TEVENT_ABDUCTS_SOMETHING_OF_HOUSE) {
 		HouseClass const * attacker = source_house != NULL ? source_house : (source != NULL ? source->House : NULL);
 		return(attacker != NULL && attacker == House_From_HousesType(Data.House));
 	}
-	else if (Event == TEVENT_SUPER_ACTIVATED) {
+	else if (Event == TEVENT_REVERSE_ENGINEERS_TYPE) {
+		return(ReversedType != NULL && ReversedType == Named_Techno_Type());
+	}
+	else if (Event == TEVENT_SUPER_ACTIVATED || Event == TEVENT_SUPER_DEACTIVATED) {
 		return(FiredSuper != NULL && FiredSuper->House == house && FiredSuper->Class->HeapID == Data.Value);
 	}
 	else if (Event == TEVENT_SUPER_NEAR_WAYPOINT) {
@@ -748,8 +769,11 @@ void TEventClass::Read_INI(void)
 	IsTechnoTypeResolved = false;
 	int event = MapParse::Next_Int();
 	Event = TEventType(event);
-	if (event < TEVENT_NONE || event >= TEVENT_COUNT || !Event_Is_Supported(Event)) {
-		DebugString("TEvent: map uses event %d, which this engine does not run; it never fires\n", event);
+	if (event < TEVENT_NONE || !Event_Is_Supported(Event)) {
+		char problem[128];
+		snprintf(problem, sizeof(problem), "event %s is not run by this engine, so the trigger never springs by it",
+			MapNumbers::Describe(MapNumbers::PhobosEvents, event).c_str());
+		MapParse::Report(problem);
 		Event = TEVENT_NONE;
 	}
 	int code = MapParse::Next_Int();
@@ -820,6 +844,11 @@ NeedType Event_Needs(TEventType event)
 		case TEVENT_LAND_UNITS_DESTROYED:
 		case TEVENT_POWER_FULL:
 		case TEVENT_ENTERED_OR_OVERFLOWN:
+		case TEVENT_UNDER_EMP_BY_HOUSE:
+		case TEVENT_REMOVED_EMP_BY_HOUSE:
+		case TEVENT_DRIVER_KILLED_BY_HOUSE:
+		case TEVENT_VEHICLE_TAKEN_BY_HOUSE:
+		case TEVENT_ABDUCTS_SOMETHING_OF_HOUSE:
 		case TEVENT_ABDUCTED_BY_HOUSE:
 		case TEVENT_ATTACKED_OR_DESTROYED_BY:
 		case TEVENT_DESTROYED_BY_HOUSE:
@@ -828,6 +857,7 @@ NeedType Event_Needs(TEventType event)
 			return(NEED_HOUSE);
 
 		case TEVENT_SUPER_ACTIVATED:
+		case TEVENT_SUPER_DEACTIVATED:
 			return(NEED_SPECIAL);
 
 		case TEVENT_TECHTYPE_EXISTS:
@@ -930,6 +960,10 @@ TEventType Event_From_Name (char const * name)
  *=============================================================================================*/
 char const * Name_From_Event(TEventType event)
 {
+	if (event >= TEVENT_COUNT) {
+		MapNumbers::RangeType const * range = MapNumbers::Find(MapNumbers::PhobosEvents, event);
+		return(range != nullptr ? range->Name : "");
+	}
 	return(_EventText[event].Name);
 }
 #endif
@@ -1001,9 +1035,19 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_PARALYZED:
 		case TEVENT_ENEMY_IN_SPOTLIGHT_REPEATING:
 		case TEVENT_LIMPED:
+		case TEVENT_UNDER_EMP_BY_HOUSE:
+		case TEVENT_REMOVED_EMP:
+		case TEVENT_REMOVED_EMP_BY_HOUSE:
+		case TEVENT_DRIVER_KILLED:
+		case TEVENT_DRIVER_KILLED_BY_HOUSE:
+		case TEVENT_VEHICLE_TAKEN:
+		case TEVENT_VEHICLE_TAKEN_BY_HOUSE:
 		case TEVENT_ABDUCTED:
 		case TEVENT_ABDUCTED_BY_HOUSE:
 		case TEVENT_ABDUCTS_SOMETHING:
+		case TEVENT_ABDUCTS_SOMETHING_OF_HOUSE:
+		case TEVENT_REVERSE_ENGINEERS_ANYTHING:
+		case TEVENT_REVERSE_ENGINEERS_TYPE:
 		case TEVENT_ATTACKED_OR_DESTROYED_ANY:
 		case TEVENT_ATTACKED_OR_DESTROYED_BY:
 		case TEVENT_DESTROYED_BY_HOUSE:
@@ -1075,12 +1119,18 @@ AttachType Attaches_To(TEventType event)
 		case TEVENT_TECHTYPE_AT_MOST:
 		case TEVENT_HOUSE_OWNS_TECHTYPE:
 		case TEVENT_HOUSE_DOES_NOT_OWN_TECHTYPE:
+		case TEVENT_REVERSE_ENGINEERED:
 		case TEVENT_SUPER_ACTIVATED:
+		case TEVENT_SUPER_DEACTIVATED:
 		case TEVENT_SUPER_NEAR_WAYPOINT:
 			attach = AttachType(attach | ATTACH_GENERAL);
 			break;
 
 		default:
+			// Phobos lets every event of its own but the broken shield be examined at any time.
+			if (event >= TEVENT_COUNT && event != 600) {
+				attach = AttachType(attach | ATTACH_GENERAL);
+			}
 			break;
 	}
 
@@ -1203,9 +1253,20 @@ bool TEventClass::Is_Momentary(void) const
 		case TEVENT_PARALYZED:
 		case TEVENT_ENEMY_IN_SPOTLIGHT_REPEATING:
 		case TEVENT_LIMPED:
+		case TEVENT_UNDER_EMP_BY_HOUSE:
+		case TEVENT_REMOVED_EMP:
+		case TEVENT_REMOVED_EMP_BY_HOUSE:
+		case TEVENT_DRIVER_KILLED:
+		case TEVENT_DRIVER_KILLED_BY_HOUSE:
+		case TEVENT_VEHICLE_TAKEN:
+		case TEVENT_VEHICLE_TAKEN_BY_HOUSE:
 		case TEVENT_ABDUCTED:
 		case TEVENT_ABDUCTED_BY_HOUSE:
 		case TEVENT_ABDUCTS_SOMETHING:
+		case TEVENT_ABDUCTS_SOMETHING_OF_HOUSE:
+		case TEVENT_REVERSE_ENGINEERS_ANYTHING:
+		case TEVENT_REVERSE_ENGINEERS_TYPE:
+		case TEVENT_SUPER_DEACTIVATED:
 		case TEVENT_SUPER_ACTIVATED:
 		case TEVENT_SUPER_NEAR_WAYPOINT:
 		case TEVENT_ATTACKED_OR_DESTROYED_ANY:
@@ -1238,6 +1299,10 @@ bool TEventClass::Is_To_Flag_As_Tripped(void) const
 		case TEVENT_ABDUCTED:
 		case TEVENT_ABDUCTED_BY_HOUSE:
 		case TEVENT_ABDUCTS_SOMETHING:
+		case TEVENT_ABDUCTS_SOMETHING_OF_HOUSE:
+		case TEVENT_UNDER_EMP_BY_HOUSE:
+		case TEVENT_REMOVED_EMP:
+		case TEVENT_REMOVED_EMP_BY_HOUSE:
 		case TEVENT_ATTACKED_OR_DESTROYED_ANY:
 		case TEVENT_ATTACKED_OR_DESTROYED_BY:
 			return(false);
@@ -1261,29 +1326,35 @@ TechnoTypeClass const * TEventClass::Named_Techno_Type(void)
 
 
 /// <summary>
-/// Whether this engine runs the event. A map event of a number Ares documents but this engine does
-/// not run is read as an event that never fires.
+/// Whether this engine runs the event. An event of a map with any other number never happens.
 /// </summary>
 bool Event_Is_Supported(TEventType event)
 {
-	switch (event) {
-		case TEVENT_UNDER_EMP_BY_HOUSE:
-		case TEVENT_REMOVED_EMP:
-		case TEVENT_REMOVED_EMP_BY_HOUSE:
-		case TEVENT_DRIVER_KILLED:
-		case TEVENT_DRIVER_KILLED_BY_HOUSE:
-		case TEVENT_VEHICLE_TAKEN:
-		case TEVENT_VEHICLE_TAKEN_BY_HOUSE:
-		case TEVENT_ABDUCTS_SOMETHING_OF_HOUSE:
-		case TEVENT_SUPER_DEACTIVATED:
-		case TEVENT_REVERSE_ENGINEERED:
-		case TEVENT_REVERSE_ENGINEERS_ANYTHING:
-		case TEVENT_REVERSE_ENGINEERS_TYPE:
-			return(false);
+	return(event < TEVENT_COUNT || MapNumbers::Is_Run(MapNumbers::PhobosEvents, event));
+}
 
-		default:
-			return(true);
+
+/// <summary>
+/// Offers the given super weapon events to every general tag that has them.
+/// </summary>
+static void Offer_Super_Weapon_Events(SuperClass const * super, Cell const & cell, std::initializer_list<TEventType> events)
+{
+	std::vector<TagClass *> waiting;
+	for (int index = 0; index < LogicTags.Count(); index++) {
+		TagClass * tag = LogicTags[index];
+		if (std::any_of(events.begin(), events.end(), [tag](TEventType event) { return(tag->Has_Event(event)); })) {
+			waiting.push_back(tag);
+		}
 	}
+
+	FiredSuper = super;
+	FiredCell = cell;
+	for (TagClass * tag : waiting) {
+		for (TEventType const event : events) {
+			if (tag->Has_Event(event)) tag->Spring(event);
+		}
+	}
+	FiredSuper = NULL;
 }
 
 
@@ -1296,20 +1367,42 @@ bool Event_Is_Supported(TEventType event)
 /// <param name="cell">The cell it is fired at.</param>
 void Spring_Super_Weapon_Events(SuperClass const * super, Cell const & cell)
 {
-	std::vector<TagClass *> waiting;
-	for (int index = 0; index < LogicTags.Count(); index++) {
-		TagClass * tag = LogicTags[index];
-		if (tag->Has_Event(TEVENT_SUPER_ACTIVATED) || tag->Has_Event(TEVENT_SUPER_NEAR_WAYPOINT)) {
-			waiting.push_back(tag);
-		}
-	}
-	if (waiting.empty()) return;
+	Offer_Super_Weapon_Events(super, cell, {TEVENT_SUPER_ACTIVATED, TEVENT_SUPER_NEAR_WAYPOINT});
+}
 
-	FiredSuper = super;
-	FiredCell = cell;
-	for (TagClass * tag : waiting) {
-		if (tag->Has_Event(TEVENT_SUPER_ACTIVATED)) tag->Spring(TEVENT_SUPER_ACTIVATED);
-		if (tag->Has_Event(TEVENT_SUPER_NEAR_WAYPOINT)) tag->Spring(TEVENT_SUPER_NEAR_WAYPOINT);
+
+/// <summary>
+/// Offers Super Weapon Deactivated (76) to every general tag that waits for it, as a charge-drain super weapon is switched
+/// off or runs out.
+/// </summary>
+void Spring_Super_Weapon_Deactivated(SuperClass const * super)
+{
+	Offer_Super_Weapon_Events(super, CELL_NONE, {TEVENT_SUPER_DEACTIVATED});
+}
+
+
+/// <summary>
+/// Offers an event to an object's tag only when a trigger on the tag has it, so that every other tag is left as it was.
+/// </summary>
+/// <param name="source">The object that caused the event, if there was one.</param>
+/// <param name="house">The house the event is about. When it is NULL, that is the house of the source.</param>
+void Spring_Tag_If_Waiting(ObjectClass & object, TEventType event, TechnoClass * source, HouseClass const * house)
+{
+	if (object.IsActive && object.Tag != NULL && object.Tag->Has_Event(event)) {
+		object.Tag->Spring(event, &object, CELL_NONE, false, source, house);
 	}
-	FiredSuper = NULL;
+}
+
+
+/// <summary>
+/// Offers Reverse Engineers Type (80) and then Reverse Engineers Anything (79) to the tag of a building that has just
+/// taught its owner a new type.
+/// </summary>
+/// <param name="type">The type of the object that was taken apart, whatever type the owner learned from it.</param>
+void Spring_Reverse_Engineered_Events(BuildingClass & building, TechnoTypeClass const * type)
+{
+	ReversedType = type;
+	Spring_Tag_If_Waiting(building, TEVENT_REVERSE_ENGINEERS_TYPE, NULL);
+	Spring_Tag_If_Waiting(building, TEVENT_REVERSE_ENGINEERS_ANYTHING, NULL);
+	ReversedType = NULL;
 }

@@ -1,0 +1,54 @@
+; The actions of Phobos on houses, super weapons and the game: 505 and 506 (Fire Super Weapon at a cell or waypoint), 510 (MCV Redeploy), 511
+; (Undeploy To Waypoint), 513 (Mission Timer look), 600 (Drop Crate), 606 to 608 (hate value and forced enemy), 609 (Radar Mode) and
+; 610 (Team Delay), read from lines as a map writes them.
+; Expected: a "super NukeSpecial fired" line at the cell and at the waypoint for house 1, which has no silo. The construction yard packs
+; up at 200 and its AMCV drives to the waypoint at 66,40; the AMCV the player starts with stays. The timer lines read about 10:00 as
+; time, then 50% of 1200 seconds, 600 as seconds and the local variable 7. A crate lies where the tagged tank died. The anger lines show
+; house 1 with the hate the lines give, its enemy forced to none by -2 and chosen again after -1; the last one has "team every 100" for
+; house 0. The radar line shows radar 1 in mode 2 without a radar structure and 0 in mode 3.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/trigaction-phobos-houses.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   |super NukeSpecial fired|Crate placed|is not run by|does nothing in|Exception"
+1 teamtrace 1
+30 command CenterBase
+35 reveal
+40 own GACNST 60 30
+50 wpset 5 66 40
+100 trigactionline 1,505,0,0,0,1,50,60,A
+110 trigactionline 1,506,0,0,0,1,5,0,A
+180 trigactionline 1,510,0,0,1,0,0,0,A
+200 trigactionline 1,511,-10,<All>,0,0,0,0,F
+290 where AMCV
+300 trigactionline 1,27,0,600,0,0,0,0,A
+301 trigactionline 1,23,0,0,0,0,0,0,A
+310 timerlines
+320 trigactionline 1,513,0,0,1,1200,0,0,A
+321 timerlines
+330 trigactionline 1,513,0,0,2,0,0,0,A
+331 timerlines
+340 setlocal 7 42
+341 trigactionline 1,513,0,0,3,7,0,0,A
+342 timerlines
+350 trigactionline 1,513,0,0,0,1200,1,0,A
+351 timerlines
+400 own MTNK 56 40
+401 tagtype MTNK
+402 trigactionline 1,600,0,1,0,0,0,0,A
+420 kill MTNK 1
+430 cratecensus 0
+490 where AMCV
+500 anger
+510 trigactionline 1,606,0,-1,0,5000,0,0,A
+511 anger
+520 trigactionline 1,608,0,0,-2,0,0,0,A
+521 anger
+530 trigactionline 1,608,0,0,-1,0,0,0,A
+531 anger
+540 trigactionline 1,607,0,-1,0,0,0,0,A
+541 anger
+600 sidebarstate
+610 trigactionline 1,609,0,0,2,0,0,0,A
+615 sidebarstate
+620 trigactionline 1,609,0,0,3,0,0,0,A
+625 sidebarstate
+630 trigactionline 1,610,0,0,100,0,0,0,A
+640 anger
+700 quit

@@ -13,6 +13,8 @@
 
 #pragma once
 
+#include <cassert>
+
 
 /// TS names derived from FA2/FS
 ///

@@ -1,0 +1,14 @@
+; A trigger action, a trigger event or a script line whose number the engine does not run is named once in the log as it is read, and does
+; nothing else. The numbers are 9936, which a map uses by mistake, 157, 10018, just past the last attack line of Phobos, and 800, one of its banners.
+; Expected: "action 9936 does nothing in this engine", "action 800 (Create Banner with Local Variable) does nothing in this engine", "event 157 is not
+; run by this engine" and "Script TUNS 'Test unknown numbers script' line 0: action 10018 does nothing in this engine; the team stays on it".
+; No line for the numbers the engine runs, and ATEV1 never springs.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/unknown-numbers-logged.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 60 -Filter "AUTOTEST   (trigactionline|tagevent|sprung)|in this engine|by this engine|Exception"
+30 command CenterBase
+40 trigactionline 1,9936,0,0,0,0,0,0,A
+41 trigactionline 1,800,4,NOBANNER,1,50,50,0,A
+42 trigactionline 1,501,0,5,0,12,0,0,A
+50 tagevent general 157,0,0
+51 tagevent general 500,2,5,12
+60 teamini unknown-numbers-logged.ini
+100 quit

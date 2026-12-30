@@ -5231,6 +5231,41 @@ static void Format_Timer_Line(char * buffer, std::size_t size, char const * labe
 
 
 /// <summary>
+/// Writes the line of the mission timer, in the form a trigger action chose for it.
+/// </summary>
+static void Format_Mission_Timer_Line(char * buffer, std::size_t size, char const * label, int seconds)
+{
+	using LookType = ScenarioClass::MissionTimerLookType;
+	LookType const & look = Scen->MissionTimerLook;
+	int const other_way = look.Base - seconds;
+
+	switch (look.Form) {
+		case LookType::PERCENT: {
+			int const part = look.IsReversed ? seconds : other_way;
+			std::snprintf(buffer, size, "%s  %.2f%%", label, look.Base > 0 ? part * 100.0 / look.Base : 100.0);
+			break;
+		}
+
+		case LookType::SECONDS:
+			std::snprintf(buffer, size, "%s  %d", label, look.IsReversed ? other_way : seconds);
+			break;
+
+		case LookType::LOCAL_VARIABLE:
+		case LookType::GLOBAL_VARIABLE: {
+			int value = 0;
+			Scen->Fetch_Variable(look.Form == LookType::GLOBAL_VARIABLE, look.Base, value);
+			std::snprintf(buffer, size, "%s  %d", label, value);
+			break;
+		}
+
+		default:
+			Format_Timer_Line(buffer, size, label, look.IsReversed ? other_way : seconds);
+			break;
+	}
+}
+
+
+/// <summary>
 /// Gives where the timer list stands, from the HUD layout's timers element with the default settings. The timers are
 /// screen-space text at a fixed size, not part of the zoomed battlefield. The modern interface's build panel covers the
 /// bottom right, so its list stands in the bottom left above the command bar instead.
@@ -5270,7 +5305,7 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 		int const seconds = (int)Scen->MissionTimer / TICKS_PER_SECOND;
 		std::string const label = Scen->MissionTimerText[0] != '\0' ? StringTable.Find_UTF8(Scen->MissionTimerText) : std::string();
 		char buffer[160];
-		Format_Timer_Line(buffer, sizeof(buffer), label.c_str(), seconds);
+		Format_Mission_Timer_Line(buffer, sizeof(buffer), label.c_str(), seconds);
 		bool const urgent = (int)Scen->MissionTimer < TICKS_PER_MINUTE * Rule->TimerWarning;
 		ColorScheme * scheme = urgent ? Fetch_Scheme_By_Name("Red") : NULL;
 		if (scheme == NULL) scheme = ColorSchemes[House_Display_Scheme(PlayerPtr)];

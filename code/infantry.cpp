@@ -147,6 +147,7 @@
 #include "tagtype.h"
 #include "team.h"
 #include "terrain.h"
+#include "tevent.h"
 #include "tiberium.h"
 #include "tracker.h"
 #include "tube.h"
@@ -1361,6 +1362,8 @@ bool InfantryClass::Capture_Arrival(CellClass * cellptr)
 						Enter_Idle_Mode();
 						return(true);
 					}
+					Spring_Tag_If_Waiting(*tech, TEVENT_VEHICLE_TAKEN_BY_HOUSE, this);
+					Spring_Tag_If_Waiting(*tech, TEVENT_VEHICLE_TAKEN, this);
 					if (tech->Tag) {
 						tech->Tag->Spring(TEVENT_PLAYER_ENTERED, this);
 					}

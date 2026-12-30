@@ -1,0 +1,67 @@
+; The trigger events of Ares that wait for something done to or by an object: Under EMP By House (63), Removed EMP (64) and By House (65),
+; Driver Killed (67) and By House (68), Vehicle Taken (69) and By House (70), Abducts Something Of House (74), and Reverse Engineered (78),
+; Reverse Engineers Anything (79) and Type (80). House 0 is the player's Americans and house 5 the computer's Africans. The mod in
+; tests/autotest/ares-events-objects/ gives the warheads, the abductor (HTK), a soldier that can drive (E1) and the Grinder that learns from
+; what it takes. Each event has an object of its own, as an object carries one tag.
+; Expected: ATEV1 (63 by house 0) springs when the tanks are disabled at 100 and ATEV2 (63 by house 5) never. ATEV3 (64) and ATEV4 (65 by
+; house 0) spring when they are healed at 150, not before. ATEV5 (67) and ATEV6 (68 by house 0) spring when the drivers are killed at 200,
+; and ATEV7 (68 by house 5) never. ATEV8 (69) and ATEV9 (70 by house 0) spring when the player's soldiers have reached the empty tanks.
+; ATEV10 (74 of house 5) springs with the abduction and ATEV11 (74 of house 0), put on it after that, never, though it abducts
+; again. ATEV12 (79) springs when the first Grinder takes the Rhino and ATEV15 (78 for the Apocalypse, which the Rhino gives) after it,
+; ATEV13 (80 for FV) when the second Grinder takes the FV, and ATEV14 (80 for MTNK) never, although its Grinder takes a tank destroyer.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/ares-events-objects.txt -Mods src-agent141/tests/autotest/ares-events-objects -Map XMP29U2.MAP -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   (tagevent|sprung ATEV|where|hit)|AUTOTEST abducted|killed the driver|revers|TEvent|is not run by|Exception"
+30 command CenterBase
+35 reveal
+41 own SREF 60 10
+42 spawn MTNK 74 26
+43 spawn MTNK 74 30
+44 spawn MTNK 74 34
+45 spawn MTNK 74 38
+46 spawn MTNK 74 42
+47 spawn MTNK 74 46
+48 spawn MTNK 74 50
+49 spawn MTNK 70 26
+50 spawn MTNK 70 46
+60 tagevent MTNK 63,0,0 0 74 26
+61 tagevent MTNK 63,0,5 0 74 30
+62 tagevent MTNK 64,0,0 0 74 34
+63 tagevent MTNK 65,0,0 0 74 38
+64 tagevent MTNK 67,0,0 0 74 42
+65 tagevent MTNK 68,0,0 0 74 46
+66 tagevent MTNK 68,0,5 0 74 50
+67 tagevent MTNK 69,0,0 0 70 26
+68 tagevent MTNK 70,0,0 0 70 46
+100 hit MTNK:EmpHit@SREF 1
+150 hit MTNK:EmpHeal@SREF 1
+200 hit MTNK:DriverTaker@SREF 1
+205 where MTNK
+210 own E1 68 26
+211 own E2 68 46
+220 clickon E1 70 26
+221 clickon E2 70 46
+500 where MTNK
+510 own HTK 60 50
+512 tagevent HTK 74,0,5 0 60 50
+520 spawn E1 64 50
+599 spawn E1 62 47
+522 strike HTK 64 50
+600 tagevent HTK 74,0,0
+601 strike HTK 62 47
+700 own YAGRND 70 58
+701 own YAGRND 60 58
+702 own YAGRND 52 58
+705 own HTNK 66 40
+706 own FV 60 44
+707 own TNKD 54 50
+709 where YAGRND
+710 tagevent YAGRND 79,0,0 0 71 59
+711 tagevent YAGRND 80,2,0,FV 0 61 59
+712 tagevent YAGRND 80,2,0,MTNK 0 53 59
+713 tagevent general 78,2,0,APOC
+720 enter HTNK 70 58
+721 enter FV 60 58
+722 enter TNKD 52 58
+1290 where HTNK
+1291 where FV
+1292 where TNKD
+1300 quit

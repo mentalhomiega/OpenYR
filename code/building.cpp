@@ -204,6 +204,7 @@
 #include "color.hh"
 #include "saleplace.h"
 #include "simmath.h"
+#include "tevent.h"
 #include "watchview.h"
 
 #include <algorithm>
@@ -11367,9 +11368,12 @@ void BuildingClass::Grind(FootClass * object)
 			if (learned == NULL) learned = First_Type_Named(InfantryTypes, reversed);
 			if (learned == NULL) learned = First_Type_Named(AircraftTypes, reversed);
 		}
-		if (House->Add_Reversed(learned) && House->Is_Player_Control()) {
-			Speak_Eva(object->RTTI == RTTI_INFANTRY ? "EVA_ReverseEngineeredInfantry" : "EVA_ReverseEngineeredVehicle");
-			Speak_Eva("EVA_NewTechnologyAcquired");
+		if (House->Add_Reversed(learned)) {
+			if (House->Is_Player_Control()) {
+				Speak_Eva(object->RTTI == RTTI_INFANTRY ? "EVA_ReverseEngineeredInfantry" : "EVA_ReverseEngineeredVehicle");
+				Speak_Eva("EVA_NewTechnologyAcquired");
+			}
+			Spring_Reverse_Engineered_Events(*this, object->TClass);
 		}
 	}
 
