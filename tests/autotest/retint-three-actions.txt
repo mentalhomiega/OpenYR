@@ -1,0 +1,8 @@
+; Retint Red, Green and Blue (actions 142 to 144) in a row in one trigger, as maps write them: only the last of them
+; builds the palettes. After the first two actions of the line the log shows the new scenario tint beside the first
+; tile palette's old one, and after the third both are 200,20,30. An action of another kind after two of them ends the
+; row: the second then builds the palettes, with 100,50.
+30 command CenterBase
+60 trigactionline 3,142,0,200,0,0,0,0,A,143,0,20,0,0,0,0,A,144,0,30,0,0,0,0,A
+80 trigactionline 3,142,0,100,0,0,0,0,A,143,0,50,0,0,0,0,A,0,0,0,0,0,0,0,A
+100 quit

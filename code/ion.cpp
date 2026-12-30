@@ -446,11 +446,15 @@ void IonStormClass::Update_Special_Lighting(void)
 /// <param name="red">The red tint in hundredths, where 100 leaves red untouched.</param>
 /// <param name="green">The green tint in hundredths.</param>
 /// <param name="blue">The blue tint in hundredths.</param>
-void IonStormClass::Retint(int red, int green, int blue)
+/// <param name="apply">Build the palettes now? If not, another call must follow at once.</param>
+void IonStormClass::Retint(int red, int green, int blue, bool apply)
 {
 	Scen->RedTint = red;
 	Scen->GreenTint = green;
 	Scen->BlueTint = blue;
+	if (!apply) {
+		return;
+	}
 
 	int const r = NORMAL_LIGHT * red / 100;
 	int const g = NORMAL_LIGHT * green / 100;

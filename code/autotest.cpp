@@ -2205,18 +2205,31 @@ static void Tag_Type_Step(StepType const & step)
 }
 
 
-// trigactionline <fields>: reads an action as a map writes it, "<count>,<action>,<fields from the second on>" with no
-// spaces, and carries it out for the player's house with the objects of the last tagtype step.
+// trigactionline <fields>: reads actions as a map writes them, "<count>,<action>,<fields from the second on>..." with no
+// spaces, and carries them out as one trigger does for the player's house with the objects of the last tagtype step.
 static void Trigger_Action_Line_Step(StepType const & step)
 {
 	std::vector<char> text(step.Argument.begin(), step.Argument.end());
 	text.push_back('\0');
-	std::strtok(text.data(), ",");
-	TActionClass * action = new TActionClass;
-	action->Read_INI();
-	bool const done = (*action)(PlayerPtr, Live_Tagged_Object(), Live_Tagged_Trigger(), Cell(0, 0));
-	DebugString("AUTOTEST   trigactionline %s: action %d, value %d, extra %d, %s\n", step.Argument.c_str(), (int)action->Action, action->Data.Value, action->Extra, done ? "done" : "failed");
-	delete action;
+	char const * const number = std::strtok(text.data(), ",");
+	int const count = number != NULL ? std::max(1, std::atoi(number)) : 1;
+	std::vector<std::unique_ptr<TActionClass>> actions;
+	for (int index = 0; index < count; index++) {
+		actions.push_back(std::make_unique<TActionClass>());
+		actions.back()->Read_INI();
+		if (index > 0) {
+			actions[index - 1]->Next = actions[index].get();
+		}
+	}
+	for (std::unique_ptr<TActionClass> const & action : actions) {
+		bool const done = (*action)(PlayerPtr, Live_Tagged_Object(), Live_Tagged_Trigger(), Cell(0, 0));
+		DebugString("AUTOTEST   trigactionline %s: action %d, value %d, extra %d, %s\n", step.Argument.c_str(), (int)action->Action, action->Data.Value, action->Extra, done ? "done" : "failed");
+		if (count > 1) {
+			LightConvertClass const * const tile = TileDrawers.Count() > 0 ? TileDrawers[0] : NULL;
+			DebugString("AUTOTEST   scenario tint %d,%d,%d, first tile tint %d,%d,%d\n", Scen->RedTint, Scen->GreenTint, Scen->BlueTint,
+				tile != NULL ? tile->NormalRedTint : -1, tile != NULL ? tile->NormalGreenTint : -1, tile != NULL ? tile->NormalBlueTint : -1);
+		}
+	}
 }
 
 

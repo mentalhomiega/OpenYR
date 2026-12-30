@@ -14,6 +14,7 @@
 #include "always.h"
 
 #include <cstdint>
+#include <emmintrin.h>
 
 namespace {
 
@@ -37,50 +38,79 @@ PackFormat const _Format655 = {0xFC, 8, 0xF8, 2, 0xF8, 3};
 
 
 /// <summary>
-/// Scales one channel by a fixed point factor and holds the result at 255. The assembly built
+/// Scales eight channel values by fixed point factors and holds the results at 255. The assembly built
 /// the ceiling out of the carry flag; the multiply wraps at 32 bits either way.
 /// </summary>
-/// <param name="channel">The channel value, 0 to 255.</param>
-/// <param name="scale">The 16.16 fixed point factor to scale it by.</param>
-/// <returns>std::uint32_t; The scaled channel, at most 255.</returns>
-inline std::uint32_t Scale_Channel(std::uint32_t channel, std::uint32_t scale)
+/// <param name="channel">The channel values, 0 to 255.</param>
+/// <param name="low">The low words of the 16.16 fixed point factors to scale them by.</param>
+/// <param name="high">The high words of the factors.</param>
+/// <returns>The scaled channels, at most 255.</returns>
+inline __m128i Scale_Channels(__m128i channel, __m128i low, __m128i high)
 {
-	std::uint32_t const scaled = (std::uint32_t)(channel * scale) >> 16;
-	return((scaled > 255) ? 255 : scaled);
+	__m128i const scaled = _mm_add_epi16(_mm_mulhi_epu16(channel, low), _mm_mullo_epi16(channel, high));
+	return(_mm_sub_epi16(scaled, _mm_subs_epu16(scaled, _mm_set1_epi16(255))));
 }
+
+
+// The factor of a channel for the indices the tint mask names and for the others, in two halves.
+struct ChannelScale {
+	__m128i TintLow;
+	__m128i TintHigh;
+	__m128i PlainLow;
+	__m128i PlainHigh;
+
+	ChannelScale(std::int32_t tint, std::int32_t plain) :
+		TintLow(_mm_set1_epi16((short)tint)),
+		TintHigh(_mm_set1_epi16((short)((std::uint32_t)tint >> 16))),
+		PlainLow(_mm_set1_epi16((short)plain)),
+		PlainHigh(_mm_set1_epi16((short)((std::uint32_t)plain >> 16)))
+	{
+	}
+
+	__m128i Apply(__m128i channel, __m128i plain) const
+	{
+		__m128i const low = _mm_or_si128(_mm_and_si128(plain, PlainLow), _mm_andnot_si128(plain, TintLow));
+		__m128i const high = _mm_or_si128(_mm_and_si128(plain, PlainHigh), _mm_andnot_si128(plain, TintHigh));
+		return(Scale_Channels(channel, low, high));
+	}
+};
 
 
 void Adjust_Color(std::uint8_t const * palette, std::uint16_t * translator, std::int32_t red, std::int32_t green,
 	std::int32_t blue, std::int32_t intensity, std::uint8_t const * mask, PackFormat const & format)
 {
+	alignas(16) std::uint16_t channels[3][256];
+	for (int i = 0; i < 256; i++) {
+		channels[0][i] = palette[i * 3 + 0];
+		channels[1][i] = palette[i * 3 + 1];
+		channels[2][i] = palette[i * 3 + 2];
+	}
+
+	ChannelScale const redscale(red, intensity);
+	ChannelScale const greenscale(green, intensity);
+	ChannelScale const bluescale(blue, intensity);
+	__m128i const redmask = _mm_set1_epi16((short)format.RedMask);
+	__m128i const greenmask = _mm_set1_epi16((short)format.GreenMask);
+	__m128i const bluemask = _mm_set1_epi16((short)format.BlueMask);
+	__m128i const redshift = _mm_cvtsi32_si128((int)format.RedShift);
+	__m128i const greenshift = _mm_cvtsi32_si128((int)format.GreenShift);
+	__m128i const blueshift = _mm_cvtsi32_si128((int)format.BlueShift);
+	__m128i const zero = _mm_setzero_si128();
+
+	for (int i = 0; i < 256; i += 8) {
+		__m128i const plain = _mm_cmpeq_epi16(_mm_unpacklo_epi8(_mm_loadl_epi64((__m128i const *)&mask[i]), zero), zero);
+		__m128i const outr = redscale.Apply(_mm_load_si128((__m128i const *)&channels[0][i]), plain);
+		__m128i const outg = greenscale.Apply(_mm_load_si128((__m128i const *)&channels[1][i]), plain);
+		__m128i const outb = bluescale.Apply(_mm_load_si128((__m128i const *)&channels[2][i]), plain);
+		__m128i const packed = _mm_or_si128(_mm_or_si128(_mm_sll_epi16(_mm_and_si128(outr, redmask), redshift),
+			_mm_sll_epi16(_mm_and_si128(outg, greenmask), greenshift)), _mm_srl_epi16(_mm_and_si128(outb, bluemask), blueshift));
+		_mm_storeu_si128((__m128i *)&translator[i], packed);
+	}
+
 	/*
 	 * Index zero is the transparent one and is never scaled.
 	 */
 	translator[0] = 0;
-
-	for (std::int32_t i = 1; i < 256; i++) {
-		std::uint32_t const r = palette[i * 3 + 0];
-		std::uint32_t const g = palette[i * 3 + 1];
-		std::uint32_t const b = palette[i * 3 + 2];
-
-		std::uint32_t redscale = (std::uint32_t)intensity;
-		std::uint32_t greenscale = (std::uint32_t)intensity;
-		std::uint32_t bluescale = (std::uint32_t)intensity;
-
-		if (mask[i] != 0) {
-			redscale = (std::uint32_t)red;
-			greenscale = (std::uint32_t)green;
-			bluescale = (std::uint32_t)blue;
-		}
-
-		std::uint32_t const outr = Scale_Channel(r, redscale);
-		std::uint32_t const outg = Scale_Channel(g, greenscale);
-		std::uint32_t const outb = Scale_Channel(b, bluescale);
-
-		translator[i] = (std::uint16_t)(((outr & format.RedMask) << format.RedShift)
-			| ((outg & format.GreenMask) << format.GreenShift)
-			| ((outb & format.BlueMask) >> format.BlueShift));
-	}
 }
 
 

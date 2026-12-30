@@ -34,7 +34,7 @@ class IonStormClass
 		static void Set_Ion_Storm_Active(bool active);
 		static bool Is_Ion_Storm_Active(void);
 		static bool Is_Storm_Lighting(void);
-		static void Retint(int red, int green, int blue);
+		static void Retint(int red, int green, int blue, bool apply);
 
 		/*
 		 * The lighting a lightning storm, a psychic dominator blast and a nuclear flash
