@@ -4279,9 +4279,11 @@ static void Strikeobj_Step(StepType const & step)
 
 
 // Is this one of the player's soldiers, vehicles or aircraft of the type (* for any type) on the map within radius cells of the cell?
-static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Cell const & center, int radius)
+// With control, an object of a house that the map marks PlayerControl=yes is one too.
+static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Cell const & center, int radius, bool control = false)
 {
-	if (!techno->Is_Foot() || techno->IsInLimbo || !techno->IsActive || !Is_Player_Object(techno)) return(false);
+	if (!techno->Is_Foot() || techno->IsInLimbo || !techno->IsActive) return(false);
+	if (!(control ? Is_Player_Or_Control_Object(techno) : Is_Player_Object(techno))) return(false);
 	if (name != "*" && stricmp(techno->TClass->Name(), name.c_str()) != 0) return(false);
 	Cell const cell = techno->Get_Cell();
 	int const dx = cell.X - center.X;
@@ -4290,14 +4292,15 @@ static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Ce
 }
 
 
-// groupmove <TypeID|*> x y radius tx ty: the player's objects of the type within radius cells of x,y get a move to tx,ty, as a click
-// on the ground with only them selected gives.
+// groupmove <TypeID|*> x y radius tx ty [control]: the player's objects of the type within radius cells of x,y get a move to tx,ty, as a
+// click on the ground with only them selected gives. With control, those of a house marked PlayerControl=yes get it too.
 static void Groupmove_Step(StepType const & step)
 {
 	Cell const goal(Number(step.Words, 6, 0), Number(step.Words, 7, 0));
+	bool const control = Word(step.Words, 8) == "control";
 	int orders = 0;
 	For_Technos(
-		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)));},
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3), control));},
 		[&](TechnoClass * techno) {
 			techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[goal]);
 			orders++;
