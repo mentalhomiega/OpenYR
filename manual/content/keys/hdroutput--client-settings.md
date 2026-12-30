@@ -21,4 +21,4 @@ HDR10 output needs the Direct3D 11 interface, which is [`Renderer`](/keys/render
 
 The colours match the SDR picture. SDR white is drawn at the brightness set by [`HDRPaperWhite`](/keys/hdrpaperwhite/), and the picture is not stretched beyond it. The screenshot command saves SDR images in every mode.
 
-The setting is read when the game starts. The HDR list on the Display page of the settings stores a new value for the next start.
+The setting is read when the game starts. The HDR output list on the Graphics page of the settings stores a new value for the next start.

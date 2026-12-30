@@ -349,7 +349,7 @@ No setting changes the classic panel's layout. Its width, the four tabs, the pos
 
 The classic panel always sits on the right edge of the screen. Neither `RA2MD.INI` nor the rules can move it.
 
-In the modern interface, the Sidebar rows setting on the Display page picks how many rows of cameos show, four by default, as far as the screen's height allows.
+In the modern interface, the Sidebar rows setting on the Graphics page picks how many rows of cameos show, four by default, as far as the screen's height allows.
 
 The number of cameos a classic strip shows depends on the screen height. The panel shows as many rows of two 50-pixel cameos as fit between the top of the cameo area and the scroll arrows, at least one row and at most 30. A taller screen therefore shows more cameos and a shorter one fewer. The backdrop repeats its middle piece once per row.
 

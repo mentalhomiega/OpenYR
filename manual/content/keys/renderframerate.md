@@ -14,7 +14,7 @@ Each extra picture also reads input and runs the tactical map's AI before it dra
 
 Set a number to the refresh rate of the display, such as `60`. The game shows at most about one picture per display refresh (see [`VSync`](/keys/vsync/)), so a higher value draws pictures that are never shown.
 
-The **Motion smoothing** list on the Display page of the settings offers Off, Match display, and 30, 60, 120, 144 and 240 pictures a second, and lists any other value the file holds. A change applies from the next game frame, and the game writes the value back to `RA2MD.INI` with the other options.
+The **Motion smoothing** list on the Graphics page of the settings offers Off, Match display, and 30, 60, 120, 144 and 240 pictures a second, and lists any other value the file holds. A change applies from the next game frame, and the game writes the value back to `RA2MD.INI` with the other options.
 
 ```ini title="RA2MD.INI"
 [Video]

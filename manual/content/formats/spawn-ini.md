@@ -152,7 +152,7 @@ A nonzero `Seed` makes a launch repeatable: launching the same file again places
 
 ## The multiplayer mode
 
-`GameMode` names a multiplayer mode by its index in the game's `MPModesMD.ini`. A skirmish and a game against other machines take a mode; a campaign mission does not. A resumed game takes the mode from the file, because the save does not record one. A file whose index the game does not list, and a game that cannot read `MPModesMD.ini`, plays as Battle. The game writes one debug line and does not refuse the launch.
+`GameMode` names a multiplayer mode by its index in the game's `MPModesMD.ini`. A skirmish and a game against other machines take a mode; a campaign mission does not. A game resumed through the launch file takes the mode from the file. A file whose index the game does not list, and a game that cannot read `MPModesMD.ini`, plays as Battle. The game writes one debug line and does not refuse the launch.
 
 The mode changes these parts of the match:
 
