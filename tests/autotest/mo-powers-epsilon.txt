@@ -8,7 +8,8 @@
 ;   RavenSpecial           Scout Raven: 1 MOTHRA. VisionSpecial: `radial YAVISN` finds it at 80,60. QuickFortSpecial: 1 YATUNL.
 ;   RisenMonolithSpecial   Risen Monolith: 1 NATBNKK. RuinerSpecial: 1 RUINER. LibraCloneSpecial: 3 LIBRC. HijackersSpecial: 3 HIJACKER.
 ;   PsychicFlashSpecial    Psychic Flash: the YARAIL is overpowered.
-;   MagnetShiftSpecial     Magnetic Beam: delivered at 54,45, where the MTNK carries MagnetShiftWH and has a speed below x0.200 at frame 260.
+;   MagnetShiftSpecial     Magnetic Beam: delivered at 54,45, where the MTNK carries MagnetShiftWH and has a speed below x0.200 at frame 260. The MAGNET, whose JumpjetHeight is 25,
+;                          stands on the ground at frame 245 (agl 0, ground_chain 1), because its shots throw their shrapnel only from a cell with an object in it.
 ;   ToxicStrikeSpecial     Toxic Strike: 4 DBAT on mission Attack (the gas itself is not checked).
 ;   TickTrapSpecial        Bloatick Trap: 1 YABALL, which goes on to deliver a KAOS every 91 frames.
 ;   MutationSpecial        Geneburst: the E2 at 48,45 is gone at frame 400. GenomineSpawn (Genomines): 4 YAVNMM around the YAVNMMS.
@@ -16,7 +17,7 @@
 ;   PsychicDominatorSpecial  Psychic Dominator: the two enemy HTNK at 67,51 belong to the player at frame 1200.
 ; Not covered: Fake Chemplug Spawn, which a captured tech structure (YATXCH) fires, and the mission powers no structure gives.
 ; Needs the Mental Omega files in Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-epsilon.txt -Mods MentalOmega -Country 8 -AICountries 0 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|fire)|AUTOTEST fire|AUTOTEST error|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent137 -Script src-agent137/tests/autotest/mo-powers-epsilon.txt -Mods MentalOmega -Country 8 -AICountries 0 -Uncapped -Seconds 120 -Filter "SUPER|refused|AUTOTEST   (where|effects|quantity|swaim|plane|hit|overpower|poweronline|radial|liveanim|airborne|fire)|AUTOTEST fire|AUTOTEST error|Exception"
 30 command CenterBase
 35 credits 90000
 36 own NANRCT 77 69
@@ -102,6 +103,7 @@
 225 radial YAVISN
 240 effects MTNK
 245 liveanims MAGNET
+245 airborne MAGNET
 260 effects MTNK
 300 where RUINER
 400 where E2

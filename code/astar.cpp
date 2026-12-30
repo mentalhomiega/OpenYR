@@ -2769,16 +2769,21 @@ bool AStarClass::Replay_Fail_Probe(PathFailProbe const & probe, FootClass * foot
 }
 
 
+// The log gets the first line of a repeated search and then one in every REPEAT_LOG_INTERVAL.
+static bool Is_Repeat_Logged(unsigned count)
+{
+	unsigned const REPEAT_LOG_INTERVAL = 1000;
+	return(count == 1 || count % REPEAT_LOG_INTERVAL == 0);
+}
+
+
 static void Print_No_Hierarchy(int from_x, int from_y, int to_x, int to_y)
 {
 	// A soldier that stands on the cell it is sent to (a garrison structure's own cell) searches again each time its Capture mission sets
-	// the destination, as gamemd does. The log gets the first of those searches for a cell and then one line in every
-	// SAME_CELL_LOG_INTERVAL.
+	// the destination, as gamemd does.
 	if (from_x == to_x && from_y == to_y) {
-		unsigned const SAME_CELL_LOG_INTERVAL = 1000;
 		static std::unordered_map<int, unsigned> repeats;
-		unsigned const count = ++repeats[from_y * 65536 + from_x];
-		if (count != 1 && count % SAME_CELL_LOG_INTERVAL != 0) {
+		if (!Is_Repeat_Logged(++repeats[from_y * 65536 + from_x])) {
 			return;
 		}
 	}
@@ -2788,6 +2793,16 @@ static void Print_No_Hierarchy(int from_x, int from_y, int to_x, int to_y)
 
 static void Print_Regular_Failure(int const (& context)[6], FootClass const * foot)
 {
+	// A soldier that a team script sent into a structure it cannot reach searches again on every frame, as gamemd does
+	// (FootClass::Retry_Structure_Entry). Eight of them fill the log's 64 MB in half an hour of game time.
+	static std::unordered_map<unsigned __int64, unsigned> repeats;
+	unsigned __int64 key = 0;
+	for (int index = 0; index < 4; index++) {
+		key = key << 16 | static_cast<unsigned short>(context[index]);
+	}
+	if (!Is_Repeat_Logged(++repeats[key])) {
+		return;
+	}
 	DebugString("Regular findpath failure: (%d,%d) to (%d, %d) %s %s %s zones %d %d\n", context[0], context[1], context[2], context[3], foot->TClass->Name(), (char const *)foot->House->IniName, MissionClass::Mission_Name(foot->Get_Mission()), context[4], context[5]);
 }
 
