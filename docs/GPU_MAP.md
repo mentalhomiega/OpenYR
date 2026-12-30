@@ -348,13 +348,14 @@ lines in the file.
   `tests/autotest/perf-mass-move-lines.txt` checks that 390 lines across a 3840x2160 view stay on the GPU.
 - A sonic or magnetron wave lifts each shifted pixel from the picture as it stood before the wave.
   The software lifts some pixels from ones the wave has already shifted, so the ripple can differ by
-  a pixel. A pass with more than 8 waves is drawn in software; a wave wholly behind the ground counts too, since
-  its depth is tested in the shader.
+  a pixel. Each wave, shockwave and glow draws in a view of its own, which first copies the part of the picture the
+  blit reads. A pass with more than 128 of them is drawn in software; a wave wholly behind the ground counts too,
+  since its depth is tested in the shader. `tests/autotest/gpu-many-waves.txt` compares twelve at once.
 - An ion blast's shockwave (the ion cannon, the Psychic Dominator, and a warhead with `IonCannon.Ripple`) moves the
   same pixels as the software's, from the picture as it stood before the blast: each pixel the wave covers takes the
   colour of one a few rows below it, where the depth buffer is behind the wave (`IonBlastClass::Draw_It`). Each
-  shockwave counts as a wave towards the 8 of a pass. `tests/autotest/ion-ripple-gpu.txt` compares the two pictures.
-- A pass that would not fit the GPU's limits is drawn in software: more than 8 waves and shockwaves together, a map view, depth buffer or alpha
+  shockwave counts as a wave towards the 128 of a pass. `tests/autotest/ion-ripple-gpu.txt` compares the two pictures.
+- A pass that would not fit the GPU's limits is drawn in software: more than 128 waves and shockwaves together, a map view, depth buffer or alpha
   buffer wider or taller than 16,384 pixels, an arena past the texture size, too many vertices for the frame, or more
   than 8,388,608 bytes of blit pixels outside the shape atlas or 16,777,216 bytes of depth shapes, whose offsets the
   shader reads as 32-bit floats. If the GPU still cannot take the kept pass when the frame is presented, that frame

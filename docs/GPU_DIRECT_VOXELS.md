@@ -657,8 +657,8 @@ target (`Begin_Snapshot_View`, shared with the sonic waves), binds the copy as `
 `fs_voxelscene.sc` (`Cloak_Ripple`) adds the translucent source term to the copy's colour at a pixel shifted by up to two
 map pixels along a wave of the object's offset and the time.
 
-- Views. A rippled cloak and a sonic wave each take one of the eight wave views, so a pass draws the ripples that fit
-  beside its waves and the remaining cloaked objects plainly translucent.
+- Views. A rippled cloak and a sonic wave each draw in a view of their own. A pass ripples as many cloaks as bring its
+  waves and ripples to eight and draws the remaining cloaked objects plainly translucent.
 - Differs from the software. The software draws no ripple, so there is nothing to match; the ripple is a new look and
   reads the picture as it was just before the object, which includes every object drawn earlier.
 - Only `VISUAL_RIPPLE`. The game draws it only for an object that is not the player's own and is between 192/256 and
@@ -1181,7 +1181,7 @@ gives 0 at seven frames of it.
   view draws no layers since the cost work, so it has no reset. With `GpuBlitGrouping` a blit can be drawn earlier
   than it was recorded, but never before a blit whose rectangle it touches, so the painter's order holds wherever two
   blits can share a pixel.
-- Fallback still switches look. A pass `Pass_Misfit` refuses (more than 8 sonic waves, a map view wider or taller
+- Fallback still switches look. A pass `Pass_Misfit` refuses (more than 128 sonic waves, a map view wider or taller
   than 16,384 pixels, the chronoshift effect, an unsupported draw, or a voxel blit `GpuVoxel_Fits` does not accept) is
   drawn in software and shows the classic voxels for that frame. A pass whose voxel layers do not fit an empty model
   texture, or whose lighting tables do not fit the 4,029 rows, is not drawn: that picture shows the previous one, and
