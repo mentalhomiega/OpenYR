@@ -43,6 +43,7 @@
 
 #include "dbgprint.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <random>
@@ -555,6 +556,31 @@ int IPXGlobalConnClass::Service_Receive_Queue (void)
 } 	/* end of Service_Receive_Queue */
 
 
+static IPXAddressClass Address_Of(SendQueueType const & entry)
+{
+	IPXAddressClass address;
+	memcpy(&address, entry.ExtraBuffer, sizeof(address));
+	return(address);
+}
+
+
+int IPXGlobalConnClass::Num_Send_To(IPXAddressClass const & address) const
+{
+	int waiting = 0;
+	for (int i = 0; i < Queue->Num_Send(); i++) {
+		SendQueueType const & entry = *Queue->Get_Send(i);
+		waiting += !entry.IsACK && Address_Of(entry) == address;
+	}
+	return(waiting);
+}
+
+
+bool IPXGlobalConnClass::Has_Given_Up(IPXAddressClass const & address) const
+{
+	return(std::any_of(GivenUp.begin(), GivenUp.end(), [&address](IPXAddressClass const & other) { return(other == address); }));
+}
+
+
 /// <summary>
 /// Throws away the outgoing packets that will never be acknowledged.
 /// The IPX manager calls this routine when the global channel reports that it has gone
@@ -570,6 +596,10 @@ int IPXGlobalConnClass::Discard_Undeliverable_Packets(void)
 		SendQueueType *send_entry = Queue->Get_Send(i);
 
 		if (send_entry->IsUndeliverable && !send_entry->IsACK) {
+			IPXAddressClass const address = Address_Of(*send_entry);
+			if (!Has_Given_Up(address)) {
+				GivenUp.push_back(address);
+			}
 			Queue->UnQueue_Send(NULL, NULL, i, NULL, NULL);
 			i--;
 			num++;

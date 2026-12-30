@@ -151,7 +151,7 @@ int IPXAddressClass::Is_Broadcast(void) const
 /// the IP: Westwood Online hands out the players' addresses without ports, while a
 /// received packet always carries the port it was sent from.
 /// </summary>
-bool IPXAddressClass::operator == (IPXAddressClass & addr)
+bool IPXAddressClass::operator == (IPXAddressClass const & addr) const
 {
 	if (IP != addr.IP) {
 		return(false);
@@ -163,7 +163,7 @@ bool IPXAddressClass::operator == (IPXAddressClass & addr)
 /// <summary>
 /// Compares two addresses for inequality.
 /// </summary>
-bool IPXAddressClass::operator != (IPXAddressClass & addr)
+bool IPXAddressClass::operator != (IPXAddressClass const & addr) const
 {
 	return(!(*this == addr));
 }

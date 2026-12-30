@@ -226,6 +226,11 @@ class IPXManagerClass : public ConnManClass
 		messages are in the send/receive queues.
 		.....................................................................*/
 		virtual int Global_Num_Send(void) override;
+		// The packets on their way to one address that it has not acknowledged yet.
+		int Global_Num_Send(IPXAddressClass const & address) const;
+		// Has the global channel given up a packet to this address since Global_Forget_Given_Up?
+		bool Global_Gave_Up(IPXAddressClass const & address) const;
+		void Global_Forget_Given_Up(void);
 		virtual int Global_Num_Receive(void) override;
 		virtual int Private_Num_Send(int id = CONNECTION_NONE) override;
 		virtual int Private_Num_Receive(int id = CONNECTION_NONE) override;

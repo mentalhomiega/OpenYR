@@ -1,0 +1,26 @@
+; The host of a LAN game sends its map to two guests, one of whom drops out while the blocks are on their way. Both guests run
+; lan-map-guests-guest.txt.
+; Put a multiplayer map of about 1 MB without "Official=yes" into this copy's user folder as mymap.yrm, start the three copies, and stop the
+; copy of Thirdy when this copy's debug log shows "Sending file info". Then run it again without stopping any copy.
+; Expected: "Thirdy stopped answering, so the file no longer goes to it" here, "File download completed OK" at Guesty, and Guesty's log
+; reaches the match. In the second run both guests log the download and all three copies play in step.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -BinDir <copy of bin\Release> -Script src-agent134/tests/autotest/lan-map-guests-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "AUTOTEST|File|stopped answering|Exception" -Settings "[MultiPlayer]`nHandle=Hosty`n[LAN]`nMap=mymap.yrm"
+; Manual: needs three game copies with OPENYR_LAN_MEET=1 and the map file (see above).
+ui waitfor backdrop 60
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor swatch0 60
+ui waittext seats|Guesty 200
+ui waittext seats|Thirdy 200
+ui wait 14000
+ui text #startnote
+ui click go
+ui wait 2000
+0 log map guests start
+300 log map guests frame 300
+600 quit

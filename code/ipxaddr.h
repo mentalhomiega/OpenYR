@@ -74,8 +74,8 @@ class IPXAddressClass
 		/*.....................................................................
 		Overloaded operators:
 		.....................................................................*/
-		bool operator == (IPXAddressClass & addr);
-		bool operator != (IPXAddressClass & addr);
+		bool operator == (IPXAddressClass const & addr) const;
+		bool operator != (IPXAddressClass const & addr) const;
 
 		/*.....................................................................
 		Convert address to human readable string

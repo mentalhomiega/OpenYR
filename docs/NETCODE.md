@@ -362,6 +362,7 @@ The LAN lobby treats every packet as input from an untrusted machine. No packet 
 | --- | --- |
 | File offered by the host | The name is a short name with an extension of `.MAP`, `.MPR`, `.YRM`, `.MMX`, `.SED` or `.BIN`, and a DOS device name such as `CON` is refused. A host cannot choose `RA2MD.INI` or another settings file. |
 | File download | The guest writes `<name>.PART` and moves it over the old file when every chunk has arrived. A transfer that times out leaves the old file unchanged. |
+| File upload | The host keeps up to 10 blocks on the way to each guest, and 120 to all of them. There is no limit on the whole transfer: a guest is left out when it leaves a packet unanswered for the global channel's 10 seconds, and the others go on. |
 | Map preview | The file size and the announced size are capped at 16 MB, the picture sides at 4096, the palette at 256 entries, and every pixel index must lie inside the palette. A preview that fails is ignored. |
 | Roster | The roster never holds more than `MAX_NETWORK_PLAYERS` players or more than the map's seats. A host's lobby ignores `NET_ANSWER_PLAYER`, and a guest ignores one that reuses a listed name. |
 | Host options | `UnitCount` is 0 to 100, the tech level 0 to 10 and the credits 0 to 100000000. Options outside these ranges are dropped whole. |

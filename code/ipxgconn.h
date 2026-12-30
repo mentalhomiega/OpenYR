@@ -74,6 +74,8 @@
 
 #include "ipxconn.h"
 
+#include <vector>
+
 
 #pragma pack(push,1)
 /*
@@ -150,6 +152,12 @@ class IPXGlobalConnClass : public IPXConnClass
 
 		virtual int Discard_Undeliverable_Packets(void) override;
 
+		// The packets to the address that it has not acknowledged yet, and whether one to it was thrown away as
+		// undeliverable since Forget_Given_Up.
+		int Num_Send_To(IPXAddressClass const & address) const;
+		bool Has_Given_Up(IPXAddressClass const & address) const;
+		void Forget_Given_Up(void) {GivenUp.clear();}
+
 		//.....................................................................
 		// The Product ID for this product.
 		//.....................................................................
@@ -192,6 +200,9 @@ class IPXGlobalConnClass : public IPXConnClass
 		// The ID of this connection's first packet. Players remember the IDs an address used, so a second visit to the
 		// lobby must not start with the IDs of the first.
 		std::uint32_t FirstPacketID;
+
+		// The addresses that packets were thrown away for.
+		std::vector<IPXAddressClass> GivenUp;
 };
 
 
