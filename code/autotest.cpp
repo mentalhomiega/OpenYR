@@ -5150,12 +5150,12 @@ static void Psychiclines_Step(StepType const &)
 }
 
 
-// selectany <TypeID>: adds every object of that type to the selection whoever owns it, as a click on a visible enemy does, and
-// writes whether each one took the selection.
+// selectany <TypeID> [x y]: adds every object of that type to the selection whoever owns it, or only the one on the cell, as a
+// click on a visible enemy does, and writes whether each one took the selection.
 static void Selectany_Step(StepType const & step)
 {
 	For_Technos(
-		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0 && (step.X == 0 || techno->Get_Cell() == Cell(step.X, step.Y)));},
 		[&](TechnoClass * techno) {
 			bool const selected = techno->Select();
 			DebugString("AUTOTEST   selectany %s of %s at %d,%d: selected %d\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)selected);
@@ -8035,7 +8035,7 @@ static void Variables_Step(StepType const &)
 }
 
 
-// killhouse <House> [1|2|3]: (an underscore stands for a space in the name) destroys the buildings (1), the units, infantry and aircraft (2) or everything (0, the default) that house owns, as a player's attack would. Kind 3 leaves out the objects on cells the player cannot see.
+// killhouse <House> [1|2|3] [TypeID...]: (an underscore stands for a space in the name) destroys the buildings (1), the units, infantry and aircraft (2) or everything (0, the default) that house owns, as a player's attack would. Kind 3 leaves out the objects on cells the player cannot see. The types named after the kind are spared.
 static void Killhouse_Step(StepType const & step)
 {
 	HouseClass * victim = Named_House(step.Argument);
@@ -8050,6 +8050,7 @@ static void Killhouse_Step(StepType const & step)
 		if (kinds == 2 && building) continue;
 		// Kind 3 is a player's sweep: the units, infantry and aircraft on cells the player can see now.
 		if (kinds == 3 && (building || !Map[techno->Get_Cell()].IsVisible[PlayerPtr])) continue;
+		if (step.Words.size() > 4 && std::find(step.Words.begin() + 4, step.Words.end(), techno->TClass->Name()) != step.Words.end()) continue;
 		Destroy_Techno(techno, attacker);
 		killed++;
 	}
