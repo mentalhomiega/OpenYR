@@ -82,6 +82,9 @@ void AttachedEffectsClass::EffectStruct::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Techno);
 	stream.Serialize(Remaining);
 	stream.Serialize(Anim);
+	if (stream.Revision() >= 191) {
+		stream.Serialize(Attacker);
+	}
 }
 
 
@@ -330,7 +333,7 @@ bool AttachedEffectsClass::Is_Cloakable(void) const
  * TemporalHidesAnim effect, not being warped out. It loops until the effect ends.
  * The animation of the object's own effect belongs to the object's current owner, so
  * the damage it deals spares that house under an AffectsAllies=no warhead. One shown again
- * after it was hidden keeps the attacker's house, except after a load, as the attacker is not saved.
+ * after it was hidden keeps the attacker's house.
  */
 void AttachedEffectsClass::Update_Anim(TechnoClass * owner, EffectStruct & effect)
 {
