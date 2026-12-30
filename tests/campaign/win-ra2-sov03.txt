@@ -1399,4 +1399,84 @@ ui briefing
 19456 killhouse Other2_House 3
 19456 place HTNK
 19456 produce HTNK
-19923 quit
+19756 planmove HTNK 103 30
+19756 killhouse BadGuy1_House 3
+19756 killhouse Other2_House 3
+19756 place HTNK
+19756 produce HTNK
+20056 planmove HTNK 103 30
+20056 killhouse BadGuy1_House 3
+20056 killhouse Other2_House 3
+20056 place HTNK
+20056 produce HTNK
+20356 planmove HTNK 103 30
+20356 killhouse BadGuy1_House 3
+20356 killhouse Other2_House 3
+20356 place HTNK
+20356 produce HTNK
+20656 planmove HTNK 103 30
+20656 killhouse BadGuy1_House 3
+20656 killhouse Other2_House 3
+20656 place HTNK
+20656 produce HTNK
+20956 planmove HTNK 103 30
+20956 killhouse BadGuy1_House 3
+20956 killhouse Other2_House 3
+20956 place HTNK
+20956 produce HTNK
+21256 planmove HTNK 103 30
+21256 killhouse BadGuy1_House 3
+21256 killhouse Other2_House 3
+21256 place HTNK
+21256 produce HTNK
+21556 planmove HTNK 103 30
+21556 killhouse BadGuy1_House 3
+21556 killhouse Other2_House 3
+21556 place HTNK
+21556 produce HTNK
+21856 planmove HTNK 103 30
+21856 killhouse BadGuy1_House 3
+21856 killhouse Other2_House 3
+21856 place HTNK
+21856 produce HTNK
+22156 planmove HTNK 103 30
+22156 killhouse BadGuy1_House 3
+22156 killhouse Other2_House 3
+22156 place HTNK
+22156 produce HTNK
+22456 planmove HTNK 103 30
+22456 killhouse BadGuy1_House 3
+22456 killhouse Other2_House 3
+22456 place HTNK
+22456 produce HTNK
+22756 planmove HTNK 103 30
+22756 killhouse BadGuy1_House 3
+22756 killhouse Other2_House 3
+22756 place HTNK
+22756 produce HTNK
+23056 planmove HTNK 103 30
+23056 killhouse BadGuy1_House 3
+23056 killhouse Other2_House 3
+23056 place HTNK
+23056 produce HTNK
+23356 planmove HTNK 103 30
+23356 killhouse BadGuy1_House 3
+23356 killhouse Other2_House 3
+23356 place HTNK
+23356 produce HTNK
+23656 planmove HTNK 103 30
+23656 killhouse BadGuy1_House 3
+23656 killhouse Other2_House 3
+23656 place HTNK
+23656 produce HTNK
+23956 planmove HTNK 103 30
+23956 killhouse BadGuy1_House 3
+23956 killhouse Other2_House 3
+23956 place HTNK
+23956 produce HTNK
+24256 planmove HTNK 103 30
+24256 killhouse BadGuy1_House 3
+24256 killhouse Other2_House 3
+24256 place HTNK
+24256 produce HTNK
+24829 quit

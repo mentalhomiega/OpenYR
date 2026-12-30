@@ -1344,4 +1344,415 @@ ui briefing
 35373 killhouse BadGuy3_House 3
 35373 place MTNK
 35373 produce MTNK
-35848 quit
+35573 killhouse BadGuy1_House 3
+35573 killhouse BadGuy2_House 3
+35573 killhouse BadGuy3_House 3
+35573 place MTNK
+35573 produce MTNK
+35573 strikeobj * 111 50 300 all
+36075 killhouse BadGuy1_House 3
+36075 killhouse BadGuy2_House 3
+36075 killhouse BadGuy3_House 3
+36075 place MTNK
+36075 produce MTNK
+36075 strikeobj * 111 50 300 all
+36577 killhouse BadGuy1_House 3
+36577 killhouse BadGuy2_House 3
+36577 killhouse BadGuy3_House 3
+36577 place MTNK
+36577 produce MTNK
+36577 strikeobj * 111 50 300 all
+37079 killhouse BadGuy1_House 3
+37079 killhouse BadGuy2_House 3
+37079 killhouse BadGuy3_House 3
+37079 place MTNK
+37079 produce MTNK
+37079 strikeobj * 111 50 300 all
+37581 strikeobj GACNST 111 50 300 all
+37581 strikeobj NACNST 111 50 300 all
+37581 strikeobj YACNST 111 50 300 all
+37581 strikeobj GAWEAP 111 50 300 all
+37581 strikeobj NAWEAP 111 50 300 all
+37581 strikeobj YAWEAP 111 50 300 all
+37581 strikeobj GAAIRC 111 50 300 all
+37581 strikeobj GAYARD 111 50 300 all
+37581 strikeobj NAYARD 111 50 300 all
+37581 strikeobj YAYARD 111 50 300 all
+37581 strikeobj GAPILE 111 50 300 all
+37581 strikeobj NAHAND 111 50 300 all
+37581 strikeobj YABRCK 111 50 300 all
+37581 killhouse BadGuy1_House 3
+37581 killhouse BadGuy2_House 3
+37581 killhouse BadGuy3_House 3
+37581 place MTNK
+37581 produce MTNK
+37781 killhouse BadGuy1_House 3
+37781 killhouse BadGuy2_House 3
+37781 killhouse BadGuy3_House 3
+37781 place MTNK
+37781 produce MTNK
+37981 killhouse BadGuy1_House 3
+37981 killhouse BadGuy2_House 3
+37981 killhouse BadGuy3_House 3
+37981 place MTNK
+37981 produce MTNK
+38181 killhouse BadGuy1_House 3
+38181 killhouse BadGuy2_House 3
+38181 killhouse BadGuy3_House 3
+38181 place MTNK
+38181 produce MTNK
+38181 strikeobj * 111 50 300 all
+38683 killhouse BadGuy1_House 3
+38683 killhouse BadGuy2_House 3
+38683 killhouse BadGuy3_House 3
+38683 place MTNK
+38683 produce MTNK
+38683 strikeobj * 111 50 300 all
+39185 killhouse BadGuy1_House 3
+39185 killhouse BadGuy2_House 3
+39185 killhouse BadGuy3_House 3
+39185 place MTNK
+39185 produce MTNK
+39185 strikeobj * 111 50 300 all
+39687 killhouse BadGuy1_House 3
+39687 killhouse BadGuy2_House 3
+39687 killhouse BadGuy3_House 3
+39687 place MTNK
+39687 produce MTNK
+39687 strikeobj * 111 50 300 all
+40189 strikeobj GACNST 111 50 300 all
+40189 strikeobj NACNST 111 50 300 all
+40189 strikeobj YACNST 111 50 300 all
+40189 strikeobj GAWEAP 111 50 300 all
+40189 strikeobj NAWEAP 111 50 300 all
+40189 strikeobj YAWEAP 111 50 300 all
+40189 strikeobj GAAIRC 111 50 300 all
+40189 strikeobj GAYARD 111 50 300 all
+40189 strikeobj NAYARD 111 50 300 all
+40189 strikeobj YAYARD 111 50 300 all
+40189 strikeobj GAPILE 111 50 300 all
+40189 strikeobj NAHAND 111 50 300 all
+40189 strikeobj YABRCK 111 50 300 all
+40189 killhouse BadGuy1_House 3
+40189 killhouse BadGuy2_House 3
+40189 killhouse BadGuy3_House 3
+40189 place MTNK
+40189 produce MTNK
+40389 killhouse BadGuy1_House 3
+40389 killhouse BadGuy2_House 3
+40389 killhouse BadGuy3_House 3
+40389 place MTNK
+40389 produce MTNK
+40589 killhouse BadGuy1_House 3
+40589 killhouse BadGuy2_House 3
+40589 killhouse BadGuy3_House 3
+40589 place MTNK
+40589 produce MTNK
+40789 killhouse BadGuy1_House 3
+40789 killhouse BadGuy2_House 3
+40789 killhouse BadGuy3_House 3
+40789 place MTNK
+40789 produce MTNK
+40789 strikeobj * 111 50 300 all
+41291 killhouse BadGuy1_House 3
+41291 killhouse BadGuy2_House 3
+41291 killhouse BadGuy3_House 3
+41291 place MTNK
+41291 produce MTNK
+41291 strikeobj * 111 50 300 all
+41793 killhouse BadGuy1_House 3
+41793 killhouse BadGuy2_House 3
+41793 killhouse BadGuy3_House 3
+41793 place MTNK
+41793 produce MTNK
+41793 strikeobj * 111 50 300 all
+42295 killhouse BadGuy1_House 3
+42295 killhouse BadGuy2_House 3
+42295 killhouse BadGuy3_House 3
+42295 place MTNK
+42295 produce MTNK
+42295 strikeobj * 111 50 300 all
+42797 strikeobj GACNST 111 50 300 all
+42797 strikeobj NACNST 111 50 300 all
+42797 strikeobj YACNST 111 50 300 all
+42797 strikeobj GAWEAP 111 50 300 all
+42797 strikeobj NAWEAP 111 50 300 all
+42797 strikeobj YAWEAP 111 50 300 all
+42797 strikeobj GAAIRC 111 50 300 all
+42797 strikeobj GAYARD 111 50 300 all
+42797 strikeobj NAYARD 111 50 300 all
+42797 strikeobj YAYARD 111 50 300 all
+42797 strikeobj GAPILE 111 50 300 all
+42797 strikeobj NAHAND 111 50 300 all
+42797 strikeobj YABRCK 111 50 300 all
+42797 killhouse BadGuy1_House 3
+42797 killhouse BadGuy2_House 3
+42797 killhouse BadGuy3_House 3
+42797 place MTNK
+42797 produce MTNK
+42997 killhouse BadGuy1_House 3
+42997 killhouse BadGuy2_House 3
+42997 killhouse BadGuy3_House 3
+42997 place MTNK
+42997 produce MTNK
+43197 killhouse BadGuy1_House 3
+43197 killhouse BadGuy2_House 3
+43197 killhouse BadGuy3_House 3
+43197 place MTNK
+43197 produce MTNK
+43397 killhouse BadGuy1_House 3
+43397 killhouse BadGuy2_House 3
+43397 killhouse BadGuy3_House 3
+43397 place MTNK
+43397 produce MTNK
+43397 strikeobj * 111 50 300 all
+43899 killhouse BadGuy1_House 3
+43899 killhouse BadGuy2_House 3
+43899 killhouse BadGuy3_House 3
+43899 place MTNK
+43899 produce MTNK
+43899 strikeobj * 111 50 300 all
+44401 killhouse BadGuy1_House 3
+44401 killhouse BadGuy2_House 3
+44401 killhouse BadGuy3_House 3
+44401 place MTNK
+44401 produce MTNK
+44401 strikeobj * 111 50 300 all
+44903 killhouse BadGuy1_House 3
+44903 killhouse BadGuy2_House 3
+44903 killhouse BadGuy3_House 3
+44903 place MTNK
+44903 produce MTNK
+44903 strikeobj * 111 50 300 all
+45405 strikeobj GACNST 111 50 300 all
+45405 strikeobj NACNST 111 50 300 all
+45405 strikeobj YACNST 111 50 300 all
+45405 strikeobj GAWEAP 111 50 300 all
+45405 strikeobj NAWEAP 111 50 300 all
+45405 strikeobj YAWEAP 111 50 300 all
+45405 strikeobj GAAIRC 111 50 300 all
+45405 strikeobj GAYARD 111 50 300 all
+45405 strikeobj NAYARD 111 50 300 all
+45405 strikeobj YAYARD 111 50 300 all
+45405 strikeobj GAPILE 111 50 300 all
+45405 strikeobj NAHAND 111 50 300 all
+45405 strikeobj YABRCK 111 50 300 all
+45405 killhouse BadGuy1_House 3
+45405 killhouse BadGuy2_House 3
+45405 killhouse BadGuy3_House 3
+45405 place MTNK
+45405 produce MTNK
+45605 killhouse BadGuy1_House 3
+45605 killhouse BadGuy2_House 3
+45605 killhouse BadGuy3_House 3
+45605 place MTNK
+45605 produce MTNK
+45805 killhouse BadGuy1_House 3
+45805 killhouse BadGuy2_House 3
+45805 killhouse BadGuy3_House 3
+45805 place MTNK
+45805 produce MTNK
+46005 killhouse BadGuy1_House 3
+46005 killhouse BadGuy2_House 3
+46005 killhouse BadGuy3_House 3
+46005 place MTNK
+46005 produce MTNK
+46005 strikeobj * 111 50 300 all
+46507 killhouse BadGuy1_House 3
+46507 killhouse BadGuy2_House 3
+46507 killhouse BadGuy3_House 3
+46507 place MTNK
+46507 produce MTNK
+46507 strikeobj * 111 50 300 all
+47009 killhouse BadGuy1_House 3
+47009 killhouse BadGuy2_House 3
+47009 killhouse BadGuy3_House 3
+47009 place MTNK
+47009 produce MTNK
+47009 strikeobj * 111 50 300 all
+47511 killhouse BadGuy1_House 3
+47511 killhouse BadGuy2_House 3
+47511 killhouse BadGuy3_House 3
+47511 place MTNK
+47511 produce MTNK
+47511 strikeobj * 111 50 300 all
+48013 strikeobj GACNST 111 50 300 all
+48013 strikeobj NACNST 111 50 300 all
+48013 strikeobj YACNST 111 50 300 all
+48013 strikeobj GAWEAP 111 50 300 all
+48013 strikeobj NAWEAP 111 50 300 all
+48013 strikeobj YAWEAP 111 50 300 all
+48013 strikeobj GAAIRC 111 50 300 all
+48013 strikeobj GAYARD 111 50 300 all
+48013 strikeobj NAYARD 111 50 300 all
+48013 strikeobj YAYARD 111 50 300 all
+48013 strikeobj GAPILE 111 50 300 all
+48013 strikeobj NAHAND 111 50 300 all
+48013 strikeobj YABRCK 111 50 300 all
+48013 killhouse BadGuy1_House 3
+48013 killhouse BadGuy2_House 3
+48013 killhouse BadGuy3_House 3
+48013 place MTNK
+48013 produce MTNK
+48213 killhouse BadGuy1_House 3
+48213 killhouse BadGuy2_House 3
+48213 killhouse BadGuy3_House 3
+48213 place MTNK
+48213 produce MTNK
+48413 killhouse BadGuy1_House 3
+48413 killhouse BadGuy2_House 3
+48413 killhouse BadGuy3_House 3
+48413 place MTNK
+48413 produce MTNK
+48613 killhouse BadGuy1_House 3
+48613 killhouse BadGuy2_House 3
+48613 killhouse BadGuy3_House 3
+48613 place MTNK
+48613 produce MTNK
+48613 strikeobj * 111 50 300 all
+49115 killhouse BadGuy1_House 3
+49115 killhouse BadGuy2_House 3
+49115 killhouse BadGuy3_House 3
+49115 place MTNK
+49115 produce MTNK
+49115 strikeobj * 111 50 300 all
+49617 killhouse BadGuy1_House 3
+49617 killhouse BadGuy2_House 3
+49617 killhouse BadGuy3_House 3
+49617 place MTNK
+49617 produce MTNK
+49617 strikeobj * 111 50 300 all
+50119 killhouse BadGuy1_House 3
+50119 killhouse BadGuy2_House 3
+50119 killhouse BadGuy3_House 3
+50119 place MTNK
+50119 produce MTNK
+50119 strikeobj * 111 50 300 all
+50621 strikeobj GACNST 111 50 300 all
+50621 strikeobj NACNST 111 50 300 all
+50621 strikeobj YACNST 111 50 300 all
+50621 strikeobj GAWEAP 111 50 300 all
+50621 strikeobj NAWEAP 111 50 300 all
+50621 strikeobj YAWEAP 111 50 300 all
+50621 strikeobj GAAIRC 111 50 300 all
+50621 strikeobj GAYARD 111 50 300 all
+50621 strikeobj NAYARD 111 50 300 all
+50621 strikeobj YAYARD 111 50 300 all
+50621 strikeobj GAPILE 111 50 300 all
+50621 strikeobj NAHAND 111 50 300 all
+50621 strikeobj YABRCK 111 50 300 all
+50621 killhouse BadGuy1_House 3
+50621 killhouse BadGuy2_House 3
+50621 killhouse BadGuy3_House 3
+50621 place MTNK
+50621 produce MTNK
+50821 killhouse BadGuy1_House 3
+50821 killhouse BadGuy2_House 3
+50821 killhouse BadGuy3_House 3
+50821 place MTNK
+50821 produce MTNK
+51021 killhouse BadGuy1_House 3
+51021 killhouse BadGuy2_House 3
+51021 killhouse BadGuy3_House 3
+51021 place MTNK
+51021 produce MTNK
+51221 killhouse BadGuy1_House 3
+51221 killhouse BadGuy2_House 3
+51221 killhouse BadGuy3_House 3
+51221 place MTNK
+51221 produce MTNK
+51221 strikeobj * 111 50 300 all
+51723 killhouse BadGuy1_House 3
+51723 killhouse BadGuy2_House 3
+51723 killhouse BadGuy3_House 3
+51723 place MTNK
+51723 produce MTNK
+51723 strikeobj * 111 50 300 all
+52225 killhouse BadGuy1_House 3
+52225 killhouse BadGuy2_House 3
+52225 killhouse BadGuy3_House 3
+52225 place MTNK
+52225 produce MTNK
+52225 strikeobj * 111 50 300 all
+52727 killhouse BadGuy1_House 3
+52727 killhouse BadGuy2_House 3
+52727 killhouse BadGuy3_House 3
+52727 place MTNK
+52727 produce MTNK
+52727 strikeobj * 111 50 300 all
+53229 strikeobj GACNST 111 50 300 all
+53229 strikeobj NACNST 111 50 300 all
+53229 strikeobj YACNST 111 50 300 all
+53229 strikeobj GAWEAP 111 50 300 all
+53229 strikeobj NAWEAP 111 50 300 all
+53229 strikeobj YAWEAP 111 50 300 all
+53229 strikeobj GAAIRC 111 50 300 all
+53229 strikeobj GAYARD 111 50 300 all
+53229 strikeobj NAYARD 111 50 300 all
+53229 strikeobj YAYARD 111 50 300 all
+53229 strikeobj GAPILE 111 50 300 all
+53229 strikeobj NAHAND 111 50 300 all
+53229 strikeobj YABRCK 111 50 300 all
+53229 killhouse BadGuy1_House 3
+53229 killhouse BadGuy2_House 3
+53229 killhouse BadGuy3_House 3
+53229 place MTNK
+53229 produce MTNK
+53429 killhouse BadGuy1_House 3
+53429 killhouse BadGuy2_House 3
+53429 killhouse BadGuy3_House 3
+53429 place MTNK
+53429 produce MTNK
+53629 killhouse BadGuy1_House 3
+53629 killhouse BadGuy2_House 3
+53629 killhouse BadGuy3_House 3
+53629 place MTNK
+53629 produce MTNK
+53829 killhouse BadGuy1_House 3
+53829 killhouse BadGuy2_House 3
+53829 killhouse BadGuy3_House 3
+53829 place MTNK
+53829 produce MTNK
+53829 strikeobj * 111 50 300 all
+54331 killhouse BadGuy1_House 3
+54331 killhouse BadGuy2_House 3
+54331 killhouse BadGuy3_House 3
+54331 place MTNK
+54331 produce MTNK
+54331 strikeobj * 111 50 300 all
+54833 killhouse BadGuy1_House 3
+54833 killhouse BadGuy2_House 3
+54833 killhouse BadGuy3_House 3
+54833 place MTNK
+54833 produce MTNK
+54833 strikeobj * 111 50 300 all
+55335 killhouse BadGuy1_House 3
+55335 killhouse BadGuy2_House 3
+55335 killhouse BadGuy3_House 3
+55335 place MTNK
+55335 produce MTNK
+55335 strikeobj * 111 50 300 all
+55837 strikeobj GACNST 111 50 300 all
+55837 strikeobj NACNST 111 50 300 all
+55837 strikeobj YACNST 111 50 300 all
+55837 strikeobj GAWEAP 111 50 300 all
+55837 strikeobj NAWEAP 111 50 300 all
+55837 strikeobj YAWEAP 111 50 300 all
+55837 strikeobj GAAIRC 111 50 300 all
+55837 strikeobj GAYARD 111 50 300 all
+55837 strikeobj NAYARD 111 50 300 all
+55837 strikeobj YAYARD 111 50 300 all
+55837 strikeobj GAPILE 111 50 300 all
+55837 strikeobj NAHAND 111 50 300 all
+55837 strikeobj YABRCK 111 50 300 all
+55837 killhouse BadGuy1_House 3
+55837 killhouse BadGuy2_House 3
+55837 killhouse BadGuy3_House 3
+55837 place MTNK
+55837 produce MTNK
+56037 killhouse BadGuy1_House 3
+56037 killhouse BadGuy2_House 3
+56037 killhouse BadGuy3_House 3
+56037 place MTNK
+56037 produce MTNK
+56360 quit

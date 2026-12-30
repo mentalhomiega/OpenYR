@@ -3887,4 +3887,530 @@ ui briefing
 30842 produce HTNK
 30842 place V3
 30842 produce V3
-31546 quit
+31442 planmove HTNK 138 68
+31442 killhouse Alliance 3
+31442 killhouse Africans 3
+31442 killhouse Arabs 3
+31442 killhouse YuriCountry 3
+31442 place HTNK
+31442 produce HTNK
+31442 place V3
+31442 produce V3
+32042 strikeobj YURI 118 33 14 all
+32042 strikeobj YURIPR 118 33 14 all
+32042 move RMNV 103 17
+32042 killhouse Alliance 3
+32042 killhouse Africans 3
+32042 killhouse Arabs 3
+32042 killhouse YuriCountry 3
+32042 place HTNK
+32042 produce HTNK
+32042 place V3
+32042 produce V3
+32192 strikeobj YURI 118 33 14 all
+32192 strikeobj YURIPR 118 33 14 all
+32192 move RMNV 103 17
+32192 killhouse Alliance 3
+32192 killhouse Africans 3
+32192 killhouse Arabs 3
+32192 killhouse YuriCountry 3
+32192 place HTNK
+32192 produce HTNK
+32192 place V3
+32192 produce V3
+32342 strikeobj YURI 118 33 14 all
+32342 strikeobj YURIPR 118 33 14 all
+32342 move RMNV 103 17
+32342 killhouse Alliance 3
+32342 killhouse Africans 3
+32342 killhouse Arabs 3
+32342 killhouse YuriCountry 3
+32342 place HTNK
+32342 produce HTNK
+32342 place V3
+32342 produce V3
+32492 strikeobj YURI 118 33 14 all
+32492 strikeobj YURIPR 118 33 14 all
+32492 move RMNV 103 17
+32492 killhouse Alliance 3
+32492 killhouse Africans 3
+32492 killhouse Arabs 3
+32492 killhouse YuriCountry 3
+32492 place HTNK
+32492 produce HTNK
+32492 place V3
+32492 produce V3
+32642 strikeobj YURI 118 33 14 all
+32642 strikeobj YURIPR 118 33 14 all
+32642 move RMNV 103 17
+32642 killhouse Alliance 3
+32642 killhouse Africans 3
+32642 killhouse Arabs 3
+32642 killhouse YuriCountry 3
+32642 place HTNK
+32642 produce HTNK
+32642 place V3
+32642 produce V3
+32792 strikeobj YURI 118 33 14 all
+32792 strikeobj YURIPR 118 33 14 all
+32792 move RMNV 103 17
+32792 killhouse Alliance 3
+32792 killhouse Africans 3
+32792 killhouse Arabs 3
+32792 killhouse YuriCountry 3
+32792 place HTNK
+32792 produce HTNK
+32792 place V3
+32792 produce V3
+32942 strikeobj YURI 118 33 14 all
+32942 strikeobj YURIPR 118 33 14 all
+32942 move RMNV 103 17
+32942 killhouse Alliance 3
+32942 killhouse Africans 3
+32942 killhouse Arabs 3
+32942 killhouse YuriCountry 3
+32942 place HTNK
+32942 produce HTNK
+32942 place V3
+32942 produce V3
+33092 strikeobj YURI 118 33 14 all
+33092 strikeobj YURIPR 118 33 14 all
+33092 move RMNV 103 17
+33092 killhouse Alliance 3
+33092 killhouse Africans 3
+33092 killhouse Arabs 3
+33092 killhouse YuriCountry 3
+33092 place HTNK
+33092 produce HTNK
+33092 place V3
+33092 produce V3
+33242 strikeobj YURI 118 33 14 all
+33242 strikeobj YURIPR 118 33 14 all
+33242 move RMNV 103 17
+33242 killhouse Alliance 3
+33242 killhouse Africans 3
+33242 killhouse Arabs 3
+33242 killhouse YuriCountry 3
+33242 place HTNK
+33242 produce HTNK
+33242 place V3
+33242 produce V3
+33392 strikeobj YURI 118 33 14 all
+33392 strikeobj YURIPR 118 33 14 all
+33392 move RMNV 103 17
+33392 killhouse Alliance 3
+33392 killhouse Africans 3
+33392 killhouse Arabs 3
+33392 killhouse YuriCountry 3
+33392 place HTNK
+33392 produce HTNK
+33392 place V3
+33392 produce V3
+33542 strikeobj YURI 118 33 14 all
+33542 strikeobj YURIPR 118 33 14 all
+33542 move RMNV 103 17
+33542 killhouse Alliance 3
+33542 killhouse Africans 3
+33542 killhouse Arabs 3
+33542 killhouse YuriCountry 3
+33542 place HTNK
+33542 produce HTNK
+33542 place V3
+33542 produce V3
+33692 strikeobj YURI 118 33 14 all
+33692 strikeobj YURIPR 118 33 14 all
+33692 move RMNV 103 17
+33692 killhouse Alliance 3
+33692 killhouse Africans 3
+33692 killhouse Arabs 3
+33692 killhouse YuriCountry 3
+33692 place HTNK
+33692 produce HTNK
+33692 place V3
+33692 produce V3
+33842 strikeobj YURI 118 33 14 all
+33842 strikeobj YURIPR 118 33 14 all
+33842 move RMNV 103 17
+33842 killhouse Alliance 3
+33842 killhouse Africans 3
+33842 killhouse Arabs 3
+33842 killhouse YuriCountry 3
+33842 place HTNK
+33842 produce HTNK
+33842 place V3
+33842 produce V3
+33992 strikeobj YURI 118 33 14 all
+33992 strikeobj YURIPR 118 33 14 all
+33992 move RMNV 103 17
+33992 killhouse Alliance 3
+33992 killhouse Africans 3
+33992 killhouse Arabs 3
+33992 killhouse YuriCountry 3
+33992 place HTNK
+33992 produce HTNK
+33992 place V3
+33992 produce V3
+34142 strikeobj YURI 118 33 14 all
+34142 strikeobj YURIPR 118 33 14 all
+34142 move RMNV 103 17
+34142 killhouse Alliance 3
+34142 killhouse Africans 3
+34142 killhouse Arabs 3
+34142 killhouse YuriCountry 3
+34142 place HTNK
+34142 produce HTNK
+34142 place V3
+34142 produce V3
+34292 strikeobj YURI 118 33 14 all
+34292 strikeobj YURIPR 118 33 14 all
+34292 move RMNV 103 17
+34292 killhouse Alliance 3
+34292 killhouse Africans 3
+34292 killhouse Arabs 3
+34292 killhouse YuriCountry 3
+34292 place HTNK
+34292 produce HTNK
+34292 place V3
+34292 produce V3
+34442 strikeobj YURI 118 33 14 all
+34442 strikeobj YURIPR 118 33 14 all
+34442 move RMNV 103 17
+34442 killhouse Alliance 3
+34442 killhouse Africans 3
+34442 killhouse Arabs 3
+34442 killhouse YuriCountry 3
+34442 place HTNK
+34442 produce HTNK
+34442 place V3
+34442 produce V3
+34592 strikeobj YURI 118 33 14 all
+34592 strikeobj YURIPR 118 33 14 all
+34592 move RMNV 103 17
+34592 killhouse Alliance 3
+34592 killhouse Africans 3
+34592 killhouse Arabs 3
+34592 killhouse YuriCountry 3
+34592 place HTNK
+34592 produce HTNK
+34592 place V3
+34592 produce V3
+34742 strikeobj YURI 118 33 14 all
+34742 strikeobj YURIPR 118 33 14 all
+34742 move RMNV 103 17
+34742 killhouse Alliance 3
+34742 killhouse Africans 3
+34742 killhouse Arabs 3
+34742 killhouse YuriCountry 3
+34742 place HTNK
+34742 produce HTNK
+34742 place V3
+34742 produce V3
+34892 strikeobj YURI 118 33 14 all
+34892 strikeobj YURIPR 118 33 14 all
+34892 move RMNV 103 17
+34892 killhouse Alliance 3
+34892 killhouse Africans 3
+34892 killhouse Arabs 3
+34892 killhouse YuriCountry 3
+34892 place HTNK
+34892 produce HTNK
+34892 place V3
+34892 produce V3
+35042 strikeobj YURI 118 33 14 all
+35042 strikeobj YURIPR 118 33 14 all
+35042 move RMNV 103 17
+35042 killhouse Alliance 3
+35042 killhouse Africans 3
+35042 killhouse Arabs 3
+35042 killhouse YuriCountry 3
+35042 place HTNK
+35042 produce HTNK
+35042 place V3
+35042 produce V3
+35192 strikeobj YURI 118 33 14 all
+35192 strikeobj YURIPR 118 33 14 all
+35192 move RMNV 103 17
+35192 killhouse Alliance 3
+35192 killhouse Africans 3
+35192 killhouse Arabs 3
+35192 killhouse YuriCountry 3
+35192 place HTNK
+35192 produce HTNK
+35192 place V3
+35192 produce V3
+35342 strikeobj YURI 118 33 14 all
+35342 strikeobj YURIPR 118 33 14 all
+35342 move RMNV 103 17
+35342 killhouse Alliance 3
+35342 killhouse Africans 3
+35342 killhouse Arabs 3
+35342 killhouse YuriCountry 3
+35342 place HTNK
+35342 produce HTNK
+35342 place V3
+35342 produce V3
+35492 strikeobj YURI 118 33 14 all
+35492 strikeobj YURIPR 118 33 14 all
+35492 move RMNV 103 17
+35492 killhouse Alliance 3
+35492 killhouse Africans 3
+35492 killhouse Arabs 3
+35492 killhouse YuriCountry 3
+35492 place HTNK
+35492 produce HTNK
+35492 place V3
+35492 produce V3
+35642 strikeobj YURI 118 33 14 all
+35642 strikeobj YURIPR 118 33 14 all
+35642 move RMNV 103 17
+35642 killhouse Alliance 3
+35642 killhouse Africans 3
+35642 killhouse Arabs 3
+35642 killhouse YuriCountry 3
+35642 place HTNK
+35642 produce HTNK
+35642 place V3
+35642 produce V3
+35792 strikeobj YURI 118 33 14 all
+35792 strikeobj YURIPR 118 33 14 all
+35792 move RMNV 103 17
+35792 killhouse Alliance 3
+35792 killhouse Africans 3
+35792 killhouse Arabs 3
+35792 killhouse YuriCountry 3
+35792 place HTNK
+35792 produce HTNK
+35792 place V3
+35792 produce V3
+35942 strikeobj YURI 118 33 14 all
+35942 strikeobj YURIPR 118 33 14 all
+35942 move RMNV 103 17
+35942 killhouse Alliance 3
+35942 killhouse Africans 3
+35942 killhouse Arabs 3
+35942 killhouse YuriCountry 3
+35942 place HTNK
+35942 produce HTNK
+35942 place V3
+35942 produce V3
+36092 strikeobj YURI 118 33 14 all
+36092 strikeobj YURIPR 118 33 14 all
+36092 move RMNV 103 17
+36092 killhouse Alliance 3
+36092 killhouse Africans 3
+36092 killhouse Arabs 3
+36092 killhouse YuriCountry 3
+36092 place HTNK
+36092 produce HTNK
+36092 place V3
+36092 produce V3
+36242 strikeobj YURI 118 33 14 all
+36242 strikeobj YURIPR 118 33 14 all
+36242 move RMNV 103 17
+36242 killhouse Alliance 3
+36242 killhouse Africans 3
+36242 killhouse Arabs 3
+36242 killhouse YuriCountry 3
+36242 place HTNK
+36242 produce HTNK
+36242 place V3
+36242 produce V3
+36392 strikeobj YURI 118 33 14 all
+36392 strikeobj YURIPR 118 33 14 all
+36392 move RMNV 103 17
+36392 killhouse Alliance 3
+36392 killhouse Africans 3
+36392 killhouse Arabs 3
+36392 killhouse YuriCountry 3
+36392 place HTNK
+36392 produce HTNK
+36392 place V3
+36392 produce V3
+36542 strikeobj YURI 118 33 14 all
+36542 strikeobj YURIPR 118 33 14 all
+36542 move RMNV 103 17
+36542 killhouse Alliance 3
+36542 killhouse Africans 3
+36542 killhouse Arabs 3
+36542 killhouse YuriCountry 3
+36542 place HTNK
+36542 produce HTNK
+36542 place V3
+36542 produce V3
+36692 strikeobj YURI 118 33 14 all
+36692 strikeobj YURIPR 118 33 14 all
+36692 move RMNV 103 17
+36692 killhouse Alliance 3
+36692 killhouse Africans 3
+36692 killhouse Arabs 3
+36692 killhouse YuriCountry 3
+36692 place HTNK
+36692 produce HTNK
+36692 place V3
+36692 produce V3
+36842 strikeobj YURI 118 33 14 all
+36842 strikeobj YURIPR 118 33 14 all
+36842 move RMNV 103 17
+36842 killhouse Alliance 3
+36842 killhouse Africans 3
+36842 killhouse Arabs 3
+36842 killhouse YuriCountry 3
+36842 place HTNK
+36842 produce HTNK
+36842 place V3
+36842 produce V3
+36992 strikeobj YURI 118 33 14 all
+36992 strikeobj YURIPR 118 33 14 all
+36992 move RMNV 103 17
+36992 killhouse Alliance 3
+36992 killhouse Africans 3
+36992 killhouse Arabs 3
+36992 killhouse YuriCountry 3
+36992 place HTNK
+36992 produce HTNK
+36992 place V3
+36992 produce V3
+37142 strikeobj YURI 118 33 14 all
+37142 strikeobj YURIPR 118 33 14 all
+37142 move RMNV 103 17
+37142 killhouse Alliance 3
+37142 killhouse Africans 3
+37142 killhouse Arabs 3
+37142 killhouse YuriCountry 3
+37142 place HTNK
+37142 produce HTNK
+37142 place V3
+37142 produce V3
+37292 strikeobj YURI 118 33 14 all
+37292 strikeobj YURIPR 118 33 14 all
+37292 move RMNV 103 17
+37292 killhouse Alliance 3
+37292 killhouse Africans 3
+37292 killhouse Arabs 3
+37292 killhouse YuriCountry 3
+37292 place HTNK
+37292 produce HTNK
+37292 place V3
+37292 produce V3
+37442 strikeobj YURI 118 33 14 all
+37442 strikeobj YURIPR 118 33 14 all
+37442 move RMNV 103 17
+37442 killhouse Alliance 3
+37442 killhouse Africans 3
+37442 killhouse Arabs 3
+37442 killhouse YuriCountry 3
+37442 place HTNK
+37442 produce HTNK
+37442 place V3
+37442 produce V3
+37592 strikeobj YURI 118 33 14 all
+37592 strikeobj YURIPR 118 33 14 all
+37592 move RMNV 103 17
+37592 killhouse Alliance 3
+37592 killhouse Africans 3
+37592 killhouse Arabs 3
+37592 killhouse YuriCountry 3
+37592 place HTNK
+37592 produce HTNK
+37592 place V3
+37592 produce V3
+37742 strikeobj YURI 118 33 14 all
+37742 strikeobj YURIPR 118 33 14 all
+37742 move RMNV 103 17
+37742 killhouse Alliance 3
+37742 killhouse Africans 3
+37742 killhouse Arabs 3
+37742 killhouse YuriCountry 3
+37742 place HTNK
+37742 produce HTNK
+37742 place V3
+37742 produce V3
+37892 strikeobj YURI 118 33 14 all
+37892 strikeobj YURIPR 118 33 14 all
+37892 move RMNV 103 17
+37892 killhouse Alliance 3
+37892 killhouse Africans 3
+37892 killhouse Arabs 3
+37892 killhouse YuriCountry 3
+37892 place HTNK
+37892 produce HTNK
+37892 place V3
+37892 produce V3
+38042 strikeobj YURI 118 33 14 all
+38042 strikeobj YURIPR 118 33 14 all
+38042 move RMNV 103 17
+38042 killhouse Alliance 3
+38042 killhouse Africans 3
+38042 killhouse Arabs 3
+38042 killhouse YuriCountry 3
+38042 place HTNK
+38042 produce HTNK
+38042 place V3
+38042 produce V3
+38192 strikeobj YURI 118 33 14 all
+38192 strikeobj YURIPR 118 33 14 all
+38192 move RMNV 103 17
+38192 killhouse Alliance 3
+38192 killhouse Africans 3
+38192 killhouse Arabs 3
+38192 killhouse YuriCountry 3
+38192 place HTNK
+38192 produce HTNK
+38192 place V3
+38192 produce V3
+38342 strikeobj YURI 118 33 14 all
+38342 strikeobj YURIPR 118 33 14 all
+38342 move RMNV 103 17
+38342 killhouse Alliance 3
+38342 killhouse Africans 3
+38342 killhouse Arabs 3
+38342 killhouse YuriCountry 3
+38342 place HTNK
+38342 produce HTNK
+38342 place V3
+38342 produce V3
+38492 strikeobj YURI 118 33 14 all
+38492 strikeobj YURIPR 118 33 14 all
+38492 move RMNV 103 17
+38492 killhouse Alliance 3
+38492 killhouse Africans 3
+38492 killhouse Arabs 3
+38492 killhouse YuriCountry 3
+38492 place HTNK
+38492 produce HTNK
+38492 place V3
+38492 produce V3
+38642 strikeobj YURI 118 33 14 all
+38642 strikeobj YURIPR 118 33 14 all
+38642 move RMNV 103 17
+38642 killhouse Alliance 3
+38642 killhouse Africans 3
+38642 killhouse Arabs 3
+38642 killhouse YuriCountry 3
+38642 place HTNK
+38642 produce HTNK
+38642 place V3
+38642 produce V3
+38792 strikeobj YURI 118 33 14 all
+38792 strikeobj YURIPR 118 33 14 all
+38792 move RMNV 103 17
+38792 killhouse Alliance 3
+38792 killhouse Africans 3
+38792 killhouse Arabs 3
+38792 killhouse YuriCountry 3
+38792 place HTNK
+38792 produce HTNK
+38792 place V3
+38792 produce V3
+38942 strikeobj YURI 118 33 14 all
+38942 strikeobj YURIPR 118 33 14 all
+38942 move RMNV 103 17
+38942 killhouse Alliance 3
+38942 killhouse Africans 3
+38942 killhouse Arabs 3
+38942 killhouse YuriCountry 3
+38942 place HTNK
+38942 produce HTNK
+38942 place V3
+38942 produce V3
+39358 quit
