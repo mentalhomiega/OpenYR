@@ -16615,7 +16615,7 @@ CustomPalette:
       kind: identifier
       source: object-type
     value_type: string
-    status: needs_review
+    status: generated
     _provenance:
       default_candidate: null
       declared_in: AnimTypeClass
@@ -16623,20 +16623,6 @@ CustomPalette:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
-  - applies_to: *id038
-    file: art.ini
-    section:
-      kind: image
-      fallback: object-type
-    value_type: string
-    status: needs_review
-    _provenance:
-      default_candidate: null
-      declared_in: ParticleTypeClass
-      member: PaletteName
-      source: code/ptype.cpp
-      guard: null
-    level: ParticleTypeClass
 CustomRotor:
   key: CustomRotor
   scopes:
