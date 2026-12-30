@@ -1,6 +1,6 @@
 ---
 key: IsVehicleTransport
-summary: Lets units board this transport, not just infantry.
+summary: Lets vehicles board this transport as well as infantry.
 see_also: [Passengers, Size, SizeLimit, "system:transports"]
 when_omitted:
   kind: value

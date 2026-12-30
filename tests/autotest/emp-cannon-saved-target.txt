@@ -1,0 +1,23 @@
+; A save between the order to an EM pulse cannon and its shot keeps the cannon's own target. Two pillboxes are such cannons (the mod
+; ares-superweapons). One is ordered to 60,18 and the other to 86,60 a moment later, each charges for 150 frames, and the game is saved meanwhile.
+; The house holds only the last target, so without the cannon's own the first shot flew to 86,60 in the loaded game.
+; Expected: two "SUPER TestEMP" lines, two shots, and "hashcheck ... same" for each frame that is played again after the load, with no DIFFERS.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/emp-cannon-saved-target.txt -Mods src-agent142/tests/autotest/ares-superweapons -Seconds 90 -Uncapped -Filter "SUPER|hashcheck|AUTOTEST   where E1|Exception"
+5 rules emp-cannon-saved-target.ini
+30 command CenterBase
+35 reveal
+40 own GAPILL 60 30
+41 own GAPILL 86 50
+45 enemy E1 60 18
+46 enemy E1 86 60
+47 paralyze E1 2000
+98 hashcheck 10
+100 grant TestEMP
+101 fire TestEMP 60 18
+108 grant TestEMP
+110 fire TestEMP 86 60
+120 command QuickSave
+390 where E1
+400 command QuickLoad
+520 where E1
+530 quit

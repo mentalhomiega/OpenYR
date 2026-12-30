@@ -147,6 +147,7 @@ enum PerfUser : unsigned char {
 	PERF_USER_LOG = 1,          // the once-a-second Perf lines
 	PERF_USER_OVERLAY = 2,      // the performance overlay
 	PERF_USER_PACKETS = 4,      // the slow frames in the packet record
+	PERF_USER_WINDOW = 8,       // the autotest step perfwindow
 };
 
 // A phase's name in the Perf lines and the phase it runs inside, PERF_PHASE_COUNT for none. A phase

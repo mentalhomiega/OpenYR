@@ -53,6 +53,9 @@ constexpr int NO_PLACE_FRAMES = 2 * TICKS_PER_MINUTE;
 constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
 constexpr int BLOCKS_WIDE = KnowledgeClass::BLOCKS_WIDE;
 
+// The rows of blocks one part of the search for a new field adds up.
+constexpr int ROWS_AT_ONCE = 8;
+
 
 namespace {
 
@@ -360,13 +363,24 @@ void BasePlannerClass::Look_For_New_Field(HouseClass & house)
 
 
 /// <summary>
+/// Ends a search from a save that does not hold the ore of every block, or stands at a row no part of a search begins with.
+/// </summary>
+void BasePlannerClass::Check_Saved_Search(void)
+{
+	bool const is_adding_up = SearchRow >= 0 && SearchRow < BLOCKS_WIDE;
+	if (is_adding_up && (SearchRow % ROWS_AT_ONCE != 0 || BlockCredits.size() != BLOCKS_WIDE * BLOCKS_WIDE)) {
+		SearchRow = -1;
+		BlockCredits.clear();
+	}
+}
+
+
+/// <summary>
 /// Does a part of the search for a new field: adds up the ore of some rows of the map, ranks the fields once that is done, and then tries one
 /// of them at a time, the best first. The whole search takes too long for one frame.
 /// </summary>
 void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & knowledge)
 {
-	constexpr int ROWS_AT_ONCE = 8;
-
 	if (SearchRow < 0) {
 		return;
 	}
@@ -472,7 +486,7 @@ BasePlannerClass::OreFieldType BasePlannerClass::Ore_Around(Cell const & center)
 
 bool BasePlannerClass::Is_Saving(HouseClass & house) const
 {
-	if (!IsUrgent || Wanted < STRUCT_FIRST || house.ConYards.Count() == 0) {
+	if (!IsUrgent || Wanted < STRUCT_FIRST || Wanted >= BuildingTypes.Count() || house.ConYards.Count() == 0) {
 		return(false);
 	}
 	return(house.Available_Money() < BuildingTypes[Wanted]->Cost_Of(&house));

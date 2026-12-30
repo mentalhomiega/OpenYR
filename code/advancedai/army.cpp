@@ -112,6 +112,14 @@ static std::vector<AttackPlanType> const & Plans_Of(HouseClass const & house)
 }
 
 
+// The plan an attack carries out. A save may name one the rules do not list; there is a first one as long as the army leads itself.
+static AttackPlanType const & Plan_Of(HouseClass const & house, int number)
+{
+	std::vector<AttackPlanType> const & plans = Plans_Of(house);
+	return(plans[AdvancedAIRules::Saved_Choice(number, static_cast<int>(plans.size()))]);
+}
+
+
 // Whether an object is the house's to order about, and can move.
 static bool Is_Free_Foot(HouseClass const & house, TechnoClass const & techno)
 {
@@ -1269,7 +1277,7 @@ void ArmyClass::Set_Stage(HouseClass const & house, SquadType & squad, StageType
 	Learn_From(house, squad);
 	squad.Stage = stage;
 	squad.StageFrame = Frame;
-	AUTOTEST_LOG("aireason %s %s %s to %d,%d with %d of %d%s: %s, odds %d, frame %d\n", house.Class->Name(), Plans_Of(house)[squad.Plan].Name.c_str(), _names[static_cast<int>(stage)],
+	AUTOTEST_LOG("aireason %s %s %s to %d,%d with %d of %d%s: %s, odds %d, frame %d\n", house.Class->Name(), Plan_Of(house, squad.Plan).Name.c_str(), _names[static_cast<int>(stage)],
 		squad.Target.X, squad.Target.Y, (int)squad.Members.size(), squad.Strength, squad.IsFlying ? " by air" : "", reason, odds, Frame);
 }
 
@@ -1494,7 +1502,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	}
 
 	// While an attack is under way, the next one goes to its help rather than somewhere else.
-	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Plans_Of(house)[squad.Plan].Is_Raid()); });
+	auto const battle = std::find_if(Squads.begin(), Squads.end(), [&](SquadType const & squad) { return(squad.Stage != StageType::WITHDRAW && squad.IsFlying == is_flying && !Plan_Of(house, squad.Plan).Is_Raid()); });
 	if (battle != Squads.end() && (plan.Is_Raid() || is_small)) {
 		Plan = is_patient || is_flying ? Plan : -1;
 		return(false);
@@ -1624,7 +1632,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	squad.Engineers = IDs_Of(engineers);
 	if (members.empty()) {
 		Learn_From(house, squad);
-		AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Plans_Of(house)[squad.Plan].Name.c_str(), Frame);
+		AUTOTEST_LOG("aireason %s %s is lost, frame %d\n", house.Class->Name(), Plan_Of(house, squad.Plan).Name.c_str(), Frame);
 		return;
 	}
 
@@ -1654,7 +1662,7 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 		AUTOTEST_LOG("aireason %s fights at %d,%d in stage %d with %d of %d soldiers, worth %d against %d: odds %d, frame %d\n", house.Class->Name(), middle.X, middle.Y, static_cast<int>(squad.Stage), (int)fighting.size(), (int)members.size(),
 			Worth_Of(Force_Of(fighting)), Worth_Of(enemies), odds, Frame);
 	}
-	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Plans_Of(house)[squad.Plan].Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
+	if (!enemies.empty() && odds < AdvancedAIRules::Retreat_Odds(Plan_Of(house, squad.Plan).Retreat, Destroyed, Lost) && !Is_Near_Base(house, middle, BASE_MARGIN)) {
 		Set_Stage(house, squad, StageType::WITHDRAW, "the odds turned", odds);
 		return;
 	}
@@ -1871,7 +1879,7 @@ void ArmyClass::March(HouseClass & house, KnowledgeClass const & knowledge, Squa
 			squad.ExpectedWorth = Worth_Of(enemies);
 			Scale(enemies, squad.Surprise);
 			int const odds = AdvancedAIRoles::Odds(Force_Of(members), enemies);
-			int const needed = (Plans_Of(house)[squad.Plan].Odds + Plans_Of(house)[squad.Plan].Retreat) / 2;
+			int const needed = (Plan_Of(house, squad.Plan).Odds + Plan_Of(house, squad.Plan).Retreat) / 2;
 			// Waits for others to join before it gives up.
 			if (odds >= needed || Frame - squad.StageFrame > WAIT_FRAMES) {
 				Set_Stage(house, squad, odds >= needed ? StageType::ASSAULT : StageType::WITHDRAW, odds >= needed ? "in place" : "too well guarded", odds);
@@ -1982,7 +1990,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		}
 		// The place is taken. The attack goes on while enough of it is left.
 		int const worth = Worth_Of(members);
-		AttackPlanType const & plan = Plans_Of(house)[squad.Plan];
+		AttackPlanType const & plan = Plan_Of(house, squad.Plan);
 		if (static_cast<int>(members.size()) * 2 < squad.Strength) {
 			Set_Stage(house, squad, StageType::WITHDRAW, "the target is gone, and half the group", 0);
 			return;

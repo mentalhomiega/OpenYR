@@ -1,0 +1,26 @@
+; A vehicle that is still paralysed when an EMP ends leaves the war factory (GAWEAP at 62,46, door cell 66,47) once it can move.
+; A Robot Tank (Hover locomotor) takes a warhead with EMP.Duration=100 and no damage while it drives out (run with the mod
+; ares-weapon-keys), and is paralysed for 200 frames, as a bite with a Paralyzes warhead does. The way out waits for the end of
+; the paralysis, because no locomotor finishes a move of a paralysed vehicle.
+; Expected: at frame 750 the Robot Tank stands at 65,47, on Move. At frame 900 it is out, on Guard with no destination, and radio 0
+; says that the factory has let it go; at 1300 the same. Before the fix it stood at 66,47 on Move to 66,47 with radio 1 for the rest
+; of the game, and the factory built nothing more.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/factory-exit-emp-paralysed.txt -Mods src-agent142/tests/autotest/ares-weapon-keys -Seconds 180 -Uncapped -Filter "AUTOTEST   (where|recloak|paralyze)|Exception"
+30 command DebugInfiniteMoney
+31 command DebugUnlockAll
+32 command DebugInstantBuild
+35 reveal
+40 own GACNST 50 30
+41 own GAPOWR 56 44
+42 own GAPOWR 56 48
+43 own GAROBO 50 44
+44 own GATECH 44 38
+45 own GAWEAP 62 46
+60 produce ROBO
+600 where ROBO
+600 hit ROBO:EmpSet 0
+600 paralyze ROBO 200
+750 where ROBO
+900 where ROBO
+1300 where ROBO
+1310 quit

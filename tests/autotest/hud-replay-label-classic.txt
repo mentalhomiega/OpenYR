@@ -1,8 +1,37 @@
 ; The Classic interface draws the replay label itself. It has the black shadow of the messages and timers, so it can be read over bright ground.
-; Record hud-label.rep first with hud-replay-record.txt.
-; Expected: "windowdark label" with darkest 0. The picture shows yellow letters with a black edge at the right and below, at the top centre of the map.
-; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/hud-replay-label-classic.txt -Width 1280 -Height 720 -Seconds 60 -Settings "[Options]`nInterfaceStyle=Classic`nHudFramework=no" -Filter "AUTOTEST windowdark|Exception|REPLAY"
-0 playreplay hud-label.rep
-40 windowshot hud-replay-label-classic
-41 windowdark label 480 0 200 22
+; Expected: "wait done", so a replay plays, and "windowdark label" with darkest 0. The picture shows yellow letters with a black edge at the right and below, at the top centre of the map.
+; The script records a skirmish itself, leaves it and plays the recording from the Replays list, since a build refuses the replays of another.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/hud-replay-label-classic.txt -Menus -MenuStyle Modern -Seconds 240 -Width 1280 -Height 720 -Settings "[Options]`r`nInterfaceStyle=Classic`r`nHudFramework=no`r`n[Skirmish]`r`nMap=XMP03T4.MAP`r`nSlot1=0,-1,0,0,0,0`r`nSlot2=4,2,1,2,0,0" -Filter "AUTOTEST (wait|windowdark)|Exception|REPLAY result"
+; Regress: capped the match and the replay play at normal speed, as from the menus
+0 recordreplay hud-label.rep
+0 skipscore
+ui waitfor backdrop 60
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor kind1 60
+ui wait 1000
+ui click ok
+ui waitgame 300 200
+ui command Options
+ui waitfor abort 60
+ui wait 800
+ui click abort
+ui wait 800
+ui waitfor abort
+ui click abort
+ui waitfor kind1 200
+ui wait 1000
+ui click cancel
+ui waitbutton Back 60
+ui press Back
+ui waitbutton Replays 60
+ui press Replays
+ui waitfor replays 60
+ui wait 1000
+ui click play
+40 waitreplay
+50 windowshot hud-replay-label-classic
+51 windowdark label 480 0 200 22
 55 quit

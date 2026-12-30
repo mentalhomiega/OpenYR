@@ -10,6 +10,7 @@ opents_add_test(ZBufRing
         abuffer.cpp
         ringbuffer.cpp
         xsurface.cpp
+        ellipse.cpp
         blit.cpp
         buff.cpp
         _zbuffer.cpp

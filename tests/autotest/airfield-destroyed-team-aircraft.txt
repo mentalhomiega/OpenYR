@@ -1,0 +1,28 @@
+; An airfield is destroyed while two Harriers of a team dock on it without ammunition. A dying aircraft leaves its team, looks for
+; a new order and asks the airfield to dock, and the airfield used to call it in again although it refuses contact, without end:
+; the game stopped with a stack overflow. The Harriers dock after an attack, and the team of airfield-destroyed-team-aircraft.ini takes them, attacks and comes home.
+; Expected: at 1549 both Harriers are in contact with GAAIRC with ammo 0 and the team has 2 members. The airfield falls at 1550, and
+; no Harrier is left: no wpstate line follows and "AUTOTEST quit" is reached, with no Exception. Before the fix the log ended at the kill line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/airfield-destroyed-team-aircraft.txt -AICountries 1 -Seconds 90 -Uncapped -Filter "AUTOTEST   (kill|wpstate|team TSTAIRT house)|AUTOTEST quit|xception"
+1 teamtrace 1
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+60 houseunit GAPOWR@Alliance 56 18
+61 houseunit GAPOWR@Alliance 56 21
+62 houseunit GAAIRC@Alliance 60 20
+63 own GAPOWR 66 38
+64 own GAPOWR 70 38
+100 houseunit ORCA@Alliance 60 25
+101 houseunit ORCA@Alliance 62 25
+105 cellattack 60 25 66 38
+106 cellattack 62 25 66 38
+600 wpstate ORCA
+905 teamini airfield-destroyed-team-aircraft.ini
+910 trigactionline 1,4,1,TSTAIRT,0,0,0,0,A
+1549 wpstate ORCA
+1549 teams
+1550 kill GAAIRC
+1600 wpstate ORCA
+1700 wpstate ORCA
+1701 quit

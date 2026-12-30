@@ -179,7 +179,7 @@ A warhead can change a shield's figures for its own hits: [`Shield.AbsorbPercent
 
 ### What a hit shows
 
-A hit that damages the shield without breaking it plays a random one of the warhead's [`Shield.HitAnim`](/keys/shield.hitanim/), or else of the shield type's [`HitAnim`](/keys/hitanim/), at the object's centre; [`Shield.SkipHitAnim=yes`](/keys/shield.skiphitanim/) plays none. With [`HitFlash=yes`](/keys/hitflash/) it also makes a light flash, unless the warhead is [`Shield.HitFlash=no`](/keys/shield.hitflash/). The flash is as large as for twice the shield's damage, or [`HitFlash.FixedSize`](/keys/hitflash.fixedsize/); [`HitFlash.Red`](/keys/hitflash.red/), [`.Green`](/keys/hitflash.green/) and [`.Blue`](/keys/hitflash.blue/) leave out colour channels, and [`HitFlash.Black`](/keys/hitflash.black/) keeps the plain flash whatever they say.
+A hit that damages the shield without breaking it plays a random one of the warhead's [`Shield.HitAnim`](/keys/shield.hitanim/), or else of the shield type's [`HitAnim`](/keys/hitanim/), at the object's center; [`Shield.SkipHitAnim=yes`](/keys/shield.skiphitanim/) plays none. With [`HitFlash=yes`](/keys/hitflash/) it also makes a light flash, unless the warhead is [`Shield.HitFlash=no`](/keys/shield.hitflash/). The flash is as large as for twice the shield's damage, or [`HitFlash.FixedSize`](/keys/hitflash.fixedsize/); [`HitFlash.Red`](/keys/hitflash.red/), [`.Green`](/keys/hitflash.green/) and [`.Blue`](/keys/hitflash.blue/) leave out color channels, and [`HitFlash.Black`](/keys/hitflash.black/) keeps the plain flash whatever they say.
 
 A hit that damages the shield also makes a cloaked object shimmer, unless `DecloakDamagedTargets` turns that off for the warhead.
 
@@ -227,7 +227,7 @@ The animation is removed when the shield goes down and when the object leaves th
 
 ## Tint
 
-While a shield is up, its type's [`Tint.Color`](/keys/tint.color/#scope-shieldtype) is added to the colours the object is drawn with and [`Tint.Intensity`](/keys/tint.intensity/#scope-shieldtype) to its brightness. The local player sees the tint when its relation to the object's owner is in [`Tint.VisibleToHouses`](/keys/tint.visibletohouses/#scope-shieldtype). The tint changes only the picture. Attached effects tint objects the same way, and an object's shield and effects combine: the colours bit by bit and the intensities by adding them.
+While a shield is up, its type's [`Tint.Color`](/keys/tint.color/#scope-shieldtype) is added to the colors the object is drawn with and [`Tint.Intensity`](/keys/tint.intensity/#scope-shieldtype) to its brightness. The local player sees the tint when its relation to the object's owner is in [`Tint.VisibleToHouses`](/keys/tint.visibletohouses/#scope-shieldtype). The tint changes only the picture. Attached effects tint objects the same way, and an object's shield and effects combine: the colors bit by bit and the intensities by adding them.
 
 ## Attaching and removing
 

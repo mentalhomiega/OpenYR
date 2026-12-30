@@ -1,0 +1,16 @@
+; A game mode of a mod chooses the Improved computer player in its launch keys (the mod in tests/autotest/lobby-mode-computer-ai). The lobby
+; leaves the computers on Classic, and the match plays them as the mode says and names them so.
+; Expected: "AUTOTEST text #name1 Classic" in the lobby, then "AUTOTEST computerai Improved" and the computer house is named Improved.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/lobby-mode-computer-ai.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 240 -Mods src-agent142/tests/autotest/lobby-mode-computer-ai -Settings "[Skirmish]`r`nSlot1=0,-1,0,0,0,0`r`nSlot2=4,2,1,2,0,0" -Filter "AUTOTEST (text|computerai)|AUTOTEST   |\[Lobby\] Skirmish|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor kind1 60
+ui wait 1000
+ui text #name1
+ui click ok
+30 computerai
+31 housenames
+40 quit

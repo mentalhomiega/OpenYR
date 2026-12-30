@@ -26,6 +26,7 @@
 #include "campaign.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "dbgprint.h"
 #include "enviro.h"
 #include "globals.h"
@@ -46,6 +47,7 @@
 #include "scenario.h"
 #include "session.h"
 #include "stimer.h"
+#include "utf8.h"
 #include "ui/uiscript.h"
 
 #include <algorithm>
@@ -665,6 +667,12 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 	ComputerAIChoiceType const ai = config.ComputerAI.has_value() ? ComputerAIChoiceType(*config.ComputerAI) : Session.Options.ComputerAI;
 	Spawner_Bind_Match_Options(config);
 	Session.Options.ComputerAI = ai;
+	if (config.ComputerAI.has_value() && !network) {
+		// The lobby named its computers after its own choice.
+		for (int seat = 0; seat < Session.Computers.Count(); seat++) {
+			UTF8::Copy(Session.Computers[seat]->Name, sizeof(Session.Computers[seat]->Name), Computer_AI_Name(ai.For_Seat(seat)));
+		}
+	}
 	Options.GameSpeed = config.GameSpeed;
 
 	bool found = false;

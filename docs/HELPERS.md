@@ -244,6 +244,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Ellipse_Quarter(radx, rady)` | `ellipse.h` | The pixels of a quarter of an ellipse's outline, in order, as `XSurface::Draw_Ellipse` draws them. |
 | `SurfaceLock` | `surface.h` | Locks a surface until the end of scope. `As<T>()` is the pixel pointer, `Is_Valid()` is false when the lock failed, and a failed lock is not unlocked. |
 | `ScenarioInitScope` | `globals.h` | Raises `ScenarioInit` until the scope ends, on every path out. |
 | `PerfScope(phase)` | `perfstat.h` | Times a phase. Costs one flag test while recording is off (neither `PerfLog` nor the performance overlay is on), and a phase already running in an outer scope adds nothing. |

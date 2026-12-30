@@ -12,6 +12,7 @@ opents_add_test(ShadowOnce
         blit.cpp
         buff.cpp
         xsurface.cpp
+        ellipse.cpp
         zbuffer.cpp
         abuffer.cpp
         ringbuffer.cpp

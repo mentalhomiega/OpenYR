@@ -1,0 +1,79 @@
+; The graphics card draws the map view in the classic interface too: shroud, selection boxes, health bars, waypoint lines, weapon fire, a lightning
+; storm, a nuclear missile, zoomed in and out, a switch of the interface style, minimise and restore, and a lost graphics device.
+; Expected: every GPU_DRAWS line has blits, and GPU_FALLBACKS is 0. The chronoshift effect in the script is always drawn in software and does not count.
+; Before the change the software drew every pass of the classic interface. With GpuRender=no the hash lines are the same, and each shot shows the same
+; map to within the roundings in docs/GPU_MAP.md, Limits.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/gpu-map-classic.txt -Map XMP29U2.MAP -AIPlayers 1 -Width 1280 -Height 720 -Seconds 240 -Settings "[Options]`nInterfaceStyle=Classic`n[Video]`nGpuRender=yes" -Filter "AUTOTEST hash|GPU_DRAWS|GPU_FALLBACKS|Exception|: quit"
+1 hash 100
+10 command CenterBase
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+24 own GAAIRC 56 34
+30 own MTNK 50 40
+31 own MTNK 52 40
+32 own SREF 50 44
+33 own E1 53 41
+34 own E1 54 41
+35 own HTNK 52 44
+36 own ORCA 48 40
+40 view 53 40
+60 windowshot classicgpu-a-shroud
+61 select MTNK
+62 selectadd SREF
+63 selectadd E1
+64 selectadd GAPOWR
+65 damage MTNK 100
+66 damage GAPOWR 300
+69 gpudrawcount
+70 windowshot classicgpu-b-selected
+72 command WaypointMode
+75 waypoint x 54 44
+76 waypoint x 58 42
+78 windowshot classicgpu-c-waypoints
+80 command WaypointMode
+90 produce GAPILE
+100 tooltip repair
+140 view 57 42
+150 panview 37 21
+160 windowshot classicgpu-d-panned
+170 forceattack SREF 59 43
+171 forceattack MTNK 58 38
+172 forceattack HTNK 58 46
+180 windowshot classicgpu-e-fire
+200 fire LightningStormSpecial 55 42
+300 windowshot classicgpu-f-storm
+500 ironcurtain MTNK 200
+505 windowshot classicgpu-g-curtain
+510 zoom 2
+520 windowshot classicgpu-h-in
+530 zoom 0.6
+535 gpudrawcount
+540 windowshot classicgpu-i-out
+545 panview -50 -30
+548 windowshot classicgpu-j-outpan
+560 zoom 1
+570 windowshot classicgpu-k-back
+580 reveal
+585 windowshot classicgpu-l-reveal
+600 fire NukeSpecial 60 46
+700 windowshot classicgpu-m-nuke
+760 windowshot classicgpu-n-nuke2
+800 chrono 40
+820 windowshot classicgpu-o-chrono
+905 windowshot classicgpu-p-chrono2
+1000 windowshot classicgpu-q-after
+1010 interfacestyle modern
+1020 windowshot classicgpu-r-modern
+1030 interfacestyle classic
+1040 windowshot classicgpu-s-classic
+1045 gpudrawcount
+1050 minimised 1
+1070 minimised 0
+1075 windowshot classicgpu-t-restored
+1080 devicelost
+1100 windowshot classicgpu-u-device
+1105 gpudrawcount
+1106 gpufallbacks
+1110 quit

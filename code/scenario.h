@@ -43,6 +43,8 @@
 #include "typelist.h"
 #include "types.h"
 
+#include "computerai.h"
+
 #include "campaign.hh"
 #include "diff.hh"
 #include "house.hh"
@@ -253,6 +255,10 @@ class ScenarioClass {
 		};
 		MissionTimerLookType MissionTimerLook;
 
+		// Whether a construction yard may move in this match: as a trigger action set it (Phobos), or else as the options do.
+		std::optional<bool> MCVRedeployOverride;
+		bool Is_MCV_Redeploy_Allowed(void) const;
+
 		/*
 		**	The shroud regrowth (if enabled) is regulated by this timer. When the
 		**	timer expires, the shroud will regrow one step.
@@ -402,7 +408,14 @@ class ScenarioClass {
 			void Serialize(S & stream)
 			{
 				stream.Serialize(VariableName);
-				stream.Serialize(Value);
+				if (stream.Revision() >= COMPUTER_AI_REVISION) {
+					stream.Serialize(Value);
+				} else {
+					// An earlier save holds a flag.
+					bool flag = false;
+					stream.Serialize(flag);
+					Value = flag;
+				}
 			}
 		};
 

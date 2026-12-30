@@ -886,7 +886,9 @@ void PhobosEffectsClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(Effects);
 	stream.Serialize(IsSelfAttached);
-	stream.Serialize(IsAttachUnannounced);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(IsAttachUnannounced);
+	}
 }
 
 

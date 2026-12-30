@@ -28,6 +28,8 @@ enum BgfxViewType : unsigned short
 	VIEW_MAPPLANE,
 	// Builds the emissive mask of a pass with GPU voxels from the plane and the voxel parts.
 	VIEW_MAPMASK,
+	// Puts the map layer and the frame together at the frame's size (Submit_Joined_Frame).
+	VIEW_JOIN,
 	VIEW_PRESCALE,
 	VIEW_PRESENT,
 	VIEW_UI,

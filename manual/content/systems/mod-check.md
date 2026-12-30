@@ -10,7 +10,7 @@ related:
     id: network-packet-validation
 ---
 
-A player who asks to join a LAN game sends the mods in force on his machine, in the order the game reads them. The host compares them with its own and refuses a player whose mods differ. The refused player sees a message naming the host's mods and which of them differ, each by its title when it is installed on this machine, and the host sees the same comparison in the lobby's message list, headed by the player's name. When a list is too long to send, the message says less about the difference; see Long lists below.
+A player who asks to join a LAN game sends the mods in force on that machine, in the order the game reads them. The host compares them with its own and refuses a player whose mods differ. The refused player sees a message naming the host's mods and which of them differ, each by its title when it is installed on this machine, and the host sees the same comparison in the lobby's message list, headed by the player's name. When a list is too long to send, the message says less about the difference; see Long lists below.
 
 ## What is compared
 
@@ -22,7 +22,7 @@ Each mod is sent as its folder's name with a hash of the `[Files]`, `[Archives]`
 
 Carriage returns are left out of the hash, so a file with Windows or Unix line endings is the same mod. A mod's other files, such as sprites, sounds and maps, are not hashed. Two players with a mod of the same name but different sprites are not told apart, and neither are two copies of one mod whose overlays match.
 
-When both lists are sent in full, the message tells apart the mods a player lacks, the mods he has that the host lacks, the mods whose files differ, and mods that are the same but in a different order.
+When both lists are sent in full, the message tells apart the mods a player lacks, the mods the player has that the host lacks, the mods whose files differ, and mods that are the same but in a different order.
 
 ## Players with no mods
 

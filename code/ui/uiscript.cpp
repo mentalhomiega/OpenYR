@@ -75,6 +75,10 @@ long long WaitForSince = 0;
 
 // The ticks of the interface a wait step still needs, so that a slow machine draws as much in it as a fast one.
 int WaitTicks = 0;
+
+// When the last pass of the interface began, and the longest time between two passes since a longestpass step.
+long long LastPass = 0;
+long long LongestPass = 0;
 constexpr int WAIT_TICK_MILLISECONDS = 50;
 
 // Whether a waitgame step may end: the match had not come to its frame when the step began, or another has begun since.
@@ -811,6 +815,20 @@ bool Step_Theme(Rml::Context *, UIStepType const & step, long long now)
 bool Step_Stall(Rml::Context *, UIStepType const & step, long long)
 {
 	Hang_Watchdog_Test_Stall((unsigned int)std::max(0, std::atoi(step.Argument.c_str())));
+	return(false);
+}
+
+
+// longestpass: starts to time the passes of the interface. longestpass <ms>: logs whether each one since then took less than that long,
+// so a test can tell that a screen opened without freezing the menu.
+bool Step_Longestpass(Rml::Context *, UIStepType const & step, long long)
+{
+	int const limit = std::atoi(step.Argument.c_str());
+	if (limit > 0) {
+		DebugString("AUTOTEST longestpass under %d ms: %s\n", limit, LongestPass < limit ? "yes" : "no");
+		DebugString("UISCRIPT   longest pass %d ms\n", static_cast<int>(LongestPass));
+	}
+	LongestPass = 0;
 	return(false);
 }
 
@@ -1665,6 +1683,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"keyup", Step_Keydown_Or_Keyup},
 		{"theme", Step_Theme},
 		{"stall", Step_Stall},
+		{"longestpass", Step_Longestpass},
 		{"command", Step_Command},
 		{"movie", Step_Movie},
 		{"checked", Step_Checked},
@@ -1806,7 +1825,7 @@ bool UIScript_Pending(void)
 /// shift, ctrl and alt keys that keydown holds), inside (an element id and optionally a container id: logs whether the element lies wholly inside the container, or the screen), shot (a name for a .tga in the screenshots folder), ids (logs the ids and buttons of every
 /// visible screen), box (logs where an element and each element around it lie), theme (sets the menu tint to allied, soviet, yuri or random, as the MenuTheme setting does), movie (plays the
 /// movie of that file name, as a campaign does), stall (milliseconds to hold the main thread
-/// without pumping messages, for testing the hang watchdog), command (runs the registered command of that
+/// without pumping messages, for testing the hang watchdog), longestpass (nothing, or milliseconds: logs whether each pass since the last such step was shorter), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
 /// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), battlepan (a map pixel and a speed for the menu battle's camera), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), leftovers (logs what of the last game is still there) and quit.
@@ -1816,6 +1835,10 @@ void UIScript_Tick(Rml::Context * context)
 	if (context == nullptr) {
 		return;
 	}
+
+	long long const pass = Monotonic_Milliseconds();
+	LongestPass = LastPass > 0 ? std::max(LongestPass, pass - LastPass) : 0;
+	LastPass = pass;
 
 	WaitTicks = std::max(0, WaitTicks - 1);
 	while (Next < Steps.size()) {

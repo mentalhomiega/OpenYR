@@ -1,0 +1,13 @@
+; A trigger that waits for a super weapon (event 75) and fires another one (action 505 of Phobos). The next trigger that waits for the
+; first weapon must still spring, and so must the one that waits for the second.
+; Expected: at 100 the lines "super NukeSpecial fired" and "super IronCurtainSpecial fired", then ATEV1 (the nuke, which fires the Iron
+; Curtain), ATEV2 (the nuke) and ATEV3 (the Iron Curtain) spring, and ATEV4 (the Chronosphere) never. Before, ATEV2 did not spring.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/trigaction-phobos-super-events.txt -Uncapped -StopAfterSteps -Seconds 60 -Filter "AUTOTEST   (tagevent|sprung ATEV|trigactionline)|SUPER .* fired|Exception"
+30 command CenterBase
+40 tagactions 1,505,0,0,1,0,56,36,A
+41 tagevent general 75,0,0
+42 tagevent general 75,0,0
+43 tagevent general 75,0,1
+44 tagevent general 75,0,3
+100 trigactionline 1,505,0,0,0,0,70,50,A
+160 quit

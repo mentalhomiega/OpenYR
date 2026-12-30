@@ -265,7 +265,7 @@ char const * Gpu_Drawing_Text(void)
 	if (!Options.GpuRender) {
 		return("off");
 	}
-	return(Modern_Interface() && Video_Map_Layer_Supported() ? "on" : "on, not in use");
+	return(Gpu_Draws_Map() ? "on" : "on, not in use");
 }
 
 

@@ -1,5 +1,5 @@
 ---
-title: Computer anti-aircraft defenses that keep up
+title: Computer players match anti-aircraft defenses to enemy aircraft
 category: feature
 release: 0.2.0
 targets:
