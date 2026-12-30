@@ -65,7 +65,9 @@ Refineries go to the side of the base where the most ore lies. The kind and the 
 
 ## The units
 
-Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 40 percent of its rating, and one that does well more, up to 160 percent. Prerequisites and build limits hold as they do for a person. With 300 soldiers and vehicles the house makes no more until some are lost.
+Each type is rated by how well its price trades against the enemies on the record, from its weapons' damage, [`Verses`](/keys/verses/), rate of fire and range, its armor and its strength. Enemies it has not seen are stood in for by what its own side can build. A type the house has many of counts for less, so the army stays mixed. What a type destroyed and lost in this match counts as well: a type that keeps dying for nothing is made less, down to 15 percent of its rating, and one that does well more, up to 200 percent. Prerequisites and build limits hold as they do for a person. With 300 soldiers and vehicles the house makes no more until some are lost.
+
+Soldiers on foot are at most 40 percent of the army once there is a war factory, 70 percent with more than 10,000 credits, and any part of it with more than 12,000. A type trades at 400 percent at best, which is also what counts against an enemy that cannot harm it. For a type that flies, such an enemy counts as an even trade. A house makes no aircraft once its best type destroyed clearly less than it cost, unless its army cannot walk to the enemy.
 
 A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for half of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
 
@@ -82,11 +84,11 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - The odds of an attack count the enemies known at its target and a third of the known ones elsewhere, as some of those come to help. Until its first attack on the ground has arrived, the computer player takes the enemies to have at least three quarters of what its own army is worth, and three fifths of what is missing to stand at the target. After each attack it corrects its estimate by the most enemies that were around its soldiers at one time, between half and three times. When its patience is over, half of what it adds counts, then a third, and so on.
 - An army that has not attacked for 3 minutes also takes a target with few guards when the odds at the other one are too low, and goes with less than the plan's `MinValue`, down to 3,000 credits.
 - An attack of 20 soldiers or more turns back when fewer than 40 percent of them are left, unless its odds are still 200 or better.
+- In a battle, on the attack and at the base, each soldier shoots at the armed enemy in its reach that falls soonest for its price, and no more of them shoot at one enemy than it takes. They leave a target only for one that is worth half as much again.
 - When three or more of its soldiers outrange a defense at the target, these shoot first, for up to 90 seconds.
 - Soldiers that fly attack as a group of their own. Only enemies that can shoot at aircraft count in their odds and on their way.
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
-- In a battle, on the attack and at the base, each soldier shoots at the armed enemy in its reach that falls soonest for its price, and no more of them shoot at one enemy than it takes. They leave a target only for one that is worth half as much again.
 
 ## Weapons that hit friends
 

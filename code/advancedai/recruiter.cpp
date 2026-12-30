@@ -43,6 +43,8 @@ using AdvancedAIRoles::RoleType;
 constexpr int EXPECTED_WORTH = 3000;
 // The soldiers who cannot leave an island are only worth their price as its guard, in credits.
 constexpr int ISLAND_GUARD = 5000;
+// Aircraft that did worse than this so far, in percent, are not made any more while the army can walk to the enemy.
+constexpr int LEAST_FROM_AIRCRAFT = 60;
 
 
 template<typename F>
@@ -198,7 +200,7 @@ static int Aircraft_Berths(HouseClass const & house)
 }
 
 
-TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind) const
+TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind, ReachType reach) const
 {
 	// More than this many only stand in each other's way.
 	constexpr int MOST = 300;
@@ -232,6 +234,9 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 			craft += Count_Of(house, *rank.Type);
 		}
 		if (money < 2000 || craft >= Aircraft_Berths(house)) {
+			return(NULL);
+		}
+		if (reach == ReachType::ANY && !Ranks[kind].empty() && Experience_With(*Ranks[kind].front().Type) < LEAST_FROM_AIRCRAFT) {
 			return(NULL);
 		}
 	}

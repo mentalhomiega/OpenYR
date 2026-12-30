@@ -42,7 +42,7 @@ class RecruiterClass
 		void Remember(TechnoTypeClass const & type, int destroyed, int lost);
 
 		// The type to make next, or NULL to make nothing now.
-		TechnoTypeClass const * Choose(HouseClass & house, KindType kind) const;
+		TechnoTypeClass const * Choose(HouseClass & house, KindType kind, ReachType reach) const;
 
 		template<typename S>
 		void Serialize(S & stream)
