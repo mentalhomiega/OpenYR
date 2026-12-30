@@ -186,8 +186,12 @@ struct GpuBlit
 };
 
 
-// The most bytes the atlas holds; the GPU keeps it in the top rows of the index texture.
-inline constexpr std::size_t GPU_ATLAS_BYTES = 2048 * 4096;
+// The most bytes the atlas holds; the GPU keeps it in the top rows of the index texture. A blit may start at any byte of
+// it, and the shader reads the place as a float, which holds every whole number only up to this one.
+inline constexpr std::size_t GPU_ATLAS_BYTES = 4096 * 4096;
+
+// The pictures in a pass's pixel arena start at multiples of this, so that a float holds their places beyond the atlas.
+inline constexpr std::size_t GPU_ARENA_ALIGN = 4;
 
 // A voxel object prepared for the GPU, which identical objects can share.
 struct GpuVoxelPrepared

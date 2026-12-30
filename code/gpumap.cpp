@@ -1375,9 +1375,11 @@ static char const * Pass_Misfit(GpuMapPass const & pass)
 	if (ATLAS_ROWS + arenarows > (std::size_t)TEXTURE_LIMIT || zshaperows > (std::size_t)TEXTURE_LIMIT) {
 		return("arena rows");
 	}
-	// Arena offsets reach the shader as floats, which hold every whole number only up to 2^24.
+	// Arena offsets reach the shader as floats, which hold every whole number up to 2^24, and beyond it every multiple of
+	// GPU_ARENA_ALIGN up to GPU_ARENA_ALIGN times as far.
 	std::size_t const exact = std::size_t(1) << 24;
-	if (GPU_ATLAS_BYTES + list.PixelArena.size() > exact || list.ZShapeArena.size() > exact) {
+	static_assert(GPU_ATLAS_BYTES <= exact);
+	if (GPU_ATLAS_BYTES + list.PixelArena.size() > exact * GPU_ARENA_ALIGN || list.ZShapeArena.size() > exact) {
 		return("arena size");
 	}
 	for (GpuRing const * ring : { &pass.DepthRing, &pass.AlphaRing, &pass.BaseRing }) {
@@ -1887,16 +1889,35 @@ struct CloakCount
 
 static CloakCount _CloakCount;
 
+// The most waves and rippled cloaks together in one pass; a cloak past it is drawn without the ripple.
+static int const RIPPLED_CLOAK_LIMIT = 8;
 
-// Starts the pass's next view, which copies the target as the draws before it left it; a draw in the view reads the copy
-// as s_snapshot. A sonic wave, an ion blast and a rippled cloak each take one of the VIEW_MAPWAVE views.
-static bgfx::ViewId Begin_Snapshot_View(bgfx::ViewId view, Rect const & area, float const * projection, int scale)
+
+// The part of the target, in pixels of the area, that a blit which draws from s_snapshot reads there: its own rectangle
+// and as far around it as fs_mapdraw.sc and fs_voxelscene.sc move the pixel they take.
+static Rect Snapshot_Part(GpuBlit const & blit, Rect const & area)
+{
+	int const around = 3;
+	// An ion blast holds the rows to the pixel it takes in a byte.
+	int const below = blit.Class() == GPU_BLIT_LINE && blit.LineKind == GPU_LINE_ION ? 255 : around;
+	Rect const read(blit.X - area.X - around, blit.Y - area.Y - around, blit.Width + 2 * around, blit.Height + around + below);
+	return(Intersect(read, Rect(0, 0, area.Width, area.Height)));
+}
+
+
+// Starts the pass's next view, which copies the part of the target that the blit reads as the draws before it left it;
+// the blit's draw in the view reads the copy as s_snapshot. A sonic wave, an ion blast, a ring glow and a rippled cloak
+// each take one of the VIEW_MAPWAVE views.
+static bgfx::ViewId Begin_Snapshot_View(bgfx::ViewId view, GpuBlit const & blit, Rect const & area, float const * projection, int scale)
 {
 	view = (bgfx::ViewId)(view == VIEW_MAPDRAW ? VIEW_MAPWAVE : view + 1);
 	Set_Map_View(view, _Target, area, projection, scale);
 	// A view's blits run before its draws, so the copy holds everything drawn before this view.
-	if (Ensure_Snapshot()) {
-		bgfx::blit(view, _Snapshot, 0, 0, _TargetTexture);
+	Rect const part = Snapshot_Part(blit, area);
+	if (part.Is_Valid() && Ensure_Snapshot()) {
+		uint16_t const x = (uint16_t)(part.X * scale);
+		uint16_t const y = (uint16_t)(part.Y * scale);
+		bgfx::blit(view, _Snapshot, x, y, _TargetTexture, x, y, (uint16_t)(part.Width * scale), (uint16_t)(part.Height * scale));
 	}
 	return(view);
 }
@@ -2065,8 +2086,8 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 	bgfx::ViewId view = VIEW_MAPDRAW;
 	_DrawnBlits = (int)list.Blits.size();
 	_QuadDraws = 0;
-	// The views left for rippled cloaks once every sonic wave and ion blast has its own.
-	int ripple_views = GpuVoxel_Cloak_Ripple() ? VIEW_MAPWAVE_LAST - VIEW_MAPWAVE + 1 - Count_Waves(list) : 0;
+	// The cloaks that may still ripple: a pass with many waves shows fewer.
+	int ripple_views = GpuVoxel_Cloak_Ripple() ? RIPPLED_CLOAK_LIMIT - Count_Waves(list) : 0;
 	_CloakCount = CloakCount();
 	static VoxelBatches batches;
 	auto const bind_stores = [ring]() { Bind_Stores(ring); };
@@ -2144,7 +2165,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 			if (rippled) {
 				ripple_views--;
 				_CloakCount.Rippled++;
-				view = Begin_Snapshot_View(view, area, projection, scale);
+				view = Begin_Snapshot_View(view, blit, area, projection, scale);
 				Ripple_Blit(drawn, blit);
 			}
 			auto const bind = [ring, world, rippled]() {
@@ -2183,7 +2204,7 @@ static void Submit_Draws(GpuDrawList const & list, std::vector<int> const & orde
 			}
 		}
 		if (Reads_Snapshot(kind)) {
-			view = Begin_Snapshot_View(view, area, projection, scale);
+			view = Begin_Snapshot_View(view, list.Blits[order[i - 1]], area, projection, scale);
 			bgfx::setTexture(SLOT_COUNT + 1, _SnapshotSampler, _Snapshot);
 		}
 		if (i > 0 && keep_voxel_top) {

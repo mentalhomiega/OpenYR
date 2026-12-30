@@ -241,7 +241,7 @@ On the big-map crossing, `frame.pathfind` is 68% of `frame.logic` (about 2.3 of 
 
 Two changes leave every path as it was.
 
-- Corridor cache. A first-try zone search for a unit that does not avoid threats depends only on its start and goal zones on the three levels, its movement zone and the zone graph. `AStarClass::Find_Path_Hierarchical` keeps the result of such a search in a 1,024-slot table and, on a repeat, writes the same path lists, counts and corridor stamps without searching. Retries (banned edges), failures and threat-avoiding units are never cached. Every function that changes the zone graph calls `Search.Invalidate_Hierarchical_Cache`; so do `AStarClass::Reset` and `Update_Map_Dimensions`. On the big-map crossing 88% of lookups hit.
+- Corridor cache. A first-try zone search depends only on its start and goal zones on the three levels, its movement zone and the zone graph, and for a unit that avoids threats also on how much it avoids them and on its house's threat map (`HouseClass::ThreatMapID` names the state of that map). `AStarClass::Find_Path_Hierarchical` keeps the result of such a search in a 1,024-slot table and, on a repeat, writes the same path lists, counts and corridor stamps without searching. A failed search is kept too, and a repeat returns the failure. Retries (banned edges) are never cached. Every function that changes the zone graph calls `Search.Invalidate_Hierarchical_Cache`; so do `AStarClass::Reset` and `Update_Map_Dimensions`. On the big-map crossing 88% of lookups hit.
 - Prefetch. When the cell search expands a node, it starts the cache misses for the eight neighbours' cells, zone entries and visit stamps together before it reads them.
 
 Two environment variables are for debugging. `OPENYR_ASTAR_CACHE=0` turns the cache off. `OPENYR_ASTAR_CHECK=1` runs the real zone search beside every hit and logs `AStar cache check: ... differences` every 5,000 comparisons and a `DIFFERENCE` line for any mismatch. The big-map crossing compared 45,000 hits and ALL02 40,000 hits with no difference.
@@ -748,7 +748,7 @@ A sampling profiler and counters in the recorder found these costs in one pass o
 
 The changes:
 
-- Light shapes in the atlas. A spot light's blit reads its shape from the shape atlas ([GPU_MAP.md](GPU_MAP.md#limits)), which now holds 8 MB. With the larger atlas a pass can hold 8,388,608 bytes of blit pixels outside it, where it held 12,582,912.
+- Light shapes in the atlas. A spot light's blit reads its shape from the shape atlas ([GPU_MAP.md](GPU_MAP.md#limits)), which then held 8 MB and holds 16 MB [now](#pictures-past-eight-megabytes). With the larger atlas a pass can hold 8,388,608 bytes of blit pixels outside it, where it held 12,582,912.
 - Kept translator stacks. The stacks stay from pass to pass and go up only when they gain a table ([GPU_MAP.md](GPU_MAP.md#limits)).
 - Key hash. `Prep_Key_Hash` hashes the key four bytes at a time in two 32-bit halves. The key is still compared byte for byte when it is found.
 - Layer lists. `GpuVoxel_Submit` fills the per-part layer lists of the pass before instead of allocating about 390 lists a pass.
@@ -1854,7 +1854,7 @@ The table under "The round as a whole" has the rates of EHEAD and ERAGE.
 
 ### A full atlas
 
-The atlas of shape and vehicle pictures holds 8 MB. EHEAD adds 700 to 1,000 pictures, 7.6 MB, every 50 frames,
+The atlas of shape and vehicle pictures held 8 MB. EHEAD adds 700 to 1,000 pictures, 7.6 MB, every 50 frames,
 all of them different, so the atlas fills and is emptied about that often. In the pass that filled it every
 picture was copied into the pass's arena, the ones the atlas held too. On Soviet 23 (SFATAL) at the hardest
 difficulty, at the 7120x4005 view that only Debug mode reaches, that copy passed the limit of a pass and the
@@ -1875,7 +1875,7 @@ whole ground layer twice. EGODSEND has three `GAGAP` and five `NASAM` buildings 
 every frame, eight areas a frame.
 
 `Tactical::Render_Buildings` and `Render_Terrain` now collect the ground objects near the areas once and test
-each area against those. Two runs each, alternated:
+each area against those (since [one walk for both](#one-walk-of-the-ground-objects), `Ground_Objects_In`). Two runs each, alternated:
 
 | EGODSEND sweep | Before | After |
 |---|---|---|
@@ -2267,6 +2267,113 @@ time by the clock, and two runs of the old build differ in the same way.
   `ETOTAL` (2%).
 - The comparison of the frame surface with the last upload (`TileDiffClass::Compare`) and the write watch are each
   2 to 6% of a frame.
+
+## The missions of Foehn Rising, December 2026
+
+Foehn Rising is a mission pack for Mental Omega with a name for being heavy to run. We ran its 34 missions for 8,000
+to 12,000 frames each with a script that starts their battles, at 3840x2160 and the furthest zoom, beside `ETOTAL`
+measured in the same way. Other work ran on the machine, so times say little: the figures are cycles of the game
+thread (`QueryThreadCycleTime`), and each change was measured with the old and the new build running at the same
+moment. The hash lines of every pair are the same.
+
+A frame of the heaviest thousand frames cost 18 to 1,613 million cycles in the 34 missions and 76 million in
+`ETOTAL`; 18 missions were above `ETOTAL`. The two at the top, `EBURIAL3` and `FBURIAL3`, and `FMEDAL` for a while, were
+heavy through our own limit on waves. The next ones, `FAPOCA`, `FAPOCA2`, `EBURIAL` and `SHOLY`, are heavy through what
+the maps hold. `FAPOCA` and `FAPOCA2` have about 2,100 structures and 900 units, soldiers and aircraft.
+
+| Step | Where | Before to after |
+|---|---|---|
+| more than eight waves of a picture | `EBURIAL3`, frames 1,500 to 5,600 | all work to 0.45, draw to 0.28 (one pair, with the walk and the failed corridors) |
+| an atlas of 16 MB | `FBURIAL3`, frames 1,500 to 2,600 | all work to 0.860 +/- 0.002, draw to 0.757 +/- 0.007 (two pairs) |
+| failed corridors, one walk | `FFATE`, frames 1,500 to 4,000 | logic to 0.987 +/- 0.001, draw to 0.967 +/- 0.001 (two pairs) |
+| corridors of units that avoid threats | `EBURIAL3`, frames 1,500 to 3,200 | logic to 0.959 +/- 0.010 (two pairs) |
+| the ground tile loop | a redraw of the whole view, `FAPOCA2` | 0.846 and 0.848 (two pairs of 40 redraws) |
+| changed areas in a whole redraw | frame 3,544 of `FAPOCA`, 24,629 cells marked | 0.67 (one pair) |
+| the palettes of a tint | one tint change, `FAPOCA2` | 0.620 and 0.624 (two pairs of 40 changes) |
+
+All steps together, one pair a mission (two for `ETOTAL`), from frame 1,500 on:
+
+| Mission, last frame | All work | Logic | Draw | Pictures over 420 million cycles of drawing |
+|---|---|---|---|---|
+| `EBURIAL3`, 5,600 (without the threat corridors) | 0.445 | 0.982 | 0.284 | |
+| `FBURIAL3`, 5,200 | 0.916 | 0.980 | 0.856 | 37 to 9 |
+| `FAPOCA2`, 5,200 | 0.921 | 0.977 | 0.882 | 20 to 18 |
+| `FAPOCA`, 5,000 | 0.950 | 1.011 | 0.904 | 15 to 14 |
+| `EBURIAL`, 3,000 | 0.982 | 1.005 | 0.948 | 4 to 4 |
+| `ETOTAL`, 4,000 | 0.993 +/- 0.001 | 0.995 +/- 0.002 | 0.990 +/- 0.002 | |
+
+A single pair is good to about 0.02. The slowest pictures of `FAPOCA` and `FAPOCA2` went from 9,300 and 9,517 to 2,834
+and 2,567 million cycles, and the slowest logic step of `FAPOCA2`, the tint of frame 5,086, from 922 to 249.
+
+### More than eight waves
+
+A pass with more than eight sonic waves, magnetic beams, shockwaves and ring glows was composed in software, because
+each takes a copy of the picture and there were eight views for them. `EBURIAL3` had 1,629 such passes in 8,000
+frames and `FBURIAL3` 804. There are 128 views now ([GPU_MAP.md](GPU_MAP.md#limits)).
+
+### Pictures past eight megabytes
+
+These missions show so many different animations that the atlas of 8 MB filled in up to a thousand passes of a run.
+In `FBURIAL3` 25 passes in a row then needed more than 8 MB of their own and were drawn in software (`arena size`). A
+place in the index texture reaches the shader as a float, which holds every whole number only up to 16,777,216. The
+atlas takes all of these places now. The pictures of a pass lie behind it and start at multiples of four, which a
+float holds up to four times that.
+
+### One walk of the ground objects
+
+The background pass walked the ground layer once for the terrain objects and once for the structures of the redrawn
+areas, and asked for the place of each picture again in every area. `Ground_Objects_In` finds both in one walk, loads
+ahead, and keeps the places.
+
+A pass that redraws the whole view also drew the marked cells' and dirty areas' structures, terrain objects,
+overlays and shadows a second time. It now drops these areas first. The pictures are the same at 11 frames each of
+`ETOTAL` and `FAPOCA`, but for the message list and the sidebar, which run by the clock.
+
+### The ground tile loop
+
+`IsometricTileTypeClass::Draw_Tile` was 47% of a redraw of the whole view. Its loop kept its cursors in a global
+struct, so each pixel read and wrote them in memory. In the round on [areas redrawn in every
+frame](#areas-redrawn-in-every-frame-december-2026) locals gained 1% of a frame, since few tiles are drawn then. A
+depth test of eight pixels at a time gained 0.5% and 4.5% more in two pairs, within the noise, and we left it out.
+
+### Corridors that were searched again
+
+The slowest logic steps came when an attack began. A unit out of range goes through the places it could fire from and
+asks `AStarClass::Test_Cell_Walk` for the way to each, up to two corridor searches for each of dozens of places. In
+`EBURIAL3` 80% of a step of 3,800 million cycles went there. Two kinds of search were never remembered: those that
+failed, and those of units that avoid threats. Both are now. The second kind also depends on the house's threat map,
+so `HouseClass::Note_Threat_Change` gives the map a new number whenever a value in it may change, and the number is
+part of the key. The search leaves out areas the unit cannot enter before it works out the threat of the step.
+
+| Logic step, million cycles | Before | After |
+|---|---|---|
+| `EBURIAL3`, frame 2,730 | 3,719 / 3,808 | 972 / 956 |
+| `EBURIAL3`, frame 2,736 | 2,332 / 2,228 | 955 / 1,005 |
+| `EBURIAL3`, frame 3,074 | 1,734 / 1,857 | 495 / 524 |
+| `FFATE`, frame 1,444 (failed searches) | 1,335 / 1,444 | 498 / 539 |
+
+With `OPENYR_ASTAR_CHECK=1` the real search ran beside 105,000 remembered corridors of `EBURIAL3`, with threats and
+without, and 115,000 before that without them: no difference.
+
+### The palettes of a map tint
+
+Maps change the light with Retint Red, Green and Blue in a row in one trigger, 66 times in this pack. Each built every
+palette again and marked the whole view. Only the last of such a row does so now
+(`tests/autotest/retint-three-actions.txt`), and `Adjust_Color` works on eight colours at a time.
+
+### Open after this round
+
+- An order that sends a large force to one far goal. At frame 2,834 of `EBURIAL` about 170 units each searched some
+  25,000 cells, 8,000 million cycles in one step. No corridor leads to that goal although the way exists, so every
+  unit falls back to the search of the whole map, as in the original game. The searches succeed and start in
+  different places, so nothing can be shared without changing paths. [`ParallelPaths`](#parallel-path-searches)
+  spreads them over threads, at the price of a rule that changes paths.
+- A redraw of the whole view is still the slowest picture: 1,700 to 2,800 million cycles, for a reveal, a tint or a
+  jump of the camera. Drawing the tile layer on the graphics card ([GPU_DRAW_ALL.md](GPU_DRAW_ALL.md)) removes most of
+  a reveal or a jump, but not of a tint: with `GpuTerrain=yes` a tint cost the same as
+  without in two runs each, since the layer is dropped when a palette table changes before its draws are taken. Both
+  runs also had 30 passes refused with `submit failed` before frame 600, whose cause we have not looked for.
+- The target scans of about 2,000 structures, 44% of the logic of `FAPOCA`.
 
 ## Build variants
 

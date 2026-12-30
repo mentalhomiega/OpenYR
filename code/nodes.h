@@ -53,12 +53,6 @@ struct CellNode {
 
 struct AStarHierarchicalNode {
 	/*
-	 * This is the node's own slot in the pool the search hands nodes out from, and it is
-	 * what the nodes reached through this one record as their ParentIndex.
-	 */
-	int PoolIndex;
-
-	/*
 	 * This is the index within the node pool of the node that this one was reached from,
 	 * or -1 for the node the search started at. When the destination is reached, the
 	 * corridor is recovered by following these back to the start.
@@ -72,26 +66,9 @@ struct AStarHierarchicalNode {
 	int SubzoneID;
 
 	/*
-	 * This is the accumulated cost of reaching the subzone -- its passability, the threat
-	 * the house sees along the way, and a small penalty for crossing a block boundary.
-	 * The queue is ordered by it, cheapest first.
-	 */
-	float Score;
-
-	/*
 	 * This is the number of subzones between this node and the start of the search. It
 	 * gives the length of the finished corridor without having to walk the parent chain
 	 * to count it.
 	 */
 	int Depth;
-
-	AStarHierarchicalNode(void) {}
-
-	bool operator==(const AStarHierarchicalNode & other) const { return((double)Score == (double)other.Score); }
-	bool operator!=(const AStarHierarchicalNode & other) const { return((double)Score != (double)other.Score); }
-	bool operator<(const AStarHierarchicalNode & other) const { return((double)Score < (double)other.Score); }
-	bool operator>(const AStarHierarchicalNode & other) const { return((double)Score > (double)other.Score); }
-	bool operator<=(const AStarHierarchicalNode & other) const { return((double)Score <= (double)other.Score); }
-	bool operator>=(const AStarHierarchicalNode & other) const { return((double)Score >= (double)other.Score); }
-
 };

@@ -3340,14 +3340,22 @@ bool TActionClass::TAction_JUMP_CAMERA(HouseClass * , ObjectClass * , TriggerCla
 }
 
 
+// Whether the trigger's next action sets a part of the lighting tint too. Maps set red, green and blue in three
+// actions in a row, and each application builds every palette again, so only the last of them applies the tint.
+static bool Is_Retint_Next(TActionClass const * next)
+{
+	return(next != NULL && (next->Action == TACTION_RETINT_RED || next->Action == TACTION_RETINT_GREEN || next->Action == TACTION_RETINT_BLUE));
+}
+
+
 /// <summary>
 /// Sets the red part of the scenario's lighting tint to the action's number, in hundredths, and
-/// tints terrain and objects in it at once.
+/// tints terrain and objects in it at once, or with the next action when that one sets the tint too.
 /// </summary>
 /// <returns>bool; Always true.</returns>
 bool TActionClass::TAction_RETINT_RED(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	IonStormClass::Retint(Data.Value, Scen->GreenTint, Scen->BlueTint);
+	IonStormClass::Retint(Data.Value, Scen->GreenTint, Scen->BlueTint, !Is_Retint_Next(Next));
 	return(true);
 }
 
@@ -3358,7 +3366,7 @@ bool TActionClass::TAction_RETINT_RED(HouseClass * , ObjectClass * , TriggerClas
 /// <returns>bool; Always true.</returns>
 bool TActionClass::TAction_RETINT_GREEN(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	IonStormClass::Retint(Scen->RedTint, Data.Value, Scen->BlueTint);
+	IonStormClass::Retint(Scen->RedTint, Data.Value, Scen->BlueTint, !Is_Retint_Next(Next));
 	return(true);
 }
 
@@ -3369,7 +3377,7 @@ bool TActionClass::TAction_RETINT_GREEN(HouseClass * , ObjectClass * , TriggerCl
 /// <returns>bool; Always true.</returns>
 bool TActionClass::TAction_RETINT_BLUE(HouseClass * , ObjectClass * , TriggerClass * , Cell const & )
 {
-	IonStormClass::Retint(Scen->RedTint, Scen->GreenTint, Data.Value);
+	IonStormClass::Retint(Scen->RedTint, Scen->GreenTint, Data.Value, !Is_Retint_Next(Next));
 	return(true);
 }
 
