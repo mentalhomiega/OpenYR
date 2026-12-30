@@ -4289,7 +4289,7 @@ static void Groupmove_Step(StepType const & step)
 
 // groupstrike <TypeID|*> x y radius <TargetTypeID> [target radius]: the player's armed objects of the type within radius cells of x,y
 // each attack the object of the target type that is nearest to them, within the target radius (12) of themselves. Two of them share a
-// target only when there are more of them than targets. One whose mind control is full is left alone, since a new
+// target only when there are more of them than targets. One that controls an object of the target type is left alone, since a new
 // target would set its captive free, and so is one that still has a live target of that type.
 static void Groupstrike_Step(StepType const & step)
 {
@@ -4300,7 +4300,9 @@ static void Groupstrike_Step(StepType const & step)
 	For_Technos(
 		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)) && techno->Is_Weapon_Equipped());},
 		[&](TechnoClass * techno) {
-			if (techno->CaptureManager && techno->CaptureManager->Cannot_Control_Any_More()) return;
+			for (int index = 0; techno->CaptureManager && index < techno->CaptureManager->Controlled_Count(); index++) {
+				if (stricmp(techno->CaptureManager->Controlled(index)->TClass->Name(), name.c_str()) == 0) return;
+			}
 			TechnoClass * const target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
 			if (target != NULL && !PlayerPtr->Is_Ally(target) && stricmp(target->TClass->Name(), name.c_str()) == 0) {
 				taken.push_back(target);
