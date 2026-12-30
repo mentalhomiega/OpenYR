@@ -1,0 +1,26 @@
+; Two structures that fire an EM pulse super weapon at two places: a load between the orders and the shots leaves each its own place.
+; Expected: 201 hashcheck lines "same" and none with DIFFERS, and GeneburstP goes off at 9856,15488 and at 15488,11392, before and after the load.
+; Before the change both structures fired at the place of the last order after a load.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-keeps-pulse-target.txt -Mods MentalOmega -Uncapped -Seconds 120 -Filter "AUTOTEST detonate frame [0-9]+ GeneburstP|hashcheck frame .* (same|DIFFERS)|Exception"
+30 command CenterBase
+35 reveal
+40 credits 20000
+41 own NANRCT 35 54
+45 own YATECH 40 66
+46 own YATECH 58 34
+50 own YAGVLT 40 66
+51 own YAGVLT 58 34
+60 enemy E2 60 44
+61 enemy E2 61 45
+62 enemy E2 38 60
+63 enemy E2 39 60
+64 paralyze E2 600
+200 grant MutationSpecial
+201 fire MutationSpecial 60 44
+202 grant MutationSpecial
+203 fire MutationSpecial 38 60
+205 hashcheck 1
+206 command QuickSave
+406 command QuickLoad
+408 quit

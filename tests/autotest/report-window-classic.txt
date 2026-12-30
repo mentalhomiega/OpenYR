@@ -1,0 +1,15 @@
+; The text about privacy in the Report Problem window takes five lines in the font of the classic menu style, and the line under it used to
+; be drawn over the fifth. The overflow step also used to skip every window of that style, as their frame clips what is in it.
+; Expected: "AUTOTEST overflow total report 0".
+; Regress: uncut the ui steps go on after the last frame step
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/report-window-classic.txt -Width 1280 -Height 720 -Seconds 90 -MenuStyle Classic -Filter "AUTOTEST overflow|UISCRIPT|Exception"
+ui wait 2000
+ui command Options
+ui waitfor resume 20
+ui wait 500
+ui click report
+ui waitfor words 20
+ui wait 1500
+ui overflow report
+ui shot report
+ui quit

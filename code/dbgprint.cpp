@@ -14,6 +14,7 @@
 #include "always.h"
 
 #include "dbgprint.h"
+#include "except.h"
 
 #include "opents_build.h"
 #include "win.h"
@@ -240,6 +241,11 @@ static void Init_Locked(void)
 		return;
 	}
 	DebugInitDone = true;
+
+	// A log of the copy that writes a minidump would be taken for the newest log of the game.
+	if (strstr(GetCommandLineA(), EXCEPTION_DUMP_WRITER_SWITCH) != NULL) {
+		return;
+	}
 
 	char path_to_exe[MAX_PATH];
 	char drive[_MAX_DRIVE];

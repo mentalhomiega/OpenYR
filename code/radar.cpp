@@ -751,8 +751,7 @@ void RadarClass::Init_For_House(void)
 
 	// A side that uses the Yuri file names draws its radar logo from RADARY.SHP in the colors of
 	// RADARYURI.PAL; one whose archives lack either file keeps the RADAR.SHP logo.
-	SideType const side = Prepared_Side();
-	if (side >= 0 && side < Sides.Count() && Sides[side]->Uses_Yuri_File_Names()) {
+	if (Prepared_Side_Uses_Yuri_Names()) {
 		void const * shape = MFCD::Retrieve("RADARY.SHP");
 		void const * colors = MFCD::Retrieve("RADARYURI.PAL");
 		if (shape != NULL && colors != NULL) {

@@ -543,7 +543,10 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 	double const entered = Startup_Milliseconds();
 	Startup_Trace_Begin();
 
-	// First, so that everything after it is covered, including the rest of this function.
+	// Does not return in a copy that a stalled or crashed game started to write its minidump.
+	Exception_Run_Dump_Writer();
+
+	// Before everything else, so that it is covered, including the rest of this function.
 	Install_Exception_Handler();
 
 	// Round toward zero for the whole run, as gamemd does (WinMain 0x006BBFC1; _ftol 0x007C5F00

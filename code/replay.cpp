@@ -19,7 +19,6 @@
 #include "_tactica.h"
 #include "autotest.h"
 #include "beacon.h"
-#include "building.h"
 #include "ccfile.h"
 #include "data.h"
 #include "crc.h"
@@ -45,7 +44,6 @@
 #include "opents_build.h"
 #include "planning.h"
 #include "playerdisplay.h"
-#include "radsite.h"
 #include "replaylist.h"
 #include "replaysnaps.h"
 #include "rules.h"
@@ -56,7 +54,6 @@
 #include "statehash.h"
 #include "strutil.h"
 #include "tactical.h"
-#include "tracker.h"
 #include "watchlive.h"
 #include "watchstats.h"
 #include "watchtable.h"
@@ -155,11 +152,8 @@ struct BesideType
 	int MaxAhead = 0;
 	int DesiredFrameRate = 0;
 	int GameSpeed = 0;
-	std::size_t StateBytes = 0;		// The saved game ends here in the content of a snapshot. The subzones of the map follow it.
 	std::any Counts;
 	std::vector<BeaconClass> Beacons;
-	ObjectOrder Order;
-	std::vector<std::pair<int, int>> RadiationTimers;
 };
 
 // Where the watcher of a recording can go back to. The match can also start again, from Start and the options it had.
@@ -798,8 +792,6 @@ BesideType Collect_Beside(void)
 	beside.GameSpeed = Options.GameSpeed;
 	beside.Counts = Watch_Stats_Copy();
 	beside.Beacons = Beacons.Copy();
-	beside.Order = Object_Order_Copy();
-	beside.RadiationTimers = RadSiteClass::Copy_Timers();
 	return(beside);
 }
 
@@ -814,8 +806,6 @@ bool Put_Back_Beside(BesideType const & beside)
 	Options.GameSpeed = beside.GameSpeed;
 	Watch_Stats_Put_Back(beside.Counts);
 	Beacons.Put_Back(beside.Beacons);
-	Object_Order_Put_Back(beside.Order);
-	RadSiteClass::Put_Back_Timers(beside.RadiationTimers);
 	SimStateHash const hash = Compute_Sim_State_Hash();
 	return(hash.State == beside.Hash.State && hash.Targets == beside.Hash.Targets);
 }
@@ -829,10 +819,6 @@ void Take_Snapshot(void)
 		return;
 	}
 	BesideType beside = Collect_Beside();
-	beside.StateBytes = state.Content.size();
-	std::vector<int> const subzones = Map.Copy_Subzones();
-	unsigned char const * const bytes = reinterpret_cast<unsigned char const *>(subzones.data());
-	state.Content.insert(state.Content.end(), bytes, bytes + subzones.size() * sizeof(int));
 	std::size_t const size = state.Content.size();
 	Snapshots.Add(Frame, std::move(state), std::move(beside));
 	DebugString("REPLAY snapshot of frame %d in %.1f ms, %.1f MB, now %u with %.1f MB packed, one in %d frames\n", Frame, (Monotonic_Nanoseconds() - begin) / 1e6,
@@ -850,15 +836,7 @@ bool Restore_Snapshot(int frame)
 	SaveFileClass state;
 	bool whole = state.Unpack(snapshot->Image.get()) == SaveFileClass::RESULT_OK;
 	if (whole) {
-		std::size_t const length = snapshot->Extra.StateBytes;
-		std::vector<int> subzones((state.Content.size() - length) / sizeof(int));
-		std::memcpy(subzones.data(), state.Content.data() + length, subzones.size() * sizeof(int));
-		state.Content.resize(length);
-		whole = Restore_Save_File(state);
-		if (whole) {
-			Map.Put_Back_Subzones(subzones);
-			whole = Put_Back_Beside(snapshot->Extra);
-		}
+		whole = Restore_Save_File(state) && Put_Back_Beside(snapshot->Extra);
 	}
 	if (!whole) {
 		DebugString("REPLAY the snapshot of frame %d cannot be used\n", snapshot->Frame);

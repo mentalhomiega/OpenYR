@@ -436,7 +436,11 @@ void UIRmlViewClass::Reveal_To(float width)
 	Rml::Element * chrome = Doc->GetElementById("chrome");
 	if (chrome != nullptr && !Anchored) {
 		float full = reveal->GetBox().GetSize().x;
-		chrome->SetProperty(Rml::PropertyId::Position, Rml::Property(Rml::Style::Position::Relative));
+		// RmlUi keeps the offset of a relative box after the box becomes absolute again, which left an absolute chrome half a window to
+		// the right. An absolute one takes the same left and margin as it is.
+		if (chrome->GetPosition() != Rml::Style::Position::Absolute) {
+			chrome->SetProperty(Rml::PropertyId::Position, Rml::Property(Rml::Style::Position::Relative));
+		}
 		chrome->SetProperty(Rml::PropertyId::Width, Rml::Property(full, Rml::Unit::PX));
 		chrome->SetProperty(Rml::PropertyId::Left, Rml::Property(50.0f, Rml::Unit::PERCENT));
 		chrome->SetProperty(Rml::PropertyId::MarginLeft, Rml::Property(full * -0.5f, Rml::Unit::PX));
@@ -1122,16 +1126,22 @@ static void Set_Inner_Text(Rml::Element * panel, Rml::String const & text)
 
 // Shows the desc attribute of the setting an element belongs to in the page's description element, if the page has one.
 // A lobby's tip line (the element lobbytip) shows the same text, and goes empty when the pointer or the focus is on
-// something with none, so it never keeps the words of a control that is no longer pointed at.
+// something with none, so it never keeps the words of a control that is no longer pointed at. The description element of a
+// lobby belongs to its options window and shows nothing of the controls behind that window.
 static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 {
 	if (doc == nullptr) {
 		return;
 	}
 	Rml::String const text = Plain_Markup(Description_Of(doc, element));
-	Set_Inner_Text(doc->GetElementById("lobbytip"), text);
-	if (!text.empty()) {
-		Set_Inner_Text(doc->GetElementById("description"), text);
+	Rml::Element * const lobbytip = doc->GetElementById("lobbytip");
+	Rml::Element * const description = doc->GetElementById("description");
+	Set_Inner_Text(lobbytip, text);
+	Rml::Element const * const window = lobbytip != nullptr ? doc->GetElementById("options-window") : nullptr;
+	if (window != nullptr && element != nullptr && element->Closest("#options-window") == nullptr) {
+		Set_Inner_Text(description, Rml::String());
+	} else if (!text.empty()) {
+		Set_Inner_Text(description, text);
 	}
 }
 

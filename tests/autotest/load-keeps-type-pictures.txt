@@ -1,0 +1,11 @@
+; Every object type finds the same picture file after a saved game is loaded as in a new game. A file that has only a generic version
+; (second letter G), such as the working parts of the Grinder (YAGRND_A), was not found by a load, so the animation stayed invisible.
+; Expected: "typeart lost 0 changed 0" twice. Before the change the second one listed the types that had lost their picture.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-keeps-type-pictures.txt -Uncapped -Seconds 90 -Filter "AUTOTEST   typeart|Exception"
+30 command CenterBase
+35 reveal
+60 command QuickSave
+61 typeart
+70 command QuickLoad
+61 typeart
+75 quit

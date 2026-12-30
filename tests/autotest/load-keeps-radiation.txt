@@ -1,0 +1,24 @@
+; Radiation fades at the same frames after a load as without one. gamemd starts the time to the next fade anew on a load
+; (RadSiteClass::Load), so there a saved game loaded in the middle of it goes another way.
+; Expected: the same radlevel lines before and after the load at frame 400, and no hashcheck line with DIFFERS.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-keeps-radiation.txt -Uncapped -Seconds 90 -Filter "radlevel|hashcheck frame .* DIFFERS|Exception"
+30 command CenterBase
+35 reveal
+40 own DESO 68 24
+41 own GACNST 60 30
+42 own HTNK 69 25
+65 select DESO
+66 command DeployObject
+200 hit DESO:Super 99999
+236 hashcheck 1
+237 command QuickSave
+240 radlevel 68 24
+280 radlevel 68 24
+330 radlevel 68 24
+390 radlevel 68 24
+400 command QuickLoad
+240 radlevel 68 24
+280 radlevel 68 24
+330 radlevel 68 24
+390 radlevel 68 24
+402 quit

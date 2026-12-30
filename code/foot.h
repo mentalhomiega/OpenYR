@@ -176,14 +176,14 @@ class FootClass : public TechnoClass
 
 		/*
 		 * Orders recorded in planning mode, carried out in order once the house commits.
-		 * The queue is neither saved nor part of the checksum, so a loaded game has no plans.
+		 * The queue is saved, and it is not part of the checksum.
 		 */
 		DynamicVectorClass<PlannedOrderClass> PlannedOrders;
 
 		/*
 		 * The place the unit is heading for under the planned order it is carrying out, or an
 		 * invalid target when no planned order is in progress. The overlay draws it as the leg
-		 * in progress. Like PlannedOrders, it is not saved.
+		 * in progress.
 		 */
 		xTargetClass PlannedLeg;
 
