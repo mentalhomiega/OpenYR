@@ -1,0 +1,35 @@
+; A barracks, a war factory and a Cloning Vats selected together with Shift take one rally point from one click on the ground,
+; with Shift still held, with Alt held, and with no key (gamemd's BuildingClass::MouseOverCell, 0x447540, gives every factory
+; the move action whichever of the two keys is down, and CellClickedAction, 0x4436F0, sets the rally point for it).
+; Before the fix the click with Shift or Alt held left the three rally points as they were.
+; Run: scripts/run_autotest.ps1 -Build agent150 -Script src-agent150/tests/autotest/rally-shift-group.txt -Map XMP29U2.MAP -Seconds 120 -Filter "AUTOTEST|Exception"
+10 command CenterBase
+22 command DebugUnlockAll
+23 reveal
+30 view 60 33
+40 own GAPOWR 52 30
+41 own GAPILE 56 34
+42 own NACLON 62 30
+43 own GAWEAP 52 36
+100 windowcell click 56 34
+110 hold 10
+112 windowcell click 62 30
+116 windowcell click 53 37
+120 selected
+124 windowcell click 60 38
+130 release 10
+140 rallyof GAPILE
+141 rallyof NACLON
+142 rallyof GAWEAP
+150 selected
+160 hold 12
+164 windowcell click 64 36
+168 release 12
+180 rallyof GAPILE
+181 rallyof NACLON
+182 rallyof GAWEAP
+190 windowcell click 62 38
+200 rallyof GAPILE
+201 rallyof NACLON
+202 rallyof GAWEAP
+210 quit

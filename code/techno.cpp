@@ -7377,19 +7377,18 @@ ActionType TechnoClass::What_Action(Cell const & cell, bool check_fog, bool disa
 			return(ACTION_NOMOVE);
 		}
 
+		// A click sets the rally point whether or not the select or force-move key is held (BuildingClass::MouseOverCell, 0x447540).
+		// The force-move key packs up a factory that can move.
+		if (Is_Move_Override() && !disallow_force && !(altdown && Can_Player_Move())) {
+			return(ACTION_RALLY_TO_POINT);
+		}
+
 		if (shiftdown) {
 			return(ACTION_MOVE);
 		}
 
-		if (Is_Move_Override()) {
-
-			// A plain click sets the rally point; the force-move key keeps its move meaning.
-			if (!disallow_force && !altdown) {
-				return(ACTION_RALLY_TO_POINT);
-			}
-			if (!Can_Player_Move()) {
-				return(ACTION_NONE);
-			}
+		if (Is_Move_Override() && !Can_Player_Move()) {
+			return(ACTION_NONE);
 		}
 
 		if (Can_Player_Move()) {
