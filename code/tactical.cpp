@@ -3664,10 +3664,6 @@ void Tactical::Draw_Objects(bool forced)
 
 				if (rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT || rtti == RTTI_INFANTRY) {
 
-					/// The results of both calls are discarded.
-					obj->Destination_Coord();
-					obj->PositionCoord;
-
 					/*
 					 * A unit that has slipped back under the fog of war is not drawn at
 					 * all. What the player remembers of it is drawn by the fog layer.

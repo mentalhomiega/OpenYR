@@ -428,18 +428,29 @@ static bool Fetch_In_View(int x, int y, int index)
 // source. False means a pixel takes its colour from one that is not straight below it, which that call cannot say.
 static bool Wave_Shifts(char const * source, Rect const & rect, std::vector<unsigned char> & shifts)
 {
-	shifts.assign((std::size_t)rect.Width * rect.Height, 0);
+	// What each byte of a wave surface stands for; zero and below leave the pixel as it is.
+	unsigned char values[256] = {};
+	unsigned char bent[256] = {};
+	for (int index = 1; index <= SCHAR_MAX; index++) {
+		Point2D const & offset = SpiralIndexToScreenLUT[index];
+		if (offset.X != 0 || offset.Y <= 0 || offset.Y > 255) {
+			bent[index] = 1;
+		} else {
+			values[index] = (unsigned char)offset.Y;
+		}
+	}
+
+	shifts.resize((std::size_t)rect.Width * rect.Height);
+	unsigned char * shift = shifts.data();
 	for (int y = 0; y < rect.Height; y++) {
+		unsigned char const * const row = (unsigned char const *)source + (std::size_t)y * BlastSurfaceWidth;
+		unsigned char is_bent = 0;
 		for (int x = 0; x < rect.Width; x++) {
-			int const index = source[y * BlastSurfaceWidth + x];
-			if (index <= 0) {
-				continue;
-			}
-			Point2D const & offset = SpiralIndexToScreenLUT[index];
-			if (offset.X != 0 || offset.Y <= 0 || offset.Y > 255) {
-				return(false);
-			}
-			shifts[(std::size_t)y * rect.Width + x] = (unsigned char)offset.Y;
+			*shift++ = values[row[x]];
+			is_bent |= bent[row[x]];
+		}
+		if (is_bent) {
+			return(false);
 		}
 	}
 	return(true);
