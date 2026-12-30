@@ -1355,6 +1355,12 @@ static DWORD Write_Dump_From_Outside(char const * path, bool full_memory, DWORD 
 }
 
 
+bool Exception_Is_Dump_Writer(void)
+{
+	return(strstr(GetCommandLineA(), DUMP_WRITER_SWITCH) != NULL);
+}
+
+
 void Exception_Run_Dump_Writer(void)
 {
 	char const * const request = strstr(GetCommandLineA(), DUMP_WRITER_SWITCH);
