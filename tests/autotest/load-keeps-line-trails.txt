@@ -1,0 +1,18 @@
+; A vehicle and a projectile with a line trail (art UseLineTrail) keep drawing it after a saved game is loaded. The trail is not in the
+; save, so gamemd draws none for the rest of the object's life (ObjectClass::Load, 0x5F5EED clears it).
+; Expected: "trails lines 2" at frames 150 and 160, before and after the load at frame 170, and "lit" above 0 in all four lines.
+; Before the change the lines after the load read "lines 0 lit 0".
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-keeps-line-trails.txt -Mods MentalOmega -Uncapped -Seconds 90 -Filter "AUTOTEST   trails|Exception"
+30 command CenterBase
+35 reveal
+40 own JACKAL 52 36
+41 own JACKAL 52 40
+100 move JACKAL 66 44
+140 command QuickSave
+150 trails
+160 trails
+170 command QuickLoad
+150 trails
+160 trails
+180 quit
