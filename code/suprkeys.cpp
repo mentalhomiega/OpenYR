@@ -116,7 +116,7 @@ SuperWeaponKeys::SuperWeaponKeys(void) :
 	LightBlue(-1),
 	DeliverOwnerMode(int(DeliverOwner::Invoker)),
 	DeliverBaseNormal(true),
-	DeliverBuildups(false),
+	DeliverBuildups(true),
 	DropPodMinimum(-1),
 	DropPodMaximum(-1),
 	DropPodVeterancy(2.0f),
