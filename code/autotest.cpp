@@ -6483,6 +6483,7 @@ static void Enter_Step(StepType const & step)
 {
 	bool const enemy_enters = Word(step.Words, 5) == "enemy";
 	bool const ally_enters = Word(step.Words, 5) == "ally";
+	int const within = Word(step.Words, 5) == "within" ? std::atoi(Word(step.Words, 6).c_str()) : -1;
 	TechnoClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	if (building == NULL) {
 		building = Map[Cell(step.X, step.Y)].Cell_Unit();
@@ -6492,7 +6493,8 @@ static void Enter_Step(StepType const & step)
 		TechnoClass * techno = Technos[index];
 		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
 			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
-		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		bool const near_enough = within < 0 || Gamemd_Distance(techno->Center_Coord(), building->Center_Coord()) <= within * CELL_LEPTON;
+		if (techno->Is_Foot() && owned && near_enough && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			// The order a click on the structure gives (FootClass::Active_Click_With ACTION_ENTER), which starts the radio contact a transport needs.
 			techno->Player_Assign_Mission(MISSION_ENTER, NULL, building);
 		}
