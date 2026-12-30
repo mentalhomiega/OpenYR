@@ -1191,6 +1191,7 @@ class HouseClass : public AbstractClass
 		bool Has_Keep_Alive(bool explicit_only = false, bool buildings_only = false) const;
 		bool Has_Keep_Alive_Object(bool buildings_only) const;
 		bool Add_Reversed(TechnoTypeClass const * type);
+		bool Has_Reversed_Version(TechnoTypeClass const * type) const;
 
 		int Can_Build(ObjectTypeClass const * type, bool illegal, bool nofactory) const;
 		FactoryClass * Factory_Producing_This(ObjectTypeClass const * object) const;

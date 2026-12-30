@@ -187,6 +187,7 @@
 #include "simmath.h"
 #include "tube.hh"
 #include "agentbridge.h"
+#include "tevent.h"
 #include "watchview.h"
 
 #include <algorithm>
@@ -1621,8 +1622,10 @@ void UnitClass::Eject_Passengers(void)
 /// the type's ProtectedDriver.MinHealth keep their driver, as does one that wins the KillDriver.Chance roll.
 /// </summary>
 /// <param name="warhead">The warhead that hit the vehicle.</param>
+/// <param name="source">The object that fired it, if there was one.</param>
+/// <param name="source_house">The house that fired it, when no object did.</param>
 /// <returns>bool; Was the driver taken? When false, the vehicle is left as it was and takes the hit's damage.</returns>
-bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead)
+bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house)
 {
 	if (warhead == NULL || !Can_Lose_Driver(warhead->KillDriverBelowPercent)) {
 		return(false);
@@ -1650,7 +1653,7 @@ bool UnitClass::Kill_Driver(WarheadTypeClass const * warhead)
 		return(false);
 	}
 
-	return(Take_Driver(owner, warhead->IsKillDriverRemoveVeterancy));
+	return(Take_Driver(owner, warhead->IsKillDriverRemoveVeterancy, source, source_house));
 }
 
 
@@ -1679,8 +1682,10 @@ bool UnitClass::Can_Lose_Driver(double below_percent) const
 /// </summary>
 /// <param name="owner">The house that now owns the empty vehicle.</param>
 /// <param name="remove_veterancy">Does the vehicle go back to rookie?</param>
+/// <param name="source">The object that killed the driver, if there was one.</param>
+/// <param name="source_house">The house that killed the driver, when no object did.</param>
 /// <returns>bool; Did the vehicle change hands? When false, the passengers are out all the same.</returns>
-bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy)
+bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source, HouseClass const * source_house)
 {
 	Eject_Passengers();
 	if (MindControlledBy != NULL && MindControlledBy->CaptureManager) {
@@ -1699,6 +1704,9 @@ bool UnitClass::Take_Driver(HouseClass * owner, bool remove_veterancy)
 	if (remove_veterancy) {
 		Veterancy.Set_Rookie(true);
 	}
+
+	Spring_Tag_If_Waiting(*this, TEVENT_DRIVER_KILLED_BY_HOUSE, source, source_house);
+	Spring_Tag_If_Waiting(*this, TEVENT_DRIVER_KILLED, source, source_house);
 	return(true);
 }
 

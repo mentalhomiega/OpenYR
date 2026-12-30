@@ -1,0 +1,14 @@
+; Super Weapon Deactivated (Ares trigger event 76), which only a charge-drain super weapon raises, with the weapon TestPay of the mod
+; tests/autotest/ares-money-drain/, the first after the stock ones. It is active for 180 frames.
+; Expected: ATEV1 (75, activated) springs when the player fires it at 640 and ATEV2 (76, deactivated) 180 frames later. ATEV3 (76 for the
+; computer's house) and ATEV4 (76 for the next weapon) never spring.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/ares-events-super-stop.txt -Mods src-agent141/tests/autotest/ares-money-drain -AICountries 5 -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   (tagevent|sprung ATEV|super house)|SUPER|TEvent|Exception"
+30 command CenterBase
+400 own GAPOWR 56 40
+600 supers
+620 tagevent general 75,0,12
+621 tagevent general 76,0,12
+622 tagevent general@Africans 76,0,12
+623 tagevent general 76,0,13
+640 fire TestPay 0 0
+900 quit

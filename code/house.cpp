@@ -1157,6 +1157,16 @@ bool HouseClass::Add_Reversed(TechnoTypeClass const * type)
 }
 
 
+/// <summary>
+/// Whether this house reverse engineered the type, or the type that it learns in its place (ReversedAs).
+/// </summary>
+bool HouseClass::Has_Reversed_Version(TechnoTypeClass const * type) const
+{
+	return(Is_Reversed(type) || std::any_of(ReversedTypes.begin(), ReversedTypes.end(),
+		[type](std::string const & name) { return(stricmp(name.c_str(), type->ReversedAs.c_str()) == 0); }));
+}
+
+
 int HouseClass::Active_Count(TechnoTypeClass const * type) const
 {
 	int const id = type->Fetch_Heap_ID();

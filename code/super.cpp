@@ -86,6 +86,7 @@
 #include "swrules.h"
 #include "swizzle.h"
 #include "teleport.h"
+#include "tevent.h"
 #include "tracker.h"
 #include "unit.h"
 #include "vector.h"
@@ -1861,6 +1862,7 @@ void SuperClass::Pay_Money_Drain(bool player)
 /// will want redrawing.</param>
 void SuperClass::Deactivate_Firestorm(int, bool player) const
 {
+	Spring_Super_Weapon_Deactivated(this);
 	if (Class->Type == SUPER_BATTERY) {
 		House->RecalcPower = true;
 		if (player) {
