@@ -437,7 +437,10 @@ void CnCNetRoomClass::Host_Request(CnCNetRoomPlayerType & player, IRCEventType c
 
 void CnCNetRoomClass::Host_Ready(CnCNetRoomPlayerType & player, IRCEventType const & event)
 {
-	player.Ready = event.Text == "1";
+	// An accept names the options it is for. One that crossed a change of the options on its way is not an accept of the new ones.
+	std::size_t const split = event.Text.find(';');
+	player.Ready = event.Text.substr(0, split) == "1"
+		&& (split == std::string::npos || event.Text.substr(split + 1) == Options_Digest(OptionList));
 	Changed();
 	Send_Players();
 }
@@ -1009,7 +1012,9 @@ void CnCNetRoomClass::Set_Ready(bool ready)
 	ReadyAsked = ready;
 	ReadyAskedAt = Now;
 	Changed();
-	Send_CTCP(READY, ready ? "1" : "0", "oyrready:" + Config.Channel);
+	// A host on another build may read nothing but the number.
+	std::string const accept = Build_Differs_From_Host() ? "1" : "1;" + Options_Digest(OptionList);
+	Send_CTCP(READY, ready ? accept : "0", "oyrready:" + Config.Channel);
 }
 
 

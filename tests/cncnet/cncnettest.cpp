@@ -2101,6 +2101,39 @@ void Test_Room_Many_Computers(void)
 }
 
 
+// An accept is for the options the guest had on its screen when it pressed the button.
+void Test_Accept_Names_Options(void)
+{
+	CnCNetRoomClass host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	CnCNetRoomClass guest = CnCNetRoomClass::Guest(Room_Config("Guest", "b1"), 0);
+	Seat_Guest(host, guest, false);
+
+	// The host changes the options while the accept is on its way.
+	guest.Set_Ready(true);
+	host.Set_Options({{"Map", "Island"}});
+	Deliver(guest, "Guest", {&host}, 500);
+	Check(!host.Find_Player("Guest")->Ready && !host.Can_Start(), "accept: one for the old options does not count for the new ones");
+	Deliver(host, "Host", {&guest}, 510);
+	Check(!guest.Find_Player("Guest")->Ready && !guest.Ready_Asked(), "accept: the guest can press the button again");
+	guest.Set_Ready(true);
+	Deliver(guest, "Guest", {&host}, 520);
+	Check(host.Can_Start(), "accept: one for the options in force counts");
+	guest.Set_Ready(false);
+	Deliver(guest, "Guest", {&host}, 530);
+	Check(!host.Can_Start(), "accept: it can be taken back");
+
+	// A guest on another build sends the number alone, and so does an older one.
+	host.Apply(Room_Event(IRCEventKind::CTCP, "Guest", ROOM, "OYRREADY", "1"), 540);
+	Check(host.Find_Player("Guest")->Ready, "accept: a number alone is read as before");
+	CnCNetRoomClass strange_host = CnCNetRoomClass::Host(Room_Config("Host", "b1"), {{"Map", "Lake"}}, 0);
+	CnCNetRoomClass other = CnCNetRoomClass::Guest(Room_Config("Guest", "b2"), 0);
+	Seat_Guest(strange_host, other, false);
+	other.Set_Ready(true);
+	std::vector<CnCNetRoomSendType> const sent = other.Take_Outgoing();
+	Check(sent.size() == 1 && sent[0].Text == "1", "accept: a host on another build gets the number alone");
+}
+
+
 void Test_Room_Options_Line_Limit(void)
 {
 	std::vector<std::string> names = Long_Names(2, 15);
@@ -2773,6 +2806,7 @@ int main(void)
 	Test_Room_Line_Limit();
 	Test_Room_Options_Line_Limit();
 	Test_Room_Many_Computers();
+	Test_Accept_Names_Options();
 	Test_Mode_Teams();
 	Test_Wide_Room();
 	Test_Match_End_Marker();
