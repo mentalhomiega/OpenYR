@@ -13,4 +13,4 @@ With `CombatSelectionFirst=yes`, a selection box or the Select View command that
 
 With `CombatSelectionFirst=no`, a box selects every selectable object it catches, as Yuri's Revenge does. The Debug tab of the settings (shown only while [Debug mode](/keys/debugmode/) is on) sets the key in the `[Options]` section of `RA2MD.INI`.
 
-The Select Combatants command is not affected. It selects the units whose type has `Trainable=yes`, as Yuri's Revenge does.
+The Select Combatants command is not affected. It selects the units whose type has `IsSelectableCombatant=yes`, as Yuri's Revenge does.

@@ -370,6 +370,9 @@ Freezes and crashes:
 Units and weapons:
 
 - Player units no longer open fire by themselves on buildings that pose no threat.
+- Select Combatants (P) picks the units the original picks. It left out attack dogs, Crazy Ivans and Terror
+  Drones, and Mental Omega's Duplicants, Bloaticks and Deviatresses.
+- Holding Ctrl and Shift no longer blocks the waypoint key, so attack-moves can be planned.
 - Soldiers in a Bio Reactor come out when it is destroyed.
 - A homing missile keeps its height until it is close to a Kirov or another flying target.
 - A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.

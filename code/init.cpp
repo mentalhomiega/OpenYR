@@ -7350,8 +7350,8 @@ class CombatantSelectCommandClass : public CommandClass
 
 		static bool Is_Combatant(TechnoClass * techno)
 		{
-			// As gamemd's combatant test (0x7325C0): a unit, not a structure, whose type is Trainable and that can be selected now.
-			return(techno->House->Is_Player_Control() && techno->What_Am_I() != RTTI_BUILDING && techno->TClass->IsTrainable
+			// As gamemd's combatant test (0x7325C0): a unit, not a structure, whose type has IsSelectableCombatant and that can be selected now.
+			return(techno->House->Is_Player_Control() && techno->What_Am_I() != RTTI_BUILDING && techno->TClass->IsSelectableCombatant
 				&& techno->SlaveOwner == NULL && !techno->IsDeactivated);
 		}
 
