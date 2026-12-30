@@ -173,7 +173,7 @@ constexpr HudElementType Elements[] = {
 	},
 	{
 		.Id = HUD_READOUTS, .Name = "readouts", .Label = "Credits and power",
-		.Description = "Your credits and the power your base makes and uses.",
+		.Description = "The credits, and the power made and used.",
 		.Kind = HudKind::DOCUMENT, .ClassicKind = HudKind::OLD,
 		.Modern = Laid_Out(At(HUD_BUILD_PANEL, START, START, HUD_MARGIN, Match(HUD_BUILD_PANEL, -HUD_MARGIN * 2)), At(HUD_RADAR, END, START, 4, Fixed(READOUTS_HEIGHT))),
 		.Classic = Absent,
@@ -183,7 +183,7 @@ constexpr HudElementType Elements[] = {
 		// The modern readout is a part of the build panel's document. The classic credits are the game's picture of the sidebar's
 		// top rows on a surface of its own, shown by a document that stands over the sidebar's.
 		.Id = HUD_CREDITS, .Name = "credits", .Label = "Credits",
-		.Description = "Your credits at the top of the classic sidebar.",
+		.Description = "The credits at the top of the classic sidebar.",
 		.Kind = HudKind::DOCUMENT,
 		.Modern = Laid_Out(At(HUD_READOUTS, START, START, 0, Fixed(READOUT_WIDTH)), At(HUD_READOUTS, START, START, 0, Match(HUD_READOUTS, 0))),
 		.Classic = Laid_Out(At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::SIDE_WIDTH)), At(HUD_SIDEBAR, START, START, 0, Fixed(SidebarClass::CREDITS_HEIGHT))),

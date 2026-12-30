@@ -589,7 +589,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `damage <TypeID> <amount>` | hits every living object of that type the player owns for that much unforced damage, and writes its cell, the damage, its strength after and its Iron Curtain timer |
 | `damageany <TypeID> <amount>` | like `damage` for the objects of that type on the map whoever owns them, so the trigger events for entering yellow or red health spring as a weapon hit would |
 | `defencerange <0\|1>` | Turns the Show defence range option off or on, as the options screen does, and writes the setting |
-| `sidebarcounters <0\|1>` | Turns the Power and harvester counters option off or on, as the options screen does, and writes the setting |
+| `sidebarcounters <0\|1>` | Turns the Sidebar counters option off or on, as the options screen does, and writes the setting |
 | `supercameo <SuperWeaponTypeID>` | Grants the player that super weapon, fully charged, and gives it a sidebar cameo, as a trigger action that grants a special does |
 | `cameoplates [0\|1]` | Turns the Cameo label plates option off or on when given a value, as the options screen does, then writes the option and whether the sidebar draws the plates now (a rule or `uimd.ini` key can force them against the option; the classic sidebar never has them) |
 | `supportpowerstab <0\|1>` | Turns the Support powers tab option off or on, as the options screen does, and writes the setting |

@@ -19,6 +19,6 @@ when_omitted:
 
 The value is read in any letter case. Any other text selects `Off`.
 
-The correction changes the colours of the whole picture, including the interface, not only the units. It applies on SDR and HDR output. It needs the Direct3D 11 interface, which is [`Renderer`](/keys/renderer/) `0` (chosen automatically) or `1`; on another interface the picture is drawn without the correction.
+The correction changes the colors of the whole picture, including the interface, not only the units. It applies on SDR and HDR output. It needs the Direct3D 11 interface, which is [`Renderer`](/keys/renderer/) `0` (chosen automatically) or `1`; on another interface the picture is drawn without the correction.
 
 [`ColorBlindStrength`](/keys/colorblindstrength/) sets how much of the correction applies. The Color-blind mode list on the Accessibility page of the settings writes this key, and the change takes effect when the page is accepted with OK.

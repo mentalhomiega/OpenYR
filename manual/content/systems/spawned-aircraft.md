@@ -55,7 +55,7 @@ The AircraftTypes that `V3RocketType`, `DMislType` and `CMislType` in `[General]
 | `PitchInitial`, `PitchFinal` | Nose angles as fractions of straight up. The missile climbs at `PitchFinal`. |
 | `Acceleration` | Speed gained each frame after the tilt, up to the type's `Speed`. |
 | `Altitude` | Height in leptons where the climb ends. |
-| `BodyLength` | Length in leptons of the missile's body. With `LazyCurve=yes`, and while it dives with `LazyCurve=no`, the missile explodes once its nose, this far ahead of its centre along its facing and nose angle, is at or below the target's height. |
+| `BodyLength` | Length in leptons of the missile's body. With `LazyCurve=yes`, and while it dives with `LazyCurve=no`, the missile explodes once its nose, this far ahead of its center along its facing and nose angle, is at or below the target's height. |
 | `LazyCurve` | With `yes`, the missile bends smoothly from the climb into a dive at the target. With `no`, it levels off by `TurnRate` each frame, then dives once its distance to the target across the ground is no more than its height above the target, so the dive starts about that far out. |
 | `TurnRate` | Radians the nose turns each frame while leveling off or diving. |
 | `Damage`, `EliteDamage` | Damage of the explosion, the elite value when the launcher was elite when the missile left. |

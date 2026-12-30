@@ -104,7 +104,7 @@ Accessibility, Performance and Mods.
   2160p). Display > UI scale changes it.
 - **Keys:** Keyboard picks the Classic scheme (Yuri's Revenge's keys) or the Modern one, and rebinds
   any command.
-- **Counters:** Game > Power and harvester counters shows the power surplus and the harvesters at
+- **Counters:** Game > Sidebar counters shows the power surplus and the harvesters at
   work beside the credits.
 - **Replays:** turn on Record under Replays in the main menu to save every skirmish and network match
   you start, then play or delete them there. Campaign missions and loaded games are not recorded.
@@ -113,7 +113,7 @@ Accessibility, Performance and Mods.
   numeric keypad's minus or plus, Ctrl with plus, and Ctrl+G; the original interface has the keys only.
 - **Saving:** Ctrl+F5 saves and Ctrl+F9 loads. A mission also saves itself when you complete an objective;
   Game > Objective saves turns that off.
-- **Volume:** Audio has a Master Volume and a Mute switch over all sound.
+- **Volume:** Audio has a Master volume slider and a Mute switch over all sound.
 - **Color-blind modes:** Accessibility > Color-blind mode and Strength.
 - **Speech priority:** Audio > Speech priority turns the effects down while EVA or a unit speaks.
 - **Original game font:** Graphics > Original game font, on by default, draws text with the font of
@@ -184,10 +184,10 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
-2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
+2. To host, type a password, which the lobby requires for now, press Host Game and choose a map. Tell your friends your
    nickname and the password. Press Start when everyone has accepted. It stays off while everyone
    is on one team and there is no computer player.
-3. To join, type the password if there is one, pick the host's game and press Join. A new game can
+3. To join, type the password, pick the host's game and press Join. A new game can
    take up to 30 seconds to show in the list. Set your country, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
@@ -198,7 +198,8 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 6. Connect only once from each PC. Don't run two copies at the same time. CnCNet's chat server bans
    an internet address that makes too many connections.
 
-The game list has no chat; the room has. A room seats up to 16 players.
+The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room seats
+up to 16 players.
 
 ### CnCNet client
 
@@ -421,7 +422,7 @@ Copy the first part once, and the problem part once for each problem.
 ### Problem
 
 - Title (one line):
-- Type (crash, freeze, wrong behaviour, looks wrong, missing feature or suggestion):
+- Type (crash, freeze, wrong behavior, looks wrong, missing feature or suggestion):
 - Where (menu name, campaign mission, or skirmish map and number of players):
 - Steps to make it happen:
   1.
