@@ -33,7 +33,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"zoomlevel", "gpumemory", "layercheck", "layerpaint", "layerpainted", "layerdrop", "layerkeep", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
 	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
-	"overlaypresent", "scriptedzoom", "defencerange", "sidebarcounters", "supportpowerstab", "cameoplates",
+	"overlaypresent", "scriptedzoom", "defencerange", "flyingtexts", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "slowdraws", "drawstats", "drawevents", "missiontext", "glyphs",
 	"showfps", "slowframe", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",

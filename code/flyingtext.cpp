@@ -54,6 +54,12 @@ struct FlyingText
 
 std::vector<FlyingText> Texts;
 
+// Text over ground the view has not explored would give away what stands there.
+bool Is_In_View(FlyingText const & text)
+{
+	return(!Map.Is_Shrouded(text.Where));
+}
+
 }
 
 
@@ -107,6 +113,16 @@ void FlyingMoneyKeys::Serialize(SaveStreamClass & stream)
 }
 
 
+void Log_Flying_Texts(void)
+{
+	for (FlyingText const & text : Texts) {
+		if (Frame - text.Start <= LIFETIME) {
+			DebugString("AUTOTEST flyingtexts %s at cell %d,%d %s\n", text.Text.c_str(), text.Where.As_Cell().X, text.Where.As_Cell().Y, Is_In_View(text) ? "shows" : "is under the shroud");
+		}
+	}
+}
+
+
 void Draw_Flying_Texts(void)
 {
 	if (TacticalMap == NULL) {
@@ -120,7 +136,7 @@ void Draw_Flying_Texts(void)
 			continue;
 		}
 		Point2D pixel;
-		if (TacticalMap->Coord_To_Pixel(text.Where, pixel) && text.Scheme >= 0 && text.Scheme < ColorSchemes.Count()) {
+		if (Is_In_View(text) && TacticalMap->Coord_To_Pixel(text.Where, pixel) && text.Scheme >= 0 && text.Scheme < ColorSchemes.Count()) {
 			pixel += text.Offset;
 			pixel.Y -= age / FRAMES_PER_PIXEL;
 			Simple_Text_Print(text.Text.c_str(), *LogicalSurface, TacticalRect, pixel, ColorSchemes[text.Scheme], 0, (TextPrintType)(TPF_CENTER | TPF_EFNT | TPF_FULLSHADOW), 1);
