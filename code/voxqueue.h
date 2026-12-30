@@ -19,6 +19,7 @@
 #include "vox.hh"
 
 #include <deque>
+#include <map>
 
 
 // A line's Type in the announcer file, numbered as gamemd numbers them.
@@ -82,4 +83,18 @@ class VoxQueueClass
 		ListType Criticals;
 		ListType Queues[LEVELS];
 		EntryClass Held = {-1, 0, VOXC_STANDARD};
+};
+
+
+// Remembers when each line last ended, so that a line can keep a pause before it is spoken again. A line that
+// has not ended yet is always allowed. Times and pauses are in milliseconds.
+class VoxRepeatClass
+{
+	public:
+		void Ended(int voice, long long now) {LastEnd[voice] = now;}
+		bool Is_Too_Soon(int voice, long long now, long long pause) const;
+		void Clear(void) {LastEnd.clear();}
+
+	private:
+		std::map<int, long long> LastEnd;
 };

@@ -155,3 +155,10 @@ bool VoxQueueClass::Next(int & voice, int * discarded)
 	}
 	return(false);
 }
+
+
+bool VoxRepeatClass::Is_Too_Soon(int voice, long long now, long long pause) const
+{
+	auto const found = LastEnd.find(voice);
+	return(found != LastEnd.end() && now - found->second < pause);
+}
