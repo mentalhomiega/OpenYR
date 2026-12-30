@@ -203,6 +203,24 @@ void Check_Ordering(void)
 }
 
 
+// Front names the node that the next Extract_Min gives, ties included, and leaves the queue as it is.
+void Check_Front(void)
+{
+	PriorityQueueClass<TestNode> queue(64);
+	Check(Element_Of(queue.Front()) == EMPTY, "an empty queue has no front");
+
+	TestNode nodes[8];
+	float const scores[8] = {5.0f, 1.0f, 5.0f, 3.0f, 1.0f, 9.0f, 3.0f, 1.0f};
+	Fill(queue, nodes, scores, 8);
+	bool same = true;
+	while (queue.Count() > 0) {
+		int const front = Element_Of(queue.Front());
+		same = Pop(queue) == front && same;
+	}
+	Check(same, "the front is the node that comes out next");
+}
+
+
 void Check_Ties(void)
 {
 	{
@@ -431,6 +449,7 @@ void Check_Capacity(void)
 int main(void)
 {
 	Check_Ordering();
+	Check_Front();
 	Check_Ties();
 	Check_Replace_Root();
 	Check_Remove_Matching();

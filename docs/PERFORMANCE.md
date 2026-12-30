@@ -154,9 +154,9 @@ between two redraws that happen, so a due redraw that is skipped again and again
 |---|---|
 | `objects` | Objects that `Tactical::Draw_Objects` visits, not counting terrain objects |
 | `voxels` | Voxel draws of a body or turret, not counting shadows |
-| `voxel hit`, `voxel miss` | Cache-eligible voxel draws found in or missing from the cache, when the draw is not between game frames. A draw that uses a [kept picture of a type with `DisableVoxelCache=yes`](#kept-pictures-of-uncached-voxel-types) counts as a hit |
+| `voxel hit`, `voxel miss` | Cache-eligible voxel draws found in or missing from the cache, when the draw is not between game frames. A draw that uses a [kept picture of a body without a key](#kept-pictures-of-uncached-voxel-types) counts as a hit |
 | `voxel smooth hit`, `voxel smooth miss` | The same, for draws between game frames, where the facing is blended toward the previous frame's |
-| `voxel uncached` | Voxel draws that do not use the cache: aircraft bodies, a body with no cacheable pose (for example tilting), a turret part while its recoil is under way, and a body of a type with `DisableVoxelCache=yes` that is rendered because no picture is kept for its inputs |
+| `voxel uncached` | Voxel draws that do not use the cache: aircraft bodies, a body with no cacheable pose (for example tilting), a turret part while its recoil is under way, and a body of a type with `DisableVoxelCache=yes`, each when no picture is kept for its inputs |
 | `particles` | Particle draws |
 | `paths` | Path searches (`AStarClass::Find_Path`) |
 | `threats` | Target scans (`TechnoClass::Greatest_Threat`), counted at the base class |
@@ -1184,17 +1184,18 @@ The pictures are not kept, and the body is rendered as before, in these cases:
 
 - `GpuVoxels=yes`, where the GPU draws the body.
 - A sinking body, which the render path clips.
-- A vehicle drawn into its own composite picture.
-- More than half of the shared picture store is in use.
-- 4,096 pictures are stored. At 4,096 noted sets of inputs, the sets without a stored picture are forgotten first.
 
-The pictures live in the shared store of the voxel cache and are discarded with it.
+The pictures live in a store of their own, 32 MB, and are discarded when the voxel cache is. At 4,096 noted sets of inputs the sets
+without a picture are forgotten; when that is not enough, or the store is full, all are.
 
 On ETOTAL `voxel uncached` fell from 4.0 a draw to none and `draw.voxels` from 0.38 to 0.04 ms a draw.
 
 `OPENYR_EXACT_VOXEL_CHECK=1`, or the `exactvoxelcheck` autotest step, renders the body again at every use of a kept
 picture and logs `EXACT VOXEL CHECK DIFFERENCE` when the two differ. ETOTAL and FCAPSULE to frame 4,000 logged none.
 `tests/autotest/voxel-exact-picture.txt` runs six Harriers with the key set under the check.
+
+In December 2026 the same was done for every body without a cache key and for the parts of a composed vehicle
+([Large missions, second round](#large-missions-second-round-december-2026)).
 
 ### Target scan rings
 
@@ -2392,6 +2393,125 @@ ran on the PC, so compare the columns and not the times themselves. The numbers 
 | Skirmish on XMP29U2 with one computer player, whole frame | 11.5 | 1.5 | 1.9 |
 
 The `hash` lines, every 100 frames, were the same in all three.
+
+## Large missions, second round, December 2026
+
+The points that the round on Foehn Rising left open, with the same missions, 3840x2160 and the furthest zoom. Other
+work ran on the machine, so the figures are cycles of the game thread, and the old and the new build ran at the same
+moment. Work that helper threads take over is not in these cycles; where that matters we give the time as well. The
+hash lines of every pair are the same.
+
+All steps together, two pairs a mission and one of `FBURIAL3`, new against old:
+
+| Mission, frames | All work | Logic | Draw |
+|---|---|---|---|
+| `EBURIAL`, 1,500 to 3,300 | 0.945 +/- 0.006 | 0.938 +/- 0.007 | 0.944 +/- 0.003 |
+| `EBURIAL3`, 1,500 to 4,300 | 0.980 +/- 0.004 | 0.991 +/- 0.003 | 0.966 +/- 0.005 |
+| `FBURIAL3`, 1,500 to 4,300 | 0.976 | 1.000 | 0.956 |
+| `FAPOCA2`, 1,500 to 4,300 | 0.982 +/- 0.013 | 1.006 +/- 0.010 | 0.963 +/- 0.014 |
+| `ETOTAL`, 1,500 to 4,000 | 0.962 +/- 0.027 | 0.985 +/- 0.019 | 0.940 +/- 0.031 |
+
+The two pairs of `ETOTAL` and of `FAPOCA2` lie far apart, so their logic figures show no change either way.
+
+### Redraws of the whole view
+
+A redraw of the whole view is asked for where the whole view changes: by a tint of the map, the light of a storm, a
+reveal, a shroud or a gap generator that is lost, and a jump of the camera. No part of it can be left out, so it was
+made faster:
+
+- The tiles of a full redraw are collected first (`Collect_Lit_Tiles`) and drawn in bands of rows on up to four threads
+  (`Draw_In_Row_Bands`, `rowbands.h`). Each thread draws its rows of all tiles in their order, so each row comes out as
+  before. Whatever draws over a tile, such as a crater, calls `Draw_Collected_Tiles` first. Fewer than 1,000 tiles are
+  drawn on the game thread.
+- The lit pixels of a tile, a sprite row with a depth shape and the shroud's rows are drawn eight at a time
+  (`pixelruns.h`). `tests/pixelruns` compares each with its loop of single pixels.
+- The depth and alpha buffers are filled, and their upload is copied, in bands too.
+
+Whole redraws by 40 tints in a row, the median of each run, one game at a time, old and new in turn. "Draw" is the time
+that passed, with the threads; the cycles are the game thread's.
+
+| Mission | Draw, old | Draw, new | Cycles, old | Cycles, new |
+|---|---|---|---|---|
+| `FAPOCA2` | 747 and 709 ms | 587 and 600 ms | 2,602 and 2,587 million | 1,863 and 1,920 million |
+| `EBURIAL` | 503 and 488 ms | 286 and 307 ms | 1,712 and 1,671 million | 998 and 1,002 million |
+
+The PC was busy, so the times are long; the ratios are what counts.
+
+`tests/autotest/whole-redraw.txt` records the pictures of tints, camera jumps and a reveal over craters.
+
+### Searches of the whole map
+
+At frame 2,834 of `EBURIAL` about 170 units each search some 25,000 cells. The time goes to waiting for the memory of
+the cells. A search without a corridor looked up the zone of every neighbour and used it for nothing; it no longer
+does. It also asks for the neighbours of the best node in the queue one turn ahead, since that node is most often the
+next. Timed in one process, 260 searches with 6.6 million expanded cells took 1,527 cycles a cell before, 1,426 without
+the lookup, 1,317 with the loads and 1,184 with both. The frame went from 7,422 and 7,040 to 5,455 and 5,974 million
+cycles.
+
+### Pictures of vehicle bodies
+
+A body that no cache key names, such as a tilted vehicle or one with a turret animation, was rendered in every picture.
+One vehicle type of `EBURIAL3` took 1.5 million cycles a frame in this way. Its picture is now
+[kept](#kept-pictures-of-uncached-voxel-types) like that of a type with `DisableVoxelCache=yes`, also when it is a part
+of a composed vehicle. The kept pictures have a store of their own, 32 MB, apart from the store of the keyed pictures.
+
+The store of keyed pictures stays at 32 MB. A key names a facing within a step, and the picture kept under it is the
+one that was rendered first. With 96 MB the store did not empty when it did before, so some vehicles showed another
+first picture: every picture of `EBURIAL3` differed from frame 2,354 on, where 32 MB are full, and 23 of the first
+2,500 pictures of `FBURIAL3`, by 12 to 27 pixels in those we looked at. Neither picture is more right, but work on
+speed should not change one. The larger store did save two pictures of 250 to 410 million cycles in 2,800 frames of
+`EBURIAL3`, in which the vehicles in view were rendered again. A full store now shows as `voxels full` in the [slow
+sample log](GPU_DRAW_ALL.md#the-slow-sample-log).
+
+### Map pictures that the graphics card refused
+
+With `GpuTerrain=yes` the tile layer draws through a colour table for each light colour in view, 53 rows of 256 entries
+each. The tables lay below each other in one texture, which can be 16,384 rows high. `FBURIAL3` needed 20,566 rows at
+frame 61: the pass was refused with `submit failed`, the picture was drawn in software, and the next frame took 3,100
+million cycles against 160 million without the refusal. A stock map with six lamps of far-reaching coloured light needs
+47,000. There one pass was refused, and every second one while the software draws the layer too (`layerkeep 1`). The
+texture now holds 16 rows beside each other, and neither place has a refused pass. We take this for the cause of the 30
+refused passes of the last round too, but did not see those again. A refused pass now names the store
+that could not take its data (`GPU_DIFF the ... do not fit their texture`). `tests/autotest/gpu-many-light-colours.txt`
+shows such a view.
+
+### Saves in parts
+
+A replay takes a snapshot every 2,700 frames, and a match saves itself on a timer and when an objective is met. Each
+stopped the game until the whole save was made. `Collect_Save` has up to five threads collect it in parts while the
+game waits, the map's cells in several. Each part numbers its pointers for itself. `CollectedSave::Finish` joins the
+parts and puts in the numbers of the whole save on the thread that packs or writes the file.
+
+Six saves of one frame of `FBURIAL3`, 54 MB each: 90 to 163 ms in one pass, 34 to 50 ms of waiting in parts, and 29 to
+54 ms on the other thread. In a stock skirmish with eight players at frame 5,000 it is 27 to 76 ms in one pass and 14 to
+25 ms in parts, and in Mental Omega 43 to 61 ms and 21 to 34 ms, with one wait of 82 ms. The parts need free processors:
+on a PC with some thirty other busy programs 30 more saves waited 7 to 121 ms, half of them under 22 ms, and one save of
+the first series waited 3.8 seconds, which did not come again.
+
+The bytes are those of a save made in one pass. The `saveparts` autotest step compares them
+(`tests/autotest/save-parts.txt`), and `tests/saveparts` holds the numbering. A save that the player asks for is still
+made in one pass, since the game waits for it anyway.
+
+### What was compared
+
+- The pictures of every draw with `GpuRender=no` and `RenderFrameRate=0` (`drawdigest 2`): 2,500 of `EBURIAL3`, 2,000 of
+  `ETOTAL` and 3,300 of `FAPOCA2` are the same. `FBURIAL3` draws some of its 2,500 pictures differently in two runs of the
+  old build too; outside of those runs of frames the new build shows the old picture.
+- The hash lines of skirmishes with eight computer players in both games over 12,000 frames, and of the missions above.
+
+### Tried and left out
+
+- Keeping the ground steps of the units of one search order from one search to the next: 1,569 cycles a cell against
+  1,416. A heap that moves its nodes less often: 1,435.
+- Loads for the object loop three and two, or five and three turns ahead instead of two and one: 1.011 and 1.013 of the
+  logic.
+
+### Open after this round
+
+- The frame of 170 searches still takes some 5,500 million cycles. [`ParallelPaths`](#parallel-path-searches) spreads
+  it over threads but changes paths, so it stays off.
+- The target scans of `FAPOCA` and `FFATE` have no single slow place left: the slowest line takes less than 1% of the
+  logic of `FAPOCA2`. A gain would need fewer candidates.
 
 ## Build variants
 

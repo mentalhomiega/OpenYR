@@ -758,7 +758,9 @@ void Tactical::Render_Tiles(Rect const & xpanrect, Rect const & ypanrect, bool f
 	 * Either the whole view, or just the strips the pan exposed.
 	 */
 	if (fullredraw) {
+		Collect_Lit_Tiles();
 		Draw_Tiles(TacticalRect, TacticalRect);
+		End_Lit_Tiles();
 	} else {
 		if (xpanrect.Is_Valid()) {
 			Draw_Tiles(xpanrect, xpanrect);
@@ -1094,7 +1096,7 @@ std::vector<Rect> Tactical::Redraw_Areas(Rect const & xpanrect, Rect const & ypa
 /// Collects the structures and terrain objects of the tile layer that this background pass may draw, with the place of
 /// their pictures, so that the draw of each area tests these and not the whole ground layer.
 /// </summary>
-/// <param name="areas">The areas the pass redraws, by Redraw_Areas.</param>
+/// <param name="areas">The areas the pass redraws, by Redraw_Areas, and those whose ground comes from a copy.</param>
 /// <param name="terrain">Receives the terrain objects over the bounds of the areas, in layer order.</param>
 /// <param name="buildings">Receives the structures over the bounds of the areas, in layer order.</param>
 void Tactical::Ground_Objects_In(std::vector<Rect> const & areas, std::vector<LayerObject> & terrain, std::vector<LayerObject> & buildings) const
@@ -1348,9 +1350,14 @@ void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
 	}
 	Render_Tiles(xpanrect, ypanrect, fullredraw);
 	std::vector<Rect> const areas = Redraw_Areas(xpanrect, ypanrect, fullredraw);
+	std::vector<Rect> reach = areas;
+	for (auto const & [area, entry] : _GroundFromCopy) {
+		// Only the building pass draws these; Put_Kept_Ground returns them to the dirty areas before it.
+		reach.push_back(area.Area + Point2D(0, TacticalRect.Y));
+	}
 	std::vector<LayerObject> terrain;
 	std::vector<LayerObject> buildings;
-	Ground_Objects_In(areas, terrain, buildings);
+	Ground_Objects_In(reach, terrain, buildings);
 	if (GpuLayer_Software_Draws(GPU_LAYER_FOGGED)) {
 		Render_Fogged_Objects(xpanrect, ypanrect, fullredraw);
 	}
@@ -1367,7 +1374,7 @@ void Tactical::Render_Layer(int xoffset, int yoffset, bool fullredraw)
 	}
 	Put_Kept_Ground();
 	if (GpuLayer_Software_Draws(GPU_LAYER_BUILDINGS)) {
-		for (Rect const & area : areas) {
+		for (Rect const & area : Redraw_Areas(xpanrect, ypanrect, fullredraw)) {
 			Draw_Buildings(true, area, area, buildings);
 		}
 	}
@@ -3661,10 +3668,6 @@ void Tactical::Draw_Objects(bool forced)
 				bool const soldier_from_item = soldier_item != NULL && RenderScene_Draws_Items();
 
 				if (rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT || rtti == RTTI_INFANTRY) {
-
-					/// The results of both calls are discarded.
-					obj->Destination_Coord();
-					obj->PositionCoord;
 
 					/*
 					 * A unit that has slipped back under the fog of war is not drawn at

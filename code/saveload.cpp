@@ -71,6 +71,7 @@
 #include "bullet.h"
 #include "bullettype.h"
 #include "classfactory.h"
+#include "collectedsave.h"
 #include "computerai.h"
 #include "data.h"
 #include "dbgprint.h"
@@ -159,14 +160,18 @@
 #include "psydom.h"
 #include "radsite.h"
 #include "rawfile.h"
+#include <algorithm>
 #include <chrono>
 
 #include <cstdio>
+#include <functional>
 #include <memory>
 #include <new>
 #include <optional>
+#include <span>
 #include <stdexcept>
 #include <string>
+#include <thread>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -189,8 +194,20 @@ static double const SAVE_STEP_MAP = 0.37;
 static double const SAVE_STEP_OBJECTS = 0.68;
 static double const SAVE_STEP_BATTLEFIELD = 0.99;
 
-// The room set aside for the content of a save. A stock match takes 15 MB and a Mental Omega one 32 MB; a larger save grows it.
-static std::size_t const SAVE_ROOM = 48 << 20;
+// The room set aside for the content of a save. A stock match takes 15 MB, a Mental Omega one 32 MB and a mission of Foehn
+// Rising 54 MB; a larger save grows it.
+static std::size_t const SAVE_ROOM = 64 << 20;
+
+// The most threads that help the game's own to collect a save, and the cells that one of them takes at a time.
+static int const SAVE_HELPERS = 4;
+static std::size_t const SAVE_CELLS_PER_PART = 4096;
+
+// A part of the save that is written by itself.
+struct SaveSection
+{
+	char const * Name;
+	std::function<bool(SaveStreamClass &)> Save;
+};
 
 // While Snapshot_Game_State runs, the parts and object records it writes.
 static std::vector<SaveRecordMark> * DumpRecords = nullptr;
@@ -555,109 +572,127 @@ void Print_Heap_CRCs(FILE * fp)
  * HISTORY:                                                                                    *
  *   07/08/1996 JLB : Created.                                                                 *
  *=============================================================================================*/
-static bool Put_All(SaveStreamClass & stream, int save_net)
+static std::vector<SaveSection> Save_Sections(bool divide)
 {
+	std::vector<SaveSection> sections;
+
 	/*
 	**	Save the scenario global information.
 	*/
-	Dump_Mark(stream, "Scenario");
-	Scen->Save(stream);
-	Dump_Mark(stream, "Environment");
-	Environment.Save(stream);
-	Dump_Mark(stream, "Rules");
-	Rule->Save(stream);
-
-	if (!Save_Section(stream, "AnimTypes", [&]() {return(Save_Vector(stream, AnimTypes));})) return(false);
+	sections.push_back({"Scenario", [](SaveStreamClass & stream) {Scen->Save(stream); return(!stream.Was_Error());}});
+	sections.push_back({"Environment", [](SaveStreamClass & stream) {Environment.Save(stream); return(!stream.Was_Error());}});
+	sections.push_back({"Rules", [](SaveStreamClass & stream) {Rule->Save(stream); return(!stream.Was_Error());}});
+	sections.push_back({"AnimTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, AnimTypes));}});
 
 	/*
 	**	Save the map.  The map must be saved first, since it saves the Theater.
 	*/
-	if (!Save_Section(stream, "Map", [&]() {return(Map.Save(stream));})) return(false);
-	if (!Save_Section(stream, "Tunnels", [&]() {return(Save_Vector(stream, Tubes));})) return(false);
+	if (divide) {
+		// The cells are half of a save, so several threads share them.
+		auto const cells = std::make_shared<std::vector<CellClass *> const>(Map.Saved_Cells());
+		std::size_t const count = cells->size();
+		sections.push_back({"Map", [count](SaveStreamClass & stream) {return(Map.Save_Before_Cells(stream, (int)count));}});
+		for (std::size_t first = 0; first < count; first += SAVE_CELLS_PER_PART) {
+			sections.push_back({"Cells", [cells, first](SaveStreamClass & stream) {
+				return(MouseClass::Save_Cells(stream, std::span(*cells).subspan(first, std::min(SAVE_CELLS_PER_PART, cells->size() - first))));
+			}});
+		}
+	} else {
+		sections.push_back({"Map", [](SaveStreamClass & stream) {return(Map.Save(stream));}});
+	}
+	sections.push_back({"Tunnels", [](SaveStreamClass & stream) {return(Save_Vector(stream, Tubes));}});
 
 	/*
 	**	Save miscellaneous variables.
 	*/
-	if (!Save_Section(stream, "Misc. Values", [&]() {return(Save_Misc_Values(stream));})) return(false);
+	sections.push_back({"Misc. Values", [](SaveStreamClass & stream) {return(Save_Misc_Values(stream));}});
 
 	/*
 	**	Save the Logic & Map layers
 	*/
-	if (!Save_Section(stream, "Logic", [&]() {return(Logic.Save(stream));})) return(false);
-	if (!Save_Section(stream, "TacticalMap", [&]() {return(Save_Object(stream, TacticalMap));})) return(false);
+	sections.push_back({"Logic", [](SaveStreamClass & stream) {return(Logic.Save(stream));}});
+	sections.push_back({"TacticalMap", [](SaveStreamClass & stream) {return(Save_Object(stream, TacticalMap));}});
 
 	/*
 	**	Save all game objects.  This code saves every object that's stored in a
 	**	TFixedIHeap class.
 	*/
-	if (!Save_Section(stream, "HouseTypes", [&]() {return(Save_Vector(stream, HouseTypes));})) return(false);
-	if (!Save_Section(stream, "Houses", [&]() {return(Save_Vector(stream, Houses));})) return(false);
-	if (!Save_Section(stream, "Units", [&]() {return(Save_Vector(stream, Units));})) return(false);
-	if (!Save_Section(stream, "UnitTypes", [&]() {return(Save_Vector(stream, UnitTypes));})) return(false);
-	if (!Save_Section(stream, "InfantryTypes", [&]() {return(Save_Vector(stream, InfantryTypes));})) return(false);
-	if (!Save_Section(stream, "Infantry", [&]() {return(Save_Vector(stream, Infantry));})) return(false);
-	if (!Save_Section(stream, "BuildingTypes", [&]() {return(Save_Vector(stream, BuildingTypes));})) return(false);
-	if (!Save_Section(stream, "Buildings", [&]() {return(Save_Vector(stream, Buildings));})) return(false);
-	if (!Save_Section(stream, "AircraftTypes", [&]() {return(Save_Vector(stream, AircraftTypes));})) return(false);
-	if (!Save_Section(stream, "Aircraft", [&]() {return(Save_Vector(stream, Aircraft));})) return(false);
-	if (!Save_Section(stream, "Anims", [&]() {return(Save_Vector(stream, Anims));})) return(false);
-	if (!Save_Section(stream, "TaskForces", [&]() {return(Save_Vector(stream, TaskForces));})) return(false);
-	if (!Save_Section(stream, "TeamTypes", [&]() {return(Save_Vector(stream, TeamTypes));})) return(false);
-	if (!Save_Section(stream, "Teams", [&]() {return(Save_Vector(stream, Teams));})) return(false);
-	if (!Save_Section(stream, "ScriptTypes", [&]() {return(Save_Vector(stream, ScriptTypes));})) return(false);
-	if (!Save_Section(stream, "Scripts", [&]() {return(Save_Vector(stream, Scripts));})) return(false);
-	if (!Save_Section(stream, "TagTypes", [&]() {return(Save_Vector(stream, TagTypes));})) return(false);
-	if (!Save_Section(stream, "Tags", [&]() {return(Save_Vector(stream, Tags));})) return(false);
-	if (!Save_Section(stream, "TriggerTypes", [&]() {return(Save_Vector(stream, TriggerTypes));})) return(false);
-	if (!Save_Section(stream, "Triggers", [&]() {return(Save_Vector(stream, Triggers));})) return(false);
-	if (!Save_Section(stream, "AITriggerTypes", [&]() {return(Save_Vector(stream, AITriggerTypes));})) return(false);
+	sections.push_back({"HouseTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, HouseTypes));}});
+	sections.push_back({"Houses", [](SaveStreamClass & stream) {return(Save_Vector(stream, Houses));}});
+	sections.push_back({"Units", [](SaveStreamClass & stream) {return(Save_Vector(stream, Units));}});
+	sections.push_back({"UnitTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, UnitTypes));}});
+	sections.push_back({"InfantryTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, InfantryTypes));}});
+	sections.push_back({"Infantry", [](SaveStreamClass & stream) {return(Save_Vector(stream, Infantry));}});
+	sections.push_back({"BuildingTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, BuildingTypes));}});
+	sections.push_back({"Buildings", [](SaveStreamClass & stream) {return(Save_Vector(stream, Buildings));}});
+	sections.push_back({"AircraftTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, AircraftTypes));}});
+	sections.push_back({"Aircraft", [](SaveStreamClass & stream) {return(Save_Vector(stream, Aircraft));}});
+	sections.push_back({"Anims", [](SaveStreamClass & stream) {return(Save_Vector(stream, Anims));}});
+	sections.push_back({"TaskForces", [](SaveStreamClass & stream) {return(Save_Vector(stream, TaskForces));}});
+	sections.push_back({"TeamTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, TeamTypes));}});
+	sections.push_back({"Teams", [](SaveStreamClass & stream) {return(Save_Vector(stream, Teams));}});
+	sections.push_back({"ScriptTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, ScriptTypes));}});
+	sections.push_back({"Scripts", [](SaveStreamClass & stream) {return(Save_Vector(stream, Scripts));}});
+	sections.push_back({"TagTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, TagTypes));}});
+	sections.push_back({"Tags", [](SaveStreamClass & stream) {return(Save_Vector(stream, Tags));}});
+	sections.push_back({"TriggerTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, TriggerTypes));}});
+	sections.push_back({"Triggers", [](SaveStreamClass & stream) {return(Save_Vector(stream, Triggers));}});
+	sections.push_back({"AITriggerTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, AITriggerTypes));}});
 
-	if (!Save_Section(stream, "Actions", [&]() {return(Save_Vector(stream, Actions));})) return(false);
-	if (!Save_Section(stream, "Events", [&]() {return(Save_Vector(stream, Events));})) return(false);
-	if (!Save_Section(stream, "Factories", [&]() {return(Save_Vector(stream, Factories));})) return(false);
-	if (!Save_Section(stream, "VoxelAnimTypes", [&]() {return(Save_Vector(stream, VoxelAnimTypes));})) return(false);
-	if (!Save_Section(stream, "VoxelAnims", [&]() {return(Save_Vector(stream, VoxelAnims));})) return(false);
-	if (!Save_Section(stream, "Warheads", [&]() {return(Save_Vector(stream, Warheads));})) return(false);
-	if (!Save_Section(stream, "Weapons", [&]() {return(Save_Vector(stream, Weapons));})) return(false);
-	if (!Save_Section(stream, "ParticleTypes", [&]() {return(Save_Vector(stream, ParticleTypes));})) return(false);
-	if (!Save_Section(stream, "Particles", [&]() {return(Save_Vector(stream, Particles));})) return(false);
-	if (!Save_Section(stream, "ParticleSystemTypes", [&]() {return(Save_Vector(stream, ParticleSystemTypes));})) return(false);
-	if (!Save_Section(stream, "ParticleSystems", [&]() {return(Save_Vector(stream, ParticleSystems));})) return(false);
-	if (!Save_Section(stream, "BulletTypes", [&]() {return(Save_Vector(stream, BulletTypes));})) return(false);
-	if (!Save_Section(stream, "Bullets", [&]() {return(Save_Vector(stream, Bullets));})) return(false);
-	if (!Save_Section(stream, "WaypointPaths", [&]() {return(Save_Vector(stream, WaypointPaths));})) return(false);
-	if (!Save_Section(stream, "SmudgeTypes", [&]() {return(Save_Vector(stream, SmudgeTypes));})) return(false);
-	if (!Save_Section(stream, "OverlayTypes", [&]() {return(Save_Vector(stream, OverlayTypes));})) return(false);
-	if (!Save_Section(stream, "LightSources", [&]() {return(Save_Vector(stream, LightSources));})) return(false);
-	if (!Save_Section(stream, "BuildingLights", [&]() {return(Save_Vector(stream, BuildingLights));})) return(false);
-	if (!Save_Section(stream, "Sides", [&]() {return(Save_Vector(stream, Sides));})) return(false);
-	if (!Save_Section(stream, "Tiberiums", [&]() {return(Save_Vector(stream, Tiberiums));})) return(false);
-	if (!Save_Section(stream, "Empulses", [&]() {return(Save_Vector(stream, EMPulseClass::EMPulses));})) return(false);
-	if (!Save_Section(stream, "SuperWeaponTypes", [&]() {return(Save_Vector(stream, SuperWeaponTypes));})) return(false);
-	if (!Save_Section(stream, "SuperWeapons", [&]() {return(Save_Vector(stream, SuperWeapons));})) return(false);
-	if (!Save_Section(stream, "TerrianTypes", [&]() {return(Save_Vector(stream, TerrainTypes));})) return(false);
-	if (!Save_Section(stream, "Terrains", [&]() {return(Save_Vector(stream, Terrains));})) return(false);
-	if (!Save_Section(stream, "FoggedObjects", [&]() {return(Save_Vector(stream, FoggedObjectClass::FoggyObjects));})) return(false);
-	if (!Save_Section(stream, "AlphaShapes", [&]() {return(Save_Vector(stream, AlphaShapes));})) return(false);
-	if (!Save_Section(stream, "Waves", [&]() {return(Save_Vector(stream, Waves));})) return(false);
-	if (!Save_Section(stream, "VeinholeMonster", [&]() {return(VeinholeMonsterClass::Save_All(stream));})) return(false);
-	if (!Save_Section(stream, "RadarEvents", [&]() {return(RadarEventClass::Save(stream));})) return(false);
+	sections.push_back({"Actions", [](SaveStreamClass & stream) {return(Save_Vector(stream, Actions));}});
+	sections.push_back({"Events", [](SaveStreamClass & stream) {return(Save_Vector(stream, Events));}});
+	sections.push_back({"Factories", [](SaveStreamClass & stream) {return(Save_Vector(stream, Factories));}});
+	sections.push_back({"VoxelAnimTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, VoxelAnimTypes));}});
+	sections.push_back({"VoxelAnims", [](SaveStreamClass & stream) {return(Save_Vector(stream, VoxelAnims));}});
+	sections.push_back({"Warheads", [](SaveStreamClass & stream) {return(Save_Vector(stream, Warheads));}});
+	sections.push_back({"Weapons", [](SaveStreamClass & stream) {return(Save_Vector(stream, Weapons));}});
+	sections.push_back({"ParticleTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, ParticleTypes));}});
+	sections.push_back({"Particles", [](SaveStreamClass & stream) {return(Save_Vector(stream, Particles));}});
+	sections.push_back({"ParticleSystemTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, ParticleSystemTypes));}});
+	sections.push_back({"ParticleSystems", [](SaveStreamClass & stream) {return(Save_Vector(stream, ParticleSystems));}});
+	sections.push_back({"BulletTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, BulletTypes));}});
+	sections.push_back({"Bullets", [](SaveStreamClass & stream) {return(Save_Vector(stream, Bullets));}});
+	sections.push_back({"WaypointPaths", [](SaveStreamClass & stream) {return(Save_Vector(stream, WaypointPaths));}});
+	sections.push_back({"SmudgeTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, SmudgeTypes));}});
+	sections.push_back({"OverlayTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, OverlayTypes));}});
+	sections.push_back({"LightSources", [](SaveStreamClass & stream) {return(Save_Vector(stream, LightSources));}});
+	sections.push_back({"BuildingLights", [](SaveStreamClass & stream) {return(Save_Vector(stream, BuildingLights));}});
+	sections.push_back({"Sides", [](SaveStreamClass & stream) {return(Save_Vector(stream, Sides));}});
+	sections.push_back({"Tiberiums", [](SaveStreamClass & stream) {return(Save_Vector(stream, Tiberiums));}});
+	sections.push_back({"Empulses", [](SaveStreamClass & stream) {return(Save_Vector(stream, EMPulseClass::EMPulses));}});
+	sections.push_back({"SuperWeaponTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, SuperWeaponTypes));}});
+	sections.push_back({"SuperWeapons", [](SaveStreamClass & stream) {return(Save_Vector(stream, SuperWeapons));}});
+	sections.push_back({"TerrianTypes", [](SaveStreamClass & stream) {return(Save_Vector(stream, TerrainTypes));}});
+	sections.push_back({"Terrains", [](SaveStreamClass & stream) {return(Save_Vector(stream, Terrains));}});
+	sections.push_back({"FoggedObjects", [](SaveStreamClass & stream) {return(Save_Vector(stream, FoggedObjectClass::FoggyObjects));}});
+	sections.push_back({"AlphaShapes", [](SaveStreamClass & stream) {return(Save_Vector(stream, AlphaShapes));}});
+	sections.push_back({"Waves", [](SaveStreamClass & stream) {return(Save_Vector(stream, Waves));}});
+	sections.push_back({"VeinholeMonster", [](SaveStreamClass & stream) {return(VeinholeMonsterClass::Save_All(stream));}});
+	sections.push_back({"RadarEvents", [](SaveStreamClass & stream) {return(RadarEventClass::Save(stream));}});
 
 	/*
 	 * A campaign takes its options from the mission. Every other kind is given them at setup, so
 	 * the save is the only place a resume can find them.
 	 */
 	if (Session.Type != GAME_NORMAL) {
-		DebugString("Writing Session.Options\n");
-		if (!Session.Options.Save(stream)) {
-			DebugString("\t***** FAILED!\n");
+		sections.push_back({"Session.Options", [](SaveStreamClass & stream) {return(Session.Options.Save(stream));}});
+	}
+
+	sections.push_back({"Object order", [](SaveStreamClass & stream) {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());}});
+	sections.push_back({"Subzones", [](SaveStreamClass & stream) {std::vector<int> subzones = Map.Copy_Subzones(); stream.Serialize(subzones); return(!stream.Was_Error());}});
+
+	return(sections);
+}
+
+
+// Writes the whole game to the stream in one pass.
+static bool Put_All(SaveStreamClass & stream)
+{
+	for (SaveSection const & section : Save_Sections(false)) {
+		if (!Save_Section(stream, section.Name, [&]() {return(section.Save(stream));})) {
 			return(false);
 		}
 	}
-
-	if (!Save_Section(stream, "Object order", [&]() {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());})) return(false);
-	if (!Save_Section(stream, "Subzones", [&]() {std::vector<int> subzones = Map.Copy_Subzones(); stream.Serialize(subzones); return(!stream.Was_Error());})) return(false);
-
 	return(!stream.Was_Error());
 }
 
@@ -1047,14 +1082,9 @@ bool Save_Game(const char *file_name, char const * descr)
 }
 
 
-/// <summary>
-/// Puts the running game and its listing table into the file object, which can then be written at any time.
-/// </summary>
-/// <returns>bool; Was the whole game taken?</returns>
-bool Build_Save_File(SaveFileClass & file, char const * descr)
+// Fills in what the load list shows of the save.
+static void Save_Listing(SaveFileClass & file, char const * descr)
 {
-	Swizzler.Begin_Save();
-
 	SaveVersionInfo info;
 	info.Set_Internal_Version(ExpectedGameVersion);
 	info.Set_Scenario_Description(descr);
@@ -1076,16 +1106,66 @@ bool Build_Save_File(SaveFileClass & file, char const * descr)
 	info.Set_Play_Time(FileTime);
 
 	info.Save(file);
+}
+
+
+/// <summary>
+/// Puts the running game and its listing table into the file object, which can then be written at any time.
+/// </summary>
+/// <returns>bool; Was the whole game taken?</returns>
+bool Build_Save_File(SaveFileClass & file, char const * descr)
+{
+	Swizzler.Begin_Save();
+	Save_Listing(file, descr);
 
 	DebugString("Calling Put_All()\n");
 	SaveStreamClass stream(file.Content, SaveStreamClass::MODE_SAVE);
 	stream.Begin_Block(SAVE_ROOM);
-	bool const res = Put_All(stream, 0);
+	bool const res = Put_All(stream);
 	stream.End_Block();
 	if (!res) {
 		DebugString("\t***** FAILED!\n");
 	}
 	return(res);
+}
+
+
+/// <summary>
+/// Takes the running game as Build_Save_File does, but in parts that several threads collect, so that the game waits for less
+/// time. CollectedSave::Finish makes the same file of them.
+/// </summary>
+/// <returns>bool; Was the whole game taken?</returns>
+bool Collect_Save(CollectedSave & save, char const * descr)
+{
+	// The bytes of each part of the last save, which this one is likely to need again.
+	static std::vector<std::size_t> sizes;
+
+	Save_Listing(save.File, descr);
+	std::vector<SaveSection> sections = Save_Sections(true);
+	sizes.resize(sections.size());
+	for (std::size_t index = 0; index < sections.size(); index++) {
+		save.Parts.Add([section = std::move(sections[index]), room = sizes[index]](SavePartClass & part, PointerIDTable & table) {
+			SaveStreamClass stream(part.Bytes, SaveStreamClass::MODE_SAVE);
+			stream.Number_For_Part(part, table);
+			stream.Begin_Block(room);
+			return(section.Save(stream) && !stream.Was_Error());
+		});
+	}
+
+	int const helpers = std::clamp((int)std::thread::hardware_concurrency() - 1, 0, SAVE_HELPERS);
+	bool const res = save.Parts.Collect(helpers);
+	for (std::size_t index = 0; index < sizes.size(); index++) {
+		sizes[index] = save.Parts.Size_Of(index);
+	}
+	DebugString("Collected the game in %u parts%s\n", (unsigned)sizes.size(), res ? "" : ", FAILED");
+	return(res);
+}
+
+
+SaveFileClass CollectedSave::Finish(void)
+{
+	Parts.Join(File.Content);
+	return(std::move(File));
 }
 
 
@@ -1219,7 +1299,7 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 	stream.Set_Trace(trace);
 	stream.Begin_Block(0);
 	stream.Set_Steady(true);
-	bool const result = Put_All(stream, 0);
+	bool const result = Put_All(stream);
 	QuietSnapshot = false;
 	DumpRecords = nullptr;
 	return(result);

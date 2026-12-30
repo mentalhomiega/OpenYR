@@ -966,7 +966,7 @@ bool VeinholeMonsterClass::Save_All(SaveStreamClass & stream)
 	}
 
 	for (int i = 0; i < monster_count; i++) {
-		SwizzleIDType id = Swizzler.ID_Of(VeinholeMonsters[i]);
+		SwizzleIDType id = stream.Number_Of(VeinholeMonsters[i]);
 		stream.Serialize(id);
 		if (stream.Was_Error()) {
 			return(false);
