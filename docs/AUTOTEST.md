@@ -747,6 +747,8 @@ The menu script step `ui audit <name>` logs `AUTOTEST audit screen <name> <docum
 The menu script step `ui checked <id>` logs `AUTOTEST checked <id> 1` or `0`, for whether the element has its `checked`
 attribute. A check box has it while ticked.
 
+The menu script step `ui overflow <name>` logs an `AUTOTEST overflow` line for each text on the visible screens that reaches outside its own box, clipped windows included, and then `AUTOTEST overflow total <name> <count>`. `tests/autotest/report-window-classic.txt` uses it to check that no line of the window runs into the next one.
+
 The menu script step `ui inside <id> [<container id>]` logs `AUTOTEST inside <id> <x>,<y> <w>x<h> of <w>x<h>: 1` when the
 element's box lies wholly inside the container's box (the screen when no container is named), and `: 0` when any edge falls
 outside. The sizes are in pixels, so they change with the window size; `tests/autotest/menu-layout-fit.txt` uses it to keep
