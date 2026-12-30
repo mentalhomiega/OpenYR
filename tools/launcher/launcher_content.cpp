@@ -1668,6 +1668,31 @@ static bool Restore_Old_Folder(std::wstring const & stage, std::wstring const & 
 }
 
 
+// Takes the mod.ini of a known mod's own data out of an unpacked folder when it has no [Mod] section, as an empty one:
+// it says nothing about the mod, and would keep the mod.ini of OpenYR from being written.
+static void Drop_Blank_Manifest(ModType const & mod, std::wstring const & root)
+{
+	if (mod.Markers.empty() || mod.Manifest.empty()) {
+		return;
+	}
+	fs::path const path = fs::path(root) / L"mod.ini";
+	std::error_code failed;
+	std::uintmax_t const size = fs::file_size(path, failed);
+	if (failed || size > ManifestLimit) {
+		return;
+	}
+	std::ifstream file(path, std::ios::binary);
+	std::string const text((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	bool const read = !file.bad() && text.size() == size;
+	file.close();
+	std::vector<SectionType> const sections = Read_Sections(text);
+	bool const is_mod = std::any_of(sections.begin(), sections.end(), [](SectionType const & section) { return Same_Text(section.Name, L"Mod"); });
+	if (read && !is_mod) {
+		fs::remove(path, failed);
+	}
+}
+
+
 // Moves the unpacked mod to Mods\<Folder>, keeping the old folder in the staging folder until the move works. The mod
 // root is the unpack folder when it holds mod.ini, else its single top folder, else the folder that holds the
 // mod's marker files (the mod.ini is then written). Without any of these a download still installs from a
@@ -1691,11 +1716,13 @@ static ResultType Swap_In_Unpacked(ModType const & mod, PlacesType const & place
 
 	std::wstring const target = places.Mods + L"\\" + mod.Folder;
 	// A patch may hold nothing but one of the mod's folders, which then does not wrap it.
+	Drop_Blank_Manifest(mod, unpack);
 	bool const top_folder = entries.size() == 1 && fs::is_directory(entries.front(), made) && !(add && Is_Mod_Subfolder(mod, target, entries.front().filename().wstring()));
 	if (fs::exists(fs::path(unpack) / L"mod.ini", made)) {
 		root = unpack;
 	} else if (top_folder) {
 		root = entries.front().wstring();
+		Drop_Blank_Manifest(mod, root);
 	}
 	if (!fs::exists(fs::path(root) / L"mod.ini", made)) {
 		// An official archive has no mod.ini of ours: the mod is known by its own files and gets ours.
