@@ -1244,11 +1244,12 @@ void Test_Gameopt_Text(void)
 	Check_Text("A1", NetGlobal::DecodeError::NONE, "an accept status is passed to its own handler");
 	auto const switches = [](char const * text) {
 		std::pair<bool, ComputerAIChoiceType> read{false, ComputerAIType::IMPROVED};
-		NetGlobal::Read_Room_Switch_Text(text, read.first, read.second);
+		int seats = 0;
+		NetGlobal::Read_Room_Switch_Text(text, read.first, read.second, seats);
 		return(read);
 	};
-	std::string const improved = NetGlobal::Room_Switch_Text(true, ComputerAIType::IMPROVED);
-	Check(NetGlobal::Room_Switch_Text(true, ComputerAIType::CLASSIC) == "S1" && NetGlobal::Room_Switch_Text(false, ComputerAIType::CLASSIC) == "S0",
+	std::string const improved = NetGlobal::Room_Switch_Text(true, ComputerAIType::IMPROVED, 0);
+	Check(NetGlobal::Room_Switch_Text(true, ComputerAIType::CLASSIC, 0) == "S1" && NetGlobal::Room_Switch_Text(false, ComputerAIType::CLASSIC, 0) == "S0",
 		"a room with the Classic Computer AI sends the text it always has");
 	Check(improved == "S1,1" && std::atol(&improved[1]) == 1, "an older build reads the spectator switch in front of the Computer AI");
 	Check_Text(improved.c_str(), NetGlobal::DecodeError::NONE, "the switches with a Computer AI are understood");
@@ -1258,11 +1259,22 @@ void Test_Gameopt_Text(void)
 		"a host that does not say, or names a later Computer AI, gives Classic");
 		ComputerAIChoiceType mixed;
 	mixed.Seats[1] = static_cast<int>(ComputerAIType::IMPROVED);
-	std::string const seats = NetGlobal::Room_Switch_Text(false, mixed);
+	std::string const seats = NetGlobal::Room_Switch_Text(false, mixed, 0);
 	Check(seats == "S0,0/-1/1" && std::atol(&seats[1]) == 0 && switches(seats.c_str()) == std::pair(false, mixed),
 		"a Computer AI for one seat reaches the guests, and an older build still reads the spectator switch");
 	Check(switches("S1,1/0.4/9").second.Describe() == "Improved, computer 1 Classic, computer 2 Classic",
 		"what a later build says about a seat is skipped, and a Computer AI it names plays Classic");
+	auto const added_seats = [](std::string const & text) {
+		bool spectators = false;
+		ComputerAIChoiceType ai;
+		int seats = -1;
+		NetGlobal::Read_Room_Switch_Text(text.c_str(), spectators, ai, seats);
+		return(std::pair(ai, seats));
+	};
+	Check(NetGlobal::Room_Switch_Text(true, ComputerAIType::CLASSIC, 3) == "S1,0,3" && added_seats("S1,0,3") == std::pair(ComputerAIChoiceType(), 3)
+		&& added_seats(NetGlobal::Room_Switch_Text(false, mixed, 2)) == std::pair(mixed, 2), "the seats the host added past the map's starts reach the guests");
+	Check(added_seats("S1").second == 0 && added_seats("S1,1").second == 0 && added_seats("S1,1,-4").second == 0 && added_seats("S1,1,99").second == MAX_MATCH_HOUSES,
+		"a host that does not say added none, and a number out of range is brought into it");
 Check_Text("C", NetGlobal::DecodeError::NONE, "computer players at the default are understood");
 	Check_Text("C23331-----", NetGlobal::DecodeError::NONE, "and so are chosen ones");
 	Check_Text("C24331", NetGlobal::DecodeError::INVALID_HOUSE, "a computer player with a country past the last house type is refused");

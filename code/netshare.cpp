@@ -335,7 +335,7 @@ void PumpGameopts(bool force, bool now)
 			if (!more_players.empty()) {
 				SendPublicGameopts(more_players.c_str());
 			}
-			SendPublicGameopts(NetGlobal::Room_Switch_Text(Net2Spectators_Allowed(), Session.Options.ComputerAI).c_str());
+			SendPublicGameopts(NetGlobal::Room_Switch_Text(Net2Spectators_Allowed(), Session.Options.ComputerAI, Session.ExtraSeats).c_str());
 			SendPublicGameopts(NetGlobal::Late_Spectator_Text(Watch_Live_Choice()).c_str());
 			SendPublicGameopts(("C" + Computer_Seats_Text(Session.ComputerSeats)).c_str());
 			Lan_Lobby_Send();
@@ -512,7 +512,7 @@ bool DecodePubGameopt(char * options, char * name)
 	if (token[0] == 'S') {
 		bool spectators = false;
 		ComputerAIChoiceType ai;
-		NetGlobal::Read_Room_Switch_Text(token, spectators, ai);
+		NetGlobal::Read_Room_Switch_Text(token, spectators, ai, Session.ExtraSeats);
 		Net2Take_Spectators(spectators);
 		if (Session.Options.ComputerAI != ai) {
 			Session.Options.ComputerAI = ai;

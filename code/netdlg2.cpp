@@ -1190,8 +1190,18 @@ static void Net2_Enter_Lobby(Net2LobbyPhaseType phase)
 }
 
 
+// A guest's seats past the map's starts are the host's, so they end with the room.
+static void Forget_Host_Seats(void)
+{
+	if (Net2LobbyPhase == NET2_LOBBY_GUEST) {
+		Session.ExtraSeats = 0;
+	}
+}
+
+
 void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 {
+	Forget_Host_Seats();
 	Net2_Clear_Chat_Log();
 	if (phase == NET2_LOBBY_HOST || phase == NET2_LOBBY_GUEST) {
 		Lan_Network_Options = NetTiming::HostNetworkOptions();
@@ -1213,6 +1223,7 @@ void Net2_Show_Lobby(Net2LobbyPhaseType phase)
 
 void Net2_Close_Lobby(void)
 {
+	Forget_Host_Seats();
 	Net2LobbyPhase = NET2_LOBBY_NONE;
 }
 

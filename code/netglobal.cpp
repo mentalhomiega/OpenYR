@@ -660,21 +660,26 @@ namespace NetGlobal
 	}
 
 
-	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai)
+	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai, int extra_seats)
 	{
 		std::string text = spectators ? "S1" : "S0";
-		if (!ai.Is_Classic()) {
+		if (!ai.Is_Classic() || extra_seats > 0) {
 			text += "," + ai.To_Text();
+		}
+		if (extra_seats > 0) {
+			text += "," + std::to_string(extra_seats);
 		}
 		return(text);
 	}
 
 
-	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai)
+	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai, int & extra_seats)
 	{
 		spectators = std::atol(&text[1]) != 0;
-		char const * const field = std::strchr(text, ',');
-		ai = field != NULL ? ComputerAIChoiceType::From_Text(field + 1) : ComputerAIChoiceType();
+		char const * const choice = std::strchr(text, ',');
+		char const * const seats = choice != NULL ? std::strchr(choice + 1, ',') : NULL;
+		ai = choice != NULL ? ComputerAIChoiceType::From_Text(std::string(choice + 1, seats != NULL ? seats - choice - 1 : std::strlen(choice + 1))) : ComputerAIChoiceType();
+		extra_seats = seats != NULL ? std::clamp(std::atoi(seats + 1), 0, static_cast<int>(MAX_MATCH_HOUSES)) : 0;
 	}
 
 

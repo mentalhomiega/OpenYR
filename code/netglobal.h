@@ -162,12 +162,14 @@ namespace NetGlobal
 		bool operator==(LateSpectators const &) const = default;
 	};
 
-	// The host's word on spectators and on how the computer players think: "S1" or "S0", with "," and the number of the
-	// setting after it for one that is not Classic. Beta 37 reads the first number and skips the rest.
-	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai);
+	// The host's word on spectators, on how the computer players think and on the seats added past the map's numbered starts:
+	// "S1" or "S0", with "," and the number of the setting after it for one that is not Classic, and "," and the number of
+	// seats after that when there are any. Beta 37 reads the first number and skips the rest.
+	std::string Room_Switch_Text(bool spectators, ComputerAIChoiceType const & ai, int extra_seats);
 
-	// Reads it back, giving Classic when the text does not say or names a setting this build does not know.
-	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai);
+	// Reads it back, giving Classic when the text does not say or names a setting this build does not know, and no seats
+	// when it does not say.
+	void Read_Room_Switch_Text(char const * text, bool & spectators, ComputerAIChoiceType & ai, int & extra_seats);
 
 	// How the options text carries it: "W0", or "W1," and the delay, and ",1" after that without a limit.
 	std::string Late_Spectator_Text(LateSpectators const & choice);
