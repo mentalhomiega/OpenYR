@@ -203,6 +203,16 @@ static void Count_Lock(Surface const * surface)
 }
 
 
+// Makes room in the pass's pixel arena for the colour indices of a blit and returns where they start.
+static std::uint32_t Grow_Pixel_Arena(int width, int height)
+{
+	std::size_t const start = _List.PixelArena.size();
+	std::size_t const size = (std::size_t)width * height;
+	_List.PixelArena.resize(start + (size + GPU_ARENA_ALIGN - 1) / GPU_ARENA_ALIGN * GPU_ARENA_ALIGN);
+	return((std::uint32_t)start);
+}
+
+
 static GpuBlit & Add_Blit(BlitDesc const & desc, int x, int y, int width, int height, int z, int zfraction, int znumerator, int zdenominator, int zwrap, int alpha, std::int64_t atlas = -1, int pitch = 0)
 {
 	GpuBlit blit;
@@ -211,7 +221,6 @@ static GpuBlit & Add_Blit(BlitDesc const & desc, int x, int y, int width, int he
 	blit.Y = y;
 	blit.Width = width;
 	blit.Height = height;
-	blit.Pixels = (std::uint32_t)_List.PixelArena.size();
 	blit.ZShape = -1;
 	blit.ZFirst = z;
 	blit.ZFraction = zfraction;
@@ -239,7 +248,7 @@ static GpuBlit & Add_Blit(BlitDesc const & desc, int x, int y, int width, int he
 		blit.Pixels = (std::uint32_t)atlas;
 		blit.Pitch = pitch;
 	} else {
-		_List.PixelArena.resize(_List.PixelArena.size() + (std::size_t)width * height);
+		blit.Pixels = Grow_Pixel_Arena(width, height);
 	}
 	_List.Blits.push_back(blit);
 	return(_List.Blits.back());
@@ -1393,8 +1402,7 @@ static void Render_Voxel_Pixels(void)
 			}
 		}
 		int const width = _List.Voxels[blit.Voxel].Area.Width;
-		blit.Pixels = (std::uint32_t)_List.PixelArena.size();
-		_List.PixelArena.resize(_List.PixelArena.size() + (std::size_t)blit.Width * blit.Height);
+		blit.Pixels = Grow_Pixel_Arena(blit.Width, blit.Height);
 		for (int r = 0; r < blit.Height; r++) {
 			std::memcpy(&_List.PixelArena[blit.Pixels + (std::size_t)r * blit.Width], &image[(std::size_t)(blit.VoxelY + r) * width + blit.VoxelX], blit.Width);
 		}

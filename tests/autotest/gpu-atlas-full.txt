@@ -1,7 +1,7 @@
 ; A map pass that fills the atlas keeps reading the pictures the atlas holds (docs/GPU_MAP.md, Limits): the 50 tanks and 50 riflemen of
 ; gpu-blit-grouping.txt, zoomed out so that one pass holds them all. gpuatlas limits the atlas to 20,000 bytes, which the pictures of
 ; the scene pass, so every pass fills it. The GPU_ARENA line of the first gpuarena step shows a full atlas (full 1) with 109 of the 152
-; image blits still read from it and 91,383 bytes in the arena, and the second, with the atlas at its full size again, shows every
+; image blits still read from it and 91,420 bytes in the arena, and the second, with the atlas at its full size again, shows every
 ; image blit read from it. Before the change a pass copied every picture into its arena once the atlas had filled, also the ones
 ; the atlas held: 27 blits read from the atlas and the arena held 235,816 bytes.
 ; Run: scripts/run_autotest.ps1 -Build agent121 -Script src-agent121/tests/autotest/gpu-atlas-full.txt -Map XMP08T2.MAP -AIPlayers 0 -Width 800 -Height 600 -Seconds 90 -Settings "[Video]`nGpuRender=yes`nGpuVoxels=no`nHDRHighlights=Classic" -Filter "GPU_ARENA|GPU_RENDER .*fallback [1-9]|Exception|AUTOTEST steps done" -Uncapped -StopAfterSteps
