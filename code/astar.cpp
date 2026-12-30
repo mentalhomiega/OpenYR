@@ -559,8 +559,19 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			char const * neighbor_ptr = (char const *)working_from[_offsets[ahead]];
 			_mm_prefetch(neighbor_ptr, _MM_HINT_T0);
 			_mm_prefetch(neighbor_ptr + 64, _MM_HINT_T0);
-			_mm_prefetch((char const *)&Map.CellSubzones[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
+			if (with_hs) {
+				_mm_prefetch((char const *)&Map.CellSubzones[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
+			}
 			_mm_prefetch((char const *)&RegularVisits[from_index + AStarFacingToOffset[ahead]], _MM_HINT_T0);
+		}
+		// The best node of the queue is the next one unless this one finds a better neighbour.
+		if (OpenNode const * next = RegularQueue->Front()) {
+			CellClass ** const next_slot = RegularNodes->Nodes[next->NodeIndex].CellSlot;
+			for (int ahead = FACING_FIRST; ahead < FACING_COUNT; ahead++) {
+				char const * neighbor_ptr = (char const *)next_slot[_offsets[ahead]];
+				_mm_prefetch(neighbor_ptr, _MM_HINT_T0);
+				_mm_prefetch(neighbor_ptr + 64, _MM_HINT_T0);
+			}
 		}
 		double const next_visit_cost = working->MovementCost + 1.009;
 
@@ -615,13 +626,14 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 				continue;
 			}
 
-			int subzone_id = Map.CellSubzones[Map.Get_Cell_Zone_Index(neighbor_id)].SubzoneID[SUBZONE_FINE];
-			if (fine_final_ids[subzone_id] != UniqueID && base_level) {
+			// Only a corridor asks for the zone, and the lookup is a cache miss of its own.
+			int const subzone_id = with_hs ? Map.CellSubzones[Map.Get_Cell_Zone_Index(neighbor_id)].SubzoneID[SUBZONE_FINE] : -1;
+			if (with_hs && fine_final_ids[subzone_id] != UniqueID && base_level) {
 				bool const adjacent = neighbor_cell->AdjacentObjectCount != 0;
-				if (with_hs && Recorder != NULL) {
+				if (Recorder != NULL) {
 					Recorder->Note_Adjacent(neighbor_array_slot, adjacent);
 				}
-				if (!adjacent && with_hs) {
+				if (!adjacent) {
 					continue;
 				}
 			}
@@ -697,7 +709,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 				visit = {UniqueID, RegularNodes->Nodes[new_node.NodeIndex].MovementCost};
 				// gamemd reads the entry past the corridor, which holds an earlier search's value.
 				bool const next_is_known = !IsWorker || HierNodeIndex + 1 < HierSubzonePathCount[SUBZONE_FINE];
-				if (next_is_known && subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
+				if (with_hs && next_is_known && subzone_id == HierSubzonePath[SUBZONE_FINE][HierNodeIndex + 1]) {
 					HierNodeIndex++;
 					HierLastNodeCell = neighbor_cell->CellID;
 				}
