@@ -12,11 +12,14 @@
 #include "script.h"
 
 #include "_script.h"
+#include "armortypes.h"
 #include "ccini.h"
 #include "crc.h"
+#include "dbgprint.h"
 #include "findmake.h"
 #include "globals.h"
 #include "houstype.h"
+#include "mapnumbers.h"
 #include "savestream.h"
 #include "sun.h"
 #include "swizzle.h"
@@ -232,6 +235,19 @@ bool ScriptTypeClass::Write_INI(CCINIClass & ini) const
 
 
 /// <summary>
+/// Writes a line to the log for a script line whose number the engine does not run.
+/// </summary>
+static void Report_Unknown_Line(ScriptTypeClass const & script, int line, int number)
+{
+	if (number < TMISSION_COUNT || MapNumbers::Is_Run(MapNumbers::PhobosScriptLines, number)) {
+		return;
+	}
+	DebugString("Script %s '%s' line %d: action %s does nothing in this engine; the team %s\n", script.Name(), (char const *)script.GivenName,
+		line, MapNumbers::Describe(MapNumbers::PhobosScriptLines, number).c_str(), Are_Ares_Rules() ? "goes on to the next line" : "stays on it");
+}
+
+
+/// <summary>
 /// Reads this script type's mission list from the INI database.
 /// This routine is used as a scenario is loaded. The numbered entries in the script's own
 /// section supply the missions the teams assigned this script will carry out.
@@ -254,6 +270,7 @@ bool ScriptTypeClass::Read_INI(CCINIClass const & ini)
 
 			if (ini.Get_String(Name(), entry, "", buf, sizeof(buf)) > 0) {
 				tmission.Fill_In(buf);
+				Report_Unknown_Line(*this, index, tmission.Mission);
 				if (MissionCount < MAX_TEAM_MISSIONS) {
 					MissionList[MissionCount] = tmission;
 					MissionCount++;

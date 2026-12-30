@@ -309,9 +309,11 @@ class UnitClass : public FootClass
 		static void Read_INI(CCINIClass const & ini);
 		static void Write_INI(CCINIClass & ini);
 
-		bool Kill_Driver(WarheadTypeClass const * warhead);
+		bool Kill_Driver(WarheadTypeClass const * warhead, TechnoClass * source, HouseClass const * source_house);
 		bool Can_Lose_Driver(double below_percent) const;
-		bool Take_Driver(HouseClass * owner, bool remove_veterancy);
+		bool Is_Followed_By(UnitClass const * vehicle) const;
+		bool Set_Follower(UnitClass * follower);
+		bool Take_Driver(HouseClass * owner, bool remove_veterancy, TechnoClass * source = NULL, HouseClass const * source_house = NULL);
 
 	private:
 

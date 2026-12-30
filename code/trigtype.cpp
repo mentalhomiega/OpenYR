@@ -59,6 +59,7 @@
 #include "house.h"
 #include "houstype.h"
 #include "incdec.h"
+#include "phobosevent.h"
 #include "savestream.h"
 #include "session.h"
 #include "sun.h"
@@ -281,7 +282,7 @@ bool TriggerTypeClass::Is_Linked_To_Global(int global) const
 	bool found = false;
 	TEventClass * event = FirstEvent;
 	while (event != NULL) {
-		if ((event->Event == TEVENT_GLOBAL_SET || event->Event == TEVENT_GLOBAL_CLEAR) && event->Data.Value == global) {
+		if (((event->Event == TEVENT_GLOBAL_SET || event->Event == TEVENT_GLOBAL_CLEAR) && event->Data.Value == global) || Phobos_Event_Reads_Variable(*event, true, global)) {
 			found = true;
 			break;
 		}
@@ -303,7 +304,7 @@ bool TriggerTypeClass::Is_Linked_To_Local(int local) const
 	bool found = false;
 	TEventClass * event = FirstEvent;
 	while (event != NULL) {
-		if ((event->Event == TEVENT_LOCAL_SET || event->Event == TEVENT_LOCAL_CLEAR) && event->Data.Value == local) {
+		if (((event->Event == TEVENT_LOCAL_SET || event->Event == TEVENT_LOCAL_CLEAR) && event->Data.Value == local) || Phobos_Event_Reads_Variable(*event, false, local)) {
 			found = true;
 			break;
 		}

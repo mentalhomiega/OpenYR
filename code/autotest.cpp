@@ -12,6 +12,7 @@
 #include "always.h"
 #include "cinematic.h"
 
+#include "aitrig.h"
 #include "astar.h"
 #include "_astar.h"
 #include "custompalette.h"
@@ -5488,11 +5489,11 @@ static void Loadwatch_Step(StepType const & step)
 
 static void Log_Load_Watch(void)
 {
-	static bool locals[SCEN_LOCAL_COUNT];
+	static int locals[SCEN_LOCAL_COUNT];
 	for (int index = 0; index < SCEN_LOCAL_COUNT; index++) {
 		if (Scen->LocalFlags[index].Value != locals[index]) {
 			locals[index] = Scen->LocalFlags[index].Value;
-			DebugString("AUTOTEST LOADWATCH frame %d local %d now %d\n", Frame, index, (int)locals[index]);
+			DebugString("AUTOTEST LOADWATCH frame %d local %d now %d\n", Frame, index, locals[index]);
 		}
 	}
 	for (int index = 0; index < Units.Count(); index++) {
@@ -7967,17 +7968,42 @@ static void Ironcurtain_Step(StepType const & step)
 }
 
 
-// setlocal <index> <0|1>, setglobal <index> <0|1>: sets or, with 0, clears that scenario variable, as a trigger action would.
+// setlocal <index> <value>, setglobal <index> <value>: gives that scenario variable the number, as a trigger action would.
 static void Set_Scenario_Variable(StepType const & step, bool global)
 {
 	int const index = step.Argument_Int();
-	bool const value = step.X != 0;
-	if (global) {
-		Scen->Set_Global_To(index, value);
-	} else {
-		Scen->Set_Local_To(index, value);
+	Scen->Set_Variable(global, index, step.X);
+	DebugString("AUTOTEST   %s %d: %d\n", step.Command.c_str(), index, step.X);
+}
+
+
+// anger: logs each house's enemy, the frames between two of its teams and its anger at every other house.
+static void Anger_Step(StepType const &)
+{
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		std::string line;
+		for (int other = 0; other < house.AngerNodes.Count(); other++) {
+			line += " " + std::to_string(house.AngerNodes[other].House->HeapID) + "=" + std::to_string(house.AngerNodes[other].Level);
+		}
+		DebugString("AUTOTEST   anger of %d: enemy %d, team every %d,%s\n", index, (int)house.Enemy, house.Frames_Between_Teams(), line.c_str());
 	}
-	DebugString("AUTOTEST   %s %d: %d\n", step.Command.c_str(), index, (int)value);
+}
+
+
+// variables: logs every scenario variable that is not zero.
+static void Variables_Step(StepType const &)
+{
+	std::string line;
+	for (bool const is_global : {false, true}) {
+		for (int index = 0; index < 0x10000; index++) {
+			int value = 0;
+			if (Scen->Fetch_Variable(is_global, index, value) && value != 0) {
+				line += std::string(is_global ? " global " : " local ") + std::to_string(index) + "=" + std::to_string(value);
+			}
+		}
+	}
+	DebugString("AUTOTEST   variables:%s\n", line.empty() ? " none" : line.c_str());
 }
 
 
@@ -8057,7 +8083,8 @@ static void Highcell_Step(StepType const &)
 }
 
 
-// teamini <path>: reads the task forces, scripts and team types in that INI file, as a map's are read.
+// teamini <path>: reads the task forces, scripts, team types and AI triggers in that INI file, as a map's are read. An AI trigger stays
+// off unless the file's [AITriggerTypesEnable] names it.
 static void Teamini_Step(StepType const & step)
 {
 	CCINIClass ini;
@@ -8065,6 +8092,7 @@ static void Teamini_Step(StepType const & step)
 		TaskForceClass::Read_All(ini, SCOPE_LOCAL);
 		ScriptTypeClass::Read_All(ini, SCOPE_LOCAL);
 		TeamTypeClass::Read_All(ini, SCOPE_LOCAL);
+		AITriggerTypeClass::Read_All(ini, SCOPE_LOCAL);
 	}
 }
 
@@ -13268,6 +13296,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"ironcurtain", Ironcurtain_Step},
 		{"setlocal", [](StepType const & step) {Set_Scenario_Variable(step, false);}},
 		{"setglobal", [](StepType const & step) {Set_Scenario_Variable(step, true);}},
+		{"variables", Variables_Step},
+		{"anger", Anger_Step},
 		{"killhouse", Killhouse_Step},
 		{"deleteinside", Deleteinside_Step},
 		{"mpainodes", Mpainodes_Step},

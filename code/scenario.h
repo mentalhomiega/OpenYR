@@ -85,6 +85,14 @@ class ScenarioClass {
 
 		int Get_Unique_ID(void);
 
+		/*
+		 * A scenario variable holds a whole number. The stock actions, events and script lines treat it as a flag, which is
+		 * set while the number is not zero; the Phobos ones count with it.
+		 */
+		struct ScenarioFlagType;
+		bool Fetch_Variable(bool is_global, int index, int & value) const;
+		bool Set_Variable(bool is_global, int index, int value);
+
 		bool Fetch_Global_Value(int global, bool & value);
 		bool Fetch_Global_Value(char const * variable_name, bool & value);
 		bool Set_Global_To(int global, bool value);
@@ -190,6 +198,10 @@ class ScenarioClass {
 		char OverParMessage[32];
 
 	private:
+		ScenarioFlagType * Find_Variable(bool is_global, int index);
+		ScenarioFlagType * Declare_Variable(bool is_global, int index);
+		void Clear_Extra_Variables(bool is_global);
+
 		/*
 		**	This is an array of waypoints; each waypoint corresponds to a letter of
 		**	the alphabet, and points to a cell number.  -1 means unassigned.
@@ -221,6 +233,25 @@ class ScenarioClass {
 		**	empty until one does, and then the timer shows by itself.
 		*/
 		char MissionTimerText[64];
+
+		// How a trigger action has the mission timer shown (Phobos). The timer itself runs as before.
+		struct MissionTimerLookType
+		{
+			enum FormType : int {TIME, PERCENT, SECONDS, LOCAL_VARIABLE, GLOBAL_VARIABLE, FORM_COUNT};
+
+			FormType Form = TIME;
+			int Base = 0;		// The seconds a percentage or a reversed timer starts from, or the index of the variable shown.
+			bool IsReversed = false;
+
+			template<typename S>
+			void Serialize(S & stream)
+			{
+				stream.Serialize(Form);
+				stream.Serialize(Base);
+				stream.Serialize(IsReversed);
+			}
+		};
+		MissionTimerLookType MissionTimerLook;
 
 		/*
 		**	The shroud regrowth (if enabled) is regulated by this timer. When the
@@ -359,12 +390,12 @@ class ScenarioClass {
 
 		struct ScenarioFlagType {
 			/*
-			 * A scenario flag is a named boolean that the trigger system can test and set.
+			 * A scenario flag is a named variable that the trigger system can test and set.
 			 * The name is the one the designer gave it in the scenario file, and is left
 			 * empty for a slot that was never declared.
 			 */
-			char VariableName[40];
-			bool Value;
+			char VariableName[40] = "";
+			int Value = 0;
 
 			// Carries the scenario flag to or from a save game.
 			template<typename S>
@@ -386,6 +417,9 @@ class ScenarioClass {
 		 * of the scenario that declared them.
 		 */
 		ScenarioFlagType LocalFlags[SCEN_LOCAL_COUNT];
+
+		// The declared variables with an index past the two arrays (Phobos), local then global.
+		std::vector<std::pair<int, ScenarioFlagType>> ExtraVariables[2];
 
 		/*
 		**	This records the bookmark view locations the player has recorded.

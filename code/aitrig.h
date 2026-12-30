@@ -93,6 +93,8 @@ class AITriggerTypeClass : public AbstractTypeClass
 		void Record_Success(void);
 		void Record_Failure(void);
 
+		static void Change_Weight_Of_Team(TeamTypeClass const * type, double change);
+
 	private:
 		bool Check_Enemy_Owns(HouseClass *house, HouseClass *enemy);
 		bool Check_House_Owns(HouseClass *house, HouseClass *enemy);

@@ -555,16 +555,29 @@ bool SuperClass::Launch_From_Warhead(Cell const & cell, bool real_launch, bool i
 		return(false);
 	}
 
-	CDTimerClass<FrameTimerClass> const charge = Control;
-	bool const was_ready = IsReady;
+	if (!real_launch) {
+		Launch_And_Keep_Charge(cell, House == PlayerPtr);
+		return(true);
+	}
 	IsReady = true;
 	Begin_Launch(cell, House == PlayerPtr);
 	Reset();
-	if (!real_launch) {
-		Control = charge;
-		IsReady = was_ready;
-	}
 	return(true);
+}
+
+
+/// <summary>
+/// Fires this weapon at the cell whether or not the house owns it or it is charged. Its own charge stays as it was.
+/// </summary>
+void SuperClass::Launch_And_Keep_Charge(Cell const & cell, bool player)
+{
+	CDTimerClass<FrameTimerClass> const charge = Control;
+	bool const was_ready = IsReady;
+	IsReady = true;
+	Begin_Launch(cell, player);
+	Reset();
+	Control = charge;
+	IsReady = was_ready;
 }
 
 

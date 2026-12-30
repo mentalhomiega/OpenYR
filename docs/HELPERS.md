@@ -475,6 +475,9 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Spring_Tag_If_Waiting(object, event, source, house)` | `tevent.h` | Offers an event to an object's tag only when a trigger on it has that event, so other maps play as before. Use it for each new event an object can raise. |
+| `MapNumbers::Find`, `Is_Run`, `Describe` | `mapnumbers.h` | The trigger actions, events and script lines of Phobos: whether this engine runs a number, and its name for a message. |
+| `MapVariables::Operate`, `Compare` | `mapvariables.h` | The arithmetic and the comparisons of map variables, which never overflow or divide by zero. |
 | `house->Earn_Money(money)` | `house.h` | `Refund_Money` for money a house has earned, such as an oil derrick's or a crate's, so that the spectator's table counts it as income. |
 | `Queue_Produce(type, id, count)` | `sidebar.h` | Announces production and sends the player's PRODUCE event `count` times. |
 | `AutoTest_Place_For_Agent(name, at_cell, x, y)`, `AutoTest_Find_Type(name)` | `agentbridge.h` | Queue the player's PLACE event for a finished type on a cell, or near the first construction yard, and return `ok` or the reason it was refused; find a building, vehicle, soldier or aircraft type by name. The `place` step and the agent bridge share them. |

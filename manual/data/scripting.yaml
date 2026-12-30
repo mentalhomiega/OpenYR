@@ -3144,38 +3144,43 @@ trigger_events:
 - id: TEVENT_UNDER_EMP_BY_HOUSE
   kind: trigger-event
   index: 63
-  editor_name: Under EMP by house... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Under EMP by house...
+  editor_description: Triggers when a weapon of the specified house disables the attached object by EMP.
+  need: NEED_HOUSE
+  parameters:
+  - name: House
+    type: house
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,63,0,0
-  attaches_to: ATTACH_GENERAL
+    line: <TriggerID>=1,63,0,<House>
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_REMOVED_EMP
   kind: trigger-event
   index: 64
-  editor_name: Removed EMP (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Removed EMP
+  editor_description: Triggers when a healing EMP brings the attached object back to work.
   need: NEED_NONE
   parameters: []
   ini_example:
     section: '[Events]'
     line: <TriggerID>=1,64,0,0
-  attaches_to: ATTACH_GENERAL
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_REMOVED_EMP_BY_HOUSE
   kind: trigger-event
   index: 65
-  editor_name: Removed EMP by house... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Removed EMP by house...
+  editor_description: Triggers when a healing EMP of the specified house brings the attached object back
+    to work.
+  need: NEED_HOUSE
+  parameters:
+  - name: House
+    type: house
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,65,0,0
-  attaches_to: ATTACH_GENERAL
+    line: <TriggerID>=1,65,0,<House>
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_ENEMY_IN_SPOTLIGHT_REPEATING
   kind: trigger-event
@@ -3194,50 +3199,55 @@ trigger_events:
 - id: TEVENT_DRIVER_KILLED
   kind: trigger-event
   index: 67
-  editor_name: Driver killed (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Driver killed
+  editor_description: Triggers when the driver of the attached object is killed.
   need: NEED_NONE
   parameters: []
   ini_example:
     section: '[Events]'
     line: <TriggerID>=1,67,0,0
-  attaches_to: ATTACH_GENERAL
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_DRIVER_KILLED_BY_HOUSE
   kind: trigger-event
   index: 68
-  editor_name: Driver killed by house... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Driver killed by house...
+  editor_description: Triggers when the specified house kills the driver of the attached object.
+  need: NEED_HOUSE
+  parameters:
+  - name: House
+    type: house
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,68,0,0
-  attaches_to: ATTACH_GENERAL
+    line: <TriggerID>=1,68,0,<House>
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_VEHICLE_TAKEN
   kind: trigger-event
   index: 69
-  editor_name: Vehicle taken (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Vehicle taken
+  editor_description: Triggers when a driver or a vehicle thief takes the attached object.
   need: NEED_NONE
   parameters: []
   ini_example:
     section: '[Events]'
     line: <TriggerID>=1,69,0,0
-  attaches_to: ATTACH_GENERAL
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_VEHICLE_TAKEN_BY_HOUSE
   kind: trigger-event
   index: 70
-  editor_name: Vehicle taken by house... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Vehicle taken by house...
+  editor_description: Triggers when a driver or a vehicle thief of the specified house takes the attached
+    object.
+  need: NEED_HOUSE
+  parameters:
+  - name: House
+    type: house
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,70,0,0
-  attaches_to: ATTACH_GENERAL
+    line: <TriggerID>=1,70,0,<House>
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_ABDUCTED
   kind: trigger-event
@@ -3280,14 +3290,16 @@ trigger_events:
 - id: TEVENT_ABDUCTS_SOMETHING_OF_HOUSE
   kind: trigger-event
   index: 74
-  editor_name: Abducts something of house... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Abducts something of house...
+  editor_description: Triggers when the attached object abducts a unit of the specified house.
+  need: NEED_HOUSE
+  parameters:
+  - name: House
+    type: house
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,74,0,0
-  attaches_to: ATTACH_GENERAL
+    line: <TriggerID>=1,74,0,<House>
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_SUPER_ACTIVATED
   kind: trigger-event
@@ -3306,13 +3318,16 @@ trigger_events:
 - id: TEVENT_SUPER_DEACTIVATED
   kind: trigger-event
   index: 76
-  editor_name: Super weapon deactivated... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
-  need: NEED_NONE
-  parameters: []
+  editor_name: Super weapon deactivated...
+  editor_description: Triggers when the trigger's house stops the specified super weapon, or it runs out.
+    Only a charge-drain super weapon stops.
+  need: NEED_SPECIAL
+  parameters:
+  - name: Superweapon
+    type: superweapon
   ini_example:
     section: '[Events]'
-    line: <TriggerID>=1,76,0,0
+    line: <TriggerID>=1,76,0,<Superweapon>
   attaches_to: ATTACH_GENERAL
   status: generated
 - id: TEVENT_SUPER_NEAR_WAYPOINT
@@ -3332,8 +3347,9 @@ trigger_events:
 - id: TEVENT_REVERSE_ENGINEERED
   kind: trigger-event
   index: 78
-  editor_name: Reverse engineered... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Reverse engineered...
+  editor_description: Triggers while the trigger's house can build the specified type because it took
+    one apart.
   need: NEED_NONE
   parameters: []
   ini_example:
@@ -3344,26 +3360,26 @@ trigger_events:
 - id: TEVENT_REVERSE_ENGINEERS_ANYTHING
   kind: trigger-event
   index: 79
-  editor_name: Reverse engineers anything (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Reverse engineers anything
+  editor_description: Triggers when the attached building learns a type from an object it takes apart.
   need: NEED_NONE
   parameters: []
   ini_example:
     section: '[Events]'
     line: <TriggerID>=1,79,0,0
-  attaches_to: ATTACH_GENERAL
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_REVERSE_ENGINEERS_TYPE
   kind: trigger-event
   index: 80
-  editor_name: Reverse engineers type... (unsupported)
-  editor_description: Ares event this engine does not run; it never fires.
+  editor_name: Reverse engineers type...
+  editor_description: Triggers when the attached building learns from an object of the specified type.
   need: NEED_NONE
   parameters: []
   ini_example:
     section: '[Events]'
     line: <TriggerID>=1,80,0,0
-  attaches_to: ATTACH_GENERAL
+  attaches_to: ATTACH_OBJECT
   status: generated
 - id: TEVENT_HOUSE_OWNS_TECHTYPE
   kind: trigger-event

@@ -204,6 +204,7 @@
 #include "overtype.h"
 #include "partsys.h"
 #include "phobosobject.h"
+#include "phobosteamtarget.h"
 #include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
@@ -247,6 +248,7 @@
 
 #include "bench.hh"
 #include "simmath.h"
+#include "tevent.h"
 #include "tube.hh"
 #include "watchstats.h"
 #include "watchview.h"
@@ -428,6 +430,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsOnWaypointPatrol(false),
 	NearbyObject(NULL),
 	StunDuration(0),
+	DeathCrate(-1),
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
@@ -8260,7 +8263,7 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 
 	// A KillDriver warhead with a nonzero Verses against the armor takes a vehicle's driver instead of damaging it (Ares).
 	if (warhead != NULL && warhead->IsKillDriver && !negative && RTTI == RTTI_UNIT && Strength > 0 && effects_apply
-		&& static_cast<UnitClass *>(this)->Kill_Driver(warhead)) {
+		&& static_cast<UnitClass *>(this)->Kill_Driver(warhead, source, sourcehouse)) {
 		damage = 0;
 		return(true);
 	}
@@ -8926,6 +8929,9 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	if (source != NULL && RTTI == RTTI_BUILDING) {
 		House->Remember_Base_Loss(*(BuildingClass *)this, *source);
 	}
+	if (source != NULL) {
+		Note_Phobos_Team_Kill(*source, *this);
+	}
 
 	/*
 	**	Handle any trigger event associated with this object.
@@ -9067,6 +9073,10 @@ void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass con
 /// <param name="killer_house">The house credited with the kill, or NULL for none.</param>
 void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 {
+	if (DeathCrate != -1) {
+		Map.Place_Crate(PositionCell, DeathCrate);
+	}
+
 	int total_recorded = 0;
 
 	// A type with DontScore adds nothing to the killer's counts.
@@ -11275,13 +11285,11 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 	}
 
 	// Ares's abduction events: 72 before 71 on the victim, while its tag is still attached.
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED_BY_HOUSE)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED_BY_HOUSE, victim, CELL_NONE, false, this);
-	}
-	if (victim->IsActive && victim->Tag != NULL && victim->Tag->Has_Event(TEVENT_ABDUCTED)) {
-		victim->Tag->Spring(TEVENT_ABDUCTED, victim, CELL_NONE, false, this);
-	}
+	Spring_Tag_If_Waiting(*victim, TEVENT_ABDUCTED_BY_HOUSE, this);
+	Spring_Tag_If_Waiting(*victim, TEVENT_ABDUCTED, this);
 	if (!victim->IsActive || victim->IsInLimbo) return(false);
+
+	HouseClass const * const victim_house = victim->House;
 
 	// The victim leaves its team, and so loses the team's tag, before it changes owner, or the change would spring the tag's destroyed event.
 	victim->Remove_From_Team();
@@ -11304,10 +11312,9 @@ bool TechnoClass::Abduct(AbstractClass * target, WeaponTypeClass const * weapon)
 		DebugString("AUTOTEST abducted %s into %s, owner %s, %d of %d room used\n", victim->TClass->Name(), TClass->Name(), victim->House->Class->Name(), Cargo.Total_Size(), TClass->Max_Passengers());
 	}
 
-	// Event 73 on the abductor.
-	if (IsActive && Tag != NULL && Tag->Has_Event(TEVENT_ABDUCTS_SOMETHING)) {
-		Tag->Spring(TEVENT_ABDUCTS_SOMETHING, this, CELL_NONE, false, this);
-	}
+	// Event 74 before 73 on the abductor.
+	Spring_Tag_If_Waiting(*this, TEVENT_ABDUCTS_SOMETHING_OF_HOUSE, this, victim_house);
+	Spring_Tag_If_Waiting(*this, TEVENT_ABDUCTS_SOMETHING, this);
 	return(true);
 }
 
@@ -13789,6 +13796,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOnWaypointPatrol);
 	stream.Serialize(NearbyObject);
 	stream.Serialize(StunDuration);
+	stream.Serialize(DeathCrate);
 	stream.Serialize(WeaponsDisabledFrames);
 	stream.Serialize(IsDeactivated);
 	stream.Serialize(LimpetType);

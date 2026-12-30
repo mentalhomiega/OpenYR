@@ -136,6 +136,7 @@ class RulesClass
 		// The [GenericPrerequisites] group of a code below the stock ones; NULL for a stock or unknown code.
 		GenericPrerequisiteClass const * Custom_Prerequisite_Group(int group) const;
 		bool Generic_Prerequisites(CCINIClass const & ini);
+		void Team_Script_Lists(CCINIClass const & ini);
 
 		bool Special_Weapons(CCINIClass const & ini);
 		bool Audio_Visual_Rules(CCINIClass const & ini);
@@ -2431,6 +2432,10 @@ class RulesClass
 		 * alternate production priorities instead of its preferred build order.
 		 */
 		int AIAlternateProductionCreditCutoff;
+
+		// The lists of [AITargetTypes] and [AIScriptsList], which the Phobos trigger events and script lines name by index.
+		std::vector<std::vector<std::string>> AITargetTypeLists;
+		std::vector<std::vector<std::string>> AIScriptLists;
 
 		/*
 		 * This is the percentage of the normal starting credits a computer house is

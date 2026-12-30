@@ -50,6 +50,7 @@
 #include <cstddef>
 
 template<class T> class DynamicVectorClass;
+class BuildingClass;
 class SuperClass;
 class TeamTypeClass;
 class TechnoClass;
@@ -154,4 +155,7 @@ extern DynamicVectorClass<TEventClass *> Events;
 AttachType Attaches_To(TEventType event);
 bool Event_Is_Supported(TEventType event);
 void Spring_Super_Weapon_Events(SuperClass const * super, Cell const & cell);
+void Spring_Super_Weapon_Deactivated(SuperClass const * super);
+void Spring_Tag_If_Waiting(ObjectClass & object, TEventType event, TechnoClass * source, HouseClass const * house = NULL);
+void Spring_Reverse_Engineered_Events(BuildingClass & building, TechnoTypeClass const * type);
 

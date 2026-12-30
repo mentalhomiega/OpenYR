@@ -31,6 +31,7 @@
 #include "sun.h"
 #include "tag.h"
 #include "team.h"
+#include "tevent.h"
 #include "tracker.h"
 #include "unit.h"
 #include "unittype.h"
@@ -125,6 +126,16 @@ void EMPulseClass::Update_All(void)
 
 
 /// <summary>
+/// Offers the tag of an object caught by an electromagnetic pulse Under EMP By House (63) and then Under EMP (62).
+/// </summary>
+static void Spring_Under_EMP_Events(TechnoClass * techno, TechnoClass * source)
+{
+	Spring_Tag_If_Waiting(*techno, TEVENT_UNDER_EMP_BY_HOUSE, source);
+	techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
+}
+
+
+/// <summary>
 /// Stuns the object for the pulse's duration scaled by its EMP.Modifier, and adds it to doomed
 /// when the stun is longer than its EMP.Threshold allows (Ares).
 /// </summary>
@@ -193,7 +204,7 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 	}
 	if (techno->Is_Immune_To_EMP()) {
 		if (duration > 0) {
-			techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
+			Spring_Under_EMP_Events(techno, source);
 		}
 		return(false);
 	}
@@ -203,7 +214,7 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 			return(true);
 		}
 		if (techno->RTTI == RTTI_AIRCRAFT && techno->HeightAGL > 0) {
-			techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
+			Spring_Under_EMP_Events(techno, source);
 			return(true);
 		}
 		if (type->EMPModifier != 1.0) {
@@ -255,7 +266,11 @@ bool EMPulseClass::Hit(TechnoClass * techno, WarheadTypeClass const * warhead, T
 		}
 	}
 	if (duration > 0) {
-		techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
+		Spring_Under_EMP_Events(techno, source);
+	}
+	if (before > 0 && after == 0) {
+		Spring_Tag_If_Waiting(*techno, TEVENT_REMOVED_EMP_BY_HOUSE, source);
+		Spring_Tag_If_Waiting(*techno, TEVENT_REMOVED_EMP, source);
 	}
 
 	return(duration > 0 && WarheadRules::Emp_Counter_Destroys(after, type->EMPThreshold, techno->In_Air()));
@@ -297,7 +312,7 @@ void EMPulseClass::Create(TechnoClass * source)
 			AircraftClass * aircraft = Aircraft[i];
 			if (aircraft->IsDown && !aircraft->IsInLimbo && !aircraft->In_Air() && aircraft->Strength > 0) {
 				if (aircraft->Center_Coord().Gamemd_Distance_To(CellID.As_Coord()) < Spread * CELL_LEPTON) {
-					aircraft->Spring_Tag(TEVENT_PARALYZED, aircraft, CELL_NONE, false, source);
+					Spring_Under_EMP_Events(aircraft, source);
 					if (!aircraft->Is_Immune_To_EMP() && !aircraft->Crash(source) && !aircraft->Class->IsCrashable) {
 						int damage = aircraft->Class->MaxStrength;
 						aircraft->Take_Damage(damage, 0, Rule->C4Warhead, source, true);
@@ -320,7 +335,7 @@ void EMPulseClass::Create(TechnoClass * source)
 				if (!foot->Is_Immune_To_EMP()) {
 					Disable_Foot(foot, doomed);
 				}
-				foot->Spring_Tag(TEVENT_PARALYZED, foot, CELL_NONE, false, source);
+				Spring_Under_EMP_Events(foot, source);
 			}
 		}
 
@@ -362,7 +377,7 @@ void EMPulseClass::Create(TechnoClass * source)
 								}
 							}
 						}
-						building->Spring_Tag(TEVENT_PARALYZED, building, CELL_NONE, false, source);
+						Spring_Under_EMP_Events(building, source);
 					}
 					continue;
 				}
@@ -383,11 +398,11 @@ void EMPulseClass::Create(TechnoClass * source)
 
 					if (caught) {
 						if (immune) {
-							techno->Spring_Tag(TEVENT_PARALYZED, techno, CELL_NONE, false, source);
+							Spring_Under_EMP_Events(techno, source);
 						} else if (techno->RTTI != RTTI_UNIT || (!((UnitClass *)techno)->Class->IsLargeVisceroid && !((UnitClass *)techno)->Class->IsSmallVisceroid)) {
 							FootClass * foot = ((FootClass *) techno);
 							Disable_Foot(foot, doomed);
-							foot->Spring_Tag(TEVENT_PARALYZED, foot, CELL_NONE, false, source);
+							Spring_Under_EMP_Events(foot, source);
 						}
 					}
 					if (techno->Next == NULL || !techno->Next->Is_Techno()) break;

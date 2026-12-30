@@ -76,8 +76,10 @@
 #include "ionblast.h"
 #include "lstorm.h"
 #include "map.h"
+#include "mapnumbers.h"
 #include "movie.h"
 #include "partsys.h"
+#include "phobosaction.h"
 #include "reinf.h"
 #include "revent.h"
 #include "rules.h"
@@ -533,11 +535,18 @@ void TActionClass::Read_INI(void)
 		action = TACTION_CREATE_AUTOSAVE;
 	}
 	Action = TActionType(action);
-	if (action < TACTION_NONE || action >= TACTION_COUNT) {
-		DebugString("TAction: map uses action %d, which this engine does not know; it does nothing\n", action);
+	bool const is_phobos = MapNumbers::Is_Run(MapNumbers::PhobosActions, action);
+	if ((action < TACTION_NONE || action >= TACTION_COUNT) && !is_phobos) {
+		char problem[128];
+		snprintf(problem, sizeof(problem), "action %s does nothing in this engine", MapNumbers::Describe(MapNumbers::PhobosActions, action).c_str());
+		MapParse::Report(problem);
 		Action = TACTION_NONE;
 	}
 	ParamCodeType code = (ParamCodeType)MapParse::Next_Int();
+	// The editor's list gives the codes of some Phobos actions as negative numbers.
+	if (is_phobos && code < 0) {
+		code = (ParamCodeType)-code;
+	}
 	char * text = strtok(NULL, ",");
 	if (text == NULL) {
 		text = const_cast<char *>("0");
@@ -937,6 +946,7 @@ bool TActionClass::operator() (HouseClass * house, ObjectClass * object, Trigger
 			break;
 
 		default:
+			Run_Phobos_Action(*this, house, trig);
 			break;
 	}
 	return(success);
@@ -1439,6 +1449,16 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 	} else {
 		message = TutorialText.Fetch(Data.Value);
 	}
+	Show_Trigger_Text(message);
+	return(true);
+}
+
+
+/// <summary>
+/// Shows a line of text of a trigger in the list at the top left of the map.
+/// </summary>
+void Show_Trigger_Text(char const * message)
+{
 	// The player's side may name the color scheme of this text with MessageTextColor.
 	int color = 0;
 	SideType const side = PlayerPtr != NULL ? PlayerPtr->Class->Side : SIDE_NONE;
@@ -1450,7 +1470,6 @@ bool TActionClass::TAction_TEXT_TRIGGER(HouseClass * , ObjectClass * , TriggerCl
 	}
 	AgentBridge_Note_Message(message);
 	Session.Messages.Add_Message(NULL, 0, message, color, TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW), Rule->MessageDelay * TICKS_PER_MINUTE);
-	return(true);
 }
 
 
@@ -4020,6 +4039,10 @@ TActionType Action_From_Name (char const * name)
  *=============================================================================================*/
 char const * Name_From_Action(TActionType action)
 {
+	if (action >= TACTION_COUNT) {
+		MapNumbers::RangeType const * range = MapNumbers::Find(MapNumbers::PhobosActions, action);
+		return(range != nullptr ? range->Name : "");
+	}
 	return(_ActionText[action].Name);
 }
 #endif

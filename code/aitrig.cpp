@@ -1083,6 +1083,23 @@ void AITriggerTypeClass::Set_Second_TeamType(TeamTypeClass *team)
 
 
 /// <summary>
+/// Changes the weight of the first trigger that raises teams of this type, between its bounds (the Phobos script lines
+/// 14000 to 14002).
+/// </summary>
+void AITriggerTypeClass::Change_Weight_Of_Team(TeamTypeClass const * type, double change)
+{
+	for (int index = 0; index < AITriggerTypes.Count(); index++) {
+		AITriggerTypeClass & trigger = *AITriggerTypes[index];
+		if (trigger.TeamTypeOne == type || trigger.TeamTypeTwo == type) {
+			trigger.CurWeight = std::max(trigger.MinWeight, std::min(trigger.CurWeight + change, trigger.MaxWeight));
+			DebugString("AI trigger %s weighs %g\n", trigger.Name(), trigger.CurWeight);
+			return;
+		}
+	}
+}
+
+
+/// <summary>
 /// Records a successful run of this trigger.
 /// This routine is called by the house AI once a trigger it sprang has paid off. The
 /// trigger's weight is moved by the rules' success delta and by its track record so far,

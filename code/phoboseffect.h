@@ -72,6 +72,7 @@ class PhobosEffectsClass
 		// multiplier that applies starts its ArmorMultiplier.Delay and plays its HitAnim.
 		double Hit_Armor_Multiplier(TechnoClass * owner, WarheadTypeClass const * warhead, HouseClass const * attacker);
 		bool Any_Active(bool EffectTypeClass::* member) const;
+		bool Has_Active(char const * type_name) const;
 		int Weapon_Range(int range, WeaponTypeClass const * weapon) const;
 		// A critical hit chance after the Crit.Multiplier and Crit.ExtraChance of the active effects that allow the warhead.
 		double Crit_Chance(double chance, WarheadTypeClass const * warhead) const;
@@ -214,4 +215,6 @@ class PhobosEffectsClass
 		// Whether the object's own and its country's AttachEffect.AttachTypes have been attached; they are attached on its
 		// first AI frame.
 		bool IsSelfAttached = false;
+		// An effect was attached or restarted, and the object's tag has not been told yet (the Phobos trigger event 606).
+		bool IsAttachUnannounced = false;
 };

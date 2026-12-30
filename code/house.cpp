@@ -390,6 +390,8 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Base_Edge(SOURCE_NORTH),
 	Attack(),
 	Enemy(HOUSE_NONE),
+	ForcedEnemy(NO_FORCED_ENEMY),
+	EnemyOnlyMode(-1),
 	AngerNodes(),
 	ScoutNodes(),
 	AITimer(0),
@@ -406,12 +408,14 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	HasCloakGenerator(0),
 	RecalcPower(true),
 	RecalcRadar(true),
+	RadarMode(RADAR_NORMAL),
 	EMPDest(0,0),
 	NukeDest(0,0),
 	Allies(),
 	DamageTime(TICKS_PER_MINUTE * Rule->DamageDelay),
 	Degrades(-1),
 	TeamTime(1),
+	TeamDelay(-1),
 	TriggerTime(0),
 	SpeakPowerDelay(1),
 	SpeakMoneyDelay(1),
@@ -1157,6 +1161,16 @@ bool HouseClass::Add_Reversed(TechnoTypeClass const * type)
 }
 
 
+/// <summary>
+/// Whether this house reverse engineered the type, or the type that it learns in its place (ReversedAs).
+/// </summary>
+bool HouseClass::Has_Reversed_Version(TechnoTypeClass const * type) const
+{
+	return(Is_Reversed(type) || std::any_of(ReversedTypes.begin(), ReversedTypes.end(),
+		[type](std::string const & name) { return(stricmp(name.c_str(), type->ReversedAs.c_str()) == 0); }));
+}
+
+
 int HouseClass::Active_Count(TechnoTypeClass const * type) const
 {
 	int const id = type->Fetch_Heap_ID();
@@ -1708,7 +1722,7 @@ void HouseClass::AI(void)
 			}
 		}
 
-		TeamTime = Rule->TeamDelays[Difficulty];
+		TeamTime = Frames_Between_Teams();
 	}
 
 	/*
@@ -2934,6 +2948,7 @@ void HouseClass::Make_Ally(HouseClass * house, bool announce)
 		*/
 		if (Enemy == house->HeapID) {
 			Enemy = HOUSE_NONE;
+			Force_Enemy(NO_FORCED_ENEMY);
 		}
 
 		if (ScenarioInit) {
@@ -5184,10 +5199,11 @@ int HouseClass::Expert_AI(void)
 		if (h->IsDefeated) {
 			Clear_Anger(h);
 			Enemy = HOUSE_NONE;
+			Force_Enemy(NO_FORCED_ENEMY);
 		}
 	}
 
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Is_Advanced_AI() && AdvancedAI != nullptr && ForcedEnemy == NO_FORCED_ENEMY) {
 		HouseClass const * const main_enemy = AdvancedAI->Main_Enemy(Enemy != HOUSE_NONE ? Houses[Enemy] : NULL);
 		Enemy = main_enemy != NULL ? static_cast<HousesType>(main_enemy->HeapID) : HOUSE_NONE;
 	}
@@ -8741,6 +8757,10 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(DamageTime);
 	stream.Serialize(Degrades);
 	stream.Serialize(TeamTime);
+	stream.Serialize(TeamDelay);
+	stream.Serialize(ForcedEnemy);
+	stream.Serialize(EnemyOnlyMode);
+	stream.Serialize(RadarMode);
 	stream.Serialize(TriggerTime);
 	stream.Serialize(SpeakPowerDelay);
 	stream.Serialize(SpeakMoneyDelay);
@@ -8914,18 +8934,29 @@ void HouseClass::Lost_Firestorm_Generator(void)
 /// <param name="house">The house that the anger is directed at.</param>
 void HouseClass::Add_Anger(int level, HouseClass const * house)
 {
-	int i;
-
-	for (i = 0; i < AngerNodes.Count(); i++) {
+	for (int i = 0; i < AngerNodes.Count(); i++) {
 		if (AngerNodes[i].House == house) {
 			AngerNodes[i].Level += level;
 		}
+	}
+	Pick_Enemy_By_Anger();
+}
+
+
+/// <summary>
+/// Declares the surviving non-ally this house is angriest at to be its enemy, unless a trigger action forced one.
+/// </summary>
+void HouseClass::Pick_Enemy_By_Anger(void)
+{
+	if (ForcedEnemy != NO_FORCED_ENEMY) {
+		Enemy = ForcedEnemy == NEVER_AN_ENEMY ? HOUSE_NONE : (HousesType)ForcedEnemy;
+		return;
 	}
 
 	int maxanger = 0;
 	HouseClass * mostangry = NULL;
 
-	for (i = 0; i < AngerNodes.Count(); i++) {
+	for (int i = 0; i < AngerNodes.Count(); i++) {
 		HouseClass * enemy = AngerNodes[i].House;
 		if (AngerNodes[i].Level > maxanger && !enemy->IsDefeated) {
 			if (!Is_Ally(enemy)) {
@@ -8945,6 +8976,42 @@ void HouseClass::Add_Anger(int level, HouseClass const * house)
 		Enemy = HOUSE_NONE;
 	}
 
+}
+
+
+/// <summary>
+/// Sets the enemy this house keeps whatever its anger says, or gives the choice back to the anger.
+/// </summary>
+/// <param name="enemy">The heap ID of a house, NO_FORCED_ENEMY or NEVER_AN_ENEMY.</param>
+void HouseClass::Force_Enemy(int enemy)
+{
+	if (ForcedEnemy != enemy) {
+		ForcedEnemy = enemy;
+		Pick_Enemy_By_Anger();
+	}
+}
+
+
+/// <summary>
+/// The frames between two teams of this house: those a trigger action set, or the TeamDelays of its difficulty.
+/// </summary>
+int HouseClass::Frames_Between_Teams(void) const
+{
+	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// Sets the frames between two teams of this house, or gives the choice back to the rules with -1. A wait that is longer
+/// than that is cut short.
+/// </summary>
+void HouseClass::Set_Frames_Between_Teams(int frames)
+{
+	TeamDelay = std::max(frames, -1);
+	int const delay = Frames_Between_Teams();
+	if (TeamTime > delay) {
+		TeamTime = delay;
+	}
 }
 
 
@@ -10557,7 +10624,8 @@ bool HouseClass::Has_Idle_Army_Production(void)
 	if (!Is_Improved_AI() || (Frame + HeapID * TICKS_PER_SECOND) % (TICKS_PER_SECOND * 10) != 0) {
 		return(false);
 	}
-	if (TeamTime > Rule->TeamDelays[Difficulty] - Rule->TeamDelays[Difficulty] / 4) {
+	int const delay = Frames_Between_Teams();
+	if (TeamTime > delay - delay / 4) {
 		return(false);
 	}
 	return((BuildUnit == UNIT_NONE || BuildInfantry == INFANTRY_NONE) && Available_Money() >= Rule->AIAlternateProductionCreditCutoff);
@@ -10938,7 +11006,13 @@ void HouseClass::Recalc_Radar_Availability(void)
 		// A player given the whole map keeps the radar through storms, blackouts and losses.
 		bool radar_on = Session.ObiWan != 0 || Is_Watching_Match();
 
-		if (!radar_on && !IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
+		if (radar_on) {
+			// The match being watched settles it.
+		} else if (RadarMode == RADAR_ALWAYS || RadarMode == RADAR_NEVER) {
+			radar_on = RadarMode == RADAR_ALWAYS;
+		} else if (RadarMode == RADAR_FREE) {
+			radar_on = !IsRadarBlackout;
+		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
 			if (Scen->IsFreeRadar) {
 				radar_on = true;
 			} else {
