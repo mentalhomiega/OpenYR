@@ -11948,7 +11948,7 @@ static void Defencerange_Step(StepType const & step)
 }
 
 
-// sidebarcounters <0|1>: turns the Power and harvester counters option off or on, as the options screen does.
+// sidebarcounters <0|1>: turns the Sidebar counters option off or on, as the options screen does.
 static void Sidebarcounters_Step(StepType const & step)
 {
 	Options.ShowSidebarCounters = step.Argument_Int() != 0;

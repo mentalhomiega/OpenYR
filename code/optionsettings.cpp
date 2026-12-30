@@ -114,7 +114,7 @@ constexpr SettingPreset Graphics_Presets[] = {
 constexpr SettingPresetChoice Presets[] = {
 	{
 		.Page = GRAPHICS, .Key = "GraphicsQuality", .Group = QUALITY, .Label = "Preset",
-		.Tip = "Classic uses the classic sidebar and draws with the processor, as the original game does. Enhanced, the default, adds the modern interface and draws with the graphics card, which leaves the picture as it was. The third preset also draws vehicles and aircraft in 3D, turning and moving smoothly and sharp at every zoom. Custom means the switches match none of them.",
+		.Tip = "Classic uses the classic sidebar and draws with the processor, as the original game does. Enhanced, the default, adds the modern interface and draws with the graphics card, with the same picture. Smooth also draws vehicles and aircraft in 3D, which turn and move without steps and stay sharp at every zoom. Custom means the switches match none of them.",
 		.Presets = Graphics_Presets,
 	},
 };
@@ -133,14 +133,14 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "GpuRender",
 		.Flag = &OptionsClass::GpuRender, .Default = true,
 		.Page = GRAPHICS, .Group = GPU_DRAWING, .Label = "GPU rendering",
-		.Tip = "Draws units and effects with the graphics card instead of the processor, which keeps big battles smooth. The switches below need it. Needs the Direct3D 11 renderer.",
+		.Tip = "Draws units and effects with the graphics card instead of the processor, in the modern and the classic interface. The switches below need it. Needs Direct3D 11.",
 		.Fold = ADVANCED,
 	},
 	{
 		.Section = "Video", .Key = "GpuVoxels",
 		.Flag = &OptionsClass::GpuVoxels, .Default = false,
 		.Page = GRAPHICS, .Group = GPU_VOXELS, .Label = "3D vehicles",
-		.Tip = "Draws vehicles and aircraft from their 3D models with the graphics card, so turrets and barrels hide each other by depth. The next three rows work with it. Needs drawing with the graphics card.",
+		.Tip = "Draws vehicles and aircraft from their 3D models with the graphics card, so turrets and barrels hide each other by depth. The next three rows work with it. Needs GPU rendering.",
 		.Fold = ADVANCED,
 		.Needs = "GpuRender",
 	},
@@ -148,7 +148,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "GpuVoxelSmooth",
 		.Flag = &OptionsClass::GpuVoxelSmooth, .Default = false,
 		.Page = GRAPHICS, .Group = GPU_VOXELS, .Label = "Smooth turning",
-		.Tip = "A vehicle or aircraft drawn in 3D turns to its exact facing instead of the nearest of 32. Works with 3D vehicles. Needs drawing with the graphics card.",
+		.Tip = "A vehicle or aircraft drawn in 3D turns to its exact facing instead of the nearest of 32. Works with 3D vehicles. Needs GPU rendering.",
 		.Fold = ADVANCED,
 		.Needs = "GpuRender",
 	},
@@ -156,7 +156,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "GpuVoxelSubpixel",
 		.Flag = &OptionsClass::GpuVoxelSubpixel, .Default = false,
 		.Page = GRAPHICS, .Group = GPU_VOXELS, .Label = "Smooth movement",
-		.Tip = "In a zoomed-in view, a moving or hovering vehicle or aircraft drawn in 3D is placed by screen pixels instead of map pixels, so it glides instead of stepping. Works with 3D vehicles. Needs drawing with the graphics card.",
+		.Tip = "In a zoomed-in view, a moving or hovering vehicle or aircraft drawn in 3D is placed by screen pixels instead of map pixels, so it glides instead of stepping. Works with 3D vehicles. Needs GPU rendering.",
 		.Fold = ADVANCED,
 		.Needs = "GpuRender",
 	},
@@ -164,7 +164,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "GpuVoxelScale",
 		.Number = &OptionsClass::GpuVoxelScale, .Default = 0, .Min = 0, .Max = GPU_VOXEL_SCALE_MAX,
 		.Page = GRAPHICS, .Group = GPU_VOXELS, .Label = "Vehicle sharpness",
-		.Tip = "Draws the map at this many times its pixels, so vehicles and aircraft drawn in 3D stay sharp in a zoomed view. Auto follows the zoom. Works with 3D vehicles. Needs drawing with the graphics card.",
+		.Tip = "Draws the map at this many times its pixels, so vehicles and aircraft drawn in 3D stay sharp in a zoomed view. Auto follows the zoom. Works with 3D vehicles. Needs GPU rendering.",
 		.Fold = ADVANCED,
 		.Needs = "GpuRender", .Unit = "x", .ZeroText = "Auto",
 	},
@@ -225,7 +225,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 	{
 		.Section = "Video", .Key = "EffectsOverBuildings",
 		.Flag = &OptionsClass::EffectsOverBuildings, .Default = true,
-		.Page = GRAPHICS, .Group = "Effects", .Label = "Whole effects on buildings",
+		.Page = GRAPHICS, .Group = "Effects", .Label = "Whole effects",
 		.Tip = "Explosions, fire, gas and smoke on a building are drawn in full. Off cuts them along an upright line in the middle of the building, as the original game does.",
 		.Fold = ADVANCED,
 	},
@@ -238,7 +238,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Video", .Key = "RenderThread",
 		.Flag = &OptionsClass::RenderThread, .Default = false,
 		.Page = PERFORMANCE, .Group = RENDERING, .Label = "Render thread",
-		.Tip = "Hands the graphics card's work and the showing of each picture to a thread of their own, so a slow picture holds up the game less. Works with the automatic or Direct3D 11 graphics API; others ignore it.",
+		.Tip = "Hands the graphics card's work and the showing of each picture to a thread of their own, so a slow picture holds up the game less. Works with Graphics API on Auto or Direct3D 11; others ignore it.",
 		.NeedsRestart = true, .BeforeRenderer = true,
 	},
 	{
@@ -379,7 +379,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "HudFramework",
 		.Flag = &OptionsClass::HudFramework, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Movable HUD",
-		.Tip = "Draws the superweapon and mission timers, the frame rate counts and the command bar from interface documents instead of with code, and applies the settings of the elements below. Takes effect when the game next draws a frame.",
+		.Tip = "Lets the build panel, command bar, timers, messages and frame rate counts be moved, sized, faded and hidden on this page. Takes effect at once.",
 	},
 	{
 		// The Display page shows these two with rows of its own.
@@ -410,7 +410,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "HudSeparateParts",
 		.Flag = &OptionsClass::HudSeparateParts, .Default = false,
 		.Page = "interface", .Group = "Experimental", .Label = "Split build panel",
-		.Tip = "Lists the build panel's buttons, radar, credits and power, and build area as elements of their own, so each can be moved, sized, faded and hidden apart from the panel. Needs the document-drawn HUD and the modern interface.",
+		.Tip = "Lists the build panel's buttons, radar, credits and power, and build area as elements of their own, so each can be moved, sized, faded and hidden apart from the panel. Needs Movable HUD and the modern interface.",
 		.Needs = "HudFramework",
 	},
 	{
@@ -418,7 +418,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "PanelArt",
 		.Number = &OptionsClass::PanelArt, .Default = PANEL_ART_MODERN, .Names = PanelArt_Names,
 		.Page = "interface", .Group = "Experimental", .Label = "Classic panel art",
-		.Tip = "Draws the build panel's frame, the radar's frame, the credits and power wells, the cameo slots and the command bar with the art of the side's Yuri's Revenge sidebar, instead of with code. The buttons, tabs and scroll arrows keep their icons. Needs the document-drawn HUD and the modern interface.",
+		.Tip = "Draws the build panel's frame, the radar's frame, the credits and power wells, the cameo slots and the command bar with the art of the side's Yuri's Revenge sidebar. The buttons, tabs and scroll arrows keep their icons. Needs Movable HUD and the modern interface.",
 		.Needs = "HudFramework",
 		.SwitchOn = PANEL_ART_CLASSIC,
 	},
@@ -426,7 +426,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "HudScale",
 		.Number = &OptionsClass::HudScale, .Default = 100, .Min = 50, .Max = 200,
 		.Page = "interface", .Group = "Size", .Label = "HUD size",
-		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than the interface scale gives. 100% is the default size. Needs the document-drawn HUD and the modern interface.",
+		.Tip = "Draws the build panel, the command bar and the superweapon timers this much larger or smaller than UI scale gives. 100% is the default size. Needs Movable HUD and the modern interface.",
 		.Needs = "HudFramework", .Unit = "%",
 	},
 	{
@@ -434,7 +434,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Options", .Key = "MessageSize",
 		.Number = &OptionsClass::MessageSize, .Default = 0, .Min = 0, .Max = 200,
 		.Page = "interface", .Group = "Size", .Label = "Message size",
-		.Tip = "Sets the size of chat, announcer and mission messages at the top left of the map, and of the chat line. Auto is 150% where the interface scale is 100%, and 100% where the interface scale already doubles everything, as on a 4K screen.",
+		.Tip = "Sets the size of chat, announcer and mission messages at the top left of the map, and of the chat line. Auto is 150% where UI scale is 100%, and 100% where UI scale already doubles everything, as on a 4K screen.",
 		.Unit = "%", .ZeroText = "Auto",
 	},
 	{
@@ -446,7 +446,7 @@ constexpr Setting<OptionsClass> Settings[] = {
 		.Section = "Audio", .Key = "SoundMix",
 		.Number = &OptionsClass::SoundMix, .Default = SOUND_MIX_MODERN, .Names = SoundMix_Names,
 		.Page = DEBUG, .Group = "Sound", .Label = "Modern sound mix",
-		.Tip = "Keeps a busy battle clear: the loudest moments are turned down smoothly instead of distorting, more sounds play at once, and unit replies have voices of their own that weapons and explosions cannot take. Off mixes as the original game: sixteen sounds at most, shared by effects and replies. A mod can set this for every player.",
+		.Tip = "The loudest moments are turned down instead of distorting, more sounds play at once, and unit replies have voices of their own that weapons and explosions cannot take. Off mixes as the original game: sixteen sounds at most, shared by effects and replies. A mod can set this for every player.",
 		.Condition = SettingCondition::SOUND_MIX_FREE, .SwitchOn = SOUND_MIX_MODERN, .Off = SOUND_MIX_CLASSIC,
 	},
 	{
