@@ -269,11 +269,8 @@ void UI_Net_Bar_Sides(UINetLobbyState & state, LobbyLayoutType const & layout)
 void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout, char const * room)
 {
 	state.BasesLocked = layout.ForceBases;
-	state.Bases = state.Bases || layout.ForceBases;
 	state.AlliesLocked = layout.Teams != LobbyTeamRule::FREE;
-	if (state.AlliesLocked) {
-		state.Allies = layout.Teams == LobbyTeamRule::REQUIRED;
-	}
+	state.ModeAllies = layout.Teams == LobbyTeamRule::REQUIRED;
 	for (UINetOption & team : state.Teams) {
 		team.Disabled = !layout.Team_Allowed(team.Value);
 	}

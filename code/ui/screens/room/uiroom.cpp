@@ -95,6 +95,16 @@ bool Is_Locked(UIRoomSetup const & setup, RoomOptionType const & option)
 }
 
 
+// What a switch shows: the mode's setting where the mode has one, and the room's choice otherwise.
+bool Shown_Switch(UIRoomSetup const & setup, RoomOptionType const & option)
+{
+	if (Is_Locked(setup, option)) {
+		return(option.Switch != &UIRoomOptions::Allies || setup.ModeAllies);
+	}
+	return(setup.*option.Switch);
+}
+
+
 void Set_Range(UIRoomSetup const & setup, RoomOptionType const & option, UISettingRow & row)
 {
 	if (option.Number == &UIRoomOptions::GameSpeed) {
@@ -123,8 +133,7 @@ UISettingRow Row_Of(UIRoomSetup const & setup, RoomOptionType const & option)
 	row.Tip = option.Tip;
 	if (option.Switch != nullptr) {
 		row.Kind = UISettingRowKind::SWITCH;
-		// A mode that forces bases shows them on and leaves the choice alone for the next mode.
-		row.Value = setup.*option.Switch || (option.Switch == &UIRoomOptions::Bases && setup.BasesLocked) ? 1 : 0;
+		row.Value = Shown_Switch(setup, option) ? 1 : 0;
 		row.Default = setup.Defaults.*option.Switch ? 1 : 0;
 	} else {
 		row.Kind = UISettingRowKind::SLIDER;

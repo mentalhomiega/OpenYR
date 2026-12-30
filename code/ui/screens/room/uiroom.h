@@ -93,9 +93,11 @@ struct UIRoomSetup : UIRoomOptions
 	int TechLevelMax = 1;
 	int ExtraSeatsMax = 0;
 
-	/// The mode sets the Bases or the Allies Allowed switch.
+	/// The mode sets the Bases or the Allies Allowed switch: Bases to on, Allies Allowed to ModeAllies. The room keeps its own
+	/// choice for the next mode.
 	bool BasesLocked = false;
 	bool AlliesLocked = false;
+	bool ModeAllies = false;
 	/// Which options the room has besides those of every room.
 	bool AlliesRow = false;
 	bool SeatsRow = false;
