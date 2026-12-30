@@ -429,6 +429,7 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	IsOnWaypointPatrol(false),
 	NearbyObject(NULL),
 	StunDuration(0),
+	DeathCrate(-1),
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
@@ -9068,6 +9069,10 @@ void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass con
 /// <param name="killer_house">The house credited with the kill, or NULL for none.</param>
 void TechnoClass::Count_The_Kill(HouseClass * killer_house)
 {
+	if (DeathCrate != -1) {
+		Map.Place_Crate(PositionCell, DeathCrate);
+	}
+
 	int total_recorded = 0;
 
 	// A type with DontScore adds nothing to the killer's counts.
@@ -13787,6 +13792,7 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsOnWaypointPatrol);
 	stream.Serialize(NearbyObject);
 	stream.Serialize(StunDuration);
+	stream.Serialize(DeathCrate);
 	stream.Serialize(WeaponsDisabledFrames);
 	stream.Serialize(IsDeactivated);
 	stream.Serialize(LimpetType);

@@ -37,7 +37,7 @@ EnvironmentClass::EnvironmentClass(void):
 	Stage(0)
 {
 	for (int i = 0; i < 50; i++) {
-		Globals[i] = false;
+		Globals[i] = 0;
 	}
 }
 
@@ -63,6 +63,10 @@ void EnvironmentClass::Store(void)
 	for (int i = 0; i < 50; i++) {
 		Globals[i] = Scen->GlobalFlags[i].Value;
 	}
+	ExtraGlobals.clear();
+	for (auto const & [number, variable] : Scen->ExtraVariables[true]) {
+		ExtraGlobals.emplace_back(number, variable.Value);
+	}
 
 	CarryOverMoney = PlayerPtr->Available_Money();
 	MissionTimer = Scen->MissionTimer;
@@ -80,7 +84,10 @@ void EnvironmentClass::Store(void)
 void EnvironmentClass::Restore(void)
 {
 	for (int i = 0; i < 50; i++) {
-		Scen->Set_Global_To(i, Globals[i]);
+		Scen->Set_Variable(true, i, Globals[i]);
+	}
+	for (auto const & [number, value] : ExtraGlobals) {
+		Scen->Set_Variable(true, number, value);
 	}
 
 	int cap = Scen->CarryOverCap;
@@ -136,6 +143,7 @@ bool EnvironmentClass::Save(SaveStreamClass & stream)
 void EnvironmentClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(Globals);
+	stream.Serialize(ExtraGlobals);
 	stream.Serialize(CarryOverMoney);
 	stream.Serialize(MissionTimer);
 	stream.Serialize(Difficulty);

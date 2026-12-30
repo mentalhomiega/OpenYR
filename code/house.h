@@ -860,6 +860,16 @@ class HouseClass : public AbstractClass
 		HousesType Enemy;
 
 		/*
+		 * The enemy that a trigger action set for good (Phobos): a house, NO_FORCED_ENEMY when the anger decides, or
+		 * NEVER_AN_ENEMY.
+		 */
+		enum : int {NO_FORCED_ENEMY = -1, NEVER_AN_ENEMY = -2};
+		int ForcedEnemy;
+
+		// Whether the attack and move script lines of Phobos look at the main enemy only: 0 no, 1 yes, -1 as the team type says.
+		int EnemyOnlyMode;
+
+		/*
 		 * These are the anger records this house keeps -- one for every other house in the
 		 * game, wired up as the houses are created.
 		 */
@@ -1029,6 +1039,10 @@ class HouseClass : public AbstractClass
 		void Refresh_Production_Options(void);
 
 		void Add_Anger(int level, HouseClass const * house);
+		void Pick_Enemy_By_Anger(void);
+		void Force_Enemy(int enemy);
+		int Frames_Between_Teams(void) const;
+		void Set_Frames_Between_Teams(int frames);
 		void Mark_Scouted(HouseClass const * house);
 
 		void Begin_Construction(void);
@@ -1074,6 +1088,10 @@ class HouseClass : public AbstractClass
 
 		void Recalc_Power_Drain(void);
 		void Recalc_Radar_Availability(void);
+
+		// What a trigger action made of this house's radar (Phobos): nothing, the free radar of a scenario, always or never.
+		enum RadarModeType {RADAR_NORMAL, RADAR_FREE, RADAR_ALWAYS, RADAR_NEVER};
+		RadarModeType RadarMode;
 		void Start_Power_Blackout(int frames);
 		void Start_Radar_Blackout(int frames);
 
@@ -1397,6 +1415,9 @@ class HouseClass : public AbstractClass
 		**	Team creation is done whenever this timer expires.
 		*/
 		CDTimerClass<FrameTimerClass> TeamTime;
+
+		// The frames between two teams that a trigger action set for this house (Phobos), or -1 for the TeamDelays of the rules.
+		int TeamDelay;
 
 		/*
 		**	This controls the rate that the trigger time logic is processed.

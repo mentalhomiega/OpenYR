@@ -27,12 +27,14 @@
 #include "houstype.h"
 #include "iloco.h"
 #include "infantry.h"
+#include "phobosevent.h"
 #include "phobosobject.h"
 #include "phobostarget.h"
 #include "rules.h"
 #include "savestream.h"
 #include "techno.h"
 #include "techtype.h"
+#include "tevent.h"
 #include "unit.h"
 #include "warhead.h"
 #include "weapon.h"
@@ -280,6 +282,7 @@ bool PhobosEffectsClass::Attach(TechnoClass * owner, int type_index, TechnoClass
 	bool const apply_firepower = type->IsDurationApplyFirepowerMult && invoker != nullptr;
 	added.Duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(invoker) : 1.0, type->IsDurationApplyArmorMultOnTarget, armor);
 	Effects.push_back(added);
+	IsAttachUnannounced = true;
 	Referrer_Added(owner, added.Invoker);
 	Referrer_Added(owner, added.Source);
 	if (type->Tint.Is_Set()) {
@@ -300,6 +303,7 @@ void PhobosEffectsClass::Refresh(TechnoClass * owner, EffectStruct & effect, int
 	duration = PhobosRules::Effect_Duration(duration, apply_firepower, apply_firepower ? Firer_Damage_Multiplier(effect.Invoker) : 1.0,
 		apply_armor, apply_armor ? Damage_Armor_Multiplier(owner) : 1.0);
 	effect.Duration = duration;
+	IsAttachUnannounced = true;
 	if (type.IsAnimationResetOnReapply) {
 		Remove_Status_Anim(effect.Anim);
 	}
@@ -332,6 +336,7 @@ void PhobosEffectsClass::Update(TechnoClass * owner, EffectStruct & effect)
 	}
 	if (!effect.IsInitialized) {
 		effect.IsInitialized = true;
+		IsAttachUnannounced = true;
 		Scale_Rearm(owner, Current_Timer_ROF(type));
 		Decloak_If_Forced(owner, *this);
 	}
@@ -686,6 +691,12 @@ void PhobosEffectsClass::AI(TechnoClass * owner)
 		}
 	}
 	Fire_Expire_Shots(owner, shots);
+
+	// The triggers can change the effects, so they hear of a new one only here.
+	if (IsAttachUnannounced) {
+		IsAttachUnannounced = false;
+		Spring_Tag_If_Waiting(*owner, (TEventType)PHOBOS_EVENT_EFFECT_ATTACHED, NULL);
+	}
 }
 
 
@@ -875,6 +886,7 @@ void PhobosEffectsClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(Effects);
 	stream.Serialize(IsSelfAttached);
+	stream.Serialize(IsAttachUnannounced);
 }
 
 
@@ -1225,6 +1237,14 @@ int PhobosEffectsClass::Remove_All_Of_Type(TechnoClass * owner, int type, int mi
 		stack--;
 	}
 	return(removed);
+}
+
+
+bool PhobosEffectsClass::Has_Active(char const * type_name) const
+{
+	return(std::any_of(Effects.begin(), Effects.end(), [type_name](EffectStruct const & effect) {
+		return(effect.Is_Active() && stricmp(effect.Kind().Name.c_str(), type_name) == 0);
+	}));
 }
 
 

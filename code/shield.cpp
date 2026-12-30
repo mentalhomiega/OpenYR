@@ -27,6 +27,7 @@
 #include "_mixfile.h"
 #include "mixfile.h"
 #include "ovrlight.h"
+#include "phobosevent.h"
 #include "phobosobject.h"
 #include "rules.h"
 #include "savestream.h"
@@ -35,6 +36,7 @@
 #include "strutil.h"
 #include "techno.h"
 #include "techtype.h"
+#include "tevent.h"
 #include "warhead.h"
 #include "warheadrules.h"
 #include "weapon.h"
@@ -364,6 +366,7 @@ void ShieldClass::Break(TechnoClass * owner, WarheadTypeClass const * warhead)
 	if (weapon != NULL) {
 		owner->Detonate_Weapon_On_Self(weapon, weapon->Attack);
 	}
+	Spring_Tag_If_Waiting(*owner, (TEventType)PHOBOS_EVENT_SHIELD_BROKEN, NULL);
 }
 
 

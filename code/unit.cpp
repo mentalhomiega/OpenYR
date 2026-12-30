@@ -7103,12 +7103,7 @@ void UnitClass::Read_INI(CCINIClass const & ini)
 		if (unit != NULL) {
 			int followerid = followers[index];
 			if (followerid >= 0 && followerid < len && source_units[followerid] != NULL) {
-				// The code that walks a train of vehicles needs it to end, so a link that would close a circle is left out.
-				UnitClass const * tail = source_units[followerid];
-				while (tail != NULL && tail != unit) {
-					tail = tail->FollowingMe;
-				}
-				if (tail == unit) {
+				if (source_units[followerid]->Is_Followed_By(unit)) {
 					MapParse::Begin_Line(INI_NAME, ini.Get_Entry(INI_NAME, index));
 					MapParse::Report("the vehicles follow each other in a circle, the follower is left out");
 					continue;
@@ -8067,6 +8062,44 @@ bool UnitClass::Captured(HouseClass * house)
 		return(BASECLASS::Captured(house));
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Is the vehicle this one, or one of those behind it? The code that walks a train of vehicles needs it to end, so no
+/// vehicle may come to follow one that is already behind it.
+/// </summary>
+bool UnitClass::Is_Followed_By(UnitClass const * vehicle) const
+{
+	UnitClass const * tail = this;
+	while (tail != NULL && tail != vehicle) {
+		tail = tail->FollowingMe;
+	}
+	return(tail != NULL);
+}
+
+
+/// <summary>
+/// Makes a vehicle follow this one, in place of the one that did, and away from the one it followed.
+/// </summary>
+/// <returns>bool; Was it done? It is not when the two would follow each other in a circle.</returns>
+bool UnitClass::Set_Follower(UnitClass * follower)
+{
+	if (follower->Is_Followed_By(this)) {
+		return(false);
+	}
+	if (FollowingMe != NULL) {
+		FollowingMe->IsFollowing = false;
+		Set_Ref(this, FollowingMe, NULL);
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		if (Units[index]->FollowingMe == follower) {
+			Set_Ref(Units[index], Units[index]->FollowingMe, NULL);
+		}
+	}
+	Set_Ref(this, FollowingMe, follower);
+	follower->IsFollowing = true;
+	return(true);
 }
 
 

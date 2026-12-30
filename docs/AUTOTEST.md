@@ -249,7 +249,9 @@ A command runs once the game frame reaches its frame, in file order.
 | `deleteinside <TypeID>` | Deletes every soldier, vehicle or aircraft of the type that is in limbo (a passenger or a tunnel occupant), whoever owns it, without killing it first, and logs each |
 | `sinkrow <TypeID>` | Logs, for each object of the type, whether it is sinking, the waterline row it keeps for drawing and its sync check value |
 | `hollow <TypeID>` | Sets the strength of the player's factory-held object of that type to zero while it is in production, so it leaves the factory with no radio link (the state of an internal dummy unit). It logs each object it sets. |
-| `setlocal <index> <value>`, `setglobal <index> <value>` | Sets a scenario variable when the value is 1 and clears it when it is 0, as a trigger action does |
+| `setlocal <index> <value>`, `setglobal <index> <value>` | Gives a scenario variable the whole number, as a trigger action does. The stock events and actions take any number but 0 as set |
+| `anger` | Logs for each house its enemy, the frames between two of its teams and its anger at every other house, such as `anger of 1: enemy 0, team every 800, 0=50` |
+| `variables` | Logs every scenario variable that is not 0, such as `variables: local 5=12 global 0=1` |
 | `stockcheck` | Reads every VXL, HVA, SHP and PCX that the art and rules INI files name, through the game's own loaders, and logs each one a loader refuses with its reason; the summary counts what was read and lists the MIX archives attached with their entry counts |
 | `previewtime` | Reads the preview of each map on the multiplayer list that is on hand, three times, and logs how long each pass took |
 | `dumpfile <name>` | Copies the file the game finds under that name, from a MIX or the game folder, to `dump-<name>` in the working directory, and logs its size |

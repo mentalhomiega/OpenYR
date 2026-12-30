@@ -316,6 +316,8 @@ ScenarioClass::ScenarioClass(void)
 		LocalFlags[i].VariableName[0] = '\0';
 		Set_Local_To(i, false);
 	}
+	Clear_Extra_Variables(true);
+	Clear_Extra_Variables(false);
 	memset(Views, '\0', sizeof(Views));
 }
 
@@ -351,6 +353,7 @@ void ScenarioClass::Reset(void)
 	MissionTimer = 0;
 	MissionTimer.Stop();
 	MissionTimerText[0] = '\0';
+	MissionTimerLook = MissionTimerLookType();
 	ShroudTimer = 0;
 	FogTimer = 0;
 	IceGrowthTimer = 0;
@@ -1401,6 +1404,9 @@ void Clear_Scenario(void)
 
 	for (index = 0; index < ARRAY_SIZE(Scen->GlobalFlags); index++) {
 		Scen->Set_Global_To(index, false);
+	}
+	for (auto & [number, variable] : Scen->ExtraVariables[true]) {
+		variable.Value = 0;
 	}
 
 	delete TacticalMap;
@@ -4456,6 +4462,7 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(ExtraWaypoints);
 	stream.Serialize(MissionTimer);
 	stream.Serialize(MissionTimerText);
+	stream.Serialize(MissionTimerLook);
 	stream.Serialize(ShroudTimer);
 	stream.Serialize(FogTimer);
 	stream.Serialize(IceGrowthTimer);
@@ -4484,6 +4491,8 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(Percent);
 	stream.Serialize(GlobalFlags);
 	stream.Serialize(LocalFlags);
+	stream.Serialize(ExtraVariables[false]);
+	stream.Serialize(ExtraVariables[true]);
 	stream.Serialize(Views);
 	stream.Serialize(BridgeCount);
 	stream.Serialize(IsFreeRadar);
@@ -4563,6 +4572,94 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
 }
 
 
+/// <summary>
+/// Forgets the declared variables that lie past the arrays every scenario has.
+/// </summary>
+void ScenarioClass::Clear_Extra_Variables(bool is_global)
+{
+	ExtraVariables[is_global].clear();
+}
+
+
+/// <summary>
+/// Finds the slot of a scenario variable. The first ones exist in every scenario, declared or not; one with a higher
+/// index exists only when [VariableNames] declares it, as in Phobos.
+/// </summary>
+/// <returns>ScenarioFlagType *; The slot, or NULL when there is no such variable.</returns>
+ScenarioClass::ScenarioFlagType * ScenarioClass::Find_Variable(bool is_global, int index)
+{
+	if (index < 0) {
+		return(NULL);
+	}
+	if (is_global && index < ARRAY_SIZE(GlobalFlags)) {
+		return(&GlobalFlags[index]);
+	}
+	if (!is_global && index < ARRAY_SIZE(LocalFlags)) {
+		return(&LocalFlags[index]);
+	}
+	for (auto & [number, variable] : ExtraVariables[is_global]) {
+		if (number == index) {
+			return(&variable);
+		}
+	}
+	return(NULL);
+}
+
+
+/// <summary>
+/// Finds the slot of a variable that [VariableNames] declares, and makes one when its index lies past the arrays.
+/// </summary>
+/// <returns>ScenarioFlagType *; The slot, or NULL for an index that is not one.</returns>
+ScenarioClass::ScenarioFlagType * ScenarioClass::Declare_Variable(bool is_global, int index)
+{
+	ScenarioFlagType * variable = Find_Variable(is_global, index);
+	if (variable == NULL && index >= 0) {
+		variable = &ExtraVariables[is_global].emplace_back(index, ScenarioFlagType()).second;
+	}
+	return(variable);
+}
+
+
+/// <summary>
+/// Fetches the number a scenario variable holds.
+/// </summary>
+/// <param name="value">Reference to be filled in with the number, left alone when there is no such variable.</param>
+/// <returns>bool; Does the variable exist?</returns>
+bool ScenarioClass::Fetch_Variable(bool is_global, int index, int & value) const
+{
+	ScenarioFlagType const * variable = const_cast<ScenarioClass *>(this)->Find_Variable(is_global, index);
+	if (variable == NULL) {
+		return(false);
+	}
+	value = variable->Value;
+	return(true);
+}
+
+
+/// <summary>
+/// Gives a scenario variable a number. A change is announced to the triggers: those that wait for the variable are
+/// offered it, and their elapsed time events start again.
+/// </summary>
+/// <returns>bool; Does the variable exist?</returns>
+bool ScenarioClass::Set_Variable(bool is_global, int index, int value)
+{
+	ScenarioFlagType * variable = Find_Variable(is_global, index);
+	if (variable == NULL) {
+		return(false);
+	}
+	if (variable->Value != value) {
+		variable->Value = value;
+		IsGlobalChanged = true;
+		if (is_global) {
+			TagClass::All_Timer_Global_Reset(index);
+		} else {
+			TagClass::All_Timer_Local_Reset(index);
+		}
+	}
+	return(true);
+}
+
+
 /***********************************************************************************************
  * ScenarioClass::Set_Global_To -- Set scenario global to value specified.                     *
  *                                                                                             *
@@ -4582,23 +4679,10 @@ void ScenarioClass::Serialize(SaveStreamClass & stream)
  *=============================================================================================*/
 bool ScenarioClass::Set_Global_To(int global, bool value)
 {
-	if ((unsigned)global < ARRAY_SIZE(Scen->GlobalFlags)) {
-
-		bool previous = GlobalFlags[global].Value;
-		if (previous != value) {
-			GlobalFlags[global].Value = value;
-			IsGlobalChanged = true;
-
-			/*
-			**	Special case to scan through all triggers and if any are found that depend on this
-			**	global being set/cleared, then if there is an elapsed time event associated, it
-			**	will be reset at this time.
-			*/
-			TagClass::All_Timer_Global_Reset(global);
-		}
-		return(previous);
-	}
-	return(false);
+	int previous = 0;
+	Fetch_Variable(true, global, previous);
+	Set_Variable(true, global, value ? 1 : 0);
+	return(previous != 0);
 }
 
 
@@ -4626,8 +4710,9 @@ bool ScenarioClass::Set_Global_To(char const * variable_name, bool value)
 /// <returns>bool; Was the global index a legal one?</returns>
 bool ScenarioClass::Fetch_Global_Value(int global, bool & value)
 {
-	if (global >= 0 && global < ARRAY_SIZE(GlobalFlags)) {
-		value = GlobalFlags[global].Value;
+	int number;
+	if (Fetch_Variable(true, global, number)) {
+		value = number != 0;
 		return(true);
 	}
 	return(false);
@@ -4675,15 +4760,14 @@ int ScenarioClass::Global_From_Name(char const * variable_name)
 bool ScenarioClass::Read_Global_INI(CCINIClass const & ini)
 {
 	char const * const SECTION = "VariableNames";
-	int length = std::min(ini.Entry_Count(SECTION), ARRAY_SIZE(GlobalFlags));
+	Clear_Extra_Variables(true);
+	int const length = ini.Entry_Count(SECTION);
 	for (int i = 0; i < length; i++) {
 		char const * entry = ini.Get_Entry(SECTION, i);
-		int index = atoi(entry);
-		if (index < 0 || index >= ARRAY_SIZE(GlobalFlags)) {
-			continue;
+		ScenarioFlagType * variable = Declare_Variable(true, atoi(entry));
+		if (variable != NULL) {
+			ini.Get_String(SECTION, entry, NULL, variable->VariableName, sizeof(variable->VariableName));
 		}
-
-		ini.Get_String(SECTION, entry, NULL, GlobalFlags[index].VariableName, sizeof(GlobalFlags[index].VariableName));
 	}
 	return(true);
 }
@@ -4698,23 +4782,10 @@ bool ScenarioClass::Read_Global_INI(CCINIClass const & ini)
 /// is out of range.</returns>
 bool ScenarioClass::Set_Local_To(int index, bool value)
 {
-	if ((unsigned)index < ARRAY_SIZE(Scen->LocalFlags)) {
-
-		bool previous = LocalFlags[index].Value;
-		if (previous != value) {
-			LocalFlags[index].Value = value;
-			IsGlobalChanged = true;
-
-			/*
-			**	Special case to scan through all triggers and if any are found that depend on this
-			**	global being set/cleared, then if there is an elapsed time event associated, it
-			**	will be reset at this time.
-			*/
-			TagClass::All_Timer_Local_Reset(index);
-		}
-		return(previous);
-	}
-	return(false);
+	int previous = 0;
+	Fetch_Variable(false, index, previous);
+	Set_Variable(false, index, value ? 1 : 0);
+	return(previous != 0);
 }
 
 
@@ -4740,8 +4811,9 @@ bool ScenarioClass::Set_Local_To(char const * variable_name, bool value)
 /// <returns>bool; Was the local index a legal one?</returns>
 bool ScenarioClass::Fetch_Local_Value(int index, bool & value)
 {
-	if (index >= 0 && index < ARRAY_SIZE(LocalFlags)) {
-		value = LocalFlags[index].Value;
+	int number;
+	if (Fetch_Variable(false, index, number)) {
+		value = number != 0;
 		return(true);
 	}
 	return(false);
@@ -4797,25 +4869,26 @@ bool ScenarioClass::Read_Local_INI(CCINIClass const & ini)
 		}
 	}
 
+	Clear_Extra_Variables(false);
 	char const * const SECTION = "VariableNames";
-	int length = std::min(ini.Entry_Count(SECTION), ARRAY_SIZE(LocalFlags));
+	int const length = ini.Entry_Count(SECTION);
 	for (index = 0; index < length; index++) {
 		char const * entry = ini.Get_Entry(SECTION, index);
-		int index = atoi(entry);
-		if (index < 0 || index >= ARRAY_SIZE(LocalFlags)) {
+		ScenarioFlagType * variable = Declare_Variable(false, atoi(entry));
+		if (variable == NULL) {
 			continue;
 		}
 
 		ini.Get_String(SECTION, entry, NULL, buffer, sizeof(buffer));
 		MapParse::Begin_Line(SECTION, entry);
 		char * token = strtok(buffer, ",");
-		if (!MapParse::Copy_Text(LocalFlags[index].VariableName, sizeof(LocalFlags[index].VariableName), token)) {
+		if (!MapParse::Copy_Text(variable->VariableName, sizeof(variable->VariableName), token)) {
 			MapParse::Report("the variable name is too long and is cut");
 		}
 
 		token = strtok(NULL, ",");
 		if (token != NULL) {
-			LocalFlags[index].Value = (atoi(token) == 0) ? false : true;
+			variable->Value = atoi(token);
 		}
 	}
 
@@ -4838,9 +4911,14 @@ bool ScenarioClass::Write_Local_INI(CCINIClass & ini) const
 	for (int index = 0; index < length; index++) {
 		if (LocalFlags[index].VariableName[0] != '\0') {
 			snprintf(index_buffer, sizeof(index_buffer), "%d", index);
-			snprintf(buffer, sizeof(buffer), "%s,%d", LocalFlags[index].VariableName, LocalFlags[index].Value ? 1 : 0);
+			snprintf(buffer, sizeof(buffer), "%s,%d", LocalFlags[index].VariableName, LocalFlags[index].Value);
 			ini.Put_String(SECTION, index_buffer, buffer);
 		}
+	}
+	for (auto const & [number, variable] : ExtraVariables[false]) {
+		snprintf(index_buffer, sizeof(index_buffer), "%d", number);
+		snprintf(buffer, sizeof(buffer), "%s,%d", variable.VariableName, variable.Value);
+		ini.Put_String(SECTION, index_buffer, buffer);
 	}
 	return(true);
 }
@@ -5249,6 +5327,24 @@ void ScenarioClass::Compute_CRC(CRCEngine & crc) const
 	crc(DominatorAmbientChangeRate);
 	crc(NukeAmbientChangeRate);
 	crc(TeamsPresent);
+
+	// Only variables that count go into the checksum, so that it stays the same for a map without them.
+	auto const submit = [&crc](int index, int value) {
+		if (value != 0 && value != 1) {
+			crc(index);
+			crc(value);
+		}
+	};
+	for (bool const is_global : {false, true}) {
+		ScenarioFlagType const * flags = is_global ? GlobalFlags : LocalFlags;
+		int const count = is_global ? ARRAY_SIZE(GlobalFlags) : ARRAY_SIZE(LocalFlags);
+		for (int index = 0; index < count; index++) {
+			submit(index, flags[index].Value);
+		}
+		for (auto const & [number, variable] : ExtraVariables[is_global]) {
+			submit(number, variable.Value);
+		}
+	}
 }
 
 

@@ -1194,6 +1194,8 @@ void RulesClass::Initialize(CCINIClass const & ini)
 	PrerequisiteGDIFactory.Clear();
 	PrerequisiteNodFactory.Clear();
 	GenericPrerequisites.clear();
+	AITargetTypeLists.clear();
+	AIScriptLists.clear();
 
 	Load_Art_INI();
 
@@ -1429,6 +1431,7 @@ bool RulesClass::Addition(CCINIClass const & ini)
 
 	General(ini);
 	Generic_Prerequisites(ini);
+	Team_Script_Lists(ini);
 	Objects(ini);
 	Difficulty(ini);
 	Crate_Rules(ini);
@@ -2106,6 +2109,23 @@ GenericPrerequisiteClass const * RulesClass::Custom_Prerequisite_Group(int group
 		return(NULL);
 	}
 	return(&GenericPrerequisites[index]);
+}
+
+
+/// <summary>
+/// Reads the lists of object types and of scripts that the Phobos trigger events and script lines name by index. As in
+/// Phobos, each file adds its lists after those of the files before it, so a map's own lists follow those of the rules.
+/// </summary>
+void RulesClass::Team_Script_Lists(CCINIClass const & ini)
+{
+	auto const read = [&ini](char const * section, std::vector<std::vector<std::string>> & lists) {
+		int const count = ini.Entry_Count(section);
+		for (int index = 0; index < count; index++) {
+			lists.push_back(ObjectKeyRules::Split_List(ini.Get_String(section, ini.Get_Entry(section, index))));
+		}
+	};
+	read("AITargetTypes", AITargetTypeLists);
+	read("AIScriptsList", AIScriptLists);
 }
 
 
@@ -4262,6 +4282,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AIIonCannonTempleValue);
 	stream.Serialize(AIIonCannonTechCenterValue);
 	stream.Serialize(AIAlternateProductionCreditCutoff);
+	stream.Serialize(AITargetTypeLists);
+	stream.Serialize(AIScriptLists);
 	stream.Serialize(MultiplayerAICreditMultipliers);
 	stream.Serialize(MinimumAIDefensiveTeams);
 	stream.Serialize(MaximumAIDefensiveTeams);

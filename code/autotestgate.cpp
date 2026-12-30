@@ -79,7 +79,7 @@ static std::string_view const STATE_STEPS[] = {
 	"aimpick", "aimattacked", "rules", "reload", "art", "damage", "damageany", "hollow", "rule", "disguise", "disguiseas", "action",
 	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
 	"overpower", "reaction", "tickedoff", "radarevents", "ruleanims", "canfire", "cloakcell", "blast", "shake",
-	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "killhouse", "deleteinside",
+	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "variables", "anger", "killhouse", "deleteinside",
 	"mpainodes", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
 	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
 	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",

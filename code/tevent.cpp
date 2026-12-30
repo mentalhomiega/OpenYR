@@ -41,6 +41,7 @@
 
 #include "always.h"
 #include "mapparse.h"
+#include "mapnumbers.h"
 
 #include "tevent.h"
 
@@ -54,6 +55,7 @@
 #include "houstype.h"
 #include "incdec.h"
 #include "infatype.h"
+#include "phobosevent.h"
 #include "savestream.h"
 #include "scenario.h"
 #include "rules.h"
@@ -302,6 +304,9 @@ bool TEventClass::operator () (TEventType event, HouseClass const * house, Objec
 	**	global flags are triggered only when the appropriate condition
 	**	is true.
 	*/
+	if (Event >= TEVENT_COUNT) {
+		return(Phobos_Event_Holds(*this, event, house, object));
+	}
 	switch (Event) {
 		case TEVENT_AMBIENT_LESS_THAN:
 			return(Scen->CurrentAmbientLight <= Data.Value);
@@ -764,8 +769,11 @@ void TEventClass::Read_INI(void)
 	IsTechnoTypeResolved = false;
 	int event = MapParse::Next_Int();
 	Event = TEventType(event);
-	if (event < TEVENT_NONE || event >= TEVENT_COUNT || !Event_Is_Supported(Event)) {
-		DebugString("TEvent: map uses event %d, which this engine does not run; it never fires\n", event);
+	if (event < TEVENT_NONE || !Event_Is_Supported(Event)) {
+		char problem[128];
+		snprintf(problem, sizeof(problem), "event %s is not run by this engine, so the trigger never springs by it",
+			MapNumbers::Describe(MapNumbers::PhobosEvents, event).c_str());
+		MapParse::Report(problem);
 		Event = TEVENT_NONE;
 	}
 	int code = MapParse::Next_Int();
@@ -952,6 +960,10 @@ TEventType Event_From_Name (char const * name)
  *=============================================================================================*/
 char const * Name_From_Event(TEventType event)
 {
+	if (event >= TEVENT_COUNT) {
+		MapNumbers::RangeType const * range = MapNumbers::Find(MapNumbers::PhobosEvents, event);
+		return(range != nullptr ? range->Name : "");
+	}
 	return(_EventText[event].Name);
 }
 #endif
@@ -1115,6 +1127,10 @@ AttachType Attaches_To(TEventType event)
 			break;
 
 		default:
+			// Phobos lets every event of its own but the broken shield be examined at any time.
+			if (event >= TEVENT_COUNT && event != 600) {
+				attach = AttachType(attach | ATTACH_GENERAL);
+			}
 			break;
 	}
 
@@ -1314,7 +1330,7 @@ TechnoTypeClass const * TEventClass::Named_Techno_Type(void)
 /// </summary>
 bool Event_Is_Supported(TEventType event)
 {
-	return(event < TEVENT_COUNT);
+	return(event < TEVENT_COUNT || MapNumbers::Is_Run(MapNumbers::PhobosEvents, event));
 }
 
 
