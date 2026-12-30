@@ -10,21 +10,21 @@
 40 own GAPOWR 52 30
 41 own GAPILE 56 34
 42 own NACLON 62 30
-43 own GAWEAP 52 36
+43 own GAWEAP 57 28
 100 windowcell click 56 34
-110 hold 10
+110 hold 16
 112 windowcell click 62 30
-116 windowcell click 53 37
+116 windowcell click 58 29
 120 selected
 124 windowcell click 60 38
-130 release 10
+130 release 16
 140 rallyof GAPILE
 141 rallyof NACLON
 142 rallyof GAWEAP
 150 selected
-160 hold 12
+160 hold 18
 164 windowcell click 64 36
-168 release 12
+168 release 18
 180 rallyof GAPILE
 181 rallyof NACLON
 182 rallyof GAWEAP

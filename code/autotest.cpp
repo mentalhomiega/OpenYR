@@ -10712,6 +10712,12 @@ static void Cameopress_Step(StepType const & step)
 	std::string after_name;
 	std::string const name = Split_Argument(step.Argument, 1, after_name).front();
 	bool const right = after_name.find("right") != std::string::npos;
+	SuperWeaponType const super = SuperWeaponTypeClass::From_Name(name.c_str());
+	if (super != SUPER_NONE) {
+		SidebarClass::Press_Super_Weapon(super, right);
+		DebugString("AUTOTEST   cameopress %s %s: pressed\n", name.c_str(), right ? "right" : "left");
+		return;
+	}
 	TechnoTypeClass const * type = Find_Type(name);
 	bool const pressed = Press_Cameo(type, right);
 	DebugString("AUTOTEST   cameopress %s %s: %s\n", name.c_str(), right ? "right" : "left",

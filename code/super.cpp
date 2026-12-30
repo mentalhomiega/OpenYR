@@ -1517,11 +1517,22 @@ void SuperClass::Chrono_Warp(Cell const & cell) const
 }
 
 
-void SuperClass::Finish_Placement(bool player)
+/// <summary>
+/// Ends the player's targeting of this weapon once it has fired. The player may be aiming another one by then, since a weapon
+/// can also fire by itself (SW.AutoFire), from a trigger or from a warhead: that aim stays.
+/// </summary>
+/// <param name="player">Did the player's house fire it?</param>
+void SuperClass::End_Targetting(bool player) const
 {
-	if (player) {
+	if (player && Map.IsTargettingMode == Class->HeapID) {
 		Map.IsTargettingMode = SUPER_NONE;
 	}
+}
+
+
+void SuperClass::Finish_Placement(bool player)
+{
+	End_Targetting(player);
 	House->IsRecalcNeeded = true;
 }
 
