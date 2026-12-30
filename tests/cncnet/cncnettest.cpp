@@ -1660,6 +1660,9 @@ void Test_Spawn(void)
 		"spawn: a room without the Computer AI option, or with one this build does not know, plays Classic");
 	Check(Has(CnCNet_Spawn_Ini(teams, {{"ComputerAI", "0/-1/1"}}, "GUEST", 40000, rules),
 		"[HouseComputerAI]\nMulti" + std::to_string(match.Seats.size() + 2) + "=Improved\n"), "spawn: a seat's own Computer AI is written at its file position");
+	std::string const styled = CnCNet_Spawn_Ini(teams, {{"ComputerAI", "2/-1:3/-1/-1:-1"}}, "GUEST", 40000, rules);
+	Check(Has(styled, "[HouseComputerStyle]\nMulti" + std::to_string(match.Seats.size() + 1) + "=Raider\nMulti" + std::to_string(match.Seats.size() + 3) + "=Random\n")
+		&& !Has(styled, "[HouseComputerAI]"), "spawn: a seat's playing style is written at its file position");
 	Check(Has(CnCNet_Spawn_Ini(teams, {{"ComputerAI", "1"}}, "GUEST", 40000, rules), "ComputerAI=Improved\n"), "spawn: the Improved Computer AI reaches the launch file");
 	Check(Has(switched, "SuperWeapons=no\n") && Has(switched, "BuildOffAlly=yes\n"), "spawn: the two switches reach the launch file");
 	Check(Has(ini, "[SpawnLocations]\nMulti1=" + std::to_string(match.Seats[0].Start) + "\nMulti2=3\n"), "spawn: starts in colour order");

@@ -1,0 +1,70 @@
+; The Style choice in the computer window of the room screen. It is disabled until the AI is Tactician, then opens on Random. The button in the
+; row shows the style, Copy To All gives it to the others, and another AI puts it back to Random.
+; Expected: disabled 1, value -2 (None) and the tip on the Tactician with Classic; disabled 0 and "Random style" with Tactician; then Rusher and "Style: Rusher"; both other rows Rusher after
+; Copy To All; Raider in the second row alone; disabled 1 and an empty style after Improved, and "Random style" again with Tactician. No ui problems.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/room-computer-style.txt -Menus -MenuStyle Modern -Width 1920 -Height 1080 -Seconds 90 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor kind1 60
+ui wait 1500
+ui click addcomputer
+ui click addcomputer
+ui wait 500
+ui click kind1
+ui wait 600
+ui disabled computer-style
+ui value computer-style
+ui hover computer-style
+ui wait 600
+ui text #lobbytip
+ui inside computer-window reveal
+ui shot room-style-disabled
+ui set computer-ai 2
+ui wait 600
+ui disabled computer-style
+ui text #kind1 .style
+ui hover computer-done
+ui wait 200
+ui hover computer-style
+ui wait 600
+ui text #lobbytip
+ui shot room-style-random
+ui set computer-style 1
+ui wait 600
+ui text #kind1 .style
+ui attr #kind1 tip
+ui shot room-style-rusher
+ui click computer-copy
+ui wait 400
+ui text #kind2 .style
+ui text #kind3 .style
+ui click computer-done
+ui wait 300
+ui click kind2
+ui wait 600
+ui set computer-style 3
+ui set computer-level 1
+ui wait 400
+ui text #kind1 .style
+ui text #kind2 .style
+ui text #kind3 .style
+ui click computer-done
+ui wait 300
+ui click kind3
+ui wait 600
+ui set computer-ai 1
+ui wait 400
+ui disabled computer-style
+ui text #kind3 .style
+ui set computer-ai 2
+ui wait 400
+ui text #kind3 .style
+ui click computer-done
+ui wait 400
+ui shot room-style-rows
+ui problems
+ui audit room
+ui quit

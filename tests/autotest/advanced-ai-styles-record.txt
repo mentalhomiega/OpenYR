@@ -1,0 +1,11 @@
+; A launch file gives each seat a playing style, and the match is recorded for advanced-ai-styles-replay.txt, which plays it back.
+; Expected: houses 1 to 5 Rusher, a style drawn from the seed, Balanced for the seat without an entry, Raider, and Balanced for the Classic seat.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/advanced-ai-styles-record.txt -SpawnIni src-agent129/tests/autotest/advanced-ai-styles-spawn.ini -Seconds 120 -Uncapped -Filter "AUTOTEST (computerai|aistyle)|Exception"
+0 recordreplay styles.rep
+20 computerai
+20 aistyle #1
+20 aistyle #2
+20 aistyle #3
+20 aistyle #4
+20 aistyle #5
+3000 quit

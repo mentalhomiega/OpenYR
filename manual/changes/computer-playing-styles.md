@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-The Tactician can play as a rusher, a defender or a raider instead of balanced. A style changes how early and with how much it attacks, how many defenses it builds and how many soldiers stay at home. It is not in the game room yet.
+The Tactician can play as a rusher, a defender or a raider instead of balanced. A style changes how early and with how much it attacks, how many defenses it builds and how many soldiers stay at home.

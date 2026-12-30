@@ -130,6 +130,33 @@ void Check_AI(void)
 		"the rooms' text and the description carry it");
 }
 
+
+void Check_Styles(void)
+{
+	using enum ComputerAIType;
+	int const rusher = static_cast<int>(PlayStyleType::RUSHER);
+	int const balanced = static_cast<int>(PlayStyleType::BALANCED);
+	ComputerAIChoiceType choice = ComputerAIChoiceType::From_Seats({ADVANCED, CLASSIC, ADVANCED, ADVANCED}, CLASSIC);
+	Check(choice.To_Text() == "0/2/-1/2/2", "a room with balanced styles sends the text it always has");
+	ComputerAIChoiceType const plain = choice;
+	choice.Set_Style(0, rusher);
+	choice.Set_Style(1, rusher);
+	choice.Set_Style(3, PLAY_STYLE_RANDOM);
+	Check(choice.Style_For_Seat(0) == rusher && choice.Style_For_Seat(1) == balanced && choice.Style_For_Seat(3) == PLAY_STYLE_RANDOM,
+		"only a seat of the advanced AI takes a style");
+	Check(choice.To_Text() == "0/2:1/-1/2/2:-1" && ComputerAIChoiceType::From_Text(choice.To_Text()) == choice, "the styles follow the seats' numbers");
+	Check(choice != plain && choice.Describe() == "Classic, computer 1 Advanced Rusher, computer 3 Advanced, computer 4 Advanced Random", "and the description names them");
+	Check(ComputerAIChoiceType::From_Text("0/2:9/1:1/2:").Describe() == "Classic, computer 1 Advanced, computer 2 Improved, computer 3 Advanced",
+		"a style this build does not know, or one of another AI, is balanced");
+
+	ComputerAIChoiceType shared = ComputerAIChoiceType::From_Seats({ADVANCED, ADVANCED}, CLASSIC);
+	shared.Set_Style(1, rusher);
+	Check(shared.To_Text() == "2/-1/-1:1" && ComputerAIChoiceType::From_Text(shared.To_Text()) == shared, "a style is sent where the seats share the AI too");
+	Check(ComputerAIChoiceType::From_Text("2").Style_For_Seat(0) == balanced && !shared.Is_Classic(), "a host without styles plays balanced");
+	Check(shared.Style_For_Seat(-1) == balanced && shared.Style_For_Seat(MAX_MATCH_HOUSES) == balanced, "a seat past the last is balanced");
+}
+
+
 }
 
 
@@ -139,6 +166,7 @@ int main(void)
 	Check_Settle();
 	Check_Draw();
 	Check_AI();
+	Check_Styles();
 
 	std::printf("%s\n", Failures == 0 ? "all ok" : "FAILURES");
 	return(Failures == 0 ? 0 : 1);

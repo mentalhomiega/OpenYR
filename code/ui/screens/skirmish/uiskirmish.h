@@ -84,6 +84,8 @@ struct UISkirmishSlot
 	int Kind = UI_SKIRMISH_SLOT_OPEN;
 	/// How a computer player thinks (computerai.h).
 	int AI = 0;
+	/// The number of a PlayStyleType, or PLAY_STYLE_RANDOM, which it always is with an AI without styles.
+	int Style = PLAY_STYLE_RANDOM;
 	int Side = 0;
 	int Color = 0;
 	unsigned int Custom = 0;

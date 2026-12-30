@@ -265,7 +265,8 @@ void UISkirmishPresenterClass::Show_Room(void)
 
 	int const slot = Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
 	if (slot > 0) {
-		UI_Room_Settle_Window(Room, static_cast<ComputerAIType>(State.Slots[slot].AI), State.Slots[slot].Kind - UI_SKIRMISH_SLOT_EASY);
+		UI_Room_Settle_Window(Room, static_cast<ComputerAIType>(State.Slots[slot].AI), State.Slots[slot].Kind - UI_SKIRMISH_SLOT_EASY,
+			State.Slots[slot].Style);
 	} else {
 		Room.Computer.Open = false;
 	}
@@ -322,6 +323,7 @@ void UISkirmishPresenterClass::Show_Row(int slot)
 		row.Computer = true;
 		row.Name = Computer_Player_Names(ais)[Room.Rows.size() - 1];
 		row.Level = UI_Room_Level_Name(held.Kind - UI_SKIRMISH_SLOT_EASY);
+		UI_Room_Show_Style(row, ais[Room.Rows.size() - 1], held.Style);
 		row.CanOpen = !held.Locked;
 		row.Selected = slot == Picked;
 	}
@@ -346,6 +348,7 @@ void UISkirmishPresenterClass::Add_Computer(void)
 	if (added.Kind < UI_SKIRMISH_SLOT_EASY) {
 		added.Kind = slot > 1 ? State.Slots[slot - 1].Kind : static_cast<int>(UI_SKIRMISH_SLOT_MEDIUM);
 		added.AI = slot > 1 ? State.Slots[slot - 1].AI : State.ComputerAI;
+		added.Style = slot > 1 ? State.Slots[slot - 1].Style : PLAY_STYLE_RANDOM;
 		added.Side = 0;
 		added.Start = 0;
 		added.Team = State.Layout.Teams == LobbyTeamRule::REQUIRED ? UI_SKIRMISH_MAX_TEAMS : 0;
@@ -382,6 +385,7 @@ bool UISkirmishPresenterClass::Execute_Computers(UIIntent const & intent)
 {
 	bool const ai = intent.Name == "computerai";
 	bool const level = intent.Name == "computerlevel";
+	bool const style = intent.Name == "computerstyle";
 	bool const copy = intent.Name == "computercopy";
 	if (intent.Name == "addcomputer") {
 		Add_Computer();
@@ -389,10 +393,10 @@ bool UISkirmishPresenterClass::Execute_Computers(UIIntent const & intent)
 		Remove_Computer();
 	} else if (intent.Name == "pick") {
 		Picked = std::max(0, Slot_Of(intent.Value));
-	} else if (!ai && !level && !copy) {
+	} else if (!ai && !level && !style && !copy) {
 		return(false);
 	}
-	int const slot = (ai || level || copy) && Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
+	int const slot = (ai || level || style || copy) && Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
 	if (slot <= 0 || State.Slots[slot].Locked) {
 		return(true);
 	}
@@ -400,12 +404,20 @@ bool UISkirmishPresenterClass::Execute_Computers(UIIntent const & intent)
 	if (ai) {
 		computer.AI = static_cast<int>(Computer_AI_From_Number(intent.Value));
 		State.ComputerAI = computer.AI;
+		if (Computer_AI_From_Number(computer.AI) != ComputerAIType::ADVANCED) {
+			computer.Style = PLAY_STYLE_RANDOM;
+		}
 	} else if (level) {
 		computer.Kind = UI_SKIRMISH_SLOT_EASY + Clamp_Low_Wins(intent.Value, 0, 2);
+	} else if (style) {
+		if (Computer_AI_From_Number(computer.AI) == ComputerAIType::ADVANCED) {
+			computer.Style = Play_Style_Choice(intent.Value);
+		}
 	} else {
 		for (int other = 1; other < State.Rows; other++) {
 			if (State.Is_Active(other)) {
 				State.Slots[other].AI = computer.AI;
+				State.Slots[other].Style = computer.Style;
 				State.Slots[other].Kind = computer.Kind;
 			}
 		}
@@ -744,15 +756,16 @@ std::string UI_Skirmish_Slot_Text(UISkirmishState const & state, int row)
 	int const side = slot.Side < (int)state.Sides.size() && !state.Sides[slot.Side].Watch ? state.Sides[slot.Side].Value : -1;
 	int const start = slot.Start < (int)state.Starts.size() ? state.Starts[slot.Start].Value : 0;
 
-	char text[64];
-	std::snprintf(text, sizeof(text), "%d,%d,%d,%d,%d,%u,%d", slot.Kind, side, slot.Color, start, slot.Team, slot.Custom, slot.AI);
+	char text[80];
+	std::snprintf(text, sizeof(text), "%d,%d,%d,%d,%d,%u,%d,%d", slot.Kind, side, slot.Color, start, slot.Team, slot.Custom, slot.AI, slot.Style);
 	return(text);
 }
 
 
 /// <summary>
 /// Takes a row's choices from text written by UI_Skirmish_Slot_Text. A part that is missing or
-/// names something the lists no longer hold leaves the row's own choice, or Random. Text saved without an AI takes the state's.
+/// names something the lists no longer hold leaves the row's own choice, or Random. Text saved without an AI takes the state's, and without a
+/// style Random.
 /// </summary>
 void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const & text)
 {
@@ -763,7 +776,8 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 	int values[5];
 	unsigned int custom = 0;
 	int ai = state.ComputerAI;
-	int const read = std::sscanf(text.c_str(), "%d,%d,%d,%d,%d,%u,%d", &values[0], &values[1], &values[2], &values[3], &values[4], &custom, &ai);
+	int style = PLAY_STYLE_RANDOM;
+	int const read = std::sscanf(text.c_str(), "%d,%d,%d,%d,%d,%u,%d,%d", &values[0], &values[1], &values[2], &values[3], &values[4], &custom, &ai, &style);
 	if (read < 5) {
 		return;
 	}
@@ -771,6 +785,7 @@ void UI_Skirmish_Slot_Parse(UISkirmishState & state, int row, std::string const 
 	UISkirmishSlot & slot = state.Slots[row];
 	slot.Kind = values[0];
 	slot.AI = ai;
+	slot.Style = Computer_AI_From_Number(ai) == ComputerAIType::ADVANCED ? Play_Style_Choice(style) : PLAY_STYLE_RANDOM;
 
 	int index = UI_Skirmish_Option_Index(state.Sides, values[1]);
 	slot.Side = index >= 0 ? index : 0;

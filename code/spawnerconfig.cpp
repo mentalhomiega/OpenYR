@@ -220,6 +220,7 @@ void SpawnerConfigClass::Read_Slots(INIClass const & ini)
 			slot.Handicap = Read_Slot_Int(ini, "HouseHandicaps", index, -1);
 			std::string const entry = "Multi" + std::to_string(index + 1);
 			slot.ComputerAI = Read_Computer_AI(ini, "HouseComputerAI", entry.c_str());
+			slot.ComputerStyle = Play_Style_Choice_From_Key(ini.Get_String("HouseComputerStyle", entry.c_str()));
 		}
 	}
 
@@ -406,7 +407,7 @@ int SpawnerConfigClass::Session_Identity_CRC(void) const
 
 
 /// <summary>
-/// Collects the computer seats' Computer AI in the order the houses are created.
+/// Collects the computer seats' Computer AI and styles in the order the houses are created.
 /// </summary>
 ComputerAIChoiceType SpawnerConfigClass::Computer_AI_Choice(ComputerAIType fallback) const
 {
@@ -419,6 +420,7 @@ ComputerAIChoiceType SpawnerConfigClass::Computer_AI_Choice(ComputerAIType fallb
 		if (slot.ComputerAI.has_value()) {
 			choice.Seats[seat] = static_cast<int>(*slot.ComputerAI);
 		}
+		choice.Set_Style(seat, slot.ComputerStyle);
 		seat++;
 	}
 	return(choice);
@@ -848,6 +850,17 @@ std::string SpawnerConfigClass::Write_INI(void) const
 		for (int index = 0; index < SLOT_COUNT; index++) {
 			if (Slots[index].Occupancy == OccupancyType::Computer && Slots[index].ComputerAI.has_value()) {
 				out << "Multi" << index + 1 << "=" << Computer_AI_Key(*Slots[index].ComputerAI) << "\n";
+			}
+		}
+	}
+	auto const has_style = [](SlotType const & slot) {
+		return(slot.Occupancy == OccupancyType::Computer && slot.ComputerStyle != static_cast<int>(PlayStyleType::BALANCED));
+	};
+	if (std::any_of(Slots.begin(), Slots.end(), has_style)) {
+		out << "\n[HouseComputerStyle]\n";
+		for (int index = 0; index < SLOT_COUNT; index++) {
+			if (has_style(Slots[index])) {
+				out << "Multi" << index + 1 << "=" << Play_Style_Choice_Key(Slots[index].ComputerStyle) << "\n";
 			}
 		}
 	}

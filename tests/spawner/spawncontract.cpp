@@ -589,6 +589,16 @@ int main(void)
 		SpawnerConfigClass const again = Read(rewritten.c_str(), static_cast<int>(rewritten.size()));
 		Check(again.Computer_AI_Choice(ComputerAIType::CLASSIC) == choice && again.Session_Identity_CRC() == seats.Session_Identity_CRC(),
 			"the seats' Computer AI written to a launch file is the one read back");
+		static char const styled[] = "[Settings]\nName=A\nSide=0\nColor=0\nAIPlayers=4\nComputerAI=Advanced\n\n[HouseComputerAI]\nMulti3=Classic\n\n"
+			"[HouseComputerStyle]\nMulti1=Raider\nMulti2=Rusher\nMulti3=Raider\nMulti4=Random\nMulti5=Later\n";
+		SpawnerConfigClass const styles = Read(styled, sizeof(styled) - 1);
+		Check(styles.Computer_AI_Choice(ComputerAIType::CLASSIC).Describe() == "Advanced, computer 1 Advanced Rusher, computer 2 Classic, computer 3 Advanced Random",
+			"a computer seat's playing style is read by file position, for the advanced AI only");
+		std::string const styled_again = styles.Write_INI();
+		SpawnerConfigClass const styles_read = Read(styled_again.c_str(), static_cast<int>(styled_again.size()));
+		Check(styles_read.Computer_AI_Choice(ComputerAIType::CLASSIC) == styles.Computer_AI_Choice(ComputerAIType::CLASSIC)
+			&& styles_read.Session_Identity_CRC() == styles.Session_Identity_CRC(), "the styles written to a launch file are the ones read back");
+		Check(rewritten.find("HouseComputerStyle") == std::string::npos, "a file without styles gets no section for them");
 		Check(one.Computer_AI_Choice(ComputerAIType::IMPROVED).All == ComputerAIType::IMPROVED, "a file that names none plays the rules' Computer AI");
 		static char const later[] = "[Settings]\nComputerAI=Later\n";
 		Check(Read(later, sizeof(later) - 1).ComputerAI == ComputerAIType::CLASSIC, "a Computer AI of a later build plays Classic");

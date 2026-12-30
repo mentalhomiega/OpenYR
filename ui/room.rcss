@@ -345,8 +345,10 @@ body
 	text-overflow: ellipsis;
 }
 
+/* The tip of the button names the style as well, where the column has no room for it. */
 .computer-button .style
 {
+	display: none;
 	flex: none;
 	color: var(--room-dim);
 }
@@ -663,6 +665,11 @@ body
 {
 	flex: none;
 	width: 80dp;
+}
+
+#computer-window .off .label
+{
+	color: var(--room-dim);
 }
 
 #computer-window select

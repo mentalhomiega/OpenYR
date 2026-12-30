@@ -14,6 +14,7 @@
 #include "strutil.h"
 
 #include <array>
+#include <random>
 #include <string_view>
 
 struct AttackPlanType;
@@ -79,6 +80,43 @@ inline PlayStyleType Play_Style_From_Key(std::string_view key, PlayStyleType fal
 		}
 	}
 	return(fallback);
+}
+
+
+// What a room, a launch file or a save says about a computer player's style: the number of a style, or this for one that each match draws.
+inline constexpr int PLAY_STYLE_RANDOM = -1;
+inline constexpr char const * PLAY_STYLE_RANDOM_KEY = "Random";
+
+
+// A saved or sent choice, or balanced for a number this build does not know.
+constexpr int Play_Style_Choice(int number)
+{
+	return(number == PLAY_STYLE_RANDOM ? number : static_cast<int>(Play_Style_From_Number(number)));
+}
+
+
+constexpr char const * Play_Style_Choice_Key(int choice)
+{
+	return(choice == PLAY_STYLE_RANDOM ? PLAY_STYLE_RANDOM_KEY : Play_Style_Weights(Play_Style_From_Number(choice)).Key);
+}
+
+
+inline int Play_Style_Choice_From_Key(std::string_view key)
+{
+	return(Equals_No_Case(key, PLAY_STYLE_RANDOM_KEY) ? PLAY_STYLE_RANDOM : static_cast<int>(Play_Style_From_Key(key, PlayStyleType::BALANCED)));
+}
+
+
+// The style a computer player plays in a match. A random one comes from the match's seed and the seat alone, so every machine and a replay draw
+// the same, and the game's own random numbers stay as they were.
+inline PlayStyleType Play_Style_Drawn(int choice, unsigned int seed, int seat)
+{
+	if (choice != PLAY_STYLE_RANDOM) {
+		return(Play_Style_From_Number(choice));
+	}
+	std::seed_seq mix{seed, static_cast<unsigned int>(seat)};
+	std::mt19937 random(mix);
+	return(static_cast<PlayStyleType>(random() % static_cast<unsigned int>(PlayStyleType::COUNT)));
 }
 
 

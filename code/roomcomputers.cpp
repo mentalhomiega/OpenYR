@@ -30,6 +30,9 @@ std::vector<RoomComputerType> Room_Computers(void)
 	for (int seat = 0; seat < Session.Options.AIPlayers; seat++) {
 		RoomComputerType computer;
 		computer.AI = Session.Options.ComputerAI.For_Seat(seat);
+		if (computer.AI == ComputerAIType::ADVANCED) {
+			computer.Style = Session.Options.ComputerAI.Style_For_Seat(seat);
+		}
 		computer.Seat = Computer_Seat_At(Session.ComputerSeats, seat);
 		if (computer.Seat.Level == ComputerSeatType::LEVEL_OF_MATCH) {
 			computer.Seat.Level = Session.Options.AIDifficulty;
@@ -58,6 +61,9 @@ void Room_Computers_Take(std::vector<RoomComputerType> const & computers)
 		Session.ComputerSeats.push_back(seat);
 	}
 	Session.Options.ComputerAI = ComputerAIChoiceType::From_Seats(ais, Rule->MPComputerAI);
+	for (int seat = 0; seat < static_cast<int>(computers.size()); seat++) {
+		Session.Options.ComputerAI.Set_Style(seat, computers[seat].Style);
+	}
 }
 
 
@@ -72,6 +78,7 @@ void Room_Computers_Add(SeatCounts const & seats)
 	}
 	RoomComputerType added;
 	added.AI = computers.empty() ? Rule->MPComputerAI : computers.back().AI;
+	added.Style = computers.empty() ? PLAY_STYLE_RANDOM : computers.back().Style;
 	added.Seat.Level = computers.empty() ? static_cast<int>(Session.Options.AIDifficulty) : computers.back().Seat.Level;
 	computers.push_back(added);
 	Room_Computers_Take(computers);

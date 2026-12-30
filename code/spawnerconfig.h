@@ -71,6 +71,8 @@ class SpawnerConfigClass
 			int Handicap = -1;
 			// Unset, the seat plays the match's own ComputerAI.
 			std::optional<ComputerAIType> ComputerAI;
+			// The number of a PlayStyleType, or PLAY_STYLE_RANDOM. It counts for ComputerAIType::ADVANCED only.
+			int ComputerStyle = static_cast<int>(PlayStyleType::BALANCED);
 			bool IsSpectator = false;
 			int StartingPosition = -1;
 			std::array<int, SLOT_COUNT> Alliances;
