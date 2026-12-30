@@ -91,7 +91,8 @@ ScoreStageClass::ScoreStageClass(void) :
 	StageHeight(STAGE_HEIGHT),
 	KeyedShape(NULL),
 	KeyedWidth(0),
-	KeyedHeight(0)
+	KeyedHeight(0),
+	KeyedUnlit{ 0, 0, {} }
 {
 }
 
@@ -477,76 +478,31 @@ void ScoreStageClass::Draw_Shape_At(ShapeSet const * shapes, int frame, int x, i
 
 namespace {
 
-// Returns one frame as premultiplied RGBA, four floats a pixel, with the dark blue surround keyed out.
-std::vector<float> Key_Frame(ShapeSet const * shapes, int frame, ConvertClass & drawer, int width, int height)
+EmblemFrame Read_Frame(ShapeSet const * shapes, int frame, ConvertClass & drawer, int width, int height)
 {
 	DSurface picture(width, height);
 	picture.Fill(0);
 	Draw_Shape(picture, drawer, shapes, frame, Point2D(0, 0), picture.Get_Rect(), SHAPE_WIN_REL);
 
-	// Which pixels are the plate rather than its dark blue surround, then that spread over a few pixels so
-	// that dark detail inside the plate stays solid and the plate's edge is soft.
-	constexpr int REACH = 5;
-	std::vector<float> colors((size_t)width * height * 3);
-	std::vector<float> present((size_t)width * height);
+	EmblemFrame result = { width, height, {} };
+	result.Colors.reserve((size_t)width * height * 3);
 	for (int y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			RGBClass const rgb = DSurface::Deconstruct_Hicolor_Pixel((unsigned short)picture.Get_Pixel(Point2D(x, y)));
-			float const r = rgb.Get_Red();
-			float const g = rgb.Get_Green();
-			float const b = rgb.Get_Blue();
-			float const brightest = std::max(r, std::max(g, b));
-			size_t const at = (size_t)y * width + x;
-			colors[at * 3] = r;
-			colors[at * 3 + 1] = g;
-			colors[at * 3 + 2] = b;
-			present[at] = (brightest >= 60.0f && !(b > r * 1.3f && brightest < 110.0f)) ? 1.0f : 0.0f;
+			result.Colors.push_back(rgb.Get_Red());
+			result.Colors.push_back(rgb.Get_Green());
+			result.Colors.push_back(rgb.Get_Blue());
 		}
 	}
-	std::vector<float> spread((size_t)width * height);
-	std::vector<float> across((size_t)width * height);
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
-			float sum = 0.0f;
-			for (int k = -REACH; k <= REACH; k++) {
-				sum += present[(size_t)y * width + std::clamp(x + k, 0, width - 1)];
-			}
-			across[(size_t)y * width + x] = sum / (2 * REACH + 1);
-		}
-	}
-	for (int y = 0; y < height; y++) {
-		for (int x = 0; x < width; x++) {
-			float sum = 0.0f;
-			for (int k = -REACH; k <= REACH; k++) {
-				sum += across[(size_t)std::clamp(y + k, 0, height - 1) * width + x];
-			}
-			spread[(size_t)y * width + x] = sum / (2 * REACH + 1);
-		}
-	}
-
-	// Premultiplied colors with alpha, 4 floats a source pixel.
-	std::vector<float> source((size_t)width * height * 4);
-	constexpr float FADE = 16.0f;
-	for (size_t at = 0; at < (size_t)width * height; at++) {
-		int const x = (int)(at % width);
-		int const y = (int)(at / width);
-		float const edge = (float)std::min(std::min(x, width - 1 - x), std::min(y, height - 1 - y));
-		float const alpha = std::clamp((spread[at] - 0.15f) / 0.35f, 0.0f, 1.0f) * std::clamp(edge / FADE, 0.0f, 1.0f);
-		source[at * 4] = colors[at * 3] * alpha;
-		source[at * 4 + 1] = colors[at * 3 + 1] * alpha;
-		source[at * 4 + 2] = colors[at * 3 + 2] * alpha;
-		source[at * 4 + 3] = alpha;
-	}
-	return(source);
+	return(result);
 }
 
 }
 
 
 /// <summary>
-/// Finds one frame of a shape set as premultiplied RGBA, four floats a pixel, with its dark blue background left out.
-/// The background is the dark blue pixels that have no bright pixel within a few pixels of them, and the frame's own edge
-/// fades out.
+/// Finds one frame of a side's emblem animation as premultiplied RGBA, four floats a pixel, cut out of its background
+/// by Cut_Out_Emblem.
 /// </summary>
 /// <returns>Returns with the frame, or NULL when there is none.</returns>
 /// <remarks>The frame is drawn through the drawer Load_Palette made. Each frame is keyed on first use and kept until the stage closes, the palette changes, or another shape is drawn.</remarks>
@@ -569,10 +525,12 @@ std::vector<float> const * ScoreStageClass::Keyed_Frame(ShapeSet const * shapes,
 		KeyedWidth = width;
 		KeyedHeight = height;
 		KeyedFrames.assign((size_t)count, std::vector<float>());
+		KeyedUnlit = Read_Frame(shapes, 0, *Drawer, width, height);
+		KeyedOutline = Trace_Emblem(KeyedUnlit, Side_Letter());
 	}
 	std::vector<float> & source = KeyedFrames[(size_t)frame];
 	if (source.empty()) {
-		source = Key_Frame(shapes, frame, *Drawer, width, height);
+		source = Cut_Out_Emblem(Read_Frame(shapes, frame, *Drawer, width, height), KeyedUnlit, KeyedOutline);
 	}
 	return(&source);
 }
@@ -597,7 +555,7 @@ bool ScoreStageClass::Keyed_Picture(ShapeSet const * shapes, int frame, int & wi
 
 
 /// <summary>
-/// Draws one frame of a shape set into a box on the stage, stretched to fill it, with its dark blue
+/// Draws one frame of a side's emblem animation into a box on the stage, stretched to fill it, with its
 /// background left out so that it blends into what is already on the stage.
 /// </summary>
 /// <param name="box">The stage area the frame fills.</param>
