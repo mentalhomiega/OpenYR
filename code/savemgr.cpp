@@ -9,6 +9,7 @@
 
 #include "always.h"
 
+#include "collectedsave.h"
 #include "playerdisplay.h"
 #include "replay.h"
 #include "savemgr.h"
@@ -225,12 +226,12 @@ static std::string Match_Save_Description(bool timed)
 }
 
 
-// Writes a built save on another thread, which owns it from here on.
-static std::future<bool> Write_In_Background(SaveFileClass && file, std::string const & path)
+// Writes a collected save on another thread, which owns it from here on.
+static std::future<bool> Write_In_Background(CollectedSave && save, std::string const & path)
 {
-	return(std::async(std::launch::async, [file = std::move(file), path]() {
+	return(std::async(std::launch::async, [save = std::move(save), path]() mutable {
 		try {
-			return(Write_Save_File(file, path));
+			return(Write_Save_File(save.Finish(), path));
 		} catch (std::bad_alloc const &) {
 			return(false);
 		}
@@ -265,11 +266,11 @@ void SaveManagerClass::Process_Pending_Save_Game(void)
 	DebugString("Saving the match on frame %d as %s [%s]\n", Frame, Multiplayer_Save_File_Name(slot).c_str(), description.c_str());
 
 	auto const start = std::chrono::steady_clock::now();
-	SaveFileClass file;
-	if (Build_Save_File(file, description.c_str())) {
+	CollectedSave save;
+	if (Collect_Save(save, description.c_str())) {
 		MatchSaveSlot = slot;
 		MatchSaveNotice = notice;
-		MatchSaveWrite = Write_In_Background(std::move(file), path);
+		MatchSaveWrite = Write_In_Background(std::move(save), path);
 	} else {
 		Record_Save_Outcome(notice, false);
 	}
@@ -760,10 +761,10 @@ void SaveManagerClass::Write_Objective_Save(std::string const & objective)
 	DebugString("SAVING GAME [%s - %s] on frame %d\n", ObjectiveSaveFile.c_str(), description.c_str(), Frame);
 
 	auto const start = std::chrono::steady_clock::now();
-	SaveFileClass file;
-	if (Build_Save_File(file, description.c_str())) {
+	CollectedSave save;
+	if (Collect_Save(save, description.c_str())) {
 		Autosave.Schedule(Frame);
-		ObjectiveSaveWrite = Write_In_Background(std::move(file), Saved_Game_Name(ObjectiveSaveFile.c_str()));
+		ObjectiveSaveWrite = Write_In_Background(std::move(save), Saved_Game_Name(ObjectiveSaveFile.c_str()));
 	} else {
 		Record_Save_Outcome(NoticeType::Requested, false);
 	}

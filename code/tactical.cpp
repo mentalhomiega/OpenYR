@@ -758,7 +758,9 @@ void Tactical::Render_Tiles(Rect const & xpanrect, Rect const & ypanrect, bool f
 	 * Either the whole view, or just the strips the pan exposed.
 	 */
 	if (fullredraw) {
+		Collect_Lit_Tiles();
 		Draw_Tiles(TacticalRect, TacticalRect);
+		End_Lit_Tiles();
 	} else {
 		if (xpanrect.Is_Valid()) {
 			Draw_Tiles(xpanrect, xpanrect);
@@ -3661,10 +3663,6 @@ void Tactical::Draw_Objects(bool forced)
 				bool const soldier_from_item = soldier_item != NULL && RenderScene_Draws_Items();
 
 				if (rtti == RTTI_UNIT || rtti == RTTI_AIRCRAFT || rtti == RTTI_INFANTRY) {
-
-					/// The results of both calls are discarded.
-					obj->Destination_Coord();
-					obj->PositionCoord;
 
 					/*
 					 * A unit that has slipped back under the fog of war is not drawn at

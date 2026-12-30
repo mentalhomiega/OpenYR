@@ -96,6 +96,7 @@ window, and counts its events ([AUTOTEST.md](AUTOTEST.md)). The events:
 | `redraw asked (rva .. rva ..)` | `GScreenClass::Flag_To_Redraw` | The first request for more than a dirty redraw since the last draw, with the two callers' addresses relative to the module base. `scratch-agent/gpu-draw-all/rva.py` looks them up in `OpenYRGame.map` |
 | `large upload` | `Update_Texture` in `gpumap.cpp`, `Count_Upload` in `bgfxbackend.cpp` | One texture update of 2 MB or more |
 | `atlas full` | `gpudraw.cpp` | The pass's shape atlas filled; the next pass empties it |
+| `voxels full` | `techno.cpp` | The store of rendered voxel pictures filled; every picture is rendered again at its next draw |
 | `texture made` | `bgfxbackend.cpp` | A texture or target was made |
 
 A new cause of a slow draw should note an event (`Slow_Draw_Note`), so the log names it.

@@ -331,6 +331,8 @@ a default and returns it when the section or entry is missing.
 | `Draw_Type_Cameo(surface, type, at)`, `Draw_Super_Type_Cameo(surface, type, at)` | `cameopcx.h` | Draws a type's or a superweapon's cameo, its PCX picture or its shape in its own palette, onto any hicolor surface. |
 | `Country_Flag_File(country)` | `loadscreen.h` | The picture file of a country's flag, a mod's `File.Flag` or the stock one. |
 | `UI_Set_Image_Maker(suffix, maker)` | `ui/rml/rmltexture.h` | Has a function make the pictures a document names with that suffix, such as `HTNK.cameo`. |
+| `Draw_In_Row_Bands(rows, draw)` | `rowbands.h` | Has up to four threads draw the rows of a picture in bands and returns once all are drawn. For work of several milliseconds, since starting the threads costs about 0.1 ms. |
+| `Draw_Lit_Pixels<KEYED>(...)`, `Draw_Sprite_Groups(...)`, `Lay_Shroud_Pixels(...)` | `pixelruns.h` | The pixel loops of ground tiles, sprite rows with a depth shape and the shroud, eight pixels at a time. |
 | `Allocate_Tactical_Surfaces()` | `init.h` | Allocates the hidden, composite, tile and sidebar surfaces for the current interface, and returns the tactical view rectangle. Call it after a display mode change or a save load, then set the map's view size. |
 | `Allocate_Surfaces(hidden, composite, tile, sidebar, hidden_first)` | `init.h` | The same with explicit rectangles. |
 | `Allocate_Map_Surfaces(kept)` | `viewzoom.h` | Fits the map's own surfaces to the view and zoom: reuses surfaces made for `Largest_Map_View()` on the same screen, or makes them. With `kept`, the tile layer keeps that part of the old picture. |
@@ -377,6 +379,7 @@ a default and returns it when the section or entry is missing.
 
 | Helper | Header | Use |
 |---|---|---|
+| `Collect_Save(save, description)`, `CollectedSave::Finish()` | `collectedsave.h` | Takes the running game with several threads while it waits, and makes the save file of it later on any thread. For a save the game makes by itself; the file is that of `Build_Save_File`. |
 | `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
 | `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |

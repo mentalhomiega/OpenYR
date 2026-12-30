@@ -10,6 +10,7 @@
 
 #include "always.h"
 
+#include "collectedsave.h"
 #include "replay.h"
 
 #include "replayfile.h"
@@ -814,13 +815,13 @@ bool Put_Back_Beside(BesideType const & beside)
 void Take_Snapshot(void)
 {
 	std::int64_t const begin = Monotonic_Nanoseconds();
-	SaveFileClass state;
-	if (!Build_Save_File(state, "Replay")) {
+	CollectedSave save;
+	if (!Collect_Save(save, "Replay")) {
 		return;
 	}
 	BesideType beside = Collect_Beside();
-	std::size_t const size = state.Content.size();
-	Snapshots.Add(Frame, std::move(state), std::move(beside));
+	std::size_t const size = save.Parts.Size();
+	Snapshots.Add_Unfinished(Frame, [save = std::move(save)]() mutable {return(save.Finish());}, std::move(beside));
 	DebugString("REPLAY snapshot of frame %d in %.1f ms, %.1f MB, now %u with %.1f MB packed, one in %d frames\n", Frame, (Monotonic_Nanoseconds() - begin) / 1e6,
 		size / 1048576.0, static_cast<unsigned int>(Snapshots.Count()), Snapshots.Bytes() / 1048576.0, Snapshots.Frames_Between());
 }

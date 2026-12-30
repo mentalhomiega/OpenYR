@@ -1,0 +1,20 @@
+; The ground of a large view is drawn in bands on several threads. The pictures are those of a build that draws one tile after
+; another: whole redraws by a tint, by a jump of the camera and by a reveal, over craters, which are drawn between the tiles.
+; GpuRender=no, since the surface that the digest reads holds no picture when the graphics card draws the map.
+; Expected: the recorded DRAW_DIGEST lines, one for each draw whose picture differs from the one before.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/whole-redraw.txt -Width 2560 -Height 1440 -Seconds 90 -Uncapped -Settings "[Video]<newline>RenderFrameRate=0<newline>GpuRender=no<newline>[Settings]<newline>Seed=1" -Filter "DRAW_DIGEST|Exception"
+5 command CenterBase
+12 zoom 0.1
+20 blast HE:200 60 45
+22 blast HE:200 64 50
+24 blast HE:200 56 52
+90 trigaction 142 180 0
+100 drawdigest 2
+110 trigaction 142 200 0
+120 trigaction 143 40 0
+130 view 40 70
+140 view 80 40
+145 reveal
+150 trigaction 142 100 0
+160 drawdigest 0
+165 quit

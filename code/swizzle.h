@@ -82,6 +82,9 @@ class SwizzleManagerClass
 		void Begin_Save(void);
 		SwizzleIDType ID_Of(void const * pointer);
 
+		// Whether the pointer is saved under an identity that no numbering gives out: a null one or the scratch cell's.
+		static bool Has_Own_ID(void const * pointer);
+
 		void Swizzle(void ** pointer, SwizzleIDType id, char const * ownertype = nullptr, SwizzleIDType ownerid = 0, char const * slottype = nullptr, char const * file = nullptr, unsigned int line = 0, bool optional = false);
 		void Here_I_Am(SwizzleIDType id, void * pointer);
 

@@ -1,0 +1,16 @@
+; A save collected in parts on several threads has the bytes of one made in one pass. Replay snapshots, the match autosave and the
+; objective saves are made that way.
+; Expected: every saveparts line says "the parts make the same save".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/save-parts.txt -AIPlayers 7 -Seconds 90 -Uncapped -Filter "saveparts|Exception"
+5 command CenterBase
+10 reveal
+20 own E1 52 40
+21 own HTNK 53 40
+22 enemy E1 52 45
+23 enemy HTNK 53 45
+24 own HORNET 54 40
+30 hash 30
+60 saveparts
+300 saveparts
+900 saveparts
+905 quit
