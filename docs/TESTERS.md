@@ -180,10 +180,10 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
-2. To host, type a password if you want one, press Host Game and choose a map. Tell your friends your
-   nickname and the password. Press Start when everyone has accepted. It stays off while everyone
+2. To host, type a password, which the lobby requires for now, press Host Game and choose a map. Tell
+   your friends your nickname and the password. Press Start when everyone has accepted. It stays off while everyone
    is on one team and there is no computer player.
-3. To join, type the password if there is one, pick the host's game and press Join. A new game can
+3. To join, type the password, pick the host's game and press Join. A new game can
    take up to 30 seconds to show in the list. Set your side, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
@@ -194,7 +194,8 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 6. Connect only once from each PC. Don't run two copies at the same time. CnCNet's chat server bans
    an internet address that makes too many connections.
 
-The game list has no chat; the room has. A room seats up to 16 players.
+The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room
+seats up to 16 players.
 
 ### CnCNet client
 
@@ -308,8 +309,6 @@ Mental Omega:
 
 Other problems:
 
-- The classic interface is much slower than the modern one when zoomed out at high resolutions. We are
-  working on it.
 - A piece of cliff can vanish for a moment and then draw again. If it still happens, send a screenshot
   with the map name.
 - After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
@@ -381,7 +380,10 @@ Units and weapons:
 Graphics:
 
 - Many sonic waves, magnetic beams and shockwaves at once, and range rings, no longer slow the game down.
+- The graphics card draws the map in the classic interface too. Large battles run several times faster
+  there, at about the speed of the modern interface.
 - The classic interface no longer flickers while it zooms.
+- Strong explosions shake the map again, not only the interface.
 - Mental Omega's shells have their own colors, and messages have the color of their player.
 - Fixed glows left behind by the Chronolift, cut-off sinking cruisers, the nuclear missile's jump at
   launch and the outline of the emblem on the score screen.
