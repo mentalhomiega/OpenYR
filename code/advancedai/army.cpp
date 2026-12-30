@@ -60,8 +60,8 @@ constexpr int INTRUDER_MARGIN = 18;		// The same for those who come to take a st
 constexpr int REACH = 10;				// A target may lie this far from the ground the army reaches.
 
 // The share of the reserve that stays at home while the enemies are known to have an army, in percent.
-constexpr int HOME_GUARD = 20;
-constexpr int EARLY_GUARD = 40;
+constexpr int HOME_GUARD = 6;
+constexpr int EARLY_GUARD = 13;
 constexpr int EARLY = 9 * 60;			// Seconds.
 // What the soldiers who guard the factories may cost, in percent of the reserve, and how many there are at most.
 constexpr int GARRISON_SHARE = 25;
