@@ -1,0 +1,33 @@
+; The host of a LAN room turns Allies Allowed off, picks Team Alliance, which plays with it on, and starts against a computer player.
+; Expected: "alliesallowed 1" in the match, and computer players that are allies.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent143 -Script src-agent143/tests/autotest/lan-team-alliance-allies.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Uncapped -Filter "AUTOTEST|\[Lobby\]|LAN game mode|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor swatch0 60
+ui wait 1500
+ui click options-open
+ui wait 500
+ui click allies
+ui wait 500
+ui attr #allies checked
+ui click options-done
+ui wait 500
+ui set lobby-mode 7
+ui wait 1000
+ui click addcomputer
+ui click kind2
+ui click computer-done
+ui wait 1000
+ui shot lan-team-alliance
+ui press Start
+ui wait 1500
+5 matchoptions
+5 allies #0
+5 allies #1
+5 allies #2
+30 quit

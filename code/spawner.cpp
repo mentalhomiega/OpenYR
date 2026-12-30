@@ -693,7 +693,10 @@ void Spawner_Commit_Stock_Mode(LobbyChoiceType const & choice)
 		return;
 	}
 	Session.Options.LobbyChoice = choice.Mode;
-	Spawner_Bind_Mode(Stock_Mode_Rules(choice));
+	MPModeType const mode = Stock_Mode_Rules(choice);
+	// The room shows Allies Allowed as on in such a mode, whatever the host's own choice for the other modes is.
+	Session.Options.AlliesAllowed = Session.Options.AlliesAllowed || mode.MustAlly;
+	Spawner_Bind_Mode(mode);
 	DebugString("[Lobby] The match is played as %s.\n", choice.Mode.c_str());
 }
 
