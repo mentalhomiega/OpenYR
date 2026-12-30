@@ -54,6 +54,8 @@ constexpr int BLOCK = KnowledgeClass::BLOCK_CELLS;
 constexpr int BLOCKS_WIDE = KnowledgeClass::BLOCKS_WIDE;
 // With this much money the technology comes before more of the same, and there may be more factories.
 constexpr int RICH = 30000;
+// With this much, more ore would not help before the match is over.
+constexpr int ORE_IS_NOTHING = 100000;
 
 
 namespace {
@@ -560,6 +562,23 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0, refinery, "no refinery at the ore", true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
 	want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
+	// The money at the start is only worth something once it is spent, and barracks turn it into an army the soonest.
+	BuildingTypeClass const * const camp = house.Get_First_Acted(Rule->BuildBarracks);
+	if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
+		bool const is_ore_worth_it = money < ORE_IS_NOTHING;
+		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
+		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
+		guard(holdings.Defenses < 1, "first defenses");
+		want(soldiers.Count < 3, camp, "more barracks, much money unspent", false);
+		want(is_ore_worth_it && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", false);
+		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
+		guard(holdings.Defenses < 2, "first defenses");
+		if (is_rich && base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
+			want(true, Missing_Step_To(house, *base_unit, holdings), "for another construction yard, much money unspent", false);
+		}
+		want(soldiers.Count < 4 && soldiers.Are_Busy(), camp, "more barracks, much money unspent", false);
+		want(vehicles.Count < 3 && vehicles.Are_Busy(), weapons, "more war factories, much money unspent", false);
+	}
 	// Money does not limit them, and a yard is done with one long before the next factory.
 	guard(holdings.Defenses < (is_rich ? 4 : std::min(2, defenses_wanted)), "first defenses");
 	want(naval.IsMainForce && shipyards > 0, Step_To_Siege_Ship(house, holdings), "for ships with a long reach", false);

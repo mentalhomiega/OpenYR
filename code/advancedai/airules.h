@@ -100,6 +100,10 @@ inline int Cells_Between(Cell const & from, Cell const & to)
 }
 
 
+// With more money than this, in credits, a house does not lack money but factories to spend it in.
+constexpr int WELL_OFF = 12000;
+
+
 // How many refineries the ore around a base feeds, given its worth in credits.
 constexpr int Refineries_For_Ore(int credits)
 {

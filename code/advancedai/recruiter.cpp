@@ -221,8 +221,8 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		return(NULL);
 	}
 
-	// Vehicles come first when money is short; soldiers are slower and die to every blast.
-	int const most_soldiers = money > 10000 ? 70 : 40;
+	// Vehicles come first when money is short; soldiers are slower and die to every blast. A house that cannot spend its money takes both.
+	int const most_soldiers = money > AdvancedAIRules::WELL_OFF ? 100 : money > 10000 ? 70 : 40;
 	if (kind == SOLDIERS && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
 		return(NULL);
 	}
