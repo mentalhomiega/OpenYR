@@ -264,6 +264,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
@@ -12596,6 +12597,35 @@ static void Stall_Step(StepType const & step)
 }
 
 
+// stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+static void Stallbusy_Step(StepType const & step)
+{
+	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
+	auto const work = [end](void) {
+		while (GetTickCount64() < end) {
+			std::vector<std::unique_ptr<char[]>> blocks;
+			for (int index = 0; index < 200; index++) {
+				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
+			}
+			if (HMODULE const module = LoadLibraryA("cabinet.dll")) {
+				FreeLibrary(module);
+			}
+		}
+	};
+	std::vector<std::thread> helpers;
+	for (int index = 0; index < 3; index++) {
+		helpers.emplace_back(work);
+	}
+	work();
+	for (std::thread & helper : helpers) {
+		helper.join();
+	}
+	DebugString("AUTOTEST stallbusy ends\n");
+}
+
+
 // loadstall <ms> <tail ms>: behaves as a scenario load that pumps no messages for <ms>, then keeps the main thread busy for
 // <tail ms> more, as the start of the first frame does. A load that ends is a sign of life, so the watchdog must not report the tail.
 static void Loadstall_Step(StepType const & step)
@@ -13659,6 +13689,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"desynccontinue", Desynccontinue_Step},
 		{"desynctest", Desynctest_Step},
 		{"stall", Stall_Step},
+		{"stallbusy", Stallbusy_Step},
 		{"loadstall", Loadstall_Step},
 		{"exitstall", Exitstall_Step},
 		{"orphanload", Orphanload_Step},
