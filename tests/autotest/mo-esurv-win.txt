@@ -1,14 +1,16 @@
 ; Mental Omega Epsilon Special Op 6: Survivors [ESURV] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-esurv-win.txt -Mods MentalOmega -Map ESURV.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
-; The mine trains engineers, they take the Neurotoxin Plants, and seven Drillers leave with the toxin.
+; The mine trains engineers, they take the Neurotoxin Plants, and seven Drillers leave with the toxin. A Driller can be destroyed on its way, so engineers are trained and sent until the seventh is away.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: ScorpionCell House win" near frame 21800 by trigger 01000600.
+; Expected: "Game end: ScorpionCell House win" between frames 19000 and 38000 by trigger 01000600.
+; Also won with -Difficulty 0 and -Difficulty 2.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
 310 killhouse PsiCorps_House 3
 310 killhouse SC1_House 3
+310 killhouse SC2_House 3
 310 killhouse Allied1_House 3
 310 killhouse Allied2_House 3
 310 killhouse Guild1_House 3
@@ -19,6 +21,7 @@
 310 killhouse UnitedStates_House 3
 610 killhouse PsiCorps_House 3
 610 killhouse SC1_House 3
+610 killhouse SC2_House 3
 610 killhouse Allied1_House 3
 610 killhouse Allied2_House 3
 610 killhouse Guild1_House 3
@@ -29,6 +32,7 @@
 610 killhouse UnitedStates_House 3
 910 killhouse PsiCorps_House 3
 910 killhouse SC1_House 3
+910 killhouse SC2_House 3
 910 killhouse Allied1_House 3
 910 killhouse Allied2_House 3
 910 killhouse Guild1_House 3
@@ -40,6 +44,7 @@
 1211 planmove UNDER 154 135
 1211 killhouse PsiCorps_House 3
 1211 killhouse SC1_House 3
+1211 killhouse SC2_House 3
 1211 killhouse Allied1_House 3
 1211 killhouse Allied2_House 3
 1211 killhouse Guild1_House 3
@@ -51,6 +56,7 @@
 1711 planmove UNDER 154 135
 1711 killhouse PsiCorps_House 3
 1711 killhouse SC1_House 3
+1711 killhouse SC2_House 3
 1711 killhouse Allied1_House 3
 1711 killhouse Allied2_House 3
 1711 killhouse Guild1_House 3
@@ -62,6 +68,7 @@
 2211 planmove UNDER 154 135
 2211 killhouse PsiCorps_House 3
 2211 killhouse SC1_House 3
+2211 killhouse SC2_House 3
 2211 killhouse Allied1_House 3
 2211 killhouse Allied2_House 3
 2211 killhouse Guild1_House 3
@@ -73,6 +80,7 @@
 2711 planmove UNDER 154 135
 2711 killhouse PsiCorps_House 3
 2711 killhouse SC1_House 3
+2711 killhouse SC2_House 3
 2711 killhouse Allied1_House 3
 2711 killhouse Allied2_House 3
 2711 killhouse Guild1_House 3
@@ -84,6 +92,7 @@
 3211 planmove UNDER 154 135
 3211 killhouse PsiCorps_House 3
 3211 killhouse SC1_House 3
+3211 killhouse SC2_House 3
 3211 killhouse Allied1_House 3
 3211 killhouse Allied2_House 3
 3211 killhouse Guild1_House 3
@@ -95,6 +104,7 @@
 3711 planmove UNDER 154 135
 3711 killhouse PsiCorps_House 3
 3711 killhouse SC1_House 3
+3711 killhouse SC2_House 3
 3711 killhouse Allied1_House 3
 3711 killhouse Allied2_House 3
 3711 killhouse Guild1_House 3
@@ -105,6 +115,7 @@
 3711 killhouse UnitedStates_House 3
 4211 killhouse PsiCorps_House 3
 4211 killhouse SC1_House 3
+4211 killhouse SC2_House 3
 4211 killhouse Allied1_House 3
 4211 killhouse Allied2_House 3
 4211 killhouse Guild1_House 3
@@ -115,6 +126,7 @@
 4211 killhouse UnitedStates_House 3
 4511 killhouse PsiCorps_House 3
 4511 killhouse SC1_House 3
+4511 killhouse SC2_House 3
 4511 killhouse Allied1_House 3
 4511 killhouse Allied2_House 3
 4511 killhouse Guild1_House 3
@@ -125,6 +137,7 @@
 4511 killhouse UnitedStates_House 3
 4811 killhouse PsiCorps_House 3
 4811 killhouse SC1_House 3
+4811 killhouse SC2_House 3
 4811 killhouse Allied1_House 3
 4811 killhouse Allied2_House 3
 4811 killhouse Guild1_House 3
@@ -135,6 +148,7 @@
 4811 killhouse UnitedStates_House 3
 5111 killhouse PsiCorps_House 3
 5111 killhouse SC1_House 3
+5111 killhouse SC2_House 3
 5111 killhouse Allied1_House 3
 5111 killhouse Allied2_House 3
 5111 killhouse Guild1_House 3
@@ -146,6 +160,7 @@
 5411 produce YENGINEER
 5411 killhouse PsiCorps_House 3
 5411 killhouse SC1_House 3
+5411 killhouse SC2_House 3
 5411 killhouse Allied1_House 3
 5411 killhouse Allied2_House 3
 5411 killhouse Guild1_House 3
@@ -157,6 +172,7 @@
 5471 produce YENGINEER
 5471 killhouse PsiCorps_House 3
 5471 killhouse SC1_House 3
+5471 killhouse SC2_House 3
 5471 killhouse Allied1_House 3
 5471 killhouse Allied2_House 3
 5471 killhouse Guild1_House 3
@@ -168,6 +184,7 @@
 5531 produce YENGINEER
 5531 killhouse PsiCorps_House 3
 5531 killhouse SC1_House 3
+5531 killhouse SC2_House 3
 5531 killhouse Allied1_House 3
 5531 killhouse Allied2_House 3
 5531 killhouse Guild1_House 3
@@ -179,6 +196,7 @@
 5591 produce YENGINEER
 5591 killhouse PsiCorps_House 3
 5591 killhouse SC1_House 3
+5591 killhouse SC2_House 3
 5591 killhouse Allied1_House 3
 5591 killhouse Allied2_House 3
 5591 killhouse Guild1_House 3
@@ -190,6 +208,7 @@
 5651 produce YENGINEER
 5651 killhouse PsiCorps_House 3
 5651 killhouse SC1_House 3
+5651 killhouse SC2_House 3
 5651 killhouse Allied1_House 3
 5651 killhouse Allied2_House 3
 5651 killhouse Guild1_House 3
@@ -201,6 +220,7 @@
 5711 produce YENGINEER
 5711 killhouse PsiCorps_House 3
 5711 killhouse SC1_House 3
+5711 killhouse SC2_House 3
 5711 killhouse Allied1_House 3
 5711 killhouse Allied2_House 3
 5711 killhouse Guild1_House 3
@@ -212,6 +232,7 @@
 5771 produce YENGINEER
 5771 killhouse PsiCorps_House 3
 5771 killhouse SC1_House 3
+5771 killhouse SC2_House 3
 5771 killhouse Allied1_House 3
 5771 killhouse Allied2_House 3
 5771 killhouse Guild1_House 3
@@ -223,6 +244,7 @@
 5831 produce YENGINEER
 5831 killhouse PsiCorps_House 3
 5831 killhouse SC1_House 3
+5831 killhouse SC2_House 3
 5831 killhouse Allied1_House 3
 5831 killhouse Allied2_House 3
 5831 killhouse Guild1_House 3
@@ -234,6 +256,7 @@
 5891 produce YENGINEER
 5891 killhouse PsiCorps_House 3
 5891 killhouse SC1_House 3
+5891 killhouse SC2_House 3
 5891 killhouse Allied1_House 3
 5891 killhouse Allied2_House 3
 5891 killhouse Guild1_House 3
@@ -245,6 +268,7 @@
 5951 produce YENGINEER
 5951 killhouse PsiCorps_House 3
 5951 killhouse SC1_House 3
+5951 killhouse SC2_House 3
 5951 killhouse Allied1_House 3
 5951 killhouse Allied2_House 3
 5951 killhouse Guild1_House 3
@@ -256,6 +280,7 @@
 6011 produce YENGINEER
 6011 killhouse PsiCorps_House 3
 6011 killhouse SC1_House 3
+6011 killhouse SC2_House 3
 6011 killhouse Allied1_House 3
 6011 killhouse Allied2_House 3
 6011 killhouse Guild1_House 3
@@ -267,6 +292,7 @@
 6071 produce YENGINEER
 6071 killhouse PsiCorps_House 3
 6071 killhouse SC1_House 3
+6071 killhouse SC2_House 3
 6071 killhouse Allied1_House 3
 6071 killhouse Allied2_House 3
 6071 killhouse Guild1_House 3
@@ -278,6 +304,7 @@
 6131 produce YENGINEER
 6131 killhouse PsiCorps_House 3
 6131 killhouse SC1_House 3
+6131 killhouse SC2_House 3
 6131 killhouse Allied1_House 3
 6131 killhouse Allied2_House 3
 6131 killhouse Guild1_House 3
@@ -289,6 +316,7 @@
 6191 produce YENGINEER
 6191 killhouse PsiCorps_House 3
 6191 killhouse SC1_House 3
+6191 killhouse SC2_House 3
 6191 killhouse Allied1_House 3
 6191 killhouse Allied2_House 3
 6191 killhouse Guild1_House 3
@@ -300,6 +328,7 @@
 6251 produce YENGINEER
 6251 killhouse PsiCorps_House 3
 6251 killhouse SC1_House 3
+6251 killhouse SC2_House 3
 6251 killhouse Allied1_House 3
 6251 killhouse Allied2_House 3
 6251 killhouse Guild1_House 3
@@ -311,6 +340,7 @@
 6311 produce YENGINEER
 6311 killhouse PsiCorps_House 3
 6311 killhouse SC1_House 3
+6311 killhouse SC2_House 3
 6311 killhouse Allied1_House 3
 6311 killhouse Allied2_House 3
 6311 killhouse Guild1_House 3
@@ -322,6 +352,7 @@
 6371 produce YENGINEER
 6371 killhouse PsiCorps_House 3
 6371 killhouse SC1_House 3
+6371 killhouse SC2_House 3
 6371 killhouse Allied1_House 3
 6371 killhouse Allied2_House 3
 6371 killhouse Guild1_House 3
@@ -333,6 +364,7 @@
 6431 produce YENGINEER
 6431 killhouse PsiCorps_House 3
 6431 killhouse SC1_House 3
+6431 killhouse SC2_House 3
 6431 killhouse Allied1_House 3
 6431 killhouse Allied2_House 3
 6431 killhouse Guild1_House 3
@@ -344,6 +376,7 @@
 6491 produce YENGINEER
 6491 killhouse PsiCorps_House 3
 6491 killhouse SC1_House 3
+6491 killhouse SC2_House 3
 6491 killhouse Allied1_House 3
 6491 killhouse Allied2_House 3
 6491 killhouse Guild1_House 3
@@ -355,6 +388,7 @@
 6551 produce YENGINEER
 6551 killhouse PsiCorps_House 3
 6551 killhouse SC1_House 3
+6551 killhouse SC2_House 3
 6551 killhouse Allied1_House 3
 6551 killhouse Allied2_House 3
 6551 killhouse Guild1_House 3
@@ -366,6 +400,7 @@
 6611 produce YENGINEER
 6611 killhouse PsiCorps_House 3
 6611 killhouse SC1_House 3
+6611 killhouse SC2_House 3
 6611 killhouse Allied1_House 3
 6611 killhouse Allied2_House 3
 6611 killhouse Guild1_House 3
@@ -377,6 +412,7 @@
 6671 produce YENGINEER
 6671 killhouse PsiCorps_House 3
 6671 killhouse SC1_House 3
+6671 killhouse SC2_House 3
 6671 killhouse Allied1_House 3
 6671 killhouse Allied2_House 3
 6671 killhouse Guild1_House 3
@@ -388,6 +424,7 @@
 6731 produce YENGINEER
 6731 killhouse PsiCorps_House 3
 6731 killhouse SC1_House 3
+6731 killhouse SC2_House 3
 6731 killhouse Allied1_House 3
 6731 killhouse Allied2_House 3
 6731 killhouse Guild1_House 3
@@ -399,6 +436,7 @@
 6791 produce YENGINEER
 6791 killhouse PsiCorps_House 3
 6791 killhouse SC1_House 3
+6791 killhouse SC2_House 3
 6791 killhouse Allied1_House 3
 6791 killhouse Allied2_House 3
 6791 killhouse Guild1_House 3
@@ -410,6 +448,7 @@
 6851 produce YENGINEER
 6851 killhouse PsiCorps_House 3
 6851 killhouse SC1_House 3
+6851 killhouse SC2_House 3
 6851 killhouse Allied1_House 3
 6851 killhouse Allied2_House 3
 6851 killhouse Guild1_House 3
@@ -421,6 +460,7 @@
 6911 produce YENGINEER
 6911 killhouse PsiCorps_House 3
 6911 killhouse SC1_House 3
+6911 killhouse SC2_House 3
 6911 killhouse Allied1_House 3
 6911 killhouse Allied2_House 3
 6911 killhouse Guild1_House 3
@@ -432,6 +472,7 @@
 6971 produce YENGINEER
 6971 killhouse PsiCorps_House 3
 6971 killhouse SC1_House 3
+6971 killhouse SC2_House 3
 6971 killhouse Allied1_House 3
 6971 killhouse Allied2_House 3
 6971 killhouse Guild1_House 3
@@ -443,6 +484,7 @@
 7031 produce YENGINEER
 7031 killhouse PsiCorps_House 3
 7031 killhouse SC1_House 3
+7031 killhouse SC2_House 3
 7031 killhouse Allied1_House 3
 7031 killhouse Allied2_House 3
 7031 killhouse Guild1_House 3
@@ -454,6 +496,7 @@
 7091 produce YENGINEER
 7091 killhouse PsiCorps_House 3
 7091 killhouse SC1_House 3
+7091 killhouse SC2_House 3
 7091 killhouse Allied1_House 3
 7091 killhouse Allied2_House 3
 7091 killhouse Guild1_House 3
@@ -465,6 +508,7 @@
 7151 produce YENGINEER
 7151 killhouse PsiCorps_House 3
 7151 killhouse SC1_House 3
+7151 killhouse SC2_House 3
 7151 killhouse Allied1_House 3
 7151 killhouse Allied2_House 3
 7151 killhouse Guild1_House 3
@@ -476,6 +520,7 @@
 7211 produce YENGINEER
 7211 killhouse PsiCorps_House 3
 7211 killhouse SC1_House 3
+7211 killhouse SC2_House 3
 7211 killhouse Allied1_House 3
 7211 killhouse Allied2_House 3
 7211 killhouse Guild1_House 3
@@ -487,6 +532,7 @@
 7271 produce YENGINEER
 7271 killhouse PsiCorps_House 3
 7271 killhouse SC1_House 3
+7271 killhouse SC2_House 3
 7271 killhouse Allied1_House 3
 7271 killhouse Allied2_House 3
 7271 killhouse Guild1_House 3
@@ -498,6 +544,7 @@
 7331 produce YENGINEER
 7331 killhouse PsiCorps_House 3
 7331 killhouse SC1_House 3
+7331 killhouse SC2_House 3
 7331 killhouse Allied1_House 3
 7331 killhouse Allied2_House 3
 7331 killhouse Guild1_House 3
@@ -509,6 +556,7 @@
 7391 produce YENGINEER
 7391 killhouse PsiCorps_House 3
 7391 killhouse SC1_House 3
+7391 killhouse SC2_House 3
 7391 killhouse Allied1_House 3
 7391 killhouse Allied2_House 3
 7391 killhouse Guild1_House 3
@@ -520,6 +568,7 @@
 7451 produce YENGINEER
 7451 killhouse PsiCorps_House 3
 7451 killhouse SC1_House 3
+7451 killhouse SC2_House 3
 7451 killhouse Allied1_House 3
 7451 killhouse Allied2_House 3
 7451 killhouse Guild1_House 3
@@ -531,6 +580,7 @@
 7511 produce YENGINEER
 7511 killhouse PsiCorps_House 3
 7511 killhouse SC1_House 3
+7511 killhouse SC2_House 3
 7511 killhouse Allied1_House 3
 7511 killhouse Allied2_House 3
 7511 killhouse Guild1_House 3
@@ -542,6 +592,7 @@
 7571 produce YENGINEER
 7571 killhouse PsiCorps_House 3
 7571 killhouse SC1_House 3
+7571 killhouse SC2_House 3
 7571 killhouse Allied1_House 3
 7571 killhouse Allied2_House 3
 7571 killhouse Guild1_House 3
@@ -553,6 +604,7 @@
 7631 produce YENGINEER
 7631 killhouse PsiCorps_House 3
 7631 killhouse SC1_House 3
+7631 killhouse SC2_House 3
 7631 killhouse Allied1_House 3
 7631 killhouse Allied2_House 3
 7631 killhouse Guild1_House 3
@@ -564,6 +616,7 @@
 7691 produce YENGINEER
 7691 killhouse PsiCorps_House 3
 7691 killhouse SC1_House 3
+7691 killhouse SC2_House 3
 7691 killhouse Allied1_House 3
 7691 killhouse Allied2_House 3
 7691 killhouse Guild1_House 3
@@ -575,6 +628,7 @@
 7751 produce YENGINEER
 7751 killhouse PsiCorps_House 3
 7751 killhouse SC1_House 3
+7751 killhouse SC2_House 3
 7751 killhouse Allied1_House 3
 7751 killhouse Allied2_House 3
 7751 killhouse Guild1_House 3
@@ -586,6 +640,7 @@
 7811 produce YENGINEER
 7811 killhouse PsiCorps_House 3
 7811 killhouse SC1_House 3
+7811 killhouse SC2_House 3
 7811 killhouse Allied1_House 3
 7811 killhouse Allied2_House 3
 7811 killhouse Guild1_House 3
@@ -597,6 +652,7 @@
 7871 produce YENGINEER
 7871 killhouse PsiCorps_House 3
 7871 killhouse SC1_House 3
+7871 killhouse SC2_House 3
 7871 killhouse Allied1_House 3
 7871 killhouse Allied2_House 3
 7871 killhouse Guild1_House 3
@@ -608,6 +664,7 @@
 7931 produce YENGINEER
 7931 killhouse PsiCorps_House 3
 7931 killhouse SC1_House 3
+7931 killhouse SC2_House 3
 7931 killhouse Allied1_House 3
 7931 killhouse Allied2_House 3
 7931 killhouse Guild1_House 3
@@ -619,6 +676,7 @@
 7991 produce YENGINEER
 7991 killhouse PsiCorps_House 3
 7991 killhouse SC1_House 3
+7991 killhouse SC2_House 3
 7991 killhouse Allied1_House 3
 7991 killhouse Allied2_House 3
 7991 killhouse Guild1_House 3
@@ -630,6 +688,7 @@
 8051 produce YENGINEER
 8051 killhouse PsiCorps_House 3
 8051 killhouse SC1_House 3
+8051 killhouse SC2_House 3
 8051 killhouse Allied1_House 3
 8051 killhouse Allied2_House 3
 8051 killhouse Guild1_House 3
@@ -641,6 +700,7 @@
 8111 produce YENGINEER
 8111 killhouse PsiCorps_House 3
 8111 killhouse SC1_House 3
+8111 killhouse SC2_House 3
 8111 killhouse Allied1_House 3
 8111 killhouse Allied2_House 3
 8111 killhouse Guild1_House 3
@@ -652,6 +712,7 @@
 8171 produce YENGINEER
 8171 killhouse PsiCorps_House 3
 8171 killhouse SC1_House 3
+8171 killhouse SC2_House 3
 8171 killhouse Allied1_House 3
 8171 killhouse Allied2_House 3
 8171 killhouse Guild1_House 3
@@ -663,6 +724,7 @@
 8231 produce YENGINEER
 8231 killhouse PsiCorps_House 3
 8231 killhouse SC1_House 3
+8231 killhouse SC2_House 3
 8231 killhouse Allied1_House 3
 8231 killhouse Allied2_House 3
 8231 killhouse Guild1_House 3
@@ -674,6 +736,7 @@
 8291 produce YENGINEER
 8291 killhouse PsiCorps_House 3
 8291 killhouse SC1_House 3
+8291 killhouse SC2_House 3
 8291 killhouse Allied1_House 3
 8291 killhouse Allied2_House 3
 8291 killhouse Guild1_House 3
@@ -685,6 +748,7 @@
 8351 produce YENGINEER
 8351 killhouse PsiCorps_House 3
 8351 killhouse SC1_House 3
+8351 killhouse SC2_House 3
 8351 killhouse Allied1_House 3
 8351 killhouse Allied2_House 3
 8351 killhouse Guild1_House 3
@@ -696,6 +760,7 @@
 8411 produce YENGINEER
 8411 killhouse PsiCorps_House 3
 8411 killhouse SC1_House 3
+8411 killhouse SC2_House 3
 8411 killhouse Allied1_House 3
 8411 killhouse Allied2_House 3
 8411 killhouse Guild1_House 3
@@ -707,6 +772,7 @@
 8471 produce YENGINEER
 8471 killhouse PsiCorps_House 3
 8471 killhouse SC1_House 3
+8471 killhouse SC2_House 3
 8471 killhouse Allied1_House 3
 8471 killhouse Allied2_House 3
 8471 killhouse Guild1_House 3
@@ -718,6 +784,7 @@
 8531 produce YENGINEER
 8531 killhouse PsiCorps_House 3
 8531 killhouse SC1_House 3
+8531 killhouse SC2_House 3
 8531 killhouse Allied1_House 3
 8531 killhouse Allied2_House 3
 8531 killhouse Guild1_House 3
@@ -729,6 +796,7 @@
 8591 produce YENGINEER
 8591 killhouse PsiCorps_House 3
 8591 killhouse SC1_House 3
+8591 killhouse SC2_House 3
 8591 killhouse Allied1_House 3
 8591 killhouse Allied2_House 3
 8591 killhouse Guild1_House 3
@@ -740,6 +808,7 @@
 8651 produce YENGINEER
 8651 killhouse PsiCorps_House 3
 8651 killhouse SC1_House 3
+8651 killhouse SC2_House 3
 8651 killhouse Allied1_House 3
 8651 killhouse Allied2_House 3
 8651 killhouse Guild1_House 3
@@ -751,6 +820,7 @@
 8711 produce YENGINEER
 8711 killhouse PsiCorps_House 3
 8711 killhouse SC1_House 3
+8711 killhouse SC2_House 3
 8711 killhouse Allied1_House 3
 8711 killhouse Allied2_House 3
 8711 killhouse Guild1_House 3
@@ -762,6 +832,7 @@
 8771 produce YENGINEER
 8771 killhouse PsiCorps_House 3
 8771 killhouse SC1_House 3
+8771 killhouse SC2_House 3
 8771 killhouse Allied1_House 3
 8771 killhouse Allied2_House 3
 8771 killhouse Guild1_House 3
@@ -773,6 +844,7 @@
 8831 produce YENGINEER
 8831 killhouse PsiCorps_House 3
 8831 killhouse SC1_House 3
+8831 killhouse SC2_House 3
 8831 killhouse Allied1_House 3
 8831 killhouse Allied2_House 3
 8831 killhouse Guild1_House 3
@@ -784,6 +856,7 @@
 8891 produce YENGINEER
 8891 killhouse PsiCorps_House 3
 8891 killhouse SC1_House 3
+8891 killhouse SC2_House 3
 8891 killhouse Allied1_House 3
 8891 killhouse Allied2_House 3
 8891 killhouse Guild1_House 3
@@ -795,6 +868,7 @@
 8951 produce YENGINEER
 8951 killhouse PsiCorps_House 3
 8951 killhouse SC1_House 3
+8951 killhouse SC2_House 3
 8951 killhouse Allied1_House 3
 8951 killhouse Allied2_House 3
 8951 killhouse Guild1_House 3
@@ -815,6 +889,7 @@
 9012 capture YENGINEER 154 125 1
 9012 killhouse PsiCorps_House 3
 9012 killhouse SC1_House 3
+9012 killhouse SC2_House 3
 9012 killhouse Allied1_House 3
 9012 killhouse Allied2_House 3
 9012 killhouse Guild1_House 3
@@ -826,6 +901,7 @@
 9072 capture YENGINEER 154 125 1
 9072 killhouse PsiCorps_House 3
 9072 killhouse SC1_House 3
+9072 killhouse SC2_House 3
 9072 killhouse Allied1_House 3
 9072 killhouse Allied2_House 3
 9072 killhouse Guild1_House 3
@@ -837,6 +913,7 @@
 9132 capture YENGINEER 154 125 1
 9132 killhouse PsiCorps_House 3
 9132 killhouse SC1_House 3
+9132 killhouse SC2_House 3
 9132 killhouse Allied1_House 3
 9132 killhouse Allied2_House 3
 9132 killhouse Guild1_House 3
@@ -848,6 +925,7 @@
 9192 capture YENGINEER 154 125 1
 9192 killhouse PsiCorps_House 3
 9192 killhouse SC1_House 3
+9192 killhouse SC2_House 3
 9192 killhouse Allied1_House 3
 9192 killhouse Allied2_House 3
 9192 killhouse Guild1_House 3
@@ -859,6 +937,7 @@
 9252 capture YENGINEER 154 125 1
 9252 killhouse PsiCorps_House 3
 9252 killhouse SC1_House 3
+9252 killhouse SC2_House 3
 9252 killhouse Allied1_House 3
 9252 killhouse Allied2_House 3
 9252 killhouse Guild1_House 3
@@ -870,6 +949,7 @@
 9312 capture YENGINEER 154 131 1
 9312 killhouse PsiCorps_House 3
 9312 killhouse SC1_House 3
+9312 killhouse SC2_House 3
 9312 killhouse Allied1_House 3
 9312 killhouse Allied2_House 3
 9312 killhouse Guild1_House 3
@@ -881,6 +961,7 @@
 9372 capture YENGINEER 154 131 1
 9372 killhouse PsiCorps_House 3
 9372 killhouse SC1_House 3
+9372 killhouse SC2_House 3
 9372 killhouse Allied1_House 3
 9372 killhouse Allied2_House 3
 9372 killhouse Guild1_House 3
@@ -892,6 +973,7 @@
 9432 capture YENGINEER 154 131 1
 9432 killhouse PsiCorps_House 3
 9432 killhouse SC1_House 3
+9432 killhouse SC2_House 3
 9432 killhouse Allied1_House 3
 9432 killhouse Allied2_House 3
 9432 killhouse Guild1_House 3
@@ -903,6 +985,7 @@
 9492 capture YENGINEER 154 131 1
 9492 killhouse PsiCorps_House 3
 9492 killhouse SC1_House 3
+9492 killhouse SC2_House 3
 9492 killhouse Allied1_House 3
 9492 killhouse Allied2_House 3
 9492 killhouse Guild1_House 3
@@ -914,6 +997,7 @@
 9552 capture YENGINEER 154 131 1
 9552 killhouse PsiCorps_House 3
 9552 killhouse SC1_House 3
+9552 killhouse SC2_House 3
 9552 killhouse Allied1_House 3
 9552 killhouse Allied2_House 3
 9552 killhouse Guild1_House 3
@@ -925,6 +1009,7 @@
 9612 capture YENGINEER 151 185 1
 9612 killhouse PsiCorps_House 3
 9612 killhouse SC1_House 3
+9612 killhouse SC2_House 3
 9612 killhouse Allied1_House 3
 9612 killhouse Allied2_House 3
 9612 killhouse Guild1_House 3
@@ -936,6 +1021,7 @@
 9672 capture YENGINEER 151 185 1
 9672 killhouse PsiCorps_House 3
 9672 killhouse SC1_House 3
+9672 killhouse SC2_House 3
 9672 killhouse Allied1_House 3
 9672 killhouse Allied2_House 3
 9672 killhouse Guild1_House 3
@@ -947,6 +1033,7 @@
 9732 capture YENGINEER 151 185 1
 9732 killhouse PsiCorps_House 3
 9732 killhouse SC1_House 3
+9732 killhouse SC2_House 3
 9732 killhouse Allied1_House 3
 9732 killhouse Allied2_House 3
 9732 killhouse Guild1_House 3
@@ -958,6 +1045,7 @@
 9792 capture YENGINEER 151 185 1
 9792 killhouse PsiCorps_House 3
 9792 killhouse SC1_House 3
+9792 killhouse SC2_House 3
 9792 killhouse Allied1_House 3
 9792 killhouse Allied2_House 3
 9792 killhouse Guild1_House 3
@@ -969,6 +1057,7 @@
 9852 capture YENGINEER 151 185 1
 9852 killhouse PsiCorps_House 3
 9852 killhouse SC1_House 3
+9852 killhouse SC2_House 3
 9852 killhouse Allied1_House 3
 9852 killhouse Allied2_House 3
 9852 killhouse Guild1_House 3
@@ -980,6 +1069,7 @@
 9912 capture YENGINEER 151 180 1
 9912 killhouse PsiCorps_House 3
 9912 killhouse SC1_House 3
+9912 killhouse SC2_House 3
 9912 killhouse Allied1_House 3
 9912 killhouse Allied2_House 3
 9912 killhouse Guild1_House 3
@@ -991,6 +1081,7 @@
 9972 capture YENGINEER 151 180 1
 9972 killhouse PsiCorps_House 3
 9972 killhouse SC1_House 3
+9972 killhouse SC2_House 3
 9972 killhouse Allied1_House 3
 9972 killhouse Allied2_House 3
 9972 killhouse Guild1_House 3
@@ -1002,6 +1093,7 @@
 10032 capture YENGINEER 151 180 1
 10032 killhouse PsiCorps_House 3
 10032 killhouse SC1_House 3
+10032 killhouse SC2_House 3
 10032 killhouse Allied1_House 3
 10032 killhouse Allied2_House 3
 10032 killhouse Guild1_House 3
@@ -1013,6 +1105,7 @@
 10092 capture YENGINEER 151 180 1
 10092 killhouse PsiCorps_House 3
 10092 killhouse SC1_House 3
+10092 killhouse SC2_House 3
 10092 killhouse Allied1_House 3
 10092 killhouse Allied2_House 3
 10092 killhouse Guild1_House 3
@@ -1024,6 +1117,7 @@
 10152 capture YENGINEER 151 180 1
 10152 killhouse PsiCorps_House 3
 10152 killhouse SC1_House 3
+10152 killhouse SC2_House 3
 10152 killhouse Allied1_House 3
 10152 killhouse Allied2_House 3
 10152 killhouse Guild1_House 3
@@ -1035,6 +1129,7 @@
 10212 capture YENGINEER 156 180 1
 10212 killhouse PsiCorps_House 3
 10212 killhouse SC1_House 3
+10212 killhouse SC2_House 3
 10212 killhouse Allied1_House 3
 10212 killhouse Allied2_House 3
 10212 killhouse Guild1_House 3
@@ -1046,6 +1141,7 @@
 10272 capture YENGINEER 156 180 1
 10272 killhouse PsiCorps_House 3
 10272 killhouse SC1_House 3
+10272 killhouse SC2_House 3
 10272 killhouse Allied1_House 3
 10272 killhouse Allied2_House 3
 10272 killhouse Guild1_House 3
@@ -1057,6 +1153,7 @@
 10332 capture YENGINEER 156 180 1
 10332 killhouse PsiCorps_House 3
 10332 killhouse SC1_House 3
+10332 killhouse SC2_House 3
 10332 killhouse Allied1_House 3
 10332 killhouse Allied2_House 3
 10332 killhouse Guild1_House 3
@@ -1068,6 +1165,7 @@
 10392 capture YENGINEER 156 180 1
 10392 killhouse PsiCorps_House 3
 10392 killhouse SC1_House 3
+10392 killhouse SC2_House 3
 10392 killhouse Allied1_House 3
 10392 killhouse Allied2_House 3
 10392 killhouse Guild1_House 3
@@ -1079,6 +1177,7 @@
 10452 capture YENGINEER 156 180 1
 10452 killhouse PsiCorps_House 3
 10452 killhouse SC1_House 3
+10452 killhouse SC2_House 3
 10452 killhouse Allied1_House 3
 10452 killhouse Allied2_House 3
 10452 killhouse Guild1_House 3
@@ -1090,6 +1189,7 @@
 10512 capture YENGINEER 111 54 1
 10512 killhouse PsiCorps_House 3
 10512 killhouse SC1_House 3
+10512 killhouse SC2_House 3
 10512 killhouse Allied1_House 3
 10512 killhouse Allied2_House 3
 10512 killhouse Guild1_House 3
@@ -1101,6 +1201,7 @@
 10572 capture YENGINEER 111 54 1
 10572 killhouse PsiCorps_House 3
 10572 killhouse SC1_House 3
+10572 killhouse SC2_House 3
 10572 killhouse Allied1_House 3
 10572 killhouse Allied2_House 3
 10572 killhouse Guild1_House 3
@@ -1112,6 +1213,7 @@
 10632 capture YENGINEER 111 54 1
 10632 killhouse PsiCorps_House 3
 10632 killhouse SC1_House 3
+10632 killhouse SC2_House 3
 10632 killhouse Allied1_House 3
 10632 killhouse Allied2_House 3
 10632 killhouse Guild1_House 3
@@ -1123,6 +1225,7 @@
 10692 capture YENGINEER 111 54 1
 10692 killhouse PsiCorps_House 3
 10692 killhouse SC1_House 3
+10692 killhouse SC2_House 3
 10692 killhouse Allied1_House 3
 10692 killhouse Allied2_House 3
 10692 killhouse Guild1_House 3
@@ -1134,6 +1237,7 @@
 10752 capture YENGINEER 111 54 1
 10752 killhouse PsiCorps_House 3
 10752 killhouse SC1_House 3
+10752 killhouse SC2_House 3
 10752 killhouse Allied1_House 3
 10752 killhouse Allied2_House 3
 10752 killhouse Guild1_House 3
@@ -1145,6 +1249,7 @@
 10812 capture YENGINEER 116 54 1
 10812 killhouse PsiCorps_House 3
 10812 killhouse SC1_House 3
+10812 killhouse SC2_House 3
 10812 killhouse Allied1_House 3
 10812 killhouse Allied2_House 3
 10812 killhouse Guild1_House 3
@@ -1156,6 +1261,7 @@
 10872 capture YENGINEER 116 54 1
 10872 killhouse PsiCorps_House 3
 10872 killhouse SC1_House 3
+10872 killhouse SC2_House 3
 10872 killhouse Allied1_House 3
 10872 killhouse Allied2_House 3
 10872 killhouse Guild1_House 3
@@ -1167,6 +1273,7 @@
 10932 capture YENGINEER 116 54 1
 10932 killhouse PsiCorps_House 3
 10932 killhouse SC1_House 3
+10932 killhouse SC2_House 3
 10932 killhouse Allied1_House 3
 10932 killhouse Allied2_House 3
 10932 killhouse Guild1_House 3
@@ -1178,6 +1285,7 @@
 10992 capture YENGINEER 116 54 1
 10992 killhouse PsiCorps_House 3
 10992 killhouse SC1_House 3
+10992 killhouse SC2_House 3
 10992 killhouse Allied1_House 3
 10992 killhouse Allied2_House 3
 10992 killhouse Guild1_House 3
@@ -1189,6 +1297,7 @@
 11052 capture YENGINEER 116 54 1
 11052 killhouse PsiCorps_House 3
 11052 killhouse SC1_House 3
+11052 killhouse SC2_House 3
 11052 killhouse Allied1_House 3
 11052 killhouse Allied2_House 3
 11052 killhouse Guild1_House 3
@@ -1200,6 +1309,7 @@
 11112 capture YENGINEER 111 48 1
 11112 killhouse PsiCorps_House 3
 11112 killhouse SC1_House 3
+11112 killhouse SC2_House 3
 11112 killhouse Allied1_House 3
 11112 killhouse Allied2_House 3
 11112 killhouse Guild1_House 3
@@ -1211,6 +1321,7 @@
 11172 capture YENGINEER 111 48 1
 11172 killhouse PsiCorps_House 3
 11172 killhouse SC1_House 3
+11172 killhouse SC2_House 3
 11172 killhouse Allied1_House 3
 11172 killhouse Allied2_House 3
 11172 killhouse Guild1_House 3
@@ -1222,6 +1333,7 @@
 11232 capture YENGINEER 111 48 1
 11232 killhouse PsiCorps_House 3
 11232 killhouse SC1_House 3
+11232 killhouse SC2_House 3
 11232 killhouse Allied1_House 3
 11232 killhouse Allied2_House 3
 11232 killhouse Guild1_House 3
@@ -1233,6 +1345,7 @@
 11292 capture YENGINEER 111 48 1
 11292 killhouse PsiCorps_House 3
 11292 killhouse SC1_House 3
+11292 killhouse SC2_House 3
 11292 killhouse Allied1_House 3
 11292 killhouse Allied2_House 3
 11292 killhouse Guild1_House 3
@@ -1244,6 +1357,7 @@
 11352 capture YENGINEER 111 48 1
 11352 killhouse PsiCorps_House 3
 11352 killhouse SC1_House 3
+11352 killhouse SC2_House 3
 11352 killhouse Allied1_House 3
 11352 killhouse Allied2_House 3
 11352 killhouse Guild1_House 3
@@ -1255,6 +1369,7 @@
 11412 capture YENGINEER 116 48 1
 11412 killhouse PsiCorps_House 3
 11412 killhouse SC1_House 3
+11412 killhouse SC2_House 3
 11412 killhouse Allied1_House 3
 11412 killhouse Allied2_House 3
 11412 killhouse Guild1_House 3
@@ -1266,6 +1381,7 @@
 11472 capture YENGINEER 116 48 1
 11472 killhouse PsiCorps_House 3
 11472 killhouse SC1_House 3
+11472 killhouse SC2_House 3
 11472 killhouse Allied1_House 3
 11472 killhouse Allied2_House 3
 11472 killhouse Guild1_House 3
@@ -1277,6 +1393,7 @@
 11532 capture YENGINEER 116 48 1
 11532 killhouse PsiCorps_House 3
 11532 killhouse SC1_House 3
+11532 killhouse SC2_House 3
 11532 killhouse Allied1_House 3
 11532 killhouse Allied2_House 3
 11532 killhouse Guild1_House 3
@@ -1288,6 +1405,7 @@
 11592 capture YENGINEER 116 48 1
 11592 killhouse PsiCorps_House 3
 11592 killhouse SC1_House 3
+11592 killhouse SC2_House 3
 11592 killhouse Allied1_House 3
 11592 killhouse Allied2_House 3
 11592 killhouse Guild1_House 3
@@ -1299,6 +1417,7 @@
 11652 capture YENGINEER 116 48 1
 11652 killhouse PsiCorps_House 3
 11652 killhouse SC1_House 3
+11652 killhouse SC2_House 3
 11652 killhouse Allied1_House 3
 11652 killhouse Allied2_House 3
 11652 killhouse Guild1_House 3
@@ -1310,6 +1429,7 @@
 11712 produce YENGINEER
 11712 killhouse PsiCorps_House 3
 11712 killhouse SC1_House 3
+11712 killhouse SC2_House 3
 11712 killhouse Allied1_House 3
 11712 killhouse Allied2_House 3
 11712 killhouse Guild1_House 3
@@ -1321,6 +1441,7 @@
 11772 produce YENGINEER
 11772 killhouse PsiCorps_House 3
 11772 killhouse SC1_House 3
+11772 killhouse SC2_House 3
 11772 killhouse Allied1_House 3
 11772 killhouse Allied2_House 3
 11772 killhouse Guild1_House 3
@@ -1332,6 +1453,7 @@
 11832 produce YENGINEER
 11832 killhouse PsiCorps_House 3
 11832 killhouse SC1_House 3
+11832 killhouse SC2_House 3
 11832 killhouse Allied1_House 3
 11832 killhouse Allied2_House 3
 11832 killhouse Guild1_House 3
@@ -1343,6 +1465,7 @@
 11892 produce YENGINEER
 11892 killhouse PsiCorps_House 3
 11892 killhouse SC1_House 3
+11892 killhouse SC2_House 3
 11892 killhouse Allied1_House 3
 11892 killhouse Allied2_House 3
 11892 killhouse Guild1_House 3
@@ -1354,6 +1477,7 @@
 11952 produce YENGINEER
 11952 killhouse PsiCorps_House 3
 11952 killhouse SC1_House 3
+11952 killhouse SC2_House 3
 11952 killhouse Allied1_House 3
 11952 killhouse Allied2_House 3
 11952 killhouse Guild1_House 3
@@ -1365,6 +1489,7 @@
 12012 produce YENGINEER
 12012 killhouse PsiCorps_House 3
 12012 killhouse SC1_House 3
+12012 killhouse SC2_House 3
 12012 killhouse Allied1_House 3
 12012 killhouse Allied2_House 3
 12012 killhouse Guild1_House 3
@@ -1376,6 +1501,7 @@
 12072 produce YENGINEER
 12072 killhouse PsiCorps_House 3
 12072 killhouse SC1_House 3
+12072 killhouse SC2_House 3
 12072 killhouse Allied1_House 3
 12072 killhouse Allied2_House 3
 12072 killhouse Guild1_House 3
@@ -1387,6 +1513,7 @@
 12132 produce YENGINEER
 12132 killhouse PsiCorps_House 3
 12132 killhouse SC1_House 3
+12132 killhouse SC2_House 3
 12132 killhouse Allied1_House 3
 12132 killhouse Allied2_House 3
 12132 killhouse Guild1_House 3
@@ -1398,6 +1525,7 @@
 12192 produce YENGINEER
 12192 killhouse PsiCorps_House 3
 12192 killhouse SC1_House 3
+12192 killhouse SC2_House 3
 12192 killhouse Allied1_House 3
 12192 killhouse Allied2_House 3
 12192 killhouse Guild1_House 3
@@ -1409,6 +1537,7 @@
 12252 produce YENGINEER
 12252 killhouse PsiCorps_House 3
 12252 killhouse SC1_House 3
+12252 killhouse SC2_House 3
 12252 killhouse Allied1_House 3
 12252 killhouse Allied2_House 3
 12252 killhouse Guild1_House 3
@@ -1420,6 +1549,7 @@
 12312 produce YENGINEER
 12312 killhouse PsiCorps_House 3
 12312 killhouse SC1_House 3
+12312 killhouse SC2_House 3
 12312 killhouse Allied1_House 3
 12312 killhouse Allied2_House 3
 12312 killhouse Guild1_House 3
@@ -1431,6 +1561,7 @@
 12372 produce YENGINEER
 12372 killhouse PsiCorps_House 3
 12372 killhouse SC1_House 3
+12372 killhouse SC2_House 3
 12372 killhouse Allied1_House 3
 12372 killhouse Allied2_House 3
 12372 killhouse Guild1_House 3
@@ -1442,6 +1573,7 @@
 12432 produce YENGINEER
 12432 killhouse PsiCorps_House 3
 12432 killhouse SC1_House 3
+12432 killhouse SC2_House 3
 12432 killhouse Allied1_House 3
 12432 killhouse Allied2_House 3
 12432 killhouse Guild1_House 3
@@ -1453,6 +1585,7 @@
 12492 produce YENGINEER
 12492 killhouse PsiCorps_House 3
 12492 killhouse SC1_House 3
+12492 killhouse SC2_House 3
 12492 killhouse Allied1_House 3
 12492 killhouse Allied2_House 3
 12492 killhouse Guild1_House 3
@@ -1464,6 +1597,7 @@
 12552 produce YENGINEER
 12552 killhouse PsiCorps_House 3
 12552 killhouse SC1_House 3
+12552 killhouse SC2_House 3
 12552 killhouse Allied1_House 3
 12552 killhouse Allied2_House 3
 12552 killhouse Guild1_House 3
@@ -1475,6 +1609,7 @@
 12612 produce YENGINEER
 12612 killhouse PsiCorps_House 3
 12612 killhouse SC1_House 3
+12612 killhouse SC2_House 3
 12612 killhouse Allied1_House 3
 12612 killhouse Allied2_House 3
 12612 killhouse Guild1_House 3
@@ -1486,6 +1621,7 @@
 12672 produce YENGINEER
 12672 killhouse PsiCorps_House 3
 12672 killhouse SC1_House 3
+12672 killhouse SC2_House 3
 12672 killhouse Allied1_House 3
 12672 killhouse Allied2_House 3
 12672 killhouse Guild1_House 3
@@ -1497,6 +1633,7 @@
 12732 produce YENGINEER
 12732 killhouse PsiCorps_House 3
 12732 killhouse SC1_House 3
+12732 killhouse SC2_House 3
 12732 killhouse Allied1_House 3
 12732 killhouse Allied2_House 3
 12732 killhouse Guild1_House 3
@@ -1508,6 +1645,7 @@
 12792 produce YENGINEER
 12792 killhouse PsiCorps_House 3
 12792 killhouse SC1_House 3
+12792 killhouse SC2_House 3
 12792 killhouse Allied1_House 3
 12792 killhouse Allied2_House 3
 12792 killhouse Guild1_House 3
@@ -1519,6 +1657,7 @@
 12852 produce YENGINEER
 12852 killhouse PsiCorps_House 3
 12852 killhouse SC1_House 3
+12852 killhouse SC2_House 3
 12852 killhouse Allied1_House 3
 12852 killhouse Allied2_House 3
 12852 killhouse Guild1_House 3
@@ -1530,6 +1669,7 @@
 12913 capture YENGINEER 154 125 1
 12913 killhouse PsiCorps_House 3
 12913 killhouse SC1_House 3
+12913 killhouse SC2_House 3
 12913 killhouse Allied1_House 3
 12913 killhouse Allied2_House 3
 12913 killhouse Guild1_House 3
@@ -1541,6 +1681,7 @@
 12973 capture YENGINEER 154 125 1
 12973 killhouse PsiCorps_House 3
 12973 killhouse SC1_House 3
+12973 killhouse SC2_House 3
 12973 killhouse Allied1_House 3
 12973 killhouse Allied2_House 3
 12973 killhouse Guild1_House 3
@@ -1552,6 +1693,7 @@
 13033 capture YENGINEER 154 125 1
 13033 killhouse PsiCorps_House 3
 13033 killhouse SC1_House 3
+13033 killhouse SC2_House 3
 13033 killhouse Allied1_House 3
 13033 killhouse Allied2_House 3
 13033 killhouse Guild1_House 3
@@ -1563,6 +1705,7 @@
 13093 capture YENGINEER 154 125 1
 13093 killhouse PsiCorps_House 3
 13093 killhouse SC1_House 3
+13093 killhouse SC2_House 3
 13093 killhouse Allied1_House 3
 13093 killhouse Allied2_House 3
 13093 killhouse Guild1_House 3
@@ -1574,6 +1717,7 @@
 13153 capture YENGINEER 154 125 1
 13153 killhouse PsiCorps_House 3
 13153 killhouse SC1_House 3
+13153 killhouse SC2_House 3
 13153 killhouse Allied1_House 3
 13153 killhouse Allied2_House 3
 13153 killhouse Guild1_House 3
@@ -1585,6 +1729,7 @@
 13213 capture YENGINEER 154 131 1
 13213 killhouse PsiCorps_House 3
 13213 killhouse SC1_House 3
+13213 killhouse SC2_House 3
 13213 killhouse Allied1_House 3
 13213 killhouse Allied2_House 3
 13213 killhouse Guild1_House 3
@@ -1596,6 +1741,7 @@
 13273 capture YENGINEER 154 131 1
 13273 killhouse PsiCorps_House 3
 13273 killhouse SC1_House 3
+13273 killhouse SC2_House 3
 13273 killhouse Allied1_House 3
 13273 killhouse Allied2_House 3
 13273 killhouse Guild1_House 3
@@ -1607,6 +1753,7 @@
 13333 capture YENGINEER 154 131 1
 13333 killhouse PsiCorps_House 3
 13333 killhouse SC1_House 3
+13333 killhouse SC2_House 3
 13333 killhouse Allied1_House 3
 13333 killhouse Allied2_House 3
 13333 killhouse Guild1_House 3
@@ -1618,6 +1765,7 @@
 13393 capture YENGINEER 154 131 1
 13393 killhouse PsiCorps_House 3
 13393 killhouse SC1_House 3
+13393 killhouse SC2_House 3
 13393 killhouse Allied1_House 3
 13393 killhouse Allied2_House 3
 13393 killhouse Guild1_House 3
@@ -1629,6 +1777,7 @@
 13453 capture YENGINEER 154 131 1
 13453 killhouse PsiCorps_House 3
 13453 killhouse SC1_House 3
+13453 killhouse SC2_House 3
 13453 killhouse Allied1_House 3
 13453 killhouse Allied2_House 3
 13453 killhouse Guild1_House 3
@@ -1640,6 +1789,7 @@
 13513 capture YENGINEER 151 185 1
 13513 killhouse PsiCorps_House 3
 13513 killhouse SC1_House 3
+13513 killhouse SC2_House 3
 13513 killhouse Allied1_House 3
 13513 killhouse Allied2_House 3
 13513 killhouse Guild1_House 3
@@ -1651,6 +1801,7 @@
 13573 capture YENGINEER 151 185 1
 13573 killhouse PsiCorps_House 3
 13573 killhouse SC1_House 3
+13573 killhouse SC2_House 3
 13573 killhouse Allied1_House 3
 13573 killhouse Allied2_House 3
 13573 killhouse Guild1_House 3
@@ -1662,6 +1813,7 @@
 13633 capture YENGINEER 151 185 1
 13633 killhouse PsiCorps_House 3
 13633 killhouse SC1_House 3
+13633 killhouse SC2_House 3
 13633 killhouse Allied1_House 3
 13633 killhouse Allied2_House 3
 13633 killhouse Guild1_House 3
@@ -1673,6 +1825,7 @@
 13693 capture YENGINEER 151 185 1
 13693 killhouse PsiCorps_House 3
 13693 killhouse SC1_House 3
+13693 killhouse SC2_House 3
 13693 killhouse Allied1_House 3
 13693 killhouse Allied2_House 3
 13693 killhouse Guild1_House 3
@@ -1684,6 +1837,7 @@
 13753 capture YENGINEER 151 185 1
 13753 killhouse PsiCorps_House 3
 13753 killhouse SC1_House 3
+13753 killhouse SC2_House 3
 13753 killhouse Allied1_House 3
 13753 killhouse Allied2_House 3
 13753 killhouse Guild1_House 3
@@ -1695,6 +1849,7 @@
 13813 capture YENGINEER 151 180 1
 13813 killhouse PsiCorps_House 3
 13813 killhouse SC1_House 3
+13813 killhouse SC2_House 3
 13813 killhouse Allied1_House 3
 13813 killhouse Allied2_House 3
 13813 killhouse Guild1_House 3
@@ -1706,6 +1861,7 @@
 13873 capture YENGINEER 151 180 1
 13873 killhouse PsiCorps_House 3
 13873 killhouse SC1_House 3
+13873 killhouse SC2_House 3
 13873 killhouse Allied1_House 3
 13873 killhouse Allied2_House 3
 13873 killhouse Guild1_House 3
@@ -1717,6 +1873,7 @@
 13933 capture YENGINEER 151 180 1
 13933 killhouse PsiCorps_House 3
 13933 killhouse SC1_House 3
+13933 killhouse SC2_House 3
 13933 killhouse Allied1_House 3
 13933 killhouse Allied2_House 3
 13933 killhouse Guild1_House 3
@@ -1728,6 +1885,7 @@
 13993 capture YENGINEER 151 180 1
 13993 killhouse PsiCorps_House 3
 13993 killhouse SC1_House 3
+13993 killhouse SC2_House 3
 13993 killhouse Allied1_House 3
 13993 killhouse Allied2_House 3
 13993 killhouse Guild1_House 3
@@ -1739,6 +1897,7 @@
 14053 capture YENGINEER 151 180 1
 14053 killhouse PsiCorps_House 3
 14053 killhouse SC1_House 3
+14053 killhouse SC2_House 3
 14053 killhouse Allied1_House 3
 14053 killhouse Allied2_House 3
 14053 killhouse Guild1_House 3
@@ -1750,6 +1909,7 @@
 14113 capture YENGINEER 156 180 1
 14113 killhouse PsiCorps_House 3
 14113 killhouse SC1_House 3
+14113 killhouse SC2_House 3
 14113 killhouse Allied1_House 3
 14113 killhouse Allied2_House 3
 14113 killhouse Guild1_House 3
@@ -1761,6 +1921,7 @@
 14173 capture YENGINEER 156 180 1
 14173 killhouse PsiCorps_House 3
 14173 killhouse SC1_House 3
+14173 killhouse SC2_House 3
 14173 killhouse Allied1_House 3
 14173 killhouse Allied2_House 3
 14173 killhouse Guild1_House 3
@@ -1772,6 +1933,7 @@
 14233 capture YENGINEER 156 180 1
 14233 killhouse PsiCorps_House 3
 14233 killhouse SC1_House 3
+14233 killhouse SC2_House 3
 14233 killhouse Allied1_House 3
 14233 killhouse Allied2_House 3
 14233 killhouse Guild1_House 3
@@ -1783,6 +1945,7 @@
 14293 capture YENGINEER 156 180 1
 14293 killhouse PsiCorps_House 3
 14293 killhouse SC1_House 3
+14293 killhouse SC2_House 3
 14293 killhouse Allied1_House 3
 14293 killhouse Allied2_House 3
 14293 killhouse Guild1_House 3
@@ -1794,6 +1957,7 @@
 14353 capture YENGINEER 156 180 1
 14353 killhouse PsiCorps_House 3
 14353 killhouse SC1_House 3
+14353 killhouse SC2_House 3
 14353 killhouse Allied1_House 3
 14353 killhouse Allied2_House 3
 14353 killhouse Guild1_House 3
@@ -1805,6 +1969,7 @@
 14413 capture YENGINEER 111 54 1
 14413 killhouse PsiCorps_House 3
 14413 killhouse SC1_House 3
+14413 killhouse SC2_House 3
 14413 killhouse Allied1_House 3
 14413 killhouse Allied2_House 3
 14413 killhouse Guild1_House 3
@@ -1816,6 +1981,7 @@
 14473 capture YENGINEER 111 54 1
 14473 killhouse PsiCorps_House 3
 14473 killhouse SC1_House 3
+14473 killhouse SC2_House 3
 14473 killhouse Allied1_House 3
 14473 killhouse Allied2_House 3
 14473 killhouse Guild1_House 3
@@ -1827,6 +1993,7 @@
 14533 capture YENGINEER 111 54 1
 14533 killhouse PsiCorps_House 3
 14533 killhouse SC1_House 3
+14533 killhouse SC2_House 3
 14533 killhouse Allied1_House 3
 14533 killhouse Allied2_House 3
 14533 killhouse Guild1_House 3
@@ -1838,6 +2005,7 @@
 14593 capture YENGINEER 111 54 1
 14593 killhouse PsiCorps_House 3
 14593 killhouse SC1_House 3
+14593 killhouse SC2_House 3
 14593 killhouse Allied1_House 3
 14593 killhouse Allied2_House 3
 14593 killhouse Guild1_House 3
@@ -1849,6 +2017,7 @@
 14653 capture YENGINEER 111 54 1
 14653 killhouse PsiCorps_House 3
 14653 killhouse SC1_House 3
+14653 killhouse SC2_House 3
 14653 killhouse Allied1_House 3
 14653 killhouse Allied2_House 3
 14653 killhouse Guild1_House 3
@@ -1860,6 +2029,7 @@
 14713 capture YENGINEER 116 54 1
 14713 killhouse PsiCorps_House 3
 14713 killhouse SC1_House 3
+14713 killhouse SC2_House 3
 14713 killhouse Allied1_House 3
 14713 killhouse Allied2_House 3
 14713 killhouse Guild1_House 3
@@ -1871,6 +2041,7 @@
 14773 capture YENGINEER 116 54 1
 14773 killhouse PsiCorps_House 3
 14773 killhouse SC1_House 3
+14773 killhouse SC2_House 3
 14773 killhouse Allied1_House 3
 14773 killhouse Allied2_House 3
 14773 killhouse Guild1_House 3
@@ -1882,6 +2053,7 @@
 14833 capture YENGINEER 116 54 1
 14833 killhouse PsiCorps_House 3
 14833 killhouse SC1_House 3
+14833 killhouse SC2_House 3
 14833 killhouse Allied1_House 3
 14833 killhouse Allied2_House 3
 14833 killhouse Guild1_House 3
@@ -1893,6 +2065,7 @@
 14893 capture YENGINEER 116 54 1
 14893 killhouse PsiCorps_House 3
 14893 killhouse SC1_House 3
+14893 killhouse SC2_House 3
 14893 killhouse Allied1_House 3
 14893 killhouse Allied2_House 3
 14893 killhouse Guild1_House 3
@@ -1904,6 +2077,7 @@
 14953 capture YENGINEER 116 54 1
 14953 killhouse PsiCorps_House 3
 14953 killhouse SC1_House 3
+14953 killhouse SC2_House 3
 14953 killhouse Allied1_House 3
 14953 killhouse Allied2_House 3
 14953 killhouse Guild1_House 3
@@ -1915,6 +2089,7 @@
 15013 capture YENGINEER 111 48 1
 15013 killhouse PsiCorps_House 3
 15013 killhouse SC1_House 3
+15013 killhouse SC2_House 3
 15013 killhouse Allied1_House 3
 15013 killhouse Allied2_House 3
 15013 killhouse Guild1_House 3
@@ -1926,6 +2101,7 @@
 15073 capture YENGINEER 111 48 1
 15073 killhouse PsiCorps_House 3
 15073 killhouse SC1_House 3
+15073 killhouse SC2_House 3
 15073 killhouse Allied1_House 3
 15073 killhouse Allied2_House 3
 15073 killhouse Guild1_House 3
@@ -1937,6 +2113,7 @@
 15133 capture YENGINEER 111 48 1
 15133 killhouse PsiCorps_House 3
 15133 killhouse SC1_House 3
+15133 killhouse SC2_House 3
 15133 killhouse Allied1_House 3
 15133 killhouse Allied2_House 3
 15133 killhouse Guild1_House 3
@@ -1948,6 +2125,7 @@
 15193 capture YENGINEER 111 48 1
 15193 killhouse PsiCorps_House 3
 15193 killhouse SC1_House 3
+15193 killhouse SC2_House 3
 15193 killhouse Allied1_House 3
 15193 killhouse Allied2_House 3
 15193 killhouse Guild1_House 3
@@ -1959,6 +2137,7 @@
 15253 capture YENGINEER 111 48 1
 15253 killhouse PsiCorps_House 3
 15253 killhouse SC1_House 3
+15253 killhouse SC2_House 3
 15253 killhouse Allied1_House 3
 15253 killhouse Allied2_House 3
 15253 killhouse Guild1_House 3
@@ -1970,6 +2149,7 @@
 15313 capture YENGINEER 116 48 1
 15313 killhouse PsiCorps_House 3
 15313 killhouse SC1_House 3
+15313 killhouse SC2_House 3
 15313 killhouse Allied1_House 3
 15313 killhouse Allied2_House 3
 15313 killhouse Guild1_House 3
@@ -1981,6 +2161,7 @@
 15373 capture YENGINEER 116 48 1
 15373 killhouse PsiCorps_House 3
 15373 killhouse SC1_House 3
+15373 killhouse SC2_House 3
 15373 killhouse Allied1_House 3
 15373 killhouse Allied2_House 3
 15373 killhouse Guild1_House 3
@@ -1992,6 +2173,7 @@
 15433 capture YENGINEER 116 48 1
 15433 killhouse PsiCorps_House 3
 15433 killhouse SC1_House 3
+15433 killhouse SC2_House 3
 15433 killhouse Allied1_House 3
 15433 killhouse Allied2_House 3
 15433 killhouse Guild1_House 3
@@ -2003,6 +2185,7 @@
 15493 capture YENGINEER 116 48 1
 15493 killhouse PsiCorps_House 3
 15493 killhouse SC1_House 3
+15493 killhouse SC2_House 3
 15493 killhouse Allied1_House 3
 15493 killhouse Allied2_House 3
 15493 killhouse Guild1_House 3
@@ -2014,6 +2197,7 @@
 15553 capture YENGINEER 116 48 1
 15553 killhouse PsiCorps_House 3
 15553 killhouse SC1_House 3
+15553 killhouse SC2_House 3
 15553 killhouse Allied1_House 3
 15553 killhouse Allied2_House 3
 15553 killhouse Guild1_House 3
@@ -2025,6 +2209,7 @@
 15613 produce YENGINEER
 15613 killhouse PsiCorps_House 3
 15613 killhouse SC1_House 3
+15613 killhouse SC2_House 3
 15613 killhouse Allied1_House 3
 15613 killhouse Allied2_House 3
 15613 killhouse Guild1_House 3
@@ -2036,6 +2221,7 @@
 15673 produce YENGINEER
 15673 killhouse PsiCorps_House 3
 15673 killhouse SC1_House 3
+15673 killhouse SC2_House 3
 15673 killhouse Allied1_House 3
 15673 killhouse Allied2_House 3
 15673 killhouse Guild1_House 3
@@ -2047,6 +2233,7 @@
 15733 produce YENGINEER
 15733 killhouse PsiCorps_House 3
 15733 killhouse SC1_House 3
+15733 killhouse SC2_House 3
 15733 killhouse Allied1_House 3
 15733 killhouse Allied2_House 3
 15733 killhouse Guild1_House 3
@@ -2058,6 +2245,7 @@
 15793 produce YENGINEER
 15793 killhouse PsiCorps_House 3
 15793 killhouse SC1_House 3
+15793 killhouse SC2_House 3
 15793 killhouse Allied1_House 3
 15793 killhouse Allied2_House 3
 15793 killhouse Guild1_House 3
@@ -2069,6 +2257,7 @@
 15853 produce YENGINEER
 15853 killhouse PsiCorps_House 3
 15853 killhouse SC1_House 3
+15853 killhouse SC2_House 3
 15853 killhouse Allied1_House 3
 15853 killhouse Allied2_House 3
 15853 killhouse Guild1_House 3
@@ -2080,6 +2269,7 @@
 15913 produce YENGINEER
 15913 killhouse PsiCorps_House 3
 15913 killhouse SC1_House 3
+15913 killhouse SC2_House 3
 15913 killhouse Allied1_House 3
 15913 killhouse Allied2_House 3
 15913 killhouse Guild1_House 3
@@ -2091,6 +2281,7 @@
 15973 produce YENGINEER
 15973 killhouse PsiCorps_House 3
 15973 killhouse SC1_House 3
+15973 killhouse SC2_House 3
 15973 killhouse Allied1_House 3
 15973 killhouse Allied2_House 3
 15973 killhouse Guild1_House 3
@@ -2102,6 +2293,7 @@
 16033 produce YENGINEER
 16033 killhouse PsiCorps_House 3
 16033 killhouse SC1_House 3
+16033 killhouse SC2_House 3
 16033 killhouse Allied1_House 3
 16033 killhouse Allied2_House 3
 16033 killhouse Guild1_House 3
@@ -2113,6 +2305,7 @@
 16093 produce YENGINEER
 16093 killhouse PsiCorps_House 3
 16093 killhouse SC1_House 3
+16093 killhouse SC2_House 3
 16093 killhouse Allied1_House 3
 16093 killhouse Allied2_House 3
 16093 killhouse Guild1_House 3
@@ -2124,6 +2317,7 @@
 16153 produce YENGINEER
 16153 killhouse PsiCorps_House 3
 16153 killhouse SC1_House 3
+16153 killhouse SC2_House 3
 16153 killhouse Allied1_House 3
 16153 killhouse Allied2_House 3
 16153 killhouse Guild1_House 3
@@ -2135,6 +2329,7 @@
 16213 produce YENGINEER
 16213 killhouse PsiCorps_House 3
 16213 killhouse SC1_House 3
+16213 killhouse SC2_House 3
 16213 killhouse Allied1_House 3
 16213 killhouse Allied2_House 3
 16213 killhouse Guild1_House 3
@@ -2146,6 +2341,7 @@
 16273 produce YENGINEER
 16273 killhouse PsiCorps_House 3
 16273 killhouse SC1_House 3
+16273 killhouse SC2_House 3
 16273 killhouse Allied1_House 3
 16273 killhouse Allied2_House 3
 16273 killhouse Guild1_House 3
@@ -2157,6 +2353,7 @@
 16333 produce YENGINEER
 16333 killhouse PsiCorps_House 3
 16333 killhouse SC1_House 3
+16333 killhouse SC2_House 3
 16333 killhouse Allied1_House 3
 16333 killhouse Allied2_House 3
 16333 killhouse Guild1_House 3
@@ -2168,6 +2365,7 @@
 16393 produce YENGINEER
 16393 killhouse PsiCorps_House 3
 16393 killhouse SC1_House 3
+16393 killhouse SC2_House 3
 16393 killhouse Allied1_House 3
 16393 killhouse Allied2_House 3
 16393 killhouse Guild1_House 3
@@ -2179,6 +2377,7 @@
 16453 produce YENGINEER
 16453 killhouse PsiCorps_House 3
 16453 killhouse SC1_House 3
+16453 killhouse SC2_House 3
 16453 killhouse Allied1_House 3
 16453 killhouse Allied2_House 3
 16453 killhouse Guild1_House 3
@@ -2190,6 +2389,7 @@
 16513 produce YENGINEER
 16513 killhouse PsiCorps_House 3
 16513 killhouse SC1_House 3
+16513 killhouse SC2_House 3
 16513 killhouse Allied1_House 3
 16513 killhouse Allied2_House 3
 16513 killhouse Guild1_House 3
@@ -2201,6 +2401,7 @@
 16573 produce YENGINEER
 16573 killhouse PsiCorps_House 3
 16573 killhouse SC1_House 3
+16573 killhouse SC2_House 3
 16573 killhouse Allied1_House 3
 16573 killhouse Allied2_House 3
 16573 killhouse Guild1_House 3
@@ -2212,6 +2413,7 @@
 16633 produce YENGINEER
 16633 killhouse PsiCorps_House 3
 16633 killhouse SC1_House 3
+16633 killhouse SC2_House 3
 16633 killhouse Allied1_House 3
 16633 killhouse Allied2_House 3
 16633 killhouse Guild1_House 3
@@ -2223,6 +2425,7 @@
 16693 produce YENGINEER
 16693 killhouse PsiCorps_House 3
 16693 killhouse SC1_House 3
+16693 killhouse SC2_House 3
 16693 killhouse Allied1_House 3
 16693 killhouse Allied2_House 3
 16693 killhouse Guild1_House 3
@@ -2234,6 +2437,7 @@
 16753 produce YENGINEER
 16753 killhouse PsiCorps_House 3
 16753 killhouse SC1_House 3
+16753 killhouse SC2_House 3
 16753 killhouse Allied1_House 3
 16753 killhouse Allied2_House 3
 16753 killhouse Guild1_House 3
@@ -2245,6 +2449,7 @@
 16814 capture YENGINEER 154 125 1
 16814 killhouse PsiCorps_House 3
 16814 killhouse SC1_House 3
+16814 killhouse SC2_House 3
 16814 killhouse Allied1_House 3
 16814 killhouse Allied2_House 3
 16814 killhouse Guild1_House 3
@@ -2256,6 +2461,7 @@
 16874 capture YENGINEER 154 125 1
 16874 killhouse PsiCorps_House 3
 16874 killhouse SC1_House 3
+16874 killhouse SC2_House 3
 16874 killhouse Allied1_House 3
 16874 killhouse Allied2_House 3
 16874 killhouse Guild1_House 3
@@ -2267,6 +2473,7 @@
 16934 capture YENGINEER 154 125 1
 16934 killhouse PsiCorps_House 3
 16934 killhouse SC1_House 3
+16934 killhouse SC2_House 3
 16934 killhouse Allied1_House 3
 16934 killhouse Allied2_House 3
 16934 killhouse Guild1_House 3
@@ -2278,6 +2485,7 @@
 16994 capture YENGINEER 154 125 1
 16994 killhouse PsiCorps_House 3
 16994 killhouse SC1_House 3
+16994 killhouse SC2_House 3
 16994 killhouse Allied1_House 3
 16994 killhouse Allied2_House 3
 16994 killhouse Guild1_House 3
@@ -2289,6 +2497,7 @@
 17054 capture YENGINEER 154 125 1
 17054 killhouse PsiCorps_House 3
 17054 killhouse SC1_House 3
+17054 killhouse SC2_House 3
 17054 killhouse Allied1_House 3
 17054 killhouse Allied2_House 3
 17054 killhouse Guild1_House 3
@@ -2300,6 +2509,7 @@
 17114 capture YENGINEER 154 131 1
 17114 killhouse PsiCorps_House 3
 17114 killhouse SC1_House 3
+17114 killhouse SC2_House 3
 17114 killhouse Allied1_House 3
 17114 killhouse Allied2_House 3
 17114 killhouse Guild1_House 3
@@ -2311,6 +2521,7 @@
 17174 capture YENGINEER 154 131 1
 17174 killhouse PsiCorps_House 3
 17174 killhouse SC1_House 3
+17174 killhouse SC2_House 3
 17174 killhouse Allied1_House 3
 17174 killhouse Allied2_House 3
 17174 killhouse Guild1_House 3
@@ -2322,6 +2533,7 @@
 17234 capture YENGINEER 154 131 1
 17234 killhouse PsiCorps_House 3
 17234 killhouse SC1_House 3
+17234 killhouse SC2_House 3
 17234 killhouse Allied1_House 3
 17234 killhouse Allied2_House 3
 17234 killhouse Guild1_House 3
@@ -2333,6 +2545,7 @@
 17294 capture YENGINEER 154 131 1
 17294 killhouse PsiCorps_House 3
 17294 killhouse SC1_House 3
+17294 killhouse SC2_House 3
 17294 killhouse Allied1_House 3
 17294 killhouse Allied2_House 3
 17294 killhouse Guild1_House 3
@@ -2344,6 +2557,7 @@
 17354 capture YENGINEER 154 131 1
 17354 killhouse PsiCorps_House 3
 17354 killhouse SC1_House 3
+17354 killhouse SC2_House 3
 17354 killhouse Allied1_House 3
 17354 killhouse Allied2_House 3
 17354 killhouse Guild1_House 3
@@ -2355,6 +2569,7 @@
 17414 capture YENGINEER 151 185 1
 17414 killhouse PsiCorps_House 3
 17414 killhouse SC1_House 3
+17414 killhouse SC2_House 3
 17414 killhouse Allied1_House 3
 17414 killhouse Allied2_House 3
 17414 killhouse Guild1_House 3
@@ -2366,6 +2581,7 @@
 17474 capture YENGINEER 151 185 1
 17474 killhouse PsiCorps_House 3
 17474 killhouse SC1_House 3
+17474 killhouse SC2_House 3
 17474 killhouse Allied1_House 3
 17474 killhouse Allied2_House 3
 17474 killhouse Guild1_House 3
@@ -2377,6 +2593,7 @@
 17534 capture YENGINEER 151 185 1
 17534 killhouse PsiCorps_House 3
 17534 killhouse SC1_House 3
+17534 killhouse SC2_House 3
 17534 killhouse Allied1_House 3
 17534 killhouse Allied2_House 3
 17534 killhouse Guild1_House 3
@@ -2388,6 +2605,7 @@
 17594 capture YENGINEER 151 185 1
 17594 killhouse PsiCorps_House 3
 17594 killhouse SC1_House 3
+17594 killhouse SC2_House 3
 17594 killhouse Allied1_House 3
 17594 killhouse Allied2_House 3
 17594 killhouse Guild1_House 3
@@ -2399,6 +2617,7 @@
 17654 capture YENGINEER 151 185 1
 17654 killhouse PsiCorps_House 3
 17654 killhouse SC1_House 3
+17654 killhouse SC2_House 3
 17654 killhouse Allied1_House 3
 17654 killhouse Allied2_House 3
 17654 killhouse Guild1_House 3
@@ -2410,6 +2629,7 @@
 17714 capture YENGINEER 151 180 1
 17714 killhouse PsiCorps_House 3
 17714 killhouse SC1_House 3
+17714 killhouse SC2_House 3
 17714 killhouse Allied1_House 3
 17714 killhouse Allied2_House 3
 17714 killhouse Guild1_House 3
@@ -2421,6 +2641,7 @@
 17774 capture YENGINEER 151 180 1
 17774 killhouse PsiCorps_House 3
 17774 killhouse SC1_House 3
+17774 killhouse SC2_House 3
 17774 killhouse Allied1_House 3
 17774 killhouse Allied2_House 3
 17774 killhouse Guild1_House 3
@@ -2432,6 +2653,7 @@
 17834 capture YENGINEER 151 180 1
 17834 killhouse PsiCorps_House 3
 17834 killhouse SC1_House 3
+17834 killhouse SC2_House 3
 17834 killhouse Allied1_House 3
 17834 killhouse Allied2_House 3
 17834 killhouse Guild1_House 3
@@ -2443,6 +2665,7 @@
 17894 capture YENGINEER 151 180 1
 17894 killhouse PsiCorps_House 3
 17894 killhouse SC1_House 3
+17894 killhouse SC2_House 3
 17894 killhouse Allied1_House 3
 17894 killhouse Allied2_House 3
 17894 killhouse Guild1_House 3
@@ -2454,6 +2677,7 @@
 17954 capture YENGINEER 151 180 1
 17954 killhouse PsiCorps_House 3
 17954 killhouse SC1_House 3
+17954 killhouse SC2_House 3
 17954 killhouse Allied1_House 3
 17954 killhouse Allied2_House 3
 17954 killhouse Guild1_House 3
@@ -2465,6 +2689,7 @@
 18014 capture YENGINEER 156 180 1
 18014 killhouse PsiCorps_House 3
 18014 killhouse SC1_House 3
+18014 killhouse SC2_House 3
 18014 killhouse Allied1_House 3
 18014 killhouse Allied2_House 3
 18014 killhouse Guild1_House 3
@@ -2476,6 +2701,7 @@
 18074 capture YENGINEER 156 180 1
 18074 killhouse PsiCorps_House 3
 18074 killhouse SC1_House 3
+18074 killhouse SC2_House 3
 18074 killhouse Allied1_House 3
 18074 killhouse Allied2_House 3
 18074 killhouse Guild1_House 3
@@ -2487,6 +2713,7 @@
 18134 capture YENGINEER 156 180 1
 18134 killhouse PsiCorps_House 3
 18134 killhouse SC1_House 3
+18134 killhouse SC2_House 3
 18134 killhouse Allied1_House 3
 18134 killhouse Allied2_House 3
 18134 killhouse Guild1_House 3
@@ -2498,6 +2725,7 @@
 18194 capture YENGINEER 156 180 1
 18194 killhouse PsiCorps_House 3
 18194 killhouse SC1_House 3
+18194 killhouse SC2_House 3
 18194 killhouse Allied1_House 3
 18194 killhouse Allied2_House 3
 18194 killhouse Guild1_House 3
@@ -2509,6 +2737,7 @@
 18254 capture YENGINEER 156 180 1
 18254 killhouse PsiCorps_House 3
 18254 killhouse SC1_House 3
+18254 killhouse SC2_House 3
 18254 killhouse Allied1_House 3
 18254 killhouse Allied2_House 3
 18254 killhouse Guild1_House 3
@@ -2520,6 +2749,7 @@
 18314 capture YENGINEER 111 54 1
 18314 killhouse PsiCorps_House 3
 18314 killhouse SC1_House 3
+18314 killhouse SC2_House 3
 18314 killhouse Allied1_House 3
 18314 killhouse Allied2_House 3
 18314 killhouse Guild1_House 3
@@ -2531,6 +2761,7 @@
 18374 capture YENGINEER 111 54 1
 18374 killhouse PsiCorps_House 3
 18374 killhouse SC1_House 3
+18374 killhouse SC2_House 3
 18374 killhouse Allied1_House 3
 18374 killhouse Allied2_House 3
 18374 killhouse Guild1_House 3
@@ -2542,6 +2773,7 @@
 18434 capture YENGINEER 111 54 1
 18434 killhouse PsiCorps_House 3
 18434 killhouse SC1_House 3
+18434 killhouse SC2_House 3
 18434 killhouse Allied1_House 3
 18434 killhouse Allied2_House 3
 18434 killhouse Guild1_House 3
@@ -2553,6 +2785,7 @@
 18494 capture YENGINEER 111 54 1
 18494 killhouse PsiCorps_House 3
 18494 killhouse SC1_House 3
+18494 killhouse SC2_House 3
 18494 killhouse Allied1_House 3
 18494 killhouse Allied2_House 3
 18494 killhouse Guild1_House 3
@@ -2564,6 +2797,7 @@
 18554 capture YENGINEER 111 54 1
 18554 killhouse PsiCorps_House 3
 18554 killhouse SC1_House 3
+18554 killhouse SC2_House 3
 18554 killhouse Allied1_House 3
 18554 killhouse Allied2_House 3
 18554 killhouse Guild1_House 3
@@ -2575,6 +2809,7 @@
 18614 capture YENGINEER 116 54 1
 18614 killhouse PsiCorps_House 3
 18614 killhouse SC1_House 3
+18614 killhouse SC2_House 3
 18614 killhouse Allied1_House 3
 18614 killhouse Allied2_House 3
 18614 killhouse Guild1_House 3
@@ -2586,6 +2821,7 @@
 18674 capture YENGINEER 116 54 1
 18674 killhouse PsiCorps_House 3
 18674 killhouse SC1_House 3
+18674 killhouse SC2_House 3
 18674 killhouse Allied1_House 3
 18674 killhouse Allied2_House 3
 18674 killhouse Guild1_House 3
@@ -2597,6 +2833,7 @@
 18734 capture YENGINEER 116 54 1
 18734 killhouse PsiCorps_House 3
 18734 killhouse SC1_House 3
+18734 killhouse SC2_House 3
 18734 killhouse Allied1_House 3
 18734 killhouse Allied2_House 3
 18734 killhouse Guild1_House 3
@@ -2608,6 +2845,7 @@
 18794 capture YENGINEER 116 54 1
 18794 killhouse PsiCorps_House 3
 18794 killhouse SC1_House 3
+18794 killhouse SC2_House 3
 18794 killhouse Allied1_House 3
 18794 killhouse Allied2_House 3
 18794 killhouse Guild1_House 3
@@ -2619,6 +2857,7 @@
 18854 capture YENGINEER 116 54 1
 18854 killhouse PsiCorps_House 3
 18854 killhouse SC1_House 3
+18854 killhouse SC2_House 3
 18854 killhouse Allied1_House 3
 18854 killhouse Allied2_House 3
 18854 killhouse Guild1_House 3
@@ -2630,6 +2869,7 @@
 18914 capture YENGINEER 111 48 1
 18914 killhouse PsiCorps_House 3
 18914 killhouse SC1_House 3
+18914 killhouse SC2_House 3
 18914 killhouse Allied1_House 3
 18914 killhouse Allied2_House 3
 18914 killhouse Guild1_House 3
@@ -2641,6 +2881,7 @@
 18974 capture YENGINEER 111 48 1
 18974 killhouse PsiCorps_House 3
 18974 killhouse SC1_House 3
+18974 killhouse SC2_House 3
 18974 killhouse Allied1_House 3
 18974 killhouse Allied2_House 3
 18974 killhouse Guild1_House 3
@@ -2652,6 +2893,7 @@
 19034 capture YENGINEER 111 48 1
 19034 killhouse PsiCorps_House 3
 19034 killhouse SC1_House 3
+19034 killhouse SC2_House 3
 19034 killhouse Allied1_House 3
 19034 killhouse Allied2_House 3
 19034 killhouse Guild1_House 3
@@ -2663,6 +2905,7 @@
 19094 capture YENGINEER 111 48 1
 19094 killhouse PsiCorps_House 3
 19094 killhouse SC1_House 3
+19094 killhouse SC2_House 3
 19094 killhouse Allied1_House 3
 19094 killhouse Allied2_House 3
 19094 killhouse Guild1_House 3
@@ -2674,6 +2917,7 @@
 19154 capture YENGINEER 111 48 1
 19154 killhouse PsiCorps_House 3
 19154 killhouse SC1_House 3
+19154 killhouse SC2_House 3
 19154 killhouse Allied1_House 3
 19154 killhouse Allied2_House 3
 19154 killhouse Guild1_House 3
@@ -2685,6 +2929,7 @@
 19214 capture YENGINEER 116 48 1
 19214 killhouse PsiCorps_House 3
 19214 killhouse SC1_House 3
+19214 killhouse SC2_House 3
 19214 killhouse Allied1_House 3
 19214 killhouse Allied2_House 3
 19214 killhouse Guild1_House 3
@@ -2696,6 +2941,7 @@
 19274 capture YENGINEER 116 48 1
 19274 killhouse PsiCorps_House 3
 19274 killhouse SC1_House 3
+19274 killhouse SC2_House 3
 19274 killhouse Allied1_House 3
 19274 killhouse Allied2_House 3
 19274 killhouse Guild1_House 3
@@ -2707,6 +2953,7 @@
 19334 capture YENGINEER 116 48 1
 19334 killhouse PsiCorps_House 3
 19334 killhouse SC1_House 3
+19334 killhouse SC2_House 3
 19334 killhouse Allied1_House 3
 19334 killhouse Allied2_House 3
 19334 killhouse Guild1_House 3
@@ -2718,6 +2965,7 @@
 19394 capture YENGINEER 116 48 1
 19394 killhouse PsiCorps_House 3
 19394 killhouse SC1_House 3
+19394 killhouse SC2_House 3
 19394 killhouse Allied1_House 3
 19394 killhouse Allied2_House 3
 19394 killhouse Guild1_House 3
@@ -2729,6 +2977,7 @@
 19454 capture YENGINEER 116 48 1
 19454 killhouse PsiCorps_House 3
 19454 killhouse SC1_House 3
+19454 killhouse SC2_House 3
 19454 killhouse Allied1_House 3
 19454 killhouse Allied2_House 3
 19454 killhouse Guild1_House 3
@@ -2740,6 +2989,7 @@
 19514 produce YENGINEER
 19514 killhouse PsiCorps_House 3
 19514 killhouse SC1_House 3
+19514 killhouse SC2_House 3
 19514 killhouse Allied1_House 3
 19514 killhouse Allied2_House 3
 19514 killhouse Guild1_House 3
@@ -2751,6 +3001,7 @@
 19574 produce YENGINEER
 19574 killhouse PsiCorps_House 3
 19574 killhouse SC1_House 3
+19574 killhouse SC2_House 3
 19574 killhouse Allied1_House 3
 19574 killhouse Allied2_House 3
 19574 killhouse Guild1_House 3
@@ -2762,6 +3013,7 @@
 19634 produce YENGINEER
 19634 killhouse PsiCorps_House 3
 19634 killhouse SC1_House 3
+19634 killhouse SC2_House 3
 19634 killhouse Allied1_House 3
 19634 killhouse Allied2_House 3
 19634 killhouse Guild1_House 3
@@ -2773,6 +3025,7 @@
 19694 produce YENGINEER
 19694 killhouse PsiCorps_House 3
 19694 killhouse SC1_House 3
+19694 killhouse SC2_House 3
 19694 killhouse Allied1_House 3
 19694 killhouse Allied2_House 3
 19694 killhouse Guild1_House 3
@@ -2784,6 +3037,7 @@
 19754 produce YENGINEER
 19754 killhouse PsiCorps_House 3
 19754 killhouse SC1_House 3
+19754 killhouse SC2_House 3
 19754 killhouse Allied1_House 3
 19754 killhouse Allied2_House 3
 19754 killhouse Guild1_House 3
@@ -2795,6 +3049,7 @@
 19814 produce YENGINEER
 19814 killhouse PsiCorps_House 3
 19814 killhouse SC1_House 3
+19814 killhouse SC2_House 3
 19814 killhouse Allied1_House 3
 19814 killhouse Allied2_House 3
 19814 killhouse Guild1_House 3
@@ -2806,6 +3061,7 @@
 19874 produce YENGINEER
 19874 killhouse PsiCorps_House 3
 19874 killhouse SC1_House 3
+19874 killhouse SC2_House 3
 19874 killhouse Allied1_House 3
 19874 killhouse Allied2_House 3
 19874 killhouse Guild1_House 3
@@ -2817,6 +3073,7 @@
 19934 produce YENGINEER
 19934 killhouse PsiCorps_House 3
 19934 killhouse SC1_House 3
+19934 killhouse SC2_House 3
 19934 killhouse Allied1_House 3
 19934 killhouse Allied2_House 3
 19934 killhouse Guild1_House 3
@@ -2828,6 +3085,7 @@
 19994 produce YENGINEER
 19994 killhouse PsiCorps_House 3
 19994 killhouse SC1_House 3
+19994 killhouse SC2_House 3
 19994 killhouse Allied1_House 3
 19994 killhouse Allied2_House 3
 19994 killhouse Guild1_House 3
@@ -2839,6 +3097,7 @@
 20054 produce YENGINEER
 20054 killhouse PsiCorps_House 3
 20054 killhouse SC1_House 3
+20054 killhouse SC2_House 3
 20054 killhouse Allied1_House 3
 20054 killhouse Allied2_House 3
 20054 killhouse Guild1_House 3
@@ -2850,6 +3109,7 @@
 20114 produce YENGINEER
 20114 killhouse PsiCorps_House 3
 20114 killhouse SC1_House 3
+20114 killhouse SC2_House 3
 20114 killhouse Allied1_House 3
 20114 killhouse Allied2_House 3
 20114 killhouse Guild1_House 3
@@ -2861,6 +3121,7 @@
 20174 produce YENGINEER
 20174 killhouse PsiCorps_House 3
 20174 killhouse SC1_House 3
+20174 killhouse SC2_House 3
 20174 killhouse Allied1_House 3
 20174 killhouse Allied2_House 3
 20174 killhouse Guild1_House 3
@@ -2872,6 +3133,7 @@
 20234 produce YENGINEER
 20234 killhouse PsiCorps_House 3
 20234 killhouse SC1_House 3
+20234 killhouse SC2_House 3
 20234 killhouse Allied1_House 3
 20234 killhouse Allied2_House 3
 20234 killhouse Guild1_House 3
@@ -2883,6 +3145,7 @@
 20294 produce YENGINEER
 20294 killhouse PsiCorps_House 3
 20294 killhouse SC1_House 3
+20294 killhouse SC2_House 3
 20294 killhouse Allied1_House 3
 20294 killhouse Allied2_House 3
 20294 killhouse Guild1_House 3
@@ -2894,6 +3157,7 @@
 20354 produce YENGINEER
 20354 killhouse PsiCorps_House 3
 20354 killhouse SC1_House 3
+20354 killhouse SC2_House 3
 20354 killhouse Allied1_House 3
 20354 killhouse Allied2_House 3
 20354 killhouse Guild1_House 3
@@ -2905,6 +3169,7 @@
 20414 produce YENGINEER
 20414 killhouse PsiCorps_House 3
 20414 killhouse SC1_House 3
+20414 killhouse SC2_House 3
 20414 killhouse Allied1_House 3
 20414 killhouse Allied2_House 3
 20414 killhouse Guild1_House 3
@@ -2916,6 +3181,7 @@
 20474 produce YENGINEER
 20474 killhouse PsiCorps_House 3
 20474 killhouse SC1_House 3
+20474 killhouse SC2_House 3
 20474 killhouse Allied1_House 3
 20474 killhouse Allied2_House 3
 20474 killhouse Guild1_House 3
@@ -2927,6 +3193,7 @@
 20534 produce YENGINEER
 20534 killhouse PsiCorps_House 3
 20534 killhouse SC1_House 3
+20534 killhouse SC2_House 3
 20534 killhouse Allied1_House 3
 20534 killhouse Allied2_House 3
 20534 killhouse Guild1_House 3
@@ -2938,6 +3205,7 @@
 20594 produce YENGINEER
 20594 killhouse PsiCorps_House 3
 20594 killhouse SC1_House 3
+20594 killhouse SC2_House 3
 20594 killhouse Allied1_House 3
 20594 killhouse Allied2_House 3
 20594 killhouse Guild1_House 3
@@ -2949,6 +3217,7 @@
 20654 produce YENGINEER
 20654 killhouse PsiCorps_House 3
 20654 killhouse SC1_House 3
+20654 killhouse SC2_House 3
 20654 killhouse Allied1_House 3
 20654 killhouse Allied2_House 3
 20654 killhouse Guild1_House 3
@@ -2959,6 +3228,7 @@
 20654 killhouse UnitedStates_House 3
 20716 killhouse PsiCorps_House 3
 20716 killhouse SC1_House 3
+20716 killhouse SC2_House 3
 20716 killhouse Allied1_House 3
 20716 killhouse Allied2_House 3
 20716 killhouse Guild1_House 3
@@ -2969,6 +3239,7 @@
 20716 killhouse UnitedStates_House 3
 20776 killhouse PsiCorps_House 3
 20776 killhouse SC1_House 3
+20776 killhouse SC2_House 3
 20776 killhouse Allied1_House 3
 20776 killhouse Allied2_House 3
 20776 killhouse Guild1_House 3
@@ -2979,6 +3250,7 @@
 20776 killhouse UnitedStates_House 3
 20836 killhouse PsiCorps_House 3
 20836 killhouse SC1_House 3
+20836 killhouse SC2_House 3
 20836 killhouse Allied1_House 3
 20836 killhouse Allied2_House 3
 20836 killhouse Guild1_House 3
@@ -2989,6 +3261,7 @@
 20836 killhouse UnitedStates_House 3
 20896 killhouse PsiCorps_House 3
 20896 killhouse SC1_House 3
+20896 killhouse SC2_House 3
 20896 killhouse Allied1_House 3
 20896 killhouse Allied2_House 3
 20896 killhouse Guild1_House 3
@@ -2999,6 +3272,7 @@
 20896 killhouse UnitedStates_House 3
 20956 killhouse PsiCorps_House 3
 20956 killhouse SC1_House 3
+20956 killhouse SC2_House 3
 20956 killhouse Allied1_House 3
 20956 killhouse Allied2_House 3
 20956 killhouse Guild1_House 3
@@ -3009,6 +3283,7 @@
 20956 killhouse UnitedStates_House 3
 21016 killhouse PsiCorps_House 3
 21016 killhouse SC1_House 3
+21016 killhouse SC2_House 3
 21016 killhouse Allied1_House 3
 21016 killhouse Allied2_House 3
 21016 killhouse Guild1_House 3
@@ -3019,6 +3294,7 @@
 21016 killhouse UnitedStates_House 3
 21076 killhouse PsiCorps_House 3
 21076 killhouse SC1_House 3
+21076 killhouse SC2_House 3
 21076 killhouse Allied1_House 3
 21076 killhouse Allied2_House 3
 21076 killhouse Guild1_House 3
@@ -3029,6 +3305,7 @@
 21076 killhouse UnitedStates_House 3
 21136 killhouse PsiCorps_House 3
 21136 killhouse SC1_House 3
+21136 killhouse SC2_House 3
 21136 killhouse Allied1_House 3
 21136 killhouse Allied2_House 3
 21136 killhouse Guild1_House 3
@@ -3039,6 +3316,7 @@
 21136 killhouse UnitedStates_House 3
 21196 killhouse PsiCorps_House 3
 21196 killhouse SC1_House 3
+21196 killhouse SC2_House 3
 21196 killhouse Allied1_House 3
 21196 killhouse Allied2_House 3
 21196 killhouse Guild1_House 3
@@ -3049,6 +3327,7 @@
 21196 killhouse UnitedStates_House 3
 21256 killhouse PsiCorps_House 3
 21256 killhouse SC1_House 3
+21256 killhouse SC2_House 3
 21256 killhouse Allied1_House 3
 21256 killhouse Allied2_House 3
 21256 killhouse Guild1_House 3
@@ -3059,6 +3338,7 @@
 21256 killhouse UnitedStates_House 3
 21316 killhouse PsiCorps_House 3
 21316 killhouse SC1_House 3
+21316 killhouse SC2_House 3
 21316 killhouse Allied1_House 3
 21316 killhouse Allied2_House 3
 21316 killhouse Guild1_House 3
@@ -3069,6 +3349,7 @@
 21316 killhouse UnitedStates_House 3
 21376 killhouse PsiCorps_House 3
 21376 killhouse SC1_House 3
+21376 killhouse SC2_House 3
 21376 killhouse Allied1_House 3
 21376 killhouse Allied2_House 3
 21376 killhouse Guild1_House 3
@@ -3079,6 +3360,7 @@
 21376 killhouse UnitedStates_House 3
 21436 killhouse PsiCorps_House 3
 21436 killhouse SC1_House 3
+21436 killhouse SC2_House 3
 21436 killhouse Allied1_House 3
 21436 killhouse Allied2_House 3
 21436 killhouse Guild1_House 3
@@ -3089,6 +3371,7 @@
 21436 killhouse UnitedStates_House 3
 21496 killhouse PsiCorps_House 3
 21496 killhouse SC1_House 3
+21496 killhouse SC2_House 3
 21496 killhouse Allied1_House 3
 21496 killhouse Allied2_House 3
 21496 killhouse Guild1_House 3
@@ -3099,6 +3382,7 @@
 21496 killhouse UnitedStates_House 3
 21556 killhouse PsiCorps_House 3
 21556 killhouse SC1_House 3
+21556 killhouse SC2_House 3
 21556 killhouse Allied1_House 3
 21556 killhouse Allied2_House 3
 21556 killhouse Guild1_House 3
@@ -3109,6 +3393,7 @@
 21556 killhouse UnitedStates_House 3
 21616 killhouse PsiCorps_House 3
 21616 killhouse SC1_House 3
+21616 killhouse SC2_House 3
 21616 killhouse Allied1_House 3
 21616 killhouse Allied2_House 3
 21616 killhouse Guild1_House 3
@@ -3119,6 +3404,7 @@
 21616 killhouse UnitedStates_House 3
 21676 killhouse PsiCorps_House 3
 21676 killhouse SC1_House 3
+21676 killhouse SC2_House 3
 21676 killhouse Allied1_House 3
 21676 killhouse Allied2_House 3
 21676 killhouse Guild1_House 3
@@ -3129,6 +3415,7 @@
 21676 killhouse UnitedStates_House 3
 21736 killhouse PsiCorps_House 3
 21736 killhouse SC1_House 3
+21736 killhouse SC2_House 3
 21736 killhouse Allied1_House 3
 21736 killhouse Allied2_House 3
 21736 killhouse Guild1_House 3
@@ -3139,6 +3426,7 @@
 21736 killhouse UnitedStates_House 3
 21796 killhouse PsiCorps_House 3
 21796 killhouse SC1_House 3
+21796 killhouse SC2_House 3
 21796 killhouse Allied1_House 3
 21796 killhouse Allied2_House 3
 21796 killhouse Guild1_House 3
@@ -3149,6 +3437,7 @@
 21796 killhouse UnitedStates_House 3
 21856 killhouse PsiCorps_House 3
 21856 killhouse SC1_House 3
+21856 killhouse SC2_House 3
 21856 killhouse Allied1_House 3
 21856 killhouse Allied2_House 3
 21856 killhouse Guild1_House 3
@@ -3159,6 +3448,7 @@
 21856 killhouse UnitedStates_House 3
 21916 killhouse PsiCorps_House 3
 21916 killhouse SC1_House 3
+21916 killhouse SC2_House 3
 21916 killhouse Allied1_House 3
 21916 killhouse Allied2_House 3
 21916 killhouse Guild1_House 3
@@ -3169,6 +3459,7 @@
 21916 killhouse UnitedStates_House 3
 21976 killhouse PsiCorps_House 3
 21976 killhouse SC1_House 3
+21976 killhouse SC2_House 3
 21976 killhouse Allied1_House 3
 21976 killhouse Allied2_House 3
 21976 killhouse Guild1_House 3
@@ -3179,6 +3470,7 @@
 21976 killhouse UnitedStates_House 3
 22036 killhouse PsiCorps_House 3
 22036 killhouse SC1_House 3
+22036 killhouse SC2_House 3
 22036 killhouse Allied1_House 3
 22036 killhouse Allied2_House 3
 22036 killhouse Guild1_House 3
@@ -3189,6 +3481,7 @@
 22036 killhouse UnitedStates_House 3
 22096 killhouse PsiCorps_House 3
 22096 killhouse SC1_House 3
+22096 killhouse SC2_House 3
 22096 killhouse Allied1_House 3
 22096 killhouse Allied2_House 3
 22096 killhouse Guild1_House 3
@@ -3199,6 +3492,7 @@
 22096 killhouse UnitedStates_House 3
 22156 killhouse PsiCorps_House 3
 22156 killhouse SC1_House 3
+22156 killhouse SC2_House 3
 22156 killhouse Allied1_House 3
 22156 killhouse Allied2_House 3
 22156 killhouse Guild1_House 3
@@ -3209,6 +3503,7 @@
 22156 killhouse UnitedStates_House 3
 22216 killhouse PsiCorps_House 3
 22216 killhouse SC1_House 3
+22216 killhouse SC2_House 3
 22216 killhouse Allied1_House 3
 22216 killhouse Allied2_House 3
 22216 killhouse Guild1_House 3
@@ -3219,6 +3514,7 @@
 22216 killhouse UnitedStates_House 3
 22276 killhouse PsiCorps_House 3
 22276 killhouse SC1_House 3
+22276 killhouse SC2_House 3
 22276 killhouse Allied1_House 3
 22276 killhouse Allied2_House 3
 22276 killhouse Guild1_House 3
@@ -3229,6 +3525,7 @@
 22276 killhouse UnitedStates_House 3
 22336 killhouse PsiCorps_House 3
 22336 killhouse SC1_House 3
+22336 killhouse SC2_House 3
 22336 killhouse Allied1_House 3
 22336 killhouse Allied2_House 3
 22336 killhouse Guild1_House 3
@@ -3239,6 +3536,7 @@
 22336 killhouse UnitedStates_House 3
 22396 killhouse PsiCorps_House 3
 22396 killhouse SC1_House 3
+22396 killhouse SC2_House 3
 22396 killhouse Allied1_House 3
 22396 killhouse Allied2_House 3
 22396 killhouse Guild1_House 3
@@ -3249,6 +3547,7 @@
 22396 killhouse UnitedStates_House 3
 22456 killhouse PsiCorps_House 3
 22456 killhouse SC1_House 3
+22456 killhouse SC2_House 3
 22456 killhouse Allied1_House 3
 22456 killhouse Allied2_House 3
 22456 killhouse Guild1_House 3
@@ -3259,6 +3558,7 @@
 22456 killhouse UnitedStates_House 3
 22516 killhouse PsiCorps_House 3
 22516 killhouse SC1_House 3
+22516 killhouse SC2_House 3
 22516 killhouse Allied1_House 3
 22516 killhouse Allied2_House 3
 22516 killhouse Guild1_House 3
@@ -3269,6 +3569,7 @@
 22516 killhouse UnitedStates_House 3
 22576 killhouse PsiCorps_House 3
 22576 killhouse SC1_House 3
+22576 killhouse SC2_House 3
 22576 killhouse Allied1_House 3
 22576 killhouse Allied2_House 3
 22576 killhouse Guild1_House 3
@@ -3279,6 +3580,7 @@
 22576 killhouse UnitedStates_House 3
 22636 killhouse PsiCorps_House 3
 22636 killhouse SC1_House 3
+22636 killhouse SC2_House 3
 22636 killhouse Allied1_House 3
 22636 killhouse Allied2_House 3
 22636 killhouse Guild1_House 3
@@ -3289,6 +3591,7 @@
 22636 killhouse UnitedStates_House 3
 22696 killhouse PsiCorps_House 3
 22696 killhouse SC1_House 3
+22696 killhouse SC2_House 3
 22696 killhouse Allied1_House 3
 22696 killhouse Allied2_House 3
 22696 killhouse Guild1_House 3
@@ -3299,6 +3602,7 @@
 22696 killhouse UnitedStates_House 3
 22756 killhouse PsiCorps_House 3
 22756 killhouse SC1_House 3
+22756 killhouse SC2_House 3
 22756 killhouse Allied1_House 3
 22756 killhouse Allied2_House 3
 22756 killhouse Guild1_House 3
@@ -3309,6 +3613,7 @@
 22756 killhouse UnitedStates_House 3
 22816 killhouse PsiCorps_House 3
 22816 killhouse SC1_House 3
+22816 killhouse SC2_House 3
 22816 killhouse Allied1_House 3
 22816 killhouse Allied2_House 3
 22816 killhouse Guild1_House 3
@@ -3319,6 +3624,7 @@
 22816 killhouse UnitedStates_House 3
 22876 killhouse PsiCorps_House 3
 22876 killhouse SC1_House 3
+22876 killhouse SC2_House 3
 22876 killhouse Allied1_House 3
 22876 killhouse Allied2_House 3
 22876 killhouse Guild1_House 3
@@ -3329,6 +3635,7 @@
 22876 killhouse UnitedStates_House 3
 22936 killhouse PsiCorps_House 3
 22936 killhouse SC1_House 3
+22936 killhouse SC2_House 3
 22936 killhouse Allied1_House 3
 22936 killhouse Allied2_House 3
 22936 killhouse Guild1_House 3
@@ -3339,6 +3646,7 @@
 22936 killhouse UnitedStates_House 3
 22996 killhouse PsiCorps_House 3
 22996 killhouse SC1_House 3
+22996 killhouse SC2_House 3
 22996 killhouse Allied1_House 3
 22996 killhouse Allied2_House 3
 22996 killhouse Guild1_House 3
@@ -3349,6 +3657,7 @@
 22996 killhouse UnitedStates_House 3
 23056 killhouse PsiCorps_House 3
 23056 killhouse SC1_House 3
+23056 killhouse SC2_House 3
 23056 killhouse Allied1_House 3
 23056 killhouse Allied2_House 3
 23056 killhouse Guild1_House 3
@@ -3359,6 +3668,7 @@
 23056 killhouse UnitedStates_House 3
 23116 killhouse PsiCorps_House 3
 23116 killhouse SC1_House 3
+23116 killhouse SC2_House 3
 23116 killhouse Allied1_House 3
 23116 killhouse Allied2_House 3
 23116 killhouse Guild1_House 3
@@ -3369,6 +3679,7 @@
 23116 killhouse UnitedStates_House 3
 23176 killhouse PsiCorps_House 3
 23176 killhouse SC1_House 3
+23176 killhouse SC2_House 3
 23176 killhouse Allied1_House 3
 23176 killhouse Allied2_House 3
 23176 killhouse Guild1_House 3
@@ -3379,6 +3690,7 @@
 23176 killhouse UnitedStates_House 3
 23236 killhouse PsiCorps_House 3
 23236 killhouse SC1_House 3
+23236 killhouse SC2_House 3
 23236 killhouse Allied1_House 3
 23236 killhouse Allied2_House 3
 23236 killhouse Guild1_House 3
@@ -3389,6 +3701,7 @@
 23236 killhouse UnitedStates_House 3
 23296 killhouse PsiCorps_House 3
 23296 killhouse SC1_House 3
+23296 killhouse SC2_House 3
 23296 killhouse Allied1_House 3
 23296 killhouse Allied2_House 3
 23296 killhouse Guild1_House 3
@@ -3399,6 +3712,7 @@
 23296 killhouse UnitedStates_House 3
 23356 killhouse PsiCorps_House 3
 23356 killhouse SC1_House 3
+23356 killhouse SC2_House 3
 23356 killhouse Allied1_House 3
 23356 killhouse Allied2_House 3
 23356 killhouse Guild1_House 3
@@ -3409,6 +3723,7 @@
 23356 killhouse UnitedStates_House 3
 23416 killhouse PsiCorps_House 3
 23416 killhouse SC1_House 3
+23416 killhouse SC2_House 3
 23416 killhouse Allied1_House 3
 23416 killhouse Allied2_House 3
 23416 killhouse Guild1_House 3
@@ -3419,6 +3734,7 @@
 23416 killhouse UnitedStates_House 3
 23476 killhouse PsiCorps_House 3
 23476 killhouse SC1_House 3
+23476 killhouse SC2_House 3
 23476 killhouse Allied1_House 3
 23476 killhouse Allied2_House 3
 23476 killhouse Guild1_House 3
@@ -3429,6 +3745,7 @@
 23476 killhouse UnitedStates_House 3
 23536 killhouse PsiCorps_House 3
 23536 killhouse SC1_House 3
+23536 killhouse SC2_House 3
 23536 killhouse Allied1_House 3
 23536 killhouse Allied2_House 3
 23536 killhouse Guild1_House 3
@@ -3439,6 +3756,7 @@
 23536 killhouse UnitedStates_House 3
 23596 killhouse PsiCorps_House 3
 23596 killhouse SC1_House 3
+23596 killhouse SC2_House 3
 23596 killhouse Allied1_House 3
 23596 killhouse Allied2_House 3
 23596 killhouse Guild1_House 3
@@ -3449,6 +3767,7 @@
 23596 killhouse UnitedStates_House 3
 23656 killhouse PsiCorps_House 3
 23656 killhouse SC1_House 3
+23656 killhouse SC2_House 3
 23656 killhouse Allied1_House 3
 23656 killhouse Allied2_House 3
 23656 killhouse Guild1_House 3
@@ -3459,6 +3778,7 @@
 23656 killhouse UnitedStates_House 3
 23716 killhouse PsiCorps_House 3
 23716 killhouse SC1_House 3
+23716 killhouse SC2_House 3
 23716 killhouse Allied1_House 3
 23716 killhouse Allied2_House 3
 23716 killhouse Guild1_House 3
@@ -3469,6 +3789,7 @@
 23716 killhouse UnitedStates_House 3
 23776 killhouse PsiCorps_House 3
 23776 killhouse SC1_House 3
+23776 killhouse SC2_House 3
 23776 killhouse Allied1_House 3
 23776 killhouse Allied2_House 3
 23776 killhouse Guild1_House 3
@@ -3479,6 +3800,7 @@
 23776 killhouse UnitedStates_House 3
 23836 killhouse PsiCorps_House 3
 23836 killhouse SC1_House 3
+23836 killhouse SC2_House 3
 23836 killhouse Allied1_House 3
 23836 killhouse Allied2_House 3
 23836 killhouse Guild1_House 3
@@ -3489,6 +3811,7 @@
 23836 killhouse UnitedStates_House 3
 23896 killhouse PsiCorps_House 3
 23896 killhouse SC1_House 3
+23896 killhouse SC2_House 3
 23896 killhouse Allied1_House 3
 23896 killhouse Allied2_House 3
 23896 killhouse Guild1_House 3
@@ -3499,6 +3822,7 @@
 23896 killhouse UnitedStates_House 3
 23956 killhouse PsiCorps_House 3
 23956 killhouse SC1_House 3
+23956 killhouse SC2_House 3
 23956 killhouse Allied1_House 3
 23956 killhouse Allied2_House 3
 23956 killhouse Guild1_House 3
@@ -3509,6 +3833,7 @@
 23956 killhouse UnitedStates_House 3
 24016 killhouse PsiCorps_House 3
 24016 killhouse SC1_House 3
+24016 killhouse SC2_House 3
 24016 killhouse Allied1_House 3
 24016 killhouse Allied2_House 3
 24016 killhouse Guild1_House 3
@@ -3519,6 +3844,7 @@
 24016 killhouse UnitedStates_House 3
 24076 killhouse PsiCorps_House 3
 24076 killhouse SC1_House 3
+24076 killhouse SC2_House 3
 24076 killhouse Allied1_House 3
 24076 killhouse Allied2_House 3
 24076 killhouse Guild1_House 3
@@ -3529,6 +3855,7 @@
 24076 killhouse UnitedStates_House 3
 24136 killhouse PsiCorps_House 3
 24136 killhouse SC1_House 3
+24136 killhouse SC2_House 3
 24136 killhouse Allied1_House 3
 24136 killhouse Allied2_House 3
 24136 killhouse Guild1_House 3
@@ -3539,6 +3866,7 @@
 24136 killhouse UnitedStates_House 3
 24196 killhouse PsiCorps_House 3
 24196 killhouse SC1_House 3
+24196 killhouse SC2_House 3
 24196 killhouse Allied1_House 3
 24196 killhouse Allied2_House 3
 24196 killhouse Guild1_House 3
@@ -3549,6 +3877,7 @@
 24196 killhouse UnitedStates_House 3
 24256 killhouse PsiCorps_House 3
 24256 killhouse SC1_House 3
+24256 killhouse SC2_House 3
 24256 killhouse Allied1_House 3
 24256 killhouse Allied2_House 3
 24256 killhouse Guild1_House 3
@@ -3559,6 +3888,7 @@
 24256 killhouse UnitedStates_House 3
 24316 killhouse PsiCorps_House 3
 24316 killhouse SC1_House 3
+24316 killhouse SC2_House 3
 24316 killhouse Allied1_House 3
 24316 killhouse Allied2_House 3
 24316 killhouse Guild1_House 3
@@ -3569,6 +3899,7 @@
 24316 killhouse UnitedStates_House 3
 24376 killhouse PsiCorps_House 3
 24376 killhouse SC1_House 3
+24376 killhouse SC2_House 3
 24376 killhouse Allied1_House 3
 24376 killhouse Allied2_House 3
 24376 killhouse Guild1_House 3
@@ -3579,6 +3910,7 @@
 24376 killhouse UnitedStates_House 3
 24436 killhouse PsiCorps_House 3
 24436 killhouse SC1_House 3
+24436 killhouse SC2_House 3
 24436 killhouse Allied1_House 3
 24436 killhouse Allied2_House 3
 24436 killhouse Guild1_House 3
@@ -3589,6 +3921,7 @@
 24436 killhouse UnitedStates_House 3
 24496 killhouse PsiCorps_House 3
 24496 killhouse SC1_House 3
+24496 killhouse SC2_House 3
 24496 killhouse Allied1_House 3
 24496 killhouse Allied2_House 3
 24496 killhouse Guild1_House 3
@@ -3599,6 +3932,7 @@
 24496 killhouse UnitedStates_House 3
 24556 killhouse PsiCorps_House 3
 24556 killhouse SC1_House 3
+24556 killhouse SC2_House 3
 24556 killhouse Allied1_House 3
 24556 killhouse Allied2_House 3
 24556 killhouse Guild1_House 3
@@ -3609,6 +3943,7 @@
 24556 killhouse UnitedStates_House 3
 24616 killhouse PsiCorps_House 3
 24616 killhouse SC1_House 3
+24616 killhouse SC2_House 3
 24616 killhouse Allied1_House 3
 24616 killhouse Allied2_House 3
 24616 killhouse Guild1_House 3
@@ -3619,6 +3954,7 @@
 24616 killhouse UnitedStates_House 3
 24676 killhouse PsiCorps_House 3
 24676 killhouse SC1_House 3
+24676 killhouse SC2_House 3
 24676 killhouse Allied1_House 3
 24676 killhouse Allied2_House 3
 24676 killhouse Guild1_House 3
@@ -3627,6 +3963,3366 @@
 24676 killhouse AirAllied_House 3
 24676 killhouse Latin_House 3
 24676 killhouse UnitedStates_House 3
-24716 waittrigger 01000383 6000
-24717 waittrigger 01000600 1500
-25018 quit
+24716 waittrigger 01000383 60
+24717 killhouse PsiCorps_House 3
+24717 killhouse SC1_House 3
+24717 killhouse SC2_House 3
+24717 killhouse Allied1_House 3
+24717 killhouse Allied2_House 3
+24717 killhouse Guild1_House 3
+24717 killhouse Mind_Reader_House 3
+24717 killhouse AirPC_House 3
+24717 killhouse AirAllied_House 3
+24717 killhouse Latin_House 3
+24717 killhouse UnitedStates_House 3
+24717 produce YENGINEER
+24717 capture YENGINEER 154 125 1
+24718 waittrigger 01000383 60
+24719 killhouse PsiCorps_House 3
+24719 killhouse SC1_House 3
+24719 killhouse SC2_House 3
+24719 killhouse Allied1_House 3
+24719 killhouse Allied2_House 3
+24719 killhouse Guild1_House 3
+24719 killhouse Mind_Reader_House 3
+24719 killhouse AirPC_House 3
+24719 killhouse AirAllied_House 3
+24719 killhouse Latin_House 3
+24719 killhouse UnitedStates_House 3
+24719 produce YENGINEER
+24719 capture YENGINEER 154 131 1
+24720 waittrigger 01000383 60
+24721 killhouse PsiCorps_House 3
+24721 killhouse SC1_House 3
+24721 killhouse SC2_House 3
+24721 killhouse Allied1_House 3
+24721 killhouse Allied2_House 3
+24721 killhouse Guild1_House 3
+24721 killhouse Mind_Reader_House 3
+24721 killhouse AirPC_House 3
+24721 killhouse AirAllied_House 3
+24721 killhouse Latin_House 3
+24721 killhouse UnitedStates_House 3
+24721 produce YENGINEER
+24721 capture YENGINEER 151 185 1
+24722 waittrigger 01000383 60
+24723 killhouse PsiCorps_House 3
+24723 killhouse SC1_House 3
+24723 killhouse SC2_House 3
+24723 killhouse Allied1_House 3
+24723 killhouse Allied2_House 3
+24723 killhouse Guild1_House 3
+24723 killhouse Mind_Reader_House 3
+24723 killhouse AirPC_House 3
+24723 killhouse AirAllied_House 3
+24723 killhouse Latin_House 3
+24723 killhouse UnitedStates_House 3
+24723 produce YENGINEER
+24723 capture YENGINEER 151 180 1
+24724 waittrigger 01000383 60
+24725 killhouse PsiCorps_House 3
+24725 killhouse SC1_House 3
+24725 killhouse SC2_House 3
+24725 killhouse Allied1_House 3
+24725 killhouse Allied2_House 3
+24725 killhouse Guild1_House 3
+24725 killhouse Mind_Reader_House 3
+24725 killhouse AirPC_House 3
+24725 killhouse AirAllied_House 3
+24725 killhouse Latin_House 3
+24725 killhouse UnitedStates_House 3
+24725 produce YENGINEER
+24725 capture YENGINEER 156 180 1
+24726 waittrigger 01000383 60
+24727 killhouse PsiCorps_House 3
+24727 killhouse SC1_House 3
+24727 killhouse SC2_House 3
+24727 killhouse Allied1_House 3
+24727 killhouse Allied2_House 3
+24727 killhouse Guild1_House 3
+24727 killhouse Mind_Reader_House 3
+24727 killhouse AirPC_House 3
+24727 killhouse AirAllied_House 3
+24727 killhouse Latin_House 3
+24727 killhouse UnitedStates_House 3
+24727 produce YENGINEER
+24727 capture YENGINEER 111 54 1
+24728 waittrigger 01000383 60
+24729 killhouse PsiCorps_House 3
+24729 killhouse SC1_House 3
+24729 killhouse SC2_House 3
+24729 killhouse Allied1_House 3
+24729 killhouse Allied2_House 3
+24729 killhouse Guild1_House 3
+24729 killhouse Mind_Reader_House 3
+24729 killhouse AirPC_House 3
+24729 killhouse AirAllied_House 3
+24729 killhouse Latin_House 3
+24729 killhouse UnitedStates_House 3
+24729 produce YENGINEER
+24729 capture YENGINEER 116 54 1
+24730 waittrigger 01000383 60
+24731 killhouse PsiCorps_House 3
+24731 killhouse SC1_House 3
+24731 killhouse SC2_House 3
+24731 killhouse Allied1_House 3
+24731 killhouse Allied2_House 3
+24731 killhouse Guild1_House 3
+24731 killhouse Mind_Reader_House 3
+24731 killhouse AirPC_House 3
+24731 killhouse AirAllied_House 3
+24731 killhouse Latin_House 3
+24731 killhouse UnitedStates_House 3
+24731 produce YENGINEER
+24731 capture YENGINEER 111 48 1
+24732 waittrigger 01000383 60
+24733 killhouse PsiCorps_House 3
+24733 killhouse SC1_House 3
+24733 killhouse SC2_House 3
+24733 killhouse Allied1_House 3
+24733 killhouse Allied2_House 3
+24733 killhouse Guild1_House 3
+24733 killhouse Mind_Reader_House 3
+24733 killhouse AirPC_House 3
+24733 killhouse AirAllied_House 3
+24733 killhouse Latin_House 3
+24733 killhouse UnitedStates_House 3
+24733 produce YENGINEER
+24733 capture YENGINEER 116 48 1
+24734 waittrigger 01000383 60
+24735 killhouse PsiCorps_House 3
+24735 killhouse SC1_House 3
+24735 killhouse SC2_House 3
+24735 killhouse Allied1_House 3
+24735 killhouse Allied2_House 3
+24735 killhouse Guild1_House 3
+24735 killhouse Mind_Reader_House 3
+24735 killhouse AirPC_House 3
+24735 killhouse AirAllied_House 3
+24735 killhouse Latin_House 3
+24735 killhouse UnitedStates_House 3
+24735 produce YENGINEER
+24735 capture YENGINEER 154 125 1
+24736 waittrigger 01000383 60
+24737 killhouse PsiCorps_House 3
+24737 killhouse SC1_House 3
+24737 killhouse SC2_House 3
+24737 killhouse Allied1_House 3
+24737 killhouse Allied2_House 3
+24737 killhouse Guild1_House 3
+24737 killhouse Mind_Reader_House 3
+24737 killhouse AirPC_House 3
+24737 killhouse AirAllied_House 3
+24737 killhouse Latin_House 3
+24737 killhouse UnitedStates_House 3
+24737 produce YENGINEER
+24737 capture YENGINEER 154 131 1
+24738 waittrigger 01000383 60
+24739 killhouse PsiCorps_House 3
+24739 killhouse SC1_House 3
+24739 killhouse SC2_House 3
+24739 killhouse Allied1_House 3
+24739 killhouse Allied2_House 3
+24739 killhouse Guild1_House 3
+24739 killhouse Mind_Reader_House 3
+24739 killhouse AirPC_House 3
+24739 killhouse AirAllied_House 3
+24739 killhouse Latin_House 3
+24739 killhouse UnitedStates_House 3
+24739 produce YENGINEER
+24739 capture YENGINEER 151 185 1
+24740 waittrigger 01000383 60
+24741 killhouse PsiCorps_House 3
+24741 killhouse SC1_House 3
+24741 killhouse SC2_House 3
+24741 killhouse Allied1_House 3
+24741 killhouse Allied2_House 3
+24741 killhouse Guild1_House 3
+24741 killhouse Mind_Reader_House 3
+24741 killhouse AirPC_House 3
+24741 killhouse AirAllied_House 3
+24741 killhouse Latin_House 3
+24741 killhouse UnitedStates_House 3
+24741 produce YENGINEER
+24741 capture YENGINEER 151 180 1
+24742 waittrigger 01000383 60
+24743 killhouse PsiCorps_House 3
+24743 killhouse SC1_House 3
+24743 killhouse SC2_House 3
+24743 killhouse Allied1_House 3
+24743 killhouse Allied2_House 3
+24743 killhouse Guild1_House 3
+24743 killhouse Mind_Reader_House 3
+24743 killhouse AirPC_House 3
+24743 killhouse AirAllied_House 3
+24743 killhouse Latin_House 3
+24743 killhouse UnitedStates_House 3
+24743 produce YENGINEER
+24743 capture YENGINEER 156 180 1
+24744 waittrigger 01000383 60
+24745 killhouse PsiCorps_House 3
+24745 killhouse SC1_House 3
+24745 killhouse SC2_House 3
+24745 killhouse Allied1_House 3
+24745 killhouse Allied2_House 3
+24745 killhouse Guild1_House 3
+24745 killhouse Mind_Reader_House 3
+24745 killhouse AirPC_House 3
+24745 killhouse AirAllied_House 3
+24745 killhouse Latin_House 3
+24745 killhouse UnitedStates_House 3
+24745 produce YENGINEER
+24745 capture YENGINEER 111 54 1
+24746 waittrigger 01000383 60
+24747 killhouse PsiCorps_House 3
+24747 killhouse SC1_House 3
+24747 killhouse SC2_House 3
+24747 killhouse Allied1_House 3
+24747 killhouse Allied2_House 3
+24747 killhouse Guild1_House 3
+24747 killhouse Mind_Reader_House 3
+24747 killhouse AirPC_House 3
+24747 killhouse AirAllied_House 3
+24747 killhouse Latin_House 3
+24747 killhouse UnitedStates_House 3
+24747 produce YENGINEER
+24747 capture YENGINEER 116 54 1
+24748 waittrigger 01000383 60
+24749 killhouse PsiCorps_House 3
+24749 killhouse SC1_House 3
+24749 killhouse SC2_House 3
+24749 killhouse Allied1_House 3
+24749 killhouse Allied2_House 3
+24749 killhouse Guild1_House 3
+24749 killhouse Mind_Reader_House 3
+24749 killhouse AirPC_House 3
+24749 killhouse AirAllied_House 3
+24749 killhouse Latin_House 3
+24749 killhouse UnitedStates_House 3
+24749 produce YENGINEER
+24749 capture YENGINEER 111 48 1
+24750 waittrigger 01000383 60
+24751 killhouse PsiCorps_House 3
+24751 killhouse SC1_House 3
+24751 killhouse SC2_House 3
+24751 killhouse Allied1_House 3
+24751 killhouse Allied2_House 3
+24751 killhouse Guild1_House 3
+24751 killhouse Mind_Reader_House 3
+24751 killhouse AirPC_House 3
+24751 killhouse AirAllied_House 3
+24751 killhouse Latin_House 3
+24751 killhouse UnitedStates_House 3
+24751 produce YENGINEER
+24751 capture YENGINEER 116 48 1
+24752 waittrigger 01000383 60
+24753 killhouse PsiCorps_House 3
+24753 killhouse SC1_House 3
+24753 killhouse SC2_House 3
+24753 killhouse Allied1_House 3
+24753 killhouse Allied2_House 3
+24753 killhouse Guild1_House 3
+24753 killhouse Mind_Reader_House 3
+24753 killhouse AirPC_House 3
+24753 killhouse AirAllied_House 3
+24753 killhouse Latin_House 3
+24753 killhouse UnitedStates_House 3
+24753 produce YENGINEER
+24753 capture YENGINEER 154 125 1
+24754 waittrigger 01000383 60
+24755 killhouse PsiCorps_House 3
+24755 killhouse SC1_House 3
+24755 killhouse SC2_House 3
+24755 killhouse Allied1_House 3
+24755 killhouse Allied2_House 3
+24755 killhouse Guild1_House 3
+24755 killhouse Mind_Reader_House 3
+24755 killhouse AirPC_House 3
+24755 killhouse AirAllied_House 3
+24755 killhouse Latin_House 3
+24755 killhouse UnitedStates_House 3
+24755 produce YENGINEER
+24755 capture YENGINEER 154 131 1
+24756 waittrigger 01000383 60
+24757 killhouse PsiCorps_House 3
+24757 killhouse SC1_House 3
+24757 killhouse SC2_House 3
+24757 killhouse Allied1_House 3
+24757 killhouse Allied2_House 3
+24757 killhouse Guild1_House 3
+24757 killhouse Mind_Reader_House 3
+24757 killhouse AirPC_House 3
+24757 killhouse AirAllied_House 3
+24757 killhouse Latin_House 3
+24757 killhouse UnitedStates_House 3
+24757 produce YENGINEER
+24757 capture YENGINEER 151 185 1
+24758 waittrigger 01000383 60
+24759 killhouse PsiCorps_House 3
+24759 killhouse SC1_House 3
+24759 killhouse SC2_House 3
+24759 killhouse Allied1_House 3
+24759 killhouse Allied2_House 3
+24759 killhouse Guild1_House 3
+24759 killhouse Mind_Reader_House 3
+24759 killhouse AirPC_House 3
+24759 killhouse AirAllied_House 3
+24759 killhouse Latin_House 3
+24759 killhouse UnitedStates_House 3
+24759 produce YENGINEER
+24759 capture YENGINEER 151 180 1
+24760 waittrigger 01000383 60
+24761 killhouse PsiCorps_House 3
+24761 killhouse SC1_House 3
+24761 killhouse SC2_House 3
+24761 killhouse Allied1_House 3
+24761 killhouse Allied2_House 3
+24761 killhouse Guild1_House 3
+24761 killhouse Mind_Reader_House 3
+24761 killhouse AirPC_House 3
+24761 killhouse AirAllied_House 3
+24761 killhouse Latin_House 3
+24761 killhouse UnitedStates_House 3
+24761 produce YENGINEER
+24761 capture YENGINEER 156 180 1
+24762 waittrigger 01000383 60
+24763 killhouse PsiCorps_House 3
+24763 killhouse SC1_House 3
+24763 killhouse SC2_House 3
+24763 killhouse Allied1_House 3
+24763 killhouse Allied2_House 3
+24763 killhouse Guild1_House 3
+24763 killhouse Mind_Reader_House 3
+24763 killhouse AirPC_House 3
+24763 killhouse AirAllied_House 3
+24763 killhouse Latin_House 3
+24763 killhouse UnitedStates_House 3
+24763 produce YENGINEER
+24763 capture YENGINEER 111 54 1
+24764 waittrigger 01000383 60
+24765 killhouse PsiCorps_House 3
+24765 killhouse SC1_House 3
+24765 killhouse SC2_House 3
+24765 killhouse Allied1_House 3
+24765 killhouse Allied2_House 3
+24765 killhouse Guild1_House 3
+24765 killhouse Mind_Reader_House 3
+24765 killhouse AirPC_House 3
+24765 killhouse AirAllied_House 3
+24765 killhouse Latin_House 3
+24765 killhouse UnitedStates_House 3
+24765 produce YENGINEER
+24765 capture YENGINEER 116 54 1
+24766 waittrigger 01000383 60
+24767 killhouse PsiCorps_House 3
+24767 killhouse SC1_House 3
+24767 killhouse SC2_House 3
+24767 killhouse Allied1_House 3
+24767 killhouse Allied2_House 3
+24767 killhouse Guild1_House 3
+24767 killhouse Mind_Reader_House 3
+24767 killhouse AirPC_House 3
+24767 killhouse AirAllied_House 3
+24767 killhouse Latin_House 3
+24767 killhouse UnitedStates_House 3
+24767 produce YENGINEER
+24767 capture YENGINEER 111 48 1
+24768 waittrigger 01000383 60
+24769 killhouse PsiCorps_House 3
+24769 killhouse SC1_House 3
+24769 killhouse SC2_House 3
+24769 killhouse Allied1_House 3
+24769 killhouse Allied2_House 3
+24769 killhouse Guild1_House 3
+24769 killhouse Mind_Reader_House 3
+24769 killhouse AirPC_House 3
+24769 killhouse AirAllied_House 3
+24769 killhouse Latin_House 3
+24769 killhouse UnitedStates_House 3
+24769 produce YENGINEER
+24769 capture YENGINEER 116 48 1
+24770 waittrigger 01000383 60
+24771 killhouse PsiCorps_House 3
+24771 killhouse SC1_House 3
+24771 killhouse SC2_House 3
+24771 killhouse Allied1_House 3
+24771 killhouse Allied2_House 3
+24771 killhouse Guild1_House 3
+24771 killhouse Mind_Reader_House 3
+24771 killhouse AirPC_House 3
+24771 killhouse AirAllied_House 3
+24771 killhouse Latin_House 3
+24771 killhouse UnitedStates_House 3
+24771 produce YENGINEER
+24771 capture YENGINEER 154 125 1
+24772 waittrigger 01000383 60
+24773 killhouse PsiCorps_House 3
+24773 killhouse SC1_House 3
+24773 killhouse SC2_House 3
+24773 killhouse Allied1_House 3
+24773 killhouse Allied2_House 3
+24773 killhouse Guild1_House 3
+24773 killhouse Mind_Reader_House 3
+24773 killhouse AirPC_House 3
+24773 killhouse AirAllied_House 3
+24773 killhouse Latin_House 3
+24773 killhouse UnitedStates_House 3
+24773 produce YENGINEER
+24773 capture YENGINEER 154 131 1
+24774 waittrigger 01000383 60
+24775 killhouse PsiCorps_House 3
+24775 killhouse SC1_House 3
+24775 killhouse SC2_House 3
+24775 killhouse Allied1_House 3
+24775 killhouse Allied2_House 3
+24775 killhouse Guild1_House 3
+24775 killhouse Mind_Reader_House 3
+24775 killhouse AirPC_House 3
+24775 killhouse AirAllied_House 3
+24775 killhouse Latin_House 3
+24775 killhouse UnitedStates_House 3
+24775 produce YENGINEER
+24775 capture YENGINEER 151 185 1
+24776 waittrigger 01000383 60
+24777 killhouse PsiCorps_House 3
+24777 killhouse SC1_House 3
+24777 killhouse SC2_House 3
+24777 killhouse Allied1_House 3
+24777 killhouse Allied2_House 3
+24777 killhouse Guild1_House 3
+24777 killhouse Mind_Reader_House 3
+24777 killhouse AirPC_House 3
+24777 killhouse AirAllied_House 3
+24777 killhouse Latin_House 3
+24777 killhouse UnitedStates_House 3
+24777 produce YENGINEER
+24777 capture YENGINEER 151 180 1
+24778 waittrigger 01000383 60
+24779 killhouse PsiCorps_House 3
+24779 killhouse SC1_House 3
+24779 killhouse SC2_House 3
+24779 killhouse Allied1_House 3
+24779 killhouse Allied2_House 3
+24779 killhouse Guild1_House 3
+24779 killhouse Mind_Reader_House 3
+24779 killhouse AirPC_House 3
+24779 killhouse AirAllied_House 3
+24779 killhouse Latin_House 3
+24779 killhouse UnitedStates_House 3
+24779 produce YENGINEER
+24779 capture YENGINEER 156 180 1
+24780 waittrigger 01000383 60
+24781 killhouse PsiCorps_House 3
+24781 killhouse SC1_House 3
+24781 killhouse SC2_House 3
+24781 killhouse Allied1_House 3
+24781 killhouse Allied2_House 3
+24781 killhouse Guild1_House 3
+24781 killhouse Mind_Reader_House 3
+24781 killhouse AirPC_House 3
+24781 killhouse AirAllied_House 3
+24781 killhouse Latin_House 3
+24781 killhouse UnitedStates_House 3
+24781 produce YENGINEER
+24781 capture YENGINEER 111 54 1
+24782 waittrigger 01000383 60
+24783 killhouse PsiCorps_House 3
+24783 killhouse SC1_House 3
+24783 killhouse SC2_House 3
+24783 killhouse Allied1_House 3
+24783 killhouse Allied2_House 3
+24783 killhouse Guild1_House 3
+24783 killhouse Mind_Reader_House 3
+24783 killhouse AirPC_House 3
+24783 killhouse AirAllied_House 3
+24783 killhouse Latin_House 3
+24783 killhouse UnitedStates_House 3
+24783 produce YENGINEER
+24783 capture YENGINEER 116 54 1
+24784 waittrigger 01000383 60
+24785 killhouse PsiCorps_House 3
+24785 killhouse SC1_House 3
+24785 killhouse SC2_House 3
+24785 killhouse Allied1_House 3
+24785 killhouse Allied2_House 3
+24785 killhouse Guild1_House 3
+24785 killhouse Mind_Reader_House 3
+24785 killhouse AirPC_House 3
+24785 killhouse AirAllied_House 3
+24785 killhouse Latin_House 3
+24785 killhouse UnitedStates_House 3
+24785 produce YENGINEER
+24785 capture YENGINEER 111 48 1
+24786 waittrigger 01000383 60
+24787 killhouse PsiCorps_House 3
+24787 killhouse SC1_House 3
+24787 killhouse SC2_House 3
+24787 killhouse Allied1_House 3
+24787 killhouse Allied2_House 3
+24787 killhouse Guild1_House 3
+24787 killhouse Mind_Reader_House 3
+24787 killhouse AirPC_House 3
+24787 killhouse AirAllied_House 3
+24787 killhouse Latin_House 3
+24787 killhouse UnitedStates_House 3
+24787 produce YENGINEER
+24787 capture YENGINEER 116 48 1
+24788 waittrigger 01000383 60
+24789 killhouse PsiCorps_House 3
+24789 killhouse SC1_House 3
+24789 killhouse SC2_House 3
+24789 killhouse Allied1_House 3
+24789 killhouse Allied2_House 3
+24789 killhouse Guild1_House 3
+24789 killhouse Mind_Reader_House 3
+24789 killhouse AirPC_House 3
+24789 killhouse AirAllied_House 3
+24789 killhouse Latin_House 3
+24789 killhouse UnitedStates_House 3
+24789 produce YENGINEER
+24789 capture YENGINEER 154 125 1
+24790 waittrigger 01000383 60
+24791 killhouse PsiCorps_House 3
+24791 killhouse SC1_House 3
+24791 killhouse SC2_House 3
+24791 killhouse Allied1_House 3
+24791 killhouse Allied2_House 3
+24791 killhouse Guild1_House 3
+24791 killhouse Mind_Reader_House 3
+24791 killhouse AirPC_House 3
+24791 killhouse AirAllied_House 3
+24791 killhouse Latin_House 3
+24791 killhouse UnitedStates_House 3
+24791 produce YENGINEER
+24791 capture YENGINEER 154 131 1
+24792 waittrigger 01000383 60
+24793 killhouse PsiCorps_House 3
+24793 killhouse SC1_House 3
+24793 killhouse SC2_House 3
+24793 killhouse Allied1_House 3
+24793 killhouse Allied2_House 3
+24793 killhouse Guild1_House 3
+24793 killhouse Mind_Reader_House 3
+24793 killhouse AirPC_House 3
+24793 killhouse AirAllied_House 3
+24793 killhouse Latin_House 3
+24793 killhouse UnitedStates_House 3
+24793 produce YENGINEER
+24793 capture YENGINEER 151 185 1
+24794 waittrigger 01000383 60
+24795 killhouse PsiCorps_House 3
+24795 killhouse SC1_House 3
+24795 killhouse SC2_House 3
+24795 killhouse Allied1_House 3
+24795 killhouse Allied2_House 3
+24795 killhouse Guild1_House 3
+24795 killhouse Mind_Reader_House 3
+24795 killhouse AirPC_House 3
+24795 killhouse AirAllied_House 3
+24795 killhouse Latin_House 3
+24795 killhouse UnitedStates_House 3
+24795 produce YENGINEER
+24795 capture YENGINEER 151 180 1
+24796 waittrigger 01000383 60
+24797 killhouse PsiCorps_House 3
+24797 killhouse SC1_House 3
+24797 killhouse SC2_House 3
+24797 killhouse Allied1_House 3
+24797 killhouse Allied2_House 3
+24797 killhouse Guild1_House 3
+24797 killhouse Mind_Reader_House 3
+24797 killhouse AirPC_House 3
+24797 killhouse AirAllied_House 3
+24797 killhouse Latin_House 3
+24797 killhouse UnitedStates_House 3
+24797 produce YENGINEER
+24797 capture YENGINEER 156 180 1
+24798 waittrigger 01000383 60
+24799 killhouse PsiCorps_House 3
+24799 killhouse SC1_House 3
+24799 killhouse SC2_House 3
+24799 killhouse Allied1_House 3
+24799 killhouse Allied2_House 3
+24799 killhouse Guild1_House 3
+24799 killhouse Mind_Reader_House 3
+24799 killhouse AirPC_House 3
+24799 killhouse AirAllied_House 3
+24799 killhouse Latin_House 3
+24799 killhouse UnitedStates_House 3
+24799 produce YENGINEER
+24799 capture YENGINEER 111 54 1
+24800 waittrigger 01000383 60
+24801 killhouse PsiCorps_House 3
+24801 killhouse SC1_House 3
+24801 killhouse SC2_House 3
+24801 killhouse Allied1_House 3
+24801 killhouse Allied2_House 3
+24801 killhouse Guild1_House 3
+24801 killhouse Mind_Reader_House 3
+24801 killhouse AirPC_House 3
+24801 killhouse AirAllied_House 3
+24801 killhouse Latin_House 3
+24801 killhouse UnitedStates_House 3
+24801 produce YENGINEER
+24801 capture YENGINEER 116 54 1
+24802 waittrigger 01000383 60
+24803 killhouse PsiCorps_House 3
+24803 killhouse SC1_House 3
+24803 killhouse SC2_House 3
+24803 killhouse Allied1_House 3
+24803 killhouse Allied2_House 3
+24803 killhouse Guild1_House 3
+24803 killhouse Mind_Reader_House 3
+24803 killhouse AirPC_House 3
+24803 killhouse AirAllied_House 3
+24803 killhouse Latin_House 3
+24803 killhouse UnitedStates_House 3
+24803 produce YENGINEER
+24803 capture YENGINEER 111 48 1
+24804 waittrigger 01000383 60
+24805 killhouse PsiCorps_House 3
+24805 killhouse SC1_House 3
+24805 killhouse SC2_House 3
+24805 killhouse Allied1_House 3
+24805 killhouse Allied2_House 3
+24805 killhouse Guild1_House 3
+24805 killhouse Mind_Reader_House 3
+24805 killhouse AirPC_House 3
+24805 killhouse AirAllied_House 3
+24805 killhouse Latin_House 3
+24805 killhouse UnitedStates_House 3
+24805 produce YENGINEER
+24805 capture YENGINEER 116 48 1
+24806 waittrigger 01000383 60
+24807 killhouse PsiCorps_House 3
+24807 killhouse SC1_House 3
+24807 killhouse SC2_House 3
+24807 killhouse Allied1_House 3
+24807 killhouse Allied2_House 3
+24807 killhouse Guild1_House 3
+24807 killhouse Mind_Reader_House 3
+24807 killhouse AirPC_House 3
+24807 killhouse AirAllied_House 3
+24807 killhouse Latin_House 3
+24807 killhouse UnitedStates_House 3
+24807 produce YENGINEER
+24807 capture YENGINEER 154 125 1
+24808 waittrigger 01000383 60
+24809 killhouse PsiCorps_House 3
+24809 killhouse SC1_House 3
+24809 killhouse SC2_House 3
+24809 killhouse Allied1_House 3
+24809 killhouse Allied2_House 3
+24809 killhouse Guild1_House 3
+24809 killhouse Mind_Reader_House 3
+24809 killhouse AirPC_House 3
+24809 killhouse AirAllied_House 3
+24809 killhouse Latin_House 3
+24809 killhouse UnitedStates_House 3
+24809 produce YENGINEER
+24809 capture YENGINEER 154 131 1
+24810 waittrigger 01000383 60
+24811 killhouse PsiCorps_House 3
+24811 killhouse SC1_House 3
+24811 killhouse SC2_House 3
+24811 killhouse Allied1_House 3
+24811 killhouse Allied2_House 3
+24811 killhouse Guild1_House 3
+24811 killhouse Mind_Reader_House 3
+24811 killhouse AirPC_House 3
+24811 killhouse AirAllied_House 3
+24811 killhouse Latin_House 3
+24811 killhouse UnitedStates_House 3
+24811 produce YENGINEER
+24811 capture YENGINEER 151 185 1
+24812 waittrigger 01000383 60
+24813 killhouse PsiCorps_House 3
+24813 killhouse SC1_House 3
+24813 killhouse SC2_House 3
+24813 killhouse Allied1_House 3
+24813 killhouse Allied2_House 3
+24813 killhouse Guild1_House 3
+24813 killhouse Mind_Reader_House 3
+24813 killhouse AirPC_House 3
+24813 killhouse AirAllied_House 3
+24813 killhouse Latin_House 3
+24813 killhouse UnitedStates_House 3
+24813 produce YENGINEER
+24813 capture YENGINEER 151 180 1
+24814 waittrigger 01000383 60
+24815 killhouse PsiCorps_House 3
+24815 killhouse SC1_House 3
+24815 killhouse SC2_House 3
+24815 killhouse Allied1_House 3
+24815 killhouse Allied2_House 3
+24815 killhouse Guild1_House 3
+24815 killhouse Mind_Reader_House 3
+24815 killhouse AirPC_House 3
+24815 killhouse AirAllied_House 3
+24815 killhouse Latin_House 3
+24815 killhouse UnitedStates_House 3
+24815 produce YENGINEER
+24815 capture YENGINEER 156 180 1
+24816 waittrigger 01000383 60
+24817 killhouse PsiCorps_House 3
+24817 killhouse SC1_House 3
+24817 killhouse SC2_House 3
+24817 killhouse Allied1_House 3
+24817 killhouse Allied2_House 3
+24817 killhouse Guild1_House 3
+24817 killhouse Mind_Reader_House 3
+24817 killhouse AirPC_House 3
+24817 killhouse AirAllied_House 3
+24817 killhouse Latin_House 3
+24817 killhouse UnitedStates_House 3
+24817 produce YENGINEER
+24817 capture YENGINEER 111 54 1
+24818 waittrigger 01000383 60
+24819 killhouse PsiCorps_House 3
+24819 killhouse SC1_House 3
+24819 killhouse SC2_House 3
+24819 killhouse Allied1_House 3
+24819 killhouse Allied2_House 3
+24819 killhouse Guild1_House 3
+24819 killhouse Mind_Reader_House 3
+24819 killhouse AirPC_House 3
+24819 killhouse AirAllied_House 3
+24819 killhouse Latin_House 3
+24819 killhouse UnitedStates_House 3
+24819 produce YENGINEER
+24819 capture YENGINEER 116 54 1
+24820 waittrigger 01000383 60
+24821 killhouse PsiCorps_House 3
+24821 killhouse SC1_House 3
+24821 killhouse SC2_House 3
+24821 killhouse Allied1_House 3
+24821 killhouse Allied2_House 3
+24821 killhouse Guild1_House 3
+24821 killhouse Mind_Reader_House 3
+24821 killhouse AirPC_House 3
+24821 killhouse AirAllied_House 3
+24821 killhouse Latin_House 3
+24821 killhouse UnitedStates_House 3
+24821 produce YENGINEER
+24821 capture YENGINEER 111 48 1
+24822 waittrigger 01000383 60
+24823 killhouse PsiCorps_House 3
+24823 killhouse SC1_House 3
+24823 killhouse SC2_House 3
+24823 killhouse Allied1_House 3
+24823 killhouse Allied2_House 3
+24823 killhouse Guild1_House 3
+24823 killhouse Mind_Reader_House 3
+24823 killhouse AirPC_House 3
+24823 killhouse AirAllied_House 3
+24823 killhouse Latin_House 3
+24823 killhouse UnitedStates_House 3
+24823 produce YENGINEER
+24823 capture YENGINEER 116 48 1
+24824 waittrigger 01000383 60
+24825 killhouse PsiCorps_House 3
+24825 killhouse SC1_House 3
+24825 killhouse SC2_House 3
+24825 killhouse Allied1_House 3
+24825 killhouse Allied2_House 3
+24825 killhouse Guild1_House 3
+24825 killhouse Mind_Reader_House 3
+24825 killhouse AirPC_House 3
+24825 killhouse AirAllied_House 3
+24825 killhouse Latin_House 3
+24825 killhouse UnitedStates_House 3
+24825 produce YENGINEER
+24825 capture YENGINEER 154 125 1
+24826 waittrigger 01000383 60
+24827 killhouse PsiCorps_House 3
+24827 killhouse SC1_House 3
+24827 killhouse SC2_House 3
+24827 killhouse Allied1_House 3
+24827 killhouse Allied2_House 3
+24827 killhouse Guild1_House 3
+24827 killhouse Mind_Reader_House 3
+24827 killhouse AirPC_House 3
+24827 killhouse AirAllied_House 3
+24827 killhouse Latin_House 3
+24827 killhouse UnitedStates_House 3
+24827 produce YENGINEER
+24827 capture YENGINEER 154 131 1
+24828 waittrigger 01000383 60
+24829 killhouse PsiCorps_House 3
+24829 killhouse SC1_House 3
+24829 killhouse SC2_House 3
+24829 killhouse Allied1_House 3
+24829 killhouse Allied2_House 3
+24829 killhouse Guild1_House 3
+24829 killhouse Mind_Reader_House 3
+24829 killhouse AirPC_House 3
+24829 killhouse AirAllied_House 3
+24829 killhouse Latin_House 3
+24829 killhouse UnitedStates_House 3
+24829 produce YENGINEER
+24829 capture YENGINEER 151 185 1
+24830 waittrigger 01000383 60
+24831 killhouse PsiCorps_House 3
+24831 killhouse SC1_House 3
+24831 killhouse SC2_House 3
+24831 killhouse Allied1_House 3
+24831 killhouse Allied2_House 3
+24831 killhouse Guild1_House 3
+24831 killhouse Mind_Reader_House 3
+24831 killhouse AirPC_House 3
+24831 killhouse AirAllied_House 3
+24831 killhouse Latin_House 3
+24831 killhouse UnitedStates_House 3
+24831 produce YENGINEER
+24831 capture YENGINEER 151 180 1
+24832 waittrigger 01000383 60
+24833 killhouse PsiCorps_House 3
+24833 killhouse SC1_House 3
+24833 killhouse SC2_House 3
+24833 killhouse Allied1_House 3
+24833 killhouse Allied2_House 3
+24833 killhouse Guild1_House 3
+24833 killhouse Mind_Reader_House 3
+24833 killhouse AirPC_House 3
+24833 killhouse AirAllied_House 3
+24833 killhouse Latin_House 3
+24833 killhouse UnitedStates_House 3
+24833 produce YENGINEER
+24833 capture YENGINEER 156 180 1
+24834 waittrigger 01000383 60
+24835 killhouse PsiCorps_House 3
+24835 killhouse SC1_House 3
+24835 killhouse SC2_House 3
+24835 killhouse Allied1_House 3
+24835 killhouse Allied2_House 3
+24835 killhouse Guild1_House 3
+24835 killhouse Mind_Reader_House 3
+24835 killhouse AirPC_House 3
+24835 killhouse AirAllied_House 3
+24835 killhouse Latin_House 3
+24835 killhouse UnitedStates_House 3
+24835 produce YENGINEER
+24835 capture YENGINEER 111 54 1
+24836 waittrigger 01000383 60
+24837 killhouse PsiCorps_House 3
+24837 killhouse SC1_House 3
+24837 killhouse SC2_House 3
+24837 killhouse Allied1_House 3
+24837 killhouse Allied2_House 3
+24837 killhouse Guild1_House 3
+24837 killhouse Mind_Reader_House 3
+24837 killhouse AirPC_House 3
+24837 killhouse AirAllied_House 3
+24837 killhouse Latin_House 3
+24837 killhouse UnitedStates_House 3
+24837 produce YENGINEER
+24837 capture YENGINEER 116 54 1
+24838 waittrigger 01000383 60
+24839 killhouse PsiCorps_House 3
+24839 killhouse SC1_House 3
+24839 killhouse SC2_House 3
+24839 killhouse Allied1_House 3
+24839 killhouse Allied2_House 3
+24839 killhouse Guild1_House 3
+24839 killhouse Mind_Reader_House 3
+24839 killhouse AirPC_House 3
+24839 killhouse AirAllied_House 3
+24839 killhouse Latin_House 3
+24839 killhouse UnitedStates_House 3
+24839 produce YENGINEER
+24839 capture YENGINEER 111 48 1
+24840 waittrigger 01000383 60
+24841 killhouse PsiCorps_House 3
+24841 killhouse SC1_House 3
+24841 killhouse SC2_House 3
+24841 killhouse Allied1_House 3
+24841 killhouse Allied2_House 3
+24841 killhouse Guild1_House 3
+24841 killhouse Mind_Reader_House 3
+24841 killhouse AirPC_House 3
+24841 killhouse AirAllied_House 3
+24841 killhouse Latin_House 3
+24841 killhouse UnitedStates_House 3
+24841 produce YENGINEER
+24841 capture YENGINEER 116 48 1
+24842 waittrigger 01000383 60
+24843 killhouse PsiCorps_House 3
+24843 killhouse SC1_House 3
+24843 killhouse SC2_House 3
+24843 killhouse Allied1_House 3
+24843 killhouse Allied2_House 3
+24843 killhouse Guild1_House 3
+24843 killhouse Mind_Reader_House 3
+24843 killhouse AirPC_House 3
+24843 killhouse AirAllied_House 3
+24843 killhouse Latin_House 3
+24843 killhouse UnitedStates_House 3
+24843 produce YENGINEER
+24843 capture YENGINEER 154 125 1
+24844 waittrigger 01000383 60
+24845 killhouse PsiCorps_House 3
+24845 killhouse SC1_House 3
+24845 killhouse SC2_House 3
+24845 killhouse Allied1_House 3
+24845 killhouse Allied2_House 3
+24845 killhouse Guild1_House 3
+24845 killhouse Mind_Reader_House 3
+24845 killhouse AirPC_House 3
+24845 killhouse AirAllied_House 3
+24845 killhouse Latin_House 3
+24845 killhouse UnitedStates_House 3
+24845 produce YENGINEER
+24845 capture YENGINEER 154 131 1
+24846 waittrigger 01000383 60
+24847 killhouse PsiCorps_House 3
+24847 killhouse SC1_House 3
+24847 killhouse SC2_House 3
+24847 killhouse Allied1_House 3
+24847 killhouse Allied2_House 3
+24847 killhouse Guild1_House 3
+24847 killhouse Mind_Reader_House 3
+24847 killhouse AirPC_House 3
+24847 killhouse AirAllied_House 3
+24847 killhouse Latin_House 3
+24847 killhouse UnitedStates_House 3
+24847 produce YENGINEER
+24847 capture YENGINEER 151 185 1
+24848 waittrigger 01000383 60
+24849 killhouse PsiCorps_House 3
+24849 killhouse SC1_House 3
+24849 killhouse SC2_House 3
+24849 killhouse Allied1_House 3
+24849 killhouse Allied2_House 3
+24849 killhouse Guild1_House 3
+24849 killhouse Mind_Reader_House 3
+24849 killhouse AirPC_House 3
+24849 killhouse AirAllied_House 3
+24849 killhouse Latin_House 3
+24849 killhouse UnitedStates_House 3
+24849 produce YENGINEER
+24849 capture YENGINEER 151 180 1
+24850 waittrigger 01000383 60
+24851 killhouse PsiCorps_House 3
+24851 killhouse SC1_House 3
+24851 killhouse SC2_House 3
+24851 killhouse Allied1_House 3
+24851 killhouse Allied2_House 3
+24851 killhouse Guild1_House 3
+24851 killhouse Mind_Reader_House 3
+24851 killhouse AirPC_House 3
+24851 killhouse AirAllied_House 3
+24851 killhouse Latin_House 3
+24851 killhouse UnitedStates_House 3
+24851 produce YENGINEER
+24851 capture YENGINEER 156 180 1
+24852 waittrigger 01000383 60
+24853 killhouse PsiCorps_House 3
+24853 killhouse SC1_House 3
+24853 killhouse SC2_House 3
+24853 killhouse Allied1_House 3
+24853 killhouse Allied2_House 3
+24853 killhouse Guild1_House 3
+24853 killhouse Mind_Reader_House 3
+24853 killhouse AirPC_House 3
+24853 killhouse AirAllied_House 3
+24853 killhouse Latin_House 3
+24853 killhouse UnitedStates_House 3
+24853 produce YENGINEER
+24853 capture YENGINEER 111 54 1
+24854 waittrigger 01000383 60
+24855 killhouse PsiCorps_House 3
+24855 killhouse SC1_House 3
+24855 killhouse SC2_House 3
+24855 killhouse Allied1_House 3
+24855 killhouse Allied2_House 3
+24855 killhouse Guild1_House 3
+24855 killhouse Mind_Reader_House 3
+24855 killhouse AirPC_House 3
+24855 killhouse AirAllied_House 3
+24855 killhouse Latin_House 3
+24855 killhouse UnitedStates_House 3
+24855 produce YENGINEER
+24855 capture YENGINEER 116 54 1
+24856 waittrigger 01000383 60
+24857 killhouse PsiCorps_House 3
+24857 killhouse SC1_House 3
+24857 killhouse SC2_House 3
+24857 killhouse Allied1_House 3
+24857 killhouse Allied2_House 3
+24857 killhouse Guild1_House 3
+24857 killhouse Mind_Reader_House 3
+24857 killhouse AirPC_House 3
+24857 killhouse AirAllied_House 3
+24857 killhouse Latin_House 3
+24857 killhouse UnitedStates_House 3
+24857 produce YENGINEER
+24857 capture YENGINEER 111 48 1
+24858 waittrigger 01000383 60
+24859 killhouse PsiCorps_House 3
+24859 killhouse SC1_House 3
+24859 killhouse SC2_House 3
+24859 killhouse Allied1_House 3
+24859 killhouse Allied2_House 3
+24859 killhouse Guild1_House 3
+24859 killhouse Mind_Reader_House 3
+24859 killhouse AirPC_House 3
+24859 killhouse AirAllied_House 3
+24859 killhouse Latin_House 3
+24859 killhouse UnitedStates_House 3
+24859 produce YENGINEER
+24859 capture YENGINEER 116 48 1
+24860 waittrigger 01000383 60
+24861 killhouse PsiCorps_House 3
+24861 killhouse SC1_House 3
+24861 killhouse SC2_House 3
+24861 killhouse Allied1_House 3
+24861 killhouse Allied2_House 3
+24861 killhouse Guild1_House 3
+24861 killhouse Mind_Reader_House 3
+24861 killhouse AirPC_House 3
+24861 killhouse AirAllied_House 3
+24861 killhouse Latin_House 3
+24861 killhouse UnitedStates_House 3
+24861 produce YENGINEER
+24861 capture YENGINEER 154 125 1
+24862 waittrigger 01000383 60
+24863 killhouse PsiCorps_House 3
+24863 killhouse SC1_House 3
+24863 killhouse SC2_House 3
+24863 killhouse Allied1_House 3
+24863 killhouse Allied2_House 3
+24863 killhouse Guild1_House 3
+24863 killhouse Mind_Reader_House 3
+24863 killhouse AirPC_House 3
+24863 killhouse AirAllied_House 3
+24863 killhouse Latin_House 3
+24863 killhouse UnitedStates_House 3
+24863 produce YENGINEER
+24863 capture YENGINEER 154 131 1
+24864 waittrigger 01000383 60
+24865 killhouse PsiCorps_House 3
+24865 killhouse SC1_House 3
+24865 killhouse SC2_House 3
+24865 killhouse Allied1_House 3
+24865 killhouse Allied2_House 3
+24865 killhouse Guild1_House 3
+24865 killhouse Mind_Reader_House 3
+24865 killhouse AirPC_House 3
+24865 killhouse AirAllied_House 3
+24865 killhouse Latin_House 3
+24865 killhouse UnitedStates_House 3
+24865 produce YENGINEER
+24865 capture YENGINEER 151 185 1
+24866 waittrigger 01000383 60
+24867 killhouse PsiCorps_House 3
+24867 killhouse SC1_House 3
+24867 killhouse SC2_House 3
+24867 killhouse Allied1_House 3
+24867 killhouse Allied2_House 3
+24867 killhouse Guild1_House 3
+24867 killhouse Mind_Reader_House 3
+24867 killhouse AirPC_House 3
+24867 killhouse AirAllied_House 3
+24867 killhouse Latin_House 3
+24867 killhouse UnitedStates_House 3
+24867 produce YENGINEER
+24867 capture YENGINEER 151 180 1
+24868 waittrigger 01000383 60
+24869 killhouse PsiCorps_House 3
+24869 killhouse SC1_House 3
+24869 killhouse SC2_House 3
+24869 killhouse Allied1_House 3
+24869 killhouse Allied2_House 3
+24869 killhouse Guild1_House 3
+24869 killhouse Mind_Reader_House 3
+24869 killhouse AirPC_House 3
+24869 killhouse AirAllied_House 3
+24869 killhouse Latin_House 3
+24869 killhouse UnitedStates_House 3
+24869 produce YENGINEER
+24869 capture YENGINEER 156 180 1
+24870 waittrigger 01000383 60
+24871 killhouse PsiCorps_House 3
+24871 killhouse SC1_House 3
+24871 killhouse SC2_House 3
+24871 killhouse Allied1_House 3
+24871 killhouse Allied2_House 3
+24871 killhouse Guild1_House 3
+24871 killhouse Mind_Reader_House 3
+24871 killhouse AirPC_House 3
+24871 killhouse AirAllied_House 3
+24871 killhouse Latin_House 3
+24871 killhouse UnitedStates_House 3
+24871 produce YENGINEER
+24871 capture YENGINEER 111 54 1
+24872 waittrigger 01000383 60
+24873 killhouse PsiCorps_House 3
+24873 killhouse SC1_House 3
+24873 killhouse SC2_House 3
+24873 killhouse Allied1_House 3
+24873 killhouse Allied2_House 3
+24873 killhouse Guild1_House 3
+24873 killhouse Mind_Reader_House 3
+24873 killhouse AirPC_House 3
+24873 killhouse AirAllied_House 3
+24873 killhouse Latin_House 3
+24873 killhouse UnitedStates_House 3
+24873 produce YENGINEER
+24873 capture YENGINEER 116 54 1
+24874 waittrigger 01000383 60
+24875 killhouse PsiCorps_House 3
+24875 killhouse SC1_House 3
+24875 killhouse SC2_House 3
+24875 killhouse Allied1_House 3
+24875 killhouse Allied2_House 3
+24875 killhouse Guild1_House 3
+24875 killhouse Mind_Reader_House 3
+24875 killhouse AirPC_House 3
+24875 killhouse AirAllied_House 3
+24875 killhouse Latin_House 3
+24875 killhouse UnitedStates_House 3
+24875 produce YENGINEER
+24875 capture YENGINEER 111 48 1
+24876 waittrigger 01000383 60
+24877 killhouse PsiCorps_House 3
+24877 killhouse SC1_House 3
+24877 killhouse SC2_House 3
+24877 killhouse Allied1_House 3
+24877 killhouse Allied2_House 3
+24877 killhouse Guild1_House 3
+24877 killhouse Mind_Reader_House 3
+24877 killhouse AirPC_House 3
+24877 killhouse AirAllied_House 3
+24877 killhouse Latin_House 3
+24877 killhouse UnitedStates_House 3
+24877 produce YENGINEER
+24877 capture YENGINEER 116 48 1
+24878 waittrigger 01000383 60
+24879 killhouse PsiCorps_House 3
+24879 killhouse SC1_House 3
+24879 killhouse SC2_House 3
+24879 killhouse Allied1_House 3
+24879 killhouse Allied2_House 3
+24879 killhouse Guild1_House 3
+24879 killhouse Mind_Reader_House 3
+24879 killhouse AirPC_House 3
+24879 killhouse AirAllied_House 3
+24879 killhouse Latin_House 3
+24879 killhouse UnitedStates_House 3
+24879 produce YENGINEER
+24879 capture YENGINEER 154 125 1
+24880 waittrigger 01000383 60
+24881 killhouse PsiCorps_House 3
+24881 killhouse SC1_House 3
+24881 killhouse SC2_House 3
+24881 killhouse Allied1_House 3
+24881 killhouse Allied2_House 3
+24881 killhouse Guild1_House 3
+24881 killhouse Mind_Reader_House 3
+24881 killhouse AirPC_House 3
+24881 killhouse AirAllied_House 3
+24881 killhouse Latin_House 3
+24881 killhouse UnitedStates_House 3
+24881 produce YENGINEER
+24881 capture YENGINEER 154 131 1
+24882 waittrigger 01000383 60
+24883 killhouse PsiCorps_House 3
+24883 killhouse SC1_House 3
+24883 killhouse SC2_House 3
+24883 killhouse Allied1_House 3
+24883 killhouse Allied2_House 3
+24883 killhouse Guild1_House 3
+24883 killhouse Mind_Reader_House 3
+24883 killhouse AirPC_House 3
+24883 killhouse AirAllied_House 3
+24883 killhouse Latin_House 3
+24883 killhouse UnitedStates_House 3
+24883 produce YENGINEER
+24883 capture YENGINEER 151 185 1
+24884 waittrigger 01000383 60
+24885 killhouse PsiCorps_House 3
+24885 killhouse SC1_House 3
+24885 killhouse SC2_House 3
+24885 killhouse Allied1_House 3
+24885 killhouse Allied2_House 3
+24885 killhouse Guild1_House 3
+24885 killhouse Mind_Reader_House 3
+24885 killhouse AirPC_House 3
+24885 killhouse AirAllied_House 3
+24885 killhouse Latin_House 3
+24885 killhouse UnitedStates_House 3
+24885 produce YENGINEER
+24885 capture YENGINEER 151 180 1
+24886 waittrigger 01000383 60
+24887 killhouse PsiCorps_House 3
+24887 killhouse SC1_House 3
+24887 killhouse SC2_House 3
+24887 killhouse Allied1_House 3
+24887 killhouse Allied2_House 3
+24887 killhouse Guild1_House 3
+24887 killhouse Mind_Reader_House 3
+24887 killhouse AirPC_House 3
+24887 killhouse AirAllied_House 3
+24887 killhouse Latin_House 3
+24887 killhouse UnitedStates_House 3
+24887 produce YENGINEER
+24887 capture YENGINEER 156 180 1
+24888 waittrigger 01000383 60
+24889 killhouse PsiCorps_House 3
+24889 killhouse SC1_House 3
+24889 killhouse SC2_House 3
+24889 killhouse Allied1_House 3
+24889 killhouse Allied2_House 3
+24889 killhouse Guild1_House 3
+24889 killhouse Mind_Reader_House 3
+24889 killhouse AirPC_House 3
+24889 killhouse AirAllied_House 3
+24889 killhouse Latin_House 3
+24889 killhouse UnitedStates_House 3
+24889 produce YENGINEER
+24889 capture YENGINEER 111 54 1
+24890 waittrigger 01000383 60
+24891 killhouse PsiCorps_House 3
+24891 killhouse SC1_House 3
+24891 killhouse SC2_House 3
+24891 killhouse Allied1_House 3
+24891 killhouse Allied2_House 3
+24891 killhouse Guild1_House 3
+24891 killhouse Mind_Reader_House 3
+24891 killhouse AirPC_House 3
+24891 killhouse AirAllied_House 3
+24891 killhouse Latin_House 3
+24891 killhouse UnitedStates_House 3
+24891 produce YENGINEER
+24891 capture YENGINEER 116 54 1
+24892 waittrigger 01000383 60
+24893 killhouse PsiCorps_House 3
+24893 killhouse SC1_House 3
+24893 killhouse SC2_House 3
+24893 killhouse Allied1_House 3
+24893 killhouse Allied2_House 3
+24893 killhouse Guild1_House 3
+24893 killhouse Mind_Reader_House 3
+24893 killhouse AirPC_House 3
+24893 killhouse AirAllied_House 3
+24893 killhouse Latin_House 3
+24893 killhouse UnitedStates_House 3
+24893 produce YENGINEER
+24893 capture YENGINEER 111 48 1
+24894 waittrigger 01000383 60
+24895 killhouse PsiCorps_House 3
+24895 killhouse SC1_House 3
+24895 killhouse SC2_House 3
+24895 killhouse Allied1_House 3
+24895 killhouse Allied2_House 3
+24895 killhouse Guild1_House 3
+24895 killhouse Mind_Reader_House 3
+24895 killhouse AirPC_House 3
+24895 killhouse AirAllied_House 3
+24895 killhouse Latin_House 3
+24895 killhouse UnitedStates_House 3
+24895 produce YENGINEER
+24895 capture YENGINEER 116 48 1
+24896 waittrigger 01000383 60
+24897 killhouse PsiCorps_House 3
+24897 killhouse SC1_House 3
+24897 killhouse SC2_House 3
+24897 killhouse Allied1_House 3
+24897 killhouse Allied2_House 3
+24897 killhouse Guild1_House 3
+24897 killhouse Mind_Reader_House 3
+24897 killhouse AirPC_House 3
+24897 killhouse AirAllied_House 3
+24897 killhouse Latin_House 3
+24897 killhouse UnitedStates_House 3
+24897 produce YENGINEER
+24897 capture YENGINEER 154 125 1
+24898 waittrigger 01000383 60
+24899 killhouse PsiCorps_House 3
+24899 killhouse SC1_House 3
+24899 killhouse SC2_House 3
+24899 killhouse Allied1_House 3
+24899 killhouse Allied2_House 3
+24899 killhouse Guild1_House 3
+24899 killhouse Mind_Reader_House 3
+24899 killhouse AirPC_House 3
+24899 killhouse AirAllied_House 3
+24899 killhouse Latin_House 3
+24899 killhouse UnitedStates_House 3
+24899 produce YENGINEER
+24899 capture YENGINEER 154 131 1
+24900 waittrigger 01000383 60
+24901 killhouse PsiCorps_House 3
+24901 killhouse SC1_House 3
+24901 killhouse SC2_House 3
+24901 killhouse Allied1_House 3
+24901 killhouse Allied2_House 3
+24901 killhouse Guild1_House 3
+24901 killhouse Mind_Reader_House 3
+24901 killhouse AirPC_House 3
+24901 killhouse AirAllied_House 3
+24901 killhouse Latin_House 3
+24901 killhouse UnitedStates_House 3
+24901 produce YENGINEER
+24901 capture YENGINEER 151 185 1
+24902 waittrigger 01000383 60
+24903 killhouse PsiCorps_House 3
+24903 killhouse SC1_House 3
+24903 killhouse SC2_House 3
+24903 killhouse Allied1_House 3
+24903 killhouse Allied2_House 3
+24903 killhouse Guild1_House 3
+24903 killhouse Mind_Reader_House 3
+24903 killhouse AirPC_House 3
+24903 killhouse AirAllied_House 3
+24903 killhouse Latin_House 3
+24903 killhouse UnitedStates_House 3
+24903 produce YENGINEER
+24903 capture YENGINEER 151 180 1
+24904 waittrigger 01000383 60
+24905 killhouse PsiCorps_House 3
+24905 killhouse SC1_House 3
+24905 killhouse SC2_House 3
+24905 killhouse Allied1_House 3
+24905 killhouse Allied2_House 3
+24905 killhouse Guild1_House 3
+24905 killhouse Mind_Reader_House 3
+24905 killhouse AirPC_House 3
+24905 killhouse AirAllied_House 3
+24905 killhouse Latin_House 3
+24905 killhouse UnitedStates_House 3
+24905 produce YENGINEER
+24905 capture YENGINEER 156 180 1
+24906 waittrigger 01000383 60
+24907 killhouse PsiCorps_House 3
+24907 killhouse SC1_House 3
+24907 killhouse SC2_House 3
+24907 killhouse Allied1_House 3
+24907 killhouse Allied2_House 3
+24907 killhouse Guild1_House 3
+24907 killhouse Mind_Reader_House 3
+24907 killhouse AirPC_House 3
+24907 killhouse AirAllied_House 3
+24907 killhouse Latin_House 3
+24907 killhouse UnitedStates_House 3
+24907 produce YENGINEER
+24907 capture YENGINEER 111 54 1
+24908 waittrigger 01000383 60
+24909 killhouse PsiCorps_House 3
+24909 killhouse SC1_House 3
+24909 killhouse SC2_House 3
+24909 killhouse Allied1_House 3
+24909 killhouse Allied2_House 3
+24909 killhouse Guild1_House 3
+24909 killhouse Mind_Reader_House 3
+24909 killhouse AirPC_House 3
+24909 killhouse AirAllied_House 3
+24909 killhouse Latin_House 3
+24909 killhouse UnitedStates_House 3
+24909 produce YENGINEER
+24909 capture YENGINEER 116 54 1
+24910 waittrigger 01000383 60
+24911 killhouse PsiCorps_House 3
+24911 killhouse SC1_House 3
+24911 killhouse SC2_House 3
+24911 killhouse Allied1_House 3
+24911 killhouse Allied2_House 3
+24911 killhouse Guild1_House 3
+24911 killhouse Mind_Reader_House 3
+24911 killhouse AirPC_House 3
+24911 killhouse AirAllied_House 3
+24911 killhouse Latin_House 3
+24911 killhouse UnitedStates_House 3
+24911 produce YENGINEER
+24911 capture YENGINEER 111 48 1
+24912 waittrigger 01000383 60
+24913 killhouse PsiCorps_House 3
+24913 killhouse SC1_House 3
+24913 killhouse SC2_House 3
+24913 killhouse Allied1_House 3
+24913 killhouse Allied2_House 3
+24913 killhouse Guild1_House 3
+24913 killhouse Mind_Reader_House 3
+24913 killhouse AirPC_House 3
+24913 killhouse AirAllied_House 3
+24913 killhouse Latin_House 3
+24913 killhouse UnitedStates_House 3
+24913 produce YENGINEER
+24913 capture YENGINEER 116 48 1
+24914 waittrigger 01000383 60
+24915 killhouse PsiCorps_House 3
+24915 killhouse SC1_House 3
+24915 killhouse SC2_House 3
+24915 killhouse Allied1_House 3
+24915 killhouse Allied2_House 3
+24915 killhouse Guild1_House 3
+24915 killhouse Mind_Reader_House 3
+24915 killhouse AirPC_House 3
+24915 killhouse AirAllied_House 3
+24915 killhouse Latin_House 3
+24915 killhouse UnitedStates_House 3
+24915 produce YENGINEER
+24915 capture YENGINEER 154 125 1
+24916 waittrigger 01000383 60
+24917 killhouse PsiCorps_House 3
+24917 killhouse SC1_House 3
+24917 killhouse SC2_House 3
+24917 killhouse Allied1_House 3
+24917 killhouse Allied2_House 3
+24917 killhouse Guild1_House 3
+24917 killhouse Mind_Reader_House 3
+24917 killhouse AirPC_House 3
+24917 killhouse AirAllied_House 3
+24917 killhouse Latin_House 3
+24917 killhouse UnitedStates_House 3
+24917 produce YENGINEER
+24917 capture YENGINEER 154 131 1
+24918 waittrigger 01000383 60
+24919 killhouse PsiCorps_House 3
+24919 killhouse SC1_House 3
+24919 killhouse SC2_House 3
+24919 killhouse Allied1_House 3
+24919 killhouse Allied2_House 3
+24919 killhouse Guild1_House 3
+24919 killhouse Mind_Reader_House 3
+24919 killhouse AirPC_House 3
+24919 killhouse AirAllied_House 3
+24919 killhouse Latin_House 3
+24919 killhouse UnitedStates_House 3
+24919 produce YENGINEER
+24919 capture YENGINEER 151 185 1
+24920 waittrigger 01000383 60
+24921 killhouse PsiCorps_House 3
+24921 killhouse SC1_House 3
+24921 killhouse SC2_House 3
+24921 killhouse Allied1_House 3
+24921 killhouse Allied2_House 3
+24921 killhouse Guild1_House 3
+24921 killhouse Mind_Reader_House 3
+24921 killhouse AirPC_House 3
+24921 killhouse AirAllied_House 3
+24921 killhouse Latin_House 3
+24921 killhouse UnitedStates_House 3
+24921 produce YENGINEER
+24921 capture YENGINEER 151 180 1
+24922 waittrigger 01000383 60
+24923 killhouse PsiCorps_House 3
+24923 killhouse SC1_House 3
+24923 killhouse SC2_House 3
+24923 killhouse Allied1_House 3
+24923 killhouse Allied2_House 3
+24923 killhouse Guild1_House 3
+24923 killhouse Mind_Reader_House 3
+24923 killhouse AirPC_House 3
+24923 killhouse AirAllied_House 3
+24923 killhouse Latin_House 3
+24923 killhouse UnitedStates_House 3
+24923 produce YENGINEER
+24923 capture YENGINEER 156 180 1
+24924 waittrigger 01000383 60
+24925 killhouse PsiCorps_House 3
+24925 killhouse SC1_House 3
+24925 killhouse SC2_House 3
+24925 killhouse Allied1_House 3
+24925 killhouse Allied2_House 3
+24925 killhouse Guild1_House 3
+24925 killhouse Mind_Reader_House 3
+24925 killhouse AirPC_House 3
+24925 killhouse AirAllied_House 3
+24925 killhouse Latin_House 3
+24925 killhouse UnitedStates_House 3
+24925 produce YENGINEER
+24925 capture YENGINEER 111 54 1
+24926 waittrigger 01000383 60
+24927 killhouse PsiCorps_House 3
+24927 killhouse SC1_House 3
+24927 killhouse SC2_House 3
+24927 killhouse Allied1_House 3
+24927 killhouse Allied2_House 3
+24927 killhouse Guild1_House 3
+24927 killhouse Mind_Reader_House 3
+24927 killhouse AirPC_House 3
+24927 killhouse AirAllied_House 3
+24927 killhouse Latin_House 3
+24927 killhouse UnitedStates_House 3
+24927 produce YENGINEER
+24927 capture YENGINEER 116 54 1
+24928 waittrigger 01000383 60
+24929 killhouse PsiCorps_House 3
+24929 killhouse SC1_House 3
+24929 killhouse SC2_House 3
+24929 killhouse Allied1_House 3
+24929 killhouse Allied2_House 3
+24929 killhouse Guild1_House 3
+24929 killhouse Mind_Reader_House 3
+24929 killhouse AirPC_House 3
+24929 killhouse AirAllied_House 3
+24929 killhouse Latin_House 3
+24929 killhouse UnitedStates_House 3
+24929 produce YENGINEER
+24929 capture YENGINEER 111 48 1
+24930 waittrigger 01000383 60
+24931 killhouse PsiCorps_House 3
+24931 killhouse SC1_House 3
+24931 killhouse SC2_House 3
+24931 killhouse Allied1_House 3
+24931 killhouse Allied2_House 3
+24931 killhouse Guild1_House 3
+24931 killhouse Mind_Reader_House 3
+24931 killhouse AirPC_House 3
+24931 killhouse AirAllied_House 3
+24931 killhouse Latin_House 3
+24931 killhouse UnitedStates_House 3
+24931 produce YENGINEER
+24931 capture YENGINEER 116 48 1
+24932 waittrigger 01000383 60
+24933 killhouse PsiCorps_House 3
+24933 killhouse SC1_House 3
+24933 killhouse SC2_House 3
+24933 killhouse Allied1_House 3
+24933 killhouse Allied2_House 3
+24933 killhouse Guild1_House 3
+24933 killhouse Mind_Reader_House 3
+24933 killhouse AirPC_House 3
+24933 killhouse AirAllied_House 3
+24933 killhouse Latin_House 3
+24933 killhouse UnitedStates_House 3
+24933 produce YENGINEER
+24933 capture YENGINEER 154 125 1
+24934 waittrigger 01000383 60
+24935 killhouse PsiCorps_House 3
+24935 killhouse SC1_House 3
+24935 killhouse SC2_House 3
+24935 killhouse Allied1_House 3
+24935 killhouse Allied2_House 3
+24935 killhouse Guild1_House 3
+24935 killhouse Mind_Reader_House 3
+24935 killhouse AirPC_House 3
+24935 killhouse AirAllied_House 3
+24935 killhouse Latin_House 3
+24935 killhouse UnitedStates_House 3
+24935 produce YENGINEER
+24935 capture YENGINEER 154 131 1
+24936 waittrigger 01000383 60
+24937 killhouse PsiCorps_House 3
+24937 killhouse SC1_House 3
+24937 killhouse SC2_House 3
+24937 killhouse Allied1_House 3
+24937 killhouse Allied2_House 3
+24937 killhouse Guild1_House 3
+24937 killhouse Mind_Reader_House 3
+24937 killhouse AirPC_House 3
+24937 killhouse AirAllied_House 3
+24937 killhouse Latin_House 3
+24937 killhouse UnitedStates_House 3
+24937 produce YENGINEER
+24937 capture YENGINEER 151 185 1
+24938 waittrigger 01000383 60
+24939 killhouse PsiCorps_House 3
+24939 killhouse SC1_House 3
+24939 killhouse SC2_House 3
+24939 killhouse Allied1_House 3
+24939 killhouse Allied2_House 3
+24939 killhouse Guild1_House 3
+24939 killhouse Mind_Reader_House 3
+24939 killhouse AirPC_House 3
+24939 killhouse AirAllied_House 3
+24939 killhouse Latin_House 3
+24939 killhouse UnitedStates_House 3
+24939 produce YENGINEER
+24939 capture YENGINEER 151 180 1
+24940 waittrigger 01000383 60
+24941 killhouse PsiCorps_House 3
+24941 killhouse SC1_House 3
+24941 killhouse SC2_House 3
+24941 killhouse Allied1_House 3
+24941 killhouse Allied2_House 3
+24941 killhouse Guild1_House 3
+24941 killhouse Mind_Reader_House 3
+24941 killhouse AirPC_House 3
+24941 killhouse AirAllied_House 3
+24941 killhouse Latin_House 3
+24941 killhouse UnitedStates_House 3
+24941 produce YENGINEER
+24941 capture YENGINEER 156 180 1
+24942 waittrigger 01000383 60
+24943 killhouse PsiCorps_House 3
+24943 killhouse SC1_House 3
+24943 killhouse SC2_House 3
+24943 killhouse Allied1_House 3
+24943 killhouse Allied2_House 3
+24943 killhouse Guild1_House 3
+24943 killhouse Mind_Reader_House 3
+24943 killhouse AirPC_House 3
+24943 killhouse AirAllied_House 3
+24943 killhouse Latin_House 3
+24943 killhouse UnitedStates_House 3
+24943 produce YENGINEER
+24943 capture YENGINEER 111 54 1
+24944 waittrigger 01000383 60
+24945 killhouse PsiCorps_House 3
+24945 killhouse SC1_House 3
+24945 killhouse SC2_House 3
+24945 killhouse Allied1_House 3
+24945 killhouse Allied2_House 3
+24945 killhouse Guild1_House 3
+24945 killhouse Mind_Reader_House 3
+24945 killhouse AirPC_House 3
+24945 killhouse AirAllied_House 3
+24945 killhouse Latin_House 3
+24945 killhouse UnitedStates_House 3
+24945 produce YENGINEER
+24945 capture YENGINEER 116 54 1
+24946 waittrigger 01000383 60
+24947 killhouse PsiCorps_House 3
+24947 killhouse SC1_House 3
+24947 killhouse SC2_House 3
+24947 killhouse Allied1_House 3
+24947 killhouse Allied2_House 3
+24947 killhouse Guild1_House 3
+24947 killhouse Mind_Reader_House 3
+24947 killhouse AirPC_House 3
+24947 killhouse AirAllied_House 3
+24947 killhouse Latin_House 3
+24947 killhouse UnitedStates_House 3
+24947 produce YENGINEER
+24947 capture YENGINEER 111 48 1
+24948 waittrigger 01000383 60
+24949 killhouse PsiCorps_House 3
+24949 killhouse SC1_House 3
+24949 killhouse SC2_House 3
+24949 killhouse Allied1_House 3
+24949 killhouse Allied2_House 3
+24949 killhouse Guild1_House 3
+24949 killhouse Mind_Reader_House 3
+24949 killhouse AirPC_House 3
+24949 killhouse AirAllied_House 3
+24949 killhouse Latin_House 3
+24949 killhouse UnitedStates_House 3
+24949 produce YENGINEER
+24949 capture YENGINEER 116 48 1
+24950 waittrigger 01000383 60
+24951 killhouse PsiCorps_House 3
+24951 killhouse SC1_House 3
+24951 killhouse SC2_House 3
+24951 killhouse Allied1_House 3
+24951 killhouse Allied2_House 3
+24951 killhouse Guild1_House 3
+24951 killhouse Mind_Reader_House 3
+24951 killhouse AirPC_House 3
+24951 killhouse AirAllied_House 3
+24951 killhouse Latin_House 3
+24951 killhouse UnitedStates_House 3
+24951 produce YENGINEER
+24951 capture YENGINEER 154 125 1
+24952 waittrigger 01000383 60
+24953 killhouse PsiCorps_House 3
+24953 killhouse SC1_House 3
+24953 killhouse SC2_House 3
+24953 killhouse Allied1_House 3
+24953 killhouse Allied2_House 3
+24953 killhouse Guild1_House 3
+24953 killhouse Mind_Reader_House 3
+24953 killhouse AirPC_House 3
+24953 killhouse AirAllied_House 3
+24953 killhouse Latin_House 3
+24953 killhouse UnitedStates_House 3
+24953 produce YENGINEER
+24953 capture YENGINEER 154 131 1
+24954 waittrigger 01000383 60
+24955 killhouse PsiCorps_House 3
+24955 killhouse SC1_House 3
+24955 killhouse SC2_House 3
+24955 killhouse Allied1_House 3
+24955 killhouse Allied2_House 3
+24955 killhouse Guild1_House 3
+24955 killhouse Mind_Reader_House 3
+24955 killhouse AirPC_House 3
+24955 killhouse AirAllied_House 3
+24955 killhouse Latin_House 3
+24955 killhouse UnitedStates_House 3
+24955 produce YENGINEER
+24955 capture YENGINEER 151 185 1
+24956 waittrigger 01000383 60
+24957 killhouse PsiCorps_House 3
+24957 killhouse SC1_House 3
+24957 killhouse SC2_House 3
+24957 killhouse Allied1_House 3
+24957 killhouse Allied2_House 3
+24957 killhouse Guild1_House 3
+24957 killhouse Mind_Reader_House 3
+24957 killhouse AirPC_House 3
+24957 killhouse AirAllied_House 3
+24957 killhouse Latin_House 3
+24957 killhouse UnitedStates_House 3
+24957 produce YENGINEER
+24957 capture YENGINEER 151 180 1
+24958 waittrigger 01000383 60
+24959 killhouse PsiCorps_House 3
+24959 killhouse SC1_House 3
+24959 killhouse SC2_House 3
+24959 killhouse Allied1_House 3
+24959 killhouse Allied2_House 3
+24959 killhouse Guild1_House 3
+24959 killhouse Mind_Reader_House 3
+24959 killhouse AirPC_House 3
+24959 killhouse AirAllied_House 3
+24959 killhouse Latin_House 3
+24959 killhouse UnitedStates_House 3
+24959 produce YENGINEER
+24959 capture YENGINEER 156 180 1
+24960 waittrigger 01000383 60
+24961 killhouse PsiCorps_House 3
+24961 killhouse SC1_House 3
+24961 killhouse SC2_House 3
+24961 killhouse Allied1_House 3
+24961 killhouse Allied2_House 3
+24961 killhouse Guild1_House 3
+24961 killhouse Mind_Reader_House 3
+24961 killhouse AirPC_House 3
+24961 killhouse AirAllied_House 3
+24961 killhouse Latin_House 3
+24961 killhouse UnitedStates_House 3
+24961 produce YENGINEER
+24961 capture YENGINEER 111 54 1
+24962 waittrigger 01000383 60
+24963 killhouse PsiCorps_House 3
+24963 killhouse SC1_House 3
+24963 killhouse SC2_House 3
+24963 killhouse Allied1_House 3
+24963 killhouse Allied2_House 3
+24963 killhouse Guild1_House 3
+24963 killhouse Mind_Reader_House 3
+24963 killhouse AirPC_House 3
+24963 killhouse AirAllied_House 3
+24963 killhouse Latin_House 3
+24963 killhouse UnitedStates_House 3
+24963 produce YENGINEER
+24963 capture YENGINEER 116 54 1
+24964 waittrigger 01000383 60
+24965 killhouse PsiCorps_House 3
+24965 killhouse SC1_House 3
+24965 killhouse SC2_House 3
+24965 killhouse Allied1_House 3
+24965 killhouse Allied2_House 3
+24965 killhouse Guild1_House 3
+24965 killhouse Mind_Reader_House 3
+24965 killhouse AirPC_House 3
+24965 killhouse AirAllied_House 3
+24965 killhouse Latin_House 3
+24965 killhouse UnitedStates_House 3
+24965 produce YENGINEER
+24965 capture YENGINEER 111 48 1
+24966 waittrigger 01000383 60
+24967 killhouse PsiCorps_House 3
+24967 killhouse SC1_House 3
+24967 killhouse SC2_House 3
+24967 killhouse Allied1_House 3
+24967 killhouse Allied2_House 3
+24967 killhouse Guild1_House 3
+24967 killhouse Mind_Reader_House 3
+24967 killhouse AirPC_House 3
+24967 killhouse AirAllied_House 3
+24967 killhouse Latin_House 3
+24967 killhouse UnitedStates_House 3
+24967 produce YENGINEER
+24967 capture YENGINEER 116 48 1
+24968 waittrigger 01000383 60
+24969 killhouse PsiCorps_House 3
+24969 killhouse SC1_House 3
+24969 killhouse SC2_House 3
+24969 killhouse Allied1_House 3
+24969 killhouse Allied2_House 3
+24969 killhouse Guild1_House 3
+24969 killhouse Mind_Reader_House 3
+24969 killhouse AirPC_House 3
+24969 killhouse AirAllied_House 3
+24969 killhouse Latin_House 3
+24969 killhouse UnitedStates_House 3
+24969 produce YENGINEER
+24969 capture YENGINEER 154 125 1
+24970 waittrigger 01000383 60
+24971 killhouse PsiCorps_House 3
+24971 killhouse SC1_House 3
+24971 killhouse SC2_House 3
+24971 killhouse Allied1_House 3
+24971 killhouse Allied2_House 3
+24971 killhouse Guild1_House 3
+24971 killhouse Mind_Reader_House 3
+24971 killhouse AirPC_House 3
+24971 killhouse AirAllied_House 3
+24971 killhouse Latin_House 3
+24971 killhouse UnitedStates_House 3
+24971 produce YENGINEER
+24971 capture YENGINEER 154 131 1
+24972 waittrigger 01000383 60
+24973 killhouse PsiCorps_House 3
+24973 killhouse SC1_House 3
+24973 killhouse SC2_House 3
+24973 killhouse Allied1_House 3
+24973 killhouse Allied2_House 3
+24973 killhouse Guild1_House 3
+24973 killhouse Mind_Reader_House 3
+24973 killhouse AirPC_House 3
+24973 killhouse AirAllied_House 3
+24973 killhouse Latin_House 3
+24973 killhouse UnitedStates_House 3
+24973 produce YENGINEER
+24973 capture YENGINEER 151 185 1
+24974 waittrigger 01000383 60
+24975 killhouse PsiCorps_House 3
+24975 killhouse SC1_House 3
+24975 killhouse SC2_House 3
+24975 killhouse Allied1_House 3
+24975 killhouse Allied2_House 3
+24975 killhouse Guild1_House 3
+24975 killhouse Mind_Reader_House 3
+24975 killhouse AirPC_House 3
+24975 killhouse AirAllied_House 3
+24975 killhouse Latin_House 3
+24975 killhouse UnitedStates_House 3
+24975 produce YENGINEER
+24975 capture YENGINEER 151 180 1
+24976 waittrigger 01000383 60
+24977 killhouse PsiCorps_House 3
+24977 killhouse SC1_House 3
+24977 killhouse SC2_House 3
+24977 killhouse Allied1_House 3
+24977 killhouse Allied2_House 3
+24977 killhouse Guild1_House 3
+24977 killhouse Mind_Reader_House 3
+24977 killhouse AirPC_House 3
+24977 killhouse AirAllied_House 3
+24977 killhouse Latin_House 3
+24977 killhouse UnitedStates_House 3
+24977 produce YENGINEER
+24977 capture YENGINEER 156 180 1
+24978 waittrigger 01000383 60
+24979 killhouse PsiCorps_House 3
+24979 killhouse SC1_House 3
+24979 killhouse SC2_House 3
+24979 killhouse Allied1_House 3
+24979 killhouse Allied2_House 3
+24979 killhouse Guild1_House 3
+24979 killhouse Mind_Reader_House 3
+24979 killhouse AirPC_House 3
+24979 killhouse AirAllied_House 3
+24979 killhouse Latin_House 3
+24979 killhouse UnitedStates_House 3
+24979 produce YENGINEER
+24979 capture YENGINEER 111 54 1
+24980 waittrigger 01000383 60
+24981 killhouse PsiCorps_House 3
+24981 killhouse SC1_House 3
+24981 killhouse SC2_House 3
+24981 killhouse Allied1_House 3
+24981 killhouse Allied2_House 3
+24981 killhouse Guild1_House 3
+24981 killhouse Mind_Reader_House 3
+24981 killhouse AirPC_House 3
+24981 killhouse AirAllied_House 3
+24981 killhouse Latin_House 3
+24981 killhouse UnitedStates_House 3
+24981 produce YENGINEER
+24981 capture YENGINEER 116 54 1
+24982 waittrigger 01000383 60
+24983 killhouse PsiCorps_House 3
+24983 killhouse SC1_House 3
+24983 killhouse SC2_House 3
+24983 killhouse Allied1_House 3
+24983 killhouse Allied2_House 3
+24983 killhouse Guild1_House 3
+24983 killhouse Mind_Reader_House 3
+24983 killhouse AirPC_House 3
+24983 killhouse AirAllied_House 3
+24983 killhouse Latin_House 3
+24983 killhouse UnitedStates_House 3
+24983 produce YENGINEER
+24983 capture YENGINEER 111 48 1
+24984 waittrigger 01000383 60
+24985 killhouse PsiCorps_House 3
+24985 killhouse SC1_House 3
+24985 killhouse SC2_House 3
+24985 killhouse Allied1_House 3
+24985 killhouse Allied2_House 3
+24985 killhouse Guild1_House 3
+24985 killhouse Mind_Reader_House 3
+24985 killhouse AirPC_House 3
+24985 killhouse AirAllied_House 3
+24985 killhouse Latin_House 3
+24985 killhouse UnitedStates_House 3
+24985 produce YENGINEER
+24985 capture YENGINEER 116 48 1
+24986 waittrigger 01000383 60
+24987 killhouse PsiCorps_House 3
+24987 killhouse SC1_House 3
+24987 killhouse SC2_House 3
+24987 killhouse Allied1_House 3
+24987 killhouse Allied2_House 3
+24987 killhouse Guild1_House 3
+24987 killhouse Mind_Reader_House 3
+24987 killhouse AirPC_House 3
+24987 killhouse AirAllied_House 3
+24987 killhouse Latin_House 3
+24987 killhouse UnitedStates_House 3
+24987 produce YENGINEER
+24987 capture YENGINEER 154 125 1
+24988 waittrigger 01000383 60
+24989 killhouse PsiCorps_House 3
+24989 killhouse SC1_House 3
+24989 killhouse SC2_House 3
+24989 killhouse Allied1_House 3
+24989 killhouse Allied2_House 3
+24989 killhouse Guild1_House 3
+24989 killhouse Mind_Reader_House 3
+24989 killhouse AirPC_House 3
+24989 killhouse AirAllied_House 3
+24989 killhouse Latin_House 3
+24989 killhouse UnitedStates_House 3
+24989 produce YENGINEER
+24989 capture YENGINEER 154 131 1
+24990 waittrigger 01000383 60
+24991 killhouse PsiCorps_House 3
+24991 killhouse SC1_House 3
+24991 killhouse SC2_House 3
+24991 killhouse Allied1_House 3
+24991 killhouse Allied2_House 3
+24991 killhouse Guild1_House 3
+24991 killhouse Mind_Reader_House 3
+24991 killhouse AirPC_House 3
+24991 killhouse AirAllied_House 3
+24991 killhouse Latin_House 3
+24991 killhouse UnitedStates_House 3
+24991 produce YENGINEER
+24991 capture YENGINEER 151 185 1
+24992 waittrigger 01000383 60
+24993 killhouse PsiCorps_House 3
+24993 killhouse SC1_House 3
+24993 killhouse SC2_House 3
+24993 killhouse Allied1_House 3
+24993 killhouse Allied2_House 3
+24993 killhouse Guild1_House 3
+24993 killhouse Mind_Reader_House 3
+24993 killhouse AirPC_House 3
+24993 killhouse AirAllied_House 3
+24993 killhouse Latin_House 3
+24993 killhouse UnitedStates_House 3
+24993 produce YENGINEER
+24993 capture YENGINEER 151 180 1
+24994 waittrigger 01000383 60
+24995 killhouse PsiCorps_House 3
+24995 killhouse SC1_House 3
+24995 killhouse SC2_House 3
+24995 killhouse Allied1_House 3
+24995 killhouse Allied2_House 3
+24995 killhouse Guild1_House 3
+24995 killhouse Mind_Reader_House 3
+24995 killhouse AirPC_House 3
+24995 killhouse AirAllied_House 3
+24995 killhouse Latin_House 3
+24995 killhouse UnitedStates_House 3
+24995 produce YENGINEER
+24995 capture YENGINEER 156 180 1
+24996 waittrigger 01000383 60
+24997 killhouse PsiCorps_House 3
+24997 killhouse SC1_House 3
+24997 killhouse SC2_House 3
+24997 killhouse Allied1_House 3
+24997 killhouse Allied2_House 3
+24997 killhouse Guild1_House 3
+24997 killhouse Mind_Reader_House 3
+24997 killhouse AirPC_House 3
+24997 killhouse AirAllied_House 3
+24997 killhouse Latin_House 3
+24997 killhouse UnitedStates_House 3
+24997 produce YENGINEER
+24997 capture YENGINEER 111 54 1
+24998 waittrigger 01000383 60
+24999 killhouse PsiCorps_House 3
+24999 killhouse SC1_House 3
+24999 killhouse SC2_House 3
+24999 killhouse Allied1_House 3
+24999 killhouse Allied2_House 3
+24999 killhouse Guild1_House 3
+24999 killhouse Mind_Reader_House 3
+24999 killhouse AirPC_House 3
+24999 killhouse AirAllied_House 3
+24999 killhouse Latin_House 3
+24999 killhouse UnitedStates_House 3
+24999 produce YENGINEER
+24999 capture YENGINEER 116 54 1
+25000 waittrigger 01000383 60
+25001 killhouse PsiCorps_House 3
+25001 killhouse SC1_House 3
+25001 killhouse SC2_House 3
+25001 killhouse Allied1_House 3
+25001 killhouse Allied2_House 3
+25001 killhouse Guild1_House 3
+25001 killhouse Mind_Reader_House 3
+25001 killhouse AirPC_House 3
+25001 killhouse AirAllied_House 3
+25001 killhouse Latin_House 3
+25001 killhouse UnitedStates_House 3
+25001 produce YENGINEER
+25001 capture YENGINEER 111 48 1
+25002 waittrigger 01000383 60
+25003 killhouse PsiCorps_House 3
+25003 killhouse SC1_House 3
+25003 killhouse SC2_House 3
+25003 killhouse Allied1_House 3
+25003 killhouse Allied2_House 3
+25003 killhouse Guild1_House 3
+25003 killhouse Mind_Reader_House 3
+25003 killhouse AirPC_House 3
+25003 killhouse AirAllied_House 3
+25003 killhouse Latin_House 3
+25003 killhouse UnitedStates_House 3
+25003 produce YENGINEER
+25003 capture YENGINEER 116 48 1
+25004 waittrigger 01000383 60
+25005 killhouse PsiCorps_House 3
+25005 killhouse SC1_House 3
+25005 killhouse SC2_House 3
+25005 killhouse Allied1_House 3
+25005 killhouse Allied2_House 3
+25005 killhouse Guild1_House 3
+25005 killhouse Mind_Reader_House 3
+25005 killhouse AirPC_House 3
+25005 killhouse AirAllied_House 3
+25005 killhouse Latin_House 3
+25005 killhouse UnitedStates_House 3
+25005 produce YENGINEER
+25005 capture YENGINEER 154 125 1
+25006 waittrigger 01000383 60
+25007 killhouse PsiCorps_House 3
+25007 killhouse SC1_House 3
+25007 killhouse SC2_House 3
+25007 killhouse Allied1_House 3
+25007 killhouse Allied2_House 3
+25007 killhouse Guild1_House 3
+25007 killhouse Mind_Reader_House 3
+25007 killhouse AirPC_House 3
+25007 killhouse AirAllied_House 3
+25007 killhouse Latin_House 3
+25007 killhouse UnitedStates_House 3
+25007 produce YENGINEER
+25007 capture YENGINEER 154 131 1
+25008 waittrigger 01000383 60
+25009 killhouse PsiCorps_House 3
+25009 killhouse SC1_House 3
+25009 killhouse SC2_House 3
+25009 killhouse Allied1_House 3
+25009 killhouse Allied2_House 3
+25009 killhouse Guild1_House 3
+25009 killhouse Mind_Reader_House 3
+25009 killhouse AirPC_House 3
+25009 killhouse AirAllied_House 3
+25009 killhouse Latin_House 3
+25009 killhouse UnitedStates_House 3
+25009 produce YENGINEER
+25009 capture YENGINEER 151 185 1
+25010 waittrigger 01000383 60
+25011 killhouse PsiCorps_House 3
+25011 killhouse SC1_House 3
+25011 killhouse SC2_House 3
+25011 killhouse Allied1_House 3
+25011 killhouse Allied2_House 3
+25011 killhouse Guild1_House 3
+25011 killhouse Mind_Reader_House 3
+25011 killhouse AirPC_House 3
+25011 killhouse AirAllied_House 3
+25011 killhouse Latin_House 3
+25011 killhouse UnitedStates_House 3
+25011 produce YENGINEER
+25011 capture YENGINEER 151 180 1
+25012 waittrigger 01000383 60
+25013 killhouse PsiCorps_House 3
+25013 killhouse SC1_House 3
+25013 killhouse SC2_House 3
+25013 killhouse Allied1_House 3
+25013 killhouse Allied2_House 3
+25013 killhouse Guild1_House 3
+25013 killhouse Mind_Reader_House 3
+25013 killhouse AirPC_House 3
+25013 killhouse AirAllied_House 3
+25013 killhouse Latin_House 3
+25013 killhouse UnitedStates_House 3
+25013 produce YENGINEER
+25013 capture YENGINEER 156 180 1
+25014 waittrigger 01000383 60
+25015 killhouse PsiCorps_House 3
+25015 killhouse SC1_House 3
+25015 killhouse SC2_House 3
+25015 killhouse Allied1_House 3
+25015 killhouse Allied2_House 3
+25015 killhouse Guild1_House 3
+25015 killhouse Mind_Reader_House 3
+25015 killhouse AirPC_House 3
+25015 killhouse AirAllied_House 3
+25015 killhouse Latin_House 3
+25015 killhouse UnitedStates_House 3
+25015 produce YENGINEER
+25015 capture YENGINEER 111 54 1
+25016 waittrigger 01000383 60
+25017 killhouse PsiCorps_House 3
+25017 killhouse SC1_House 3
+25017 killhouse SC2_House 3
+25017 killhouse Allied1_House 3
+25017 killhouse Allied2_House 3
+25017 killhouse Guild1_House 3
+25017 killhouse Mind_Reader_House 3
+25017 killhouse AirPC_House 3
+25017 killhouse AirAllied_House 3
+25017 killhouse Latin_House 3
+25017 killhouse UnitedStates_House 3
+25017 produce YENGINEER
+25017 capture YENGINEER 116 54 1
+25018 waittrigger 01000383 60
+25019 killhouse PsiCorps_House 3
+25019 killhouse SC1_House 3
+25019 killhouse SC2_House 3
+25019 killhouse Allied1_House 3
+25019 killhouse Allied2_House 3
+25019 killhouse Guild1_House 3
+25019 killhouse Mind_Reader_House 3
+25019 killhouse AirPC_House 3
+25019 killhouse AirAllied_House 3
+25019 killhouse Latin_House 3
+25019 killhouse UnitedStates_House 3
+25019 produce YENGINEER
+25019 capture YENGINEER 111 48 1
+25020 waittrigger 01000383 60
+25021 killhouse PsiCorps_House 3
+25021 killhouse SC1_House 3
+25021 killhouse SC2_House 3
+25021 killhouse Allied1_House 3
+25021 killhouse Allied2_House 3
+25021 killhouse Guild1_House 3
+25021 killhouse Mind_Reader_House 3
+25021 killhouse AirPC_House 3
+25021 killhouse AirAllied_House 3
+25021 killhouse Latin_House 3
+25021 killhouse UnitedStates_House 3
+25021 produce YENGINEER
+25021 capture YENGINEER 116 48 1
+25022 waittrigger 01000383 60
+25023 killhouse PsiCorps_House 3
+25023 killhouse SC1_House 3
+25023 killhouse SC2_House 3
+25023 killhouse Allied1_House 3
+25023 killhouse Allied2_House 3
+25023 killhouse Guild1_House 3
+25023 killhouse Mind_Reader_House 3
+25023 killhouse AirPC_House 3
+25023 killhouse AirAllied_House 3
+25023 killhouse Latin_House 3
+25023 killhouse UnitedStates_House 3
+25023 produce YENGINEER
+25023 capture YENGINEER 154 125 1
+25024 waittrigger 01000383 60
+25025 killhouse PsiCorps_House 3
+25025 killhouse SC1_House 3
+25025 killhouse SC2_House 3
+25025 killhouse Allied1_House 3
+25025 killhouse Allied2_House 3
+25025 killhouse Guild1_House 3
+25025 killhouse Mind_Reader_House 3
+25025 killhouse AirPC_House 3
+25025 killhouse AirAllied_House 3
+25025 killhouse Latin_House 3
+25025 killhouse UnitedStates_House 3
+25025 produce YENGINEER
+25025 capture YENGINEER 154 131 1
+25026 waittrigger 01000383 60
+25027 killhouse PsiCorps_House 3
+25027 killhouse SC1_House 3
+25027 killhouse SC2_House 3
+25027 killhouse Allied1_House 3
+25027 killhouse Allied2_House 3
+25027 killhouse Guild1_House 3
+25027 killhouse Mind_Reader_House 3
+25027 killhouse AirPC_House 3
+25027 killhouse AirAllied_House 3
+25027 killhouse Latin_House 3
+25027 killhouse UnitedStates_House 3
+25027 produce YENGINEER
+25027 capture YENGINEER 151 185 1
+25028 waittrigger 01000383 60
+25029 killhouse PsiCorps_House 3
+25029 killhouse SC1_House 3
+25029 killhouse SC2_House 3
+25029 killhouse Allied1_House 3
+25029 killhouse Allied2_House 3
+25029 killhouse Guild1_House 3
+25029 killhouse Mind_Reader_House 3
+25029 killhouse AirPC_House 3
+25029 killhouse AirAllied_House 3
+25029 killhouse Latin_House 3
+25029 killhouse UnitedStates_House 3
+25029 produce YENGINEER
+25029 capture YENGINEER 151 180 1
+25030 waittrigger 01000383 60
+25031 killhouse PsiCorps_House 3
+25031 killhouse SC1_House 3
+25031 killhouse SC2_House 3
+25031 killhouse Allied1_House 3
+25031 killhouse Allied2_House 3
+25031 killhouse Guild1_House 3
+25031 killhouse Mind_Reader_House 3
+25031 killhouse AirPC_House 3
+25031 killhouse AirAllied_House 3
+25031 killhouse Latin_House 3
+25031 killhouse UnitedStates_House 3
+25031 produce YENGINEER
+25031 capture YENGINEER 156 180 1
+25032 waittrigger 01000383 60
+25033 killhouse PsiCorps_House 3
+25033 killhouse SC1_House 3
+25033 killhouse SC2_House 3
+25033 killhouse Allied1_House 3
+25033 killhouse Allied2_House 3
+25033 killhouse Guild1_House 3
+25033 killhouse Mind_Reader_House 3
+25033 killhouse AirPC_House 3
+25033 killhouse AirAllied_House 3
+25033 killhouse Latin_House 3
+25033 killhouse UnitedStates_House 3
+25033 produce YENGINEER
+25033 capture YENGINEER 111 54 1
+25034 waittrigger 01000383 60
+25035 killhouse PsiCorps_House 3
+25035 killhouse SC1_House 3
+25035 killhouse SC2_House 3
+25035 killhouse Allied1_House 3
+25035 killhouse Allied2_House 3
+25035 killhouse Guild1_House 3
+25035 killhouse Mind_Reader_House 3
+25035 killhouse AirPC_House 3
+25035 killhouse AirAllied_House 3
+25035 killhouse Latin_House 3
+25035 killhouse UnitedStates_House 3
+25035 produce YENGINEER
+25035 capture YENGINEER 116 54 1
+25036 waittrigger 01000383 60
+25037 killhouse PsiCorps_House 3
+25037 killhouse SC1_House 3
+25037 killhouse SC2_House 3
+25037 killhouse Allied1_House 3
+25037 killhouse Allied2_House 3
+25037 killhouse Guild1_House 3
+25037 killhouse Mind_Reader_House 3
+25037 killhouse AirPC_House 3
+25037 killhouse AirAllied_House 3
+25037 killhouse Latin_House 3
+25037 killhouse UnitedStates_House 3
+25037 produce YENGINEER
+25037 capture YENGINEER 111 48 1
+25038 waittrigger 01000383 60
+25039 killhouse PsiCorps_House 3
+25039 killhouse SC1_House 3
+25039 killhouse SC2_House 3
+25039 killhouse Allied1_House 3
+25039 killhouse Allied2_House 3
+25039 killhouse Guild1_House 3
+25039 killhouse Mind_Reader_House 3
+25039 killhouse AirPC_House 3
+25039 killhouse AirAllied_House 3
+25039 killhouse Latin_House 3
+25039 killhouse UnitedStates_House 3
+25039 produce YENGINEER
+25039 capture YENGINEER 116 48 1
+25040 waittrigger 01000383 60
+25041 killhouse PsiCorps_House 3
+25041 killhouse SC1_House 3
+25041 killhouse SC2_House 3
+25041 killhouse Allied1_House 3
+25041 killhouse Allied2_House 3
+25041 killhouse Guild1_House 3
+25041 killhouse Mind_Reader_House 3
+25041 killhouse AirPC_House 3
+25041 killhouse AirAllied_House 3
+25041 killhouse Latin_House 3
+25041 killhouse UnitedStates_House 3
+25041 produce YENGINEER
+25041 capture YENGINEER 154 125 1
+25042 waittrigger 01000383 60
+25043 killhouse PsiCorps_House 3
+25043 killhouse SC1_House 3
+25043 killhouse SC2_House 3
+25043 killhouse Allied1_House 3
+25043 killhouse Allied2_House 3
+25043 killhouse Guild1_House 3
+25043 killhouse Mind_Reader_House 3
+25043 killhouse AirPC_House 3
+25043 killhouse AirAllied_House 3
+25043 killhouse Latin_House 3
+25043 killhouse UnitedStates_House 3
+25043 produce YENGINEER
+25043 capture YENGINEER 154 131 1
+25044 waittrigger 01000383 60
+25045 killhouse PsiCorps_House 3
+25045 killhouse SC1_House 3
+25045 killhouse SC2_House 3
+25045 killhouse Allied1_House 3
+25045 killhouse Allied2_House 3
+25045 killhouse Guild1_House 3
+25045 killhouse Mind_Reader_House 3
+25045 killhouse AirPC_House 3
+25045 killhouse AirAllied_House 3
+25045 killhouse Latin_House 3
+25045 killhouse UnitedStates_House 3
+25045 produce YENGINEER
+25045 capture YENGINEER 151 185 1
+25046 waittrigger 01000383 60
+25047 killhouse PsiCorps_House 3
+25047 killhouse SC1_House 3
+25047 killhouse SC2_House 3
+25047 killhouse Allied1_House 3
+25047 killhouse Allied2_House 3
+25047 killhouse Guild1_House 3
+25047 killhouse Mind_Reader_House 3
+25047 killhouse AirPC_House 3
+25047 killhouse AirAllied_House 3
+25047 killhouse Latin_House 3
+25047 killhouse UnitedStates_House 3
+25047 produce YENGINEER
+25047 capture YENGINEER 151 180 1
+25048 waittrigger 01000383 60
+25049 killhouse PsiCorps_House 3
+25049 killhouse SC1_House 3
+25049 killhouse SC2_House 3
+25049 killhouse Allied1_House 3
+25049 killhouse Allied2_House 3
+25049 killhouse Guild1_House 3
+25049 killhouse Mind_Reader_House 3
+25049 killhouse AirPC_House 3
+25049 killhouse AirAllied_House 3
+25049 killhouse Latin_House 3
+25049 killhouse UnitedStates_House 3
+25049 produce YENGINEER
+25049 capture YENGINEER 156 180 1
+25050 waittrigger 01000383 60
+25051 killhouse PsiCorps_House 3
+25051 killhouse SC1_House 3
+25051 killhouse SC2_House 3
+25051 killhouse Allied1_House 3
+25051 killhouse Allied2_House 3
+25051 killhouse Guild1_House 3
+25051 killhouse Mind_Reader_House 3
+25051 killhouse AirPC_House 3
+25051 killhouse AirAllied_House 3
+25051 killhouse Latin_House 3
+25051 killhouse UnitedStates_House 3
+25051 produce YENGINEER
+25051 capture YENGINEER 111 54 1
+25052 waittrigger 01000383 60
+25053 killhouse PsiCorps_House 3
+25053 killhouse SC1_House 3
+25053 killhouse SC2_House 3
+25053 killhouse Allied1_House 3
+25053 killhouse Allied2_House 3
+25053 killhouse Guild1_House 3
+25053 killhouse Mind_Reader_House 3
+25053 killhouse AirPC_House 3
+25053 killhouse AirAllied_House 3
+25053 killhouse Latin_House 3
+25053 killhouse UnitedStates_House 3
+25053 produce YENGINEER
+25053 capture YENGINEER 116 54 1
+25054 waittrigger 01000383 60
+25055 killhouse PsiCorps_House 3
+25055 killhouse SC1_House 3
+25055 killhouse SC2_House 3
+25055 killhouse Allied1_House 3
+25055 killhouse Allied2_House 3
+25055 killhouse Guild1_House 3
+25055 killhouse Mind_Reader_House 3
+25055 killhouse AirPC_House 3
+25055 killhouse AirAllied_House 3
+25055 killhouse Latin_House 3
+25055 killhouse UnitedStates_House 3
+25055 produce YENGINEER
+25055 capture YENGINEER 111 48 1
+25056 waittrigger 01000383 60
+25057 killhouse PsiCorps_House 3
+25057 killhouse SC1_House 3
+25057 killhouse SC2_House 3
+25057 killhouse Allied1_House 3
+25057 killhouse Allied2_House 3
+25057 killhouse Guild1_House 3
+25057 killhouse Mind_Reader_House 3
+25057 killhouse AirPC_House 3
+25057 killhouse AirAllied_House 3
+25057 killhouse Latin_House 3
+25057 killhouse UnitedStates_House 3
+25057 produce YENGINEER
+25057 capture YENGINEER 116 48 1
+25058 waittrigger 01000383 60
+25059 killhouse PsiCorps_House 3
+25059 killhouse SC1_House 3
+25059 killhouse SC2_House 3
+25059 killhouse Allied1_House 3
+25059 killhouse Allied2_House 3
+25059 killhouse Guild1_House 3
+25059 killhouse Mind_Reader_House 3
+25059 killhouse AirPC_House 3
+25059 killhouse AirAllied_House 3
+25059 killhouse Latin_House 3
+25059 killhouse UnitedStates_House 3
+25059 produce YENGINEER
+25059 capture YENGINEER 154 125 1
+25060 waittrigger 01000383 60
+25061 killhouse PsiCorps_House 3
+25061 killhouse SC1_House 3
+25061 killhouse SC2_House 3
+25061 killhouse Allied1_House 3
+25061 killhouse Allied2_House 3
+25061 killhouse Guild1_House 3
+25061 killhouse Mind_Reader_House 3
+25061 killhouse AirPC_House 3
+25061 killhouse AirAllied_House 3
+25061 killhouse Latin_House 3
+25061 killhouse UnitedStates_House 3
+25061 produce YENGINEER
+25061 capture YENGINEER 154 131 1
+25062 waittrigger 01000383 60
+25063 killhouse PsiCorps_House 3
+25063 killhouse SC1_House 3
+25063 killhouse SC2_House 3
+25063 killhouse Allied1_House 3
+25063 killhouse Allied2_House 3
+25063 killhouse Guild1_House 3
+25063 killhouse Mind_Reader_House 3
+25063 killhouse AirPC_House 3
+25063 killhouse AirAllied_House 3
+25063 killhouse Latin_House 3
+25063 killhouse UnitedStates_House 3
+25063 produce YENGINEER
+25063 capture YENGINEER 151 185 1
+25064 waittrigger 01000383 60
+25065 killhouse PsiCorps_House 3
+25065 killhouse SC1_House 3
+25065 killhouse SC2_House 3
+25065 killhouse Allied1_House 3
+25065 killhouse Allied2_House 3
+25065 killhouse Guild1_House 3
+25065 killhouse Mind_Reader_House 3
+25065 killhouse AirPC_House 3
+25065 killhouse AirAllied_House 3
+25065 killhouse Latin_House 3
+25065 killhouse UnitedStates_House 3
+25065 produce YENGINEER
+25065 capture YENGINEER 151 180 1
+25066 waittrigger 01000383 60
+25067 killhouse PsiCorps_House 3
+25067 killhouse SC1_House 3
+25067 killhouse SC2_House 3
+25067 killhouse Allied1_House 3
+25067 killhouse Allied2_House 3
+25067 killhouse Guild1_House 3
+25067 killhouse Mind_Reader_House 3
+25067 killhouse AirPC_House 3
+25067 killhouse AirAllied_House 3
+25067 killhouse Latin_House 3
+25067 killhouse UnitedStates_House 3
+25067 produce YENGINEER
+25067 capture YENGINEER 156 180 1
+25068 waittrigger 01000383 60
+25069 killhouse PsiCorps_House 3
+25069 killhouse SC1_House 3
+25069 killhouse SC2_House 3
+25069 killhouse Allied1_House 3
+25069 killhouse Allied2_House 3
+25069 killhouse Guild1_House 3
+25069 killhouse Mind_Reader_House 3
+25069 killhouse AirPC_House 3
+25069 killhouse AirAllied_House 3
+25069 killhouse Latin_House 3
+25069 killhouse UnitedStates_House 3
+25069 produce YENGINEER
+25069 capture YENGINEER 111 54 1
+25070 waittrigger 01000383 60
+25071 killhouse PsiCorps_House 3
+25071 killhouse SC1_House 3
+25071 killhouse SC2_House 3
+25071 killhouse Allied1_House 3
+25071 killhouse Allied2_House 3
+25071 killhouse Guild1_House 3
+25071 killhouse Mind_Reader_House 3
+25071 killhouse AirPC_House 3
+25071 killhouse AirAllied_House 3
+25071 killhouse Latin_House 3
+25071 killhouse UnitedStates_House 3
+25071 produce YENGINEER
+25071 capture YENGINEER 116 54 1
+25072 waittrigger 01000383 60
+25073 killhouse PsiCorps_House 3
+25073 killhouse SC1_House 3
+25073 killhouse SC2_House 3
+25073 killhouse Allied1_House 3
+25073 killhouse Allied2_House 3
+25073 killhouse Guild1_House 3
+25073 killhouse Mind_Reader_House 3
+25073 killhouse AirPC_House 3
+25073 killhouse AirAllied_House 3
+25073 killhouse Latin_House 3
+25073 killhouse UnitedStates_House 3
+25073 produce YENGINEER
+25073 capture YENGINEER 111 48 1
+25074 waittrigger 01000383 60
+25075 killhouse PsiCorps_House 3
+25075 killhouse SC1_House 3
+25075 killhouse SC2_House 3
+25075 killhouse Allied1_House 3
+25075 killhouse Allied2_House 3
+25075 killhouse Guild1_House 3
+25075 killhouse Mind_Reader_House 3
+25075 killhouse AirPC_House 3
+25075 killhouse AirAllied_House 3
+25075 killhouse Latin_House 3
+25075 killhouse UnitedStates_House 3
+25075 produce YENGINEER
+25075 capture YENGINEER 116 48 1
+25076 waittrigger 01000383 60
+25077 killhouse PsiCorps_House 3
+25077 killhouse SC1_House 3
+25077 killhouse SC2_House 3
+25077 killhouse Allied1_House 3
+25077 killhouse Allied2_House 3
+25077 killhouse Guild1_House 3
+25077 killhouse Mind_Reader_House 3
+25077 killhouse AirPC_House 3
+25077 killhouse AirAllied_House 3
+25077 killhouse Latin_House 3
+25077 killhouse UnitedStates_House 3
+25077 produce YENGINEER
+25077 capture YENGINEER 154 125 1
+25078 waittrigger 01000383 60
+25079 killhouse PsiCorps_House 3
+25079 killhouse SC1_House 3
+25079 killhouse SC2_House 3
+25079 killhouse Allied1_House 3
+25079 killhouse Allied2_House 3
+25079 killhouse Guild1_House 3
+25079 killhouse Mind_Reader_House 3
+25079 killhouse AirPC_House 3
+25079 killhouse AirAllied_House 3
+25079 killhouse Latin_House 3
+25079 killhouse UnitedStates_House 3
+25079 produce YENGINEER
+25079 capture YENGINEER 154 131 1
+25080 waittrigger 01000383 60
+25081 killhouse PsiCorps_House 3
+25081 killhouse SC1_House 3
+25081 killhouse SC2_House 3
+25081 killhouse Allied1_House 3
+25081 killhouse Allied2_House 3
+25081 killhouse Guild1_House 3
+25081 killhouse Mind_Reader_House 3
+25081 killhouse AirPC_House 3
+25081 killhouse AirAllied_House 3
+25081 killhouse Latin_House 3
+25081 killhouse UnitedStates_House 3
+25081 produce YENGINEER
+25081 capture YENGINEER 151 185 1
+25082 waittrigger 01000383 60
+25083 killhouse PsiCorps_House 3
+25083 killhouse SC1_House 3
+25083 killhouse SC2_House 3
+25083 killhouse Allied1_House 3
+25083 killhouse Allied2_House 3
+25083 killhouse Guild1_House 3
+25083 killhouse Mind_Reader_House 3
+25083 killhouse AirPC_House 3
+25083 killhouse AirAllied_House 3
+25083 killhouse Latin_House 3
+25083 killhouse UnitedStates_House 3
+25083 produce YENGINEER
+25083 capture YENGINEER 151 180 1
+25084 waittrigger 01000383 60
+25085 killhouse PsiCorps_House 3
+25085 killhouse SC1_House 3
+25085 killhouse SC2_House 3
+25085 killhouse Allied1_House 3
+25085 killhouse Allied2_House 3
+25085 killhouse Guild1_House 3
+25085 killhouse Mind_Reader_House 3
+25085 killhouse AirPC_House 3
+25085 killhouse AirAllied_House 3
+25085 killhouse Latin_House 3
+25085 killhouse UnitedStates_House 3
+25085 produce YENGINEER
+25085 capture YENGINEER 156 180 1
+25086 waittrigger 01000383 60
+25087 killhouse PsiCorps_House 3
+25087 killhouse SC1_House 3
+25087 killhouse SC2_House 3
+25087 killhouse Allied1_House 3
+25087 killhouse Allied2_House 3
+25087 killhouse Guild1_House 3
+25087 killhouse Mind_Reader_House 3
+25087 killhouse AirPC_House 3
+25087 killhouse AirAllied_House 3
+25087 killhouse Latin_House 3
+25087 killhouse UnitedStates_House 3
+25087 produce YENGINEER
+25087 capture YENGINEER 111 54 1
+25088 waittrigger 01000383 60
+25089 killhouse PsiCorps_House 3
+25089 killhouse SC1_House 3
+25089 killhouse SC2_House 3
+25089 killhouse Allied1_House 3
+25089 killhouse Allied2_House 3
+25089 killhouse Guild1_House 3
+25089 killhouse Mind_Reader_House 3
+25089 killhouse AirPC_House 3
+25089 killhouse AirAllied_House 3
+25089 killhouse Latin_House 3
+25089 killhouse UnitedStates_House 3
+25089 produce YENGINEER
+25089 capture YENGINEER 116 54 1
+25090 waittrigger 01000383 60
+25091 killhouse PsiCorps_House 3
+25091 killhouse SC1_House 3
+25091 killhouse SC2_House 3
+25091 killhouse Allied1_House 3
+25091 killhouse Allied2_House 3
+25091 killhouse Guild1_House 3
+25091 killhouse Mind_Reader_House 3
+25091 killhouse AirPC_House 3
+25091 killhouse AirAllied_House 3
+25091 killhouse Latin_House 3
+25091 killhouse UnitedStates_House 3
+25091 produce YENGINEER
+25091 capture YENGINEER 111 48 1
+25092 waittrigger 01000383 60
+25093 killhouse PsiCorps_House 3
+25093 killhouse SC1_House 3
+25093 killhouse SC2_House 3
+25093 killhouse Allied1_House 3
+25093 killhouse Allied2_House 3
+25093 killhouse Guild1_House 3
+25093 killhouse Mind_Reader_House 3
+25093 killhouse AirPC_House 3
+25093 killhouse AirAllied_House 3
+25093 killhouse Latin_House 3
+25093 killhouse UnitedStates_House 3
+25093 produce YENGINEER
+25093 capture YENGINEER 116 48 1
+25094 waittrigger 01000383 60
+25095 killhouse PsiCorps_House 3
+25095 killhouse SC1_House 3
+25095 killhouse SC2_House 3
+25095 killhouse Allied1_House 3
+25095 killhouse Allied2_House 3
+25095 killhouse Guild1_House 3
+25095 killhouse Mind_Reader_House 3
+25095 killhouse AirPC_House 3
+25095 killhouse AirAllied_House 3
+25095 killhouse Latin_House 3
+25095 killhouse UnitedStates_House 3
+25095 produce YENGINEER
+25095 capture YENGINEER 154 125 1
+25096 waittrigger 01000383 60
+25097 killhouse PsiCorps_House 3
+25097 killhouse SC1_House 3
+25097 killhouse SC2_House 3
+25097 killhouse Allied1_House 3
+25097 killhouse Allied2_House 3
+25097 killhouse Guild1_House 3
+25097 killhouse Mind_Reader_House 3
+25097 killhouse AirPC_House 3
+25097 killhouse AirAllied_House 3
+25097 killhouse Latin_House 3
+25097 killhouse UnitedStates_House 3
+25097 produce YENGINEER
+25097 capture YENGINEER 154 131 1
+25098 waittrigger 01000383 60
+25099 killhouse PsiCorps_House 3
+25099 killhouse SC1_House 3
+25099 killhouse SC2_House 3
+25099 killhouse Allied1_House 3
+25099 killhouse Allied2_House 3
+25099 killhouse Guild1_House 3
+25099 killhouse Mind_Reader_House 3
+25099 killhouse AirPC_House 3
+25099 killhouse AirAllied_House 3
+25099 killhouse Latin_House 3
+25099 killhouse UnitedStates_House 3
+25099 produce YENGINEER
+25099 capture YENGINEER 151 185 1
+25100 waittrigger 01000383 60
+25101 killhouse PsiCorps_House 3
+25101 killhouse SC1_House 3
+25101 killhouse SC2_House 3
+25101 killhouse Allied1_House 3
+25101 killhouse Allied2_House 3
+25101 killhouse Guild1_House 3
+25101 killhouse Mind_Reader_House 3
+25101 killhouse AirPC_House 3
+25101 killhouse AirAllied_House 3
+25101 killhouse Latin_House 3
+25101 killhouse UnitedStates_House 3
+25101 produce YENGINEER
+25101 capture YENGINEER 151 180 1
+25102 waittrigger 01000383 60
+25103 killhouse PsiCorps_House 3
+25103 killhouse SC1_House 3
+25103 killhouse SC2_House 3
+25103 killhouse Allied1_House 3
+25103 killhouse Allied2_House 3
+25103 killhouse Guild1_House 3
+25103 killhouse Mind_Reader_House 3
+25103 killhouse AirPC_House 3
+25103 killhouse AirAllied_House 3
+25103 killhouse Latin_House 3
+25103 killhouse UnitedStates_House 3
+25103 produce YENGINEER
+25103 capture YENGINEER 156 180 1
+25104 waittrigger 01000383 60
+25105 killhouse PsiCorps_House 3
+25105 killhouse SC1_House 3
+25105 killhouse SC2_House 3
+25105 killhouse Allied1_House 3
+25105 killhouse Allied2_House 3
+25105 killhouse Guild1_House 3
+25105 killhouse Mind_Reader_House 3
+25105 killhouse AirPC_House 3
+25105 killhouse AirAllied_House 3
+25105 killhouse Latin_House 3
+25105 killhouse UnitedStates_House 3
+25105 produce YENGINEER
+25105 capture YENGINEER 111 54 1
+25106 waittrigger 01000383 60
+25107 killhouse PsiCorps_House 3
+25107 killhouse SC1_House 3
+25107 killhouse SC2_House 3
+25107 killhouse Allied1_House 3
+25107 killhouse Allied2_House 3
+25107 killhouse Guild1_House 3
+25107 killhouse Mind_Reader_House 3
+25107 killhouse AirPC_House 3
+25107 killhouse AirAllied_House 3
+25107 killhouse Latin_House 3
+25107 killhouse UnitedStates_House 3
+25107 produce YENGINEER
+25107 capture YENGINEER 116 54 1
+25108 waittrigger 01000383 60
+25109 killhouse PsiCorps_House 3
+25109 killhouse SC1_House 3
+25109 killhouse SC2_House 3
+25109 killhouse Allied1_House 3
+25109 killhouse Allied2_House 3
+25109 killhouse Guild1_House 3
+25109 killhouse Mind_Reader_House 3
+25109 killhouse AirPC_House 3
+25109 killhouse AirAllied_House 3
+25109 killhouse Latin_House 3
+25109 killhouse UnitedStates_House 3
+25109 produce YENGINEER
+25109 capture YENGINEER 111 48 1
+25110 waittrigger 01000383 60
+25111 killhouse PsiCorps_House 3
+25111 killhouse SC1_House 3
+25111 killhouse SC2_House 3
+25111 killhouse Allied1_House 3
+25111 killhouse Allied2_House 3
+25111 killhouse Guild1_House 3
+25111 killhouse Mind_Reader_House 3
+25111 killhouse AirPC_House 3
+25111 killhouse AirAllied_House 3
+25111 killhouse Latin_House 3
+25111 killhouse UnitedStates_House 3
+25111 produce YENGINEER
+25111 capture YENGINEER 116 48 1
+25112 waittrigger 01000383 60
+25113 killhouse PsiCorps_House 3
+25113 killhouse SC1_House 3
+25113 killhouse SC2_House 3
+25113 killhouse Allied1_House 3
+25113 killhouse Allied2_House 3
+25113 killhouse Guild1_House 3
+25113 killhouse Mind_Reader_House 3
+25113 killhouse AirPC_House 3
+25113 killhouse AirAllied_House 3
+25113 killhouse Latin_House 3
+25113 killhouse UnitedStates_House 3
+25113 produce YENGINEER
+25113 capture YENGINEER 154 125 1
+25114 waittrigger 01000383 60
+25115 killhouse PsiCorps_House 3
+25115 killhouse SC1_House 3
+25115 killhouse SC2_House 3
+25115 killhouse Allied1_House 3
+25115 killhouse Allied2_House 3
+25115 killhouse Guild1_House 3
+25115 killhouse Mind_Reader_House 3
+25115 killhouse AirPC_House 3
+25115 killhouse AirAllied_House 3
+25115 killhouse Latin_House 3
+25115 killhouse UnitedStates_House 3
+25115 produce YENGINEER
+25115 capture YENGINEER 154 131 1
+25116 waittrigger 01000383 60
+25117 killhouse PsiCorps_House 3
+25117 killhouse SC1_House 3
+25117 killhouse SC2_House 3
+25117 killhouse Allied1_House 3
+25117 killhouse Allied2_House 3
+25117 killhouse Guild1_House 3
+25117 killhouse Mind_Reader_House 3
+25117 killhouse AirPC_House 3
+25117 killhouse AirAllied_House 3
+25117 killhouse Latin_House 3
+25117 killhouse UnitedStates_House 3
+25117 produce YENGINEER
+25117 capture YENGINEER 151 185 1
+25118 waittrigger 01000383 60
+25119 killhouse PsiCorps_House 3
+25119 killhouse SC1_House 3
+25119 killhouse SC2_House 3
+25119 killhouse Allied1_House 3
+25119 killhouse Allied2_House 3
+25119 killhouse Guild1_House 3
+25119 killhouse Mind_Reader_House 3
+25119 killhouse AirPC_House 3
+25119 killhouse AirAllied_House 3
+25119 killhouse Latin_House 3
+25119 killhouse UnitedStates_House 3
+25119 produce YENGINEER
+25119 capture YENGINEER 151 180 1
+25120 waittrigger 01000383 60
+25121 killhouse PsiCorps_House 3
+25121 killhouse SC1_House 3
+25121 killhouse SC2_House 3
+25121 killhouse Allied1_House 3
+25121 killhouse Allied2_House 3
+25121 killhouse Guild1_House 3
+25121 killhouse Mind_Reader_House 3
+25121 killhouse AirPC_House 3
+25121 killhouse AirAllied_House 3
+25121 killhouse Latin_House 3
+25121 killhouse UnitedStates_House 3
+25121 produce YENGINEER
+25121 capture YENGINEER 156 180 1
+25122 waittrigger 01000383 60
+25123 killhouse PsiCorps_House 3
+25123 killhouse SC1_House 3
+25123 killhouse SC2_House 3
+25123 killhouse Allied1_House 3
+25123 killhouse Allied2_House 3
+25123 killhouse Guild1_House 3
+25123 killhouse Mind_Reader_House 3
+25123 killhouse AirPC_House 3
+25123 killhouse AirAllied_House 3
+25123 killhouse Latin_House 3
+25123 killhouse UnitedStates_House 3
+25123 produce YENGINEER
+25123 capture YENGINEER 111 54 1
+25124 waittrigger 01000383 60
+25125 killhouse PsiCorps_House 3
+25125 killhouse SC1_House 3
+25125 killhouse SC2_House 3
+25125 killhouse Allied1_House 3
+25125 killhouse Allied2_House 3
+25125 killhouse Guild1_House 3
+25125 killhouse Mind_Reader_House 3
+25125 killhouse AirPC_House 3
+25125 killhouse AirAllied_House 3
+25125 killhouse Latin_House 3
+25125 killhouse UnitedStates_House 3
+25125 produce YENGINEER
+25125 capture YENGINEER 116 54 1
+25126 waittrigger 01000383 60
+25127 killhouse PsiCorps_House 3
+25127 killhouse SC1_House 3
+25127 killhouse SC2_House 3
+25127 killhouse Allied1_House 3
+25127 killhouse Allied2_House 3
+25127 killhouse Guild1_House 3
+25127 killhouse Mind_Reader_House 3
+25127 killhouse AirPC_House 3
+25127 killhouse AirAllied_House 3
+25127 killhouse Latin_House 3
+25127 killhouse UnitedStates_House 3
+25127 produce YENGINEER
+25127 capture YENGINEER 111 48 1
+25128 waittrigger 01000383 60
+25129 killhouse PsiCorps_House 3
+25129 killhouse SC1_House 3
+25129 killhouse SC2_House 3
+25129 killhouse Allied1_House 3
+25129 killhouse Allied2_House 3
+25129 killhouse Guild1_House 3
+25129 killhouse Mind_Reader_House 3
+25129 killhouse AirPC_House 3
+25129 killhouse AirAllied_House 3
+25129 killhouse Latin_House 3
+25129 killhouse UnitedStates_House 3
+25129 produce YENGINEER
+25129 capture YENGINEER 116 48 1
+25130 waittrigger 01000383 60
+25131 killhouse PsiCorps_House 3
+25131 killhouse SC1_House 3
+25131 killhouse SC2_House 3
+25131 killhouse Allied1_House 3
+25131 killhouse Allied2_House 3
+25131 killhouse Guild1_House 3
+25131 killhouse Mind_Reader_House 3
+25131 killhouse AirPC_House 3
+25131 killhouse AirAllied_House 3
+25131 killhouse Latin_House 3
+25131 killhouse UnitedStates_House 3
+25131 produce YENGINEER
+25131 capture YENGINEER 154 125 1
+25132 waittrigger 01000383 60
+25133 killhouse PsiCorps_House 3
+25133 killhouse SC1_House 3
+25133 killhouse SC2_House 3
+25133 killhouse Allied1_House 3
+25133 killhouse Allied2_House 3
+25133 killhouse Guild1_House 3
+25133 killhouse Mind_Reader_House 3
+25133 killhouse AirPC_House 3
+25133 killhouse AirAllied_House 3
+25133 killhouse Latin_House 3
+25133 killhouse UnitedStates_House 3
+25133 produce YENGINEER
+25133 capture YENGINEER 154 131 1
+25134 waittrigger 01000383 60
+25135 killhouse PsiCorps_House 3
+25135 killhouse SC1_House 3
+25135 killhouse SC2_House 3
+25135 killhouse Allied1_House 3
+25135 killhouse Allied2_House 3
+25135 killhouse Guild1_House 3
+25135 killhouse Mind_Reader_House 3
+25135 killhouse AirPC_House 3
+25135 killhouse AirAllied_House 3
+25135 killhouse Latin_House 3
+25135 killhouse UnitedStates_House 3
+25135 produce YENGINEER
+25135 capture YENGINEER 151 185 1
+25136 waittrigger 01000383 60
+25137 killhouse PsiCorps_House 3
+25137 killhouse SC1_House 3
+25137 killhouse SC2_House 3
+25137 killhouse Allied1_House 3
+25137 killhouse Allied2_House 3
+25137 killhouse Guild1_House 3
+25137 killhouse Mind_Reader_House 3
+25137 killhouse AirPC_House 3
+25137 killhouse AirAllied_House 3
+25137 killhouse Latin_House 3
+25137 killhouse UnitedStates_House 3
+25137 produce YENGINEER
+25137 capture YENGINEER 151 180 1
+25138 waittrigger 01000383 60
+25139 killhouse PsiCorps_House 3
+25139 killhouse SC1_House 3
+25139 killhouse SC2_House 3
+25139 killhouse Allied1_House 3
+25139 killhouse Allied2_House 3
+25139 killhouse Guild1_House 3
+25139 killhouse Mind_Reader_House 3
+25139 killhouse AirPC_House 3
+25139 killhouse AirAllied_House 3
+25139 killhouse Latin_House 3
+25139 killhouse UnitedStates_House 3
+25139 produce YENGINEER
+25139 capture YENGINEER 156 180 1
+25140 waittrigger 01000383 60
+25141 killhouse PsiCorps_House 3
+25141 killhouse SC1_House 3
+25141 killhouse SC2_House 3
+25141 killhouse Allied1_House 3
+25141 killhouse Allied2_House 3
+25141 killhouse Guild1_House 3
+25141 killhouse Mind_Reader_House 3
+25141 killhouse AirPC_House 3
+25141 killhouse AirAllied_House 3
+25141 killhouse Latin_House 3
+25141 killhouse UnitedStates_House 3
+25141 produce YENGINEER
+25141 capture YENGINEER 111 54 1
+25142 waittrigger 01000383 60
+25143 killhouse PsiCorps_House 3
+25143 killhouse SC1_House 3
+25143 killhouse SC2_House 3
+25143 killhouse Allied1_House 3
+25143 killhouse Allied2_House 3
+25143 killhouse Guild1_House 3
+25143 killhouse Mind_Reader_House 3
+25143 killhouse AirPC_House 3
+25143 killhouse AirAllied_House 3
+25143 killhouse Latin_House 3
+25143 killhouse UnitedStates_House 3
+25143 produce YENGINEER
+25143 capture YENGINEER 116 54 1
+25144 waittrigger 01000383 60
+25145 killhouse PsiCorps_House 3
+25145 killhouse SC1_House 3
+25145 killhouse SC2_House 3
+25145 killhouse Allied1_House 3
+25145 killhouse Allied2_House 3
+25145 killhouse Guild1_House 3
+25145 killhouse Mind_Reader_House 3
+25145 killhouse AirPC_House 3
+25145 killhouse AirAllied_House 3
+25145 killhouse Latin_House 3
+25145 killhouse UnitedStates_House 3
+25145 produce YENGINEER
+25145 capture YENGINEER 111 48 1
+25146 waittrigger 01000383 60
+25147 killhouse PsiCorps_House 3
+25147 killhouse SC1_House 3
+25147 killhouse SC2_House 3
+25147 killhouse Allied1_House 3
+25147 killhouse Allied2_House 3
+25147 killhouse Guild1_House 3
+25147 killhouse Mind_Reader_House 3
+25147 killhouse AirPC_House 3
+25147 killhouse AirAllied_House 3
+25147 killhouse Latin_House 3
+25147 killhouse UnitedStates_House 3
+25147 produce YENGINEER
+25147 capture YENGINEER 116 48 1
+25148 waittrigger 01000383 60
+25149 killhouse PsiCorps_House 3
+25149 killhouse SC1_House 3
+25149 killhouse SC2_House 3
+25149 killhouse Allied1_House 3
+25149 killhouse Allied2_House 3
+25149 killhouse Guild1_House 3
+25149 killhouse Mind_Reader_House 3
+25149 killhouse AirPC_House 3
+25149 killhouse AirAllied_House 3
+25149 killhouse Latin_House 3
+25149 killhouse UnitedStates_House 3
+25149 produce YENGINEER
+25149 capture YENGINEER 154 125 1
+25150 waittrigger 01000383 60
+25151 killhouse PsiCorps_House 3
+25151 killhouse SC1_House 3
+25151 killhouse SC2_House 3
+25151 killhouse Allied1_House 3
+25151 killhouse Allied2_House 3
+25151 killhouse Guild1_House 3
+25151 killhouse Mind_Reader_House 3
+25151 killhouse AirPC_House 3
+25151 killhouse AirAllied_House 3
+25151 killhouse Latin_House 3
+25151 killhouse UnitedStates_House 3
+25151 produce YENGINEER
+25151 capture YENGINEER 154 131 1
+25152 waittrigger 01000383 60
+25153 killhouse PsiCorps_House 3
+25153 killhouse SC1_House 3
+25153 killhouse SC2_House 3
+25153 killhouse Allied1_House 3
+25153 killhouse Allied2_House 3
+25153 killhouse Guild1_House 3
+25153 killhouse Mind_Reader_House 3
+25153 killhouse AirPC_House 3
+25153 killhouse AirAllied_House 3
+25153 killhouse Latin_House 3
+25153 killhouse UnitedStates_House 3
+25153 produce YENGINEER
+25153 capture YENGINEER 151 185 1
+25154 waittrigger 01000383 60
+25155 killhouse PsiCorps_House 3
+25155 killhouse SC1_House 3
+25155 killhouse SC2_House 3
+25155 killhouse Allied1_House 3
+25155 killhouse Allied2_House 3
+25155 killhouse Guild1_House 3
+25155 killhouse Mind_Reader_House 3
+25155 killhouse AirPC_House 3
+25155 killhouse AirAllied_House 3
+25155 killhouse Latin_House 3
+25155 killhouse UnitedStates_House 3
+25155 produce YENGINEER
+25155 capture YENGINEER 151 180 1
+25156 waittrigger 01000383 60
+25157 killhouse PsiCorps_House 3
+25157 killhouse SC1_House 3
+25157 killhouse SC2_House 3
+25157 killhouse Allied1_House 3
+25157 killhouse Allied2_House 3
+25157 killhouse Guild1_House 3
+25157 killhouse Mind_Reader_House 3
+25157 killhouse AirPC_House 3
+25157 killhouse AirAllied_House 3
+25157 killhouse Latin_House 3
+25157 killhouse UnitedStates_House 3
+25157 produce YENGINEER
+25157 capture YENGINEER 156 180 1
+25158 waittrigger 01000383 60
+25159 killhouse PsiCorps_House 3
+25159 killhouse SC1_House 3
+25159 killhouse SC2_House 3
+25159 killhouse Allied1_House 3
+25159 killhouse Allied2_House 3
+25159 killhouse Guild1_House 3
+25159 killhouse Mind_Reader_House 3
+25159 killhouse AirPC_House 3
+25159 killhouse AirAllied_House 3
+25159 killhouse Latin_House 3
+25159 killhouse UnitedStates_House 3
+25159 produce YENGINEER
+25159 capture YENGINEER 111 54 1
+25160 waittrigger 01000383 60
+25161 killhouse PsiCorps_House 3
+25161 killhouse SC1_House 3
+25161 killhouse SC2_House 3
+25161 killhouse Allied1_House 3
+25161 killhouse Allied2_House 3
+25161 killhouse Guild1_House 3
+25161 killhouse Mind_Reader_House 3
+25161 killhouse AirPC_House 3
+25161 killhouse AirAllied_House 3
+25161 killhouse Latin_House 3
+25161 killhouse UnitedStates_House 3
+25161 produce YENGINEER
+25161 capture YENGINEER 116 54 1
+25162 waittrigger 01000383 60
+25163 killhouse PsiCorps_House 3
+25163 killhouse SC1_House 3
+25163 killhouse SC2_House 3
+25163 killhouse Allied1_House 3
+25163 killhouse Allied2_House 3
+25163 killhouse Guild1_House 3
+25163 killhouse Mind_Reader_House 3
+25163 killhouse AirPC_House 3
+25163 killhouse AirAllied_House 3
+25163 killhouse Latin_House 3
+25163 killhouse UnitedStates_House 3
+25163 produce YENGINEER
+25163 capture YENGINEER 111 48 1
+25164 waittrigger 01000383 60
+25165 killhouse PsiCorps_House 3
+25165 killhouse SC1_House 3
+25165 killhouse SC2_House 3
+25165 killhouse Allied1_House 3
+25165 killhouse Allied2_House 3
+25165 killhouse Guild1_House 3
+25165 killhouse Mind_Reader_House 3
+25165 killhouse AirPC_House 3
+25165 killhouse AirAllied_House 3
+25165 killhouse Latin_House 3
+25165 killhouse UnitedStates_House 3
+25165 produce YENGINEER
+25165 capture YENGINEER 116 48 1
+25166 waittrigger 01000383 60
+25167 killhouse PsiCorps_House 3
+25167 killhouse SC1_House 3
+25167 killhouse SC2_House 3
+25167 killhouse Allied1_House 3
+25167 killhouse Allied2_House 3
+25167 killhouse Guild1_House 3
+25167 killhouse Mind_Reader_House 3
+25167 killhouse AirPC_House 3
+25167 killhouse AirAllied_House 3
+25167 killhouse Latin_House 3
+25167 killhouse UnitedStates_House 3
+25167 produce YENGINEER
+25167 capture YENGINEER 154 125 1
+25168 waittrigger 01000383 60
+25169 killhouse PsiCorps_House 3
+25169 killhouse SC1_House 3
+25169 killhouse SC2_House 3
+25169 killhouse Allied1_House 3
+25169 killhouse Allied2_House 3
+25169 killhouse Guild1_House 3
+25169 killhouse Mind_Reader_House 3
+25169 killhouse AirPC_House 3
+25169 killhouse AirAllied_House 3
+25169 killhouse Latin_House 3
+25169 killhouse UnitedStates_House 3
+25169 produce YENGINEER
+25169 capture YENGINEER 154 131 1
+25170 waittrigger 01000383 60
+25171 killhouse PsiCorps_House 3
+25171 killhouse SC1_House 3
+25171 killhouse SC2_House 3
+25171 killhouse Allied1_House 3
+25171 killhouse Allied2_House 3
+25171 killhouse Guild1_House 3
+25171 killhouse Mind_Reader_House 3
+25171 killhouse AirPC_House 3
+25171 killhouse AirAllied_House 3
+25171 killhouse Latin_House 3
+25171 killhouse UnitedStates_House 3
+25171 produce YENGINEER
+25171 capture YENGINEER 151 185 1
+25172 waittrigger 01000383 60
+25173 killhouse PsiCorps_House 3
+25173 killhouse SC1_House 3
+25173 killhouse SC2_House 3
+25173 killhouse Allied1_House 3
+25173 killhouse Allied2_House 3
+25173 killhouse Guild1_House 3
+25173 killhouse Mind_Reader_House 3
+25173 killhouse AirPC_House 3
+25173 killhouse AirAllied_House 3
+25173 killhouse Latin_House 3
+25173 killhouse UnitedStates_House 3
+25173 produce YENGINEER
+25173 capture YENGINEER 151 180 1
+25174 waittrigger 01000383 60
+25175 killhouse PsiCorps_House 3
+25175 killhouse SC1_House 3
+25175 killhouse SC2_House 3
+25175 killhouse Allied1_House 3
+25175 killhouse Allied2_House 3
+25175 killhouse Guild1_House 3
+25175 killhouse Mind_Reader_House 3
+25175 killhouse AirPC_House 3
+25175 killhouse AirAllied_House 3
+25175 killhouse Latin_House 3
+25175 killhouse UnitedStates_House 3
+25175 produce YENGINEER
+25175 capture YENGINEER 156 180 1
+25176 waittrigger 01000383 60
+25177 killhouse PsiCorps_House 3
+25177 killhouse SC1_House 3
+25177 killhouse SC2_House 3
+25177 killhouse Allied1_House 3
+25177 killhouse Allied2_House 3
+25177 killhouse Guild1_House 3
+25177 killhouse Mind_Reader_House 3
+25177 killhouse AirPC_House 3
+25177 killhouse AirAllied_House 3
+25177 killhouse Latin_House 3
+25177 killhouse UnitedStates_House 3
+25177 produce YENGINEER
+25177 capture YENGINEER 111 54 1
+25178 waittrigger 01000383 60
+25179 killhouse PsiCorps_House 3
+25179 killhouse SC1_House 3
+25179 killhouse SC2_House 3
+25179 killhouse Allied1_House 3
+25179 killhouse Allied2_House 3
+25179 killhouse Guild1_House 3
+25179 killhouse Mind_Reader_House 3
+25179 killhouse AirPC_House 3
+25179 killhouse AirAllied_House 3
+25179 killhouse Latin_House 3
+25179 killhouse UnitedStates_House 3
+25179 produce YENGINEER
+25179 capture YENGINEER 116 54 1
+25180 waittrigger 01000383 60
+25181 killhouse PsiCorps_House 3
+25181 killhouse SC1_House 3
+25181 killhouse SC2_House 3
+25181 killhouse Allied1_House 3
+25181 killhouse Allied2_House 3
+25181 killhouse Guild1_House 3
+25181 killhouse Mind_Reader_House 3
+25181 killhouse AirPC_House 3
+25181 killhouse AirAllied_House 3
+25181 killhouse Latin_House 3
+25181 killhouse UnitedStates_House 3
+25181 produce YENGINEER
+25181 capture YENGINEER 111 48 1
+25182 waittrigger 01000383 60
+25183 killhouse PsiCorps_House 3
+25183 killhouse SC1_House 3
+25183 killhouse SC2_House 3
+25183 killhouse Allied1_House 3
+25183 killhouse Allied2_House 3
+25183 killhouse Guild1_House 3
+25183 killhouse Mind_Reader_House 3
+25183 killhouse AirPC_House 3
+25183 killhouse AirAllied_House 3
+25183 killhouse Latin_House 3
+25183 killhouse UnitedStates_House 3
+25183 produce YENGINEER
+25183 capture YENGINEER 116 48 1
+25184 waittrigger 01000383 60
+25185 killhouse PsiCorps_House 3
+25185 killhouse SC1_House 3
+25185 killhouse SC2_House 3
+25185 killhouse Allied1_House 3
+25185 killhouse Allied2_House 3
+25185 killhouse Guild1_House 3
+25185 killhouse Mind_Reader_House 3
+25185 killhouse AirPC_House 3
+25185 killhouse AirAllied_House 3
+25185 killhouse Latin_House 3
+25185 killhouse UnitedStates_House 3
+25185 produce YENGINEER
+25185 capture YENGINEER 154 125 1
+25186 waittrigger 01000383 60
+25187 killhouse PsiCorps_House 3
+25187 killhouse SC1_House 3
+25187 killhouse SC2_House 3
+25187 killhouse Allied1_House 3
+25187 killhouse Allied2_House 3
+25187 killhouse Guild1_House 3
+25187 killhouse Mind_Reader_House 3
+25187 killhouse AirPC_House 3
+25187 killhouse AirAllied_House 3
+25187 killhouse Latin_House 3
+25187 killhouse UnitedStates_House 3
+25187 produce YENGINEER
+25187 capture YENGINEER 154 131 1
+25188 waittrigger 01000383 60
+25189 killhouse PsiCorps_House 3
+25189 killhouse SC1_House 3
+25189 killhouse SC2_House 3
+25189 killhouse Allied1_House 3
+25189 killhouse Allied2_House 3
+25189 killhouse Guild1_House 3
+25189 killhouse Mind_Reader_House 3
+25189 killhouse AirPC_House 3
+25189 killhouse AirAllied_House 3
+25189 killhouse Latin_House 3
+25189 killhouse UnitedStates_House 3
+25189 produce YENGINEER
+25189 capture YENGINEER 151 185 1
+25190 waittrigger 01000383 60
+25191 killhouse PsiCorps_House 3
+25191 killhouse SC1_House 3
+25191 killhouse SC2_House 3
+25191 killhouse Allied1_House 3
+25191 killhouse Allied2_House 3
+25191 killhouse Guild1_House 3
+25191 killhouse Mind_Reader_House 3
+25191 killhouse AirPC_House 3
+25191 killhouse AirAllied_House 3
+25191 killhouse Latin_House 3
+25191 killhouse UnitedStates_House 3
+25191 produce YENGINEER
+25191 capture YENGINEER 151 180 1
+25192 waittrigger 01000383 60
+25193 killhouse PsiCorps_House 3
+25193 killhouse SC1_House 3
+25193 killhouse SC2_House 3
+25193 killhouse Allied1_House 3
+25193 killhouse Allied2_House 3
+25193 killhouse Guild1_House 3
+25193 killhouse Mind_Reader_House 3
+25193 killhouse AirPC_House 3
+25193 killhouse AirAllied_House 3
+25193 killhouse Latin_House 3
+25193 killhouse UnitedStates_House 3
+25193 produce YENGINEER
+25193 capture YENGINEER 156 180 1
+25194 waittrigger 01000383 60
+25195 killhouse PsiCorps_House 3
+25195 killhouse SC1_House 3
+25195 killhouse SC2_House 3
+25195 killhouse Allied1_House 3
+25195 killhouse Allied2_House 3
+25195 killhouse Guild1_House 3
+25195 killhouse Mind_Reader_House 3
+25195 killhouse AirPC_House 3
+25195 killhouse AirAllied_House 3
+25195 killhouse Latin_House 3
+25195 killhouse UnitedStates_House 3
+25195 produce YENGINEER
+25195 capture YENGINEER 111 54 1
+25196 waittrigger 01000383 60
+25197 waittrigger 01000600 1500
+25496 quit
