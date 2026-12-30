@@ -186,6 +186,9 @@ void Draw_Hud_Frame(Surface & surface, Rect const & rect);
 // Draws the dark well that a cameo slot, the radar or a readout sits in.
 void Draw_Hud_Well(Surface & surface, Rect const & rect);
 
+// The top of a readout's figures below the top of its well, one value for the money and the power so they stand in one line.
+int const HUD_READOUT_TEXT_TOP = 2;
+
 // Puts a black outline round what stands in a readout's well, so the figures keep their contrast over light ground behind the panel.
 void Outline_Hud_Readout(Surface & surface, Rect const & well);
 

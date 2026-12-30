@@ -1,0 +1,11 @@
+; The modern build panel's money and power figures stand on one line.
+; Expected: `windowdark` over one pixel row at the top of the money figures and of the power figures gives darkest 0 for both, the black
+; outline of the digits. Power figures two pixels lower leave the ground there, with a darkest value of 31.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/hud-readouts-level.txt -Country 0 -AICountries 5 -Width 1920 -Height 1080 -Uncapped -Seconds 120 -Filter "AUTOTEST windowdark|Exception"
+20 view 60 60
+30 reveal
+35 own GACNST 30 53
+40 windowdark money 1720 198 26 1
+41 windowdark power 1838 198 33 1
+42 windowshot readouts
+45 quit
