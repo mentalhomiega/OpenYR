@@ -255,7 +255,7 @@ bool LocomotionClass::Load(SaveStreamClass & stream)
 /// <returns>bool; Was the record written whole?</returns>
 bool LocomotionClass::Save_Members(SaveStreamClass & stream, bool cleardirty)
 {
-	SwizzleIDType id = Swizzler.ID_Of(this);
+	SwizzleIDType id = stream.Number_Of(this);
 	stream.Serialize(id);
 	Serialize(stream);
 	if (!stream.Was_Error() && cleardirty) {

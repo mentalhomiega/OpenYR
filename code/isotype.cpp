@@ -43,6 +43,8 @@
 #include "lightcon.h"
 #include "mixfile.h"
 #include "palette.h"
+#include "pixelruns.h"
+#include "rowbands.h"
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
@@ -1770,23 +1772,17 @@ char IsoSpanTablesBuilt;
 /// <param name="acursor">The first alpha buffer entry. It may lie past the end of the buffer.</param>
 /// <typeparam name="KEYED">Whether palette index zero is transparent.</typeparam>
 template<bool KEYED>
-static void Draw_Lit_Run(int run, unsigned short * dest, unsigned char const * pixels, unsigned char const * depths, unsigned short * zcursor, unsigned short * acursor)
+static void Draw_Lit_Run(IsoBlitState const & state, int run, unsigned short * dest, unsigned char const * pixels, unsigned char const * depths, unsigned short * zcursor, unsigned short * acursor)
 {
-	unsigned short const * const translate = IsoDrawData.PixelTranslate;
-	unsigned short const * const lights = IsoDrawData.LightRemap;
-	unsigned short const base = (unsigned short)IsoDrawData.BaseDepth;
+	unsigned short const * const translate = state.PixelTranslate;
+	unsigned short const * const lights = state.LightRemap;
+	unsigned short const base = (unsigned short)state.BaseDepth;
 
 	while (run > 0) {
 		zcursor = DepthBuffer->Wrap_Overflow(zcursor);
 		acursor = AlphaBuffer->Wrap_Overflow(acursor);
 		int const count = (int)std::min({(ptrdiff_t)run, DepthBuffer->Get_Buffer_End() - zcursor, AlphaBuffer->Get_Buffer_End() - acursor});
-		for (int index = 0; index < count; index++) {
-			unsigned short const depth = (unsigned short)(base + depths[index]);
-			if (zcursor[index] >= depth && (!KEYED || pixels[index] != 0)) {
-				zcursor[index] = depth;
-				dest[index] = translate[pixels[index] | lights[acursor[index]]];
-			}
-		}
+		Draw_Lit_Pixels<KEYED>(count, dest, pixels, depths, zcursor, acursor, base, lights, translate);
 		run -= count;
 		dest += count;
 		pixels += count;
@@ -1797,46 +1793,114 @@ static void Draw_Lit_Run(int run, unsigned short * dest, unsigned char const * p
 }
 
 
+// A lit, depth tested tile, or its extra image, whose drawing waits for the others of a redraw of the whole view.
+struct CollectedTile {
+	IsoBlitState State;
+	int Top;				// The surface row of the first line.
+	bool IsExtraImage;
+};
+
+
+enum {
+	COLLECTED_TILES_FOR_THREADS = 1000,		// Fewer than this are drawn sooner than the helper threads start.
+};
+
+
+static bool IsCollectingTiles = false;
+static std::vector<CollectedTile> CollectedTiles;
+
+
 /// <summary>
-/// Draws the diamond of a tile lit and depth tested, from the spans set up in IsoDrawData.
+/// Draws lines of the diamond of a tile lit and depth tested.
 /// </summary>
-/// <param name="zrow">The Z buffer entry of the first pixel of the clipped tile.</param>
-/// <param name="arow">The alpha buffer entry of that pixel.</param>
-static void Draw_Lit_Tile(unsigned short * zrow, unsigned short * arow)
+static void Draw_Lit_Tile(IsoBlitState const & state, int first, int last)
 {
-	unsigned char * destrow = (unsigned char *)IsoDrawData.DestPtr;
-	for (int row = 0; row < IsoDrawData.SpanHeight; ++row) {
+	for (int row = first; row < last; ++row) {
 		int const span = row * ISO_DRAW_WIDTH;
-		int const offset = IsoDrawData.RowSrcOffset[span];
-		int const start = IsoDrawData.RowStartCol[span];
-		Draw_Lit_Run<false>(IsoDrawData.RowRunLength[span], (unsigned short *)destrow + start, IsoDrawData.ImageBase + offset,
-			IsoDrawData.DepthBase + offset, zrow + start, arow + start);
-		destrow += IsoDrawData.SurfacePitch;
-		zrow += IsoDrawData.DepthWidth;
-		arow += IsoDrawData.AlphaWidth;
+		int const offset = state.RowSrcOffset[span];
+		int const start = state.RowStartCol[span];
+		unsigned short * const dest = (unsigned short *)((unsigned char *)state.DestPtr + (ptrdiff_t)row * state.SurfacePitch);
+		Draw_Lit_Run<false>(state, state.RowRunLength[span], dest + start, state.ImageBase + offset, state.DepthBase + offset,
+			state.DepthPtr + (ptrdiff_t)row * state.DepthWidth + start, state.AlphaPtr + (ptrdiff_t)row * state.AlphaWidth + start);
 	}
 }
 
 
 /// <summary>
-/// Draws the extra image of a tile lit and depth tested, from the rectangle set up in IsoDrawData.
+/// Draws lines of the extra image of a tile lit and depth tested. The widths and the pitch of its state count from the end
+/// of a line.
 /// </summary>
-static void Draw_Lit_Extra_Image(void)
+static void Draw_Lit_Extra_Image(IsoBlitState const & state, int first, int last)
 {
-	int const width = IsoDrawData.SpanWidth;
-	unsigned char * destrow = (unsigned char *)IsoDrawData.DestPtr;
-	unsigned char const * pixels = IsoDrawData.SrcPixel;
-	unsigned char const * depths = IsoDrawData.SrcDepth;
-	unsigned short * zrow = IsoDrawData.DepthPtr;
-	unsigned short * arow = IsoDrawData.AlphaPtr;
-	for (int row = 0; row < IsoDrawData.SpanHeight; ++row) {
-		Draw_Lit_Run<true>(width, (unsigned short *)destrow, pixels, depths, zrow, arow);
-		destrow += width * sizeof(unsigned short) + IsoDrawData.SurfacePitch;
-		pixels += width + IsoDrawData.ImageRowStep;
-		depths += width + IsoDrawData.ImageRowStep;
-		zrow = DepthBuffer->Wrap_Overflow(zrow + width + IsoDrawData.DepthWidth);
-		arow = AlphaBuffer->Wrap_Overflow(arow + width + IsoDrawData.AlphaWidth);
+	int const width = state.SpanWidth;
+	for (int row = first; row < last; ++row) {
+		ptrdiff_t const source = (ptrdiff_t)row * (width + state.ImageRowStep);
+		unsigned short * const dest = (unsigned short *)((unsigned char *)state.DestPtr + (ptrdiff_t)row * (width * sizeof(unsigned short) + state.SurfacePitch));
+		Draw_Lit_Run<true>(state, width, dest, state.SrcPixel + source, state.SrcDepth + source,
+			state.DepthPtr + (ptrdiff_t)row * (width + state.DepthWidth), state.AlphaPtr + (ptrdiff_t)row * (width + state.AlphaWidth));
 	}
+}
+
+
+static void Draw_Lit_Rows(IsoBlitState const & state, bool extra_image, int first, int last)
+{
+	if (extra_image) {
+		Draw_Lit_Extra_Image(state, first, last);
+	} else {
+		Draw_Lit_Tile(state, first, last);
+	}
+}
+
+
+/// <summary>
+/// Draws the tile, or the extra image of a tile, that is set up in IsoDrawData, or adds it to the collected ones.
+/// </summary>
+/// <param name="top">The surface row of its first line.</param>
+static void Draw_Lit(bool extra_image, int top)
+{
+	if (IsCollectingTiles) {
+		CollectedTiles.push_back(CollectedTile{ IsoDrawData, top, extra_image });
+	} else {
+		Draw_Lit_Rows(IsoDrawData, extra_image, 0, IsoDrawData.SpanHeight);
+	}
+}
+
+
+void Collect_Lit_Tiles(void)
+{
+	IsCollectingTiles = true;
+}
+
+
+void Draw_Collected_Tiles(void)
+{
+	auto const draw = [](int from, int to) {
+		for (CollectedTile const & tile : CollectedTiles) {
+			int const first = std::max(from - tile.Top, 0);
+			int const last = std::min(to - tile.Top, (int)tile.State.SpanHeight);
+			if (first < last) {
+				Draw_Lit_Rows(tile.State, tile.IsExtraImage, first, last);
+			}
+		}
+	};
+
+	int rows = 0;
+	for (CollectedTile const & tile : CollectedTiles) {
+		rows = std::max(rows, tile.Top + (int)tile.State.SpanHeight);
+	}
+	if ((int)CollectedTiles.size() < COLLECTED_TILES_FOR_THREADS) {
+		draw(0, rows);
+	} else {
+		Draw_In_Row_Bands(rows, draw);
+	}
+	CollectedTiles.clear();
+}
+
+
+void End_Lit_Tiles(void)
+{
+	Draw_Collected_Tiles();
+	IsCollectingTiles = false;
 }
 
 
@@ -2105,6 +2169,9 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 							gpu_draws = GpuLayer_Tile(surface, *record, false, x, y, cliprect, use_z, use_z && depth_only, (unsigned short)IsoDrawData.BaseDepth, IsoDrawData.PixelTranslate, aremap, brightness);
 						}
 
+						if (!gpu_draws && (!use_z || fill || depth_only || fog)) {
+							Draw_Collected_Tiles();
+						}
 						if (gpu_draws) {
 							// The software's layer goes without the tile (gpulayer.h).
 						} else if (use_z) {
@@ -2243,7 +2310,7 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 										}
 									}
 								} else {
-									Draw_Lit_Tile(zrow, arow);
+									Draw_Lit(false, work.Y);
 								}
 							} else {
 								if (fill) {
@@ -2354,7 +2421,7 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 										}
 									}
 								} else {
-									Draw_Lit_Tile(zrow, arow);
+									Draw_Lit(false, work.Y);
 								}
 							}
 						} else {
@@ -2473,10 +2540,13 @@ void IsometricTileTypeClass::Draw_Tile(LightConvertClass * drawer, int subtile, 
 							} else if (IsoDrawData.DestPtr != NULL) {
 								IsoDrawData.SrcPixel = (unsigned char *)record + record->ExtraOffset + IsoDrawData.ClipLeft;
 								IsoDrawData.SrcPixel = IsoDrawData.ClipTop * record->ExtraWidth + IsoDrawData.SrcPixel;
+								if (!use_z) {
+									Draw_Collected_Tiles();
+								}
 								if (use_z) {
 									IsoDrawData.SrcDepth = (unsigned char *)record + record->ExtraZOffset + IsoDrawData.ClipLeft;
 									IsoDrawData.SrcDepth = IsoDrawData.ClipTop * record->ExtraWidth + IsoDrawData.SrcDepth;
-									Draw_Lit_Extra_Image();
+									Draw_Lit(true, ey);
 								} else if (&IsoDrawData.AlphaPtr[IsoDrawData.SpanWidth + 2 + IsoDrawData.SpanHeight * AlphaBuffer->Get_Buffer_Width()] >= AlphaBuffer->Get_Buffer_End()) {
 
 									/*

@@ -59,12 +59,20 @@ class ReplaySnapshotsClass
 
 		void Add(int frame, SaveFileClass && state, Beside extra)
 		{
+			Add_Unfinished(frame, [state = std::move(state)]() mutable {return(std::move(state));}, std::move(extra));
+		}
+
+		// Adds a state that finish makes on the thread that packs it.
+		template<class Finish>
+		void Add_Unfinished(int frame, Finish finish, Beside extra)
+		{
 			while (Snapshots.size() > 1 && Bytes() > MemoryLimit) {
 				Thin();
 			}
-			auto pack = [state = std::move(state)]() {
+			auto pack = [finish = std::move(finish)]() mutable {
 				std::vector<unsigned char> image;
 				try {
+					SaveFileClass const state = finish();
 					if (state.Pack(image) != SaveFileClass::RESULT_OK) {
 						image.clear();
 					}

@@ -115,6 +115,7 @@
 #include "mixfile.h"
 #include "overlay.h"
 #include "overtype.h"
+#include "pixelruns.h"
 #include "playerdisplay.h"
 #include "renderscene.h"
 #include "rules.h"
@@ -2104,39 +2105,23 @@ void CellClass::Draw_Shroud_Or_Fog_Shape(Point2D const & drawpoint, Rect const &
 	int src_x = inter_left - drawpoint.X - shaperect.X;
 	int inter_right = std::min(drawpoint.X + shaperect.X + shaperect.Width, cliprect.X + cliprect.Width);
 
-	int shape_skip = drawpoint.X - inter_right + shaperect.X + shaperect.Width + src_x;
-	int alpha_skip = inter_left - inter_right + AlphaBuffer->Get_Buffer_Width();
+	unsigned char const * const shapedata = (unsigned char const *)shapes->Get_Data(shapenum);
+	unsigned char const * shaperow = &shapedata[src_x + src_y * shaperect.Width];
+	unsigned short * alpharow = AlphaBuffer->Get_Buffer_Offset(Point2D(inter_left, inter_top - TacticalRect.Y));
 
-	unsigned char * shapedata = (unsigned char *)shapes->Get_Data(shapenum);
-	unsigned short * alphaptr = AlphaBuffer->Get_Buffer_Offset(Point2D(inter_left, inter_top - TacticalRect.Y));
-
-	unsigned char * shapeptr = (unsigned char *)&shapedata[src_x + src_y * shaperect.Width];
-	if (&alphaptr[inter_right - inter_left + (inter_bottom - inter_top) * AlphaBuffer->Get_Buffer_Width() + 2] >= AlphaBuffer->Get_Buffer_End()) {
-		for (int i = inter_top; i < inter_bottom; i++) {
-			for (int j = inter_left; j < inter_right; j++) {
-				unsigned char pixel = *shapeptr++;
-				if (pixel != 0xFE) {
-					*alphaptr = pixel;
-				}
-				alphaptr++;
-				alphaptr = AlphaBuffer->Wrap_Overflow(alphaptr);
-			}
-			shapeptr += shape_skip;
-			alphaptr += alpha_skip;
+	for (int row = inter_top; row < inter_bottom; row++) {
+		// The alpha buffer may wrap within the row.
+		int const width = inter_right - inter_left;
+		unsigned short * alphaptr = alpharow;
+		for (int column = 0; column < width;) {
 			alphaptr = AlphaBuffer->Wrap_Overflow(alphaptr);
+			int const run = (int)std::min((ptrdiff_t)(width - column), AlphaBuffer->Get_Buffer_End() - alphaptr);
+			Lay_Shroud_Pixels(run, alphaptr, shaperow + column);
+			column += run;
+			alphaptr += run;
 		}
-	} else {
-		for (int i = inter_top; i < inter_bottom; i++) {
-			for (int j = inter_left; j < inter_right; j++) {
-				unsigned char pixel = *shapeptr++;
-				if (pixel != 0xFE) {
-					*alphaptr = pixel;
-				}
-				++alphaptr;
-			}
-			shapeptr += shape_skip;
-			alphaptr += alpha_skip;
-		}
+		shaperow += shaperect.Width;
+		alpharow = AlphaBuffer->Wrap_Overflow(alpharow + AlphaBuffer->Get_Buffer_Width());
 	}
 }
 
@@ -2781,6 +2766,7 @@ void CellClass::Draw_It(Point2D const & xdrawpoint, Rect const & cliprect, bool 
 		**	Redraw any smudge.
 		*/
 		if (Smudge != SMUDGE_NONE && GpuLayer_Software_Draws(GPU_LAYER_SMUDGES)) {
+			Draw_Collected_Tiles();
 			SmudgeTypes[Smudge]->Draw_It(drawpoint + Point2D(ISO_TILE_PIXEL_W / 2, TacticalRect.Y) - cliprect.TopLeft, cliprect, SmudgeData, LEVEL_LEPTON_H * Height, CellID);
 		}
 
