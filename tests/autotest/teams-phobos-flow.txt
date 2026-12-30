@@ -1,0 +1,25 @@
+; The team script lines of Phobos that work on variables (18000 to 18071), on what the team remembers (12000 to 14004) and on the order of
+; the lines (16000 to 16005). Four computer teams of one Grizzly each.
+; Expected: TEAMTRACE shows every line of TPFA start, one a frame, up to its guard, and the variables become local 5=6 and global 2=6.
+; TPFB goes to TPFPICK, which sets local 6 and comes back: local 7 is set, list 1 holds no script so local 8 is set at once, local 9 is
+; skipped and local 10 is set. Local 11, after the way back, is never set. TPFC leaves its guard of 100 seconds after 2 and sets local 12.
+; TPFD starts its line 1 again every 30 frames.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/teams-phobos-flow.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 90 -Filter "AUTOTEST   variables|AUTOTEST team |TEAMTRACE|does nothing in this engine|Exception"
+30 command CenterBase
+1 teamtrace 1
+35 reveal
+301 spawn MTNK 70 60
+310 rules teams-phobos-flow.ini
+311 teamini teams-phobos-flow.ini
+320 team TPFTA
+400 variables
+410 spawn MTNK 72 60
+420 team TPFTB
+500 variables
+510 spawn MTNK 74 60
+520 team TPFTC
+600 variables
+610 spawn MTNK 76 60
+620 team TPFTD
+800 variables
+810 quit

@@ -204,6 +204,7 @@
 #include "overtype.h"
 #include "partsys.h"
 #include "phobosobject.h"
+#include "phobosteamtarget.h"
 #include "phobostarget.h"
 #include "productionrules.h"
 #include "psystype.h"
@@ -8927,6 +8928,9 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	}
 	if (source != NULL && RTTI == RTTI_BUILDING) {
 		House->Remember_Base_Loss(*(BuildingClass *)this, *source);
+	}
+	if (source != NULL) {
+		Note_Phobos_Team_Kill(*source, *this);
 	}
 
 	/*

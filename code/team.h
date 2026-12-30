@@ -38,10 +38,13 @@
 #include "tmission.h"
 #include "vector.h"
 
+#include "phobosteam.h"
 #include "result.hh"
 
 class TeamTypeClass;
 class ScriptClass;
+class ScriptTypeClass;
+class CellClass;
 class TechnoClass;
 class TeamTypeClass;
 class HouseClass;
@@ -264,6 +267,8 @@ class TeamClass : public AbstractClass
 		 */
 		bool Succeeded;
 
+		PhobosTeamState Phobos;
+
 		//------------------------------------------------------------
 		/*
 		 * Constructors, destructors, and persistence.
@@ -305,6 +310,8 @@ class TeamClass : public AbstractClass
 		void Regroup(void);
 		void Scan_Limit(void);
 		void Flash(int count);
+		void Change_Script(ScriptTypeClass * type, int line);
+		void Chronoshift_To_Enemy_Base(int extra_cells);
 		bool Has_Entered_Map(void) const;
 		bool Is_Leaving_Map(void) const;
 		bool Has_Air_Transport(void) const;
@@ -402,7 +409,10 @@ class TeamClass : public AbstractClass
 		void Send_Members_Into(bool (FootClass::*enter)(void));
 		LEPTON Stray_Distance(void) const;
 		void Chrono_Prep(TeamMissionClass * mission, bool by_building);
-		void Gather_Near(FootClass * leader, Coord const & base, Coord const & toward, int cells);
+		template<class F> void Chronoshift(FootClass & leader, F pick_target);
+		CellClass * Gather_Cell(FootClass * leader, Coord const & base, Coord const & toward, int cells);
+		CellClass * Enemy_Base_Gather_Cell(FootClass * leader, int extra_cells);
+		void Gather_At(CellClass * cell);
 
 		/*
 		 * Keeping the members moving and fighting together.

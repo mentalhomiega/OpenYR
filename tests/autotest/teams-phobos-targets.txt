@@ -1,0 +1,53 @@
+; The attack lines (10000 to 10017), the move lines (10050 to 10061) and the area guard, gather and load lines (10100, 10102, 10103)
+; that Phobos adds, with the waiting (12000), the distance (12001), the move's end (12002) and the weights of AI triggers (14000 to 14002).
+; Expected, from the scripts in teams-phobos-targets.ini: TPTAT attacks the engineer at 66,62, the nearer of two, and goes on after that one kill,
+; with "AI trigger TPTRIG weighs" 350, 500 and 30. TPTBT attacks the vehicle at 64,66, the farther of two, and no other, as the first dies late.
+; TPTCT waits twice for 30 frames before it gives up. TPTDT moves to E1 at 66,60, TPTET to GAPILE. Each team reaches the line that sets its variable,
+; so the last "variables" line holds locals 20 to 27, each 1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/teams-phobos-targets.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 200 -Filter "AUTOTEST   variables|AUTOTEST team |TEAMTRACE|AI trigger|does nothing in this engine|Exception"
+30 command CenterBase
+1 teamtrace 1
+35 reveal
+300 rules teams-phobos-targets.ini
+301 spawn MTNK 70 60
+302 spawn MTNK 71 60
+305 own ENGINEER 66 62
+306 own ENGINEER 60 66
+311 teamini teams-phobos-targets.ini
+320 team TPTAT
+900 variables
+901 lose ENGINEER
+902 lose MTNK
+910 own SMCV 72 62
+911 own SMCV 64 66
+912 hurtany SMCV 10 player
+920 spawn MTNK 76 60
+930 team TPTBT
+1800 variables
+1810 spawn MTNK 70 58
+1820 team TPTCT
+2000 variables
+2005 own E1 66 60
+2010 spawn MTNK 78 60
+2011 spawn MTNK 79 60
+2020 team TPTDT
+2400 variables
+2405 lose E1
+2410 spawn MTNK 80 60
+2420 team TPTET
+3000 variables
+3010 spawn BFRT 72 56
+3011 spawn E1 74 56
+3012 spawn E1 75 56
+3020 team TPTFT
+3500 variables
+3501 lose MTNK
+3510 spawn MTNK 70 54
+3511 spawn MTNK 76 54
+3512 spawn MTNK 80 54
+3520 team TPTGT
+3900 variables
+3910 spawn MTNK 70 52
+3920 team TPTHT
+4100 variables
+4110 quit

@@ -84,6 +84,7 @@
 #include "airctype.h"
 #include "aitrig.h"
 #include "anim.h"
+#include "armortypes.h"
 #include "autotest.h"
 #include "building.h"
 #include "cell.h"
@@ -101,6 +102,7 @@
 #include "mission.h"
 #include "mono.h"
 #include "movie.h"
+#include "phobosscript.h"
 #include "quarry.h"
 #include "rules.h"
 #include "savestream.h"
@@ -698,6 +700,10 @@ void TeamClass::AI(void)
 		**	this case. If it has timed out then advance to the next
 		**	mission in the list or disband the team.
 		*/
+		if (Run_Phobos_Timed_Jump(*this)) {
+			return;
+		}
+
 		TeamMissionClass mission = Script->Get_Current_Mission();
 
 		/* 
@@ -781,15 +787,14 @@ void TeamClass::AI(void)
 			INVOKE(KILL_DRIVERS);
 			INVOKE(TAKE_VEHICLES);
 
-			// A line with a number the engine does not know does nothing, and the team stays on it, as in gamemd.
-			// A script that has just been replaced sits before its first line, which also lands here.
-			default: {
-				static std::set<int> reported;
-				if (mission.Mission != TMISSION_NONE && reported.insert((int)mission.Mission).second) {
-					DebugString("Team %s: script line %d is not a known action; the team stays on it\n", Class->Name(), (int)mission.Mission);
+			// The team stays on a line with a number the engine does not know, as in gamemd. With Phobos, whose maps come
+			// with Ares rules, it goes on to the next line. ScriptTypeClass::Read_INI reports such numbers. A script that
+			// has just been replaced sits before its first line, which also lands here.
+			default:
+				if (!Run_Phobos_Script_Line(*this, mission, is_next) && mission.Mission >= TMISSION_COUNT && Are_Ares_Rules()) {
+					IsNextMission = true;
 				}
 				break;
-			}
 		}
 
 	} else {
@@ -2461,6 +2466,7 @@ void TeamClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsLeaveMap);
 	stream.Serialize(Suspended);
 	stream.Serialize(Succeeded);
+	stream.Serialize(Phobos);
 	stream.Serialize(Quantity);
 }
 
@@ -2564,7 +2570,7 @@ void TeamClass::TMission_MOVECELL(TeamMissionClass * mission, bool first_time)
 /// the spot on the far side of the base center. The spot is
 /// moved to the nearest clear 3x3 area the leader can stand in.
 /// </summary>
-void TeamClass::Gather_Near(FootClass * leader, Coord const & base, Coord const & toward, int cells)
+CellClass * TeamClass::Gather_Cell(FootClass * leader, Coord const & base, Coord const & toward, int cells)
 {
 	double dx = toward.X - base.X;
 	double dy = toward.Y - base.Y;
@@ -2580,11 +2586,38 @@ void TeamClass::Gather_Near(FootClass * leader, Coord const & base, Coord const 
 	Coord spot(std::max(0, base.X + (int)(dx / length * distance)), std::max(0, base.Y + (int)(dy / length * distance)), 0);
 	Cell cell = Map.Nearby_Location(spot.As_Cell(), leader->TClass->Speed, -1, MZONE_NORMAL, false, Point2D(3, 3));
 	DebugString("Team %s gathers at %d,%d, %d cells from the base center\n", Class->Name(), (int)cell.X, (int)cell.Y, cells);
-	if (cell != CELL_NONE) {
-		Assign_Mission_Target(&Map[cell]);
+	return(cell != CELL_NONE ? &Map[cell] : NULL);
+}
+
+
+/// <summary>
+/// Makes the cell the team's target, or ends the step when there is none.
+/// </summary>
+void TeamClass::Gather_At(CellClass * cell)
+{
+	if (cell != NULL) {
+		Assign_Mission_Target(cell);
 	} else {
 		IsNextMission = true;
 	}
+}
+
+
+/// <summary>
+/// Finds the cell short of the base of the leader's enemy where a team gathers, on the side of the leader's own base and
+/// AISafeDistance plus the given cells from the base center. Returns NULL when the house has no enemy or the enemy no base.
+/// </summary>
+CellClass * TeamClass::Enemy_Base_Gather_Cell(FootClass * leader, int extra_cells)
+{
+	HouseClass * enemy = leader != NULL ? House_From_HousesType(leader->House->Enemy) : NULL;
+	if (enemy == NULL || enemy->Center == Coord(0, 0, 0)) {
+		return(NULL);
+	}
+	Coord home = leader->House->Center;
+	if (home == Coord(0, 0, 0)) {
+		home = leader->Center_Coord();
+	}
+	return(Gather_Cell(leader, enemy->Center, home, Rule->AISafeDistance + extra_cells));
 }
 
 
@@ -2596,17 +2629,12 @@ void TeamClass::Gather_Near(FootClass * leader, Coord const & base, Coord const 
 void TeamClass::TMission_GATHER_AT_ENEMY(TeamMissionClass * mission, bool first_time)
 {
 	if (first_time) {
-		FootClass * leader = Fetch_A_Leader();
-		HouseClass * enemy = leader != NULL ? House_From_HousesType(leader->House->Enemy) : NULL;
-		if (enemy == NULL || enemy->Center == Coord(0, 0, 0)) {
+		CellClass * cell = Enemy_Base_Gather_Cell(Fetch_A_Leader(), mission->Data.Value);
+		if (cell == NULL) {
 			IsNextMission = true;
 			return;
 		}
-		Coord home = leader->House->Center;
-		if (home == Coord(0, 0, 0)) {
-			home = leader->Center_Coord();
-		}
-		Gather_Near(leader, enemy->Center, home, Rule->AISafeDistance + mission->Data.Value);
+		Gather_At(cell);
 	}
 	Coordinate_Move();
 }
@@ -2627,7 +2655,7 @@ void TeamClass::TMission_GATHER_AT_BASE(TeamMissionClass * mission, bool first_t
 		Coord home = leader->House->Center;
 		HouseClass * enemy = House_From_HousesType(leader->House->Enemy);
 		Coord toward = enemy != NULL ? enemy->Center : home;
-		Gather_Near(leader, home, toward, Rule->Friendly_Distance() + mission->Data.Value);
+		Gather_At(Gather_Cell(leader, home, toward, Rule->Friendly_Distance() + mission->Data.Value));
 	}
 	Coordinate_Move();
 }
@@ -2847,19 +2875,14 @@ static BuildingClass * Script_Line_Building(TeamClass & team, TeamMissionClass c
 /// Chronoshifts the team toward a target (script lines 56 and 57, 0x6EFE60 and 0x6F0130). When
 /// the house's Chronosphere is charged and its power is full, the Chronosphere is fired at the
 /// team and the Chrono Warp at the target, the step ends and the target becomes the team's
-/// mission target. The target is the enemy's building of the line's type and property, or the
-/// leader's greatest threat of the line's quarry. The step also ends when the house lacks
-/// either weapon or the Chronosphere is too far from charged to wait for.
+/// mission target. The step also ends when the house lacks either weapon or the Chronosphere is
+/// too far from charged to wait for.
 /// </summary>
-void TeamClass::Chrono_Prep(TeamMissionClass * mission, bool by_building)
+/// <param name="pick_target">Returns the target, or NULL for none. It is asked only when the weapons are ready.</param>
+template<class F>
+void TeamClass::Chronoshift(FootClass & leader, F pick_target)
 {
-	FootClass * leader = Fetch_A_Leader();
-	if (leader == NULL) {
-		IsNextMission = true;
-		return;
-	}
-
-	HouseClass * house = leader->House;
+	HouseClass * house = leader.House;
 	SuperClass * sphere = house->Find_Super(SUPER_CHRONOSPHERE);
 	SuperClass * warp = house->Find_Super(SUPER_CHRONO_WARP);
 	if (sphere == NULL || warp == NULL) {
@@ -2874,16 +2897,9 @@ void TeamClass::Chrono_Prep(TeamMissionClass * mission, bool by_building)
 		return;
 	}
 
-	AbstractClass * target = NULL;
-	if (by_building) {
-		target = Script_Line_Building(*this, *mission, *leader);
-	} else {
-		Perf_Count(PERF_COUNT_SCAN_TEAM);
-		target = leader->Greatest_Threat(Quarry_Threat(QuarryType(mission->Data.Value)), leader->PositionCoord, Class->OnlyTargetHouseEnemy);
-	}
-
+	AbstractClass * target = pick_target();
 	if (target != NULL) {
-		Cell const from = Zone != NULL ? Zone->Center_Coord().As_Cell() : leader->Get_Cell();
+		Cell const from = Zone != NULL ? Zone->Center_Coord().As_Cell() : leader.Get_Cell();
 		Cell const to = target->Center_Coord().As_Cell();
 		DebugString("Team %s chronoshifts from %d,%d to %d,%d\n", Class->Name(), from.X, from.Y, to.X, to.Y);
 		house->Place_Special_Blast(sphere->Class->HeapID, from);
@@ -2891,6 +2907,42 @@ void TeamClass::Chrono_Prep(TeamMissionClass * mission, bool by_building)
 		Assign_Mission_Target(target);
 	}
 	IsNextMission = true;
+}
+
+
+/// <summary>
+/// Chronoshifts the team toward the enemy's building of the line's type and property, or the leader's greatest threat of
+/// the line's quarry.
+/// </summary>
+void TeamClass::Chrono_Prep(TeamMissionClass * mission, bool by_building)
+{
+	FootClass * leader = Fetch_A_Leader();
+	if (leader == NULL) {
+		IsNextMission = true;
+		return;
+	}
+	Chronoshift(*leader, [&]() -> AbstractClass * {
+		if (by_building) {
+			return(Script_Line_Building(*this, *mission, *leader));
+		}
+		Perf_Count(PERF_COUNT_SCAN_TEAM);
+		return(leader->Greatest_Threat(Quarry_Threat(QuarryType(mission->Data.Value)), leader->PositionCoord, Class->OnlyTargetHouseEnemy));
+	});
+}
+
+
+/// <summary>
+/// Chronoshifts the team to the cell short of the enemy's base where a team gathers (the Phobos script line 10104).
+/// </summary>
+/// <param name="extra_cells">The cells to add to AISafeDistance.</param>
+void TeamClass::Chronoshift_To_Enemy_Base(int extra_cells)
+{
+	FootClass * leader = Fetch_A_Leader();
+	if (leader == NULL) {
+		IsNextMission = true;
+		return;
+	}
+	Chronoshift(*leader, [&]() { return(Enemy_Base_Gather_Cell(leader, extra_cells)); });
 }
 
 
@@ -3176,12 +3228,22 @@ void TeamClass::TMission_SCRIPT(TeamMissionClass * mission, bool)
 		IsNextMission = true;
 		return;
 	}
+	Change_Script(type, -1);
+}
+
+
+/// <summary>
+/// Gives the team a new copy of a script in place of its own.
+/// </summary>
+/// <param name="line">The line the script stands on; -1 is before the first.</param>
+void TeamClass::Change_Script(ScriptTypeClass * type, int line)
+{
 	if (Script != NULL) {
 		delete Script;
 	}
 
 	Script = new ScriptClass(type);
-	Script->Stop_Script();
+	Script->Set_Line(line);
 }
 
 
@@ -3694,10 +3756,14 @@ void TeamClass::TMission_LOSE(TeamMissionClass * mission, bool)
 
 /// <summary>
 /// Handles the play speech team mission.
-/// gamemd speaks nothing for this line: it ends at once (0x6E94BA), whatever the argument.
+/// gamemd speaks nothing for this line: it ends at once (0x6E94BA), whatever the argument. With Phobos, whose maps come with
+/// Ares rules, the announcer speaks the line again.
 /// </summary>
-void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass *, bool)
+void TeamClass::TMission_PLAY_SPEECH(TeamMissionClass * mission, bool)
 {
+	if (Are_Ares_Rules()) {
+		Speak((VoxType)mission->Data.Value);
+	}
 	IsNextMission = true;
 }
 

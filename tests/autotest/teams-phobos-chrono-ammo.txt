@@ -1,0 +1,35 @@
+; Two script lines of Phobos: 10104 chronoshifts a team to the cell short of the enemy's base where a team gathers, with the computer's own
+; Chronosphere, and 10101 waits until each member has its ammunition back. The rules file gives the Rhino two shots and a slow reload.
+; Expected: the two Grizzlies of TPCHT stand near the player's base some frames after line 0, and "variables" shows local 30 only then. The Rhino
+; of TPAMT kills the flak track, its ammunition falls below 2, and local 31 comes only after "ammo" shows 2 again.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/teams-phobos-chrono-ammo.txt -AICountries 1 -Uncapped -StopAfterSteps -Seconds 150 -Filter "AUTOTEST   (variables|where MTNK|ammo)|AUTOTEST team |TEAMTRACE|does nothing in this engine|Exception"
+5 rules teams-phobos-chrono-ammo.ini
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+50 teamtrace 1
+300 spawn MTNK 52 92
+301 spawn MTNK 53 92
+305 grantai ChronoSphereSpecial
+306 grantai ChronoWarpSpecial
+310 teamini teams-phobos-chrono-ammo.ini
+320 team TPCHT
+330 where MTNK
+400 variables
+420 where MTNK
+600 where MTNK
+610 variables
+700 spawn HTNK 50 88
+710 grantunit HTK 54 88
+720 team TPAMT
+800 ammo HTNK
+810 variables
+900 ammo HTNK
+910 variables
+1200 ammo HTNK
+1210 variables
+1500 ammo HTNK
+1510 variables
+1800 ammo HTNK
+1810 variables
+1820 quit
