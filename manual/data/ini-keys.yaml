@@ -47343,6 +47343,38 @@ Promote.IncludePassengers:
       source: code/techtype.cpp
       guard: null
     level: TechnoTypeClass
+Promote.IncludeSpawns:
+  key: Promote.IncludeSpawns
+  scopes:
+  - applies_to: *id003
+    file: rules.ini
+    section:
+      kind: identifier
+      source: object-type
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: TechnoTypeClass
+      member: PromoteIncludeSpawns
+      source: code/techtype.cpp
+      guard: null
+    level: TechnoTypeClass
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: boolean
+    status: needs_review
+    _provenance:
+      default_candidate: 'no'
+      declared_in: RulesClass
+      member: IsPromoteIncludeSpawns
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
 Promote.VeteranExperience:
   key: Promote.VeteranExperience
   scopes:
@@ -50018,38 +50050,6 @@ Renderer:
       source: code/startup.cpp
       guard: null
     level: Startup
-RepairBay:
-  key: RepairBay
-  scopes:
-  - applies_to:
-    - global rules
-    file: rules.ini
-    section:
-      kind: literal
-      name: General
-    value_type: string
-    status: generated
-    _provenance:
-      default_candidate: ''
-      declared_in: RulesClass
-      member: null
-      source: code/rules.cpp
-      guard: null
-    level: RulesClass
-RepairBridgeSound:
-  key: RepairBridgeSound
-  scopes:
-  - applies_to:
-    - global rules
-    file: rules.ini
-    section:
-      kind: literal
-      name: AudioVisual
-    value_type: sound
-    status: generated
-    _provenance:
-      default_candidate: none
-      declared_in: RulesClass
 RepairBaseNodes:
   key: RepairBaseNodes
   scopes:
@@ -50083,6 +50083,38 @@ RepairBaseNodes:
       source: code/house.cpp
       guard: null
     level: HouseClass
+RepairBay:
+  key: RepairBay
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: General
+    value_type: string
+    status: generated
+    _provenance:
+      default_candidate: ''
+      declared_in: RulesClass
+      member: null
+      source: code/rules.cpp
+      guard: null
+    level: RulesClass
+RepairBridgeSound:
+  key: RepairBridgeSound
+  scopes:
+  - applies_to:
+    - global rules
+    file: rules.ini
+    section:
+      kind: literal
+      name: AudioVisual
+    value_type: sound
+    status: generated
+    _provenance:
+      default_candidate: none
+      declared_in: RulesClass
       member: RepairBridgeSound
       source: code/rules.cpp
       guard: null

@@ -36,11 +36,11 @@ The From column says where a key comes from:
 
 ## Contents
 
-- [Rules](#rules): 1265 entries
+- [Rules](#rules): 1268 entries
 - [Art](#art): 43 entries
 - [Client settings](#client-settings): 99 entries
 - [UI.INI](#uiini): 52 entries
-- [Other game files](#other-game-files): 15 entries
+- [Other game files](#other-game-files): 17 entries
 - [SPAWN.INI](#spawnini): 67 entries
 - [OPENTS.INI and the launcher](#opentsini-and-the-launcher): 58 entries
 
@@ -623,6 +623,7 @@ Bounty.Value=200
 | [`Promote.EliteFlash`](../manual/content/keys/promote.eliteflash.md) | [AudioVisual] EliteFlashTimer | How many frames an object of this type flashes after it becomes elite. | Ares |
 | [`Promote.EliteSound`](../manual/content/keys/promote.elitesound.md) | [AudioVisual] UpgradeEliteSound, which is none when it is also absent | The sound played at one of the player's objects of this type as it becomes elite. | Ares, Phobos |
 | [`Promote.IncludePassengers`](../manual/content/keys/promote.includepassengers.md) | `no` | With yes, every Trainable passenger takes this transport's rank whenever that rank changes. | Ares |
+| [`Promote.IncludeSpawns`](../manual/content/keys/promote.includespawns--aircrafttype.md) | the [General] value | With yes, the aircraft this object spawns are raised to its rank. | Phobos |
 | [`Promote.VeteranExperience`](../manual/content/keys/promote.veteranexperience.md) | `0.0` | The experience, in ranks, an object gains after Promote.VeteranType changes its type. | Ares |
 | [`Promote.VeteranFlash`](../manual/content/keys/promote.veteranflash.md) | [AudioVisual] VeteranFlashTimer | How many frames an object of this type flashes after it becomes a veteran. | Ares |
 | [`Promote.VeteranSound`](../manual/content/keys/promote.veteransound.md) | [AudioVisual] UpgradeVeteranSound, which is none when it is also absent | The sound played at one of the player's objects of this type as it becomes a veteran. | Ares, Phobos |
@@ -1307,6 +1308,12 @@ Bounty.Value=200
 | [`VoxelSpecularFromView`](../manual/content/keys/voxelspecularfromview--global-rules.md) | `no` | Takes the viewer direction for the voxel highlight from the isometric view alone, not from the voxel's own transform. | OpenYR |
 | [`VoxelSpecularStrength`](../manual/content/keys/voxelspecularstrength--global-rules.md) | `3` | Sets the strength of the highlight that units, aircraft and buildings drawn as voxels take from the viewer's direction. | OpenYR |
 
+### [Basic]
+
+| Key | Default | Effect | From |
+| --- | --- | --- | --- |
+| [`RepairBaseNodes`](../manual/content/keys/repairbasenodes--global-rules.md) | `no` | Whether computer houses in a campaign repair the structures they build, for houses that do not say. | Phobos |
+
 ### [CombatDamage]
 
 | Key | Default | Effect | From |
@@ -1417,6 +1424,7 @@ Bounty.Value=200
 | [`ParadropInUsableArea`](../manual/content/keys/paradropinusablearea.md) | `yes` | Whether a paratrooper lands only on a cell inside the usable map area. | OpenYR |
 | [`PathUnrestrictedFallback`](../manual/content/keys/pathunrestrictedfallback--global-rules.md) | `no` | Lets a route search that failed inside its corridor five times run once more with no corridor, so a unit whose corridor crosses a blocked link still finds its way. | OpenYR |
 | [`PrismSupportScale`](../manual/content/keys/prismsupportscale.md) | `100%` | The share of each supporter's modifier that a prism network under Ares rules adds to the shot. | OpenYR |
+| [`Promote.IncludeSpawns`](../manual/content/keys/promote.includespawns--global-rules.md) | `no` | Whether spawned aircraft are raised to their spawner's rank, for types that do not say. | Phobos |
 | [`ReadLateTypes`](../manual/content/keys/readlatetypes--global-rules.md) | `yes` | Whether the section of a type that a rules key names after its type list was read is read as well. | OpenYR |
 | [`RecheckPrerequisites`](../manual/content/keys/recheckprerequisites--global-rules.md) | `yes` | Removes a type's sidebar cameo and cancels its production once the house no longer meets the type's prerequisites, tech level or ownership rules. | OpenTS |
 | [`RepairStopOnInsufficientFunds`](../manual/content/keys/repairstoponinsufficientfunds.md) | `yes` | With no, a human player's structure that runs out of money for repair keeps repair on and carries on once the player can pay. | Ares |
@@ -1783,11 +1791,13 @@ SystemCursor=no
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
 | [`Degrades`](../manual/content/keys/degrades--house-per-scenario.md) | The country's `Degrades` | Whether a side's structures wear down in low power. | Ares |
+| [`RepairBaseNodes`](../manual/content/keys/repairbasenodes--house-per-scenario.md) | the [Basic] value | Whether this computer house repairs the structures it builds during a campaign mission, for each difficulty. | Phobos |
 
 ### Map and scenario files: [Basic]
 
 | Key | Default | Effect | From |
 | --- | --- | --- | --- |
+| [`LoadingTheme`](../manual/content/keys/loadingtheme--scenarios.md) | `LOADING` | The theme a campaign mission plays while it loads. | Ares |
 | [`RandomMap`](../manual/content/keys/randommap.md) | `no` | Builds the scenario's map with the random map generator instead of reading it from the file. | OpenTS |
 | [`UseMPAIBaseNodes`](../manual/content/keys/usempaibasenodes.md) | `no` | Whether the computer houses of a skirmish or multiplayer game follow the base plans the map wrote for their start positions. | OpenYR |
 

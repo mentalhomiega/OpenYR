@@ -444,6 +444,7 @@ TechnoTypeClass::TechnoTypeClass(char const * ininame, SpeedType speed) :
 	AirRangeBonus(0),
 	RadialFireSegments(0),
 	IsOpenTopped(false),
+	PromoteIncludeSpawns(-1),
 	OpenToppedIgnoreRangefinding(-1),
 	OpenToppedUseTransportRangeModifiers(-1),
 	OpenToppedCheckTransportDisableWeapons(-1),
@@ -1954,6 +1955,9 @@ void TechnoTypeClass::Read_Transport_INI(CCINIClass const & ini)
 		OpenTransportDamageMultiplier = ini.Get_Float(Name(), "OpenTransport.DamageMultiplier", 1.0);
 	}
 	IsOpenTopped = ini.Get_Bool(Name(), "OpenTopped", IsOpenTopped);
+	if (ini.Is_Present(Name(), "Promote.IncludeSpawns")) {
+		PromoteIncludeSpawns = ini.Get_Bool(Name(), "Promote.IncludeSpawns", false) ? 1 : 0;
+	}
 	if (ini.Is_Present(Name(), "OpenTopped.IgnoreRangefinding")) {
 		OpenToppedIgnoreRangefinding = ini.Get_Bool(Name(), "OpenTopped.IgnoreRangefinding", false) ? 1 : 0;
 	}
@@ -3091,6 +3095,7 @@ void TechnoTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(OpenTransportDamageMultiplier);
 	stream.Serialize(TurretWeapon);
 	stream.Serialize(IsOpenTopped);
+	stream.Serialize(PromoteIncludeSpawns);
 	stream.Serialize(OpenToppedIgnoreRangefinding);
 	stream.Serialize(OpenToppedUseTransportRangeModifiers);
 	stream.Serialize(OpenToppedCheckTransportDisableWeapons);
