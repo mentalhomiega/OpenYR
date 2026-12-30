@@ -37,6 +37,7 @@ struct PlayStyleWeightsType {
 	int Defenses = 100;			// The base defenses it wants.
 	int Garrison = 100;			// The part of the reserve that stays at home.
 	int RaidWeight = 100;		// How readily it picks plans that take a part of the army.
+	int RaidExtra = 0;			// What it adds to the weight of such plans, not in percent.
 	int RaidEnd = 100;			// Until when it picks them, 0 for the whole match.
 	int StartTime = 100;		// From when on it picks a plan.
 	int ArmyValue = 100;		// The army it gathers first.
@@ -52,7 +53,7 @@ inline constexpr std::array<PlayStyleWeightsType, static_cast<int>(PlayStyleType
 	{.Key = "Balanced"},
 	{.Key = "Rusher", .Defenses = 60, .Garrison = 50, .StartTime = 60, .ArmyValue = 60, .Odds = 85, .Retreat = 80, .Patience = 60, .Pause = 70, .IsFactoryFirst = true},
 	{.Key = "Defender", .Defenses = 200, .Garrison = 150, .RaidWeight = 30, .StartTime = 150, .ArmyValue = 150, .Odds = 115, .Retreat = 120, .Patience = 130},
-	{.Key = "Raider", .RaidWeight = 400, .RaidEnd = 0, .StartTime = 75, .Pause = 60},
+	{.Key = "Raider", .RaidWeight = 400, .RaidExtra = 240, .RaidEnd = 0, .StartTime = 75, .Pause = 60},
 }};
 
 constexpr PlayStyleWeightsType const & Play_Style_Weights(PlayStyleType style)

@@ -146,7 +146,7 @@ void Test_Styles(void)
 	Check(Play_Style_From_Number(static_cast<int>(PlayStyleType::RAIDER)) == PlayStyleType::RAIDER && Play_Style_From_Number(-1) == PlayStyleType::BALANCED
 		&& Play_Style_From_Number(99) == PlayStyleType::BALANCED, "a saved number that is no style gives the balanced one");
 	PlayStyleWeightsType const & balanced = Play_Style_Weights(PlayStyleType::BALANCED);
-	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
+	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidExtra == 0 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
 		&& balanced.Retreat == 100 && balanced.Patience == 100 && balanced.Pause == 100 && !balanced.IsFactoryFirst, "the balanced style changes nothing");
 }
 

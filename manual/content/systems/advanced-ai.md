@@ -124,7 +124,7 @@ A house without a construction yard and with no way to get one sends out everyon
 
 ## The plans
 
-`[AdvancedAIPlans]` lists the plans, and a section of the same name describes each. Without the list, the built-in plans `Raid`, `Push` and `Strike` apply. A listed plan that is built in keeps the values its section does not set.
+`[AdvancedAIPlans]` lists the plans, and a section of the same name describes each. Without the list, the built-in plans `Raid`, `Push` and `Strike` apply. `Raid` has a `Weight` of 0, so that only the raider style picks it. A listed plan that is built in keeps the values its section does not set.
 
 ```ini title="rulesmd.ini"
 [AdvancedAIPlans]
@@ -195,7 +195,7 @@ A style changes what the computer player prefers, and nothing about money, speed
 | `Retreat` | 100% | 80% | 120% | 100% |
 | `Patience` | 100% | 60% | 130% | 100% |
 | `Pause` | 100% | 70% | 100% | 60% |
-| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400% |
+| `Weight` of plans with a `MaxValue` | 100% | 100% | 30% | 400%, and 240 more |
 
 A rusher builds its second war factory before its third refinery. The raids of a raider have no `MaxTime`.
 
