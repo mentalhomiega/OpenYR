@@ -9,13 +9,14 @@
 
 // Holds the save stream to its contract: a block collects the same bytes as single writes do, whatever the sizes and
 // wherever the buffer has to grow, a length patched later lands where it belongs, and a failed or loading stream stays out
-// of a block. Pointers are numbered from 1 in the order they are first met.
+// of a block. Pointers are numbered from 1 in the order they are first met, also when a save is collected in parts.
 //
 // Needs no game data.
 
 #include "always.h"
 
 #include "pointerids.h"
+#include "saveparts.h"
 #include "savestream.h"
 
 #include <cstdio>
@@ -31,6 +32,7 @@ static PointerIDTable IDTable;
 
 SwizzleManagerClass::SwizzleManagerClass(void) {}
 void SwizzleManagerClass::Begin_Save(void) {IDTable.Restart();}
+bool SwizzleManagerClass::Has_Own_ID(void const * pointer) {return(pointer == nullptr);}
 SwizzleIDType SwizzleManagerClass::ID_Of(void const * pointer) {return(IDTable.ID_Of(pointer));}
 void SwizzleManagerClass::Swizzle(void **, SwizzleIDType, char const *, SwizzleIDType, char const *, char const *, unsigned int, bool) {}
 
@@ -116,6 +118,35 @@ void Check_Block(void)
 		stream.Serialize(after);
 		Check(block.size() == plain.size() + sizeof(after), "a stream goes on after its block");
 	}
+}
+
+
+void Check_Parts(void)
+{
+	std::vector<unsigned char> plain;
+	Swizzler.Begin_Save();
+	{
+		SaveStreamClass stream(plain, SaveStreamClass::MODE_SAVE);
+		for (int rounds : {200, 1, 500, 90}) {
+			Write_Members(stream, rounds);
+		}
+	}
+
+	SavePartsClass parts;
+	for (int rounds : {200, 1, 500, 90}) {
+		parts.Add([rounds](SavePartClass & part, PointerIDTable & table) {
+			SaveStreamClass stream(part.Bytes, SaveStreamClass::MODE_SAVE);
+			stream.Number_For_Part(part, table);
+			stream.Begin_Block(rounds == 500 ? 100000 : 0);
+			Write_Members(stream, rounds);
+			return(!stream.Was_Error());
+		});
+	}
+	// Write_Members keeps its targets in static memory, which each thread only reads.
+	bool const collected = parts.Collect(3);
+	std::vector<unsigned char> joined;
+	parts.Join(joined);
+	Check(collected && joined == plain, "streams that each collect a part make the bytes of one stream");
 }
 
 
@@ -220,6 +251,7 @@ void Check_IDs(void)
 int main(void)
 {
 	Check_Block();
+	Check_Parts();
 	Check_Scope();
 	Check_Failure();
 	Check_Load();

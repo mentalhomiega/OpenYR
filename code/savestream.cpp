@@ -12,6 +12,7 @@
 #include "savestream.h"
 
 #include "saveload.h"
+#include "saveparts.h"
 #include "savever.h"
 
 #include <cstring>
@@ -41,6 +42,12 @@ SaveStreamClass::SaveStreamClass(std::vector<unsigned char> & buffer, ModeType m
 	OwnerType(NULL),
 	OwnerID(0)
 {
+}
+
+
+SwizzleIDType SaveStreamClass::Number_In_Part(void const * pointer)
+{
+	return(Swizzler.Has_Own_ID(pointer) ? Swizzler.ID_Of(pointer) : Part->Number(*PartTable, pointer, Offset()));
 }
 
 

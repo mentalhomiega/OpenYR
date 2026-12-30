@@ -49,6 +49,11 @@ class MouseClass: public ScrollClass
 		virtual bool Load(SaveStreamClass & stream) override;
 		virtual bool Save(SaveStreamClass & stream) override;
 
+		// The two halves of Save: the map with the number of cells that follow it, and some of those cells.
+		bool Save_Before_Cells(SaveStreamClass & stream, int count);
+		static bool Save_Cells(SaveStreamClass & stream, std::span<CellClass * const> cells);
+		std::vector<CellClass *> Saved_Cells(void);
+
 		virtual void Serialize(SaveStreamClass & stream) override;
 
 	public:

@@ -37,9 +37,14 @@
 **	templates to support the different destination pixel formats.
 */
 
+#include "abuffer.h"
 #include "blitter.h"
+#include "pixelruns.h"
+#include "zbuffer.h"
 
+#include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 
 
@@ -293,7 +298,25 @@ class RLEBlitTransXlatAlphaZReadWrite : public RLEBlitter
 			**	Uncompress and store the pixel stream until the length has been
 			**	exhausted.
 			*/
+			bool is_run_begun = false;		// Are the groups of this run of pixels drawn?
 			while (length > 0) {
+				if constexpr (sizeof(T) == sizeof(unsigned short)) {
+					if (length >= 8 && !is_run_begun && *sptr != '\0') {
+						int const limit = (int)std::min({(ptrdiff_t)length, DepthBuffer->Get_Buffer_End() - zp, AlphaBuffer->Get_Buffer_End() - ap});
+						int const done = Draw_Sprite_Groups(limit, (unsigned short *)dptr, sptr, zs, z_min, zp, ap, aLUT, (unsigned short const *)TranslateTable);
+						is_run_begun = true;
+						if (done > 0) {
+							sptr += done;
+							dptr += done;
+							zs += done;
+							length -= done;
+							zp = Blit_Wrap_Z_Buffer(zp + done);
+							ap = Blit_Wrap_A_Buffer(ap + done);
+							continue;
+						}
+					}
+				}
+
 				unsigned char value = *sptr++;
 
 				if (value == '\0') {
@@ -303,6 +326,7 @@ class RLEBlitTransXlatAlphaZReadWrite : public RLEBlitter
 					zp += value;
 					zs += value;
 					ap += value;
+					is_run_begun = false;
 				} else {
 					if ((z_min - (int)*zs) < (int)*zp) {
 						*dptr++ = TranslateTable[value | aLUT[*ap]];

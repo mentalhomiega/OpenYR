@@ -12,6 +12,8 @@ SAMPLER2D(s_zshape, 5);
 uniform vec4 u_ring[2];
 
 #define ARENA_WIDTH 4096
+// As in code/gpumap.cpp.
+#define TABLE_ROWS_ACROSS 16
 
 int Fetch8(sampler2D s, int offset)
 {
@@ -21,6 +23,13 @@ int Fetch8(sampler2D s, int offset)
 int Fetch16(sampler2D s, ivec2 p)
 {
 	return int(texelFetch(s, p, 0).x * 65535.0 + 0.5);
+}
+
+// The entry of a drawing table stack, which holds rows of 256 entries, TABLE_ROWS_ACROSS of them beside each other.
+int Fetch_Table(sampler2D s, int row, int entry)
+{
+	int at = row + entry / 256;
+	return Fetch16(s, ivec2((at % TABLE_ROWS_ACROSS) * 256 + entry % 256, at / TABLE_ROWS_ACROSS));
 }
 
 // The texel of a ring buffer holding area pixel p; ring is u_ring[i]. A row runs on into the next one, and the last row
@@ -92,9 +101,7 @@ int Translated_Colour(int index, ivec2 area, vec4 source)
 	int band = 0;
 	if (source.w >= 0.0) {
 		// The alpha buffer value indexes on past the row's end the way the software lookup does.
-		int entry = int(source.w + 0.5) * 256 + Fetch16(s_abuf, Ring(area, u_ring[1]));
-		band = Fetch16(s_alut, ivec2(entry % 256, entry / 256));
+		band = Fetch_Table(s_alut, int(source.w + 0.5), Fetch16(s_abuf, Ring(area, u_ring[1])));
 	}
-	int value = index + band;
-	return Fetch16(s_lut, ivec2(value % 256, int(source.z + 0.5) + value / 256));
+	return Fetch_Table(s_lut, int(source.z + 0.5), index + band);
 }

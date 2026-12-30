@@ -407,7 +407,9 @@ lines in the file.
   pass copied and sent ([PERFORMANCE.md](PERFORMANCE.md#what-a-pass-sends)).
 - The translators and lighting remaps of the blits are stacked into two textures that are kept from pass to pass. A pass
   sends a stack only when it gained a table. A table whose entries changed empties both stacks, which then take the
-  tables of that pass. The stacks also start again past 4,096 rows.
+  tables of that pass. The stacks also start again past 65,536 rows. A texture holds 16 rows beside each other, since a
+  view lit in hundreds of colours needs more rows than the 16,384 a texture can be high
+  (`tests/autotest/gpu-many-light-colours.txt`).
 - A kept light shape, translator or lighting remap is compared with its source only after one of them has changed
   ([Kept copies](#kept-copies)).
 - The modern build panel's background stays translucent at `SidebarOpacity` over the GPU map. Where the
