@@ -1,0 +1,23 @@
+; The advanced Computer AI has its Rhinos (HTNK) shoot at the tank that falls soonest, so a few well-aimed ones beat as many of the player's.
+; Expected with ComputerAI=Advanced: all eight HTNK of house 0 are lost, and three HTNK of house 1. When each shoots at whoever is near, house 1 loses seven.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-focus-fire.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "AUTOTEST loss|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+600 enemy HTNK 48 92
+601 enemy HTNK 49 92
+602 enemy HTNK 50 92
+603 enemy HTNK 51 92
+604 enemy HTNK 52 92
+605 enemy HTNK 53 92
+606 enemy HTNK 54 92
+607 enemy HTNK 55 92
+620 own HTNK 48 84
+621 own HTNK 49 84
+622 own HTNK 50 84
+623 own HTNK 51 84
+624 own HTNK 52 84
+625 own HTNK 53 84
+626 own HTNK 54 84
+627 own HTNK 55 84
+2400 quit

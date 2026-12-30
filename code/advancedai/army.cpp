@@ -297,6 +297,67 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 }
 
 
+/// <summary>
+/// Has the soldiers of a battle shoot at the enemies in their reach that fall soonest for their worth, without more of them on one enemy than
+/// it takes. By themselves, soldiers shoot at whoever is near, and many enemies are damaged at once but few are gone.
+/// </summary>
+void ArmyClass::Focus_Fire(KnowledgeClass const & knowledge, SoldiersType const & soldiers)
+{
+	constexpr int SECONDS = 3;			// The fire of so many seconds is counted on.
+
+	struct PreyType {
+		SightingType const * Sighting;
+		TechnoClass * Techno;
+		long long Left;					// Its strength without what was given out already, in hundredths.
+	};
+	std::vector<PreyType> prey;
+	for (SightingType const & sighting : knowledge.Sightings()) {
+		if (!sighting.IsPlaceKnown || !sighting.Is_Armed() || Frame - sighting.SeenFrame > TICKS_PER_SECOND + 1) {
+			continue;
+		}
+		bool const is_near = std::any_of(soldiers.begin(), soldiers.end(), [&](FootClass const * soldier) { return(Cells_Between(soldier->Get_Cell(), sighting.Place) <= BATTLE); });
+		TechnoClass * const techno = is_near ? Techno_By_ID(sighting.ID) : NULL;
+		if (techno != NULL && !techno->IsInLimbo && techno->Strength > 0) {
+			prey.push_back({&sighting, techno, techno->Strength * 100LL});
+		}
+	}
+	if (prey.size() < 2) {
+		return;
+	}
+	for (FootClass * soldier : soldiers) {
+		AdvancedAIRoles::ModeType const mode = AdvancedAIRoles::Mode_Of(*soldier);
+		int const reach = AdvancedAIRoles::Ground_Reach(*soldier->TClass, mode);
+		Cell const cell = soldier->Get_Cell();
+		PreyType * choice = NULL;
+		long long best = 0;
+		int best_rate = 0;
+		for (PreyType & entry : prey) {
+			if (entry.Left <= 0 || Cells_Between(entry.Techno->Get_Cell(), cell) > reach) {
+				continue;
+			}
+			int const rate = AdvancedAIRoles::Damage_Rate(*soldier->TClass, *entry.Sighting->Type, mode, entry.Sighting->Mode()) * SECONDS;
+			if (rate <= 0) {
+				continue;
+			}
+			long long value = static_cast<long long>(entry.Sighting->Type->Raw_Cost()) * 10000 / std::max<long long>(entry.Left, rate) * rate;
+			// A small gain is not worth turning the gun.
+			value = soldier->TarCom == entry.Techno ? value * 3 / 2 : value;
+			if (value > best) {
+				best = value;
+				best_rate = rate;
+				choice = &entry;
+			}
+		}
+		if (choice != NULL) {
+			choice->Left -= best_rate;
+			if (soldier->TarCom != choice->Techno) {
+				Attack(*soldier, *choice->Techno);
+			}
+		}
+	}
+}
+
+
 bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 {
 	if (!Stances.Is_Better_Dug_In(soldier)) {
@@ -1015,6 +1076,8 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 				Go(*soldier, air_place, true);
 			}
 		}
+		Focus_Fire(knowledge, reserve);
+		Focus_Fire(knowledge, garrison);
 		return;
 	}
 
@@ -1595,6 +1658,9 @@ void ArmyClass::Lead_Attack(HouseClass & house, KnowledgeClass const & knowledge
 		Assault(house, knowledge, squad, members, middle);
 	} else {
 		March(house, knowledge, squad, members, middle);
+	}
+	if (!squad.IsFlying && !enemies.empty()) {
+		Focus_Fire(knowledge, fighting);
 	}
 	Lead_Engineers(house, knowledge, squad, engineers, middle);
 }

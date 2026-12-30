@@ -84,6 +84,7 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - Soldiers that fly attack as a group of their own. Only enemies that can shoot at aircraft count in their odds and on their way.
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
+- In a battle, on the attack and at the base, each soldier shoots at the armed enemy in its reach that falls soonest for its price, and no more of them shoot at one enemy than it takes. They leave a target only for one that is worth half as much again.
 
 ## Weapons that hit friends
 
