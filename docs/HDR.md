@@ -20,7 +20,7 @@ The keys are in `[Video]`. Each has a manual page.
 | [`Brightness`](../manual/content/keys/brightness--client-settings.md) | `100` | At once |
 | [`Gamma`](../manual/content/keys/gamma--client-settings.md) | `1.0` | At once |
 
-The Display page of the settings shows the HDR output list (Automatic, On, Off), the Highlights list,
+The Graphics page of the settings shows the HDR output list (Automatic, On, Off), the Highlights list,
 and the Paper white and Peak brightness sliders. The sliders show the effective value when the key is
 `Auto`. The Highlights list is enabled while HDR output is on. `On` forces HDR10 output even when Windows
 HDR is off; its tooltip says Windows HDR must be on for the display.

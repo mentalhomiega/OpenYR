@@ -14,10 +14,11 @@ At 1920x1080:
   edges, so the panel covers the map's top-right corner when we scroll fully right. A view that passed the edge would show a black strip below the panel.
 - The build panel sits in the top-right corner, 250 pixels wide, framed in the side's colour
   (blue for the Allies, red for the Soviets, purple for Yuri). From the top:
-  - a row of buttons: place beacon, sell, power down (only when the rules set `TogglePowerAllowed=yes`) and repair, then the options button. Place
+  - a row of buttons: place beacon, sell, power down (only when the rules set `TogglePowerAllowed=yes`) and repair, then the Players and options buttons. Place
     beacon toggles beacon placement, as the `PlaceBeacon` command does; in a single-player or
     skirmish game it does nothing, as in gamemd. Power down toggles power-down mode, as the
-    `TogglePower` command does. There is no diplomacy button;
+    `TogglePower` command does. The Players button opens the [Players window](#players-window); with
+    `TogglePowerAllowed=yes` the power button has its place;
   - the radar, whose map picture fills its box as far as the map's shape allows;
   - the credits on the left and the power used and the power made on the right, each after a small
     symbol: a gold dollar sign, and a green lightning bolt that turns red and breaks in two when the
@@ -104,8 +105,8 @@ order and the keys in force are that page's. The window changes nothing. The scr
 
 ## Players window
 
-`code/ui/screens/players` lists the houses of a skirmish or network match: the colour and its name, the player's name or the
-computer's level, the country, the relation to the local player, and whether the player is playing, defeated, gone or an
+`code/ui/screens/players` lists the houses of a skirmish or network match: the colour and its name, the player's name (a
+computer player has the name of its AI), the country, the relation to the local player, and whether the player is playing, defeated, gone or an
 observer. It opens from three places:
 
 - the build panel's button between the wrench and the gear (`DiplomacyButton`, icon code `PR`). A mod with

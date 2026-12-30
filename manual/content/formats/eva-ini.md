@@ -65,7 +65,7 @@ Each line's section takes these keys:
 | `Text` | What the voice says. The game shows it among the messages when the player turns on [`AnnouncerText`](/keys/announcertext/). |
 | `ObjectiveComplete` | `yes` marks the line as one that reports a completed objective, which [saves the mission](/formats/save-games/#objective-saves). `EVA_ObjectiveComplete`, `EVA_PrimaryObjectiveAchieved`, `EVA_SecondaryObjectiveAchieved`, `EVA_TertiaryObjectiveAchieved` and `EVA_QuaternaryObjectiveAchieved` are marked already, and `no` unmarks one. |
 
-[EVA speech](/systems/eva-speech/#order) gives what `Type` and `Priority` do. `Text` is not read.
+[EVA speech](/systems/eva-speech/#order) gives what `Type` and `Priority` do.
 
 ## Repeated lines
 

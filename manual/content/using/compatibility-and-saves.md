@@ -22,6 +22,6 @@ The campaign and skirmish load dialog lists only `.SAV` files. Saves from a game
 
 OpenYR cannot load saves from the original game. There is no converter for those saves or for saves with another stamp.
 
-A save also records a save revision, which changes whenever a build stores the game differently, including from one release to the next. A build lists a save with its stamp and another revision as `(Incompatible)` and refuses to load it; see [What is checked](/formats/save-games/#what-is-checked). Finish or abandon a game in progress before you move to another release.
+A save also records a save revision, which changes whenever a build stores the game differently, including from one release to the next. A build reads its own revision and may read earlier ones. It lists a save of any other revision as `(Incompatible)` and refuses to load it; [What is checked](/formats/save-games/#what-is-checked) names the revisions this build reads. The update panel of the title menu says when an update cannot load the saves of the running build.
 
 Builds made before December 2026 also came as a 32-bit (`Win32`) build. A save that a 32-bit build wrote loads in the 64-bit build when its stamp and revision match. A 32-bit build cannot join a network game of the 64-bit build, because the two do not compute the same game, and a replay plays only on the platform that recorded it.

@@ -90,7 +90,7 @@ The [`QuickSave`](/commands/quicksave/) command saves a campaign to `QUICKSAVE.S
 
 A quick save is described as `Quick Save: ` followed by the [game's name](#what-a-save-is-called), and the load dialog lists it like any other save. Like any completed save, it starts the automatic-save interval over.
 
-[`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. Neither command has a default key.
+[`QuickLoad`](/commands/quickload/) loads the quick save of the kind of game being played. The pages of the two commands list when each one is ignored. The default keys are Ctrl+F5 for the quick save and Ctrl+F9 for the quick load, in both control schemes.
 
 ## Objective saves
 

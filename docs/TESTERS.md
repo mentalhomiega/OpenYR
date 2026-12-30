@@ -77,7 +77,9 @@ Start OpenYR from the Start Menu or the desktop shortcut.
 
 - Campaign: Single Player > Campaign lists every mission. Pick one, set the difficulty and press
   Start.
-- Skirmish: Single Player > Skirmish.
+- Skirmish: Single Player > Skirmish. Every player is a row. Press Add Computer for a computer player,
+  then set its difficulty and its AI: Classic plays as the original does, Improved is the original with
+  its blind spots fixed, and Tactician plans its own base, army and attacks.
 - Other people: Multiplayer in the main menu; see [Multiplayer](#multiplayer).
 - Mods: install and turn on a mod under Options > Mods, then restart. If a mod comes in parts,
   install the full download first, then each patch or music zip with Add files. You can also put a mod in
@@ -125,6 +127,8 @@ Accessibility, Performance and Mods.
 
 - Skirmish with several computer players, teams, start positions and colors. Does an open drop-down
   list draw over the rows below it?
+- Play against each computer AI, and against several at once. Say which AI and difficulty it was when a
+  computer player stands still, runs out of money or attacks in an odd way.
 - Play against a computer Yuri. Does it build up, attack and keep mining?
 - Play campaign missions through. Tell us about any objective, timer, reinforcement or scripted event
   that comes at the wrong time or not at all.
@@ -156,12 +160,12 @@ two they are and who has to update.
 ### Local network
 
 Choose Multiplayer > Local network (LAN). A match seats up to 16 players, computer players included.
-The host adds computer players with Add Computer, past the starts of the map as well. Choose Spectator as your side to
-watch. If someone has joined but not pressed Accept, the host's Start reads Force start. A match
+The host adds computer players with Add Computer, past the starts of the map as well. Choose Spectator as your country to
+watch. If someone has joined but not pressed Accept, the host's Start reads Force Start. A match
 needs two sides: Start stays off while everyone is on one team and there is no computer player.
 
 Up to four people can also watch a match that is already running, or more when the host switches on
-Unlimited Spectators. This works on a local network only for now, not in the CnCNet lobby.
+Unlimited under Spectators. This works on a local network only for now, not in the CnCNet lobby.
 
 - The host switches on Late Spectators in the room before the match starts. It is off each time a room opens.
 - To watch, open Local network (LAN), pick the running game in the Network games list and press Watch.
@@ -184,7 +188,7 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
    nickname and the password. Press Start when everyone has accepted. It stays off while everyone
    is on one team and there is no computer player.
 3. To join, type the password if there is one, pick the host's game and press Join. A new game can
-   take up to 30 seconds to show in the list. Set your side, color, team and start position, and
+   take up to 30 seconds to show in the list. Set your country, color, team and start position, and
    press Accept.
 4. Everyone must run the same OpenYR build. Stock Yuri's Revenge players cannot play in these games,
    so only join games from people you know are on OpenYR.

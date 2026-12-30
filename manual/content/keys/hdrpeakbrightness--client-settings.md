@@ -13,4 +13,4 @@ when_omitted:
 
 The game does not yet draw anything brighter than SDR white, so this limit leaves the picture unchanged. The game also does not write the peak into the HDR10 metadata of its back buffer. Windows and the display use the values they read from the monitor.
 
-The Peak brightness slider on the Display page of the settings changes it at once, while the game runs.
+The Peak brightness slider on the Graphics page of the settings changes it at once, while the game runs.

@@ -1,6 +1,6 @@
 ---
 title: The Tactician meets engineers early and sells what they would take
-category: changed
+category: feature
 release: 0.2.0
 targets:
 - type: system

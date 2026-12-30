@@ -1,7 +1,7 @@
 ---
 key: GlyphFallback
 scope: client-settings
-label: Glyph fallback
+label: Backup font
 summary: Draws characters the game font lacks from a font installed on the computer.
 see_also: [GlyphFallback, OriginalGameFont]
 when_omitted:
@@ -15,7 +15,7 @@ With `GlyphFallback=yes`, the default, the game draws such a character from the 
 
 A character the game font has keeps its own shape, whatever this key says, so the setting has no effect on Latin text. With `no`, every missing character is a question mark.
 
-The **Glyph fallback** switch in the Interface group of the Graphics settings page sets the key. The font is set up when the game starts, so a change applies at the next start. A mod can force the choice for every player with [`GlyphFallback`](/formats/mod-ini/#the-display-section) in the `[Display]` section of its `mod.ini`, and the forced choice wins over this key.
+The **Backup font** switch in the Interface group of the Graphics settings page sets the key. The font is set up when the game starts, so a change applies at the next start. A mod can force the choice for every player with [`GlyphFallback`](/formats/mod-ini/#the-display-section) in the `[Display]` section of its `mod.ini`, and the forced choice wins over this key.
 
 ```ini title="RA2MD.INI"
 [Options]

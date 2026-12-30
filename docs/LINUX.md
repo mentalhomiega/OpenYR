@@ -101,7 +101,7 @@ The Windows setup also runs in Wine, and its in-game updates work there. We test
 - Network games need the same OpenYR build on every PC. Everyone needs the same mods too.
 - On a local network, a firewall on Linux can hide your games from others. Open UDP port 1234, or turn the
   firewall off while you test.
-- Get on the Mods page watches the Downloads folder of Proton's Windows folders, not yours, so the game does not see a
+- Open page... on the Mods page watches the Downloads folder of Proton's Windows folders, not yours, so the game does not see a
   finished download. Choose Install from zip and find the file on drive `Z:`, which is your whole Linux system.
 - The CnCNet client page is for Windows. The game's own online lobby needs no client.
 - Leave Options > Graphics > Graphics API on Auto or Direct3D 11. Auto never picks Direct3D 12 or Vulkan on Linux, which we

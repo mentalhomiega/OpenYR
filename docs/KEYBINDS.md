@@ -56,7 +56,7 @@ Classic's attack-move chord is Ctrl with Shift: gamemd's `ObjectClass::AllSelect
 
 ## New command behaviour
 
-- `TypeSelect` selects the player's units on screen whose types match the selection, when the key is released within half a second. A longer press does nothing, as in gamemd.
+- `TypeSelect` selects the player's units on screen whose types match the selection, when the key is released within half a second. When none of them is left unselected, it selects every matching unit on the map. A longer press does nothing, as in gamemd. [The command's page](../manual/content/commands/typeselect.md) says what matches.
 - `CombatantSelect` selects the player's armed units on screen. When they are all selected already, it selects every armed unit the player owns. A harvester counts as armed, since its stock weapon is a 20 mm gun. The decompile does not confirm gamemd's test for a combatant, so this rule may differ.
 - `HealthNav` selects the red units on the first press, then yellow, then green, and then red again. A band with no unit is skipped. The units come from the current selection, or from every unit the player owns when nothing is selected. Later presses keep that source while the selection still holds the last result. A unit of that source that has been destroyed, is off the map, such as inside a transport, or has changed owner is passed over.
 - `VeterancyNav` runs the same cycle over elite, veteran and green units.
@@ -211,6 +211,8 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `DebugUnlockAll` | Debug | none | none | OpenTS only; Ctrl+Shift+U (853) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DebugWinMission` | Debug | none | none | OpenTS only; Ctrl+Shift+W (855) when the file binds neither the command nor the key; works only with Debug mode on |
 | `DeleteWaypoint` | Interface | none | Delete (46) | OpenTS only; keeps Delete (46), which Init_Commands forces to it |
+| `DumpAIBasePlan` | Interface | none | none | OpenTS only; no default |
+| `DumpTypes` | Interface | none | none | OpenTS only; no default |
 | `HealthFilter` | Selection | none | none | OpenTS only; no default |
 | `HealthFilterAddLower` | Selection | none | none | OpenTS only; no default |
 | `JumpCameraEast` | Interface | none | none | OpenTS only; no default |
@@ -220,6 +222,7 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `LeftSidebarPageDown` | Interface | none | none | OpenTS only; no default |
 | `LeftSidebarPageUp` | Interface | none | none | OpenTS only; no default |
 | `ManualPlace` | Interface | none | none | OpenTS only; no default |
+| `MapSnapshot` | Interface | none | none | OpenTS only; no default |
 | `NextTheme` | Interface | none | none | OpenTS only; no default |
 | `PerfOverlay` | Interface | none | none | OpenTS only; Ctrl+Shift+P (848) in both schemes |
 | `PrevTheme` | Interface | none | none | OpenTS only; no default |
@@ -230,19 +233,26 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `RepeatLastBuilding` | Interface | none | none | OpenTS only; no default |
 | `RepeatLastInfantry` | Interface | none | none | OpenTS only; no default |
 | `RepeatLastUnit` | Interface | none | none | OpenTS only; no default |
+| `ReplayBackOne` | Interface | none | none | OpenTS only; Shift+Numpad - (365) in both schemes |
+| `ReplayFast` | Interface | none | none | OpenTS only; Numpad + (107) in both schemes |
+| `ReplayGoTo` | Interface | none | none | OpenTS only; Ctrl+G (583) in both schemes |
+| `ReplayPause` | Interface | none | none | OpenTS only; Pause (19) in both schemes |
+| `ReplaySkipFive` | Interface | none | none | OpenTS only; Ctrl+Numpad + (619) in both schemes |
+| `ReplaySkipOne` | Interface | none | none | OpenTS only; Shift+Numpad + (363) in both schemes |
 | `RightSidebarPageDown` | Interface | none | none | OpenTS only; no default |
 | `RightSidebarPageUp` | Interface | none | none | OpenTS only; no default |
-| `ScrollEast` | Interface | none | none | OpenTS only; no default |
-| `ScrollNorth` | Interface | none | none | OpenTS only; no default |
+| `ScrollEast` | Interface | none | none | OpenTS only; Right arrow held (39) in Modern, no key in Classic |
+| `ScrollNorth` | Interface | none | none | OpenTS only; Up arrow held (38) in Modern, no key in Classic |
 | `ScrollNorthEast` | Interface | none | none | OpenTS only; no default |
 | `ScrollNorthWest` | Interface | none | none | OpenTS only; no default |
-| `ScrollSouth` | Interface | none | none | OpenTS only; no default |
+| `ScrollSouth` | Interface | none | none | OpenTS only; Down arrow held (40) in Modern, no key in Classic |
 | `ScrollSouthEast` | Interface | none | none | OpenTS only; no default |
 | `ScrollSouthWest` | Interface | none | none | OpenTS only; no default |
-| `ScrollWest` | Interface | none | none | OpenTS only; no default |
+| `ScrollWest` | Interface | none | none | OpenTS only; Left arrow held (37) in Modern, no key in Classic |
 | `SelectOneLess` | Selection | none | none | OpenTS only; no default |
 | `SelectType` | Selection | none | none | OpenTS only; no default |
 | `SelectView` | Selection | none | none | OpenTS only; no default |
+| `SuperWeaponSidebarFire1` to `SuperWeaponSidebarFire10` | Interface | none | none | OpenTS only; no default |
 | `TeamAddTo_1` | Team | none | none | OpenTS only; no default |
 | `TeamAddTo_2` | Team | none | none | OpenTS only; no default |
 | `TeamAddTo_3` | Team | none | none | OpenTS only; no default |
@@ -255,9 +265,11 @@ The file's `[Defaults] Version=` records the build that wrote it. The current ve
 | `TeamAddTo_10` | Team | none | none | OpenTS only; no default |
 | `TogglePower` | Interface | none | none | OpenTS only; no default; listed only when the rules set `TogglePowerAllowed=yes` |
 | `ToggleRadar` | Interface | none | none | OpenTS only; no default |
+| `ToggleSuperWeaponSidebar` | Interface | none | none | OpenTS only; no default |
 | `VeterancyFilter` | Selection | none | none | OpenTS only; no default |
 | `VeterancyFilterAddLower` | Selection | none | none | OpenTS only; no default |
-| `WaypointMode` | Interface | none | none | OpenTS only; no default |
+| `WaypointMode` | Interface | none | none | OpenTS only; V (86) in Modern, no key in Classic |
+
 ## Stock keys for names the command classes do not register
 
 The stock copy also binds these names. gamemd's command classes do not register them, so this build leaves them unbound. Their names, such as `FileNew` and `CopyBlock`, look like map-editor commands, which share the file. We did not check that.

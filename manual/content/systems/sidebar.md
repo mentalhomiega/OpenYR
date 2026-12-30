@@ -59,7 +59,7 @@ related:
     id: ToggleRadar
 ---
 
-The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the diplomacy and options buttons, the radar pane, the repair and sell buttons, four tabs, and the cameos of the tab that is shown, two to a row. Each tab has its own strip of cameos, and clicking a tab shows its strip in place of the one shown before. Production on the other tabs goes on while they are hidden. The panel stays up for the whole match. An observer gets the panel with every strip empty.
+The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the diplomacy and options buttons, the radar pane, the repair and sell buttons, four tabs, and the cameos of the tab that is shown, two to a row. Each tab has its own strip of cameos, and clicking a tab shows its strip in place of the one shown before. Production on the other tabs goes on while they are hidden. The panel stays up for the whole match. In the classic interface an observer gets the panel with every strip empty; in the modern one [a spectator view](/systems/observers/#the-modern-interface) takes its place.
 
 ## The tabs
 
@@ -351,7 +351,7 @@ No setting changes the classic panel's layout. Its width, the four tabs, the pos
 
 The classic panel always sits on the right edge of the screen. Neither `RA2MD.INI` nor the rules can move it.
 
-In the modern interface, the Sidebar rows setting on the Display page picks how many rows of cameos show, four by default, as far as the screen's height allows.
+In the modern interface, the Sidebar rows setting on the Graphics page picks how many rows of cameos show, four by default, as far as the screen's height allows.
 
 The number of cameos a classic strip shows depends on the screen height. The panel shows as many rows of two 50-pixel cameos as fit between the top of the cameo area and the scroll arrows, at least one row and at most 30. A taller screen therefore shows more cameos and a shorter one fewer. The backdrop repeats its middle piece once per row.
 

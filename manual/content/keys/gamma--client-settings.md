@@ -12,4 +12,4 @@ when_omitted:
 
 The gamma applies after the [`Brightness`](/keys/brightness/) scale and the colour-blind correction, to the light of each pixel. The setting changes the presented picture only.
 
-The Gamma slider on the Display page of the settings writes this key, with two decimal places, and the change takes effect when the page is accepted with OK. On a renderer other than Direct3D 11 the picture is drawn without the change.
+The Gamma slider on the Graphics page of the settings writes this key, with two decimal places, and the change takes effect when the page is accepted with OK. On a renderer other than Direct3D 11 the picture is drawn without the change.
