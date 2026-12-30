@@ -92,11 +92,17 @@ SwizzleIDType SwizzleManagerClass::ID_Of(void const * pointer)
 
 	// A unit standing off the map keeps the scratch cell as a destination or rally target, so a
 	// save can hold pointers to it; the load hands every one of them the scratch cell again.
-	if (pointer == static_cast<AbstractClass const *>(&BlubCell)) {
+	if (Has_Own_ID(pointer)) {
 		return(SCRATCH_CELL_ID);
 	}
 
 	return(IDTable.ID_Of(pointer));
+}
+
+
+bool SwizzleManagerClass::Has_Own_ID(void const * pointer)
+{
+	return(pointer == nullptr || pointer == static_cast<AbstractClass const *>(&BlubCell));
 }
 
 

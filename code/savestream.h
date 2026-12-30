@@ -28,6 +28,8 @@
 #include <utility>
 #include <vector>
 
+class PointerIDTable;
+class SavePartClass;
 class SaveStreamClass;
 
 // Where one Serialize_Bytes call put its bytes in a save, and the source line that made the call. When the value is
@@ -98,6 +100,12 @@ class SaveStreamClass
 		// buffer carries spare bytes at its end until End_Block or the end of the stream. A trace or a visitor ends the block.
 		void Begin_Block(std::size_t room);
 		void End_Block(void);
+
+		// Makes a saving stream number the pointers for that part of a save alone. The part's bytes are the stream's buffer.
+		void Number_For_Part(SavePartClass & part, PointerIDTable & table) {Part = &part; PartTable = &table;}
+
+		// The number a pointer is saved under. The caller writes it as the stream's next bytes. The pointer may be null.
+		SwizzleIDType Number_Of(void const * pointer) {return(Part != nullptr ? Number_In_Part(pointer) : Swizzler.ID_Of(pointer));}
 
 		bool Is_Saving(void) const {return(Mode == MODE_SAVE);}
 		bool Is_Loading(void) const {return(Mode == MODE_LOAD);}
@@ -276,7 +284,7 @@ class SaveStreamClass
 		{
 			constexpr std::size_t length = (sizeof(SwizzleIDType) + ... + sizeof(T));
 			if ((std::size_t)(PutEnd - Put) > length) {
-				SwizzleIDType const id = pointer != nullptr ? Swizzler.ID_Of(pointer) : 0;
+				SwizzleIDType const id = pointer != nullptr ? Number_Of(pointer) : 0;
 				unsigned char * to = Put;
 				std::memcpy(to, &id, sizeof(id));
 				to += sizeof(id);
@@ -305,7 +313,7 @@ class SaveStreamClass
 				return;
 			}
 
-			SwizzleIDType id = Is_Loading() || pointer == nullptr ? 0 : Swizzler.ID_Of(pointer);
+			SwizzleIDType id = Is_Loading() || pointer == nullptr ? 0 : Number_Of(pointer);
 			Serialize_Bytes(&id, sizeof(id), where);
 
 			if (Is_Loading() && !Was_Error()) {
@@ -565,6 +573,7 @@ class SaveStreamClass
 			}
 		}
 
+		SwizzleIDType Number_In_Part(void const * pointer);
 		void Serialize_Checked(void * data, int length, std::source_location const & where);
 
 		// Where the next byte of a block goes and where the room for it ends; both null outside a block, and equal once the
@@ -598,6 +607,10 @@ class SaveStreamClass
 
 		PointerVisitor Visitor = nullptr;
 		void * VisitorContext = nullptr;
+
+		// The part of a save this stream collects, and the numbers of its pointers. NULL for a save collected in one pass.
+		SavePartClass * Part = nullptr;
+		PointerIDTable * PartTable = nullptr;
 };
 
 

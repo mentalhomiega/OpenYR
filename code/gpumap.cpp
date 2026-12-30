@@ -24,6 +24,7 @@
 #include "perfstat.h"
 #include "slowdraw.h"
 #include "renderthread.h"
+#include "rowbands.h"
 #include "writewatch.h"
 
 #include <algorithm>
@@ -661,12 +662,8 @@ static bool Fill_R16(Store & store, unsigned short const * values, int width, in
 }
 
 
-// Uploads rows first to end of the values, which are width values a row.
-static void Update_Rows(Store & store, unsigned short const * values, int width, int first, int end)
-{
-	uint32_t const size = (uint32_t)((std::size_t)(end - first) * width * sizeof(unsigned short));
-	Update_Texture(store.Handle, 0, first, width, end - first, bgfx::copy(values + (std::size_t)first * width, size));
-}
+// A smaller upload is copied sooner than the helper threads start.
+static uint32_t const BYTES_FOR_THREADS = 4 * 1024 * 1024;
 
 
 // Uploads one rectangle of the values, which are width values a row.
@@ -674,10 +671,24 @@ static void Update_Rect(Store & store, unsigned short const * values, int width,
 {
 	std::size_t const rowbytes = (std::size_t)rect.Width * sizeof(unsigned short);
 	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)(rowbytes * rect.Height));
-	for (int r = 0; r < rect.Height; r++) {
-		std::memcpy(memory->data + r * rowbytes, values + (std::size_t)(rect.Y + r) * width + rect.X, rowbytes);
+	auto const copy = [&](int first, int last) {
+		for (int r = first; r < last; r++) {
+			std::memcpy(memory->data + r * rowbytes, values + (std::size_t)(rect.Y + r) * width + rect.X, rowbytes);
+		}
+	};
+	if (memory->size < BYTES_FOR_THREADS) {
+		copy(0, rect.Height);
+	} else {
+		Draw_In_Row_Bands(rect.Height, copy);
 	}
 	Update_Texture(store.Handle, rect.X, rect.Y, rect.Width, rect.Height, memory);
+}
+
+
+// Uploads rows first to end of the values, which are width values a row.
+static void Update_Rows(Store & store, unsigned short const * values, int width, int first, int end)
+{
+	Update_Rect(store, values, width, Rect(0, first, width, end - first));
 }
 
 
@@ -1438,9 +1449,9 @@ struct TranslatorStacks
 	std::vector<unsigned short> Lut;
 	std::vector<unsigned short> Alut;
 	unsigned Pass = 0;
-	// Cleared when a stack gains rows its store does not hold yet.
-	bool LutSent = false;
-	bool AlutSent = false;
+	// How many entries of each stack its store holds.
+	std::size_t LutSent = 0;
+	std::size_t AlutSent = 0;
 
 	void Clear(void)
 	{
@@ -1448,14 +1459,14 @@ struct TranslatorStacks
 		Remaps.clear();
 		Lut.clear();
 		Alut.clear();
-		LutSent = false;
-		AlutSent = false;
+		LutSent = 0;
+		AlutSent = 0;
 	}
 };
 
 static TranslatorStacks _Translators;
 // Past this many rows of either stack, the stacks start again from the tables of the pass at hand.
-static std::size_t const TRANSLATOR_ROWS_KEPT = 4096;
+static std::size_t const TRANSLATOR_ROWS_KEPT = 65536;
 
 
 // The remap's place in the stacks, adding it when they lack it. False means its entries are no longer the stacked ones.
@@ -1469,7 +1480,6 @@ static bool Stack_Remap(TranslatorStacks & stacks, AlphaLightingRemapClass const
 		unsigned short const highest = *std::max_element(entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
 		TranslatorStacks::Remap const added = { (int)(stacks.Alut.size() / 256), highest / 256 + 1, Kept_Table_Generation(), stacks.Pass };
 		stacks.Alut.insert(stacks.Alut.end(), entry, entry + AlphaLightingRemapClass::BUFFER_SIZE);
-		stacks.AlutSent = false;
 		found = stacks.Remaps.emplace(remap, added).first;
 	} else if (found->second.Checked != stacks.Pass) {
 		TranslatorStacks::Remap & kept = found->second;
@@ -1494,7 +1504,6 @@ static bool Stack_Translator(TranslatorStacks & stacks, unsigned short const * t
 	if (found == stacks.Translators.end() || found->second.Rows < rows) {
 		stacks.Translators[translator] = { (int)(stacks.Lut.size() / 256), rows, rows, Kept_Table_Generation(), stacks.Pass };
 		stacks.Lut.insert(stacks.Lut.end(), translator, translator + rows * 256);
-		stacks.LutSent = false;
 		return(true);
 	}
 	TranslatorStacks::Translator & kept = found->second;
@@ -1551,23 +1560,45 @@ static void Build_Translator_Stacks(GpuDrawList const & list, TranslatorStacks &
 	}
 	if (stacks.Lut.empty()) {
 		stacks.Lut.assign(256, 0);
-		stacks.LutSent = false;
 	}
 	if (stacks.Alut.empty()) {
 		stacks.Alut.assign(256, 0);
-		stacks.AlutSent = false;
 	}
 }
 
 
-// Sends a translator stack to its store unless the store holds it already.
-static bool Send_Translator_Stack(Store & store, std::vector<unsigned short> const & stack, bool & sent)
+// The rows of 256 entries that a table store has beside each other (Fetch_Table in mapcommon.sh). A light of its own colour
+// has some 50 rows, and a large mission shows hundreds of them, more rows than a texture is high.
+static int const TABLE_ROWS_ACROSS = 16;
+
+
+// Makes the store hold the translator stack, sending the part it lacks.
+static bool Send_Translator_Stack(Store & store, std::vector<unsigned short> const & stack, std::size_t & sent)
 {
-	if (sent && bgfx::isValid(store.Handle)) {
+	std::size_t const width = (std::size_t)TABLE_ROWS_ACROSS * 256;
+	std::size_t const rows = (stack.size() + width - 1) / width;
+	if (rows > (std::size_t)TEXTURE_LIMIT) {
+		return(false);
+	}
+	if (!bgfx::isValid(store.Handle) || (std::size_t)store.Height < rows) {
+		sent = 0;
+	}
+	if (sent == stack.size()) {
 		return(true);
 	}
-	sent = Fill_R16(store, stack.data(), 256, (int)(stack.size() / 256), false);
-	return(sent);
+	std::size_t const first = sent / width;
+	std::size_t const entries = stack.size() - first * width;
+	bgfx::Memory const * const memory = bgfx::alloc((uint32_t)((rows - first) * width * sizeof(unsigned short)));
+	std::memcpy(memory->data, &stack[first * width], entries * sizeof(unsigned short));
+	std::memset(memory->data + entries * sizeof(unsigned short), 0, memory->size - entries * sizeof(unsigned short));
+	if (first > 0) {
+		Update_Texture(store.Handle, 0, (int)first, (int)width, (int)(rows - first), memory);
+	} else if (!Fill_Store(store, bgfx::TextureFormat::R16, (int)width, (int)rows, false, memory)) {
+		sent = 0;
+		return(false);
+	}
+	sent = stack.size();
+	return(true);
 }
 
 
@@ -1611,20 +1642,29 @@ static bool Refer_To_Buffers(GpuMapPass const & pass)
 }
 
 
+// Logs a store that could not take its data, and hands on whether it could.
+static bool Taken(bool taken, char const * what, std::size_t size)
+{
+	if (!taken) {
+		DebugString("GPU_DIFF the %s do not fit their texture: %u\n", what, (unsigned)size);
+	}
+	return(taken);
+}
+
+
 // Uploads the translator stacks and the pass's index, alpha and shape stores. ring receives the depth, alpha and base
 // ring addressing that the shadow and blit shaders read, and this fills in the alpha buffer's. False means a store
 // could not take its data.
 static bool Upload_Pass_Stores(GpuMapPass const & pass, TranslatorStacks & stacks, bool reference, float * ring)
 {
 	GpuDrawList const & list = *pass.List;
-	bool valid = Fill_Index(_Stores[SLOT_INDEX], GpuDraw_Atlas(), list.PixelArena.data(), list.PixelArena.size());
-	valid = Send_Translator_Stack(_Stores[SLOT_LUT], stacks.Lut, stacks.LutSent) && valid;
-	valid = Send_Translator_Stack(_Stores[SLOT_ALUT], stacks.Alut, stacks.AlutSent) && valid;
-	valid = Fill_Arena(_Stores[SLOT_ZSHAPE], list.ZShapeArena.data(), list.ZShapeArena.size()) && valid;
-	if (pass.Persistent) {
-		return(Send_Ring(_Stores[SLOT_ABUF], pass.AlphaRing, reference, ring + 4) && valid);
-	}
-	return(Fill_R16(_Stores[SLOT_ABUF], pass.Alpha->data(), pass.Area.Width, pass.Area.Height, true) && valid);
+	bool valid = Taken(Fill_Index(_Stores[SLOT_INDEX], GpuDraw_Atlas(), list.PixelArena.data(), list.PixelArena.size()), "pictures", list.PixelArena.size());
+	valid = Taken(Send_Translator_Stack(_Stores[SLOT_LUT], stacks.Lut, stacks.LutSent), "translators", stacks.Lut.size()) && valid;
+	valid = Taken(Send_Translator_Stack(_Stores[SLOT_ALUT], stacks.Alut, stacks.AlutSent), "lighting remaps", stacks.Alut.size()) && valid;
+	valid = Taken(Fill_Arena(_Stores[SLOT_ZSHAPE], list.ZShapeArena.data(), list.ZShapeArena.size()), "depth shapes", list.ZShapeArena.size()) && valid;
+	bool const alpha = pass.Persistent ? Send_Ring(_Stores[SLOT_ABUF], pass.AlphaRing, reference, ring + 4)
+		: Fill_R16(_Stores[SLOT_ABUF], pass.Alpha->data(), pass.Area.Width, pass.Area.Height, true);
+	return(Taken(alpha, "alpha", (std::size_t)pass.Area.Width * pass.Area.Height) && valid);
 }
 
 
@@ -2292,9 +2332,8 @@ static bool Submit_Pass(GpuMapPass const & pass, int scale)
 	// A listed plane is built before anything is drawn from it, so a pass whose plane cannot be built is not drawn.
 	bool const listed = planed && pass.MaskListed;
 	int const maskquads = (pass.Mask ? Count_Mask_Quads(list) : 0) + (listed ? Count_Plane_Quads(list) : 0);
-	if (valid && bgfx::getAvailTransientVertexBuffer((quads + shadowquads + maskquads) * 6, _Layout) < (uint32_t)(quads + shadowquads + maskquads) * 6) {
-		valid = false;
-	}
+	uint32_t const vertices = (uint32_t)(quads + shadowquads + maskquads) * 6;
+	valid = valid && Taken(bgfx::getAvailTransientVertexBuffer(vertices, _Layout) >= vertices, "vertices", vertices);
 	if (listed && (!bgfx::isValid(_PlaneProgram) || !Size_Plane_Target(area))) {
 		valid = false;
 	}

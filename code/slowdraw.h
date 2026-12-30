@@ -24,6 +24,7 @@ enum SlowDrawEvent {
 	SLOW_DRAW_ATLAS_FULL,     // the pass's shape atlas filled
 	SLOW_DRAW_TEXTURE_MADE,   // the map pass made a texture or a target
 	SLOW_DRAW_REDRAW_ASKED,   // a redraw of the whole screen was asked for; the detail is the caller
+	SLOW_DRAW_VOXELS_FULL,    // the store of rendered voxel pictures filled, and all are rendered again
 	SLOW_DRAW_EVENT_COUNT
 };
 

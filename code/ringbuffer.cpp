@@ -12,13 +12,19 @@
 #include "ringbuffer.h"
 
 #include "bsurface.h"
+#include "rowbands.h"
 #include "writewatch.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 
 #define RING_BUFFER_BPP    2
+
+enum {
+	RING_ENTRIES_FOR_THREADS = 2000000,		// A smaller buffer is filled sooner than the helper threads start.
+};
 
 
 /// <summary>
@@ -148,7 +154,15 @@ bool RingBuffer16::Fill(unsigned short value)
 	Written.Note_All();
 	// No stored entry is left to agree with, so the bias starts again and long scrolls cannot add up past its range.
 	ScrollOffset = RING_BUFFER_SCROLL_MIDDLE;
-	return(SurfacePtr->Fill_Rect(Rect(0, 0, BufferWidth, BufferHeight), value));
+	if (BufferSize < RING_ENTRIES_FOR_THREADS) {
+		return(SurfacePtr->Fill_Rect(Rect(0, 0, BufferWidth, BufferHeight), value));
+	}
+	unsigned short * const entries = (unsigned short *)SurfacePtr->Lock();
+	Draw_In_Row_Bands(BufferHeight, [&](int first, int last) {
+		std::fill(entries + (std::ptrdiff_t)first * BufferWidth, entries + (std::ptrdiff_t)last * BufferWidth, value);
+	});
+	SurfacePtr->Unlock();
+	return(true);
 }
 
 

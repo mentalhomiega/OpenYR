@@ -1,0 +1,24 @@
+; A body drawn without a cache key, such as an aircraft's, is rendered on every draw in gamemd. We keep its picture from the
+; second draw with the same voxel files, frame, matrix and light. Six Harriers with the stock art take off, hover, fly across
+; the map and hover again, a Grizzly and a Chaos Drone tilt on the slopes, and exactvoxelcheck renders the body again at each
+; use of a kept picture and compares the two.
+; Expected: the last exactvoxels line reads "kept yes used yes differences 0", and no EXACT VOXEL CHECK DIFFERENCE line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/voxel-exact-uncached.txt -Seconds 120 -Filter "AUTOTEST   exactvoxels|EXACT VOXEL|Exception"
+1 view 52 56
+5 exactvoxelcheck 1
+10 grantunit ORCA 46 52
+10 grantunit ORCA 48 52
+10 grantunit ORCA 50 52
+10 grantunit ORCA 52 52
+10 grantunit ORCA 54 52
+10 grantunit ORCA 56 52
+10 grantunit MTNK 50 58
+10 grantunit CAOS 53 58
+100 airborne ORCA
+250 exactvoxels
+300 move ORCA 90 80
+300 move MTNK 88 78
+300 move CAOS 92 78
+500 view 90 80
+700 exactvoxels
+701 quit

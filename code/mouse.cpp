@@ -557,8 +557,37 @@ bool MouseClass::Load(SaveStreamClass & stream)
 /// <returns>bool; Was the record written whole?</returns>
 bool MouseClass::Save(SaveStreamClass & stream)
 {
+	std::vector<CellClass *> const cells = Saved_Cells();
+	return(Save_Before_Cells(stream, (int)cells.size()) && Save_Cells(stream, cells));
+}
+
+
+// The cells a save holds, in the order it holds them.
+std::vector<CellClass *> MouseClass::Saved_Cells(void)
+{
+	std::vector<CellClass *> cells;
+	Reset_Iterator();
+	for (CellClass * cell = Iterate(); cell != NULL; cell = Iterate()) {
+		if (Is_Valid(cell->CellID)) {
+			cells.push_back(cell);
+		}
+	}
+	return(cells);
+}
+
+
+bool MouseClass::Save_Cells(SaveStreamClass & stream, std::span<CellClass * const> cells)
+{
+	for (CellClass * cell : cells) {
+		Save_Object(stream, cell);
+	}
+	return(!stream.Was_Error());
+}
+
+
+bool MouseClass::Save_Before_Cells(SaveStreamClass & stream, int count)
+{
 	int i;
-	int count;
 
 	bool result = BASECLASS::Save(stream);
 	if (result) {
@@ -595,34 +624,8 @@ bool MouseClass::Save(SaveStreamClass & stream)
 		}
 
 		Dump_Mark(stream, "Map cells");
-		count = 0;
-		Reset_Iterator();
-		CellClass *cptr = Iterate();
-		while (cptr != NULL) {
-			Cell cell = cptr->CellID;
-			if (Is_Valid(cell)) {
-				count++;
-			}
-			cptr = Iterate();
-		}
 		stream.Serialize(count);
 		if (stream.Was_Error()) {
-			return(false);
-		}
-		Reset_Iterator();
-		cptr = Iterate();
-		while (cptr != NULL) {
-			Cell cell = cptr->CellID;
-			if (Is_Valid(cell)) {
-				Save_Object(stream, cptr);
-				count--;
-			}
-			cptr = Iterate();
-		}
-		// The count was written before the cells, so a second pass that disagrees with it
-		// has already written a map no load can read back.
-		if (count != 0) {
-			stream.Fail();
 			return(false);
 		}
 

@@ -32,6 +32,8 @@ class PriorityQueueClass
 		void Clear(void) { Heap.clear(); }
 		void Reserve(int size) { if (size > 0) { Heap.reserve((std::size_t)size); } }
 		int Count(void) const { return((int)Heap.size()); }
+		// The node Extract_Min would give, or NULL.
+		T const * Front(void) const { return(Heap.empty() ? NULL : &Heap.front()); }
 
 		void Insert(T node);
 		std::optional<T> Extract_Min(void);
