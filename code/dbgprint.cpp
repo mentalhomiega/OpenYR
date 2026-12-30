@@ -243,7 +243,7 @@ static void Init_Locked(void)
 	DebugInitDone = true;
 
 	// A log of the copy that writes a minidump would be taken for the newest log of the game.
-	if (Exception_Is_Dump_Writer()) {
+	if (strstr(GetCommandLineA(), EXCEPTION_DUMP_WRITER_SWITCH) != NULL) {
 		return;
 	}
 

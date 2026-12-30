@@ -1274,8 +1274,6 @@ static bool Write_Whole_File(char const * path, void const * data, DWORD length,
 }
 
 
-static char const DUMP_WRITER_SWITCH[] = " -DUMPWRITER=";
-
 // The longest the game waits for the dump writer. A writer that is still at work is left alone, since ending it could leave threads suspended.
 constexpr DWORD DUMP_WRITER_WAIT_MILLISECONDS = 60000;
 
@@ -1330,7 +1328,7 @@ static DWORD Write_Dump_Of(HANDLE process, DWORD process_id, char const * path, 
 static DWORD Write_Dump_From_Outside(char const * path, bool full_memory, DWORD thread_id, EXCEPTION_POINTERS * pointers)
 {
 	char command[MAX_PATH * 2 + 128];
-	int const length = snprintf(command, sizeof(command), "\"%s\"%s%lu,%lu,%p,%d,%s", ExecutablePath, DUMP_WRITER_SWITCH,
+	int const length = snprintf(command, sizeof(command), "\"%s\"%s%lu,%lu,%p,%d,%s", ExecutablePath, EXCEPTION_DUMP_WRITER_SWITCH,
 				GetCurrentProcessId(), thread_id, (void *)pointers, full_memory ? 1 : 0, path);
 	if (length <= 0 || length >= (int)sizeof(command)) {
 		return(ERROR_BUFFER_OVERFLOW);
@@ -1355,15 +1353,9 @@ static DWORD Write_Dump_From_Outside(char const * path, bool full_memory, DWORD 
 }
 
 
-bool Exception_Is_Dump_Writer(void)
-{
-	return(strstr(GetCommandLineA(), DUMP_WRITER_SWITCH) != NULL);
-}
-
-
 void Exception_Run_Dump_Writer(void)
 {
-	char const * const request = strstr(GetCommandLineA(), DUMP_WRITER_SWITCH);
+	char const * const request = strstr(GetCommandLineA(), EXCEPTION_DUMP_WRITER_SWITCH);
 	if (request == NULL) {
 		return;
 	}
@@ -1373,7 +1365,7 @@ void Exception_Run_Dump_Writer(void)
 	void * pointers = NULL;
 	int full_memory = 0;
 	int path_start = 0;
-	if (sscanf(request + strlen(DUMP_WRITER_SWITCH), "%lu,%lu,%p,%d,%n", &process_id, &thread_id, &pointers, &full_memory, &path_start) != 4
+	if (sscanf(request + strlen(EXCEPTION_DUMP_WRITER_SWITCH), "%lu,%lu,%p,%d,%n", &process_id, &thread_id, &pointers, &full_memory, &path_start) != 4
 				|| path_start == 0) {
 		TerminateProcess(GetCurrentProcess(), ERROR_INVALID_PARAMETER);
 	}
@@ -1390,7 +1382,7 @@ void Exception_Run_Dump_Writer(void)
 	info.ClientPointers = TRUE;
 
 	// Ended at once: nothing of the game has started, so nothing of it is shut down.
-	TerminateProcess(GetCurrentProcess(), Write_Dump_Of(process, process_id, request + strlen(DUMP_WRITER_SWITCH) + path_start,
+	TerminateProcess(GetCurrentProcess(), Write_Dump_Of(process, process_id, request + strlen(EXCEPTION_DUMP_WRITER_SWITCH) + path_start,
 				full_memory != 0, (pointers != NULL) ? &info : NULL));
 }
 
