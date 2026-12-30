@@ -2866,6 +2866,9 @@ class RulesClass
 		// The percent chance an object killed by Ares tiberium damage comes back as a SmallVisceroid.
 		int TiberiumTransmogrify;
 
+		// Does a queued cell that can no longer spread leave the spread queue? In gamemd it stays and uses up spreads (0x722440).
+		bool IsTiberiumSpreadFix;
+
 		// TiberiumDamageEnabled (Ares): objects that are not tiberium-proof are hurt on entering a tiberium cell.
 		bool IsTiberiumDamageEnabled;
 

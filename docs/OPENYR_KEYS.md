@@ -36,7 +36,7 @@ The From column says where a key comes from:
 
 ## Contents
 
-- [Rules](#rules): 1265 entries
+- [Rules](#rules): 1266 entries
 - [Art](#art): 43 entries
 - [Client settings](#client-settings): 99 entries
 - [UI.INI](#uiini): 52 entries
@@ -1427,6 +1427,7 @@ Bounty.Value=200
 | [`SortCameoByName`](../manual/content/keys/sortcameobyname.md) | `no` | With yes, cameos that tie on every other sidebar rule are ordered by their type IDs before the names shown. | Phobos |
 | [`TiberiumDamageEnabled`](../manual/content/keys/tiberiumdamageenabled.md) | `no` | Hurts objects that are not tiberium-proof when they enter a tiberium cell. | Ares |
 | [`TiberiumHealEnabled`](../manual/content/keys/tiberiumhealenabled.md) | `no` | Lets objects that heal on tiberium mend while they stand on it. | Ares |
+| [`TiberiumSpreadFix`](../manual/content/keys/tiberiumspreadfix.md) | `no` | Whether a queued ore cell that can no longer spread leaves the spread queue. | Phobos |
 | [`TogglePowerAllowed`](../manual/content/keys/togglepowerallowed.md) | `no` | With yes, the player gets power mode: the Power Mode command and the modern sidebar's power button. | Ares |
 | [`TypeSelectUseDeploy`](../manual/content/keys/typeselectusedeploy.md) | `yes` | Under Ares rules, whether type select also picks the deployed or undeployed form of a selected type. | Ares |
 | [`UndeployScattersInfantry`](../manual/content/keys/undeployscattersinfantry--global-rules.md) | `no` | Whether allied soldiers standing on the cell a structure undeploys onto are moved aside and waited for. | OpenYR |

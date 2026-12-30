@@ -654,7 +654,7 @@ class TechnoTypeClass : public ObjectTypeClass
 		// Whether the object guards an area rather than its spot when it falls idle (TechnoTypeClass::DefaultToGuardArea).
 		bool IsDefaultToGuardArea;
 
-		// Whether a structure joins a box selection of units (TechnoTypeClass::IsSelectableCombatant).
+		// Whether the Select Combatants command picks an object of this type, and whether a structure of it joins a box selection of units.
 		bool IsSelectableCombatant;
 
 		// The multiplier on this type's build time (TechnoTypeClass::BuildTimeMultiplier).

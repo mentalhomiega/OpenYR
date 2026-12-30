@@ -103,6 +103,7 @@ records:
   reverse-engineering: Ares
   object-type-keys: Ares, Phobos
   rank-insignia-keys: Ares, Phobos
+  tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos
   # Added keys that the original gamemd.exe has no string for, checked on 2026-10-16.
   healer-target-kinds: OpenYR
