@@ -506,7 +506,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 	HierNodeIndex = 0;
 	HierLastNodeCell = from;
 	int * fine_final_ids = HierOnPath[0];
-	std::optional<RegularOpenNode> working_node = Create_Node(NULL, from_pptr, to, 0.0);
+	std::optional<OpenNode> working_node = Create_Node(NULL, from_pptr, to, 0.0);
 	StepRules rules;
 	Read_Step_Rules(foot, rules);
 
@@ -547,7 +547,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 			break;
 		}
 		Cell & from_id = working_from[0]->CellID;
-		std::optional<RegularOpenNode> temp_node;
+		std::optional<OpenNode> temp_node;
 		int from_index = from_id.X + MapCellStride * from_id.Y;
 
 		// Start the neighbours' cache misses together; the loop below reads each of these.
@@ -678,7 +678,7 @@ PathStruct * AStarClass::Find_Path_Regular(Cell const & from, Cell const & to, F
 					continue;
 				}
 
-				RegularOpenNode new_node = Create_Node(working, working_to, to, movement_cost);
+				OpenNode new_node = Create_Node(working, working_to, to, movement_cost);
 				if (!temp_node) {
 					temp_node = new_node;
 				} else {
@@ -794,9 +794,9 @@ static float Straight_Distance(int dx, int dy)
 /// <param name="to">The destination cell, used to estimate the remaining cost.</param>
 /// <param name="movement_cost">The cost of the step from the parent into this cell.</param>
 /// <returns>Returns with the new open set entry, naming a cell record taken from the pool.</returns>
-AStarClass::RegularOpenNode AStarClass::Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost)
+AStarClass::OpenNode AStarClass::Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost)
 {
-	RegularOpenNode open_node;
+	OpenNode open_node;
 	open_node.NodeIndex = RegularNodes->ActiveCount++;
 	RegularNode & node = RegularNodes->Nodes[open_node.NodeIndex];
 	node.CellSlot = cell;
@@ -845,14 +845,11 @@ void AStarClass::Clear(void)
 
 		for (i = 0; i < ARRAY_SIZE(HierOnPath); i++) {
 			int * final_ids = HierOnPath[i];
-			int * working_ids = HierOpened[i];
-			float * costs = HierCosts[i];
 			int count = Map.SubzoneTrackingEntryCount[i];
 			for (int j = count - 1; j >= 0; j--) {
 				final_ids[j] = 0;
-				working_ids[j] = 0;
-				costs[j] = 0;
 			}
+			std::fill(HierVisits[i].begin(), HierVisits[i].end(), VisitMark{});
 		}
 
 		UniqueID++;
@@ -933,8 +930,8 @@ AStarClass::AStarClass(void) :
 
 	FinalPath = PathStruct();
 
-	RegularQueue = new PriorityQueueClass<RegularOpenNode>(65536);
-	HierQueue = new PriorityQueueClass<AStarHierarchicalNode>(10000);
+	RegularQueue = new PriorityQueueClass<OpenNode>(65536);
+	HierQueue = new PriorityQueueClass<OpenNode>(10000);
 	RegularNodes = new RegularNodePool;
 
 	RegularNodes->ActiveCount = 0;
@@ -943,8 +940,6 @@ AStarClass::AStarClass(void) :
 
 	for (int i = 0; i < 3; i++) {
 		HierOnPath[i] = NULL;
-		HierOpened[i] = NULL;
-		HierCosts[i] = NULL;
 		HierBannedEdges[i].clear();
 		memset(HierSubzonePath[i], 0, sizeof(HierSubzonePath[i]));
 		HierSubzonePathCount[i] = 0;
@@ -979,16 +974,6 @@ AStarClass::~AStarClass(void)
 		if (HierOnPath[i]) {
 			delete [] HierOnPath[i];
 			HierOnPath[i] = NULL;
-		}
-
-		if (HierOpened[i]) {
-			delete [] HierOpened[i];
-			HierOpened[i] = NULL;
-		}
-
-		if (HierCosts[i]) {
-			delete [] HierCosts[i];
-			HierCosts[i] = NULL;
 		}
 	}
 
@@ -1025,7 +1010,7 @@ FacingType Facing_Between(Cell const & cell1, Cell const & cell2)
 /// <returns>Returns with a pointer to the completed path control structure.</returns>
 /// <remarks>Each pathfinder has one path control structure, so building a new path with it
 /// invalidates the last one this routine handed out.</remarks>
-PathStruct * AStarClass::Build_Final_Path(RegularOpenNode const & final_node, FacingType * moves)
+PathStruct * AStarClass::Build_Final_Path(OpenNode const & final_node, FacingType * moves)
 {
 	PathStruct & path = FinalPath;
 
@@ -1830,23 +1815,7 @@ void AStarClass::Reset(void)
 			final_ids[j] = 0;
 		}
 
-		if (HierOpened[i] != NULL) {
-			delete[] HierOpened[i];
-		}
-		int * working_ids = new int[Map.SubzoneTrackingEntryCount[i]];
-		HierOpened[i] = working_ids;
-		for (j = Map.SubzoneTrackingEntryCount[i] - 1; j >= 0; j--) {
-			working_ids[j] = 0;
-		}
-
-		if (HierCosts[i] != NULL) {
-			delete[] HierCosts[i];
-		}
-		float * costs = new float[Map.SubzoneTrackingEntryCount[i]];
-		HierCosts[i] = costs;
-		for (j = Map.SubzoneTrackingEntryCount[i] - 1; j >= 0; j--) {
-			costs[j] = 0;
-		}
+		HierVisits[i].assign(Map.SubzoneTrackingEntryCount[i], VisitMark{});
 	}
 }
 
@@ -1854,8 +1823,8 @@ void AStarClass::Reset(void)
 /// <summary>
 /// Finds a coarse route through the map's subzone graph, reusing the corridor from an
 /// earlier identical search when the graph has not changed since.
-/// The corridor tables, path lists and counts are left exactly as Search_Hierarchical would
-/// leave them.
+/// After a corridor is found, its tables, path lists and counts are left exactly as Search_Hierarchical
+/// would leave them. After a failure no caller reads them, so a remembered failure leaves them alone.
 /// </summary>
 /// <returns>bool; Was a corridor found at every level?</returns>
 bool AStarClass::Find_Path_Hierarchical(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot)
@@ -1874,14 +1843,16 @@ bool AStarClass::Find_Path_Hierarchical(Cell const & from, Cell const & to, MZon
 			if (IsHierCacheChecked) {
 				return(Check_Hier_Cache_Hit(from, to, mzone, foot, *entry));
 			}
-			Restore_Hier_Cache(*entry);
-			return(true);
+			if (entry->Found) {
+				Restore_Hier_Cache(*entry);
+			}
+			return(entry->Found);
 		}
 	}
 
 	bool found = Search_Hierarchical(from, to, mzone, foot);
-	if (found && entry != NULL) {
-		Store_Hier_Cache(*entry, key);
+	if (entry != NULL) {
+		Store_Hier_Cache(*entry, key, found);
 	}
 	return(found);
 }
@@ -1914,10 +1885,14 @@ bool AStarClass::Make_Hier_Cache_Key(Cell const & from, Cell const & to, MZoneTy
 }
 
 
-void AStarClass::Store_Hier_Cache(HierCacheEntry & entry, HierCacheKey const & key) const
+void AStarClass::Store_Hier_Cache(HierCacheEntry & entry, HierCacheKey const & key, bool found) const
 {
 	entry.Generation = HierCacheGeneration;
 	entry.Key = key;
+	entry.Found = found;
+	if (!found) {
+		return;
+	}
 	for (int level = 0; level < SUBZONE_COUNT; level++) {
 		entry.Path[level].assign(HierSubzonePath[level], HierSubzonePath[level] + HierSubzonePathCount[level]);
 	}
@@ -1962,6 +1937,16 @@ bool AStarClass::Check_Hier_Cache_Hit(Cell const & from, Cell const & to, MZoneT
 			}
 		}
 	};
+
+	if (!entry.Found) {
+		bool const found = Search_Hierarchical(from, to, mzone, foot);
+		HierCacheCompared++;
+		if (found) {
+			HierCacheDifferences++;
+			DebugString("AStar cache check: DIFFERENCE for (%d,%d) to (%d,%d) mzone %d, a remembered failure was found\n", from.X, from.Y, to.X, to.Y, (int)mzone);
+		}
+		return(found);
+	}
 
 	int search_id = UniqueID;
 	Snapshot restored;
@@ -2034,8 +2019,7 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 		}
 
 		int * final_ids = HierOnPath[subzone_level];
-		int * working_ids = HierOpened[subzone_level];
-		float * costs = HierCosts[subzone_level];
+		std::vector<VisitMark> & visits = HierVisits[subzone_level];
 		final_ids[start_subzone] = UniqueID;
 		final_ids[end_subzone] = UniqueID;
 
@@ -2044,24 +2028,28 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 			HierSubzonePathCount[subzone_level] = 1;
 		} else {
 			AStarHierarchicalNode start_node;
-			start_node.PoolIndex = 0;
 			start_node.ParentIndex = -1;
 			start_node.SubzoneID = start_subzone;
-			start_node.Score = 0.0;
 			start_node.Depth = 0;
 
 			HierNodePool.push_back(start_node);
-			HierQueue->Insert(start_node);
-			working_ids[start_subzone] = UniqueID;
-			costs[start_subzone] = 0.0;
+			HierQueue->Insert(OpenNode{0, 0.0f});
+			visits[start_subzone] = VisitMark{UniqueID, 0.0f};
 
-			std::optional<AStarHierarchicalNode> best_node = HierQueue->Extract_Min();
+			std::optional<OpenNode> best_node = HierQueue->Extract_Min();
 			bool no_banned_edges = HierBannedEdges[subzone_level].empty();
 
 			while (best_node) {
-				int from_subzone = best_node->SubzoneID;
+				AStarHierarchicalNode const from_node = HierNodePool[best_node->NodeIndex];
+				int from_subzone = from_node.SubzoneID;
 				if (from_subzone == end_subzone) {
 					break;
+				}
+
+				// The subzone was expanded at a lower score since, so this entry can reach nothing cheaper.
+				if (visits[from_subzone].Cost < best_node->Score) {
+					best_node = HierQueue->Extract_Min();
+					continue;
 				}
 
 				SubzoneConnectionStruct * connection = &Map.SubzoneTracking[subzone_level][from_subzone].Connections[0];
@@ -2070,6 +2058,11 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 				for (int conn_idx = 0; conn_idx < conn_count; conn_idx++) {
 					int threat = 0;
 					int to_subzone = connection[conn_idx].SubzoneID;
+					VisitMark & visit = visits[to_subzone];
+					// No link without threat has a price below zero, so the way back to a subzone this cheap is settled.
+					if (!avoid_threats && visit.Stamp == UniqueID && visit.Cost <= best_node->Score) {
+						continue;
+					}
 					bool is_cross_block = connection[conn_idx].IsCrossBlock;
 					PassabilityType passability = Map.SubzoneTracking[subzone_level][to_subzone].Passability;
 					int to_coarser_subzone = Map.SubzoneTracking[subzone_level][to_subzone].ParentSubzoneID;
@@ -2083,18 +2076,15 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 					static const float _passability_scores[PASSABLE_COUNT] = {1.0, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0};
 					float score = _passability_scores[passability] + best_node->Score + (double)threat + extra_score;
 
-					if ((working_ids[to_subzone] != UniqueID || costs[to_subzone] > score) && (is_coarse || coarser_final_ids[to_coarser_subzone] == UniqueID || passability == PASSABLE_CRUSH) && pass_table[passability] == TRAVERSAL_PASSABLE) {
+					if ((visit.Stamp != UniqueID || visit.Cost > score) && (is_coarse || coarser_final_ids[to_coarser_subzone] == UniqueID || passability == PASSABLE_CRUSH) && pass_table[passability] == TRAVERSAL_PASSABLE) {
 						if (no_banned_edges || !Subzone_Edge_Banned(from_subzone, to_subzone, subzone_level)) {
 							AStarHierarchicalNode new_node;
-							new_node.PoolIndex = (int)HierNodePool.size();
-							new_node.ParentIndex = best_node->PoolIndex;
+							new_node.ParentIndex = best_node->NodeIndex;
 							new_node.SubzoneID = to_subzone;
-							new_node.Score = score;
-							new_node.Depth = best_node->Depth + 1;
+							new_node.Depth = from_node.Depth + 1;
+							HierQueue->Insert(OpenNode{(int)HierNodePool.size(), score});
 							HierNodePool.push_back(new_node);
-							HierQueue->Insert(new_node);
-							working_ids[to_subzone] = UniqueID;
-							costs[to_subzone] = score;
+							visit = VisitMark{UniqueID, score};
 						}
 					}
 				}
@@ -2111,17 +2101,17 @@ bool AStarClass::Search_Hierarchical(Cell const & from, Cell const & to, MZoneTy
 			 * the caller to search the map unrestricted. Writing it out would run over the
 			 * lists for the coarser block sizes behind this one.
 			 */
-			if (best_node->Depth + 1 > ARRAY_SIZE(HierSubzonePath[subzone_level])) {
+			if (HierNodePool[best_node->NodeIndex].Depth + 1 > ARRAY_SIZE(HierSubzonePath[subzone_level])) {
 				return(false);
 			}
 
-			int trace = best_node->PoolIndex;
+			int trace = best_node->NodeIndex;
 			while (HierNodePool[trace].ParentIndex != -1) {
 				final_ids[HierNodePool[trace].SubzoneID] = UniqueID;
 				trace = HierNodePool[trace].ParentIndex;
 			}
 
-			int tail_node = best_node->PoolIndex;
+			int tail_node = best_node->NodeIndex;
 			int path_count = HierNodePool[tail_node].Depth + 1;
 			HierSubzonePathCount[subzone_level] = path_count;
 			path_count--;

@@ -125,22 +125,24 @@ class AStarClass
 			int PathLength;
 		};
 
-		// An entry of the open set. It holds no more than the sort needs, because the queue copies entries often.
-		struct RegularOpenNode {
+		// An entry of either search's open set. It holds no more than the sort needs, because the queue copies entries often.
+		struct OpenNode {
 			int NodeIndex = 0;		// the node's place in the pool
 
 			/*
-			 * This is the node's MovementCost plus a straight line estimate of the distance left to
-			 * run, and it is the value the open set orders its entries by.
+			 * This is the value the open set orders its entries by. In the regular search it is the node's
+			 * MovementCost plus a straight line estimate of the distance left to run. In the hierarchical
+			 * search it is the accumulated cost of reaching the subzone -- its passability, the threat the
+			 * house sees along the way, and a small penalty for crossing a block boundary.
 			 */
 			float Score = 0;
 
-			bool operator==(const RegularOpenNode & other) const { return((double)Score == (double)other.Score); }
-			bool operator!=(const RegularOpenNode & other) const { return((double)Score != (double)other.Score); }
-			bool operator<(const RegularOpenNode & other) const { return((double)Score < (double)other.Score); }
-			bool operator>(const RegularOpenNode & other) const { return((double)Score > (double)other.Score); }
-			bool operator<=(const RegularOpenNode & other) const { return((double)Score <= (double)other.Score); }
-			bool operator>=(const RegularOpenNode & other) const { return((double)Score >= (double)other.Score); }
+			bool operator==(const OpenNode & other) const { return((double)Score == (double)other.Score); }
+			bool operator!=(const OpenNode & other) const { return((double)Score != (double)other.Score); }
+			bool operator<(const OpenNode & other) const { return((double)Score < (double)other.Score); }
+			bool operator>(const OpenNode & other) const { return((double)Score > (double)other.Score); }
+			bool operator<=(const OpenNode & other) const { return((double)Score <= (double)other.Score); }
+			bool operator>=(const OpenNode & other) const { return((double)Score >= (double)other.Score); }
 		};
 
 		struct RegularNodePool {
@@ -163,7 +165,7 @@ class AStarClass
 		 * Regular pathfinder (cell-level A*)
 		 */
 		PathStruct * Find_Path_Regular(Cell const & from, Cell const & to, FootClass * foot, FacingType * moves, int max_loops, bool with_hs);
-		RegularOpenNode Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost);
+		OpenNode Create_Node(RegularNode * parent, CellClass ** cell, Cell const & to, float movement_cost);
 
 		// A cell and the height a mover stands at in it.
 		struct ClosureNode {
@@ -185,7 +187,7 @@ class AStarClass
 		double Get_Movement_Cost(CellClass ** from, CellClass ** to, bool bridge, MoveType move, FootClass * foot);
 		void Apply_Path_Collision_Avoidance(FootClass * foot);
 		FootClass * Find_Moving_Blocker(Cell const & cell, int cell_height);
-		PathStruct * Build_Final_Path(RegularOpenNode const & final_node, FacingType * moves);
+		PathStruct * Build_Final_Path(OpenNode const & final_node, FacingType * moves);
 		void Cut_Corners(PathStruct * path, FootClass * foot);
 		int Try_Diagonal_Shortcut(FootClass * foot, FacingType * moves, unsigned int * heights, int initial_first_leg_length, int initial_second_leg_length, Cell & cell);
 		void Optimize_Moves(PathStruct * path, FootClass * foot);
@@ -288,9 +290,9 @@ class AStarClass
 		 * This is the open set for the cell level search, ordered by score so that the most
 		 * promising cell reached so far is always the next one expanded.
 		 */
-		PriorityQueueClass<RegularOpenNode> * RegularQueue;
+		PriorityQueueClass<OpenNode> * RegularQueue;
 
-		// A cell was visited by the search whose UniqueID its Stamp holds, at the cost beside it.
+		// A cell or subzone was visited by the search whose UniqueID its Stamp holds, at the cost beside it.
 		struct VisitMark {
 			int Stamp;
 			float Cost;
@@ -350,16 +352,11 @@ class AStarClass
 		int * HierOnPath[SUBZONE_COUNT];
 
 		/*
-		 * These are the stamps marking which subzones the current search has reached, one
-		 * table per level of coarseness. An unstamped subzone has no cost recorded yet.
+		 * These mark which subzones the current search has reached and the cheapest score each
+		 * was reached at, one table per level of coarseness. A subzone is reopened when it is
+		 * reached below this cost.
 		 */
-		int * HierOpened[SUBZONE_COUNT];
-
-		/*
-		 * These are the cheapest scores reached so far for every subzone, one table per
-		 * level of coarseness. A subzone is reopened when it is reached below this cost.
-		 */
-		float * HierCosts[SUBZONE_COUNT];
+		std::vector<VisitMark> HierVisits[SUBZONE_COUNT];
 
 		/*
 		 * The nodes one level of the hierarchical search reaches, in the order it reached
@@ -372,7 +369,7 @@ class AStarClass
 		 * This is the open set for the hierarchical search, ordered by score so that the
 		 * cheapest subzone reached so far is always the next one expanded.
 		 */
-		PriorityQueueClass<AStarHierarchicalNode> * HierQueue;
+		PriorityQueueClass<OpenNode> * HierQueue;
 
 		/*
 		 * This is how far the regular search has progressed along the fine subzone corridor,
@@ -419,13 +416,14 @@ class AStarClass
 		struct HierCacheEntry {
 			unsigned int Generation = 0;
 			HierCacheKey Key;
+			bool Found = false;		// the search found a corridor, which Path holds
 			std::vector<int> Path[SUBZONE_COUNT];
 		};
 
 		enum { HIER_CACHE_SLOTS = 1024 };
 
 		bool Make_Hier_Cache_Key(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot, HierCacheKey & key) const;
-		void Store_Hier_Cache(HierCacheEntry & entry, HierCacheKey const & key) const;
+		void Store_Hier_Cache(HierCacheEntry & entry, HierCacheKey const & key, bool found) const;
 		void Restore_Hier_Cache(HierCacheEntry const & entry);
 		bool Check_Hier_Cache_Hit(Cell const & from, Cell const & to, MZoneType mzone, FootClass const * foot, HierCacheEntry const & entry);
 
