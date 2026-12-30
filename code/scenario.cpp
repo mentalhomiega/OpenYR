@@ -940,6 +940,8 @@ bool Read_Scenario(char const * fname)
 			Progress.Set_Graphic_Data((players > 1) ? "PROGBARM.SHP" : "PROGBAR.SHP", background, prog_msg, prog_bar_pos);
 		}
 		Progress.Display_Progress();
+		// LoadingTheme (Ares): the theme a campaign map plays while it loads.
+		LoadScreen.Play_Start_Theme(Session.Type == GAME_NORMAL && file_read ? requested.Get_String("Basic", "LoadingTheme") : "");
 		// A picture draws the progress bar itself, except where nothing but the older screen's text runs in a single-player game.
 		LoadNoticeKind kind = LoadNoticeKind::CampaignPicture;
 		if (!yr_screen && players == 1) {

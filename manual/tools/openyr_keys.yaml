@@ -104,6 +104,7 @@ records:
   object-type-keys: Ares, Phobos
   rank-insignia-keys: Ares, Phobos
   phobos-opentopped-values: Phobos
+  mission-loading-theme: Ares
   # Added keys that the original gamemd.exe has no string for, checked on 2026-10-16.
   healer-target-kinds: OpenYR
   more-shape-facings: OpenYR
