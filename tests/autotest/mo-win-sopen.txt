@@ -2,7 +2,7 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sopen.txt -Mods MentalOmega -Map SOPEN.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The force destroys the reactors that shield the Psychic Beacon, and Volkov boards the transport.
-; Forced: the player's units are invulnerable, the enemy units they can see are destroyed as an army would and ZEP is kept under a force shield.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and ZEP is kept under a force shield.
 ; Expected: "Game end: USSR House win" near frame 26100 by trigger 01000099.
 1 triggerlog 1
 2 detaillog 0

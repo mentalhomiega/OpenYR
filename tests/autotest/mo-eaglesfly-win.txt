@@ -2,7 +2,7 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-eaglesfly-win.txt -Mods MentalOmega -Map AEAGLESFLY.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; An engineer captures the airfield, and the tanks destroy the Soviet bases.
-; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
 ; Expected: "Game end: UnitedStates House win" near frame 44900 by trigger 01000096.
 1 triggerlog 1
 2 detaillog 0

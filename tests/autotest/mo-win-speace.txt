@@ -2,7 +2,7 @@
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-speace.txt -Mods MentalOmega -Map SPEACE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The force clears the city, the player builds the Psychic Beacon and keeps it repaired until the timer has run out.
-; Forced: the player's units are invulnerable and the enemy units they can see are destroyed as an army would.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
 ; Expected: "Game end: USSR House win" near frame 61900 by trigger 01000103.
 1 triggerlog 1
 2 detaillog 0
