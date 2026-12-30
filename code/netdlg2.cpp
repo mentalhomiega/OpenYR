@@ -87,6 +87,7 @@ static_assert(ModSync::CAPACITY == MOD_SIGNATURE_MAX, "the packet field holds on
 static int Request_To_Join(int join_index);
 static void Unjoin_Game(int game_index);
 static void Host_Remove_Player(int index);
+static void Say_Player_Left(NodeNameType const & player);
 static void Send_Join_Queries(int gamenow, int playernow, int chatnow, int init = 0);
 static void Get_Join_Responses(void);
 
@@ -1025,6 +1026,7 @@ void Net2_Take_Room_Names(std::vector<std::string> const & names)
 		NodeNameType const * const player = Session.Players[index];
 		if (std::find(names.begin(), names.end(), player->Name) == names.end()) {
 			DebugString("[Lobby] %s is no longer in the host's room.\n", player->Name);
+			Say_Player_Left(*player);
 			delete player;
 			Session.Players.Delete_Index(index);
 			Sound_Effect(Rule->PlayerLeft);
@@ -1249,6 +1251,13 @@ bool Net2Init_Network (void)
 	return(Ipx.Init() != 0);
 
 }	/* end of Init_Network */
+
+
+/// <summary>Says in the room's chat that a player is gone.</summary>
+static void Say_Player_Left(NodeNameType const & player)
+{
+	PMessagePrintf(ColorSystem, "%s left the room.", player.Name);
+}
 
 
 /// <summary>Takes a player out of the room this machine hosts, and has the others accept again.</summary>
@@ -2692,6 +2701,9 @@ static void Get_Join_Responses(void)
 				else if (why==REJECT_DISBANDED) {
 					item = (char *)Fetch_String(TXT_GAME_CANCELLED);
 				}
+				else if (why==REJECT_BY_OWNER) {
+					item = "The host removed you from the room.";
+				}
 				else if (why==REJECT_MODS) {
 					static char modtext[640];
 					ModSync::Signature const mine = Local_Mod_Signature();
@@ -2865,6 +2877,10 @@ static void Get_Join_Responses(void)
 				//	Name found; remove it
 				//..................................................................
 				if (Session.Players[i]->Address==Session.GAddress) {
+
+					if (JoinState >= JOIN_CONFIRMED) {
+						Say_Player_Left(*Session.Players[i]);
+					}
 
 					delete Session.Players[i];
 					Session.Players.Delete(Session.Players[i]);
