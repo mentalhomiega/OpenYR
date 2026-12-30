@@ -1,0 +1,15 @@
+; The debug invulnerable cheat keeps the player's soldiers from being crushed; an enemy soldier can still be crushed.
+; Expected: the enemy Rhino (HTNK) may not crush the player's GI (E1), and the player's Rhino may crush the enemy Conscript (E2).
+; Before the fix the first pair could be crushed too.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/crush-invulnerable-cheat.txt -Seconds 90 -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   crushcheck|AUTOTEST quit|Exception"
+30 reveal
+40 own E1 58 40
+41 spawn HTNK 46 40
+42 own HTNK 46 56
+43 spawn E2 58 56
+45 crushcheck HTNK E1
+46 crushcheck HTNK E2
+50 command DebugInvulnerable
+55 crushcheck HTNK E1
+56 crushcheck HTNK E2
+60 quit
