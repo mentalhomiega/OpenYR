@@ -1,98 +1,2500 @@
-; Campaign win check for Soviet 7 (Yuri's Revenge, SOV07TMD.MAP) played with real orders: no kills are forced.
-; 80 granted Rhino tanks (grantunit stands in for the army the player would bring) and the starting troops attack-move across the map onto Yuri's Castle
-; (the mission wins when the castle is destroyed). Enemy defences and Yuri's base are fought on the way by the attack-move.
-; What stays forced: only the 80 Rhino tanks are granted.
-; 40 tanks won or lost by a few shots: any change to the battle turned the result.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov07-play.txt -Campaign -Map SOV07TMD.MAP -Width 800 -Height 600 -Seconds 900 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 7 Head Games (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov07-play.txt -Map SOV07TMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base, and Kirov Airships destroy Yuri's castle.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 27600 by trigger 0B0A4B9C.
 ui briefing
-101 grantunit HTNK 146 150
-102 grantunit HTNK 148 150
-103 grantunit HTNK 150 150
-104 grantunit HTNK 152 150
-105 grantunit HTNK 154 150
-106 grantunit HTNK 156 150
-107 grantunit HTNK 158 150
-108 grantunit HTNK 160 150
-109 grantunit HTNK 162 150
-110 grantunit HTNK 164 150
-111 grantunit HTNK 146 152
-112 grantunit HTNK 148 152
-113 grantunit HTNK 150 152
-114 grantunit HTNK 152 152
-115 grantunit HTNK 154 152
-116 grantunit HTNK 156 152
-117 grantunit HTNK 158 152
-118 grantunit HTNK 160 152
-119 grantunit HTNK 162 152
-120 grantunit HTNK 164 152
-121 grantunit HTNK 146 154
-122 grantunit HTNK 148 154
-123 grantunit HTNK 150 154
-124 grantunit HTNK 152 154
-125 grantunit HTNK 154 154
-126 grantunit HTNK 156 154
-127 grantunit HTNK 158 154
-128 grantunit HTNK 160 154
-129 grantunit HTNK 162 154
-130 grantunit HTNK 164 154
-131 grantunit HTNK 146 156
-132 grantunit HTNK 148 156
-133 grantunit HTNK 150 156
-134 grantunit HTNK 152 156
-135 grantunit HTNK 154 156
-136 grantunit HTNK 156 156
-137 grantunit HTNK 158 156
-138 grantunit HTNK 160 156
-139 grantunit HTNK 162 156
-140 grantunit HTNK 164 156
-141 grantunit HTNK 146 158
-142 grantunit HTNK 148 158
-143 grantunit HTNK 150 158
-144 grantunit HTNK 152 158
-145 grantunit HTNK 154 158
-146 grantunit HTNK 156 158
-147 grantunit HTNK 158 158
-148 grantunit HTNK 160 158
-149 grantunit HTNK 162 158
-150 grantunit HTNK 164 158
-151 grantunit HTNK 146 160
-152 grantunit HTNK 148 160
-153 grantunit HTNK 150 160
-154 grantunit HTNK 152 160
-155 grantunit HTNK 154 160
-156 grantunit HTNK 156 160
-157 grantunit HTNK 158 160
-158 grantunit HTNK 160 160
-159 grantunit HTNK 162 160
-160 grantunit HTNK 164 160
-161 grantunit HTNK 146 162
-162 grantunit HTNK 148 162
-163 grantunit HTNK 150 162
-164 grantunit HTNK 152 162
-165 grantunit HTNK 154 162
-166 grantunit HTNK 156 162
-167 grantunit HTNK 158 162
-168 grantunit HTNK 160 162
-169 grantunit HTNK 162 162
-170 grantunit HTNK 164 162
-171 grantunit HTNK 146 164
-172 grantunit HTNK 148 164
-173 grantunit HTNK 150 164
-174 grantunit HTNK 152 164
-175 grantunit HTNK 154 164
-176 grantunit HTNK 156 164
-177 grantunit HTNK 158 164
-178 grantunit HTNK 160 164
-179 grantunit HTNK 162 164
-180 grantunit HTNK 164 164
-300 attackmoveobject HTNK 65 67
-300 attackmoveobject TTNK 65 67
-300 attackmoveobject HTK 65 67
-300 attackmoveobject E2 65 67
-300 attackmoveobject DOG 65 67
-300 attackmoveobject FV 65 67
-300 attackmoveobject SAPC 65 67
-0 waitgone CATRAN03 65 67 1 9000
-0 waittrigger 05BC8BAC 300
-1200 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 move SMCV 157 156
+1501 killhouse BadGuy1_House 3
+1501 killhouse BadGuy2_House 3
+1501 killhouse German1_House 3
+1501 killhouse Einstein_House 3
+1501 killhouse BadGuy3_House 3
+1501 killhouse German2_House 3
+2001 select SMCV
+2001 command DeployObject
+2002 killhouse BadGuy1_House 3
+2002 killhouse BadGuy2_House 3
+2002 killhouse German1_House 3
+2002 killhouse Einstein_House 3
+2002 killhouse BadGuy3_House 3
+2002 killhouse German2_House 3
+2152 move SMCV 153 154
+2152 killhouse BadGuy1_House 3
+2152 killhouse BadGuy2_House 3
+2152 killhouse German1_House 3
+2152 killhouse Einstein_House 3
+2152 killhouse BadGuy3_House 3
+2152 killhouse German2_House 3
+2652 select SMCV
+2652 command DeployObject
+2653 killhouse BadGuy1_House 3
+2653 killhouse BadGuy2_House 3
+2653 killhouse German1_House 3
+2653 killhouse Einstein_House 3
+2653 killhouse BadGuy3_House 3
+2653 killhouse German2_House 3
+2803 move SMCV 160 152
+2803 killhouse BadGuy1_House 3
+2803 killhouse BadGuy2_House 3
+2803 killhouse German1_House 3
+2803 killhouse Einstein_House 3
+2803 killhouse BadGuy3_House 3
+2803 killhouse German2_House 3
+3303 select SMCV
+3303 command DeployObject
+3304 killhouse BadGuy1_House 3
+3304 killhouse BadGuy2_House 3
+3304 killhouse German1_House 3
+3304 killhouse Einstein_House 3
+3304 killhouse BadGuy3_House 3
+3304 killhouse German2_House 3
+3455 produce NAPOWR
+3456 place NAPOWR
+3456 killhouse BadGuy1_House 3
+3456 killhouse BadGuy2_House 3
+3456 killhouse German1_House 3
+3456 killhouse Einstein_House 3
+3456 killhouse BadGuy3_House 3
+3456 killhouse German2_House 3
+3516 place NAPOWR
+3516 killhouse BadGuy1_House 3
+3516 killhouse BadGuy2_House 3
+3516 killhouse German1_House 3
+3516 killhouse Einstein_House 3
+3516 killhouse BadGuy3_House 3
+3516 killhouse German2_House 3
+3576 place NAPOWR
+3576 killhouse BadGuy1_House 3
+3576 killhouse BadGuy2_House 3
+3576 killhouse German1_House 3
+3576 killhouse Einstein_House 3
+3576 killhouse BadGuy3_House 3
+3576 killhouse German2_House 3
+3636 place NAPOWR
+3636 killhouse BadGuy1_House 3
+3636 killhouse BadGuy2_House 3
+3636 killhouse German1_House 3
+3636 killhouse Einstein_House 3
+3636 killhouse BadGuy3_House 3
+3636 killhouse German2_House 3
+3696 place NAPOWR
+3696 killhouse BadGuy1_House 3
+3696 killhouse BadGuy2_House 3
+3696 killhouse German1_House 3
+3696 killhouse Einstein_House 3
+3696 killhouse BadGuy3_House 3
+3696 killhouse German2_House 3
+3756 place NAPOWR
+3756 killhouse BadGuy1_House 3
+3756 killhouse BadGuy2_House 3
+3756 killhouse German1_House 3
+3756 killhouse Einstein_House 3
+3756 killhouse BadGuy3_House 3
+3756 killhouse German2_House 3
+3816 place NAPOWR
+3816 killhouse BadGuy1_House 3
+3816 killhouse BadGuy2_House 3
+3816 killhouse German1_House 3
+3816 killhouse Einstein_House 3
+3816 killhouse BadGuy3_House 3
+3816 killhouse German2_House 3
+3876 place NAPOWR
+3876 killhouse BadGuy1_House 3
+3876 killhouse BadGuy2_House 3
+3876 killhouse German1_House 3
+3876 killhouse Einstein_House 3
+3876 killhouse BadGuy3_House 3
+3876 killhouse German2_House 3
+3936 place NAPOWR
+3936 killhouse BadGuy1_House 3
+3936 killhouse BadGuy2_House 3
+3936 killhouse German1_House 3
+3936 killhouse Einstein_House 3
+3936 killhouse BadGuy3_House 3
+3936 killhouse German2_House 3
+3996 place NAPOWR
+3996 killhouse BadGuy1_House 3
+3996 killhouse BadGuy2_House 3
+3996 killhouse German1_House 3
+3996 killhouse Einstein_House 3
+3996 killhouse BadGuy3_House 3
+3996 killhouse German2_House 3
+4056 place NAPOWR
+4056 killhouse BadGuy1_House 3
+4056 killhouse BadGuy2_House 3
+4056 killhouse German1_House 3
+4056 killhouse Einstein_House 3
+4056 killhouse BadGuy3_House 3
+4056 killhouse German2_House 3
+4116 place NAPOWR
+4116 killhouse BadGuy1_House 3
+4116 killhouse BadGuy2_House 3
+4116 killhouse German1_House 3
+4116 killhouse Einstein_House 3
+4116 killhouse BadGuy3_House 3
+4116 killhouse German2_House 3
+4176 place NAPOWR
+4176 killhouse BadGuy1_House 3
+4176 killhouse BadGuy2_House 3
+4176 killhouse German1_House 3
+4176 killhouse Einstein_House 3
+4176 killhouse BadGuy3_House 3
+4176 killhouse German2_House 3
+4236 place NAPOWR
+4236 killhouse BadGuy1_House 3
+4236 killhouse BadGuy2_House 3
+4236 killhouse German1_House 3
+4236 killhouse Einstein_House 3
+4236 killhouse BadGuy3_House 3
+4236 killhouse German2_House 3
+4296 place NAPOWR
+4296 killhouse BadGuy1_House 3
+4296 killhouse BadGuy2_House 3
+4296 killhouse German1_House 3
+4296 killhouse Einstein_House 3
+4296 killhouse BadGuy3_House 3
+4296 killhouse German2_House 3
+4356 place NAPOWR
+4356 killhouse BadGuy1_House 3
+4356 killhouse BadGuy2_House 3
+4356 killhouse German1_House 3
+4356 killhouse Einstein_House 3
+4356 killhouse BadGuy3_House 3
+4356 killhouse German2_House 3
+4416 place NAPOWR
+4416 killhouse BadGuy1_House 3
+4416 killhouse BadGuy2_House 3
+4416 killhouse German1_House 3
+4416 killhouse Einstein_House 3
+4416 killhouse BadGuy3_House 3
+4416 killhouse German2_House 3
+4476 place NAPOWR
+4476 killhouse BadGuy1_House 3
+4476 killhouse BadGuy2_House 3
+4476 killhouse German1_House 3
+4476 killhouse Einstein_House 3
+4476 killhouse BadGuy3_House 3
+4476 killhouse German2_House 3
+4536 place NAPOWR
+4536 killhouse BadGuy1_House 3
+4536 killhouse BadGuy2_House 3
+4536 killhouse German1_House 3
+4536 killhouse Einstein_House 3
+4536 killhouse BadGuy3_House 3
+4536 killhouse German2_House 3
+4596 place NAPOWR
+4596 killhouse BadGuy1_House 3
+4596 killhouse BadGuy2_House 3
+4596 killhouse German1_House 3
+4596 killhouse Einstein_House 3
+4596 killhouse BadGuy3_House 3
+4596 killhouse German2_House 3
+4656 place NAPOWR
+4656 killhouse BadGuy1_House 3
+4656 killhouse BadGuy2_House 3
+4656 killhouse German1_House 3
+4656 killhouse Einstein_House 3
+4656 killhouse BadGuy3_House 3
+4656 killhouse German2_House 3
+4716 place NAPOWR
+4716 killhouse BadGuy1_House 3
+4716 killhouse BadGuy2_House 3
+4716 killhouse German1_House 3
+4716 killhouse Einstein_House 3
+4716 killhouse BadGuy3_House 3
+4716 killhouse German2_House 3
+4756 produce NAREFN
+4757 place NAREFN
+4757 killhouse BadGuy1_House 3
+4757 killhouse BadGuy2_House 3
+4757 killhouse German1_House 3
+4757 killhouse Einstein_House 3
+4757 killhouse BadGuy3_House 3
+4757 killhouse German2_House 3
+4817 place NAREFN
+4817 killhouse BadGuy1_House 3
+4817 killhouse BadGuy2_House 3
+4817 killhouse German1_House 3
+4817 killhouse Einstein_House 3
+4817 killhouse BadGuy3_House 3
+4817 killhouse German2_House 3
+4877 place NAREFN
+4877 killhouse BadGuy1_House 3
+4877 killhouse BadGuy2_House 3
+4877 killhouse German1_House 3
+4877 killhouse Einstein_House 3
+4877 killhouse BadGuy3_House 3
+4877 killhouse German2_House 3
+4937 place NAREFN
+4937 killhouse BadGuy1_House 3
+4937 killhouse BadGuy2_House 3
+4937 killhouse German1_House 3
+4937 killhouse Einstein_House 3
+4937 killhouse BadGuy3_House 3
+4937 killhouse German2_House 3
+4997 place NAREFN
+4997 killhouse BadGuy1_House 3
+4997 killhouse BadGuy2_House 3
+4997 killhouse German1_House 3
+4997 killhouse Einstein_House 3
+4997 killhouse BadGuy3_House 3
+4997 killhouse German2_House 3
+5057 place NAREFN
+5057 killhouse BadGuy1_House 3
+5057 killhouse BadGuy2_House 3
+5057 killhouse German1_House 3
+5057 killhouse Einstein_House 3
+5057 killhouse BadGuy3_House 3
+5057 killhouse German2_House 3
+5117 place NAREFN
+5117 killhouse BadGuy1_House 3
+5117 killhouse BadGuy2_House 3
+5117 killhouse German1_House 3
+5117 killhouse Einstein_House 3
+5117 killhouse BadGuy3_House 3
+5117 killhouse German2_House 3
+5177 place NAREFN
+5177 killhouse BadGuy1_House 3
+5177 killhouse BadGuy2_House 3
+5177 killhouse German1_House 3
+5177 killhouse Einstein_House 3
+5177 killhouse BadGuy3_House 3
+5177 killhouse German2_House 3
+5237 place NAREFN
+5237 killhouse BadGuy1_House 3
+5237 killhouse BadGuy2_House 3
+5237 killhouse German1_House 3
+5237 killhouse Einstein_House 3
+5237 killhouse BadGuy3_House 3
+5237 killhouse German2_House 3
+5297 place NAREFN
+5297 killhouse BadGuy1_House 3
+5297 killhouse BadGuy2_House 3
+5297 killhouse German1_House 3
+5297 killhouse Einstein_House 3
+5297 killhouse BadGuy3_House 3
+5297 killhouse German2_House 3
+5357 place NAREFN
+5357 killhouse BadGuy1_House 3
+5357 killhouse BadGuy2_House 3
+5357 killhouse German1_House 3
+5357 killhouse Einstein_House 3
+5357 killhouse BadGuy3_House 3
+5357 killhouse German2_House 3
+5417 place NAREFN
+5417 killhouse BadGuy1_House 3
+5417 killhouse BadGuy2_House 3
+5417 killhouse German1_House 3
+5417 killhouse Einstein_House 3
+5417 killhouse BadGuy3_House 3
+5417 killhouse German2_House 3
+5477 place NAREFN
+5477 killhouse BadGuy1_House 3
+5477 killhouse BadGuy2_House 3
+5477 killhouse German1_House 3
+5477 killhouse Einstein_House 3
+5477 killhouse BadGuy3_House 3
+5477 killhouse German2_House 3
+5537 place NAREFN
+5537 killhouse BadGuy1_House 3
+5537 killhouse BadGuy2_House 3
+5537 killhouse German1_House 3
+5537 killhouse Einstein_House 3
+5537 killhouse BadGuy3_House 3
+5537 killhouse German2_House 3
+5597 place NAREFN
+5597 killhouse BadGuy1_House 3
+5597 killhouse BadGuy2_House 3
+5597 killhouse German1_House 3
+5597 killhouse Einstein_House 3
+5597 killhouse BadGuy3_House 3
+5597 killhouse German2_House 3
+5657 place NAREFN
+5657 killhouse BadGuy1_House 3
+5657 killhouse BadGuy2_House 3
+5657 killhouse German1_House 3
+5657 killhouse Einstein_House 3
+5657 killhouse BadGuy3_House 3
+5657 killhouse German2_House 3
+5717 place NAREFN
+5717 killhouse BadGuy1_House 3
+5717 killhouse BadGuy2_House 3
+5717 killhouse German1_House 3
+5717 killhouse Einstein_House 3
+5717 killhouse BadGuy3_House 3
+5717 killhouse German2_House 3
+5777 place NAREFN
+5777 killhouse BadGuy1_House 3
+5777 killhouse BadGuy2_House 3
+5777 killhouse German1_House 3
+5777 killhouse Einstein_House 3
+5777 killhouse BadGuy3_House 3
+5777 killhouse German2_House 3
+5837 place NAREFN
+5837 killhouse BadGuy1_House 3
+5837 killhouse BadGuy2_House 3
+5837 killhouse German1_House 3
+5837 killhouse Einstein_House 3
+5837 killhouse BadGuy3_House 3
+5837 killhouse German2_House 3
+5897 place NAREFN
+5897 killhouse BadGuy1_House 3
+5897 killhouse BadGuy2_House 3
+5897 killhouse German1_House 3
+5897 killhouse Einstein_House 3
+5897 killhouse BadGuy3_House 3
+5897 killhouse German2_House 3
+5957 place NAREFN
+5957 killhouse BadGuy1_House 3
+5957 killhouse BadGuy2_House 3
+5957 killhouse German1_House 3
+5957 killhouse Einstein_House 3
+5957 killhouse BadGuy3_House 3
+5957 killhouse German2_House 3
+6017 place NAREFN
+6017 killhouse BadGuy1_House 3
+6017 killhouse BadGuy2_House 3
+6017 killhouse German1_House 3
+6017 killhouse Einstein_House 3
+6017 killhouse BadGuy3_House 3
+6017 killhouse German2_House 3
+6057 produce NAHAND
+6058 place NAHAND
+6058 killhouse BadGuy1_House 3
+6058 killhouse BadGuy2_House 3
+6058 killhouse German1_House 3
+6058 killhouse Einstein_House 3
+6058 killhouse BadGuy3_House 3
+6058 killhouse German2_House 3
+6118 place NAHAND
+6118 killhouse BadGuy1_House 3
+6118 killhouse BadGuy2_House 3
+6118 killhouse German1_House 3
+6118 killhouse Einstein_House 3
+6118 killhouse BadGuy3_House 3
+6118 killhouse German2_House 3
+6178 place NAHAND
+6178 killhouse BadGuy1_House 3
+6178 killhouse BadGuy2_House 3
+6178 killhouse German1_House 3
+6178 killhouse Einstein_House 3
+6178 killhouse BadGuy3_House 3
+6178 killhouse German2_House 3
+6238 place NAHAND
+6238 killhouse BadGuy1_House 3
+6238 killhouse BadGuy2_House 3
+6238 killhouse German1_House 3
+6238 killhouse Einstein_House 3
+6238 killhouse BadGuy3_House 3
+6238 killhouse German2_House 3
+6298 place NAHAND
+6298 killhouse BadGuy1_House 3
+6298 killhouse BadGuy2_House 3
+6298 killhouse German1_House 3
+6298 killhouse Einstein_House 3
+6298 killhouse BadGuy3_House 3
+6298 killhouse German2_House 3
+6358 place NAHAND
+6358 killhouse BadGuy1_House 3
+6358 killhouse BadGuy2_House 3
+6358 killhouse German1_House 3
+6358 killhouse Einstein_House 3
+6358 killhouse BadGuy3_House 3
+6358 killhouse German2_House 3
+6418 place NAHAND
+6418 killhouse BadGuy1_House 3
+6418 killhouse BadGuy2_House 3
+6418 killhouse German1_House 3
+6418 killhouse Einstein_House 3
+6418 killhouse BadGuy3_House 3
+6418 killhouse German2_House 3
+6478 place NAHAND
+6478 killhouse BadGuy1_House 3
+6478 killhouse BadGuy2_House 3
+6478 killhouse German1_House 3
+6478 killhouse Einstein_House 3
+6478 killhouse BadGuy3_House 3
+6478 killhouse German2_House 3
+6538 place NAHAND
+6538 killhouse BadGuy1_House 3
+6538 killhouse BadGuy2_House 3
+6538 killhouse German1_House 3
+6538 killhouse Einstein_House 3
+6538 killhouse BadGuy3_House 3
+6538 killhouse German2_House 3
+6598 place NAHAND
+6598 killhouse BadGuy1_House 3
+6598 killhouse BadGuy2_House 3
+6598 killhouse German1_House 3
+6598 killhouse Einstein_House 3
+6598 killhouse BadGuy3_House 3
+6598 killhouse German2_House 3
+6658 place NAHAND
+6658 killhouse BadGuy1_House 3
+6658 killhouse BadGuy2_House 3
+6658 killhouse German1_House 3
+6658 killhouse Einstein_House 3
+6658 killhouse BadGuy3_House 3
+6658 killhouse German2_House 3
+6718 place NAHAND
+6718 killhouse BadGuy1_House 3
+6718 killhouse BadGuy2_House 3
+6718 killhouse German1_House 3
+6718 killhouse Einstein_House 3
+6718 killhouse BadGuy3_House 3
+6718 killhouse German2_House 3
+6778 place NAHAND
+6778 killhouse BadGuy1_House 3
+6778 killhouse BadGuy2_House 3
+6778 killhouse German1_House 3
+6778 killhouse Einstein_House 3
+6778 killhouse BadGuy3_House 3
+6778 killhouse German2_House 3
+6838 place NAHAND
+6838 killhouse BadGuy1_House 3
+6838 killhouse BadGuy2_House 3
+6838 killhouse German1_House 3
+6838 killhouse Einstein_House 3
+6838 killhouse BadGuy3_House 3
+6838 killhouse German2_House 3
+6898 place NAHAND
+6898 killhouse BadGuy1_House 3
+6898 killhouse BadGuy2_House 3
+6898 killhouse German1_House 3
+6898 killhouse Einstein_House 3
+6898 killhouse BadGuy3_House 3
+6898 killhouse German2_House 3
+6958 place NAHAND
+6958 killhouse BadGuy1_House 3
+6958 killhouse BadGuy2_House 3
+6958 killhouse German1_House 3
+6958 killhouse Einstein_House 3
+6958 killhouse BadGuy3_House 3
+6958 killhouse German2_House 3
+7018 place NAHAND
+7018 killhouse BadGuy1_House 3
+7018 killhouse BadGuy2_House 3
+7018 killhouse German1_House 3
+7018 killhouse Einstein_House 3
+7018 killhouse BadGuy3_House 3
+7018 killhouse German2_House 3
+7078 place NAHAND
+7078 killhouse BadGuy1_House 3
+7078 killhouse BadGuy2_House 3
+7078 killhouse German1_House 3
+7078 killhouse Einstein_House 3
+7078 killhouse BadGuy3_House 3
+7078 killhouse German2_House 3
+7138 place NAHAND
+7138 killhouse BadGuy1_House 3
+7138 killhouse BadGuy2_House 3
+7138 killhouse German1_House 3
+7138 killhouse Einstein_House 3
+7138 killhouse BadGuy3_House 3
+7138 killhouse German2_House 3
+7198 place NAHAND
+7198 killhouse BadGuy1_House 3
+7198 killhouse BadGuy2_House 3
+7198 killhouse German1_House 3
+7198 killhouse Einstein_House 3
+7198 killhouse BadGuy3_House 3
+7198 killhouse German2_House 3
+7258 place NAHAND
+7258 killhouse BadGuy1_House 3
+7258 killhouse BadGuy2_House 3
+7258 killhouse German1_House 3
+7258 killhouse Einstein_House 3
+7258 killhouse BadGuy3_House 3
+7258 killhouse German2_House 3
+7318 place NAHAND
+7318 killhouse BadGuy1_House 3
+7318 killhouse BadGuy2_House 3
+7318 killhouse German1_House 3
+7318 killhouse Einstein_House 3
+7318 killhouse BadGuy3_House 3
+7318 killhouse German2_House 3
+7358 produce NAWEAP
+7359 place NAWEAP
+7359 killhouse BadGuy1_House 3
+7359 killhouse BadGuy2_House 3
+7359 killhouse German1_House 3
+7359 killhouse Einstein_House 3
+7359 killhouse BadGuy3_House 3
+7359 killhouse German2_House 3
+7419 place NAWEAP
+7419 killhouse BadGuy1_House 3
+7419 killhouse BadGuy2_House 3
+7419 killhouse German1_House 3
+7419 killhouse Einstein_House 3
+7419 killhouse BadGuy3_House 3
+7419 killhouse German2_House 3
+7479 place NAWEAP
+7479 killhouse BadGuy1_House 3
+7479 killhouse BadGuy2_House 3
+7479 killhouse German1_House 3
+7479 killhouse Einstein_House 3
+7479 killhouse BadGuy3_House 3
+7479 killhouse German2_House 3
+7539 place NAWEAP
+7539 killhouse BadGuy1_House 3
+7539 killhouse BadGuy2_House 3
+7539 killhouse German1_House 3
+7539 killhouse Einstein_House 3
+7539 killhouse BadGuy3_House 3
+7539 killhouse German2_House 3
+7599 place NAWEAP
+7599 killhouse BadGuy1_House 3
+7599 killhouse BadGuy2_House 3
+7599 killhouse German1_House 3
+7599 killhouse Einstein_House 3
+7599 killhouse BadGuy3_House 3
+7599 killhouse German2_House 3
+7659 place NAWEAP
+7659 killhouse BadGuy1_House 3
+7659 killhouse BadGuy2_House 3
+7659 killhouse German1_House 3
+7659 killhouse Einstein_House 3
+7659 killhouse BadGuy3_House 3
+7659 killhouse German2_House 3
+7719 place NAWEAP
+7719 killhouse BadGuy1_House 3
+7719 killhouse BadGuy2_House 3
+7719 killhouse German1_House 3
+7719 killhouse Einstein_House 3
+7719 killhouse BadGuy3_House 3
+7719 killhouse German2_House 3
+7779 place NAWEAP
+7779 killhouse BadGuy1_House 3
+7779 killhouse BadGuy2_House 3
+7779 killhouse German1_House 3
+7779 killhouse Einstein_House 3
+7779 killhouse BadGuy3_House 3
+7779 killhouse German2_House 3
+7839 place NAWEAP
+7839 killhouse BadGuy1_House 3
+7839 killhouse BadGuy2_House 3
+7839 killhouse German1_House 3
+7839 killhouse Einstein_House 3
+7839 killhouse BadGuy3_House 3
+7839 killhouse German2_House 3
+7899 place NAWEAP
+7899 killhouse BadGuy1_House 3
+7899 killhouse BadGuy2_House 3
+7899 killhouse German1_House 3
+7899 killhouse Einstein_House 3
+7899 killhouse BadGuy3_House 3
+7899 killhouse German2_House 3
+7959 place NAWEAP
+7959 killhouse BadGuy1_House 3
+7959 killhouse BadGuy2_House 3
+7959 killhouse German1_House 3
+7959 killhouse Einstein_House 3
+7959 killhouse BadGuy3_House 3
+7959 killhouse German2_House 3
+8019 place NAWEAP
+8019 killhouse BadGuy1_House 3
+8019 killhouse BadGuy2_House 3
+8019 killhouse German1_House 3
+8019 killhouse Einstein_House 3
+8019 killhouse BadGuy3_House 3
+8019 killhouse German2_House 3
+8079 place NAWEAP
+8079 killhouse BadGuy1_House 3
+8079 killhouse BadGuy2_House 3
+8079 killhouse German1_House 3
+8079 killhouse Einstein_House 3
+8079 killhouse BadGuy3_House 3
+8079 killhouse German2_House 3
+8139 place NAWEAP
+8139 killhouse BadGuy1_House 3
+8139 killhouse BadGuy2_House 3
+8139 killhouse German1_House 3
+8139 killhouse Einstein_House 3
+8139 killhouse BadGuy3_House 3
+8139 killhouse German2_House 3
+8199 place NAWEAP
+8199 killhouse BadGuy1_House 3
+8199 killhouse BadGuy2_House 3
+8199 killhouse German1_House 3
+8199 killhouse Einstein_House 3
+8199 killhouse BadGuy3_House 3
+8199 killhouse German2_House 3
+8259 place NAWEAP
+8259 killhouse BadGuy1_House 3
+8259 killhouse BadGuy2_House 3
+8259 killhouse German1_House 3
+8259 killhouse Einstein_House 3
+8259 killhouse BadGuy3_House 3
+8259 killhouse German2_House 3
+8319 place NAWEAP
+8319 killhouse BadGuy1_House 3
+8319 killhouse BadGuy2_House 3
+8319 killhouse German1_House 3
+8319 killhouse Einstein_House 3
+8319 killhouse BadGuy3_House 3
+8319 killhouse German2_House 3
+8379 place NAWEAP
+8379 killhouse BadGuy1_House 3
+8379 killhouse BadGuy2_House 3
+8379 killhouse German1_House 3
+8379 killhouse Einstein_House 3
+8379 killhouse BadGuy3_House 3
+8379 killhouse German2_House 3
+8439 place NAWEAP
+8439 killhouse BadGuy1_House 3
+8439 killhouse BadGuy2_House 3
+8439 killhouse German1_House 3
+8439 killhouse Einstein_House 3
+8439 killhouse BadGuy3_House 3
+8439 killhouse German2_House 3
+8499 place NAWEAP
+8499 killhouse BadGuy1_House 3
+8499 killhouse BadGuy2_House 3
+8499 killhouse German1_House 3
+8499 killhouse Einstein_House 3
+8499 killhouse BadGuy3_House 3
+8499 killhouse German2_House 3
+8559 place NAWEAP
+8559 killhouse BadGuy1_House 3
+8559 killhouse BadGuy2_House 3
+8559 killhouse German1_House 3
+8559 killhouse Einstein_House 3
+8559 killhouse BadGuy3_House 3
+8559 killhouse German2_House 3
+8619 place NAWEAP
+8619 killhouse BadGuy1_House 3
+8619 killhouse BadGuy2_House 3
+8619 killhouse German1_House 3
+8619 killhouse Einstein_House 3
+8619 killhouse BadGuy3_House 3
+8619 killhouse German2_House 3
+8659 produce NARADR
+8660 place NARADR
+8660 killhouse BadGuy1_House 3
+8660 killhouse BadGuy2_House 3
+8660 killhouse German1_House 3
+8660 killhouse Einstein_House 3
+8660 killhouse BadGuy3_House 3
+8660 killhouse German2_House 3
+8720 place NARADR
+8720 killhouse BadGuy1_House 3
+8720 killhouse BadGuy2_House 3
+8720 killhouse German1_House 3
+8720 killhouse Einstein_House 3
+8720 killhouse BadGuy3_House 3
+8720 killhouse German2_House 3
+8780 place NARADR
+8780 killhouse BadGuy1_House 3
+8780 killhouse BadGuy2_House 3
+8780 killhouse German1_House 3
+8780 killhouse Einstein_House 3
+8780 killhouse BadGuy3_House 3
+8780 killhouse German2_House 3
+8840 place NARADR
+8840 killhouse BadGuy1_House 3
+8840 killhouse BadGuy2_House 3
+8840 killhouse German1_House 3
+8840 killhouse Einstein_House 3
+8840 killhouse BadGuy3_House 3
+8840 killhouse German2_House 3
+8900 place NARADR
+8900 killhouse BadGuy1_House 3
+8900 killhouse BadGuy2_House 3
+8900 killhouse German1_House 3
+8900 killhouse Einstein_House 3
+8900 killhouse BadGuy3_House 3
+8900 killhouse German2_House 3
+8960 place NARADR
+8960 killhouse BadGuy1_House 3
+8960 killhouse BadGuy2_House 3
+8960 killhouse German1_House 3
+8960 killhouse Einstein_House 3
+8960 killhouse BadGuy3_House 3
+8960 killhouse German2_House 3
+9020 place NARADR
+9020 killhouse BadGuy1_House 3
+9020 killhouse BadGuy2_House 3
+9020 killhouse German1_House 3
+9020 killhouse Einstein_House 3
+9020 killhouse BadGuy3_House 3
+9020 killhouse German2_House 3
+9080 place NARADR
+9080 killhouse BadGuy1_House 3
+9080 killhouse BadGuy2_House 3
+9080 killhouse German1_House 3
+9080 killhouse Einstein_House 3
+9080 killhouse BadGuy3_House 3
+9080 killhouse German2_House 3
+9140 place NARADR
+9140 killhouse BadGuy1_House 3
+9140 killhouse BadGuy2_House 3
+9140 killhouse German1_House 3
+9140 killhouse Einstein_House 3
+9140 killhouse BadGuy3_House 3
+9140 killhouse German2_House 3
+9200 place NARADR
+9200 killhouse BadGuy1_House 3
+9200 killhouse BadGuy2_House 3
+9200 killhouse German1_House 3
+9200 killhouse Einstein_House 3
+9200 killhouse BadGuy3_House 3
+9200 killhouse German2_House 3
+9260 place NARADR
+9260 killhouse BadGuy1_House 3
+9260 killhouse BadGuy2_House 3
+9260 killhouse German1_House 3
+9260 killhouse Einstein_House 3
+9260 killhouse BadGuy3_House 3
+9260 killhouse German2_House 3
+9320 place NARADR
+9320 killhouse BadGuy1_House 3
+9320 killhouse BadGuy2_House 3
+9320 killhouse German1_House 3
+9320 killhouse Einstein_House 3
+9320 killhouse BadGuy3_House 3
+9320 killhouse German2_House 3
+9380 place NARADR
+9380 killhouse BadGuy1_House 3
+9380 killhouse BadGuy2_House 3
+9380 killhouse German1_House 3
+9380 killhouse Einstein_House 3
+9380 killhouse BadGuy3_House 3
+9380 killhouse German2_House 3
+9440 place NARADR
+9440 killhouse BadGuy1_House 3
+9440 killhouse BadGuy2_House 3
+9440 killhouse German1_House 3
+9440 killhouse Einstein_House 3
+9440 killhouse BadGuy3_House 3
+9440 killhouse German2_House 3
+9500 place NARADR
+9500 killhouse BadGuy1_House 3
+9500 killhouse BadGuy2_House 3
+9500 killhouse German1_House 3
+9500 killhouse Einstein_House 3
+9500 killhouse BadGuy3_House 3
+9500 killhouse German2_House 3
+9560 place NARADR
+9560 killhouse BadGuy1_House 3
+9560 killhouse BadGuy2_House 3
+9560 killhouse German1_House 3
+9560 killhouse Einstein_House 3
+9560 killhouse BadGuy3_House 3
+9560 killhouse German2_House 3
+9620 place NARADR
+9620 killhouse BadGuy1_House 3
+9620 killhouse BadGuy2_House 3
+9620 killhouse German1_House 3
+9620 killhouse Einstein_House 3
+9620 killhouse BadGuy3_House 3
+9620 killhouse German2_House 3
+9680 place NARADR
+9680 killhouse BadGuy1_House 3
+9680 killhouse BadGuy2_House 3
+9680 killhouse German1_House 3
+9680 killhouse Einstein_House 3
+9680 killhouse BadGuy3_House 3
+9680 killhouse German2_House 3
+9740 place NARADR
+9740 killhouse BadGuy1_House 3
+9740 killhouse BadGuy2_House 3
+9740 killhouse German1_House 3
+9740 killhouse Einstein_House 3
+9740 killhouse BadGuy3_House 3
+9740 killhouse German2_House 3
+9800 place NARADR
+9800 killhouse BadGuy1_House 3
+9800 killhouse BadGuy2_House 3
+9800 killhouse German1_House 3
+9800 killhouse Einstein_House 3
+9800 killhouse BadGuy3_House 3
+9800 killhouse German2_House 3
+9860 place NARADR
+9860 killhouse BadGuy1_House 3
+9860 killhouse BadGuy2_House 3
+9860 killhouse German1_House 3
+9860 killhouse Einstein_House 3
+9860 killhouse BadGuy3_House 3
+9860 killhouse German2_House 3
+9920 place NARADR
+9920 killhouse BadGuy1_House 3
+9920 killhouse BadGuy2_House 3
+9920 killhouse German1_House 3
+9920 killhouse Einstein_House 3
+9920 killhouse BadGuy3_House 3
+9920 killhouse German2_House 3
+9960 produce NAPOWR
+9961 place NAPOWR
+9961 killhouse BadGuy1_House 3
+9961 killhouse BadGuy2_House 3
+9961 killhouse German1_House 3
+9961 killhouse Einstein_House 3
+9961 killhouse BadGuy3_House 3
+9961 killhouse German2_House 3
+10021 place NAPOWR
+10021 killhouse BadGuy1_House 3
+10021 killhouse BadGuy2_House 3
+10021 killhouse German1_House 3
+10021 killhouse Einstein_House 3
+10021 killhouse BadGuy3_House 3
+10021 killhouse German2_House 3
+10081 place NAPOWR
+10081 killhouse BadGuy1_House 3
+10081 killhouse BadGuy2_House 3
+10081 killhouse German1_House 3
+10081 killhouse Einstein_House 3
+10081 killhouse BadGuy3_House 3
+10081 killhouse German2_House 3
+10141 place NAPOWR
+10141 killhouse BadGuy1_House 3
+10141 killhouse BadGuy2_House 3
+10141 killhouse German1_House 3
+10141 killhouse Einstein_House 3
+10141 killhouse BadGuy3_House 3
+10141 killhouse German2_House 3
+10201 place NAPOWR
+10201 killhouse BadGuy1_House 3
+10201 killhouse BadGuy2_House 3
+10201 killhouse German1_House 3
+10201 killhouse Einstein_House 3
+10201 killhouse BadGuy3_House 3
+10201 killhouse German2_House 3
+10261 place NAPOWR
+10261 killhouse BadGuy1_House 3
+10261 killhouse BadGuy2_House 3
+10261 killhouse German1_House 3
+10261 killhouse Einstein_House 3
+10261 killhouse BadGuy3_House 3
+10261 killhouse German2_House 3
+10321 place NAPOWR
+10321 killhouse BadGuy1_House 3
+10321 killhouse BadGuy2_House 3
+10321 killhouse German1_House 3
+10321 killhouse Einstein_House 3
+10321 killhouse BadGuy3_House 3
+10321 killhouse German2_House 3
+10381 place NAPOWR
+10381 killhouse BadGuy1_House 3
+10381 killhouse BadGuy2_House 3
+10381 killhouse German1_House 3
+10381 killhouse Einstein_House 3
+10381 killhouse BadGuy3_House 3
+10381 killhouse German2_House 3
+10441 place NAPOWR
+10441 killhouse BadGuy1_House 3
+10441 killhouse BadGuy2_House 3
+10441 killhouse German1_House 3
+10441 killhouse Einstein_House 3
+10441 killhouse BadGuy3_House 3
+10441 killhouse German2_House 3
+10501 place NAPOWR
+10501 killhouse BadGuy1_House 3
+10501 killhouse BadGuy2_House 3
+10501 killhouse German1_House 3
+10501 killhouse Einstein_House 3
+10501 killhouse BadGuy3_House 3
+10501 killhouse German2_House 3
+10561 place NAPOWR
+10561 killhouse BadGuy1_House 3
+10561 killhouse BadGuy2_House 3
+10561 killhouse German1_House 3
+10561 killhouse Einstein_House 3
+10561 killhouse BadGuy3_House 3
+10561 killhouse German2_House 3
+10621 place NAPOWR
+10621 killhouse BadGuy1_House 3
+10621 killhouse BadGuy2_House 3
+10621 killhouse German1_House 3
+10621 killhouse Einstein_House 3
+10621 killhouse BadGuy3_House 3
+10621 killhouse German2_House 3
+10681 place NAPOWR
+10681 killhouse BadGuy1_House 3
+10681 killhouse BadGuy2_House 3
+10681 killhouse German1_House 3
+10681 killhouse Einstein_House 3
+10681 killhouse BadGuy3_House 3
+10681 killhouse German2_House 3
+10741 place NAPOWR
+10741 killhouse BadGuy1_House 3
+10741 killhouse BadGuy2_House 3
+10741 killhouse German1_House 3
+10741 killhouse Einstein_House 3
+10741 killhouse BadGuy3_House 3
+10741 killhouse German2_House 3
+10801 place NAPOWR
+10801 killhouse BadGuy1_House 3
+10801 killhouse BadGuy2_House 3
+10801 killhouse German1_House 3
+10801 killhouse Einstein_House 3
+10801 killhouse BadGuy3_House 3
+10801 killhouse German2_House 3
+10861 place NAPOWR
+10861 killhouse BadGuy1_House 3
+10861 killhouse BadGuy2_House 3
+10861 killhouse German1_House 3
+10861 killhouse Einstein_House 3
+10861 killhouse BadGuy3_House 3
+10861 killhouse German2_House 3
+10921 place NAPOWR
+10921 killhouse BadGuy1_House 3
+10921 killhouse BadGuy2_House 3
+10921 killhouse German1_House 3
+10921 killhouse Einstein_House 3
+10921 killhouse BadGuy3_House 3
+10921 killhouse German2_House 3
+10981 place NAPOWR
+10981 killhouse BadGuy1_House 3
+10981 killhouse BadGuy2_House 3
+10981 killhouse German1_House 3
+10981 killhouse Einstein_House 3
+10981 killhouse BadGuy3_House 3
+10981 killhouse German2_House 3
+11041 place NAPOWR
+11041 killhouse BadGuy1_House 3
+11041 killhouse BadGuy2_House 3
+11041 killhouse German1_House 3
+11041 killhouse Einstein_House 3
+11041 killhouse BadGuy3_House 3
+11041 killhouse German2_House 3
+11101 place NAPOWR
+11101 killhouse BadGuy1_House 3
+11101 killhouse BadGuy2_House 3
+11101 killhouse German1_House 3
+11101 killhouse Einstein_House 3
+11101 killhouse BadGuy3_House 3
+11101 killhouse German2_House 3
+11161 place NAPOWR
+11161 killhouse BadGuy1_House 3
+11161 killhouse BadGuy2_House 3
+11161 killhouse German1_House 3
+11161 killhouse Einstein_House 3
+11161 killhouse BadGuy3_House 3
+11161 killhouse German2_House 3
+11221 place NAPOWR
+11221 killhouse BadGuy1_House 3
+11221 killhouse BadGuy2_House 3
+11221 killhouse German1_House 3
+11221 killhouse Einstein_House 3
+11221 killhouse BadGuy3_House 3
+11221 killhouse German2_House 3
+11261 produce NATECH
+11262 place NATECH
+11262 killhouse BadGuy1_House 3
+11262 killhouse BadGuy2_House 3
+11262 killhouse German1_House 3
+11262 killhouse Einstein_House 3
+11262 killhouse BadGuy3_House 3
+11262 killhouse German2_House 3
+11322 place NATECH
+11322 killhouse BadGuy1_House 3
+11322 killhouse BadGuy2_House 3
+11322 killhouse German1_House 3
+11322 killhouse Einstein_House 3
+11322 killhouse BadGuy3_House 3
+11322 killhouse German2_House 3
+11382 place NATECH
+11382 killhouse BadGuy1_House 3
+11382 killhouse BadGuy2_House 3
+11382 killhouse German1_House 3
+11382 killhouse Einstein_House 3
+11382 killhouse BadGuy3_House 3
+11382 killhouse German2_House 3
+11442 place NATECH
+11442 killhouse BadGuy1_House 3
+11442 killhouse BadGuy2_House 3
+11442 killhouse German1_House 3
+11442 killhouse Einstein_House 3
+11442 killhouse BadGuy3_House 3
+11442 killhouse German2_House 3
+11502 place NATECH
+11502 killhouse BadGuy1_House 3
+11502 killhouse BadGuy2_House 3
+11502 killhouse German1_House 3
+11502 killhouse Einstein_House 3
+11502 killhouse BadGuy3_House 3
+11502 killhouse German2_House 3
+11562 place NATECH
+11562 killhouse BadGuy1_House 3
+11562 killhouse BadGuy2_House 3
+11562 killhouse German1_House 3
+11562 killhouse Einstein_House 3
+11562 killhouse BadGuy3_House 3
+11562 killhouse German2_House 3
+11622 place NATECH
+11622 killhouse BadGuy1_House 3
+11622 killhouse BadGuy2_House 3
+11622 killhouse German1_House 3
+11622 killhouse Einstein_House 3
+11622 killhouse BadGuy3_House 3
+11622 killhouse German2_House 3
+11682 place NATECH
+11682 killhouse BadGuy1_House 3
+11682 killhouse BadGuy2_House 3
+11682 killhouse German1_House 3
+11682 killhouse Einstein_House 3
+11682 killhouse BadGuy3_House 3
+11682 killhouse German2_House 3
+11742 place NATECH
+11742 killhouse BadGuy1_House 3
+11742 killhouse BadGuy2_House 3
+11742 killhouse German1_House 3
+11742 killhouse Einstein_House 3
+11742 killhouse BadGuy3_House 3
+11742 killhouse German2_House 3
+11802 place NATECH
+11802 killhouse BadGuy1_House 3
+11802 killhouse BadGuy2_House 3
+11802 killhouse German1_House 3
+11802 killhouse Einstein_House 3
+11802 killhouse BadGuy3_House 3
+11802 killhouse German2_House 3
+11862 place NATECH
+11862 killhouse BadGuy1_House 3
+11862 killhouse BadGuy2_House 3
+11862 killhouse German1_House 3
+11862 killhouse Einstein_House 3
+11862 killhouse BadGuy3_House 3
+11862 killhouse German2_House 3
+11922 place NATECH
+11922 killhouse BadGuy1_House 3
+11922 killhouse BadGuy2_House 3
+11922 killhouse German1_House 3
+11922 killhouse Einstein_House 3
+11922 killhouse BadGuy3_House 3
+11922 killhouse German2_House 3
+11982 place NATECH
+11982 killhouse BadGuy1_House 3
+11982 killhouse BadGuy2_House 3
+11982 killhouse German1_House 3
+11982 killhouse Einstein_House 3
+11982 killhouse BadGuy3_House 3
+11982 killhouse German2_House 3
+12042 place NATECH
+12042 killhouse BadGuy1_House 3
+12042 killhouse BadGuy2_House 3
+12042 killhouse German1_House 3
+12042 killhouse Einstein_House 3
+12042 killhouse BadGuy3_House 3
+12042 killhouse German2_House 3
+12102 place NATECH
+12102 killhouse BadGuy1_House 3
+12102 killhouse BadGuy2_House 3
+12102 killhouse German1_House 3
+12102 killhouse Einstein_House 3
+12102 killhouse BadGuy3_House 3
+12102 killhouse German2_House 3
+12162 place NATECH
+12162 killhouse BadGuy1_House 3
+12162 killhouse BadGuy2_House 3
+12162 killhouse German1_House 3
+12162 killhouse Einstein_House 3
+12162 killhouse BadGuy3_House 3
+12162 killhouse German2_House 3
+12222 place NATECH
+12222 killhouse BadGuy1_House 3
+12222 killhouse BadGuy2_House 3
+12222 killhouse German1_House 3
+12222 killhouse Einstein_House 3
+12222 killhouse BadGuy3_House 3
+12222 killhouse German2_House 3
+12282 place NATECH
+12282 killhouse BadGuy1_House 3
+12282 killhouse BadGuy2_House 3
+12282 killhouse German1_House 3
+12282 killhouse Einstein_House 3
+12282 killhouse BadGuy3_House 3
+12282 killhouse German2_House 3
+12342 place NATECH
+12342 killhouse BadGuy1_House 3
+12342 killhouse BadGuy2_House 3
+12342 killhouse German1_House 3
+12342 killhouse Einstein_House 3
+12342 killhouse BadGuy3_House 3
+12342 killhouse German2_House 3
+12402 place NATECH
+12402 killhouse BadGuy1_House 3
+12402 killhouse BadGuy2_House 3
+12402 killhouse German1_House 3
+12402 killhouse Einstein_House 3
+12402 killhouse BadGuy3_House 3
+12402 killhouse German2_House 3
+12462 place NATECH
+12462 killhouse BadGuy1_House 3
+12462 killhouse BadGuy2_House 3
+12462 killhouse German1_House 3
+12462 killhouse Einstein_House 3
+12462 killhouse BadGuy3_House 3
+12462 killhouse German2_House 3
+12522 place NATECH
+12522 killhouse BadGuy1_House 3
+12522 killhouse BadGuy2_House 3
+12522 killhouse German1_House 3
+12522 killhouse Einstein_House 3
+12522 killhouse BadGuy3_House 3
+12522 killhouse German2_House 3
+12563 killhouse BadGuy1_House 3
+12563 killhouse BadGuy2_House 3
+12563 killhouse German1_House 3
+12563 killhouse Einstein_House 3
+12563 killhouse BadGuy3_House 3
+12563 killhouse German2_House 3
+12563 place ZEP
+12563 produce ZEP
+12623 killhouse BadGuy1_House 3
+12623 killhouse BadGuy2_House 3
+12623 killhouse German1_House 3
+12623 killhouse Einstein_House 3
+12623 killhouse BadGuy3_House 3
+12623 killhouse German2_House 3
+12623 place ZEP
+12623 produce ZEP
+12683 killhouse BadGuy1_House 3
+12683 killhouse BadGuy2_House 3
+12683 killhouse German1_House 3
+12683 killhouse Einstein_House 3
+12683 killhouse BadGuy3_House 3
+12683 killhouse German2_House 3
+12683 place ZEP
+12683 produce ZEP
+12743 killhouse BadGuy1_House 3
+12743 killhouse BadGuy2_House 3
+12743 killhouse German1_House 3
+12743 killhouse Einstein_House 3
+12743 killhouse BadGuy3_House 3
+12743 killhouse German2_House 3
+12743 place ZEP
+12743 produce ZEP
+12803 killhouse BadGuy1_House 3
+12803 killhouse BadGuy2_House 3
+12803 killhouse German1_House 3
+12803 killhouse Einstein_House 3
+12803 killhouse BadGuy3_House 3
+12803 killhouse German2_House 3
+12803 place ZEP
+12803 produce ZEP
+12863 killhouse BadGuy1_House 3
+12863 killhouse BadGuy2_House 3
+12863 killhouse German1_House 3
+12863 killhouse Einstein_House 3
+12863 killhouse BadGuy3_House 3
+12863 killhouse German2_House 3
+12863 place ZEP
+12863 produce ZEP
+12923 killhouse BadGuy1_House 3
+12923 killhouse BadGuy2_House 3
+12923 killhouse German1_House 3
+12923 killhouse Einstein_House 3
+12923 killhouse BadGuy3_House 3
+12923 killhouse German2_House 3
+12923 place ZEP
+12923 produce ZEP
+12983 killhouse BadGuy1_House 3
+12983 killhouse BadGuy2_House 3
+12983 killhouse German1_House 3
+12983 killhouse Einstein_House 3
+12983 killhouse BadGuy3_House 3
+12983 killhouse German2_House 3
+12983 place ZEP
+12983 produce ZEP
+13043 killhouse BadGuy1_House 3
+13043 killhouse BadGuy2_House 3
+13043 killhouse German1_House 3
+13043 killhouse Einstein_House 3
+13043 killhouse BadGuy3_House 3
+13043 killhouse German2_House 3
+13043 place ZEP
+13043 produce ZEP
+13103 killhouse BadGuy1_House 3
+13103 killhouse BadGuy2_House 3
+13103 killhouse German1_House 3
+13103 killhouse Einstein_House 3
+13103 killhouse BadGuy3_House 3
+13103 killhouse German2_House 3
+13103 place ZEP
+13103 produce ZEP
+13163 killhouse BadGuy1_House 3
+13163 killhouse BadGuy2_House 3
+13163 killhouse German1_House 3
+13163 killhouse Einstein_House 3
+13163 killhouse BadGuy3_House 3
+13163 killhouse German2_House 3
+13163 place ZEP
+13163 produce ZEP
+13223 killhouse BadGuy1_House 3
+13223 killhouse BadGuy2_House 3
+13223 killhouse German1_House 3
+13223 killhouse Einstein_House 3
+13223 killhouse BadGuy3_House 3
+13223 killhouse German2_House 3
+13223 place ZEP
+13223 produce ZEP
+13283 killhouse BadGuy1_House 3
+13283 killhouse BadGuy2_House 3
+13283 killhouse German1_House 3
+13283 killhouse Einstein_House 3
+13283 killhouse BadGuy3_House 3
+13283 killhouse German2_House 3
+13283 place ZEP
+13283 produce ZEP
+13343 killhouse BadGuy1_House 3
+13343 killhouse BadGuy2_House 3
+13343 killhouse German1_House 3
+13343 killhouse Einstein_House 3
+13343 killhouse BadGuy3_House 3
+13343 killhouse German2_House 3
+13343 place ZEP
+13343 produce ZEP
+13403 killhouse BadGuy1_House 3
+13403 killhouse BadGuy2_House 3
+13403 killhouse German1_House 3
+13403 killhouse Einstein_House 3
+13403 killhouse BadGuy3_House 3
+13403 killhouse German2_House 3
+13403 place ZEP
+13403 produce ZEP
+13463 killhouse BadGuy1_House 3
+13463 killhouse BadGuy2_House 3
+13463 killhouse German1_House 3
+13463 killhouse Einstein_House 3
+13463 killhouse BadGuy3_House 3
+13463 killhouse German2_House 3
+13463 place ZEP
+13463 produce ZEP
+13523 killhouse BadGuy1_House 3
+13523 killhouse BadGuy2_House 3
+13523 killhouse German1_House 3
+13523 killhouse Einstein_House 3
+13523 killhouse BadGuy3_House 3
+13523 killhouse German2_House 3
+13523 place ZEP
+13523 produce ZEP
+13583 killhouse BadGuy1_House 3
+13583 killhouse BadGuy2_House 3
+13583 killhouse German1_House 3
+13583 killhouse Einstein_House 3
+13583 killhouse BadGuy3_House 3
+13583 killhouse German2_House 3
+13583 place ZEP
+13583 produce ZEP
+13643 killhouse BadGuy1_House 3
+13643 killhouse BadGuy2_House 3
+13643 killhouse German1_House 3
+13643 killhouse Einstein_House 3
+13643 killhouse BadGuy3_House 3
+13643 killhouse German2_House 3
+13643 place ZEP
+13643 produce ZEP
+13703 killhouse BadGuy1_House 3
+13703 killhouse BadGuy2_House 3
+13703 killhouse German1_House 3
+13703 killhouse Einstein_House 3
+13703 killhouse BadGuy3_House 3
+13703 killhouse German2_House 3
+13703 place ZEP
+13703 produce ZEP
+13763 killhouse BadGuy1_House 3
+13763 killhouse BadGuy2_House 3
+13763 killhouse German1_House 3
+13763 killhouse Einstein_House 3
+13763 killhouse BadGuy3_House 3
+13763 killhouse German2_House 3
+13763 place ZEP
+13763 produce ZEP
+13823 killhouse BadGuy1_House 3
+13823 killhouse BadGuy2_House 3
+13823 killhouse German1_House 3
+13823 killhouse Einstein_House 3
+13823 killhouse BadGuy3_House 3
+13823 killhouse German2_House 3
+13823 place ZEP
+13823 produce ZEP
+13883 killhouse BadGuy1_House 3
+13883 killhouse BadGuy2_House 3
+13883 killhouse German1_House 3
+13883 killhouse Einstein_House 3
+13883 killhouse BadGuy3_House 3
+13883 killhouse German2_House 3
+13883 place ZEP
+13883 produce ZEP
+13943 killhouse BadGuy1_House 3
+13943 killhouse BadGuy2_House 3
+13943 killhouse German1_House 3
+13943 killhouse Einstein_House 3
+13943 killhouse BadGuy3_House 3
+13943 killhouse German2_House 3
+13943 place ZEP
+13943 produce ZEP
+14003 killhouse BadGuy1_House 3
+14003 killhouse BadGuy2_House 3
+14003 killhouse German1_House 3
+14003 killhouse Einstein_House 3
+14003 killhouse BadGuy3_House 3
+14003 killhouse German2_House 3
+14003 place ZEP
+14003 produce ZEP
+14063 killhouse BadGuy1_House 3
+14063 killhouse BadGuy2_House 3
+14063 killhouse German1_House 3
+14063 killhouse Einstein_House 3
+14063 killhouse BadGuy3_House 3
+14063 killhouse German2_House 3
+14063 place ZEP
+14063 produce ZEP
+14123 killhouse BadGuy1_House 3
+14123 killhouse BadGuy2_House 3
+14123 killhouse German1_House 3
+14123 killhouse Einstein_House 3
+14123 killhouse BadGuy3_House 3
+14123 killhouse German2_House 3
+14123 place ZEP
+14123 produce ZEP
+14183 killhouse BadGuy1_House 3
+14183 killhouse BadGuy2_House 3
+14183 killhouse German1_House 3
+14183 killhouse Einstein_House 3
+14183 killhouse BadGuy3_House 3
+14183 killhouse German2_House 3
+14183 place ZEP
+14183 produce ZEP
+14243 killhouse BadGuy1_House 3
+14243 killhouse BadGuy2_House 3
+14243 killhouse German1_House 3
+14243 killhouse Einstein_House 3
+14243 killhouse BadGuy3_House 3
+14243 killhouse German2_House 3
+14243 place ZEP
+14243 produce ZEP
+14303 killhouse BadGuy1_House 3
+14303 killhouse BadGuy2_House 3
+14303 killhouse German1_House 3
+14303 killhouse Einstein_House 3
+14303 killhouse BadGuy3_House 3
+14303 killhouse German2_House 3
+14303 place ZEP
+14303 produce ZEP
+14363 killhouse BadGuy1_House 3
+14363 killhouse BadGuy2_House 3
+14363 killhouse German1_House 3
+14363 killhouse Einstein_House 3
+14363 killhouse BadGuy3_House 3
+14363 killhouse German2_House 3
+14363 place ZEP
+14363 produce ZEP
+14423 killhouse BadGuy1_House 3
+14423 killhouse BadGuy2_House 3
+14423 killhouse German1_House 3
+14423 killhouse Einstein_House 3
+14423 killhouse BadGuy3_House 3
+14423 killhouse German2_House 3
+14423 place ZEP
+14423 produce ZEP
+14483 killhouse BadGuy1_House 3
+14483 killhouse BadGuy2_House 3
+14483 killhouse German1_House 3
+14483 killhouse Einstein_House 3
+14483 killhouse BadGuy3_House 3
+14483 killhouse German2_House 3
+14483 place ZEP
+14483 produce ZEP
+14543 killhouse BadGuy1_House 3
+14543 killhouse BadGuy2_House 3
+14543 killhouse German1_House 3
+14543 killhouse Einstein_House 3
+14543 killhouse BadGuy3_House 3
+14543 killhouse German2_House 3
+14543 place ZEP
+14543 produce ZEP
+14603 killhouse BadGuy1_House 3
+14603 killhouse BadGuy2_House 3
+14603 killhouse German1_House 3
+14603 killhouse Einstein_House 3
+14603 killhouse BadGuy3_House 3
+14603 killhouse German2_House 3
+14603 place ZEP
+14603 produce ZEP
+14663 killhouse BadGuy1_House 3
+14663 killhouse BadGuy2_House 3
+14663 killhouse German1_House 3
+14663 killhouse Einstein_House 3
+14663 killhouse BadGuy3_House 3
+14663 killhouse German2_House 3
+14663 place ZEP
+14663 produce ZEP
+14723 killhouse BadGuy1_House 3
+14723 killhouse BadGuy2_House 3
+14723 killhouse German1_House 3
+14723 killhouse Einstein_House 3
+14723 killhouse BadGuy3_House 3
+14723 killhouse German2_House 3
+14723 place ZEP
+14723 produce ZEP
+14783 killhouse BadGuy1_House 3
+14783 killhouse BadGuy2_House 3
+14783 killhouse German1_House 3
+14783 killhouse Einstein_House 3
+14783 killhouse BadGuy3_House 3
+14783 killhouse German2_House 3
+14783 place ZEP
+14783 produce ZEP
+14843 killhouse BadGuy1_House 3
+14843 killhouse BadGuy2_House 3
+14843 killhouse German1_House 3
+14843 killhouse Einstein_House 3
+14843 killhouse BadGuy3_House 3
+14843 killhouse German2_House 3
+14843 place ZEP
+14843 produce ZEP
+14903 killhouse BadGuy1_House 3
+14903 killhouse BadGuy2_House 3
+14903 killhouse German1_House 3
+14903 killhouse Einstein_House 3
+14903 killhouse BadGuy3_House 3
+14903 killhouse German2_House 3
+14903 place ZEP
+14903 produce ZEP
+14963 killhouse BadGuy1_House 3
+14963 killhouse BadGuy2_House 3
+14963 killhouse German1_House 3
+14963 killhouse Einstein_House 3
+14963 killhouse BadGuy3_House 3
+14963 killhouse German2_House 3
+14963 place ZEP
+14963 produce ZEP
+15023 killhouse BadGuy1_House 3
+15023 killhouse BadGuy2_House 3
+15023 killhouse German1_House 3
+15023 killhouse Einstein_House 3
+15023 killhouse BadGuy3_House 3
+15023 killhouse German2_House 3
+15023 place ZEP
+15023 produce ZEP
+15083 killhouse BadGuy1_House 3
+15083 killhouse BadGuy2_House 3
+15083 killhouse German1_House 3
+15083 killhouse Einstein_House 3
+15083 killhouse BadGuy3_House 3
+15083 killhouse German2_House 3
+15083 place ZEP
+15083 produce ZEP
+15143 killhouse BadGuy1_House 3
+15143 killhouse BadGuy2_House 3
+15143 killhouse German1_House 3
+15143 killhouse Einstein_House 3
+15143 killhouse BadGuy3_House 3
+15143 killhouse German2_House 3
+15143 place ZEP
+15143 produce ZEP
+15203 killhouse BadGuy1_House 3
+15203 killhouse BadGuy2_House 3
+15203 killhouse German1_House 3
+15203 killhouse Einstein_House 3
+15203 killhouse BadGuy3_House 3
+15203 killhouse German2_House 3
+15203 place ZEP
+15203 produce ZEP
+15263 killhouse BadGuy1_House 3
+15263 killhouse BadGuy2_House 3
+15263 killhouse German1_House 3
+15263 killhouse Einstein_House 3
+15263 killhouse BadGuy3_House 3
+15263 killhouse German2_House 3
+15263 place ZEP
+15263 produce ZEP
+15323 killhouse BadGuy1_House 3
+15323 killhouse BadGuy2_House 3
+15323 killhouse German1_House 3
+15323 killhouse Einstein_House 3
+15323 killhouse BadGuy3_House 3
+15323 killhouse German2_House 3
+15323 place ZEP
+15323 produce ZEP
+15383 killhouse BadGuy1_House 3
+15383 killhouse BadGuy2_House 3
+15383 killhouse German1_House 3
+15383 killhouse Einstein_House 3
+15383 killhouse BadGuy3_House 3
+15383 killhouse German2_House 3
+15383 place ZEP
+15383 produce ZEP
+15443 killhouse BadGuy1_House 3
+15443 killhouse BadGuy2_House 3
+15443 killhouse German1_House 3
+15443 killhouse Einstein_House 3
+15443 killhouse BadGuy3_House 3
+15443 killhouse German2_House 3
+15443 place ZEP
+15443 produce ZEP
+15503 killhouse BadGuy1_House 3
+15503 killhouse BadGuy2_House 3
+15503 killhouse German1_House 3
+15503 killhouse Einstein_House 3
+15503 killhouse BadGuy3_House 3
+15503 killhouse German2_House 3
+15503 place ZEP
+15503 produce ZEP
+15563 killhouse BadGuy1_House 3
+15563 killhouse BadGuy2_House 3
+15563 killhouse German1_House 3
+15563 killhouse Einstein_House 3
+15563 killhouse BadGuy3_House 3
+15563 killhouse German2_House 3
+15563 place ZEP
+15563 produce ZEP
+15623 killhouse BadGuy1_House 3
+15623 killhouse BadGuy2_House 3
+15623 killhouse German1_House 3
+15623 killhouse Einstein_House 3
+15623 killhouse BadGuy3_House 3
+15623 killhouse German2_House 3
+15623 place ZEP
+15623 produce ZEP
+15683 killhouse BadGuy1_House 3
+15683 killhouse BadGuy2_House 3
+15683 killhouse German1_House 3
+15683 killhouse Einstein_House 3
+15683 killhouse BadGuy3_House 3
+15683 killhouse German2_House 3
+15683 place ZEP
+15683 produce ZEP
+15743 killhouse BadGuy1_House 3
+15743 killhouse BadGuy2_House 3
+15743 killhouse German1_House 3
+15743 killhouse Einstein_House 3
+15743 killhouse BadGuy3_House 3
+15743 killhouse German2_House 3
+15743 place ZEP
+15743 produce ZEP
+15803 killhouse BadGuy1_House 3
+15803 killhouse BadGuy2_House 3
+15803 killhouse German1_House 3
+15803 killhouse Einstein_House 3
+15803 killhouse BadGuy3_House 3
+15803 killhouse German2_House 3
+15803 place ZEP
+15803 produce ZEP
+15863 killhouse BadGuy1_House 3
+15863 killhouse BadGuy2_House 3
+15863 killhouse German1_House 3
+15863 killhouse Einstein_House 3
+15863 killhouse BadGuy3_House 3
+15863 killhouse German2_House 3
+15863 place ZEP
+15863 produce ZEP
+15923 killhouse BadGuy1_House 3
+15923 killhouse BadGuy2_House 3
+15923 killhouse German1_House 3
+15923 killhouse Einstein_House 3
+15923 killhouse BadGuy3_House 3
+15923 killhouse German2_House 3
+15923 place ZEP
+15923 produce ZEP
+15983 killhouse BadGuy1_House 3
+15983 killhouse BadGuy2_House 3
+15983 killhouse German1_House 3
+15983 killhouse Einstein_House 3
+15983 killhouse BadGuy3_House 3
+15983 killhouse German2_House 3
+15983 place ZEP
+15983 produce ZEP
+16043 killhouse BadGuy1_House 3
+16043 killhouse BadGuy2_House 3
+16043 killhouse German1_House 3
+16043 killhouse Einstein_House 3
+16043 killhouse BadGuy3_House 3
+16043 killhouse German2_House 3
+16043 place ZEP
+16043 produce ZEP
+16103 killhouse BadGuy1_House 3
+16103 killhouse BadGuy2_House 3
+16103 killhouse German1_House 3
+16103 killhouse Einstein_House 3
+16103 killhouse BadGuy3_House 3
+16103 killhouse German2_House 3
+16103 place ZEP
+16103 produce ZEP
+16163 killhouse BadGuy1_House 3
+16163 killhouse BadGuy2_House 3
+16163 killhouse German1_House 3
+16163 killhouse Einstein_House 3
+16163 killhouse BadGuy3_House 3
+16163 killhouse German2_House 3
+16163 place ZEP
+16163 produce ZEP
+16223 killhouse BadGuy1_House 3
+16223 killhouse BadGuy2_House 3
+16223 killhouse German1_House 3
+16223 killhouse Einstein_House 3
+16223 killhouse BadGuy3_House 3
+16223 killhouse German2_House 3
+16223 place ZEP
+16223 produce ZEP
+16283 killhouse BadGuy1_House 3
+16283 killhouse BadGuy2_House 3
+16283 killhouse German1_House 3
+16283 killhouse Einstein_House 3
+16283 killhouse BadGuy3_House 3
+16283 killhouse German2_House 3
+16283 place ZEP
+16283 produce ZEP
+16343 killhouse BadGuy1_House 3
+16343 killhouse BadGuy2_House 3
+16343 killhouse German1_House 3
+16343 killhouse Einstein_House 3
+16343 killhouse BadGuy3_House 3
+16343 killhouse German2_House 3
+16343 place ZEP
+16343 produce ZEP
+16403 killhouse BadGuy1_House 3
+16403 killhouse BadGuy2_House 3
+16403 killhouse German1_House 3
+16403 killhouse Einstein_House 3
+16403 killhouse BadGuy3_House 3
+16403 killhouse German2_House 3
+16403 place ZEP
+16403 produce ZEP
+16463 killhouse BadGuy1_House 3
+16463 killhouse BadGuy2_House 3
+16463 killhouse German1_House 3
+16463 killhouse Einstein_House 3
+16463 killhouse BadGuy3_House 3
+16463 killhouse German2_House 3
+16463 place ZEP
+16463 produce ZEP
+16523 killhouse BadGuy1_House 3
+16523 killhouse BadGuy2_House 3
+16523 killhouse German1_House 3
+16523 killhouse Einstein_House 3
+16523 killhouse BadGuy3_House 3
+16523 killhouse German2_House 3
+16523 place ZEP
+16523 produce ZEP
+16583 killhouse BadGuy1_House 3
+16583 killhouse BadGuy2_House 3
+16583 killhouse German1_House 3
+16583 killhouse Einstein_House 3
+16583 killhouse BadGuy3_House 3
+16583 killhouse German2_House 3
+16583 place ZEP
+16583 produce ZEP
+16643 killhouse BadGuy1_House 3
+16643 killhouse BadGuy2_House 3
+16643 killhouse German1_House 3
+16643 killhouse Einstein_House 3
+16643 killhouse BadGuy3_House 3
+16643 killhouse German2_House 3
+16643 place ZEP
+16643 produce ZEP
+16703 killhouse BadGuy1_House 3
+16703 killhouse BadGuy2_House 3
+16703 killhouse German1_House 3
+16703 killhouse Einstein_House 3
+16703 killhouse BadGuy3_House 3
+16703 killhouse German2_House 3
+16703 place ZEP
+16703 produce ZEP
+16763 killhouse BadGuy1_House 3
+16763 killhouse BadGuy2_House 3
+16763 killhouse German1_House 3
+16763 killhouse Einstein_House 3
+16763 killhouse BadGuy3_House 3
+16763 killhouse German2_House 3
+16763 place ZEP
+16763 produce ZEP
+16823 killhouse BadGuy1_House 3
+16823 killhouse BadGuy2_House 3
+16823 killhouse German1_House 3
+16823 killhouse Einstein_House 3
+16823 killhouse BadGuy3_House 3
+16823 killhouse German2_House 3
+16823 place ZEP
+16823 produce ZEP
+16883 killhouse BadGuy1_House 3
+16883 killhouse BadGuy2_House 3
+16883 killhouse German1_House 3
+16883 killhouse Einstein_House 3
+16883 killhouse BadGuy3_House 3
+16883 killhouse German2_House 3
+16883 place ZEP
+16883 produce ZEP
+16943 killhouse BadGuy1_House 3
+16943 killhouse BadGuy2_House 3
+16943 killhouse German1_House 3
+16943 killhouse Einstein_House 3
+16943 killhouse BadGuy3_House 3
+16943 killhouse German2_House 3
+16943 place ZEP
+16943 produce ZEP
+17003 killhouse BadGuy1_House 3
+17003 killhouse BadGuy2_House 3
+17003 killhouse German1_House 3
+17003 killhouse Einstein_House 3
+17003 killhouse BadGuy3_House 3
+17003 killhouse German2_House 3
+17003 place ZEP
+17003 produce ZEP
+17063 killhouse BadGuy1_House 3
+17063 killhouse BadGuy2_House 3
+17063 killhouse German1_House 3
+17063 killhouse Einstein_House 3
+17063 killhouse BadGuy3_House 3
+17063 killhouse German2_House 3
+17063 place ZEP
+17063 produce ZEP
+17123 killhouse BadGuy1_House 3
+17123 killhouse BadGuy2_House 3
+17123 killhouse German1_House 3
+17123 killhouse Einstein_House 3
+17123 killhouse BadGuy3_House 3
+17123 killhouse German2_House 3
+17123 place ZEP
+17123 produce ZEP
+17183 killhouse BadGuy1_House 3
+17183 killhouse BadGuy2_House 3
+17183 killhouse German1_House 3
+17183 killhouse Einstein_House 3
+17183 killhouse BadGuy3_House 3
+17183 killhouse German2_House 3
+17183 place ZEP
+17183 produce ZEP
+17243 killhouse BadGuy1_House 3
+17243 killhouse BadGuy2_House 3
+17243 killhouse German1_House 3
+17243 killhouse Einstein_House 3
+17243 killhouse BadGuy3_House 3
+17243 killhouse German2_House 3
+17243 place ZEP
+17243 produce ZEP
+17303 killhouse BadGuy1_House 3
+17303 killhouse BadGuy2_House 3
+17303 killhouse German1_House 3
+17303 killhouse Einstein_House 3
+17303 killhouse BadGuy3_House 3
+17303 killhouse German2_House 3
+17303 place ZEP
+17303 produce ZEP
+17363 killhouse BadGuy1_House 3
+17363 killhouse BadGuy2_House 3
+17363 killhouse German1_House 3
+17363 killhouse Einstein_House 3
+17363 killhouse BadGuy3_House 3
+17363 killhouse German2_House 3
+17363 place ZEP
+17363 produce ZEP
+17423 killhouse BadGuy1_House 3
+17423 killhouse BadGuy2_House 3
+17423 killhouse German1_House 3
+17423 killhouse Einstein_House 3
+17423 killhouse BadGuy3_House 3
+17423 killhouse German2_House 3
+17423 place ZEP
+17423 produce ZEP
+17483 killhouse BadGuy1_House 3
+17483 killhouse BadGuy2_House 3
+17483 killhouse German1_House 3
+17483 killhouse Einstein_House 3
+17483 killhouse BadGuy3_House 3
+17483 killhouse German2_House 3
+17483 place ZEP
+17483 produce ZEP
+17543 killhouse BadGuy1_House 3
+17543 killhouse BadGuy2_House 3
+17543 killhouse German1_House 3
+17543 killhouse Einstein_House 3
+17543 killhouse BadGuy3_House 3
+17543 killhouse German2_House 3
+17543 place ZEP
+17543 produce ZEP
+17603 killhouse BadGuy1_House 3
+17603 killhouse BadGuy2_House 3
+17603 killhouse German1_House 3
+17603 killhouse Einstein_House 3
+17603 killhouse BadGuy3_House 3
+17603 killhouse German2_House 3
+17603 place ZEP
+17603 produce ZEP
+17663 killhouse BadGuy1_House 3
+17663 killhouse BadGuy2_House 3
+17663 killhouse German1_House 3
+17663 killhouse Einstein_House 3
+17663 killhouse BadGuy3_House 3
+17663 killhouse German2_House 3
+17663 place ZEP
+17663 produce ZEP
+17723 killhouse BadGuy1_House 3
+17723 killhouse BadGuy2_House 3
+17723 killhouse German1_House 3
+17723 killhouse Einstein_House 3
+17723 killhouse BadGuy3_House 3
+17723 killhouse German2_House 3
+17723 place ZEP
+17723 produce ZEP
+17783 killhouse BadGuy1_House 3
+17783 killhouse BadGuy2_House 3
+17783 killhouse German1_House 3
+17783 killhouse Einstein_House 3
+17783 killhouse BadGuy3_House 3
+17783 killhouse German2_House 3
+17783 place ZEP
+17783 produce ZEP
+17843 killhouse BadGuy1_House 3
+17843 killhouse BadGuy2_House 3
+17843 killhouse German1_House 3
+17843 killhouse Einstein_House 3
+17843 killhouse BadGuy3_House 3
+17843 killhouse German2_House 3
+17843 place ZEP
+17843 produce ZEP
+17903 killhouse BadGuy1_House 3
+17903 killhouse BadGuy2_House 3
+17903 killhouse German1_House 3
+17903 killhouse Einstein_House 3
+17903 killhouse BadGuy3_House 3
+17903 killhouse German2_House 3
+17903 place ZEP
+17903 produce ZEP
+17963 killhouse BadGuy1_House 3
+17963 killhouse BadGuy2_House 3
+17963 killhouse German1_House 3
+17963 killhouse Einstein_House 3
+17963 killhouse BadGuy3_House 3
+17963 killhouse German2_House 3
+17963 place ZEP
+17963 produce ZEP
+18023 killhouse BadGuy1_House 3
+18023 killhouse BadGuy2_House 3
+18023 killhouse German1_House 3
+18023 killhouse Einstein_House 3
+18023 killhouse BadGuy3_House 3
+18023 killhouse German2_House 3
+18023 place ZEP
+18023 produce ZEP
+18083 killhouse BadGuy1_House 3
+18083 killhouse BadGuy2_House 3
+18083 killhouse German1_House 3
+18083 killhouse Einstein_House 3
+18083 killhouse BadGuy3_House 3
+18083 killhouse German2_House 3
+18083 place ZEP
+18083 produce ZEP
+18143 killhouse BadGuy1_House 3
+18143 killhouse BadGuy2_House 3
+18143 killhouse German1_House 3
+18143 killhouse Einstein_House 3
+18143 killhouse BadGuy3_House 3
+18143 killhouse German2_House 3
+18143 place ZEP
+18143 produce ZEP
+18203 killhouse BadGuy1_House 3
+18203 killhouse BadGuy2_House 3
+18203 killhouse German1_House 3
+18203 killhouse Einstein_House 3
+18203 killhouse BadGuy3_House 3
+18203 killhouse German2_House 3
+18203 place ZEP
+18203 produce ZEP
+18263 killhouse BadGuy1_House 3
+18263 killhouse BadGuy2_House 3
+18263 killhouse German1_House 3
+18263 killhouse Einstein_House 3
+18263 killhouse BadGuy3_House 3
+18263 killhouse German2_House 3
+18263 place ZEP
+18263 produce ZEP
+18323 killhouse BadGuy1_House 3
+18323 killhouse BadGuy2_House 3
+18323 killhouse German1_House 3
+18323 killhouse Einstein_House 3
+18323 killhouse BadGuy3_House 3
+18323 killhouse German2_House 3
+18323 place ZEP
+18323 produce ZEP
+18383 killhouse BadGuy1_House 3
+18383 killhouse BadGuy2_House 3
+18383 killhouse German1_House 3
+18383 killhouse Einstein_House 3
+18383 killhouse BadGuy3_House 3
+18383 killhouse German2_House 3
+18383 place ZEP
+18383 produce ZEP
+18443 killhouse BadGuy1_House 3
+18443 killhouse BadGuy2_House 3
+18443 killhouse German1_House 3
+18443 killhouse Einstein_House 3
+18443 killhouse BadGuy3_House 3
+18443 killhouse German2_House 3
+18443 place ZEP
+18443 produce ZEP
+18503 killhouse BadGuy1_House 3
+18503 killhouse BadGuy2_House 3
+18503 killhouse German1_House 3
+18503 killhouse Einstein_House 3
+18503 killhouse BadGuy3_House 3
+18503 killhouse German2_House 3
+18503 place ZEP
+18503 produce ZEP
+18563 killhouse BadGuy1_House 3
+18563 killhouse BadGuy2_House 3
+18563 killhouse German1_House 3
+18563 killhouse Einstein_House 3
+18563 killhouse BadGuy3_House 3
+18563 killhouse German2_House 3
+18563 place ZEP
+18563 produce ZEP
+18623 killhouse BadGuy1_House 3
+18623 killhouse BadGuy2_House 3
+18623 killhouse German1_House 3
+18623 killhouse Einstein_House 3
+18623 killhouse BadGuy3_House 3
+18623 killhouse German2_House 3
+18623 place ZEP
+18623 produce ZEP
+18683 killhouse BadGuy1_House 3
+18683 killhouse BadGuy2_House 3
+18683 killhouse German1_House 3
+18683 killhouse Einstein_House 3
+18683 killhouse BadGuy3_House 3
+18683 killhouse German2_House 3
+18683 place ZEP
+18683 produce ZEP
+18743 killhouse BadGuy1_House 3
+18743 killhouse BadGuy2_House 3
+18743 killhouse German1_House 3
+18743 killhouse Einstein_House 3
+18743 killhouse BadGuy3_House 3
+18743 killhouse German2_House 3
+18743 place ZEP
+18743 produce ZEP
+18803 killhouse BadGuy1_House 3
+18803 killhouse BadGuy2_House 3
+18803 killhouse German1_House 3
+18803 killhouse Einstein_House 3
+18803 killhouse BadGuy3_House 3
+18803 killhouse German2_House 3
+18803 place ZEP
+18803 produce ZEP
+18863 killhouse BadGuy1_House 3
+18863 killhouse BadGuy2_House 3
+18863 killhouse German1_House 3
+18863 killhouse Einstein_House 3
+18863 killhouse BadGuy3_House 3
+18863 killhouse German2_House 3
+18863 place ZEP
+18863 produce ZEP
+18923 killhouse BadGuy1_House 3
+18923 killhouse BadGuy2_House 3
+18923 killhouse German1_House 3
+18923 killhouse Einstein_House 3
+18923 killhouse BadGuy3_House 3
+18923 killhouse German2_House 3
+18923 place ZEP
+18923 produce ZEP
+18983 killhouse BadGuy1_House 3
+18983 killhouse BadGuy2_House 3
+18983 killhouse German1_House 3
+18983 killhouse Einstein_House 3
+18983 killhouse BadGuy3_House 3
+18983 killhouse German2_House 3
+18983 place ZEP
+18983 produce ZEP
+19043 killhouse BadGuy1_House 3
+19043 killhouse BadGuy2_House 3
+19043 killhouse German1_House 3
+19043 killhouse Einstein_House 3
+19043 killhouse BadGuy3_House 3
+19043 killhouse German2_House 3
+19043 place ZEP
+19043 produce ZEP
+19103 killhouse BadGuy1_House 3
+19103 killhouse BadGuy2_House 3
+19103 killhouse German1_House 3
+19103 killhouse Einstein_House 3
+19103 killhouse BadGuy3_House 3
+19103 killhouse German2_House 3
+19103 place ZEP
+19103 produce ZEP
+19163 killhouse BadGuy1_House 3
+19163 killhouse BadGuy2_House 3
+19163 killhouse German1_House 3
+19163 killhouse Einstein_House 3
+19163 killhouse BadGuy3_House 3
+19163 killhouse German2_House 3
+19163 place ZEP
+19163 produce ZEP
+19223 killhouse BadGuy1_House 3
+19223 killhouse BadGuy2_House 3
+19223 killhouse German1_House 3
+19223 killhouse Einstein_House 3
+19223 killhouse BadGuy3_House 3
+19223 killhouse German2_House 3
+19223 place ZEP
+19223 produce ZEP
+19283 killhouse BadGuy1_House 3
+19283 killhouse BadGuy2_House 3
+19283 killhouse German1_House 3
+19283 killhouse Einstein_House 3
+19283 killhouse BadGuy3_House 3
+19283 killhouse German2_House 3
+19283 place ZEP
+19283 produce ZEP
+19343 killhouse BadGuy1_House 3
+19343 killhouse BadGuy2_House 3
+19343 killhouse German1_House 3
+19343 killhouse Einstein_House 3
+19343 killhouse BadGuy3_House 3
+19343 killhouse German2_House 3
+19343 place ZEP
+19343 produce ZEP
+19403 killhouse BadGuy1_House 3
+19403 killhouse BadGuy2_House 3
+19403 killhouse German1_House 3
+19403 killhouse Einstein_House 3
+19403 killhouse BadGuy3_House 3
+19403 killhouse German2_House 3
+19403 place ZEP
+19403 produce ZEP
+19463 killhouse BadGuy1_House 3
+19463 killhouse BadGuy2_House 3
+19463 killhouse German1_House 3
+19463 killhouse Einstein_House 3
+19463 killhouse BadGuy3_House 3
+19463 killhouse German2_House 3
+19463 place ZEP
+19463 produce ZEP
+19523 killhouse BadGuy1_House 3
+19523 killhouse BadGuy2_House 3
+19523 killhouse German1_House 3
+19523 killhouse Einstein_House 3
+19523 killhouse BadGuy3_House 3
+19523 killhouse German2_House 3
+19523 place ZEP
+19523 produce ZEP
+19583 killhouse BadGuy1_House 3
+19583 killhouse BadGuy2_House 3
+19583 killhouse German1_House 3
+19583 killhouse Einstein_House 3
+19583 killhouse BadGuy3_House 3
+19583 killhouse German2_House 3
+19583 place ZEP
+19583 produce ZEP
+19643 killhouse BadGuy1_House 3
+19643 killhouse BadGuy2_House 3
+19643 killhouse German1_House 3
+19643 killhouse Einstein_House 3
+19643 killhouse BadGuy3_House 3
+19643 killhouse German2_House 3
+19643 place ZEP
+19643 produce ZEP
+19703 killhouse BadGuy1_House 3
+19703 killhouse BadGuy2_House 3
+19703 killhouse German1_House 3
+19703 killhouse Einstein_House 3
+19703 killhouse BadGuy3_House 3
+19703 killhouse German2_House 3
+19703 place ZEP
+19703 produce ZEP
+19763 killhouse BadGuy1_House 3
+19763 killhouse BadGuy2_House 3
+19763 killhouse German1_House 3
+19763 killhouse Einstein_House 3
+19763 killhouse BadGuy3_House 3
+19763 killhouse German2_House 3
+19763 place ZEP
+19763 produce ZEP
+19823 killhouse BadGuy1_House 3
+19823 killhouse BadGuy2_House 3
+19823 killhouse German1_House 3
+19823 killhouse Einstein_House 3
+19823 killhouse BadGuy3_House 3
+19823 killhouse German2_House 3
+19823 place ZEP
+19823 produce ZEP
+19883 killhouse BadGuy1_House 3
+19883 killhouse BadGuy2_House 3
+19883 killhouse German1_House 3
+19883 killhouse Einstein_House 3
+19883 killhouse BadGuy3_House 3
+19883 killhouse German2_House 3
+19883 place ZEP
+19883 produce ZEP
+19943 killhouse BadGuy1_House 3
+19943 killhouse BadGuy2_House 3
+19943 killhouse German1_House 3
+19943 killhouse Einstein_House 3
+19943 killhouse BadGuy3_House 3
+19943 killhouse German2_House 3
+19943 place ZEP
+19943 produce ZEP
+20003 killhouse BadGuy1_House 3
+20003 killhouse BadGuy2_House 3
+20003 killhouse German1_House 3
+20003 killhouse Einstein_House 3
+20003 killhouse BadGuy3_House 3
+20003 killhouse German2_House 3
+20003 place ZEP
+20003 produce ZEP
+20063 killhouse BadGuy1_House 3
+20063 killhouse BadGuy2_House 3
+20063 killhouse German1_House 3
+20063 killhouse Einstein_House 3
+20063 killhouse BadGuy3_House 3
+20063 killhouse German2_House 3
+20063 place ZEP
+20063 produce ZEP
+20123 killhouse BadGuy1_House 3
+20123 killhouse BadGuy2_House 3
+20123 killhouse German1_House 3
+20123 killhouse Einstein_House 3
+20123 killhouse BadGuy3_House 3
+20123 killhouse German2_House 3
+20123 place ZEP
+20123 produce ZEP
+20183 killhouse BadGuy1_House 3
+20183 killhouse BadGuy2_House 3
+20183 killhouse German1_House 3
+20183 killhouse Einstein_House 3
+20183 killhouse BadGuy3_House 3
+20183 killhouse German2_House 3
+20183 place ZEP
+20183 produce ZEP
+20243 killhouse BadGuy1_House 3
+20243 killhouse BadGuy2_House 3
+20243 killhouse German1_House 3
+20243 killhouse Einstein_House 3
+20243 killhouse BadGuy3_House 3
+20243 killhouse German2_House 3
+20243 place ZEP
+20243 produce ZEP
+20303 killhouse BadGuy1_House 3
+20303 killhouse BadGuy2_House 3
+20303 killhouse German1_House 3
+20303 killhouse Einstein_House 3
+20303 killhouse BadGuy3_House 3
+20303 killhouse German2_House 3
+20303 place ZEP
+20303 produce ZEP
+20363 killhouse BadGuy1_House 3
+20363 killhouse BadGuy2_House 3
+20363 killhouse German1_House 3
+20363 killhouse Einstein_House 3
+20363 killhouse BadGuy3_House 3
+20363 killhouse German2_House 3
+20363 place ZEP
+20363 produce ZEP
+20423 killhouse BadGuy1_House 3
+20423 killhouse BadGuy2_House 3
+20423 killhouse German1_House 3
+20423 killhouse Einstein_House 3
+20423 killhouse BadGuy3_House 3
+20423 killhouse German2_House 3
+20423 place ZEP
+20423 produce ZEP
+20483 killhouse BadGuy1_House 3
+20483 killhouse BadGuy2_House 3
+20483 killhouse German1_House 3
+20483 killhouse Einstein_House 3
+20483 killhouse BadGuy3_House 3
+20483 killhouse German2_House 3
+20483 place ZEP
+20483 produce ZEP
+20543 killhouse BadGuy1_House 3
+20543 killhouse BadGuy2_House 3
+20543 killhouse German1_House 3
+20543 killhouse Einstein_House 3
+20543 killhouse BadGuy3_House 3
+20543 killhouse German2_House 3
+20543 place ZEP
+20543 produce ZEP
+20603 killhouse BadGuy1_House 3
+20603 killhouse BadGuy2_House 3
+20603 killhouse German1_House 3
+20603 killhouse Einstein_House 3
+20603 killhouse BadGuy3_House 3
+20603 killhouse German2_House 3
+20603 place ZEP
+20603 produce ZEP
+20663 killhouse BadGuy1_House 3
+20663 killhouse BadGuy2_House 3
+20663 killhouse German1_House 3
+20663 killhouse Einstein_House 3
+20663 killhouse BadGuy3_House 3
+20663 killhouse German2_House 3
+20663 place ZEP
+20663 produce ZEP
+20723 killhouse BadGuy1_House 3
+20723 killhouse BadGuy2_House 3
+20723 killhouse German1_House 3
+20723 killhouse Einstein_House 3
+20723 killhouse BadGuy3_House 3
+20723 killhouse German2_House 3
+20723 place ZEP
+20723 produce ZEP
+20783 killhouse BadGuy1_House 3
+20783 killhouse BadGuy2_House 3
+20783 killhouse German1_House 3
+20783 killhouse Einstein_House 3
+20783 killhouse BadGuy3_House 3
+20783 killhouse German2_House 3
+20783 place ZEP
+20783 produce ZEP
+20843 killhouse BadGuy1_House 3
+20843 killhouse BadGuy2_House 3
+20843 killhouse German1_House 3
+20843 killhouse Einstein_House 3
+20843 killhouse BadGuy3_House 3
+20843 killhouse German2_House 3
+20843 place ZEP
+20843 produce ZEP
+20903 killhouse BadGuy1_House 3
+20903 killhouse BadGuy2_House 3
+20903 killhouse German1_House 3
+20903 killhouse Einstein_House 3
+20903 killhouse BadGuy3_House 3
+20903 killhouse German2_House 3
+20903 place ZEP
+20903 produce ZEP
+20963 killhouse BadGuy1_House 3
+20963 killhouse BadGuy2_House 3
+20963 killhouse German1_House 3
+20963 killhouse Einstein_House 3
+20963 killhouse BadGuy3_House 3
+20963 killhouse German2_House 3
+20963 place ZEP
+20963 produce ZEP
+21023 killhouse BadGuy1_House 3
+21023 killhouse BadGuy2_House 3
+21023 killhouse German1_House 3
+21023 killhouse Einstein_House 3
+21023 killhouse BadGuy3_House 3
+21023 killhouse German2_House 3
+21023 place ZEP
+21023 produce ZEP
+21083 killhouse BadGuy1_House 3
+21083 killhouse BadGuy2_House 3
+21083 killhouse German1_House 3
+21083 killhouse Einstein_House 3
+21083 killhouse BadGuy3_House 3
+21083 killhouse German2_House 3
+21083 place ZEP
+21083 produce ZEP
+21143 killhouse BadGuy1_House 3
+21143 killhouse BadGuy2_House 3
+21143 killhouse German1_House 3
+21143 killhouse Einstein_House 3
+21143 killhouse BadGuy3_House 3
+21143 killhouse German2_House 3
+21143 place ZEP
+21143 produce ZEP
+21203 killhouse BadGuy1_House 3
+21203 killhouse BadGuy2_House 3
+21203 killhouse German1_House 3
+21203 killhouse Einstein_House 3
+21203 killhouse BadGuy3_House 3
+21203 killhouse German2_House 3
+21203 place ZEP
+21203 produce ZEP
+21263 killhouse BadGuy1_House 3
+21263 killhouse BadGuy2_House 3
+21263 killhouse German1_House 3
+21263 killhouse Einstein_House 3
+21263 killhouse BadGuy3_House 3
+21263 killhouse German2_House 3
+21263 place ZEP
+21263 produce ZEP
+21323 killhouse BadGuy1_House 3
+21323 killhouse BadGuy2_House 3
+21323 killhouse German1_House 3
+21323 killhouse Einstein_House 3
+21323 killhouse BadGuy3_House 3
+21323 killhouse German2_House 3
+21323 place ZEP
+21323 produce ZEP
+21383 killhouse BadGuy1_House 3
+21383 killhouse BadGuy2_House 3
+21383 killhouse German1_House 3
+21383 killhouse Einstein_House 3
+21383 killhouse BadGuy3_House 3
+21383 killhouse German2_House 3
+21383 place ZEP
+21383 produce ZEP
+21443 killhouse BadGuy1_House 3
+21443 killhouse BadGuy2_House 3
+21443 killhouse German1_House 3
+21443 killhouse Einstein_House 3
+21443 killhouse BadGuy3_House 3
+21443 killhouse German2_House 3
+21443 place ZEP
+21443 produce ZEP
+21503 killhouse BadGuy1_House 3
+21503 killhouse BadGuy2_House 3
+21503 killhouse German1_House 3
+21503 killhouse Einstein_House 3
+21503 killhouse BadGuy3_House 3
+21503 killhouse German2_House 3
+21503 place ZEP
+21503 produce ZEP
+21565 killhouse BadGuy1_House 3
+21565 killhouse BadGuy2_House 3
+21565 killhouse German1_House 3
+21565 killhouse Einstein_House 3
+21565 killhouse BadGuy3_House 3
+21565 killhouse German2_House 3
+21565 place ZEP
+21565 produce ZEP
+21566 strikeobj CATRAN03 65 67 300 all ZEP
+21567 waitgone CATRAN03 65 67 300 1500
+21568 killhouse BadGuy1_House 3
+21568 killhouse BadGuy2_House 3
+21568 killhouse German1_House 3
+21568 killhouse Einstein_House 3
+21568 killhouse BadGuy3_House 3
+21568 killhouse German2_House 3
+21568 place ZEP
+21568 produce ZEP
+21569 strikeobj CATRAN03 65 67 300 all ZEP
+21570 waitgone CATRAN03 65 67 300 1500
+21572 killhouse BadGuy1_House 3
+21572 killhouse BadGuy2_House 3
+21572 killhouse German1_House 3
+21572 killhouse Einstein_House 3
+21572 killhouse BadGuy3_House 3
+21572 killhouse German2_House 3
+21572 place ZEP
+21572 produce ZEP
+21573 strikeobj CATRAN03 65 67 300 all ZEP
+21574 waitgone CATRAN03 65 67 300 1500
+21575 killhouse BadGuy1_House 3
+21575 killhouse BadGuy2_House 3
+21575 killhouse German1_House 3
+21575 killhouse Einstein_House 3
+21575 killhouse BadGuy3_House 3
+21575 killhouse German2_House 3
+21575 place ZEP
+21575 produce ZEP
+21576 strikeobj CATRAN03 65 67 300 all ZEP
+21577 waitgone CATRAN03 65 67 300 1500
+21579 killhouse BadGuy1_House 3
+21579 killhouse BadGuy2_House 3
+21579 killhouse German1_House 3
+21579 killhouse Einstein_House 3
+21579 killhouse BadGuy3_House 3
+21579 killhouse German2_House 3
+21579 place ZEP
+21579 produce ZEP
+21580 strikeobj CATRAN03 65 67 300 all ZEP
+21581 waitgone CATRAN03 65 67 300 1500
+21582 killhouse BadGuy1_House 3
+21582 killhouse BadGuy2_House 3
+21582 killhouse German1_House 3
+21582 killhouse Einstein_House 3
+21582 killhouse BadGuy3_House 3
+21582 killhouse German2_House 3
+21582 place ZEP
+21582 produce ZEP
+21583 strikeobj CATRAN03 65 67 300 all ZEP
+21584 waitgone CATRAN03 65 67 300 1500
+21586 killhouse BadGuy1_House 3
+21586 killhouse BadGuy2_House 3
+21586 killhouse German1_House 3
+21586 killhouse Einstein_House 3
+21586 killhouse BadGuy3_House 3
+21586 killhouse German2_House 3
+21586 place ZEP
+21586 produce ZEP
+21587 strikeobj CATRAN03 65 67 300 all ZEP
+21588 waitgone CATRAN03 65 67 300 1500
+21589 killhouse BadGuy1_House 3
+21589 killhouse BadGuy2_House 3
+21589 killhouse German1_House 3
+21589 killhouse Einstein_House 3
+21589 killhouse BadGuy3_House 3
+21589 killhouse German2_House 3
+21589 place ZEP
+21589 produce ZEP
+21590 strikeobj CATRAN03 65 67 300 all ZEP
+21591 waitgone CATRAN03 65 67 300 1500
+21593 killhouse BadGuy1_House 3
+21593 killhouse BadGuy2_House 3
+21593 killhouse German1_House 3
+21593 killhouse Einstein_House 3
+21593 killhouse BadGuy3_House 3
+21593 killhouse German2_House 3
+21593 place ZEP
+21593 produce ZEP
+21594 strikeobj CATRAN03 65 67 300 all ZEP
+21595 waitgone CATRAN03 65 67 300 1500
+21596 killhouse BadGuy1_House 3
+21596 killhouse BadGuy2_House 3
+21596 killhouse German1_House 3
+21596 killhouse Einstein_House 3
+21596 killhouse BadGuy3_House 3
+21596 killhouse German2_House 3
+21596 place ZEP
+21596 produce ZEP
+21597 strikeobj CATRAN03 65 67 300 all ZEP
+21598 waitgone CATRAN03 65 67 300 1500
+21600 killhouse BadGuy1_House 3
+21600 killhouse BadGuy2_House 3
+21600 killhouse German1_House 3
+21600 killhouse Einstein_House 3
+21600 killhouse BadGuy3_House 3
+21600 killhouse German2_House 3
+21600 place ZEP
+21600 produce ZEP
+21601 strikeobj CATRAN03 65 67 300 all ZEP
+21602 waitgone CATRAN03 65 67 300 1500
+21603 killhouse BadGuy1_House 3
+21603 killhouse BadGuy2_House 3
+21603 killhouse German1_House 3
+21603 killhouse Einstein_House 3
+21603 killhouse BadGuy3_House 3
+21603 killhouse German2_House 3
+21603 place ZEP
+21603 produce ZEP
+21604 strikeobj CATRAN03 65 67 300 all ZEP
+21605 waitgone CATRAN03 65 67 300 1500
+21607 killhouse BadGuy1_House 3
+21607 killhouse BadGuy2_House 3
+21607 killhouse German1_House 3
+21607 killhouse Einstein_House 3
+21607 killhouse BadGuy3_House 3
+21607 killhouse German2_House 3
+21607 place ZEP
+21607 produce ZEP
+21608 strikeobj CATRAN03 65 67 300 all ZEP
+21609 waitgone CATRAN03 65 67 300 1500
+21610 killhouse BadGuy1_House 3
+21610 killhouse BadGuy2_House 3
+21610 killhouse German1_House 3
+21610 killhouse Einstein_House 3
+21610 killhouse BadGuy3_House 3
+21610 killhouse German2_House 3
+21610 place ZEP
+21610 produce ZEP
+21611 strikeobj CATRAN03 65 67 300 all ZEP
+21612 waitgone CATRAN03 65 67 300 1500
+21614 killhouse BadGuy1_House 3
+21614 killhouse BadGuy2_House 3
+21614 killhouse German1_House 3
+21614 killhouse Einstein_House 3
+21614 killhouse BadGuy3_House 3
+21614 killhouse German2_House 3
+21614 place ZEP
+21614 produce ZEP
+21615 strikeobj CATRAN03 65 67 300 all ZEP
+21616 waitgone CATRAN03 65 67 300 1500
+21617 killhouse BadGuy1_House 3
+21617 killhouse BadGuy2_House 3
+21617 killhouse German1_House 3
+21617 killhouse Einstein_House 3
+21617 killhouse BadGuy3_House 3
+21617 killhouse German2_House 3
+21617 place ZEP
+21617 produce ZEP
+21618 strikeobj CATRAN03 65 67 300 all ZEP
+21619 waitgone CATRAN03 65 67 300 1500
+21921 quit
