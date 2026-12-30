@@ -297,6 +297,12 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 }
 
 
+static bool Is_Dug_In_Or_About_To(FootClass const & soldier)
+{
+	return(soldier.CurrentMission == MISSION_UNLOAD || soldier.MissionQueue == MISSION_UNLOAD || AdvancedAIRoles::Mode_Of(soldier) == AdvancedAIRoles::ModeType::DUG_IN);
+}
+
+
 /// <summary>
 /// Has the soldiers of a battle shoot at the enemies in their reach that fall soonest for their worth, without more of them on one enemy than
 /// it takes. By themselves, soldiers shoot at whoever is near, and many enemies are damaged at once but few are gone.
@@ -325,7 +331,11 @@ void ArmyClass::Focus_Fire(KnowledgeClass const & knowledge, SoldiersType const 
 		return;
 	}
 	for (FootClass * soldier : soldiers) {
-		AdvancedAIRoles::ModeType const mode = AdvancedAIRoles::Mode_Of(*soldier);
+		// An order to attack would have it stand up again.
+		if (Is_Dug_In_Or_About_To(*soldier)) {
+			continue;
+		}
+		constexpr AdvancedAIRoles::ModeType mode = AdvancedAIRoles::ModeType::WALKING;
 		int const reach = AdvancedAIRoles::Ground_Reach(*soldier->TClass, mode);
 		Cell const cell = soldier->Get_Cell();
 		PreyType * choice = NULL;
@@ -363,8 +373,7 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	if (!Stances.Is_Better_Dug_In(soldier)) {
 		return(false);
 	}
-	bool const is_digging_in = soldier.CurrentMission == MISSION_UNLOAD || soldier.MissionQueue == MISSION_UNLOAD;
-	if (is_digging_in || AdvancedAIRoles::Mode_Of(soldier) == AdvancedAIRoles::ModeType::DUG_IN) {
+	if (Is_Dug_In_Or_About_To(soldier)) {
 		return(true);
 	}
 	// Nobody digs in where the others have to pass.
