@@ -214,4 +214,24 @@ ui briefing
 1268 killhouse BadGuy1_House 3
 1268 killhouse BadGuy2_House 3
 1268 killhouse Other2_House 3
-1866 quit
+1568 move SHK 47 34
+1568 killhouse BadGuy1_House 3
+1568 killhouse BadGuy2_House 3
+1568 killhouse Other2_House 3
+1868 move SHK 47 34
+1868 killhouse BadGuy1_House 3
+1868 killhouse BadGuy2_House 3
+1868 killhouse Other2_House 3
+2168 move SHK 47 34
+2168 killhouse BadGuy1_House 3
+2168 killhouse BadGuy2_House 3
+2168 killhouse Other2_House 3
+2468 move SHK 47 34
+2468 killhouse BadGuy1_House 3
+2468 killhouse BadGuy2_House 3
+2468 killhouse Other2_House 3
+2768 move SHK 47 34
+2768 killhouse BadGuy1_House 3
+2768 killhouse BadGuy2_House 3
+2768 killhouse Other2_House 3
+3253 quit
