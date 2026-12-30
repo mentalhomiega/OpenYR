@@ -1,0 +1,7 @@
+; Reads the multiplayer map list twice and logs how long each took, with the list itself. Put loose .YRM or .MPR files in the user folder or a mod
+; folder to see their share; mapinfo.cache in the user folder keeps what was read, so delete it for a first reading.
+; Expected: the same scenario lines whether mapinfo.cache was there or not, and a much shorter time when it was.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/map-list-time.txt -Seconds 90 -Filter "previewtime list|AUTOTEST   scenario|Exception"
+20 previewtime
+30 scenarios again
+40 quit

@@ -1174,7 +1174,7 @@ GLOBAL_UNITS = [
     # packet paths above it build each entry through MultiMission's own
     # constructor, which reads a different section from a different file and
     # is enrolled as its own adapter unit.
-    ("session.cpp", "SessionClass", ["Read_Scenario_Descriptions"],
+    ("session.cpp", "SessionClass", [":User_Map_Info"],
      {"file": "map file (.yrm, .mpr)", "group": "multiplayer maps"}),
     ("options.cpp", "OptionsClass", ["Load_Settings", "Load_Menu_Style", "Load_Interface_Style", "Load_Interface_Scale", "Load_HDR_Output", "Load_Seen_Movies"],
      {"group": "client settings"}),
