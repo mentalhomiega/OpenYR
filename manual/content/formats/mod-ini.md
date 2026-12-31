@@ -197,7 +197,7 @@ A type that a rules overlay adds to a type list, such as `[InfantryTypes]`, is c
 
 ## Checking overlays
 
-At startup and after each Reload rules, the game checks each mod's rules and art overlays for keys the engine does not read and values it cannot parse, and writes each finding to the debug log as an `INI check:` line under the overlay's path. The check runs only when `inicheck-catalog.tsv` is beside the executable. A type section in a rules overlay is checked when the rules file, an earlier mod's rules overlay or the overlay itself lists the type.
+At startup and after each Reload rules, the game checks each mod's rules and art overlays for keys the engine does not read and values it cannot parse, and writes each finding to the debug log as an `INI check:` line under the overlay's path. The check runs beside the game, so its lines can follow others in the log, and only when `inicheck-catalog.tsv` is beside the executable, where every release has it. A type section in a rules overlay is checked when the rules file, an earlier mod's rules overlay or the overlay itself lists the type.
 
 ## Loading screen sides
 

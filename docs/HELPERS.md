@@ -265,7 +265,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `Wine_Renderer_Order(wanted)` | `rendererorder.h` | The graphics APIs to try there, in order. Direct3D 12 and Vulkan are in it only when the player asks for them. |
 | `DebugString(format, ...)` | `dbgprint.h` | printf-style line in the debug log, the debugger and the console. A message that starts a line is time-stamped. |
 | `DebugStringNoPrefix(format, ...)` | `dbgprint.h` | The same without the stamp, for continuing a line. |
-| `Debug_Log_Block(text, wait_ms)` | `dbgprint.h` | Writes whole lines under one lock and flushes. Windows only; returns false when the lock stays busy. |
+| `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
 | `AutoTest_Active()` | `autotest.h` | True in an `-AUTOTEST` run. |

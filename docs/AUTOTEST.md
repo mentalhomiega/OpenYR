@@ -377,6 +377,7 @@ A command runs once the game frame reaches its frame, in file order.
 | `offmapcell` | Writes the location game logic left the shared off-map cell at (see [Camera](#camera)) |
 | `log <text>` | Writes the whole text to the debug log, as `AUTOTEST frame N: log <text>` |
 | `rule <Name> <value>` | Changes a rule for the rest of the run: `CanDetonateTimeBomb` (0 or 1), `BallisticScatter` (leptons), `AircraftWaypointReload` (0 or 1) and `PathUnrestrictedFallback` (0 or 1). Any other name logs `unknown` and changes nothing |
+| `iniwait` | Waits until the INI checks that run in the background with `[IniCheck] BackgroundInTests=yes` have ended ([INICHECK.md](INICHECK.md#in-the-game)) |
 | `attackmovecell <TypeID> x y` | The player's soldiers and vehicles of that type attack-move to the cell, as a click on the ground with the attack-move command armed does. A cell no unit can reach leaves them where they stand |
 | `attackmoveobject <TypeID> x y` | The player's soldiers and vehicles of that type attack-move onto the object on that cell, so the order keeps the object itself as its destination (a click on the ground gives a cell) |
 | `strike <TypeID> x y` | The player-controlled objects of that type (see `select`) attack the object on that cell |

@@ -76,7 +76,7 @@ static std::string_view const STATE_STEPS[] = {
 	"radarall", "radarblip", "stripfill", "spawn", "grantunit", "houseunit", "airraid", "own", "neutral", "enemy", "face",
 	"turretface", "pitch", "barrelpitch", "voxelshade", "hurt", "hurtany", "hurtat", "warpout", "cover", "hiddenmarker",
 	"reveal", "grant", "supercameo", "enable", "grantai", "chargeai", "timers", "nukeflash", "aimcell",
-	"aimpick", "aimattacked", "rules", "reload", "art", "damage", "damageany", "hollow", "rule", "disguise", "disguiseas", "action",
+	"aimpick", "aimattacked", "rules", "reload", "art", "damage", "damageany", "hollow", "rule", "iniwait", "disguise", "disguiseas", "action",
 	"clickon", "hit", "elite", "load", "longsave", "usersettings", "loadgems", "canrepair", "candemolish",
 	"overpower", "reaction", "tickedoff", "radarevents", "ruleanims", "canfire", "cloakcell", "blast", "shake",
 	"screen", "kill", "sinkrow", "ironcurtain", "setlocal", "setglobal", "variables", "anger", "killhouse", "deleteinside",

@@ -13,8 +13,12 @@
 
 /*
  * Write to the debug log every key in the named file that the engine does not read, and every
- * value it cannot parse, using the key catalog inicheck-catalog.tsv beside the executable. Each
- * logs one line and does nothing else when the catalog or a file is missing.
+ * value it cannot parse, using the key catalog inicheck-catalog.tsv beside the executable. The
+ * files are read at once and checked on a thread of low priority. Without the catalog, the log
+ * says once for each file that it was not checked.
  */
 void Check_Rules_File(char const * rulesname, char const * artname = nullptr);
 void Check_Map_Rules(char const * mapname, std::string_view maptext, char const * rulesname);
+
+// Returns once every check asked for so far has ended. For tests.
+void Wait_For_Checks(void);

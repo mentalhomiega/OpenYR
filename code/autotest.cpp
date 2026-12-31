@@ -48,6 +48,7 @@
 #include "spawner.h"
 #include "spawnpeers.h"
 #include "statehash.h"
+#include "rulescheck.h"
 #include "rulesreload.h"
 
 #include "_command.h"
@@ -7613,6 +7614,13 @@ static void Rule_Step(StepType const & step)
 }
 
 
+// iniwait: waits until the INI checks that run in the background ([IniCheck] BackgroundInTests=yes) have ended.
+static void Iniwait_Step(StepType const &)
+{
+	HangWatchLoadScope const no_hang_report;
+	Wait_For_Checks();
+	DebugString("AUTOTEST   iniwait: the checks have ended\n");
+}
 // disguise <TypeID>: every computer-owned soldier of that type disguises as the player's AlliedDisguise soldier.
 static void Disguise_Step(StepType const & step)
 {
@@ -13480,6 +13488,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
+		{"iniwait", Iniwait_Step},
 		{"disguise", Disguise_Step},
 		{"disguiseas", Disguiseas_Step},
 		{"action", [](StepType const & step) {Action_Probe(step, false);}},
