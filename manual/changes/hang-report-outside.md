@@ -2,10 +2,7 @@
 title: Write the minidump of a stall from outside the game
 category: fix
 release: 0.2.0
-targets:
-- type: system
-  id: crash-reports
-  effect: changed
+targets: []
 credit: [MentalHomiega]
 ---
 

@@ -15,6 +15,12 @@ reader_exclusions:
     reason: The overlay pack fields are compressed scenario payloads, not authored scalar settings.
 
 site_exclusions:
+  - path: code/spawner.cpp
+    function: Spawner_Prepare
+    keys: [PeopleHere]
+    classification: excluded
+    reason: The key seats two people at one computer for a test script and is read only while one runs, so it is no setting for players or mods.
+
   - path: code/autotest.cpp
     function: Usersettings_Step
     keys: [ScrollRate]

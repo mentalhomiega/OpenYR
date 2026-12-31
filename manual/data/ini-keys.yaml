@@ -13810,7 +13810,7 @@ CombatSelectionFirst:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: 'no'
       declared_in: OptionsClass
       member: CombatSelectionFirst
       source: code/optionsettings.cpp
@@ -53640,6 +53640,24 @@ SetName:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+SettingsRevision:
+  key: SettingsRevision
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 Shadow:
   key: Shadow
   scopes:
