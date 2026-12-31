@@ -53,6 +53,12 @@ BuildingClass * Building_By_ID(int id)
 }
 
 
+bool Takes_Orders(HouseClass const & house, TechnoClass const & techno)
+{
+	return(techno.House == &house && techno.IsActive && !techno.IsInLimbo && techno.Strength > 0 && !techno.IsBerzerk);
+}
+
+
 int Health_Percent(TechnoClass const & techno)
 {
 	return(std::clamp(techno.Strength * 100 / std::max(1, techno.TClass->MaxStrength), 1, 100));
