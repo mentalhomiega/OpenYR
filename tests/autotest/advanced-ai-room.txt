@@ -1,7 +1,11 @@
 ; The advanced Computer AI finds places for the structures of a cramped base between a cliff and the water. It builds fast by advanced-ai-base.ini.
-; Expected with ComputerAI=Advanced: "squeezes" lines, and one NADEPT and two NAWEAP in the census at 9820. The defenses are picked at random from
+; Expected with ComputerAI=Advanced: it squeezes a structure in, and owns two NAWEAP and one NADEPT. The defenses are picked at random from
 ; those of one worth. With Battle Bunkers (NABNKR) for them the second war factory (NAWEAP) finds no place.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-room.txt -Map XMP08T2.MAP -AICountries 5 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* (builds|squeezes|has no place)|census|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-room.txt -Map XMP08T2.MAP -AICountries 5 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "has no place|wait timed out|AUTOTEST   owns|Exception"
 5 rules advanced-ai-base.ini
-9820 census
-9830 quit
+10 waitlog 15000 Africans squeezes
+11 waitowns Africans NAWEAP 2 15000
+12 waitowns Africans NADEPT 1 10000
+20 owns Africans NAWEAP 2
+21 owns Africans NADEPT 1
+30 quit

@@ -1129,7 +1129,7 @@ AttachType Attaches_To(TEventType event)
 
 		default:
 			// Phobos lets every event of its own but the broken shield be examined at any time.
-			if (event >= TEVENT_COUNT && event != 600) {
+			if (event >= TEVENT_COUNT && event != PHOBOS_EVENT_SHIELD_BROKEN) {
 				attach = AttachType(attach | ATTACH_GENERAL);
 			}
 			break;

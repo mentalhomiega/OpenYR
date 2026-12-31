@@ -268,6 +268,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
+| `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |
 | `AutoTest_Active()` | `autotest.h` | True in an `-AUTOTEST` run. |
 | `Startup_Mark(format, ...)`, `StartupSpanClass` | `startuptrace.h` | One `STARTUP` log line with the time since the process started, the bytes read and the files opened, until the title menu stands or a game starts; the span writes its line, with its time and bytes, when it goes out of scope. Costs one flag test afterwards. |
 | `Perf_Count(counter, amount)` | `perfstat.h` | Adds to a performance counter while recording is on. |
@@ -521,6 +522,7 @@ a default and returns it when the section or entry is missing.
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
 | `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
 | `Civilian_House()` | `house.h` | The first house of the Civilian side (Neutral in the stock rules), or NULL. |
+| `Is_In_Target_List(type, index)` | `phobosteamtarget.h` | Whether a type is in the list of `[AITargetTypes]` with that index. |
 | `AnimClass::Make_Owner_Of_Kind(kind, invoker, killer, victim)` | `anim.h` | The house a `MakeInfantryOwner` or `CreateUnit.Owner` kind names (invoker, killer, victim, Civilian, Special, Neutral or random). |
 | `SuperWeaponTypeClass::Is_Inhibited_At(house, cell)`, `Has_Designator_At(house, cell)` | `suprtype.h` | Whether an enemy inhibitor covers the cell, and whether a designator does or none is asked for; the two tests inside `Can_Fire_At`. |
 | `SuperClass::Launch_From_Warhead(cell, real_launch, ignore_inhibitors, ignore_designators)` | `super.h` | Fires a superweapon at a cell for its house, owned or not, as `LaunchSW` does. |

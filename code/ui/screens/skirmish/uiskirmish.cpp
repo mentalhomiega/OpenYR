@@ -13,6 +13,7 @@
 
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
+#include "ui/uilobbyrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
 #include <algorithm>
@@ -261,7 +262,9 @@ void UISkirmishPresenterClass::Show_Room(void)
 	int const computers = State.Computer_Count();
 	Room.CanAdd = own_seats && computers + 1 < UI_SKIRMISH_MAX_SLOTS;
 	Room.CanRemove = own_seats && computers > 0;
-	Room.RemoveTip = "Removes the computer player you picked with a click on the name, or the last one.";
+	Room.AddTip = Room.CanAdd ? UI_ROOM_ADD_TIP : own_seats ? "No free seats." : UI_ROOM_SET_BY_MAP;
+	Room.RemoveTip = Room.CanRemove ? "Removes the computer player you picked with a click on the name, or the last one."
+		: own_seats ? "No computer players." : UI_ROOM_SET_BY_MAP;
 
 	int const slot = Room.Computer.Open ? Slot_Of(Room.Computer.Row) : 0;
 	if (slot > 0) {
@@ -299,10 +302,10 @@ void UISkirmishPresenterClass::Show_Row(int slot)
 	row.Team = held.Team;
 	row.Start = held.Start;
 	row.StartNumber = held.Playing && Index_In_Range(held.Start, State.Starts.size()) ? State.Starts[held.Start].Value : 0;
-	row.SideLocked = held.Locked;
-	row.ColorLocked = held.Locked || !held.Playing;
-	row.TeamLocked = held.Locked || !held.Playing || State.TeamsLocked;
-	row.StartLocked = held.Locked || !held.Playing || State.StartsLocked;
+	row.SideLock = held.Locked ? held.Note : "";
+	row.ColorLock = held.Locked ? held.Note : held.Playing ? "" : UI_ROOM_WATCHING;
+	row.TeamLock = !row.ColorLock.empty() || !State.TeamsLocked ? row.ColorLock : State.Layout.Coop ? UI_ROOM_SET_BY_MAP : UI_ROOM_SET_BY_MODE;
+	row.StartLock = !row.ColorLock.empty() || !State.StartsLocked ? row.ColorLock : UI_ROOM_SET_BY_MODE;
 	row.ColorName = held.ColorName;
 	row.ColorTip = held.ColorTip;
 	row.Swatch = held.Swatch;
@@ -660,11 +663,7 @@ void UISkirmishPresenterClass::Refresh(void)
 /// </summary>
 void UISkirmishPresenterClass::Take_Lobby_Rows(void)
 {
-	for (UISettingRow const & row : State.LobbyRows) {
-		if (row.Kind != UISettingRowKind::HEADING && !row.Locked && row.Key.starts_with(UI_SKIRMISH_LOBBY_KEY)) {
-			State.Lobby.Set(row.Key.substr(std::string_view(UI_SKIRMISH_LOBBY_KEY).size()), row.Value);
-		}
-	}
+	UI_Lobby_Take_Rows(State.LobbyRows, UI_SKIRMISH_LOBBY_KEY, State.Lobby);
 	Service.Settle_Lobby(State, false);
 	Settle_Slots();
 }

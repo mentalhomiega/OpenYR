@@ -16,6 +16,7 @@
 class FootClass;
 class TeamClass;
 class TechnoClass;
+class TechnoTypeClass;
 
 // Works on an attack line. number counts from 10000.
 void Run_Phobos_Attack_Line(TeamClass & team, int number, int argument, bool is_next);
@@ -34,6 +35,9 @@ bool Phobos_Is_Available(TechnoClass const * techno);
 
 // The leptons within which a member counts as near.
 int Phobos_Near_Distance(TeamClass const & team);
+
+// Is the type in the list of [AITargetTypes] with that index?
+bool Is_In_Target_List(TechnoTypeClass const & type, int index);
 
 // Orders an object to a mission and starts it at once.
 void Phobos_Order(FootClass & member, MissionType mission);

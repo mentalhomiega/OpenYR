@@ -61,6 +61,7 @@ struct UINetPlayerRow
 	std::string Level;      // How hard a computer player that the map seats plays.
 	std::string Note;       // A line under the name, such as a different build; empty for none.
 	std::string ColorName;  // The player's color in words, where the lobby shows a color column.
+	bool RandomColor = false;  // The color is left to the game.
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Kickable = true;   // False for the host's own row.
 	bool Own = false;       // The row of this player, who cannot kick, ban or ignore themselves.
@@ -146,6 +147,8 @@ struct UINetLobbyState : UIRoomSetup
 	/// which stand in Players instead.
 	std::vector<RoomComputerType> Computers;
 	bool CanAddComputer = false;
+	/// Why no computer player fits, while CanAddComputer is false.
+	std::string AddProblem;
 	/// Whether the room has a seat left for another person.
 	bool SeatFree = false;
 	/// Says that players start on open ground; empty when none do.

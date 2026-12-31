@@ -4,4 +4,5 @@
 ; Manual: needs the recording advanced-ai-record.txt leaves in the Replays folder.
 0 playreplay advancedai.rep
 20 computerai
-16040 quit
+; The recording ends 4960 frames after the second attack plan, which has 15000 frames to come after the first.
+35100 quit

@@ -259,15 +259,12 @@ HouseClass const * Only_Enemy(TeamClass const & team, FootClass const & leader)
 
 bool Is_Wanted(SearchType const & search, int argument, int picked, CandidateType const & candidate)
 {
-	if (search.Use != LIST_NONE) {
+	if (search.Use == LIST_ANY) {
+		return(Is_In_Target_List(candidate.Type, argument));
+	}
+	if (search.Use == LIST_RANDOM) {
 		std::vector<std::string> const * names = Named_List(argument);
-		if (names == NULL) {
-			return(false);
-		}
-		if (search.Use == LIST_RANDOM) {
-			return(picked >= 0 && picked < (int)names->size() && Is_Type_Named(candidate.Type, (*names)[picked]));
-		}
-		return(std::any_of(names->begin(), names->end(), [&candidate](std::string const & name) { return(Is_Type_Named(candidate.Type, name)); }));
+		return(names != NULL && picked >= 0 && picked < (int)names->size() && Is_Type_Named(candidate.Type, (*names)[picked]));
 	}
 	if (argument < 0 || argument >= (int)std::size(TargetKinds)) {
 		return(false);
@@ -473,16 +470,26 @@ void Wait_Or_End(TeamClass & team)
 }
 
 
-// Is a member an aircraft on the ground that has to reload before it can go anywhere?
-bool Has_Aircraft_Reloading(TeamClass const & team)
+// Does the test hold for one of the members that are alive and on the map?
+template<typename TEST>
+bool Has_Member(TeamClass const & team, TEST const & test)
 {
 	for (FootClass const * member = team.Member; member != NULL; member = member->Member) {
-		if (Phobos_Is_Available(member) && member->RTTI == RTTI_AIRCRAFT && !member->In_Air()
-			&& static_cast<AircraftTypeClass const *>(member->TClass)->IsAirportBound && member->Ammo < member->TClass->MaxAmmo) {
+		if (Phobos_Is_Available(member) && test(*member)) {
 			return(true);
 		}
 	}
 	return(false);
+}
+
+
+// Is a member an aircraft on the ground that has to reload before it can go anywhere?
+bool Has_Aircraft_Reloading(TeamClass const & team)
+{
+	return(Has_Member(team, [](FootClass const & member) {
+		return(member.RTTI == RTTI_AIRCRAFT && !member.In_Air()
+			&& static_cast<AircraftTypeClass const *>(member.TClass)->IsAirportBound && member.Ammo < member.TClass->MaxAmmo);
+	}));
 }
 
 
@@ -495,26 +502,19 @@ bool Is_Armed(TechnoClass const & object)
 // Does an engineer or a spy belong to the team?
 bool Has_Infiltrator(TeamClass const & team)
 {
-	for (FootClass const * member = team.Member; member != NULL; member = member->Member) {
-		if (Phobos_Is_Available(member) && member->RTTI == RTTI_INFANTRY) {
-			InfantryTypeClass const & type = *static_cast<InfantryClass const *>(member)->Class;
-			if (type.IsEngineer || (type.IsAgent && type.IsCapture)) {
-				return(true);
-			}
+	return(Has_Member(team, [](FootClass const & member) {
+		if (member.RTTI != RTTI_INFANTRY) {
+			return(false);
 		}
-	}
-	return(false);
+		InfantryTypeClass const & type = *static_cast<InfantryClass const &>(member).Class;
+		return(type.IsEngineer || (type.IsAgent && type.IsCapture));
+	}));
 }
 
 
 bool Has_Armed_Member(TeamClass const & team)
 {
-	for (FootClass const * member = team.Member; member != NULL; member = member->Member) {
-		if (Phobos_Is_Available(member) && Is_Armed(*member)) {
-			return(true);
-		}
-	}
-	return(false);
+	return(Has_Member(team, [](FootClass const & member) { return(Is_Armed(member)); }));
 }
 
 
@@ -755,6 +755,13 @@ void End_Move(TeamClass & team)
 bool Phobos_Is_Available(TechnoClass const * techno)
 {
 	return(techno != NULL && techno->IsActive && techno->Strength > 0 && !techno->IsInLimbo && techno->IsLocked && techno->Transporter == NULL);
+}
+
+
+bool Is_In_Target_List(TechnoTypeClass const & type, int index)
+{
+	std::vector<std::string> const * const names = Named_List(index);
+	return(names != NULL && std::any_of(names->begin(), names->end(), [&type](std::string const & name) { return(Is_Type_Named(type, name)); }));
 }
 
 

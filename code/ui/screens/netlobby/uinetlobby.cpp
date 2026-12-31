@@ -69,7 +69,7 @@ std::vector<UIColorPickRival> UINetLobbyPresenterClass::Rivals(int row) const
 void UINetLobbyPresenterClass::Open_Picker(int row)
 {
 	UIRoomRow const * const shown = Room.Row_At(row);
-	if (shown == nullptr || !shown->Edit || shown->ColorLocked) {
+	if (shown == nullptr || !shown->Edit || !shown->ColorLock.empty()) {
 		return;
 	}
 	int const seat = Seat_Of(row);
@@ -127,7 +127,7 @@ bool UINetLobbyPresenterClass::Execute_Row(UIIntent const & intent)
 	UIRoomRow const * const row = Room.Row_At(intent.Value);
 	std::vector<UIRoomOption> const & choices = side ? Room.Sides : team ? Room.Teams : Room.Starts;
 	int const place = std::atoi(intent.Text.c_str());
-	if (row == nullptr || !row->Edit || !Index_In_Range(place, choices.size()) || (side ? row->SideLocked : team ? row->TeamLocked : row->StartLocked)) {
+	if (row == nullptr || !row->Edit || !Index_In_Range(place, choices.size()) || !(side ? row->SideLock : team ? row->TeamLock : row->StartLock).empty()) {
 		return(true);
 	}
 
@@ -337,7 +337,7 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 		}
 	} else if (intent.Name == "ignore") {
 		if (Room.CanIgnore) {
-			Service.Set_Ignored(Picked, Room.IgnoreLabel == "Ignore");
+			Service.Set_Ignored(Picked, !Room.Rows[Room.Picked].Ignored);
 		}
 	} else if (intent.Name == "accept") {
 		if (State.CanAccept) {
@@ -459,6 +459,7 @@ void UINetLobbyPresenterClass::Show_Room(void)
 	Show_Computers();
 	Room.Waiting = State.SeatFree;
 	Room.CanAdd = State.Host && State.CanAddComputer;
+	Room.AddTip = Room.CanAdd ? UI_ROOM_ADD_TIP : State.AddProblem;
 	Mark_Picked();
 	// The people stand above the computer players, so one who joins or leaves moves the row the window was opened from.
 	auto const opened = std::find_if(Room.Rows.begin(), Room.Rows.end(), [this](UIRoomRow const & row) { return(row.Computer && row.Key == Room.Computer.Key); });
@@ -475,7 +476,7 @@ void UINetLobbyPresenterClass::Show_Room(void)
 	Room.HasModes = State.HasModes;
 	Room.Modes = State.Modes;
 	Room.Mode = State.Mode;
-	Room.ModeTip = State.ModeTip;
+	Room.ModeTip = State.Host ? State.ModeTip : "Set by the host. " + State.ModeTip;
 	Room.Columns = UI_Room_Option_Columns(State, State.Declared, State.LobbyRows, !State.Host);
 	Room.Changes = UI_Room_Changes(Room.Columns);
 
@@ -521,7 +522,7 @@ void UINetLobbyPresenterClass::Show_People(void)
 		row.SideName = player.Hint;
 		row.ColorName = player.ColorName;
 		row.ColorTip = player.ColorName;
-		row.Swatch = player.ColorName.empty() ? std::string() : player.ColorName == "Random" ? std::string(RandomSwatch) : player.Color;
+		row.Swatch = player.ColorName.empty() ? std::string() : player.RandomColor ? std::string(RandomSwatch) : player.Color;
 		bool const plays = !player.ColorName.empty();
 		row.TeamName = plays ? UI_Room_Team_Name(player.Team) : std::string();
 		row.StartName = player.Start > 0 ? std::to_string(player.Start) : std::string(plays ? "Random" : "");
@@ -539,9 +540,9 @@ void UINetLobbyPresenterClass::Show_People(void)
 			row.Side = State.Side + static_cast<int>(Room.Sides.size() - State.Sides.size());
 			row.Team = State.Team;
 			row.Start = State.Start;
-			row.TeamLocked = State.Watching || !State.HasTeams;
-			row.StartLocked = row.TeamLocked;
-			row.ColorLocked = State.Watching;
+			row.ColorLock = State.Watching ? UI_ROOM_WATCHING : "";
+			row.TeamLock = State.Watching ? UI_ROOM_WATCHING : State.HasTeams ? "" : UI_ROOM_SET_BY_MAP;
+			row.StartLock = row.TeamLock;
 			std::string const team = row.TeamName;
 			std::string const start = row.StartName;
 			UI_Room_Name_Choices(Room, row);
@@ -638,6 +639,8 @@ void UINetLobbyPresenterClass::Mark_Picked(void)
 		Room.RemoveTip = "Removes " + person->Name + " from the game.";
 	} else if (person != nullptr) {
 		Room.RemoveTip = "You cannot remove yourself. Click another name.";
+	} else if (!Room.CanRemove) {
+		Room.RemoveTip = "Pick a player to remove.";
 	} else {
 		Room.RemoveTip = "Removes the player you picked with a click on the name, or the last computer player.";
 	}

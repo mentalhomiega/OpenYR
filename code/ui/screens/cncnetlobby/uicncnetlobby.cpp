@@ -266,9 +266,6 @@ void UICnCNetLobbyPresenterClass::Rebuild(void)
 			break;
 		case CnCNetStatus::FAILED:
 			State.Status = Lobby.Status_Text();
-			if (State.Status.find("Try again") == std::string::npos) {
-				State.Status += " Trying again shortly.";
-			}
 			break;
 		case CnCNetStatus::OFFLINE:
 			State.Status = "Offline.";
@@ -352,14 +349,15 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 			row.Status = "Full";
 			row.Tip = "Every slot is taken.";
 		} else if (listing.CustomPassword) {
+			row.Joinable = true;
 			row.Status = "Password";
 			row.Tip = "Joining needs the password the host set.";
 		} else {
+			row.Joinable = true;
 			row.Status = "Open";
 			row.Tip = "Hosted by " + game->HostNick + ".";
 		}
 		row.Hover = row.Name + ", map " + row.Map + ", " + row.Players + " players. " + row.Tip;
-		row.Joinable = row.Status == "Open" || row.Status == "Password";
 		row.Selected = CnCNetLobbyClass::Same_Nick(game->HostNick, SelectedHost);
 		if (row.Selected) {
 			State.Game = static_cast<int>(State.Games.size());
