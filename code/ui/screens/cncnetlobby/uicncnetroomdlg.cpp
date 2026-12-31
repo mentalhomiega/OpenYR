@@ -1255,13 +1255,13 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		std::string const waiting = unready.size() > 3 ? "Waiting for " + std::to_string(unready.size()) + " players to get ready."
 			: "Waiting for " + list(unready) + " to get ready.";
 		std::string const why = Force_Block();
-		return(waiting + (why.empty() ? " Force start goes ahead without them." : " Force start is off: " + why));
+		return(waiting + (why.empty() ? " Force Start goes ahead without them." : " Force Start is off: " + why));
 	}
 	if (!TheRoom.Sides_Note().empty()) {
 		return(TheRoom.Sides_Note());
 	}
 	if (Match_Size() == 0) {
-		return("Nobody is set to play. Put a player on a side, or add a computer player.");
+		return("Everyone in the room is a spectator. At least one player has to pick a country, or the host adds a computer player.");
 	}
 	if (Match_Size() > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or start more on open ground with Extra Seats in the game options.");
@@ -1563,7 +1563,7 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 		if (!TheRoom.Sides_Note().empty()) {
 			return(TheRoom.Sides_Note());
 		}
-		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or add seats in the game options.");
+		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or raise Extra Seats in the game options.");
 	}
 	return(std::string());
 }

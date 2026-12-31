@@ -1232,7 +1232,7 @@ bool CnCNetRoomClass::Start(std::map<std::string, std::string> info, std::vector
 	} else {
 		std::string problem = Force_Problem();
 		if (problem.empty() && !Force_Start_Covers(named, unready)) {
-			problem = "The players who are not ready changed, so the match did not start. Press Force start again.";
+			problem = "The players who are not ready changed, so the match did not start. Press Force Start again.";
 		}
 		if (!problem.empty()) {
 			ProblemText = problem;

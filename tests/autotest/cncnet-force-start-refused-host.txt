@@ -1,5 +1,5 @@
 ; The refused case of cncnet-force-start-host.txt: the host's map is one the guest does not have (a loose map in the host's own user
-; folder), so Force start must stay off with the reason and no match may start. Run it like cncnet-force-start-host.txt with
+; folder), so Force Start must stay off with the reason and no match may start. Run it like cncnet-force-start-host.txt with
 ; HostMap=Possible.yrm in the host's settings and a copy of build/agent7-autotest-user/Possible.yrm in the host's user folder only; the
 ; guest script is cncnet-force-start-guest.txt without its Accept (it has none), so the guest runs unchanged.
 ; Expected: "#startnote" gives the guest's missing map as the reason, "#go" stays disabled, pressing it opens no question.
