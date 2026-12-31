@@ -1,0 +1,25 @@
+; An aircraft fires the weapon that suits its target, as gamemd's AircraftClass::Mission_Attack (0x417FE0) does: it asks SelectWeapon
+; (vtable +0x2E4) before each shot. In Mental Omega the Harrier's first missile (warhead ORCAAP) cannot hurt soldiers or most structures; its second
+; one (ORCAAPB) can.
+; Expected (after): damage of ORCAAPB on the conscript and the power plant, of ORCAAP on the tank. Before: no damage on the conscript or the plant.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/aircraft-second-weapon-mo.txt -Mods MentalOmega -Seconds 120 -Uncapped -Filter "DAMAGETRACE|AUTOTEST   (canfire|where (ORCA|HTNK|E2|NAPOWR))|Exception"
+30 command CenterBase
+35 reveal
+40 enemy HTNK 44 24
+41 enemy E2 52 24
+42 enemy NAPOWR 60 24
+50 grantunit ORCA 44 44
+51 damagetrace ORCA
+60 strike ORCA 44 24
+200 where ORCA
+400 where ORCA
+600 grantunit ORCA 52 44
+605 strike ORCA 52 24
+800 where ORCA
+1100 grantunit ORCA 60 44
+1105 strike ORCA 60 24
+1300 where ORCA
+1500 where HTNK
+1500 where E2
+1500 where NAPOWR
+1510 quit
