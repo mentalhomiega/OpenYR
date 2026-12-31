@@ -52,6 +52,8 @@ bool NeutralStructuresClass::Is_Under_Way(int engineer) const
 
 
 // What a structure is worth to the house: those that make money the most, and the nearer ones more. 0 when it cannot or should not have it.
+// Its place has to have been looked at once. Whether it still stands and is neutral is read as it is now, which a person sees only while
+// looking there.
 int NeutralStructuresClass::Value_Of(HouseClass const & house, KnowledgeClass const & knowledge, BuildingClass const & building) const
 {
 	constexpr int FAR_OFF = 60;

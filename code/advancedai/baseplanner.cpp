@@ -414,6 +414,8 @@ void BasePlannerClass::Check_Saved_Search(void)
 /// <summary>
 /// Does a part of the search for a new field: adds up the ore of some rows of the map, ranks the fields once that is done, and then tries one
 /// of them at a time, the best first. The whole search takes too long for one frame.
+/// It reads the ore of ground the house has not seen, as the original computer player does when it sends its miners. A person knows
+/// the ore of a map only from its preview or from having played there.
 /// </summary>
 void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & knowledge)
 {
