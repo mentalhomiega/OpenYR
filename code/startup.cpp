@@ -658,8 +658,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		// anywhere for a player's files to go. Naming it again settles it where it belongs.
 		Session.RecordFile.Set_Name("RECORD.BIN");
 
-		Options.ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", Options.ScreenWidth);
-		Options.ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", Options.ScreenHeight);
+		Options.Load_Screen_Size();
 		Options.Load_Menu_Style();
 		Options.Load_Interface_Scale();
 		Options.Load_HDR_Output();
@@ -670,8 +669,6 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 		 * before the rest of the settings are read.
 		 */
 		Options.Fullscreen = ConfigINI.Get_Bool("Video", "Fullscreen", Options.Fullscreen);
-		Options.WindowWidth = ConfigINI.Get_Int("Video", "WindowWidth", Options.WindowWidth);
-		Options.WindowHeight = ConfigINI.Get_Int("Video", "WindowHeight", Options.WindowHeight);
 		Options.VSync = ConfigINI.Get_Bool("Video", "VSync", Options.VSync);
 		Settings_Load_Before_Renderer(Option_Settings(), ConfigINI, Options);
 		Options.FrameRateLimit = ConfigINI.Get_Int("Video", "FrameRateLimit", Options.FrameRateLimit);
