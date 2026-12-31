@@ -17,6 +17,7 @@
 #include "ccini.h"
 #include "data.h"
 #include "dbgprint.h"
+#include "fnv.h"
 #include "gamedirs.h"
 #include "inicheck.h"
 #include "mods.h"
@@ -60,12 +61,9 @@ static char const * const KEPT_CHECKS_FILE = "inicheck.cache";
 typedef std::shared_ptr<std::string const> TextType;
 
 
-static unsigned long long Signature_Of(std::string_view text, unsigned long long signature = 14695981039346656037ull)
+static unsigned long long Signature_Of(std::string_view text, unsigned long long signature = FNV64_BASIS)
 {
-	for (unsigned char byte : text) {
-		signature = (signature ^ byte) * 1099511628211ull;
-	}
-	return(signature);
+	return(Fnv64_Add_Bytes(signature, text.data(), text.size()));
 }
 
 

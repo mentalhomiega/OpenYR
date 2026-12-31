@@ -2567,11 +2567,11 @@ void TeamClass::TMission_MOVECELL(TeamMissionClass * mission, bool first_time)
 
 
 /// <summary>
-/// Sends the team to a spot the given number of cells from a base center, in the direction of a
-/// second point, as gamemd's gather missions (FUN_006EF700 and FUN_006EFA10) do. A negative count puts
-/// the spot on the far side of the base center. The spot is
-/// moved to the nearest clear 3x3 area the leader can stand in.
+/// Finds a spot the given number of cells from a base center, in the direction of a second point, for gamemd's
+/// gather missions (FUN_006EF700 and FUN_006EFA10). A negative count puts the spot on the far side of the base
+/// center. The spot is moved to the nearest clear 3x3 area the leader can stand in.
 /// </summary>
+/// <returns>Returns with the cell, or NULL when there is no such area.</returns>
 CellClass * TeamClass::Gather_Cell(FootClass * leader, Coord const & base, Coord const & toward, int cells)
 {
 	double dx = toward.X - base.X;

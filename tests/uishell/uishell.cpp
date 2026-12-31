@@ -7438,6 +7438,16 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "remove");
 	presenter.Refresh();
 	Check(service.Model.Computers.size() == 2, "Remove takes the picked computer player out");
+	service.Model.Computers[0].Seat.Level = 0;
+	service.Model.Computers[1].Seat.Level = 2;
+	presenter.Refresh();
+	Drive(presenter, "pick", 1);
+	Drive(presenter, "computeropen", 2);
+	Drive(presenter, "computerdone");
+	Check(presenter.Room.Rows[2].Selected && !presenter.Room.Rows[1].Selected, "opening a computer player's window picks that player");
+	Drive(presenter, "remove");
+	presenter.Refresh();
+	Check(service.Kicked.size() == 1 && service.Model.Computers.size() == 1 && service.Model.Computers[0].Seat.Level == 2, "so Remove takes that one out");
 	Drive(presenter, "optionsopen");
 	Show_Again(*view, context);
 	Check(Is_Shown(document->GetElementById("options-window")) && context.GetFocusElement() == document->GetElementById("options-done"), "Game Options opens the window with the focus on Done");

@@ -1080,6 +1080,7 @@ class HouseClass : public AbstractClass
 		BuildingTypeClass const * AI_Power_Structure(void);
 		BaseNodeClass * Node_For_Structure(StructType type);
 		void Count_Failed_Node(BaseNodeClass & node);
+		Cell Where_To_Place_Naval_Structure(BuildingTypeClass const & buildingtype);
 		Cell Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*func)(HouseClass const &, Cell const &, int, int), int context);
 		void Calculate_Defense_Values(BuildingClass const * building, int value, int * values, Rect const & area) const;
 		DynamicVectorClass<BuildingTypeClass *> Get_Anti_Air_Defense_Buildings(DynamicVectorClass<BuildingTypeClass const *> & owned) const;

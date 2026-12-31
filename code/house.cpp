@@ -5770,27 +5770,20 @@ BuildingTypeClass const * HouseClass::AI_Power_Structure(void)
 		}
 	}
 
-	if (choice == NULL && advanced != NULL) {
-		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
-		for (int i = 0; i < Buildings.Count(); i++) {
-			BuildingClass * b2 = Buildings[i];
-			if (b2->House == this) {
-				owned_buildings.Add(b2->Class);
-			}
-		}
-
-		if (AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
-			choice = advanced;
-		}
-	}
-
-	if (choice == NULL && listed != NULL) {
-		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+	DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+	if (choice == NULL) {
 		for (int i = 0; i < Buildings.Count(); i++) {
 			if (Buildings[i]->House == this) {
 				owned_buildings.Add(Buildings[i]->Class);
 			}
 		}
+	}
+
+	if (choice == NULL && advanced != NULL && AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
+		choice = advanced;
+	}
+
+	if (choice == NULL && listed != NULL) {
 		for (int i = 0; i < listed->Count(); i++) {
 			BuildingTypeClass const * plant = (*listed)[i];
 			bool const placeable = plant != NULL && (plant->PowersUpBuilding.empty() || Where_To_Place_Upgrade(plant) != CELL_NONE);
@@ -9698,6 +9691,32 @@ int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, C
 
 
 /// <summary>
+/// Picks open water near the base for a naval structure, no further from the first construction yard than
+/// AINavalYardAdjacency (0x5060B0).
+/// </summary>
+/// <returns>Returns with the cell to build upon, or Cell(0,0) if there is none.</returns>
+Cell HouseClass::Where_To_Place_Naval_Structure(BuildingTypeClass const & buildingtype)
+{
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_For_Yard(buildingtype));
+	}
+	BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
+	if (yard == NULL) {
+		yard = &buildingtype;
+	}
+	Point2D const size(yard->Width() + 2, yard->Height(false) + 2);
+	Cell const site = Map.Nearby_Location(Center.As_Cell(), SPEED_FLOAT, -1, MZONE_NORMAL, false, size, false, false, false, true, Cell(0, 0));
+	if (site == Cell(0, 0)) {
+		return(Cell(0, 0));
+	}
+	if (ConYards.Count() > 0 && (ConYards[0]->Center_Coord() - Coord(site)).Gamemd_Length() > Rule->AINavalYardAdjacency * CELL_LEPTON_W) {
+		return(Cell(0, 0));
+	}
+	return(site);
+}
+
+
+/// <summary>
 /// Determines where a structure should be placed within the computer's base.
 /// This routine ranks the cells the base occupies with a weight function supplied by the
 /// caller, then works outward from the best of them looking for a spot that is clear, level
@@ -9715,25 +9734,8 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 	int i;
 	DynamicVectorClass<Cell> sorted_cells;
 
-	// A naval structure goes on open water near the base, no further from the first construction yard
-	// than AINavalYardAdjacency (0x5060B0).
 	if (buildingtype->IsNaval) {
-		if (Is_Advanced_AI() && AdvancedAI != nullptr) {
-			return(AdvancedAI->Place_For_Yard(*buildingtype));
-		}
-		BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
-		if (yard == NULL) {
-			yard = buildingtype;
-		}
-		Point2D const size(yard->Width() + 2, yard->Height(false) + 2);
-		Cell const site = Map.Nearby_Location(Center.As_Cell(), SPEED_FLOAT, -1, MZONE_NORMAL, false, size, false, false, false, true, Cell(0, 0));
-		if (site == Cell(0, 0)) {
-			return(Cell(0, 0));
-		}
-		if (ConYards.Count() > 0 && (ConYards[0]->Center_Coord() - Coord(site)).Gamemd_Length() > Rule->AINavalYardAdjacency * CELL_LEPTON_W) {
-			return(Cell(0, 0));
-		}
-		return(site);
+		return(Where_To_Place_Naval_Structure(*buildingtype));
 	}
 
 	if (Base.PlacementCenter == Cell(0, 0)) {
@@ -10129,12 +10131,12 @@ void HouseClass::AI_Plan_Anti_Air(void)
 	long long needed[4] = {force.AirFrom[0], force.AirFrom[1], force.AirFrom[2], force.AirFrom[3]};
 	for (int i = 0; i < Buildings.Count(); i++) {
 		BuildingClass * building = Buildings[i];
-		Cell const offset = building->PositionCell - Base.PlacementCenter;
-		if (building->House != this || building->Anti_Air_Defense_Value() <= 0 || offset == Cell(0, 0)) {
+		int const side = Base_Side(building->PositionCell);
+		if (building->House != this || building->Anti_Air_Defense_Value() <= 0 || side < 0) {
 			continue;
 		}
 		Calculate_Defense_Values(building, building->Anti_Air_Defense_Value(), cover.data(), Base.BaseAreaRect);
-		needed[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] -= building->Class->Cost_Of(this);
+		needed[side] -= building->Class->Cost_Of(this);
 	}
 	int const quadrant = (int)(std::max_element(needed, needed + ARRAY_SIZE(needed)) - needed);
 
@@ -10576,9 +10578,9 @@ HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
 	auto add = [&](TechnoTypeClass const & type, Cell const & cell, int worth) {
 		if (type.Is_Flyer()) {
 			force.Air += worth;
-			Cell const offset = cell - Base.PlacementCenter;
-			if (offset != Cell(0, 0)) {
-				force.AirFrom[DirType(Gamemd_Atan2((double)-offset.Y, (double)offset.X)).As_Dir4()] += worth;
+			int const side = Base_Side(cell);
+			if (side >= 0) {
+				force.AirFrom[side] += worth;
 			}
 		} else if (type.RTTI == RTTI_INFANTRYTYPE) {
 			force.Infantry += worth;

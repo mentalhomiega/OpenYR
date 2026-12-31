@@ -5484,6 +5484,18 @@ class JumpCameraSCommandClass : public CommandClass
 };
 
 
+static void Show_View_Bookmark(int index)
+{
+	Camera_Note_Jump();
+	Coord coord(Scen->Views[index]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+
 class View1CommandClass : public CommandClass
 {
 	public:
@@ -5501,13 +5513,7 @@ class View1CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[0]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(0);
 		}
 };
 
@@ -5529,13 +5535,7 @@ class View2CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[1]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(1);
 		}
 };
 
@@ -5557,13 +5557,7 @@ class View3CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[2]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(2);
 		}
 };
 
@@ -5585,13 +5579,7 @@ class View4CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[3]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(3);
 		}
 };
 
@@ -8453,7 +8441,6 @@ bool Hotkey_Wheel(int delta, int modifiers)
 }
 
 
-// The sections of a keyboard file.
 static std::vector<HotkeyFileSection> Keyboard_Sections(CCINIClass const & ini)
 {
 	std::vector<HotkeyFileSection> sections;

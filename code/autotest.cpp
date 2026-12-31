@@ -2211,9 +2211,9 @@ static HouseClass * Named_House(std::string name)
 
 // The trigger and the first object a tagtype step attached its tag to, which trigaction hands to the action.
 static TriggerClass * TaggedTrigger = NULL;
+static TechnoClass * TaggedObject = NULL;
 // The actions that the trigger of the next tagevent step gets, set by a tagactions step.
 static std::string TagActions = "0";
-static TechnoClass * TaggedObject = NULL;
 
 // TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
 static TriggerClass * Live_Tagged_Trigger(void)
@@ -7765,6 +7765,10 @@ static void Rulevalue_Step(StepType const & step)
 {
 	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
 		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else if (stricmp(step.Argument.c_str(), "EffectsOverBuildings") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->EffectsOverBuildingsForce);
+	} else if (stricmp(step.Argument.c_str(), "KeepMoviesPlaying") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->KeepMoviesPlayingForce);
 	} else {
 		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
 	}
@@ -11030,7 +11034,7 @@ static void Aiknows_Step(StepType const & step)
 }
 
 
-// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
+// computerai [Classic|Improved|Advanced]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();

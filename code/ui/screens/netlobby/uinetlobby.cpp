@@ -208,6 +208,15 @@ bool UINetLobbyPresenterClass::Execute_Computers(UIIntent const & intent)
 }
 
 
+void UINetLobbyPresenterClass::Pick_Row(int index)
+{
+	if (UIRoomRow const * const row = Room.Row_At(index)) {
+		PickedSeat = Seat_Of(index);
+		Picked = row->Computer ? std::string() : row->Name;
+	}
+}
+
+
 /// <summary>
 /// Removes the player picked in the list, or the last computer player when none is picked.
 /// </summary>
@@ -239,6 +248,9 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)
 		|| (!State.Picker.Open && !Ask.Is_Open() && UI_Room_Window_Execute(Room, intent))
 		|| Execute_Row(intent) || Execute_Computers(intent)) {
+		if (intent.Name == "computeropen" && Room.Computer.Open) {
+			Pick_Row(Room.Computer.Row);
+		}
 		return;
 	}
 	if (State.Host && State.Declared && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
@@ -305,10 +317,7 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
 		Apply_Picker();
 	} else if (intent.Name == "pick") {
-		if (UIRoomRow const * const row = Room.Row_At(intent.Value)) {
-			PickedSeat = Seat_Of(intent.Value);
-			Picked = row->Computer ? std::string() : row->Name;
-		}
+		Pick_Row(intent.Value);
 	} else if (intent.Name == "remove") {
 		Remove_Picked();
 	} else if (intent.Name == "ban") {
