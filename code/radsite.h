@@ -12,8 +12,6 @@
 #include "coord.h"
 #include "vector.h"
 
-#include <utility>
-#include <vector>
 
 class LightSourceClass;
 class SaveStreamClass;
