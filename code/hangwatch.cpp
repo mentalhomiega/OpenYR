@@ -219,6 +219,7 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 		stall_start = changed;
 		Report_Stall(now - changed, cpu_at_beat);
 		reported = true;
+		HangWatchReports.fetch_add(1);
 	}
 }
 

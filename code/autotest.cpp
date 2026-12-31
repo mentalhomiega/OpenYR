@@ -12670,13 +12670,20 @@ static void Stall_Step(StepType const & step)
 
 
 // stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
-// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks. The stall goes on past <ms>
+// until the report is finished, for two minutes at most.
 static void Stallbusy_Step(StepType const & step)
 {
 	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	unsigned int const reports = HangWatchReports.load();
 	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
-	auto const work = [end](void) {
-		while (GetTickCount64() < end) {
+	ULONGLONG const last = std::max(end, GetTickCount64() + 120000);
+	auto const is_over = [=](void) {
+		ULONGLONG const now = GetTickCount64();
+		return(now >= last || (now >= end && HangWatchReports.load() != reports));
+	};
+	auto const work = [&is_over](void) {
+		while (!is_over()) {
 			std::vector<std::unique_ptr<char[]>> blocks;
 			for (int index = 0; index < 200; index++) {
 				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
@@ -12694,7 +12701,7 @@ static void Stallbusy_Step(StepType const & step)
 	for (std::thread & helper : helpers) {
 		helper.join();
 	}
-	DebugString("AUTOTEST stallbusy ends\n");
+	DebugString("AUTOTEST stallbusy ends, the watchdog's report is %s\n", HangWatchReports.load() != reports ? "finished" : "not finished");
 }
 
 
