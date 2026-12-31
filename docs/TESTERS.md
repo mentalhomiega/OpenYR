@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-Beta 37.4 (experimental), 30 December 2026
+Beta 37.5 (experimental), 31 December 2026
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It plays Yuri's Revenge
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
@@ -283,7 +283,7 @@ ScreenHeight=1080
 
 ## Known issues
 
-These are the known issues of Beta 37.4.
+These are the known issues of Beta 37.5.
 
 Not finished:
 
@@ -297,8 +297,8 @@ Mental Omega:
 
 - Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
   have not played one online since. If a match goes out of sync, send us the report from every player.
-- Some missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL], Allied 05: Bad Apple
-  [ABADAPPLE], Epsilon 13: The Conqueror [EDILEMMA] and the Special Op Obstinate [AOBST].
+- Two missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL] and Epsilon 13: The
+  Conqueror [EDILEMMA].
 - Some missions of the pack Foehn Rising cannot be finished yet. A later build brings the
   trigger actions they need.
 - Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
@@ -313,7 +313,7 @@ Other problems:
   with the map name.
 - After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
   in our Discord instead.
-- Saves from Beta 36.3 to 37.3 load. Older saves do not.
+- Saves from Beta 36.3 to 37.4 load. Older saves do not.
 - A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
   play.
 
@@ -340,66 +340,39 @@ With each problem, tell us:
 
 - what you did, step by step, and the map or mission;
 - what you expected and what happened;
-- the version text at the bottom left of the title menu, such as `Beta 37.4 (a1b2c3d, x64)`.
+- the version text at the bottom left of the title menu, such as `Beta 37.5 (a1b2c3d, x64)`.
 
 Attach a screenshot if you can, and the zip from Report Problem. Without the zip, attach the newest
 file in the `Debug` folder next to `OpenYRGame.exe`, and after a crash the newest folder in
 `Exceptions` beside it.
 
-## What changed in Beta 37.4
+## What changed in Beta 37.5
 
-A hotfix. Every player in a match needs 37.4; it does not play with 37.3. Replays play only in the build
+A hotfix. Every player in a match needs 37.5; it does not play with 37.4. Replays play only in the build
 that recorded them.
 
-Missions:
+The battle behind the title menu no longer reaches into a real game:
 
-- Campaign computer players build on past a structure that finds no place.
-- Missions allow building next to an ally's construction yard, as the original does.
-- Maps that name a country of their own start its houses, teams and triggers.
-- Reinforcements come out of a structure on the cell the map gives.
-- In Mental Omega missions, a superweapon whose structure is switched off waits until it is switched on.
+- Games started from the menus kept the view of the battle's spectator. Cloaked enemies showed as shadows,
+  enemy units showed their marks under the pointer, and the radar worked without a radar structure. Loading
+  a save from such a game corrects it.
+- A LAN match could go out of sync at its start when Rocketeers were flying in the battle. The same fault
+  changed how a skirmish played out.
+- The skirmish screen could open with the game speed, short game, redeploy and superweapon options of the
+  battle's map. The credits limit could come from that map too.
+- Order lines stay on screen for their usual moment at the start of a game.
+- A zoom or screen effect that a mission had set ends with the mission.
 
-Freezes and crashes:
+Units and structures:
 
-- Fixed freezes when a transport with a Cyclops Walker inside is destroyed, and at the end of a full
-  tunnel.
-- Fixed crashes with a vehicle turned back at a tunnel, an empty INI file, and mission packs that hold a
-  map without a `[Basic]` section.
-- Fixed false freeze reports from closing the game and from the Windows file window.
-
-Units and weapons:
-
-- Player units no longer open fire by themselves on buildings that pose no threat.
-- Select Combatants (P) picks the units the original picks. It left out attack dogs, Crazy Ivans and Terror
-  Drones, and Mental Omega's Duplicants, Bloaticks and Deviatresses.
-- Holding Ctrl and Shift no longer blocks the waypoint key, so attack-moves can be planned.
-- Soldiers in a Bio Reactor come out when it is destroyed.
-- A homing missile keeps its height until it is close to a Kirov or another flying target.
-- A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
-- Mental Omega: a Robot Tank that comes back from water to land no longer runs out of shots for good.
-- Mental Omega: Shrikes, Dybbuks and the Kingsnake's drone fight aircraft, soldiers leave a sold or
-  destroyed Medic Bunker, the Huntress boards transports, and Chrono Legionnaires earn experience once
-  for each kill.
-
-Graphics:
-
-- Many sonic waves, magnetic beams and shockwaves at once, and range rings, no longer slow the game down.
-- The graphics card draws the map in the classic interface too. Large battles run several times faster
-  there, at about the speed of the modern interface.
-- The classic interface no longer flickers while it zooms.
-- Strong explosions shake the map again, not only the interface.
-- Mental Omega's shells have their own colors, and messages have the color of their player.
-- Fixed glows left behind by the Chronolift, cut-off sinking cruisers, the nuclear missile's jump at
-  launch and the outline of the emblem on the score screen.
-
-Menus and multiplayer:
-
-- The mission list opens much faster with a large mission pack.
-- The Mods page knows the mission pack Foehn Rising. The known issues list what does not work yet.
-- A match no longer refuses players who installed the same mod with different OpenYR builds.
-- A LAN match waits until every player has the latest options before it starts.
-- When online players do not run the same game, all of them are told what differs.
-- Crash and freeze reports hold the log of the match they are about.
+- A selection box and Select View select everything they hold, as in the original. Engineers, miners and
+  MCVs were left out when combat units were in the box. The setting Combat units first on the Debug tab
+  brings that back. It is off after the update, also for players who had it on.
+- Holding T and clicking a unit or structure selects all of its type.
+- Garrisoned soldiers stay inside when the side that owns them changes. Allied 05: Bad Apple needs this.
+- Structures that a superweapon delivers build up first, as in Mental Omega.
+- Smoke and other particles have their right colors.
+- The modern radar no longer leaves out a structure in sight.
 
 Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 
