@@ -7244,7 +7244,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											Set_Ref(mover, mover->NearbyObject, NULL);
 											Transmit_Message(RADIO_OVER_OUT, mover);
 										} else {
-											Cell exit = Find_Exit_Cell(mover);
+											Cell const exit = Depot_Exit_Cell(mover);
 											if (exit != CELL_NONE) {
 												mover->Assign_Mission(MISSION_MOVE);
 												mover->Assign_Destination(&Map[exit]);
@@ -7367,8 +7367,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										Transmit_Message(RADIO_OVER_OUT, foot);
 										Set_Ref(foot, foot->NearbyObject, NULL);
 									} else {
-										// gamemd (BuildingClass::Mission_Repair, 0x44B780) sends the unit to the depot's rally point when one is set.
-										Cell exit = ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(foot);
+										Cell const exit = Depot_Exit_Cell(foot);
 										if (exit != CELL_NONE) {
 											foot->Assign_Mission(MISSION_MOVE);
 											foot->Assign_Destination(&Map[exit]);
@@ -8594,6 +8593,16 @@ int BuildingClass::Exit_Naval_Object(TechnoClass * base)
 		return(2);
 	}
 	return(0);
+}
+
+
+/// <summary>
+/// Fetches where a depot sends a vehicle it has finished with, repaired or not in need of it: its rally point, or
+/// without one a free cell beside the depot (BuildingClass::Mission_Repair, 0x44B780).
+/// </summary>
+Cell BuildingClass::Depot_Exit_Cell(TechnoClass const * vehicle) const
+{
+	return(ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(vehicle));
 }
 
 
