@@ -4715,7 +4715,7 @@ static void Landed_Step(StepType const & step)
 }
 
 
-// vanims [TypeID]: writes each live voxel animation, or only those of the named type, with its position and cell.
+// vanims [TypeID]: writes each live voxel animation, or only those of the named type, with its position and cell, and says when its type has no model to draw.
 static void Vanims_Step(StepType const & step)
 {
 	int shown = 0;
@@ -4724,8 +4724,8 @@ static void Vanims_Step(StepType const & step)
 		if (anim == NULL || anim->Class == NULL) continue;
 		if (!step.Argument.empty() && stricmp(anim->Class->Name(), step.Argument.c_str()) != 0) continue;
 		Coord const where = anim->Get_Coord();
-		DebugString("AUTOTEST   vanim frame %d %s at %d,%d,%d cell %d,%d\n", Frame, anim->Class->Name(), where.X, where.Y, where.Z,
-			where.As_Cell().X, where.As_Cell().Y);
+		DebugString("AUTOTEST   vanim frame %d %s at %d,%d,%d cell %d,%d%s\n", Frame, anim->Class->Name(), where.X, where.Y, where.Z,
+			where.As_Cell().X, where.As_Cell().Y, anim->Class->Model() == NULL ? " without a model" : "");
 		shown++;
 	}
 	DebugString("AUTOTEST   vanims: %d of %d\n", shown, VoxelAnims.Count());
