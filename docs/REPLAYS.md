@@ -99,24 +99,26 @@ The timeline is the bar at the bottom of the frame in the modern interface style
 | The state itself: `Collect_Save` and `Restore_Save_File`, the code of a saved game, without a file | `code/saveload.cpp` |
 | The timeline: `Watch_Timeline_Track`, `Watch_Timeline_Grab`, `Watch_Timeline_Drop` | `code/watchhud.*`, `ui/hudwatch.*` |
 
-- **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.
+- **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken at the end of a frame and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.
 - **What is kept beside the state.** A saved game does not hold the place in the recording's events and hashes, the network timing, the game speed, the counts of the spectator's table and the beacons. `Collect_Beside` and `Put_Back_Beside` hold them. The order in which the objects were made and the subzones the path search uses are in the saved game: of two targets worth the same a unit takes the first in the order, objects that lose a target draw random numbers in that order, and two paths of the same cost differ by the numbers of the subzones, so a match without them could go another way after a load.
-- **Memory.** A state is 9 to 32 MB and packs to 0.7 to 2.5 MB. When the packed ones take more than 256 MB, every second one goes and the next ones come twice as far apart. They are in memory only and never in the list of saved games.
+- **Memory.** A state is 9 to 32 MB and packs to 0.7 to 3.1 MB. When the packed ones take more than 256 MB, every second one goes and the next ones come twice as far apart. They are in memory only and never in the list of saved games.
 - **Checks.** After going back the state hash has to be that of the snapshot. Each recorded hash on the way is compared again but counted once, since the counts go back with the match. If a frame differs that did not differ in a run from the start, the snapshots are dropped, the match starts again from frame 0 and runs to the moment asked for. The same happens when no snapshot can be used. The debug log has a `REPLAY snapshot`, a `REPLAY jump` and, for this, a `REPLAY frame ... differs after a jump back` line.
+- **How it is taken.** Once a frame has run, the match stands still until the next one, and the game only waits and draws. `Replay_Begin_Snapshot` divides the state into parts then, and `Sync_Delay` has them collected in slices of 3 ms between the draws, by up to five threads. A part that has begun is finished, so a slice can last some milliseconds longer. The frame with a snapshot lasts at least twice the time the last snapshot took, so the slices and the draws fit in, and moving objects are drawn along their move over that longer time. `Replay_Finish_Snapshot` takes what is left before the next frame. Joining, packing and all else happens on another thread. During a skip, without a frame limit and at frame 0 the state is collected at once. A jump leaves nothing selected, because the watcher can click between two slices.
 
-Measured on one PC (one run each):
+How long the game does nothing else for a snapshot, in milliseconds. Measured on one PC that was busy with other programs, at 1920x1080 and 45 frames a second, with eight computer players on `XMP22S8.MAP`, at frames 10,800 and 18,900 in two runs each:
 
-| Match | Take a snapshot | State, packed | Go back to a snapshot |
-| --- | --- | --- | --- |
-| 2 minutes, 2 players | 29 ms | 9 MB, 0.7 MB | 0.1 s |
-| 25 minutes, 8 computer players | 50 to 63 ms | 15 to 16 MB, 1.9 MB | 0.3 s |
-| 8 minutes, 8 computer players, Mental Omega | 97 to 119 ms | 32 MB, 2.5 MB | 0.4 to 0.6 s |
+| Match | State, packed | In one pass, as in Beta 37 | In parts, all at once | In slices, the longest one | Go back to a snapshot |
+| --- | --- | --- | --- | --- | --- |
+| Yuri's Revenge | 16 MB, 1.8 MB | 24 to 51 | 11 to 21 | 6 to 13 | 0.4 to 0.7 s |
+| Mental Omega | 32 MB, 3.1 MB | 42 to 78 | 19 to 23 | 5 to 18 | 1.0 to 1.3 s |
 
-The frames from the snapshot to the moment asked for come on top: up to a minute of the match, 1.3 seconds in the 25-minute one. A snapshot is taken in one go, so in a large match the picture stands still for a few frames once a minute.
+There were four to nine slices, and the one frame lasted up to 45 ms in place of 22.
+
+The frames from the snapshot to the moment asked for come on top: up to a minute of the match, 1.3 seconds in a 25-minute one.
 
 A match that is won or lost ends the game with the score screen. In a recording the last frame comes first: the replay pauses there, so that it can still go back, and the score screen follows when it is resumed.
 
-`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-timeline-pictures.txt` shows the bar, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
+`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-snapshot-slices.txt` does so with snapshots collected in slices, `playback-timeline-pictures.txt` shows the bar, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
 
 ## Playback
 

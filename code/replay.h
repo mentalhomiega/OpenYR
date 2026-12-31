@@ -100,6 +100,14 @@ void Replay_Release(void);
 // Called once per pass of the main loop. False when a match watched live has no frame ready to run.
 bool Replay_Serve_Playback(void);
 
+// A recording that plays keeps the state of the match now and then, to go back to. The main loop has it collected in slices
+// between the draws while it waits for the end of a frame: Begin once the frame has run, which returns how much longer the frame
+// should last, Collect in every turn of the wait, and Finish before anything of the match changes. Times are in nanoseconds, and
+// each does nothing when no state is due.
+std::int64_t Replay_Begin_Snapshot(std::int64_t left);
+void Replay_Collect_Snapshot(std::int64_t end);
+void Replay_Finish_Snapshot(void);
+
 // True while the watcher skips ahead, or a match watched live gets back to its host. The frames then run without the frame
 // limit, most of them are not drawn, and sounds are left out.
 bool Replay_Is_Catching_Up(void);

@@ -295,7 +295,6 @@ Not finished:
   behaves differently from the original, tell us its name and what it should do.
 - The classic menus are hidden until we rework them.
 - Start positions on a random map are not numbered in the lobby.
-- The timeline of a replay keeps a state of the match once a minute, which can cost a short hitch.
 
 Mental Omega:
 

@@ -125,6 +125,47 @@ void Check_Same_Bytes(void)
 }
 
 
+void Check_Slices(void)
+{
+	std::vector<Section> sections = Make_Sections(60);
+	std::vector<unsigned char> const whole = In_One_Pass(sections);
+	auto const now = std::chrono::steady_clock::time_point::min();
+
+	SavePartsClass alone;
+	Add_Sections(alone, sections);
+	int slices = 0;
+	bool good = true;
+	for (; !alone.Is_Collected(); slices++) {
+		good = alone.Collect(0, now) && good;
+	}
+	std::vector<unsigned char> joined;
+	alone.Join(joined);
+	Check(good && slices == 60 && joined == whole, "a slice without time collects one part, and the slices make the same bytes");
+
+	bool same = true;
+	for (int helpers = 1; helpers <= 5; helpers++) {
+		SavePartsClass parts;
+		Add_Sections(parts, sections);
+		for (slices = 0; !parts.Is_Collected(); slices++) {
+			good = parts.Collect(helpers, now) && good;
+		}
+		same = slices <= 60 && slices >= 60 / (helpers + 1) && same;
+		joined.clear();
+		parts.Join(joined);
+		same = joined == whole && same;
+	}
+	Check(good && same, "and so do the slices of several threads");
+
+	SavePartsClass rest;
+	Add_Sections(rest, sections);
+	rest.Collect(0, now);
+	good = !rest.Is_Collected() && rest.Collect(3) && rest.Is_Collected();
+	joined.clear();
+	rest.Join(joined);
+	Check(good && joined == whole, "what is left can be collected at once");
+}
+
+
 void Check_Failure(void)
 {
 	SavePartsClass parts;
@@ -135,6 +176,17 @@ void Check_Failure(void)
 
 	parts.Add([](SavePartClass &, PointerIDTable &) -> bool {throw std::bad_alloc();});
 	Check(!parts.Collect(3), "a part that finds no memory fails the save");
+
+	SavePartsClass later;
+	for (int index = 0; index < 20; index++) {
+		later.Add([index](SavePartClass &, PointerIDTable &) {return(index != 7);});
+	}
+	int slices = 0;
+	while (!later.Is_Collected()) {
+		later.Collect(0, std::chrono::steady_clock::time_point::min());
+		slices++;
+	}
+	Check(slices == 8 && !later.Collect(0), "a slice that fails ends the save");
 }
 
 }
@@ -143,6 +195,7 @@ void Check_Failure(void)
 int main(void)
 {
 	Check_Same_Bytes();
+	Check_Slices();
 	Check_Failure();
 	std::printf("%d failures\n", Failures);
 	return(Failures == 0 ? 0 : 1);
