@@ -287,7 +287,8 @@ class EventClass
 		} Data;
 
 		//-------------- Constructors ---------------------
-		EventClass(void) {Type = EMPTY;};
+		// Clears every byte: events are compared and recorded whole, and the data of most types is shorter than the union.
+		EventClass(void) {std::memset(this, 0, sizeof(*this)); Type = EMPTY;}
 		EventClass(int index, SpecialClass data);
 		EventClass(int index, unsigned char type, TargetClass target);
 		EventClass(int index, unsigned char type);

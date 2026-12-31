@@ -286,6 +286,7 @@ namespace {
  *   06/25/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, SpecialClass data)
+	: EventClass()
 {
 	if (index >= 0) {
 		ID = index;
@@ -318,6 +319,7 @@ EventClass::EventClass(int index, SpecialClass data)
  *   06/25/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, TargetClass target)
+	: EventClass()
 {
 #ifdef _DEBUG
 	DebugString("Adding event %s\n", EventNames[type]);
@@ -345,6 +347,7 @@ EventClass::EventClass(int index, unsigned char type, TargetClass target)
 /// <param name="type">The event type to construct.</param>
 /// <param name="cell">The cell that this event is to apply to.</param>
 EventClass::EventClass(int index, unsigned char type, Cell const & cell)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -377,6 +380,7 @@ EventClass::EventClass(int index, unsigned char type, Cell const & cell)
  *   12/27/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -406,6 +410,7 @@ EventClass::EventClass(int index, unsigned char type)
  *   12/27/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, int val)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 	if (index >= 0) {
@@ -423,6 +428,7 @@ EventClass::EventClass(int index, unsigned char type, int val)
 
 
 EventClass::EventClass(int index, unsigned char type, xCoord const & where)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -459,6 +465,7 @@ EventClass::EventClass(int index, unsigned char type, xCoord const & where)
  *   12/27/1994 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, TargetClass src, TargetClass dest)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -493,6 +500,7 @@ EventClass::EventClass(int index, unsigned char type, TargetClass src, TargetCla
  *   05/19/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, AnimType anim, HousesType owner, Coord const & coord)
+	: EventClass()
 {
 	DebugString("Adding event ANIMATION\n");
 
@@ -542,6 +550,7 @@ EventClass::EventClass(int index, TargetClass src, MissionType mission, TargetCl
 /// Builds an event of the given type that carries one mega mission's fields (a planned order or a MEGAMISSION).
 /// </summary>
 EventClass::EventClass(int index, unsigned char type, xTargetClass const & src, MissionType mission, xTargetClass const & target, xTargetClass const & destination)
+	: EventClass()
 {
 	if (index >= 0) {
 		ID = index;
@@ -585,6 +594,7 @@ EventClass::EventClass(int index, unsigned char type, xTargetClass const & src, 
  *   05/18/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, TargetClass src, MissionType mission, TargetClass target, TargetClass destination, SpeedType speed, MPHType maxspeed)
+	: EventClass()
 {
 	DebugString("Adding event MEGAMISSION_F\n");
 
@@ -626,6 +636,7 @@ EventClass::EventClass(int index, TargetClass src, MissionType mission, TargetCl
  *   05/18/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, RTTIType object, int id)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -647,6 +658,7 @@ EventClass::EventClass(int index, unsigned char type, RTTIType object, int id)
 /// Builds an event that abandons count items of one type, the queued copies first.
 /// </summary>
 EventClass::EventClass(int index, unsigned char type, RTTIType object, int id, int count)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -708,6 +720,7 @@ EventClass::EventClass(int index, unsigned char type, RTTIType object, Cell cons
  * WARNINGS:   none                                                                            *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, RTTIType object, int id, Cell const & cell)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -745,6 +758,7 @@ EventClass::EventClass(int index, unsigned char type, RTTIType object, int id, C
  *   05/18/1995 JLB : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, int id, Cell const & cell)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
@@ -778,6 +792,7 @@ EventClass::EventClass(int index, unsigned char type, int id, Cell const & cell)
  *   11/10/1995 BRR : Created.                                                                 *
  *=============================================================================================*/
 EventClass::EventClass(int index, unsigned char type, void * ptr, unsigned int size)
+	: EventClass()
 {
 	DebugString("Adding event %s\n", EventNames[type]);
 
