@@ -211,6 +211,12 @@ int main(void)
 			"a spectator keeps no start or team");
 		Check(presenter.State.Slots[0].ColorName == "Spectator" && presenter.State.Slots[0].Swatch.empty(), "a spectator's row shows no colour");
 		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0,0,-1", "a spectator is not remembered for the next lobby");
+		unsigned int const free_color = Player_Color_From_RGB(RGBClass(10, 200, 90));
+		presenter.State.Slots[0].Custom = free_color;
+		presenter.State.Slots[1].Custom = free_color;
+		presenter.Execute(UIIntent{"pickopen", 1, ""});
+		presenter.Execute(UIIntent{"pickok", 0, ""});
+		Check(!presenter.State.Picker.Open && presenter.State.Slots[1].Custom != 0, "the hidden color of a spectator bars nobody from a color");
 		presenter.Execute(UIIntent{"ok", 0, ""});
 		Check(presenter.Choice == UI_SKIRMISH_START && presenter.State.Notice.empty(), "three computers on two teams can start with a spectator");
 
