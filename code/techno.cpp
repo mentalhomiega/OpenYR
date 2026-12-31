@@ -2721,6 +2721,25 @@ bool TechnoClass::Range_Test_Reads_Line(int which) const
 }
 
 
+/// <summary>
+/// Whether a soldier of a computer house in a multiplayer game can take a structure by capture or occupation, which makes an
+/// insignificant structure of a neutral house a target for it (TechnoClass::Evaluate_Object, 0x6F838E).
+/// </summary>
+bool TechnoClass::May_Take_Structure(TechnoClass const * object) const
+{
+	if (House->Is_Human_Player() || Session.Type == GAME_NORMAL || RTTI != RTTI_INFANTRY || object->RTTI != RTTI_BUILDING) {
+		return(false);
+	}
+	InfantryClass const * const infantry = static_cast<InfantryClass const *>(this);
+	// A team that defends the base leaves them alone (0x6F82C5 and 0x6F83E4).
+	if (infantry->Team != NULL && infantry->Team->Class->IsBaseDefense) {
+		return(false);
+	}
+	BuildingClass const * const building = static_cast<BuildingClass const *>(object);
+	return((building->Class->IsNeedsEngineer && infantry->Class->IsEngineer && building->House != House) || building->Can_Be_Occupied_By(infantry));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	// Most candidates of a scan near a base are allies, so they are refused ahead of the other tests.
@@ -2888,20 +2907,12 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 
 	/*
 	**	An insignificant unit is no automatic target for any house. An insignificant building of a passive
-	**	house is one only for a computer house's infantry in a multiplayer game that can capture or occupy it
-	**	(TechnoClass::Evaluate_Object, 0x6F7CA0).
+	**	house is one only for infantry that may take it (TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
 	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
-		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)) {
-		bool capturable = false;
-		if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL && RTTI == RTTI_INFANTRY && object->RTTI == RTTI_BUILDING) {
-			BuildingClass const * building = static_cast<BuildingClass const *>(object);
-			capturable = (((BuildingTypeClass const *)object->TClass)->IsNeedsEngineer && ((InfantryClass const *)this)->Class->IsEngineer && object->House != House)
-				|| building->Can_Be_Occupied_By((InfantryClass const *)this);
-		}
-		if (!capturable) {
-			return(false);
-		}
+		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)
+		&& !May_Take_Structure(object)) {
+		return(false);
 	}
 
 	/*
