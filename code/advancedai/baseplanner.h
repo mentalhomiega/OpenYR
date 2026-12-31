@@ -33,6 +33,11 @@ class BasePlannerClass
 			bool IsMainForce = false;		// No enemy can be reached by land.
 		};
 
+		// Whether the ore in reach is as good as gone, and no other field is free.
+		bool Is_Ore_Gone(void) const {return(IsOreGone);}
+		// Sells a structure the house has no use for any more, when it has no other way to pay for its army.
+		void Sell_For_Army(HouseClass & house);
+
 		// Puts the next structure on the base plan when a construction yard is free.
 		void Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval);
 
@@ -67,6 +72,8 @@ class BasePlannerClass
 			stream.Serialize(OreWorth);
 			stream.Serialize(FarOre);
 			stream.Serialize(FarOreFrame);
+			stream.Serialize(IsOreGone);
+			stream.Serialize(OreGoneFrame);
 			if (stream.Is_Loading()) {
 				Check_Saved_Search();
 			}
@@ -132,4 +139,6 @@ class BasePlannerClass
 		int OreWorth = 0;				// The ore in reach, with far ore counted for less.
 		Cell FarOre = Cell(0, 0);		// Ore that no refinery could be placed near to, or 0,0.
 		int FarOreFrame = 0;
+		bool IsOreGone = false;
+		int OreGoneFrame = 0;
 };

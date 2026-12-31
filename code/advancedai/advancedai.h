@@ -39,6 +39,8 @@ class AdvancedAIClass
 		UnitTypeClass const * Base_Unit_To_Build(void);
 		int Harvesters_Worth_It(void) const {return(Planner.Harvesters_Worth_It());}
 
+		bool Is_Ore_Gone(void) const {return(Planner.Is_Ore_Gone());}
+
 		// Whether it leads the army itself. If not, the house goes on with its teams.
 		bool Leads_Army(void) const {return(Army.Is_In_Command());}
 		// What a factory makes next, or NULL for nothing now.

@@ -5354,6 +5354,11 @@ UrgencyType HouseClass::Check_Raise_Money(void)
 		return(URGENCY_NONE);
 	}
 
+	// Without ore, another harvester would not bring any.
+	if (Leads_Own_Army() && AdvancedAI->Is_Ore_Gone()) {
+		return(URGENCY_NONE);
+	}
+
 	/*
 	 * A house that can make money has its income in hand (gamemd FUN_004f6540).
 	 */

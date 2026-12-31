@@ -62,6 +62,8 @@ With more than 30,000 credits come what the MCV needs, four defenses, four war f
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
 
+When less than 1,500 credits of ore are left in reach of its yards and no other field is free, the house builds no more harvesters and refineries. Once its money is gone as well, it sells its other refineries, then war factories and barracks beyond the first of each, spare power plants and what else its army does not need, one every 13 seconds. The last refinery and the construction yard are sold after 5 more minutes.
+
 When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows. An MCV that finds no room within 4 cells drives on to the nearest place that has it.
 
 A structure on land goes where a free border around it is left. When there is no such place, it goes on any free ground that touches the base. The house does not pick a place in front of a factory's exit, on the straight way between a refinery and the nearest ore, or where the structure would cut the free ground around it in two. A factory also needs free ground in front of its own exit, and a refinery where its harvesters unload. A structure without a place is left out for two minutes.

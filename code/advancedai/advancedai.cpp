@@ -80,6 +80,12 @@ void AdvancedAIClass::AI(void)
 			}
 			break;
 
+		case 9:
+			if (round % 12 == 0) {
+				Planner.Sell_For_Army(House);
+			}
+			break;
+
 		case 10:
 			Army.Scout(House, Knowledge);
 			break;
