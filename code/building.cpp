@@ -3607,7 +3607,8 @@ int BuildingClass::Exit_Object_Toward(TechnoClass * base, Cell const & wanted)
 
 /// <summary>
 /// Releases an aircraft this structure produced: onto a free dock, near the structure during an ion storm, or, with
-/// no free dock, from the edge of the map, then toward the rally point.
+/// no free dock, from the edge of the map, then toward the rally point. An AirportBound aircraft without a free dock is
+/// not released, as it could land nowhere, and its price is paid back.
 /// </summary>
 /// <returns>2 when the aircraft is on the map, 0 when it could not be placed.</returns>
 int BuildingClass::Exit_Aircraft(TechnoClass * base)
@@ -3649,9 +3650,14 @@ int BuildingClass::Exit_Aircraft(TechnoClass * base)
 
 	} else {
 
+		// BuildingClass::KickOutUnit (0x443C60) gives up an AirportBound aircraft here.
+		if (((AircraftClass *)base)->Class->IsAirportBound) {
+			return(0);
+		}
+
 		/*
-		 * The aircraft has a pad to land on, so spawn it at the edge of the
-		 * visible map and let it fly in.
+		 * An aircraft that can land anywhere starts at the edge of the
+		 * visible map and flies in.
 		 */
 		int x = Map.LocalRect.X;
 		cell = Cell(x, -x) + Cell(1, Map.PlayRect.Width) + Cell(Map.LocalRect.Y, Map.LocalRect.Y);
