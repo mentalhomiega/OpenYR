@@ -1,0 +1,14 @@
+; Four Improved computer players on Icebox of Mental Omega. Soldiers of the Chinese one stand on the waiting place beside its refinery.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-miner-turn.txt -SpawnIni src-agent138/tests/autotest/computer-ai-miner-turn-spawn.ini -Mods MentalOmega -Seconds 200 -Uncapped -Filter "aiunits frame|aiunit 4 .* HARV|Exception"
+; Expected: no HARV of house 4 stands on the same cell in more than two listings. Before the fix one waited at 51,106 with nav 52,107 in all of them.
+7500 aiunits
+8100 aiunits
+8700 aiunits
+9300 aiunits
+9900 aiunits
+10500 aiunits
+11100 aiunits
+11700 aiunits
+12300 aiunits
+12900 aiunits
+12910 quit

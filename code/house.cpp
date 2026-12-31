@@ -5647,6 +5647,14 @@ bool HouseClass::Can_Replace_Node(int index) const
 		return(true);
 	}
 
+	// Raids that never pause would keep a computer player without tanks or income, so the Improved one rebuilds its last war factory and refinery under fire.
+	if (Is_Improved_AI() && !Is_Advanced_AI()) {
+		bool const last_factory = btype->ToBuild == RTTI_UNITTYPE && !btype->IsNaval && Factory_Count(RTTI_UNITTYPE) == 0;
+		if (last_factory || (btype->IsRefinery && BQuantity.Value(node.Type) <= 0)) {
+			return(true);
+		}
+	}
+
 	return(LATime + Rule->AIRestrictReplaceTime <= Frame);
 }
 
@@ -5910,6 +5918,15 @@ int HouseClass::AI_Building(void)
 	if (node->Type < STRUCT_FIRST) return(1);
 
 	BuildingTypeClass * b = BuildingTypes[node->Type];
+
+	// A ring of walls stays open where it would shut a way through the base or lock in what stands behind it.
+	if (Is_Improved_AI() && !Is_Advanced_AI() && b->IsWall && node->CellID != Cell(0, 0)) {
+		AdvancedAISites::Survey(*this);
+		if (AdvancedAISites::Is_In_The_Way(*b, node->CellID)) {
+			Base.Nodes.Delete_Index(Base.Nodes.ID(node));
+			return(1);
+		}
+	}
 
 	/*
 	**	Try to build a power plant if there is insufficient power. A house in a power blackout, or
@@ -9722,6 +9739,21 @@ Cell HouseClass::Where_To_Place_Naval_Structure(BuildingTypeClass const & buildi
 
 
 /// <summary>
+/// Does a soldier or vehicle stand where the structure would go?
+/// </summary>
+static bool Is_Site_Occupied(BuildingTypeClass const & type, Cell const & site)
+{
+	for (Cell const * offset = type.Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		ObjectClass const * const occupier = Map[site + *offset].Cell_Occupier();
+		if (occupier != NULL && occupier->Is_Foot()) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Determines where a structure should be placed within the computer's base.
 /// This routine ranks the cells the base occupies with a weight function supplied by the
 /// caller, then works outward from the best of them looking for a spot that is clear, level
@@ -9779,7 +9811,12 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 	int const full_spacing = Rule->AIBaseSpacing + ((buildingtype->ProtectWithWall || buildingtype->WantsExtraSpace) ? 1 : 0);
 
-	bool const keeps_lanes = Is_Advanced_AI();
+	// The Improved Computer AI and the advanced one keep the ways through the base open. The Improved one takes a site in the way when there is no other.
+	bool const keeps_lanes = Is_Improved_AI();
+	Cell site_in_the_way(0, 0);
+
+	// Troops that do not leave the site block the structure for good, so these two look for a site without troops first.
+	Cell site_with_troops(0, 0);
 	if (keeps_lanes) {
 		AdvancedAISites::Survey(*this);
 	}
@@ -9861,9 +9898,18 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 					rect.Height = buildingtype->Height(false) + 2 * spacing;
 
 					if (Map.Is_Area_Available(rect, this) && buildingtype->Legal_Placement(pos, this) &&
-						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos) &&
-						(!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos))) {
-						return(pos);
+						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
+						bool const in_the_way = keeps_lanes && AdvancedAISites::Is_In_The_Way(*buildingtype, pos);
+						bool const occupied = keeps_lanes && Is_Site_Occupied(*buildingtype, pos);
+						if (!in_the_way && !occupied) {
+							return(pos);
+						}
+						if (!in_the_way && site_with_troops == Cell(0, 0)) {
+							site_with_troops = pos;
+						}
+						if (in_the_way && site_in_the_way == Cell(0, 0) && !Is_Advanced_AI()) {
+							site_in_the_way = pos;
+						}
 					}
 
 					pos += step_offsets[facing];
@@ -9874,7 +9920,14 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 		}
 	}
 
-	return(keeps_lanes ? AdvancedAISites::Tight_Place(*this, *buildingtype, func, context) : Cell(0, 0));
+	if (!keeps_lanes) {
+		return(Cell(0, 0));
+	}
+	if (site_with_troops != Cell(0, 0)) {
+		return(site_with_troops);
+	}
+	Cell const tight = AdvancedAISites::Tight_Place(*this, *buildingtype, func, context);
+	return(tight != Cell(0, 0) ? tight : site_in_the_way);
 }
 
 

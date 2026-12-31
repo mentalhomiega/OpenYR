@@ -6890,8 +6890,13 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		}
 	}
 
-	// A FireOnce weapon's firer drops its target after the shot (TechnoClass::Fire, 0x6FDD50).
+	// A FireOnce weapon's firer drops its target after the shot, and its team goes on to its next script line (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsFireOnce) {
+		TeamClass * const team = Is_Foot() ? static_cast<FootClass *>(this)->Team : NULL;
+		if (team != NULL) {
+			team->Assign_Mission_Target(NULL);
+			team->IsNextMission = true;
+		}
 		Assign_Target(NULL);
 	}
 

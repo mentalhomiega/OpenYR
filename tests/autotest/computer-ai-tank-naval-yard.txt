@@ -1,0 +1,12 @@
+; A damaged tank of a computer player near its naval yard, with no repair depot. The yard repairs ships only.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-tank-naval-yard.txt -Map XPowdrKeg.MAP -AICountries 1 -Uncapped -Seconds 100 -Settings "[Settings]`nComputerAI=Improved" -Filter "enterprobe|where MTNK|AUTOTEST enemy|Exception"
+; Expected with Improved: the tank stays on Guard or Area Guard at 400 and 700, and enterprobe lists no MTNK. With Classic, as in the original,
+; the tank takes the Enter mission with GAYARD as its contact and keeps it.
+100 enemy GAYARD 104 71
+110 enemy MTNK 99 78
+120 hurtat 99 78 40
+400 where MTNK
+401 enterprobe
+700 where MTNK
+701 enterprobe
+710 quit

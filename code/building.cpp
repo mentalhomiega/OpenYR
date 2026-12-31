@@ -4075,6 +4075,50 @@ static void Trace_Blocked_Placement(HouseClass const & house, BuildingTypeClass 
 
 
 /// <summary>
+/// Sends the house's idle soldiers and vehicles off the place where a structure should go, to the nearest free cell
+/// outside it. The scatter that Flush_For_Placement orders moves each by one cell, often to another cell of the same
+/// place. The Improved and the advanced computer player do this.
+/// </summary>
+static void Send_Troops_Off_Site(HouseClass const & house, BuildingTypeClass const & type, Cell const & site)
+{
+	constexpr int REACH = 6;
+	Rect const place(site.X, site.Y, type.Width(), type.Height());
+	auto is_on_place = [&](Cell const & cell) {
+		return(place.Is_Point_Within(Point2D(cell.X, cell.Y)));
+	};
+	for (Cell const * offset = type.Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		for (ObjectClass * object = Map[site + *offset].Cell_Occupier(); object != NULL; object = object->Next) {
+			FootClass * const foot = object->As_FootClass();
+			if (foot == NULL || foot->House != &house || foot->IsTethered) {
+				continue;
+			}
+			// One on its way to a cell elsewhere leaves by itself.
+			bool const stays = foot->NavCom == NULL || is_on_place(foot->NavCom->Center_Coord().As_Cell());
+			Cell const here = foot->Get_Cell();
+			for (int ring = 1; stays && ring <= REACH; ring++) {
+				Cell way_out = CELL_NONE;
+				for (int y = -ring; y <= ring && way_out == CELL_NONE; y++) {
+					int const step = std::abs(y) == ring ? 1 : 2 * ring;
+					for (int x = -ring; x <= ring && way_out == CELL_NONE; x += step) {
+						Cell const cell(here.X + x, here.Y + y);
+						bool const outside = Map.In_Radar(cell) && !is_on_place(cell);
+						if (outside && Map[cell].Cell_Occupier() == NULL && foot->Can_Enter_Cell(&Map[cell]) == MOVE_OK && foot->Is_In_Same_Zone(Map[cell].Cell_Coord())) {
+							way_out = cell;
+						}
+					}
+				}
+				if (way_out != CELL_NONE) {
+					foot->Assign_Mission(MISSION_MOVE);
+					foot->Assign_Destination(&Map[way_out]);
+					break;
+				}
+			}
+		}
+	}
+}
+
+
+/// <summary>
 /// Places a structure that a computer house built, where its base plan or placement search puts it. A human player
 /// places their own structures, so this returns 0 for them.
 /// </summary>
@@ -4167,6 +4211,9 @@ int BuildingClass::Exit_Structure(TechnoClass * base)
 			**	A temporary blockage counts against the node. Outside campaign games, a node that
 			**	fails too often is dropped, as BuildingClass::KickOutUnit (0x443C60) does.
 			*/
+			if (House->Is_Improved_AI()) {
+				Send_Troops_Off_Site(*House, *buildingtype, cellnum);
+			}
 			if (node != NULL) {
 				node->Attempts++;
 				if (Session.Type != GAME_NORMAL && node->Attempts > Rule->MaximumBuildingPlacementFailures) {
@@ -13426,6 +13473,10 @@ BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj)
 	static int max_dist = int(CELL_LEPTON_DIAG * 20.0);
 
 	for (int i = 0; i < UnitRepairFacilities.Count(); i++) {
+		// The original sends a damaged tank to a naval yard, and it waits there for good. The Improved and the advanced computer player do not.
+		if (house->Is_Improved_AI() && UnitRepairFacilities[i]->Class->IsNaval != obj->TClass->IsNaval && obj->TClass->MZone != MZONE_AMPHIBIOUS) {
+			continue;
+		}
 		if (UnitRepairFacilities[i]->House == house && obj->Transmit_Message(RADIO_CAN_LOAD, UnitRepairFacilities[i]) != RADIO_STATIC) {
 			int dist = (UnitRepairFacilities[i]->Get_Coord() - obj->Get_Coord()).Gamemd_Length();
 			if (dist < best_dist && dist < max_dist) {

@@ -4202,6 +4202,39 @@ void TeamClass::TMission_SCOUT(TeamMissionClass * mission, bool)
 
 
 /// <summary>
+/// Can the object walk up to the building? A soldier that has to enter a building waits forever at home when the building
+/// stands behind walls or on another island.
+/// </summary>
+static bool Can_Walk_To_Building(FootClass const & foot, BuildingClass const & building)
+{
+	Cell const corner = building.Get_Cell();
+	for (int y = -1; y <= building.Class->Height(); y++) {
+		for (int x = -1; x <= building.Class->Width(); x++) {
+			Cell const cell(corner.X + x, corner.Y + y);
+			if (Map.In_Local_Radar(cell) && foot.Is_In_Same_Zone(cell)) {
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Does the object pass over a building it cannot walk to? The Improved and the advanced computer player's engineers and
+/// spies do.
+/// </summary>
+static bool Skips_Building(FootClass const & foot, BuildingClass const & building)
+{
+	if (!foot.House->Is_Improved_AI() || foot.RTTI != RTTI_INFANTRY) {
+		return(false);
+	}
+	InfantryTypeClass const * const type = static_cast<InfantryClass const &>(foot).Class;
+	return((type->IsEngineer || type->IsCapture) && !Can_Walk_To_Building(foot, building));
+}
+
+
+/// <summary>
 /// Finds the building of a type that best satisfies a targeting property.
 /// This routine is used by the building-with-property team missions to decide what the team
 /// should head for. Buildings of the preferred house qualify, and so do those of houses that are
@@ -4230,7 +4263,7 @@ BuildingClass *Pick_Building_With_Property(BuildingTypeClass *type, HouseClass *
 
 		bool same_house = hptr == house;
 
-		if (ptr->Class == type && (same_house || !unit->House->Is_Ally(ptr->House) || ptr->House->Class->IsMultiplayPassive)) {
+		if (ptr->Class == type && (same_house || !unit->House->Is_Ally(ptr->House) || ptr->House->Class->IsMultiplayPassive) && !Skips_Building(*unit, *ptr)) {
 
 			int dist = -1;
 

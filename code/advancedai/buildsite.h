@@ -16,7 +16,7 @@ class BuildingTypeClass;
 class HouseClass;
 
 
-// Where the advanced computer player may put its structures.
+// Where the Improved and the advanced computer player may put their structures.
 namespace AdvancedAISites
 {
 

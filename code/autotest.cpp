@@ -10254,6 +10254,27 @@ static void Aiscore_Step(StepType const &)
 }
 
 
+// aiunits: one line per vehicle, ship, soldier and aircraft of a computer house that has somewhere to go or something to attack, and per
+// harvester in any case, with its number, so a match runner can follow each one from step to step.
+static void Aiunits_Step(StepType const &)
+{
+	DebugString("AUTOTEST aiunits frame %d\n", Frame);
+	For_Technos(
+		[&](TechnoClass const * techno) {
+			return(techno->Is_Foot() && !techno->IsInLimbo && techno->Strength > 0 && !techno->House->Is_Human_Player() && !techno->House->Class->IsMultiplayPassive
+				&& (static_cast<FootClass const *>(techno)->NavCom != NULL || techno->TarCom != NULL || techno->TClass->IsResourceGatherer));},
+		[&](TechnoClass const * techno) {
+			FootClass const * foot = static_cast<FootClass const *>(techno);
+			Cell const cell = techno->Get_Cell();
+			Cell const nav = Cell_Or_None(foot->NavCom);
+			Cell const target = Cell_Or_None(foot->TarCom);
+			DebugString("AUTOTEST aiunit %d %d %s %d,%d %s nav %d,%d target %d,%d fire %d moving %d team %s\n", Houses.ID(techno->House), techno->ID, techno->TClass->Name(), cell.X, cell.Y,
+				MissionClass::Mission_Name(techno->Get_Mission()), nav.X, nav.Y, target.X, target.Y,
+				foot->TarCom != NULL ? (int)foot->Can_Fire(foot->TarCom, foot->What_Weapon_Should_I_Use(foot->TarCom)) : -1, (int)foot->Locomotion->Is_Moving(), foot->Team != NULL ? foot->Team->Class->Name() : "-");
+		});
+}
+
+
 static std::map<HouseClass const *, int> StanceChanges;
 static std::map<HouseClass const *, int> OwnDamage;
 
@@ -13861,6 +13882,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"plan", Plan_Step},
 		{"aisummary", Aisummary_Step},
 		{"aiscore", Aiscore_Step},
+		{"aiunits", Aiunits_Step},
 		{"aiorder", Aiorder_Step},
 		{"startcheck", Startcheck_Step},
 		{"team", Team_Step},

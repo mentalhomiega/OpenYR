@@ -1,0 +1,46 @@
+; One computer player of America on XPowdrKeg loses its only war factory at 6000 while hits on its base never pause.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-last-factory.txt -Map XPowdrKeg.MAP -AICountries 0 -Uncapped -Seconds 100 -Settings "[Settings]`nComputerAI=Improved" -Filter "BUILDTRACE.*GAWEAP|autotest.*kill|Exception"
+; Expected with Improved: the computer starts and places another GAWEAP after 6000. With Classic, as in the original, it starts none while the hits go on.
+10 buildtrace 1
+6000 aimattacked
+6001 kill GAWEAP
+6100 aimattacked
+6200 aimattacked
+6300 aimattacked
+6400 aimattacked
+6500 aimattacked
+6600 aimattacked
+6700 aimattacked
+6800 aimattacked
+6900 aimattacked
+7000 aimattacked
+7100 aimattacked
+7200 aimattacked
+7300 aimattacked
+7400 aimattacked
+7500 aimattacked
+7600 aimattacked
+7700 aimattacked
+7800 aimattacked
+7900 aimattacked
+8000 aimattacked
+8100 aimattacked
+8200 aimattacked
+8300 aimattacked
+8400 aimattacked
+8500 aimattacked
+8600 aimattacked
+8700 aimattacked
+8800 aimattacked
+8900 aimattacked
+9000 aimattacked
+9100 aimattacked
+9200 aimattacked
+9300 aimattacked
+9400 aimattacked
+9500 aimattacked
+9600 aimattacked
+9700 aimattacked
+9800 aimattacked
+9900 aimattacked
+9910 quit

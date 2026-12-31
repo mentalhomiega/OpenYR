@@ -440,7 +440,7 @@ In a skirmish or multiplayer game, a node that has held a structure is checked w
 - A structure with both [`ResourceGatherer=yes`](/keys/resourcegatherer/) and [`ResourceDestination=yes`](/keys/resourcedestination/), such as the Slave Miner's deployed refinery, is filled only while the house has fewer ore gatherers than its [`AISlaveMinerNumber`](/keys/aislaveminernumber/) entry for its difficulty slot. A slot past the end of the list counts as `0`, which never allows it. Time does not matter.
 - An armed structure, one with a primary weapon, and a power plant are filled at once.
 - A wall is filled only when one of the house's structures stands in one of the eight cells beside it. It is never held back by time.
-- Any other structure, including an unarmed base defense and a construction yard, is held back until [`AIRestrictReplaceTime`](/keys/airestrictreplacetime/) frames have passed since one of the house's structures last took damage from an attacker.
+- Any other structure, including an unarmed base defense and a construction yard, is held back until [`AIRestrictReplaceTime`](/keys/airestrictreplacetime/) frames have passed since one of the house's structures last took damage from an attacker. With the Improved Computer AI, a war factory is filled at once while the house has none, and a refinery while the house has none of its type.
 
 A house with no construction yard builds nothing, so a lost construction yard is not rebuilt by the base planner.
 
