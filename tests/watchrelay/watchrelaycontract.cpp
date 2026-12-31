@@ -503,6 +503,7 @@ void Check_Places(void)
 	TunnelClass tunnel(0);
 	WatchStream::ServerClass match;
 	WatchStream::ServerSettings settings = Relayed_Settings();
+	settings.HelloTime = 200ms;
 	match.Open(settings, Sample_Identity());
 	match.Append(Bytes(100, 1));
 	WatchRelayHostClass host;
@@ -511,6 +512,22 @@ void Check_Places(void)
 	host.Admit(2001, KEY, "Dora[1]");
 	host.Admit(2002, KEY + 1, "dORA{1}");
 	Check(host.Watching().size() == 1, "a name in another case takes no second place");
+
+	// Says that it is there, but never Hello, and never that it got something.
+	host.Admit(2003, KEY + 2, "Mute");
+	TunnelSocketClass mute;
+	mute.Open("127.0.0.1", tunnel.Port, 2003);
+	auto const is_there = [&host](void) {
+		std::vector<std::string> const people = host.Watching();
+		return(std::find(people.begin(), people.end(), "Mute") != people.end());
+	};
+	Clock::time_point const begin = Clock::now();
+	while (is_there() && Clock::now() - begin < 30s) {
+		mute.Send(1000, RelayLinkClass(KEY + 2, Clock::now()).Next_Packet(Clock::now(), 0));
+		std::this_thread::sleep_for(100ms);
+	}
+	std::printf("   it kept its place for %.1f s\n", std::chrono::duration<double>(Clock::now() - begin).count());
+	Check(!is_there(), "one whom the match does not serve loses the place");
 }
 
 

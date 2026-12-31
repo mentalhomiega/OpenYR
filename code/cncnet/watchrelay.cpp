@@ -18,6 +18,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <optional>
 #include <string_view>
 #include <utility>
 
@@ -48,6 +49,9 @@ constexpr int CONNECT_TIME_MS = 200;
 
 // The most that one read of packed bytes may unpack to.
 constexpr std::size_t UNPACK_LIMIT = 32 * 1024 * 1024;
+
+// Somebody whom the match no longer serves, while it goes on, has this long to take what is under way and then loses the place.
+constexpr std::chrono::milliseconds LEAVE_TIME{10000};
 
 // The links end by themselves after this once both sides have nothing more to say.
 constexpr std::chrono::milliseconds CLOSE_TIME{3000};
@@ -192,7 +196,9 @@ struct WatchRelayHostClass::ConnectionType
 
 	WatchStream::SplitterClass Messages;
 	bool IsMatchOver = false;		// The match has sent everything, or its connection ended.
+	bool HasAll = false;			// The match has sent everything up to the end of its recording.
 	bool WasRemoved = false;
+	std::optional<Clock::time_point> LeaveBy;
 
 	bool Pump(uint16_t match_port, Clock::time_point now);
 	bool Take_Greeting(Bytes const & arrived);
@@ -277,6 +283,12 @@ bool WatchRelayHostClass::ConnectionType::Pump(uint16_t match_port, Clock::time_
 			Link.Finish();
 		}
 	}
+	if (IsMatchOver && !HasAll && match_port != 0) {
+		LeaveBy = LeaveBy.value_or(now + LEAVE_TIME);
+		if (now >= *LeaveBy) {
+			return(false);
+		}
+	}
 	return(!Link.Is_Delivered() && !Link.At_End());
 }
 
@@ -302,6 +314,7 @@ void WatchRelayHostClass::ConnectionType::Read_Match(void)
 			if (type == WatchStream::MessageType::END) {
 				IsMatchOver = true;
 				WasRemoved = payload == WatchStream::Bytes{static_cast<std::uint8_t>(WatchStream::EndType::REMOVED)};
+				HasAll = !WasRemoved;
 			}
 		}
 	}
