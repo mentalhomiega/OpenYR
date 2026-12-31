@@ -15,21 +15,17 @@
 
 #include "phobosevent.h"
 
-#include "_rules.h"
 #include "attacheffect.h"
 #include "globals.h"
 #include "house.h"
 #include "mapvariables.h"
-#include "rules.h"
+#include "phobosteamtarget.h"
 #include "scenario.h"
 #include "techno.h"
 #include "techtype.h"
 #include "tevent.h"
 
-#include <algorithm>
 #include <cstdlib>
-#include <string>
-#include <vector>
 
 
 namespace {
@@ -108,20 +104,6 @@ bool House_Owns_Named_Type(TEventClass & event)
 
 
 /// <summary>
-/// Is the object one of the list of [AITargetTypes] whose index the event's text gives?
-/// </summary>
-bool Is_In_Named_List(TEventClass const & event, TechnoClass const & techno)
-{
-	int const index = std::atoi(event.TechnoName);
-	if (index < 0 || index >= (int)Rule->AITargetTypeLists.size()) {
-		return(false);
-	}
-	std::vector<std::string> const & names = Rule->AITargetTypeLists[index];
-	return(std::any_of(names.begin(), names.end(), [&techno](std::string const & name) { return(stricmp(name.c_str(), techno.TClass->Name()) == 0); }));
-}
-
-
-/// <summary>
 /// Is the owner of the object the house that the event asks for: -2 for the trigger's own, -1 for any, or the number of a
 /// house? A number that no house has asks for any house as well.
 /// </summary>
@@ -147,7 +129,7 @@ bool Phobos_Event_Holds(TEventClass & event, TEventType sprung, HouseClass const
 		case 601: return(House_Owns_Named_Type(event));
 		case 602: return(!House_Owns_Named_Type(event));
 		case 604: return(techno != NULL && techno->TClass == event.Named_Techno_Type() && Belongs_To_Named_House(event, *techno, house));
-		case 605: return(techno != NULL && Is_In_Named_List(event, *techno) && Belongs_To_Named_House(event, *techno, house));
+		case 605: return(techno != NULL && Is_In_Target_List(*techno->TClass, std::atoi(event.TechnoName)) && Belongs_To_Named_House(event, *techno, house));
 		case PHOBOS_EVENT_EFFECT_ATTACHED: return(techno != NULL && techno->AttachedEffects.Phobos.Has_Active(event.TechnoName));
 		default: return(false);
 	}
