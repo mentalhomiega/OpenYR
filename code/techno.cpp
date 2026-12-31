@@ -7245,8 +7245,9 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 
 
 /// <summary>
-/// The last step of the action over an object: an attack on an Immune=yes object becomes the no-move action
-/// (the ends of 0x51E3B0, 0x73FD50, 0x417CC0 and 0x447210).
+/// The last step of the action over an object: an attack on an Immune=yes object becomes the no-move action, and the
+/// no-move action over a vehicle disguised as a tree becomes a move, so the cursor does not give the vehicle away
+/// (the ends of 0x51E3B0, 0x73FD50 and 0x417CC0).
 /// </summary>
 /// <param name="object">The object under the cursor.</param>
 /// <param name="action">The action decided so far.</param>
@@ -7254,6 +7255,9 @@ ActionType TechnoClass::Refuse_Immune_Target(ObjectClass const & object, ActionT
 {
 	if (action == ACTION_ATTACK && object.Class_Of() != NULL && object.Class_Of()->IsImmune) {
 		return(ACTION_NOMOVE);
+	}
+	if (action == ACTION_NOMOVE && Is_Foot() && object.RTTI == RTTI_UNIT && static_cast<UnitClass const &>(object).Is_Disguised_As(House)) {
+		return(ACTION_MOVE);
 	}
 	return(action);
 }
