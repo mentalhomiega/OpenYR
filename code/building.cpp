@@ -14763,8 +14763,8 @@ bool BuildingClass::Is_Prism_Firer(void) const
 
 /// <summary>
 /// Counts the infantry charging this structure (the list BuildingClass::Overpowerers holds in
-/// gamemd): those targeting it with an ElectricAssault second weapon whose house is this
-/// structure's or an ally of it.
+/// gamemd): those targeting it from within range with an ElectricAssault second weapon whose
+/// house is this structure's or an ally of it.
 /// </summary>
 int BuildingClass::Overpowerer_Count(void) const
 {
@@ -14773,7 +14773,11 @@ int BuildingClass::Overpowerer_Count(void) const
 			return(false);
 		}
 		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
-		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House)));
+		if (weapon == NULL || weapon->WarheadPtr == NULL || !weapon->WarheadPtr->IsElectricAssault || (infantry->House != House && !infantry->House->Is_Ally(House))) {
+			return(false);
+		}
+		// gamemd lists a soldier once its charge arrives (BulletClass::Detonate, 0x469210), so one on its way or one whose weapon the armor refuses is not counted.
+		return(weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1));
 	};
 
 	// Only infantry overpower, and Infantry holds the same soldiers as Technos.
