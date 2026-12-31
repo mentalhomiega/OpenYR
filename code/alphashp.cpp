@@ -157,20 +157,7 @@ void AlphaShapeClass::Detach(AbstractClass const * target, bool all)
 
 
 /// <summary>
-/// Flags a shape whose owner the save did not hold, so the next logic frame removes it.
-/// </summary>
-void AlphaShapeClass::Post_Load(void)
-{
-	BASECLASS::Post_Load();
-
-	if (Owner == NULL) {
-		IsToDelete = true;
-	}
-}
-
-
-/// <summary>
-/// Purges the alpha shapes that have been flagged for deletion.
+/// Purges the alpha shapes that have been flagged for deletion, and those whose owner a loaded save did not hold.
 /// This routine is used by the game logic to clean up the shapes whose owning object has
 /// gone away, and to ensure the brightness table exists before any drawing is attempted.
 /// </summary>
@@ -181,7 +168,7 @@ void AlphaShapeClass::Update_All(void)
 	}
 
 	for (int i = AlphaShapes.Count() - 1; i >= 0; i--) {
-		if (AlphaShapes[i]->IsToDelete) {
+		if (AlphaShapes[i]->IsToDelete || AlphaShapes[i]->Owner == NULL) {
 			delete AlphaShapes[i];
 		}
 	}
