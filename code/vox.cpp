@@ -1284,23 +1284,26 @@ static int Eva_Priority_Named(std::string const & name)
 }
 
 
+// Compares without case.
+static bool Is_One_Of(std::string const & name, std::initializer_list<char const *> lines)
+{
+	return(std::any_of(lines.begin(), lines.end(), [&name](char const * line) {return(_stricmp(name.c_str(), line) == 0);}));
+}
+
+
 // The lines with which the missions of Yuri's Revenge, Red Alert 2 and Mental Omega report a completed objective.
 static bool Is_Stock_Objective_Line(std::string const & name)
 {
-	static char const * const NAMES[] = {"EVA_ObjectiveComplete", "EVA_PrimaryObjectiveAchieved", "EVA_SecondaryObjectiveAchieved",
-		"EVA_TertiaryObjectiveAchieved", "EVA_QuaternaryObjectiveAchieved"};
-	return(std::any_of(std::begin(NAMES), std::end(NAMES), [&name](char const * stock) {return(_stricmp(name.c_str(), stock) == 0);}));
+	return(Is_One_Of(name, {"EVA_ObjectiveComplete", "EVA_PrimaryObjectiveAchieved", "EVA_SecondaryObjectiveAchieved",
+		"EVA_TertiaryObjectiveAchieved", "EVA_QuaternaryObjectiveAchieved"}));
 }
 
 
 // Does each call of the line tell the player something new, such as another finished building or another defeated player?
 static bool Is_News_Line(std::string const & name)
 {
-	static char const * const NEWS[] = {
-		"EVA_ConstructionComplete", "EVA_UnitReady", "EVA_NewConstructionOptions",
-		"EVA_PlayerDefeated", "EVA_PlayerResigned", "EVA_AllianceFormed", "EVA_AllianceBroken"
-	};
-	return(std::any_of(std::begin(NEWS), std::end(NEWS), [&name](char const * news) {return(stricmp(name.c_str(), news) == 0);}));
+	return(Is_One_Of(name, {"EVA_ConstructionComplete", "EVA_UnitReady", "EVA_NewConstructionOptions",
+		"EVA_PlayerDefeated", "EVA_PlayerResigned", "EVA_AllianceFormed", "EVA_AllianceBroken"}));
 }
 
 
