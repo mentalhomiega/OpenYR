@@ -175,6 +175,9 @@ namespace WatchStream
 		// How long each piece of the match is held back.
 		std::chrono::milliseconds Delay{180000};
 
+		// A relay on this machine brings every spectator, so their address tells nothing about them. It keeps out those who were removed.
+		bool IsRelayed = false;
+
 		int WatcherLimit = WATCHER_LIMIT;
 		int WatchersPerAddress = WATCHERS_PER_ADDRESS;
 

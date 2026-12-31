@@ -31,7 +31,7 @@
 			<div class="row spectator" data-for="one : spectators">
 				<span class="col-name">{{one.name}}</span>
 				<span class="col-address">{{one.address}}</span>
-				<span class="col-action"><button data-attr-id="'remove-' + one.id" tip="Stops the view of this spectator. Nobody at this address can watch the match again." data-event-click="queue('removespectator', one.id)">Remove</button></span>
+				<span class="col-action"><button data-attr-id="'remove-' + one.id" tip="Stops the view of this spectator. This person cannot watch the match again." data-event-click="queue('removespectator', one.id)">Remove</button></span>
 			</div>
 			<div class="nobody" data-if="spectators.size == 0">Nobody is watching.</div>
 		</div>

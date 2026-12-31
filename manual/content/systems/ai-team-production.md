@@ -139,12 +139,13 @@ The new teams fill themselves from objects the house owns. A computer house [ord
 
 The countdown first runs for `175 * <the house's position in the house list> + TeamDelays` [frames](/glossary/#frame), so houses do not all run their pass on the same frame. After every pass it restarts at [`TeamDelays`](/keys/teamdelays/) alone.
 
-Every house runs the pass, computer or human. The pass reaches the AI triggers only while both of these hold:
+Every house runs the pass, computer or human. The pass reaches the AI triggers only while all of these hold:
 
+- the house is a computer house and its country has no `MultiplayPassive=yes`;
 - a roll from `1` to `100` comes out at or below the house's [`RatioAITriggerTeam`](/keys/ratioaitriggerteam/);
 - the house's AI-trigger switch is on.
 
-If either fails, the pass raises no team and the countdown restarts. A failed roll does not raise some other kind of team instead.
+If one fails, the pass raises no team and the countdown restarts. A failed roll does not raise some other kind of team instead.
 
 The switch starts off for every house. Four events change it:
 
@@ -159,7 +160,7 @@ The switch starts off for every house. Four events change it:
 A computer house that starts a skirmish or multiplayer game with a base already placed by the map never draws an AI trigger. It draws them once one of its MCVs deploys, or a map trigger action turns the switch on.
 :::
 
-The begin action works on a human house as well. That house then raises teams from AI triggers like a computer house, but orders no production to fill them.
+The begin action also turns the switch of a human house on, but that house raises no teams from AI triggers while a person plays it.
 
 ### The Improved Computer AI
 

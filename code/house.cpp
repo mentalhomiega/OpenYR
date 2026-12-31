@@ -178,6 +178,7 @@
 #include "mouse.h"
 #include "mpmode.h"
 #include "overtype.h"
+#include "phobosrules.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
 #include "quarry.h"
@@ -417,6 +418,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Degrades(-1),
 	TeamTime(1),
 	TeamDelay(-1),
+	RepairBaseNodes{-1, -1, -1},
 	TriggerTime(0),
 	SpeakPowerDelay(1),
 	SpeakMoneyDelay(1),
@@ -4608,7 +4610,8 @@ bool HouseClass::Flag_To_Die(char const * reason)
 	if (!IsToWin && !IsToDie && !IsToLose) {
 		IsToDie = true;
 		Log_Game_End(this, "die", reason);
-		Start_Borrowed_Time();
+		// The house is destroyed on its next turn, without the delay of a win or a loss (HouseClass::FlagToDie, 0x4FC980).
+		BorrowedTime = 0;
 	}
 	return(IsToDie);
 }
@@ -5209,7 +5212,7 @@ int HouseClass::Expert_AI(void)
 		}
 	}
 
-	if (Is_Advanced_AI() && AdvancedAI != nullptr && ForcedEnemy == NO_FORCED_ENEMY) {
+	if (Runs_Advanced_AI() && ForcedEnemy == NO_FORCED_ENEMY) {
 		HouseClass const * const main_enemy = AdvancedAI->Main_Enemy(Enemy != HOUSE_NONE ? Houses[Enemy] : NULL);
 		Enemy = main_enemy != NULL ? static_cast<HousesType>(main_enemy->HeapID) : HOUSE_NONE;
 	}
@@ -5839,7 +5842,7 @@ int HouseClass::AI_Building(void)
 	if (ConYards.Count() == 0) return(TICKS_PER_SECOND);
 
 	AI_Plan_Anti_Air();
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		AdvancedAI->Plan_Structure();
 	}
 	BaseNodeClass * node = Next_Buildable_Node();
@@ -6026,7 +6029,7 @@ int HouseClass::AI_Unit(void)
 	}
 	if (BuildUnit != UNIT_NONE) return(TICKS_PER_SECOND);
 
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		if (UnitTypeClass const * base_unit = AdvancedAI->Base_Unit_To_Build()) {
 			BuildUnit = base_unit->HeapID;
 			return(TICKS_PER_SECOND);
@@ -6043,7 +6046,7 @@ int HouseClass::AI_Unit(void)
 	int const target = EconomyRules::Harvester_Target(Is_Advanced_AI() ? AdvancedAIRules::Harvesters_Per_Refinery(by_rules, Available_Money()) : by_rules, ref,
 		Get_First_Acted(Rule->BuildRefinery) != NULL, EconomyRules::Difficulty_Entry(Rule->AISlaveMinerNumber, level));
 	int const gatherers = Count_Resource_Gatherers();
-	int const worth_it = Is_Advanced_AI() && AdvancedAI != nullptr ? AdvancedAI->Harvesters_Worth_It() : target;
+	int const worth_it = Runs_Advanced_AI() ? AdvancedAI->Harvesters_Worth_It() : target;
 
 	/*
 	**	A computer controlled house will try to build a replacement
@@ -7220,6 +7223,18 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	// Ares reads a house's own Degrades in campaign maps only.
 	if (Session.Type == GAME_NORMAL && ini.Is_Present(hname, "Degrades")) {
 		Degrades = ini.Get_Bool(hname, "Degrades", true) ? 1 : 0;
+	}
+
+	// Phobos: a longer list than one entry for each difficulty is ignored.
+	if (ini.Is_Present(hname, "RepairBaseNodes")) {
+		std::vector<std::string> const repairs = Split_List(ini.Get_String(hname, "RepairBaseNodes"), ',', TRIM_SPACE_TAB, false);
+		if (repairs.size() <= DIFF_COUNT) {
+			for (size_t index = 0; index < repairs.size(); index++) {
+				if (!repairs[index].empty()) {
+					RepairBaseNodes[index] = std::strchr("YyTt1", repairs[index][0]) != nullptr ? 1 : 0;
+				}
+			}
+		}
 	}
 
 	// A campaign house the player controls starts with the difficulty's money delta, never below zero (HouseClass::Read_INI, 0x500B40).
@@ -8786,6 +8801,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(TeamTime);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(TeamDelay);
+		stream.Serialize(RepairBaseNodes);
 		stream.Serialize(ForcedEnemy);
 		stream.Serialize(EnemyOnlyMode);
 		stream.Serialize(RadarMode);
@@ -9000,7 +9016,7 @@ void HouseClass::Pick_Enemy_By_Anger(void)
 	}
 
 	// The advanced computer player settles by what it knows who its main enemy is.
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return;
 	}
 	if (mostangry != NULL) {
@@ -9031,6 +9047,16 @@ void HouseClass::Force_Enemy(int enemy)
 int HouseClass::Frames_Between_Teams(void) const
 {
 	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// Tells whether this computer house repairs the structures it builds or receives during a campaign mission (Phobos
+/// RepairBaseNodes): its own answer for the chosen difficulty, or the one in [Basic]. The original game never repairs them.
+/// </summary>
+bool HouseClass::Is_Repairing_Base_Nodes(void) const
+{
+	return(PhobosRules::Set_Or(RepairBaseNodes[Scen->Difficulty], Rule->IsRepairBaseNodes));
 }
 
 
@@ -9719,7 +9745,7 @@ int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, C
 /// <returns>Returns with the cell to build upon, or Cell(0,0) if there is none.</returns>
 Cell HouseClass::Where_To_Place_Naval_Structure(BuildingTypeClass const & buildingtype)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_For_Yard(buildingtype));
 	}
 	BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
@@ -10618,11 +10644,26 @@ bool HouseClass::Is_Advanced_AI(void) const
 
 
 /// <summary>
+/// Whether the advanced computer player plays this house and has had its first turn, which makes AdvancedAI.
+/// </summary>
+bool HouseClass::Runs_Advanced_AI(void) const
+{
+	return(Is_Advanced_AI() && AdvancedAI != nullptr);
+}
+
+
+/// <summary>
 /// Whether the advanced computer player builds and leads the army of this house, which then makes no teams.
 /// </summary>
 bool HouseClass::Leads_Own_Army(void) const
 {
-	return(Is_Advanced_AI() && AdvancedAI != nullptr && AdvancedAI->Leads_Army());
+	return(Runs_Advanced_AI() && AdvancedAI->Leads_Army());
+}
+
+
+HouseClass * HouseClass::Enemy_House(void) const
+{
+	return(Enemy >= HOUSE_FIRST && Enemy < Houses.Count() ? Houses[Enemy] : NULL);
 }
 
 
@@ -10666,7 +10707,7 @@ HouseClass::EnemyForceType HouseClass::Enemy_Force(void) const
 			force.Armor += worth;
 		}
 	};
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		for (SightingType const & sighting : AdvancedAI->What_It_Knows().Sightings()) {
 			if (!sighting.Is_Building() && sighting.Is_Armed() && !sighting.Type->IsSpawned && !sighting.Type->IsResourceGatherer) {
 				add(*sighting.Type, sighting.Place, sighting.Worth());
@@ -11110,10 +11151,11 @@ void HouseClass::Recalc_Radar_Availability(void)
 			radar_on = RadarMode == RADAR_ALWAYS;
 		} else if (RadarMode == RADAR_FREE) {
 			radar_on = !IsRadarBlackout;
-		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
+		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout) {
+			// A scenario's free radar needs no power (0x508E44).
 			if (Scen->IsFreeRadar) {
 				radar_on = true;
-			} else {
+			} else if (Power >= Drain) {
 				for (int i = 0; i < Buildings.Count(); i++) {
 					BuildingClass * b = Buildings[i];
 					if (b && b->House == this && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown && !b->Is_Radar_Jammed()) {
@@ -11588,7 +11630,7 @@ void HouseClass::AI_Super_Weapons(void)
 					case SUPER_SPY_PLANE:
 					case SUPER_PSYCHIC_REVEAL: {
 						bool const reveals = super->Class->Type == SUPER_SPY_PLANE || super->Class->Type == SUPER_PSYCHIC_REVEAL;
-						if (reveals && Is_Advanced_AI() && AdvancedAI != nullptr) {
+						if (reveals && Runs_Advanced_AI()) {
 							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::REVEAL));
 							break;
 						}
@@ -11875,7 +11917,7 @@ AircraftTypeClass const * Paradrop_Plane_Type(HouseClass const * house)
 /// A house with no base has the origin as its starting cell, as gamemd's Fire_ParaDrop does.</returns>
 Cell HouseClass::Pick_Drop_Target(void)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::DROP));
 	}
 	if (PreferredTarget != QUARRY_ANYTHING) {
@@ -11925,7 +11967,7 @@ static Cell Best_Cell_By_Count(DynamicVectorClass<T *> const & objects, CountFn 
 /// infantryman.</returns>
 Cell HouseClass::Pick_Mutator_Target(void)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SOLDIERS));
 	}
 	static Cell const _offsets[10] = {
@@ -11959,7 +12001,7 @@ Cell HouseClass::Pick_Mutator_Target(void)
 /// <returns>Returns with the cell to aim at, or CELL_NONE when no such unit is near anything.</returns>
 Cell HouseClass::Pick_Dominator_Target(void)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::UNITS));
 	}
 	return(Best_Cell_By_Count(Technos, [this](TechnoClass *, Cell const & center) {
@@ -12014,7 +12056,7 @@ Cell HouseClass::Pick_Target_By_Type(QuarryType quarry)
 /// <returns>Returns with the cell to strike, or CELL_NONE when there is none.</returns>
 Cell HouseClass::Pick_Strike_Target(void)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
 	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
@@ -12034,7 +12076,7 @@ Cell HouseClass::Pick_Strike_Target(void)
 /// enemy has nothing to strike.</returns>
 Cell HouseClass::Pick_Ion_Cannon_Target(void)
 {
-	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+	if (Runs_Advanced_AI()) {
 		return(AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::STRIKE));
 	}
 	if (Enemy == HOUSE_NONE) return(CELL_NONE);
@@ -12081,7 +12123,8 @@ Cell HouseClass::Pick_Ion_Cannon_Target(void)
 						value = 4;
 						if (builtype->ToBuild == RTTI_BUILDINGTYPE) {
 							value = Rule->AIIonCannonConYardValue[Difficulty];
-						} else if (builtype->ToBuild == RTTI_UNITTYPE) {
+						} else if (builtype->ToBuild == RTTI_UNITTYPE && !builtype->IsNaval) {
+							// A shipyard is no war factory here and gets the value of its other traits (0x50CD86).
 							value = Rule->AIIonCannonWarFactoryValue[Difficulty];
 						} else if (builtype->Power > builtype->Drain) {
 							value = Rule->AIIonCannonPowerValue[Difficulty];
@@ -13130,7 +13173,7 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 		case AITarget::EnemyBase:
 			if (Enemy == HOUSE_NONE) return(false);
 			cell = Houses[Enemy]->Starting_Cell_Or_Default();
-			if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+			if (Runs_Advanced_AI()) {
 				cell = AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::BASE);
 				if (cell == CELL_NONE) return(false);
 			}

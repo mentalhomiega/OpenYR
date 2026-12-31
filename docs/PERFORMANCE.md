@@ -2477,7 +2477,7 @@ shows such a view.
 
 ### Saves in parts
 
-A replay takes a snapshot every 2,700 frames, and a match saves itself on a timer and when an objective is met. Each
+A match saves itself on a timer and when an objective is met, and a replay takes a snapshot every 2,700 frames. Each
 stopped the game until the whole save was made. `Collect_Save` has up to five threads collect it in parts while the
 game waits, the map's cells in several. Each part numbers its pointers for itself. `CollectedSave::Finish` joins the
 parts and puts in the numbers of the whole save on the thread that packs or writes the file.
@@ -2487,6 +2487,15 @@ Six saves of one frame of `FBURIAL3`, 54 MB each: 90 to 163 ms in one pass, 34 t
 25 ms in parts, and in Mental Omega 43 to 61 ms and 21 to 34 ms, with one wait of 82 ms. The parts need free processors:
 on a PC with some thirty other busy programs 30 more saves waited 7 to 121 ms, half of them under 22 ms, and one save of
 the first series waited 3.8 seconds, which did not come again.
+
+Since Beta 38 a replay collects its snapshot in slices between the draws of one frame ([REPLAYS.md](REPLAYS.md#going-back)),
+and the timed saves of missions and skirmishes are collected in parts and written by another thread as well. A match that is
+played is still collected in one go: a click between two slices would change the selection or the building being placed.
+Six timed saves of a skirmish with eight computer players between frames 3,000 and 8,000 held the game for 50 to 79 ms before,
+with the packing and the writing, and in two runs for 11 to 35 ms now. In Mental Omega it was 84 to 123 ms, and now 17 to
+34 ms, or 40 to 100 ms in a run beside many other programs. Of 240 more states collected in parts at normal priority the
+longest took 123 ms. What made the one save wait 3.8 seconds is not known. Our tests usually run at the lowest priority, where
+other programs can keep a helper thread from its part until Windows gives it a turn, which it does after some four seconds.
 
 The bytes are those of a save made in one pass. The `saveparts` autotest step compares them
 (`tests/autotest/save-parts.txt`), and `tests/saveparts` holds the numbering. A save that the player asks for is still
@@ -2574,3 +2583,53 @@ ran on the PC, so compare the columns and not the times themselves. The numbers 
 | Skirmish on XMP29U2 with one computer player, whole frame | 11.5 | 1.5 | 1.9 |
 
 The `hash` lines, every 100 frames, were the same in all three.
+
+## Freezes on a busy PC, December 2026
+
+Test runs beside many compilers and other games reported a main thread that stood still for five seconds or more. We
+read 97 reports of 30 and 31 December. 35 come from tests that stall the thread on purpose. Of the other 62:
+
+| What the main thread did | Reports |
+|---|---:|
+| File call, mostly a write to our log, in many games in the same seconds | 31 |
+| Wait for the lock of the process heap, in one of our allocations | 13 |
+| Wait or stop inside the graphics driver | 5 |
+| Another wait without processor time | 5 |
+| Ordinary code, without processor time | 4 |
+| Ordinary code, with processor time | 2 |
+| Report without the data to tell | 2 |
+
+The heap lock is a priority inversion. The NVIDIA driver has 14 to 34 threads of idle priority in our process, and they
+allocate from the process heap, as our C runtime does. While threads of higher priority keep every processor busy, Windows
+gives an idle thread no time for four to five seconds. If it holds the heap's lock just then, the main thread waits as long.
+The reports of that time did not name the holder. In the eight whose minidump we could match, idle threads were using the
+heap or waiting for it, so that a driver thread was the holder is likely but not proved.
+
+A small program has the same threads without a game: a main thread that allocates every 16 ms at below normal priority, six
+threads of idle priority that allocate all the time, and 20 busy threads of an idle process, as our compilers are. Six
+runs of 12 seconds each, in turn:
+
+| | Runs with a wait over 1 s | Longest wait of each run, ms |
+|---|---:|---|
+| Threads left alone | 5 of 6 | 13, 4677, 4714, 4725, 10732, 15149 |
+| Threads raised after 150 ms | 0 of 6 | 62, 225, 251, 251, 253, 267 |
+
+So the hang watchdog raises the process's threads of low priority to normal once the main thread has stood still for
+150 ms, and puts them back at its next beat (`threadlift.h`).
+
+We did not get the freeze to come back in the game itself often enough to compare the two there. In 13 runs with the
+threads left alone and 15 with them raised, with 6 or 20 idle threads of ours that allocate and 18 or 20 busy threads
+beside the game, no run had a wait over 1 s.
+
+In a large battle at 1920x1080 without a frame limit, five runs each, a frame took 1.01 to 1.16 ms (mean 1.06) with the
+threads left alone and 1.05 to 1.14 ms (mean 1.09) with the watchdog allowed to raise them. The difference is within the
+spread of the runs. All ten runs ended in the same game state.
+
+A heap of our own for the C runtime did not end the freezes, and we dropped it. The driver also allocates from the process
+heap on the main thread, inside our draw calls, and three reports of a game with a separate heap were such waits. In
+those games we ran three idle threads of our own that allocate, to stand in for the driver's.
+
+Raising the threads does not help when the main thread itself gets no processor, when a thread at normal priority
+gets none, or when the disk is slow. With a program of normal priority on two processors and the game started on those
+two, the main thread waited up to 5.9 s for a driver thread that is not of low priority, and up to 5.6 s with the others
+raised. `stall.txt` tells the first case and the load of the PC; see the crash reports page of the manual.

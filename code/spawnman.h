@@ -82,6 +82,7 @@ class SpawnManagerClass
 		void Lose_Node(NodeType & node);
 		void Release_To_Kamikaze(AircraftClass * unit);
 		void Send_Home(AircraftClass * unit) const;
+		void Take_New_Target(void);
 
 		TechnoClass * Owner = nullptr;
 		AircraftTypeClass * SpawnType = nullptr;

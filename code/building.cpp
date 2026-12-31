@@ -209,7 +209,9 @@
 
 #include <algorithm>
 #include <limits>
+#include <map>
 #include <numeric>
+#include <tuple>
 #include <vector>
 
 
@@ -2464,7 +2466,8 @@ bool BuildingClass::Unlimbo(Coord const & coord, Dir256 dir)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
+		// In a campaign only RepairBaseNodes (Phobos) makes a computer house repair what it builds.
+		if ((Session.Type != GAME_NORMAL || House->Is_Repairing_Base_Nodes()) && !House->Is_Human_Player() && !House->Class->IsMultiplayPassive) {
 			IsToRepair = true;
 		}
 
@@ -3156,10 +3159,11 @@ void BuildingClass::Destroy_Docked_Objects(std::vector<TechnoClass *> const & do
 void BuildingClass::Start_Destroy_Anim(void)
 {
 	// A random DestroyAnim plays where the structure stood, in its house's colors or its Palette= (BuildingClass::Destroy, 0x4415F0).
+	// Its place is the structure's render coordinate (0x441D10), as the art of a DestroyAnim is drawn from the same corner as the structure.
 	if (Class->DestroyAnim.Count() > 0) {
 		AnimTypeClass const * type = Class->DestroyAnim.Pick(Scen->RandomNumber());
 		if (type != NULL) {
-			AnimClass * anim = new AnimClass(type, Center_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			AnimClass * anim = new AnimClass(type, Render_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 			if (anim != NULL) {
 				anim->AlternativeDrawer = Remap_Converter();
 				anim->AlternativeBrightness = Apparent_Brightness();
@@ -3606,7 +3610,8 @@ int BuildingClass::Exit_Object_Toward(TechnoClass * base, Cell const & wanted)
 
 /// <summary>
 /// Releases an aircraft this structure produced: onto a free dock, near the structure during an ion storm, or, with
-/// no free dock, from the edge of the map, then toward the rally point.
+/// no free dock, from the edge of the map, then toward the rally point. An AirportBound aircraft without a free dock is
+/// not released, as it could land nowhere, and its price is paid back.
 /// </summary>
 /// <returns>2 when the aircraft is on the map, 0 when it could not be placed.</returns>
 int BuildingClass::Exit_Aircraft(TechnoClass * base)
@@ -3648,9 +3653,14 @@ int BuildingClass::Exit_Aircraft(TechnoClass * base)
 
 	} else {
 
+		// BuildingClass::KickOutUnit (0x443C60) gives up an AirportBound aircraft here.
+		if (((AircraftClass *)base)->Class->IsAirportBound) {
+			return(0);
+		}
+
 		/*
-		 * The aircraft has a pad to land on, so spawn it at the edge of the
-		 * visible map and let it fly in.
+		 * An aircraft that can land anywhere starts at the edge of the
+		 * visible map and flies in.
 		 */
 		int x = Map.LocalRect.X;
 		cell = Cell(x, -x) + Cell(1, Map.PlayRect.Width) + Cell(Map.LocalRect.Y, Map.LocalRect.Y);
@@ -3929,7 +3939,10 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 			Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
 		}
 
-		if (((FootClass *)base)->NavCom != NULL) {
+		// A soldier that warps already has the rally point as its destination and goes straight to it (0x444CCB). An order to
+		// the exit cell would take the rally point's place.
+		bool const warps_to_rally = base->TClass->IsTeleporter && ((FootClass *)base)->NavCom != NULL;
+		if (((FootClass *)base)->NavCom != NULL && !warps_to_rally) {
 			base->ArchiveTarget = ((FootClass *)base)->NavCom;
 		}
 
@@ -3940,15 +3953,16 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 		}
 
 		base->Assign_Mission(MISSION_MOVE);
-		if (flying_jumpjet == NULL) {
-		base->Assign_Destination(&Map[exitcell]);
+		if (flying_jumpjet == NULL && !warps_to_rally) {
+			base->Assign_Destination(&Map[exitcell]);
 		}
 
 		/*
 		 * When the computer produces infantry, it has the infantry guard
-		 * an area around the spot it should head to.
+		 * an area around the spot it should head to. A soldier out of a
+		 * hospital guards the area too, whoever owns it (0x444D20).
 		 */
-		if (!House->Is_Human_Player()) {
+		if (!House->Is_Human_Player() || Class->IsHospital) {
 			Send_Computer_Unit_To_Guard(base);
 		}
 
@@ -7290,7 +7304,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 											Set_Ref(mover, mover->NearbyObject, NULL);
 											Transmit_Message(RADIO_OVER_OUT, mover);
 										} else {
-											Cell exit = Find_Exit_Cell(mover);
+											Cell const exit = Depot_Exit_Cell(mover);
 											if (exit != CELL_NONE) {
 												mover->Assign_Mission(MISSION_MOVE);
 												mover->Assign_Destination(&Map[exit]);
@@ -7315,7 +7329,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 									if (IsOwnedByPlayer) Speak(VOX_REPAIRING);
 									Status = DURING;
 									// gamemd's Mission_Repair (0x44B780) starts special slot one here, and not the production slot.
-									Begin_Anim(BANIM_SPECIAL_ONE, false);
+									Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
 									End_Anim(BANIM_ACTIVE_ONE);
 									// gamemd's BuildingClass::Mission_Repair (0x44B780) also destroys the idle animation at the repair start.
 									End_Anim(BANIM_IDLE);
@@ -7400,8 +7414,8 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 							case RADIO_ALL_DONE:
 							default:
 								{
-									// Gamemd (Mission_Repair, 0x44BDB2) raises the repair event without a player-control test.
-									if (Submit_Radar_Event(RADAREVENT_REPAIR, Center_Coord().As_Cell()) && IsOwnedByPlayer) Speak(VOX_UNIT_REPAIRED);
+									// Only the local player's own depot raises the event (BuildingClass::Mission_Repair, the test at 0x44BD96).
+									if (IsOwnedByPlayer && Submit_Radar_Event(RADAREVENT_REPAIR, Center_Coord().As_Cell())) Speak(VOX_UNIT_REPAIRED);
 									Return_Bay_Anims_To_Idle();
 									Status = IDLE;
 
@@ -7413,8 +7427,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 										Transmit_Message(RADIO_OVER_OUT, foot);
 										Set_Ref(foot, foot->NearbyObject, NULL);
 									} else {
-										// gamemd (BuildingClass::Mission_Repair, 0x44B780) sends the unit to the depot's rally point when one is set.
-										Cell exit = ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(foot);
+										Cell const exit = Depot_Exit_Cell(foot);
 										if (exit != CELL_NONE) {
 											foot->Assign_Mission(MISSION_MOVE);
 											foot->Assign_Destination(&Map[exit]);
@@ -8643,6 +8656,16 @@ int BuildingClass::Exit_Naval_Object(TechnoClass * base)
 }
 
 
+/// <summary>
+/// Fetches where a depot sends a vehicle it has finished with, repaired or not in need of it: its rally point, or
+/// without one a free cell beside the depot (BuildingClass::Mission_Repair, 0x44B780).
+/// </summary>
+Cell BuildingClass::Depot_Exit_Cell(TechnoClass const * vehicle) const
+{
+	return(ArchiveTarget != NULL ? ArchiveTarget->Center_Coord().As_Cell() : Find_Exit_Cell(vehicle));
+}
+
+
 /***********************************************************************************************
  * BuildingClass::Find_Exit_Cell -- Find a clear location to exit an object from this building *
  *                                                                                             *
@@ -8687,8 +8710,20 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 		}
 	}
 
+	// A ship leaves a yard beside its dock (0x44F12F).
+	if (Class->IsNaval && Class->IsWeaponsFactory) {
+		Cell const dock = Docking_Coord_For(techno).As_Cell();
+		for (Cell const & offset : {Cell(1, 1), Cell(1, 0), Cell(0, 1)}) {
+			Cell const cell = dock + offset;
+			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, false) == MOVE_OK) {
+				return(cell);
+			}
+		}
+	}
+
 	ptr = Class->ExitList;
-	if (ptr != NULL) {
+	// A soldier leaves a hospital by the south side first, then the north, east and west (0x44F31D).
+	if (ptr != NULL && !Class->IsHospital) {
 		while (*ptr != REFRESH_EOL) {
 			Cell cell = origin + *ptr++;
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, false) == MOVE_OK) {
@@ -8700,8 +8735,8 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 		int y1, y2;
 		Cell cell;
 
-		y1 = -1;
-		y2 = Class->Height();
+		y1 = Class->Height();
+		y2 = -1;
 		for (x1 = -1; x1 <= Class->Width(); x1++) {
 			cell = origin + Cell(x1, y1);
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
@@ -8713,8 +8748,8 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 			}
 		}
 
-		x1 = -1;
-		x2 = Class->Width();
+		x1 = Class->Width();
+		x2 = -1;
 		for (y1 = -1; y1 <= Class->Height(); y1++) {
 			cell = origin + Cell(x1, y1);
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
@@ -9046,6 +9081,11 @@ void BuildingClass::Read_INI(CCINIClass const & ini)
 				if (b->Strength > b->Class->MaxStrength-3) b->Strength = b->Class->MaxStrength;
 
 				if (b->Unlimbo(cell, facing)) {
+
+					// A structure of a campaign map keeps the map's own repair setting.
+					if (Session.Type == GAME_NORMAL) {
+						b->IsToRepair = repair;
+					}
 
 					if (b->BuildingLight) {
 						b->BuildingLight->Set_Behavior_Type((LightBehaviorType)spotlight);
@@ -12685,8 +12725,8 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 
 
 /// <summary>
-/// Enters this building in the target tracker under the identity it was saved with, and
-/// lets go of the light source it was tinting the terrain with.
+/// Enters this building in the target tracker under the identity it was saved with. Post_Load_Game finds its light
+/// source again.
 /// </summary>
 void BuildingClass::Post_Load(void)
 {
@@ -12699,10 +12739,45 @@ void BuildingClass::Post_Load(void)
 
 
 /// <summary>
-/// Lists the repair depots of a loaded game. A saved building is made without its type, so its constructor cannot.
+/// Gives each building of a loaded game its light back. A save holds the lights and the buildings, but not which light is whose.
+/// </summary>
+static void Reattach_Building_Lights(void)
+{
+	std::map<std::tuple<int, int, int>, std::vector<BuildingClass *>> unlit;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass * building = Buildings[index];
+		if (building->Class->LightIntensity != 0 && building->LightSource == NULL) {
+			Coord const center = building->Center_Coord();
+			unlit[{center.X, center.Y, center.Z}].push_back(building);
+		}
+	}
+
+	for (int index = 0; index < LightSources.Count(); index++) {
+		LightSourceClass * light = LightSources[index];
+		auto const found = unlit.find({light->Position.X, light->Position.Y, light->Position.Z});
+		if (found == unlit.end()) {
+			continue;
+		}
+		// The light of radiation can lie on the same spot, so the light must also be the one the building's type makes.
+		for (BuildingClass * building : found->second) {
+			BuildingTypeClass const & type = *building->Class;
+			if (building->LightSource == NULL && light->Visibility == type.LightVisibility && light->Intensity == type.LightIntensity
+				&& light->RedTint == type.LightRedTint && light->GreenTint == type.LightGreenTint && light->BlueTint == type.LightBlueTint) {
+				building->LightSource = light;
+				break;
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// Lists the repair depots of a loaded game and gives the buildings their lights. A saved building is made without its type, so its constructor cannot.
 /// </summary>
 void BuildingClass::Post_Load_Game(void)
 {
+	Reattach_Building_Lights();
+
 	UnitRepairFacilities.Clear();
 	for (int index = 0; index < Buildings.Count(); index++) {
 		if (Buildings[index]->Class->IsCanUnitRepair) {

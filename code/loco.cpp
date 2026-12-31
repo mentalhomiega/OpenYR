@@ -289,7 +289,10 @@ void LocomotionClass::Serialize(SaveStreamClass & stream)
 {
 	stream.Serialize(LinkedTo);
 	stream.Serialize(IsPowered);
-	stream.Serialize(Dirty);
+	// A save clears it, so it says when the game was last saved and nothing about the play.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(Dirty);
+	}
 }
 
 

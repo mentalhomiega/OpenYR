@@ -1,6 +1,6 @@
-; Needs Mental Omega. The Allied Epilogue has a blank briefing, so the mission starts at once instead of waiting on a black page with a
-; Resume Mission button; the pause menu's briefing page says that there is none.
-; Expected: no "resume" button before frame 30, the frame steps run, and "AUTOTEST text #page This mission has no briefing.".
+; Needs Mental Omega. The Allied Epilogue has a blank briefing, so the mission starts at once instead of waiting on a page of its own;
+; the pause menu's briefing window says that there is none.
+; Expected: no "resume" button before frame 30, the frame steps run, and "AUTOTEST text #briefing .text This mission has no briefing.".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mission-no-briefing-mo.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 180 -Filter "UISCRIPT|AUTOTEST (text|frame)"
 ui waitfor backdrop
 ui waitbutton Single Player 90
@@ -17,6 +17,6 @@ ui waitfor briefing 100
 ui wait 800
 ui press Restate Briefing
 ui wait 3000
-ui text #page
+ui text #briefing .text
 ui shot nobriefing
 ui quit

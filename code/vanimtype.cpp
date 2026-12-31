@@ -14,6 +14,7 @@
 #include "animtype.h"
 #include "ccfile.h"
 #include "ccini.h"
+#include "computerai.h"
 #include "findmake.h"
 #include "globals.h"
 #include "psystype.h"
@@ -171,7 +172,7 @@ bool VoxelAnimTypeClass::Read_INI(CCINIClass const & ini)
 		Voxel.VoxLib = NULL;
 		if (IsSharesSourceData) {
 			if (ini.Is_Present(IniName, "ShareSource")) {
-				ShareSource = ini.Get_Target(IniName, "ShareSource", TargetClass()).As_TechnoType();
+				ShareSource = TechnoTypeClass::From_Name(ini.Get_String(IniName, "ShareSource").c_str());
 			}
 		} else {
 			char path[512];
@@ -277,7 +278,11 @@ void VoxelAnimTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsNormalized);
 	stream.Serialize(IsTranslucent);
 	stream.Serialize(IsSharesSourceData);
-	// SharedPart, ShareSource -- not kept; a loaded type looks for a model of its own.
+	// An older save does not say what the debris borrows, so its type looks for a model of its own.
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(SharedPart);
+		stream.Serialize(ShareSource);
+	}
 	stream.Serialize(VoxelIndex);
 	stream.Serialize(Duration);
 	stream.Serialize(Elasticity);

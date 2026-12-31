@@ -1,0 +1,38 @@
+; The host of a CnCNet room whose running match cncnet-late-watch.txt comes to watch. The host switches Late Spectators on, waits for
+; cncnet-late-guest.txt to join and accept, and presses Start. The match runs in a child copy with cncnet-late-host-child.txt: the guest's
+; house is defeated on frame 3600, so the spectator gets the part that was still held back, and then the result.
+; Expected in the host's log: "Late spectators can watch", "Watchy asks to watch: verdict 0"; in its match's log "WATCH serving this match",
+; "WATCH the recording ended, decided, spectators 1"; in the log of the spectator's second copy "REPLAY result: MATCH".
+; Start the stand-ins first (no live server is ever used):
+;   python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5
+;   python -I scripts/cncnet_tunnel_relay.py --relay-port 50000
+; Run the three copies at the same time, each from its own copy of the build folder (run_autotest -BinDir), with
+;   -Menus -MenuStyle Modern -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nTunnel=127.0.0.1:50000`nHostMap=XMP29U2.MAP`nNick=Hosty`nMatchArguments=-SYNCLOG -AUTOTEST=<path to the child script>"
+; The guest takes Nick=Guesty and the spectator Nick=Watchy, each with its own child script. The paths have no spaces.
+; Manual: needs the local CnCNet stand-ins started by hand (see above) and two more copies of the build folder.
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host Game
+ui waitfor late-spectators 60
+ui set side0 1
+ui wait 1000
+ui click late-spectators
+ui wait 1000
+ui shot cncnet-late-room
+ui wait 60000
+ui shot cncnet-late-room-full
+ui click go
+ui wait 5000
+ui wait 150000
+ui shot cncnet-late-host-after
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

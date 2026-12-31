@@ -752,11 +752,22 @@ void Test_Load_Before_Renderer(void)
 	Check(fields.Unbounded == 5, "an unmarked setting waits for Settings_Load");
 }
 
+
+void Test_Screen_Size(void)
+{
+	Check(Setting_Screen_Size(1280, 640, -1) == 1280 && Setting_Screen_Size(3840, 640, -1) == 3840, "a screen size is read as written");
+	Check(Setting_Screen_Size(-1, 640, 1920) == -1, "-1 stays, as it follows the desktop");
+	Check(Setting_Screen_Size(640, 640, 1920) == 640 && Setting_Screen_Size(639, 640, 1920) == 1920, "the smallest size is allowed and one below it is not");
+	Check(Setting_Screen_Size(0, 640, 1920) == 1920 && Setting_Screen_Size(-999999999, 640, -1) == -1, "a size of nothing leaves the desktop's");
+	Check(Setting_Screen_Size(999999999, 640, 1920) == 1920, "a size no graphics card can draw leaves the one in use");
+}
+
 }
 
 
 int main(int argc, char * argv[])
 {
+	Test_Screen_Size();
 	Test_Load_Before_Renderer();
 	Test_Load_Save();
 	Test_Rows_And_Greying();

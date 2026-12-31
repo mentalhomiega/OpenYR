@@ -541,6 +541,7 @@ class CellClass : public AbstractClass
 		virtual ClassID Class_ID(void) const override;
 
 		virtual void Serialize(SaveStreamClass & stream) override;
+		void Serialize_Contents(SaveStreamClass & stream);
 		virtual void Post_Load(void) override;
 
 		virtual int What_Am_I(void) const override;

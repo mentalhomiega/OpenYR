@@ -1,0 +1,13 @@
+; A damaged Destroyer (DEST) is repaired at a shipyard (GAYARD) at 82,70. gamemd's BuildingClass::FindExitCell tries the cells beside the
+; dock at +1,+1, +1,0 and 0,+1 first (0x44F12F).
+; Expected: the Destroyer ends at 86,72 with strength 600. Before the fix it left the other way, to 81,69.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/shipyard-exit-cell.txt -Map XMP08T2.MAP -Seconds 120 -Uncapped -Filter "AUTOTEST|Exception"
+30 command CenterBase
+300 own GAYARD 82 70
+304 own DEST 86 73
+306 reveal
+310 damage DEST 200
+320 enter DEST 82 70
+321 sample DEST 20
+1000 where DEST
+1001 quit

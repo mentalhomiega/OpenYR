@@ -7,11 +7,10 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-/* The free color picker. The skirmish and network lobbies link this sheet and use the same markup.
-   The square is 136 dp wide and high (UI_COLOR_FIELD_DP in uicolorpick.h must match it). The panel fits
-   the network lobby's 391 dp frame, so the picker does not need to leave it. */
+/* The free color picker of the room screen (room.rml).
+   The square is 136 dp wide and high (UI_COLOR_FIELD_DP in uicolorpick.h must match it). */
 
-/* The picker covers the lobby while it is open. */
+/* The picker covers the room while it is open. */
 #picker { display: none; position: absolute; z-index: 10; left: 0dp; top: 0dp; right: 0dp; bottom: 0dp; background-color: #000000c0; }
 #picker.open { display: block; }
 #picker-panel { position: absolute; left: 50%; top: 50%; width: 524dp; margin-left: -262dp; margin-top: -183dp; padding: 10dp; background-color: #080810f2; }

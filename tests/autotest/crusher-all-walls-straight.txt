@@ -1,0 +1,334 @@
+; Five Battle Fortresses (BFRT, MovementZone=CrusherAll) cross two rows of concrete wall (GAWALL) at x 62 and 63. gamemd drives such a
+; vehicle straight onto a wall (0x4B355F, 0x4B3FA0) and tips it back on any wall when it has TiltsWhenCrushes (0x4B19D8).
+; Expected: rock lines with a negative "forwards" down to about -0.27 from frame 256. Before the fix it never went below 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/crusher-all-walls-straight.txt -Seconds 120 -Uncapped -Filter "AUTOTEST|Exception"
+30 command CenterBase
+35 reveal
+40 own BFRT 56 46
+41 own BFRT 56 52
+42 own BFRT 56 58
+43 own BFRT 56 64
+44 own BFRT 56 70
+50 ewall GAWALL 62 40
+51 ewall GAWALL 62 41
+52 ewall GAWALL 62 42
+53 ewall GAWALL 62 43
+54 ewall GAWALL 62 44
+55 ewall GAWALL 62 45
+56 ewall GAWALL 62 46
+57 ewall GAWALL 62 47
+58 ewall GAWALL 62 48
+59 ewall GAWALL 62 49
+60 ewall GAWALL 62 50
+61 ewall GAWALL 62 51
+62 ewall GAWALL 62 52
+63 ewall GAWALL 62 53
+64 ewall GAWALL 62 54
+65 ewall GAWALL 62 55
+66 ewall GAWALL 62 56
+67 ewall GAWALL 62 57
+68 ewall GAWALL 62 58
+69 ewall GAWALL 62 59
+70 ewall GAWALL 62 60
+71 ewall GAWALL 62 61
+72 ewall GAWALL 62 62
+73 ewall GAWALL 62 63
+74 ewall GAWALL 62 64
+75 ewall GAWALL 62 65
+76 ewall GAWALL 62 66
+77 ewall GAWALL 62 67
+78 ewall GAWALL 62 68
+79 ewall GAWALL 62 69
+80 ewall GAWALL 62 70
+81 ewall GAWALL 62 71
+82 ewall GAWALL 62 72
+83 ewall GAWALL 62 73
+84 ewall GAWALL 62 74
+85 ewall GAWALL 63 40
+86 ewall GAWALL 63 41
+87 ewall GAWALL 63 42
+88 ewall GAWALL 63 43
+89 ewall GAWALL 63 44
+90 ewall GAWALL 63 45
+91 ewall GAWALL 63 46
+92 ewall GAWALL 63 47
+93 ewall GAWALL 63 48
+94 ewall GAWALL 63 49
+95 ewall GAWALL 63 50
+96 ewall GAWALL 63 51
+97 ewall GAWALL 63 52
+98 ewall GAWALL 63 53
+99 ewall GAWALL 63 54
+100 ewall GAWALL 63 55
+101 ewall GAWALL 63 56
+102 ewall GAWALL 63 57
+103 ewall GAWALL 63 58
+104 ewall GAWALL 63 59
+105 ewall GAWALL 63 60
+106 ewall GAWALL 63 61
+107 ewall GAWALL 63 62
+108 ewall GAWALL 63 63
+109 ewall GAWALL 63 64
+110 ewall GAWALL 63 65
+111 ewall GAWALL 63 66
+112 ewall GAWALL 63 67
+113 ewall GAWALL 63 68
+114 ewall GAWALL 63 69
+115 ewall GAWALL 63 70
+116 ewall GAWALL 63 71
+117 ewall GAWALL 63 72
+118 ewall GAWALL 63 73
+119 ewall GAWALL 63 74
+130 sample BFRT 2
+131 move BFRT 72 57
+200 rock BFRT
+202 rock BFRT
+204 rock BFRT
+206 rock BFRT
+208 rock BFRT
+210 rock BFRT
+212 rock BFRT
+214 rock BFRT
+216 rock BFRT
+218 rock BFRT
+220 rock BFRT
+222 rock BFRT
+224 rock BFRT
+226 rock BFRT
+228 rock BFRT
+230 rock BFRT
+232 rock BFRT
+234 rock BFRT
+236 rock BFRT
+238 rock BFRT
+240 rock BFRT
+242 rock BFRT
+244 rock BFRT
+246 rock BFRT
+248 rock BFRT
+250 rock BFRT
+252 rock BFRT
+254 rock BFRT
+256 rock BFRT
+258 rock BFRT
+260 rock BFRT
+262 rock BFRT
+264 rock BFRT
+266 rock BFRT
+268 rock BFRT
+270 rock BFRT
+272 rock BFRT
+274 rock BFRT
+276 rock BFRT
+278 rock BFRT
+280 rock BFRT
+282 rock BFRT
+284 rock BFRT
+286 rock BFRT
+288 rock BFRT
+290 rock BFRT
+292 rock BFRT
+294 rock BFRT
+296 rock BFRT
+298 rock BFRT
+300 rock BFRT
+302 rock BFRT
+304 rock BFRT
+306 rock BFRT
+308 rock BFRT
+310 rock BFRT
+312 rock BFRT
+314 rock BFRT
+316 rock BFRT
+318 rock BFRT
+320 rock BFRT
+322 rock BFRT
+324 rock BFRT
+326 rock BFRT
+328 rock BFRT
+330 rock BFRT
+332 rock BFRT
+334 rock BFRT
+336 rock BFRT
+338 rock BFRT
+340 rock BFRT
+342 rock BFRT
+344 rock BFRT
+346 rock BFRT
+348 rock BFRT
+350 rock BFRT
+352 rock BFRT
+354 rock BFRT
+356 rock BFRT
+358 rock BFRT
+360 rock BFRT
+362 rock BFRT
+364 rock BFRT
+366 rock BFRT
+368 rock BFRT
+370 rock BFRT
+372 rock BFRT
+374 rock BFRT
+376 rock BFRT
+378 rock BFRT
+380 rock BFRT
+382 rock BFRT
+384 rock BFRT
+386 rock BFRT
+388 rock BFRT
+390 rock BFRT
+392 rock BFRT
+394 rock BFRT
+396 rock BFRT
+398 rock BFRT
+400 rock BFRT
+402 rock BFRT
+404 rock BFRT
+406 rock BFRT
+408 rock BFRT
+410 rock BFRT
+412 rock BFRT
+414 rock BFRT
+416 rock BFRT
+418 rock BFRT
+420 rock BFRT
+422 rock BFRT
+424 rock BFRT
+426 rock BFRT
+428 rock BFRT
+430 rock BFRT
+432 rock BFRT
+434 rock BFRT
+436 rock BFRT
+438 rock BFRT
+440 rock BFRT
+442 rock BFRT
+444 rock BFRT
+446 rock BFRT
+448 rock BFRT
+450 rock BFRT
+452 rock BFRT
+454 rock BFRT
+456 rock BFRT
+458 rock BFRT
+460 rock BFRT
+462 rock BFRT
+464 rock BFRT
+466 rock BFRT
+468 rock BFRT
+470 rock BFRT
+472 rock BFRT
+474 rock BFRT
+476 rock BFRT
+478 rock BFRT
+480 rock BFRT
+482 rock BFRT
+484 rock BFRT
+486 rock BFRT
+488 rock BFRT
+490 rock BFRT
+492 rock BFRT
+494 rock BFRT
+496 rock BFRT
+498 rock BFRT
+500 rock BFRT
+502 rock BFRT
+504 rock BFRT
+506 rock BFRT
+508 rock BFRT
+510 rock BFRT
+512 rock BFRT
+514 rock BFRT
+516 rock BFRT
+518 rock BFRT
+520 rock BFRT
+522 rock BFRT
+524 rock BFRT
+526 rock BFRT
+528 rock BFRT
+530 rock BFRT
+532 rock BFRT
+534 rock BFRT
+536 rock BFRT
+538 rock BFRT
+540 rock BFRT
+542 rock BFRT
+544 rock BFRT
+546 rock BFRT
+548 rock BFRT
+550 rock BFRT
+552 rock BFRT
+554 rock BFRT
+556 rock BFRT
+558 rock BFRT
+560 rock BFRT
+562 rock BFRT
+564 rock BFRT
+566 rock BFRT
+568 rock BFRT
+570 rock BFRT
+572 rock BFRT
+574 rock BFRT
+576 rock BFRT
+578 rock BFRT
+580 rock BFRT
+582 rock BFRT
+584 rock BFRT
+586 rock BFRT
+588 rock BFRT
+590 rock BFRT
+592 rock BFRT
+594 rock BFRT
+596 rock BFRT
+598 rock BFRT
+600 rock BFRT
+602 rock BFRT
+604 rock BFRT
+606 rock BFRT
+608 rock BFRT
+610 rock BFRT
+612 rock BFRT
+614 rock BFRT
+616 rock BFRT
+618 rock BFRT
+620 rock BFRT
+622 rock BFRT
+624 rock BFRT
+626 rock BFRT
+628 rock BFRT
+630 rock BFRT
+632 rock BFRT
+634 rock BFRT
+636 rock BFRT
+638 rock BFRT
+640 rock BFRT
+642 rock BFRT
+644 rock BFRT
+646 rock BFRT
+648 rock BFRT
+650 rock BFRT
+652 rock BFRT
+654 rock BFRT
+656 rock BFRT
+658 rock BFRT
+660 rock BFRT
+662 rock BFRT
+664 rock BFRT
+666 rock BFRT
+668 rock BFRT
+670 rock BFRT
+672 rock BFRT
+674 rock BFRT
+676 rock BFRT
+678 rock BFRT
+680 rock BFRT
+682 rock BFRT
+684 rock BFRT
+686 rock BFRT
+688 rock BFRT
+690 rock BFRT
+692 rock BFRT
+694 rock BFRT
+696 rock BFRT
+698 rock BFRT
+900 quit

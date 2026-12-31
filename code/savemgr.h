@@ -51,8 +51,8 @@ class SaveManagerClass
 		// mission starts, with is_start, and when a saved game is loaded.
 		void Begin_Objective_Saves(bool is_start);
 
-		// Waits until the file of the last objective save is on disk. Call it before listing saves.
-		void Finish_Objective_Save(void);
+		// Waits until the last timed or objective save of a game without other machines is on disk. Call it before reading saves.
+		void Finish_Automatic_Save(void);
 
 		// What a save of the running game is called: the map's name in a skirmish, else the scenario's.
 		static std::string Save_Title(void);
@@ -107,7 +107,7 @@ class SaveManagerClass
 		void Autosave_Service(void);
 		void Quick_Save_Service(void);
 		void Objective_Save_Service(void);
-		void Write_Objective_Save(std::string const & objective);
+		void Write_Automatic_Save(std::string const & file_name, std::string const & description, NoticeType notice);
 		void Process_Pending_Save_Game(void);
 		void Record_Save_Outcome(NoticeType notice, bool saved);
 		void Post_Pending_Notice(void);
@@ -138,10 +138,11 @@ class SaveManagerClass
 		// The name of the objective completed last that no save has been made for, while a save is not allowed.
 		std::string PendingObjective;
 
-		// The write of the last objective save, its file and the mission it is of.
-		std::future<bool> ObjectiveSaveWrite;
-		std::string ObjectiveSaveFile;
-		std::string ObjectiveSaveMission;
+		// The write of the last timed or objective save of a game without other machines, its file and the scenario it is of.
+		std::future<bool> AutomaticSaveWrite;
+		std::string AutomaticSaveFile;
+		std::string AutomaticSaveScenario;
+		NoticeType AutomaticSaveNotice = NoticeType::None;
 
 		// The outcome the frame boundary still owes the message list.
 		NoticeType OutcomeNotice = NoticeType::None;

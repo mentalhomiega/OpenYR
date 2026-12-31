@@ -1,0 +1,16 @@
+; Gather at enemy (53) and Gather at base (54) aim at the house's own enemy, whatever country that enemy plays (gamemd 0x6EF700 and 0x6EFA10
+; read the house list, not the country list). The player is the first house and plays the third country, so a lookup by country finds
+; no enemy: line 53 then ends at once and no line for TSTGE0T or TSTGENT is logged. The team INI is the one of teams-gather-distance.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/teams-gather-country.txt -Country 2 -AICountries 1 -Seconds 120 -Filter "gathers at|Exception"
+; Expected: one "gathers at" line each for TSTGB0T, TSTGE0T and TSTGENT, 20, 20 and 17 cells from the base center.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 spawn MTNK 52 92
+310 teamini teams-gather-distance.ini
+320 team TSTGB0T
+500 spawn MTNK 52 92
+510 team TSTGE0T
+700 spawn MTNK 52 92
+710 team TSTGENT
+900 quit

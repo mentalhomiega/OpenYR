@@ -13,6 +13,7 @@
 #include "ui/screens/cncnetlobby/uicncnetroom.h"
 #include "cncnet/cncnetsession.h"
 #include "cncnet/cncnettext.h"
+#include "cncnet/watchrequest.h"
 #include "ui/rml/rmlview.h"
 #include "strutil.h"
 #include "ui/uiclamp.h"
@@ -206,7 +207,7 @@ void UICnCNetLobbyPresenterClass::Execute(UIIntent const & intent)
 		if (State.CanJoin) {
 			for (CnCNetGameType const & game : Lobby.Games()) {
 				if (CnCNetLobbyClass::Same_Nick(game.HostNick, SelectedHost)) {
-					Choice = UICnCNetLobbyChoice::JOIN;
+					Choice = State.JoinWatches ? UICnCNetLobbyChoice::WATCH : UICnCNetLobbyChoice::JOIN;
 					JoinChannel = game.Listing.RoomChannel;
 					JoinHost = game.HostNick;
 					JoinName = game.Listing.RoomName;
@@ -265,9 +266,6 @@ void UICnCNetLobbyPresenterClass::Rebuild(void)
 			break;
 		case CnCNetStatus::FAILED:
 			State.Status = Lobby.Status_Text();
-			if (State.Status.find("Try again") == std::string::npos) {
-				State.Status += " Trying again shortly.";
-			}
 			break;
 		case CnCNetStatus::OFFLINE:
 			State.Status = "Offline.";
@@ -342,7 +340,8 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 			row.Tip = "This game runs version " + listing.GameVersion + ", so it cannot be joined from this build.";
 		} else if (in_progress) {
 			row.Status = "In progress";
-			row.Tip = "This game has started or the host has locked it.";
+			row.Watchable = CnCNet_Is_Watch_Room(listing.RoomChannel);
+			row.Tip = row.Watchable ? "This match is running. Watching it needs the password the host set." : "This game has started or the host has locked it.";
 		} else if (listing.Locked) {
 			row.Status = "Locked";
 			row.Tip = "The host has locked this game.";
@@ -350,14 +349,15 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 			row.Status = "Full";
 			row.Tip = "Every slot is taken.";
 		} else if (listing.CustomPassword) {
+			row.Joinable = true;
 			row.Status = "Password";
 			row.Tip = "Joining needs the password the host set.";
 		} else {
+			row.Joinable = true;
 			row.Status = "Open";
 			row.Tip = "Hosted by " + game->HostNick + ".";
 		}
 		row.Hover = row.Name + ", map " + row.Map + ", " + row.Players + " players. " + row.Tip;
-		row.Joinable = row.Status == "Open" || row.Status == "Password";
 		row.Selected = CnCNetLobbyClass::Same_Nick(game->HostNick, SelectedHost);
 		if (row.Selected) {
 			State.Game = static_cast<int>(State.Games.size());
@@ -381,21 +381,22 @@ void UICnCNetLobbyPresenterClass::Build_Games(void)
 	UICnCNetGameRow const * selected = State.Game >= 0 ? &State.Games[State.Game] : nullptr;
 	std::string const password_problem = CnCNet_Room_Password_Problem(State.Password);
 	std::string const name_problem = Name_Problem();
-	State.CanJoin = State.Online && name_problem.empty() && selected != nullptr && selected->Joinable && !State.Password.empty() && password_problem.empty();
+	State.CanJoin = State.Online && name_problem.empty() && selected != nullptr && (selected->Joinable || selected->Watchable) && !State.Password.empty() && password_problem.empty();
+	State.JoinWatches = selected != nullptr && selected->Watchable;
 	if (!State.Online) {
 		State.JoinTip = "Not connected.";
 	} else if (!name_problem.empty()) {
 		State.JoinTip = name_problem;
 	} else if (selected == nullptr) {
 		State.JoinTip = "Pick a game in the list first.";
-	} else if (!selected->Joinable) {
+	} else if (!selected->Joinable && !selected->Watchable) {
 		State.JoinTip = selected->Tip;
 	} else if (State.Password.empty()) {
 		State.JoinTip = "Type the game's password first. Test games are private.";
 	} else if (!password_problem.empty()) {
 		State.JoinTip = password_problem;
 	} else {
-		State.JoinTip = "Join " + selected->Name + ".";
+		State.JoinTip = selected->Watchable ? "Watch the running match of " + selected->Name + " with a delay." : "Join " + selected->Name + ".";
 	}
 	State.CanHost = State.Online && name_problem.empty() && !State.Password.empty() && password_problem.empty();
 	State.HostTip = !State.Online ? "Not connected." : !name_problem.empty() ? name_problem : State.Password.empty()
@@ -638,6 +639,7 @@ class UICnCNetLobbyViewClass : public UIRmlViewClass
 				&& model.Bind("canclose", &state.CanClose)
 				&& model.Bind("canignore", &state.CanIgnore)
 				&& model.Bind("ignorelabel", &state.IgnoreLabel)
+				&& model.Bind("joinwatches", &state.JoinWatches)
 				&& model.Bind("jointip", &state.JoinTip)
 				&& model.Bind("hosttip", &state.HostTip));
 		}

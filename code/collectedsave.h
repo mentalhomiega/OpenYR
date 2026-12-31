@@ -12,6 +12,8 @@
 #include "savefile.h"
 #include "saveparts.h"
 
+#include <chrono>
+
 
 /// <summary>
 /// The running game as Collect_Save took it, which is not a save file yet.
@@ -26,3 +28,9 @@ struct CollectedSave
 };
 
 bool Collect_Save(CollectedSave & save, char const * descr);
+
+// The same a slice at a time, for a game that has something else to do in between but does not run a frame of the match.
+// Begin_Save divides the running game into parts. Collect_Save_Until begins no part after that time but collects at least one;
+// save.Parts.Is_Collected() tells when none is left. False when the game could not be taken.
+void Begin_Save(CollectedSave & save, char const * descr);
+bool Collect_Save_Until(CollectedSave & save, std::chrono::steady_clock::time_point until);

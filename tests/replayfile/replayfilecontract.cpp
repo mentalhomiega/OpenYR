@@ -454,7 +454,8 @@ int main(void)
 
 		current = recorded;
 		current.Commit = "feedf00d";
-		Check(ReplayFile::Find_Incompatibility(recorded, current).find("build") != std::string::npos, "another commit refuses it");
+		Check(ReplayFile::Find_Incompatibility(recorded, current).find("another version of OpenYR (build 0123abcd)") != std::string::npos,
+			"another commit refuses it and names the build that made the replay");
 
 		current = recorded;
 		current.Version = 0x010204;

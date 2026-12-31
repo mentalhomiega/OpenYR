@@ -1,8 +1,10 @@
 ; The soldiers of the advanced Computer AI get their orders in the same turns after a load, although the load puts vehicles before infantry in the
 ; list of all objects. An attack of 69 soldiers of both kinds takes more than one second to get its orders. The save falls into its assault.
-; Expected: "hashcheck frame 7399 same" after the load, never "DIFFERS".
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-load-turns.txt -Mods MentalOmega -SpawnIni src-agent148/tests/autotest/advanced-ai-load-turns-spawn.ini -Seconds 240 -Uncapped -Filter "aireason .* assaults|DIFFERS|hashcheck frame 7399|Exception"
-7190 hashcheck 1
-7198 command QuickSave
-7400 command QuickLoad
-7450 quit
+; Expected: the frames played again after the load are all the same, "0 different".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-load-turns.txt -Mods MentalOmega -SpawnIni src-agent148/tests/autotest/advanced-ai-load-turns-spawn.ini -Seconds 240 -Uncapped -Filter "wait timed out|DIFFERS|hashcheck total:|Exception"
+100 waitlog 20000 assaults to
+110 hashcheck 1
+120 command QuickSave
+330 command QuickLoad
+350 hashcheck total
+360 quit

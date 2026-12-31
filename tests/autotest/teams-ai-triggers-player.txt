@@ -1,0 +1,17 @@
+; The game makes teams from its AI triggers for computer houses only: a house a person plays gets none, even when trigger action 74
+; (AI triggers begin) names it (HouseClass::Update, 0x4F8A27-0x4F8A5D). The player has a power plant and a barracks and the rules ask
+; for a team every 200 frames, so without that test the player's house raises base defense teams and takes the player's soldiers into them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/teams-ai-triggers-player.txt -Country 0 -AICountries 1 -Seconds 120 -Filter "AUTOTEST   (trigaction|teams|team )|Exception"
+; Expected: trigaction 74 done, and no team line with "house Americans" at any of the four looks.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+200 rules teams-ai-triggers-player-rules.ini
+210 own GAPOWR 50 88
+220 own GAPILE 54 88
+300 trigaction 74 0 0
+2200 teams
+2600 teams
+3200 teams
+4000 teams
+4010 quit

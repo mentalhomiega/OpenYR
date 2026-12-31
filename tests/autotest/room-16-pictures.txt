@@ -1,0 +1,76 @@
+; Pictures of a room with 16 players, in the skirmish lobby and in a hosted LAN room, with a long player name. Run it in both menu styles at
+; 1024x768, 1920x1080 and 3840x2160 and look at the pictures.
+; Expected: 16 seats in each room, no text wider than its box ("overflow total ... 0"), and the last seat can be reached.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/room-16-pictures.txt -Menus -MenuStyle Modern -Width 1024 -Height 768 -Seconds 150 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST (count|overflow|inside)|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor addcomputer 60
+ui wait 1500
+ui set handle WWWWWWWWWWW
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui wait 1000
+ui count #seats .seat:not(.open)
+ui shot room16-skirmish-top
+ui overflow room16-skirmish
+ui choose side15|Random
+ui focus team15
+ui wait 500
+ui shot room16-skirmish-end
+ui inside team15 reveal
+ui click cancel
+ui waitbutton Campaign 60
+ui key escape
+ui wait 1000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui wait 500
+ui click new
+ui waitfor go 60
+ui wait 1500
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui wait 1000
+ui count #seats .seat:not(.open)
+ui shot room16-lan-top
+ui overflow room16-lan
+ui choose side15|Random
+ui focus team15
+ui wait 500
+ui shot room16-lan-end
+ui inside team15 reveal
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

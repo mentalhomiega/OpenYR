@@ -1,0 +1,475 @@
+; Epsilon 29: VEIL OF MAYA (Finale) - Part I [EBURIAL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-eburial.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EBURIAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1146 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: ASSN.
+; Expected: "Game end: ... win" by 01000718 near frame 37851, with no "wait timed out".
+0 requirefile EBURIAL.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1 waittrigger 01000034 3300
+2 waittrigger 01000038 3300
+3 waittrigger 01000042 3270
+4 waittrigger 01000046 3315
+5 waittrigger 01000050 3270
+6 waittrigger 01000054 3300
+7 waittrigger 01000060 3255
+8 waittrigger 01000064 3270
+188 produce YABRCK
+189 waittrigger 01000069 3045
+204 forceshield ASSN 200
+324 forceshield ASSN 200
+444 forceshield ASSN 200
+444 killhouse HQ3_House 3 ASSN
+504 place YAPOWR
+504 place YABRCK
+504 place YARIREFN
+564 forceshield ASSN 200
+564 produce YARIREFN
+684 forceshield ASSN 200
+804 forceshield ASSN 200
+924 forceshield ASSN 200
+1044 forceshield ASSN 200
+1164 forceshield ASSN 200
+1194 strikeobj XK-07 282 282 2 all
+1284 forceshield ASSN 200
+1404 forceshield ASSN 200
+1524 forceshield ASSN 200
+1644 forceshield ASSN 200
+1644 strikeobj XK-07 282 282 2 all
+1764 forceshield ASSN 200
+1884 forceshield ASSN 200
+1944 place YAPOWR
+1944 place YABRCK
+1944 place YARIREFN
+1944 place YAVULT
+2004 forceshield ASSN 200
+2004 produce YAWEAP
+2094 strikeobj XK-07 282 282 2 all
+2124 forceshield ASSN 200
+2244 forceshield ASSN 200
+2364 forceshield ASSN 200
+2484 forceshield ASSN 200
+2544 strikeobj XK-07 282 282 2 all
+2604 forceshield ASSN 200
+2724 forceshield ASSN 200
+2844 forceshield ASSN 200
+2964 forceshield ASSN 200
+2994 strikeobj XK-07 282 282 2 all
+3084 forceshield ASSN 200
+3204 forceshield ASSN 200
+3324 forceshield ASSN 200
+3384 place YAPOWR
+3384 place YABRCK
+3384 place YARIREFN
+3384 place YAWEAP
+3384 place YAPSIS
+3384 place YAAIRF
+3384 place YAVULT
+3444 forceshield ASSN 200
+3444 produce YARIREFN
+3444 strikeobj XK-07 282 282 2 all
+3564 forceshield ASSN 200
+3684 forceshield ASSN 200
+3804 forceshield ASSN 200
+3894 strikeobj XK-07 282 282 2 all
+3924 forceshield ASSN 200
+4044 forceshield ASSN 200
+4164 forceshield ASSN 200
+4284 forceshield ASSN 200
+4404 forceshield ASSN 200
+4524 forceshield ASSN 200
+4524 strikeobj YABRCK 105 199 2 all
+4644 forceshield ASSN 200
+4764 forceshield ASSN 200
+4884 forceshield ASSN 200
+4974 strikeobj YABRCK 105 199 2 all
+5004 forceshield ASSN 200
+5124 forceshield ASSN 200
+5244 forceshield ASSN 200
+5364 forceshield ASSN 200
+5424 strikeobj YABRCK 105 199 2 all
+5484 forceshield ASSN 200
+5604 forceshield ASSN 200
+5724 forceshield ASSN 200
+5844 forceshield ASSN 200
+5874 strikeobj YABRCK 105 199 2 all
+5964 forceshield ASSN 200
+6084 forceshield ASSN 200
+6144 place YAPOWR
+6144 place YABRCK
+6144 place YARIREFN
+6144 place YAWEAP
+6144 place YAPSIS
+6144 place YAAIRF
+6144 place YAVULT
+6204 forceshield ASSN 200
+6324 forceshield ASSN 200
+6324 strikeobj YABRCK 105 199 2 all
+6444 forceshield ASSN 200
+6564 forceshield ASSN 200
+6684 forceshield ASSN 200
+6774 strikeobj YABRCK 105 199 2 all
+6804 forceshield ASSN 200
+6924 forceshield ASSN 200
+7044 forceshield ASSN 200
+7164 forceshield ASSN 200
+7224 strikeobj YABRCK 105 199 2 all
+7284 forceshield ASSN 200
+7404 forceshield ASSN 200
+7524 forceshield ASSN 200
+7584 strikeobj YABRCK 105 184 2 all
+7644 forceshield ASSN 200
+7764 forceshield ASSN 200
+7884 forceshield ASSN 200
+8004 forceshield ASSN 200
+8034 strikeobj YABRCK 105 184 2 all
+8124 forceshield ASSN 200
+8244 forceshield ASSN 200
+8364 forceshield ASSN 200
+8484 forceshield ASSN 200
+8484 strikeobj YABRCK 105 184 2 all
+8604 forceshield ASSN 200
+8724 forceshield ASSN 200
+8844 forceshield ASSN 200
+8934 strikeobj YABRCK 105 184 2 all
+8964 forceshield ASSN 200
+9084 forceshield ASSN 200
+9144 killhouse Guild2_House 3 ASSN
+9204 forceshield ASSN 200
+9324 forceshield ASSN 200
+9384 strikeobj YABRCK 105 184 2 all
+9444 forceshield ASSN 200
+9564 forceshield ASSN 200
+9684 forceshield ASSN 200
+9744 strikeobj XK-07 133 144 2 all
+9804 forceshield ASSN 200
+9924 forceshield ASSN 200
+10044 forceshield ASSN 200
+10164 forceshield ASSN 200
+10194 strikeobj XK-07 131 124 2 all
+10284 forceshield ASSN 200
+10404 forceshield ASSN 200
+10524 forceshield ASSN 200
+10644 forceshield ASSN 200
+10644 strikeobj XK-07 136 126 2 all
+10734 strikeobj XK-07 133 144 2 all
+10764 forceshield ASSN 200
+10884 forceshield ASSN 200
+11004 forceshield ASSN 200
+11124 forceshield ASSN 200
+11184 strikeobj XK-07 130 135 2 all
+11244 forceshield ASSN 200
+11364 forceshield ASSN 200
+11484 forceshield ASSN 200
+11604 forceshield ASSN 200
+11634 strikeobj XK-07 135 125 2 all
+11724 forceshield ASSN 200
+11814 strikeobj XK-07 133 144 2 all
+11844 forceshield ASSN 200
+11964 forceshield ASSN 200
+12084 forceshield ASSN 200
+12204 forceshield ASSN 200
+12264 strikeobj XK-07 130 135 2 all
+12324 forceshield ASSN 200
+12444 forceshield ASSN 200
+12564 forceshield ASSN 200
+12684 forceshield ASSN 200
+12714 strikeobj XK-07 135 125 2 all
+12804 forceshield ASSN 200
+12894 strikeobj XK-07 133 144 2 all
+12924 forceshield ASSN 200
+13044 forceshield ASSN 200
+13164 forceshield ASSN 200
+13284 forceshield ASSN 200
+13344 strikeobj XK-07 130 135 2 all
+13404 forceshield ASSN 200
+13524 forceshield ASSN 200
+13644 forceshield ASSN 200
+13764 forceshield ASSN 200
+13794 strikeobj XK-07 134 121 2 all
+13884 forceshield ASSN 200
+14004 forceshield ASSN 200
+14124 forceshield ASSN 200
+14244 forceshield ASSN 200
+14244 strikeobj XK-07 134 121 2 all
+14364 forceshield ASSN 200
+14484 forceshield ASSN 200
+14604 forceshield ASSN 200
+14694 strikeobj XK-07 134 121 2 all
+14724 forceshield ASSN 200
+14784 strikeobj XK-07 137 139 2 all
+14844 forceshield ASSN 200
+14964 forceshield ASSN 200
+15084 forceshield ASSN 200
+15204 forceshield ASSN 200
+15234 strikeobj XK-07 132 141 2 all
+15324 forceshield ASSN 200
+15444 forceshield ASSN 200
+15564 forceshield ASSN 200
+15684 forceshield ASSN 200
+15684 strikeobj XK-07 134 121 2 all
+15804 forceshield ASSN 200
+15864 strikeobj XK-07 138 132 2 all
+15924 forceshield ASSN 200
+16044 forceshield ASSN 200
+16134 strikeobj XK-07 133 144 2 all
+16164 forceshield ASSN 200
+16284 forceshield ASSN 200
+16404 forceshield ASSN 200
+16524 forceshield ASSN 200
+16584 strikeobj XK-07 130 135 2 all
+16644 forceshield ASSN 200
+16674 strikeobj XK-07 134 121 2 all
+16764 forceshield ASSN 200
+16884 forceshield ASSN 200
+17004 forceshield ASSN 200
+17124 forceshield ASSN 200
+17124 strikeobj XK-07 134 121 2 all
+17244 forceshield ASSN 200
+17364 forceshield ASSN 200
+17484 forceshield ASSN 200
+17574 strikeobj XK-07 134 121 2 all
+17604 forceshield ASSN 200
+17724 forceshield ASSN 200
+17844 forceshield ASSN 200
+17964 forceshield ASSN 200
+18024 strikeobj XK-07 139 115 2 all
+18084 forceshield ASSN 200
+18204 forceshield ASSN 200
+18324 forceshield ASSN 200
+18444 forceshield ASSN 200
+18474 strikeobj XK-07 139 115 2 all
+18564 forceshield ASSN 200
+18564 strikeobj XK-07 142 133 2 all
+18684 forceshield ASSN 200
+18804 forceshield ASSN 200
+18834 strikeobj XK-07 131 142 2 all
+18924 forceshield ASSN 200
+19044 forceshield ASSN 200
+19164 forceshield ASSN 200
+19284 forceshield ASSN 200
+19284 strikeobj XK-07 131 142 2 all
+19404 forceshield ASSN 200
+19524 forceshield ASSN 200
+19644 forceshield ASSN 200
+19734 strikeobj XK-07 130 135 2 all
+19764 forceshield ASSN 200
+19884 forceshield ASSN 200
+20004 forceshield ASSN 200
+20124 forceshield ASSN 200
+20184 strikeobj XK-07 134 121 2 all
+20244 forceshield ASSN 200
+20364 forceshield ASSN 200
+20484 forceshield ASSN 200
+20604 forceshield ASSN 200
+20634 strikeobj XK-07 143 116 2 all
+20724 forceshield ASSN 200
+20724 strikeobj XK-07 137 125 2 all
+20844 forceshield ASSN 200
+20964 forceshield ASSN 200
+20994 strikeobj XK-07 130 135 2 all
+21084 forceshield ASSN 200
+21204 forceshield ASSN 200
+21324 forceshield ASSN 200
+21444 forceshield ASSN 200
+21444 strikeobj XK-07 132 125 2 all
+21564 forceshield ASSN 200
+21684 forceshield ASSN 200
+21804 forceshield ASSN 200
+21804 strikeobj XK-07 137 114 2 all
+21924 forceshield ASSN 200
+22044 forceshield ASSN 200
+22164 forceshield ASSN 200
+22254 strikeobj XK-07 140 114 2 all
+22284 forceshield ASSN 200
+22404 forceshield ASSN 200
+22524 forceshield ASSN 200
+22644 forceshield ASSN 200
+22704 strikeobj XK-07 140 116 2 all
+22764 forceshield ASSN 200
+22884 forceshield ASSN 200
+22884 strikeobj XK-07 140 138 2 all
+23004 forceshield ASSN 200
+23124 forceshield ASSN 200
+23244 forceshield ASSN 200
+23334 strikeobj XK-07 137 139 2 all
+23364 forceshield ASSN 200
+23484 forceshield ASSN 200
+23604 forceshield ASSN 200
+23724 forceshield ASSN 200
+23784 strikeobj XK-07 137 139 2 all
+23844 forceshield ASSN 200
+23964 forceshield ASSN 200
+24084 forceshield ASSN 200
+24204 forceshield ASSN 200
+24234 strikeobj XK-07 137 137 2 all
+24324 forceshield ASSN 200
+24444 forceshield ASSN 200
+24444 killhouse Guild2_House 3 ASSN
+24564 forceshield ASSN 200
+24684 forceshield ASSN 200
+24684 strikeobj XK-07 137 137 2 all
+24804 forceshield ASSN 200
+24924 forceshield ASSN 200
+25044 forceshield ASSN 200
+25164 forceshield ASSN 200
+25284 forceshield ASSN 200
+25404 forceshield ASSN 200
+25524 forceshield ASSN 200
+25644 forceshield ASSN 200
+25764 forceshield ASSN 200
+25884 forceshield ASSN 200
+25885 waittrigger 01000406 3062
+26063 forceshield ASSN 200
+26063 killhouse UnitedStates_House 3 ASSN
+26063 killhouse USSR_House 3 ASSN
+26063 killhouse Guild3_House 3 ASSN
+26183 forceshield ASSN 200
+26184 waittrigger 01000412 3002
+26302 forceshield ASSN 200
+26422 forceshield ASSN 200
+26422 killhouse Guild3_House 3 ASSN
+26422 killhouse UnitedStates_House 3 ASSN
+26542 forceshield ASSN 200
+26602 killhouse USSR_House 3 ASSN
+26662 forceshield ASSN 200
+26662 killhouse USSR_House 3 ASSN
+26782 forceshield ASSN 200
+26902 forceshield ASSN 200
+27022 forceshield ASSN 200
+27082 killhouse USSR_House 3 ASSN
+27082 killhouse UnitedStates_House 3 ASSN
+27082 killhouse Guild3_House 3 ASSN
+27142 forceshield ASSN 200
+27142 killhouse Guild3_House 3 ASSN
+27202 killhouse USSR_House 3 ASSN
+27262 forceshield ASSN 200
+27262 killhouse UnitedStates_House 3 ASSN
+27382 forceshield ASSN 200
+27382 killhouse USSR_House 3 ASSN
+27502 forceshield ASSN 200
+27622 forceshield ASSN 200
+27742 forceshield ASSN 200
+27742 killhouse USSR_House 3 ASSN
+27742 killhouse UnitedStates_House 3 ASSN
+27742 killhouse Guild3_House 3 ASSN
+27802 killhouse Guild3_House 3 ASSN
+27802 killhouse USSR_House 3 ASSN
+27862 forceshield ASSN 200
+27982 forceshield ASSN 200
+28102 forceshield ASSN 200
+28222 forceshield ASSN 200
+28282 killhouse USSR_House 3 ASSN
+28342 forceshield ASSN 200
+28462 forceshield ASSN 200
+28582 forceshield ASSN 200
+28702 forceshield ASSN 200
+28822 forceshield ASSN 200
+28942 forceshield ASSN 200
+29062 forceshield ASSN 200
+29182 forceshield ASSN 200
+29302 forceshield ASSN 200
+29422 forceshield ASSN 200
+29542 forceshield ASSN 200
+29662 forceshield ASSN 200
+29782 forceshield ASSN 200
+29902 forceshield ASSN 200
+30022 forceshield ASSN 200
+30142 forceshield ASSN 200
+30262 forceshield ASSN 200
+30382 forceshield ASSN 200
+30472 move ASSN 200 312
+30502 forceshield ASSN 200
+30503 waittrigger 01000464 3032
+30531 killhouse Headquaters_House 3 ASSN
+30531 killhouse PsiCorps_House 3 ASSN
+30591 forceshield ASSN 200
+30591 killhouse Headquaters_House 3 ASSN
+30651 killhouse Headquaters_House 3 ASSN
+30711 forceshield ASSN 200
+30831 forceshield ASSN 200
+30831 killhouse Headquaters_House 3 ASSN
+30832 waittrigger 01000466 3047
+30845 killhouse Guild3_House 3 ASSN
+30905 forceshield ASSN 200
+30905 killhouse Headquaters_House 3 ASSN
+31025 forceshield ASSN 200
+31145 forceshield ASSN 200
+31205 killhouse Headquaters_House 3 ASSN
+31206 waittrigger 01000468 3002
+31264 forceshield ASSN 200
+31384 forceshield ASSN 200
+31504 forceshield ASSN 200
+31505 waittrigger 01000470 3002
+31563 killhouse Headquaters_House 3 ASSN
+31623 forceshield ASSN 200
+31623 killhouse Headquaters_House 3 ASSN
+31743 forceshield ASSN 200
+31863 forceshield ASSN 200
+31983 forceshield ASSN 200
+32043 killhouse Headquaters_House 3 ASSN
+32103 forceshield ASSN 200
+32163 killhouse Headquaters_House 3 ASSN
+32223 forceshield ASSN 200
+32343 forceshield ASSN 200
+32344 waittrigger 01000531 3062
+32402 forceshield ASSN 200
+32462 killhouse Headquaters_House 3 ASSN
+32522 forceshield ASSN 200
+32642 forceshield ASSN 200
+32642 killhouse Headquaters_House 3 ASSN
+32762 forceshield ASSN 200
+32762 killhouse Headquaters_House 3 ASSN
+32822 killhouse Headquaters_House 3 ASSN
+32882 forceshield ASSN 200
+32882 killhouse Headquaters_House 3 ASSN
+33002 forceshield ASSN 200
+33002 killhouse Headquaters_House 3 ASSN
+33122 forceshield ASSN 200
+33122 killhouse Headquaters_House 3 ASSN
+33242 forceshield ASSN 200
+33242 killhouse Headquaters_House 3 ASSN
+33302 killhouse Chinese_House 3 ASSN
+33362 forceshield ASSN 200
+33362 killhouse Headquaters_House 3 ASSN
+33482 forceshield ASSN 200
+33542 killhouse Headquaters_House 3 ASSN
+33602 forceshield ASSN 200
+33602 killhouse Headquaters_House 3 ASSN
+33602 killhouse Guild3_House 3 ASSN
+33662 killhouse Headquaters_House 3 ASSN
+33722 forceshield ASSN 200
+33722 killhouse Headquaters_House 3 ASSN
+33722 killhouse Chinese_House 3 ASSN
+33782 killhouse Headquaters_House 3 ASSN
+33842 forceshield ASSN 200
+33842 killhouse Chinese_House 3 ASSN
+33962 forceshield ASSN 200
+33962 killhouse Headquaters_House 3 ASSN
+33962 killhouse Chinese_House 3 ASSN
+34022 killhouse Headquaters_House 3 ASSN
+34022 killhouse Chinese_House 3 ASSN
+34082 forceshield ASSN 200
+34202 forceshield ASSN 200
+34202 killhouse Chinese_House 3 ASSN
+34262 killhouse Chinese_House 3 ASSN
+34322 forceshield ASSN 200
+34322 killhouse Chinese_House 3 ASSN
+34322 killhouse Headquaters_House 3 ASSN
+34382 move ASSN 201 310
+34442 forceshield ASSN 200
+34502 killhouse Headquaters_House 3 ASSN
+34562 forceshield ASSN 200
+34622 killhouse Headquaters_House 3 ASSN
+34652 move ASSN 202 309
+34682 forceshield ASSN 200
+34802 forceshield ASSN 200
+34862 killhouse Headquaters_House 3 ASSN
+34922 forceshield ASSN 200
+35012 move ASSN 200 309
+35013 waittrigger 01000602 3006
+35014 waittrigger 01000718 3225
+38014 quit

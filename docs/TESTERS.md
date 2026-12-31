@@ -69,7 +69,9 @@ folder, next to `gamemd.exe`, and start one of these:
 - `Play mission.bat` starts any campaign mission; see
   [Missions from the zip](#missions-from-the-zip).
 
-The zip gets no in-game updates.
+The zip gets no in-game updates. To move to a newer zip, extract it to its own folder, then copy the
+`user` and `Mods` folders of the old one into it and let Windows replace the files. Do not extract a
+new zip over an old folder: that replaces your settings with the defaults.
 
 ## Start playing
 
@@ -135,7 +137,7 @@ Accessibility, Performance and Mods.
 - Complete an objective in a mission, lose it and load the last save from the Mission Failed window.
 - Host a LAN or online match with teams and start positions, and open the Players window in it.
 - Open the drop-down lists in a room with the mouse, above all a mod's own options.
-- Switch on Late Spectators in a LAN room and let somebody join to watch after the start.
+- Switch on Late Spectators in a LAN or CnCNet room and let somebody join to watch after the start.
 - Order several hundred units at once, and move the map along fences and walls.
 - Harrier and Black Eagle attacks, landing after an airfield is destroyed, and ore unloading.
 - Building and infantry animations that look stuck, flicker or play at the wrong time.
@@ -165,7 +167,7 @@ watch. If someone has joined but not pressed Accept, the host's Start reads Forc
 needs two sides: Start stays off while everyone is on one team and there is no computer player.
 
 Up to four people can also watch a match that is already running, or more when the host switches on
-Unlimited under Spectators. This works on a local network only for now, not in the CnCNet lobby.
+Unlimited under Spectators.
 
 - The host switches on Late Spectators in the room before the match starts. It is off each time a room opens.
 - To watch, open Local network (LAN), pick the running game in the Network games list and press Watch.
@@ -197,6 +199,12 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
    after 20 seconds.
 6. Connect only once from each PC. Don't run two copies at the same time. CnCNet's chat server bans
    an internet address that makes too many connections.
+
+A running match can be watched here too, when the host has switched on Late Spectators in the room. The
+game then stays in the list. Type the password, pick the game and press Watch. The delay and the limit
+of four are those of a local network, and the host's Players window can remove a spectator. This is new
+and we have tested it on one PC only, so tell us whether it connects, how long it takes and whether the
+players notice anything.
 
 The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room seats
 up to 16 players.
@@ -295,7 +303,6 @@ Not finished:
   behaves differently from the original, tell us its name and what it should do.
 - The classic menus are hidden until we rework them.
 - Start positions on a random map are not numbered in the lobby.
-- The timeline of a replay keeps a state of the match once a minute, which can cost a short hitch.
 
 Mental Omega:
 

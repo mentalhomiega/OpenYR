@@ -225,9 +225,9 @@ bool UI_CnCNet_Lobby_Dialog(void)
 		}
 		setup.MatchArguments = Setting("MatchArguments", "");
 
-		UICnCNetRoomResult const result = UI_CnCNet_Room_Dialog(session, setup);
-		if (!result.Reason.empty()) {
-			session.Note(chat, result.Reason);
+		std::string const outcome = presenter.Choice == UICnCNetLobbyChoice::WATCH ? UI_CnCNet_Watch(session, setup) : UI_CnCNet_Room_Dialog(session, setup).Reason;
+		if (!outcome.empty()) {
+			session.Note(chat, outcome);
 		}
 		presenter.Reopen();
 	}

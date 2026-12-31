@@ -859,6 +859,9 @@ class HouseClass : public AbstractClass
 		*/
 		HousesType Enemy;
 
+		// The house that Enemy, an index into Houses, stands for; NULL when there is none.
+		HouseClass * Enemy_House(void) const;
+
 		/*
 		 * The enemy that a trigger action set for good (Phobos): a house, NO_FORCED_ENEMY when the anger decides, or
 		 * NEVER_AN_ENEMY.
@@ -1042,6 +1045,7 @@ class HouseClass : public AbstractClass
 		void Pick_Enemy_By_Anger(void);
 		void Force_Enemy(int enemy);
 		int Frames_Between_Teams(void) const;
+		bool Is_Repairing_Base_Nodes(void) const;
 		void Set_Frames_Between_Teams(int frames);
 		void Mark_Scouted(HouseClass const * house);
 
@@ -1160,6 +1164,7 @@ class HouseClass : public AbstractClass
 		EnemyForceType Enemy_Force(void) const;
 		bool Is_Improved_AI(void) const;
 		bool Is_Advanced_AI(void) const;
+		bool Runs_Advanced_AI(void) const;
 		bool Leads_Own_Army(void) const;
 		bool May_Start_Choice(TechnoTypeClass const & type);
 		void Calculate_Enemy_Predictions(void);
@@ -1420,6 +1425,9 @@ class HouseClass : public AbstractClass
 
 		// The frames between two teams that a trigger action set for this house (Phobos), or -1 for the TeamDelays of the rules.
 		int TeamDelay;
+
+		// The house's own RepairBaseNodes for Easy, Normal and Hard (Phobos): 1 or 0 when set, -1 for the [Basic] value.
+		int RepairBaseNodes[DIFF_COUNT];
 
 		/*
 		**	This controls the rate that the trigger time logic is processed.

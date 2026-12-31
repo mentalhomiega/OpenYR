@@ -928,7 +928,10 @@ void ParticleClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsFireBelowGround);
 	stream.Serialize(StateAI);
 	stream.Serialize(Translucency);
-	stream.Serialize(WasSaved);
+	// It says that the particle was in a save, which nothing reads.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(WasSaved);
+	}
 	stream.Serialize(IsToDie);
 }
 

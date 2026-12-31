@@ -1010,6 +1010,8 @@ void JumpjetLocomotionClass::Process_Descent(void)
 				if (LinkedTo->RTTI == RTTI_UNIT) {
 					static_cast<UnitClass *>(LinkedTo)->IsLandingToDeploy = false;
 				}
+				// The object picks up a crate on the cell it lands on (JumpjetLocomotionClass, 0x54C9F6).
+				Map[LinkedTo->Get_Coord()].Goodie_Check(LinkedTo);
 			}
 		}
 		stop = false;

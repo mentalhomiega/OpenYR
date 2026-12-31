@@ -435,7 +435,8 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
-	LimpetType()
+	LimpetType(),
+	LimpetSpeedFactor(0)
 {
 	Cargo.Holder = this;
 	if (house != NULL) {
@@ -8920,7 +8921,7 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
 
 	if (AutoTest_Active() && AutoTest_Loss_Logging()) {
-		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
+		AutoTest_Write_Line("loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
 			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
 	}
 	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {
@@ -13746,7 +13747,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBerzerk);
 	stream.Serialize(BerzerkDuration);
 	stream.Serialize(IsForceShielded);
-	stream.Serialize(RadarPos);
+	// The radar measures it again after a load.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(RadarPos);
+	}
 	stream.Serialize(SpiedBy);
 	stream.Serialize(Group);
 	stream.Serialize(ArchivedTarget);
@@ -13807,7 +13811,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SightIncrease);
 	stream.Serialize(IsTeamRecruitable);
 	stream.Serialize(IsAutocreateRecruitable);
-	stream.Serialize(IsRadarTracked);
+	// The radar tracks every object again after a load.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(IsRadarTracked);
+	}
 	stream.Serialize(IsInTransport);
 	stream.Serialize(IsRocking);
 	stream.Serialize(IsOnPatrol);

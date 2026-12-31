@@ -36,7 +36,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"overlaypresent", "scriptedzoom", "defencerange", "flyingtexts", "sidebarcounters", "supportpowerstab", "cameoplates",
 	"supertab", "interfacestyle", "existflags", "tabfit", "sidebarrows", "msgpanel", "superlabel",
 	"scriptzoom", "cinematic", "typecrc", "hashparts", "perflog", "perfoverlay", "perfwindow", "slowdraws", "drawstats", "drawevents", "missiontext", "glyphs",
-	"showfps", "slowframe", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
+	"showfps", "skiprender", "slowframe", "fpslayout", "fpscolumn", "msgedge", "pace", "paceprobe", "uploadverify", "keyrect",
 	"stretchprobe", "hash", "hashcheck", "statecrc", "objectcrcs", "log", "searchdir", "loadshot", "loadsteps", "loadpace", "framedump",
 	"typesread", "desynctest", "quit",
 	"cameradir", "commandbuttons", "commanddisable", "gpurefuse", "hudart", "hudclasses", "hudfont", "hudframework", "hudlayout", "hudmove", "hudpreview",
@@ -83,15 +83,15 @@ static std::string_view const STATE_STEPS[] = {
 	"mpainodes", "seat", "killtag", "price", "buildtime", "highcell", "teamini", "reinforce", "runtrigger", "restart",
 	"trackers", "detachlists", "triggers", "planes", "inrange", "elevation", "types", "typecounts", "capture",
 	"aiscan", "lockscan", "gattling", "animlog", "shroudholes", "tilecheck", "settile", "rallyof", "lift",
-	"spots", "airstrike", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",
+	"spots", "airstrike", "mapobjects", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",
 	"heights", "settilt", "statics", "enterprobe", "supers", "tabflash", "ambient", "trails", "ammo", "houses", "killcounts",
-	"powerreadout", "country", "census", "count", "sensors", "partsys", "bullets", "bulletrange", "bulletpalette", "radbeams",
+	"powerreadout", "country", "census", "count", "owns", "sensors", "partsys", "bullets", "bulletrange", "bulletpalette", "radbeams",
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "aiscore", "aiunits", "aiorder", "aiknows", "aistyle", "startcheck", "team", "teamtrace", "damagetrace",
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
-	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
+	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "giveup", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "globals", "saveparts", "savetime",
 	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "stallbusy", "loadstall", "exitstall", "rounding",
-	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
+	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "savetrip", "smudgeline",
 };
 
 

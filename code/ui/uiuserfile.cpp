@@ -208,6 +208,14 @@ std::string UI_User_File_Set_Aside(std::string const & path)
 }
 
 
+std::string UI_User_File_Keep_Unreadable(std::string const & path)
+{
+	std::error_code error;
+	std::uintmax_t const size = std::filesystem::file_size(std::filesystem::path(path), error);
+	return(!error && size > 0 ? UI_User_File_Set_Aside(path) : std::string());
+}
+
+
 bool UI_User_File_Parse_Count(std::string_view text, long long & value)
 {
 	if (text.empty() || !std::isdigit((unsigned char)text.front())) {

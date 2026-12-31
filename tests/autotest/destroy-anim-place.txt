@@ -1,0 +1,15 @@
+; A landmark with a DestroyAnim, CAEAST01 (2x2 cells, CAEAST01DM), is blown up. gamemd's
+; BuildingClass::Destroy (0x4415F0, the call at 0x441D10) starts the animation at the structure's render coordinate, the top corner of its
+; first cell, where its own picture is drawn from. Before the fix it started at the middle of the footprint, one cell further
+; along both axes, so the collapse played below the landmark.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/destroy-anim-place.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST|Exception"
+; Expected: CAEAST01DM is at 60,22, the first cell of the landmark. Before the fix it was at 61,23.
+30 command CenterBase
+300 reveal
+302 own CAEAST01 60 22
+306 view 61 23
+320 command ScreenCapture
+330 kill CAEAST01 1
+332 liveanims CAEAST01DM
+334 command ScreenCapture
+340 quit

@@ -268,12 +268,14 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
+| `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |
 | `AutoTest_Active()` | `autotest.h` | True in an `-AUTOTEST` run. |
 | `Startup_Mark(format, ...)`, `StartupSpanClass` | `startuptrace.h` | One `STARTUP` log line with the time since the process started, the bytes read and the files opened, until the title menu stands or a game starts; the span writes its line, with its time and bytes, when it goes out of scope. Costs one flag test afterwards. |
 | `Perf_Count(counter, amount)` | `perfstat.h` | Adds to a performance counter while recording is on. |
 | `Slow_Draw_Note(event, detail)`, `Slow_Draw_Note_Upload(bytes)` | `slowdraw.h` | Notes an event that can make one draw far slower than the others (a software fallback, a redraw of the whole tile layer, a large upload, a full atlas, a new texture) for the slow sample log, which the `slowdraws` and `drawstats` autotest steps turn on. Costs one flag test while the log is off. |
 | `PerfRing<T>`, `Perf_Summarise`, `Perf_Average_Worst`, `Perf_Newest_Since` | `perfring.h` | A fixed-size ring of the newest values, and the average, nearest-rank 99th percentile and worst of its newest part. |
 | `Log_Unresolved_House(section, key, name)` | `house.h` | One load-warning line for a scenario house name that resolves to no live house, with the section and key that name it. |
+| `ThreadLiftClass` | `threadlift.h` | Raises the process's threads of low priority to normal and puts them back, without using the process heap. |
 | `Hang_Watchdog_Beat()` | `hangwatch.h` | Call from a message pump; only beats from the main thread count. |
 | `Pe_Debug_Id(image, text, size)`, `Pe_Debug_Key(image, text, size)` | `stallcapture.h` | The GUID and age of a loaded image's pdb, as report text or as a symbol store folder name. |
 
@@ -294,8 +296,9 @@ a default and returns it when the section or entry is missing.
 | `Is_Present(section, entry)`, `Section_Present` | Test for a key or section without reading it. |
 | `Entry_Names_With_Prefix(section, prefix)` | The names of the section's keys that start with the prefix, with the prefix taken off, in file order and matched with case as lookups are. Lets a reader of a family of keys, such as `Versus.<armor>`, ask only for the members a section names. |
 | `TGet_TypeList(ini, section, entry, default, size)` | `findmake.h`. Reads a list of type names into a `TypeList`. |
-| `UI_User_Ini_Load(ini, name)`, `UI_User_Ini_Save(ini, name)` | `ui/uiuserini.h` | Read and write a small INI file of the player's own in the user folder; the save replaces the file in one piece. The map favourites and the lobby presets use them. |
-| `UIUserFileClass`, `UI_User_File_Read(path, file)`, `UI_User_File_Write(path, file)`, `UI_User_File_Set_Aside(path)`, `UI_User_File_Load_Record(path, record, aside)`, `UI_User_File_Parse_Count(text, value)` | `ui/uiuserfile.h` | A strict INI reader and writer over plain paths, for the records a player keeps (mission progress, statistics). A file that does not parse is DAMAGED; `UI_User_File_Load_Record` moves it to `<name>.damaged` (then `.damaged2`, and so on) so the next write cannot replace it. Needs no game data, so tests use it with a scratch folder. |
+| `UI_User_Ini_Load(ini, name)`, `UI_User_Ini_Save(ini, name)`, `UI_User_Ini_Tell_Unsaved(name)` | `ui/uiuserini.h` | Read and write a small INI file of the player's own in the user folder; the save replaces the file in one piece. A file that is no INI file is kept as `<name>.damaged`. `UI_User_Ini_Tell_Unsaved` tells the player that a save failed. The settings, the map favourites and the lobby presets use them. |
+| `UI_Settings_Save()` | `ui/uisettings.h` | Writes the settings file and tells the player when that failed, for a menu that closes. `Options.Save_Settings()` returns whether it was written. |
+| `UIUserFileClass`, `UI_User_File_Read(path, file)`, `UI_User_File_Write(path, file)`, `UI_User_File_Set_Aside(path)`, `UI_User_File_Keep_Unreadable(path)`, `UI_User_File_Load_Record(path, record, aside)`, `UI_User_File_Parse_Count(text, value)` | `ui/uiuserfile.h` | A strict INI reader and writer over plain paths, for the records a player keeps (mission progress, statistics). A file that does not parse is DAMAGED; `UI_User_File_Load_Record` moves it to `<name>.damaged` (then `.damaged2`, and so on) so the next write cannot replace it. Needs no game data, so tests use it with a scratch folder. |
 | `UIMissionProgressClass`, `UI_Mission_Won(map, level)`, `UI_Mission_Won_Level(map)` | `ui/uimissionprogress.h` | The won campaign missions and the hardest difficulty each was won on, kept in `MissionProgress.ini`. A win keeps the harder of the old and new level. |
 | `UIStatsClass`, `UI_Stats()`, `UI_Stats_Counts(context, result, seconds)`, `UI_Stats_Refusal(...)`, `UI_Stats_Match_Ended(result)` | `ui/uistats.h` | The match statistics of this PC (`Statistics.ini`, one scope per mod set) and the one rule for which matches count: not a spectator, replay, test run, menu battle or desynced match, and a match left counts from two minutes. `UI_Stats_Match_Ended` is the single place a finished match enters. |
 | `Round_Score_Of(house)` | `mpscore.h` | The score the multiplayer score screen gives one house, before the screen orders the players. |
@@ -381,6 +384,7 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `Collect_Save(save, description)`, `CollectedSave::Finish()` | `collectedsave.h` | Takes the running game with several threads while it waits, and makes the save file of it later on any thread. For a save the game makes by itself; the file is that of `Build_Save_File`. |
+| `Begin_Save(save, description)`, `Collect_Save_Until(save, until)`, `SavePartsClass::Is_Collected()` | `collectedsave.h`, `saveparts.h` | The same in slices, for a game that draws in between and changes nothing a save holds until the last slice. |
 | `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
 | `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |
@@ -518,6 +522,7 @@ a default and returns it when the section or entry is missing.
 | `Get_Phobos_Choice(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a key that takes one name from a `PhobosRules::FlagName` table, logging an unknown name. |
 | `Get_Phobos_Flags(ini, section, entry, fallback, names)` | `phobostarget.h` | Read a comma-separated list of names from a `PhobosRules::FlagName` table as flags, logging an unknown name. |
 | `Civilian_House()` | `house.h` | The first house of the Civilian side (Neutral in the stock rules), or NULL. |
+| `Is_In_Target_List(type, index)` | `phobosteamtarget.h` | Whether a type is in the list of `[AITargetTypes]` with that index. |
 | `AnimClass::Make_Owner_Of_Kind(kind, invoker, killer, victim)` | `anim.h` | The house a `MakeInfantryOwner` or `CreateUnit.Owner` kind names (invoker, killer, victim, Civilian, Special, Neutral or random). |
 | `SuperWeaponTypeClass::Is_Inhibited_At(house, cell)`, `Has_Designator_At(house, cell)` | `suprtype.h` | Whether an enemy inhibitor covers the cell, and whether a designator does or none is asked for; the two tests inside `Can_Fire_At`. |
 | `SuperClass::Launch_From_Warhead(cell, real_launch, ignore_inhibitors, ignore_designators)` | `super.h` | Fires a superweapon at a cell for its house, owned or not, as `LaunchSW` does. |
@@ -651,6 +656,7 @@ a default and returns it when the section or entry is missing.
 | `Mission_List_Load(path)`, `Mission_List_Parse(text)`, `Active_Mission_List_File()` | `missionlist.h`, `mods.h` | A mod's CnCNet client mission list (`INI\Battle.ini`, `INI\BattleClient.ini`): the headings, order, names and long descriptions the mission browser groups by, and the file the active mods give. |
 | `Mission_Groups_Load(path)`, `Mission_Groups_Parse(text)`, `Active_Mission_Groups_File()`, `Active_Mission_Epilogues()` | `missionlist.h`, `mods.h` | A mod's own grouping of its missions (`INI\MissionGroups.ini`): the headings, the map each mission sits under and the epilogue maps, which the Movies list offers. |
 | `UI_Mission_Browser_Paragraphs(text)` | `ui/screens/missionbrowser/uimissionbrowser.h` | Splits a briefing into trimmed paragraphs at its blank lines. |
+| `UI_Briefing_Rows(text)` | `ui/screens/briefing/uibriefing.h` | Splits a briefing into its lines, with the objectives marked. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
 
 ## Release names
@@ -687,6 +693,10 @@ to a header when a second file needs it.
 | `Seat_Counts(starts, extra, rules_players, people, humans_only)`, `Open_Ground_Starts(starts, playing)` | `startspots.cpp` | The seats, added seats and computer players a LAN lobby or a CnCNet room offers, and how many players start on open ground. |
 | `Random_Map_Side(players, largest)`, `Random_Map_Fits(width, height)`, `Random_Map_Declared_Starts(players)` | `startspots.cpp` | The size table of the random map generator for 2 to 16 players, the engine's limit on a map's width plus height, and the `StartWaypoints` value a random map writes. |
 | `CnCNet_Split_Room_Text(channel, command, text, separator, set)`, `CnCNetRoomPiecesReaderClass` | `cncnet/cncnetroom.cpp` | Splits a room message too long for one chat line into numbered pieces and puts the pieces of a set back together in any order. |
+| `RelayLinkClass` | `cncnet/relaylink.h` | A stream of bytes each way over datagrams that can be lost, doubled or reordered, with a limit on the rate. It has no socket and no clock of its own, so a test can drive it. |
+| `StreamPackerClass`, `StreamUnpackerClass` | `cncnet/streampack.h` | Deflates and inflates a stream piece by piece, each piece readable as soon as it is there. |
+| `CnCNetRelayCheckClass` | `ui/screens/cncnetlobby/uicncnetmatch.h` | Whether this machine may use the tunnel somebody named: it waits for the tunnel list and gives the address or the reason not. |
+| `CnCNet_Run_Game_Copy(launch, arguments, serve)` | `ui/screens/cncnetlobby/uicncnetmatch.h` | Starts a second copy of the game with a launch file and returns when it ends, and calls `serve` meanwhile. |
 | `GameoptRules::Split_Roster`, `RosterReaderClass` | `gameoptrules.h` | Splits a LAN room's player rows that do not fit in one options packet into a second text, and puts the two together at the guest. |
 | `Parse_Mod_List(text, list, error)`, `Newest_List(versions)`, `Mod_Matches_Search(mod, query)`, `Classify_Download(name)`, `DownloadWatchType` | `tools/launcher/launcher_content.cpp`, `launcher_modlist.cpp` | Reads the untrusted mod list, picks the newest copy of it, matches a search, and notices the file a browser has finished downloading. |
 | `Lobby_Colors_Widen(wide)` | `lobbycolor.cpp` | Makes a launched match offer all 16 lobby colours; a LAN game always does. |

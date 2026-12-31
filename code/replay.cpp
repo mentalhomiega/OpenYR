@@ -21,6 +21,7 @@
 #include "autotest.h"
 #include "beacon.h"
 #include "ccfile.h"
+#include "conquer.h"
 #include "data.h"
 #include "crc.h"
 #include "dbgprint.h"
@@ -55,6 +56,8 @@
 #include "statehash.h"
 #include "strutil.h"
 #include "tactical.h"
+#include "techno.h"
+#include "tracker.h"
 #include "watchlive.h"
 #include "watchstats.h"
 #include "watchtable.h"
@@ -62,6 +65,7 @@
 
 #include <algorithm>
 #include <any>
+#include <chrono>
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
@@ -128,6 +132,9 @@ PlaceType Place;
 // A match in progress that arrives from its host while it is watched. LivePort is set until the host was asked.
 std::string LiveHost;
 std::uint16_t LivePort = 0;
+
+// The name the spectator goes by, or empty for the player's own.
+std::string LiveName;
 bool IsLive = false;
 WatchLiveState LiveState = WatchLiveState::OPEN;
 int DecidedFrame = -1;
@@ -159,6 +166,25 @@ struct BesideType
 
 // Where the watcher of a recording can go back to. The match can also start again, from Start and the options it had.
 ReplaySnapshotsClass<BesideType> Snapshots;
+
+// The state that is being collected during the rest of a frame, and how that goes.
+struct PendingSnapshotType
+{
+	CollectedSave Save;
+	BesideType Beside;
+	int Slices = 0;
+	std::int64_t Longest = 0;
+	std::int64_t Total = 0;
+};
+std::optional<PendingSnapshotType> PendingSnapshot;
+
+// The time of a slice, in nanoseconds. A part that has begun is always finished, so a slice ends a little later.
+constexpr std::int64_t SNAPSHOT_SLICE = 3000000;
+
+// How long collecting the last one took, all slices together, and the most a frame lasts longer for the next one.
+std::int64_t SnapshotTime = 0;
+constexpr std::int64_t SNAPSHOT_FRAME_EXTRA = 100000000;
+
 BesideType Start;
 GameOptionsType StartOptions;
 
@@ -812,18 +838,65 @@ bool Put_Back_Beside(BesideType const & beside)
 }
 
 
-void Take_Snapshot(void)
+bool Is_Snapshot_Due(void)
+{
+	return(Can_Go_Back() && SpecialDialog == SDLG_NONE && !IsRestartWanted && !IsJumpWaiting && !VerdictGiven && Frame <= Playback_End() && Snapshots.Is_Due(Frame));
+}
+
+
+// Collects parts of the pending snapshot until that time, but at least one.
+void Collect_Snapshot(std::chrono::steady_clock::time_point until)
 {
 	std::int64_t const begin = Monotonic_Nanoseconds();
-	CollectedSave save;
-	if (!Collect_Save(save, "Replay")) {
-		return;
+	Collect_Save_Until(PendingSnapshot->Save, until);
+	std::int64_t const spent = Monotonic_Nanoseconds() - begin;
+	PendingSnapshot->Slices++;
+	PendingSnapshot->Longest = std::max(PendingSnapshot->Longest, spent);
+	PendingSnapshot->Total += spent;
+}
+
+
+void Begin_Snapshot(void)
+{
+	std::int64_t const begin = Monotonic_Nanoseconds();
+	PendingSnapshot.emplace();
+	Begin_Save(PendingSnapshot->Save, "Replay");
+	PendingSnapshot->Beside = Collect_Beside();
+	PendingSnapshot->Slices = 1;
+	PendingSnapshot->Total = PendingSnapshot->Longest = Monotonic_Nanoseconds() - begin;
+}
+
+
+// Collects what is left of the pending snapshot and keeps it.
+void Finish_Snapshot(void)
+{
+	std::int64_t rest = 0;
+	if (!PendingSnapshot->Save.Parts.Is_Collected()) {
+		rest = PendingSnapshot->Total;
+		Collect_Snapshot(std::chrono::steady_clock::time_point::max());
+		rest = PendingSnapshot->Total - rest;
 	}
-	BesideType beside = Collect_Beside();
-	std::size_t const size = save.Parts.Size();
-	Snapshots.Add_Unfinished(Frame, [save = std::move(save)]() mutable {return(save.Finish());}, std::move(beside));
-	DebugString("REPLAY snapshot of frame %d in %.1f ms, %.1f MB, now %u with %.1f MB packed, one in %d frames\n", Frame, (Monotonic_Nanoseconds() - begin) / 1e6,
-		size / 1048576.0, static_cast<unsigned int>(Snapshots.Count()), Snapshots.Bytes() / 1048576.0, Snapshots.Frames_Between());
+	SnapshotTime = PendingSnapshot->Total;
+	if (PendingSnapshot->Save.Parts.Collect(0)) {
+		std::size_t const size = PendingSnapshot->Save.Parts.Size();
+		Snapshots.Add_Unfinished(Frame, [save = std::move(PendingSnapshot->Save)]() mutable {return(save.Finish());}, std::move(PendingSnapshot->Beside));
+		DebugString("REPLAY snapshot of frame %d in %d slices of up to %.1f ms, together %.1f ms, the last %.1f ms after the wait, %.1f MB, now %u with %.1f MB packed, one in %d frames\n",
+			Frame, PendingSnapshot->Slices, PendingSnapshot->Longest / 1e6, PendingSnapshot->Total / 1e6, rest / 1e6,
+			size / 1048576.0, static_cast<unsigned int>(Snapshots.Count()), Snapshots.Bytes() / 1048576.0, Snapshots.Frames_Between());
+	}
+	PendingSnapshot.reset();
+}
+
+
+// Leaves nothing selected. The watcher may have clicked while the state was collected, so its list and the marks of its objects can
+// differ, and Unselect_All needs them to agree.
+void Forget_Selection(void)
+{
+	CurrentObject.Clear();
+	for (int index = 0; index < Technos.Count(); index++) {
+		Technos[index]->IsSelected = false;
+	}
+	Unselect_All();
 }
 
 
@@ -838,6 +911,7 @@ bool Restore_Snapshot(int frame)
 	bool whole = state.Unpack(snapshot->Image.get()) == SaveFileClass::RESULT_OK;
 	if (whole) {
 		whole = Restore_Save_File(state) && Put_Back_Beside(snapshot->Extra);
+		Forget_Selection();
 	}
 	if (!whole) {
 		DebugString("REPLAY the snapshot of frame %d cannot be used\n", snapshot->Frame);
@@ -868,7 +942,7 @@ bool Restart_Match(void)
 
 /// <summary>
 /// Puts the match at a frame before the target of the skip, from where it runs on to the target. The watcher keeps the place they
-/// look at, the zoom and the player whose view they have.
+/// look at, the zoom, the player whose view they have and an open radar.
 /// </summary>
 void Make_Jump(void)
 {
@@ -876,6 +950,7 @@ void Make_Jump(void)
 	int const from = Frame;
 	int const watched = Watched_House() != NULL ? Watched_House()->HeapID : -1;
 	Point2D const view = TacticalMap->Get_Tactical_Position();
+	bool const had_radar = Map.Is_Radar_Tactical();
 	if (Scen->IsInputLocked) {
 		Unlock_Scenario_Input();
 	}
@@ -906,6 +981,9 @@ void Make_Jump(void)
 	SkipBegin = Frame;
 	Watch_Set_View(watched >= 0 && watched < Houses.Count() ? Houses[watched] : NULL);
 	TacticalMap->Set_Tactical_Position(view);
+	if (had_radar) {
+		Map.Show_Map_Now();
+	}
 	DebugString("REPLAY jump from frame %d to the %s of frame %d in %.1f ms\n", from, IsFromSnapshot ? "snapshot" : "start", Frame, (Monotonic_Nanoseconds() - begin) / 1e6);
 }
 
@@ -928,11 +1006,55 @@ void Serve_Snapshots(void)
 	if (IsJumpWaiting) {
 		Make_Jump();
 	}
-	if (!VerdictGiven && Frame <= Playback_End() && Snapshots.Is_Due(Frame)) {
-		Take_Snapshot();
+	// The first one, and any that was due while the frame had no end to wait for.
+	if (Is_Snapshot_Due()) {
+		Begin_Snapshot();
+		Finish_Snapshot();
 	}
 }
 
+}
+
+
+/// <summary>
+/// Begins to take a snapshot when one is due. The frame has run and is counted, and the match stands still until the next one. The
+/// objects that wait for their deletion go first, as they are not part of the state.
+/// </summary>
+/// <param name="left">The time the loop has to wait for the end of the frame, in nanoseconds.</param>
+/// <returns>How much longer the frame should last, so that the slices and the draws between them fit in.</returns>
+std::int64_t Replay_Begin_Snapshot(std::int64_t left)
+{
+	if (!Is_Snapshot_Due()) {
+		return(0);
+	}
+	Process_Deferred_Deletion();
+	Begin_Snapshot();
+	return(std::clamp<std::int64_t>(SnapshotTime * 2 - left, 0, SNAPSHOT_FRAME_EXTRA));
+}
+
+
+/// <summary>
+/// Goes on with the snapshot for a moment while the loop waits for the end of the frame. The match does not move in that time, so
+/// the parts are all of one moment.
+/// </summary>
+void Replay_Collect_Snapshot(std::int64_t end)
+{
+	if (!PendingSnapshot || PendingSnapshot->Save.Parts.Is_Collected()) {
+		return;
+	}
+	std::int64_t const time = std::min(SNAPSHOT_SLICE, end - Monotonic_Nanoseconds());
+	if (time > 0) {
+		Collect_Snapshot(std::chrono::steady_clock::now() + std::chrono::nanoseconds(time));
+	}
+}
+
+
+/// <summary>Takes what is left of the snapshot at once, before the match moves on.</summary>
+void Replay_Finish_Snapshot(void)
+{
+	if (PendingSnapshot) {
+		Finish_Snapshot();
+	}
 }
 
 
@@ -983,13 +1105,14 @@ void Replay_Request_Playback(char const * path)
 }
 
 
-void Replay_Request_Live(std::string const & host, std::uint16_t port)
+void Replay_Request_Live(std::string const & host, std::uint16_t port, std::string const & name)
 {
 	IsRequested = true;
 	IsPlaying = false;
 	IsLive = false;
 	LiveHost = host;
 	LivePort = port;
+	LiveName = name;
 	PlaybackFault.clear();
 
 	// The host may be anybody, and its replay names files.
@@ -1021,7 +1144,7 @@ bool Replay_Launch_Text(std::string & text, std::string & fault)
 		std::uint16_t const port = std::exchange(LivePort, std::uint16_t(0));
 		Playback = ReplayFile::ReplayType();
 		DecidedFrame = -1;
-		if (!Watch_Live_Connect(LiveHost, port, Playback, DecidedFrame, fault)) {
+		if (!Watch_Live_Connect(LiveHost, port, !LiveName.empty() ? LiveName : Session.Handle, Playback, DecidedFrame, fault)) {
 			return(false);
 		}
 		fault = Replay_Playability(Playback.Header);
@@ -1409,6 +1532,7 @@ std::string Replay_Last_Recording(void)
 void Replay_Finish(void)
 {
 	Finish_Recording();
+	Watch_Live_Hand_Over();
 	Give_Verdict();
 }
 

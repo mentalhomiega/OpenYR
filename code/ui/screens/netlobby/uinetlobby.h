@@ -61,6 +61,7 @@ struct UINetPlayerRow
 	std::string Level;      // How hard a computer player that the map seats plays.
 	std::string Note;       // A line under the name, such as a different build; empty for none.
 	std::string ColorName;  // The player's color in words, where the lobby shows a color column.
+	bool RandomColor = false;  // The color is left to the game.
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
 	bool Kickable = true;   // False for the host's own row.
 	bool Own = false;       // The row of this player, who cannot kick, ban or ignore themselves.
@@ -146,6 +147,8 @@ struct UINetLobbyState : UIRoomSetup
 	/// which stand in Players instead.
 	std::vector<RoomComputerType> Computers;
 	bool CanAddComputer = false;
+	/// Why no computer player fits, while CanAddComputer is false.
+	std::string AddProblem;
 	/// Whether the room has a seat left for another person.
 	bool SeatFree = false;
 	/// Says that players start on open ground; empty when none do.
@@ -279,6 +282,8 @@ std::vector<int> const & Map_Starts(char const * name);
 void UI_Net_Fill_Teams_Starts(UINetLobbyState & state, int team, int start);
 // Fills the options, with the least credits the lobby offers, and the computer players from the session.
 void UI_Net_Fill_Options(UINetLobbyState & state, int credits_min);
+// Fills the late spectators' switches from the room's choice. people names who can watch, for the tip.
+void UI_Net_Fill_Late_Spectators(UINetLobbyState & state, char const * people, bool may_lift_limit);
 void UI_Net_Fill_Seats(UINetLobbyState & state, SeatCounts const & seats, int numbered_starts, int people);
 // Appends the mod's random selectors to State.Sides, showing the picked one while the player's country is the one it settled
 // on, and settles a choice of a selector row into a country row (the services' Resolve_Side).

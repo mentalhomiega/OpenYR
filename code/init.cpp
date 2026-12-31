@@ -1724,6 +1724,14 @@ static bool Parse_Launch_Option(char const * string, char * original)
 		Spawner_Request();
 		return(true);
 	}
+
+	// Watches a running match that the CnCNet lobby brings to a port of this machine, as <port>,<name of the spectator>.
+	if (char const * watch = Option_Value(string, original, "-WATCH=")) {
+		char const * const name = std::strchr(watch, ',');
+		Replay_Request_Live("127.0.0.1", static_cast<std::uint16_t>(std::clamp(atoi(watch), 0, 65535)), name != nullptr ? name + 1 : "");
+		Spawner_Request();
+		return(true);
+	}
 	return(false);
 }
 
@@ -8502,15 +8510,15 @@ static void Put_Hotkeys(CCINIClass & ini, HotkeyFile const & keys)
 
 /// <summary>
 /// Writes the bindings, the scheme and the timings to the keyboard file with the current defaults
-/// version, so a command the file omits stays unbound when the file is read again.
+/// version, so a command the file omits stays unbound when the file is read again. A save that fails keeps the old file.
 /// </summary>
-void Save_Hotkeys(void)
+/// <returns>bool; Was the file written?</returns>
+bool Save_Hotkeys(void)
 {
 	CCINIClass ini;
 	Put_Hotkeys(ini, { .Scheme = HotkeyScheme, .DoublePressMs = HotkeyDoublePressMs, .HoldMs = HotkeyHoldMs, .Entries = HotkeyBindings });
 
-	CDFileClass file(DeploymentConfig.KeyboardFile.c_str());
-	ini.Save(file, false);
+	return(ini.Save_Replacing(DeploymentConfig.KeyboardFile.c_str(), false));
 }
 
 

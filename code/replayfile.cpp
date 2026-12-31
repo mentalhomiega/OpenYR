@@ -541,7 +541,7 @@ char const * Load_Result_Text(LoadResult result)
 		case LoadResult::NOT_A_REPLAY:
 			return("The file is not a replay.");
 		case LoadResult::OTHER_REVISION:
-			return("The replay was written in a file format this game does not read.");
+			return("The replay is from another version of OpenYR and plays only in that version.");
 		case LoadResult::DAMAGED:
 			return("The replay file is damaged.");
 	}
@@ -552,7 +552,7 @@ char const * Load_Result_Text(LoadResult result)
 std::string Find_Incompatibility(HeaderType const & recorded, HeaderType const & current)
 {
 	if (recorded.Version != current.Version || recorded.Commit != current.Commit) {
-		return(Difference("build", recorded.Commit, current.Commit));
+		return("The replay is from another version of OpenYR (build " + Or_None(recorded.Commit) + ") and plays only in that version.");
 	}
 	if (recorded.Architecture != current.Architecture) {
 		return(Difference("the platform", recorded.Architecture, current.Architecture));

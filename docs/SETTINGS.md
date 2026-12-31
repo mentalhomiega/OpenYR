@@ -2,6 +2,8 @@
 
 Settings are under Options in the main menu, on the tabs Game, Display, Graphics, Interface, Audio, Keyboard, Accessibility, Performance, Debug (only in Debug mode) and Mods (from the main menu only). They are saved in `RA2MD.INI` in the user folder, or in the file `[Files] Settings=` in `OPENTS.INI` names. A change applies when the page is closed with OK, unless its tip says "Applies at the next start." Key bindings are in [KEYBINDS.md](KEYBINDS.md), and the Mods page is described in [INSTALLER.md](INSTALLER.md#installing-from-the-mods-page).
 
+When a menu closes and the settings or the keys cannot be written, for example because the disk is full, a message names the file. The old file stays as it was. A settings file, a presets file or a favorites file that is not an INI file is kept beside the new one as `<name>.damaged`.
+
 ## Settings a player looks for
 
 The settings marked Debug are for testing. Their tab shows only while Debug mode is on (Game tab). With Debug mode off, those settings keep the values stored in `RA2MD.INI`, or their defaults, and Reset to defaults on the Game, Display or Audio tab resets them. A mod can still set the ones that have a mod key.

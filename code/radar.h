@@ -217,6 +217,7 @@ class RadarClass: public DisplayClass
 		void Set_Radar_State(bool on);
 
 		void Toggle_Radar(bool on);
+		void Show_Map_Now(void);
 		bool Is_Playing_Movie(void);
 		void Redraw_Radar(bool complete);
 

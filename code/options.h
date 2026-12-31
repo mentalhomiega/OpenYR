@@ -138,13 +138,14 @@ class OptionsClass {
 		**	File I/O routines
 		*/
 		void Load_Settings(void);
+		void Load_Screen_Size(void);
 		void Load_Menu_Style(void);
 		void Load_Interface_Scale(void);
 		void Load_Interface_Style(void);
 		void Load_HDR_Output(void);
 		void Load_Seen_Movies(void);
 		void Save_Seen_Movies(void) const;
-		void Save_Settings(void);
+		bool Save_Settings(void);
 
 		void Set(void);
 

@@ -52,18 +52,23 @@
 /// Displays the in game options dialog.
 /// This routine is used by the special dialog handler when the player calls up the options
 /// screen. Which dialog appears depends on the kind of game in progress. Game input stays
-/// locked out for as long as the dialog is up, and if the player asked for the mission
-/// briefing it is restated on the way out.
+/// locked out for as long as the dialog is up. The mission briefing is a window opened from
+/// the menu in the modern menu style, and a page shown on the way out in the classic one.
 /// </summary>
 void Game_Options_Dialog(void)
 {
 	IgnoreInput = true;
 	Keyboard->Clear();
 
-	// The report window needs the screen to itself, and the menu it was opened from comes back after it.
+	// The report window needs the screen to itself, and the menu it was opened from comes back after it. So does the modern
+	// briefing; the original one leads back into the mission.
 	UIGameOptionsChoice choice = UI_Game_Options_Dialog();
-	while (choice == UI_GAME_OPTIONS_REPORT) {
-		Report_Problem();
+	while (choice == UI_GAME_OPTIONS_REPORT || (choice == UI_GAME_OPTIONS_BRIEFING && !Options.IsClassicMenus)) {
+		if (choice == UI_GAME_OPTIONS_REPORT) {
+			Report_Problem();
+		} else {
+			Restate_Mission(Scen);
+		}
 		choice = UI_Game_Options_Dialog();
 	}
 

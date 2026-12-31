@@ -1,0 +1,51 @@
+; An aircraft carrier (CARRIER, SpawnsNumber=3) at 86,70 on the lake of XMP08T2 launches its Hornets at a neutral destroyer at 75,65.
+; gamemd's SpawnManagerClass::Update (0x6B7230, status 2) sends each Hornet that waits for the others to the cell south of the carrier
+; every ten frames. Before the fix a waiting Hornet stopped over the carrier.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/carrier-hornet-gather.txt -Map XMP08T2.MAP -Seconds 90 -Filter "AUTOTEST|Exception"
+; Expected: a waiting Hornet has the destination 86,71 (it flies a turn to get there), and all three attack once the last one is out.
+; Before the fix it had no destination and stood on Guard at 86,70.
+30 reveal
+40 own CARRIER 86 70
+41 neutral DEST 75 65
+110 strike CARRIER 75 65
+112 where HORNET
+116 where HORNET
+120 where HORNET
+124 where HORNET
+128 where HORNET
+132 where HORNET
+136 where HORNET
+140 where HORNET
+144 where HORNET
+148 where HORNET
+152 where HORNET
+156 where HORNET
+160 where HORNET
+164 where HORNET
+168 where HORNET
+172 where HORNET
+176 where HORNET
+180 where HORNET
+184 where HORNET
+188 where HORNET
+192 where HORNET
+196 where HORNET
+200 where HORNET
+204 where HORNET
+208 where HORNET
+212 where HORNET
+216 where HORNET
+220 where HORNET
+224 where HORNET
+228 where HORNET
+232 where HORNET
+236 where HORNET
+240 where HORNET
+244 where HORNET
+248 where HORNET
+252 where HORNET
+256 where HORNET
+260 where HORNET
+300 where DEST
+500 where DEST
+510 quit

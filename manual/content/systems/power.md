@@ -200,10 +200,9 @@ A [`Powered=yes`](/keys/powered/) structure that [produces cash](/systems/produc
 Only the local player's house can lose its radar map. The radar is up while all of these hold:
 
 - no ion storm is running;
-- the house is not short of power;
 - **Any of:**
-  - the scenario sets [`FreeRadar=yes`](/keys/freeradar/);
-  - the house owns a [`Radar=yes`](/keys/radar/) structure that is **All of:** switched on, out of limbo, on the map, and not being sold.
+  - the scenario sets [`FreeRadar=yes`](/keys/freeradar/), whatever the power;
+  - the house is not short of power and owns a [`Radar=yes`](/keys/radar/) structure that is **All of:** switched on, out of limbo, on the map, and not being sold.
 
 In a campaign game, a radar structure the player has not discovered does not count. A player who has been given the whole map keeps the radar whatever these tests say; [observers and coach mode](/systems/observers/) covers that rule.
 

@@ -470,7 +470,7 @@ void ServerClass::Admit(Clock::time_point now)
 		guests += !other->IsWatcher;
 		from_there += !other->IsWatcher && other->Who.Address == address;
 	}
-	if (guests >= GUEST_LIMIT || from_there >= GUESTS_PER_ADDRESS) {
+	if (guests >= GUEST_LIMIT || (from_there >= GUESTS_PER_ADDRESS && !Settings.IsRelayed)) {
 		return;
 	}
 	connection->Deadline = now + Settings.HelloTime;
@@ -501,7 +501,7 @@ VerdictType ServerClass::Judge(ConnectionType const & connection, std::uint32_t 
 	if (revision != REVISION) {
 		return(VerdictType::OTHER_PROTOCOL);
 	}
-	if (std::find(BlockedAddresses.begin(), BlockedAddresses.end(), address) != BlockedAddresses.end()) {
+	if (!Settings.IsRelayed && std::find(BlockedAddresses.begin(), BlockedAddresses.end(), address) != BlockedAddresses.end()) {
 		return(VerdictType::REMOVED);
 	}
 	if (theirs != Identity) {
@@ -513,7 +513,7 @@ VerdictType ServerClass::Judge(ConnectionType const & connection, std::uint32_t 
 		watchers += other->Is_Watching();
 		from_there += other->Is_Watching() && other->Who.Address == address;
 	}
-	return(watchers >= Settings.WatcherLimit || from_there >= Settings.WatchersPerAddress ? VerdictType::FULL : VerdictType::WELCOME);
+	return(watchers >= Settings.WatcherLimit || (from_there >= Settings.WatchersPerAddress && !Settings.IsRelayed) ? VerdictType::FULL : VerdictType::WELCOME);
 }
 
 

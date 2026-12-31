@@ -9,7 +9,7 @@ when_omitted:
 
 `ShareSource` names the object type whose voxel model the animation draws. It is read only when [`ShareBodyData`](/keys/sharebodydata/), [`ShareTurretData`](/keys/shareturretdata/) or [`ShareBarrelData`](/keys/sharebarreldata/) is set, and that flag chooses which of the type's models is used. With none of the flags set, the animation loads the `.VXL` file named by its [`Image`](/keys/image/#scope-aircrafttype) and ignores this key.
 
-The value is an ObjectType ID. The engine looks for it among the InfantryTypes, then the VehicleTypes, AircraftTypes and BuildingTypes, and takes the first match. The animation draws that type's model directly, not a copy.
+The value is an ObjectType ID. It can be an InfantryType, a VehicleType, an AircraftType or a BuildingType. The animation draws that type's model directly, not a copy.
 
 ```ini title="rules.ini"
 [VoxelAnims]
@@ -27,6 +27,4 @@ The animation has no model when the name matches no type, or when the named type
 
 A later rules or map file that declares the animation's section without a sharing flag or `ShareSource` leaves both as they were, and one that changes the lending type changes the borrowed model with it. To end the borrowing, set the flag to `no`.
 
-:::caution[Borrowed models are lost in a loaded game]
-Loading a saved game does not restore a borrowed model. Each borrowing animation looks for a `.VXL` and `.HVA` pair named by its [`Image`](/keys/image/#scope-aircrafttype) instead. If the pair exists, the animation draws that model; otherwise its pieces are invisible for the rest of the game.
-:::
+A saved game holds what each animation borrows. Saves of Beta 37 and earlier do not: after loading one, a borrowing animation looks for a `.VXL` and `.HVA` pair named by its [`Image`](/keys/image/#scope-aircrafttype), and its pieces are invisible when there is none.

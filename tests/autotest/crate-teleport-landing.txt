@@ -1,0 +1,14 @@
+; A Chrono Legionnaire (CLEG) warps onto a money crate and a second one onto an armor crate. gamemd's TeleportLocomotionClass::Process
+; collects the crate on the landing cell (0x71972E).
+; Expected: two "Crate at" lines, "contains money" at 66,40 and "contains armor" at 66,46, soon after the moves.
+; Before the fix neither crate was picked up.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/crate-teleport-landing.txt -Seconds 90 -Filter "AUTOTEST|Crate at|Exception"
+10 command CenterBase
+100 own CLEG 58 40
+200 crate money 66 40
+210 move CLEG 66 40
+400 where CLEG
+410 crate armor 66 46
+420 move CLEG 66 46
+640 where CLEG
+650 quit
