@@ -8048,6 +8048,7 @@ static void Usersettings_Step(StepType const & step)
 		&& (!has_working_copy || CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0);
 	DebugString("AUTOTEST   usersettings: in user directory %d, reads back %d, temporary left %d, working copy untouched %d\n",
 		landed ? 1 : 0, readback.Get_Int("Options", "ScrollRate", -1) == wanted ? 1 : 0, leftover ? 1 : 0, working_untouched ? 1 : 0);
+	DebugString("AUTOTEST   usersettings: game speed %d saved, %d played\n", readback.Get_Int("Options", "GameSpeed", -1), Options.GameSpeed);
 
 	DeleteFileA(target.c_str());
 	RemoveDirectoryA(directory.c_str());

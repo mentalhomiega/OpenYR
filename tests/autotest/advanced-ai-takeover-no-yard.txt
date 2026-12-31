@@ -1,0 +1,31 @@
+; The advanced Computer AI takes over for a player who has no construction yard, and heavier tanks come to its base. It falls back to its base, which
+; is where the player started, not to the corner of the map.
+; Expected with AutoSurrender=No and ComputerAI=Advanced: no MTNK has "attackmove to 27,25"; their places stay near 54,51.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/advanced-ai-takeover-no-yard.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nAutoSurrender=No`nComputerAI=Advanced" -Filter "aireason Americans|where MTNK of|Exception"
+30 command CenterBase
+40 own GAPOWR 56 40
+41 own GAPOWR 56 44
+42 own GAPILE 60 40
+43 own GAWEAP 60 46
+44 kill AMCV 1
+45 own MTNK 64 44
+46 own MTNK 65 44
+47 own MTNK 66 44
+50 credits 20000
+60 takeover
+500 enemy APOC 64 56
+501 enemy APOC 64 57
+502 enemy APOC 64 58
+503 enemy APOC 65 56
+504 enemy APOC 65 57
+505 enemy APOC 65 58
+506 enemy APOC 66 56
+507 enemy APOC 66 57
+508 enemy APOC 66 58
+509 enemy APOC 67 56
+540 where MTNK
+570 where MTNK
+600 where MTNK
+650 where MTNK
+700 where MTNK
+900 quit

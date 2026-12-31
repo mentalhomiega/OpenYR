@@ -1,0 +1,21 @@
+; An engineer that the advanced Computer AI has sent to a neutral structure changes sides on the way. Its former house gives it no more orders.
+; Expected with ComputerAI=Advanced: two "sends an engineer" lines before frame 690. At frames 720 to 800 one ENGINEER has mission Capture, and the
+; other one, which was given away, has none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/advanced-ai-lost-engineer.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* tak|AUTOTEST capture|where ENG|transfer|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+20 reveal
+100 neutral CAOILD 62 96
+110 enemy MTNK 74 96
+590 enemy GAPILE 58 104
+591 enemy GAWEAP 58 98
+592 enemy GAPOWR 54 104
+593 enemy ENGINEER 54 110
+594 enemy ENGINEER 55 111
+690 transfer ENGINEER
+691 stop ENGINEER
+720 where ENGINEER
+760 where ENGINEER
+800 where ENGINEER
+1200 where ENGINEER
+1600 quit

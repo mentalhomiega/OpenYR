@@ -237,7 +237,12 @@ static void Spawner_Seat_Computers(void)
 
 static void Spawner_Bind_Machine_Settings(void)
 {
-	Options.GameSpeed = SpawnConfig.GameSpeed;
+	if (Session.Type == GAME_NORMAL) {
+		// The missions after a loaded one go on at this speed too.
+		Options.GameSpeed = SpawnConfig.GameSpeed;
+	} else {
+		Options.Play_Match_At(SpawnConfig.GameSpeed);
+	}
 	Session.PlayMovies = SpawnConfig.PlayMoviesInMultiplayer;
 	Session.ConnTimeout = SpawnConfig.ConnTimeout;
 	Session.ReconnectTimeout = SpawnConfig.ReconnectTimeout;
@@ -949,6 +954,7 @@ void Spawner_Release(void)
 	Session.PrefColor = MenuState.PrefColor;
 	Session.CustomColor = MenuState.CustomColor;
 	Session.PrefCustomColor = MenuState.PrefCustomColor;
+	Options.Give_Back_Game_Speed();
 	Options.GameSpeed = MenuState.GameSpeed;
 	BuildLevel = MenuState.BuildLevel;
 	CustomSeed = MenuState.CustomSeed;

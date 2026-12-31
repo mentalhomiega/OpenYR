@@ -146,6 +146,7 @@
 #include "airctype.h"
 #include "advancedai/advancedai.h"
 #include "advancedai/buildsite.h"
+#include "advancedai/roles.h"
 #include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
@@ -5878,6 +5879,10 @@ int HouseClass::AI_Building(void)
 		}
 
 		if (!AI_Build_Defense(nodeid, cells)) {
+			// Its planner would ask for the same defense again, and for nothing after it.
+			if (!tower_node && Is_Advanced_AI() && AdvancedAI != nullptr) {
+				AdvancedAI->Note_No_Defense();
+			}
 
 			/*
 			 * A wall tower node is deleted twice, so the node that follows it goes
@@ -10565,6 +10570,26 @@ bool HouseClass::Is_Advanced_AI(void) const
 bool HouseClass::Leads_Own_Army(void) const
 {
 	return(Is_Advanced_AI() && AdvancedAI != nullptr && AdvancedAI->Leads_Army());
+}
+
+
+/// <summary>
+/// Whether a factory may start the fighter this house chose to make. The advanced computer player keeps to prerequisites and build
+/// limits as a person does, and a choice stands for every factory of its kind until one of them is done with it. A choice that
+/// does not hold any more is dropped, so the house makes another.
+/// </summary>
+bool HouseClass::May_Start_Choice(TechnoTypeClass const & type)
+{
+	if (!Leads_Own_Army() || !AdvancedAIRoles::Is_Fighter(type) || Can_Build_By_The_Rules(type)) {
+		return(true);
+	}
+	switch (type.RTTI) {
+		case RTTI_UNITTYPE: BuildUnit = UNIT_NONE; break;
+		case RTTI_INFANTRYTYPE: BuildInfantry = INFANTRY_NONE; break;
+		case RTTI_AIRCRAFTTYPE: BuildAircraft = AIRCRAFT_NONE; break;
+		default: break;
+	}
+	return(false);
 }
 
 

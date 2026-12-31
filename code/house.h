@@ -1161,6 +1161,7 @@ class HouseClass : public AbstractClass
 		bool Is_Improved_AI(void) const;
 		bool Is_Advanced_AI(void) const;
 		bool Leads_Own_Army(void) const;
+		bool May_Start_Choice(TechnoTypeClass const & type);
 		void Calculate_Enemy_Predictions(void);
 		bool AI_Build_Defense(int nodeid, DynamicVectorClass<Cell> * cells);
 		bool AI_Build_Protective_Walls(int nodeindex);
