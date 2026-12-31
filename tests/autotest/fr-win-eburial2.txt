@@ -1,0 +1,1623 @@
+; Epsilon 29: VEIL OF MAYA (Finale) - Part II [EBURIAL2] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 40 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent151 -Script src-agent151/tests/autotest/fr-win-eburial2.txt -Mods MentalOmega,src-agent151/../mods/FoehnRising -Map EBURIAL2.MAP -Campaign -Width 640 -Height 480 -Seconds 2268 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: ASSN2, ASSN3, ASSN4, LIBRA10, LIBRA7, LIBRA9.
+; Rahn opens the maze with his second weapon at five control panels, in this order: 145,266, 136,261, 134,252, 141,258 and 148,252, within 140 seconds. Nobody else may enter the maze.
+; Expected: "Game end: ... win" by 01001247 near frame 82728, with no "wait timed out".
+0 requirefile EBURIAL2.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+780 select QUAD
+780 command DeployObject
+840 forceshield ASSN2 200
+930 move ASSN2 176 305
+930 move YENGINEER 176 305
+930 move HIJACKER 176 305
+930 move RAVA 176 305
+930 move SMIN 176 305
+930 move STALKER 176 305
+930 move MIND 176 305
+930 move TELE 176 305
+930 move SCTCAR 176 305
+960 forceshield ASSN2 200
+1080 forceshield ASSN2 200
+1080 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+1080 select SMIN
+1080 command DeployObject
+1140 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+1200 forceshield ASSN2 200
+1320 forceshield ASSN2 200
+1380 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+1380 select SMIN
+1380 command DeployObject
+1440 forceshield ASSN2 200
+1440 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+1560 forceshield ASSN2 200
+1560 move RAVA 141 294
+1560 move MIND 141 294
+1560 move TELE 141 294
+1560 move SMIN 141 294
+1560 move ASSN2 141 294
+1560 move YENGINEER 141 294
+1560 move HIJACKER 141 294
+1560 move STALKER 141 294
+1560 move SCTCAR 141 294
+1680 forceshield ASSN2 200
+1680 select SMIN
+1680 command DeployObject
+1740 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+1800 forceshield ASSN2 200
+1920 forceshield ASSN2 200
+1980 select SMIN
+1980 command DeployObject
+2040 forceshield ASSN2 200
+2040 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+2160 forceshield ASSN2 200
+2160 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+2190 move INIT 204 316
+2190 move MIND 204 316
+2190 move YDOG 204 316
+2190 move TELE 204 316
+2190 move ASSN2 204 316
+2190 move HIJACKER 204 316
+2190 move YENGINEER 204 316
+2190 move SMIN 204 316
+2190 move STALKER 204 316
+2190 move SCTCAR 204 316
+2280 forceshield ASSN2 200
+2280 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+2280 select SMIN
+2280 command DeployObject
+2400 forceshield ASSN2 200
+2520 forceshield ASSN2 200
+2580 select SMIN
+2580 command DeployObject
+2640 forceshield ASSN2 200
+2760 forceshield ASSN2 200
+2820 move STALKER 214 321
+2820 move YENGINEER 214 321
+2820 move HIJACKER 214 321
+2820 move MIND 214 321
+2820 move TELE 214 321
+2820 move YDOG 214 321
+2820 move INIT 214 321
+2820 move ASSN2 214 321
+2880 forceshield ASSN2 200
+2880 select SMIN
+2880 command DeployObject
+2940 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3000 forceshield ASSN2 200
+3000 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3060 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3120 forceshield ASSN2 200
+3120 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3180 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3180 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+3180 select SMIN
+3180 command DeployObject
+3240 forceshield ASSN2 200
+3240 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3300 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3360 forceshield ASSN2 200
+3360 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3420 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3480 forceshield ASSN2 200
+3480 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3480 select SMIN
+3480 command DeployObject
+3540 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3600 forceshield ASSN2 200
+3600 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3660 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+3720 forceshield ASSN2 200
+3780 select SMIN
+3780 command DeployObject
+3840 forceshield ASSN2 200
+3840 killhouse Neutral_House 3 CYCOM LIBRA LIBRA7 UNDER
+3960 forceshield ASSN2 200
+4080 forceshield ASSN2 200
+4080 select SMIN
+4080 command DeployObject
+4200 forceshield ASSN2 200
+4320 forceshield ASSN2 200
+4380 select SMIN
+4380 command DeployObject
+4440 forceshield ASSN2 200
+4530 move INIT 139 294
+4530 move STALKER 139 294
+4530 move YDOG 139 294
+4530 move MIND 139 294
+4530 move ASSN2 139 294
+4530 move HIJACKER 139 294
+4530 move YENGINEER 139 294
+4530 move TELE 139 294
+4530 move HARP 139 294
+4530 move SMIN 139 294
+4530 move SCTCAR 139 294
+4560 forceshield ASSN2 200
+4560 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+4680 forceshield ASSN2 200
+4680 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+4680 select SMIN
+4680 command DeployObject
+4800 forceshield ASSN2 200
+4920 forceshield ASSN2 200
+4920 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+4980 select SMIN
+4980 command DeployObject
+5040 forceshield ASSN2 200
+5040 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5160 forceshield ASSN2 200
+5280 forceshield ASSN2 200
+5280 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5280 select SMIN
+5280 command DeployObject
+5400 forceshield ASSN2 200
+5400 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5460 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5520 forceshield ASSN2 200
+5520 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5580 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5580 select SMIN
+5580 command DeployObject
+5640 forceshield ASSN2 200
+5640 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5700 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5700 capture YENGINEER 214 321 1
+5760 forceshield ASSN2 200
+5820 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5880 forceshield ASSN2 200
+5880 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+5880 select SMIN
+5880 command DeployObject
+5940 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6000 forceshield ASSN2 200
+6000 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6060 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6120 forceshield ASSN2 200
+6120 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6180 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6180 select SMIN
+6180 command DeployObject
+6240 forceshield ASSN2 200
+6240 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6330 move YDOG 122 305
+6330 move HARP 122 305
+6330 move STALKER 122 305
+6330 move YENGINEER 122 305
+6330 move ASSN2 122 305
+6330 move HIJACKER 122 305
+6330 move INIT 122 305
+6330 move MIND 122 305
+6330 move SMIN 122 305
+6330 move SCTCAR 122 305
+6360 forceshield ASSN2 200
+6480 forceshield ASSN2 200
+6480 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6480 select SMIN
+6480 command DeployObject
+6540 move MIND 128 308
+6540 move MIND 120 306
+6540 enter ASSN2 120 307
+6540 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6600 forceshield ASSN2 200
+6600 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6660 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+6720 forceshield ASSN2 200
+6780 select SMIN
+6780 command DeployObject
+6840 move MIND 120 306
+7080 select SMIN
+7080 command DeployObject
+7140 move MIND 120 306
+7380 enter ASSN2 120 307
+7380 select SMIN
+7380 command DeployObject
+7680 select SMIN
+7680 command DeployObject
+7980 select SMIN
+7980 command DeployObject
+8280 select NOBODY
+8280 select SMIN
+8280 command DeployObject
+8310 selectany NATUNH 117 205
+8310 command DeployObject
+8400 forceshield ASSN2 200
+8400 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+8520 forceshield ASSN2 200
+8580 select NOBODY
+8580 select SMIN
+8580 command DeployObject
+8610 selectany NATUNH 117 205
+8610 command DeployObject
+8640 forceshield ASSN2 200
+8760 forceshield ASSN2 200
+8880 move ASSN2 96 208
+8880 forceshield ASSN2 200
+8880 select SMIN
+8880 command DeployObject
+9000 forceshield ASSN2 200
+9000 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9060 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9120 forceshield ASSN2 200
+9120 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9180 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9180 select SMIN
+9180 command DeployObject
+9270 enter ASSN2 117 205
+9300 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9420 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+9480 select SMIN
+9480 command DeployObject
+9750 enter ASSN2 117 205
+9780 select SMIN
+9780 command DeployObject
+10080 select SMIN
+10080 command DeployObject
+10350 select NOBODY
+10350 selectany NATUNH 120 307
+10350 command DeployObject
+10380 select SMIN
+10380 command DeployObject
+10440 move ASSN2 141 285
+10650 select NOBODY
+10650 selectany NATUNH 120 307
+10650 command DeployObject
+10680 select SMIN
+10680 command DeployObject
+10740 move ASSN2 141 285
+10950 select NOBODY
+10950 selectany NATUNH 120 307
+10950 command DeployObject
+10980 select SMIN
+10980 command DeployObject
+11250 select NOBODY
+11250 selectany NATUNH 120 307
+11250 command DeployObject
+11251 waittrigger 01000208 3182
+11279 killhouse HQSP2_House 3 CYCOM LIBRA LIBRA7 UNDER
+11279 select SMIN
+11279 command DeployObject
+11309 forceattack ASSN2 145 266
+11369 select NOBODY
+11369 selectany NATUNH 120 307
+11369 command DeployObject
+11369 forceattack ASSN2 136 261
+11489 forceattack ASSN2 136 261
+11579 killhouse HQSP2_House 3 CYCOM LIBRA LIBRA7 UNDER
+11579 select SMIN
+11579 command DeployObject
+11609 forceattack ASSN2 136 261
+11610 waittrigger 01000163 3003
+11637 forceattack ASSN2 134 252
+11757 forceattack ASSN2 134 252
+11758 waittrigger 01000177 3119
+11759 select SMIN
+11759 command DeployObject
+11789 move ASSN2 141 259
+11939 move ASSN2 141 259
+12059 select SMIN
+12059 command DeployObject
+12089 move ASSN2 141 259
+12209 forceattack ASSN2 141 258
+12269 forceattack ASSN2 141 258
+12329 forceattack ASSN2 141 258
+12359 select SMIN
+12359 command DeployObject
+12389 forceattack ASSN2 141 258
+12390 waittrigger 01000165 3012
+12408 move ASSN2 138 265
+12408 killhouse HQSP2_House 3 CYCOM LIBRA LIBRA7 UNDER
+12588 move ASSN2 137 256
+12648 select SMIN
+12648 command DeployObject
+12678 move ASSN2 137 256
+12798 move ASSN2 139 253
+12858 move ASSN2 139 253
+12918 move ASSN2 142 255
+12948 move ASSN2 142 255
+12948 select SMIN
+12948 command DeployObject
+13008 move ASSN2 147 252
+13068 move ASSN2 147 252
+13128 forceattack ASSN2 148 252
+13218 forceattack ASSN2 148 252
+13248 select SMIN
+13248 command DeployObject
+13308 forceattack ASSN2 148 252
+13309 waittrigger 01000167 3024
+13405 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+13465 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+13525 select SMIN
+13525 command DeployObject
+13825 select SMIN
+13825 command DeployObject
+14125 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+14125 select SMIN
+14125 command DeployObject
+14425 select SMIN
+14425 command DeployObject
+14725 select SMIN
+14725 command DeployObject
+15025 select SMIN
+15025 command DeployObject
+15325 select SMIN
+15325 command DeployObject
+15625 select SMIN
+15625 command DeployObject
+15925 select SMIN
+15925 command DeployObject
+16225 select SMIN
+16225 command DeployObject
+16525 select SMIN
+16525 command DeployObject
+16825 select SMIN
+16825 command DeployObject
+17125 select SMIN
+17125 command DeployObject
+17425 select SMIN
+17425 command DeployObject
+17725 select SMIN
+17725 command DeployObject
+17905 move ASSN2 164 256
+17905 move INIT 164 256
+17905 move STALKER 164 256
+17905 move HARP 164 256
+17905 move YENGINEER 164 256
+17905 move YDOG 164 256
+17905 move MIND 164 256
+17905 move SMIN 164 256
+17905 move SCTCAR 164 256
+18025 select SMIN
+18025 command DeployObject
+18265 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+18325 select SMIN
+18325 command DeployObject
+18326 waittrigger 01000231 3040
+18346 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+18586 select SMIN
+18586 command DeployObject
+18587 waittrigger 01000235 3040
+18847 select SMIN
+18847 command DeployObject
+18848 waittrigger 01000239 3040
+19108 select SMIN
+19108 command DeployObject
+19109 waittrigger 01000243 3040
+19279 move ASSN2 165 252
+19280 waittrigger 01000247 3130
+20020 forceshield ASSN3 200
+20020 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20020 select SMIN
+20020 command DeployObject
+20140 forceshield ASSN3 200
+20260 enter ASSN3 160 265
+20260 forceshield ASSN3 200
+20320 select SMIN
+20320 command DeployObject
+20380 forceshield ASSN3 200
+20440 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20500 forceshield ASSN3 200
+20500 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20560 enter ASSN3 160 265
+20560 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20620 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20620 select SMIN
+20620 command DeployObject
+20680 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+20860 enter ASSN3 160 265
+20920 select SMIN
+20920 command DeployObject
+21190 select NOBODY
+21190 selectany NATUNH 117 205
+21220 command DeployObject
+21220 select SMIN
+21220 command DeployObject
+21340 forceshield ASSN3 200
+21460 forceshield ASSN3 200
+21490 select NOBODY
+21490 selectany NATUNH 117 205
+21520 command DeployObject
+21520 select SMIN
+21520 command DeployObject
+21580 forceshield ASSN3 200
+21640 move ASSN3 122 253
+21700 forceshield ASSN3 200
+21820 forceshield ASSN3 200
+21820 killhouse LIBRAGOD_House 3 CYCOM LIBRA LIBRA7 UNDER
+21820 select SMIN
+21820 command DeployObject
+21940 forceshield ASSN3 200
+22060 forceshield ASSN3 200
+22120 select SMIN
+22120 command DeployObject
+22180 forceshield ASSN3 200
+22180 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+22240 move ASSN3 122 253
+22240 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+22300 forceshield ASSN3 200
+22300 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+22360 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+22420 forceshield ASSN3 200
+22420 select SMIN
+22420 command DeployObject
+22480 killhouse LIBRAGOD_House 3 CYCOM LIBRA LIBRA7 UNDER
+22540 forceshield ASSN3 200
+22660 forceshield ASSN3 200
+22720 select SMIN
+22720 command DeployObject
+22780 forceshield ASSN3 200
+22840 move ASSN3 122 253
+22900 forceshield ASSN3 200
+22930 forceattack ASSN3 120 253 3
+22931 waittrigger 01000253 3003
+22958 move ASSN3 75 261
+23018 forceshield ASSN3 200
+23018 select SMIN
+23018 command DeployObject
+23138 forceshield ASSN3 200
+23138 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23198 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23258 forceshield ASSN3 200
+23258 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23318 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23318 select SMIN
+23318 command DeployObject
+23378 forceshield ASSN3 200
+23378 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23438 forceattack ASSN3 73 261 3
+23438 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23498 forceshield ASSN3 200
+23498 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23558 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23618 forceshield ASSN3 200
+23618 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23618 select SMIN
+23618 command DeployObject
+23678 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23738 forceattack ASSN3 73 261 3
+23738 forceshield ASSN3 200
+23798 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23858 move ASSN3 75 261
+23858 forceshield ASSN3 200
+23858 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+23918 select SMIN
+23918 command DeployObject
+23978 forceshield ASSN3 200
+24038 forceattack ASSN3 73 261 3
+24039 waittrigger 01000257 3003
+24066 move ASSN3 71 165
+24096 forceshield ASSN3 200
+24156 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24216 forceshield ASSN3 200
+24216 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24216 select SMIN
+24216 command DeployObject
+24276 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24336 forceshield ASSN3 200
+24336 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24396 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24456 forceshield ASSN3 200
+24456 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24516 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24516 select SMIN
+24516 command DeployObject
+24546 forceattack ASSN3 69 165 3
+24576 forceshield ASSN3 200
+24576 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24636 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24696 forceshield ASSN3 200
+24696 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24756 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24816 forceshield ASSN3 200
+24816 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+24816 select SMIN
+24816 command DeployObject
+24846 forceattack ASSN3 69 165 3
+24936 forceshield ASSN3 200
+24966 move ASSN3 71 165
+24996 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25056 forceshield ASSN3 200
+25056 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25116 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25116 killhouse LIBRAGOD_House 3 CYCOM LIBRA LIBRA7 UNDER
+25116 select SMIN
+25116 command DeployObject
+25146 forceattack ASSN3 69 165 3
+25176 forceshield ASSN3 200
+25176 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25236 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25296 forceshield ASSN3 200
+25296 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25356 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25416 forceshield ASSN3 200
+25416 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25416 select SMIN
+25416 command DeployObject
+25446 forceattack ASSN3 69 165 3
+25476 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25536 forceshield ASSN3 200
+25536 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25596 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25656 forceshield ASSN3 200
+25656 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25716 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25716 select SMIN
+25716 command DeployObject
+25746 forceattack ASSN3 69 165 3
+25747 waittrigger 01000261 3012
+25765 forceshield ASSN3 200
+25795 move ASSN3 64 165
+25885 forceshield ASSN3 200
+25945 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+25975 forceattack ASSN3 66 165 3
+26005 forceshield ASSN3 200
+26005 select SMIN
+26005 command DeployObject
+26065 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+26125 forceattack ASSN3 66 165 3
+26125 forceshield ASSN3 200
+26125 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+26185 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+26245 forceshield ASSN3 200
+26275 forceattack ASSN3 66 165 3
+26305 select SMIN
+26305 command DeployObject
+26365 forceshield ASSN3 200
+26395 move ASSN3 64 165
+26425 forceattack ASSN3 66 165 3
+26426 waittrigger 01000259 3011
+26475 forceshield ASSN3 200
+26595 forceshield ASSN3 200
+26595 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+26595 select SMIN
+26595 command DeployObject
+26715 forceshield ASSN3 200
+26835 forceshield ASSN3 200
+26895 select SMIN
+26895 command DeployObject
+26955 forceshield ASSN3 200
+27075 forceshield ASSN3 200
+27195 forceshield ASSN3 200
+27195 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+27195 select SMIN
+27195 command DeployObject
+27315 forceshield ASSN3 200
+27316 waittrigger 01000401 3012
+27424 forceshield ASSN3 200
+27484 select SMIN
+27484 command DeployObject
+27544 forceshield ASSN3 200
+27664 forceshield ASSN3 200
+27784 forceshield ASSN3 200
+27784 select SMIN
+27784 command DeployObject
+27904 forceshield ASSN3 200
+28024 forceshield ASSN3 200
+28084 select SMIN
+28084 command DeployObject
+28144 forceshield ASSN3 200
+28264 forceshield ASSN3 200
+28384 forceshield ASSN3 200
+28384 select SMIN
+28384 command DeployObject
+28504 forceshield ASSN3 200
+28624 forceshield ASSN3 200
+28684 select SMIN
+28684 command DeployObject
+28744 forceshield ASSN3 200
+28864 forceshield ASSN3 200
+28984 forceshield ASSN3 200
+28984 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+28984 select SMIN
+28984 command DeployObject
+29044 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+29104 forceshield ASSN3 200
+29224 forceshield ASSN3 200
+29284 select SMIN
+29284 command DeployObject
+29344 forceshield ASSN3 200
+29464 forceshield ASSN3 200
+29584 forceshield ASSN3 200
+29584 select SMIN
+29584 command DeployObject
+29704 forceshield ASSN3 200
+29824 forceshield ASSN3 200
+29884 select SMIN
+29884 command DeployObject
+29944 forceshield ASSN3 200
+30064 forceshield ASSN3 200
+30184 forceshield ASSN3 200
+30184 select SMIN
+30184 command DeployObject
+30304 forceshield ASSN3 200
+30424 forceshield ASSN3 200
+30484 select SMIN
+30484 command DeployObject
+30544 forceshield ASSN3 200
+30664 forceshield ASSN3 200
+30784 forceshield ASSN3 200
+30784 select SMIN
+30784 command DeployObject
+30904 forceshield ASSN3 200
+31024 forceshield ASSN3 200
+31084 select SMIN
+31084 command DeployObject
+31144 forceshield ASSN3 200
+31264 forceshield ASSN3 200
+31384 forceshield ASSN3 200
+31384 select SMIN
+31384 command DeployObject
+31504 forceshield ASSN3 200
+31624 forceshield ASSN3 200
+31684 select SMIN
+31684 command DeployObject
+31744 forceshield ASSN3 200
+31864 forceshield ASSN3 200
+31984 forceshield ASSN3 200
+31984 select SMIN
+31984 command DeployObject
+32104 forceshield ASSN3 200
+32224 forceshield ASSN3 200
+32284 select SMIN
+32284 command DeployObject
+32344 forceshield ASSN3 200
+32464 forceshield ASSN3 200
+32584 forceshield ASSN3 200
+32584 select SMIN
+32584 command DeployObject
+32704 forceshield ASSN3 200
+32824 forceshield ASSN3 200
+32884 select SMIN
+32884 command DeployObject
+32944 forceshield ASSN3 200
+33034 move STALKER 164 255
+33034 move INIT 164 255
+33034 move YDOG 164 255
+33034 move HARP 164 255
+33034 move MIND 164 255
+33034 move SMIN 164 255
+33034 move SCTCAR 164 255
+33034 move ASSN3 164 255
+33035 waittrigger 01000351 3026
+33039 forceshield ASSN3 200
+33159 forceshield ASSN3 200
+33159 select SMIN
+33159 command DeployObject
+33279 forceshield ASSN3 200
+33280 waittrigger 01000357 3056
+33344 forceshield ASSN3 200
+33404 select SMIN
+33404 command DeployObject
+33464 forceshield ASSN3 200
+33465 waittrigger 01000361 3056
+33529 forceshield ASSN3 200
+33649 forceshield ASSN3 200
+33649 select SMIN
+33649 command DeployObject
+33650 waittrigger 01000365 3056
+33654 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+33714 forceshield ASSN3 200
+33834 forceshield ASSN3 200
+33835 waittrigger 01000369 3056
+33839 select SMIN
+33839 command DeployObject
+33899 forceshield ASSN3 200
+34019 forceshield ASSN3 200
+34020 waittrigger 01000373 3086
+34054 forceshield ASSN3 200
+34054 select SMIN
+34054 command DeployObject
+34174 forceshield ASSN3 200
+34294 forceshield ASSN3 200
+34295 waittrigger 01000377 3026
+34329 select SMIN
+34329 command DeployObject
+34389 forceshield ASSN3 200
+34509 forceshield ASSN3 200
+34510 waittrigger 01000381 3056
+34574 forceshield ASSN3 200
+34574 select SMIN
+34574 command DeployObject
+34634 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+34694 forceshield ASSN3 200
+34694 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+34695 waittrigger 01000385 3056
+34699 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+34759 forceshield ASSN3 200
+34759 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+34819 select SMIN
+34819 command DeployObject
+34879 forceshield ASSN3 200
+34880 waittrigger 01000389 3086
+34914 forceshield ASSN3 200
+35034 forceshield ASSN3 200
+35034 select SMIN
+35034 command DeployObject
+35154 forceshield ASSN3 200
+35155 waittrigger 01000393 3026
+35249 forceshield ASSN3 200
+35309 select SMIN
+35309 command DeployObject
+35369 forceshield ASSN3 200
+35370 waittrigger 01000403 3086
+35404 forceshield ASSN3 200
+35404 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+35404 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+35524 forceshield ASSN3 200
+35524 select SMIN
+35524 command DeployObject
+35644 forceshield ASSN3 200
+35764 forceshield ASSN3 200
+35824 select SMIN
+35824 command DeployObject
+35884 forceshield ASSN3 200
+36004 forceshield ASSN3 200
+36124 forceshield ASSN3 200
+36124 select SMIN
+36124 command DeployObject
+36244 forceshield ASSN3 200
+36244 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+36334 clickon YDOG 214 321
+36334 clickon HARP 214 321
+36334 clickon INIT 214 321
+36364 forceshield ASSN3 200
+36424 select SMIN
+36424 command DeployObject
+36484 forceshield ASSN3 200
+36544 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+36604 forceshield ASSN3 200
+36724 forceshield ASSN3 200
+36724 select SMIN
+36724 command DeployObject
+36844 forceshield ASSN3 200
+36904 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+36964 forceshield ASSN3 200
+36964 move SCTCAR 85 172
+36964 move MIND 85 172
+36964 move INIT 85 172
+36964 move STALKER 85 172
+36964 move ASSN3 85 172
+36964 move HARP 85 172
+36964 move YDOG 85 172
+36964 move SMIN 85 172
+37024 select SMIN
+37024 command DeployObject
+37084 forceshield ASSN3 200
+37085 waittrigger 01000405 3086
+37119 forceshield ASSN3 200
+37119 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+37119 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37239 forceshield ASSN3 200
+37239 select SMIN
+37239 command DeployObject
+37359 forceshield ASSN3 200
+37479 forceshield ASSN3 200
+37479 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37539 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+37539 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37539 select SMIN
+37539 command DeployObject
+37599 forceshield ASSN3 200
+37599 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37659 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37719 forceshield ASSN3 200
+37779 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+37839 forceshield ASSN3 200
+37839 select SMIN
+37839 command DeployObject
+37959 forceshield ASSN3 200
+38049 strikeobj NAPSYB 250 279 2 all
+38079 forceshield ASSN3 200
+38139 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+38139 select SMIN
+38139 command DeployObject
+38199 forceshield ASSN3 200
+38259 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+38319 forceshield ASSN3 200
+38319 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+38379 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+38439 forceshield ASSN3 200
+38439 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+38439 select SMIN
+38439 command DeployObject
+38499 strikeobj NAPSYB 250 279 2 all
+38559 forceshield ASSN3 200
+38679 forceshield ASSN3 200
+38739 select SMIN
+38739 command DeployObject
+38799 forceshield ASSN3 200
+38919 forceshield ASSN3 200
+38949 strikeobj NAPSYB 250 279 2 all
+38950 waittrigger 01000407 3086
+38954 forceshield ASSN3 200
+38954 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+38954 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+38954 select SMIN
+38954 command DeployObject
+39074 forceshield ASSN3 200
+39194 forceshield ASSN3 200
+39194 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39254 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39254 select SMIN
+39254 command DeployObject
+39314 forceshield ASSN3 200
+39374 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39434 forceshield ASSN3 200
+39434 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+39434 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39554 forceshield ASSN3 200
+39554 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+39554 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39554 select SMIN
+39554 command DeployObject
+39614 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+39674 forceshield ASSN3 200
+39794 forceshield ASSN3 200
+39854 select SMIN
+39854 command DeployObject
+39914 forceshield ASSN3 200
+39944 strikeobj NAPSYB 250 279 2 all
+40034 forceshield ASSN3 200
+40154 forceshield ASSN3 200
+40154 select SMIN
+40154 command DeployObject
+40274 forceshield ASSN3 200
+40394 forceshield ASSN3 200
+40394 strikeobj NAPSYB 250 279 2 all
+40454 select SMIN
+40454 command DeployObject
+40514 forceshield ASSN3 200
+40634 forceshield ASSN3 200
+40754 forceshield ASSN3 200
+40754 select SMIN
+40754 command DeployObject
+40844 strikeobj NAPSYB 250 279 2 all
+40874 forceshield ASSN3 200
+40994 forceshield ASSN3 200
+40995 waittrigger 01000409 3056
+40999 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+40999 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+40999 select SMIN
+40999 command DeployObject
+41059 forceshield ASSN3 200
+41179 forceshield ASSN3 200
+41299 forceshield ASSN3 200
+41299 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+41299 select SMIN
+41299 command DeployObject
+41359 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+41419 forceshield ASSN3 200
+41479 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+41479 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+41539 forceshield ASSN3 200
+41539 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+41599 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+41599 select SMIN
+41599 command DeployObject
+41659 forceshield ASSN3 200
+41779 forceshield ASSN3 200
+41779 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+41899 forceshield ASSN3 200
+41899 select SMIN
+41899 command DeployObject
+41959 clickon YDOG 214 321
+41959 clickon HARP 214 321
+41959 clickon INIT 214 321
+42019 forceshield ASSN3 200
+42019 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+42139 forceshield ASSN3 200
+42199 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+42199 select SMIN
+42199 command DeployObject
+42259 forceshield ASSN3 200
+42259 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+42319 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+42379 forceshield ASSN3 200
+42379 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+42499 forceshield ASSN3 200
+42499 select SMIN
+42499 command DeployObject
+42589 move YDOG 84 172
+42589 move ASSN3 84 172
+42589 move HARP 84 172
+42589 move INIT 84 172
+42589 move STALKER 84 172
+42589 move SCTCAR 84 172
+42589 move MIND 84 172
+42589 move SMIN 84 172
+42619 forceshield ASSN3 200
+42739 forceshield ASSN3 200
+42740 waittrigger 01000411 3056
+42744 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+42744 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+42744 select SMIN
+42744 command DeployObject
+42804 forceshield ASSN3 200
+42864 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+42924 forceshield ASSN3 200
+42984 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43044 forceshield ASSN3 200
+43044 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43044 select SMIN
+43044 command DeployObject
+43104 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43164 forceshield ASSN3 200
+43164 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43224 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43284 forceshield ASSN3 200
+43284 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43344 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43344 select SMIN
+43344 command DeployObject
+43404 forceshield ASSN3 200
+43404 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43464 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43524 forceshield ASSN3 200
+43524 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43584 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43644 forceshield ASSN3 200
+43644 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43644 select SMIN
+43644 command DeployObject
+43704 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43764 forceshield ASSN3 200
+43764 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+43765 waittrigger 01000413 3026
+43799 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43859 forceshield ASSN3 200
+43859 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+43859 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+43919 select SMIN
+43919 command DeployObject
+43979 forceshield ASSN3 200
+43979 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+44039 killhouse Guild2_House 3 CYCOM LIBRA LIBRA7 UNDER
+44099 forceshield ASSN3 200
+44100 waittrigger 01000423 3011
+44101 waittrigger 01000427 3240
+44102 waittrigger 01000431 3240
+44103 waittrigger 01000435 3240
+44104 waittrigger 01000439 3240
+44105 waittrigger 01000443 3240
+44106 waittrigger 01000447 3240
+44107 waittrigger 01000449 3225
+44108 waittrigger 01000451 3225
+44109 waittrigger 01000467 3749
+44110 waittrigger 01000479 3225
+44111 waittrigger 01000496 3240
+44112 waittrigger 01000500 3240
+44113 waittrigger 01000504 3240
+44114 waittrigger 01000534 3240
+44119 forceshield ASSN4 200
+44119 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+44119 strikeobj LIBRA 64 206 2 all
+44239 forceshield ASSN4 200
+44239 killhouse LIBRAGOD_House 3 CYCOM LIBRA LIBRA7 UNDER
+44359 forceshield ASSN4 200
+44389 fire NanochargeASSNSpecial1 60 206
+44479 forceshield ASSN4 200
+44539 fire TrumpSpecial6 60 206
+44569 strikeobj LIBRA 64 206 2 all
+44599 forceshield ASSN4 200
+44599 killhouse HQSP1_House 3 CYCOM LIBRA LIBRA7 UNDER
+44689 fire NanochargeASSNSpecial1 60 206
+44719 forceshield ASSN4 200
+44839 fire TrumpSpecial6 60 206
+44839 forceshield ASSN4 200
+44959 forceshield ASSN4 200
+44989 fire NanochargeASSNSpecial1 60 206
+45019 strikeobj LIBRA 64 206 2 all
+45079 forceshield ASSN4 200
+45139 fire TrumpSpecial6 60 206
+45199 forceshield ASSN4 200
+45289 fire NanochargeASSNSpecial1 60 206
+45319 forceshield ASSN4 200
+45439 fire TrumpSpecial6 60 206
+45439 forceshield ASSN4 200
+45469 strikeobj LIBRA 64 206 2 all
+45559 forceshield ASSN4 200
+45589 fire NanochargeASSNSpecial1 60 206
+45679 forceshield ASSN4 200
+45739 fire TrumpSpecial6 60 206
+45799 forceshield ASSN4 200
+45889 fire NanochargeASSNSpecial1 60 206
+45919 forceshield ASSN4 200
+45919 strikeobj LIBRA 64 206 2 all
+46039 fire TrumpSpecial6 60 206
+46039 forceshield ASSN4 200
+46159 forceshield ASSN4 200
+46189 fire NanochargeASSNSpecial1 60 206
+46279 forceshield ASSN4 200
+46339 fire TrumpSpecial6 60 206
+46369 strikeobj LIBRA 64 206 2 all
+46399 forceshield ASSN4 200
+46489 fire NanochargeASSNSpecial1 60 206
+46519 forceshield ASSN4 200
+46639 fire TrumpSpecial6 60 206
+46639 forceshield ASSN4 200
+46759 forceshield ASSN4 200
+46789 fire NanochargeASSNSpecial1 60 206
+46819 strikeobj LIBRA 64 206 2 all
+46879 forceshield ASSN4 200
+46939 fire TrumpSpecial6 60 206
+46999 forceshield ASSN4 200
+47089 fire NanochargeASSNSpecial1 60 206
+47119 forceshield ASSN4 200
+47239 fire TrumpSpecial6 60 206
+47239 forceshield ASSN4 200
+47269 strikeobj LIBRA 64 206 2 all
+47359 forceshield ASSN4 200
+47389 fire NanochargeASSNSpecial1 60 206
+47479 forceshield ASSN4 200
+47539 fire TrumpSpecial6 60 206
+47599 forceshield ASSN4 200
+47689 fire NanochargeASSNSpecial1 60 206
+47719 forceshield ASSN4 200
+47719 strikeobj LIBRA 64 206 2 all
+47839 fire TrumpSpecial6 60 206
+47839 forceshield ASSN4 200
+47959 forceshield ASSN4 200
+47989 fire NanochargeASSNSpecial1 60 206
+48079 forceshield ASSN4 200
+48139 fire TrumpSpecial6 60 206
+48169 strikeobj LIBRA 64 206 2 all
+48199 forceshield ASSN4 200
+48200 waittrigger 01000814 3051
+48209 killhouse LIBRAGOD_House 3 CYCOM LIBRA7 UNDER
+48210 waittrigger 01000820 3261
+48211 waittrigger 01000824 3270
+48212 waittrigger 01000828 3225
+48213 waittrigger 01000832 3300
+48214 waittrigger 01000836 3360
+48215 waittrigger 01000840 3360
+48419 forceshield ASSN4 200
+48419 move ASSN4 97 182
+48539 forceshield ASSN4 200
+48659 forceshield ASSN4 200
+48779 forceshield ASSN4 200
+48899 forceshield ASSN4 200
+49019 forceshield ASSN4 200
+49139 forceshield ASSN4 200
+49259 forceshield ASSN4 200
+49319 killhouse HQSP1_House 3 CYCOM LIBRA7 UNDER
+49379 forceshield ASSN4 200
+49499 forceshield ASSN4 200
+49619 forceshield ASSN4 200
+49739 forceshield ASSN4 200
+49859 forceshield ASSN4 200
+49979 forceshield ASSN4 200
+49979 killhouse HQSP1_House 3 CYCOM LIBRA7 UNDER
+50099 forceshield ASSN4 200
+50100 waittrigger 01000869 3099
+50121 forceshield ASSN4 200
+50241 forceshield ASSN4 200
+50301 move ASSN4 252 198
+50361 forceshield ASSN4 200
+50481 forceshield ASSN4 200
+50601 forceshield ASSN4 200
+50721 forceshield ASSN4 200
+50722 waittrigger 01000879 3092
+50750 forceshield ASSN4 200
+50870 forceshield ASSN4 200
+50871 waittrigger 01000893 3077
+50872 waittrigger 01000899 3210
+50885 move LIBRA7 233 53
+50945 forceshield ASSN4 200
+50945 forceshield LIBRA7 200
+51065 forceshield ASSN4 200
+51065 forceshield LIBRA7 200
+51185 forceshield ASSN4 200
+51185 forceshield LIBRA7 200
+51305 forceshield ASSN4 200
+51305 forceshield LIBRA7 200
+51425 forceshield ASSN4 200
+51425 forceshield LIBRA7 200
+51545 forceshield ASSN4 200
+51545 forceshield LIBRA7 200
+51665 forceshield ASSN4 200
+51665 forceshield LIBRA7 200
+51785 forceshield ASSN4 200
+51785 forceshield LIBRA7 200
+51785 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+51845 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+51905 forceshield ASSN4 200
+51905 forceshield LIBRA7 200
+51905 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+51965 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52025 forceshield ASSN4 200
+52025 forceshield LIBRA7 200
+52025 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52085 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52145 forceshield ASSN4 200
+52145 forceshield LIBRA7 200
+52205 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52265 forceshield ASSN4 200
+52265 forceshield LIBRA7 200
+52325 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52385 forceshield ASSN4 200
+52385 forceshield LIBRA7 200
+52385 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52505 forceshield ASSN4 200
+52505 forceshield LIBRA7 200
+52505 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52505 move LIBRA7 235 49
+52565 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52625 forceshield ASSN4 200
+52625 forceshield LIBRA7 200
+52625 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52745 forceshield ASSN4 200
+52745 forceshield LIBRA7 200
+52805 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52865 forceshield ASSN4 200
+52865 forceshield LIBRA7 200
+52865 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+52985 forceshield ASSN4 200
+52985 forceshield LIBRA7 200
+53105 forceshield ASSN4 200
+53105 forceshield LIBRA7 200
+53225 forceshield ASSN4 200
+53225 forceshield LIBRA7 200
+53345 forceshield ASSN4 200
+53345 forceshield LIBRA7 200
+53345 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+53405 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+53405 strikeobj GACREM 84 182 2 all
+53465 forceshield ASSN4 200
+53465 forceshield LIBRA7 200
+53585 forceshield ASSN4 200
+53585 forceshield LIBRA7 200
+53705 forceshield ASSN4 200
+53705 forceshield LIBRA7 200
+53705 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+53765 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+53825 forceshield ASSN4 200
+53825 forceshield LIBRA7 200
+53825 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+53855 strikeobj GACREM 84 182 2 all
+53945 forceshield ASSN4 200
+53945 forceshield LIBRA7 200
+54065 forceshield ASSN4 200
+54065 forceshield LIBRA7 200
+54185 forceshield ASSN4 200
+54185 forceshield LIBRA7 200
+54245 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+54305 forceshield ASSN4 200
+54305 forceshield LIBRA7 200
+54305 strikeobj GACREM 84 182 2 all
+54425 forceshield ASSN4 200
+54425 forceshield LIBRA7 200
+54545 forceshield ASSN4 200
+54545 forceshield LIBRA7 200
+54665 forceshield ASSN4 200
+54665 forceshield LIBRA7 200
+54755 strikeobj GACREM 84 182 2 all
+54785 forceshield ASSN4 200
+54785 forceshield LIBRA7 200
+54905 forceshield ASSN4 200
+54905 forceshield LIBRA7 200
+55025 forceshield ASSN4 200
+55025 forceshield LIBRA7 200
+55085 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55145 forceshield ASSN4 200
+55145 forceshield LIBRA7 200
+55145 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55205 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55205 strikeobj GACREM 84 182 2 all
+55265 forceshield ASSN4 200
+55265 forceshield LIBRA7 200
+55385 forceshield ASSN4 200
+55385 forceshield LIBRA7 200
+55505 forceshield ASSN4 200
+55505 forceshield LIBRA7 200
+55565 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55625 forceshield ASSN4 200
+55625 forceshield LIBRA7 200
+55625 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55655 strikeobj GACREM 84 182 2 all
+55685 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55745 forceshield ASSN4 200
+55745 forceshield LIBRA7 200
+55745 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+55865 forceshield ASSN4 200
+55865 forceshield LIBRA7 200
+55985 forceshield ASSN4 200
+55985 forceshield LIBRA7 200
+56105 forceshield ASSN4 200
+56105 forceshield LIBRA7 200
+56105 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+56105 strikeobj GACREM 84 182 2 all
+56165 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+56225 forceshield ASSN4 200
+56225 forceshield LIBRA7 200
+56345 forceshield ASSN4 200
+56345 forceshield LIBRA7 200
+56465 forceshield ASSN4 200
+56465 forceshield LIBRA7 200
+56585 forceshield ASSN4 200
+56585 forceshield LIBRA7 200
+56705 forceshield ASSN4 200
+56705 forceshield LIBRA7 200
+56735 move LIBRA7 235 51
+56736 waittrigger 01000926 3035
+56791 forceshield ASSN4 200
+56791 forceshield LIBRA7 200
+56791 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+56792 waittrigger 01000930 3170
+56793 waittrigger 01000936 3285
+56938 forceshield ASSN4 200
+56938 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57058 forceshield ASSN4 200
+57058 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57118 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57119 waittrigger 01000956 3005
+57174 forceshield ASSN4 200
+57174 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57294 forceshield ASSN4 200
+57294 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57414 forceshield ASSN4 200
+57534 forceshield ASSN4 200
+57654 forceshield ASSN4 200
+57654 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57714 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57774 forceshield ASSN4 200
+57774 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57834 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57894 forceshield ASSN4 200
+57894 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+57954 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58014 forceshield ASSN4 200
+58074 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58074 strikeobj NAPSYA 322 244 2 all
+58134 forceshield ASSN4 200
+58254 forceshield ASSN4 200
+58374 forceshield ASSN4 200
+58375 waittrigger 01000958 3095
+58400 forceshield ASSN4 200
+58400 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58520 forceshield ASSN4 200
+58580 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58581 waittrigger 01000960 3020
+58591 move PSIMAN 334 146
+58591 move DUNE 334 146
+58591 move SCOMAF 334 146
+58591 move BRUTS 334 146
+58591 move SCRG 334 146
+58591 move LIBRA9 334 146
+58621 forceshield ASSN4 200
+58621 forceshield LIBRA9 200
+58741 forceshield ASSN4 200
+58741 forceshield LIBRA9 200
+58741 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58801 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58861 forceshield ASSN4 200
+58861 forceshield LIBRA9 200
+58861 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+58981 forceshield ASSN4 200
+58981 forceshield LIBRA9 200
+58981 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59041 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59101 forceshield ASSN4 200
+59101 forceshield LIBRA9 200
+59221 forceshield ASSN4 200
+59221 forceshield LIBRA9 200
+59281 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59341 forceshield ASSN4 200
+59341 forceshield LIBRA9 200
+59461 forceshield ASSN4 200
+59461 forceshield LIBRA9 200
+59521 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59581 forceshield ASSN4 200
+59581 forceshield LIBRA9 200
+59641 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59701 forceshield ASSN4 200
+59701 forceshield LIBRA9 200
+59821 forceshield ASSN4 200
+59821 forceshield LIBRA9 200
+59881 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+59941 forceshield ASSN4 200
+59941 forceshield LIBRA9 200
+59941 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+60061 forceshield ASSN4 200
+60061 forceshield LIBRA9 200
+60121 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+60181 forceshield ASSN4 200
+60181 forceshield LIBRA9 200
+60241 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+60301 forceshield ASSN4 200
+60301 forceshield LIBRA9 200
+60421 forceshield ASSN4 200
+60421 forceshield LIBRA9 200
+60541 forceshield ASSN4 200
+60541 forceshield LIBRA9 200
+60661 forceshield ASSN4 200
+60661 forceshield LIBRA9 200
+60661 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+60781 forceshield ASSN4 200
+60781 forceshield LIBRA9 200
+60901 forceshield ASSN4 200
+60901 forceshield LIBRA9 200
+61021 forceshield ASSN4 200
+61021 forceshield LIBRA9 200
+61022 waittrigger 01001210 3107
+61185 move BRUTS 307 184
+61185 move PSIMAN 307 184
+61185 move SCOMAF 307 184
+61185 move DUNE 307 184
+61185 move LIBRA9 307 184
+61185 move SCRG 307 184
+61275 forceshield ASSN4 200
+61275 forceshield LIBRA9 200
+61395 forceshield ASSN4 200
+61395 forceshield LIBRA9 200
+61515 forceshield ASSN4 200
+61515 forceshield LIBRA9 200
+61635 forceshield ASSN4 200
+61635 forceshield LIBRA9 200
+61695 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+61755 forceshield ASSN4 200
+61755 forceshield LIBRA9 200
+61815 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+61875 forceshield ASSN4 200
+61875 forceshield LIBRA9 200
+61995 forceshield ASSN4 200
+61995 forceshield LIBRA9 200
+62055 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+62115 forceshield ASSN4 200
+62115 forceshield LIBRA9 200
+62115 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+62235 forceshield ASSN4 200
+62235 forceshield LIBRA9 200
+62235 killhouse Guild1_House 3 CYCOM LIBRA7 UNDER
+62355 forceshield ASSN4 200
+62355 forceshield LIBRA9 200
+62475 forceshield ASSN4 200
+62475 forceshield LIBRA9 200
+62595 forceshield ASSN4 200
+62595 forceshield LIBRA9 200
+62715 forceshield ASSN4 200
+62715 forceshield LIBRA9 200
+62835 forceshield ASSN4 200
+62835 forceshield LIBRA9 200
+62955 forceshield ASSN4 200
+62955 forceshield LIBRA9 200
+63075 forceshield ASSN4 200
+63075 forceshield LIBRA9 200
+63195 forceshield ASSN4 200
+63195 forceshield LIBRA9 200
+63315 forceshield ASSN4 200
+63315 forceshield LIBRA9 200
+63435 forceshield ASSN4 200
+63435 forceshield LIBRA9 200
+63555 forceshield ASSN4 200
+63555 forceshield LIBRA9 200
+63675 forceshield ASSN4 200
+63675 forceshield LIBRA9 200
+63795 forceshield ASSN4 200
+63795 forceshield LIBRA9 200
+63915 forceshield ASSN4 200
+63915 forceshield LIBRA9 200
+64035 forceshield ASSN4 200
+64035 forceshield LIBRA9 200
+64155 forceshield ASSN4 200
+64155 forceshield LIBRA9 200
+64275 forceshield ASSN4 200
+64275 forceshield LIBRA9 200
+64335 move PSIMAN 306 184
+64335 move TRIKE 306 184
+64335 move BRUTS 306 184
+64335 move TELE 306 184
+64335 move SCOMAF 306 184
+64335 move SCRG 306 184
+64335 move LIBRA9 306 184
+64335 move DUNE 306 184
+64395 forceshield ASSN4 200
+64395 forceshield LIBRA9 200
+64515 forceshield ASSN4 200
+64515 forceshield LIBRA9 200
+64635 forceshield ASSN4 200
+64635 forceshield LIBRA9 200
+64755 forceshield ASSN4 200
+64755 forceshield LIBRA9 200
+64875 forceshield ASSN4 200
+64875 forceshield LIBRA9 200
+64995 forceshield ASSN4 200
+64995 forceshield LIBRA9 200
+65115 forceshield ASSN4 200
+65115 forceshield LIBRA9 200
+65115 killhouse HQSP1_House 3 CYCOM LIBRA7 UNDER
+65116 waittrigger 01001223 3048
+65248 killhouse HQSP1_House 3 CYCOM LIBRA7 UNDER
+65248 move DUNE 224 197
+65248 move LIBRA10 224 197
+65248 move PSIMAN 224 197
+65248 move TRIKE 224 197
+65248 move BRUTS 224 197
+65248 move TELE 224 197
+65248 move SCOMAF 224 197
+65248 move SCRG 224 197
+65308 forceshield ASSN4 200
+65308 forceshield LIBRA10 200
+65428 forceshield ASSN4 200
+65428 forceshield LIBRA10 200
+65548 forceshield ASSN4 200
+65548 forceshield LIBRA10 200
+65668 forceshield ASSN4 200
+65668 forceshield LIBRA10 200
+65788 forceshield ASSN4 200
+65788 forceshield LIBRA10 200
+65908 forceshield ASSN4 200
+65908 forceshield LIBRA10 200
+66028 forceshield ASSN4 200
+66028 forceshield LIBRA10 200
+66148 forceshield ASSN4 200
+66148 forceshield LIBRA10 200
+66148 move LIBRA10 366 188
+66148 move DUNE 366 188
+66148 move TELE 366 188
+66148 move PSIMAN 366 188
+66148 move SCRG 366 188
+66148 move BRUTS 366 188
+66148 move SCOMAF 366 188
+66148 move TRIKE 366 188
+66268 forceshield ASSN4 200
+66268 forceshield LIBRA10 200
+66388 forceshield ASSN4 200
+66388 forceshield LIBRA10 200
+66508 forceshield ASSN4 200
+66508 forceshield LIBRA10 200
+66628 forceshield ASSN4 200
+66628 forceshield LIBRA10 200
+66748 forceshield ASSN4 200
+66748 forceshield LIBRA10 200
+66749 waittrigger 01000970 3075
+66750 waittrigger 01000974 3255
+66930 move LIBRA10 366 205
+66960 strikeobj CYCOM 367 208 12 all
+67020 strikeobj UNDER 365 208 12 all
+67110 strikeobj CYCOM 367 208 12 all
+67170 strikeobj UNDER 365 208 12 all
+67230 move LIBRA10 366 205
+67260 strikeobj CYCOM 367 208 12 all
+67320 strikeobj UNDER 365 208 12 all
+67410 strikeobj CYCOM 367 208 12 all
+67470 strikeobj UNDER 365 208 12 all
+67530 move LIBRA10 366 205
+67560 strikeobj CYCOM 367 208 12 all
+67620 strikeobj UNDER 365 208 12 all
+67710 strikeobj CYCOM 367 208 12 all
+67770 strikeobj UNDER 365 208 12 all
+67830 move LIBRA10 366 205
+67860 strikeobj CYCOM 367 208 12 all
+67920 strikeobj UNDER 365 208 12 all
+68010 strikeobj CYCOM 367 208 12 all
+68011 waittrigger 01000984 3040
+68031 move LIBRA10 220 198
+68031 move DUNE 220 198
+68031 move PSIMAN 220 198
+68031 move BRUTS 220 198
+68031 move SCOMAF 220 198
+68031 move SCRG 220 198
+68031 move TRIKE 220 198
+68031 move TELE 220 198
+68061 forceshield ASSN4 200
+68061 forceshield LIBRA10 200
+68181 forceshield ASSN4 200
+68181 forceshield LIBRA10 200
+68182 waittrigger 01000986 3085
+68217 forceshield ASSN4 200
+68217 forceshield LIBRA10 200
+68337 forceshield ASSN4 200
+68337 forceshield LIBRA10 200
+68338 waittrigger 01000990 3055
+68403 forceshield ASSN4 200
+68403 forceshield LIBRA10 200
+68523 forceshield ASSN4 200
+68523 forceshield LIBRA10 200
+68524 waittrigger 01000996 3100
+68544 forceshield ASSN4 200
+68544 forceshield LIBRA10 200
+68664 forceshield ASSN4 200
+68664 forceshield LIBRA10 200
+68784 forceshield ASSN4 200
+68784 forceshield LIBRA10 200
+68904 forceshield ASSN4 200
+68904 forceshield LIBRA10 200
+69024 forceshield ASSN4 200
+69024 forceshield LIBRA10 200
+69144 forceshield ASSN4 200
+69144 forceshield LIBRA10 200
+69264 forceshield ASSN4 200
+69264 forceshield LIBRA10 200
+69384 forceshield ASSN4 200
+69384 forceshield LIBRA10 200
+69504 forceshield ASSN4 200
+69504 forceshield LIBRA10 200
+69504 move LIBRA10 224 198
+69504 move DUNE 224 198
+69504 move TELE 224 198
+69504 move PSIMAN 224 198
+69504 move BRUTS 224 198
+69504 move SCOMAF 224 198
+69504 move SCRG 224 198
+69504 move TRIKE 224 198
+69624 forceshield ASSN4 200
+69624 forceshield LIBRA10 200
+69744 forceshield ASSN4 200
+69744 forceshield LIBRA10 200
+69864 forceshield ASSN4 200
+69864 forceshield LIBRA10 200
+69865 waittrigger 01001214 3069
+69886 move DUNE 271 198
+69886 move TELE 271 198
+69886 move PSIMAN 271 198
+69886 move BRUTS 271 198
+69886 move SCOMAF 271 198
+69886 move SCRG 271 198
+69886 move TRIKE 271 198
+69916 forceshield ASSN4 200
+69916 forceshield LIBRA10 200
+69916 killhouse Guild2_House 3 LIBRA7
+70036 forceshield ASSN4 200
+70036 forceshield LIBRA10 200
+70096 killhouse HQSP1_House 3 LIBRA7
+70156 forceshield ASSN4 200
+70156 forceshield LIBRA10 200
+70276 forceshield ASSN4 200
+70276 forceshield LIBRA10 200
+70396 forceshield ASSN4 200
+70396 forceshield LIBRA10 200
+70397 waittrigger 01001000 3058
+70398 waittrigger 01001006 3255
+70399 waittrigger 01001010 3210
+70506 move ASSN4 22 209
+70506 move LIBRA10 22 209
+70506 move DUNE 22 209
+70506 move TRIKE 22 209
+70506 move SCRG 22 209
+70506 move BRUTS 22 209
+70506 move PSIMAN 22 209
+70506 move SCOMAF 22 209
+70506 move TELE 22 209
+70596 forceshield ASSN4 200
+70596 forceshield LIBRA10 200
+70716 forceshield ASSN4 200
+70716 forceshield LIBRA10 200
+70836 forceshield ASSN4 200
+70836 forceshield LIBRA10 200
+70956 forceshield ASSN4 200
+70956 forceshield LIBRA10 200
+71076 forceshield ASSN4 200
+71076 forceshield LIBRA10 200
+71196 forceshield ASSN4 200
+71196 forceshield LIBRA10 200
+71316 forceshield ASSN4 200
+71316 forceshield LIBRA10 200
+71436 forceshield ASSN4 200
+71436 forceshield LIBRA10 200
+71556 forceshield ASSN4 200
+71556 forceshield LIBRA10 200
+71676 forceshield ASSN4 200
+71676 forceshield LIBRA10 200
+71796 forceshield ASSN4 200
+71796 forceshield LIBRA10 200
+71916 forceshield ASSN4 200
+71916 forceshield LIBRA10 200
+72036 forceshield ASSN4 200
+72036 forceshield LIBRA10 200
+72096 killhouse HQSP1_House 3 LIBRA7
+72156 forceshield ASSN4 200
+72156 forceshield LIBRA10 200
+72156 killhouse HQSP1_House 3 LIBRA7
+72216 killhouse HQSP1_House 3 LIBRA7
+72276 forceshield ASSN4 200
+72276 forceshield LIBRA10 200
+72276 killhouse HQSP1_House 3 LIBRA7
+72336 killhouse HQSP1_House 3 LIBRA7
+72337 waittrigger 01001031 3018
+72338 waittrigger 01001035 3375
+72339 waittrigger 01001247 3225
+75339 quit
