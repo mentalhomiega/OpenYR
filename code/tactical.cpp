@@ -5415,6 +5415,16 @@ static void End_Chrono_Screen_Effect(void)
 
 
 /// <summary>
+/// Drops an effect that is still running when its scenario is cleared. The input lock and the zoom go with the scenario.
+/// </summary>
+void Forget_Chrono_Screen_Effect(void)
+{
+	ChronoLockedInput = false;
+	End_Chrono_Screen_Effect();
+}
+
+
+/// <summary>
 /// Copies the scene now on the logical surface, for the swirl to be drawn from.
 /// </summary>
 static void Take_Chrono_Picture(void)
