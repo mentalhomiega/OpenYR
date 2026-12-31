@@ -967,6 +967,7 @@ class TechnoClass :	public RadioClass,
 		int Anti_Infantry(void) const;
 		int Time_To_Build(void) const;
 		virtual ActionType What_Action(ObjectClass const *, bool disallow_force = false) const override;
+		ActionType Refuse_Immune_Target(ObjectClass const & object, ActionType action) const;
 		virtual ActionType What_Action(Cell const &, bool check_fog = false, bool disallow_force = false) const override;
 
 		virtual HousesType Owner(void) const override;

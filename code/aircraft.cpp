@@ -2221,14 +2221,19 @@ ActionType AircraftClass::What_Action(ObjectClass const * target, bool disallow_
 	}
 
 	/*
-	**	Special return to friendly repair factory action.
+	**	Special return to friendly repair factory action. A structure that repairs units takes only the aircraft that name it in Dock,
+	**	and shows any other the refused cursor (AircraftClass::MouseOverObject, 0x417CC0).
 	*/
 	if (House->Is_Player_Control() && (action == ACTION_SELECT || action == ACTION_MOVE) && target->RTTI == RTTI_BUILDING) {
 		BuildingClass * building = (BuildingClass *)target;
-		if ((building->Class->IsCanUnitRepair || building->Class->IsHelipad) && building->Has_Free_Link(this) && !building->Cargo.Is_Something_Attached()) {
+		bool const may_dock = building->Class->IsHelipad || (building->Class->IsCanUnitRepair && Class->Dock.ID(building->Class) >= 0);
+		if (may_dock && building->Has_Free_Link(this) && !building->Cargo.Is_Something_Attached()) {
 			if (((AircraftClass *)this)->Transmit_Message(RADIO_CAN_LOAD, building) == RADIO_ROGER) {
 				action = ACTION_ENTER;
 			}
+		}
+		if (action == ACTION_SELECT && building->Class->IsCanUnitRepair) {
+			action = ACTION_NO_ENTER;
 		}
 	}
 
@@ -2243,7 +2248,7 @@ ActionType AircraftClass::What_Action(ObjectClass const * target, bool disallow_
 
 	}
 
-	return(action);
+	return(Refuse_Immune_Target(*target, action));
 }
 
 

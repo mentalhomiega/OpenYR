@@ -1,0 +1,19 @@
+; The pointer of an engineer over a structure it only damages, because the structure is above EngineerCaptureLevel. The overlay sets the level to .5.
+; Yuri's Revenge has no cursor for that action and leaves the last pointer, so an engineer coming from an oil derrick kept the enter pointer and one
+; coming from open ground the move pointer. Ares gives the EngineerDamage cursor, by default Detonate.
+; Expected: Damage with mouse 51 (Detonate, frame 299) over the enemy power plant at 66,40 from either side; Capture with mouse 25 over it at 40 %.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/engineer-damage-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+10 rules engineer-always-capture-tech.ini
+30 command CenterBase
+35 reveal
+40 own ENGINEER 62 42
+41 neutral CAOILD 60 44
+42 enemy GAPOWR 66 40
+100 cursor ENGINEER 60 44
+101 cursor ENGINEER 66 40
+101 shape
+102 cursor ENGINEER 62 46 hover
+103 cursor ENGINEER 66 40
+110 hurtat 66 40 40
+111 cursor ENGINEER 66 40
+120 quit

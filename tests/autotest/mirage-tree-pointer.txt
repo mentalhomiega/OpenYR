@@ -1,0 +1,13 @@
+; A vehicle disguised as a tree must not be given away by the refused pointer: where the action over it is NoMove, the pointer is the move pointer, as
+; over a tree's cell (the ends of 0x51E3B0, 0x73FD50 and 0x417CC0).
+; Expected: an engineer over the enemy Mirage Tank at 66,36 shows Move while it stands disguised, and
+; NoMove over the enemy Rhino beside it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mirage-tree-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own ENGINEER 56 42
+41 enemy MGTK 66 36
+41 enemy HTNK 70 36
+300 cursor ENGINEER 66 36
+300 cursor ENGINEER 70 36
+310 quit

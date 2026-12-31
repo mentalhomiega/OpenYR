@@ -1,0 +1,12 @@
+; A barracks keeps the move pointer over ground its soldiers cannot reach, because the click sets the rally point at the nearest cell they can
+; (BuildingClass::MouseOverCell, 0x447540; SetRallypoint, 0x443860). Before, the pointer over water was the refused one and the click did nothing.
+; Expected: Rally To Point with mouse 18 over the water cell the water step names, and a rally point near it after the click.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/rally-pointer-unreachable.txt -Map XMP08T2.MAP -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own GAPILE 84 78
+60 water 86 73
+100 cursor GAPILE 86 73 hover
+110 rallyclick GAPILE 86 73
+120 rallyof GAPILE
+125 quit

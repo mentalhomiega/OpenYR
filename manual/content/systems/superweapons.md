@@ -346,7 +346,7 @@ While targeting mode is armed, the cursor over the map shows the weapon's `Actio
 
 Releasing the left button fires the weapon at the cell under the pointer. A right click on the cameo or on the map cancels targeting.
 
-Band selection is off while targeting mode is armed. The minimap does not accept superweapon actions, so a shot cannot be aimed there.
+Band selection is off while targeting mode is armed. A click on the minimap aims a weapon whose [`Action=`](/keys/action/#scope-superweapontype) is `Nuke`, `LightningStorm`, `ParaDrop`, `AmerParaDrop`, `PsychicDominator`, `SpyPlane` or `PsychicReveal`. For any other weapon the click moves the view.
 
 A left click fires the first section in the declared list whose `Action=` matches the click's action. This happens whether or not targeting mode is armed, and whichever cameo armed it. Two sections that share one `Action=` therefore always fire the earlier section. Clicking the later section's cameo arms targeting, but the shot fires the earlier section, or nothing if that section is not ready.
 
@@ -586,7 +586,7 @@ MyCursor=355,1,0,-1,1,Center,Middle
 | 6 | the horizontal hot spot: `Left`, `Center` or `Right` |
 | 7 | the vertical hot spot: `Top`, `Middle` or `Bottom` |
 
-Only the first two values are required, and the rest take the defaults in the example. An entry whose first value is below 0 or whose count is below 1 is skipped. An entry that repeats a name replaces the earlier one. The stock cursors include `Move`, `Attack`, `Select`, `Deploy`, `Sell`, `Repair`, `Nuke`, `ParaDrop`, `IronCurtain`, `Chronosphere`, `LightningStorm`, `PsychicDominator`, `PsychicReveal`, `SpyPlane`, `GeneticMutator`, `ForceShield` and `Disallowed`.
+Only the first two values are required, and the rest take the defaults in the example. An entry whose first value is below 0 or whose count is below 1 is skipped. An entry that repeats a name replaces the earlier one. An entry with the name of a stock cursor other than `Default` replaces that cursor everywhere the game shows it. The stock cursors include `Move`, `Attack`, `Select`, `Deploy`, `Sell`, `Repair`, `Nuke`, `ParaDrop`, `IronCurtain`, `Chronosphere`, `LightningStorm`, `PsychicDominator`, `PsychicReveal`, `SpyPlane`, `GeneticMutator`, `ForceShield` and `Disallowed`.
 
 ## What each behavior delivers
 

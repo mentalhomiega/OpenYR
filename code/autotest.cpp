@@ -3622,20 +3622,24 @@ static void Rocket_Step(StepType const & step)
 }
 
 // cursor <TypeID> x y: writes the action and the mouse shape (its MouseCursorType number) that hovering
-// over the object on that cell shows for the player's first object of that type.
+// over the object on that cell shows for the player's first object of that type. With "hover" the cell is taken as the
+// pointer finds it: its ground when nothing stands there, and hidden when it lies under shroud.
 static void Cursor_Step(StepType const & step)
 {
 	Cell const cell(step.X, step.Y);
-	ObjectClass * target = Map[cell].Cell_Occupier();
-	for (int index = 0; target != NULL && index < Technos.Count(); index++) {
+	bool const hover = Word(step.Words, 5) == "hover";
+	bool const shadow = hover && Map.Is_Shrouded(Map[cell].Center_Coord());
+	ObjectClass * target = shadow ? NULL : Map[cell].Cell_Occupier();
+	for (int index = 0; (hover || target != NULL) && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		if (techno->House == PlayerPtr && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			// The probed object is the only selection, so the action is the one its cursor shows.
 			Unselect_All();
 			techno->Select();
-			ActionType const action = techno->What_Action(target, false);
-			Map.Mouse_Left_Up(cell, false, target, action, false);
-			DebugString("AUTOTEST   cursor %s on %s: action %s mouse %d\n", techno->TClass->Name(), target->Class_Of()->Name(), ActionName[action], (int)Map.Get_Mouse_Shape());
+			ActionType const action = target != NULL ? techno->What_Action(target, false) : techno->What_Action(cell, true, false);
+			Map.Mouse_Left_Up(cell, shadow, target, action, false);
+			char const * const name = target != NULL ? target->Class_Of()->Name() : (shadow ? "shroud" : "ground");
+			DebugString("AUTOTEST   cursor %s on %s: action %s mouse %d\n", techno->TClass->Name(), name, ActionName[action], (int)Map.Get_Mouse_Shape());
 			Unselect_All();
 			return;
 		}
@@ -4486,10 +4490,13 @@ static void Drawdigest_Step(StepType const & step)
 // shape: writes the mouse shape the map shows now, as the last hover set it (MouseType numbers, MOUSE_CAN_ATTACK is 21),
 // with the first frame of its cursor entry and the frames the loaded cursor sheet holds; the sheet has no art at a frame past its count.
 // shown is the shape on screen, which an override such as the panel's normal pointer can differ from.
-static void Shape_Step(StepType const &)
+static void Shape_Step(StepType const & step)
 {
 	MouseType const shape = Map.Get_Mouse_Shape();
 	DebugString("AUTOTEST   shape %d frame %d sheet frames %d shown %d\n", (int)shape, Map.Get_Mouse_Start_Frame(shape), MouseClass::MouseShapes != NULL ? MouseClass::MouseShapes->Get_Count() : -1, (int)Map.Get_Displayed_Mouse_Shape());
+	if (step.Argument == "rate") {
+		DebugString("AUTOTEST   shape %d rate %d\n", (int)shape, MouseClass::Frame_Rate(shape));
+	}
 }
 
 

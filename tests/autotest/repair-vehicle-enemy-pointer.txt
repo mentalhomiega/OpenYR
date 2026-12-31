@@ -1,0 +1,17 @@
+; A repair vehicle over an object that is not of its side has nothing to do there and shows the refused move pointer (UnitClass::MouseOverObject, 0x73FD50).
+; An IFV (FV) with an engineer inside is one. Before, the pointer was the plain one.
+; Expected: NoMove over the enemy tank and the enemy power plant, GRepair over the player's damaged Grizzly.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/repair-vehicle-enemy-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own FV 64 38
+40 own ENGINEER 64 40
+40 own MTNK 60 38
+41 enemy GAPOWR 66 28
+50 enter ENGINEER 64 38
+250 hurtat 60 38 50
+255 enemy HTNK 70 32
+260 cursor FV 70 32
+260 cursor FV 66 28
+260 cursor FV 60 38
+270 quit

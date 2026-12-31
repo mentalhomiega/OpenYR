@@ -377,7 +377,7 @@ A structure whose [`Factory=`](/keys/factory/) is `UnitType`, `InfantryType` or 
 
 The rally point is not always the clicked cell. The engine records the nearest cell to it where infantry could stand, or where an aircraft could fly for an aircraft factory, searched within the structure's movement zone. A `Naval=yes` structure searches for a cell an amphibious unit can enter instead, so a water cell can be its rally point. If there is no such cell, no rally point is set. With [EVAMD.INI](/formats/eva-ini/), the owner hears `EVA_NewRallyPointEstablished` when a rally point is set.
 
-The cursor refuses some cells outright: any cell outside the playable area and, except for an aircraft factory, a cell in another movement zone or on ground that is not passable land.
+The cursor refuses a cell outside the playable area. It accepts any other cell, whether or not the structure's units can reach it.
 
 What the departing object does with the rally point depends on the factory:
 

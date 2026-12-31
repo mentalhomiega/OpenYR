@@ -1,0 +1,22 @@
+; An attack on an object whose type is Immune=yes shows the refused move pointer (the ends of 0x51E3B0, 0x73FD50, 0x417CC0 and 0x447210). A bridge
+; repair hut (CABHUT) is one; nothing can damage it, so the soldier, the tank and the aircraft walk or fire at nothing.
+; Expected: NoMove over the hut for all three, with and without Ctrl, and Attack over the oil derrick beside it. An engineer keeps its hut pointer.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/immune-target-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own E1 64 42
+40 own MTNK 62 38
+40 own ORCA 66 38
+40 own ENGINEER 68 42
+41 neutral CAOILD 60 32
+41 neutral CABHUT 63 32
+100 cursor E1 63 32
+100 cursor MTNK 63 32
+100 cursor ORCA 63 32
+100 cursor ENGINEER 63 32
+100 cursor E1 60 32
+105 hold 17
+106 cursor E1 63 32
+106 cursor MTNK 63 32
+107 release 17
+120 quit

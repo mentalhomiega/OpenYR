@@ -115,6 +115,7 @@
 #include "savestream.h"
 #include "scheme.h"
 #include "session.h"
+#include "suprtype.h"
 #include "tactical.h"
 #include "voc.h"
 #include "vox.h"
@@ -1182,12 +1183,18 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 		**	If there is a currently selected object, then the action to perform if
 		**	the left mouse button were clicked must be determined.
 		*/
-		if (CurrentObject.Count()) {
+		if (Map.IsTargettingMode != SUPER_NONE) {
+			// A super weapon being aimed takes the radar click ahead of the selected objects (RadarClass::RTacticalClass::Action, 0x653A60).
+			action = SuperWeaponTypes[Map.IsTargettingMode]->What_Action(cell, object);
+		} else if (CurrentObject.Count()) {
 			if (object) {
 				action = Best_Selected_Object()->What_Action(object);
 			} else {
 				action = Best_Selected_Object()->What_Action(cell);
 			}
+		}
+
+		if (action != ACTION_NONE) {
 
 			/*
 			**	If this is not a valid radar map action then we are not going to do
@@ -1201,6 +1208,14 @@ int RadarClass::RTacticalClass::Action(unsigned flags, KeyNumType & key)
 				case ACTION_CAPTURE:
 				case ACTION_SABOTAGE:
 				case ACTION_HARVEST:
+				case ACTION_GUARD_AREA:
+				case ACTION_NUKE_BOMB:
+				case ACTION_LIGHTNING_STORM:
+				case ACTION_PARA_DROP:
+				case ACTION_AMER_PARA_DROP:
+				case ACTION_PSYCHIC_DOMINATOR:
+				case ACTION_SPY_PLANE:
+				case ACTION_PSYCHIC_REVEAL:
 					break;
 
 				default:

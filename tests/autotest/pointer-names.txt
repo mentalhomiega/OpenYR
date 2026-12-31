@@ -1,0 +1,16 @@
+; Cursors that [MouseCursors] defines under the names the engine itself uses. The pointer-names-rules mod defines EngineerDamage, Enter and Default and
+; sets EngineerCaptureLevel=.5.
+; Expected: over the enemy power plant (66,40) Damage with a mouse number above the stock ones and frame 310; over the oil derrick (60,44) Capture
+; with the stock number 25 but frame 320; over nothing with nothing to do the plain pointer keeps frame 0, because Ares does not let a mod change it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/pointer-names.txt -Mods tests/autotest/pointer-names-rules -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own ENGINEER 62 42
+41 neutral CAOILD 60 44
+42 enemy GAPOWR 66 40
+90 shape
+100 cursor ENGINEER 66 40
+100 shape
+101 cursor ENGINEER 60 44
+101 shape
+120 quit

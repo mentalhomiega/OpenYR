@@ -1,0 +1,24 @@
+; The pointer of an engineer over structures of its own side that also take soldiers in (InfantryClass::MouseOverObject, 0x51E3B0): the engineer's rules
+; come before those of the grinder and the reactor.
+; Expected: over a whole Bio Reactor (YAPOWR) NoGRepair and over a damaged one GRepair; over a whole grinder (YAGRND) Enter and over a damaged one GRepair.
+; The soldier (E1) keeps Enter over both. With Ctrl held the engineer shows NoMove over an enemy tank, never an attack.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/engineer-own-structures-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own ENGINEER 62 42
+40 own E1 64 42
+41 own YAPOWR 64 22
+41 own YAGRND 68 22
+41 enemy HTNK 70 32
+100 cursor ENGINEER 64 22
+100 cursor ENGINEER 68 22
+105 hold 17
+106 cursor ENGINEER 70 32
+107 release 17
+110 hurtat 64 22 50
+110 hurtat 68 22 50
+112 cursor ENGINEER 64 22
+112 cursor ENGINEER 68 22
+113 cursor E1 64 22
+113 cursor E1 68 22
+120 quit

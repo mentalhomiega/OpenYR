@@ -1,0 +1,12 @@
+; The pointers that Yuri's Revenge stops at their first frame and Ares plays through: ParaDrop, Chronosphere, IronCurtain, Detonate, IvanBomb and Tote.
+; The rate is the time between two frames, 0 for a still pointer. An engineer over the enemy power plant at 66,40, which it can only damage under Mental
+; Omega's rules, shows Detonate.
+; Expected with Mental Omega: Damage with mouse 51, frame 299, rate 4.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/pointer-animated.txt -Mods MentalOmega -Seconds 120 -Country 0 -Filter "AUTOTEST   (cursor|shape)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own ENGINEER 62 42
+42 enemy GAPOWR 66 40
+100 cursor ENGINEER 66 40
+100 shape rate
+120 quit

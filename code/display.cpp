@@ -176,7 +176,6 @@
 #include <algorithm>
 #include <cstddef>
 #include <memory>
-#include <optional>
 #include <utility>
 #include <vector>
 
@@ -1947,13 +1946,23 @@ static bool Is_Disallowed_Waypoint_Action(ActionType action)
 
 
 /*
- * The cursor for an action over a visible cell. An action that leaves the cursor as it was gives no value.
+ * The cursor for an action over a visible cell.
  */
-static std::optional<MouseType> Visible_Cursor_For_Action(ActionType action, AbstractClass * target, ObjectClass const * object)
+static MouseType Visible_Cursor_For_Action(ActionType action, AbstractClass * target, ObjectClass const * object)
 {
 	// Under Ares rules healing allied infantry shows the InfantryHeal cursor, where Yuri's Revenge shows the disallowed one.
 	if (action == ACTION_HEAL && Are_Ares_Rules()) {
 		return(MouseClass::Infantry_Heal_Cursor());
+	}
+	// The original game cannot switch a structure's power by hand, so its table has only the disallowed cursor here (Ares names both).
+	if (action == ACTION_TOGGLE_POWER) {
+		return(MouseClass::Rules_Cursor("TogglePower", MOUSE_POWER));
+	}
+	if (action == ACTION_NO_TOGGLE_POWER) {
+		return(MouseClass::Rules_Cursor("NoTogglePower", MOUSE_DISALLOWED));
+	}
+	if (action == ACTION_TOTE && Are_Ares_Rules()) {
+		return(MouseClass::Rules_Cursor("Tote", MOUSE_CURSOR_36));
 	}
 	if (Is_Disallowed_Waypoint_Action(action)) {
 		return(MOUSE_DISALLOWED);
@@ -1967,8 +1976,14 @@ static std::optional<MouseType> Visible_Cursor_For_Action(ActionType action, Abs
 		case ACTION_NOMOVE:
 			return(Type_Cursor(MOUSE_NO_MOVE, action, object));
 
-		case ACTION_ENTER:
 		case ACTION_CAPTURE:
+			// Only a vehicle thief or a driver captures a vehicle.
+			if (object != NULL && object->RTTI == RTTI_UNIT) {
+				return(MouseClass::Rules_Cursor("TakeVehicle", MOUSE_ENTER));
+			}
+			return(Type_Cursor(MOUSE_ENTER, action, object));
+
+		case ACTION_ENTER:
 		case ACTION_ENTER_TUNNEL:
 			return(Type_Cursor(MOUSE_ENTER, action, object));
 
@@ -2030,10 +2045,14 @@ static std::optional<MouseType> Visible_Cursor_For_Action(ActionType action, Abs
 			return(MOUSE_AREA_GUARD);
 
 		case ACTION_DAMAGE:
-			// Yuri's Revenge leaves the cursor as it was.
-			return(std::nullopt);
+			// An engineer over a structure above EngineerCaptureLevel. Yuri's Revenge leaves the pointer as it was, which its own
+			// rules never show; Ares gives the EngineerDamage cursor, by default Detonate.
+			return(MouseClass::Rules_Cursor("EngineerDamage", MOUSE_DETONATE));
 
 		case ACTION_GREPAIR:
+			if (object != NULL && object->RTTI != RTTI_BUILDING) {
+				return(MouseClass::Rules_Cursor("UnitRepair", MOUSE_GREPAIR));
+			}
 			return(MOUSE_GREPAIR);
 
 		case ACTION_NO_DEPLOY:
@@ -2202,10 +2221,7 @@ void DisplayClass::Mouse_Left_Up(Cell const & cell, bool shadow, ObjectClass * o
 		**	Change the mouse shape according to the default action that will occur
 		**	if the mouse button were clicked at this location.
 		*/
-		std::optional<MouseType> const visible_mouse = Visible_Cursor_For_Action(waypoint_action, target, object);
-		if (visible_mouse.has_value()) {
-			Set_Default_Mouse(visible_mouse.value(), wsmall);
-		}
+		Set_Default_Mouse(Visible_Cursor_For_Action(waypoint_action, target, object), wsmall);
 	}
 }
 
