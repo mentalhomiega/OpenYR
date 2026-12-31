@@ -1,0 +1,18 @@
+; The advanced Computer AI trains a Yuri Clone (YURI), whose weapon takes units over instead of harming them, once it has a psychic radar and money.
+; Three clones defend its base, take a tank (HTNK) of the player each, and get no further order while they hold one.
+; Expected with ComputerAI=Advanced: three "mind control HTNK taken" lines, and YURI among the types that "rates" names.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-mind-control.txt -AICountries 9 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "mind control|aireason .* rates .*YURI|Exception"
+10 command CenterBase
+20 reveal
+590 enemy YABRCK 58 104
+591 enemy NAPSIS 58 100
+592 enemy YAPOWR 58 96
+593 enemy YAPOWR 62 96
+600 enemy YURI 52 100
+601 enemy YURI 53 101
+602 enemy YURI 54 102
+700 own HTNK 68 100
+701 own HTNK 68 101
+702 own HTNK 68 102
+710 attackmove HTNK 53 100
+2400 quit

@@ -3393,6 +3393,13 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 }
 
 
+// Whether the house may pack its construction yards up again: a person's, outside a campaign, with the option on.
+static bool Can_Redeploy_Yards(HouseClass const & house)
+{
+	return(Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed() && house.Is_Human_Player());
+}
+
+
 /***********************************************************************************************
  * BuildingClass::Active_Click_With -- Handles cell selection for buildings.                   *
  *                                                                                             *
@@ -3418,7 +3425,7 @@ bool BuildingClass::Active_Click_With(ActionType action, Cell const & cell, bool
 		return(true);
 	}
 
-	if (action == ACTION_MOVE && (!Class->IsConstructionYard || House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed())) {
+	if (action == ACTION_MOVE && (!Class->IsConstructionYard || Can_Redeploy_Yards(*House))) {
 		if (Class->UndeploysInto != NULL) {
 			Assign_Rally_Point(cell);
 			OutList.push_back(EventClass(Owner(), EventClass::SELL, TargetClass(this)));
@@ -3467,7 +3474,7 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell)
 	if (nearbyloc != CELL_NONE) {
 		OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[nearbyloc])));
 	} else {
-		if (Class->IsConstructionYard && House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed()) {
+		if (Class->IsConstructionYard && Can_Redeploy_Yards(*House)) {
 			OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[Center_Coord()])));
 		}
 	}
@@ -6235,7 +6242,7 @@ bool BuildingClass::Packs_Up_On_Sale(void) const
 {
 	return(Class->UndeploysInto != NULL &&
 		(!Class->IsConstructionYard ||
-		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Scen->Is_MCV_Redeploy_Allowed() && MindControlledBy == NULL)));
+		(ArchiveTarget != NULL && Can_Redeploy_Yards(*House) && MindControlledBy == NULL)));
 }
 
 
@@ -6274,10 +6281,8 @@ bool BuildingClass::Can_Be_Undeployed(void)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player()) {
-			if (Session.Type == GAME_NORMAL || Scen->Is_MCV_Redeploy_Allowed()) {
-				return(true);
-			}
+		if (ArchiveTarget != NULL && Can_Redeploy_Yards(*House)) {
+			return(true);
 		}
 	}
 
@@ -8037,8 +8042,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 							}
 						} else if (clsid != ClassID_DriveLocomotion) {
 							// A flying or hovering unit heads for the door cell, as gamemd does (BuildingClass::Mission_Unload, 0x44DF65).
-							// The call skips UnitClass::Assign_Destination, which holds orders while the unit is in contact with this factory.
-							unit->FootClass::Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
+							unit->Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
 						} else {
 							Coord cs;
 							cs.X = coord.X;
@@ -8706,7 +8710,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(false);
 	}
 
-	if (Class->IsConstructionYard && (Session.Type == GAME_NORMAL || !Scen->Is_MCV_Redeploy_Allowed() || !House->Is_Human_Player())) {
+	if (Class->IsConstructionYard && !Can_Redeploy_Yards(*House)) {
 		return(false);
 	}
 
@@ -11656,6 +11660,11 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 		return;
 	}
 
+	// A structure that leaves the player's house is no longer selected (TechnoClass::SetOwningHouse, 0x7014A0).
+	if (IsSelected && House == PlayerPtr) {
+		Unselect();
+	}
+
 	House->Tracking_Active_Remove(this, false);
 	House->Tracking_Remove(this);
 	newowner->Tracking_Add(this);
@@ -14019,6 +14028,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		return;
 	}
 	SpiedBy.Set(house);
+	AUTOTEST_LOG("spied %s of %s by %s, frame %d\n", Class->Name(), House->Class->Name(), house->Class->Name(), Frame);
 
 	// The owner hears what was lost and the spy's house what was gained.
 	bool victim = House->Is_Player_Control();

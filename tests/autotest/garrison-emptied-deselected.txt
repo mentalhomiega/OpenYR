@@ -1,0 +1,19 @@
+; A civilian structure (CASANF01) with two soldiers (E1) inside is selected when it gets the unload order that a click on its own cell sends.
+; The empty structure goes back to the neutral house, and gamemd deselects an object as it leaves the player's house
+; (0x458200 calls BuildingClass::SetOwningHouse, 0x448260, which ends in TechnoClass::SetOwningHouse, 0x7014A0).
+; Expected: "selected" shows 1 object at frame 115 and 0 objects at frame 130, where the garrison line shows 0 occupants.
+; Before the fix the empty structure stayed selected.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/garrison-emptied-deselected.txt -Uncapped -Seconds 60 -Filter "AUTOTEST *(selected|garrison CASANF01)|Exception"
+35 reveal
+40 own CASANF01 60 40
+41 own E1 57 40
+42 own E1 57 41
+100 occupy E1 60 40
+101 occupy E1 60 40
+110 select CASANF01
+115 selected
+116 garrisons
+120 unload 60 40
+130 selected
+130 garrisons
+200 quit

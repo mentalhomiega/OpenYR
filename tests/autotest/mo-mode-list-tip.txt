@@ -1,0 +1,33 @@
+; The tip of the Game Mode list in the modern LAN room, with the pointer over an item of the open list: the tip does not cover the items, and once Escape
+; closes the list neither the tip nor the note at the bottom left stays; the pointer is then over a start of the map.
+; Expected: "style #tip visibility" is hidden all three times. "text #lobbytip" names the unavailable mode while the list is open, and reads "Start 5: free" after it closes.
+; Needs the Mental Omega files in Mods\MentalOmega.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/mo-mode-list-tip.txt -Mods MentalOmega -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST (style|text)|no such|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor side0 60
+ui wait 1500
+ui hover lobby-mode
+ui click lobby-mode
+ui hover lobby-mode 0.3 -4
+ui wait 1500
+ui style #tip visibility
+ui text #lobbytip
+ui shot mode-list-open
+ui key escape
+ui wait 1500
+ui style #tip visibility
+ui text #lobbytip
+ui shot mode-list-closed
+ui hover chat
+ui wait 1500
+ui style #tip visibility
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

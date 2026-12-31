@@ -505,6 +505,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		LobbyChoiceType const & Lobby_Choice(void) const { return(TheRoom.Is_Host() ? HostLobbyChoice : GuestLobby); }
 		void Own_Setup(int side, int color, int start, int team);
 		int Playing_Count(void) const;
+		int Match_Size(void) const { return(Playing_Count() + Session.Options.AIPlayers); }
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
 		std::string Force_Block(void) const;
 		std::string Map_Block(void) const;
@@ -947,7 +948,6 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.AutoStartDue = state.CanGo && TheRoom.Auto_Start_Due();
 
 	state.RoomTitle = Setup.RoomName.empty() ? (TheRoom.Is_Host() ? Setup.Nick : Setup.HostNick) + "'s game" : Setup.RoomName;
-	state.RoomChannel = TheRoom.Channel();
 	state.RoomTip = "Room channel " + TheRoom.Channel();
 	state.StartNote = Start_Note(self, map_ready);
 	state.LeaveLabel = TheRoom.Is_Host() ? "Close Room" : "Leave Room";
@@ -1111,7 +1111,7 @@ bool CnCNetRoomServiceClass::Fill_Map_Status(UINetLobbyState & state)
 			map_ready = false;
 		}
 	}
-	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
+	if (Match_Size() > Map_Player_Limit()) {
 		state.MapName += " (holds " + std::to_string(Map_Player_Limit()) + " players)";
 	}
 	if (PreviewMap != Session.ScenarioFileName) {
@@ -1225,10 +1225,10 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (!TheRoom.Sides_Note().empty()) {
 		return(TheRoom.Sides_Note());
 	}
-	if (Playing_Count() + Session.Options.AIPlayers == 0) {
+	if (Match_Size() == 0) {
 		return("Nobody is set to play. Put a player on a side, or add a computer player.");
 	}
-	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
+	if (Match_Size() > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or start more on open ground with Extra Seats in the game options.");
 	}
 	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Start.");
@@ -1503,7 +1503,7 @@ std::string CnCNetRoomServiceClass::Map_Block(void) const
 
 bool CnCNetRoomServiceClass::Seats_Fit(void) const
 {
-	return(Map_Block().empty() && Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
+	return(Map_Block().empty() && Match_Size() > 0 && Match_Size() <= Map_Player_Limit()
 		&& TheRoom.Sides_Note().empty());
 }
 

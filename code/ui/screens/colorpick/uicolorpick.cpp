@@ -294,7 +294,8 @@ void UI_Color_Pick_Build_Presets(UIColorPickState & state)
 
 
 /// <summary>
-/// Marks each preset that clashes with another row's color, so the picker shows it as taken.
+/// Marks each preset another row has as in use, and each one the picker refuses for being like another row's color as too
+/// close. A stock color of another row can still be picked where the lobby then swaps the two rows' colors.
 /// </summary>
 /// <param name="state">The picker whose presets are marked. It must hold presets.</param>
 /// <param name="rivals">The colors of the other rows.</param>
@@ -302,8 +303,13 @@ void UI_Color_Pick_Mark_Taken(UIColorPickState & state, std::vector<UIColorPickR
 {
 	for (UIColorPresetOption & option : state.Presets) {
 		ShownPreset const preset = Shown_At(option.Value);
-		option.Taken = Clashes_With(Preset_Applied(preset), preset.Stock < 0, rivals);
-		option.Caption = option.Taken ? option.Label + " (in\xC2\xA0use)" : option.Label;
+		RGBClass const color = Preset_Applied(preset);
+		bool const in_use = std::any_of(rivals.begin(), rivals.end(), [&color](UIColorPickRival const & rival) { return(rival.Color == color); });
+		option.Taken = in_use || Clashes_With(color, preset.Stock < 0, rivals);
+		option.Caption = option.Label;
+		if (option.Taken) {
+			option.Caption += in_use ? " (in\xC2\xA0use)" : " (too\xC2\xA0" "close)";
+		}
 		option.Wraps = option.Caption.size() > PRESET_ONE_LINE_CHARS;
 	}
 }

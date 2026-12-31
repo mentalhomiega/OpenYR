@@ -5335,6 +5335,40 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(presenter, "ok");
 		Check(service.MessageKept == 200, "OK keeps the message size");
 	}
+
+	{
+		UISettingRow size;
+		size.Key = "HudScale";
+		size.Label = "HUD size";
+		size.Value = size.Start = 150;
+		size.Default = 100;
+		size.Min = 50;
+		size.Max = 200;
+		UISettingRow message;
+		message.Key = "MessageSize";
+		message.Label = "Message size";
+		message.Value = message.Start = 150;
+		message.Min = 0;
+		message.Max = 200;
+		UISettingRow framework = Hud_Test_Framework_Row();
+		bool modern = false;
+		UIHudStyleLink const style = {[&modern]() { return(modern); }, [&modern](bool on) { modern = on; }};
+		{
+			framework.Value = framework.SwitchOn;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "nudge", 25, "10");
+			Check(presenter.Pending_Of(0).OffsetX == 25, "a part is moved before the page is reset");
+			Drive(presenter, "reset");
+			Check(presenter.Pending_Of(0).OffsetX == 0 && presenter.State.Size.Value == 100 && presenter.State.Message.Value == 0 && modern && presenter.Framework_On() == (framework.Default != framework.Off),
+				"Reset to defaults puts back the parts, both sizes, the interface style and the movable HUD switch");
+		}
+		{
+			framework.Value = framework.Off;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "reset");
+			Check(presenter.State.Message.Value == 0 && presenter.State.Size.Value == 150, "with the movable HUD off, Reset to defaults leaves the hidden HUD size alone");
+		}
+	}
 }
 
 
@@ -7404,6 +7438,16 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "remove");
 	presenter.Refresh();
 	Check(service.Model.Computers.size() == 2, "Remove takes the picked computer player out");
+	service.Model.Computers[0].Seat.Level = 0;
+	service.Model.Computers[1].Seat.Level = 2;
+	presenter.Refresh();
+	Drive(presenter, "pick", 1);
+	Drive(presenter, "computeropen", 2);
+	Drive(presenter, "computerdone");
+	Check(presenter.Room.Rows[2].Selected && !presenter.Room.Rows[1].Selected, "opening a computer player's window picks that player");
+	Drive(presenter, "remove");
+	presenter.Refresh();
+	Check(service.Kicked.size() == 1 && service.Model.Computers.size() == 1 && service.Model.Computers[0].Seat.Level == 2, "so Remove takes that one out");
 	Drive(presenter, "optionsopen");
 	Show_Again(*view, context);
 	Check(Is_Shown(document->GetElementById("options-window")) && context.GetFocusElement() == document->GetElementById("options-done"), "Game Options opens the window with the focus on Done");
@@ -8551,19 +8595,27 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 	gold_rival.Custom = true;
 	gold_rival.Color = UI_Stock_Color_RGB(0);
 
-	auto taken = [](UIColorPickState const & picker, char const * label) {
+	auto caption = [](UIColorPickState const & picker, char const * label) {
 		for (UIColorPresetOption const & option : picker.Presets) {
 			if (option.Label == label) {
-				return(option.Taken);
+				return(option.Caption);
 			}
 		}
-		return(false);
+		return(std::string());
+	};
+	auto taken = [&caption](UIColorPickState const & picker, char const * label) {
+		return(caption(picker, label) != label);
 	};
 
 	UIColorPickState picker;
 	UI_Color_Pick_Open(picker, 0, 0, 1, std::vector<UIColorPickRival>{blue_rival, stock_rival});
 	Check(taken(picker, "Safe blue") && !taken(picker, "Safe orange"), "a preset that clashes with another row's free color is taken");
-	Check(!taken(picker, "Gold"), "a stock color of another row does not take a stock preset, since the lobby swaps those");
+	Check(caption(picker, "Safe blue").ends_with("(in\xC2\xA0use)") && caption(picker, "Gold").ends_with("(in\xC2\xA0use)"), "the free and the stock color another row has are marked in use");
+	int close = 0;
+	for (UIColorPresetOption const & option : picker.Presets) {
+		close += option.Caption.ends_with("(too\xC2\xA0" "close)") ? 1 : 0;
+	}
+	Check(close > 0, "a free preset like another row's color is marked too close");
 
 	UI_Color_Pick_Open(picker, 0, 0, 1, std::vector<UIColorPickRival>{gold_rival});
 	Check(taken(picker, "Gold") && !taken(picker, "Safe blue"), "a free color of another row takes the stock preset it matches, and the list is marked again on each open");
@@ -8635,13 +8687,14 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 	Rml::Element * presets = document->GetElementById("presets");
 	int captioned = 0;
 	for (int child = 0; presets != nullptr && child < presets->GetNumChildren(); child++) {
-		captioned += presets->GetChild(child)->GetInnerRML().find("(in\xC2\xA0use)") != std::string::npos ? 1 : 0;
+		std::string const text = presets->GetChild(child)->GetInnerRML();
+		captioned += text.find("(in\xC2\xA0use)") != std::string::npos || text.find("(too\xC2\xA0" "close)") != std::string::npos ? 1 : 0;
 	}
 	int taken_now = 0;
 	for (UIColorPresetOption const & option : presenter.State.Picker.Presets) {
 		taken_now += option.Taken ? 1 : 0;
 	}
-	Check(captioned == taken_now, "each taken preset's caption says in use, and no other does");
+	Check(captioned == taken_now, "each taken preset's caption says in use or too close, and no other does");
 	Check(presets != nullptr && presets->IsClassSet("grid") && presets->GetNumChildren() > 2, "the presets form a grid of buttons");
 	if (presets != nullptr && presets->GetNumChildren() > 2) {
 		Rml::Element * origin = presets->GetChild(1);

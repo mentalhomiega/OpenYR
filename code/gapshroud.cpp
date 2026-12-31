@@ -46,14 +46,19 @@ class GapCircleClass
 		{
 			for (int dx = -Radius - 2; dx < Radius + 2; dx++) {
 				for (int dy = -Radius - 2; dy < Radius + 2; dy++) {
-					if (dx * dx + dy * dy < (Radius + 1) * (Radius + 1)) {
-						Cell const cell(Center.X + dx, Center.Y + dy);
-						if (Map.In_Radar(cell)) {
-							fn(Map[cell]);
-						}
+					Cell const cell(Center.X + dx, Center.Y + dy);
+					if (Covers(cell) && Map.In_Radar(cell)) {
+						fn(Map[cell]);
 					}
 				}
 			}
+		}
+
+		bool Covers(Cell const & cell) const
+		{
+			int const dx = cell.X - Center.X;
+			int const dy = cell.Y - Center.Y;
+			return(dx * dx + dy * dy < (Radius + 1) * (Radius + 1));
 		}
 
 		bool Is_Within(Cell const & cell, int distance) const
@@ -275,10 +280,7 @@ bool Is_Gap_Hiding(Cell const & cell, HouseClass const * house)
 	bool is_hiding = false;
 	For_Each_Working_Gap([&](BuildingClass const & gap) {
 		if (!Is_Friendly_Gap(gap, house)) {
-			GapCircleClass const circle(gap);
-			int const dx = cell.X - circle.Center.X;
-			int const dy = cell.Y - circle.Center.Y;
-			is_hiding |= dx * dx + dy * dy < (circle.Radius + 1) * (circle.Radius + 1);
+			is_hiding |= GapCircleClass(gap).Covers(cell);
 		}
 	});
 	return(is_hiding);

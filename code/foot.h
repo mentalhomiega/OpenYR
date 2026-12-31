@@ -476,6 +476,12 @@ class FootClass : public TechnoClass
 		 */
 		int PlannedLoopLead;
 
+		/*
+		 * The number of planned orders that may still start before the first one that is not committed yet, or -1 when
+		 * every order is committed. Orders recorded while an earlier plan runs wait for their own commit.
+		 */
+		int PlannedCommittedLead;
+
 		// True while the running planned order is a loop order, whose copy is already back at the end of the plan.
 		bool IsPlannedRunningInLoop;
 

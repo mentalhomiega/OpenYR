@@ -74,7 +74,7 @@
 			</div>
 			<div id="hud-buttons" class="movable-only">
 				<button id="reset-element" data-class-disabled="reason != ''" data-event-click="queue('resetelement')" desc="Puts the selected part back where the interface style places it, at its natural size.">Reset part</button>
-				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all</button>
+				<button id="reset-all" data-event-click="queue('resetall')" desc="Puts every part of the HUD back where the interface style places it, at its natural size. The two switches under Advanced stay as they are.">Reset all parts</button>
 			</div>
 			<p class="section movable-only">All parts</p>
 			<div id="elements" class="list movable-only"><div class="rows">
@@ -88,6 +88,7 @@
 			<p id="description">Select a setting for details.</p>
 		</div>
 		<div id="hud-footer">
+			<button id="footer-reset" class="big" data-event-click="queue('reset')" desc="Puts everything this page shows back to its default.">Reset to defaults</button>
 			<button id="footer-cancel" class="big" data-event-click="queue('cancel')">[[TXT_CANCEL]]</button>
 			<button id="footer-ok" class="big primary" data-event-click="queue('ok')">[[TXT_OK]]</button>
 		</div>

@@ -895,7 +895,7 @@ body[data-model="cncnetlobby"] .col-status
 
 body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whisper, body[data-model="cncnetlobby"] #ignore
 {
-	width: 120dp;
+	width: 146dp;
 }
 
 /* The Settings screen (opened from the classic options page's More settings button) keeps its column of tabs at the

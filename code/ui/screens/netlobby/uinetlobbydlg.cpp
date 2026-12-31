@@ -460,7 +460,8 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.JoinTip = watch ? "This match is running. Watch it with a delay."
 		: running ? "This match is running, so nobody can join it. Its host does not offer it to spectators."
 		: state.CanJoin ? "Join the picked game." : "Pick a game from the list first.";
-	state.LateRow = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
+	bool const in_lobby = state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST;
+	state.LateRow = in_lobby;
 	NetGlobal::LateSpectators const late = Watch_Live_Choice();
 	state.LateSpectators = late.Allowed;
 	state.LateTip = Late_Spectator_Tip();
@@ -510,7 +511,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	}
 
 	LobbyLayoutType layout;
-	bool const in_room = Lan_Lobby_Offered() && (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST);
+	bool const in_room = Lan_Lobby_Offered() && in_lobby;
 	if (in_room) {
 		if (state.Host && Lan_Lobby_Settle_Seats()) {
 			PumpGameopts(1, 0);
@@ -520,7 +521,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 
 	// Teams and starts, as an online room has them. A co-op map settles both itself.
 	state.HasTeams = false;
-	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
+	if (in_lobby) {
 		if (state.Host && Net2_Settle_Teams_Starts(layout)) {
 			PumpGameopts(1, 0);
 		}
@@ -553,7 +554,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.Watching = watching;
 	UI_Fill_Multiplay_Sides(state.Sides, watching ? -1 : Session.House, &state.Side);
 	UI_Net_Bar_Sides(state, layout);
-	if (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST) {
+	if (in_lobby) {
 		UINetOption watch;
 		watch.Label = Spectator_Word();
 		watch.Value = LOBBY_SPECTATOR_SIDE;
@@ -591,7 +592,7 @@ void UINetLobbyEngineServiceClass::Read(UINetLobbyState & state)
 	state.HasModes = false;
 	state.Modes.clear();
 	state.LobbyRows.clear();
-	if (Lan_Lobby_Offered() && (state.Kind == UI_NET_LOBBY_HOST || state.Kind == UI_NET_LOBBY_GUEST)) {
+	if (Lan_Lobby_Offered() && in_lobby) {
 		LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 		LobbyChoiceType const & choice = state.Host ? Lan_Lobby_Host_Choice() : Lan_Lobby_Guest_Choice();
 		UI_Net_Fill_Lobby(state, lobby, choice, !state.Host);

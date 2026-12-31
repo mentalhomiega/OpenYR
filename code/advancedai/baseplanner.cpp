@@ -27,6 +27,8 @@
 #include "house.h"
 #include "houstype.h"
 #include "rules.h"
+#include "suprtype.h"
+#include "swrules.h"
 #include "unit.h"
 #include "unittype.h"
 
@@ -39,6 +41,9 @@ constexpr int ORE_REACH = 32;
 // With less ore than this in reach, in credits, the house looks for another field, which must hold at least as much as FIELD_LEAST.
 constexpr int ORE_LOW = 14000;
 constexpr int FIELD_LEAST = 7000;
+// With less than this in reach there is nothing left to harvest, and with more than the second value there is again.
+constexpr int ORE_GONE = 1500;
+constexpr int ORE_BACK = 5000;
 // A refinery this near to a field serves it, and an enemy structure this near to one keeps the house away, in cells.
 constexpr int FIELD_REACH = 18;
 // The reason of a refinery that is wanted for its place alone.
@@ -92,6 +97,11 @@ HoldingsType Holdings(HouseClass const & house)
 			continue;
 		}
 		holdings.Owned.Add(building.Class);
+		for (int level = 0; level < building.UpgradeLevel; level++) {
+			if (building.Upgrades[level] != NULL) {
+				holdings.Owned.Add(building.Upgrades[level]);
+			}
+		}
 		holdings.Defenses += building.Class->IsBaseDefense ? 1 : 0;
 		if (building.Factory != NULL && building.Class->ToBuild == RTTI_BUILDINGTYPE && building.Factory->Get_Object() != NULL) {
 			holdings.InProduction.push_back(building.Factory->Get_Object()->TClass->Fetch_Heap_ID());
@@ -248,7 +258,7 @@ int BasePlannerClass::Refineries_Wanted(HouseClass const & house) const
 
 int BasePlannerClass::Harvesters_Worth_It(void) const
 {
-	return(AdvancedAIRules::Harvesters_For_Ore(OreInReach));
+	return(IsOreGone ? 0 : AdvancedAIRules::Harvesters_For_Ore(OreInReach));
 }
 
 
@@ -359,6 +369,9 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house)
 			OreCell = field.Middle;
 		}
 	}
+	if (OreInReach >= ORE_BACK) {
+		IsOreGone = false;
+	}
 	Look_For_New_Field(house);
 }
 
@@ -423,6 +436,11 @@ void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & know
 	}
 
 	if (Fields.empty()) {
+		if (OreInReach < ORE_GONE && !IsOreGone) {
+			IsOreGone = true;
+			OreGoneFrame = Frame;
+			AUTOTEST_LOG("aireason %s has no ore left: %d credits in reach, frame %d\n", house.Class->Name(), OreInReach, Frame);
+		}
 		// None is free now, so it looks again in a minute.
 		NewFieldFrame = Frame - SETTLE_FRAMES + TICKS_PER_MINUTE;
 		SearchRow = -1;
@@ -434,6 +452,7 @@ void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & know
 	Cell const place = Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(5, 5), true);
 	if (place != Cell(0, 0) && AdvancedAIRules::Cells_Between(place, middle) <= FIELD_REACH / 2) {
 		NewField = place;
+		IsOreGone = false;
 		NewFieldFrame = Frame;
 		SearchRow = -1;
 		AUTOTEST_LOG("aireason %s goes for the ore at %d,%d: %d credits left in reach, frame %d\n", house.Class->Name(), place.X, place.Y, OreInReach, Frame);
@@ -517,6 +536,59 @@ bool BasePlannerClass::Is_Saving(HouseClass & house) const
 }
 
 
+// Whether a structure brings a superweapon that strikes at the enemy's base or army.
+static bool Has_Strike_Weapon(BuildingTypeClass const & type)
+{
+	auto const strikes = [](int number) {
+		if (number < 0 || number >= SuperWeaponTypes.Count()) {
+			return(false);
+		}
+		SuperWeaponTypeClass const & power = *SuperWeaponTypes[number];
+		switch (static_cast<SuperRules::AITarget>(power.Keys.AITargeting)) {
+			case SuperRules::AITarget::Nuke:
+			case SuperRules::AITarget::LightningStorm:
+			case SuperRules::AITarget::PsychicDominator:
+			case SuperRules::AITarget::MultiMissile:
+				return(true);
+
+			case SuperRules::AITarget::Default:
+				return(power.Type == SUPER_MULTI_MISSILE || power.Type == SUPER_LIGHTNING_STORM || power.Type == SUPER_PSYCHIC_DOMINATOR);
+
+			default:
+				return(false);
+		}
+	};
+	return(strikes(type.SuperWeapon) || strikes(type.SuperWeapon2) || std::any_of(type.SuperWeaponList.begin(), type.SuperWeaponList.end(), strikes));
+}
+
+
+static bool Brings_Power(BuildingTypeClass const & type)
+{
+	return(type.SuperWeapon != SUPER_NONE || type.SuperWeapon2 != SUPER_NONE || type.SuperWeaponList.Count() > 0);
+}
+
+
+// An upgrade needs a structure of the house that has room for it.
+static bool Has_Room_For(HouseClass const & house, BuildingTypeClass const & type)
+{
+	return(type.PowersUpBuilding.empty() || house.Where_To_Place_Upgrade(&type) != CELL_NONE);
+}
+
+
+// The cheapest structure with such a weapon the house can build and has none of, or NULL.
+static BuildingTypeClass const * Next_Strike_Structure(HouseClass & house, HoldingsType const & holdings)
+{
+	BuildingTypeClass const * choice = NULL;
+	for (int index = 0; index < BuildingTypes.Count(); index++) {
+		BuildingTypeClass const & type = *BuildingTypes[index];
+		if ((choice == NULL || type.Raw_Cost() < choice->Raw_Cost()) && Has_Strike_Weapon(type) && house.May_Plan_Structure(type) && !holdings.Has(type) && Has_Room_For(house, type) && house.Can_Build_By_The_Rules(type)) {
+			choice = &type;
+		}
+	}
+	return(choice);
+}
+
+
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
@@ -576,6 +648,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		return(choice);
 	};
 
+	BuildingTypeClass const * const strike = minutes >= 12 ? Next_Strike_Structure(house, holdings) : NULL;
 	bool const short_of_power = house.Drain > house.Power && !house.Is_Power_Blackout() && !house.Is_Being_Drained();
 	ChoiceType choice;
 	auto want = [&](bool needed, BuildingTypeClass const * type, char const * reason, bool urgent) {
@@ -597,8 +670,13 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(short_of_power, short_of_power ? house.AI_Power_Structure() : NULL, "short of power", true);
 	want(barracks == 0 && money > 5000, house.Get_First_Acted(Rule->BuildBarracks), "no barracks, money at hand", false);
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
-	want(refineries == 0, refinery, "no refinery", true);
+	want(refineries == 0 && !IsOreGone, refinery, "no refinery", true);
 	want(vehicles.Count == 0, weapons, "no war factory", true);
+	if (IsOreGone && money < AdvancedAIRules::WELL_OFF) {
+		// What is left goes into the army.
+		want(barracks == 0, house.Get_First_Acted(Rule->BuildBarracks), "no barracks", false);
+		return(choice);
+	}
 	want(shipyards < std::min(naval.Yards, 1), shipyard, "ships are needed", false);
 	want(!is_rich && OreCell != Cell(0, 0) && OreInReach >= FIELD_LEAST / 2 && Refineries_Near(house, OreCell) == 0 && refineries > 0 && !Is_Too_Far(OreCell), refinery, NO_REFINERY_AT_ORE, true);
 	want(!is_rich && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", true);
@@ -622,6 +700,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		camps(6);
 		plants(4);
 		want(tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
+		want(strike != NULL, strike, "a superweapon, much money unspent", false);
 		first_defenses(4);
 		camps(8);
 		plants(7);
@@ -662,9 +741,13 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(minutes >= 5, Missing_Step_To(house, *base_unit, holdings), "for another construction yard", false);
 	}
+	want(minutes >= 10 && holdings.Defenses >= 2 && tech != NULL && !holdings.Has(*tech), tech, "no tech center", false);
 	guard(holdings.Defenses < defenses_wanted, "enemies about");
 	want(!is_rich && refineries < refineries_wanted, refinery, "ore to harvest", false);
 	want(tech != NULL && !holdings.Has(*tech), tech, "no tech center", false);
+	if (strike != NULL) {
+		want(money > strike->Raw_Cost() + 2000, strike, "a superweapon", false);
+	}
 	want(vehicles.Are_Busy() && vehicles.Count < (is_rich ? 8 : 5) && money > 2500 + vehicles.Count * 500, weapons, "war factories busy, money unspent", false);
 	want(soldiers.Are_Busy() && soldiers.Count < (is_rich ? 5 : 3) && money > 4000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, money unspent", false);
 	if (choice.Reason != NULL) {
@@ -675,7 +758,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	BuildingTypeClass const * next = NULL;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const * type = BuildingTypes[index];
-		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && type->PowersUpBuilding.empty()
+		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
 			&& type->Raw_Cost() <= money && (next == NULL || type->Raw_Cost() < next->Raw_Cost()) && house.Can_Build_By_The_Rules(*type)) {
 			next = type;
 		}
@@ -683,6 +766,62 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	want(next != NULL, next, "money for more", false);
 	guard(money > 6000 && vehicles.Count > 0, "money unspent");
 	return(choice);
+}
+
+
+/// <summary>
+/// Sells one structure when the ore is gone and the money with it: first what only made money, then factories beyond the first, then what
+/// neither makes, powers, defends nor unlocks anything the army needs.
+/// </summary>
+void BasePlannerClass::Sell_For_Army(HouseClass & house)
+{
+	constexpr int POOR = 1500;
+	// Ore grows again, so one refinery and the yard stay for a while.
+	constexpr int HOPE_FRAMES = 5 * TICKS_PER_MINUTE;
+	bool const is_hopeless = Frame - OreGoneFrame >= HOPE_FRAMES;
+
+	if (!IsOreGone || house.Available_Money() >= POOR) {
+		return;
+	}
+	HoldingsType const holdings = Holdings(house);
+	int const plants = Factories_For(house, RTTI_UNITTYPE).Count;
+	int const camps = Factories_For(house, RTTI_INFANTRYTYPE).Count;
+	BuildingClass * choice = NULL;
+	int best = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass & building = *Buildings[index];
+		BuildingTypeClass const & type = *building.Class;
+		if (building.House != &house || !building.IsActive || building.IsInLimbo || building.Strength <= 0 || !building.Can_Demolish() || type.IsBaseDefense || type.IsWall || type.ProduceCashAmount > 0) {
+			continue;
+		}
+		int rank = 0;
+		if (Rule->BuildRefinery.Is_In_List(&type)) {
+			rank = is_hopeless || holdings.Count(Rule->BuildRefinery) > 1 ? 5 : 0;
+		} else if (type.ToBuild == RTTI_UNITTYPE) {
+			rank = plants > 1 ? 4 : 0;
+		} else if (type.ToBuild == RTTI_INFANTRYTYPE) {
+			rank = camps > 1 ? 4 : 0;
+		} else if (type.ToBuild == RTTI_BUILDINGTYPE) {
+			rank = house.ConYards.Count() > 1 && is_hopeless ? 3 : 0;
+		} else if (type.ToBuild == RTTI_AIRCRAFTTYPE || type.IsHelipad) {
+			rank = 0;
+		} else if (type.Power > 0) {
+			// Only what the rest of the base does not draw.
+			rank = house.Power - house.Drain > type.Power ? 2 : 0;
+		} else if (!Rule->BuildTech.Is_In_List(&type) && !Rule->BuildRadar.Is_In_List(&type) && !Rule->RepairBay.Is_In_List(&type) && type.SuperWeapon == SUPER_NONE && type.SuperWeapon2 == SUPER_NONE && type.SuperWeaponList.Count() == 0) {
+			rank = 1;
+		}
+		// The most expensive of a kind first.
+		int const value = rank * 100000 + building.Refund_Amount();
+		if (rank > 0 && value > best) {
+			best = value;
+			choice = &building;
+		}
+	}
+	if (choice != NULL) {
+		AUTOTEST_LOG("aireason %s sells %s for its army: no ore, money %d, frame %d\n", house.Class->Name(), choice->Class->Name(), house.Available_Money(), Frame);
+		choice->Assign_Planning_Path();
+	}
 }
 
 

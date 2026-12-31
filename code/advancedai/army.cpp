@@ -286,7 +286,7 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 // Whether a soldier fights a target or is on its way to it. One that only noticed it on guard or on another way may stay out of reach.
 static bool Is_After(FootClass const & soldier, AbstractClass const * target)
 {
-	bool const is_on_order = soldier.CurrentMission == MISSION_ATTACK || soldier.MissionQueue == MISSION_ATTACK;
+	bool const is_on_order = soldier.CurrentMission == MISSION_ATTACK || soldier.MissionQueue == MISSION_ATTACK || soldier.CurrentMission == MISSION_SABOTAGE;
 	return(target != NULL && soldier.TarCom == target && (is_on_order || soldier.Is_Close_Enough_With_Selected_Weapon(soldier.TarCom)));
 }
 
@@ -295,6 +295,10 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
 	// What was just captured or taken over is still remembered as an enemy until the next look.
 	if (soldier.House->Is_Ally(&target)) {
+		return;
+	}
+	// One who holds all it can would have to let one go.
+	if (soldier.CaptureManager && soldier.CaptureManager->Used_Slots() >= soldier.CaptureManager->Max_Nodes()) {
 		return;
 	}
 	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL || AdvancedAIBlasts::Is_Unwise(soldier, target)) {
@@ -745,7 +749,7 @@ void ArmyClass::Post_Garrison(HouseClass const & house, SoldiersType const & res
 	FootClass const * choice = NULL;
 	int best = 0;
 	for (FootClass const * soldier : reserve) {
-		int const value = soldier->RTTI == RTTI_INFANTRY && !soldier->TClass->Is_Flyer() ? AdvancedAIRoles::Hunter_Value(*soldier->TClass) : 0;
+		int const value = soldier->RTTI == RTTI_INFANTRY && !soldier->TClass->Is_Flyer() && !AdvancedAIRoles::Is_Champion(*soldier->TClass) ? AdvancedAIRoles::Hunter_Value(*soldier->TClass) : 0;
 		if (value > best) {
 			best = value;
 			choice = soldier;
@@ -1108,6 +1112,10 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 }
 
 
+// How long vehicles wait for a Chronosphere without being told again.
+constexpr int SPHERE_WAIT = 12 * TICKS_PER_SECOND;
+
+
 // Keeps soldiers in their places at the rally point.
 void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int strength)
 {
@@ -1117,6 +1125,15 @@ void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int st
 		// The attacks need orders too.
 		if (OrdersLeft <= Rule->AdvancedAIOrders / 2) {
 			return;
+		}
+		auto const sphere = std::lower_bound(SphereGroup.begin(), SphereGroup.end(), static_cast<int>(soldier->ID));
+		if (Frame - SphereFrame < SPHERE_WAIT && sphere != SphereGroup.end() && *sphere == static_cast<int>(soldier->ID)) {
+			int const number = static_cast<int>(sphere - SphereGroup.begin());
+			Cell const slot(SpherePlace.X + number % 3 - 1, SpherePlace.Y + number / 3 - 1);
+			if (soldier->Get_Cell() != slot) {
+				Go(*soldier, slot, false);
+			}
+			continue;
 		}
 		Cell const place = Place_In_Line(*soldier, Rally, Front, strength, &HomeGround);
 		if (Holds_Dug_In(house, *soldier)) {
@@ -1141,7 +1158,7 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 			continue;
 		}
 		auto const has = [&](SquadType const & entry) { return(std::binary_search(entry.Engineers.begin(), entry.Engineers.end(), static_cast<int>(soldier.ID))); };
-		if (squad != NULL ? has(*squad) : std::none_of(Squads.begin(), Squads.end(), has)) {
+		if (squad != NULL ? has(*squad) : std::none_of(Squads.begin(), Squads.end(), has) && !Neutral.Is_Under_Way(soldier.ID)) {
 			engineers.push_back(&soldier);
 		}
 	}
@@ -1152,7 +1169,8 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 {
 	AttackPlanType const * const plan = Current_Plan(house);
-	if (!IsInCommand || IsMarooned || plan == NULL || static_cast<int>(Engineers_Of(house, NULL).size()) >= plan->Engineers || house.Available_Money() < 2 * POOR) {
+	int const wanted = plan == NULL || IsMarooned ? 0 : plan->Engineers;
+	if (!IsInCommand || static_cast<int>(Engineers_Of(house, NULL).size()) >= std::max(wanted, Neutral.Wants_Engineer() && house.UnitFactories > 0 ? 1 : 0) || house.Available_Money() < 2 * POOR) {
 		return(NULL);
 	}
 	InfantryTypeClass const * choice = NULL;
@@ -1837,6 +1855,28 @@ void ArmyClass::Mend(HouseClass const & house)
 		}
 		patients.push_back(unit.ID);
 	}
+	// A hero who heals by himself does so behind the army.
+	constexpr int HURT = 50;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass & techno = *Technos[index];
+		if (!Is_Soldier(house, techno) || !AdvancedAIRoles::Is_Champion(*techno.TClass) || !(techno.TClass->IsSelfHealing || techno.Has_Ability(ABILITY_SELF_HEAL)) || std::find(patients.begin(), patients.end(), static_cast<int>(techno.ID)) != patients.end()) {
+			continue;
+		}
+		FootClass & champion = static_cast<FootClass &>(techno);
+		bool const is_patient = std::binary_search(Patients.begin(), Patients.end(), static_cast<int>(champion.ID));
+		int const health = Health_Percent(champion);
+		if (health >= (is_patient ? WELL : HURT)) {
+			continue;
+		}
+		if (!is_patient) {
+			AUTOTEST_LOG("aireason %s takes its %s back at %d percent, frame %d\n", house.Class->Name(), champion.TClass->Name(), health, Frame);
+		}
+		Cell const refuge = Fallback_Place(house);
+		if (Cells_Between(champion.Get_Cell(), refuge) > CLOSE) {
+			Go(champion, Map.Nearby_Location(refuge, SPEED_FOOT), false);
+		}
+		patients.push_back(champion.ID);
+	}
 	std::sort(patients.begin(), patients.end());
 	Patients = patients;
 	for (SquadType & squad : Squads) {
@@ -2020,6 +2060,12 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		if (Holds_Dug_In(house, *soldier)) {
 			continue;
 		}
+		// A hero does not run ahead of the others.
+		constexpr int COMPANY = 4;
+		if (AdvancedAIRoles::Is_Champion(*soldier->TClass) && static_cast<int>(members.size()) > COMPANY && Count_Near(members, soldier->Get_Cell(), CLOSE) <= COMPANY && Cells_Between(soldier->Get_Cell(), middle) > CLOSE) {
+			Go(*soldier, middle, false);
+			continue;
+		}
 		TechnoClass const * const current = soldier->TarCom != NULL ? soldier->TarCom->As_TechnoClass() : NULL;
 		bool const shoots_back = current != NULL && current->Is_Weapon_Equipped();
 		if (enemy != Cell(0, 0)) {
@@ -2028,7 +2074,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 			}
 			continue;
 		}
-		if (current != NULL && soldier->CurrentMission == MISSION_ATTACK) {
+		if (current != NULL && (soldier->CurrentMission == MISSION_ATTACK || soldier->CurrentMission == MISSION_SABOTAGE)) {
 			continue;
 		}
 		SightingType const * choice = NULL;
@@ -2132,7 +2178,7 @@ void ArmyClass::Scout(HouseClass & house, KnowledgeClass const & knowledge)
 		FootClass * choice = NULL;
 		int best = 0;
 		for (FootClass * soldier : Reserve(house)) {
-			int const fitness = !May_Attack(*soldier) ? 0 : static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
+			int const fitness = !May_Attack(*soldier) || AdvancedAIRoles::Is_Champion(*soldier->TClass) ? 0 : static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
 			if (fitness > best) {
 				best = fitness;
 				choice = soldier;
@@ -2238,4 +2284,89 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 			Go(*craft, choice->Place, true);
 		}
 	}
+}
+
+
+int ArmyClass::Worth(HouseClass const & house) const
+{
+	return(Own_Army_Worth(house));
+}
+
+
+void ArmyClass::Take_Structures(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	if (IsInCommand) {
+		Neutral.Take(house, knowledge, Engineers_Of(house, NULL));
+	}
+}
+
+
+// Whether a chronosphere takes it along and leaves it alive.
+static bool Goes_By_Sphere(TechnoClass const & techno)
+{
+	return(techno.RTTI == RTTI_UNIT && !techno.TClass->Is_Flyer() && !techno.TClass->IsOrganic && techno.TClass->IsChronoshiftAllowed && techno.TClass->IsWarpable && !techno.Is_Iron_Curtained());
+}
+
+
+bool ArmyClass::Shift_To_Battle(HouseClass const & house, Cell & from, Cell & to)
+{
+	constexpr int FAR_OFF = 30;				// Nearer battles are reached soon enough.
+	constexpr int LEAST = 2500;			// Credits.
+	constexpr std::size_t MOST = 9;
+
+	SquadType * battle = NULL;
+	Cell middle(0, 0);
+	for (SquadType & squad : Squads) {
+		Cell const place = Middle_Of(Soldiers_Of(house, squad.Members));
+		if (!squad.IsFlying && squad.Stage != StageType::WITHDRAW && !squad.Members.empty() && Cells_Between(place, Rally) >= FAR_OFF) {
+			battle = &squad;
+			middle = place;
+			break;
+		}
+	}
+	if (battle == NULL) {
+		return(false);
+	}
+
+	// They close up side by side on the way of the attack, so that they are ready for its battle.
+	SoldiersType group = Reserve(house);
+	std::erase_if(group, [](FootClass const * soldier) { return(!Goes_By_Sphere(*soldier)); });
+	std::sort(group.begin(), group.end(), [](FootClass const * left, FootClass const * right) {
+		return(left->TClass->Raw_Cost() != right->TClass->Raw_Cost() ? left->TClass->Raw_Cost() > right->TClass->Raw_Cost() : left->ID < right->ID);
+	});
+	group.resize(std::min(group.size(), MOST));
+	if (Worth_Of(group) < LEAST) {
+		return(false);
+	}
+	if (SphereGroup.empty() || Frame - SphereFrame >= SPHERE_WAIT) {
+		Cell const corner = Map.Nearby_Location(Fallback_Place(house), SPEED_TRACK, Map.Get_Cell_Zone(Rally, MZONE_NORMAL, false), MZONE_NORMAL, false, Point2D(3, 3));
+		if (corner == Cell(0, 0)) {
+			return(false);
+		}
+		SpherePlace = Cell(corner.X + 1, corner.Y + 1);
+	}
+	SphereGroup = IDs_Of(group);
+	SphereFrame = Frame;
+	if (battle->Stage != StageType::ASSAULT && battle->Stage != StageType::BOMBARD) {
+		return(false);
+	}
+	auto const is_there = [&](TechnoClass const & techno) { return(std::abs(techno.Get_Cell().X - SpherePlace.X) <= 1 && std::abs(techno.Get_Cell().Y - SpherePlace.Y) <= 1); };
+	std::erase_if(group, [&](FootClass const * soldier) { return(!is_there(*soldier)); });
+	if (Worth_Of(group) < LEAST || group.size() * 3 < SphereGroup.size() * 2) {
+		return(false);
+	}
+	int const zone = Map.Get_Cell_Zone(middle, MZONE_NORMAL, Map[middle].Is_Bridge_Here());
+	Cell const corner = Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(3, 3));
+	from = SpherePlace;
+	to = Cell(corner.X + 1, corner.Y + 1);
+	if (corner == Cell(0, 0) || Cells_Between(to, middle) > BATTLE) {
+		return(false);
+	}
+	AUTOTEST_LOG("aireason %s chronoshifts %d vehicles worth %d from %d,%d to the battle at %d,%d, frame %d\n", house.Class->Name(), (int)group.size(), Worth_Of(group), from.X, from.Y, to.X, to.Y, Frame);
+	for (FootClass const * soldier : group) {
+		battle->Members.insert(std::lower_bound(battle->Members.begin(), battle->Members.end(), static_cast<int>(soldier->ID)), soldier->ID);
+		battle->Strength++;
+	}
+	SphereGroup.clear();
+	return(true);
 }

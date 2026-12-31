@@ -14,6 +14,7 @@
 #include "_rect.h"
 #include "dbgprint.h"
 #include "envswitch.h"
+#include "ftimer.h"
 #include "session.h"
 #include "surface.h"
 #include "video.h"
@@ -23,7 +24,6 @@
 #include <string>
 #include <vector>
 
-extern int Frame;
 
 namespace {
 
