@@ -1,0 +1,6 @@
+; Without the key catalog the INI check says once for each file that it was not checked, and claims no findings.
+; Expected: one "was not checked" line for rulesmd.ini, one for artmd.ini and one for the map, none more after the reload, and no line with "findings". Before the fix
+; the log said "0 findings, 0 sections not checked" for each.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/inicheck-no-catalog.txt -Seconds 90 -Settings "[IniCheck]`nCatalog=no-such-catalog.tsv" -Filter "INI check|AUTOTEST   reload|AUTOTEST quit|Exception"
+30 reload
+40 quit

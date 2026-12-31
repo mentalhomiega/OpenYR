@@ -79,6 +79,10 @@ class AnimClass : public ObjectClass, public StageClass
 		*/
 		static void Post_Load_Game(void);
 
+		// The drawers noted while a saved game loads belong to that load alone, so each load starts and fails with none.
+		static void Forget_Loaded_Drawers(void);
+		static int Loaded_Drawer_Count(void);
+
 		void Attach_To(ObjectClass *obj);
 
 		/*

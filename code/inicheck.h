@@ -12,6 +12,7 @@
 #include <istream>
 #include <map>
 #include <set>
+#include <stop_token>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -110,10 +111,11 @@ namespace IniCheck
 		std::vector<std::string> UncheckedSections;
 	};
 
-	Report Check_Rules(Catalog const & catalog, std::string_view text, std::string const & file = "rules.ini");
-	Report Check_Rules_Overlay(Catalog const & catalog, std::string_view text, std::string_view rules);
-	Report Check_Map(Catalog const & catalog, std::string_view text, std::string_view rules);
-	Report Check_Art(Catalog const & catalog, std::string_view text, std::string_view rules);
+	// A check asked to stop gives the report as far as it came.
+	Report Check_Rules(Catalog const & catalog, std::string_view text, std::string const & file = "rules.ini", std::stop_token stop = {});
+	Report Check_Rules_Overlay(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop = {});
+	Report Check_Map(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop = {});
+	Report Check_Art(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop = {});
 	Report Check_Theater(Catalog const & catalog, std::string_view text);
 	std::string Format(Finding const & finding);
 }

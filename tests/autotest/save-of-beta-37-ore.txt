@@ -1,0 +1,8 @@
+; TiberiumSpreadFix= after loading a save older than revision 191, which does not hold it: the value of the rules in play, here yes from the mod.
+; Manual: needs a skirmish that Beta 37.1, 37.2 or 37.3 saved as BETA37.SAV in the test user's Saved Games folder.
+; Expected: "rulevalue TiberiumSpreadFix=1" before and after "loadfile BETA37.SAV: loaded". Before the fix the second one was 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/save-of-beta-37-ore.txt -Mods src-agent145/tests/autotest/ore-spread-fix -Seconds 120 -Uncapped -Filter "AUTOTEST   (loadfile|rulevalue|quit)|FAILED|REFUSED|Exception"
+30 rulevalue TiberiumSpreadFix
+40 loadfile BETA37.SAV
+41 rulevalue TiberiumSpreadFix
+50 quit

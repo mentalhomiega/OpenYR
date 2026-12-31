@@ -24,6 +24,8 @@ inline std::atomic<unsigned int> HangWatchDialogs { 0 };
 inline std::atomic<unsigned int> HangWatchLoads { 0 };
 // Set once a crash report has begun. The crashing thread then waits on purpose, and the report pumps no messages.
 inline std::atomic<bool> HangWatchCrashing { false };
+// The stalls whose report is finished, down to its last log line. A test waits for it, since a busy PC may take many seconds.
+inline std::atomic<unsigned int> HangWatchReports { 0 };
 
 inline void Hang_Watchdog_Beat(void)
 {

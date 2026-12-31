@@ -618,12 +618,13 @@ void __cdecl DebugStringNoPrefix(char const * string, ...)
 /// </summary>
 /// <param name="text">The text to write. A carriage return before a newline is dropped.</param>
 /// <param name="wait_milliseconds">How long to wait for the logging lock before giving up.</param>
+/// <param name="flush">Whether to wait until the lines are on the disk.</param>
 /// <returns>False, with nothing written, when the lock stayed busy for that long.</returns>
 /// <remarks>
 /// The hang watchdog calls this while the thread that may hold the logging lock is suspended, so
 /// the wait is bounded. Lines longer than the message buffer are cut short.
 /// </remarks>
-bool Debug_Log_Block(char const * text, unsigned wait_milliseconds)
+bool Debug_Log_Block(char const * text, unsigned wait_milliseconds, bool flush)
 {
 	DWORD const self = GetCurrentThreadId();
 
@@ -667,7 +668,7 @@ bool Debug_Log_Block(char const * text, unsigned wait_milliseconds)
 		}
 	}
 
-	if (DebugFile != INVALID_HANDLE_VALUE) {
+	if (flush && DebugFile != INVALID_HANDLE_VALUE) {
 		FlushFileBuffers(DebugFile);
 	}
 

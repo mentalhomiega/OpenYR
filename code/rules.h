@@ -125,7 +125,7 @@ class RulesClass
 		// Puts every value back to what it is when the program starts. The object types are left alone.
 		void Reset(void);
 
-		void Read_Powerups_For_Load(void);
+		void Read_Left_Out_Of_Saves(void);
 
 		bool Addition(CCINIClass const & ini);
 

@@ -8904,6 +8904,7 @@ void Forget_Failed_Load_Objects(void)
 	VoxelAnims.Clear();
 	WaypointPaths.Clear();
 	GasSystem = NULL;
+	AnimClass::Forget_Loaded_Drawers();
 	Objects.Clear();
 	Infantry.Clear();
 	Units.Clear();

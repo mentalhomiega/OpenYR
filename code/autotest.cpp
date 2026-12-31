@@ -48,6 +48,7 @@
 #include "spawner.h"
 #include "spawnpeers.h"
 #include "statehash.h"
+#include "rulescheck.h"
 #include "rulesreload.h"
 
 #include "_command.h"
@@ -7737,6 +7738,26 @@ static void Rule_Step(StepType const & step)
 }
 
 
+// iniwait: waits until the INI checks that run in the background ([IniCheck] BackgroundInTests=yes) have ended.
+static void Iniwait_Step(StepType const &)
+{
+	HangWatchLoadScope const no_hang_report;
+	Wait_For_Checks();
+	DebugString("AUTOTEST   iniwait: the checks have ended\n");
+}
+
+
+// rulevalue <key>: logs that value of the rules in force.
+static void Rulevalue_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else {
+		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
+	}
+}
+
+
 // disguise <TypeID>: every computer-owned soldier of that type disguises as the player's AlliedDisguise soldier.
 static void Disguise_Step(StepType const & step)
 {
@@ -11668,6 +11689,9 @@ static void Gpumemory_Step(StepType const & step)
 // goes to the GPU, and logs a GPU_LAYER line with the pixels that differ.
 static void Layercheck_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass would be compared before the
+	// software's layer is made whole.
+	GpuMap_Drop();
 	GpuLayer_Request_Check();
 }
 
@@ -11676,6 +11700,8 @@ static void Layercheck_Step(StepType const &)
 // from uploads until the next whole redraw.
 static void Layerdrop_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass draws from the record that ends here.
+	GpuMap_Drop();
 	GpuLayer_Invalidate("the layerdrop step");
 }
 
@@ -12808,13 +12834,20 @@ static void Stall_Step(StepType const & step)
 
 
 // stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
-// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks. The stall goes on past <ms>
+// until the report is finished, for two minutes at most.
 static void Stallbusy_Step(StepType const & step)
 {
 	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	unsigned int const reports = HangWatchReports.load();
 	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
-	auto const work = [end](void) {
-		while (GetTickCount64() < end) {
+	ULONGLONG const last = std::max(end, GetTickCount64() + 120000);
+	auto const is_over = [=](void) {
+		ULONGLONG const now = GetTickCount64();
+		return(now >= last || (now >= end && HangWatchReports.load() != reports));
+	};
+	auto const work = [&is_over](void) {
+		while (!is_over()) {
 			std::vector<std::unique_ptr<char[]>> blocks;
 			for (int index = 0; index < 200; index++) {
 				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
@@ -12832,7 +12865,7 @@ static void Stallbusy_Step(StepType const & step)
 	for (std::thread & helper : helpers) {
 		helper.join();
 	}
-	DebugString("AUTOTEST stallbusy ends\n");
+	DebugString("AUTOTEST stallbusy ends, the watchdog's report is %s\n", HangWatchReports.load() != reports ? "finished" : "not finished");
 }
 
 
@@ -12884,6 +12917,10 @@ static void Orphanload_Step(StepType const & step)
 	Swizzler.Fail_Next_Resolve();
 	loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// With "drawers", the animation drawers the broken load noted are counted. None may wait for the next load.
+	if (step.Argument == "drawers") {
+		DebugString("AUTOTEST orphanload: %d animation drawers left\n", AnimClass::Loaded_Drawer_Count());
+	}
 	// With "again", a third load must clear what the failed one left and succeed.
 	if (step.Argument == "again") {
 		loaded = LoadOptionsClass().Load_File(file.c_str());
@@ -13629,6 +13666,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
+		{"rulevalue", Rulevalue_Step},
+		{"iniwait", Iniwait_Step},
 		{"disguise", Disguise_Step},
 		{"disguiseas", Disguiseas_Step},
 		{"action", [](StepType const & step) {Action_Probe(step, false);}},
