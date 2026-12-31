@@ -549,17 +549,25 @@ TechnoTypeClass const * Find_Type(std::string const & name)
 static int SeatHouse = -1;
 
 
-// While a step runs, the local player is the house the seat step named, so its orders are that person's.
+// While a step runs, the local player is the house the seat step named, so its orders are that person's. A step can load a
+// game, which replaces every house and sets the player itself, so the scope keeps the places of the houses.
 class SeatScope
 {
 	public:
-		SeatScope(void) : Player(PlayerPtr) {if (SeatHouse >= 0 && SeatHouse < Houses.Count()) PlayerPtr = Houses[SeatHouse];}
-		~SeatScope(void) {PlayerPtr = Player;}
+		SeatScope(void) : Player(Houses.ID(PlayerPtr)), Seat(SeatHouse < Houses.Count() ? SeatHouse : -1)
+		{
+			if (Seat >= 0) PlayerPtr = Houses[Seat];
+		}
+		~SeatScope(void)
+		{
+			if (Seat >= 0 && Player >= 0 && Player < Houses.Count() && Houses.ID(PlayerPtr) == Seat) PlayerPtr = Houses[Player];
+		}
 		SeatScope(SeatScope const &) = delete;
 		SeatScope & operator = (SeatScope const &) = delete;
 
 	private:
-		HouseClass * Player;
+		int Player;
+		int Seat;
 };
 
 
