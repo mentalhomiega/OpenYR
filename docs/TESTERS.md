@@ -467,8 +467,7 @@ These are the known issues of Beta 38.
 Not finished:
 
 - Watching an online match has run on one PC only, never over the real CnCNet servers.
-- Tactician does not load its soldiers into transports, and does not settle or take structures on other
-  islands.
+- Tactician does not send its army in transports, and does not settle or take structures on other islands.
 - Most of Yuri's Revenge's rules are read, but not every setting. If a unit, weapon or superweapon
   behaves differently from the original, tell us its name and what it should do.
 - The classic menus are hidden until we rework them.
