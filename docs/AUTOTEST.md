@@ -3,7 +3,7 @@
 `-AUTOTEST=<script>` runs a game that tests itself. The window stays hidden, the game behaves as
 though it has the focus, and it ignores the real mouse and keyboard: the cursor rests at (200, 200)
 with no button pressed, and it is never captured, confined or moved. A crash saves its report
-without showing the crash dialog. A test can therefore run while someone uses the computer.
+without showing the crash dialog, and so does a failed assertion of a Debug build. A test can therefore run while someone uses the computer.
 
 Combine it with `-SPAWN` to start a skirmish straight away. `scripts/run_autotest.ps1`, in the OpenYR tools repository (the workspace that hosts this one), writes a muted settings file and a `SPAWN.INI`, then starts
 the game this way.
@@ -1133,7 +1133,7 @@ A script can change a game or show what a player should not see: `reveal` lifts 
 
 A State step runs in a network game only when every player runs the harness. The peer check ([NETCODE.md](NETCODE.md#peer-check)) carries whether each copy has `-AUTOTEST` active. After it has passed, with every other player reported and all of them matching this copy, State steps run as they do in a local game. In a game without a peer check, such as a LAN lobby game, or when another player runs a build that sends no report, they are refused with an `AUTOTEST refused <step>` line in the log. A game where one player runs the harness and another does not does not start. The netsync runner starts both copies with a script, so its tests are not affected.
 
-A step that is in no class is refused as a State step, so a new step needs an entry in one of the three lists. `tests/autotestgate` fails when a step registered in `autotest.cpp` has no class. Outside a network game, and in a network game with no other player such as one the `lansession` step makes, every step runs.
+A step that is in no class is refused as a State step, so a new step needs an entry in one of the three lists. `tests/autotestgate` fails when a step registered in `autotest.cpp` has no class. Outside a network game, and in a network game with no other player such as one the `lansession` step makes or the replay of a match, every step runs.
 
 The steps of each class:
 
