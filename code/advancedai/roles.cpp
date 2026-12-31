@@ -360,6 +360,12 @@ bool Is_Fighter(TechnoTypeClass const & type)
 }
 
 
+bool Is_Champion(TechnoTypeClass const & type)
+{
+	return(type.BuildLimit == 1 && type.RTTI != RTTI_BUILDINGTYPE);
+}
+
+
 bool Crosses_Water(TechnoTypeClass const & type)
 {
 	return(type.MZone == MZONE_AMPHIBIOUS || type.MZone == MZONE_AMPHIBIOUS_CRUSHER || type.MZone == MZONE_AMPHIBIOUS_DESTROYER);

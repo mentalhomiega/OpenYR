@@ -749,7 +749,7 @@ void ArmyClass::Post_Garrison(HouseClass const & house, SoldiersType const & res
 	FootClass const * choice = NULL;
 	int best = 0;
 	for (FootClass const * soldier : reserve) {
-		int const value = soldier->RTTI == RTTI_INFANTRY && !soldier->TClass->Is_Flyer() ? AdvancedAIRoles::Hunter_Value(*soldier->TClass) : 0;
+		int const value = soldier->RTTI == RTTI_INFANTRY && !soldier->TClass->Is_Flyer() && !AdvancedAIRoles::Is_Champion(*soldier->TClass) ? AdvancedAIRoles::Hunter_Value(*soldier->TClass) : 0;
 		if (value > best) {
 			best = value;
 			choice = soldier;
@@ -1841,6 +1841,28 @@ void ArmyClass::Mend(HouseClass const & house)
 		}
 		patients.push_back(unit.ID);
 	}
+	// A hero who heals by himself does so behind the army.
+	constexpr int HURT = 50;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass & techno = *Technos[index];
+		if (!Is_Soldier(house, techno) || !AdvancedAIRoles::Is_Champion(*techno.TClass) || !(techno.TClass->IsSelfHealing || techno.Has_Ability(ABILITY_SELF_HEAL)) || std::find(patients.begin(), patients.end(), static_cast<int>(techno.ID)) != patients.end()) {
+			continue;
+		}
+		FootClass & champion = static_cast<FootClass &>(techno);
+		bool const is_patient = std::binary_search(Patients.begin(), Patients.end(), static_cast<int>(champion.ID));
+		int const health = Health_Percent(champion);
+		if (health >= (is_patient ? WELL : HURT)) {
+			continue;
+		}
+		if (!is_patient) {
+			AUTOTEST_LOG("aireason %s takes its %s back at %d percent, frame %d\n", house.Class->Name(), champion.TClass->Name(), health, Frame);
+		}
+		Cell const refuge = Fallback_Place(house);
+		if (Cells_Between(champion.Get_Cell(), refuge) > CLOSE) {
+			Go(champion, Map.Nearby_Location(refuge, SPEED_FOOT), false);
+		}
+		patients.push_back(champion.ID);
+	}
 	std::sort(patients.begin(), patients.end());
 	Patients = patients;
 	for (SquadType & squad : Squads) {
@@ -2024,6 +2046,12 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 		if (Holds_Dug_In(house, *soldier)) {
 			continue;
 		}
+		// A hero does not run ahead of the others.
+		constexpr int COMPANY = 4;
+		if (AdvancedAIRoles::Is_Champion(*soldier->TClass) && static_cast<int>(members.size()) > COMPANY && Count_Near(members, soldier->Get_Cell(), CLOSE) <= COMPANY && Cells_Between(soldier->Get_Cell(), middle) > CLOSE) {
+			Go(*soldier, middle, false);
+			continue;
+		}
 		TechnoClass const * const current = soldier->TarCom != NULL ? soldier->TarCom->As_TechnoClass() : NULL;
 		bool const shoots_back = current != NULL && current->Is_Weapon_Equipped();
 		if (enemy != Cell(0, 0)) {
@@ -2136,7 +2164,7 @@ void ArmyClass::Scout(HouseClass & house, KnowledgeClass const & knowledge)
 		FootClass * choice = NULL;
 		int best = 0;
 		for (FootClass * soldier : Reserve(house)) {
-			int const fitness = !May_Attack(*soldier) ? 0 : static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
+			int const fitness = !May_Attack(*soldier) || AdvancedAIRoles::Is_Champion(*soldier->TClass) ? 0 : static_cast<int>(soldier->TClass->MaxSpeed) * 10000 / (soldier->TClass->Raw_Cost() + 300);
 			if (fitness > best) {
 				best = fitness;
 				choice = soldier;

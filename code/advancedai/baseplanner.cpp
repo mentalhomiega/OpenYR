@@ -27,6 +27,8 @@
 #include "house.h"
 #include "houstype.h"
 #include "rules.h"
+#include "suprtype.h"
+#include "swrules.h"
 #include "unit.h"
 #include "unittype.h"
 
@@ -517,6 +519,46 @@ bool BasePlannerClass::Is_Saving(HouseClass & house) const
 }
 
 
+// Whether a structure brings a superweapon that strikes at the enemy's base or army.
+static bool Has_Strike_Weapon(BuildingTypeClass const & type)
+{
+	auto const strikes = [](int number) {
+		if (number < 0 || number >= SuperWeaponTypes.Count()) {
+			return(false);
+		}
+		SuperWeaponTypeClass const & power = *SuperWeaponTypes[number];
+		switch (static_cast<SuperRules::AITarget>(power.Keys.AITargeting)) {
+			case SuperRules::AITarget::Nuke:
+			case SuperRules::AITarget::LightningStorm:
+			case SuperRules::AITarget::PsychicDominator:
+			case SuperRules::AITarget::MultiMissile:
+				return(true);
+
+			case SuperRules::AITarget::Default:
+				return(power.Type == SUPER_MULTI_MISSILE || power.Type == SUPER_LIGHTNING_STORM || power.Type == SUPER_PSYCHIC_DOMINATOR);
+
+			default:
+				return(false);
+		}
+	};
+	return(strikes(type.SuperWeapon) || strikes(type.SuperWeapon2) || std::any_of(type.SuperWeaponList.begin(), type.SuperWeaponList.end(), strikes));
+}
+
+
+// The cheapest structure with such a weapon the house can build and has none of, or NULL.
+static BuildingTypeClass const * Next_Strike_Structure(HouseClass & house, HoldingsType const & holdings)
+{
+	BuildingTypeClass const * choice = NULL;
+	for (int index = 0; index < BuildingTypes.Count(); index++) {
+		BuildingTypeClass const & type = *BuildingTypes[index];
+		if ((choice == NULL || type.Raw_Cost() < choice->Raw_Cost()) && Has_Strike_Weapon(type) && house.May_Plan_Structure(type) && !holdings.Has(type) && house.Can_Build_By_The_Rules(type)) {
+			choice = &type;
+		}
+	}
+	return(choice);
+}
+
+
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
@@ -576,6 +618,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		return(choice);
 	};
 
+	BuildingTypeClass const * const strike = minutes >= 12 ? Next_Strike_Structure(house, holdings) : NULL;
 	bool const short_of_power = house.Drain > house.Power && !house.Is_Power_Blackout() && !house.Is_Being_Drained();
 	ChoiceType choice;
 	auto want = [&](bool needed, BuildingTypeClass const * type, char const * reason, bool urgent) {
@@ -622,6 +665,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		camps(6);
 		plants(4);
 		want(tech != NULL && !holdings.Has(*tech), tech, "no tech center, much money unspent", false);
+		want(strike != NULL, strike, "a superweapon, much money unspent", false);
 		first_defenses(4);
 		camps(8);
 		plants(7);
@@ -662,9 +706,13 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
 		want(minutes >= 5, Missing_Step_To(house, *base_unit, holdings), "for another construction yard", false);
 	}
+	want(minutes >= 10 && holdings.Defenses >= 2 && tech != NULL && !holdings.Has(*tech), tech, "no tech center", false);
 	guard(holdings.Defenses < defenses_wanted, "enemies about");
 	want(!is_rich && refineries < refineries_wanted, refinery, "ore to harvest", false);
 	want(tech != NULL && !holdings.Has(*tech), tech, "no tech center", false);
+	if (strike != NULL) {
+		want(money > strike->Raw_Cost() + 2000, strike, "a superweapon", false);
+	}
 	want(vehicles.Are_Busy() && vehicles.Count < (is_rich ? 8 : 5) && money > 2500 + vehicles.Count * 500, weapons, "war factories busy, money unspent", false);
 	want(soldiers.Are_Busy() && soldiers.Count < (is_rich ? 5 : 3) && money > 4000, house.Get_First_Acted(Rule->BuildBarracks), "barracks busy, money unspent", false);
 	if (choice.Reason != NULL) {

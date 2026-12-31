@@ -50,8 +50,9 @@ The next structure is the first of these needs that is not met. The house builds
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
 8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five. Ore more than 10 cells from the yard counts for less, down to 30 percent of its worth at the edge.
-9. The technology center, then more war factories and barracks when all of them are busy and money is left.
-10. Everything else its side can build, the cheapest first, when it can be paid at once.
+9. The technology center, which comes before further defenses from the tenth minute on, and from the twelfth minute on a structure with a superweapon that strikes the enemy, when 2,000 credits are left after it.
+10. More war factories and barracks when all of them are busy and money is left.
+11. Everything else its side can build, the cheapest first, when it can be paid at once.
 
 With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
@@ -59,7 +60,7 @@ Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental O
 
 It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
-With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar and the technology center after that.
+With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar, the technology center and a structure with a superweapon that strikes the enemy after that.
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
 
@@ -83,6 +84,15 @@ Some weapons count by other rules:
 - A mind controller counts by the strength of the units it can take over, up to four of them. Enemies that are [`ImmuneToPsionics`](/keys/immunetopsionics/) do not count. What it takes over goes on its record at its price, and it gets no further target while it holds as many as it can.
 - A vehicle that launches missiles or aircraft counts by what these do, more with a longer range, and a third of that against units, as those rarely stand still.
 - Types whose weapons do none of this, such as those that erase, infect or confuse their target, are not rated and not built. Neither are flying transports.
+
+An army worth 6,000 credits or more also gets the expensive vehicles of its side. Vehicles that need a technology center and cost more than the average of the rated ones count twice until they are a quarter of the army, and the house starts one with a third of its price at hand. With more than 12,000 credits the build time counts as well, so that units that are built fast come first.
+
+### Heroes
+
+A type with a [`BuildLimit`](/keys/buildlimit/) of 1 is a hero, whatever it is called. The house makes it before others of its kind once its army is worth four times as much and it has not done badly in this match.
+
+- A hero does not scout or guard the base alone. In an attack it returns to the others when four or fewer of them are near it.
+- One that heals by itself walks back behind the army when it is below half of its strength, and joins in again at 90 percent. A vehicle goes to a depot.
 
 ## Attack plans
 
