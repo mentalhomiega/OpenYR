@@ -1,0 +1,16 @@
+; The computer rates the enemy structures for its nuke. The player owns a shipyard (GAYARD) at 82,70 and a pillbox (GAPILL) at 72,62.
+; gamemd's HouseClass::PickIonCannonTarget gives AIIonCannonWarFactoryValue to no naval yard (0x50CD86). The overlay gives the nuke
+; SW.AITargeting=Nuke, which the aimpick step needs; the same rating serves the computer's own launches.
+; Expected: aimpick names the pillbox at 72,62 (value 35). Before the fix it named the shipyard at 84,72 (value 100).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/ai-strike-shipyard-value.txt -Map XMP08T2.MAP -AICountries 5 -Seconds 120 -Uncapped -Settings "[Settings]`nComputerAI=Classic" -Filter "AUTOTEST|Exception"
+20 rules ai-strike-shipyard-value.ini
+30 command CenterBase
+35 own GAYARD 82 70
+40 own GAPILL 72 62
+45 reveal
+50 enemy E1 74 62
+51 enemy E1 74 63
+310 aimpick NukeSpecial
+311 aimpick NukeSpecial
+312 aimpick NukeSpecial
+320 quit

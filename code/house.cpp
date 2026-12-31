@@ -12003,7 +12003,8 @@ Cell HouseClass::Pick_Ion_Cannon_Target(void)
 						value = 4;
 						if (builtype->ToBuild == RTTI_BUILDINGTYPE) {
 							value = Rule->AIIonCannonConYardValue[Difficulty];
-						} else if (builtype->ToBuild == RTTI_UNITTYPE) {
+						} else if (builtype->ToBuild == RTTI_UNITTYPE && !builtype->IsNaval) {
+							// A shipyard is no war factory here and gets the value of its other traits (0x50CD86).
 							value = Rule->AIIonCannonWarFactoryValue[Difficulty];
 						} else if (builtype->Power > builtype->Drain) {
 							value = Rule->AIIonCannonPowerValue[Difficulty];

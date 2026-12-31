@@ -451,7 +451,7 @@ The rows are tested from the top for each kind of object, and the first match wi
 | Vehicle thief | [`AIIonCannonThiefValue`](/keys/aiioncannonthiefvalue/) | Per-difficulty list |
 | Any other infantry | `2` | Fixed in the engine |
 | [`Factory=BuildingType`](/keys/factory/) structure | [`AIIonCannonConYardValue`](/keys/aiioncannonconyardvalue/) | Per-difficulty list |
-| `Factory=UnitType` structure | [`AIIonCannonWarFactoryValue`](/keys/aiioncannonwarfactoryvalue/) | Per-difficulty list |
+| `Factory=UnitType` structure, not a shipyard | [`AIIonCannonWarFactoryValue`](/keys/aiioncannonwarfactoryvalue/) | Per-difficulty list |
 | Structure whose rated output beats its rated drain | [`AIIonCannonPowerValue`](/keys/aiioncannonpowervalue/) | Per-difficulty list |
 | [`IsBaseDefense=yes`](/keys/isbasedefense/) structure | [`AIIonCannonBaseDefenseValue`](/keys/aiioncannonbasedefensevalue/) | Per-difficulty list |
 | [`IsPlug=yes`](/keys/isplug/) structure | [`AIIonCannonPlugValue`](/keys/aiioncannonplugvalue/) | Per-difficulty list |
