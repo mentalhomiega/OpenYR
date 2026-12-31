@@ -5335,6 +5335,40 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(presenter, "ok");
 		Check(service.MessageKept == 200, "OK keeps the message size");
 	}
+
+	{
+		UISettingRow size;
+		size.Key = "HudScale";
+		size.Label = "HUD size";
+		size.Value = size.Start = 150;
+		size.Default = 100;
+		size.Min = 50;
+		size.Max = 200;
+		UISettingRow message;
+		message.Key = "MessageSize";
+		message.Label = "Message size";
+		message.Value = message.Start = 150;
+		message.Min = 0;
+		message.Max = 200;
+		UISettingRow framework = Hud_Test_Framework_Row();
+		bool modern = false;
+		UIHudStyleLink const style = {[&modern]() { return(modern); }, [&modern](bool on) { modern = on; }};
+		{
+			framework.Value = framework.SwitchOn;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "nudge", 25, "10");
+			Check(presenter.Pending_Of(0).OffsetX == 25, "a part is moved before the page is reset");
+			Drive(presenter, "reset");
+			Check(presenter.Pending_Of(0).OffsetX == 0 && presenter.State.Size.Value == 100 && presenter.State.Message.Value == 0 && modern && presenter.Framework_On() == (framework.Default != framework.Off),
+				"Reset to defaults puts back the parts, both sizes, the interface style and the movable HUD switch");
+		}
+		{
+			framework.Value = framework.Off;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "reset");
+			Check(presenter.State.Message.Value == 0 && presenter.State.Size.Value == 150, "with the movable HUD off, Reset to defaults leaves the hidden HUD size alone");
+		}
+	}
 }
 
 
