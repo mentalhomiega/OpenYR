@@ -62,6 +62,8 @@
 #include "terrtype.h"
 #include "xmouse.h"
 
+#include <algorithm>
+#include <array>
 #include <memory>
 
 
@@ -777,6 +779,44 @@ MouseClass::MouseStruct MouseClass::MouseControl[MOUSE_COUNT] = {
 
 std::vector<MouseClass::MouseStruct> MouseClass::CustomControl;
 std::vector<std::string> MouseClass::CustomNames;
+std::array<int, MOUSE_COUNT> MouseClass::StockReplacement;
+
+
+// The stock cursors by name. The names are those of the Ares list of the original cursors, then others that earlier versions took.
+static struct { char const * Name; MouseType Mouse; } const _StockNames[] = {
+	{"Default", MOUSE_NORMAL}, {"MoveN", MOUSE_N}, {"MoveNE", MOUSE_NE}, {"MoveE", MOUSE_E},
+	{"MoveSE", MOUSE_SE}, {"MoveS", MOUSE_S}, {"MoveSW", MOUSE_SW}, {"MoveW", MOUSE_W},
+	{"MoveNW", MOUSE_NW}, {"NoMoveN", MOUSE_NO_N}, {"NoMoveNE", MOUSE_NO_NE}, {"NoMoveE", MOUSE_NO_E},
+	{"NoMoveSE", MOUSE_NO_SE}, {"NoMoveS", MOUSE_NO_S}, {"NoMoveSW", MOUSE_NO_SW}, {"NoMoveW", MOUSE_NO_W},
+	{"NoMoveNW", MOUSE_NO_NW}, {"Select", MOUSE_CAN_SELECT}, {"Move", MOUSE_CAN_MOVE}, {"NoMove", MOUSE_NO_MOVE},
+	{"Attack", MOUSE_STAY_ATTACK}, {"AttackOutOfRange", MOUSE_CAN_ATTACK}, {"DesolatorDeploy", MOUSE_DESOLATOR_DEPLOY},
+	{"Enter", MOUSE_ENTER}, {"NoEnter", MOUSE_NO_ENTER}, {"Deploy", MOUSE_DEPLOY}, {"NoDeploy", MOUSE_NO_DEPLOY},
+	{"Sell", MOUSE_SELL_BACK}, {"SellUnit", MOUSE_SELL_UNIT}, {"NoSell", MOUSE_NO_SELL_BACK}, {"Repair", MOUSE_GREPAIR},
+	{"EngineerRepair", MOUSE_REPAIR}, {"NoRepair", MOUSE_NO_REPAIR}, {"Disguise", MOUSE_DISGUISE},
+	{"IvanBomb", MOUSE_IVAN_BOMB}, {"MindControl", MOUSE_MIND_CONTROL}, {"RemoveSquid", MOUSE_REMOVE_SQUID},
+	{"Crush", MOUSE_CRUSH}, {"SpyTech", MOUSE_SPY_TECH}, {"SpyPower", MOUSE_SPY_POWER}, {"GIDeploy", MOUSE_GI_DEPLOY},
+	{"Paradrop", MOUSE_PARA_DROP}, {"LightningStorm", MOUSE_LIGHTNING_STORM}, {"Detonate", MOUSE_DETONATE},
+	{"Demolish", MOUSE_DEMOLITIONS}, {"Nuke", MOUSE_NUCLEAR_BOMB}, {"Power", MOUSE_POWER},
+	{"IronCurtain", MOUSE_IRON_CURTAIN}, {"Chronosphere", MOUSE_CHRONOSPHERE}, {"Disarm", MOUSE_DISARM},
+	{"Disallowed", MOUSE_DISALLOWED}, {"AttackMove", MOUSE_CAN_ATTACK_2}, {"InfantryAbsorb", MOUSE_INFANTRY_ABSORB},
+	{"NoMindControl", MOUSE_NO_MIND_CONTROL}, {"Beacon", MOUSE_BEACON}, {"ForceShield", MOUSE_FORCE_SHIELD},
+	{"NoForceShield", MOUSE_NO_FORCE_SHIELD}, {"GeneticMutator", MOUSE_GENETIC_MUTATOR}, {"AirStrike", MOUSE_AIR_STRIKE},
+	{"PsychicDominator", MOUSE_PSYCHIC_DOMINATOR}, {"PsychicReveal", MOUSE_PSYCHIC_REVEAL}, {"SpyPlane", MOUSE_SPY_PLANE},
+
+	{"Normal", MOUSE_NORMAL}, {"Guard", MOUSE_AREA_GUARD}, {"Undeploy", MOUSE_UNDEPLOY}, {"GRepair", MOUSE_GREPAIR},
+	{"Demolitions", MOUSE_DEMOLITIONS}, {"LeaveBuilding", MOUSE_LEAVE_BUILDING}, {"Absorb", MOUSE_INFANTRY_ABSORB}
+};
+
+
+static MouseType Stock_Cursor(char const * name)
+{
+	for (auto const & entry : _StockNames) {
+		if (strcmpi(entry.Name, name) == 0) {
+			return(entry.Mouse);
+		}
+	}
+	return((MouseType)-1);
+}
 
 
 MouseClass::MouseStruct const & MouseClass::Control_For(MouseType mouse)
@@ -788,7 +828,8 @@ MouseClass::MouseStruct const & MouseClass::Control_For(MouseType mouse)
 		}
 		return(MouseControl[MOUSE_NORMAL]);
 	}
-	return(MouseControl[mouse]);
+	int const replacement = StockReplacement[mouse];
+	return(replacement > 0 ? CustomControl[replacement - 1] : MouseControl[mouse]);
 }
 
 
@@ -796,6 +837,10 @@ MouseClass::MouseStruct const & MouseClass::Control_For(MouseType mouse)
 // Ares rules those play through, as Ares does.
 int MouseClass::Frame_Rate(MouseType mouse)
 {
+	if ((unsigned)mouse < MOUSE_COUNT && StockReplacement[mouse] > 0) {
+		return(Control_For(mouse).FrameRate);
+	}
+
 	switch (mouse) {
 		case MOUSE_PARA_DROP:
 		case MOUSE_CHRONOSPHERE:
@@ -842,31 +887,7 @@ MouseType MouseClass::Find_Cursor(char const * name)
 		return(defined);
 	}
 
-	static struct { char const * Name; MouseType Mouse; } const stock[] = {
-		{"Default", MOUSE_NORMAL}, {"Normal", MOUSE_NORMAL}, {"Select", MOUSE_CAN_SELECT},
-		{"Move", MOUSE_CAN_MOVE}, {"NoMove", MOUSE_NO_MOVE}, {"Attack", MOUSE_CAN_ATTACK},
-		{"AttackOutOfRange", MOUSE_STAY_ATTACK}, {"Guard", MOUSE_AREA_GUARD}, {"Enter", MOUSE_ENTER},
-		{"NoEnter", MOUSE_NO_ENTER}, {"Deploy", MOUSE_DEPLOY}, {"NoDeploy", MOUSE_NO_DEPLOY},
-		{"Undeploy", MOUSE_UNDEPLOY}, {"Sell", MOUSE_SELL_BACK}, {"SellUnit", MOUSE_SELL_UNIT},
-		{"NoSell", MOUSE_NO_SELL_BACK}, {"GRepair", MOUSE_GREPAIR}, {"Repair", MOUSE_REPAIR},
-		{"NoRepair", MOUSE_NO_REPAIR}, {"Disguise", MOUSE_DISGUISE}, {"IvanBomb", MOUSE_IVAN_BOMB},
-		{"MindControl", MOUSE_MIND_CONTROL}, {"NoMindControl", MOUSE_NO_MIND_CONTROL}, {"Crush", MOUSE_CRUSH},
-		{"SpyTech", MOUSE_SPY_TECH}, {"SpyPower", MOUSE_SPY_POWER}, {"ParaDrop", MOUSE_PARA_DROP},
-		{"LightningStorm", MOUSE_LIGHTNING_STORM}, {"Detonate", MOUSE_DETONATE}, {"Demolitions", MOUSE_DEMOLITIONS},
-		{"Nuke", MOUSE_NUCLEAR_BOMB}, {"Power", MOUSE_POWER}, {"IronCurtain", MOUSE_IRON_CURTAIN},
-		{"Chronosphere", MOUSE_CHRONOSPHERE}, {"Disarm", MOUSE_DISARM}, {"Disallowed", MOUSE_DISALLOWED},
-		{"LeaveBuilding", MOUSE_LEAVE_BUILDING}, {"Absorb", MOUSE_INFANTRY_ABSORB}, {"Beacon", MOUSE_BEACON},
-		{"ForceShield", MOUSE_FORCE_SHIELD}, {"NoForceShield", MOUSE_NO_FORCE_SHIELD},
-		{"GeneticMutator", MOUSE_GENETIC_MUTATOR}, {"AirStrike", MOUSE_AIR_STRIKE},
-		{"PsychicDominator", MOUSE_PSYCHIC_DOMINATOR}, {"PsychicReveal", MOUSE_PSYCHIC_REVEAL},
-		{"SpyPlane", MOUSE_SPY_PLANE}
-	};
-	for (auto const & entry : stock) {
-		if (strcmpi(entry.Name, name) == 0) {
-			return(entry.Mouse);
-		}
-	}
-	return((MouseType)-1);
+	return(Stock_Cursor(name));
 }
 
 
@@ -916,17 +937,18 @@ void MouseClass::Read_Cursors(CCINIClass const & ini)
 		control.X = strcmpi(hot_x, "Left") == 0 ? MOUSE_HOTSPOT_MIN : (strcmpi(hot_x, "Right") == 0 ? MOUSE_HOTSPOT_MAX : MOUSE_HOTSPOT_CENTER);
 		control.Y = strcmpi(hot_y, "Top") == 0 ? MOUSE_HOTSPOT_MIN : (strcmpi(hot_y, "Bottom") == 0 ? MOUSE_HOTSPOT_MAX : MOUSE_HOTSPOT_CENTER);
 
-		bool replaced = false;
-		for (size_t known = 0; known < CustomNames.size(); known++) {
-			if (strcmpi(CustomNames[known].c_str(), name) == 0) {
-				CustomControl[known] = control;
-				replaced = true;
-				break;
-			}
+		MouseType const known = Rules_Cursor(name, (MouseType)-1);
+		if (known != (MouseType)-1) {
+			CustomControl[known - MOUSE_COUNT] = control;
+			continue;
 		}
-		if (!replaced) {
-			CustomNames.push_back(name);
-			CustomControl.push_back(control);
+		CustomNames.push_back(name);
+		CustomControl.push_back(control);
+
+		// Defining a stock cursor changes it wherever the game shows it, except the plain pointer, which Ares does not let a mod change.
+		MouseType const stock = Stock_Cursor(name);
+		if (stock != (MouseType)-1 && stock != MOUSE_NORMAL) {
+			StockReplacement[stock] = (int)CustomControl.size();
 		}
 	}
 }
