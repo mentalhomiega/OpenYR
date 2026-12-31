@@ -967,8 +967,8 @@ body[data-model="cncnetlobby"] #userside, body[data-model="cncnetlobby"] #whispe
 }
 
 /* The room screen: its boxes are lower than the stock drop-downs, its names take one font, and the country column has room for
-   "Wings of Coronia" in the wider letters of this style. */
-body.room { --col-side: 104dp; --col-status: 76dp; }
+   "Wings of Coronia" in the wider letters of this style. The columns leave 20dp for the scroll bar of a long list of players. */
+body.room { --col-name: 105dp; --col-side: 104dp; --col-color: 82dp; --col-status: 76dp; --col-gap: 3dp; }
 body.room select selectvalue { padding-top: 1dp; }
 body.room select selectarrow { height: 18dp; margin: 0; }
 body.room .seat input[type='text'] { font-family: dlgsys; }

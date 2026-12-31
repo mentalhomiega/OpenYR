@@ -464,9 +464,10 @@ body
 }
 
 /* What the room waits for, and the tip of what the pointer or the keyboard is on. The height stays, so nothing jumps. */
+/* Three whole lines. */
 #notes
 {
-	height: 40dp;
+	height: 3.6em;
 	margin-top: 4dp;
 	overflow: hidden;
 	font-size: var(--room-small);

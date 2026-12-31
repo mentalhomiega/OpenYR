@@ -1215,7 +1215,9 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 			+ " who just joined to answer.");
 	}
 	if (!blocked.empty()) {
-		return("Cannot start: " + list(blocked) + (blocked.size() == 1 ? " is" : " are") + " not on your OpenYR build. Remove them to go on.");
+		// More names than this fill the lines the other notes need; each player's row says it too.
+		std::string const who = blocked.size() > 3 ? std::to_string(blocked.size()) + " players" : list(blocked);
+		return("Cannot start: " + who + (blocked.size() == 1 ? " is" : " are") + " not on your OpenYR build. Remove them to go on.");
 	}
 	if (!unready.empty()) {
 		std::string const waiting = unready.size() > 3 ? "Waiting for " + std::to_string(unready.size()) + " players to get ready."

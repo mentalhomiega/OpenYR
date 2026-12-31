@@ -873,7 +873,7 @@ body.room #saybar, body.room #presetbar { height: 28dp; margin-top: 8dp; }
 body.room #say, body.room #presetname, body.room #presetlist { height: 26dp; }
 body.room #tools button, body.room #presetbar button { width: 80dp; height: 28dp; padding: 5dp 4dp 0 4dp; }
 body.room #tools input[type='checkbox'] { margin-right: 6dp; vertical-align: middle; }
-body.room #notes { height: 36dp; margin-top: 9dp; }
+body.room #notes { margin-top: 9dp; }
 body.room #notice, body.room #startnote, body.room #seatnote { color: var(--t-accent-strong, #d29bff); }
 
 body.room #map { height: 267dp; }
