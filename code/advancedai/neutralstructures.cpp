@@ -101,7 +101,7 @@ void NeutralStructuresClass::Take(HouseClass const & house, KnowledgeClass const
 			return(true);
 		}
 		TechnoClass * const engineer = AdvancedAIForces::Techno_By_ID(trip.Engineer);
-		bool const is_on = engineer != NULL && !engineer->IsInLimbo && building != NULL && building->House->Class->IsMultiplayPassive && Frame - trip.StartFrame <= TRIP_FRAMES && !Is_Watched(knowledge, building->Get_Cell());
+		bool const is_on = engineer != NULL && AdvancedAIForces::Takes_Orders(house, *engineer) && building != NULL && building->House->Class->IsMultiplayPassive && Frame - trip.StartFrame <= TRIP_FRAMES && !Is_Watched(knowledge, building->Get_Cell());
 		if (is_on) {
 			Order_Capture(static_cast<FootClass &>(*engineer), *building);
 		} else {
