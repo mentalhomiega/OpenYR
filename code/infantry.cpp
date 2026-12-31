@@ -5816,7 +5816,7 @@ int InfantryClass::Do_Guard_Deploy(void)
 		return(-1);
 	}
 	// The advanced computer player tells its soldiers itself when to dig in.
-	if (House->AdvancedAI != nullptr && House->AdvancedAI->Leads_Army() && Team == NULL) {
+	if (House->Leads_Own_Army() && Team == NULL) {
 		return(-1);
 	}
 	if (Rule->AIAutoDeployFrameDelay.Pick((int)House->Difficulty) + MissionStartFrame >= Frame) {
