@@ -121,6 +121,7 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		void Drop_Tip(void);
 		void Serve_Tip(void);
 		void Serve_Focus_Description(void);
+		void Describe_Pointed(Rml::Element * element);
 
 		UIPresenterClass & Owner;
 		Rml::Context * Host = nullptr;
@@ -136,6 +137,9 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		int TipDropped = 0;
 		bool TipUp = false;
 		bool FocusMoved = false;	// the text about the focused control is due
+		Rml::ObserverPtr<Rml::Element> Described;	// what the pointer was over when the description was last set
+		bool IsPointerDescribed = false;	// the description is of what the pointer is over, not of the focused control
+		bool IsPointerPressed = false;		// the last press was of the mouse, not of a key
 		float Wallpaper = 1.0e9f;
 		bool Anchored = false;
 		// Set by Set_Tab for a view that is one page of a tabbed Settings screen; UI_TAB_NONE otherwise.

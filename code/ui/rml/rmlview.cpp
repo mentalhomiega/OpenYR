@@ -392,6 +392,9 @@ void UIRmlViewClass::Release(void)
 	Logged.clear();
 	Tipped.reset();
 	TipUp = false;
+	Described.reset();
+	IsPointerDescribed = false;
+	IsPointerPressed = false;
 
 	Doc = nullptr;
 	Host = nullptr;
@@ -1058,9 +1061,10 @@ void UIRmlViewClass::Serve_Tip(void)
 		return;
 	}
 
-	// Hover can end with no mouse move in the document, as when the pointer leaves the window.
+	// Hover can end with no mouse move in the document, as when the pointer leaves the window. An open list needs its room:
+	// the tip of its drop-down would cover the items.
 	Rml::Element * tipped = Tipped.get();
-	if (tipped != nullptr && !tipped->IsPseudoClassSet("hover")) {
+	if (tipped != nullptr && (!tipped->IsPseudoClassSet("hover") || Open_Select() != nullptr)) {
 		Drop_Tip();
 		tipped = nullptr;
 	}
@@ -1147,17 +1151,36 @@ static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 
 
 // The library sends the focus event to the focused element and to each element around it, in no fixed order, and only then
-// moves the focus. So the text is set here, once a frame, and not from the event.
+// moves the focus. So the text is set here, once a frame, and not from the event. The focus a press of the mouse gives leaves
+// the text to the pointer.
 void UIRmlViewClass::Serve_Focus_Description(void)
 {
-	if (!FocusMoved || Doc == nullptr || Host == nullptr) {
+	if (Doc == nullptr || Host == nullptr) {
 		return;
 	}
-	FocusMoved = false;
-	Rml::Element * const focused = Host->GetFocusElement();
-	if (focused != nullptr && focused->GetOwnerDocument() == Doc) {
-		Describe_Setting(Doc, focused);
+	if (FocusMoved && !IsPointerPressed) {
+		Rml::Element * const focused = Host->GetFocusElement();
+		if (focused != nullptr && focused->GetOwnerDocument() == Doc) {
+			Describe_Setting(Doc, focused);
+			IsPointerDescribed = false;
+		}
 	}
+	FocusMoved = false;
+
+	// A list that closes under the pointer leaves it over something else with no mouse move in the document.
+	Rml::Element * const hovered = Host->GetHoverElement();
+	if (IsPointerDescribed && hovered != Described.get()) {
+		Describe_Pointed(hovered);
+	}
+}
+
+
+// Shows the description of the element under the pointer, or none when it is outside the document.
+void UIRmlViewClass::Describe_Pointed(Rml::Element * element)
+{
+	IsPointerDescribed = true;
+	Described = element != nullptr ? element->GetObserverPtr() : Rml::ObserverPtr<Rml::Element>();
+	Describe_Setting(Doc, element != nullptr && element->GetOwnerDocument() == Doc ? element : nullptr);
 }
 
 
@@ -1177,7 +1200,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 
 	if (event.GetId() == Rml::EventId::Mousemove) {
 		FocusMoved = false;
-		Describe_Setting(Doc, event.GetTargetElement());
+		Describe_Pointed(event.GetTargetElement());
 		Rml::Element * tipped = Tip_Of(event.GetTargetElement());
 		TipAt = Rml::Vector2f(event.GetParameter<float>("mouse_x", 0.0f),
 			event.GetParameter<float>("mouse_y", 0.0f));
@@ -1192,6 +1215,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	if (event.GetId() == Rml::EventId::Mousedown) {
+		IsPointerPressed = true;
 		Drop_Tip();
 		if (Doc != nullptr) {
 			Doc->SetClass("keys", false);
@@ -1227,6 +1251,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 		return;
 	}
 
+	IsPointerPressed = false;
 	int key = event.GetParameter<int>("key_identifier", 0);
 
 	// A drop-down that is open owns the keys: Escape closes it, and the screen behind it does not hear the rest. The

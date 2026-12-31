@@ -16,7 +16,7 @@ related:
 
 ## Opening the window
 
-**Report Problem** is in the pause menu of a game and on the result screen after a match. The game opens the same window by itself:
+With the modern menus, **Report Problem** is in the pause menu of a game and on the result screen after a match. The classic menus have neither button. With both, the game opens the same window by itself:
 
 - after a match that went out of sync, or in which the game recovered from a freeze;
 - at the next start after a crash or a freeze that ended the game.

@@ -445,6 +445,14 @@ body.page-hud #hud-footer button
 	margin: 0 0 0 var(--gap-3, 12dp);
 }
 
+/* The long label keeps its width; Cancel and OK share what is left. */
+body.page-hud #hud-footer #footer-reset
+{
+	flex: 0 0 auto;
+	width: 150dp;
+	margin-left: 0;
+}
+
 /* An element on the stage. The box takes presses and the keys; its edge, name and handle show its state. */
 .page-hud .hud-box
 {

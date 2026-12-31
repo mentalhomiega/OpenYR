@@ -179,12 +179,14 @@
 #include "smudge.h"
 #include "spawnhouse.h"
 #include "startspots.h"
+#include "strutil.h"
 #include "super.h"
 #include "stats.h"
 #include "surface.h"
 #include "swizzle.h"
 #include "syncrechook.h"
 #include "syncreport.h"
+#include "taction.h"
 #include "tactical.h"
 #include "tag.h"
 #include "tagtype.h"
@@ -437,6 +439,30 @@ void ScenarioClass::Reset(void)
 }
 
 
+// Tells whether a trigger of the mission shows its difficulty in a message of its own, as Mental Omega's missions do. It is a
+// text that begins as the game's own message does, from a trigger that is on at the difficulty being played.
+static bool Mission_Names_Its_Difficulty(void)
+{
+	std::string const own = Fetch_String(TXT_DIFFICULTY_LEVEL);
+	std::string const beginning = own.substr(0, own.find('%'));
+	if (beginning.empty()) {
+		return(false);
+	}
+	for (int index = 0; index < TriggerTypes.Count(); index++) {
+		TriggerTypeClass const * const type = TriggerTypes[index];
+		if (!type->Is_Enabled_At(Scen->Difficulty)) {
+			continue;
+		}
+		for (TActionClass const * action = type->FirstAction; action != NULL; action = action->Next) {
+			if (action->Action == TACTION_TEXT_TRIGGER && Starts_With_No_Case(StringTable.Find_UTF8(action->Text), beginning)) {
+				return(true);
+			}
+		}
+	}
+	return(false);
+}
+
+
 /***********************************************************************************************
  * Start_Scenario -- Starts the scenario.                                                      *
  *                                                                                             *
@@ -580,10 +606,12 @@ bool Start_Scenario(char const * name, bool briefing, CampaignType campaign)
 			named = Fetch_String(_difficulty_names[std::clamp((int)Scen->CDifficulty, 0, DIFF_COUNT - 1)]);
 		}
 
-		sprintf(message, Fetch_String(TXT_DIFFICULTY_LEVEL), named);
-		Session.Messages.Add_Message(NULL, 0, message, House_Display_Scheme(PlayerPtr),
-			TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW),
-			int(Rule->MessageDelay * TICKS_PER_MINUTE));
+		if (!Mission_Names_Its_Difficulty()) {
+			sprintf(message, Fetch_String(TXT_DIFFICULTY_LEVEL), named);
+			Session.Messages.Add_Message(NULL, 0, message, House_Display_Scheme(PlayerPtr),
+				TextPrintType(TPF_6PT_GRAD|TPF_USE_GRAD_PAL|TPF_FULLSHADOW),
+				int(Rule->MessageDelay * TICKS_PER_MINUTE));
+		}
 	}
 
 	Reset_Off_Map_Cell_Location();
