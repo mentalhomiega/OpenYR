@@ -253,6 +253,7 @@
 #include <chrono>
 #include <cmath>
 #include <crtdbg.h>
+#include <cstdarg>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
@@ -387,6 +388,9 @@ int StateCRCInterval = 0;
 // The frames between the hashcheck step's lines, and the state hash it took at each frame, kept through loads and new games.
 int HashCheckInterval = 0;
 std::map<int, unsigned int> CheckedHashes;
+// The frames played again with the same state hash and with another one.
+int CheckedSame = 0;
+int CheckedDiffering = 0;
 
 // The type the speed probe logs, empty when it is off, and the frames between its logs (0 logs once).
 std::string SpeedProbeType;
@@ -516,6 +520,10 @@ std::size_t WaitChecked = static_cast<std::size_t>(-1);
 // The frame the wait at the front of the script began waiting. A wait whose authored frame has passed
 // (steps listed before it ran late) times out from here, not from its authored frame.
 int WaitBegan = 0;
+
+// The text a waitlog step waits for, empty while none does, and whether a line has held it since.
+std::string WaitText;
+bool IsWaitTextSeen = false;
 
 // Whether each trigger spring is logged, and how many times each trigger type has sprung this run.
 bool TriggerLog = false;
@@ -1411,6 +1419,9 @@ static void Log_Hash_Check(void)
 {
 	unsigned int const hash = Compute_Sim_State_Hash().State;
 	auto const [entry, first] = CheckedHashes.try_emplace(Frame, hash);
+	if (!first) {
+		(entry->second == hash ? CheckedSame : CheckedDiffering)++;
+	}
 	DebugString("AUTOTEST hashcheck frame %d %s\n", Frame, first ? "first" : (entry->second == hash ? "same" : "DIFFERS"));
 }
 
@@ -2437,14 +2448,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone, waitreplay and waitgame pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone, waitlog, waitreplay and waitgame pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
-// waitreplay and waitgame are: frame, command, timeout.
+// waitlog is: frame, command, timeout, text. waitreplay and waitgame are: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2458,6 +2469,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waittrigger", 3, 3},
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
+	{"waitlog", 4, 2},
 	{"waitreplay", 2, 2},
 	{"waitgame", 2, 2},
 };
@@ -2651,6 +2663,9 @@ bool Wait_Met(std::vector<std::string> const & words)
 		bool value = false;
 		bool const legal = Scen->Fetch_Local_Value(Number(words, 2, -1), value);
 		return(legal && value == (Number(words, 3, 0) != 0));
+	}
+	if (command == "waitlog") {
+		return(IsWaitTextSeen);
 	}
 	if (command == "waitreplay") {
 		return(Replay_Is_Playing());
@@ -9954,6 +9969,20 @@ static void Count_Step(StepType const & step)
 }
 
 
+// owns <House> <TypeID> [count]: whether the house has at least that many of the type on the map, one when no count is given.
+static void Owns_Step(StepType const & step)
+{
+	HouseClass const * house = Named_House(Word(step.Words, 2));
+	TechnoTypeClass const * type = Find_Type(Word(step.Words, 3));
+	if (house == NULL || type == NULL) {
+		DebugString("AUTOTEST   owns: no such house or type: %s\n", step.Argument.c_str());
+		return;
+	}
+	int const wanted = Number(step.Words, 4, 1);
+	DebugString("AUTOTEST   owns %s %s %d: %s\n", house->Class->Name(), type->Name(), wanted, Placed_Count(house, type) >= wanted ? "yes" : "no");
+}
+
+
 // sensors: each vehicle, soldier or aircraft laying down SensorsSight coverage, with the cell and radius it
 // last laid it for and whether its own cell counts as sensed for its owner.
 static void Sensors_Step(StepType const &)
@@ -12799,8 +12828,13 @@ static void Hash_Step(StepType const & step)
 
 
 // hashcheck [interval]: compares the state hash with the one taken at the same frame earlier in this process, now and every interval frames after.
+// hashcheck total: logs how many frames were the same and how many were not.
 static void Hashcheck_Step(StepType const & step)
 {
+	if (step.Argument == "total") {
+		DebugString("AUTOTEST hashcheck total: %d same, %d different\n", CheckedSame, CheckedDiffering);
+		return;
+	}
 	HashCheckInterval = std::max(0, step.Argument_Int());
 	Log_Hash_Check();
 }
@@ -13844,6 +13878,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"country", Country_Step},
 		{"census", Census_Step},
 		{"count", Count_Step},
+		{"owns", Owns_Step},
 		{"sensors", Sensors_Step},
 		{"partsys", Partsys_Step},
 		{"bullets", Bullets_Step},
@@ -14172,6 +14207,20 @@ bool AutoTest_Active(void)
 bool AutoTest_Box_Answer(void)
 {
 	return(BoxAnswer);
+}
+
+
+void AutoTest_Write_Line(char const * format, ...)
+{
+	char line[1024];
+	va_list args;
+	va_start(args, format);
+	std::vsnprintf(line, sizeof(line), format, args);
+	va_end(args);
+	DebugString("AUTOTEST %s", line);
+	if (!WaitText.empty() && std::strstr(line, WaitText.c_str()) != NULL) {
+		IsWaitTextSeen = true;
+	}
 }
 
 
@@ -14853,6 +14902,11 @@ void AutoTest_Frame(void)
 			if (WaitChecked != Next) {
 				WaitChecked = Next;
 				WaitBegan = Frame;
+				WaitText.clear();
+				IsWaitTextSeen = false;
+				if (step.Command == "waitlog") {
+					Split_Argument(step.Line, 3, WaitText);
+				}
 				std::string const problem = Wait_Problem(step.Words);
 				if (!problem.empty()) {
 					DebugString("AUTOTEST wait problem: %s: %s\n", problem.c_str(), step.Line.c_str());

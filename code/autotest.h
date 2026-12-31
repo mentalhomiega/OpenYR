@@ -41,7 +41,9 @@ void AutoTest_Set_Stop_After_Steps(void);
 // Writes an "AUTOTEST " debug line only in an unattended run. The format and its arguments are not evaluated
 // otherwise, so they may follow pointers that only exist during a test.
 // They stop after a line budget, and the detaillog step turns them off or on, so a long run stays under the log size limit.
-#define AUTOTEST_LOG(...) do { if (AutoTest_Active() && AutoTest_Detail_Logging()) DebugString("AUTOTEST " __VA_ARGS__); } while (0)
+#define AUTOTEST_LOG(...) do { if (AutoTest_Active() && AutoTest_Detail_Logging()) AutoTest_Write_Line(__VA_ARGS__); } while (0)
+// Writes the line after "AUTOTEST ", and tells a waitlog step that waits for its text.
+void AutoTest_Write_Line(char const * format, ...);
 bool AutoTest_Detail_Logging(void);
 
 // True after a firelog 1 step: each projectile a weapon fires writes an "AUTOTEST fire" line with its frame and origin.

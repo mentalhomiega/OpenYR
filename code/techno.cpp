@@ -8915,7 +8915,7 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
 
 	if (AutoTest_Active() && AutoTest_Loss_Logging()) {
-		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
+		AutoTest_Write_Line("loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
 			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
 	}
 	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {

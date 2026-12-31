@@ -268,6 +268,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
+| `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |
 | `AutoTest_Active()` | `autotest.h` | True in an `-AUTOTEST` run. |
 | `Startup_Mark(format, ...)`, `StartupSpanClass` | `startuptrace.h` | One `STARTUP` log line with the time since the process started, the bytes read and the files opened, until the title menu stands or a game starts; the span writes its line, with its time and bytes, when it goes out of scope. Costs one flag test afterwards. |
 | `Perf_Count(counter, amount)` | `perfstat.h` | Adds to a performance counter while recording is on. |
