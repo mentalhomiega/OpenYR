@@ -392,7 +392,9 @@ SUGGESTED_TEAM_LIST TeamTypeClass::Suggested_New_Team(HouseClass * house, bool)
 	if (house->Enemy != HOUSE_NONE) {
 		enemy = Houses[house->Enemy];
 	}
-	if (Random_Pick(1, 100) <= house->RatioAITriggerTeam && house->IsAITriggersOn) {
+	// Neither a house a person plays nor a passive one raises teams from AI triggers, even one that action 74 names (0x4F8A27-0x4F8A5D).
+	bool const is_computer = !house->Is_Human_Player() && !house->Class->IsMultiplayPassive;
+	if (Random_Pick(1, 100) <= house->RatioAITriggerTeam && house->IsAITriggersOn && is_computer) {
 		int team_count = 0;
 		int defense_team_count = 0;
 		for (i = 0; i < Teams.Count(); i++) {

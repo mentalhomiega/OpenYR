@@ -10599,6 +10599,12 @@ bool HouseClass::Leads_Own_Army(void) const
 }
 
 
+HouseClass * HouseClass::Enemy_House(void) const
+{
+	return(Enemy >= HOUSE_FIRST && Enemy < Houses.Count() ? Houses[Enemy] : NULL);
+}
+
+
 /// <summary>
 /// Whether a factory may start the fighter this house chose to make. The advanced computer player keeps to prerequisites and build
 /// limits as a person does, and a choice stands for every factory of its kind until one of them is done with it. A choice that

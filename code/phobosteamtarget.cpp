@@ -253,7 +253,7 @@ HouseClass const * Only_Enemy(TeamClass const & team, FootClass const & leader)
 {
 	int const forced = team.House->EnemyOnlyMode;
 	bool const is_enemy_only = forced == -1 ? team.Class->OnlyTargetHouseEnemy : forced == 1;
-	return(is_enemy_only ? House_From_HousesType(leader.House->Enemy) : NULL);
+	return(is_enemy_only ? leader.House->Enemy_House() : NULL);
 }
 
 
