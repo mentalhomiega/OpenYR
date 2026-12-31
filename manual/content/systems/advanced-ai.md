@@ -199,7 +199,7 @@ Mix.Raider=50
 
 The roles come from the types: anti-armor and anti-infantry from the `Verses` of its weapons against heavy and no armor, anti-air from a projectile with [`AA`](/keys/aa/), siege from a range of 9 cells or more, raider from a `Speed` of 8 or more.
 
-When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. Structures that an attack could not wear down for a minute count as out of reach too, for the next 6 minutes.
+When every known enemy structure stands on water out of the army's reach, an army worth 8,000 credits and twice the known enemy one makes room for others: the house builds a naval yard and makes only ships, aircraft and units with weapons of 9 cells or more. Structures that an attack could not wear down for a minute count as out of reach too, for the next 6 minutes. Attacks by air and over land count apart.
 
 With an empty plan list the house makes [AI teams](/systems/ai-team-production/) as Improved does.
 
