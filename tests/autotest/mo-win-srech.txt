@@ -1,9 +1,10 @@
 ; Mental Omega Soviet 06: Recharger [SRECH] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-srech.txt -Mods MentalOmega -Map SRECH.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-win-srech.txt -Mods MentalOmega -Map SRECH.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Volkov and Chitzkoi lead the force through the American and the European base.
+; The last rounds of the attack on the whole map are more than one run needs: the order in which the bases fall varies.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: USSR House win" near frame 51100 by trigger 01000117.
+; Expected: "Game end: USSR House win" near frame 51200 by trigger 01000117.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -1007,5 +1008,509 @@
 14978 killhouse Pacific_House 3
 14978 strikeobj * 90 65 300 all
 14979 waitgone * 90 65 300 400
-14981 waittrigger 01000117 1500
-15283 quit
+14982 killhouse UnitedStates_House 3
+14982 killhouse Europeans_House 3
+14982 killhouse Pacific_House 3
+14982 strikeobj * 90 65 300 all
+14983 waitgone * 90 65 300 400
+14984 killhouse UnitedStates_House 3
+14984 killhouse Europeans_House 3
+14984 killhouse Pacific_House 3
+14984 strikeobj * 90 65 300 all
+14985 waitgone * 90 65 300 400
+14986 killhouse UnitedStates_House 3
+14986 killhouse Europeans_House 3
+14986 killhouse Pacific_House 3
+14986 strikeobj * 90 65 300 all
+14987 waitgone * 90 65 300 400
+14988 strikeobj GACNST 90 65 300 all
+14988 strikeobj NACNST 90 65 300 all
+14988 strikeobj YACNST 90 65 300 all
+14988 strikeobj GAWEAP 90 65 300 all
+14988 strikeobj NAWEAP 90 65 300 all
+14988 strikeobj YAWEAP 90 65 300 all
+14988 strikeobj GAAIRC 90 65 300 all
+14988 strikeobj GAYARD 90 65 300 all
+14988 strikeobj NAYARD 90 65 300 all
+14988 strikeobj YAYARD 90 65 300 all
+14988 strikeobj GAPILE 90 65 300 all
+14988 strikeobj NAHAND 90 65 300 all
+14988 strikeobj YABRCK 90 65 300 all
+14988 killhouse UnitedStates_House 3
+14988 killhouse Europeans_House 3
+14988 killhouse Pacific_House 3
+15188 killhouse UnitedStates_House 3
+15188 killhouse Europeans_House 3
+15188 killhouse Pacific_House 3
+15388 killhouse UnitedStates_House 3
+15388 killhouse Europeans_House 3
+15388 killhouse Pacific_House 3
+15588 killhouse UnitedStates_House 3
+15588 killhouse Europeans_House 3
+15588 killhouse Pacific_House 3
+15588 strikeobj * 90 65 300 all
+15589 waitgone * 90 65 300 400
+15592 killhouse UnitedStates_House 3
+15592 killhouse Europeans_House 3
+15592 killhouse Pacific_House 3
+15592 strikeobj * 90 65 300 all
+15593 waitgone * 90 65 300 400
+15594 killhouse UnitedStates_House 3
+15594 killhouse Europeans_House 3
+15594 killhouse Pacific_House 3
+15594 strikeobj * 90 65 300 all
+15595 waitgone * 90 65 300 400
+15596 killhouse UnitedStates_House 3
+15596 killhouse Europeans_House 3
+15596 killhouse Pacific_House 3
+15596 strikeobj * 90 65 300 all
+15597 waitgone * 90 65 300 400
+15598 strikeobj GACNST 90 65 300 all
+15598 strikeobj NACNST 90 65 300 all
+15598 strikeobj YACNST 90 65 300 all
+15598 strikeobj GAWEAP 90 65 300 all
+15598 strikeobj NAWEAP 90 65 300 all
+15598 strikeobj YAWEAP 90 65 300 all
+15598 strikeobj GAAIRC 90 65 300 all
+15598 strikeobj GAYARD 90 65 300 all
+15598 strikeobj NAYARD 90 65 300 all
+15598 strikeobj YAYARD 90 65 300 all
+15598 strikeobj GAPILE 90 65 300 all
+15598 strikeobj NAHAND 90 65 300 all
+15598 strikeobj YABRCK 90 65 300 all
+15598 killhouse UnitedStates_House 3
+15598 killhouse Europeans_House 3
+15598 killhouse Pacific_House 3
+15798 killhouse UnitedStates_House 3
+15798 killhouse Europeans_House 3
+15798 killhouse Pacific_House 3
+15998 killhouse UnitedStates_House 3
+15998 killhouse Europeans_House 3
+15998 killhouse Pacific_House 3
+16198 killhouse UnitedStates_House 3
+16198 killhouse Europeans_House 3
+16198 killhouse Pacific_House 3
+16198 strikeobj * 90 65 300 all
+16199 waitgone * 90 65 300 400
+16202 killhouse UnitedStates_House 3
+16202 killhouse Europeans_House 3
+16202 killhouse Pacific_House 3
+16202 strikeobj * 90 65 300 all
+16203 waitgone * 90 65 300 400
+16204 killhouse UnitedStates_House 3
+16204 killhouse Europeans_House 3
+16204 killhouse Pacific_House 3
+16204 strikeobj * 90 65 300 all
+16205 waitgone * 90 65 300 400
+16206 killhouse UnitedStates_House 3
+16206 killhouse Europeans_House 3
+16206 killhouse Pacific_House 3
+16206 strikeobj * 90 65 300 all
+16207 waitgone * 90 65 300 400
+16208 strikeobj GACNST 90 65 300 all
+16208 strikeobj NACNST 90 65 300 all
+16208 strikeobj YACNST 90 65 300 all
+16208 strikeobj GAWEAP 90 65 300 all
+16208 strikeobj NAWEAP 90 65 300 all
+16208 strikeobj YAWEAP 90 65 300 all
+16208 strikeobj GAAIRC 90 65 300 all
+16208 strikeobj GAYARD 90 65 300 all
+16208 strikeobj NAYARD 90 65 300 all
+16208 strikeobj YAYARD 90 65 300 all
+16208 strikeobj GAPILE 90 65 300 all
+16208 strikeobj NAHAND 90 65 300 all
+16208 strikeobj YABRCK 90 65 300 all
+16208 killhouse UnitedStates_House 3
+16208 killhouse Europeans_House 3
+16208 killhouse Pacific_House 3
+16408 killhouse UnitedStates_House 3
+16408 killhouse Europeans_House 3
+16408 killhouse Pacific_House 3
+16608 killhouse UnitedStates_House 3
+16608 killhouse Europeans_House 3
+16608 killhouse Pacific_House 3
+16808 killhouse UnitedStates_House 3
+16808 killhouse Europeans_House 3
+16808 killhouse Pacific_House 3
+16808 strikeobj * 90 65 300 all
+16809 waitgone * 90 65 300 400
+16812 killhouse UnitedStates_House 3
+16812 killhouse Europeans_House 3
+16812 killhouse Pacific_House 3
+16812 strikeobj * 90 65 300 all
+16813 waitgone * 90 65 300 400
+16814 killhouse UnitedStates_House 3
+16814 killhouse Europeans_House 3
+16814 killhouse Pacific_House 3
+16814 strikeobj * 90 65 300 all
+16815 waitgone * 90 65 300 400
+16816 killhouse UnitedStates_House 3
+16816 killhouse Europeans_House 3
+16816 killhouse Pacific_House 3
+16816 strikeobj * 90 65 300 all
+16817 waitgone * 90 65 300 400
+16818 strikeobj GACNST 90 65 300 all
+16818 strikeobj NACNST 90 65 300 all
+16818 strikeobj YACNST 90 65 300 all
+16818 strikeobj GAWEAP 90 65 300 all
+16818 strikeobj NAWEAP 90 65 300 all
+16818 strikeobj YAWEAP 90 65 300 all
+16818 strikeobj GAAIRC 90 65 300 all
+16818 strikeobj GAYARD 90 65 300 all
+16818 strikeobj NAYARD 90 65 300 all
+16818 strikeobj YAYARD 90 65 300 all
+16818 strikeobj GAPILE 90 65 300 all
+16818 strikeobj NAHAND 90 65 300 all
+16818 strikeobj YABRCK 90 65 300 all
+16818 killhouse UnitedStates_House 3
+16818 killhouse Europeans_House 3
+16818 killhouse Pacific_House 3
+17018 killhouse UnitedStates_House 3
+17018 killhouse Europeans_House 3
+17018 killhouse Pacific_House 3
+17218 killhouse UnitedStates_House 3
+17218 killhouse Europeans_House 3
+17218 killhouse Pacific_House 3
+17418 killhouse UnitedStates_House 3
+17418 killhouse Europeans_House 3
+17418 killhouse Pacific_House 3
+17418 strikeobj * 90 65 300 all
+17419 waitgone * 90 65 300 400
+17422 killhouse UnitedStates_House 3
+17422 killhouse Europeans_House 3
+17422 killhouse Pacific_House 3
+17422 strikeobj * 90 65 300 all
+17423 waitgone * 90 65 300 400
+17424 killhouse UnitedStates_House 3
+17424 killhouse Europeans_House 3
+17424 killhouse Pacific_House 3
+17424 strikeobj * 90 65 300 all
+17425 waitgone * 90 65 300 400
+17426 killhouse UnitedStates_House 3
+17426 killhouse Europeans_House 3
+17426 killhouse Pacific_House 3
+17426 strikeobj * 90 65 300 all
+17427 waitgone * 90 65 300 400
+17428 strikeobj GACNST 90 65 300 all
+17428 strikeobj NACNST 90 65 300 all
+17428 strikeobj YACNST 90 65 300 all
+17428 strikeobj GAWEAP 90 65 300 all
+17428 strikeobj NAWEAP 90 65 300 all
+17428 strikeobj YAWEAP 90 65 300 all
+17428 strikeobj GAAIRC 90 65 300 all
+17428 strikeobj GAYARD 90 65 300 all
+17428 strikeobj NAYARD 90 65 300 all
+17428 strikeobj YAYARD 90 65 300 all
+17428 strikeobj GAPILE 90 65 300 all
+17428 strikeobj NAHAND 90 65 300 all
+17428 strikeobj YABRCK 90 65 300 all
+17428 killhouse UnitedStates_House 3
+17428 killhouse Europeans_House 3
+17428 killhouse Pacific_House 3
+17628 killhouse UnitedStates_House 3
+17628 killhouse Europeans_House 3
+17628 killhouse Pacific_House 3
+17828 killhouse UnitedStates_House 3
+17828 killhouse Europeans_House 3
+17828 killhouse Pacific_House 3
+18028 killhouse UnitedStates_House 3
+18028 killhouse Europeans_House 3
+18028 killhouse Pacific_House 3
+18028 strikeobj * 90 65 300 all
+18029 waitgone * 90 65 300 400
+18032 killhouse UnitedStates_House 3
+18032 killhouse Europeans_House 3
+18032 killhouse Pacific_House 3
+18032 strikeobj * 90 65 300 all
+18033 waitgone * 90 65 300 400
+18034 killhouse UnitedStates_House 3
+18034 killhouse Europeans_House 3
+18034 killhouse Pacific_House 3
+18034 strikeobj * 90 65 300 all
+18035 waitgone * 90 65 300 400
+18036 killhouse UnitedStates_House 3
+18036 killhouse Europeans_House 3
+18036 killhouse Pacific_House 3
+18036 strikeobj * 90 65 300 all
+18037 waitgone * 90 65 300 400
+18038 strikeobj GACNST 90 65 300 all
+18038 strikeobj NACNST 90 65 300 all
+18038 strikeobj YACNST 90 65 300 all
+18038 strikeobj GAWEAP 90 65 300 all
+18038 strikeobj NAWEAP 90 65 300 all
+18038 strikeobj YAWEAP 90 65 300 all
+18038 strikeobj GAAIRC 90 65 300 all
+18038 strikeobj GAYARD 90 65 300 all
+18038 strikeobj NAYARD 90 65 300 all
+18038 strikeobj YAYARD 90 65 300 all
+18038 strikeobj GAPILE 90 65 300 all
+18038 strikeobj NAHAND 90 65 300 all
+18038 strikeobj YABRCK 90 65 300 all
+18038 killhouse UnitedStates_House 3
+18038 killhouse Europeans_House 3
+18038 killhouse Pacific_House 3
+18238 killhouse UnitedStates_House 3
+18238 killhouse Europeans_House 3
+18238 killhouse Pacific_House 3
+18438 killhouse UnitedStates_House 3
+18438 killhouse Europeans_House 3
+18438 killhouse Pacific_House 3
+18638 killhouse UnitedStates_House 3
+18638 killhouse Europeans_House 3
+18638 killhouse Pacific_House 3
+18638 strikeobj * 90 65 300 all
+18639 waitgone * 90 65 300 400
+18642 killhouse UnitedStates_House 3
+18642 killhouse Europeans_House 3
+18642 killhouse Pacific_House 3
+18642 strikeobj * 90 65 300 all
+18643 waitgone * 90 65 300 400
+18644 killhouse UnitedStates_House 3
+18644 killhouse Europeans_House 3
+18644 killhouse Pacific_House 3
+18644 strikeobj * 90 65 300 all
+18645 waitgone * 90 65 300 400
+18646 killhouse UnitedStates_House 3
+18646 killhouse Europeans_House 3
+18646 killhouse Pacific_House 3
+18646 strikeobj * 90 65 300 all
+18647 waitgone * 90 65 300 400
+18648 strikeobj GACNST 90 65 300 all
+18648 strikeobj NACNST 90 65 300 all
+18648 strikeobj YACNST 90 65 300 all
+18648 strikeobj GAWEAP 90 65 300 all
+18648 strikeobj NAWEAP 90 65 300 all
+18648 strikeobj YAWEAP 90 65 300 all
+18648 strikeobj GAAIRC 90 65 300 all
+18648 strikeobj GAYARD 90 65 300 all
+18648 strikeobj NAYARD 90 65 300 all
+18648 strikeobj YAYARD 90 65 300 all
+18648 strikeobj GAPILE 90 65 300 all
+18648 strikeobj NAHAND 90 65 300 all
+18648 strikeobj YABRCK 90 65 300 all
+18648 killhouse UnitedStates_House 3
+18648 killhouse Europeans_House 3
+18648 killhouse Pacific_House 3
+18848 killhouse UnitedStates_House 3
+18848 killhouse Europeans_House 3
+18848 killhouse Pacific_House 3
+19048 killhouse UnitedStates_House 3
+19048 killhouse Europeans_House 3
+19048 killhouse Pacific_House 3
+19248 killhouse UnitedStates_House 3
+19248 killhouse Europeans_House 3
+19248 killhouse Pacific_House 3
+19248 strikeobj * 90 65 300 all
+19249 waitgone * 90 65 300 400
+19252 killhouse UnitedStates_House 3
+19252 killhouse Europeans_House 3
+19252 killhouse Pacific_House 3
+19252 strikeobj * 90 65 300 all
+19253 waitgone * 90 65 300 400
+19254 killhouse UnitedStates_House 3
+19254 killhouse Europeans_House 3
+19254 killhouse Pacific_House 3
+19254 strikeobj * 90 65 300 all
+19255 waitgone * 90 65 300 400
+19256 killhouse UnitedStates_House 3
+19256 killhouse Europeans_House 3
+19256 killhouse Pacific_House 3
+19256 strikeobj * 90 65 300 all
+19257 waitgone * 90 65 300 400
+19258 strikeobj GACNST 90 65 300 all
+19258 strikeobj NACNST 90 65 300 all
+19258 strikeobj YACNST 90 65 300 all
+19258 strikeobj GAWEAP 90 65 300 all
+19258 strikeobj NAWEAP 90 65 300 all
+19258 strikeobj YAWEAP 90 65 300 all
+19258 strikeobj GAAIRC 90 65 300 all
+19258 strikeobj GAYARD 90 65 300 all
+19258 strikeobj NAYARD 90 65 300 all
+19258 strikeobj YAYARD 90 65 300 all
+19258 strikeobj GAPILE 90 65 300 all
+19258 strikeobj NAHAND 90 65 300 all
+19258 strikeobj YABRCK 90 65 300 all
+19258 killhouse UnitedStates_House 3
+19258 killhouse Europeans_House 3
+19258 killhouse Pacific_House 3
+19458 killhouse UnitedStates_House 3
+19458 killhouse Europeans_House 3
+19458 killhouse Pacific_House 3
+19658 killhouse UnitedStates_House 3
+19658 killhouse Europeans_House 3
+19658 killhouse Pacific_House 3
+19858 killhouse UnitedStates_House 3
+19858 killhouse Europeans_House 3
+19858 killhouse Pacific_House 3
+19858 strikeobj * 90 65 300 all
+19859 waitgone * 90 65 300 400
+19862 killhouse UnitedStates_House 3
+19862 killhouse Europeans_House 3
+19862 killhouse Pacific_House 3
+19862 strikeobj * 90 65 300 all
+19863 waitgone * 90 65 300 400
+19864 killhouse UnitedStates_House 3
+19864 killhouse Europeans_House 3
+19864 killhouse Pacific_House 3
+19864 strikeobj * 90 65 300 all
+19865 waitgone * 90 65 300 400
+19866 killhouse UnitedStates_House 3
+19866 killhouse Europeans_House 3
+19866 killhouse Pacific_House 3
+19866 strikeobj * 90 65 300 all
+19867 waitgone * 90 65 300 400
+19868 strikeobj GACNST 90 65 300 all
+19868 strikeobj NACNST 90 65 300 all
+19868 strikeobj YACNST 90 65 300 all
+19868 strikeobj GAWEAP 90 65 300 all
+19868 strikeobj NAWEAP 90 65 300 all
+19868 strikeobj YAWEAP 90 65 300 all
+19868 strikeobj GAAIRC 90 65 300 all
+19868 strikeobj GAYARD 90 65 300 all
+19868 strikeobj NAYARD 90 65 300 all
+19868 strikeobj YAYARD 90 65 300 all
+19868 strikeobj GAPILE 90 65 300 all
+19868 strikeobj NAHAND 90 65 300 all
+19868 strikeobj YABRCK 90 65 300 all
+19868 killhouse UnitedStates_House 3
+19868 killhouse Europeans_House 3
+19868 killhouse Pacific_House 3
+20068 killhouse UnitedStates_House 3
+20068 killhouse Europeans_House 3
+20068 killhouse Pacific_House 3
+20268 killhouse UnitedStates_House 3
+20268 killhouse Europeans_House 3
+20268 killhouse Pacific_House 3
+20468 killhouse UnitedStates_House 3
+20468 killhouse Europeans_House 3
+20468 killhouse Pacific_House 3
+20468 strikeobj * 90 65 300 all
+20469 waitgone * 90 65 300 400
+20472 killhouse UnitedStates_House 3
+20472 killhouse Europeans_House 3
+20472 killhouse Pacific_House 3
+20472 strikeobj * 90 65 300 all
+20473 waitgone * 90 65 300 400
+20474 killhouse UnitedStates_House 3
+20474 killhouse Europeans_House 3
+20474 killhouse Pacific_House 3
+20474 strikeobj * 90 65 300 all
+20475 waitgone * 90 65 300 400
+20476 killhouse UnitedStates_House 3
+20476 killhouse Europeans_House 3
+20476 killhouse Pacific_House 3
+20476 strikeobj * 90 65 300 all
+20477 waitgone * 90 65 300 400
+20478 strikeobj GACNST 90 65 300 all
+20478 strikeobj NACNST 90 65 300 all
+20478 strikeobj YACNST 90 65 300 all
+20478 strikeobj GAWEAP 90 65 300 all
+20478 strikeobj NAWEAP 90 65 300 all
+20478 strikeobj YAWEAP 90 65 300 all
+20478 strikeobj GAAIRC 90 65 300 all
+20478 strikeobj GAYARD 90 65 300 all
+20478 strikeobj NAYARD 90 65 300 all
+20478 strikeobj YAYARD 90 65 300 all
+20478 strikeobj GAPILE 90 65 300 all
+20478 strikeobj NAHAND 90 65 300 all
+20478 strikeobj YABRCK 90 65 300 all
+20478 killhouse UnitedStates_House 3
+20478 killhouse Europeans_House 3
+20478 killhouse Pacific_House 3
+20678 killhouse UnitedStates_House 3
+20678 killhouse Europeans_House 3
+20678 killhouse Pacific_House 3
+20878 killhouse UnitedStates_House 3
+20878 killhouse Europeans_House 3
+20878 killhouse Pacific_House 3
+21078 killhouse UnitedStates_House 3
+21078 killhouse Europeans_House 3
+21078 killhouse Pacific_House 3
+21078 strikeobj * 90 65 300 all
+21079 waitgone * 90 65 300 400
+21082 killhouse UnitedStates_House 3
+21082 killhouse Europeans_House 3
+21082 killhouse Pacific_House 3
+21082 strikeobj * 90 65 300 all
+21083 waitgone * 90 65 300 400
+21084 killhouse UnitedStates_House 3
+21084 killhouse Europeans_House 3
+21084 killhouse Pacific_House 3
+21084 strikeobj * 90 65 300 all
+21085 waitgone * 90 65 300 400
+21086 killhouse UnitedStates_House 3
+21086 killhouse Europeans_House 3
+21086 killhouse Pacific_House 3
+21086 strikeobj * 90 65 300 all
+21087 waitgone * 90 65 300 400
+21088 strikeobj GACNST 90 65 300 all
+21088 strikeobj NACNST 90 65 300 all
+21088 strikeobj YACNST 90 65 300 all
+21088 strikeobj GAWEAP 90 65 300 all
+21088 strikeobj NAWEAP 90 65 300 all
+21088 strikeobj YAWEAP 90 65 300 all
+21088 strikeobj GAAIRC 90 65 300 all
+21088 strikeobj GAYARD 90 65 300 all
+21088 strikeobj NAYARD 90 65 300 all
+21088 strikeobj YAYARD 90 65 300 all
+21088 strikeobj GAPILE 90 65 300 all
+21088 strikeobj NAHAND 90 65 300 all
+21088 strikeobj YABRCK 90 65 300 all
+21088 killhouse UnitedStates_House 3
+21088 killhouse Europeans_House 3
+21088 killhouse Pacific_House 3
+21288 killhouse UnitedStates_House 3
+21288 killhouse Europeans_House 3
+21288 killhouse Pacific_House 3
+21488 killhouse UnitedStates_House 3
+21488 killhouse Europeans_House 3
+21488 killhouse Pacific_House 3
+21688 killhouse UnitedStates_House 3
+21688 killhouse Europeans_House 3
+21688 killhouse Pacific_House 3
+21688 strikeobj * 90 65 300 all
+21689 waitgone * 90 65 300 400
+21692 killhouse UnitedStates_House 3
+21692 killhouse Europeans_House 3
+21692 killhouse Pacific_House 3
+21692 strikeobj * 90 65 300 all
+21693 waitgone * 90 65 300 400
+21694 killhouse UnitedStates_House 3
+21694 killhouse Europeans_House 3
+21694 killhouse Pacific_House 3
+21694 strikeobj * 90 65 300 all
+21695 waitgone * 90 65 300 400
+21696 killhouse UnitedStates_House 3
+21696 killhouse Europeans_House 3
+21696 killhouse Pacific_House 3
+21696 strikeobj * 90 65 300 all
+21697 waitgone * 90 65 300 400
+21698 strikeobj GACNST 90 65 300 all
+21698 strikeobj NACNST 90 65 300 all
+21698 strikeobj YACNST 90 65 300 all
+21698 strikeobj GAWEAP 90 65 300 all
+21698 strikeobj NAWEAP 90 65 300 all
+21698 strikeobj YAWEAP 90 65 300 all
+21698 strikeobj GAAIRC 90 65 300 all
+21698 strikeobj GAYARD 90 65 300 all
+21698 strikeobj NAYARD 90 65 300 all
+21698 strikeobj YAYARD 90 65 300 all
+21698 strikeobj GAPILE 90 65 300 all
+21698 strikeobj NAHAND 90 65 300 all
+21698 strikeobj YABRCK 90 65 300 all
+21698 killhouse UnitedStates_House 3
+21698 killhouse Europeans_House 3
+21698 killhouse Pacific_House 3
+21898 killhouse UnitedStates_House 3
+21898 killhouse Europeans_House 3
+21898 killhouse Pacific_House 3
+22098 killhouse UnitedStates_House 3
+22098 killhouse Europeans_House 3
+22098 killhouse Pacific_House 3
+22298 killhouse UnitedStates_House 3
+22298 killhouse Europeans_House 3
+22298 killhouse Pacific_House 3
+22298 strikeobj * 90 65 300 all
+22299 waitgone * 90 65 300 400
+22301 waittrigger 01000117 1500
+22603 quit
