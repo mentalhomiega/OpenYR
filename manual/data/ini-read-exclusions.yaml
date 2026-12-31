@@ -466,10 +466,10 @@ site_exclusions:
     classification: excluded
     reason: A switch the statistics test scripts write with -Settings so a real autotest match is counted; the manual does not document it.
   - path: code/rulescheck.cpp
-    function: Log_Report_Or_Kept
-    keys: [KeepInTests]
+    function: Check_Files
+    keys: [KeepInTests, BackgroundInTests]
     classification: excluded
-    reason: A switch a timing script writes with -Settings so a test run keeps INI check outcomes as a normal run does; the manual does not document it.
+    reason: Switches the test scripts write with -Settings so a test run keeps INI check outcomes, or checks on the thread, as a normal run does; the manual does not document them.
 
   # Campaign mission labels and palettes that the mission browser shows as menu text.
   - path: code/scenario.cpp
