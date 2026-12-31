@@ -104,15 +104,22 @@ bool UIRmlViewClass::Prepare(Rml::Context & context)
 		return(false);
 	}
 
-	Doc->AddEventListener(Rml::EventId::Keydown, this, true);
-	Doc->AddEventListener(Rml::EventId::Textinput, this, true);
-	Doc->AddEventListener(Rml::EventId::Mousedown, this);
-	Doc->AddEventListener(Rml::EventId::Mousemove, this, true);
-	Doc->AddEventListener(Rml::EventId::Mouseover, this, true);
-	Doc->AddEventListener(Rml::EventId::Focus, this, true);
+	Listen(*Doc, Rml::EventId::Keydown, true);
+	Listen(*Doc, Rml::EventId::Textinput, true);
+	Listen(*Doc, Rml::EventId::Mousedown);
+	Listen(*Doc, Rml::EventId::Mousemove, true);
+	Listen(*Doc, Rml::EventId::Mouseover, true);
+	Listen(*Doc, Rml::EventId::Focus, true);
 	Loaded();
 	Apply_Tabs();
 	return(true);
+}
+
+
+void UIRmlViewClass::Listen(Rml::Element & element, Rml::EventId id, bool capture)
+{
+	element.AddEventListener(id, this, capture);
+	Listening.push_back({ element.GetObserverPtr(), id, capture });
 }
 
 
@@ -366,18 +373,14 @@ void UIRmlViewClass::Release(void)
 {
 	if (Doc != nullptr) {
 		Doc->Hide();
-		Doc->RemoveEventListener(Rml::EventId::Keydown, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Textinput, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mousedown, this);
-		Doc->RemoveEventListener(Rml::EventId::Mousemove, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mouseover, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Focus, this, true);
-		// A view that has something to drag listens for the button's release as well. The document outlives the view at the
-		// game's end, so it must not keep that listener.
-		Doc->RemoveEventListener(Rml::EventId::Mouseup, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mouseup, this);
 	}
 
+	for (Listened const & listened : Listening) {
+		if (listened.Element) {
+			listened.Element->RemoveEventListener(listened.Id, this, listened.Capture);
+		}
+	}
+	Listening.clear();
 
 	if (Host != nullptr) {
 		if (ModelCreated) {

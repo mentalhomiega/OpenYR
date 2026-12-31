@@ -437,11 +437,11 @@ class UIKeyboardViewClass : public UIRmlViewClass
 		{
 			Rml::Element * capture = Capture();
 			if (capture != nullptr) {
-				capture->AddEventListener(Rml::EventId::Keydown, this);
-				capture->AddEventListener(Rml::EventId::Keyup, this);
-				capture->AddEventListener(Rml::EventId::Mousedown, this);
-				capture->AddEventListener(Rml::EventId::Mousescroll, this);
-				capture->AddEventListener(Rml::EventId::Blur, this);
+				Listen(*capture, Rml::EventId::Keydown);
+				Listen(*capture, Rml::EventId::Keyup);
+				Listen(*capture, Rml::EventId::Mousedown);
+				Listen(*capture, Rml::EventId::Mousescroll);
+				Listen(*capture, Rml::EventId::Blur);
 			}
 		}
 

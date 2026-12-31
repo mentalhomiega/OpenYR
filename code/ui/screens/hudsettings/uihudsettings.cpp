@@ -984,7 +984,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 		virtual void Loaded(void) override
 		{
 			// Captured, so that a release over a control that stops the event still ends the drag.
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 		}
 
 		virtual void ProcessEvent(Rml::Event & event) override
