@@ -1,9 +1,19 @@
 ; Goes back in Replays/replay-test.rep (record-skirmish.txt) to a place before the second snapshot, so the match comes back from the one of frame 0, taken before the
 ; radar had opened.
 ; Expected: "radarwell map" at both places. Without Show_Map_Now the second one reads "radarwell opening", and stays so for two seconds.
+; "count #restart 0": the question of Leave Replay has no Surrender button.
 ; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-back-radar.txt -Build agent129 -Map XMP29U2.MAP -Seconds 120 -Filter "REPLAY (skip|jump)|AUTOTEST   radarwell|Exception"
 0 playreplay replay-test.rep
 500 radarwell
 501 replayskip -2
 502 radarwell
-510 quit
+510 command Options
+ui waitgame 505 60
+ui waitfor resume 20
+ui wait 500
+ui click abort
+ui waitfor cancel 20
+ui wait 500
+ui count #restart
+ui shot replay-leave
+ui quit

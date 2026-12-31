@@ -41,6 +41,7 @@ void UI_Abort_State(UIAbortState & state)
 	if (Replay_Is_Playing()) {
 		state.Question = "Do you want to leave the replay?";
 		state.AbortCaption = "Leave";
+		state.RestartCaption.clear();
 		state.RestartEnabled = false;
 	}
 }
