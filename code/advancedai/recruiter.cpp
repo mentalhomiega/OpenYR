@@ -392,7 +392,7 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		}
 		// Another one adds less the more of its type there are.
 		int const share = army_worth > 0 ? static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth) : 0;
-		int const value = rank.Value * 10000 / (100 + share) * (lacks_heavy && is_heavy(*rank.Type) ? HEAVY_FIRST : 1);
+		int const value = rank.Value * 1000 / (100 + share) * (lacks_heavy && is_heavy(*rank.Type) ? HEAVY_FIRST : 1);
 		// Since the types were ranked, a prerequisite may be lost or a build limit reached.
 		if (value > second_value && !house.Can_Build_By_The_Rules(*rank.Type)) {
 			continue;
