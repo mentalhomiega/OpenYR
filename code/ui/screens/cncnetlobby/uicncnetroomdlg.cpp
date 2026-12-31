@@ -58,6 +58,7 @@
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/screens/room/uiroomdlg.h"
 #include "ui/uicncnetignore.h"
+#include "ui/uiclamp.h"
 #include "ui/screens/scenario/uiscenario.h"
 #include "ui/uienginehost.h"
 #include "ui/uilobbyrows.h"
@@ -1006,12 +1007,12 @@ void CnCNetRoomServiceClass::Fill_Players(UINetLobbyState & state, CnCNetRoomPla
 		if (row.Ignored) {
 			row.Note += (row.Note.empty() ? "Ignored: their chat is hidden" : "; ignored");
 		}
-		row.ColorName = (player.Color >= 0 && player.Color < (int)state.Colors.size()) ? state.Colors[player.Color].Label : std::string("Random");
+		row.RandomColor = player.Side != CNCNET_SPECTATOR_SIDE && !Index_In_Range(player.Color, state.Colors.size());
+		row.ColorName = row.RandomColor ? std::string("Random") : player.Side != CNCNET_SPECTATOR_SIDE ? state.Colors[player.Color].Label : std::string();
 		row.Set_Standing(player.Host, player.Ready || (row.Own && TheRoom.Ready_Asked()));
 		row.Color = (player.Color >= 0 && player.Color < Room_Color_Count()) ? Room_Color_Text(player.Color) : std::string(PLAIN);
 		if (player.Side == CNCNET_SPECTATOR_SIDE) {
 			row.Hint = Spectator_Word();
-			row.ColorName.clear();
 		} else if (player.Side >= 0 && player.Side < HouseTypes.Count()) {
 			row.Hint = HouseTypes[player.Side]->Full_Name();
 		} else {

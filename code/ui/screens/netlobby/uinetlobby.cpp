@@ -337,7 +337,7 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 		}
 	} else if (intent.Name == "ignore") {
 		if (Room.CanIgnore) {
-			Service.Set_Ignored(Picked, Room.IgnoreLabel == "Ignore");
+			Service.Set_Ignored(Picked, !Room.Rows[Room.Picked].Ignored);
 		}
 	} else if (intent.Name == "accept") {
 		if (State.CanAccept) {
@@ -521,7 +521,7 @@ void UINetLobbyPresenterClass::Show_People(void)
 		row.SideName = player.Hint;
 		row.ColorName = player.ColorName;
 		row.ColorTip = player.ColorName;
-		row.Swatch = player.ColorName.empty() ? std::string() : player.ColorName == "Random" ? std::string(RandomSwatch) : player.Color;
+		row.Swatch = player.ColorName.empty() ? std::string() : player.RandomColor ? std::string(RandomSwatch) : player.Color;
 		bool const plays = !player.ColorName.empty();
 		row.TeamName = plays ? UI_Room_Team_Name(player.Team) : std::string();
 		row.StartName = player.Start > 0 ? std::to_string(player.Start) : std::string(plays ? "Random" : "");
