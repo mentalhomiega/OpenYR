@@ -15,6 +15,7 @@
 #include "_map.h"
 #include "_rules.h"
 #include "advancedai/airules.h"
+#include "advancedai/buildsteps.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/recruiter.h"
 #include "advancedai/style.h"
@@ -35,6 +36,11 @@
 
 #include <algorithm>
 #include <vector>
+
+using AdvancedAIBuildSteps::First_Step_To;
+using AdvancedAIBuildSteps::Holdings;
+using AdvancedAIBuildSteps::HoldingsType;
+using AdvancedAIBuildSteps::Missing_Step_To;
 
 
 // How far from the center of the base ore counts as in reach, in cells.
@@ -66,51 +72,6 @@ constexpr int ROWS_AT_ONCE = 8;
 
 
 namespace {
-
-// What the house has standing or under way.
-struct HoldingsType {
-	DynamicVectorClass<BuildingTypeClass const *> Owned;
-	std::vector<int> InProduction;		// Structure types the yards work on.
-	int Defenses = 0;
-
-	int Count(TypeList<BuildingTypeClass const *> const & list) const
-	{
-		int count = 0;
-		for (int index = 0; index < Owned.Count(); index++) {
-			count += list.Is_In_List(Owned[index]) ? 1 : 0;
-		}
-		return(count);
-	}
-
-	bool Has(BuildingTypeClass const & type) const {return(Owned.ID(&type) >= 0);}
-};
-
-
-HoldingsType Holdings(HouseClass const & house)
-{
-	HoldingsType holdings;
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const & building = *Buildings[index];
-		if (building.House != &house || !building.IsActive || building.Strength <= 0) {
-			continue;
-		}
-		if (building.IsInLimbo) {
-			continue;
-		}
-		holdings.Owned.Add(building.Class);
-		for (int level = 0; level < building.UpgradeLevel; level++) {
-			if (building.Upgrades[level] != NULL) {
-				holdings.Owned.Add(building.Upgrades[level]);
-			}
-		}
-		holdings.Defenses += building.Class->IsBaseDefense ? 1 : 0;
-		if (building.Factory != NULL && building.Class->ToBuild == RTTI_BUILDINGTYPE && building.Factory->Get_Object() != NULL) {
-			holdings.InProduction.push_back(building.Factory->Get_Object()->TClass->Fetch_Heap_ID());
-		}
-	}
-	return(holdings);
-}
-
 
 // The structures of the house that make objects of a kind, and how many of them are at work.
 struct FactoriesType {
@@ -149,50 +110,6 @@ bool Is_Candidate(HouseClass const & house, BuildingTypeClass const & type)
 		}
 	}
 	return(false);
-}
-
-
-// The structure to start now for the prerequisites of a type, NULL when none is missing or the house cannot have it. A prerequisite counts
-// even when the rules leave it out of AIBuildThis.
-BuildingTypeClass const * Missing_Step_To(HouseClass const & house, TechnoTypeClass const & wanted, HoldingsType const & holdings, int depth = 0)
-{
-	constexpr int MAX_DEPTH = 4;
-	for (int index = 0; index < wanted.Prerequisite.Count(); index++) {
-		int const entry = wanted.Prerequisite[index];
-		TypeList<int> const * const group = entry < 0 ? Rule->Prerequisite_Group_Buildings(entry) : NULL;
-		std::vector<BuildingTypeClass const *> choices;
-		for (int member = 0; member < (group != NULL ? group->Count() : 1); member++) {
-			int const type = group != NULL ? (*group)[member] : entry;
-			if (type >= 0 && type < BuildingTypes.Count()) {
-				choices.push_back(BuildingTypes[type]);
-			}
-		}
-		if (std::any_of(choices.begin(), choices.end(), [&](BuildingTypeClass const * type) { return(holdings.Has(*type)); })) {
-			continue;
-		}
-		BuildingTypeClass const * cheapest = NULL;
-		for (BuildingTypeClass const * type : choices) {
-			if (!house.Is_Acted_Candidate(type)) {
-				continue;
-			}
-			BuildingTypeClass const * step = type;
-			if (!house.Can_Build_By_The_Rules(*type)) {
-				step = depth < MAX_DEPTH ? Missing_Step_To(house, *type, holdings, depth + 1) : NULL;
-			}
-			if (step != NULL && (cheapest == NULL || step->Raw_Cost() < cheapest->Raw_Cost())) {
-				cheapest = step;
-			}
-		}
-		return(cheapest);
-	}
-	return(NULL);
-}
-
-
-// The structure to start now on the way to a wanted one: the wanted one itself, or a missing prerequisite of it.
-BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeClass const * wanted, HoldingsType const & holdings)
-{
-	return(wanted == NULL || house.Can_Build_By_The_Rules(*wanted) ? wanted : Missing_Step_To(house, *wanted, holdings));
 }
 
 
