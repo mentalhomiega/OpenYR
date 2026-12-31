@@ -5765,27 +5765,20 @@ BuildingTypeClass const * HouseClass::AI_Power_Structure(void)
 		}
 	}
 
-	if (choice == NULL && advanced != NULL) {
-		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
-		for (int i = 0; i < Buildings.Count(); i++) {
-			BuildingClass * b2 = Buildings[i];
-			if (b2->House == this) {
-				owned_buildings.Add(b2->Class);
-			}
-		}
-
-		if (AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
-			choice = advanced;
-		}
-	}
-
-	if (choice == NULL && listed != NULL) {
-		DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+	DynamicVectorClass<BuildingTypeClass const *> owned_buildings;
+	if (choice == NULL) {
 		for (int i = 0; i < Buildings.Count(); i++) {
 			if (Buildings[i]->House == this) {
 				owned_buildings.Add(Buildings[i]->Class);
 			}
 		}
+	}
+
+	if (choice == NULL && advanced != NULL && AI_Has_Prerequisites(advanced, owned_buildings, owned_buildings.Count())) {
+		choice = advanced;
+	}
+
+	if (choice == NULL && listed != NULL) {
 		for (int i = 0; i < listed->Count(); i++) {
 			BuildingTypeClass const * plant = (*listed)[i];
 			bool const placeable = plant != NULL && (plant->PowersUpBuilding.empty() || Where_To_Place_Upgrade(plant) != CELL_NONE);
