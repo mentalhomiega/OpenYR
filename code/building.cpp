@@ -8037,8 +8037,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 							}
 						} else if (clsid != ClassID_DriveLocomotion) {
 							// A flying or hovering unit heads for the door cell, as gamemd does (BuildingClass::Mission_Unload, 0x44DF65).
-							// The call skips UnitClass::Assign_Destination, which holds orders while the unit is in contact with this factory.
-							unit->FootClass::Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
+							unit->Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
 						} else {
 							Coord cs;
 							cs.X = coord.X;
@@ -11654,6 +11653,11 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 {
 	if (newowner == NULL || newowner == House) {
 		return;
+	}
+
+	// A structure that leaves the player's house is no longer selected (TechnoClass::SetOwningHouse, 0x7014A0).
+	if (IsSelected && House == PlayerPtr) {
+		Unselect();
 	}
 
 	House->Tracking_Active_Remove(this, false);
