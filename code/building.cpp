@@ -7269,7 +7269,7 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 									if (IsOwnedByPlayer) Speak(VOX_REPAIRING);
 									Status = DURING;
 									// gamemd's Mission_Repair (0x44B780) starts special slot one here, and not the production slot.
-									Begin_Anim(BANIM_SPECIAL_ONE, false);
+									Begin_Anim(BANIM_SPECIAL_ONE, Is_Damaged_Art());
 									End_Anim(BANIM_ACTIVE_ONE);
 									// gamemd's BuildingClass::Mission_Repair (0x44B780) also destroys the idle animation at the repair start.
 									End_Anim(BANIM_IDLE);
