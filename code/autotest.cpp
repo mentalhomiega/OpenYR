@@ -7765,6 +7765,10 @@ static void Rulevalue_Step(StepType const & step)
 {
 	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
 		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else if (stricmp(step.Argument.c_str(), "EffectsOverBuildings") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->EffectsOverBuildingsForce);
+	} else if (stricmp(step.Argument.c_str(), "KeepMoviesPlaying") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->KeepMoviesPlayingForce);
 	} else {
 		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
 	}

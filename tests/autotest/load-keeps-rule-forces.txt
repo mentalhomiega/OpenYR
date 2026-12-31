@@ -1,0 +1,10 @@
+; A loaded game keeps the display settings that the rules force, which no save holds. The mod sets EffectsOverBuildings=no and KeepMoviesPlaying=yes.
+; Expected: "rulevalue EffectsOverBuildings=0" and "rulevalue KeepMoviesPlaying=1" before and after the load. Before the fix both were -1 after it.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/load-keeps-rule-forces.txt -Mods src-agent128/tests/autotest/load-keeps-rule-forces -Seconds 60 -Uncapped -Filter "AUTOTEST   (rulevalue|quit)|LOADING GAME|Exception"
+30 rulevalue EffectsOverBuildings
+31 rulevalue KeepMoviesPlaying
+40 command QuickSave
+50 command QuickLoad
+60 rulevalue EffectsOverBuildings
+61 rulevalue KeepMoviesPlaying
+80 quit

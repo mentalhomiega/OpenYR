@@ -3597,7 +3597,7 @@ void RulesClass::Save(SaveStreamClass & stream)
 
 /// <summary>
 /// Reads the values a save leaves out from the rules files and the map again, as the start of the game did. No save says
-/// which powerups a crate may give on water, and one older than revision 191 holds no TiberiumSpreadFix= and no lists of
+/// which powerups a crate may give on water or holds KeepMoviesPlaying= and EffectsOverBuildings=, and one older than revision 191 holds no TiberiumSpreadFix= and no lists of
 /// the Phobos script lines.
 /// </summary>
 void RulesClass::Read_Left_Out_Of_Saves(void)
@@ -3605,6 +3605,12 @@ void RulesClass::Read_Left_Out_Of_Saves(void)
 	auto const read = [this](CCINIClass const & ini) {
 		Powerups(ini);
 		IsTiberiumSpreadFix = ini.Get_Bool("General", "TiberiumSpreadFix", IsTiberiumSpreadFix);
+		if (ini.Is_Present("AudioVisual", "KeepMoviesPlaying")) {
+			KeepMoviesPlayingForce = Force_Choice(ini.Get_String("AudioVisual", "KeepMoviesPlaying", ""));
+		}
+		if (ini.Is_Present("AudioVisual", "EffectsOverBuildings")) {
+			EffectsOverBuildingsForce = Force_Choice(ini.Get_String("AudioVisual", "EffectsOverBuildings", ""));
+		}
 		Team_Script_Lists(ini);
 	};
 	bool const expansion = Addon_Enabled(ADDON_FIRESTORM);

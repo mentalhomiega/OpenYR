@@ -15,6 +15,27 @@ reader_exclusions:
     reason: The overlay pack fields are compressed scenario payloads, not authored scalar settings.
 
 site_exclusions:
+  - path: code/rules.cpp
+    function: RulesClass::Read_Left_Out_Of_Saves
+    keys: [TiberiumSpreadFix]
+    classification: duplicate
+    canonical_key: TiberiumSpreadFix
+    reason: A load reads the value again for a save that does not hold it; the General reader owns the key.
+
+  - path: code/rules.cpp
+    function: RulesClass::Read_Left_Out_Of_Saves
+    keys: [KeepMoviesPlaying]
+    classification: duplicate
+    canonical_key: KeepMoviesPlaying
+    reason: A load reads the value again, since no save holds it; the AudioVisual reader owns the key.
+
+  - path: code/rules.cpp
+    function: RulesClass::Read_Left_Out_Of_Saves
+    keys: [EffectsOverBuildings]
+    classification: duplicate
+    canonical_key: EffectsOverBuildings
+    reason: A load reads the value again, since no save holds it; the AudioVisual reader owns the key.
+
   - path: code/spawner.cpp
     function: Spawner_Prepare
     keys: [PeopleHere]
@@ -470,6 +491,11 @@ site_exclusions:
     keys: [KeepInTests, BackgroundInTests]
     classification: excluded
     reason: Switches the test scripts write with -Settings so a test run keeps INI check outcomes, or checks on the thread, as a normal run does; the manual does not document them.
+  - path: code/rulescheck.cpp
+    function: Prepare
+    keys: [Catalog]
+    classification: excluded
+    reason: Names another catalog beside the program for the test of a missing one; the manual does not document it.
 
   # Campaign mission labels and palettes that the mission browser shows as menu text.
   - path: code/scenario.cpp
