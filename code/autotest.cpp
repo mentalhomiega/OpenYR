@@ -7621,6 +7621,19 @@ static void Iniwait_Step(StepType const &)
 	Wait_For_Checks();
 	DebugString("AUTOTEST   iniwait: the checks have ended\n");
 }
+
+
+// rulevalue <key>: logs that value of the rules in force.
+static void Rulevalue_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else {
+		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
+	}
+}
+
+
 // disguise <TypeID>: every computer-owned soldier of that type disguises as the player's AlliedDisguise soldier.
 static void Disguise_Step(StepType const & step)
 {
@@ -13499,6 +13512,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
+		{"rulevalue", Rulevalue_Step},
 		{"iniwait", Iniwait_Step},
 		{"disguise", Disguise_Step},
 		{"disguiseas", Disguiseas_Step},

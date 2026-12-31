@@ -3583,29 +3583,33 @@ void RulesClass::Save(SaveStreamClass & stream)
 
 
 /// <summary>
-/// Reads the crates' powerups from the rules files and the map again, as the start of the game did. A save leaves out
-/// which of them a crate may give on water.
+/// Reads the values a save leaves out from the rules files and the map again, as the start of the game did. No save says
+/// which powerups a crate may give on water, and one older than revision 191 holds no TiberiumSpreadFix=.
 /// </summary>
-void RulesClass::Read_Powerups_For_Load(void)
+void RulesClass::Read_Left_Out_Of_Saves(void)
 {
+	auto const read = [this](CCINIClass const & ini) {
+		Powerups(ini);
+		IsTiberiumSpreadFix = ini.Get_Bool("General", "TiberiumSpreadFix", IsTiberiumSpreadFix);
+	};
 	bool const expansion = Addon_Enabled(ADDON_FIRESTORM);
 	if (RuleINI != NULL) {
-		Powerups(*RuleINI);
+		read(*RuleINI);
 	}
 	if (expansion) {
-		Powerups(FSRuleINI);
+		read(FSRuleINI);
 	}
 	if (Session.Type != GAME_NORMAL) {
-		Powerups(MPRuleINI);
+		read(MPRuleINI);
 		if (expansion) {
-			Powerups(FSMPRuleINI);
+			read(FSMPRuleINI);
 		}
 	}
 	if (Scen->SourceFile.Size() > 0) {
 		BufferStraw straw(Scen->SourceFile.Data(), Scen->SourceFile.Size());
 		CCINIClass map;
 		map.Load(straw, false, false, Scen->ScenarioName);
-		Powerups(map);
+		read(map);
 	}
 }
 
@@ -3625,7 +3629,7 @@ void RulesClass::Load(SaveStreamClass & stream)
 	Reset();
 	BaseUnderAttackSound = siren;
 	GUIBuildSound = click;
-	Read_Powerups_For_Load();
+	Read_Left_Out_Of_Saves();
 	Serialize(stream);
 }
 
@@ -4415,6 +4419,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CrateTime);
 	stream.Serialize(TimerWarning);
 	stream.Serialize(TiberiumTransmogrify);
+	// Load has read it from the rules for an earlier save.
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(IsTiberiumSpreadFix);
 	}
