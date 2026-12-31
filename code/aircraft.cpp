@@ -2611,9 +2611,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				}
 				return(1);
 		}
-		if (In_Range(TarCom, which)) {
-			Fire_At(TarCom, which);
-		}
+		// The rest of a run falls whether or not the target is still in range (0x418B1F).
+		Fire_At(TarCom, which);
 		Announce_Incoming();
 		Assign_Destination(TarCom);
 		StrafeShotsFired++;
@@ -2927,9 +2926,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				case FIRE_FACING:
 				case FIRE_RANGE:
 				case FIRE_CLOAKED:
-					if (In_Range(TarCom, which)) {
-						Fire_At(TarCom, which);
-					}
+					Fire_At(TarCom, which);
 					Announce_Incoming();
 					Status = FLY_TO_POSITION;
 					return(strafe_end_delay());

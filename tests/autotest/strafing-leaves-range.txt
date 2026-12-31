@@ -1,0 +1,12 @@
+; A Harrier (ORCA) whose weapon strafes with ROF=20 and Range=2 (strafing-leaves-range.ini) leaves its range during the run. gamemd's
+; strafing shots test no range once the first shot is fired (0x418B1F).
+; Expected: five shells explode, about frames 260, 285, 305, 326 and 346. Before the fix only the first three did.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/strafing-leaves-range.txt -Seconds 120 -Uncapped -Filter "AUTOTEST|Exception" -Country 8
+10 rules strafing-leaves-range.ini
+30 command CenterBase
+35 reveal
+40 grantunit ORCA 60 30
+41 enemy GAPOWR 64 44
+50 sample ORCA 5
+110 strike ORCA 64 44
+420 quit
