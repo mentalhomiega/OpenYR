@@ -12,7 +12,7 @@ credit:
 
 The main menu has a CnCNet (experimental) entry that opens a lobby inside OpenYR. It connects to the CnCNet chat network, lists the games announced for Yuri's Revenge, and hosts or joins a game room. A room sets side, colour, team and start position, or Spectator, for each player. The host's map and options reach every guest, and a guest whose map is missing or differs from the host's cannot get ready. When the host starts, every player's copy starts the match in a second window and the match plays through a CnCNet tunnel. After the match every player is back in the room.
 
-The CnCNet admins agreed to OpenYR testing on the live network on these terms: an OpenYR game looks like an ordinary Yuri's Revenge game, with the stock game id, channels and version, and the host tells anyone who joins that it is an OpenYR game. The host's room says so once for every player who joins, in the text of `RoomNotice`, and the room screen reminds the host. A stock client never answers OpenYR's hello. The room lists it as not OpenYR from the moment it joins, and removes it 20 seconds later if no hello has come; the host cannot start the match while it is listed. Only play with other OpenYR players on the same build. A password is optional, as in the stock client.
+The CnCNet admins agreed to OpenYR testing on the live network on these terms: an OpenYR game looks like an ordinary Yuri's Revenge game, with the stock game id, channels and version, and the host tells anyone who joins that it is an OpenYR game. The host's room says so when a player joins, in the text of `RoomNotice`, with one line for the players who join within 15 seconds, and the room screen reminds the host. A stock client never answers OpenYR's hello. The room lists it as not OpenYR from the moment it joins, and removes it 20 seconds later if no hello has come; the host cannot start the match while it is listed. Only play with other OpenYR players on the same build. A password is optional, as in the stock client.
 
 The host's copy picks the tunnel. It downloads the CnCNet tunnel master list, asks each official and recommended version 3 tunnel to answer a small ping, and takes the nearest one with room for the match. The list is kept in `cncnet_tunnels.txt` in the user folder and read when a download fails. `Tunnel=` names a tunnel to use instead.
 
@@ -34,7 +34,7 @@ The lobby reads these keys in the `[CnCNet]` section of the settings file:
 | `ChatChannel` | `#cncnet-yr` | The lobby chat channel. |
 | `BroadcastChannel` | `#cncnet-yr-games` | The channel where games are announced. |
 | `RoomPrefix` | `#cncnet-yr-game` | The start of a room channel's name. |
-| `RoomNotice` | the OpenYR notice | The line said to each player who joins a hosted room; empty says nothing. |
+| `RoomNotice` | the OpenYR notice | The line a hosted room says when a player joins, at most once in 15 seconds; empty says nothing. |
 | `Tunnel` | empty | `host:port` of a tunnel to use whatever the list says. Empty picks the nearest from the list. |
 | `TunnelListURL` | `https://cncnet.org/master-list` | Where the tunnel list is downloaded. |
 | `HostMap` | empty | A map file a hosted room starts on. |
