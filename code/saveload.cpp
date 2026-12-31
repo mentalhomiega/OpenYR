@@ -1380,6 +1380,7 @@ static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)
 	Debug_Cheats_Reset();
 
 	Swizzler.Discard();
+	AnimClass::Forget_Loaded_Drawers();
 	// From here the running game is gone, so a failure leaves nothing to go back to.
 	LoadLeftGameUnplayable = true;
 

@@ -12753,6 +12753,10 @@ static void Orphanload_Step(StepType const & step)
 	Swizzler.Fail_Next_Resolve();
 	loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// With "drawers", the animation drawers the broken load noted are counted. None may wait for the next load.
+	if (step.Argument == "drawers") {
+		DebugString("AUTOTEST orphanload: %d animation drawers left\n", AnimClass::Loaded_Drawer_Count());
+	}
 	// With "again", a third load must clear what the failed one left and succeed.
 	if (step.Argument == "again") {
 		loaded = LoadOptionsClass().Load_File(file.c_str());
