@@ -89,6 +89,9 @@ class MouseClass: public ScrollClass
 		static void Read_Cursors(CCINIClass const & ini);
 		static void Forget_Cursors(void) {CustomNames.clear(); CustomControl.clear();}
 
+		// The time between two frames of a cursor, or 0 for a still one.
+		static int Frame_Rate(MouseType mouse);
+
 		// The cursor that [MouseCursors] defines under this name, or the fallback when no rules file defines it.
 		static MouseType Rules_Cursor(char const * name, MouseType fallback);
 

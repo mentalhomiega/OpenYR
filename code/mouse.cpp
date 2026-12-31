@@ -44,6 +44,7 @@
 
 #include "_mixfile.h"
 #include "animtype.h"
+#include "armortypes.h"
 #include "builtype.h"
 #include "cell.h"
 #include "ccini.h"
@@ -295,7 +296,7 @@ bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
 		startup = true;
 		_ShapeChanges++;
 
-		Timer = control->FrameRate;
+		Timer = Frame_Rate(mouse);
 		Frame = 0;
 
 		MouseCursor->Set_Cursor(Get_Mouse_Hotspot(mouse), MouseShapes, Get_Mouse_Current_Frame(mouse, wsmall));
@@ -330,13 +331,13 @@ bool MouseClass::Override_Mouse_Shape(MouseType mouse, bool wsmall)
  *=============================================================================================*/
 void MouseClass::AI(KeyNumType &input, Point2D const & xy)
 {
-	MouseStruct const * control = &Control_For(CurrentMouseShape);
+	int const rate = Frame_Rate(CurrentMouseShape);
 
-	if (control->FrameRate && Timer == 0) {
+	if (rate && Timer == 0) {
 
 		Frame++;
-		Frame %= control->FrameCount;
-		Timer = control->FrameRate;
+		Frame %= Control_For(CurrentMouseShape).FrameCount;
+		Timer = rate;
 
 		MouseCursor->Set_Cursor(Get_Mouse_Hotspot(CurrentMouseShape), MouseShapes, Get_Mouse_Current_Frame(CurrentMouseShape, IsSmall));
 	}
@@ -788,6 +789,29 @@ MouseClass::MouseStruct const & MouseClass::Control_For(MouseType mouse)
 		return(MouseControl[MOUSE_NORMAL]);
 	}
 	return(MouseControl[mouse]);
+}
+
+
+// Yuri's Revenge shows only the first frame of a few cursors that have more; under
+// Ares rules those play through, as Ares does.
+int MouseClass::Frame_Rate(MouseType mouse)
+{
+	switch (mouse) {
+		case MOUSE_PARA_DROP:
+		case MOUSE_CHRONOSPHERE:
+		case MOUSE_IRON_CURTAIN:
+		case MOUSE_DETONATE:
+		case MOUSE_IVAN_BOMB:
+		case MOUSE_CURSOR_36:
+			if (Are_Ares_Rules()) {
+				return(4);
+			}
+			break;
+
+		default:
+			break;
+	}
+	return(Control_For(mouse).FrameRate);
 }
 
 
