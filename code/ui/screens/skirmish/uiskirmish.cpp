@@ -13,6 +13,7 @@
 
 #include "ui/rml/rmlview.h"
 #include "ui/uiclamp.h"
+#include "ui/uilobbyrows.h"
 #include "ui/screens/colorpick/uicolorpick.h"
 
 #include <algorithm>
@@ -660,11 +661,7 @@ void UISkirmishPresenterClass::Refresh(void)
 /// </summary>
 void UISkirmishPresenterClass::Take_Lobby_Rows(void)
 {
-	for (UISettingRow const & row : State.LobbyRows) {
-		if (row.Kind != UISettingRowKind::HEADING && !row.Locked && row.Key.starts_with(UI_SKIRMISH_LOBBY_KEY)) {
-			State.Lobby.Set(row.Key.substr(std::string_view(UI_SKIRMISH_LOBBY_KEY).size()), row.Value);
-		}
-	}
+	UI_Lobby_Take_Rows(State.LobbyRows, UI_SKIRMISH_LOBBY_KEY, State.Lobby);
 	Service.Settle_Lobby(State, false);
 	Settle_Slots();
 }

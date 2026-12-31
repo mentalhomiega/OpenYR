@@ -35,6 +35,7 @@ opents_add_test(SkirmishSetup
         ui/rml/rmlsettingpreview.cpp
         ui/rml/rmlsettingrows.cpp
         lobbymodes.cpp
+        ui/uilobbyrows.cpp
         ui/uisettingrows.cpp
         ui/rml/rmlsurface.cpp
         ui/rml/rmlsystem.cpp
