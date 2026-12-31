@@ -349,6 +349,9 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house)
 	// The oldest yard is home. A new one elsewhere does not move the base there.
 	if (house.ConYards.Count() > 0) {
 		house.Base.PlacementCenter = house.ConYards[0]->Get_Cell();
+	} else if (house.Base.PlacementCenter == Cell(0, 0)) {
+		// The computer took over for a player who had no yard left.
+		house.Base.PlacementCenter = house.Starting_Cell_Or_Default();
 	}
 	OreInReach = 0;
 	OreWorth = 0;
