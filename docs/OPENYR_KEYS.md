@@ -38,7 +38,7 @@ The From column says where a key comes from:
 
 - [Rules](#rules): 1263 entries
 - [Art](#art): 42 entries
-- [Client settings](#client-settings): 98 entries
+- [Client settings](#client-settings): 99 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 15 entries
 - [SPAWN.INI](#spawnini): 64 entries
@@ -1592,7 +1592,7 @@ SystemCursor=no
 | [`BitmapSystemFont`](../manual/content/keys/bitmapsystemfont--client-settings.md) | `no` | `BitmapSystemFont=yes` draws the lists, text boxes, tooltips, hotkey fields and group headings of the game's screens in the fixed-size bitmap face that Windows ships, the face the ... | OpenTS |
 | [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md) | `yes` | Draws a white cross over each cell where the building being placed cannot go. | OpenYR |
 | [`ClassicGameSpeeds`](../manual/content/keys/classicgamespeeds--client-settings.md) | `no` | `ClassicGameSpeeds=yes` makes a campaign mission and a skirmish run at the frame lengths of Yuri's Revenge's own single player game. | OpenYR |
-| [`CombatSelectionFirst`](../manual/content/keys/combatselectionfirst--client-settings.md) | `yes` | Whether a selection box or Select View that holds combat units leaves out the unarmed ones. | OpenYR |
+| [`CombatSelectionFirst`](../manual/content/keys/combatselectionfirst--client-settings.md) | `no` | Whether a selection box or Select View that holds combat units leaves out the unarmed ones. | OpenYR |
 | [`DebugMode`](../manual/content/keys/debugmode--client-settings.md) | `no` | `DebugMode=yes` turns on the debug cheat commands for single-player games, which are campaign and skirmish games. | OpenYR |
 | [`EvenPacing`](../manual/content/keys/evenpacing--client-settings.md) | `no` | `EvenPacing=yes` makes a network match smoother when the players' PCs do not run at exactly the same speed. | OpenYR |
 | [`FlatPlacementGrid`](../manual/content/keys/flatplacementgrid--client-settings.md) | `yes` | Whether the squares that show where a building can go are drawn flat in the modern interface style. | OpenYR |
@@ -1616,6 +1616,7 @@ SystemCursor=no
 | [`ReduceMotion`](../manual/content/keys/reducemotion--client-settings.md) | `no` | `ReduceMotion=yes` shows the modern build panel's alerts without movement. | OpenYR |
 | [`ScreenShake`](../manual/content/keys/screenshake--client-settings.md) | `yes` | `ScreenShake=yes` shakes the picture when a warhead or an ion blast detonates. | OpenYR |
 | [`ScriptedCameraZoom`](../manual/content/keys/scriptedcamerazoom.md) | `yes` | Zooms the map to the scene height while a scripted scene takes the input or moves the camera. | OpenYR |
+| [`SettingsRevision`](../manual/content/keys/settingsrevision--client-settings.md) | `0` | Marks which defaults a settings file was written with. | OpenYR |
 | [`ShiftQueueCount`](../manual/content/keys/shiftqueuecount--client-settings.md) | `5` | `ShiftQueueCount=` sets how many units one Shift-click on a unit or infantry cameo queues. | OpenYR |
 | [`ShowSidebarCounters`](../manual/content/keys/showsidebarcounters--client-settings.md) | `no` | `ShowSidebarCounters=yes` shows the power surplus and the harvesters at work beside the credits. | OpenYR |
 | [`SidebarOpacity`](../manual/content/keys/sidebaropacity--client-settings.md) | `40` | `SidebarOpacity=` sets how solid the modern build panel's background is, as a whole number of percent from 0 to 100. | OpenYR |
