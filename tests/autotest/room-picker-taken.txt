@@ -1,0 +1,30 @@
+; The color picker of the modern LAN room, with a computer player on Red: the color another player has is marked "(in use)", and one the picker refuses for being like it "(too close)".
+; Expected: the shot room-picker-taken marks Red "(in use)", Safe orange and Safe vermilion "(too close)".
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/room-picker-taken.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST|no such|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor side0 60
+ui wait 1500
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui wait 1500
+ui click swatch1
+ui wait 800
+ui press Red
+ui wait 300
+ui click picker-use
+ui wait 800
+ui shot room-picker-room
+ui click swatch0
+ui wait 1200
+ui shot room-picker-taken
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit
