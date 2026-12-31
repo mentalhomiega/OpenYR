@@ -266,6 +266,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `DebugString(format, ...)` | `dbgprint.h` | printf-style line in the debug log, the debugger and the console. A message that starts a line is time-stamped. |
 | `DebugStringNoPrefix(format, ...)` | `dbgprint.h` | The same without the stamp, for continuing a line. |
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
+| `Debug_Log_Settle(wait_ms)` | `dbgprint.h` | Writes the lines the log's own thread has not written yet. Call it before reading the log file and before `TerminateProcess` or `_exit`. Windows only. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
 | `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |

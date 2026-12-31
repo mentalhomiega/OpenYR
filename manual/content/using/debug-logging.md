@@ -27,6 +27,8 @@ The log stays beside the executable when [`-USERDIR`](/using/command-line/user-d
 
 At startup, the game deletes logs last written more than 14 days ago. A single log stops growing at 64 MB, and its last line then says that the size limit was reached.
 
+A thread of its own writes the file, so a line can reach the disk a moment after its time. A crash or hang report and the end of the game write what is left. Lines still waiting are lost when the process is ended from outside while the disk is not answering. If the disk refuses the writes, up to 1 MB of lines are kept and tried again, and a line in the log says how many messages are missing beyond that.
+
 ## What the log opens with
 
 Every log opens with the OpenTS wordmark and a banner that identifies the build. For example:
