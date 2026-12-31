@@ -52,7 +52,7 @@ class SaveStreamClass;
 class BaseNodeClass
 {
 	public:
-		BaseNodeClass(void) : Attempts(0) {};
+		BaseNodeClass(void) : Type(STRUCT_NONE), Attempts(0) {};
 		BaseNodeClass(StructType building, Cell cell) : Type(building), CellID(cell), Attempts(0) {};
 		bool operator == (BaseNodeClass const & node);
 		bool operator != (BaseNodeClass const & node);

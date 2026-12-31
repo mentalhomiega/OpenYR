@@ -23,7 +23,7 @@ struct CellNode {
 	 * the next one out. Every comparison operator weighs this alone, so the cell itself
 	 * has no say in the ordering.
 	 */
-	float Score;
+	float Score = 0.0f;
 
 	CellNode(void) {}
 

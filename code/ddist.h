@@ -17,7 +17,7 @@ class DiscreteDistributionClass
 		class DistributionObject
 		{
 			public:
-				DistributionObject(void) : Weight(0) {}
+				DistributionObject(void) : Object(), Weight(0) {}
 				DistributionObject(DistributionObject const & that) : Object(that.Object), Weight(that.Weight) {}
 				~DistributionObject(void) {} /// Declared rather than left implicit.
 

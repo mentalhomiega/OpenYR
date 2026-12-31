@@ -112,7 +112,7 @@ struct DeformPointStruct {
 	int Height;
 	bool Rigid;
 	bool Done;
-	bool CanForce;
+	bool CanForce = false;
 };
 
 

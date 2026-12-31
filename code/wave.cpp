@@ -192,6 +192,7 @@ WaveClass::WaveClass(Coord const & source_coord, Coord const & target_coord, Tec
 WaveClass::WaveClass(void) :
 	BASECLASS(),
 	Target(NULL),
+	Type(WAVE_SONIC),
 	IsWaveActive(true),
 	WaveEC(100),
 	WaveProgress(0),

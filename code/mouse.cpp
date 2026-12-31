@@ -472,7 +472,7 @@ bool MouseClass::Load(SaveStreamClass & stream)
 
 		Set_Map_Dimensions(PlayRect, 1, 0, false);
 
-		CellSubzones = new CellSubzoneStruct[CellZoneCount];
+		CellSubzones = new CellSubzoneStruct[CellZoneCount]();
 		CellZones = new CellZoneStruct[CellZoneCount];
 
 		for (i = 0; i < SUBZONE_COUNT; i++) {

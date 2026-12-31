@@ -184,7 +184,7 @@ class TargetClass : public xTargetClass
 {
 	public:
 
-		TargetClass(void) {Invalidate();}
+		TargetClass(void) {RTTI = RTTI_NONE; ID = 0;}
 
 		TargetClass(Cell const &cell);
 		TargetClass(Coord const &coord);

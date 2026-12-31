@@ -53,6 +53,7 @@
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "logic.h"
+#include "memfill.h"
 #include "misc.h"
 #include "mpscore.h"
 #include "msgbox.h"
@@ -754,6 +755,7 @@ bool Main_Loop(void)
 
 	Remember_Render_Coords();
 
+	Memory_Fill_Free_Stack();
 	Keep_Rounding_Mode();
 
 	/*

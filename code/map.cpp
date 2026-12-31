@@ -1407,7 +1407,8 @@ void MapClass::Fresh_Map(void)
 	CellZoneCount = (PlayRect.Width + PlayRect.Height + 1) * (PlayRect.Width + PlayRect.Height + 1);
 
 	CellZones = new CellZoneStruct[CellZoneCount];
-	CellSubzones = new CellSubzoneStruct[CellZoneCount];
+	// Cleared with the bytes no member covers, because Copy_Subzones saves the array as it lies in memory.
+	CellSubzones = new CellSubzoneStruct[CellZoneCount]();
 
 	Search.Update_Map_Dimensions(PlayRect);
 

@@ -37,7 +37,7 @@
 
 class RegionClass {
 	public:
-		RegionClass(void) {/*Threat = 0;*/};
+		RegionClass(void) : Threat(0) {};
 		~RegionClass(void) {};
 
 		int operator != (RegionClass const & region) {return(memcmp(this, &region, sizeof(RegionClass)));};
