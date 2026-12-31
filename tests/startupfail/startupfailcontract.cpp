@@ -47,6 +47,10 @@ int main()
 	Startup_Failure_Missing("LANGMD.MIX");
 	Check(Startup_Failure_Missing_File() == "RA2MD.MIX", "the first missing file is the one kept");
 
+	Check(Startup_Missing_Archive([](char const *) { return(true); }).empty(), "no archive is named when all are there");
+	Check(Startup_Missing_Archive([](char const * name) { return(std::string(name) != "LANGUAGE.MIX"); }) == "LANGUAGE.MIX", "an absent archive is named");
+	Check(Startup_Missing_Archive([](char const *) { return(false); }) == "RA2MD.MIX", "the main archive is named first");
+
 	std::string const message = Startup_Failure_Message(Startup_Failure_Missing_File(), "C:/Games/OpenYR/", "C:/Games/OpenYR/DEBUG.LOG", true, true);
 	Check(Has(message, "RA2MD.MIX"), "the message names the missing file");
 	Check(Has(message, "C:/Games/OpenYR/"), "the message names the folder searched");
