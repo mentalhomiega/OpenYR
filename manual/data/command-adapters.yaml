@@ -316,6 +316,8 @@ fixed_exclusions:
     reason: The PCX capture branch is excluded from current builds by OBSOLETE.
   - site: { file: code/debug.cpp, function: Debug_Key, expression: KN_GRAVE, guard: _DEBUG }
     reason: The active case has no behavior; its former explosion code is commented out.
+  - site: { file: code/init.cpp, function: Type_Select_Click, expression: KN_NONE }
+    reason: Marks an empty key slot of the select-by-type command, whose binding is catalogued.
   - site: { file: code/mainloop.cpp, function: Keyboard_Process, expression: KN_NONE }
     reason: Input sentinel, not a player control.
   - site: { file: code/mainloop.cpp, function: Keyboard_Process, expression: KN_ESC }

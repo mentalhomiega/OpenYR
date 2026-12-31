@@ -67,7 +67,7 @@ FleetClass::ShipsType FleetClass::Ships(HouseClass const & house) const
 	ShipsType ships;
 	for (int index = 0; index < Units.Count(); index++) {
 		UnitClass & ship = *Units[index];
-		if (ship.House == &house && AdvancedAIRoles::Is_Ship(*ship.Class) && ship.IsActive && !ship.IsInLimbo && ship.Strength > 0 && ship.Team == NULL && AdvancedAIRoles::Is_Fighter(*ship.Class)) {
+		if (AdvancedAIRoles::Is_Ship(*ship.Class) && Takes_Orders(house, ship) && ship.Team == NULL && AdvancedAIRoles::Is_Fighter(*ship.Class)) {
 			ships.push_back(&ship);
 		}
 	}

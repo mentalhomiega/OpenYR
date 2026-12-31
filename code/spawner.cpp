@@ -237,7 +237,12 @@ static void Spawner_Seat_Computers(void)
 
 static void Spawner_Bind_Machine_Settings(void)
 {
-	Options.GameSpeed = SpawnConfig.GameSpeed;
+	if (Session.Type == GAME_NORMAL) {
+		// The missions after a loaded one go on at this speed too.
+		Options.GameSpeed = SpawnConfig.GameSpeed;
+	} else {
+		Options.Play_Match_At(SpawnConfig.GameSpeed);
+	}
 	Session.PlayMovies = SpawnConfig.PlayMoviesInMultiplayer;
 	Session.ConnTimeout = SpawnConfig.ConnTimeout;
 	Session.ReconnectTimeout = SpawnConfig.ReconnectTimeout;
@@ -673,7 +678,7 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 			UTF8::Copy(Session.Computers[seat]->Name, sizeof(Session.Computers[seat]->Name), Computer_AI_Name(ai.For_Seat(seat)));
 		}
 	}
-	Options.GameSpeed = config.GameSpeed;
+	Options.Play_Match_At(config.GameSpeed);
 
 	bool found = false;
 	MPMode_Load();
@@ -790,6 +795,9 @@ std::string Spawner_Describe_Session(void)
 		slot.Occupancy = human ? SpawnerConfigClass::OccupancyType::Human : SpawnerConfigClass::OccupancyType::Computer;
 		if (!human && Session.Options.ComputerAI.Seats[index - humans] != ComputerAIChoiceType::FOLLOW_ALL) {
 			slot.ComputerAI = Session.Options.ComputerAI.For_Seat(index - humans);
+		}
+		if (!human) {
+			slot.ComputerStyle = Session.Options.ComputerAI.Style_For_Seat(index - humans);
 		}
 		if (!human && index - humans >= Session.Computers.Count()) {
 			continue;
@@ -946,6 +954,7 @@ void Spawner_Release(void)
 	Session.PrefColor = MenuState.PrefColor;
 	Session.CustomColor = MenuState.CustomColor;
 	Session.PrefCustomColor = MenuState.PrefCustomColor;
+	Options.Give_Back_Game_Speed();
 	Options.GameSpeed = MenuState.GameSpeed;
 	BuildLevel = MenuState.BuildLevel;
 	CustomSeed = MenuState.CustomSeed;
@@ -1045,6 +1054,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	RAMFileClass launch_file(launch_text.data(), static_cast<int>(launch_text.size()));
 	ini.Load(launch_file, false);
 	SpawnConfig.Read_INI(ini);
+	SpawnConfig.PeopleHere = AutoTest_Active() && ini.Get_Bool("Settings", "PeopleHere", false);
 	Spawner_Log_Unread(SpawnConfig);
 
 	SpawnerConfigClass::LaunchType const launch_type = SpawnConfig.Launch_Type();

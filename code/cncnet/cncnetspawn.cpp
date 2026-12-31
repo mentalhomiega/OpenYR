@@ -23,6 +23,7 @@
 #include <cstdlib>
 #include <set>
 #include <string_view>
+#include <utility>
 
 
 namespace {
@@ -438,14 +439,23 @@ std::string CnCNet_Spawn_Ini(CnCNetMatchType const & match, std::map<std::string
 	computer_section("HouseHandicaps", [](ComputerSeatType const & seat) {
 		return(seat.Level == ComputerSeatType::LEVEL_OF_MATCH ? -1 : Opposite_Difficulty(seat.Level));
 	});
-	if (computer_ai != ComputerAIChoiceType(computer_ai.All)) {
-		ini += "\n[HouseComputerAI]\n";
+	// A section for what single seats have, left out when none does. text gives a seat's entry, empty for none.
+	auto const seat_section = [&](char const * name, auto text) {
+		std::string header = std::string("\n[") + name + "]\n";
 		for (std::size_t seat = 0; seat + sorted.size() < computer_ai.Seats.size(); ++seat) {
-			if (computer_ai.Seats[seat] != ComputerAIChoiceType::FOLLOW_ALL) {
-				line("Multi" + std::to_string(sorted.size() + seat + 1), Computer_AI_Key(computer_ai.For_Seat(static_cast<int>(seat))));
+			std::string const entry = text(static_cast<int>(seat));
+			if (!entry.empty()) {
+				ini += std::exchange(header, std::string());
+				line("Multi" + std::to_string(sorted.size() + seat + 1), entry);
 			}
 		}
-	}
+	};
+	seat_section("HouseComputerAI", [&](int seat) {
+		return(std::string(computer_ai.Seats[seat] != ComputerAIChoiceType::FOLLOW_ALL ? Computer_AI_Key(computer_ai.For_Seat(seat)) : ""));
+	});
+	seat_section("HouseComputerStyle", [&](int seat) {
+		return(std::string(computer_ai.Has_Style(seat) ? Play_Style_Choice_Key(computer_ai.Style_For_Seat(seat)) : ""));
+	});
 
 	std::vector<int> teams;
 	for (CnCNetMatchSeatType const * seat : sorted) {

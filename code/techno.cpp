@@ -8912,9 +8912,9 @@ void TechnoClass::Pay_Bounty(TechnoClass * source) const
 void TechnoClass::Record_The_Kill(TechnoClass * source)
 {
 	int points = TClass->Cost_Of(House);
+	TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
 
 	if (AutoTest_Active() && AutoTest_Loss_Logging()) {
-		TechnoClass const * const launcher = source != NULL && source->SpawnOwner != NULL ? source->SpawnOwner : source;
 		DebugString("AUTOTEST loss %d %s cost %d at %d,%d by %d %s frame %d\n", House->HeapID, TClass->Name(), points, PositionCell.X, PositionCell.Y,
 			source != NULL ? source->House->HeapID : -1, launcher != NULL ? launcher->TClass->Name() : "-", Frame);
 	}
@@ -8925,7 +8925,7 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 		}
 	}
 	if (source != NULL && source->House->AdvancedAI != nullptr && !source->House->Is_Ally(House)) {
-		source->House->AdvancedAI->Remember_Kill(*(source->SpawnOwner != NULL ? source->SpawnOwner : source)->TClass, TClass->Raw_Cost());
+		source->House->AdvancedAI->Remember_Kill(*launcher->TClass, TClass->Raw_Cost());
 		if (RTTI != RTTI_BUILDING) {
 			source->House->AdvancedAI->Remember_Enemy_Loss(*House, TClass->Raw_Cost());
 		}
@@ -9063,9 +9063,7 @@ void TechnoClass::Spring_Kill_Events(bool credited)
 /// <param name="house">The house credited with the kill when no object is, or NULL.</param>
 void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass const * house)
 {
-	if (IsActive && Tag != NULL && Tag->Has_Event(TEVENT_DESTROYED_BY_HOUSE)) {
-		Tag->Spring(TEVENT_DESTROYED_BY_HOUSE, this, CELL_NONE, false, source, house);
-	}
+	Spring_Tag_If_Waiting(*this, TEVENT_DESTROYED_BY_HOUSE, source, house);
 }
 
 
@@ -11691,13 +11689,17 @@ void TechnoClass::Base_Is_Attacked(TechnoClass const * enemy)
 			return;
 		}
 
+		auto const can_reach = [foot](TechnoClass const & object) {
+			return(Map.Is_Same_Cell_Zone(foot->Destination_Coord().As_Cell(), object.Destination_Coord().As_Cell(), foot->TClass->MZone, foot->Is_Moving_Onto_Bridge(), false, false));
+		};
+
 		/*
 		**	Don't try to help if the building is on another planet.
 		*/
-		if (!Map.Is_Same_Cell_Zone(foot->Destination_Coord().As_Cell(), Destination_Coord().As_Cell(), foot->TClass->MZone, foot->Is_Moving_Onto_Bridge(), false, false)) return;
+		if (!can_reach(*this)) return;
 
 		// A launcher fires from afar, so the defender must be able to drive up to it. A ship is out of reach of a tank.
-		if (launched && !flyer && !Map.Is_Same_Cell_Zone(foot->Destination_Coord().As_Cell(), enemy->Destination_Coord().As_Cell(), foot->TClass->MZone, foot->Is_Moving_Onto_Bridge(), false, false)) return;
+		if (launched && !flyer && !can_reach(*enemy)) return;
 
 		/*
 		**	Find the amount of threat that this unit can apply to the

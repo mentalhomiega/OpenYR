@@ -115,6 +115,10 @@
 #include "replay.h"
 
 
+// Goes up when a default changes that older settings files hold as a value, so that Load_Settings can move them over once.
+static int const SETTINGS_REVISION = 1;
+
+
 static char const * On_Off(bool value)
 {
 	return(value ? "ON" : "OFF");
@@ -206,6 +210,7 @@ void OptionsClass::Save_Seen_Movies(void) const
 OptionsClass::OptionsClass(void) :
 	Difficulty(DIFF_NORMAL),
 	GameSpeed(3),
+	OwnGameSpeed(-1),
 	ScrollRate(3),
 	SoundVolume(.7f),
 	VoiceVolume(1.0f),
@@ -237,7 +242,7 @@ OptionsClass::OptionsClass(void) :
 	ToolTips(true),
 	AircraftBodyPick(true),
 	PrioritySelectionFiltering(true),
-	CombatSelectionFirst(true),
+	CombatSelectionFirst(false),
 	FlatPlacementGrid(true),
 	ShowSidebarCounters(false),
 	SupportPowersTab(true),
@@ -787,6 +792,10 @@ void OptionsClass::Load_Settings(void)
 	if (!ConfigINI.Is_Present("Audio", "LobbyAlerts") && !ConfigINI.Get_Bool("Audio", "LobbySounds", true)) {
 		LobbyAlerts = (int)LobbyAlertMode::OFF;
 	}
+	// Every save writes every setting, so an older file holds yes from the time when that was the default.
+	if (ConfigINI.Get_Int("Options", "SettingsRevision", 0) < 1) {
+		CombatSelectionFirst = false;
+	}
 	Hud_Settings_Load(ConfigINI, HudElements);
 
 	char highlightsname[16];
@@ -947,7 +956,8 @@ void OptionsClass::Save_Settings (void)
 	/*
 	**	Save Options settings
 	*/
-	ConfigINI.Put_Int("Options", "GameSpeed", GameSpeed);
+	ConfigINI.Put_Int("Options", "SettingsRevision", SETTINGS_REVISION);
+	ConfigINI.Put_Int("Options", "GameSpeed", OwnGameSpeed >= 0 ? OwnGameSpeed : GameSpeed);
 	ConfigINI.Put_Int("Options", "Difficulty", Difficulty);
 	ConfigINI.Put_String("Options", "LastMission", LastMission.c_str());
 	ConfigINI.Put_Int("Options", "ScrollMethod", ScrollMethod);
@@ -1058,6 +1068,28 @@ void OptionsClass::Set(void)
 	Set_Custom_Music(CustomMusic);
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);
+}
+
+
+/// <summary>
+/// Plays the match that is starting at the speed its lobby set. The player's own speed is kept for the missions after it
+/// and is the one saved with the settings.
+/// </summary>
+void OptionsClass::Play_Match_At(int speed)
+{
+	if (OwnGameSpeed < 0) {
+		OwnGameSpeed = GameSpeed;
+	}
+	GameSpeed = speed;
+}
+
+
+void OptionsClass::Give_Back_Game_Speed(void)
+{
+	if (OwnGameSpeed >= 0) {
+		GameSpeed = OwnGameSpeed;
+	}
+	OwnGameSpeed = -1;
 }
 
 

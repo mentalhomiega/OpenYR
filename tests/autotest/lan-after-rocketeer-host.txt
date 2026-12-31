@@ -1,0 +1,50 @@
+; The host of a LAN match who left a skirmish with a Rocketeer in the air first. A flying Rocketeer draws random numbers as the old game is taken down
+; (see game-after-flying-rocketeer.txt), and the match must not start with them. The script starts a skirmish, sends a Rocketeer flying, leaves, hosts a LAN
+; game with one computer player for lan-after-game-guest.txt and starts it. Expected: both logs say "starts with the same state" and "after game frame 900",
+; and none says "out of sync". Before the fix the computer player had another country on each machine and the match was out of sync at frame 10.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/lan-after-rocketeer-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Filter "StartState|out of sync|after game|airborne|Exception" -Settings "[Options]<newline>SyncLog=yes<newline>[LAN]<newline>Map=XMP03T4.MAP<newline>[Skirmish]<newline>Map=XMP03T4.MAP<newline>Units=5<newline>Credits=10000<newline>Tech=10<newline>Speed=5<newline>Bases=1<newline>Crates=1<newline>Bridges=1<newline>Redeploy=1<newline>ShortGame=1<newline>SuperWeapons=1<newline>Slot1=0,2,0,0,0,0<newline>Slot2=4,8,1,1,0,0"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1 (see above); the guest runs lan-after-game-guest.txt from a copy of the build folder (-BinDir), started together with the host.
+ui waitfor backdrop 60
+ui waitbutton Single Player 60
+ui wait 1000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+110 grantunit JUMPJET 141 85
+140 move JUMPJET 160 100
+190 airborne JUMPJET
+200 command Options
+200 waitgame 100000
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor ok 120
+ui wait 1000
+ui click cancel
+ui waitfor backdrop
+ui waitbutton Back
+ui press Back
+ui wait 1000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor swatch0 60
+ui wait 1000
+ui waittext seats|Guesty 240
+ui wait 12000
+ui text #seats
+ui click go
+ui wait 3000
+900 log after game frame 900
+1200 quit

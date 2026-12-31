@@ -1,0 +1,8 @@
+; The INI check on its own thread, as players have it: the mod's rules overlay is checked at the start and again after a reload.
+; Expected, twice: three findings of inicheck-thread/rules.ini and then their count, with no other line between them, and "3 findings, 0 sections not checked". Each
+; reload is followed by "iniwait".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/inicheck-thread.txt -Mods src-agent145/tests/autotest/inicheck-thread -Seconds 90 -Settings "[IniCheck]`nBackgroundInTests=yes" -Filter "INI check: .*inicheck-thread|AUTOTEST   (iniwait|reload)|AUTOTEST quit|Exception"
+20 iniwait
+30 reload
+31 iniwait
+40 quit

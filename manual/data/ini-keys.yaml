@@ -13810,7 +13810,7 @@ CombatSelectionFirst:
     value_type: boolean
     status: generated
     _provenance:
-      default_candidate: 'yes'
+      default_candidate: 'no'
       declared_in: OptionsClass
       member: CombatSelectionFirst
       source: code/optionsettings.cpp
@@ -16663,7 +16663,7 @@ CustomPalette:
       kind: identifier
       source: object-type
     value_type: string
-    status: needs_review
+    status: generated
     _provenance:
       default_candidate: null
       declared_in: AnimTypeClass
@@ -16671,20 +16671,6 @@ CustomPalette:
       source: code/animtype.cpp
       guard: null
     level: AnimTypeClass
-  - applies_to: *id038
-    file: art.ini
-    section:
-      kind: image
-      fallback: object-type
-    value_type: string
-    status: needs_review
-    _provenance:
-      default_candidate: null
-      declared_in: ParticleTypeClass
-      member: PaletteName
-      source: code/ptype.cpp
-      guard: null
-    level: ParticleTypeClass
 CustomRotor:
   key: CustomRotor
   scopes:
@@ -53654,6 +53640,24 @@ SetName:
       source: code/isotype.cpp
       guard: null
     level: IsometricTileTypeClass
+SettingsRevision:
+  key: SettingsRevision
+  scopes:
+  - applies_to:
+    - client settings
+    file: ra2md.ini
+    section:
+      kind: literal
+      name: Options
+    value_type: integer
+    status: generated
+    _provenance:
+      default_candidate: '0'
+      declared_in: OptionsClass
+      member: null
+      source: code/options.cpp
+      guard: null
+    level: OptionsClass
 Shadow:
   key: Shadow
   scopes:

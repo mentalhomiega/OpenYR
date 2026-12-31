@@ -88,7 +88,7 @@ Multi2=1
 
 `Side` and the `HouseCountries` entries are country numbers, counted from 0 in the order of the rules' `[Countries]` list. In the stock rules they are 0 America, 1 Korea, 2 France, 3 Germany, 4 Great Britain, 5 Libya, 6 Iraq, 7 Cuba, 8 Russia and 9 Yuri. [The launch file page](manual/content/formats/spawn-ini.md) lists every key.
 
-The scripts in `tests/campaign` win a mission by forcing whatever the map's triggers wait for.
+The scripts in `tests/campaign` win a mission: the `-play` and Red Alert 2 ones by orders, the others by forcing whatever the map's triggers wait for.
 They do not replace a person playing it through.
 
 ## Building

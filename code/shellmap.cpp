@@ -81,6 +81,8 @@ struct SessionPart
 	bool GameRunning = true;
 	int BuildLevel = 10;
 	HouseClass * PlayerPtr = nullptr;
+	// The battle is watched by an observer, who sees the whole map; the games started over it are not.
+	int ObiWan = 0;
 };
 
 SessionPart Battle;
@@ -163,6 +165,7 @@ void Take(SessionPart & part)
 	part.GameRunning = GameActive;
 	part.BuildLevel = BuildLevel;
 	part.PlayerPtr = PlayerPtr;
+	part.ObiWan = Session.ObiWan;
 }
 
 
@@ -180,6 +183,7 @@ void Give(SessionPart const & part)
 	GameActive = part.GameRunning;
 	BuildLevel = part.BuildLevel;
 	PlayerPtr = part.PlayerPtr;
+	Session.ObiWan = part.ObiWan;
 }
 
 

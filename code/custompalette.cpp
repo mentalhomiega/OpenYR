@@ -176,6 +176,14 @@ static std::string const & Kept_Palette_File_Name(std::string const & filename)
 }
 
 
+// The list of schemes is built again for each scenario, so a scheme's place in it does not name its colour.
+static int Colour_Key(ColorScheme const & scheme)
+{
+	HSVClass hsv = scheme.HSV;
+	return((hsv.Get_Hue() << 16) | (hsv.Get_Saturation() << 8) | hsv.Get_Value());
+}
+
+
 ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme const & house, int red, int green, int blue)
 {
 	if (filename.empty() || Scen == NULL || VisibleSurface == NULL || house.Converter == NULL) {
@@ -190,9 +198,8 @@ ConvertClass * Palette_Scheme_Drawer(std::string const & filename, ColorScheme c
 	int light_blue = NORMAL_LIGHT;
 	house.Converter->Get_Tint(light_red, light_green, light_blue);
 
-	// The list of schemes is built again for each scenario, so a scheme's place in it does not name its colour.
 	HSVClass hsv = house.HSV;
-	int const colour = (hsv.Get_Hue() << 16) | (hsv.Get_Saturation() << 8) | hsv.Get_Value();
+	int const colour = Colour_Key(house);
 	auto const plain_key = std::make_tuple(name, colour, house.IntensityLevels, light_red, light_green, light_blue, 0, 0, 0);
 	auto found = PaletteSchemes.find(plain_key);
 	if (found == PaletteSchemes.end()) {
@@ -251,9 +258,7 @@ int Scheme_Drawer_Source(ConvertClass const * drawer, std::string & filename)
 	for (auto const & [key, entry] : PaletteSchemes) {
 		if (entry != nullptr && entry->drawer.get() == drawer) {
 			for (int index = 0; index < ColorSchemes.Count(); index++) {
-				HSVClass hsv = ColorSchemes[index]->HSV;
-				int const colour = (hsv.Get_Hue() << 16) | (hsv.Get_Saturation() << 8) | hsv.Get_Value();
-				if (colour == std::get<1>(key) && ColorSchemes[index]->IntensityLevels == std::get<2>(key)) {
+				if (Colour_Key(*ColorSchemes[index]) == std::get<1>(key) && ColorSchemes[index]->IntensityLevels == std::get<2>(key)) {
 					filename = std::get<0>(key);
 					return(index);
 				}

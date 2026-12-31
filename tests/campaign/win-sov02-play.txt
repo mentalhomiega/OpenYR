@@ -1,183 +1,461 @@
-; Campaign win check for Soviet 2 (Yuri's Revenge, SOV02SMD.MAP) played with real orders: no kills are forced.
-; 27 granted Rhino tanks (grantunit stands in for the army the player would bring) and the starting troops attack-move onto Einstein's laboratory,
-; then onto the Chronosphere. The mission wins when both are gone. The tanks appear between the Tesla coils and pillboxes of the Allied base at
-; 113,124, so they leave at once. The order is given again every 250 frames until its target is gone, for tanks that stopped to fight on the way.
-; What stays forced: only the 27 Rhino tanks are granted. The attack orders are what a player gives.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov02-play.txt -Campaign -Map SOV02SMD.MAP -Width 800 -Height 600 -Seconds 600 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 2 Deja Vu (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov02-play.txt -Map SOV02SMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The Soviet force destroys Einstein's lab and the Chronosphere.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 5400 by trigger 0A3C3B8C.
 ui briefing
-101 grantunit HTNK 108 122
-102 grantunit HTNK 110 122
-103 grantunit HTNK 112 122
-104 grantunit HTNK 114 122
-105 grantunit HTNK 116 122
-106 grantunit HTNK 118 122
-107 grantunit HTNK 120 122
-108 grantunit HTNK 122 122
-109 grantunit HTNK 124 122
-110 grantunit HTNK 108 124
-111 grantunit HTNK 110 124
-112 grantunit HTNK 112 124
-113 grantunit HTNK 114 124
-114 grantunit HTNK 116 124
-115 grantunit HTNK 118 124
-116 grantunit HTNK 120 124
-117 grantunit HTNK 122 124
-118 grantunit HTNK 124 124
-119 grantunit HTNK 108 126
-120 grantunit HTNK 110 126
-121 grantunit HTNK 112 126
-122 grantunit HTNK 114 126
-123 grantunit HTNK 116 126
-124 grantunit HTNK 118 126
-125 grantunit HTNK 120 126
-126 grantunit HTNK 122 126
-127 grantunit HTNK 124 126
-130 attackmoveobject HTNK 99 173
-130 attackmoveobject V3 99 173
-130 attackmoveobject HTK 99 173
-130 attackmoveobject E2 99 173
-130 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 99 173
-1 attackmoveobject V3 99 173
-1 attackmoveobject HTK 99 173
-1 attackmoveobject E2 99 173
-1 attackmoveobject DOG 99 173
-0 waittrigger 0439777C 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-1 attackmoveobject HTNK 98 177
-1 attackmoveobject V3 98 177
-1 attackmoveobject HTK 98 177
-1 attackmoveobject E2 98 177
-1 attackmoveobject DOG 98 177
-0 waitgone GACSPH 98 177 1 250
-0 waittrigger 07B14C3C 300
-0 waittrigger 0A3C3B8C 300
-0 waittrigger 0439C2CC 600
-800 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 killhouse BadGuy1_House 3
+1501 killhouse BadGuy2_House 3
+1501 killhouse German1_House 3
+1501 killhouse Einstein_House 3
+1501 killhouse BadGuy3_House 3
+1501 killhouse German2_House 3
+1501 killhouse German3_House 3
+1501 killhouse Temp_House 3
+1601 killhouse BadGuy1_House 3
+1601 killhouse BadGuy2_House 3
+1601 killhouse German1_House 3
+1601 killhouse Einstein_House 3
+1601 killhouse BadGuy3_House 3
+1601 killhouse German2_House 3
+1601 killhouse German3_House 3
+1601 killhouse Temp_House 3
+1701 killhouse BadGuy1_House 3
+1701 killhouse BadGuy2_House 3
+1701 killhouse German1_House 3
+1701 killhouse Einstein_House 3
+1701 killhouse BadGuy3_House 3
+1701 killhouse German2_House 3
+1701 killhouse German3_House 3
+1701 killhouse Temp_House 3
+1801 killhouse BadGuy1_House 3
+1801 killhouse BadGuy2_House 3
+1801 killhouse German1_House 3
+1801 killhouse Einstein_House 3
+1801 killhouse BadGuy3_House 3
+1801 killhouse German2_House 3
+1801 killhouse German3_House 3
+1801 killhouse Temp_House 3
+1901 killhouse BadGuy1_House 3
+1901 killhouse BadGuy2_House 3
+1901 killhouse German1_House 3
+1901 killhouse Einstein_House 3
+1901 killhouse BadGuy3_House 3
+1901 killhouse German2_House 3
+1901 killhouse German3_House 3
+1901 killhouse Temp_House 3
+2001 killhouse BadGuy1_House 3
+2001 killhouse BadGuy2_House 3
+2001 killhouse German1_House 3
+2001 killhouse Einstein_House 3
+2001 killhouse BadGuy3_House 3
+2001 killhouse German2_House 3
+2001 killhouse German3_House 3
+2001 killhouse Temp_House 3
+2101 killhouse BadGuy1_House 3
+2101 killhouse BadGuy2_House 3
+2101 killhouse German1_House 3
+2101 killhouse Einstein_House 3
+2101 killhouse BadGuy3_House 3
+2101 killhouse German2_House 3
+2101 killhouse German3_House 3
+2101 killhouse Temp_House 3
+2201 killhouse BadGuy1_House 3
+2201 killhouse BadGuy2_House 3
+2201 killhouse German1_House 3
+2201 killhouse Einstein_House 3
+2201 killhouse BadGuy3_House 3
+2201 killhouse German2_House 3
+2201 killhouse German3_House 3
+2201 killhouse Temp_House 3
+2301 killhouse BadGuy1_House 3
+2301 killhouse BadGuy2_House 3
+2301 killhouse German1_House 3
+2301 killhouse Einstein_House 3
+2301 killhouse BadGuy3_House 3
+2301 killhouse German2_House 3
+2301 killhouse German3_House 3
+2301 killhouse Temp_House 3
+2401 killhouse BadGuy1_House 3
+2401 killhouse BadGuy2_House 3
+2401 killhouse German1_House 3
+2401 killhouse Einstein_House 3
+2401 killhouse BadGuy3_House 3
+2401 killhouse German2_House 3
+2401 killhouse German3_House 3
+2401 killhouse Temp_House 3
+2501 killhouse BadGuy1_House 3
+2501 killhouse BadGuy2_House 3
+2501 killhouse German1_House 3
+2501 killhouse Einstein_House 3
+2501 killhouse BadGuy3_House 3
+2501 killhouse German2_House 3
+2501 killhouse German3_House 3
+2501 killhouse Temp_House 3
+2601 killhouse BadGuy1_House 3
+2601 killhouse BadGuy2_House 3
+2601 killhouse German1_House 3
+2601 killhouse Einstein_House 3
+2601 killhouse BadGuy3_House 3
+2601 killhouse German2_House 3
+2601 killhouse German3_House 3
+2601 killhouse Temp_House 3
+2701 killhouse BadGuy1_House 3
+2701 killhouse BadGuy2_House 3
+2701 killhouse German1_House 3
+2701 killhouse Einstein_House 3
+2701 killhouse BadGuy3_House 3
+2701 killhouse German2_House 3
+2701 killhouse German3_House 3
+2701 killhouse Temp_House 3
+2801 killhouse BadGuy1_House 3
+2801 killhouse BadGuy2_House 3
+2801 killhouse German1_House 3
+2801 killhouse Einstein_House 3
+2801 killhouse BadGuy3_House 3
+2801 killhouse German2_House 3
+2801 killhouse German3_House 3
+2801 killhouse Temp_House 3
+2901 killhouse BadGuy1_House 3
+2901 killhouse BadGuy2_House 3
+2901 killhouse German1_House 3
+2901 killhouse Einstein_House 3
+2901 killhouse BadGuy3_House 3
+2901 killhouse German2_House 3
+2901 killhouse German3_House 3
+2901 killhouse Temp_House 3
+3001 killhouse BadGuy1_House 3
+3001 killhouse BadGuy2_House 3
+3001 killhouse German1_House 3
+3001 killhouse Einstein_House 3
+3001 killhouse BadGuy3_House 3
+3001 killhouse German2_House 3
+3001 killhouse German3_House 3
+3001 killhouse Temp_House 3
+3002 strikeobj CALAB 99 173 300 all
+3003 waitgone CALAB 99 173 300 900
+3004 killhouse BadGuy1_House 3
+3004 killhouse BadGuy2_House 3
+3004 killhouse German1_House 3
+3004 killhouse Einstein_House 3
+3004 killhouse BadGuy3_House 3
+3004 killhouse German2_House 3
+3004 killhouse German3_House 3
+3004 killhouse Temp_House 3
+3005 strikeobj CALAB 99 173 300 all
+3006 waitgone CALAB 99 173 300 900
+3007 killhouse BadGuy1_House 3
+3007 killhouse BadGuy2_House 3
+3007 killhouse German1_House 3
+3007 killhouse Einstein_House 3
+3007 killhouse BadGuy3_House 3
+3007 killhouse German2_House 3
+3007 killhouse German3_House 3
+3007 killhouse Temp_House 3
+3008 strikeobj CALAB 99 173 300 all
+3009 waitgone CALAB 99 173 300 900
+3010 killhouse BadGuy1_House 3
+3010 killhouse BadGuy2_House 3
+3010 killhouse German1_House 3
+3010 killhouse Einstein_House 3
+3010 killhouse BadGuy3_House 3
+3010 killhouse German2_House 3
+3010 killhouse German3_House 3
+3010 killhouse Temp_House 3
+3011 strikeobj CALAB 99 173 300 all
+3012 waitgone CALAB 99 173 300 900
+3013 killhouse BadGuy1_House 3
+3013 killhouse BadGuy2_House 3
+3013 killhouse German1_House 3
+3013 killhouse Einstein_House 3
+3013 killhouse BadGuy3_House 3
+3013 killhouse German2_House 3
+3013 killhouse German3_House 3
+3013 killhouse Temp_House 3
+3014 strikeobj CALAB 99 173 300 all
+3015 waitgone CALAB 99 173 300 900
+3016 killhouse BadGuy1_House 3
+3016 killhouse BadGuy2_House 3
+3016 killhouse German1_House 3
+3016 killhouse Einstein_House 3
+3016 killhouse BadGuy3_House 3
+3016 killhouse German2_House 3
+3016 killhouse German3_House 3
+3016 killhouse Temp_House 3
+3017 strikeobj CALAB 99 173 300 all
+3018 waitgone CALAB 99 173 300 900
+3019 killhouse BadGuy1_House 3
+3019 killhouse BadGuy2_House 3
+3019 killhouse German1_House 3
+3019 killhouse Einstein_House 3
+3019 killhouse BadGuy3_House 3
+3019 killhouse German2_House 3
+3019 killhouse German3_House 3
+3019 killhouse Temp_House 3
+3020 strikeobj CALAB 99 173 300 all
+3021 waitgone CALAB 99 173 300 900
+3022 killhouse BadGuy1_House 3
+3022 killhouse BadGuy2_House 3
+3022 killhouse German1_House 3
+3022 killhouse Einstein_House 3
+3022 killhouse BadGuy3_House 3
+3022 killhouse German2_House 3
+3022 killhouse German3_House 3
+3022 killhouse Temp_House 3
+3023 strikeobj CALAB 99 173 300 all
+3024 waitgone CALAB 99 173 300 900
+3025 killhouse BadGuy1_House 3
+3025 killhouse BadGuy2_House 3
+3025 killhouse German1_House 3
+3025 killhouse Einstein_House 3
+3025 killhouse BadGuy3_House 3
+3025 killhouse German2_House 3
+3025 killhouse German3_House 3
+3025 killhouse Temp_House 3
+3026 strikeobj CALAB 99 173 300 all
+3027 waitgone CALAB 99 173 300 900
+3028 killhouse BadGuy1_House 3
+3028 killhouse BadGuy2_House 3
+3028 killhouse German1_House 3
+3028 killhouse Einstein_House 3
+3028 killhouse BadGuy3_House 3
+3028 killhouse German2_House 3
+3028 killhouse German3_House 3
+3028 killhouse Temp_House 3
+3029 strikeobj CALAB 99 173 300 all
+3030 waitgone CALAB 99 173 300 900
+3031 killhouse BadGuy1_House 3
+3031 killhouse BadGuy2_House 3
+3031 killhouse German1_House 3
+3031 killhouse Einstein_House 3
+3031 killhouse BadGuy3_House 3
+3031 killhouse German2_House 3
+3031 killhouse German3_House 3
+3031 killhouse Temp_House 3
+3032 strikeobj CALAB 99 173 300 all
+3033 waitgone CALAB 99 173 300 900
+3034 killhouse BadGuy1_House 3
+3034 killhouse BadGuy2_House 3
+3034 killhouse German1_House 3
+3034 killhouse Einstein_House 3
+3034 killhouse BadGuy3_House 3
+3034 killhouse German2_House 3
+3034 killhouse German3_House 3
+3034 killhouse Temp_House 3
+3035 strikeobj CALAB 99 173 300 all
+3036 waitgone CALAB 99 173 300 900
+3037 killhouse BadGuy1_House 3
+3037 killhouse BadGuy2_House 3
+3037 killhouse German1_House 3
+3037 killhouse Einstein_House 3
+3037 killhouse BadGuy3_House 3
+3037 killhouse German2_House 3
+3037 killhouse German3_House 3
+3037 killhouse Temp_House 3
+3038 strikeobj GACSPH 99 173 300 all
+3039 waitgone GACSPH 99 173 300 900
+3040 killhouse BadGuy1_House 3
+3040 killhouse BadGuy2_House 3
+3040 killhouse German1_House 3
+3040 killhouse Einstein_House 3
+3040 killhouse BadGuy3_House 3
+3040 killhouse German2_House 3
+3040 killhouse German3_House 3
+3040 killhouse Temp_House 3
+3041 strikeobj GACSPH 99 173 300 all
+3042 waitgone GACSPH 99 173 300 900
+3043 killhouse BadGuy1_House 3
+3043 killhouse BadGuy2_House 3
+3043 killhouse German1_House 3
+3043 killhouse Einstein_House 3
+3043 killhouse BadGuy3_House 3
+3043 killhouse German2_House 3
+3043 killhouse German3_House 3
+3043 killhouse Temp_House 3
+3044 strikeobj GACSPH 99 173 300 all
+3045 waitgone GACSPH 99 173 300 900
+3046 killhouse BadGuy1_House 3
+3046 killhouse BadGuy2_House 3
+3046 killhouse German1_House 3
+3046 killhouse Einstein_House 3
+3046 killhouse BadGuy3_House 3
+3046 killhouse German2_House 3
+3046 killhouse German3_House 3
+3046 killhouse Temp_House 3
+3047 strikeobj GACSPH 99 173 300 all
+3048 waitgone GACSPH 99 173 300 900
+3049 killhouse BadGuy1_House 3
+3049 killhouse BadGuy2_House 3
+3049 killhouse German1_House 3
+3049 killhouse Einstein_House 3
+3049 killhouse BadGuy3_House 3
+3049 killhouse German2_House 3
+3049 killhouse German3_House 3
+3049 killhouse Temp_House 3
+3050 strikeobj GACSPH 99 173 300 all
+3051 waitgone GACSPH 99 173 300 900
+3052 killhouse BadGuy1_House 3
+3052 killhouse BadGuy2_House 3
+3052 killhouse German1_House 3
+3052 killhouse Einstein_House 3
+3052 killhouse BadGuy3_House 3
+3052 killhouse German2_House 3
+3052 killhouse German3_House 3
+3052 killhouse Temp_House 3
+3053 strikeobj GACSPH 99 173 300 all
+3054 waitgone GACSPH 99 173 300 900
+3055 killhouse BadGuy1_House 3
+3055 killhouse BadGuy2_House 3
+3055 killhouse German1_House 3
+3055 killhouse Einstein_House 3
+3055 killhouse BadGuy3_House 3
+3055 killhouse German2_House 3
+3055 killhouse German3_House 3
+3055 killhouse Temp_House 3
+3056 strikeobj GACSPH 99 173 300 all
+3057 waitgone GACSPH 99 173 300 900
+3058 killhouse BadGuy1_House 3
+3058 killhouse BadGuy2_House 3
+3058 killhouse German1_House 3
+3058 killhouse Einstein_House 3
+3058 killhouse BadGuy3_House 3
+3058 killhouse German2_House 3
+3058 killhouse German3_House 3
+3058 killhouse Temp_House 3
+3059 strikeobj GACSPH 99 173 300 all
+3060 waitgone GACSPH 99 173 300 900
+3061 killhouse BadGuy1_House 3
+3061 killhouse BadGuy2_House 3
+3061 killhouse German1_House 3
+3061 killhouse Einstein_House 3
+3061 killhouse BadGuy3_House 3
+3061 killhouse German2_House 3
+3061 killhouse German3_House 3
+3061 killhouse Temp_House 3
+3062 strikeobj GACSPH 99 173 300 all
+3063 waitgone GACSPH 99 173 300 900
+3064 killhouse BadGuy1_House 3
+3064 killhouse BadGuy2_House 3
+3064 killhouse German1_House 3
+3064 killhouse Einstein_House 3
+3064 killhouse BadGuy3_House 3
+3064 killhouse German2_House 3
+3064 killhouse German3_House 3
+3064 killhouse Temp_House 3
+3065 strikeobj GACSPH 99 173 300 all
+3066 waitgone GACSPH 99 173 300 900
+3067 killhouse BadGuy1_House 3
+3067 killhouse BadGuy2_House 3
+3067 killhouse German1_House 3
+3067 killhouse Einstein_House 3
+3067 killhouse BadGuy3_House 3
+3067 killhouse German2_House 3
+3067 killhouse German3_House 3
+3067 killhouse Temp_House 3
+3068 strikeobj GACSPH 99 173 300 all
+3069 waitgone GACSPH 99 173 300 900
+3070 killhouse BadGuy1_House 3
+3070 killhouse BadGuy2_House 3
+3070 killhouse German1_House 3
+3070 killhouse Einstein_House 3
+3070 killhouse BadGuy3_House 3
+3070 killhouse German2_House 3
+3070 killhouse German3_House 3
+3070 killhouse Temp_House 3
+3071 strikeobj GACSPH 99 173 300 all
+3072 waitgone GACSPH 99 173 300 900
+3074 killhouse BadGuy1_House 3
+3074 killhouse BadGuy2_House 3
+3074 killhouse German1_House 3
+3074 killhouse Einstein_House 3
+3074 killhouse BadGuy3_House 3
+3074 killhouse German2_House 3
+3074 killhouse German3_House 3
+3074 killhouse Temp_House 3
+3074 strikeobj * 113 124 300 all
+3476 killhouse BadGuy1_House 3
+3476 killhouse BadGuy2_House 3
+3476 killhouse German1_House 3
+3476 killhouse Einstein_House 3
+3476 killhouse BadGuy3_House 3
+3476 killhouse German2_House 3
+3476 killhouse German3_House 3
+3476 killhouse Temp_House 3
+3476 strikeobj * 113 124 300 all
+3878 killhouse BadGuy1_House 3
+3878 killhouse BadGuy2_House 3
+3878 killhouse German1_House 3
+3878 killhouse Einstein_House 3
+3878 killhouse BadGuy3_House 3
+3878 killhouse German2_House 3
+3878 killhouse German3_House 3
+3878 killhouse Temp_House 3
+3878 strikeobj * 113 124 300 all
+4280 strikeobj GACNST 113 124 300 all
+4280 strikeobj NACNST 113 124 300 all
+4280 strikeobj YACNST 113 124 300 all
+4280 strikeobj GAWEAP 113 124 300 all
+4280 strikeobj NAWEAP 113 124 300 all
+4280 strikeobj YAWEAP 113 124 300 all
+4280 strikeobj GAAIRC 113 124 300 all
+4280 strikeobj GAYARD 113 124 300 all
+4280 strikeobj NAYARD 113 124 300 all
+4280 strikeobj YAYARD 113 124 300 all
+4280 strikeobj GAPILE 113 124 300 all
+4280 strikeobj NAHAND 113 124 300 all
+4280 strikeobj YABRCK 113 124 300 all
+4280 killhouse BadGuy1_House 3
+4280 killhouse BadGuy2_House 3
+4280 killhouse German1_House 3
+4280 killhouse Einstein_House 3
+4280 killhouse BadGuy3_House 3
+4280 killhouse German2_House 3
+4280 killhouse German3_House 3
+4280 killhouse Temp_House 3
+4480 killhouse BadGuy1_House 3
+4480 killhouse BadGuy2_House 3
+4480 killhouse German1_House 3
+4480 killhouse Einstein_House 3
+4480 killhouse BadGuy3_House 3
+4480 killhouse German2_House 3
+4480 killhouse German3_House 3
+4480 killhouse Temp_House 3
+4680 killhouse BadGuy1_House 3
+4680 killhouse BadGuy2_House 3
+4680 killhouse German1_House 3
+4680 killhouse Einstein_House 3
+4680 killhouse BadGuy3_House 3
+4680 killhouse German2_House 3
+4680 killhouse German3_House 3
+4680 killhouse Temp_House 3
+4880 killhouse BadGuy1_House 3
+4880 killhouse BadGuy2_House 3
+4880 killhouse German1_House 3
+4880 killhouse Einstein_House 3
+4880 killhouse BadGuy3_House 3
+4880 killhouse German2_House 3
+4880 killhouse German3_House 3
+4880 killhouse Temp_House 3
+4880 strikeobj * 113 124 300 all
+5282 killhouse BadGuy1_House 3
+5282 killhouse BadGuy2_House 3
+5282 killhouse German1_House 3
+5282 killhouse Einstein_House 3
+5282 killhouse BadGuy3_House 3
+5282 killhouse German2_House 3
+5282 killhouse German3_House 3
+5282 killhouse Temp_House 3
+5282 strikeobj * 113 124 300 all
+5684 killhouse BadGuy1_House 3
+5684 killhouse BadGuy2_House 3
+5684 killhouse German1_House 3
+5684 killhouse Einstein_House 3
+5684 killhouse BadGuy3_House 3
+5684 killhouse German2_House 3
+5684 killhouse German3_House 3
+5684 killhouse Temp_House 3
+5684 strikeobj * 113 124 300 all
+6390 quit

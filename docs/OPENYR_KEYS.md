@@ -37,11 +37,11 @@ The From column says where a key comes from:
 ## Contents
 
 - [Rules](#rules): 1266 entries
-- [Art](#art): 43 entries
-- [Client settings](#client-settings): 99 entries
+- [Art](#art): 42 entries
+- [Client settings](#client-settings): 100 entries
 - [UI.INI](#uiini): 52 entries
 - [Other game files](#other-game-files): 15 entries
-- [SPAWN.INI](#spawnini): 67 entries
+- [SPAWN.INI](#spawnini): 68 entries
 - [OPENTS.INI and the launcher](#opentsini-and-the-launcher): 58 entries
 
 ## Rules
@@ -802,7 +802,7 @@ Bounty.Value=200
 | [`Chronosphere.ReconsiderBuildings`](../manual/content/keys/chronosphere.reconsiderbuildings--superweapontype.md) | `yes` | Chooses whether a structure flagged as a deployed vehicle counts as a vehicle for the chronosphere. | Ares |
 | [`Cursor`](../manual/content/keys/cursor--superweapontype.md) | the cursor for the Action | Names the cursor shown over cells where the weapon may be aimed. | Ares |
 | [`Deliver.BaseNormal`](../manual/content/keys/deliver.basenormal--superweapontype.md) | `yes` | Reads whether delivered structures count as part of the base; it has no effect yet. | Ares |
-| [`Deliver.Buildups`](../manual/content/keys/deliver.buildups--superweapontype.md) | `no` | Whether delivered structures play their construction animation. | Ares |
+| [`Deliver.Buildups`](../manual/content/keys/deliver.buildups--superweapontype.md) | `yes` | Whether delivered structures play their construction animation. | Ares |
 | [`Deliver.Owner`](../manual/content/keys/deliver.owner--superweapontype.md) | Invoker | Chooses who owns the objects a unit delivery brings in. | Ares |
 | [`Deliver.Types`](../manual/content/keys/deliver.types--superweapontype.md) | `none` | Lists the objects a unit delivery brings in. | Ares |
 | [`Dominator.Capture`](../manual/content/keys/dominator.capture--superweapontype.md) | `yes` | Chooses whether a psychic dominator takes units over. | Ares |
@@ -1480,7 +1480,7 @@ Bounty.Value=200
 | [`CreateUnit.SpawnAnim`](../manual/content/keys/createunit.spawnanim.md) | `none` | Animations played where the unit appears. | Phobos |
 | [`CreateUnit.SpawnHeight`](../manual/content/keys/createunit.spawnheight.md) | `-1` | The height above the ground the unit is created at. | Phobos |
 | [`CreateUnit.SpawnParachutedInAir`](../manual/content/keys/createunit.spawnparachutedinair.md) | `no` | An airborne animation creates its unit under a parachute. | Phobos |
-| [`CustomPalette`](../manual/content/keys/custompalette--animtype.md) | none; the animation is drawn through the shared animation palette | Names a palette file that an animation, or a projectile or particle showing the same picture, is drawn through. | Ares |
+| [`CustomPalette`](../manual/content/keys/custompalette.md) | none; the animation is drawn through the shared animation palette | Names a palette file that an animation, or a projectile showing the same picture, is drawn through. | Ares |
 | [`Damage.Delay`](../manual/content/keys/damage.delay.md) | 0, so the damage applies on every animation frame | The animation frames between two applications of an animation's Damage. | Ares, Phobos |
 | [`Emissive`](../manual/content/keys/emissive--animtype.md) | Computed; see the page | `Emissive` sets how strongly the animation's picture can rise above paper white on HDR output. | OpenYR |
 | [`MakeInfantryOwner`](../manual/content/keys/makeinfantryowner--animtype.md) | `invoker` | The house that owns the soldier a MakeInfantry animation makes. | Ares |
@@ -1524,12 +1524,6 @@ Bounty.Value=200
 | [`CameoPalette`](../manual/content/keys/cameopalette.md) | `CAMEO.PAL` | The palette file an object's sidebar cameo is drawn with. | Ares |
 | [`CameoPCX`](../manual/content/keys/cameopcx.md) | (none) | The PCX picture drawn as an object's sidebar cameo instead of its `Cameo=` shape. | Ares |
 | [`Palette`](../manual/content/keys/palette--aircrafttype.md) | none, so the object uses the palette of its house colour | The palette file this object type is drawn with. | Ares |
-
-### ParticleType
-
-| Key | Default | Effect | From |
-| --- | --- | --- | --- |
-| [`CustomPalette`](../manual/content/keys/custompalette--particletype.md) | the particle's own Palette, or the animation palette | Names a palette file that an animation, or a projectile or particle showing the same picture, is drawn through. | Ares |
 
 ### TerrainType
 
@@ -1606,7 +1600,7 @@ SystemCursor=no
 | [`BitmapSystemFont`](../manual/content/keys/bitmapsystemfont--client-settings.md) | `no` | `BitmapSystemFont=yes` draws the lists, text boxes, tooltips, hotkey fields and group headings of the game's screens in the fixed-size bitmap face that Windows ships, the face the ... | OpenTS |
 | [`BlockedPlacementCross`](../manual/content/keys/blockedplacementcross--client-settings.md) | `yes` | Draws a white cross over each cell where the building being placed cannot go. | OpenYR |
 | [`ClassicGameSpeeds`](../manual/content/keys/classicgamespeeds--client-settings.md) | `no` | `ClassicGameSpeeds=yes` makes a campaign mission and a skirmish run at the frame lengths of Yuri's Revenge's own single player game. | OpenYR |
-| [`CombatSelectionFirst`](../manual/content/keys/combatselectionfirst--client-settings.md) | `yes` | Whether a selection box or Select View that holds combat units leaves out the unarmed ones. | OpenYR |
+| [`CombatSelectionFirst`](../manual/content/keys/combatselectionfirst--client-settings.md) | `no` | Whether a selection box or Select View that holds combat units leaves out the unarmed ones. | OpenYR |
 | [`DebugMode`](../manual/content/keys/debugmode--client-settings.md) | `no` | `DebugMode=yes` turns on the debug cheat commands for single-player games, which are campaign and skirmish games. | OpenYR |
 | [`EvenPacing`](../manual/content/keys/evenpacing--client-settings.md) | `no` | `EvenPacing=yes` makes a network match smoother when the players' PCs do not run at exactly the same speed. | OpenYR |
 | [`FlatPlacementGrid`](../manual/content/keys/flatplacementgrid--client-settings.md) | `yes` | Whether the squares that show where a building can go are drawn flat in the modern interface style. | OpenYR |
@@ -1631,6 +1625,7 @@ SystemCursor=no
 | [`ReduceMotion`](../manual/content/keys/reducemotion--client-settings.md) | `no` | `ReduceMotion=yes` shows the modern build panel's alerts without movement. | OpenYR |
 | [`ScreenShake`](../manual/content/keys/screenshake--client-settings.md) | `yes` | `ScreenShake=yes` shakes the picture when a warhead or an ion blast detonates. | OpenYR |
 | [`ScriptedCameraZoom`](../manual/content/keys/scriptedcamerazoom.md) | `yes` | Zooms the map to the scene height while a scripted scene takes the input or moves the camera. | OpenYR |
+| [`SettingsRevision`](../manual/content/keys/settingsrevision--client-settings.md) | `0` | Marks which defaults a settings file was written with. | OpenYR |
 | [`ShiftQueueCount`](../manual/content/keys/shiftqueuecount--client-settings.md) | `5` | `ShiftQueueCount=` sets how many units one Shift-click on a unit or infantry cameo queues. | OpenYR |
 | [`ShowSidebarCounters`](../manual/content/keys/showsidebarcounters--client-settings.md) | `no` | `ShowSidebarCounters=yes` shows the power surplus and the harvesters at work beside the credits. | OpenYR |
 | [`SidebarOpacity`](../manual/content/keys/sidebaropacity--client-settings.md) | `40` | `SidebarOpacity=` sets how solid the modern build panel's background is, as a whole number of percent from 0 to 100. | OpenYR |
@@ -1913,6 +1908,7 @@ Credits=10000
 | [`[HouseColors] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The color, `0` to `7`, a computer seat plays. `Multi1` to `Multi8` name the seats. `-1` leaves the choice to the game. |
 | [`[HouseCountries] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The country a computer seat plays. `Multi1` to `Multi8` name the seats. |
 | [`[HouseComputerAI] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | follows `[Settings]` | `Classic`, `Improved` or `Advanced` for a computer seat. `Multi1` to `Multi16` name the seats. Without one the seat follows `[Settings] ComputerAI`. |
+| [`[HouseComputerStyle] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | ``Balanced`` | The playing style of an `Advanced` computer seat: `Balanced`, `Rusher`, `Defender`, `Raider` or `Random`. `Multi1` to `Multi16` name the seats. |
 | [`[HouseHandicaps] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The difficulty slot a computer seat plays at. `Multi1` to `Multi8` name the seats. `-1` follows `AIDifficulty`. |
 | [`[SpawnLocations] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `-1` | The map start position, `0` to `7`, a seat begins at. `Multi1` to `Multi8` name the seats. |
 | [`[IsSpectator] Multi1`](../manual/content/formats/spawn-ini.md#who-is-playing) | `no` | `yes` makes the person in a seat watch instead of play. `Multi1` to `Multi8` name the seats. |

@@ -1,0 +1,29 @@
+; The menu battle is watched as an observer. A mission or a skirmish started from the menus over it must not be: the observer line of
+; the mission reads obiwan 0, so cloaked enemies and the pips of enemy units stay hidden from the player.
+; Run: scripts/run_autotest.ps1 -Script src-agent27/tests/autotest/menu-battle-not-watching.txt -Menus -MenuStyle Modern -Mods tests/campaign/ra2-then-yr -Width 1920 -Height 1080 -Seconds 150 -Settings "[MenuBattle]`nInTests=yes`nMap=XMP29U2.MAP" -Filter 'AUTOTEST observer|Menu battle: (stopped|over)|Exception'
+0 continuelose
+60 observer
+110 command Options
+ui waitfor backdrop
+ui wait 4000
+ui press Single Player
+ui wait 1200
+ui press Campaign
+ui waitfor missions
+ui wait 800
+ui choose Operation: Lone Guardian
+ui wait 800
+ui press Start
+ui waitfor more
+ui briefing
+ui wait 1000
+ui waitfor abort
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 1500
+ui waitfor stamp
+ui wait 1000
+ui quit

@@ -1,0 +1,19 @@
+; The skirmish lobby reads the playing styles an earlier run of the game left in the settings file, and what earlier builds left there.
+; Expected: Rusher in the first row, "Random style" in the second; the third, saved without a style, "Random style"; the fourth, with a style this build does
+; not know, Balanced; the fifth, a Classic player, none.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/room-computer-style-restart.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Settings "[Skirmish]<newline>Map=XMP22S8.MAP<newline>Slot1=0,-1,0,0,0,0,0,-1<newline>Slot2=4,-1,1,0,0,0,2,1<newline>Slot3=4,-1,2,0,0,0,2,-1<newline>Slot4=4,-1,3,0,0,0,2<newline>Slot5=4,-1,4,0,0,0,2,9<newline>Slot6=4,-1,5,0,0,0,0,1" -Filter "AUTOTEST|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor kind1 60
+ui wait 1500
+ui text #kind1 .style
+ui text #kind2 .style
+ui text #kind3 .style
+ui text #kind4 .style
+ui text #kind5 .style
+ui shot room-style-restart
+ui problems
+ui quit

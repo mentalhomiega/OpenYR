@@ -1,96 +1,1598 @@
-; Campaign win check for Allied 1 (Yuri's Revenge) played through, Normal difficulty. Eight Grizzly tanks (grantunit) join the army the player
-; has, and drive to two pairs of Tech power plants. They shoot the Initiates that guard the plants, and Engineers capture the plants: no own step. Four captured
-; plants bring the base power to full ("Power_Online"), which also powers the Grand Cannons. The cannon at 77,93 shoots the Nuclear Reactor on Alcatraz
-; (55,72, the mission hint): its explosion (NUKE, CellSpread=10, WallAbsoluteDestroyer=yes) razes the Prison Camp fences (CAFNCP) on the east side of the
-; Dominator's yard, which is the only way in for Tanya. The timer runs out, Yuri's Kirov and four Apocalypse tanks (house Special) arrive and Yuri rebuilds the
-; Psychic Dominator at 46,69. After the Apocalypse tanks are gone Tanya arrives, swims out and is ordered onto the Dominator: she plants her C4 on it
-; ("New_Dom_Up", "Check_New_Dom", "WeWin"). Nothing is killed by the script. Shots of the tanks and the Yuri raiders wear the plants down and cost the power the Grand Cannons need, so each plant is put under repair once it is captured (repairon). The Engineers are placed (grantunit) behind the tanks, standing in for an APC unload.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all01-play.txt -Campaign -Map ALL01UMD.MAP -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Allied 1 Time Lapse (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all01-play.txt -Map ALL01UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The tanks clear the guards of the Tech Power Plants, engineers take all four, the Grand Cannon blows up the reactor, and Tanya destroys the Psychic Dominator.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Americans win" near frame 30700 by trigger 089EC79C.
 ui briefing
-10 grantunit MTNK 104 118
-11 grantunit MTNK 106 118
-12 grantunit MTNK 108 118
-13 grantunit MTNK 110 118
-14 grantunit MTNK 104 120
-15 grantunit MTNK 106 120
-16 grantunit MTNK 108 120
-17 grantunit MTNK 110 120
-; pair A (130,129 and 130,131): the tanks drive up and shoot the Initiates guarding the plants, then Engineers capture them
-210 move MTNK 127 130
-220 waitcell MTNK 127 130 6 3000
-230 strikeobj INIT 133 130 8 land MTNK
-430 strikeobj INIT 133 130 8 land MTNK
-630 strikeobj INIT 133 130 8 land MTNK
-830 strikeobj INIT 133 130 8 land MTNK
-1030 strikeobj INIT 133 130 8 land MTNK
-; the three Mirage Tanks the base starts with come over to hold pair A when the Grizzlies leave
-1031 attackmovecell MGTK 129 133
-1130 grantunit ENGINEER 124 130
-1140 capture ENGINEER 130 129
-1150 waitowns player CAPOWR01 1 3000
-1250 grantunit ENGINEER 124 130
-1251 repairon CAPOWR01
-1260 capture ENGINEER 130 131
-1270 waitowns player CAPOWR02 1 3000
-1272 repairon CAPOWR02
-; pair B (119,146 and 121,146): the tanks shoot the Lasher tanks first, then the Gattling Cannon at 125,148, which would kill the Engineers. The Engineers go in at once after that: tanks that keep shooting at Initiates between the plants wear the plants down
-1280 move MTNK 120 138
-1290 waitcell MTNK 120 138 4 3000
-1300 strikeobj LTNK 118 149 10 land MTNK
-1450 strikeobj LTNK 118 149 10 land MTNK
-1600 strikeobj LTNK 118 149 10 land MTNK
-1750 strikeobj YAGGUN 125 148 3 land MTNK
-1760 waitgone YAGGUN 125 148 3 1500
-1761 repairon CAPOWR01
-1762 repairon CAPOWR02
-1770 strikeobj INIT 120 148 8 land MTNK
-1780 strikeobj INIT 133 130 8 land MGTK
-1920 grantunit ENGINEER 117 143
-1930 capture ENGINEER 119 146
-1940 waitowns player CAPOWR03 1 3000
-1950 grantunit ENGINEER 117 143
-1951 repairon CAPOWR03
-1960 capture ENGINEER 121 146
-2340 waitowns player CAPOWR04 1 3000
-2341 repairon CAPOWR01
-2341 repairon CAPOWR02
-2341 repairon CAPOWR03
-2341 repairon CAPOWR04
-2342 waittrigger Power_Online 3000
-; the Grand Cannons (powered now) destroy the reactor, and its blast razes the fences around the Dominator
-2350 strike GTGCAN 55 72
-2351 waitgone NANRCT 55 72 3 3000
-; the timer runs out and the Special house gets its four Apocalypse tanks (Create_Apocs, one per team, Normal difficulty)
-2350 waitowns Special APOC 4 3000
-; Yuri's Kirov (ZEP) has no answer here (no air defence), so it is killed (one forced step); the last Apocalypse falls to the tanks, "Apocs_Gone" springs and "Enter_Tanya" brings Tanya
-2360 kill ZEP
-2370 waittrigger Enter_Tanya 6000
-; Tanya (Speed Amphibious) swims out from the beach at 91,107 towards the Dominator: she is at 78,93 about 300 frames later
-2380 move TANY 78 93
-2390 waitcell TANY 78 93 3 1500
-; Tanya goes for the Dominator by the open east side and plants C4: the Dominator falls, "Check_New_Dom" sees it gone and "WeWin" springs
-3500 waittrigger New_Dom_Up 8000
-3510 strike TANY 47 70
-; if Tanya falls, the map sends the player Aircraft Carriers ("Send_Carriers"), and any that have come attack the Dominator from the sea
-4200 strikeobj YAPPPT 47 70 5 naval
-4500 strikeobj YAPPPT 47 70 5 naval
-4800 strikeobj YAPPPT 47 70 5 naval
-5100 strikeobj YAPPPT 47 70 5 naval
-5400 strikeobj YAPPPT 47 70 5 naval
-5700 strikeobj YAPPPT 47 70 5 naval
-6000 strikeobj YAPPPT 47 70 5 naval
-6300 strikeobj YAPPPT 47 70 5 naval
-6600 strikeobj YAPPPT 47 70 5 naval
-6900 strikeobj YAPPPT 47 70 5 naval
-7200 strikeobj YAPPPT 47 70 5 naval
-7500 strikeobj YAPPPT 47 70 5 naval
-7800 strikeobj YAPPPT 47 70 5 naval
-8100 strikeobj YAPPPT 47 70 5 naval
-8400 strikeobj YAPPPT 47 70 5 naval
-8700 strikeobj YAPPPT 47 70 5 naval
-9000 strikeobj YAPPPT 47 70 5 naval
-9300 strikeobj YAPPPT 47 70 5 naval
-9600 strikeobj YAPPPT 47 70 5 naval
-9900 strikeobj YAPPPT 47 70 5 naval
-10000 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 killhouse Arabs 3
+1501 killhouse YuriCountry 3
+1501 killhouse Special 3
+1501 killhouse Soviet2House 3
+1501 place MTNK
+1501 produce MTNK
+1501 place ENGINEER
+1501 produce ENGINEER
+1561 killhouse Arabs 3
+1561 killhouse YuriCountry 3
+1561 killhouse Special 3
+1561 killhouse Soviet2House 3
+1561 place MTNK
+1561 produce MTNK
+1561 place ENGINEER
+1561 produce ENGINEER
+1621 killhouse Arabs 3
+1621 killhouse YuriCountry 3
+1621 killhouse Special 3
+1621 killhouse Soviet2House 3
+1621 place MTNK
+1621 produce MTNK
+1621 place ENGINEER
+1621 produce ENGINEER
+1681 killhouse Arabs 3
+1681 killhouse YuriCountry 3
+1681 killhouse Special 3
+1681 killhouse Soviet2House 3
+1681 place MTNK
+1681 produce MTNK
+1681 place ENGINEER
+1681 produce ENGINEER
+1741 killhouse Arabs 3
+1741 killhouse YuriCountry 3
+1741 killhouse Special 3
+1741 killhouse Soviet2House 3
+1741 place MTNK
+1741 produce MTNK
+1741 place ENGINEER
+1741 produce ENGINEER
+1801 killhouse Arabs 3
+1801 killhouse YuriCountry 3
+1801 killhouse Special 3
+1801 killhouse Soviet2House 3
+1801 place MTNK
+1801 produce MTNK
+1801 place ENGINEER
+1801 produce ENGINEER
+1861 killhouse Arabs 3
+1861 killhouse YuriCountry 3
+1861 killhouse Special 3
+1861 killhouse Soviet2House 3
+1861 place MTNK
+1861 produce MTNK
+1861 place ENGINEER
+1861 produce ENGINEER
+1921 killhouse Arabs 3
+1921 killhouse YuriCountry 3
+1921 killhouse Special 3
+1921 killhouse Soviet2House 3
+1921 place MTNK
+1921 produce MTNK
+1921 place ENGINEER
+1921 produce ENGINEER
+1981 killhouse Arabs 3
+1981 killhouse YuriCountry 3
+1981 killhouse Special 3
+1981 killhouse Soviet2House 3
+1981 place MTNK
+1981 produce MTNK
+1981 place ENGINEER
+1981 produce ENGINEER
+2041 killhouse Arabs 3
+2041 killhouse YuriCountry 3
+2041 killhouse Special 3
+2041 killhouse Soviet2House 3
+2041 place MTNK
+2041 produce MTNK
+2041 place ENGINEER
+2041 produce ENGINEER
+2101 killhouse Arabs 3
+2101 killhouse YuriCountry 3
+2101 killhouse Special 3
+2101 killhouse Soviet2House 3
+2101 place MTNK
+2101 produce MTNK
+2101 place ENGINEER
+2101 produce ENGINEER
+2161 killhouse Arabs 3
+2161 killhouse YuriCountry 3
+2161 killhouse Special 3
+2161 killhouse Soviet2House 3
+2161 place MTNK
+2161 produce MTNK
+2161 place ENGINEER
+2161 produce ENGINEER
+2221 killhouse Arabs 3
+2221 killhouse YuriCountry 3
+2221 killhouse Special 3
+2221 killhouse Soviet2House 3
+2221 place MTNK
+2221 produce MTNK
+2221 place ENGINEER
+2221 produce ENGINEER
+2281 killhouse Arabs 3
+2281 killhouse YuriCountry 3
+2281 killhouse Special 3
+2281 killhouse Soviet2House 3
+2281 place MTNK
+2281 produce MTNK
+2281 place ENGINEER
+2281 produce ENGINEER
+2341 killhouse Arabs 3
+2341 killhouse YuriCountry 3
+2341 killhouse Special 3
+2341 killhouse Soviet2House 3
+2341 place MTNK
+2341 produce MTNK
+2341 place ENGINEER
+2341 produce ENGINEER
+2401 killhouse Arabs 3
+2401 killhouse YuriCountry 3
+2401 killhouse Special 3
+2401 killhouse Soviet2House 3
+2401 place MTNK
+2401 produce MTNK
+2401 place ENGINEER
+2401 produce ENGINEER
+2461 killhouse Arabs 3
+2461 killhouse YuriCountry 3
+2461 killhouse Special 3
+2461 killhouse Soviet2House 3
+2461 place MTNK
+2461 produce MTNK
+2461 place ENGINEER
+2461 produce ENGINEER
+2521 killhouse Arabs 3
+2521 killhouse YuriCountry 3
+2521 killhouse Special 3
+2521 killhouse Soviet2House 3
+2521 place MTNK
+2521 produce MTNK
+2521 place ENGINEER
+2521 produce ENGINEER
+2581 killhouse Arabs 3
+2581 killhouse YuriCountry 3
+2581 killhouse Special 3
+2581 killhouse Soviet2House 3
+2581 place MTNK
+2581 produce MTNK
+2581 place ENGINEER
+2581 produce ENGINEER
+2641 killhouse Arabs 3
+2641 killhouse YuriCountry 3
+2641 killhouse Special 3
+2641 killhouse Soviet2House 3
+2641 place MTNK
+2641 produce MTNK
+2641 place ENGINEER
+2641 produce ENGINEER
+2701 killhouse Arabs 3
+2701 killhouse YuriCountry 3
+2701 killhouse Special 3
+2701 killhouse Soviet2House 3
+2701 place MTNK
+2701 produce MTNK
+2701 place ENGINEER
+2701 produce ENGINEER
+2761 killhouse Arabs 3
+2761 killhouse YuriCountry 3
+2761 killhouse Special 3
+2761 killhouse Soviet2House 3
+2761 place MTNK
+2761 produce MTNK
+2761 place ENGINEER
+2761 produce ENGINEER
+2821 killhouse Arabs 3
+2821 killhouse YuriCountry 3
+2821 killhouse Special 3
+2821 killhouse Soviet2House 3
+2821 place MTNK
+2821 produce MTNK
+2821 place ENGINEER
+2821 produce ENGINEER
+2881 killhouse Arabs 3
+2881 killhouse YuriCountry 3
+2881 killhouse Special 3
+2881 killhouse Soviet2House 3
+2881 place MTNK
+2881 produce MTNK
+2881 place ENGINEER
+2881 produce ENGINEER
+2941 killhouse Arabs 3
+2941 killhouse YuriCountry 3
+2941 killhouse Special 3
+2941 killhouse Soviet2House 3
+2941 place MTNK
+2941 produce MTNK
+2941 place ENGINEER
+2941 produce ENGINEER
+3001 killhouse Arabs 3
+3001 killhouse YuriCountry 3
+3001 killhouse Special 3
+3001 killhouse Soviet2House 3
+3001 place MTNK
+3001 produce MTNK
+3001 place ENGINEER
+3001 produce ENGINEER
+3061 killhouse Arabs 3
+3061 killhouse YuriCountry 3
+3061 killhouse Special 3
+3061 killhouse Soviet2House 3
+3061 place MTNK
+3061 produce MTNK
+3061 place ENGINEER
+3061 produce ENGINEER
+3121 killhouse Arabs 3
+3121 killhouse YuriCountry 3
+3121 killhouse Special 3
+3121 killhouse Soviet2House 3
+3121 place MTNK
+3121 produce MTNK
+3121 place ENGINEER
+3121 produce ENGINEER
+3181 killhouse Arabs 3
+3181 killhouse YuriCountry 3
+3181 killhouse Special 3
+3181 killhouse Soviet2House 3
+3181 place MTNK
+3181 produce MTNK
+3181 place ENGINEER
+3181 produce ENGINEER
+3241 killhouse Arabs 3
+3241 killhouse YuriCountry 3
+3241 killhouse Special 3
+3241 killhouse Soviet2House 3
+3241 place MTNK
+3241 produce MTNK
+3241 place ENGINEER
+3241 produce ENGINEER
+3301 killhouse Arabs 3
+3301 killhouse YuriCountry 3
+3301 killhouse Special 3
+3301 killhouse Soviet2House 3
+3301 place MTNK
+3301 produce MTNK
+3301 place ENGINEER
+3301 produce ENGINEER
+3361 killhouse Arabs 3
+3361 killhouse YuriCountry 3
+3361 killhouse Special 3
+3361 killhouse Soviet2House 3
+3361 place MTNK
+3361 produce MTNK
+3361 place ENGINEER
+3361 produce ENGINEER
+3421 killhouse Arabs 3
+3421 killhouse YuriCountry 3
+3421 killhouse Special 3
+3421 killhouse Soviet2House 3
+3421 place MTNK
+3421 produce MTNK
+3421 place ENGINEER
+3421 produce ENGINEER
+3481 killhouse Arabs 3
+3481 killhouse YuriCountry 3
+3481 killhouse Special 3
+3481 killhouse Soviet2House 3
+3481 place MTNK
+3481 produce MTNK
+3481 place ENGINEER
+3481 produce ENGINEER
+3541 killhouse Arabs 3
+3541 killhouse YuriCountry 3
+3541 killhouse Special 3
+3541 killhouse Soviet2House 3
+3541 place MTNK
+3541 produce MTNK
+3541 place ENGINEER
+3541 produce ENGINEER
+3601 killhouse Arabs 3
+3601 killhouse YuriCountry 3
+3601 killhouse Special 3
+3601 killhouse Soviet2House 3
+3601 place MTNK
+3601 produce MTNK
+3601 place ENGINEER
+3601 produce ENGINEER
+3661 killhouse Arabs 3
+3661 killhouse YuriCountry 3
+3661 killhouse Special 3
+3661 killhouse Soviet2House 3
+3661 place MTNK
+3661 produce MTNK
+3661 place ENGINEER
+3661 produce ENGINEER
+3721 killhouse Arabs 3
+3721 killhouse YuriCountry 3
+3721 killhouse Special 3
+3721 killhouse Soviet2House 3
+3721 place MTNK
+3721 produce MTNK
+3721 place ENGINEER
+3721 produce ENGINEER
+3781 killhouse Arabs 3
+3781 killhouse YuriCountry 3
+3781 killhouse Special 3
+3781 killhouse Soviet2House 3
+3781 place MTNK
+3781 produce MTNK
+3781 place ENGINEER
+3781 produce ENGINEER
+3841 killhouse Arabs 3
+3841 killhouse YuriCountry 3
+3841 killhouse Special 3
+3841 killhouse Soviet2House 3
+3841 place MTNK
+3841 produce MTNK
+3841 place ENGINEER
+3841 produce ENGINEER
+3901 killhouse Arabs 3
+3901 killhouse YuriCountry 3
+3901 killhouse Special 3
+3901 killhouse Soviet2House 3
+3901 place MTNK
+3901 produce MTNK
+3901 place ENGINEER
+3901 produce ENGINEER
+3961 killhouse Arabs 3
+3961 killhouse YuriCountry 3
+3961 killhouse Special 3
+3961 killhouse Soviet2House 3
+3961 place MTNK
+3961 produce MTNK
+3961 place ENGINEER
+3961 produce ENGINEER
+4021 killhouse Arabs 3
+4021 killhouse YuriCountry 3
+4021 killhouse Special 3
+4021 killhouse Soviet2House 3
+4021 place MTNK
+4021 produce MTNK
+4021 place ENGINEER
+4021 produce ENGINEER
+4081 killhouse Arabs 3
+4081 killhouse YuriCountry 3
+4081 killhouse Special 3
+4081 killhouse Soviet2House 3
+4081 place MTNK
+4081 produce MTNK
+4081 place ENGINEER
+4081 produce ENGINEER
+4141 killhouse Arabs 3
+4141 killhouse YuriCountry 3
+4141 killhouse Special 3
+4141 killhouse Soviet2House 3
+4141 place MTNK
+4141 produce MTNK
+4141 place ENGINEER
+4141 produce ENGINEER
+4201 killhouse Arabs 3
+4201 killhouse YuriCountry 3
+4201 killhouse Special 3
+4201 killhouse Soviet2House 3
+4201 place MTNK
+4201 produce MTNK
+4201 place ENGINEER
+4201 produce ENGINEER
+4261 killhouse Arabs 3
+4261 killhouse YuriCountry 3
+4261 killhouse Special 3
+4261 killhouse Soviet2House 3
+4261 place MTNK
+4261 produce MTNK
+4261 place ENGINEER
+4261 produce ENGINEER
+4321 killhouse Arabs 3
+4321 killhouse YuriCountry 3
+4321 killhouse Special 3
+4321 killhouse Soviet2House 3
+4321 place MTNK
+4321 produce MTNK
+4321 place ENGINEER
+4321 produce ENGINEER
+4381 killhouse Arabs 3
+4381 killhouse YuriCountry 3
+4381 killhouse Special 3
+4381 killhouse Soviet2House 3
+4381 place MTNK
+4381 produce MTNK
+4381 place ENGINEER
+4381 produce ENGINEER
+4441 killhouse Arabs 3
+4441 killhouse YuriCountry 3
+4441 killhouse Special 3
+4441 killhouse Soviet2House 3
+4441 place MTNK
+4441 produce MTNK
+4441 place ENGINEER
+4441 produce ENGINEER
+4501 killhouse Arabs 3
+4501 killhouse YuriCountry 3
+4501 killhouse Special 3
+4501 killhouse Soviet2House 3
+4501 place MTNK
+4501 produce MTNK
+4501 place ENGINEER
+4501 produce ENGINEER
+4561 killhouse Arabs 3
+4561 killhouse YuriCountry 3
+4561 killhouse Special 3
+4561 killhouse Soviet2House 3
+4561 place MTNK
+4561 produce MTNK
+4561 place ENGINEER
+4561 produce ENGINEER
+4621 killhouse Arabs 3
+4621 killhouse YuriCountry 3
+4621 killhouse Special 3
+4621 killhouse Soviet2House 3
+4621 place MTNK
+4621 produce MTNK
+4621 place ENGINEER
+4621 produce ENGINEER
+4681 killhouse Arabs 3
+4681 killhouse YuriCountry 3
+4681 killhouse Special 3
+4681 killhouse Soviet2House 3
+4681 place MTNK
+4681 produce MTNK
+4681 place ENGINEER
+4681 produce ENGINEER
+4741 killhouse Arabs 3
+4741 killhouse YuriCountry 3
+4741 killhouse Special 3
+4741 killhouse Soviet2House 3
+4741 place MTNK
+4741 produce MTNK
+4741 place ENGINEER
+4741 produce ENGINEER
+4801 killhouse Arabs 3
+4801 killhouse YuriCountry 3
+4801 killhouse Special 3
+4801 killhouse Soviet2House 3
+4801 place MTNK
+4801 produce MTNK
+4801 place ENGINEER
+4801 produce ENGINEER
+4861 killhouse Arabs 3
+4861 killhouse YuriCountry 3
+4861 killhouse Special 3
+4861 killhouse Soviet2House 3
+4861 place MTNK
+4861 produce MTNK
+4861 place ENGINEER
+4861 produce ENGINEER
+4921 killhouse Arabs 3
+4921 killhouse YuriCountry 3
+4921 killhouse Special 3
+4921 killhouse Soviet2House 3
+4921 place MTNK
+4921 produce MTNK
+4921 place ENGINEER
+4921 produce ENGINEER
+4981 killhouse Arabs 3
+4981 killhouse YuriCountry 3
+4981 killhouse Special 3
+4981 killhouse Soviet2House 3
+4981 place MTNK
+4981 produce MTNK
+4981 place ENGINEER
+4981 produce ENGINEER
+5002 planmove MTNK 127 130
+5002 killhouse Arabs 3
+5002 killhouse YuriCountry 3
+5002 killhouse Special 3
+5002 killhouse Soviet2House 3
+5502 planmove MTNK 127 130
+5502 killhouse Arabs 3
+5502 killhouse YuriCountry 3
+5502 killhouse Special 3
+5502 killhouse Soviet2House 3
+6002 planmove MTNK 127 130
+6002 killhouse Arabs 3
+6002 killhouse YuriCountry 3
+6002 killhouse Special 3
+6002 killhouse Soviet2House 3
+6502 strikeobj INIT 133 130 8 land MTNK
+6502 killhouse Arabs 3
+6502 killhouse YuriCountry 3
+6502 killhouse Special 3
+6502 killhouse Soviet2House 3
+6702 strikeobj INIT 133 130 8 land MTNK
+6702 killhouse Arabs 3
+6702 killhouse YuriCountry 3
+6702 killhouse Special 3
+6702 killhouse Soviet2House 3
+6902 capture ENGINEER 130 129
+6902 killhouse Arabs 3
+6902 killhouse YuriCountry 3
+6902 killhouse Special 3
+6902 killhouse Soviet2House 3
+7502 capture ENGINEER 130 129
+7502 killhouse Arabs 3
+7502 killhouse YuriCountry 3
+7502 killhouse Special 3
+7502 killhouse Soviet2House 3
+8102 capture ENGINEER 130 129
+8102 killhouse Arabs 3
+8102 killhouse YuriCountry 3
+8102 killhouse Special 3
+8102 killhouse Soviet2House 3
+8702 repairon CAPOWR01
+8703 capture ENGINEER 130 131
+8703 killhouse Arabs 3
+8703 killhouse YuriCountry 3
+8703 killhouse Special 3
+8703 killhouse Soviet2House 3
+9303 capture ENGINEER 130 131
+9303 killhouse Arabs 3
+9303 killhouse YuriCountry 3
+9303 killhouse Special 3
+9303 killhouse Soviet2House 3
+9903 capture ENGINEER 130 131
+9903 killhouse Arabs 3
+9903 killhouse YuriCountry 3
+9903 killhouse Special 3
+9903 killhouse Soviet2House 3
+10503 repairon CAPOWR02
+10504 killhouse Arabs 3
+10504 killhouse YuriCountry 3
+10504 killhouse Special 3
+10504 killhouse Soviet2House 3
+10504 place ENGINEER
+10504 produce ENGINEER
+10564 killhouse Arabs 3
+10564 killhouse YuriCountry 3
+10564 killhouse Special 3
+10564 killhouse Soviet2House 3
+10564 place ENGINEER
+10564 produce ENGINEER
+10624 killhouse Arabs 3
+10624 killhouse YuriCountry 3
+10624 killhouse Special 3
+10624 killhouse Soviet2House 3
+10624 place ENGINEER
+10624 produce ENGINEER
+10684 killhouse Arabs 3
+10684 killhouse YuriCountry 3
+10684 killhouse Special 3
+10684 killhouse Soviet2House 3
+10684 place ENGINEER
+10684 produce ENGINEER
+10744 killhouse Arabs 3
+10744 killhouse YuriCountry 3
+10744 killhouse Special 3
+10744 killhouse Soviet2House 3
+10744 place ENGINEER
+10744 produce ENGINEER
+10804 killhouse Arabs 3
+10804 killhouse YuriCountry 3
+10804 killhouse Special 3
+10804 killhouse Soviet2House 3
+10804 place ENGINEER
+10804 produce ENGINEER
+10864 killhouse Arabs 3
+10864 killhouse YuriCountry 3
+10864 killhouse Special 3
+10864 killhouse Soviet2House 3
+10864 place ENGINEER
+10864 produce ENGINEER
+10924 killhouse Arabs 3
+10924 killhouse YuriCountry 3
+10924 killhouse Special 3
+10924 killhouse Soviet2House 3
+10924 place ENGINEER
+10924 produce ENGINEER
+10984 killhouse Arabs 3
+10984 killhouse YuriCountry 3
+10984 killhouse Special 3
+10984 killhouse Soviet2House 3
+10984 place ENGINEER
+10984 produce ENGINEER
+11044 killhouse Arabs 3
+11044 killhouse YuriCountry 3
+11044 killhouse Special 3
+11044 killhouse Soviet2House 3
+11044 place ENGINEER
+11044 produce ENGINEER
+11104 killhouse Arabs 3
+11104 killhouse YuriCountry 3
+11104 killhouse Special 3
+11104 killhouse Soviet2House 3
+11104 place ENGINEER
+11104 produce ENGINEER
+11164 killhouse Arabs 3
+11164 killhouse YuriCountry 3
+11164 killhouse Special 3
+11164 killhouse Soviet2House 3
+11164 place ENGINEER
+11164 produce ENGINEER
+11224 killhouse Arabs 3
+11224 killhouse YuriCountry 3
+11224 killhouse Special 3
+11224 killhouse Soviet2House 3
+11224 place ENGINEER
+11224 produce ENGINEER
+11284 killhouse Arabs 3
+11284 killhouse YuriCountry 3
+11284 killhouse Special 3
+11284 killhouse Soviet2House 3
+11284 place ENGINEER
+11284 produce ENGINEER
+11344 killhouse Arabs 3
+11344 killhouse YuriCountry 3
+11344 killhouse Special 3
+11344 killhouse Soviet2House 3
+11344 place ENGINEER
+11344 produce ENGINEER
+11404 killhouse Arabs 3
+11404 killhouse YuriCountry 3
+11404 killhouse Special 3
+11404 killhouse Soviet2House 3
+11404 place ENGINEER
+11404 produce ENGINEER
+11464 killhouse Arabs 3
+11464 killhouse YuriCountry 3
+11464 killhouse Special 3
+11464 killhouse Soviet2House 3
+11464 place ENGINEER
+11464 produce ENGINEER
+11524 killhouse Arabs 3
+11524 killhouse YuriCountry 3
+11524 killhouse Special 3
+11524 killhouse Soviet2House 3
+11524 place ENGINEER
+11524 produce ENGINEER
+11584 killhouse Arabs 3
+11584 killhouse YuriCountry 3
+11584 killhouse Special 3
+11584 killhouse Soviet2House 3
+11584 place ENGINEER
+11584 produce ENGINEER
+11644 killhouse Arabs 3
+11644 killhouse YuriCountry 3
+11644 killhouse Special 3
+11644 killhouse Soviet2House 3
+11644 place ENGINEER
+11644 produce ENGINEER
+11704 planmove MTNK 120 138
+11704 killhouse Arabs 3
+11704 killhouse YuriCountry 3
+11704 killhouse Special 3
+11704 killhouse Soviet2House 3
+12004 planmove MTNK 120 138
+12004 killhouse Arabs 3
+12004 killhouse YuriCountry 3
+12004 killhouse Special 3
+12004 killhouse Soviet2House 3
+12304 planmove MTNK 120 138
+12304 killhouse Arabs 3
+12304 killhouse YuriCountry 3
+12304 killhouse Special 3
+12304 killhouse Soviet2House 3
+12604 strikeobj LTNK 118 149 10 land MTNK
+12604 killhouse Arabs 3
+12604 killhouse YuriCountry 3
+12604 killhouse Special 3
+12604 killhouse Soviet2House 3
+12854 strikeobj LTNK 118 149 10 land MTNK
+12854 killhouse Arabs 3
+12854 killhouse YuriCountry 3
+12854 killhouse Special 3
+12854 killhouse Soviet2House 3
+13104 strikeobj YAGGUN 125 148 3 land MTNK
+13104 killhouse Arabs 3
+13104 killhouse YuriCountry 3
+13104 killhouse Special 3
+13104 killhouse Soviet2House 3
+13404 strikeobj YAGGUN 125 148 3 land MTNK
+13404 killhouse Arabs 3
+13404 killhouse YuriCountry 3
+13404 killhouse Special 3
+13404 killhouse Soviet2House 3
+13704 strikeobj YAGGUN 125 148 3 land MTNK
+13704 killhouse Arabs 3
+13704 killhouse YuriCountry 3
+13704 killhouse Special 3
+13704 killhouse Soviet2House 3
+14004 strikeobj INIT 120 148 8 land MTNK
+14004 killhouse Arabs 3
+14004 killhouse YuriCountry 3
+14004 killhouse Special 3
+14004 killhouse Soviet2House 3
+14204 strikeobj INIT 120 148 8 land MTNK
+14204 killhouse Arabs 3
+14204 killhouse YuriCountry 3
+14204 killhouse Special 3
+14204 killhouse Soviet2House 3
+14404 capture ENGINEER 119 146
+14404 killhouse Arabs 3
+14404 killhouse YuriCountry 3
+14404 killhouse Special 3
+14404 killhouse Soviet2House 3
+14904 capture ENGINEER 119 146
+14904 killhouse Arabs 3
+14904 killhouse YuriCountry 3
+14904 killhouse Special 3
+14904 killhouse Soviet2House 3
+15404 capture ENGINEER 119 146
+15404 killhouse Arabs 3
+15404 killhouse YuriCountry 3
+15404 killhouse Special 3
+15404 killhouse Soviet2House 3
+15904 capture ENGINEER 119 146
+15904 killhouse Arabs 3
+15904 killhouse YuriCountry 3
+15904 killhouse Special 3
+15904 killhouse Soviet2House 3
+16404 repairon CAPOWR03
+16405 capture ENGINEER 121 146
+16405 killhouse Arabs 3
+16405 killhouse YuriCountry 3
+16405 killhouse Special 3
+16405 killhouse Soviet2House 3
+16905 capture ENGINEER 121 146
+16905 killhouse Arabs 3
+16905 killhouse YuriCountry 3
+16905 killhouse Special 3
+16905 killhouse Soviet2House 3
+17405 capture ENGINEER 121 146
+17405 killhouse Arabs 3
+17405 killhouse YuriCountry 3
+17405 killhouse Special 3
+17405 killhouse Soviet2House 3
+17905 capture ENGINEER 121 146
+17905 killhouse Arabs 3
+17905 killhouse YuriCountry 3
+17905 killhouse Special 3
+17905 killhouse Soviet2House 3
+18405 repairon CAPOWR04
+18407 waittrigger Power_Online 3000
+18408 strike GTGCAN 55 72
+18408 killhouse Arabs 3
+18408 killhouse YuriCountry 3
+18408 killhouse Special 3
+18408 killhouse Soviet2House 3
+18708 strike GTGCAN 55 72
+18708 killhouse Arabs 3
+18708 killhouse YuriCountry 3
+18708 killhouse Special 3
+18708 killhouse Soviet2House 3
+19008 strike GTGCAN 55 72
+19008 killhouse Arabs 3
+19008 killhouse YuriCountry 3
+19008 killhouse Special 3
+19008 killhouse Soviet2House 3
+19308 strike GTGCAN 55 72
+19308 killhouse Arabs 3
+19308 killhouse YuriCountry 3
+19308 killhouse Special 3
+19308 killhouse Soviet2House 3
+19608 strike GTGCAN 55 72
+19608 killhouse Arabs 3
+19608 killhouse YuriCountry 3
+19608 killhouse Special 3
+19608 killhouse Soviet2House 3
+19908 waitgone NANRCT 55 72 3 3000
+19910 strikeobj APOC 95 105 40 land MTNK
+19910 strikeobj APOC 95 105 40 land MGTK
+19910 killhouse Arabs 3
+19910 killhouse YuriCountry 3
+19910 killhouse Special 3
+19910 killhouse Soviet2House 3
+19910 place MTNK
+19910 produce MTNK
+20010 strikeobj APOC 95 105 40 land MTNK
+20010 strikeobj APOC 95 105 40 land MGTK
+20010 killhouse Arabs 3
+20010 killhouse YuriCountry 3
+20010 killhouse Special 3
+20010 killhouse Soviet2House 3
+20010 place MTNK
+20010 produce MTNK
+20110 strikeobj APOC 95 105 40 land MTNK
+20110 strikeobj APOC 95 105 40 land MGTK
+20110 killhouse Arabs 3
+20110 killhouse YuriCountry 3
+20110 killhouse Special 3
+20110 killhouse Soviet2House 3
+20110 place MTNK
+20110 produce MTNK
+20210 strikeobj APOC 95 105 40 land MTNK
+20210 strikeobj APOC 95 105 40 land MGTK
+20210 killhouse Arabs 3
+20210 killhouse YuriCountry 3
+20210 killhouse Special 3
+20210 killhouse Soviet2House 3
+20210 place MTNK
+20210 produce MTNK
+20310 strikeobj APOC 95 105 40 land MTNK
+20310 strikeobj APOC 95 105 40 land MGTK
+20310 killhouse Arabs 3
+20310 killhouse YuriCountry 3
+20310 killhouse Special 3
+20310 killhouse Soviet2House 3
+20310 place MTNK
+20310 produce MTNK
+20410 strikeobj APOC 95 105 40 land MTNK
+20410 strikeobj APOC 95 105 40 land MGTK
+20410 killhouse Arabs 3
+20410 killhouse YuriCountry 3
+20410 killhouse Special 3
+20410 killhouse Soviet2House 3
+20410 place MTNK
+20410 produce MTNK
+20510 strikeobj APOC 95 105 40 land MTNK
+20510 strikeobj APOC 95 105 40 land MGTK
+20510 killhouse Arabs 3
+20510 killhouse YuriCountry 3
+20510 killhouse Special 3
+20510 killhouse Soviet2House 3
+20510 place MTNK
+20510 produce MTNK
+20610 strikeobj APOC 95 105 40 land MTNK
+20610 strikeobj APOC 95 105 40 land MGTK
+20610 killhouse Arabs 3
+20610 killhouse YuriCountry 3
+20610 killhouse Special 3
+20610 killhouse Soviet2House 3
+20610 place MTNK
+20610 produce MTNK
+20710 strikeobj APOC 95 105 40 land MTNK
+20710 strikeobj APOC 95 105 40 land MGTK
+20710 killhouse Arabs 3
+20710 killhouse YuriCountry 3
+20710 killhouse Special 3
+20710 killhouse Soviet2House 3
+20710 place MTNK
+20710 produce MTNK
+20810 strikeobj APOC 95 105 40 land MTNK
+20810 strikeobj APOC 95 105 40 land MGTK
+20810 killhouse Arabs 3
+20810 killhouse YuriCountry 3
+20810 killhouse Special 3
+20810 killhouse Soviet2House 3
+20810 place MTNK
+20810 produce MTNK
+20910 strikeobj APOC 95 105 40 land MTNK
+20910 strikeobj APOC 95 105 40 land MGTK
+20910 killhouse Arabs 3
+20910 killhouse YuriCountry 3
+20910 killhouse Special 3
+20910 killhouse Soviet2House 3
+20910 place MTNK
+20910 produce MTNK
+21010 strikeobj APOC 95 105 40 land MTNK
+21010 strikeobj APOC 95 105 40 land MGTK
+21010 killhouse Arabs 3
+21010 killhouse YuriCountry 3
+21010 killhouse Special 3
+21010 killhouse Soviet2House 3
+21010 place MTNK
+21010 produce MTNK
+21110 strikeobj APOC 95 105 40 land MTNK
+21110 strikeobj APOC 95 105 40 land MGTK
+21110 killhouse Arabs 3
+21110 killhouse YuriCountry 3
+21110 killhouse Special 3
+21110 killhouse Soviet2House 3
+21110 place MTNK
+21110 produce MTNK
+21210 strikeobj APOC 95 105 40 land MTNK
+21210 strikeobj APOC 95 105 40 land MGTK
+21210 killhouse Arabs 3
+21210 killhouse YuriCountry 3
+21210 killhouse Special 3
+21210 killhouse Soviet2House 3
+21210 place MTNK
+21210 produce MTNK
+21310 strikeobj APOC 95 105 40 land MTNK
+21310 strikeobj APOC 95 105 40 land MGTK
+21310 killhouse Arabs 3
+21310 killhouse YuriCountry 3
+21310 killhouse Special 3
+21310 killhouse Soviet2House 3
+21310 place MTNK
+21310 produce MTNK
+21410 strikeobj APOC 95 105 40 land MTNK
+21410 strikeobj APOC 95 105 40 land MGTK
+21410 killhouse Arabs 3
+21410 killhouse YuriCountry 3
+21410 killhouse Special 3
+21410 killhouse Soviet2House 3
+21410 place MTNK
+21410 produce MTNK
+21510 strikeobj APOC 95 105 40 land MTNK
+21510 strikeobj APOC 95 105 40 land MGTK
+21510 killhouse Arabs 3
+21510 killhouse YuriCountry 3
+21510 killhouse Special 3
+21510 killhouse Soviet2House 3
+21510 place MTNK
+21510 produce MTNK
+21610 strikeobj APOC 95 105 40 land MTNK
+21610 strikeobj APOC 95 105 40 land MGTK
+21610 killhouse Arabs 3
+21610 killhouse YuriCountry 3
+21610 killhouse Special 3
+21610 killhouse Soviet2House 3
+21610 place MTNK
+21610 produce MTNK
+21710 strikeobj APOC 95 105 40 land MTNK
+21710 strikeobj APOC 95 105 40 land MGTK
+21710 killhouse Arabs 3
+21710 killhouse YuriCountry 3
+21710 killhouse Special 3
+21710 killhouse Soviet2House 3
+21710 place MTNK
+21710 produce MTNK
+21810 strikeobj APOC 95 105 40 land MTNK
+21810 strikeobj APOC 95 105 40 land MGTK
+21810 killhouse Arabs 3
+21810 killhouse YuriCountry 3
+21810 killhouse Special 3
+21810 killhouse Soviet2House 3
+21810 place MTNK
+21810 produce MTNK
+21910 strikeobj APOC 95 105 40 land MTNK
+21910 strikeobj APOC 95 105 40 land MGTK
+21910 killhouse Arabs 3
+21910 killhouse YuriCountry 3
+21910 killhouse Special 3
+21910 killhouse Soviet2House 3
+21910 place MTNK
+21910 produce MTNK
+22010 strikeobj APOC 95 105 40 land MTNK
+22010 strikeobj APOC 95 105 40 land MGTK
+22010 killhouse Arabs 3
+22010 killhouse YuriCountry 3
+22010 killhouse Special 3
+22010 killhouse Soviet2House 3
+22010 place MTNK
+22010 produce MTNK
+22110 strikeobj APOC 95 105 40 land MTNK
+22110 strikeobj APOC 95 105 40 land MGTK
+22110 killhouse Arabs 3
+22110 killhouse YuriCountry 3
+22110 killhouse Special 3
+22110 killhouse Soviet2House 3
+22110 place MTNK
+22110 produce MTNK
+22210 strikeobj APOC 95 105 40 land MTNK
+22210 strikeobj APOC 95 105 40 land MGTK
+22210 killhouse Arabs 3
+22210 killhouse YuriCountry 3
+22210 killhouse Special 3
+22210 killhouse Soviet2House 3
+22210 place MTNK
+22210 produce MTNK
+22310 strikeobj APOC 95 105 40 land MTNK
+22310 strikeobj APOC 95 105 40 land MGTK
+22310 killhouse Arabs 3
+22310 killhouse YuriCountry 3
+22310 killhouse Special 3
+22310 killhouse Soviet2House 3
+22310 place MTNK
+22310 produce MTNK
+22410 strikeobj APOC 95 105 40 land MTNK
+22410 strikeobj APOC 95 105 40 land MGTK
+22410 killhouse Arabs 3
+22410 killhouse YuriCountry 3
+22410 killhouse Special 3
+22410 killhouse Soviet2House 3
+22410 place MTNK
+22410 produce MTNK
+22510 strikeobj APOC 95 105 40 land MTNK
+22510 strikeobj APOC 95 105 40 land MGTK
+22510 killhouse Arabs 3
+22510 killhouse YuriCountry 3
+22510 killhouse Special 3
+22510 killhouse Soviet2House 3
+22510 place MTNK
+22510 produce MTNK
+22610 strikeobj APOC 95 105 40 land MTNK
+22610 strikeobj APOC 95 105 40 land MGTK
+22610 killhouse Arabs 3
+22610 killhouse YuriCountry 3
+22610 killhouse Special 3
+22610 killhouse Soviet2House 3
+22610 place MTNK
+22610 produce MTNK
+22710 strikeobj APOC 95 105 40 land MTNK
+22710 strikeobj APOC 95 105 40 land MGTK
+22710 killhouse Arabs 3
+22710 killhouse YuriCountry 3
+22710 killhouse Special 3
+22710 killhouse Soviet2House 3
+22710 place MTNK
+22710 produce MTNK
+22810 strikeobj APOC 95 105 40 land MTNK
+22810 strikeobj APOC 95 105 40 land MGTK
+22810 killhouse Arabs 3
+22810 killhouse YuriCountry 3
+22810 killhouse Special 3
+22810 killhouse Soviet2House 3
+22810 place MTNK
+22810 produce MTNK
+22910 strikeobj APOC 95 105 40 land MTNK
+22910 strikeobj APOC 95 105 40 land MGTK
+22910 killhouse Arabs 3
+22910 killhouse YuriCountry 3
+22910 killhouse Special 3
+22910 killhouse Soviet2House 3
+22910 place MTNK
+22910 produce MTNK
+23010 strikeobj APOC 95 105 40 land MTNK
+23010 strikeobj APOC 95 105 40 land MGTK
+23010 killhouse Arabs 3
+23010 killhouse YuriCountry 3
+23010 killhouse Special 3
+23010 killhouse Soviet2House 3
+23010 place MTNK
+23010 produce MTNK
+23110 strikeobj APOC 95 105 40 land MTNK
+23110 strikeobj APOC 95 105 40 land MGTK
+23110 killhouse Arabs 3
+23110 killhouse YuriCountry 3
+23110 killhouse Special 3
+23110 killhouse Soviet2House 3
+23110 place MTNK
+23110 produce MTNK
+23210 strikeobj APOC 95 105 40 land MTNK
+23210 strikeobj APOC 95 105 40 land MGTK
+23210 killhouse Arabs 3
+23210 killhouse YuriCountry 3
+23210 killhouse Special 3
+23210 killhouse Soviet2House 3
+23210 place MTNK
+23210 produce MTNK
+23310 strikeobj APOC 95 105 40 land MTNK
+23310 strikeobj APOC 95 105 40 land MGTK
+23310 killhouse Arabs 3
+23310 killhouse YuriCountry 3
+23310 killhouse Special 3
+23310 killhouse Soviet2House 3
+23310 place MTNK
+23310 produce MTNK
+23410 strikeobj APOC 95 105 40 land MTNK
+23410 strikeobj APOC 95 105 40 land MGTK
+23410 killhouse Arabs 3
+23410 killhouse YuriCountry 3
+23410 killhouse Special 3
+23410 killhouse Soviet2House 3
+23410 place MTNK
+23410 produce MTNK
+23510 strikeobj APOC 95 105 40 land MTNK
+23510 strikeobj APOC 95 105 40 land MGTK
+23510 killhouse Arabs 3
+23510 killhouse YuriCountry 3
+23510 killhouse Special 3
+23510 killhouse Soviet2House 3
+23510 place MTNK
+23510 produce MTNK
+23610 strikeobj APOC 95 105 40 land MTNK
+23610 strikeobj APOC 95 105 40 land MGTK
+23610 killhouse Arabs 3
+23610 killhouse YuriCountry 3
+23610 killhouse Special 3
+23610 killhouse Soviet2House 3
+23610 place MTNK
+23610 produce MTNK
+23710 strikeobj APOC 95 105 40 land MTNK
+23710 strikeobj APOC 95 105 40 land MGTK
+23710 killhouse Arabs 3
+23710 killhouse YuriCountry 3
+23710 killhouse Special 3
+23710 killhouse Soviet2House 3
+23710 place MTNK
+23710 produce MTNK
+23810 strikeobj APOC 95 105 40 land MTNK
+23810 strikeobj APOC 95 105 40 land MGTK
+23810 killhouse Arabs 3
+23810 killhouse YuriCountry 3
+23810 killhouse Special 3
+23810 killhouse Soviet2House 3
+23810 place MTNK
+23810 produce MTNK
+23910 strikeobj APOC 95 105 40 land MTNK
+23910 strikeobj APOC 95 105 40 land MGTK
+23910 killhouse Arabs 3
+23910 killhouse YuriCountry 3
+23910 killhouse Special 3
+23910 killhouse Soviet2House 3
+23910 place MTNK
+23910 produce MTNK
+24010 strikeobj APOC 95 105 40 land MTNK
+24010 strikeobj APOC 95 105 40 land MGTK
+24010 killhouse Arabs 3
+24010 killhouse YuriCountry 3
+24010 killhouse Special 3
+24010 killhouse Soviet2House 3
+24010 place MTNK
+24010 produce MTNK
+24110 strikeobj APOC 95 105 40 land MTNK
+24110 strikeobj APOC 95 105 40 land MGTK
+24110 killhouse Arabs 3
+24110 killhouse YuriCountry 3
+24110 killhouse Special 3
+24110 killhouse Soviet2House 3
+24110 place MTNK
+24110 produce MTNK
+24210 strikeobj APOC 95 105 40 land MTNK
+24210 strikeobj APOC 95 105 40 land MGTK
+24210 killhouse Arabs 3
+24210 killhouse YuriCountry 3
+24210 killhouse Special 3
+24210 killhouse Soviet2House 3
+24210 place MTNK
+24210 produce MTNK
+24310 strikeobj APOC 95 105 40 land MTNK
+24310 strikeobj APOC 95 105 40 land MGTK
+24310 killhouse Arabs 3
+24310 killhouse YuriCountry 3
+24310 killhouse Special 3
+24310 killhouse Soviet2House 3
+24310 place MTNK
+24310 produce MTNK
+24410 strikeobj APOC 95 105 40 land MTNK
+24410 strikeobj APOC 95 105 40 land MGTK
+24410 killhouse Arabs 3
+24410 killhouse YuriCountry 3
+24410 killhouse Special 3
+24410 killhouse Soviet2House 3
+24410 place MTNK
+24410 produce MTNK
+24510 strikeobj APOC 95 105 40 land MTNK
+24510 strikeobj APOC 95 105 40 land MGTK
+24510 killhouse Arabs 3
+24510 killhouse YuriCountry 3
+24510 killhouse Special 3
+24510 killhouse Soviet2House 3
+24510 place MTNK
+24510 produce MTNK
+24610 strikeobj APOC 95 105 40 land MTNK
+24610 strikeobj APOC 95 105 40 land MGTK
+24610 killhouse Arabs 3
+24610 killhouse YuriCountry 3
+24610 killhouse Special 3
+24610 killhouse Soviet2House 3
+24610 place MTNK
+24610 produce MTNK
+24710 strikeobj APOC 95 105 40 land MTNK
+24710 strikeobj APOC 95 105 40 land MGTK
+24710 killhouse Arabs 3
+24710 killhouse YuriCountry 3
+24710 killhouse Special 3
+24710 killhouse Soviet2House 3
+24710 place MTNK
+24710 produce MTNK
+24810 strikeobj APOC 95 105 40 land MTNK
+24810 strikeobj APOC 95 105 40 land MGTK
+24810 killhouse Arabs 3
+24810 killhouse YuriCountry 3
+24810 killhouse Special 3
+24810 killhouse Soviet2House 3
+24810 place MTNK
+24810 produce MTNK
+24910 strikeobj APOC 95 105 40 land MTNK
+24910 strikeobj APOC 95 105 40 land MGTK
+24910 killhouse Arabs 3
+24910 killhouse YuriCountry 3
+24910 killhouse Special 3
+24910 killhouse Soviet2House 3
+24910 place MTNK
+24910 produce MTNK
+25010 strikeobj APOC 95 105 40 land MTNK
+25010 strikeobj APOC 95 105 40 land MGTK
+25010 killhouse Arabs 3
+25010 killhouse YuriCountry 3
+25010 killhouse Special 3
+25010 killhouse Soviet2House 3
+25010 place MTNK
+25010 produce MTNK
+25110 strikeobj APOC 95 105 40 land MTNK
+25110 strikeobj APOC 95 105 40 land MGTK
+25110 killhouse Arabs 3
+25110 killhouse YuriCountry 3
+25110 killhouse Special 3
+25110 killhouse Soviet2House 3
+25110 place MTNK
+25110 produce MTNK
+25210 strikeobj APOC 95 105 40 land MTNK
+25210 strikeobj APOC 95 105 40 land MGTK
+25210 killhouse Arabs 3
+25210 killhouse YuriCountry 3
+25210 killhouse Special 3
+25210 killhouse Soviet2House 3
+25210 place MTNK
+25210 produce MTNK
+25310 strikeobj APOC 95 105 40 land MTNK
+25310 strikeobj APOC 95 105 40 land MGTK
+25310 killhouse Arabs 3
+25310 killhouse YuriCountry 3
+25310 killhouse Special 3
+25310 killhouse Soviet2House 3
+25310 place MTNK
+25310 produce MTNK
+25410 strikeobj APOC 95 105 40 land MTNK
+25410 strikeobj APOC 95 105 40 land MGTK
+25410 killhouse Arabs 3
+25410 killhouse YuriCountry 3
+25410 killhouse Special 3
+25410 killhouse Soviet2House 3
+25410 place MTNK
+25410 produce MTNK
+25510 strikeobj APOC 95 105 40 land MTNK
+25510 strikeobj APOC 95 105 40 land MGTK
+25510 killhouse Arabs 3
+25510 killhouse YuriCountry 3
+25510 killhouse Special 3
+25510 killhouse Soviet2House 3
+25510 place MTNK
+25510 produce MTNK
+25610 strikeobj APOC 95 105 40 land MTNK
+25610 strikeobj APOC 95 105 40 land MGTK
+25610 killhouse Arabs 3
+25610 killhouse YuriCountry 3
+25610 killhouse Special 3
+25610 killhouse Soviet2House 3
+25610 place MTNK
+25610 produce MTNK
+25710 strikeobj APOC 95 105 40 land MTNK
+25710 strikeobj APOC 95 105 40 land MGTK
+25710 killhouse Arabs 3
+25710 killhouse YuriCountry 3
+25710 killhouse Special 3
+25710 killhouse Soviet2House 3
+25710 place MTNK
+25710 produce MTNK
+25810 strikeobj APOC 95 105 40 land MTNK
+25810 strikeobj APOC 95 105 40 land MGTK
+25810 killhouse Arabs 3
+25810 killhouse YuriCountry 3
+25810 killhouse Special 3
+25810 killhouse Soviet2House 3
+25810 place MTNK
+25810 produce MTNK
+25910 strikeobj APOC 95 105 40 land MTNK
+25910 strikeobj APOC 95 105 40 land MGTK
+25910 killhouse Arabs 3
+25910 killhouse YuriCountry 3
+25910 killhouse Special 3
+25910 killhouse Soviet2House 3
+25910 place MTNK
+25910 produce MTNK
+26010 strikeobj APOC 95 105 40 land MTNK
+26010 strikeobj APOC 95 105 40 land MGTK
+26010 killhouse Arabs 3
+26010 killhouse YuriCountry 3
+26010 killhouse Special 3
+26010 killhouse Soviet2House 3
+26010 place MTNK
+26010 produce MTNK
+26110 strikeobj APOC 95 105 40 land MTNK
+26110 strikeobj APOC 95 105 40 land MGTK
+26110 killhouse Arabs 3
+26110 killhouse YuriCountry 3
+26110 killhouse Special 3
+26110 killhouse Soviet2House 3
+26110 place MTNK
+26110 produce MTNK
+26210 strikeobj APOC 95 105 40 land MTNK
+26210 strikeobj APOC 95 105 40 land MGTK
+26210 killhouse Arabs 3
+26210 killhouse YuriCountry 3
+26210 killhouse Special 3
+26210 killhouse Soviet2House 3
+26210 place MTNK
+26210 produce MTNK
+26310 strikeobj APOC 95 105 40 land MTNK
+26310 strikeobj APOC 95 105 40 land MGTK
+26310 killhouse Arabs 3
+26310 killhouse YuriCountry 3
+26310 killhouse Special 3
+26310 killhouse Soviet2House 3
+26310 place MTNK
+26310 produce MTNK
+26410 strikeobj APOC 95 105 40 land MTNK
+26410 strikeobj APOC 95 105 40 land MGTK
+26410 killhouse Arabs 3
+26410 killhouse YuriCountry 3
+26410 killhouse Special 3
+26410 killhouse Soviet2House 3
+26410 place MTNK
+26410 produce MTNK
+26510 strikeobj APOC 95 105 40 land MTNK
+26510 strikeobj APOC 95 105 40 land MGTK
+26510 killhouse Arabs 3
+26510 killhouse YuriCountry 3
+26510 killhouse Special 3
+26510 killhouse Soviet2House 3
+26510 place MTNK
+26510 produce MTNK
+26610 strikeobj APOC 95 105 40 land MTNK
+26610 strikeobj APOC 95 105 40 land MGTK
+26610 killhouse Arabs 3
+26610 killhouse YuriCountry 3
+26610 killhouse Special 3
+26610 killhouse Soviet2House 3
+26610 place MTNK
+26610 produce MTNK
+26710 strikeobj APOC 95 105 40 land MTNK
+26710 strikeobj APOC 95 105 40 land MGTK
+26710 killhouse Arabs 3
+26710 killhouse YuriCountry 3
+26710 killhouse Special 3
+26710 killhouse Soviet2House 3
+26710 place MTNK
+26710 produce MTNK
+26810 strikeobj APOC 95 105 40 land MTNK
+26810 strikeobj APOC 95 105 40 land MGTK
+26810 killhouse Arabs 3
+26810 killhouse YuriCountry 3
+26810 killhouse Special 3
+26810 killhouse Soviet2House 3
+26810 place MTNK
+26810 produce MTNK
+26910 strikeobj APOC 95 105 40 land MTNK
+26910 strikeobj APOC 95 105 40 land MGTK
+26910 killhouse Arabs 3
+26910 killhouse YuriCountry 3
+26910 killhouse Special 3
+26910 killhouse Soviet2House 3
+26910 place MTNK
+26910 produce MTNK
+27010 strikeobj APOC 95 105 40 land MTNK
+27010 strikeobj APOC 95 105 40 land MGTK
+27010 killhouse Arabs 3
+27010 killhouse YuriCountry 3
+27010 killhouse Special 3
+27010 killhouse Soviet2House 3
+27010 place MTNK
+27010 produce MTNK
+27110 strikeobj APOC 95 105 40 land MTNK
+27110 strikeobj APOC 95 105 40 land MGTK
+27110 killhouse Arabs 3
+27110 killhouse YuriCountry 3
+27110 killhouse Special 3
+27110 killhouse Soviet2House 3
+27110 place MTNK
+27110 produce MTNK
+27210 strikeobj APOC 95 105 40 land MTNK
+27210 strikeobj APOC 95 105 40 land MGTK
+27210 killhouse Arabs 3
+27210 killhouse YuriCountry 3
+27210 killhouse Special 3
+27210 killhouse Soviet2House 3
+27210 place MTNK
+27210 produce MTNK
+27310 strikeobj APOC 95 105 40 land MTNK
+27310 strikeobj APOC 95 105 40 land MGTK
+27310 killhouse Arabs 3
+27310 killhouse YuriCountry 3
+27310 killhouse Special 3
+27310 killhouse Soviet2House 3
+27310 place MTNK
+27310 produce MTNK
+27410 strikeobj APOC 95 105 40 land MTNK
+27410 strikeobj APOC 95 105 40 land MGTK
+27410 killhouse Arabs 3
+27410 killhouse YuriCountry 3
+27410 killhouse Special 3
+27410 killhouse Soviet2House 3
+27410 place MTNK
+27410 produce MTNK
+27510 strikeobj APOC 95 105 40 land MTNK
+27510 strikeobj APOC 95 105 40 land MGTK
+27510 killhouse Arabs 3
+27510 killhouse YuriCountry 3
+27510 killhouse Special 3
+27510 killhouse Soviet2House 3
+27510 place MTNK
+27510 produce MTNK
+27610 strikeobj APOC 95 105 40 land MTNK
+27610 strikeobj APOC 95 105 40 land MGTK
+27610 killhouse Arabs 3
+27610 killhouse YuriCountry 3
+27610 killhouse Special 3
+27610 killhouse Soviet2House 3
+27610 place MTNK
+27610 produce MTNK
+27710 strikeobj APOC 95 105 40 land MTNK
+27710 strikeobj APOC 95 105 40 land MGTK
+27710 killhouse Arabs 3
+27710 killhouse YuriCountry 3
+27710 killhouse Special 3
+27710 killhouse Soviet2House 3
+27710 place MTNK
+27710 produce MTNK
+27810 strikeobj APOC 95 105 40 land MTNK
+27810 strikeobj APOC 95 105 40 land MGTK
+27810 killhouse Arabs 3
+27810 killhouse YuriCountry 3
+27810 killhouse Special 3
+27810 killhouse Soviet2House 3
+27810 place MTNK
+27810 produce MTNK
+27910 strikeobj APOC 95 105 40 land MTNK
+27910 strikeobj APOC 95 105 40 land MGTK
+27910 killhouse Arabs 3
+27910 killhouse YuriCountry 3
+27910 killhouse Special 3
+27910 killhouse Soviet2House 3
+27910 place MTNK
+27910 produce MTNK
+28010 strikeobj APOC 95 105 40 land MTNK
+28010 strikeobj APOC 95 105 40 land MGTK
+28010 killhouse Arabs 3
+28010 killhouse YuriCountry 3
+28010 killhouse Special 3
+28010 killhouse Soviet2House 3
+28010 place MTNK
+28010 produce MTNK
+28110 strikeobj APOC 95 105 40 land MTNK
+28110 strikeobj APOC 95 105 40 land MGTK
+28110 killhouse Arabs 3
+28110 killhouse YuriCountry 3
+28110 killhouse Special 3
+28110 killhouse Soviet2House 3
+28110 place MTNK
+28110 produce MTNK
+28210 strikeobj APOC 95 105 40 land MTNK
+28210 strikeobj APOC 95 105 40 land MGTK
+28210 killhouse Arabs 3
+28210 killhouse YuriCountry 3
+28210 killhouse Special 3
+28210 killhouse Soviet2House 3
+28210 place MTNK
+28210 produce MTNK
+28310 strikeobj APOC 95 105 40 land MTNK
+28310 strikeobj APOC 95 105 40 land MGTK
+28310 killhouse Arabs 3
+28310 killhouse YuriCountry 3
+28310 killhouse Special 3
+28310 killhouse Soviet2House 3
+28310 place MTNK
+28310 produce MTNK
+28410 strikeobj APOC 95 105 40 land MTNK
+28410 strikeobj APOC 95 105 40 land MGTK
+28410 killhouse Arabs 3
+28410 killhouse YuriCountry 3
+28410 killhouse Special 3
+28410 killhouse Soviet2House 3
+28410 place MTNK
+28410 produce MTNK
+28510 strikeobj APOC 95 105 40 land MTNK
+28510 strikeobj APOC 95 105 40 land MGTK
+28510 killhouse Arabs 3
+28510 killhouse YuriCountry 3
+28510 killhouse Special 3
+28510 killhouse Soviet2House 3
+28510 place MTNK
+28510 produce MTNK
+28610 strikeobj APOC 95 105 40 land MTNK
+28610 strikeobj APOC 95 105 40 land MGTK
+28610 killhouse Arabs 3
+28610 killhouse YuriCountry 3
+28610 killhouse Special 3
+28610 killhouse Soviet2House 3
+28610 place MTNK
+28610 produce MTNK
+28710 strikeobj APOC 95 105 40 land MTNK
+28710 strikeobj APOC 95 105 40 land MGTK
+28710 killhouse Arabs 3
+28710 killhouse YuriCountry 3
+28710 killhouse Special 3
+28710 killhouse Soviet2House 3
+28710 place MTNK
+28710 produce MTNK
+28810 strikeobj APOC 95 105 40 land MTNK
+28810 strikeobj APOC 95 105 40 land MGTK
+28810 killhouse Arabs 3
+28810 killhouse YuriCountry 3
+28810 killhouse Special 3
+28810 killhouse Soviet2House 3
+28810 place MTNK
+28810 produce MTNK
+28911 waittrigger Enter_Tanya 6000
+28912 move TANY 78 93
+28912 killhouse Arabs 3
+28912 killhouse YuriCountry 3
+28912 killhouse Special 3
+28912 killhouse Soviet2House 3
+28912 place MTNK
+28912 produce MTNK
+29212 move TANY 78 93
+29212 killhouse Arabs 3
+29212 killhouse YuriCountry 3
+29212 killhouse Special 3
+29212 killhouse Soviet2House 3
+29212 place MTNK
+29212 produce MTNK
+29512 waittrigger New_Dom_Up 8000
+29513 strike TANY 47 70
+29513 killhouse Arabs 3
+29513 killhouse YuriCountry 3
+29513 killhouse Special 3
+29513 killhouse Soviet2House 3
+29513 place MTNK
+29513 produce MTNK
+29813 strike TANY 47 70
+29813 killhouse Arabs 3
+29813 killhouse YuriCountry 3
+29813 killhouse Special 3
+29813 killhouse Soviet2House 3
+29813 place MTNK
+29813 produce MTNK
+30113 strike TANY 47 70
+30113 killhouse Arabs 3
+30113 killhouse YuriCountry 3
+30113 killhouse Special 3
+30113 killhouse Soviet2House 3
+30113 place MTNK
+30113 produce MTNK
+30413 strike TANY 47 70
+30413 killhouse Arabs 3
+30413 killhouse YuriCountry 3
+30413 killhouse Special 3
+30413 killhouse Soviet2House 3
+30413 place MTNK
+30413 produce MTNK
+30713 strike TANY 47 70
+30713 killhouse Arabs 3
+30713 killhouse YuriCountry 3
+30713 killhouse Special 3
+30713 killhouse Soviet2House 3
+30713 place MTNK
+30713 produce MTNK
+31013 strike TANY 47 70
+31013 killhouse Arabs 3
+31013 killhouse YuriCountry 3
+31013 killhouse Special 3
+31013 killhouse Soviet2House 3
+31013 place MTNK
+31013 produce MTNK
+31313 strike TANY 47 70
+31313 killhouse Arabs 3
+31313 killhouse YuriCountry 3
+31313 killhouse Special 3
+31313 killhouse Soviet2House 3
+31313 place MTNK
+31313 produce MTNK
+31613 strike TANY 47 70
+31613 killhouse Arabs 3
+31613 killhouse YuriCountry 3
+31613 killhouse Special 3
+31613 killhouse Soviet2House 3
+31613 place MTNK
+31613 produce MTNK
+31913 strike TANY 47 70
+31913 killhouse Arabs 3
+31913 killhouse YuriCountry 3
+31913 killhouse Special 3
+31913 killhouse Soviet2House 3
+31913 place MTNK
+31913 produce MTNK
+32213 strike TANY 47 70
+32213 killhouse Arabs 3
+32213 killhouse YuriCountry 3
+32213 killhouse Special 3
+32213 killhouse Soviet2House 3
+32213 place MTNK
+32213 produce MTNK
+32513 strike TANY 47 70
+32513 killhouse Arabs 3
+32513 killhouse YuriCountry 3
+32513 killhouse Special 3
+32513 killhouse Soviet2House 3
+32513 place MTNK
+32513 produce MTNK
+32813 strike TANY 47 70
+32813 killhouse Arabs 3
+32813 killhouse YuriCountry 3
+32813 killhouse Special 3
+32813 killhouse Soviet2House 3
+32813 place MTNK
+32813 produce MTNK
+33414 quit

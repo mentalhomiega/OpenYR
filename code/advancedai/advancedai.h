@@ -36,6 +36,7 @@ class AdvancedAIClass
 
 		// Puts the next structure on the base plan. The house calls it before it picks what to build.
 		void Plan_Structure(void);
+		void Note_No_Defense(void) {Planner.Note_No_Defense();}
 		UnitTypeClass const * Base_Unit_To_Build(void);
 		int Harvesters_Worth_It(void) const {return(Planner.Harvesters_Worth_It());}
 

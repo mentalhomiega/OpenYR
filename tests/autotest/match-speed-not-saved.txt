@@ -1,0 +1,5 @@
+; A launch file starts a skirmish at its own game speed (4). The settings saved during the match keep the player's own speed (1).
+; Expected: "game speed 1 saved, 4 played".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/match-speed-not-saved.txt -Seconds 60 -Uncapped -Settings "[Settings]`nGameSpeed=4" -Filter "usersettings|Exception"
+30 usersettings userdir-match-speed
+60 quit

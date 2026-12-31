@@ -17,6 +17,7 @@
 #include "foot.h"
 #include "globals.h"
 #include "goptions.h"
+#include "helperthreads.h"
 #include "perfstat.h"
 #include "session.h"
 #include "spawner.h"
@@ -24,13 +25,11 @@
 
 #include <algorithm>
 #include <atomic>
-#include <condition_variable>
 #include <cfloat>
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
-#include <mutex>
 #include <thread>
 #include <unordered_map>
 #include <vector>
@@ -62,8 +61,6 @@ struct Worker
 	// A copy of the off-map cell for this worker's lookups past the map edge. It is filled bit
 	// for bit and only read, so it is never constructed or destroyed as a cell.
 	alignas(CellClass) unsigned char OffMapCell[sizeof(CellClass)];
-
-	std::thread Thread;
 };
 
 const unsigned int FP_MASK = _MCW_RC | _MCW_DN;
@@ -95,14 +92,7 @@ long long StatLargestLate = 0;
 long long StatLargestLateMicros = 0;
 std::unordered_map<FootClass const *, int> RequestOf;
 
-std::mutex BatchLock;
-std::condition_variable BatchStart;
-std::condition_variable BatchDone;
-unsigned int BatchSerial = 0;
-int ThreadsBusy = 0;
-bool IsShuttingDown = false;
 std::atomic<int> NextRequest{0};
-unsigned int MainFloatControl = 0;
 
 long long StatMade = 0;
 long long StatUsed = 0;
@@ -198,59 +188,7 @@ void Search_Requests(Worker & worker)
 }
 
 
-void Thread_Main(Worker * worker, unsigned int seen)
-{
-	Perf_Thread_Muted = true;
-	std::unique_lock<std::mutex> lock(BatchLock);
-	while (true) {
-		BatchStart.wait(lock, [&] { return(IsShuttingDown || BatchSerial != seen); });
-		if (IsShuttingDown) {
-			return;
-		}
-		if (ThreadsBusy <= 0) {
-			DebugString("PATHAHEAD worker woke with no batch running\n");
-		}
-		seen = BatchSerial;
-		unsigned int const float_control = MainFloatControl;
-		lock.unlock();
-
-		// The rounding mode is the thread's own; searches add and compare float costs.
-		unsigned int current = 0;
-		_controlfp_s(&current, float_control, FP_MASK);
-		Search_Requests(*worker);
-
-		lock.lock();
-		if (--ThreadsBusy == 0) {
-			BatchDone.notify_one();
-		}
-	}
-}
-
-
-void Stop_Threads(void)
-{
-	{
-		std::lock_guard<std::mutex> lock(BatchLock);
-		IsShuttingDown = true;
-	}
-	BatchStart.notify_all();
-	for (std::unique_ptr<Worker> & worker : Workers) {
-		if (worker->Thread.joinable()) {
-			worker->Thread.join();
-		}
-	}
-	Workers.clear();
-	IsShuttingDown = false;
-}
-
-
-struct ThreadStopper
-{
-	~ThreadStopper(void) { Stop_Threads(); }
-} StopAtExit;
-
-
-void Start_Threads(void)
+void Make_Workers(void)
 {
 	// The thread count is left out so that logs match across machines.
 	DebugString("Parallel path searches on\n");
@@ -259,14 +197,11 @@ void Start_Threads(void)
 		Workers.back()->Finder.Set_Quiet(true);
 		Workers.back()->Finder.Set_Worker(true);
 	}
-	// The main thread searches as the first worker. A new thread counts the batches of earlier matches as seen,
-	// or it would search at once, before its pathfinder is set up and while the main thread fills the requests.
-	for (int index = 1; index < ThreadCount; index++) {
-		Workers[index]->Thread = std::thread(Thread_Main, Workers[index].get(), BatchSerial);
-	}
 }
 
 
+// Searches every request, on this thread and on the helpers that come in time. A helper that comes late finds no request
+// left, so the batch never waits for a thread to start. Which thread searches a request does not change its path.
 void Run_Batch(void)
 {
 	for (std::unique_ptr<Worker> & worker : Workers) {
@@ -274,21 +209,25 @@ void Run_Batch(void)
 	}
 	NextRequest.store(0);
 
-	int const helpers = (int)Workers.size() - 1;
-	if (helpers > 0 && Requests.size() > 1) {
-		{
-			std::lock_guard<std::mutex> lock(BatchLock);
-			_controlfp_s(&MainFloatControl, 0, 0);
-			ThreadsBusy = helpers;
-			BatchSerial++;
+	std::thread::id const main_thread = std::this_thread::get_id();
+	unsigned int float_control = 0;
+	_controlfp_s(&float_control, 0, 0);
+	std::atomic<int> next_worker = 1;
+	int const helpers = (int)std::min(Workers.size(), Requests.size()) - 1;
+	HelperThreadsClass::Shared().Run(helpers, [&]() {
+		// The main thread searches as the first worker.
+		if (std::this_thread::get_id() == main_thread) {
+			Search_Requests(*Workers[0]);
+			return;
 		}
-		BatchStart.notify_all();
-		Search_Requests(*Workers[0]);
-		std::unique_lock<std::mutex> lock(BatchLock);
-		BatchDone.wait(lock, [] { return(ThreadsBusy == 0); });
-	} else {
-		Search_Requests(*Workers[0]);
-	}
+		// The float modes are the thread's own; searches add and compare float costs.
+		unsigned int current = 0;
+		_controlfp_s(&current, float_control, FP_MASK);
+		bool const was_muted = Perf_Thread_Muted;
+		Perf_Thread_Muted = true;
+		Search_Requests(*Workers[next_worker++]);
+		Perf_Thread_Muted = was_muted;
+	});
 }
 
 
@@ -381,7 +320,7 @@ void Path_Ahead_Frame(void)
 		return;
 	}
 	if (Workers.empty()) {
-		Start_Threads();
+		Make_Workers();
 	}
 
 	if (IsStatsLogged) {
@@ -600,7 +539,7 @@ void Path_Ahead_Clear(void)
 	RequestOf.clear();
 	PutOffs.clear();
 	// The next match reads its own rule and thread count.
-	Stop_Threads();
+	Workers.clear();
 	Checker.reset();
 	ThreadCount = -1;
 }

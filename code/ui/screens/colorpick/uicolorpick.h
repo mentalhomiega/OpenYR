@@ -23,8 +23,9 @@
 
 // A preset as the picker lists it. Value is the preset's index in Player_Color_Preset_At.
 // TextColor is the label color that reads on Color: black on a light swatch, white otherwise.
-// Taken is set while another seat's color clashes with the preset. Caption is the text the button
-// shows: the label, with "(in use)" added, its space unbreakable, while the preset is taken.
+// Taken is set while another seat has the preset's color or a free color clashes with it. Caption is the text the button
+// shows: the label, with "(in use)" added for a color another seat has and "(too close)" for one that clashes with a seat's
+// color. The spaces inside the brackets are unbreakable.
 struct UIColorPresetOption
 {
 	std::string Label;

@@ -1989,7 +1989,8 @@ registered_commands:
   kind: registered
   title: Select Type On Screen
   description: Tap to select the units on screen whose types match the selection. When they are all selected
-    already, selects every such unit on the map. Holding the key does nothing.
+    already, selects every such unit on the map. Hold the key and click a unit or structure to select
+    all of its type on screen.
   category: Selection
   audience: player
   availability:

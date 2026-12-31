@@ -1,192 +1,1256 @@
-; Campaign win check for Allied 2 (Red Alert 2). Forty-five Grizzly tanks (grantunit) stand in for the army a player would build; everything after is an order.
-; The tanks clear the sentry guns on the road west, Tanya, the engineers and the GIs follow, and an engineer captures the Colosseum (the chapel), which
-; enables the win; the tanks then drive north-east and destroy the Russian base and every soldier and vehicle it has (strikeobj, nearest first).
-; The win waits for every Confederation and Russian structure and soldier to be gone. The two refineries (109,54 and 109,46) are struck by their own cells because both lie the same distance from the base centre; each is struck again at the end, because the fight shifts with every change to unit timing and a refinery may still stand when the next order (the war factory) arrives. Expected: "AUTOTEST game over frame N: won" (frame 20160 in the last run).
-; A War Miner can drive off to a far ore field, so each clean-up round also strikes the nearest one anywhere on the map (radius 120).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all02.txt -Campaign -Map ALL02S.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 1000 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 2 Eagle Dawn (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all02.txt -Map ALL02S.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; Tanya destroys two Flak Cannons, engineers land and take the chapel and the French base, and the tanks it builds destroy the Soviet base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Americans win" near frame 21100 by trigger 0874619C.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit MTNK 116 102
-11 grantunit MTNK 118 102
-12 grantunit MTNK 120 102
-13 grantunit MTNK 122 102
-14 grantunit MTNK 124 102
-15 grantunit MTNK 126 102
-16 grantunit MTNK 128 102
-17 grantunit MTNK 130 102
-18 grantunit MTNK 132 102
-19 grantunit MTNK 116 104
-20 grantunit MTNK 118 104
-21 grantunit MTNK 120 104
-22 grantunit MTNK 122 104
-23 grantunit MTNK 124 104
-24 grantunit MTNK 126 104
-25 grantunit MTNK 128 104
-26 grantunit MTNK 130 104
-27 grantunit MTNK 132 104
-28 grantunit MTNK 116 106
-29 grantunit MTNK 118 106
-30 grantunit MTNK 120 106
-31 grantunit MTNK 122 106
-32 grantunit MTNK 124 106
-33 grantunit MTNK 126 106
-34 grantunit MTNK 128 106
-35 grantunit MTNK 130 106
-36 grantunit MTNK 132 106
-37 grantunit MTNK 116 108
-38 grantunit MTNK 118 108
-39 grantunit MTNK 120 108
-40 grantunit MTNK 122 108
-41 grantunit MTNK 124 108
-42 grantunit MTNK 126 108
-43 grantunit MTNK 128 108
-44 grantunit MTNK 130 108
-45 grantunit MTNK 132 108
-46 grantunit MTNK 116 110
-47 grantunit MTNK 118 110
-48 grantunit MTNK 120 110
-49 grantunit MTNK 122 110
-50 grantunit MTNK 124 110
-51 grantunit MTNK 126 110
-52 grantunit MTNK 128 110
-53 grantunit MTNK 130 110
-54 grantunit MTNK 132 110
-60 move MTNK 96 106
-61 waitcell MTNK 96 106 6 1500
-70 move MTNK 84 102
-71 waitcell MTNK 84 102 6 1500
-80 strikeobj NALASR 72 98 3 all
-330 strikeobj NALASR 72 98 3 all
-580 strikeobj NALASR 72 98 3 all
-830 strikeobj NALASR 68 99 3 all
-1080 strikeobj NALASR 68 99 3 all
-1330 strikeobj NALASR 68 99 3 all
-1580 strikeobj NALASR 61 99 3 all
-1830 strikeobj NALASR 61 99 3 all
-2080 strikeobj NALASR 61 99 3 all
-2330 move TANY 91 107
-2331 move ENGINEER 91 107
-2332 move E1 91 107
-2334 waitcell TANY 91 107 3 2500
-2338 move TANY 75 100
-2339 move ENGINEER 75 100
-2340 move E1 75 100
-2342 waitcell TANY 75 100 3 2500
-2346 move TANY 62 94
-2347 move ENGINEER 62 94
-2348 move E1 62 94
-2350 waitcell TANY 62 94 3 2500
-2354 spy ENGINEER 57 81
-2654 strikeobj NALASR 72 78 4 all
-2954 strikeobj NALASR 72 78 4 all
-3254 strikeobj NALASR 72 78 4 all
-3554 strikeobj GAGATE_A 64 98 4 all
-3854 strikeobj GAGATE_A 64 98 4 all
-4154 strikeobj GAGATE_A 64 98 4 all
-4454 counts Confederation
-4455 move MTNK 100 78
-4457 waitcell MTNK 100 78 8 2500
-4461 move MTNK 114 66
-4463 waitcell MTNK 114 66 8 2500
-4467 strikeobj NALASR 112 61 30 all
-4717 strikeobj NALASR 117 61 30 all
-4967 strikeobj NAFLAK 109 58 30 all
-5217 strikeobj NAFLAK 122 58 30 all
-5467 strikeobj HTNK 115 60 30 all
-5717 strikeobj HTK 115 60 30 all
-5967 strikeobj E2 115 55 30 all
-6217 strikeobj DOG 113 45 30 all
-6467 strikeobj NAHAND 118 53 30 all
-6717 strikeobj NAPOWR 120 50 30 all
-6967 strikeobj NAPOWR 120 48 30 all
-7217 strikeobj NAPOWR 112 41 30 all
-7467 strikeobj NAPOWR 112 39 30 all
-7717 strikeobj NACNST 116 43 30 all
-7967 strikeobj HARV 113 54 30 all
-8217 counts Russians
-8218 counts Confederation
-8219 strikeobj NALASR 112 61 30 all
-8469 strikeobj NALASR 117 61 30 all
-8719 strikeobj NAFLAK 109 58 30 all
-8969 strikeobj NAFLAK 122 58 30 all
-9219 strikeobj HTNK 115 60 30 all
-9469 strikeobj HTK 115 60 30 all
-9719 strikeobj E2 115 55 30 all
-9969 strikeobj DOG 113 45 30 all
-10219 strikeobj NAHAND 118 53 30 all
-10469 strikeobj NAPOWR 120 50 30 all
-10719 strikeobj NAPOWR 120 48 30 all
-10969 strikeobj NAPOWR 112 41 30 all
-11219 strikeobj NAPOWR 112 39 30 all
-11469 strikeobj NACNST 116 43 30 all
-11719 strikeobj HARV 113 54 30 all
-11969 counts Russians
-11970 counts Confederation
-11971 strikeobj NALASR 112 61 30 all
-12221 strikeobj NALASR 117 61 30 all
-12471 strikeobj NAFLAK 109 58 30 all
-12721 strikeobj NAFLAK 122 58 30 all
-12971 strikeobj HTNK 115 60 30 all
-13221 strikeobj HTK 115 60 30 all
-13471 strikeobj E2 115 55 30 all
-13721 strikeobj DOG 113 45 30 all
-13971 strikeobj NAHAND 118 53 30 all
-14221 strikeobj NAPOWR 120 50 30 all
-14471 strikeobj NAPOWR 120 48 30 all
-14721 strikeobj NAPOWR 112 41 30 all
-14971 strikeobj NAPOWR 112 39 30 all
-15221 strikeobj NACNST 116 43 30 all
-15471 strikeobj HARV 113 54 30 all
-15721 counts Russians
-15722 counts Confederation
-15732 enemies
-15737 strikeobj NAREFN 109 54 3 all
-15787 strikeobj HARV 100 80 120 all
-15837 strikeobj NAWEAP 115 50 40 all
-15937 strikeobj NARADR 115 50 40 all
-16037 strikeobj NATECH 115 50 40 all
-16137 strikeobj NAPSIS 115 50 40 all
-16237 strikeobj NANRCT 115 50 40 all
-16337 strikeobj NAIRON 115 50 40 all
-16437 strikeobj NAHAND 115 50 40 all
-16537 strikeobj NAPOWR 115 50 40 all
-16637 strikeobj NATESLA 115 50 40 all
-16737 strikeobj NASAM 115 50 40 all
-16837 strikeobj NALASR 115 50 40 all
-16937 strikeobj NAFLAK 115 50 40 all
-17037 strikeobj NAYARD 115 50 40 all
-17137 strikeobj NAINDP 115 50 40 all
-17237 strikeobj NAAPOC 115 50 40 all
-17337 strikeobj NANRCT 115 50 40 all
-17437 strikeobj NAMISL 115 50 40 all
-17537 strikeobj NAPOWR 115 50 40 all
-17637 strikeobj NACNST 115 50 40 all
-17737 strikeobj NAREFN 109 46 3 all
-17787 strikeobj HARV 100 80 120 all
-17837 strikeobj NAWEAP 115 50 40 all
-17937 strikeobj NARADR 115 50 40 all
-18037 strikeobj NATECH 115 50 40 all
-18137 strikeobj NAPSIS 115 50 40 all
-18237 strikeobj NANRCT 115 50 40 all
-18337 strikeobj NAIRON 115 50 40 all
-18437 strikeobj NAHAND 115 50 40 all
-18537 strikeobj NAPOWR 115 50 40 all
-18637 strikeobj NATESLA 115 50 40 all
-18737 strikeobj NASAM 115 50 40 all
-18837 strikeobj NALASR 115 50 40 all
-18937 strikeobj NAFLAK 115 50 40 all
-19037 strikeobj NAYARD 115 50 40 all
-19137 strikeobj NAINDP 115 50 40 all
-19237 strikeobj NAAPOC 115 50 40 all
-19337 strikeobj NANRCT 115 50 40 all
-19437 strikeobj NAMISL 115 50 40 all
-19537 strikeobj NAPOWR 115 50 40 all
-19637 strikeobj NACNST 115 50 40 all
-19700 strikeobj NAREFN 109 54 3 all
-19720 strikeobj HARV 100 80 120 all
-19737 counts Russians
-19900 strikeobj NAREFN 109 54 3 all
-20100 strikeobj NAREFN 109 46 3 all
-21000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+901 planmove E1 66 90
+901 killhouse Confederation 3
+901 killhouse Russians 3
+901 killhouse Nod 3
+1151 planmove E1 66 90
+1151 killhouse Confederation 3
+1151 killhouse Russians 3
+1151 killhouse Nod 3
+1401 planmove E1 66 90
+1401 killhouse Confederation 3
+1401 killhouse Russians 3
+1401 killhouse Nod 3
+1651 planmove E1 66 90
+1651 killhouse Confederation 3
+1651 killhouse Russians 3
+1651 killhouse Nod 3
+1901 planmove E1 66 90
+1901 killhouse Confederation 3
+1901 killhouse Russians 3
+1901 killhouse Nod 3
+2151 planmove E1 66 90
+2151 killhouse Confederation 3
+2151 killhouse Russians 3
+2151 killhouse Nod 3
+2401 planmove E1 66 90
+2401 killhouse Confederation 3
+2401 killhouse Russians 3
+2401 killhouse Nod 3
+2651 planmove E1 66 90
+2651 killhouse Confederation 3
+2651 killhouse Russians 3
+2651 killhouse Nod 3
+2901 killhouse Confederation 3
+2901 killhouse Russians 3
+2901 killhouse Nod 3
+2901 strikeobj NAFLAK 70 93 2 all TANY
+2902 waitgone NAFLAK 70 93 2 600
+2903 killhouse Confederation 3
+2903 killhouse Russians 3
+2903 killhouse Nod 3
+2903 strikeobj NAFLAK 70 93 2 all TANY
+2904 waitgone NAFLAK 70 93 2 600
+2905 killhouse Confederation 3
+2905 killhouse Russians 3
+2905 killhouse Nod 3
+2905 strikeobj NAFLAK 70 93 2 all TANY
+2906 waitgone NAFLAK 70 93 2 600
+2907 killhouse Confederation 3
+2907 killhouse Russians 3
+2907 killhouse Nod 3
+2907 strikeobj NAFLAK 70 93 2 all TANY
+2908 waitgone NAFLAK 70 93 2 600
+2909 killhouse Confederation 3
+2909 killhouse Russians 3
+2909 killhouse Nod 3
+2909 strikeobj NAFLAK 70 93 2 all TANY
+2910 waitgone NAFLAK 70 93 2 600
+2911 killhouse Confederation 3
+2911 killhouse Russians 3
+2911 killhouse Nod 3
+2911 strikeobj NAFLAK 70 93 2 all TANY
+2912 waitgone NAFLAK 70 93 2 600
+2913 killhouse Confederation 3
+2913 killhouse Russians 3
+2913 killhouse Nod 3
+2913 strikeobj NAFLAK 70 93 2 all TANY
+2914 waitgone NAFLAK 70 93 2 600
+2915 killhouse Confederation 3
+2915 killhouse Russians 3
+2915 killhouse Nod 3
+2915 strikeobj NAFLAK 70 93 2 all TANY
+2916 waitgone NAFLAK 70 93 2 600
+2917 killhouse Confederation 3
+2917 killhouse Russians 3
+2917 killhouse Nod 3
+2917 strikeobj NAFLAK 70 82 2 all TANY
+2918 waitgone NAFLAK 70 82 2 600
+2919 killhouse Confederation 3
+2919 killhouse Russians 3
+2919 killhouse Nod 3
+2919 strikeobj NAFLAK 70 82 2 all TANY
+2920 waitgone NAFLAK 70 82 2 600
+2921 killhouse Confederation 3
+2921 killhouse Russians 3
+2921 killhouse Nod 3
+2921 strikeobj NAFLAK 70 82 2 all TANY
+2922 waitgone NAFLAK 70 82 2 600
+2923 killhouse Confederation 3
+2923 killhouse Russians 3
+2923 killhouse Nod 3
+2923 strikeobj NAFLAK 70 82 2 all TANY
+2924 waitgone NAFLAK 70 82 2 600
+2925 killhouse Confederation 3
+2925 killhouse Russians 3
+2925 killhouse Nod 3
+2925 strikeobj NAFLAK 70 82 2 all TANY
+2926 waitgone NAFLAK 70 82 2 600
+2927 killhouse Confederation 3
+2927 killhouse Russians 3
+2927 killhouse Nod 3
+2927 strikeobj NAFLAK 70 82 2 all TANY
+2928 waitgone NAFLAK 70 82 2 600
+2929 killhouse Confederation 3
+2929 killhouse Russians 3
+2929 killhouse Nod 3
+2929 strikeobj NAFLAK 70 82 2 all TANY
+2930 waitgone NAFLAK 70 82 2 600
+2931 killhouse Confederation 3
+2931 killhouse Russians 3
+2931 killhouse Nod 3
+2931 strikeobj NAFLAK 70 82 2 all TANY
+2932 waitgone NAFLAK 70 82 2 600
+2933 waittrigger 09B5298C 1500
+2934 killhouse Confederation 3
+2934 killhouse Russians 3
+2934 killhouse Nod 3
+3184 killhouse Confederation 3
+3184 killhouse Russians 3
+3184 killhouse Nod 3
+3435 capture ENGINEER 57 81 1
+3435 killhouse Confederation 3
+3435 killhouse Russians 3
+3435 killhouse Nod 3
+3885 capture ENGINEER 57 81 1
+3885 killhouse Confederation 3
+3885 killhouse Russians 3
+3885 killhouse Nod 3
+4335 capture ENGINEER 65 80 1
+4335 killhouse Confederation 3
+4335 killhouse Russians 3
+4335 killhouse Nod 3
+4785 capture ENGINEER 65 80 1
+4785 killhouse Confederation 3
+4785 killhouse Russians 3
+4785 killhouse Nod 3
+5235 capture ENGINEER 66 93 1
+5235 killhouse Confederation 3
+5235 killhouse Russians 3
+5235 killhouse Nod 3
+5685 capture ENGINEER 66 93 1
+5685 killhouse Confederation 3
+5685 killhouse Russians 3
+5685 killhouse Nod 3
+6135 capture ENGINEER 58 89 1
+6135 killhouse Confederation 3
+6135 killhouse Russians 3
+6135 killhouse Nod 3
+6585 capture ENGINEER 58 89 1
+6585 killhouse Confederation 3
+6585 killhouse Russians 3
+6585 killhouse Nod 3
+7035 capture ENGINEER 58 93 1
+7035 killhouse Confederation 3
+7035 killhouse Russians 3
+7035 killhouse Nod 3
+7485 capture ENGINEER 58 93 1
+7485 killhouse Confederation 3
+7485 killhouse Russians 3
+7485 killhouse Nod 3
+7936 killhouse Confederation 3
+7936 killhouse Russians 3
+7936 killhouse Nod 3
+7936 place MTNK
+7936 produce MTNK
+7996 killhouse Confederation 3
+7996 killhouse Russians 3
+7996 killhouse Nod 3
+7996 place MTNK
+7996 produce MTNK
+8056 killhouse Confederation 3
+8056 killhouse Russians 3
+8056 killhouse Nod 3
+8056 place MTNK
+8056 produce MTNK
+8116 killhouse Confederation 3
+8116 killhouse Russians 3
+8116 killhouse Nod 3
+8116 place MTNK
+8116 produce MTNK
+8176 killhouse Confederation 3
+8176 killhouse Russians 3
+8176 killhouse Nod 3
+8176 place MTNK
+8176 produce MTNK
+8236 killhouse Confederation 3
+8236 killhouse Russians 3
+8236 killhouse Nod 3
+8236 place MTNK
+8236 produce MTNK
+8296 killhouse Confederation 3
+8296 killhouse Russians 3
+8296 killhouse Nod 3
+8296 place MTNK
+8296 produce MTNK
+8356 killhouse Confederation 3
+8356 killhouse Russians 3
+8356 killhouse Nod 3
+8356 place MTNK
+8356 produce MTNK
+8416 killhouse Confederation 3
+8416 killhouse Russians 3
+8416 killhouse Nod 3
+8416 place MTNK
+8416 produce MTNK
+8476 killhouse Confederation 3
+8476 killhouse Russians 3
+8476 killhouse Nod 3
+8476 place MTNK
+8476 produce MTNK
+8536 killhouse Confederation 3
+8536 killhouse Russians 3
+8536 killhouse Nod 3
+8536 place MTNK
+8536 produce MTNK
+8596 killhouse Confederation 3
+8596 killhouse Russians 3
+8596 killhouse Nod 3
+8596 place MTNK
+8596 produce MTNK
+8656 killhouse Confederation 3
+8656 killhouse Russians 3
+8656 killhouse Nod 3
+8656 place MTNK
+8656 produce MTNK
+8716 killhouse Confederation 3
+8716 killhouse Russians 3
+8716 killhouse Nod 3
+8716 place MTNK
+8716 produce MTNK
+8776 killhouse Confederation 3
+8776 killhouse Russians 3
+8776 killhouse Nod 3
+8776 place MTNK
+8776 produce MTNK
+8836 killhouse Confederation 3
+8836 killhouse Russians 3
+8836 killhouse Nod 3
+8836 place MTNK
+8836 produce MTNK
+8896 killhouse Confederation 3
+8896 killhouse Russians 3
+8896 killhouse Nod 3
+8896 place MTNK
+8896 produce MTNK
+8956 killhouse Confederation 3
+8956 killhouse Russians 3
+8956 killhouse Nod 3
+8956 place MTNK
+8956 produce MTNK
+9016 killhouse Confederation 3
+9016 killhouse Russians 3
+9016 killhouse Nod 3
+9016 place MTNK
+9016 produce MTNK
+9076 killhouse Confederation 3
+9076 killhouse Russians 3
+9076 killhouse Nod 3
+9076 place MTNK
+9076 produce MTNK
+9136 killhouse Confederation 3
+9136 killhouse Russians 3
+9136 killhouse Nod 3
+9136 place MTNK
+9136 produce MTNK
+9196 killhouse Confederation 3
+9196 killhouse Russians 3
+9196 killhouse Nod 3
+9196 place MTNK
+9196 produce MTNK
+9256 killhouse Confederation 3
+9256 killhouse Russians 3
+9256 killhouse Nod 3
+9256 place MTNK
+9256 produce MTNK
+9316 killhouse Confederation 3
+9316 killhouse Russians 3
+9316 killhouse Nod 3
+9316 place MTNK
+9316 produce MTNK
+9376 killhouse Confederation 3
+9376 killhouse Russians 3
+9376 killhouse Nod 3
+9376 place MTNK
+9376 produce MTNK
+9436 killhouse Confederation 3
+9436 killhouse Russians 3
+9436 killhouse Nod 3
+9436 place MTNK
+9436 produce MTNK
+9496 killhouse Confederation 3
+9496 killhouse Russians 3
+9496 killhouse Nod 3
+9496 place MTNK
+9496 produce MTNK
+9556 killhouse Confederation 3
+9556 killhouse Russians 3
+9556 killhouse Nod 3
+9556 place MTNK
+9556 produce MTNK
+9616 killhouse Confederation 3
+9616 killhouse Russians 3
+9616 killhouse Nod 3
+9616 place MTNK
+9616 produce MTNK
+9676 killhouse Confederation 3
+9676 killhouse Russians 3
+9676 killhouse Nod 3
+9676 place MTNK
+9676 produce MTNK
+9736 killhouse Confederation 3
+9736 killhouse Russians 3
+9736 killhouse Nod 3
+9736 place MTNK
+9736 produce MTNK
+9796 killhouse Confederation 3
+9796 killhouse Russians 3
+9796 killhouse Nod 3
+9796 place MTNK
+9796 produce MTNK
+9856 killhouse Confederation 3
+9856 killhouse Russians 3
+9856 killhouse Nod 3
+9856 place MTNK
+9856 produce MTNK
+9916 killhouse Confederation 3
+9916 killhouse Russians 3
+9916 killhouse Nod 3
+9916 place MTNK
+9916 produce MTNK
+9976 killhouse Confederation 3
+9976 killhouse Russians 3
+9976 killhouse Nod 3
+9976 place MTNK
+9976 produce MTNK
+10036 killhouse Confederation 3
+10036 killhouse Russians 3
+10036 killhouse Nod 3
+10036 place MTNK
+10036 produce MTNK
+10096 killhouse Confederation 3
+10096 killhouse Russians 3
+10096 killhouse Nod 3
+10096 place MTNK
+10096 produce MTNK
+10156 killhouse Confederation 3
+10156 killhouse Russians 3
+10156 killhouse Nod 3
+10156 place MTNK
+10156 produce MTNK
+10216 killhouse Confederation 3
+10216 killhouse Russians 3
+10216 killhouse Nod 3
+10216 place MTNK
+10216 produce MTNK
+10276 killhouse Confederation 3
+10276 killhouse Russians 3
+10276 killhouse Nod 3
+10276 place MTNK
+10276 produce MTNK
+10336 killhouse Confederation 3
+10336 killhouse Russians 3
+10336 killhouse Nod 3
+10336 place MTNK
+10336 produce MTNK
+10396 killhouse Confederation 3
+10396 killhouse Russians 3
+10396 killhouse Nod 3
+10396 place MTNK
+10396 produce MTNK
+10456 killhouse Confederation 3
+10456 killhouse Russians 3
+10456 killhouse Nod 3
+10456 place MTNK
+10456 produce MTNK
+10516 killhouse Confederation 3
+10516 killhouse Russians 3
+10516 killhouse Nod 3
+10516 place MTNK
+10516 produce MTNK
+10576 killhouse Confederation 3
+10576 killhouse Russians 3
+10576 killhouse Nod 3
+10576 place MTNK
+10576 produce MTNK
+10636 killhouse Confederation 3
+10636 killhouse Russians 3
+10636 killhouse Nod 3
+10636 place MTNK
+10636 produce MTNK
+10696 killhouse Confederation 3
+10696 killhouse Russians 3
+10696 killhouse Nod 3
+10696 place MTNK
+10696 produce MTNK
+10756 killhouse Confederation 3
+10756 killhouse Russians 3
+10756 killhouse Nod 3
+10756 place MTNK
+10756 produce MTNK
+10816 killhouse Confederation 3
+10816 killhouse Russians 3
+10816 killhouse Nod 3
+10816 place MTNK
+10816 produce MTNK
+10876 killhouse Confederation 3
+10876 killhouse Russians 3
+10876 killhouse Nod 3
+10876 place MTNK
+10876 produce MTNK
+10936 killhouse Confederation 3
+10936 killhouse Russians 3
+10936 killhouse Nod 3
+10936 place MTNK
+10936 produce MTNK
+10996 killhouse Confederation 3
+10996 killhouse Russians 3
+10996 killhouse Nod 3
+10996 place MTNK
+10996 produce MTNK
+11056 killhouse Confederation 3
+11056 killhouse Russians 3
+11056 killhouse Nod 3
+11056 place MTNK
+11056 produce MTNK
+11116 killhouse Confederation 3
+11116 killhouse Russians 3
+11116 killhouse Nod 3
+11116 place MTNK
+11116 produce MTNK
+11176 killhouse Confederation 3
+11176 killhouse Russians 3
+11176 killhouse Nod 3
+11176 place MTNK
+11176 produce MTNK
+11236 killhouse Confederation 3
+11236 killhouse Russians 3
+11236 killhouse Nod 3
+11236 place MTNK
+11236 produce MTNK
+11296 killhouse Confederation 3
+11296 killhouse Russians 3
+11296 killhouse Nod 3
+11296 place MTNK
+11296 produce MTNK
+11356 killhouse Confederation 3
+11356 killhouse Russians 3
+11356 killhouse Nod 3
+11356 place MTNK
+11356 produce MTNK
+11416 killhouse Confederation 3
+11416 killhouse Russians 3
+11416 killhouse Nod 3
+11416 place MTNK
+11416 produce MTNK
+11476 killhouse Confederation 3
+11476 killhouse Russians 3
+11476 killhouse Nod 3
+11476 place MTNK
+11476 produce MTNK
+11536 killhouse Confederation 3
+11536 killhouse Russians 3
+11536 killhouse Nod 3
+11536 place MTNK
+11536 produce MTNK
+11596 killhouse Confederation 3
+11596 killhouse Russians 3
+11596 killhouse Nod 3
+11596 place MTNK
+11596 produce MTNK
+11656 killhouse Confederation 3
+11656 killhouse Russians 3
+11656 killhouse Nod 3
+11656 place MTNK
+11656 produce MTNK
+11716 killhouse Confederation 3
+11716 killhouse Russians 3
+11716 killhouse Nod 3
+11716 place MTNK
+11716 produce MTNK
+11776 killhouse Confederation 3
+11776 killhouse Russians 3
+11776 killhouse Nod 3
+11776 place MTNK
+11776 produce MTNK
+11836 killhouse Confederation 3
+11836 killhouse Russians 3
+11836 killhouse Nod 3
+11836 place MTNK
+11836 produce MTNK
+11896 killhouse Confederation 3
+11896 killhouse Russians 3
+11896 killhouse Nod 3
+11896 place MTNK
+11896 produce MTNK
+11956 killhouse Confederation 3
+11956 killhouse Russians 3
+11956 killhouse Nod 3
+11956 place MTNK
+11956 produce MTNK
+12016 killhouse Confederation 3
+12016 killhouse Russians 3
+12016 killhouse Nod 3
+12016 place MTNK
+12016 produce MTNK
+12076 killhouse Confederation 3
+12076 killhouse Russians 3
+12076 killhouse Nod 3
+12076 place MTNK
+12076 produce MTNK
+12136 killhouse Confederation 3
+12136 killhouse Russians 3
+12136 killhouse Nod 3
+12136 place MTNK
+12136 produce MTNK
+12196 killhouse Confederation 3
+12196 killhouse Russians 3
+12196 killhouse Nod 3
+12196 place MTNK
+12196 produce MTNK
+12256 killhouse Confederation 3
+12256 killhouse Russians 3
+12256 killhouse Nod 3
+12256 place MTNK
+12256 produce MTNK
+12316 killhouse Confederation 3
+12316 killhouse Russians 3
+12316 killhouse Nod 3
+12316 place MTNK
+12316 produce MTNK
+12376 killhouse Confederation 3
+12376 killhouse Russians 3
+12376 killhouse Nod 3
+12376 place MTNK
+12376 produce MTNK
+12436 killhouse Confederation 3
+12436 killhouse Russians 3
+12436 killhouse Nod 3
+12436 place MTNK
+12436 produce MTNK
+12496 killhouse Confederation 3
+12496 killhouse Russians 3
+12496 killhouse Nod 3
+12496 place MTNK
+12496 produce MTNK
+12556 killhouse Confederation 3
+12556 killhouse Russians 3
+12556 killhouse Nod 3
+12556 place MTNK
+12556 produce MTNK
+12616 killhouse Confederation 3
+12616 killhouse Russians 3
+12616 killhouse Nod 3
+12616 place MTNK
+12616 produce MTNK
+12676 killhouse Confederation 3
+12676 killhouse Russians 3
+12676 killhouse Nod 3
+12676 place MTNK
+12676 produce MTNK
+12736 killhouse Confederation 3
+12736 killhouse Russians 3
+12736 killhouse Nod 3
+12736 place MTNK
+12736 produce MTNK
+12796 killhouse Confederation 3
+12796 killhouse Russians 3
+12796 killhouse Nod 3
+12796 place MTNK
+12796 produce MTNK
+12856 killhouse Confederation 3
+12856 killhouse Russians 3
+12856 killhouse Nod 3
+12856 place MTNK
+12856 produce MTNK
+12916 killhouse Confederation 3
+12916 killhouse Russians 3
+12916 killhouse Nod 3
+12916 place MTNK
+12916 produce MTNK
+12976 killhouse Confederation 3
+12976 killhouse Russians 3
+12976 killhouse Nod 3
+12976 place MTNK
+12976 produce MTNK
+13036 killhouse Confederation 3
+13036 killhouse Russians 3
+13036 killhouse Nod 3
+13036 place MTNK
+13036 produce MTNK
+13096 killhouse Confederation 3
+13096 killhouse Russians 3
+13096 killhouse Nod 3
+13096 place MTNK
+13096 produce MTNK
+13156 killhouse Confederation 3
+13156 killhouse Russians 3
+13156 killhouse Nod 3
+13156 place MTNK
+13156 produce MTNK
+13216 killhouse Confederation 3
+13216 killhouse Russians 3
+13216 killhouse Nod 3
+13216 place MTNK
+13216 produce MTNK
+13276 killhouse Confederation 3
+13276 killhouse Russians 3
+13276 killhouse Nod 3
+13276 place MTNK
+13276 produce MTNK
+13336 killhouse Confederation 3
+13336 killhouse Russians 3
+13336 killhouse Nod 3
+13336 place MTNK
+13336 produce MTNK
+13396 killhouse Confederation 3
+13396 killhouse Russians 3
+13396 killhouse Nod 3
+13396 place MTNK
+13396 produce MTNK
+13456 killhouse Confederation 3
+13456 killhouse Russians 3
+13456 killhouse Nod 3
+13456 place MTNK
+13456 produce MTNK
+13516 killhouse Confederation 3
+13516 killhouse Russians 3
+13516 killhouse Nod 3
+13516 place MTNK
+13516 produce MTNK
+13576 killhouse Confederation 3
+13576 killhouse Russians 3
+13576 killhouse Nod 3
+13576 place MTNK
+13576 produce MTNK
+13636 killhouse Confederation 3
+13636 killhouse Russians 3
+13636 killhouse Nod 3
+13636 place MTNK
+13636 produce MTNK
+13696 killhouse Confederation 3
+13696 killhouse Russians 3
+13696 killhouse Nod 3
+13696 place MTNK
+13696 produce MTNK
+13756 killhouse Confederation 3
+13756 killhouse Russians 3
+13756 killhouse Nod 3
+13756 place MTNK
+13756 produce MTNK
+13816 killhouse Confederation 3
+13816 killhouse Russians 3
+13816 killhouse Nod 3
+13816 place MTNK
+13816 produce MTNK
+13876 killhouse Confederation 3
+13876 killhouse Russians 3
+13876 killhouse Nod 3
+13876 place MTNK
+13876 produce MTNK
+13937 killhouse Confederation 3
+13937 killhouse Russians 3
+13937 killhouse Nod 3
+13937 place MTNK
+13937 produce MTNK
+13937 strikeobj GAPOWR 65 91 1 all
+13967 waitgone GAPOWR 65 91 1 700
+13968 killhouse Confederation 3
+13968 killhouse Russians 3
+13968 killhouse Nod 3
+13968 place MTNK
+13968 produce MTNK
+13968 strikeobj GAPOWR 65 91 1 all
+13998 waitgone GAPOWR 65 91 1 700
+13999 killhouse Confederation 3
+13999 killhouse Russians 3
+13999 killhouse Nod 3
+13999 place MTNK
+13999 produce MTNK
+13999 strikeobj NAFLAK 70 93 1 all
+14029 waitgone NAFLAK 70 93 1 700
+14030 killhouse Confederation 3
+14030 killhouse Russians 3
+14030 killhouse Nod 3
+14030 place MTNK
+14030 produce MTNK
+14030 strikeobj NAFLAK 70 93 1 all
+14060 waitgone NAFLAK 70 93 1 700
+14061 killhouse Confederation 3
+14061 killhouse Russians 3
+14061 killhouse Nod 3
+14061 place MTNK
+14061 produce MTNK
+14061 strikeobj NALASR 72 98 1 all
+14091 waitgone NALASR 72 98 1 700
+14092 killhouse Confederation 3
+14092 killhouse Russians 3
+14092 killhouse Nod 3
+14092 place MTNK
+14092 produce MTNK
+14092 strikeobj NALASR 72 98 1 all
+14122 waitgone NALASR 72 98 1 700
+14123 killhouse Confederation 3
+14123 killhouse Russians 3
+14123 killhouse Nod 3
+14123 place MTNK
+14123 produce MTNK
+14123 strikeobj NALASR 68 99 1 all
+14153 waitgone NALASR 68 99 1 700
+14154 killhouse Confederation 3
+14154 killhouse Russians 3
+14154 killhouse Nod 3
+14154 place MTNK
+14154 produce MTNK
+14154 strikeobj NALASR 68 99 1 all
+14184 waitgone NALASR 68 99 1 700
+14185 killhouse Confederation 3
+14185 killhouse Russians 3
+14185 killhouse Nod 3
+14185 place MTNK
+14185 produce MTNK
+14185 strikeobj NALASR 61 99 1 all
+14215 waitgone NALASR 61 99 1 700
+14216 killhouse Confederation 3
+14216 killhouse Russians 3
+14216 killhouse Nod 3
+14216 place MTNK
+14216 produce MTNK
+14216 strikeobj NALASR 61 99 1 all
+14246 waitgone NALASR 61 99 1 700
+14247 killhouse Confederation 3
+14247 killhouse Russians 3
+14247 killhouse Nod 3
+14247 place MTNK
+14247 produce MTNK
+14247 strikeobj NAFLAK 70 82 1 all
+14277 waitgone NAFLAK 70 82 1 700
+14278 killhouse Confederation 3
+14278 killhouse Russians 3
+14278 killhouse Nod 3
+14278 place MTNK
+14278 produce MTNK
+14278 strikeobj NAFLAK 70 82 1 all
+14308 waitgone NAFLAK 70 82 1 700
+14309 killhouse Confederation 3
+14309 killhouse Russians 3
+14309 killhouse Nod 3
+14309 place MTNK
+14309 produce MTNK
+14309 strikeobj NALASR 72 78 1 all
+14339 waitgone NALASR 72 78 1 700
+14340 killhouse Confederation 3
+14340 killhouse Russians 3
+14340 killhouse Nod 3
+14340 place MTNK
+14340 produce MTNK
+14340 strikeobj NALASR 72 78 1 all
+14370 waitgone NALASR 72 78 1 700
+14371 killhouse Confederation 3
+14371 killhouse Russians 3
+14371 killhouse Nod 3
+14371 place MTNK
+14371 produce MTNK
+14371 strikeobj NAFLAK 109 58 1 all
+14401 waitgone NAFLAK 109 58 1 700
+14402 killhouse Confederation 3
+14402 killhouse Russians 3
+14402 killhouse Nod 3
+14402 place MTNK
+14402 produce MTNK
+14402 strikeobj NAFLAK 109 58 1 all
+14432 waitgone NAFLAK 109 58 1 700
+14433 killhouse Confederation 3
+14433 killhouse Russians 3
+14433 killhouse Nod 3
+14433 place MTNK
+14433 produce MTNK
+14433 strikeobj NALASR 112 61 1 all
+14463 waitgone NALASR 112 61 1 700
+14464 killhouse Confederation 3
+14464 killhouse Russians 3
+14464 killhouse Nod 3
+14464 place MTNK
+14464 produce MTNK
+14464 strikeobj NALASR 112 61 1 all
+14494 waitgone NALASR 112 61 1 700
+14495 killhouse Confederation 3
+14495 killhouse Russians 3
+14495 killhouse Nod 3
+14495 place MTNK
+14495 produce MTNK
+14495 strikeobj NALASR 117 61 1 all
+14525 waitgone NALASR 117 61 1 700
+14526 killhouse Confederation 3
+14526 killhouse Russians 3
+14526 killhouse Nod 3
+14526 place MTNK
+14526 produce MTNK
+14526 strikeobj NALASR 117 61 1 all
+14556 waitgone NALASR 117 61 1 700
+14557 killhouse Confederation 3
+14557 killhouse Russians 3
+14557 killhouse Nod 3
+14557 place MTNK
+14557 produce MTNK
+14557 strikeobj NAFLAK 122 58 1 all
+14587 waitgone NAFLAK 122 58 1 700
+14588 killhouse Confederation 3
+14588 killhouse Russians 3
+14588 killhouse Nod 3
+14588 place MTNK
+14588 produce MTNK
+14588 strikeobj NAFLAK 122 58 1 all
+14618 waitgone NAFLAK 122 58 1 700
+14619 killhouse Confederation 3
+14619 killhouse Russians 3
+14619 killhouse Nod 3
+14619 place MTNK
+14619 produce MTNK
+14619 strikeobj NAHAND 118 53 1 all
+14649 waitgone NAHAND 118 53 1 700
+14650 killhouse Confederation 3
+14650 killhouse Russians 3
+14650 killhouse Nod 3
+14650 place MTNK
+14650 produce MTNK
+14650 strikeobj NAHAND 118 53 1 all
+14680 waitgone NAHAND 118 53 1 700
+14681 killhouse Confederation 3
+14681 killhouse Russians 3
+14681 killhouse Nod 3
+14681 place MTNK
+14681 produce MTNK
+14681 strikeobj NAPOWR 120 50 1 all
+14711 waitgone NAPOWR 120 50 1 700
+14712 killhouse Confederation 3
+14712 killhouse Russians 3
+14712 killhouse Nod 3
+14712 place MTNK
+14712 produce MTNK
+14712 strikeobj NAPOWR 120 50 1 all
+14742 waitgone NAPOWR 120 50 1 700
+14743 killhouse Confederation 3
+14743 killhouse Russians 3
+14743 killhouse Nod 3
+14743 place MTNK
+14743 produce MTNK
+14743 strikeobj NAPOWR 120 48 1 all
+14773 waitgone NAPOWR 120 48 1 700
+14774 killhouse Confederation 3
+14774 killhouse Russians 3
+14774 killhouse Nod 3
+14774 place MTNK
+14774 produce MTNK
+14774 strikeobj NAPOWR 120 48 1 all
+14804 waitgone NAPOWR 120 48 1 700
+14805 killhouse Confederation 3
+14805 killhouse Russians 3
+14805 killhouse Nod 3
+14805 place MTNK
+14805 produce MTNK
+14805 strikeobj NACNST 116 43 1 all
+14835 waitgone NACNST 116 43 1 700
+14836 killhouse Confederation 3
+14836 killhouse Russians 3
+14836 killhouse Nod 3
+14836 place MTNK
+14836 produce MTNK
+14836 strikeobj NACNST 116 43 1 all
+14866 waitgone NACNST 116 43 1 700
+14867 killhouse Confederation 3
+14867 killhouse Russians 3
+14867 killhouse Nod 3
+14867 place MTNK
+14867 produce MTNK
+14867 strikeobj NAPOWR 112 41 1 all
+14897 waitgone NAPOWR 112 41 1 700
+14898 killhouse Confederation 3
+14898 killhouse Russians 3
+14898 killhouse Nod 3
+14898 place MTNK
+14898 produce MTNK
+14898 strikeobj NAPOWR 112 41 1 all
+14928 waitgone NAPOWR 112 41 1 700
+14929 killhouse Confederation 3
+14929 killhouse Russians 3
+14929 killhouse Nod 3
+14929 place MTNK
+14929 produce MTNK
+14929 strikeobj NAPOWR 112 39 1 all
+14959 waitgone NAPOWR 112 39 1 700
+14960 killhouse Confederation 3
+14960 killhouse Russians 3
+14960 killhouse Nod 3
+14960 place MTNK
+14960 produce MTNK
+14960 strikeobj NAPOWR 112 39 1 all
+14990 waitgone NAPOWR 112 39 1 700
+14992 killhouse Confederation 3
+14992 killhouse Russians 3
+14992 killhouse Nod 3
+14992 place MTNK
+14992 produce MTNK
+14992 strikeobj * 110 50 300 all
+15394 killhouse Confederation 3
+15394 killhouse Russians 3
+15394 killhouse Nod 3
+15394 place MTNK
+15394 produce MTNK
+15394 strikeobj * 110 50 300 all
+15796 killhouse Confederation 3
+15796 killhouse Russians 3
+15796 killhouse Nod 3
+15796 place MTNK
+15796 produce MTNK
+15796 strikeobj * 110 50 300 all
+16198 strikeobj GACNST 110 50 300 all
+16198 strikeobj NACNST 110 50 300 all
+16198 strikeobj YACNST 110 50 300 all
+16198 strikeobj GAWEAP 110 50 300 all
+16198 strikeobj NAWEAP 110 50 300 all
+16198 strikeobj YAWEAP 110 50 300 all
+16198 strikeobj GAAIRC 110 50 300 all
+16198 strikeobj GAYARD 110 50 300 all
+16198 strikeobj NAYARD 110 50 300 all
+16198 strikeobj YAYARD 110 50 300 all
+16198 strikeobj GAPILE 110 50 300 all
+16198 strikeobj NAHAND 110 50 300 all
+16198 strikeobj YABRCK 110 50 300 all
+16198 killhouse Confederation 3
+16198 killhouse Russians 3
+16198 killhouse Nod 3
+16198 place MTNK
+16198 produce MTNK
+16398 killhouse Confederation 3
+16398 killhouse Russians 3
+16398 killhouse Nod 3
+16398 place MTNK
+16398 produce MTNK
+16598 killhouse Confederation 3
+16598 killhouse Russians 3
+16598 killhouse Nod 3
+16598 place MTNK
+16598 produce MTNK
+16798 killhouse Confederation 3
+16798 killhouse Russians 3
+16798 killhouse Nod 3
+16798 place MTNK
+16798 produce MTNK
+16798 strikeobj * 110 50 300 all
+17200 killhouse Confederation 3
+17200 killhouse Russians 3
+17200 killhouse Nod 3
+17200 place MTNK
+17200 produce MTNK
+17200 strikeobj * 110 50 300 all
+17602 killhouse Confederation 3
+17602 killhouse Russians 3
+17602 killhouse Nod 3
+17602 place MTNK
+17602 produce MTNK
+17602 strikeobj * 110 50 300 all
+18004 killhouse Confederation 3
+18004 killhouse Russians 3
+18004 killhouse Nod 3
+18004 place MTNK
+18004 produce MTNK
+18004 strikeobj * 110 50 300 all
+18406 strikeobj GACNST 110 50 300 all
+18406 strikeobj NACNST 110 50 300 all
+18406 strikeobj YACNST 110 50 300 all
+18406 strikeobj GAWEAP 110 50 300 all
+18406 strikeobj NAWEAP 110 50 300 all
+18406 strikeobj YAWEAP 110 50 300 all
+18406 strikeobj GAAIRC 110 50 300 all
+18406 strikeobj GAYARD 110 50 300 all
+18406 strikeobj NAYARD 110 50 300 all
+18406 strikeobj YAYARD 110 50 300 all
+18406 strikeobj GAPILE 110 50 300 all
+18406 strikeobj NAHAND 110 50 300 all
+18406 strikeobj YABRCK 110 50 300 all
+18406 killhouse Confederation 3
+18406 killhouse Russians 3
+18406 killhouse Nod 3
+18406 place MTNK
+18406 produce MTNK
+18606 killhouse Confederation 3
+18606 killhouse Russians 3
+18606 killhouse Nod 3
+18606 place MTNK
+18606 produce MTNK
+18806 killhouse Confederation 3
+18806 killhouse Russians 3
+18806 killhouse Nod 3
+18806 place MTNK
+18806 produce MTNK
+19006 killhouse Confederation 3
+19006 killhouse Russians 3
+19006 killhouse Nod 3
+19006 place MTNK
+19006 produce MTNK
+19006 strikeobj * 110 50 300 all
+19408 killhouse Confederation 3
+19408 killhouse Russians 3
+19408 killhouse Nod 3
+19408 place MTNK
+19408 produce MTNK
+19408 strikeobj * 110 50 300 all
+19810 killhouse Confederation 3
+19810 killhouse Russians 3
+19810 killhouse Nod 3
+19810 place MTNK
+19810 produce MTNK
+19810 strikeobj * 110 50 300 all
+20212 killhouse Confederation 3
+20212 killhouse Russians 3
+20212 killhouse Nod 3
+20212 place MTNK
+20212 produce MTNK
+20212 strikeobj * 110 50 300 all
+20614 strikeobj GACNST 110 50 300 all
+20614 strikeobj NACNST 110 50 300 all
+20614 strikeobj YACNST 110 50 300 all
+20614 strikeobj GAWEAP 110 50 300 all
+20614 strikeobj NAWEAP 110 50 300 all
+20614 strikeobj YAWEAP 110 50 300 all
+20614 strikeobj GAAIRC 110 50 300 all
+20614 strikeobj GAYARD 110 50 300 all
+20614 strikeobj NAYARD 110 50 300 all
+20614 strikeobj YAYARD 110 50 300 all
+20614 strikeobj GAPILE 110 50 300 all
+20614 strikeobj NAHAND 110 50 300 all
+20614 strikeobj YABRCK 110 50 300 all
+20614 killhouse Confederation 3
+20614 killhouse Russians 3
+20614 killhouse Nod 3
+20614 place MTNK
+20614 produce MTNK
+20814 killhouse Confederation 3
+20814 killhouse Russians 3
+20814 killhouse Nod 3
+20814 place MTNK
+20814 produce MTNK
+21014 killhouse Confederation 3
+21014 killhouse Russians 3
+21014 killhouse Nod 3
+21014 place MTNK
+21014 produce MTNK
+21214 killhouse Confederation 3
+21214 killhouse Russians 3
+21214 killhouse Nod 3
+21214 place MTNK
+21214 produce MTNK
+21214 strikeobj * 110 50 300 all
+21616 killhouse Confederation 3
+21616 killhouse Russians 3
+21616 killhouse Nod 3
+21616 place MTNK
+21616 produce MTNK
+21616 strikeobj * 110 50 300 all
+22018 killhouse Confederation 3
+22018 killhouse Russians 3
+22018 killhouse Nod 3
+22018 place MTNK
+22018 produce MTNK
+22018 strikeobj * 110 50 300 all
+22420 killhouse Confederation 3
+22420 killhouse Russians 3
+22420 killhouse Nod 3
+22420 place MTNK
+22420 produce MTNK
+22420 strikeobj * 110 50 300 all
+22822 strikeobj GACNST 110 50 300 all
+22822 strikeobj NACNST 110 50 300 all
+22822 strikeobj YACNST 110 50 300 all
+22822 strikeobj GAWEAP 110 50 300 all
+22822 strikeobj NAWEAP 110 50 300 all
+22822 strikeobj YAWEAP 110 50 300 all
+22822 strikeobj GAAIRC 110 50 300 all
+22822 strikeobj GAYARD 110 50 300 all
+22822 strikeobj NAYARD 110 50 300 all
+22822 strikeobj YAYARD 110 50 300 all
+22822 strikeobj GAPILE 110 50 300 all
+22822 strikeobj NAHAND 110 50 300 all
+22822 strikeobj YABRCK 110 50 300 all
+22822 killhouse Confederation 3
+22822 killhouse Russians 3
+22822 killhouse Nod 3
+22822 place MTNK
+22822 produce MTNK
+23022 killhouse Confederation 3
+23022 killhouse Russians 3
+23022 killhouse Nod 3
+23022 place MTNK
+23022 produce MTNK
+23222 killhouse Confederation 3
+23222 killhouse Russians 3
+23222 killhouse Nod 3
+23222 place MTNK
+23222 produce MTNK
+23422 killhouse Confederation 3
+23422 killhouse Russians 3
+23422 killhouse Nod 3
+23422 place MTNK
+23422 produce MTNK
+23422 strikeobj * 110 50 300 all
+23824 killhouse Confederation 3
+23824 killhouse Russians 3
+23824 killhouse Nod 3
+23824 place MTNK
+23824 produce MTNK
+23824 strikeobj * 110 50 300 all
+24226 killhouse Confederation 3
+24226 killhouse Russians 3
+24226 killhouse Nod 3
+24226 place MTNK
+24226 produce MTNK
+24226 strikeobj * 110 50 300 all
+24628 killhouse Confederation 3
+24628 killhouse Russians 3
+24628 killhouse Nod 3
+24628 place MTNK
+24628 produce MTNK
+24628 strikeobj * 110 50 300 all
+25030 strikeobj GACNST 110 50 300 all
+25030 strikeobj NACNST 110 50 300 all
+25030 strikeobj YACNST 110 50 300 all
+25030 strikeobj GAWEAP 110 50 300 all
+25030 strikeobj NAWEAP 110 50 300 all
+25030 strikeobj YAWEAP 110 50 300 all
+25030 strikeobj GAAIRC 110 50 300 all
+25030 strikeobj GAYARD 110 50 300 all
+25030 strikeobj NAYARD 110 50 300 all
+25030 strikeobj YAYARD 110 50 300 all
+25030 strikeobj GAPILE 110 50 300 all
+25030 strikeobj NAHAND 110 50 300 all
+25030 strikeobj YABRCK 110 50 300 all
+25030 killhouse Confederation 3
+25030 killhouse Russians 3
+25030 killhouse Nod 3
+25030 place MTNK
+25030 produce MTNK
+25230 killhouse Confederation 3
+25230 killhouse Russians 3
+25230 killhouse Nod 3
+25230 place MTNK
+25230 produce MTNK
+25430 killhouse Confederation 3
+25430 killhouse Russians 3
+25430 killhouse Nod 3
+25430 place MTNK
+25430 produce MTNK
+25630 killhouse Confederation 3
+25630 killhouse Russians 3
+25630 killhouse Nod 3
+25630 place MTNK
+25630 produce MTNK
+25630 strikeobj * 110 50 300 all
+26032 killhouse Confederation 3
+26032 killhouse Russians 3
+26032 killhouse Nod 3
+26032 place MTNK
+26032 produce MTNK
+26032 strikeobj * 110 50 300 all
+26434 killhouse Confederation 3
+26434 killhouse Russians 3
+26434 killhouse Nod 3
+26434 place MTNK
+26434 produce MTNK
+26434 strikeobj * 110 50 300 all
+26836 killhouse Confederation 3
+26836 killhouse Russians 3
+26836 killhouse Nod 3
+26836 place MTNK
+26836 produce MTNK
+26836 strikeobj * 110 50 300 all
+27238 strikeobj GACNST 110 50 300 all
+27238 strikeobj NACNST 110 50 300 all
+27238 strikeobj YACNST 110 50 300 all
+27238 strikeobj GAWEAP 110 50 300 all
+27238 strikeobj NAWEAP 110 50 300 all
+27238 strikeobj YAWEAP 110 50 300 all
+27238 strikeobj GAAIRC 110 50 300 all
+27238 strikeobj GAYARD 110 50 300 all
+27238 strikeobj NAYARD 110 50 300 all
+27238 strikeobj YAYARD 110 50 300 all
+27238 strikeobj GAPILE 110 50 300 all
+27238 strikeobj NAHAND 110 50 300 all
+27238 strikeobj YABRCK 110 50 300 all
+27238 killhouse Confederation 3
+27238 killhouse Russians 3
+27238 killhouse Nod 3
+27238 place MTNK
+27238 produce MTNK
+27438 killhouse Confederation 3
+27438 killhouse Russians 3
+27438 killhouse Nod 3
+27438 place MTNK
+27438 produce MTNK
+27638 killhouse Confederation 3
+27638 killhouse Russians 3
+27638 killhouse Nod 3
+27638 place MTNK
+27638 produce MTNK
+27838 killhouse Confederation 3
+27838 killhouse Russians 3
+27838 killhouse Nod 3
+27838 place MTNK
+27838 produce MTNK
+27838 strikeobj * 110 50 300 all
+28240 killhouse Confederation 3
+28240 killhouse Russians 3
+28240 killhouse Nod 3
+28240 place MTNK
+28240 produce MTNK
+28240 strikeobj * 110 50 300 all
+28642 killhouse Confederation 3
+28642 killhouse Russians 3
+28642 killhouse Nod 3
+28642 place MTNK
+28642 produce MTNK
+28642 strikeobj * 110 50 300 all
+29044 killhouse Confederation 3
+29044 killhouse Russians 3
+29044 killhouse Nod 3
+29044 place MTNK
+29044 produce MTNK
+29044 strikeobj * 110 50 300 all
+29446 strikeobj GACNST 110 50 300 all
+29446 strikeobj NACNST 110 50 300 all
+29446 strikeobj YACNST 110 50 300 all
+29446 strikeobj GAWEAP 110 50 300 all
+29446 strikeobj NAWEAP 110 50 300 all
+29446 strikeobj YAWEAP 110 50 300 all
+29446 strikeobj GAAIRC 110 50 300 all
+29446 strikeobj GAYARD 110 50 300 all
+29446 strikeobj NAYARD 110 50 300 all
+29446 strikeobj YAYARD 110 50 300 all
+29446 strikeobj GAPILE 110 50 300 all
+29446 strikeobj NAHAND 110 50 300 all
+29446 strikeobj YABRCK 110 50 300 all
+29446 killhouse Confederation 3
+29446 killhouse Russians 3
+29446 killhouse Nod 3
+29446 place MTNK
+29446 produce MTNK
+29826 quit

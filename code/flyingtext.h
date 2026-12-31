@@ -42,5 +42,8 @@ struct FlyingMoneyKeys
 	void Serialize(SaveStreamClass & stream);
 };
 
-// Draws the texts still showing; call it while the map's foreground is drawn.
+// Draws the texts still showing, except those over shroud; call it while the map's foreground is drawn.
 void Draw_Flying_Texts(void);
+
+// Writes each text and whether the shroud hides it, for the test scripts.
+void Log_Flying_Texts(void);

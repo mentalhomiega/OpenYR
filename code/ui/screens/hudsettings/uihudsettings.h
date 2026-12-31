@@ -254,6 +254,7 @@ class UIHudSettingsPresenterClass : public UIPresenterClass
 		void Preview_Element(int index);
 		void Store_Rows(void);
 		void Reset_Element(int index);
+		void Reset_Page(void);
 		void Apply(void);
 		void Apply_Preset(int index);
 		void Changed_Element(void);

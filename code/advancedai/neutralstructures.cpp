@@ -52,6 +52,8 @@ bool NeutralStructuresClass::Is_Under_Way(int engineer) const
 
 
 // What a structure is worth to the house: those that make money the most, and the nearer ones more. 0 when it cannot or should not have it.
+// Its place has to have been looked at once. Whether it still stands and is neutral is read as it is now, which a person sees only while
+// looking there.
 int NeutralStructuresClass::Value_Of(HouseClass const & house, KnowledgeClass const & knowledge, BuildingClass const & building) const
 {
 	constexpr int FAR_OFF = 60;
@@ -101,7 +103,7 @@ void NeutralStructuresClass::Take(HouseClass const & house, KnowledgeClass const
 			return(true);
 		}
 		TechnoClass * const engineer = AdvancedAIForces::Techno_By_ID(trip.Engineer);
-		bool const is_on = engineer != NULL && !engineer->IsInLimbo && building != NULL && building->House->Class->IsMultiplayPassive && Frame - trip.StartFrame <= TRIP_FRAMES && !Is_Watched(knowledge, building->Get_Cell());
+		bool const is_on = engineer != NULL && AdvancedAIForces::Takes_Orders(house, *engineer) && building != NULL && building->House->Class->IsMultiplayPassive && Frame - trip.StartFrame <= TRIP_FRAMES && !Is_Watched(knowledge, building->Get_Cell());
 		if (is_on) {
 			Order_Capture(static_cast<FootClass &>(*engineer), *building);
 		} else {

@@ -1,104 +1,2130 @@
-; Campaign win check for Soviet 10 (Red Alert 2). Thirty-six Kirov airships (grantunit) stand in for the fleet a player would build; everything after is an order.
-; The airships fly west over the Allied bases and bomb the Weather Control Device (GAWEAT) at 17,95. Its destruction springs "WCD Destroyed" and starts the win.
-; Expected: "AUTOTEST game over frame N: won" (frame 7245 in the last run). Before the jump-jet Stop_Moving fix this script crashed the game when a Kirov was stopped with no cell to land in.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov10.txt -Campaign -Map SOV10T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 300 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Soviet 10 Weathered Alliance (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov10.txt -Map SOV10T.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The MCV deploys, the player builds a base and a shipyard, an Engineer carried by the Amphibious Transport takes the Battle Lab, and the Dreadnoughts destroy the Weather Device.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 52700 by trigger 09AB6CC0.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit ZEP 140 150
-11 grantunit ZEP 144 150
-12 grantunit ZEP 148 150
-13 grantunit ZEP 152 150
-14 grantunit ZEP 156 150
-15 grantunit ZEP 160 150
-16 grantunit ZEP 164 150
-17 grantunit ZEP 168 150
-18 grantunit ZEP 140 153
-19 grantunit ZEP 144 153
-20 grantunit ZEP 148 153
-21 grantunit ZEP 152 153
-22 grantunit ZEP 156 153
-23 grantunit ZEP 160 153
-24 grantunit ZEP 164 153
-25 grantunit ZEP 168 153
-26 grantunit ZEP 140 156
-27 grantunit ZEP 144 156
-28 grantunit ZEP 148 156
-29 grantunit ZEP 152 156
-30 grantunit ZEP 156 156
-31 grantunit ZEP 160 156
-32 grantunit ZEP 164 156
-33 grantunit ZEP 168 156
-34 grantunit ZEP 140 159
-35 grantunit ZEP 144 159
-36 grantunit ZEP 148 159
-37 grantunit ZEP 152 159
-38 grantunit ZEP 156 159
-39 grantunit ZEP 160 159
-40 grantunit ZEP 164 159
-41 grantunit ZEP 168 159
-42 grantunit ZEP 140 162
-43 grantunit ZEP 144 162
-44 grantunit ZEP 148 162
-45 grantunit ZEP 152 162
-200 strikeobj GAWEAT 17 95 3 all
-400 strikeobj GAWEAT 17 95 3 all
-600 strikeobj GAWEAT 17 95 3 all
-800 strikeobj GAWEAT 17 95 3 all
-1000 strikeobj GAWEAT 17 95 3 all
-1200 strikeobj GAWEAT 17 95 3 all
-1400 strikeobj GAWEAT 17 95 3 all
-1600 strikeobj GAWEAT 17 95 3 all
-1800 strikeobj GAWEAT 17 95 3 all
-2000 strikeobj GAWEAT 17 95 3 all
-2200 strikeobj GAWEAT 17 95 3 all
-2400 strikeobj GAWEAT 17 95 3 all
-2600 strikeobj GAWEAT 17 95 3 all
-2800 strikeobj GAWEAT 17 95 3 all
-3000 strikeobj GAWEAT 17 95 3 all
-3200 strikeobj GAWEAT 17 95 3 all
-3400 strikeobj GAWEAT 17 95 3 all
-3600 strikeobj GAWEAT 17 95 3 all
-3800 strikeobj GAWEAT 17 95 3 all
-4000 strikeobj GAWEAT 17 95 3 all
-4200 strikeobj GAWEAT 17 95 3 all
-4400 strikeobj GAWEAT 17 95 3 all
-4600 strikeobj GAWEAT 17 95 3 all
-4800 strikeobj GAWEAT 17 95 3 all
-5000 strikeobj GAWEAT 17 95 3 all
-5200 strikeobj GAWEAT 17 95 3 all
-5400 strikeobj GAWEAT 17 95 3 all
-5600 strikeobj GAWEAT 17 95 3 all
-5800 strikeobj GAWEAT 17 95 3 all
-6000 strikeobj GAWEAT 17 95 3 all
-6200 strikeobj GAWEAT 17 95 3 all
-6400 strikeobj GAWEAT 17 95 3 all
-6600 strikeobj GAWEAT 17 95 3 all
-6800 strikeobj GAWEAT 17 95 3 all
-7000 strikeobj GAWEAT 17 95 3 all
-7200 strikeobj GAWEAT 17 95 3 all
-7400 strikeobj GAWEAT 17 95 3 all
-7600 strikeobj GAWEAT 17 95 3 all
-7800 strikeobj GAWEAT 17 95 3 all
-8000 strikeobj GAWEAT 17 95 3 all
-8200 strikeobj GAWEAT 17 95 3 all
-8400 strikeobj GAWEAT 17 95 3 all
-8600 strikeobj GAWEAT 17 95 3 all
-8800 strikeobj GAWEAT 17 95 3 all
-9000 strikeobj GAWEAT 17 95 3 all
-9200 strikeobj GAWEAT 17 95 3 all
-9400 strikeobj GAWEAT 17 95 3 all
-9600 strikeobj GAWEAT 17 95 3 all
-9800 strikeobj GAWEAT 17 95 3 all
-10000 strikeobj GAWEAT 17 95 3 all
-10200 strikeobj GAWEAT 17 95 3 all
-10400 strikeobj GAWEAT 17 95 3 all
-10600 strikeobj GAWEAT 17 95 3 all
-10800 strikeobj GAWEAT 17 95 3 all
-11000 strikeobj GAWEAT 17 95 3 all
-11200 strikeobj GAWEAT 17 95 3 all
-11400 strikeobj GAWEAT 17 95 3 all
-11600 strikeobj GAWEAT 17 95 3 all
-11800 strikeobj GAWEAT 17 95 3 all
-3000 counts player
+2 detaillog 0
+3 command DebugInvulnerable
+1201 killhouse BadGuy1_House 3
+1201 killhouse BadGuy2_House 3
+1201 killhouse BadGuy3_House 3
+1351 killhouse BadGuy1_House 3
+1351 killhouse BadGuy2_House 3
+1351 killhouse BadGuy3_House 3
+1501 killhouse BadGuy1_House 3
+1501 killhouse BadGuy2_House 3
+1501 killhouse BadGuy3_House 3
+1651 killhouse BadGuy1_House 3
+1651 killhouse BadGuy2_House 3
+1651 killhouse BadGuy3_House 3
+1801 killhouse BadGuy1_House 3
+1801 killhouse BadGuy2_House 3
+1801 killhouse BadGuy3_House 3
+1951 killhouse BadGuy1_House 3
+1951 killhouse BadGuy2_House 3
+1951 killhouse BadGuy3_House 3
+2101 killhouse BadGuy1_House 3
+2101 killhouse BadGuy2_House 3
+2101 killhouse BadGuy3_House 3
+2251 killhouse BadGuy1_House 3
+2251 killhouse BadGuy2_House 3
+2251 killhouse BadGuy3_House 3
+2401 killhouse BadGuy1_House 3
+2401 killhouse BadGuy2_House 3
+2401 killhouse BadGuy3_House 3
+2551 killhouse BadGuy1_House 3
+2551 killhouse BadGuy2_House 3
+2551 killhouse BadGuy3_House 3
+2701 move SMCV 151 171
+2701 killhouse BadGuy1_House 3
+2701 killhouse BadGuy2_House 3
+2701 killhouse BadGuy3_House 3
+3201 select SMCV
+3201 command DeployObject
+3202 killhouse BadGuy1_House 3
+3202 killhouse BadGuy2_House 3
+3202 killhouse BadGuy3_House 3
+3352 move SMCV 154 174
+3352 killhouse BadGuy1_House 3
+3352 killhouse BadGuy2_House 3
+3352 killhouse BadGuy3_House 3
+3852 select SMCV
+3852 command DeployObject
+3853 killhouse BadGuy1_House 3
+3853 killhouse BadGuy2_House 3
+3853 killhouse BadGuy3_House 3
+4003 move SMCV 141 171
+4003 killhouse BadGuy1_House 3
+4003 killhouse BadGuy2_House 3
+4003 killhouse BadGuy3_House 3
+4503 select SMCV
+4503 command DeployObject
+4504 killhouse BadGuy1_House 3
+4504 killhouse BadGuy2_House 3
+4504 killhouse BadGuy3_House 3
+4654 move SMCV 138 174
+4654 killhouse BadGuy1_House 3
+4654 killhouse BadGuy2_House 3
+4654 killhouse BadGuy3_House 3
+5154 select SMCV
+5154 command DeployObject
+5155 killhouse BadGuy1_House 3
+5155 killhouse BadGuy2_House 3
+5155 killhouse BadGuy3_House 3
+5306 produce NAPOWR
+5307 place NAPOWR
+5307 killhouse BadGuy1_House 3
+5307 killhouse BadGuy2_House 3
+5307 killhouse BadGuy3_House 3
+5367 place NAPOWR
+5367 killhouse BadGuy1_House 3
+5367 killhouse BadGuy2_House 3
+5367 killhouse BadGuy3_House 3
+5427 place NAPOWR
+5427 killhouse BadGuy1_House 3
+5427 killhouse BadGuy2_House 3
+5427 killhouse BadGuy3_House 3
+5487 place NAPOWR
+5487 killhouse BadGuy1_House 3
+5487 killhouse BadGuy2_House 3
+5487 killhouse BadGuy3_House 3
+5547 place NAPOWR
+5547 killhouse BadGuy1_House 3
+5547 killhouse BadGuy2_House 3
+5547 killhouse BadGuy3_House 3
+5607 place NAPOWR
+5607 killhouse BadGuy1_House 3
+5607 killhouse BadGuy2_House 3
+5607 killhouse BadGuy3_House 3
+5667 place NAPOWR
+5667 killhouse BadGuy1_House 3
+5667 killhouse BadGuy2_House 3
+5667 killhouse BadGuy3_House 3
+5727 place NAPOWR
+5727 killhouse BadGuy1_House 3
+5727 killhouse BadGuy2_House 3
+5727 killhouse BadGuy3_House 3
+5787 place NAPOWR
+5787 killhouse BadGuy1_House 3
+5787 killhouse BadGuy2_House 3
+5787 killhouse BadGuy3_House 3
+5847 place NAPOWR
+5847 killhouse BadGuy1_House 3
+5847 killhouse BadGuy2_House 3
+5847 killhouse BadGuy3_House 3
+5907 place NAPOWR
+5907 killhouse BadGuy1_House 3
+5907 killhouse BadGuy2_House 3
+5907 killhouse BadGuy3_House 3
+5967 place NAPOWR
+5967 killhouse BadGuy1_House 3
+5967 killhouse BadGuy2_House 3
+5967 killhouse BadGuy3_House 3
+6027 place NAPOWR
+6027 killhouse BadGuy1_House 3
+6027 killhouse BadGuy2_House 3
+6027 killhouse BadGuy3_House 3
+6087 place NAPOWR
+6087 killhouse BadGuy1_House 3
+6087 killhouse BadGuy2_House 3
+6087 killhouse BadGuy3_House 3
+6147 place NAPOWR
+6147 killhouse BadGuy1_House 3
+6147 killhouse BadGuy2_House 3
+6147 killhouse BadGuy3_House 3
+6207 place NAPOWR
+6207 killhouse BadGuy1_House 3
+6207 killhouse BadGuy2_House 3
+6207 killhouse BadGuy3_House 3
+6267 place NAPOWR
+6267 killhouse BadGuy1_House 3
+6267 killhouse BadGuy2_House 3
+6267 killhouse BadGuy3_House 3
+6327 place NAPOWR
+6327 killhouse BadGuy1_House 3
+6327 killhouse BadGuy2_House 3
+6327 killhouse BadGuy3_House 3
+6387 place NAPOWR
+6387 killhouse BadGuy1_House 3
+6387 killhouse BadGuy2_House 3
+6387 killhouse BadGuy3_House 3
+6447 place NAPOWR
+6447 killhouse BadGuy1_House 3
+6447 killhouse BadGuy2_House 3
+6447 killhouse BadGuy3_House 3
+6507 place NAPOWR
+6507 killhouse BadGuy1_House 3
+6507 killhouse BadGuy2_House 3
+6507 killhouse BadGuy3_House 3
+6567 place NAPOWR
+6567 killhouse BadGuy1_House 3
+6567 killhouse BadGuy2_House 3
+6567 killhouse BadGuy3_House 3
+6607 produce NAREFN
+6608 place NAREFN
+6608 killhouse BadGuy1_House 3
+6608 killhouse BadGuy2_House 3
+6608 killhouse BadGuy3_House 3
+6668 place NAREFN
+6668 killhouse BadGuy1_House 3
+6668 killhouse BadGuy2_House 3
+6668 killhouse BadGuy3_House 3
+6728 place NAREFN
+6728 killhouse BadGuy1_House 3
+6728 killhouse BadGuy2_House 3
+6728 killhouse BadGuy3_House 3
+6788 place NAREFN
+6788 killhouse BadGuy1_House 3
+6788 killhouse BadGuy2_House 3
+6788 killhouse BadGuy3_House 3
+6848 place NAREFN
+6848 killhouse BadGuy1_House 3
+6848 killhouse BadGuy2_House 3
+6848 killhouse BadGuy3_House 3
+6908 place NAREFN
+6908 killhouse BadGuy1_House 3
+6908 killhouse BadGuy2_House 3
+6908 killhouse BadGuy3_House 3
+6968 place NAREFN
+6968 killhouse BadGuy1_House 3
+6968 killhouse BadGuy2_House 3
+6968 killhouse BadGuy3_House 3
+7028 place NAREFN
+7028 killhouse BadGuy1_House 3
+7028 killhouse BadGuy2_House 3
+7028 killhouse BadGuy3_House 3
+7088 place NAREFN
+7088 killhouse BadGuy1_House 3
+7088 killhouse BadGuy2_House 3
+7088 killhouse BadGuy3_House 3
+7148 place NAREFN
+7148 killhouse BadGuy1_House 3
+7148 killhouse BadGuy2_House 3
+7148 killhouse BadGuy3_House 3
+7208 place NAREFN
+7208 killhouse BadGuy1_House 3
+7208 killhouse BadGuy2_House 3
+7208 killhouse BadGuy3_House 3
+7268 place NAREFN
+7268 killhouse BadGuy1_House 3
+7268 killhouse BadGuy2_House 3
+7268 killhouse BadGuy3_House 3
+7328 place NAREFN
+7328 killhouse BadGuy1_House 3
+7328 killhouse BadGuy2_House 3
+7328 killhouse BadGuy3_House 3
+7388 place NAREFN
+7388 killhouse BadGuy1_House 3
+7388 killhouse BadGuy2_House 3
+7388 killhouse BadGuy3_House 3
+7448 place NAREFN
+7448 killhouse BadGuy1_House 3
+7448 killhouse BadGuy2_House 3
+7448 killhouse BadGuy3_House 3
+7508 place NAREFN
+7508 killhouse BadGuy1_House 3
+7508 killhouse BadGuy2_House 3
+7508 killhouse BadGuy3_House 3
+7568 place NAREFN
+7568 killhouse BadGuy1_House 3
+7568 killhouse BadGuy2_House 3
+7568 killhouse BadGuy3_House 3
+7628 place NAREFN
+7628 killhouse BadGuy1_House 3
+7628 killhouse BadGuy2_House 3
+7628 killhouse BadGuy3_House 3
+7688 place NAREFN
+7688 killhouse BadGuy1_House 3
+7688 killhouse BadGuy2_House 3
+7688 killhouse BadGuy3_House 3
+7748 place NAREFN
+7748 killhouse BadGuy1_House 3
+7748 killhouse BadGuy2_House 3
+7748 killhouse BadGuy3_House 3
+7808 place NAREFN
+7808 killhouse BadGuy1_House 3
+7808 killhouse BadGuy2_House 3
+7808 killhouse BadGuy3_House 3
+7868 place NAREFN
+7868 killhouse BadGuy1_House 3
+7868 killhouse BadGuy2_House 3
+7868 killhouse BadGuy3_House 3
+7908 produce NAHAND
+7909 place NAHAND
+7909 killhouse BadGuy1_House 3
+7909 killhouse BadGuy2_House 3
+7909 killhouse BadGuy3_House 3
+7969 place NAHAND
+7969 killhouse BadGuy1_House 3
+7969 killhouse BadGuy2_House 3
+7969 killhouse BadGuy3_House 3
+8029 place NAHAND
+8029 killhouse BadGuy1_House 3
+8029 killhouse BadGuy2_House 3
+8029 killhouse BadGuy3_House 3
+8089 place NAHAND
+8089 killhouse BadGuy1_House 3
+8089 killhouse BadGuy2_House 3
+8089 killhouse BadGuy3_House 3
+8149 place NAHAND
+8149 killhouse BadGuy1_House 3
+8149 killhouse BadGuy2_House 3
+8149 killhouse BadGuy3_House 3
+8209 place NAHAND
+8209 killhouse BadGuy1_House 3
+8209 killhouse BadGuy2_House 3
+8209 killhouse BadGuy3_House 3
+8269 place NAHAND
+8269 killhouse BadGuy1_House 3
+8269 killhouse BadGuy2_House 3
+8269 killhouse BadGuy3_House 3
+8329 place NAHAND
+8329 killhouse BadGuy1_House 3
+8329 killhouse BadGuy2_House 3
+8329 killhouse BadGuy3_House 3
+8389 place NAHAND
+8389 killhouse BadGuy1_House 3
+8389 killhouse BadGuy2_House 3
+8389 killhouse BadGuy3_House 3
+8449 place NAHAND
+8449 killhouse BadGuy1_House 3
+8449 killhouse BadGuy2_House 3
+8449 killhouse BadGuy3_House 3
+8509 place NAHAND
+8509 killhouse BadGuy1_House 3
+8509 killhouse BadGuy2_House 3
+8509 killhouse BadGuy3_House 3
+8569 place NAHAND
+8569 killhouse BadGuy1_House 3
+8569 killhouse BadGuy2_House 3
+8569 killhouse BadGuy3_House 3
+8629 place NAHAND
+8629 killhouse BadGuy1_House 3
+8629 killhouse BadGuy2_House 3
+8629 killhouse BadGuy3_House 3
+8689 place NAHAND
+8689 killhouse BadGuy1_House 3
+8689 killhouse BadGuy2_House 3
+8689 killhouse BadGuy3_House 3
+8749 place NAHAND
+8749 killhouse BadGuy1_House 3
+8749 killhouse BadGuy2_House 3
+8749 killhouse BadGuy3_House 3
+8809 place NAHAND
+8809 killhouse BadGuy1_House 3
+8809 killhouse BadGuy2_House 3
+8809 killhouse BadGuy3_House 3
+8869 place NAHAND
+8869 killhouse BadGuy1_House 3
+8869 killhouse BadGuy2_House 3
+8869 killhouse BadGuy3_House 3
+8929 place NAHAND
+8929 killhouse BadGuy1_House 3
+8929 killhouse BadGuy2_House 3
+8929 killhouse BadGuy3_House 3
+8989 place NAHAND
+8989 killhouse BadGuy1_House 3
+8989 killhouse BadGuy2_House 3
+8989 killhouse BadGuy3_House 3
+9049 place NAHAND
+9049 killhouse BadGuy1_House 3
+9049 killhouse BadGuy2_House 3
+9049 killhouse BadGuy3_House 3
+9109 place NAHAND
+9109 killhouse BadGuy1_House 3
+9109 killhouse BadGuy2_House 3
+9109 killhouse BadGuy3_House 3
+9169 place NAHAND
+9169 killhouse BadGuy1_House 3
+9169 killhouse BadGuy2_House 3
+9169 killhouse BadGuy3_House 3
+9209 produce NAWEAP
+9210 place NAWEAP
+9210 killhouse BadGuy1_House 3
+9210 killhouse BadGuy2_House 3
+9210 killhouse BadGuy3_House 3
+9270 place NAWEAP
+9270 killhouse BadGuy1_House 3
+9270 killhouse BadGuy2_House 3
+9270 killhouse BadGuy3_House 3
+9330 place NAWEAP
+9330 killhouse BadGuy1_House 3
+9330 killhouse BadGuy2_House 3
+9330 killhouse BadGuy3_House 3
+9390 place NAWEAP
+9390 killhouse BadGuy1_House 3
+9390 killhouse BadGuy2_House 3
+9390 killhouse BadGuy3_House 3
+9450 place NAWEAP
+9450 killhouse BadGuy1_House 3
+9450 killhouse BadGuy2_House 3
+9450 killhouse BadGuy3_House 3
+9510 place NAWEAP
+9510 killhouse BadGuy1_House 3
+9510 killhouse BadGuy2_House 3
+9510 killhouse BadGuy3_House 3
+9570 place NAWEAP
+9570 killhouse BadGuy1_House 3
+9570 killhouse BadGuy2_House 3
+9570 killhouse BadGuy3_House 3
+9630 place NAWEAP
+9630 killhouse BadGuy1_House 3
+9630 killhouse BadGuy2_House 3
+9630 killhouse BadGuy3_House 3
+9690 place NAWEAP
+9690 killhouse BadGuy1_House 3
+9690 killhouse BadGuy2_House 3
+9690 killhouse BadGuy3_House 3
+9750 place NAWEAP
+9750 killhouse BadGuy1_House 3
+9750 killhouse BadGuy2_House 3
+9750 killhouse BadGuy3_House 3
+9810 place NAWEAP
+9810 killhouse BadGuy1_House 3
+9810 killhouse BadGuy2_House 3
+9810 killhouse BadGuy3_House 3
+9870 place NAWEAP
+9870 killhouse BadGuy1_House 3
+9870 killhouse BadGuy2_House 3
+9870 killhouse BadGuy3_House 3
+9930 place NAWEAP
+9930 killhouse BadGuy1_House 3
+9930 killhouse BadGuy2_House 3
+9930 killhouse BadGuy3_House 3
+9990 place NAWEAP
+9990 killhouse BadGuy1_House 3
+9990 killhouse BadGuy2_House 3
+9990 killhouse BadGuy3_House 3
+10050 place NAWEAP
+10050 killhouse BadGuy1_House 3
+10050 killhouse BadGuy2_House 3
+10050 killhouse BadGuy3_House 3
+10110 place NAWEAP
+10110 killhouse BadGuy1_House 3
+10110 killhouse BadGuy2_House 3
+10110 killhouse BadGuy3_House 3
+10170 place NAWEAP
+10170 killhouse BadGuy1_House 3
+10170 killhouse BadGuy2_House 3
+10170 killhouse BadGuy3_House 3
+10230 place NAWEAP
+10230 killhouse BadGuy1_House 3
+10230 killhouse BadGuy2_House 3
+10230 killhouse BadGuy3_House 3
+10290 place NAWEAP
+10290 killhouse BadGuy1_House 3
+10290 killhouse BadGuy2_House 3
+10290 killhouse BadGuy3_House 3
+10350 place NAWEAP
+10350 killhouse BadGuy1_House 3
+10350 killhouse BadGuy2_House 3
+10350 killhouse BadGuy3_House 3
+10410 place NAWEAP
+10410 killhouse BadGuy1_House 3
+10410 killhouse BadGuy2_House 3
+10410 killhouse BadGuy3_House 3
+10470 place NAWEAP
+10470 killhouse BadGuy1_House 3
+10470 killhouse BadGuy2_House 3
+10470 killhouse BadGuy3_House 3
+10510 produce NARADR
+10511 place NARADR
+10511 killhouse BadGuy1_House 3
+10511 killhouse BadGuy2_House 3
+10511 killhouse BadGuy3_House 3
+10571 place NARADR
+10571 killhouse BadGuy1_House 3
+10571 killhouse BadGuy2_House 3
+10571 killhouse BadGuy3_House 3
+10631 place NARADR
+10631 killhouse BadGuy1_House 3
+10631 killhouse BadGuy2_House 3
+10631 killhouse BadGuy3_House 3
+10691 place NARADR
+10691 killhouse BadGuy1_House 3
+10691 killhouse BadGuy2_House 3
+10691 killhouse BadGuy3_House 3
+10751 place NARADR
+10751 killhouse BadGuy1_House 3
+10751 killhouse BadGuy2_House 3
+10751 killhouse BadGuy3_House 3
+10811 place NARADR
+10811 killhouse BadGuy1_House 3
+10811 killhouse BadGuy2_House 3
+10811 killhouse BadGuy3_House 3
+10871 place NARADR
+10871 killhouse BadGuy1_House 3
+10871 killhouse BadGuy2_House 3
+10871 killhouse BadGuy3_House 3
+10931 place NARADR
+10931 killhouse BadGuy1_House 3
+10931 killhouse BadGuy2_House 3
+10931 killhouse BadGuy3_House 3
+10991 place NARADR
+10991 killhouse BadGuy1_House 3
+10991 killhouse BadGuy2_House 3
+10991 killhouse BadGuy3_House 3
+11051 place NARADR
+11051 killhouse BadGuy1_House 3
+11051 killhouse BadGuy2_House 3
+11051 killhouse BadGuy3_House 3
+11111 place NARADR
+11111 killhouse BadGuy1_House 3
+11111 killhouse BadGuy2_House 3
+11111 killhouse BadGuy3_House 3
+11171 place NARADR
+11171 killhouse BadGuy1_House 3
+11171 killhouse BadGuy2_House 3
+11171 killhouse BadGuy3_House 3
+11231 place NARADR
+11231 killhouse BadGuy1_House 3
+11231 killhouse BadGuy2_House 3
+11231 killhouse BadGuy3_House 3
+11291 place NARADR
+11291 killhouse BadGuy1_House 3
+11291 killhouse BadGuy2_House 3
+11291 killhouse BadGuy3_House 3
+11351 place NARADR
+11351 killhouse BadGuy1_House 3
+11351 killhouse BadGuy2_House 3
+11351 killhouse BadGuy3_House 3
+11411 place NARADR
+11411 killhouse BadGuy1_House 3
+11411 killhouse BadGuy2_House 3
+11411 killhouse BadGuy3_House 3
+11471 place NARADR
+11471 killhouse BadGuy1_House 3
+11471 killhouse BadGuy2_House 3
+11471 killhouse BadGuy3_House 3
+11531 place NARADR
+11531 killhouse BadGuy1_House 3
+11531 killhouse BadGuy2_House 3
+11531 killhouse BadGuy3_House 3
+11591 place NARADR
+11591 killhouse BadGuy1_House 3
+11591 killhouse BadGuy2_House 3
+11591 killhouse BadGuy3_House 3
+11651 place NARADR
+11651 killhouse BadGuy1_House 3
+11651 killhouse BadGuy2_House 3
+11651 killhouse BadGuy3_House 3
+11711 place NARADR
+11711 killhouse BadGuy1_House 3
+11711 killhouse BadGuy2_House 3
+11711 killhouse BadGuy3_House 3
+11771 place NARADR
+11771 killhouse BadGuy1_House 3
+11771 killhouse BadGuy2_House 3
+11771 killhouse BadGuy3_House 3
+11811 produce NAPOWR
+11812 place NAPOWR
+11812 killhouse BadGuy1_House 3
+11812 killhouse BadGuy2_House 3
+11812 killhouse BadGuy3_House 3
+11872 place NAPOWR
+11872 killhouse BadGuy1_House 3
+11872 killhouse BadGuy2_House 3
+11872 killhouse BadGuy3_House 3
+11932 place NAPOWR
+11932 killhouse BadGuy1_House 3
+11932 killhouse BadGuy2_House 3
+11932 killhouse BadGuy3_House 3
+11992 place NAPOWR
+11992 killhouse BadGuy1_House 3
+11992 killhouse BadGuy2_House 3
+11992 killhouse BadGuy3_House 3
+12052 place NAPOWR
+12052 killhouse BadGuy1_House 3
+12052 killhouse BadGuy2_House 3
+12052 killhouse BadGuy3_House 3
+12112 place NAPOWR
+12112 killhouse BadGuy1_House 3
+12112 killhouse BadGuy2_House 3
+12112 killhouse BadGuy3_House 3
+12172 place NAPOWR
+12172 killhouse BadGuy1_House 3
+12172 killhouse BadGuy2_House 3
+12172 killhouse BadGuy3_House 3
+12232 place NAPOWR
+12232 killhouse BadGuy1_House 3
+12232 killhouse BadGuy2_House 3
+12232 killhouse BadGuy3_House 3
+12292 place NAPOWR
+12292 killhouse BadGuy1_House 3
+12292 killhouse BadGuy2_House 3
+12292 killhouse BadGuy3_House 3
+12352 place NAPOWR
+12352 killhouse BadGuy1_House 3
+12352 killhouse BadGuy2_House 3
+12352 killhouse BadGuy3_House 3
+12412 place NAPOWR
+12412 killhouse BadGuy1_House 3
+12412 killhouse BadGuy2_House 3
+12412 killhouse BadGuy3_House 3
+12472 place NAPOWR
+12472 killhouse BadGuy1_House 3
+12472 killhouse BadGuy2_House 3
+12472 killhouse BadGuy3_House 3
+12532 place NAPOWR
+12532 killhouse BadGuy1_House 3
+12532 killhouse BadGuy2_House 3
+12532 killhouse BadGuy3_House 3
+12592 place NAPOWR
+12592 killhouse BadGuy1_House 3
+12592 killhouse BadGuy2_House 3
+12592 killhouse BadGuy3_House 3
+12652 place NAPOWR
+12652 killhouse BadGuy1_House 3
+12652 killhouse BadGuy2_House 3
+12652 killhouse BadGuy3_House 3
+12712 place NAPOWR
+12712 killhouse BadGuy1_House 3
+12712 killhouse BadGuy2_House 3
+12712 killhouse BadGuy3_House 3
+12772 place NAPOWR
+12772 killhouse BadGuy1_House 3
+12772 killhouse BadGuy2_House 3
+12772 killhouse BadGuy3_House 3
+12832 place NAPOWR
+12832 killhouse BadGuy1_House 3
+12832 killhouse BadGuy2_House 3
+12832 killhouse BadGuy3_House 3
+12892 place NAPOWR
+12892 killhouse BadGuy1_House 3
+12892 killhouse BadGuy2_House 3
+12892 killhouse BadGuy3_House 3
+12952 place NAPOWR
+12952 killhouse BadGuy1_House 3
+12952 killhouse BadGuy2_House 3
+12952 killhouse BadGuy3_House 3
+13012 place NAPOWR
+13012 killhouse BadGuy1_House 3
+13012 killhouse BadGuy2_House 3
+13012 killhouse BadGuy3_House 3
+13072 place NAPOWR
+13072 killhouse BadGuy1_House 3
+13072 killhouse BadGuy2_House 3
+13072 killhouse BadGuy3_House 3
+13112 produce NATECH
+13113 place NATECH
+13113 killhouse BadGuy1_House 3
+13113 killhouse BadGuy2_House 3
+13113 killhouse BadGuy3_House 3
+13173 place NATECH
+13173 killhouse BadGuy1_House 3
+13173 killhouse BadGuy2_House 3
+13173 killhouse BadGuy3_House 3
+13233 place NATECH
+13233 killhouse BadGuy1_House 3
+13233 killhouse BadGuy2_House 3
+13233 killhouse BadGuy3_House 3
+13293 place NATECH
+13293 killhouse BadGuy1_House 3
+13293 killhouse BadGuy2_House 3
+13293 killhouse BadGuy3_House 3
+13353 place NATECH
+13353 killhouse BadGuy1_House 3
+13353 killhouse BadGuy2_House 3
+13353 killhouse BadGuy3_House 3
+13413 place NATECH
+13413 killhouse BadGuy1_House 3
+13413 killhouse BadGuy2_House 3
+13413 killhouse BadGuy3_House 3
+13473 place NATECH
+13473 killhouse BadGuy1_House 3
+13473 killhouse BadGuy2_House 3
+13473 killhouse BadGuy3_House 3
+13533 place NATECH
+13533 killhouse BadGuy1_House 3
+13533 killhouse BadGuy2_House 3
+13533 killhouse BadGuy3_House 3
+13593 place NATECH
+13593 killhouse BadGuy1_House 3
+13593 killhouse BadGuy2_House 3
+13593 killhouse BadGuy3_House 3
+13653 place NATECH
+13653 killhouse BadGuy1_House 3
+13653 killhouse BadGuy2_House 3
+13653 killhouse BadGuy3_House 3
+13713 place NATECH
+13713 killhouse BadGuy1_House 3
+13713 killhouse BadGuy2_House 3
+13713 killhouse BadGuy3_House 3
+13773 place NATECH
+13773 killhouse BadGuy1_House 3
+13773 killhouse BadGuy2_House 3
+13773 killhouse BadGuy3_House 3
+13833 place NATECH
+13833 killhouse BadGuy1_House 3
+13833 killhouse BadGuy2_House 3
+13833 killhouse BadGuy3_House 3
+13893 place NATECH
+13893 killhouse BadGuy1_House 3
+13893 killhouse BadGuy2_House 3
+13893 killhouse BadGuy3_House 3
+13953 place NATECH
+13953 killhouse BadGuy1_House 3
+13953 killhouse BadGuy2_House 3
+13953 killhouse BadGuy3_House 3
+14013 place NATECH
+14013 killhouse BadGuy1_House 3
+14013 killhouse BadGuy2_House 3
+14013 killhouse BadGuy3_House 3
+14073 place NATECH
+14073 killhouse BadGuy1_House 3
+14073 killhouse BadGuy2_House 3
+14073 killhouse BadGuy3_House 3
+14133 place NATECH
+14133 killhouse BadGuy1_House 3
+14133 killhouse BadGuy2_House 3
+14133 killhouse BadGuy3_House 3
+14193 place NATECH
+14193 killhouse BadGuy1_House 3
+14193 killhouse BadGuy2_House 3
+14193 killhouse BadGuy3_House 3
+14253 place NATECH
+14253 killhouse BadGuy1_House 3
+14253 killhouse BadGuy2_House 3
+14253 killhouse BadGuy3_House 3
+14313 place NATECH
+14313 killhouse BadGuy1_House 3
+14313 killhouse BadGuy2_House 3
+14313 killhouse BadGuy3_House 3
+14373 place NATECH
+14373 killhouse BadGuy1_House 3
+14373 killhouse BadGuy2_House 3
+14373 killhouse BadGuy3_House 3
+14413 produce NAYARD
+14414 place NAYARD
+14414 killhouse BadGuy1_House 3
+14414 killhouse BadGuy2_House 3
+14414 killhouse BadGuy3_House 3
+14474 place NAYARD
+14474 killhouse BadGuy1_House 3
+14474 killhouse BadGuy2_House 3
+14474 killhouse BadGuy3_House 3
+14534 place NAYARD
+14534 killhouse BadGuy1_House 3
+14534 killhouse BadGuy2_House 3
+14534 killhouse BadGuy3_House 3
+14594 place NAYARD
+14594 killhouse BadGuy1_House 3
+14594 killhouse BadGuy2_House 3
+14594 killhouse BadGuy3_House 3
+14654 place NAYARD
+14654 killhouse BadGuy1_House 3
+14654 killhouse BadGuy2_House 3
+14654 killhouse BadGuy3_House 3
+14714 place NAYARD
+14714 killhouse BadGuy1_House 3
+14714 killhouse BadGuy2_House 3
+14714 killhouse BadGuy3_House 3
+14774 place NAYARD
+14774 killhouse BadGuy1_House 3
+14774 killhouse BadGuy2_House 3
+14774 killhouse BadGuy3_House 3
+14834 place NAYARD
+14834 killhouse BadGuy1_House 3
+14834 killhouse BadGuy2_House 3
+14834 killhouse BadGuy3_House 3
+14894 place NAYARD
+14894 killhouse BadGuy1_House 3
+14894 killhouse BadGuy2_House 3
+14894 killhouse BadGuy3_House 3
+14954 place NAYARD
+14954 killhouse BadGuy1_House 3
+14954 killhouse BadGuy2_House 3
+14954 killhouse BadGuy3_House 3
+15014 place NAYARD
+15014 killhouse BadGuy1_House 3
+15014 killhouse BadGuy2_House 3
+15014 killhouse BadGuy3_House 3
+15074 place NAYARD
+15074 killhouse BadGuy1_House 3
+15074 killhouse BadGuy2_House 3
+15074 killhouse BadGuy3_House 3
+15134 place NAYARD
+15134 killhouse BadGuy1_House 3
+15134 killhouse BadGuy2_House 3
+15134 killhouse BadGuy3_House 3
+15194 place NAYARD
+15194 killhouse BadGuy1_House 3
+15194 killhouse BadGuy2_House 3
+15194 killhouse BadGuy3_House 3
+15254 place NAYARD
+15254 killhouse BadGuy1_House 3
+15254 killhouse BadGuy2_House 3
+15254 killhouse BadGuy3_House 3
+15314 place NAYARD
+15314 killhouse BadGuy1_House 3
+15314 killhouse BadGuy2_House 3
+15314 killhouse BadGuy3_House 3
+15374 place NAYARD
+15374 killhouse BadGuy1_House 3
+15374 killhouse BadGuy2_House 3
+15374 killhouse BadGuy3_House 3
+15434 place NAYARD
+15434 killhouse BadGuy1_House 3
+15434 killhouse BadGuy2_House 3
+15434 killhouse BadGuy3_House 3
+15494 place NAYARD
+15494 killhouse BadGuy1_House 3
+15494 killhouse BadGuy2_House 3
+15494 killhouse BadGuy3_House 3
+15554 place NAYARD
+15554 killhouse BadGuy1_House 3
+15554 killhouse BadGuy2_House 3
+15554 killhouse BadGuy3_House 3
+15614 place NAYARD
+15614 killhouse BadGuy1_House 3
+15614 killhouse BadGuy2_House 3
+15614 killhouse BadGuy3_House 3
+15674 place NAYARD
+15674 killhouse BadGuy1_House 3
+15674 killhouse BadGuy2_House 3
+15674 killhouse BadGuy3_House 3
+15715 produce HARV
+15715 place HARV
+15715 killhouse BadGuy1_House 3
+15715 killhouse BadGuy2_House 3
+15715 killhouse BadGuy3_House 3
+15915 produce HARV
+15915 place HARV
+15915 killhouse BadGuy1_House 3
+15915 killhouse BadGuy2_House 3
+15915 killhouse BadGuy3_House 3
+16115 produce HARV
+16115 place HARV
+16115 killhouse BadGuy1_House 3
+16115 killhouse BadGuy2_House 3
+16115 killhouse BadGuy3_House 3
+16315 produce HARV
+16315 place HARV
+16315 killhouse BadGuy1_House 3
+16315 killhouse BadGuy2_House 3
+16315 killhouse BadGuy3_House 3
+16515 produce HARV
+16515 place HARV
+16515 killhouse BadGuy1_House 3
+16515 killhouse BadGuy2_House 3
+16515 killhouse BadGuy3_House 3
+16715 produce HARV
+16715 place HARV
+16715 killhouse BadGuy1_House 3
+16715 killhouse BadGuy2_House 3
+16715 killhouse BadGuy3_House 3
+16915 produce HARV
+16915 place HARV
+16915 killhouse BadGuy1_House 3
+16915 killhouse BadGuy2_House 3
+16915 killhouse BadGuy3_House 3
+17115 killhouse BadGuy1_House 3
+17115 killhouse BadGuy2_House 3
+17115 killhouse BadGuy3_House 3
+17115 place DRED
+17115 produce DRED
+17175 killhouse BadGuy1_House 3
+17175 killhouse BadGuy2_House 3
+17175 killhouse BadGuy3_House 3
+17175 place DRED
+17175 produce DRED
+17235 killhouse BadGuy1_House 3
+17235 killhouse BadGuy2_House 3
+17235 killhouse BadGuy3_House 3
+17235 place DRED
+17235 produce DRED
+17295 killhouse BadGuy1_House 3
+17295 killhouse BadGuy2_House 3
+17295 killhouse BadGuy3_House 3
+17295 place DRED
+17295 produce DRED
+17355 killhouse BadGuy1_House 3
+17355 killhouse BadGuy2_House 3
+17355 killhouse BadGuy3_House 3
+17355 place DRED
+17355 produce DRED
+17415 killhouse BadGuy1_House 3
+17415 killhouse BadGuy2_House 3
+17415 killhouse BadGuy3_House 3
+17415 place DRED
+17415 produce DRED
+17475 killhouse BadGuy1_House 3
+17475 killhouse BadGuy2_House 3
+17475 killhouse BadGuy3_House 3
+17475 place DRED
+17475 produce DRED
+17535 killhouse BadGuy1_House 3
+17535 killhouse BadGuy2_House 3
+17535 killhouse BadGuy3_House 3
+17535 place DRED
+17535 produce DRED
+17595 killhouse BadGuy1_House 3
+17595 killhouse BadGuy2_House 3
+17595 killhouse BadGuy3_House 3
+17595 place DRED
+17595 produce DRED
+17655 killhouse BadGuy1_House 3
+17655 killhouse BadGuy2_House 3
+17655 killhouse BadGuy3_House 3
+17655 place DRED
+17655 produce DRED
+17715 killhouse BadGuy1_House 3
+17715 killhouse BadGuy2_House 3
+17715 killhouse BadGuy3_House 3
+17715 place DRED
+17715 produce DRED
+17775 killhouse BadGuy1_House 3
+17775 killhouse BadGuy2_House 3
+17775 killhouse BadGuy3_House 3
+17775 place DRED
+17775 produce DRED
+17835 killhouse BadGuy1_House 3
+17835 killhouse BadGuy2_House 3
+17835 killhouse BadGuy3_House 3
+17835 place DRED
+17835 produce DRED
+17895 killhouse BadGuy1_House 3
+17895 killhouse BadGuy2_House 3
+17895 killhouse BadGuy3_House 3
+17895 place DRED
+17895 produce DRED
+17955 killhouse BadGuy1_House 3
+17955 killhouse BadGuy2_House 3
+17955 killhouse BadGuy3_House 3
+17955 place DRED
+17955 produce DRED
+18015 killhouse BadGuy1_House 3
+18015 killhouse BadGuy2_House 3
+18015 killhouse BadGuy3_House 3
+18015 place DRED
+18015 produce DRED
+18075 killhouse BadGuy1_House 3
+18075 killhouse BadGuy2_House 3
+18075 killhouse BadGuy3_House 3
+18075 place DRED
+18075 produce DRED
+18135 killhouse BadGuy1_House 3
+18135 killhouse BadGuy2_House 3
+18135 killhouse BadGuy3_House 3
+18135 place DRED
+18135 produce DRED
+18195 killhouse BadGuy1_House 3
+18195 killhouse BadGuy2_House 3
+18195 killhouse BadGuy3_House 3
+18195 place DRED
+18195 produce DRED
+18255 killhouse BadGuy1_House 3
+18255 killhouse BadGuy2_House 3
+18255 killhouse BadGuy3_House 3
+18255 place DRED
+18255 produce DRED
+18315 killhouse BadGuy1_House 3
+18315 killhouse BadGuy2_House 3
+18315 killhouse BadGuy3_House 3
+18315 place DRED
+18315 produce DRED
+18375 killhouse BadGuy1_House 3
+18375 killhouse BadGuy2_House 3
+18375 killhouse BadGuy3_House 3
+18375 place DRED
+18375 produce DRED
+18435 killhouse BadGuy1_House 3
+18435 killhouse BadGuy2_House 3
+18435 killhouse BadGuy3_House 3
+18435 place DRED
+18435 produce DRED
+18495 killhouse BadGuy1_House 3
+18495 killhouse BadGuy2_House 3
+18495 killhouse BadGuy3_House 3
+18495 place DRED
+18495 produce DRED
+18555 killhouse BadGuy1_House 3
+18555 killhouse BadGuy2_House 3
+18555 killhouse BadGuy3_House 3
+18555 place DRED
+18555 produce DRED
+18615 killhouse BadGuy1_House 3
+18615 killhouse BadGuy2_House 3
+18615 killhouse BadGuy3_House 3
+18615 place DRED
+18615 produce DRED
+18675 killhouse BadGuy1_House 3
+18675 killhouse BadGuy2_House 3
+18675 killhouse BadGuy3_House 3
+18675 place DRED
+18675 produce DRED
+18735 killhouse BadGuy1_House 3
+18735 killhouse BadGuy2_House 3
+18735 killhouse BadGuy3_House 3
+18735 place DRED
+18735 produce DRED
+18795 killhouse BadGuy1_House 3
+18795 killhouse BadGuy2_House 3
+18795 killhouse BadGuy3_House 3
+18795 place DRED
+18795 produce DRED
+18855 killhouse BadGuy1_House 3
+18855 killhouse BadGuy2_House 3
+18855 killhouse BadGuy3_House 3
+18855 place DRED
+18855 produce DRED
+18915 killhouse BadGuy1_House 3
+18915 killhouse BadGuy2_House 3
+18915 killhouse BadGuy3_House 3
+18915 place DRED
+18915 produce DRED
+18975 killhouse BadGuy1_House 3
+18975 killhouse BadGuy2_House 3
+18975 killhouse BadGuy3_House 3
+18975 place DRED
+18975 produce DRED
+19035 killhouse BadGuy1_House 3
+19035 killhouse BadGuy2_House 3
+19035 killhouse BadGuy3_House 3
+19035 place DRED
+19035 produce DRED
+19095 killhouse BadGuy1_House 3
+19095 killhouse BadGuy2_House 3
+19095 killhouse BadGuy3_House 3
+19095 place DRED
+19095 produce DRED
+19155 killhouse BadGuy1_House 3
+19155 killhouse BadGuy2_House 3
+19155 killhouse BadGuy3_House 3
+19155 place DRED
+19155 produce DRED
+19215 killhouse BadGuy1_House 3
+19215 killhouse BadGuy2_House 3
+19215 killhouse BadGuy3_House 3
+19215 place DRED
+19215 produce DRED
+19275 killhouse BadGuy1_House 3
+19275 killhouse BadGuy2_House 3
+19275 killhouse BadGuy3_House 3
+19275 place DRED
+19275 produce DRED
+19335 killhouse BadGuy1_House 3
+19335 killhouse BadGuy2_House 3
+19335 killhouse BadGuy3_House 3
+19335 place DRED
+19335 produce DRED
+19395 killhouse BadGuy1_House 3
+19395 killhouse BadGuy2_House 3
+19395 killhouse BadGuy3_House 3
+19395 place DRED
+19395 produce DRED
+19455 killhouse BadGuy1_House 3
+19455 killhouse BadGuy2_House 3
+19455 killhouse BadGuy3_House 3
+19455 place DRED
+19455 produce DRED
+19515 killhouse BadGuy1_House 3
+19515 killhouse BadGuy2_House 3
+19515 killhouse BadGuy3_House 3
+19515 place DRED
+19515 produce DRED
+19575 killhouse BadGuy1_House 3
+19575 killhouse BadGuy2_House 3
+19575 killhouse BadGuy3_House 3
+19575 place DRED
+19575 produce DRED
+19635 killhouse BadGuy1_House 3
+19635 killhouse BadGuy2_House 3
+19635 killhouse BadGuy3_House 3
+19635 place DRED
+19635 produce DRED
+19695 killhouse BadGuy1_House 3
+19695 killhouse BadGuy2_House 3
+19695 killhouse BadGuy3_House 3
+19695 place DRED
+19695 produce DRED
+19755 killhouse BadGuy1_House 3
+19755 killhouse BadGuy2_House 3
+19755 killhouse BadGuy3_House 3
+19755 place DRED
+19755 produce DRED
+19815 killhouse BadGuy1_House 3
+19815 killhouse BadGuy2_House 3
+19815 killhouse BadGuy3_House 3
+19815 place DRED
+19815 produce DRED
+19875 killhouse BadGuy1_House 3
+19875 killhouse BadGuy2_House 3
+19875 killhouse BadGuy3_House 3
+19875 place DRED
+19875 produce DRED
+19935 killhouse BadGuy1_House 3
+19935 killhouse BadGuy2_House 3
+19935 killhouse BadGuy3_House 3
+19935 place DRED
+19935 produce DRED
+19995 killhouse BadGuy1_House 3
+19995 killhouse BadGuy2_House 3
+19995 killhouse BadGuy3_House 3
+19995 place DRED
+19995 produce DRED
+20055 killhouse BadGuy1_House 3
+20055 killhouse BadGuy2_House 3
+20055 killhouse BadGuy3_House 3
+20055 place DRED
+20055 produce DRED
+20115 killhouse BadGuy1_House 3
+20115 killhouse BadGuy2_House 3
+20115 killhouse BadGuy3_House 3
+20115 place DRED
+20115 produce DRED
+20175 killhouse BadGuy1_House 3
+20175 killhouse BadGuy2_House 3
+20175 killhouse BadGuy3_House 3
+20175 place DRED
+20175 produce DRED
+20235 killhouse BadGuy1_House 3
+20235 killhouse BadGuy2_House 3
+20235 killhouse BadGuy3_House 3
+20235 place DRED
+20235 produce DRED
+20295 killhouse BadGuy1_House 3
+20295 killhouse BadGuy2_House 3
+20295 killhouse BadGuy3_House 3
+20295 place DRED
+20295 produce DRED
+20355 killhouse BadGuy1_House 3
+20355 killhouse BadGuy2_House 3
+20355 killhouse BadGuy3_House 3
+20355 place DRED
+20355 produce DRED
+20415 killhouse BadGuy1_House 3
+20415 killhouse BadGuy2_House 3
+20415 killhouse BadGuy3_House 3
+20415 place DRED
+20415 produce DRED
+20475 killhouse BadGuy1_House 3
+20475 killhouse BadGuy2_House 3
+20475 killhouse BadGuy3_House 3
+20475 place DRED
+20475 produce DRED
+20535 killhouse BadGuy1_House 3
+20535 killhouse BadGuy2_House 3
+20535 killhouse BadGuy3_House 3
+20535 place DRED
+20535 produce DRED
+20595 killhouse BadGuy1_House 3
+20595 killhouse BadGuy2_House 3
+20595 killhouse BadGuy3_House 3
+20595 place DRED
+20595 produce DRED
+20655 killhouse BadGuy1_House 3
+20655 killhouse BadGuy2_House 3
+20655 killhouse BadGuy3_House 3
+20655 place DRED
+20655 produce DRED
+20715 killhouse BadGuy1_House 3
+20715 killhouse BadGuy2_House 3
+20715 killhouse BadGuy3_House 3
+20715 place DRED
+20715 produce DRED
+20775 killhouse BadGuy1_House 3
+20775 killhouse BadGuy2_House 3
+20775 killhouse BadGuy3_House 3
+20775 place DRED
+20775 produce DRED
+20835 killhouse BadGuy1_House 3
+20835 killhouse BadGuy2_House 3
+20835 killhouse BadGuy3_House 3
+20835 place DRED
+20835 produce DRED
+20895 killhouse BadGuy1_House 3
+20895 killhouse BadGuy2_House 3
+20895 killhouse BadGuy3_House 3
+20895 place DRED
+20895 produce DRED
+20955 killhouse BadGuy1_House 3
+20955 killhouse BadGuy2_House 3
+20955 killhouse BadGuy3_House 3
+20955 place DRED
+20955 produce DRED
+21015 killhouse BadGuy1_House 3
+21015 killhouse BadGuy2_House 3
+21015 killhouse BadGuy3_House 3
+21015 place DRED
+21015 produce DRED
+21075 killhouse BadGuy1_House 3
+21075 killhouse BadGuy2_House 3
+21075 killhouse BadGuy3_House 3
+21075 place DRED
+21075 produce DRED
+21135 killhouse BadGuy1_House 3
+21135 killhouse BadGuy2_House 3
+21135 killhouse BadGuy3_House 3
+21135 place DRED
+21135 produce DRED
+21195 killhouse BadGuy1_House 3
+21195 killhouse BadGuy2_House 3
+21195 killhouse BadGuy3_House 3
+21195 place DRED
+21195 produce DRED
+21255 killhouse BadGuy1_House 3
+21255 killhouse BadGuy2_House 3
+21255 killhouse BadGuy3_House 3
+21255 place DRED
+21255 produce DRED
+21315 killhouse BadGuy1_House 3
+21315 killhouse BadGuy2_House 3
+21315 killhouse BadGuy3_House 3
+21315 place DRED
+21315 produce DRED
+21375 killhouse BadGuy1_House 3
+21375 killhouse BadGuy2_House 3
+21375 killhouse BadGuy3_House 3
+21375 place DRED
+21375 produce DRED
+21435 killhouse BadGuy1_House 3
+21435 killhouse BadGuy2_House 3
+21435 killhouse BadGuy3_House 3
+21435 place DRED
+21435 produce DRED
+21495 killhouse BadGuy1_House 3
+21495 killhouse BadGuy2_House 3
+21495 killhouse BadGuy3_House 3
+21495 place DRED
+21495 produce DRED
+21555 killhouse BadGuy1_House 3
+21555 killhouse BadGuy2_House 3
+21555 killhouse BadGuy3_House 3
+21555 place DRED
+21555 produce DRED
+21615 killhouse BadGuy1_House 3
+21615 killhouse BadGuy2_House 3
+21615 killhouse BadGuy3_House 3
+21615 place DRED
+21615 produce DRED
+21675 killhouse BadGuy1_House 3
+21675 killhouse BadGuy2_House 3
+21675 killhouse BadGuy3_House 3
+21675 place DRED
+21675 produce DRED
+21735 killhouse BadGuy1_House 3
+21735 killhouse BadGuy2_House 3
+21735 killhouse BadGuy3_House 3
+21735 place DRED
+21735 produce DRED
+21795 killhouse BadGuy1_House 3
+21795 killhouse BadGuy2_House 3
+21795 killhouse BadGuy3_House 3
+21795 place DRED
+21795 produce DRED
+21855 killhouse BadGuy1_House 3
+21855 killhouse BadGuy2_House 3
+21855 killhouse BadGuy3_House 3
+21855 place DRED
+21855 produce DRED
+21915 killhouse BadGuy1_House 3
+21915 killhouse BadGuy2_House 3
+21915 killhouse BadGuy3_House 3
+21915 place DRED
+21915 produce DRED
+21975 killhouse BadGuy1_House 3
+21975 killhouse BadGuy2_House 3
+21975 killhouse BadGuy3_House 3
+21975 place DRED
+21975 produce DRED
+22035 killhouse BadGuy1_House 3
+22035 killhouse BadGuy2_House 3
+22035 killhouse BadGuy3_House 3
+22035 place DRED
+22035 produce DRED
+22095 killhouse BadGuy1_House 3
+22095 killhouse BadGuy2_House 3
+22095 killhouse BadGuy3_House 3
+22095 place DRED
+22095 produce DRED
+22155 killhouse BadGuy1_House 3
+22155 killhouse BadGuy2_House 3
+22155 killhouse BadGuy3_House 3
+22155 place DRED
+22155 produce DRED
+22215 killhouse BadGuy1_House 3
+22215 killhouse BadGuy2_House 3
+22215 killhouse BadGuy3_House 3
+22215 place DRED
+22215 produce DRED
+22275 killhouse BadGuy1_House 3
+22275 killhouse BadGuy2_House 3
+22275 killhouse BadGuy3_House 3
+22275 place DRED
+22275 produce DRED
+22335 killhouse BadGuy1_House 3
+22335 killhouse BadGuy2_House 3
+22335 killhouse BadGuy3_House 3
+22335 place DRED
+22335 produce DRED
+22395 killhouse BadGuy1_House 3
+22395 killhouse BadGuy2_House 3
+22395 killhouse BadGuy3_House 3
+22395 place DRED
+22395 produce DRED
+22455 killhouse BadGuy1_House 3
+22455 killhouse BadGuy2_House 3
+22455 killhouse BadGuy3_House 3
+22455 place DRED
+22455 produce DRED
+22515 killhouse BadGuy1_House 3
+22515 killhouse BadGuy2_House 3
+22515 killhouse BadGuy3_House 3
+22515 place DRED
+22515 produce DRED
+22575 killhouse BadGuy1_House 3
+22575 killhouse BadGuy2_House 3
+22575 killhouse BadGuy3_House 3
+22575 place DRED
+22575 produce DRED
+22635 killhouse BadGuy1_House 3
+22635 killhouse BadGuy2_House 3
+22635 killhouse BadGuy3_House 3
+22635 place DRED
+22635 produce DRED
+22695 killhouse BadGuy1_House 3
+22695 killhouse BadGuy2_House 3
+22695 killhouse BadGuy3_House 3
+22695 place DRED
+22695 produce DRED
+22755 killhouse BadGuy1_House 3
+22755 killhouse BadGuy2_House 3
+22755 killhouse BadGuy3_House 3
+22755 place DRED
+22755 produce DRED
+22815 killhouse BadGuy1_House 3
+22815 killhouse BadGuy2_House 3
+22815 killhouse BadGuy3_House 3
+22815 place DRED
+22815 produce DRED
+22875 killhouse BadGuy1_House 3
+22875 killhouse BadGuy2_House 3
+22875 killhouse BadGuy3_House 3
+22875 place DRED
+22875 produce DRED
+22935 killhouse BadGuy1_House 3
+22935 killhouse BadGuy2_House 3
+22935 killhouse BadGuy3_House 3
+22935 place DRED
+22935 produce DRED
+22995 killhouse BadGuy1_House 3
+22995 killhouse BadGuy2_House 3
+22995 killhouse BadGuy3_House 3
+22995 place DRED
+22995 produce DRED
+23055 killhouse BadGuy1_House 3
+23055 killhouse BadGuy2_House 3
+23055 killhouse BadGuy3_House 3
+23055 place DRED
+23055 produce DRED
+23115 killhouse BadGuy1_House 3
+23115 killhouse BadGuy2_House 3
+23115 killhouse BadGuy3_House 3
+23115 place DRED
+23115 produce DRED
+23175 killhouse BadGuy1_House 3
+23175 killhouse BadGuy2_House 3
+23175 killhouse BadGuy3_House 3
+23175 place DRED
+23175 produce DRED
+23235 killhouse BadGuy1_House 3
+23235 killhouse BadGuy2_House 3
+23235 killhouse BadGuy3_House 3
+23235 place DRED
+23235 produce DRED
+23295 killhouse BadGuy1_House 3
+23295 killhouse BadGuy2_House 3
+23295 killhouse BadGuy3_House 3
+23295 place DRED
+23295 produce DRED
+23355 killhouse BadGuy1_House 3
+23355 killhouse BadGuy2_House 3
+23355 killhouse BadGuy3_House 3
+23355 place DRED
+23355 produce DRED
+23415 killhouse BadGuy1_House 3
+23415 killhouse BadGuy2_House 3
+23415 killhouse BadGuy3_House 3
+23415 place DRED
+23415 produce DRED
+23475 killhouse BadGuy1_House 3
+23475 killhouse BadGuy2_House 3
+23475 killhouse BadGuy3_House 3
+23475 place DRED
+23475 produce DRED
+23535 killhouse BadGuy1_House 3
+23535 killhouse BadGuy2_House 3
+23535 killhouse BadGuy3_House 3
+23535 place DRED
+23535 produce DRED
+23595 killhouse BadGuy1_House 3
+23595 killhouse BadGuy2_House 3
+23595 killhouse BadGuy3_House 3
+23595 place DRED
+23595 produce DRED
+23655 killhouse BadGuy1_House 3
+23655 killhouse BadGuy2_House 3
+23655 killhouse BadGuy3_House 3
+23655 place DRED
+23655 produce DRED
+23715 killhouse BadGuy1_House 3
+23715 killhouse BadGuy2_House 3
+23715 killhouse BadGuy3_House 3
+23715 place DRED
+23715 produce DRED
+23775 killhouse BadGuy1_House 3
+23775 killhouse BadGuy2_House 3
+23775 killhouse BadGuy3_House 3
+23775 place DRED
+23775 produce DRED
+23835 killhouse BadGuy1_House 3
+23835 killhouse BadGuy2_House 3
+23835 killhouse BadGuy3_House 3
+23835 place DRED
+23835 produce DRED
+23895 killhouse BadGuy1_House 3
+23895 killhouse BadGuy2_House 3
+23895 killhouse BadGuy3_House 3
+23895 place DRED
+23895 produce DRED
+23955 killhouse BadGuy1_House 3
+23955 killhouse BadGuy2_House 3
+23955 killhouse BadGuy3_House 3
+23955 place DRED
+23955 produce DRED
+24015 killhouse BadGuy1_House 3
+24015 killhouse BadGuy2_House 3
+24015 killhouse BadGuy3_House 3
+24015 place DRED
+24015 produce DRED
+24075 killhouse BadGuy1_House 3
+24075 killhouse BadGuy2_House 3
+24075 killhouse BadGuy3_House 3
+24075 place DRED
+24075 produce DRED
+24135 killhouse BadGuy1_House 3
+24135 killhouse BadGuy2_House 3
+24135 killhouse BadGuy3_House 3
+24135 place DRED
+24135 produce DRED
+24195 killhouse BadGuy1_House 3
+24195 killhouse BadGuy2_House 3
+24195 killhouse BadGuy3_House 3
+24195 place DRED
+24195 produce DRED
+24255 killhouse BadGuy1_House 3
+24255 killhouse BadGuy2_House 3
+24255 killhouse BadGuy3_House 3
+24255 place DRED
+24255 produce DRED
+24315 killhouse BadGuy1_House 3
+24315 killhouse BadGuy2_House 3
+24315 killhouse BadGuy3_House 3
+24315 place DRED
+24315 produce DRED
+24375 killhouse BadGuy1_House 3
+24375 killhouse BadGuy2_House 3
+24375 killhouse BadGuy3_House 3
+24375 place DRED
+24375 produce DRED
+24435 killhouse BadGuy1_House 3
+24435 killhouse BadGuy2_House 3
+24435 killhouse BadGuy3_House 3
+24435 place DRED
+24435 produce DRED
+24495 killhouse BadGuy1_House 3
+24495 killhouse BadGuy2_House 3
+24495 killhouse BadGuy3_House 3
+24495 place DRED
+24495 produce DRED
+24555 killhouse BadGuy1_House 3
+24555 killhouse BadGuy2_House 3
+24555 killhouse BadGuy3_House 3
+24555 place DRED
+24555 produce DRED
+24615 killhouse BadGuy1_House 3
+24615 killhouse BadGuy2_House 3
+24615 killhouse BadGuy3_House 3
+24615 place DRED
+24615 produce DRED
+24675 killhouse BadGuy1_House 3
+24675 killhouse BadGuy2_House 3
+24675 killhouse BadGuy3_House 3
+24675 place DRED
+24675 produce DRED
+24735 killhouse BadGuy1_House 3
+24735 killhouse BadGuy2_House 3
+24735 killhouse BadGuy3_House 3
+24735 place DRED
+24735 produce DRED
+24795 killhouse BadGuy1_House 3
+24795 killhouse BadGuy2_House 3
+24795 killhouse BadGuy3_House 3
+24795 place DRED
+24795 produce DRED
+24855 killhouse BadGuy1_House 3
+24855 killhouse BadGuy2_House 3
+24855 killhouse BadGuy3_House 3
+24855 place DRED
+24855 produce DRED
+24915 killhouse BadGuy1_House 3
+24915 killhouse BadGuy2_House 3
+24915 killhouse BadGuy3_House 3
+24915 place DRED
+24915 produce DRED
+24975 killhouse BadGuy1_House 3
+24975 killhouse BadGuy2_House 3
+24975 killhouse BadGuy3_House 3
+24975 place DRED
+24975 produce DRED
+25035 killhouse BadGuy1_House 3
+25035 killhouse BadGuy2_House 3
+25035 killhouse BadGuy3_House 3
+25035 place DRED
+25035 produce DRED
+25095 killhouse BadGuy1_House 3
+25095 killhouse BadGuy2_House 3
+25095 killhouse BadGuy3_House 3
+25095 place DRED
+25095 produce DRED
+25155 killhouse BadGuy1_House 3
+25155 killhouse BadGuy2_House 3
+25155 killhouse BadGuy3_House 3
+25155 place DRED
+25155 produce DRED
+25215 killhouse BadGuy1_House 3
+25215 killhouse BadGuy2_House 3
+25215 killhouse BadGuy3_House 3
+25215 place DRED
+25215 produce DRED
+25275 killhouse BadGuy1_House 3
+25275 killhouse BadGuy2_House 3
+25275 killhouse BadGuy3_House 3
+25275 place DRED
+25275 produce DRED
+25335 killhouse BadGuy1_House 3
+25335 killhouse BadGuy2_House 3
+25335 killhouse BadGuy3_House 3
+25335 place DRED
+25335 produce DRED
+25395 killhouse BadGuy1_House 3
+25395 killhouse BadGuy2_House 3
+25395 killhouse BadGuy3_House 3
+25395 place DRED
+25395 produce DRED
+25455 killhouse BadGuy1_House 3
+25455 killhouse BadGuy2_House 3
+25455 killhouse BadGuy3_House 3
+25455 place DRED
+25455 produce DRED
+25515 killhouse BadGuy1_House 3
+25515 killhouse BadGuy2_House 3
+25515 killhouse BadGuy3_House 3
+25515 place DRED
+25515 produce DRED
+25575 killhouse BadGuy1_House 3
+25575 killhouse BadGuy2_House 3
+25575 killhouse BadGuy3_House 3
+25575 place DRED
+25575 produce DRED
+25635 killhouse BadGuy1_House 3
+25635 killhouse BadGuy2_House 3
+25635 killhouse BadGuy3_House 3
+25635 place DRED
+25635 produce DRED
+25695 killhouse BadGuy1_House 3
+25695 killhouse BadGuy2_House 3
+25695 killhouse BadGuy3_House 3
+25695 place DRED
+25695 produce DRED
+25755 killhouse BadGuy1_House 3
+25755 killhouse BadGuy2_House 3
+25755 killhouse BadGuy3_House 3
+25755 place DRED
+25755 produce DRED
+25815 killhouse BadGuy1_House 3
+25815 killhouse BadGuy2_House 3
+25815 killhouse BadGuy3_House 3
+25815 place DRED
+25815 produce DRED
+25875 killhouse BadGuy1_House 3
+25875 killhouse BadGuy2_House 3
+25875 killhouse BadGuy3_House 3
+25875 place DRED
+25875 produce DRED
+25935 killhouse BadGuy1_House 3
+25935 killhouse BadGuy2_House 3
+25935 killhouse BadGuy3_House 3
+25935 place DRED
+25935 produce DRED
+25995 killhouse BadGuy1_House 3
+25995 killhouse BadGuy2_House 3
+25995 killhouse BadGuy3_House 3
+25995 place DRED
+25995 produce DRED
+26055 killhouse BadGuy1_House 3
+26055 killhouse BadGuy2_House 3
+26055 killhouse BadGuy3_House 3
+26055 place DRED
+26055 produce DRED
+26117 produce SENGINEER
+26117 place SENGINEER
+26117 killhouse BadGuy1_House 3
+26117 killhouse BadGuy2_House 3
+26117 killhouse BadGuy3_House 3
+26117 place DRED
+26117 produce DRED
+26467 produce SENGINEER
+26467 place SENGINEER
+26467 killhouse BadGuy1_House 3
+26467 killhouse BadGuy2_House 3
+26467 killhouse BadGuy3_House 3
+26467 place DRED
+26467 produce DRED
+26817 produce SENGINEER
+26817 place SENGINEER
+26817 killhouse BadGuy1_House 3
+26817 killhouse BadGuy2_House 3
+26817 killhouse BadGuy3_House 3
+26817 place DRED
+26817 produce DRED
+27167 produce SENGINEER
+27167 place SENGINEER
+27167 killhouse BadGuy1_House 3
+27167 killhouse BadGuy2_House 3
+27167 killhouse BadGuy3_House 3
+27167 place DRED
+27167 produce DRED
+27517 enter SENGINEER 145 176
+27517 killhouse BadGuy1_House 3
+27517 killhouse BadGuy2_House 3
+27517 killhouse BadGuy3_House 3
+27517 place DRED
+27517 produce DRED
+27917 enter SENGINEER 145 176
+27917 killhouse BadGuy1_House 3
+27917 killhouse BadGuy2_House 3
+27917 killhouse BadGuy3_House 3
+27917 place DRED
+27917 produce DRED
+28317 enter SENGINEER 145 176
+28317 killhouse BadGuy1_House 3
+28317 killhouse BadGuy2_House 3
+28317 killhouse BadGuy3_House 3
+28317 place DRED
+28317 produce DRED
+28717 enter HTNK 145 176
+28717 killhouse BadGuy1_House 3
+28717 killhouse BadGuy2_House 3
+28717 killhouse BadGuy3_House 3
+28717 place DRED
+28717 produce DRED
+29117 enter HTNK 145 176
+29117 killhouse BadGuy1_House 3
+29117 killhouse BadGuy2_House 3
+29117 killhouse BadGuy3_House 3
+29117 place DRED
+29117 produce DRED
+29517 enter HTNK 145 176
+29517 killhouse BadGuy1_House 3
+29517 killhouse BadGuy2_House 3
+29517 killhouse BadGuy3_House 3
+29517 place DRED
+29517 produce DRED
+29917 move SAPC 165 108
+29917 killhouse BadGuy1_House 3
+29917 killhouse BadGuy2_House 3
+29917 killhouse BadGuy3_House 3
+29917 place DRED
+29917 produce DRED
+30517 move SAPC 165 108
+30517 killhouse BadGuy1_House 3
+30517 killhouse BadGuy2_House 3
+30517 killhouse BadGuy3_House 3
+30517 place DRED
+30517 produce DRED
+31117 move SAPC 165 108
+31117 killhouse BadGuy1_House 3
+31117 killhouse BadGuy2_House 3
+31117 killhouse BadGuy3_House 3
+31117 place DRED
+31117 produce DRED
+31717 move SAPC 165 108
+31717 killhouse BadGuy1_House 3
+31717 killhouse BadGuy2_House 3
+31717 killhouse BadGuy3_House 3
+31717 place DRED
+31717 produce DRED
+32317 move SAPC 165 108
+32317 killhouse BadGuy1_House 3
+32317 killhouse BadGuy2_House 3
+32317 killhouse BadGuy3_House 3
+32317 place DRED
+32317 produce DRED
+32917 move SAPC 165 108
+32917 killhouse BadGuy1_House 3
+32917 killhouse BadGuy2_House 3
+32917 killhouse BadGuy3_House 3
+32917 place DRED
+32917 produce DRED
+33517 move SAPC 165 108
+33517 killhouse BadGuy1_House 3
+33517 killhouse BadGuy2_House 3
+33517 killhouse BadGuy3_House 3
+33517 place DRED
+33517 produce DRED
+34117 move SAPC 165 108
+34117 killhouse BadGuy1_House 3
+34117 killhouse BadGuy2_House 3
+34117 killhouse BadGuy3_House 3
+34117 place DRED
+34117 produce DRED
+34717 move SAPC 165 108
+34717 killhouse BadGuy1_House 3
+34717 killhouse BadGuy2_House 3
+34717 killhouse BadGuy3_House 3
+34717 place DRED
+34717 produce DRED
+35317 unload 163 106
+35317 unload 163 107
+35317 unload 163 108
+35317 unload 163 109
+35317 unload 163 110
+35317 unload 164 106
+35317 unload 164 107
+35317 unload 164 108
+35317 unload 164 109
+35317 unload 164 110
+35317 unload 165 106
+35317 unload 165 107
+35317 unload 165 108
+35317 unload 165 109
+35317 unload 165 110
+35317 unload 166 106
+35317 unload 166 107
+35317 unload 166 108
+35317 unload 166 109
+35317 unload 166 110
+35317 unload 167 106
+35317 unload 167 107
+35317 unload 167 108
+35317 unload 167 109
+35317 unload 167 110
+35317 capture SENGINEER 163 97
+35317 killhouse BadGuy1_House 3
+35317 killhouse BadGuy2_House 3
+35317 killhouse BadGuy3_House 3
+35317 place DRED
+35317 produce DRED
+35617 unload 163 106
+35617 unload 163 107
+35617 unload 163 108
+35617 unload 163 109
+35617 unload 163 110
+35617 unload 164 106
+35617 unload 164 107
+35617 unload 164 108
+35617 unload 164 109
+35617 unload 164 110
+35617 unload 165 106
+35617 unload 165 107
+35617 unload 165 108
+35617 unload 165 109
+35617 unload 165 110
+35617 unload 166 106
+35617 unload 166 107
+35617 unload 166 108
+35617 unload 166 109
+35617 unload 166 110
+35617 unload 167 106
+35617 unload 167 107
+35617 unload 167 108
+35617 unload 167 109
+35617 unload 167 110
+35617 capture SENGINEER 163 97
+35617 killhouse BadGuy1_House 3
+35617 killhouse BadGuy2_House 3
+35617 killhouse BadGuy3_House 3
+35617 place DRED
+35617 produce DRED
+35917 unload 163 106
+35917 unload 163 107
+35917 unload 163 108
+35917 unload 163 109
+35917 unload 163 110
+35917 unload 164 106
+35917 unload 164 107
+35917 unload 164 108
+35917 unload 164 109
+35917 unload 164 110
+35917 unload 165 106
+35917 unload 165 107
+35917 unload 165 108
+35917 unload 165 109
+35917 unload 165 110
+35917 unload 166 106
+35917 unload 166 107
+35917 unload 166 108
+35917 unload 166 109
+35917 unload 166 110
+35917 unload 167 106
+35917 unload 167 107
+35917 unload 167 108
+35917 unload 167 109
+35917 unload 167 110
+35917 capture SENGINEER 163 97
+35917 killhouse BadGuy1_House 3
+35917 killhouse BadGuy2_House 3
+35917 killhouse BadGuy3_House 3
+35917 place DRED
+35917 produce DRED
+36217 capture SENGINEER 163 97
+36217 killhouse BadGuy1_House 3
+36217 killhouse BadGuy2_House 3
+36217 killhouse BadGuy3_House 3
+36217 place DRED
+36217 produce DRED
+36517 capture SENGINEER 163 97
+36517 killhouse BadGuy1_House 3
+36517 killhouse BadGuy2_House 3
+36517 killhouse BadGuy3_House 3
+36517 place DRED
+36517 produce DRED
+36817 capture SENGINEER 163 97
+36817 killhouse BadGuy1_House 3
+36817 killhouse BadGuy2_House 3
+36817 killhouse BadGuy3_House 3
+36817 place DRED
+36817 produce DRED
+37117 capture SENGINEER 163 97
+37117 killhouse BadGuy1_House 3
+37117 killhouse BadGuy2_House 3
+37117 killhouse BadGuy3_House 3
+37117 place DRED
+37117 produce DRED
+37417 capture SENGINEER 163 97
+37417 killhouse BadGuy1_House 3
+37417 killhouse BadGuy2_House 3
+37417 killhouse BadGuy3_House 3
+37417 place DRED
+37417 produce DRED
+37717 capture SENGINEER 163 97
+37717 killhouse BadGuy1_House 3
+37717 killhouse BadGuy2_House 3
+37717 killhouse BadGuy3_House 3
+37717 place DRED
+37717 produce DRED
+38017 capture SENGINEER 163 97
+38017 killhouse BadGuy1_House 3
+38017 killhouse BadGuy2_House 3
+38017 killhouse BadGuy3_House 3
+38017 place DRED
+38017 produce DRED
+38317 capture SENGINEER 163 97
+38317 killhouse BadGuy1_House 3
+38317 killhouse BadGuy2_House 3
+38317 killhouse BadGuy3_House 3
+38317 place DRED
+38317 produce DRED
+38617 capture SENGINEER 163 97
+38617 killhouse BadGuy1_House 3
+38617 killhouse BadGuy2_House 3
+38617 killhouse BadGuy3_House 3
+38617 place DRED
+38617 produce DRED
+38917 capture SENGINEER 163 97
+38917 killhouse BadGuy1_House 3
+38917 killhouse BadGuy2_House 3
+38917 killhouse BadGuy3_House 3
+38917 place DRED
+38917 produce DRED
+39217 capture SENGINEER 163 97
+39217 killhouse BadGuy1_House 3
+39217 killhouse BadGuy2_House 3
+39217 killhouse BadGuy3_House 3
+39217 place DRED
+39217 produce DRED
+39517 capture SENGINEER 163 97
+39517 killhouse BadGuy1_House 3
+39517 killhouse BadGuy2_House 3
+39517 killhouse BadGuy3_House 3
+39517 place DRED
+39517 produce DRED
+39817 capture SENGINEER 163 97
+39817 killhouse BadGuy1_House 3
+39817 killhouse BadGuy2_House 3
+39817 killhouse BadGuy3_House 3
+39817 place DRED
+39817 produce DRED
+40117 capture SENGINEER 163 97
+40117 killhouse BadGuy1_House 3
+40117 killhouse BadGuy2_House 3
+40117 killhouse BadGuy3_House 3
+40117 place DRED
+40117 produce DRED
+40417 capture SENGINEER 163 97
+40417 killhouse BadGuy1_House 3
+40417 killhouse BadGuy2_House 3
+40417 killhouse BadGuy3_House 3
+40417 place DRED
+40417 produce DRED
+40717 capture SENGINEER 163 97
+40717 killhouse BadGuy1_House 3
+40717 killhouse BadGuy2_House 3
+40717 killhouse BadGuy3_House 3
+40717 place DRED
+40717 produce DRED
+41017 capture SENGINEER 163 97
+41017 killhouse BadGuy1_House 3
+41017 killhouse BadGuy2_House 3
+41017 killhouse BadGuy3_House 3
+41017 place DRED
+41017 produce DRED
+41317 capture SENGINEER 163 97
+41317 killhouse BadGuy1_House 3
+41317 killhouse BadGuy2_House 3
+41317 killhouse BadGuy3_House 3
+41317 place DRED
+41317 produce DRED
+41617 capture SENGINEER 163 97
+41617 killhouse BadGuy1_House 3
+41617 killhouse BadGuy2_House 3
+41617 killhouse BadGuy3_House 3
+41617 place DRED
+41617 produce DRED
+41917 capture SENGINEER 163 97
+41917 killhouse BadGuy1_House 3
+41917 killhouse BadGuy2_House 3
+41917 killhouse BadGuy3_House 3
+41917 place DRED
+41917 produce DRED
+42217 capture SENGINEER 163 97
+42217 killhouse BadGuy1_House 3
+42217 killhouse BadGuy2_House 3
+42217 killhouse BadGuy3_House 3
+42217 place DRED
+42217 produce DRED
+42517 capture SENGINEER 163 97
+42517 killhouse BadGuy1_House 3
+42517 killhouse BadGuy2_House 3
+42517 killhouse BadGuy3_House 3
+42517 place DRED
+42517 produce DRED
+42817 capture SENGINEER 163 97
+42817 killhouse BadGuy1_House 3
+42817 killhouse BadGuy2_House 3
+42817 killhouse BadGuy3_House 3
+42817 place DRED
+42817 produce DRED
+43117 capture SENGINEER 163 97
+43117 killhouse BadGuy1_House 3
+43117 killhouse BadGuy2_House 3
+43117 killhouse BadGuy3_House 3
+43117 place DRED
+43117 produce DRED
+43417 waittrigger 07C0419C 3000
+43419 planmove DRED 33 98
+43419 killhouse BadGuy1_House 3
+43419 killhouse BadGuy2_House 3
+43419 killhouse BadGuy3_House 3
+43419 place DRED
+43419 produce DRED
+44319 planmove DRED 33 98
+44319 killhouse BadGuy1_House 3
+44319 killhouse BadGuy2_House 3
+44319 killhouse BadGuy3_House 3
+44319 place DRED
+44319 produce DRED
+45219 planmove DRED 33 98
+45219 killhouse BadGuy1_House 3
+45219 killhouse BadGuy2_House 3
+45219 killhouse BadGuy3_House 3
+45219 place DRED
+45219 produce DRED
+46119 planmove DRED 33 98
+46119 killhouse BadGuy1_House 3
+46119 killhouse BadGuy2_House 3
+46119 killhouse BadGuy3_House 3
+46119 place DRED
+46119 produce DRED
+47019 planmove DRED 33 98
+47019 killhouse BadGuy1_House 3
+47019 killhouse BadGuy2_House 3
+47019 killhouse BadGuy3_House 3
+47019 place DRED
+47019 produce DRED
+47919 planmove DRED 33 98
+47919 killhouse BadGuy1_House 3
+47919 killhouse BadGuy2_House 3
+47919 killhouse BadGuy3_House 3
+47919 place DRED
+47919 produce DRED
+48819 planmove DRED 33 98
+48819 killhouse BadGuy1_House 3
+48819 killhouse BadGuy2_House 3
+48819 killhouse BadGuy3_House 3
+48819 place DRED
+48819 produce DRED
+49719 planmove DRED 33 98
+49719 killhouse BadGuy1_House 3
+49719 killhouse BadGuy2_House 3
+49719 killhouse BadGuy3_House 3
+49719 place DRED
+49719 produce DRED
+50619 planmove DRED 33 98
+50619 killhouse BadGuy1_House 3
+50619 killhouse BadGuy2_House 3
+50619 killhouse BadGuy3_House 3
+50619 place DRED
+50619 produce DRED
+51519 planmove DRED 33 98
+51519 killhouse BadGuy1_House 3
+51519 killhouse BadGuy2_House 3
+51519 killhouse BadGuy3_House 3
+51519 place DRED
+51519 produce DRED
+52419 killhouse BadGuy1_House 3
+52419 killhouse BadGuy2_House 3
+52419 killhouse BadGuy3_House 3
+52419 place DRED
+52419 produce DRED
+52420 strikeobj GAWEAT 17 95 300 all DRED
+52421 waitgone GAWEAT 17 95 300 1500
+52422 killhouse BadGuy1_House 3
+52422 killhouse BadGuy2_House 3
+52422 killhouse BadGuy3_House 3
+52422 place DRED
+52422 produce DRED
+52423 strikeobj GAWEAT 17 95 300 all DRED
+52424 waitgone GAWEAT 17 95 300 1500
+52425 killhouse BadGuy1_House 3
+52425 killhouse BadGuy2_House 3
+52425 killhouse BadGuy3_House 3
+52425 place DRED
+52425 produce DRED
+52426 strikeobj GAWEAT 17 95 300 all DRED
+52427 waitgone GAWEAT 17 95 300 1500
+52428 killhouse BadGuy1_House 3
+52428 killhouse BadGuy2_House 3
+52428 killhouse BadGuy3_House 3
+52428 place DRED
+52428 produce DRED
+52429 strikeobj GAWEAT 17 95 300 all DRED
+52430 waitgone GAWEAT 17 95 300 1500
+52431 killhouse BadGuy1_House 3
+52431 killhouse BadGuy2_House 3
+52431 killhouse BadGuy3_House 3
+52431 place DRED
+52431 produce DRED
+52432 strikeobj GAWEAT 17 95 300 all DRED
+52433 waitgone GAWEAT 17 95 300 1500
+52434 killhouse BadGuy1_House 3
+52434 killhouse BadGuy2_House 3
+52434 killhouse BadGuy3_House 3
+52434 place DRED
+52434 produce DRED
+52435 strikeobj GAWEAT 17 95 300 all DRED
+52436 waitgone GAWEAT 17 95 300 1500
+52437 killhouse BadGuy1_House 3
+52437 killhouse BadGuy2_House 3
+52437 killhouse BadGuy3_House 3
+52437 place DRED
+52437 produce DRED
+52438 strikeobj GAWEAT 17 95 300 all DRED
+52439 waitgone GAWEAT 17 95 300 1500
+52440 killhouse BadGuy1_House 3
+52440 killhouse BadGuy2_House 3
+52440 killhouse BadGuy3_House 3
+52440 place DRED
+52440 produce DRED
+52441 strikeobj GAWEAT 17 95 300 all DRED
+52442 waitgone GAWEAT 17 95 300 1500
+52443 killhouse BadGuy1_House 3
+52443 killhouse BadGuy2_House 3
+52443 killhouse BadGuy3_House 3
+52443 place DRED
+52443 produce DRED
+52444 strikeobj GAWEAT 17 95 300 all DRED
+52445 waitgone GAWEAT 17 95 300 1500
+52446 killhouse BadGuy1_House 3
+52446 killhouse BadGuy2_House 3
+52446 killhouse BadGuy3_House 3
+52446 place DRED
+52446 produce DRED
+52447 strikeobj GAWEAT 17 95 300 all DRED
+52448 waitgone GAWEAT 17 95 300 1500
+52449 killhouse BadGuy1_House 3
+52449 killhouse BadGuy2_House 3
+52449 killhouse BadGuy3_House 3
+52449 place DRED
+52449 produce DRED
+52450 strikeobj GAWEAT 17 95 300 all DRED
+52451 waitgone GAWEAT 17 95 300 1500
+52452 killhouse BadGuy1_House 3
+52452 killhouse BadGuy2_House 3
+52452 killhouse BadGuy3_House 3
+52452 place DRED
+52452 produce DRED
+52453 strikeobj GAWEAT 17 95 300 all DRED
+52454 waitgone GAWEAT 17 95 300 1500
+52455 killhouse BadGuy1_House 3
+52455 killhouse BadGuy2_House 3
+52455 killhouse BadGuy3_House 3
+52455 place DRED
+52455 produce DRED
+52456 strikeobj GAWEAT 17 95 300 all DRED
+52457 waitgone GAWEAT 17 95 300 1500
+52458 killhouse BadGuy1_House 3
+52458 killhouse BadGuy2_House 3
+52458 killhouse BadGuy3_House 3
+52458 place DRED
+52458 produce DRED
+52459 strikeobj GAWEAT 17 95 300 all DRED
+52460 waitgone GAWEAT 17 95 300 1500
+52461 killhouse BadGuy1_House 3
+52461 killhouse BadGuy2_House 3
+52461 killhouse BadGuy3_House 3
+52461 place DRED
+52461 produce DRED
+52462 strikeobj GAWEAT 17 95 300 all DRED
+52463 waitgone GAWEAT 17 95 300 1500
+52464 killhouse BadGuy1_House 3
+52464 killhouse BadGuy2_House 3
+52464 killhouse BadGuy3_House 3
+52464 place DRED
+52464 produce DRED
+52465 strikeobj GAWEAT 17 95 300 all DRED
+52466 waitgone GAWEAT 17 95 300 1500
+52467 killhouse BadGuy1_House 3
+52467 killhouse BadGuy2_House 3
+52467 killhouse BadGuy3_House 3
+52467 place DRED
+52467 produce DRED
+52468 strikeobj GAWEAT 17 95 300 all DRED
+52469 waitgone GAWEAT 17 95 300 1500
+52470 killhouse BadGuy1_House 3
+52470 killhouse BadGuy2_House 3
+52470 killhouse BadGuy3_House 3
+52470 place DRED
+52470 produce DRED
+52471 strikeobj GAWEAT 17 95 300 all DRED
+52472 waitgone GAWEAT 17 95 300 1500
+52473 killhouse BadGuy1_House 3
+52473 killhouse BadGuy2_House 3
+52473 killhouse BadGuy3_House 3
+52473 place DRED
+52473 produce DRED
+52474 strikeobj GAWEAT 17 95 300 all DRED
+52475 waitgone GAWEAT 17 95 300 1500
+52476 killhouse BadGuy1_House 3
+52476 killhouse BadGuy2_House 3
+52476 killhouse BadGuy3_House 3
+52476 place DRED
+52476 produce DRED
+52477 strikeobj GAWEAT 17 95 300 all DRED
+52478 waitgone GAWEAT 17 95 300 1500
+52780 quit

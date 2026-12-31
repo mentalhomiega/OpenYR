@@ -1109,6 +1109,19 @@ void RulesClass::Reset(void)
 }
 
 
+RulesClass const & Lobby_Rules(void)
+{
+	static RulesClass rules;
+	static bool is_read = false;
+	if (!is_read) {
+		rules.MPlayer(*RuleINI);
+		rules.MPlayer(MPRuleINI);
+		is_read = true;
+	}
+	return(rules);
+}
+
+
 /// <summary>
 /// Builds the game's rule data from scratch.
 /// This routine wipes every object type heap clean, reloads the art database, and then
@@ -3583,29 +3596,41 @@ void RulesClass::Save(SaveStreamClass & stream)
 
 
 /// <summary>
-/// Reads the crates' powerups from the rules files and the map again, as the start of the game did. A save leaves out
-/// which of them a crate may give on water.
+/// Reads the values a save leaves out from the rules files and the map again, as the start of the game did. No save says
+/// which powerups a crate may give on water or holds KeepMoviesPlaying= and EffectsOverBuildings=, and one older than revision 191 holds no TiberiumSpreadFix= and no lists of
+/// the Phobos script lines.
 /// </summary>
-void RulesClass::Read_Powerups_For_Load(void)
+void RulesClass::Read_Left_Out_Of_Saves(void)
 {
+	auto const read = [this](CCINIClass const & ini) {
+		Powerups(ini);
+		IsTiberiumSpreadFix = ini.Get_Bool("General", "TiberiumSpreadFix", IsTiberiumSpreadFix);
+		if (ini.Is_Present("AudioVisual", "KeepMoviesPlaying")) {
+			KeepMoviesPlayingForce = Force_Choice(ini.Get_String("AudioVisual", "KeepMoviesPlaying", ""));
+		}
+		if (ini.Is_Present("AudioVisual", "EffectsOverBuildings")) {
+			EffectsOverBuildingsForce = Force_Choice(ini.Get_String("AudioVisual", "EffectsOverBuildings", ""));
+		}
+		Team_Script_Lists(ini);
+	};
 	bool const expansion = Addon_Enabled(ADDON_FIRESTORM);
 	if (RuleINI != NULL) {
-		Powerups(*RuleINI);
+		read(*RuleINI);
 	}
 	if (expansion) {
-		Powerups(FSRuleINI);
+		read(FSRuleINI);
 	}
 	if (Session.Type != GAME_NORMAL) {
-		Powerups(MPRuleINI);
+		read(MPRuleINI);
 		if (expansion) {
-			Powerups(FSMPRuleINI);
+			read(FSMPRuleINI);
 		}
 	}
 	if (Scen->SourceFile.Size() > 0) {
 		BufferStraw straw(Scen->SourceFile.Data(), Scen->SourceFile.Size());
 		CCINIClass map;
 		map.Load(straw, false, false, Scen->ScenarioName);
-		Powerups(map);
+		read(map);
 	}
 }
 
@@ -3625,7 +3650,7 @@ void RulesClass::Load(SaveStreamClass & stream)
 	Reset();
 	BaseUnderAttackSound = siren;
 	GUIBuildSound = click;
-	Read_Powerups_For_Load();
+	Read_Left_Out_Of_Saves();
 	Serialize(stream);
 }
 
@@ -4284,7 +4309,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AIIonCannonTempleValue);
 	stream.Serialize(AIIonCannonTechCenterValue);
 	stream.Serialize(AIAlternateProductionCreditCutoff);
-	// An earlier save holds no lists; Load keeps those in force.
+	// Load has read them from the rules for an earlier save.
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(AITargetTypeLists);
 		stream.Serialize(AIScriptLists);
@@ -4415,6 +4440,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(CrateTime);
 	stream.Serialize(TimerWarning);
 	stream.Serialize(TiberiumTransmogrify);
+	// Load has read it from the rules for an earlier save.
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(IsTiberiumSpreadFix);
 	}

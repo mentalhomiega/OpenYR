@@ -2295,7 +2295,19 @@ void AnimClass::Post_Load_Game(void)
 		}
 		Anims[i]->AlternativeDrawer = drawer;
 	}
+	Forget_Loaded_Drawers();
+}
+
+
+void AnimClass::Forget_Loaded_Drawers(void)
+{
 	LoadedDrawers.clear();
+}
+
+
+int AnimClass::Loaded_Drawer_Count(void)
+{
+	return((int)LoadedDrawers.size());
 }
 
 

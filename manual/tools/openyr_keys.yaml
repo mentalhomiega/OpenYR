@@ -119,6 +119,7 @@ records:
   added-classicgamespeeds: OpenYR
   added-cloningfacilityignoresfactories: OpenYR
   added-combatselectionfirst: OpenYR
+  selection-box-selects-everything: OpenYR
   added-culling-belowhealth: OpenYR
   added-custommusic: OpenYR
   added-emeffectpulse: OpenYR
@@ -667,6 +668,7 @@ spawn_ini: |
   HouseColors | Multi1 | -1 | who-is-playing | The color, `0` to `7`, a computer seat plays. `Multi1` to `Multi8` name the seats. `-1` leaves the choice to the game.
   HouseCountries | Multi1 | -1 | who-is-playing | The country a computer seat plays. `Multi1` to `Multi8` name the seats.
   HouseComputerAI | Multi1 | follows `[Settings]` | who-is-playing | `Classic`, `Improved` or `Advanced` for a computer seat. `Multi1` to `Multi16` name the seats. Without one the seat follows `[Settings] ComputerAI`.
+  HouseComputerStyle | Multi1 | `Balanced` | who-is-playing | The playing style of an `Advanced` computer seat: `Balanced`, `Rusher`, `Defender`, `Raider` or `Random`. `Multi1` to `Multi16` name the seats.
   HouseHandicaps | Multi1 | -1 | who-is-playing | The difficulty slot a computer seat plays at. `Multi1` to `Multi8` name the seats. `-1` follows `AIDifficulty`.
   SpawnLocations | Multi1 | -1 | who-is-playing | The map start position, `0` to `7`, a seat begins at. `Multi1` to `Multi8` name the seats.
   IsSpectator | Multi1 | no | who-is-playing | `yes` makes the person in a seat watch instead of play. `Multi1` to `Multi8` name the seats.

@@ -21,6 +21,7 @@
 #include "theater.hh"
 #include "vq.hh"
 
+class ObjectClass;
 class TechnoTypeClass;
 class Cell;
 
@@ -45,6 +46,9 @@ void Shake_The_Screen(int shakes);
 void Unselect_All(void);
 // Set once a type select has run. Selecting a unit or clearing the selection resets it, so the next type select starts on screen.
 extern bool TypeSelectCycle;
+// While the type-select key is held, a click on one of the player's objects selects or unselects all of its type on screen.
+// Returns false, with nothing done, when the key is up or the object is not the player's.
+bool Type_Select_Click(ObjectClass * object, bool select);
 TechnoTypeClass const * Fetch_Techno_Type(RTTIType type, int id);
 unsigned int Disk_Space_Available(void);
 

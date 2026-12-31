@@ -1073,6 +1073,7 @@ restart:
 	PlayerAborts = false;
 	Session.ObiWan = false;
 	Session.Forget_Last_Match();
+	Options.Give_Back_Game_Speed();
 	Debug_Cheats_Reset();
 #ifdef _DEBUG
 	Debug_Unshroud = false;
@@ -1473,12 +1474,6 @@ restart:
 
 		if (Session.Type != GAME_NORMAL) {
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
-		}
-
-		// A mission has its superweapons, and builds off an ally as the rules say, whatever a lobby last chose.
-		if (Session.Type == GAME_NORMAL) {
-			Session.Options.SWAllowed = true;
-			Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
 		}
 
 		Replay_Note_Menu_Match();
@@ -5489,6 +5484,18 @@ class JumpCameraSCommandClass : public CommandClass
 };
 
 
+static void Show_View_Bookmark(int index)
+{
+	Camera_Note_Jump();
+	Coord coord(Scen->Views[index]);
+	coord.Z = Map.Get_Height_GL(coord);
+	TacticalMap->Set_Tactical_Position(coord);
+	if (Map.PendingObject) {
+		Map.Set_Cursor_Pos();
+	}
+}
+
+
 class View1CommandClass : public CommandClass
 {
 	public:
@@ -5506,13 +5513,7 @@ class View1CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[0]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(0);
 		}
 };
 
@@ -5534,13 +5535,7 @@ class View2CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[1]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(1);
 		}
 };
 
@@ -5562,13 +5557,7 @@ class View3CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[2]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(2);
 		}
 };
 
@@ -5590,13 +5579,7 @@ class View4CommandClass : public CommandClass
 		}
 
 		virtual void Execute(void) const {
-			Camera_Note_Jump();
-			Coord coord(Scen->Views[3]);
-			coord.Z = Map.Get_Height_GL(coord);
-			TacticalMap->Set_Tactical_Position(coord);
-			if (Map.PendingObject) {
-				Map.Set_Cursor_Pos();
-			}
+			Show_View_Bookmark(3);
 		}
 };
 
@@ -7534,11 +7517,15 @@ void Reset_Selection_Filters(void)
 }
 
 
+// The keys bound to TypeSelect, read as held by a click on the map.
+static KeyNumType TypeSelectKeys[HOTKEY_SLOT_COUNT] = { KN_NONE, KN_NONE };
+
+
 /// <summary>
 /// Selects the player's units whose types match the selection, on a tap of the key. The first tap
 /// takes the matching units on screen. When none of them is left unselected, the tap takes every
 /// matching unit on the map, and later taps do the same until the selection changes. A press held
-/// for half a second or more does nothing, as in Yuri's Revenge.
+/// for half a second or more does nothing by itself; see Type_Select_Click for the clicks made meanwhile.
 /// </summary>
 class TypeSelectCommandClass : public CommandClass
 {
@@ -7553,7 +7540,7 @@ class TypeSelectCommandClass : public CommandClass
 			return(Fetch_String((TXT_SELECTION)));
 		}
 		virtual char const * Get_Description(void) const {
-			return("Tap to select the units on screen whose types match the selection. When they are all selected already, selects every such unit on the map. Holding the key does nothing.");
+			return("Tap to select the units on screen whose types match the selection. When they are all selected already, selects every such unit on the map. Hold the key and click a unit or structure to select all of its type on screen.");
 		}
 
 		virtual void Execute(void) const {
@@ -7572,6 +7559,27 @@ class TypeSelectCommandClass : public CommandClass
 			bool const tap = Monotonic_Milliseconds() - Pressed_At < 501;
 			if (tap) {
 				Select_Matching_Types();
+			}
+		}
+
+		// Selects or unselects the player's objects on screen in the type-select group of the picked one, structures included
+		// (Game::UICommands_TypeSelect, 0x7327D0, and 0x732600). gamemd covers the whole map instead when the last tap widened to it.
+		static void Select_Alike(TechnoClass const & picked, bool select)
+		{
+			std::vector<TechnoClass *> chosen;
+			for (Tactical::Selectable const & entry : Tactical::SelectableObjects) {
+				TechnoClass * techno = Player_Techno(entry.Object);
+				if (techno != NULL && std::string(techno->TClass->Select_Group()) == picked.TClass->Select_Group()) {
+					chosen.push_back(techno);
+				}
+			}
+			SelectionVoiceScope const quiet(false);
+			for (TechnoClass * techno : chosen) {
+				if (select) {
+					techno->Select();
+				} else {
+					techno->Unselect();
+				}
 			}
 		}
 
@@ -7678,6 +7686,20 @@ class TypeSelectCommandClass : public CommandClass
 		inline static std::int64_t Pressed_At = 0;
 		inline static bool Widen = false;
 };
+
+
+bool Type_Select_Click(ObjectClass * object, bool select)
+{
+	bool held = false;
+	for (KeyNumType key : TypeSelectKeys) {
+		held = held || (key != KN_NONE && Keyboard->Down(key));
+	}
+	if (!held || object == NULL || !object->Is_Techno() || !object->Owner_HouseClass()->Is_Player_Control()) {
+		return(false);
+	}
+	TypeSelectCommandClass::Select_Alike(*static_cast<TechnoClass *>(object), select);
+	return(true);
+}
 
 
 /// <summary>
@@ -8274,6 +8296,8 @@ void Apply_Hotkeys(void)
 
 	for (int slot = 0; slot < HOTKEY_SLOT_COUNT; slot++) {
 		GridModifierKeys[slot] = Held_Key_Of("GridBuildModifier", slot);
+		// Read as held whatever its trigger, for the clicks made meanwhile.
+		TypeSelectKeys[slot] = Bound_Key_Of("TypeSelect", slot);
 	}
 }
 
@@ -8417,7 +8441,6 @@ bool Hotkey_Wheel(int delta, int modifiers)
 }
 
 
-// The sections of a keyboard file.
 static std::vector<HotkeyFileSection> Keyboard_Sections(CCINIClass const & ini)
 {
 	std::vector<HotkeyFileSection> sections;
@@ -8863,6 +8886,7 @@ void Forget_Failed_Load_Objects(void)
 	VoxelAnims.Clear();
 	WaypointPaths.Clear();
 	GasSystem = NULL;
+	AnimClass::Forget_Loaded_Drawers();
 	Objects.Clear();
 	Infantry.Clear();
 	Units.Clear();

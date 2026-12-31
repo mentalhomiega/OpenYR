@@ -1,0 +1,22 @@
+; A particle draws through ANIM.PAL unless its own rules section has Palette= (Ares). CustomPalette= in the art section of its picture is
+; for animations and projectiles, and gamemd draws every particle through ANIM.PAL (ParticleClass::DrawIt, 0x62CEC0). The particles of a
+; railgun, such as the beam of Mental Omega's Rahn, drew through the palette of their picture's art and were nearly invisible.
+; The mod particle-palette (pass it with -Mods) sets both keys to greenpal.pal, a file of our own that maps every colour to one green.
+; Expected: particlepalette LargeGreySmoke has an empty palette and SmallGreySmoke has greenpal.pal found 1. In the windowred lines the smoke
+; of the art key is grey (green no higher than red) and the smoke of the rules key is green (green more than 40 above red).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/particle-palette.txt -Mods src-agent142/tests/autotest/particle-palette -Width 1920 -Height 1080 -Seconds 90 -Filter "AUTOTEST   particlepalette|AUTOTEST windowred|Exception"
+0 searchdir particle-palette
+10 command CenterBase
+35 reveal
+40 particlepalette LargeGreySmoke
+41 particlepalette SmallGreySmoke
+61 zoom 3
+62 view 68 42
+70 windowred before 945 500 25 40
+72 blast AP 68 42
+90 windowshot artkey asis
+90 windowred artkey 945 500 25 40
+200 blast HE 68 42
+218 windowshot ruleskey asis
+218 windowred ruleskey 945 500 25 40
+230 quit

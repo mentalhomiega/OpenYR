@@ -172,6 +172,7 @@ bool UINetLobbyPresenterClass::Execute_Computers(UIIntent const & intent)
 {
 	bool const ai = intent.Name == "computerai";
 	bool const level = intent.Name == "computerlevel";
+	bool const style = intent.Name == "computerstyle";
 	bool const copy = intent.Name == "computercopy";
 	if (intent.Name == "addcomputer") {
 		if (Room.CanAdd) {
@@ -179,7 +180,7 @@ bool UINetLobbyPresenterClass::Execute_Computers(UIIntent const & intent)
 		}
 		return(true);
 	}
-	if (!ai && !level && !copy) {
+	if (!ai && !level && !style && !copy) {
 		return(false);
 	}
 	int const seat = Room.Computer.Open ? Seat_Of(Room.Computer.Row) : -1;
@@ -191,14 +192,28 @@ bool UINetLobbyPresenterClass::Execute_Computers(UIIntent const & intent)
 		computer.AI = Computer_AI_From_Number(intent.Value);
 	} else if (level) {
 		computer.Seat.Level = Clamp_Low_Wins(intent.Value, 0, 2);
+	} else if (style) {
+		if (computer.AI == ComputerAIType::ADVANCED) {
+			computer.Style = Play_Style_Choice(intent.Value);
+		}
 	} else {
 		for (RoomComputerType & other : State.Computers) {
 			other.AI = computer.AI;
+			other.Style = computer.Style;
 			other.Seat.Level = computer.Seat.Level;
 		}
 	}
 	Service.Set_Computers(State.Computers);
 	return(true);
+}
+
+
+void UINetLobbyPresenterClass::Pick_Row(int index)
+{
+	if (UIRoomRow const * const row = Room.Row_At(index)) {
+		PickedSeat = Seat_Of(index);
+		Picked = row->Computer ? std::string() : row->Name;
+	}
 }
 
 
@@ -233,6 +248,9 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 	if (UI_Color_Pick_Intent(State.Picker, intent.Name, intent.Value, intent.Text)
 		|| (!State.Picker.Open && !Ask.Is_Open() && UI_Room_Window_Execute(Room, intent))
 		|| Execute_Row(intent) || Execute_Computers(intent)) {
+		if (intent.Name == "computeropen" && Room.Computer.Open) {
+			Pick_Row(Room.Computer.Row);
+		}
 		return;
 	}
 	if (State.Host && State.Declared && UI_Setting_Row_Execute(State.LobbyRows, intent.Name, intent.Value)) {
@@ -299,10 +317,7 @@ void UINetLobbyPresenterClass::Execute_Intent(UIIntent const & intent)
 	} else if (intent.Name == "pickok" || (intent.Name == "ok" && State.Picker.Open)) {
 		Apply_Picker();
 	} else if (intent.Name == "pick") {
-		if (UIRoomRow const * const row = Room.Row_At(intent.Value)) {
-			PickedSeat = Seat_Of(intent.Value);
-			Picked = row->Computer ? std::string() : row->Name;
-		}
+		Pick_Row(intent.Value);
 	} else if (intent.Name == "remove") {
 		Remove_Picked();
 	} else if (intent.Name == "ban") {
@@ -450,7 +465,7 @@ void UINetLobbyPresenterClass::Show_Room(void)
 	Room.Computer.Row = opened != Room.Rows.end() ? static_cast<int>(opened - Room.Rows.begin()) : -1;
 	int const seat = Seat_Of(Room.Computer.Row);
 	if (seat >= 0) {
-		UI_Room_Settle_Window(Room, State.Computers[seat].AI, State.Computers[seat].Seat.Level);
+		UI_Room_Settle_Window(Room, State.Computers[seat].AI, State.Computers[seat].Seat.Level, State.Computers[seat].Style);
 	} else {
 		Room.Computer.Open = false;
 	}
@@ -572,6 +587,7 @@ void UINetLobbyPresenterClass::Show_Computers(void)
 		row.Edit = State.Host;
 		row.CanOpen = State.Host;
 		row.Level = UI_Room_Level_Name(chosen.Level);
+		UI_Room_Show_Style(row, State.Computers[seat].AI, State.Computers[seat].Style);
 		for (int side = 0; side < static_cast<int>(Room.Sides.size()); side++) {
 			if (Room.Sides[side].Value == chosen.Country && !Room.Sides[side].Watch) {
 				row.Side = side;

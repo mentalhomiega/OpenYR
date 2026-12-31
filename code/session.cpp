@@ -70,6 +70,7 @@
 #include "deploymentconfig.h"
 #include "gamedirs.h"		// for Search_Files.
 #include "globals.h"
+#include "goptions.h"
 #include "ipxmgr.h"
 #include "language/language.h"
 #include "mixfile.h"
@@ -2214,6 +2215,15 @@ void SessionClass::Forget_Last_Match(void)
 }
 
 
+void SessionClass::Set_Mission_Options(void)
+{
+	Options.SWAllowed = true;
+	Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
+	Options.Bases = Rule->IsMPBasesOn;
+	::Options.Give_Back_Game_Speed();
+}
+
+
 void GameOptionsType::Reset_Unoffered(void)
 {
 	CoachMode = false;
@@ -2291,6 +2301,7 @@ void GameOptionsType::Serialize(SaveStreamClass & stream)
 		stream.Serialize(ComputerAI.All);
 		ComputerAI.All = Computer_AI_From_Number(static_cast<int>(ComputerAI.All));
 		stream.Serialize(ComputerAI.Seats);
+		stream.Serialize(ComputerAI.Styles);
 	} else {
 		ComputerAI = ComputerAIChoiceType();
 	}

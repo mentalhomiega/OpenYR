@@ -338,9 +338,9 @@ constexpr Setting<OptionsClass> Settings[] = {
 	},
 	{
 		.Section = "Options", .Key = "CombatSelectionFirst",
-		.Flag = &OptionsClass::CombatSelectionFirst, .Default = true,
+		.Flag = &OptionsClass::CombatSelectionFirst, .Default = false,
 		.Page = DEBUG, .Group = "Selection", .Label = "Combat units first",
-		.Tip = "A selection box or Select View that holds combat units leaves out ore miners, engineers and other unarmed units. A box with only such units still selects them. Off selects everything the box holds, as Yuri's Revenge does.",
+		.Tip = "A selection box or Select View that holds combat units leaves out ore miners, engineers and other unarmed units. A box with only such units still selects them. Off, the default, selects everything the box holds, as Yuri's Revenge does.",
 	},
 	{
 		.Section = "Options", .Key = "FlatPlacementGrid",

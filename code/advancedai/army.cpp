@@ -123,7 +123,7 @@ static AttackPlanType const & Plan_Of(HouseClass const & house, int number)
 // Whether an object is the house's to order about, and can move.
 static bool Is_Free_Foot(HouseClass const & house, TechnoClass const & techno)
 {
-	if (techno.House != &house || techno.RTTI == RTTI_BUILDING || techno.RTTI == RTTI_AIRCRAFT || !techno.IsActive || techno.IsInLimbo || techno.Strength <= 0) {
+	if (techno.RTTI == RTTI_BUILDING || techno.RTTI == RTTI_AIRCRAFT || !Takes_Orders(house, techno)) {
 		return(false);
 	}
 	FootClass const & foot = static_cast<FootClass const &>(techno);
@@ -388,6 +388,9 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	if (Is_Dug_In_Or_About_To(soldier)) {
 		return(true);
 	}
+	if (OrdersLeft <= 0) {
+		return(false);
+	}
 	// Nobody digs in where the others have to pass.
 	Cell const cell = soldier.Get_Cell();
 	if (Is_Near_Base(house, cell, BASE_MARGIN)) {
@@ -398,7 +401,7 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	}
 	// A flyer lands for it.
 	bool const has_room = !soldier.TClass->Is_Flyer() || (Map[cell].Is_Clear_To_Build(SPEED_TRACK) && (Map[cell].Cell_Occupier() == NULL || Map[cell].Cell_Occupier() == &soldier));
-	if (OrdersLeft <= 0 || Map[cell].Is_Bridge_Here() || !has_room) {
+	if (Map[cell].Is_Bridge_Here() || !has_room) {
 		return(false);
 	}
 	OrdersLeft--;
@@ -1169,7 +1172,7 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 	SoldiersType engineers;
 	for (int index = 0; index < Infantry.Count(); index++) {
 		InfantryClass & soldier = *Infantry[index];
-		if (soldier.House != &house || !soldier.Class->IsEngineer || !soldier.IsActive || soldier.IsInLimbo || soldier.Strength <= 0 || soldier.Team != NULL) {
+		if (!soldier.Class->IsEngineer || !Takes_Orders(house, soldier) || soldier.Team != NULL) {
 			continue;
 		}
 		auto const has = [&](SquadType const & entry) { return(std::binary_search(entry.Engineers.begin(), entry.Engineers.end(), static_cast<int>(soldier.ID))); };
@@ -1851,7 +1854,7 @@ void ArmyClass::Mend(HouseClass const & house)
 	bool const has_depot = std::any_of(Rule->RepairBay.begin(), Rule->RepairBay.end(), [&](BuildingTypeClass const * bay) { return(house.BQuantity.Value(bay->HeapID) > 0); });
 	for (int index = 0; has_depot && index < Units.Count(); index++) {
 		UnitClass & unit = *Units[index];
-		if (unit.House != &house || !unit.IsActive || unit.IsInLimbo || unit.Strength <= 0) {
+		if (!Takes_Orders(house, unit)) {
 			continue;
 		}
 		bool const is_patient = std::binary_search(Patients.begin(), Patients.end(), static_cast<int>(unit.ID));
@@ -2254,7 +2257,7 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 	int in_the_air = 0;
 	for (int index = 0; index < Aircraft.Count(); index++) {
 		AircraftClass * const craft = Aircraft[index];
-		if (craft->House != &house || !craft->IsActive || craft->IsInLimbo || craft->IsALoaner || craft->SpawnOwner != NULL || craft->Team != NULL || !AdvancedAIRoles::Is_Fighter(*craft->TClass)) {
+		if (!Takes_Orders(house, *craft) || craft->IsALoaner || craft->SpawnOwner != NULL || craft->Team != NULL || !AdvancedAIRoles::Is_Fighter(*craft->TClass)) {
 			continue;
 		}
 		bool const at_home = craft->TarCom == NULL && !craft->In_Air();

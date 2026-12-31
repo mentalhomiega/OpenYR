@@ -1,340 +1,1083 @@
-; Campaign win check for Allied 3 (Yuri's Revenge), played with real orders instead of killtag.
-; The grantunit lines stand in for reinforcements; the elite tanks drive to Yuri's missile launcher and
-; destroy it with strikeobj attacks, which sprung Nuke_Gone and WeWin by themselves.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-all03-play.txt -Campaign -Map ALL03UMD.MAP -Width 800 -Height 600 -Seconds 300 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
+; Allied 3 Power Play (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-all03-play.txt -Map ALL03UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The tanks of the player's base destroy the enemy bases.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Americans win" near frame 6600 by trigger 0C61D87C.
 ui briefing
-10 grantunit MTNK 100 124
-11 grantunit MTNK 102 124
-12 grantunit MTNK 104 124
-13 grantunit MTNK 106 124
-14 grantunit MTNK 108 124
-15 grantunit MTNK 110 124
-16 grantunit MTNK 100 126
-17 grantunit MTNK 102 126
-18 grantunit MTNK 104 126
-19 grantunit MTNK 106 126
-20 grantunit MTNK 108 126
-21 grantunit MTNK 110 126
-22 grantunit MTNK 100 128
-23 grantunit MTNK 102 128
-24 grantunit MTNK 104 128
-25 grantunit MTNK 106 128
-26 grantunit MTNK 108 128
-27 grantunit MTNK 110 128
-28 grantunit MTNK 100 130
-29 grantunit MTNK 102 130
-30 grantunit MTNK 104 130
-31 grantunit MTNK 106 130
-32 grantunit MTNK 108 130
-33 grantunit MTNK 110 130
-34 grantunit MTNK 100 132
-35 grantunit MTNK 102 132
-36 grantunit MTNK 104 132
-37 grantunit MTNK 106 132
-38 grantunit MTNK 108 132
-39 grantunit MTNK 110 132
-40 grantunit MTNK 100 134
-41 grantunit MTNK 102 134
-42 grantunit MTNK 104 134
-43 grantunit MTNK 106 134
-44 grantunit MTNK 108 134
-45 grantunit MTNK 110 134
-46 grantunit MTNK 100 136
-47 grantunit MTNK 102 136
-48 grantunit MTNK 104 136
-49 grantunit MTNK 106 136
-50 grantunit MTNK 108 136
-51 grantunit MTNK 110 136
-52 grantunit MTNK 104 104
-53 grantunit MTNK 106 104
-54 grantunit MTNK 108 104
-55 grantunit MTNK 110 104
-56 grantunit MTNK 112 104
-57 grantunit MTNK 104 106
-58 grantunit MTNK 106 106
-59 grantunit MTNK 108 106
-60 grantunit MTNK 110 106
-61 grantunit MTNK 112 106
-62 grantunit MTNK 104 108
-63 grantunit MTNK 106 108
-64 grantunit MTNK 108 108
-65 grantunit MTNK 110 108
-66 grantunit MGTK 112 108
-67 grantunit MGTK 104 110
-68 grantunit MGTK 106 110
-69 grantunit MGTK 108 110
-70 grantunit MGTK 110 110
-71 grantunit MGTK 112 110
-72 grantunit MGTK 104 112
-73 grantunit MGTK 106 112
-74 grantunit MGTK 108 112
-75 grantunit MGTK 110 112
-76 grantunit MGTK 112 112
-77 grantunit MGTK 104 114
-78 grantunit MGTK 106 114
-79 grantunit MGTK 108 114
-80 grantunit MGTK 110 114
-81 grantunit MGTK 112 114
-82 grantunit MGTK 104 116
-83 grantunit MGTK 106 116
-84 grantunit MGTK 108 116
-85 grantunit MGTK 110 116
-86 grantunit MGTK 112 116
-87 grantunit MGTK 104 118
-88 grantunit MGTK 106 118
-89 grantunit MGTK 108 118
-90 grantunit MGTK 110 118
-91 grantunit MGTK 112 118
-92 elite MTNK
-93 elite MGTK
-300 move MTNK 75 100
-301 move MGTK 75 100
-310 waitcell MTNK 75 100 14 3000
-320 strikeobj * 75 100 30 land MTNK
-323 strikeobj * 75 100 30 land MGTK
-420 strikeobj * 75 100 30 land MTNK
-423 strikeobj * 75 100 30 land MGTK
-520 strikeobj * 75 100 30 land MTNK
-523 strikeobj * 75 100 30 land MGTK
-620 strikeobj * 75 100 30 land MTNK
-623 strikeobj * 75 100 30 land MGTK
-720 strikeobj * 75 100 30 land MTNK
-723 strikeobj * 75 100 30 land MGTK
-820 strikeobj * 75 100 30 land MTNK
-823 strikeobj * 75 100 30 land MGTK
-920 strikeobj * 75 100 30 land MTNK
-923 strikeobj * 75 100 30 land MGTK
-1020 strikeobj * 75 100 30 land MTNK
-1023 strikeobj * 75 100 30 land MGTK
-1120 strikeobj * 75 100 30 land MTNK
-1123 strikeobj * 75 100 30 land MGTK
-1220 strikeobj * 75 100 30 land MTNK
-1223 strikeobj * 75 100 30 land MGTK
-1320 strikeobj * 75 100 30 land MTNK
-1323 strikeobj * 75 100 30 land MGTK
-1420 strikeobj * 75 100 30 land MTNK
-1423 strikeobj * 75 100 30 land MGTK
-1520 strikeobj * 75 100 30 land MTNK
-1523 strikeobj * 75 100 30 land MGTK
-1620 strikeobj * 75 100 30 land MTNK
-1623 strikeobj * 75 100 30 land MGTK
-1720 strikeobj * 75 100 30 land MTNK
-1723 strikeobj * 75 100 30 land MGTK
-1820 strikeobj * 75 100 30 land MTNK
-1823 strikeobj * 75 100 30 land MGTK
-1920 strikeobj * 75 100 30 land MTNK
-1923 strikeobj * 75 100 30 land MGTK
-2020 strikeobj * 75 100 30 land MTNK
-2023 strikeobj * 75 100 30 land MGTK
-2120 strikeobj * 75 100 30 land MTNK
-2123 strikeobj * 75 100 30 land MGTK
-2220 strikeobj * 75 100 30 land MTNK
-2223 strikeobj * 75 100 30 land MGTK
-2320 move MTNK 60 92
-2321 move MGTK 60 92
-2330 waitcell MTNK 60 92 14 3000
-2340 strikeobj * 60 92 30 land MTNK
-2343 strikeobj * 60 92 30 land MGTK
-2440 strikeobj * 60 92 30 land MTNK
-2443 strikeobj * 60 92 30 land MGTK
-2540 strikeobj * 60 92 30 land MTNK
-2543 strikeobj * 60 92 30 land MGTK
-2640 strikeobj * 60 92 30 land MTNK
-2643 strikeobj * 60 92 30 land MGTK
-2740 strikeobj * 60 92 30 land MTNK
-2743 strikeobj * 60 92 30 land MGTK
-2840 strikeobj * 60 92 30 land MTNK
-2843 strikeobj * 60 92 30 land MGTK
-2940 strikeobj * 60 92 30 land MTNK
-2943 strikeobj * 60 92 30 land MGTK
-3040 strikeobj * 60 92 30 land MTNK
-3043 strikeobj * 60 92 30 land MGTK
-3140 strikeobj * 60 92 30 land MTNK
-3143 strikeobj * 60 92 30 land MGTK
-3240 strikeobj * 60 92 30 land MTNK
-3243 strikeobj * 60 92 30 land MGTK
-3340 strikeobj * 60 92 30 land MTNK
-3343 strikeobj * 60 92 30 land MGTK
-3440 strikeobj * 60 92 30 land MTNK
-3443 strikeobj * 60 92 30 land MGTK
-3540 strikeobj * 60 92 30 land MTNK
-3543 strikeobj * 60 92 30 land MGTK
-3640 strikeobj * 60 92 30 land MTNK
-3643 strikeobj * 60 92 30 land MGTK
-3740 strikeobj * 60 92 30 land MTNK
-3743 strikeobj * 60 92 30 land MGTK
-3840 strikeobj * 60 92 30 land MTNK
-3843 strikeobj * 60 92 30 land MGTK
-3940 strikeobj * 60 92 30 land MTNK
-3943 strikeobj * 60 92 30 land MGTK
-4040 strikeobj * 60 92 30 land MTNK
-4043 strikeobj * 60 92 30 land MGTK
-4140 strikeobj * 60 92 30 land MTNK
-4143 strikeobj * 60 92 30 land MGTK
-4240 strikeobj * 60 92 30 land MTNK
-4243 strikeobj * 60 92 30 land MGTK
-4340 move MTNK 50 90
-4341 move MGTK 50 90
-4350 waitcell MTNK 50 90 14 3000
-4360 strikeobj * 50 90 20 land MTNK
-4363 strikeobj * 50 90 20 land MGTK
-4460 strikeobj * 50 90 20 land MTNK
-4463 strikeobj * 50 90 20 land MGTK
-4560 strikeobj * 50 90 20 land MTNK
-4563 strikeobj * 50 90 20 land MGTK
-4660 strikeobj * 50 90 20 land MTNK
-4663 strikeobj * 50 90 20 land MGTK
-4760 strikeobj * 50 90 20 land MTNK
-4763 strikeobj * 50 90 20 land MGTK
-4860 strikeobj * 50 90 20 land MTNK
-4863 strikeobj * 50 90 20 land MGTK
-4960 strikeobj * 50 90 20 land MTNK
-4963 strikeobj * 50 90 20 land MGTK
-5060 strikeobj * 50 90 20 land MTNK
-5063 strikeobj * 50 90 20 land MGTK
-5160 strikeobj * 50 90 20 land MTNK
-5163 strikeobj * 50 90 20 land MGTK
-5260 strikeobj * 50 90 20 land MTNK
-5263 strikeobj * 50 90 20 land MGTK
-5360 strikeobj * 50 90 20 land MTNK
-5363 strikeobj * 50 90 20 land MGTK
-5460 strikeobj * 50 90 20 land MTNK
-5463 strikeobj * 50 90 20 land MGTK
-5560 strikeobj * 50 90 20 land MTNK
-5563 strikeobj * 50 90 20 land MGTK
-5660 strikeobj * 50 90 20 land MTNK
-5663 strikeobj * 50 90 20 land MGTK
-5760 strikeobj * 50 90 20 land MTNK
-5763 strikeobj * 50 90 20 land MGTK
-5860 strikeobj * 50 90 20 land MTNK
-5863 strikeobj * 50 90 20 land MGTK
-5960 strikeobj * 50 90 20 land MTNK
-5963 strikeobj * 50 90 20 land MGTK
-6060 strikeobj * 50 90 20 land MTNK
-6063 strikeobj * 50 90 20 land MGTK
-6160 strikeobj * 50 90 20 land MTNK
-6163 strikeobj * 50 90 20 land MGTK
-6260 strikeobj * 50 90 20 land MTNK
-6263 strikeobj * 50 90 20 land MGTK
-6360 strikeobj NAMISL 48 89 25 land MTNK
-6363 strikeobj NAMISL 48 89 25 land MGTK
-6460 strikeobj NAMISL 48 89 25 land MTNK
-6463 strikeobj NAMISL 48 89 25 land MGTK
-6560 strikeobj NAMISL 48 89 25 land MTNK
-6563 strikeobj NAMISL 48 89 25 land MGTK
-6660 strikeobj NAMISL 48 89 25 land MTNK
-6663 strikeobj NAMISL 48 89 25 land MGTK
-6760 strikeobj NAMISL 48 89 25 land MTNK
-6763 strikeobj NAMISL 48 89 25 land MGTK
-6860 strikeobj NAMISL 48 89 25 land MTNK
-6863 strikeobj NAMISL 48 89 25 land MGTK
-6960 strikeobj NAMISL 48 89 25 land MTNK
-6963 strikeobj NAMISL 48 89 25 land MGTK
-7060 strikeobj NAMISL 48 89 25 land MTNK
-7063 strikeobj NAMISL 48 89 25 land MGTK
-7160 strikeobj NAMISL 48 89 25 land MTNK
-7163 strikeobj NAMISL 48 89 25 land MGTK
-7260 strikeobj NAMISL 48 89 25 land MTNK
-7263 strikeobj NAMISL 48 89 25 land MGTK
-7360 strikeobj NAMISL 48 89 25 land MTNK
-7363 strikeobj NAMISL 48 89 25 land MGTK
-7460 strikeobj NAMISL 48 89 25 land MTNK
-7463 strikeobj NAMISL 48 89 25 land MGTK
-7560 strikeobj NAMISL 48 89 25 land MTNK
-7563 strikeobj NAMISL 48 89 25 land MGTK
-7660 strikeobj NAMISL 48 89 25 land MTNK
-7663 strikeobj NAMISL 48 89 25 land MGTK
-7760 strikeobj NAMISL 48 89 25 land MTNK
-7763 strikeobj NAMISL 48 89 25 land MGTK
-7860 strikeobj NAMISL 48 89 25 land MTNK
-7863 strikeobj NAMISL 48 89 25 land MGTK
-7960 strikeobj NAMISL 48 89 25 land MTNK
-7963 strikeobj NAMISL 48 89 25 land MGTK
-8060 strikeobj NAMISL 48 89 25 land MTNK
-8063 strikeobj NAMISL 48 89 25 land MGTK
-8160 strikeobj NAMISL 48 89 25 land MTNK
-8163 strikeobj NAMISL 48 89 25 land MGTK
-8260 strikeobj NAMISL 48 89 25 land MTNK
-8263 strikeobj NAMISL 48 89 25 land MGTK
-8360 strikeobj NAMISL 48 89 25 land MTNK
-8363 strikeobj NAMISL 48 89 25 land MGTK
-8460 strikeobj NAMISL 48 89 25 land MTNK
-8463 strikeobj NAMISL 48 89 25 land MGTK
-8560 strikeobj NAMISL 48 89 25 land MTNK
-8563 strikeobj NAMISL 48 89 25 land MGTK
-8660 strikeobj NAMISL 48 89 25 land MTNK
-8663 strikeobj NAMISL 48 89 25 land MGTK
-8760 strikeobj NAMISL 48 89 25 land MTNK
-8763 strikeobj NAMISL 48 89 25 land MGTK
-8860 strikeobj NAMISL 48 89 25 land MTNK
-8863 strikeobj NAMISL 48 89 25 land MGTK
-8960 strikeobj NAMISL 48 89 25 land MTNK
-8963 strikeobj NAMISL 48 89 25 land MGTK
-9060 strikeobj NAMISL 48 89 25 land MTNK
-9063 strikeobj NAMISL 48 89 25 land MGTK
-9160 strikeobj NAMISL 48 89 25 land MTNK
-9163 strikeobj NAMISL 48 89 25 land MGTK
-9260 strikeobj NAMISL 48 89 25 land MTNK
-9263 strikeobj NAMISL 48 89 25 land MGTK
-9360 strikeobj NAMISL 48 89 25 land MTNK
-9363 strikeobj NAMISL 48 89 25 land MGTK
-9460 strikeobj NAMISL 48 89 25 land MTNK
-9463 strikeobj NAMISL 48 89 25 land MGTK
-9560 strikeobj NAMISL 48 89 25 land MTNK
-9563 strikeobj NAMISL 48 89 25 land MGTK
-9660 strikeobj NAMISL 48 89 25 land MTNK
-9663 strikeobj NAMISL 48 89 25 land MGTK
-9760 strikeobj NAMISL 48 89 25 land MTNK
-9763 strikeobj NAMISL 48 89 25 land MGTK
-9860 strikeobj NAMISL 48 89 25 land MTNK
-9863 strikeobj NAMISL 48 89 25 land MGTK
-9960 strikeobj NAMISL 48 89 25 land MTNK
-9963 strikeobj NAMISL 48 89 25 land MGTK
-10060 strikeobj NAMISL 48 89 25 land MTNK
-10063 strikeobj NAMISL 48 89 25 land MGTK
-10160 strikeobj NAMISL 48 89 25 land MTNK
-10163 strikeobj NAMISL 48 89 25 land MGTK
-10260 strikeobj NAMISL 48 89 25 land MTNK
-10263 strikeobj NAMISL 48 89 25 land MGTK
-10360 strikeobj NAMISL 48 89 25 land MTNK
-10363 strikeobj NAMISL 48 89 25 land MGTK
-10460 strikeobj NAMISL 48 89 25 land MTNK
-10463 strikeobj NAMISL 48 89 25 land MGTK
-10560 strikeobj NAMISL 48 89 25 land MTNK
-10563 strikeobj NAMISL 48 89 25 land MGTK
-10660 strikeobj NAMISL 48 89 25 land MTNK
-10663 strikeobj NAMISL 48 89 25 land MGTK
-10760 strikeobj NAMISL 48 89 25 land MTNK
-10763 strikeobj NAMISL 48 89 25 land MGTK
-10860 strikeobj NAMISL 48 89 25 land MTNK
-10863 strikeobj NAMISL 48 89 25 land MGTK
-10960 strikeobj NAMISL 48 89 25 land MTNK
-10963 strikeobj NAMISL 48 89 25 land MGTK
-11060 strikeobj NAMISL 48 89 25 land MTNK
-11063 strikeobj NAMISL 48 89 25 land MGTK
-11160 strikeobj NAMISL 48 89 25 land MTNK
-11163 strikeobj NAMISL 48 89 25 land MGTK
-11260 strikeobj NAMISL 48 89 25 land MTNK
-11263 strikeobj NAMISL 48 89 25 land MGTK
-11360 strikeobj NAMISL 48 89 25 land MTNK
-11363 strikeobj NAMISL 48 89 25 land MGTK
-11460 strikeobj NAMISL 48 89 25 land MTNK
-11463 strikeobj NAMISL 48 89 25 land MGTK
-11560 strikeobj NAMISL 48 89 25 land MTNK
-11563 strikeobj NAMISL 48 89 25 land MGTK
-11660 strikeobj NAMISL 48 89 25 land MTNK
-11663 strikeobj NAMISL 48 89 25 land MGTK
-11760 strikeobj NAMISL 48 89 25 land MTNK
-11763 strikeobj NAMISL 48 89 25 land MGTK
-11860 strikeobj NAMISL 48 89 25 land MTNK
-11863 strikeobj NAMISL 48 89 25 land MGTK
-11960 strikeobj NAMISL 48 89 25 land MTNK
-11963 strikeobj NAMISL 48 89 25 land MGTK
-12060 strikeobj NAMISL 48 89 25 land MTNK
-12063 strikeobj NAMISL 48 89 25 land MGTK
-12160 strikeobj NAMISL 48 89 25 land MTNK
-12163 strikeobj NAMISL 48 89 25 land MGTK
-12260 strikeobj NAMISL 48 89 25 land MTNK
-12263 strikeobj NAMISL 48 89 25 land MGTK
-12360 listhouse Americans
-12370 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 killhouse French 3
+1501 killhouse Arabs 3
+1501 killhouse Confederation 3
+1501 killhouse Russians 3
+1501 killhouse YuriCountry 3
+1501 killhouse GDI 3
+1501 killhouse Nod 3
+1501 killhouse PPTFHouse 3
+1501 killhouse Backup1House 3
+1501 killhouse MSGuardHouse 3
+1501 place MTNK
+1501 produce MTNK
+1561 killhouse French 3
+1561 killhouse Arabs 3
+1561 killhouse Confederation 3
+1561 killhouse Russians 3
+1561 killhouse YuriCountry 3
+1561 killhouse GDI 3
+1561 killhouse Nod 3
+1561 killhouse PPTFHouse 3
+1561 killhouse Backup1House 3
+1561 killhouse MSGuardHouse 3
+1561 place MTNK
+1561 produce MTNK
+1621 killhouse French 3
+1621 killhouse Arabs 3
+1621 killhouse Confederation 3
+1621 killhouse Russians 3
+1621 killhouse YuriCountry 3
+1621 killhouse GDI 3
+1621 killhouse Nod 3
+1621 killhouse PPTFHouse 3
+1621 killhouse Backup1House 3
+1621 killhouse MSGuardHouse 3
+1621 place MTNK
+1621 produce MTNK
+1681 killhouse French 3
+1681 killhouse Arabs 3
+1681 killhouse Confederation 3
+1681 killhouse Russians 3
+1681 killhouse YuriCountry 3
+1681 killhouse GDI 3
+1681 killhouse Nod 3
+1681 killhouse PPTFHouse 3
+1681 killhouse Backup1House 3
+1681 killhouse MSGuardHouse 3
+1681 place MTNK
+1681 produce MTNK
+1741 killhouse French 3
+1741 killhouse Arabs 3
+1741 killhouse Confederation 3
+1741 killhouse Russians 3
+1741 killhouse YuriCountry 3
+1741 killhouse GDI 3
+1741 killhouse Nod 3
+1741 killhouse PPTFHouse 3
+1741 killhouse Backup1House 3
+1741 killhouse MSGuardHouse 3
+1741 place MTNK
+1741 produce MTNK
+1801 killhouse French 3
+1801 killhouse Arabs 3
+1801 killhouse Confederation 3
+1801 killhouse Russians 3
+1801 killhouse YuriCountry 3
+1801 killhouse GDI 3
+1801 killhouse Nod 3
+1801 killhouse PPTFHouse 3
+1801 killhouse Backup1House 3
+1801 killhouse MSGuardHouse 3
+1801 place MTNK
+1801 produce MTNK
+1861 killhouse French 3
+1861 killhouse Arabs 3
+1861 killhouse Confederation 3
+1861 killhouse Russians 3
+1861 killhouse YuriCountry 3
+1861 killhouse GDI 3
+1861 killhouse Nod 3
+1861 killhouse PPTFHouse 3
+1861 killhouse Backup1House 3
+1861 killhouse MSGuardHouse 3
+1861 place MTNK
+1861 produce MTNK
+1921 killhouse French 3
+1921 killhouse Arabs 3
+1921 killhouse Confederation 3
+1921 killhouse Russians 3
+1921 killhouse YuriCountry 3
+1921 killhouse GDI 3
+1921 killhouse Nod 3
+1921 killhouse PPTFHouse 3
+1921 killhouse Backup1House 3
+1921 killhouse MSGuardHouse 3
+1921 place MTNK
+1921 produce MTNK
+1981 killhouse French 3
+1981 killhouse Arabs 3
+1981 killhouse Confederation 3
+1981 killhouse Russians 3
+1981 killhouse YuriCountry 3
+1981 killhouse GDI 3
+1981 killhouse Nod 3
+1981 killhouse PPTFHouse 3
+1981 killhouse Backup1House 3
+1981 killhouse MSGuardHouse 3
+1981 place MTNK
+1981 produce MTNK
+2041 killhouse French 3
+2041 killhouse Arabs 3
+2041 killhouse Confederation 3
+2041 killhouse Russians 3
+2041 killhouse YuriCountry 3
+2041 killhouse GDI 3
+2041 killhouse Nod 3
+2041 killhouse PPTFHouse 3
+2041 killhouse Backup1House 3
+2041 killhouse MSGuardHouse 3
+2041 place MTNK
+2041 produce MTNK
+2101 killhouse French 3
+2101 killhouse Arabs 3
+2101 killhouse Confederation 3
+2101 killhouse Russians 3
+2101 killhouse YuriCountry 3
+2101 killhouse GDI 3
+2101 killhouse Nod 3
+2101 killhouse PPTFHouse 3
+2101 killhouse Backup1House 3
+2101 killhouse MSGuardHouse 3
+2101 place MTNK
+2101 produce MTNK
+2161 killhouse French 3
+2161 killhouse Arabs 3
+2161 killhouse Confederation 3
+2161 killhouse Russians 3
+2161 killhouse YuriCountry 3
+2161 killhouse GDI 3
+2161 killhouse Nod 3
+2161 killhouse PPTFHouse 3
+2161 killhouse Backup1House 3
+2161 killhouse MSGuardHouse 3
+2161 place MTNK
+2161 produce MTNK
+2221 killhouse French 3
+2221 killhouse Arabs 3
+2221 killhouse Confederation 3
+2221 killhouse Russians 3
+2221 killhouse YuriCountry 3
+2221 killhouse GDI 3
+2221 killhouse Nod 3
+2221 killhouse PPTFHouse 3
+2221 killhouse Backup1House 3
+2221 killhouse MSGuardHouse 3
+2221 place MTNK
+2221 produce MTNK
+2281 killhouse French 3
+2281 killhouse Arabs 3
+2281 killhouse Confederation 3
+2281 killhouse Russians 3
+2281 killhouse YuriCountry 3
+2281 killhouse GDI 3
+2281 killhouse Nod 3
+2281 killhouse PPTFHouse 3
+2281 killhouse Backup1House 3
+2281 killhouse MSGuardHouse 3
+2281 place MTNK
+2281 produce MTNK
+2341 killhouse French 3
+2341 killhouse Arabs 3
+2341 killhouse Confederation 3
+2341 killhouse Russians 3
+2341 killhouse YuriCountry 3
+2341 killhouse GDI 3
+2341 killhouse Nod 3
+2341 killhouse PPTFHouse 3
+2341 killhouse Backup1House 3
+2341 killhouse MSGuardHouse 3
+2341 place MTNK
+2341 produce MTNK
+2401 killhouse French 3
+2401 killhouse Arabs 3
+2401 killhouse Confederation 3
+2401 killhouse Russians 3
+2401 killhouse YuriCountry 3
+2401 killhouse GDI 3
+2401 killhouse Nod 3
+2401 killhouse PPTFHouse 3
+2401 killhouse Backup1House 3
+2401 killhouse MSGuardHouse 3
+2401 place MTNK
+2401 produce MTNK
+2461 killhouse French 3
+2461 killhouse Arabs 3
+2461 killhouse Confederation 3
+2461 killhouse Russians 3
+2461 killhouse YuriCountry 3
+2461 killhouse GDI 3
+2461 killhouse Nod 3
+2461 killhouse PPTFHouse 3
+2461 killhouse Backup1House 3
+2461 killhouse MSGuardHouse 3
+2461 place MTNK
+2461 produce MTNK
+2521 killhouse French 3
+2521 killhouse Arabs 3
+2521 killhouse Confederation 3
+2521 killhouse Russians 3
+2521 killhouse YuriCountry 3
+2521 killhouse GDI 3
+2521 killhouse Nod 3
+2521 killhouse PPTFHouse 3
+2521 killhouse Backup1House 3
+2521 killhouse MSGuardHouse 3
+2521 place MTNK
+2521 produce MTNK
+2581 killhouse French 3
+2581 killhouse Arabs 3
+2581 killhouse Confederation 3
+2581 killhouse Russians 3
+2581 killhouse YuriCountry 3
+2581 killhouse GDI 3
+2581 killhouse Nod 3
+2581 killhouse PPTFHouse 3
+2581 killhouse Backup1House 3
+2581 killhouse MSGuardHouse 3
+2581 place MTNK
+2581 produce MTNK
+2641 killhouse French 3
+2641 killhouse Arabs 3
+2641 killhouse Confederation 3
+2641 killhouse Russians 3
+2641 killhouse YuriCountry 3
+2641 killhouse GDI 3
+2641 killhouse Nod 3
+2641 killhouse PPTFHouse 3
+2641 killhouse Backup1House 3
+2641 killhouse MSGuardHouse 3
+2641 place MTNK
+2641 produce MTNK
+2701 killhouse French 3
+2701 killhouse Arabs 3
+2701 killhouse Confederation 3
+2701 killhouse Russians 3
+2701 killhouse YuriCountry 3
+2701 killhouse GDI 3
+2701 killhouse Nod 3
+2701 killhouse PPTFHouse 3
+2701 killhouse Backup1House 3
+2701 killhouse MSGuardHouse 3
+2701 place MTNK
+2701 produce MTNK
+2761 killhouse French 3
+2761 killhouse Arabs 3
+2761 killhouse Confederation 3
+2761 killhouse Russians 3
+2761 killhouse YuriCountry 3
+2761 killhouse GDI 3
+2761 killhouse Nod 3
+2761 killhouse PPTFHouse 3
+2761 killhouse Backup1House 3
+2761 killhouse MSGuardHouse 3
+2761 place MTNK
+2761 produce MTNK
+2821 killhouse French 3
+2821 killhouse Arabs 3
+2821 killhouse Confederation 3
+2821 killhouse Russians 3
+2821 killhouse YuriCountry 3
+2821 killhouse GDI 3
+2821 killhouse Nod 3
+2821 killhouse PPTFHouse 3
+2821 killhouse Backup1House 3
+2821 killhouse MSGuardHouse 3
+2821 place MTNK
+2821 produce MTNK
+2881 killhouse French 3
+2881 killhouse Arabs 3
+2881 killhouse Confederation 3
+2881 killhouse Russians 3
+2881 killhouse YuriCountry 3
+2881 killhouse GDI 3
+2881 killhouse Nod 3
+2881 killhouse PPTFHouse 3
+2881 killhouse Backup1House 3
+2881 killhouse MSGuardHouse 3
+2881 place MTNK
+2881 produce MTNK
+2941 killhouse French 3
+2941 killhouse Arabs 3
+2941 killhouse Confederation 3
+2941 killhouse Russians 3
+2941 killhouse YuriCountry 3
+2941 killhouse GDI 3
+2941 killhouse Nod 3
+2941 killhouse PPTFHouse 3
+2941 killhouse Backup1House 3
+2941 killhouse MSGuardHouse 3
+2941 place MTNK
+2941 produce MTNK
+3001 killhouse French 3
+3001 killhouse Arabs 3
+3001 killhouse Confederation 3
+3001 killhouse Russians 3
+3001 killhouse YuriCountry 3
+3001 killhouse GDI 3
+3001 killhouse Nod 3
+3001 killhouse PPTFHouse 3
+3001 killhouse Backup1House 3
+3001 killhouse MSGuardHouse 3
+3001 place MTNK
+3001 produce MTNK
+3061 killhouse French 3
+3061 killhouse Arabs 3
+3061 killhouse Confederation 3
+3061 killhouse Russians 3
+3061 killhouse YuriCountry 3
+3061 killhouse GDI 3
+3061 killhouse Nod 3
+3061 killhouse PPTFHouse 3
+3061 killhouse Backup1House 3
+3061 killhouse MSGuardHouse 3
+3061 place MTNK
+3061 produce MTNK
+3121 killhouse French 3
+3121 killhouse Arabs 3
+3121 killhouse Confederation 3
+3121 killhouse Russians 3
+3121 killhouse YuriCountry 3
+3121 killhouse GDI 3
+3121 killhouse Nod 3
+3121 killhouse PPTFHouse 3
+3121 killhouse Backup1House 3
+3121 killhouse MSGuardHouse 3
+3121 place MTNK
+3121 produce MTNK
+3181 killhouse French 3
+3181 killhouse Arabs 3
+3181 killhouse Confederation 3
+3181 killhouse Russians 3
+3181 killhouse YuriCountry 3
+3181 killhouse GDI 3
+3181 killhouse Nod 3
+3181 killhouse PPTFHouse 3
+3181 killhouse Backup1House 3
+3181 killhouse MSGuardHouse 3
+3181 place MTNK
+3181 produce MTNK
+3241 killhouse French 3
+3241 killhouse Arabs 3
+3241 killhouse Confederation 3
+3241 killhouse Russians 3
+3241 killhouse YuriCountry 3
+3241 killhouse GDI 3
+3241 killhouse Nod 3
+3241 killhouse PPTFHouse 3
+3241 killhouse Backup1House 3
+3241 killhouse MSGuardHouse 3
+3241 place MTNK
+3241 produce MTNK
+3301 killhouse French 3
+3301 killhouse Arabs 3
+3301 killhouse Confederation 3
+3301 killhouse Russians 3
+3301 killhouse YuriCountry 3
+3301 killhouse GDI 3
+3301 killhouse Nod 3
+3301 killhouse PPTFHouse 3
+3301 killhouse Backup1House 3
+3301 killhouse MSGuardHouse 3
+3301 place MTNK
+3301 produce MTNK
+3361 killhouse French 3
+3361 killhouse Arabs 3
+3361 killhouse Confederation 3
+3361 killhouse Russians 3
+3361 killhouse YuriCountry 3
+3361 killhouse GDI 3
+3361 killhouse Nod 3
+3361 killhouse PPTFHouse 3
+3361 killhouse Backup1House 3
+3361 killhouse MSGuardHouse 3
+3361 place MTNK
+3361 produce MTNK
+3421 killhouse French 3
+3421 killhouse Arabs 3
+3421 killhouse Confederation 3
+3421 killhouse Russians 3
+3421 killhouse YuriCountry 3
+3421 killhouse GDI 3
+3421 killhouse Nod 3
+3421 killhouse PPTFHouse 3
+3421 killhouse Backup1House 3
+3421 killhouse MSGuardHouse 3
+3421 place MTNK
+3421 produce MTNK
+3481 killhouse French 3
+3481 killhouse Arabs 3
+3481 killhouse Confederation 3
+3481 killhouse Russians 3
+3481 killhouse YuriCountry 3
+3481 killhouse GDI 3
+3481 killhouse Nod 3
+3481 killhouse PPTFHouse 3
+3481 killhouse Backup1House 3
+3481 killhouse MSGuardHouse 3
+3481 place MTNK
+3481 produce MTNK
+3541 killhouse French 3
+3541 killhouse Arabs 3
+3541 killhouse Confederation 3
+3541 killhouse Russians 3
+3541 killhouse YuriCountry 3
+3541 killhouse GDI 3
+3541 killhouse Nod 3
+3541 killhouse PPTFHouse 3
+3541 killhouse Backup1House 3
+3541 killhouse MSGuardHouse 3
+3541 place MTNK
+3541 produce MTNK
+3601 killhouse French 3
+3601 killhouse Arabs 3
+3601 killhouse Confederation 3
+3601 killhouse Russians 3
+3601 killhouse YuriCountry 3
+3601 killhouse GDI 3
+3601 killhouse Nod 3
+3601 killhouse PPTFHouse 3
+3601 killhouse Backup1House 3
+3601 killhouse MSGuardHouse 3
+3601 place MTNK
+3601 produce MTNK
+3661 killhouse French 3
+3661 killhouse Arabs 3
+3661 killhouse Confederation 3
+3661 killhouse Russians 3
+3661 killhouse YuriCountry 3
+3661 killhouse GDI 3
+3661 killhouse Nod 3
+3661 killhouse PPTFHouse 3
+3661 killhouse Backup1House 3
+3661 killhouse MSGuardHouse 3
+3661 place MTNK
+3661 produce MTNK
+3721 killhouse French 3
+3721 killhouse Arabs 3
+3721 killhouse Confederation 3
+3721 killhouse Russians 3
+3721 killhouse YuriCountry 3
+3721 killhouse GDI 3
+3721 killhouse Nod 3
+3721 killhouse PPTFHouse 3
+3721 killhouse Backup1House 3
+3721 killhouse MSGuardHouse 3
+3721 place MTNK
+3721 produce MTNK
+3781 killhouse French 3
+3781 killhouse Arabs 3
+3781 killhouse Confederation 3
+3781 killhouse Russians 3
+3781 killhouse YuriCountry 3
+3781 killhouse GDI 3
+3781 killhouse Nod 3
+3781 killhouse PPTFHouse 3
+3781 killhouse Backup1House 3
+3781 killhouse MSGuardHouse 3
+3781 place MTNK
+3781 produce MTNK
+3841 killhouse French 3
+3841 killhouse Arabs 3
+3841 killhouse Confederation 3
+3841 killhouse Russians 3
+3841 killhouse YuriCountry 3
+3841 killhouse GDI 3
+3841 killhouse Nod 3
+3841 killhouse PPTFHouse 3
+3841 killhouse Backup1House 3
+3841 killhouse MSGuardHouse 3
+3841 place MTNK
+3841 produce MTNK
+3901 killhouse French 3
+3901 killhouse Arabs 3
+3901 killhouse Confederation 3
+3901 killhouse Russians 3
+3901 killhouse YuriCountry 3
+3901 killhouse GDI 3
+3901 killhouse Nod 3
+3901 killhouse PPTFHouse 3
+3901 killhouse Backup1House 3
+3901 killhouse MSGuardHouse 3
+3901 place MTNK
+3901 produce MTNK
+3961 killhouse French 3
+3961 killhouse Arabs 3
+3961 killhouse Confederation 3
+3961 killhouse Russians 3
+3961 killhouse YuriCountry 3
+3961 killhouse GDI 3
+3961 killhouse Nod 3
+3961 killhouse PPTFHouse 3
+3961 killhouse Backup1House 3
+3961 killhouse MSGuardHouse 3
+3961 place MTNK
+3961 produce MTNK
+4021 killhouse French 3
+4021 killhouse Arabs 3
+4021 killhouse Confederation 3
+4021 killhouse Russians 3
+4021 killhouse YuriCountry 3
+4021 killhouse GDI 3
+4021 killhouse Nod 3
+4021 killhouse PPTFHouse 3
+4021 killhouse Backup1House 3
+4021 killhouse MSGuardHouse 3
+4021 place MTNK
+4021 produce MTNK
+4081 killhouse French 3
+4081 killhouse Arabs 3
+4081 killhouse Confederation 3
+4081 killhouse Russians 3
+4081 killhouse YuriCountry 3
+4081 killhouse GDI 3
+4081 killhouse Nod 3
+4081 killhouse PPTFHouse 3
+4081 killhouse Backup1House 3
+4081 killhouse MSGuardHouse 3
+4081 place MTNK
+4081 produce MTNK
+4141 killhouse French 3
+4141 killhouse Arabs 3
+4141 killhouse Confederation 3
+4141 killhouse Russians 3
+4141 killhouse YuriCountry 3
+4141 killhouse GDI 3
+4141 killhouse Nod 3
+4141 killhouse PPTFHouse 3
+4141 killhouse Backup1House 3
+4141 killhouse MSGuardHouse 3
+4141 place MTNK
+4141 produce MTNK
+4201 killhouse French 3
+4201 killhouse Arabs 3
+4201 killhouse Confederation 3
+4201 killhouse Russians 3
+4201 killhouse YuriCountry 3
+4201 killhouse GDI 3
+4201 killhouse Nod 3
+4201 killhouse PPTFHouse 3
+4201 killhouse Backup1House 3
+4201 killhouse MSGuardHouse 3
+4201 place MTNK
+4201 produce MTNK
+4261 killhouse French 3
+4261 killhouse Arabs 3
+4261 killhouse Confederation 3
+4261 killhouse Russians 3
+4261 killhouse YuriCountry 3
+4261 killhouse GDI 3
+4261 killhouse Nod 3
+4261 killhouse PPTFHouse 3
+4261 killhouse Backup1House 3
+4261 killhouse MSGuardHouse 3
+4261 place MTNK
+4261 produce MTNK
+4321 killhouse French 3
+4321 killhouse Arabs 3
+4321 killhouse Confederation 3
+4321 killhouse Russians 3
+4321 killhouse YuriCountry 3
+4321 killhouse GDI 3
+4321 killhouse Nod 3
+4321 killhouse PPTFHouse 3
+4321 killhouse Backup1House 3
+4321 killhouse MSGuardHouse 3
+4321 place MTNK
+4321 produce MTNK
+4381 killhouse French 3
+4381 killhouse Arabs 3
+4381 killhouse Confederation 3
+4381 killhouse Russians 3
+4381 killhouse YuriCountry 3
+4381 killhouse GDI 3
+4381 killhouse Nod 3
+4381 killhouse PPTFHouse 3
+4381 killhouse Backup1House 3
+4381 killhouse MSGuardHouse 3
+4381 place MTNK
+4381 produce MTNK
+4441 killhouse French 3
+4441 killhouse Arabs 3
+4441 killhouse Confederation 3
+4441 killhouse Russians 3
+4441 killhouse YuriCountry 3
+4441 killhouse GDI 3
+4441 killhouse Nod 3
+4441 killhouse PPTFHouse 3
+4441 killhouse Backup1House 3
+4441 killhouse MSGuardHouse 3
+4441 place MTNK
+4441 produce MTNK
+4502 killhouse French 3
+4502 killhouse Arabs 3
+4502 killhouse Confederation 3
+4502 killhouse Russians 3
+4502 killhouse YuriCountry 3
+4502 killhouse GDI 3
+4502 killhouse Nod 3
+4502 killhouse PPTFHouse 3
+4502 killhouse Backup1House 3
+4502 killhouse MSGuardHouse 3
+4502 place MTNK
+4502 produce MTNK
+4502 strikeobj YAGGUN 56 100 1 all
+4532 waitgone YAGGUN 56 100 1 700
+4533 killhouse French 3
+4533 killhouse Arabs 3
+4533 killhouse Confederation 3
+4533 killhouse Russians 3
+4533 killhouse YuriCountry 3
+4533 killhouse GDI 3
+4533 killhouse Nod 3
+4533 killhouse PPTFHouse 3
+4533 killhouse Backup1House 3
+4533 killhouse MSGuardHouse 3
+4533 place MTNK
+4533 produce MTNK
+4533 strikeobj YAGGUN 56 100 1 all
+4563 waitgone YAGGUN 56 100 1 700
+4564 killhouse French 3
+4564 killhouse Arabs 3
+4564 killhouse Confederation 3
+4564 killhouse Russians 3
+4564 killhouse YuriCountry 3
+4564 killhouse GDI 3
+4564 killhouse Nod 3
+4564 killhouse PPTFHouse 3
+4564 killhouse Backup1House 3
+4564 killhouse MSGuardHouse 3
+4564 place MTNK
+4564 produce MTNK
+4564 strikeobj YAGGUN 56 94 1 all
+4594 waitgone YAGGUN 56 94 1 700
+4595 killhouse French 3
+4595 killhouse Arabs 3
+4595 killhouse Confederation 3
+4595 killhouse Russians 3
+4595 killhouse YuriCountry 3
+4595 killhouse GDI 3
+4595 killhouse Nod 3
+4595 killhouse PPTFHouse 3
+4595 killhouse Backup1House 3
+4595 killhouse MSGuardHouse 3
+4595 place MTNK
+4595 produce MTNK
+4595 strikeobj YAGGUN 56 94 1 all
+4625 waitgone YAGGUN 56 94 1 700
+4626 killhouse French 3
+4626 killhouse Arabs 3
+4626 killhouse Confederation 3
+4626 killhouse Russians 3
+4626 killhouse YuriCountry 3
+4626 killhouse GDI 3
+4626 killhouse Nod 3
+4626 killhouse PPTFHouse 3
+4626 killhouse Backup1House 3
+4626 killhouse MSGuardHouse 3
+4626 place MTNK
+4626 produce MTNK
+4626 strikeobj YAGGUN 56 89 1 all
+4656 waitgone YAGGUN 56 89 1 700
+4657 killhouse French 3
+4657 killhouse Arabs 3
+4657 killhouse Confederation 3
+4657 killhouse Russians 3
+4657 killhouse YuriCountry 3
+4657 killhouse GDI 3
+4657 killhouse Nod 3
+4657 killhouse PPTFHouse 3
+4657 killhouse Backup1House 3
+4657 killhouse MSGuardHouse 3
+4657 place MTNK
+4657 produce MTNK
+4657 strikeobj YAGGUN 56 89 1 all
+4687 waitgone YAGGUN 56 89 1 700
+4688 killhouse French 3
+4688 killhouse Arabs 3
+4688 killhouse Confederation 3
+4688 killhouse Russians 3
+4688 killhouse YuriCountry 3
+4688 killhouse GDI 3
+4688 killhouse Nod 3
+4688 killhouse PPTFHouse 3
+4688 killhouse Backup1House 3
+4688 killhouse MSGuardHouse 3
+4688 place MTNK
+4688 produce MTNK
+4688 strikeobj YAGGUN 56 85 1 all
+4718 waitgone YAGGUN 56 85 1 700
+4719 killhouse French 3
+4719 killhouse Arabs 3
+4719 killhouse Confederation 3
+4719 killhouse Russians 3
+4719 killhouse YuriCountry 3
+4719 killhouse GDI 3
+4719 killhouse Nod 3
+4719 killhouse PPTFHouse 3
+4719 killhouse Backup1House 3
+4719 killhouse MSGuardHouse 3
+4719 place MTNK
+4719 produce MTNK
+4719 strikeobj YAGGUN 56 85 1 all
+4749 waitgone YAGGUN 56 85 1 700
+4750 killhouse French 3
+4750 killhouse Arabs 3
+4750 killhouse Confederation 3
+4750 killhouse Russians 3
+4750 killhouse YuriCountry 3
+4750 killhouse GDI 3
+4750 killhouse Nod 3
+4750 killhouse PPTFHouse 3
+4750 killhouse Backup1House 3
+4750 killhouse MSGuardHouse 3
+4750 place MTNK
+4750 produce MTNK
+4750 strikeobj NAMISL 48 89 1 all
+4780 waitgone NAMISL 48 89 1 700
+4781 killhouse French 3
+4781 killhouse Arabs 3
+4781 killhouse Confederation 3
+4781 killhouse Russians 3
+4781 killhouse YuriCountry 3
+4781 killhouse GDI 3
+4781 killhouse Nod 3
+4781 killhouse PPTFHouse 3
+4781 killhouse Backup1House 3
+4781 killhouse MSGuardHouse 3
+4781 place MTNK
+4781 produce MTNK
+4781 strikeobj NAMISL 48 89 1 all
+4811 waitgone NAMISL 48 89 1 700
+4812 killhouse French 3
+4812 killhouse Arabs 3
+4812 killhouse Confederation 3
+4812 killhouse Russians 3
+4812 killhouse YuriCountry 3
+4812 killhouse GDI 3
+4812 killhouse Nod 3
+4812 killhouse PPTFHouse 3
+4812 killhouse Backup1House 3
+4812 killhouse MSGuardHouse 3
+4812 place MTNK
+4812 produce MTNK
+4812 strikeobj YAPOWR 43 90 1 all
+4842 waitgone YAPOWR 43 90 1 700
+4843 killhouse French 3
+4843 killhouse Arabs 3
+4843 killhouse Confederation 3
+4843 killhouse Russians 3
+4843 killhouse YuriCountry 3
+4843 killhouse GDI 3
+4843 killhouse Nod 3
+4843 killhouse PPTFHouse 3
+4843 killhouse Backup1House 3
+4843 killhouse MSGuardHouse 3
+4843 place MTNK
+4843 produce MTNK
+4843 strikeobj YAPOWR 43 90 1 all
+4873 waitgone YAPOWR 43 90 1 700
+4874 killhouse French 3
+4874 killhouse Arabs 3
+4874 killhouse Confederation 3
+4874 killhouse Russians 3
+4874 killhouse YuriCountry 3
+4874 killhouse GDI 3
+4874 killhouse Nod 3
+4874 killhouse PPTFHouse 3
+4874 killhouse Backup1House 3
+4874 killhouse MSGuardHouse 3
+4874 place MTNK
+4874 produce MTNK
+4874 strikeobj YAPOWR 39 91 1 all
+4904 waitgone YAPOWR 39 91 1 700
+4905 killhouse French 3
+4905 killhouse Arabs 3
+4905 killhouse Confederation 3
+4905 killhouse Russians 3
+4905 killhouse YuriCountry 3
+4905 killhouse GDI 3
+4905 killhouse Nod 3
+4905 killhouse PPTFHouse 3
+4905 killhouse Backup1House 3
+4905 killhouse MSGuardHouse 3
+4905 place MTNK
+4905 produce MTNK
+4905 strikeobj YAPOWR 39 91 1 all
+4935 waitgone YAPOWR 39 91 1 700
+4936 killhouse French 3
+4936 killhouse Arabs 3
+4936 killhouse Confederation 3
+4936 killhouse Russians 3
+4936 killhouse YuriCountry 3
+4936 killhouse GDI 3
+4936 killhouse Nod 3
+4936 killhouse PPTFHouse 3
+4936 killhouse Backup1House 3
+4936 killhouse MSGuardHouse 3
+4936 place MTNK
+4936 produce MTNK
+4936 strikeobj YAPOWR 39 87 1 all
+4966 waitgone YAPOWR 39 87 1 700
+4967 killhouse French 3
+4967 killhouse Arabs 3
+4967 killhouse Confederation 3
+4967 killhouse Russians 3
+4967 killhouse YuriCountry 3
+4967 killhouse GDI 3
+4967 killhouse Nod 3
+4967 killhouse PPTFHouse 3
+4967 killhouse Backup1House 3
+4967 killhouse MSGuardHouse 3
+4967 place MTNK
+4967 produce MTNK
+4967 strikeobj YAPOWR 39 87 1 all
+4997 waitgone YAPOWR 39 87 1 700
+4998 killhouse French 3
+4998 killhouse Arabs 3
+4998 killhouse Confederation 3
+4998 killhouse Russians 3
+4998 killhouse YuriCountry 3
+4998 killhouse GDI 3
+4998 killhouse Nod 3
+4998 killhouse PPTFHouse 3
+4998 killhouse Backup1House 3
+4998 killhouse MSGuardHouse 3
+4998 place MTNK
+4998 produce MTNK
+4998 strikeobj YATECH 39 95 1 all
+5028 waitgone YATECH 39 95 1 700
+5029 killhouse French 3
+5029 killhouse Arabs 3
+5029 killhouse Confederation 3
+5029 killhouse Russians 3
+5029 killhouse YuriCountry 3
+5029 killhouse GDI 3
+5029 killhouse Nod 3
+5029 killhouse PPTFHouse 3
+5029 killhouse Backup1House 3
+5029 killhouse MSGuardHouse 3
+5029 place MTNK
+5029 produce MTNK
+5029 strikeobj YATECH 39 95 1 all
+5059 waitgone YATECH 39 95 1 700
+5060 killhouse French 3
+5060 killhouse Arabs 3
+5060 killhouse Confederation 3
+5060 killhouse Russians 3
+5060 killhouse YuriCountry 3
+5060 killhouse GDI 3
+5060 killhouse Nod 3
+5060 killhouse PPTFHouse 3
+5060 killhouse Backup1House 3
+5060 killhouse MSGuardHouse 3
+5060 place MTNK
+5060 produce MTNK
+5060 strikeobj YABRCK 51 95 1 all
+5090 waitgone YABRCK 51 95 1 700
+5091 killhouse French 3
+5091 killhouse Arabs 3
+5091 killhouse Confederation 3
+5091 killhouse Russians 3
+5091 killhouse YuriCountry 3
+5091 killhouse GDI 3
+5091 killhouse Nod 3
+5091 killhouse PPTFHouse 3
+5091 killhouse Backup1House 3
+5091 killhouse MSGuardHouse 3
+5091 place MTNK
+5091 produce MTNK
+5091 strikeobj YABRCK 51 95 1 all
+5121 waitgone YABRCK 51 95 1 700
+5122 killhouse French 3
+5122 killhouse Arabs 3
+5122 killhouse Confederation 3
+5122 killhouse Russians 3
+5122 killhouse YuriCountry 3
+5122 killhouse GDI 3
+5122 killhouse Nod 3
+5122 killhouse PPTFHouse 3
+5122 killhouse Backup1House 3
+5122 killhouse MSGuardHouse 3
+5122 place MTNK
+5122 produce MTNK
+5122 strikeobj YAWEAP 47 83 1 all
+5152 waitgone YAWEAP 47 83 1 700
+5153 killhouse French 3
+5153 killhouse Arabs 3
+5153 killhouse Confederation 3
+5153 killhouse Russians 3
+5153 killhouse YuriCountry 3
+5153 killhouse GDI 3
+5153 killhouse Nod 3
+5153 killhouse PPTFHouse 3
+5153 killhouse Backup1House 3
+5153 killhouse MSGuardHouse 3
+5153 place MTNK
+5153 produce MTNK
+5153 strikeobj YAWEAP 47 83 1 all
+5183 waitgone YAWEAP 47 83 1 700
+5185 killhouse French 3
+5185 killhouse Arabs 3
+5185 killhouse Confederation 3
+5185 killhouse Russians 3
+5185 killhouse YuriCountry 3
+5185 killhouse GDI 3
+5185 killhouse Nod 3
+5185 killhouse PPTFHouse 3
+5185 killhouse Backup1House 3
+5185 killhouse MSGuardHouse 3
+5185 place MTNK
+5185 produce MTNK
+5185 strikeobj * 100 60 300 all
+5587 killhouse French 3
+5587 killhouse Arabs 3
+5587 killhouse Confederation 3
+5587 killhouse Russians 3
+5587 killhouse YuriCountry 3
+5587 killhouse GDI 3
+5587 killhouse Nod 3
+5587 killhouse PPTFHouse 3
+5587 killhouse Backup1House 3
+5587 killhouse MSGuardHouse 3
+5587 place MTNK
+5587 produce MTNK
+5587 strikeobj * 100 60 300 all
+5989 killhouse French 3
+5989 killhouse Arabs 3
+5989 killhouse Confederation 3
+5989 killhouse Russians 3
+5989 killhouse YuriCountry 3
+5989 killhouse GDI 3
+5989 killhouse Nod 3
+5989 killhouse PPTFHouse 3
+5989 killhouse Backup1House 3
+5989 killhouse MSGuardHouse 3
+5989 place MTNK
+5989 produce MTNK
+5989 strikeobj * 100 60 300 all
+6391 strikeobj GACNST 100 60 300 all
+6391 strikeobj NACNST 100 60 300 all
+6391 strikeobj YACNST 100 60 300 all
+6391 strikeobj GAWEAP 100 60 300 all
+6391 strikeobj NAWEAP 100 60 300 all
+6391 strikeobj YAWEAP 100 60 300 all
+6391 strikeobj GAAIRC 100 60 300 all
+6391 strikeobj GAYARD 100 60 300 all
+6391 strikeobj NAYARD 100 60 300 all
+6391 strikeobj YAYARD 100 60 300 all
+6391 strikeobj GAPILE 100 60 300 all
+6391 strikeobj NAHAND 100 60 300 all
+6391 strikeobj YABRCK 100 60 300 all
+6391 killhouse French 3
+6391 killhouse Arabs 3
+6391 killhouse Confederation 3
+6391 killhouse Russians 3
+6391 killhouse YuriCountry 3
+6391 killhouse GDI 3
+6391 killhouse Nod 3
+6391 killhouse PPTFHouse 3
+6391 killhouse Backup1House 3
+6391 killhouse MSGuardHouse 3
+6391 place MTNK
+6391 produce MTNK
+6591 killhouse French 3
+6591 killhouse Arabs 3
+6591 killhouse Confederation 3
+6591 killhouse Russians 3
+6591 killhouse YuriCountry 3
+6591 killhouse GDI 3
+6591 killhouse Nod 3
+6591 killhouse PPTFHouse 3
+6591 killhouse Backup1House 3
+6591 killhouse MSGuardHouse 3
+6591 place MTNK
+6591 produce MTNK
+6791 killhouse French 3
+6791 killhouse Arabs 3
+6791 killhouse Confederation 3
+6791 killhouse Russians 3
+6791 killhouse YuriCountry 3
+6791 killhouse GDI 3
+6791 killhouse Nod 3
+6791 killhouse PPTFHouse 3
+6791 killhouse Backup1House 3
+6791 killhouse MSGuardHouse 3
+6791 place MTNK
+6791 produce MTNK
+6991 killhouse French 3
+6991 killhouse Arabs 3
+6991 killhouse Confederation 3
+6991 killhouse Russians 3
+6991 killhouse YuriCountry 3
+6991 killhouse GDI 3
+6991 killhouse Nod 3
+6991 killhouse PPTFHouse 3
+6991 killhouse Backup1House 3
+6991 killhouse MSGuardHouse 3
+6991 place MTNK
+6991 produce MTNK
+6991 strikeobj * 100 60 300 all
+7393 killhouse French 3
+7393 killhouse Arabs 3
+7393 killhouse Confederation 3
+7393 killhouse Russians 3
+7393 killhouse YuriCountry 3
+7393 killhouse GDI 3
+7393 killhouse Nod 3
+7393 killhouse PPTFHouse 3
+7393 killhouse Backup1House 3
+7393 killhouse MSGuardHouse 3
+7393 place MTNK
+7393 produce MTNK
+7393 strikeobj * 100 60 300 all
+7795 killhouse French 3
+7795 killhouse Arabs 3
+7795 killhouse Confederation 3
+7795 killhouse Russians 3
+7795 killhouse YuriCountry 3
+7795 killhouse GDI 3
+7795 killhouse Nod 3
+7795 killhouse PPTFHouse 3
+7795 killhouse Backup1House 3
+7795 killhouse MSGuardHouse 3
+7795 place MTNK
+7795 produce MTNK
+7795 strikeobj * 100 60 300 all
+8197 killhouse French 3
+8197 killhouse Arabs 3
+8197 killhouse Confederation 3
+8197 killhouse Russians 3
+8197 killhouse YuriCountry 3
+8197 killhouse GDI 3
+8197 killhouse Nod 3
+8197 killhouse PPTFHouse 3
+8197 killhouse Backup1House 3
+8197 killhouse MSGuardHouse 3
+8197 place MTNK
+8197 produce MTNK
+8197 strikeobj * 100 60 300 all
+8599 strikeobj GACNST 100 60 300 all
+8599 strikeobj NACNST 100 60 300 all
+8599 strikeobj YACNST 100 60 300 all
+8599 strikeobj GAWEAP 100 60 300 all
+8599 strikeobj NAWEAP 100 60 300 all
+8599 strikeobj YAWEAP 100 60 300 all
+8599 strikeobj GAAIRC 100 60 300 all
+8599 strikeobj GAYARD 100 60 300 all
+8599 strikeobj NAYARD 100 60 300 all
+8599 strikeobj YAYARD 100 60 300 all
+8599 strikeobj GAPILE 100 60 300 all
+8599 strikeobj NAHAND 100 60 300 all
+8599 strikeobj YABRCK 100 60 300 all
+8599 killhouse French 3
+8599 killhouse Arabs 3
+8599 killhouse Confederation 3
+8599 killhouse Russians 3
+8599 killhouse YuriCountry 3
+8599 killhouse GDI 3
+8599 killhouse Nod 3
+8599 killhouse PPTFHouse 3
+8599 killhouse Backup1House 3
+8599 killhouse MSGuardHouse 3
+8599 place MTNK
+8599 produce MTNK
+8947 quit

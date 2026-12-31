@@ -48,6 +48,7 @@
 #include "spawner.h"
 #include "spawnpeers.h"
 #include "statehash.h"
+#include "rulescheck.h"
 #include "rulesreload.h"
 
 #include "_command.h"
@@ -73,6 +74,7 @@
 #include "building.h"
 #include "utf8.h"
 #include "factory.h"
+#include "flyingtext.h"
 #include "framepipe.h"
 #include "ccfile.h"
 #include "ccini.h"
@@ -250,6 +252,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <crtdbg.h>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
@@ -542,6 +545,32 @@ TechnoTypeClass const * Find_Type(std::string const & name)
 	if (type == NULL) type = Find_Type_In(AircraftTypes, name);
 	return(type);
 }
+
+
+// The place in Houses of the person the steps act as, or -1 for the local player (seat step).
+static int SeatHouse = -1;
+
+
+// While a step runs, the local player is the house the seat step named, so its orders are that person's. A step can load a
+// game, which replaces every house and sets the player itself, so the scope keeps the places of the houses.
+class SeatScope
+{
+	public:
+		SeatScope(void) : Player(Houses.ID(PlayerPtr)), Seat(SeatHouse < Houses.Count() ? SeatHouse : -1)
+		{
+			if (Seat >= 0) PlayerPtr = Houses[Seat];
+		}
+		~SeatScope(void)
+		{
+			if (Seat >= 0 && Player >= 0 && Player < Houses.Count() && Houses.ID(PlayerPtr) == Seat) PlayerPtr = Houses[Player];
+		}
+		SeatScope(SeatScope const &) = delete;
+		SeatScope & operator = (SeatScope const &) = delete;
+
+	private:
+		int Player;
+		int Seat;
+};
 
 
 // Whether the object belongs to the player's own house.
@@ -1099,6 +1128,16 @@ bool Strike_Attacker_Allows(TechnoClass const * techno, std::string const & atta
 }
 
 
+// Is the object of the named type? * stands for any type the house counts as owned, which is what the destroyed-house events read, and
+// for any structure with soldiers in it, who count too.
+static bool Is_Strike_Type(TechnoClass * techno, std::string const & name)
+{
+	if (name != "*") return(stricmp(techno->TClass->Name(), name.c_str()) == 0);
+	if (techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0) return(true);
+	return(!techno->TClass->IsInsignificant && !techno->TClass->IsDontScore && !techno->TClass->IsImmune);
+}
+
+
 // The nearest live object of the type within radius cells of the cell, whoever owns it except the player and its allies.
 // With friends, theirs count too. A type of * stands for any type that is not Insignificant, DontScore or Immune, and for any
 // structure with soldiers in it.
@@ -1110,13 +1149,7 @@ TechnoClass * Strike_Target(std::string const & name, int x, int y, int radius, 
 		TechnoClass * techno = Technos[index];
 		if (techno->IsInLimbo || !techno->IsActive) continue;
 		if (!friends && (techno->House == PlayerPtr || techno->House->Is_Ally(PlayerPtr))) continue;
-		if (name == "*") {
-			// Any type the house counts as owned, which is what the destroyed-house events read, and any structure with soldiers in it, who count too.
-			bool const garrisoned = techno->RTTI == RTTI_BUILDING && static_cast<BuildingClass *>(techno)->Occupants.Count() > 0;
-			if (!garrisoned && (techno->TClass->IsInsignificant || techno->TClass->IsDontScore || techno->TClass->IsImmune)) continue;
-		} else if (stricmp(techno->TClass->Name(), name.c_str()) != 0) {
-			continue;
-		}
+		if (!Is_Strike_Type(techno, name)) continue;
 		Cell const cell = techno->Get_Cell();
 		int const dx = cell.X - x;
 		int const dy = cell.Y - y;
@@ -2179,9 +2212,9 @@ static HouseClass * Named_House(std::string name)
 
 // The trigger and the first object a tagtype step attached its tag to, which trigaction hands to the action.
 static TriggerClass * TaggedTrigger = NULL;
+static TechnoClass * TaggedObject = NULL;
 // The actions that the trigger of the next tagevent step gets, set by a tagactions step.
 static std::string TagActions = "0";
-static TechnoClass * TaggedObject = NULL;
 
 // TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
 static TriggerClass * Live_Tagged_Trigger(void)
@@ -2404,14 +2437,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone and waitreplay pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone, waitreplay and waitgame pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
-// waitreplay is: frame, command, timeout.
+// waitreplay and waitgame are: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2426,6 +2459,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
 	{"waitreplay", 2, 2},
+	{"waitgame", 2, 2},
 };
 
 
@@ -2621,7 +2655,17 @@ bool Wait_Met(std::vector<std::string> const & words)
 	if (command == "waitreplay") {
 		return(Replay_Is_Playing());
 	}
+	if (command == "waitgame") {
+		return(Frame < WaitBegan);
+	}
 	return(false);
+}
+
+
+// Is the step at the front a waitgame that has begun? The frames of the new game are lower than its own.
+bool Is_Next_Game_Awaited(void)
+{
+	return(Next < Steps.size() && WaitChecked == Next && Steps[Next].Command == "waitgame");
 }
 
 
@@ -2637,7 +2681,9 @@ bool Wait_Over(StepType const & step)
 		return(false);
 	}
 	int const end = met ? Frame : start + timeout;
-	WaitShift = end - step.Frame;
+	// The lines after a waitgame count from the start of the new game.
+	bool const is_new_game = met && step.Command == "waitgame";
+	WaitShift = is_new_game ? 0 : end - step.Frame;
 	if (met) {
 		DebugString("AUTOTEST wait done at frame %d: %s\n", end, step.Line.c_str());
 	} else {
@@ -4243,11 +4289,104 @@ static void Tilecells_Step(StepType const & step)
 }
 
 
+// seat <House>: the steps from here on act as the person of that house, for a match whose launch file seats several people at this
+// machine (PeopleHere). "seat player" goes back to the first one.
+static void Seat_Step(StepType const & step)
+{
+	SeatHouse = stricmp(step.Argument.c_str(), "player") == 0 ? -1 : Houses.ID(Named_House(step.Argument));
+	DebugString("AUTOTEST   seat %s: house %d\n", step.Argument.c_str(), SeatHouse);
+}
+
+
 // strikeobj <TypeID> x y [radius]: see Strike_Object.
 static void Strikeobj_Step(StepType const & step)
 {
 	std::vector<std::string> const & words = step.Words;
 	Strike_Object(step.Argument, step.X, step.Y, Number(words, 5, 3), Word(words, 6), Word(words, 7));
+}
+
+
+// Is this one of the player's soldiers, vehicles or aircraft of the type (* for any type) on the map within radius cells of the cell?
+// With control, an object of a house that the map marks PlayerControl=yes is one too.
+static bool Is_In_Group(TechnoClass const * techno, std::string const & name, Cell const & center, int radius, bool control = false)
+{
+	if (!techno->Is_Foot() || techno->IsInLimbo || !techno->IsActive) return(false);
+	if (!(control ? Is_Player_Or_Control_Object(techno) : Is_Player_Object(techno))) return(false);
+	if (name != "*" && stricmp(techno->TClass->Name(), name.c_str()) != 0) return(false);
+	Cell const cell = techno->Get_Cell();
+	int const dx = cell.X - center.X;
+	int const dy = cell.Y - center.Y;
+	return(dx * dx + dy * dy <= radius * radius);
+}
+
+
+// groupmove <TypeID|*> x y radius tx ty [control]: the player's objects of the type within radius cells of x,y get a move to tx,ty, as a
+// click on the ground with only them selected gives. With control, those of a house marked PlayerControl=yes get it too.
+static void Groupmove_Step(StepType const & step)
+{
+	Cell const goal(Number(step.Words, 6, 0), Number(step.Words, 7, 0));
+	bool const control = Word(step.Words, 8) == "control";
+	int orders = 0;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3), control));},
+		[&](TechnoClass * techno) {
+			techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[goal]);
+			orders++;
+		});
+	DebugString("AUTOTEST   groupmove %s near %d,%d to %d,%d: %d orders\n", step.Argument.c_str(), step.X, step.Y, goal.X, goal.Y, orders);
+}
+
+
+// groupstrike <TypeID|*> x y radius <TargetTypeID|*> [target radius]: the player's armed objects of the type within radius cells of x,y
+// each attack the object of the target type that is nearest to them, within the target radius (12) of themselves. Two of them share a
+// target only when there are more of them than targets. With * for the target, each attacks the nearest object it has a weapon for,
+// and one that others attack already counts as four cells farther away for each of them. One that controls an object of the target type
+// is left alone, since a new target would set its captive free, and so is one that still has a live target of that type.
+static void Groupstrike_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 6);
+	int const reach = Number(step.Words, 7, 12);
+	int const share = name == "*" ? 4 : 1000;
+	std::vector<TechnoClass *> attackers;
+	std::vector<TechnoClass *> taken;
+	For_Technos(
+		[&](TechnoClass * techno) {return(Is_In_Group(techno, step.Argument, Cell(step.X, step.Y), Number(step.Words, 5, 3)) && techno->Is_Weapon_Equipped());},
+		[&](TechnoClass * techno) {
+			for (int index = 0; techno->CaptureManager && index < techno->CaptureManager->Controlled_Count(); index++) {
+				if (name != "*" && Is_Strike_Type(techno->CaptureManager->Controlled(index), name)) return;
+			}
+			TechnoClass * const target = techno->TarCom != NULL ? techno->TarCom->As_TechnoClass() : NULL;
+			if (target != NULL && !PlayerPtr->Is_Ally(target) && Is_Strike_Type(target, name)) {
+				taken.push_back(target);
+			} else {
+				attackers.push_back(techno);
+			}
+		});
+	int orders = 0;
+	for (TechnoClass * attacker : attackers) {
+		TechnoClass * best = NULL;
+		int best_rank = 0;
+		For_Technos(
+			[&](TechnoClass * techno) {
+				return(!techno->IsInLimbo && techno->IsActive && !PlayerPtr->Is_Ally(techno) && Is_Strike_Type(techno, name));
+			},
+			[&](TechnoClass * techno) {
+				int const distance = attacker->Distance(techno) / CELL_LEPTON_W;
+				if (distance > reach) return;
+				int const rank = distance + share * (int)std::count(taken.begin(), taken.end(), techno);
+				if (best == NULL || rank < best_rank) {
+					FireErrorType const error = name == "*" ? attacker->Can_Fire(techno, attacker->What_Weapon_Should_I_Use(techno)) : FIRE_OK;
+					if (error == FIRE_ILLEGAL || error == FIRE_CANT) return;
+					best = techno;
+					best_rank = rank;
+				}
+			});
+		if (best == NULL) continue;
+		Give_Attack_Order(attacker, best, Network_Game());
+		taken.push_back(best);
+		orders++;
+	}
+	DebugString("AUTOTEST   groupstrike %s near %d,%d on %s: %d orders\n", step.Argument.c_str(), step.X, step.Y, name.c_str(), orders);
 }
 
 
@@ -7613,6 +7752,30 @@ static void Rule_Step(StepType const & step)
 }
 
 
+// iniwait: waits until the INI checks that run in the background ([IniCheck] BackgroundInTests=yes) have ended.
+static void Iniwait_Step(StepType const &)
+{
+	HangWatchLoadScope const no_hang_report;
+	Wait_For_Checks();
+	DebugString("AUTOTEST   iniwait: the checks have ended\n");
+}
+
+
+// rulevalue <key>: logs that value of the rules in force.
+static void Rulevalue_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else if (stricmp(step.Argument.c_str(), "EffectsOverBuildings") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->EffectsOverBuildingsForce);
+	} else if (stricmp(step.Argument.c_str(), "KeepMoviesPlaying") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->KeepMoviesPlayingForce);
+	} else {
+		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
+	}
+}
+
+
 // disguise <TypeID>: every computer-owned soldier of that type disguises as the player's AlliedDisguise soldier.
 static void Disguise_Step(StepType const & step)
 {
@@ -7885,6 +8048,7 @@ static void Usersettings_Step(StepType const & step)
 		&& (!has_working_copy || CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0);
 	DebugString("AUTOTEST   usersettings: in user directory %d, reads back %d, temporary left %d, working copy untouched %d\n",
 		landed ? 1 : 0, readback.Get_Int("Options", "ScrollRate", -1) == wanted ? 1 : 0, leftover ? 1 : 0, working_untouched ? 1 : 0);
+	DebugString("AUTOTEST   usersettings: game speed %d saved, %d played\n", readback.Get_Int("Options", "GameSpeed", -1), Options.GameSpeed);
 
 	DeleteFileA(target.c_str());
 	RemoveDirectoryA(directory.c_str());
@@ -10872,7 +11036,7 @@ static void Aiknows_Step(StepType const & step)
 }
 
 
-// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
+// computerai [Classic|Improved|Advanced]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();
@@ -11099,8 +11263,11 @@ static void Watchstats_Step(StepType const &)
 
 
 // observer: the local player's defeat and observer state, what it owns and selects, and its beacon mode.
-static void Observer_Step(StepType const &)
+static void Observer_Step(StepType const & step)
 {
+	if (step.Argument[0] != '\0') {
+		Session.ObiWan = step.Argument_Int();
+	}
 	int owned = 0;
 	if (PlayerPtr != NULL) {
 		for (int object = 0; object < Technos.Count(); object++) {
@@ -11541,6 +11708,9 @@ static void Gpumemory_Step(StepType const & step)
 // goes to the GPU, and logs a GPU_LAYER line with the pixels that differ.
 static void Layercheck_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass would be compared before the
+	// software's layer is made whole.
+	GpuMap_Drop();
 	GpuLayer_Request_Check();
 }
 
@@ -11549,6 +11719,8 @@ static void Layercheck_Step(StepType const &)
 // from uploads until the next whole redraw.
 static void Layerdrop_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass draws from the record that ends here.
+	GpuMap_Drop();
 	GpuLayer_Invalidate("the layerdrop step");
 }
 
@@ -11660,6 +11832,30 @@ static void Zoom_Step(StepType const & step)
 static void Viewstate_Step(StepType const &)
 {
 	Shellmap_Log_View();
+}
+
+
+// carriedover: logs what an earlier game or a lobby of this run could leave behind for the game that runs now.
+static void Carriedover_Step(StepType const &)
+{
+	int unmeasured = 0;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const & type = *AnimTypes[index];
+		if (type.IsNewTheater && type.ImageData != NULL && type.LoopEnd == 0) {
+			unmeasured++;
+		}
+	}
+	int misplaced = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		if (!building.IsInLimbo && building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, false)
+			&& building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, true)) {
+			misplaced++;
+		}
+	}
+	DebugString("AUTOTEST carriedover frame %d: misplaced blips %d, order lines %d, unmeasured animations %d, chrono effect %d, superweapons %d, build off ally %d, "
+		"bases %d, game speed %d\n", Frame, misplaced, std::max((int)TechnoClass::ActionLineTimer.Value(), 0), unmeasured, Chrono_Screen_Effect_Is_Running() ? 1 : 0,
+		Session.Options.SWAllowed ? 1 : 0, Session.Options.BuildOffAlly ? 1 : 0, Session.Options.Bases ? 1 : 0, Options.GameSpeed);
 }
 
 
@@ -12046,11 +12242,24 @@ static void Sceneheight_Step(StepType const & step)
 }
 
 
-// defencerange <0|1>: turns the Show defence range option off or on, as the options screen does.
+// defencerange <0|1>: turns the Show defence range option off or on, as the options screen does, and writes the ring of each selected structure.
 static void Defencerange_Step(StepType const & step)
 {
 	Options.ShowDefenceRange = step.Argument_Int() != 0;
 	DebugString("AUTOTEST defencerange %d\n", (int)Options.ShowDefenceRange);
+	for (int index = 0; index < CurrentObject.Count(); index++) {
+		if (CurrentObject[index]->RTTI == RTTI_BUILDING) {
+			BuildingClass const & building = *static_cast<BuildingClass const *>(CurrentObject[index]);
+			DebugString("AUTOTEST defencerange ring of %s is %d cells\n", building.Class->Name(), building.Defence_Range_Radius());
+		}
+	}
+}
+
+
+// flyingtexts: writes the texts that rise over the map and whether the shroud hides them.
+static void Flyingtexts_Step(StepType const &)
+{
+	Log_Flying_Texts();
 }
 
 
@@ -12176,6 +12385,36 @@ static void Cinematic_Step(StepType const &)
 static void Statedump_Step(StepType const & step)
 {
 	DebugString("AUTOTEST statedump %s: %s\n", step.Argument.c_str(), Dump_Game_State(step.Argument.c_str()) ? "written" : "failed");
+}
+
+
+// globals <path>: writes the program's variables, as compare_globals.py reads them: the base address and the number of sections, then
+// each writable section of the program file as its place, its size and its bytes. Two games that start the same hold the same values.
+static void Globals_Step(StepType const & step)
+{
+	bool written = false;
+#ifdef _WIN32
+	std::uint8_t const * const base = reinterpret_cast<std::uint8_t const *>(GetModuleHandle(NULL));
+	IMAGE_NT_HEADERS const * const headers = reinterpret_cast<IMAGE_NT_HEADERS const *>(base + reinterpret_cast<IMAGE_DOS_HEADER const *>(base)->e_lfanew);
+	std::vector<IMAGE_SECTION_HEADER const *> sections;
+	for (int index = 0; index < headers->FileHeader.NumberOfSections; index++) {
+		IMAGE_SECTION_HEADER const * const section = IMAGE_FIRST_SECTION(headers) + index;
+		if ((section->Characteristics & IMAGE_SCN_MEM_WRITE) != 0) {
+			sections.push_back(section);
+		}
+	}
+	std::ofstream out(step.Argument, std::ios::binary);
+	std::uint64_t const head[] = {reinterpret_cast<std::uintptr_t>(base), sections.size()};
+	out.write(reinterpret_cast<char const *>(head), sizeof(head));
+	for (IMAGE_SECTION_HEADER const * section : sections) {
+		std::uint64_t const place[] = {section->VirtualAddress, section->Misc.VirtualSize};
+		out.write(reinterpret_cast<char const *>(place), sizeof(place));
+		out.write(reinterpret_cast<char const *>(base + section->VirtualAddress), section->Misc.VirtualSize);
+	}
+	out.flush();
+	written = out.good();
+#endif
+	DebugString("AUTOTEST globals frame %d %s: %s\n", Frame, step.Argument.c_str(), written ? "written" : "failed");
 }
 
 
@@ -12668,13 +12907,20 @@ static void Stall_Step(StepType const & step)
 
 
 // stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
-// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks. The stall goes on past <ms>
+// until the report is finished, for two minutes at most.
 static void Stallbusy_Step(StepType const & step)
 {
 	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	unsigned int const reports = HangWatchReports.load();
 	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
-	auto const work = [end](void) {
-		while (GetTickCount64() < end) {
+	ULONGLONG const last = std::max(end, GetTickCount64() + 120000);
+	auto const is_over = [=](void) {
+		ULONGLONG const now = GetTickCount64();
+		return(now >= last || (now >= end && HangWatchReports.load() != reports));
+	};
+	auto const work = [&is_over](void) {
+		while (!is_over()) {
 			std::vector<std::unique_ptr<char[]>> blocks;
 			for (int index = 0; index < 200; index++) {
 				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
@@ -12692,7 +12938,7 @@ static void Stallbusy_Step(StepType const & step)
 	for (std::thread & helper : helpers) {
 		helper.join();
 	}
-	DebugString("AUTOTEST stallbusy ends\n");
+	DebugString("AUTOTEST stallbusy ends, the watchdog's report is %s\n", HangWatchReports.load() != reports ? "finished" : "not finished");
 }
 
 
@@ -12744,6 +12990,10 @@ static void Orphanload_Step(StepType const & step)
 	Swizzler.Fail_Next_Resolve();
 	loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// With "drawers", the animation drawers the broken load noted are counted. None may wait for the next load.
+	if (step.Argument == "drawers") {
+		DebugString("AUTOTEST orphanload: %d animation drawers left\n", AnimClass::Loaded_Drawer_Count());
+	}
 	// With "again", a third load must clear what the failed one left and succeed.
 	if (step.Argument == "again") {
 		loaded = LoadOptionsClass().Load_File(file.c_str());
@@ -13222,7 +13472,10 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"sampleai", Sampleai_Step},
 		{"sampleharvest", Sampleharvest_Step},
 		{"stop", Stop_Step},
+		{"seat", Seat_Step},
 		{"strikeobj", Strikeobj_Step},
+		{"groupmove", Groupmove_Step},
+		{"groupstrike", Groupstrike_Step},
 		{"scatter", Scatter_Step},
 		{"canbuild", Can_Build_Step},
 		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
@@ -13486,6 +13739,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
+		{"rulevalue", Rulevalue_Step},
+		{"iniwait", Iniwait_Step},
 		{"disguise", Disguise_Step},
 		{"disguiseas", Disguiseas_Step},
 		{"action", [](StepType const & step) {Action_Probe(step, false);}},
@@ -13691,6 +13946,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"skipscore", Skipscore_Step},
 		{"lansession", Lansession_Step},
 		{"zoomlevel", Zoomlevel_Step},
+		{"carriedover", Carriedover_Step},
 		{"gpumemory", Gpumemory_Step},
 		{"layercheck", Layercheck_Step},
 		{"layerdrop", Layerdrop_Step},
@@ -13722,6 +13978,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"reducemotion", Reducemotion_Step},
 		{"sceneheight", Sceneheight_Step},
 		{"defencerange", Defencerange_Step},
+		{"flyingtexts", Flyingtexts_Step},
 		{"sidebarcounters", Sidebarcounters_Step},
 		{"supportpowerstab", Supportpowerstab_Step},
 		{"cameoplates", Cameoplates_Step},
@@ -13737,6 +13994,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"saveparts", Saveparts_Step},
 		{"savetime", Savetime_Step},
 		{"statedump", Statedump_Step},
+		{"globals", Globals_Step},
 		{"typecrc", Typecrc_Step},
 		{"hashparts", Hashparts_Step},
 		{"perflog", Perflog_Step},
@@ -13796,8 +14054,8 @@ void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
-	// A network game with no other player, such as one the lansession step makes, cannot fall out of sync.
-	bool const has_peers = Network_Game() && Session.Players.Count() > 1;
+	// A network game with no other player, such as one the lansession step makes or the replay of a match, cannot fall out of sync.
+	bool const has_peers = Session.Has_Peers() && Session.Players.Count() > 1;
 	if (AutoTest_Step_Refused(step.Command, has_peers, Peers_Harness_Agreed())) {
 		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;
@@ -13806,6 +14064,7 @@ void Run(StepType const & step)
 	auto const & handlers = Step_Handlers();
 	auto const handler = handlers.find(std::string_view(step.Command));
 	if (handler != handlers.end()) {
+		SeatScope const scope;
 		handler->second(step);
 		return;
 	}
@@ -14298,7 +14557,7 @@ static void Add_UI_Script_Line(char const * line)
 static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
-		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
+		"searchdir", "statedump", "globals", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
 		"binding", "scheme", "missiontext", "glyphs", "watchlive", "hirestage", "framedump"};
 	return(names.contains(command));
 }
@@ -14461,6 +14720,17 @@ static bool Read_Script(char const * filename, int depth)
 }
 
 
+// A failed assertion of a Debug build goes to stderr and into a crash report. The C runtime would show a message box and wait for an answer.
+static void Report_Assertions_Without_A_Box(void)
+{
+	_set_error_mode(_OUT_TO_STDERR);
+	for (int kind : {_CRT_ERROR, _CRT_ASSERT}) {
+		_CrtSetReportMode(kind, _CRTDBG_MODE_FILE);
+		_CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
+	}
+}
+
+
 /// <summary>
 /// Reads a test script and turns unattended mode on. Steps are played in file order.
 /// </summary>
@@ -14472,6 +14742,7 @@ bool AutoTest_Load(char const * filename)
 		return(false);
 	}
 	Active = true;
+	Report_Assertions_Without_A_Box();
 	return(true);
 }
 
@@ -14577,7 +14848,7 @@ void AutoTest_Frame(void)
 		std::exit(0);
 	}
 	Advance_Right_Drag();
-	while (Next < Steps.size() && Steps[Next].Frame + WaitShift <= Frame) {
+	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {

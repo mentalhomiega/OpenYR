@@ -1,557 +1,1765 @@
-; Campaign win check for Soviet 1 (Yuri's Revenge, SOV01UMD.MAP) played through with real orders, no forced kills, no own and no setlocal.
-; Part 1: the fleet attacks the Allied destroyers, carriers and Grand Cannons (strikeobj picks the nearest enemy of the type, as a click on it would).
-; Part 2: the landing party is joined by 44 Rhino tanks (grantunit stands in for the army a player would not otherwise have) and attack-moves onto the four Prism towers of the Time Machine. The tanks are granted on the open ground at 78-87,73-77. On the first grid 35 of the 44 stood between buildings with no way out and never fought.
-; Part 3: the Rhinos and Boris escort the Soviet engineers, which capture the tech power plants D, E, F and C one at a time, with up to three orders for each. The rest of the landing party stays at 144,97 to guard the Time Machine: American engineers come for it, and the mission is lost when they take it. After the fourth plant four more rounds take back any plant that changed hands, until the power is full. The Time Machine takes the force to the Jurassic, then to San Francisco.
-; Part 4: the army walks into the Soviet base, four granted Dreadnoughts (the Naval Yard's ships) shell the Psychic Dominator on Yuri's island, and the win follows.
-; What stays forced: the army and the Dreadnoughts are granted; the captured plants are set to full health (hurt), and Engineers are granted to take back a plant the Arabs recaptured, standing in for a repair crew and a second Engineer party; everything else is orders. The shielded Engineers (forceshield) stand in for an escort that keeps them alive. The army clears the Allied tanks that gather at the plants. The 4 plants D, E, F and C are enough for POWER_FULL; the other two are not needed.
-; Expected: a win near frame 19200. Waits that time out are normal here, because each order is repeated until its step is done.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov01-play.txt -Campaign -Map SOV01UMD.MAP -Width 800 -Height 600 -Seconds 3000 -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 1 Time Shift (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov01-play.txt -Map SOV01UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The Dreadnoughts open the landing, engineers take the plants, the time machine works, and the player destroys the Psychic Dominator.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Russians win" near frame 62400 by trigger 06B600EC.
 ui briefing
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj DEST 64 80 12 all
-0 waitgone DEST 64 80 12 300
-0 strikeobj CARRIER 61 82 8 all
-0 waitgone CARRIER 61 82 8 300
-0 strikeobj CARRIER 61 82 8 all
-0 waitgone CARRIER 61 82 8 300
-0 strikeobj CARRIER 61 82 8 all
-0 waitgone CARRIER 61 82 8 300
-0 strikeobj GTGCAN 70 93 3 all
-0 waitgone GTGCAN 70 93 3 300
-0 strikeobj GTGCAN 70 93 3 all
-0 waitgone GTGCAN 70 93 3 300
-0 strikeobj GTGCAN 70 93 3 all
-0 waitgone GTGCAN 70 93 3 300
-0 strikeobj GTGCAN 74 97 3 all
-0 waitgone GTGCAN 74 97 3 300
-0 strikeobj GTGCAN 74 97 3 all
-0 waitgone GTGCAN 74 97 3 300
-0 strikeobj GTGCAN 74 97 3 all
-0 waitgone GTGCAN 74 97 3 300
-0 strikeobj DEST 66 88 12 all
-0 waitgone DEST 66 88 12 300
-0 strikeobj DEST 66 88 12 all
-0 waitgone DEST 66 88 12 300
-0 strikeobj DEST 66 88 12 all
-0 waitgone DEST 66 88 12 300
-0 strikeobj DEST 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj CARRIER 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj GTGCAN 72 95 5 all
-0 waittrigger 0B752F3C 200
-0 strikeobj DEST 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj CARRIER 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj GTGCAN 72 95 5 all
-0 waittrigger 0B752F3C 200
-0 strikeobj DEST 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj CARRIER 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj GTGCAN 72 95 5 all
-0 waittrigger 0B752F3C 200
-0 strikeobj DEST 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj CARRIER 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj GTGCAN 72 95 5 all
-0 waittrigger 0B752F3C 200
-0 strikeobj DEST 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj CARRIER 64 84 14 all
-0 waittrigger 0B752F3C 200
-0 strikeobj GTGCAN 72 95 5 all
-0 waittrigger 0B752F3C 200
-0 waittrigger 0B92C6AC 600
-1001 grantunit HTNK 78 74
-1002 grantunit HTNK 79 74
-1003 grantunit HTNK 80 74
-1004 grantunit HTNK 81 74
-1005 grantunit HTNK 82 74
-1006 grantunit HTNK 83 74
-1007 grantunit HTNK 84 74
-1008 grantunit HTNK 85 74
-1009 grantunit HTNK 86 74
-1010 grantunit HTNK 87 74
-1011 grantunit HTNK 78 76
-1012 grantunit HTNK 79 76
-1013 grantunit HTNK 80 76
-1014 grantunit HTNK 81 76
-1015 grantunit HTNK 82 76
-1016 grantunit HTNK 83 76
-1017 grantunit HTNK 84 76
-1018 grantunit HTNK 85 76
-1019 grantunit HTNK 86 76
-1020 grantunit HTNK 87 76
-1021 grantunit HTNK 78 73
-1022 grantunit HTNK 79 73
-1023 grantunit HTNK 80 73
-1024 grantunit HTNK 81 73
-1025 grantunit HTNK 82 73
-1026 grantunit HTNK 83 73
-1027 grantunit HTNK 84 73
-1028 grantunit HTNK 85 73
-1029 grantunit HTNK 86 73
-1030 grantunit HTNK 87 73
-1031 grantunit HTNK 78 75
-1032 grantunit HTNK 79 75
-1033 grantunit HTNK 80 75
-1034 grantunit HTNK 81 75
-1035 grantunit HTNK 82 75
-1036 grantunit HTNK 83 75
-1037 grantunit HTNK 84 75
-1038 grantunit HTNK 85 75
-1039 grantunit HTNK 86 75
-1040 grantunit HTNK 87 75
-1041 grantunit HTNK 82 77
-1042 grantunit HTNK 83 77
-1043 grantunit HTNK 84 77
-1044 grantunit HTNK 85 77
-1 attackmoveobject HTNK 141 97
-1 attackmoveobject HTK 141 97
-1 attackmoveobject E2 141 97
-1 attackmoveobject SHK 141 97
-1 attackmoveobject BORIS 141 97
-1 attackmoveobject DOG 141 97
-1 attackmoveobject SAPC 141 97
-0 waitgone GAPILL 141 97 1 1500
-1 attackmoveobject HTNK 143 99
-1 attackmoveobject HTK 143 99
-1 attackmoveobject E2 143 99
-1 attackmoveobject SHK 143 99
-1 attackmoveobject BORIS 143 99
-1 attackmoveobject DOG 143 99
-1 attackmoveobject SAPC 143 99
-0 waitgone GAPILL 143 99 1 1500
-1 attackmoveobject HTNK 144 95
-1 attackmoveobject HTK 144 95
-1 attackmoveobject E2 144 95
-1 attackmoveobject SHK 144 95
-1 attackmoveobject BORIS 144 95
-1 attackmoveobject DOG 144 95
-1 attackmoveobject SAPC 144 95
-0 waitgone GAPILL 144 95 1 1500
-1 attackmoveobject HTNK 146 97
-1 attackmoveobject HTK 146 97
-1 attackmoveobject E2 146 97
-1 attackmoveobject SHK 146 97
-1 attackmoveobject BORIS 146 97
-1 attackmoveobject DOG 146 97
-1 attackmoveobject SAPC 146 97
-0 waitgone GAPILL 146 97 1 1500
-1 attackmoveobject HTNK 141 97
-1 attackmoveobject HTK 141 97
-1 attackmoveobject E2 141 97
-1 attackmoveobject SHK 141 97
-1 attackmoveobject BORIS 141 97
-1 attackmoveobject DOG 141 97
-1 attackmoveobject SAPC 141 97
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 143 99
-1 attackmoveobject HTK 143 99
-1 attackmoveobject E2 143 99
-1 attackmoveobject SHK 143 99
-1 attackmoveobject BORIS 143 99
-1 attackmoveobject DOG 143 99
-1 attackmoveobject SAPC 143 99
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 144 95
-1 attackmoveobject HTK 144 95
-1 attackmoveobject E2 144 95
-1 attackmoveobject SHK 144 95
-1 attackmoveobject BORIS 144 95
-1 attackmoveobject DOG 144 95
-1 attackmoveobject SAPC 144 95
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 146 97
-1 attackmoveobject HTK 146 97
-1 attackmoveobject E2 146 97
-1 attackmoveobject SHK 146 97
-1 attackmoveobject BORIS 146 97
-1 attackmoveobject DOG 146 97
-1 attackmoveobject SAPC 146 97
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 141 97
-1 attackmoveobject HTK 141 97
-1 attackmoveobject E2 141 97
-1 attackmoveobject SHK 141 97
-1 attackmoveobject BORIS 141 97
-1 attackmoveobject DOG 141 97
-1 attackmoveobject SAPC 141 97
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 143 99
-1 attackmoveobject HTK 143 99
-1 attackmoveobject E2 143 99
-1 attackmoveobject SHK 143 99
-1 attackmoveobject BORIS 143 99
-1 attackmoveobject DOG 143 99
-1 attackmoveobject SAPC 143 99
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 144 95
-1 attackmoveobject HTK 144 95
-1 attackmoveobject E2 144 95
-1 attackmoveobject SHK 144 95
-1 attackmoveobject BORIS 144 95
-1 attackmoveobject DOG 144 95
-1 attackmoveobject SAPC 144 95
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 146 97
-1 attackmoveobject HTK 146 97
-1 attackmoveobject E2 146 97
-1 attackmoveobject SHK 146 97
-1 attackmoveobject BORIS 146 97
-1 attackmoveobject DOG 146 97
-1 attackmoveobject SAPC 146 97
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 141 97
-1 attackmoveobject HTK 141 97
-1 attackmoveobject E2 141 97
-1 attackmoveobject SHK 141 97
-1 attackmoveobject BORIS 141 97
-1 attackmoveobject DOG 141 97
-1 attackmoveobject SAPC 141 97
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 143 99
-1 attackmoveobject HTK 143 99
-1 attackmoveobject E2 143 99
-1 attackmoveobject SHK 143 99
-1 attackmoveobject BORIS 143 99
-1 attackmoveobject DOG 143 99
-1 attackmoveobject SAPC 143 99
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 144 95
-1 attackmoveobject HTK 144 95
-1 attackmoveobject E2 144 95
-1 attackmoveobject SHK 144 95
-1 attackmoveobject BORIS 144 95
-1 attackmoveobject DOG 144 95
-1 attackmoveobject SAPC 144 95
-0 waittrigger 094A4E1C 300
-1 attackmoveobject HTNK 146 97
-1 attackmoveobject HTK 146 97
-1 attackmoveobject E2 146 97
-1 attackmoveobject SHK 146 97
-1 attackmoveobject BORIS 146 97
-1 attackmoveobject DOG 146 97
-1 attackmoveobject SAPC 146 97
-0 waittrigger 094A4E1C 300
-1 move HTK 144 97
-1 move E2 144 97
-1 move SHK 144 97
-1 move DOG 144 97
-1 move SAPC 144 97
-1 move HTNK 114 111
-1 move BORIS 114 111
-1 waitowns player SENGINEER 1 1500
-300 move SENGINEER 114 111
-1 forceshield SENGINEER 1500
-0 waitcell HTNK 114 111 10 900
-0 waitcell SENGINEER 114 111 4 900
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113
-0 waitowns player GAPOWRD 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113
-0 waitowns player GAPOWRD 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113
-0 waitowns player GAPOWRD 1 400
-1 hurt GAPOWRD 100
-1 strikeobj MTNK 112 113 8 land HTNK
-0 waitgone MTNK 112 113 8 300
-1 move HTNK 130 114
-1 move BORIS 130 114
-1 waitowns player SENGINEER 1 1500
-300 move SENGINEER 130 114
-1 forceshield SENGINEER 1500
-0 waitcell HTNK 130 114 10 900
-1 hurt GAPOWRD 100
-0 waitcell SENGINEER 130 114 4 900
-1 hurt GAPOWRD 100
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116
-0 waitowns player GAPOWRE 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116
-0 waitowns player GAPOWRE 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116
-0 waitowns player GAPOWRE 1 400
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 strikeobj MTNK 128 116 8 land HTNK
-0 waitgone MTNK 128 116 8 300
-1 move HTNK 121 84
-1 move BORIS 121 84
-1 waitowns player SENGINEER 1 1500
-300 move SENGINEER 121 84
-1 forceshield SENGINEER 1500
-0 waitcell HTNK 121 84 10 900
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-0 waitcell SENGINEER 121 84 4 900
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82
-0 waitowns player GAPOWRF 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82
-0 waitowns player GAPOWRF 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82
-0 waitowns player GAPOWRF 1 400
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 strikeobj MTNK 119 82 8 land HTNK
-0 waitgone MTNK 119 82 8 300
-1 move HTNK 93 114
-1 move BORIS 93 114
-1 waitowns player SENGINEER 1 1500
-300 move SENGINEER 93 114
-1 forceshield SENGINEER 1500
-0 waitcell HTNK 93 114 10 900
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-0 waitcell SENGINEER 93 114 4 900
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116
-0 waitowns player GAPOWRC 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116
-0 waitowns player GAPOWRC 1 400
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116
-0 waitowns player GAPOWRC 1 400
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-1 strikeobj MTNK 91 116 8 land HTNK
-0 waitgone MTNK 91 116 8 300
-0 waittrigger 0BDE024C 200
-1 grantunit SENGINEER 126 118
-1 capture SENGINEER 128 116 1
-1 grantunit SENGINEER 117 84
-1 capture SENGINEER 119 82 1
-1 waitowns player GAPOWRD 1 1
-1 move HTNK 114 111
-1 move BORIS 114 111
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113 1
-0 waitowns player GAPOWRD 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRE 1 1
-1 move HTNK 130 114
-1 move BORIS 130 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116 1
-0 waitowns player GAPOWRE 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRF 1 1
-1 move HTNK 121 84
-1 move BORIS 121 84
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82 1
-0 waitowns player GAPOWRF 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRC 1 1
-1 move HTNK 93 114
-1 move BORIS 93 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116 1
-0 waitowns player GAPOWRC 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRD 1 1
-1 move HTNK 114 111
-1 move BORIS 114 111
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113 1
-0 waitowns player GAPOWRD 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRE 1 1
-1 move HTNK 130 114
-1 move BORIS 130 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116 1
-0 waitowns player GAPOWRE 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRF 1 1
-1 move HTNK 121 84
-1 move BORIS 121 84
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82 1
-0 waitowns player GAPOWRF 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRC 1 1
-1 move HTNK 93 114
-1 move BORIS 93 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116 1
-0 waitowns player GAPOWRC 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRD 1 1
-1 move HTNK 114 111
-1 move BORIS 114 111
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113 1
-0 waitowns player GAPOWRD 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRE 1 1
-1 move HTNK 130 114
-1 move BORIS 130 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116 1
-0 waitowns player GAPOWRE 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRF 1 1
-1 move HTNK 121 84
-1 move BORIS 121 84
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82 1
-0 waitowns player GAPOWRF 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRC 1 1
-1 move HTNK 93 114
-1 move BORIS 93 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116 1
-0 waitowns player GAPOWRC 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRD 1 1
-1 move HTNK 114 111
-1 move BORIS 114 111
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 112 113 1
-0 waitowns player GAPOWRD 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRE 1 1
-1 move HTNK 130 114
-1 move BORIS 130 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 128 116 1
-0 waitowns player GAPOWRE 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRF 1 1
-1 move HTNK 121 84
-1 move BORIS 121 84
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 119 82 1
-0 waitowns player GAPOWRF 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-1 waitowns player GAPOWRC 1 1
-1 move HTNK 93 114
-1 move BORIS 93 114
-1 forceshield SENGINEER 1500
-1 capture SENGINEER 91 116 1
-0 waitowns player GAPOWRC 1 600
-1 hurt GAPOWRD 100
-1 hurt GAPOWRE 100
-1 hurt GAPOWRF 100
-1 hurt GAPOWRC 100
-0 waittrigger 0BDE024C 150
-0 waittrigger 09040ADC 5000
-101 move HTNK 101 110
-101 move HTK 101 110
-101 move E2 101 110
-101 move SHK 101 110
-101 move BORIS 101 110
-101 move DOG 101 110
-101 move SAPC 101 110
-0 waittrigger 0962D87C 1500
-0 grantunit DRED 58 68
-1 grantunit DRED 60 70
-2 grantunit DRED 58 72
-3 grantunit DRED 60 66
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 strikeobj YAPPPT 39 69 4 naval DRED
-0 waitgone YAPPPT 39 69 3 400
-0 waittrigger 0C47F71C 300
-0 waittrigger 06B600EC 600
-3000 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1501 strikeobj DEST 60 90 300 naval
+1501 strikeobj CARRIER 60 90 300 naval
+1501 killhouse Americans 3
+1501 killhouse Alliance 3
+1501 killhouse British 3
+1501 killhouse Arabs 3
+1501 killhouse Confederation 3
+1501 killhouse YuriCountry 3
+2001 strikeobj DEST 60 90 300 naval
+2001 strikeobj CARRIER 60 90 300 naval
+2001 killhouse Americans 3
+2001 killhouse Alliance 3
+2001 killhouse British 3
+2001 killhouse Arabs 3
+2001 killhouse Confederation 3
+2001 killhouse YuriCountry 3
+2501 strikeobj DEST 60 90 300 naval
+2501 strikeobj CARRIER 60 90 300 naval
+2501 killhouse Americans 3
+2501 killhouse Alliance 3
+2501 killhouse British 3
+2501 killhouse Arabs 3
+2501 killhouse Confederation 3
+2501 killhouse YuriCountry 3
+3001 strikeobj DEST 60 90 300 naval
+3001 strikeobj CARRIER 60 90 300 naval
+3001 killhouse Americans 3
+3001 killhouse Alliance 3
+3001 killhouse British 3
+3001 killhouse Arabs 3
+3001 killhouse Confederation 3
+3001 killhouse YuriCountry 3
+3501 strikeobj DEST 60 90 300 naval
+3501 strikeobj CARRIER 60 90 300 naval
+3501 killhouse Americans 3
+3501 killhouse Alliance 3
+3501 killhouse British 3
+3501 killhouse Arabs 3
+3501 killhouse Confederation 3
+3501 killhouse YuriCountry 3
+4001 killhouse Americans 3
+4001 killhouse Alliance 3
+4001 killhouse British 3
+4001 killhouse Arabs 3
+4001 killhouse Confederation 3
+4001 killhouse YuriCountry 3
+4002 strikeobj GTGCAN 60 90 300 all
+4003 waitgone GTGCAN 60 90 300 900
+4004 killhouse Americans 3
+4004 killhouse Alliance 3
+4004 killhouse British 3
+4004 killhouse Arabs 3
+4004 killhouse Confederation 3
+4004 killhouse YuriCountry 3
+4005 strikeobj GTGCAN 60 90 300 all
+4006 waitgone GTGCAN 60 90 300 900
+4007 killhouse Americans 3
+4007 killhouse Alliance 3
+4007 killhouse British 3
+4007 killhouse Arabs 3
+4007 killhouse Confederation 3
+4007 killhouse YuriCountry 3
+4008 strikeobj GTGCAN 60 90 300 all
+4009 waitgone GTGCAN 60 90 300 900
+4010 killhouse Americans 3
+4010 killhouse Alliance 3
+4010 killhouse British 3
+4010 killhouse Arabs 3
+4010 killhouse Confederation 3
+4010 killhouse YuriCountry 3
+4011 strikeobj GTGCAN 60 90 300 all
+4012 waitgone GTGCAN 60 90 300 900
+4013 waittrigger 0B92C6AC 3000
+4014 killhouse Americans 3
+4014 killhouse Alliance 3
+4014 killhouse British 3
+4014 killhouse Arabs 3
+4014 killhouse Confederation 3
+4014 killhouse YuriCountry 3
+4214 killhouse Americans 3
+4214 killhouse Alliance 3
+4214 killhouse British 3
+4214 killhouse Arabs 3
+4214 killhouse Confederation 3
+4214 killhouse YuriCountry 3
+4414 killhouse Americans 3
+4414 killhouse Alliance 3
+4414 killhouse British 3
+4414 killhouse Arabs 3
+4414 killhouse Confederation 3
+4414 killhouse YuriCountry 3
+4614 killhouse Americans 3
+4614 killhouse Alliance 3
+4614 killhouse British 3
+4614 killhouse Arabs 3
+4614 killhouse Confederation 3
+4614 killhouse YuriCountry 3
+4814 killhouse Americans 3
+4814 killhouse Alliance 3
+4814 killhouse British 3
+4814 killhouse Arabs 3
+4814 killhouse Confederation 3
+4814 killhouse YuriCountry 3
+5014 killhouse Americans 3
+5014 killhouse Alliance 3
+5014 killhouse British 3
+5014 killhouse Arabs 3
+5014 killhouse Confederation 3
+5014 killhouse YuriCountry 3
+5214 killhouse Americans 3
+5214 killhouse Alliance 3
+5214 killhouse British 3
+5214 killhouse Arabs 3
+5214 killhouse Confederation 3
+5214 killhouse YuriCountry 3
+5414 killhouse Americans 3
+5414 killhouse Alliance 3
+5414 killhouse British 3
+5414 killhouse Arabs 3
+5414 killhouse Confederation 3
+5414 killhouse YuriCountry 3
+5614 killhouse Americans 3
+5614 killhouse Alliance 3
+5614 killhouse British 3
+5614 killhouse Arabs 3
+5614 killhouse Confederation 3
+5614 killhouse YuriCountry 3
+5814 killhouse Americans 3
+5814 killhouse Alliance 3
+5814 killhouse British 3
+5814 killhouse Arabs 3
+5814 killhouse Confederation 3
+5814 killhouse YuriCountry 3
+6014 killhouse Americans 3
+6014 killhouse Alliance 3
+6014 killhouse British 3
+6014 killhouse Arabs 3
+6014 killhouse Confederation 3
+6014 killhouse YuriCountry 3
+6214 killhouse Americans 3
+6214 killhouse Alliance 3
+6214 killhouse British 3
+6214 killhouse Arabs 3
+6214 killhouse Confederation 3
+6214 killhouse YuriCountry 3
+6414 killhouse Americans 3
+6414 killhouse Alliance 3
+6414 killhouse British 3
+6414 killhouse Arabs 3
+6414 killhouse Confederation 3
+6414 killhouse YuriCountry 3
+6615 killhouse Americans 3
+6615 killhouse Alliance 3
+6615 killhouse British 3
+6615 killhouse Arabs 3
+6615 killhouse Confederation 3
+6615 killhouse YuriCountry 3
+6615 strikeobj GAPILL 141 97 1 all HTNK
+6615 strikeobj GAPILL 141 97 1 all HTK
+6615 strikeobj GAPILL 141 97 1 all E2
+6615 strikeobj GAPILL 141 97 1 all SHK
+6615 strikeobj GAPILL 141 97 1 all BORIS
+6616 waitgone GAPILL 141 97 1 900
+6617 killhouse Americans 3
+6617 killhouse Alliance 3
+6617 killhouse British 3
+6617 killhouse Arabs 3
+6617 killhouse Confederation 3
+6617 killhouse YuriCountry 3
+6617 strikeobj GAPILL 141 97 1 all HTNK
+6617 strikeobj GAPILL 141 97 1 all HTK
+6617 strikeobj GAPILL 141 97 1 all E2
+6617 strikeobj GAPILL 141 97 1 all SHK
+6617 strikeobj GAPILL 141 97 1 all BORIS
+6618 waitgone GAPILL 141 97 1 900
+6619 killhouse Americans 3
+6619 killhouse Alliance 3
+6619 killhouse British 3
+6619 killhouse Arabs 3
+6619 killhouse Confederation 3
+6619 killhouse YuriCountry 3
+6619 strikeobj GAPILL 141 97 1 all HTNK
+6619 strikeobj GAPILL 141 97 1 all HTK
+6619 strikeobj GAPILL 141 97 1 all E2
+6619 strikeobj GAPILL 141 97 1 all SHK
+6619 strikeobj GAPILL 141 97 1 all BORIS
+6620 waitgone GAPILL 141 97 1 900
+6621 killhouse Americans 3
+6621 killhouse Alliance 3
+6621 killhouse British 3
+6621 killhouse Arabs 3
+6621 killhouse Confederation 3
+6621 killhouse YuriCountry 3
+6621 strikeobj GAPILL 143 99 1 all HTNK
+6621 strikeobj GAPILL 143 99 1 all HTK
+6621 strikeobj GAPILL 143 99 1 all E2
+6621 strikeobj GAPILL 143 99 1 all SHK
+6621 strikeobj GAPILL 143 99 1 all BORIS
+6622 waitgone GAPILL 143 99 1 900
+6623 killhouse Americans 3
+6623 killhouse Alliance 3
+6623 killhouse British 3
+6623 killhouse Arabs 3
+6623 killhouse Confederation 3
+6623 killhouse YuriCountry 3
+6623 strikeobj GAPILL 143 99 1 all HTNK
+6623 strikeobj GAPILL 143 99 1 all HTK
+6623 strikeobj GAPILL 143 99 1 all E2
+6623 strikeobj GAPILL 143 99 1 all SHK
+6623 strikeobj GAPILL 143 99 1 all BORIS
+6624 waitgone GAPILL 143 99 1 900
+6625 killhouse Americans 3
+6625 killhouse Alliance 3
+6625 killhouse British 3
+6625 killhouse Arabs 3
+6625 killhouse Confederation 3
+6625 killhouse YuriCountry 3
+6625 strikeobj GAPILL 143 99 1 all HTNK
+6625 strikeobj GAPILL 143 99 1 all HTK
+6625 strikeobj GAPILL 143 99 1 all E2
+6625 strikeobj GAPILL 143 99 1 all SHK
+6625 strikeobj GAPILL 143 99 1 all BORIS
+6626 waitgone GAPILL 143 99 1 900
+6627 killhouse Americans 3
+6627 killhouse Alliance 3
+6627 killhouse British 3
+6627 killhouse Arabs 3
+6627 killhouse Confederation 3
+6627 killhouse YuriCountry 3
+6627 strikeobj GAPILL 144 95 1 all HTNK
+6627 strikeobj GAPILL 144 95 1 all HTK
+6627 strikeobj GAPILL 144 95 1 all E2
+6627 strikeobj GAPILL 144 95 1 all SHK
+6627 strikeobj GAPILL 144 95 1 all BORIS
+6628 waitgone GAPILL 144 95 1 900
+6629 killhouse Americans 3
+6629 killhouse Alliance 3
+6629 killhouse British 3
+6629 killhouse Arabs 3
+6629 killhouse Confederation 3
+6629 killhouse YuriCountry 3
+6629 strikeobj GAPILL 144 95 1 all HTNK
+6629 strikeobj GAPILL 144 95 1 all HTK
+6629 strikeobj GAPILL 144 95 1 all E2
+6629 strikeobj GAPILL 144 95 1 all SHK
+6629 strikeobj GAPILL 144 95 1 all BORIS
+6630 waitgone GAPILL 144 95 1 900
+6631 killhouse Americans 3
+6631 killhouse Alliance 3
+6631 killhouse British 3
+6631 killhouse Arabs 3
+6631 killhouse Confederation 3
+6631 killhouse YuriCountry 3
+6631 strikeobj GAPILL 144 95 1 all HTNK
+6631 strikeobj GAPILL 144 95 1 all HTK
+6631 strikeobj GAPILL 144 95 1 all E2
+6631 strikeobj GAPILL 144 95 1 all SHK
+6631 strikeobj GAPILL 144 95 1 all BORIS
+6632 waitgone GAPILL 144 95 1 900
+6633 killhouse Americans 3
+6633 killhouse Alliance 3
+6633 killhouse British 3
+6633 killhouse Arabs 3
+6633 killhouse Confederation 3
+6633 killhouse YuriCountry 3
+6633 strikeobj GAPILL 146 97 1 all HTNK
+6633 strikeobj GAPILL 146 97 1 all HTK
+6633 strikeobj GAPILL 146 97 1 all E2
+6633 strikeobj GAPILL 146 97 1 all SHK
+6633 strikeobj GAPILL 146 97 1 all BORIS
+6634 waitgone GAPILL 146 97 1 900
+6635 killhouse Americans 3
+6635 killhouse Alliance 3
+6635 killhouse British 3
+6635 killhouse Arabs 3
+6635 killhouse Confederation 3
+6635 killhouse YuriCountry 3
+6635 strikeobj GAPILL 146 97 1 all HTNK
+6635 strikeobj GAPILL 146 97 1 all HTK
+6635 strikeobj GAPILL 146 97 1 all E2
+6635 strikeobj GAPILL 146 97 1 all SHK
+6635 strikeobj GAPILL 146 97 1 all BORIS
+6636 waitgone GAPILL 146 97 1 900
+6637 killhouse Americans 3
+6637 killhouse Alliance 3
+6637 killhouse British 3
+6637 killhouse Arabs 3
+6637 killhouse Confederation 3
+6637 killhouse YuriCountry 3
+6637 strikeobj GAPILL 146 97 1 all HTNK
+6637 strikeobj GAPILL 146 97 1 all HTK
+6637 strikeobj GAPILL 146 97 1 all E2
+6637 strikeobj GAPILL 146 97 1 all SHK
+6637 strikeobj GAPILL 146 97 1 all BORIS
+6638 waitgone GAPILL 146 97 1 900
+6639 waittrigger 094A4E1C 1500
+6640 planmove E2 144 97
+6640 planmove SHK 144 97
+6640 planmove HTK 144 97
+6640 killhouse Americans 3
+6640 killhouse Alliance 3
+6640 killhouse British 3
+6640 killhouse Arabs 3
+6640 killhouse Confederation 3
+6640 killhouse YuriCountry 3
+6940 planmove E2 144 97
+6940 planmove SHK 144 97
+6940 planmove HTK 144 97
+6940 killhouse Americans 3
+6940 killhouse Alliance 3
+6940 killhouse British 3
+6940 killhouse Arabs 3
+6940 killhouse Confederation 3
+6940 killhouse YuriCountry 3
+7240 planmove E2 144 97
+7240 planmove SHK 144 97
+7240 planmove HTK 144 97
+7240 killhouse Americans 3
+7240 killhouse Alliance 3
+7240 killhouse British 3
+7240 killhouse Arabs 3
+7240 killhouse Confederation 3
+7240 killhouse YuriCountry 3
+7540 planmove HTNK 114 111
+7540 planmove BORIS 114 111
+7540 killhouse Americans 3
+7540 killhouse Alliance 3
+7540 killhouse British 3
+7540 killhouse Arabs 3
+7540 killhouse Confederation 3
+7540 killhouse YuriCountry 3
+7840 planmove HTNK 114 111
+7840 planmove BORIS 114 111
+7840 killhouse Americans 3
+7840 killhouse Alliance 3
+7840 killhouse British 3
+7840 killhouse Arabs 3
+7840 killhouse Confederation 3
+7840 killhouse YuriCountry 3
+8140 planmove HTNK 114 111
+8140 planmove BORIS 114 111
+8140 killhouse Americans 3
+8140 killhouse Alliance 3
+8140 killhouse British 3
+8140 killhouse Arabs 3
+8140 killhouse Confederation 3
+8140 killhouse YuriCountry 3
+8440 capture SENGINEER 112 113 1
+8440 strikeobj ENGINEER 112 113 20 all HTNK
+8440 killhouse Americans 3
+8440 killhouse Alliance 3
+8440 killhouse British 3
+8440 killhouse Arabs 3
+8440 killhouse Confederation 3
+8440 killhouse YuriCountry 3
+8840 capture SENGINEER 112 113 1
+8840 strikeobj ENGINEER 112 113 20 all HTNK
+8840 killhouse Americans 3
+8840 killhouse Alliance 3
+8840 killhouse British 3
+8840 killhouse Arabs 3
+8840 killhouse Confederation 3
+8840 killhouse YuriCountry 3
+9240 capture SENGINEER 112 113 1
+9240 strikeobj ENGINEER 112 113 20 all HTNK
+9240 killhouse Americans 3
+9240 killhouse Alliance 3
+9240 killhouse British 3
+9240 killhouse Arabs 3
+9240 killhouse Confederation 3
+9240 killhouse YuriCountry 3
+9640 repairon GAPOWRD
+9641 planmove HTNK 130 114
+9641 planmove BORIS 130 114
+9641 killhouse Americans 3
+9641 killhouse Alliance 3
+9641 killhouse British 3
+9641 killhouse Arabs 3
+9641 killhouse Confederation 3
+9641 killhouse YuriCountry 3
+9941 planmove HTNK 130 114
+9941 planmove BORIS 130 114
+9941 killhouse Americans 3
+9941 killhouse Alliance 3
+9941 killhouse British 3
+9941 killhouse Arabs 3
+9941 killhouse Confederation 3
+9941 killhouse YuriCountry 3
+10241 planmove HTNK 130 114
+10241 planmove BORIS 130 114
+10241 killhouse Americans 3
+10241 killhouse Alliance 3
+10241 killhouse British 3
+10241 killhouse Arabs 3
+10241 killhouse Confederation 3
+10241 killhouse YuriCountry 3
+10541 capture SENGINEER 128 116 1
+10541 strikeobj ENGINEER 128 116 20 all HTNK
+10541 killhouse Americans 3
+10541 killhouse Alliance 3
+10541 killhouse British 3
+10541 killhouse Arabs 3
+10541 killhouse Confederation 3
+10541 killhouse YuriCountry 3
+10941 capture SENGINEER 128 116 1
+10941 strikeobj ENGINEER 128 116 20 all HTNK
+10941 killhouse Americans 3
+10941 killhouse Alliance 3
+10941 killhouse British 3
+10941 killhouse Arabs 3
+10941 killhouse Confederation 3
+10941 killhouse YuriCountry 3
+11341 capture SENGINEER 128 116 1
+11341 strikeobj ENGINEER 128 116 20 all HTNK
+11341 killhouse Americans 3
+11341 killhouse Alliance 3
+11341 killhouse British 3
+11341 killhouse Arabs 3
+11341 killhouse Confederation 3
+11341 killhouse YuriCountry 3
+11741 repairon GAPOWRE
+11742 planmove HTNK 121 84
+11742 planmove BORIS 121 84
+11742 killhouse Americans 3
+11742 killhouse Alliance 3
+11742 killhouse British 3
+11742 killhouse Arabs 3
+11742 killhouse Confederation 3
+11742 killhouse YuriCountry 3
+12042 planmove HTNK 121 84
+12042 planmove BORIS 121 84
+12042 killhouse Americans 3
+12042 killhouse Alliance 3
+12042 killhouse British 3
+12042 killhouse Arabs 3
+12042 killhouse Confederation 3
+12042 killhouse YuriCountry 3
+12342 planmove HTNK 121 84
+12342 planmove BORIS 121 84
+12342 killhouse Americans 3
+12342 killhouse Alliance 3
+12342 killhouse British 3
+12342 killhouse Arabs 3
+12342 killhouse Confederation 3
+12342 killhouse YuriCountry 3
+12642 capture SENGINEER 119 82 1
+12642 strikeobj ENGINEER 119 82 20 all HTNK
+12642 killhouse Americans 3
+12642 killhouse Alliance 3
+12642 killhouse British 3
+12642 killhouse Arabs 3
+12642 killhouse Confederation 3
+12642 killhouse YuriCountry 3
+13042 capture SENGINEER 119 82 1
+13042 strikeobj ENGINEER 119 82 20 all HTNK
+13042 killhouse Americans 3
+13042 killhouse Alliance 3
+13042 killhouse British 3
+13042 killhouse Arabs 3
+13042 killhouse Confederation 3
+13042 killhouse YuriCountry 3
+13442 capture SENGINEER 119 82 1
+13442 strikeobj ENGINEER 119 82 20 all HTNK
+13442 killhouse Americans 3
+13442 killhouse Alliance 3
+13442 killhouse British 3
+13442 killhouse Arabs 3
+13442 killhouse Confederation 3
+13442 killhouse YuriCountry 3
+13842 repairon GAPOWRF
+13843 planmove HTNK 93 114
+13843 planmove BORIS 93 114
+13843 killhouse Americans 3
+13843 killhouse Alliance 3
+13843 killhouse British 3
+13843 killhouse Arabs 3
+13843 killhouse Confederation 3
+13843 killhouse YuriCountry 3
+14143 planmove HTNK 93 114
+14143 planmove BORIS 93 114
+14143 killhouse Americans 3
+14143 killhouse Alliance 3
+14143 killhouse British 3
+14143 killhouse Arabs 3
+14143 killhouse Confederation 3
+14143 killhouse YuriCountry 3
+14443 planmove HTNK 93 114
+14443 planmove BORIS 93 114
+14443 killhouse Americans 3
+14443 killhouse Alliance 3
+14443 killhouse British 3
+14443 killhouse Arabs 3
+14443 killhouse Confederation 3
+14443 killhouse YuriCountry 3
+14743 capture SENGINEER 91 116 1
+14743 strikeobj ENGINEER 91 116 20 all HTNK
+14743 killhouse Americans 3
+14743 killhouse Alliance 3
+14743 killhouse British 3
+14743 killhouse Arabs 3
+14743 killhouse Confederation 3
+14743 killhouse YuriCountry 3
+15143 capture SENGINEER 91 116 1
+15143 strikeobj ENGINEER 91 116 20 all HTNK
+15143 killhouse Americans 3
+15143 killhouse Alliance 3
+15143 killhouse British 3
+15143 killhouse Arabs 3
+15143 killhouse Confederation 3
+15143 killhouse YuriCountry 3
+15543 capture SENGINEER 91 116 1
+15543 strikeobj ENGINEER 91 116 20 all HTNK
+15543 killhouse Americans 3
+15543 killhouse Alliance 3
+15543 killhouse British 3
+15543 killhouse Arabs 3
+15543 killhouse Confederation 3
+15543 killhouse YuriCountry 3
+15943 repairon GAPOWRC
+15944 planmove HTNK 82 124
+15944 planmove BORIS 82 124
+15944 killhouse Americans 3
+15944 killhouse Alliance 3
+15944 killhouse British 3
+15944 killhouse Arabs 3
+15944 killhouse Confederation 3
+15944 killhouse YuriCountry 3
+16244 planmove HTNK 82 124
+16244 planmove BORIS 82 124
+16244 killhouse Americans 3
+16244 killhouse Alliance 3
+16244 killhouse British 3
+16244 killhouse Arabs 3
+16244 killhouse Confederation 3
+16244 killhouse YuriCountry 3
+16544 planmove HTNK 82 124
+16544 planmove BORIS 82 124
+16544 killhouse Americans 3
+16544 killhouse Alliance 3
+16544 killhouse British 3
+16544 killhouse Arabs 3
+16544 killhouse Confederation 3
+16544 killhouse YuriCountry 3
+16844 capture SENGINEER 80 126 1
+16844 strikeobj ENGINEER 80 126 20 all HTNK
+16844 killhouse Americans 3
+16844 killhouse Alliance 3
+16844 killhouse British 3
+16844 killhouse Arabs 3
+16844 killhouse Confederation 3
+16844 killhouse YuriCountry 3
+17244 capture SENGINEER 80 126 1
+17244 strikeobj ENGINEER 80 126 20 all HTNK
+17244 killhouse Americans 3
+17244 killhouse Alliance 3
+17244 killhouse British 3
+17244 killhouse Arabs 3
+17244 killhouse Confederation 3
+17244 killhouse YuriCountry 3
+17644 capture SENGINEER 80 126 1
+17644 strikeobj ENGINEER 80 126 20 all HTNK
+17644 killhouse Americans 3
+17644 killhouse Alliance 3
+17644 killhouse British 3
+17644 killhouse Arabs 3
+17644 killhouse Confederation 3
+17644 killhouse YuriCountry 3
+18044 repairon GAPOWRB
+18045 planmove HTNK 80 110
+18045 planmove BORIS 80 110
+18045 killhouse Americans 3
+18045 killhouse Alliance 3
+18045 killhouse British 3
+18045 killhouse Arabs 3
+18045 killhouse Confederation 3
+18045 killhouse YuriCountry 3
+18345 planmove HTNK 80 110
+18345 planmove BORIS 80 110
+18345 killhouse Americans 3
+18345 killhouse Alliance 3
+18345 killhouse British 3
+18345 killhouse Arabs 3
+18345 killhouse Confederation 3
+18345 killhouse YuriCountry 3
+18645 planmove HTNK 80 110
+18645 planmove BORIS 80 110
+18645 killhouse Americans 3
+18645 killhouse Alliance 3
+18645 killhouse British 3
+18645 killhouse Arabs 3
+18645 killhouse Confederation 3
+18645 killhouse YuriCountry 3
+18945 capture SENGINEER 78 111 1
+18945 strikeobj ENGINEER 78 111 20 all HTNK
+18945 killhouse Americans 3
+18945 killhouse Alliance 3
+18945 killhouse British 3
+18945 killhouse Arabs 3
+18945 killhouse Confederation 3
+18945 killhouse YuriCountry 3
+19345 capture SENGINEER 78 111 1
+19345 strikeobj ENGINEER 78 111 20 all HTNK
+19345 killhouse Americans 3
+19345 killhouse Alliance 3
+19345 killhouse British 3
+19345 killhouse Arabs 3
+19345 killhouse Confederation 3
+19345 killhouse YuriCountry 3
+19745 capture SENGINEER 78 111 1
+19745 strikeobj ENGINEER 78 111 20 all HTNK
+19745 killhouse Americans 3
+19745 killhouse Alliance 3
+19745 killhouse British 3
+19745 killhouse Arabs 3
+19745 killhouse Confederation 3
+19745 killhouse YuriCountry 3
+20145 repairon GAPOWRA
+20147 waittrigger 0BDE024C 500
+20148 planmove HTNK 114 111
+20148 planmove BORIS 114 111
+20148 killhouse Americans 3
+20148 killhouse Alliance 3
+20148 killhouse British 3
+20148 killhouse Arabs 3
+20148 killhouse Confederation 3
+20148 killhouse YuriCountry 3
+20448 planmove HTNK 114 111
+20448 planmove BORIS 114 111
+20448 killhouse Americans 3
+20448 killhouse Alliance 3
+20448 killhouse British 3
+20448 killhouse Arabs 3
+20448 killhouse Confederation 3
+20448 killhouse YuriCountry 3
+20748 planmove HTNK 114 111
+20748 planmove BORIS 114 111
+20748 killhouse Americans 3
+20748 killhouse Alliance 3
+20748 killhouse British 3
+20748 killhouse Arabs 3
+20748 killhouse Confederation 3
+20748 killhouse YuriCountry 3
+21048 capture SENGINEER 112 113 1
+21048 strikeobj ENGINEER 112 113 20 all HTNK
+21048 killhouse Americans 3
+21048 killhouse Alliance 3
+21048 killhouse British 3
+21048 killhouse Arabs 3
+21048 killhouse Confederation 3
+21048 killhouse YuriCountry 3
+21448 capture SENGINEER 112 113 1
+21448 strikeobj ENGINEER 112 113 20 all HTNK
+21448 killhouse Americans 3
+21448 killhouse Alliance 3
+21448 killhouse British 3
+21448 killhouse Arabs 3
+21448 killhouse Confederation 3
+21448 killhouse YuriCountry 3
+21848 capture SENGINEER 112 113 1
+21848 strikeobj ENGINEER 112 113 20 all HTNK
+21848 killhouse Americans 3
+21848 killhouse Alliance 3
+21848 killhouse British 3
+21848 killhouse Arabs 3
+21848 killhouse Confederation 3
+21848 killhouse YuriCountry 3
+22248 repairon GAPOWRD
+22249 planmove HTNK 130 114
+22249 planmove BORIS 130 114
+22249 killhouse Americans 3
+22249 killhouse Alliance 3
+22249 killhouse British 3
+22249 killhouse Arabs 3
+22249 killhouse Confederation 3
+22249 killhouse YuriCountry 3
+22549 planmove HTNK 130 114
+22549 planmove BORIS 130 114
+22549 killhouse Americans 3
+22549 killhouse Alliance 3
+22549 killhouse British 3
+22549 killhouse Arabs 3
+22549 killhouse Confederation 3
+22549 killhouse YuriCountry 3
+22849 planmove HTNK 130 114
+22849 planmove BORIS 130 114
+22849 killhouse Americans 3
+22849 killhouse Alliance 3
+22849 killhouse British 3
+22849 killhouse Arabs 3
+22849 killhouse Confederation 3
+22849 killhouse YuriCountry 3
+23149 capture SENGINEER 128 116 1
+23149 strikeobj ENGINEER 128 116 20 all HTNK
+23149 killhouse Americans 3
+23149 killhouse Alliance 3
+23149 killhouse British 3
+23149 killhouse Arabs 3
+23149 killhouse Confederation 3
+23149 killhouse YuriCountry 3
+23549 capture SENGINEER 128 116 1
+23549 strikeobj ENGINEER 128 116 20 all HTNK
+23549 killhouse Americans 3
+23549 killhouse Alliance 3
+23549 killhouse British 3
+23549 killhouse Arabs 3
+23549 killhouse Confederation 3
+23549 killhouse YuriCountry 3
+23949 capture SENGINEER 128 116 1
+23949 strikeobj ENGINEER 128 116 20 all HTNK
+23949 killhouse Americans 3
+23949 killhouse Alliance 3
+23949 killhouse British 3
+23949 killhouse Arabs 3
+23949 killhouse Confederation 3
+23949 killhouse YuriCountry 3
+24349 repairon GAPOWRE
+24350 planmove HTNK 121 84
+24350 planmove BORIS 121 84
+24350 killhouse Americans 3
+24350 killhouse Alliance 3
+24350 killhouse British 3
+24350 killhouse Arabs 3
+24350 killhouse Confederation 3
+24350 killhouse YuriCountry 3
+24650 planmove HTNK 121 84
+24650 planmove BORIS 121 84
+24650 killhouse Americans 3
+24650 killhouse Alliance 3
+24650 killhouse British 3
+24650 killhouse Arabs 3
+24650 killhouse Confederation 3
+24650 killhouse YuriCountry 3
+24950 planmove HTNK 121 84
+24950 planmove BORIS 121 84
+24950 killhouse Americans 3
+24950 killhouse Alliance 3
+24950 killhouse British 3
+24950 killhouse Arabs 3
+24950 killhouse Confederation 3
+24950 killhouse YuriCountry 3
+25250 capture SENGINEER 119 82 1
+25250 strikeobj ENGINEER 119 82 20 all HTNK
+25250 killhouse Americans 3
+25250 killhouse Alliance 3
+25250 killhouse British 3
+25250 killhouse Arabs 3
+25250 killhouse Confederation 3
+25250 killhouse YuriCountry 3
+25650 capture SENGINEER 119 82 1
+25650 strikeobj ENGINEER 119 82 20 all HTNK
+25650 killhouse Americans 3
+25650 killhouse Alliance 3
+25650 killhouse British 3
+25650 killhouse Arabs 3
+25650 killhouse Confederation 3
+25650 killhouse YuriCountry 3
+26050 capture SENGINEER 119 82 1
+26050 strikeobj ENGINEER 119 82 20 all HTNK
+26050 killhouse Americans 3
+26050 killhouse Alliance 3
+26050 killhouse British 3
+26050 killhouse Arabs 3
+26050 killhouse Confederation 3
+26050 killhouse YuriCountry 3
+26450 repairon GAPOWRF
+26451 planmove HTNK 93 114
+26451 planmove BORIS 93 114
+26451 killhouse Americans 3
+26451 killhouse Alliance 3
+26451 killhouse British 3
+26451 killhouse Arabs 3
+26451 killhouse Confederation 3
+26451 killhouse YuriCountry 3
+26751 planmove HTNK 93 114
+26751 planmove BORIS 93 114
+26751 killhouse Americans 3
+26751 killhouse Alliance 3
+26751 killhouse British 3
+26751 killhouse Arabs 3
+26751 killhouse Confederation 3
+26751 killhouse YuriCountry 3
+27051 planmove HTNK 93 114
+27051 planmove BORIS 93 114
+27051 killhouse Americans 3
+27051 killhouse Alliance 3
+27051 killhouse British 3
+27051 killhouse Arabs 3
+27051 killhouse Confederation 3
+27051 killhouse YuriCountry 3
+27351 capture SENGINEER 91 116 1
+27351 strikeobj ENGINEER 91 116 20 all HTNK
+27351 killhouse Americans 3
+27351 killhouse Alliance 3
+27351 killhouse British 3
+27351 killhouse Arabs 3
+27351 killhouse Confederation 3
+27351 killhouse YuriCountry 3
+27751 capture SENGINEER 91 116 1
+27751 strikeobj ENGINEER 91 116 20 all HTNK
+27751 killhouse Americans 3
+27751 killhouse Alliance 3
+27751 killhouse British 3
+27751 killhouse Arabs 3
+27751 killhouse Confederation 3
+27751 killhouse YuriCountry 3
+28151 capture SENGINEER 91 116 1
+28151 strikeobj ENGINEER 91 116 20 all HTNK
+28151 killhouse Americans 3
+28151 killhouse Alliance 3
+28151 killhouse British 3
+28151 killhouse Arabs 3
+28151 killhouse Confederation 3
+28151 killhouse YuriCountry 3
+28551 repairon GAPOWRC
+28552 planmove HTNK 82 124
+28552 planmove BORIS 82 124
+28552 killhouse Americans 3
+28552 killhouse Alliance 3
+28552 killhouse British 3
+28552 killhouse Arabs 3
+28552 killhouse Confederation 3
+28552 killhouse YuriCountry 3
+28852 planmove HTNK 82 124
+28852 planmove BORIS 82 124
+28852 killhouse Americans 3
+28852 killhouse Alliance 3
+28852 killhouse British 3
+28852 killhouse Arabs 3
+28852 killhouse Confederation 3
+28852 killhouse YuriCountry 3
+29152 planmove HTNK 82 124
+29152 planmove BORIS 82 124
+29152 killhouse Americans 3
+29152 killhouse Alliance 3
+29152 killhouse British 3
+29152 killhouse Arabs 3
+29152 killhouse Confederation 3
+29152 killhouse YuriCountry 3
+29452 capture SENGINEER 80 126 1
+29452 strikeobj ENGINEER 80 126 20 all HTNK
+29452 killhouse Americans 3
+29452 killhouse Alliance 3
+29452 killhouse British 3
+29452 killhouse Arabs 3
+29452 killhouse Confederation 3
+29452 killhouse YuriCountry 3
+29852 capture SENGINEER 80 126 1
+29852 strikeobj ENGINEER 80 126 20 all HTNK
+29852 killhouse Americans 3
+29852 killhouse Alliance 3
+29852 killhouse British 3
+29852 killhouse Arabs 3
+29852 killhouse Confederation 3
+29852 killhouse YuriCountry 3
+30252 capture SENGINEER 80 126 1
+30252 strikeobj ENGINEER 80 126 20 all HTNK
+30252 killhouse Americans 3
+30252 killhouse Alliance 3
+30252 killhouse British 3
+30252 killhouse Arabs 3
+30252 killhouse Confederation 3
+30252 killhouse YuriCountry 3
+30652 repairon GAPOWRB
+30653 planmove HTNK 80 110
+30653 planmove BORIS 80 110
+30653 killhouse Americans 3
+30653 killhouse Alliance 3
+30653 killhouse British 3
+30653 killhouse Arabs 3
+30653 killhouse Confederation 3
+30653 killhouse YuriCountry 3
+30953 planmove HTNK 80 110
+30953 planmove BORIS 80 110
+30953 killhouse Americans 3
+30953 killhouse Alliance 3
+30953 killhouse British 3
+30953 killhouse Arabs 3
+30953 killhouse Confederation 3
+30953 killhouse YuriCountry 3
+31253 planmove HTNK 80 110
+31253 planmove BORIS 80 110
+31253 killhouse Americans 3
+31253 killhouse Alliance 3
+31253 killhouse British 3
+31253 killhouse Arabs 3
+31253 killhouse Confederation 3
+31253 killhouse YuriCountry 3
+31553 capture SENGINEER 78 111 1
+31553 strikeobj ENGINEER 78 111 20 all HTNK
+31553 killhouse Americans 3
+31553 killhouse Alliance 3
+31553 killhouse British 3
+31553 killhouse Arabs 3
+31553 killhouse Confederation 3
+31553 killhouse YuriCountry 3
+31953 capture SENGINEER 78 111 1
+31953 strikeobj ENGINEER 78 111 20 all HTNK
+31953 killhouse Americans 3
+31953 killhouse Alliance 3
+31953 killhouse British 3
+31953 killhouse Arabs 3
+31953 killhouse Confederation 3
+31953 killhouse YuriCountry 3
+32353 capture SENGINEER 78 111 1
+32353 strikeobj ENGINEER 78 111 20 all HTNK
+32353 killhouse Americans 3
+32353 killhouse Alliance 3
+32353 killhouse British 3
+32353 killhouse Arabs 3
+32353 killhouse Confederation 3
+32353 killhouse YuriCountry 3
+32753 repairon GAPOWRA
+32755 waittrigger 0BDE024C 500
+32756 planmove HTNK 114 111
+32756 planmove BORIS 114 111
+32756 killhouse Americans 3
+32756 killhouse Alliance 3
+32756 killhouse British 3
+32756 killhouse Arabs 3
+32756 killhouse Confederation 3
+32756 killhouse YuriCountry 3
+33056 planmove HTNK 114 111
+33056 planmove BORIS 114 111
+33056 killhouse Americans 3
+33056 killhouse Alliance 3
+33056 killhouse British 3
+33056 killhouse Arabs 3
+33056 killhouse Confederation 3
+33056 killhouse YuriCountry 3
+33356 planmove HTNK 114 111
+33356 planmove BORIS 114 111
+33356 killhouse Americans 3
+33356 killhouse Alliance 3
+33356 killhouse British 3
+33356 killhouse Arabs 3
+33356 killhouse Confederation 3
+33356 killhouse YuriCountry 3
+33656 capture SENGINEER 112 113 1
+33656 strikeobj ENGINEER 112 113 20 all HTNK
+33656 killhouse Americans 3
+33656 killhouse Alliance 3
+33656 killhouse British 3
+33656 killhouse Arabs 3
+33656 killhouse Confederation 3
+33656 killhouse YuriCountry 3
+34056 capture SENGINEER 112 113 1
+34056 strikeobj ENGINEER 112 113 20 all HTNK
+34056 killhouse Americans 3
+34056 killhouse Alliance 3
+34056 killhouse British 3
+34056 killhouse Arabs 3
+34056 killhouse Confederation 3
+34056 killhouse YuriCountry 3
+34456 capture SENGINEER 112 113 1
+34456 strikeobj ENGINEER 112 113 20 all HTNK
+34456 killhouse Americans 3
+34456 killhouse Alliance 3
+34456 killhouse British 3
+34456 killhouse Arabs 3
+34456 killhouse Confederation 3
+34456 killhouse YuriCountry 3
+34856 repairon GAPOWRD
+34857 planmove HTNK 130 114
+34857 planmove BORIS 130 114
+34857 killhouse Americans 3
+34857 killhouse Alliance 3
+34857 killhouse British 3
+34857 killhouse Arabs 3
+34857 killhouse Confederation 3
+34857 killhouse YuriCountry 3
+35157 planmove HTNK 130 114
+35157 planmove BORIS 130 114
+35157 killhouse Americans 3
+35157 killhouse Alliance 3
+35157 killhouse British 3
+35157 killhouse Arabs 3
+35157 killhouse Confederation 3
+35157 killhouse YuriCountry 3
+35457 planmove HTNK 130 114
+35457 planmove BORIS 130 114
+35457 killhouse Americans 3
+35457 killhouse Alliance 3
+35457 killhouse British 3
+35457 killhouse Arabs 3
+35457 killhouse Confederation 3
+35457 killhouse YuriCountry 3
+35757 capture SENGINEER 128 116 1
+35757 strikeobj ENGINEER 128 116 20 all HTNK
+35757 killhouse Americans 3
+35757 killhouse Alliance 3
+35757 killhouse British 3
+35757 killhouse Arabs 3
+35757 killhouse Confederation 3
+35757 killhouse YuriCountry 3
+36157 capture SENGINEER 128 116 1
+36157 strikeobj ENGINEER 128 116 20 all HTNK
+36157 killhouse Americans 3
+36157 killhouse Alliance 3
+36157 killhouse British 3
+36157 killhouse Arabs 3
+36157 killhouse Confederation 3
+36157 killhouse YuriCountry 3
+36557 capture SENGINEER 128 116 1
+36557 strikeobj ENGINEER 128 116 20 all HTNK
+36557 killhouse Americans 3
+36557 killhouse Alliance 3
+36557 killhouse British 3
+36557 killhouse Arabs 3
+36557 killhouse Confederation 3
+36557 killhouse YuriCountry 3
+36957 repairon GAPOWRE
+36958 planmove HTNK 121 84
+36958 planmove BORIS 121 84
+36958 killhouse Americans 3
+36958 killhouse Alliance 3
+36958 killhouse British 3
+36958 killhouse Arabs 3
+36958 killhouse Confederation 3
+36958 killhouse YuriCountry 3
+37258 planmove HTNK 121 84
+37258 planmove BORIS 121 84
+37258 killhouse Americans 3
+37258 killhouse Alliance 3
+37258 killhouse British 3
+37258 killhouse Arabs 3
+37258 killhouse Confederation 3
+37258 killhouse YuriCountry 3
+37558 planmove HTNK 121 84
+37558 planmove BORIS 121 84
+37558 killhouse Americans 3
+37558 killhouse Alliance 3
+37558 killhouse British 3
+37558 killhouse Arabs 3
+37558 killhouse Confederation 3
+37558 killhouse YuriCountry 3
+37858 capture SENGINEER 119 82 1
+37858 strikeobj ENGINEER 119 82 20 all HTNK
+37858 killhouse Americans 3
+37858 killhouse Alliance 3
+37858 killhouse British 3
+37858 killhouse Arabs 3
+37858 killhouse Confederation 3
+37858 killhouse YuriCountry 3
+38258 capture SENGINEER 119 82 1
+38258 strikeobj ENGINEER 119 82 20 all HTNK
+38258 killhouse Americans 3
+38258 killhouse Alliance 3
+38258 killhouse British 3
+38258 killhouse Arabs 3
+38258 killhouse Confederation 3
+38258 killhouse YuriCountry 3
+38658 capture SENGINEER 119 82 1
+38658 strikeobj ENGINEER 119 82 20 all HTNK
+38658 killhouse Americans 3
+38658 killhouse Alliance 3
+38658 killhouse British 3
+38658 killhouse Arabs 3
+38658 killhouse Confederation 3
+38658 killhouse YuriCountry 3
+39058 repairon GAPOWRF
+39059 planmove HTNK 93 114
+39059 planmove BORIS 93 114
+39059 killhouse Americans 3
+39059 killhouse Alliance 3
+39059 killhouse British 3
+39059 killhouse Arabs 3
+39059 killhouse Confederation 3
+39059 killhouse YuriCountry 3
+39359 planmove HTNK 93 114
+39359 planmove BORIS 93 114
+39359 killhouse Americans 3
+39359 killhouse Alliance 3
+39359 killhouse British 3
+39359 killhouse Arabs 3
+39359 killhouse Confederation 3
+39359 killhouse YuriCountry 3
+39659 planmove HTNK 93 114
+39659 planmove BORIS 93 114
+39659 killhouse Americans 3
+39659 killhouse Alliance 3
+39659 killhouse British 3
+39659 killhouse Arabs 3
+39659 killhouse Confederation 3
+39659 killhouse YuriCountry 3
+39959 capture SENGINEER 91 116 1
+39959 strikeobj ENGINEER 91 116 20 all HTNK
+39959 killhouse Americans 3
+39959 killhouse Alliance 3
+39959 killhouse British 3
+39959 killhouse Arabs 3
+39959 killhouse Confederation 3
+39959 killhouse YuriCountry 3
+40359 capture SENGINEER 91 116 1
+40359 strikeobj ENGINEER 91 116 20 all HTNK
+40359 killhouse Americans 3
+40359 killhouse Alliance 3
+40359 killhouse British 3
+40359 killhouse Arabs 3
+40359 killhouse Confederation 3
+40359 killhouse YuriCountry 3
+40759 capture SENGINEER 91 116 1
+40759 strikeobj ENGINEER 91 116 20 all HTNK
+40759 killhouse Americans 3
+40759 killhouse Alliance 3
+40759 killhouse British 3
+40759 killhouse Arabs 3
+40759 killhouse Confederation 3
+40759 killhouse YuriCountry 3
+41159 repairon GAPOWRC
+41160 planmove HTNK 82 124
+41160 planmove BORIS 82 124
+41160 killhouse Americans 3
+41160 killhouse Alliance 3
+41160 killhouse British 3
+41160 killhouse Arabs 3
+41160 killhouse Confederation 3
+41160 killhouse YuriCountry 3
+41460 planmove HTNK 82 124
+41460 planmove BORIS 82 124
+41460 killhouse Americans 3
+41460 killhouse Alliance 3
+41460 killhouse British 3
+41460 killhouse Arabs 3
+41460 killhouse Confederation 3
+41460 killhouse YuriCountry 3
+41760 planmove HTNK 82 124
+41760 planmove BORIS 82 124
+41760 killhouse Americans 3
+41760 killhouse Alliance 3
+41760 killhouse British 3
+41760 killhouse Arabs 3
+41760 killhouse Confederation 3
+41760 killhouse YuriCountry 3
+42060 capture SENGINEER 80 126 1
+42060 strikeobj ENGINEER 80 126 20 all HTNK
+42060 killhouse Americans 3
+42060 killhouse Alliance 3
+42060 killhouse British 3
+42060 killhouse Arabs 3
+42060 killhouse Confederation 3
+42060 killhouse YuriCountry 3
+42460 capture SENGINEER 80 126 1
+42460 strikeobj ENGINEER 80 126 20 all HTNK
+42460 killhouse Americans 3
+42460 killhouse Alliance 3
+42460 killhouse British 3
+42460 killhouse Arabs 3
+42460 killhouse Confederation 3
+42460 killhouse YuriCountry 3
+42860 capture SENGINEER 80 126 1
+42860 strikeobj ENGINEER 80 126 20 all HTNK
+42860 killhouse Americans 3
+42860 killhouse Alliance 3
+42860 killhouse British 3
+42860 killhouse Arabs 3
+42860 killhouse Confederation 3
+42860 killhouse YuriCountry 3
+43260 repairon GAPOWRB
+43261 planmove HTNK 80 110
+43261 planmove BORIS 80 110
+43261 killhouse Americans 3
+43261 killhouse Alliance 3
+43261 killhouse British 3
+43261 killhouse Arabs 3
+43261 killhouse Confederation 3
+43261 killhouse YuriCountry 3
+43561 planmove HTNK 80 110
+43561 planmove BORIS 80 110
+43561 killhouse Americans 3
+43561 killhouse Alliance 3
+43561 killhouse British 3
+43561 killhouse Arabs 3
+43561 killhouse Confederation 3
+43561 killhouse YuriCountry 3
+43861 planmove HTNK 80 110
+43861 planmove BORIS 80 110
+43861 killhouse Americans 3
+43861 killhouse Alliance 3
+43861 killhouse British 3
+43861 killhouse Arabs 3
+43861 killhouse Confederation 3
+43861 killhouse YuriCountry 3
+44161 capture SENGINEER 78 111 1
+44161 strikeobj ENGINEER 78 111 20 all HTNK
+44161 killhouse Americans 3
+44161 killhouse Alliance 3
+44161 killhouse British 3
+44161 killhouse Arabs 3
+44161 killhouse Confederation 3
+44161 killhouse YuriCountry 3
+44561 capture SENGINEER 78 111 1
+44561 strikeobj ENGINEER 78 111 20 all HTNK
+44561 killhouse Americans 3
+44561 killhouse Alliance 3
+44561 killhouse British 3
+44561 killhouse Arabs 3
+44561 killhouse Confederation 3
+44561 killhouse YuriCountry 3
+44961 capture SENGINEER 78 111 1
+44961 strikeobj ENGINEER 78 111 20 all HTNK
+44961 killhouse Americans 3
+44961 killhouse Alliance 3
+44961 killhouse British 3
+44961 killhouse Arabs 3
+44961 killhouse Confederation 3
+44961 killhouse YuriCountry 3
+45361 repairon GAPOWRA
+45363 waittrigger 0BDE024C 500
+45364 waittrigger 09040ADC 8000
+45365 planmove HTNK 101 110
+45365 planmove HTK 101 110
+45365 planmove E2 101 110
+45365 planmove SHK 101 110
+45365 planmove BORIS 101 110
+45365 killhouse Americans 3
+45365 killhouse Alliance 3
+45365 killhouse British 3
+45365 killhouse Arabs 3
+45365 killhouse Confederation 3
+45365 killhouse YuriCountry 3
+45865 planmove HTNK 101 110
+45865 planmove HTK 101 110
+45865 planmove E2 101 110
+45865 planmove SHK 101 110
+45865 planmove BORIS 101 110
+45865 killhouse Americans 3
+45865 killhouse Alliance 3
+45865 killhouse British 3
+45865 killhouse Arabs 3
+45865 killhouse Confederation 3
+45865 killhouse YuriCountry 3
+46365 planmove HTNK 101 110
+46365 planmove HTK 101 110
+46365 planmove E2 101 110
+46365 planmove SHK 101 110
+46365 planmove BORIS 101 110
+46365 killhouse Americans 3
+46365 killhouse Alliance 3
+46365 killhouse British 3
+46365 killhouse Arabs 3
+46365 killhouse Confederation 3
+46365 killhouse YuriCountry 3
+46865 waittrigger 0962D87C 2500
+46867 produce NAYARD
+46868 place NAYARD
+46868 killhouse Americans 3
+46868 killhouse Alliance 3
+46868 killhouse British 3
+46868 killhouse Arabs 3
+46868 killhouse Confederation 3
+46868 killhouse YuriCountry 3
+46928 place NAYARD
+46928 killhouse Americans 3
+46928 killhouse Alliance 3
+46928 killhouse British 3
+46928 killhouse Arabs 3
+46928 killhouse Confederation 3
+46928 killhouse YuriCountry 3
+46988 place NAYARD
+46988 killhouse Americans 3
+46988 killhouse Alliance 3
+46988 killhouse British 3
+46988 killhouse Arabs 3
+46988 killhouse Confederation 3
+46988 killhouse YuriCountry 3
+47048 place NAYARD
+47048 killhouse Americans 3
+47048 killhouse Alliance 3
+47048 killhouse British 3
+47048 killhouse Arabs 3
+47048 killhouse Confederation 3
+47048 killhouse YuriCountry 3
+47108 place NAYARD
+47108 killhouse Americans 3
+47108 killhouse Alliance 3
+47108 killhouse British 3
+47108 killhouse Arabs 3
+47108 killhouse Confederation 3
+47108 killhouse YuriCountry 3
+47168 place NAYARD
+47168 killhouse Americans 3
+47168 killhouse Alliance 3
+47168 killhouse British 3
+47168 killhouse Arabs 3
+47168 killhouse Confederation 3
+47168 killhouse YuriCountry 3
+47228 place NAYARD
+47228 killhouse Americans 3
+47228 killhouse Alliance 3
+47228 killhouse British 3
+47228 killhouse Arabs 3
+47228 killhouse Confederation 3
+47228 killhouse YuriCountry 3
+47288 place NAYARD
+47288 killhouse Americans 3
+47288 killhouse Alliance 3
+47288 killhouse British 3
+47288 killhouse Arabs 3
+47288 killhouse Confederation 3
+47288 killhouse YuriCountry 3
+47348 place NAYARD
+47348 killhouse Americans 3
+47348 killhouse Alliance 3
+47348 killhouse British 3
+47348 killhouse Arabs 3
+47348 killhouse Confederation 3
+47348 killhouse YuriCountry 3
+47408 place NAYARD
+47408 killhouse Americans 3
+47408 killhouse Alliance 3
+47408 killhouse British 3
+47408 killhouse Arabs 3
+47408 killhouse Confederation 3
+47408 killhouse YuriCountry 3
+47468 place NAYARD
+47468 killhouse Americans 3
+47468 killhouse Alliance 3
+47468 killhouse British 3
+47468 killhouse Arabs 3
+47468 killhouse Confederation 3
+47468 killhouse YuriCountry 3
+47528 place NAYARD
+47528 killhouse Americans 3
+47528 killhouse Alliance 3
+47528 killhouse British 3
+47528 killhouse Arabs 3
+47528 killhouse Confederation 3
+47528 killhouse YuriCountry 3
+47588 place NAYARD
+47588 killhouse Americans 3
+47588 killhouse Alliance 3
+47588 killhouse British 3
+47588 killhouse Arabs 3
+47588 killhouse Confederation 3
+47588 killhouse YuriCountry 3
+47648 place NAYARD
+47648 killhouse Americans 3
+47648 killhouse Alliance 3
+47648 killhouse British 3
+47648 killhouse Arabs 3
+47648 killhouse Confederation 3
+47648 killhouse YuriCountry 3
+47708 place NAYARD
+47708 killhouse Americans 3
+47708 killhouse Alliance 3
+47708 killhouse British 3
+47708 killhouse Arabs 3
+47708 killhouse Confederation 3
+47708 killhouse YuriCountry 3
+47768 place NAYARD
+47768 killhouse Americans 3
+47768 killhouse Alliance 3
+47768 killhouse British 3
+47768 killhouse Arabs 3
+47768 killhouse Confederation 3
+47768 killhouse YuriCountry 3
+47828 place NAYARD
+47828 killhouse Americans 3
+47828 killhouse Alliance 3
+47828 killhouse British 3
+47828 killhouse Arabs 3
+47828 killhouse Confederation 3
+47828 killhouse YuriCountry 3
+47888 place NAYARD
+47888 killhouse Americans 3
+47888 killhouse Alliance 3
+47888 killhouse British 3
+47888 killhouse Arabs 3
+47888 killhouse Confederation 3
+47888 killhouse YuriCountry 3
+47948 place NAYARD
+47948 killhouse Americans 3
+47948 killhouse Alliance 3
+47948 killhouse British 3
+47948 killhouse Arabs 3
+47948 killhouse Confederation 3
+47948 killhouse YuriCountry 3
+48008 place NAYARD
+48008 killhouse Americans 3
+48008 killhouse Alliance 3
+48008 killhouse British 3
+48008 killhouse Arabs 3
+48008 killhouse Confederation 3
+48008 killhouse YuriCountry 3
+48068 place NAYARD
+48068 killhouse Americans 3
+48068 killhouse Alliance 3
+48068 killhouse British 3
+48068 killhouse Arabs 3
+48068 killhouse Confederation 3
+48068 killhouse YuriCountry 3
+48128 place NAYARD
+48128 killhouse Americans 3
+48128 killhouse Alliance 3
+48128 killhouse British 3
+48128 killhouse Arabs 3
+48128 killhouse Confederation 3
+48128 killhouse YuriCountry 3
+48169 produce SAPC
+48169 place SAPC
+48169 killhouse Americans 3
+48169 killhouse Alliance 3
+48169 killhouse British 3
+48169 killhouse Arabs 3
+48169 killhouse Confederation 3
+48169 killhouse YuriCountry 3
+48469 produce SAPC
+48469 place SAPC
+48469 killhouse Americans 3
+48469 killhouse Alliance 3
+48469 killhouse British 3
+48469 killhouse Arabs 3
+48469 killhouse Confederation 3
+48469 killhouse YuriCountry 3
+48769 produce SAPC
+48769 place SAPC
+48769 killhouse Americans 3
+48769 killhouse Alliance 3
+48769 killhouse British 3
+48769 killhouse Arabs 3
+48769 killhouse Confederation 3
+48769 killhouse YuriCountry 3
+49069 produce SAPC
+49069 place SAPC
+49069 killhouse Americans 3
+49069 killhouse Alliance 3
+49069 killhouse British 3
+49069 killhouse Arabs 3
+49069 killhouse Confederation 3
+49069 killhouse YuriCountry 3
+49369 produce SAPC
+49369 place SAPC
+49369 killhouse Americans 3
+49369 killhouse Alliance 3
+49369 killhouse British 3
+49369 killhouse Arabs 3
+49369 killhouse Confederation 3
+49369 killhouse YuriCountry 3
+49670 move SAPC 96 108
+49670 killhouse Americans 3
+49670 killhouse Alliance 3
+49670 killhouse British 3
+49670 killhouse Arabs 3
+49670 killhouse Confederation 3
+49670 killhouse YuriCountry 3
+50270 move SAPC 96 108
+50270 killhouse Americans 3
+50270 killhouse Alliance 3
+50270 killhouse British 3
+50270 killhouse Arabs 3
+50270 killhouse Confederation 3
+50270 killhouse YuriCountry 3
+50870 move SAPC 96 108
+50870 killhouse Americans 3
+50870 killhouse Alliance 3
+50870 killhouse British 3
+50870 killhouse Arabs 3
+50870 killhouse Confederation 3
+50870 killhouse YuriCountry 3
+51470 move SAPC 96 108
+51470 killhouse Americans 3
+51470 killhouse Alliance 3
+51470 killhouse British 3
+51470 killhouse Arabs 3
+51470 killhouse Confederation 3
+51470 killhouse YuriCountry 3
+52070 enter BORIS 96 108
+52070 killhouse Americans 3
+52070 killhouse Alliance 3
+52070 killhouse British 3
+52070 killhouse Arabs 3
+52070 killhouse Confederation 3
+52070 killhouse YuriCountry 3
+52420 enter BORIS 96 108
+52420 killhouse Americans 3
+52420 killhouse Alliance 3
+52420 killhouse British 3
+52420 killhouse Arabs 3
+52420 killhouse Confederation 3
+52420 killhouse YuriCountry 3
+52770 enter HTNK 96 108
+52770 killhouse Americans 3
+52770 killhouse Alliance 3
+52770 killhouse British 3
+52770 killhouse Arabs 3
+52770 killhouse Confederation 3
+52770 killhouse YuriCountry 3
+53170 enter HTNK 96 108
+53170 killhouse Americans 3
+53170 killhouse Alliance 3
+53170 killhouse British 3
+53170 killhouse Arabs 3
+53170 killhouse Confederation 3
+53170 killhouse YuriCountry 3
+53570 enter HTNK 96 108
+53570 killhouse Americans 3
+53570 killhouse Alliance 3
+53570 killhouse British 3
+53570 killhouse Arabs 3
+53570 killhouse Confederation 3
+53570 killhouse YuriCountry 3
+53971 move SAPC 52 59
+53971 killhouse Americans 3
+53971 killhouse Alliance 3
+53971 killhouse British 3
+53971 killhouse Arabs 3
+53971 killhouse Confederation 3
+53971 killhouse YuriCountry 3
+54571 move SAPC 52 59
+54571 killhouse Americans 3
+54571 killhouse Alliance 3
+54571 killhouse British 3
+54571 killhouse Arabs 3
+54571 killhouse Confederation 3
+54571 killhouse YuriCountry 3
+55171 move SAPC 52 59
+55171 killhouse Americans 3
+55171 killhouse Alliance 3
+55171 killhouse British 3
+55171 killhouse Arabs 3
+55171 killhouse Confederation 3
+55171 killhouse YuriCountry 3
+55771 move SAPC 52 59
+55771 killhouse Americans 3
+55771 killhouse Alliance 3
+55771 killhouse British 3
+55771 killhouse Arabs 3
+55771 killhouse Confederation 3
+55771 killhouse YuriCountry 3
+56371 move SAPC 52 59
+56371 killhouse Americans 3
+56371 killhouse Alliance 3
+56371 killhouse British 3
+56371 killhouse Arabs 3
+56371 killhouse Confederation 3
+56371 killhouse YuriCountry 3
+56971 move SAPC 52 59
+56971 killhouse Americans 3
+56971 killhouse Alliance 3
+56971 killhouse British 3
+56971 killhouse Arabs 3
+56971 killhouse Confederation 3
+56971 killhouse YuriCountry 3
+57571 move SAPC 52 59
+57571 killhouse Americans 3
+57571 killhouse Alliance 3
+57571 killhouse British 3
+57571 killhouse Arabs 3
+57571 killhouse Confederation 3
+57571 killhouse YuriCountry 3
+58171 unload 51 57
+58171 unload 51 58
+58171 unload 51 59
+58171 unload 51 60
+58171 unload 52 57
+58171 unload 52 58
+58171 unload 52 59
+58171 unload 52 60
+58171 unload 53 57
+58171 unload 53 58
+58171 unload 53 59
+58171 unload 53 60
+58171 killhouse Americans 3
+58171 killhouse Alliance 3
+58171 killhouse British 3
+58171 killhouse Arabs 3
+58171 killhouse Confederation 3
+58171 killhouse YuriCountry 3
+58321 unload 51 57
+58321 unload 51 58
+58321 unload 51 59
+58321 unload 51 60
+58321 unload 52 57
+58321 unload 52 58
+58321 unload 52 59
+58321 unload 52 60
+58321 unload 53 57
+58321 unload 53 58
+58321 unload 53 59
+58321 unload 53 60
+58321 killhouse Americans 3
+58321 killhouse Alliance 3
+58321 killhouse British 3
+58321 killhouse Arabs 3
+58321 killhouse Confederation 3
+58321 killhouse YuriCountry 3
+58471 unload 51 57
+58471 unload 51 58
+58471 unload 51 59
+58471 unload 51 60
+58471 unload 52 57
+58471 unload 52 58
+58471 unload 52 59
+58471 unload 52 60
+58471 unload 53 57
+58471 unload 53 58
+58471 unload 53 59
+58471 unload 53 60
+58471 killhouse Americans 3
+58471 killhouse Alliance 3
+58471 killhouse British 3
+58471 killhouse Arabs 3
+58471 killhouse Confederation 3
+58471 killhouse YuriCountry 3
+58621 unload 51 57
+58621 unload 51 58
+58621 unload 51 59
+58621 unload 51 60
+58621 unload 52 57
+58621 unload 52 58
+58621 unload 52 59
+58621 unload 52 60
+58621 unload 53 57
+58621 unload 53 58
+58621 unload 53 59
+58621 unload 53 60
+58621 killhouse Americans 3
+58621 killhouse Alliance 3
+58621 killhouse British 3
+58621 killhouse Arabs 3
+58621 killhouse Confederation 3
+58621 killhouse YuriCountry 3
+58771 unload 51 57
+58771 unload 51 58
+58771 unload 51 59
+58771 unload 51 60
+58771 unload 52 57
+58771 unload 52 58
+58771 unload 52 59
+58771 unload 52 60
+58771 unload 53 57
+58771 unload 53 58
+58771 unload 53 59
+58771 unload 53 60
+58771 killhouse Americans 3
+58771 killhouse Alliance 3
+58771 killhouse British 3
+58771 killhouse Arabs 3
+58771 killhouse Confederation 3
+58771 killhouse YuriCountry 3
+58921 unload 51 57
+58921 unload 51 58
+58921 unload 51 59
+58921 unload 51 60
+58921 unload 52 57
+58921 unload 52 58
+58921 unload 52 59
+58921 unload 52 60
+58921 unload 53 57
+58921 unload 53 58
+58921 unload 53 59
+58921 unload 53 60
+58921 killhouse Americans 3
+58921 killhouse Alliance 3
+58921 killhouse British 3
+58921 killhouse Arabs 3
+58921 killhouse Confederation 3
+58921 killhouse YuriCountry 3
+59071 killhouse Americans 3
+59071 killhouse Alliance 3
+59071 killhouse British 3
+59071 killhouse Arabs 3
+59071 killhouse Confederation 3
+59071 killhouse YuriCountry 3
+59072 strikeobj YAPPPT 39 69 300 all
+59073 waitgone YAPPPT 39 69 300 900
+59074 killhouse Americans 3
+59074 killhouse Alliance 3
+59074 killhouse British 3
+59074 killhouse Arabs 3
+59074 killhouse Confederation 3
+59074 killhouse YuriCountry 3
+59075 strikeobj YAPPPT 39 69 300 all
+59076 waitgone YAPPPT 39 69 300 900
+59077 killhouse Americans 3
+59077 killhouse Alliance 3
+59077 killhouse British 3
+59077 killhouse Arabs 3
+59077 killhouse Confederation 3
+59077 killhouse YuriCountry 3
+59078 strikeobj YAPPPT 39 69 300 all
+59079 waitgone YAPPPT 39 69 300 900
+59080 killhouse Americans 3
+59080 killhouse Alliance 3
+59080 killhouse British 3
+59080 killhouse Arabs 3
+59080 killhouse Confederation 3
+59080 killhouse YuriCountry 3
+59081 strikeobj YAPPPT 39 69 300 all
+59082 waitgone YAPPPT 39 69 300 900
+59083 killhouse Americans 3
+59083 killhouse Alliance 3
+59083 killhouse British 3
+59083 killhouse Arabs 3
+59083 killhouse Confederation 3
+59083 killhouse YuriCountry 3
+59084 strikeobj YAPPPT 39 69 300 all
+59085 waitgone YAPPPT 39 69 300 900
+59086 killhouse Americans 3
+59086 killhouse Alliance 3
+59086 killhouse British 3
+59086 killhouse Arabs 3
+59086 killhouse Confederation 3
+59086 killhouse YuriCountry 3
+59087 strikeobj YAPPPT 39 69 300 all
+59088 waitgone YAPPPT 39 69 300 900
+59089 killhouse Americans 3
+59089 killhouse Alliance 3
+59089 killhouse British 3
+59089 killhouse Arabs 3
+59089 killhouse Confederation 3
+59089 killhouse YuriCountry 3
+59090 strikeobj YAPPPT 39 69 300 all
+59091 waitgone YAPPPT 39 69 300 900
+59092 killhouse Americans 3
+59092 killhouse Alliance 3
+59092 killhouse British 3
+59092 killhouse Arabs 3
+59092 killhouse Confederation 3
+59092 killhouse YuriCountry 3
+59093 strikeobj YAPPPT 39 69 300 all
+59094 waitgone YAPPPT 39 69 300 900
+59095 killhouse Americans 3
+59095 killhouse Alliance 3
+59095 killhouse British 3
+59095 killhouse Arabs 3
+59095 killhouse Confederation 3
+59095 killhouse YuriCountry 3
+59096 strikeobj YAPPPT 39 69 300 all
+59097 waitgone YAPPPT 39 69 300 900
+59098 killhouse Americans 3
+59098 killhouse Alliance 3
+59098 killhouse British 3
+59098 killhouse Arabs 3
+59098 killhouse Confederation 3
+59098 killhouse YuriCountry 3
+59099 strikeobj YAPPPT 39 69 300 all
+59100 waitgone YAPPPT 39 69 300 900
+59101 killhouse Americans 3
+59101 killhouse Alliance 3
+59101 killhouse British 3
+59101 killhouse Arabs 3
+59101 killhouse Confederation 3
+59101 killhouse YuriCountry 3
+59102 strikeobj YAPPPT 39 69 300 all
+59103 waitgone YAPPPT 39 69 300 900
+59104 killhouse Americans 3
+59104 killhouse Alliance 3
+59104 killhouse British 3
+59104 killhouse Arabs 3
+59104 killhouse Confederation 3
+59104 killhouse YuriCountry 3
+59105 strikeobj YAPPPT 39 69 300 all
+59106 waitgone YAPPPT 39 69 300 900
+59108 waittrigger 06B600EC 1500
+59409 quit

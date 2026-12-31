@@ -71,6 +71,8 @@ class SpawnerConfigClass
 			int Handicap = -1;
 			// Unset, the seat plays the match's own ComputerAI.
 			std::optional<ComputerAIType> ComputerAI;
+			// The number of a PlayStyleType, or PLAY_STYLE_RANDOM. It counts for ComputerAIType::ADVANCED only.
+			int ComputerStyle = static_cast<int>(PlayStyleType::BALANCED);
 			bool IsSpectator = false;
 			int StartingPosition = -1;
 			std::array<int, SLOT_COUNT> Alliances;
@@ -211,6 +213,9 @@ class SpawnerConfigClass
 		// The match's seats, and where in them the machine reading the file sits.
 		std::array<SlotType, SLOT_COUNT> Slots;
 		int HumanCount = 0;
+
+		// Every human seat of the file plays at this machine and no network is opened (a test run's PeopleHere entry).
+		bool PeopleHere = false;
 		int LocalSlot = 0;
 
 	private:

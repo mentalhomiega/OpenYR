@@ -602,6 +602,20 @@ void Test_Rules_Overlay(void)
 	Check(!Has(alone, IniCheck::FindingType::BAD_VALUE, "Crusher", 2), "checked as a rules file of its own, the overlay's type section is not placed");
 }
 
+
+void Test_Stop(void)
+{
+	IniCheck::Catalog const catalog = Load_Catalog();
+	char const rules[] = "[General]\nBogus=1\n";
+	std::stop_source stop;
+	Check(IniCheck::Check_Rules(catalog, rules, "rules.ini", stop.get_token()).Findings.size() == 1, "a check that may be stopped finds the same");
+	stop.request_stop();
+	Check(IniCheck::Check_Rules(catalog, rules, "rules.ini", stop.get_token()).Findings.empty()
+		&& IniCheck::Check_Rules_Overlay(catalog, rules, "", stop.get_token()).Findings.empty()
+		&& IniCheck::Check_Map(catalog, rules, "", stop.get_token()).Findings.empty()
+		&& IniCheck::Check_Art(catalog, rules, "", stop.get_token()).UncheckedSections.empty(), "a check asked to stop checks no further section");
+}
+
 }
 
 
@@ -621,6 +635,7 @@ int main(void)
 	Test_Art_Placement();
 	Test_Theater();
 	Test_Sequences();
+	Test_Stop();
 
 	std::printf("\n%d failure(s)\n", Failures);
 	return(Failures == 0 ? 0 : 1);

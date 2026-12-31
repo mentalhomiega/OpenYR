@@ -1,0 +1,450 @@
+; Mental Omega co-op mission Allied Panzer Ace [coop_apanzer] won by two people at one machine (PeopleHere=yes): no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-coop-two-apanzer.txt -SpawnIni src-agent138/tests/autotest/mo-coop-two-apanzer.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Both people destroy the outpost of five buildings, an Engineer repairs the bridge, and both hold it and destroy the three Stalin's Fists.
+; Forced: the units of both are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Europeans win" near frame 9000 (Lose action of trigger 01000740 '[Win]Players Won').
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+1200 seat player
+1201 killhouse #2 3
+1201 killhouse #3 3
+1201 seat player
+1201 strikeobj NAFLAK 98 61 2 all
+1201 seat #1
+1201 strikeobj NAFLAK 98 61 2 all
+1201 seat player
+1202 waitgone NAFLAK 98 61 2 900
+1203 killhouse #2 3
+1203 killhouse #3 3
+1203 seat player
+1203 strikeobj NAHAND 99 60 2 all
+1203 seat #1
+1203 strikeobj NAHAND 99 60 2 all
+1203 seat player
+1204 waitgone NAHAND 99 60 2 900
+1205 killhouse #2 3
+1205 killhouse #3 3
+1205 seat player
+1205 strikeobj NALASR 100 58 2 all
+1205 seat #1
+1205 strikeobj NALASR 100 58 2 all
+1205 seat player
+1206 waitgone NALASR 100 58 2 900
+1207 killhouse #2 3
+1207 killhouse #3 3
+1207 seat player
+1207 strikeobj NAWEAP 107 61 2 all
+1207 seat #1
+1207 strikeobj NAWEAP 107 61 2 all
+1207 seat player
+1208 waitgone NAWEAP 107 61 2 900
+1209 killhouse #2 3
+1209 killhouse #3 3
+1209 seat player
+1209 strikeobj NAHOSP 109 58 2 all
+1209 seat #1
+1209 strikeobj NAHOSP 109 58 2 all
+1209 seat player
+1210 waitgone NAHOSP 109 58 2 900
+1211 killhouse #2 3
+1211 killhouse #3 3
+1211 seat player
+1211 strikeobj NAFLAK 98 61 2 all
+1211 seat #1
+1211 strikeobj NAFLAK 98 61 2 all
+1211 seat player
+1212 waitgone NAFLAK 98 61 2 900
+1213 killhouse #2 3
+1213 killhouse #3 3
+1213 seat player
+1213 strikeobj NAHAND 99 60 2 all
+1213 seat #1
+1213 strikeobj NAHAND 99 60 2 all
+1213 seat player
+1214 waitgone NAHAND 99 60 2 900
+1215 killhouse #2 3
+1215 killhouse #3 3
+1215 seat player
+1215 strikeobj NALASR 100 58 2 all
+1215 seat #1
+1215 strikeobj NALASR 100 58 2 all
+1215 seat player
+1216 waitgone NALASR 100 58 2 900
+1217 killhouse #2 3
+1217 killhouse #3 3
+1217 seat player
+1217 strikeobj NAWEAP 107 61 2 all
+1217 seat #1
+1217 strikeobj NAWEAP 107 61 2 all
+1217 seat player
+1218 waitgone NAWEAP 107 61 2 900
+1219 killhouse #2 3
+1219 killhouse #3 3
+1219 seat player
+1219 strikeobj NAHOSP 109 58 2 all
+1219 seat #1
+1219 strikeobj NAHOSP 109 58 2 all
+1219 seat player
+1220 waitgone NAHOSP 109 58 2 900
+1221 killhouse #2 3
+1221 killhouse #3 3
+1221 seat player
+1221 strikeobj NAFLAK 98 61 2 all
+1221 seat #1
+1221 strikeobj NAFLAK 98 61 2 all
+1221 seat player
+1222 waitgone NAFLAK 98 61 2 900
+1223 killhouse #2 3
+1223 killhouse #3 3
+1223 seat player
+1223 strikeobj NAHAND 99 60 2 all
+1223 seat #1
+1223 strikeobj NAHAND 99 60 2 all
+1223 seat player
+1224 waitgone NAHAND 99 60 2 900
+1225 killhouse #2 3
+1225 killhouse #3 3
+1225 seat player
+1225 strikeobj NALASR 100 58 2 all
+1225 seat #1
+1225 strikeobj NALASR 100 58 2 all
+1225 seat player
+1226 waitgone NALASR 100 58 2 900
+1227 killhouse #2 3
+1227 killhouse #3 3
+1227 seat player
+1227 strikeobj NAWEAP 107 61 2 all
+1227 seat #1
+1227 strikeobj NAWEAP 107 61 2 all
+1227 seat player
+1228 waitgone NAWEAP 107 61 2 900
+1229 killhouse #2 3
+1229 killhouse #3 3
+1229 seat player
+1229 strikeobj NAHOSP 109 58 2 all
+1229 seat #1
+1229 strikeobj NAHOSP 109 58 2 all
+1229 seat player
+1230 waitgone NAHOSP 109 58 2 900
+1231 killhouse #2 3
+1231 killhouse #3 3
+1231 seat player
+1231 strikeobj NAFLAK 98 61 2 all
+1231 seat #1
+1231 strikeobj NAFLAK 98 61 2 all
+1231 seat player
+1232 waitgone NAFLAK 98 61 2 900
+1233 killhouse #2 3
+1233 killhouse #3 3
+1233 seat player
+1233 strikeobj NAHAND 99 60 2 all
+1233 seat #1
+1233 strikeobj NAHAND 99 60 2 all
+1233 seat player
+1234 waitgone NAHAND 99 60 2 900
+1235 killhouse #2 3
+1235 killhouse #3 3
+1235 seat player
+1235 strikeobj NALASR 100 58 2 all
+1235 seat #1
+1235 strikeobj NALASR 100 58 2 all
+1235 seat player
+1236 waitgone NALASR 100 58 2 900
+1237 killhouse #2 3
+1237 killhouse #3 3
+1237 seat player
+1237 strikeobj NAWEAP 107 61 2 all
+1237 seat #1
+1237 strikeobj NAWEAP 107 61 2 all
+1237 seat player
+1238 waitgone NAWEAP 107 61 2 900
+1239 killhouse #2 3
+1239 killhouse #3 3
+1239 seat player
+1239 strikeobj NAHOSP 109 58 2 all
+1239 seat #1
+1239 strikeobj NAHOSP 109 58 2 all
+1239 seat player
+1240 waitgone NAHOSP 109 58 2 900
+1241 seat player
+1242 waittrigger 01000200 1500
+1243 killhouse #2 3
+1243 killhouse #3 3
+1393 killhouse #2 3
+1393 killhouse #3 3
+1543 killhouse #2 3
+1543 killhouse #3 3
+1693 killhouse #2 3
+1693 killhouse #3 3
+1843 seat player
+1843 spy ENGINEER 102 64
+1843 seat #1
+1843 spy ENGINEER 102 64
+1843 seat player
+1844 waittrigger 01000209 3000
+1845 seat player
+1846 killhouse #2 3
+1846 killhouse #3 3
+1846 seat player
+1846 groupstrike * 100 100 300 * 25
+1846 seat #1
+1846 groupstrike * 100 100 300 * 25
+1846 seat player
+1847 killhouse #2 3
+1847 killhouse #3 3
+1997 killhouse #2 3
+1997 killhouse #3 3
+2147 killhouse #2 3
+2147 killhouse #3 3
+2147 seat player
+2147 groupstrike * 100 100 300 * 25
+2147 seat #1
+2147 groupstrike * 100 100 300 * 25
+2147 seat player
+2148 killhouse #2 3
+2148 killhouse #3 3
+2298 killhouse #2 3
+2298 killhouse #3 3
+2448 killhouse #2 3
+2448 killhouse #3 3
+2448 seat player
+2448 groupstrike * 100 100 300 * 25
+2448 seat #1
+2448 groupstrike * 100 100 300 * 25
+2448 seat player
+2449 killhouse #2 3
+2449 killhouse #3 3
+2599 killhouse #2 3
+2599 killhouse #3 3
+2749 killhouse #2 3
+2749 killhouse #3 3
+2749 seat player
+2749 groupstrike * 100 100 300 * 25
+2749 seat #1
+2749 groupstrike * 100 100 300 * 25
+2749 seat player
+2750 killhouse #2 3
+2750 killhouse #3 3
+2900 killhouse #2 3
+2900 killhouse #3 3
+3050 killhouse #2 3
+3050 killhouse #3 3
+3050 seat player
+3050 groupstrike * 100 100 300 * 25
+3050 seat #1
+3050 groupstrike * 100 100 300 * 25
+3050 seat player
+3051 killhouse #2 3
+3051 killhouse #3 3
+3201 killhouse #2 3
+3201 killhouse #3 3
+3351 killhouse #2 3
+3351 killhouse #3 3
+3351 seat player
+3351 groupstrike * 100 100 300 * 25
+3351 seat #1
+3351 groupstrike * 100 100 300 * 25
+3351 seat player
+3352 killhouse #2 3
+3352 killhouse #3 3
+3502 killhouse #2 3
+3502 killhouse #3 3
+3652 killhouse #2 3
+3652 killhouse #3 3
+3652 seat player
+3652 groupstrike * 100 100 300 * 25
+3652 seat #1
+3652 groupstrike * 100 100 300 * 25
+3652 seat player
+3653 killhouse #2 3
+3653 killhouse #3 3
+3803 killhouse #2 3
+3803 killhouse #3 3
+3953 killhouse #2 3
+3953 killhouse #3 3
+3953 seat player
+3953 groupstrike * 100 100 300 * 25
+3953 seat #1
+3953 groupstrike * 100 100 300 * 25
+3953 seat player
+3954 killhouse #2 3
+3954 killhouse #3 3
+4104 killhouse #2 3
+4104 killhouse #3 3
+4254 killhouse #2 3
+4254 killhouse #3 3
+4254 seat player
+4254 groupstrike * 100 100 300 * 25
+4254 seat #1
+4254 groupstrike * 100 100 300 * 25
+4254 seat player
+4255 killhouse #2 3
+4255 killhouse #3 3
+4405 killhouse #2 3
+4405 killhouse #3 3
+4555 killhouse #2 3
+4555 killhouse #3 3
+4555 seat player
+4555 groupstrike * 100 100 300 * 25
+4555 seat #1
+4555 groupstrike * 100 100 300 * 25
+4555 seat player
+4556 killhouse #2 3
+4556 killhouse #3 3
+4706 killhouse #2 3
+4706 killhouse #3 3
+4856 killhouse #2 3
+4856 killhouse #3 3
+4856 seat player
+4856 groupstrike * 100 100 300 * 25
+4856 seat #1
+4856 groupstrike * 100 100 300 * 25
+4856 seat player
+4857 killhouse #2 3
+4857 killhouse #3 3
+5007 killhouse #2 3
+5007 killhouse #3 3
+5157 killhouse #2 3
+5157 killhouse #3 3
+5157 seat player
+5157 groupstrike * 100 100 300 * 25
+5157 seat #1
+5157 groupstrike * 100 100 300 * 25
+5157 seat player
+5158 killhouse #2 3
+5158 killhouse #3 3
+5308 killhouse #2 3
+5308 killhouse #3 3
+5458 killhouse #2 3
+5458 killhouse #3 3
+5458 seat player
+5458 groupstrike * 100 100 300 * 25
+5458 seat #1
+5458 groupstrike * 100 100 300 * 25
+5458 seat player
+5459 killhouse #2 3
+5459 killhouse #3 3
+5609 killhouse #2 3
+5609 killhouse #3 3
+5759 killhouse #2 3
+5759 killhouse #3 3
+5759 seat player
+5759 groupstrike * 100 100 300 * 25
+5759 seat #1
+5759 groupstrike * 100 100 300 * 25
+5759 seat player
+5760 killhouse #2 3
+5760 killhouse #3 3
+5910 killhouse #2 3
+5910 killhouse #3 3
+6060 killhouse #2 3
+6060 killhouse #3 3
+6060 seat player
+6060 groupstrike * 100 100 300 * 25
+6060 seat #1
+6060 groupstrike * 100 100 300 * 25
+6060 seat player
+6061 killhouse #2 3
+6061 killhouse #3 3
+6211 killhouse #2 3
+6211 killhouse #3 3
+6361 killhouse #2 3
+6361 killhouse #3 3
+6361 seat player
+6361 groupstrike * 100 100 300 * 25
+6361 seat #1
+6361 groupstrike * 100 100 300 * 25
+6361 seat player
+6362 killhouse #2 3
+6362 killhouse #3 3
+6512 killhouse #2 3
+6512 killhouse #3 3
+6662 killhouse #2 3
+6662 killhouse #3 3
+6662 seat player
+6662 groupstrike * 100 100 300 * 25
+6662 seat #1
+6662 groupstrike * 100 100 300 * 25
+6662 seat player
+6663 killhouse #2 3
+6663 killhouse #3 3
+6813 killhouse #2 3
+6813 killhouse #3 3
+6963 killhouse #2 3
+6963 killhouse #3 3
+6963 seat player
+6963 groupstrike * 100 100 300 * 25
+6963 seat #1
+6963 groupstrike * 100 100 300 * 25
+6963 seat player
+6964 killhouse #2 3
+6964 killhouse #3 3
+7114 killhouse #2 3
+7114 killhouse #3 3
+7264 killhouse #2 3
+7264 killhouse #3 3
+7264 seat player
+7264 groupstrike * 100 100 300 * 25
+7264 seat #1
+7264 groupstrike * 100 100 300 * 25
+7264 seat player
+7265 killhouse #2 3
+7265 killhouse #3 3
+7415 killhouse #2 3
+7415 killhouse #3 3
+7565 killhouse #2 3
+7565 killhouse #3 3
+7565 seat player
+7565 groupstrike * 100 100 300 * 25
+7565 seat #1
+7565 groupstrike * 100 100 300 * 25
+7565 seat player
+7566 killhouse #2 3
+7566 killhouse #3 3
+7716 killhouse #2 3
+7716 killhouse #3 3
+7866 killhouse #2 3
+7866 killhouse #3 3
+7866 seat player
+7866 groupstrike * 100 100 300 * 25
+7866 seat #1
+7866 groupstrike * 100 100 300 * 25
+7866 seat player
+7867 killhouse #2 3
+7867 killhouse #3 3
+8017 killhouse #2 3
+8017 killhouse #3 3
+8167 killhouse #2 3
+8167 killhouse #3 3
+8167 seat player
+8167 groupstrike * 100 100 300 * 25
+8167 seat #1
+8167 groupstrike * 100 100 300 * 25
+8167 seat player
+8168 killhouse #2 3
+8168 killhouse #3 3
+8318 killhouse #2 3
+8318 killhouse #3 3
+8468 killhouse #2 3
+8468 killhouse #3 3
+8468 seat player
+8468 groupstrike * 100 100 300 * 25
+8468 seat #1
+8468 groupstrike * 100 100 300 * 25
+8468 seat player
+8469 killhouse #2 3
+8469 killhouse #3 3
+8619 killhouse #2 3
+8619 killhouse #3 3
+8769 killhouse #2 3
+8769 killhouse #3 3
+8769 seat player
+8769 groupstrike * 100 100 300 * 25
+8769 seat #1
+8769 groupstrike * 100 100 300 * 25
+8769 seat player
+8770 killhouse #2 3
+8770 killhouse #3 3
+9134 quit

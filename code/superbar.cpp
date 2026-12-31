@@ -180,11 +180,14 @@ void Draw_Piece(Surface & surface, Surface const * picture, Point2D const & at)
 }
 
 
-// The weapon's name beside the cameo the mouse is over.
+// The weapon's name beside the cameo the mouse is over, in the frame of a tooltip in the modern interface.
 void Draw_Hover_Label(Surface & surface, int place)
 {
 	Rect const label = Super_Bar_Label_Rect(place);
 	if (label.Width > 0) {
+		if (Modern_Interface()) {
+			Draw_Hud_Frame(surface, Rect(label.X - HUD_TIP_PADDING - 1, label.Y - HUD_TIP_PADDING, label.Width + HUD_TIP_PADDING * 2 + 2, label.Height + HUD_TIP_PADDING * 2));
+		}
 		Fancy_Text_Print(SuperWeaponTypes[State.Weapons[place]]->Full_Name(), surface, surface.Get_Rect(), label.Top_Left(), Fetch_Scheme_By_Name("LightGrey"), TBLACK, TextPrintType(TPF_EFNT|TPF_FULLSHADOW));
 	}
 }
@@ -209,11 +212,12 @@ Rect Super_Bar_Label_Rect(int place)
 	int const height = 12;
 	int const width = Font_From_TPF(TPF_EFNT)->String_Pixel_Width(name);
 	SuperBarPlace const & where = State.Places[place];
-	Rect label(State.Origin.X + where.X + SUPERBAR_CAMEO_WIDTH + 4, State.Origin.Y + where.Y + (SUPERBAR_CAMEO_HEIGHT - height) / 2, width, height);
+	int const gap = Modern_Interface() ? HUD_TIP_PADDING + HUD_MARGIN : 4;
+	Rect label(State.Origin.X + where.X + SUPERBAR_CAMEO_WIDTH + gap, State.Origin.Y + where.Y + (SUPERBAR_CAMEO_HEIGHT - height) / 2, width, height);
 
 	int const below = std::max(Session.Messages.Bottom_Y(), Frame_Rates_Bottom());
 	if (label.X + label.Width > Session.Messages.Text_Left() && label.Y < below && label.Y + label.Height > ScreenTacticalRect.Y) {
-		label.Y = below + 2;
+		label.Y = below + (Modern_Interface() ? HUD_TIP_PADDING + 2 : 2);
 	}
 	return(label);
 }

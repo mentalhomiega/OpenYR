@@ -3,7 +3,7 @@ title: Show only the hints of its own settings in the Game Options window
 category: fix
 release: 0.2.0
 targets:
-- type: format
+- type: system
   id: ui-files
   effect: changed
 credit: [MentalHomiega]

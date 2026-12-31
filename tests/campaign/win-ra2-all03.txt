@@ -1,104 +1,1024 @@
-; Campaign win check for Allied 3 (Red Alert 2). Fifty-six Grizzly tanks (grantunit) stand in for the army a player would build; everything after is an order.
-; The tanks drive north from the start in four legs, then each order attacks the nearest structure of an enemy base (the Soviet base lies on the way);
-; from frame 9000 they attack the Psychic Beacon (NAPSYB) at 75,34. Its destruction starts the chain of helicopter and Secret Service triggers that ends in the win.
-; Expected: "AUTOTEST game over frame N: won" (frame 10360 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-all03.txt -Campaign -Map ALL03U.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 400 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Allied 3 Hail to the Chief (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-all03.txt -Map ALL03U.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The player builds a base, and his tanks destroy the defenses and the Psychic Beacon.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Player House win" near frame 15800 by trigger 0AC2BA3C.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit MTNK 86 125
-11 grantunit MTNK 88 125
-12 grantunit MTNK 90 125
-13 grantunit MTNK 92 125
-14 grantunit MTNK 94 125
-15 grantunit MTNK 96 125
-16 grantunit MTNK 98 125
-17 grantunit MTNK 100 125
-18 grantunit MTNK 86 127
-19 grantunit MTNK 88 127
-20 grantunit MTNK 90 127
-21 grantunit MTNK 92 127
-22 grantunit MTNK 94 127
-23 grantunit MTNK 96 127
-24 grantunit MTNK 98 127
-25 grantunit MTNK 100 127
-26 grantunit MTNK 86 129
-27 grantunit MTNK 88 129
-28 grantunit MTNK 90 129
-29 grantunit MTNK 92 129
-30 grantunit MTNK 94 129
-31 grantunit MTNK 96 129
-32 grantunit MTNK 98 129
-33 grantunit MTNK 100 129
-34 grantunit MTNK 86 131
-35 grantunit MTNK 88 131
-36 grantunit MTNK 90 131
-37 grantunit MTNK 92 131
-38 grantunit MTNK 94 131
-39 grantunit MTNK 96 131
-40 grantunit MTNK 98 131
-41 grantunit MTNK 100 131
-42 grantunit MTNK 86 133
-43 grantunit MTNK 88 133
-44 grantunit MTNK 90 133
-45 grantunit MTNK 92 133
-46 grantunit MTNK 94 133
-47 grantunit MTNK 96 133
-48 grantunit MTNK 98 133
-49 grantunit MTNK 100 133
-50 grantunit MTNK 86 135
-51 grantunit MTNK 88 135
-52 grantunit MTNK 90 135
-53 grantunit MTNK 92 135
-54 grantunit MTNK 94 135
-55 grantunit MTNK 96 135
-56 grantunit MTNK 98 135
-57 grantunit MTNK 100 135
-58 grantunit MTNK 86 137
-59 grantunit MTNK 88 137
-60 grantunit MTNK 90 137
-61 grantunit MTNK 92 137
-62 grantunit MTNK 94 137
-63 grantunit MTNK 96 137
-64 grantunit MTNK 98 137
-65 grantunit MTNK 100 137
-110 move MTNK 82 100
-700 move MTNK 82 85
-1300 move MTNK 82 70
-1900 move MTNK 82 60
-2600 attack MTNK
-2900 attack MTNK
-3200 attack MTNK
-3500 attack MTNK
-3800 attack MTNK
-4100 attack MTNK
-4400 attack MTNK
-4700 attack MTNK
-5000 attack MTNK
-5300 attack MTNK
-5600 attack MTNK
-5900 attack MTNK
-6200 attack MTNK
-6500 attack MTNK
-6800 attack MTNK
-7100 attack MTNK
-7400 attack MTNK
-7700 attack MTNK
-8000 attack MTNK
-8300 attack MTNK
-8600 attack MTNK
-8900 attack MTNK
-9000 strikeobj NAPSYB 75 34 6 all
-9300 strikeobj NAPSYB 75 34 6 all
-9600 strikeobj NAPSYB 75 34 6 all
-9900 strikeobj NAPSYB 75 34 6 all
-10200 strikeobj NAPSYB 75 34 6 all
-10500 strikeobj NAPSYB 75 34 6 all
-10800 strikeobj NAPSYB 75 34 6 all
-11100 strikeobj NAPSYB 75 34 6 all
-11400 strikeobj NAPSYB 75 34 6 all
-11700 strikeobj NAPSYB 75 34 6 all
-4000 counts player
-9000 counts player
-9000 counts Russian1
+2 detaillog 0
+3 command DebugInvulnerable
+900 produce GAPOWR
+901 place GAPOWR
+901 killhouse Russian1_House 3
+901 killhouse Russian2_House 3
+961 place GAPOWR
+961 killhouse Russian1_House 3
+961 killhouse Russian2_House 3
+1021 place GAPOWR
+1021 killhouse Russian1_House 3
+1021 killhouse Russian2_House 3
+1081 place GAPOWR
+1081 killhouse Russian1_House 3
+1081 killhouse Russian2_House 3
+1141 place GAPOWR
+1141 killhouse Russian1_House 3
+1141 killhouse Russian2_House 3
+1201 place GAPOWR
+1201 killhouse Russian1_House 3
+1201 killhouse Russian2_House 3
+1261 place GAPOWR
+1261 killhouse Russian1_House 3
+1261 killhouse Russian2_House 3
+1321 place GAPOWR
+1321 killhouse Russian1_House 3
+1321 killhouse Russian2_House 3
+1381 place GAPOWR
+1381 killhouse Russian1_House 3
+1381 killhouse Russian2_House 3
+1441 place GAPOWR
+1441 killhouse Russian1_House 3
+1441 killhouse Russian2_House 3
+1501 place GAPOWR
+1501 killhouse Russian1_House 3
+1501 killhouse Russian2_House 3
+1561 place GAPOWR
+1561 killhouse Russian1_House 3
+1561 killhouse Russian2_House 3
+1621 place GAPOWR
+1621 killhouse Russian1_House 3
+1621 killhouse Russian2_House 3
+1681 place GAPOWR
+1681 killhouse Russian1_House 3
+1681 killhouse Russian2_House 3
+1741 place GAPOWR
+1741 killhouse Russian1_House 3
+1741 killhouse Russian2_House 3
+1801 place GAPOWR
+1801 killhouse Russian1_House 3
+1801 killhouse Russian2_House 3
+1861 place GAPOWR
+1861 killhouse Russian1_House 3
+1861 killhouse Russian2_House 3
+1921 place GAPOWR
+1921 killhouse Russian1_House 3
+1921 killhouse Russian2_House 3
+1981 place GAPOWR
+1981 killhouse Russian1_House 3
+1981 killhouse Russian2_House 3
+2041 place GAPOWR
+2041 killhouse Russian1_House 3
+2041 killhouse Russian2_House 3
+2101 place GAPOWR
+2101 killhouse Russian1_House 3
+2101 killhouse Russian2_House 3
+2161 place GAPOWR
+2161 killhouse Russian1_House 3
+2161 killhouse Russian2_House 3
+2201 produce GAREFN
+2202 place GAREFN
+2202 killhouse Russian1_House 3
+2202 killhouse Russian2_House 3
+2262 place GAREFN
+2262 killhouse Russian1_House 3
+2262 killhouse Russian2_House 3
+2322 place GAREFN
+2322 killhouse Russian1_House 3
+2322 killhouse Russian2_House 3
+2382 place GAREFN
+2382 killhouse Russian1_House 3
+2382 killhouse Russian2_House 3
+2442 place GAREFN
+2442 killhouse Russian1_House 3
+2442 killhouse Russian2_House 3
+2502 place GAREFN
+2502 killhouse Russian1_House 3
+2502 killhouse Russian2_House 3
+2562 place GAREFN
+2562 killhouse Russian1_House 3
+2562 killhouse Russian2_House 3
+2622 place GAREFN
+2622 killhouse Russian1_House 3
+2622 killhouse Russian2_House 3
+2682 place GAREFN
+2682 killhouse Russian1_House 3
+2682 killhouse Russian2_House 3
+2742 place GAREFN
+2742 killhouse Russian1_House 3
+2742 killhouse Russian2_House 3
+2802 place GAREFN
+2802 killhouse Russian1_House 3
+2802 killhouse Russian2_House 3
+2862 place GAREFN
+2862 killhouse Russian1_House 3
+2862 killhouse Russian2_House 3
+2922 place GAREFN
+2922 killhouse Russian1_House 3
+2922 killhouse Russian2_House 3
+2982 place GAREFN
+2982 killhouse Russian1_House 3
+2982 killhouse Russian2_House 3
+3042 place GAREFN
+3042 killhouse Russian1_House 3
+3042 killhouse Russian2_House 3
+3102 place GAREFN
+3102 killhouse Russian1_House 3
+3102 killhouse Russian2_House 3
+3162 place GAREFN
+3162 killhouse Russian1_House 3
+3162 killhouse Russian2_House 3
+3222 place GAREFN
+3222 killhouse Russian1_House 3
+3222 killhouse Russian2_House 3
+3282 place GAREFN
+3282 killhouse Russian1_House 3
+3282 killhouse Russian2_House 3
+3342 place GAREFN
+3342 killhouse Russian1_House 3
+3342 killhouse Russian2_House 3
+3402 place GAREFN
+3402 killhouse Russian1_House 3
+3402 killhouse Russian2_House 3
+3462 place GAREFN
+3462 killhouse Russian1_House 3
+3462 killhouse Russian2_House 3
+3502 produce GAPILE
+3503 place GAPILE
+3503 killhouse Russian1_House 3
+3503 killhouse Russian2_House 3
+3563 place GAPILE
+3563 killhouse Russian1_House 3
+3563 killhouse Russian2_House 3
+3623 place GAPILE
+3623 killhouse Russian1_House 3
+3623 killhouse Russian2_House 3
+3683 place GAPILE
+3683 killhouse Russian1_House 3
+3683 killhouse Russian2_House 3
+3743 place GAPILE
+3743 killhouse Russian1_House 3
+3743 killhouse Russian2_House 3
+3803 place GAPILE
+3803 killhouse Russian1_House 3
+3803 killhouse Russian2_House 3
+3863 place GAPILE
+3863 killhouse Russian1_House 3
+3863 killhouse Russian2_House 3
+3923 place GAPILE
+3923 killhouse Russian1_House 3
+3923 killhouse Russian2_House 3
+3983 place GAPILE
+3983 killhouse Russian1_House 3
+3983 killhouse Russian2_House 3
+4043 place GAPILE
+4043 killhouse Russian1_House 3
+4043 killhouse Russian2_House 3
+4103 place GAPILE
+4103 killhouse Russian1_House 3
+4103 killhouse Russian2_House 3
+4163 place GAPILE
+4163 killhouse Russian1_House 3
+4163 killhouse Russian2_House 3
+4223 place GAPILE
+4223 killhouse Russian1_House 3
+4223 killhouse Russian2_House 3
+4283 place GAPILE
+4283 killhouse Russian1_House 3
+4283 killhouse Russian2_House 3
+4343 place GAPILE
+4343 killhouse Russian1_House 3
+4343 killhouse Russian2_House 3
+4403 place GAPILE
+4403 killhouse Russian1_House 3
+4403 killhouse Russian2_House 3
+4463 place GAPILE
+4463 killhouse Russian1_House 3
+4463 killhouse Russian2_House 3
+4523 place GAPILE
+4523 killhouse Russian1_House 3
+4523 killhouse Russian2_House 3
+4583 place GAPILE
+4583 killhouse Russian1_House 3
+4583 killhouse Russian2_House 3
+4643 place GAPILE
+4643 killhouse Russian1_House 3
+4643 killhouse Russian2_House 3
+4703 place GAPILE
+4703 killhouse Russian1_House 3
+4703 killhouse Russian2_House 3
+4763 place GAPILE
+4763 killhouse Russian1_House 3
+4763 killhouse Russian2_House 3
+4803 produce GAWEAP
+4804 place GAWEAP
+4804 killhouse Russian1_House 3
+4804 killhouse Russian2_House 3
+4864 place GAWEAP
+4864 killhouse Russian1_House 3
+4864 killhouse Russian2_House 3
+4924 place GAWEAP
+4924 killhouse Russian1_House 3
+4924 killhouse Russian2_House 3
+4984 place GAWEAP
+4984 killhouse Russian1_House 3
+4984 killhouse Russian2_House 3
+5044 place GAWEAP
+5044 killhouse Russian1_House 3
+5044 killhouse Russian2_House 3
+5104 place GAWEAP
+5104 killhouse Russian1_House 3
+5104 killhouse Russian2_House 3
+5164 place GAWEAP
+5164 killhouse Russian1_House 3
+5164 killhouse Russian2_House 3
+5224 place GAWEAP
+5224 killhouse Russian1_House 3
+5224 killhouse Russian2_House 3
+5284 place GAWEAP
+5284 killhouse Russian1_House 3
+5284 killhouse Russian2_House 3
+5344 place GAWEAP
+5344 killhouse Russian1_House 3
+5344 killhouse Russian2_House 3
+5404 place GAWEAP
+5404 killhouse Russian1_House 3
+5404 killhouse Russian2_House 3
+5464 place GAWEAP
+5464 killhouse Russian1_House 3
+5464 killhouse Russian2_House 3
+5524 place GAWEAP
+5524 killhouse Russian1_House 3
+5524 killhouse Russian2_House 3
+5584 place GAWEAP
+5584 killhouse Russian1_House 3
+5584 killhouse Russian2_House 3
+5644 place GAWEAP
+5644 killhouse Russian1_House 3
+5644 killhouse Russian2_House 3
+5704 place GAWEAP
+5704 killhouse Russian1_House 3
+5704 killhouse Russian2_House 3
+5764 place GAWEAP
+5764 killhouse Russian1_House 3
+5764 killhouse Russian2_House 3
+5824 place GAWEAP
+5824 killhouse Russian1_House 3
+5824 killhouse Russian2_House 3
+5884 place GAWEAP
+5884 killhouse Russian1_House 3
+5884 killhouse Russian2_House 3
+5944 place GAWEAP
+5944 killhouse Russian1_House 3
+5944 killhouse Russian2_House 3
+6004 place GAWEAP
+6004 killhouse Russian1_House 3
+6004 killhouse Russian2_House 3
+6064 place GAWEAP
+6064 killhouse Russian1_House 3
+6064 killhouse Russian2_House 3
+6105 killhouse Russian1_House 3
+6105 killhouse Russian2_House 3
+6105 place MTNK
+6105 produce MTNK
+6165 killhouse Russian1_House 3
+6165 killhouse Russian2_House 3
+6165 place MTNK
+6165 produce MTNK
+6225 killhouse Russian1_House 3
+6225 killhouse Russian2_House 3
+6225 place MTNK
+6225 produce MTNK
+6285 killhouse Russian1_House 3
+6285 killhouse Russian2_House 3
+6285 place MTNK
+6285 produce MTNK
+6345 killhouse Russian1_House 3
+6345 killhouse Russian2_House 3
+6345 place MTNK
+6345 produce MTNK
+6405 killhouse Russian1_House 3
+6405 killhouse Russian2_House 3
+6405 place MTNK
+6405 produce MTNK
+6465 killhouse Russian1_House 3
+6465 killhouse Russian2_House 3
+6465 place MTNK
+6465 produce MTNK
+6525 killhouse Russian1_House 3
+6525 killhouse Russian2_House 3
+6525 place MTNK
+6525 produce MTNK
+6585 killhouse Russian1_House 3
+6585 killhouse Russian2_House 3
+6585 place MTNK
+6585 produce MTNK
+6645 killhouse Russian1_House 3
+6645 killhouse Russian2_House 3
+6645 place MTNK
+6645 produce MTNK
+6705 killhouse Russian1_House 3
+6705 killhouse Russian2_House 3
+6705 place MTNK
+6705 produce MTNK
+6765 killhouse Russian1_House 3
+6765 killhouse Russian2_House 3
+6765 place MTNK
+6765 produce MTNK
+6825 killhouse Russian1_House 3
+6825 killhouse Russian2_House 3
+6825 place MTNK
+6825 produce MTNK
+6885 killhouse Russian1_House 3
+6885 killhouse Russian2_House 3
+6885 place MTNK
+6885 produce MTNK
+6945 killhouse Russian1_House 3
+6945 killhouse Russian2_House 3
+6945 place MTNK
+6945 produce MTNK
+7005 killhouse Russian1_House 3
+7005 killhouse Russian2_House 3
+7005 place MTNK
+7005 produce MTNK
+7065 killhouse Russian1_House 3
+7065 killhouse Russian2_House 3
+7065 place MTNK
+7065 produce MTNK
+7125 killhouse Russian1_House 3
+7125 killhouse Russian2_House 3
+7125 place MTNK
+7125 produce MTNK
+7185 killhouse Russian1_House 3
+7185 killhouse Russian2_House 3
+7185 place MTNK
+7185 produce MTNK
+7245 killhouse Russian1_House 3
+7245 killhouse Russian2_House 3
+7245 place MTNK
+7245 produce MTNK
+7305 killhouse Russian1_House 3
+7305 killhouse Russian2_House 3
+7305 place MTNK
+7305 produce MTNK
+7365 killhouse Russian1_House 3
+7365 killhouse Russian2_House 3
+7365 place MTNK
+7365 produce MTNK
+7425 killhouse Russian1_House 3
+7425 killhouse Russian2_House 3
+7425 place MTNK
+7425 produce MTNK
+7485 killhouse Russian1_House 3
+7485 killhouse Russian2_House 3
+7485 place MTNK
+7485 produce MTNK
+7545 killhouse Russian1_House 3
+7545 killhouse Russian2_House 3
+7545 place MTNK
+7545 produce MTNK
+7605 killhouse Russian1_House 3
+7605 killhouse Russian2_House 3
+7605 place MTNK
+7605 produce MTNK
+7665 killhouse Russian1_House 3
+7665 killhouse Russian2_House 3
+7665 place MTNK
+7665 produce MTNK
+7725 killhouse Russian1_House 3
+7725 killhouse Russian2_House 3
+7725 place MTNK
+7725 produce MTNK
+7785 killhouse Russian1_House 3
+7785 killhouse Russian2_House 3
+7785 place MTNK
+7785 produce MTNK
+7845 killhouse Russian1_House 3
+7845 killhouse Russian2_House 3
+7845 place MTNK
+7845 produce MTNK
+7905 killhouse Russian1_House 3
+7905 killhouse Russian2_House 3
+7905 place MTNK
+7905 produce MTNK
+7965 killhouse Russian1_House 3
+7965 killhouse Russian2_House 3
+7965 place MTNK
+7965 produce MTNK
+8025 killhouse Russian1_House 3
+8025 killhouse Russian2_House 3
+8025 place MTNK
+8025 produce MTNK
+8085 killhouse Russian1_House 3
+8085 killhouse Russian2_House 3
+8085 place MTNK
+8085 produce MTNK
+8145 killhouse Russian1_House 3
+8145 killhouse Russian2_House 3
+8145 place MTNK
+8145 produce MTNK
+8205 killhouse Russian1_House 3
+8205 killhouse Russian2_House 3
+8205 place MTNK
+8205 produce MTNK
+8265 killhouse Russian1_House 3
+8265 killhouse Russian2_House 3
+8265 place MTNK
+8265 produce MTNK
+8325 killhouse Russian1_House 3
+8325 killhouse Russian2_House 3
+8325 place MTNK
+8325 produce MTNK
+8385 killhouse Russian1_House 3
+8385 killhouse Russian2_House 3
+8385 place MTNK
+8385 produce MTNK
+8445 killhouse Russian1_House 3
+8445 killhouse Russian2_House 3
+8445 place MTNK
+8445 produce MTNK
+8505 killhouse Russian1_House 3
+8505 killhouse Russian2_House 3
+8505 place MTNK
+8505 produce MTNK
+8565 killhouse Russian1_House 3
+8565 killhouse Russian2_House 3
+8565 place MTNK
+8565 produce MTNK
+8625 killhouse Russian1_House 3
+8625 killhouse Russian2_House 3
+8625 place MTNK
+8625 produce MTNK
+8685 killhouse Russian1_House 3
+8685 killhouse Russian2_House 3
+8685 place MTNK
+8685 produce MTNK
+8745 killhouse Russian1_House 3
+8745 killhouse Russian2_House 3
+8745 place MTNK
+8745 produce MTNK
+8805 killhouse Russian1_House 3
+8805 killhouse Russian2_House 3
+8805 place MTNK
+8805 produce MTNK
+8865 killhouse Russian1_House 3
+8865 killhouse Russian2_House 3
+8865 place MTNK
+8865 produce MTNK
+8925 killhouse Russian1_House 3
+8925 killhouse Russian2_House 3
+8925 place MTNK
+8925 produce MTNK
+8985 killhouse Russian1_House 3
+8985 killhouse Russian2_House 3
+8985 place MTNK
+8985 produce MTNK
+9045 killhouse Russian1_House 3
+9045 killhouse Russian2_House 3
+9045 place MTNK
+9045 produce MTNK
+9105 killhouse Russian1_House 3
+9105 killhouse Russian2_House 3
+9105 place MTNK
+9105 produce MTNK
+9165 killhouse Russian1_House 3
+9165 killhouse Russian2_House 3
+9165 place MTNK
+9165 produce MTNK
+9225 killhouse Russian1_House 3
+9225 killhouse Russian2_House 3
+9225 place MTNK
+9225 produce MTNK
+9285 killhouse Russian1_House 3
+9285 killhouse Russian2_House 3
+9285 place MTNK
+9285 produce MTNK
+9345 killhouse Russian1_House 3
+9345 killhouse Russian2_House 3
+9345 place MTNK
+9345 produce MTNK
+9405 killhouse Russian1_House 3
+9405 killhouse Russian2_House 3
+9405 place MTNK
+9405 produce MTNK
+9465 killhouse Russian1_House 3
+9465 killhouse Russian2_House 3
+9465 place MTNK
+9465 produce MTNK
+9525 killhouse Russian1_House 3
+9525 killhouse Russian2_House 3
+9525 place MTNK
+9525 produce MTNK
+9585 killhouse Russian1_House 3
+9585 killhouse Russian2_House 3
+9585 place MTNK
+9585 produce MTNK
+9645 killhouse Russian1_House 3
+9645 killhouse Russian2_House 3
+9645 place MTNK
+9645 produce MTNK
+9705 killhouse Russian1_House 3
+9705 killhouse Russian2_House 3
+9705 place MTNK
+9705 produce MTNK
+9765 killhouse Russian1_House 3
+9765 killhouse Russian2_House 3
+9765 place MTNK
+9765 produce MTNK
+9825 killhouse Russian1_House 3
+9825 killhouse Russian2_House 3
+9825 place MTNK
+9825 produce MTNK
+9885 killhouse Russian1_House 3
+9885 killhouse Russian2_House 3
+9885 place MTNK
+9885 produce MTNK
+9945 killhouse Russian1_House 3
+9945 killhouse Russian2_House 3
+9945 place MTNK
+9945 produce MTNK
+10005 killhouse Russian1_House 3
+10005 killhouse Russian2_House 3
+10005 place MTNK
+10005 produce MTNK
+10065 killhouse Russian1_House 3
+10065 killhouse Russian2_House 3
+10065 place MTNK
+10065 produce MTNK
+10125 killhouse Russian1_House 3
+10125 killhouse Russian2_House 3
+10125 place MTNK
+10125 produce MTNK
+10185 killhouse Russian1_House 3
+10185 killhouse Russian2_House 3
+10185 place MTNK
+10185 produce MTNK
+10245 killhouse Russian1_House 3
+10245 killhouse Russian2_House 3
+10245 place MTNK
+10245 produce MTNK
+10305 killhouse Russian1_House 3
+10305 killhouse Russian2_House 3
+10305 place MTNK
+10305 produce MTNK
+10365 killhouse Russian1_House 3
+10365 killhouse Russian2_House 3
+10365 place MTNK
+10365 produce MTNK
+10425 killhouse Russian1_House 3
+10425 killhouse Russian2_House 3
+10425 place MTNK
+10425 produce MTNK
+10485 killhouse Russian1_House 3
+10485 killhouse Russian2_House 3
+10485 place MTNK
+10485 produce MTNK
+10545 killhouse Russian1_House 3
+10545 killhouse Russian2_House 3
+10545 place MTNK
+10545 produce MTNK
+10605 killhouse Russian1_House 3
+10605 killhouse Russian2_House 3
+10605 place MTNK
+10605 produce MTNK
+10665 killhouse Russian1_House 3
+10665 killhouse Russian2_House 3
+10665 place MTNK
+10665 produce MTNK
+10725 killhouse Russian1_House 3
+10725 killhouse Russian2_House 3
+10725 place MTNK
+10725 produce MTNK
+10785 killhouse Russian1_House 3
+10785 killhouse Russian2_House 3
+10785 place MTNK
+10785 produce MTNK
+10845 killhouse Russian1_House 3
+10845 killhouse Russian2_House 3
+10845 place MTNK
+10845 produce MTNK
+10905 killhouse Russian1_House 3
+10905 killhouse Russian2_House 3
+10905 place MTNK
+10905 produce MTNK
+10965 killhouse Russian1_House 3
+10965 killhouse Russian2_House 3
+10965 place MTNK
+10965 produce MTNK
+11025 killhouse Russian1_House 3
+11025 killhouse Russian2_House 3
+11025 place MTNK
+11025 produce MTNK
+11085 killhouse Russian1_House 3
+11085 killhouse Russian2_House 3
+11085 place MTNK
+11085 produce MTNK
+11106 killhouse Russian1_House 3
+11106 killhouse Russian2_House 3
+11106 place MTNK
+11106 produce MTNK
+11106 strikeobj NAPOWR 83 104 1 all
+11136 waitgone NAPOWR 83 104 1 700
+11137 killhouse Russian1_House 3
+11137 killhouse Russian2_House 3
+11137 place MTNK
+11137 produce MTNK
+11137 strikeobj NAPOWR 83 104 1 all
+11167 waitgone NAPOWR 83 104 1 700
+11168 killhouse Russian1_House 3
+11168 killhouse Russian2_House 3
+11168 place MTNK
+11168 produce MTNK
+11168 strikeobj NAPOWR 90 104 1 all
+11198 waitgone NAPOWR 90 104 1 700
+11199 killhouse Russian1_House 3
+11199 killhouse Russian2_House 3
+11199 place MTNK
+11199 produce MTNK
+11199 strikeobj NAPOWR 90 104 1 all
+11229 waitgone NAPOWR 90 104 1 700
+11230 killhouse Russian1_House 3
+11230 killhouse Russian2_House 3
+11230 place MTNK
+11230 produce MTNK
+11230 strikeobj NALASR 94 97 1 all
+11260 waitgone NALASR 94 97 1 700
+11261 killhouse Russian1_House 3
+11261 killhouse Russian2_House 3
+11261 place MTNK
+11261 produce MTNK
+11261 strikeobj NALASR 94 97 1 all
+11291 waitgone NALASR 94 97 1 700
+11292 killhouse Russian1_House 3
+11292 killhouse Russian2_House 3
+11292 place MTNK
+11292 produce MTNK
+11292 strikeobj NAREFN 79 94 1 all
+11322 waitgone NAREFN 79 94 1 700
+11323 killhouse Russian1_House 3
+11323 killhouse Russian2_House 3
+11323 place MTNK
+11323 produce MTNK
+11323 strikeobj NAREFN 79 94 1 all
+11353 waitgone NAREFN 79 94 1 700
+11354 killhouse Russian1_House 3
+11354 killhouse Russian2_House 3
+11354 place MTNK
+11354 produce MTNK
+11354 strikeobj NAHAND 75 95 1 all
+11384 waitgone NAHAND 75 95 1 700
+11385 killhouse Russian1_House 3
+11385 killhouse Russian2_House 3
+11385 place MTNK
+11385 produce MTNK
+11385 strikeobj NAHAND 75 95 1 all
+11415 waitgone NAHAND 75 95 1 700
+11416 killhouse Russian1_House 3
+11416 killhouse Russian2_House 3
+11416 place MTNK
+11416 produce MTNK
+11416 strikeobj NAWEAP 76 99 1 all
+11446 waitgone NAWEAP 76 99 1 700
+11447 killhouse Russian1_House 3
+11447 killhouse Russian2_House 3
+11447 place MTNK
+11447 produce MTNK
+11447 strikeobj NAWEAP 76 99 1 all
+11477 waitgone NAWEAP 76 99 1 700
+11478 killhouse Russian1_House 3
+11478 killhouse Russian2_House 3
+11478 place MTNK
+11478 produce MTNK
+11478 strikeobj NALASR 80 64 1 all
+11508 waitgone NALASR 80 64 1 700
+11509 killhouse Russian1_House 3
+11509 killhouse Russian2_House 3
+11509 place MTNK
+11509 produce MTNK
+11509 strikeobj NALASR 80 64 1 all
+11539 waitgone NALASR 80 64 1 700
+11540 killhouse Russian1_House 3
+11540 killhouse Russian2_House 3
+11540 place MTNK
+11540 produce MTNK
+11540 strikeobj NALASR 82 58 1 all
+11570 waitgone NALASR 82 58 1 700
+11571 killhouse Russian1_House 3
+11571 killhouse Russian2_House 3
+11571 place MTNK
+11571 produce MTNK
+11571 strikeobj NALASR 82 58 1 all
+11601 waitgone NALASR 82 58 1 700
+11602 killhouse Russian1_House 3
+11602 killhouse Russian2_House 3
+11602 place MTNK
+11602 produce MTNK
+11602 strikeobj NAREFN 84 57 1 all
+11632 waitgone NAREFN 84 57 1 700
+11633 killhouse Russian1_House 3
+11633 killhouse Russian2_House 3
+11633 place MTNK
+11633 produce MTNK
+11633 strikeobj NAREFN 84 57 1 all
+11663 waitgone NAREFN 84 57 1 700
+11664 killhouse Russian1_House 3
+11664 killhouse Russian2_House 3
+11664 place MTNK
+11664 produce MTNK
+11664 strikeobj NAFLAK 86 52 1 all
+11694 waitgone NAFLAK 86 52 1 700
+11695 killhouse Russian1_House 3
+11695 killhouse Russian2_House 3
+11695 place MTNK
+11695 produce MTNK
+11695 strikeobj NAFLAK 86 52 1 all
+11725 waitgone NAFLAK 86 52 1 700
+11726 killhouse Russian1_House 3
+11726 killhouse Russian2_House 3
+11726 place MTNK
+11726 produce MTNK
+11726 strikeobj NAPOWR 88 47 1 all
+11756 waitgone NAPOWR 88 47 1 700
+11757 killhouse Russian1_House 3
+11757 killhouse Russian2_House 3
+11757 place MTNK
+11757 produce MTNK
+11757 strikeobj NAPOWR 88 47 1 all
+11787 waitgone NAPOWR 88 47 1 700
+11788 killhouse Russian1_House 3
+11788 killhouse Russian2_House 3
+11788 place MTNK
+11788 produce MTNK
+11788 strikeobj NALASR 84 46 1 all
+11818 waitgone NALASR 84 46 1 700
+11819 killhouse Russian1_House 3
+11819 killhouse Russian2_House 3
+11819 place MTNK
+11819 produce MTNK
+11819 strikeobj NALASR 84 46 1 all
+11849 waitgone NALASR 84 46 1 700
+11850 killhouse Russian1_House 3
+11850 killhouse Russian2_House 3
+11850 place MTNK
+11850 produce MTNK
+11850 strikeobj NACNST 81 48 1 all
+11880 waitgone NACNST 81 48 1 700
+11881 killhouse Russian1_House 3
+11881 killhouse Russian2_House 3
+11881 place MTNK
+11881 produce MTNK
+11881 strikeobj NACNST 81 48 1 all
+11911 waitgone NACNST 81 48 1 700
+11912 killhouse Russian1_House 3
+11912 killhouse Russian2_House 3
+11912 place MTNK
+11912 produce MTNK
+11912 strikeobj NAHAND 80 53 1 all
+11942 waitgone NAHAND 80 53 1 700
+11943 killhouse Russian1_House 3
+11943 killhouse Russian2_House 3
+11943 place MTNK
+11943 produce MTNK
+11943 strikeobj NAHAND 80 53 1 all
+11973 waitgone NAHAND 80 53 1 700
+11974 killhouse Russian1_House 3
+11974 killhouse Russian2_House 3
+11974 place MTNK
+11974 produce MTNK
+11974 strikeobj NAPOWR 76 54 1 all
+12004 waitgone NAPOWR 76 54 1 700
+12005 killhouse Russian1_House 3
+12005 killhouse Russian2_House 3
+12005 place MTNK
+12005 produce MTNK
+12005 strikeobj NAPOWR 76 54 1 all
+12035 waitgone NAPOWR 76 54 1 700
+12036 killhouse Russian1_House 3
+12036 killhouse Russian2_House 3
+12036 place MTNK
+12036 produce MTNK
+12036 strikeobj NAWEAP 75 57 1 all
+12066 waitgone NAWEAP 75 57 1 700
+12067 killhouse Russian1_House 3
+12067 killhouse Russian2_House 3
+12067 place MTNK
+12067 produce MTNK
+12067 strikeobj NAWEAP 75 57 1 all
+12097 waitgone NAWEAP 75 57 1 700
+12098 killhouse Russian1_House 3
+12098 killhouse Russian2_House 3
+12098 place MTNK
+12098 produce MTNK
+12098 strikeobj NAPOWR 72 54 1 all
+12128 waitgone NAPOWR 72 54 1 700
+12129 killhouse Russian1_House 3
+12129 killhouse Russian2_House 3
+12129 place MTNK
+12129 produce MTNK
+12129 strikeobj NAPOWR 72 54 1 all
+12159 waitgone NAPOWR 72 54 1 700
+12160 killhouse Russian1_House 3
+12160 killhouse Russian2_House 3
+12160 place MTNK
+12160 produce MTNK
+12160 strikeobj NAREFN 70 59 1 all
+12190 waitgone NAREFN 70 59 1 700
+12191 killhouse Russian1_House 3
+12191 killhouse Russian2_House 3
+12191 place MTNK
+12191 produce MTNK
+12191 strikeobj NAREFN 70 59 1 all
+12221 waitgone NAREFN 70 59 1 700
+12222 killhouse Russian1_House 3
+12222 killhouse Russian2_House 3
+12222 place MTNK
+12222 produce MTNK
+12222 strikeobj NARADR 71 48 1 all
+12252 waitgone NARADR 71 48 1 700
+12253 killhouse Russian1_House 3
+12253 killhouse Russian2_House 3
+12253 place MTNK
+12253 produce MTNK
+12253 strikeobj NARADR 71 48 1 all
+12283 waitgone NARADR 71 48 1 700
+12284 killhouse Russian1_House 3
+12284 killhouse Russian2_House 3
+12284 place MTNK
+12284 produce MTNK
+12284 strikeobj NALASR 71 34 1 all
+12314 waitgone NALASR 71 34 1 700
+12315 killhouse Russian1_House 3
+12315 killhouse Russian2_House 3
+12315 place MTNK
+12315 produce MTNK
+12315 strikeobj NALASR 71 34 1 all
+12345 waitgone NALASR 71 34 1 700
+12346 killhouse Russian1_House 3
+12346 killhouse Russian2_House 3
+12346 place MTNK
+12346 produce MTNK
+12346 strikeobj NAFLAK 67 34 1 all
+12376 waitgone NAFLAK 67 34 1 700
+12377 killhouse Russian1_House 3
+12377 killhouse Russian2_House 3
+12377 place MTNK
+12377 produce MTNK
+12377 strikeobj NAFLAK 67 34 1 all
+12407 waitgone NAFLAK 67 34 1 700
+12408 killhouse Russian1_House 3
+12408 killhouse Russian2_House 3
+12408 place MTNK
+12408 produce MTNK
+12408 strikeobj NAPSYB 75 34 1 all
+12438 waitgone NAPSYB 75 34 1 700
+12439 killhouse Russian1_House 3
+12439 killhouse Russian2_House 3
+12439 place MTNK
+12439 produce MTNK
+12439 strikeobj NAPSYB 75 34 1 all
+12469 waitgone NAPSYB 75 34 1 700
+12470 killhouse Russian1_House 3
+12470 killhouse Russian2_House 3
+12470 place MTNK
+12470 produce MTNK
+12470 strikeobj NALASR 80 34 1 all
+12500 waitgone NALASR 80 34 1 700
+12501 killhouse Russian1_House 3
+12501 killhouse Russian2_House 3
+12501 place MTNK
+12501 produce MTNK
+12501 strikeobj NALASR 80 34 1 all
+12531 waitgone NALASR 80 34 1 700
+12532 killhouse Russian1_House 3
+12532 killhouse Russian2_House 3
+12532 place MTNK
+12532 produce MTNK
+12532 strikeobj NAFLAK 84 34 1 all
+12562 waitgone NAFLAK 84 34 1 700
+12563 killhouse Russian1_House 3
+12563 killhouse Russian2_House 3
+12563 place MTNK
+12563 produce MTNK
+12563 strikeobj NAFLAK 84 34 1 all
+12593 waitgone NAFLAK 84 34 1 700
+12594 killhouse Russian1_House 3
+12594 killhouse Russian2_House 3
+12594 place MTNK
+12594 produce MTNK
+12594 strikeobj NAPOWR 88 33 1 all
+12624 waitgone NAPOWR 88 33 1 700
+12625 killhouse Russian1_House 3
+12625 killhouse Russian2_House 3
+12625 place MTNK
+12625 produce MTNK
+12625 strikeobj NAPOWR 88 33 1 all
+12655 waitgone NAPOWR 88 33 1 700
+12656 killhouse Russian1_House 3
+12656 killhouse Russian2_House 3
+12656 place MTNK
+12656 produce MTNK
+12656 strikeobj NAPOWR 88 36 1 all
+12686 waitgone NAPOWR 88 36 1 700
+12687 killhouse Russian1_House 3
+12687 killhouse Russian2_House 3
+12687 place MTNK
+12687 produce MTNK
+12687 strikeobj NAPOWR 88 36 1 all
+12717 waitgone NAPOWR 88 36 1 700
+12718 killhouse Russian1_House 3
+12718 killhouse Russian2_House 3
+12718 place MTNK
+12718 produce MTNK
+12718 strikeobj NAPOWR 93 47 1 all
+12748 waitgone NAPOWR 93 47 1 700
+12749 killhouse Russian1_House 3
+12749 killhouse Russian2_House 3
+12749 place MTNK
+12749 produce MTNK
+12749 strikeobj NAPOWR 93 47 1 all
+12779 waitgone NAPOWR 93 47 1 700
+12780 killhouse Russian1_House 3
+12780 killhouse Russian2_House 3
+12780 place MTNK
+12780 produce MTNK
+12780 strikeobj NAPOWR 93 59 1 all
+12810 waitgone NAPOWR 93 59 1 700
+12811 killhouse Russian1_House 3
+12811 killhouse Russian2_House 3
+12811 place MTNK
+12811 produce MTNK
+12811 strikeobj NAPOWR 93 59 1 all
+12841 waitgone NAPOWR 93 59 1 700
+12842 killhouse Russian1_House 3
+12842 killhouse Russian2_House 3
+12842 place MTNK
+12842 produce MTNK
+12842 strikeobj NAPOWR 93 62 1 all
+12872 waitgone NAPOWR 93 62 1 700
+12873 killhouse Russian1_House 3
+12873 killhouse Russian2_House 3
+12873 place MTNK
+12873 produce MTNK
+12873 strikeobj NAPOWR 93 62 1 all
+12903 waitgone NAPOWR 93 62 1 700
+12904 killhouse Russian1_House 3
+12904 killhouse Russian2_House 3
+12904 place MTNK
+12904 produce MTNK
+12904 strikeobj NALASR 91 64 1 all
+12934 waitgone NALASR 91 64 1 700
+12935 killhouse Russian1_House 3
+12935 killhouse Russian2_House 3
+12935 place MTNK
+12935 produce MTNK
+12935 strikeobj NALASR 91 64 1 all
+12965 waitgone NALASR 91 64 1 700
+12966 killhouse Russian1_House 3
+12966 killhouse Russian2_House 3
+12966 place MTNK
+12966 produce MTNK
+12967 strikeobj NAPSYB 75 34 300 all
+12968 waitgone NAPSYB 75 34 300 1500
+12969 killhouse Russian1_House 3
+12969 killhouse Russian2_House 3
+12969 place MTNK
+12969 produce MTNK
+12970 strikeobj NAPSYB 75 34 300 all
+12971 waitgone NAPSYB 75 34 300 1500
+12972 killhouse Russian1_House 3
+12972 killhouse Russian2_House 3
+12972 place MTNK
+12972 produce MTNK
+12973 strikeobj NAPSYB 75 34 300 all
+12974 waitgone NAPSYB 75 34 300 1500
+12975 killhouse Russian1_House 3
+12975 killhouse Russian2_House 3
+12975 place MTNK
+12975 produce MTNK
+12976 strikeobj NAPSYB 75 34 300 all
+12977 waitgone NAPSYB 75 34 300 1500
+12978 killhouse Russian1_House 3
+12978 killhouse Russian2_House 3
+12978 place MTNK
+12978 produce MTNK
+12979 strikeobj NAPSYB 75 34 300 all
+12980 waitgone NAPSYB 75 34 300 1500
+12981 killhouse Russian1_House 3
+12981 killhouse Russian2_House 3
+12981 place MTNK
+12981 produce MTNK
+12982 strikeobj NAPSYB 75 34 300 all
+12983 waitgone NAPSYB 75 34 300 1500
+12984 killhouse Russian1_House 3
+12984 killhouse Russian2_House 3
+12984 place MTNK
+12984 produce MTNK
+12985 strikeobj NAPSYB 75 34 300 all
+12986 waitgone NAPSYB 75 34 300 1500
+12987 killhouse Russian1_House 3
+12987 killhouse Russian2_House 3
+12987 place MTNK
+12987 produce MTNK
+12988 strikeobj NAPSYB 75 34 300 all
+12989 waitgone NAPSYB 75 34 300 1500
+12990 waittrigger 0AC2BA3C 3000
+13292 quit

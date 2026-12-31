@@ -17,15 +17,16 @@ related:
 
 The skirmish setup screen lists one row for each player: the person at the keyboard first, then the computer players. LAN and online rooms use the same screen, with a chat under the list.
 
-Add Computer adds a computer player with the AI and difficulty of the last one, up to 16 players in all. Once every start position of the map is taken, an added player [starts on open ground](/systems/starting-forces/#the-start-position), and a note says how many do. Click a computer player's name to pick it; Remove then takes that one out, or the last one when none is picked. Changing to a map with fewer start positions hides the rows it cannot seat.
+Add Computer adds a computer player with the AI, difficulty and style of the last one, up to 16 players in all. Once every start position of the map is taken, an added player [starts on open ground](/systems/starting-forces/#the-start-position), and a note says how many do. Click a computer player's name to pick it; Remove then takes that one out, or the last one when none is picked. Changing to a map with fewer start positions hides the rows it cannot seat.
 
-Every row has a country, a color, a team and a start position, and the last column shows the player's status. For a computer player the status is a button with its difficulty. It opens a window with these choices:
+Every row has a country, a color, a team and a start position, and the last column shows the player's status. For a computer player the status is a button with its difficulty and, for a Tactician, its style. In the classic menus the tip of the button names the style. It opens a window with these choices:
 
 | Choice | Effect |
 | --- | --- |
 | AI | Classic plays the original computer player. Improved plays it [with its blind spots fixed](/systems/ai-base-building/#the-computer-ai-option). Tactician [plans its own base, army and attacks](/systems/advanced-ai/). |
 | Difficulty | Easy, Medium or Hard. |
-| Copy To All | Gives every computer player this one's AI and difficulty. |
+| Style | Which [playing style](/systems/advanced-ai/#playing-styles) a Tactician has: Balanced, Rusher, Defender or Raider. Random picks one of them in each match. The other AIs have no styles, and the box is disabled for them. |
+| Copy To All | Gives every computer player this one's AI, difficulty and style. |
 
 A computer player is named after its AI. A number follows only when the same AI is there more than once: two Classic players and one Improved are "Classic 1", "Classic 2" and "Improved". The match, the score screen, the messages and replays show the same names.
 
@@ -71,7 +72,7 @@ Each computer player plays at the difficulty its row names. Hard gives the house
 Leaving the screen, whether to play or to cancel, writes the setup to `[Skirmish]` in `RA2MD.INI`:
 
 - `Map` holds the file name of the chosen map.
-- `Slot1` to `Slot16` hold the rows. Each value holds seven numbers separated by commas: who holds the seat (0 or 1 nobody, 2 an Easy, 3 a Medium and 4 a Hard computer player), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, the free color, which is `0` for the lobby color, and the AI, `0` for Classic, `1` for Improved and `2` for Tactician. A row saved without an AI takes the one under `ComputerAI`.
+- `Slot1` to `Slot16` hold the rows. Each value holds eight numbers separated by commas: who holds the seat (0 or 1 nobody, 2 an Easy, 3 a Medium and 4 a Hard computer player), the country's number in the rules' list or `-1` for Random, the color position, the start number or `0` for Random, the team, the free color, which is `0` for the lobby color, the AI, `0` for Classic, `1` for Improved and `2` for Tactician, and the style, `-1` for Random, `0` for Balanced, `1` for Rusher, `2` for Defender and `3` for Raider. A row saved without an AI takes the one under `ComputerAI`, and one saved without a style has Random.
 - `ExtraSeats` holds the number of seats added past the map's start positions. A setup saved without it gets as many added seats as reach its last computer player.
 - `Units`, `Credits`, `Tech` and `Speed` hold the unit count, the credits, the tech level and the game speed. `Bases`, `Crates`, `Fog`, `Bridges`, `Redeploy`, `ShortGame`, `Engineer`, `SuperWeapons` and `BuildOffAlly` hold the switches as `0` or `1`, and `ComputerAI` holds the AI picked last, which the first computer player added gets.
 

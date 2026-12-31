@@ -10,7 +10,7 @@
 
 #reveal
 {
-	width: 960dp;
+	width: 1040dp;
 	height: 600dp;
 	top: 50%;
 	margin-top: -300dp;
@@ -45,9 +45,10 @@
 	margin: 0 4dp 0 24dp;
 }
 
+/* The longest name, 15 characters, fits here and in the list of users. */
 #name
 {
-	width: 130dp;
+	width: 170dp;
 	height: 21dp;
 	margin: 0;
 	box-sizing: border-box;
@@ -247,7 +248,7 @@
 
 #userside
 {
-	width: 130dp;
+	width: 200dp;
 	display: flex;
 	flex-direction: column;
 }
@@ -266,7 +267,7 @@
 #whisper, #ignore
 {
 	margin-top: 4dp;
-	width: 130dp;
+	width: 200dp;
 }
 
 #users .tag { color: #c8c8c8; }

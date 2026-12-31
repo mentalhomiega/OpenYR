@@ -633,7 +633,7 @@ static bool Is_Base_Node_Slot(Section const & section, std::string const & key)
 /// scopes with that section. Every other section is listed as unchecked. Findings come
 /// in line order.
 /// </summary>
-static Report Check_Sections(Catalog const & catalog, std::vector<Section> const & sections, KindMap kinds, std::set<std::string> const & files)
+static Report Check_Sections(Catalog const & catalog, std::vector<Section> const & sections, KindMap kinds, std::set<std::string> const & files, std::stop_token const & stop = {})
 {
 	std::set<std::string> lists;
 	for (RegistryType const & registry : RULES_REGISTRIES) {
@@ -650,6 +650,9 @@ static Report Check_Sections(Catalog const & catalog, std::vector<Section> const
 
 	Report report;
 	for (Section const & section : sections) {
+		if (stop.stop_requested()) {
+			break;
+		}
 		if (lists.contains(section.Name)) {
 			continue;
 		}
@@ -733,12 +736,12 @@ static Report Check_Sections(Catalog const & catalog, std::vector<Section> const
 	return(report);
 }
 
-Report Check_Rules(Catalog const & catalog, std::string_view text, std::string const & file)
+Report Check_Rules(Catalog const & catalog, std::string_view text, std::string const & file, std::stop_token stop)
 {
 	std::vector<Section> const sections = Parse(text);
 	KindMap kinds;
 	Add_Listed_Kinds(sections, RULES_REGISTRIES, kinds);
-	return(Check_Sections(catalog, sections, kinds, {file}));
+	return(Check_Sections(catalog, sections, kinds, {file}, stop));
 }
 
 
@@ -746,13 +749,13 @@ Report Check_Rules(Catalog const & catalog, std::string_view text, std::string c
 /// Checks a file read over the rules, such as a mod's rules overlay, against the rules keys.
 /// A type section is placed through the rules lists in the file or in the rules it is read over.
 /// </summary>
-Report Check_Rules_Overlay(Catalog const & catalog, std::string_view text, std::string_view rules)
+Report Check_Rules_Overlay(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop)
 {
 	std::vector<Section> const sections = Parse(text);
 	KindMap kinds;
 	Add_Listed_Kinds(Parse(rules), RULES_REGISTRIES, kinds);
 	Add_Listed_Kinds(sections, RULES_REGISTRIES, kinds);
-	return(Check_Sections(catalog, sections, kinds, {"rules.ini"}));
+	return(Check_Sections(catalog, sections, kinds, {"rules.ini"}, stop));
 }
 
 
@@ -761,14 +764,14 @@ Report Check_Rules_Overlay(Catalog const & catalog, std::string_view text, std::
 /// placed through the rules lists in the map or in the rules file, and a house, team or task
 /// force section through the map's own lists.
 /// </summary>
-Report Check_Map(Catalog const & catalog, std::string_view text, std::string_view rules)
+Report Check_Map(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop)
 {
 	std::vector<Section> const sections = Parse(text);
 	KindMap kinds;
 	Add_Listed_Kinds(Parse(rules), RULES_REGISTRIES, kinds);
 	Add_Listed_Kinds(sections, RULES_REGISTRIES, kinds);
 	Add_Listed_Kinds(sections, MAP_REGISTRIES, kinds);
-	return(Check_Sections(catalog, sections, kinds, {"rules.ini", "map file", "ai.ini or map file"}));
+	return(Check_Sections(catalog, sections, kinds, {"rules.ini", "map file", "ai.ini or map file"}, stop));
 }
 
 
@@ -803,7 +806,7 @@ ArtKind const ART_KINDS[] = {
 /// A section that an infantry type's art section names with Sequence= is checked against the
 /// sequence keys. A section nothing places is listed as unchecked.
 /// </summary>
-Report Check_Art(Catalog const & catalog, std::string_view text, std::string_view rules)
+Report Check_Art(Catalog const & catalog, std::string_view text, std::string_view rules, std::stop_token stop)
 {
 	std::vector<Section> const rules_sections = Parse(rules);
 	KindMap types;
@@ -841,7 +844,7 @@ Report Check_Art(Catalog const & catalog, std::string_view text, std::string_vie
 			}
 		}
 	}
-	return(Check_Sections(catalog, art_sections, kinds, {"art.ini"}));
+	return(Check_Sections(catalog, art_sections, kinds, {"art.ini"}, stop));
 }
 
 

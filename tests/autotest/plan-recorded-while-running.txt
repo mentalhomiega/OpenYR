@@ -1,0 +1,28 @@
+; Waypoints that are recorded while an earlier plan of the unit still runs wait for their own commit. gamemd keeps the number of the
+; first order that is not committed (PlanningToken +0x8C, set at 0x639A50, cleared by the commit at 0x636CE0), and TryNextPlanningTokenNode
+; (0x6385C0) starts no order from there on.
+; E1 is sent to 66,63 by a plan. While it walks there, planning is turned on again and two more moves are recorded.
+; Expected: planstate at frame 700 shows E1 at 66,63 with orders 2 running 0. The commit at frame 710 starts them, and at frame 1400 E1 stands
+; at 60,68 with orders 0 running 0. Before the fix E1 had walked both legs by frame 700, while planning was still on.
+; E2 has one plan of two moves in a single recording, committed at once, and still walks both without a stop: 66,72, then 60,72.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/plan-recorded-while-running.txt -Uncapped -Seconds 60 -Filter "AUTOTEST *planstate|Exception"
+30 command CenterBase
+300 grantunit E1 60 63
+300 grantunit E2 60 70
+305 reveal
+320 planning 1
+330 planmove E1 66 63
+330 planmove E2 66 72
+332 planmove E2 60 72
+340 planning 0
+342 planstate E1
+360 planning 1
+370 planmove E1 66 68
+372 planmove E1 60 68
+374 planstate E1
+700 planstate E1
+700 planstate E2
+710 planning 0
+712 planstate E1
+1400 planstate E1
+1410 quit

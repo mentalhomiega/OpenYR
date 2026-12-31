@@ -40,7 +40,7 @@
 #presets { display: flex; flex-wrap: wrap; margin-top: 8dp; }
 /* The kit's button decorator is opaque, so a preset drops it to show its swatch. */
 .preset, .preset:active { width: 78dp; height: 28dp; margin: 2dp; padding: 3dp 2dp 0 2dp; text-align: center; white-space: normal; border: 1dp #000000; decorator: none; font-family: dlg-sans; font-size: 11dp; line-height: 11dp; color: #ffffff; }
-/* A color another seat holds is slightly dimmed and underlined, so the caption stays readable; its caption says "(in use)" too, since the swatch alone does not show it. */
+/* A color another seat holds, or one too close to it, is slightly dimmed and underlined, so the caption stays readable; its caption says "(in use)" or "(too close)", since the swatch alone does not show it. */
 .preset.taken { opacity: 0.75; text-decoration: underline; }
 /* The arrow keys move the focus through the presets; the focus mark is a white border. */
 .keys #presets .preset:focus { border-color: #ffffff; }

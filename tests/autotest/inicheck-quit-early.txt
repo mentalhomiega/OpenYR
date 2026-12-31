@@ -1,0 +1,5 @@
+; The program ends while the INI check still runs on its thread: the check stops, and nothing hangs or crashes.
+; Expected: "AUTOTEST quit" and no Exception or HANG line; the runner reports that the game exited with 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/inicheck-quit-early.txt -Seconds 60 -Settings "[IniCheck]`nBackgroundInTests=yes" -Filter "AUTOTEST quit|HANG|Exception"
+1 reload
+1 quit

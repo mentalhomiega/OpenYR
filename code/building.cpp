@@ -3393,6 +3393,13 @@ bool BuildingClass::Active_Click_With(ActionType action, ObjectClass * object, b
 }
 
 
+// Whether the house may pack its construction yards up again: a person's, outside a campaign, with the option on.
+static bool Can_Redeploy_Yards(HouseClass const & house)
+{
+	return(Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed() && house.Is_Human_Player());
+}
+
+
 /***********************************************************************************************
  * BuildingClass::Active_Click_With -- Handles cell selection for buildings.                   *
  *                                                                                             *
@@ -3418,7 +3425,7 @@ bool BuildingClass::Active_Click_With(ActionType action, Cell const & cell, bool
 		return(true);
 	}
 
-	if (action == ACTION_MOVE && (!Class->IsConstructionYard || House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed())) {
+	if (action == ACTION_MOVE && (!Class->IsConstructionYard || Can_Redeploy_Yards(*House))) {
 		if (Class->UndeploysInto != NULL) {
 			Assign_Rally_Point(cell);
 			OutList.push_back(EventClass(Owner(), EventClass::SELL, TargetClass(this)));
@@ -3467,7 +3474,7 @@ void BuildingClass::Assign_Rally_Point(Cell const & cell)
 	if (nearbyloc != CELL_NONE) {
 		OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[nearbyloc])));
 	} else {
-		if (Class->IsConstructionYard && House->Is_Human_Player() && Session.Type != GAME_NORMAL && Scen->Is_MCV_Redeploy_Allowed()) {
+		if (Class->IsConstructionYard && Can_Redeploy_Yards(*House)) {
 			OutList.push_back(EventClass(Owner(), EventClass::ARCHIVE, TargetClass(this), TargetClass(&Map[Center_Coord()])));
 		}
 	}
@@ -6238,7 +6245,7 @@ bool BuildingClass::Packs_Up_On_Sale(void) const
 {
 	return(Class->UndeploysInto != NULL &&
 		(!Class->IsConstructionYard ||
-		(Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player() && Scen->Is_MCV_Redeploy_Allowed() && MindControlledBy == NULL)));
+		(ArchiveTarget != NULL && Can_Redeploy_Yards(*House) && MindControlledBy == NULL)));
 }
 
 
@@ -6277,10 +6284,8 @@ bool BuildingClass::Can_Be_Undeployed(void)
 			return(true);
 		}
 
-		if (Session.Type != GAME_NORMAL && ArchiveTarget != NULL && House->Is_Human_Player()) {
-			if (Session.Type == GAME_NORMAL || Scen->Is_MCV_Redeploy_Allowed()) {
-				return(true);
-			}
+		if (ArchiveTarget != NULL && Can_Redeploy_Yards(*House)) {
+			return(true);
 		}
 	}
 
@@ -8040,8 +8045,7 @@ int BuildingClass::Do_MISSION_UNLOAD(void)
 							}
 						} else if (clsid != ClassID_DriveLocomotion) {
 							// A flying or hovering unit heads for the door cell, as gamemd does (BuildingClass::Mission_Unload, 0x44DF65).
-							// The call skips UnitClass::Assign_Destination, which holds orders while the unit is in contact with this factory.
-							unit->FootClass::Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
+							unit->Assign_Destination(&Map[Get_Cell() + Cell(4, 1)]);
 						} else {
 							Coord cs;
 							cs.X = coord.X;
@@ -8350,8 +8354,10 @@ void BuildingClass::Detach(AbstractClass const * target, bool all)
 	if (WhomToRepay == target) {
 		Set_Ref(this, WhomToRepay, NULL);
 	}
+	// An occupant leaves the list only when it is removed from the game. One that changes hands with its house stays inside, as gamemd's
+	// SetOwningHouse (0x7014A0) clears only what aims at the object; dropped here, it would stay in limbo and count for its house for good.
 	bool lost_occupant = false;
-	for (int index = Occupants.Count() - 1; index >= 0; index--) {
+	for (int index = all ? Occupants.Count() - 1 : -1; index >= 0; index--) {
 		if (Occupants[index] == target) {
 			Occupants.Delete(Occupants[index]);
 			Referrer_Removed(this, target);
@@ -8707,7 +8713,7 @@ bool BuildingClass::Can_Player_Move(void) const
 		return(false);
 	}
 
-	if (Class->IsConstructionYard && (Session.Type == GAME_NORMAL || !Scen->Is_MCV_Redeploy_Allowed() || !House->Is_Human_Player())) {
+	if (Class->IsConstructionYard && !Can_Redeploy_Yards(*House)) {
 		return(false);
 	}
 
@@ -9250,7 +9256,7 @@ void BuildingClass::Factory_AI(void)
 					**	If a suitable object type was selected for production, then start
 					**	producing it now.
 					*/
-					if (techno != NULL) {
+					if (techno != NULL && House->May_Start_Choice(*techno)) {
 						Start_Production_Of(*techno);
 					}
 				}
@@ -11657,6 +11663,11 @@ void BuildingClass::Set_Garrison_House(HouseClass * newowner)
 		return;
 	}
 
+	// A structure that leaves the player's house is no longer selected (TechnoClass::SetOwningHouse, 0x7014A0).
+	if (IsSelected && House == PlayerPtr) {
+		Unselect();
+	}
+
 	House->Tracking_Active_Remove(this, false);
 	House->Tracking_Remove(this);
 	newowner->Tracking_Add(this);
@@ -13733,22 +13744,35 @@ bool BuildingClass::Is_Radial_Indicator_Shown(void) const
 
 
 /// <summary>
-/// Draws the weapon range ring of this defence while it is selected and the Show defence range
-/// option is on. Like the radial indicator, the ring is drawn only for the owning player and only
-/// while the structure has power. A type with a radial indicator draws its own ring instead.
+/// Fetches the radius of the weapon range ring this defence shows while it is selected and the Show
+/// defence range option is on. Like the radial indicator, the ring is drawn only for the owning
+/// player and only while the structure has power. A type with a radial indicator draws its own ring
+/// instead, and RadialIndicatorRadius=0 leaves the ring out. A weapon that only a superweapon fires
+/// is no defence.
 /// </summary>
-void BuildingClass::Draw_Defence_Range(void) const
+/// <returns>Returns with the radius in cells, or 0 for no ring.</returns>
+int BuildingClass::Defence_Range_Radius(void) const
 {
-	if (Class->IsHasRadialIndicator || !Options.ShowDefenceRange) {
-		return;
+	if (Class->IsHasRadialIndicator || !Options.ShowDefenceRange || Class->RadialIndicatorRadius < 0.0 || Class->IsEMPulseCannon) {
+		return(0);
 	}
 	WeaponDataStruct const * weapon = Class->Get_Weapon(0);
 	if (weapon == NULL || weapon->Weapon == NULL || !Is_Powered_On() || !House->Is_Player_Control()) {
-		return;
+		return(0);
 	}
+	return(weapon->Weapon->Range / CELL_LEPTON);
+}
 
-	int const range = weapon->Weapon->Range / CELL_LEPTON;
-	TacticalMap->Draw_Range_Ring(Center_Coord(), range, House_Display_RGB(House));
+
+/// <summary>
+/// Draws the weapon range ring of this defence in its house's colour.
+/// </summary>
+void BuildingClass::Draw_Defence_Range(void) const
+{
+	int const range = Defence_Range_Radius();
+	if (range > 0) {
+		TacticalMap->Draw_Range_Ring(Center_Coord(), range, House_Display_RGB(House));
+	}
 }
 
 

@@ -1,137 +1,903 @@
-; Campaign win check for Soviet 6 (Red Alert 2). Sixty Dreadnoughts (grantunit) stand in for the fleet a player would build; everything after is an order.
-; The fleet sails west from the start and attacks, in turn, the Allied Prism Towers (ATESLA) that cover the shore, the Aircraft Carriers, the Destroyers, the Aegis Cruisers, the Naval Yards, then the SAM sites and pillboxes. Each strikeobj line names the nearest remaining target of its type. Taking the Prism Towers first matters: ordered against ships first, the Dreadnoughts sail inside their range and lose about half the fleet without winning.
-; Once the Allied house has no ship left "AllNavyDestroyed" springs (the Asian fleet has not been called, since no Naval Yard of ours stands), and "PlayerWin2" follows.
-; Expected: "AUTOTEST game over frame N: won" (frame 14297 in the last run).
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-ra2-sov06.txt -Campaign -Map SOV06T.MAP -Mods tests/autotest/ra2-campaigns -Width 800 -Height 600 -Seconds 400 -Filter "AUTOTEST +(sprung|win|game over|wait|counts)|Exception"
-; The ui briefing step clicks through the briefing page, waiting for it to show; the mission needs a window of at least 800x600.
-0 requirera2
+; Soviet 6 Sub-Divide (Red Alert 2) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-ra2-sov06.txt -Map SOV06T.MAP -Mods tests/autotest/ra2-campaigns -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The submarines destroy the American fleet and its shipyards.
+; Forced: the player's units are invulnerable.
+; Expected: "Game end: Player House win" near frame 34300 by trigger 0B0B04AC.
 ui briefing
+0 requirera2
 1 triggerlog 1
-10 grantunit DRED 181 88
-11 grantunit DRED 183 88
-12 grantunit DRED 185 88
-13 grantunit DRED 187 88
-14 grantunit DRED 189 88
-15 grantunit DRED 191 88
-16 grantunit DRED 193 88
-17 grantunit DRED 195 88
-18 grantunit DRED 197 88
-19 grantunit DRED 199 88
-20 grantunit DRED 181 90
-21 grantunit DRED 183 90
-22 grantunit DRED 185 90
-23 grantunit DRED 187 90
-24 grantunit DRED 189 90
-25 grantunit DRED 191 90
-26 grantunit DRED 193 90
-27 grantunit DRED 195 90
-28 grantunit DRED 197 90
-29 grantunit DRED 199 90
-30 grantunit DRED 181 92
-31 grantunit DRED 183 92
-32 grantunit DRED 185 92
-33 grantunit DRED 187 92
-34 grantunit DRED 189 92
-35 grantunit DRED 191 92
-36 grantunit DRED 193 92
-37 grantunit DRED 195 92
-38 grantunit DRED 197 92
-39 grantunit DRED 199 92
-40 grantunit DRED 181 94
-41 grantunit DRED 183 94
-42 grantunit DRED 185 94
-43 grantunit DRED 187 94
-44 grantunit DRED 189 94
-45 grantunit DRED 191 94
-46 grantunit DRED 193 94
-47 grantunit DRED 195 94
-48 grantunit DRED 197 94
-49 grantunit DRED 199 94
-50 grantunit DRED 181 96
-51 grantunit DRED 183 96
-52 grantunit DRED 185 96
-53 grantunit DRED 187 96
-54 grantunit DRED 189 96
-55 grantunit DRED 191 96
-56 grantunit DRED 193 96
-57 grantunit DRED 195 96
-58 grantunit DRED 197 96
-59 grantunit DRED 199 96
-60 grantunit DRED 181 98
-61 grantunit DRED 183 98
-62 grantunit DRED 185 98
-63 grantunit DRED 187 98
-64 grantunit DRED 189 98
-65 grantunit DRED 191 98
-66 grantunit DRED 193 98
-67 grantunit DRED 195 98
-68 grantunit DRED 197 98
-69 grantunit DRED 199 98
-300 strikeobj ATESLA 100 110 120 all
-600 strikeobj ATESLA 100 110 120 all
-900 strikeobj ATESLA 100 110 120 all
-1200 strikeobj ATESLA 100 110 120 all
-1500 strikeobj ATESLA 100 110 120 all
-1800 strikeobj ATESLA 100 110 120 all
-2100 strikeobj ATESLA 100 110 120 all
-2400 strikeobj ATESLA 100 110 120 all
-2700 strikeobj ATESLA 100 110 120 all
-3000 strikeobj ATESLA 100 110 120 all
-3300 strikeobj ATESLA 100 110 120 all
-3600 strikeobj ATESLA 100 110 120 all
-3900 strikeobj ATESLA 100 110 120 all
-4200 strikeobj ATESLA 100 110 120 all
-4500 strikeobj ATESLA 100 110 120 all
-4800 strikeobj ATESLA 100 110 120 all
-5100 strikeobj CARRIER 100 110 120 all
-5400 strikeobj CARRIER 100 110 120 all
-5700 strikeobj CARRIER 100 110 120 all
-6000 strikeobj CARRIER 100 110 120 all
-6300 strikeobj CARRIER 100 110 120 all
-6600 strikeobj CARRIER 100 110 120 all
-6900 strikeobj CARRIER 100 110 120 all
-7200 strikeobj CARRIER 100 110 120 all
-7500 strikeobj DEST 100 110 120 all
-7800 strikeobj DEST 100 110 120 all
-8100 strikeobj DEST 100 110 120 all
-8400 strikeobj DEST 100 110 120 all
-8700 strikeobj DEST 100 110 120 all
-9000 strikeobj DEST 100 110 120 all
-9300 strikeobj DEST 100 110 120 all
-9600 strikeobj DEST 100 110 120 all
-9900 strikeobj AEGIS 100 110 120 all
-10200 strikeobj AEGIS 100 110 120 all
-10500 strikeobj AEGIS 100 110 120 all
-10800 strikeobj AEGIS 100 110 120 all
-11100 strikeobj GAYARD 100 110 120 all
-11400 strikeobj GAYARD 100 110 120 all
-11700 strikeobj GAYARD 100 110 120 all
-12000 strikeobj GAYARD 100 110 120 all
-12300 strikeobj CARRIER 100 110 120 all
-12600 strikeobj CARRIER 100 110 120 all
-12900 strikeobj CARRIER 100 110 120 all
-13200 strikeobj CARRIER 100 110 120 all
-13500 strikeobj CARRIER 100 110 120 all
-13800 strikeobj CARRIER 100 110 120 all
-14100 strikeobj DEST 100 110 120 all
-14400 strikeobj DEST 100 110 120 all
-14700 strikeobj DEST 100 110 120 all
-15000 strikeobj DEST 100 110 120 all
-15300 strikeobj DEST 100 110 120 all
-15600 strikeobj DEST 100 110 120 all
-15900 strikeobj AEGIS 100 110 120 all
-16200 strikeobj AEGIS 100 110 120 all
-16500 strikeobj AEGIS 100 110 120 all
-16800 strikeobj GAYARD 100 110 120 all
-17100 strikeobj GAYARD 100 110 120 all
-17400 strikeobj GAYARD 100 110 120 all
-17700 strikeobj NASAM 100 110 120 all
-18000 strikeobj NASAM 100 110 120 all
-18300 strikeobj NASAM 100 110 120 all
-18600 strikeobj NASAM 100 110 120 all
-18900 strikeobj NASAM 100 110 120 all
-19200 strikeobj NASAM 100 110 120 all
-19500 strikeobj GAPILL 100 110 120 all
-19800 strikeobj GAPILL 100 110 120 all
-20100 strikeobj GAPILL 100 110 120 all
-20400 strikeobj GAPILL 100 110 120 all
+2 detaillog 0
+3 command DebugInvulnerable
+600 move SMCV 198 74
+1100 select SMCV
+1100 command DeployObject
+1251 move SMCV 194 74
+1751 select SMCV
+1751 command DeployObject
+1902 move SMCV 200 66
+2402 select SMCV
+2402 command DeployObject
+2554 produce NAPOWR
+2555 place NAPOWR
+2615 place NAPOWR
+2675 place NAPOWR
+2735 place NAPOWR
+2795 place NAPOWR
+2855 place NAPOWR
+2915 place NAPOWR
+2975 place NAPOWR
+3035 place NAPOWR
+3095 place NAPOWR
+3155 place NAPOWR
+3215 place NAPOWR
+3275 place NAPOWR
+3335 place NAPOWR
+3395 place NAPOWR
+3455 place NAPOWR
+3515 place NAPOWR
+3575 place NAPOWR
+3635 place NAPOWR
+3695 place NAPOWR
+3755 place NAPOWR
+3815 place NAPOWR
+3855 produce NAREFN
+3856 place NAREFN
+3916 place NAREFN
+3976 place NAREFN
+4036 place NAREFN
+4096 place NAREFN
+4156 place NAREFN
+4216 place NAREFN
+4276 place NAREFN
+4336 place NAREFN
+4396 place NAREFN
+4456 place NAREFN
+4516 place NAREFN
+4576 place NAREFN
+4636 place NAREFN
+4696 place NAREFN
+4756 place NAREFN
+4816 place NAREFN
+4876 place NAREFN
+4936 place NAREFN
+4996 place NAREFN
+5056 place NAREFN
+5116 place NAREFN
+5156 produce NAYARD
+5157 place NAYARD
+5217 place NAYARD
+5277 place NAYARD
+5337 place NAYARD
+5397 place NAYARD
+5457 place NAYARD
+5517 place NAYARD
+5577 place NAYARD
+5637 place NAYARD
+5697 place NAYARD
+5757 place NAYARD
+5817 place NAYARD
+5877 place NAYARD
+5937 place NAYARD
+5997 place NAYARD
+6057 place NAYARD
+6117 place NAYARD
+6177 place NAYARD
+6237 place NAYARD
+6297 place NAYARD
+6357 place NAYARD
+6417 place NAYARD
+6458 produce HARV
+6458 place HARV
+6658 produce HARV
+6658 place HARV
+6858 produce HARV
+6858 place HARV
+7058 produce HARV
+7058 place HARV
+7258 produce HARV
+7258 place HARV
+7458 produce HARV
+7458 place HARV
+7658 produce HARV
+7658 place HARV
+7858 place SUB
+7858 produce SUB
+7918 place SUB
+7918 produce SUB
+7978 place SUB
+7978 produce SUB
+8038 place SUB
+8038 produce SUB
+8098 place SUB
+8098 produce SUB
+8158 place SUB
+8158 produce SUB
+8218 place SUB
+8218 produce SUB
+8278 place SUB
+8278 produce SUB
+8338 place SUB
+8338 produce SUB
+8398 place SUB
+8398 produce SUB
+8458 place SUB
+8458 produce SUB
+8518 place SUB
+8518 produce SUB
+8578 place SUB
+8578 produce SUB
+8638 place SUB
+8638 produce SUB
+8698 place SUB
+8698 produce SUB
+8758 place SUB
+8758 produce SUB
+8818 place SUB
+8818 produce SUB
+8878 place SUB
+8878 produce SUB
+8938 place SUB
+8938 produce SUB
+8998 place SUB
+8998 produce SUB
+9058 place SUB
+9058 produce SUB
+9118 place SUB
+9118 produce SUB
+9178 place SUB
+9178 produce SUB
+9238 place SUB
+9238 produce SUB
+9298 place SUB
+9298 produce SUB
+9358 place SUB
+9358 produce SUB
+9418 place SUB
+9418 produce SUB
+9478 place SUB
+9478 produce SUB
+9538 place SUB
+9538 produce SUB
+9598 place SUB
+9598 produce SUB
+9658 place SUB
+9658 produce SUB
+9718 place SUB
+9718 produce SUB
+9778 place SUB
+9778 produce SUB
+9838 place SUB
+9838 produce SUB
+9898 place SUB
+9898 produce SUB
+9958 place SUB
+9958 produce SUB
+10018 place SUB
+10018 produce SUB
+10078 place SUB
+10078 produce SUB
+10138 place SUB
+10138 produce SUB
+10198 place SUB
+10198 produce SUB
+10258 place SUB
+10258 produce SUB
+10318 place SUB
+10318 produce SUB
+10378 place SUB
+10378 produce SUB
+10438 place SUB
+10438 produce SUB
+10498 place SUB
+10498 produce SUB
+10558 place SUB
+10558 produce SUB
+10618 place SUB
+10618 produce SUB
+10678 place SUB
+10678 produce SUB
+10738 place SUB
+10738 produce SUB
+10798 place SUB
+10798 produce SUB
+10858 place SUB
+10858 produce SUB
+10918 place SUB
+10918 produce SUB
+10978 place SUB
+10978 produce SUB
+11038 place SUB
+11038 produce SUB
+11098 place SUB
+11098 produce SUB
+11158 place SUB
+11158 produce SUB
+11218 place SUB
+11218 produce SUB
+11278 place SUB
+11278 produce SUB
+11338 place SUB
+11338 produce SUB
+11398 place SUB
+11398 produce SUB
+11458 place SUB
+11458 produce SUB
+11518 place SUB
+11518 produce SUB
+11578 place SUB
+11578 produce SUB
+11638 place SUB
+11638 produce SUB
+11698 place SUB
+11698 produce SUB
+11758 place SUB
+11758 produce SUB
+11818 place SUB
+11818 produce SUB
+11878 place SUB
+11878 produce SUB
+11938 place SUB
+11938 produce SUB
+11998 place SUB
+11998 produce SUB
+12058 place SUB
+12058 produce SUB
+12118 place SUB
+12118 produce SUB
+12178 place SUB
+12178 produce SUB
+12238 place SUB
+12238 produce SUB
+12298 place SUB
+12298 produce SUB
+12358 place SUB
+12358 produce SUB
+12418 place SUB
+12418 produce SUB
+12478 place SUB
+12478 produce SUB
+12538 place SUB
+12538 produce SUB
+12598 place SUB
+12598 produce SUB
+12658 place SUB
+12658 produce SUB
+12718 place SUB
+12718 produce SUB
+12778 place SUB
+12778 produce SUB
+12838 place SUB
+12838 produce SUB
+12898 place SUB
+12898 produce SUB
+12958 place SUB
+12958 produce SUB
+13018 place SUB
+13018 produce SUB
+13078 place SUB
+13078 produce SUB
+13138 place SUB
+13138 produce SUB
+13198 place SUB
+13198 produce SUB
+13258 place SUB
+13258 produce SUB
+13318 place SUB
+13318 produce SUB
+13378 place SUB
+13378 produce SUB
+13438 place SUB
+13438 produce SUB
+13498 place SUB
+13498 produce SUB
+13558 place SUB
+13558 produce SUB
+13618 place SUB
+13618 produce SUB
+13678 place SUB
+13678 produce SUB
+13738 place SUB
+13738 produce SUB
+13798 place SUB
+13798 produce SUB
+13859 place SUB
+13859 produce SUB
+13859 strikeobj DEST 90 110 300 naval SUB
+13860 waitgone DEST 90 110 300 700
+13861 place SUB
+13861 produce SUB
+13861 strikeobj DEST 90 110 300 naval SUB
+13862 waitgone DEST 90 110 300 700
+13863 place SUB
+13863 produce SUB
+13863 strikeobj DEST 90 110 300 naval SUB
+13864 waitgone DEST 90 110 300 700
+13865 place SUB
+13865 produce SUB
+13865 strikeobj AEGIS 90 110 300 naval SUB
+13866 waitgone AEGIS 90 110 300 700
+13867 place SUB
+13867 produce SUB
+13867 strikeobj AEGIS 90 110 300 naval SUB
+13868 waitgone AEGIS 90 110 300 700
+13869 place SUB
+13869 produce SUB
+13869 strikeobj AEGIS 90 110 300 naval SUB
+13870 waitgone AEGIS 90 110 300 700
+13871 place SUB
+13871 produce SUB
+13871 strikeobj CARRIER 90 110 300 naval SUB
+13872 waitgone CARRIER 90 110 300 700
+13873 place SUB
+13873 produce SUB
+13873 strikeobj CARRIER 90 110 300 naval SUB
+13874 waitgone CARRIER 90 110 300 700
+13875 place SUB
+13875 produce SUB
+13875 strikeobj CARRIER 90 110 300 naval SUB
+13876 waitgone CARRIER 90 110 300 700
+13877 place SUB
+13877 produce SUB
+13877 strikeobj DLPH 90 110 300 naval SUB
+13878 waitgone DLPH 90 110 300 700
+13879 place SUB
+13879 produce SUB
+13879 strikeobj DLPH 90 110 300 naval SUB
+13880 waitgone DLPH 90 110 300 700
+13881 place SUB
+13881 produce SUB
+13881 strikeobj DLPH 90 110 300 naval SUB
+13882 waitgone DLPH 90 110 300 700
+13883 place SUB
+13883 produce SUB
+13883 strikeobj GAYARD 90 110 300 naval SUB
+13884 waitgone GAYARD 90 110 300 700
+13885 place SUB
+13885 produce SUB
+13885 strikeobj GAYARD 90 110 300 naval SUB
+13886 waitgone GAYARD 90 110 300 700
+13887 place SUB
+13887 produce SUB
+13887 strikeobj GAYARD 90 110 300 naval SUB
+13888 waitgone GAYARD 90 110 300 700
+13890 place SUB
+13890 produce SUB
+13890 strikeobj DEST 90 110 300 naval SUB
+13891 waitgone DEST 90 110 300 700
+13892 place SUB
+13892 produce SUB
+13892 strikeobj DEST 90 110 300 naval SUB
+13893 waitgone DEST 90 110 300 700
+13894 place SUB
+13894 produce SUB
+13894 strikeobj DEST 90 110 300 naval SUB
+13895 waitgone DEST 90 110 300 700
+13896 place SUB
+13896 produce SUB
+13896 strikeobj AEGIS 90 110 300 naval SUB
+13897 waitgone AEGIS 90 110 300 700
+13898 place SUB
+13898 produce SUB
+13898 strikeobj AEGIS 90 110 300 naval SUB
+13899 waitgone AEGIS 90 110 300 700
+13900 place SUB
+13900 produce SUB
+13900 strikeobj AEGIS 90 110 300 naval SUB
+13901 waitgone AEGIS 90 110 300 700
+13902 place SUB
+13902 produce SUB
+13902 strikeobj CARRIER 90 110 300 naval SUB
+13903 waitgone CARRIER 90 110 300 700
+13904 place SUB
+13904 produce SUB
+13904 strikeobj CARRIER 90 110 300 naval SUB
+13905 waitgone CARRIER 90 110 300 700
+13906 place SUB
+13906 produce SUB
+13906 strikeobj CARRIER 90 110 300 naval SUB
+13907 waitgone CARRIER 90 110 300 700
+13908 place SUB
+13908 produce SUB
+13908 strikeobj DLPH 90 110 300 naval SUB
+13909 waitgone DLPH 90 110 300 700
+13910 place SUB
+13910 produce SUB
+13910 strikeobj DLPH 90 110 300 naval SUB
+13911 waitgone DLPH 90 110 300 700
+13912 place SUB
+13912 produce SUB
+13912 strikeobj DLPH 90 110 300 naval SUB
+13913 waitgone DLPH 90 110 300 700
+13914 place SUB
+13914 produce SUB
+13914 strikeobj GAYARD 90 110 300 naval SUB
+13915 waitgone GAYARD 90 110 300 700
+13916 place SUB
+13916 produce SUB
+13916 strikeobj GAYARD 90 110 300 naval SUB
+13917 waitgone GAYARD 90 110 300 700
+13918 place SUB
+13918 produce SUB
+13918 strikeobj GAYARD 90 110 300 naval SUB
+13919 waitgone GAYARD 90 110 300 700
+13921 place SUB
+13921 produce SUB
+13921 strikeobj DEST 90 110 300 naval SUB
+13922 waitgone DEST 90 110 300 700
+13923 place SUB
+13923 produce SUB
+13923 strikeobj DEST 90 110 300 naval SUB
+13924 waitgone DEST 90 110 300 700
+13925 place SUB
+13925 produce SUB
+13925 strikeobj DEST 90 110 300 naval SUB
+13926 waitgone DEST 90 110 300 700
+13927 place SUB
+13927 produce SUB
+13927 strikeobj AEGIS 90 110 300 naval SUB
+13928 waitgone AEGIS 90 110 300 700
+13929 place SUB
+13929 produce SUB
+13929 strikeobj AEGIS 90 110 300 naval SUB
+13930 waitgone AEGIS 90 110 300 700
+13931 place SUB
+13931 produce SUB
+13931 strikeobj AEGIS 90 110 300 naval SUB
+13932 waitgone AEGIS 90 110 300 700
+13933 place SUB
+13933 produce SUB
+13933 strikeobj CARRIER 90 110 300 naval SUB
+13934 waitgone CARRIER 90 110 300 700
+13935 place SUB
+13935 produce SUB
+13935 strikeobj CARRIER 90 110 300 naval SUB
+13936 waitgone CARRIER 90 110 300 700
+13937 place SUB
+13937 produce SUB
+13937 strikeobj CARRIER 90 110 300 naval SUB
+13938 waitgone CARRIER 90 110 300 700
+13939 place SUB
+13939 produce SUB
+13939 strikeobj DLPH 90 110 300 naval SUB
+13940 waitgone DLPH 90 110 300 700
+13941 place SUB
+13941 produce SUB
+13941 strikeobj DLPH 90 110 300 naval SUB
+13942 waitgone DLPH 90 110 300 700
+13943 place SUB
+13943 produce SUB
+13943 strikeobj DLPH 90 110 300 naval SUB
+13944 waitgone DLPH 90 110 300 700
+13945 place SUB
+13945 produce SUB
+13945 strikeobj GAYARD 90 110 300 naval SUB
+13946 waitgone GAYARD 90 110 300 700
+13947 place SUB
+13947 produce SUB
+13947 strikeobj GAYARD 90 110 300 naval SUB
+13948 waitgone GAYARD 90 110 300 700
+13949 place SUB
+13949 produce SUB
+13949 strikeobj GAYARD 90 110 300 naval SUB
+13950 waitgone GAYARD 90 110 300 700
+13952 place SUB
+13952 produce SUB
+13952 strikeobj DEST 90 110 300 naval SUB
+13953 waitgone DEST 90 110 300 700
+13954 place SUB
+13954 produce SUB
+13954 strikeobj DEST 90 110 300 naval SUB
+13955 waitgone DEST 90 110 300 700
+13956 place SUB
+13956 produce SUB
+13956 strikeobj DEST 90 110 300 naval SUB
+13957 waitgone DEST 90 110 300 700
+13958 place SUB
+13958 produce SUB
+13958 strikeobj AEGIS 90 110 300 naval SUB
+13959 waitgone AEGIS 90 110 300 700
+13960 place SUB
+13960 produce SUB
+13960 strikeobj AEGIS 90 110 300 naval SUB
+13961 waitgone AEGIS 90 110 300 700
+13962 place SUB
+13962 produce SUB
+13962 strikeobj AEGIS 90 110 300 naval SUB
+13963 waitgone AEGIS 90 110 300 700
+13964 place SUB
+13964 produce SUB
+13964 strikeobj CARRIER 90 110 300 naval SUB
+13965 waitgone CARRIER 90 110 300 700
+13966 place SUB
+13966 produce SUB
+13966 strikeobj CARRIER 90 110 300 naval SUB
+13967 waitgone CARRIER 90 110 300 700
+13968 place SUB
+13968 produce SUB
+13968 strikeobj CARRIER 90 110 300 naval SUB
+13969 waitgone CARRIER 90 110 300 700
+13970 place SUB
+13970 produce SUB
+13970 strikeobj DLPH 90 110 300 naval SUB
+13971 waitgone DLPH 90 110 300 700
+13972 place SUB
+13972 produce SUB
+13972 strikeobj DLPH 90 110 300 naval SUB
+13973 waitgone DLPH 90 110 300 700
+13974 place SUB
+13974 produce SUB
+13974 strikeobj DLPH 90 110 300 naval SUB
+13975 waitgone DLPH 90 110 300 700
+13976 place SUB
+13976 produce SUB
+13976 strikeobj GAYARD 90 110 300 naval SUB
+13977 waitgone GAYARD 90 110 300 700
+13978 place SUB
+13978 produce SUB
+13978 strikeobj GAYARD 90 110 300 naval SUB
+13979 waitgone GAYARD 90 110 300 700
+13980 place SUB
+13980 produce SUB
+13980 strikeobj GAYARD 90 110 300 naval SUB
+13981 waitgone GAYARD 90 110 300 700
+13983 place SUB
+13983 produce SUB
+13983 strikeobj DEST 90 110 300 naval SUB
+13984 waitgone DEST 90 110 300 700
+13985 place SUB
+13985 produce SUB
+13985 strikeobj DEST 90 110 300 naval SUB
+13986 waitgone DEST 90 110 300 700
+13987 place SUB
+13987 produce SUB
+13987 strikeobj DEST 90 110 300 naval SUB
+13988 waitgone DEST 90 110 300 700
+13989 place SUB
+13989 produce SUB
+13989 strikeobj AEGIS 90 110 300 naval SUB
+13990 waitgone AEGIS 90 110 300 700
+13991 place SUB
+13991 produce SUB
+13991 strikeobj AEGIS 90 110 300 naval SUB
+13992 waitgone AEGIS 90 110 300 700
+13993 place SUB
+13993 produce SUB
+13993 strikeobj AEGIS 90 110 300 naval SUB
+13994 waitgone AEGIS 90 110 300 700
+13995 place SUB
+13995 produce SUB
+13995 strikeobj CARRIER 90 110 300 naval SUB
+13996 waitgone CARRIER 90 110 300 700
+13997 place SUB
+13997 produce SUB
+13997 strikeobj CARRIER 90 110 300 naval SUB
+13998 waitgone CARRIER 90 110 300 700
+13999 place SUB
+13999 produce SUB
+13999 strikeobj CARRIER 90 110 300 naval SUB
+14000 waitgone CARRIER 90 110 300 700
+14001 place SUB
+14001 produce SUB
+14001 strikeobj DLPH 90 110 300 naval SUB
+14002 waitgone DLPH 90 110 300 700
+14003 place SUB
+14003 produce SUB
+14003 strikeobj DLPH 90 110 300 naval SUB
+14004 waitgone DLPH 90 110 300 700
+14005 place SUB
+14005 produce SUB
+14005 strikeobj DLPH 90 110 300 naval SUB
+14006 waitgone DLPH 90 110 300 700
+14007 place SUB
+14007 produce SUB
+14007 strikeobj GAYARD 90 110 300 naval SUB
+14008 waitgone GAYARD 90 110 300 700
+14009 place SUB
+14009 produce SUB
+14009 strikeobj GAYARD 90 110 300 naval SUB
+14010 waitgone GAYARD 90 110 300 700
+14011 place SUB
+14011 produce SUB
+14011 strikeobj GAYARD 90 110 300 naval SUB
+14012 waitgone GAYARD 90 110 300 700
+14014 place SUB
+14014 produce SUB
+14014 strikeobj DEST 90 110 300 naval SUB
+14015 waitgone DEST 90 110 300 700
+14016 place SUB
+14016 produce SUB
+14016 strikeobj DEST 90 110 300 naval SUB
+14017 waitgone DEST 90 110 300 700
+14018 place SUB
+14018 produce SUB
+14018 strikeobj DEST 90 110 300 naval SUB
+14019 waitgone DEST 90 110 300 700
+14020 place SUB
+14020 produce SUB
+14020 strikeobj AEGIS 90 110 300 naval SUB
+14021 waitgone AEGIS 90 110 300 700
+14022 place SUB
+14022 produce SUB
+14022 strikeobj AEGIS 90 110 300 naval SUB
+14023 waitgone AEGIS 90 110 300 700
+14024 place SUB
+14024 produce SUB
+14024 strikeobj AEGIS 90 110 300 naval SUB
+14025 waitgone AEGIS 90 110 300 700
+14026 place SUB
+14026 produce SUB
+14026 strikeobj CARRIER 90 110 300 naval SUB
+14027 waitgone CARRIER 90 110 300 700
+14028 place SUB
+14028 produce SUB
+14028 strikeobj CARRIER 90 110 300 naval SUB
+14029 waitgone CARRIER 90 110 300 700
+14030 place SUB
+14030 produce SUB
+14030 strikeobj CARRIER 90 110 300 naval SUB
+14031 waitgone CARRIER 90 110 300 700
+14032 place SUB
+14032 produce SUB
+14032 strikeobj DLPH 90 110 300 naval SUB
+14033 waitgone DLPH 90 110 300 700
+14034 place SUB
+14034 produce SUB
+14034 strikeobj DLPH 90 110 300 naval SUB
+14035 waitgone DLPH 90 110 300 700
+14036 place SUB
+14036 produce SUB
+14036 strikeobj DLPH 90 110 300 naval SUB
+14037 waitgone DLPH 90 110 300 700
+14038 place SUB
+14038 produce SUB
+14038 strikeobj GAYARD 90 110 300 naval SUB
+14039 waitgone GAYARD 90 110 300 700
+14040 place SUB
+14040 produce SUB
+14040 strikeobj GAYARD 90 110 300 naval SUB
+14041 waitgone GAYARD 90 110 300 700
+14042 place SUB
+14042 produce SUB
+14042 strikeobj GAYARD 90 110 300 naval SUB
+14043 waitgone GAYARD 90 110 300 700
+14045 place SUB
+14045 produce SUB
+14045 strikeobj DEST 90 110 300 naval SUB
+14046 waitgone DEST 90 110 300 700
+14047 place SUB
+14047 produce SUB
+14047 strikeobj DEST 90 110 300 naval SUB
+14048 waitgone DEST 90 110 300 700
+14049 place SUB
+14049 produce SUB
+14049 strikeobj DEST 90 110 300 naval SUB
+14050 waitgone DEST 90 110 300 700
+14051 place SUB
+14051 produce SUB
+14051 strikeobj AEGIS 90 110 300 naval SUB
+14052 waitgone AEGIS 90 110 300 700
+14053 place SUB
+14053 produce SUB
+14053 strikeobj AEGIS 90 110 300 naval SUB
+14054 waitgone AEGIS 90 110 300 700
+14055 place SUB
+14055 produce SUB
+14055 strikeobj AEGIS 90 110 300 naval SUB
+14056 waitgone AEGIS 90 110 300 700
+14057 place SUB
+14057 produce SUB
+14057 strikeobj CARRIER 90 110 300 naval SUB
+14058 waitgone CARRIER 90 110 300 700
+14059 place SUB
+14059 produce SUB
+14059 strikeobj CARRIER 90 110 300 naval SUB
+14060 waitgone CARRIER 90 110 300 700
+14061 place SUB
+14061 produce SUB
+14061 strikeobj CARRIER 90 110 300 naval SUB
+14062 waitgone CARRIER 90 110 300 700
+14063 place SUB
+14063 produce SUB
+14063 strikeobj DLPH 90 110 300 naval SUB
+14064 waitgone DLPH 90 110 300 700
+14065 place SUB
+14065 produce SUB
+14065 strikeobj DLPH 90 110 300 naval SUB
+14066 waitgone DLPH 90 110 300 700
+14067 place SUB
+14067 produce SUB
+14067 strikeobj DLPH 90 110 300 naval SUB
+14068 waitgone DLPH 90 110 300 700
+14069 place SUB
+14069 produce SUB
+14069 strikeobj GAYARD 90 110 300 naval SUB
+14070 waitgone GAYARD 90 110 300 700
+14071 place SUB
+14071 produce SUB
+14071 strikeobj GAYARD 90 110 300 naval SUB
+14072 waitgone GAYARD 90 110 300 700
+14073 place SUB
+14073 produce SUB
+14073 strikeobj GAYARD 90 110 300 naval SUB
+14074 waitgone GAYARD 90 110 300 700
+14076 place SUB
+14076 produce SUB
+14076 strikeobj DEST 90 110 300 naval SUB
+14077 waitgone DEST 90 110 300 700
+14078 place SUB
+14078 produce SUB
+14078 strikeobj DEST 90 110 300 naval SUB
+14079 waitgone DEST 90 110 300 700
+14080 place SUB
+14080 produce SUB
+14080 strikeobj DEST 90 110 300 naval SUB
+14081 waitgone DEST 90 110 300 700
+14082 place SUB
+14082 produce SUB
+14082 strikeobj AEGIS 90 110 300 naval SUB
+14083 waitgone AEGIS 90 110 300 700
+14084 place SUB
+14084 produce SUB
+14084 strikeobj AEGIS 90 110 300 naval SUB
+14085 waitgone AEGIS 90 110 300 700
+14086 place SUB
+14086 produce SUB
+14086 strikeobj AEGIS 90 110 300 naval SUB
+14087 waitgone AEGIS 90 110 300 700
+14088 place SUB
+14088 produce SUB
+14088 strikeobj CARRIER 90 110 300 naval SUB
+14089 waitgone CARRIER 90 110 300 700
+14090 place SUB
+14090 produce SUB
+14090 strikeobj CARRIER 90 110 300 naval SUB
+14091 waitgone CARRIER 90 110 300 700
+14092 place SUB
+14092 produce SUB
+14092 strikeobj CARRIER 90 110 300 naval SUB
+14093 waitgone CARRIER 90 110 300 700
+14094 place SUB
+14094 produce SUB
+14094 strikeobj DLPH 90 110 300 naval SUB
+14095 waitgone DLPH 90 110 300 700
+14096 place SUB
+14096 produce SUB
+14096 strikeobj DLPH 90 110 300 naval SUB
+14097 waitgone DLPH 90 110 300 700
+14098 place SUB
+14098 produce SUB
+14098 strikeobj DLPH 90 110 300 naval SUB
+14099 waitgone DLPH 90 110 300 700
+14100 place SUB
+14100 produce SUB
+14100 strikeobj GAYARD 90 110 300 naval SUB
+14101 waitgone GAYARD 90 110 300 700
+14102 place SUB
+14102 produce SUB
+14102 strikeobj GAYARD 90 110 300 naval SUB
+14103 waitgone GAYARD 90 110 300 700
+14104 place SUB
+14104 produce SUB
+14104 strikeobj GAYARD 90 110 300 naval SUB
+14105 waitgone GAYARD 90 110 300 700
+14107 place SUB
+14107 produce SUB
+14107 strikeobj DEST 90 110 300 naval SUB
+14108 waitgone DEST 90 110 300 700
+14109 place SUB
+14109 produce SUB
+14109 strikeobj DEST 90 110 300 naval SUB
+14110 waitgone DEST 90 110 300 700
+14111 place SUB
+14111 produce SUB
+14111 strikeobj DEST 90 110 300 naval SUB
+14112 waitgone DEST 90 110 300 700
+14113 place SUB
+14113 produce SUB
+14113 strikeobj AEGIS 90 110 300 naval SUB
+14114 waitgone AEGIS 90 110 300 700
+14115 place SUB
+14115 produce SUB
+14115 strikeobj AEGIS 90 110 300 naval SUB
+14116 waitgone AEGIS 90 110 300 700
+14117 place SUB
+14117 produce SUB
+14117 strikeobj AEGIS 90 110 300 naval SUB
+14118 waitgone AEGIS 90 110 300 700
+14119 place SUB
+14119 produce SUB
+14119 strikeobj CARRIER 90 110 300 naval SUB
+14120 waitgone CARRIER 90 110 300 700
+14121 place SUB
+14121 produce SUB
+14121 strikeobj CARRIER 90 110 300 naval SUB
+14122 waitgone CARRIER 90 110 300 700
+14123 place SUB
+14123 produce SUB
+14123 strikeobj CARRIER 90 110 300 naval SUB
+14124 waitgone CARRIER 90 110 300 700
+14125 place SUB
+14125 produce SUB
+14125 strikeobj DLPH 90 110 300 naval SUB
+14126 waitgone DLPH 90 110 300 700
+14127 place SUB
+14127 produce SUB
+14127 strikeobj DLPH 90 110 300 naval SUB
+14128 waitgone DLPH 90 110 300 700
+14129 place SUB
+14129 produce SUB
+14129 strikeobj DLPH 90 110 300 naval SUB
+14130 waitgone DLPH 90 110 300 700
+14131 place SUB
+14131 produce SUB
+14131 strikeobj GAYARD 90 110 300 naval SUB
+14132 waitgone GAYARD 90 110 300 700
+14133 place SUB
+14133 produce SUB
+14133 strikeobj GAYARD 90 110 300 naval SUB
+14134 waitgone GAYARD 90 110 300 700
+14135 place SUB
+14135 produce SUB
+14135 strikeobj GAYARD 90 110 300 naval SUB
+14136 waitgone GAYARD 90 110 300 700
+14138 place SUB
+14138 produce SUB
+14138 strikeobj DEST 90 110 300 naval SUB
+14139 waitgone DEST 90 110 300 700
+14140 place SUB
+14140 produce SUB
+14140 strikeobj DEST 90 110 300 naval SUB
+14141 waitgone DEST 90 110 300 700
+14142 place SUB
+14142 produce SUB
+14142 strikeobj DEST 90 110 300 naval SUB
+14143 waitgone DEST 90 110 300 700
+14144 place SUB
+14144 produce SUB
+14144 strikeobj AEGIS 90 110 300 naval SUB
+14145 waitgone AEGIS 90 110 300 700
+14146 place SUB
+14146 produce SUB
+14146 strikeobj AEGIS 90 110 300 naval SUB
+14147 waitgone AEGIS 90 110 300 700
+14148 place SUB
+14148 produce SUB
+14148 strikeobj AEGIS 90 110 300 naval SUB
+14149 waitgone AEGIS 90 110 300 700
+14150 place SUB
+14150 produce SUB
+14150 strikeobj CARRIER 90 110 300 naval SUB
+14151 waitgone CARRIER 90 110 300 700
+14152 place SUB
+14152 produce SUB
+14152 strikeobj CARRIER 90 110 300 naval SUB
+14153 waitgone CARRIER 90 110 300 700
+14154 place SUB
+14154 produce SUB
+14154 strikeobj CARRIER 90 110 300 naval SUB
+14155 waitgone CARRIER 90 110 300 700
+14156 place SUB
+14156 produce SUB
+14156 strikeobj DLPH 90 110 300 naval SUB
+14157 waitgone DLPH 90 110 300 700
+14158 place SUB
+14158 produce SUB
+14158 strikeobj DLPH 90 110 300 naval SUB
+14159 waitgone DLPH 90 110 300 700
+14160 place SUB
+14160 produce SUB
+14160 strikeobj DLPH 90 110 300 naval SUB
+14161 waitgone DLPH 90 110 300 700
+14162 place SUB
+14162 produce SUB
+14162 strikeobj GAYARD 90 110 300 naval SUB
+14163 waitgone GAYARD 90 110 300 700
+14164 place SUB
+14164 produce SUB
+14164 strikeobj GAYARD 90 110 300 naval SUB
+14165 waitgone GAYARD 90 110 300 700
+14166 place SUB
+14166 produce SUB
+14166 strikeobj GAYARD 90 110 300 naval SUB
+14167 waitgone GAYARD 90 110 300 700
+14470 quit

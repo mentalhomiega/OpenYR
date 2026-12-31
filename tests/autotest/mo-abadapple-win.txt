@@ -1,135 +1,5257 @@
-; Mental Omega Allied mission Allied 05 Bad Apple (ABADAPPLE): forced: crossing the river (granted tanks attack the task force, granted engineers), laser towers and USSR defenders killed, beacon hurt to the engineer capture level, walls of the power plant compounds killed, then the mission win. The engineer goes in as soon as it is there, since the Soviet tanks and shock troopers beside the beacon shoot one that waits.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent96 -Script tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 250 -Uncapped -Filter "AUTOTEST game over|Game end:|Exception"
+; Mental Omega Allied 05 Bad Apple [ABADAPPLE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Engineers take the power plants and the Psychic Beacon, and the army destroys the Soviet base.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and LCRF is kept under a force shield.
+; Expected: "Game end: UnitedStates House win" near frame 88900 by trigger 01000352.
 1 triggerlog 1
-1500 grantunit ABRM 97 225
-1500 grantunit ABRM 99 225
-1520 strike ABRM 100 229
-1800 killhouse HostileTF 2
-1950 killhouse HostileTF 2
-2100 killhouse HostileTF 2
-2250 killhouse HostileTF 2
-2400 killhouse HostileTF 2
-2550 killhouse HostileTF 2
-2700 killhouse HostileTF 2
-2850 killhouse HostileTF 2
-3000 killhouse HostileTF 2
-3150 killhouse HostileTF 2
-3300 killhouse HostileTF 2
-3450 killhouse HostileTF 2
-3500 kill NALASR
-3590 hurtat 138 64 20
-3600 grantunit ENGINEER 125 66
-3602 capture ENGINEER 138 64
-3700 capture ENGINEER 138 64
-3750 killhouse USSR 2
-3800 capture ENGINEER 138 64
-3850 killhouse USSR 2
-3900 capture ENGINEER 138 64
-3950 killhouse USSR 2
-4000 capture ENGINEER 138 64
-4050 killhouse USSR 2
-4100 capture ENGINEER 138 64
-4150 killhouse USSR 2
-4200 capture ENGINEER 138 64
-4250 killhouse USSR 2
-4300 capture ENGINEER 138 64
-4350 killhouse USSR 2
-4450 killhouse USSR 2
-4550 killhouse USSR 2
-4650 killhouse USSR 2
-4750 killhouse USSR 2
-4850 killhouse USSR 2
-4950 killhouse USSR 2
-5000 killhouse Latin 1
-5010 killhouse USSR 1
-5050 killhouse USSR 2
-5050 grantunit ENGINEER 94 128
-5052 capture ENGINEER 96 128
-5150 killhouse USSR 2
-5250 killhouse USSR 2
-5350 killhouse USSR 2
-5350 grantunit ENGINEER 119 187
-5352 capture ENGINEER 121 187
-5450 killhouse USSR 2
-5550 killhouse USSR 2
-5650 killhouse USSR 2
-5650 grantunit ENGINEER 175 150
-5652 capture ENGINEER 177 150
-5750 killhouse USSR 2
-5850 killhouse USSR 2
-5950 killhouse USSR 2
-5950 grantunit ENGINEER 52 185
-5952 capture ENGINEER 54 185
-6000 dump
-6050 killhouse USSR 2
-6150 killhouse USSR 2
-6250 killhouse USSR 2
-6250 grantunit ENGINEER 190 70
-6252 capture ENGINEER 192 70
-6350 killhouse USSR 2
-6450 killhouse USSR 2
-6550 killhouse USSR 2
-6550 grantunit ENGINEER 140 20
-6552 capture ENGINEER 142 20
-6650 killhouse USSR 2
-6750 killhouse USSR 2
-6850 killhouse USSR 2
-6850 grantunit ENGINEER 112 216
-6852 capture ENGINEER 114 216
-6950 killhouse USSR 2
-7000 dump
-7050 killhouse USSR 2
-7150 killhouse USSR 2
-7250 killhouse USSR 2
-7350 killhouse USSR 2
-7450 killhouse USSR 2
-7550 killhouse USSR 2
-7650 killhouse USSR 2
-7750 killhouse USSR 2
-7850 killhouse USSR 2
-7950 killhouse USSR 2
-8000 dump
-8050 killhouse USSR 2
-8150 killhouse USSR 2
-8250 killhouse USSR 2
-8350 killhouse USSR 2
-8450 killhouse USSR 2
-8550 killhouse USSR 2
-8650 killhouse USSR 2
-8750 killhouse USSR 2
-8850 killhouse USSR 2
-8950 killhouse USSR 2
-9000 dump
-9050 killhouse USSR 2
-9150 killhouse USSR 2
-9250 killhouse USSR 2
-9350 killhouse USSR 2
-9450 killhouse USSR 2
-9550 killhouse USSR 2
-9650 killhouse USSR 2
-9750 killhouse USSR 2
-9850 killhouse USSR 2
-9950 killhouse USSR 2
-10000 dump
-10050 killhouse USSR 2
-10150 killhouse USSR 2
-10250 killhouse USSR 2
-10350 killhouse USSR 2
-10450 killhouse USSR 2
-10550 killhouse USSR 2
-10650 killhouse USSR 2
-10750 killhouse USSR 2
-10850 killhouse USSR 2
-10950 killhouse USSR 2
-11050 killhouse USSR 2
-11150 killhouse USSR 2
-11250 killhouse USSR 2
-11350 killhouse USSR 2
-11450 killhouse USSR 2
-11550 killhouse USSR 2
-11650 killhouse USSR 2
-11750 killhouse USSR 2
-11850 killhouse USSR 2
-11950 killhouse USSR 2
-12000 dump
-16000 quit
+2 detaillog 0
+3 command DebugInvulnerable
+910 findpath ABRM 97 222
+910 findpath ENGINEER 68 170
+910 findpath ENGINEER 97 222
+911 planmove ABRM 97 222
+911 planmove FV 97 222
+911 planmove E1 97 222
+911 planmove GGI 97 222
+911 planmove RIOT 97 222
+911 planmove AMEDIC 97 222
+911 killhouse HostileTF_House 3
+911 killhouse Chinese_House 3
+911 killhouse PsiCorps_House 3
+911 killhouse Guild1_House 3
+911 killhouse USSR_House 3
+911 killhouse Latin_House 3
+1811 planmove ABRM 97 222
+1811 planmove FV 97 222
+1811 planmove E1 97 222
+1811 planmove GGI 97 222
+1811 planmove RIOT 97 222
+1811 planmove AMEDIC 97 222
+1811 killhouse HostileTF_House 3
+1811 killhouse Chinese_House 3
+1811 killhouse PsiCorps_House 3
+1811 killhouse Guild1_House 3
+1811 killhouse USSR_House 3
+1811 killhouse Latin_House 3
+2711 planmove ABRM 97 222
+2711 planmove FV 97 222
+2711 planmove E1 97 222
+2711 planmove GGI 97 222
+2711 planmove RIOT 97 222
+2711 planmove AMEDIC 97 222
+2711 killhouse HostileTF_House 3
+2711 killhouse Chinese_House 3
+2711 killhouse PsiCorps_House 3
+2711 killhouse Guild1_House 3
+2711 killhouse USSR_House 3
+2711 killhouse Latin_House 3
+3611 planmove ABRM 97 222
+3611 planmove FV 97 222
+3611 planmove E1 97 222
+3611 planmove GGI 97 222
+3611 planmove RIOT 97 222
+3611 planmove AMEDIC 97 222
+3611 killhouse HostileTF_House 3
+3611 killhouse Chinese_House 3
+3611 killhouse PsiCorps_House 3
+3611 killhouse Guild1_House 3
+3611 killhouse USSR_House 3
+3611 killhouse Latin_House 3
+4512 waittrigger 01000052 3000
+4513 waittrigger 01000109 2500
+4515 killhouse HostileTF_House 3
+4515 killhouse Chinese_House 3
+4515 killhouse PsiCorps_House 3
+4515 killhouse Guild1_House 3
+4515 killhouse USSR_House 3
+4515 killhouse Latin_House 3
+4615 killhouse HostileTF_House 3
+4615 killhouse Chinese_House 3
+4615 killhouse PsiCorps_House 3
+4615 killhouse Guild1_House 3
+4615 killhouse USSR_House 3
+4615 killhouse Latin_House 3
+4715 killhouse HostileTF_House 3
+4715 killhouse Chinese_House 3
+4715 killhouse PsiCorps_House 3
+4715 killhouse Guild1_House 3
+4715 killhouse USSR_House 3
+4715 killhouse Latin_House 3
+4815 killhouse HostileTF_House 3
+4815 killhouse Chinese_House 3
+4815 killhouse PsiCorps_House 3
+4815 killhouse Guild1_House 3
+4815 killhouse USSR_House 3
+4815 killhouse Latin_House 3
+4915 killhouse HostileTF_House 3
+4915 killhouse Chinese_House 3
+4915 killhouse PsiCorps_House 3
+4915 killhouse Guild1_House 3
+4915 killhouse USSR_House 3
+4915 killhouse Latin_House 3
+5015 killhouse HostileTF_House 3
+5015 killhouse Chinese_House 3
+5015 killhouse PsiCorps_House 3
+5015 killhouse Guild1_House 3
+5015 killhouse USSR_House 3
+5015 killhouse Latin_House 3
+5115 killhouse HostileTF_House 3
+5115 killhouse Chinese_House 3
+5115 killhouse PsiCorps_House 3
+5115 killhouse Guild1_House 3
+5115 killhouse USSR_House 3
+5115 killhouse Latin_House 3
+5215 killhouse HostileTF_House 3
+5215 killhouse Chinese_House 3
+5215 killhouse PsiCorps_House 3
+5215 killhouse Guild1_House 3
+5215 killhouse USSR_House 3
+5215 killhouse Latin_House 3
+5315 killhouse HostileTF_House 3
+5315 killhouse Chinese_House 3
+5315 killhouse PsiCorps_House 3
+5315 killhouse Guild1_House 3
+5315 killhouse USSR_House 3
+5315 killhouse Latin_House 3
+5415 killhouse HostileTF_House 3
+5415 killhouse Chinese_House 3
+5415 killhouse PsiCorps_House 3
+5415 killhouse Guild1_House 3
+5415 killhouse USSR_House 3
+5415 killhouse Latin_House 3
+5515 killhouse HostileTF_House 3
+5515 killhouse Chinese_House 3
+5515 killhouse PsiCorps_House 3
+5515 killhouse Guild1_House 3
+5515 killhouse USSR_House 3
+5515 killhouse Latin_House 3
+5615 killhouse HostileTF_House 3
+5615 killhouse Chinese_House 3
+5615 killhouse PsiCorps_House 3
+5615 killhouse Guild1_House 3
+5615 killhouse USSR_House 3
+5615 killhouse Latin_House 3
+5715 killhouse HostileTF_House 3
+5715 killhouse Chinese_House 3
+5715 killhouse PsiCorps_House 3
+5715 killhouse Guild1_House 3
+5715 killhouse USSR_House 3
+5715 killhouse Latin_House 3
+5815 killhouse HostileTF_House 3
+5815 killhouse Chinese_House 3
+5815 killhouse PsiCorps_House 3
+5815 killhouse Guild1_House 3
+5815 killhouse USSR_House 3
+5815 killhouse Latin_House 3
+5915 killhouse HostileTF_House 3
+5915 killhouse Chinese_House 3
+5915 killhouse PsiCorps_House 3
+5915 killhouse Guild1_House 3
+5915 killhouse USSR_House 3
+5915 killhouse Latin_House 3
+6016 enter ENGINEER 42 140
+6016 enter ABRM 42 139
+6016 enter GGI 42 141
+6016 enter GHOST 42 141
+6017 killhouse HostileTF_House 3
+6017 killhouse Chinese_House 3
+6017 killhouse PsiCorps_House 3
+6017 killhouse Guild1_House 3
+6017 killhouse USSR_House 3
+6017 killhouse Latin_House 3
+6117 killhouse HostileTF_House 3
+6117 killhouse Chinese_House 3
+6117 killhouse PsiCorps_House 3
+6117 killhouse Guild1_House 3
+6117 killhouse USSR_House 3
+6117 killhouse Latin_House 3
+6217 killhouse HostileTF_House 3
+6217 killhouse Chinese_House 3
+6217 killhouse PsiCorps_House 3
+6217 killhouse Guild1_House 3
+6217 killhouse USSR_House 3
+6217 killhouse Latin_House 3
+6317 killhouse HostileTF_House 3
+6317 killhouse Chinese_House 3
+6317 killhouse PsiCorps_House 3
+6317 killhouse Guild1_House 3
+6317 killhouse USSR_House 3
+6317 killhouse Latin_House 3
+6417 killhouse HostileTF_House 3
+6417 killhouse Chinese_House 3
+6417 killhouse PsiCorps_House 3
+6417 killhouse Guild1_House 3
+6417 killhouse USSR_House 3
+6417 killhouse Latin_House 3
+6517 enter ENGINEER 42 140
+6517 enter ABRM 42 139
+6517 enter GGI 42 141
+6517 enter GHOST 42 141
+6518 killhouse HostileTF_House 3
+6518 killhouse Chinese_House 3
+6518 killhouse PsiCorps_House 3
+6518 killhouse Guild1_House 3
+6518 killhouse USSR_House 3
+6518 killhouse Latin_House 3
+6618 killhouse HostileTF_House 3
+6618 killhouse Chinese_House 3
+6618 killhouse PsiCorps_House 3
+6618 killhouse Guild1_House 3
+6618 killhouse USSR_House 3
+6618 killhouse Latin_House 3
+6718 killhouse HostileTF_House 3
+6718 killhouse Chinese_House 3
+6718 killhouse PsiCorps_House 3
+6718 killhouse Guild1_House 3
+6718 killhouse USSR_House 3
+6718 killhouse Latin_House 3
+6818 killhouse HostileTF_House 3
+6818 killhouse Chinese_House 3
+6818 killhouse PsiCorps_House 3
+6818 killhouse Guild1_House 3
+6818 killhouse USSR_House 3
+6818 killhouse Latin_House 3
+6918 killhouse HostileTF_House 3
+6918 killhouse Chinese_House 3
+6918 killhouse PsiCorps_House 3
+6918 killhouse Guild1_House 3
+6918 killhouse USSR_House 3
+6918 killhouse Latin_House 3
+7018 enter ENGINEER 42 140
+7018 enter ABRM 42 139
+7018 enter GGI 42 141
+7018 enter GHOST 42 141
+7019 killhouse HostileTF_House 3
+7019 killhouse Chinese_House 3
+7019 killhouse PsiCorps_House 3
+7019 killhouse Guild1_House 3
+7019 killhouse USSR_House 3
+7019 killhouse Latin_House 3
+7119 killhouse HostileTF_House 3
+7119 killhouse Chinese_House 3
+7119 killhouse PsiCorps_House 3
+7119 killhouse Guild1_House 3
+7119 killhouse USSR_House 3
+7119 killhouse Latin_House 3
+7219 killhouse HostileTF_House 3
+7219 killhouse Chinese_House 3
+7219 killhouse PsiCorps_House 3
+7219 killhouse Guild1_House 3
+7219 killhouse USSR_House 3
+7219 killhouse Latin_House 3
+7319 killhouse HostileTF_House 3
+7319 killhouse Chinese_House 3
+7319 killhouse PsiCorps_House 3
+7319 killhouse Guild1_House 3
+7319 killhouse USSR_House 3
+7319 killhouse Latin_House 3
+7419 killhouse HostileTF_House 3
+7419 killhouse Chinese_House 3
+7419 killhouse PsiCorps_House 3
+7419 killhouse Guild1_House 3
+7419 killhouse USSR_House 3
+7419 killhouse Latin_House 3
+7520 planmove LCRF 138 73
+7520 killhouse HostileTF_House 3
+7520 killhouse Chinese_House 3
+7520 killhouse PsiCorps_House 3
+7520 killhouse Guild1_House 3
+7520 killhouse USSR_House 3
+7520 killhouse Latin_House 3
+7520 forceshield LCRF 200
+9020 planmove LCRF 138 73
+9020 killhouse HostileTF_House 3
+9020 killhouse Chinese_House 3
+9020 killhouse PsiCorps_House 3
+9020 killhouse Guild1_House 3
+9020 killhouse USSR_House 3
+9020 killhouse Latin_House 3
+9020 forceshield LCRF 200
+10520 planmove LCRF 138 73
+10520 killhouse HostileTF_House 3
+10520 killhouse Chinese_House 3
+10520 killhouse PsiCorps_House 3
+10520 killhouse Guild1_House 3
+10520 killhouse USSR_House 3
+10520 killhouse Latin_House 3
+10520 forceshield LCRF 200
+12020 planmove LCRF 138 73
+12020 killhouse HostileTF_House 3
+12020 killhouse Chinese_House 3
+12020 killhouse PsiCorps_House 3
+12020 killhouse Guild1_House 3
+12020 killhouse USSR_House 3
+12020 killhouse Latin_House 3
+12020 forceshield LCRF 200
+13520 planmove LCRF 138 73
+13520 killhouse HostileTF_House 3
+13520 killhouse Chinese_House 3
+13520 killhouse PsiCorps_House 3
+13520 killhouse Guild1_House 3
+13520 killhouse USSR_House 3
+13520 killhouse Latin_House 3
+13520 forceshield LCRF 200
+14521 unload 138 73
+14521 unload 137 73
+14521 unload 139 73
+14521 unload 138 72
+14521 unload 138 74
+14522 unload 138 73
+14522 unload 137 73
+14522 unload 139 73
+14522 unload 138 74
+14522 unload 138 72
+14522 killhouse HostileTF_House 3
+14522 killhouse Chinese_House 3
+14522 killhouse PsiCorps_House 3
+14522 killhouse Guild1_House 3
+14522 killhouse USSR_House 3
+14522 killhouse Latin_House 3
+14522 forceshield LCRF 200
+14722 unload 138 73
+14722 unload 137 73
+14722 unload 139 73
+14722 unload 138 74
+14722 unload 138 72
+14722 killhouse HostileTF_House 3
+14722 killhouse Chinese_House 3
+14722 killhouse PsiCorps_House 3
+14722 killhouse Guild1_House 3
+14722 killhouse USSR_House 3
+14722 killhouse Latin_House 3
+14722 forceshield LCRF 200
+14923 killhouse HostileTF_House 3
+14923 killhouse Chinese_House 3
+14923 killhouse PsiCorps_House 3
+14923 killhouse Guild1_House 3
+14923 killhouse USSR_House 3
+14923 killhouse Latin_House 3
+14923 forceshield LCRF 200
+14923 strikeobj NALASR 136 67 1 all
+14953 waitgone NALASR 136 67 1 600
+14954 killhouse HostileTF_House 3
+14954 killhouse Chinese_House 3
+14954 killhouse PsiCorps_House 3
+14954 killhouse Guild1_House 3
+14954 killhouse USSR_House 3
+14954 killhouse Latin_House 3
+14954 forceshield LCRF 200
+14954 strikeobj NALASR 136 67 1 all
+14984 waitgone NALASR 136 67 1 600
+14985 killhouse HostileTF_House 3
+14985 killhouse Chinese_House 3
+14985 killhouse PsiCorps_House 3
+14985 killhouse Guild1_House 3
+14985 killhouse USSR_House 3
+14985 killhouse Latin_House 3
+14985 forceshield LCRF 200
+14985 strikeobj NALASR 141 67 1 all
+15015 waitgone NALASR 141 67 1 600
+15016 killhouse HostileTF_House 3
+15016 killhouse Chinese_House 3
+15016 killhouse PsiCorps_House 3
+15016 killhouse Guild1_House 3
+15016 killhouse USSR_House 3
+15016 killhouse Latin_House 3
+15016 forceshield LCRF 200
+15016 strikeobj NALASR 141 67 1 all
+15046 waitgone NALASR 141 67 1 600
+15047 killhouse HostileTF_House 3
+15047 killhouse Chinese_House 3
+15047 killhouse PsiCorps_House 3
+15047 killhouse Guild1_House 3
+15047 killhouse USSR_House 3
+15047 killhouse Latin_House 3
+15047 forceshield LCRF 200
+15047 strikeobj NALASR 136 62 1 all
+15077 waitgone NALASR 136 62 1 600
+15078 killhouse HostileTF_House 3
+15078 killhouse Chinese_House 3
+15078 killhouse PsiCorps_House 3
+15078 killhouse Guild1_House 3
+15078 killhouse USSR_House 3
+15078 killhouse Latin_House 3
+15078 forceshield LCRF 200
+15078 strikeobj NALASR 136 62 1 all
+15108 waitgone NALASR 136 62 1 600
+15109 killhouse HostileTF_House 3
+15109 killhouse Chinese_House 3
+15109 killhouse PsiCorps_House 3
+15109 killhouse Guild1_House 3
+15109 killhouse USSR_House 3
+15109 killhouse Latin_House 3
+15109 forceshield LCRF 200
+15109 strikeobj NALASR 141 62 1 all
+15139 waitgone NALASR 141 62 1 600
+15140 killhouse HostileTF_House 3
+15140 killhouse Chinese_House 3
+15140 killhouse PsiCorps_House 3
+15140 killhouse Guild1_House 3
+15140 killhouse USSR_House 3
+15140 killhouse Latin_House 3
+15140 forceshield LCRF 200
+15140 strikeobj NALASR 141 62 1 all
+15170 waitgone NALASR 141 62 1 600
+15171 capture ENGINEER 138 64 1
+15171 killhouse HostileTF_House 3
+15171 killhouse Chinese_House 3
+15171 killhouse PsiCorps_House 3
+15171 killhouse Guild1_House 3
+15171 killhouse USSR_House 3
+15171 killhouse Latin_House 3
+15171 forceshield LCRF 200
+15571 capture ENGINEER 138 64 1
+15571 killhouse HostileTF_House 3
+15571 killhouse Chinese_House 3
+15571 killhouse PsiCorps_House 3
+15571 killhouse Guild1_House 3
+15571 killhouse USSR_House 3
+15571 killhouse Latin_House 3
+15571 forceshield LCRF 200
+15971 capture ENGINEER 138 64 1
+15971 killhouse HostileTF_House 3
+15971 killhouse Chinese_House 3
+15971 killhouse PsiCorps_House 3
+15971 killhouse Guild1_House 3
+15971 killhouse USSR_House 3
+15971 killhouse Latin_House 3
+15971 forceshield LCRF 200
+16371 capture ENGINEER 138 64 1
+16371 killhouse HostileTF_House 3
+16371 killhouse Chinese_House 3
+16371 killhouse PsiCorps_House 3
+16371 killhouse Guild1_House 3
+16371 killhouse USSR_House 3
+16371 killhouse Latin_House 3
+16371 forceshield LCRF 200
+16771 capture ENGINEER 138 64 1
+16771 killhouse HostileTF_House 3
+16771 killhouse Chinese_House 3
+16771 killhouse PsiCorps_House 3
+16771 killhouse Guild1_House 3
+16771 killhouse USSR_House 3
+16771 killhouse Latin_House 3
+16771 forceshield LCRF 200
+17171 capture ENGINEER 138 64 1
+17171 killhouse HostileTF_House 3
+17171 killhouse Chinese_House 3
+17171 killhouse PsiCorps_House 3
+17171 killhouse Guild1_House 3
+17171 killhouse USSR_House 3
+17171 killhouse Latin_House 3
+17171 forceshield LCRF 200
+17571 capture ENGINEER 138 64 1
+17571 killhouse HostileTF_House 3
+17571 killhouse Chinese_House 3
+17571 killhouse PsiCorps_House 3
+17571 killhouse Guild1_House 3
+17571 killhouse USSR_House 3
+17571 killhouse Latin_House 3
+17571 forceshield LCRF 200
+17971 capture ENGINEER 138 64 1
+17971 killhouse HostileTF_House 3
+17971 killhouse Chinese_House 3
+17971 killhouse PsiCorps_House 3
+17971 killhouse Guild1_House 3
+17971 killhouse USSR_House 3
+17971 killhouse Latin_House 3
+17971 forceshield LCRF 200
+18371 capture ENGINEER 138 64 1
+18371 killhouse HostileTF_House 3
+18371 killhouse Chinese_House 3
+18371 killhouse PsiCorps_House 3
+18371 killhouse Guild1_House 3
+18371 killhouse USSR_House 3
+18371 killhouse Latin_House 3
+18371 forceshield LCRF 200
+18771 capture ENGINEER 138 64 1
+18771 killhouse HostileTF_House 3
+18771 killhouse Chinese_House 3
+18771 killhouse PsiCorps_House 3
+18771 killhouse Guild1_House 3
+18771 killhouse USSR_House 3
+18771 killhouse Latin_House 3
+18771 forceshield LCRF 200
+19171 waittrigger 01000016 500
+19172 killhouse HostileTF_House 3
+19172 killhouse Chinese_House 3
+19172 killhouse PsiCorps_House 3
+19172 killhouse Guild1_House 3
+19172 killhouse USSR_House 3
+19172 killhouse Latin_House 3
+19172 forceshield LCRF 200
+19272 killhouse HostileTF_House 3
+19272 killhouse Chinese_House 3
+19272 killhouse PsiCorps_House 3
+19272 killhouse Guild1_House 3
+19272 killhouse USSR_House 3
+19272 killhouse Latin_House 3
+19272 forceshield LCRF 200
+19372 killhouse HostileTF_House 3
+19372 killhouse Chinese_House 3
+19372 killhouse PsiCorps_House 3
+19372 killhouse Guild1_House 3
+19372 killhouse USSR_House 3
+19372 killhouse Latin_House 3
+19372 forceshield LCRF 200
+19472 killhouse HostileTF_House 3
+19472 killhouse Chinese_House 3
+19472 killhouse PsiCorps_House 3
+19472 killhouse Guild1_House 3
+19472 killhouse USSR_House 3
+19472 killhouse Latin_House 3
+19472 forceshield LCRF 200
+19572 killhouse HostileTF_House 3
+19572 killhouse Chinese_House 3
+19572 killhouse PsiCorps_House 3
+19572 killhouse Guild1_House 3
+19572 killhouse USSR_House 3
+19572 killhouse Latin_House 3
+19572 forceshield LCRF 200
+19672 killhouse HostileTF_House 3
+19672 killhouse Chinese_House 3
+19672 killhouse PsiCorps_House 3
+19672 killhouse Guild1_House 3
+19672 killhouse USSR_House 3
+19672 killhouse Latin_House 3
+19672 forceshield LCRF 200
+19772 killhouse HostileTF_House 3
+19772 killhouse Chinese_House 3
+19772 killhouse PsiCorps_House 3
+19772 killhouse Guild1_House 3
+19772 killhouse USSR_House 3
+19772 killhouse Latin_House 3
+19772 forceshield LCRF 200
+19872 killhouse HostileTF_House 3
+19872 killhouse Chinese_House 3
+19872 killhouse PsiCorps_House 3
+19872 killhouse Guild1_House 3
+19872 killhouse USSR_House 3
+19872 killhouse Latin_House 3
+19872 forceshield LCRF 200
+19972 killhouse HostileTF_House 3
+19972 killhouse Chinese_House 3
+19972 killhouse PsiCorps_House 3
+19972 killhouse Guild1_House 3
+19972 killhouse USSR_House 3
+19972 killhouse Latin_House 3
+19972 forceshield LCRF 200
+20072 killhouse HostileTF_House 3
+20072 killhouse Chinese_House 3
+20072 killhouse PsiCorps_House 3
+20072 killhouse Guild1_House 3
+20072 killhouse USSR_House 3
+20072 killhouse Latin_House 3
+20072 forceshield LCRF 200
+20172 killhouse HostileTF_House 3
+20172 killhouse Chinese_House 3
+20172 killhouse PsiCorps_House 3
+20172 killhouse Guild1_House 3
+20172 killhouse USSR_House 3
+20172 killhouse Latin_House 3
+20172 forceshield LCRF 200
+20272 killhouse HostileTF_House 3
+20272 killhouse Chinese_House 3
+20272 killhouse PsiCorps_House 3
+20272 killhouse Guild1_House 3
+20272 killhouse USSR_House 3
+20272 killhouse Latin_House 3
+20272 forceshield LCRF 200
+20372 killhouse HostileTF_House 3
+20372 killhouse Chinese_House 3
+20372 killhouse PsiCorps_House 3
+20372 killhouse Guild1_House 3
+20372 killhouse USSR_House 3
+20372 killhouse Latin_House 3
+20372 forceshield LCRF 200
+20472 killhouse HostileTF_House 3
+20472 killhouse Chinese_House 3
+20472 killhouse PsiCorps_House 3
+20472 killhouse Guild1_House 3
+20472 killhouse USSR_House 3
+20472 killhouse Latin_House 3
+20472 forceshield LCRF 200
+20572 killhouse HostileTF_House 3
+20572 killhouse Chinese_House 3
+20572 killhouse PsiCorps_House 3
+20572 killhouse Guild1_House 3
+20572 killhouse USSR_House 3
+20572 killhouse Latin_House 3
+20572 forceshield LCRF 200
+20672 killhouse HostileTF_House 3
+20672 killhouse Chinese_House 3
+20672 killhouse PsiCorps_House 3
+20672 killhouse Guild1_House 3
+20672 killhouse USSR_House 3
+20672 killhouse Latin_House 3
+20672 forceshield LCRF 200
+20772 killhouse HostileTF_House 3
+20772 killhouse Chinese_House 3
+20772 killhouse PsiCorps_House 3
+20772 killhouse Guild1_House 3
+20772 killhouse USSR_House 3
+20772 killhouse Latin_House 3
+20772 forceshield LCRF 200
+20872 killhouse HostileTF_House 3
+20872 killhouse Chinese_House 3
+20872 killhouse PsiCorps_House 3
+20872 killhouse Guild1_House 3
+20872 killhouse USSR_House 3
+20872 killhouse Latin_House 3
+20872 forceshield LCRF 200
+20972 killhouse HostileTF_House 3
+20972 killhouse Chinese_House 3
+20972 killhouse PsiCorps_House 3
+20972 killhouse Guild1_House 3
+20972 killhouse USSR_House 3
+20972 killhouse Latin_House 3
+20972 forceshield LCRF 200
+21072 killhouse HostileTF_House 3
+21072 killhouse Chinese_House 3
+21072 killhouse PsiCorps_House 3
+21072 killhouse Guild1_House 3
+21072 killhouse USSR_House 3
+21072 killhouse Latin_House 3
+21072 forceshield LCRF 200
+21172 killhouse HostileTF_House 3
+21172 killhouse Chinese_House 3
+21172 killhouse PsiCorps_House 3
+21172 killhouse Guild1_House 3
+21172 killhouse USSR_House 3
+21172 killhouse Latin_House 3
+21172 forceshield LCRF 200
+21272 killhouse HostileTF_House 3
+21272 killhouse Chinese_House 3
+21272 killhouse PsiCorps_House 3
+21272 killhouse Guild1_House 3
+21272 killhouse USSR_House 3
+21272 killhouse Latin_House 3
+21272 forceshield LCRF 200
+21372 killhouse HostileTF_House 3
+21372 killhouse Chinese_House 3
+21372 killhouse PsiCorps_House 3
+21372 killhouse Guild1_House 3
+21372 killhouse USSR_House 3
+21372 killhouse Latin_House 3
+21372 forceshield LCRF 200
+21472 killhouse HostileTF_House 3
+21472 killhouse Chinese_House 3
+21472 killhouse PsiCorps_House 3
+21472 killhouse Guild1_House 3
+21472 killhouse USSR_House 3
+21472 killhouse Latin_House 3
+21472 forceshield LCRF 200
+21572 killhouse HostileTF_House 3
+21572 killhouse Chinese_House 3
+21572 killhouse PsiCorps_House 3
+21572 killhouse Guild1_House 3
+21572 killhouse USSR_House 3
+21572 killhouse Latin_House 3
+21572 forceshield LCRF 200
+21672 findpath ENGINEER 114 53
+21672 findpath ENGINEER 177 153
+21672 findpath ENGINEER 192 73
+21672 findpath ENGINEER 142 23
+21672 findpath ENGINEER 96 131
+21672 findpath ENGINEER 121 190
+21673 produce ENGINEER
+21674 killhouse HostileTF_House 3
+21674 killhouse Chinese_House 3
+21674 killhouse PsiCorps_House 3
+21674 killhouse Guild1_House 3
+21674 killhouse USSR_House 3
+21674 killhouse Latin_House 3
+21674 forceshield LCRF 200
+21774 killhouse HostileTF_House 3
+21774 killhouse Chinese_House 3
+21774 killhouse PsiCorps_House 3
+21774 killhouse Guild1_House 3
+21774 killhouse USSR_House 3
+21774 killhouse Latin_House 3
+21774 forceshield LCRF 200
+21874 killhouse HostileTF_House 3
+21874 killhouse Chinese_House 3
+21874 killhouse PsiCorps_House 3
+21874 killhouse Guild1_House 3
+21874 killhouse USSR_House 3
+21874 killhouse Latin_House 3
+21874 forceshield LCRF 200
+21974 killhouse HostileTF_House 3
+21974 killhouse Chinese_House 3
+21974 killhouse PsiCorps_House 3
+21974 killhouse Guild1_House 3
+21974 killhouse USSR_House 3
+21974 killhouse Latin_House 3
+21974 forceshield LCRF 200
+22074 produce ENGINEER
+22075 killhouse HostileTF_House 3
+22075 killhouse Chinese_House 3
+22075 killhouse PsiCorps_House 3
+22075 killhouse Guild1_House 3
+22075 killhouse USSR_House 3
+22075 killhouse Latin_House 3
+22075 forceshield LCRF 200
+22175 killhouse HostileTF_House 3
+22175 killhouse Chinese_House 3
+22175 killhouse PsiCorps_House 3
+22175 killhouse Guild1_House 3
+22175 killhouse USSR_House 3
+22175 killhouse Latin_House 3
+22175 forceshield LCRF 200
+22275 killhouse HostileTF_House 3
+22275 killhouse Chinese_House 3
+22275 killhouse PsiCorps_House 3
+22275 killhouse Guild1_House 3
+22275 killhouse USSR_House 3
+22275 killhouse Latin_House 3
+22275 forceshield LCRF 200
+22375 killhouse HostileTF_House 3
+22375 killhouse Chinese_House 3
+22375 killhouse PsiCorps_House 3
+22375 killhouse Guild1_House 3
+22375 killhouse USSR_House 3
+22375 killhouse Latin_House 3
+22375 forceshield LCRF 200
+22475 produce ENGINEER
+22476 killhouse HostileTF_House 3
+22476 killhouse Chinese_House 3
+22476 killhouse PsiCorps_House 3
+22476 killhouse Guild1_House 3
+22476 killhouse USSR_House 3
+22476 killhouse Latin_House 3
+22476 forceshield LCRF 200
+22576 killhouse HostileTF_House 3
+22576 killhouse Chinese_House 3
+22576 killhouse PsiCorps_House 3
+22576 killhouse Guild1_House 3
+22576 killhouse USSR_House 3
+22576 killhouse Latin_House 3
+22576 forceshield LCRF 200
+22676 killhouse HostileTF_House 3
+22676 killhouse Chinese_House 3
+22676 killhouse PsiCorps_House 3
+22676 killhouse Guild1_House 3
+22676 killhouse USSR_House 3
+22676 killhouse Latin_House 3
+22676 forceshield LCRF 200
+22776 killhouse HostileTF_House 3
+22776 killhouse Chinese_House 3
+22776 killhouse PsiCorps_House 3
+22776 killhouse Guild1_House 3
+22776 killhouse USSR_House 3
+22776 killhouse Latin_House 3
+22776 forceshield LCRF 200
+22876 produce ENGINEER
+22877 killhouse HostileTF_House 3
+22877 killhouse Chinese_House 3
+22877 killhouse PsiCorps_House 3
+22877 killhouse Guild1_House 3
+22877 killhouse USSR_House 3
+22877 killhouse Latin_House 3
+22877 forceshield LCRF 200
+22977 killhouse HostileTF_House 3
+22977 killhouse Chinese_House 3
+22977 killhouse PsiCorps_House 3
+22977 killhouse Guild1_House 3
+22977 killhouse USSR_House 3
+22977 killhouse Latin_House 3
+22977 forceshield LCRF 200
+23077 killhouse HostileTF_House 3
+23077 killhouse Chinese_House 3
+23077 killhouse PsiCorps_House 3
+23077 killhouse Guild1_House 3
+23077 killhouse USSR_House 3
+23077 killhouse Latin_House 3
+23077 forceshield LCRF 200
+23177 killhouse HostileTF_House 3
+23177 killhouse Chinese_House 3
+23177 killhouse PsiCorps_House 3
+23177 killhouse Guild1_House 3
+23177 killhouse USSR_House 3
+23177 killhouse Latin_House 3
+23177 forceshield LCRF 200
+23277 produce ENGINEER
+23278 killhouse HostileTF_House 3
+23278 killhouse Chinese_House 3
+23278 killhouse PsiCorps_House 3
+23278 killhouse Guild1_House 3
+23278 killhouse USSR_House 3
+23278 killhouse Latin_House 3
+23278 forceshield LCRF 200
+23378 killhouse HostileTF_House 3
+23378 killhouse Chinese_House 3
+23378 killhouse PsiCorps_House 3
+23378 killhouse Guild1_House 3
+23378 killhouse USSR_House 3
+23378 killhouse Latin_House 3
+23378 forceshield LCRF 200
+23478 killhouse HostileTF_House 3
+23478 killhouse Chinese_House 3
+23478 killhouse PsiCorps_House 3
+23478 killhouse Guild1_House 3
+23478 killhouse USSR_House 3
+23478 killhouse Latin_House 3
+23478 forceshield LCRF 200
+23578 killhouse HostileTF_House 3
+23578 killhouse Chinese_House 3
+23578 killhouse PsiCorps_House 3
+23578 killhouse Guild1_House 3
+23578 killhouse USSR_House 3
+23578 killhouse Latin_House 3
+23578 forceshield LCRF 200
+23678 produce ENGINEER
+23679 killhouse HostileTF_House 3
+23679 killhouse Chinese_House 3
+23679 killhouse PsiCorps_House 3
+23679 killhouse Guild1_House 3
+23679 killhouse USSR_House 3
+23679 killhouse Latin_House 3
+23679 forceshield LCRF 200
+23779 killhouse HostileTF_House 3
+23779 killhouse Chinese_House 3
+23779 killhouse PsiCorps_House 3
+23779 killhouse Guild1_House 3
+23779 killhouse USSR_House 3
+23779 killhouse Latin_House 3
+23779 forceshield LCRF 200
+23879 killhouse HostileTF_House 3
+23879 killhouse Chinese_House 3
+23879 killhouse PsiCorps_House 3
+23879 killhouse Guild1_House 3
+23879 killhouse USSR_House 3
+23879 killhouse Latin_House 3
+23879 forceshield LCRF 200
+23979 killhouse HostileTF_House 3
+23979 killhouse Chinese_House 3
+23979 killhouse PsiCorps_House 3
+23979 killhouse Guild1_House 3
+23979 killhouse USSR_House 3
+23979 killhouse Latin_House 3
+23979 forceshield LCRF 200
+24079 planmove ENGINEER 114 53
+24079 killhouse HostileTF_House 3
+24079 killhouse Chinese_House 3
+24079 killhouse PsiCorps_House 3
+24079 killhouse Guild1_House 3
+24079 killhouse USSR_House 3
+24079 killhouse Latin_House 3
+24079 forceshield LCRF 200
+24079 produce ENGINEER
+24529 planmove ENGINEER 114 53
+24529 killhouse HostileTF_House 3
+24529 killhouse Chinese_House 3
+24529 killhouse PsiCorps_House 3
+24529 killhouse Guild1_House 3
+24529 killhouse USSR_House 3
+24529 killhouse Latin_House 3
+24529 forceshield LCRF 200
+24529 produce ENGINEER
+24979 planmove ENGINEER 114 53
+24979 killhouse HostileTF_House 3
+24979 killhouse Chinese_House 3
+24979 killhouse PsiCorps_House 3
+24979 killhouse Guild1_House 3
+24979 killhouse USSR_House 3
+24979 killhouse Latin_House 3
+24979 forceshield LCRF 200
+24979 produce ENGINEER
+25429 planmove ENGINEER 114 53
+25429 killhouse HostileTF_House 3
+25429 killhouse Chinese_House 3
+25429 killhouse PsiCorps_House 3
+25429 killhouse Guild1_House 3
+25429 killhouse USSR_House 3
+25429 killhouse Latin_House 3
+25429 forceshield LCRF 200
+25429 produce ENGINEER
+25879 planmove ENGINEER 114 53
+25879 killhouse HostileTF_House 3
+25879 killhouse Chinese_House 3
+25879 killhouse PsiCorps_House 3
+25879 killhouse Guild1_House 3
+25879 killhouse USSR_House 3
+25879 killhouse Latin_House 3
+25879 forceshield LCRF 200
+25879 produce ENGINEER
+26329 planmove ENGINEER 114 53
+26329 killhouse HostileTF_House 3
+26329 killhouse Chinese_House 3
+26329 killhouse PsiCorps_House 3
+26329 killhouse Guild1_House 3
+26329 killhouse USSR_House 3
+26329 killhouse Latin_House 3
+26329 forceshield LCRF 200
+26329 produce ENGINEER
+26779 planmove ENGINEER 114 53
+26779 killhouse HostileTF_House 3
+26779 killhouse Chinese_House 3
+26779 killhouse PsiCorps_House 3
+26779 killhouse Guild1_House 3
+26779 killhouse USSR_House 3
+26779 killhouse Latin_House 3
+26779 forceshield LCRF 200
+26779 produce ENGINEER
+27229 planmove ENGINEER 114 53
+27229 killhouse HostileTF_House 3
+27229 killhouse Chinese_House 3
+27229 killhouse PsiCorps_House 3
+27229 killhouse Guild1_House 3
+27229 killhouse USSR_House 3
+27229 killhouse Latin_House 3
+27229 forceshield LCRF 200
+27229 produce ENGINEER
+27679 capture ENGINEER 114 50
+27679 killhouse HostileTF_House 3
+27679 killhouse Chinese_House 3
+27679 killhouse PsiCorps_House 3
+27679 killhouse Guild1_House 3
+27679 killhouse USSR_House 3
+27679 killhouse Latin_House 3
+27679 forceshield LCRF 200
+27679 produce ENGINEER
+27979 capture ENGINEER 114 50
+27979 killhouse HostileTF_House 3
+27979 killhouse Chinese_House 3
+27979 killhouse PsiCorps_House 3
+27979 killhouse Guild1_House 3
+27979 killhouse USSR_House 3
+27979 killhouse Latin_House 3
+27979 forceshield LCRF 200
+27979 produce ENGINEER
+28279 capture ENGINEER 114 50
+28279 killhouse HostileTF_House 3
+28279 killhouse Chinese_House 3
+28279 killhouse PsiCorps_House 3
+28279 killhouse Guild1_House 3
+28279 killhouse USSR_House 3
+28279 killhouse Latin_House 3
+28279 forceshield LCRF 200
+28279 produce ENGINEER
+28579 capture ENGINEER 114 50
+28579 killhouse HostileTF_House 3
+28579 killhouse Chinese_House 3
+28579 killhouse PsiCorps_House 3
+28579 killhouse Guild1_House 3
+28579 killhouse USSR_House 3
+28579 killhouse Latin_House 3
+28579 forceshield LCRF 200
+28579 produce ENGINEER
+28879 capture ENGINEER 114 50
+28879 killhouse HostileTF_House 3
+28879 killhouse Chinese_House 3
+28879 killhouse PsiCorps_House 3
+28879 killhouse Guild1_House 3
+28879 killhouse USSR_House 3
+28879 killhouse Latin_House 3
+28879 forceshield LCRF 200
+28879 produce ENGINEER
+29179 capture ENGINEER 114 50
+29179 killhouse HostileTF_House 3
+29179 killhouse Chinese_House 3
+29179 killhouse PsiCorps_House 3
+29179 killhouse Guild1_House 3
+29179 killhouse USSR_House 3
+29179 killhouse Latin_House 3
+29179 forceshield LCRF 200
+29179 produce ENGINEER
+29479 capture ENGINEER 114 50
+29479 killhouse HostileTF_House 3
+29479 killhouse Chinese_House 3
+29479 killhouse PsiCorps_House 3
+29479 killhouse Guild1_House 3
+29479 killhouse USSR_House 3
+29479 killhouse Latin_House 3
+29479 forceshield LCRF 200
+29479 produce ENGINEER
+29780 planmove ENGINEER 96 131
+29780 killhouse HostileTF_House 3
+29780 killhouse Chinese_House 3
+29780 killhouse PsiCorps_House 3
+29780 killhouse Guild1_House 3
+29780 killhouse USSR_House 3
+29780 killhouse Latin_House 3
+29780 forceshield LCRF 200
+29780 produce ENGINEER
+30230 planmove ENGINEER 96 131
+30230 killhouse HostileTF_House 3
+30230 killhouse Chinese_House 3
+30230 killhouse PsiCorps_House 3
+30230 killhouse Guild1_House 3
+30230 killhouse USSR_House 3
+30230 killhouse Latin_House 3
+30230 forceshield LCRF 200
+30230 produce ENGINEER
+30680 planmove ENGINEER 96 131
+30680 killhouse HostileTF_House 3
+30680 killhouse Chinese_House 3
+30680 killhouse PsiCorps_House 3
+30680 killhouse Guild1_House 3
+30680 killhouse USSR_House 3
+30680 killhouse Latin_House 3
+30680 forceshield LCRF 200
+30680 produce ENGINEER
+31130 planmove ENGINEER 96 131
+31130 killhouse HostileTF_House 3
+31130 killhouse Chinese_House 3
+31130 killhouse PsiCorps_House 3
+31130 killhouse Guild1_House 3
+31130 killhouse USSR_House 3
+31130 killhouse Latin_House 3
+31130 forceshield LCRF 200
+31130 produce ENGINEER
+31580 planmove ENGINEER 96 131
+31580 killhouse HostileTF_House 3
+31580 killhouse Chinese_House 3
+31580 killhouse PsiCorps_House 3
+31580 killhouse Guild1_House 3
+31580 killhouse USSR_House 3
+31580 killhouse Latin_House 3
+31580 forceshield LCRF 200
+31580 produce ENGINEER
+32030 planmove ENGINEER 96 131
+32030 killhouse HostileTF_House 3
+32030 killhouse Chinese_House 3
+32030 killhouse PsiCorps_House 3
+32030 killhouse Guild1_House 3
+32030 killhouse USSR_House 3
+32030 killhouse Latin_House 3
+32030 forceshield LCRF 200
+32030 produce ENGINEER
+32480 planmove ENGINEER 96 131
+32480 killhouse HostileTF_House 3
+32480 killhouse Chinese_House 3
+32480 killhouse PsiCorps_House 3
+32480 killhouse Guild1_House 3
+32480 killhouse USSR_House 3
+32480 killhouse Latin_House 3
+32480 forceshield LCRF 200
+32480 produce ENGINEER
+32930 planmove ENGINEER 96 131
+32930 killhouse HostileTF_House 3
+32930 killhouse Chinese_House 3
+32930 killhouse PsiCorps_House 3
+32930 killhouse Guild1_House 3
+32930 killhouse USSR_House 3
+32930 killhouse Latin_House 3
+32930 forceshield LCRF 200
+32930 produce ENGINEER
+33380 capture ENGINEER 96 128
+33380 killhouse HostileTF_House 3
+33380 killhouse Chinese_House 3
+33380 killhouse PsiCorps_House 3
+33380 killhouse Guild1_House 3
+33380 killhouse USSR_House 3
+33380 killhouse Latin_House 3
+33380 forceshield LCRF 200
+33380 produce ENGINEER
+33680 capture ENGINEER 96 128
+33680 killhouse HostileTF_House 3
+33680 killhouse Chinese_House 3
+33680 killhouse PsiCorps_House 3
+33680 killhouse Guild1_House 3
+33680 killhouse USSR_House 3
+33680 killhouse Latin_House 3
+33680 forceshield LCRF 200
+33680 produce ENGINEER
+33980 capture ENGINEER 96 128
+33980 killhouse HostileTF_House 3
+33980 killhouse Chinese_House 3
+33980 killhouse PsiCorps_House 3
+33980 killhouse Guild1_House 3
+33980 killhouse USSR_House 3
+33980 killhouse Latin_House 3
+33980 forceshield LCRF 200
+33980 produce ENGINEER
+34280 capture ENGINEER 96 128
+34280 killhouse HostileTF_House 3
+34280 killhouse Chinese_House 3
+34280 killhouse PsiCorps_House 3
+34280 killhouse Guild1_House 3
+34280 killhouse USSR_House 3
+34280 killhouse Latin_House 3
+34280 forceshield LCRF 200
+34280 produce ENGINEER
+34580 capture ENGINEER 96 128
+34580 killhouse HostileTF_House 3
+34580 killhouse Chinese_House 3
+34580 killhouse PsiCorps_House 3
+34580 killhouse Guild1_House 3
+34580 killhouse USSR_House 3
+34580 killhouse Latin_House 3
+34580 forceshield LCRF 200
+34580 produce ENGINEER
+34880 capture ENGINEER 96 128
+34880 killhouse HostileTF_House 3
+34880 killhouse Chinese_House 3
+34880 killhouse PsiCorps_House 3
+34880 killhouse Guild1_House 3
+34880 killhouse USSR_House 3
+34880 killhouse Latin_House 3
+34880 forceshield LCRF 200
+34880 produce ENGINEER
+35180 capture ENGINEER 96 128
+35180 killhouse HostileTF_House 3
+35180 killhouse Chinese_House 3
+35180 killhouse PsiCorps_House 3
+35180 killhouse Guild1_House 3
+35180 killhouse USSR_House 3
+35180 killhouse Latin_House 3
+35180 forceshield LCRF 200
+35180 produce ENGINEER
+35481 planmove ENGINEER 177 153
+35481 killhouse HostileTF_House 3
+35481 killhouse Chinese_House 3
+35481 killhouse PsiCorps_House 3
+35481 killhouse Guild1_House 3
+35481 killhouse USSR_House 3
+35481 killhouse Latin_House 3
+35481 forceshield LCRF 200
+35481 produce ENGINEER
+35931 planmove ENGINEER 177 153
+35931 killhouse HostileTF_House 3
+35931 killhouse Chinese_House 3
+35931 killhouse PsiCorps_House 3
+35931 killhouse Guild1_House 3
+35931 killhouse USSR_House 3
+35931 killhouse Latin_House 3
+35931 forceshield LCRF 200
+35931 produce ENGINEER
+36381 planmove ENGINEER 177 153
+36381 killhouse HostileTF_House 3
+36381 killhouse Chinese_House 3
+36381 killhouse PsiCorps_House 3
+36381 killhouse Guild1_House 3
+36381 killhouse USSR_House 3
+36381 killhouse Latin_House 3
+36381 forceshield LCRF 200
+36381 produce ENGINEER
+36831 planmove ENGINEER 177 153
+36831 killhouse HostileTF_House 3
+36831 killhouse Chinese_House 3
+36831 killhouse PsiCorps_House 3
+36831 killhouse Guild1_House 3
+36831 killhouse USSR_House 3
+36831 killhouse Latin_House 3
+36831 forceshield LCRF 200
+36831 produce ENGINEER
+37281 planmove ENGINEER 177 153
+37281 killhouse HostileTF_House 3
+37281 killhouse Chinese_House 3
+37281 killhouse PsiCorps_House 3
+37281 killhouse Guild1_House 3
+37281 killhouse USSR_House 3
+37281 killhouse Latin_House 3
+37281 forceshield LCRF 200
+37281 produce ENGINEER
+37731 planmove ENGINEER 177 153
+37731 killhouse HostileTF_House 3
+37731 killhouse Chinese_House 3
+37731 killhouse PsiCorps_House 3
+37731 killhouse Guild1_House 3
+37731 killhouse USSR_House 3
+37731 killhouse Latin_House 3
+37731 forceshield LCRF 200
+37731 produce ENGINEER
+38181 planmove ENGINEER 177 153
+38181 killhouse HostileTF_House 3
+38181 killhouse Chinese_House 3
+38181 killhouse PsiCorps_House 3
+38181 killhouse Guild1_House 3
+38181 killhouse USSR_House 3
+38181 killhouse Latin_House 3
+38181 forceshield LCRF 200
+38181 produce ENGINEER
+38631 planmove ENGINEER 177 153
+38631 killhouse HostileTF_House 3
+38631 killhouse Chinese_House 3
+38631 killhouse PsiCorps_House 3
+38631 killhouse Guild1_House 3
+38631 killhouse USSR_House 3
+38631 killhouse Latin_House 3
+38631 forceshield LCRF 200
+38631 produce ENGINEER
+39081 capture ENGINEER 177 150
+39081 killhouse HostileTF_House 3
+39081 killhouse Chinese_House 3
+39081 killhouse PsiCorps_House 3
+39081 killhouse Guild1_House 3
+39081 killhouse USSR_House 3
+39081 killhouse Latin_House 3
+39081 forceshield LCRF 200
+39081 produce ENGINEER
+39381 capture ENGINEER 177 150
+39381 killhouse HostileTF_House 3
+39381 killhouse Chinese_House 3
+39381 killhouse PsiCorps_House 3
+39381 killhouse Guild1_House 3
+39381 killhouse USSR_House 3
+39381 killhouse Latin_House 3
+39381 forceshield LCRF 200
+39381 produce ENGINEER
+39681 capture ENGINEER 177 150
+39681 killhouse HostileTF_House 3
+39681 killhouse Chinese_House 3
+39681 killhouse PsiCorps_House 3
+39681 killhouse Guild1_House 3
+39681 killhouse USSR_House 3
+39681 killhouse Latin_House 3
+39681 forceshield LCRF 200
+39681 produce ENGINEER
+39981 capture ENGINEER 177 150
+39981 killhouse HostileTF_House 3
+39981 killhouse Chinese_House 3
+39981 killhouse PsiCorps_House 3
+39981 killhouse Guild1_House 3
+39981 killhouse USSR_House 3
+39981 killhouse Latin_House 3
+39981 forceshield LCRF 200
+39981 produce ENGINEER
+40281 capture ENGINEER 177 150
+40281 killhouse HostileTF_House 3
+40281 killhouse Chinese_House 3
+40281 killhouse PsiCorps_House 3
+40281 killhouse Guild1_House 3
+40281 killhouse USSR_House 3
+40281 killhouse Latin_House 3
+40281 forceshield LCRF 200
+40281 produce ENGINEER
+40581 capture ENGINEER 177 150
+40581 killhouse HostileTF_House 3
+40581 killhouse Chinese_House 3
+40581 killhouse PsiCorps_House 3
+40581 killhouse Guild1_House 3
+40581 killhouse USSR_House 3
+40581 killhouse Latin_House 3
+40581 forceshield LCRF 200
+40581 produce ENGINEER
+40881 capture ENGINEER 177 150
+40881 killhouse HostileTF_House 3
+40881 killhouse Chinese_House 3
+40881 killhouse PsiCorps_House 3
+40881 killhouse Guild1_House 3
+40881 killhouse USSR_House 3
+40881 killhouse Latin_House 3
+40881 forceshield LCRF 200
+40881 produce ENGINEER
+41182 planmove ENGINEER 192 73
+41182 killhouse HostileTF_House 3
+41182 killhouse Chinese_House 3
+41182 killhouse PsiCorps_House 3
+41182 killhouse Guild1_House 3
+41182 killhouse USSR_House 3
+41182 killhouse Latin_House 3
+41182 forceshield LCRF 200
+41182 produce ENGINEER
+41632 planmove ENGINEER 192 73
+41632 killhouse HostileTF_House 3
+41632 killhouse Chinese_House 3
+41632 killhouse PsiCorps_House 3
+41632 killhouse Guild1_House 3
+41632 killhouse USSR_House 3
+41632 killhouse Latin_House 3
+41632 forceshield LCRF 200
+41632 produce ENGINEER
+42082 planmove ENGINEER 192 73
+42082 killhouse HostileTF_House 3
+42082 killhouse Chinese_House 3
+42082 killhouse PsiCorps_House 3
+42082 killhouse Guild1_House 3
+42082 killhouse USSR_House 3
+42082 killhouse Latin_House 3
+42082 forceshield LCRF 200
+42082 produce ENGINEER
+42532 planmove ENGINEER 192 73
+42532 killhouse HostileTF_House 3
+42532 killhouse Chinese_House 3
+42532 killhouse PsiCorps_House 3
+42532 killhouse Guild1_House 3
+42532 killhouse USSR_House 3
+42532 killhouse Latin_House 3
+42532 forceshield LCRF 200
+42532 produce ENGINEER
+42982 planmove ENGINEER 192 73
+42982 killhouse HostileTF_House 3
+42982 killhouse Chinese_House 3
+42982 killhouse PsiCorps_House 3
+42982 killhouse Guild1_House 3
+42982 killhouse USSR_House 3
+42982 killhouse Latin_House 3
+42982 forceshield LCRF 200
+42982 produce ENGINEER
+43432 planmove ENGINEER 192 73
+43432 killhouse HostileTF_House 3
+43432 killhouse Chinese_House 3
+43432 killhouse PsiCorps_House 3
+43432 killhouse Guild1_House 3
+43432 killhouse USSR_House 3
+43432 killhouse Latin_House 3
+43432 forceshield LCRF 200
+43432 produce ENGINEER
+43882 planmove ENGINEER 192 73
+43882 killhouse HostileTF_House 3
+43882 killhouse Chinese_House 3
+43882 killhouse PsiCorps_House 3
+43882 killhouse Guild1_House 3
+43882 killhouse USSR_House 3
+43882 killhouse Latin_House 3
+43882 forceshield LCRF 200
+43882 produce ENGINEER
+44332 planmove ENGINEER 192 73
+44332 killhouse HostileTF_House 3
+44332 killhouse Chinese_House 3
+44332 killhouse PsiCorps_House 3
+44332 killhouse Guild1_House 3
+44332 killhouse USSR_House 3
+44332 killhouse Latin_House 3
+44332 forceshield LCRF 200
+44332 produce ENGINEER
+44782 capture ENGINEER 192 70
+44782 killhouse HostileTF_House 3
+44782 killhouse Chinese_House 3
+44782 killhouse PsiCorps_House 3
+44782 killhouse Guild1_House 3
+44782 killhouse USSR_House 3
+44782 killhouse Latin_House 3
+44782 forceshield LCRF 200
+44782 produce ENGINEER
+45082 capture ENGINEER 192 70
+45082 killhouse HostileTF_House 3
+45082 killhouse Chinese_House 3
+45082 killhouse PsiCorps_House 3
+45082 killhouse Guild1_House 3
+45082 killhouse USSR_House 3
+45082 killhouse Latin_House 3
+45082 forceshield LCRF 200
+45082 produce ENGINEER
+45382 capture ENGINEER 192 70
+45382 killhouse HostileTF_House 3
+45382 killhouse Chinese_House 3
+45382 killhouse PsiCorps_House 3
+45382 killhouse Guild1_House 3
+45382 killhouse USSR_House 3
+45382 killhouse Latin_House 3
+45382 forceshield LCRF 200
+45382 produce ENGINEER
+45682 capture ENGINEER 192 70
+45682 killhouse HostileTF_House 3
+45682 killhouse Chinese_House 3
+45682 killhouse PsiCorps_House 3
+45682 killhouse Guild1_House 3
+45682 killhouse USSR_House 3
+45682 killhouse Latin_House 3
+45682 forceshield LCRF 200
+45682 produce ENGINEER
+45982 capture ENGINEER 192 70
+45982 killhouse HostileTF_House 3
+45982 killhouse Chinese_House 3
+45982 killhouse PsiCorps_House 3
+45982 killhouse Guild1_House 3
+45982 killhouse USSR_House 3
+45982 killhouse Latin_House 3
+45982 forceshield LCRF 200
+45982 produce ENGINEER
+46282 capture ENGINEER 192 70
+46282 killhouse HostileTF_House 3
+46282 killhouse Chinese_House 3
+46282 killhouse PsiCorps_House 3
+46282 killhouse Guild1_House 3
+46282 killhouse USSR_House 3
+46282 killhouse Latin_House 3
+46282 forceshield LCRF 200
+46282 produce ENGINEER
+46582 capture ENGINEER 192 70
+46582 killhouse HostileTF_House 3
+46582 killhouse Chinese_House 3
+46582 killhouse PsiCorps_House 3
+46582 killhouse Guild1_House 3
+46582 killhouse USSR_House 3
+46582 killhouse Latin_House 3
+46582 forceshield LCRF 200
+46582 produce ENGINEER
+46883 planmove ENGINEER 142 23
+46883 killhouse HostileTF_House 3
+46883 killhouse Chinese_House 3
+46883 killhouse PsiCorps_House 3
+46883 killhouse Guild1_House 3
+46883 killhouse USSR_House 3
+46883 killhouse Latin_House 3
+46883 forceshield LCRF 200
+46883 produce ENGINEER
+47333 planmove ENGINEER 142 23
+47333 killhouse HostileTF_House 3
+47333 killhouse Chinese_House 3
+47333 killhouse PsiCorps_House 3
+47333 killhouse Guild1_House 3
+47333 killhouse USSR_House 3
+47333 killhouse Latin_House 3
+47333 forceshield LCRF 200
+47333 produce ENGINEER
+47783 planmove ENGINEER 142 23
+47783 killhouse HostileTF_House 3
+47783 killhouse Chinese_House 3
+47783 killhouse PsiCorps_House 3
+47783 killhouse Guild1_House 3
+47783 killhouse USSR_House 3
+47783 killhouse Latin_House 3
+47783 forceshield LCRF 200
+47783 produce ENGINEER
+48233 planmove ENGINEER 142 23
+48233 killhouse HostileTF_House 3
+48233 killhouse Chinese_House 3
+48233 killhouse PsiCorps_House 3
+48233 killhouse Guild1_House 3
+48233 killhouse USSR_House 3
+48233 killhouse Latin_House 3
+48233 forceshield LCRF 200
+48233 produce ENGINEER
+48683 planmove ENGINEER 142 23
+48683 killhouse HostileTF_House 3
+48683 killhouse Chinese_House 3
+48683 killhouse PsiCorps_House 3
+48683 killhouse Guild1_House 3
+48683 killhouse USSR_House 3
+48683 killhouse Latin_House 3
+48683 forceshield LCRF 200
+48683 produce ENGINEER
+49133 planmove ENGINEER 142 23
+49133 killhouse HostileTF_House 3
+49133 killhouse Chinese_House 3
+49133 killhouse PsiCorps_House 3
+49133 killhouse Guild1_House 3
+49133 killhouse USSR_House 3
+49133 killhouse Latin_House 3
+49133 forceshield LCRF 200
+49133 produce ENGINEER
+49583 planmove ENGINEER 142 23
+49583 killhouse HostileTF_House 3
+49583 killhouse Chinese_House 3
+49583 killhouse PsiCorps_House 3
+49583 killhouse Guild1_House 3
+49583 killhouse USSR_House 3
+49583 killhouse Latin_House 3
+49583 forceshield LCRF 200
+49583 produce ENGINEER
+50033 planmove ENGINEER 142 23
+50033 killhouse HostileTF_House 3
+50033 killhouse Chinese_House 3
+50033 killhouse PsiCorps_House 3
+50033 killhouse Guild1_House 3
+50033 killhouse USSR_House 3
+50033 killhouse Latin_House 3
+50033 forceshield LCRF 200
+50033 produce ENGINEER
+50483 capture ENGINEER 142 20
+50483 killhouse HostileTF_House 3
+50483 killhouse Chinese_House 3
+50483 killhouse PsiCorps_House 3
+50483 killhouse Guild1_House 3
+50483 killhouse USSR_House 3
+50483 killhouse Latin_House 3
+50483 forceshield LCRF 200
+50483 produce ENGINEER
+50783 capture ENGINEER 142 20
+50783 killhouse HostileTF_House 3
+50783 killhouse Chinese_House 3
+50783 killhouse PsiCorps_House 3
+50783 killhouse Guild1_House 3
+50783 killhouse USSR_House 3
+50783 killhouse Latin_House 3
+50783 forceshield LCRF 200
+50783 produce ENGINEER
+51083 capture ENGINEER 142 20
+51083 killhouse HostileTF_House 3
+51083 killhouse Chinese_House 3
+51083 killhouse PsiCorps_House 3
+51083 killhouse Guild1_House 3
+51083 killhouse USSR_House 3
+51083 killhouse Latin_House 3
+51083 forceshield LCRF 200
+51083 produce ENGINEER
+51383 capture ENGINEER 142 20
+51383 killhouse HostileTF_House 3
+51383 killhouse Chinese_House 3
+51383 killhouse PsiCorps_House 3
+51383 killhouse Guild1_House 3
+51383 killhouse USSR_House 3
+51383 killhouse Latin_House 3
+51383 forceshield LCRF 200
+51383 produce ENGINEER
+51683 capture ENGINEER 142 20
+51683 killhouse HostileTF_House 3
+51683 killhouse Chinese_House 3
+51683 killhouse PsiCorps_House 3
+51683 killhouse Guild1_House 3
+51683 killhouse USSR_House 3
+51683 killhouse Latin_House 3
+51683 forceshield LCRF 200
+51683 produce ENGINEER
+51983 capture ENGINEER 142 20
+51983 killhouse HostileTF_House 3
+51983 killhouse Chinese_House 3
+51983 killhouse PsiCorps_House 3
+51983 killhouse Guild1_House 3
+51983 killhouse USSR_House 3
+51983 killhouse Latin_House 3
+51983 forceshield LCRF 200
+51983 produce ENGINEER
+52283 capture ENGINEER 142 20
+52283 killhouse HostileTF_House 3
+52283 killhouse Chinese_House 3
+52283 killhouse PsiCorps_House 3
+52283 killhouse Guild1_House 3
+52283 killhouse USSR_House 3
+52283 killhouse Latin_House 3
+52283 forceshield LCRF 200
+52283 produce ENGINEER
+52584 planmove ENGINEER 57 186
+52584 killhouse HostileTF_House 3
+52584 killhouse Chinese_House 3
+52584 killhouse PsiCorps_House 3
+52584 killhouse Guild1_House 3
+52584 killhouse USSR_House 3
+52584 killhouse Latin_House 3
+52584 forceshield LCRF 200
+52584 produce ENGINEER
+53034 planmove ENGINEER 57 186
+53034 killhouse HostileTF_House 3
+53034 killhouse Chinese_House 3
+53034 killhouse PsiCorps_House 3
+53034 killhouse Guild1_House 3
+53034 killhouse USSR_House 3
+53034 killhouse Latin_House 3
+53034 forceshield LCRF 200
+53034 produce ENGINEER
+53484 planmove ENGINEER 57 186
+53484 killhouse HostileTF_House 3
+53484 killhouse Chinese_House 3
+53484 killhouse PsiCorps_House 3
+53484 killhouse Guild1_House 3
+53484 killhouse USSR_House 3
+53484 killhouse Latin_House 3
+53484 forceshield LCRF 200
+53484 produce ENGINEER
+53934 planmove ENGINEER 57 186
+53934 killhouse HostileTF_House 3
+53934 killhouse Chinese_House 3
+53934 killhouse PsiCorps_House 3
+53934 killhouse Guild1_House 3
+53934 killhouse USSR_House 3
+53934 killhouse Latin_House 3
+53934 forceshield LCRF 200
+53934 produce ENGINEER
+54384 planmove ENGINEER 57 186
+54384 killhouse HostileTF_House 3
+54384 killhouse Chinese_House 3
+54384 killhouse PsiCorps_House 3
+54384 killhouse Guild1_House 3
+54384 killhouse USSR_House 3
+54384 killhouse Latin_House 3
+54384 forceshield LCRF 200
+54384 produce ENGINEER
+54834 planmove ENGINEER 57 186
+54834 killhouse HostileTF_House 3
+54834 killhouse Chinese_House 3
+54834 killhouse PsiCorps_House 3
+54834 killhouse Guild1_House 3
+54834 killhouse USSR_House 3
+54834 killhouse Latin_House 3
+54834 forceshield LCRF 200
+54834 produce ENGINEER
+55284 planmove ENGINEER 57 186
+55284 killhouse HostileTF_House 3
+55284 killhouse Chinese_House 3
+55284 killhouse PsiCorps_House 3
+55284 killhouse Guild1_House 3
+55284 killhouse USSR_House 3
+55284 killhouse Latin_House 3
+55284 forceshield LCRF 200
+55284 produce ENGINEER
+55734 planmove ENGINEER 57 186
+55734 killhouse HostileTF_House 3
+55734 killhouse Chinese_House 3
+55734 killhouse PsiCorps_House 3
+55734 killhouse Guild1_House 3
+55734 killhouse USSR_House 3
+55734 killhouse Latin_House 3
+55734 forceshield LCRF 200
+55734 produce ENGINEER
+56184 capture ENGINEER 54 185
+56184 killhouse HostileTF_House 3
+56184 killhouse Chinese_House 3
+56184 killhouse PsiCorps_House 3
+56184 killhouse Guild1_House 3
+56184 killhouse USSR_House 3
+56184 killhouse Latin_House 3
+56184 forceshield LCRF 200
+56184 produce ENGINEER
+56484 capture ENGINEER 54 185
+56484 killhouse HostileTF_House 3
+56484 killhouse Chinese_House 3
+56484 killhouse PsiCorps_House 3
+56484 killhouse Guild1_House 3
+56484 killhouse USSR_House 3
+56484 killhouse Latin_House 3
+56484 forceshield LCRF 200
+56484 produce ENGINEER
+56784 capture ENGINEER 54 185
+56784 killhouse HostileTF_House 3
+56784 killhouse Chinese_House 3
+56784 killhouse PsiCorps_House 3
+56784 killhouse Guild1_House 3
+56784 killhouse USSR_House 3
+56784 killhouse Latin_House 3
+56784 forceshield LCRF 200
+56784 produce ENGINEER
+57084 capture ENGINEER 54 185
+57084 killhouse HostileTF_House 3
+57084 killhouse Chinese_House 3
+57084 killhouse PsiCorps_House 3
+57084 killhouse Guild1_House 3
+57084 killhouse USSR_House 3
+57084 killhouse Latin_House 3
+57084 forceshield LCRF 200
+57084 produce ENGINEER
+57384 capture ENGINEER 54 185
+57384 killhouse HostileTF_House 3
+57384 killhouse Chinese_House 3
+57384 killhouse PsiCorps_House 3
+57384 killhouse Guild1_House 3
+57384 killhouse USSR_House 3
+57384 killhouse Latin_House 3
+57384 forceshield LCRF 200
+57384 produce ENGINEER
+57684 capture ENGINEER 54 185
+57684 killhouse HostileTF_House 3
+57684 killhouse Chinese_House 3
+57684 killhouse PsiCorps_House 3
+57684 killhouse Guild1_House 3
+57684 killhouse USSR_House 3
+57684 killhouse Latin_House 3
+57684 forceshield LCRF 200
+57684 produce ENGINEER
+57984 capture ENGINEER 54 185
+57984 killhouse HostileTF_House 3
+57984 killhouse Chinese_House 3
+57984 killhouse PsiCorps_House 3
+57984 killhouse Guild1_House 3
+57984 killhouse USSR_House 3
+57984 killhouse Latin_House 3
+57984 forceshield LCRF 200
+57984 produce ENGINEER
+58285 planmove ENGINEER 114 53
+58285 killhouse HostileTF_House 3
+58285 killhouse Chinese_House 3
+58285 killhouse PsiCorps_House 3
+58285 killhouse Guild1_House 3
+58285 killhouse USSR_House 3
+58285 killhouse Latin_House 3
+58285 forceshield LCRF 200
+58285 produce ENGINEER
+58685 planmove ENGINEER 114 53
+58685 killhouse HostileTF_House 3
+58685 killhouse Chinese_House 3
+58685 killhouse PsiCorps_House 3
+58685 killhouse Guild1_House 3
+58685 killhouse USSR_House 3
+58685 killhouse Latin_House 3
+58685 forceshield LCRF 200
+58685 produce ENGINEER
+59085 planmove ENGINEER 114 53
+59085 killhouse HostileTF_House 3
+59085 killhouse Chinese_House 3
+59085 killhouse PsiCorps_House 3
+59085 killhouse Guild1_House 3
+59085 killhouse USSR_House 3
+59085 killhouse Latin_House 3
+59085 forceshield LCRF 200
+59085 produce ENGINEER
+59485 planmove ENGINEER 114 53
+59485 killhouse HostileTF_House 3
+59485 killhouse Chinese_House 3
+59485 killhouse PsiCorps_House 3
+59485 killhouse Guild1_House 3
+59485 killhouse USSR_House 3
+59485 killhouse Latin_House 3
+59485 forceshield LCRF 200
+59485 produce ENGINEER
+59885 planmove ENGINEER 114 53
+59885 killhouse HostileTF_House 3
+59885 killhouse Chinese_House 3
+59885 killhouse PsiCorps_House 3
+59885 killhouse Guild1_House 3
+59885 killhouse USSR_House 3
+59885 killhouse Latin_House 3
+59885 forceshield LCRF 200
+59885 produce ENGINEER
+60285 planmove ENGINEER 114 53
+60285 killhouse HostileTF_House 3
+60285 killhouse Chinese_House 3
+60285 killhouse PsiCorps_House 3
+60285 killhouse Guild1_House 3
+60285 killhouse USSR_House 3
+60285 killhouse Latin_House 3
+60285 forceshield LCRF 200
+60285 produce ENGINEER
+60685 capture ENGINEER 114 50
+60685 killhouse HostileTF_House 3
+60685 killhouse Chinese_House 3
+60685 killhouse PsiCorps_House 3
+60685 killhouse Guild1_House 3
+60685 killhouse USSR_House 3
+60685 killhouse Latin_House 3
+60685 forceshield LCRF 200
+60685 produce ENGINEER
+60985 capture ENGINEER 114 50
+60985 killhouse HostileTF_House 3
+60985 killhouse Chinese_House 3
+60985 killhouse PsiCorps_House 3
+60985 killhouse Guild1_House 3
+60985 killhouse USSR_House 3
+60985 killhouse Latin_House 3
+60985 forceshield LCRF 200
+60985 produce ENGINEER
+61285 capture ENGINEER 114 50
+61285 killhouse HostileTF_House 3
+61285 killhouse Chinese_House 3
+61285 killhouse PsiCorps_House 3
+61285 killhouse Guild1_House 3
+61285 killhouse USSR_House 3
+61285 killhouse Latin_House 3
+61285 forceshield LCRF 200
+61285 produce ENGINEER
+61585 capture ENGINEER 114 50
+61585 killhouse HostileTF_House 3
+61585 killhouse Chinese_House 3
+61585 killhouse PsiCorps_House 3
+61585 killhouse Guild1_House 3
+61585 killhouse USSR_House 3
+61585 killhouse Latin_House 3
+61585 forceshield LCRF 200
+61585 produce ENGINEER
+61885 capture ENGINEER 114 50
+61885 killhouse HostileTF_House 3
+61885 killhouse Chinese_House 3
+61885 killhouse PsiCorps_House 3
+61885 killhouse Guild1_House 3
+61885 killhouse USSR_House 3
+61885 killhouse Latin_House 3
+61885 forceshield LCRF 200
+61885 produce ENGINEER
+62185 planmove ENGINEER 96 131
+62185 killhouse HostileTF_House 3
+62185 killhouse Chinese_House 3
+62185 killhouse PsiCorps_House 3
+62185 killhouse Guild1_House 3
+62185 killhouse USSR_House 3
+62185 killhouse Latin_House 3
+62185 forceshield LCRF 200
+62185 produce ENGINEER
+62585 planmove ENGINEER 96 131
+62585 killhouse HostileTF_House 3
+62585 killhouse Chinese_House 3
+62585 killhouse PsiCorps_House 3
+62585 killhouse Guild1_House 3
+62585 killhouse USSR_House 3
+62585 killhouse Latin_House 3
+62585 forceshield LCRF 200
+62585 produce ENGINEER
+62985 planmove ENGINEER 96 131
+62985 killhouse HostileTF_House 3
+62985 killhouse Chinese_House 3
+62985 killhouse PsiCorps_House 3
+62985 killhouse Guild1_House 3
+62985 killhouse USSR_House 3
+62985 killhouse Latin_House 3
+62985 forceshield LCRF 200
+62985 produce ENGINEER
+63385 planmove ENGINEER 96 131
+63385 killhouse HostileTF_House 3
+63385 killhouse Chinese_House 3
+63385 killhouse PsiCorps_House 3
+63385 killhouse Guild1_House 3
+63385 killhouse USSR_House 3
+63385 killhouse Latin_House 3
+63385 forceshield LCRF 200
+63385 produce ENGINEER
+63785 planmove ENGINEER 96 131
+63785 killhouse HostileTF_House 3
+63785 killhouse Chinese_House 3
+63785 killhouse PsiCorps_House 3
+63785 killhouse Guild1_House 3
+63785 killhouse USSR_House 3
+63785 killhouse Latin_House 3
+63785 forceshield LCRF 200
+63785 produce ENGINEER
+64185 planmove ENGINEER 96 131
+64185 killhouse HostileTF_House 3
+64185 killhouse Chinese_House 3
+64185 killhouse PsiCorps_House 3
+64185 killhouse Guild1_House 3
+64185 killhouse USSR_House 3
+64185 killhouse Latin_House 3
+64185 forceshield LCRF 200
+64185 produce ENGINEER
+64585 capture ENGINEER 96 128
+64585 killhouse HostileTF_House 3
+64585 killhouse Chinese_House 3
+64585 killhouse PsiCorps_House 3
+64585 killhouse Guild1_House 3
+64585 killhouse USSR_House 3
+64585 killhouse Latin_House 3
+64585 forceshield LCRF 200
+64585 produce ENGINEER
+64885 capture ENGINEER 96 128
+64885 killhouse HostileTF_House 3
+64885 killhouse Chinese_House 3
+64885 killhouse PsiCorps_House 3
+64885 killhouse Guild1_House 3
+64885 killhouse USSR_House 3
+64885 killhouse Latin_House 3
+64885 forceshield LCRF 200
+64885 produce ENGINEER
+65185 capture ENGINEER 96 128
+65185 killhouse HostileTF_House 3
+65185 killhouse Chinese_House 3
+65185 killhouse PsiCorps_House 3
+65185 killhouse Guild1_House 3
+65185 killhouse USSR_House 3
+65185 killhouse Latin_House 3
+65185 forceshield LCRF 200
+65185 produce ENGINEER
+65485 capture ENGINEER 96 128
+65485 killhouse HostileTF_House 3
+65485 killhouse Chinese_House 3
+65485 killhouse PsiCorps_House 3
+65485 killhouse Guild1_House 3
+65485 killhouse USSR_House 3
+65485 killhouse Latin_House 3
+65485 forceshield LCRF 200
+65485 produce ENGINEER
+65785 capture ENGINEER 96 128
+65785 killhouse HostileTF_House 3
+65785 killhouse Chinese_House 3
+65785 killhouse PsiCorps_House 3
+65785 killhouse Guild1_House 3
+65785 killhouse USSR_House 3
+65785 killhouse Latin_House 3
+65785 forceshield LCRF 200
+65785 produce ENGINEER
+66085 planmove ENGINEER 177 153
+66085 killhouse HostileTF_House 3
+66085 killhouse Chinese_House 3
+66085 killhouse PsiCorps_House 3
+66085 killhouse Guild1_House 3
+66085 killhouse USSR_House 3
+66085 killhouse Latin_House 3
+66085 forceshield LCRF 200
+66085 produce ENGINEER
+66485 planmove ENGINEER 177 153
+66485 killhouse HostileTF_House 3
+66485 killhouse Chinese_House 3
+66485 killhouse PsiCorps_House 3
+66485 killhouse Guild1_House 3
+66485 killhouse USSR_House 3
+66485 killhouse Latin_House 3
+66485 forceshield LCRF 200
+66485 produce ENGINEER
+66885 planmove ENGINEER 177 153
+66885 killhouse HostileTF_House 3
+66885 killhouse Chinese_House 3
+66885 killhouse PsiCorps_House 3
+66885 killhouse Guild1_House 3
+66885 killhouse USSR_House 3
+66885 killhouse Latin_House 3
+66885 forceshield LCRF 200
+66885 produce ENGINEER
+67285 planmove ENGINEER 177 153
+67285 killhouse HostileTF_House 3
+67285 killhouse Chinese_House 3
+67285 killhouse PsiCorps_House 3
+67285 killhouse Guild1_House 3
+67285 killhouse USSR_House 3
+67285 killhouse Latin_House 3
+67285 forceshield LCRF 200
+67285 produce ENGINEER
+67685 planmove ENGINEER 177 153
+67685 killhouse HostileTF_House 3
+67685 killhouse Chinese_House 3
+67685 killhouse PsiCorps_House 3
+67685 killhouse Guild1_House 3
+67685 killhouse USSR_House 3
+67685 killhouse Latin_House 3
+67685 forceshield LCRF 200
+67685 produce ENGINEER
+68085 planmove ENGINEER 177 153
+68085 killhouse HostileTF_House 3
+68085 killhouse Chinese_House 3
+68085 killhouse PsiCorps_House 3
+68085 killhouse Guild1_House 3
+68085 killhouse USSR_House 3
+68085 killhouse Latin_House 3
+68085 forceshield LCRF 200
+68085 produce ENGINEER
+68485 capture ENGINEER 177 150
+68485 killhouse HostileTF_House 3
+68485 killhouse Chinese_House 3
+68485 killhouse PsiCorps_House 3
+68485 killhouse Guild1_House 3
+68485 killhouse USSR_House 3
+68485 killhouse Latin_House 3
+68485 forceshield LCRF 200
+68485 produce ENGINEER
+68785 capture ENGINEER 177 150
+68785 killhouse HostileTF_House 3
+68785 killhouse Chinese_House 3
+68785 killhouse PsiCorps_House 3
+68785 killhouse Guild1_House 3
+68785 killhouse USSR_House 3
+68785 killhouse Latin_House 3
+68785 forceshield LCRF 200
+68785 produce ENGINEER
+69085 capture ENGINEER 177 150
+69085 killhouse HostileTF_House 3
+69085 killhouse Chinese_House 3
+69085 killhouse PsiCorps_House 3
+69085 killhouse Guild1_House 3
+69085 killhouse USSR_House 3
+69085 killhouse Latin_House 3
+69085 forceshield LCRF 200
+69085 produce ENGINEER
+69385 capture ENGINEER 177 150
+69385 killhouse HostileTF_House 3
+69385 killhouse Chinese_House 3
+69385 killhouse PsiCorps_House 3
+69385 killhouse Guild1_House 3
+69385 killhouse USSR_House 3
+69385 killhouse Latin_House 3
+69385 forceshield LCRF 200
+69385 produce ENGINEER
+69685 capture ENGINEER 177 150
+69685 killhouse HostileTF_House 3
+69685 killhouse Chinese_House 3
+69685 killhouse PsiCorps_House 3
+69685 killhouse Guild1_House 3
+69685 killhouse USSR_House 3
+69685 killhouse Latin_House 3
+69685 forceshield LCRF 200
+69685 produce ENGINEER
+69985 planmove ENGINEER 192 73
+69985 killhouse HostileTF_House 3
+69985 killhouse Chinese_House 3
+69985 killhouse PsiCorps_House 3
+69985 killhouse Guild1_House 3
+69985 killhouse USSR_House 3
+69985 killhouse Latin_House 3
+69985 forceshield LCRF 200
+69985 produce ENGINEER
+70385 planmove ENGINEER 192 73
+70385 killhouse HostileTF_House 3
+70385 killhouse Chinese_House 3
+70385 killhouse PsiCorps_House 3
+70385 killhouse Guild1_House 3
+70385 killhouse USSR_House 3
+70385 killhouse Latin_House 3
+70385 forceshield LCRF 200
+70385 produce ENGINEER
+70785 planmove ENGINEER 192 73
+70785 killhouse HostileTF_House 3
+70785 killhouse Chinese_House 3
+70785 killhouse PsiCorps_House 3
+70785 killhouse Guild1_House 3
+70785 killhouse USSR_House 3
+70785 killhouse Latin_House 3
+70785 forceshield LCRF 200
+70785 produce ENGINEER
+71185 planmove ENGINEER 192 73
+71185 killhouse HostileTF_House 3
+71185 killhouse Chinese_House 3
+71185 killhouse PsiCorps_House 3
+71185 killhouse Guild1_House 3
+71185 killhouse USSR_House 3
+71185 killhouse Latin_House 3
+71185 forceshield LCRF 200
+71185 produce ENGINEER
+71585 planmove ENGINEER 192 73
+71585 killhouse HostileTF_House 3
+71585 killhouse Chinese_House 3
+71585 killhouse PsiCorps_House 3
+71585 killhouse Guild1_House 3
+71585 killhouse USSR_House 3
+71585 killhouse Latin_House 3
+71585 forceshield LCRF 200
+71585 produce ENGINEER
+71985 planmove ENGINEER 192 73
+71985 killhouse HostileTF_House 3
+71985 killhouse Chinese_House 3
+71985 killhouse PsiCorps_House 3
+71985 killhouse Guild1_House 3
+71985 killhouse USSR_House 3
+71985 killhouse Latin_House 3
+71985 forceshield LCRF 200
+71985 produce ENGINEER
+72385 capture ENGINEER 192 70
+72385 killhouse HostileTF_House 3
+72385 killhouse Chinese_House 3
+72385 killhouse PsiCorps_House 3
+72385 killhouse Guild1_House 3
+72385 killhouse USSR_House 3
+72385 killhouse Latin_House 3
+72385 forceshield LCRF 200
+72385 produce ENGINEER
+72685 capture ENGINEER 192 70
+72685 killhouse HostileTF_House 3
+72685 killhouse Chinese_House 3
+72685 killhouse PsiCorps_House 3
+72685 killhouse Guild1_House 3
+72685 killhouse USSR_House 3
+72685 killhouse Latin_House 3
+72685 forceshield LCRF 200
+72685 produce ENGINEER
+72985 capture ENGINEER 192 70
+72985 killhouse HostileTF_House 3
+72985 killhouse Chinese_House 3
+72985 killhouse PsiCorps_House 3
+72985 killhouse Guild1_House 3
+72985 killhouse USSR_House 3
+72985 killhouse Latin_House 3
+72985 forceshield LCRF 200
+72985 produce ENGINEER
+73285 capture ENGINEER 192 70
+73285 killhouse HostileTF_House 3
+73285 killhouse Chinese_House 3
+73285 killhouse PsiCorps_House 3
+73285 killhouse Guild1_House 3
+73285 killhouse USSR_House 3
+73285 killhouse Latin_House 3
+73285 forceshield LCRF 200
+73285 produce ENGINEER
+73585 capture ENGINEER 192 70
+73585 killhouse HostileTF_House 3
+73585 killhouse Chinese_House 3
+73585 killhouse PsiCorps_House 3
+73585 killhouse Guild1_House 3
+73585 killhouse USSR_House 3
+73585 killhouse Latin_House 3
+73585 forceshield LCRF 200
+73585 produce ENGINEER
+73885 planmove ENGINEER 142 23
+73885 killhouse HostileTF_House 3
+73885 killhouse Chinese_House 3
+73885 killhouse PsiCorps_House 3
+73885 killhouse Guild1_House 3
+73885 killhouse USSR_House 3
+73885 killhouse Latin_House 3
+73885 forceshield LCRF 200
+73885 produce ENGINEER
+74285 planmove ENGINEER 142 23
+74285 killhouse HostileTF_House 3
+74285 killhouse Chinese_House 3
+74285 killhouse PsiCorps_House 3
+74285 killhouse Guild1_House 3
+74285 killhouse USSR_House 3
+74285 killhouse Latin_House 3
+74285 forceshield LCRF 200
+74285 produce ENGINEER
+74685 planmove ENGINEER 142 23
+74685 killhouse HostileTF_House 3
+74685 killhouse Chinese_House 3
+74685 killhouse PsiCorps_House 3
+74685 killhouse Guild1_House 3
+74685 killhouse USSR_House 3
+74685 killhouse Latin_House 3
+74685 forceshield LCRF 200
+74685 produce ENGINEER
+75085 planmove ENGINEER 142 23
+75085 killhouse HostileTF_House 3
+75085 killhouse Chinese_House 3
+75085 killhouse PsiCorps_House 3
+75085 killhouse Guild1_House 3
+75085 killhouse USSR_House 3
+75085 killhouse Latin_House 3
+75085 forceshield LCRF 200
+75085 produce ENGINEER
+75485 planmove ENGINEER 142 23
+75485 killhouse HostileTF_House 3
+75485 killhouse Chinese_House 3
+75485 killhouse PsiCorps_House 3
+75485 killhouse Guild1_House 3
+75485 killhouse USSR_House 3
+75485 killhouse Latin_House 3
+75485 forceshield LCRF 200
+75485 produce ENGINEER
+75885 planmove ENGINEER 142 23
+75885 killhouse HostileTF_House 3
+75885 killhouse Chinese_House 3
+75885 killhouse PsiCorps_House 3
+75885 killhouse Guild1_House 3
+75885 killhouse USSR_House 3
+75885 killhouse Latin_House 3
+75885 forceshield LCRF 200
+75885 produce ENGINEER
+76285 capture ENGINEER 142 20
+76285 killhouse HostileTF_House 3
+76285 killhouse Chinese_House 3
+76285 killhouse PsiCorps_House 3
+76285 killhouse Guild1_House 3
+76285 killhouse USSR_House 3
+76285 killhouse Latin_House 3
+76285 forceshield LCRF 200
+76285 produce ENGINEER
+76585 capture ENGINEER 142 20
+76585 killhouse HostileTF_House 3
+76585 killhouse Chinese_House 3
+76585 killhouse PsiCorps_House 3
+76585 killhouse Guild1_House 3
+76585 killhouse USSR_House 3
+76585 killhouse Latin_House 3
+76585 forceshield LCRF 200
+76585 produce ENGINEER
+76885 capture ENGINEER 142 20
+76885 killhouse HostileTF_House 3
+76885 killhouse Chinese_House 3
+76885 killhouse PsiCorps_House 3
+76885 killhouse Guild1_House 3
+76885 killhouse USSR_House 3
+76885 killhouse Latin_House 3
+76885 forceshield LCRF 200
+76885 produce ENGINEER
+77185 capture ENGINEER 142 20
+77185 killhouse HostileTF_House 3
+77185 killhouse Chinese_House 3
+77185 killhouse PsiCorps_House 3
+77185 killhouse Guild1_House 3
+77185 killhouse USSR_House 3
+77185 killhouse Latin_House 3
+77185 forceshield LCRF 200
+77185 produce ENGINEER
+77485 capture ENGINEER 142 20
+77485 killhouse HostileTF_House 3
+77485 killhouse Chinese_House 3
+77485 killhouse PsiCorps_House 3
+77485 killhouse Guild1_House 3
+77485 killhouse USSR_House 3
+77485 killhouse Latin_House 3
+77485 forceshield LCRF 200
+77485 produce ENGINEER
+77785 planmove ENGINEER 57 186
+77785 killhouse HostileTF_House 3
+77785 killhouse Chinese_House 3
+77785 killhouse PsiCorps_House 3
+77785 killhouse Guild1_House 3
+77785 killhouse USSR_House 3
+77785 killhouse Latin_House 3
+77785 forceshield LCRF 200
+77785 produce ENGINEER
+78185 planmove ENGINEER 57 186
+78185 killhouse HostileTF_House 3
+78185 killhouse Chinese_House 3
+78185 killhouse PsiCorps_House 3
+78185 killhouse Guild1_House 3
+78185 killhouse USSR_House 3
+78185 killhouse Latin_House 3
+78185 forceshield LCRF 200
+78185 produce ENGINEER
+78585 planmove ENGINEER 57 186
+78585 killhouse HostileTF_House 3
+78585 killhouse Chinese_House 3
+78585 killhouse PsiCorps_House 3
+78585 killhouse Guild1_House 3
+78585 killhouse USSR_House 3
+78585 killhouse Latin_House 3
+78585 forceshield LCRF 200
+78585 produce ENGINEER
+78985 planmove ENGINEER 57 186
+78985 killhouse HostileTF_House 3
+78985 killhouse Chinese_House 3
+78985 killhouse PsiCorps_House 3
+78985 killhouse Guild1_House 3
+78985 killhouse USSR_House 3
+78985 killhouse Latin_House 3
+78985 forceshield LCRF 200
+78985 produce ENGINEER
+79385 planmove ENGINEER 57 186
+79385 killhouse HostileTF_House 3
+79385 killhouse Chinese_House 3
+79385 killhouse PsiCorps_House 3
+79385 killhouse Guild1_House 3
+79385 killhouse USSR_House 3
+79385 killhouse Latin_House 3
+79385 forceshield LCRF 200
+79385 produce ENGINEER
+79785 planmove ENGINEER 57 186
+79785 killhouse HostileTF_House 3
+79785 killhouse Chinese_House 3
+79785 killhouse PsiCorps_House 3
+79785 killhouse Guild1_House 3
+79785 killhouse USSR_House 3
+79785 killhouse Latin_House 3
+79785 forceshield LCRF 200
+79785 produce ENGINEER
+80185 capture ENGINEER 54 185
+80185 killhouse HostileTF_House 3
+80185 killhouse Chinese_House 3
+80185 killhouse PsiCorps_House 3
+80185 killhouse Guild1_House 3
+80185 killhouse USSR_House 3
+80185 killhouse Latin_House 3
+80185 forceshield LCRF 200
+80185 produce ENGINEER
+80485 capture ENGINEER 54 185
+80485 killhouse HostileTF_House 3
+80485 killhouse Chinese_House 3
+80485 killhouse PsiCorps_House 3
+80485 killhouse Guild1_House 3
+80485 killhouse USSR_House 3
+80485 killhouse Latin_House 3
+80485 forceshield LCRF 200
+80485 produce ENGINEER
+80785 capture ENGINEER 54 185
+80785 killhouse HostileTF_House 3
+80785 killhouse Chinese_House 3
+80785 killhouse PsiCorps_House 3
+80785 killhouse Guild1_House 3
+80785 killhouse USSR_House 3
+80785 killhouse Latin_House 3
+80785 forceshield LCRF 200
+80785 produce ENGINEER
+81085 capture ENGINEER 54 185
+81085 killhouse HostileTF_House 3
+81085 killhouse Chinese_House 3
+81085 killhouse PsiCorps_House 3
+81085 killhouse Guild1_House 3
+81085 killhouse USSR_House 3
+81085 killhouse Latin_House 3
+81085 forceshield LCRF 200
+81085 produce ENGINEER
+81385 capture ENGINEER 54 185
+81385 killhouse HostileTF_House 3
+81385 killhouse Chinese_House 3
+81385 killhouse PsiCorps_House 3
+81385 killhouse Guild1_House 3
+81385 killhouse USSR_House 3
+81385 killhouse Latin_House 3
+81385 forceshield LCRF 200
+81385 produce ENGINEER
+81685 sell 177 116
+81685 sell 114 69
+81685 sell 185 116
+81685 sell 62 164
+81686 killhouse HostileTF_House 3
+81686 killhouse Chinese_House 3
+81686 killhouse PsiCorps_House 3
+81686 killhouse Guild1_House 3
+81686 killhouse USSR_House 3
+81686 killhouse Latin_House 3
+81686 forceshield LCRF 200
+81786 killhouse HostileTF_House 3
+81786 killhouse Chinese_House 3
+81786 killhouse PsiCorps_House 3
+81786 killhouse Guild1_House 3
+81786 killhouse USSR_House 3
+81786 killhouse Latin_House 3
+81786 forceshield LCRF 200
+81886 killhouse HostileTF_House 3
+81886 killhouse Chinese_House 3
+81886 killhouse PsiCorps_House 3
+81886 killhouse Guild1_House 3
+81886 killhouse USSR_House 3
+81886 killhouse Latin_House 3
+81886 forceshield LCRF 200
+81986 killhouse HostileTF_House 3
+81986 killhouse Chinese_House 3
+81986 killhouse PsiCorps_House 3
+81986 killhouse Guild1_House 3
+81986 killhouse USSR_House 3
+81986 killhouse Latin_House 3
+81986 forceshield LCRF 200
+82086 killhouse HostileTF_House 3
+82086 killhouse Chinese_House 3
+82086 killhouse PsiCorps_House 3
+82086 killhouse Guild1_House 3
+82086 killhouse USSR_House 3
+82086 killhouse Latin_House 3
+82086 forceshield LCRF 200
+82186 killhouse HostileTF_House 3
+82186 killhouse Chinese_House 3
+82186 killhouse PsiCorps_House 3
+82186 killhouse Guild1_House 3
+82186 killhouse USSR_House 3
+82186 killhouse Latin_House 3
+82186 forceshield LCRF 200
+82287 waittrigger 01000020 3000
+82288 command DebugInvulnerable
+82289 waittrigger 01000032 9000
+82290 command DebugInvulnerable
+82291 waittrigger 01000356 1500
+82292 killhouse HostileTF_House 3
+82292 killhouse Chinese_House 3
+82292 killhouse PsiCorps_House 3
+82292 killhouse Guild1_House 3
+82292 killhouse USSR_House 3
+82292 killhouse Latin_House 3
+82292 forceshield LCRF 200
+82292 strikeobj NALASR 141 67 1 all
+82322 waitgone NALASR 141 67 1 1000
+82323 killhouse HostileTF_House 3
+82323 killhouse Chinese_House 3
+82323 killhouse PsiCorps_House 3
+82323 killhouse Guild1_House 3
+82323 killhouse USSR_House 3
+82323 killhouse Latin_House 3
+82323 forceshield LCRF 200
+82323 strikeobj NALASR 141 67 1 all
+82353 waitgone NALASR 141 67 1 1000
+82354 killhouse HostileTF_House 3
+82354 killhouse Chinese_House 3
+82354 killhouse PsiCorps_House 3
+82354 killhouse Guild1_House 3
+82354 killhouse USSR_House 3
+82354 killhouse Latin_House 3
+82354 forceshield LCRF 200
+82354 strikeobj NALASR 136 67 1 all
+82384 waitgone NALASR 136 67 1 1000
+82385 killhouse HostileTF_House 3
+82385 killhouse Chinese_House 3
+82385 killhouse PsiCorps_House 3
+82385 killhouse Guild1_House 3
+82385 killhouse USSR_House 3
+82385 killhouse Latin_House 3
+82385 forceshield LCRF 200
+82385 strikeobj NALASR 136 67 1 all
+82415 waitgone NALASR 136 67 1 1000
+82416 killhouse HostileTF_House 3
+82416 killhouse Chinese_House 3
+82416 killhouse PsiCorps_House 3
+82416 killhouse Guild1_House 3
+82416 killhouse USSR_House 3
+82416 killhouse Latin_House 3
+82416 forceshield LCRF 200
+82416 strikeobj NAREFN 132 70 1 all
+82446 waitgone NAREFN 132 70 1 1000
+82447 killhouse HostileTF_House 3
+82447 killhouse Chinese_House 3
+82447 killhouse PsiCorps_House 3
+82447 killhouse Guild1_House 3
+82447 killhouse USSR_House 3
+82447 killhouse Latin_House 3
+82447 forceshield LCRF 200
+82447 strikeobj NAREFN 132 70 1 all
+82477 waitgone NAREFN 132 70 1 1000
+82478 killhouse HostileTF_House 3
+82478 killhouse Chinese_House 3
+82478 killhouse PsiCorps_House 3
+82478 killhouse Guild1_House 3
+82478 killhouse USSR_House 3
+82478 killhouse Latin_House 3
+82478 forceshield LCRF 200
+82478 strikeobj NAPOWR 133 76 1 all
+82508 waitgone NAPOWR 133 76 1 1000
+82509 killhouse HostileTF_House 3
+82509 killhouse Chinese_House 3
+82509 killhouse PsiCorps_House 3
+82509 killhouse Guild1_House 3
+82509 killhouse USSR_House 3
+82509 killhouse Latin_House 3
+82509 forceshield LCRF 200
+82509 strikeobj NAPOWR 133 76 1 all
+82539 waitgone NAPOWR 133 76 1 1000
+82540 killhouse HostileTF_House 3
+82540 killhouse Chinese_House 3
+82540 killhouse PsiCorps_House 3
+82540 killhouse Guild1_House 3
+82540 killhouse USSR_House 3
+82540 killhouse Latin_House 3
+82540 forceshield LCRF 200
+82540 strikeobj NAPOWR 137 76 1 all
+82570 waitgone NAPOWR 137 76 1 1000
+82571 killhouse HostileTF_House 3
+82571 killhouse Chinese_House 3
+82571 killhouse PsiCorps_House 3
+82571 killhouse Guild1_House 3
+82571 killhouse USSR_House 3
+82571 killhouse Latin_House 3
+82571 forceshield LCRF 200
+82571 strikeobj NAPOWR 137 76 1 all
+82601 waitgone NAPOWR 137 76 1 1000
+82602 killhouse HostileTF_House 3
+82602 killhouse Chinese_House 3
+82602 killhouse PsiCorps_House 3
+82602 killhouse Guild1_House 3
+82602 killhouse USSR_House 3
+82602 killhouse Latin_House 3
+82602 forceshield LCRF 200
+82602 strikeobj NAPOWR 141 76 1 all
+82632 waitgone NAPOWR 141 76 1 1000
+82633 killhouse HostileTF_House 3
+82633 killhouse Chinese_House 3
+82633 killhouse PsiCorps_House 3
+82633 killhouse Guild1_House 3
+82633 killhouse USSR_House 3
+82633 killhouse Latin_House 3
+82633 forceshield LCRF 200
+82633 strikeobj NAPOWR 141 76 1 all
+82663 waitgone NAPOWR 141 76 1 1000
+82664 killhouse HostileTF_House 3
+82664 killhouse Chinese_House 3
+82664 killhouse PsiCorps_House 3
+82664 killhouse Guild1_House 3
+82664 killhouse USSR_House 3
+82664 killhouse Latin_House 3
+82664 forceshield LCRF 200
+82664 strikeobj NAPOWR 145 76 1 all
+82694 waitgone NAPOWR 145 76 1 1000
+82695 killhouse HostileTF_House 3
+82695 killhouse Chinese_House 3
+82695 killhouse PsiCorps_House 3
+82695 killhouse Guild1_House 3
+82695 killhouse USSR_House 3
+82695 killhouse Latin_House 3
+82695 forceshield LCRF 200
+82695 strikeobj NAPOWR 145 76 1 all
+82725 waitgone NAPOWR 145 76 1 1000
+82726 killhouse HostileTF_House 3
+82726 killhouse Chinese_House 3
+82726 killhouse PsiCorps_House 3
+82726 killhouse Guild1_House 3
+82726 killhouse USSR_House 3
+82726 killhouse Latin_House 3
+82726 forceshield LCRF 200
+82726 strikeobj NAPOWR 149 76 1 all
+82756 waitgone NAPOWR 149 76 1 1000
+82757 killhouse HostileTF_House 3
+82757 killhouse Chinese_House 3
+82757 killhouse PsiCorps_House 3
+82757 killhouse Guild1_House 3
+82757 killhouse USSR_House 3
+82757 killhouse Latin_House 3
+82757 forceshield LCRF 200
+82757 strikeobj NAPOWR 149 76 1 all
+82787 waitgone NAPOWR 149 76 1 1000
+82788 killhouse HostileTF_House 3
+82788 killhouse Chinese_House 3
+82788 killhouse PsiCorps_House 3
+82788 killhouse Guild1_House 3
+82788 killhouse USSR_House 3
+82788 killhouse Latin_House 3
+82788 forceshield LCRF 200
+82788 strikeobj NAPOWR 153 76 1 all
+82818 waitgone NAPOWR 153 76 1 1000
+82819 killhouse HostileTF_House 3
+82819 killhouse Chinese_House 3
+82819 killhouse PsiCorps_House 3
+82819 killhouse Guild1_House 3
+82819 killhouse USSR_House 3
+82819 killhouse Latin_House 3
+82819 forceshield LCRF 200
+82819 strikeobj NAPOWR 153 76 1 all
+82849 waitgone NAPOWR 153 76 1 1000
+82850 killhouse HostileTF_House 3
+82850 killhouse Chinese_House 3
+82850 killhouse PsiCorps_House 3
+82850 killhouse Guild1_House 3
+82850 killhouse USSR_House 3
+82850 killhouse Latin_House 3
+82850 forceshield LCRF 200
+82850 strikeobj NAPOWR 157 76 1 all
+82880 waitgone NAPOWR 157 76 1 1000
+82881 killhouse HostileTF_House 3
+82881 killhouse Chinese_House 3
+82881 killhouse PsiCorps_House 3
+82881 killhouse Guild1_House 3
+82881 killhouse USSR_House 3
+82881 killhouse Latin_House 3
+82881 forceshield LCRF 200
+82881 strikeobj NAPOWR 157 76 1 all
+82911 waitgone NAPOWR 157 76 1 1000
+82912 killhouse HostileTF_House 3
+82912 killhouse Chinese_House 3
+82912 killhouse PsiCorps_House 3
+82912 killhouse Guild1_House 3
+82912 killhouse USSR_House 3
+82912 killhouse Latin_House 3
+82912 forceshield LCRF 200
+82912 strikeobj NALASR 154 71 1 all
+82942 waitgone NALASR 154 71 1 1000
+82943 killhouse HostileTF_House 3
+82943 killhouse Chinese_House 3
+82943 killhouse PsiCorps_House 3
+82943 killhouse Guild1_House 3
+82943 killhouse USSR_House 3
+82943 killhouse Latin_House 3
+82943 forceshield LCRF 200
+82943 strikeobj NALASR 154 71 1 all
+82973 waitgone NALASR 154 71 1 1000
+82974 killhouse HostileTF_House 3
+82974 killhouse Chinese_House 3
+82974 killhouse PsiCorps_House 3
+82974 killhouse Guild1_House 3
+82974 killhouse USSR_House 3
+82974 killhouse Latin_House 3
+82974 forceshield LCRF 200
+82974 strikeobj NAHOSP 151 64 1 all
+83004 waitgone NAHOSP 151 64 1 1000
+83005 killhouse HostileTF_House 3
+83005 killhouse Chinese_House 3
+83005 killhouse PsiCorps_House 3
+83005 killhouse Guild1_House 3
+83005 killhouse USSR_House 3
+83005 killhouse Latin_House 3
+83005 forceshield LCRF 200
+83005 strikeobj NAHOSP 151 64 1 all
+83035 waitgone NAHOSP 151 64 1 1000
+83036 killhouse HostileTF_House 3
+83036 killhouse Chinese_House 3
+83036 killhouse PsiCorps_House 3
+83036 killhouse Guild1_House 3
+83036 killhouse USSR_House 3
+83036 killhouse Latin_House 3
+83036 forceshield LCRF 200
+83036 strikeobj NALASR 150 61 1 all
+83066 waitgone NALASR 150 61 1 1000
+83067 killhouse HostileTF_House 3
+83067 killhouse Chinese_House 3
+83067 killhouse PsiCorps_House 3
+83067 killhouse Guild1_House 3
+83067 killhouse USSR_House 3
+83067 killhouse Latin_House 3
+83067 forceshield LCRF 200
+83067 strikeobj NALASR 150 61 1 all
+83097 waitgone NALASR 150 61 1 1000
+83098 killhouse HostileTF_House 3
+83098 killhouse Chinese_House 3
+83098 killhouse PsiCorps_House 3
+83098 killhouse Guild1_House 3
+83098 killhouse USSR_House 3
+83098 killhouse Latin_House 3
+83098 forceshield LCRF 200
+83098 strikeobj NADRON 147 62 1 all
+83128 waitgone NADRON 147 62 1 1000
+83129 killhouse HostileTF_House 3
+83129 killhouse Chinese_House 3
+83129 killhouse PsiCorps_House 3
+83129 killhouse Guild1_House 3
+83129 killhouse USSR_House 3
+83129 killhouse Latin_House 3
+83129 forceshield LCRF 200
+83129 strikeobj NADRON 147 62 1 all
+83159 waitgone NADRON 147 62 1 1000
+83160 killhouse HostileTF_House 3
+83160 killhouse Chinese_House 3
+83160 killhouse PsiCorps_House 3
+83160 killhouse Guild1_House 3
+83160 killhouse USSR_House 3
+83160 killhouse Latin_House 3
+83160 forceshield LCRF 200
+83160 strikeobj NAHAND 144 62 1 all
+83190 waitgone NAHAND 144 62 1 1000
+83191 killhouse HostileTF_House 3
+83191 killhouse Chinese_House 3
+83191 killhouse PsiCorps_House 3
+83191 killhouse Guild1_House 3
+83191 killhouse USSR_House 3
+83191 killhouse Latin_House 3
+83191 forceshield LCRF 200
+83191 strikeobj NAHAND 144 62 1 all
+83221 waitgone NAHAND 144 62 1 1000
+83222 killhouse HostileTF_House 3
+83222 killhouse Chinese_House 3
+83222 killhouse PsiCorps_House 3
+83222 killhouse Guild1_House 3
+83222 killhouse USSR_House 3
+83222 killhouse Latin_House 3
+83222 forceshield LCRF 200
+83222 strikeobj NALASR 141 62 1 all
+83252 waitgone NALASR 141 62 1 1000
+83253 killhouse HostileTF_House 3
+83253 killhouse Chinese_House 3
+83253 killhouse PsiCorps_House 3
+83253 killhouse Guild1_House 3
+83253 killhouse USSR_House 3
+83253 killhouse Latin_House 3
+83253 forceshield LCRF 200
+83253 strikeobj NALASR 141 62 1 all
+83283 waitgone NALASR 141 62 1 1000
+83284 killhouse HostileTF_House 3
+83284 killhouse Chinese_House 3
+83284 killhouse PsiCorps_House 3
+83284 killhouse Guild1_House 3
+83284 killhouse USSR_House 3
+83284 killhouse Latin_House 3
+83284 forceshield LCRF 200
+83284 strikeobj NALASR 136 62 1 all
+83314 waitgone NALASR 136 62 1 1000
+83315 killhouse HostileTF_House 3
+83315 killhouse Chinese_House 3
+83315 killhouse PsiCorps_House 3
+83315 killhouse Guild1_House 3
+83315 killhouse USSR_House 3
+83315 killhouse Latin_House 3
+83315 forceshield LCRF 200
+83315 strikeobj NALASR 136 62 1 all
+83345 waitgone NALASR 136 62 1 1000
+83346 killhouse HostileTF_House 3
+83346 killhouse Chinese_House 3
+83346 killhouse PsiCorps_House 3
+83346 killhouse Guild1_House 3
+83346 killhouse USSR_House 3
+83346 killhouse Latin_House 3
+83346 forceshield LCRF 200
+83346 strikeobj NACNST 144 55 1 all
+83376 waitgone NACNST 144 55 1 1000
+83377 killhouse HostileTF_House 3
+83377 killhouse Chinese_House 3
+83377 killhouse PsiCorps_House 3
+83377 killhouse Guild1_House 3
+83377 killhouse USSR_House 3
+83377 killhouse Latin_House 3
+83377 forceshield LCRF 200
+83377 strikeobj NACNST 144 55 1 all
+83407 waitgone NACNST 144 55 1 1000
+83408 killhouse HostileTF_House 3
+83408 killhouse Chinese_House 3
+83408 killhouse PsiCorps_House 3
+83408 killhouse Guild1_House 3
+83408 killhouse USSR_House 3
+83408 killhouse Latin_House 3
+83408 forceshield LCRF 200
+83408 strikeobj NALASR 128 75 1 all
+83438 waitgone NALASR 128 75 1 1000
+83439 killhouse HostileTF_House 3
+83439 killhouse Chinese_House 3
+83439 killhouse PsiCorps_House 3
+83439 killhouse Guild1_House 3
+83439 killhouse USSR_House 3
+83439 killhouse Latin_House 3
+83439 forceshield LCRF 200
+83439 strikeobj NALASR 128 75 1 all
+83469 waitgone NALASR 128 75 1 1000
+83470 killhouse HostileTF_House 3
+83470 killhouse Chinese_House 3
+83470 killhouse PsiCorps_House 3
+83470 killhouse Guild1_House 3
+83470 killhouse USSR_House 3
+83470 killhouse Latin_House 3
+83470 forceshield LCRF 200
+83470 strikeobj NALASR 128 78 1 all
+83500 waitgone NALASR 128 78 1 1000
+83501 killhouse HostileTF_House 3
+83501 killhouse Chinese_House 3
+83501 killhouse PsiCorps_House 3
+83501 killhouse Guild1_House 3
+83501 killhouse USSR_House 3
+83501 killhouse Latin_House 3
+83501 forceshield LCRF 200
+83501 strikeobj NALASR 128 78 1 all
+83531 waitgone NALASR 128 78 1 1000
+83532 killhouse HostileTF_House 3
+83532 killhouse Chinese_House 3
+83532 killhouse PsiCorps_House 3
+83532 killhouse Guild1_House 3
+83532 killhouse USSR_House 3
+83532 killhouse Latin_House 3
+83532 forceshield LCRF 200
+83532 strikeobj NARADR 133 81 1 all
+83562 waitgone NARADR 133 81 1 1000
+83563 killhouse HostileTF_House 3
+83563 killhouse Chinese_House 3
+83563 killhouse PsiCorps_House 3
+83563 killhouse Guild1_House 3
+83563 killhouse USSR_House 3
+83563 killhouse Latin_House 3
+83563 forceshield LCRF 200
+83563 strikeobj NARADR 133 81 1 all
+83593 waitgone NARADR 133 81 1 1000
+83594 killhouse HostileTF_House 3
+83594 killhouse Chinese_House 3
+83594 killhouse PsiCorps_House 3
+83594 killhouse Guild1_House 3
+83594 killhouse USSR_House 3
+83594 killhouse Latin_House 3
+83594 forceshield LCRF 200
+83594 strikeobj NALASR 137 85 1 all
+83624 waitgone NALASR 137 85 1 1000
+83625 killhouse HostileTF_House 3
+83625 killhouse Chinese_House 3
+83625 killhouse PsiCorps_House 3
+83625 killhouse Guild1_House 3
+83625 killhouse USSR_House 3
+83625 killhouse Latin_House 3
+83625 forceshield LCRF 200
+83625 strikeobj NALASR 137 85 1 all
+83655 waitgone NALASR 137 85 1 1000
+83656 killhouse HostileTF_House 3
+83656 killhouse Chinese_House 3
+83656 killhouse PsiCorps_House 3
+83656 killhouse Guild1_House 3
+83656 killhouse USSR_House 3
+83656 killhouse Latin_House 3
+83656 forceshield LCRF 200
+83656 strikeobj NALASR 140 85 1 all
+83686 waitgone NALASR 140 85 1 1000
+83687 killhouse HostileTF_House 3
+83687 killhouse Chinese_House 3
+83687 killhouse PsiCorps_House 3
+83687 killhouse Guild1_House 3
+83687 killhouse USSR_House 3
+83687 killhouse Latin_House 3
+83687 forceshield LCRF 200
+83687 strikeobj NALASR 140 85 1 all
+83717 waitgone NALASR 140 85 1 1000
+83718 killhouse HostileTF_House 3
+83718 killhouse Chinese_House 3
+83718 killhouse PsiCorps_House 3
+83718 killhouse Guild1_House 3
+83718 killhouse USSR_House 3
+83718 killhouse Latin_House 3
+83718 forceshield LCRF 200
+83718 strikeobj NALASR 137 93 1 all
+83748 waitgone NALASR 137 93 1 1000
+83749 killhouse HostileTF_House 3
+83749 killhouse Chinese_House 3
+83749 killhouse PsiCorps_House 3
+83749 killhouse Guild1_House 3
+83749 killhouse USSR_House 3
+83749 killhouse Latin_House 3
+83749 forceshield LCRF 200
+83749 strikeobj NALASR 137 93 1 all
+83779 waitgone NALASR 137 93 1 1000
+83780 killhouse HostileTF_House 3
+83780 killhouse Chinese_House 3
+83780 killhouse PsiCorps_House 3
+83780 killhouse Guild1_House 3
+83780 killhouse USSR_House 3
+83780 killhouse Latin_House 3
+83780 forceshield LCRF 200
+83780 strikeobj NALASR 122 91 1 all
+83810 waitgone NALASR 122 91 1 1000
+83811 killhouse HostileTF_House 3
+83811 killhouse Chinese_House 3
+83811 killhouse PsiCorps_House 3
+83811 killhouse Guild1_House 3
+83811 killhouse USSR_House 3
+83811 killhouse Latin_House 3
+83811 forceshield LCRF 200
+83811 strikeobj NALASR 122 91 1 all
+83841 waitgone NALASR 122 91 1 1000
+83842 killhouse HostileTF_House 3
+83842 killhouse Chinese_House 3
+83842 killhouse PsiCorps_House 3
+83842 killhouse Guild1_House 3
+83842 killhouse USSR_House 3
+83842 killhouse Latin_House 3
+83842 forceshield LCRF 200
+83842 strikeobj NALASR 112 116 1 all
+83872 waitgone NALASR 112 116 1 1000
+83873 killhouse HostileTF_House 3
+83873 killhouse Chinese_House 3
+83873 killhouse PsiCorps_House 3
+83873 killhouse Guild1_House 3
+83873 killhouse USSR_House 3
+83873 killhouse Latin_House 3
+83873 forceshield LCRF 200
+83873 strikeobj NALASR 112 116 1 all
+83903 waitgone NALASR 112 116 1 1000
+83904 killhouse HostileTF_House 3
+83904 killhouse Chinese_House 3
+83904 killhouse PsiCorps_House 3
+83904 killhouse Guild1_House 3
+83904 killhouse USSR_House 3
+83904 killhouse Latin_House 3
+83904 forceshield LCRF 200
+83904 strikeobj NAGATE_B 102 126 1 all
+83934 waitgone NAGATE_B 102 126 1 1000
+83935 killhouse HostileTF_House 3
+83935 killhouse Chinese_House 3
+83935 killhouse PsiCorps_House 3
+83935 killhouse Guild1_House 3
+83935 killhouse USSR_House 3
+83935 killhouse Latin_House 3
+83935 forceshield LCRF 200
+83935 strikeobj NAGATE_B 102 126 1 all
+83965 waitgone NAGATE_B 102 126 1 1000
+83966 killhouse HostileTF_House 3
+83966 killhouse Chinese_House 3
+83966 killhouse PsiCorps_House 3
+83966 killhouse Guild1_House 3
+83966 killhouse USSR_House 3
+83966 killhouse Latin_House 3
+83966 forceshield LCRF 200
+83966 strikeobj NALASR 99 129 1 all
+83996 waitgone NALASR 99 129 1 1000
+83997 killhouse HostileTF_House 3
+83997 killhouse Chinese_House 3
+83997 killhouse PsiCorps_House 3
+83997 killhouse Guild1_House 3
+83997 killhouse USSR_House 3
+83997 killhouse Latin_House 3
+83997 forceshield LCRF 200
+83997 strikeobj NALASR 99 129 1 all
+84027 waitgone NALASR 99 129 1 1000
+84028 killhouse HostileTF_House 3
+84028 killhouse Chinese_House 3
+84028 killhouse PsiCorps_House 3
+84028 killhouse Guild1_House 3
+84028 killhouse USSR_House 3
+84028 killhouse Latin_House 3
+84028 forceshield LCRF 200
+84028 strikeobj NAPRIS 93 144 1 all
+84058 waitgone NAPRIS 93 144 1 1000
+84059 killhouse HostileTF_House 3
+84059 killhouse Chinese_House 3
+84059 killhouse PsiCorps_House 3
+84059 killhouse Guild1_House 3
+84059 killhouse USSR_House 3
+84059 killhouse Latin_House 3
+84059 forceshield LCRF 200
+84059 strikeobj NAPRIS 93 144 1 all
+84089 waitgone NAPRIS 93 144 1 1000
+84090 killhouse HostileTF_House 3
+84090 killhouse Chinese_House 3
+84090 killhouse PsiCorps_House 3
+84090 killhouse Guild1_House 3
+84090 killhouse USSR_House 3
+84090 killhouse Latin_House 3
+84090 forceshield LCRF 200
+84090 strikeobj NASPOT 91 146 1 all
+84120 waitgone NASPOT 91 146 1 1000
+84121 killhouse HostileTF_House 3
+84121 killhouse Chinese_House 3
+84121 killhouse PsiCorps_House 3
+84121 killhouse Guild1_House 3
+84121 killhouse USSR_House 3
+84121 killhouse Latin_House 3
+84121 forceshield LCRF 200
+84121 strikeobj NASPOT 91 146 1 all
+84151 waitgone NASPOT 91 146 1 1000
+84152 killhouse HostileTF_House 3
+84152 killhouse Chinese_House 3
+84152 killhouse PsiCorps_House 3
+84152 killhouse Guild1_House 3
+84152 killhouse USSR_House 3
+84152 killhouse Latin_House 3
+84152 forceshield LCRF 200
+84152 strikeobj TESLA 97 149 1 all
+84182 waitgone TESLA 97 149 1 1000
+84183 killhouse HostileTF_House 3
+84183 killhouse Chinese_House 3
+84183 killhouse PsiCorps_House 3
+84183 killhouse Guild1_House 3
+84183 killhouse USSR_House 3
+84183 killhouse Latin_House 3
+84183 forceshield LCRF 200
+84183 strikeobj TESLA 97 149 1 all
+84213 waitgone TESLA 97 149 1 1000
+84214 killhouse HostileTF_House 3
+84214 killhouse Chinese_House 3
+84214 killhouse PsiCorps_House 3
+84214 killhouse Guild1_House 3
+84214 killhouse USSR_House 3
+84214 killhouse Latin_House 3
+84214 forceshield LCRF 200
+84214 strikeobj NALASR 98 152 1 all
+84244 waitgone NALASR 98 152 1 1000
+84245 killhouse HostileTF_House 3
+84245 killhouse Chinese_House 3
+84245 killhouse PsiCorps_House 3
+84245 killhouse Guild1_House 3
+84245 killhouse USSR_House 3
+84245 killhouse Latin_House 3
+84245 forceshield LCRF 200
+84245 strikeobj NALASR 98 152 1 all
+84275 waitgone NALASR 98 152 1 1000
+84276 killhouse HostileTF_House 3
+84276 killhouse Chinese_House 3
+84276 killhouse PsiCorps_House 3
+84276 killhouse Guild1_House 3
+84276 killhouse USSR_House 3
+84276 killhouse Latin_House 3
+84276 forceshield LCRF 200
+84276 strikeobj TESLA 95 152 1 all
+84306 waitgone TESLA 95 152 1 1000
+84307 killhouse HostileTF_House 3
+84307 killhouse Chinese_House 3
+84307 killhouse PsiCorps_House 3
+84307 killhouse Guild1_House 3
+84307 killhouse USSR_House 3
+84307 killhouse Latin_House 3
+84307 forceshield LCRF 200
+84307 strikeobj TESLA 95 152 1 all
+84337 waitgone TESLA 95 152 1 1000
+84338 killhouse HostileTF_House 3
+84338 killhouse Chinese_House 3
+84338 killhouse PsiCorps_House 3
+84338 killhouse Guild1_House 3
+84338 killhouse USSR_House 3
+84338 killhouse Latin_House 3
+84338 forceshield LCRF 200
+84338 strikeobj TESLA 95 154 1 all
+84368 waitgone TESLA 95 154 1 1000
+84369 killhouse HostileTF_House 3
+84369 killhouse Chinese_House 3
+84369 killhouse PsiCorps_House 3
+84369 killhouse Guild1_House 3
+84369 killhouse USSR_House 3
+84369 killhouse Latin_House 3
+84369 forceshield LCRF 200
+84369 strikeobj TESLA 95 154 1 all
+84399 waitgone TESLA 95 154 1 1000
+84400 killhouse HostileTF_House 3
+84400 killhouse Chinese_House 3
+84400 killhouse PsiCorps_House 3
+84400 killhouse Guild1_House 3
+84400 killhouse USSR_House 3
+84400 killhouse Latin_House 3
+84400 forceshield LCRF 200
+84400 strikeobj TESLA 95 156 1 all
+84430 waitgone TESLA 95 156 1 1000
+84431 killhouse HostileTF_House 3
+84431 killhouse Chinese_House 3
+84431 killhouse PsiCorps_House 3
+84431 killhouse Guild1_House 3
+84431 killhouse USSR_House 3
+84431 killhouse Latin_House 3
+84431 forceshield LCRF 200
+84431 strikeobj TESLA 95 156 1 all
+84461 waitgone TESLA 95 156 1 1000
+84462 killhouse HostileTF_House 3
+84462 killhouse Chinese_House 3
+84462 killhouse PsiCorps_House 3
+84462 killhouse Guild1_House 3
+84462 killhouse USSR_House 3
+84462 killhouse Latin_House 3
+84462 forceshield LCRF 200
+84462 strikeobj NALASR 98 156 1 all
+84492 waitgone NALASR 98 156 1 1000
+84493 killhouse HostileTF_House 3
+84493 killhouse Chinese_House 3
+84493 killhouse PsiCorps_House 3
+84493 killhouse Guild1_House 3
+84493 killhouse USSR_House 3
+84493 killhouse Latin_House 3
+84493 forceshield LCRF 200
+84493 strikeobj NALASR 98 156 1 all
+84523 waitgone NALASR 98 156 1 1000
+84524 killhouse HostileTF_House 3
+84524 killhouse Chinese_House 3
+84524 killhouse PsiCorps_House 3
+84524 killhouse Guild1_House 3
+84524 killhouse USSR_House 3
+84524 killhouse Latin_House 3
+84524 forceshield LCRF 200
+84524 strikeobj TESLA 97 160 1 all
+84554 waitgone TESLA 97 160 1 1000
+84555 killhouse HostileTF_House 3
+84555 killhouse Chinese_House 3
+84555 killhouse PsiCorps_House 3
+84555 killhouse Guild1_House 3
+84555 killhouse USSR_House 3
+84555 killhouse Latin_House 3
+84555 forceshield LCRF 200
+84555 strikeobj TESLA 97 160 1 all
+84585 waitgone TESLA 97 160 1 1000
+84586 killhouse HostileTF_House 3
+84586 killhouse Chinese_House 3
+84586 killhouse PsiCorps_House 3
+84586 killhouse Guild1_House 3
+84586 killhouse USSR_House 3
+84586 killhouse Latin_House 3
+84586 forceshield LCRF 200
+84586 strikeobj NALASR 102 158 1 all
+84616 waitgone NALASR 102 158 1 1000
+84617 killhouse HostileTF_House 3
+84617 killhouse Chinese_House 3
+84617 killhouse PsiCorps_House 3
+84617 killhouse Guild1_House 3
+84617 killhouse USSR_House 3
+84617 killhouse Latin_House 3
+84617 forceshield LCRF 200
+84617 strikeobj NALASR 102 158 1 all
+84647 waitgone NALASR 102 158 1 1000
+84648 killhouse HostileTF_House 3
+84648 killhouse Chinese_House 3
+84648 killhouse PsiCorps_House 3
+84648 killhouse Guild1_House 3
+84648 killhouse USSR_House 3
+84648 killhouse Latin_House 3
+84648 forceshield LCRF 200
+84648 strikeobj NAPOWR 104 162 1 all
+84678 waitgone NAPOWR 104 162 1 1000
+84679 killhouse HostileTF_House 3
+84679 killhouse Chinese_House 3
+84679 killhouse PsiCorps_House 3
+84679 killhouse Guild1_House 3
+84679 killhouse USSR_House 3
+84679 killhouse Latin_House 3
+84679 forceshield LCRF 200
+84679 strikeobj NAPOWR 104 162 1 all
+84709 waitgone NAPOWR 104 162 1 1000
+84710 killhouse HostileTF_House 3
+84710 killhouse Chinese_House 3
+84710 killhouse PsiCorps_House 3
+84710 killhouse Guild1_House 3
+84710 killhouse USSR_House 3
+84710 killhouse Latin_House 3
+84710 forceshield LCRF 200
+84710 strikeobj NAPOWR 104 165 1 all
+84740 waitgone NAPOWR 104 165 1 1000
+84741 killhouse HostileTF_House 3
+84741 killhouse Chinese_House 3
+84741 killhouse PsiCorps_House 3
+84741 killhouse Guild1_House 3
+84741 killhouse USSR_House 3
+84741 killhouse Latin_House 3
+84741 forceshield LCRF 200
+84741 strikeobj NAPOWR 104 165 1 all
+84771 waitgone NAPOWR 104 165 1 1000
+84772 killhouse HostileTF_House 3
+84772 killhouse Chinese_House 3
+84772 killhouse PsiCorps_House 3
+84772 killhouse Guild1_House 3
+84772 killhouse USSR_House 3
+84772 killhouse Latin_House 3
+84772 forceshield LCRF 200
+84772 strikeobj NAPOWR 104 168 1 all
+84802 waitgone NAPOWR 104 168 1 1000
+84803 killhouse HostileTF_House 3
+84803 killhouse Chinese_House 3
+84803 killhouse PsiCorps_House 3
+84803 killhouse Guild1_House 3
+84803 killhouse USSR_House 3
+84803 killhouse Latin_House 3
+84803 forceshield LCRF 200
+84803 strikeobj NAPOWR 104 168 1 all
+84833 waitgone NAPOWR 104 168 1 1000
+84834 killhouse HostileTF_House 3
+84834 killhouse Chinese_House 3
+84834 killhouse PsiCorps_House 3
+84834 killhouse Guild1_House 3
+84834 killhouse USSR_House 3
+84834 killhouse Latin_House 3
+84834 forceshield LCRF 200
+84834 strikeobj NAPOWR 108 168 1 all
+84864 waitgone NAPOWR 108 168 1 1000
+84865 killhouse HostileTF_House 3
+84865 killhouse Chinese_House 3
+84865 killhouse PsiCorps_House 3
+84865 killhouse Guild1_House 3
+84865 killhouse USSR_House 3
+84865 killhouse Latin_House 3
+84865 forceshield LCRF 200
+84865 strikeobj NAPOWR 108 168 1 all
+84895 waitgone NAPOWR 108 168 1 1000
+84896 killhouse HostileTF_House 3
+84896 killhouse Chinese_House 3
+84896 killhouse PsiCorps_House 3
+84896 killhouse Guild1_House 3
+84896 killhouse USSR_House 3
+84896 killhouse Latin_House 3
+84896 forceshield LCRF 200
+84896 strikeobj NAPOWR 108 165 1 all
+84926 waitgone NAPOWR 108 165 1 1000
+84927 killhouse HostileTF_House 3
+84927 killhouse Chinese_House 3
+84927 killhouse PsiCorps_House 3
+84927 killhouse Guild1_House 3
+84927 killhouse USSR_House 3
+84927 killhouse Latin_House 3
+84927 forceshield LCRF 200
+84927 strikeobj NAPOWR 108 165 1 all
+84957 waitgone NAPOWR 108 165 1 1000
+84958 killhouse HostileTF_House 3
+84958 killhouse Chinese_House 3
+84958 killhouse PsiCorps_House 3
+84958 killhouse Guild1_House 3
+84958 killhouse USSR_House 3
+84958 killhouse Latin_House 3
+84958 forceshield LCRF 200
+84958 strikeobj NAPOWR 108 162 1 all
+84988 waitgone NAPOWR 108 162 1 1000
+84989 killhouse HostileTF_House 3
+84989 killhouse Chinese_House 3
+84989 killhouse PsiCorps_House 3
+84989 killhouse Guild1_House 3
+84989 killhouse USSR_House 3
+84989 killhouse Latin_House 3
+84989 forceshield LCRF 200
+84989 strikeobj NAPOWR 108 162 1 all
+85019 waitgone NAPOWR 108 162 1 1000
+85020 killhouse HostileTF_House 3
+85020 killhouse Chinese_House 3
+85020 killhouse PsiCorps_House 3
+85020 killhouse Guild1_House 3
+85020 killhouse USSR_House 3
+85020 killhouse Latin_House 3
+85020 forceshield LCRF 200
+85020 strikeobj NALASR 114 165 1 all
+85050 waitgone NALASR 114 165 1 1000
+85051 killhouse HostileTF_House 3
+85051 killhouse Chinese_House 3
+85051 killhouse PsiCorps_House 3
+85051 killhouse Guild1_House 3
+85051 killhouse USSR_House 3
+85051 killhouse Latin_House 3
+85051 forceshield LCRF 200
+85051 strikeobj NALASR 114 165 1 all
+85081 waitgone NALASR 114 165 1 1000
+85082 killhouse HostileTF_House 3
+85082 killhouse Chinese_House 3
+85082 killhouse PsiCorps_House 3
+85082 killhouse Guild1_House 3
+85082 killhouse USSR_House 3
+85082 killhouse Latin_House 3
+85082 forceshield LCRF 200
+85082 strikeobj NALASR 114 170 1 all
+85112 waitgone NALASR 114 170 1 1000
+85113 killhouse HostileTF_House 3
+85113 killhouse Chinese_House 3
+85113 killhouse PsiCorps_House 3
+85113 killhouse Guild1_House 3
+85113 killhouse USSR_House 3
+85113 killhouse Latin_House 3
+85113 forceshield LCRF 200
+85113 strikeobj NALASR 114 170 1 all
+85143 waitgone NALASR 114 170 1 1000
+85144 killhouse HostileTF_House 3
+85144 killhouse Chinese_House 3
+85144 killhouse PsiCorps_House 3
+85144 killhouse Guild1_House 3
+85144 killhouse USSR_House 3
+85144 killhouse Latin_House 3
+85144 forceshield LCRF 200
+85144 strikeobj NACNST 107 172 1 all
+85174 waitgone NACNST 107 172 1 1000
+85175 killhouse HostileTF_House 3
+85175 killhouse Chinese_House 3
+85175 killhouse PsiCorps_House 3
+85175 killhouse Guild1_House 3
+85175 killhouse USSR_House 3
+85175 killhouse Latin_House 3
+85175 forceshield LCRF 200
+85175 strikeobj NACNST 107 172 1 all
+85205 waitgone NACNST 107 172 1 1000
+85206 killhouse HostileTF_House 3
+85206 killhouse Chinese_House 3
+85206 killhouse PsiCorps_House 3
+85206 killhouse Guild1_House 3
+85206 killhouse USSR_House 3
+85206 killhouse Latin_House 3
+85206 forceshield LCRF 200
+85206 strikeobj NAHAND 103 173 1 all
+85236 waitgone NAHAND 103 173 1 1000
+85237 killhouse HostileTF_House 3
+85237 killhouse Chinese_House 3
+85237 killhouse PsiCorps_House 3
+85237 killhouse Guild1_House 3
+85237 killhouse USSR_House 3
+85237 killhouse Latin_House 3
+85237 forceshield LCRF 200
+85237 strikeobj NAHAND 103 173 1 all
+85267 waitgone NAHAND 103 173 1 1000
+85268 killhouse HostileTF_House 3
+85268 killhouse Chinese_House 3
+85268 killhouse PsiCorps_House 3
+85268 killhouse Guild1_House 3
+85268 killhouse USSR_House 3
+85268 killhouse Latin_House 3
+85268 forceshield LCRF 200
+85268 strikeobj NAWEAP 97 173 1 all
+85298 waitgone NAWEAP 97 173 1 1000
+85299 killhouse HostileTF_House 3
+85299 killhouse Chinese_House 3
+85299 killhouse PsiCorps_House 3
+85299 killhouse Guild1_House 3
+85299 killhouse USSR_House 3
+85299 killhouse Latin_House 3
+85299 forceshield LCRF 200
+85299 strikeobj NAWEAP 97 173 1 all
+85329 waitgone NAWEAP 97 173 1 1000
+85330 killhouse HostileTF_House 3
+85330 killhouse Chinese_House 3
+85330 killhouse PsiCorps_House 3
+85330 killhouse Guild1_House 3
+85330 killhouse USSR_House 3
+85330 killhouse Latin_House 3
+85330 forceshield LCRF 200
+85330 strikeobj NAFLAK 91 177 1 all
+85360 waitgone NAFLAK 91 177 1 1000
+85361 killhouse HostileTF_House 3
+85361 killhouse Chinese_House 3
+85361 killhouse PsiCorps_House 3
+85361 killhouse Guild1_House 3
+85361 killhouse USSR_House 3
+85361 killhouse Latin_House 3
+85361 forceshield LCRF 200
+85361 strikeobj NAFLAK 91 177 1 all
+85391 waitgone NAFLAK 91 177 1 1000
+85392 killhouse HostileTF_House 3
+85392 killhouse Chinese_House 3
+85392 killhouse PsiCorps_House 3
+85392 killhouse Guild1_House 3
+85392 killhouse USSR_House 3
+85392 killhouse Latin_House 3
+85392 forceshield LCRF 200
+85392 strikeobj TESLA 99 183 1 all
+85422 waitgone TESLA 99 183 1 1000
+85423 killhouse HostileTF_House 3
+85423 killhouse Chinese_House 3
+85423 killhouse PsiCorps_House 3
+85423 killhouse Guild1_House 3
+85423 killhouse USSR_House 3
+85423 killhouse Latin_House 3
+85423 forceshield LCRF 200
+85423 strikeobj TESLA 99 183 1 all
+85453 waitgone TESLA 99 183 1 1000
+85454 killhouse HostileTF_House 3
+85454 killhouse Chinese_House 3
+85454 killhouse PsiCorps_House 3
+85454 killhouse Guild1_House 3
+85454 killhouse USSR_House 3
+85454 killhouse Latin_House 3
+85454 forceshield LCRF 200
+85454 strikeobj TESLA 101 193 1 all
+85484 waitgone TESLA 101 193 1 1000
+85485 killhouse HostileTF_House 3
+85485 killhouse Chinese_House 3
+85485 killhouse PsiCorps_House 3
+85485 killhouse Guild1_House 3
+85485 killhouse USSR_House 3
+85485 killhouse Latin_House 3
+85485 forceshield LCRF 200
+85485 strikeobj TESLA 101 193 1 all
+85515 waitgone TESLA 101 193 1 1000
+85516 killhouse HostileTF_House 3
+85516 killhouse Chinese_House 3
+85516 killhouse PsiCorps_House 3
+85516 killhouse Guild1_House 3
+85516 killhouse USSR_House 3
+85516 killhouse Latin_House 3
+85516 forceshield LCRF 200
+85516 strikeobj NAFLAK 106 194 1 all
+85546 waitgone NAFLAK 106 194 1 1000
+85547 killhouse HostileTF_House 3
+85547 killhouse Chinese_House 3
+85547 killhouse PsiCorps_House 3
+85547 killhouse Guild1_House 3
+85547 killhouse USSR_House 3
+85547 killhouse Latin_House 3
+85547 forceshield LCRF 200
+85547 strikeobj NAFLAK 106 194 1 all
+85577 waitgone NAFLAK 106 194 1 1000
+85578 killhouse HostileTF_House 3
+85578 killhouse Chinese_House 3
+85578 killhouse PsiCorps_House 3
+85578 killhouse Guild1_House 3
+85578 killhouse USSR_House 3
+85578 killhouse Latin_House 3
+85578 forceshield LCRF 200
+85578 strikeobj NALASR 107 191 1 all
+85608 waitgone NALASR 107 191 1 1000
+85609 killhouse HostileTF_House 3
+85609 killhouse Chinese_House 3
+85609 killhouse PsiCorps_House 3
+85609 killhouse Guild1_House 3
+85609 killhouse USSR_House 3
+85609 killhouse Latin_House 3
+85609 forceshield LCRF 200
+85609 strikeobj NALASR 107 191 1 all
+85639 waitgone NALASR 107 191 1 1000
+85640 killhouse HostileTF_House 3
+85640 killhouse Chinese_House 3
+85640 killhouse PsiCorps_House 3
+85640 killhouse Guild1_House 3
+85640 killhouse USSR_House 3
+85640 killhouse Latin_House 3
+85640 forceshield LCRF 200
+85640 strikeobj NAREFN 113 187 1 all
+85670 waitgone NAREFN 113 187 1 1000
+85671 killhouse HostileTF_House 3
+85671 killhouse Chinese_House 3
+85671 killhouse PsiCorps_House 3
+85671 killhouse Guild1_House 3
+85671 killhouse USSR_House 3
+85671 killhouse Latin_House 3
+85671 forceshield LCRF 200
+85671 strikeobj NAREFN 113 187 1 all
+85701 waitgone NAREFN 113 187 1 1000
+85702 killhouse HostileTF_House 3
+85702 killhouse Chinese_House 3
+85702 killhouse PsiCorps_House 3
+85702 killhouse Guild1_House 3
+85702 killhouse USSR_House 3
+85702 killhouse Latin_House 3
+85702 forceshield LCRF 200
+85702 strikeobj NALASR 119 186 1 all
+85732 waitgone NALASR 119 186 1 1000
+85733 killhouse HostileTF_House 3
+85733 killhouse Chinese_House 3
+85733 killhouse PsiCorps_House 3
+85733 killhouse Guild1_House 3
+85733 killhouse USSR_House 3
+85733 killhouse Latin_House 3
+85733 forceshield LCRF 200
+85733 strikeobj NALASR 119 186 1 all
+85763 waitgone NALASR 119 186 1 1000
+85764 killhouse HostileTF_House 3
+85764 killhouse Chinese_House 3
+85764 killhouse PsiCorps_House 3
+85764 killhouse Guild1_House 3
+85764 killhouse USSR_House 3
+85764 killhouse Latin_House 3
+85764 forceshield LCRF 200
+85764 strikeobj NALASR 123 185 1 all
+85794 waitgone NALASR 123 185 1 1000
+85795 killhouse HostileTF_House 3
+85795 killhouse Chinese_House 3
+85795 killhouse PsiCorps_House 3
+85795 killhouse Guild1_House 3
+85795 killhouse USSR_House 3
+85795 killhouse Latin_House 3
+85795 forceshield LCRF 200
+85795 strikeobj NALASR 123 185 1 all
+85825 waitgone NALASR 123 185 1 1000
+85826 killhouse HostileTF_House 3
+85826 killhouse Chinese_House 3
+85826 killhouse PsiCorps_House 3
+85826 killhouse Guild1_House 3
+85826 killhouse USSR_House 3
+85826 killhouse Latin_House 3
+85826 forceshield LCRF 200
+85826 strikeobj TESLA 123 181 1 all
+85856 waitgone TESLA 123 181 1 1000
+85857 killhouse HostileTF_House 3
+85857 killhouse Chinese_House 3
+85857 killhouse PsiCorps_House 3
+85857 killhouse Guild1_House 3
+85857 killhouse USSR_House 3
+85857 killhouse Latin_House 3
+85857 forceshield LCRF 200
+85857 strikeobj TESLA 123 181 1 all
+85887 waitgone TESLA 123 181 1 1000
+85888 killhouse HostileTF_House 3
+85888 killhouse Chinese_House 3
+85888 killhouse PsiCorps_House 3
+85888 killhouse Guild1_House 3
+85888 killhouse USSR_House 3
+85888 killhouse Latin_House 3
+85888 forceshield LCRF 200
+85888 strikeobj NALASR 117 181 1 all
+85918 waitgone NALASR 117 181 1 1000
+85919 killhouse HostileTF_House 3
+85919 killhouse Chinese_House 3
+85919 killhouse PsiCorps_House 3
+85919 killhouse Guild1_House 3
+85919 killhouse USSR_House 3
+85919 killhouse Latin_House 3
+85919 forceshield LCRF 200
+85919 strikeobj NALASR 117 181 1 all
+85949 waitgone NALASR 117 181 1 1000
+85950 killhouse HostileTF_House 3
+85950 killhouse Chinese_House 3
+85950 killhouse PsiCorps_House 3
+85950 killhouse Guild1_House 3
+85950 killhouse USSR_House 3
+85950 killhouse Latin_House 3
+85950 forceshield LCRF 200
+85950 strikeobj TESLA 115 178 1 all
+85980 waitgone TESLA 115 178 1 1000
+85981 killhouse HostileTF_House 3
+85981 killhouse Chinese_House 3
+85981 killhouse PsiCorps_House 3
+85981 killhouse Guild1_House 3
+85981 killhouse USSR_House 3
+85981 killhouse Latin_House 3
+85981 forceshield LCRF 200
+85981 strikeobj TESLA 115 178 1 all
+86011 waitgone TESLA 115 178 1 1000
+86012 killhouse HostileTF_House 3
+86012 killhouse Chinese_House 3
+86012 killhouse PsiCorps_House 3
+86012 killhouse Guild1_House 3
+86012 killhouse USSR_House 3
+86012 killhouse Latin_House 3
+86012 forceshield LCRF 200
+86012 strikeobj NALASR 120 192 1 all
+86042 waitgone NALASR 120 192 1 1000
+86043 killhouse HostileTF_House 3
+86043 killhouse Chinese_House 3
+86043 killhouse PsiCorps_House 3
+86043 killhouse Guild1_House 3
+86043 killhouse USSR_House 3
+86043 killhouse Latin_House 3
+86043 forceshield LCRF 200
+86043 strikeobj NALASR 120 192 1 all
+86073 waitgone NALASR 120 192 1 1000
+86074 killhouse HostileTF_House 3
+86074 killhouse Chinese_House 3
+86074 killhouse PsiCorps_House 3
+86074 killhouse Guild1_House 3
+86074 killhouse USSR_House 3
+86074 killhouse Latin_House 3
+86074 forceshield LCRF 200
+86074 strikeobj TESLA 126 192 1 all
+86104 waitgone TESLA 126 192 1 1000
+86105 killhouse HostileTF_House 3
+86105 killhouse Chinese_House 3
+86105 killhouse PsiCorps_House 3
+86105 killhouse Guild1_House 3
+86105 killhouse USSR_House 3
+86105 killhouse Latin_House 3
+86105 forceshield LCRF 200
+86105 strikeobj TESLA 126 192 1 all
+86135 waitgone TESLA 126 192 1 1000
+86136 killhouse HostileTF_House 3
+86136 killhouse Chinese_House 3
+86136 killhouse PsiCorps_House 3
+86136 killhouse Guild1_House 3
+86136 killhouse USSR_House 3
+86136 killhouse Latin_House 3
+86136 forceshield LCRF 200
+86136 strikeobj TESLA 134 192 1 all
+86166 waitgone TESLA 134 192 1 1000
+86167 killhouse HostileTF_House 3
+86167 killhouse Chinese_House 3
+86167 killhouse PsiCorps_House 3
+86167 killhouse Guild1_House 3
+86167 killhouse USSR_House 3
+86167 killhouse Latin_House 3
+86167 forceshield LCRF 200
+86167 strikeobj TESLA 134 192 1 all
+86197 waitgone TESLA 134 192 1 1000
+86198 killhouse HostileTF_House 3
+86198 killhouse Chinese_House 3
+86198 killhouse PsiCorps_House 3
+86198 killhouse Guild1_House 3
+86198 killhouse USSR_House 3
+86198 killhouse Latin_House 3
+86198 forceshield LCRF 200
+86198 strikeobj TESLA 140 180 1 all
+86228 waitgone TESLA 140 180 1 1000
+86229 killhouse HostileTF_House 3
+86229 killhouse Chinese_House 3
+86229 killhouse PsiCorps_House 3
+86229 killhouse Guild1_House 3
+86229 killhouse USSR_House 3
+86229 killhouse Latin_House 3
+86229 forceshield LCRF 200
+86229 strikeobj TESLA 140 180 1 all
+86259 waitgone TESLA 140 180 1 1000
+86260 killhouse HostileTF_House 3
+86260 killhouse Chinese_House 3
+86260 killhouse PsiCorps_House 3
+86260 killhouse Guild1_House 3
+86260 killhouse USSR_House 3
+86260 killhouse Latin_House 3
+86260 forceshield LCRF 200
+86260 strikeobj NAWEAP 141 176 1 all
+86290 waitgone NAWEAP 141 176 1 1000
+86291 killhouse HostileTF_House 3
+86291 killhouse Chinese_House 3
+86291 killhouse PsiCorps_House 3
+86291 killhouse Guild1_House 3
+86291 killhouse USSR_House 3
+86291 killhouse Latin_House 3
+86291 forceshield LCRF 200
+86291 strikeobj NAWEAP 141 176 1 all
+86321 waitgone NAWEAP 141 176 1 1000
+86322 killhouse HostileTF_House 3
+86322 killhouse Chinese_House 3
+86322 killhouse PsiCorps_House 3
+86322 killhouse Guild1_House 3
+86322 killhouse USSR_House 3
+86322 killhouse Latin_House 3
+86322 forceshield LCRF 200
+86322 strikeobj NALASR 147 176 1 all
+86352 waitgone NALASR 147 176 1 1000
+86353 killhouse HostileTF_House 3
+86353 killhouse Chinese_House 3
+86353 killhouse PsiCorps_House 3
+86353 killhouse Guild1_House 3
+86353 killhouse USSR_House 3
+86353 killhouse Latin_House 3
+86353 forceshield LCRF 200
+86353 strikeobj NALASR 147 176 1 all
+86383 waitgone NALASR 147 176 1 1000
+86384 killhouse HostileTF_House 3
+86384 killhouse Chinese_House 3
+86384 killhouse PsiCorps_House 3
+86384 killhouse Guild1_House 3
+86384 killhouse USSR_House 3
+86384 killhouse Latin_House 3
+86384 forceshield LCRF 200
+86384 strikeobj NALASR 150 171 1 all
+86414 waitgone NALASR 150 171 1 1000
+86415 killhouse HostileTF_House 3
+86415 killhouse Chinese_House 3
+86415 killhouse PsiCorps_House 3
+86415 killhouse Guild1_House 3
+86415 killhouse USSR_House 3
+86415 killhouse Latin_House 3
+86415 forceshield LCRF 200
+86415 strikeobj NALASR 150 171 1 all
+86445 waitgone NALASR 150 171 1 1000
+86446 killhouse HostileTF_House 3
+86446 killhouse Chinese_House 3
+86446 killhouse PsiCorps_House 3
+86446 killhouse Guild1_House 3
+86446 killhouse USSR_House 3
+86446 killhouse Latin_House 3
+86446 forceshield LCRF 200
+86446 strikeobj NAFLAK 147 169 1 all
+86476 waitgone NAFLAK 147 169 1 1000
+86477 killhouse HostileTF_House 3
+86477 killhouse Chinese_House 3
+86477 killhouse PsiCorps_House 3
+86477 killhouse Guild1_House 3
+86477 killhouse USSR_House 3
+86477 killhouse Latin_House 3
+86477 forceshield LCRF 200
+86477 strikeobj NAFLAK 147 169 1 all
+86507 waitgone NAFLAK 147 169 1 1000
+86508 killhouse HostileTF_House 3
+86508 killhouse Chinese_House 3
+86508 killhouse PsiCorps_House 3
+86508 killhouse Guild1_House 3
+86508 killhouse USSR_House 3
+86508 killhouse Latin_House 3
+86508 forceshield LCRF 200
+86508 strikeobj TESLA 147 166 1 all
+86538 waitgone TESLA 147 166 1 1000
+86539 killhouse HostileTF_House 3
+86539 killhouse Chinese_House 3
+86539 killhouse PsiCorps_House 3
+86539 killhouse Guild1_House 3
+86539 killhouse USSR_House 3
+86539 killhouse Latin_House 3
+86539 forceshield LCRF 200
+86539 strikeobj TESLA 147 166 1 all
+86569 waitgone TESLA 147 166 1 1000
+86570 killhouse HostileTF_House 3
+86570 killhouse Chinese_House 3
+86570 killhouse PsiCorps_House 3
+86570 killhouse Guild1_House 3
+86570 killhouse USSR_House 3
+86570 killhouse Latin_House 3
+86570 forceshield LCRF 200
+86570 strikeobj NALASR 153 165 1 all
+86600 waitgone NALASR 153 165 1 1000
+86601 killhouse HostileTF_House 3
+86601 killhouse Chinese_House 3
+86601 killhouse PsiCorps_House 3
+86601 killhouse Guild1_House 3
+86601 killhouse USSR_House 3
+86601 killhouse Latin_House 3
+86601 forceshield LCRF 200
+86601 strikeobj NALASR 153 165 1 all
+86631 waitgone NALASR 153 165 1 1000
+86632 killhouse HostileTF_House 3
+86632 killhouse Chinese_House 3
+86632 killhouse PsiCorps_House 3
+86632 killhouse Guild1_House 3
+86632 killhouse USSR_House 3
+86632 killhouse Latin_House 3
+86632 forceshield LCRF 200
+86632 strikeobj NAFLAK 155 164 1 all
+86662 waitgone NAFLAK 155 164 1 1000
+86663 killhouse HostileTF_House 3
+86663 killhouse Chinese_House 3
+86663 killhouse PsiCorps_House 3
+86663 killhouse Guild1_House 3
+86663 killhouse USSR_House 3
+86663 killhouse Latin_House 3
+86663 forceshield LCRF 200
+86663 strikeobj NAFLAK 155 164 1 all
+86693 waitgone NAFLAK 155 164 1 1000
+86694 killhouse HostileTF_House 3
+86694 killhouse Chinese_House 3
+86694 killhouse PsiCorps_House 3
+86694 killhouse Guild1_House 3
+86694 killhouse USSR_House 3
+86694 killhouse Latin_House 3
+86694 forceshield LCRF 200
+86694 strikeobj NAPOWR 157 161 1 all
+86724 waitgone NAPOWR 157 161 1 1000
+86725 killhouse HostileTF_House 3
+86725 killhouse Chinese_House 3
+86725 killhouse PsiCorps_House 3
+86725 killhouse Guild1_House 3
+86725 killhouse USSR_House 3
+86725 killhouse Latin_House 3
+86725 forceshield LCRF 200
+86725 strikeobj NAPOWR 157 161 1 all
+86755 waitgone NAPOWR 157 161 1 1000
+86756 killhouse HostileTF_House 3
+86756 killhouse Chinese_House 3
+86756 killhouse PsiCorps_House 3
+86756 killhouse Guild1_House 3
+86756 killhouse USSR_House 3
+86756 killhouse Latin_House 3
+86756 forceshield LCRF 200
+86756 strikeobj TESLA 157 159 1 all
+86786 waitgone TESLA 157 159 1 1000
+86787 killhouse HostileTF_House 3
+86787 killhouse Chinese_House 3
+86787 killhouse PsiCorps_House 3
+86787 killhouse Guild1_House 3
+86787 killhouse USSR_House 3
+86787 killhouse Latin_House 3
+86787 forceshield LCRF 200
+86787 strikeobj TESLA 157 159 1 all
+86817 waitgone TESLA 157 159 1 1000
+86818 killhouse HostileTF_House 3
+86818 killhouse Chinese_House 3
+86818 killhouse PsiCorps_House 3
+86818 killhouse Guild1_House 3
+86818 killhouse USSR_House 3
+86818 killhouse Latin_House 3
+86818 forceshield LCRF 200
+86818 strikeobj NAPOWR 161 161 1 all
+86848 waitgone NAPOWR 161 161 1 1000
+86849 killhouse HostileTF_House 3
+86849 killhouse Chinese_House 3
+86849 killhouse PsiCorps_House 3
+86849 killhouse Guild1_House 3
+86849 killhouse USSR_House 3
+86849 killhouse Latin_House 3
+86849 forceshield LCRF 200
+86849 strikeobj NAPOWR 161 161 1 all
+86879 waitgone NAPOWR 161 161 1 1000
+86880 killhouse HostileTF_House 3
+86880 killhouse Chinese_House 3
+86880 killhouse PsiCorps_House 3
+86880 killhouse Guild1_House 3
+86880 killhouse USSR_House 3
+86880 killhouse Latin_House 3
+86880 forceshield LCRF 200
+86880 strikeobj TESLA 163 164 1 all
+86910 waitgone TESLA 163 164 1 1000
+86911 killhouse HostileTF_House 3
+86911 killhouse Chinese_House 3
+86911 killhouse PsiCorps_House 3
+86911 killhouse Guild1_House 3
+86911 killhouse USSR_House 3
+86911 killhouse Latin_House 3
+86911 forceshield LCRF 200
+86911 strikeobj TESLA 163 164 1 all
+86941 waitgone TESLA 163 164 1 1000
+86942 killhouse HostileTF_House 3
+86942 killhouse Chinese_House 3
+86942 killhouse PsiCorps_House 3
+86942 killhouse Guild1_House 3
+86942 killhouse USSR_House 3
+86942 killhouse Latin_House 3
+86942 forceshield LCRF 200
+86942 strikeobj NALASR 158 168 1 all
+86972 waitgone NALASR 158 168 1 1000
+86973 killhouse HostileTF_House 3
+86973 killhouse Chinese_House 3
+86973 killhouse PsiCorps_House 3
+86973 killhouse Guild1_House 3
+86973 killhouse USSR_House 3
+86973 killhouse Latin_House 3
+86973 forceshield LCRF 200
+86973 strikeobj NALASR 158 168 1 all
+87003 waitgone NALASR 158 168 1 1000
+87004 killhouse HostileTF_House 3
+87004 killhouse Chinese_House 3
+87004 killhouse PsiCorps_House 3
+87004 killhouse Guild1_House 3
+87004 killhouse USSR_House 3
+87004 killhouse Latin_House 3
+87004 forceshield LCRF 200
+87004 strikeobj NALASR 164 155 1 all
+87034 waitgone NALASR 164 155 1 1000
+87035 killhouse HostileTF_House 3
+87035 killhouse Chinese_House 3
+87035 killhouse PsiCorps_House 3
+87035 killhouse Guild1_House 3
+87035 killhouse USSR_House 3
+87035 killhouse Latin_House 3
+87035 forceshield LCRF 200
+87035 strikeobj NALASR 164 155 1 all
+87065 waitgone NALASR 164 155 1 1000
+87066 killhouse HostileTF_House 3
+87066 killhouse Chinese_House 3
+87066 killhouse PsiCorps_House 3
+87066 killhouse Guild1_House 3
+87066 killhouse USSR_House 3
+87066 killhouse Latin_House 3
+87066 forceshield LCRF 200
+87066 strikeobj NAPOWR 162 152 1 all
+87096 waitgone NAPOWR 162 152 1 1000
+87097 killhouse HostileTF_House 3
+87097 killhouse Chinese_House 3
+87097 killhouse PsiCorps_House 3
+87097 killhouse Guild1_House 3
+87097 killhouse USSR_House 3
+87097 killhouse Latin_House 3
+87097 forceshield LCRF 200
+87097 strikeobj NAPOWR 162 152 1 all
+87127 waitgone NAPOWR 162 152 1 1000
+87128 killhouse HostileTF_House 3
+87128 killhouse Chinese_House 3
+87128 killhouse PsiCorps_House 3
+87128 killhouse Guild1_House 3
+87128 killhouse USSR_House 3
+87128 killhouse Latin_House 3
+87128 forceshield LCRF 200
+87128 strikeobj NALASR 163 150 1 all
+87158 waitgone NALASR 163 150 1 1000
+87159 killhouse HostileTF_House 3
+87159 killhouse Chinese_House 3
+87159 killhouse PsiCorps_House 3
+87159 killhouse Guild1_House 3
+87159 killhouse USSR_House 3
+87159 killhouse Latin_House 3
+87159 forceshield LCRF 200
+87159 strikeobj NALASR 163 150 1 all
+87189 waitgone NALASR 163 150 1 1000
+87190 killhouse HostileTF_House 3
+87190 killhouse Chinese_House 3
+87190 killhouse PsiCorps_House 3
+87190 killhouse Guild1_House 3
+87190 killhouse USSR_House 3
+87190 killhouse Latin_House 3
+87190 forceshield LCRF 200
+87190 strikeobj NAPOWR 162 147 1 all
+87220 waitgone NAPOWR 162 147 1 1000
+87221 killhouse HostileTF_House 3
+87221 killhouse Chinese_House 3
+87221 killhouse PsiCorps_House 3
+87221 killhouse Guild1_House 3
+87221 killhouse USSR_House 3
+87221 killhouse Latin_House 3
+87221 forceshield LCRF 200
+87221 strikeobj NAPOWR 162 147 1 all
+87251 waitgone NAPOWR 162 147 1 1000
+87252 killhouse HostileTF_House 3
+87252 killhouse Chinese_House 3
+87252 killhouse PsiCorps_House 3
+87252 killhouse Guild1_House 3
+87252 killhouse USSR_House 3
+87252 killhouse Latin_House 3
+87252 forceshield LCRF 200
+87252 strikeobj NALASR 164 145 1 all
+87282 waitgone NALASR 164 145 1 1000
+87283 killhouse HostileTF_House 3
+87283 killhouse Chinese_House 3
+87283 killhouse PsiCorps_House 3
+87283 killhouse Guild1_House 3
+87283 killhouse USSR_House 3
+87283 killhouse Latin_House 3
+87283 forceshield LCRF 200
+87283 strikeobj NALASR 164 145 1 all
+87313 waitgone NALASR 164 145 1 1000
+87314 killhouse HostileTF_House 3
+87314 killhouse Chinese_House 3
+87314 killhouse PsiCorps_House 3
+87314 killhouse Guild1_House 3
+87314 killhouse USSR_House 3
+87314 killhouse Latin_House 3
+87314 forceshield LCRF 200
+87314 strikeobj NALASR 171 158 1 all
+87344 waitgone NALASR 171 158 1 1000
+87345 killhouse HostileTF_House 3
+87345 killhouse Chinese_House 3
+87345 killhouse PsiCorps_House 3
+87345 killhouse Guild1_House 3
+87345 killhouse USSR_House 3
+87345 killhouse Latin_House 3
+87345 forceshield LCRF 200
+87345 strikeobj NALASR 171 158 1 all
+87375 waitgone NALASR 171 158 1 1000
+87376 killhouse HostileTF_House 3
+87376 killhouse Chinese_House 3
+87376 killhouse PsiCorps_House 3
+87376 killhouse Guild1_House 3
+87376 killhouse USSR_House 3
+87376 killhouse Latin_House 3
+87376 forceshield LCRF 200
+87376 strikeobj NAGATE_B 170 160 1 all
+87406 waitgone NAGATE_B 170 160 1 1000
+87407 killhouse HostileTF_House 3
+87407 killhouse Chinese_House 3
+87407 killhouse PsiCorps_House 3
+87407 killhouse Guild1_House 3
+87407 killhouse USSR_House 3
+87407 killhouse Latin_House 3
+87407 forceshield LCRF 200
+87407 strikeobj NAGATE_B 170 160 1 all
+87437 waitgone NAGATE_B 170 160 1 1000
+87438 killhouse HostileTF_House 3
+87438 killhouse Chinese_House 3
+87438 killhouse PsiCorps_House 3
+87438 killhouse Guild1_House 3
+87438 killhouse USSR_House 3
+87438 killhouse Latin_House 3
+87438 forceshield LCRF 200
+87438 strikeobj TESLA 179 152 1 all
+87468 waitgone TESLA 179 152 1 1000
+87469 killhouse HostileTF_House 3
+87469 killhouse Chinese_House 3
+87469 killhouse PsiCorps_House 3
+87469 killhouse Guild1_House 3
+87469 killhouse USSR_House 3
+87469 killhouse Latin_House 3
+87469 forceshield LCRF 200
+87469 strikeobj TESLA 179 152 1 all
+87499 waitgone TESLA 179 152 1 1000
+87500 killhouse HostileTF_House 3
+87500 killhouse Chinese_House 3
+87500 killhouse PsiCorps_House 3
+87500 killhouse Guild1_House 3
+87500 killhouse USSR_House 3
+87500 killhouse Latin_House 3
+87500 forceshield LCRF 200
+87500 strikeobj NALASR 185 144 1 all
+87530 waitgone NALASR 185 144 1 1000
+87531 killhouse HostileTF_House 3
+87531 killhouse Chinese_House 3
+87531 killhouse PsiCorps_House 3
+87531 killhouse Guild1_House 3
+87531 killhouse USSR_House 3
+87531 killhouse Latin_House 3
+87531 forceshield LCRF 200
+87531 strikeobj NALASR 185 144 1 all
+87561 waitgone NALASR 185 144 1 1000
+87562 killhouse HostileTF_House 3
+87562 killhouse Chinese_House 3
+87562 killhouse PsiCorps_House 3
+87562 killhouse Guild1_House 3
+87562 killhouse USSR_House 3
+87562 killhouse Latin_House 3
+87562 forceshield LCRF 200
+87562 strikeobj NAGATE_A 187 143 1 all
+87592 waitgone NAGATE_A 187 143 1 1000
+87593 killhouse HostileTF_House 3
+87593 killhouse Chinese_House 3
+87593 killhouse PsiCorps_House 3
+87593 killhouse Guild1_House 3
+87593 killhouse USSR_House 3
+87593 killhouse Latin_House 3
+87593 forceshield LCRF 200
+87593 strikeobj NAGATE_A 187 143 1 all
+87623 waitgone NAGATE_A 187 143 1 1000
+87624 killhouse HostileTF_House 3
+87624 killhouse Chinese_House 3
+87624 killhouse PsiCorps_House 3
+87624 killhouse Guild1_House 3
+87624 killhouse USSR_House 3
+87624 killhouse Latin_House 3
+87624 forceshield LCRF 200
+87624 strikeobj NALASR 160 114 1 all
+87654 waitgone NALASR 160 114 1 1000
+87655 killhouse HostileTF_House 3
+87655 killhouse Chinese_House 3
+87655 killhouse PsiCorps_House 3
+87655 killhouse Guild1_House 3
+87655 killhouse USSR_House 3
+87655 killhouse Latin_House 3
+87655 forceshield LCRF 200
+87655 strikeobj NALASR 160 114 1 all
+87685 waitgone NALASR 160 114 1 1000
+87686 killhouse HostileTF_House 3
+87686 killhouse Chinese_House 3
+87686 killhouse PsiCorps_House 3
+87686 killhouse Guild1_House 3
+87686 killhouse USSR_House 3
+87686 killhouse Latin_House 3
+87686 forceshield LCRF 200
+87686 strikeobj NAWEAP 153 108 1 all
+87716 waitgone NAWEAP 153 108 1 1000
+87717 killhouse HostileTF_House 3
+87717 killhouse Chinese_House 3
+87717 killhouse PsiCorps_House 3
+87717 killhouse Guild1_House 3
+87717 killhouse USSR_House 3
+87717 killhouse Latin_House 3
+87717 forceshield LCRF 200
+87717 strikeobj NAWEAP 153 108 1 all
+87747 waitgone NAWEAP 153 108 1 1000
+87748 killhouse HostileTF_House 3
+87748 killhouse Chinese_House 3
+87748 killhouse PsiCorps_House 3
+87748 killhouse Guild1_House 3
+87748 killhouse USSR_House 3
+87748 killhouse Latin_House 3
+87748 forceshield LCRF 200
+87748 strikeobj NALASR 152 104 1 all
+87778 waitgone NALASR 152 104 1 1000
+87779 killhouse HostileTF_House 3
+87779 killhouse Chinese_House 3
+87779 killhouse PsiCorps_House 3
+87779 killhouse Guild1_House 3
+87779 killhouse USSR_House 3
+87779 killhouse Latin_House 3
+87779 forceshield LCRF 200
+87779 strikeobj NALASR 152 104 1 all
+87809 waitgone NALASR 152 104 1 1000
+87810 killhouse HostileTF_House 3
+87810 killhouse Chinese_House 3
+87810 killhouse PsiCorps_House 3
+87810 killhouse Guild1_House 3
+87810 killhouse USSR_House 3
+87810 killhouse Latin_House 3
+87810 forceshield LCRF 200
+87810 strikeobj NAPOWR 156 96 1 all
+87840 waitgone NAPOWR 156 96 1 1000
+87841 killhouse HostileTF_House 3
+87841 killhouse Chinese_House 3
+87841 killhouse PsiCorps_House 3
+87841 killhouse Guild1_House 3
+87841 killhouse USSR_House 3
+87841 killhouse Latin_House 3
+87841 forceshield LCRF 200
+87841 strikeobj NAPOWR 156 96 1 all
+87871 waitgone NAPOWR 156 96 1 1000
+87872 killhouse HostileTF_House 3
+87872 killhouse Chinese_House 3
+87872 killhouse PsiCorps_House 3
+87872 killhouse Guild1_House 3
+87872 killhouse USSR_House 3
+87872 killhouse Latin_House 3
+87872 forceshield LCRF 200
+87872 strikeobj TESLA 154 94 1 all
+87902 waitgone TESLA 154 94 1 1000
+87903 killhouse HostileTF_House 3
+87903 killhouse Chinese_House 3
+87903 killhouse PsiCorps_House 3
+87903 killhouse Guild1_House 3
+87903 killhouse USSR_House 3
+87903 killhouse Latin_House 3
+87903 forceshield LCRF 200
+87903 strikeobj TESLA 154 94 1 all
+87933 waitgone TESLA 154 94 1 1000
+87934 killhouse HostileTF_House 3
+87934 killhouse Chinese_House 3
+87934 killhouse PsiCorps_House 3
+87934 killhouse Guild1_House 3
+87934 killhouse USSR_House 3
+87934 killhouse Latin_House 3
+87934 forceshield LCRF 200
+87934 strikeobj NALASR 155 85 1 all
+87964 waitgone NALASR 155 85 1 1000
+87965 killhouse HostileTF_House 3
+87965 killhouse Chinese_House 3
+87965 killhouse PsiCorps_House 3
+87965 killhouse Guild1_House 3
+87965 killhouse USSR_House 3
+87965 killhouse Latin_House 3
+87965 forceshield LCRF 200
+87965 strikeobj NALASR 155 85 1 all
+87995 waitgone NALASR 155 85 1 1000
+87996 killhouse HostileTF_House 3
+87996 killhouse Chinese_House 3
+87996 killhouse PsiCorps_House 3
+87996 killhouse Guild1_House 3
+87996 killhouse USSR_House 3
+87996 killhouse Latin_House 3
+87996 forceshield LCRF 200
+87996 strikeobj NALASR 152 85 1 all
+88026 waitgone NALASR 152 85 1 1000
+88027 killhouse HostileTF_House 3
+88027 killhouse Chinese_House 3
+88027 killhouse PsiCorps_House 3
+88027 killhouse Guild1_House 3
+88027 killhouse USSR_House 3
+88027 killhouse Latin_House 3
+88027 forceshield LCRF 200
+88027 strikeobj NALASR 152 85 1 all
+88057 waitgone NALASR 152 85 1 1000
+88058 killhouse HostileTF_House 3
+88058 killhouse Chinese_House 3
+88058 killhouse PsiCorps_House 3
+88058 killhouse Guild1_House 3
+88058 killhouse USSR_House 3
+88058 killhouse Latin_House 3
+88058 forceshield LCRF 200
+88058 strikeobj NALASR 164 78 1 all
+88088 waitgone NALASR 164 78 1 1000
+88089 killhouse HostileTF_House 3
+88089 killhouse Chinese_House 3
+88089 killhouse PsiCorps_House 3
+88089 killhouse Guild1_House 3
+88089 killhouse USSR_House 3
+88089 killhouse Latin_House 3
+88089 forceshield LCRF 200
+88089 strikeobj NALASR 164 78 1 all
+88119 waitgone NALASR 164 78 1 1000
+88120 killhouse HostileTF_House 3
+88120 killhouse Chinese_House 3
+88120 killhouse PsiCorps_House 3
+88120 killhouse Guild1_House 3
+88120 killhouse USSR_House 3
+88120 killhouse Latin_House 3
+88120 forceshield LCRF 200
+88120 strikeobj NALASR 164 75 1 all
+88150 waitgone NALASR 164 75 1 1000
+88151 killhouse HostileTF_House 3
+88151 killhouse Chinese_House 3
+88151 killhouse PsiCorps_House 3
+88151 killhouse Guild1_House 3
+88151 killhouse USSR_House 3
+88151 killhouse Latin_House 3
+88151 forceshield LCRF 200
+88151 strikeobj NALASR 164 75 1 all
+88181 waitgone NALASR 164 75 1 1000
+88182 killhouse HostileTF_House 3
+88182 killhouse Chinese_House 3
+88182 killhouse PsiCorps_House 3
+88182 killhouse Guild1_House 3
+88182 killhouse USSR_House 3
+88182 killhouse Latin_House 3
+88182 forceshield LCRF 200
+88182 strikeobj NAHAND 161 102 1 all
+88212 waitgone NAHAND 161 102 1 1000
+88213 killhouse HostileTF_House 3
+88213 killhouse Chinese_House 3
+88213 killhouse PsiCorps_House 3
+88213 killhouse Guild1_House 3
+88213 killhouse USSR_House 3
+88213 killhouse Latin_House 3
+88213 forceshield LCRF 200
+88213 strikeobj NAHAND 161 102 1 all
+88243 waitgone NAHAND 161 102 1 1000
+88244 killhouse HostileTF_House 3
+88244 killhouse Chinese_House 3
+88244 killhouse PsiCorps_House 3
+88244 killhouse Guild1_House 3
+88244 killhouse USSR_House 3
+88244 killhouse Latin_House 3
+88244 forceshield LCRF 200
+88244 strikeobj TESLA 165 105 1 all
+88274 waitgone TESLA 165 105 1 1000
+88275 killhouse HostileTF_House 3
+88275 killhouse Chinese_House 3
+88275 killhouse PsiCorps_House 3
+88275 killhouse Guild1_House 3
+88275 killhouse USSR_House 3
+88275 killhouse Latin_House 3
+88275 forceshield LCRF 200
+88275 strikeobj TESLA 165 105 1 all
+88305 waitgone TESLA 165 105 1 1000
+88306 killhouse HostileTF_House 3
+88306 killhouse Chinese_House 3
+88306 killhouse PsiCorps_House 3
+88306 killhouse Guild1_House 3
+88306 killhouse USSR_House 3
+88306 killhouse Latin_House 3
+88306 forceshield LCRF 200
+88306 strikeobj NALASR 150 115 1 all
+88336 waitgone NALASR 150 115 1 1000
+88337 killhouse HostileTF_House 3
+88337 killhouse Chinese_House 3
+88337 killhouse PsiCorps_House 3
+88337 killhouse Guild1_House 3
+88337 killhouse USSR_House 3
+88337 killhouse Latin_House 3
+88337 forceshield LCRF 200
+88337 strikeobj NALASR 150 115 1 all
+88367 waitgone NALASR 150 115 1 1000
+88368 killhouse HostileTF_House 3
+88368 killhouse Chinese_House 3
+88368 killhouse PsiCorps_House 3
+88368 killhouse Guild1_House 3
+88368 killhouse USSR_House 3
+88368 killhouse Latin_House 3
+88368 forceshield LCRF 200
+88368 strikeobj NALASR 131 117 1 all
+88398 waitgone NALASR 131 117 1 1000
+88399 killhouse HostileTF_House 3
+88399 killhouse Chinese_House 3
+88399 killhouse PsiCorps_House 3
+88399 killhouse Guild1_House 3
+88399 killhouse USSR_House 3
+88399 killhouse Latin_House 3
+88399 forceshield LCRF 200
+88399 strikeobj NALASR 131 117 1 all
+88429 waitgone NALASR 131 117 1 1000
+88430 killhouse HostileTF_House 3
+88430 killhouse Chinese_House 3
+88430 killhouse PsiCorps_House 3
+88430 killhouse Guild1_House 3
+88430 killhouse USSR_House 3
+88430 killhouse Latin_House 3
+88430 forceshield LCRF 200
+88430 strikeobj NALASR 136 137 1 all
+88460 waitgone NALASR 136 137 1 1000
+88461 killhouse HostileTF_House 3
+88461 killhouse Chinese_House 3
+88461 killhouse PsiCorps_House 3
+88461 killhouse Guild1_House 3
+88461 killhouse USSR_House 3
+88461 killhouse Latin_House 3
+88461 forceshield LCRF 200
+88461 strikeobj NALASR 136 137 1 all
+88491 waitgone NALASR 136 137 1 1000
+88492 killhouse HostileTF_House 3
+88492 killhouse Chinese_House 3
+88492 killhouse PsiCorps_House 3
+88492 killhouse Guild1_House 3
+88492 killhouse USSR_House 3
+88492 killhouse Latin_House 3
+88492 forceshield LCRF 200
+88492 strikeobj NALASR 137 157 1 all
+88522 waitgone NALASR 137 157 1 1000
+88523 killhouse HostileTF_House 3
+88523 killhouse Chinese_House 3
+88523 killhouse PsiCorps_House 3
+88523 killhouse Guild1_House 3
+88523 killhouse USSR_House 3
+88523 killhouse Latin_House 3
+88523 forceshield LCRF 200
+88523 strikeobj NALASR 137 157 1 all
+88553 waitgone NALASR 137 157 1 1000
+88554 killhouse HostileTF_House 3
+88554 killhouse Chinese_House 3
+88554 killhouse PsiCorps_House 3
+88554 killhouse Guild1_House 3
+88554 killhouse USSR_House 3
+88554 killhouse Latin_House 3
+88554 forceshield LCRF 200
+88554 strikeobj NASPOT 128 164 1 all
+88584 waitgone NASPOT 128 164 1 1000
+88585 killhouse HostileTF_House 3
+88585 killhouse Chinese_House 3
+88585 killhouse PsiCorps_House 3
+88585 killhouse Guild1_House 3
+88585 killhouse USSR_House 3
+88585 killhouse Latin_House 3
+88585 forceshield LCRF 200
+88585 strikeobj NASPOT 128 164 1 all
+88615 waitgone NASPOT 128 164 1 1000
+88616 killhouse HostileTF_House 3
+88616 killhouse Chinese_House 3
+88616 killhouse PsiCorps_House 3
+88616 killhouse Guild1_House 3
+88616 killhouse USSR_House 3
+88616 killhouse Latin_House 3
+88616 forceshield LCRF 200
+88616 strikeobj NAREFN 105 151 1 all
+88646 waitgone NAREFN 105 151 1 1000
+88647 killhouse HostileTF_House 3
+88647 killhouse Chinese_House 3
+88647 killhouse PsiCorps_House 3
+88647 killhouse Guild1_House 3
+88647 killhouse USSR_House 3
+88647 killhouse Latin_House 3
+88647 forceshield LCRF 200
+88647 strikeobj NAREFN 105 151 1 all
+88677 waitgone NAREFN 105 151 1 1000
+88678 killhouse HostileTF_House 3
+88678 killhouse Chinese_House 3
+88678 killhouse PsiCorps_House 3
+88678 killhouse Guild1_House 3
+88678 killhouse USSR_House 3
+88678 killhouse Latin_House 3
+88678 forceshield LCRF 200
+88678 strikeobj NALASR 102 151 1 all
+88708 waitgone NALASR 102 151 1 1000
+88709 killhouse HostileTF_House 3
+88709 killhouse Chinese_House 3
+88709 killhouse PsiCorps_House 3
+88709 killhouse Guild1_House 3
+88709 killhouse USSR_House 3
+88709 killhouse Latin_House 3
+88709 forceshield LCRF 200
+88709 strikeobj NALASR 102 151 1 all
+88739 waitgone NALASR 102 151 1 1000
+88740 killhouse HostileTF_House 3
+88740 killhouse Chinese_House 3
+88740 killhouse PsiCorps_House 3
+88740 killhouse Guild1_House 3
+88740 killhouse USSR_House 3
+88740 killhouse Latin_House 3
+88740 forceshield LCRF 200
+88740 strikeobj NASPOT 91 163 1 all
+88770 waitgone NASPOT 91 163 1 1000
+88771 killhouse HostileTF_House 3
+88771 killhouse Chinese_House 3
+88771 killhouse PsiCorps_House 3
+88771 killhouse Guild1_House 3
+88771 killhouse USSR_House 3
+88771 killhouse Latin_House 3
+88771 forceshield LCRF 200
+88771 strikeobj NASPOT 91 163 1 all
+88801 waitgone NASPOT 91 163 1 1000
+88802 killhouse HostileTF_House 3
+88802 killhouse Chinese_House 3
+88802 killhouse PsiCorps_House 3
+88802 killhouse Guild1_House 3
+88802 killhouse USSR_House 3
+88802 killhouse Latin_House 3
+88802 forceshield LCRF 200
+88802 strikeobj NALASR 62 186 1 all
+88832 waitgone NALASR 62 186 1 1000
+88833 killhouse HostileTF_House 3
+88833 killhouse Chinese_House 3
+88833 killhouse PsiCorps_House 3
+88833 killhouse Guild1_House 3
+88833 killhouse USSR_House 3
+88833 killhouse Latin_House 3
+88833 forceshield LCRF 200
+88833 strikeobj NALASR 62 186 1 all
+88863 waitgone NALASR 62 186 1 1000
+88864 killhouse HostileTF_House 3
+88864 killhouse Chinese_House 3
+88864 killhouse PsiCorps_House 3
+88864 killhouse Guild1_House 3
+88864 killhouse USSR_House 3
+88864 killhouse Latin_House 3
+88864 forceshield LCRF 200
+88864 strikeobj NAFLAK 97 207 1 all
+88894 waitgone NAFLAK 97 207 1 1000
+88895 killhouse HostileTF_House 3
+88895 killhouse Chinese_House 3
+88895 killhouse PsiCorps_House 3
+88895 killhouse Guild1_House 3
+88895 killhouse USSR_House 3
+88895 killhouse Latin_House 3
+88895 forceshield LCRF 200
+88895 strikeobj NAFLAK 97 207 1 all
+88925 waitgone NAFLAK 97 207 1 1000
+88926 killhouse HostileTF_House 3
+88926 killhouse Chinese_House 3
+88926 killhouse PsiCorps_House 3
+88926 killhouse Guild1_House 3
+88926 killhouse USSR_House 3
+88926 killhouse Latin_House 3
+88926 forceshield LCRF 200
+88926 strikeobj TESLA 109 199 1 all
+88956 waitgone TESLA 109 199 1 1000
+88957 killhouse HostileTF_House 3
+88957 killhouse Chinese_House 3
+88957 killhouse PsiCorps_House 3
+88957 killhouse Guild1_House 3
+88957 killhouse USSR_House 3
+88957 killhouse Latin_House 3
+88957 forceshield LCRF 200
+88957 strikeobj TESLA 109 199 1 all
+88987 waitgone TESLA 109 199 1 1000
+88988 killhouse HostileTF_House 3
+88988 killhouse Chinese_House 3
+88988 killhouse PsiCorps_House 3
+88988 killhouse Guild1_House 3
+88988 killhouse USSR_House 3
+88988 killhouse Latin_House 3
+88988 forceshield LCRF 200
+88988 strikeobj NALASR 114 193 1 all
+89018 waitgone NALASR 114 193 1 1000
+89019 killhouse HostileTF_House 3
+89019 killhouse Chinese_House 3
+89019 killhouse PsiCorps_House 3
+89019 killhouse Guild1_House 3
+89019 killhouse USSR_House 3
+89019 killhouse Latin_House 3
+89019 forceshield LCRF 200
+89019 strikeobj NALASR 114 193 1 all
+89049 waitgone NALASR 114 193 1 1000
+89050 killhouse HostileTF_House 3
+89050 killhouse Chinese_House 3
+89050 killhouse PsiCorps_House 3
+89050 killhouse Guild1_House 3
+89050 killhouse USSR_House 3
+89050 killhouse Latin_House 3
+89050 forceshield LCRF 200
+89050 strikeobj NALASR 114 213 1 all
+89080 waitgone NALASR 114 213 1 1000
+89081 killhouse HostileTF_House 3
+89081 killhouse Chinese_House 3
+89081 killhouse PsiCorps_House 3
+89081 killhouse Guild1_House 3
+89081 killhouse USSR_House 3
+89081 killhouse Latin_House 3
+89081 forceshield LCRF 200
+89081 strikeobj NALASR 114 213 1 all
+89111 waitgone NALASR 114 213 1 1000
+89112 killhouse HostileTF_House 3
+89112 killhouse Chinese_House 3
+89112 killhouse PsiCorps_House 3
+89112 killhouse Guild1_House 3
+89112 killhouse USSR_House 3
+89112 killhouse Latin_House 3
+89112 forceshield LCRF 200
+89112 strikeobj NALASR 111 216 1 all
+89142 waitgone NALASR 111 216 1 1000
+89143 killhouse HostileTF_House 3
+89143 killhouse Chinese_House 3
+89143 killhouse PsiCorps_House 3
+89143 killhouse Guild1_House 3
+89143 killhouse USSR_House 3
+89143 killhouse Latin_House 3
+89143 forceshield LCRF 200
+89143 strikeobj NALASR 111 216 1 all
+89173 waitgone NALASR 111 216 1 1000
+89174 killhouse HostileTF_House 3
+89174 killhouse Chinese_House 3
+89174 killhouse PsiCorps_House 3
+89174 killhouse Guild1_House 3
+89174 killhouse USSR_House 3
+89174 killhouse Latin_House 3
+89174 forceshield LCRF 200
+89174 strikeobj NAFLAK 206 101 1 all
+89204 waitgone NAFLAK 206 101 1 1000
+89205 killhouse HostileTF_House 3
+89205 killhouse Chinese_House 3
+89205 killhouse PsiCorps_House 3
+89205 killhouse Guild1_House 3
+89205 killhouse USSR_House 3
+89205 killhouse Latin_House 3
+89205 forceshield LCRF 200
+89205 strikeobj NAFLAK 206 101 1 all
+89235 waitgone NAFLAK 206 101 1 1000
+89236 killhouse HostileTF_House 3
+89236 killhouse Chinese_House 3
+89236 killhouse PsiCorps_House 3
+89236 killhouse Guild1_House 3
+89236 killhouse USSR_House 3
+89236 killhouse Latin_House 3
+89236 forceshield LCRF 200
+89236 strikeobj TESLA 209 99 1 all
+89266 waitgone TESLA 209 99 1 1000
+89267 killhouse HostileTF_House 3
+89267 killhouse Chinese_House 3
+89267 killhouse PsiCorps_House 3
+89267 killhouse Guild1_House 3
+89267 killhouse USSR_House 3
+89267 killhouse Latin_House 3
+89267 forceshield LCRF 200
+89267 strikeobj TESLA 209 99 1 all
+89297 waitgone TESLA 209 99 1 1000
+89298 killhouse HostileTF_House 3
+89298 killhouse Chinese_House 3
+89298 killhouse PsiCorps_House 3
+89298 killhouse Guild1_House 3
+89298 killhouse USSR_House 3
+89298 killhouse Latin_House 3
+89298 forceshield LCRF 200
+89298 strikeobj NANRCT 209 96 1 all
+89328 waitgone NANRCT 209 96 1 1000
+89329 killhouse HostileTF_House 3
+89329 killhouse Chinese_House 3
+89329 killhouse PsiCorps_House 3
+89329 killhouse Guild1_House 3
+89329 killhouse USSR_House 3
+89329 killhouse Latin_House 3
+89329 forceshield LCRF 200
+89329 strikeobj NANRCT 209 96 1 all
+89359 waitgone NANRCT 209 96 1 1000
+89360 killhouse HostileTF_House 3
+89360 killhouse Chinese_House 3
+89360 killhouse PsiCorps_House 3
+89360 killhouse Guild1_House 3
+89360 killhouse USSR_House 3
+89360 killhouse Latin_House 3
+89360 forceshield LCRF 200
+89360 strikeobj NALASR 205 97 1 all
+89390 waitgone NALASR 205 97 1 1000
+89391 killhouse HostileTF_House 3
+89391 killhouse Chinese_House 3
+89391 killhouse PsiCorps_House 3
+89391 killhouse Guild1_House 3
+89391 killhouse USSR_House 3
+89391 killhouse Latin_House 3
+89391 forceshield LCRF 200
+89391 strikeobj NALASR 205 97 1 all
+89421 waitgone NALASR 205 97 1 1000
+89422 killhouse HostileTF_House 3
+89422 killhouse Chinese_House 3
+89422 killhouse PsiCorps_House 3
+89422 killhouse Guild1_House 3
+89422 killhouse USSR_House 3
+89422 killhouse Latin_House 3
+89422 forceshield LCRF 200
+89422 strikeobj NAFLAK 206 93 1 all
+89452 waitgone NAFLAK 206 93 1 1000
+89453 killhouse HostileTF_House 3
+89453 killhouse Chinese_House 3
+89453 killhouse PsiCorps_House 3
+89453 killhouse Guild1_House 3
+89453 killhouse USSR_House 3
+89453 killhouse Latin_House 3
+89453 forceshield LCRF 200
+89453 strikeobj NAFLAK 206 93 1 all
+89483 waitgone NAFLAK 206 93 1 1000
+89484 killhouse HostileTF_House 3
+89484 killhouse Chinese_House 3
+89484 killhouse PsiCorps_House 3
+89484 killhouse Guild1_House 3
+89484 killhouse USSR_House 3
+89484 killhouse Latin_House 3
+89484 forceshield LCRF 200
+89484 strikeobj NALASR 211 92 1 all
+89514 waitgone NALASR 211 92 1 1000
+89515 killhouse HostileTF_House 3
+89515 killhouse Chinese_House 3
+89515 killhouse PsiCorps_House 3
+89515 killhouse Guild1_House 3
+89515 killhouse USSR_House 3
+89515 killhouse Latin_House 3
+89515 forceshield LCRF 200
+89515 strikeobj NALASR 211 92 1 all
+89545 waitgone NALASR 211 92 1 1000
+89546 killhouse HostileTF_House 3
+89546 killhouse Chinese_House 3
+89546 killhouse PsiCorps_House 3
+89546 killhouse Guild1_House 3
+89546 killhouse USSR_House 3
+89546 killhouse Latin_House 3
+89546 forceshield LCRF 200
+89546 strikeobj NAFLAK 215 93 1 all
+89576 waitgone NAFLAK 215 93 1 1000
+89577 killhouse HostileTF_House 3
+89577 killhouse Chinese_House 3
+89577 killhouse PsiCorps_House 3
+89577 killhouse Guild1_House 3
+89577 killhouse USSR_House 3
+89577 killhouse Latin_House 3
+89577 forceshield LCRF 200
+89577 strikeobj NAFLAK 215 93 1 all
+89607 waitgone NAFLAK 215 93 1 1000
+89608 killhouse HostileTF_House 3
+89608 killhouse Chinese_House 3
+89608 killhouse PsiCorps_House 3
+89608 killhouse Guild1_House 3
+89608 killhouse USSR_House 3
+89608 killhouse Latin_House 3
+89608 forceshield LCRF 200
+89608 strikeobj TESLA 212 99 1 all
+89638 waitgone TESLA 212 99 1 1000
+89639 killhouse HostileTF_House 3
+89639 killhouse Chinese_House 3
+89639 killhouse PsiCorps_House 3
+89639 killhouse Guild1_House 3
+89639 killhouse USSR_House 3
+89639 killhouse Latin_House 3
+89639 forceshield LCRF 200
+89639 strikeobj TESLA 212 99 1 all
+89669 waitgone TESLA 212 99 1 1000
+89670 killhouse HostileTF_House 3
+89670 killhouse Chinese_House 3
+89670 killhouse PsiCorps_House 3
+89670 killhouse Guild1_House 3
+89670 killhouse USSR_House 3
+89670 killhouse Latin_House 3
+89670 forceshield LCRF 200
+89670 strikeobj NALASR 212 102 1 all
+89700 waitgone NALASR 212 102 1 1000
+89701 killhouse HostileTF_House 3
+89701 killhouse Chinese_House 3
+89701 killhouse PsiCorps_House 3
+89701 killhouse Guild1_House 3
+89701 killhouse USSR_House 3
+89701 killhouse Latin_House 3
+89701 forceshield LCRF 200
+89701 strikeobj NALASR 212 102 1 all
+89731 waitgone NALASR 212 102 1 1000
+89732 killhouse HostileTF_House 3
+89732 killhouse Chinese_House 3
+89732 killhouse PsiCorps_House 3
+89732 killhouse Guild1_House 3
+89732 killhouse USSR_House 3
+89732 killhouse Latin_House 3
+89732 forceshield LCRF 200
+89732 strikeobj NAFLAK 215 101 1 all
+89762 waitgone NAFLAK 215 101 1 1000
+89763 killhouse HostileTF_House 3
+89763 killhouse Chinese_House 3
+89763 killhouse PsiCorps_House 3
+89763 killhouse Guild1_House 3
+89763 killhouse USSR_House 3
+89763 killhouse Latin_House 3
+89763 forceshield LCRF 200
+89763 strikeobj NAFLAK 215 101 1 all
+89793 waitgone NAFLAK 215 101 1 1000
+89794 killhouse HostileTF_House 3
+89794 killhouse Chinese_House 3
+89794 killhouse PsiCorps_House 3
+89794 killhouse Guild1_House 3
+89794 killhouse USSR_House 3
+89794 killhouse Latin_House 3
+89794 forceshield LCRF 200
+89794 strikeobj NABNKR 143 23 1 all
+89824 waitgone NABNKR 143 23 1 1000
+89825 killhouse HostileTF_House 3
+89825 killhouse Chinese_House 3
+89825 killhouse PsiCorps_House 3
+89825 killhouse Guild1_House 3
+89825 killhouse USSR_House 3
+89825 killhouse Latin_House 3
+89825 forceshield LCRF 200
+89825 strikeobj NABNKR 143 23 1 all
+89855 waitgone NABNKR 143 23 1 1000
+89856 killhouse HostileTF_House 3
+89856 killhouse Chinese_House 3
+89856 killhouse PsiCorps_House 3
+89856 killhouse Guild1_House 3
+89856 killhouse USSR_House 3
+89856 killhouse Latin_House 3
+89856 forceshield LCRF 200
+89856 strikeobj NALASR 138 25 1 all
+89886 waitgone NALASR 138 25 1 1000
+89887 killhouse HostileTF_House 3
+89887 killhouse Chinese_House 3
+89887 killhouse PsiCorps_House 3
+89887 killhouse Guild1_House 3
+89887 killhouse USSR_House 3
+89887 killhouse Latin_House 3
+89887 forceshield LCRF 200
+89887 strikeobj NALASR 138 25 1 all
+89917 waitgone NALASR 138 25 1 1000
+89918 killhouse HostileTF_House 3
+89918 killhouse Chinese_House 3
+89918 killhouse PsiCorps_House 3
+89918 killhouse Guild1_House 3
+89918 killhouse USSR_House 3
+89918 killhouse Latin_House 3
+89918 forceshield LCRF 200
+89918 strikeobj NAPOWR 137 20 1 all
+89948 waitgone NAPOWR 137 20 1 1000
+89949 killhouse HostileTF_House 3
+89949 killhouse Chinese_House 3
+89949 killhouse PsiCorps_House 3
+89949 killhouse Guild1_House 3
+89949 killhouse USSR_House 3
+89949 killhouse Latin_House 3
+89949 forceshield LCRF 200
+89949 strikeobj NAPOWR 137 20 1 all
+89979 waitgone NAPOWR 137 20 1 1000
+89980 killhouse HostileTF_House 3
+89980 killhouse Chinese_House 3
+89980 killhouse PsiCorps_House 3
+89980 killhouse Guild1_House 3
+89980 killhouse USSR_House 3
+89980 killhouse Latin_House 3
+89980 forceshield LCRF 200
+89980 strikeobj NAPOWR 133 23 1 all
+90010 waitgone NAPOWR 133 23 1 1000
+90011 killhouse HostileTF_House 3
+90011 killhouse Chinese_House 3
+90011 killhouse PsiCorps_House 3
+90011 killhouse Guild1_House 3
+90011 killhouse USSR_House 3
+90011 killhouse Latin_House 3
+90011 forceshield LCRF 200
+90011 strikeobj NAPOWR 133 23 1 all
+90041 waitgone NAPOWR 133 23 1 1000
+90042 killhouse HostileTF_House 3
+90042 killhouse Chinese_House 3
+90042 killhouse PsiCorps_House 3
+90042 killhouse Guild1_House 3
+90042 killhouse USSR_House 3
+90042 killhouse Latin_House 3
+90042 forceshield LCRF 200
+90042 strikeobj YAPOWR 131 10 1 all
+90072 waitgone YAPOWR 131 10 1 1000
+90073 killhouse HostileTF_House 3
+90073 killhouse Chinese_House 3
+90073 killhouse PsiCorps_House 3
+90073 killhouse Guild1_House 3
+90073 killhouse USSR_House 3
+90073 killhouse Latin_House 3
+90073 forceshield LCRF 200
+90073 strikeobj YAPOWR 131 10 1 all
+90103 waitgone YAPOWR 131 10 1 1000
+90105 killhouse HostileTF_House 3
+90105 killhouse Chinese_House 3
+90105 killhouse PsiCorps_House 3
+90105 killhouse Guild1_House 3
+90105 killhouse USSR_House 3
+90105 killhouse Latin_House 3
+90105 forceshield LCRF 200
+90105 strikeobj * 140 66 300 all
+90106 waitgone * 140 66 300 400
+90107 killhouse HostileTF_House 3
+90107 killhouse Chinese_House 3
+90107 killhouse PsiCorps_House 3
+90107 killhouse Guild1_House 3
+90107 killhouse USSR_House 3
+90107 killhouse Latin_House 3
+90107 forceshield LCRF 200
+90107 strikeobj * 140 66 300 all
+90108 waitgone * 140 66 300 400
+90109 killhouse HostileTF_House 3
+90109 killhouse Chinese_House 3
+90109 killhouse PsiCorps_House 3
+90109 killhouse Guild1_House 3
+90109 killhouse USSR_House 3
+90109 killhouse Latin_House 3
+90109 forceshield LCRF 200
+90109 strikeobj * 140 66 300 all
+90110 waitgone * 140 66 300 400
+90111 strikeobj GACNST 140 66 300 all
+90111 strikeobj NACNST 140 66 300 all
+90111 strikeobj YACNST 140 66 300 all
+90111 strikeobj GAWEAP 140 66 300 all
+90111 strikeobj NAWEAP 140 66 300 all
+90111 strikeobj YAWEAP 140 66 300 all
+90111 strikeobj GAAIRC 140 66 300 all
+90111 strikeobj GAYARD 140 66 300 all
+90111 strikeobj NAYARD 140 66 300 all
+90111 strikeobj YAYARD 140 66 300 all
+90111 strikeobj GAPILE 140 66 300 all
+90111 strikeobj NAHAND 140 66 300 all
+90111 strikeobj YABRCK 140 66 300 all
+90111 killhouse HostileTF_House 3
+90111 killhouse Chinese_House 3
+90111 killhouse PsiCorps_House 3
+90111 killhouse Guild1_House 3
+90111 killhouse USSR_House 3
+90111 killhouse Latin_House 3
+90111 forceshield LCRF 200
+90311 killhouse HostileTF_House 3
+90311 killhouse Chinese_House 3
+90311 killhouse PsiCorps_House 3
+90311 killhouse Guild1_House 3
+90311 killhouse USSR_House 3
+90311 killhouse Latin_House 3
+90311 forceshield LCRF 200
+90511 killhouse HostileTF_House 3
+90511 killhouse Chinese_House 3
+90511 killhouse PsiCorps_House 3
+90511 killhouse Guild1_House 3
+90511 killhouse USSR_House 3
+90511 killhouse Latin_House 3
+90511 forceshield LCRF 200
+90711 killhouse HostileTF_House 3
+90711 killhouse Chinese_House 3
+90711 killhouse PsiCorps_House 3
+90711 killhouse Guild1_House 3
+90711 killhouse USSR_House 3
+90711 killhouse Latin_House 3
+90711 forceshield LCRF 200
+90711 strikeobj * 140 66 300 all
+90712 waitgone * 140 66 300 400
+90713 killhouse HostileTF_House 3
+90713 killhouse Chinese_House 3
+90713 killhouse PsiCorps_House 3
+90713 killhouse Guild1_House 3
+90713 killhouse USSR_House 3
+90713 killhouse Latin_House 3
+90713 forceshield LCRF 200
+90713 strikeobj * 140 66 300 all
+90714 waitgone * 140 66 300 400
+90715 killhouse HostileTF_House 3
+90715 killhouse Chinese_House 3
+90715 killhouse PsiCorps_House 3
+90715 killhouse Guild1_House 3
+90715 killhouse USSR_House 3
+90715 killhouse Latin_House 3
+90715 forceshield LCRF 200
+90715 strikeobj * 140 66 300 all
+90716 waitgone * 140 66 300 400
+90717 killhouse HostileTF_House 3
+90717 killhouse Chinese_House 3
+90717 killhouse PsiCorps_House 3
+90717 killhouse Guild1_House 3
+90717 killhouse USSR_House 3
+90717 killhouse Latin_House 3
+90717 forceshield LCRF 200
+90717 strikeobj * 140 66 300 all
+90718 waitgone * 140 66 300 400
+90719 strikeobj GACNST 140 66 300 all
+90719 strikeobj NACNST 140 66 300 all
+90719 strikeobj YACNST 140 66 300 all
+90719 strikeobj GAWEAP 140 66 300 all
+90719 strikeobj NAWEAP 140 66 300 all
+90719 strikeobj YAWEAP 140 66 300 all
+90719 strikeobj GAAIRC 140 66 300 all
+90719 strikeobj GAYARD 140 66 300 all
+90719 strikeobj NAYARD 140 66 300 all
+90719 strikeobj YAYARD 140 66 300 all
+90719 strikeobj GAPILE 140 66 300 all
+90719 strikeobj NAHAND 140 66 300 all
+90719 strikeobj YABRCK 140 66 300 all
+90719 killhouse HostileTF_House 3
+90719 killhouse Chinese_House 3
+90719 killhouse PsiCorps_House 3
+90719 killhouse Guild1_House 3
+90719 killhouse USSR_House 3
+90719 killhouse Latin_House 3
+90719 forceshield LCRF 200
+90919 killhouse HostileTF_House 3
+90919 killhouse Chinese_House 3
+90919 killhouse PsiCorps_House 3
+90919 killhouse Guild1_House 3
+90919 killhouse USSR_House 3
+90919 killhouse Latin_House 3
+90919 forceshield LCRF 200
+91119 killhouse HostileTF_House 3
+91119 killhouse Chinese_House 3
+91119 killhouse PsiCorps_House 3
+91119 killhouse Guild1_House 3
+91119 killhouse USSR_House 3
+91119 killhouse Latin_House 3
+91119 forceshield LCRF 200
+91319 killhouse HostileTF_House 3
+91319 killhouse Chinese_House 3
+91319 killhouse PsiCorps_House 3
+91319 killhouse Guild1_House 3
+91319 killhouse USSR_House 3
+91319 killhouse Latin_House 3
+91319 forceshield LCRF 200
+91319 strikeobj * 140 66 300 all
+91320 waitgone * 140 66 300 400
+91321 killhouse HostileTF_House 3
+91321 killhouse Chinese_House 3
+91321 killhouse PsiCorps_House 3
+91321 killhouse Guild1_House 3
+91321 killhouse USSR_House 3
+91321 killhouse Latin_House 3
+91321 forceshield LCRF 200
+91321 strikeobj * 140 66 300 all
+91322 waitgone * 140 66 300 400
+91323 killhouse HostileTF_House 3
+91323 killhouse Chinese_House 3
+91323 killhouse PsiCorps_House 3
+91323 killhouse Guild1_House 3
+91323 killhouse USSR_House 3
+91323 killhouse Latin_House 3
+91323 forceshield LCRF 200
+91323 strikeobj * 140 66 300 all
+91324 waitgone * 140 66 300 400
+91325 killhouse HostileTF_House 3
+91325 killhouse Chinese_House 3
+91325 killhouse PsiCorps_House 3
+91325 killhouse Guild1_House 3
+91325 killhouse USSR_House 3
+91325 killhouse Latin_House 3
+91325 forceshield LCRF 200
+91325 strikeobj * 140 66 300 all
+91326 waitgone * 140 66 300 400
+91327 strikeobj GACNST 140 66 300 all
+91327 strikeobj NACNST 140 66 300 all
+91327 strikeobj YACNST 140 66 300 all
+91327 strikeobj GAWEAP 140 66 300 all
+91327 strikeobj NAWEAP 140 66 300 all
+91327 strikeobj YAWEAP 140 66 300 all
+91327 strikeobj GAAIRC 140 66 300 all
+91327 strikeobj GAYARD 140 66 300 all
+91327 strikeobj NAYARD 140 66 300 all
+91327 strikeobj YAYARD 140 66 300 all
+91327 strikeobj GAPILE 140 66 300 all
+91327 strikeobj NAHAND 140 66 300 all
+91327 strikeobj YABRCK 140 66 300 all
+91327 killhouse HostileTF_House 3
+91327 killhouse Chinese_House 3
+91327 killhouse PsiCorps_House 3
+91327 killhouse Guild1_House 3
+91327 killhouse USSR_House 3
+91327 killhouse Latin_House 3
+91327 forceshield LCRF 200
+91527 killhouse HostileTF_House 3
+91527 killhouse Chinese_House 3
+91527 killhouse PsiCorps_House 3
+91527 killhouse Guild1_House 3
+91527 killhouse USSR_House 3
+91527 killhouse Latin_House 3
+91527 forceshield LCRF 200
+91727 killhouse HostileTF_House 3
+91727 killhouse Chinese_House 3
+91727 killhouse PsiCorps_House 3
+91727 killhouse Guild1_House 3
+91727 killhouse USSR_House 3
+91727 killhouse Latin_House 3
+91727 forceshield LCRF 200
+91927 killhouse HostileTF_House 3
+91927 killhouse Chinese_House 3
+91927 killhouse PsiCorps_House 3
+91927 killhouse Guild1_House 3
+91927 killhouse USSR_House 3
+91927 killhouse Latin_House 3
+91927 forceshield LCRF 200
+91927 strikeobj * 140 66 300 all
+91928 waitgone * 140 66 300 400
+91929 killhouse HostileTF_House 3
+91929 killhouse Chinese_House 3
+91929 killhouse PsiCorps_House 3
+91929 killhouse Guild1_House 3
+91929 killhouse USSR_House 3
+91929 killhouse Latin_House 3
+91929 forceshield LCRF 200
+91929 strikeobj * 140 66 300 all
+91930 waitgone * 140 66 300 400
+91931 killhouse HostileTF_House 3
+91931 killhouse Chinese_House 3
+91931 killhouse PsiCorps_House 3
+91931 killhouse Guild1_House 3
+91931 killhouse USSR_House 3
+91931 killhouse Latin_House 3
+91931 forceshield LCRF 200
+91931 strikeobj * 140 66 300 all
+91932 waitgone * 140 66 300 400
+91933 killhouse HostileTF_House 3
+91933 killhouse Chinese_House 3
+91933 killhouse PsiCorps_House 3
+91933 killhouse Guild1_House 3
+91933 killhouse USSR_House 3
+91933 killhouse Latin_House 3
+91933 forceshield LCRF 200
+91933 strikeobj * 140 66 300 all
+91934 waitgone * 140 66 300 400
+91935 strikeobj GACNST 140 66 300 all
+91935 strikeobj NACNST 140 66 300 all
+91935 strikeobj YACNST 140 66 300 all
+91935 strikeobj GAWEAP 140 66 300 all
+91935 strikeobj NAWEAP 140 66 300 all
+91935 strikeobj YAWEAP 140 66 300 all
+91935 strikeobj GAAIRC 140 66 300 all
+91935 strikeobj GAYARD 140 66 300 all
+91935 strikeobj NAYARD 140 66 300 all
+91935 strikeobj YAYARD 140 66 300 all
+91935 strikeobj GAPILE 140 66 300 all
+91935 strikeobj NAHAND 140 66 300 all
+91935 strikeobj YABRCK 140 66 300 all
+91935 killhouse HostileTF_House 3
+91935 killhouse Chinese_House 3
+91935 killhouse PsiCorps_House 3
+91935 killhouse Guild1_House 3
+91935 killhouse USSR_House 3
+91935 killhouse Latin_House 3
+91935 forceshield LCRF 200
+92135 killhouse HostileTF_House 3
+92135 killhouse Chinese_House 3
+92135 killhouse PsiCorps_House 3
+92135 killhouse Guild1_House 3
+92135 killhouse USSR_House 3
+92135 killhouse Latin_House 3
+92135 forceshield LCRF 200
+92335 killhouse HostileTF_House 3
+92335 killhouse Chinese_House 3
+92335 killhouse PsiCorps_House 3
+92335 killhouse Guild1_House 3
+92335 killhouse USSR_House 3
+92335 killhouse Latin_House 3
+92335 forceshield LCRF 200
+92535 killhouse HostileTF_House 3
+92535 killhouse Chinese_House 3
+92535 killhouse PsiCorps_House 3
+92535 killhouse Guild1_House 3
+92535 killhouse USSR_House 3
+92535 killhouse Latin_House 3
+92535 forceshield LCRF 200
+92535 strikeobj * 140 66 300 all
+92536 waitgone * 140 66 300 400
+92537 killhouse HostileTF_House 3
+92537 killhouse Chinese_House 3
+92537 killhouse PsiCorps_House 3
+92537 killhouse Guild1_House 3
+92537 killhouse USSR_House 3
+92537 killhouse Latin_House 3
+92537 forceshield LCRF 200
+92537 strikeobj * 140 66 300 all
+92538 waitgone * 140 66 300 400
+92539 killhouse HostileTF_House 3
+92539 killhouse Chinese_House 3
+92539 killhouse PsiCorps_House 3
+92539 killhouse Guild1_House 3
+92539 killhouse USSR_House 3
+92539 killhouse Latin_House 3
+92539 forceshield LCRF 200
+92539 strikeobj * 140 66 300 all
+92540 waitgone * 140 66 300 400
+92541 killhouse HostileTF_House 3
+92541 killhouse Chinese_House 3
+92541 killhouse PsiCorps_House 3
+92541 killhouse Guild1_House 3
+92541 killhouse USSR_House 3
+92541 killhouse Latin_House 3
+92541 forceshield LCRF 200
+92541 strikeobj * 140 66 300 all
+92542 waitgone * 140 66 300 400
+92543 strikeobj GACNST 140 66 300 all
+92543 strikeobj NACNST 140 66 300 all
+92543 strikeobj YACNST 140 66 300 all
+92543 strikeobj GAWEAP 140 66 300 all
+92543 strikeobj NAWEAP 140 66 300 all
+92543 strikeobj YAWEAP 140 66 300 all
+92543 strikeobj GAAIRC 140 66 300 all
+92543 strikeobj GAYARD 140 66 300 all
+92543 strikeobj NAYARD 140 66 300 all
+92543 strikeobj YAYARD 140 66 300 all
+92543 strikeobj GAPILE 140 66 300 all
+92543 strikeobj NAHAND 140 66 300 all
+92543 strikeobj YABRCK 140 66 300 all
+92543 killhouse HostileTF_House 3
+92543 killhouse Chinese_House 3
+92543 killhouse PsiCorps_House 3
+92543 killhouse Guild1_House 3
+92543 killhouse USSR_House 3
+92543 killhouse Latin_House 3
+92543 forceshield LCRF 200
+92743 killhouse HostileTF_House 3
+92743 killhouse Chinese_House 3
+92743 killhouse PsiCorps_House 3
+92743 killhouse Guild1_House 3
+92743 killhouse USSR_House 3
+92743 killhouse Latin_House 3
+92743 forceshield LCRF 200
+92943 killhouse HostileTF_House 3
+92943 killhouse Chinese_House 3
+92943 killhouse PsiCorps_House 3
+92943 killhouse Guild1_House 3
+92943 killhouse USSR_House 3
+92943 killhouse Latin_House 3
+92943 forceshield LCRF 200
+93143 killhouse HostileTF_House 3
+93143 killhouse Chinese_House 3
+93143 killhouse PsiCorps_House 3
+93143 killhouse Guild1_House 3
+93143 killhouse USSR_House 3
+93143 killhouse Latin_House 3
+93143 forceshield LCRF 200
+93143 strikeobj * 140 66 300 all
+93144 waitgone * 140 66 300 400
+93145 killhouse HostileTF_House 3
+93145 killhouse Chinese_House 3
+93145 killhouse PsiCorps_House 3
+93145 killhouse Guild1_House 3
+93145 killhouse USSR_House 3
+93145 killhouse Latin_House 3
+93145 forceshield LCRF 200
+93145 strikeobj * 140 66 300 all
+93146 waitgone * 140 66 300 400
+93147 killhouse HostileTF_House 3
+93147 killhouse Chinese_House 3
+93147 killhouse PsiCorps_House 3
+93147 killhouse Guild1_House 3
+93147 killhouse USSR_House 3
+93147 killhouse Latin_House 3
+93147 forceshield LCRF 200
+93147 strikeobj * 140 66 300 all
+93148 waitgone * 140 66 300 400
+93149 killhouse HostileTF_House 3
+93149 killhouse Chinese_House 3
+93149 killhouse PsiCorps_House 3
+93149 killhouse Guild1_House 3
+93149 killhouse USSR_House 3
+93149 killhouse Latin_House 3
+93149 forceshield LCRF 200
+93149 strikeobj * 140 66 300 all
+93150 waitgone * 140 66 300 400
+93151 strikeobj GACNST 140 66 300 all
+93151 strikeobj NACNST 140 66 300 all
+93151 strikeobj YACNST 140 66 300 all
+93151 strikeobj GAWEAP 140 66 300 all
+93151 strikeobj NAWEAP 140 66 300 all
+93151 strikeobj YAWEAP 140 66 300 all
+93151 strikeobj GAAIRC 140 66 300 all
+93151 strikeobj GAYARD 140 66 300 all
+93151 strikeobj NAYARD 140 66 300 all
+93151 strikeobj YAYARD 140 66 300 all
+93151 strikeobj GAPILE 140 66 300 all
+93151 strikeobj NAHAND 140 66 300 all
+93151 strikeobj YABRCK 140 66 300 all
+93151 killhouse HostileTF_House 3
+93151 killhouse Chinese_House 3
+93151 killhouse PsiCorps_House 3
+93151 killhouse Guild1_House 3
+93151 killhouse USSR_House 3
+93151 killhouse Latin_House 3
+93151 forceshield LCRF 200
+93351 killhouse HostileTF_House 3
+93351 killhouse Chinese_House 3
+93351 killhouse PsiCorps_House 3
+93351 killhouse Guild1_House 3
+93351 killhouse USSR_House 3
+93351 killhouse Latin_House 3
+93351 forceshield LCRF 200
+93551 killhouse HostileTF_House 3
+93551 killhouse Chinese_House 3
+93551 killhouse PsiCorps_House 3
+93551 killhouse Guild1_House 3
+93551 killhouse USSR_House 3
+93551 killhouse Latin_House 3
+93551 forceshield LCRF 200
+93751 killhouse HostileTF_House 3
+93751 killhouse Chinese_House 3
+93751 killhouse PsiCorps_House 3
+93751 killhouse Guild1_House 3
+93751 killhouse USSR_House 3
+93751 killhouse Latin_House 3
+93751 forceshield LCRF 200
+93751 strikeobj * 140 66 300 all
+93752 waitgone * 140 66 300 400
+93753 killhouse HostileTF_House 3
+93753 killhouse Chinese_House 3
+93753 killhouse PsiCorps_House 3
+93753 killhouse Guild1_House 3
+93753 killhouse USSR_House 3
+93753 killhouse Latin_House 3
+93753 forceshield LCRF 200
+93753 strikeobj * 140 66 300 all
+93754 waitgone * 140 66 300 400
+93755 killhouse HostileTF_House 3
+93755 killhouse Chinese_House 3
+93755 killhouse PsiCorps_House 3
+93755 killhouse Guild1_House 3
+93755 killhouse USSR_House 3
+93755 killhouse Latin_House 3
+93755 forceshield LCRF 200
+93755 strikeobj * 140 66 300 all
+93756 waitgone * 140 66 300 400
+93757 killhouse HostileTF_House 3
+93757 killhouse Chinese_House 3
+93757 killhouse PsiCorps_House 3
+93757 killhouse Guild1_House 3
+93757 killhouse USSR_House 3
+93757 killhouse Latin_House 3
+93757 forceshield LCRF 200
+93757 strikeobj * 140 66 300 all
+93758 waitgone * 140 66 300 400
+93759 strikeobj GACNST 140 66 300 all
+93759 strikeobj NACNST 140 66 300 all
+93759 strikeobj YACNST 140 66 300 all
+93759 strikeobj GAWEAP 140 66 300 all
+93759 strikeobj NAWEAP 140 66 300 all
+93759 strikeobj YAWEAP 140 66 300 all
+93759 strikeobj GAAIRC 140 66 300 all
+93759 strikeobj GAYARD 140 66 300 all
+93759 strikeobj NAYARD 140 66 300 all
+93759 strikeobj YAYARD 140 66 300 all
+93759 strikeobj GAPILE 140 66 300 all
+93759 strikeobj NAHAND 140 66 300 all
+93759 strikeobj YABRCK 140 66 300 all
+93759 killhouse HostileTF_House 3
+93759 killhouse Chinese_House 3
+93759 killhouse PsiCorps_House 3
+93759 killhouse Guild1_House 3
+93759 killhouse USSR_House 3
+93759 killhouse Latin_House 3
+93759 forceshield LCRF 200
+93959 killhouse HostileTF_House 3
+93959 killhouse Chinese_House 3
+93959 killhouse PsiCorps_House 3
+93959 killhouse Guild1_House 3
+93959 killhouse USSR_House 3
+93959 killhouse Latin_House 3
+93959 forceshield LCRF 200
+94159 killhouse HostileTF_House 3
+94159 killhouse Chinese_House 3
+94159 killhouse PsiCorps_House 3
+94159 killhouse Guild1_House 3
+94159 killhouse USSR_House 3
+94159 killhouse Latin_House 3
+94159 forceshield LCRF 200
+94359 killhouse HostileTF_House 3
+94359 killhouse Chinese_House 3
+94359 killhouse PsiCorps_House 3
+94359 killhouse Guild1_House 3
+94359 killhouse USSR_House 3
+94359 killhouse Latin_House 3
+94359 forceshield LCRF 200
+94359 strikeobj * 140 66 300 all
+94360 waitgone * 140 66 300 400
+94361 killhouse HostileTF_House 3
+94361 killhouse Chinese_House 3
+94361 killhouse PsiCorps_House 3
+94361 killhouse Guild1_House 3
+94361 killhouse USSR_House 3
+94361 killhouse Latin_House 3
+94361 forceshield LCRF 200
+94361 strikeobj * 140 66 300 all
+94362 waitgone * 140 66 300 400
+94363 killhouse HostileTF_House 3
+94363 killhouse Chinese_House 3
+94363 killhouse PsiCorps_House 3
+94363 killhouse Guild1_House 3
+94363 killhouse USSR_House 3
+94363 killhouse Latin_House 3
+94363 forceshield LCRF 200
+94363 strikeobj * 140 66 300 all
+94364 waitgone * 140 66 300 400
+94365 killhouse HostileTF_House 3
+94365 killhouse Chinese_House 3
+94365 killhouse PsiCorps_House 3
+94365 killhouse Guild1_House 3
+94365 killhouse USSR_House 3
+94365 killhouse Latin_House 3
+94365 forceshield LCRF 200
+94365 strikeobj * 140 66 300 all
+94366 waitgone * 140 66 300 400
+94367 strikeobj GACNST 140 66 300 all
+94367 strikeobj NACNST 140 66 300 all
+94367 strikeobj YACNST 140 66 300 all
+94367 strikeobj GAWEAP 140 66 300 all
+94367 strikeobj NAWEAP 140 66 300 all
+94367 strikeobj YAWEAP 140 66 300 all
+94367 strikeobj GAAIRC 140 66 300 all
+94367 strikeobj GAYARD 140 66 300 all
+94367 strikeobj NAYARD 140 66 300 all
+94367 strikeobj YAYARD 140 66 300 all
+94367 strikeobj GAPILE 140 66 300 all
+94367 strikeobj NAHAND 140 66 300 all
+94367 strikeobj YABRCK 140 66 300 all
+94367 killhouse HostileTF_House 3
+94367 killhouse Chinese_House 3
+94367 killhouse PsiCorps_House 3
+94367 killhouse Guild1_House 3
+94367 killhouse USSR_House 3
+94367 killhouse Latin_House 3
+94367 forceshield LCRF 200
+94567 killhouse HostileTF_House 3
+94567 killhouse Chinese_House 3
+94567 killhouse PsiCorps_House 3
+94567 killhouse Guild1_House 3
+94567 killhouse USSR_House 3
+94567 killhouse Latin_House 3
+94567 forceshield LCRF 200
+94767 killhouse HostileTF_House 3
+94767 killhouse Chinese_House 3
+94767 killhouse PsiCorps_House 3
+94767 killhouse Guild1_House 3
+94767 killhouse USSR_House 3
+94767 killhouse Latin_House 3
+94767 forceshield LCRF 200
+94967 killhouse HostileTF_House 3
+94967 killhouse Chinese_House 3
+94967 killhouse PsiCorps_House 3
+94967 killhouse Guild1_House 3
+94967 killhouse USSR_House 3
+94967 killhouse Latin_House 3
+94967 forceshield LCRF 200
+94967 strikeobj * 140 66 300 all
+94968 waitgone * 140 66 300 400
+94969 killhouse HostileTF_House 3
+94969 killhouse Chinese_House 3
+94969 killhouse PsiCorps_House 3
+94969 killhouse Guild1_House 3
+94969 killhouse USSR_House 3
+94969 killhouse Latin_House 3
+94969 forceshield LCRF 200
+94969 strikeobj * 140 66 300 all
+94970 waitgone * 140 66 300 400
+94971 killhouse HostileTF_House 3
+94971 killhouse Chinese_House 3
+94971 killhouse PsiCorps_House 3
+94971 killhouse Guild1_House 3
+94971 killhouse USSR_House 3
+94971 killhouse Latin_House 3
+94971 forceshield LCRF 200
+94971 strikeobj * 140 66 300 all
+94972 waitgone * 140 66 300 400
+94973 killhouse HostileTF_House 3
+94973 killhouse Chinese_House 3
+94973 killhouse PsiCorps_House 3
+94973 killhouse Guild1_House 3
+94973 killhouse USSR_House 3
+94973 killhouse Latin_House 3
+94973 forceshield LCRF 200
+94973 strikeobj * 140 66 300 all
+94974 waitgone * 140 66 300 400
+94975 strikeobj GACNST 140 66 300 all
+94975 strikeobj NACNST 140 66 300 all
+94975 strikeobj YACNST 140 66 300 all
+94975 strikeobj GAWEAP 140 66 300 all
+94975 strikeobj NAWEAP 140 66 300 all
+94975 strikeobj YAWEAP 140 66 300 all
+94975 strikeobj GAAIRC 140 66 300 all
+94975 strikeobj GAYARD 140 66 300 all
+94975 strikeobj NAYARD 140 66 300 all
+94975 strikeobj YAYARD 140 66 300 all
+94975 strikeobj GAPILE 140 66 300 all
+94975 strikeobj NAHAND 140 66 300 all
+94975 strikeobj YABRCK 140 66 300 all
+94975 killhouse HostileTF_House 3
+94975 killhouse Chinese_House 3
+94975 killhouse PsiCorps_House 3
+94975 killhouse Guild1_House 3
+94975 killhouse USSR_House 3
+94975 killhouse Latin_House 3
+94975 forceshield LCRF 200
+95175 killhouse HostileTF_House 3
+95175 killhouse Chinese_House 3
+95175 killhouse PsiCorps_House 3
+95175 killhouse Guild1_House 3
+95175 killhouse USSR_House 3
+95175 killhouse Latin_House 3
+95175 forceshield LCRF 200
+95375 killhouse HostileTF_House 3
+95375 killhouse Chinese_House 3
+95375 killhouse PsiCorps_House 3
+95375 killhouse Guild1_House 3
+95375 killhouse USSR_House 3
+95375 killhouse Latin_House 3
+95375 forceshield LCRF 200
+95575 killhouse HostileTF_House 3
+95575 killhouse Chinese_House 3
+95575 killhouse PsiCorps_House 3
+95575 killhouse Guild1_House 3
+95575 killhouse USSR_House 3
+95575 killhouse Latin_House 3
+95575 forceshield LCRF 200
+95575 strikeobj * 140 66 300 all
+95576 waitgone * 140 66 300 400
+95577 killhouse HostileTF_House 3
+95577 killhouse Chinese_House 3
+95577 killhouse PsiCorps_House 3
+95577 killhouse Guild1_House 3
+95577 killhouse USSR_House 3
+95577 killhouse Latin_House 3
+95577 forceshield LCRF 200
+95577 strikeobj * 140 66 300 all
+95578 waitgone * 140 66 300 400
+95579 killhouse HostileTF_House 3
+95579 killhouse Chinese_House 3
+95579 killhouse PsiCorps_House 3
+95579 killhouse Guild1_House 3
+95579 killhouse USSR_House 3
+95579 killhouse Latin_House 3
+95579 forceshield LCRF 200
+95579 strikeobj * 140 66 300 all
+95580 waitgone * 140 66 300 400
+95581 killhouse HostileTF_House 3
+95581 killhouse Chinese_House 3
+95581 killhouse PsiCorps_House 3
+95581 killhouse Guild1_House 3
+95581 killhouse USSR_House 3
+95581 killhouse Latin_House 3
+95581 forceshield LCRF 200
+95581 strikeobj * 140 66 300 all
+95582 waitgone * 140 66 300 400
+95583 strikeobj GACNST 140 66 300 all
+95583 strikeobj NACNST 140 66 300 all
+95583 strikeobj YACNST 140 66 300 all
+95583 strikeobj GAWEAP 140 66 300 all
+95583 strikeobj NAWEAP 140 66 300 all
+95583 strikeobj YAWEAP 140 66 300 all
+95583 strikeobj GAAIRC 140 66 300 all
+95583 strikeobj GAYARD 140 66 300 all
+95583 strikeobj NAYARD 140 66 300 all
+95583 strikeobj YAYARD 140 66 300 all
+95583 strikeobj GAPILE 140 66 300 all
+95583 strikeobj NAHAND 140 66 300 all
+95583 strikeobj YABRCK 140 66 300 all
+95583 killhouse HostileTF_House 3
+95583 killhouse Chinese_House 3
+95583 killhouse PsiCorps_House 3
+95583 killhouse Guild1_House 3
+95583 killhouse USSR_House 3
+95583 killhouse Latin_House 3
+95583 forceshield LCRF 200
+95783 killhouse HostileTF_House 3
+95783 killhouse Chinese_House 3
+95783 killhouse PsiCorps_House 3
+95783 killhouse Guild1_House 3
+95783 killhouse USSR_House 3
+95783 killhouse Latin_House 3
+95783 forceshield LCRF 200
+95983 killhouse HostileTF_House 3
+95983 killhouse Chinese_House 3
+95983 killhouse PsiCorps_House 3
+95983 killhouse Guild1_House 3
+95983 killhouse USSR_House 3
+95983 killhouse Latin_House 3
+95983 forceshield LCRF 200
+96183 killhouse HostileTF_House 3
+96183 killhouse Chinese_House 3
+96183 killhouse PsiCorps_House 3
+96183 killhouse Guild1_House 3
+96183 killhouse USSR_House 3
+96183 killhouse Latin_House 3
+96183 forceshield LCRF 200
+96183 strikeobj * 140 66 300 all
+96184 waitgone * 140 66 300 400
+96186 waittrigger 01000348 1500
+96187 waittrigger 01000352 1500
+96488 quit

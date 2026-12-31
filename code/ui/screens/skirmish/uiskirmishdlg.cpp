@@ -419,6 +419,7 @@ static void Seat_Players(UISkirmishState const & state)
 
 	int first = -1;
 	std::vector<ComputerAIType> ais;
+	std::vector<int> styles;
 	for (int row = 1; row < state.Rows; row++) {
 		UISkirmishSlot const & slot = state.Slots[row];
 		if (seat[row] < 0) {
@@ -437,6 +438,7 @@ static void Seat_Players(UISkirmishState const & state)
 
 		ComputerAIType const ai = state.Layout.Coop ? ComputerAIType::CLASSIC : Computer_AI_From_Number(slot.AI);
 		ais.push_back(ai);
+		styles.push_back(slot.Style);
 		std::snprintf(node->Name, sizeof(node->Name), "%s", Computer_AI_Name(ai));
 
 		// A Random country stays -1 for the game to pick, and a selector is settled here; the list has already kept colors apart.
@@ -455,6 +457,9 @@ static void Seat_Players(UISkirmishState const & state)
 
 	Session.Options.AIPlayers = Session.Computers.Count();
 	Session.Options.ComputerAI = ComputerAIChoiceType::From_Seats(ais, ComputerAIType::CLASSIC);
+	for (int index = 0; index < static_cast<int>(styles.size()); index++) {
+		Session.Options.ComputerAI.Set_Style(index, styles[index]);
+	}
 	Session.ComputersFromLobby = true;
 	Session.Options.AIDifficulty = (DiffType)(first < 0 ? DIFF_NORMAL : first);
 }
@@ -472,8 +477,8 @@ static void Commit(UISkirmishState const & state)
 
 	UI_Room_Write_Session(state);
 	// A skirmish has no switch for this and keeps the rules' own answer.
-	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
-	Options.GameSpeed = Session.Options.GameSpeed;
+	Session.Options.AlliesAllowed = Lobby_Rules().AlliesAllowed;
+	Options.Play_Match_At(Session.Options.GameSpeed);
 
 	Seat_Players(state);
 
@@ -1003,7 +1008,7 @@ static void Fill_Rule_Options(UISkirmishState & state)
 		state.BuildOffAlly = state.Defaults.BuildOffAlly;
 		state.HarvesterTruce = state.Defaults.HarvesterTruce;
 	}
-	state.ComputerAI = static_cast<int>(rules_defaults ? Rule->MPComputerAI : Session.Options.ComputerAI.All);
+	state.ComputerAI = static_cast<int>(rules_defaults ? Lobby_Rules().MPComputerAI : Session.Options.ComputerAI.All);
 }
 
 

@@ -1,0 +1,27 @@
+; The soldiers of the advanced Computer AI are put into a frenzy (PsychGas) for 200 frames, next to enemy tanks. While it lasts they take no orders from
+; their house, as they take none from a person.
+; Expected with ComputerAI=Advanced: the HTNK that have mission Hunt at frame 710 have it until frame 850, never Move.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/advanced-ai-berserk.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "reaction|aireason .* defends|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+20 reveal
+40 own GHOST 60 60
+590 enemy NAHAND 62 105
+591 enemy NAWEAP 58 96
+592 enemy NAPOWR 65 101
+593 enemy NAPOWR 65 104
+600 enemy HTNK 50 104
+601 enemy HTNK 51 104
+602 enemy HTNK 52 104
+603 enemy HTNK 50 106
+604 enemy HTNK 51 106
+690 own MTNK 66 104
+691 own MTNK 66 106
+700 hit HTNK:PsychGas@GHOST 400
+710 reaction HTNK
+730 reaction HTNK
+760 reaction HTNK
+800 reaction HTNK
+850 reaction HTNK
+1000 reaction HTNK
+1010 quit

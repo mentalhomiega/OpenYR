@@ -149,6 +149,22 @@ void Test_Styles(void)
 	Check(&Play_Style_Weights(static_cast<PlayStyleType>(99)) == &Play_Style_Weights(PlayStyleType::BALANCED), "a style of a later build plays balanced");
 	Check(Play_Style_From_Number(static_cast<int>(PlayStyleType::RAIDER)) == PlayStyleType::RAIDER && Play_Style_From_Number(-1) == PlayStyleType::BALANCED
 		&& Play_Style_From_Number(99) == PlayStyleType::BALANCED, "a saved number that is no style gives the balanced one");
+	Check(Play_Style_Choice(PLAY_STYLE_RANDOM) == PLAY_STYLE_RANDOM && Play_Style_Choice(2) == 2 && Play_Style_Choice(-2) == 0 && Play_Style_Choice(99) == 0,
+		"a choice is a style or random, and balanced for anything else");
+	Check(Play_Style_Choice_From_Key("random") == PLAY_STYLE_RANDOM && Play_Style_Choice_From_Key("Raider") == 3 && Play_Style_Choice_From_Key("") == 0
+		&& Play_Style_Choice_From_Key("Later") == 0, "a choice is read by its name");
+	std::array<int, static_cast<int>(PlayStyleType::COUNT)> drawn{};
+	bool is_repeated = true;
+	bool is_apart = false;
+	for (unsigned int seed = 0; seed < 4000; seed++) {
+		PlayStyleType const first = Play_Style_Drawn(PLAY_STYLE_RANDOM, seed, 0);
+		drawn[static_cast<int>(first)]++;
+		is_repeated = is_repeated && first == Play_Style_Drawn(PLAY_STYLE_RANDOM, seed, 0);
+		is_apart = is_apart || first != Play_Style_Drawn(PLAY_STYLE_RANDOM, seed, 1);
+	}
+	Check(is_repeated && is_apart, "the seed and the seat decide a random style");
+	Check(*std::min_element(drawn.begin(), drawn.end()) > 850, "every style is drawn about as often");
+	Check(Play_Style_Drawn(1, 5, 0) == PlayStyleType::RUSHER && Play_Style_Drawn(99, 5, 0) == PlayStyleType::BALANCED, "a chosen style is not drawn");
 	PlayStyleWeightsType const & balanced = Play_Style_Weights(PlayStyleType::BALANCED);
 	Check(balanced.Defenses == 100 && balanced.Garrison == 100 && balanced.RaidWeight == 100 && balanced.RaidExtra == 0 && balanced.RaidEnd == 100 && balanced.StartTime == 100 && balanced.ArmyValue == 100 && balanced.Odds == 100
 		&& balanced.Retreat == 100 && balanced.Patience == 100 && balanced.Pause == 100 && !balanced.IsFactoryFirst, "the balanced style changes nothing");

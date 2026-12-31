@@ -90,6 +90,9 @@ static bool _HeldScene = false;
 // Whether the zoom now was set by a scripted scene, which the player's zoom-out limit does not hold to.
 static bool _SceneZoom = false;
 
+// The player's zoom before a scripted scene set another, until the player zooms, and 0 when there is none.
+static double _ZoomBeforeScene = 0.0;
+
 
 static unsigned int Glide_Clock(void)
 {
@@ -561,20 +564,28 @@ static AsideZoom _Aside;
 static bool _HasAside = false;
 
 
+// Ends any glide and any zoom of a scene, with the zoom variables at the given zoom.
+static void Settle_Zoom(double zoom)
+{
+	DisplayZoom = zoom;
+	_TargetZoom = zoom;
+	_GlideFrom = zoom;
+	_Gliding = false;
+	_GlideProgress = 1.0;
+	_SceneZoom = false;
+}
+
+
 void Reset_View_Zoom(void)
 {
 	_HasAside = false;
 	double const start = View_Zoom_Native();
 	ViewZoom = start;
-	DisplayZoom = start;
-	_TargetZoom = start;
-	_GlideFrom = start;
+	Settle_Zoom(start);
 	_PendingZoomStep = 0.0;
-	_Gliding = false;
-	_GlideProgress = 1.0;
 	_SceneInputLocked = false;
 	_ZoomHeld = false;
-	_SceneZoom = false;
+	_ZoomBeforeScene = 0.0;
 }
 
 
@@ -608,25 +619,37 @@ static void Redraw_At_Zoom(double zoom)
 }
 
 
+// Puts back the zoom the player had before the scenes of a scenario that is over, unless the player has zoomed since.
+static void Undo_Scene_Zoom(void)
+{
+	if (_ZoomBeforeScene <= 0.0) {
+		return;
+	}
+	double const zoom = _ZoomBeforeScene;
+	double const drawn = ViewZoom;
+	_ZoomBeforeScene = 0.0;
+	Settle_Zoom(zoom);
+	if (drawn != zoom) {
+		Redraw_At_Zoom(zoom);
+	}
+}
+
+
 void Hold_Player_View_Zoom(void)
 {
 	if (_HasAside) {
 		return;
 	}
+	Undo_Scene_Zoom();
 	_Aside = AsideZoom{ ViewZoom, DisplayZoom, _TargetZoom, _GlideFrom, _Gliding, _SceneInputLocked, _SceneZoom };
 	_HasAside = true;
 
 	double const drawn = ViewZoom;
 	double const start = View_Zoom_Native();
-	DisplayZoom = start;
-	_TargetZoom = start;
-	_GlideFrom = start;
+	Settle_Zoom(start);
 	_PendingZoomStep = 0.0;
-	_Gliding = false;
-	_GlideProgress = 1.0;
 	_SceneInputLocked = false;
 	_ZoomHeld = false;
-	_SceneZoom = false;
 	if (drawn != start) {
 		Redraw_At_Zoom(start);
 	}
@@ -774,6 +797,7 @@ void Apply_Pending_View_Zoom(void)
 		double const target = std::clamp(_TargetZoom + _PendingZoomStep, View_Zoom_Min(), View_Zoom_Max());
 		_PendingZoomStep = 0.0;
 		_SceneZoom = false;
+		_ZoomBeforeScene = 0.0;
 		if (std::abs(target - _TargetZoom) >= 0.001) {
 			Update_Display_Zoom();
 			Rect const shown = Shown_View_Area();
@@ -845,6 +869,9 @@ void Scripted_View_Zoom(bool input_locked)
 	// tall. The zoom that shows the scene's height in map pixels therefore takes no View_Zoom_Native factor,
 	// while Set_View_Zoom takes its argument in native units.
 	double const scene = ScreenTacticalRect.Height / double(Rule->ScriptedCameraHeight);
+	if (_ZoomBeforeScene <= 0.0) {
+		_ZoomBeforeScene = _TargetZoom;
+	}
 	SetScriptedZoomAtOnce(std::clamp(scene, Zoom_Min(false), View_Zoom_Max()), true);
 }
 
@@ -865,6 +892,9 @@ void Forget_Scene_View_Zoom(void)
 {
 	_SceneInputLocked = false;
 	_ZoomHeld = false;
+	if (!_HasAside) {
+		Undo_Scene_Zoom();
+	}
 }
 
 

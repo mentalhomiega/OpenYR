@@ -295,6 +295,17 @@ std::string UI_Room_Team_Name(int team)
 }
 
 
+void UI_Room_Show_Style(UIRoomRow & row, ComputerAIType ai, int style)
+{
+	if (ai == ComputerAIType::ADVANCED) {
+		std::string const name = Play_Style_Choice_Key(style);
+		// Beside the difficulty the word alone would read as a random difficulty.
+		row.Style = style == PLAY_STYLE_RANDOM ? name + " style" : name;
+		row.StatusTip = "Style: " + name;
+	}
+}
+
+
 std::vector<UIRoomOption> UI_Room_Teams(void)
 {
 	std::vector<UIRoomOption> teams;
@@ -349,7 +360,7 @@ bool UI_Room_Window_Execute(UIRoomState & room, UIIntent const & intent)
 }
 
 
-void UI_Room_Settle_Window(UIRoomState & room, ComputerAIType ai, int level)
+void UI_Room_Settle_Window(UIRoomState & room, ComputerAIType ai, int level, int style)
 {
 	UIRoomRow const * const row = room.Row_At(room.Computer.Row);
 	if (row == nullptr || !row->CanOpen) {
@@ -360,6 +371,8 @@ void UI_Room_Settle_Window(UIRoomState & room, ComputerAIType ai, int level)
 	room.Computer.Color = row->Color;
 	room.Computer.AI = static_cast<int>(ai);
 	room.Computer.Level = level;
+	room.Computer.HasStyles = ai == ComputerAIType::ADVANCED;
+	room.Computer.Style = room.Computer.HasStyles ? style : UIRoomComputerWindow::NO_STYLE;
 	room.Computer.CanCopy = std::count_if(room.Rows.begin(), room.Rows.end(), [](UIRoomRow const & each) { return(each.Computer); }) > 1;
 }
 
@@ -434,7 +447,7 @@ class UIRoomViewClass : public UIColorPickViewClass
 					}
 				}
 			}
-			for (char const * box : {"lobby-mode", "presetlist", "computer-ai", "computer-level"}) {
+			for (char const * box : {"lobby-mode", "presetlist", "computer-ai", "computer-level", "computer-style"}) {
 				UI_Rml_Show_Selection(Document(), box);
 			}
 			for (std::vector<UISettingRow> const & column : Room.Columns) {
@@ -611,6 +624,10 @@ bool UIRoomViewClass::Bind(Rml::DataModelConstructor & model)
 	live("computerlevel", &Room.Computer.Level);
 	live("advancedname", &Room.Computer.AdvancedName);
 	live("computerhelp", &Room.Computer.Help);
+	live("computerstyle", &Room.Computer.Style);
+	live("hasstyles", &Room.Computer.HasStyles);
+	live("stylehelp", &Room.Computer.StyleHelp);
+	live("nostylehelp", &Room.Computer.NoStyleHelp);
 	live("cancopy", &Room.Computer.CanCopy);
 	live("mapname", &Room.MapName);
 	live("pins", &Room.Pins);

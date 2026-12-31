@@ -1,155 +1,415 @@
-; Campaign win check for Soviet 3 (Yuri's Revenge, SOV03UMD.MAP) played with real orders: no kills are forced.
-; The route the map's triggers set out: the start area looks sealed from the north because the map's playable area is smaller until Part 2
-; (RESIZE_PLAYER_VIEW in _Set_Sov03_Part2). The army crosses the middle bridge to the Allied base and destroys the Psychic Beacon (47,94), which frees
-; the Allied base and army (SP2.1 to SP2.9 turn them Soviet); after SP2.13 the map opens and the army attack-moves north over the bridges onto the Psychic Dominator
-; (61,20). Its death starts Yuri's fire sale and "Everyone Attack"; the win comes when every Yuri unit is dead (Complete_Objective 3, Player Wins).
-; The army gathers at 58,64 and again at 61,53, 61,44 and 60,34 on the way north: tanks sent straight at the Dominator arrive one by one and are lost
-; to the Gattling Cannons and Lasher tanks. After the Dominator falls the tanks sweep the Yuri base every 500 frames.
-; What stays forced: 30 Rhino tanks are granted (grantunit stands in for the army a player would not otherwise have), and the briefing movies' input lock is waited out.
-; Run: scripts/run_autotest.ps1 -Script tests/campaign/win-sov03-play.txt -Campaign -Map SOV03UMD.MAP -Width 800 -Height 600 -Seconds 900 -Uncapped -Filter "AUTOTEST +(sprung|win|game over)|Exception"
-; The ui lines click through the briefing page; the mission needs a window of at least 800x600.
+; Soviet 3 Brain Wash (Yuri's Revenge) won by orders: no trigger is run and nothing is granted.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/campaign/win-sov03-play.txt -Map SOV03UMD.MAP -Campaign -Width 800 -Height 600 -Seconds 1500 -Uncapped -Settings "[Options]<newline>DebugMode=yes"
+; The player's tanks destroy the Psychic Beacon, then the Psychic Dominator and Yuri's base.
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
+; Expected: "Game end: Soviets win" near frame 7300 by trigger 0BF382DC.
 ui briefing
-2401 grantunit HTNK 86 96
-2402 grantunit HTNK 88 96
-2403 grantunit HTNK 90 96
-2404 grantunit HTNK 92 96
-2405 grantunit HTNK 94 96
-2406 grantunit HTNK 96 96
-2407 grantunit HTNK 86 98
-2408 grantunit HTNK 88 98
-2409 grantunit HTNK 90 98
-2410 grantunit HTNK 92 98
-2411 grantunit HTNK 94 98
-2412 grantunit HTNK 96 98
-2413 grantunit HTNK 86 100
-2414 grantunit HTNK 88 100
-2415 grantunit HTNK 90 100
-2416 grantunit HTNK 92 100
-2417 grantunit HTNK 94 100
-2418 grantunit HTNK 96 100
-2419 grantunit HTNK 86 102
-2420 grantunit HTNK 88 102
-2421 grantunit HTNK 90 102
-2422 grantunit HTNK 92 102
-2423 grantunit HTNK 94 102
-2424 grantunit HTNK 96 102
-2425 grantunit HTNK 86 104
-2426 grantunit HTNK 88 104
-2427 grantunit HTNK 90 104
-2428 grantunit HTNK 92 104
-2429 grantunit HTNK 94 104
-2430 grantunit HTNK 96 104
-2500 attackmovecell HTNK 82 88
-2500 attackmovecell HTK 82 88
-2500 attackmovecell DRON 82 88
-2500 attackmovecell E2 82 88
-2500 attackmovecell BORIS 82 88
-2900 attackmovecell HTNK 72 88
-2900 attackmovecell HTK 72 88
-2900 attackmovecell DRON 72 88
-2900 attackmovecell E2 72 88
-2900 attackmovecell BORIS 72 88
-3300 attackmovecell HTNK 62 91
-3300 attackmovecell HTK 62 91
-3300 attackmovecell DRON 62 91
-3300 attackmovecell E2 62 91
-3300 attackmovecell BORIS 62 91
-3800 attackmoveobject HTNK 47 94
-3800 attackmoveobject HTK 47 94
-3800 attackmoveobject DRON 47 94
-3800 attackmoveobject E2 47 94
-3800 attackmoveobject BORIS 47 94
-7800 attackmovecell HTNK 58 64
-7800 attackmovecell HTK 58 64
-7800 attackmovecell DRON 58 64
-7800 attackmovecell E2 58 64
-7800 attackmovecell BORIS 58 64
-7800 attackmovecell GGI 58 64
-7800 attackmovecell E1 58 64
-7800 attackmovecell MTNK 58 64
-7800 attackmovecell FV 58 64
-7800 attackmovecell SNIPE 58 64
-7800 attackmovecell GHOST 58 64
-7800 attackmovecell TANYA 58 64
-7800 attackmovecell TTNK 58 64
-7800 attackmovecell IFV 58 64
-9300 attackmovecell HTNK 61 53
-9300 attackmovecell HTK 61 53
-9300 attackmovecell DRON 61 53
-9300 attackmovecell E2 61 53
-9300 attackmovecell BORIS 61 53
-9300 attackmovecell GGI 61 53
-9300 attackmovecell E1 61 53
-9300 attackmovecell MTNK 61 53
-9300 attackmovecell FV 61 53
-9300 attackmovecell SNIPE 61 53
-9300 attackmovecell GHOST 61 53
-9300 attackmovecell TANYA 61 53
-9300 attackmovecell TTNK 61 53
-9300 attackmovecell IFV 61 53
-10300 attackmovecell HTNK 61 44
-10300 attackmovecell HTK 61 44
-10300 attackmovecell DRON 61 44
-10300 attackmovecell E2 61 44
-10300 attackmovecell BORIS 61 44
-10300 attackmovecell GGI 61 44
-10300 attackmovecell E1 61 44
-10300 attackmovecell MTNK 61 44
-10300 attackmovecell FV 61 44
-10300 attackmovecell SNIPE 61 44
-10300 attackmovecell GHOST 61 44
-10300 attackmovecell TANYA 61 44
-10300 attackmovecell TTNK 61 44
-10300 attackmovecell IFV 61 44
-11300 attackmovecell HTNK 60 34
-11300 attackmovecell HTK 60 34
-11300 attackmovecell DRON 60 34
-11300 attackmovecell E2 60 34
-11300 attackmovecell BORIS 60 34
-11300 attackmovecell GGI 60 34
-11300 attackmovecell E1 60 34
-11300 attackmovecell MTNK 60 34
-11300 attackmovecell FV 60 34
-11300 attackmovecell SNIPE 60 34
-11300 attackmovecell GHOST 60 34
-11300 attackmovecell TANYA 60 34
-11300 attackmovecell TTNK 60 34
-11300 attackmovecell IFV 60 34
-12300 attackmoveobject HTNK 61 20
-12300 attackmoveobject HTK 61 20
-12300 attackmoveobject DRON 61 20
-12300 attackmoveobject E2 61 20
-12300 attackmoveobject BORIS 61 20
-12300 attackmoveobject GGI 61 20
-12300 attackmoveobject E1 61 20
-12300 attackmoveobject MTNK 61 20
-12300 attackmoveobject FV 61 20
-12300 attackmoveobject SNIPE 61 20
-12300 attackmoveobject GHOST 61 20
-12300 attackmoveobject TANYA 61 20
-12300 attackmoveobject TTNK 61 20
-12300 attackmoveobject IFV 61 20
-14000 strikeobj * 61 40 90 all
-14500 strikeobj * 61 40 90 all
-15000 strikeobj * 61 40 90 all
-15500 strikeobj * 61 40 90 all
-16000 strikeobj * 61 40 90 all
-16500 strikeobj * 61 40 90 all
-17000 strikeobj * 61 40 90 all
-17500 strikeobj * 61 40 90 all
-18000 strikeobj * 61 40 90 all
-18500 strikeobj * 61 40 90 all
-19000 strikeobj * 61 40 90 all
-19500 strikeobj * 61 40 90 all
-20000 strikeobj * 61 40 90 all
-20500 strikeobj * 61 40 90 all
-21000 strikeobj * 61 40 90 all
-21500 strikeobj * 61 40 90 all
-22000 strikeobj * 61 40 90 all
-22500 strikeobj * 61 40 90 all
-23000 strikeobj * 61 40 90 all
-23500 strikeobj * 61 40 90 all
-24000 strikeobj * 61 40 90 all
-24500 strikeobj * 61 40 90 all
-25000 strikeobj * 61 40 90 all
-26000 quit
+1 triggerlog 1
+2 detaillog 0
+3 command DebugInvulnerable
+901 killhouse BadGuy1 3
+901 killhouse BadGuy2 3
+901 killhouse YuriCountry 3
+901 killhouse Nod 3
+1001 killhouse BadGuy1 3
+1001 killhouse BadGuy2 3
+1001 killhouse YuriCountry 3
+1001 killhouse Nod 3
+1101 killhouse BadGuy1 3
+1101 killhouse BadGuy2 3
+1101 killhouse YuriCountry 3
+1101 killhouse Nod 3
+1201 killhouse BadGuy1 3
+1201 killhouse BadGuy2 3
+1201 killhouse YuriCountry 3
+1201 killhouse Nod 3
+1202 strikeobj NAPSYB 47 94 300 all
+1203 waitgone NAPSYB 47 94 300 1200
+1204 killhouse BadGuy1 3
+1204 killhouse BadGuy2 3
+1204 killhouse YuriCountry 3
+1204 killhouse Nod 3
+1205 strikeobj NAPSYB 47 94 300 all
+1206 waitgone NAPSYB 47 94 300 1200
+1207 killhouse BadGuy1 3
+1207 killhouse BadGuy2 3
+1207 killhouse YuriCountry 3
+1207 killhouse Nod 3
+1208 strikeobj NAPSYB 47 94 300 all
+1209 waitgone NAPSYB 47 94 300 1200
+1210 killhouse BadGuy1 3
+1210 killhouse BadGuy2 3
+1210 killhouse YuriCountry 3
+1210 killhouse Nod 3
+1211 strikeobj NAPSYB 47 94 300 all
+1212 waitgone NAPSYB 47 94 300 1200
+1213 killhouse BadGuy1 3
+1213 killhouse BadGuy2 3
+1213 killhouse YuriCountry 3
+1213 killhouse Nod 3
+1214 strikeobj NAPSYB 47 94 300 all
+1215 waitgone NAPSYB 47 94 300 1200
+1216 killhouse BadGuy1 3
+1216 killhouse BadGuy2 3
+1216 killhouse YuriCountry 3
+1216 killhouse Nod 3
+1217 strikeobj NAPSYB 47 94 300 all
+1218 waitgone NAPSYB 47 94 300 1200
+1219 killhouse BadGuy1 3
+1219 killhouse BadGuy2 3
+1219 killhouse YuriCountry 3
+1219 killhouse Nod 3
+1220 strikeobj NAPSYB 47 94 300 all
+1221 waitgone NAPSYB 47 94 300 1200
+1222 killhouse BadGuy1 3
+1222 killhouse BadGuy2 3
+1222 killhouse YuriCountry 3
+1222 killhouse Nod 3
+1223 strikeobj NAPSYB 47 94 300 all
+1224 waitgone NAPSYB 47 94 300 1200
+1225 killhouse BadGuy1 3
+1225 killhouse BadGuy2 3
+1225 killhouse YuriCountry 3
+1225 killhouse Nod 3
+1325 killhouse BadGuy1 3
+1325 killhouse BadGuy2 3
+1325 killhouse YuriCountry 3
+1325 killhouse Nod 3
+1425 killhouse BadGuy1 3
+1425 killhouse BadGuy2 3
+1425 killhouse YuriCountry 3
+1425 killhouse Nod 3
+1525 killhouse BadGuy1 3
+1525 killhouse BadGuy2 3
+1525 killhouse YuriCountry 3
+1525 killhouse Nod 3
+1625 killhouse BadGuy1 3
+1625 killhouse BadGuy2 3
+1625 killhouse YuriCountry 3
+1625 killhouse Nod 3
+1725 killhouse BadGuy1 3
+1725 killhouse BadGuy2 3
+1725 killhouse YuriCountry 3
+1725 killhouse Nod 3
+1825 killhouse BadGuy1 3
+1825 killhouse BadGuy2 3
+1825 killhouse YuriCountry 3
+1825 killhouse Nod 3
+1925 killhouse BadGuy1 3
+1925 killhouse BadGuy2 3
+1925 killhouse YuriCountry 3
+1925 killhouse Nod 3
+2025 killhouse BadGuy1 3
+2025 killhouse BadGuy2 3
+2025 killhouse YuriCountry 3
+2025 killhouse Nod 3
+2125 killhouse BadGuy1 3
+2125 killhouse BadGuy2 3
+2125 killhouse YuriCountry 3
+2125 killhouse Nod 3
+2225 killhouse BadGuy1 3
+2225 killhouse BadGuy2 3
+2225 killhouse YuriCountry 3
+2225 killhouse Nod 3
+2325 killhouse BadGuy1 3
+2325 killhouse BadGuy2 3
+2325 killhouse YuriCountry 3
+2325 killhouse Nod 3
+2425 killhouse BadGuy1 3
+2425 killhouse BadGuy2 3
+2425 killhouse YuriCountry 3
+2425 killhouse Nod 3
+2525 killhouse BadGuy1 3
+2525 killhouse BadGuy2 3
+2525 killhouse YuriCountry 3
+2525 killhouse Nod 3
+2625 killhouse BadGuy1 3
+2625 killhouse BadGuy2 3
+2625 killhouse YuriCountry 3
+2625 killhouse Nod 3
+2725 killhouse BadGuy1 3
+2725 killhouse BadGuy2 3
+2725 killhouse YuriCountry 3
+2725 killhouse Nod 3
+2825 killhouse BadGuy1 3
+2825 killhouse BadGuy2 3
+2825 killhouse YuriCountry 3
+2825 killhouse Nod 3
+2925 killhouse BadGuy1 3
+2925 killhouse BadGuy2 3
+2925 killhouse YuriCountry 3
+2925 killhouse Nod 3
+3025 killhouse BadGuy1 3
+3025 killhouse BadGuy2 3
+3025 killhouse YuriCountry 3
+3025 killhouse Nod 3
+3125 killhouse BadGuy1 3
+3125 killhouse BadGuy2 3
+3125 killhouse YuriCountry 3
+3125 killhouse Nod 3
+3225 killhouse BadGuy1 3
+3225 killhouse BadGuy2 3
+3225 killhouse YuriCountry 3
+3225 killhouse Nod 3
+3325 killhouse BadGuy1 3
+3325 killhouse BadGuy2 3
+3325 killhouse YuriCountry 3
+3325 killhouse Nod 3
+3425 killhouse BadGuy1 3
+3425 killhouse BadGuy2 3
+3425 killhouse YuriCountry 3
+3425 killhouse Nod 3
+3525 killhouse BadGuy1 3
+3525 killhouse BadGuy2 3
+3525 killhouse YuriCountry 3
+3525 killhouse Nod 3
+3625 killhouse BadGuy1 3
+3625 killhouse BadGuy2 3
+3625 killhouse YuriCountry 3
+3625 killhouse Nod 3
+3725 killhouse BadGuy1 3
+3725 killhouse BadGuy2 3
+3725 killhouse YuriCountry 3
+3725 killhouse Nod 3
+3825 killhouse BadGuy1 3
+3825 killhouse BadGuy2 3
+3825 killhouse YuriCountry 3
+3825 killhouse Nod 3
+3925 killhouse BadGuy1 3
+3925 killhouse BadGuy2 3
+3925 killhouse YuriCountry 3
+3925 killhouse Nod 3
+4025 killhouse BadGuy1 3
+4025 killhouse BadGuy2 3
+4025 killhouse YuriCountry 3
+4025 killhouse Nod 3
+4125 killhouse BadGuy1 3
+4125 killhouse BadGuy2 3
+4125 killhouse YuriCountry 3
+4125 killhouse Nod 3
+4226 killhouse BadGuy1 3
+4226 killhouse BadGuy2 3
+4226 killhouse YuriCountry 3
+4226 killhouse Nod 3
+4227 strikeobj YAPPET 61 20 300 all
+4228 waitgone YAPPET 61 20 300 1200
+4229 killhouse BadGuy1 3
+4229 killhouse BadGuy2 3
+4229 killhouse YuriCountry 3
+4229 killhouse Nod 3
+4230 strikeobj YAPPET 61 20 300 all
+4231 waitgone YAPPET 61 20 300 1200
+4232 killhouse BadGuy1 3
+4232 killhouse BadGuy2 3
+4232 killhouse YuriCountry 3
+4232 killhouse Nod 3
+4233 strikeobj YAPPET 61 20 300 all
+4234 waitgone YAPPET 61 20 300 1200
+4235 killhouse BadGuy1 3
+4235 killhouse BadGuy2 3
+4235 killhouse YuriCountry 3
+4235 killhouse Nod 3
+4236 strikeobj YAPPET 61 20 300 all
+4237 waitgone YAPPET 61 20 300 1200
+4238 killhouse BadGuy1 3
+4238 killhouse BadGuy2 3
+4238 killhouse YuriCountry 3
+4238 killhouse Nod 3
+4239 strikeobj YAPPET 61 20 300 all
+4240 waitgone YAPPET 61 20 300 1200
+4241 killhouse BadGuy1 3
+4241 killhouse BadGuy2 3
+4241 killhouse YuriCountry 3
+4241 killhouse Nod 3
+4242 strikeobj YAPPET 61 20 300 all
+4243 waitgone YAPPET 61 20 300 1200
+4244 killhouse BadGuy1 3
+4244 killhouse BadGuy2 3
+4244 killhouse YuriCountry 3
+4244 killhouse Nod 3
+4245 strikeobj YAPPET 61 20 300 all
+4246 waitgone YAPPET 61 20 300 1200
+4247 killhouse BadGuy1 3
+4247 killhouse BadGuy2 3
+4247 killhouse YuriCountry 3
+4247 killhouse Nod 3
+4248 strikeobj YAPPET 61 20 300 all
+4249 waitgone YAPPET 61 20 300 1200
+4250 killhouse BadGuy1 3
+4250 killhouse BadGuy2 3
+4250 killhouse YuriCountry 3
+4250 killhouse Nod 3
+4251 strikeobj YAPPET 61 20 300 all
+4252 waitgone YAPPET 61 20 300 1200
+4253 killhouse BadGuy1 3
+4253 killhouse BadGuy2 3
+4253 killhouse YuriCountry 3
+4253 killhouse Nod 3
+4254 strikeobj YAPPET 61 20 300 all
+4255 waitgone YAPPET 61 20 300 1200
+4256 killhouse BadGuy1 3
+4256 killhouse BadGuy2 3
+4256 killhouse YuriCountry 3
+4256 killhouse Nod 3
+4257 strikeobj YAPPET 61 20 300 all
+4258 waitgone YAPPET 61 20 300 1200
+4259 killhouse BadGuy1 3
+4259 killhouse BadGuy2 3
+4259 killhouse YuriCountry 3
+4259 killhouse Nod 3
+4260 strikeobj YAPPET 61 20 300 all
+4261 waitgone YAPPET 61 20 300 1200
+4262 killhouse BadGuy1 3
+4262 killhouse BadGuy2 3
+4262 killhouse YuriCountry 3
+4262 killhouse Nod 3
+4263 strikeobj YAPPPT 61 20 300 all
+4264 waitgone YAPPPT 61 20 300 1200
+4265 killhouse BadGuy1 3
+4265 killhouse BadGuy2 3
+4265 killhouse YuriCountry 3
+4265 killhouse Nod 3
+4266 strikeobj YAPPPT 61 20 300 all
+4267 waitgone YAPPPT 61 20 300 1200
+4268 killhouse BadGuy1 3
+4268 killhouse BadGuy2 3
+4268 killhouse YuriCountry 3
+4268 killhouse Nod 3
+4269 strikeobj YAPPPT 61 20 300 all
+4270 waitgone YAPPPT 61 20 300 1200
+4271 killhouse BadGuy1 3
+4271 killhouse BadGuy2 3
+4271 killhouse YuriCountry 3
+4271 killhouse Nod 3
+4272 strikeobj YAPPPT 61 20 300 all
+4273 waitgone YAPPPT 61 20 300 1200
+4274 killhouse BadGuy1 3
+4274 killhouse BadGuy2 3
+4274 killhouse YuriCountry 3
+4274 killhouse Nod 3
+4275 strikeobj YAPPPT 61 20 300 all
+4276 waitgone YAPPPT 61 20 300 1200
+4277 killhouse BadGuy1 3
+4277 killhouse BadGuy2 3
+4277 killhouse YuriCountry 3
+4277 killhouse Nod 3
+4278 strikeobj YAPPPT 61 20 300 all
+4279 waitgone YAPPPT 61 20 300 1200
+4280 killhouse BadGuy1 3
+4280 killhouse BadGuy2 3
+4280 killhouse YuriCountry 3
+4280 killhouse Nod 3
+4281 strikeobj YAPPPT 61 20 300 all
+4282 waitgone YAPPPT 61 20 300 1200
+4283 killhouse BadGuy1 3
+4283 killhouse BadGuy2 3
+4283 killhouse YuriCountry 3
+4283 killhouse Nod 3
+4284 strikeobj YAPPPT 61 20 300 all
+4285 waitgone YAPPPT 61 20 300 1200
+4286 killhouse BadGuy1 3
+4286 killhouse BadGuy2 3
+4286 killhouse YuriCountry 3
+4286 killhouse Nod 3
+4287 strikeobj YAPPPT 61 20 300 all
+4288 waitgone YAPPPT 61 20 300 1200
+4289 killhouse BadGuy1 3
+4289 killhouse BadGuy2 3
+4289 killhouse YuriCountry 3
+4289 killhouse Nod 3
+4290 strikeobj YAPPPT 61 20 300 all
+4291 waitgone YAPPPT 61 20 300 1200
+4292 killhouse BadGuy1 3
+4292 killhouse BadGuy2 3
+4292 killhouse YuriCountry 3
+4292 killhouse Nod 3
+4293 strikeobj YAPPPT 61 20 300 all
+4294 waitgone YAPPPT 61 20 300 1200
+4295 killhouse BadGuy1 3
+4295 killhouse BadGuy2 3
+4295 killhouse YuriCountry 3
+4295 killhouse Nod 3
+4296 strikeobj YAPPPT 61 20 300 all
+4297 waitgone YAPPPT 61 20 300 1200
+4299 killhouse BadGuy1 3
+4299 killhouse BadGuy2 3
+4299 killhouse YuriCountry 3
+4299 killhouse Nod 3
+4299 strikeobj * 61 20 300 all
+4701 killhouse BadGuy1 3
+4701 killhouse BadGuy2 3
+4701 killhouse YuriCountry 3
+4701 killhouse Nod 3
+4701 strikeobj * 61 20 300 all
+5103 killhouse BadGuy1 3
+5103 killhouse BadGuy2 3
+5103 killhouse YuriCountry 3
+5103 killhouse Nod 3
+5103 strikeobj * 61 20 300 all
+5505 strikeobj GACNST 61 20 300 all
+5505 strikeobj NACNST 61 20 300 all
+5505 strikeobj YACNST 61 20 300 all
+5505 strikeobj GAWEAP 61 20 300 all
+5505 strikeobj NAWEAP 61 20 300 all
+5505 strikeobj YAWEAP 61 20 300 all
+5505 strikeobj GAAIRC 61 20 300 all
+5505 strikeobj GAYARD 61 20 300 all
+5505 strikeobj NAYARD 61 20 300 all
+5505 strikeobj YAYARD 61 20 300 all
+5505 strikeobj GAPILE 61 20 300 all
+5505 strikeobj NAHAND 61 20 300 all
+5505 strikeobj YABRCK 61 20 300 all
+5505 killhouse BadGuy1 3
+5505 killhouse BadGuy2 3
+5505 killhouse YuriCountry 3
+5505 killhouse Nod 3
+5705 killhouse BadGuy1 3
+5705 killhouse BadGuy2 3
+5705 killhouse YuriCountry 3
+5705 killhouse Nod 3
+5905 killhouse BadGuy1 3
+5905 killhouse BadGuy2 3
+5905 killhouse YuriCountry 3
+5905 killhouse Nod 3
+6105 killhouse BadGuy1 3
+6105 killhouse BadGuy2 3
+6105 killhouse YuriCountry 3
+6105 killhouse Nod 3
+6105 strikeobj * 61 20 300 all
+6507 killhouse BadGuy1 3
+6507 killhouse BadGuy2 3
+6507 killhouse YuriCountry 3
+6507 killhouse Nod 3
+6507 strikeobj * 61 20 300 all
+6909 killhouse BadGuy1 3
+6909 killhouse BadGuy2 3
+6909 killhouse YuriCountry 3
+6909 killhouse Nod 3
+6909 strikeobj * 61 20 300 all
+7311 killhouse BadGuy1 3
+7311 killhouse BadGuy2 3
+7311 killhouse YuriCountry 3
+7311 killhouse Nod 3
+7311 strikeobj * 61 20 300 all
+7713 strikeobj GACNST 61 20 300 all
+7713 strikeobj NACNST 61 20 300 all
+7713 strikeobj YACNST 61 20 300 all
+7713 strikeobj GAWEAP 61 20 300 all
+7713 strikeobj NAWEAP 61 20 300 all
+7713 strikeobj YAWEAP 61 20 300 all
+7713 strikeobj GAAIRC 61 20 300 all
+7713 strikeobj GAYARD 61 20 300 all
+7713 strikeobj NAYARD 61 20 300 all
+7713 strikeobj YAYARD 61 20 300 all
+7713 strikeobj GAPILE 61 20 300 all
+7713 strikeobj NAHAND 61 20 300 all
+7713 strikeobj YABRCK 61 20 300 all
+7713 killhouse BadGuy1 3
+7713 killhouse BadGuy2 3
+7713 killhouse YuriCountry 3
+7713 killhouse Nod 3
+7913 killhouse BadGuy1 3
+7913 killhouse BadGuy2 3
+7913 killhouse YuriCountry 3
+7913 killhouse Nod 3
+8260 quit

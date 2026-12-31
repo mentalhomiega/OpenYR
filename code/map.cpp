@@ -999,6 +999,7 @@ void MapClass::Init_Clear(void)
 	for (int index = 0; index < ARRAY_SIZE(Crates); index++) {
 		Crates[index].Init();
 	}
+	TaggedCells.Clear();
 	Redraws = 0;
 	DebugString("MapClass::Init_Clear done\n");
 }
