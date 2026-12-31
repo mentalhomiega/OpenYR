@@ -130,6 +130,13 @@ struct UIRoomChange
 std::vector<UIRoomChange> UI_Room_Changes(std::vector<std::vector<UISettingRow>> const & columns);
 
 
+/// The hints of a control that is off, and of Add Computer while it is on.
+inline constexpr char const * UI_ROOM_SET_BY_MAP = "Set by the map.";
+inline constexpr char const * UI_ROOM_SET_BY_MODE = "Set by the game mode.";
+inline constexpr char const * UI_ROOM_WATCHING = "Not used by spectators.";
+inline constexpr char const * UI_ROOM_ADD_TIP = "Adds a computer player. With every start of the map taken, it starts on open ground.";
+
+
 /// One player of the room. A row that can be edited has drop-downs whose choices are places in the room's lists; the others
 /// show the same things as text.
 struct UIRoomRow
@@ -149,10 +156,11 @@ struct UIRoomRow
 	int Side = 0;
 	int Team = 0;
 	int Start = 0;
-	bool SideLocked = false;
-	bool ColorLocked = false;
-	bool TeamLocked = false;
-	bool StartLocked = false;
+	/// Why the player here cannot change the box, shown as its hint; empty for a box that can be changed.
+	std::string SideLock;
+	std::string ColorLock;
+	std::string TeamLock;
+	std::string StartLock;
 
 	std::string SideName;
 	std::string SideTip;
@@ -223,7 +231,9 @@ struct UIRoomState
 	std::vector<UIRoomOption> Starts;
 	/// The place in Rows of the player picked with a click on the name, or -1.
 	int Picked = -1;
+	/// The tips say why a button is off.
 	bool CanAdd = false;
+	std::string AddTip;
 	bool CanRemove = false;
 	std::string RemoveTip;
 	UIRoomComputerWindow Computer;

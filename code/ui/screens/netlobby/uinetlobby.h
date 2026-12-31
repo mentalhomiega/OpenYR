@@ -147,6 +147,8 @@ struct UINetLobbyState : UIRoomSetup
 	/// which stand in Players instead.
 	std::vector<RoomComputerType> Computers;
 	bool CanAddComputer = false;
+	/// Why no computer player fits, while CanAddComputer is false.
+	std::string AddProblem;
 	/// Whether the room has a seat left for another person.
 	bool SeatFree = false;
 	/// Says that players start on open ground; empty when none do.

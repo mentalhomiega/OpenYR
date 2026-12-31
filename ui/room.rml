@@ -24,7 +24,7 @@
 				<span id="roomtitle" data-if="roomtitle != ''" data-attr-tip="roomtip">{{roomtitle}}</span>
 				<span id="lockstate" data-if="locked">Room locked</span>
 				<span class="fill"></span>
-				<button id="addcomputer" class="mid" data-if="host" data-class-disabled="!canadd" desc="Adds a computer player. With every start of the map taken, it starts on open ground." data-event-click="queue('addcomputer')">Add Computer</button>
+				<button id="addcomputer" class="mid" data-if="host" data-class-disabled="!canadd" data-attr-desc="addtip" data-event-click="queue('addcomputer')">Add Computer</button>
 				<button id="remove" class="mid" data-if="host" data-class-disabled="!canremove" data-attr-desc="removetip" data-event-click="queue('remove')">Remove</button>
 			</div>
 			<div id="players" class="box">
@@ -38,23 +38,23 @@
 							<button class="name" data-attr-id="row.nameedit ? '' : 'name' + place" data-if="!row.nameedit" data-attr-tip="row.name" desc="Click to pick this player for the buttons above and below the list." data-style-color="row.color != '' ? row.color : '#cccccc'" data-event-click="queue('pick', place)">{{row.name}}</button>
 						</div>
 						<div class="col-side">
-							<select data-attr-id="row.edit ? 'side' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.sidelocked" data-attr-tip="row.sidetip" data-attr-desc="row.sidelocked ? row.note : 'The country of this player. Random picks one when the game starts.'" data-event-change="queue('slotside', place, ev.value)">
+							<select data-attr-id="row.edit ? 'side' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.sidelock != ''" data-attr-tip="row.sidetip" data-attr-desc="row.sidelock != '' ? row.sidelock : 'The country of this player. Random picks one when the game starts.'" data-event-change="queue('slotside', place, ev.value)">
 								<option data-for="entry : sides" data-attr-value="it_index" data-if="it_index &lt; sides.size ? (row.computer ? !entry.watch : !entry.computeronly) : false" data-attrif-selected="it_index == row.side" data-attrif-disabled="it_index &lt; sides.size ? entry.disabled : false">{{entry.label}}</option>
 							</select>
 							<span class="value" data-if="!row.edit">{{row.sidename}}</span>
 						</div>
 						<div class="col-color">
-							<button class="colour-button" data-attr-id="row.edit ? 'swatch' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.colorlocked" data-attr-tip="row.colortip" data-attr-desc="row.colorlocked ? row.note : 'The color of this player. Opens the color picker.'" data-event-click="queue('pickopen', place)"><span class="stripe" data-if="row.swatch != ''" data-style-image-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="chip" data-if="row.swatch != ''" data-style-background-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="colour-name">{{row.colorname}}</span><span class="arrow"></span></button>
+							<button class="colour-button" data-attr-id="row.edit ? 'swatch' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.colorlock != ''" data-attr-tip="row.colortip" data-attr-desc="row.colorlock != '' ? row.colorlock : 'The color of this player. Opens the color picker.'" data-event-click="queue('pickopen', place)"><span class="stripe" data-if="row.swatch != ''" data-style-image-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="chip" data-if="row.swatch != ''" data-style-background-color="row.swatch != '' ? row.swatch : 'transparent'"></span><span class="colour-name">{{row.colorname}}</span><span class="arrow"></span></button>
 							<span class="value" data-if="!row.edit"><span class="mark" data-if="row.swatch != ''" data-style-background-color="row.swatch != '' ? row.swatch : 'transparent'"></span>{{row.colorname}}</span>
 						</div>
 						<div class="col-team">
-							<select data-attr-id="row.edit ? 'team' + row.key : ''" data-if="row.edit && teams.size > 0" data-attrif-disabled="row.teamlocked" data-attr-desc="row.teamlocked ? row.note : 'Players on the same team are allies.'" data-event-change="queue('slotteam', place, ev.value)">
+							<select data-attr-id="row.edit ? 'team' + row.key : ''" data-if="row.edit && teams.size > 0" data-attrif-disabled="row.teamlock != ''" data-attr-desc="row.teamlock != '' ? row.teamlock : 'Players on the same team are allies.'" data-event-change="queue('slotteam', place, ev.value)">
 								<option data-for="entry : teams" data-attr-value="it_index" data-attrif-selected="it_index == row.team" data-attrif-disabled="entry.disabled">{{entry.label}}</option>
 							</select>
 							<span class="value" data-if="!row.edit || teams.size == 0">{{row.teamname}}</span>
 						</div>
 						<div class="col-start">
-							<select data-attr-id="row.edit ? 'start' + row.key : ''" data-if="row.edit && starts.size > 0" data-attrif-disabled="row.startlocked" data-attr-desc="row.startlocked ? row.note : 'Where this player starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', place, ev.value)">
+							<select data-attr-id="row.edit ? 'start' + row.key : ''" data-if="row.edit && starts.size > 0" data-attrif-disabled="row.startlock != ''" data-attr-desc="row.startlock != '' ? row.startlock : 'Where this player starts on the map. Random picks a free start when the game starts.'" data-event-change="queue('slotstart', place, ev.value)">
 								<option data-for="entry : starts" data-attr-value="it_index" data-attrif-selected="it_index == row.start" data-attrif-disabled="it_index &lt; starts.size ? entry.disabled : false">{{entry.label}}</option>
 							</select>
 							<span class="value" data-if="!row.edit || starts.size == 0">{{row.startname}}</span>
@@ -87,8 +87,8 @@
 				<select id="presetlist" desc="Your saved presets." data-event-change="queue('presetpick', ev.value)">
 					<option data-for="entry : presetlist" data-attr-value="it_index" data-attrif-selected="it_index == presetpick">{{entry.label}}</option>
 				</select>
-				<button id="presetload" class="mid" desc="Puts the chosen preset into the lobby." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetload')">Load</button>
-				<button id="presetdelete" class="mid" desc="Deletes the chosen preset." data-class-disabled="presetlist.size == 0" data-event-click="queue('presetdelete')">Delete</button>
+				<button id="presetload" class="mid" data-attr-desc="presetlist.size == 0 ? 'No saved presets.' : 'Puts the chosen preset into the lobby.'" data-class-disabled="presetlist.size == 0" data-event-click="queue('presetload')">Load</button>
+				<button id="presetdelete" class="mid" data-attr-desc="presetlist.size == 0 ? 'No saved presets.' : 'Deletes the chosen preset.'" data-class-disabled="presetlist.size == 0" data-event-click="queue('presetdelete')">Delete</button>
 			</div>
 			<div id="notes">
 				<p id="notice" data-if="notice != ''">{{notice}}</p>
@@ -149,7 +149,7 @@
 				<option value="-2" data-if="!hasstyles" data-attrif-selected="computerstyle == -2">None</option>
 			</select></div>
 			<div class="buttons">
-				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" desc="Gives every computer player the AI, the difficulty and the style of this one." data-event-click="queue('computercopy')">Copy To All</button>
+				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" data-attr-desc="cancopy ? 'Gives every computer player the AI, the difficulty and the style of this one.' : 'Only one computer player.'" data-event-click="queue('computercopy')">Copy To All</button>
 				<button id="computer-done" class="mid" data-event-click="queue('computerdone')">Done</button>
 			</div>
 		</div>

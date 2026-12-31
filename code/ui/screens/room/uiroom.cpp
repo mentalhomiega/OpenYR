@@ -193,8 +193,9 @@ std::vector<std::vector<UISettingRow>> UI_Room_Option_Columns(UIRoomSetup const 
 	}
 	for (std::vector<UISettingRow> & column : columns) {
 		for (UISettingRow & row : column) {
-			if (read_only && row.Kind != UISettingRowKind::HEADING) {
+			if (read_only && row.Kind != UISettingRowKind::HEADING && !row.Locked) {
 				row.Locked = true;
+				row.Tip = "Set by the host. " + row.Tip;
 			}
 		}
 		UI_Setting_Rows_Refresh(column, [](SettingCondition) { return(true); });
@@ -565,10 +566,10 @@ bool Register_Structs(Rml::DataModelConstructor & model)
 	row.RegisterMember("side", &UIRoomRow::Side);
 	row.RegisterMember("team", &UIRoomRow::Team);
 	row.RegisterMember("start", &UIRoomRow::Start);
-	row.RegisterMember("sidelocked", &UIRoomRow::SideLocked);
-	row.RegisterMember("colorlocked", &UIRoomRow::ColorLocked);
-	row.RegisterMember("teamlocked", &UIRoomRow::TeamLocked);
-	row.RegisterMember("startlocked", &UIRoomRow::StartLocked);
+	row.RegisterMember("sidelock", &UIRoomRow::SideLock);
+	row.RegisterMember("colorlock", &UIRoomRow::ColorLock);
+	row.RegisterMember("teamlock", &UIRoomRow::TeamLock);
+	row.RegisterMember("startlock", &UIRoomRow::StartLock);
 	row.RegisterMember("sidename", &UIRoomRow::SideName);
 	row.RegisterMember("sidetip", &UIRoomRow::SideTip);
 	row.RegisterMember("colorname", &UIRoomRow::ColorName);
@@ -615,6 +616,7 @@ bool UIRoomViewClass::Bind(Rml::DataModelConstructor & model)
 	live("teams", &Room.Teams);
 	live("starts", &Room.Starts);
 	live("canadd", &Room.CanAdd);
+	live("addtip", &Room.AddTip);
 	live("canremove", &Room.CanRemove);
 	live("removetip", &Room.RemoveTip);
 	live("computeropen", &Room.Computer.Open);

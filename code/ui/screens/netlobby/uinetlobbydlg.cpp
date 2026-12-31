@@ -243,6 +243,7 @@ void UI_Net_Fill_Seats(UINetLobbyState & state, SeatCounts const & seats, int nu
 	state.ExtraSeats = seats.Extra;
 	state.ExtraSeatsMax = seats.ExtraMax;
 	state.CanAddComputer = state.Host && seats.ComputersMax + seats.ExtraMax - seats.Extra > Session.Options.AIPlayers && !seats.HumansOnly;
+	state.AddProblem = seats.HumansOnly ? "No computer players in this mode." : "No free seats.";
 	state.SeatFree = playing < seats.Total;
 	state.SeatNote.clear();
 	int const open_ground = Open_Ground_Starts(numbered_starts, playing);
@@ -299,6 +300,7 @@ void UI_Net_Show_Layout(UINetLobbyState & state, LobbyLayoutType const & layout,
 	}
 	state.Computers.clear();
 	state.CanAddComputer = false;
+	state.AddProblem = UI_ROOM_SET_BY_MAP;
 	state.ModeTip += (state.ModeTip.empty() ? "" : " ") + std::string("The people share a team against the computer players the map seats.");
 	Log_Layout(state, layout, room);
 }
