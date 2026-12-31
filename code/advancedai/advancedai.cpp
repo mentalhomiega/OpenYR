@@ -84,6 +84,12 @@ void AdvancedAIClass::AI(void)
 			Army.Scout(House, Knowledge);
 			break;
 
+		case 11:
+			if (round % 3 == 0) {
+				Army.Take_Structures(House, Knowledge);
+			}
+			break;
+
 		case 12:
 			if (round % 5 < RecruiterClass::KIND_COUNT) {
 				Recruiter.Rank(House, Knowledge, Army.Current_Plan(House), static_cast<RecruiterClass::KindType>(round % 5), Reach_Wanted());

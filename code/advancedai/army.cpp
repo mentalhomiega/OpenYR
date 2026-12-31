@@ -1158,7 +1158,7 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 			continue;
 		}
 		auto const has = [&](SquadType const & entry) { return(std::binary_search(entry.Engineers.begin(), entry.Engineers.end(), static_cast<int>(soldier.ID))); };
-		if (squad != NULL ? has(*squad) : std::none_of(Squads.begin(), Squads.end(), has)) {
+		if (squad != NULL ? has(*squad) : std::none_of(Squads.begin(), Squads.end(), has) && !Neutral.Is_Under_Way(soldier.ID)) {
 			engineers.push_back(&soldier);
 		}
 	}
@@ -1169,7 +1169,8 @@ ArmyClass::SoldiersType ArmyClass::Engineers_Of(HouseClass const & house, SquadT
 TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 {
 	AttackPlanType const * const plan = Current_Plan(house);
-	if (!IsInCommand || IsMarooned || plan == NULL || static_cast<int>(Engineers_Of(house, NULL).size()) >= plan->Engineers || house.Available_Money() < 2 * POOR) {
+	int const wanted = plan == NULL || IsMarooned ? 0 : plan->Engineers;
+	if (!IsInCommand || static_cast<int>(Engineers_Of(house, NULL).size()) >= std::max(wanted, Neutral.Wants_Engineer() && house.UnitFactories > 0 ? 1 : 0) || house.Available_Money() < 2 * POOR) {
 		return(NULL);
 	}
 	InfantryTypeClass const * choice = NULL;
@@ -2282,6 +2283,14 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 		} else {
 			Go(*craft, choice->Place, true);
 		}
+	}
+}
+
+
+void ArmyClass::Take_Structures(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	if (IsInCommand) {
+		Neutral.Take(house, knowledge, Engineers_Of(house, NULL));
 	}
 }
 

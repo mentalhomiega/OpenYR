@@ -126,6 +126,9 @@ Every power is aimed by what it does and what the house has seen, not by its nam
 
 Powers with `SW.AITargeting=None` are left alone, as their author asks for it.
 
+## Engineers and spies
+
+- An engineer takes structures of nobody that need one, such as oil derricks, in the part of the map the house has looked at. Those that make money count up to 60 cells from the base, others up to 35. Structures that a known enemy watches, or that are nearer to a known enemy structure than to the base, are left alone. Two engineers at most are under way, and one that did not arrive is followed by another after 4 minutes.
 ## Weapons that hit friends
 
 A shot that strikes an area of a cell or more is not fired at a target on the ground when it would take too much from the shooter's own side. The computer player adds up the credits it takes from each object in its [`CellSpread`](/keys/cellspread/), at that object's distance. An aircraft, and a weapon of 9 cells or more, has to take three times as much from the enemies as from friends; any other weapon has to take at least as much. Friends whom the warhead spares, by [`AffectsAllies`](/keys/affectsallies/) or [`AffectsOwner`](/keys/affectsowner/#scope-warheadtype), do not count, and base defenses always fire.
