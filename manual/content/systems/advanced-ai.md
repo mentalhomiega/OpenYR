@@ -76,7 +76,7 @@ Each type is rated by how well its price trades against the enemies on the recor
 
 When the best vehicle is rated 30 percent better than the best soldier, or the other way round, the money goes to the better one: the other factories wait while there is less at hand than the better ones spend in 4 minutes. Otherwise soldiers on foot are at most 40 percent of the army once there is a war factory, 70 percent with more than 10,000 credits, and any part of it with more than 12,000. A type trades at 400 percent at best, which is also what counts against an enemy that cannot harm it. For a type that flies, such an enemy counts as an even trade. A house makes no aircraft once its best type destroyed clearly less than it cost, unless its army cannot walk to the enemy.
 
-A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for half of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
+A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for 15 percent of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
 
 Some weapons count by other rules:
 

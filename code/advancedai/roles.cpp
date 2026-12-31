@@ -95,7 +95,7 @@ static bool Calls_Aircraft(TechnoTypeClass const & type, TechnoTypeClass const &
 
 
 // The share of a fight a soldier who can dig in is dug in, in percent. The rest it walks.
-constexpr int DUG_IN_SHARE = 50;
+constexpr int DUG_IN_SHARE = 15;
 
 
 // Whether the type fires its weapon for digging in only while it is dug in, or deployed as a vehicle calls it. One that becomes another type then is not meant.
