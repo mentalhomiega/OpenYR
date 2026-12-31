@@ -72,6 +72,8 @@
 	flex: 0 0 auto;
 	width: 126dp;
 	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	margin-right: 8dp;
 }
 
@@ -79,6 +81,8 @@
 {
 	flex: 1 1 0;
 	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 	margin-right: 8dp;
 }
 
