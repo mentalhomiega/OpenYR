@@ -5878,6 +5878,10 @@ int HouseClass::AI_Building(void)
 		}
 
 		if (!AI_Build_Defense(nodeid, cells)) {
+			// Its planner would ask for the same defense again, and for nothing after it.
+			if (!tower_node && Is_Advanced_AI() && AdvancedAI != nullptr) {
+				AdvancedAI->Note_No_Defense();
+			}
 
 			/*
 			 * A wall tower node is deleted twice, so the node that follows it goes

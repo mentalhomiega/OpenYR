@@ -271,9 +271,9 @@ bool BasePlannerClass::Is_Too_Far(Cell const & ore) const
 }
 
 
-bool BasePlannerClass::Has_No_Place(BuildingTypeClass const & type) const
+bool BasePlannerClass::Has_No_Place(int type) const
 {
-	return(std::any_of(NoPlace.begin(), NoPlace.end(), [&](NoPlaceType const & entry) { return(entry.Type == type.HeapID && Frame - entry.Frame < NO_PLACE_FRAMES); }));
+	return(std::any_of(NoPlace.begin(), NoPlace.end(), [&](NoPlaceType const & entry) { return(entry.Type == type && Frame - entry.Frame < NO_PLACE_FRAMES); }));
 }
 
 
@@ -605,7 +605,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		ChoiceType choice;
 		BuildingTypeClass const * type = First_Step_To(house, wanted, holdings);
 		bool const under_way = type != NULL && std::find(holdings.InProduction.begin(), holdings.InProduction.end(), type->Fetch_Heap_ID()) != holdings.InProduction.end();
-		if (type != NULL && !under_way && !Has_No_Place(*type)) {
+		if (type != NULL && !under_way && !Has_No_Place(type->HeapID)) {
 			choice.Type = type->Fetch_Heap_ID();
 			choice.Reason = reason;
 			choice.IsUrgent = urgent;
@@ -656,8 +656,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 			choice = step(type, reason, urgent);
 		}
 	};
+	bool const may_guard = holdings.Defenses < limit && !Has_No_Place(STRUCT_NONE);
 	auto guard = [&](bool needed, char const * reason) {
-		if (choice.Reason == NULL && needed && holdings.Defenses < limit) {
+		if (choice.Reason == NULL && needed && may_guard) {
 			choice = defense(reason);
 		}
 	};
@@ -758,7 +759,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	BuildingTypeClass const * next = NULL;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const * type = BuildingTypes[index];
-		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
+		if (house.May_Plan_Structure(*type) && !Has_No_Place(type->HeapID) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
 			&& type->Raw_Cost() <= money && (next == NULL || type->Raw_Cost() < next->Raw_Cost()) && house.Can_Build_By_The_Rules(*type)) {
 			next = type;
 		}
