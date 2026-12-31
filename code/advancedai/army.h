@@ -172,6 +172,7 @@ class ArmyClass
 			int MetWorth = 0;		// The most enemies its assault had around it at one time, in credits.
 			int ExpectedWorth = 0;	// What it reckoned to meet at the target.
 			int Surprise = 100;		// The enemies it reckons with there against these, in percent.
+			int Doubt = 100;		// How much of the guess at unseen enemies counted when it set out, in percent.
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
 
@@ -193,6 +194,7 @@ class ArmyClass
 				stream.Serialize(MetWorth);
 				stream.Serialize(ExpectedWorth);
 				stream.Serialize(Surprise);
+				stream.Serialize(Doubt);
 				stream.Serialize(IsFlying);
 				stream.Serialize(IsLate);
 				if (stream.Is_Loading()) {

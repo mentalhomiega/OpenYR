@@ -232,6 +232,13 @@ constexpr int Bold_Surprise(int surprise, int rounds)
 }
 
 
+// How much of the guess at an unseen army still counts after some rounds of patience, in percent. Enemies with such an army would have come by then.
+constexpr int Doubt_After_Waiting(int rounds)
+{
+	return(std::clamp(4 - rounds, 0, 2) * 50);
+}
+
+
 // Whether an attack has lost so many that the rest should save itself, unless it is clearly ahead. A small group is not worth the way back.
 constexpr bool Is_Spent(int left, int strength, int odds)
 {

@@ -128,6 +128,7 @@ void Test_Learning(void)
 void Test_Unseen(void)
 {
 	using AdvancedAIRules::Unseen_Defenders;
+	Check(AdvancedAIRules::Doubt_After_Waiting(0) == 100 && AdvancedAIRules::Doubt_After_Waiting(2) == 100 && AdvancedAIRules::Doubt_After_Waiting(3) == 50 && AdvancedAIRules::Doubt_After_Waiting(9) == 0, "the guess at an unseen army fades from the third round of waiting on");
 	Check(Unseen_Defenders(0, 10000) == 8000 && Unseen_Defenders(5000, 10000) == 4000, "of an enemy army nobody met yet, a part is still unseen");
 	Check(Unseen_Defenders(10000, 10000) == 0 && Unseen_Defenders(20000, 10000) == 0, "an enemy army known to be large holds nothing more");
 
