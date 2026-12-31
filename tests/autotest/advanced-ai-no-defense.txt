@@ -1,0 +1,11 @@
+; The advanced Computer AI plays by rules in which its base defenses need the Battle Lab. It leaves them out for a while and builds the rest of its base,
+; the Battle Lab too.
+; Expected with ComputerAI=Advanced: a "builds GATECH" line, and a few "builds a defense" lines, not hundreds.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/advanced-ai-no-defense.txt -AICountries 0 -Seconds 240 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* builds|census |Exception"
+5 rules advanced-ai-no-defense.ini
+20 own GAPOWR 60 24
+21 own GAPOWR 64 24
+24 own GAPOWR 60 30
+25 own GAPOWR 64 30
+14000 census
+14010 quit

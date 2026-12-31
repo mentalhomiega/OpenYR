@@ -12,7 +12,9 @@
 #include "helperthreads.h"
 #include "pointerids.h"
 
+#include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -76,36 +78,50 @@ class SavePartsClass
 	public:
 		// Collects the part. The table is for SavePartClass::Number. False when the part could not be collected.
 		typedef std::function<bool(SavePartClass & part, PointerIDTable & table)> Collector;
+		typedef std::chrono::steady_clock Clock;
 
 		void Add(Collector collect)
 		{
 			Collectors.push_back(std::move(collect));
+			Parts.emplace_back();
 		}
 
-		// Collects every part added, on this thread and that many others. False when one of them failed.
-		bool Collect(int helpers)
+		// Collects the parts that are left, on this thread and that many others, and begins none after that time but at least one.
+		// The game may do other things between two calls as long as it changes nothing that the parts hold. False when a part
+		// failed, now or before.
+		bool Collect(int helpers, Clock::time_point until = Clock::time_point::max())
 		{
-			Parts.clear();
-			Parts.resize(Collectors.size());
-			std::atomic<std::size_t> next = 0;
-			std::atomic<bool> whole = true;
+			if (Is_Collected()) {
+				return(IsWhole);
+			}
+			std::atomic<std::size_t> next = Collected;
+			std::atomic<bool> whole = IsWhole;
 
 			HelperThreadsClass::Shared().Run(helpers, [&]() {
 				try {
 					PointerIDTable table;
-					for (std::size_t index = next++; index < Parts.size() && whole; index = next++) {
+					for (std::size_t index = next++; index < Parts.size(); index = next++) {
 						table.Restart();
-						if (!Collectors[index](Parts[index], table)) {
+						if (whole && !Collectors[index](Parts[index], table)) {
 							whole = false;
+						}
+						if (until != Clock::time_point::max() && Clock::now() >= until) {
+							break;
 						}
 					}
 				} catch (std::bad_alloc const &) {
 					whole = false;
 				}
 			});
-			Collectors.clear();
-			return(whole);
+			Collected = std::min(next.load(), Parts.size());
+			IsWhole = whole;
+			if (Is_Collected()) {
+				Collectors.clear();
+			}
+			return(IsWhole);
 		}
+
+		bool Is_Collected(void) const {return(!IsWhole || Collected >= Parts.size());}
 
 		// The bytes of one part, by its place among those added. Join leaves none.
 		std::size_t Size_Of(std::size_t index) const {return(Parts[index].Bytes.size());}
@@ -129,9 +145,12 @@ class SavePartsClass
 				part = SavePartClass();
 			}
 			Parts.clear();
+			Collected = 0;
 		}
 
 	private:
 		std::vector<Collector> Collectors;
 		std::vector<SavePartClass> Parts;
+		std::size_t Collected = 0;				// The parts before this one are collected.
+		bool IsWhole = true;
 };

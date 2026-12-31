@@ -522,7 +522,7 @@ void SlaveManagerClass::Wake_Up(void)
 /// <summary>
 /// Moves the miner itself (SlaveManagerClass::Update, 0x6AFD60): a woken mobile miner drives to
 /// the ore within SlaveMinerLongScan and deploys beside it, and a deployed miner whose ore within
-/// SlaveMinerShortScan has run out packs up and drives to new ore at least SlaveMinerScanCorrection away.
+/// SlaveMinerShortScan has run out packs up when that brings it more than SlaveMinerScanCorrection closer to new ore.
 /// </summary>
 void SlaveManagerClass::Miner_AI(void)
 {
@@ -662,11 +662,12 @@ void SlaveManagerClass::Miner_Working(void)
 	}
 	Cell const ore = Find_Ore(EconomyRules::Harvester_Cells(Owner->TClass->HarvesterLongScan, Rule->SlaveMinerLongScan));
 	Cell const spot = ore != CELL_NONE ? Deploy_Cell(ore) : CELL_NONE;
-	Cell const here = Dock_Cell();
+	Cell const here = Owner->Get_Cell();
 	// Harvester.ScanCorrection (Ares): the structure type's own distance that is not worth the move.
 	int const type_correction = Owner->RTTI == RTTI_BUILDING ? static_cast<BuildingClass const *>(Owner)->Class->HarvesterScanCorrection : -1;
 	int const correction = EconomyRules::Harvester_Cells(type_correction, Rule->SlaveMinerScanCorrection);
-	if (spot == CELL_NONE || std::max(std::abs(spot.X - here.X), std::abs(spot.Y - here.Y)) <= correction) {
+	// The move has to bring the miner more than the correction closer to the ore (0x6B00EB-0x6B01BF).
+	if (spot == CELL_NONE || correction + spot.Gamemd_Distance_To(ore) >= here.Gamemd_Distance_To(ore)) {
 		Release_Slaves();
 		return;
 	}

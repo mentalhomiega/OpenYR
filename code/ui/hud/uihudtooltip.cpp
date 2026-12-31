@@ -30,23 +30,24 @@ namespace
 {
 
 // The model: the text's lines, and the CSS lengths and colors that place and draw them for the frame.
+// The document reads them as it loads, before the first update fills them, so none starts empty.
 struct UIHudTooltipState
 {
 	bool Shown = false;
 	std::vector<std::string> Rows;
-	std::string Left;
-	std::string Top;
-	std::string Width;
-	std::string Height;
-	std::string TextLeft;
-	std::string TextTop;
-	std::string Hang;		// How far the lines after the first start left of the first.
-	std::string FontSize;
-	std::string Unit;		// One pixel of the game's frame: the width of the frame's lines.
-	std::string Color;
-	std::string Fill;
-	std::string Border;
-	std::string Shade;
+	std::string Left = "0px";
+	std::string Top = "0px";
+	std::string Width = "0px";
+	std::string Height = "0px";
+	std::string TextLeft = "0px";
+	std::string TextTop = "0px";
+	std::string Hang = "0px";		// How far the lines after the first start left of the first.
+	std::string FontSize = "1px";
+	std::string Unit = "1px";		// One pixel of the game's frame: the width of the frame's lines.
+	std::string Color = "transparent";
+	std::string Fill = "transparent";
+	std::string Border = "transparent";
+	std::string Shade = "transparent";
 };
 
 

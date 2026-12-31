@@ -1,0 +1,129 @@
+/*******************************************************************************
+ *                                O P E N  T S
+ *******************************************************************************
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ * Copyright 2026 OpenTS contributors
+ *
+ * See LICENSE.md for applicable additional terms and warranty disclaimers.
+ ******************************************************************************/
+
+/* A mission's briefing in the modern menu style, opened during the mission or before it starts. The window is as tall as
+   the text needs, up to the height that leaves the game in view round it; a longer text scrolls. The classic style keeps
+   the paged screen of restate.rml. */
+body.dlg-briefing #backdrop
+{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+body.dlg-briefing #reveal
+{
+	flex: none;
+	width: 820dp;
+	height: auto;
+	margin: 0;
+}
+
+body.dlg-briefing #chrome
+{
+	height: auto;
+}
+
+body.dlg-briefing #content
+{
+	padding: 24dp 32dp 28dp 32dp;
+}
+
+#mission
+{
+	margin-bottom: var(--gap-3);
+	line-height: 30dp;
+	font-size: 22dp;
+	font-weight: bold;
+	color: var(--t-text-hot);
+}
+
+#briefing
+{
+	min-height: 120dp;
+	max-height: 456dp;
+	border-width: 0;
+	background-color: transparent;
+}
+
+/* Reading text: larger than a form's, with room between the lines. */
+#briefing .item
+{
+	height: auto;
+	padding: 0 20dp 0 0;
+	border-width: 0;
+	line-height: 24dp;
+	font-size: 16dp;
+	white-space: normal;
+	word-break: break-word;
+	color: var(--t-text);
+}
+
+#briefing .item:hover
+{
+	background-color: transparent;
+}
+
+#briefing .item.opens
+{
+	margin-top: var(--gap-4);
+}
+
+#briefing .item.unspaced .text
+{
+	word-break: break-all;
+}
+
+/* An objective stands in its own box with a bar at its left and a bold mark, so it is found by shape and weight. */
+#briefing .item.objective
+{
+	display: flex;
+	margin: var(--gap-2) 20dp 0 0;
+	padding: 7dp 14dp 7dp 14dp;
+	border-left: 3dp var(--t-accent);
+	background-color: var(--t-field);
+	color: var(--t-text-hot);
+}
+
+#briefing .item.objective.opens
+{
+	margin-top: var(--gap-4);
+}
+
+#briefing .label
+{
+	flex: none;
+	margin-right: 10dp;
+	font-weight: bold;
+	white-space: nowrap;
+	color: var(--t-caption);
+}
+
+#briefing .text
+{
+	display: block;
+}
+
+#briefing .objective .text
+{
+	flex: 1 1 0;
+}
+
+body.dlg-briefing #buttons
+{
+	display: flex;
+	height: var(--btn-big);
+	margin-top: var(--gap-4);
+}
+
+body.dlg-briefing #buttons button
+{
+	position: static;
+	width: var(--btn-wide-w);
+}

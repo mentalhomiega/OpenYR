@@ -286,6 +286,8 @@ RulesClass::RulesClass(void) :
 	IsCombatAlertUseFeedbackVoice(true),
 	IsCombatAlertUseAttackVoice(true),
 	IsCombatAlertUseEVA(true),
+	IsRepairBaseNodes(false),
+	IsPromoteIncludeSpawns(false),
 	IsOpenToppedIgnoreRangefinding(false),
 	IsOpenToppedUseTransportRangeModifiers(false),
 	IsOpenToppedCheckTransportDisableWeapons(false),
@@ -2221,6 +2223,7 @@ bool RulesClass::General(CCINIClass const & ini)
 {
 	static char const * const GENERAL = "General";
 
+	IsRepairBaseNodes = ini.Get_Bool("Basic", "RepairBaseNodes", IsRepairBaseNodes);
 	if (ini.Is_Present(GENERAL)) {
 		LargeVisceroid = TGet_Class(ini, GENERAL, "LargeVisceroid", LargeVisceroid);
 		IronCurtainInvokeAnim = TGet_Class(ini, GENERAL, "IronCurtainInvokeAnim", IronCurtainInvokeAnim);
@@ -2555,6 +2558,7 @@ bool RulesClass::General(CCINIClass const & ini)
 		if (ini.Is_Present(GENERAL, "PlayerAttackMoveTargetingDelay")) {
 			PlayerAttackMoveTargetingDelay = std::max(0, ini.Get_Int(GENERAL, "PlayerAttackMoveTargetingDelay", 0));
 		}
+		IsPromoteIncludeSpawns = ini.Get_Bool(GENERAL, "Promote.IncludeSpawns", IsPromoteIncludeSpawns);
 		IsOpenToppedIgnoreRangefinding = ini.Get_Bool(GENERAL, "OpenTopped.IgnoreRangefinding", IsOpenToppedIgnoreRangefinding);
 		IsOpenToppedUseTransportRangeModifiers = ini.Get_Bool(GENERAL, "OpenTopped.UseTransportRangeModifiers", IsOpenToppedUseTransportRangeModifiers);
 		IsOpenToppedCheckTransportDisableWeapons = ini.Get_Bool(GENERAL, "OpenTopped.CheckTransportDisableWeapons", IsOpenToppedCheckTransportDisableWeapons);
@@ -4618,6 +4622,8 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(AttackPlans);
 		stream.Serialize(AdvancedAIOrders);
+		stream.Serialize(IsRepairBaseNodes);
+		stream.Serialize(IsPromoteIncludeSpawns);
 	}
 }
 

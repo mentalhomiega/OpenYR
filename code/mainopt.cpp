@@ -124,7 +124,7 @@ void Main_Options_Dialog(void)
 
 	// The classic menu style shows the options as the one page Yuri's Revenge has.
 	if (Classic_Options_Page()) {
-		Options.Save_Settings();
+		UI_Settings_Save();
 		GameActive = old_game_active;
 		return;
 	}
@@ -157,7 +157,7 @@ void Main_Options_Dialog(void)
 				break;
 
 			default:
-				Options.Save_Settings();
+				UI_Settings_Save();
 				GameActive = old_game_active;
 				return;
 		}

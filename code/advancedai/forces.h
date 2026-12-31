@@ -18,6 +18,7 @@
 
 class BuildingClass;
 class FootClass;
+class HouseClass;
 class KnowledgeClass;
 class TechnoClass;
 
@@ -28,6 +29,9 @@ namespace AdvancedAIForces
 
 TechnoClass * Techno_By_ID(int id);
 BuildingClass * Building_By_ID(int id);
+
+// Whether an object of the house is on the map and does what it is told. One in a frenzy does not, as it takes no orders from a person either.
+bool Takes_Orders(HouseClass const & house, TechnoClass const & techno);
 
 int Health_Percent(TechnoClass const & techno);
 

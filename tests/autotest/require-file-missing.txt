@@ -1,0 +1,6 @@
+; requirefile ends a script whose mod or mission pack is not installed before its mission loads.
+; Expected: "AUTOTEST skipped: the file NOSUCH.MAP is not installed", exit code 0, and no step played.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/require-file-missing.txt -Seconds 60 -Filter "AUTOTEST skipped|AUTOTEST   where|Exception"
+0 requirefile NOSUCH.MAP
+5 where *
+10 quit

@@ -783,6 +783,8 @@ void TeleportLocomotionClass::Start_Warp(void)
 	}
 	if (!foot->IsInLimbo) {
 		foot->Look();
+		// The object picks up a crate on the cell it lands on (TeleportLocomotionClass::Process, 0x71972E).
+		Map[landing].Goodie_Check(foot);
 	}
 }
 

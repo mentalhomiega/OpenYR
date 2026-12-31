@@ -49,6 +49,9 @@ void Spawner_Resume_Stock_Mode(void);
 // player has been told why, and leaves the menus as they were.
 bool Spawner_Play_Replay(char const * path, bool & gameloaded);
 
+// The launch file's entry that names the port of this machine where the match serves late spectators to the CnCNet lobby.
+inline char const * Spawner_Late_Spectator_Key(void) { return("LateSpectatorPort"); }
+
 // Watches the match that runs on another machine, in the same way. Nobody is told anything when the player cancels.
 bool Spawner_Watch_Live(std::string const & host, unsigned short port, bool & gameloaded);
 

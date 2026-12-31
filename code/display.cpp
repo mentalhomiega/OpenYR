@@ -4246,8 +4246,11 @@ void DisplayClass::Serialize(SaveStreamClass & stream)
 	// Layer -- the display layers are shared, and Load and Save carry them through their own
 	// persistence.
 	Dump_Mark(stream, "Display class");
-	stream.Serialize(ZoneCell);
-	stream.Serialize(ZoneOffset);
+	// The placement cursor is the player's view and no part of the game state.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(ZoneCell);
+		stream.Serialize(ZoneOffset);
+	}
 
 	// CursorSize -- it names a scratch list local to Set_Cursor_Shape whose address means nothing
 	// in a fresh process, and the placement cursor is laid down again the moment the pending

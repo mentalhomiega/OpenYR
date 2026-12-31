@@ -1,0 +1,41 @@
+; One Air Force Command (GAAIRC) at 60,40 has its four pads taken by Harriers (ORCA, AirportBound=yes). A second one stands at 70,40
+; while a fifth Harrier is ordered, and it is blown up before the Harrier is finished. gamemd's BuildingClass::KickOutUnit (0x443C60)
+; releases no AirportBound aircraft without a free pad, so its production is abandoned and the money comes back. Before the fix the
+; Harrier flew in from the map edge and had nowhere to land.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/aircraft-no-free-pad.txt -Uncapped -Filter "AUTOTEST|refunding|rejected|Exception"
+; Expected: "refunding money" in the log, four Harriers to the end, all at the airfield, and the credits back at their value from before the order.
+20 rules aircraft-two-airfields.ini
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+300 own GAPOWR 56 40
+301 own GAPOWR 56 43
+302 own GAPOWR 56 46
+310 own GAAIRC 60 40
+400 produce ORCA
+500 produce ORCA
+600 produce ORCA
+700 produce ORCA
+900 where ORCA
+910 credits 5000
+920 own GAAIRC 70 40
+930 produce ORCA
+935 blast Super:100000 71 41
+940 where GAAIRC
+960 where ORCA
+961 houses
+980 where ORCA
+981 houses
+1000 where ORCA
+1001 houses
+1050 where ORCA
+1051 houses
+1100 where ORCA
+1101 houses
+1200 where ORCA
+1201 houses
+1300 where ORCA
+1301 houses
+1500 where ORCA
+1501 houses
+1510 quit

@@ -78,6 +78,9 @@ bool Room_Has(UIRoomSetup const & setup, RoomOptionType const & option)
 	if (option.Number == &UIRoomOptions::ExtraSeats) {
 		return(setup.SeatsRow);
 	}
+	if (option.Switch == &UIRoomOptions::UnlimitedSpectators && !setup.UnlimitedRow) {
+		return(false);
+	}
 	return(option.Group != RoomGroup::SPECTATORS || setup.LateRow);
 }
 

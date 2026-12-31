@@ -129,6 +129,20 @@ It shows only what the player can know:
 The colour's name is the one the lobby gives it, in every player colour view, so players can use it when they talk to each
 other. The square beside it has the colour this machine draws the house in.
 
+## Briefing window
+
+`code/ui/screens/briefing` shows a mission's briefing in the modern menu style: from Restate Briefing, from the classic
+sidebar's briefing button, and before a mission that opens with its written briefing (Red Alert 2's). `Show_Text` in
+`code/restate.cpp` picks between it and the paged screen of the classic style (`code/ui/screens/restate`). Restate Briefing
+leaves the mission on the screen behind the window and Back leads to the pause menu again; before a mission the button reads
+Start.
+
+`UI_Briefing_Rows` splits the text into lines. A line that starts with "Objective", or with a number and a mark ("1.", "1)",
+"1:"), gets the objective's box, with the mark set apart in bold; no other line is taken for one. Text with Chinese or
+Japanese letters may break anywhere, since it has no spaces to break at. The window is as tall as its text needs up to a
+limit, and the text scrolls beyond it (a `scroll` list, so the keys work as in the Keys window). `mission-briefing-window.txt`
+checks it.
+
 ## Mission score
 
 `code/ui/screens/missionscore` is the score of a won campaign mission in the modern menu style. `ScoreClass::Presentation`

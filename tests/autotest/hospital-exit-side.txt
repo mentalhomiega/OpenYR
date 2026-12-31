@@ -1,0 +1,13 @@
+; A hurt GI enters a Hospital=yes structure (CAHOSP, hospital-exit-side.ini). gamemd's BuildingClass::FindExitCell tries the cells south
+; of a hospital first (0x44F31D), and the healed soldier guards the area (0x444D20).
+; Expected: the GI ends at 61,30, south of the hospital, on Guard Area. Before the fix it ended at 64,25 on Guard.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/hospital-exit-side.txt -Seconds 120 -Uncapped -Filter "AUTOTEST|Exception"
+20 rules hospital-exit-side.ini
+30 command CenterBase
+100 own CAHOSP 62 26
+110 own E1 56 30
+120 hurt E1 5
+150 clickon E1 62 26
+200 sample E1 5
+700 where E1
+720 quit

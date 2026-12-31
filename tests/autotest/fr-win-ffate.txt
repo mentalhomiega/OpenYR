@@ -1,0 +1,958 @@
+; Foehn 11: THE LOOM OF FATE [FFATE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-ffate.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FFATE.MAP -Campaign -Width 640 -Height 480 -Seconds 815 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CACRYO, FENGINEER, UNDER.
+; Expected: "Game end: ... win" by 01000294 near frame 24605, with no "wait timed out".
+0 requirefile FFATE.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1050 selectany CACRSSX 209 57
+1050 strikeobj NAPSYB 325 168 2 all
+1080 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+1080 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+1200 produce FENGINEER
+1440 forceshield UNDER 200
+1500 strikeobj NAPSYB 325 168 2 all
+1560 produce FENGINEER
+1560 forceshield UNDER 200
+1680 forceshield FENGINEER 200
+1680 forceshield UNDER 200
+1710 move SEITAAD 268 163
+1710 move E2 268 163
+1710 move DESOR 268 163
+1710 move CLAIR 268 163
+1710 move OLTANK4 268 163
+1710 move SCRG 268 163
+1710 move CYBO 268 163
+1800 forceshield FENGINEER 200
+1800 forceshield UNDER 200
+1920 forceshield FENGINEER 200
+1920 forceshield UNDER 200
+1920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+1950 strikeobj NAPSYB 325 168 2 all
+1980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2040 forceshield FENGINEER 200
+2040 forceshield UNDER 200
+2040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2040 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+2100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2160 forceshield FENGINEER 200
+2160 forceshield UNDER 200
+2160 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2280 forceshield FENGINEER 200
+2280 forceshield UNDER 200
+2340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2400 forceshield FENGINEER 200
+2400 forceshield UNDER 200
+2400 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2400 strikeobj NAPSYB 325 168 2 all
+2460 produce FENGINEER
+2460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2520 forceshield FENGINEER 200
+2520 forceshield UNDER 200
+2520 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2610 move SEITAAD 268 163
+2610 move E2 268 163
+2610 move DESOR 268 163
+2610 move CLAIR 268 163
+2610 move OLTANK4 268 163
+2610 move SCRG 268 163
+2610 move CYBO 268 163
+2640 forceshield FENGINEER 200
+2640 forceshield UNDER 200
+2700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2700 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+2760 forceshield FENGINEER 200
+2760 forceshield UNDER 200
+2760 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2820 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2850 strikeobj NAPSYB 325 168 2 all
+2880 forceshield FENGINEER 200
+2880 forceshield UNDER 200
+2880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+2940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3000 forceshield FENGINEER 200
+3000 forceshield UNDER 200
+3000 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3120 forceshield FENGINEER 200
+3120 forceshield UNDER 200
+3120 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3240 forceshield FENGINEER 200
+3240 forceshield UNDER 200
+3240 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3300 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3300 strikeobj NAPSYB 325 168 2 all
+3360 produce FENGINEER
+3360 forceshield FENGINEER 200
+3360 forceshield UNDER 200
+3360 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3420 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3480 forceshield FENGINEER 200
+3480 forceshield UNDER 200
+3480 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3510 move SEITAAD 268 163
+3510 move E2 268 163
+3510 move DESOR 268 163
+3510 move CLAIR 268 163
+3510 move OLTANK4 268 163
+3510 move SCRG 268 163
+3510 move CYBO 268 163
+3540 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3600 forceshield FENGINEER 200
+3600 forceshield UNDER 200
+3600 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3660 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3720 forceshield FENGINEER 200
+3720 forceshield UNDER 200
+3720 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3750 strikeobj NAPSYB 325 168 2 all
+3780 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3780 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+3840 forceshield FENGINEER 200
+3840 forceshield UNDER 200
+3840 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3900 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+3960 forceshield FENGINEER 200
+3960 forceshield UNDER 200
+3960 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4020 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4020 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4080 forceshield FENGINEER 200
+4080 forceshield UNDER 200
+4080 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4080 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4080 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+4140 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4140 killhouse PS_CN_House 3 CACRYO CALAB CAVHNG NAPSYB
+4140 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4200 forceshield FENGINEER 200
+4200 forceshield UNDER 200
+4200 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4200 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4200 strikeobj NAPSYB 325 168 2 all
+4260 produce FENGINEER
+4260 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4260 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4320 forceshield FENGINEER 200
+4320 forceshield UNDER 200
+4320 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4380 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4380 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+4410 move SEITAAD 268 163
+4410 move E2 268 163
+4410 move DESOR 268 163
+4410 move CLAIR 268 163
+4410 move OLTANK4 268 163
+4410 move SCRG 268 163
+4410 move CYBO 268 163
+4440 forceshield FENGINEER 200
+4440 forceshield UNDER 200
+4440 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4440 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4500 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4560 forceshield FENGINEER 200
+4560 forceshield UNDER 200
+4560 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4560 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4620 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4620 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4650 strikeobj NAPSYB 325 168 2 all
+4680 forceshield FENGINEER 200
+4680 forceshield UNDER 200
+4680 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4680 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4740 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4740 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+4800 forceshield FENGINEER 200
+4800 forceshield UNDER 200
+4800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4860 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4920 forceshield FENGINEER 200
+4920 forceshield UNDER 200
+4920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+4980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5040 forceshield FENGINEER 200
+5040 forceshield UNDER 200
+5040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5100 strikeobj NAPSYB 325 168 2 all
+5160 produce FENGINEER
+5160 forceshield FENGINEER 200
+5160 forceshield UNDER 200
+5220 killhouse PS2_House 3 CACRYO CALAB CAVHNG NAPSYB
+5220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5280 forceshield FENGINEER 200
+5280 forceshield UNDER 200
+5310 move SEITAAD 268 163
+5310 move E2 268 163
+5310 move DESOR 268 163
+5310 move CLAIR 268 163
+5310 move OLTANK4 268 163
+5310 move SCRG 268 163
+5310 move CYBO 268 163
+5340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5400 forceshield FENGINEER 200
+5400 forceshield UNDER 200
+5401 waittrigger 01000165 3026
+5435 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5435 strikeobj NAPSYB 90 205 2 all
+5495 forceshield FENGINEER 200
+5495 forceshield UNDER 200
+5495 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5555 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5585 move SEITAAD 318 178
+5585 move E2 318 178
+5585 move DESOR 318 178
+5585 move CLAIR 318 178
+5585 move OLTANK4 318 178
+5585 move SCRG 318 178
+5585 move CYBO 318 178
+5615 forceshield FENGINEER 200
+5615 forceshield UNDER 200
+5615 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5675 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5735 forceshield FENGINEER 200
+5735 forceshield UNDER 200
+5795 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5796 waittrigger 01000167 3056
+5800 forceshield FENGINEER 200
+5800 forceshield UNDER 200
+5800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5800 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+5800 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+5830 strikeobj NAPSYB 90 205 2 all
+5860 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5920 forceshield FENGINEER 200
+5920 forceshield UNDER 200
+5920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+5980 produce FENGINEER
+5980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6040 forceshield FENGINEER 200
+6040 forceshield UNDER 200
+6040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6130 capture FENGINEER 349 197 1
+6160 forceshield FENGINEER 200
+6160 forceshield UNDER 200
+6160 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6280 forceshield FENGINEER 200
+6280 forceshield UNDER 200
+6280 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6280 strikeobj NAPSYB 90 205 2 all
+6340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6400 forceshield FENGINEER 200
+6400 forceshield UNDER 200
+6400 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6430 move SEITAAD 318 178
+6430 move E2 318 178
+6430 move DESOR 318 178
+6430 move CLAIR 318 178
+6430 move OLTANK4 318 178
+6430 move SCRG 318 178
+6430 move CYBO 318 178
+6460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6460 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+6520 forceshield FENGINEER 200
+6520 forceshield UNDER 200
+6520 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6580 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+6640 forceshield FENGINEER 200
+6640 forceshield UNDER 200
+6700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6730 capture FENGINEER 349 197 1
+6730 strikeobj NAPSYB 90 205 2 all
+6760 forceshield FENGINEER 200
+6760 forceshield UNDER 200
+6760 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+6760 produce ZEP
+6760 produce FOX
+6880 produce FENGINEER
+6880 forceshield FENGINEER 200
+6880 forceshield UNDER 200
+6940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7000 forceshield FENGINEER 200
+7000 forceshield UNDER 200
+7000 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7060 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7120 forceshield FENGINEER 200
+7120 forceshield UNDER 200
+7180 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7180 strikeobj NAPSYB 90 205 2 all
+7240 forceshield FENGINEER 200
+7240 forceshield UNDER 200
+7240 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7300 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7330 move SEITAAD 318 178
+7330 move E2 318 178
+7330 move DESOR 318 178
+7330 move CLAIR 318 178
+7330 move OLTANK4 318 178
+7330 move SCRG 318 178
+7330 move CYBO 318 178
+7330 capture FENGINEER 349 197 1
+7360 forceshield FENGINEER 200
+7360 forceshield UNDER 200
+7360 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7480 forceshield FENGINEER 200
+7480 forceshield UNDER 200
+7600 forceshield FENGINEER 200
+7600 forceshield UNDER 200
+7600 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7630 strikeobj NAPSYB 90 205 2 all
+7660 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7720 forceshield FENGINEER 200
+7720 forceshield UNDER 200
+7720 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7780 produce FENGINEER
+7840 forceshield FENGINEER 200
+7840 forceshield UNDER 200
+7840 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+7930 capture FENGINEER 349 197 1
+7960 forceshield FENGINEER 200
+7960 forceshield UNDER 200
+7960 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8020 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8080 forceshield FENGINEER 200
+8080 forceshield UNDER 200
+8080 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8080 strikeobj NAPSYB 90 205 2 all
+8200 forceshield FENGINEER 200
+8200 forceshield UNDER 200
+8200 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8230 move SEITAAD 318 178
+8230 move E2 318 178
+8230 move DESOR 318 178
+8230 move CLAIR 318 178
+8230 move OLTANK4 318 178
+8230 move SCRG 318 178
+8230 move CYBO 318 178
+8320 forceshield FENGINEER 200
+8320 forceshield UNDER 200
+8380 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8440 forceshield FENGINEER 200
+8440 forceshield UNDER 200
+8500 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8530 capture FENGINEER 349 197 1
+8560 forceshield FENGINEER 200
+8560 forceshield UNDER 200
+8560 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8680 produce FENGINEER
+8680 forceshield FENGINEER 200
+8680 forceshield UNDER 200
+8800 forceshield FENGINEER 200
+8800 forceshield UNDER 200
+8800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8920 forceshield FENGINEER 200
+8920 forceshield UNDER 200
+8920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+8980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9040 forceshield FENGINEER 200
+9040 forceshield UNDER 200
+9040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9130 move SEITAAD 318 178
+9130 move E2 318 178
+9130 move DESOR 318 178
+9130 move CLAIR 318 178
+9130 move OLTANK4 318 178
+9130 move SCRG 318 178
+9130 move CYBO 318 178
+9130 capture FENGINEER 349 197 1
+9160 forceshield FENGINEER 200
+9160 forceshield UNDER 200
+9160 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9280 forceshield FENGINEER 200
+9280 forceshield UNDER 200
+9280 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9400 forceshield FENGINEER 200
+9400 forceshield UNDER 200
+9400 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9520 forceshield FENGINEER 200
+9520 forceshield UNDER 200
+9580 produce FENGINEER
+9580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9640 forceshield FENGINEER 200
+9640 forceshield UNDER 200
+9640 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9730 capture FENGINEER 349 197 1
+9760 forceshield FENGINEER 200
+9760 forceshield UNDER 200
+9760 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9820 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9880 forceshield FENGINEER 200
+9880 forceshield UNDER 200
+9880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+9941 waittrigger 01000610 3030
+9971 forceshield FENGINEER 200
+9971 forceshield UNDER 200
+9971 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10031 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10091 forceshield FENGINEER 200
+10091 forceshield UNDER 200
+10091 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10151 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10152 waittrigger 01000159 3015
+10197 forceshield FENGINEER 200
+10197 forceshield UNDER 200
+10197 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10197 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10257 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10257 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10287 capture FENGINEER 349 197 1
+10317 forceshield FENGINEER 200
+10317 forceshield UNDER 200
+10317 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10317 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10377 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10437 produce FENGINEER
+10437 forceshield FENGINEER 200
+10437 forceshield UNDER 200
+10437 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10497 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10557 forceshield FENGINEER 200
+10557 forceshield UNDER 200
+10557 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10558 waittrigger 01000161 3045
+10573 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10633 forceshield FENGINEER 200
+10633 forceshield UNDER 200
+10633 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10633 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10693 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10753 forceshield FENGINEER 200
+10753 forceshield UNDER 200
+10753 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10753 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10843 capture FENGINEER 349 197 1
+10873 forceshield FENGINEER 200
+10873 forceshield UNDER 200
+10873 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10873 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10933 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+10933 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+10993 forceshield FENGINEER 200
+10993 forceshield UNDER 200
+11053 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11053 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11113 forceshield FENGINEER 200
+11113 forceshield UNDER 200
+11113 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11113 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11173 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11233 forceshield FENGINEER 200
+11233 forceshield UNDER 200
+11233 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11233 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11293 produce FENGINEER
+11293 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11293 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11353 forceshield FENGINEER 200
+11353 forceshield UNDER 200
+11353 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11413 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11413 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11443 capture FENGINEER 349 197 1
+11473 forceshield FENGINEER 200
+11473 forceshield UNDER 200
+11473 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11533 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11593 forceshield FENGINEER 200
+11593 forceshield UNDER 200
+11593 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11593 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11653 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11713 forceshield FENGINEER 200
+11713 forceshield UNDER 200
+11713 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11713 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11773 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11773 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11833 forceshield FENGINEER 200
+11833 forceshield UNDER 200
+11833 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11833 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11893 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+11893 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+11953 forceshield FENGINEER 200
+11953 forceshield UNDER 200
+12043 capture FENGINEER 349 197 1
+12073 forceshield FENGINEER 200
+12073 forceshield UNDER 200
+12073 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12133 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+12193 produce FENGINEER
+12193 forceshield FENGINEER 200
+12193 forceshield UNDER 200
+12193 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+12194 waittrigger 01000187 3005
+12249 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB YUNRU
+12249 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB YUNRU
+12309 forceshield CACRYO 200
+12309 forceshield FENGINEER 200
+12309 forceshield UNDER 200
+12309 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB YUNRU
+12369 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB YUNRU
+12369 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB YUNRU
+12370 waittrigger 01000233 3050
+12380 forceshield CACRYO 200
+12380 forceshield FENGINEER 200
+12380 forceshield UNDER 200
+12380 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+12440 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12440 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+12500 forceshield CACRYO 200
+12500 forceshield FENGINEER 200
+12500 forceshield UNDER 200
+12500 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12500 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+12560 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12590 capture FENGINEER 349 197 1
+12620 forceshield CACRYO 200
+12620 forceshield FENGINEER 200
+12620 forceshield UNDER 200
+12620 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12680 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12740 forceshield CACRYO 200
+12740 forceshield FENGINEER 200
+12740 forceshield UNDER 200
+12740 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12860 forceshield CACRYO 200
+12860 forceshield FENGINEER 200
+12860 forceshield UNDER 200
+12860 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+12980 forceshield CACRYO 200
+12980 forceshield FENGINEER 200
+12980 forceshield UNDER 200
+12980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13040 produce FENGINEER
+13040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13100 forceshield CACRYO 200
+13100 forceshield FENGINEER 200
+13100 forceshield UNDER 200
+13100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13160 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13190 capture FENGINEER 349 197 1
+13220 forceshield CACRYO 200
+13220 forceshield FENGINEER 200
+13220 forceshield UNDER 200
+13220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13280 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13340 forceshield CACRYO 200
+13340 forceshield FENGINEER 200
+13340 forceshield UNDER 200
+13340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13400 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13460 forceshield CACRYO 200
+13460 forceshield FENGINEER 200
+13460 forceshield UNDER 200
+13460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13520 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13580 forceshield CACRYO 200
+13580 forceshield FENGINEER 200
+13580 forceshield UNDER 200
+13580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13640 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13700 forceshield CACRYO 200
+13700 forceshield FENGINEER 200
+13700 forceshield UNDER 200
+13700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13760 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13790 capture FENGINEER 349 197 1
+13820 forceshield CACRYO 200
+13820 forceshield FENGINEER 200
+13820 forceshield UNDER 200
+13820 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+13940 produce FENGINEER
+13940 forceshield CACRYO 200
+13940 forceshield FENGINEER 200
+13940 forceshield UNDER 200
+13940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14060 forceshield CACRYO 200
+14060 forceshield FENGINEER 200
+14060 forceshield UNDER 200
+14060 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14120 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14180 forceshield CACRYO 200
+14180 forceshield FENGINEER 200
+14180 forceshield UNDER 200
+14180 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14240 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14300 forceshield CACRYO 200
+14300 forceshield FENGINEER 200
+14300 forceshield UNDER 200
+14300 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14360 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14390 capture FENGINEER 349 197 1
+14420 forceshield CACRYO 200
+14420 forceshield FENGINEER 200
+14420 forceshield UNDER 200
+14420 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14480 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14540 forceshield CACRYO 200
+14540 forceshield FENGINEER 200
+14540 forceshield UNDER 200
+14540 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14600 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14660 forceshield CACRYO 200
+14660 forceshield FENGINEER 200
+14660 forceshield UNDER 200
+14660 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14720 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14780 forceshield CACRYO 200
+14780 forceshield FENGINEER 200
+14780 forceshield UNDER 200
+14780 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14840 produce FENGINEER
+14840 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14900 forceshield CACRYO 200
+14900 forceshield FENGINEER 200
+14900 forceshield UNDER 200
+14900 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14960 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+14960 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+14990 capture FENGINEER 349 197 1
+15020 forceshield CACRYO 200
+15020 forceshield FENGINEER 200
+15020 forceshield UNDER 200
+15020 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15080 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15080 killhouse Headquaters_House 3 CACRYO CALAB CAVHNG NAPSYB
+15140 forceshield CACRYO 200
+15140 forceshield FENGINEER 200
+15140 forceshield UNDER 200
+15140 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15200 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15260 forceshield CACRYO 200
+15260 forceshield FENGINEER 200
+15260 forceshield UNDER 200
+15380 forceshield CACRYO 200
+15380 forceshield FENGINEER 200
+15380 forceshield UNDER 200
+15380 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15440 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+15500 forceshield CACRYO 200
+15500 forceshield FENGINEER 200
+15500 forceshield UNDER 200
+15560 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15590 capture FENGINEER 349 197 1
+15620 forceshield CACRYO 200
+15620 forceshield FENGINEER 200
+15620 forceshield UNDER 200
+15740 produce FENGINEER
+15740 forceshield CACRYO 200
+15740 forceshield FENGINEER 200
+15740 forceshield UNDER 200
+15740 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15860 forceshield CACRYO 200
+15860 forceshield FENGINEER 200
+15860 forceshield UNDER 200
+15920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+15980 forceshield CACRYO 200
+15980 forceshield FENGINEER 200
+15980 forceshield UNDER 200
+15980 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16040 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16100 forceshield CACRYO 200
+16100 forceshield FENGINEER 200
+16100 forceshield UNDER 200
+16160 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16190 capture FENGINEER 349 197 1
+16220 forceshield CACRYO 200
+16220 forceshield FENGINEER 200
+16220 forceshield UNDER 200
+16220 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16280 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16340 forceshield CACRYO 200
+16340 forceshield FENGINEER 200
+16340 forceshield UNDER 200
+16340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16460 forceshield CACRYO 200
+16460 forceshield FENGINEER 200
+16460 forceshield UNDER 200
+16460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16520 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16520 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16580 forceshield CACRYO 200
+16580 forceshield FENGINEER 200
+16580 forceshield UNDER 200
+16580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16580 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16640 produce FENGINEER
+16640 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16700 forceshield CACRYO 200
+16700 forceshield FENGINEER 200
+16700 forceshield UNDER 200
+16700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16790 capture FENGINEER 349 197 1
+16820 forceshield CACRYO 200
+16820 forceshield FENGINEER 200
+16820 forceshield UNDER 200
+16820 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+16880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+16940 forceshield CACRYO 200
+16940 forceshield FENGINEER 200
+16940 forceshield UNDER 200
+16940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17000 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17000 killhouse ScorpionCell_House 3 CACRYO CALAB CAVHNG NAPSYB
+17060 forceshield CACRYO 200
+17060 forceshield FENGINEER 200
+17060 forceshield UNDER 200
+17120 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+17120 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17120 killhouse ScorpionCell_House 3 CACRYO CALAB CAVHNG NAPSYB
+17180 forceshield CACRYO 200
+17180 forceshield FENGINEER 200
+17180 forceshield UNDER 200
+17180 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17300 forceshield CACRYO 200
+17300 forceshield FENGINEER 200
+17300 forceshield UNDER 200
+17360 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17390 capture FENGINEER 349 197 1
+17420 forceshield CACRYO 200
+17420 forceshield FENGINEER 200
+17420 forceshield UNDER 200
+17480 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17540 produce FENGINEER
+17540 forceshield CACRYO 200
+17540 forceshield FENGINEER 200
+17540 forceshield UNDER 200
+17540 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17600 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17660 forceshield CACRYO 200
+17660 forceshield FENGINEER 200
+17660 forceshield UNDER 200
+17660 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17720 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17780 forceshield CACRYO 200
+17780 forceshield FENGINEER 200
+17780 forceshield UNDER 200
+17840 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17900 forceshield CACRYO 200
+17900 forceshield FENGINEER 200
+17900 forceshield UNDER 200
+17900 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+17990 capture FENGINEER 349 197 1
+18020 forceshield CACRYO 200
+18020 forceshield FENGINEER 200
+18020 forceshield UNDER 200
+18140 forceshield CACRYO 200
+18140 forceshield FENGINEER 200
+18140 forceshield UNDER 200
+18200 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+18260 forceshield CACRYO 200
+18260 forceshield FENGINEER 200
+18260 forceshield UNDER 200
+18380 forceshield CACRYO 200
+18380 forceshield FENGINEER 200
+18380 forceshield UNDER 200
+18380 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+18440 produce FENGINEER
+18500 forceshield CACRYO 200
+18500 forceshield FENGINEER 200
+18500 forceshield UNDER 200
+18560 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+18590 capture FENGINEER 349 197 1
+18620 forceshield CACRYO 200
+18620 forceshield FENGINEER 200
+18620 forceshield UNDER 200
+18620 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+18740 forceshield CACRYO 200
+18740 forceshield FENGINEER 200
+18740 forceshield UNDER 200
+18800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+18860 forceshield CACRYO 200
+18860 forceshield FENGINEER 200
+18860 forceshield UNDER 200
+18860 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+18920 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+18980 forceshield CACRYO 200
+18980 forceshield FENGINEER 200
+18980 forceshield UNDER 200
+18980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+19100 forceshield CACRYO 200
+19100 forceshield FENGINEER 200
+19100 forceshield UNDER 200
+19100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+19190 capture FENGINEER 349 197 1
+19220 forceshield CACRYO 200
+19220 forceshield FENGINEER 200
+19220 forceshield UNDER 200
+19340 produce FENGINEER
+19340 forceshield CACRYO 200
+19340 forceshield FENGINEER 200
+19340 forceshield UNDER 200
+19340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+19460 forceshield CACRYO 200
+19460 forceshield FENGINEER 200
+19460 forceshield UNDER 200
+19580 forceshield CACRYO 200
+19580 forceshield FENGINEER 200
+19580 forceshield UNDER 200
+19700 forceshield CACRYO 200
+19700 forceshield FENGINEER 200
+19700 forceshield UNDER 200
+19790 capture FENGINEER 349 197 1
+19820 forceshield CACRYO 200
+19820 forceshield FENGINEER 200
+19820 forceshield UNDER 200
+19880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+19940 forceshield CACRYO 200
+19940 forceshield FENGINEER 200
+19940 forceshield UNDER 200
+19940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20000 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20060 forceshield CACRYO 200
+20060 forceshield FENGINEER 200
+20060 forceshield UNDER 200
+20060 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20120 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20180 forceshield CACRYO 200
+20180 forceshield FENGINEER 200
+20180 forceshield UNDER 200
+20180 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20300 forceshield CACRYO 200
+20300 forceshield FENGINEER 200
+20300 forceshield UNDER 200
+20360 strikeobj NAPSYB 90 205 2 all
+20390 capture FENGINEER 349 197 1
+20420 forceshield CACRYO 200
+20420 forceshield FENGINEER 200
+20420 forceshield UNDER 200
+20420 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20480 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20540 forceshield CACRYO 200
+20540 forceshield FENGINEER 200
+20540 forceshield UNDER 200
+20660 forceshield CACRYO 200
+20660 forceshield FENGINEER 200
+20660 forceshield UNDER 200
+20660 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20720 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20780 forceshield CACRYO 200
+20780 forceshield FENGINEER 200
+20780 forceshield UNDER 200
+20780 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20810 strikeobj NAPSYB 90 205 2 all
+20840 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20900 forceshield CACRYO 200
+20900 forceshield FENGINEER 200
+20900 forceshield UNDER 200
+20900 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20960 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+20990 capture FENGINEER 349 197 1
+21020 forceshield CACRYO 200
+21020 forceshield FENGINEER 200
+21020 forceshield UNDER 200
+21020 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21080 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21140 forceshield CACRYO 200
+21140 forceshield FENGINEER 200
+21140 forceshield UNDER 200
+21140 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21200 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21260 forceshield CACRYO 200
+21260 forceshield FENGINEER 200
+21260 forceshield UNDER 200
+21260 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21260 strikeobj NAPSYB 90 205 2 all
+21320 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21380 forceshield CACRYO 200
+21380 forceshield FENGINEER 200
+21380 forceshield UNDER 200
+21380 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21440 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21500 forceshield CACRYO 200
+21500 forceshield FENGINEER 200
+21500 forceshield UNDER 200
+21500 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21560 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21590 capture FENGINEER 349 197 1
+21620 forceshield CACRYO 200
+21620 forceshield FENGINEER 200
+21620 forceshield UNDER 200
+21680 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21710 strikeobj NAPSYB 90 205 2 all
+21740 forceshield CACRYO 200
+21740 forceshield FENGINEER 200
+21740 forceshield UNDER 200
+21800 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21860 forceshield CACRYO 200
+21860 forceshield FENGINEER 200
+21860 forceshield UNDER 200
+21860 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+21920 killhouse Neutral_House 3 CACRYO CALAB CAVHNG NAPSYB
+21980 forceshield CACRYO 200
+21980 forceshield FENGINEER 200
+21980 forceshield UNDER 200
+21980 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22040 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22100 forceshield CACRYO 200
+22100 forceshield FENGINEER 200
+22100 forceshield UNDER 200
+22100 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22160 strikeobj NAPSYB 90 205 2 all
+22190 capture FENGINEER 349 197 1
+22220 forceshield CACRYO 200
+22220 forceshield FENGINEER 200
+22220 forceshield UNDER 200
+22220 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22340 forceshield CACRYO 200
+22340 forceshield FENGINEER 200
+22340 forceshield UNDER 200
+22340 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22400 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG NAPSYB
+22460 forceshield CACRYO 200
+22460 forceshield FENGINEER 200
+22460 forceshield UNDER 200
+22460 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22580 forceshield CACRYO 200
+22580 forceshield FENGINEER 200
+22580 forceshield UNDER 200
+22580 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22640 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22700 forceshield CACRYO 200
+22700 forceshield FENGINEER 200
+22700 forceshield UNDER 200
+22700 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22760 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22790 capture FENGINEER 349 197 1
+22820 forceshield CACRYO 200
+22820 forceshield FENGINEER 200
+22820 forceshield UNDER 200
+22880 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+22940 forceshield CACRYO 200
+22940 forceshield FENGINEER 200
+22940 forceshield UNDER 200
+22940 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+23060 forceshield CACRYO 200
+23060 forceshield FENGINEER 200
+23060 forceshield UNDER 200
+23060 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+23120 killhouse PsiCorps_House 3 CACRYO CALAB CAVHNG
+23121 waittrigger 01000239 3050
+23341 capture FENGINEER 349 197 1
+23342 waittrigger 01000288 3080
+23343 waittrigger 01000290 3225
+23344 waittrigger 01000292 3225
+23414 capture FENGINEER 349 197 1
+23415 waittrigger 01000294 3305
+26415 quit

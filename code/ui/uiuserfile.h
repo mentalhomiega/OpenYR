@@ -67,6 +67,10 @@ bool UI_User_File_Write(std::string const & path, UIUserFileClass const & file);
 // replace it. Returns the new path, or an empty string when the file could not be moved.
 std::string UI_User_File_Set_Aside(std::string const & path);
 
+// Sets the file at path aside unless it is missing or empty, for a file its reader found nothing in. Returns the new path,
+// or an empty string when the file stayed.
+std::string UI_User_File_Keep_Unreadable(std::string const & path);
+
 enum class UIUserFileLoad
 {
 	OK,

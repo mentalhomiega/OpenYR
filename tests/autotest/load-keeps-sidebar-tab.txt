@@ -1,0 +1,16 @@
+; A loaded game opens on the sidebar tab its save was made on, as in Yuri's Revenge, whose save holds the whole map object.
+; Expected: tab 3 (vehicles) at the save, another tab before the load, tab 3 after it, and the picture shows the vehicles' cameos.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/load-keeps-sidebar-tab.txt -Seconds 90 -Uncapped -Filter "AUTOTEST (tab|loadfile)|loadfile|Exception"
+20 own GACNST 50 30
+21 own GAPOWR 56 40
+22 own GAPILE 56 46
+23 own GAWEAP 62 46
+60 key R
+70 tab
+80 command QuickSave
+90 key Q
+100 tab
+110 loadfile QUICKSAVE_SKIRMISH.SAV
+120 tab
+130 windowshot load-keeps-sidebar-tab
+135 quit

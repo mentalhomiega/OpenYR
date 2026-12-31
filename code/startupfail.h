@@ -10,6 +10,7 @@
 #pragma once
 
 #include <filesystem>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,9 @@ void Startup_Failure_Missing(char const * file);
 
 // The file remembered, or an empty string when none was.
 std::string const & Startup_Failure_Missing_File(void);
+
+// The first of the four archives every install holds that available does not find, or an empty string.
+std::string Startup_Missing_Archive(std::function<bool(char const *)> const & available);
 
 // The words of the message box. An empty folder or log leaves that line out, window says the box
 // offers the game files window, and mods says the next start offers to turn the mods off.

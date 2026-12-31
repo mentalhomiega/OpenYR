@@ -574,7 +574,7 @@ static void Process_Player_Input(void)
 static void Render_Match_View(void)
 {
 	Update_Fogged_Objects();
-	if (!AgentBridge_Skip_Render()) {
+	if (!AgentBridge_Skip_Render() && !AutoTest_Skip_Render()) {
 		if (!Is_View_Due()) {
 			return;
 		}
@@ -791,6 +791,7 @@ bool Main_Loop(void)
 		Queue_AI();
 	}
 	Remember_Off_Map_Cell_Location();
+	Chrono_Screen_Effect_AI();
 	Sync_Leave_Frame_Logic();
 	RenderScene_Fill();
 
@@ -863,7 +864,14 @@ bool Main_Loop(void)
 		}
 #endif
 
+		// A paced frame lasts as long as a replay's snapshot needs, and moving objects are drawn along their move over that time.
+		if (FineFrame && Target_Frame_Period().Nanoseconds > 0) {
+			std::int64_t const extra = Replay_Begin_Snapshot((std::int64_t)(Frame_Time_Left() * 1e6));
+			FineDeadline += extra;
+			RenderPeriod += extra / 1e6;
+		}
 		Sync_Delay();
+		Replay_Finish_Snapshot();
 		Perf_Frame_End();
 		Process_Deferred_Deletion();
 		std::int64_t const save_start = Monotonic_Nanoseconds();
@@ -1128,6 +1136,7 @@ void Sync_Delay(void)
 				UI_Serve_Screen();
 				wake = Monotonic_Nanoseconds() + 1000000;
 			}
+			Replay_Collect_Snapshot(FineDeadline);
 			Wait_Within_Frame(wake);
 		}
 		RenderBlend = 1.0;
@@ -1166,6 +1175,7 @@ void Sync_Delay(void)
 			UI_Serve_Screen();
 		}
 
+		Replay_Collect_Snapshot(FineDeadline);
 		Wait_Within_Frame(wake);
 	}
 

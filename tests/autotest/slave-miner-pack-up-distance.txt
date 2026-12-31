@@ -1,0 +1,11 @@
+; A deployed Slave Miner (YAREFN) at 62,44 has no ore within SlaveMinerShortScan=1 (slave-miner-pack-up-distance.ini). gamemd packs it up
+; only when the new place is more than SlaveMinerScanCorrection=5 cells closer to the ore than the miner is (0x6B00EB to 0x6B01BF).
+; Expected: YAREFN is still at 62,44 at the end. Before the fix it drove to 65,39, as the length of the drive was compared.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/slave-miner-pack-up-distance.txt -Seconds 120 -Uncapped -Filter "AUTOTEST|Exception"
+20 rules slave-miner-pack-up-distance.ini
+30 command CenterBase
+35 reveal
+40 own YAREFN 62 44
+50 sampleslaves 100
+600 where YAREFN
+610 quit

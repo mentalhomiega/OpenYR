@@ -1642,6 +1642,22 @@ bool Step_Failload(Rml::Context *, UIStepType const &, long long)
 }
 
 
+// Every save of that file of the user folder fails, as on a full disk, until the step names the file again. A folder stands
+// where the temporary file would be written; the folder in it keeps a failed save from removing it.
+bool Step_Failsave(Rml::Context *, UIStepType const & step, long long)
+{
+	std::filesystem::path const obstacle = User_File_Write_Name(step.Argument.c_str()) + ".tmp";
+	std::error_code error;
+	if (std::filesystem::is_directory(obstacle, error)) {
+		std::filesystem::remove(obstacle / "kept", error);
+		std::filesystem::remove(obstacle, error);
+	} else {
+		std::filesystem::create_directories(obstacle / "kept", error);
+	}
+	return(false);
+}
+
+
 bool Step_Leftovers(Rml::Context *, UIStepType const &, long long)
 {
 	AutoTest_Log_Leftovers();
@@ -1738,6 +1754,7 @@ StepHandler Find_Step_Handler(std::string const & command)
 		{"preview", Step_Preview},
 		{"framedump", Step_Framedump},
 		{"failload", Step_Failload},
+		{"failsave", Step_Failsave},
 		{"leftovers", Step_Leftovers},
 		{"quit", Step_Quit},
 		{"closewindow", Step_Closewindow},
@@ -1835,7 +1852,7 @@ bool UIScript_Pending(void)
 /// without pumping messages, for testing the hang watchdog), longestpass (nothing, or milliseconds: logs whether each pass since the last such step was shorter), command (runs the registered command of that
 /// name, as its key does; the in-game script's command step cannot run while a replay is paused), updatecheck (an installed
 /// build such as beta33 and a local feed file, separated by a space: starts the update check the title menus start from the
-/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), battlepan (a map pixel and a speed for the menu battle's camera), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), leftovers (logs what of the last game is still there) and quit.
+/// install record), modsource (a zip or folder path the Mods page's next Install from zip or folder takes without asking), battleoutcome (defeat, or nothing: logs the menu battle's houses flagged to win or lose), battleview (logs the menu battle's view zoom, map view size and speed), battlepan (a map pixel and a speed for the menu battle's camera), preview (opens the dialog of that name with sample data: message, confirm, version, abort, desync, desync-wait, reconnect or reconnect-hide), failload (the next save load fails after it took the running game down), failsave (every save of that file of the user folder fails until the step names it again), leftovers (logs what of the last game is still there) and quit.
 /// </summary>
 void UIScript_Tick(Rml::Context * context)
 {

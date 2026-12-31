@@ -146,6 +146,7 @@
 #include "airctype.h"
 #include "advancedai/advancedai.h"
 #include "advancedai/buildsite.h"
+#include "advancedai/roles.h"
 #include "armortypes.h"
 #include "building.h"
 #include "builtype.h"
@@ -177,6 +178,7 @@
 #include "mouse.h"
 #include "mpmode.h"
 #include "overtype.h"
+#include "phobosrules.h"
 #include "playerdisplay.h"
 #include "productionrules.h"
 #include "quarry.h"
@@ -416,6 +418,7 @@ HouseClass::HouseClass(HouseTypeClass const * type) :
 	Degrades(-1),
 	TeamTime(1),
 	TeamDelay(-1),
+	RepairBaseNodes{-1, -1, -1},
 	TriggerTime(0),
 	SpeakPowerDelay(1),
 	SpeakMoneyDelay(1),
@@ -4607,7 +4610,8 @@ bool HouseClass::Flag_To_Die(char const * reason)
 	if (!IsToWin && !IsToDie && !IsToLose) {
 		IsToDie = true;
 		Log_Game_End(this, "die", reason);
-		Start_Borrowed_Time();
+		// The house is destroyed on its next turn, without the delay of a win or a loss (HouseClass::FlagToDie, 0x4FC980).
+		BorrowedTime = 0;
 	}
 	return(IsToDie);
 }
@@ -5878,6 +5882,10 @@ int HouseClass::AI_Building(void)
 		}
 
 		if (!AI_Build_Defense(nodeid, cells)) {
+			// Its planner would ask for the same defense again, and for nothing after it.
+			if (!tower_node && Is_Advanced_AI() && AdvancedAI != nullptr) {
+				AdvancedAI->Note_No_Defense();
+			}
 
 			/*
 			 * A wall tower node is deleted twice, so the node that follows it goes
@@ -7198,6 +7206,18 @@ void HouseClass::Read_INI(CCINIClass const & ini)
 	// Ares reads a house's own Degrades in campaign maps only.
 	if (Session.Type == GAME_NORMAL && ini.Is_Present(hname, "Degrades")) {
 		Degrades = ini.Get_Bool(hname, "Degrades", true) ? 1 : 0;
+	}
+
+	// Phobos: a longer list than one entry for each difficulty is ignored.
+	if (ini.Is_Present(hname, "RepairBaseNodes")) {
+		std::vector<std::string> const repairs = Split_List(ini.Get_String(hname, "RepairBaseNodes"), ',', TRIM_SPACE_TAB, false);
+		if (repairs.size() <= DIFF_COUNT) {
+			for (size_t index = 0; index < repairs.size(); index++) {
+				if (!repairs[index].empty()) {
+					RepairBaseNodes[index] = std::strchr("YyTt1", repairs[index][0]) != nullptr ? 1 : 0;
+				}
+			}
+		}
 	}
 
 	// A campaign house the player controls starts with the difficulty's money delta, never below zero (HouseClass::Read_INI, 0x500B40).
@@ -8764,6 +8784,7 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(TeamTime);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(TeamDelay);
+		stream.Serialize(RepairBaseNodes);
 		stream.Serialize(ForcedEnemy);
 		stream.Serialize(EnemyOnlyMode);
 		stream.Serialize(RadarMode);
@@ -9009,6 +9030,16 @@ void HouseClass::Force_Enemy(int enemy)
 int HouseClass::Frames_Between_Teams(void) const
 {
 	return(TeamDelay >= 0 ? TeamDelay : Rule->TeamDelays[Difficulty]);
+}
+
+
+/// <summary>
+/// Tells whether this computer house repairs the structures it builds or receives during a campaign mission (Phobos
+/// RepairBaseNodes): its own answer for the chosen difficulty, or the one in [Basic]. The original game never repairs them.
+/// </summary>
+bool HouseClass::Is_Repairing_Base_Nodes(void) const
+{
+	return(PhobosRules::Set_Or(RepairBaseNodes[Scen->Difficulty], Rule->IsRepairBaseNodes));
 }
 
 
@@ -10578,6 +10609,26 @@ bool HouseClass::Leads_Own_Army(void) const
 
 
 /// <summary>
+/// Whether a factory may start the fighter this house chose to make. The advanced computer player keeps to prerequisites and build
+/// limits as a person does, and a choice stands for every factory of its kind until one of them is done with it. A choice that
+/// does not hold any more is dropped, so the house makes another.
+/// </summary>
+bool HouseClass::May_Start_Choice(TechnoTypeClass const & type)
+{
+	if (!Leads_Own_Army() || !AdvancedAIRoles::Is_Fighter(type) || Can_Build_By_The_Rules(type)) {
+		return(true);
+	}
+	switch (type.RTTI) {
+		case RTTI_UNITTYPE: BuildUnit = UNIT_NONE; break;
+		case RTTI_INFANTRYTYPE: BuildInfantry = INFANTRY_NONE; break;
+		case RTTI_AIRCRAFTTYPE: BuildAircraft = AIRCRAFT_NONE; break;
+		default: break;
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Adds up what the house's enemies have in play, or for the advanced computer player what it has seen of that. Gatherers,
 /// unarmed objects and spawned craft are left out; a spawned craft is part of the object that launches it.
 /// </summary>
@@ -11041,10 +11092,11 @@ void HouseClass::Recalc_Radar_Availability(void)
 			radar_on = RadarMode == RADAR_ALWAYS;
 		} else if (RadarMode == RADAR_FREE) {
 			radar_on = !IsRadarBlackout;
-		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
+		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout) {
+			// A scenario's free radar needs no power (0x508E44).
 			if (Scen->IsFreeRadar) {
 				radar_on = true;
-			} else {
+			} else if (Power >= Drain) {
 				for (int i = 0; i < Buildings.Count(); i++) {
 					BuildingClass * b = Buildings[i];
 					if (b && b->House == this && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown && !b->Is_Radar_Jammed()) {
@@ -12012,7 +12064,8 @@ Cell HouseClass::Pick_Ion_Cannon_Target(void)
 						value = 4;
 						if (builtype->ToBuild == RTTI_BUILDINGTYPE) {
 							value = Rule->AIIonCannonConYardValue[Difficulty];
-						} else if (builtype->ToBuild == RTTI_UNITTYPE) {
+						} else if (builtype->ToBuild == RTTI_UNITTYPE && !builtype->IsNaval) {
+							// A shipyard is no war factory here and gets the value of its other traits (0x50CD86).
 							value = Rule->AIIonCannonWarFactoryValue[Difficulty];
 						} else if (builtype->Power > builtype->Drain) {
 							value = Rule->AIIonCannonPowerValue[Difficulty];

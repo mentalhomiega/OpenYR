@@ -1,0 +1,13 @@
+; A Black Eagle (BEAG, Fighter=yes) at 60,24 attacks an enemy power plant (GAPOWR) at 64,44. gamemd's AircraftClass::Mission_Attack
+; sends every aircraft to a firing position before it attacks (0x417FE0, status 1); only a strafing aircraft flies at the target
+; itself (0x418131). The position is picked at random around the target, so its cell may differ after other changes.
+; Expected: the sampled plane leaves the straight line to the plant and its missiles still hit from about frame 290.
+; Before the fix it flew along the straight line at the plant.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/fighter-firing-position.txt -Seconds 120 -Country 8 -Uncapped -Filter "AUTOTEST|Exception"
+30 command CenterBase
+35 reveal
+40 grantunit BEAG 60 24
+41 enemy GAPOWR 64 44
+50 sample BEAG 5
+110 strike BEAG 64 44
+400 quit

@@ -1,0 +1,22 @@
+; RepairBaseNodes (Phobos): in a campaign the computer repairs the structures it builds or receives only where the map says so, for each
+; difficulty. The map REPNODES.MAP of the mod tests/autotest/phobos-repair-nodes/ has Russians (no,yes,no), Confederation (yes,no,yes)
+; and Africans (nothing, so the no of [Basic]). Each receives a Tesla Reactor at frame 30, which drops to half strength at 60.
+; Expected on Normal: the new reactor of Russians repairs (its strength rises) and those of the others stay at half. On Hard only the one
+; of Confederation repairs. The map's own structures keep the map's setting on both: NAPOWR at 70,60 is not repaired, NAHAND at 70,66 is.
+; The map also names SCORE as its LoadingTheme (Ares): "Loading screen: playing the theme SCORE".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/phobos-repair-nodes.txt -Mods src-agent141/tests/autotest/phobos-repair-nodes -Campaign -Map REPNODES.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where|hurtat|playing the theme|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/phobos-repair-nodes.txt -Mods src-agent141/tests/autotest/phobos-repair-nodes -Campaign -Difficulty 2 -Map REPNODES.MAP -Width 800 -Height 600 -Seconds 120 -Uncapped -StopAfterSteps -Filter "AUTOTEST   where|hurtat|playing the theme|Exception"
+ui briefing
+30 houseunit NAPOWR@Russians 76 60
+31 houseunit NAPOWR@Confederation 82 60
+32 houseunit NAPOWR@Africans 82 66
+60 hurtat 76 60 50
+60 hurtat 82 60 50
+60 hurtat 82 66 50
+60 hurtat 70 60 50
+60 hurtat 70 66 50
+70 where NAPOWR
+70 where NAHAND
+900 where NAPOWR
+900 where NAHAND
+910 quit

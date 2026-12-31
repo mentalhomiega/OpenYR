@@ -37,6 +37,17 @@ std::string const & Startup_Failure_Missing_File(void)
 }
 
 
+std::string Startup_Missing_Archive(std::function<bool(char const *)> const & available)
+{
+	for (char const * name : {"RA2MD.MIX", "RA2.MIX", "LANGMD.MIX", "LANGUAGE.MIX"}) {
+		if (!available(name)) {
+			return(name);
+		}
+	}
+	return("");
+}
+
+
 std::string Startup_Failure_Message(std::string const & missing, std::string const & folder, std::string const & log, bool window, bool mods)
 {
 	std::string text;

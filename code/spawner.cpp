@@ -49,6 +49,7 @@
 #include "stimer.h"
 #include "utf8.h"
 #include "ui/uiscript.h"
+#include "watchlive.h"
 
 #include <algorithm>
 #include <cstdarg>
@@ -237,7 +238,12 @@ static void Spawner_Seat_Computers(void)
 
 static void Spawner_Bind_Machine_Settings(void)
 {
-	Options.GameSpeed = SpawnConfig.GameSpeed;
+	if (Session.Type == GAME_NORMAL) {
+		// The missions after a loaded one go on at this speed too.
+		Options.GameSpeed = SpawnConfig.GameSpeed;
+	} else {
+		Options.Play_Match_At(SpawnConfig.GameSpeed);
+	}
 	Session.PlayMovies = SpawnConfig.PlayMoviesInMultiplayer;
 	Session.ConnTimeout = SpawnConfig.ConnTimeout;
 	Session.ReconnectTimeout = SpawnConfig.ReconnectTimeout;
@@ -949,6 +955,7 @@ void Spawner_Release(void)
 	Session.PrefColor = MenuState.PrefColor;
 	Session.CustomColor = MenuState.CustomColor;
 	Session.PrefCustomColor = MenuState.PrefCustomColor;
+	Options.Give_Back_Game_Speed();
 	Options.GameSpeed = MenuState.GameSpeed;
 	BuildLevel = MenuState.BuildLevel;
 	CustomSeed = MenuState.CustomSeed;
@@ -1048,6 +1055,7 @@ bool Spawner_Prepare(bool & gameloaded)
 	RAMFileClass launch_file(launch_text.data(), static_cast<int>(launch_text.size()));
 	ini.Load(launch_file, false);
 	SpawnConfig.Read_INI(ini);
+	Watch_Live_Serve_Relay(Replay_Is_Playing() ? 0 : static_cast<std::uint16_t>(std::clamp(ini.Get_Int("Settings", Spawner_Late_Spectator_Key(), 0), 0, 65535)));
 	SpawnConfig.PeopleHere = AutoTest_Active() && ini.Get_Bool("Settings", "PeopleHere", false);
 	Spawner_Log_Unread(SpawnConfig);
 

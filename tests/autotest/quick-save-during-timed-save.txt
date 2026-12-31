@@ -1,0 +1,8 @@
+; A quick save asked for while a timed save is still being written waits for it, so the newer state has the newer file and is what the lost
+; mission window loads.
+; Expects "SAVING GAME [AUTOSAVE...] - Complete" before the line "SAVING GAME [QUICKSAVE.SAV - Quick Save ...", and then "missionsave: QUICKSAVE.SAV".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/quick-save-during-timed-save.txt -Campaign -Map ALL01UMD.MAP -Seconds 200 -Uncapped -Filter "SAVING GAME|missionsave|held the game|Exception"
+1500 timedsave
+1500 key 628
+1560 missionsave
+1600 quit

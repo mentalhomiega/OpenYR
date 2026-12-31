@@ -25,6 +25,6 @@ The pass spares a unit that another house holds by mind control, and a unit the 
 
 The Destroy all of... action runs the same pass before it marks the house defeated. The trigger actions that destroy buildings, land units or naval units run the pass narrowed to that kind, without a defeat.
 
-A house flagged to die runs the pass when its borrowed time runs out, as gamemd does, rather than the blow-up it had before.
+A house flagged to die runs the pass, as gamemd does, rather than the blow-up it had before.
 
 With the harvester truce on, the vehicles and ships a defeated house owns are removed as gamemd removes them. A unit the house holds by mind control is freed to its owner, its passengers are killed, and its bomb is disarmed before the removal. Before, the removal left those three things as they were.

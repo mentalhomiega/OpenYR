@@ -1,0 +1,1550 @@
+; Foehn 09: HEAVEN-SENT [FMEDAL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fmedal.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FMEDAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1553 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000581 near frame 54137, with no "wait timed out".
+0 requirefile FMEDAL.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+2250 strikeobj GAWEAT 23 204 2 all
+2280 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2340 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2400 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2460 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2460 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+2700 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2700 strikeobj GAWEAT 23 204 2 all
+2820 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+2880 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+3000 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+3150 strikeobj GAWEAT 23 204 2 all
+3240 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+3420 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+3480 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+3600 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+3600 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+3600 strikeobj GAWEAT 23 204 2 all
+3840 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+3900 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4020 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4050 strikeobj GAWEAT 23 204 2 all
+4080 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4200 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4320 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4440 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4440 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4500 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4500 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4500 strikeobj GAWEAT 23 204 2 all
+4560 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4620 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+4620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4680 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4680 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4740 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4740 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+4740 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4800 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4800 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4860 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4860 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4920 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+4920 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+4950 strikeobj GAWEAT 23 204 2 all
+4980 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5040 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5040 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5100 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5160 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5220 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5280 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5340 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5400 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5400 strikeobj GAWEAT 23 204 2 all
+5460 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+5520 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5520 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+5520 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5580 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5580 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5640 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+5640 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5640 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5700 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5760 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5820 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5820 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5850 strikeobj YACNST 191 187 2 all
+5880 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+5880 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+5880 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+5940 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+5940 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+5940 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+6060 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+6060 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+6300 strikeobj YACNST 191 187 2 all
+6360 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+6540 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+6600 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6600 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+6600 select FMCV
+6600 command DeployObject
+6660 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6660 killhouse Latin_House 3 GAWEAT NAPSYA YACNST YADYNA
+6720 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6720 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+6750 strikeobj YACNST 191 187 2 all
+6780 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6780 killhouse Neutral_House 3 GAWEAT NAPSYA YACNST YADYNA
+6840 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6900 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+6900 select FMCV
+6900 command DeployObject
+6960 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+6960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+6960 produce FAREFN
+7020 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+7020 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+7020 killhouse PsiCorps_House 3 GAWEAT NAPSYA YACNST YADYNA
+7020 killhouse Headquaters_House 3 GAWEAT NAPSYA YACNST YADYNA
+7080 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+7080 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+7140 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+7140 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+7200 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+7200 strikeobj YACNST 191 187 2 all
+7260 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YACNST YADYNA
+7260 killhouse P4_House 3 GAWEAT NAPSYA YACNST YADYNA
+7380 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7380 place FATRAP
+7380 place FABARR
+7380 place FAREFN
+7380 place FABARR_D
+7380 strikeobj HEPH 200 388 2 all
+7440 produce FAWEAP
+7500 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7560 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7740 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7740 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7800 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7800 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7830 strikeobj HEPH 200 388 2 all
+7860 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7860 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+7860 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7920 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+7920 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7980 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+7980 place FATRAP
+7980 place FABARR
+7980 place FAREFN
+7980 place FAWEAP
+7980 place FANANO
+7980 place FACYBR
+7980 place FACLDP
+7980 place FABARR_D
+8040 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8040 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+8040 produce FATRAP
+8040 produce NMIN
+8160 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+8160 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8220 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8280 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8280 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+8280 strikeobj HEPH 200 388 2 all
+8340 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8340 place FATRAP
+8340 place FABARR
+8340 place FAREFN
+8340 place FAWEAP
+8340 place FANANO
+8340 place FACYBR
+8340 place FACLDP
+8340 place FABARR_D
+8400 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8400 produce FACYBR
+8460 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8520 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8580 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8640 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+8640 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8700 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8730 strikeobj HEPH 200 388 2 all
+8760 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8820 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8880 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8880 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+8940 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+8940 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+8940 place FATRAP
+8940 place FABARR
+8940 place FAREFN
+8940 place FAWEAP
+8940 place FANANO
+8940 place FACYBR
+8940 place FACLDP
+8940 place FABARR_D
+9000 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9000 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9000 produce FAREFN
+9060 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9060 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9120 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9180 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+9180 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9180 strikeobj HEPH 200 388 2 all
+9240 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9240 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+9300 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9360 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+9360 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9420 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9420 place FATRAP
+9420 place FABARR
+9420 place FAREFN
+9420 place FAWEAP
+9420 place FANANO
+9420 place FACYBR
+9420 place FACLDP
+9420 place FABARR_D
+9480 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9540 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9600 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+9600 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9630 strikeobj HEPH 200 388 2 all
+9660 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9720 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9780 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9840 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9840 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+9840 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+9840 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9900 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9900 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+9960 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+9960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10020 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+10020 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10080 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10080 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+10080 strikeobj HEPH 200 388 2 all
+10140 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10200 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10260 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10320 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+10440 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+10440 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10500 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+10500 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+10500 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10620 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+10620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10680 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+10680 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+10710 strikeobj NAPSYA 198 375 2 all
+10740 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+10860 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+10860 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+10920 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+10920 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+10980 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+10980 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+10980 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11040 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11040 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11100 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+11100 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11100 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11160 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11160 strikeobj NAPSYA 198 375 2 all
+11220 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11220 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+11220 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11220 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+11280 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11280 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11340 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+11340 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+11340 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11400 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+11400 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11400 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11460 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11460 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11520 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11520 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+11520 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11580 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11580 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+11580 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11610 strikeobj NAPSYA 198 375 2 all
+11640 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11640 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11700 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11700 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11760 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+11760 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+11760 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11820 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+11820 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11880 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+11880 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+11940 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+11940 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12000 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12000 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+12060 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12060 strikeobj NAPSYA 198 375 2 all
+12120 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12180 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12240 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12300 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12300 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+12420 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12420 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12480 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12510 strikeobj NAPSYA 198 375 2 all
+12600 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12600 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+12660 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12660 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12720 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12780 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12780 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12900 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+12900 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12900 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12960 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+12960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+12960 strikeobj NAPSYA 198 375 2 all
+13080 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13080 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13080 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+13140 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13140 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13140 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+13200 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13200 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13260 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13260 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+13320 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13320 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13380 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13380 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+13380 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+13380 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13410 strikeobj NAPSYA 198 375 2 all
+13440 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+13440 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13440 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13500 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13560 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13620 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13680 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13680 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+13680 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13740 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+13740 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13740 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+13800 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+13800 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+13920 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13980 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+13980 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+14040 move KINGS 158 304
+14040 move SCRG 158 304
+14040 move GHTNK 158 304
+14040 move AHVYBOT2 158 304
+14040 move TARCHIA 158 304
+14040 move AHVYBOT 158 304
+14040 move COND 158 304
+14040 move PROME 158 304
+14100 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+14160 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+14220 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+14220 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+14280 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+14400 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+14670 capture FENGINEER 179 298 1
+14760 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+14760 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+14880 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+15000 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+15000 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+15000 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+15060 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+15240 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+15300 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+15300 capture FENGINEER 200 388 1
+15360 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+15420 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+15480 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+15480 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+15660 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+15660 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+15930 clickon SIBFIN 241 303
+15930 clickon SICALI 241 303
+15930 clickon KINGS 241 303
+15960 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+15960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16020 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16080 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+16140 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+16140 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+16260 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+16260 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16440 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16500 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16560 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16560 strikeobj NAPSYB 199 343 2 all
+16620 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+16620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16680 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16740 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+16920 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+16920 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+17010 strikeobj NAPSYB 199 343 2 all
+17100 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+17160 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17220 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17280 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17340 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17400 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17460 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+17460 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17460 strikeobj NAPSYB 199 343 2 all
+17520 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+17580 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+17700 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+17910 strikeobj NAPSYB 199 343 2 all
+17940 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+18000 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+18120 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18180 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+18180 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18240 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+18360 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18360 strikeobj NAPSYB 199 343 2 all
+18420 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+18540 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+18600 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+18660 killhouse P4_House 3 GAWEAT NAPSYA YADYNA
+18720 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18780 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18810 strikeobj NAPSYB 199 343 2 all
+18840 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+18900 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+18900 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+18960 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+18960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19260 strikeobj NAPSYB 199 343 2 all
+19320 killhouse P3_House 3 GAWEAT NAPSYA YADYNA
+19320 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+19320 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19380 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19440 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+19500 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+19500 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19560 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19680 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19740 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+19740 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19800 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+19800 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19860 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+19890 strikeobj YADYNA 199 249 2 all
+19920 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19920 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+19980 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+19980 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+19980 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+20040 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20040 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20100 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20100 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20160 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20160 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20220 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+20220 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20220 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20280 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+20340 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20340 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+20340 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+20340 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20340 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20340 strikeobj YADYNA 199 249 2 all
+20400 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+20400 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20460 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+20460 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20460 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20520 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20520 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20580 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20580 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+20580 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20640 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20640 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20640 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20700 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20700 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20760 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20790 strikeobj YADYNA 199 249 2 all
+20820 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20880 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20880 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+20880 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+20940 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+20940 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+20970 strikeobj YADYNA 44 200 2 all
+21000 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21000 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21060 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21060 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21120 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+21180 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+21180 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21180 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21180 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+21240 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21240 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21240 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+21300 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21300 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21300 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+21360 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21360 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+21420 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21420 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21420 strikeobj YADYNA 44 200 2 all
+21480 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21480 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21540 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21540 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21600 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+21600 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21600 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21660 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21660 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21720 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21720 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+21720 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21780 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21780 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21780 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+21840 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21840 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21870 strikeobj YADYNA 44 200 2 all
+21900 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21900 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+21900 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+21960 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+21960 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22020 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22020 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+22020 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22020 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22080 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22080 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22080 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22140 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22140 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22140 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22200 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22200 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22260 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22260 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22320 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22320 killhouse Neutral_House 3 GAWEAT NAPSYA YADYNA
+22320 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22320 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22320 strikeobj YADYNA 44 200 2 all
+22380 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+22380 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22440 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22440 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22440 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+22500 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22500 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22500 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+22560 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22560 killhouse Latin_House 3 GAWEAT NAPSYA YADYNA
+22560 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22560 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22560 killhouse ScorpionCell_House 3 GAWEAT NAPSYA YADYNA
+22620 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22620 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22680 killhouse UnitedStates_House 3 GAWEAT NAPSYA YADYNA
+22740 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22740 killhouse Headquaters_House 3 GAWEAT NAPSYA YADYNA
+22770 strikeobj YADYNA 44 200 2 all
+22800 killhouse PsiCorps_House 3 GAWEAT NAPSYA YADYNA
+22860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+22860 killhouse Headquaters_House 3 GAWEAT NAPSYA
+22920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+22920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+22950 strikeobj YACNST 295 238 2 all
+22980 killhouse Latin_House 3 GAWEAT NAPSYA
+22980 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+22980 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23040 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23100 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23160 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+23160 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23160 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23220 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+23220 killhouse Neutral_House 3 GAWEAT NAPSYA
+23220 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+23280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23340 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+23340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23340 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23400 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+23400 strikeobj YACNST 295 238 2 all
+23460 killhouse Latin_House 3 GAWEAT NAPSYA
+23460 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23460 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23520 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23520 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23580 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23580 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23640 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23640 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23700 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23700 killhouse Headquaters_House 3 GAWEAT NAPSYA
+23760 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+23760 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23820 killhouse Neutral_House 3 GAWEAT NAPSYA
+23820 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23850 strikeobj YACNST 295 238 2 all
+23880 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+23880 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+23940 killhouse Latin_House 3 GAWEAT NAPSYA
+23940 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+23940 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24000 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24060 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24120 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24180 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24240 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+24240 killhouse Latin_House 3 GAWEAT NAPSYA
+24240 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24300 killhouse Latin_House 3 GAWEAT NAPSYA
+24300 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+24300 killhouse Neutral_House 3 GAWEAT NAPSYA
+24300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24300 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24300 strikeobj YACNST 295 238 2 all
+24360 killhouse Latin_House 3 GAWEAT NAPSYA
+24360 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+24360 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24360 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24420 killhouse Latin_House 3 GAWEAT NAPSYA
+24420 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24480 killhouse Latin_House 3 GAWEAT NAPSYA
+24480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24540 killhouse Latin_House 3 GAWEAT NAPSYA
+24540 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+24540 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24600 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+24600 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24600 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24660 killhouse Latin_House 3 GAWEAT NAPSYA
+24660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24660 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24720 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+24720 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24720 killhouse Headquaters_House 3 GAWEAT NAPSYA
+24750 strikeobj YACNST 295 238 2 all
+24780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24840 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24900 killhouse Latin_House 3 GAWEAT NAPSYA
+24900 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+24900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+24960 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+24960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25020 killhouse Latin_House 3 GAWEAT NAPSYA
+25020 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25080 killhouse Latin_House 3 GAWEAT NAPSYA
+25080 killhouse Neutral_House 3 GAWEAT NAPSYA
+25080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25200 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+25200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25200 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25200 strikeobj YACNST 295 238 2 all
+25260 killhouse Latin_House 3 GAWEAT NAPSYA
+25260 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25260 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25320 killhouse Latin_House 3 GAWEAT NAPSYA
+25320 killhouse Neutral_House 3 GAWEAT NAPSYA
+25320 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25380 killhouse Latin_House 3 GAWEAT NAPSYA
+25380 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25380 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25440 killhouse Latin_House 3 GAWEAT NAPSYA
+25440 killhouse Neutral_House 3 GAWEAT NAPSYA
+25440 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25500 killhouse Latin_House 3 GAWEAT NAPSYA
+25500 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25560 killhouse Latin_House 3 GAWEAT NAPSYA
+25560 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25560 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25560 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25620 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+25620 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25620 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25620 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25650 strikeobj YACNST 295 238 2 all
+25680 killhouse Latin_House 3 GAWEAT NAPSYA
+25680 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25680 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25680 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25740 killhouse Latin_House 3 GAWEAT NAPSYA
+25740 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25740 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25740 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25800 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25860 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+25860 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25860 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25920 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+25920 strikeobj NAHAND 172 286 2 all
+25980 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+25980 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+25980 killhouse Headquaters_House 3 GAWEAT NAPSYA
+26040 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+26040 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26100 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+26100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26160 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26220 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+26220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26370 strikeobj NAHAND 172 286 2 all
+26400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26460 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26520 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+26520 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26580 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+26580 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26640 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26700 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26760 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26820 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+26820 killhouse Headquaters_House 3 GAWEAT NAPSYA
+26820 strikeobj NAHAND 172 286 2 all
+26940 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27000 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27060 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27120 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+27180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27180 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+27180 strikeobj NACNST 172 290 2 all
+27240 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27300 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27360 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27420 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27450 strikeobj NAFIST 156 282 2 all
+27480 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27540 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27600 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27600 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27660 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27720 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27720 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27720 killhouse P3_House 3 GAWEAT NAPSYA
+27720 strikeobj NAFIST 156 289 2 all
+27780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27840 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27840 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27900 killhouse Headquaters_House 3 GAWEAT NAPSYA
+27960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+27960 killhouse Headquaters_House 3 GAWEAT NAPSYA
+27960 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+27990 strikeobj YACNST 146 285 2 all
+28020 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28020 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28080 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28140 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28140 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28200 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28200 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28260 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28260 strikeobj YABRCK 140 281 2 all
+28320 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28320 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28320 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28380 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28380 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+28380 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28440 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28440 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28440 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28500 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28530 strikeobj YABRCK 140 290 2 all
+28560 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28560 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28560 killhouse Neutral_House 3 GAWEAT NAPSYA
+28560 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28620 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28620 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28680 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28680 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28680 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28740 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28740 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28800 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28800 strikeobj NAFIST 130 289 2 all
+28860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+28920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+28920 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+28980 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29040 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29040 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29040 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+29100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29100 killhouse Headquaters_House 3 GAWEAT NAPSYA
+29160 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29340 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29340 strikeobj NAPSYA 198 375 2 all
+29400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29400 killhouse Headquaters_House 3 GAWEAT NAPSYA
+29460 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29460 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+29520 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29580 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29640 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29640 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29640 killhouse Headquaters_House 3 GAWEAT NAPSYA
+29760 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29760 killhouse Headquaters_House 3 GAWEAT NAPSYA
+29790 strikeobj NAPSYA 198 375 2 all
+29880 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+29880 killhouse Headquaters_House 3 GAWEAT NAPSYA
+29940 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+29940 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30000 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30000 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30000 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+30060 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30120 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30120 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30120 killhouse Neutral_House 3 GAWEAT NAPSYA
+30120 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+30180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30180 killhouse ScorpionCell_House 3 GAWEAT NAPSYA
+30240 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30240 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30240 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30240 strikeobj NAPSYA 198 375 2 all
+30300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30300 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30360 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30360 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30420 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30420 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30420 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30480 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30540 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30540 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30600 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30600 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30660 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30660 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30690 strikeobj NAPSYA 198 375 2 all
+30720 killhouse Latin_House 3 GAWEAT NAPSYA
+30720 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30720 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30780 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30840 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30900 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+30900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30900 killhouse Headquaters_House 3 GAWEAT NAPSYA
+30960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+30960 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31080 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31080 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31140 killhouse Latin_House 3 GAWEAT NAPSYA
+31140 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31140 strikeobj NAPSYA 198 375 2 all
+31200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31200 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31260 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31260 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31320 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31320 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31320 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31380 killhouse Latin_House 3 GAWEAT NAPSYA
+31380 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31380 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31440 killhouse Latin_House 3 GAWEAT NAPSYA
+31440 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31440 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31500 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31500 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31560 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31560 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31590 strikeobj NAPSYA 198 375 2 all
+31620 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31680 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31740 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31800 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31800 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31800 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31860 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31860 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+31980 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+31980 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+31980 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32040 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32040 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32040 strikeobj NAPSYA 198 375 2 all
+32100 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32100 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32160 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32220 killhouse Latin_House 3 GAWEAT NAPSYA
+32220 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32280 killhouse Latin_House 3 GAWEAT NAPSYA
+32280 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32340 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32400 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32460 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32460 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32490 strikeobj NAPSYA 198 375 2 all
+32520 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32520 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32580 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32580 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32580 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32640 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32640 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32640 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32700 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32700 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32760 killhouse Latin_House 3 GAWEAT NAPSYA
+32760 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+32760 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32820 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32820 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32880 killhouse Headquaters_House 3 GAWEAT NAPSYA
+32880 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+32940 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33000 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33000 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33030 strikeobj NAPSYB 199 343 2 all
+33060 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33060 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33060 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33120 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33180 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33240 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33240 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33240 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33240 killhouse Neutral_House 3 GAWEAT NAPSYA
+33300 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33300 strikeobj GAWEAT 23 204 2 all
+33360 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33360 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33420 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33420 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33480 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33540 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33540 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33600 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33660 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33720 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33750 strikeobj GAWEAT 23 204 2 all
+33780 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33780 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33840 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33900 killhouse Headquaters_House 3 GAWEAT NAPSYA
+33900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+33960 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+33960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34020 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34020 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34140 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34200 strikeobj GAWEAT 23 204 2 all
+34260 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34320 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+34320 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34320 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34380 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34440 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34440 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34440 killhouse P3_House 3 GAWEAT NAPSYA
+34560 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34560 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34620 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34650 strikeobj GAWEAT 23 204 2 all
+34680 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34680 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34740 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34800 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+34800 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34800 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34860 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+34860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+34920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+34980 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+35040 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35100 strikeobj GAWEAT 23 204 2 all
+35160 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35220 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35340 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+35340 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35400 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35460 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+35460 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35520 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+35520 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35550 strikeobj GAWEAT 23 204 2 all
+35580 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35580 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35640 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+35640 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35700 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35760 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35820 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35820 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35880 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35880 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+35940 killhouse Headquaters_House 3 GAWEAT NAPSYA
+35940 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36000 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36000 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36000 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36000 strikeobj GAWEAT 23 204 2 all
+36060 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36060 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36120 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36120 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36180 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36180 killhouse Neutral_House 3 GAWEAT NAPSYA
+36240 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36240 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36360 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36420 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36450 strikeobj GAWEAT 23 204 2 all
+36480 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36540 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36540 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36600 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36720 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36720 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36780 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+36840 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36900 killhouse Headquaters_House 3 GAWEAT NAPSYA
+36900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36900 strikeobj GAWEAT 23 204 2 all
+36960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+36960 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+37020 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37020 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37020 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+37080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37140 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37260 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37260 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37320 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37350 strikeobj GAWEAT 23 204 2 all
+37380 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37380 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37380 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+37440 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+37440 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37500 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37500 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37560 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37620 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37620 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37680 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37680 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37740 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+37740 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37800 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37800 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37800 strikeobj GAWEAT 23 204 2 all
+37860 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37920 killhouse Headquaters_House 3 GAWEAT NAPSYA
+37920 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+37980 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38040 killhouse Headquaters_House 3 GAWEAT NAPSYA
+38040 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38160 killhouse Headquaters_House 3 GAWEAT NAPSYA
+38160 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38220 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+38250 strikeobj GAWEAT 23 204 2 all
+38280 killhouse Headquaters_House 3 GAWEAT NAPSYA
+38280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38400 killhouse Headquaters_House 3 GAWEAT NAPSYA
+38460 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38520 killhouse Headquaters_House 3 GAWEAT NAPSYA
+38520 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+38580 killhouse Headquaters_House 3 NAPSYA
+38580 killhouse PsiCorps_House 3 NAPSYA
+38640 killhouse Headquaters_House 3 NAPSYA
+38640 killhouse PsiCorps_House 3 NAPSYA
+38700 killhouse Headquaters_House 3 NAPSYA
+38700 killhouse PsiCorps_House 3 NAPSYA
+38760 killhouse PsiCorps_House 3 NAPSYA
+38820 killhouse Headquaters_House 3 NAPSYA
+38820 killhouse PsiCorps_House 3 NAPSYA
+38880 killhouse PsiCorps_House 3 NAPSYA
+38880 killhouse UnitedStates_House 3 NAPSYA
+38940 killhouse Headquaters_House 3 NAPSYA
+38940 killhouse PsiCorps_House 3 NAPSYA
+39000 killhouse Headquaters_House 3 NAPSYA
+39000 killhouse PsiCorps_House 3 NAPSYA
+39060 killhouse Headquaters_House 3 NAPSYA
+39060 killhouse PsiCorps_House 3 NAPSYA
+39120 killhouse Headquaters_House 3 NAPSYA
+39120 killhouse PsiCorps_House 3 NAPSYA
+39180 killhouse Headquaters_House 3 NAPSYA
+39180 killhouse PsiCorps_House 3 NAPSYA
+39240 killhouse PsiCorps_House 3 NAPSYA
+39240 killhouse UnitedStates_House 3 NAPSYA
+39300 killhouse Headquaters_House 3 NAPSYA
+39300 killhouse PsiCorps_House 3 NAPSYA
+39360 killhouse Headquaters_House 3 NAPSYA
+39360 killhouse PsiCorps_House 3 NAPSYA
+39360 killhouse UnitedStates_House 3 NAPSYA
+39420 killhouse PsiCorps_House 3 NAPSYA
+39480 killhouse Headquaters_House 3 NAPSYA
+39480 killhouse PsiCorps_House 3 NAPSYA
+39540 killhouse PsiCorps_House 3 NAPSYA
+39600 killhouse Headquaters_House 3 NAPSYA
+39600 killhouse PsiCorps_House 3 NAPSYA
+39660 killhouse PsiCorps_House 3 NAPSYA
+39720 killhouse Headquaters_House 3 NAPSYA
+39720 killhouse PsiCorps_House 3 NAPSYA
+39780 killhouse Headquaters_House 3 NAPSYA
+39780 killhouse PsiCorps_House 3 NAPSYA
+39840 killhouse Headquaters_House 3 NAPSYA
+39840 killhouse PsiCorps_House 3 NAPSYA
+39840 killhouse UnitedStates_House 3 NAPSYA
+39900 killhouse PsiCorps_House 3 NAPSYA
+39900 killhouse UnitedStates_House 3 NAPSYA
+39960 killhouse Headquaters_House 3 NAPSYA
+39960 killhouse PsiCorps_House 3 NAPSYA
+40020 killhouse PsiCorps_House 3 NAPSYA
+40080 killhouse Headquaters_House 3 NAPSYA
+40080 killhouse PsiCorps_House 3 NAPSYA
+40080 killhouse UnitedStates_House 3 NAPSYA
+40140 killhouse PsiCorps_House 3 NAPSYA
+40200 killhouse Headquaters_House 3 NAPSYA
+40200 killhouse PsiCorps_House 3 NAPSYA
+40260 killhouse Headquaters_House 3 NAPSYA
+40260 killhouse PsiCorps_House 3 NAPSYA
+40320 killhouse PsiCorps_House 3 NAPSYA
+40380 killhouse Headquaters_House 3 NAPSYA
+40380 killhouse PsiCorps_House 3 NAPSYA
+40440 killhouse PsiCorps_House 3 NAPSYA
+40500 killhouse Headquaters_House 3 NAPSYA
+40500 killhouse PsiCorps_House 3 NAPSYA
+40560 killhouse Headquaters_House 3 NAPSYA
+40560 killhouse PsiCorps_House 3 NAPSYA
+40620 killhouse Headquaters_House 3 NAPSYA
+40620 killhouse PsiCorps_House 3 NAPSYA
+40680 killhouse PsiCorps_House 3 NAPSYA
+40740 killhouse Headquaters_House 3 NAPSYA
+40740 killhouse PsiCorps_House 3 NAPSYA
+40740 killhouse UnitedStates_House 3 NAPSYA
+40800 killhouse PsiCorps_House 3 NAPSYA
+40860 killhouse Headquaters_House 3 NAPSYA
+40860 killhouse PsiCorps_House 3 NAPSYA
+40920 killhouse PsiCorps_House 3 NAPSYA
+40980 killhouse Headquaters_House 3 NAPSYA
+40980 killhouse PsiCorps_House 3 NAPSYA
+41040 killhouse Headquaters_House 3 NAPSYA
+41040 killhouse PsiCorps_House 3 NAPSYA
+41040 killhouse UnitedStates_House 3 NAPSYA
+41100 killhouse PsiCorps_House 3 NAPSYA
+41160 killhouse Headquaters_House 3 NAPSYA
+41160 killhouse PsiCorps_House 3 NAPSYA
+41220 killhouse Headquaters_House 3 NAPSYA
+41220 killhouse PsiCorps_House 3 NAPSYA
+41280 killhouse Headquaters_House 3 NAPSYA
+41280 killhouse PsiCorps_House 3 NAPSYA
+41340 killhouse Headquaters_House 3 NAPSYA
+41340 killhouse PsiCorps_House 3 NAPSYA
+41400 killhouse Headquaters_House 3 NAPSYA
+41400 killhouse PsiCorps_House 3 NAPSYA
+41460 killhouse PsiCorps_House 3 NAPSYA
+41520 killhouse Headquaters_House 3 NAPSYA
+41520 killhouse PsiCorps_House 3 NAPSYA
+41580 killhouse PsiCorps_House 3 NAPSYA
+41640 killhouse Headquaters_House 3 NAPSYA
+41640 killhouse PsiCorps_House 3 NAPSYA
+41640 killhouse UnitedStates_House 3 NAPSYA
+41700 killhouse PsiCorps_House 3 NAPSYA
+41760 killhouse PsiCorps_House 3 NAPSYA
+41760 killhouse Headquaters_House 3 NAPSYA
+41820 killhouse PsiCorps_House 3 NAPSYA
+41820 killhouse UnitedStates_House 3 NAPSYA
+41880 killhouse PsiCorps_House 3 NAPSYA
+41880 killhouse Headquaters_House 3 NAPSYA
+41940 killhouse Headquaters_House 3 NAPSYA
+41940 killhouse PsiCorps_House 3 NAPSYA
+42000 killhouse PsiCorps_House 3 NAPSYA
+42060 killhouse Headquaters_House 3 NAPSYA
+42060 killhouse PsiCorps_House 3 NAPSYA
+42120 killhouse PsiCorps_House 3 NAPSYA
+42180 killhouse PsiCorps_House 3 NAPSYA
+42180 killhouse Headquaters_House 3 NAPSYA
+42240 killhouse PsiCorps_House 3 NAPSYA
+42240 killhouse UnitedStates_House 3 NAPSYA
+42300 killhouse PsiCorps_House 3 NAPSYA
+42300 killhouse Headquaters_House 3 NAPSYA
+42360 killhouse PsiCorps_House 3 NAPSYA
+42420 killhouse PsiCorps_House 3 NAPSYA
+42420 killhouse Headquaters_House 3 NAPSYA
+42480 killhouse PsiCorps_House 3 NAPSYA
+42540 killhouse PsiCorps_House 3 NAPSYA
+42540 killhouse Headquaters_House 3 NAPSYA
+42540 killhouse UnitedStates_House 3 NAPSYA
+42600 killhouse PsiCorps_House 3 NAPSYA
+42660 killhouse Headquaters_House 3 NAPSYA
+42660 killhouse PsiCorps_House 3 NAPSYA
+42720 killhouse Headquaters_House 3 NAPSYA
+42720 killhouse PsiCorps_House 3 NAPSYA
+42780 killhouse PsiCorps_House 3 NAPSYA
+42840 killhouse Headquaters_House 3 NAPSYA
+42840 killhouse PsiCorps_House 3 NAPSYA
+42900 killhouse PsiCorps_House 3 NAPSYA
+42960 killhouse Headquaters_House 3 NAPSYA
+42960 killhouse PsiCorps_House 3 NAPSYA
+43020 killhouse PsiCorps_House 3 NAPSYA
+43020 killhouse UnitedStates_House 3 NAPSYA
+43080 killhouse Headquaters_House 3 NAPSYA
+43080 killhouse PsiCorps_House 3 NAPSYA
+43140 killhouse PsiCorps_House 3 NAPSYA
+43200 killhouse Headquaters_House 3 NAPSYA
+43200 killhouse PsiCorps_House 3 NAPSYA
+43260 killhouse PsiCorps_House 3 NAPSYA
+43320 killhouse Headquaters_House 3 NAPSYA
+43320 killhouse PsiCorps_House 3 NAPSYA
+43380 killhouse PsiCorps_House 3 NAPSYA
+43380 killhouse UnitedStates_House 3 NAPSYA
+43440 killhouse Headquaters_House 3 NAPSYA
+43440 killhouse PsiCorps_House 3 NAPSYA
+43500 killhouse PsiCorps_House 3 NAPSYA
+43560 killhouse Headquaters_House 3 NAPSYA
+43560 killhouse PsiCorps_House 3 NAPSYA
+43560 killhouse UnitedStates_House 3 NAPSYA
+43620 killhouse Headquaters_House 3 NAPSYA
+43620 killhouse PsiCorps_House 3 NAPSYA
+43680 killhouse PsiCorps_House 3 NAPSYA
+43740 killhouse Headquaters_House 3 NAPSYA
+43740 killhouse PsiCorps_House 3 NAPSYA
+43800 killhouse PsiCorps_House 3 NAPSYA
+43860 killhouse Headquaters_House 3 NAPSYA
+43860 killhouse PsiCorps_House 3 NAPSYA
+43920 killhouse Headquaters_House 3 NAPSYA
+43920 killhouse PsiCorps_House 3 NAPSYA
+43980 killhouse Headquaters_House 3 NAPSYA
+43980 killhouse PsiCorps_House 3 NAPSYA
+44040 killhouse Headquaters_House 3 NAPSYA
+44040 killhouse PsiCorps_House 3 NAPSYA
+44100 killhouse Headquaters_House 3 NAPSYA
+44100 killhouse PsiCorps_House 3 NAPSYA
+44100 killhouse UnitedStates_House 3 NAPSYA
+44160 killhouse PsiCorps_House 3 NAPSYA
+44220 killhouse Headquaters_House 3 NAPSYA
+44220 killhouse PsiCorps_House 3 NAPSYA
+44220 killhouse UnitedStates_House 3 NAPSYA
+44280 killhouse PsiCorps_House 3 NAPSYA
+44340 killhouse Headquaters_House 3 NAPSYA
+44340 killhouse PsiCorps_House 3 NAPSYA
+44400 killhouse Headquaters_House 3 NAPSYA
+44400 killhouse PsiCorps_House 3 NAPSYA
+44460 killhouse PsiCorps_House 3 NAPSYA
+44520 killhouse Headquaters_House 3 NAPSYA
+44520 killhouse PsiCorps_House 3 NAPSYA
+44580 killhouse PsiCorps_House 3 NAPSYA
+44580 killhouse UnitedStates_House 3 NAPSYA
+44640 killhouse Headquaters_House 3 NAPSYA
+44640 killhouse PsiCorps_House 3 NAPSYA
+44700 killhouse PsiCorps_House 3 NAPSYA
+44760 killhouse Headquaters_House 3 NAPSYA
+44760 killhouse PsiCorps_House 3 NAPSYA
+44760 killhouse UnitedStates_House 3 NAPSYA
+44820 killhouse PsiCorps_House 3 NAPSYA
+44820 killhouse UnitedStates_House 3 NAPSYA
+44880 killhouse PsiCorps_House 3 NAPSYA
+44880 killhouse Headquaters_House 3 NAPSYA
+44880 killhouse UnitedStates_House 3 NAPSYA
+44940 killhouse PsiCorps_House 3 NAPSYA
+44940 killhouse UnitedStates_House 3 NAPSYA
+45000 killhouse PsiCorps_House 3 NAPSYA
+45000 killhouse Headquaters_House 3 NAPSYA
+45000 killhouse UnitedStates_House 3 NAPSYA
+45060 killhouse PsiCorps_House 3 NAPSYA
+45060 killhouse UnitedStates_House 3 NAPSYA
+45120 killhouse PsiCorps_House 3 NAPSYA
+45120 killhouse Headquaters_House 3 NAPSYA
+45120 killhouse UnitedStates_House 3 NAPSYA
+45180 killhouse PsiCorps_House 3 NAPSYA
+45180 killhouse UnitedStates_House 3 NAPSYA
+45240 killhouse PsiCorps_House 3 NAPSYA
+45240 killhouse Headquaters_House 3 NAPSYA
+45240 killhouse UnitedStates_House 3 NAPSYA
+45300 killhouse PsiCorps_House 3 NAPSYA
+45300 killhouse Headquaters_House 3 NAPSYA
+45360 killhouse PsiCorps_House 3 NAPSYA
+45360 killhouse Headquaters_House 3 NAPSYA
+45360 killhouse UnitedStates_House 3 NAPSYA
+45420 killhouse PsiCorps_House 3 NAPSYA
+45420 killhouse Headquaters_House 3 NAPSYA
+45480 killhouse PsiCorps_House 3 NAPSYA
+45480 killhouse UnitedStates_House 3 NAPSYA
+45540 killhouse PsiCorps_House 3 NAPSYA
+45540 killhouse Headquaters_House 3 NAPSYA
+45600 killhouse PsiCorps_House 3 NAPSYA
+45600 killhouse UnitedStates_House 3 NAPSYA
+45660 killhouse PsiCorps_House 3 NAPSYA
+45660 killhouse Headquaters_House 3 NAPSYA
+45720 killhouse PsiCorps_House 3 NAPSYA
+45720 killhouse UnitedStates_House 3 NAPSYA
+45780 killhouse PsiCorps_House 3 NAPSYA
+45780 killhouse Headquaters_House 3 NAPSYA
+45840 killhouse PsiCorps_House 3 NAPSYA
+45840 killhouse UnitedStates_House 3 NAPSYA
+45900 killhouse PsiCorps_House 3 NAPSYA
+45900 killhouse UnitedStates_House 3 NAPSYA
+45900 killhouse Headquaters_House 3 NAPSYA
+45960 killhouse PsiCorps_House 3 NAPSYA
+45960 killhouse UnitedStates_House 3 NAPSYA
+46020 killhouse PsiCorps_House 3 NAPSYA
+46020 killhouse UnitedStates_House 3 NAPSYA
+46020 killhouse Headquaters_House 3 NAPSYA
+46080 killhouse PsiCorps_House 3 NAPSYA
+46080 killhouse UnitedStates_House 3 NAPSYA
+46080 killhouse Headquaters_House 3 NAPSYA
+46140 killhouse PsiCorps_House 3 NAPSYA
+46200 killhouse PsiCorps_House 3 NAPSYA
+46200 killhouse UnitedStates_House 3 NAPSYA
+46200 killhouse Headquaters_House 3 NAPSYA
+46260 killhouse PsiCorps_House 3 NAPSYA
+46320 killhouse PsiCorps_House 3 NAPSYA
+46320 killhouse Headquaters_House 3 NAPSYA
+46380 killhouse PsiCorps_House 3 NAPSYA
+46380 killhouse UnitedStates_House 3 NAPSYA
+46440 killhouse PsiCorps_House 3 NAPSYA
+46440 killhouse Headquaters_House 3 NAPSYA
+46500 killhouse PsiCorps_House 3 NAPSYA
+46560 killhouse PsiCorps_House 3 NAPSYA
+46560 killhouse Headquaters_House 3 NAPSYA
+46620 killhouse PsiCorps_House 3 NAPSYA
+46620 killhouse Headquaters_House 3 NAPSYA
+46680 killhouse PsiCorps_House 3 NAPSYA
+46680 killhouse Headquaters_House 3 NAPSYA
+46740 killhouse PsiCorps_House 3 NAPSYA
+46740 killhouse Headquaters_House 3 NAPSYA
+46800 killhouse PsiCorps_House 3 NAPSYA
+46800 killhouse Headquaters_House 3 NAPSYA
+46800 strikeobj NAPSYA 198 375 2 all
+46860 killhouse PsiCorps_House 3 NAPSYA
+46920 killhouse PsiCorps_House 3 NAPSYA
+46920 killhouse Headquaters_House 3 NAPSYA
+46980 killhouse PsiCorps_House 3 NAPSYA
+46980 killhouse Headquaters_House 3 NAPSYA
+47040 killhouse PsiCorps_House 3 NAPSYA
+47100 killhouse PsiCorps_House 3 NAPSYA
+47100 killhouse Headquaters_House 3 NAPSYA
+47160 killhouse PsiCorps_House 3 NAPSYA
+47220 killhouse PsiCorps_House 3 NAPSYA
+47220 killhouse Headquaters_House 3 NAPSYA
+47250 strikeobj NAPSYA 198 375 2 all
+47280 killhouse PsiCorps_House 3 NAPSYA
+47340 killhouse PsiCorps_House 3 NAPSYA
+47340 killhouse Headquaters_House 3 NAPSYA
+47400 killhouse PsiCorps_House 3 NAPSYA
+47400 killhouse UnitedStates_House 3 NAPSYA
+47460 killhouse PsiCorps_House 3 NAPSYA
+47460 killhouse Neutral_House 3 NAPSYA
+47460 killhouse UnitedStates_House 3 NAPSYA
+47460 killhouse Headquaters_House 3 NAPSYA
+47520 killhouse PsiCorps_House 3 NAPSYA
+47580 killhouse PsiCorps_House 3 NAPSYA
+47580 killhouse UnitedStates_House 3 NAPSYA
+47580 killhouse Headquaters_House 3 NAPSYA
+47640 killhouse PsiCorps_House 3 NAPSYA
+47640 killhouse P3_House 3 NAPSYA
+47700 killhouse PsiCorps_House 3 NAPSYA
+47700 killhouse UnitedStates_House 3 NAPSYA
+47700 killhouse Headquaters_House 3 NAPSYA
+47700 strikeobj NAPSYA 198 375 2 all
+47760 killhouse PsiCorps_House 3 NAPSYA
+47760 killhouse Headquaters_House 3 NAPSYA
+47820 killhouse PsiCorps_House 3 NAPSYA
+47820 killhouse UnitedStates_House 3 NAPSYA
+47880 killhouse PsiCorps_House 3 NAPSYA
+47880 killhouse Headquaters_House 3 NAPSYA
+47940 killhouse PsiCorps_House 3 NAPSYA
+47940 killhouse UnitedStates_House 3 NAPSYA
+47940 killhouse Headquaters_House 3 NAPSYA
+48000 killhouse PsiCorps_House 3 NAPSYA
+48000 killhouse Headquaters_House 3 NAPSYA
+48060 killhouse PsiCorps_House 3 NAPSYA
+48120 killhouse PsiCorps_House 3 NAPSYA
+48120 killhouse Headquaters_House 3 NAPSYA
+48150 strikeobj NAPSYA 198 375 2 all
+48180 killhouse PsiCorps_House 3 NAPSYA
+48240 killhouse PsiCorps_House 3 NAPSYA
+48240 killhouse Headquaters_House 3 NAPSYA
+48300 killhouse PsiCorps_House 3 NAPSYA
+48360 killhouse PsiCorps_House 3 NAPSYA
+48360 killhouse Headquaters_House 3 NAPSYA
+48420 killhouse PsiCorps_House 3 NAPSYA
+48480 killhouse Headquaters_House 3 NAPSYA
+48540 killhouse PsiCorps_House 3 NAPSYA
+48600 killhouse PsiCorps_House 3 NAPSYA
+48600 killhouse Headquaters_House 3 NAPSYA
+48600 strikeobj NAPSYA 198 375 2 all
+48720 killhouse PsiCorps_House 3 NAPSYA
+48720 killhouse UnitedStates_House 3 NAPSYA
+48780 killhouse PsiCorps_House 3 NAPSYA
+48840 killhouse PsiCorps_House 3 NAPSYA
+48840 killhouse Headquaters_House 3 NAPSYA
+48900 killhouse Headquaters_House 3 NAPSYA
+48960 killhouse PsiCorps_House 3 NAPSYA
+48960 killhouse UnitedStates_House 3 NAPSYA
+49020 killhouse PsiCorps_House 3 NAPSYA
+49020 killhouse Headquaters_House 3 NAPSYA
+49050 strikeobj NAPSYA 198 375 2 all
+49080 killhouse PsiCorps_House 3 NAPSYA
+49200 killhouse PsiCorps_House 3 NAPSYA
+49200 killhouse Headquaters_House 3 NAPSYA
+49320 killhouse Headquaters_House 3 NAPSYA
+49440 killhouse PsiCorps_House 3 NAPSYA
+49440 killhouse Headquaters_House 3 NAPSYA
+49500 killhouse PsiCorps_House 3 NAPSYA
+49500 strikeobj NAPSYA 198 375 2 all
+49560 killhouse PsiCorps_House 3 NAPSYA
+49560 killhouse Headquaters_House 3 NAPSYA
+49560 killhouse UnitedStates_House 3 NAPSYA
+49740 killhouse PsiCorps_House 3 NAPSYA
+49800 killhouse PsiCorps_House 3 NAPSYA
+49860 killhouse PsiCorps_House 3 NAPSYA
+49920 killhouse PsiCorps_House 3 NAPSYA
+49950 strikeobj NAPSYA 198 375 2 all
+49980 killhouse PsiCorps_House 3 NAPSYA
+50100 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50100 killhouse Headquaters_House 3 GAWEAT NAPSYA
+50220 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50280 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50340 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50340 killhouse Headquaters_House 3 GAWEAT NAPSYA
+50400 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50460 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50580 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50580 strikeobj YAHADE 154 321 2 all
+50700 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50880 killhouse UnitedStates_House 3 GAWEAT NAPSYA
+50880 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+50940 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51030 strikeobj YAHADE 154 321 2 all
+51120 killhouse Headquaters_House 3 GAWEAT NAPSYA
+51180 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51300 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51360 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51390 strikeobj NAGRUM 221 355 2 all
+51420 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51480 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51480 killhouse Headquaters_House 3 GAWEAT NAPSYA
+51540 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51600 killhouse Headquaters_House 3 GAWEAT NAPSYA
+51660 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51660 strikeobj TESLA 225 350 2 all
+51780 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51840 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51840 killhouse Headquaters_House 3 GAWEAT NAPSYA
+51900 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+51930 strikeobj YAPSYT 226 329 2 all
+51960 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52020 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52080 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52140 killhouse Headquaters_House 3 GAWEAT NAPSYA
+52140 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52200 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52260 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52380 killhouse Headquaters_House 3 GAWEAT NAPSYA
+52380 killhouse PsiCorps_House 3 GAWEAT NAPSYA
+52380 strikeobj YAPSYT 226 329 2 all
+52440 killhouse Headquaters_House 3 GAWEAT NAPSYA
+52441 waittrigger 01000459 3032
+52442 waittrigger 01000577 3375
+52443 waittrigger 01000579 3225
+52444 waittrigger 01000732 3225
+52445 waittrigger 01000736 3300
+52446 waittrigger 01000738 3225
+52447 waittrigger 01000581 3225
+55447 quit

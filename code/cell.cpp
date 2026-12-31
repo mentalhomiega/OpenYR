@@ -4530,6 +4530,15 @@ void CellClass::Serialize(SaveStreamClass & stream)
 		return;
 	}
 
+	Serialize_Contents(stream);
+}
+
+
+/// <summary>
+/// Lists what lies and stands on this cell and how it looks, without its number and place. The off-map cell is saved by this alone.
+/// </summary>
+void CellClass::Serialize_Contents(SaveStreamClass & stream)
+{
 	/*
 	 * The snapshot list is built only once something standing here has been fogged over,
 	 * so whether the cell has one at all travels ahead of its contents.

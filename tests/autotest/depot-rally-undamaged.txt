@@ -1,0 +1,22 @@
+; Allied Service Depot (GADEPT) on the XMP29U2 land at 60,22 with a rally point at 66,24, and an undamaged Grizzly (MTNK) at 60,28
+; that is sent into the depot. gamemd's BuildingClass::Mission_Repair (0x44B780) sends a vehicle with nothing to repair to the depot's
+; rally point as it does a repaired one. Before the fix the undamaged Grizzly left for the cell beside the depot.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/depot-rally-undamaged.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST|Exception"
+; Expected: the last where line shows the Grizzly at 66,24.
+30 command CenterBase
+300 own GADEPT 60 22
+302 own MTNK 60 28
+304 reveal
+312 clickcell GADEPT 66 24
+314 rallyof GADEPT
+322 where MTNK
+340 enter MTNK 60 22
+400 where MTNK
+450 where MTNK
+500 where MTNK
+550 where MTNK
+600 where MTNK
+700 where MTNK
+800 where MTNK
+900 where MTNK
+910 quit

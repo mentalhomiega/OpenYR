@@ -46,3 +46,8 @@ struct UICnCNetRoomResult
 // player leaves it, or a match the host starts has ended. The session must be
 // connected.
 UICnCNetRoomResult UI_CnCNet_Room_Dialog(CnCNetSessionClass & session, UICnCNetRoomSetupType const & setup);
+
+
+// Asks the host of a running match to let us watch it, and shows it in a second copy of the game until the player leaves.
+// Setup names the host, the room and its password. Returns the line for the lobby chat, empty when the player cancelled.
+std::string UI_CnCNet_Watch(CnCNetSessionClass & session, UICnCNetRoomSetupType const & setup);

@@ -1,0 +1,12 @@
+; The `within` word of the `enter` step: two of the player's conscripts (E2) are to board an Amphibious Transport (SAPC) on 66,62, one 4 cells away
+; and one 14 cells away. Only the near one is ordered in.
+; Run: scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/script-enter-within.txt -Width 640 -Height 480 -Seconds 120 -Filter "AUTOTEST   where E2|Exception"
+; Expected: at frame 400 one E2 has limbo 1 (inside the transport) and the other has mission Guard and limbo 0.
+1 view 63 62
+3 reveal
+10 own SAPC 66 62
+12 own E2 62 62
+14 own E2 52 62
+60 enter E2 66 62 within 8
+400 where E2
+401 quit

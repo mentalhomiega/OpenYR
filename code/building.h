@@ -882,6 +882,7 @@ class BuildingClass : public TechnoClass
 		bool Shares_Exit_With(BuildingClass const & other) const;
 		int Exit_Vehicle_Door(TechnoClass * base, Cell const & wanted);
 		int Exit_Infantry(TechnoClass * base);
+		Cell Depot_Exit_Cell(TechnoClass const * vehicle) const;
 		int Exit_Refinery(TechnoClass * base);
 		int Exit_Structure(TechnoClass * base);
 		void Drop_Unplaceable_Node(BaseNodeClass & node);

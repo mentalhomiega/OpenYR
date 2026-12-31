@@ -39,6 +39,10 @@ bool Watch_Live_Hear(NetGlobal::LateSpectators const & choice);
 // For tests: serves the next network match with this delay, whatever the lobby says.
 void Watch_Live_Force(int delay_seconds);
 
+// Serves the next match on that port of this machine alone, for the CnCNet lobby that started this game and relays it to late
+// spectators (cncnet/watchrelay.h). 0 stops that.
+void Watch_Live_Serve_Relay(std::uint16_t port);
+
 // How many seconds spectators see a match of this machine behind the players.
 int Watch_Live_Delay(void);
 
@@ -52,10 +56,14 @@ ReplayFile::WriterClass::ListenerType Watch_Live_Open(void);
 // still goes out while the game runs.
 void Watch_Live_Finish(bool in_sync, bool has_result);
 
+// Waits a moment until the relay has the rest of a match that was decided, since this game is about to close.
+void Watch_Live_Hand_Over(void);
+
 // Can somebody start to watch the match in play here? False once it has ended, though the rest of it may still go out.
 bool Watch_Live_Is_Serving(void);
 
-// Who watches the match in play here, in the order they came, and nobody when it is not served.
+// Who watches the match in play here, in the order they came, and nobody when it is not served. One who comes through the
+// CnCNet lobby has the address 0.
 std::vector<WatchStream::WatcherType> Watch_Live_Spectators(void);
 
 // Ends the view of that spectator and keeps everybody at the same address out for the rest of the match, which itself takes no
@@ -65,7 +73,7 @@ void Watch_Live_Remove(std::uint32_t id);
 // Connects to the host of a running match and waits, with a box the player can cancel, until its first bytes are here.
 // decided_frame is set as by Watch_Live_Take. False when the player cancelled, which leaves fault empty, or with the reason in
 // fault.
-bool Watch_Live_Connect(std::string const & host, std::uint16_t port, ReplayFile::ReplayType & replay, int & decided_frame, std::string & fault);
+bool Watch_Live_Connect(std::string const & host, std::uint16_t port, std::string const & name, ReplayFile::ReplayType & replay, int & decided_frame, std::string & fault);
 
 enum class WatchLiveState
 {

@@ -435,7 +435,8 @@ TechnoClass::TechnoClass(HouseClass * house) :
 	WeaponsDisabledFrames(0),
 	DamageWarhead(NULL),
 	IsDeactivated(false),
-	LimpetType()
+	LimpetType(),
+	LimpetSpeedFactor(0)
 {
 	Cargo.Holder = this;
 	if (house != NULL) {
@@ -13735,7 +13736,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsBerzerk);
 	stream.Serialize(BerzerkDuration);
 	stream.Serialize(IsForceShielded);
-	stream.Serialize(RadarPos);
+	// The radar measures it again after a load.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(RadarPos);
+	}
 	stream.Serialize(SpiedBy);
 	stream.Serialize(Group);
 	stream.Serialize(ArchivedTarget);
@@ -13796,7 +13800,10 @@ void TechnoClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SightIncrease);
 	stream.Serialize(IsTeamRecruitable);
 	stream.Serialize(IsAutocreateRecruitable);
-	stream.Serialize(IsRadarTracked);
+	// The radar tracks every object again after a load.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(IsRadarTracked);
+	}
 	stream.Serialize(IsInTransport);
 	stream.Serialize(IsRocking);
 	stream.Serialize(IsOnPatrol);

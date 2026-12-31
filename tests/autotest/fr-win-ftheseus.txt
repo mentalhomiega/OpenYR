@@ -1,0 +1,502 @@
+; Foehn 15: THE SHIP OF THESEUS [FTHESEUS] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-ftheseus.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FTHESEUS.MAP -Campaign -Width 640 -Height 480 -Seconds 1401 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01001126 near frame 48042, with no "wait timed out".
+0 requirefile FTHESEUS.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1710 fire TrumpSpecial6 234 36
+1710 strikeobj YAAIRF 175 294 2 all
+2070 fire TrumpSpecial6 234 36
+2071 waittrigger 01000036 3150
+2072 waittrigger 01000091 3225
+2087 strikeobj YAAIRF 175 294 2 all
+2267 killhouse PsiCorps_House 3 NAMISL YAHIVE
+2268 waittrigger 01000097 3030
+2388 strikeobj YAGGUN 226 236 2 all
+2568 strikeobj YAGGUN 226 236 2 all
+2718 killhouse Headquaters_House 3 NAMISL YAHIVE
+2778 strikeobj YAGGUN 226 236 2 all
+2838 killhouse Headquaters_House 3 NAMISL YAHIVE
+2988 strikeobj YAGGUN 226 236 2 all
+3078 strikeobj YARAIL 223 239 2 all
+3288 strikeobj YARAIL 223 239 2 all
+3468 strikeobj YARAIL 223 239 2 all
+3618 killhouse Headquaters_House 3 NAMISL YAHIVE
+3678 strikeobj YARAIL 223 239 2 all
+3768 strikeobj YAGGUN 226 242 2 all
+3858 killhouse Headquaters_House 3 NAMISL YAHIVE
+3978 strikeobj YAGGUN 226 242 2 all
+4188 strikeobj YAGGUN 226 242 2 all
+4218 killhouse Headquaters_House 3 NAMISL YAHIVE
+4368 strikeobj YAGGUN 226 242 2 all
+4488 strikeobj GAWEAT 226 238 2 all
+4578 killhouse Headquaters_House 3 NAMISL YAHIVE
+4668 strikeobj GAWEAT 226 238 2 all
+4698 killhouse Headquaters_House 3 NAMISL YAHIVE
+4878 strikeobj GAWEAT 226 238 2 all
+5088 strikeobj GAWEAT 226 238 2 all
+5268 strikeobj GAWEAT 226 238 2 all
+5478 strikeobj GAWEAT 226 238 2 all
+5568 strikeobj YAAIRF 175 294 2 all
+5778 killhouse Headquaters_House 3 NAMISL YAHIVE
+5958 killhouse Headquaters_House 3 NAMISL YAHIVE
+6018 killhouse Headquaters_House 3 NAMISL YAHIVE
+6018 strikeobj YAAIRF 175 294 2 all
+6138 killhouse Headquaters_House 3 NAMISL YAHIVE
+6378 killhouse Headquaters_House 3 NAMISL YAHIVE
+6468 strikeobj YAAIRF 175 294 2 all
+6558 killhouse Headquaters_House 3 NAMISL YAHIVE
+6618 killhouse Headquaters_House 3 NAMISL YAHIVE
+6798 killhouse HQ3_House 3 NAMISL YAHIVE
+6918 killhouse Headquaters_House 3 NAMISL YAHIVE
+6918 strikeobj YAAIRF 175 294 2 all
+6978 killhouse Headquaters_House 3 NAMISL YAHIVE
+7098 killhouse HQ3_House 3 NAMISL YAHIVE
+7158 killhouse HQ3_House 3 NAMISL YAHIVE
+7158 killhouse HQ4_House 3 NAMISL YAHIVE
+7158 killhouse HQ2_House 3 NAMISL YAHIVE
+7218 killhouse HQ3_House 3 NAMISL YAHIVE
+7278 killhouse HQ3_House 3 NAMISL YAHIVE
+7368 strikeobj YAAIRF 175 294 2 all
+7398 killhouse HQ3_House 3 NAMISL YAHIVE
+7458 killhouse HQ3_House 3 NAMISL YAHIVE
+7578 killhouse HQ3_House 3 NAMISL YAHIVE
+7638 killhouse HQ3_House 3 NAMISL YAHIVE
+7758 killhouse Headquaters_House 3 NAMISL YAHIVE
+7758 killhouse HQ3_House 3 NAMISL YAHIVE
+7818 killhouse Headquaters_House 3 NAMISL YAHIVE
+7818 strikeobj YAAIRF 175 294 2 all
+7878 killhouse Headquaters_House 3 NAMISL YAHIVE
+8118 killhouse HQ3_House 3 NAMISL YAHIVE
+8268 strikeobj YAAIRF 175 294 2 all
+8358 killhouse HQ3_House 3 NAMISL YAHIVE
+8418 killhouse PsiCorps_House 3 NAMISL YAHIVE
+8478 killhouse HQ3_House 3 NAMISL YAHIVE
+8598 killhouse HQ3_House 3 NAMISL YAHIVE
+8718 strikeobj YAAIRF 175 294 2 all
+8778 killhouse HQ3_House 3 NAMISL YAHIVE
+8838 killhouse HQ3_House 3 NAMISL YAHIVE
+8898 killhouse HQ3_House 3 NAMISL YAHIVE
+8958 killhouse HQ3_House 3 NAMISL YAHIVE
+9168 strikeobj YAAIRF 175 294 2 all
+9258 killhouse Headquaters_House 3 NAMISL YAHIVE
+9318 killhouse Headquaters_House 3 NAMISL YAHIVE
+9378 killhouse HQ3_House 3 NAMISL YAHIVE
+9378 killhouse Headquaters_House 3 NAMISL YAHIVE
+9438 killhouse Headquaters_House 3 NAMISL YAHIVE
+9558 killhouse Headquaters_House 3 NAMISL YAHIVE
+9618 killhouse Headquaters_House 3 NAMISL YAHIVE
+9618 strikeobj YAAIRF 175 294 2 all
+9738 killhouse Headquaters_House 3 NAMISL YAHIVE
+9798 killhouse Headquaters_House 3 NAMISL YAHIVE
+9858 killhouse Headquaters_House 3 NAMISL YAHIVE
+9888 strikeobj YABRCK 170 303 2 all
+10158 killhouse HQ3_House 3 NAMISL YAHIVE
+10158 strikeobj YAAIRF 151 319 2 all
+10338 killhouse Headquaters_House 3 NAMISL YAHIVE
+10398 killhouse Headquaters_House 3 NAMISL YAHIVE
+10458 killhouse Headquaters_House 3 NAMISL YAHIVE
+10608 strikeobj YAAIRF 151 319 2 all
+10638 killhouse HQ3_House 3 NAMISL YAHIVE
+10698 killhouse HQ3_House 3 NAMISL YAHIVE
+10818 killhouse HQ3_House 3 NAMISL YAHIVE
+10938 killhouse HQ3_House 3 NAMISL YAHIVE
+11058 strikeobj YAAIRF 151 319 2 all
+11118 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11178 killhouse Headquaters_House 3 NAMISL YAHIVE
+11178 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11298 killhouse HQ3_House 3 NAMISL YAHIVE
+11298 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11358 killhouse HQ3_House 3 NAMISL YAHIVE
+11418 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11508 strikeobj YAAIRF 151 319 2 all
+11538 killhouse Headquaters_House 3 NAMISL YAHIVE
+11538 killhouse HQ4_House 3 NAMISL YAHIVE
+11538 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11658 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11718 killhouse HQ3_House 3 NAMISL YAHIVE
+11778 killhouse PsiCorps_House 3 NAMISL YAHIVE
+11778 strikeobj YAWEAP 157 327 2 all
+11838 killhouse Headquaters_House 3 NAMISL YAHIVE
+11898 killhouse Headquaters_House 3 NAMISL YAHIVE
+12048 strikeobj YABRCK 170 303 2 all
+12258 killhouse Headquaters_House 3 NAMISL YAHIVE
+12318 strikeobj YAAIRF 151 319 2 all
+12378 killhouse Headquaters_House 3 NAMISL YAHIVE
+12498 killhouse HQ3_House 3 NAMISL YAHIVE
+12558 killhouse Headquaters_House 3 NAMISL YAHIVE
+12588 strikeobj YACNST 143 329 2 all
+12618 killhouse Headquaters_House 3 NAMISL YAHIVE
+12858 strikeobj YAAIRF 175 294 2 all
+13278 killhouse HQ3_House 3 NAMISL YAHIVE
+13308 strikeobj YAAIRF 175 294 2 all
+13398 killhouse Headquaters_House 3 NAMISL YAHIVE
+13398 strikeobj YARAIL 169 312 2 all
+13668 strikeobj YAGGUN 173 300 2 all
+13938 strikeobj YARAIL 178 261 2 all
+14058 killhouse HQ3_House 3 NAMISL YAHIVE
+14178 killhouse PsiCorps_House 3 NAMISL YAHIVE
+14238 killhouse PsiCorps_House 3 NAMISL YAHIVE
+14388 strikeobj YARAIL 178 261 2 all
+14838 killhouse HQ3_House 3 NAMISL YAHIVE
+14838 strikeobj YARAIL 178 261 2 all
+15078 killhouse HQ3_House 3 NAMISL YAHIVE
+15288 strikeobj YARAIL 178 261 2 all
+15438 killhouse Headquaters_House 3 NAMISL YAHIVE
+15498 killhouse Headquaters_House 3 NAMISL YAHIVE
+15498 killhouse HQ2_House 3 NAMISL YAHIVE
+15558 strikeobj YAPOWRB 179 273 2 all
+15618 killhouse HQ3_House 3 NAMISL YAHIVE
+15678 killhouse Headquaters_House 3 NAMISL YAHIVE
+15678 killhouse PsiCorps_House 3 NAMISL YAHIVE
+15738 killhouse Headquaters_House 3 NAMISL YAHIVE
+15798 killhouse PsiCorps_House 3 NAMISL YAHIVE
+15828 strikeobj YAHADE 181 270 2 all
+15918 killhouse PsiCorps_House 3 NAMISL YAHIVE
+15978 killhouse PsiCorps_House 3 NAMISL YAHIVE
+16098 killhouse PsiCorps_House 3 NAMISL YAHIVE
+16098 strikeobj YAPOWRB 182 273 2 all
+16158 killhouse Headquaters_House 3 NAMISL YAHIVE
+16218 killhouse PsiCorps_House 3 NAMISL YAHIVE
+16338 killhouse PsiCorps_House 3 NAMISL YAHIVE
+16368 strikeobj YAGGUN 169 269 2 all
+16398 killhouse HQ3_House 3 NAMISL YAHIVE
+16638 killhouse HQ2_House 3 NAMISL YAHIVE
+16818 strikeobj YAGGUN 169 269 2 all
+17178 killhouse HQ3_House 3 NAMISL YAHIVE
+17268 strikeobj YAGGUN 169 269 2 all
+17478 killhouse Headquaters_House 3 NAMISL YAHIVE
+17718 strikeobj YAGGUN 169 269 2 all
+17958 killhouse HQ3_House 3 NAMISL YAHIVE
+17988 strikeobj NAIRON 184 265 2 all
+18078 killhouse HQ3_House 3 NAMISL YAHIVE
+18438 strikeobj NAIRON 184 265 2 all
+18498 killhouse Headquaters_House 3 NAMISL YAHIVE
+18528 strikeobj YARAIL 178 257 2 all
+18678 killhouse HQ3_House 3 NAMISL YAHIVE
+18738 killhouse HQ3_House 3 NAMISL YAHIVE
+18978 strikeobj YARAIL 178 257 2 all
+19338 strikeobj YAGRND 183 255 2 all
+19518 killhouse HQ3_House 3 NAMISL YAHIVE
+19608 strikeobj YAHADEAI 174 286 2 all
+19758 killhouse PsiCorps_House 3 NAMISL YAHIVE
+19818 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20058 strikeobj YAHADEAI 174 286 2 all
+20178 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20298 killhouse HQ3_House 3 NAMISL YAHIVE
+20358 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20478 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20508 strikeobj YAHADEAI 174 286 2 all
+20538 killhouse HQ2_House 3 NAMISL YAHIVE
+20598 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20658 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20778 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20898 killhouse PsiCorps_House 3 NAMISL YAHIVE
+20958 strikeobj YARIREFN 164 288 2 all
+21078 killhouse HQ3_House 3 NAMISL YAHIVE
+21078 killhouse HQ2_House 3 NAMISL YAHIVE
+21228 strikeobj YAPSYT 166 283 2 all
+21498 strikeobj YAGGUN 174 291 2 all
+21738 killhouse HQ3_House 3 NAMISL YAHIVE
+21858 killhouse HQ3_House 3 NAMISL YAHIVE
+21948 strikeobj YAGGUN 174 291 2 all
+22278 killhouse HQ3_House 3 NAMISL YAHIVE
+22308 strikeobj YAGGUN 179 291 2 all
+22578 strikeobj YAGRND 184 294 2 all
+22638 killhouse HQ3_House 3 NAMISL YAHIVE
+22848 strikeobj YAPSYT 185 300 2 all
+22878 killhouse Headquaters_House 3 NAMISL YAHIVE
+23118 strikeobj NAGRUM 183 301 2 all
+23388 strikeobj YAGGUN 189 301 2 all
+23418 killhouse HQ3_House 3 NAMISL YAHIVE
+23838 strikeobj YAGGUN 189 301 2 all
+23928 strikeobj YAPOWRB 186 303 2 all
+23958 killhouse Headquaters_House 3 NAMISL YAHIVE
+24198 killhouse HQ3_House 3 NAMISL YAHIVE
+24198 strikeobj YAPOWRB 182 303 2 all
+24468 strikeobj YAGNTC 184 307 2 all
+24738 strikeobj YAGGUN 167 299 2 all
+24858 killhouse PsiCorps_House 3 NAMISL YAHIVE
+24978 killhouse HQ3_House 3 NAMISL YAHIVE
+24978 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25038 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25158 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25188 strikeobj YAGGUN 167 299 2 all
+25278 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25278 strikeobj YARAIL 164 302 2 all
+25338 killhouse HQ3_House 3 NAMISL YAHIVE
+25398 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25518 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25548 strikeobj YAPSYT 176 310 2 all
+25698 killhouse PsiCorps_House 3 NAMISL YAHIVE
+25758 killhouse HQ3_House 3 NAMISL YAHIVE
+25818 strikeobj YAHIVE 178 306 2 all
+25998 killhouse PsiCorps_House 3 NAMISL YAHIVE
+26058 killhouse PsiCorps_House 3 NAMISL YAHIVE
+26088 strikeobj YARIFT 164 309 2 all
+26118 killhouse HQ3_House 3 NAMISL YAHIVE
+26358 strikeobj NAMISL2 169 314 2 all
+26478 killhouse Headquaters_House 3 NAMISL YAHIVE
+26538 killhouse HQ3_House 3 NAMISL YAHIVE
+26628 strikeobj YARAIL 167 314 2 all
+26898 strikeobj YAGGUN 170 317 2 all
+26958 killhouse HQ2_House 3 NAMISL YAHIVE
+27168 strikeobj NAEMPS 174 319 2 all
+27318 killhouse HQ3_House 3 NAMISL YAHIVE
+27318 killhouse HQ2_House 3 NAMISL YAHIVE
+27438 strikeobj GAGAP 176 317 2 all
+27498 killhouse HQ3_House 3 NAMISL YAHIVE
+27498 killhouse PsiCorps_House 3 NAMISL YAHIVE
+27498 killhouse HQ2_House 3 NAMISL YAHIVE
+27708 strikeobj NANRCT 181 313 2 all
+27978 strikeobj GAGAP 172 321 2 all
+28098 killhouse HQ3_House 3 NAMISL YAHIVE
+28248 strikeobj YAHADE 167 324 2 all
+28518 strikeobj YAPSYT 165 321 2 all
+28698 killhouse Headquaters_House 3 NAMISL YAHIVE
+28788 strikeobj YATECH 167 327 2 all
+28878 killhouse HQ3_House 3 NAMISL YAHIVE
+28938 killhouse Headquaters_House 3 NAMISL YAHIVE
+29058 strikeobj YAHIVE 161 323 2 all
+29178 killhouse HQ3_House 3 NAMISL YAHIVE
+29328 strikeobj YARAIL 155 324 2 all
+29418 killhouse PsiCorps_House 3 NAMISL YAHIVE
+29538 killhouse HQ3_House 3 NAMISL YAHIVE
+29538 killhouse PsiCorps_House 3 NAMISL YAHIVE
+29598 strikeobj YAPOWRB 159 333 2 all
+29658 killhouse HQ3_House 3 NAMISL YAHIVE
+29658 killhouse PsiCorps_House 3 NAMISL YAHIVE
+29658 killhouse Headquaters_House 3 NAMISL YAHIVE
+29718 killhouse Headquaters_House 3 NAMISL YAHIVE
+29778 killhouse PsiCorps_House 3 NAMISL YAHIVE
+29838 killhouse PsiCorps_House 3 NAMISL YAHIVE
+29868 strikeobj YAPSYT 157 333 2 all
+29958 killhouse PsiCorps_House 3 NAMISL YAHIVE
+30078 killhouse PsiCorps_House 3 NAMISL YAHIVE
+30138 strikeobj YAPSIS 153 327 2 all
+30258 killhouse HQ2_House 3 NAMISL YAHIVE
+30408 strikeobj YAPOWRB 157 335 2 all
+30438 killhouse HQ3_House 3 NAMISL YAHIVE
+30438 killhouse HQ2_House 3 NAMISL YAHIVE
+30498 killhouse Headquaters_House 3 NAMISL YAHIVE
+30678 strikeobj YAVULT 153 333 2 all
+30948 strikeobj YAPOWRB 155 337 2 all
+31218 killhouse HQ3_House 3 NAMISL YAHIVE
+31218 strikeobj YARAIL 149 327 2 all
+31338 killhouse Headquaters_House 3 NAMISL YAHIVE
+31488 strikeobj YARAIL 149 336 2 all
+31578 killhouse Headquaters_House 3 NAMISL YAHIVE
+31758 strikeobj YAPOWRB 153 339 2 all
+31998 killhouse HQ3_House 3 NAMISL YAHIVE
+31998 killhouse PsiCorps_House 3 NAMISL YAHIVE
+32028 strikeobj YAPSYT 149 321 2 all
+32298 strikeobj NAGRUM 145 334 2 all
+32358 killhouse Headquaters_House 3 NAMISL YAHIVE
+32568 strikeobj YAGGUN 151 343 2 all
+32598 killhouse PsiCorps_House 3 NAMISL YAHIVE
+32718 killhouse HQ3_House 3 NAMISL YAHIVE
+32718 killhouse Headquaters_House 3 NAMISL YAHIVE
+32778 killhouse HQ3_House 3 NAMISL YAHIVE
+33018 strikeobj YAGGUN 151 343 2 all
+33468 strikeobj YAGGUN 151 343 2 all
+33558 killhouse HQ3_House 3 NAMISL YAHIVE
+33918 killhouse HQ2_House 3 NAMISL YAHIVE
+33918 strikeobj YAGGUN 151 343 2 all
+33978 killhouse PsiCorps_House 3 NAMISL YAHIVE
+33978 killhouse HQ2_House 3 NAMISL YAHIVE
+34098 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34218 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34338 killhouse HQ3_House 3 NAMISL YAHIVE
+34338 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34368 strikeobj YAGGUN 151 343 2 all
+34458 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34458 strikeobj YAGGUN 153 345 2 all
+34518 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34638 killhouse PsiCorps_House 3 NAMISL YAHIVE
+34698 killhouse HQ2_House 3 NAMISL YAHIVE
+34908 strikeobj YAGGUN 153 345 2 all
+35118 killhouse HQ3_House 3 NAMISL YAHIVE
+35358 strikeobj YAGGUN 153 345 2 all
+35598 killhouse PsiCorps_House 3 NAMISL YAHIVE
+35658 killhouse HQ2_House 3 NAMISL YAHIVE
+35808 strikeobj YAGGUN 149 345 2 all
+35898 killhouse HQ3_House 3 NAMISL YAHIVE
+36258 strikeobj YAGGUN 149 345 2 all
+36438 killhouse HQ3_House 3 NAMISL YAHIVE
+36618 killhouse HQ2_House 3 NAMISL YAHIVE
+36678 killhouse HQ3_House 3 NAMISL YAHIVE
+36708 strikeobj YAGGUN 149 345 2 all
+36918 killhouse HQ3_House 3 NAMISL YAHIVE
+37158 strikeobj NAGRUM 136 330 2 all
+37428 strikeobj YAPSYT 137 328 2 all
+37458 killhouse HQ3_House 3 NAMISL YAHIVE
+37458 killhouse PsiCorps_House 3 NAMISL YAHIVE
+37698 strikeobj YAHIVE 136 327 2 all
+37699 waittrigger 01001122 3102
+37717 killhouse PsiCorps_House 3 NAMISL YAHIVE
+37777 killhouse Headquaters_House 3 NAMISL YAHIVE
+37777 strikeobj YAWEAPB 141 258 2 all
+37837 killhouse Headquaters_House 3 NAMISL YAHIVE
+37897 killhouse Headquaters_House 3 NAMISL YAHIVE
+37957 killhouse Headquaters_House 3 NAMISL YAHIVE
+38137 killhouse HQ3_House 3 NAMISL YAHIVE
+38227 strikeobj YAWEAPB 141 258 2 all
+38617 killhouse PsiCorps_House 3 NAMISL YAHIVE
+38677 killhouse PsiCorps_House 3 NAMISL YAHIVE
+38677 strikeobj YAWEAPB 141 258 2 all
+38797 killhouse PsiCorps_House 3 NAMISL YAHIVE
+38917 killhouse HQ3_House 3 NAMISL YAHIVE
+38917 killhouse PsiCorps_House 3 NAMISL YAHIVE
+38947 strikeobj YAAIRF 136 250 2 all
+39037 killhouse PsiCorps_House 3 NAMISL YAHIVE
+39097 killhouse HQ2_House 3 NAMISL YAHIVE
+39157 killhouse PsiCorps_House 3 NAMISL YAHIVE
+39397 killhouse HQ3_House 3 NAMISL YAHIVE
+39397 strikeobj YAAIRF 136 250 2 all
+39457 killhouse HQ3_House 3 NAMISL YAHIVE
+39517 killhouse HQ3_House 3 NAMISL YAHIVE
+39577 killhouse HQ3_House 3 NAMISL YAHIVE
+39637 killhouse HQ3_House 3 NAMISL YAHIVE
+39757 killhouse HQ3_House 3 NAMISL YAHIVE
+39757 killhouse HQ2_House 3 NAMISL YAHIVE
+39757 strikeobj YAWEAP 162 240 2 all
+39877 killhouse Headquaters_House 3 NAMISL YAHIVE
+40057 killhouse HQ3_House 3 NAMISL YAHIVE
+40117 killhouse HQ3_House 3 NAMISL YAHIVE
+40177 killhouse HQ3_House 3 NAMISL YAHIVE
+40207 strikeobj YAWEAP 162 240 2 all
+40297 killhouse HQ3_House 3 NAMISL YAHIVE
+40357 killhouse HQ3_House 3 NAMISL YAHIVE
+40417 killhouse HQ3_House 3 NAMISL YAHIVE
+40477 killhouse HQ3_House 3 NAMISL YAHIVE
+40537 killhouse PsiCorps_House 3 NAMISL YAHIVE
+40567 strikeobj YACNST 183 242 2 all
+40597 killhouse HQ2_House 3 NAMISL YAHIVE
+40657 killhouse HQ2_House 3 NAMISL YAHIVE
+40657 killhouse HQ3_House 3 NAMISL YAHIVE
+40717 killhouse HQ2_House 3 NAMISL YAHIVE
+41017 strikeobj YACNST 183 242 2 all
+41197 killhouse HQ2_House 3 NAMISL YAHIVE
+41257 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41317 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41377 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41437 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41467 strikeobj YACNST 183 242 2 all
+41497 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41497 killhouse HQ3_House 3 NAMISL YAHIVE
+41557 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41557 killhouse HQ3_House 3 NAMISL YAHIVE
+41617 killhouse HQ3_House 3 NAMISL YAHIVE
+41617 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41677 killhouse HQ3_House 3 NAMISL YAHIVE
+41677 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41737 killhouse HQ3_House 3 NAMISL YAHIVE
+41797 killhouse HQ3_House 3 NAMISL YAHIVE
+41857 killhouse PsiCorps_House 3 NAMISL YAHIVE
+41917 strikeobj YACNST 183 242 2 all
+41977 killhouse HQ3_House 3 NAMISL YAHIVE
+42037 killhouse HQ3_House 3 NAMISL YAHIVE
+42097 killhouse HQ3_House 3 NAMISL YAHIVE
+42098 waittrigger 01000107 3117
+42101 killhouse HQ3_House 3 NAMISL YAHIVE
+42101 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42161 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42251 strikeobj YACNST 183 242 2 all
+42341 strikeobj YABRCK 198 250 2 all
+42401 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42461 killhouse HQ3_House 3 NAMISL YAHIVE
+42581 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42611 strikeobj YAAIRF 190 256 2 all
+42641 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42701 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42821 killhouse PsiCorps_House 3 NAMISL YAHIVE
+42881 killhouse HQ3_House 3 NAMISL YAHIVE
+42941 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43001 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43061 strikeobj YAAIRF 190 256 2 all
+43121 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43151 strikeobj CAAIRP 112 218 2 all
+43181 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43182 waittrigger 01000148 3031
+43211 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43331 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43451 killhouse HQ3_House 3 NAMISL YAHIVE
+43451 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43511 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43512 waittrigger 01000150 3008
+43564 killhouse HQ3_House 3 NAMISL YAHIVE
+43564 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43564 strikeobj CAAIRP 112 218 2 all
+43624 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43684 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43744 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43804 killhouse PsiCorps_House 3 NAMISL YAHIVE
+43864 killhouse HQ2_House 3 NAMISL YAHIVE
+43924 killhouse HQ2_House 3 NAMISL YAHIVE
+43984 killhouse HQ3_House 3 NAMISL YAHIVE
+44014 strikeobj CAAIRP 112 218 2 all
+44044 killhouse HQ2_House 3 NAMISL YAHIVE
+44104 killhouse HQ2_House 3 NAMISL YAHIVE
+44164 killhouse HQ2_House 3 NAMISL YAHIVE
+44404 killhouse HQ2_House 3 NAMISL YAHIVE
+44464 killhouse HQ2_House 3 NAMISL YAHIVE
+44464 strikeobj CAAIRP 112 218 2 all
+44524 killhouse HQ3_House 3 NAMISL YAHIVE
+44584 killhouse HQ3_House 3 NAMISL YAHIVE
+44644 killhouse HQ4_House 3 NAMISL YAHIVE
+44734 strikeobj YAPSYT 149 256 2 all
+45004 killhouse HQ3_House 3 NAMISL YAHIVE
+45005 waittrigger 01000135 3008
+45117 killhouse HQ2_House 3 NAMISL YAHIVE
+45117 killhouse HQ3_House 3 NAMISL YAHIVE
+45177 killhouse HQ3_House 3 NAMISL YAHIVE
+45177 killhouse HQ2_House 3 NAMISL YAHIVE
+45177 strikeobj YAPSYT 149 256 2 all
+45237 killhouse HQ3_House 3 NAMISL YAHIVE
+45237 killhouse HQ2_House 3 NAMISL YAHIVE
+45297 killhouse HQ2_House 3 NAMISL YAHIVE
+45417 killhouse HQ2_House 3 NAMISL YAHIVE
+45477 killhouse HQ3_House 3 NAMISL YAHIVE
+45537 killhouse HQ2_House 3 NAMISL YAHIVE
+45537 strikeobj YARIFT 152 259 2 all
+45597 killhouse HQ3_House 3 NAMISL YAHIVE
+45597 killhouse HQ2_House 3 NAMISL YAHIVE
+45717 killhouse HQ3_House 3 NAMISL YAHIVE
+45807 strikeobj YAPOWRB 149 265 2 all
+45837 killhouse HQ3_House 3 NAMISL YAHIVE
+45897 killhouse HQ4_House 3 NAMISL YAHIVE
+45957 killhouse HQ3_House 3 NAMISL YAHIVE
+46077 killhouse HQ3_House 3 NAMISL YAHIVE
+46077 strikeobj YAPOWRB 146 268 2 all
+46137 killhouse HQ3_House 3 NAMISL YAHIVE
+46257 killhouse HQ3_House 3 NAMISL YAHIVE
+46347 strikeobj NATBNK 143 263 2 all
+46437 killhouse HQ3_House 3 NAMISL YAHIVE
+46557 killhouse HQ3_House 3 NAMISL YAHIVE
+46617 strikeobj YAHIVE 135 267 2 all
+46737 killhouse HQ3_House 3 NAMISL YAHIVE
+46857 killhouse HQ3_House 3 NAMISL YAHIVE
+46857 select FMCV
+46857 command DeployObject
+46858 waittrigger 01001124 3012
+46906 killhouse HQ3_House 3 NAMISL
+46906 produce FATRAP
+46966 killhouse HQ3_House 3 NAMISL
+47026 killhouse HQ3_House 3 NAMISL
+47026 killhouse HQ2_House 3 NAMISL
+47086 killhouse HQ3_House 3 NAMISL
+47087 waittrigger 01001188 3012
+47135 killhouse HQ2_House 3 NAMISL
+47135 killhouse HQ3_House 3 NAMISL
+47195 killhouse HQ3_House 3 NAMISL
+47195 place FATRAP
+47195 place FABARR
+47195 place FAREFN
+47255 killhouse HQ3_House 3 NAMISL
+47255 killhouse HQ2_House 3 NAMISL
+47255 produce FABARR
+50255 quit

@@ -35,6 +35,7 @@ One line is one JSON object, in UTF-8, at most 1 MiB. The client sends commands 
 | `step` | `frames` (1 to 100000, default 1), `actions`, `render` | Issues the actions, plays that many frames, and replies with the observation and one result for each action. |
 | `reset` | `mod`, `map`, `campaign`, `difficulty`, `seed` | Refused by the game. A process plays one scenario, so the runner (`env.py`) starts a new game for a reset. The fields are the ones the runner reads. |
 | `coverage` | `invulnerable`, `credits`, `reveal` | The test-only logic coverage mode, described below. Replies `{"ok":true,"coverage":bool}`. |
+| `script` | `line` | Carries out one line of a test script ([AUTOTEST.md](AUTOTEST.md)), written without its frame number, at the frame the match stands at, and replies `{"ok":true,"script":bool}`. False for a wait, which only a script can hold. The same line in a script at that frame does the same thing, so a run made this way can be written down as a script. |
 | `save` | `name` | Writes a save game of the running match (letters, digits, `-`, `_` and `.`, at most 64) into the game's saved-games folder, and replies `{"ok":true,"saved":bool}`. A new game can start from it. |
 | `seat` | `house` | Turns the bridge to that house of a skirmish: observations and orders are then that house's. A computer seat is played by a person from then on, so one client can play both human seats of a co-op map. Replies `{"ok":true,"seat":bool}`. |
 | `quit` | | Replies `{"ok":true,"bye":true}` and ends the game with code 0. |

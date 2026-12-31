@@ -693,7 +693,8 @@ void OptionsClass::Load_Settings(void)
 	ScrollMethod = ConfigINI.Get_Int("Options", "ScrollMethod", ScrollMethod);
 	DebugString("ScrollMethod = %d\n", ScrollMethod);
 
-	ScrollRate = ConfigINI.Get_Int("Options", "ScrollRate", ScrollRate);
+	// The scroll code finds its speed in a table of nine, one place past this value.
+	ScrollRate = std::clamp(ConfigINI.Get_Int("Options", "ScrollRate", ScrollRate), 0, 7);
 	DebugString("ScrollRate = %d\n", ScrollRate);
 
 	AutoScroll = ConfigINI.Get_Bool("Options", "AutoScroll", AutoScroll);
@@ -777,8 +778,7 @@ void OptionsClass::Load_Settings(void)
 	ShiftQueueCount = std::max(1, ConfigINI.Get_Int("Options", "ShiftQueueCount", ShiftQueueCount));
 	DebugString("AutoSaveMinutes = %d\n", AutoSaveMinutes);
 
-	ScreenWidth = ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth);
-	ScreenHeight = ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight);
+	Load_Screen_Size();
 	DebugString("Resolution = %d X %d\n", ScreenWidth, ScreenHeight);
 
 	StretchMovies = ConfigINI.Get_Bool("Video", "StretchMovies", StretchMovies);
@@ -856,6 +856,23 @@ void OptionsClass::Load_Settings(void)
 
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);
+}
+
+
+/// <summary>
+/// Reads the size of the screen and of the window from the settings file. A size no screen can have leaves the one in use,
+/// which is the desktop's when startup calls it, before the window is made.
+/// </summary>
+void OptionsClass::Load_Screen_Size(void)
+{
+	// The interface draws outside a picture smaller than this. A window only shows the picture and can be smaller.
+	int const smallestwidth = 640;
+	int const smallestheight = 400;
+	int const smallestwindow = 200;
+	ScreenWidth = Setting_Screen_Size(ConfigINI.Get_Int("Video", "ScreenWidth", ScreenWidth), smallestwidth, ScreenWidth);
+	ScreenHeight = Setting_Screen_Size(ConfigINI.Get_Int("Video", "ScreenHeight", ScreenHeight), smallestheight, ScreenHeight);
+	WindowWidth = Setting_Screen_Size(ConfigINI.Get_Int("Video", "WindowWidth", WindowWidth), smallestwindow, WindowWidth);
+	WindowHeight = Setting_Screen_Size(ConfigINI.Get_Int("Video", "WindowHeight", WindowHeight), smallestwindow, WindowHeight);
 }
 
 
@@ -949,7 +966,7 @@ void OptionsClass::Load_HDR_Output(void)
  *   07/03/1996 JLB : Revamped and tightened up.                                               *
  *   07/30/1996 JLB : Handles hotkeys.                                                         *
  *=============================================================================================*/
-void OptionsClass::Save_Settings (void)
+bool OptionsClass::Save_Settings (void)
 {
 	DebugString("Saving game settings\n");
 
@@ -1034,7 +1051,7 @@ void OptionsClass::Save_Settings (void)
 	/*
 	**	Write the INI data out to a file.
 	*/
-	ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
+	return(ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false));
 }
 
 

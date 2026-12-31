@@ -271,9 +271,9 @@ bool BasePlannerClass::Is_Too_Far(Cell const & ore) const
 }
 
 
-bool BasePlannerClass::Has_No_Place(BuildingTypeClass const & type) const
+bool BasePlannerClass::Has_No_Place(int type) const
 {
-	return(std::any_of(NoPlace.begin(), NoPlace.end(), [&](NoPlaceType const & entry) { return(entry.Type == type.HeapID && Frame - entry.Frame < NO_PLACE_FRAMES); }));
+	return(std::any_of(NoPlace.begin(), NoPlace.end(), [&](NoPlaceType const & entry) { return(entry.Type == type && Frame - entry.Frame < NO_PLACE_FRAMES); }));
 }
 
 
@@ -349,6 +349,9 @@ void BasePlannerClass::Look_For_Ore(HouseClass & house)
 	// The oldest yard is home. A new one elsewhere does not move the base there.
 	if (house.ConYards.Count() > 0) {
 		house.Base.PlacementCenter = house.ConYards[0]->Get_Cell();
+	} else if (house.Base.PlacementCenter == Cell(0, 0)) {
+		// The computer took over for a player who had no yard left.
+		house.Base.PlacementCenter = house.Starting_Cell_Or_Default();
 	}
 	OreInReach = 0;
 	OreWorth = 0;
@@ -411,6 +414,8 @@ void BasePlannerClass::Check_Saved_Search(void)
 /// <summary>
 /// Does a part of the search for a new field: adds up the ore of some rows of the map, ranks the fields once that is done, and then tries one
 /// of them at a time, the best first. The whole search takes too long for one frame.
+/// It reads the ore of ground the house has not seen, as the original computer player does when it sends its miners. A person knows
+/// the ore of a map only from its preview or from having played there.
 /// </summary>
 void BasePlannerClass::Search_On(HouseClass & house, KnowledgeClass const & knowledge)
 {
@@ -605,7 +610,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		ChoiceType choice;
 		BuildingTypeClass const * type = First_Step_To(house, wanted, holdings);
 		bool const under_way = type != NULL && std::find(holdings.InProduction.begin(), holdings.InProduction.end(), type->Fetch_Heap_ID()) != holdings.InProduction.end();
-		if (type != NULL && !under_way && !Has_No_Place(*type)) {
+		if (type != NULL && !under_way && !Has_No_Place(type->HeapID)) {
 			choice.Type = type->Fetch_Heap_ID();
 			choice.Reason = reason;
 			choice.IsUrgent = urgent;
@@ -656,8 +661,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 			choice = step(type, reason, urgent);
 		}
 	};
+	bool const may_guard = holdings.Defenses < limit && !Has_No_Place(STRUCT_NONE);
 	auto guard = [&](bool needed, char const * reason) {
-		if (choice.Reason == NULL && needed && holdings.Defenses < limit) {
+		if (choice.Reason == NULL && needed && may_guard) {
 			choice = defense(reason);
 		}
 	};
@@ -758,7 +764,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	BuildingTypeClass const * next = NULL;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const * type = BuildingTypes[index];
-		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
+		if (house.May_Plan_Structure(*type) && !Has_No_Place(type->HeapID) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
 			&& type->Raw_Cost() <= money && (next == NULL || type->Raw_Cost() < next->Raw_Cost()) && house.Can_Build_By_The_Rules(*type)) {
 			next = type;
 		}

@@ -61,6 +61,7 @@ opents_add_test(UIShell
         ui/screens/reconnect/uireconnect.cpp
         ui/screens/players/uiplayers.cpp
         ui/screens/report/uireport.cpp
+        ui/screens/briefing/uibriefing.cpp
         ui/screens/restate/uirestate.cpp
         ui/screens/msgbox/uimsgbox.cpp
         ui/screens/netlobby/uinetlobby.cpp

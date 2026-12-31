@@ -1,0 +1,2682 @@
+; Foehn 16: TOMB OF MAYA (Finale) - Part I [FBURIAL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fburial.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBURIAL.MAP -Campaign -Width 640 -Height 480 -Seconds 1777 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CYCOM, STARDUSTBX.
+; Expected: "Game end: ... win" by 01000948 near frame 61531, with no "wait timed out".
+0 requirefile FBURIAL.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+480 strikeobj GAPILE 183 260 2 all
+930 strikeobj GAPILE 183 260 2 all
+1380 strikeobj GAPILE 183 260 2 all
+1500 killhouse PSUSSR_House 3 NAPSYA
+1500 killhouse PsiCorps_House 3 NAPSYA
+1560 killhouse PsiCorps_House 3 NAPSYA
+1620 killhouse PSUSSR_House 3 NAPSYA
+1680 killhouse PSUSSR_House 3 NAPSYA
+1680 killhouse PsiCorps_House 3 NAPSYA
+1740 killhouse PSUSSR_House 3 NAPSYA
+1740 killhouse PsiCorps_House 3 NAPSYA
+1800 killhouse PSUSSR_House 3 NAPSYA
+1800 killhouse PsiCorps_House 3 NAPSYA
+1830 strikeobj GAPILE 183 260 2 all
+1860 killhouse PSUSSR_House 3 NAPSYA
+1860 killhouse PsiCorps_House 3 NAPSYA
+1920 killhouse PSUSSR_House 3 NAPSYA
+1920 killhouse PsiCorps_House 3 NAPSYA
+1980 killhouse PsiCorps_House 3 NAPSYA
+2040 killhouse PSUSSR_House 3 NAPSYA
+2040 killhouse PsiCorps_House 3 NAPSYA
+2100 killhouse PSUSSR_House 3 NAPSYA
+2100 killhouse PsiCorps_House 3 NAPSYA
+2160 killhouse PsiCorps_House 3 NAPSYA
+2220 killhouse PSUSSR_House 3 NAPSYA
+2280 strikeobj GAPILE 183 260 2 all
+2340 killhouse PsiCorps_House 3 NAPSYA
+2340 killhouse Headquaters_House 3 NAPSYA
+2400 killhouse PsiCorps_House 3 NAPSYA
+2460 killhouse PSUSSR_House 3 NAPSYA
+2580 killhouse PSUSSR_House 3 NAPSYA
+2580 killhouse PsiCorps_House 3 NAPSYA
+2580 killhouse Headquaters_House 3 NAPSYA
+2640 killhouse PsiCorps_House 3 NAPSYA
+2700 killhouse PSUSSR_House 3 NAPSYA
+2700 killhouse PsiCorps_House 3 NAPSYA
+2730 strikeobj GAPILE 183 260 2 all
+2820 killhouse PsiCorps_House 3 NAPSYA
+2880 killhouse PsiCorps_House 3 NAPSYA
+3000 killhouse PsiCorps_House 3 NAPSYA
+3060 killhouse PsiCorps_House 3 NAPSYA
+3120 killhouse PsiCorps_House 3 NAPSYA
+3180 strikeobj GAPILE 183 260 2 all
+3240 killhouse PSUSSR_House 3 NAPSYA
+3300 killhouse HQ3_House 3 NAPSYA
+3360 killhouse PSUSSR_House 3 NAPSYA
+3360 killhouse PsiCorps_House 3 NAPSYA
+3540 killhouse PsiCorps_House 3 NAPSYA
+3540 strikeobj GACNST 186 268 2 all
+3660 killhouse PsiCorps_House 3 NAPSYA
+3780 killhouse PSUSSR2_House 3 NAPSYA
+3990 strikeobj GACNST 186 268 2 all
+4320 killhouse PsiCorps_House 3 NAPSYA
+4440 strikeobj GACNST 186 268 2 all
+4800 killhouse PSUSSR2_House 3 NAPSYA
+4890 strikeobj GACNST 186 268 2 all
+4980 killhouse PsiCorps_House 3 NAPSYA
+5100 killhouse PsiCorps_House 3 NAPSYA
+5280 killhouse HQ3_House 3 NAPSYA
+5340 killhouse HQ3_House 3 NAPSYA
+5340 strikeobj GACNST 186 268 2 all
+5700 strikeobj NAHAND 265 191 2 all
+5760 killhouse ScorpionCell_House 3 NAPSYA
+5760 killhouse PSUSSR2_House 3 NAPSYA
+5820 killhouse HQ3_House 3 NAPSYA
+5880 killhouse ScorpionCell_House 3 NAPSYA
+5940 killhouse ScorpionCell_House 3 NAPSYA
+5940 killhouse PsiCorps_House 3 NAPSYA
+5940 killhouse HQ3_House 3 NAPSYA
+6150 strikeobj NAHAND 265 191 2 all
+6180 killhouse ScorpionCell_House 3 NAPSYA
+6300 killhouse PsiCorps_House 3 NAPSYA
+6360 killhouse ScorpionCell_House 3 NAPSYA
+6360 killhouse HQ3_House 3 NAPSYA
+6480 killhouse ScorpionCell_House 3 NAPSYA
+6480 killhouse HQ3_House 3 NAPSYA
+6540 killhouse ScorpionCell_House 3 NAPSYA
+6600 killhouse HQ3_House 3 NAPSYA
+6600 killhouse PsiCorps_House 3 NAPSYA
+6600 strikeobj NAHAND 265 191 2 all
+6660 killhouse PsiCorps_House 3 NAPSYA
+6660 killhouse ScorpionCell_House 3 NAPSYA
+6840 killhouse PsiCorps_House 3 NAPSYA
+6900 killhouse ScorpionCell_House 3 NAPSYA
+6900 killhouse HQ3_House 3 NAPSYA
+6960 killhouse ScorpionCell_House 3 NAPSYA
+7020 killhouse PsiCorps_House 3 NAPSYA
+7020 killhouse ScorpionCell_House 3 NAPSYA
+7020 killhouse HQ3_House 3 NAPSYA
+7050 strikeobj NAHAND 265 191 2 all
+7140 killhouse ScorpionCell_House 3 NAPSYA
+7200 killhouse PsiCorps_House 3 NAPSYA
+7260 killhouse ScorpionCell_House 3 NAPSYA
+7260 killhouse PsiCorps_House 3 NAPSYA
+7260 killhouse PSUSSR2_House 3 NAPSYA
+7380 killhouse ScorpionCell_House 3 NAPSYA
+7440 killhouse ScorpionCell_House 3 NAPSYA
+7440 killhouse HQ3_House 3 NAPSYA
+7500 killhouse ScorpionCell_House 3 NAPSYA
+7500 strikeobj NAHAND 265 191 2 all
+7560 killhouse PSUSSR2_House 3 NAPSYA
+7620 killhouse ScorpionCell_House 3 NAPSYA
+7620 killhouse Headquaters_House 3 NAPSYA
+7620 killhouse HQ3_House 3 NAPSYA
+7680 killhouse ScorpionCell_House 3 NAPSYA
+7680 killhouse PsiCorps_House 3 NAPSYA
+7680 killhouse Headquaters_House 3 NAPSYA
+7740 killhouse ScorpionCell_House 3 NAPSYA
+7740 killhouse PsiCorps_House 3 NAPSYA
+7740 killhouse Headquaters_House 3 NAPSYA
+7800 killhouse PsiCorps_House 3 NAPSYA
+7800 killhouse Headquaters_House 3 NAPSYA
+7860 killhouse ScorpionCell_House 3 NAPSYA
+7920 killhouse Headquaters_House 3 NAPSYA
+7950 strikeobj NAHAND 265 191 2 all
+7980 killhouse Headquaters_House 3 NAPSYA
+7980 killhouse HQ3_House 3 NAPSYA
+8100 killhouse Headquaters_House 3 NAPSYA
+8100 killhouse HQ3_House 3 NAPSYA
+8160 killhouse ScorpionCell_House 3 NAPSYA
+8160 killhouse Headquaters_House 3 NAPSYA
+8220 killhouse HQ3_House 3 NAPSYA
+8280 killhouse ScorpionCell_House 3 NAPSYA
+8400 strikeobj NAHAND 265 191 2 all
+8460 killhouse ScorpionCell_House 3 NAPSYA
+8460 killhouse PsiCorps_House 3 NAPSYA
+8520 killhouse PsiCorps_House 3 NAPSYA
+8520 killhouse ScorpionCell_House 3 NAPSYA
+8520 killhouse HQ3_House 3 NAPSYA
+8580 killhouse ScorpionCell_House 3 NAPSYA
+8760 killhouse ScorpionCell_House 3 NAPSYA
+8760 killhouse HQ3_House 3 NAPSYA
+8850 strikeobj NAHAND 265 191 2 all
+8880 killhouse ScorpionCell_House 3 NAPSYA
+9060 killhouse ScorpionCell_House 3 NAPSYA
+9060 killhouse PsiCorps_House 3 NAPSYA
+9120 killhouse ScorpionCell_House 3 NAPSYA
+9120 killhouse HQ3_House 3 NAPSYA
+9180 killhouse ScorpionCell_House 3 NAPSYA
+9180 killhouse PSUSSR2_House 3 NAPSYA
+9240 killhouse ScorpionCell_House 3 NAPSYA
+9240 killhouse HQ3_House 3 NAPSYA
+9300 killhouse ScorpionCell_House 3 NAPSYA
+9300 strikeobj NAHAND 265 191 2 all
+9360 killhouse ScorpionCell_House 3 NAPSYA
+9360 killhouse PsiCorps_House 3 NAPSYA
+9360 killhouse HQ3_House 3 NAPSYA
+9420 killhouse ScorpionCell_House 3 NAPSYA
+9420 killhouse PsiCorps_House 3 NAPSYA
+9480 killhouse ScorpionCell_House 3 NAPSYA
+9480 killhouse PsiCorps_House 3 NAPSYA
+9540 killhouse ScorpionCell_House 3 NAPSYA
+9540 killhouse PsiCorps_House 3 NAPSYA
+9600 killhouse ScorpionCell_House 3 NAPSYA
+9600 killhouse HQ3_House 3 NAPSYA
+9660 killhouse ScorpionCell_House 3 NAPSYA
+9720 killhouse PsiCorps_House 3 NAPSYA
+9750 strikeobj NAHAND 265 191 2 all
+9840 killhouse PsiCorps_House 3 NAPSYA
+9840 killhouse HQ3_House 3 NAPSYA
+9900 killhouse ScorpionCell_House 3 NAPSYA
+9960 killhouse ScorpionCell_House 3 NAPSYA
+10020 killhouse PsiCorps_House 3 NAPSYA
+10080 killhouse ScorpionCell_House 3 NAPSYA
+10080 killhouse PSUSSR2_House 3 NAPSYA
+10140 killhouse HQ3_House 3 NAPSYA
+10200 killhouse ScorpionCell_House 3 NAPSYA
+10200 strikeobj NAHAND 265 191 2 all
+10260 killhouse ScorpionCell_House 3 NAPSYA
+10320 killhouse PsiCorps_House 3 NAPSYA
+10380 killhouse HQ3_House 3 NAPSYA
+10620 killhouse PsiCorps_House 3 NAPSYA
+10650 strikeobj NAHAND 265 191 2 all
+10680 killhouse HQ3_House 3 NAPSYA
+10740 killhouse PsiCorps_House 3 NAPSYA
+10800 killhouse PsiCorps_House 3 NAPSYA
+10860 killhouse HQ3_House 3 NAPSYA
+10920 killhouse ScorpionCell_House 3 NAPSYA
+10980 killhouse PSUSSR2_House 3 NAPSYA
+11040 killhouse HQ3_House 3 NAPSYA
+11040 killhouse PSUSSR2_House 3 NAPSYA
+11100 strikeobj NAHAND 265 191 2 all
+11160 killhouse HQ3_House 3 NAPSYA
+11340 killhouse HQ3_House 3 NAPSYA
+11520 killhouse HQ3_House 3 NAPSYA
+11550 strikeobj NAHAND 265 191 2 all
+11760 killhouse HQ3_House 3 NAPSYA
+11880 killhouse PsiCorps_House 3 NAPSYA
+12000 strikeobj NAHAND 265 191 2 all
+12090 strikeobj NAHAND 265 201 2 all
+12120 killhouse PsiCorps_House 3 NAPSYA
+12180 killhouse HQ3_House 3 NAPSYA
+12300 killhouse PSUSSR2_House 3 NAPSYA
+12360 killhouse HQ3_House 3 NAPSYA
+12480 killhouse ScorpionCell_House 3 NAPSYA
+12540 strikeobj NAHAND 265 201 2 all
+12660 killhouse HQ3_House 3 NAPSYA
+12840 killhouse HQ3_House 3 NAPSYA
+12900 killhouse PSUS_House 3 NAPSYA
+12900 killhouse PsiCorps_House 3 NAPSYA
+12990 strikeobj NAHAND 265 201 2 all
+13020 killhouse HQ3_House 3 NAPSYA
+13140 killhouse HQ3_House 3 NAPSYA
+13260 killhouse PSUS_House 3 NAPSYA
+13260 killhouse HQ3_House 3 NAPSYA
+13320 killhouse PSUS_House 3 NAPSYA
+13380 killhouse PsiCorps_House 3 NAPSYA
+13380 killhouse HQ3_House 3 NAPSYA
+13440 strikeobj NAHAND 265 201 2 all
+13500 killhouse HQ3_House 3 NAPSYA
+13620 killhouse PSUS_House 3 NAPSYA
+13620 killhouse PsiCorps_House 3 NAPSYA
+13620 killhouse HQ3_House 3 NAPSYA
+13680 killhouse PSUS_House 3 NAPSYA
+13680 killhouse PsiCorps_House 3 NAPSYA
+13740 killhouse PSUS_House 3 NAPSYA
+13800 killhouse PSUSSR2_House 3 NAPSYA
+13860 killhouse PsiCorps_House 3 NAPSYA
+13890 strikeobj NAHAND 265 201 2 all
+13920 killhouse PsiCorps_House 3 NAPSYA
+13920 killhouse HQ3_House 3 NAPSYA
+14040 killhouse PsiCorps_House 3 NAPSYA
+14040 killhouse HQ3_House 3 NAPSYA
+14100 killhouse PsiCorps_House 3 NAPSYA
+14100 killhouse PSUS_House 3 NAPSYA
+14220 killhouse HQ3_House 3 NAPSYA
+14250 strikeobj YAWEAP 50 209 2 all
+14340 killhouse PSUS_House 3 NAPSYA
+14400 killhouse HQ2_House 3 NAPSYA
+14460 killhouse PsiCorps_House 3 NAPSYA
+14520 killhouse PSUS_House 3 NAPSYA
+14520 killhouse PsiCorps_House 3 NAPSYA
+14520 killhouse HQ3_House 3 NAPSYA
+14520 strikeobj YAAIRF 80 219 2 all
+14580 killhouse PsiCorps_House 3 NAPSYA
+14640 killhouse PSUS_House 3 NAPSYA
+14640 killhouse PsiCorps_House 3 NAPSYA
+14640 killhouse HQ3_House 3 NAPSYA
+14700 killhouse HQ2_House 3 NAPSYA
+14700 killhouse PSUS_House 3 NAPSYA
+14700 killhouse PsiCorps_House 3 NAPSYA
+14760 killhouse HQ3_House 3 NAPSYA
+14760 killhouse PSUSSR2_House 3 NAPSYA
+14820 killhouse HQ2_House 3 NAPSYA
+14820 killhouse PsiCorps_House 3 NAPSYA
+14880 killhouse PsiCorps_House 3 NAPSYA
+14940 killhouse HQ3_House 3 NAPSYA
+14970 strikeobj YAAIRF 80 219 2 all
+15060 killhouse PsiCorps_House 3 NAPSYA
+15060 killhouse HQ3_House 3 NAPSYA
+15120 killhouse PsiCorps_House 3 NAPSYA
+15180 killhouse PsiCorps_House 3 NAPSYA
+15240 killhouse PSUS_House 3 NAPSYA
+15300 killhouse PSUS_House 3 NAPSYA
+15300 killhouse HQ3_House 3 NAPSYA
+15330 strikeobj YAWEAPB 71 225 2 all
+15360 killhouse PSUS_House 3 NAPSYA
+15360 killhouse PsiCorps_House 3 NAPSYA
+15540 killhouse HQ2_House 3 NAPSYA
+15540 killhouse HQ3_House 3 NAPSYA
+15600 strikeobj YABRCK 115 226 2 all
+15660 killhouse HQ3_House 3 NAPSYA
+15720 killhouse PsiCorps_House 3 NAPSYA
+15780 killhouse PsiCorps_House 3 NAPSYA
+15780 killhouse HQ3_House 3 NAPSYA
+15900 killhouse PsiCorps_House 3 NAPSYA
+16020 killhouse HQ2_House 3 NAPSYA
+16020 killhouse PsiCorps_House 3 NAPSYA
+16050 strikeobj YABRCK 115 226 2 all
+16080 killhouse HQ2_House 3 NAPSYA
+16080 killhouse PsiCorps_House 3 NAPSYA
+16080 killhouse HQ3_House 3 NAPSYA
+16140 strikeobj YACNST 100 239 2 all
+16200 killhouse HQ2_House 3 NAPSYA
+16200 killhouse PsiCorps_House 3 NAPSYA
+16200 killhouse HQ3_House 3 NAPSYA
+16260 killhouse PsiCorps_House 3 NAPSYA
+16320 killhouse PsiCorps_House 3 NAPSYA
+16320 killhouse HQ2_House 3 NAPSYA
+16320 killhouse HQ3_House 3 NAPSYA
+16380 killhouse PsiCorps_House 3 NAPSYA
+16440 killhouse HQ2_House 3 NAPSYA
+16440 killhouse PsiCorps_House 3 NAPSYA
+16440 killhouse HQ3_House 3 NAPSYA
+16440 killhouse PSUSSR2_House 3 NAPSYA
+16500 killhouse PsiCorps_House 3 NAPSYA
+16500 killhouse HQ2_House 3 NAPSYA
+16560 killhouse HQ2_House 3 NAPSYA
+16560 killhouse PsiCorps_House 3 NAPSYA
+16590 strikeobj YACNST 100 239 2 all
+16620 killhouse PsiCorps_House 3 NAPSYA
+16620 killhouse HQ3_House 3 NAPSYA
+16680 strikeobj YAWEAPB 101 247 2 all
+16740 killhouse HQ2_House 3 NAPSYA
+16740 killhouse HQ3_House 3 NAPSYA
+16860 killhouse PsiCorps_House 3 NAPSYA
+16860 killhouse HQ3_House 3 NAPSYA
+16920 killhouse HQ2_House 3 NAPSYA
+16980 killhouse HQ2_House 3 NAPSYA
+16980 killhouse HQ3_House 3 NAPSYA
+17040 killhouse PsiCorps_House 3 NAPSYA
+17100 killhouse HQ3_House 3 NAPSYA
+17130 strikeobj YAWEAPB 101 247 2 all
+17160 killhouse HQ2_House 3 NAPSYA
+17220 killhouse PsiCorps_House 3 NAPSYA
+17220 strikeobj YABRCK 121 260 2 all
+17280 killhouse HQ3_House 3 NAPSYA
+17340 killhouse PsiCorps_House 3 NAPSYA
+17340 killhouse HQ2_House 3 NAPSYA
+17400 killhouse PsiCorps_House 3 NAPSYA
+17460 killhouse PsiCorps_House 3 NAPSYA
+17460 killhouse HQ2_House 3 NAPSYA
+17460 killhouse HQ3_House 3 NAPSYA
+17520 killhouse PsiCorps_House 3 NAPSYA
+17520 killhouse HQ2_House 3 NAPSYA
+17580 killhouse PsiCorps_House 3 NAPSYA
+17580 killhouse HQ2_House 3 NAPSYA
+17640 killhouse HQ2_House 3 NAPSYA
+17640 killhouse PsiCorps_House 3 NAPSYA
+17670 strikeobj YABRCK 121 260 2 all
+17700 killhouse PsiCorps_House 3 NAPSYA
+17760 killhouse HQ2_House 3 NAPSYA
+17760 strikeobj YAWEAP 181 209 2 all
+17820 killhouse PsiCorps_House 3 NAPSYA
+17820 killhouse HQ2_House 3 NAPSYA
+17820 killhouse HQ3_House 3 NAPSYA
+17880 killhouse HQ2_House 3 NAPSYA
+17940 killhouse HQ2_House 3 NAPSYA
+17940 killhouse HQ3_House 3 NAPSYA
+18000 killhouse HQ2_House 3 NAPSYA
+18060 killhouse PsiCorps_House 3 NAPSYA
+18060 killhouse HQ3_House 3 NAPSYA
+18180 killhouse HQ2_House 3 NAPSYA
+18180 killhouse HQ3_House 3 NAPSYA
+18210 strikeobj YAWEAP 181 209 2 all
+18240 killhouse HQ2_House 3 NAPSYA
+18300 killhouse PsiCorps_House 3 NAPSYA
+18300 killhouse HQ2_House 3 NAPSYA
+18300 select BOID
+18300 command DeployObject
+18360 killhouse HQ2_House 3 NAPSYA
+18420 killhouse HQ2_House 3 NAPSYA
+18420 killhouse HQ3_House 3 NAPSYA
+18480 killhouse HQ2_House 3 NAPSYA
+18480 killhouse PSUSSR2_House 3 NAPSYA
+19800 killhouse PsiCorps_House 3 NAPSYA
+19800 killhouse HQ2_House 3 NAPSYA
+19800 killhouse Headquaters_House 3 NAPSYA
+19800 killhouse HQ3_House 3 NAPSYA
+19800 strikeobj YAWEAP 181 209 2 all
+19860 killhouse PsiCorps_House 3 NAPSYA
+19860 killhouse HQ2_House 3 NAPSYA
+19920 killhouse PsiCorps_House 3 NAPSYA
+19920 killhouse HQ3_House 3 NAPSYA
+19980 killhouse HQ2_House 3 NAPSYA
+20040 killhouse HQ3_House 3 NAPSYA
+20070 strikeobj YAWEAP 190 209 2 all
+20100 killhouse PsiCorps_House 3 NAPSYA
+20100 killhouse HQ3_House 3 NAPSYA
+20100 killhouse HQ2_House 3 NAPSYA
+20160 killhouse PsiCorps_House 3 NAPSYA
+20220 killhouse PsiCorps_House 3 NAPSYA
+20220 killhouse HQ2_House 3 NAPSYA
+20220 killhouse Headquaters_House 3 NAPSYA
+20280 killhouse PsiCorps_House 3 NAPSYA
+20280 killhouse HQ2_House 3 NAPSYA
+20280 killhouse HQ3_House 3 NAPSYA
+20340 killhouse PsiCorps_House 3 NAPSYA
+20340 killhouse HQ3_House 3 NAPSYA
+20340 strikeobj YACNST 199 202 2 all
+20400 killhouse HQ2_House 3 NAPSYA
+20460 killhouse PsiCorps_House 3 NAPSYA
+20460 killhouse ScorpionCell_House 3 NAPSYA
+20520 killhouse HQ2_House 3 NAPSYA
+20520 killhouse ScorpionCell_House 3 NAPSYA
+20580 killhouse PsiCorps_House 3 NAPSYA
+20580 killhouse HQ3_House 3 NAPSYA
+20610 strikeobj YACNST 199 185 2 all
+20640 killhouse HQ2_House 3 NAPSYA
+20640 killhouse PsiCorps_House 3 NAPSYA
+20700 killhouse HQ2_House 3 NAPSYA
+20700 killhouse PsiCorps_House 3 NAPSYA
+20700 killhouse HQ3_House 3 NAPSYA
+20820 killhouse HQ3_House 3 NAPSYA
+20820 killhouse HQ2_House 3 NAPSYA
+20820 killhouse PsiCorps_House 3 NAPSYA
+20880 killhouse HQ2_House 3 NAPSYA
+20880 killhouse HQ3_House 3 NAPSYA
+20880 strikeobj YABRCK 251 205 2 all
+20940 killhouse HQ3_House 3 NAPSYA
+20940 killhouse HQ2_House 3 NAPSYA
+20940 killhouse PsiCorps_House 3 NAPSYA
+20940 killhouse ScorpionCell_House 3 NAPSYA
+21000 killhouse ScorpionCell_House 3 NAPSYA
+21060 killhouse HQ3_House 3 NAPSYA
+21060 killhouse HQ2_House 3 NAPSYA
+21060 killhouse ScorpionCell_House 3 NAPSYA
+21120 killhouse PsiCorps_House 3 NAPSYA
+21120 killhouse HQ2_House 3 NAPSYA
+21120 killhouse HQ3_House 3 NAPSYA
+21180 killhouse PsiCorps_House 3 NAPSYA
+21240 killhouse HQ2_House 3 NAPSYA
+21300 killhouse PsiCorps_House 3 NAPSYA
+21330 strikeobj YABRCK 251 205 2 all
+21360 killhouse HQ3_House 3 NAPSYA
+21360 killhouse HQ2_House 3 NAPSYA
+21360 killhouse ScorpionCell_House 3 NAPSYA
+21420 killhouse PsiCorps_House 3 NAPSYA
+21480 killhouse PsiCorps_House 3 NAPSYA
+21480 killhouse ScorpionCell_House 3 NAPSYA
+21540 killhouse HQ3_House 3 NAPSYA
+21540 killhouse PsiCorps_House 3 NAPSYA
+21600 killhouse HQ3_House 3 NAPSYA
+21600 killhouse ScorpionCell_House 3 NAPSYA
+21690 strikeobj YAWEAP 190 209 2 all
+21720 killhouse HQ3_House 3 NAPSYA
+21720 killhouse ScorpionCell_House 3 NAPSYA
+21780 killhouse HQ3_House 3 NAPSYA
+21780 killhouse PsiCorps_House 3 NAPSYA
+21840 killhouse PsiCorps_House 3 NAPSYA
+21840 killhouse HQ2_House 3 NAPSYA
+21840 killhouse ScorpionCell_House 3 NAPSYA
+21900 killhouse HQ3_House 3 NAPSYA
+21900 killhouse HQ2_House 3 NAPSYA
+21900 killhouse Headquaters_House 3 NAPSYA
+21960 killhouse PsiCorps_House 3 NAPSYA
+21960 killhouse HQ3_House 3 NAPSYA
+21960 killhouse ScorpionCell_House 3 NAPSYA
+21960 strikeobj YAAIRF 212 219 2 all
+22020 killhouse HQ3_House 3 NAPSYA
+22020 killhouse PsiCorps_House 3 NAPSYA
+22020 killhouse Headquaters_House 3 NAPSYA
+22020 killhouse ScorpionCell_House 3 NAPSYA
+22080 killhouse HQ3_House 3 NAPSYA
+22080 killhouse PSUSSR2_House 3 NAPSYA
+22140 killhouse HQ3_House 3 NAPSYA
+22140 killhouse PsiCorps_House 3 NAPSYA
+22140 killhouse Headquaters_House 3 NAPSYA
+22140 killhouse ScorpionCell_House 3 NAPSYA
+22200 killhouse PsiCorps_House 3 NAPSYA
+22200 killhouse Headquaters_House 3 NAPSYA
+22200 killhouse PSUSSR2_House 3 NAPSYA
+22230 strikeobj YACNST 253 213 2 all
+22260 killhouse HQ2_House 3 NAPSYA
+22260 killhouse Headquaters_House 3 NAPSYA
+22260 killhouse HQ3_House 3 NAPSYA
+22260 killhouse ScorpionCell_House 3 NAPSYA
+22320 killhouse PsiCorps_House 3 NAPSYA
+22320 killhouse HQ2_House 3 NAPSYA
+22380 killhouse ScorpionCell_House 3 NAPSYA
+22440 killhouse PsiCorps_House 3 NAPSYA
+22500 killhouse HQ2_House 3 NAPSYA
+22500 killhouse HQ3_House 3 NAPSYA
+22560 killhouse PsiCorps_House 3 NAPSYA
+22620 killhouse ScorpionCell_House 3 NAPSYA
+22620 killhouse PsiCorps_House 3 NAPSYA
+22680 strikeobj YACNST 253 213 2 all
+22800 killhouse PsiCorps_House 3 NAPSYA
+22800 killhouse HQ3_House 3 NAPSYA
+22860 killhouse PsiCorps_House 3 NAPSYA
+22920 killhouse PsiCorps_House 3 NAPSYA
+22920 killhouse HQ3_House 3 NAPSYA
+22980 killhouse PsiCorps_House 3 NAPSYA
+23040 killhouse PsiCorps_House 3 NAPSYA
+23040 killhouse HQ3_House 3 NAPSYA
+23130 strikeobj YACNST 253 213 2 all
+23220 killhouse PsiCorps_House 3 NAPSYA
+23280 killhouse PsiCorps_House 3 NAPSYA
+23280 killhouse HQ3_House 3 NAPSYA
+23340 killhouse Headquaters_House 3 NAPSYA
+23400 killhouse HQ3_House 3 NAPSYA
+23400 killhouse PsiCorps_House 3 NAPSYA
+23460 killhouse PsiCorps_House 3 NAPSYA
+23580 strikeobj YACNST 253 213 2 all
+23640 killhouse PsiCorps_House 3 NAPSYA
+23640 killhouse HQ3_House 3 NAPSYA
+23700 killhouse PsiCorps_House 3 NAPSYA
+23760 killhouse HQ3_House 3 NAPSYA
+23760 killhouse PsiCorps_House 3 NAPSYA
+23820 killhouse PsiCorps_House 3 NAPSYA
+23880 killhouse PsiCorps_House 3 NAPSYA
+23940 killhouse PsiCorps_House 3 NAPSYA
+23940 killhouse Headquaters_House 3 NAPSYA
+24000 killhouse HQ3_House 3 NAPSYA
+24030 strikeobj YACNST 253 213 2 all
+24060 killhouse PsiCorps_House 3 NAPSYA
+24060 killhouse ScorpionCell_House 3 NAPSYA
+24120 killhouse PsiCorps_House 3 NAPSYA
+24120 killhouse ScorpionCell_House 3 NAPSYA
+24180 killhouse HQ2_House 3 NAPSYA
+24180 killhouse ScorpionCell_House 3 NAPSYA
+24180 killhouse Headquaters_House 3 NAPSYA
+24240 killhouse PsiCorps_House 3 NAPSYA
+24300 killhouse PsiCorps_House 3 NAPSYA
+24300 killhouse ScorpionCell_House 3 NAPSYA
+24300 killhouse Headquaters_House 3 NAPSYA
+24360 killhouse PsiCorps_House 3 NAPSYA
+24360 killhouse HQ3_House 3 NAPSYA
+24420 killhouse HQ3_House 3 NAPSYA
+24420 killhouse Headquaters_House 3 NAPSYA
+24480 killhouse PsiCorps_House 3 NAPSYA
+24480 strikeobj YACNST 253 213 2 all
+24540 killhouse PsiCorps_House 3 NAPSYA
+24540 killhouse Headquaters_House 3 NAPSYA
+24600 killhouse PsiCorps_House 3 NAPSYA
+24600 killhouse HQ3_House 3 NAPSYA
+24660 killhouse PsiCorps_House 3 NAPSYA
+24720 killhouse PsiCorps_House 3 NAPSYA
+24780 killhouse PsiCorps_House 3 NAPSYA
+24840 killhouse PsiCorps_House 3 NAPSYA
+24900 killhouse PsiCorps_House 3 NAPSYA
+24930 strikeobj YACNST 253 213 2 all
+24960 killhouse PsiCorps_House 3 NAPSYA
+24960 killhouse Headquaters_House 3 NAPSYA
+25020 killhouse PsiCorps_House 3 NAPSYA
+25080 killhouse PsiCorps_House 3 NAPSYA
+25140 killhouse PsiCorps_House 3 NAPSYA
+25140 killhouse HQ3_House 3 NAPSYA
+25200 killhouse PsiCorps_House 3 NAPSYA
+25260 killhouse HQ3_House 3 NAPSYA
+25290 strikeobj YAWEAP 190 209 2 all
+25320 killhouse PsiCorps_House 3 NAPSYA
+25380 killhouse PsiCorps_House 3 NAPSYA
+25380 killhouse HQ3_House 3 NAPSYA
+25380 killhouse Headquaters_House 3 NAPSYA
+25440 killhouse PsiCorps_House 3 NAPSYA
+25440 killhouse HQ3_House 3 NAPSYA
+25440 killhouse HQ2_House 3 NAPSYA
+25440 killhouse ScorpionCell_House 3 NAPSYA
+25470 strikeobj YAAIRF 212 227 2 all
+25500 killhouse PsiCorps_House 3 NAPSYA
+25500 killhouse HQ3_House 3 NAPSYA
+25500 killhouse HQ2_House 3 NAPSYA
+25500 killhouse Headquaters_House 3 NAPSYA
+25560 killhouse HQ3_House 3 NAPSYA
+25620 killhouse PsiCorps_House 3 NAPSYA
+25620 killhouse Headquaters_House 3 NAPSYA
+25680 killhouse PsiCorps_House 3 NAPSYA
+25740 killhouse PsiCorps_House 3 NAPSYA
+25740 killhouse HQ3_House 3 NAPSYA
+25800 killhouse PsiCorps_House 3 NAPSYA
+25800 killhouse HQ3_House 3 NAPSYA
+25800 killhouse Headquaters_House 3 NAPSYA
+25860 killhouse PsiCorps_House 3 NAPSYA
+25860 killhouse HQ3_House 3 NAPSYA
+25860 killhouse HQ2_House 3 NAPSYA
+25920 killhouse PsiCorps_House 3 NAPSYA
+25920 killhouse HQ2_House 3 NAPSYA
+25920 strikeobj YAAIRF 212 227 2 all
+25980 killhouse PsiCorps_House 3 NAPSYA
+25980 killhouse HQ3_House 3 NAPSYA
+25980 killhouse Headquaters_House 3 NAPSYA
+26010 strikeobj YAWEAP 190 209 2 all
+26040 killhouse ScorpionCell_House 3 NAPSYA
+26100 killhouse PsiCorps_House 3 NAPSYA
+26100 killhouse HQ2_House 3 NAPSYA
+26160 killhouse PsiCorps_House 3 NAPSYA
+26160 killhouse HQ3_House 3 NAPSYA
+26220 killhouse PsiCorps_House 3 NAPSYA
+26220 killhouse HQ3_House 3 NAPSYA
+26220 killhouse Headquaters_House 3 NAPSYA
+26280 killhouse HQ3_House 3 NAPSYA
+26280 killhouse HQ2_House 3 NAPSYA
+26280 killhouse PSUSSR2_House 3 NAPSYA
+26280 killhouse Headquaters_House 3 NAPSYA
+26280 killhouse PsiCorps_House 3 NAPSYA
+26280 strikeobj YAAIRF 187 228 2 all
+26340 killhouse PsiCorps_House 3 NAPSYA
+26340 killhouse HQ2_House 3 NAPSYA
+26400 killhouse PsiCorps_House 3 NAPSYA
+26400 killhouse HQ3_House 3 NAPSYA
+26460 killhouse PsiCorps_House 3 NAPSYA
+26460 killhouse Headquaters_House 3 NAPSYA
+26520 killhouse HQ2_House 3 NAPSYA
+26520 killhouse PsiCorps_House 3 NAPSYA
+26550 strikeobj YAWEAP 190 209 2 all
+26580 killhouse PsiCorps_House 3 NAPSYA
+26580 killhouse HQ3_House 3 NAPSYA
+26640 killhouse PsiCorps_House 3 NAPSYA
+26640 killhouse HQ3_House 3 NAPSYA
+26640 killhouse HQ2_House 3 NAPSYA
+26700 killhouse PsiCorps_House 3 NAPSYA
+26700 killhouse HQ3_House 3 NAPSYA
+26700 killhouse HQ2_House 3 NAPSYA
+26760 killhouse HQ3_House 3 NAPSYA
+26760 killhouse HQ2_House 3 NAPSYA
+26760 killhouse PsiCorps_House 3 NAPSYA
+26820 killhouse PsiCorps_House 3 NAPSYA
+26820 strikeobj YAWEAPB 257 222 2 all
+26880 killhouse PsiCorps_House 3 NAPSYA
+26940 killhouse PsiCorps_House 3 NAPSYA
+26940 killhouse HQ2_House 3 NAPSYA
+27000 killhouse HQ3_House 3 NAPSYA
+27000 killhouse PsiCorps_House 3 NAPSYA
+27000 killhouse Headquaters_House 3 NAPSYA
+27060 killhouse PsiCorps_House 3 NAPSYA
+27060 killhouse HQ2_House 3 NAPSYA
+27060 killhouse Headquaters_House 3 NAPSYA
+27120 killhouse HQ3_House 3 NAPSYA
+27120 killhouse HQ2_House 3 NAPSYA
+27120 killhouse PsiCorps_House 3 NAPSYA
+27180 killhouse PsiCorps_House 3 NAPSYA
+27180 killhouse HQ2_House 3 NAPSYA
+27240 killhouse PsiCorps_House 3 NAPSYA
+27240 killhouse HQ3_House 3 NAPSYA
+27270 strikeobj YAWEAPB 257 222 2 all
+27300 killhouse PsiCorps_House 3 NAPSYA
+27360 killhouse HQ3_House 3 NAPSYA
+27360 killhouse PsiCorps_House 3 NAPSYA
+27360 killhouse PSUSSR2_House 3 NAPSYA
+27420 killhouse PsiCorps_House 3 NAPSYA
+27420 killhouse HQ2_House 3 NAPSYA
+27420 killhouse HQ3_House 3 NAPSYA
+27480 killhouse PsiCorps_House 3 NAPSYA
+27480 killhouse HQ3_House 3 NAPSYA
+27540 killhouse PsiCorps_House 3 NAPSYA
+27600 killhouse PsiCorps_House 3 NAPSYA
+27660 killhouse PsiCorps_House 3 NAPSYA
+27660 killhouse HQ3_House 3 NAPSYA
+27720 killhouse PsiCorps_House 3 NAPSYA
+27720 strikeobj YAWEAPB 257 222 2 all
+27780 killhouse PsiCorps_House 3 NAPSYA
+27780 killhouse HQ2_House 3 NAPSYA
+27780 killhouse HQ3_House 3 NAPSYA
+27840 killhouse HQ3_House 3 NAPSYA
+27840 killhouse PsiCorps_House 3 NAPSYA
+27900 killhouse PsiCorps_House 3 NAPSYA
+27960 killhouse PsiCorps_House 3 NAPSYA
+28020 killhouse PsiCorps_House 3 NAPSYA
+28020 killhouse HQ3_House 3 NAPSYA
+28080 killhouse PsiCorps_House 3 NAPSYA
+28140 killhouse PsiCorps_House 3 NAPSYA
+28170 strikeobj YAWEAPB 257 222 2 all
+28200 killhouse HQ3_House 3 NAPSYA
+28200 killhouse PsiCorps_House 3 NAPSYA
+28260 killhouse PsiCorps_House 3 NAPSYA
+28260 killhouse HQ3_House 3 NAPSYA
+28260 killhouse Headquaters_House 3 NAPSYA
+28320 killhouse PsiCorps_House 3 NAPSYA
+28380 killhouse PsiCorps_House 3 NAPSYA
+28440 killhouse PsiCorps_House 3 NAPSYA
+28440 killhouse HQ3_House 3 NAPSYA
+28440 killhouse Headquaters_House 3 NAPSYA
+28500 killhouse PsiCorps_House 3 NAPSYA
+28500 killhouse Headquaters_House 3 NAPSYA
+28560 killhouse HQ3_House 3 NAPSYA
+28560 killhouse PsiCorps_House 3 NAPSYA
+28560 killhouse Headquaters_House 3 NAPSYA
+28560 killhouse ScorpionCell_House 3 NAPSYA
+28620 killhouse PsiCorps_House 3 NAPSYA
+28620 killhouse HQ3_House 3 NAPSYA
+28620 killhouse Headquaters_House 3 NAPSYA
+28620 strikeobj YAWEAPB 257 222 2 all
+28680 killhouse PsiCorps_House 3 NAPSYA
+28680 killhouse HQ3_House 3 NAPSYA
+28740 killhouse PsiCorps_House 3 NAPSYA
+28800 killhouse HQ3_House 3 NAPSYA
+28800 killhouse PsiCorps_House 3 NAPSYA
+28860 killhouse PsiCorps_House 3 NAPSYA
+28860 killhouse HQ3_House 3 NAPSYA
+28920 killhouse HQ3_House 3 NAPSYA
+28920 killhouse PsiCorps_House 3 NAPSYA
+28980 killhouse PsiCorps_House 3 NAPSYA
+28980 killhouse HQ3_House 3 NAPSYA
+29040 killhouse PsiCorps_House 3 NAPSYA
+29040 killhouse HQ3_House 3 NAPSYA
+29070 strikeobj YAWEAPB 257 222 2 all
+29100 killhouse PsiCorps_House 3 NAPSYA
+29100 killhouse HQ3_House 3 NAPSYA
+29160 killhouse PsiCorps_House 3 NAPSYA
+29220 killhouse PsiCorps_House 3 NAPSYA
+29280 killhouse PsiCorps_House 3 NAPSYA
+29280 killhouse HQ3_House 3 NAPSYA
+29340 killhouse PsiCorps_House 3 NAPSYA
+29400 killhouse HQ3_House 3 NAPSYA
+29400 killhouse PsiCorps_House 3 NAPSYA
+29460 killhouse PsiCorps_House 3 NAPSYA
+29460 killhouse HQ3_House 3 NAPSYA
+29460 killhouse Headquaters_House 3 NAPSYA
+29520 killhouse HQ3_House 3 NAPSYA
+29520 killhouse PsiCorps_House 3 NAPSYA
+29520 strikeobj YAWEAPB 257 222 2 all
+29580 killhouse PsiCorps_House 3 NAPSYA
+29640 killhouse HQ3_House 3 NAPSYA
+29640 killhouse PsiCorps_House 3 NAPSYA
+29700 killhouse PsiCorps_House 3 NAPSYA
+29700 killhouse HQ3_House 3 NAPSYA
+29760 killhouse PsiCorps_House 3 NAPSYA
+29820 killhouse PsiCorps_House 3 NAPSYA
+29820 killhouse HQ3_House 3 NAPSYA
+29820 killhouse PSUSSR2_House 3 NAPSYA
+29880 killhouse HQ3_House 3 NAPSYA
+29880 killhouse PsiCorps_House 3 NAPSYA
+29880 strikeobj YAWEAP 190 209 2 all
+29940 killhouse PsiCorps_House 3 NAPSYA
+29940 killhouse HQ3_House 3 NAPSYA
+30000 killhouse PsiCorps_House 3 NAPSYA
+30060 killhouse PsiCorps_House 3 NAPSYA
+30060 killhouse HQ2_House 3 NAPSYA
+30060 strikeobj YAAIRF 159 309 2 all
+30120 killhouse PsiCorps_House 3 NAPSYA
+30120 killhouse HQ3_House 3 NAPSYA
+30180 killhouse PsiCorps_House 3 NAPSYA
+30180 killhouse HQ3_House 3 NAPSYA
+30180 killhouse HQ2_House 3 NAPSYA
+30180 killhouse Headquaters_House 3 NAPSYA
+30240 killhouse PsiCorps_House 3 NAPSYA
+30240 killhouse HQ3_House 3 NAPSYA
+30240 killhouse HQ2_House 3 NAPSYA
+30300 killhouse PsiCorps_House 3 NAPSYA
+30300 killhouse HQ2_House 3 NAPSYA
+30300 killhouse HQ3_House 3 NAPSYA
+30360 killhouse PsiCorps_House 3 NAPSYA
+30360 killhouse HQ3_House 3 NAPSYA
+30420 killhouse PsiCorps_House 3 NAPSYA
+30420 killhouse HQ2_House 3 NAPSYA
+30480 killhouse HQ2_House 3 NAPSYA
+30510 strikeobj YAAIRF 159 309 2 all
+30540 killhouse PsiCorps_House 3 NAPSYA
+30540 killhouse HQ2_House 3 NAPSYA
+30540 killhouse HQ3_House 3 NAPSYA
+30600 killhouse PsiCorps_House 3 NAPSYA
+30600 killhouse HQ2_House 3 NAPSYA
+30600 killhouse HQ3_House 3 NAPSYA
+30660 killhouse HQ2_House 3 NAPSYA
+30660 killhouse HQ3_House 3 NAPSYA
+30660 killhouse Headquaters_House 3 NAPSYA
+30720 killhouse PsiCorps_House 3 NAPSYA
+30720 killhouse HQ3_House 3 NAPSYA
+30780 killhouse PsiCorps_House 3 NAPSYA
+30780 killhouse HQ2_House 3 NAPSYA
+30780 killhouse Headquaters_House 3 NAPSYA
+30840 killhouse HQ2_House 3 NAPSYA
+30840 killhouse PsiCorps_House 3 NAPSYA
+30900 killhouse HQ2_House 3 NAPSYA
+30960 killhouse PsiCorps_House 3 NAPSYA
+30960 killhouse HQ2_House 3 NAPSYA
+30960 killhouse Europeans_House 3 NAPSYA
+30960 strikeobj YAAIRF 159 309 2 all
+31020 killhouse HQ2_House 3 NAPSYA
+31020 killhouse Europeans_House 3 NAPSYA
+31080 killhouse HQ2_House 3 NAPSYA
+31080 killhouse Europeans_House 3 NAPSYA
+31080 killhouse PsiCorps_House 3 NAPSYA
+31140 killhouse PsiCorps_House 3 NAPSYA
+31140 killhouse HQ2_House 3 NAPSYA
+31140 killhouse Europeans_House 3 NAPSYA
+31200 killhouse HQ2_House 3 NAPSYA
+31200 killhouse PsiCorps_House 3 NAPSYA
+31260 killhouse PsiCorps_House 3 NAPSYA
+31260 killhouse HQ2_House 3 NAPSYA
+31320 killhouse PsiCorps_House 3 NAPSYA
+31320 killhouse HQ3_House 3 NAPSYA
+31320 killhouse HQ2_House 3 NAPSYA
+31320 killhouse ScorpionCell_House 3 NAPSYA
+31380 killhouse HQ2_House 3 NAPSYA
+31410 strikeobj YAAIRF 159 309 2 all
+31440 killhouse HQ2_House 3 NAPSYA
+31500 killhouse PsiCorps_House 3 NAPSYA
+31500 killhouse HQ2_House 3 NAPSYA
+31560 killhouse PsiCorps_House 3 NAPSYA
+31620 killhouse Headquaters_House 3 NAPSYA
+31680 killhouse HQ2_House 3 NAPSYA
+31740 killhouse PsiCorps_House 3 NAPSYA
+31860 strikeobj YAAIRF 159 309 2 all
+31920 killhouse HQ3_House 3 NAPSYA
+31920 killhouse HQ2_House 3 NAPSYA
+31980 killhouse HQ2_House 3 NAPSYA
+32100 killhouse PsiCorps_House 3 NAPSYA
+32100 killhouse HQ2_House 3 NAPSYA
+32220 killhouse HQ2_House 3 NAPSYA
+32280 killhouse HQ2_House 3 NAPSYA
+32310 strikeobj YAAIRF 159 309 2 all
+32340 killhouse HQ2_House 3 NAPSYA
+32400 killhouse HQ2_House 3 NAPSYA
+32520 killhouse Headquaters_House 3 NAPSYA
+32520 killhouse HQ3_House 3 NAPSYA
+32580 killhouse HQ2_House 3 NAPSYA
+32580 killhouse Headquaters_House 3 NAPSYA
+32640 killhouse PsiCorps_House 3 NAPSYA
+32700 killhouse PsiCorps_House 3 NAPSYA
+32700 killhouse HQ3_House 3 NAPSYA
+32760 killhouse HQ2_House 3 NAPSYA
+32760 strikeobj YAAIRF 159 309 2 all
+32820 killhouse HQ2_House 3 NAPSYA
+32820 killhouse Headquaters_House 3 NAPSYA
+32880 killhouse HQ2_House 3 NAPSYA
+32940 killhouse Europeans_House 3 NAPSYA
+32940 killhouse PSUSSR2_House 3 NAPSYA
+32940 killhouse HQ2_House 3 NAPSYA
+33000 forceshield STARDUSTBX 200
+33000 killhouse HQ2_House 3 NAPSYA
+33120 forceshield STARDUSTBX 200
+33120 killhouse HQ3_House 3 NAPSYA
+33120 killhouse HQ2_House 3 NAPSYA
+33180 killhouse HQ2_House 3 NAPSYA
+33240 forceshield STARDUSTBX 200
+33240 killhouse HQ2_House 3 NAPSYA
+33300 killhouse HQ3_House 3 NAPSYA
+33300 killhouse HQ2_House 3 NAPSYA
+33300 strikeobj NAPSYA 171 175 2 all
+33360 forceshield STARDUSTBX 200
+33360 killhouse HQ2_House 3 NAPSYA
+33420 killhouse HQ2_House 3 NAPSYA
+33420 killhouse Headquaters_House 3 NAPSYA
+33420 killhouse ScorpionCell_House 3 NAPSYA
+33480 forceshield STARDUSTBX 200
+33480 killhouse HQ2_House 3 NAPSYA
+33480 killhouse PSUSSR2_House 3 NAPSYA
+33540 killhouse Headquaters_House 3 NAPSYA
+33600 forceshield STARDUSTBX 200
+33600 killhouse HQ2_House 3 NAPSYA
+33600 killhouse Headquaters_House 3 NAPSYA
+33660 killhouse HQ2_House 3 NAPSYA
+33660 killhouse Headquaters_House 3 NAPSYA
+33720 forceshield STARDUSTBX 200
+33720 killhouse HQ2_House 3 NAPSYA
+33720 killhouse HQ3_House 3 NAPSYA
+33750 strikeobj NAPSYA 171 175 2 all
+33780 killhouse PsiCorps_House 3 NAPSYA
+33840 forceshield STARDUSTBX 200
+33840 killhouse HQ2_House 3 NAPSYA
+33840 killhouse ScorpionCell_House 3 NAPSYA
+33900 killhouse HQ2_House 3 NAPSYA
+33900 killhouse ScorpionCell_House 3 NAPSYA
+33960 forceshield STARDUSTBX 200
+33960 killhouse PsiCorps_House 3 NAPSYA
+34020 killhouse PsiCorps_House 3 NAPSYA
+34020 killhouse HQ2_House 3 NAPSYA
+34020 killhouse ScorpionCell_House 3 NAPSYA
+34080 forceshield STARDUSTBX 200
+34080 killhouse HQ2_House 3 NAPSYA
+34080 killhouse PsiCorps_House 3 NAPSYA
+34140 killhouse PsiCorps_House 3 NAPSYA
+34140 killhouse HQ2_House 3 NAPSYA
+34200 forceshield STARDUSTBX 200
+34200 killhouse PsiCorps_House 3 NAPSYA
+34200 strikeobj NAPSYA 171 175 2 all
+34260 killhouse PsiCorps_House 3 NAPSYA
+34260 killhouse HQ2_House 3 NAPSYA
+34320 forceshield STARDUSTBX 200
+34320 killhouse HQ2_House 3 NAPSYA
+34320 killhouse HQ3_House 3 NAPSYA
+34380 killhouse PsiCorps_House 3 NAPSYA
+34440 forceshield STARDUSTBX 200
+34440 killhouse HQ2_House 3 NAPSYA
+34440 killhouse Headquaters_House 3 NAPSYA
+34500 killhouse PsiCorps_House 3 NAPSYA
+34500 killhouse HQ2_House 3 NAPSYA
+34500 killhouse Headquaters_House 3 NAPSYA
+34560 forceshield STARDUSTBX 200
+34560 killhouse PsiCorps_House 3 NAPSYA
+34560 killhouse HQ2_House 3 NAPSYA
+34620 killhouse PsiCorps_House 3 NAPSYA
+34620 killhouse HQ2_House 3 NAPSYA
+34650 strikeobj NAPSYA 171 175 2 all
+34680 forceshield STARDUSTBX 200
+34680 killhouse HQ3_House 3 NAPSYA
+34680 killhouse PsiCorps_House 3 NAPSYA
+34680 killhouse HQ2_House 3 NAPSYA
+34740 killhouse PsiCorps_House 3 NAPSYA
+34740 killhouse HQ2_House 3 NAPSYA
+34800 forceshield STARDUSTBX 200
+34860 killhouse Headquaters_House 3 NAPSYA
+34860 killhouse HQ2_House 3 NAPSYA
+34920 forceshield STARDUSTBX 200
+34920 killhouse PsiCorps_House 3 NAPSYA
+34980 killhouse PsiCorps_House 3 NAPSYA
+34980 killhouse HQ3_House 3 NAPSYA
+34980 killhouse HQ2_House 3 NAPSYA
+34980 killhouse Headquaters_House 3 NAPSYA
+35040 forceshield STARDUSTBX 200
+35040 killhouse PsiCorps_House 3 NAPSYA
+35100 killhouse HQ2_House 3 NAPSYA
+35100 strikeobj NAPSYA 171 175 2 all
+35160 forceshield STARDUSTBX 200
+35160 killhouse PsiCorps_House 3 NAPSYA
+35160 killhouse HQ2_House 3 NAPSYA
+35220 killhouse HQ3_House 3 NAPSYA
+35220 killhouse PsiCorps_House 3 NAPSYA
+35280 forceshield STARDUSTBX 200
+35280 killhouse PsiCorps_House 3 NAPSYA
+35280 killhouse HQ2_House 3 NAPSYA
+35340 killhouse PsiCorps_House 3 NAPSYA
+35400 forceshield STARDUSTBX 200
+35400 killhouse HQ3_House 3 NAPSYA
+35400 killhouse PsiCorps_House 3 NAPSYA
+35400 killhouse HQ2_House 3 NAPSYA
+35460 killhouse HQ3_House 3 NAPSYA
+35460 killhouse PsiCorps_House 3 NAPSYA
+35520 forceshield STARDUSTBX 200
+35520 killhouse HQ2_House 3 NAPSYA
+35550 strikeobj NAPSYA 171 175 2 all
+35580 killhouse PsiCorps_House 3 NAPSYA
+35580 killhouse HQ2_House 3 NAPSYA
+35640 forceshield STARDUSTBX 200
+35640 killhouse PsiCorps_House 3 NAPSYA
+35700 killhouse HQ2_House 3 NAPSYA
+35760 forceshield STARDUSTBX 200
+35760 killhouse PsiCorps_House 3 NAPSYA
+35820 killhouse HQ2_House 3 NAPSYA
+35820 killhouse PsiCorps_House 3 NAPSYA
+35880 forceshield STARDUSTBX 200
+35880 killhouse Headquaters_House 3 NAPSYA
+35880 killhouse PsiCorps_House 3 NAPSYA
+35940 killhouse HQ2_House 3 NAPSYA
+35940 killhouse Headquaters_House 3 NAPSYA
+35940 killhouse PsiCorps_House 3 NAPSYA
+36000 forceshield STARDUSTBX 200
+36000 killhouse Headquaters_House 3 NAPSYA
+36000 killhouse PsiCorps_House 3 NAPSYA
+36000 killhouse HQ2_House 3 NAPSYA
+36000 strikeobj NAPSYA 171 175 2 all
+36060 killhouse HQ3_House 3 NAPSYA
+36120 forceshield STARDUSTBX 200
+36120 killhouse HQ2_House 3 NAPSYA
+36180 killhouse PsiCorps_House 3 NAPSYA
+36180 killhouse Europeans_House 3 NAPSYA
+36240 forceshield STARDUSTBX 200
+36240 killhouse PsiCorps_House 3 NAPSYA
+36240 killhouse HQ2_House 3 NAPSYA
+36300 killhouse PsiCorps_House 3 NAPSYA
+36300 killhouse HQ2_House 3 NAPSYA
+36360 forceshield STARDUSTBX 200
+36360 killhouse Headquaters_House 3 NAPSYA
+36360 killhouse HQ2_House 3 NAPSYA
+36420 killhouse PsiCorps_House 3 NAPSYA
+36420 killhouse HQ2_House 3 NAPSYA
+36450 strikeobj NAPSYA 171 175 2 all
+36480 forceshield STARDUSTBX 200
+36480 killhouse Headquaters_House 3 NAPSYA
+36540 killhouse HQ2_House 3 NAPSYA
+36540 killhouse PsiCorps_House 3 NAPSYA
+36540 killhouse Europeans_House 3 NAPSYA
+36600 forceshield STARDUSTBX 200
+36600 killhouse PsiCorps_House 3 NAPSYA
+36660 killhouse HQ3_House 3 NAPSYA
+36660 killhouse HQ2_House 3 NAPSYA
+36660 killhouse PsiCorps_House 3 NAPSYA
+36720 forceshield STARDUSTBX 200
+36720 killhouse PsiCorps_House 3 NAPSYA
+36780 killhouse HQ2_House 3 NAPSYA
+36780 killhouse PsiCorps_House 3 NAPSYA
+36780 killhouse Headquaters_House 3 NAPSYA
+36840 forceshield STARDUSTBX 200
+36840 killhouse PsiCorps_House 3 NAPSYA
+36840 killhouse HQ2_House 3 NAPSYA
+36900 killhouse Headquaters_House 3 NAPSYA
+36900 killhouse PSUSSR2_House 3 NAPSYA
+36900 strikeobj NAPSYA 171 175 2 all
+36960 forceshield STARDUSTBX 200
+36960 killhouse HQ2_House 3 NAPSYA
+37020 killhouse HQ3_House 3 NAPSYA
+37020 killhouse Headquaters_House 3 NAPSYA
+37020 killhouse PsiCorps_House 3 NAPSYA
+37080 forceshield STARDUSTBX 200
+37080 killhouse Headquaters_House 3 NAPSYA
+37080 killhouse HQ2_House 3 NAPSYA
+37080 killhouse PsiCorps_House 3 NAPSYA
+37140 killhouse PsiCorps_House 3 NAPSYA
+37200 forceshield STARDUSTBX 200
+37200 killhouse HQ2_House 3 NAPSYA
+37200 killhouse Headquaters_House 3 NAPSYA
+37260 killhouse HQ3_House 3 NAPSYA
+37260 killhouse Headquaters_House 3 NAPSYA
+37260 killhouse PsiCorps_House 3 NAPSYA
+37260 killhouse HQ2_House 3 NAPSYA
+37320 forceshield STARDUSTBX 200
+37320 killhouse PsiCorps_House 3 NAPSYA
+37380 killhouse Headquaters_House 3 NAPSYA
+37380 killhouse HQ2_House 3 NAPSYA
+37440 forceshield STARDUSTBX 200
+37440 killhouse PsiCorps_House 3 NAPSYA
+37500 killhouse PsiCorps_House 3 NAPSYA
+37500 killhouse HQ2_House 3 NAPSYA
+37530 strikeobj NAPSYA 217 285 2 all
+37560 forceshield STARDUSTBX 200
+37560 killhouse HQ2_House 3 NAPSYA
+37560 killhouse PsiCorps_House 3 NAPSYA
+37620 killhouse Headquaters_House 3 NAPSYA
+37620 killhouse HQ2_House 3 NAPSYA
+37680 forceshield STARDUSTBX 200
+37680 killhouse Headquaters_House 3 NAPSYA
+37680 killhouse HQ2_House 3 NAPSYA
+37680 killhouse PsiCorps_House 3 NAPSYA
+37740 killhouse Headquaters_House 3 NAPSYA
+37800 forceshield STARDUSTBX 200
+37800 killhouse HQ2_House 3 NAPSYA
+37860 killhouse HQ3_House 3 NAPSYA
+37860 killhouse PsiCorps_House 3 NAPSYA
+37920 forceshield STARDUSTBX 200
+37920 killhouse PsiCorps_House 3 NAPSYA
+37920 killhouse HQ2_House 3 NAPSYA
+37980 killhouse PsiCorps_House 3 NAPSYA
+37980 strikeobj NAPSYA 217 285 2 all
+38040 forceshield STARDUSTBX 200
+38040 killhouse HQ2_House 3 NAPSYA
+38100 killhouse HQ2_House 3 NAPSYA
+38100 killhouse PsiCorps_House 3 NAPSYA
+38160 forceshield STARDUSTBX 200
+38160 killhouse PSUSSR2_House 3 NAPSYA
+38220 killhouse HQ3_House 3 NAPSYA
+38220 killhouse PsiCorps_House 3 NAPSYA
+38220 killhouse HQ2_House 3 NAPSYA
+38280 forceshield STARDUSTBX 200
+38280 killhouse HQ3_House 3 NAPSYA
+38280 killhouse PsiCorps_House 3 NAPSYA
+38340 killhouse HQ3_House 3 NAPSYA
+38340 killhouse PsiCorps_House 3 NAPSYA
+38340 killhouse HQ2_House 3 NAPSYA
+38400 forceshield STARDUSTBX 200
+38400 killhouse PsiCorps_House 3 NAPSYA
+38430 strikeobj NAPSYA 217 285 2 all
+38460 killhouse HQ3_House 3 NAPSYA
+38460 killhouse HQ2_House 3 NAPSYA
+38520 forceshield STARDUSTBX 200
+38520 killhouse HQ2_House 3 NAPSYA
+38520 killhouse PsiCorps_House 3 NAPSYA
+38640 forceshield STARDUSTBX 200
+38640 killhouse PsiCorps_House 3 NAPSYA
+38640 killhouse HQ2_House 3 NAPSYA
+38700 killhouse PsiCorps_House 3 NAPSYA
+38760 forceshield STARDUSTBX 200
+38760 killhouse PsiCorps_House 3 NAPSYA
+38760 killhouse HQ2_House 3 NAPSYA
+38820 killhouse PsiCorps_House 3 NAPSYA
+38880 forceshield STARDUSTBX 200
+38880 killhouse PsiCorps_House 3 NAPSYA
+38880 killhouse HQ3_House 3 NAPSYA
+38880 killhouse HQ2_House 3 NAPSYA
+38880 strikeobj NAPSYA 217 285 2 all
+38940 killhouse HQ3_House 3 NAPSYA
+38940 killhouse Headquaters_House 3 NAPSYA
+38940 killhouse HQ2_House 3 NAPSYA
+38940 killhouse PsiCorps_House 3 NAPSYA
+39000 forceshield STARDUSTBX 200
+39000 killhouse HQ3_House 3 NAPSYA
+39060 killhouse HQ3_House 3 NAPSYA
+39060 killhouse HQ2_House 3 NAPSYA
+39120 forceshield STARDUSTBX 200
+39120 killhouse PsiCorps_House 3 NAPSYA
+39120 killhouse Headquaters_House 3 NAPSYA
+39180 killhouse PsiCorps_House 3 NAPSYA
+39180 killhouse Headquaters_House 3 NAPSYA
+39180 killhouse HQ2_House 3 NAPSYA
+39240 forceshield STARDUSTBX 200
+39240 killhouse PsiCorps_House 3 NAPSYA
+39300 killhouse HQ2_House 3 NAPSYA
+39330 strikeobj NAPSYA 217 285 2 all
+39360 forceshield STARDUSTBX 200
+39360 killhouse PsiCorps_House 3 NAPSYA
+39360 killhouse HQ2_House 3 NAPSYA
+39480 forceshield STARDUSTBX 200
+39480 killhouse HQ2_House 3 NAPSYA
+39540 killhouse PsiCorps_House 3 NAPSYA
+39600 forceshield STARDUSTBX 200
+39600 killhouse PsiCorps_House 3 NAPSYA
+39600 killhouse HQ3_House 3 NAPSYA
+39600 killhouse HQ2_House 3 NAPSYA
+39660 killhouse PsiCorps_House 3 NAPSYA
+39720 forceshield STARDUSTBX 200
+39720 killhouse HQ2_House 3 NAPSYA
+39780 killhouse HQ3_House 3 NAPSYA
+39780 killhouse PsiCorps_House 3 NAPSYA
+39780 killhouse HQ2_House 3 NAPSYA
+39780 strikeobj NAPSYA 217 285 2 all
+39840 forceshield STARDUSTBX 200
+39840 killhouse PsiCorps_House 3 NAPSYA
+39840 killhouse HQ3_House 3 NAPSYA
+39900 killhouse HQ3_House 3 NAPSYA
+39900 killhouse PsiCorps_House 3 NAPSYA
+39900 killhouse HQ2_House 3 NAPSYA
+39960 forceshield STARDUSTBX 200
+39960 killhouse PsiCorps_House 3 NAPSYA
+40020 killhouse PsiCorps_House 3 NAPSYA
+40020 killhouse HQ2_House 3 NAPSYA
+40080 forceshield STARDUSTBX 200
+40080 killhouse HQ2_House 3 NAPSYA
+40080 killhouse PsiCorps_House 3 NAPSYA
+40140 killhouse HQ3_House 3 NAPSYA
+40140 killhouse HQ2_House 3 NAPSYA
+40200 forceshield STARDUSTBX 200
+40200 killhouse HQ3_House 3 NAPSYA
+40200 killhouse HQ2_House 3 NAPSYA
+40200 killhouse PsiCorps_House 3 NAPSYA
+40230 strikeobj NAPSYA 217 285 2 all
+40320 forceshield STARDUSTBX 200
+40320 killhouse HQ2_House 3 NAPSYA
+40380 killhouse PsiCorps_House 3 NAPSYA
+40440 forceshield STARDUSTBX 200
+40440 killhouse HQ2_House 3 NAPSYA
+40440 killhouse PsiCorps_House 3 NAPSYA
+40500 killhouse HQ3_House 3 NAPSYA
+40500 killhouse HQ2_House 3 NAPSYA
+40500 killhouse PSUSSR2_House 3 NAPSYA
+40500 killhouse PsiCorps_House 3 NAPSYA
+40560 forceshield STARDUSTBX 200
+40560 killhouse HQ2_House 3 NAPSYA
+40590 strikeobj NAPSYA 286 218 2 all
+40620 killhouse HQ2_House 3 NAPSYA
+40620 killhouse PsiCorps_House 3 NAPSYA
+40680 forceshield STARDUSTBX 200
+40740 killhouse HQ3_House 3 NAPSYA
+40740 killhouse HQ2_House 3 NAPSYA
+40800 forceshield STARDUSTBX 200
+40800 killhouse PsiCorps_House 3 NAPSYA
+40860 killhouse Headquaters_House 3 NAPSYA
+40860 killhouse HQ2_House 3 NAPSYA
+40860 killhouse PsiCorps_House 3 NAPSYA
+40920 forceshield STARDUSTBX 200
+40920 killhouse HQ2_House 3 NAPSYA
+40920 killhouse PsiCorps_House 3 NAPSYA
+40980 killhouse HQ2_House 3 NAPSYA
+40980 killhouse HQ3_House 3 NAPSYA
+41040 forceshield STARDUSTBX 200
+41040 killhouse HQ2_House 3 NAPSYA
+41040 killhouse PsiCorps_House 3 NAPSYA
+41040 strikeobj NAPSYA 286 218 2 all
+41160 forceshield STARDUSTBX 200
+41160 killhouse Europeans_House 3 NAPSYA
+41160 killhouse HQ2_House 3 NAPSYA
+41220 killhouse Headquaters_House 3 NAPSYA
+41220 killhouse PsiCorps_House 3 NAPSYA
+41280 forceshield STARDUSTBX 200
+41280 killhouse HQ3_House 3 NAPSYA
+41280 killhouse Headquaters_House 3 NAPSYA
+41280 killhouse Europeans_House 3 NAPSYA
+41280 killhouse HQ2_House 3 NAPSYA
+41280 killhouse PsiCorps_House 3 NAPSYA
+41340 killhouse HQ3_House 3 NAPSYA
+41340 killhouse PsiCorps_House 3 NAPSYA
+41400 forceshield STARDUSTBX 200
+41400 killhouse HQ2_House 3 NAPSYA
+41460 killhouse PsiCorps_House 3 NAPSYA
+41460 killhouse HQ2_House 3 NAPSYA
+41490 strikeobj NAPSYA 286 218 2 all
+41520 forceshield STARDUSTBX 200
+41520 killhouse PsiCorps_House 3 NAPSYA
+41580 killhouse Europeans_House 3 NAPSYA
+41580 killhouse PsiCorps_House 3 NAPSYA
+41580 killhouse HQ2_House 3 NAPSYA
+41640 forceshield STARDUSTBX 200
+41640 killhouse PsiCorps_House 3 NAPSYA
+41700 killhouse PsiCorps_House 3 NAPSYA
+41700 killhouse HQ2_House 3 NAPSYA
+41760 forceshield STARDUSTBX 200
+41760 killhouse HQ2_House 3 NAPSYA
+41760 killhouse PsiCorps_House 3 NAPSYA
+41820 killhouse HQ3_House 3 NAPSYA
+41820 killhouse HQ2_House 3 NAPSYA
+41880 forceshield STARDUSTBX 200
+41880 killhouse PsiCorps_House 3 NAPSYA
+41880 killhouse HQ3_House 3 NAPSYA
+41880 killhouse HQ2_House 3 NAPSYA
+41940 killhouse Headquaters_House 3 NAPSYA
+41940 killhouse HQ3_House 3 NAPSYA
+41940 strikeobj NAPSYA 286 218 2 all
+42000 forceshield STARDUSTBX 200
+42000 killhouse PsiCorps_House 3 NAPSYA
+42000 killhouse HQ3_House 3 NAPSYA
+42000 killhouse HQ2_House 3 NAPSYA
+42060 killhouse PsiCorps_House 3 NAPSYA
+42120 forceshield STARDUSTBX 200
+42120 killhouse PsiCorps_House 3 NAPSYA
+42120 killhouse HQ2_House 3 NAPSYA
+42180 killhouse PsiCorps_House 3 NAPSYA
+42240 forceshield STARDUSTBX 200
+42240 killhouse HQ2_House 3 NAPSYA
+42300 killhouse HQ2_House 3 NAPSYA
+42300 killhouse PsiCorps_House 3 NAPSYA
+42360 forceshield STARDUSTBX 200
+42360 killhouse HQ3_House 3 NAPSYA
+42390 strikeobj NAPSYA 286 218 2 all
+42420 killhouse HQ2_House 3 NAPSYA
+42480 forceshield STARDUSTBX 200
+42480 killhouse PsiCorps_House 3 NAPSYA
+42540 killhouse PsiCorps_House 3 NAPSYA
+42540 killhouse HQ3_House 3 NAPSYA
+42540 killhouse HQ2_House 3 NAPSYA
+42600 forceshield STARDUSTBX 200
+42600 killhouse PsiCorps_House 3 NAPSYA
+42660 killhouse HQ2_House 3 NAPSYA
+42720 forceshield STARDUSTBX 200
+42720 killhouse PsiCorps_House 3 NAPSYA
+42720 killhouse HQ2_House 3 NAPSYA
+42750 strikeobj HEPH2 139 190 2 all
+42780 killhouse HQ3_House 3 NAPSYA
+42780 killhouse Headquaters_House 3 NAPSYA
+42780 killhouse PsiCorps_House 3 NAPSYA
+42840 forceshield STARDUSTBX 200
+42840 killhouse Headquaters_House 3 NAPSYA
+42840 killhouse HQ2_House 3 NAPSYA
+42900 killhouse PsiCorps_House 3 NAPSYA
+42900 killhouse HQ2_House 3 NAPSYA
+42900 killhouse HQ3_House 3 NAPSYA
+42960 forceshield STARDUSTBX 200
+42960 killhouse HQ2_House 3 NAPSYA
+42960 killhouse PsiCorps_House 3 NAPSYA
+43020 killhouse PsiCorps_House 3 NAPSYA
+43080 forceshield STARDUSTBX 200
+43080 killhouse PsiCorps_House 3 NAPSYA
+43080 killhouse Headquaters_House 3 NAPSYA
+43080 killhouse HQ3_House 3 NAPSYA
+43140 killhouse HQ2_House 3 NAPSYA
+43140 killhouse PsiCorps_House 3 NAPSYA
+43140 killhouse HQ3_House 3 NAPSYA
+43140 killhouse Headquaters_House 3 NAPSYA
+43200 forceshield STARDUSTBX 200
+43200 strikeobj HEPH2 185 144 2 all
+43260 killhouse Headquaters_House 3 NAPSYA
+43260 killhouse HQ2_House 3 NAPSYA
+43320 forceshield STARDUSTBX 200
+43320 killhouse HQ2_House 3 NAPSYA
+43320 killhouse PsiCorps_House 3 NAPSYA
+43380 killhouse Headquaters_House 3 NAPSYA
+43380 killhouse HQ2_House 3 NAPSYA
+43380 killhouse PsiCorps_House 3 NAPSYA
+43440 forceshield STARDUSTBX 200
+43440 killhouse PsiCorps_House 3 NAPSYA
+43440 killhouse Headquaters_House 3 NAPSYA
+43440 killhouse HQ3_House 3 NAPSYA
+43500 killhouse Headquaters_House 3 NAPSYA
+43560 forceshield STARDUSTBX 200
+43560 killhouse PsiCorps_House 3 NAPSYA
+43560 killhouse HQ2_House 3 NAPSYA
+43620 killhouse HQ3_House 3 NAPSYA
+43650 strikeobj HEPH2 185 144 2 all
+43680 forceshield STARDUSTBX 200
+43680 killhouse PSUSSR2_House 3 NAPSYA
+43740 killhouse HQ3_House 3 NAPSYA
+43800 forceshield STARDUSTBX 200
+43800 killhouse PsiCorps_House 3 NAPSYA
+43800 killhouse HQ2_House 3 NAPSYA
+43860 killhouse HQ3_House 3 NAPSYA
+43920 forceshield STARDUSTBX 200
+43920 killhouse HQ3_House 3 NAPSYA
+43980 killhouse PsiCorps_House 3 NAPSYA
+44040 forceshield STARDUSTBX 200
+44160 forceshield STARDUSTBX 200
+44160 killhouse HQ2_House 3 NAPSYA
+44160 killhouse PSUSSR2_House 3 NAPSYA
+44280 forceshield STARDUSTBX 200
+44280 killhouse HQ3_House 3 NAPSYA
+44340 killhouse HQ2_House 3 NAPSYA
+44340 killhouse HQ3_House 3 NAPSYA
+44400 forceshield STARDUSTBX 200
+44460 killhouse PsiCorps_House 3 NAPSYA
+44460 killhouse HQ2_House 3 NAPSYA
+44520 forceshield STARDUSTBX 200
+44520 killhouse PsiCorps_House 3 NAPSYA
+44520 killhouse HQ3_House 3 NAPSYA
+44580 killhouse HQ2_House 3 NAPSYA
+44640 forceshield STARDUSTBX 200
+44700 killhouse HQ3_House 3 NAPSYA
+44760 forceshield STARDUSTBX 200
+44880 forceshield STARDUSTBX 200
+44880 killhouse HQ3_House 3 NAPSYA
+44880 killhouse HQ2_House 3 NAPSYA
+44910 strikeobj GAPILE 183 260 2 all
+45000 forceshield STARDUSTBX 200
+45060 killhouse HQ3_House 3 NAPSYA
+45060 killhouse HQ2_House 3 NAPSYA
+45060 killhouse PsiCorps_House 3 NAPSYA
+45120 forceshield STARDUSTBX 200
+45120 killhouse HQ3_House 3 NAPSYA
+45240 forceshield STARDUSTBX 200
+45240 killhouse HQ2_House 3 NAPSYA
+45240 killhouse HQ3_House 3 NAPSYA
+45300 killhouse HQ3_House 3 NAPSYA
+45360 forceshield STARDUSTBX 200
+45360 killhouse Headquaters_House 3 NAPSYA
+45360 strikeobj GAPILE 183 260 2 all
+45420 killhouse Headquaters_House 3 NAPSYA
+45480 forceshield STARDUSTBX 200
+45480 killhouse HQ2_House 3 NAPSYA
+45480 killhouse PsiCorps_House 3 NAPSYA
+45540 killhouse HQ2_House 3 NAPSYA
+45540 killhouse Headquaters_House 3 NAPSYA
+45600 forceshield STARDUSTBX 200
+45600 killhouse HQ2_House 3 NAPSYA
+45720 forceshield STARDUSTBX 200
+45720 killhouse Headquaters_House 3 NAPSYA
+45780 killhouse Headquaters_House 3 NAPSYA
+45780 killhouse PsiCorps_House 3 NAPSYA
+45780 killhouse HQ2_House 3 NAPSYA
+45810 strikeobj GAPILE 183 260 2 all
+45840 forceshield STARDUSTBX 200
+45840 killhouse PsiCorps_House 3 NAPSYA
+45900 killhouse PsiCorps_House 3 NAPSYA
+45900 killhouse Headquaters_House 3 NAPSYA
+45900 killhouse HQ2_House 3 NAPSYA
+45960 forceshield STARDUSTBX 200
+45960 killhouse HQ2_House 3 NAPSYA
+46080 forceshield STARDUSTBX 200
+46140 killhouse Europeans_House 3 NAPSYA
+46200 forceshield STARDUSTBX 200
+46200 killhouse HQ2_House 3 NAPSYA
+46260 killhouse HQ3_House 3 NAPSYA
+46260 strikeobj GACNST 186 268 2 all
+46320 forceshield STARDUSTBX 200
+46320 killhouse HQ2_House 3 NAPSYA
+46380 killhouse HQ2_House 3 NAPSYA
+46440 forceshield STARDUSTBX 200
+46440 killhouse PsiCorps_House 3 NAPSYA
+46440 killhouse HQ2_House 3 NAPSYA
+46500 killhouse PsiCorps_House 3 NAPSYA
+46500 killhouse HQ2_House 3 NAPSYA
+46560 forceshield STARDUSTBX 200
+46620 killhouse HQ2_House 3 NAPSYA
+46680 forceshield STARDUSTBX 200
+46680 killhouse PsiCorps_House 3 NAPSYA
+46710 strikeobj GACNST 186 268 2 all
+46740 killhouse HQ2_House 3 NAPSYA
+46800 forceshield STARDUSTBX 200
+46800 killhouse HQ2_House 3 NAPSYA
+46860 killhouse HQ3_House 3 NAPSYA
+46860 killhouse PsiCorps_House 3 NAPSYA
+46860 killhouse HQ2_House 3 NAPSYA
+46920 forceshield STARDUSTBX 200
+46920 killhouse HQ2_House 3 NAPSYA
+47040 forceshield STARDUSTBX 200
+47070 strikeobj GAWEAP 206 266 2 all
+47100 killhouse HQ2_House 3 NAPSYA
+47160 forceshield STARDUSTBX 200
+47160 killhouse Europeans_House 3 NAPSYA
+47160 killhouse HQ2_House 3 NAPSYA
+47220 killhouse PsiCorps_House 3 NAPSYA
+47220 killhouse HQ2_House 3 NAPSYA
+47280 forceshield STARDUSTBX 200
+47280 killhouse HQ2_House 3 NAPSYA
+47340 killhouse PsiCorps_House 3 NAPSYA
+47340 killhouse HQ2_House 3 NAPSYA
+47400 forceshield STARDUSTBX 200
+47460 killhouse Europeans_House 3 NAPSYA
+47460 killhouse Headquaters_House 3 NAPSYA
+47520 forceshield STARDUSTBX 200
+47520 killhouse PsiCorps_House 3 NAPSYA
+47520 strikeobj GAWEAP 206 266 2 all
+47580 killhouse HQ2_House 3 NAPSYA
+47580 killhouse PsiCorps_House 3 NAPSYA
+47580 killhouse Headquaters_House 3 NAPSYA
+47640 forceshield STARDUSTBX 200
+47640 killhouse HQ2_House 3 NAPSYA
+47640 killhouse PsiCorps_House 3 NAPSYA
+47640 killhouse Headquaters_House 3 NAPSYA
+47700 killhouse PsiCorps_House 3 NAPSYA
+47700 killhouse HQ2_House 3 NAPSYA
+47760 forceshield STARDUSTBX 200
+47760 killhouse PsiCorps_House 3 NAPSYA
+47760 killhouse HQ2_House 3 NAPSYA
+47820 killhouse Headquaters_House 3 NAPSYA
+47820 killhouse PsiCorps_House 3 NAPSYA
+47880 forceshield STARDUSTBX 200
+47880 killhouse PSUSSR2_House 3 NAPSYA
+47970 strikeobj GAWEAP 206 266 2 all
+48000 forceshield STARDUSTBX 200
+48000 killhouse HQ2_House 3 NAPSYA
+48060 killhouse HQ2_House 3 NAPSYA
+48120 forceshield STARDUSTBX 200
+48120 killhouse PsiCorps_House 3 NAPSYA
+48120 killhouse HQ2_House 3 NAPSYA
+48180 killhouse PsiCorps_House 3 NAPSYA
+48180 killhouse HQ2_House 3 NAPSYA
+48240 forceshield STARDUSTBX 200
+48240 killhouse PsiCorps_House 3 NAPSYA
+48240 killhouse HQ2_House 3 NAPSYA
+48360 forceshield STARDUSTBX 200
+48420 killhouse HQ2_House 3 NAPSYA
+48420 strikeobj GAWEAP 206 266 2 all
+48480 forceshield STARDUSTBX 200
+48480 killhouse HQ2_House 3 NAPSYA
+48540 killhouse PsiCorps_House 3 NAPSYA
+48540 killhouse HQ2_House 3 NAPSYA
+48600 forceshield STARDUSTBX 200
+48600 killhouse HQ2_House 3 NAPSYA
+48660 killhouse HQ2_House 3 NAPSYA
+48720 forceshield STARDUSTBX 200
+48720 killhouse PsiCorps_House 3 NAPSYA
+48780 killhouse PsiCorps_House 3 NAPSYA
+48780 killhouse Headquaters_House 3 NAPSYA
+48840 forceshield STARDUSTBX 200
+48840 killhouse PsiCorps_House 3 NAPSYA
+48870 strikeobj GAWEAP 206 266 2 all
+48900 killhouse Headquaters_House 3 NAPSYA
+48900 killhouse PsiCorps_House 3 NAPSYA
+48900 killhouse HQ2_House 3 NAPSYA
+48960 forceshield STARDUSTBX 200
+48960 killhouse HQ2_House 3 NAPSYA
+49020 killhouse PsiCorps_House 3 NAPSYA
+49020 killhouse Headquaters_House 3 NAPSYA
+49020 killhouse HQ2_House 3 NAPSYA
+49080 forceshield STARDUSTBX 200
+49080 killhouse PsiCorps_House 3 NAPSYA
+49080 killhouse Headquaters_House 3 NAPSYA
+49080 killhouse HQ2_House 3 NAPSYA
+49140 killhouse Headquaters_House 3 NAPSYA
+49200 forceshield STARDUSTBX 200
+49200 killhouse HQ2_House 3 NAPSYA
+49260 killhouse Headquaters_House 3 NAPSYA
+49260 killhouse PSUSSR2_House 3 NAPSYA
+49260 killhouse PsiCorps_House 3 NAPSYA
+49320 forceshield STARDUSTBX 200
+49320 killhouse HQ2_House 3 NAPSYA
+49320 strikeobj GAWEAP 206 266 2 all
+49380 killhouse Headquaters_House 3 NAPSYA
+49380 killhouse PsiCorps_House 3 NAPSYA
+49380 killhouse HQ2_House 3 NAPSYA
+49440 forceshield STARDUSTBX 200
+49440 killhouse HQ2_House 3 NAPSYA
+49500 killhouse HQ2_House 3 NAPSYA
+49560 forceshield STARDUSTBX 200
+49560 killhouse Headquaters_House 3 NAPSYA
+49620 killhouse HQ2_House 3 NAPSYA
+49620 killhouse Headquaters_House 3 NAPSYA
+49680 forceshield STARDUSTBX 200
+49680 killhouse Headquaters_House 3 NAPSYA
+49680 killhouse PsiCorps_House 3 NAPSYA
+49740 killhouse HQ2_House 3 NAPSYA
+49740 killhouse PsiCorps_House 3 NAPSYA
+49770 strikeobj GAWEAP 206 266 2 all
+49800 forceshield STARDUSTBX 200
+49800 killhouse HQ2_House 3 NAPSYA
+49800 killhouse PsiCorps_House 3 NAPSYA
+50610 strikeobj GAWEAP 190 287 2 all
+50640 forceshield STARDUSTBX 200
+50640 killhouse Europeans_House 3 NAPSYA
+50640 killhouse Headquaters_House 3 NAPSYA
+50640 killhouse HQ2_House 3 NAPSYA
+50640 killhouse PsiCorps_House 3 NAPSYA
+50640 select FMCV
+50640 command DeployObject
+50700 killhouse Europeans_House 3 NAPSYA
+50700 killhouse Headquaters_House 3 NAPSYA
+50700 killhouse HQ2_House 3 NAPSYA
+50700 killhouse PsiCorps_House 3 NAPSYA
+50700 killhouse PSUSSR2_House 3 NAPSYA
+50700 produce FABARR
+50760 forceshield STARDUSTBX 200
+50760 killhouse Headquaters_House 3 NAPSYA
+50760 killhouse PsiCorps_House 3 NAPSYA
+50760 killhouse HQ2_House 3 NAPSYA
+50760 killhouse PSUSSR2_House 3 NAPSYA
+50820 killhouse Headquaters_House 3 NAPSYA
+50820 killhouse PsiCorps_House 3 NAPSYA
+50880 forceshield STARDUSTBX 200
+50880 killhouse PsiCorps_House 3 NAPSYA
+50880 strikeobj GAWEAP 195 293 2 all
+50940 killhouse Europeans_House 3 NAPSYA
+50940 killhouse PsiCorps_House 3 NAPSYA
+51000 forceshield STARDUSTBX 200
+51000 killhouse Headquaters_House 3 NAPSYA
+51000 killhouse Europeans_House 3 NAPSYA
+51000 killhouse PsiCorps_House 3 NAPSYA
+51000 killhouse HQ2_House 3 NAPSYA
+51000 killhouse PSUSSR2_House 3 NAPSYA
+51060 killhouse PsiCorps_House 3 NAPSYA
+51060 killhouse Headquaters_House 3 NAPSYA
+51060 killhouse HQ2_House 3 NAPSYA
+51060 place FATRAP
+51060 place FABARR
+51060 place FAREFN
+51120 forceshield STARDUSTBX 200
+51120 killhouse Headquaters_House 3 NAPSYA
+51120 killhouse PsiCorps_House 3 NAPSYA
+51120 produce FAREFN
+51150 strikeobj GAHPAD 189 320 2 all
+51180 killhouse Headquaters_House 3 NAPSYA
+51180 killhouse PsiCorps_House 3 NAPSYA
+51240 forceshield STARDUSTBX 200
+51240 killhouse Headquaters_House 3 NAPSYA
+51240 killhouse HQ2_House 3 NAPSYA
+51300 killhouse Headquaters_House 3 NAPSYA
+51300 killhouse PsiCorps_House 3 NAPSYA
+51360 forceshield STARDUSTBX 200
+51360 killhouse Headquaters_House 3 NAPSYA
+51360 killhouse PsiCorps_House 3 NAPSYA
+51420 killhouse Europeans_House 3 NAPSYA
+51420 killhouse Headquaters_House 3 NAPSYA
+51420 killhouse HQ2_House 3 NAPSYA
+51480 forceshield STARDUSTBX 200
+51480 killhouse PsiCorps_House 3 NAPSYA
+51480 killhouse HQ2_House 3 NAPSYA
+51540 killhouse Headquaters_House 3 NAPSYA
+51540 killhouse PsiCorps_House 3 NAPSYA
+51600 forceshield STARDUSTBX 200
+51600 killhouse Europeans_House 3 NAPSYA
+51600 killhouse Headquaters_House 3 NAPSYA
+51600 killhouse PSUSSR2_House 3 NAPSYA
+51600 strikeobj GAHPAD 189 320 2 all
+51660 killhouse Europeans_House 3 NAPSYA
+51660 killhouse Headquaters_House 3 NAPSYA
+51660 killhouse PsiCorps_House 3 NAPSYA
+51660 killhouse HQ2_House 3 NAPSYA
+51690 strikeobj GAAIRC 185 320 2 all
+51720 forceshield STARDUSTBX 200
+51720 killhouse Headquaters_House 3 NAPSYA
+51780 killhouse Europeans_House 3 NAPSYA
+51780 killhouse Headquaters_House 3 NAPSYA
+51780 killhouse PsiCorps_House 3 NAPSYA
+51840 forceshield STARDUSTBX 200
+51840 killhouse Headquaters_House 3 NAPSYA
+51840 killhouse HQ2_House 3 NAPSYA
+51900 killhouse Headquaters_House 3 NAPSYA
+51960 forceshield STARDUSTBX 200
+51960 killhouse Headquaters_House 3 NAPSYA
+51960 place FATRAP
+51960 place FABARR
+51960 place FAREFN
+51960 place FABARR_D
+51960 strikeobj GAPILE 206 329 2 all
+52020 killhouse Headquaters_House 3 NAPSYA
+52020 killhouse HQ2_House 3 NAPSYA
+52020 killhouse PsiCorps_House 3 NAPSYA
+52020 produce FAYARD
+52080 forceshield STARDUSTBX 200
+52080 killhouse HQ2_House 3 NAPSYA
+52081 waittrigger 01001020 3040
+52101 killhouse Headquaters_House 3 NAPSYA
+52101 killhouse Europeans_House 3 NAPSYA
+52101 killhouse PsiCorps_House 3 NAPSYA
+52101 strikeobj NAHAND 265 201 2 all
+52161 forceshield STARDUSTBX 200
+52161 killhouse Headquaters_House 3 NAPSYA
+52161 killhouse Europeans_House 3 NAPSYA
+52221 killhouse Headquaters_House 3 NAPSYA
+52221 killhouse Europeans_House 3 NAPSYA
+52221 killhouse HQ2_House 3 NAPSYA
+52281 forceshield STARDUSTBX 200
+52281 killhouse Europeans_House 3 NAPSYA
+52281 killhouse Headquaters_House 3 NAPSYA
+52341 killhouse Headquaters_House 3 NAPSYA
+52341 killhouse Europeans_House 3 NAPSYA
+52401 forceshield STARDUSTBX 200
+52401 killhouse Headquaters_House 3 NAPSYA
+52401 killhouse Europeans_House 3 NAPSYA
+52461 killhouse Headquaters_House 3 NAPSYA
+52461 killhouse Europeans_House 3 NAPSYA
+52521 forceshield STARDUSTBX 200
+52551 strikeobj NAHAND 265 201 2 all
+52581 killhouse Headquaters_House 3 NAPSYA
+52581 killhouse PsiCorps_House 3 NAPSYA
+52581 killhouse HQ2_House 3 NAPSYA
+52641 forceshield STARDUSTBX 200
+52641 killhouse Headquaters_House 3 NAPSYA
+52641 killhouse HQ2_House 3 NAPSYA
+52641 place FATRAP
+52641 place FABARR
+52641 place FAREFN
+52641 place FAWEAP
+52641 place FAYARD
+52641 place FANANO
+52641 place FACYBR
+52641 place FACLDP
+52641 place FABARR_D
+52701 killhouse Headquaters_House 3 NAPSYA
+52701 killhouse PsiCorps_House 3 NAPSYA
+52761 forceshield STARDUSTBX 200
+52761 killhouse Headquaters_House 3 NAPSYA
+52761 place FATRAP
+52761 place FABARR
+52761 place FAREFN
+52761 place FAWEAP
+52761 place FAYARD
+52761 place FANANO
+52761 place FACYBR
+52761 place FACLDP
+52761 place FABARR_D
+52821 killhouse Headquaters_House 3 NAPSYA
+52821 killhouse PsiCorps_House 3 NAPSYA
+52881 forceshield STARDUSTBX 200
+52881 killhouse Headquaters_House 3 NAPSYA
+52881 killhouse PsiCorps_House 3 NAPSYA
+52881 killhouse Europeans_House 3 NAPSYA
+52881 place FATRAP
+52881 place FABARR
+52881 place FAREFN
+52881 place FAWEAP
+52881 place FAYARD
+52881 place FANANO
+52881 place FACYBR
+52881 place FACLDP
+52881 place FABARR_D
+52941 killhouse Headquaters_House 3 NAPSYA
+53001 forceshield STARDUSTBX 200
+53001 killhouse Headquaters_House 3 NAPSYA
+53001 place FATRAP
+53001 place FABARR
+53001 place FAREFN
+53001 place FAWEAP
+53001 place FAYARD
+53001 place FANANO
+53001 place FACYBR
+53001 place FACLDP
+53001 place FABARR_D
+53001 strikeobj NAHAND 265 201 2 all
+53061 killhouse Headquaters_House 3 NAPSYA
+53061 killhouse PsiCorps_House 3 NAPSYA
+53121 forceshield STARDUSTBX 200
+53121 killhouse Headquaters_House 3 NAPSYA
+53121 place FATRAP
+53121 place FABARR
+53121 place FAREFN
+53121 place FAWEAP
+53121 place FAYARD
+53121 place FANANO
+53121 place FACYBR
+53121 place FACLDP
+53121 place FABARR_D
+53181 killhouse Headquaters_House 3 NAPSYA
+53181 killhouse PSUSSR2_House 3 NAPSYA
+53181 killhouse HQ2_House 3 NAPSYA
+53241 forceshield STARDUSTBX 200
+53241 killhouse Headquaters_House 3 NAPSYA
+53241 place FATRAP
+53241 place FABARR
+53241 place FAREFN
+53241 place FAWEAP
+53241 place FAYARD
+53241 place FANANO
+53241 place FACYBR
+53241 place FACLDP
+53241 place FABARR_D
+53301 killhouse Headquaters_House 3 NAPSYA
+53301 killhouse PsiCorps_House 3 NAPSYA
+53361 forceshield STARDUSTBX 200
+53361 killhouse Headquaters_House 3 NAPSYA
+53361 killhouse PsiCorps_House 3 NAPSYA
+53361 place FATRAP
+53361 place FABARR
+53361 place FAREFN
+53361 place FAWEAP
+53361 place FAYARD
+53361 place FANANO
+53361 place FACYBR
+53361 place FACLDP
+53361 place FABARR_D
+53421 killhouse Headquaters_House 3 NAPSYA
+53451 strikeobj NAHAND 265 201 2 all
+53481 forceshield STARDUSTBX 200
+53481 killhouse PsiCorps_House 3 NAPSYA
+53481 place FATRAP
+53481 place FABARR
+53481 place FAREFN
+53481 place FAWEAP
+53481 place FAYARD
+53481 place FANANO
+53481 place FACYBR
+53481 place FACLDP
+53481 place FABARR_D
+53541 killhouse Headquaters_House 3 NAPSYA
+53541 killhouse PSUSSR2_House 3 NAPSYA
+53541 killhouse PsiCorps_House 3 NAPSYA
+53541 strikeobj NAHAND 265 191 2 all
+53601 forceshield STARDUSTBX 200
+53601 killhouse Headquaters_House 3 NAPSYA
+53601 killhouse HQ2_House 3 NAPSYA
+53601 place FATRAP
+53601 place FABARR
+53601 place FAREFN
+53601 place FAWEAP
+53601 place FAYARD
+53601 place FANANO
+53601 place FACYBR
+53601 place FACLDP
+53601 place FABARR_D
+53661 killhouse Headquaters_House 3 NAPSYA
+53661 killhouse PSUSSR2_House 3 NAPSYA
+53721 forceshield STARDUSTBX 200
+53721 killhouse Headquaters_House 3 NAPSYA
+53721 killhouse HQ2_House 3 NAPSYA
+53721 killhouse PsiCorps_House 3 NAPSYA
+53721 place FATRAP
+53721 place FABARR
+53721 place FAREFN
+53721 place FAWEAP
+53721 place FAYARD
+53721 place FANANO
+53721 place FACYBR
+53721 place FACLDP
+53721 place FABARR_D
+53781 killhouse Headquaters_House 3 NAPSYA
+53781 killhouse HQ2_House 3 NAPSYA
+53781 killhouse PsiCorps_House 3 NAPSYA
+53811 strikeobj NACNST 275 195 2 all
+53841 forceshield STARDUSTBX 200
+53841 killhouse Headquaters_House 3 NAPSYA
+53841 killhouse PSUSSR2_House 3 NAPSYA
+53841 killhouse PsiCorps_House 3 NAPSYA
+53841 killhouse HQ2_House 3 NAPSYA
+53841 place FATRAP
+53841 place FABARR
+53841 place FAREFN
+53841 place FAWEAP
+53841 place FAYARD
+53841 place FANANO
+53841 place FACYBR
+53841 place FACLDP
+53841 place FABARR_D
+53901 killhouse Headquaters_House 3 NAPSYA
+53901 killhouse PSUSSR2_House 3 NAPSYA
+53901 killhouse HQ2_House 3 NAPSYA
+53901 killhouse PsiCorps_House 3 NAPSYA
+53961 forceshield STARDUSTBX 200
+53961 killhouse Headquaters_House 3 NAPSYA
+53961 killhouse HQ2_House 3 NAPSYA
+53961 killhouse PsiCorps_House 3 NAPSYA
+53961 place FATRAP
+53961 place FABARR
+53961 place FAREFN
+53961 place FAWEAP
+53961 place FAYARD
+53961 place FANANO
+53961 place FACYBR
+53961 place FACLDP
+53961 place FABARR_D
+54021 killhouse Headquaters_House 3 NAPSYA
+54021 killhouse HQ2_House 3 NAPSYA
+54021 killhouse PsiCorps_House 3 NAPSYA
+54081 forceshield STARDUSTBX 200
+54081 killhouse Headquaters_House 3 NAPSYA
+54081 place FATRAP
+54081 place FABARR
+54081 place FAREFN
+54081 place FAWEAP
+54081 place FAYARD
+54081 place FANANO
+54081 place FACYBR
+54081 place FACLDP
+54081 place FABARR_D
+54081 strikeobj NAWEAP 297 196 2 all
+54201 forceshield STARDUSTBX 200
+54201 killhouse PSUSSR2_House 3 NAPSYA
+54201 killhouse PsiCorps_House 3 NAPSYA
+54201 place FATRAP
+54201 place FABARR
+54201 place FAREFN
+54201 place FAWEAP
+54201 place FAYARD
+54201 place FANANO
+54201 place FACYBR
+54201 place FACLDP
+54201 place FABARR_D
+54261 killhouse Headquaters_House 3 NAPSYA
+54261 killhouse PSUSSR2_House 3 NAPSYA
+54261 killhouse PsiCorps_House 3 NAPSYA
+54321 forceshield STARDUSTBX 200
+54321 killhouse Headquaters_House 3 NAPSYA
+54321 killhouse PsiCorps_House 3 NAPSYA
+54321 place FATRAP
+54321 place FABARR
+54321 place FAREFN
+54321 place FAWEAP
+54321 place FAYARD
+54321 place FANANO
+54321 place FACYBR
+54321 place FACLDP
+54321 place FABARR_D
+54351 strikeobj NAHAND 328 218 2 all
+54381 killhouse Headquaters_House 3 NAPSYA
+54381 killhouse PSUSSR2_House 3 NAPSYA
+54381 killhouse PsiCorps_House 3 NAPSYA
+54441 forceshield STARDUSTBX 200
+54441 killhouse PSUSSR2_House 3 NAPSYA
+54441 killhouse Headquaters_House 3 NAPSYA
+54441 place FATRAP
+54441 place FABARR
+54441 place FAREFN
+54441 place FAWEAP
+54441 place FAYARD
+54441 place FANANO
+54441 place FACYBR
+54441 place FACLDP
+54441 place FABARR_D
+54501 killhouse Headquaters_House 3 NAPSYA
+54501 killhouse PSUSSR2_House 3 NAPSYA
+54501 killhouse PsiCorps_House 3 NAPSYA
+54561 forceshield STARDUSTBX 200
+54561 killhouse PSUSSR2_House 3 NAPSYA
+54561 place FATRAP
+54561 place FABARR
+54561 place FAREFN
+54561 place FAWEAP
+54561 place FAYARD
+54561 place FANANO
+54561 place FACYBR
+54561 place FACLDP
+54561 place FABARR_D
+54621 killhouse Headquaters_House 3 NAPSYA
+54621 killhouse PSUSSR2_House 3 NAPSYA
+54681 forceshield STARDUSTBX 200
+54681 killhouse Headquaters_House 3 NAPSYA
+54681 killhouse PSUSSR2_House 3 NAPSYA
+54681 place FATRAP
+54681 place FABARR
+54681 place FAREFN
+54681 place FAWEAP
+54681 place FAYARD
+54681 place FANANO
+54681 place FACYBR
+54681 place FACLDP
+54681 place FABARR_D
+54741 killhouse Headquaters_House 3 NAPSYA
+54741 killhouse PSUSSR2_House 3 NAPSYA
+54741 killhouse PsiCorps_House 3 NAPSYA
+54742 waittrigger 01001022 3032
+54770 forceshield STARDUSTBX 200
+54770 killhouse PSUSSR2_House 3 NAPSYA
+54770 killhouse HQ2_House 3 NAPSYA
+54770 killhouse PsiCorps_House 3 NAPSYA
+54770 place FATRAP
+54770 place FABARR
+54770 place FAREFN
+54770 place FAWEAP
+54770 place FAYARD
+54770 place FANANO
+54770 place FACYBR
+54770 place FACLDP
+54770 place FABARR_D
+54770 strikeobj YACNST 253 213 2 all
+54830 killhouse PSUSSR2_House 3 NAPSYA
+54890 forceshield STARDUSTBX 200
+54890 killhouse PSUSSR2_House 3 NAPSYA
+54890 killhouse Headquaters_House 3 NAPSYA
+54890 place FATRAP
+54890 place FABARR
+54890 place FAREFN
+54890 place FAWEAP
+54890 place FAYARD
+54890 place FANANO
+54890 place FACYBR
+54890 place FACLDP
+54890 place FABARR_D
+54950 killhouse Headquaters_House 3 NAPSYA
+54950 killhouse PsiCorps_House 3 NAPSYA
+55010 forceshield STARDUSTBX 200
+55010 place FATRAP
+55010 place FABARR
+55010 place FAREFN
+55010 place FAWEAP
+55010 place FAYARD
+55010 place FANANO
+55010 place FACYBR
+55010 place FACLDP
+55010 place FABARR_D
+55070 killhouse Headquaters_House 3 NAPSYA
+55130 forceshield STARDUSTBX 200
+55130 place FATRAP
+55130 place FABARR
+55130 place FAREFN
+55130 place FAWEAP
+55130 place FAYARD
+55130 place FANANO
+55130 place FACYBR
+55130 place FACLDP
+55130 place FABARR_D
+55130 strikeobj YAWEAP 250 206 2 all
+55190 killhouse Headquaters_House 3 NAPSYA
+55190 killhouse PSUSSR2_House 3 NAPSYA
+55190 killhouse PsiCorps_House 3 NAPSYA
+55250 forceshield STARDUSTBX 200
+55250 killhouse Headquaters_House 3 NAPSYA
+55250 killhouse PsiCorps_House 3 NAPSYA
+55250 place FATRAP
+55250 place FABARR
+55250 place FAREFN
+55250 place FAWEAP
+55250 place FAYARD
+55250 place FANANO
+55250 place FACYBR
+55250 place FACLDP
+55250 place FABARR_D
+55310 killhouse Headquaters_House 3 NAPSYA
+55310 killhouse PsiCorps_House 3 NAPSYA
+55310 killhouse PSUSSR2_House 3 NAPSYA
+55370 forceshield STARDUSTBX 200
+55370 killhouse Headquaters_House 3 NAPSYA
+55370 place FATRAP
+55370 place FABARR
+55370 place FAREFN
+55370 place FAWEAP
+55370 place FAYARD
+55370 place FANANO
+55370 place FACYBR
+55370 place FACLDP
+55370 place FABARR_D
+55400 strikeobj YAWEAPB 257 222 2 all
+55430 killhouse HQ2_House 3 NAPSYA
+55490 forceshield STARDUSTBX 200
+55490 killhouse Headquaters_House 3 NAPSYA
+55490 place FATRAP
+55490 place FABARR
+55490 place FAREFN
+55490 place FAWEAP
+55490 place FAYARD
+55490 place FANANO
+55490 place FACYBR
+55490 place FACLDP
+55490 place FABARR_D
+55610 forceshield STARDUSTBX 200
+55610 place FATRAP
+55610 place FABARR
+55610 place FAREFN
+55610 place FAWEAP
+55610 place FAYARD
+55610 place FANANO
+55610 place FACYBR
+55610 place FACLDP
+55610 place FABARR_D
+55670 killhouse Headquaters_House 3 NAPSYA
+55670 strikeobj YAAIRF 159 309 2 all
+55730 forceshield STARDUSTBX 200
+55730 killhouse Headquaters_House 3 NAPSYA
+55730 place FATRAP
+55730 place FABARR
+55730 place FAREFN
+55730 place FAWEAP
+55730 place FAYARD
+55730 place FANANO
+55730 place FACYBR
+55730 place FACLDP
+55730 place FABARR_D
+55790 killhouse Headquaters_House 3 NAPSYA
+55850 forceshield STARDUSTBX 200
+55850 killhouse Headquaters_House 3 NAPSYA
+55850 place FATRAP
+55850 place FABARR
+55850 place FAREFN
+55850 place FAWEAP
+55850 place FAYARD
+55850 place FANANO
+55850 place FACYBR
+55850 place FACLDP
+55850 place FABARR_D
+55910 killhouse HQ2_House 3 NAPSYA
+55910 killhouse PsiCorps_House 3 NAPSYA
+55970 forceshield STARDUSTBX 200
+55970 killhouse Headquaters_House 3 NAPSYA
+55970 place FATRAP
+55970 place FABARR
+55970 place FAREFN
+55970 place FAWEAP
+55970 place FAYARD
+55970 place FANANO
+55970 place FACYBR
+55970 place FACLDP
+55970 place FABARR_D
+56030 killhouse Headquaters_House 3 NAPSYA
+56030 killhouse PsiCorps_House 3 NAPSYA
+56090 forceshield STARDUSTBX 200
+56090 killhouse PsiCorps_House 3 NAPSYA
+56090 place FATRAP
+56090 place FABARR
+56090 place FAREFN
+56090 place FAWEAP
+56090 place FAYARD
+56090 place FANANO
+56090 place FACYBR
+56090 place FACLDP
+56090 place FABARR_D
+56120 strikeobj YAAIRF 159 309 2 all
+56150 killhouse Headquaters_House 3 NAPSYA
+56210 forceshield STARDUSTBX 200
+56210 killhouse Headquaters_House 3 NAPSYA
+56210 place FATRAP
+56210 place FABARR
+56210 place FAREFN
+56210 place FAWEAP
+56210 place FAYARD
+56210 place FANANO
+56210 place FACYBR
+56210 place FACLDP
+56210 place FABARR_D
+56270 killhouse Headquaters_House 3 NAPSYA
+56270 killhouse HQ2_House 3 NAPSYA
+56330 forceshield STARDUSTBX 200
+56330 killhouse Headquaters_House 3 NAPSYA
+56330 killhouse PsiCorps_House 3 NAPSYA
+56330 place FATRAP
+56330 place FABARR
+56330 place FAREFN
+56330 place FAWEAP
+56330 place FAYARD
+56330 place FANANO
+56330 place FACYBR
+56330 place FACLDP
+56330 place FABARR_D
+56390 killhouse Headquaters_House 3 NAPSYA
+56390 killhouse HQ2_House 3 NAPSYA
+56450 forceshield STARDUSTBX 200
+56450 killhouse PsiCorps_House 3 NAPSYA
+56450 place FATRAP
+56450 place FABARR
+56450 place FAREFN
+56450 place FAWEAP
+56450 place FAYARD
+56450 place FANANO
+56450 place FACYBR
+56450 place FACLDP
+56450 place FABARR_D
+56510 killhouse PsiCorps_House 3 NAPSYA
+56510 killhouse HQ2_House 3 NAPSYA
+56570 forceshield STARDUSTBX 200
+56570 place FATRAP
+56570 place FABARR
+56570 place FAREFN
+56570 place FAWEAP
+56570 place FAYARD
+56570 place FANANO
+56570 place FACYBR
+56570 place FACLDP
+56570 place FABARR_D
+56570 strikeobj YAAIRF 159 309 2 all
+56630 killhouse Headquaters_House 3 NAPSYA
+56630 killhouse PsiCorps_House 3 NAPSYA
+56630 killhouse HQ2_House 3 NAPSYA
+56690 forceshield STARDUSTBX 200
+56690 killhouse Headquaters_House 3 NAPSYA
+56690 killhouse PsiCorps_House 3 NAPSYA
+56690 place FATRAP
+56690 place FABARR
+56690 place FAREFN
+56690 place FAWEAP
+56690 place FAYARD
+56690 place FANANO
+56690 place FACYBR
+56690 place FACLDP
+56690 place FABARR_D
+56750 killhouse Headquaters_House 3 NAPSYA
+56750 killhouse HQ2_House 3 NAPSYA
+56810 forceshield STARDUSTBX 200
+56810 killhouse Headquaters_House 3 NAPSYA
+56810 killhouse HQ2_House 3 NAPSYA
+56810 killhouse PsiCorps_House 3 NAPSYA
+56810 place FATRAP
+56810 place FABARR
+56810 place FAREFN
+56810 place FAWEAP
+56810 place FAYARD
+56810 place FANANO
+56810 place FACYBR
+56810 place FACLDP
+56810 place FABARR_D
+56870 killhouse Headquaters_House 3 NAPSYA
+56870 killhouse HQ2_House 3 NAPSYA
+56870 killhouse PsiCorps_House 3 NAPSYA
+56930 forceshield STARDUSTBX 200
+56930 place FATRAP
+56930 place FABARR
+56930 place FAREFN
+56930 place FAWEAP
+56930 place FAYARD
+56930 place FANANO
+56930 place FACYBR
+56930 place FACLDP
+56930 place FABARR_D
+56990 killhouse Headquaters_House 3 NAPSYA
+56990 killhouse PsiCorps_House 3 NAPSYA
+56990 killhouse HQ2_House 3 NAPSYA
+57020 strikeobj YAAIRF 159 309 2 all
+57050 forceshield STARDUSTBX 200
+57050 killhouse Headquaters_House 3 NAPSYA
+57050 killhouse PsiCorps_House 3 NAPSYA
+57050 killhouse HQ2_House 3 NAPSYA
+57050 place FATRAP
+57050 place FABARR
+57050 place FAREFN
+57050 place FAWEAP
+57050 place FAYARD
+57050 place FANANO
+57050 place FACYBR
+57050 place FACLDP
+57050 place FABARR_D
+57051 waittrigger 01001026 3048
+57063 killhouse Headquaters_House 3 NAPSYA
+57063 killhouse PsiCorps_House 3 NAPSYA
+57123 forceshield STARDUSTBX 200
+57123 killhouse Headquaters_House 3
+57123 killhouse HQ2_House 3
+57123 place FATRAP
+57123 place FABARR
+57123 place FAREFN
+57123 place FAWEAP
+57123 place FAYARD
+57123 place FANANO
+57123 place FACYBR
+57123 place FACLDP
+57123 place FABARR_D
+57124 waittrigger 01000892 3184
+57240 killhouse Headquaters_House 3
+57240 killhouse PsiCorps_House 3
+57240 killhouse HQ2_House 3
+57240 place FATRAP
+57240 place FABARR
+57240 place FAREFN
+57240 place FAWEAP
+57240 place FAYARD
+57240 place FANANO
+57240 place FACYBR
+57240 place FACLDP
+57240 place FABARR_D
+57300 forceshield STARDUSTBX 200
+57300 killhouse Headquaters_House 3
+57300 killhouse PsiCorps_House 3
+57301 waittrigger 01000896 3034
+57327 killhouse Headquaters_House 3
+57327 killhouse PsiCorps_House 3
+57327 killhouse HQ2_House 3
+57327 place FATRAP
+57327 place FABARR
+57327 place FAREFN
+57327 place FAWEAP
+57327 place FAYARD
+57327 place FANANO
+57327 place FACYBR
+57327 place FACLDP
+57327 place FABARR_D
+57387 forceshield STARDUSTBX 200
+57387 killhouse PsiCorps_House 3
+57387 killhouse HQ2_House 3
+57447 killhouse Headquaters_House 3
+57447 killhouse PsiCorps_House 3
+57447 place FATRAP
+57447 place FABARR
+57447 place FAREFN
+57447 place FAWEAP
+57447 place FAYARD
+57447 place FANANO
+57447 place FACYBR
+57447 place FACLDP
+57447 place FABARR_D
+57507 forceshield STARDUSTBX 200
+57507 killhouse Headquaters_House 3
+57507 killhouse PsiCorps_House 3
+57508 waittrigger 01000900 3004
+57564 killhouse Headquaters_House 3
+57564 killhouse PsiCorps_House 3
+57564 place FATRAP
+57564 place FABARR
+57564 place FAREFN
+57564 place FAWEAP
+57564 place FAYARD
+57564 place FANANO
+57564 place FACYBR
+57564 place FACLDP
+57564 place FABARR_D
+57624 forceshield CYCOM 200
+57624 forceshield STARDUSTBX 200
+57624 killhouse PsiCorps_House 3
+57624 killhouse Headquaters_House 3
+57654 move CYCOM 169 316
+57684 killhouse Headquaters_House 3
+57684 killhouse PsiCorps_House 3
+57684 place FATRAP
+57684 place FABARR
+57684 place FAREFN
+57684 place FAWEAP
+57684 place FAYARD
+57684 place FANANO
+57684 place FACYBR
+57684 place FACLDP
+57684 place FABARR_D
+57744 forceshield CYCOM 200
+57744 forceshield STARDUSTBX 200
+57744 killhouse PsiCorps_House 3
+57744 killhouse Headquaters_House 3
+57744 killhouse HQ2_House 3
+57804 killhouse PsiCorps_House 3
+57804 killhouse HQ2_House 3
+57804 place FATRAP
+57804 place FABARR
+57804 place FAREFN
+57804 place FAWEAP
+57804 place FAYARD
+57804 place FANANO
+57804 place FACYBR
+57804 place FACLDP
+57804 place FABARR_D
+57864 forceshield CYCOM 200
+57864 forceshield STARDUSTBX 200
+57864 killhouse Headquaters_House 3
+57864 killhouse PsiCorps_House 3
+57924 killhouse PsiCorps_House 3
+57924 place FATRAP
+57924 place FABARR
+57924 place FAREFN
+57924 place FAWEAP
+57924 place FAYARD
+57924 place FANANO
+57924 place FACYBR
+57924 place FACLDP
+57924 place FABARR_D
+57984 forceshield CYCOM 200
+57984 forceshield STARDUSTBX 200
+57984 killhouse Headquaters_House 3
+57984 killhouse PsiCorps_House 3
+58044 killhouse PsiCorps_House 3
+58044 place FATRAP
+58044 place FABARR
+58044 place FAREFN
+58044 place FAWEAP
+58044 place FAYARD
+58044 place FANANO
+58044 place FACYBR
+58044 place FACLDP
+58044 place FABARR_D
+58104 forceshield CYCOM 200
+58104 forceshield STARDUSTBX 200
+58104 killhouse Headquaters_House 3
+58104 killhouse HQ2_House 3
+58164 killhouse PsiCorps_House 3
+58164 killhouse HQ2_House 3
+58164 place FATRAP
+58164 place FABARR
+58164 place FAREFN
+58164 place FAWEAP
+58164 place FAYARD
+58164 place FANANO
+58164 place FACYBR
+58164 place FACLDP
+58164 place FABARR_D
+58224 forceshield CYCOM 200
+58224 forceshield STARDUSTBX 200
+58224 killhouse PsiCorps_House 3
+58224 killhouse HQ2_House 3
+58284 killhouse Headquaters_House 3
+58284 place FATRAP
+58284 place FABARR
+58284 place FAREFN
+58284 place FAWEAP
+58284 place FAYARD
+58284 place FANANO
+58284 place FACYBR
+58284 place FACLDP
+58284 place FABARR_D
+58284 move CYCOM 167 320
+58344 forceshield CYCOM 200
+58344 forceshield STARDUSTBX 200
+58344 killhouse HQ2_House 3
+58404 place FATRAP
+58404 place FABARR
+58404 place FAREFN
+58404 place FAWEAP
+58404 place FAYARD
+58404 place FANANO
+58404 place FACYBR
+58404 place FACLDP
+58404 place FABARR_D
+58464 forceshield CYCOM 200
+58464 forceshield STARDUSTBX 200
+58464 killhouse PsiCorps_House 3
+58524 killhouse Headquaters_House 3
+58524 killhouse HQ2_House 3
+58524 place FATRAP
+58524 place FABARR
+58524 place FAREFN
+58524 place FAWEAP
+58524 place FAYARD
+58524 place FANANO
+58524 place FACYBR
+58524 place FACLDP
+58524 place FABARR_D
+58584 forceshield CYCOM 200
+58584 forceshield STARDUSTBX 200
+58584 killhouse Headquaters_House 3
+58584 killhouse PsiCorps_House 3
+58584 killhouse HQ2_House 3
+58644 killhouse Headquaters_House 3
+58644 killhouse HQ2_House 3
+58644 place FATRAP
+58644 place FABARR
+58644 place FAREFN
+58644 place FAWEAP
+58644 place FAYARD
+58644 place FANANO
+58644 place FACYBR
+58644 place FACLDP
+58644 place FABARR_D
+58704 forceshield CYCOM 200
+58704 forceshield STARDUSTBX 200
+58764 killhouse HQ2_House 3
+58764 place FATRAP
+58764 place FABARR
+58764 place FAREFN
+58764 place FAWEAP
+58764 place FAYARD
+58764 place FANANO
+58764 place FACYBR
+58764 place FACLDP
+58764 place FABARR_D
+58824 forceshield CYCOM 200
+58824 forceshield STARDUSTBX 200
+58884 killhouse PsiCorps_House 3
+58884 place FATRAP
+58884 place FABARR
+58884 place FAREFN
+58884 place FAWEAP
+58884 place FAYARD
+58884 place FANANO
+58884 place FACYBR
+58884 place FACLDP
+58884 place FABARR_D
+58944 forceshield CYCOM 200
+58944 forceshield STARDUSTBX 200
+58944 killhouse HQ2_House 3
+59004 killhouse PsiCorps_House 3
+59004 killhouse HQ2_House 3
+59004 place FATRAP
+59004 place FABARR
+59004 place FAREFN
+59004 place FAWEAP
+59004 place FAYARD
+59004 place FANANO
+59004 place FACYBR
+59004 place FACLDP
+59004 place FABARR_D
+59064 forceshield CYCOM 200
+59064 forceshield STARDUSTBX 200
+59064 killhouse HQ2_House 3
+59124 killhouse Headquaters_House 3
+59124 place FATRAP
+59124 place FABARR
+59124 place FAREFN
+59124 place FAWEAP
+59124 place FAYARD
+59124 place FANANO
+59124 place FACYBR
+59124 place FACLDP
+59124 place FABARR_D
+59184 forceshield CYCOM 200
+59184 forceshield STARDUSTBX 200
+59184 killhouse Headquaters_House 3
+59184 killhouse HQ2_House 3
+59244 killhouse Headquaters_House 3
+59244 place FATRAP
+59244 place FABARR
+59244 place FAREFN
+59244 place FAWEAP
+59244 place FAYARD
+59244 place FANANO
+59244 place FACYBR
+59244 place FACLDP
+59244 place FABARR_D
+59304 forceshield CYCOM 200
+59304 forceshield STARDUSTBX 200
+59364 killhouse Headquaters_House 3
+59364 killhouse HQ2_House 3
+59364 place FATRAP
+59364 place FABARR
+59364 place FAREFN
+59364 place FAWEAP
+59364 place FAYARD
+59364 place FANANO
+59364 place FACYBR
+59364 place FACLDP
+59364 place FABARR_D
+59424 forceshield CYCOM 200
+59424 forceshield STARDUSTBX 200
+59424 killhouse HQ2_House 3
+59484 killhouse HQ2_House 3
+59484 place FATRAP
+59484 place FABARR
+59484 place FAREFN
+59484 place FAWEAP
+59484 place FAYARD
+59484 place FANANO
+59484 place FACYBR
+59484 place FACLDP
+59484 place FABARR_D
+59544 forceshield CYCOM 200
+59544 forceshield STARDUSTBX 200
+59544 killhouse Headquaters_House 3
+59604 killhouse HQ2_House 3
+59604 place FATRAP
+59604 place FABARR
+59604 place FAREFN
+59604 place FAWEAP
+59604 place FAYARD
+59604 place FANANO
+59604 place FACYBR
+59604 place FACLDP
+59604 place FABARR_D
+59664 forceshield CYCOM 200
+59664 forceshield STARDUSTBX 200
+59664 killhouse Headquaters_House 3
+59724 killhouse Headquaters_House 3
+59724 place FATRAP
+59724 place FABARR
+59724 place FAREFN
+59724 place FAWEAP
+59724 place FAYARD
+59724 place FANANO
+59724 place FACYBR
+59724 place FACLDP
+59724 place FABARR_D
+59784 forceshield CYCOM 200
+59784 forceshield STARDUSTBX 200
+59784 killhouse Headquaters_House 3
+59784 killhouse HQ2_House 3
+59844 killhouse Headquaters_House 3
+59844 killhouse HQ2_House 3
+59844 place FATRAP
+59844 place FABARR
+59844 place FAREFN
+59844 place FAWEAP
+59844 place FAYARD
+59844 place FANANO
+59844 place FACYBR
+59844 place FACLDP
+59844 place FABARR_D
+59904 forceshield CYCOM 200
+59904 forceshield STARDUSTBX 200
+59904 killhouse HQ2_House 3
+59964 place FATRAP
+59964 place FABARR
+59964 place FAREFN
+59964 place FAWEAP
+59964 place FAYARD
+59964 place FANANO
+59964 place FACYBR
+59964 place FACLDP
+59964 place FABARR_D
+60024 forceshield CYCOM 200
+60024 forceshield STARDUSTBX 200
+60024 killhouse HQ2_House 3
+60084 place FATRAP
+60084 place FABARR
+60084 place FAREFN
+60084 place FAWEAP
+60084 place FAYARD
+60084 place FANANO
+60084 place FACYBR
+60084 place FACLDP
+60084 place FABARR_D
+60144 forceshield CYCOM 200
+60144 forceshield STARDUSTBX 200
+60204 killhouse HQ2_House 3
+60204 place FATRAP
+60204 place FABARR
+60204 place FAREFN
+60204 place FAWEAP
+60204 place FAYARD
+60204 place FANANO
+60204 place FACYBR
+60204 place FACLDP
+60204 place FABARR_D
+60264 forceshield CYCOM 200
+60264 forceshield STARDUSTBX 200
+60264 killhouse Headquaters_House 3
+60264 killhouse HQ2_House 3
+60324 killhouse HQ2_House 3
+60324 place FATRAP
+60324 place FABARR
+60324 place FAREFN
+60324 place FAWEAP
+60324 place FAYARD
+60324 place FANANO
+60324 place FACYBR
+60324 place FACLDP
+60324 place FABARR_D
+60384 forceshield CYCOM 200
+60384 forceshield STARDUSTBX 200
+60384 killhouse Headquaters_House 3
+60444 killhouse HQ2_House 3
+60444 place FATRAP
+60444 place FABARR
+60444 place FAREFN
+60444 place FAWEAP
+60444 place FAYARD
+60444 place FANANO
+60444 place FACYBR
+60444 place FACLDP
+60444 place FABARR_D
+60504 forceshield CYCOM 200
+60504 forceshield STARDUSTBX 200
+60504 killhouse Headquaters_House 3
+60564 place FATRAP
+60564 place FABARR
+60564 place FAREFN
+60564 place FAWEAP
+60564 place FAYARD
+60564 place FANANO
+60564 place FACYBR
+60564 place FACLDP
+60564 place FABARR_D
+60624 forceshield CYCOM 200
+60624 forceshield STARDUSTBX 200
+60624 killhouse Headquaters_House 3
+60624 killhouse HQ2_House 3
+60684 killhouse Headquaters_House 3
+60684 killhouse HQ2_House 3
+60684 place FATRAP
+60684 place FABARR
+60684 place FAREFN
+60684 place FAWEAP
+60684 place FAYARD
+60684 place FANANO
+60684 place FACYBR
+60684 place FACLDP
+60684 place FABARR_D
+60744 forceshield CYCOM 200
+60744 forceshield STARDUSTBX 200
+60744 killhouse Headquaters_House 3
+60744 killhouse HQ2_House 3
+60804 killhouse Headquaters_House 3
+60804 place FATRAP
+60804 place FABARR
+60804 place FAREFN
+60804 place FAWEAP
+60804 place FAYARD
+60804 place FANANO
+60804 place FACYBR
+60804 place FACLDP
+60804 place FABARR_D
+60864 forceshield CYCOM 200
+60864 forceshield STARDUSTBX 200
+60864 killhouse Headquaters_House 3
+60864 killhouse HQ2_House 3
+60924 killhouse Headquaters_House 3
+60924 place FATRAP
+60924 place FABARR
+60924 place FAREFN
+60924 place FAWEAP
+60924 place FAYARD
+60924 place FANANO
+60924 place FACYBR
+60924 place FACLDP
+60924 place FABARR_D
+60984 forceshield CYCOM 200
+60984 forceshield STARDUSTBX 200
+60984 killhouse Headquaters_House 3
+61044 killhouse Headquaters_House 3
+61044 killhouse HQ2_House 3
+61044 place FATRAP
+61044 place FABARR
+61044 place FAREFN
+61044 place FAWEAP
+61044 place FAYARD
+61044 place FANANO
+61044 place FACYBR
+61044 place FACLDP
+61044 place FABARR_D
+61104 forceshield CYCOM 200
+61104 forceshield STARDUSTBX 200
+61104 killhouse Headquaters_House 3
+61104 killhouse HQ2_House 3
+61164 killhouse Headquaters_House 3
+61164 killhouse HQ2_House 3
+61164 place FATRAP
+61164 place FABARR
+61164 place FAREFN
+61164 place FAWEAP
+61164 place FAYARD
+61164 place FANANO
+61164 place FACYBR
+61164 place FACLDP
+61164 place FABARR_D
+61224 forceshield CYCOM 200
+61224 forceshield STARDUSTBX 200
+61224 killhouse Headquaters_House 3
+61284 killhouse Headquaters_House 3
+61284 killhouse HQ2_House 3
+61284 place FATRAP
+61284 place FABARR
+61284 place FAREFN
+61284 place FAWEAP
+61284 place FAYARD
+61284 place FANANO
+61284 place FACYBR
+61284 place FACLDP
+61284 place FABARR_D
+61344 forceshield CYCOM 200
+61344 forceshield STARDUSTBX 200
+61344 killhouse Headquaters_House 3
+61404 killhouse Headquaters_House 3
+61404 place FATRAP
+61404 place FABARR
+61404 place FAREFN
+61404 place FAWEAP
+61404 place FAYARD
+61404 place FANANO
+61404 place FACYBR
+61404 place FACLDP
+61404 place FABARR_D
+61464 forceshield CYCOM 200
+61464 forceshield STARDUSTBX 200
+61464 killhouse Headquaters_House 3
+61464 killhouse HQ2_House 3
+61524 killhouse Headquaters_House 3
+61524 killhouse HQ2_House 3
+61524 place FATRAP
+61524 place FABARR
+61524 place FAREFN
+61524 place FAWEAP
+61524 place FAYARD
+61524 place FANANO
+61524 place FACYBR
+61524 place FACLDP
+61524 place FABARR_D
+61584 forceshield CYCOM 200
+61584 forceshield STARDUSTBX 200
+61584 killhouse Headquaters_House 3
+61584 killhouse HQ2_House 3
+61644 killhouse Headquaters_House 3
+61644 place FATRAP
+61644 place FABARR
+61644 place FAREFN
+61644 place FAWEAP
+61644 place FAYARD
+61644 place FANANO
+61644 place FACYBR
+61644 place FACLDP
+61644 place FABARR_D
+61704 forceshield CYCOM 200
+61704 forceshield STARDUSTBX 200
+61704 killhouse Headquaters_House 3
+61704 killhouse HQ2_House 3
+61764 place FATRAP
+61764 place FABARR
+61764 place FAREFN
+61764 place FAWEAP
+61764 place FAYARD
+61764 place FANANO
+61764 place FACYBR
+61764 place FACLDP
+61764 place FABARR_D
+61824 forceshield CYCOM 200
+61824 forceshield STARDUSTBX 200
+61884 killhouse Headquaters_House 3
+61884 killhouse HQ2_House 3
+61884 place FATRAP
+61884 place FABARR
+61884 place FAREFN
+61884 place FAWEAP
+61884 place FAYARD
+61884 place FANANO
+61884 place FACYBR
+61884 place FACLDP
+61884 place FABARR_D
+61944 forceshield CYCOM 200
+61944 forceshield STARDUSTBX 200
+61944 killhouse HQ2_House 3
+62004 killhouse Headquaters_House 3
+62004 killhouse HQ2_House 3
+62004 place FATRAP
+62004 place FABARR
+62004 place FAREFN
+62004 place FAWEAP
+62004 place FAYARD
+62004 place FANANO
+62004 place FACYBR
+62004 place FACLDP
+62004 place FABARR_D
+62064 forceshield CYCOM 200
+62064 forceshield STARDUSTBX 200
+62064 killhouse Headquaters_House 3
+62124 killhouse Headquaters_House 3
+62124 killhouse HQ2_House 3
+62124 place FATRAP
+62124 place FABARR
+62124 place FAREFN
+62124 place FAWEAP
+62124 place FAYARD
+62124 place FANANO
+62124 place FACYBR
+62124 place FACLDP
+62124 place FABARR_D
+62184 forceshield CYCOM 200
+62184 forceshield STARDUSTBX 200
+62185 waittrigger 01000944 3037
+62186 waittrigger 01001047 3270
+65186 quit

@@ -99,24 +99,26 @@ The timeline is the bar at the bottom of the frame in the modern interface style
 | The state itself: `Collect_Save` and `Restore_Save_File`, the code of a saved game, without a file | `code/saveload.cpp` |
 | The timeline: `Watch_Timeline_Track`, `Watch_Timeline_Grab`, `Watch_Timeline_Drop` | `code/watchhud.*`, `ui/hudwatch.*` |
 
-- **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.
+- **When.** One at frame 0 and then one every 2,700 frames, a minute at 45 frames a second, or a fortieth of a recording of more than 108,000 frames. They are taken at the end of a frame and used between two frames, at the start of a pass of the main loop. Playing the same frames again takes no second one. Only a recording that plays has them, not a match, a late spectator or a menu.
 - **What is kept beside the state.** A saved game does not hold the place in the recording's events and hashes, the network timing, the game speed, the counts of the spectator's table and the beacons. `Collect_Beside` and `Put_Back_Beside` hold them. The order in which the objects were made and the subzones the path search uses are in the saved game: of two targets worth the same a unit takes the first in the order, objects that lose a target draw random numbers in that order, and two paths of the same cost differ by the numbers of the subzones, so a match without them could go another way after a load.
-- **Memory.** A state is 9 to 32 MB and packs to 0.7 to 2.5 MB. When the packed ones take more than 256 MB, every second one goes and the next ones come twice as far apart. They are in memory only and never in the list of saved games.
+- **Memory.** A state is 9 to 32 MB and packs to 0.7 to 3.1 MB. When the packed ones take more than 256 MB, every second one goes and the next ones come twice as far apart. They are in memory only and never in the list of saved games.
 - **Checks.** After going back the state hash has to be that of the snapshot. Each recorded hash on the way is compared again but counted once, since the counts go back with the match. If a frame differs that did not differ in a run from the start, the snapshots are dropped, the match starts again from frame 0 and runs to the moment asked for. The same happens when no snapshot can be used. The debug log has a `REPLAY snapshot`, a `REPLAY jump` and, for this, a `REPLAY frame ... differs after a jump back` line.
+- **How it is taken.** Once a frame has run, the match stands still until the next one, and the game only waits and draws. `Replay_Begin_Snapshot` divides the state into parts then, and `Sync_Delay` has them collected in slices of 3 ms between the draws, by up to five threads. A part that has begun is finished, so a slice can last some milliseconds longer. The frame with a snapshot lasts at least twice the time the last snapshot took, so the slices and the draws fit in, and moving objects are drawn along their move over that longer time. `Replay_Finish_Snapshot` takes what is left before the next frame. Joining, packing and all else happens on another thread. During a skip, without a frame limit and at frame 0 the state is collected at once. A jump leaves nothing selected, because the watcher can click between two slices.
 
-Measured on one PC (one run each):
+How long the game does nothing else for a snapshot, in milliseconds. Measured on one PC that was busy with other programs, at 1920x1080 and 45 frames a second, with eight computer players on `XMP22S8.MAP`, at frames 10,800 and 18,900 in two runs each:
 
-| Match | Take a snapshot | State, packed | Go back to a snapshot |
-| --- | --- | --- | --- |
-| 2 minutes, 2 players | 29 ms | 9 MB, 0.7 MB | 0.1 s |
-| 25 minutes, 8 computer players | 50 to 63 ms | 15 to 16 MB, 1.9 MB | 0.3 s |
-| 8 minutes, 8 computer players, Mental Omega | 97 to 119 ms | 32 MB, 2.5 MB | 0.4 to 0.6 s |
+| Match | State, packed | In one pass, as in Beta 37 | In parts, all at once | In slices, the longest one | Go back to a snapshot |
+| --- | --- | --- | --- | --- | --- |
+| Yuri's Revenge | 16 MB, 1.8 MB | 24 to 51 | 11 to 21 | 6 to 13 | 0.4 to 0.7 s |
+| Mental Omega | 32 MB, 3.1 MB | 42 to 78 | 19 to 23 | 5 to 18 | 1.0 to 1.3 s |
 
-The frames from the snapshot to the moment asked for come on top: up to a minute of the match, 1.3 seconds in the 25-minute one. A snapshot is taken in one go, so in a large match the picture stands still for a few frames once a minute.
+There were four to nine slices, and the one frame lasted up to 45 ms in place of 22.
+
+The frames from the snapshot to the moment asked for come on top: up to a minute of the match, 1.3 seconds in a 25-minute one.
 
 A match that is won or lost ends the game with the score screen. In a recording the last frame comes first: the replay pauses there, so that it can still go back, and the score screen follows when it is resumed.
 
-`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-timeline-pictures.txt` shows the bar, `playback-back-radar.txt` checks that the radar stays open, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
+`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-snapshot-slices.txt` does so with snapshots collected in slices, `playback-timeline-pictures.txt` shows the bar, `playback-back-radar.txt` checks that the radar stays open, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
 
 ## Playback
 
@@ -173,7 +175,43 @@ A stopped or broken connection ends the view at the last frame that can run, and
 
 A match that is taken back to a save, such as a timed save after the players fell out of sync, ends its recording there. Spectators see it up to that point, and the match cannot be watched from then on.
 
-Matches of the CnCNet room are not served. That would need a relay, because the players' machines cannot be reached from outside, and a key for each match so that the relay gives the stream only to those the room lets in.
+### In the CnCNet lobby
+
+The host of a CnCNet room has the same Late Spectators switch, without Unlimited. While the match runs, the game stays in the lobby's list, and its Join button reads Watch. A spectator types the room's password, as a player does. The delay, the limit of four and what the spectator sees are those of a LAN match.
+
+The players' machines cannot be reached from outside, so the stream goes through the tunnel of the match:
+
+| Part | Where |
+| --- | --- |
+| The messages over the chat network, and the mark on a room that can be watched | `code/cncnet/watchrequest.*` |
+| The way through the tunnel, at the host's and the spectator's end | `code/cncnet/watchrelay.*` |
+| A stream of bytes over datagrams that may be lost, doubled or reordered | `code/cncnet/relaylink.*` |
+| Deflating the stream piece by piece | `code/cncnet/streampack.*` |
+| The host's side in the room, and the spectator's | `uicncnetroomdlg.cpp`, `uicncnetwatch.cpp` |
+
+1. **In the list.** A room is normally announced as closed when its match starts. With the switch on, the host goes on announcing it, as a locked game with the same fields as before. Other CnCNet clients and older versions of OpenYR show a locked game that nobody can join. The game list has no field for more, so the room's channel tells our versions that a match can be watched: its name ends in ten digits instead of seven, of which the last three follow from the others (`CnCNet_Watch_Room_Digits`).
+2. **The request.** The spectator's lobby sends the host a private message with the room's channel, a number for the tunnel, a number drawn for this request and a proof that the sender knows the password. The proof is a SHA-1 over these, the sender's name and the password, so it works for no other person or request, and the password itself is not sent. It is no secret from everybody: whoever reads the message, which is the host and the operators of the chat server, can try passwords against the proof on a machine of their own, and a short or common one is found quickly. The chat server knows the password anyway, since it is the key of the room's channel. Somebody who sets up a room of their own can collect such proofs from people who press Watch in it, which the way to join a room does not allow, so a password used elsewhere should not be typed there. Nothing in the request comes from the host, so the host cannot tell a request that was sent before from a new one. That lets nobody in who does not know the password: the key of the link follows from the password, and the answer goes to the name in the proof.
+3. **The answer.** The host's lobby runs on while its match does, in another process. It answers with the tunnel's address and its own number there, or with the reason not: a wrong password, no room, a spectator the host removed, or a player of the match. It answers one request in three seconds, and one with a wrong password in six, so that nobody can fill its queue of messages. A spectator asks again every 6 seconds and gives up after 20. The spectator's lobby takes only a tunnel that is on the CnCNet tunnel list, as a guest's does.
+4. **The stream.** The match serves its recording on a port of the host's machine that only that machine can reach (`LateSpectatorPort` in `SPAWN.INI`). The host's lobby carries each connection through the tunnel to the spectator's lobby, which offers it to a second copy of the game (`-WATCH=<port>,<name>`). To both games it is a connection as on a LAN, with the same checks.
+
+Every datagram has the tunnel's envelope and then:
+
+| Bytes | Content |
+| --- | --- |
+| 2 | `OW` |
+| 1 | Revision, 1 |
+| 1 | Data or an acknowledgement |
+| 8 | The key of this spectator, which both sides work out from the request and the password. It is never sent over the chat network. A datagram without it is dropped. The stream is not encrypted, so the tunnel's operator can read it and the key |
+| rest | Data: the number of the segment, whether it is the last, and up to 960 bytes. An acknowledgement: the next segment expected, the room left, and which later ones are here |
+
+- **Rates.** All spectators of a match together get at most 64 KB a second from the host, whatever their number, and a link sends less when datagrams get lost. The stream is deflated first. A datagram has at most 985 bytes with the envelope; the tunnel takes 1024.
+- **The match goes first.** Its own datagrams use another socket, thread and tunnel number, and wait for nothing here.
+- **Silence.** A side that hears nothing for 20 seconds gives up. Each side sends something at least every 5 seconds, so the tunnel keeps the number.
+- **Places.** The four places go by the name on the chat network, without regard to upper and lower case, and somebody who asks again under the same name takes their old place. The host's lobby puts that name into the spectator's Hello, whatever the spectator's game says, so the Players window shows who was let in. Somebody whom the match does not serve, because they never say Hello, have another version or were removed, loses the place after 10 seconds.
+- **The end.** A match that was decided hands the rest to the host's lobby before its process closes, in at most 5 seconds, and the lobby goes on sending while the room is open. When the host leaves before that, the view ends with what has arrived.
+- **Removing.** Remove in the Players window works as on a LAN. All connections come from the host's own machine, so the name is refused in place of the address, and somebody who comes back under another name is not recognized. The window shows no address.
+
+`tests/watchrelay` tests the stream with lost, doubled and reordered datagrams and with nonsense, the messages, and the whole way with a tunnel of its own on this machine. `tests/autotest/cncnet-late-*.txt` plays and watches a match with the local stand-ins; the header of the host's script shows how. None of this has run against the real CnCNet servers yet: how many clients and how much data a public tunnel allows, and how other clients show the game that stays in the list, are open.
 
 ## Out-of-sync matches
 

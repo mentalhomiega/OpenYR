@@ -1,0 +1,23 @@
+; Lets Replays/replay-long.rep (record-long.txt) run at its own speed past every snapshot, which the game then collects in slices between two draws, goes back to
+; that snapshot and runs on to the next one, so each state is shown to go on as the match did. playback-long-sweep.txt does the same without a frame limit, where a
+; snapshot is collected in one go.
+; Expected: "REPLAY snapshot of frame ... in N slices" with N above 2 for each but the first, a "REPLAY jump ... to the snapshot of frame" line for each step back, no
+; "REPLAY mismatch" and no "match starts again" line. The last line says MISMATCH with 0 mismatches, because the run stops before the recorded end.
+; Run: scripts/run_autotest.ps1 -Script tests/replay/playback-snapshot-slices.txt -Build agent145 -Map XMP22S8.MAP -Seconds 900 -Filter "REPLAY|Exception"
+0 playreplay replay-long.rep
+0 detaillog 0
+100 replayskip to 0:58
+2720 replayskip to 1:00
+2730 replayskip to 1:58
+5420 replayskip to 2:00
+5430 replayskip to 2:58
+8120 replayskip to 3:00
+8130 replayskip to 3:58
+10820 replayskip to 4:00
+10830 replayskip to 4:58
+13520 replayskip to 5:00
+13530 replayskip to 5:58
+16220 replayskip to 6:00
+16230 replayskip to 6:58
+18920 replayskip to 7:00
+20400 quit
