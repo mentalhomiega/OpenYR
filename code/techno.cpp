@@ -12401,7 +12401,15 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 	if (TarCom == NULL && SlaveOwner == NULL) {
 		Perf_Count(PERF_COUNT_SCAN_TARGETING);
 		AbstractClass * best = Greatest_Threat(threat, coord, false);
-		Assign_Target(TClass->IsDistributedFire ? Distributed_Target() : best);
+		if (TClass->IsDistributedFire) {
+			best = Distributed_Target();
+		}
+
+		// A scan that finds nothing assigns nothing (0x709957). InfantryClass::Assign_Target drops the path, and a soldier
+		// that searches a new one after every scan can turn back and forth between two cells for good.
+		if (best != NULL) {
+			Assign_Target(best);
+		}
 
 		// A target chosen by a scan that takes the estimate (TechnoClass::TargetAndEstimateDamage, 0x709820) takes this
 		// object's estimated damage at once, unless the weapon is inaccurate. A DistributedFire object takes no estimate.
