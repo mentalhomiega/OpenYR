@@ -1,0 +1,23 @@
+; EngineerDamage above EngineerCaptureLevel can destroy a structure. The engineer is its attacker and is used up, also when the blast reaches him.
+; No soldier can walk into a structure under the Iron Curtain, so an engineer sent there stays beside it.
+; Expected: GAPOWR at 66,40, at 50% strength, is destroyed by ENGINEER ("AUTOTEST loss"). GAPILE at 66,48 under the Iron Curtain keeps its strength.
+; Two of the three engineers are left at frame 900.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/engineer-damage-destroys.txt -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Settings "[Settings]<newline>MultiEngineer=yes" -Filter "AUTOTEST   (cursor|where)|AUTOTEST (capture|loss)|DAMAGETRACE|refused|Exception"
+5 losslog 1
+6 rules engineer-damage-destroys.ini
+10 command CenterBase
+20 reveal
+30 damagetrace GAPOWR
+40 enemy GAPOWR 66 40
+41 enemy GAPILE 66 48
+42 own ENGINEER 62 40
+43 own ENGINEER 60 40
+44 own ENGINEER 58 40
+60 ironcurtain GAPILE 1500
+100 capture ENGINEER 66 40 1
+190 hurtat 66 40 50
+400 capture ENGINEER 66 48 1
+900 where GAPOWR
+901 where GAPILE
+902 where ENGINEER
+910 quit

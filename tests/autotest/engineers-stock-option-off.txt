@@ -1,0 +1,21 @@
+; The stock rules with the Multi Engineer option off: one engineer takes a sound enemy structure.
+; Expected: the pointer is capture, GAPOWR is the player's at frame 700 with its full strength, and no DAMAGETRACE line appears.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/engineers-stock-option-off.txt -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Settings "[Settings]<newline>MultiEngineer=no" -Filter "AUTOTEST   (cursor|where)|AUTOTEST (capture|loss)|DAMAGETRACE|refused|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+30 damagetrace GAPOWR
+40 enemy GAPOWR 66 40
+41 neutral CAOILD 60 34
+42 own ENGINEER 58 35
+43 own ENGINEER 62 40
+44 own ENGINEER 60 40
+45 own ENGINEER 58 40
+100 cursor ENGINEER 66 40
+101 cursor ENGINEER 60 34
+110 capture ENGINEER 60 34 1
+400 where CAOILD
+410 capture ENGINEER 66 40 1
+700 where GAPOWR
+701 where ENGINEER
+710 quit

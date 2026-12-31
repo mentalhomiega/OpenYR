@@ -80,7 +80,7 @@ BuildingClass * AdvancedAILostBuildings::Sure_To_Be_Taken(HouseClass const & hou
 		}
 	}
 	// Where a damaged structure alone can be taken, a sound one is only hurt.
-	if (choice == NULL || nearest > AT_THE_DOOR || choice->HealthRatio > Rule->EngineerCaptureLevel || Cells_To(*choice, engineer.Before) <= nearest || choice->Is_Iron_Curtained()) {
+	if (choice == NULL || nearest > AT_THE_DOOR || choice->Engineer_Rule() != EngineerRules::RuleType::CAPTURE || Cells_To(*choice, engineer.Before) <= nearest || choice->Is_Iron_Curtained()) {
 		return(NULL);
 	}
 	int const frames = nearest * CELL_LEPTON_W / std::max(1, static_cast<int>(engineer.Type->MaxSpeed)) + DOOR_FRAMES;
