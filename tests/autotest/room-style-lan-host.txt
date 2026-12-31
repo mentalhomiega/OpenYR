@@ -1,0 +1,52 @@
+; The host of a two-player LAN game (room-style-lan-guest.txt joins) sets the playing styles of three computer players: Rusher, Random and Defender.
+; Expected: both copies show Rusher, "Random style" and Defender in the room, log the same "Computer AI" line and the same styles of houses 2 to 4 with
+; the start state, the random one included, and reach frame 2400; no copy reports an out-of-sync game.
+; Run: $env:OPENYR_LAN_MEET='1'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/room-style-lan-host.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 330 -Filter "AUTOTEST (text|frame 2400)|StartState|out of sync|Exception" -Settings "[Options]`nSyncLog=yes`n[LAN]`nMap=XMP22S8.MAP"
+; Manual: needs two game copies with OPENYR_LAN_MEET=1; the guest runs from a copy of the build folder (-BinDir).
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui set handle Hosty
+ui wait 500
+ui click new
+ui waitfor addcomputer 60
+ui wait 1000
+ui click addcomputer
+ui wait 500
+ui click kind1
+ui wait 500
+ui set computer-ai 2
+ui wait 300
+ui set computer-style 1
+ui wait 300
+ui shot room-style-lan-window
+ui click computer-done
+ui click addcomputer
+ui click addcomputer
+ui wait 500
+ui click kind2
+ui wait 500
+ui set computer-style -1
+ui wait 300
+ui click computer-done
+ui wait 300
+ui click kind3
+ui wait 500
+ui set computer-style 2
+ui wait 300
+ui click computer-done
+ui wait 300
+ui text #kind1 .style
+ui text #kind2 .style
+ui text #kind3 .style
+ui wait 55000
+ui text #seats
+ui problems
+ui click go
+ui wait 3000
+
+2400 log frame 2400
+2410 quit

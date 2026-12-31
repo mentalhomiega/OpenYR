@@ -3,7 +3,7 @@ title: Draw the Interface and Graphics pages in the colors of the theme
 category: fix
 release: 0.2.0
 targets:
-- type: format
+- type: system
   id: ui-files
   effect: changed
 credit: [MentalHomiega]

@@ -16,6 +16,21 @@
 // closing loop would write for every pixel. tests/pixelruns compares the two.
 
 
+// The first value where the mask is set, and the second elsewhere.
+inline __m128i Pick_Pixels(__m128i mask, __m128i first, __m128i second)
+{
+	return(_mm_or_si128(_mm_and_si128(mask, first), _mm_andnot_si128(mask, second)));
+}
+
+
+// The surface pixels of eight palette indexes, each lit by its own alpha value.
+inline __m128i Lit_Pixels(unsigned char const * pixels, unsigned short const * alphas, unsigned short const * lights, unsigned short const * translate)
+{
+	auto const lit = [&](int at) {return((short)translate[pixels[at] | lights[alphas[at]]]);};
+	return(_mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0)));
+}
+
+
 /// <summary>
 /// Draws lit, depth tested pixels. A pixel is drawn where the depth buffer does not hold a lower value than its own depth.
 /// </summary>
@@ -59,8 +74,7 @@ inline void Draw_Lit_Pixels(int count, unsigned short * dest, unsigned char cons
 			colours = _mm_set_epi16((short)band[p[7]], (short)band[p[6]], (short)band[p[5]], (short)band[p[4]],
 				(short)band[p[3]], (short)band[p[2]], (short)band[p[1]], (short)band[p[0]]);
 		} else {
-			auto const lit = [&](int at) {return((short)translate[p[at] | lights[a[at]]]);};
-			colours = _mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0));
+			colours = Lit_Pixels(p, a, lights, translate);
 		}
 
 		if (mask == 0xFFFF) {
@@ -68,8 +82,8 @@ inline void Draw_Lit_Pixels(int count, unsigned short * dest, unsigned char cons
 			_mm_storeu_si128((__m128i *)(zbuffer + index), depth);
 		} else {
 			__m128i const under = _mm_loadu_si128((__m128i const *)(dest + index));
-			_mm_storeu_si128((__m128i *)(dest + index), _mm_or_si128(_mm_and_si128(drawn, colours), _mm_andnot_si128(drawn, under)));
-			_mm_storeu_si128((__m128i *)(zbuffer + index), _mm_or_si128(_mm_and_si128(drawn, depth), _mm_andnot_si128(drawn, stored)));
+			_mm_storeu_si128((__m128i *)(dest + index), Pick_Pixels(drawn, colours, under));
+			_mm_storeu_si128((__m128i *)(zbuffer + index), Pick_Pixels(drawn, depth, stored));
 		}
 	}
 
@@ -121,16 +135,14 @@ inline int Draw_Sprite_Groups(int limit, unsigned short * dest, unsigned char co
 			continue;
 		}
 
-		unsigned short const * const a = alphas + index;
-		auto const lit = [&](int at) {return((short)translate[p[at] | lights[a[at]]]);};
-		__m128i const colours = _mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0));
+		__m128i const colours = Lit_Pixels(p, alphas + index, lights, translate);
 		if (mask == 0) {
 			_mm_storeu_si128((__m128i *)(dest + index), colours);
 			_mm_storeu_si128((__m128i *)(zbuffer + index), depth);
 		} else {
 			__m128i const under = _mm_loadu_si128((__m128i const *)(dest + index));
-			_mm_storeu_si128((__m128i *)(dest + index), _mm_or_si128(_mm_and_si128(hidden, under), _mm_andnot_si128(hidden, colours)));
-			_mm_storeu_si128((__m128i *)(zbuffer + index), _mm_or_si128(_mm_and_si128(hidden, stored), _mm_andnot_si128(hidden, depth)));
+			_mm_storeu_si128((__m128i *)(dest + index), Pick_Pixels(hidden, under, colours));
+			_mm_storeu_si128((__m128i *)(zbuffer + index), Pick_Pixels(hidden, stored, depth));
 		}
 	}
 	return(index);
@@ -161,7 +173,7 @@ inline void Lay_Shroud_Pixels(int count, unsigned short * alphas, unsigned char 
 			_mm_storeu_si128((__m128i *)(alphas + index), values);
 		} else if (mask != 0xFFFF) {
 			__m128i const under = _mm_loadu_si128((__m128i const *)(alphas + index));
-			_mm_storeu_si128((__m128i *)(alphas + index), _mm_or_si128(_mm_and_si128(kept, under), _mm_andnot_si128(kept, values)));
+			_mm_storeu_si128((__m128i *)(alphas + index), Pick_Pixels(kept, under, values));
 		}
 	}
 	for (; index < count; index++) {

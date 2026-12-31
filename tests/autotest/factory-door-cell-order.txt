@@ -1,0 +1,38 @@
+; An order to the door cell of the war factory (GAWEAP at 62,46, door cell 66,47) that a unit gets while it still stands inside.
+; gamemd (UnitClass::SetDestination, 0x742D48) queues every destination of a unit in contact with its factory, except the cell (4,1) from
+; the factory's top-left cell, which is the door cell. Ours compared with (3,1), so the order was queued.
+; Expected: the Robot Tank (ROBO, which gets its order as it starts) leaves and ends on Guard outside, at 67,47. The Grizzly Tank (MTNK)
+; shows nav 66,47 at frame 1603, two frames after the order, and stands outside at 67,48 on Guard from frame 1650 on.
+; Before the fix the Grizzly showed nav -1,-1 at 1603, drove out, turned back and stayed on Guard in the door at 66,47.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/factory-door-cell-order.txt -Uncapped -Seconds 100 -Filter "AUTOTEST *(where (ROBO|MTNK)|factory GAWEAP)|Exception"
+30 command DebugInfiniteMoney
+31 command DebugUnlockAll
+32 command DebugInstantBuild
+35 reveal
+40 own GACNST 50 30
+41 own GAPOWR 56 44
+42 own GAPOWR 56 48
+43 own GAROBO 50 44
+45 own GAWEAP 62 46
+60 produce ROBO
+585 where ROBO
+590 move ROBO 66 47
+592 where ROBO
+600 where ROBO
+620 where ROBO
+650 where ROBO
+700 where ROBO
+750 where ROBO
+800 where ROBO
+800 factories
+901 produce MTNK
+1600 where MTNK
+1601 move MTNK 66 47
+1603 where MTNK
+1620 where MTNK
+1650 where MTNK
+1700 where MTNK
+1800 where MTNK
+1900 where MTNK
+1900 factories
+1910 quit

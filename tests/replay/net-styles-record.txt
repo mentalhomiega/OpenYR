@@ -1,0 +1,8 @@
+; Records a network match between two people with computer players that are given a playing style, for net-styles-playback.txt. Both sides
+; run this script, so the styles are set on the same frame on both.
+; Expected: IN SYNC, and "aistyle Russians Rusher frame 1" in both logs.
+; Run: scripts/run_netsync.ps1 -Build agent139 -Map XMP22S8.MAP -ScriptA src-agent139/tests/replay/net-styles-record.txt -ScriptB src-agent139/tests/replay/net-styles-record.txt -AI 2 -AICountries 8,0 -AlliedHumans -Uncapped -SettingsLines ComputerAI=Advanced -Seconds 180
+0 recordreplay net-styles.rep
+1 aistyle #2 Rusher
+1 aistyle #3 Raider
+3700 quit

@@ -217,6 +217,7 @@ class RadarClass: public DisplayClass
 		void Set_Radar_State(bool on);
 
 		void Toggle_Radar(bool on);
+		void Show_Map_Now(void);
 		bool Is_Playing_Movie(void);
 		void Redraw_Radar(bool complete);
 
@@ -495,6 +496,7 @@ class RadarClass: public DisplayClass
 		FOUNDATION_LIST UnitBlipExtra;
 
 		void Apply_Screen_Size(void);
+		void Place_Structure_Blips(void);
 		void Refit_Radar(void);
 		void Fit_Radar_To_Local(void);
 		Surface & Radar_Target(void) const;

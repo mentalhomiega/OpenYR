@@ -407,6 +407,34 @@ void UIHudSettingsPresenterClass::Reset_Element(int index)
 }
 
 
+// Puts back the defaults of all the page shows, and leaves alone what it hides while the movable HUD is off.
+void UIHudSettingsPresenterClass::Reset_Page(void)
+{
+	auto const reset = [](UISettingRow & row) {
+		if (!row.Key.empty() && !row.Locked) {
+			row.Value = row.Default;
+			UI_Setting_Preview_Show(row.Key, row.Value);
+		}
+	};
+	Dragging = DragMode::NONE;
+	if (Framework_On()) {
+		for (std::size_t index = 0; index < Ids.size(); index++) {
+			Reset_Element((int)index);
+		}
+		reset(State.Parts);
+		reset(State.Size);
+		reset(State.Art);
+	}
+	reset(State.Message);
+	reset(State.Framework);
+	constexpr bool MODERN_BY_DEFAULT = true;
+	if (Style_Modern() != MODERN_BY_DEFAULT) {
+		Style.Set(MODERN_BY_DEFAULT);
+	}
+	Select(State.Selected);
+}
+
+
 // After a change of the picked element's settings: shows it, and brings the rows, the presets and the stage up to date.
 void UIHudSettingsPresenterClass::Changed_Element(void)
 {
@@ -749,6 +777,9 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		State.Snap.clear();
 		Changed_Element();
 
+	} else if (intent.Name == "reset") {
+		Reset_Page();
+
 	} else if (intent.Name == "ok") {
 		Apply();
 		Result = UI_RESULT_ACCEPTED;
@@ -984,7 +1015,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 		virtual void Loaded(void) override
 		{
 			// Captured, so that a release over a control that stops the event still ends the drag.
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 		}
 
 		virtual void ProcessEvent(Rml::Event & event) override

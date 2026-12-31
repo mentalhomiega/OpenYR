@@ -74,7 +74,7 @@ void UIColorPickViewClass::Loaded(void)
 {
 	UIRmlViewClass::Loaded();
 	if (Document() != nullptr) {
-		Document()->AddEventListener(Rml::EventId::Mouseup, this);
+		Listen(*Document(), Rml::EventId::Mouseup);
 	}
 }
 

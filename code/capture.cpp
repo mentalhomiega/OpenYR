@@ -11,6 +11,8 @@
 
 #include "capture.h"
 
+#include "advancedai/advancedai.h"
+
 #include "_rules.h"
 #include "anim.h"
 #include "animtype.h"
@@ -260,6 +262,10 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 	Set_Ref(target, target->MindControlledBy, Owner);
 	AUTOTEST_LOG("mind control %s taken from %s by %s, link %d frames, ring %s\n", target->TClass->Name(), original != NULL ? original->Class->Name() : "-",
 		Owner->House->Class->Name(), (int)Rule->MindControlAttackLineFrames, Rule->ControlledAnimationType != NULL ? Rule->ControlledAnimationType->Name() : "none");
+
+	if (Owner->House->AdvancedAI != nullptr) {
+		Owner->House->AdvancedAI->Remember_Kill(*Owner->TClass, target->TClass->Raw_Cost());
+	}
 
 	bool const unloading = target->RTTI == RTTI_UNIT && ((UnitClass *)target)->Class->IsToHarvest && target->CurrentMission == MISSION_UNLOAD;
 	if (!unloading && !Is_Being_Built_Or_Sold(target)) {

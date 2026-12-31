@@ -125,7 +125,7 @@ class RulesClass
 		// Puts every value back to what it is when the program starts. The object types are left alone.
 		void Reset(void);
 
-		void Read_Powerups_For_Load(void);
+		void Read_Left_Out_Of_Saves(void);
 
 		bool Addition(CCINIClass const & ini);
 
@@ -3452,6 +3452,9 @@ class RulesClass
 		bool IsEnemyWrench;
 };
 
+
+// The multiplayer defaults of the rules files alone, for the lobbies. Rule holds those of the map played last.
+RulesClass const & Lobby_Rules(void);
 
 // Reads a number the original keeps in single precision: cut off as in Yuri's Revenge, or the nearest one with Ares rules.
 float Read_Rules_Single(CCINIClass const & ini, char const * section, char const * entry, float defvalue);

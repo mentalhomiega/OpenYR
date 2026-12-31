@@ -1,0 +1,12 @@
+; Plays back the recording of advanced-ai-styles-record.txt. The launch file here names no style: the replay brings them.
+; Expected: the five styles of the recording, then REPLAY result MATCH.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/advanced-ai-styles-replay.txt -Seconds 120 -Uncapped -Filter "AUTOTEST (computerai|aistyle)|REPLAY|Exception"
+; Manual: needs the recording advanced-ai-styles-record.txt leaves in the Replays folder.
+0 playreplay styles.rep
+20 computerai
+20 aistyle #1
+20 aistyle #2
+20 aistyle #3
+20 aistyle #4
+20 aistyle #5
+3040 quit

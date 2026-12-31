@@ -323,8 +323,8 @@ Other problems:
 
 ## Reporting a problem
 
-Press Escape in the game and choose Report Problem. The result screen after a match has the same
-button. The game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
+With the modern menus, press Escape in the game and choose Report Problem. The result screen after a
+match has the same button. The classic menus have neither button. In both, the game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
 went wrong, then:
 
 - Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile. If

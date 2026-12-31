@@ -6882,10 +6882,16 @@ bool UnitClass::Dock_At_Repair_Facility(BuildingClass * b, AbstractClass *& targ
 
 bool UnitClass::Queue_For_Weapons_Factory(AbstractClass * target)
 {
-	// In contact with a weapons factory, a destination other than the cell (3,1) from its top-left cell is queued, not assigned.
+	// In contact with a weapons factory, a destination other than the door cell, (4,1) from its top-left cell, is queued, not
+	// assigned. An enter order is assigned at once, and a unit that a locomotor weapon holds leaves the contact instead
+	// (UnitClass::SetDestination, 0x742D48).
 	BuildingClass * wf = (BuildingClass *)Contact_With_Whom();
-	if (wf != NULL && wf->Fetch_RTTI() == RTTI_BUILDING && wf->Class->IsWeaponsFactory) {
-		Cell exitcell = wf->Get_Coord().As_Cell() + Cell(3, 1);
+	if (wf != NULL && wf->Fetch_RTTI() == RTTI_BUILDING && wf->Class->IsWeaponsFactory && Mission != MISSION_ENTER) {
+		if (LocomotorSource != NULL) {
+			Transmit_Message(RADIO_OVER_OUT);
+			return(false);
+		}
+		Cell exitcell = wf->Get_Coord().As_Cell() + Cell(4, 1);
 		if (target != &Map[exitcell]) {
 			Referrers_Removed(this, NavQueue);
 			NavQueue.Clear();

@@ -1,0 +1,78 @@
+; The four playing styles and a random one, set in the skirmish lobby, reach the match. A save keeps them, and the lobby has them again after the
+; match and in its settings.
+; Expected: "computerai ... Advanced Rusher ... Advanced Defender ... Advanced Raider ... Advanced Random" with computer 1 plain Advanced; the houses 1 to 4
+; Balanced, Rusher, Defender and Raider, and a style of its own for house 5, the same in every run; house 1 Raider after the step at 40 and Balanced
+; again after the load; then the five styles in the rows of the lobby, and the lobby rows ending in 2,0 2,1 2,2 2,3 and 2,-1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/room-computer-style-match.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 200 -Settings "[Skirmish]<newline>Map=XMP22S8.MAP" -Filter "AUTOTEST (value|computerai|aistyle|lobby row)|loadfile|Exception"
+0 continuewin
+0 skipscore
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor kind1 60
+ui wait 1500
+ui click kind1
+ui wait 500
+ui set computer-ai 2
+ui wait 300
+ui set computer-style 0
+ui wait 300
+ui click computer-done
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui wait 500
+ui click kind2
+ui wait 500
+ui set computer-style 1
+ui wait 300
+ui click computer-done
+ui wait 200
+ui click kind3
+ui wait 500
+ui set computer-style 2
+ui wait 300
+ui click computer-done
+ui wait 200
+ui click kind4
+ui wait 500
+ui set computer-style 3
+ui wait 300
+ui click computer-done
+ui wait 200
+ui click kind5
+ui wait 500
+ui set computer-style -1
+ui wait 300
+ui click computer-done
+ui wait 200
+ui click ok
+10 computerai
+20 aistyle #1
+20 aistyle #2
+20 aistyle #3
+20 aistyle #4
+20 aistyle #5
+30 command QuickSave
+40 aistyle #1 Raider
+50 loadfile QUICKSAVE_SKIRMISH.SAV
+60 computerai
+60 aistyle #1
+60 aistyle #5
+70 killhouse #1 0
+70 killhouse #2 0
+70 killhouse #3 0
+70 killhouse #4 0
+70 killhouse #5 0
+ui wait 3000
+ui waitfor kind1 300
+ui wait 1000
+ui text #kind1 .style
+ui text #kind2 .style
+ui text #kind3 .style
+ui text #kind4 .style
+ui text #kind5 .style
+ui quit

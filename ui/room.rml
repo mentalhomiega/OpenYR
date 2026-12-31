@@ -60,7 +60,7 @@
 							<span class="value" data-if="!row.edit || starts.size == 0">{{row.startname}}</span>
 						</div>
 						<div class="col-status">
-							<button class="computer-button" data-attr-id="row.canopen ? 'kind' + row.key : ''" data-if="row.computer" data-class-disabled="!row.canopen" data-attr-tip="row.note" data-attr-desc="row.canopen ? 'Change how this computer player plays.' : (row.note != '' ? row.note : 'The host sets how this computer player plays.')" data-event-click="queue('computeropen', place)"><span class="level">{{row.level}}</span><span class="style">{{row.style}}</span></button>
+							<button class="computer-button" data-attr-id="row.canopen ? 'kind' + row.key : ''" data-if="row.computer" data-class-disabled="!row.canopen" data-attr-tip="row.note != '' ? row.note : row.statustip" data-attr-desc="row.canopen ? 'Change how this computer player plays.' : (row.note != '' ? row.note : 'The host sets how this computer player plays.')" data-event-click="queue('computeropen', place)"><span class="level">{{row.level}}</span><span class="style">{{row.style}}</span></button>
 							<span class="value" data-if="!row.computer" data-class-noted="row.note != ''" data-attr-tip="row.note != '' ? row.note : row.statustip"><span class="status">{{row.status}}</span><span class="note" data-if="row.note != ''">{{row.note}}</span></span>
 						</div>
 					</div>
@@ -140,8 +140,16 @@
 				<option value="1" data-attrif-selected="computerlevel == 1">Medium</option>
 				<option value="2" data-attrif-selected="computerlevel == 2">Hard</option>
 			</select></div>
+			<div class="line" data-class-off="!hasstyles"><span class="label">Style</span><select id="computer-style" data-attrif-disabled="!hasstyles" data-attr-desc="hasstyles ? stylehelp : nostylehelp" data-event-change="queue('computerstyle', ev.value)">
+				<option value="-1" data-attrif-selected="computerstyle == -1">Random</option>
+				<option value="0" data-attrif-selected="computerstyle == 0">Balanced</option>
+				<option value="1" data-attrif-selected="computerstyle == 1">Rusher</option>
+				<option value="2" data-attrif-selected="computerstyle == 2">Defender</option>
+				<option value="3" data-attrif-selected="computerstyle == 3">Raider</option>
+				<option value="-2" data-if="!hasstyles" data-attrif-selected="computerstyle == -2">None</option>
+			</select></div>
 			<div class="buttons">
-				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" desc="Gives every computer player the AI and the difficulty of this one." data-event-click="queue('computercopy')">Copy To All</button>
+				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" desc="Gives every computer player the AI, the difficulty and the style of this one." data-event-click="queue('computercopy')">Copy To All</button>
 				<button id="computer-done" class="mid" data-event-click="queue('computerdone')">Done</button>
 			</div>
 		</div>

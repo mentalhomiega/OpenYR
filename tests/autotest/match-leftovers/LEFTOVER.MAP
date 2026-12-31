@@ -1,6 +1,6 @@
 ; A hand-written campaign map for lan-after-mission-host.txt. It is not a game map and holds no terrain data.
 ; No stock rules file names EMPAIRecoverMission, and the ore of this map does not spread. A match played after this mission in the
-; same run must have neither.
+; same run must have neither. Nor may a lobby opened after it offer the values of its [MultiplayerDialogSettings].
 [Basic]
 Name=Leftovers test
 Player=Americans
@@ -13,6 +13,17 @@ TiberiumSpreads=no
 
 [CombatDamage]
 EMPAIRecoverMission=Area Guard
+
+[MultiplayerDialogSettings]
+Money=5000
+MaxMoney=6000
+UnitCount=3
+TechLevel=4
+GameSpeed=5
+Crates=no
+ShortGame=no
+SuperWeaponsAllowed=no
+MCVRedeploys=no
 
 [Map]
 Theater=TEMPERATE

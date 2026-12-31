@@ -1,0 +1,7 @@
+; A load that fails leaves none of the animation drawers it noted for the next load, where one could give an animation a wrong palette.
+; Expected: "good load succeeded", "broken load failed" and "0 animation drawers left"; no Exception. Before the fix the count was above 0.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/load-drops-anim-drawers.txt -Seconds 120 -Filter "AUTOTEST orphanload|Exception"
+30 command CenterBase
+130 command QuickSave
+200 orphanload drawers
+300 quit

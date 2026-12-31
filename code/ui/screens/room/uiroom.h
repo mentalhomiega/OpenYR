@@ -164,7 +164,7 @@ struct UIRoomRow
 	/// The number of the map start the player holds, from 1, or 0.
 	int StartNumber = 0;
 
-	/// A computer player's button: its difficulty, and its style once an AI has styles.
+	/// A computer player's button: its difficulty, and its style when its AI has styles.
 	std::string Level;
 	std::string Style;
 	bool CanOpen = false;
@@ -187,11 +187,17 @@ struct UIRoomComputerWindow
 	std::string Color;
 	int AI = 0;
 	int Level = 0;
+	/// The number of a PlayStyleType, PLAY_STYLE_RANDOM, or NO_STYLE while the AI has no styles.
+	static constexpr int NO_STYLE = -2;
+	int Style = NO_STYLE;
+	bool HasStyles = false;
 	bool CanCopy = false;
 	/// The shown name of ComputerAIType::ADVANCED, and what the AI choice says when pointed at.
 	std::string AdvancedName = ADVANCED_AI_NAME;
 	std::string Help = "How this computer player thinks. Improved defends against aircraft and answers what its enemies own. " + AdvancedName
 		+ " scouts, plans its base by need and gathers its army before it attacks.";
+	std::string StyleHelp = "Rusher attacks early, Defender builds more defenses and attacks late, Raider hunts harvesters. Random picks a style in each match.";
+	std::string NoStyleHelp = "Only " + AdvancedName + " has playing styles.";
 };
 
 
@@ -277,6 +283,9 @@ struct UIRoomState
 std::string UI_Room_Level_Name(int level);
 std::string UI_Room_Team_Name(int team);
 
+/// Shows the style of a computer player on its button, and nothing for an AI without styles.
+void UI_Room_Show_Style(UIRoomRow & row, ComputerAIType ai, int style);
+
 /// The choices of a team box: None, then the teams a room has, each with its number as its value.
 std::vector<UIRoomOption> UI_Room_Teams(void);
 
@@ -288,7 +297,7 @@ void UI_Room_Name_Choices(UIRoomState const & room, UIRoomRow & row);
 bool UI_Room_Window_Execute(UIRoomState & room, UIIntent const & intent);
 
 /// Brings the computer window in line with its row after the rows were rebuilt, and closes it when the row is gone.
-void UI_Room_Settle_Window(UIRoomState & room, ComputerAIType ai, int level);
+void UI_Room_Settle_Window(UIRoomState & room, ComputerAIType ai, int level, int style);
 
 /// The pins over the map preview: one for each numbered start, taken by the row that holds it and free otherwise.
 std::vector<UIMapPin> UI_Room_Pins(std::vector<UIMapPinSpot> const & spots, UIRoomState const & room);

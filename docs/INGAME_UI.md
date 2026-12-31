@@ -961,7 +961,7 @@ that places the panel's document. The elements are the ones whose table entry ha
 - Modern style only. The classic sidebar, the classic command strip and the classic credits ignore the value, as does the
   layout with no player settings (`HudLayoutInput::PlayerSettings` false), which the code-drawn counts and timers use.
 - Without the framework. The value needs `HudFramework=yes`: the old drawing ignores it. The buttons are greyed while the
-  switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all leaves it as it is.
+  switch is off. A change is previewed at once, undone by Back and kept by OK. Reset all parts leaves it as it is.
 
 The script `hud-scale-layout` logs the layout at 100 and 150 percent, and `hud-scale-clicks` the panel's clicks and the band selection.
 
@@ -1055,7 +1055,7 @@ From the top, with the switch on:
   1280 x 720, size 100%, opacity 100%.", and after a drag that lined up, which line it lined up with. Then its size, opacity
   and shown controls, each only when the element's `Settings` field names it, from the same generated rows the settings file
   keys are made from; then the **Position** fold, closed when the page opens, with the horizontal and vertical position;
-  then Reset part and Reset all;
+  then Reset part and Reset all parts;
 - All parts: the elements whose `Settings` field is not empty, in table order, named by `Label` (an entry without one gets
   its `Name` with the dashes turned to spaces). An element whose settings do nothing is dimmer and tagged "locked"; its reason shows only under Selected part.
   The build panel's parts are listed only while the `HudSeparateParts` switch on the page is ticked, under the build panel,
@@ -1063,17 +1063,21 @@ From the top, with the switch on:
   part was picked;
 - the **Advanced** fold, closed when the page opens, with the `HudFramework` and `HudSeparateParts` switches, each labelled as
   experimental, from their rows in `Settings[]`; the second is greyed while the first is off;
-- the description of the control under the pointer, and Back and OK.
+- the description of the control under the pointer, and Reset to defaults, Back and OK.
 
 The reasons are "Turn on Movable HUD to use these settings." while the switch on the page is off, a note that the
 classic interface draws the element itself when its kind in the interface style is `old`, and a note that the interface style
 does not show the element when it is absent there, as the classic sidebar is in the modern style. The credits' settings apply
 in the classic style only, and the modern page gives the reason that the build panel shows them as part of its readouts.
 
-Reset part puts back the picked element's defaults, and Reset all puts back every element's and every part's,
+Reset part puts back the picked element's defaults, and Reset all parts puts back every element's and every part's,
 whatever the list shows: the parts of the build panel and the elements the interface style does not show are reset too.
-Neither changes the two switches or the interface style. A reset is kept by OK and undone by Back, like any other change on
-the page.
+Neither changes the two switches or the interface style.
+
+Reset to defaults puts back all the page shows: every element, the HUD size, the message size, the panel art, the two switches
+and the interface style. While the movable HUD is off it leaves the elements, the HUD size, the panel art and the parts switch
+alone, as the page hides them. It changes no setting of another page, apart from the interface style, which the
+Graphics page shows too. A reset is kept by OK and undone by Back, like any other change on the page.
 
 #### Presets
 
@@ -1082,7 +1086,7 @@ the page.
 | Modern compact | Modern | Every element at its defaults. |
 | Classic sidebar | Classic | Every element at its defaults. |
 
-A preset puts every element back as Reset all does and picks its interface style. A preset reads as in use while the
+A preset puts every element back as Reset all parts does and picks its interface style. A preset reads as in use while the
 chosen style is its style and every element is at its defaults; a mod's defaults count as the defaults. The interface style is
 the choice of the Graphics page's Modern interface box, so a preset changes that box and that page's quality preset
 follows it. The Interface page opened on its own, in the classic menu style, keeps the choice itself and OK writes it. The
@@ -1110,7 +1114,7 @@ to three rows. Below that the part above the footer scrolls. `interface-page-fit
 boxes with `ui inside`.
 
 The scripts `interface-reset-moved`, `interface-reset-parts-toggled`, `interface-reset-stored`, `interface-reset-dragged` and
-`interface-reset-drag-end` pin Reset all and Reset part, with the parts switch ticked, unticked after the moves and
+`interface-reset-drag-end` pin Reset all parts and Reset part, with the parts switch ticked, unticked after the moves and
 off while the settings file already holds moved parts.
 
 The autotest menu steps `ui hudlayout`, `ui drag` and `ui settingsfile` check the page ([AUTOTEST.md](AUTOTEST.md)); the

@@ -673,7 +673,7 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 			UTF8::Copy(Session.Computers[seat]->Name, sizeof(Session.Computers[seat]->Name), Computer_AI_Name(ai.For_Seat(seat)));
 		}
 	}
-	Options.GameSpeed = config.GameSpeed;
+	Options.Play_Match_At(config.GameSpeed);
 
 	bool found = false;
 	MPMode_Load();
@@ -790,6 +790,9 @@ std::string Spawner_Describe_Session(void)
 		slot.Occupancy = human ? SpawnerConfigClass::OccupancyType::Human : SpawnerConfigClass::OccupancyType::Computer;
 		if (!human && Session.Options.ComputerAI.Seats[index - humans] != ComputerAIChoiceType::FOLLOW_ALL) {
 			slot.ComputerAI = Session.Options.ComputerAI.For_Seat(index - humans);
+		}
+		if (!human) {
+			slot.ComputerStyle = Session.Options.ComputerAI.Style_For_Seat(index - humans);
 		}
 		if (!human && index - humans >= Session.Computers.Count()) {
 			continue;

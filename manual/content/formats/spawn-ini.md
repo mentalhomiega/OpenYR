@@ -198,8 +198,9 @@ The file positions that no person's section claims are for computer players. The
 | `[HouseCountries]` | `Multi1`–`Multi16` | The country that seat plays, or `-1` for the game's choice. |
 | `[HouseHandicaps]` | `Multi1`–`Multi16` | The difficulty slot that seat plays at, or `-1` to follow `AIDifficulty`. |
 | `[HouseComputerAI]` | `Multi1`–`Multi16` | `Classic`, `Improved` or `Advanced` for that seat. |
+| `[HouseComputerStyle]` | `Multi1`–`Multi16` | The [playing style](/systems/advanced-ai/#playing-styles) of an `Advanced` seat: `Balanced`, `Rusher`, `Defender` or `Raider`, or `Random` for one drawn from `Seed`. |
 
-An entry omitted from the first three sections means `-1`, one omitted from `[HouseComputerAI]` follows `ComputerAI` in `[Settings]`, and an entry at a person's file position is ignored.
+An entry omitted from the first three sections means `-1`, one omitted from `[HouseComputerAI]` follows `ComputerAI` in `[Settings]`, one omitted from `[HouseComputerStyle]` or with any other word plays `Balanced`, and an entry at a person's file position is ignored.
 
 An entry of `-1` leaves the choice to the game, as in a game set up from the menu. The game picks a country the rules offer in multiplayer, and a color not already taken by a person or by an earlier computer player. A color the file writes is used as given, so a computer player can share a color with a person or with another computer player.
 
@@ -279,7 +280,7 @@ Each machine writes its own file, with itself in `[Settings]` and the other peop
 - the same `Scenario`, and the same scenario file on every machine;
 - the same [match options](#the-options-every-house-plays-under) and `AutoSaveGame` (or `AutoSaveInterval`);
 - the same people, with the same `Name`, `Side` and `Color`;
-- the same entries in `[HouseColors]`, `[HouseCountries]`, `[HouseHandicaps]`, `[HouseComputerAI]`, `[SpawnLocations]`, the `[MultiN_Alliances]` sections and `[IsSpectator]`, and the same `IsSpectator` in each person's section;
+- the same entries in `[HouseColors]`, `[HouseCountries]`, `[HouseHandicaps]`, `[HouseComputerAI]`, `[HouseComputerStyle]`, `[SpawnLocations]`, the `[MultiN_Alliances]` sections and `[IsSpectator]`, and the same `IsSpectator` in each person's section;
 - the same `[Tunnel]` section, when the match is played through a tunnel.
 - the same `FrameSendRate`, `MaxAhead` and `Protocol`, when the host chose them;
 - the same `MeasuredMaxAhead` and `StartRoundTrip`, when the first is `yes`.

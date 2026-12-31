@@ -16,6 +16,7 @@
 #include "airctype.h"
 #include "_rtti.h"
 #include "_rules.h"
+#include "builtype.h"
 #include "bullettype.h"
 #include "infantry.h"
 #include "infatype.h"
@@ -39,14 +40,57 @@ static bool Does_Damage(WeaponTypeClass const * weapon)
 {
 	return(weapon != NULL && weapon->Bullet != NULL && weapon->WarheadPtr != NULL && weapon->Attack > 0 && weapon->Applies_Damage()
 		&& !weapon->IsSpawner && !weapon->IsLimboLaunch && !weapon->IsSuicide && !weapon->IsNeverUse
-		&& !weapon->WarheadPtr->IsMindControl && !weapon->WarheadPtr->IsTemporal && !weapon->WarheadPtr->IsParasite && !weapon->WarheadPtr->IsIvanBomb);
+		&& !weapon->WarheadPtr->IsMindControl && !weapon->WarheadPtr->IsTemporal && !weapon->WarheadPtr->IsParasite && !weapon->WarheadPtr->IsIvanBomb && !weapon->WarheadPtr->IsPsychedelic);
 }
 
 
 // Whether a ship fights by the craft or missiles it launches, as a carrier does.
 static bool Is_Launcher(TechnoTypeClass const & type, WeaponTypeClass const * weapon)
 {
-	return(type.IsNaval && weapon != NULL && weapon->IsSpawner && weapon->Bullet != NULL && weapon->Bullet->IsAntiGround && type.Spawns != NULL && type.SpawnsNumber > 0);
+	return(type.RTTI == RTTI_UNITTYPE && weapon != NULL && weapon->IsSpawner && weapon->Bullet != NULL && weapon->Bullet->IsAntiGround && type.Spawns != NULL && type.SpawnsNumber > 0);
+}
+
+
+// The slot of the weapon that takes others over instead of harming them, or -1.
+static int Control_Slot(TechnoTypeClass const & type)
+{
+	for (int slot = 0; slot < WEAPON_SLOTS; slot++) {
+		WeaponTypeClass const * const weapon = type.Get_Weapon(slot)->Weapon;
+		if (weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsMindControl && weapon->Attack > 0 && !weapon->IsNeverUse) {
+			return(slot);
+		}
+	}
+	return(-1);
+}
+
+
+// The strength of those a mind controller takes over in a second, in hundredths. It holds only so many, and has to live with those it got.
+static int Control_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target)
+{
+	constexpr int MOST = 4;
+	constexpr int SECONDS = 15;		// How long a fight lasts for each it can hold.
+
+	int const slot = Control_Slot(type);
+	if (slot < 0 || target.RTTI == RTTI_BUILDINGTYPE || target.IsImmuneToPsionics || target.Is_Flyer() || target.IsNaval) {
+		return(0);
+	}
+	WeaponTypeClass const & weapon = *type.Get_Weapon(slot)->Weapon;
+	return(weapon.WarheadPtr->Versus(target.Armor) > 0.0 ? target.MaxStrength * 100 / SECONDS * std::clamp(weapon.Attack, 1, MOST) : 0);
+}
+
+
+// Whether it blows up a structure it walks up to.
+static bool Plants_Bombs(TechnoTypeClass const & type, TechnoTypeClass const & target)
+{
+	return(type.RTTI == RTTI_INFANTRYTYPE && static_cast<InfantryTypeClass const &>(type).IsBomber && target.RTTI == RTTI_BUILDINGTYPE && static_cast<BuildingTypeClass const &>(target).Can_Plant_C4());
+}
+
+
+// Whether it calls aircraft against a structure.
+static bool Calls_Aircraft(TechnoTypeClass const & type, TechnoTypeClass const & target)
+{
+	WeaponTypeClass const * const weapon = type.Get_Weapon(1)->Weapon;
+	return(target.RTTI == RTTI_BUILDINGTYPE && weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsAirstrike);
 }
 
 
@@ -236,6 +280,11 @@ static int Launch_Rate(TechnoTypeClass const & type, TechnoTypeClass const & tar
 	} else if (Does_Damage(weapon)) {
 		hit = static_cast<int>(weapon->Attack * std::max(1, weapon->Burst) * std::max(1, craft.MaxAmmo) * weapon->WarheadPtr->Versus(target.Armor));
 	}
+	if (!type.IsNaval) {
+		// A missile rarely meets one that moves, and hits from afar before anyone can answer.
+		int const range = std::clamp(Ground_Reach(type), 1, 16);
+		return(static_cast<int>(std::min(hit * 100LL * type.SpawnsNumber * TICKS_PER_SECOND / (std::max(0, type.SpawnReloadRate) + FLIGHT_FRAMES) * (4 + range) / (target.RTTI == RTTI_BUILDINGTYPE ? 10 : 30), 1000000LL)));
+	}
 	return(static_cast<int>(std::min(hit * 100LL * type.SpawnsNumber * TICKS_PER_SECOND / (std::max(0, type.SpawnReloadRate) + FLIGHT_FRAMES), 1000000LL)));
 }
 
@@ -261,7 +310,13 @@ int Damage_Rate(TechnoTypeClass const & type, TechnoTypeClass const & target, Mo
 	if (rate > 0 && type.IsCrusher && is_crushable) {
 		rate += target.MaxStrength * 100 / 8;
 	}
-	return(rate);
+	if (Plants_Bombs(type, target)) {
+		rate = std::max(rate, target.MaxStrength * 100 / 12);
+	}
+	if (Calls_Aircraft(type, target)) {
+		rate = std::max(rate, target.MaxStrength * 100 / 25);
+	}
+	return(std::max(rate, Control_Rate(type, target)));
 }
 
 
@@ -295,13 +350,19 @@ bool Is_Fighter(TechnoTypeClass const & type)
 	}
 	if (type.RTTI == RTTI_INFANTRYTYPE) {
 		InfantryTypeClass const & soldier = static_cast<InfantryTypeClass const &>(type);
-		if (soldier.IsEngineer || soldier.IsAgent || soldier.IsThief || soldier.IsVehicleThief || soldier.IsIvan || soldier.IsBomber || soldier.IsCivilian) {
+		if (soldier.IsEngineer || soldier.IsAgent || soldier.IsThief || soldier.IsVehicleThief || soldier.IsIvan || soldier.IsCivilian) {
 			return(false);
 		}
 	}
 	bool has_weapon = false;
 	For_Each_Weapon(type, ModeType::EITHER, [&](WeaponTypeClass const &) { has_weapon = true; });
-	return(has_weapon || Is_Launcher(type, type.Get_Weapon(0)->Weapon));
+	return(has_weapon || Is_Launcher(type, type.Get_Weapon(0)->Weapon) || Control_Slot(type) >= 0);
+}
+
+
+bool Is_Champion(TechnoTypeClass const & type)
+{
+	return(type.BuildLimit == 1 && type.RTTI != RTTI_BUILDINGTYPE);
 }
 
 

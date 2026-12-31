@@ -1,0 +1,43 @@
+; What a scripted scene changed ends with its game. In the first game the chrono step starts the chronoshift screen effect, which sets the scene's zoom and
+; takes the input, and the game is left while it runs. The second game must start at the zoom of the first game's frame 10, without the effect, and keep both.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/scene-ends-with-its-game.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 300 -Uncapped -Settings "[Skirmish]<newline>Map=XMP03T4.MAP<newline>Units=5<newline>Credits=10000<newline>Tech=10<newline>Speed=5<newline>Bases=0<newline>Crates=1<newline>Bridges=1<newline>Redeploy=1<newline>ShortGame=0<newline>SuperWeapons=0<newline>BuildOffAlly=0<newline>Slot1=0,2,0,0,0,0<newline>Slot2=4,8,1,1,0,0" -Filter "AUTOTEST (zoomlevel|carriedover)|Exception"
+0 continuelose
+10 zoomlevel
+60 chrono 200
+80 zoomlevel
+80 carriedover
+90 command Options
+90 waitgame 100000
+10 zoomlevel
+80 zoomlevel
+80 carriedover
+500 zoomlevel
+500 carriedover
+510 quit
+ui waitfor backdrop 90
+ui wait 3000
+ui waitbutton Single Player 90
+ui wait 700
+ui press Single Player
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2500
+ui click cancel
+ui wait 1500
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok

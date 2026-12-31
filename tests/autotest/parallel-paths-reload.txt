@@ -1,8 +1,7 @@
 ; Parallel path searches after a quick load: two armies hunt on a match played with ParallelPaths=yes (parallel-paths-spawn.ini)
-; and 16 path threads, the game is saved at frame 300 and loaded three times. Each load stops the path threads and the first
-; frame after it starts new ones. A new thread must wait for the next batch; one that searched at once, before its pathfinder
-; was set up and while the main thread filled the requests, crashed a second mission started in one session (28 Nov 2026).
-; Such a thread logs "PATHAHEAD worker woke with no batch running".
+; and 16 path threads, the game is saved at frame 300 and loaded three times. Each load drops the pathfinders and the first
+; frame after it makes new ones, for the threads that helped before (HelperThreadsClass). A thread must search only while a batch runs; one that searched at once,
+; before its pathfinder was set up and while the main thread filled the requests, crashed a second mission started in one session (28 Nov 2026).
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent32 -Script src-agent32/tests/autotest/parallel-paths-reload.txt -Map XMP08T2.MAP -AIPlayers 3 -SpawnIni src-agent32/tests/autotest/parallel-paths-spawn.ini -Settings "[Options]`nPathThreads=16" -Seconds 300 -Uncapped -Filter "Parallel path|PATHAHEAD|LOADING GAME|AUTOTEST quit|Exception"
 ; Expected: four "Parallel path searches on" lines, one before the save and one after each load, then the quit, no PATHAHEAD line and no Exception.
 200 houseunit APOC@Russians 62 93

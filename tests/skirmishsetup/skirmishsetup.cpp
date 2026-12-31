@@ -13,7 +13,9 @@
 // hold falls back to Random, and clashing colors or starts are resolved. Needs no game data.
 
 #include "ui/screens/skirmish/uiskirmish.h"
+#include "ui/uimappins.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -110,7 +112,7 @@ UISkirmishPresenterClass Restore(int start_spots, char const * const (&texts)[UI
 
 
 char const * const FOUR_PLAYERS[UI_SKIRMISH_MAX_SLOTS] = {
-	"0,-1,0,0,0,0,0", "3,11,1,2,1,0,1", "4,10,2,3,1,0,0", "2,-1,3,4,2,0,1", "", "", "", "",
+	"0,-1,0,0,0,0,0,-1", "3,11,1,2,1,0,1,-1", "4,10,2,3,1,0,0,-1", "2,-1,3,4,2,0,2,1", "", "", "", "",
 };
 
 }
@@ -143,14 +145,14 @@ int main(void)
 	{
 		char const * texts[UI_SKIRMISH_MAX_SLOTS] = {"0,-1,0,0,0,0", "3,77,1,2,1,0", "", "", "", "", "", ""};
 		UISkirmishPresenterClass presenter = Restore(4, texts);
-		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,-1,1,2,1,0,0", "a country that is gone becomes Random");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,-1,1,2,1,0,0,-1", "a country that is gone becomes Random");
 	}
 
 	// A start the map does not have becomes Random.
 	{
 		char const * texts[UI_SKIRMISH_MAX_SLOTS] = {"0,-1,0,0,0,0", "3,11,1,9,1,0", "", "", "", "", "", ""};
 		UISkirmishPresenterClass presenter = Restore(4, texts);
-		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,11,1,0,1,0,0", "a start the map lacks becomes Random");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 1) == "3,11,1,0,1,0,0,-1", "a start the map lacks becomes Random");
 	}
 
 	// A kind outside the list is held at the last kind.
@@ -210,7 +212,13 @@ int main(void)
 		Check(presenter.State.Slots[0].Start == 0 && presenter.State.Slots[0].Team == 0 && !presenter.State.Slots[0].Playing,
 			"a spectator keeps no start or team");
 		Check(presenter.State.Slots[0].ColorName == "Spectator" && presenter.State.Slots[0].Swatch.empty(), "a spectator's row shows no colour");
-		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0,0", "a spectator is not remembered for the next lobby");
+		Check(UI_Skirmish_Slot_Text(presenter.State, 0) == "0,-1,0,0,0,0,0,-1", "a spectator is not remembered for the next lobby");
+		unsigned int const free_color = Player_Color_From_RGB(RGBClass(10, 200, 90));
+		presenter.State.Slots[0].Custom = free_color;
+		presenter.State.Slots[1].Custom = free_color;
+		presenter.Execute(UIIntent{"pickopen", 1, ""});
+		presenter.Execute(UIIntent{"pickok", 0, ""});
+		Check(!presenter.State.Picker.Open && presenter.State.Slots[1].Custom != 0, "the hidden color of a spectator bars nobody from a color");
 		presenter.Execute(UIIntent{"ok", 0, ""});
 		Check(presenter.Choice == UI_SKIRMISH_START && presenter.State.Notice.empty(), "three computers on two teams can start with a spectator");
 
@@ -242,6 +250,15 @@ int main(void)
 		presenter.State.Layout.ForceBases = false;
 		presenter.Execute(UIIntent{"bases", 0, ""});
 		Check(!presenter.State.Bases, "the bases switch works in another mode");
+	}
+
+	// A pin stands on the centre of its start cell, so the pins of two starts that mirror each other mirror each other too.
+	{
+		UIMapPinSpot const left = UI_Map_Pin_Spot(1, 60, 90, 100, 2, 4, 96, 92);
+		UIMapPinSpot const right = UI_Map_Pin_Spot(2, 90, 60, 100, 2, 4, 96, 92);
+		Check(std::fabs(left.X - 33.0f / 96.0f) < 0.0001f, "a pin stands on the centre of its cell across");
+		Check(std::fabs(left.Y - 21.0f / 92.0f) < 0.0001f, "a pin stands on the centre of its cell down");
+		Check(std::fabs(left.X + right.X - 1.0f) < 0.0001f && left.Y == right.Y, "mirrored starts have mirrored pins");
 	}
 
 	std::printf("skirmishsetup: %d checks, %d failures\n", Checked, Failures);

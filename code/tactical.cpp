@@ -5337,17 +5337,24 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 
 
 /// <summary>
-/// Draws the timer list on the screen surface, the first line lowest.
+/// Draws the timer list on the screen surface, the first line lowest. In the modern interface each line has a dark plate
+/// behind it, in the color of the panel's wells, so it reads over light ground.
 /// </summary>
 void Tactical::Draw_Super_Timers(void)
 {
 	Rect const screen = LogicalSurface->Get_Rect();
 	SuperTimerLayout const layout = Super_Timer_Layout();
 	TextPrintType const align = layout.Right ? TPF_RIGHT : TextPrintType(0);
+	bool const has_plates = Modern_Interface();
 	int line = 0;
 	for (SuperTimerLine const & timer : Super_Timer_Lines()) {
 		int const x = layout.Right ? screen.Width - layout.Inset : layout.Inset;
 		Point2D const at(x, screen.Height - layout.Bottom - layout.LineHeight * (line + 1));
+		if (has_plates) {
+			int const width = Font_From_TPF(TPF_EFNT)->String_Pixel_Width(timer.Text.c_str());
+			Rect const plate(layout.Right ? x - width - HUD_TIP_PADDING : x - HUD_TIP_PADDING, at.Y, width + HUD_TIP_PADDING * 2, layout.LineHeight);
+			LogicalSurface->Fill_Rect(Intersect(plate, screen), DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+		}
 		Simple_Text_Print(timer.Text.c_str(), *LogicalSurface, screen, at, timer.Scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
 		line++;
 	}
@@ -5435,6 +5442,16 @@ static void End_Chrono_Screen_Effect(void)
 		Unlock_Scenario_Input();
 		Release_Scene_View_Zoom();
 	}
+}
+
+
+/// <summary>
+/// Drops an effect that is still running when its scenario is cleared. The input lock and the zoom go with the scenario.
+/// </summary>
+void Forget_Chrono_Screen_Effect(void)
+{
+	ChronoLockedInput = false;
+	End_Chrono_Screen_Effect();
 }
 
 

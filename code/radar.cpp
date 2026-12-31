@@ -92,6 +92,7 @@
 #include "draw.h"
 #include "audio/audioengine.h"
 #include "autotest.h"
+#include "building.h"
 #include "dsurface.h"
 #include "font.h"
 #include "gapshroud.h"
@@ -403,6 +404,15 @@ void RadarClass::Apply_Screen_Size(void)
 }
 
 
+// A structure keeps the radar position it was placed with, so it is measured again when the radar picture changes.
+void RadarClass::Place_Structure_Blips(void)
+{
+	for (int i = 0; i < Buildings.Count(); i++) {
+		Buildings[i]->RadarPos = Coord_To_Radar_Pixel(Buildings[i]->PositionCoord, false);
+	}
+}
+
+
 /// <summary>
 /// Builds the radar picture again for the surface the radar now draws on, and tracks every object that was tracked at its
 /// place in the new picture.
@@ -426,6 +436,7 @@ void RadarClass::Refit_Radar(void)
 	for (TechnoClass * techno : tracked) {
 		techno->IsRadarTracked = false;
 	}
+	Place_Structure_Blips();
 
 	Rect const surface_rect = RadarSurface->Get_Rect();
 	for (TechnoClass * techno : tracked) {
@@ -2185,10 +2196,8 @@ void RadarClass::Post_Load_Radar_Fixup(void)
 	PixelStack.Clear();
 	for (int i = 0; i < Technos.Count(); i++) {
 		Technos[i]->IsRadarTracked = false;
-		if (Technos[i]->RTTI == RTTI_BUILDING) {
-			Technos[i]->RadarPos = Coord_To_Radar_Pixel(Technos[i]->PositionCoord, false);
-		}
 	}
+	Place_Structure_Blips();
 	RadarEventClass::Refit_All(1.0f);
 	End_Movies();
 }
@@ -2769,6 +2778,19 @@ void RadarClass::Toggle_Radar(bool on)
 			Radar_Activate(1);
 		}
 	}
+}
+
+
+/// <summary>
+/// Shows the radar map at once, without the opening animation and its sound.
+/// </summary>
+void RadarClass::Show_Map_Now(void)
+{
+	DoesRadarExist = true;
+	RadarMode = RMODE_TACTICAL;
+	RadarState = RSTATE_ACTIVE;
+	RadarAnimFrame = MAX_RADAR_FRAMES;
+	Complete_Radar_Refresh();
 }
 
 

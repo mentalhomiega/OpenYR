@@ -48,6 +48,7 @@
 #include "spawner.h"
 #include "spawnpeers.h"
 #include "statehash.h"
+#include "rulescheck.h"
 #include "rulesreload.h"
 
 #include "_command.h"
@@ -251,6 +252,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <crtdbg.h>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
@@ -2212,9 +2214,9 @@ static HouseClass * Named_House(std::string name)
 
 // The trigger and the first object a tagtype step attached its tag to, which trigaction hands to the action.
 static TriggerClass * TaggedTrigger = NULL;
+static TechnoClass * TaggedObject = NULL;
 // The actions that the trigger of the next tagevent step gets, set by a tagactions step.
 static std::string TagActions = "0";
-static TechnoClass * TaggedObject = NULL;
 
 // TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
 static TriggerClass * Live_Tagged_Trigger(void)
@@ -2437,14 +2439,14 @@ static void Trigger_Coverage_Step(StepType const &)
 }
 
 
-// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone and waitreplay pause the script until their condition
+// Wait steps: waitcell, waittrigger, waitowns, waitlocal, waitgone, waitreplay and waitgame pause the script until their condition
 // holds, or until their timeout passes. Their words are the line's frame and command, then the
 // arguments: see the wait functions below for each one's word positions.
 
 // The wait commands, each with the fewest words its line needs and the word that holds its timeout. waitcell and
 // waitgone are: frame, command, TypeID, x, y, then radius and timeout. waittrigger is: frame, command, trigger, timeout.
 // waitowns is: frame, command, house, TypeID, count, timeout. waitlocal is: frame, command, index, value, timeout.
-// waitreplay is: frame, command, timeout.
+// waitreplay and waitgame are: frame, command, timeout.
 struct WaitLayout
 {
 	char const * Command;
@@ -2459,6 +2461,7 @@ static WaitLayout const Wait_Layouts[] = {
 	{"waitowns", 5, 5},
 	{"waitlocal", 4, 4},
 	{"waitreplay", 2, 2},
+	{"waitgame", 2, 2},
 };
 
 
@@ -2654,7 +2657,17 @@ bool Wait_Met(std::vector<std::string> const & words)
 	if (command == "waitreplay") {
 		return(Replay_Is_Playing());
 	}
+	if (command == "waitgame") {
+		return(Frame < WaitBegan);
+	}
 	return(false);
+}
+
+
+// Is the step at the front a waitgame that has begun? The frames of the new game are lower than its own.
+bool Is_Next_Game_Awaited(void)
+{
+	return(Next < Steps.size() && WaitChecked == Next && Steps[Next].Command == "waitgame");
 }
 
 
@@ -2670,7 +2683,9 @@ bool Wait_Over(StepType const & step)
 		return(false);
 	}
 	int const end = met ? Frame : start + timeout;
-	WaitShift = end - step.Frame;
+	// The lines after a waitgame count from the start of the new game.
+	bool const is_new_game = met && step.Command == "waitgame";
+	WaitShift = is_new_game ? 0 : end - step.Frame;
 	if (met) {
 		DebugString("AUTOTEST wait done at frame %d: %s\n", end, step.Line.c_str());
 	} else {
@@ -7781,6 +7796,30 @@ static void Rule_Step(StepType const & step)
 }
 
 
+// iniwait: waits until the INI checks that run in the background ([IniCheck] BackgroundInTests=yes) have ended.
+static void Iniwait_Step(StepType const &)
+{
+	HangWatchLoadScope const no_hang_report;
+	Wait_For_Checks();
+	DebugString("AUTOTEST   iniwait: the checks have ended\n");
+}
+
+
+// rulevalue <key>: logs that value of the rules in force.
+static void Rulevalue_Step(StepType const & step)
+{
+	if (stricmp(step.Argument.c_str(), "TiberiumSpreadFix") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), (int)Rule->IsTiberiumSpreadFix);
+	} else if (stricmp(step.Argument.c_str(), "EffectsOverBuildings") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->EffectsOverBuildingsForce);
+	} else if (stricmp(step.Argument.c_str(), "KeepMoviesPlaying") == 0) {
+		DebugString("AUTOTEST   rulevalue %s=%d\n", step.Argument.c_str(), Rule->KeepMoviesPlayingForce);
+	} else {
+		DebugString("AUTOTEST   rulevalue %s: unknown\n", step.Argument.c_str());
+	}
+}
+
+
 // disguise <TypeID>: every computer-owned soldier of that type disguises as the player's AlliedDisguise soldier.
 static void Disguise_Step(StepType const & step)
 {
@@ -11041,7 +11080,7 @@ static void Aiknows_Step(StepType const & step)
 }
 
 
-// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
+// computerai [Classic|Improved|Advanced]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();
@@ -11713,6 +11752,9 @@ static void Gpumemory_Step(StepType const & step)
 // goes to the GPU, and logs a GPU_LAYER line with the pixels that differ.
 static void Layercheck_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass would be compared before the
+	// software's layer is made whole.
+	GpuMap_Drop();
 	GpuLayer_Request_Check();
 }
 
@@ -11721,6 +11763,8 @@ static void Layercheck_Step(StepType const &)
 // from uploads until the next whole redraw.
 static void Layerdrop_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass draws from the record that ends here.
+	GpuMap_Drop();
 	GpuLayer_Invalidate("the layerdrop step");
 }
 
@@ -11832,6 +11876,30 @@ static void Zoom_Step(StepType const & step)
 static void Viewstate_Step(StepType const &)
 {
 	Shellmap_Log_View();
+}
+
+
+// carriedover: logs what an earlier game or a lobby of this run could leave behind for the game that runs now.
+static void Carriedover_Step(StepType const &)
+{
+	int unmeasured = 0;
+	for (int index = 0; index < AnimTypes.Count(); index++) {
+		AnimTypeClass const & type = *AnimTypes[index];
+		if (type.IsNewTheater && type.ImageData != NULL && type.LoopEnd == 0) {
+			unmeasured++;
+		}
+	}
+	int misplaced = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		if (!building.IsInLimbo && building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, false)
+			&& building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, true)) {
+			misplaced++;
+		}
+	}
+	DebugString("AUTOTEST carriedover frame %d: misplaced blips %d, order lines %d, unmeasured animations %d, chrono effect %d, superweapons %d, build off ally %d, "
+		"bases %d, game speed %d\n", Frame, misplaced, std::max((int)TechnoClass::ActionLineTimer.Value(), 0), unmeasured, Chrono_Screen_Effect_Is_Running() ? 1 : 0,
+		Session.Options.SWAllowed ? 1 : 0, Session.Options.BuildOffAlly ? 1 : 0, Session.Options.Bases ? 1 : 0, Options.GameSpeed);
 }
 
 
@@ -12364,6 +12432,36 @@ static void Statedump_Step(StepType const & step)
 }
 
 
+// globals <path>: writes the program's variables, as compare_globals.py reads them: the base address and the number of sections, then
+// each writable section of the program file as its place, its size and its bytes. Two games that start the same hold the same values.
+static void Globals_Step(StepType const & step)
+{
+	bool written = false;
+#ifdef _WIN32
+	std::uint8_t const * const base = reinterpret_cast<std::uint8_t const *>(GetModuleHandle(NULL));
+	IMAGE_NT_HEADERS const * const headers = reinterpret_cast<IMAGE_NT_HEADERS const *>(base + reinterpret_cast<IMAGE_DOS_HEADER const *>(base)->e_lfanew);
+	std::vector<IMAGE_SECTION_HEADER const *> sections;
+	for (int index = 0; index < headers->FileHeader.NumberOfSections; index++) {
+		IMAGE_SECTION_HEADER const * const section = IMAGE_FIRST_SECTION(headers) + index;
+		if ((section->Characteristics & IMAGE_SCN_MEM_WRITE) != 0) {
+			sections.push_back(section);
+		}
+	}
+	std::ofstream out(step.Argument, std::ios::binary);
+	std::uint64_t const head[] = {reinterpret_cast<std::uintptr_t>(base), sections.size()};
+	out.write(reinterpret_cast<char const *>(head), sizeof(head));
+	for (IMAGE_SECTION_HEADER const * section : sections) {
+		std::uint64_t const place[] = {section->VirtualAddress, section->Misc.VirtualSize};
+		out.write(reinterpret_cast<char const *>(place), sizeof(place));
+		out.write(reinterpret_cast<char const *>(base + section->VirtualAddress), section->Misc.VirtualSize);
+	}
+	out.flush();
+	written = out.good();
+#endif
+	DebugString("AUTOTEST globals frame %d %s: %s\n", Frame, step.Argument.c_str(), written ? "written" : "failed");
+}
+
+
 // Collects a save in parts and logs how long the game waited for it.
 static void Time_Collected_Save(void)
 {
@@ -12853,13 +12951,20 @@ static void Stall_Step(StepType const & step)
 
 
 // stallbusy <ms>: a stall of the main thread while it and three helpers allocate memory and load a module without a pause, so that one of them
-// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks.
+// nearly always holds the lock of the heap or the loader. The watchdog's report must not depend on those locks. The stall goes on past <ms>
+// until the report is finished, for two minutes at most.
 static void Stallbusy_Step(StepType const & step)
 {
 	DebugString("AUTOTEST stallbusy %s\n", step.Argument.c_str());
+	unsigned int const reports = HangWatchReports.load();
 	ULONGLONG const end = GetTickCount64() + std::max(0, step.Argument_Int());
-	auto const work = [end](void) {
-		while (GetTickCount64() < end) {
+	ULONGLONG const last = std::max(end, GetTickCount64() + 120000);
+	auto const is_over = [=](void) {
+		ULONGLONG const now = GetTickCount64();
+		return(now >= last || (now >= end && HangWatchReports.load() != reports));
+	};
+	auto const work = [&is_over](void) {
+		while (!is_over()) {
 			std::vector<std::unique_ptr<char[]>> blocks;
 			for (int index = 0; index < 200; index++) {
 				blocks.push_back(std::make_unique<char[]>(16 + index * 200));
@@ -12877,7 +12982,7 @@ static void Stallbusy_Step(StepType const & step)
 	for (std::thread & helper : helpers) {
 		helper.join();
 	}
-	DebugString("AUTOTEST stallbusy ends\n");
+	DebugString("AUTOTEST stallbusy ends, the watchdog's report is %s\n", HangWatchReports.load() != reports ? "finished" : "not finished");
 }
 
 
@@ -12929,6 +13034,10 @@ static void Orphanload_Step(StepType const & step)
 	Swizzler.Fail_Next_Resolve();
 	loaded = LoadOptionsClass().Load_File(file.c_str());
 	DebugString("AUTOTEST orphanload: broken load %s, unplayable %d\n", loaded ? "succeeded" : "failed", Load_Left_Game_Unplayable() ? 1 : 0);
+	// With "drawers", the animation drawers the broken load noted are counted. None may wait for the next load.
+	if (step.Argument == "drawers") {
+		DebugString("AUTOTEST orphanload: %d animation drawers left\n", AnimClass::Loaded_Drawer_Count());
+	}
 	// With "again", a third load must clear what the failed one left and succeed.
 	if (step.Argument == "again") {
 		loaded = LoadOptionsClass().Load_File(file.c_str());
@@ -13676,6 +13785,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"damageany", Damage_Any_Step},
 		{"hollow", Hollow_Step},
 		{"rule", Rule_Step},
+		{"rulevalue", Rulevalue_Step},
+		{"iniwait", Iniwait_Step},
 		{"disguise", Disguise_Step},
 		{"disguiseas", Disguiseas_Step},
 		{"action", [](StepType const & step) {Action_Probe(step, false);}},
@@ -13881,6 +13992,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"skipscore", Skipscore_Step},
 		{"lansession", Lansession_Step},
 		{"zoomlevel", Zoomlevel_Step},
+		{"carriedover", Carriedover_Step},
 		{"gpumemory", Gpumemory_Step},
 		{"layercheck", Layercheck_Step},
 		{"layerdrop", Layerdrop_Step},
@@ -13928,6 +14040,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"saveparts", Saveparts_Step},
 		{"savetime", Savetime_Step},
 		{"statedump", Statedump_Step},
+		{"globals", Globals_Step},
 		{"typecrc", Typecrc_Step},
 		{"hashparts", Hashparts_Step},
 		{"perflog", Perflog_Step},
@@ -13987,8 +14100,8 @@ void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
-	// A network game with no other player, such as one the lansession step makes, cannot fall out of sync.
-	bool const has_peers = Network_Game() && Session.Players.Count() > 1;
+	// A network game with no other player, such as one the lansession step makes or the replay of a match, cannot fall out of sync.
+	bool const has_peers = Session.Has_Peers() && Session.Players.Count() > 1;
 	if (AutoTest_Step_Refused(step.Command, has_peers, Peers_Harness_Agreed())) {
 		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;
@@ -14497,7 +14610,7 @@ static void Add_UI_Script_Line(char const * line)
 static bool Takes_Rest_Of_Line(char const * command)
 {
 	static std::set<std::string_view> const names = {"rules", "uimd", "art", "pcxcameo", "truecolourdir", "exportshape", "exportpal", "teamini",
-		"searchdir", "statedump", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
+		"searchdir", "statedump", "globals", "extract", "log", "beacontext", "wintype", "key", "winkey", "hold", "release", "cameopress",
 		"binding", "scheme", "missiontext", "glyphs", "watchlive", "hirestage", "framedump"};
 	return(names.contains(command));
 }
@@ -14690,6 +14803,17 @@ bool AutoTest_Run_Line(std::string const & line)
 }
 
 
+// A failed assertion of a Debug build goes to stderr and into a crash report. The C runtime would show a message box and wait for an answer.
+static void Report_Assertions_Without_A_Box(void)
+{
+	_set_error_mode(_OUT_TO_STDERR);
+	for (int kind : {_CRT_ERROR, _CRT_ASSERT}) {
+		_CrtSetReportMode(kind, _CRTDBG_MODE_FILE);
+		_CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
+	}
+}
+
+
 /// <summary>
 /// Reads a test script and turns unattended mode on. Steps are played in file order.
 /// </summary>
@@ -14701,6 +14825,7 @@ bool AutoTest_Load(char const * filename)
 		return(false);
 	}
 	Active = true;
+	Report_Assertions_Without_A_Box();
 	return(true);
 }
 
@@ -14806,7 +14931,7 @@ void AutoTest_Frame(void)
 		std::exit(0);
 	}
 	Advance_Right_Drag();
-	while (Next < Steps.size() && Steps[Next].Frame + WaitShift <= Frame) {
+	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {

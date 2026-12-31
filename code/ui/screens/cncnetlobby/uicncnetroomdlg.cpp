@@ -505,6 +505,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		LobbyChoiceType const & Lobby_Choice(void) const { return(TheRoom.Is_Host() ? HostLobbyChoice : GuestLobby); }
 		void Own_Setup(int side, int color, int start, int team);
 		int Playing_Count(void) const;
+		int Match_Size(void) const { return(Playing_Count() + Session.Options.AIPlayers); }
 		std::string Start_Note(CnCNetRoomPlayerType const * self, bool map_ready) const;
 		std::string Force_Block(void) const;
 		std::string Map_Block(void) const;
@@ -780,7 +781,7 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	Session.ComputerSeats = CnCNet_Computer_Seats(values);
 	options.UnitCount = CnCNet_Option_Number(values, CNCNET_OPTION_UNIT_COUNT, options.UnitCount, CNCNET_MIN_UNIT_COUNT, CNCNET_MAX_UNIT_COUNT);
 	BuildLevel = CnCNet_Option_Number(values, CNCNET_OPTION_TECH_LEVEL, BuildLevel, CNCNET_MIN_TECH_LEVEL, MPLAYER_BUILD_LEVEL_MAX);
-	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Rule->MPMaxMoney));
+	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Lobby_Rules().MPMaxMoney));
 
 	std::string const before = GuestLobby.To_Text();
 	GuestLobby = LobbyChoiceType();
@@ -947,7 +948,6 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.AutoStartDue = state.CanGo && TheRoom.Auto_Start_Due();
 
 	state.RoomTitle = Setup.RoomName.empty() ? (TheRoom.Is_Host() ? Setup.Nick : Setup.HostNick) + "'s game" : Setup.RoomName;
-	state.RoomChannel = TheRoom.Channel();
 	state.RoomTip = "Room channel " + TheRoom.Channel();
 	state.StartNote = Start_Note(self, map_ready);
 	state.LeaveLabel = TheRoom.Is_Host() ? "Close Room" : "Leave Room";
@@ -1111,7 +1111,7 @@ bool CnCNetRoomServiceClass::Fill_Map_Status(UINetLobbyState & state)
 			map_ready = false;
 		}
 	}
-	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
+	if (Match_Size() > Map_Player_Limit()) {
 		state.MapName += " (holds " + std::to_string(Map_Player_Limit()) + " players)";
 	}
 	if (PreviewMap != Session.ScenarioFileName) {
@@ -1225,10 +1225,10 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 	if (!TheRoom.Sides_Note().empty()) {
 		return(TheRoom.Sides_Note());
 	}
-	if (Playing_Count() + Session.Options.AIPlayers == 0) {
+	if (Match_Size() == 0) {
 		return("Nobody is set to play. Put a player on a side, or add a computer player.");
 	}
-	if (Playing_Count() + Session.Options.AIPlayers > Map_Player_Limit()) {
+	if (Match_Size() > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or start more on open ground with Extra Seats in the game options.");
 	}
 	return(TheRoom.Auto_Start() ? "Everyone is ready. The game starts now." : "Everyone is ready. Press Start.");
@@ -1503,7 +1503,7 @@ std::string CnCNetRoomServiceClass::Map_Block(void) const
 
 bool CnCNetRoomServiceClass::Seats_Fit(void) const
 {
-	return(Map_Block().empty() && Playing_Count() + Session.Options.AIPlayers > 0 && Playing_Count() + Session.Options.AIPlayers <= Map_Player_Limit()
+	return(Map_Block().empty() && Match_Size() > 0 && Match_Size() <= Map_Player_Limit()
 		&& TheRoom.Sides_Note().empty());
 }
 
@@ -1771,7 +1771,7 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	char policy[32];
 	ConfigINI.Get_String("CnCNet", "TimingPolicy", "Adaptive", policy, sizeof(policy));
 	bool const adaptive = _stricmp(policy, "Gamemd") != 0;
-	CnCNetRuleLimitsType const limits{Rule->MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
+	CnCNetRuleLimitsType const limits{Lobby_Rules().MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
 	CnCNetLobbyLaunchType const lobby = Lobby_Launch(options, match);
 	if (!lobby.Mode.empty()) {
 		DebugString("[CnCNet] Match in the declared game mode %s with %d launch keys.\n", lobby.Mode.c_str(), static_cast<int>(lobby.Keys.size()));

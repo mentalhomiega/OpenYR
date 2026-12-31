@@ -1,0 +1,40 @@
+; A lobby offers the defaults of the rules files, not those of the map played last. The mission of the match-leftovers mod has a [MultiplayerDialogSettings] of
+; its own with other money, units, tech level, speed and switches. The skirmish lobby is opened before the mission and after it, and the two "AUTOTEST lobby"
+; blocks must be the same.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/lobby-defaults-after-mission.txt -Menus -MenuStyle Modern -Mods src-agent129/tests/autotest/match-leftovers -Width 1280 -Height 720 -Seconds 240 -Settings "[Options]<newline>SyncLog=no" -Filter "AUTOTEST lobby|Exception"
+0 continuelose
+ui waitfor backdrop 90
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click cancel
+ui waitbutton Campaign 60
+ui wait 1000
+ui press Campaign
+ui waitfor missions 60
+ui wait 1000
+ui choose Leftovers test
+ui wait 800
+ui press Start
+ui waitfor more 60
+ui briefing
+30 command Options
+ui waitfor abort 120
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop
+ui wait 2000
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui quit

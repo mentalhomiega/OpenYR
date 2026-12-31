@@ -12,6 +12,7 @@
 #include "slowdraw.h"
 
 #include "dbgprint.h"
+#include "ftimer.h"
 
 #include <algorithm>
 #include <cmath>
@@ -24,7 +25,6 @@
 bool Slow_Draw_On = false;
 
 // Declared here and not through globals.h, so the perfstat test harness can compile this unit.
-extern int Frame;
 
 
 namespace {

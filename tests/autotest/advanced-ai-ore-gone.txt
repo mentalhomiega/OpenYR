@@ -1,0 +1,18 @@
+; The advanced Computer AI finds that no ore is left on the map, builds no refinery or harvester any more, and sells its third and second refinery (GAREFN)
+; and a power plant (GAPOWR) for a last army once its money is gone.
+; Expected with ComputerAI=Advanced: "has no ore left" once, "sells GAREFN for its army" twice, and one GAREFN in the census.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-ore-gone.txt -AICountries 0 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* ore left|for its army|GAREFN|Exception"
+5 rules advanced-ai-ore-gone.ini
+10 command CenterBase
+20 reveal
+100 enemy GAREFN 58 96
+101 enemy GAREFN 58 101
+102 enemy GAREFN 58 106
+103 enemy GAWEAP 64 96
+104 enemy GAWEAP 64 101
+105 enemy GAPILE 64 106
+106 enemy GAPOWR 68 96
+107 enemy GAPOWR 68 99
+108 enemy GAPOWR 68 102
+9000 census
+9010 quit

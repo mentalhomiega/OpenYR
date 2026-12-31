@@ -1385,6 +1385,14 @@ void MessageListClass::Place_Labels(void)
 }
 
 
+// Prints a line once more without its background. A line is lower than its letters are high, so the background of the line below
+// it has covered the tails of its letters.
+static void Print_Letters_Again(TextLabelClass const & label)
+{
+	Conquer_Clip_Text_Print(label.Text, *LogicalSurface, LogicalSurface->Get_Rect(), Point2D(label.X, label.Y), ColorSchemes[label.Color], TBLACK, label.Style, label.PixWidth);
+}
+
+
 /***************************************************************************
  * MessageListClass::Draw -- draws messages                                *
  *                                                                         *
@@ -1425,6 +1433,12 @@ void MessageListClass::Draw(void)
 	}
 	if (MessageList) {
 		MessageList->Draw_All();
+		if (IsEdit && AdjustEdit) {
+			Print_Letters_Again(*EditLabel);
+		}
+		for (GadgetClass const * gadg = MessageList; gadg->Get_Next() != NULL; gadg = (GadgetClass const *)gadg->Get_Next()) {
+			Print_Letters_Again(*(TextLabelClass const *)gadg);
+		}
 	}
 
 }	// end of Draw

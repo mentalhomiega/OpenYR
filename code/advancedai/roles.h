@@ -63,6 +63,8 @@ int Blast_Reach(TechnoTypeClass const & type);
 
 // Whether the type can be ordered into a battle: it moves by itself, and has a weapon that does ordinary damage.
 bool Is_Fighter(TechnoTypeClass const & type);
+// Whether the rules allow a house only one of it, as with a hero.
+bool Is_Champion(TechnoTypeClass const & type);
 
 // Whether the type moves over land and water alike by itself.
 bool Crosses_Water(TechnoTypeClass const & type);

@@ -1,0 +1,24 @@
+; Cancel and Start in the modern LAN room keep their place when the note above them comes and goes.
+; Expected: the box lines of cancel and go are the same before and after Add Computer, which clears the note.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/lan-room-buttons-stay.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "AUTOTEST text|UISCRIPT   box|no such|Exception"
+ui waitfor backdrop
+ui wait 3000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor side0 60
+ui wait 1500
+ui text #startnote
+ui box cancel
+ui box go
+ui click addcomputer
+ui wait 1500
+ui text #startnote
+ui box cancel
+ui box go
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit
