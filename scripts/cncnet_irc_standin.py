@@ -569,6 +569,7 @@ async def main():
     parser.add_argument('--guest-chat', default='', help='a line the joining guest bot says once in each room it is seated in')
     parser.add_argument('--guest-team', type=int, default=None, help='the team, from 0, the joining guest bot asks the host for before it gets ready')
     parser.add_argument('--guest-colour', type=int, default=None, help='the colour the hosting bot seats a joining player with (-1 is Random); the next free one when unset')
+    parser.add_argument('--guests', type=int, default=1, help='how many joining guest bots there are; those past the first have long names')
     args = parser.parse_args()
     global CUT_LINES
     CUT_LINES = args.cut_lines
@@ -597,6 +598,9 @@ async def main():
     if args.openyr_build and args.room_password:
         bots.append(OpenYRHostBot(server, 'Eva_Host', args.game_version, args.openyr_build, args.room_password, args.guest_colour))
         bots.append(OpenYRGuestBot(server, 'Dasha_Guest', args.game_version, args.openyr_build, args.room_password, args.guest_chat, args.guest_team))
+        for number in range(2, args.guests + 1):
+            # 15 characters, the longest name the game sends, most of them wide.
+            bots.append(OpenYRGuestBot(server, 'WM_Commander_%02d' % number, args.game_version, args.openyr_build, args.room_password))
     server.bots = bots
     print('CnCNet stand-in listening on 127.0.0.1:%d with %d bots' % (args.port, len(bots)), flush=True)
     async with listener:
