@@ -9057,9 +9057,7 @@ void TechnoClass::Spring_Kill_Events(bool credited)
 /// <param name="house">The house credited with the kill when no object is, or NULL.</param>
 void TechnoClass::Spring_Destroyed_By_House(TechnoClass * source, HouseClass const * house)
 {
-	if (IsActive && Tag != NULL && Tag->Has_Event(TEVENT_DESTROYED_BY_HOUSE)) {
-		Tag->Spring(TEVENT_DESTROYED_BY_HOUSE, this, CELL_NONE, false, source, house);
-	}
+	Spring_Tag_If_Waiting(*this, TEVENT_DESTROYED_BY_HOUSE, source, house);
 }
 
 
