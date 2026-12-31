@@ -1359,6 +1359,10 @@ void Clear_Scenario(void)
 
 	Scen->UniqueID = 1000 * 1000;
 
+	// The objects of the game taken down draw random numbers as they go. The next game already has its seed, so its
+	// numbers are put back once they are gone.
+	Random2Class const random = Scen->RandomNumber;
+
 	PlayerPtr = NULL;
 	Watch_View_Reset();
 	Watch_Stats_Reset();
@@ -1440,6 +1444,8 @@ void Clear_Scenario(void)
 
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
+
+	Scen->RandomNumber = random;
 
 	/*
 	**	Call everyone's Init routine, except the Map's; for the Map, only call
