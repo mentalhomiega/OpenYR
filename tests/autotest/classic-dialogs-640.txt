@@ -1,0 +1,50 @@
+; The in-game dialogs of the classic menu style at 640x480, the smallest frame: each frame and its last button stay inside the window.
+; Expected: every "inside" line ends in 1.
+; Regress: uncut the ui steps go on after the last frame step
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/classic-dialogs-640.txt -Campaign -Map ALL01UMD.MAP -Width 640 -Height 480 -Seconds 90 -MenuStyle Classic -Filter "AUTOTEST inside|UISCRIPT|Exception"
+ui wait 3000
+ui command Options
+ui waitfor resume 20
+ui wait 700
+ui inside reveal
+ui click controls
+ui waitfor footer-ok 20
+ui wait 1500
+ui inside reveal
+ui inside footer-reset
+ui inside footer-ok
+ui shot dialogs-640-options
+ui click sound
+ui waitfor footer-ok 20
+ui wait 1500
+ui inside reveal
+ui inside footer-ok
+ui click footer-cancel
+ui waitfor keyboard 20
+ui wait 1500
+ui click keyboard
+ui waitfor export 20
+ui wait 1500
+ui inside reveal
+ui inside footer-cancel
+ui inside footer-ok
+ui shot dialogs-640-keyboard
+ui key escape
+ui waitfor footer-cancel 20
+ui wait 1500
+ui click interface
+ui waitfor hud-footer 20
+ui wait 1500
+ui inside hudpanel
+ui inside footer-reset
+ui inside footer-ok
+ui shot dialogs-640-interface
+ui click footer-cancel
+ui wait 1500
+ui click footer-cancel
+ui waitfor resume 20
+ui wait 700
+ui click keys
+ui wait 1500
+ui inside reveal
+ui quit

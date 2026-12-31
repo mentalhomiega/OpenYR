@@ -1,0 +1,125 @@
+; The advanced Computer AI covers its construction yard (GACNST, near 51,96) with the Force Shield (ForceShieldSpecial) when the yard is badly damaged and
+; five tanks of the player (HTNK) stand at it. The house has no structure for this power and loses it at once, so it is granted again and again.
+; Expected with ComputerAI=Advanced: "aims a superweapon of kind 7" at the yard after frame 700, and none before.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-force-shield.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* aims|Exception"
+10 command CenterBase
+20 reveal
+430 grantai ForceShieldSpecial
+432 grantai ForceShieldSpecial
+434 grantai ForceShieldSpecial
+436 grantai ForceShieldSpecial
+438 grantai ForceShieldSpecial
+440 grantai ForceShieldSpecial
+442 grantai ForceShieldSpecial
+444 grantai ForceShieldSpecial
+446 grantai ForceShieldSpecial
+448 grantai ForceShieldSpecial
+450 grantai ForceShieldSpecial
+452 grantai ForceShieldSpecial
+454 grantai ForceShieldSpecial
+456 grantai ForceShieldSpecial
+458 grantai ForceShieldSpecial
+460 grantai ForceShieldSpecial
+462 grantai ForceShieldSpecial
+464 grantai ForceShieldSpecial
+466 grantai ForceShieldSpecial
+468 grantai ForceShieldSpecial
+470 grantai ForceShieldSpecial
+472 grantai ForceShieldSpecial
+474 grantai ForceShieldSpecial
+476 grantai ForceShieldSpecial
+478 grantai ForceShieldSpecial
+480 grantai ForceShieldSpecial
+482 grantai ForceShieldSpecial
+484 grantai ForceShieldSpecial
+486 grantai ForceShieldSpecial
+488 grantai ForceShieldSpecial
+490 grantai ForceShieldSpecial
+492 grantai ForceShieldSpecial
+494 grantai ForceShieldSpecial
+496 grantai ForceShieldSpecial
+498 grantai ForceShieldSpecial
+500 grantai ForceShieldSpecial
+502 grantai ForceShieldSpecial
+504 grantai ForceShieldSpecial
+506 grantai ForceShieldSpecial
+508 grantai ForceShieldSpecial
+510 grantai ForceShieldSpecial
+512 grantai ForceShieldSpecial
+514 grantai ForceShieldSpecial
+516 grantai ForceShieldSpecial
+518 grantai ForceShieldSpecial
+520 grantai ForceShieldSpecial
+522 grantai ForceShieldSpecial
+524 grantai ForceShieldSpecial
+526 grantai ForceShieldSpecial
+528 grantai ForceShieldSpecial
+530 grantai ForceShieldSpecial
+532 grantai ForceShieldSpecial
+534 grantai ForceShieldSpecial
+536 grantai ForceShieldSpecial
+538 grantai ForceShieldSpecial
+540 grantai ForceShieldSpecial
+600 own HTNK 57 95
+601 own HTNK 57 96
+602 own HTNK 57 97
+603 own HTNK 57 98
+604 own HTNK 57 99
+700 hurtany GACNST 50 enemy
+702 grantai ForceShieldSpecial
+704 grantai ForceShieldSpecial
+706 grantai ForceShieldSpecial
+708 grantai ForceShieldSpecial
+710 grantai ForceShieldSpecial
+712 grantai ForceShieldSpecial
+714 grantai ForceShieldSpecial
+716 grantai ForceShieldSpecial
+718 grantai ForceShieldSpecial
+720 grantai ForceShieldSpecial
+722 grantai ForceShieldSpecial
+724 grantai ForceShieldSpecial
+726 grantai ForceShieldSpecial
+728 grantai ForceShieldSpecial
+730 grantai ForceShieldSpecial
+732 grantai ForceShieldSpecial
+734 grantai ForceShieldSpecial
+736 grantai ForceShieldSpecial
+738 grantai ForceShieldSpecial
+740 grantai ForceShieldSpecial
+742 grantai ForceShieldSpecial
+744 grantai ForceShieldSpecial
+746 grantai ForceShieldSpecial
+748 grantai ForceShieldSpecial
+750 grantai ForceShieldSpecial
+752 grantai ForceShieldSpecial
+754 grantai ForceShieldSpecial
+756 grantai ForceShieldSpecial
+758 grantai ForceShieldSpecial
+760 grantai ForceShieldSpecial
+762 grantai ForceShieldSpecial
+764 grantai ForceShieldSpecial
+766 grantai ForceShieldSpecial
+768 grantai ForceShieldSpecial
+770 grantai ForceShieldSpecial
+772 grantai ForceShieldSpecial
+774 grantai ForceShieldSpecial
+776 grantai ForceShieldSpecial
+778 grantai ForceShieldSpecial
+780 grantai ForceShieldSpecial
+782 grantai ForceShieldSpecial
+784 grantai ForceShieldSpecial
+786 grantai ForceShieldSpecial
+788 grantai ForceShieldSpecial
+790 grantai ForceShieldSpecial
+792 grantai ForceShieldSpecial
+794 grantai ForceShieldSpecial
+796 grantai ForceShieldSpecial
+798 grantai ForceShieldSpecial
+800 grantai ForceShieldSpecial
+802 grantai ForceShieldSpecial
+804 grantai ForceShieldSpecial
+806 grantai ForceShieldSpecial
+808 grantai ForceShieldSpecial
+810 grantai ForceShieldSpecial
+812 grantai ForceShieldSpecial
+1000 quit

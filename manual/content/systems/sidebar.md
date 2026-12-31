@@ -59,7 +59,7 @@ related:
     id: ToggleRadar
 ---
 
-The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the diplomacy and options buttons, the radar pane, the repair and sell buttons, four tabs, and the cameos of the tab that is shown, two to a row. Each tab has its own strip of cameos, and clicking a tab shows its strip in place of the one shown before. Production on the other tabs goes on while they are hidden. The panel stays up for the whole match. In the classic interface an observer gets the panel with every strip empty; in the modern one [a spectator view](/systems/observers/#the-modern-interface) takes its place.
+The sidebar is the fixed-width panel along the right edge of the screen. From the top down it holds the credit readout, the diplomacy and options buttons, the radar pane, the repair and sell buttons, four tabs, and the cameos of the tab that is shown, two to a row. Each tab has its own strip of cameos, and clicking a tab shows its strip in place of the one shown before. Production on the other tabs goes on while they are hidden. A saved game keeps the shown tab. The panel stays up for the whole match. In the classic interface an observer gets the panel with every strip empty; in the modern one [a spectator view](/systems/observers/#the-modern-interface) takes its place.
 
 ## The tabs
 

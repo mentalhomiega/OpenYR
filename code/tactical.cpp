@@ -5337,17 +5337,24 @@ std::vector<Tactical::SuperTimerLine> Tactical::Super_Timer_Lines(void) const
 
 
 /// <summary>
-/// Draws the timer list on the screen surface, the first line lowest.
+/// Draws the timer list on the screen surface, the first line lowest. In the modern interface each line has a dark plate
+/// behind it, in the color of the panel's wells, so it reads over light ground.
 /// </summary>
 void Tactical::Draw_Super_Timers(void)
 {
 	Rect const screen = LogicalSurface->Get_Rect();
 	SuperTimerLayout const layout = Super_Timer_Layout();
 	TextPrintType const align = layout.Right ? TPF_RIGHT : TextPrintType(0);
+	bool const has_plates = Modern_Interface();
 	int line = 0;
 	for (SuperTimerLine const & timer : Super_Timer_Lines()) {
 		int const x = layout.Right ? screen.Width - layout.Inset : layout.Inset;
 		Point2D const at(x, screen.Height - layout.Bottom - layout.LineHeight * (line + 1));
+		if (has_plates) {
+			int const width = Font_From_TPF(TPF_EFNT)->String_Pixel_Width(timer.Text.c_str());
+			Rect const plate(layout.Right ? x - width - HUD_TIP_PADDING : x - HUD_TIP_PADDING, at.Y, width + HUD_TIP_PADDING * 2, layout.LineHeight);
+			LogicalSurface->Fill_Rect(Intersect(plate, screen), DSurface::Build_Hicolor_Pixel(Hud_Well_Color()));
+		}
 		Simple_Text_Print(timer.Text.c_str(), *LogicalSurface, screen, at, timer.Scheme, 0, (TextPrintType)(align | TPF_EFNT | TPF_FULLSHADOW), 1);
 		line++;
 	}
@@ -5527,23 +5534,31 @@ static void Draw_Chrono_Swirl(Surface & dest, Surface const & picture, int count
 
 
 /// <summary>
+/// Ends the chronoshift screen effect when its time is up. This is done once a game frame, so the player gets the input back even
+/// when no picture is drawn.
+/// </summary>
+void Chrono_Screen_Effect_AI(void)
+{
+	// A scenario restarts the frame count, which leaves a leftover start in the future.
+	if (ChronoEffectStart >= 0 && !Chrono_Screen_Effect_Is_Running()) {
+		End_Chrono_Screen_Effect();
+	}
+}
+
+
+/// <summary>
 /// Draws the chronoshift screen effect over the frame while it runs: the swirl of the scene
 /// before, the white, and the swirl of the scene after.
 /// </summary>
 void Tactical::Draw_Chrono_Screen_Effect(void)
 {
-	// A scenario restarts the frame count, which leaves a leftover start in the future.
-	if (ChronoEffectStart < 0 || Frame < ChronoEffectStart) {
-		End_Chrono_Screen_Effect();
+	Chrono_Screen_Effect_AI();
+	if (!Chrono_Screen_Effect_Is_Running()) {
 		return;
 	}
 
 	int const fade = ChronoEffectFrames;
 	int const t = Frame - ChronoEffectStart;
-	if (t >= fade * 2 + CHRONO_EFFECT_HOLD) {
-		End_Chrono_Screen_Effect();
-		return;
-	}
 
 	if (t < fade) {
 		if (ChronoPictureTaken != 1) {

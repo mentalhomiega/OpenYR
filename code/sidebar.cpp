@@ -96,6 +96,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "cctooltip.h"
+#include "computerai.h"
 #include "conquer.h"
 #include "convert.h"
 #include "custompalette.h"
@@ -1795,6 +1796,10 @@ bool SidebarClass::Activate(int control)
 		**	activate it on the left side of the screen.
 		*/
 		if (IsSidebarActive) {
+			// A loaded game can stand on the support powers tab, which the interface in force may not have.
+			if (!Tab_Visible(ActiveTab)) {
+				ActiveTab = Super_Tab();
+			}
 			Reposition_Sidebar();
 			IsToRedraw = true;
 			Repair.Zap();
@@ -4544,6 +4549,14 @@ void SidebarClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(IsRepairActive);
 	stream.Serialize(IsUpgradeActive);
 	stream.Serialize(IsDemolishActive);
+	// gamemd's save holds the whole map object (MouseClass::Load, 0x5BDF70), with the tab on show, and nothing after it
+	// picks another. Saves from before this member open on the first tab.
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(ActiveTab);
+	}
+	if (stream.Is_Loading() && (stream.Revision() < COMPUTER_AI_REVISION || ActiveTab < 0 || ActiveTab >= COLUMNS)) {
+		ActiveTab = 0;
+	}
 }
 
 

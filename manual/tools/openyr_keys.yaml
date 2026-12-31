@@ -105,6 +105,9 @@ records:
   rank-insignia-keys: Ares, Phobos
   tiberium-spread-queue-original: Phobos
   phobos-opentopped-values: Phobos
+  promote-include-spawns: Phobos
+  repair-base-nodes: Phobos
+  mission-loading-theme: Ares
   # Added keys that the original gamemd.exe has no string for, checked on 2026-10-16.
   healer-target-kinds: OpenYR
   more-shape-facings: OpenYR

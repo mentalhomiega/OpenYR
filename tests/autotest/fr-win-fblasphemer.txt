@@ -1,0 +1,960 @@
+; Foehn 14: THE BLASPHEMER [FBLASPHEMER] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fblasphemer.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBLASPHEMER.MAP -Campaign -Width 640 -Height 480 -Seconds 1039 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: STARDUSTBX.
+; Expected: "Game end: ... win" by 01000512 near frame 30777, with no "wait timed out".
+0 requirefile FBLASPHEMER.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1 waittrigger 01000044 3240
+2 waittrigger 01000048 3240
+3 waittrigger 01000052 3240
+4 waittrigger 01000056 3240
+5 waittrigger 01000060 3495
+50 killhouse Special_House 3 STARDUSTBX
+50 killhouse Neutral_House 3 STARDUSTBX
+50 select ORCIN
+50 command DeployObject
+110 forceshield STARDUSTBX 200
+230 forceshield STARDUSTBX 200
+350 forceshield STARDUSTBX 200
+350 select ORCIN
+350 command DeployObject
+470 forceshield STARDUSTBX 200
+590 forceshield STARDUSTBX 200
+650 select ORCIN
+650 command DeployObject
+710 forceshield STARDUSTBX 200
+830 forceshield STARDUSTBX 200
+950 forceshield STARDUSTBX 200
+950 select ORCIN
+950 command DeployObject
+1070 forceshield STARDUSTBX 200
+1190 forceshield STARDUSTBX 200
+1250 select ORCIN
+1250 command DeployObject
+1310 forceshield STARDUSTBX 200
+1430 forceshield STARDUSTBX 200
+1550 forceshield STARDUSTBX 200
+1550 select ORCIN
+1550 command DeployObject
+1670 forceshield STARDUSTBX 200
+1730 strikeobj * 121 100 300 all
+1790 forceshield STARDUSTBX 200
+1850 select ORCIN
+1850 command DeployObject
+1910 forceshield STARDUSTBX 200
+2030 forceshield STARDUSTBX 200
+2090 strikeobj * 109 135 300 all
+2150 forceshield STARDUSTBX 200
+2150 select ORCIN
+2150 command DeployObject
+2270 forceshield STARDUSTBX 200
+2270 killhouse Special_House 3 STARDUSTBX
+2390 forceshield STARDUSTBX 200
+2450 select ORCIN
+2450 command DeployObject
+2450 strikeobj * 107 145 300 all
+2510 forceshield STARDUSTBX 200
+2510 killhouse Special_House 3 STARDUSTBX
+2630 forceshield STARDUSTBX 200
+2690 killhouse Neutral_House 3 STARDUSTBX
+2690 killhouse Special_House 3 STARDUSTBX
+2750 forceshield STARDUSTBX 200
+2750 select ORCIN
+2750 command DeployObject
+2810 strikeobj * 107 143 300 all
+2870 forceshield STARDUSTBX 200
+2870 killhouse Neutral_House 3 STARDUSTBX
+2930 killhouse Neutral_House 3 STARDUSTBX
+2930 killhouse Special_House 3 STARDUSTBX
+2990 forceshield STARDUSTBX 200
+2990 killhouse Special_House 3 STARDUSTBX
+3050 killhouse Neutral_House 3 STARDUSTBX
+3050 select ORCIN
+3050 command DeployObject
+3110 forceshield STARDUSTBX 200
+3170 strikeobj * 102 160 300 all
+3230 forceshield STARDUSTBX 200
+3350 forceshield STARDUSTBX 200
+3470 forceshield STARDUSTBX 200
+3530 killhouse Special_House 3 STARDUSTBX
+3530 killhouse Neutral_House 3 STARDUSTBX
+3530 strikeobj * 97 163 300 all
+3590 forceshield STARDUSTBX 200
+3650 killhouse Neutral_House 3 STARDUSTBX
+3710 forceshield STARDUSTBX 200
+3830 forceshield STARDUSTBX 200
+3890 strikeobj * 93 165 300 all
+3950 forceshield STARDUSTBX 200
+4070 forceshield STARDUSTBX 200
+4190 forceshield STARDUSTBX 200
+4250 strikeobj * 95 169 300 all
+4310 forceshield STARDUSTBX 200
+4430 forceshield STARDUSTBX 200
+4550 forceshield STARDUSTBX 200
+4610 strikeobj * 99 162 300 all
+4670 forceshield STARDUSTBX 200
+4670 killhouse Neutral_House 3 STARDUSTBX
+4790 forceshield STARDUSTBX 200
+4910 forceshield STARDUSTBX 200
+4970 strikeobj * 105 180 300 all
+5030 forceshield STARDUSTBX 200
+5150 forceshield STARDUSTBX 200
+5270 forceshield STARDUSTBX 200
+5330 strikeobj * 111 170 300 all
+5390 forceshield STARDUSTBX 200
+5450 killhouse Headquaters_House 3 STARDUSTBX
+5510 forceshield STARDUSTBX 200
+5630 forceshield STARDUSTBX 200
+5630 killhouse Headquaters_House 3 STARDUSTBX
+5750 forceshield STARDUSTBX 200
+5870 forceshield STARDUSTBX 200
+5930 killhouse Headquaters_House 3 STARDUSTBX
+5990 forceshield STARDUSTBX 200
+6110 forceshield STARDUSTBX 200
+6230 forceshield STARDUSTBX 200
+6350 forceshield STARDUSTBX 200
+6470 forceshield STARDUSTBX 200
+6590 forceshield STARDUSTBX 200
+6590 killhouse Headquaters_House 3 STARDUSTBX
+6710 forceshield STARDUSTBX 200
+6830 forceshield STARDUSTBX 200
+6950 forceshield STARDUSTBX 200
+6950 strikeobj * 143 187 300 all
+7010 killhouse Neutral_House 3 STARDUSTBX
+7070 forceshield STARDUSTBX 200
+7070 killhouse Neutral_House 3 STARDUSTBX
+7130 killhouse Neutral_House 3 STARDUSTBX
+7190 forceshield STARDUSTBX 200
+7190 killhouse Neutral_House 3 STARDUSTBX
+7190 killhouse Special_House 3 STARDUSTBX
+7310 forceshield STARDUSTBX 200
+7310 strikeobj * 143 187 300 all
+7430 forceshield STARDUSTBX 200
+7550 forceshield STARDUSTBX 200
+7670 forceshield STARDUSTBX 200
+7670 strikeobj * 144 186 300 all
+7790 forceshield STARDUSTBX 200
+7790 killhouse Neutral_House 3 STARDUSTBX
+7790 killhouse Headquaters_House 3 STARDUSTBX
+7910 forceshield STARDUSTBX 200
+7910 killhouse Headquaters_House 3 STARDUSTBX
+8030 forceshield STARDUSTBX 200
+8030 strikeobj * 146 191 300 all
+8090 killhouse Headquaters_House 3 STARDUSTBX
+8150 forceshield STARDUSTBX 200
+8150 killhouse Headquaters_House 3 STARDUSTBX
+8270 forceshield STARDUSTBX 200
+8390 forceshield STARDUSTBX 200
+8391 waittrigger 01000120 3060
+8391 killhouse Headquaters_House 3 STARDUSTBX
+8451 forceshield STARDUSTBX 200
+8511 killhouse Headquaters_House 3 STARDUSTBX
+8571 forceshield STARDUSTBX 200
+8571 killhouse Headquaters_House 3 STARDUSTBX
+8631 killhouse Headquaters_House 3 STARDUSTBX
+8691 forceshield STARDUSTBX 200
+8691 killhouse Headquaters_House 3 STARDUSTBX
+8751 killhouse Headquaters_House 3 STARDUSTBX
+8811 forceshield STARDUSTBX 200
+8811 killhouse PsiCorps_House 3 STARDUSTBX
+8871 killhouse PsiCorps_House 3 STARDUSTBX
+8931 forceshield STARDUSTBX 200
+8931 killhouse PsiCorps_House 3 STARDUSTBX
+8991 killhouse PsiCorps_House 3 STARDUSTBX
+9051 forceshield STARDUSTBX 200
+9051 killhouse PsiCorps_House 3 STARDUSTBX
+9111 killhouse PsiCorps_House 3 STARDUSTBX
+9171 forceshield STARDUSTBX 200
+9171 killhouse PsiCorps_House 3 STARDUSTBX
+9291 forceshield STARDUSTBX 200
+9351 killhouse PsiCorps_House 3 STARDUSTBX
+9411 forceshield STARDUSTBX 200
+9411 killhouse PsiCorps_House 3 STARDUSTBX
+9471 killhouse PsiCorps_House 3 STARDUSTBX
+9531 forceshield STARDUSTBX 200
+9531 killhouse Headquaters_House 3 STARDUSTBX
+9531 killhouse PsiCorps_House 3 STARDUSTBX
+9591 killhouse Headquaters_House 3 STARDUSTBX
+9591 killhouse PsiCorps_House 3 STARDUSTBX
+9651 forceshield STARDUSTBX 200
+9771 forceshield STARDUSTBX 200
+9891 forceshield STARDUSTBX 200
+9951 killhouse PsiCorps_House 3 STARDUSTBX
+9951 strikeobj * 148 194 300 all
+10011 forceshield STARDUSTBX 200
+10131 forceshield STARDUSTBX 200
+10191 killhouse PsiCorps_House 3 STARDUSTBX
+10251 forceshield STARDUSTBX 200
+10311 killhouse PsiCorps_House 3 STARDUSTBX
+10311 strikeobj * 147 205 300 all
+10371 forceshield STARDUSTBX 200
+10371 killhouse PsiCorps_House 3 STARDUSTBX
+10431 killhouse PsiCorps_House 3 STARDUSTBX
+10491 forceshield STARDUSTBX 200
+10491 killhouse PsiCorps_House 3 STARDUSTBX
+10551 killhouse PsiCorps_House 3 STARDUSTBX
+10611 forceshield STARDUSTBX 200
+10671 killhouse PsiCorps_House 3 STARDUSTBX
+10671 strikeobj * 149 198 300 all
+10731 forceshield STARDUSTBX 200
+10851 forceshield STARDUSTBX 200
+10851 killhouse PsiCorps_House 3 STARDUSTBX
+10911 killhouse PsiCorps_House 3 STARDUSTBX
+10971 forceshield STARDUSTBX 200
+10971 killhouse PsiCorps_House 3 STARDUSTBX
+11031 killhouse PsiCorps_House 3 STARDUSTBX
+11031 strikeobj * 149 207 300 all
+11091 forceshield STARDUSTBX 200
+11091 killhouse PsiCorps_House 3 STARDUSTBX
+11151 killhouse PsiCorps_House 3 STARDUSTBX
+11211 forceshield STARDUSTBX 200
+11211 killhouse PsiCorps_House 3 STARDUSTBX
+11271 killhouse PsiCorps_House 3 STARDUSTBX
+11331 forceshield STARDUSTBX 200
+11331 killhouse PsiCorps_House 3 STARDUSTBX
+11391 killhouse PsiCorps_House 3 STARDUSTBX
+11391 strikeobj * 152 211 300 all
+11451 forceshield STARDUSTBX 200
+11451 killhouse PsiCorps_House 3 STARDUSTBX
+11511 killhouse PsiCorps_House 3 STARDUSTBX
+11571 forceshield STARDUSTBX 200
+11571 killhouse PsiCorps_House 3 STARDUSTBX
+11571 produce GAREFN
+11631 killhouse PsiCorps_House 3 STARDUSTBX
+11691 forceshield STARDUSTBX 200
+11691 killhouse PsiCorps_House 3 STARDUSTBX
+11751 killhouse PsiCorps_House 3 STARDUSTBX
+11811 forceshield STARDUSTBX 200
+11811 killhouse PsiCorps_House 3 STARDUSTBX
+11871 killhouse PsiCorps_House 3 STARDUSTBX
+11931 forceshield STARDUSTBX 200
+11931 killhouse PsiCorps_House 3 STARDUSTBX
+11932 waittrigger 01000245 3060
+11932 killhouse ScorpionCell_House 3 STARDUSTBX
+11932 killhouse PsiCorps_House 3 STARDUSTBX
+11992 forceshield STARDUSTBX 200
+11992 killhouse PsiCorps_House 3 STARDUSTBX
+12052 killhouse PsiCorps_House 3 STARDUSTBX
+12052 place GAPOWR
+12052 place GAPILE
+12052 place GAREFN
+12052 place GAWEAP
+12052 place GAAIRC
+12052 place GAYARD
+12052 place GADEPO
+12052 place GAOREP
+12052 place GAHPAD
+12052 place GACLAB
+12052 place GAWEAT
+12112 forceshield STARDUSTBX 200
+12112 killhouse PsiCorps_House 3 STARDUSTBX
+12172 killhouse ScorpionCell_House 3 STARDUSTBX
+12172 killhouse PsiCorps_House 3 STARDUSTBX
+12232 forceshield STARDUSTBX 200
+12232 killhouse PsiCorps_House 3 STARDUSTBX
+12292 killhouse PsiCorps_House 3 STARDUSTBX
+12352 forceshield STARDUSTBX 200
+12352 killhouse ScorpionCell_House 3 STARDUSTBX
+12352 killhouse PsiCorps_House 3 STARDUSTBX
+12412 killhouse PsiCorps_House 3 STARDUSTBX
+12472 forceshield STARDUSTBX 200
+12472 killhouse ScorpionCell_House 3 STARDUSTBX
+12472 killhouse PsiCorps_House 3 STARDUSTBX
+12532 killhouse PsiCorps_House 3 STARDUSTBX
+12592 forceshield STARDUSTBX 200
+12592 killhouse ScorpionCell_House 3 STARDUSTBX
+12652 killhouse PsiCorps_House 3 STARDUSTBX
+12712 forceshield STARDUSTBX 200
+12712 killhouse ScorpionCell_House 3 STARDUSTBX
+12772 killhouse PsiCorps_House 3 STARDUSTBX
+12832 forceshield STARDUSTBX 200
+12892 killhouse ScorpionCell_House 3 STARDUSTBX
+12892 killhouse PsiCorps_House 3 STARDUSTBX
+12952 forceshield STARDUSTBX 200
+12952 killhouse PsiCorps_House 3 STARDUSTBX
+12952 killhouse Headquaters_House 3 STARDUSTBX
+13012 killhouse ScorpionCell_House 3 STARDUSTBX
+13012 killhouse PsiCorps_House 3 STARDUSTBX
+13012 killhouse Headquaters_House 3 STARDUSTBX
+13072 forceshield STARDUSTBX 200
+13072 killhouse PsiCorps_House 3 STARDUSTBX
+13132 killhouse ScorpionCell_House 3 STARDUSTBX
+13132 killhouse PsiCorps_House 3 STARDUSTBX
+13192 forceshield STARDUSTBX 200
+13192 killhouse PsiCorps_House 3 STARDUSTBX
+13252 killhouse ScorpionCell_House 3 STARDUSTBX
+13252 killhouse PsiCorps_House 3 STARDUSTBX
+13312 forceshield STARDUSTBX 200
+13312 killhouse Headquaters_House 3 STARDUSTBX
+13312 killhouse ScorpionCell_House 3 STARDUSTBX
+13312 killhouse PsiCorps_House 3 STARDUSTBX
+13372 killhouse Headquaters_House 3 STARDUSTBX
+13432 forceshield STARDUSTBX 200
+13432 killhouse Headquaters_House 3 STARDUSTBX
+13432 killhouse ScorpionCell_House 3 STARDUSTBX
+13432 killhouse PsiCorps_House 3 STARDUSTBX
+13492 killhouse Headquaters_House 3 STARDUSTBX
+13492 killhouse ScorpionCell_House 3 STARDUSTBX
+13552 forceshield STARDUSTBX 200
+13552 killhouse Headquaters_House 3 STARDUSTBX
+13552 killhouse PsiCorps_House 3 STARDUSTBX
+13612 killhouse Headquaters_House 3 STARDUSTBX
+13612 killhouse PsiCorps_House 3 STARDUSTBX
+13672 forceshield STARDUSTBX 200
+13672 killhouse Headquaters_House 3 STARDUSTBX
+13732 killhouse ScorpionCell_House 3 STARDUSTBX
+13732 killhouse PsiCorps_House 3 STARDUSTBX
+13792 forceshield STARDUSTBX 200
+13792 killhouse ScorpionCell_House 3 STARDUSTBX
+13852 killhouse PsiCorps_House 3 STARDUSTBX
+13852 killhouse Headquaters_House 3 STARDUSTBX
+13852 strikeobj NACLON 156 207 2 all
+13912 forceshield STARDUSTBX 200
+13912 killhouse ScorpionCell_House 3 STARDUSTBX
+13912 killhouse PsiCorps_House 3 STARDUSTBX
+13972 killhouse PsiCorps_House 3 STARDUSTBX
+14032 forceshield STARDUSTBX 200
+14032 killhouse ScorpionCell_House 3 STARDUSTBX
+14092 killhouse ScorpionCell_House 3 STARDUSTBX
+14092 killhouse PsiCorps_House 3 STARDUSTBX
+14152 forceshield STARDUSTBX 200
+14152 killhouse ScorpionCell_House 3 STARDUSTBX
+14152 killhouse PsiCorps_House 3 STARDUSTBX
+14212 killhouse Headquaters_House 3 STARDUSTBX
+14272 forceshield STARDUSTBX 200
+14272 killhouse ScorpionCell_House 3 STARDUSTBX
+14272 killhouse PsiCorps_House 3 STARDUSTBX
+14272 killhouse Headquaters_House 3 STARDUSTBX
+14302 strikeobj NACLON 156 207 2 all
+14332 killhouse PsiCorps_House 3 STARDUSTBX
+14392 forceshield STARDUSTBX 200
+14392 killhouse ScorpionCell_House 3 STARDUSTBX
+14392 killhouse PsiCorps_House 3 STARDUSTBX
+14392 killhouse Headquaters_House 3 STARDUSTBX
+14392 strikeobj NACLON 156 203 2 all
+14452 killhouse PsiCorps_House 3 STARDUSTBX
+14452 killhouse Headquaters_House 3 STARDUSTBX
+14512 forceshield STARDUSTBX 200
+14512 killhouse ScorpionCell_House 3 STARDUSTBX
+14512 killhouse Headquaters_House 3 STARDUSTBX
+14512 killhouse PsiCorps_House 3 STARDUSTBX
+14572 killhouse ScorpionCell_House 3 STARDUSTBX
+14572 killhouse Headquaters_House 3 STARDUSTBX
+14572 killhouse PsiCorps_House 3 STARDUSTBX
+14632 forceshield STARDUSTBX 200
+14662 strikeobj YAPOWRB 162 205 2 all
+14692 killhouse ScorpionCell_House 3 STARDUSTBX
+14752 forceshield STARDUSTBX 200
+14752 killhouse Headquaters_House 3 STARDUSTBX
+14752 killhouse PsiCorps_House 3 STARDUSTBX
+14812 killhouse ScorpionCell_House 3 STARDUSTBX
+14812 killhouse PsiCorps_House 3 STARDUSTBX
+14812 killhouse Headquaters_House 3 STARDUSTBX
+14872 forceshield STARDUSTBX 200
+14872 killhouse PsiCorps_House 3 STARDUSTBX
+14872 killhouse Headquaters_House 3 STARDUSTBX
+14932 killhouse ScorpionCell_House 3 STARDUSTBX
+14932 strikeobj NAIRON 180 226 2 all
+14992 forceshield STARDUSTBX 200
+14992 killhouse Headquaters_House 3 STARDUSTBX
+15052 killhouse ScorpionCell_House 3 STARDUSTBX
+15112 forceshield STARDUSTBX 200
+15112 killhouse Headquaters_House 3 STARDUSTBX
+15172 killhouse ScorpionCell_House 3 STARDUSTBX
+15172 killhouse PsiCorps_House 3 STARDUSTBX
+15232 forceshield STARDUSTBX 200
+15232 killhouse Headquaters_House 3 STARDUSTBX
+15292 killhouse ScorpionCell_House 3 STARDUSTBX
+15292 killhouse PsiCorps_House 3 STARDUSTBX
+15352 forceshield STARDUSTBX 200
+15352 killhouse PsiCorps_House 3 STARDUSTBX
+15352 killhouse Headquaters_House 3 STARDUSTBX
+15382 strikeobj NAIRON 180 226 2 all
+15412 killhouse ScorpionCell_House 3 STARDUSTBX
+15472 forceshield STARDUSTBX 200
+15472 killhouse ScorpionCell_House 3 STARDUSTBX
+15472 killhouse PsiCorps_House 3 STARDUSTBX
+15472 killhouse Headquaters_House 3 STARDUSTBX
+15472 strikeobj YAPOWRB 162 205 2 all
+15592 forceshield STARDUSTBX 200
+15592 killhouse ScorpionCell_House 3 STARDUSTBX
+15592 killhouse Headquaters_House 3 STARDUSTBX
+15652 killhouse PsiCorps_House 3 STARDUSTBX
+15712 forceshield STARDUSTBX 200
+15712 killhouse ScorpionCell_House 3 STARDUSTBX
+15712 killhouse PsiCorps_House 3 STARDUSTBX
+15712 killhouse Headquaters_House 3 STARDUSTBX
+15742 strikeobj YAPOWRB 162 201 2 all
+15772 killhouse PsiCorps_House 3 STARDUSTBX
+15772 killhouse Headquaters_House 3 STARDUSTBX
+15832 forceshield STARDUSTBX 200
+15832 killhouse ScorpionCell_House 3 STARDUSTBX
+15832 killhouse Headquaters_House 3 STARDUSTBX
+15892 killhouse ScorpionCell_House 3 STARDUSTBX
+15892 killhouse Headquaters_House 3 STARDUSTBX
+15952 forceshield STARDUSTBX 200
+15952 killhouse ScorpionCell_House 3 STARDUSTBX
+15952 killhouse PsiCorps_House 3 STARDUSTBX
+16012 killhouse Headquaters_House 3 STARDUSTBX
+16012 strikeobj YAPOWRB 162 205 2 all
+16072 forceshield STARDUSTBX 200
+16072 killhouse ScorpionCell_House 3 STARDUSTBX
+16132 killhouse Headquaters_House 3 STARDUSTBX
+16192 forceshield STARDUSTBX 200
+16192 killhouse ScorpionCell_House 3 STARDUSTBX
+16192 killhouse PsiCorps_House 3 STARDUSTBX
+16252 killhouse ScorpionCell_House 3 STARDUSTBX
+16252 killhouse Headquaters_House 3 STARDUSTBX
+16312 forceshield STARDUSTBX 200
+16372 killhouse ScorpionCell_House 3 STARDUSTBX
+16372 killhouse Headquaters_House 3 STARDUSTBX
+16432 forceshield STARDUSTBX 200
+16462 strikeobj YAPOWRB 162 205 2 all
+16492 killhouse ScorpionCell_House 3 STARDUSTBX
+16492 killhouse PsiCorps_House 3 STARDUSTBX
+16492 killhouse Headquaters_House 3 STARDUSTBX
+16552 forceshield STARDUSTBX 200
+16552 killhouse PsiCorps_House 3 STARDUSTBX
+16552 killhouse Headquaters_House 3 STARDUSTBX
+16612 killhouse ScorpionCell_House 3 STARDUSTBX
+16612 killhouse PsiCorps_House 3 STARDUSTBX
+16672 forceshield STARDUSTBX 200
+16672 killhouse PsiCorps_House 3 STARDUSTBX
+16672 killhouse Headquaters_House 3 STARDUSTBX
+16732 killhouse PsiCorps_House 3 STARDUSTBX
+16792 forceshield STARDUSTBX 200
+16792 killhouse Headquaters_House 3 STARDUSTBX
+16852 killhouse ScorpionCell_House 3 STARDUSTBX
+16912 forceshield STARDUSTBX 200
+16912 killhouse Headquaters_House 3 STARDUSTBX
+16912 strikeobj YAPOWRB 162 205 2 all
+17032 forceshield STARDUSTBX 200
+17032 killhouse ScorpionCell_House 3 STARDUSTBX
+17032 killhouse Headquaters_House 3 STARDUSTBX
+17032 killhouse PsiCorps_House 3 STARDUSTBX
+17092 killhouse ScorpionCell_House 3 STARDUSTBX
+17092 killhouse Headquaters_House 3 STARDUSTBX
+17092 killhouse PsiCorps_House 3 STARDUSTBX
+17092 strikeobj YAPOWRB 162 201 2 all
+17152 forceshield STARDUSTBX 200
+17152 killhouse ScorpionCell_House 3 STARDUSTBX
+17152 killhouse Headquaters_House 3 STARDUSTBX
+17152 killhouse PsiCorps_House 3 STARDUSTBX
+17212 killhouse ScorpionCell_House 3 STARDUSTBX
+17212 killhouse Headquaters_House 3 STARDUSTBX
+17212 killhouse PsiCorps_House 3 STARDUSTBX
+17272 forceshield STARDUSTBX 200
+17272 killhouse Headquaters_House 3 STARDUSTBX
+17272 killhouse PsiCorps_House 3 STARDUSTBX
+17332 killhouse ScorpionCell_House 3 STARDUSTBX
+17332 killhouse Headquaters_House 3 STARDUSTBX
+17332 killhouse PsiCorps_House 3 STARDUSTBX
+17362 strikeobj YAPOWRB 162 205 2 all
+17392 forceshield STARDUSTBX 200
+17392 killhouse ScorpionCell_House 3 STARDUSTBX
+17392 killhouse Headquaters_House 3 STARDUSTBX
+17392 killhouse PsiCorps_House 3 STARDUSTBX
+17452 killhouse ScorpionCell_House 3 STARDUSTBX
+17452 killhouse Headquaters_House 3 STARDUSTBX
+17452 killhouse PsiCorps_House 3 STARDUSTBX
+17512 forceshield STARDUSTBX 200
+17512 killhouse Headquaters_House 3 STARDUSTBX
+17512 killhouse PsiCorps_House 3 STARDUSTBX
+17572 killhouse ScorpionCell_House 3 STARDUSTBX
+17572 killhouse Headquaters_House 3 STARDUSTBX
+17572 killhouse PsiCorps_House 3 STARDUSTBX
+17632 forceshield STARDUSTBX 200
+17632 killhouse ScorpionCell_House 3 STARDUSTBX
+17632 killhouse Headquaters_House 3 STARDUSTBX
+17632 strikeobj YAPOWRB 172 205 2 all
+17692 killhouse Headquaters_House 3 STARDUSTBX
+17752 forceshield STARDUSTBX 200
+17752 killhouse Headquaters_House 3 STARDUSTBX
+17812 killhouse Headquaters_House 3 STARDUSTBX
+17812 killhouse PsiCorps_House 3 STARDUSTBX
+17872 forceshield STARDUSTBX 200
+17872 killhouse ScorpionCell_House 3 STARDUSTBX
+17872 killhouse Headquaters_House 3 STARDUSTBX
+17902 strikeobj YAPOWRB 172 201 2 all
+17932 killhouse Headquaters_House 3 STARDUSTBX
+17992 forceshield STARDUSTBX 200
+17992 killhouse Headquaters_House 3 STARDUSTBX
+18052 killhouse ScorpionCell_House 3 STARDUSTBX
+18112 forceshield STARDUSTBX 200
+18112 killhouse Headquaters_House 3 STARDUSTBX
+18172 killhouse ScorpionCell_House 3 STARDUSTBX
+18172 killhouse PsiCorps_House 3 STARDUSTBX
+18172 strikeobj YABRCK 177 206 2 all
+18232 forceshield STARDUSTBX 200
+18352 forceshield STARDUSTBX 200
+18352 killhouse PsiCorps_House 3 STARDUSTBX
+18412 killhouse ScorpionCell_House 3 STARDUSTBX
+18412 killhouse PsiCorps_House 3 STARDUSTBX
+18442 strikeobj YAPOWRB 162 201 2 all
+18472 forceshield STARDUSTBX 200
+18472 killhouse PsiCorps_House 3 STARDUSTBX
+18532 killhouse Headquaters_House 3 STARDUSTBX
+18592 forceshield STARDUSTBX 200
+18652 killhouse ScorpionCell_House 3 STARDUSTBX
+18712 forceshield STARDUSTBX 200
+18712 killhouse Headquaters_House 3 STARDUSTBX
+18712 killhouse PsiCorps_House 3 STARDUSTBX
+18832 forceshield STARDUSTBX 200
+18832 killhouse ScorpionCell_House 3 STARDUSTBX
+18892 killhouse Headquaters_House 3 STARDUSTBX
+18892 killhouse PsiCorps_House 3 STARDUSTBX
+18892 strikeobj YAPOWRB 162 201 2 all
+18952 forceshield STARDUSTBX 200
+18952 killhouse ScorpionCell_House 3 STARDUSTBX
+18952 killhouse Headquaters_House 3 STARDUSTBX
+18982 strikeobj YAPOWRB 172 205 2 all
+19012 killhouse Headquaters_House 3 STARDUSTBX
+19072 forceshield STARDUSTBX 200
+19072 killhouse ScorpionCell_House 3 STARDUSTBX
+19072 killhouse Headquaters_House 3 STARDUSTBX
+19132 killhouse Headquaters_House 3 STARDUSTBX
+19192 forceshield STARDUSTBX 200
+19192 killhouse Headquaters_House 3 STARDUSTBX
+19192 killhouse PsiCorps_House 3 STARDUSTBX
+19252 killhouse Headquaters_House 3 STARDUSTBX
+19252 killhouse PsiCorps_House 3 STARDUSTBX
+19252 strikeobj YAPOWRB 162 201 2 all
+19312 forceshield STARDUSTBX 200
+19312 killhouse ScorpionCell_House 3 STARDUSTBX
+19312 killhouse PsiCorps_House 3 STARDUSTBX
+19372 killhouse PsiCorps_House 3 STARDUSTBX
+19432 forceshield STARDUSTBX 200
+19432 killhouse ScorpionCell_House 3 STARDUSTBX
+19432 killhouse Headquaters_House 3 STARDUSTBX
+19432 killhouse PsiCorps_House 3 STARDUSTBX
+19492 killhouse Headquaters_House 3 STARDUSTBX
+19552 forceshield STARDUSTBX 200
+19552 killhouse ScorpionCell_House 3 STARDUSTBX
+19552 killhouse Headquaters_House 3 STARDUSTBX
+19612 killhouse Headquaters_House 3 STARDUSTBX
+19672 forceshield STARDUSTBX 200
+19672 killhouse ScorpionCell_House 3 STARDUSTBX
+19672 killhouse Headquaters_House 3 STARDUSTBX
+19702 strikeobj YAPOWRB 162 201 2 all
+19732 killhouse ScorpionCell_House 3 STARDUSTBX
+19732 killhouse PsiCorps_House 3 STARDUSTBX
+19792 forceshield STARDUSTBX 200
+19792 strikeobj YAPOWRB 192 211 2 all
+19852 killhouse ScorpionCell_House 3 STARDUSTBX
+19852 killhouse Headquaters_House 3 STARDUSTBX
+19912 forceshield STARDUSTBX 200
+19912 killhouse Headquaters_House 3 STARDUSTBX
+19972 killhouse Headquaters_House 3 STARDUSTBX
+20032 forceshield STARDUSTBX 200
+20032 killhouse Headquaters_House 3 STARDUSTBX
+20032 killhouse PsiCorps_House 3 STARDUSTBX
+20062 strikeobj YAPOWRB 162 201 2 all
+20092 killhouse Neutral_House 3 STARDUSTBX
+20092 killhouse Special_House 3 STARDUSTBX
+20092 killhouse ScorpionCell_House 3 STARDUSTBX
+20092 killhouse Headquaters_House 3 STARDUSTBX
+20152 forceshield STARDUSTBX 200
+20152 killhouse Headquaters_House 3 STARDUSTBX
+20152 killhouse PsiCorps_House 3 STARDUSTBX
+20212 killhouse ScorpionCell_House 3 STARDUSTBX
+20212 killhouse Headquaters_House 3 STARDUSTBX
+20212 killhouse PsiCorps_House 3 STARDUSTBX
+20272 forceshield STARDUSTBX 200
+20272 killhouse Neutral_House 3 STARDUSTBX
+20272 killhouse Headquaters_House 3 STARDUSTBX
+20272 killhouse PsiCorps_House 3 STARDUSTBX
+20332 killhouse Headquaters_House 3 STARDUSTBX
+20332 killhouse ScorpionCell_House 3 STARDUSTBX
+20332 strikeobj YAPOWRB 192 211 2 all
+20392 forceshield STARDUSTBX 200
+20392 killhouse ScorpionCell_House 3 STARDUSTBX
+20392 killhouse Headquaters_House 3 STARDUSTBX
+20452 killhouse Headquaters_House 3 STARDUSTBX
+20512 forceshield STARDUSTBX 200
+20512 killhouse Headquaters_House 3 STARDUSTBX
+20572 killhouse PsiCorps_House 3 STARDUSTBX
+20632 forceshield STARDUSTBX 200
+20632 killhouse ScorpionCell_House 3 STARDUSTBX
+20752 forceshield STARDUSTBX 200
+20782 strikeobj YAPOWRB 192 211 2 all
+20812 killhouse PsiCorps_House 3 STARDUSTBX
+20872 forceshield STARDUSTBX 200
+20872 killhouse PsiCorps_House 3 STARDUSTBX
+20992 forceshield STARDUSTBX 200
+20992 killhouse Headquaters_House 3 STARDUSTBX
+20992 killhouse PsiCorps_House 3 STARDUSTBX
+21052 killhouse Headquaters_House 3 STARDUSTBX
+21052 killhouse PsiCorps_House 3 STARDUSTBX
+21112 forceshield STARDUSTBX 200
+21112 killhouse ScorpionCell_House 3 STARDUSTBX
+21112 killhouse PsiCorps_House 3 STARDUSTBX
+21172 killhouse PsiCorps_House 3 STARDUSTBX
+21232 forceshield STARDUSTBX 200
+21232 killhouse ScorpionCell_House 3 STARDUSTBX
+21232 killhouse Headquaters_House 3 STARDUSTBX
+21232 killhouse PsiCorps_House 3 STARDUSTBX
+21232 strikeobj YAPOWRB 192 211 2 all
+21352 forceshield STARDUSTBX 200
+21352 killhouse Headquaters_House 3 STARDUSTBX
+21352 killhouse PsiCorps_House 3 STARDUSTBX
+21412 killhouse Headquaters_House 3 STARDUSTBX
+21412 killhouse PsiCorps_House 3 STARDUSTBX
+21472 forceshield STARDUSTBX 200
+21472 killhouse ScorpionCell_House 3 STARDUSTBX
+21472 killhouse Headquaters_House 3 STARDUSTBX
+21532 killhouse Headquaters_House 3 STARDUSTBX
+21532 killhouse PsiCorps_House 3 STARDUSTBX
+21592 forceshield STARDUSTBX 200
+21592 killhouse ScorpionCell_House 3 STARDUSTBX
+21652 killhouse PsiCorps_House 3 STARDUSTBX
+21682 strikeobj YAPOWRB 192 211 2 all
+21712 forceshield STARDUSTBX 200
+21712 killhouse ScorpionCell_House 3 STARDUSTBX
+21712 killhouse Headquaters_House 3 STARDUSTBX
+21772 killhouse Headquaters_House 3 STARDUSTBX
+21772 killhouse PsiCorps_House 3 STARDUSTBX
+21832 forceshield STARDUSTBX 200
+21832 killhouse ScorpionCell_House 3 STARDUSTBX
+21832 killhouse Headquaters_House 3 STARDUSTBX
+21892 killhouse ScorpionCell_House 3 STARDUSTBX
+21892 killhouse PsiCorps_House 3 STARDUSTBX
+21892 killhouse Headquaters_House 3 STARDUSTBX
+21952 forceshield STARDUSTBX 200
+21952 killhouse ScorpionCell_House 3 STARDUSTBX
+21952 killhouse PsiCorps_House 3 STARDUSTBX
+21952 killhouse Headquaters_House 3 STARDUSTBX
+22012 killhouse ScorpionCell_House 3 STARDUSTBX
+22012 killhouse PsiCorps_House 3 STARDUSTBX
+22012 killhouse Headquaters_House 3 STARDUSTBX
+22072 forceshield STARDUSTBX 200
+22072 killhouse ScorpionCell_House 3 STARDUSTBX
+22072 killhouse PsiCorps_House 3 STARDUSTBX
+22132 killhouse ScorpionCell_House 3 STARDUSTBX
+22132 killhouse PsiCorps_House 3 STARDUSTBX
+22132 strikeobj YAPOWRB 192 211 2 all
+22192 forceshield STARDUSTBX 200
+22192 killhouse PsiCorps_House 3 STARDUSTBX
+22252 killhouse ScorpionCell_House 3 STARDUSTBX
+22252 killhouse PsiCorps_House 3 STARDUSTBX
+22312 forceshield STARDUSTBX 200
+22312 killhouse Headquaters_House 3 STARDUSTBX
+22372 killhouse Headquaters_House 3 STARDUSTBX
+22372 killhouse PsiCorps_House 3 STARDUSTBX
+22432 forceshield STARDUSTBX 200
+22432 killhouse ScorpionCell_House 3 STARDUSTBX
+22432 killhouse Headquaters_House 3 STARDUSTBX
+22492 killhouse ScorpionCell_House 3 STARDUSTBX
+22492 killhouse PsiCorps_House 3 STARDUSTBX
+22492 killhouse Headquaters_House 3 STARDUSTBX
+22552 forceshield STARDUSTBX 200
+22552 killhouse ScorpionCell_House 3 STARDUSTBX
+22552 killhouse PsiCorps_House 3 STARDUSTBX
+22582 strikeobj YAPOWRB 192 211 2 all
+22612 killhouse ScorpionCell_House 3 STARDUSTBX
+22612 killhouse Headquaters_House 3 STARDUSTBX
+22672 forceshield STARDUSTBX 200
+22672 killhouse ScorpionCell_House 3 STARDUSTBX
+22672 killhouse Headquaters_House 3 STARDUSTBX
+22732 killhouse ScorpionCell_House 3 STARDUSTBX
+22732 killhouse Headquaters_House 3 STARDUSTBX
+22762 strikeobj YAPOWRB 162 201 2 all
+22792 forceshield STARDUSTBX 200
+22792 killhouse PsiCorps_House 3 STARDUSTBX
+22792 killhouse Headquaters_House 3 STARDUSTBX
+22852 killhouse Headquaters_House 3 STARDUSTBX
+22852 killhouse PsiCorps_House 3 STARDUSTBX
+22912 forceshield STARDUSTBX 200
+22912 killhouse ScorpionCell_House 3 STARDUSTBX
+22912 killhouse PsiCorps_House 3 STARDUSTBX
+22972 killhouse Headquaters_House 3 STARDUSTBX
+22972 killhouse PsiCorps_House 3 STARDUSTBX
+23032 forceshield STARDUSTBX 200
+23032 killhouse Headquaters_House 3 STARDUSTBX
+23032 strikeobj YAPOWRB 172 201 2 all
+23092 killhouse Headquaters_House 3 STARDUSTBX
+23152 forceshield STARDUSTBX 200
+23152 killhouse Headquaters_House 3 STARDUSTBX
+23212 killhouse ScorpionCell_House 3 STARDUSTBX
+23212 killhouse Headquaters_House 3 STARDUSTBX
+23272 forceshield STARDUSTBX 200
+23272 killhouse ScorpionCell_House 3 STARDUSTBX
+23272 killhouse Headquaters_House 3 STARDUSTBX
+23272 killhouse PsiCorps_House 3 STARDUSTBX
+23302 strikeobj YAPOWRB 162 201 2 all
+23332 killhouse ScorpionCell_House 3 STARDUSTBX
+23332 killhouse Headquaters_House 3 STARDUSTBX
+23392 forceshield STARDUSTBX 200
+23392 killhouse ScorpionCell_House 3 STARDUSTBX
+23392 killhouse Headquaters_House 3 STARDUSTBX
+23452 killhouse ScorpionCell_House 3 STARDUSTBX
+23512 forceshield STARDUSTBX 200
+23512 killhouse ScorpionCell_House 3 STARDUSTBX
+23512 killhouse Headquaters_House 3 STARDUSTBX
+23572 killhouse ScorpionCell_House 3 STARDUSTBX
+23572 killhouse Headquaters_House 3 STARDUSTBX
+23572 killhouse PsiCorps_House 3 STARDUSTBX
+23632 forceshield STARDUSTBX 200
+23632 killhouse ScorpionCell_House 3 STARDUSTBX
+23632 killhouse PsiCorps_House 3 STARDUSTBX
+23632 killhouse Headquaters_House 3 STARDUSTBX
+23692 killhouse ScorpionCell_House 3 STARDUSTBX
+23692 killhouse PsiCorps_House 3 STARDUSTBX
+23692 killhouse Headquaters_House 3 STARDUSTBX
+23752 forceshield STARDUSTBX 200
+23752 killhouse Headquaters_House 3 STARDUSTBX
+23752 killhouse PsiCorps_House 3 STARDUSTBX
+23752 strikeobj YAPOWRB 162 201 2 all
+23812 killhouse ScorpionCell_House 3 STARDUSTBX
+23812 killhouse PsiCorps_House 3 STARDUSTBX
+23812 killhouse Headquaters_House 3 STARDUSTBX
+23872 forceshield STARDUSTBX 200
+23872 killhouse ScorpionCell_House 3 STARDUSTBX
+23872 killhouse PsiCorps_House 3 STARDUSTBX
+23992 forceshield STARDUSTBX 200
+23992 killhouse ScorpionCell_House 3 STARDUSTBX
+24052 killhouse ScorpionCell_House 3 STARDUSTBX
+24112 forceshield STARDUSTBX 200
+24112 killhouse Neutral_House 3 STARDUSTBX
+24172 killhouse ScorpionCell_House 3 STARDUSTBX
+24172 killhouse Headquaters_House 3 STARDUSTBX
+24202 strikeobj YAPOWRB 162 201 2 all
+24232 forceshield STARDUSTBX 200
+24232 killhouse ScorpionCell_House 3 STARDUSTBX
+24232 killhouse Headquaters_House 3 STARDUSTBX
+24292 killhouse Headquaters_House 3 STARDUSTBX
+24352 forceshield STARDUSTBX 200
+24352 killhouse ScorpionCell_House 3 STARDUSTBX
+24352 killhouse PsiCorps_House 3 STARDUSTBX
+24352 killhouse Headquaters_House 3 STARDUSTBX
+24382 strikeobj YAPOWRB 192 211 2 all
+24472 forceshield STARDUSTBX 200
+24472 killhouse Headquaters_House 3 STARDUSTBX
+24532 killhouse ScorpionCell_House 3 STARDUSTBX
+24592 forceshield STARDUSTBX 200
+24652 killhouse ScorpionCell_House 3 STARDUSTBX
+24652 killhouse Headquaters_House 3 STARDUSTBX
+24652 killhouse PsiCorps_House 3 STARDUSTBX
+24712 forceshield STARDUSTBX 200
+24712 killhouse ScorpionCell_House 3 STARDUSTBX
+24712 killhouse PsiCorps_House 3 STARDUSTBX
+24712 killhouse Headquaters_House 3 STARDUSTBX
+24772 killhouse PsiCorps_House 3 STARDUSTBX
+24772 killhouse Headquaters_House 3 STARDUSTBX
+24832 forceshield STARDUSTBX 200
+24832 killhouse ScorpionCell_House 3 STARDUSTBX
+24832 killhouse Headquaters_House 3 STARDUSTBX
+24832 strikeobj YAPOWRB 192 211 2 all
+24892 killhouse ScorpionCell_House 3 STARDUSTBX
+24892 killhouse PsiCorps_House 3 STARDUSTBX
+24892 killhouse Headquaters_House 3 STARDUSTBX
+24952 forceshield STARDUSTBX 200
+24952 killhouse ScorpionCell_House 3 STARDUSTBX
+24952 killhouse Headquaters_House 3 STARDUSTBX
+25012 killhouse ScorpionCell_House 3 STARDUSTBX
+25012 killhouse Headquaters_House 3 STARDUSTBX
+25072 forceshield STARDUSTBX 200
+25072 killhouse ScorpionCell_House 3 STARDUSTBX
+25072 killhouse Headquaters_House 3 STARDUSTBX
+25132 killhouse ScorpionCell_House 3 STARDUSTBX
+25132 killhouse Headquaters_House 3 STARDUSTBX
+25192 forceshield STARDUSTBX 200
+25192 killhouse ScorpionCell_House 3 STARDUSTBX
+25192 killhouse PsiCorps_House 3 STARDUSTBX
+25252 killhouse ScorpionCell_House 3 STARDUSTBX
+25282 strikeobj YAPOWRB 192 211 2 all
+25312 forceshield STARDUSTBX 200
+25312 killhouse ScorpionCell_House 3 STARDUSTBX
+25372 killhouse ScorpionCell_House 3 STARDUSTBX
+25432 forceshield STARDUSTBX 200
+25492 killhouse ScorpionCell_House 3 STARDUSTBX
+25492 killhouse Headquaters_House 3 STARDUSTBX
+25552 forceshield STARDUSTBX 200
+25552 killhouse ScorpionCell_House 3 STARDUSTBX
+25552 killhouse PsiCorps_House 3 STARDUSTBX
+25612 killhouse ScorpionCell_House 3 STARDUSTBX
+25612 killhouse PsiCorps_House 3 STARDUSTBX
+25672 forceshield STARDUSTBX 200
+25672 killhouse ScorpionCell_House 3 STARDUSTBX
+25672 killhouse PsiCorps_House 3 STARDUSTBX
+25732 killhouse ScorpionCell_House 3 STARDUSTBX
+25732 strikeobj YAPOWRB 192 211 2 all
+25792 forceshield STARDUSTBX 200
+25792 killhouse ScorpionCell_House 3 STARDUSTBX
+25852 killhouse ScorpionCell_House 3 STARDUSTBX
+25912 forceshield STARDUSTBX 200
+25912 killhouse ScorpionCell_House 3 STARDUSTBX
+25972 killhouse ScorpionCell_House 3 STARDUSTBX
+26002 strikeobj YAPPET 190 202 2 all
+26032 forceshield STARDUSTBX 200
+26032 killhouse ScorpionCell_House 3 STARDUSTBX
+26032 killhouse PsiCorps_House 3 STARDUSTBX
+26032 killhouse Headquaters_House 3 STARDUSTBX
+26152 forceshield STARDUSTBX 200
+26152 killhouse ScorpionCell_House 3 STARDUSTBX
+26212 killhouse ScorpionCell_House 3 STARDUSTBX
+26272 forceshield STARDUSTBX 200
+26272 killhouse ScorpionCell_House 3 STARDUSTBX
+26272 killhouse PsiCorps_House 3 STARDUSTBX
+26272 strikeobj YABRCK 189 209 2 all
+26392 forceshield STARDUSTBX 200
+26392 killhouse ScorpionCell_House 3 STARDUSTBX
+26452 killhouse ScorpionCell_House 3 STARDUSTBX
+26452 killhouse PsiCorps_House 3 STARDUSTBX
+26452 killhouse Headquaters_House 3 STARDUSTBX
+26512 forceshield STARDUSTBX 200
+26512 killhouse ScorpionCell_House 3 STARDUSTBX
+26512 killhouse PsiCorps_House 3 STARDUSTBX
+26512 killhouse Headquaters_House 3 STARDUSTBX
+26572 killhouse ScorpionCell_House 3 STARDUSTBX
+26572 killhouse PsiCorps_House 3 STARDUSTBX
+26632 forceshield STARDUSTBX 200
+26632 killhouse ScorpionCell_House 3 STARDUSTBX
+26692 killhouse ScorpionCell_House 3 STARDUSTBX
+26722 strikeobj YABRCK 189 209 2 all
+26752 forceshield STARDUSTBX 200
+26752 killhouse ScorpionCell_House 3 STARDUSTBX
+26752 killhouse Headquaters_House 3 STARDUSTBX
+26812 killhouse ScorpionCell_House 3 STARDUSTBX
+26812 killhouse PsiCorps_House 3 STARDUSTBX
+26812 killhouse Headquaters_House 3 STARDUSTBX
+26872 forceshield STARDUSTBX 200
+26872 killhouse ScorpionCell_House 3 STARDUSTBX
+26872 killhouse Headquaters_House 3 STARDUSTBX
+26932 killhouse ScorpionCell_House 3 STARDUSTBX
+26932 killhouse Headquaters_House 3 STARDUSTBX
+26992 forceshield STARDUSTBX 200
+26992 killhouse ScorpionCell_House 3 STARDUSTBX
+26992 killhouse Headquaters_House 3 STARDUSTBX
+27052 killhouse ScorpionCell_House 3 STARDUSTBX
+27112 forceshield STARDUSTBX 200
+27112 killhouse ScorpionCell_House 3 STARDUSTBX
+27112 killhouse PsiCorps_House 3 STARDUSTBX
+27112 killhouse Headquaters_House 3 STARDUSTBX
+27172 killhouse ScorpionCell_House 3 STARDUSTBX
+27172 killhouse Headquaters_House 3 STARDUSTBX
+27172 strikeobj YABRCK 189 209 2 all
+27232 forceshield STARDUSTBX 200
+27232 killhouse ScorpionCell_House 3 STARDUSTBX
+27232 killhouse Headquaters_House 3 STARDUSTBX
+27292 killhouse ScorpionCell_House 3 STARDUSTBX
+27352 forceshield STARDUSTBX 200
+27352 killhouse ScorpionCell_House 3 STARDUSTBX
+27352 killhouse PsiCorps_House 3 STARDUSTBX
+27352 strikeobj YAPOWRB 192 211 2 all
+27412 killhouse ScorpionCell_House 3 STARDUSTBX
+27412 killhouse PsiCorps_House 3 STARDUSTBX
+27472 forceshield STARDUSTBX 200
+27472 killhouse ScorpionCell_House 3 STARDUSTBX
+27472 killhouse PsiCorps_House 3 STARDUSTBX
+27472 killhouse Headquaters_House 3 STARDUSTBX
+27532 killhouse ScorpionCell_House 3 STARDUSTBX
+27532 killhouse Headquaters_House 3 STARDUSTBX
+27592 forceshield STARDUSTBX 200
+27592 killhouse ScorpionCell_House 3 STARDUSTBX
+27592 killhouse Headquaters_House 3 STARDUSTBX
+27622 strikeobj YAPOWRB 196 217 2 all
+27652 killhouse ScorpionCell_House 3 STARDUSTBX
+27712 forceshield STARDUSTBX 200
+27712 killhouse Headquaters_House 3 STARDUSTBX
+27772 killhouse ScorpionCell_House 3 STARDUSTBX
+27832 forceshield STARDUSTBX 200
+27832 killhouse ScorpionCell_House 3 STARDUSTBX
+27892 killhouse ScorpionCell_House 3 STARDUSTBX
+27892 strikeobj YACNST 195 212 2 all
+27893 waittrigger 01000252 3016
+28057 forceshield STARDUSTBX 200
+28057 killhouse ScorpionCell_House 3 STARDUSTBX
+28057 killhouse PsiCorps_House 3 STARDUSTBX
+28057 killhouse Headquaters_House 3 STARDUSTBX
+28117 killhouse PsiCorps_House 3 STARDUSTBX
+28117 killhouse ScorpionCell_House 3 STARDUSTBX
+28117 killhouse Headquaters_House 3 STARDUSTBX
+28177 forceshield STARDUSTBX 200
+28177 killhouse Neutral_House 3 STARDUSTBX
+28177 killhouse PsiCorps_House 3 STARDUSTBX
+28177 killhouse ScorpionCell_House 3 STARDUSTBX
+28177 killhouse Headquaters_House 3 STARDUSTBX
+28178 waittrigger 01000450 3016
+28342 produce FACYBR
+28402 forceshield STARDUSTBX 200
+28403 waittrigger 01000458 3076
+28447 forceshield STARDUSTBX 200
+28567 forceshield STARDUSTBX 200
+28568 waittrigger 01000464 3106
+28582 forceshield STARDUSTBX 200
+28582 place GAPOWR
+28582 place GAPILE
+28582 place GAREFN
+28582 place GAWEAP
+28582 place GAAIRC
+28582 place GAYARD
+28582 place GADEPO
+28582 place GAOREP
+28582 place GAHPAD
+28582 place GACLAB
+28582 place GAWEAT
+28582 place FATRAP
+28582 place FABARR
+28582 place FAREFN
+28582 place FAWEAP
+28582 place FAYARD
+28582 place FANANO
+28582 place FACYBR
+28582 place FACLDP
+28582 place FABARR_D
+28582 place FAREPR
+28582 place FAELEV
+28582 place FABLST
+28762 killhouse Headquaters_House 3 STARDUSTBX
+28763 waittrigger 01000466 3046
+28777 killhouse Headquaters_House 3 STARDUSTBX
+28897 killhouse Headquaters_House 3 STARDUSTBX
+29017 killhouse Headquaters_House 3 STARDUSTBX
+29018 waittrigger 01000470 3016
+29122 killhouse Headquaters_House 3 STARDUSTBX
+29182 killhouse Headquaters_House 3 STARDUSTBX
+29242 killhouse Headquaters_House 3 STARDUSTBX
+29362 killhouse Headquaters_House 3 STARDUSTBX
+29422 killhouse Neutral_House 3 STARDUSTBX
+29422 killhouse Headquaters_House 3 STARDUSTBX
+29482 forceshield STARDUSTBX 200
+29482 killhouse Headquaters_House 3 STARDUSTBX
+29542 killhouse Headquaters_House 3 STARDUSTBX
+29602 forceshield STARDUSTBX 200
+29603 waittrigger 01000563 3016
+29647 killhouse Headquaters_House 3 STARDUSTBX
+29707 forceshield STARDUSTBX 200
+29827 forceshield STARDUSTBX 200
+29947 forceshield STARDUSTBX 200
+30007 killhouse Headquaters_House 3 STARDUSTBX
+30067 forceshield STARDUSTBX 200
+30067 killhouse Headquaters_House 3 STARDUSTBX
+30127 killhouse Headquaters_House 3 STARDUSTBX
+30187 forceshield STARDUSTBX 200
+30247 killhouse Headquaters_House 3 STARDUSTBX
+30307 forceshield STARDUSTBX 200
+30307 killhouse Headquaters_House 3 STARDUSTBX
+30427 forceshield STARDUSTBX 200
+30547 forceshield STARDUSTBX 200
+30667 forceshield STARDUSTBX 200
+30787 forceshield STARDUSTBX 200
+30907 forceshield STARDUSTBX 200
+31027 forceshield STARDUSTBX 200
+31147 forceshield STARDUSTBX 200
+31147 killhouse Headquaters_House 3 STARDUSTBX
+31207 killhouse Headquaters_House 3 STARDUSTBX
+31267 forceshield STARDUSTBX 200
+31327 killhouse Headquaters_House 3 STARDUSTBX
+31387 forceshield STARDUSTBX 200
+31387 killhouse Headquaters_House 3 STARDUSTBX
+31387 strikeobj * 119 152 300 all
+31447 killhouse Headquaters_House 3 STARDUSTBX
+31507 forceshield STARDUSTBX 200
+31627 forceshield STARDUSTBX 200
+31627 killhouse Neutral_House 3 STARDUSTBX
+34627 quit

@@ -36,8 +36,6 @@ Decisions about the base, the units, the attacks, the superweapons and the main 
 
 The main enemy is the one with the most known structures, those near the base before others, and stays the same until another is clearly ahead.
 
-The Iron Curtain goes to the place among its own vehicles in a fight where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it.
-
 ## The base
 
 The next structure is the first of these needs that is not met. The house builds a missing prerequisite first.
@@ -50,8 +48,9 @@ The next structure is the first of these needs that is not met. The house builds
 6. More base defenses, for each few minutes of the match, for the known enemy army and for structures lost lately.
 7. From the fifth minute on, what its country needs to build another MCV, a [`BaseUnit`](/keys/baseunit/).
 8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five. Ore more than 10 cells from the yard counts for less, down to 30 percent of its worth at the edge.
-9. The technology center, then more war factories and barracks when all of them are busy and money is left.
-10. Everything else its side can build, the cheapest first, when it can be paid at once.
+9. The technology center, which comes before further defenses from the tenth minute on, and from the twelfth minute on a structure with a superweapon that strikes the enemy, when 2,000 credits are left after it.
+10. More war factories and barracks when all of them are busy and money is left.
+11. Everything else its side can build, the cheapest first, when it can be paid at once. Upgrades of a structure ([`PowersUpBuilding`](/keys/powersupbuilding/)) belong to this when they bring a superweapon or a support power, one of each.
 
 With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
@@ -59,9 +58,11 @@ Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental O
 
 It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
-With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar and the technology center after that.
+With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar, the technology center and a structure with a superweapon that strikes the enemy after that.
 
 A house that lost its last construction yard builds an MCV as soon as it can. It also builds one for a second yard with more than 30,000 credits, and for a third with more than 120,000.
+
+When less than 1,500 credits of ore are left in reach of its yards and no other field is free, the house builds no more harvesters and refineries. Once its money is gone as well, it sells its other refineries, then war factories and barracks beyond the first of each, spare power plants and what else its army does not need, one every 13 seconds. The last refinery and the construction yard are sold after 5 more minutes.
 
 When less than 14,000 credits of ore are left in reach of its yards, it looks for the next field: at least 7,000 credits, near the base, and no known enemy structure within 28 cells. An MCV goes there, and a refinery follows. An MCV that finds no room within 4 cells drives on to the nearest place that has it.
 
@@ -77,7 +78,21 @@ Soldiers on foot are at most 40 percent of the army once there is a war factory,
 
 A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for half of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
 
-Types whose weapons do no ordinary damage, such as mind controllers and spawners, are not rated and not built, and neither are flying transports.
+Some weapons count by other rules:
+
+- A soldier with [`C4`](/keys/c4/) counts as harming each structure that charges can be planted at, and one that calls in aircraft as harming all of them.
+- A mind controller counts by the strength of the units it can take over, up to four of them. Enemies that are [`ImmuneToPsionics`](/keys/immunetopsionics/) do not count. What it takes over goes on its record at its price, and it gets no further target while it holds as many as it can.
+- A vehicle that launches missiles or aircraft counts by what these do, more with a longer range, and a third of that against units, as those rarely stand still.
+- Types whose weapons do none of this, such as those that erase, infect or confuse their target, are not rated and not built. Neither are flying transports.
+
+An army worth 6,000 credits or more also gets the expensive vehicles of its side. Vehicles that need a technology center and cost more than the average of the rated ones count twice until they are a quarter of the army, and the house starts one with a third of its price at hand. With more than 12,000 credits the build time counts as well, so that units that are built fast come first.
+
+### Heroes
+
+A type with a [`BuildLimit`](/keys/buildlimit/) of 1 is a hero, whatever it is called. The house makes it before others of its kind once its army is worth four times as much and it has not done badly in this match.
+
+- A hero does not scout or guard the base alone. In an attack it returns to the others when four or fewer of them are near it.
+- One that heals by itself walks back behind the army when it is below half of its strength, and joins in again at 90 percent. A vehicle goes to a depot.
 
 ## Attack plans
 
@@ -95,6 +110,28 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - Soldiers that fly attack as a group of their own. Only enemies that can shoot at aircraft count in their odds and on their way.
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
+
+## Superweapons and support powers
+
+Every power is aimed by what it does and what the house has seen, not by its name.
+
+| Power | Where the house uses it |
+| --- | --- |
+| Nuclear missile, lightning storm and others with the `SW.AITargeting` of these | Where a blast destroys the most that is known, structures above all. |
+| Psychic Dominator, Genetic Mutator | The most valuable crowd of enemy units or soldiers in sight now. |
+| Iron Curtain | Its own vehicles in a fight, where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it. |
+| Powers with `SW.AITargeting=IronCurtain`, such as the Rage Inductor and the Kinetic Barrier in Mental Omega | Its own soldiers or vehicles in a fight, whichever the power affects, where its area covers the most of them. |
+| Force Shield | Its most expensive structure below 60 percent of its strength, when known enemies worth 3,000 credits are within 9 cells. |
+| Chronosphere | Up to nine vehicles of the reserve worth 2,500 credits or more. They close up side by side while an attack is 30 cells or more from home, and are sent into it when it strikes. |
+| Paradrops | Beside the known enemy structure with the least guard. |
+| Spy planes, psychic reveals | The part of the enemies' ground that was out of sight the longest. |
+
+Powers with `SW.AITargeting=None` are left alone, as their author asks for it.
+
+## Engineers and spies
+
+- An engineer takes structures of nobody that need one, such as oil derricks, in the part of the map the house has looked at. Those that make money count up to 60 cells from the base, others up to 35. Structures that a known enemy watches, or that are nearer to a known enemy structure than to the base, are left alone. Two engineers at most are under way, and one that did not arrive is followed by another after 4 minutes.
+- A house with an army worth 15,000 credits and 3,000 credits to spare trains a spy and sends it into the known enemy structure that gives the most: a war factory, barracks or technology center it has not been in yet, then a superweapon, a refinery or a power plant. The next one follows after 4 minutes. Dogs near a structure count against it.
 
 ## Weapons that hit friends
 

@@ -15,11 +15,14 @@
 #include "advancedai/fleet.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/recruiter.h"
+#include "advancedai/spies.h"
 #include "advancedai/targets.h"
 
 class HouseClass;
 class TechnoClass;
 class TechnoTypeClass;
+class SuperClass;
+class SuperWeaponTypeClass;
 
 
 // The computer player behind ComputerAIType::ADVANCED: one object for each house that plays it. It gets no extra money, speed or sight.
@@ -33,8 +36,11 @@ class AdvancedAIClass
 
 		// Puts the next structure on the base plan. The house calls it before it picks what to build.
 		void Plan_Structure(void);
+		void Note_No_Defense(void) {Planner.Note_No_Defense();}
 		UnitTypeClass const * Base_Unit_To_Build(void);
 		int Harvesters_Worth_It(void) const {return(Planner.Harvesters_Worth_It());}
+
+		bool Is_Ore_Gone(void) const {return(Planner.Is_Ore_Gone());}
 
 		// Whether it leads the army itself. If not, the house goes on with its teams.
 		bool Leads_Army(void) const {return(Army.Is_In_Command());}
@@ -45,6 +51,9 @@ class AdvancedAIClass
 
 		// Where to aim a superweapon, or CELL_NONE to hold it.
 		Cell Place_To_Aim(AdvancedAITargets::AimType aim) const;
+		// The same for a power that helps its own soldiers.
+		Cell Place_To_Support(SuperWeaponTypeClass const & power) const;
+		void Chronoshift(SuperClass const & sphere);
 		HouseClass * Main_Enemy(HouseClass * present) const {return(AdvancedAITargets::Main_Enemy(House, Knowledge, present));}
 
 		void Shot_By(TechnoClass const & shooter) {Knowledge.Shot_By(House, shooter);}
@@ -62,6 +71,7 @@ class AdvancedAIClass
 			stream.Serialize(Recruiter);
 			stream.Serialize(Army);
 			stream.Serialize(Fleet);
+			stream.Serialize(Spies);
 		}
 
 		template<typename C>
@@ -82,6 +92,7 @@ class AdvancedAIClass
 		RecruiterClass Recruiter;
 		ArmyClass Army;
 		FleetClass Fleet;
+		SpiesClass Spies;
 
 		RecruiterClass::ReachType Reach_Wanted(void) const;
 };

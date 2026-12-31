@@ -18,13 +18,13 @@
 #include "dbgprint.h"
 #include "emissive.h"
 #include "envswitch.h"
+#include "ftimer.h"
 #include "surface.h"
 #include "zbuffer.h"
 
 #include <algorithm>
 #include <cstring>
 
-extern int Frame;
 
 static bool _Checked = Environment_Is_Set("OPENYR_KEPT_GROUND_CHECK");
 static KeptGroundStats _Stats = {};

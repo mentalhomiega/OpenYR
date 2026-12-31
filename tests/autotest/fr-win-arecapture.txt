@@ -1,0 +1,131 @@
+; Foehn Rising Special Op: RECAPTURE THE CAPITAL [ARECAPTURE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-arecapture.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map ARECAPTURE.MAP -Campaign -Width 640 -Height 480 -Seconds 353 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CAWASH01.
+; Expected: "Game end: ... win" by 01000389 near frame 6126, with no "wait timed out".
+0 requirefile ARECAPTURE.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+780 killhouse Headquaters_House 3
+780 killhouse PsiCorps_House 3
+780 produce GAREFN
+840 killhouse Headquaters_House 3
+840 killhouse PsiCorps_House 3
+900 killhouse Headquaters_House 3
+1050 produce ENGINEER
+1260 killhouse Headquaters_House 3
+1320 killhouse Headquaters_House 3
+1320 capture ENGINEER 124 75 1
+1380 killhouse Headquaters_House 3
+1440 killhouse Headquaters_House 3
+1500 killhouse Headquaters_House 3
+1620 killhouse Headquaters_House 3
+1680 killhouse Headquaters_House 3
+1740 killhouse Headquaters_House 3
+1800 killhouse Headquaters_House 3
+1860 killhouse Headquaters_House 3
+1920 killhouse PsiCorps_House 3
+1920 killhouse Headquaters_House 3
+1980 killhouse Headquaters_House 3
+2040 killhouse Headquaters_House 3
+2100 killhouse Headquaters_House 3
+2130 capture ENGINEER 124 75 1
+2160 place GAPOWR
+2160 place GAPILE
+2160 place GAREFN
+2160 place GADEPO
+2160 place GAOREP
+2160 place GATECH
+2160 place GAHPAD
+2160 place GACLAB
+2160 place GAWEAT
+2220 produce GAREFN
+2220 produce CMIN
+2460 killhouse PsiCorps_House 3
+2520 killhouse PsiCorps_House 3
+2940 produce ENGINEER
+3000 killhouse Headquaters_House 3
+3210 strikeobj NAPSYB 125 104 2 all
+3360 killhouse PsiCorps_House 3
+3480 killhouse PsiCorps_House 3
+3600 killhouse PsiCorps_House 3
+3600 place GAPOWR
+3600 place GAPILE
+3600 place GAREFN
+3600 place GAWEAP
+3600 place GAAIRC
+3600 place GAYARD
+3600 place GADEPO
+3600 place GAOREP
+3600 place GAMERC
+3600 place GATECH
+3600 place GAHPAD
+3600 place GACLAB
+3600 place GAWEAT
+3660 killhouse PsiCorps_House 3
+3660 strikeobj NAPSYB 125 104 2 all
+3720 killhouse PsiCorps_House 3
+3780 killhouse PsiCorps_House 3
+3840 killhouse PsiCorps_House 3
+3900 killhouse PsiCorps_House 3
+3960 killhouse PsiCorps_House 3
+4020 killhouse PsiCorps_House 3
+4020 killhouse Headquaters_House 3
+4080 killhouse PsiCorps_House 3
+4110 strikeobj NAPSYB 125 104 2 all
+4140 killhouse PsiCorps_House 3
+4200 killhouse PsiCorps_House 3
+4260 killhouse PsiCorps_House 3
+4320 killhouse PsiCorps_House 3
+4380 killhouse PsiCorps_House 3
+4440 killhouse PsiCorps_House 3
+4500 killhouse PsiCorps_House 3
+4560 killhouse PsiCorps_House 3
+4560 strikeobj NAPSYB 125 104 2 all
+4620 killhouse PsiCorps_House 3
+4680 killhouse PsiCorps_House 3
+4740 killhouse PsiCorps_House 3
+4740 killhouse Neutral_House 3
+4800 killhouse PsiCorps_House 3
+4800 killhouse Neutral_House 3
+4860 killhouse PsiCorps_House 3
+4920 killhouse PsiCorps_House 3
+4920 killhouse ScorpionCell_House 3
+4920 capture ENGINEER 124 75 1
+4980 killhouse PsiCorps_House 3
+5040 killhouse PsiCorps_House 3
+5040 killhouse ScorpionCell_House 3
+5040 killhouse Neutral_House 3
+5100 killhouse PsiCorps_House 3
+5100 killhouse Neutral_House 3
+5160 killhouse PsiCorps_House 3
+5160 killhouse Neutral_House 3
+5160 killhouse ScorpionCell_House 3
+5280 killhouse PsiCorps_House 3
+5280 killhouse ScorpionCell_House 3
+5280 killhouse Neutral_House 3
+5340 killhouse Neutral_House 3
+5340 killhouse PsiCorps_House 3
+5400 killhouse Neutral_House 3
+5400 killhouse PsiCorps_House 3
+5400 killhouse ScorpionCell_House 3
+5460 killhouse PsiCorps_House 3
+5460 capture ENGINEER 124 75 1
+5520 killhouse ScorpionCell_House 3
+5580 killhouse Neutral_House 3
+5580 killhouse PsiCorps_House 3
+5640 killhouse ScorpionCell_House 3
+5730 capture ENGINEER 124 75 1
+5760 killhouse PsiCorps_House 3
+5820 killhouse PsiCorps_House 3
+5880 killhouse PsiCorps_House 3
+5880 killhouse ScorpionCell_House 3
+5881 waittrigger 01000348 3006
+5935 killhouse PsiCorps_House 3
+5995 forceshield CAWASH01 200
+5995 killhouse PsiCorps_House 3
+5996 waittrigger 01000389 3111
+8996 quit

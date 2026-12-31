@@ -41,6 +41,7 @@
 #include "ui/screens/report/uireport.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/screens/reconnect/uireconnect.h"
+#include "ui/screens/briefing/uibriefing.h"
 #include "ui/screens/restate/uirestate.h"
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
@@ -2685,6 +2686,23 @@ void Test_Restate_Presenter(void)
 }
 
 
+void Test_Briefing_Rows(void)
+{
+	std::vector<UIBriefingRow> const rows = UI_Briefing_Rows(
+		"\r\n Story, line one. \n Line two.@@ Objective 1: Hold: the line \n Objective 2 & 3: Win\n1. First\n12) Second\n1995 was a year.\n2.5 tanks\nThe objective: none\nObjectives");
+	std::string shape;
+	for (UIBriefingRow const & row : rows) {
+		shape += (row.Opens ? "|" : "") + std::string(row.Objective ? "*" : "") + "[" + row.Label + "]" + row.Text + ";";
+	}
+	Check(shape == "[]Story, line one.;[]Line two.;|*[Objective 1:]Hold: the line;*[Objective 2 & 3:]Win;*[1.]First;*[12)]Second;[]1995 was a year.;[]2.5 tanks;[]The objective: none;*[]Objectives;",
+		"a briefing splits at its breaks, and only lines marked as objectives are taken for them");
+	Check(UI_Briefing_Rows(" \n@ ").empty(), "a blank briefing has no rows");
+
+	std::vector<UIBriefingRow> const chinese = UI_Briefing_Rows("\xE4\xBD\xA0\xE5\xA5\xBD\nna\xC3\xAFve \xD0\xBC\xD0\xB8\xD1\x80");
+	Check(chinese.size() == 2 && chinese[0].Unspaced && !chinese[1].Unspaced, "Chinese text may break anywhere, accented and Cyrillic text between words");
+}
+
+
 void Test_Strings(void)
 {
 	int entries = (int)(sizeof(OpenTSStringNames) / sizeof(OpenTSStringNames[0]));
@@ -4436,6 +4454,29 @@ void Test_Keyboard_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 		view->Release();
 		context.Update();
 	}
+
+	{
+		RecordingKeyboardServiceClass service;
+		UIKeyboardPresenterClass presenter(service, Keyboard_Fixture());
+		std::unique_ptr<UIViewClass> view = UI_Keyboard_View(presenter);
+
+		Check(Rml(*view).Prepare(context), "a third keyboard view prepares");
+		view->Show(true);
+		context.Update();
+		Rml::Element * capture = Rml(*view).Document()->GetElementById("capture");
+		presenter.Drain();
+		view->Release();
+
+		// The document is destroyed at the next update, after the view may be gone.
+		if (capture != nullptr) {
+			Rml::Dictionary key;
+			key["key_identifier"] = (int)Rml::Input::KI_ESCAPE;
+			capture->DispatchEvent(Rml::EventId::Keydown, key);
+		}
+		Check(capture != nullptr && !presenter.Has_Pending(), "a released keyboard view hears no more keys from its capture box");
+		view.reset();
+		context.Update();
+	}
 }
 
 
@@ -5214,9 +5255,10 @@ void Test_Hud_Settings_Presenter(void)
 
 		Drive(presenter, "preset", 1);
 		Check(!presenter.Style_Modern() && presenter.State.Presets[1].Current && presenter.State.StyleNote == "The classic sidebar takes over when you return to the main menu."
+			&& presenter.State.PresetState == "Chosen" && presenter.State.PresetNote == "Chosen: Classic sidebar."
 			&& presenter.Pending_Of(0).Scale == 100 && presenter.Pending_Of(0).OffsetX == 0, "a preset puts every element back and picks its interface style, which a game takes on at the menu");
 		Drive(presenter, "preset", 0);
-		Check(presenter.Style_Modern() && presenter.State.Presets[0].Current && presenter.State.StyleNote.empty(), "the other preset turns the style back");
+		Check(presenter.Style_Modern() && presenter.State.Presets[0].Current && presenter.State.StyleNote.empty() && presenter.State.PresetState == "In use", "the other preset turns the style back");
 
 		Drive(presenter, "offsetx", 30);
 		Drive(presenter, "cancel");
@@ -5334,6 +5376,40 @@ void Test_Hud_Settings_Presenter(void)
 		Drive(presenter, "messagesize", 200);
 		Drive(presenter, "ok");
 		Check(service.MessageKept == 200, "OK keeps the message size");
+	}
+
+	{
+		UISettingRow size;
+		size.Key = "HudScale";
+		size.Label = "HUD size";
+		size.Value = size.Start = 150;
+		size.Default = 100;
+		size.Min = 50;
+		size.Max = 200;
+		UISettingRow message;
+		message.Key = "MessageSize";
+		message.Label = "Message size";
+		message.Value = message.Start = 150;
+		message.Min = 0;
+		message.Max = 200;
+		UISettingRow framework = Hud_Test_Framework_Row();
+		bool modern = false;
+		UIHudStyleLink const style = {[&modern]() { return(modern); }, [&modern](bool on) { modern = on; }};
+		{
+			framework.Value = framework.SwitchOn;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "nudge", 25, "10");
+			Check(presenter.Pending_Of(0).OffsetX == 25, "a part is moved before the page is reset");
+			Drive(presenter, "reset");
+			Check(presenter.Pending_Of(0).OffsetX == 0 && presenter.State.Size.Value == 100 && presenter.State.Message.Value == 0 && modern && presenter.Framework_On() == (framework.Default != framework.Off),
+				"Reset to defaults puts back the parts, both sizes, the interface style and the movable HUD switch");
+		}
+		{
+			framework.Value = framework.Off;
+			UIHudSettingsPresenterClass presenter(service, framework, UISettingRow(), style, size, UISettingRow(), message);
+			Drive(presenter, "reset");
+			Check(presenter.State.Message.Value == 0 && presenter.State.Size.Value == 150, "with the movable HUD off, Reset to defaults leaves the hidden HUD size alone");
+		}
 	}
 }
 
@@ -7404,6 +7480,16 @@ void Test_Net_Setup_Screen(Rml::Context & context, CountingSystemInterfaceClass 
 	Drive(presenter, "remove");
 	presenter.Refresh();
 	Check(service.Model.Computers.size() == 2, "Remove takes the picked computer player out");
+	service.Model.Computers[0].Seat.Level = 0;
+	service.Model.Computers[1].Seat.Level = 2;
+	presenter.Refresh();
+	Drive(presenter, "pick", 1);
+	Drive(presenter, "computeropen", 2);
+	Drive(presenter, "computerdone");
+	Check(presenter.Room.Rows[2].Selected && !presenter.Room.Rows[1].Selected, "opening a computer player's window picks that player");
+	Drive(presenter, "remove");
+	presenter.Refresh();
+	Check(service.Kicked.size() == 1 && service.Model.Computers.size() == 1 && service.Model.Computers[0].Seat.Level == 2, "so Remove takes that one out");
 	Drive(presenter, "optionsopen");
 	Show_Again(*view, context);
 	Check(Is_Shown(document->GetElementById("options-window")) && context.GetFocusElement() == document->GetElementById("options-done"), "Game Options opens the window with the focus on Done");
@@ -8333,6 +8419,111 @@ void Test_Mission_Score_Screen(Rml::Context & context, CountingSystemInterfaceCl
 }
 
 
+void Test_Briefing_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::filesystem::path const before = Enter_Style_Folder("briefing-modern", "modern");
+	int const problems = system.Problems;
+
+	std::string story = "First line of the story.\n\n";
+	for (int word = 0; word < 400; word++) {
+		story += "reinforcements ";
+	}
+	std::string unbroken;
+	for (int letter = 0; letter < 200; letter++) {
+		unbroken += "\xE4\xBD\xA0";
+	}
+
+	auto const state_of = [](std::string const & text, bool video) {
+		UIBriefingState state;
+		state.Mission = "Time Lapse";
+		state.Rows = UI_Briefing_Rows(text);
+		state.CloseCaption = "Back";
+		state.Video = video;
+		return(state);
+	};
+	auto const bottom = [](Rml::Element * element) {
+		return(element->GetAbsoluteOffset(Rml::BoxArea::Border).y + element->GetBox().GetSize(Rml::BoxArea::Border).y);
+	};
+
+	float short_height = 0.0f;
+	{
+		UIBriefingPresenterClass presenter(state_of("Short.\n\nObjective 1: Win.", false));
+		std::unique_ptr<UIViewClass> view = UI_Briefing_View(presenter);
+		Check(Rml(*view).Prepare(context), "the briefing prepares against the test context");
+		view->Show(true);
+		context.Update();
+		view->Placed();
+		Rml::ElementDocument * document = Rml(*view).Document();
+		short_height = document->GetElementById("reveal")->GetClientHeight();
+		Rml::ElementList marks;
+		document->QuerySelectorAll(marks, ".item.objective .label");
+		Check(marks.size() == 1, "an objective shows its mark");
+		Check(document->GetElementById("video") == nullptr || !document->GetElementById("video")->IsVisible(), "a mission without a movie offers none");
+		Press(context, Rml::Input::KI_RETURN);
+		presenter.Drain();
+		Check(presenter.Result.has_value() && !presenter.ChoseVideo, "Enter closes the briefing");
+		view->Release();
+		context.Update();
+	}
+
+	{
+		UIBriefingPresenterClass presenter(state_of(story + "\n" + unbroken + "\nObjective 1: " + unbroken, true));
+		std::unique_ptr<UIViewClass> view = UI_Briefing_View(presenter);
+		Rml(*view).Prepare(context);
+		view->Show(true);
+		context.Update();
+		view->Placed();
+		Rml::ElementDocument * document = Rml(*view).Document();
+		Rml::Element * const window = document->GetElementById("reveal");
+		Rml::Element * const text = document->GetElementById("briefing");
+		float const height = (float)context.GetDimensions().y;
+		float const top = window->GetAbsoluteOffset(Rml::BoxArea::Border).y;
+		Check(window->GetClientHeight() > short_height && top >= 0.0f && bottom(window) <= height && std::fabs(top - (height - bottom(window))) <= 2.0f,
+			"the window grows with its text, stays on the screen and stands in its middle");
+		Check(bottom(document->GetElementById("resume")) < bottom(window), "the buttons stand inside the window under a long text");
+		Check(text->GetScrollHeight() > text->GetClientHeight() && text->GetScrollWidth() <= text->GetClientWidth() + 1.0f,
+			"a long text scrolls down and never sideways, also without spaces");
+
+		Press(context, Rml::Input::KI_DOWN);
+		float const line = text->GetScrollTop();
+		Press(context, Rml::Input::KI_NEXT);
+		float const page = text->GetScrollTop();
+		Press(context, Rml::Input::KI_END);
+		float const end = text->GetScrollTop();
+		Press(context, Rml::Input::KI_HOME);
+		Check(line > 0.0f && line < 80.0f && page > line + 80.0f && end > page && text->GetScrollTop() == 0.0f, "the arrow, page, End and Home keys scroll the text");
+
+		Rml::Vector2f const middle = text->GetAbsoluteOffset(Rml::BoxArea::Border) + text->GetBox().GetSize(Rml::BoxArea::Border) * 0.5f;
+		context.ProcessMouseMove((int)middle.x, (int)middle.y, 0);
+		context.ProcessMouseWheel(Rml::Vector2f(0.0f, 1.0f), 0);
+		for (int pass = 0; pass < 20; pass++) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+			context.Update();
+		}
+		Check(text->GetScrollTop() > 0.0f, "the mouse wheel scrolls the text");
+
+		Click(context, document->GetElementById("video"));
+		presenter.Drain();
+		Check(presenter.Result.has_value() && presenter.ChoseVideo, "the video button asks for the briefing movie");
+		view->Release();
+		context.Update();
+	}
+
+	UIBriefingPresenterClass escaped(state_of("Short.", false));
+	Drive(escaped, "video");
+	Check(!escaped.Result.has_value(), "a movie the mission lacks is not asked for");
+	Drive(escaped, "cancel");
+	Check(escaped.Result.has_value() && !escaped.ChoseVideo, "Escape closes the briefing");
+	Check(system.Problems == problems, "the briefing raises no RmlUi warning or error");
+
+	std::filesystem::path const folder = std::filesystem::current_path();
+	std::filesystem::current_path(before);
+	std::filesystem::remove_all(folder);
+	Rml::Factory::ClearStyleSheetCache();
+	Rml::Factory::ClearTemplateCache();
+}
+
+
 void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	std::filesystem::path const before = Enter_Style_Folder("score-modern", "modern");
@@ -8551,19 +8742,27 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 	gold_rival.Custom = true;
 	gold_rival.Color = UI_Stock_Color_RGB(0);
 
-	auto taken = [](UIColorPickState const & picker, char const * label) {
+	auto caption = [](UIColorPickState const & picker, char const * label) {
 		for (UIColorPresetOption const & option : picker.Presets) {
 			if (option.Label == label) {
-				return(option.Taken);
+				return(option.Caption);
 			}
 		}
-		return(false);
+		return(std::string());
+	};
+	auto taken = [&caption](UIColorPickState const & picker, char const * label) {
+		return(caption(picker, label) != label);
 	};
 
 	UIColorPickState picker;
 	UI_Color_Pick_Open(picker, 0, 0, 1, std::vector<UIColorPickRival>{blue_rival, stock_rival});
 	Check(taken(picker, "Safe blue") && !taken(picker, "Safe orange"), "a preset that clashes with another row's free color is taken");
-	Check(!taken(picker, "Gold"), "a stock color of another row does not take a stock preset, since the lobby swaps those");
+	Check(caption(picker, "Safe blue").ends_with("(in\xC2\xA0use)") && caption(picker, "Gold").ends_with("(in\xC2\xA0use)"), "the free and the stock color another row has are marked in use");
+	int close = 0;
+	for (UIColorPresetOption const & option : picker.Presets) {
+		close += option.Caption.ends_with("(too\xC2\xA0" "close)") ? 1 : 0;
+	}
+	Check(close > 0, "a free preset like another row's color is marked too close");
 
 	UI_Color_Pick_Open(picker, 0, 0, 1, std::vector<UIColorPickRival>{gold_rival});
 	Check(taken(picker, "Gold") && !taken(picker, "Safe blue"), "a free color of another row takes the stock preset it matches, and the list is marked again on each open");
@@ -8635,13 +8834,14 @@ void Test_Colour_Picker(Rml::Context & context, CountingSystemInterfaceClass & s
 	Rml::Element * presets = document->GetElementById("presets");
 	int captioned = 0;
 	for (int child = 0; presets != nullptr && child < presets->GetNumChildren(); child++) {
-		captioned += presets->GetChild(child)->GetInnerRML().find("(in\xC2\xA0use)") != std::string::npos ? 1 : 0;
+		std::string const text = presets->GetChild(child)->GetInnerRML();
+		captioned += text.find("(in\xC2\xA0use)") != std::string::npos || text.find("(too\xC2\xA0" "close)") != std::string::npos ? 1 : 0;
 	}
 	int taken_now = 0;
 	for (UIColorPresetOption const & option : presenter.State.Picker.Presets) {
 		taken_now += option.Taken ? 1 : 0;
 	}
-	Check(captioned == taken_now, "each taken preset's caption says in use, and no other does");
+	Check(captioned == taken_now, "each taken preset's caption says in use or too close, and no other does");
 	Check(presets != nullptr && presets->IsClassSet("grid") && presets->GetNumChildren() > 2, "the presets form a grid of buttons");
 	if (presets != nullptr && presets->GetNumChildren() > 2) {
 		Rml::Element * origin = presets->GetChild(1);
@@ -9342,6 +9542,7 @@ void Test_Documents(void)
 		Test_Save_Game_Screen(*context, system);
 		Test_Score_Screen(*context, system);
 		Test_Mission_Score_Screen(*context, system);
+		Test_Briefing_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);
@@ -10814,6 +11015,7 @@ int main(void)
 	Test_Mission_Select_Presenter();
 	Test_Reconnect_Presenter();
 	Test_Restate_Presenter();
+	Test_Briefing_Rows();
 	Test_Strings();
 	Test_Documents();
 	Test_Fallback_Fonts();

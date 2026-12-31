@@ -564,20 +564,27 @@ static AsideZoom _Aside;
 static bool _HasAside = false;
 
 
+// Ends any glide and any zoom of a scene, with the zoom variables at the given zoom.
+static void Settle_Zoom(double zoom)
+{
+	DisplayZoom = zoom;
+	_TargetZoom = zoom;
+	_GlideFrom = zoom;
+	_Gliding = false;
+	_GlideProgress = 1.0;
+	_SceneZoom = false;
+}
+
+
 void Reset_View_Zoom(void)
 {
 	_HasAside = false;
 	double const start = View_Zoom_Native();
 	ViewZoom = start;
-	DisplayZoom = start;
-	_TargetZoom = start;
-	_GlideFrom = start;
+	Settle_Zoom(start);
 	_PendingZoomStep = 0.0;
-	_Gliding = false;
-	_GlideProgress = 1.0;
 	_SceneInputLocked = false;
 	_ZoomHeld = false;
-	_SceneZoom = false;
 	_ZoomBeforeScene = 0.0;
 }
 
@@ -621,12 +628,7 @@ static void Undo_Scene_Zoom(void)
 	double const zoom = _ZoomBeforeScene;
 	double const drawn = ViewZoom;
 	_ZoomBeforeScene = 0.0;
-	DisplayZoom = zoom;
-	_TargetZoom = zoom;
-	_GlideFrom = zoom;
-	_Gliding = false;
-	_GlideProgress = 1.0;
-	_SceneZoom = false;
+	Settle_Zoom(zoom);
 	if (drawn != zoom) {
 		Redraw_At_Zoom(zoom);
 	}
@@ -644,15 +646,10 @@ void Hold_Player_View_Zoom(void)
 
 	double const drawn = ViewZoom;
 	double const start = View_Zoom_Native();
-	DisplayZoom = start;
-	_TargetZoom = start;
-	_GlideFrom = start;
+	Settle_Zoom(start);
 	_PendingZoomStep = 0.0;
-	_Gliding = false;
-	_GlideProgress = 1.0;
 	_SceneInputLocked = false;
 	_ZoomHeld = false;
-	_SceneZoom = false;
 	if (drawn != start) {
 		Redraw_At_Zoom(start);
 	}

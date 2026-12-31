@@ -1,0 +1,12 @@
+; An engineer of the advanced Computer AI takes an oil derrick of nobody (CAOILD) that the house has seen near its base, and it earns money there.
+; Expected with ComputerAI=Advanced: "sends an engineer to take CAOILD at 62,96" and "has taken CAOILD at 62,96", and the same for the one of the map at 44,91.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-tech-structures.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* tak|AUTOTEST capture|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+20 reveal
+100 neutral CAOILD 62 96
+110 enemy MTNK 74 96
+590 enemy GAPILE 58 104
+591 enemy GAWEAP 58 98
+592 enemy GAPOWR 54 104
+3600 quit

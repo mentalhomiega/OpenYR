@@ -325,16 +325,19 @@ void UIHudSettingsPresenterClass::Refresh_Presets(void)
 	}
 
 	bool const modern = Style_Modern();
-	std::string note = std::string("In use: your own layout, in the ") + (modern ? "modern" : "classic") + " interface style.";
+	// A match keeps the style it started with, so another one is chosen but not in use until the match ends.
+	bool const waits = State.InGame && modern != Service.Running_Modern();
+	State.PresetState = waits ? "Chosen" : "In use";
+	std::string note = State.PresetState + ": your own layout, in the " + (modern ? "modern" : "classic") + " interface style.";
 	for (std::size_t index = 0; index < PresetTypes.size(); index++) {
 		State.Presets[index].Current = defaults && PresetTypes[index].Modern == modern;
 		if (State.Presets[index].Current) {
-			note = "In use: " + PresetTypes[index].Label + ".";
+			note = State.PresetState + ": " + PresetTypes[index].Label + ".";
 		}
 	}
 	State.PresetNote = note;
 	State.StyleNote.clear();
-	if (State.InGame && modern != Service.Running_Modern()) {
+	if (waits) {
 		State.StyleNote = modern ? "The modern interface takes over when you return to the main menu." : "The classic sidebar takes over when you return to the main menu.";
 	}
 }
@@ -404,6 +407,34 @@ void UIHudSettingsPresenterClass::Reset_Element(int index)
 		Setting_Set(row, Pending[index], Setting_Value(row, defaults));
 	}
 	Preview_Element(index);
+}
+
+
+// Puts back the defaults of all the page shows, and leaves alone what it hides while the movable HUD is off.
+void UIHudSettingsPresenterClass::Reset_Page(void)
+{
+	auto const reset = [](UISettingRow & row) {
+		if (!row.Key.empty() && !row.Locked) {
+			row.Value = row.Default;
+			UI_Setting_Preview_Show(row.Key, row.Value);
+		}
+	};
+	Dragging = DragMode::NONE;
+	if (Framework_On()) {
+		for (std::size_t index = 0; index < Ids.size(); index++) {
+			Reset_Element((int)index);
+		}
+		reset(State.Parts);
+		reset(State.Size);
+		reset(State.Art);
+	}
+	reset(State.Message);
+	reset(State.Framework);
+	constexpr bool MODERN_BY_DEFAULT = true;
+	if (Style_Modern() != MODERN_BY_DEFAULT) {
+		Style.Set(MODERN_BY_DEFAULT);
+	}
+	Select(State.Selected);
 }
 
 
@@ -749,6 +780,9 @@ void UIHudSettingsPresenterClass::Execute(UIIntent const & intent)
 		State.Snap.clear();
 		Changed_Element();
 
+	} else if (intent.Name == "reset") {
+		Reset_Page();
+
 	} else if (intent.Name == "ok") {
 		Apply();
 		Result = UI_RESULT_ACCEPTED;
@@ -909,7 +943,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			if (Data.Changed) {
 				Data.Changed = false;
 				Dirty({"settingrows", "framework", "parts", "hudsize", "messagesize", "art", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
-					"presetnote", "stylenote"});
+					"presetstate", "presetnote", "stylenote"});
 			}
 			if (Data.PreviewChanged) {
 				Data.PreviewChanged = false;
@@ -962,6 +996,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			return(model.Bind("elements", &state.Elements)
 				&& model.Bind("boxes", &state.Boxes)
 				&& model.Bind("presets", &state.Presets)
+				&& model.Bind("presetstate", &state.PresetState)
 				&& model.Bind("presetnote", &state.PresetNote)
 				&& model.Bind("stylenote", &state.StyleNote)
 				&& model.Bind("framework", &state.Framework)
@@ -984,7 +1019,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 		virtual void Loaded(void) override
 		{
 			// Captured, so that a release over a control that stops the event still ends the drag.
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 		}
 
 		virtual void ProcessEvent(Rml::Event & event) override

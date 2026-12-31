@@ -1,0 +1,15 @@
+; The Game page of the options opened from the pause menu in the modern menu style: its captions have no colon, as on the other pages.
+; Expected: "count #row-speed .colon 0" and "count #row-scroll .colon 0". With -MenuStyle Classic both are 1, as the original spells them.
+; Regress: uncut the ui steps go on after the last frame step
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/options-in-match-captions.txt -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST count|UISCRIPT|Exception"
+ui wait 3000
+ui command Options
+ui waitfor resume 20
+ui wait 1000
+ui click controls
+ui waitfor footer-ok 20
+ui wait 1500
+ui count #row-speed .colon
+ui count #row-scroll .colon
+ui shot options-in-match-captions
+ui quit

@@ -1,0 +1,26 @@
+; Reset to defaults on the Interface page in a game, with the movable HUD on: every setting of the page returns to its default, and settings of other pages stay.
+; Expected: before the reset the setting line has the chosen values and after OK HudFramework=0 HudSeparateParts=0 HudScale=100 MessageSize=0, with CombatSelectionFirst=1 and ShowFPS=1 both times; the build panel has no offset.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/interface-page-defaults.txt -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`nInterfaceStyle=Modern`nHudFramework=yes`nHudSeparateParts=yes`nHudScale=150`nMessageSize=150`nSettingsRevision=1`nCombatSelectionFirst=yes`n[Video]`nShowFPS=yes" -Filter "AUTOTEST (setting|settingsfile|inside)|no such|Exception"
+10 command CenterBase
+60 options
+ui wait 5000
+ui press Options
+ui wait 1500
+ui click tab-interface
+ui wait 800
+ui setting HudFramework HudSeparateParts HudScale MessageSize PanelArt CombatSelectionFirst ShowFPS
+ui click element-build-panel
+ui wait 300
+ui set offset-x -124
+ui wait 300
+ui inside footer-reset
+ui inside footer-ok
+ui shot page-defaults-before
+ui click footer-reset
+ui wait 600
+ui shot page-defaults-after
+ui click footer-ok
+ui wait 1000
+ui setting HudFramework HudSeparateParts HudScale MessageSize PanelArt CombatSelectionFirst ShowFPS
+ui settingsfile HudBuildPanel OffsetX
+ui quit

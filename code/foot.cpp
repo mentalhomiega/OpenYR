@@ -222,6 +222,7 @@ FootClass::FootClass(HouseClass * house) :
 	PlannedRunningOrder(),
 	HasPlannedRunningOrder(false),
 	PlannedLoopLead(-1),
+	PlannedCommittedLead(-1),
 	IsPlannedRunningInLoop(false),
 	IsAdvancingPlan(false),
 	IonBlastYDrawOffset(0),
@@ -3134,6 +3135,11 @@ bool FootClass::Add_Planned_Order(PlannedOrderClass const & order)
 		return(false);
 	}
 	PlannedOrders.Add(order);
+
+	// The first order after the last commit marks where a running plan has to stop (PlanningNodeClass, 0x639A50).
+	if (PlannedCommittedLead < 0) {
+		PlannedCommittedLead = PlannedOrders.Count() - 1;
+	}
 	return(true);
 }
 
@@ -3168,6 +3174,7 @@ bool FootClass::Is_Free_For_Plan(void) const
 /// </summary>
 void FootClass::Start_Planned_Orders(void)
 {
+	PlannedCommittedLead = -1;
 	if (PlannedOrders.Count() > 0) {
 		IsPlanRunning = true;
 		if (Is_Free_For_Plan()) {
@@ -3180,8 +3187,8 @@ void FootClass::Start_Planned_Orders(void)
 /// <summary>
 /// Issues the next planned order of a running plan.
 /// </summary>
-/// <returns>bool; Was an order issued? False when the plan is not running, or when no order is left
-/// to issue. A unit that is inactive, in limbo or dead clears the plan. An order whose object target
+/// <returns>bool; Was an order issued? False when the plan is not running, or when no committed order is left
+/// to issue, which stops the plan until the next commit (TechnoClass::TryNextPlanningTokenNode, 0x6385C0). A unit that is inactive, in limbo or dead clears the plan. An order whose object target
 /// or object destination is gone (dead, inactive or in limbo) is dropped and the next order is tried,
 /// so the rest of the plan still runs (PlanningNodeClass::ProcessPendingPlans, 0x637270).</returns>
 bool FootClass::Advance_Planned_Order(void)
@@ -3215,9 +3222,12 @@ bool FootClass::Advance_Planned_Order(void)
 	// The order that starts here is the one a deferred advance was waiting to start.
 	IsPlanAdvanceDeferred = false;
 
-	while (PlannedOrders.Count() > 0) {
+	while (PlannedOrders.Count() > 0 && PlannedCommittedLead != 0) {
 		PlannedOrderClass const order = PlannedOrders[0];
 		PlannedOrders.Delete_Index(0);
+		if (PlannedCommittedLead > 0) {
+			PlannedCommittedLead--;
+		}
 
 		// gamemd puts an order of the loop back at the end of the plan as it starts it (TechnoClass::PopPlanningTokenNode, 0x636590).
 		bool const in_loop = PlannedLoopLead == 0;
@@ -3247,7 +3257,9 @@ bool FootClass::Advance_Planned_Order(void)
 	IsPlanRunning = false;
 	HasPlannedRunningOrder = false;
 	IsPlannedRunningInLoop = false;
-	PlannedLoopLead = -1;
+	if (PlannedOrders.Count() == 0) {
+		PlannedLoopLead = -1;
+	}
 	PlannedLeg.Invalidate();
 	return(false);
 }
@@ -3284,6 +3296,9 @@ void FootClass::Requeue_Interrupted_Planned_Leg(void)
 			PlannedOrders.Delete_Index(PlannedOrders.Count() - 1);
 		}
 		PlannedOrders.Add_Head(PlannedRunningOrder);
+		if (PlannedCommittedLead >= 0) {
+			PlannedCommittedLead++;
+		}
 	}
 	HasPlannedRunningOrder = false;
 	IsPlannedRunningInLoop = false;
@@ -3301,6 +3316,7 @@ void FootClass::Clear_Planned_Orders(void)
 	HasPlannedRunningOrder = false;
 	IsPlannedRunningInLoop = false;
 	PlannedLoopLead = -1;
+	PlannedCommittedLead = -1;
 	PlannedLeg.Invalidate();
 }
 
@@ -5270,6 +5286,9 @@ void FootClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(HasPlannedRunningOrder);
 	stream.Serialize(PlannedLoopLead);
 	stream.Serialize(IsPlannedRunningInLoop);
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(PlannedCommittedLead);
+	}
 	// IsAdvancingPlan -- set and cleared inside Advance_Planned_Order, so it is false whenever a save is made.
 	// IsLocomotorProcessing -- true only while the locomotor's Process runs.
 	// IsPiggybackEndPending -- set and consumed within one Process call.

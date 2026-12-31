@@ -2593,7 +2593,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 			Status = RETURN_TO_BASE;
 			return(1);
 		}
-		switch (Can_Fire(TarCom, 0)) {
+		int const which = What_Weapon_Should_I_Use(TarCom);
+		switch (Can_Fire(TarCom, which)) {
 			case FIRE_OK:
 			case FIRE_FACING:
 			case FIRE_CLOAKED:
@@ -2610,8 +2611,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				}
 				return(1);
 		}
-		if (In_Range(TarCom)) {
-			Fire_At(TarCom, 0);
+		if (In_Range(TarCom, which)) {
+			Fire_At(TarCom, which);
 		}
 		Announce_Incoming();
 		Assign_Destination(TarCom);
@@ -2619,6 +2620,10 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 		Status = StrafeShotsFired >= strafe_shots - 1 ? STRAFE_LAST_SHOT : std::min(Status + 1, (int)STRAFE_SHOT4);
 		return(PrimaryWeapon->ROF);
 	};
+
+	// The weapon that suits the target, chosen before each shot as gamemd does (SelectWeapon, vtable slot 0x2E4). Mental
+	// Omega's Harrier has one missile for vehicles and one for soldiers and structures.
+	int which = 0;
 
 	switch (Status) {
 
@@ -2767,7 +2772,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				PrimaryFacing.Set_Desired(Direction(TarCom));
 				SecondaryFacing.Set_Desired(Direction(TarCom));
 			}
-			switch (Can_Fire(TarCom, 0)) {
+			which = What_Weapon_Should_I_Use(TarCom);
+			switch (Can_Fire(TarCom, which)) {
 				case FIRE_CLOAKED:
 					Do_Uncloak();
 					break;
@@ -2779,7 +2785,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					if (!Ammo) {
 						Status = RETURN_TO_BASE;
 					} else {
-						if (In_Range(TarCom) && !Is_Strafe()) {
+						if (In_Range(TarCom, which) && !Is_Strafe()) {
 							if (Is_Fighter()) {
 								Status = FIRE_AT_TARGET;
 							} else {
@@ -2796,15 +2802,16 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 				case FIRE_OK:
 					IsToSpendAmmo = true;
-					if (In_Range(TarCom)) {
+					if (In_Range(TarCom, which)) {
 
 						/*
 						**	The whole burst is fired at once on a pass; a pass costs one round
 						**	however many shots the burst holds.
 						*/
-						int const burst = PrimaryWeapon != NULL ? std::max(1, PrimaryWeapon->Burst) : 1;
+						WeaponTypeClass const * const weapon = Get_Class_Weapon_Data(which)->Weapon;
+						int const burst = weapon != NULL ? std::max(1, weapon->Burst) : 1;
 						for (int shot = 0; shot < burst && TarCom != NULL; shot++) {
-							Fire_At(TarCom, 0);
+							Fire_At(TarCom, which);
 						}
 					}
 					Announce_Incoming();
@@ -2853,7 +2860,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 
 			PrimaryFacing.Set_Desired(Direction(TarCom));
 			SecondaryFacing.Set_Desired(Direction(TarCom));
-			switch (Can_Fire(TarCom, 0)) {
+			which = What_Weapon_Should_I_Use(TarCom);
+			switch (Can_Fire(TarCom, which)) {
 				case FIRE_CLOAKED:
 					Do_Uncloak();
 					break;
@@ -2865,7 +2873,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					if (!Ammo) {
 						Status = RETURN_TO_BASE;
 					} else {
-						if (In_Range(TarCom) && !Is_Strafe()) {
+						if (In_Range(TarCom, which) && !Is_Strafe()) {
 							Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
 						} else {
 							Status = PICK_ATTACK_LOCATION;
@@ -2877,8 +2885,8 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					break;
 
 				case FIRE_OK:
-					if (In_Range(TarCom)) {
-						Fire_At(TarCom, 0);
+					if (In_Range(TarCom, which)) {
+						Fire_At(TarCom, which);
 					}
 					Announce_Incoming();
 
@@ -2893,7 +2901,7 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 					if (!Ammo) {
 						Status = RETURN_TO_BASE;
 					} else {
-						if (!In_Range(TarCom)) {
+						if (!In_Range(TarCom, which)) {
 							Status = PICK_ATTACK_LOCATION;
 						} else {
 							Status = Rule->IsCurleyShuffle ? PICK_ATTACK_LOCATION : FIRE_AT_TARGET;
@@ -2913,13 +2921,14 @@ int AircraftClass::Do_MISSION_ATTACK(void)
 				Status = RETURN_TO_BASE;
 				return(1);
 			}
-			switch (Can_Fire(TarCom, 0)) {
+			which = What_Weapon_Should_I_Use(TarCom);
+			switch (Can_Fire(TarCom, which)) {
 				case FIRE_OK:
 				case FIRE_FACING:
 				case FIRE_RANGE:
 				case FIRE_CLOAKED:
-					if (In_Range(TarCom)) {
-						Fire_At(TarCom, 0);
+					if (In_Range(TarCom, which)) {
+						Fire_At(TarCom, which);
 					}
 					Announce_Incoming();
 					Status = FLY_TO_POSITION;

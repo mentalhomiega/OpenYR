@@ -35,6 +35,7 @@
 #include <RmlUi/Core/Property.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
 #include <RmlUi/Core/Variant.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -104,15 +105,22 @@ bool UIRmlViewClass::Prepare(Rml::Context & context)
 		return(false);
 	}
 
-	Doc->AddEventListener(Rml::EventId::Keydown, this, true);
-	Doc->AddEventListener(Rml::EventId::Textinput, this, true);
-	Doc->AddEventListener(Rml::EventId::Mousedown, this);
-	Doc->AddEventListener(Rml::EventId::Mousemove, this, true);
-	Doc->AddEventListener(Rml::EventId::Mouseover, this, true);
-	Doc->AddEventListener(Rml::EventId::Focus, this, true);
+	Listen(*Doc, Rml::EventId::Keydown, true);
+	Listen(*Doc, Rml::EventId::Textinput, true);
+	Listen(*Doc, Rml::EventId::Mousedown);
+	Listen(*Doc, Rml::EventId::Mousemove, true);
+	Listen(*Doc, Rml::EventId::Mouseover, true);
+	Listen(*Doc, Rml::EventId::Focus, true);
 	Loaded();
 	Apply_Tabs();
 	return(true);
+}
+
+
+void UIRmlViewClass::Listen(Rml::Element & element, Rml::EventId id, bool capture)
+{
+	element.AddEventListener(id, this, capture);
+	Listening.push_back({ element.GetObserverPtr(), id, capture });
 }
 
 
@@ -366,18 +374,14 @@ void UIRmlViewClass::Release(void)
 {
 	if (Doc != nullptr) {
 		Doc->Hide();
-		Doc->RemoveEventListener(Rml::EventId::Keydown, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Textinput, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mousedown, this);
-		Doc->RemoveEventListener(Rml::EventId::Mousemove, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mouseover, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Focus, this, true);
-		// A view that has something to drag listens for the button's release as well. The document outlives the view at the
-		// game's end, so it must not keep that listener.
-		Doc->RemoveEventListener(Rml::EventId::Mouseup, this, true);
-		Doc->RemoveEventListener(Rml::EventId::Mouseup, this);
 	}
 
+	for (Listened const & listened : Listening) {
+		if (listened.Element) {
+			listened.Element->RemoveEventListener(listened.Id, this, listened.Capture);
+		}
+	}
+	Listening.clear();
 
 	if (Host != nullptr) {
 		if (ModelCreated) {
@@ -392,6 +396,9 @@ void UIRmlViewClass::Release(void)
 	Logged.clear();
 	Tipped.reset();
 	TipUp = false;
+	Described.reset();
+	IsPointerDescribed = false;
+	IsPointerPressed = false;
 
 	Doc = nullptr;
 	Host = nullptr;
@@ -777,10 +784,11 @@ Rml::String UIRmlViewClass::Row_Text(Rml::Element * row)
 }
 
 
-// Scrolls a list with class scroll, whose rows are not picked, by a line, a page or to either end.
+// Scrolls a list with class scroll, whose rows are not picked, by a line, a page or to either end. A row of wrapped text
+// counts as no more than three lines of it.
 static bool Scroll_List(Rml::Element * list, Rml::ElementList const & rows, int key)
 {
-	float const line = rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y;
+	float const line = std::min(rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y, rows[0]->GetLineHeight() * 3.0f);
 	float const page = list->GetClientHeight() - line;
 	float const top = list->GetScrollTop();
 	float wanted;
@@ -1058,9 +1066,10 @@ void UIRmlViewClass::Serve_Tip(void)
 		return;
 	}
 
-	// Hover can end with no mouse move in the document, as when the pointer leaves the window.
+	// Hover can end with no mouse move in the document, as when the pointer leaves the window. An open list needs its room:
+	// the tip of its drop-down would cover the items.
 	Rml::Element * tipped = Tipped.get();
-	if (tipped != nullptr && !tipped->IsPseudoClassSet("hover")) {
+	if (tipped != nullptr && (!tipped->IsPseudoClassSet("hover") || Open_Select() != nullptr)) {
 		Drop_Tip();
 		tipped = nullptr;
 	}
@@ -1147,17 +1156,36 @@ static void Describe_Setting(Rml::ElementDocument * doc, Rml::Element * element)
 
 
 // The library sends the focus event to the focused element and to each element around it, in no fixed order, and only then
-// moves the focus. So the text is set here, once a frame, and not from the event.
+// moves the focus. So the text is set here, once a frame, and not from the event. The focus a press of the mouse gives leaves
+// the text to the pointer.
 void UIRmlViewClass::Serve_Focus_Description(void)
 {
-	if (!FocusMoved || Doc == nullptr || Host == nullptr) {
+	if (Doc == nullptr || Host == nullptr) {
 		return;
 	}
-	FocusMoved = false;
-	Rml::Element * const focused = Host->GetFocusElement();
-	if (focused != nullptr && focused->GetOwnerDocument() == Doc) {
-		Describe_Setting(Doc, focused);
+	if (FocusMoved && !IsPointerPressed) {
+		Rml::Element * const focused = Host->GetFocusElement();
+		if (focused != nullptr && focused->GetOwnerDocument() == Doc) {
+			Describe_Setting(Doc, focused);
+			IsPointerDescribed = false;
+		}
 	}
+	FocusMoved = false;
+
+	// A list that closes under the pointer leaves it over something else with no mouse move in the document.
+	Rml::Element * const hovered = Host->GetHoverElement();
+	if (IsPointerDescribed && hovered != Described.get()) {
+		Describe_Pointed(hovered);
+	}
+}
+
+
+// Shows the description of the element under the pointer, or none when it is outside the document.
+void UIRmlViewClass::Describe_Pointed(Rml::Element * element)
+{
+	IsPointerDescribed = true;
+	Described = element != nullptr ? element->GetObserverPtr() : Rml::ObserverPtr<Rml::Element>();
+	Describe_Setting(Doc, element != nullptr && element->GetOwnerDocument() == Doc ? element : nullptr);
 }
 
 
@@ -1177,7 +1205,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 
 	if (event.GetId() == Rml::EventId::Mousemove) {
 		FocusMoved = false;
-		Describe_Setting(Doc, event.GetTargetElement());
+		Describe_Pointed(event.GetTargetElement());
 		Rml::Element * tipped = Tip_Of(event.GetTargetElement());
 		TipAt = Rml::Vector2f(event.GetParameter<float>("mouse_x", 0.0f),
 			event.GetParameter<float>("mouse_y", 0.0f));
@@ -1192,6 +1220,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 	}
 
 	if (event.GetId() == Rml::EventId::Mousedown) {
+		IsPointerPressed = true;
 		Drop_Tip();
 		if (Doc != nullptr) {
 			Doc->SetClass("keys", false);
@@ -1227,6 +1256,7 @@ void UIRmlViewClass::ProcessEvent(Rml::Event & event)
 		return;
 	}
 
+	IsPointerPressed = false;
 	int key = event.GetParameter<int>("key_identifier", 0);
 
 	// A drop-down that is open owns the keys: Escape closes it, and the screen behind it does not hear the rest. The

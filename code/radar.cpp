@@ -2782,6 +2782,19 @@ void RadarClass::Toggle_Radar(bool on)
 
 
 /// <summary>
+/// Shows the radar map at once, without the opening animation and its sound.
+/// </summary>
+void RadarClass::Show_Map_Now(void)
+{
+	DoesRadarExist = true;
+	RadarMode = RMODE_TACTICAL;
+	RadarState = RSTATE_ACTIVE;
+	RadarAnimFrame = MAX_RADAR_FRAMES;
+	Complete_Radar_Refresh();
+}
+
+
+/// <summary>
 /// Determines if the radar pane is showing the player name list.
 /// </summary>
 /// <returns>bool; Is the player name list currently displayed?</returns>

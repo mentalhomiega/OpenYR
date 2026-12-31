@@ -33,8 +33,16 @@ class BasePlannerClass
 			bool IsMainForce = false;		// No enemy can be reached by land.
 		};
 
+		// Whether the ore in reach is as good as gone, and no other field is free.
+		bool Is_Ore_Gone(void) const {return(IsOreGone);}
+		// Sells a structure the house has no use for any more, when it has no other way to pay for its army.
+		void Sell_For_Army(HouseClass & house);
+
 		// Puts the next structure on the base plan when a construction yard is free.
 		void Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval);
+
+		// The house found no defense it can build, or no place for one.
+		void Note_No_Defense(void) {Note_No_Place(STRUCT_NONE);}
 
 		// Whether the house saves its money for the structure on order instead of its army.
 		bool Is_Saving(HouseClass & house) const;
@@ -67,6 +75,8 @@ class BasePlannerClass
 			stream.Serialize(OreWorth);
 			stream.Serialize(FarOre);
 			stream.Serialize(FarOreFrame);
+			stream.Serialize(IsOreGone);
+			stream.Serialize(OreGoneFrame);
 			if (stream.Is_Loading()) {
 				Check_Saved_Search();
 			}
@@ -95,7 +105,7 @@ class BasePlannerClass
 				stream.Serialize(Middle);
 			}
 		};
-		// A structure the base had no room for. It is not wanted again for a while.
+		// A structure the base had no room for, or STRUCT_NONE for a base defense. It is not wanted again for a while.
 		struct NoPlaceType {
 			int Type = STRUCT_NONE;
 			int Frame = 0;
@@ -113,7 +123,7 @@ class BasePlannerClass
 		void Look_For_New_Field(HouseClass & house);
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Is_Too_Far(Cell const & ore) const;
-		bool Has_No_Place(BuildingTypeClass const & type) const;
+		bool Has_No_Place(int type) const;
 		void Note_No_Place(int type);
 		void Check_Saved_Search(void);
 
@@ -132,4 +142,6 @@ class BasePlannerClass
 		int OreWorth = 0;				// The ore in reach, with far ore counted for less.
 		Cell FarOre = Cell(0, 0);		// Ore that no refinery could be placed near to, or 0,0.
 		int FarOreFrame = 0;
+		bool IsOreGone = false;
+		int OreGoneFrame = 0;
 };

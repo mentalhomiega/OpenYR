@@ -690,7 +690,7 @@ std::vector<UIColorPickRival> UISkirmishPresenterClass::Rivals(int row) const
 {
 	std::vector<UIColorPickRival> rivals;
 	for (int other = 0; other < State.Rows && other < (int)State.Slots.size(); other++) {
-		if (other == row || !State.Is_Active(other)) {
+		if (other == row || !State.Is_Playing(other)) {
 			continue;
 		}
 		UISkirmishSlot const & slot = State.Slots[other];

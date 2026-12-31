@@ -96,6 +96,10 @@ class LoadScreenClass
 		// Starts the match's loading theme, once the rules that name it have been read.
 		void Play_Theme(void);
 
+		// Starts the LOADING theme as the loading screen comes up, or the one named when a name is given. The name none plays
+		// nothing.
+		void Play_Start_Theme(std::string const & name);
+
 		// Draws a campaign mission's loading picture with its top left at the point given. False, with nothing drawn, when
 		// the picture or its palette cannot be read. Palette is the 800 by 600 palette file; compact picks the side palette.
 		static bool Draw_Campaign_Picture(std::string const & picture, std::string const & palette, bool compact, CCINIClass const * mission, Surface & surface, Point2D at);

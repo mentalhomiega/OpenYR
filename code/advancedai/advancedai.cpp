@@ -18,7 +18,12 @@
 #include "house.h"
 #include "houstype.h"
 #include "perfstat.h"
+#include "super.h"
+#include "suprtype.h"
+#include "swrules.h"
 #include "unittype.h"
+
+#include <algorithm>
 
 
 void AdvancedAIClass::AI(void)
@@ -75,8 +80,26 @@ void AdvancedAIClass::AI(void)
 			}
 			break;
 
+		case 9:
+			if (round % 12 == 0) {
+				Planner.Sell_For_Army(House);
+			}
+			break;
+
 		case 10:
 			Army.Scout(House, Knowledge);
+			break;
+
+		case 11:
+			if (round % 3 == 0) {
+				Army.Take_Structures(House, Knowledge);
+			}
+			break;
+
+		case 13:
+			if (round % 4 == 1 && Army.Is_In_Command() && !Army.Is_Marooned()) {
+				Spies.Send_Out(House, Knowledge, Army.Worth(House));
+			}
 			break;
 
 		case 12:
@@ -138,6 +161,10 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 		if (special != NULL) {
 			return(special);
 		}
+		TechnoTypeClass const * const spy = Spies.Spy_To_Train(House);
+		if (spy != NULL) {
+			return(spy);
+		}
 	}
 	return(Recruiter.Choose(House, kind, Reach_Wanted()));
 }
@@ -150,4 +177,40 @@ Cell AdvancedAIClass::Place_To_Aim(AdvancedAITargets::AimType aim) const
 		AUTOTEST_LOG("aireason %s aims a superweapon of kind %d at %d,%d, frame %d\n", House.Class->Name(), static_cast<int>(aim), place.X, place.Y, Frame);
 	}
 	return(place);
+}
+
+
+Cell AdvancedAIClass::Place_To_Support(SuperWeaponTypeClass const & power) const
+{
+	// One that costs money is for a house that has twice the price.
+	if (House.Available_Money() < -2 * power.Keys.MoneyAmount) {
+		return(CELL_NONE);
+	}
+	constexpr int MOST_REACH = 10;
+	SuperRules::Area const area = power.Keys.Target_Area_Or_Block(3, 3);
+	unsigned const kinds = power.Keys.Affected_Targets(SuperRules::TARGET_INFANTRY | SuperRules::TARGET_UNITS);
+	bool const takes_infantry = (kinds & SuperRules::TARGET_INFANTRY) != 0;
+	bool const takes_units = (kinds & SuperRules::TARGET_UNITS) != 0;
+	int const reach = std::clamp(SuperRules::Area_Reach(area, MOST_REACH) - 1, 1, MOST_REACH);
+	Cell const place = AdvancedAITargets::Place_To_Support(House, power, reach, takes_infantry || !takes_units, takes_units || !takes_infantry);
+	if (place != CELL_NONE) {
+		AUTOTEST_LOG("aireason %s helps its soldiers at %d,%d with %s, frame %d\n", House.Class->Name(), place.X, place.Y, power.Name(), Frame);
+	}
+	return(place);
+}
+
+
+/// <summary>
+/// Sends the most expensive vehicles that wait at home into an attack that fights far away.
+/// </summary>
+void AdvancedAIClass::Chronoshift(SuperClass const & sphere)
+{
+	SuperClass const * const warp = House.Find_Super(SUPER_CHRONO_WARP);
+	Cell from(0, 0);
+	Cell to(0, 0);
+	if (warp == NULL || House.Power_Fraction() < 1.0 || !Army.Shift_To_Battle(House, from, to)) {
+		return;
+	}
+	House.Place_Special_Blast(static_cast<SuperWeaponType>(sphere.Class->HeapID), from);
+	House.Place_Special_Blast(static_cast<SuperWeaponType>(warp->Class->HeapID), to);
 }

@@ -2738,6 +2738,10 @@ class RulesClass
 		bool IsCombatAlertUseFeedbackVoice;
 		bool IsCombatAlertUseAttackVoice;
 		bool IsCombatAlertUseEVA;
+		// [Basic] RepairBaseNodes (Phobos): computer houses of a campaign mission repair the structures they build or receive.
+		bool IsRepairBaseNodes;
+		// Promote.IncludeSpawns (Phobos), for types that do not set it.
+		bool IsPromoteIncludeSpawns;
 		// OpenTopped.IgnoreRangefinding (Phobos), for transport types that do not set it.
 		bool IsOpenToppedIgnoreRangefinding;
 		// OpenTopped.UseTransportRangeModifiers and OpenTopped.CheckTransportDisableWeapons (Phobos), for transport types that
