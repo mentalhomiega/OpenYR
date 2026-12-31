@@ -11556,6 +11556,9 @@ static void Gpumemory_Step(StepType const & step)
 // goes to the GPU, and logs a GPU_LAYER line with the pixels that differ.
 static void Layercheck_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass would be compared before the
+	// software's layer is made whole.
+	GpuMap_Drop();
 	GpuLayer_Request_Check();
 }
 
@@ -11564,6 +11567,8 @@ static void Layercheck_Step(StepType const &)
 // from uploads until the next whole redraw.
 static void Layerdrop_Step(StepType const &)
 {
+	// A present the render thread was too busy for leaves its pass waiting, and that pass draws from the record that ends here.
+	GpuMap_Drop();
 	GpuLayer_Invalidate("the layerdrop step");
 }
 
