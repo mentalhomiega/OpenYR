@@ -44,12 +44,13 @@
 namespace
 {
 
+// The document reads these as it loads, before the first update fills them, and an empty length or colour is an error in it.
 struct WatchBox
 {
-	std::string Left;
-	std::string Top;
-	std::string Width;
-	std::string Height;
+	std::string Left = "0px";
+	std::string Top = "0px";
+	std::string Width = "0px";
+	std::string Height = "0px";
 
 	bool operator==(WatchBox const &) const = default;
 };
@@ -118,13 +119,13 @@ struct WatchValue
 
 struct WatchState
 {
-	std::string Unit;		// One frame pixel in window pixels, the em of the document.
-	std::string Line;		// The same in whole window pixels, the em of the frames.
-	std::string Fill;
-	std::string Face;		// The fill of the buttons and the clock, under text on the bare map.
-	std::string Solid;		// The fill of the open menus, which stand over other text.
-	std::string Border;
-	std::string Ring;
+	std::string Unit = "1px";		// One frame pixel in window pixels, the em of the document.
+	std::string Line = "1px";		// The same in whole window pixels, the em of the frames.
+	std::string Fill = "transparent";
+	std::string Face = "transparent";		// The fill of the buttons and the clock, under text on the bare map.
+	std::string Solid = "transparent";		// The fill of the open menus, which stand over other text.
+	std::string Border = "transparent";
+	std::string Ring = "transparent";
 	WatchBox Options;
 	WatchBox Pages;
 	WatchBox Table;
@@ -139,13 +140,13 @@ struct WatchState
 	std::vector<WatchEntry> SkipList;
 	WatchBox Timeline;
 	bool TimelineOn = false;
-	std::string TimelineSide;
+	std::string TimelineSide = "0px";
 	std::string TimelineEnd;
-	std::string TimelineAt;		// The marker's place on the track.
-	std::string TimelineFar;	// How far the match has run.
+	std::string TimelineAt = "0px";		// The marker's place on the track.
+	std::string TimelineFar = "0px";	// How far the match has run.
 	std::string TimelineGoal;	// Where a skip goes. Empty for none.
 	std::string TimelineTip;	// The moment the mouse is over, and what the recording names there.
-	std::string TimelineTipLeft;
+	std::string TimelineTipLeft = "0px";
 	std::vector<WatchEntry> TimelineMarks;
 	bool IsOut = false;
 	std::string Page;
@@ -156,19 +157,19 @@ struct WatchState
 	std::vector<WatchEntry> PageList;
 	std::vector<WatchEntry> ViewList;
 	bool ViewsScroll = false;
-	std::string ViewThumbTop;
-	std::string ViewThumbHeight;
+	std::string ViewThumbTop = "0px";
+	std::string ViewThumbHeight = "0px";
 	bool TableOn = false;
 	std::vector<WatchHeading> Headings;
-	std::string RowHeight;
+	std::string RowHeight = "0px";
 	bool Tall = false;
 	std::vector<WatchRow> Rows;
 	bool Scrolls = false;
-	std::string ThumbTop;
-	std::string ThumbHeight;
+	std::string ThumbTop = "0px";
+	std::string ThumbHeight = "0px";
 	std::string Time;
 	std::string Replay;
-	std::string ReplayLeft;
+	std::string ReplayLeft = "0px";
 	bool Selected = false;
 	std::vector<WatchValue> Selection;
 	WatchCard CardShown;
