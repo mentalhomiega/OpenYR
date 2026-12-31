@@ -957,6 +957,8 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Players_Army(void) const override;
 		int Combat_Damage(int which=-1) const;
 		ThreatType Heal_Threats(void) const;
+		bool Heals_By_Verses(void) const;
+		bool Boards_Instead_Of_Healing(ObjectClass const * object) const;
 		bool Can_Heal(ObjectClass const * object) const;
 
 		Cell Nearby_Location(TechnoClass const * from=NULL) const;

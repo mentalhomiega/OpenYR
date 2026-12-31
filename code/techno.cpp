@@ -863,13 +863,23 @@ int TechnoClass::Combat_Damage(int which) const
 /// <returns>ThreatType; What kinds of object should a healer of this type look for?</returns>
 ThreatType TechnoClass::Heal_Threats(void) const
 {
-	if (TClass->IsOmniHealer) {
+	if (TClass->IsOmniHealer || Heals_By_Verses()) {
 		return(ThreatType(THREAT_INFANTRY|THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	if (TClass->IsMechanic || RTTI != RTTI_INFANTRY) {
 		return(ThreatType(THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	return(ThreatType(THREAT_INFANTRY|THREAT_ALLIES));
+}
+
+
+/// <summary>
+/// Do the Verses of this soldier's or vehicle's healing weapon decide which objects it mends, whatever their kind (Ares)?
+/// A type that sets Mechanic or OmniHealer names the kinds itself.
+/// </summary>
+bool TechnoClass::Heals_By_Verses(void) const
+{
+	return(Are_Ares_Rules() && (RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) && !TClass->IsMechanic && !TClass->IsOmniHealer);
 }
 
 
@@ -886,6 +896,16 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(false);
 	}
 
+	if (Heals_By_Verses() && object->Is_Techno()) {
+		// An aircraft is mended on the ground alone.
+		if (object->RTTI == RTTI_AIRCRAFT && !object->Considered_Vehicle()) {
+			return(false);
+		}
+		TechnoClass const * patient = static_cast<TechnoClass const *>(object);
+		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use((AbstractClass *)object))->Weapon;
+		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->Can_Force_Fire(patient->Targeting_Armor(weapon->WarheadPtr)));
+	}
+
 	ThreatType threats = Heal_Threats();
 	if ((threats & THREAT_INFANTRY) && object->RTTI == RTTI_INFANTRY) {
 		return(true);
@@ -894,6 +914,18 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Does the player hold a force-move key over a transport, so that a healer boards it in place of mending it?
+/// </summary>
+/// <param name="object">The object under the cursor.</param>
+bool TechnoClass::Boards_Instead_Of_Healing(ObjectClass const * object) const
+{
+	TechnoClass const * techno = Dynamic_Cast<TechnoClass const *>(object);
+	return(techno != NULL && techno->TClass->Max_Passengers() > 0
+		&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2)));
 }
 
 

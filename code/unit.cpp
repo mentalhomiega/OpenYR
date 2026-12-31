@@ -5438,7 +5438,10 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 	// A repairing vehicle that can deploy keeps its deploy verdict over itself.
 	bool deploying = object == this && (action == ACTION_SELF || action == ACTION_NO_DEPLOY);
 
-	if (Combat_Damage() < 0 && House->Is_Player_Control()) {
+	// Force-move outranks a healing vehicle's offer over a transport, as it does a healing soldier's (Ares).
+	bool const boarding = Are_Ares_Rules() && !disallow_force && House->Is_Ally(object) && Boards_Instead_Of_Healing(object);
+
+	if (Combat_Damage() < 0 && House->Is_Player_Control() && !boarding) {
 		if (House->Is_Ally(object)) {
 			if (Can_Heal(object) && object != this && object->Not_Underground()) {
 				if ( object->RTTI != RTTI_AIRCRAFT || Map[object->Center_Coord()].Cell_Building() == NULL) {

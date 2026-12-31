@@ -1,0 +1,25 @@
+; Healing across kinds, with the overlay vehicle-medic-ares.ini: an IFV with an Engineer beside a wounded GI, and a
+; healing Conscript beside a damaged Grizzly. Expected: both are offered their heal cursors
+; and mend their patient, as the warhead's Verses decide which objects a healer takes in a mod that uses Ares.
+; The Rhino's declared armor stands on light armor, which the warhead refuses, so it gets "action Select".
+; Run: scripts/run_autotest.ps1 -Build agent31 -Script src-agent31/tests/autotest/vehicle-medic-ares.txt -Seconds 40 -Filter "AUTOTEST   (cursor|field)|Exception"
+10 rules vehicle-medic-ares.ini
+30 command CenterBase
+35 reveal
+40 own FV 56 13
+40 own E1 58 13
+40 own E2 66 13
+40 own MTNK 68 13
+40 own HTNK 66 15
+45 embark FV ENGINEER
+50 hurtany E1 40 player
+50 hurtany MTNK 40 player
+50 hurtany HTNK 40 player
+60 cursor FV 58 13
+61 cursor E2 68 13
+62 cursor E2 66 15
+70 fieldstrike 56 13 3 E1 friend
+70 fieldstrike 66 13 3 MTNK friend
+200 fieldstate 57 13 3
+200 fieldstate 67 13 3
+210 quit

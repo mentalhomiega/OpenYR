@@ -306,6 +306,12 @@ A weapon that deals negative damage, such as a medic's or a mechanic's, heals th
 
 A healer's kind decides what it can heal: infantry heal infantry, and every other healer heals vehicles, including landed aircraft. [`Mechanic=yes`](/keys/mechanic/) makes infantry heal vehicles instead of infantry, and [`OmniHealer=yes`](/keys/omnihealer/) makes a healer heal both.
 
+### Healing weapons in Ares mods
+
+In a mod that uses Ares (its rules have an [`[ArmorTypes]`](/systems/armor-types/) list), the [`Verses`](/keys/verses/) of the healing weapon's warhead decide what a soldier or a vehicle heals. Any damaged friendly infantry, vehicle, landed aircraft or structure whose armor is not at `0%` can be healed, so an ambulance is a vehicle whose warhead has `0%` against vehicle armors. On its own a healer looks for infantry and vehicles only. A type that sets `Mechanic` or `OmniHealer` follows those keys instead. A vehicle does not repair an aircraft that stands on a structure.
+
+Holding force-move over a damaged transport withdraws the offer to heal it, for a healing vehicle as well as for a healing soldier.
+
 ## Healing from support structures
 
 Structures with [`InfantryGainSelfHeal`](/keys/infantrygainselfheal/), such as a hospital, mend every infantryman their owner has, and structures with [`UnitsGainSelfHeal`](/keys/unitsgainselfheal/), such as a machine shop, mend every vehicle that is not [`Organic=yes`](/keys/organic/), wherever it is. An `Organic=yes` vehicle is mended by the infantry settings instead. No order or credits are needed.

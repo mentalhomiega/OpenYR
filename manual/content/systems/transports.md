@@ -60,7 +60,7 @@ A transport with [`NoManualEnter=yes`](/keys/nomanualenter/) offers no enter cur
 
 A soldier with [`Mechanic=yes`](/keys/mechanic/) or [`OmniHealer=yes`](/keys/omnihealer/), pointed at a damaged transport, offers to repair it. Hold force-move to board the transport instead.
 
-A vehicle with a repair weapon offers to repair a damaged vehicle transport even while force-move is held, so it cannot be ordered aboard one.
+A vehicle with a repair weapon offers to repair a damaged vehicle transport even while force-move is held, so it cannot be ordered aboard one. In a mod that uses Ares, force-move withdraws its offer too.
 
 A computer team loading onto its transport repeats the `IsVehicleTransport`, type-list and size tests, and does not send a member under mind control toward the transport.
 
