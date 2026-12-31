@@ -1,0 +1,27 @@
+; A computer engineer sent to the nearest oil derrick, with walls all round the nearest one. The Improved and the advanced computer player pass over a
+; structure the engineer cannot walk to and take the next; the original picks the walled one, and the engineer waits for the rest of the match.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/ai-engineer-walled-derrick.txt -AICountries 1 -Uncapped -Seconds 150 -Settings "[Settings]`nComputerAI=Improved" -Filter "AUTOTEST aiunit .*ENGINEER|AUTOTEST   where|Exception"
+; Expected with Improved: the engineer's target at 400 is the open derrick of the map at 71,31, which belongs to Alliance at 1200.
+; With ComputerAI=Classic: its target is the walled derrick at 56,22, it does not move, and both derricks stay neutral.
+30 command CenterBase
+50 neutral CAOILD 56 22
+60 wall GAWALL 55 21
+60 wall GAWALL 56 21
+60 wall GAWALL 57 21
+60 wall GAWALL 58 21
+60 wall GAWALL 55 22
+60 wall GAWALL 58 22
+60 wall GAWALL 55 23
+60 wall GAWALL 58 23
+60 wall GAWALL 55 24
+60 wall GAWALL 56 24
+60 wall GAWALL 57 24
+60 wall GAWALL 58 24
+300 spawn ENGINEER 58 27
+310 teamini ai-engineer-walled-derrick.ini
+320 team TSTENGT
+400 aiunits
+600 aiunits
+1200 aiunits
+1201 where CAOILD
+1210 quit
