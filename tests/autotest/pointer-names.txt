@@ -2,7 +2,7 @@
 ; sets EngineerCaptureLevel=.5.
 ; Expected: over the enemy power plant (66,40) Damage with a mouse number above the stock ones and frame 310; over the oil derrick (60,44) Capture
 ; with the stock number 25 but frame 320; over nothing with nothing to do the plain pointer keeps frame 0, because Ares does not let a mod change it.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/pointer-names.txt -Mods tests/autotest/pointer-names-rules -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/pointer-names.txt -Mods tests/autotest/pointer-names-rules -Seconds 60 -Country 0 -Settings "[Settings]<newline>MultiEngineer=yes" -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
 30 command CenterBase
 35 reveal
 40 own ENGINEER 62 42
