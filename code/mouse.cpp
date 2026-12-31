@@ -537,7 +537,7 @@ bool MouseClass::Load(SaveStreamClass & stream)
 		IsometricTileTypeClass::Load_Tiles(false, false);
 		OverlayTypeClass::Init(Scen->Theater);
 		BuildingTypeClass::Init(Scen->Theater);
-		AnimTypeClass::Init(Scen->Theater);
+		// The animation types fetched their art as they were read; AnimTypeClass::Init would also fill frame counts that the save holds as 0.
 		SmudgeTypeClass::Init(Scen->Theater);
 		DraggedWaypoint = NULL;
 		LastTheater = Scen->Theater;

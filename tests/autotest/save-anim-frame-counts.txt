@@ -1,0 +1,8 @@
+; A load leaves the frame counts of the animation types as the running game has them. The rules step reads the rules after the art is loaded, which leaves
+; LoopEnd 0 in some types.
+; Expected: "savetrip counts: 60 frames after the save on frame 60 are the same", and no line with "differs". Without the fix the load filled LoopEnd from the
+; picture, so the state differed on frames 61 and 120.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-anim-frame-counts.txt -Seconds 120 -Uncapped -Filter "AUTOTEST savetrip [a-z]+:|Exception"
+1 savetrip counts 60 60
+1 savetrip quit
+5 rules slave-undeploy-scatter-on.ini

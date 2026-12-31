@@ -686,6 +686,14 @@ void AnimTypeClass::Post_Load(void)
 
 	Fetch_Voxel_Image();
 
+	// Fetching the art fills frame counts of 0 and measures the middle frame, which decides the scorch an animation leaves.
+	// The saved game may hold other values, so those are kept.
+	int const stages = Stages;
+	int const loop_end = LoopEnd;
+	int const middle_index = MiddleFrameIndex;
+	int const middle_width = MiddleFrameWidth;
+	int const middle_height = MiddleFrameHeight;
+
 	// The same files in the same order as for a new game: the file read with the type, then the one of the theater.
 	if (!IsDemandLoad) {
 		if (IsTheater) {
@@ -704,6 +712,11 @@ void AnimTypeClass::Post_Load(void)
 			}
 		}
 	}
+	Stages = stages;
+	LoopEnd = loop_end;
+	MiddleFrameIndex = middle_index;
+	MiddleFrameWidth = middle_width;
+	MiddleFrameHeight = middle_height;
 }
 
 
