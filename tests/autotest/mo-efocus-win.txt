@@ -1,9 +1,11 @@
 ; Mental Omega Epsilon 10: Focus Shift [EFOCUS] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-efocus-win.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-efocus-win.txt -Mods MentalOmega -Map EFOCUS.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The heroes and the engineers reach every objective on foot.
+; Epsilon Adepts, Tesla Troopers, Pyros and a Tigr APC go ahead of the Topol-M once the bridge is repaired: Conscripts and a
+; Terror Drone dropped beside its road shoot at it, and it has to arrive.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: PsiCorps House win" near frame 25800 by trigger 01000311.
+; Expected: "Game end: PsiCorps House win" near frame 26100 by trigger 01000311.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -474,6 +476,10 @@
 16178 killhouse UnitedStates_House 3
 16178 capture SENGINEER 47 121
 16179 waittrigger 01000269 1500
+16200 move YURI 62 58
+16200 move SCAR 62 58
+16201 move SHK 62 60
+16201 move FLAMER 62 60
 16279 killhouse Chinese_House 3
 16279 killhouse USSR_House 3
 16279 killhouse UnitedStates_House 3
@@ -603,6 +609,9 @@
 20479 killhouse Chinese_House 3
 20479 killhouse USSR_House 3
 20479 killhouse UnitedStates_House 3
+20500 move YURI 80 45
+20500 move SCAR 80 45
+20500 move SHK 80 45
 20579 killhouse Chinese_House 3
 20579 killhouse USSR_House 3
 20579 killhouse UnitedStates_House 3
