@@ -116,7 +116,7 @@ The frames from the snapshot to the moment asked for come on top: up to a minute
 
 A match that is won or lost ends the game with the score screen. In a recording the last frame comes first: the replay pauses there, so that it can still go back, and the score screen follows when it is resumed.
 
-`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-timeline-pictures.txt` shows the bar, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
+`tests/replay/playback-back.txt`, `playback-back-paused.txt` and `net-playback-back.txt` go back in every way above, `playback-long-back.txt` and `playback-back-mo.txt` in long matches, `playback-long-sweep.txt` uses every snapshot of one, `playback-timeline-pictures.txt` shows the bar, `playback-back-radar.txt` checks that the radar stays open, and `tests/replaysnaps` pins which snapshots are kept. `tests/autotest/replay-skip-absent.txt` checks that a match takes none.
 
 ## Playback
 
