@@ -50,7 +50,7 @@ class NeuronClass : public AbstractClass
 		int CreationFrame;
 
 		/// Unused
-		int Unk1;
+		int Unk1 = 0;
 };
 
 class BrainClass

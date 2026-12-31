@@ -134,7 +134,7 @@ class WaveClass : public ObjectClass
 		double WaveProgress; /// sonic starting percent
 		double FadeProgress; /// sonic ending percent
 
-		PolygonShapeStruct WaveShape; /// the shape (geometry) of the wave
+		PolygonShapeStruct WaveShape = {}; /// the shape (geometry) of the wave
 
 		Point2D ActiveWaveStartMiddle; 	/// active wave pixel start
 		Point2D ActiveWaveEndMiddle; 	/// active wave pixel end
@@ -155,14 +155,14 @@ class WaveClass : public ObjectClass
 		 * facings upon the surface being drawn to. They depend upon the stride of that
 		 * surface, so they are rebuilt before the wave is drawn.
 		 */
-		int DirectionStrides[FACING_COUNT];
+		int DirectionStrides[FACING_COUNT] = {};
 
 		/*
 		 * This is the direction the wave appears to travel in upon the screen. It decides
 		 * which way the rows are swept as the wave is drawn and which way the distortion
 		 * lifts the pixels it samples.
 		 */
-		FacingType Direction;
+		FacingType Direction = FACING_N;
 
 		/*
 		 * This is the brightness of the laser wave, which fades a little every frame until
@@ -194,7 +194,7 @@ class WaveClass : public ObjectClass
 		 * from, indexed by the amplitude of the ripple at that point (0 - 12). It runs
 		 * from zero to three pixels along the wave's direction of travel.
 		 */
-		int WaveIntensityTable[13];
+		int WaveIntensityTable[13] = {};
 
 		/*
 		 * These come from the weapon that made the wave: whether the wave runs from its target back to the

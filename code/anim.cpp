@@ -338,7 +338,13 @@ AnimClass::AnimClass(void) :
 	IsBouncing(false),
 	IsAttachedToCell(false),
 	IsToDeleteOnOverpass(false),
-	StartSoundVoc(VOC_NONE)
+	StartSoundVoc(VOC_NONE),
+	FlamingGuyRetries(0),
+	TranslucencyLevel(0),
+	ShapeFlags(SHAPE_NORMAL),
+	IsInert(false),
+	IsFogged(false),
+	IsFlamingGuyEnd(false)
 {
 	Anims.Add(this);
 	IsActive = true;

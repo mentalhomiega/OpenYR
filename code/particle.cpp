@@ -182,6 +182,8 @@ ParticleClass::ParticleClass(void) :
 	IsFireBelowGround(false),
 	StateAI(0),
 	Translucency(0),
+	RemainingEC(0),
+	RemainingDC(0),
 	WasSaved(false),
 	IsToDie(false)
 {

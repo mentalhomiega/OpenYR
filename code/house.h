@@ -578,7 +578,7 @@ class HouseClass : public AbstractClass
 		StorageClass Weed;
 
 		/// Unused
-		int field_1BC;
+		int field_1BC = 0;
 
 		/*
 		**	Stuff to keep track of the total number of units built by this house.
@@ -683,9 +683,9 @@ class HouseClass : public AbstractClass
 		std::unique_ptr<AdvancedAIClass> AdvancedAI;	// Made when ComputerAIType::ADVANCED first plays the house.
 		int Radius;				// Average building distance from center (leptons).
 		struct {
-			int AirDefense;
-			int ArmorDefense;
-			int InfantryDefense;
+			int AirDefense = 0;
+			int ArmorDefense = 0;
+			int InfantryDefense = 0;
 
 			// Carries one zone's defense ratings to or from a save game.
 			template<typename S>
@@ -778,8 +778,8 @@ class HouseClass : public AbstractClass
 		**	action can have them put back.
 		*/
 		struct StartingObjectType {
-			int Kind;
-			int Type;
+			int Kind = 0;
+			int Type = 0;
 			Cell Position;
 
 			template<typename S>
@@ -1511,7 +1511,7 @@ class HouseClass : public AbstractClass
 		double DefenseCostMultiplier;
 
 		/// Unused
-		int field_10E38;
+		int field_10E38 = 0;
 
 		/*
 		 * These are the shares of armor, air and infantry the house expects the enemy to
