@@ -5,4 +5,4 @@ release: 0.2.0
 credit: [MentalHomiega]
 ---
 
-Leaving a game while a Rocketeer or another flying soldier was in the air changed the random numbers of the game after it. When only one player of a LAN or CnCNet match had done so, the match was out of sync from its first frame. A new game now always starts with the numbers its seed gives.
+Leaving a game while a Rocketeer or another flying soldier was in the air could change the random numbers of the game after it, and so could one flying in the battle behind the menus. A LAN match started after that could be out of sync from its first frames. A new game now always starts with the numbers its seed gives.

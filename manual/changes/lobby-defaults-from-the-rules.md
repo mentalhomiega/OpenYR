@@ -5,4 +5,4 @@ release: 0.2.0
 credit: [MentalHomiega]
 ---
 
-The lobbies took their default options and the highest starting credits from the map played last, so a mission or map with multiplayer defaults of its own changed what the next lobby offered. They now always come from the rules files.
+The lobbies took their default options and the highest starting credits from the map played last, or of the battle behind the menus, so a map with multiplayer defaults of its own changed what the next lobby offered. They now always come from the rules files.
