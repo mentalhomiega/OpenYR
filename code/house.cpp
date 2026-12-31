@@ -5646,6 +5646,14 @@ bool HouseClass::Can_Replace_Node(int index) const
 		return(true);
 	}
 
+	// Raids that never pause would keep a computer player without tanks or income, so the Improved one rebuilds its last war factory and refinery under fire.
+	if (Is_Improved_AI() && !Is_Advanced_AI()) {
+		bool const last_factory = btype->ToBuild == RTTI_UNITTYPE && !btype->IsNaval && Factory_Count(RTTI_UNITTYPE) == 0;
+		if (last_factory || (btype->IsRefinery && BQuantity.Value(node.Type) <= 0)) {
+			return(true);
+		}
+	}
+
 	return(LATime + Rule->AIRestrictReplaceTime <= Frame);
 }
 
