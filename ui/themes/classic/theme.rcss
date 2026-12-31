@@ -868,6 +868,11 @@ body[data-model="cncnetlobby"] #reveal
 	width: 800dp;
 }
 
+body[data-model="cncnetlobby"] #filter
+{
+	width: 94dp;
+}
+
 body[data-model="cncnetlobby"] #left
 {
 	width: 380dp;
