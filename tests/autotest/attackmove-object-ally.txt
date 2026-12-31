@@ -3,7 +3,7 @@
 ; An allied Grizzly (MTNK) stands at 64,48, window pixel 260,390 in view 60 42.
 ; Case 1: E1 clicks the allied Grizzly with no arm. Expected: Move.
 ; Case 2: an armed E1 clicks it. Expected: Move, with the Grizzly's cell as the destination of both the move and the attack-move order, and no target.
-; Run: scripts/run_autotest.ps1 -Build agent24 -Script src-agent24/tests/autotest/attackmove-object-ally.txt -Width 640 -Height 480 -Seconds 100 -Filter "AUTOTEST   where (E1|MTNK)|AUTOTEST   selected|AUTOTEST alliance|Exception"
+; Run: scripts/run_autotest.ps1 -Build agent24 -Script src-agent24/tests/autotest/attackmove-object-ally.txt -AIPlayers 2 -Width 640 -Height 480 -Seconds 100 -Filter "AUTOTEST   where (E1|MTNK)|AUTOTEST   selected|AUTOTEST alliance|Exception"
 5 alliance 1
 6 ally MTNK 64 48
 30 scheme Modern
