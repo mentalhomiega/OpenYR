@@ -11238,6 +11238,14 @@ static void Defeat_Step(StepType const & step)
 }
 
 
+// giveup: the event the player's surrender sends in a network game.
+static void Giveup_Step(StepType const &)
+{
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::DESTRUCT));
+	DebugString("AUTOTEST giveup %s: sent frame %d\n", PlayerPtr->Class->Name(), Frame);
+}
+
+
 // houseobjects <house>: the objects the house owns, by kind, and the ones it originally owns.
 static void Houseobjects_Step(StepType const & step)
 {
@@ -14199,6 +14207,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"prereqs", Prereqs_Step},
 		{"selected", Selected_Step},
 		{"defeat", Defeat_Step},
+		{"giveup", Giveup_Step},
 		{"houseobjects", Houseobjects_Step},
 		{"shortgame", Shortgame_Step},
 		{"computerai", Computerai_Step},

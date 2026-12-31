@@ -1,0 +1,13 @@
+; The player surrenders. gamemd's HouseClass::FlagToDie (0x4FC980) starts a countdown of 0, so the house is destroyed on its next turn; only
+; a win or a loss waits for SavourDelay.
+; Expected: the "die" line of the player's house and, at frame 230, no units, infantry or buildings left and "defeated 1".
+; Before the fix everything still stood at frame 230 and the house was defeated at frame 315 (SavourDelay=.1).
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/surrender-destroys-at-once.txt -Seconds 90 -Filter "AUTOTEST|Game end|Exception"
+10 command CenterBase
+100 own GAPOWR 60 40
+100 own E1 66 40
+200 houseobjects #0
+210 giveup
+230 houseobjects #0
+330 houseobjects #0
+340 quit

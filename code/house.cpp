@@ -4610,7 +4610,8 @@ bool HouseClass::Flag_To_Die(char const * reason)
 	if (!IsToWin && !IsToDie && !IsToLose) {
 		IsToDie = true;
 		Log_Game_End(this, "die", reason);
-		Start_Borrowed_Time();
+		// The house is destroyed on its next turn, without the delay of a win or a loss (HouseClass::FlagToDie, 0x4FC980).
+		BorrowedTime = 0;
 	}
 	return(IsToDie);
 }
