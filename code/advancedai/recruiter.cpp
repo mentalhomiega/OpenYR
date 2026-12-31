@@ -26,6 +26,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
+#include "factory.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -154,11 +155,7 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
-		// A house with much money has only the time of its factories to lose.
-		if (house.Available_Money() > (Rule->IsAllowParallelAIQueues ? AdvancedAIRules::WELL_OFF : AdvancedAIRules::RICH)) {
-			constexpr int LEAST_TIME = 25;
-			value = static_cast<int>(value * 100LL / std::max(LEAST_TIME, static_cast<int>(type.BuildTimeMultiplier * 100)));
-		}
+		value = AdvancedAIRules::Trade_For_Time(value, type.Raw_Cost(), house.Available_Money(), FactoryClass::Frames_For_Time(type.Time_To_Build_For(house)));
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {

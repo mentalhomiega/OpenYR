@@ -54,7 +54,7 @@ The next structure is the first of these needs that is not met. The house builds
 
 With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 
-Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between, and prefers units that are built fast.
+Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between.
 
 It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
@@ -85,7 +85,7 @@ Some weapons count by other rules:
 - A vehicle that launches missiles or aircraft counts by what these do, more with a longer range, and a third of that against units, as those rarely stand still.
 - Types whose weapons do none of this, such as those that erase, infect or confuse their target, are not rated and not built. Neither are flying transports.
 
-An army worth 6,000 credits or more also gets the expensive vehicles of its side. Vehicles that need a technology center and cost more than the average of the rated ones count twice until they are a quarter of the army, and the house starts one with a third of its price at hand. With more than 12,000 credits the build time counts as well, so that units that are built fast come first.
+An army worth 6,000 credits or more also gets the expensive vehicles of its side. Vehicles that need a technology center and cost more than the average of the rated ones count twice until they are a quarter of the army, and the house starts one with a third of its price at hand. The time a factory needs counts beside the price, the more so the more money is at hand: all factories together spend it in about eleven minutes. With 400,000 credits an object is rated almost by its build time alone, so the expensive units come first where money hardly matters, as in Mental Omega.
 
 ### Heroes
 

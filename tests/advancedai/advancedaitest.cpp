@@ -117,6 +117,9 @@ void Test_Learning(void)
 	Check(Learn_Surprise(100, 5000, 5000) == 100 && Learn_Surprise(100, 11000, 5000) == 125, "an attack that meets more than was known raises the guess");
 	Check(Learn_Surprise(300, 10000000, 0) == 300 && Learn_Surprise(50, 0, 10000000) == 50, "the guess stays between half and three times what is known");
 	Check(Bold_Surprise(300, 0) == 300 && Bold_Surprise(300, 1) == 200 && Bold_Surprise(100, 5) == 100, "each round of patience leaves less of the guess");
+	Check(Trade_For_Time(150, 700, 0, 400) == 1500 && Trade_For_Time(150, 700, -50, 400) == 1500, "without money only the price counts");
+	Check(Trade_For_Time(200, 60, 400000, 54) < Trade_For_Time(200, 500, 400000, 80), "with much money the more expensive of two equal trades wins when it takes little longer");
+	Check(Trade_For_Time(200, 60, 2000, 54) > Trade_For_Time(180, 500, 2000, 300), "with little money the better trade wins");
 	Check(Experience(5000, 0, 500) == 200 && Experience(2000, 0, 500) == 166, "what it destroyed raises it, up to 200 percent");
 }
 
