@@ -483,6 +483,7 @@ void Check_Whole_Way(int loss_percent)
 	match.Remove(people.back().ID);
 	Check(bert.Ends(WatchStream::ClientEnd::REMOVED) && Wait_For([&]() { return(host.Was_Removed("Bert")); }) && !host.Was_Removed("Anna"),
 		"a removed spectator is told, and the host's lobby knows it");
+	Check(host.Was_Removed("bERT"), "whatever the case of the name");
 	match.Append(Bytes(30, 3));
 	Check(anna.Has(4), "the others stay, whatever their address");
 
@@ -494,6 +495,22 @@ void Check_Whole_Way(int loss_percent)
 	Check(anna.Ends(WatchStream::ClientEnd::COMPLETE, 40s) && anna.Pieces.size() == 5 && anna.Pieces.back() == rest, "the spectator still gets the rest and is told the match is complete");
 	Check(Wait_For([&]() { auto const left = host.Watching(); return(std::find(left.begin(), left.end(), "Anna") == left.end()); }), "and is forgotten then");
 	Check(tunnel.Largest <= 1024, "no datagram is larger than the tunnel takes");
+}
+
+
+void Check_Places(void)
+{
+	TunnelClass tunnel(0);
+	WatchStream::ServerClass match;
+	WatchStream::ServerSettings settings = Relayed_Settings();
+	match.Open(settings, Sample_Identity());
+	match.Append(Bytes(100, 1));
+	WatchRelayHostClass host;
+	host.Start("127.0.0.1", tunnel.Port, 1000, match.Port());
+
+	host.Admit(2001, KEY, "Dora[1]");
+	host.Admit(2002, KEY + 1, "dORA{1}");
+	Check(host.Watching().size() == 1, "a name in another case takes no second place");
 }
 
 
@@ -549,6 +566,7 @@ int main(void)
 	Check_Request();
 	Check_Whole_Way(0);
 	Check_Whole_Way(5);
+	Check_Places();
 	Check_Rate();
 	Check_Lost_Host();
 	std::printf(Failures == 0 ? "all passed\n" : "%d failed\n", Failures);

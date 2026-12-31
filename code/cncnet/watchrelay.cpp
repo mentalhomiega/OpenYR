@@ -9,6 +9,7 @@
 
 #include "cncnet/watchrelay.h"
 
+#include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnetnative.h"
 #include "cncnet/streampack.h"
 #include "cncnet/tcpstream.h"
@@ -318,7 +319,7 @@ void WatchRelayHostClass::Admit(uint32_t tunnel_id, uint64_t key, std::string co
 	if (std::any_of(Connections.begin(), Connections.end(), is_same)) {
 		return;
 	}
-	std::erase_if(Connections, [&](std::shared_ptr<ConnectionType> const & each) { return(each->Who == who || each->TunnelId == tunnel_id); });
+	std::erase_if(Connections, [&](std::shared_ptr<ConnectionType> const & each) { return(CnCNetLobbyClass::Same_Nick(each->Who, who) || each->TunnelId == tunnel_id); });
 	Connections.push_back(std::make_shared<ConnectionType>(tunnel_id, key, who, Clock::now()));
 }
 
@@ -337,7 +338,7 @@ std::vector<std::string> WatchRelayHostClass::Watching(void)
 bool WatchRelayHostClass::Was_Removed(std::string const & who)
 {
 	std::lock_guard<std::mutex> guard(Lock);
-	return(std::find(Removed.begin(), Removed.end(), who) != Removed.end());
+	return(std::any_of(Removed.begin(), Removed.end(), [&who](std::string const & each) { return(CnCNetLobbyClass::Same_Nick(each, who)); }));
 }
 
 

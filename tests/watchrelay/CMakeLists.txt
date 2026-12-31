@@ -3,7 +3,11 @@ opents_add_test(WatchRelayTest
     NAME watchrelay
     SOURCES watchrelaycontract.cpp
     ENGINE
+        cncnet/cncnetgame.cpp
+        cncnet/cncnetignore.cpp
+        cncnet/cncnetlobby.cpp
         cncnet/cncnetsha1.cpp
+        cncnet/cncnettext.cpp
         cncnet/relaylink.cpp
         cncnet/streampack.cpp
         cncnet/tcpstream.cpp
