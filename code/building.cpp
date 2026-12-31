@@ -7354,8 +7354,8 @@ int BuildingClass::Do_MISSION_REPAIR(void)
 							case RADIO_ALL_DONE:
 							default:
 								{
-									// Gamemd (Mission_Repair, 0x44BDB2) raises the repair event without a player-control test.
-									if (Submit_Radar_Event(RADAREVENT_REPAIR, Center_Coord().As_Cell()) && IsOwnedByPlayer) Speak(VOX_UNIT_REPAIRED);
+									// Only the local player's own depot raises the event (BuildingClass::Mission_Repair, the test at 0x44BD96).
+									if (IsOwnedByPlayer && Submit_Radar_Event(RADAREVENT_REPAIR, Center_Coord().As_Cell())) Speak(VOX_UNIT_REPAIRED);
 									Return_Bay_Anims_To_Idle();
 									Status = IDLE;
 
