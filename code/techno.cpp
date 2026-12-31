@@ -7244,6 +7244,21 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 }
 
 
+/// <summary>
+/// The last step of the action over an object: an attack on an Immune=yes object becomes the no-move action
+/// (the ends of 0x51E3B0, 0x73FD50, 0x417CC0 and 0x447210).
+/// </summary>
+/// <param name="object">The object under the cursor.</param>
+/// <param name="action">The action decided so far.</param>
+ActionType TechnoClass::Refuse_Immune_Target(ObjectClass const & object, ActionType action) const
+{
+	if (action == ACTION_ATTACK && object.Class_Of() != NULL && object.Class_Of()->IsImmune) {
+		return(ACTION_NOMOVE);
+	}
+	return(action);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::What_Action -- Determines action to perform if cell is clicked on.             *
  *                                                                                             *

@@ -2248,7 +2248,7 @@ ActionType AircraftClass::What_Action(ObjectClass const * target, bool disallow_
 
 	}
 
-	return(action);
+	return(Refuse_Immune_Target(*target, action));
 }
 
 

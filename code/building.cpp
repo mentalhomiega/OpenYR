@@ -5103,7 +5103,7 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 		}
 	}
 
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 

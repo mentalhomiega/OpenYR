@@ -3975,7 +3975,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 	*/
 	if (House->Is_Player_Control() && action == ACTION_NONE) action = ACTION_NOMOVE;
 
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 

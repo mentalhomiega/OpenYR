@@ -5482,8 +5482,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 		action = ACTION_NONE;
 	}
 
-
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 
