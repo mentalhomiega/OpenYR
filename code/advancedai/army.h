@@ -15,6 +15,7 @@
 #include "advancedai/airules.h"
 #include "advancedai/attackplan.h"
 #include "advancedai/homeground.h"
+#include "advancedai/ledger.h"
 #include "advancedai/neutralstructures.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
@@ -77,12 +78,16 @@ class ArmyClass
 		bool Wants_Reach(void) const {return(WantsReach);}
 
 		// The plan the army is being built for, or NULL.
+		int Enemies_Left(HouseClass const & house, KnowledgeClass const & knowledge) const;
+		bool Is_Far_Ahead(HouseClass const & house, KnowledgeClass const & knowledge) const;
 		AttackPlanType const * Current_Plan(HouseClass const & house) const;
 
 		void Refill_Orders(void);
 
 		// Notes what the army destroyed or lost, in credits.
-		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost;}
+		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost; Ledger.Remember_Loss(lost);}
+		// Notes a unit an enemy lost, whether destroyed or taken over.
+		void Remember_Enemy_Loss(HouseClass const & enemy, int worth) {Ledger.Remember_Kill(enemy, worth);}
 		void Remember_Engineer(int worth) {EngineersLost += worth;}
 		void Remember_Capture(int worth) {Captured += worth;}
 
@@ -120,6 +125,7 @@ class ArmyClass
 			stream.Serialize(SphereGroup);
 			stream.Serialize(SpherePlace);
 			stream.Serialize(SphereFrame);
+			stream.Serialize(Ledger);
 			stream.Serialize(EngineersLost);
 			stream.Serialize(Captured);
 		}
@@ -302,6 +308,7 @@ class ArmyClass
 		std::vector<int> SphereGroup;	// The vehicles that wait side by side for the Chronosphere, by ID, sorted.
 		Cell SpherePlace = Cell(0, 0);	// The middle of them.
 		int SphereFrame = 0;			// When they were last told to.
+		LedgerClass Ledger;
 		// What engineers it lost, and what structures of its enemies they took, in credits.
 		int EngineersLost = 0;
 		int Captured = 0;

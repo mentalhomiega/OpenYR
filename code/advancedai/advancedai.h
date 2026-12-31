@@ -59,6 +59,7 @@ class AdvancedAIClass
 
 		void Remember_Kill(TechnoTypeClass const & killer, int worth) {Recruiter.Remember(killer, worth, 0); Army.Remember(worth, 0);}
 		void Remember_Loss(TechnoTypeClass const & victim, int worth) {Recruiter.Remember(victim, 0, worth); Army.Remember(0, worth);}
+		void Remember_Enemy_Loss(HouseClass const & enemy, int worth) {Army.Remember_Enemy_Loss(enemy, worth);}
 		void Remember_Engineer(int worth) {Army.Remember_Engineer(worth);}
 		// Notes a structure taken from an enemy.
 		void Remember_Capture(int worth) {Army.Remember_Capture(worth);}

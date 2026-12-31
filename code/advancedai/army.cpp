@@ -491,6 +491,21 @@ ArmyClass::SoldiersType ArmyClass::Reserve(HouseClass const & house) const
 }
 
 
+// What the enemies still have to fight with, in credits: what is known of them, or what they should have left if that is more.
+int ArmyClass::Enemies_Left(HouseClass const & house, KnowledgeClass const & knowledge) const
+{
+	return(std::max(Known_Army_Worth(knowledge), Ledger.Expected_Enemies(house, Own_Army_Worth(house))));
+}
+
+
+bool ArmyClass::Is_Far_Ahead(HouseClass const & house, KnowledgeClass const & knowledge) const
+{
+	constexpr int LEAST_ARMY = 5000;
+	int const own = Own_Army_Worth(house);
+	return(own >= LEAST_ARMY && own / 3 >= Enemies_Left(house, knowledge));
+}
+
+
 AttackPlanType const * ArmyClass::Current_Plan(HouseClass const & house) const
 {
 	std::vector<AttackPlanType> const & plans = Plans_Of(house);
@@ -1442,7 +1457,9 @@ void ArmyClass::Prepare_Attack(HouseClass & house, KnowledgeClass const & knowle
 		AUTOTEST_LOG("aireason %s prepares %s, frame %d\n", house.Class->Name(), Current_Plan(house)->Name.c_str(), Frame);
 	}
 	int const attacks = static_cast<int>(std::count_if(Squads.begin(), Squads.end(), [](SquadType const & squad) { return(!squad.IsLate); }));
-	if (attacks >= skill.Attacks || Frame < NextAttackFrame) {
+	constexpr int MORE_ATTACKS = 2;
+	bool const may_attack = Is_Far_Ahead(house, knowledge) ? attacks < skill.Attacks + MORE_ATTACKS : attacks < skill.Attacks && Frame >= NextAttackFrame;
+	if (!may_attack) {
 		Log_Wait(house, *Current_Plan(house), attacks > 0 ? "enough attacks" : "the pause", 0, 0, 0, 0);
 		return;
 	}
@@ -1494,10 +1511,14 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	SoldiersType force;
 	int const enemy_army = Known_Army_Worth(knowledge);
 	int const reserve_worth = Worth_Of(soldiers);
-	int const guard = is_last_stand || IsMarooned || enemy_army == 0 || raider != NULL ? 0 : (seconds < EARLY ? EARLY_GUARD : HOME_GUARD) * Play_Style_Weights(house.PlayStyle).Garrison / 100;
+	// The enemies are no match for the army any more: it splits up into attacks that are each strong enough for all of them.
+	bool const is_far_ahead = !plan.Is_Raid() && Is_Far_Ahead(house, knowledge);
+	int const guard = is_last_stand || is_far_ahead || IsMarooned || enemy_army == 0 || raider != NULL ? 0 : (seconds < EARLY ? EARLY_GUARD : HOME_GUARD) * Play_Style_Weights(house.PlayStyle).Garrison / 100;
 	int most = reserve_worth * (100 - guard) / 100;
 	if (plan.Is_Raid()) {
 		most = std::min({most, plan.MaxValue, reserve_worth / 2});
+	} else if (is_far_ahead && !is_flying) {
+		most = std::min(most, std::max(plan.MinValue, 3 * Enemies_Left(house, knowledge)));
 	}
 	int worth = 0;
 	for (FootClass * soldier : soldiers) {
@@ -1511,7 +1532,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 	}
 	// A house that cannot grow its army any more goes with what it has.
 	bool const is_poor = house.Available_Money() < POOR;
-	int const wanted = is_flying ? plan.MinValue / 3 : is_patient ? plan.MinValue : is_poor ? POOR : plan.MinValue / 2;
+	int const wanted = is_flying ? plan.MinValue / 3 : is_far_ahead ? POOR : is_patient ? plan.MinValue : is_poor ? POOR : plan.MinValue / 2;
 	bool const is_small = worth < wanted;
 	if ((is_small && (!is_modest || worth < MODEST_WORTH)) || force.empty()) {
 		Log_Wait(house, plan, is_flying ? "too few flyers" : "too few soldiers", worth, wanted, 0, reserve_worth);
@@ -1564,7 +1585,7 @@ bool ArmyClass::Send_Attack(HouseClass & house, KnowledgeClass const & knowledge
 
 	int const surprise = AdvancedAIRules::Bold_Surprise(Surprise, rounds);
 	auto const odds_at = [&](Cell const & place) {
-		ForceList enemies = Expected_Defenders(house, knowledge, place, is_flying, IsTested);
+		ForceList enemies = Expected_Defenders(house, knowledge, place, is_flying, IsTested || is_far_ahead);
 		Scale(enemies, surprise);
 		return(AdvancedAIRoles::Odds(Force_Of(joint), enemies));
 	};
