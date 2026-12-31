@@ -181,6 +181,14 @@ constexpr int Trade_For_Time(long long trade, long long price, long long money, 
 }
 
 
+// Whether the engineers of the attacks take more than they cost, in credits. The first ones are sent on trust.
+constexpr bool Do_Engineers_Pay(int captured, int lost, int price)
+{
+	constexpr int ON_TRUST = 3;
+	return(lost <= captured + ON_TRUST * price);
+}
+
+
 // The odds at which an attack gives up, in percent. One that destroys more than it loses fights on against worse odds.
 constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
 {

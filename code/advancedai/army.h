@@ -83,6 +83,8 @@ class ArmyClass
 
 		// Notes what the army destroyed or lost, in credits.
 		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost;}
+		void Remember_Engineer(int worth) {EngineersLost += worth;}
+		void Remember_Capture(int worth) {Captured += worth;}
 
 		template<typename S>
 		void Serialize(S & stream)
@@ -118,6 +120,8 @@ class ArmyClass
 			stream.Serialize(SphereGroup);
 			stream.Serialize(SpherePlace);
 			stream.Serialize(SphereFrame);
+			stream.Serialize(EngineersLost);
+			stream.Serialize(Captured);
 		}
 
 		template<typename C>
@@ -298,5 +302,8 @@ class ArmyClass
 		std::vector<int> SphereGroup;	// The vehicles that wait side by side for the Chronosphere, by ID, sorted.
 		Cell SpherePlace = Cell(0, 0);	// The middle of them.
 		int SphereFrame = 0;			// When they were last told to.
+		// What engineers it lost, and what structures of its enemies they took, in credits.
+		int EngineersLost = 0;
+		int Captured = 0;
 		std::vector<int> SoldFor;		// The engineers the house sold a structure for, by ID.
 };

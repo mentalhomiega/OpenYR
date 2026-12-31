@@ -1180,6 +1180,9 @@ TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 			choice = &type;
 		}
 	}
+	if (choice != NULL && !Neutral.Wants_Engineer() && !AdvancedAIRules::Do_Engineers_Pay(Captured, EngineersLost, choice->Raw_Cost())) {
+		return(NULL);
+	}
 	return(choice);
 }
 

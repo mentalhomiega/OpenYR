@@ -5541,6 +5541,9 @@ bool BuildingClass::Change_Owner(HouseClass * newowner, bool announce, bool capt
 		return(false);
 	}
 	if (capture) {
+		if (newowner->AdvancedAI != nullptr && !House->Class->IsMultiplayPassive) {
+			newowner->AdvancedAI->Remember_Capture(Class->Raw_Cost());
+		}
 		AUTOTEST_LOG("capture %s of house %d by house %d at %d,%d frame %d\n", Class->Name(), (int)House->HeapID, (int)newowner->HeapID, Get_Cell().X, Get_Cell().Y, Frame);
 	}
 

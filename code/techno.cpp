@@ -8920,6 +8920,9 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	}
 	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {
 		House->AdvancedAI->Remember_Loss(*TClass, TClass->Raw_Cost());
+		if (RTTI == RTTI_INFANTRY && static_cast<InfantryTypeClass const *>(TClass)->IsEngineer) {
+			House->AdvancedAI->Remember_Engineer(TClass->Raw_Cost());
+		}
 	}
 	if (source != NULL && source->House->AdvancedAI != nullptr && !source->House->Is_Ally(House)) {
 		source->House->AdvancedAI->Remember_Kill(*(source->SpawnOwner != NULL ? source->SpawnOwner : source)->TClass, TClass->Raw_Cost());

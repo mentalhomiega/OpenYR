@@ -120,6 +120,7 @@ void Test_Learning(void)
 	Check(Trade_For_Time(150, 700, 0, 400) == 1500 && Trade_For_Time(150, 700, -50, 400) == 1500, "without money only the price counts");
 	Check(Trade_For_Time(200, 60, 400000, 54) < Trade_For_Time(200, 500, 400000, 80), "with much money the more expensive of two equal trades wins when it takes little longer");
 	Check(Trade_For_Time(200, 60, 2000, 54) > Trade_For_Time(180, 500, 2000, 300), "with little money the better trade wins");
+	Check(Do_Engineers_Pay(0, 1500, 500) && !Do_Engineers_Pay(0, 2000, 500) && Do_Engineers_Pay(2000, 3000, 500), "engineers are trained while they take more than they cost");
 	Check(Experience(5000, 0, 500) == 200 && Experience(2000, 0, 500) == 166, "what it destroyed raises it, up to 200 percent");
 }
 
