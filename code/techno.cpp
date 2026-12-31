@@ -6939,8 +6939,13 @@ BulletClass * TechnoClass::Fire_At(AbstractClass * target, int which)
 		}
 	}
 
-	// A FireOnce weapon's firer drops its target after the shot (TechnoClass::Fire, 0x6FDD50).
+	// A FireOnce weapon's firer drops its target after the shot, and its team goes on to its next script line (TechnoClass::Fire, 0x6FDD50).
 	if (weapon->IsFireOnce) {
+		TeamClass * const team = Is_Foot() ? static_cast<FootClass *>(this)->Team : NULL;
+		if (team != NULL) {
+			team->Assign_Mission_Target(NULL);
+			team->IsNextMission = true;
+		}
 		Assign_Target(NULL);
 	}
 
@@ -8989,9 +8994,15 @@ void TechnoClass::Record_The_Kill(TechnoClass * source)
 	}
 	if (House->AdvancedAI != nullptr && RTTI != RTTI_BUILDING) {
 		House->AdvancedAI->Remember_Loss(*TClass, TClass->Raw_Cost());
+		if (RTTI == RTTI_INFANTRY && static_cast<InfantryTypeClass const *>(TClass)->IsEngineer) {
+			House->AdvancedAI->Remember_Engineer(TClass->Raw_Cost());
+		}
 	}
 	if (source != NULL && source->House->AdvancedAI != nullptr && !source->House->Is_Ally(House)) {
 		source->House->AdvancedAI->Remember_Kill(*launcher->TClass, TClass->Raw_Cost());
+		if (RTTI != RTTI_BUILDING) {
+			source->House->AdvancedAI->Remember_Enemy_Loss(*House, TClass->Raw_Cost());
+		}
 	}
 	if (source != NULL && RTTI == RTTI_BUILDING) {
 		House->Remember_Base_Loss(*(BuildingClass *)this, *source);

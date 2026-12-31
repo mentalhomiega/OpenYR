@@ -15,7 +15,9 @@
 #include "_map.h"
 #include "_rules.h"
 #include "advancedai/airules.h"
+#include "advancedai/buildsteps.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/recruiter.h"
 #include "advancedai/style.h"
 #include "autotest.h"
 #include "building.h"
@@ -34,6 +36,11 @@
 
 #include <algorithm>
 #include <vector>
+
+using AdvancedAIBuildSteps::First_Step_To;
+using AdvancedAIBuildSteps::Holdings;
+using AdvancedAIBuildSteps::HoldingsType;
+using AdvancedAIBuildSteps::Missing_Step_To;
 
 
 // How far from the center of the base ore counts as in reach, in cells.
@@ -65,51 +72,6 @@ constexpr int ROWS_AT_ONCE = 8;
 
 
 namespace {
-
-// What the house has standing or under way.
-struct HoldingsType {
-	DynamicVectorClass<BuildingTypeClass const *> Owned;
-	std::vector<int> InProduction;		// Structure types the yards work on.
-	int Defenses = 0;
-
-	int Count(TypeList<BuildingTypeClass const *> const & list) const
-	{
-		int count = 0;
-		for (int index = 0; index < Owned.Count(); index++) {
-			count += list.Is_In_List(Owned[index]) ? 1 : 0;
-		}
-		return(count);
-	}
-
-	bool Has(BuildingTypeClass const & type) const {return(Owned.ID(&type) >= 0);}
-};
-
-
-HoldingsType Holdings(HouseClass const & house)
-{
-	HoldingsType holdings;
-	for (int index = 0; index < Buildings.Count(); index++) {
-		BuildingClass const & building = *Buildings[index];
-		if (building.House != &house || !building.IsActive || building.Strength <= 0) {
-			continue;
-		}
-		if (building.IsInLimbo) {
-			continue;
-		}
-		holdings.Owned.Add(building.Class);
-		for (int level = 0; level < building.UpgradeLevel; level++) {
-			if (building.Upgrades[level] != NULL) {
-				holdings.Owned.Add(building.Upgrades[level]);
-			}
-		}
-		holdings.Defenses += building.Class->IsBaseDefense ? 1 : 0;
-		if (building.Factory != NULL && building.Class->ToBuild == RTTI_BUILDINGTYPE && building.Factory->Get_Object() != NULL) {
-			holdings.InProduction.push_back(building.Factory->Get_Object()->TClass->Fetch_Heap_ID());
-		}
-	}
-	return(holdings);
-}
-
 
 // The structures of the house that make objects of a kind, and how many of them are at work.
 struct FactoriesType {
@@ -148,50 +110,6 @@ bool Is_Candidate(HouseClass const & house, BuildingTypeClass const & type)
 		}
 	}
 	return(false);
-}
-
-
-// The structure to start now for the prerequisites of a type, NULL when none is missing or the house cannot have it. A prerequisite counts
-// even when the rules leave it out of AIBuildThis.
-BuildingTypeClass const * Missing_Step_To(HouseClass const & house, TechnoTypeClass const & wanted, HoldingsType const & holdings, int depth = 0)
-{
-	constexpr int MAX_DEPTH = 4;
-	for (int index = 0; index < wanted.Prerequisite.Count(); index++) {
-		int const entry = wanted.Prerequisite[index];
-		TypeList<int> const * const group = entry < 0 ? Rule->Prerequisite_Group_Buildings(entry) : NULL;
-		std::vector<BuildingTypeClass const *> choices;
-		for (int member = 0; member < (group != NULL ? group->Count() : 1); member++) {
-			int const type = group != NULL ? (*group)[member] : entry;
-			if (type >= 0 && type < BuildingTypes.Count()) {
-				choices.push_back(BuildingTypes[type]);
-			}
-		}
-		if (std::any_of(choices.begin(), choices.end(), [&](BuildingTypeClass const * type) { return(holdings.Has(*type)); })) {
-			continue;
-		}
-		BuildingTypeClass const * cheapest = NULL;
-		for (BuildingTypeClass const * type : choices) {
-			if (!house.Is_Acted_Candidate(type)) {
-				continue;
-			}
-			BuildingTypeClass const * step = type;
-			if (!house.Can_Build_By_The_Rules(*type)) {
-				step = depth < MAX_DEPTH ? Missing_Step_To(house, *type, holdings, depth + 1) : NULL;
-			}
-			if (step != NULL && (cheapest == NULL || step->Raw_Cost() < cheapest->Raw_Cost())) {
-				cheapest = step;
-			}
-		}
-		return(cheapest);
-	}
-	return(NULL);
-}
-
-
-// The structure to start now on the way to a wanted one: the wanted one itself, or a missing prerequisite of it.
-BuildingTypeClass const * First_Step_To(HouseClass const & house, BuildingTypeClass const * wanted, HoldingsType const & holdings)
-{
-	return(wanted == NULL || house.Can_Build_By_The_Rules(*wanted) ? wanted : Missing_Step_To(house, *wanted, holdings));
 }
 
 
@@ -597,7 +515,7 @@ static BuildingTypeClass const * Next_Strike_Structure(HouseClass & house, Holdi
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
-BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const
+BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter) const
 {
 	HoldingsType holdings = Holdings(house);
 	int const money = house.Available_Money();
@@ -673,6 +591,16 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	bool const is_quiet = !is_threatened && lost == 0 && minutes < QUIET_MINUTES;
 	auto first_defenses = [&](int count) { guard(!is_quiet && holdings.Defenses < count, "first defenses"); };
 
+	// What the best types it cannot make yet need, when enough money is left to make them then.
+	auto unlock = [&](void) {
+		for (RecruiterClass::KindType kind : {RecruiterClass::VEHICLES, RecruiterClass::SOLDIERS}) {
+			for (TechnoTypeClass const * type : recruiter.Better_Types(kind)) {
+				BuildingTypeClass const * const next = choice.Reason == NULL ? Missing_Step_To(house, *type, holdings) : NULL;
+				want(next != NULL && money > next->Raw_Cost() * 3, next, "for better units", false);
+			}
+		}
+	};
+
 	want(short_of_power, short_of_power ? house.AI_Power_Structure() : NULL, "short of power", true);
 	want(barracks == 0 && money > 5000, house.Get_First_Acted(Rule->BuildBarracks), "no barracks, money at hand", false);
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
@@ -694,6 +622,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		auto plants = [&](int count) { want(vehicles.Count < count, weapons, "more war factories, much money unspent", false); };
 		camps(2);
 		first_defenses(1);
+		unlock();
 		camps(3);
 		plants(2);
 		if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
@@ -713,8 +642,13 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	} else if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
 		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
 		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
+		if (recruiter.Prefers(house, RecruiterClass::VEHICLES, RecruiterClass::SOLDIERS)) {
+			want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
+			want(vehicles.Count < 4, weapons, "more war factories, vehicles do better", false);
+		}
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
+		unlock();
 		first_defenses(1);
 		want(soldiers.Count < 3, camp, "more barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", false);
@@ -724,6 +658,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		}
 		want(soldiers.Count < 4 && soldiers.Are_Busy(), camp, "more barracks, much money unspent", false);
 		want(vehicles.Count < 3 && vehicles.Are_Busy(), weapons, "more war factories, much money unspent", false);
+	}
+	if (refineries >= std::min(2, refineries_wanted) && vehicles.Count > 0) {
+		unlock();
 	}
 	// Money does not limit them, and a yard is done with one long before the next factory.
 	first_defenses(is_rich ? 4 : std::min(2, defenses_wanted));
@@ -841,7 +778,7 @@ void BasePlannerClass::Note_No_Place(int type)
 /// <summary>
 /// Puts the next structure on the base plan. What the house lost is not rebuilt by itself: the plan starts from what stands now.
 /// </summary>
-void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval)
+void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter)
 {
 	HoldingsType const holdings = Holdings(house);
 	std::vector<int> yards = holdings.InProduction;
@@ -881,7 +818,7 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 
 	IsStarted = true;
 	PlanFrame = Frame;
-	ChoiceType const choice = Choose(house, knowledge, naval);
+	ChoiceType const choice = Choose(house, knowledge, naval, recruiter);
 	Wanted = choice.Type;
 	IsUrgent = choice.IsUrgent;
 	if (choice.Reason == NULL) {

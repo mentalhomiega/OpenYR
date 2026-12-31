@@ -46,6 +46,25 @@ void HomeGroundClass::Survey(HouseClass const & house)
 			Mark_Way_To_Ore(building);
 		}
 	}
+	Mark_Sites(house);
+}
+
+
+void HomeGroundClass::Mark_Sites(HouseClass const & house)
+{
+	Sites.Clear();
+	for (int index = 0; index < house.Base.Nodes.Count(); index++) {
+		BaseNodeClass const & node = house.Base.Nodes[index];
+		if (node.CellID == Cell(0, 0) || node.Type < STRUCT_FIRST || house.Base.Is_Built(index)) {
+			continue;
+		}
+		BuildingTypeClass const & type = *BuildingTypes[node.Type];
+		for (int y = node.CellID.Y; y < node.CellID.Y + type.Height(false); y++) {
+			for (int x = node.CellID.X; x < node.CellID.X + type.Width(); x++) {
+				Sites.Mark_Circle(x, y, 0);
+			}
+		}
+	}
 }
 
 
@@ -104,7 +123,7 @@ void HomeGroundClass::Mark_Way_To_Ore(BuildingClass const & refinery)
 
 bool HomeGroundClass::Is_Free(Cell const & cell) const
 {
-	return(Map.In_Local_Radar(cell) && !Is_Lane(cell) && Map[cell].Tiberium_Value() <= 0 && Map[cell].Cell_Building() == NULL);
+	return(Map.In_Local_Radar(cell) && !Is_Lane(cell) && !Is_Site(cell) && Map[cell].Tiberium_Value() <= 0 && Map[cell].Cell_Building() == NULL);
 }
 
 

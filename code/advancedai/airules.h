@@ -170,6 +170,25 @@ constexpr int Experience(long long destroyed, long long lost, int price)
 }
 
 
+// A hundred times the value of a trade once the time a factory needs for the object counts beside its price. All factories together spend the money
+// at hand in about eleven minutes, so the more of it there is, the more an object is worth that is strong for its build time.
+constexpr int Trade_For_Time(long long trade, long long price, long long money, long long frames)
+{
+	constexpr long long SPENDING_FRAMES = 10000;
+	constexpr long long TURNAROUND = 20;		// The frames between one object and the next.
+	long long const cost = std::max(1LL, price);
+	return(static_cast<int>(trade * 100 * cost / (cost + std::max(money, 0LL) * (frames + TURNAROUND) / SPENDING_FRAMES)));
+}
+
+
+// Whether the engineers of the attacks take more than they cost, in credits. The first ones are sent on trust.
+constexpr bool Do_Engineers_Pay(int captured, int lost, int price)
+{
+	constexpr int ON_TRUST = 3;
+	return(lost <= captured + ON_TRUST * price);
+}
+
+
 // The odds at which an attack gives up, in percent. One that destroys more than it loses fights on against worse odds.
 constexpr int Retreat_Odds(int usual, long long destroyed, long long lost)
 {
@@ -210,6 +229,13 @@ constexpr int Unseen_Defenders(long long known, long long own)
 constexpr int Bold_Surprise(int surprise, int rounds)
 {
 	return(100 + (surprise - 100) / (1 + rounds));
+}
+
+
+// How much of the guess at an unseen army still counts after some rounds of patience, in percent. Enemies with such an army would have come by then.
+constexpr int Doubt_After_Waiting(int rounds)
+{
+	return(std::clamp(4 - rounds, 0, 2) * 50);
 }
 
 

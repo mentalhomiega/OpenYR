@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "advancedai/roles.h"
 #include "rtti.hh"
 
 #include <array>
@@ -44,11 +45,19 @@ class RecruiterClass
 		// The type to make next, or NULL to make nothing now.
 		TechnoTypeClass const * Choose(HouseClass & house, KindType kind, ReachType reach) const;
 
+		// The types the house cannot make yet that would do clearly better than those it can, the best first.
+		std::vector<TechnoTypeClass const *> const & Better_Types(KindType kind) const {return(BetterTypes[kind]);}
+		// Whether the best type of one kind does clearly better than the best of the other, as the army stands now.
+		bool Prefers(HouseClass const & house, KindType kind, KindType other) const;
+
 		template<typename S>
 		void Serialize(S & stream)
 		{
 			for (std::vector<RankType> & ranks : Ranks) {
 				stream.Serialize(ranks);
+			}
+			for (std::vector<TechnoTypeClass const *> & types : BetterTypes) {
+				stream.Serialize(types);
 			}
 			stream.Serialize(Records);
 		}
@@ -83,8 +92,14 @@ class RecruiterClass
 			}
 		};
 
+		int Value_Of(HouseClass & house, TechnoTypeClass const & type, std::vector<AdvancedAIRoles::ForceType> const & enemies) const;
+		void Look_Ahead(HouseClass & house, std::vector<AdvancedAIRoles::ForceType> const & enemies, KindType kind);
+		int Worth_Of_All(HouseClass const & house) const;
+		int Best_Value(HouseClass const & house, KindType kind) const;
+		bool Leaves_Money_To(HouseClass & house, KindType kind, KindType other) const;
 		int Experience_With(TechnoTypeClass const & type) const;
 
 		std::vector<RecordType> Records;
 		std::array<std::vector<RankType>, KIND_COUNT> Ranks;	// The best first.
+		std::array<std::vector<TechnoTypeClass const *>, KIND_COUNT> BetterTypes;
 };

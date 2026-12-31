@@ -1,0 +1,7 @@
+; Eight Improved computer players on a Land Grab map of Mental Omega, which starts everybody on paved ground in the middle.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-land-grab.txt -SpawnIni src-agent138/tests/autotest/computer-ai-land-grab-spawn.ini -Mods MentalOmega -Seconds 200 -Uncapped -Filter "aiscore|Exception"
+; Expected: every house has a structure at 2700 and more of them at 4500. Before the fix none had one before frame 9600.
+1800 aiscore
+2700 aiscore
+4500 aiscore
+4510 quit

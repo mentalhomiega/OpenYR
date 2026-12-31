@@ -5,5 +5,13 @@
 5 rules advanced-ai-base.ini
 10 command CenterBase
 20 reveal
-9300 census
-9310 quit
+6000 own GAPOWR 60 24
+6000 own GAPOWR 64 24
+7500 own GAPOWR 60 30
+7500 own GAPOWR 64 30
+8700 own GAPOWR 68 26
+8700 own GAPOWR 68 32
+9200 own GAPOWR 60 24
+9200 own GAPOWR 64 30
+11000 census
+11010 quit

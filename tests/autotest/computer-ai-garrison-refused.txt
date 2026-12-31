@@ -1,0 +1,10 @@
+; Two Improved computer players on Hanamura of Mental Omega, whose Flak Troopers set out to garrison structures that cannot take them in.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-garrison-refused.txt -SpawnIni src-agent138/tests/autotest/computer-ai-garrison-refused-spawn.ini -Mods MentalOmega -Seconds 200 -Uncapped -Filter "aiunits frame|aiunit 2 .* FLAKT|Exception"
+; Expected: no FLAKT stands on the Capture mission with nav -1,-1 in two listings. Before the fix two stood at 143,166 with targets 94,75 and 95,73 from 10800 on.
+9900 aiunits
+10800 aiunits
+11700 aiunits
+12600 aiunits
+13500 aiunits
+14400 aiunits
+14410 quit

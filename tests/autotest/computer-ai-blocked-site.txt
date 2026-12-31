@@ -1,0 +1,6 @@
+; Six Improved computer players on XMP26S6. The base of the Russian one is full of its own soldiers, and little ground is left to build on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-blocked-site.txt -SpawnIni src-agent138/tests/autotest/computer-ai-blocked-site-spawn.ini -Seconds 300 -Uncapped -Filter "BUILDTRACE.*cannot place|Exception"
+; Expected: a structure is refused at most three times in a row at one cell, as the soldiers walk off the place after the first refusal.
+; Before the fix they moved one cell at a time, and the finished refinery of the Russians was refused more than 20 times in a row at 61,112.
+10 buildtrace 1
+14400 quit

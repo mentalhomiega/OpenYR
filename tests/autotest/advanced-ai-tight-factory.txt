@@ -1,0 +1,6 @@
+; Six advanced computer players on HighExpR. On its start the Alliance (house 1) has no place for a war factory (GAWEAP) that leaves every way through its base open.
+; Its first one then takes a place in the way of units, as the house would build no vehicle otherwise.
+; Expected: "Alliance puts its first GAWEAP in the way of units" before frame 4500, and a GAWEAP for the Alliance in the census.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-tight-factory.txt -SpawnIni src-agent148/tests/autotest/advanced-ai-tight-factory-spawn.ini -Seconds 150 -Uncapped -Filter "in the way of units|census Alliance|Exception"
+6000 census
+6010 quit

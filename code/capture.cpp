@@ -265,6 +265,9 @@ bool CaptureManagerClass::Capture_Unit(TechnoClass * target)
 
 	if (Owner->House->AdvancedAI != nullptr) {
 		Owner->House->AdvancedAI->Remember_Kill(*Owner->TClass, target->TClass->Raw_Cost());
+		if (original != NULL) {
+			Owner->House->AdvancedAI->Remember_Enemy_Loss(*original, target->TClass->Raw_Cost());
+		}
 	}
 
 	bool const unloading = target->RTTI == RTTI_UNIT && ((UnitClass *)target)->Class->IsToHarvest && target->CurrentMission == MISSION_UNLOAD;

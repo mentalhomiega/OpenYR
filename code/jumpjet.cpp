@@ -1173,7 +1173,8 @@ bool JumpjetLocomotionClass::Is_Moving_Now(void)
 /// </summary>
 void JumpjetLocomotionClass::Movement_AI(void)
 {
-	bool need_to_mark = CurrentState != HOVERING && CurrentState != CRUISING;
+	// A passenger that hovered in an open-topped transport still hovers when it is put on the ground, where its cell lists it.
+	bool need_to_mark = (CurrentState != HOVERING && CurrentState != CRUISING) || (LinkedTo->IsDown && In_Which_Layer() == LAYER_GROUND);
 	bool was_down = LinkedTo->IsDown;
 
 	if (need_to_mark) {

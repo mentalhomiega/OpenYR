@@ -19,6 +19,7 @@
 class BuildingTypeClass;
 class HouseClass;
 class KnowledgeClass;
+class RecruiterClass;
 class UnitTypeClass;
 
 
@@ -39,7 +40,7 @@ class BasePlannerClass
 		void Sell_For_Army(HouseClass & house);
 
 		// Puts the next structure on the base plan when a construction yard is free.
-		void Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval);
+		void Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter);
 
 		// The house found no defense it can build, or no place for one.
 		void Note_No_Defense(void) {Note_No_Place(STRUCT_NONE);}
@@ -119,7 +120,7 @@ class BasePlannerClass
 		};
 
 		static OreFieldType Ore_Around(Cell const & center);
-		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const;
+		ChoiceType Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter) const;
 		void Look_For_New_Field(HouseClass & house);
 		void Rank_Fields(HouseClass const & house, KnowledgeClass const & knowledge);
 		bool Is_Too_Far(Cell const & ore) const;

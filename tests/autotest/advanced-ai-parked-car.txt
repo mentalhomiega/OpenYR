@@ -1,0 +1,7 @@
+; The base of advanced-ai-tight-factory, where the only place for the first war factory (GAWEAP) of the Alliance is at 71,22. A civilian car (SUVW) is parked
+; on it, and as such a car never leaves, the house takes another place. It chose the same one again and again before, and built nothing else meanwhile.
+; Expected: no "places GAWEAP at 71,22" for the Alliance, but at 57,17 before frame 4500, and a GAWEAP in its census.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-parked-car.txt -SpawnIni src-agent148/tests/autotest/advanced-ai-tight-factory-spawn.ini -Seconds 150 -Uncapped -Filter "in the way of units|BUILDTRACE .*Alliance places GAWEAP|census Alliance|Exception"
+2 buildtrace 1
+21 neutral SUVW 72 23
+6000 census

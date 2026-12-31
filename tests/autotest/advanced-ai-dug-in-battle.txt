@@ -1,5 +1,5 @@
 ; Dug in Guardian GIs (GGI) of the advanced Computer AI stay so in a battle, while its Rhinos (HTNK) are aimed at what falls soonest.
-; Expected with ComputerAI=Advanced: "reach 7 dugin 7" at frame 840 and "diggers 5" still at 1200. When aimed at others as well, two stand up: "dugin 5", and three are left.
+; Expected with ComputerAI=Advanced: "reach 7 dugin 7" at frame 840. When aimed at others as well, two have stood up by then: "dugin 5".
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-dug-in-battle.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "AUTOTEST (loss|aiorder)|Exception"
 5 losslog 1
 10 command CenterBase

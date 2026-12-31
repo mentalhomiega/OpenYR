@@ -1,0 +1,41 @@
+; The advanced Computer AI has destroyed 13 harvesters or more of the player (CMIN) and still has 16 Rhinos (HTNK), so it knows that it is far ahead. It splits
+; its army into several attacks at once and does not wait for the plan's pause of 600 seconds.
+; Expected with ComputerAI=Advanced: five lines "Late marches" with 3 to 5 soldiers each between frames 1700 and 2200.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-far-ahead.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* (marches|holds)|Exception"
+5 rules advanced-ai-far-ahead.ini
+6 losslog 1
+10 command CenterBase
+20 reveal
+100 enemy HTNK 44 99
+101 enemy HTNK 45 99
+102 enemy HTNK 46 99
+103 enemy HTNK 47 99
+104 enemy HTNK 48 99
+105 enemy HTNK 49 99
+106 enemy HTNK 50 99
+107 enemy HTNK 51 99
+108 enemy HTNK 44 102
+109 enemy HTNK 45 102
+110 enemy HTNK 46 102
+111 enemy HTNK 47 102
+112 enemy HTNK 48 102
+113 enemy HTNK 49 102
+114 enemy HTNK 50 102
+115 enemy HTNK 51 102
+120 own CMIN 44 100
+121 own CMIN 45 100
+122 own CMIN 46 100
+123 own CMIN 47 100
+124 own CMIN 48 100
+125 own CMIN 49 100
+126 own CMIN 50 100
+127 own CMIN 51 100
+128 own CMIN 44 101
+129 own CMIN 45 101
+130 own CMIN 46 101
+131 own CMIN 47 101
+132 own CMIN 48 101
+133 own CMIN 49 101
+134 own CMIN 50 101
+135 own CMIN 51 101
+3000 quit

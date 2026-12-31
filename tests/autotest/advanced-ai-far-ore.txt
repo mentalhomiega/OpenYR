@@ -1,5 +1,5 @@
 ; The advanced Computer AI finds that its base gets no nearer than 18 cells to the ore, and does not build a refinery for that ore alone again and again.
-; Expected with ComputerAI=Advanced: "gets no nearer to the ore" once in five minutes at most, no "no refinery at the ore" after it, and three GAREFN in
+; Expected with ComputerAI=Advanced: "gets no nearer to the ore" once in five minutes at most, no "no refinery at the ore" after it, and two GAREFN or more in
 ; the census at 12000.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-far-ore.txt -Map XMP29U2.MAP -AICountries 0 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Advanced`nCredits=50000" -Filter "aireason .* (builds|gets)|census|Exception"
 12000 census

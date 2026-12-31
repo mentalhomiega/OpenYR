@@ -27,7 +27,9 @@ class HomeGroundClass
 
 		// Whether a door or a harvester needs the cell.
 		bool Is_Lane(Cell const & cell) const {return(Lanes.Is_Seen(cell.X, cell.Y));}
-		// Whether an army may stand there: no lane, no ore, and nothing built on it.
+		// Whether a structure of the base plan that does not stand yet is to be put there.
+		bool Is_Site(Cell const & cell) const {return(Sites.Is_Seen(cell.X, cell.Y));}
+		// Whether an army may stand there: no lane, no ore, no site, and nothing built on it.
 		bool Is_Free(Cell const & cell) const;
 
 		// The free cell closest to one that belongs to the same zone, or 0,0 when there is none within the radius.
@@ -42,5 +44,8 @@ class HomeGroundClass
 		void Mark_Door(BuildingClass const & building);
 		void Mark_Way_To_Ore(BuildingClass const & refinery);
 
+		void Mark_Sites(HouseClass const & house);
+
 		AdvancedAIRules::SightMapClass Lanes;
+		AdvancedAIRules::SightMapClass Sites;
 };

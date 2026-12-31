@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "advancedai/army.h"
 #include "advancedai/attackplan.h"
+#include "advancedai/buildsteps.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/airules.h"
 #include "advancedai/roles.h"
@@ -26,6 +27,7 @@
 #include "building.h"
 #include "builtype.h"
 #include "ccrand.h"
+#include "factory.h"
 #include "globals.h"
 #include "house.h"
 #include "houstype.h"
@@ -143,6 +145,46 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
+// How well a type trades for its price and build time, by its weapons and by what became of it in this match.
+int RecruiterClass::Value_Of(HouseClass & house, TechnoTypeClass const & type, ForceList const & enemies) const
+{
+	int const trade = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
+	return(AdvancedAIRules::Trade_For_Time(trade, type.Raw_Cost(), house.Available_Money(), FactoryClass::Frames_For_Time(type.Time_To_Build_For(house))));
+}
+
+
+/// <summary>
+/// Notes the types that further structures of the house's side would unlock and that would do clearly better than the best one it can make now.
+/// </summary>
+void RecruiterClass::Look_Ahead(HouseClass & house, ForceList const & enemies, KindType kind)
+{
+	constexpr long long CLEARLY = 125;		// Percent.
+	constexpr std::size_t MOST = 3;
+
+	std::vector<TechnoTypeClass const *> & better = BetterTypes[kind];
+	better.clear();
+	if (Ranks[kind].empty()) {
+		return;
+	}
+	int const present = Ranks[kind].front().Value;
+	AdvancedAIBuildSteps::HoldingsType const holdings = AdvancedAIBuildSteps::Holdings(house);
+	std::vector<RankType> hopes;
+	For_Each_Type(kind, [&](TechnoTypeClass const & type) {
+		if (type.IsNaval || AdvancedAIRoles::Is_Champion(type) || !AdvancedAIRoles::Is_Fighter(type) || house.Can_Build(&type, false, false) != 1 || house.Can_Build_By_The_Rules(type) || AdvancedAIBuildSteps::Missing_Step_To(house, type, holdings) == NULL) {
+			return;
+		}
+		int const value = Value_Of(house, type, enemies);
+		if (value * 100LL >= present * CLEARLY) {
+			hopes.push_back({&type, value, false});
+		}
+	});
+	std::stable_sort(hopes.begin(), hopes.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
+	for (std::size_t index = 0; index < std::min(hopes.size(), MOST); index++) {
+		better.push_back(hopes[index].Type);
+	}
+}
+
+
 void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
 {
 	bool const wants_reach = reach == ReachType::DISTANT;
@@ -153,12 +195,7 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 		if (type.IsNaval != (kind == SHIPS) || (kind == SHIPS && reach == ReachType::ANY && !AdvancedAIRoles::Is_Ship(type)) || (kind == SHIPS && type.Max_Passengers() > 0) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
 			return;
 		}
-		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
-		// A house with much money has only the time of its factories to lose.
-		if (house.Available_Money() > (Rule->IsAllowParallelAIQueues ? AdvancedAIRules::WELL_OFF : AdvancedAIRules::RICH)) {
-			constexpr int LEAST_TIME = 25;
-			value = static_cast<int>(value * 100LL / std::max(LEAST_TIME, static_cast<int>(type.BuildTimeMultiplier * 100)));
-		}
+		int value = Value_Of(house, type, enemies);
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {
@@ -181,6 +218,9 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 		std::erase_if(ranks, [](RankType const & rank) { return(rank.Value == 0); });
 	}
 	std::stable_sort(ranks.begin(), ranks.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
+	if (kind == VEHICLES || kind == SOLDIERS) {
+		Look_Ahead(house, enemies, kind);
+	}
 	if (AutoTest_Active() && Frame % TICKS_PER_MINUTE < 6 * TICKS_PER_SECOND && !ranks.empty()) {
 		std::string best;
 		for (std::size_t index = 0; index < ranks.size() && index < 5; index++) {
@@ -213,6 +253,56 @@ static bool Is_Top_Tier(TechnoTypeClass const & type)
 		TypeList<int> const * const group = entry < 0 ? Rule->Prerequisite_Group_Buildings(entry) : NULL;
 		return(group != NULL ? std::any_of(group->begin(), group->end(), is_tech) : is_tech(entry));
 	}));
+}
+
+
+// What the objects of all rated types are worth, in credits.
+int RecruiterClass::Worth_Of_All(HouseClass const & house) const
+{
+	int worth = 0;
+	for (std::vector<RankType> const & ranks : Ranks) {
+		for (RankType const & rank : ranks) {
+			worth += Count_Of(house, *rank.Type) * rank.Type->Raw_Cost();
+		}
+	}
+	return(worth);
+}
+
+
+// The value of the best type of a kind. Another object adds less the more of its type there are.
+int RecruiterClass::Best_Value(HouseClass const & house, KindType kind) const
+{
+	int const army_worth = std::max(1, Worth_Of_All(house));
+	int best = 0;
+	for (RankType const & rank : Ranks[kind]) {
+		int const share = static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth);
+		best = std::max(best, rank.Value * 100 / (100 + share));
+	}
+	return(best);
+}
+
+
+bool RecruiterClass::Prefers(HouseClass const & house, KindType kind, KindType other) const
+{
+	constexpr int CLEARLY = 130;		// Percent.
+	return(Best_Value(house, kind) * 100LL > static_cast<long long>(Best_Value(house, other)) * CLEARLY);
+}
+
+
+/// <summary>
+/// Whether the factories of the other kind make better use of the money at hand, and will spend it soon.
+/// </summary>
+bool RecruiterClass::Leaves_Money_To(HouseClass & house, KindType kind, KindType other) const
+{
+	constexpr int SOON = 4 * TICKS_PER_MINUTE;
+	int const factories = other == VEHICLES ? house.UnitFactories : house.InfantryFactories;
+	if (factories == 0 || Ranks[other].empty() || !Prefers(house, other, kind)) {
+		return(false);
+	}
+	TechnoTypeClass const & type = *Ranks[other].front().Type;
+	int const frames = std::max(1, FactoryClass::Frames_For_Time(type.Time_To_Build_For(house)));
+	int const at_work = Rule->IsAllowParallelAIQueues ? factories : 1;
+	return(house.Available_Money() < static_cast<long long>(type.Raw_Cost()) * at_work * SOON / frames);
 }
 
 
@@ -270,9 +360,13 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		}
 	}
 
-	// Vehicles come first when money is short; soldiers are slower and die to every blast. A house that cannot spend its money takes both.
+	if ((kind == SOLDIERS && Leaves_Money_To(house, SOLDIERS, VEHICLES)) || (kind == VEHICLES && army_worth >= HEAVY_ARMY && Leaves_Money_To(house, VEHICLES, SOLDIERS))) {
+		return(NULL);
+	}
+	// Vehicles come first when money is short, unless the soldiers do clearly better: soldiers are slower and die to every blast. A house that
+	// cannot spend its money takes both.
 	int const most_soldiers = money > AdvancedAIRules::WELL_OFF ? 100 : money > 10000 ? 70 : 40;
-	if (kind == SOLDIERS && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
+	if (kind == SOLDIERS && !Prefers(house, SOLDIERS, VEHICLES) && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
 		return(NULL);
 	}
 	if (kind == AIRCRAFT_KIND) {
@@ -298,7 +392,7 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		}
 		// Another one adds less the more of its type there are.
 		int const share = army_worth > 0 ? static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth) : 0;
-		int const value = rank.Value * 10000 / (100 + share) * (lacks_heavy && is_heavy(*rank.Type) ? HEAVY_FIRST : 1);
+		int const value = rank.Value * 1000 / (100 + share) * (lacks_heavy && is_heavy(*rank.Type) ? HEAVY_FIRST : 1);
 		// Since the types were ranked, a prerequisite may be lost or a build limit reached.
 		if (value > second_value && !house.Can_Build_By_The_Rules(*rank.Type)) {
 			continue;

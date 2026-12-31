@@ -1,0 +1,17 @@
+; A computer team whose first script line attacks infantry (0,4) and whose member is a SPY. The spy's weapon MakeupKit is FireOnce=yes: the one shot
+; takes the disguise, clears the mission target of the team and ends the script line (TechnoClass::Fire, 0x6FDD50), so the team goes on to its next line.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/ai-spy-disguise-team.txt -AICountries 1 -Uncapped -Seconds 150 -Filter "TEAMTRACE.*TSTDIST|AUTOTEST   where|Exception"
+; Expected: TEAMTRACE line 0/3 action 0 soon after 320, line 1/3 action 15 within 100 frames of it, and the spy on Capture with GACNST as its target
+; at 500 and gone by 1000. Before the fix the script stayed on line 0 and the spy on Attack beside its spawn cell with a new target after each shot.
+30 command CenterBase
+40 select AMCV
+45 command DeployObject
+1 teamtrace 1
+100 wpcell 1
+290 spawn E1 60 30
+300 spawn SPY 62 28
+310 teamini ai-spy-disguise-team.ini
+320 team TSTDIST
+500 where SPY
+1000 where SPY
+1100 quit

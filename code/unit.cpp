@@ -2378,10 +2378,80 @@ bool UnitClass::Goto_Clear_Spot(void)
 	**	to see if that brings us to a better spot.
 	*/
 	if (NavCom == NULL && !House->Is_Human_Player()) {
-		Scatter(COORD_NONE);
+		Cell const spot = House->Is_Improved_AI() ? Far_Clear_Spot() : CELL_NONE;
+		if (spot != CELL_NONE) {
+			Assign_Destination(&Map[spot]);
+		} else {
+			Scatter(COORD_NONE);
+		}
 	}
 
 	return(false);
+}
+
+
+/// <summary>
+/// Does another player have a construction yard near the cell, or a vehicle that is on its way there to unfold?
+/// </summary>
+static bool Is_Base_Spot_Taken(UnitClass const & unit, Cell const & cell)
+{
+	constexpr int BASE_SPACING = 24;
+	auto is_near = [&](Cell const & other) {
+		return(std::max(std::abs(other.X - cell.X), std::abs(other.Y - cell.Y)) < BASE_SPACING);
+	};
+	for (int index = 0; index < Houses.Count(); index++) {
+		HouseClass const & house = *Houses[index];
+		if (&house != unit.House && house.ConYards.Count() > 0 && is_near(house.ConYards[0]->Get_Cell())) {
+			return(true);
+		}
+	}
+	for (int index = 0; index < Units.Count(); index++) {
+		UnitClass const & other = *Units[index];
+		if (other.House != unit.House && !other.IsInLimbo && other.NavCom != NULL && Rule->BaseUnit.Is_In_List(other.Class) && is_near(other.NavCom->Center_Coord().As_Cell())) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Finds the nearest spot this vehicle can drive to and unfold on, beyond the few cells Goto_Clear_Spot looks at. A spot
+/// with room for more structures and without another player's base nearby comes first. The original only shuffles about
+/// where it stands, so on a map that starts everybody on paved ground its computer players unfold late or never. The
+/// Improved and the advanced computer player ask this.
+/// </summary>
+/// <returns>The cell to drive to, or CELL_NONE when there is none in reach.</returns>
+Cell UnitClass::Far_Clear_Spot(void) const
+{
+	constexpr int NEAREST = 5;
+	constexpr int FARTHEST = 60;
+	constexpr int ROOM = 6;
+	auto is_clear = [&](Cell const & cell) {
+		return(Map.In_Radar(cell) && Class->DeploysInto->Legal_Placement(Adjacent_Cell(cell, FACING_NW), NULL));
+	};
+	Cell const here = Get_Cell();
+	Cell cramped = CELL_NONE;
+	for (int ring = NEAREST; ring <= FARTHEST; ring++) {
+		for (int y = -ring; y <= ring; y++) {
+			// Only the first and the last row of a ring are whole rows.
+			int const step = std::abs(y) == ring ? 1 : 2 * ring;
+			for (int x = -ring; x <= ring; x += step) {
+				Cell const cell(here.X + x, here.Y + y);
+				if (!is_clear(cell) || !Is_In_Same_Zone(Map[cell].Cell_Coord())) {
+					continue;
+				}
+				int const open_sides = is_clear(cell + Cell(ROOM, 0)) + is_clear(cell + Cell(-ROOM, 0)) + is_clear(cell + Cell(0, ROOM)) + is_clear(cell + Cell(0, -ROOM));
+				if (open_sides >= 3 && !Is_Base_Spot_Taken(*this, cell)) {
+					return(cell);
+				}
+				if (cramped == CELL_NONE) {
+					cramped = cell;
+				}
+			}
+		}
+	}
+	return(cramped);
 }
 
 
@@ -4669,6 +4739,11 @@ int UnitClass::Do_MISSION_HARVEST(void)
 		*/
 		case FINDHOME:
 			if (Class->IsTeleporter && NavCom != NULL && Find_Docking_Bay(Class->Dock, false, true) != NULL) {
+				Assign_Destination(NULL);
+			}
+			// A soldier on the waiting place beside the refinery would keep the harvester from asking for its turn. The Improved and the advanced
+			// computer player's asks from where it stands. In the original it waits until the place is free.
+			if (NavCom != NULL && House->Is_Improved_AI() && !Locomotion->Is_Moving_Now() && Distance(NavCom) < 3 * CELL_LEPTON) {
 				Assign_Destination(NULL);
 			}
 			if (NavCom == NULL) {
@@ -8346,7 +8421,8 @@ int UnitClass::Simple_Deploy_AI(void)
 				}
 				return(5);
 			}
-			if (Locomotion->Is_Moving()) {
+			// Undeploy waits for nothing. A jumpjet that has landed to deploy keeps its own cell as its destination, and counts as moving for good.
+			if (!IsSimpleDeployed && Locomotion->Is_Moving()) {
 				return(5);
 			}
 			if (Class->DeployingAnim != NULL) {

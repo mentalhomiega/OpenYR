@@ -1,0 +1,22 @@
+; A Rocketeer that hovers right above the ground (JumpjetHeight=10) keeps hovering aboard a Battle Fortress (OpenTopped=yes). When the Fortress unloads it, the
+; cell where it gets out listed it, and went on doing so after it had flown off and was destroyed. The game later froze or crashed at that cell.
+; Expected: "ground_chain 0" in every "airborne JUMPJET" line, and "cell 62,25 ... occupier -" at frame 520.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/jumpjet-passenger-unloaded.txt -Seconds 90 -Filter "AUTOTEST (embark|unload)|AUTOTEST   (airborne|kill|cell 62)|AUTOTEST quit|HANG|Exception"
+5 rules jumpjet-passenger-unloaded.ini
+20 command CenterBase
+30 reveal
+40 grantunit BFRT 62 24
+50 grantunit JUMPJET 64 22
+100 move JUMPJET 70 24
+106 lift JUMPJET
+107 embark BFRT JUMPJET here
+200 airborne JUMPJET
+300 unload 62 24
+305 airborne JUMPJET
+340 airborne JUMPJET
+360 airborne JUMPJET
+400 airborne JUMPJET
+500 airborne JUMPJET
+510 kill JUMPJET 1
+520 cell 62 25
+700 quit

@@ -15,6 +15,7 @@
 #include "advancedai/airules.h"
 #include "advancedai/attackplan.h"
 #include "advancedai/homeground.h"
+#include "advancedai/ledger.h"
 #include "advancedai/neutralstructures.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
@@ -76,13 +77,19 @@ class ArmyClass
 		// Whether the soldiers on land can reach none of the known enemy structures, so that it takes ships, aircraft or longer weapons.
 		bool Wants_Reach(void) const {return(WantsReach);}
 
+		int Enemies_Left(HouseClass const & house, KnowledgeClass const & knowledge) const;
+		bool Is_Far_Ahead(HouseClass const & house, KnowledgeClass const & knowledge) const;
 		// The plan the army is being built for, or NULL.
 		AttackPlanType const * Current_Plan(HouseClass const & house) const;
 
 		void Refill_Orders(void);
 
 		// Notes what the army destroyed or lost, in credits.
-		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost;}
+		void Remember(int destroyed, int lost) {Destroyed += destroyed; Lost += lost; Ledger.Remember_Loss(lost);}
+		// Notes a unit an enemy lost, whether destroyed or taken over.
+		void Remember_Enemy_Loss(HouseClass const & enemy, int worth) {Ledger.Remember_Kill(enemy, worth);}
+		void Remember_Engineer(int worth) {EngineersLost += worth;}
+		void Remember_Capture(int worth) {Captured += worth;}
 
 		template<typename S>
 		void Serialize(S & stream)
@@ -120,6 +127,9 @@ class ArmyClass
 			stream.Serialize(SphereGroup);
 			stream.Serialize(SpherePlace);
 			stream.Serialize(SphereFrame);
+			stream.Serialize(Ledger);
+			stream.Serialize(EngineersLost);
+			stream.Serialize(Captured);
 		}
 
 		template<typename C>
@@ -164,6 +174,7 @@ class ArmyClass
 			int MetWorth = 0;		// The most enemies its assault had around it at one time, in credits.
 			int ExpectedWorth = 0;	// What it reckoned to meet at the target.
 			int Surprise = 100;		// The enemies it reckons with there against these, in percent.
+			int Doubt = 100;		// How much of the guess at unseen enemies counted when it set out, in percent.
 			bool IsFlying = false;	// Made of flyers only, which go by the guns against aircraft alone.
 			bool IsLate = false;	// Fell behind another attack, and follows it as a group.
 
@@ -185,6 +196,7 @@ class ArmyClass
 				stream.Serialize(MetWorth);
 				stream.Serialize(ExpectedWorth);
 				stream.Serialize(Surprise);
+				stream.Serialize(Doubt);
 				stream.Serialize(IsFlying);
 				stream.Serialize(IsLate);
 				if (stream.Is_Loading()) {
@@ -303,5 +315,9 @@ class ArmyClass
 		std::vector<int> SphereGroup;	// The vehicles that wait side by side for the Chronosphere, by ID, sorted.
 		Cell SpherePlace = Cell(0, 0);	// The middle of them.
 		int SphereFrame = 0;			// When they were last told to.
+		LedgerClass Ledger;
+		// What engineers it lost, and what structures of its enemies they took, in credits.
+		int EngineersLost = 0;
+		int Captured = 0;
 		std::vector<int> SoldFor;		// The engineers the house sold a structure for, by ID.
 };
