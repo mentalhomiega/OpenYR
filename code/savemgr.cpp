@@ -112,8 +112,8 @@ void SaveManagerClass::Service(void)
 	if (MatchSaveWrite.valid() && MatchSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
 		Finish_Match_Save();
 	}
-	if (ObjectiveSaveWrite.valid() && ObjectiveSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
-		Finish_Objective_Save();
+	if (AutomaticSaveWrite.valid() && AutomaticSaveWrite.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+		Finish_Automatic_Save();
 	}
 	Post_Pending_Notice();
 	Process_Pending_Load_Game();
@@ -171,6 +171,8 @@ bool SaveManagerClass::Request_Save_Game(char const * file_name, char const * de
 	if (file_name == NULL || descr == NULL) return(false);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		// An older state that is still being written would get the later file time, and count as the last save.
+		Finish_Automatic_Save();
 		bool saved = Save_Game(file_name, descr);
 		Record_Save_Outcome(notice, saved);
 		return(saved);
@@ -474,7 +476,7 @@ void SaveManagerClass::Autosave_Service(void)
 			char buffer[512];
 			std::snprintf(buffer, sizeof(buffer), Fetch_String(TXT_AUTOSAVE_DESCRIPTION), slot + 1, Save_Title().c_str());
 
-			Request_Save_Game(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()).c_str(), buffer, true, NoticeType::Automatic);
+			Write_Automatic_Save(AutosaveClass::File_Name(kind, slot, Save_Game_Owner()), buffer, NoticeType::Automatic);
 		} else {
 			Request_Multiplayer_Save(true, NoticeType::Automatic);
 		}
@@ -663,7 +665,7 @@ void SaveManagerClass::Note_Mission_Save(char const * file_name)
 
 bool SaveManagerClass::Find_Mission_Save(FileEntryClass & found)
 {
-	Finish_Objective_Save();
+	Finish_Automatic_Save();
 
 	// A file written again since holds another game.
 	bool const noted = _stricmp(NotedSaveMission.c_str(), Scen->ScenarioName) == 0
@@ -745,45 +747,50 @@ void SaveManagerClass::Objective_Save_Service(void)
 		return;
 	}
 	if (Quick_Save_Allowed()) {
-		Write_Objective_Save(std::exchange(PendingObjective, std::string()));
+		std::string const description = Objective_Save_Title(Short_Mission_Title(), std::exchange(PendingObjective, std::string()), SaveVersionInfo::DESCRIPTION_LENGTH - 1);
+		Finish_Automatic_Save();
+		auto const file_name = [](int slot) {return(Objective_Save_File_Name(slot, Save_Game_Owner()));};
+		Write_Automatic_Save(file_name(Oldest_Save(OBJECTIVE_SAVE_SLOTS, file_name)), description, NoticeType::Requested);
 	}
 }
 
 
-void SaveManagerClass::Write_Objective_Save(std::string const & objective)
+/// <summary>
+/// Saves a game without other machines on its own account. The game waits only while the state is collected; another thread
+/// writes the file, and the notice follows once it is on disk.
+/// </summary>
+void SaveManagerClass::Write_Automatic_Save(std::string const & file_name, std::string const & description, NoticeType notice)
 {
-	Finish_Objective_Save();
-
-	auto const file_name = [](int slot) {return(Objective_Save_File_Name(slot, Save_Game_Owner()));};
-	ObjectiveSaveFile = file_name(Oldest_Save(OBJECTIVE_SAVE_SLOTS, file_name));
-	ObjectiveSaveMission = Scen->ScenarioName;
-	std::string const description = Objective_Save_Title(Short_Mission_Title(), objective, SaveVersionInfo::DESCRIPTION_LENGTH - 1);
-	DebugString("SAVING GAME [%s - %s] on frame %d\n", ObjectiveSaveFile.c_str(), description.c_str(), Frame);
+	Finish_Automatic_Save();
+	DebugString("SAVING GAME [%s - %s] on frame %d\n", file_name.c_str(), description.c_str(), Frame);
 
 	auto const start = std::chrono::steady_clock::now();
 	CollectedSave save;
 	if (Collect_Save(save, description.c_str())) {
 		Autosave.Schedule(Frame);
-		ObjectiveSaveWrite = Write_In_Background(std::move(save), Saved_Game_Name(ObjectiveSaveFile.c_str()));
+		AutomaticSaveFile = file_name;
+		AutomaticSaveScenario = Scen->ScenarioName;
+		AutomaticSaveNotice = notice;
+		AutomaticSaveWrite = Write_In_Background(std::move(save), Saved_Game_Name(file_name.c_str()));
 	} else {
-		Record_Save_Outcome(NoticeType::Requested, false);
+		Record_Save_Outcome(notice, false);
 	}
 	DebugString("The save held the game up for %d ms\n", (int)Monotonic_Elapsed_Milliseconds(start));
 }
 
 
-void SaveManagerClass::Finish_Objective_Save(void)
+void SaveManagerClass::Finish_Automatic_Save(void)
 {
-	if (!ObjectiveSaveWrite.valid()) {
+	if (!AutomaticSaveWrite.valid()) {
 		return;
 	}
 
-	bool const saved = ObjectiveSaveWrite.get();
-	DebugString("SAVING GAME [%s] - %s\n", ObjectiveSaveFile.c_str(), saved ? "Complete" : "Failed");
-	if (saved && _stricmp(ObjectiveSaveMission.c_str(), Scen->ScenarioName) == 0) {
-		Note_Mission_Save(ObjectiveSaveFile.c_str());
+	bool const saved = AutomaticSaveWrite.get();
+	DebugString("SAVING GAME [%s] - %s\n", AutomaticSaveFile.c_str(), saved ? "Complete" : "Failed");
+	if (saved && _stricmp(AutomaticSaveScenario.c_str(), Scen->ScenarioName) == 0) {
+		Note_Mission_Save(AutomaticSaveFile.c_str());
 	}
-	Record_Save_Outcome(NoticeType::Requested, saved);
+	Record_Save_Outcome(AutomaticSaveNotice, saved);
 }
 
 

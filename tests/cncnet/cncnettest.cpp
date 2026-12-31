@@ -25,6 +25,7 @@
 #include "cncnet/ircclient.h"
 #include "cncnet/ircmessage.h"
 #include "cncnet/tcpstream.h"
+#include "cncnet/watchrequest.h"
 #include "computerseats.h"
 
 #if defined(_WIN32)
@@ -615,7 +616,8 @@ void Test_SHA1(void)
 
 	Check(CnCNet_Room_Key("#cncnet-yr-game1234567") == CnCNet_SHA1_Hex("#cncnet-yr-game1234567").substr(0, 10),
 		"room key: first 10 digits of the channel's SHA-1");
-	Check(CnCNet_Room_Channel(42) == "#cncnet-yr-game0000042", "room channel: seven zero-padded digits");
+	Check(CnCNet_Room_Channel(42).starts_with("#cncnet-yr-game0000042") && CnCNet_Is_Watch_Room(CnCNet_Room_Channel(42)),
+		"room channel: seven zero-padded digits and those that mark a room that serves late spectators");
 }
 
 
@@ -1371,7 +1373,7 @@ void Test_Room_Notice(void)
 	quiet.Take_Outgoing();
 	quiet.Apply(Room_Event(IRCEventKind::JOINED, "Other", ROOM), 10);
 	Check(!Sent(quiet.Take_Outgoing(), CnCNetRoomSendKind::SAY, std::string()) , "room notice: an empty notice says nothing");
-	Check(CnCNet_Room_Channel(42, "#test-game") == "#test-game0000042", "room channel: the prefix is a setting");
+	Check(CnCNet_Room_Channel(42, "#test-game").starts_with("#test-game0000042"), "room channel: the prefix is a setting");
 }
 
 

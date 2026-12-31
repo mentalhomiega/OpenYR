@@ -170,7 +170,7 @@ class UIPlayersEngineServiceClass : public UIPlayersServiceClass
 			state.Served = Watch_Live_Is_Serving();
 			state.Spectators.clear();
 			for (WatchStream::WatcherType const & who : Watch_Live_Spectators()) {
-				state.Spectators.push_back(UISpectator{static_cast<int>(who.ID), who.Name, Address_Text(who.Address)});
+				state.Spectators.push_back(UISpectator{static_cast<int>(who.ID), who.Name, who.Address != 0 ? Address_Text(who.Address) : std::string()});
 			}
 			state.Alliances = std::any_of(state.Seats.begin(), state.Seats.end(), [](UIPlayerSeat const & seat) { return(seat.CanChange); });
 		}

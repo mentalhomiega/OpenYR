@@ -1724,6 +1724,14 @@ static bool Parse_Launch_Option(char const * string, char * original)
 		Spawner_Request();
 		return(true);
 	}
+
+	// Watches a running match that the CnCNet lobby brings to a port of this machine, as <port>,<name of the spectator>.
+	if (char const * watch = Option_Value(string, original, "-WATCH=")) {
+		char const * const name = std::strchr(watch, ',');
+		Replay_Request_Live("127.0.0.1", static_cast<std::uint16_t>(std::clamp(atoi(watch), 0, 65535)), name != nullptr ? name + 1 : "");
+		Spawner_Request();
+		return(true);
+	}
 	return(false);
 }
 

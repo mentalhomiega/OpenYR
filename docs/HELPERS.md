@@ -382,6 +382,7 @@ a default and returns it when the section or entry is missing.
 | Helper | Header | Use |
 |---|---|---|
 | `Collect_Save(save, description)`, `CollectedSave::Finish()` | `collectedsave.h` | Takes the running game with several threads while it waits, and makes the save file of it later on any thread. For a save the game makes by itself; the file is that of `Build_Save_File`. |
+| `Begin_Save(save, description)`, `Collect_Save_Until(save, until)`, `SavePartsClass::Is_Collected()` | `collectedsave.h`, `saveparts.h` | The same in slices, for a game that draws in between and changes nothing a save holds until the last slice. |
 | `SaveVersionInfo::REVISION` | `savever.h` | The layout of the saved game state. Raise it by one with every change to what a save holds. A build refuses a revision `Reads_Revision` does not name. |
 | `Is_Readable_Revision()`, `Is_Expected_Version(v)`, `Can_Load(v)` | `savever.h` | Revision test, internal version test, and both. Ask each one alone when the message must say which failed. |
 | `SaveStreamClass::Revision()` | `savestream.h` | The layout revision of the save being read, so that a `Serialize` can read an older layout that `Reads_Revision` allows. |
@@ -689,6 +690,10 @@ to a header when a second file needs it.
 | `Seat_Counts(starts, extra, rules_players, people, humans_only)`, `Open_Ground_Starts(starts, playing)` | `startspots.cpp` | The seats, added seats and computer players a LAN lobby or a CnCNet room offers, and how many players start on open ground. |
 | `Random_Map_Side(players, largest)`, `Random_Map_Fits(width, height)`, `Random_Map_Declared_Starts(players)` | `startspots.cpp` | The size table of the random map generator for 2 to 16 players, the engine's limit on a map's width plus height, and the `StartWaypoints` value a random map writes. |
 | `CnCNet_Split_Room_Text(channel, command, text, separator, set)`, `CnCNetRoomPiecesReaderClass` | `cncnet/cncnetroom.cpp` | Splits a room message too long for one chat line into numbered pieces and puts the pieces of a set back together in any order. |
+| `RelayLinkClass` | `cncnet/relaylink.h` | A stream of bytes each way over datagrams that can be lost, doubled or reordered, with a limit on the rate. It has no socket and no clock of its own, so a test can drive it. |
+| `StreamPackerClass`, `StreamUnpackerClass` | `cncnet/streampack.h` | Deflates and inflates a stream piece by piece, each piece readable as soon as it is there. |
+| `CnCNetRelayCheckClass` | `ui/screens/cncnetlobby/uicncnetmatch.h` | Whether this machine may use the tunnel somebody named: it waits for the tunnel list and gives the address or the reason not. |
+| `CnCNet_Run_Game_Copy(launch, arguments, serve)` | `ui/screens/cncnetlobby/uicncnetmatch.h` | Starts a second copy of the game with a launch file and returns when it ends, and calls `serve` meanwhile. |
 | `GameoptRules::Split_Roster`, `RosterReaderClass` | `gameoptrules.h` | Splits a LAN room's player rows that do not fit in one options packet into a second text, and puts the two together at the guest. |
 | `Parse_Mod_List(text, list, error)`, `Newest_List(versions)`, `Mod_Matches_Search(mod, query)`, `Classify_Download(name)`, `DownloadWatchType` | `tools/launcher/launcher_content.cpp`, `launcher_modlist.cpp` | Reads the untrusted mod list, picks the newest copy of it, matches a search, and notices the file a browser has finished downloading. |
 | `Lobby_Colors_Widen(wide)` | `lobbycolor.cpp` | Makes a launched match offer all 16 lobby colours; a LAN game always does. |

@@ -9,6 +9,8 @@
 
 #include "cncnet/cncnetroom.h"
 
+#include "cncnet/watchrequest.h"
+
 #include "cncnet/cncnetlobby.h"
 #include "cncnet/cncnetspawn.h"
 #include "cncnet/cncnetsha1.h"
@@ -1516,9 +1518,7 @@ std::string CnCNet_Room_Password_Problem(std::string_view password)
 
 std::string CnCNet_Room_Channel(uint32_t random, std::string const & prefix)
 {
-	char digits[8];
-	std::snprintf(digits, sizeof(digits), "%07u", static_cast<unsigned>(random % 10000000u));
-	return(prefix + digits);
+	return(prefix + CnCNet_Watch_Room_Digits(random));
 }
 
 

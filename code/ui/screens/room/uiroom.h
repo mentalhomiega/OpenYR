@@ -102,6 +102,7 @@ struct UIRoomSetup : UIRoomOptions
 	bool AlliesRow = false;
 	bool SeatsRow = false;
 	bool LateRow = false;
+	bool UnlimitedRow = true;
 	std::string LateTip;
 	std::string UnlimitedTip;
 };

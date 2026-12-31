@@ -2477,7 +2477,7 @@ shows such a view.
 
 ### Saves in parts
 
-A replay takes a snapshot every 2,700 frames, and a match saves itself on a timer and when an objective is met. Each
+A match saves itself on a timer and when an objective is met, and a replay takes a snapshot every 2,700 frames. Each
 stopped the game until the whole save was made. `Collect_Save` has up to five threads collect it in parts while the
 game waits, the map's cells in several. Each part numbers its pointers for itself. `CollectedSave::Finish` joins the
 parts and puts in the numbers of the whole save on the thread that packs or writes the file.
@@ -2487,6 +2487,15 @@ Six saves of one frame of `FBURIAL3`, 54 MB each: 90 to 163 ms in one pass, 34 t
 25 ms in parts, and in Mental Omega 43 to 61 ms and 21 to 34 ms, with one wait of 82 ms. The parts need free processors:
 on a PC with some thirty other busy programs 30 more saves waited 7 to 121 ms, half of them under 22 ms, and one save of
 the first series waited 3.8 seconds, which did not come again.
+
+Since Beta 38 a replay collects its snapshot in slices between the draws of one frame ([REPLAYS.md](REPLAYS.md#going-back)),
+and the timed saves of missions and skirmishes are collected in parts and written by another thread as well. A match that is
+played is still collected in one go: a click between two slices would change the selection or the building being placed.
+Six timed saves of a skirmish with eight computer players between frames 3,000 and 8,000 held the game for 50 to 79 ms before,
+with the packing and the writing, and in two runs for 11 to 35 ms now. In Mental Omega it was 84 to 123 ms, and now 17 to
+34 ms, or 40 to 100 ms in a run beside many other programs. Of 240 more states collected in parts at normal priority the
+longest took 123 ms. What made the one save wait 3.8 seconds is not known. Our tests usually run at the lowest priority, where
+other programs can keep a helper thread from its part until Windows gives it a turn, which it does after some four seconds.
 
 The bytes are those of a save made in one pass. The `saveparts` autotest step compares them
 (`tests/autotest/save-parts.txt`), and `tests/saveparts` holds the numbering. A save that the player asks for is still

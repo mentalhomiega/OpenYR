@@ -1,0 +1,8 @@
+; The match of cncnet-late-host.txt on the guest's side. The guest is defeated by a test step, which every copy runs on the same frame.
+; Run: through cncnet-late-guest.txt (MatchArguments names this file).
+; Manual: the copy that cncnet-late-guest.txt starts plays this.
+0 continuelose
+40 select AMCV
+60 command DeployObject
+300 log late frame 300
+3600 defeat French
