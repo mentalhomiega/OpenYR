@@ -2211,9 +2211,9 @@ static HouseClass * Named_House(std::string name)
 
 // The trigger and the first object a tagtype step attached its tag to, which trigaction hands to the action.
 static TriggerClass * TaggedTrigger = NULL;
+static TechnoClass * TaggedObject = NULL;
 // The actions that the trigger of the next tagevent step gets, set by a tagactions step.
 static std::string TagActions = "0";
-static TechnoClass * TaggedObject = NULL;
 
 // TaggedTrigger while the game still holds it; a trigger that does not repeat is deleted once it has sprung.
 static TriggerClass * Live_Tagged_Trigger(void)
@@ -11030,7 +11030,7 @@ static void Aiknows_Step(StepType const & step)
 }
 
 
-// computerai [Classic|Improved]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
+// computerai [Classic|Improved|Advanced]: sets how the computer players think on this copy, and writes the match's setting and each computer house's.
 static void Computerai_Step(StepType const & step)
 {
 	bool const change = !step.Argument.empty();
