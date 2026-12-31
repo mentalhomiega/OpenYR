@@ -50,7 +50,7 @@ The next structure is the first of these needs that is not met. The house builds
 8. More refineries: about one for each 10,000 credits of ore within 32 cells, and at most five. Ore more than 10 cells from the yard counts for less, down to 30 percent of its worth at the edge.
 9. The technology center, which comes before further defenses from the tenth minute on, and from the twelfth minute on a structure with a superweapon that strikes the enemy, when 2,000 credits are left after it.
 10. More war factories and barracks when all of them are busy and money is left.
-11. Everything else its side can build, the cheapest first, when it can be paid at once.
+11. Everything else its side can build, the cheapest first, when it can be paid at once. Upgrades of a structure ([`PowersUpBuilding`](/keys/powersupbuilding/)) belong to this when they bring a superweapon or a support power, one of each.
 
 With more than 12,000 credits, the house lacks factories to spend them in. After the first refinery and war factory it then builds, in this order: a second war factory, a second barracks, a second refinery, a base defense, a third barracks, a third refinery and a second defense. A fourth barracks and a third war factory follow when all of those it has are busy. It builds no refineries beyond the first with more than 100,000 credits. None of this holds for a house that fights with ships.
 

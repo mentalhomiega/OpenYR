@@ -97,6 +97,11 @@ HoldingsType Holdings(HouseClass const & house)
 			continue;
 		}
 		holdings.Owned.Add(building.Class);
+		for (int level = 0; level < building.UpgradeLevel; level++) {
+			if (building.Upgrades[level] != NULL) {
+				holdings.Owned.Add(building.Upgrades[level]);
+			}
+		}
 		holdings.Defenses += building.Class->IsBaseDefense ? 1 : 0;
 		if (building.Factory != NULL && building.Class->ToBuild == RTTI_BUILDINGTYPE && building.Factory->Get_Object() != NULL) {
 			holdings.InProduction.push_back(building.Factory->Get_Object()->TClass->Fetch_Heap_ID());
@@ -557,13 +562,26 @@ static bool Has_Strike_Weapon(BuildingTypeClass const & type)
 }
 
 
+static bool Brings_Power(BuildingTypeClass const & type)
+{
+	return(type.SuperWeapon != SUPER_NONE || type.SuperWeapon2 != SUPER_NONE || type.SuperWeaponList.Count() > 0);
+}
+
+
+// An upgrade needs a structure of the house that has room for it.
+static bool Has_Room_For(HouseClass const & house, BuildingTypeClass const & type)
+{
+	return(type.PowersUpBuilding.empty() || house.Where_To_Place_Upgrade(&type) != CELL_NONE);
+}
+
+
 // The cheapest structure with such a weapon the house can build and has none of, or NULL.
 static BuildingTypeClass const * Next_Strike_Structure(HouseClass & house, HoldingsType const & holdings)
 {
 	BuildingTypeClass const * choice = NULL;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const & type = *BuildingTypes[index];
-		if ((choice == NULL || type.Raw_Cost() < choice->Raw_Cost()) && Has_Strike_Weapon(type) && house.May_Plan_Structure(type) && !holdings.Has(type) && house.Can_Build_By_The_Rules(type)) {
+		if ((choice == NULL || type.Raw_Cost() < choice->Raw_Cost()) && Has_Strike_Weapon(type) && house.May_Plan_Structure(type) && !holdings.Has(type) && Has_Room_For(house, type) && house.Can_Build_By_The_Rules(type)) {
 			choice = &type;
 		}
 	}
@@ -740,7 +758,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	BuildingTypeClass const * next = NULL;
 	for (int index = 0; index < BuildingTypes.Count(); index++) {
 		BuildingTypeClass const * type = BuildingTypes[index];
-		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && type->PowersUpBuilding.empty()
+		if (house.May_Plan_Structure(*type) && !Has_No_Place(*type) && !type->IsBaseDefense && !type->IsNaval && !holdings.Has(*type) && (type->PowersUpBuilding.empty() || Brings_Power(*type)) && Has_Room_For(house, *type)
 			&& type->Raw_Cost() <= money && (next == NULL || type->Raw_Cost() < next->Raw_Cost()) && house.Can_Build_By_The_Rules(*type)) {
 			next = type;
 		}
