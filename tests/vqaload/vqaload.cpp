@@ -26,6 +26,9 @@
 long __cdecl Lock_Audio_Handler(void) { return(0); }
 long __cdecl Unlock_Audio_Handler(void) { return(0); }
 
+// In a Debug build the player notes its pauses in the debug log.
+void __cdecl DebugString(char const *, ...) {}
+
 
 namespace
 {
