@@ -373,6 +373,7 @@ Units and structures:
 - Structures that a superweapon delivers build up first, as in Mental Omega.
 - Smoke and other particles have their right colors.
 - The modern radar no longer leaves out a structure in sight.
+- Closing the Keyboard page of the settings no longer leaves the game open to a crash.
 
 Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 
