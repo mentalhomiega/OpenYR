@@ -286,7 +286,7 @@ void ArmyClass::Go(FootClass & soldier, Cell const & cell, bool is_fighting)
 // Whether a soldier fights a target or is on its way to it. One that only noticed it on guard or on another way may stay out of reach.
 static bool Is_After(FootClass const & soldier, AbstractClass const * target)
 {
-	bool const is_on_order = soldier.CurrentMission == MISSION_ATTACK || soldier.MissionQueue == MISSION_ATTACK;
+	bool const is_on_order = soldier.CurrentMission == MISSION_ATTACK || soldier.MissionQueue == MISSION_ATTACK || soldier.CurrentMission == MISSION_SABOTAGE;
 	return(target != NULL && soldier.TarCom == target && (is_on_order || soldier.Is_Close_Enough_With_Selected_Weapon(soldier.TarCom)));
 }
 
@@ -295,6 +295,10 @@ void ArmyClass::Attack(FootClass & soldier, TechnoClass & target)
 {
 	// What was just captured or taken over is still remembered as an enemy until the next look.
 	if (soldier.House->Is_Ally(&target)) {
+		return;
+	}
+	// One who holds all it can would have to let one go.
+	if (soldier.CaptureManager && soldier.CaptureManager->Used_Slots() >= soldier.CaptureManager->Max_Nodes()) {
 		return;
 	}
 	if (Is_After(soldier, &target) || OrdersLeft <= 0 || Is_Packing_Up(soldier) || soldier.Can_Fire(&target, soldier.What_Weapon_Should_I_Use(&target)) == FIRE_ILLEGAL || AdvancedAIBlasts::Is_Unwise(soldier, target)) {
@@ -2028,7 +2032,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 			}
 			continue;
 		}
-		if (current != NULL && soldier->CurrentMission == MISSION_ATTACK) {
+		if (current != NULL && (soldier->CurrentMission == MISSION_ATTACK || soldier->CurrentMission == MISSION_SABOTAGE)) {
 			continue;
 		}
 		SightingType const * choice = NULL;

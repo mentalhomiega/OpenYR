@@ -77,7 +77,12 @@ Soldiers on foot are at most 40 percent of the army once there is a war factory,
 
 A type with a weapon of its own for the deployed state, by [`DeployFire`](/keys/deployfire/), is rated as if it were deployed for half of each fight. A weapon that strikes the ground around the soldier does not count, because it hits friends as well.
 
-Types whose weapons do no ordinary damage, such as mind controllers and spawners, are not rated and not built, and neither are flying transports.
+Some weapons count by other rules:
+
+- A soldier with [`C4`](/keys/c4/) counts as harming each structure that charges can be planted at, and one that calls in aircraft as harming all of them.
+- A mind controller counts by the strength of the units it can take over, up to four of them. Enemies that are [`ImmuneToPsionics`](/keys/immunetopsionics/) do not count. What it takes over goes on its record at its price, and it gets no further target while it holds as many as it can.
+- A vehicle that launches missiles or aircraft counts by what these do, more with a longer range, and a third of that against units, as those rarely stand still.
+- Types whose weapons do none of this, such as those that erase, infect or confuse their target, are not rated and not built. Neither are flying transports.
 
 ## Attack plans
 
