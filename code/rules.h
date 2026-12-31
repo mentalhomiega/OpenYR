@@ -3451,6 +3451,8 @@ class RulesClass
 
 // The multiplayer defaults of the rules files alone, for the lobbies. Rule holds those of the map played last.
 RulesClass const & Lobby_Rules(void);
+// Has Lobby_Rules read the files anew, after they were loaded again.
+void Forget_Lobby_Rules(void);
 
 // Reads a number the original keeps in single precision: cut off as in Yuri's Revenge, or the nearest one with Ares rules.
 float Read_Rules_Single(CCINIClass const & ini, char const * section, char const * entry, float defvalue);
