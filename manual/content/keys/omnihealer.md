@@ -18,4 +18,4 @@ OmniHealer=yes
 
 The healer shows the heal cursor over a damaged allied infantry and the repair cursor over a damaged allied vehicle. Its [automatic target search](/systems/target-selection/) looks for both.
 
-Infantry and vehicle healers use the key. For a healing vehicle it is the only way to heal infantry.
+Infantry and vehicle healers use the key. For a healing vehicle it is the only way to heal infantry, except in a mod that uses Ares, where [the weapon's `Verses` decide](/systems/repair/#healing-weapons-in-ares-mods).

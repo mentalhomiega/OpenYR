@@ -266,6 +266,7 @@ bool TechnoClass::ActionLines = true;
 bool TechnoClass::DrainsExist = false;
 bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
+bool TechnoClass::TraceAllDamage = false;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
 TechnoClass * TechnoClass::TalkBubbleOwner = NULL;
@@ -862,13 +863,23 @@ int TechnoClass::Combat_Damage(int which) const
 /// <returns>ThreatType; What kinds of object should a healer of this type look for?</returns>
 ThreatType TechnoClass::Heal_Threats(void) const
 {
-	if (TClass->IsOmniHealer) {
+	if (TClass->IsOmniHealer || Heals_By_Verses()) {
 		return(ThreatType(THREAT_INFANTRY|THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	if (TClass->IsMechanic || RTTI != RTTI_INFANTRY) {
 		return(ThreatType(THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	return(ThreatType(THREAT_INFANTRY|THREAT_ALLIES));
+}
+
+
+/// <summary>
+/// Do the Verses of this soldier's or vehicle's healing weapon decide which objects it mends, whatever their kind (Ares)?
+/// A type that sets Mechanic or OmniHealer names the kinds itself.
+/// </summary>
+bool TechnoClass::Heals_By_Verses(void) const
+{
+	return(Are_Ares_Rules() && (RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) && !TClass->IsMechanic && !TClass->IsOmniHealer);
 }
 
 
@@ -885,6 +896,16 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(false);
 	}
 
+	if (Heals_By_Verses() && object->Is_Techno()) {
+		// An aircraft is mended on the ground alone.
+		if (object->RTTI == RTTI_AIRCRAFT && !object->Considered_Vehicle()) {
+			return(false);
+		}
+		TechnoClass const * patient = static_cast<TechnoClass const *>(object);
+		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use((AbstractClass *)object))->Weapon;
+		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->Can_Force_Fire(patient->Targeting_Armor(weapon->WarheadPtr)));
+	}
+
 	ThreatType threats = Heal_Threats();
 	if ((threats & THREAT_INFANTRY) && object->RTTI == RTTI_INFANTRY) {
 		return(true);
@@ -893,6 +914,18 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Does the player hold a force-move key over a transport, so that a healer boards it in place of mending it?
+/// </summary>
+/// <param name="object">The object under the cursor.</param>
+bool TechnoClass::Boards_Instead_Of_Healing(ObjectClass const * object) const
+{
+	TechnoClass const * techno = Dynamic_Cast<TechnoClass const *>(object);
+	return(techno != NULL && techno->TClass->Max_Passengers() > 0
+		&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2)));
 }
 
 
@@ -8527,7 +8560,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	int const raw_damage = damage;
 	int const strength_before = Strength;
-	bool const traced = TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
+	bool const traced = TraceAllDamage || TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
 	double const armor_before = traced ? AttachedEffects.Armor_Multiplier() : 1.0;
 	auto trace = [&](char const * outcome) {
 		if (traced) {
@@ -14686,8 +14719,9 @@ void TechnoClass::Iron_Tint_AI(void)
 
 /// <summary>
 /// Fills a new transport, bunker or reactor with the passengers its type's InitialPayload.Types names, as many of each
-/// as InitialPayload.Nums says (Ares). A passenger that does not fit is dropped, as is a type that is neither a soldier
-/// nor a vehicle or that carries a payload of its own.
+/// as InitialPayload.Nums says (Ares), up to its Passengers or MaxNumberOccupants. The Size of a passenger and the
+/// transport's SizeLimit are not checked. A type that is neither a soldier nor a vehicle or that carries a payload of
+/// its own is dropped.
 /// </summary>
 void TechnoClass::Create_Initial_Payload(void)
 {
@@ -14721,7 +14755,10 @@ void TechnoClass::Create_Initial_Payload(void)
 			if (garrison && (type->RTTI != RTTI_INFANTRYTYPE || building->Occupants.Count() >= building->Class->MaxNumberOccupants)) {
 				break;
 			}
-			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE || Cargo.How_Many() >= TClass->Max_Passengers())) {
+			if (!garrison && Cargo.How_Many() >= TClass->Max_Passengers()) {
+				break;
+			}
+			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE)) {
 				break;
 			}
 
@@ -14738,10 +14775,6 @@ void TechnoClass::Create_Initial_Payload(void)
 				Cargo.Attach(passenger);
 				passenger->House->Tracking_Absorb(passenger);
 			} else {
-				if (!Can_Fit_Passenger(passenger)) {
-					delete passenger;
-					break;
-				}
 				Cargo.Attach(passenger);
 				passenger->Hidden();
 				if (TClass->IsGunner && Cargo.How_Many() == 1) {

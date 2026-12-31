@@ -3775,8 +3775,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 				return(ACTION_GUARD_AREA);
 			}
 			const TechnoClass *tech = ::Dynamic_Cast<TechnoClass const *>(object);
-			bool boarding = !disallow_force && tech != NULL && tech->TClass->Max_Passengers() > 0
-				&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2));
+			bool const boarding = !disallow_force && Boards_Instead_Of_Healing(object);
 			if (!boarding && Can_Heal(object) && object->HealthRatio < Rule->ConditionGreen) {
 				return(object->RTTI == RTTI_INFANTRY ? ACTION_HEAL : ACTION_GREPAIR);
 			}
