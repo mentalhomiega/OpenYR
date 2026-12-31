@@ -1,0 +1,86 @@
+; Two groups of a computer player's soldiers block each other in a passage one cell wide, as a team does whose members wait for the last ones.
+; Three GIs stand at 64,55 and are sent east, past 65,55, where two Conscripts stand on guard and a Tesla Trooper is sent west. Three soldiers
+; fill a cell, so the GIs wait for the trooper to leave and the trooper waits for the GIs.
+; Expected: in the second set of where lines the three GIs stand at 73,55 or beside it and the Tesla Trooper at 57,55. Before the change all four
+; stood in the passage for good, as they still do with ComputerAI=Classic, which plays as the original.
+; Run: scripts/run_autotest.ps1 -Build agent151 -Script src-agent151/tests/autotest/path-oncoming-computer-soldiers.txt -Mods src-agent151/tests/autotest/gap-shroud -Campaign -Map GAPSHROUD.MAP -Uncapped -Seconds 90 -Filter "AUTOTEST   (wherewalk|computerai)|xception"
+ui briefing
+5 computerai Improved
+10 own GAWALL 60 54
+10 own GAWALL 60 56
+10 own GAWALL 61 54
+10 own GAWALL 61 56
+10 own GAWALL 62 54
+10 own GAWALL 62 56
+10 own GAWALL 63 54
+10 own GAWALL 63 56
+10 own GAWALL 64 54
+10 own GAWALL 64 56
+10 own GAWALL 65 54
+10 own GAWALL 65 56
+10 own GAWALL 66 54
+10 own GAWALL 66 56
+10 own GAWALL 67 54
+10 own GAWALL 67 56
+10 own GAWALL 68 54
+10 own GAWALL 68 56
+10 own GAWALL 69 54
+10 own GAWALL 69 56
+10 own GAWALL 70 54
+10 own GAWALL 70 56
+10 own GAWALL 55 52
+10 own GAWALL 75 52
+10 own GAWALL 55 53
+10 own GAWALL 75 53
+10 own GAWALL 55 54
+10 own GAWALL 75 54
+10 own GAWALL 55 55
+10 own GAWALL 75 55
+10 own GAWALL 55 56
+10 own GAWALL 75 56
+10 own GAWALL 55 57
+10 own GAWALL 75 57
+10 own GAWALL 55 58
+10 own GAWALL 75 58
+10 own GAWALL 56 52
+10 own GAWALL 56 58
+10 own GAWALL 57 52
+10 own GAWALL 57 58
+10 own GAWALL 58 52
+10 own GAWALL 58 58
+10 own GAWALL 59 52
+10 own GAWALL 59 58
+10 own GAWALL 71 52
+10 own GAWALL 71 58
+10 own GAWALL 72 52
+10 own GAWALL 72 58
+10 own GAWALL 73 52
+10 own GAWALL 73 58
+10 own GAWALL 74 52
+10 own GAWALL 74 58
+10 own GAWALL 60 53
+10 own GAWALL 70 53
+10 own GAWALL 60 57
+10 own GAWALL 70 57
+10 own GAWALL 60 52
+10 own GAWALL 60 58
+10 own GAWALL 70 52
+10 own GAWALL 70 58
+20 houseunit E1@Americans 61 55
+20 houseunit E1@Americans 62 55
+20 houseunit E1@Americans 63 55
+20 houseunit E2@Americans 66 55
+20 houseunit E2@Americans 67 55
+20 houseunit SHK@Americans 68 55
+30 cmove E1 64 55
+30 cmove E2 65 55
+30 cmove SHK 65 55
+290 wherewalk E1
+290 wherewalk E2
+290 wherewalk SHK
+300 cmove E1 73 55
+300 cmove SHK 57 55
+1500 wherewalk E1
+1500 wherewalk E2
+1500 wherewalk SHK
+1510 quit

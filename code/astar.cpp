@@ -178,6 +178,11 @@ static bool Path_Cell_Is_Dynamic(CellClass const * cell)
 }
 
 
+// How often each failed search was logged in this game, by its cells. Update_Map_Dimensions empties both for the next game.
+static std::unordered_map<int, unsigned> _RepeatedNoHierarchy;
+static std::unordered_map<unsigned __int64, unsigned> _RepeatedFailures;
+
+
 // Terrain changes are counted per block of 8 by 8 cells.
 enum {
 	TERRAIN_BLOCKS_WIDE = MAP_CELL_W / 8 + 1,
@@ -1085,6 +1090,9 @@ void AStarClass::Update_Map_Dimensions(Rect const & dimensions)
 
 	DimensionSerial++;
 	Size_Search_Tables();
+
+	_RepeatedNoHierarchy.clear();
+	_RepeatedFailures.clear();
 }
 
 
@@ -2796,8 +2804,7 @@ static void Print_No_Hierarchy(int from_x, int from_y, int to_x, int to_y)
 	// A soldier that stands on the cell it is sent to (a garrison structure's own cell) searches again each time its Capture mission sets
 	// the destination, as gamemd does.
 	if (from_x == to_x && from_y == to_y) {
-		static std::unordered_map<int, unsigned> repeats;
-		if (!Is_Repeat_Logged(++repeats[from_y * 65536 + from_x])) {
+		if (!Is_Repeat_Logged(++_RepeatedNoHierarchy[from_y * 65536 + from_x])) {
 			return;
 		}
 	}
@@ -2809,12 +2816,11 @@ static void Print_Regular_Failure(int const (& context)[6], FootClass const * fo
 {
 	// A soldier that a team script sent into a structure it cannot reach searches again on every frame, as gamemd does
 	// (FootClass::Retry_Structure_Entry). Eight of them fill the log's 64 MB in half an hour of game time.
-	static std::unordered_map<unsigned __int64, unsigned> repeats;
 	unsigned __int64 key = 0;
 	for (int index = 0; index < 4; index++) {
 		key = key << 16 | static_cast<unsigned short>(context[index]);
 	}
-	if (!Is_Repeat_Logged(++repeats[key])) {
+	if (!Is_Repeat_Logged(++_RepeatedFailures[key])) {
 		return;
 	}
 	DebugString("Regular findpath failure: (%d,%d) to (%d, %d) %s %s %s zones %d %d\n", context[0], context[1], context[2], context[3], foot->TClass->Name(), (char const *)foot->House->IniName, MissionClass::Mission_Name(foot->Get_Mission()), context[4], context[5]);
