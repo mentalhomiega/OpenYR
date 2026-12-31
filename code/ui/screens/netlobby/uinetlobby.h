@@ -62,7 +62,6 @@ struct UINetPlayerRow
 	std::string Note;       // A line under the name, such as a different build; empty for none.
 	std::string ColorName;  // The player's color in words, where the lobby shows a color column.
 	std::string Status;     // "Host", "Ready" or "Not ready", where the lobby shows a status column.
-	bool Selected = false;
 	bool Kickable = true;   // False for the host's own row.
 	bool Own = false;       // The row of this player, who cannot kick, ban or ignore themselves.
 	bool Ignored = false;   // This player's chat is hidden for us (CnCNet rooms); the row says so in words.
@@ -92,9 +91,8 @@ struct UINetLobbyState : UIRoomSetup
 	std::string Handle;
 	std::string Say;
 
-	/// A room's name and channel, shown above the player list; empty where the lobby has no named room.
+	/// A room's name, shown above the player list; empty where the lobby has no named room.
 	std::string RoomTitle;
-	std::string RoomChannel;
 	std::string RoomTip;    // The hover tip of the room's title. Shown as markup, so it holds no text that others chose.
 	/// One line about the match's network options, with the longer text for its hover tip; empty for none.
 	std::string NetworkLine;

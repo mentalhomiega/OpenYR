@@ -947,7 +947,6 @@ void CnCNetRoomServiceClass::Read(UINetLobbyState & state)
 	state.AutoStartDue = state.CanGo && TheRoom.Auto_Start_Due();
 
 	state.RoomTitle = Setup.RoomName.empty() ? (TheRoom.Is_Host() ? Setup.Nick : Setup.HostNick) + "'s game" : Setup.RoomName;
-	state.RoomChannel = TheRoom.Channel();
 	state.RoomTip = "Room channel " + TheRoom.Channel();
 	state.StartNote = Start_Note(self, map_ready);
 	state.LeaveLabel = TheRoom.Is_Host() ? "Close Room" : "Leave Room";
