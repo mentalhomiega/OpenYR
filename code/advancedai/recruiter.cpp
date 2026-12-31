@@ -154,8 +154,8 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 			return;
 		}
 		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
-		// Where one factory of a kind works at a time, a house with much money has only its time to lose.
-		if (!Rule->IsAllowParallelAIQueues && house.Available_Money() > AdvancedAIRules::RICH) {
+		// A house with much money has only the time of its factories to lose.
+		if (house.Available_Money() > (Rule->IsAllowParallelAIQueues ? AdvancedAIRules::WELL_OFF : AdvancedAIRules::RICH)) {
 			constexpr int LEAST_TIME = 25;
 			value = static_cast<int>(value * 100LL / std::max(LEAST_TIME, static_cast<int>(type.BuildTimeMultiplier * 100)));
 		}
@@ -205,6 +205,17 @@ static int Aircraft_Berths(HouseClass const & house)
 }
 
 
+// Whether a type needs a technology center.
+static bool Is_Top_Tier(TechnoTypeClass const & type)
+{
+	auto const is_tech = [](int structure) { return(structure >= 0 && structure < BuildingTypes.Count() && Rule->BuildTech.Is_In_List(BuildingTypes[structure])); };
+	return(std::any_of(type.Prerequisite.begin(), type.Prerequisite.end(), [&](int entry) {
+		TypeList<int> const * const group = entry < 0 ? Rule->Prerequisite_Group_Buildings(entry) : NULL;
+		return(group != NULL ? std::any_of(group->begin(), group->end(), is_tech) : is_tech(entry));
+	}));
+}
+
+
 TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind, ReachType reach) const
 {
 	// More than this many only stand in each other's way.
@@ -226,6 +237,37 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 
 	if (army >= MOST) {
 		return(NULL);
+	}
+
+	// The expensive vehicles of a technology center are never cheap enough while money is short. An army of some size saves for them, and
+	// prefers them until they are a quarter of its worth.
+	constexpr int HEAVY_ARMY = 6000;
+	constexpr int HEAVY_FIRST = 2;
+	int price_sum = 0;
+	for (RankType const & rank : Ranks[kind]) {
+		price_sum += rank.Type->Raw_Cost();
+	}
+	int const average_price = price_sum / std::max(1, static_cast<int>(Ranks[kind].size()));
+	auto const is_heavy = [&](TechnoTypeClass const & type) { return(type.Raw_Cost() > average_price && Is_Top_Tier(type)); };
+	int heavy_worth = 0;
+	for (RankType const & rank : Ranks[kind]) {
+		heavy_worth += is_heavy(*rank.Type) ? Count_Of(house, *rank.Type) * rank.Type->Raw_Cost() : 0;
+	}
+	bool const lacks_heavy = kind == VEHICLES && army_worth >= HEAVY_ARMY && heavy_worth * 4 < army_worth;
+	auto const can_pay = [&](TechnoTypeClass const & type) {
+		int const price = type.Cost_Of(&house);
+		return(price <= money || (is_heavy(type) && army_worth >= HEAVY_ARMY && money * 3 >= price));
+	};
+
+	// The one of its kind comes before more of the others, once the army is large enough to go with it.
+	constexpr int COMPANY = 4;
+	constexpr int LEAST_LUCK = 60;
+	for (RankType const & rank : Ranks[kind]) {
+		TechnoTypeClass const & type = *rank.Type;
+		if (AdvancedAIRoles::Is_Champion(type) && rank.Value > 0 && !rank.IsHomebound && can_pay(type) && army_worth >= COMPANY * type.Raw_Cost() && Experience_With(type) >= LEAST_LUCK && house.Can_Build_By_The_Rules(type)) {
+			AUTOTEST_LOG("aireason %s makes %s, the only one it may have, army %d money %d, frame %d\n", house.Class->Name(), type.Name(), army_worth, money, Frame);
+			return(&type);
+		}
 	}
 
 	// Vehicles come first when money is short; soldiers are slower and die to every blast. A house that cannot spend its money takes both.
@@ -251,12 +293,12 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 	int best_value = 0;
 	int second_value = 0;
 	for (RankType const & rank : Ranks[kind]) {
-		if (rank.Type->Cost_Of(&house) > money || (rank.IsHomebound && guard_worth >= ISLAND_GUARD)) {
+		if (!can_pay(*rank.Type) || (rank.IsHomebound && guard_worth >= ISLAND_GUARD)) {
 			continue;
 		}
 		// Another one adds less the more of its type there are.
 		int const share = army_worth > 0 ? static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth) : 0;
-		int const value = rank.Value * 10000 / (100 + share);
+		int const value = rank.Value * 10000 / (100 + share) * (lacks_heavy && is_heavy(*rank.Type) ? HEAVY_FIRST : 1);
 		if (value > best_value) {
 			second = best;
 			second_value = best_value;

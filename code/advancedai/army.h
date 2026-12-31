@@ -15,6 +15,7 @@
 #include "advancedai/airules.h"
 #include "advancedai/attackplan.h"
 #include "advancedai/homeground.h"
+#include "advancedai/neutralstructures.h"
 #include "advancedai/roles.h"
 #include "advancedai/routemap.h"
 #include "advancedai/stances.h"
@@ -58,6 +59,15 @@ class ArmyClass
 		void Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge);
 		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
 		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
+		// What all of its soldiers are worth, in credits.
+		int Worth(HouseClass const & house) const;
+		void Take_Structures(HouseClass const & house, KnowledgeClass const & knowledge);
+
+		/// <summary>
+		/// Has the most expensive vehicles of the reserve close up while an attack is far from home, and makes them a part of it when it fights.
+		/// </summary>
+		/// <returns>bool; Are they to be shifted now, from the one place to the other?</returns>
+		bool Shift_To_Battle(HouseClass const & house, Cell & from, Cell & to);
 
 		// The engineer to train for the next attack, or NULL when there are enough.
 		TechnoTypeClass const * Engineer_To_Train(HouseClass & house) const;
@@ -104,6 +114,10 @@ class ArmyClass
 			stream.Serialize(Lost);
 			stream.Serialize(BalanceFrame);
 			stream.Serialize(SoldFor);
+			stream.Serialize(Neutral);
+			stream.Serialize(SphereGroup);
+			stream.Serialize(SpherePlace);
+			stream.Serialize(SphereFrame);
 		}
 
 		template<typename C>
@@ -280,5 +294,9 @@ class ArmyClass
 		int Destroyed = 0;				// What the fights of the last minutes brought and cost, in credits.
 		int Lost = 0;
 		int BalanceFrame = 0;
+		NeutralStructuresClass Neutral;
+		std::vector<int> SphereGroup;	// The vehicles that wait side by side for the Chronosphere, by ID, sorted.
+		Cell SpherePlace = Cell(0, 0);	// The middle of them.
+		int SphereFrame = 0;			// When they were last told to.
 		std::vector<int> SoldFor;		// The engineers the house sold a structure for, by ID.
 };

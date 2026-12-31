@@ -1,0 +1,27 @@
+; The advanced Computer AI makes Tanya (TANY), the only one it may have, once its army is large enough to go with her. When she is badly hurt it takes her
+; back behind the army until she has healed herself.
+; Expected with ComputerAI=Advanced: one TANY at frame 2410, and "takes its TANY back at 30 percent" once.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-hero.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* (makes|back at)|where TANY|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+20 reveal
+590 enemy GAPILE 58 96
+591 enemy GAAIRC 58 100
+592 enemy GATECH 62 96
+593 enemy GAPOWR 62 100
+594 enemy GAPOWR 62 103
+595 enemy GAPOWR 65 103
+600 enemy MTNK 50 104
+601 enemy MTNK 51 104
+602 enemy MTNK 52 104
+603 enemy MTNK 53 104
+604 enemy MTNK 50 106
+605 enemy MTNK 51 106
+606 enemy MTNK 52 106
+607 enemy MTNK 53 106
+608 enemy MTNK 54 106
+2400 hurtany TANY 30 enemy
+2410 where TANY
+3000 where TANY
+3600 where TANY
+4800 quit
