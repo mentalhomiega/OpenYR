@@ -791,6 +791,17 @@ MouseClass::MouseStruct const & MouseClass::Control_For(MouseType mouse)
 }
 
 
+MouseType MouseClass::Rules_Cursor(char const * name, MouseType fallback)
+{
+	for (size_t index = 0; index < CustomNames.size(); index++) {
+		if (strcmpi(CustomNames[index].c_str(), name) == 0) {
+			return((MouseType)(MOUSE_COUNT + (int)index));
+		}
+	}
+	return(fallback);
+}
+
+
 /// <summary>
 /// Fetches the cursor a rules file names. A cursor defined in [MouseCursors] wins over a stock cursor
 /// of the same name.
@@ -802,10 +813,9 @@ MouseType MouseClass::Find_Cursor(char const * name)
 		return((MouseType)-1);
 	}
 
-	for (size_t index = 0; index < CustomNames.size(); index++) {
-		if (strcmpi(CustomNames[index].c_str(), name) == 0) {
-			return((MouseType)(MOUSE_COUNT + (int)index));
-		}
+	MouseType const defined = Rules_Cursor(name, (MouseType)-1);
+	if (defined != (MouseType)-1) {
+		return(defined);
 	}
 
 	static struct { char const * Name; MouseType Mouse; } const stock[] = {

@@ -89,6 +89,9 @@ class MouseClass: public ScrollClass
 		static void Read_Cursors(CCINIClass const & ini);
 		static void Forget_Cursors(void) {CustomNames.clear(); CustomControl.clear();}
 
+		// The cursor that [MouseCursors] defines under this name, or the fallback when no rules file defines it.
+		static MouseType Rules_Cursor(char const * name, MouseType fallback);
+
 		// The InfantryHeal cursor of [MouseCursors], or the Ares default (frame 355, centred) when no rules file defines it.
 		static MouseType Infantry_Heal_Cursor(void);
 
