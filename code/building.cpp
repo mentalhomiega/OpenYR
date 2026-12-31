@@ -8651,6 +8651,17 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 	}
 
 	ptr = Class->ExitList;
+	// A ship leaves a yard beside its dock (0x44F12F).
+	if (Class->IsNaval && Class->IsWeaponsFactory) {
+		Cell const dock = Docking_Coord_For(techno).As_Cell();
+		for (Cell const & offset : {Cell(1, 1), Cell(1, 0), Cell(0, 1)}) {
+			Cell const cell = dock + offset;
+			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, false) == MOVE_OK) {
+				return(cell);
+			}
+		}
+	}
+
 	if (ptr != NULL) {
 		while (*ptr != REFRESH_EOL) {
 			Cell cell = origin + *ptr++;
