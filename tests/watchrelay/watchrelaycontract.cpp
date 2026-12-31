@@ -207,21 +207,39 @@ void Check_Hostile_Packets(void)
 	}
 	Check(cut_ignored, "a datagram cut in its header is ignored");
 
-	// Every kind of nonsense behind the right key, from somebody who was let in.
+	// Every kind of nonsense behind the right key, from somebody who was let in. The numbers are often near those that make sense.
+	constexpr std::size_t KIND_AT = 3;
+	constexpr std::size_t BODY_AT = 12;
 	std::mt19937 random(3);
-	for (int round = 0; round < 200000; round++) {
-		Bytes packet = good;
-		packet.resize(9 + random() % 40);
-		for (std::size_t at = 9; at < packet.size(); at++) {
-			packet[at] = static_cast<std::uint8_t>(random());
+	int taken = 0;
+	std::size_t most_read = 0;
+	Clock::time_point later = now;
+	for (int life = 0; life < 200; life++) {
+		RelayLinkClass victim(KEY, now);
+		for (int round = 0; round < 2000; round++) {
+			bool const is_data = random() % 2 == 0;
+			Bytes packet = good;
+			packet[KIND_AT] = static_cast<std::uint8_t>(random() % 16 == 0 ? random() : is_data ? 1 : 2);
+			packet.resize(is_data ? RelayLinkClass::DATA_HEADER + random() % 40 : BODY_AT + 4 + 2 + 16);
+			for (std::size_t at = BODY_AT; at < packet.size(); at++) {
+				packet[at] = static_cast<std::uint8_t>(random());
+			}
+			if (random() % 4 != 0) {
+				std::fill(packet.begin() + BODY_AT + 1, packet.begin() + BODY_AT + 4, std::uint8_t(0));
+			}
+			if (is_data) {
+				packet[RelayLinkClass::DATA_HEADER - 1] = random() % 500 == 0;
+			}
+			later += 1ms;
+			taken += victim.Receive(packet.data(), packet.size(), later);
+			victim.Write(text.data(), text.size());
+			victim.Next_Packet(later, RelayLinkClass::SEGMENT_LIMIT);
+			if (random() % 100 == 0) {
+				most_read = std::max(most_read, victim.Read().size());
+			}
 		}
-		if (packet.size() > 9) {
-			packet[9] = static_cast<std::uint8_t>(random() % 4);
-		}
-		link.Receive(packet.data(), packet.size(), now);
-		link.Next_Packet(now, RelayLinkClass::SEGMENT_LIMIT);
 	}
-	Check(link.Read().size() <= RelayLinkClass::INPUT_LIMIT, "nonsense behind the right key does no harm");
+	Check(taken > 300000 && most_read > 0 && most_read <= RelayLinkClass::INPUT_LIMIT, "nonsense behind the right key does no harm");
 }
 
 
