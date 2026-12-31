@@ -171,6 +171,8 @@ bool SaveManagerClass::Request_Save_Game(char const * file_name, char const * de
 	if (file_name == NULL || descr == NULL) return(false);
 
 	if (Session.Type == GAME_NORMAL || Session.Type == GAME_SKIRMISH) {
+		// An older state that is still being written would get the later file time, and count as the last save.
+		Finish_Automatic_Save();
 		bool saved = Save_Game(file_name, descr);
 		Record_Save_Outcome(notice, saved);
 		return(saved);
