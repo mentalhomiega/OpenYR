@@ -834,42 +834,30 @@ std::string SpawnerConfigClass::Write_INI(void) const
 		}
 	}
 
-	auto const computer_section = [&out, this](char const * name, auto field) {
+	auto const slot_section = [&out, this](char const * name, auto listed, auto value) {
 		out << "\n[" << name << "]\n";
 		for (int index = 0; index < SLOT_COUNT; index++) {
-			if (Slots[index].Occupancy == OccupancyType::Computer) {
-				out << "Multi" << index + 1 << "=" << Slots[index].*field << "\n";
+			if (listed(Slots[index])) {
+				out << "Multi" << index + 1 << "=" << value(Slots[index]) << "\n";
 			}
 		}
 	};
-	computer_section("HouseCountries", &SlotType::Country);
-	computer_section("HouseColors", &SlotType::Color);
-	computer_section("HouseHandicaps", &SlotType::Handicap);
+	auto const is_computer = [](SlotType const & slot) {return(slot.Occupancy == OccupancyType::Computer);};
+	slot_section("HouseCountries", is_computer, [](SlotType const & slot) {return(slot.Country);});
+	slot_section("HouseColors", is_computer, [](SlotType const & slot) {return(slot.Color);});
+	slot_section("HouseHandicaps", is_computer, [](SlotType const & slot) {return(slot.Handicap);});
 	if (!Computer_AI_Choice(ComputerAIType::CLASSIC).Is_Classic()) {
-		out << "\n[HouseComputerAI]\n";
-		for (int index = 0; index < SLOT_COUNT; index++) {
-			if (Slots[index].Occupancy == OccupancyType::Computer && Slots[index].ComputerAI.has_value()) {
-				out << "Multi" << index + 1 << "=" << Computer_AI_Key(*Slots[index].ComputerAI) << "\n";
-			}
-		}
+		slot_section("HouseComputerAI", [](SlotType const & slot) {return(slot.Occupancy == OccupancyType::Computer && slot.ComputerAI.has_value());},
+			[](SlotType const & slot) {return(Computer_AI_Key(*slot.ComputerAI));});
 	}
 	auto const has_style = [](SlotType const & slot) {
 		return(slot.Occupancy == OccupancyType::Computer && slot.ComputerStyle != static_cast<int>(PlayStyleType::BALANCED));
 	};
 	if (std::any_of(Slots.begin(), Slots.end(), has_style)) {
-		out << "\n[HouseComputerStyle]\n";
-		for (int index = 0; index < SLOT_COUNT; index++) {
-			if (has_style(Slots[index])) {
-				out << "Multi" << index + 1 << "=" << Play_Style_Choice_Key(Slots[index].ComputerStyle) << "\n";
-			}
-		}
+		slot_section("HouseComputerStyle", has_style, [](SlotType const & slot) {return(Play_Style_Choice_Key(slot.ComputerStyle));});
 	}
-	out << "\n[SpawnLocations]\n";
-	for (int index = 0; index < SLOT_COUNT; index++) {
-		if (Slots[index].Occupancy != OccupancyType::Empty) {
-			out << "Multi" << index + 1 << "=" << Slots[index].StartingPosition << "\n";
-		}
-	}
+	slot_section("SpawnLocations", [](SlotType const & slot) {return(slot.Occupancy != OccupancyType::Empty);},
+		[](SlotType const & slot) {return(slot.StartingPosition);});
 
 	for (int index = 0; index < SLOT_COUNT; index++) {
 		SlotType const & slot = Slots[index];
