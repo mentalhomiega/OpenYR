@@ -16,6 +16,14 @@
 // closing loop would write for every pixel. tests/pixelruns compares the two.
 
 
+// The surface pixels of eight palette indexes, each lit by its own alpha value.
+inline __m128i Lit_Pixels(unsigned char const * pixels, unsigned short const * alphas, unsigned short const * lights, unsigned short const * translate)
+{
+	auto const lit = [&](int at) {return((short)translate[pixels[at] | lights[alphas[at]]]);};
+	return(_mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0)));
+}
+
+
 /// <summary>
 /// Draws lit, depth tested pixels. A pixel is drawn where the depth buffer does not hold a lower value than its own depth.
 /// </summary>
@@ -59,8 +67,7 @@ inline void Draw_Lit_Pixels(int count, unsigned short * dest, unsigned char cons
 			colours = _mm_set_epi16((short)band[p[7]], (short)band[p[6]], (short)band[p[5]], (short)band[p[4]],
 				(short)band[p[3]], (short)band[p[2]], (short)band[p[1]], (short)band[p[0]]);
 		} else {
-			auto const lit = [&](int at) {return((short)translate[p[at] | lights[a[at]]]);};
-			colours = _mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0));
+			colours = Lit_Pixels(p, a, lights, translate);
 		}
 
 		if (mask == 0xFFFF) {
@@ -121,9 +128,7 @@ inline int Draw_Sprite_Groups(int limit, unsigned short * dest, unsigned char co
 			continue;
 		}
 
-		unsigned short const * const a = alphas + index;
-		auto const lit = [&](int at) {return((short)translate[p[at] | lights[a[at]]]);};
-		__m128i const colours = _mm_set_epi16(lit(7), lit(6), lit(5), lit(4), lit(3), lit(2), lit(1), lit(0));
+		__m128i const colours = Lit_Pixels(p, alphas + index, lights, translate);
 		if (mask == 0) {
 			_mm_storeu_si128((__m128i *)(dest + index), colours);
 			_mm_storeu_si128((__m128i *)(zbuffer + index), depth);
