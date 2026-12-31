@@ -1,9 +1,11 @@
 ; Mental Omega Allied 17: Bottleneck [ABOTTLE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
-; The force holds the shore until the Odin leaves and the shield stands.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-bottle-win.txt -Mods MentalOmega -Map ABOTTLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; The force holds the shore until the Paradox Engine leaves and the shield stands.
+; The Chrono Legionnaires warp to the islands beside the route of the Paradox Engine, erase the two SAM bunkers that reach it and
+; uncover Gehenna Platforms, then go home. Left alone, the bunkers and the interceptors of the Gehenna Platforms shoot it down, which loses the mission.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: Europeans House win" near frame 32200 by trigger 01000168.
+; Expected: "Game end: Europeans House win" near frame 32000 by trigger 01000168.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -43,9 +45,11 @@
 1110 killhouse PsiCorps_House 3
 1110 killhouse USSR_House 3
 1110 killhouse Guild3_House 3
+1200 move CLEG 120 46
 1210 killhouse PsiCorps_House 3
 1210 killhouse USSR_House 3
 1210 killhouse Guild3_House 3
+1260 move CLEG 117 46
 1310 killhouse PsiCorps_House 3
 1310 killhouse USSR_House 3
 1310 killhouse Guild3_House 3
@@ -58,6 +62,7 @@
 1610 killhouse PsiCorps_House 3
 1610 killhouse USSR_House 3
 1610 killhouse Guild3_House 3
+1650 strikeobj CASAM 118 43 6 all CLEG
 1710 killhouse PsiCorps_House 3
 1710 killhouse USSR_House 3
 1710 killhouse Guild3_House 3
@@ -70,6 +75,7 @@
 2010 killhouse PsiCorps_House 3
 2010 killhouse USSR_House 3
 2010 killhouse Guild3_House 3
+2100 strikeobj CASAM 118 43 6 all CLEG
 2110 killhouse PsiCorps_House 3
 2110 killhouse USSR_House 3
 2110 killhouse Guild3_House 3
@@ -85,6 +91,7 @@
 2510 killhouse PsiCorps_House 3
 2510 killhouse USSR_House 3
 2510 killhouse Guild3_House 3
+2550 strikeobj CASAM 118 43 6 all CLEG
 2610 killhouse PsiCorps_House 3
 2610 killhouse USSR_House 3
 2610 killhouse Guild3_House 3
@@ -97,9 +104,11 @@
 2910 killhouse PsiCorps_House 3
 2910 killhouse USSR_House 3
 2910 killhouse Guild3_House 3
+3000 move CLEG 133 51
 3010 killhouse PsiCorps_House 3
 3010 killhouse USSR_House 3
 3010 killhouse Guild3_House 3
+3060 move CLEG 137 51
 3110 killhouse PsiCorps_House 3
 3110 killhouse USSR_House 3
 3110 killhouse Guild3_House 3
@@ -112,6 +121,7 @@
 3410 killhouse PsiCorps_House 3
 3410 killhouse USSR_House 3
 3410 killhouse Guild3_House 3
+3450 strikeobj CASAM 135 52 6 all CLEG
 3510 killhouse PsiCorps_House 3
 3510 killhouse USSR_House 3
 3510 killhouse Guild3_House 3
@@ -124,6 +134,7 @@
 3810 killhouse PsiCorps_House 3
 3810 killhouse USSR_House 3
 3810 killhouse Guild3_House 3
+3900 strikeobj CASAM 135 52 6 all CLEG
 3910 killhouse PsiCorps_House 3
 3910 killhouse USSR_House 3
 3910 killhouse Guild3_House 3
@@ -139,6 +150,7 @@
 4310 killhouse PsiCorps_House 3
 4310 killhouse USSR_House 3
 4310 killhouse Guild3_House 3
+4350 strikeobj CASAM 135 52 6 all CLEG
 4410 killhouse PsiCorps_House 3
 4410 killhouse USSR_House 3
 4410 killhouse Guild3_House 3
@@ -151,9 +163,11 @@
 4710 killhouse PsiCorps_House 3
 4710 killhouse USSR_House 3
 4710 killhouse Guild3_House 3
+4800 move CLEG 139 66
 4810 killhouse PsiCorps_House 3
 4810 killhouse USSR_House 3
 4810 killhouse Guild3_House 3
+4860 move CLEG 136 67
 4910 killhouse PsiCorps_House 3
 4910 killhouse USSR_House 3
 4910 killhouse Guild3_House 3
@@ -166,6 +180,7 @@
 5210 killhouse PsiCorps_House 3
 5210 killhouse USSR_House 3
 5210 killhouse Guild3_House 3
+5250 strikeobj CASAM 138 68 6 all CLEG
 5310 killhouse PsiCorps_House 3
 5310 killhouse USSR_House 3
 5310 killhouse Guild3_House 3
@@ -178,6 +193,7 @@
 5610 killhouse PsiCorps_House 3
 5610 killhouse USSR_House 3
 5610 killhouse Guild3_House 3
+5700 strikeobj CASAM 138 68 6 all CLEG
 5710 killhouse PsiCorps_House 3
 5710 killhouse USSR_House 3
 5710 killhouse Guild3_House 3
@@ -193,6 +209,7 @@
 6110 killhouse PsiCorps_House 3
 6110 killhouse USSR_House 3
 6110 killhouse Guild3_House 3
+6150 strikeobj CASAM 138 68 6 all CLEG
 6210 killhouse PsiCorps_House 3
 6210 killhouse USSR_House 3
 6210 killhouse Guild3_House 3
@@ -205,9 +222,11 @@
 6510 killhouse PsiCorps_House 3
 6510 killhouse USSR_House 3
 6510 killhouse Guild3_House 3
+6600 move CLEG 113 52
 6610 killhouse PsiCorps_House 3
 6610 killhouse USSR_House 3
 6610 killhouse Guild3_House 3
+6660 move CLEG 116 55
 6710 killhouse PsiCorps_House 3
 6710 killhouse USSR_House 3
 6710 killhouse Guild3_House 3
@@ -220,6 +239,7 @@
 7010 killhouse PsiCorps_House 3
 7010 killhouse USSR_House 3
 7010 killhouse Guild3_House 3
+7050 strikeobj YAHCR 115 50 6 all CLEG
 7110 killhouse PsiCorps_House 3
 7110 killhouse USSR_House 3
 7110 killhouse Guild3_House 3
@@ -232,6 +252,7 @@
 7410 killhouse PsiCorps_House 3
 7410 killhouse USSR_House 3
 7410 killhouse Guild3_House 3
+7500 strikeobj YAHCR 115 50 6 all CLEG
 7510 killhouse PsiCorps_House 3
 7510 killhouse USSR_House 3
 7510 killhouse Guild3_House 3
@@ -247,6 +268,7 @@
 7910 killhouse PsiCorps_House 3
 7910 killhouse USSR_House 3
 7910 killhouse Guild3_House 3
+7950 strikeobj YAHCR 115 50 6 all CLEG
 8010 killhouse PsiCorps_House 3
 8010 killhouse USSR_House 3
 8010 killhouse Guild3_House 3
@@ -259,9 +281,11 @@
 8310 killhouse PsiCorps_House 3
 8310 killhouse USSR_House 3
 8310 killhouse Guild3_House 3
+8400 move CLEG 132 88
 8410 killhouse PsiCorps_House 3
 8410 killhouse USSR_House 3
 8410 killhouse Guild3_House 3
+8460 move CLEG 131 88
 8510 killhouse PsiCorps_House 3
 8510 killhouse USSR_House 3
 8510 killhouse Guild3_House 3
@@ -274,6 +298,7 @@
 8810 killhouse PsiCorps_House 3
 8810 killhouse USSR_House 3
 8810 killhouse Guild3_House 3
+8850 strikeobj YAHCR 132 86 6 all CLEG
 8910 killhouse PsiCorps_House 3
 8910 killhouse USSR_House 3
 8910 killhouse Guild3_House 3
@@ -286,6 +311,7 @@
 9210 killhouse PsiCorps_House 3
 9210 killhouse USSR_House 3
 9210 killhouse Guild3_House 3
+9300 strikeobj YAHCR 132 86 6 all CLEG
 9310 killhouse PsiCorps_House 3
 9310 killhouse USSR_House 3
 9310 killhouse Guild3_House 3
@@ -301,6 +327,7 @@
 9710 killhouse PsiCorps_House 3
 9710 killhouse USSR_House 3
 9710 killhouse Guild3_House 3
+9750 strikeobj YAHCR 132 86 6 all CLEG
 9810 killhouse PsiCorps_House 3
 9810 killhouse USSR_House 3
 9810 killhouse Guild3_House 3
@@ -313,9 +340,11 @@
 10110 killhouse PsiCorps_House 3
 10110 killhouse USSR_House 3
 10110 killhouse Guild3_House 3
+10200 move CLEG 112 113
 10210 killhouse PsiCorps_House 3
 10210 killhouse USSR_House 3
 10210 killhouse Guild3_House 3
+10260 move CLEG 113 113
 10310 killhouse PsiCorps_House 3
 10310 killhouse USSR_House 3
 10310 killhouse Guild3_House 3
@@ -328,6 +357,7 @@
 10610 killhouse PsiCorps_House 3
 10610 killhouse USSR_House 3
 10610 killhouse Guild3_House 3
+10650 strikeobj YAHCR 111 111 6 all CLEG
 10710 killhouse PsiCorps_House 3
 10710 killhouse USSR_House 3
 10710 killhouse Guild3_House 3
@@ -340,6 +370,7 @@
 11010 killhouse PsiCorps_House 3
 11010 killhouse USSR_House 3
 11010 killhouse Guild3_House 3
+11100 strikeobj YAHCR 111 111 6 all CLEG
 11110 killhouse PsiCorps_House 3
 11110 killhouse USSR_House 3
 11110 killhouse Guild3_House 3
@@ -355,6 +386,7 @@
 11510 killhouse PsiCorps_House 3
 11510 killhouse USSR_House 3
 11510 killhouse Guild3_House 3
+11550 strikeobj YAHCR 111 111 6 all CLEG
 11610 killhouse PsiCorps_House 3
 11610 killhouse USSR_House 3
 11610 killhouse Guild3_House 3
@@ -367,9 +399,11 @@
 11910 killhouse PsiCorps_House 3
 11910 killhouse USSR_House 3
 11910 killhouse Guild3_House 3
+12000 move CLEG 127 120
 12010 killhouse PsiCorps_House 3
 12010 killhouse USSR_House 3
 12010 killhouse Guild3_House 3
+12060 move CLEG 126 120
 12110 killhouse PsiCorps_House 3
 12110 killhouse USSR_House 3
 12110 killhouse Guild3_House 3
@@ -382,6 +416,7 @@
 12410 killhouse PsiCorps_House 3
 12410 killhouse USSR_House 3
 12410 killhouse Guild3_House 3
+12450 strikeobj YAHCR 127 118 6 all CLEG
 12510 killhouse PsiCorps_House 3
 12510 killhouse USSR_House 3
 12510 killhouse Guild3_House 3
@@ -394,6 +429,7 @@
 12810 killhouse PsiCorps_House 3
 12810 killhouse USSR_House 3
 12810 killhouse Guild3_House 3
+12900 strikeobj YAHCR 127 118 6 all CLEG
 12910 killhouse PsiCorps_House 3
 12910 killhouse USSR_House 3
 12910 killhouse Guild3_House 3
@@ -409,6 +445,7 @@
 13310 killhouse PsiCorps_House 3
 13310 killhouse USSR_House 3
 13310 killhouse Guild3_House 3
+13350 strikeobj YAHCR 127 118 6 all CLEG
 13410 killhouse PsiCorps_House 3
 13410 killhouse USSR_House 3
 13410 killhouse Guild3_House 3
@@ -421,9 +458,11 @@
 13710 killhouse PsiCorps_House 3
 13710 killhouse USSR_House 3
 13710 killhouse Guild3_House 3
+13800 move CLEG 121 160
 13810 killhouse PsiCorps_House 3
 13810 killhouse USSR_House 3
 13810 killhouse Guild3_House 3
+13860 move CLEG 120 161
 13910 killhouse PsiCorps_House 3
 13910 killhouse USSR_House 3
 13910 killhouse Guild3_House 3

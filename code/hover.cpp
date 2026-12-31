@@ -501,6 +501,8 @@ MoveType HoverLocomotionClass::While_Moving(bool first_pass)
 
 		case MOVE_TEMP:
 			if (first_pass) {
+				// Forgotten before the stop (0x515758), which would free the cell under the object that stands on it otherwise.
+				HeadToCoord = COORD_NONE;
 				Stop_Driver();
 				LinkedTo->PathDelay = 0;
 				LinkedTo->Path[0] = FACING_NONE;

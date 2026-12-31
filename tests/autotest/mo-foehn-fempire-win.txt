@@ -1,9 +1,9 @@
 ; Mental Omega Foehn 03: Tainted Empire [FEMPIRE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-foehn-fempire-win.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-foehn-fempire-win.txt -Mods MentalOmega -Map FEMPIRE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The player escorts Yunru to the base, hunts the Chinese waves by type, builds his army, and destroys the Dominators and the Psi Corps base.
 ; Forced: the player's units are invulnerable, CAFUSI, YUNRU are kept under a force shield and Yunru is kept at full strength.
-; Expected: "Game end: Guild1 House win" near frame 86700 by trigger 01000385.
+; Expected: "Game end: Guild1 House win" near frame 75000 by trigger 01000385.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
