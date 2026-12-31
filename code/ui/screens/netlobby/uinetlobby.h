@@ -246,6 +246,7 @@ class UINetLobbyPresenterClass : public UIPresenterClass
 		bool Execute_Computers(UIIntent const & intent);
 		void Open_Picker(int row);
 		void Apply_Picker(void);
+		void Pick_Row(int index);
 		void Remove_Picked(void);
 		void Show_Room(void);
 		void Show_People(void);
