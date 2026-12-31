@@ -5449,8 +5449,9 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 			} else if ( object->RTTI != RTTI_BUILDING && !deploying ) {
 				action = ACTION_SELECT;
 			}
-		} else {
-			action = ACTION_ATTACK_SUPPORT;
+		} else if (!deploying) {
+			// Nothing it can do there, which ends as the no-move cursor (UnitClass::MouseOverObject, 0x73FD50).
+			action = ACTION_NONE;
 		}
 	}
 
