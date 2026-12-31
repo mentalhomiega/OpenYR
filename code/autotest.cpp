@@ -11807,8 +11807,16 @@ static void Carriedover_Step(StepType const &)
 			unmeasured++;
 		}
 	}
-	DebugString("AUTOTEST carriedover frame %d: order lines %d, unmeasured animations %d, chrono effect %d, superweapons %d, build off ally %d, "
-		"bases %d, game speed %d\n", Frame, std::max((int)TechnoClass::ActionLineTimer.Value(), 0), unmeasured, Chrono_Screen_Effect_Is_Running() ? 1 : 0,
+	int misplaced = 0;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		if (!building.IsInLimbo && building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, false)
+			&& building.RadarPos != Map.Coord_To_Radar_Pixel(building.PositionCoord, true)) {
+			misplaced++;
+		}
+	}
+	DebugString("AUTOTEST carriedover frame %d: misplaced blips %d, order lines %d, unmeasured animations %d, chrono effect %d, superweapons %d, build off ally %d, "
+		"bases %d, game speed %d\n", Frame, misplaced, std::max((int)TechnoClass::ActionLineTimer.Value(), 0), unmeasured, Chrono_Screen_Effect_Is_Running() ? 1 : 0,
 		Session.Options.SWAllowed ? 1 : 0, Session.Options.BuildOffAlly ? 1 : 0, Session.Options.Bases ? 1 : 0, Options.GameSpeed);
 }
 
