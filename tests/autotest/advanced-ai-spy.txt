@@ -1,0 +1,13 @@
+; The advanced Computer AI sends its spy (SPY) into the war factory (NAWEAP) of the player it has seen.
+; Expected with ComputerAI=Advanced: "sends SPY into NAWEAP" and "spied NAWEAP of".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent148 -Script src-agent148/tests/autotest/advanced-ai-spy.txt -AICountries 0 -Seconds 120 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* spy|sends SPY|AUTOTEST spied|Exception"
+10 command CenterBase
+20 reveal
+100 own NAWEAP 72 96
+590 enemy GAPILE 58 96
+592 enemy GATECH 62 104
+593 enemy GAPOWR 58 100
+594 enemy GAPOWR 58 103
+700 enemy MTNK 66 98
+2400 enemy SPY 58 94
+4800 quit

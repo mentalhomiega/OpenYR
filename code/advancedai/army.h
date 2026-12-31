@@ -59,6 +59,8 @@ class ArmyClass
 		void Prepare_Attack(HouseClass & house, KnowledgeClass const & knowledge);
 		void Scout(HouseClass & house, KnowledgeClass const & knowledge);
 		void Fly(HouseClass & house, KnowledgeClass const & knowledge);
+		// What all of its soldiers are worth, in credits.
+		int Worth(HouseClass const & house) const;
 		void Take_Structures(HouseClass const & house, KnowledgeClass const & knowledge);
 
 		/// <summary>

@@ -14004,6 +14004,7 @@ void BuildingClass::Spied_By(HouseClass * house)
 		return;
 	}
 	SpiedBy.Set(house);
+	AUTOTEST_LOG("spied %s of %s by %s, frame %d\n", Class->Name(), House->Class->Name(), house->Class->Name(), Frame);
 
 	// The owner hears what was lost and the spy's house what was gained.
 	bool victim = House->Is_Player_Control();

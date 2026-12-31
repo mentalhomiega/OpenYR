@@ -90,6 +90,12 @@ void AdvancedAIClass::AI(void)
 			}
 			break;
 
+		case 13:
+			if (round % 4 == 1 && Army.Is_In_Command() && !Army.Is_Marooned()) {
+				Spies.Send_Out(House, Knowledge, Army.Worth(House));
+			}
+			break;
+
 		case 12:
 			if (round % 5 < RecruiterClass::KIND_COUNT) {
 				Recruiter.Rank(House, Knowledge, Army.Current_Plan(House), static_cast<RecruiterClass::KindType>(round % 5), Reach_Wanted());
@@ -148,6 +154,10 @@ TechnoTypeClass const * AdvancedAIClass::Choose_Production(RecruiterClass::KindT
 		TechnoTypeClass const * const special = hunter != NULL ? hunter : Army.Engineer_To_Train(House);
 		if (special != NULL) {
 			return(special);
+		}
+		TechnoTypeClass const * const spy = Spies.Spy_To_Train(House);
+		if (spy != NULL) {
+			return(spy);
 		}
 	}
 	return(Recruiter.Choose(House, kind, Reach_Wanted()));

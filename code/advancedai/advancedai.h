@@ -15,6 +15,7 @@
 #include "advancedai/fleet.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/recruiter.h"
+#include "advancedai/spies.h"
 #include "advancedai/targets.h"
 
 class HouseClass;
@@ -67,6 +68,7 @@ class AdvancedAIClass
 			stream.Serialize(Recruiter);
 			stream.Serialize(Army);
 			stream.Serialize(Fleet);
+			stream.Serialize(Spies);
 		}
 
 		template<typename C>
@@ -87,6 +89,7 @@ class AdvancedAIClass
 		RecruiterClass Recruiter;
 		ArmyClass Army;
 		FleetClass Fleet;
+		SpiesClass Spies;
 
 		RecruiterClass::ReachType Reach_Wanted(void) const;
 };

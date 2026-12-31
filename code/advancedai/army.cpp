@@ -2287,6 +2287,12 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 }
 
 
+int ArmyClass::Worth(HouseClass const & house) const
+{
+	return(Own_Army_Worth(house));
+}
+
+
 void ArmyClass::Take_Structures(HouseClass const & house, KnowledgeClass const & knowledge)
 {
 	if (IsInCommand) {
