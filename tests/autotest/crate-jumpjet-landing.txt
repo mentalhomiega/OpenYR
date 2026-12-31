@@ -1,0 +1,11 @@
+; A Nighthawk (SHAD) flies to a cell with a money crate and lands on it. gamemd's JumpjetLocomotionClass collects the crate on the cell a
+; jump jet lands on (0x54C9F6).
+; Expected: a "Crate at" line with "contains money" for 66,40 once the Nighthawk is down.
+; Before the fix the crate stayed.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/crate-jumpjet-landing.txt -Seconds 90 -Filter "AUTOTEST|Crate at|Exception"
+10 command CenterBase
+100 own SHAD 58 40
+200 crate money 66 40
+210 move SHAD 66 40
+700 where SHAD
+710 quit

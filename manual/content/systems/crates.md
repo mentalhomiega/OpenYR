@@ -113,7 +113,7 @@ The crate takes a tracking slot and expires like a random crate. With [`CrateBen
 
 ## Collecting a crate
 
-Infantry, walkers, hovercraft and driven vehicles collect a crate when they move into its cell. These are the walking, mech, hovering and driving locomotors. Objects with any other locomotor never collect a crate: jump-jet infantry and flying aircraft pass over the cell, and buildings never move onto one.
+Infantry, walkers, hovercraft and driven vehicles collect a crate when they move into its cell. These are the walking, mech, hovering and driving locomotors. A jump jet such as the Rocketeer or the Nighthawk collects the crate in the cell it lands on, and an object that teleports by itself, such as the Chrono Legionnaire, collects the crate in the cell it arrives in. A jump jet in the air and other flying aircraft pass over the cell, and buildings never move onto one.
 
 A crate can be collected anywhere its collector can move. Crates placed by the engine always lie inside the playable area, so any crate in the map border was drawn there by the map.
 
