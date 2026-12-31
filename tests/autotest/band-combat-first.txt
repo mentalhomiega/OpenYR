@@ -1,4 +1,4 @@
-; A selection box and Select View with CombatSelectionFirst on (the default). gamemd's box callback (0x4AC2B0) selects everything
+; A selection box and Select View with CombatSelectionFirst on (off by default). gamemd's box callback (0x4AC2B0) selects everything
 ; selectable the box holds; OpenYR's own option leaves out unarmed units, such as miners, engineers and an MCV, when the box also
 ; holds a combat unit. Cluster A at cells 60..62,40..42 holds a GI (E1) and a Grizzly (MTNK) with an engineer, a Chrono Miner
 ; (CMIN) and an MCV (AMCV). Cluster B at 66..67,36..37 holds only an engineer, a Chrono Miner and an MCV.

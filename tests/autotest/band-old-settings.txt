@@ -1,0 +1,27 @@
+; A settings file from Beta 37 or earlier holds CombatSelectionFirst=yes, the default of that time, and no SettingsRevision.
+; The box selects all five units, the engineer, the miner and the MCV too, as in gamemd (0x4AC2B0).
+; Expected: 5 selected.
+; Run: scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/band-old-settings.txt -Width 1280 -Height 720 -Seconds 90 -Settings "[Options]`r`nInterfaceStyle=Modern`r`nCombatSelectionFirst=yes" -Filter "AUTOTEST|Exception"
+30 view 56 32
+35 reveal
+40 grantunit E1 60 40
+41 grantunit ENGINEER 61 40
+42 grantunit CMIN 62 40
+43 grantunit MTNK 60 42
+44 grantunit AMCV 61 42
+45 grantunit ENGINEER 66 36
+46 grantunit CMIN 67 36
+47 grantunit AMCV 66 37
+51 cellpixel 60 40
+52 cellpixel 62 42
+53 cellpixel 66 36
+54 cellpixel 67 37
+60 windowcell press 58 38 -150 0
+61 hold 01
+62 windowcell move 61 41
+63 windowcell move 64 44 150 0
+64 windowcell move 64 44 150 0
+65 windowcell release 64 44 150 0
+66 release 01
+70 selected
+80 quit

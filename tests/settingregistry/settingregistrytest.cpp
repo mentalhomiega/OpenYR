@@ -292,7 +292,7 @@ struct Old_Gpu
 	bool AutoSaveObjectives = true;
 	bool KeepMoviesPlaying = false;
 	bool ShowDefenceRange = true;
-	bool CombatSelectionFirst = true;
+	bool CombatSelectionFirst = false;
 	bool FlatPlacementGrid = true;
 	bool SupportPowersTab = true;
 	bool CameoLabelPlates = true;

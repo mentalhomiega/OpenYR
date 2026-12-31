@@ -115,6 +115,10 @@
 #include "replay.h"
 
 
+// Goes up when a default changes that older settings files hold as a value, so that Load_Settings can move them over once.
+static int const SETTINGS_REVISION = 1;
+
+
 static char const * On_Off(bool value)
 {
 	return(value ? "ON" : "OFF");
@@ -237,7 +241,7 @@ OptionsClass::OptionsClass(void) :
 	ToolTips(true),
 	AircraftBodyPick(true),
 	PrioritySelectionFiltering(true),
-	CombatSelectionFirst(true),
+	CombatSelectionFirst(false),
 	FlatPlacementGrid(true),
 	ShowSidebarCounters(false),
 	SupportPowersTab(true),
@@ -787,6 +791,10 @@ void OptionsClass::Load_Settings(void)
 	if (!ConfigINI.Is_Present("Audio", "LobbyAlerts") && !ConfigINI.Get_Bool("Audio", "LobbySounds", true)) {
 		LobbyAlerts = (int)LobbyAlertMode::OFF;
 	}
+	// Every save writes every setting, so an older file holds yes from the time when that was the default.
+	if (ConfigINI.Get_Int("Options", "SettingsRevision", 0) < 1) {
+		CombatSelectionFirst = false;
+	}
 	Hud_Settings_Load(ConfigINI, HudElements);
 
 	char highlightsname[16];
@@ -947,6 +955,7 @@ void OptionsClass::Save_Settings (void)
 	/*
 	**	Save Options settings
 	*/
+	ConfigINI.Put_Int("Options", "SettingsRevision", SETTINGS_REVISION);
 	ConfigINI.Put_Int("Options", "GameSpeed", GameSpeed);
 	ConfigINI.Put_Int("Options", "Difficulty", Difficulty);
 	ConfigINI.Put_String("Options", "LastMission", LastMission.c_str());

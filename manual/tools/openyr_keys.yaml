@@ -119,6 +119,7 @@ records:
   added-classicgamespeeds: OpenYR
   added-cloningfacilityignoresfactories: OpenYR
   added-combatselectionfirst: OpenYR
+  selection-box-selects-everything: OpenYR
   added-culling-belowhealth: OpenYR
   added-custommusic: OpenYR
   added-emeffectpulse: OpenYR
