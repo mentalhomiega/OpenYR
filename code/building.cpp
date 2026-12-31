@@ -3956,9 +3956,10 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 
 		/*
 		 * When the computer produces infantry, it has the infantry guard
-		 * an area around the spot it should head to.
+		 * an area around the spot it should head to. A soldier out of a
+		 * hospital guards the area too, whoever owns it (0x444D20).
 		 */
-		if (!House->Is_Human_Player()) {
+		if (!House->Is_Human_Player() || Class->IsHospital) {
 			Send_Computer_Unit_To_Guard(base);
 		}
 
@@ -8650,7 +8651,6 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 		}
 	}
 
-	ptr = Class->ExitList;
 	// A ship leaves a yard beside its dock (0x44F12F).
 	if (Class->IsNaval && Class->IsWeaponsFactory) {
 		Cell const dock = Docking_Coord_For(techno).As_Cell();
@@ -8662,7 +8662,9 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 		}
 	}
 
-	if (ptr != NULL) {
+	ptr = Class->ExitList;
+	// A soldier leaves a hospital by the south side first, then the north, east and west (0x44F31D).
+	if (ptr != NULL && !Class->IsHospital) {
 		while (*ptr != REFRESH_EOL) {
 			Cell cell = origin + *ptr++;
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell], FACING_NONE, -1, NULL, false) == MOVE_OK) {
@@ -8674,8 +8676,8 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 		int y1, y2;
 		Cell cell;
 
-		y1 = -1;
-		y2 = Class->Height();
+		y1 = Class->Height();
+		y2 = -1;
 		for (x1 = -1; x1 <= Class->Width(); x1++) {
 			cell = origin + Cell(x1, y1);
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
@@ -8687,8 +8689,8 @@ Cell BuildingClass::Find_Exit_Cell(TechnoClass const * techno) const
 			}
 		}
 
-		x1 = -1;
-		x2 = Class->Width();
+		x1 = Class->Width();
+		x2 = -1;
 		for (y1 = -1; y1 <= Class->Height(); y1++) {
 			cell = origin + Cell(x1, y1);
 			if (Map.In_Radar(cell) && techno->Can_Enter_Cell(&Map[cell]) == MOVE_OK) {
