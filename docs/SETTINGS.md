@@ -14,7 +14,7 @@ The settings marked Debug are for testing. Their tab shows only while Debug mode
 | Record replays | Game | `[Options] RecordReplays` | off |
 | Debug mode | Game | `[Options] DebugMode` | off |
 | Defence range | Debug | `[Options] ShowDefenceRange` | on in the modern interface, off in the classic |
-| Combat units first | Debug | `[Options] CombatSelectionFirst` | on |
+| Combat units first | Debug | `[Options] CombatSelectionFirst` | off |
 | Flat placement grid | Debug | `[Options] FlatPlacementGrid` | on |
 | Support powers tab | Debug | `[Options] SupportPowersTab` | on |
 | Cameo label plates | Debug | `[Options] CameoLabelPlates` | on |
