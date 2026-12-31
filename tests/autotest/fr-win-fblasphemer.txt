@@ -1,5 +1,6 @@
 ; Foehn 14: THE BLASPHEMER [FBLASPHEMER] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fblasphemer.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBLASPHEMER.MAP -Campaign -Width 640 -Height 480 -Seconds 1039 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
 ; Kept under a force shield by the test: STARDUSTBX.
