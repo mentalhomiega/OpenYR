@@ -2125,58 +2125,6 @@ void CCINIClass::Invalidate_Message_Digest(void)
 
 
 /// <summary>
-/// Fetches a target from the INI database.
-/// This routine will search the infantry, unit, aircraft, and building type lists for an
-/// object type bearing the name recorded in the database.
-/// </summary>
-/// <returns>Returns with a target for the object type found. If no type matches the name,
-/// then the default value is returned.</returns>
-TargetClass CCINIClass::Get_Target(char const * section, char const * entry, TargetClass const & defvalue) const
-{
-	char buffer[128];
-
-	Get_String(section, entry, defvalue.As_TechnoType() == NULL ? "<none>" : defvalue.As_TechnoType()->Name(), buffer, sizeof(buffer));
-
-	int type = -1;
-	AbstractClass * target = NULL;
-
-	if (type == -1) {
-		type = (int)InfantryTypeClass::From_Name(buffer);
-		if (type != -1) {
-			target = InfantryTypes[type];
-		}
-	}
-
-	if (type == -1) {
-		type = (int)UnitTypeClass::From_Name(buffer);
-		if (type != -1) {
-			target = UnitTypes[type];
-		}
-	}
-
-	if (type == -1) {
-		type = (int)AircraftTypeClass::From_Name(buffer);
-		if (type != -1) {
-			target = AircraftTypes[type];
-		}
-	}
-
-	if (type == -1) {
-		type = (int)BuildingTypeClass::From_Name(buffer);
-		if (type != -1) {
-			target = BuildingTypes[type];
-		}
-	}
-
-	if (target == NULL) {
-		return(defvalue);
-	}
-
-	return(TargetClass(target));
-}
-
-
-/// <summary>
 /// Reads a vehicle, infantry or aircraft type by name, searching the lists in that order.
 /// Nothing is created: a name in no list, "none" included, reads as null.
 /// </summary>
