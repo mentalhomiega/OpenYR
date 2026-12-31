@@ -7,8 +7,9 @@
  * See LICENSE.md for applicable additional terms and warranty disclaimers.
  ******************************************************************************/
 
-/* What the lobbies share: the tip line under the options, the padlock on an option a mode sets, the numbered start pins
-   over the map preview and the status glyphs of the online game list. The glyphs are shapes drawn grey by
+/* What the room, the online game list, the map picker and the mission list share: the tip line, the padlock on a locked
+   option, the numbered start pins over the map preview, the status glyphs of a game, the favorite star and the medal of a
+   won mission. The glyphs are shapes drawn grey by
    tools/uitheme/make_glyphs.py and coloured here with image-color, so none of them relies on colour. */
 
 @spritesheet glyphs
@@ -24,8 +25,7 @@
 	starline: 250px 0px 48px 48px;
 }
 
-/* The tip stands at the foot of the options, on two lines when it is long. It keeps its height with no text, so nothing
-   under it jumps. */
+/* The tip under the player list. A long one takes two lines. */
 #lobbytip
 {
 	display: block;
