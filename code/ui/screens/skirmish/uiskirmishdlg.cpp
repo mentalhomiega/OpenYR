@@ -476,7 +476,7 @@ static void Commit(UISkirmishState const & state)
 	Session.Options.HarvTruce = state.HarvesterTruce;
 	Session.Options.CrapEngineers = state.MultiEngineer;
 	// A skirmish has no switch for this and keeps the rules' own answer.
-	Session.Options.AlliesAllowed = Rule->AlliesAllowed;
+	Session.Options.AlliesAllowed = Lobby_Rules().AlliesAllowed;
 	Session.Options.SWAllowed = state.SuperWeapons;
 	Session.Options.BuildOffAlly = state.BuildOffAlly;
 
@@ -1010,23 +1010,23 @@ static void Fill_Rule_Options(UISkirmishState & state)
 	state.TechLevel = BuildLevel;
 
 	state.CreditsMin = UI_SKIRMISH_MIN_MONEY;
-	state.CreditsMax = Rule->MPMaxMoney;
+	state.CreditsMax = Lobby_Rules().MPMaxMoney;
 	state.CreditsStep = 250;
 	state.Credits = Session.Options.Credits;
 
 	// Until a match starts from this screen, these options take the values of [MultiplayerDialogSettings].
 	bool const rules_defaults = !Options_Started;
-	state.GameSpeed = OptionsClass::Slider_From_Speed(rules_defaults ? Rule->MPGameSpeed : Session.Options.GameSpeed);
+	state.GameSpeed = OptionsClass::Slider_From_Speed(rules_defaults ? Lobby_Rules().MPGameSpeed : Session.Options.GameSpeed);
 
 	state.Bases = Session.Options.Bases;
 	state.Crates = Session.Options.Goodies;
-	state.Fog = rules_defaults ? Rule->IsMPFogOfWar : Session.Options.FogOfWar;
+	state.Fog = rules_defaults ? Lobby_Rules().IsMPFogOfWar : Session.Options.FogOfWar;
 	state.Bridges = Session.Options.BridgeDestruction;
-	state.Redeploy = rules_defaults ? Rule->IsMPMCVRedeploys : Session.Options.MCVRedeploy;
-	state.ShortGame = rules_defaults ? Rule->IsMPShortGame : Session.Options.ShortGame;
-	state.MultiEngineer = rules_defaults ? Rule->IsMPMultiEngineer : Session.Options.CrapEngineers;
-	state.SuperWeapons = rules_defaults ? Rule->IsMPSuperWeapons : Session.Options.SWAllowed;
-	state.BuildOffAlly = rules_defaults ? Rule->IsMPBuildOffAlly : Session.Options.BuildOffAlly;
+	state.Redeploy = rules_defaults ? Lobby_Rules().IsMPMCVRedeploys : Session.Options.MCVRedeploy;
+	state.ShortGame = rules_defaults ? Lobby_Rules().IsMPShortGame : Session.Options.ShortGame;
+	state.MultiEngineer = rules_defaults ? Lobby_Rules().IsMPMultiEngineer : Session.Options.CrapEngineers;
+	state.SuperWeapons = rules_defaults ? Lobby_Rules().IsMPSuperWeapons : Session.Options.SWAllowed;
+	state.BuildOffAlly = rules_defaults ? Lobby_Rules().IsMPBuildOffAlly : Session.Options.BuildOffAlly;
 	state.HarvesterTruce = !rules_defaults && Session.Options.HarvTruce;
 }
 

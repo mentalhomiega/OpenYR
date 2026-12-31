@@ -1472,7 +1472,7 @@ restart:
 		// A mission has its superweapons, and builds off an ally as the rules say, whatever a lobby last chose.
 		if (Session.Type == GAME_NORMAL) {
 			Session.Options.SWAllowed = true;
-			Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
+			Session.Options.BuildOffAlly = Lobby_Rules().IsMPBuildOffAlly;
 		}
 
 		Replay_Note_Menu_Match();

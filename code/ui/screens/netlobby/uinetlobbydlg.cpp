@@ -292,7 +292,7 @@ void UI_Net_Fill_Options(UINetLobbyState & state, int ai_players_max, int credit
 	state.TechLevelMax = MPLAYER_BUILD_LEVEL_MAX;
 	state.TechLevel = BuildLevel;
 	state.CreditsMin = credits_min;
-	state.CreditsMax = Rule->MPMaxMoney;
+	state.CreditsMax = Lobby_Rules().MPMaxMoney;
 	state.CreditsStep = 100;
 	state.Credits = options.Credits;
 }
