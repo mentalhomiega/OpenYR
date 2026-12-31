@@ -388,6 +388,9 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	if (Is_Dug_In_Or_About_To(soldier)) {
 		return(true);
 	}
+	if (OrdersLeft <= 0) {
+		return(false);
+	}
 	// Nobody digs in where the others have to pass.
 	Cell const cell = soldier.Get_Cell();
 	if (Is_Near_Base(house, cell, BASE_MARGIN)) {
@@ -398,7 +401,7 @@ bool ArmyClass::Holds_Dug_In(HouseClass const & house, FootClass & soldier)
 	}
 	// A flyer lands for it.
 	bool const has_room = !soldier.TClass->Is_Flyer() || (Map[cell].Is_Clear_To_Build(SPEED_TRACK) && (Map[cell].Cell_Occupier() == NULL || Map[cell].Cell_Occupier() == &soldier));
-	if (OrdersLeft <= 0 || Map[cell].Is_Bridge_Here() || !has_room) {
+	if (Map[cell].Is_Bridge_Here() || !has_room) {
 		return(false);
 	}
 	OrdersLeft--;
