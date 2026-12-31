@@ -1,0 +1,561 @@
+; Epsilon 27: POLAR NIGHT [EAURORA] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-eaurora.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EAURORA.MAP -Campaign -Width 640 -Height 480 -Seconds 615 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000567 near frame 16616, with no "wait timed out".
+0 requirefile EAURORA.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+300 selectany CACRSS1 174 305
+300 selectany CACRSS1 238 205
+480 strikeobj STARDUST 104 154 2 all
+540 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+600 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+600 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+660 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+660 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+660 selectany CACRSS1 174 305
+660 selectany CACRSS1 238 205
+720 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+780 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+780 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+840 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+840 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+900 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+900 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+930 strikeobj STARDUST 104 154 2 all
+960 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+960 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1020 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1020 selectany CACRSS1 174 305
+1020 selectany CACRSS1 238 205
+1080 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1140 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1200 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1200 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1260 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1260 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1320 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1380 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1380 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1380 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1380 selectany CACRSS1 174 305
+1380 strikeobj STARDUST 104 154 2 all
+1440 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1440 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1440 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1500 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1500 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1500 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+1560 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1560 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1560 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+1620 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1620 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1620 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+1620 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1680 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1680 killhouse Guild2_House 3 CYCOM RHAD STARDUST
+1680 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1680 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+1740 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1740 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1740 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1740 selectany CACRSS1 174 305
+1800 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1800 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1800 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+1800 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1830 strikeobj STARDUST 104 154 2 all
+1860 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1860 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+1920 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1920 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1980 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+1980 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+1980 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2040 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2040 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2040 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2100 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2100 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2100 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2100 selectany CACRSS1 174 305
+2220 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2220 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2220 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2280 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2280 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2280 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2310 strikeobj STARDUST 104 154 2 all
+2340 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2340 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2400 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2400 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2400 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2400 selectany CACRSS1 174 305
+2460 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2460 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2520 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2520 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2580 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2580 killhouse Guild1_House 3 CYCOM RHAD STARDUST
+2580 killhouse Pacific_House 3 CYCOM RHAD STARDUST
+2640 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2700 killhouse UnitedStates_House 3 CYCOM RHAD STARDUST
+2700 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2760 killhouse Guild3_House 3 CYCOM RHAD STARDUST
+2760 selectany CACRSS1 174 305
+2760 strikeobj STARDUST 104 154 2 all
+2761 waittrigger 01000520 3019
+3012 strikeobj FAYARD 185 250 2 all
+3042 killhouse UnitedStates_House 3 CYCOM RHAD
+3042 killhouse Pacific_House 3 CYCOM RHAD
+3042 killhouse Chinese_House 3 CYCOM RHAD
+3042 killhouse USSR_House 3 CYCOM RHAD
+3042 killhouse Europeans_House 3 CYCOM RHAD
+3042 killhouse Guild3_House 3 CYCOM RHAD
+3042 killhouse Guild1_House 3 CYCOM RHAD
+3102 killhouse Chinese_House 3 CYCOM RHAD
+3102 killhouse Guild3_House 3 CYCOM RHAD
+3102 killhouse UnitedStates_House 3 CYCOM RHAD
+3102 selectany CACRSS1 174 305
+3162 killhouse Guild3_House 3 CYCOM RHAD
+3162 killhouse Pacific_House 3 CYCOM RHAD
+3282 killhouse Guild3_House 3 CYCOM RHAD
+3342 killhouse Guild1_House 3 CYCOM RHAD
+3402 killhouse Guild1_House 3 CYCOM RHAD
+3402 killhouse UnitedStates_House 3 CYCOM RHAD
+3462 killhouse UnitedStates_House 3 CYCOM RHAD
+3462 strikeobj FAYARD 185 250 2 all
+3522 killhouse USSR_House 3 CYCOM RHAD
+3522 killhouse Guild1_House 3 CYCOM RHAD
+3582 killhouse Guild3_House 3 CYCOM RHAD
+3582 killhouse UnitedStates_House 3 CYCOM RHAD
+3642 killhouse Guild3_House 3 CYCOM RHAD
+3642 killhouse USSR_House 3 CYCOM RHAD
+3702 killhouse UnitedStates_House 3 CYCOM RHAD
+3702 killhouse Guild1_House 3 CYCOM RHAD
+3762 killhouse UnitedStates_House 3 CYCOM RHAD
+3762 killhouse Chinese_House 3 CYCOM RHAD
+3822 killhouse Guild3_House 3 CYCOM RHAD
+3882 killhouse UnitedStates_House 3 CYCOM RHAD
+3882 killhouse Chinese_House 3 CYCOM RHAD
+3912 strikeobj FAYARD 185 250 2 all
+3942 killhouse Guild1_House 3 CYCOM RHAD
+4002 killhouse UnitedStates_House 3 CYCOM RHAD
+4002 killhouse Guild1_House 3 CYCOM RHAD
+4062 killhouse Guild3_House 3 CYCOM RHAD
+4062 killhouse Guild1_House 3 CYCOM RHAD
+4062 killhouse UnitedStates_House 3 CYCOM RHAD
+4092 strikeobj CAAIRP 151 184 2 all
+4122 killhouse Guild3_House 3 CYCOM RHAD
+4122 killhouse Guild1_House 3 CYCOM RHAD
+4122 killhouse Europeans_House 3 CYCOM RHAD
+4182 killhouse Guild3_House 3 CYCOM RHAD
+4182 killhouse Guild1_House 3 CYCOM RHAD
+4182 killhouse UnitedStates_House 3 CYCOM RHAD
+4242 killhouse Guild1_House 3 CYCOM RHAD
+4242 killhouse UnitedStates_House 3 CYCOM RHAD
+4302 killhouse UnitedStates_House 3 CYCOM RHAD
+4362 killhouse Guild3_House 3 CYCOM RHAD
+4362 killhouse Guild1_House 3 CYCOM RHAD
+4362 killhouse USSR_House 3 CYCOM RHAD
+4422 killhouse Guild1_House 3 CYCOM RHAD
+4422 killhouse USSR_House 3 CYCOM RHAD
+4482 killhouse Guild3_House 3 CYCOM RHAD
+4482 killhouse Guild1_House 3 CYCOM RHAD
+4542 killhouse Guild1_House 3 CYCOM RHAD
+4542 strikeobj CAAIRP 151 184 2 all
+4602 killhouse Guild3_House 3 CYCOM RHAD
+4602 killhouse UnitedStates_House 3 CYCOM RHAD
+4602 killhouse Guild1_House 3 CYCOM RHAD
+4602 killhouse USSR_House 3 CYCOM RHAD
+4662 killhouse Guild3_House 3 CYCOM RHAD
+4662 killhouse Guild1_House 3 CYCOM RHAD
+4722 killhouse Guild1_House 3 CYCOM RHAD
+4782 killhouse Guild3_House 3 CYCOM RHAD
+4782 killhouse Guild1_House 3 CYCOM RHAD
+4842 killhouse Guild1_House 3 CYCOM RHAD
+4902 killhouse Guild3_House 3 CYCOM RHAD
+4902 killhouse Guild1_House 3 CYCOM RHAD
+4902 killhouse Chinese_House 3 CYCOM RHAD
+4962 killhouse Guild1_House 3 CYCOM RHAD
+4992 strikeobj CAAIRP 151 184 2 all
+5022 killhouse Guild1_House 3 CYCOM RHAD
+5022 killhouse UnitedStates_House 3 CYCOM RHAD
+5082 killhouse Guild1_House 3 CYCOM RHAD
+5082 killhouse USSR_House 3 CYCOM RHAD
+5142 killhouse Guild1_House 3 CYCOM RHAD
+5202 killhouse Guild3_House 3 CYCOM RHAD
+5202 killhouse Guild1_House 3 CYCOM RHAD
+5262 killhouse Guild1_House 3 CYCOM RHAD
+5322 killhouse USSR_House 3 CYCOM RHAD
+5322 killhouse Guild1_House 3 CYCOM RHAD
+5382 killhouse UnitedStates_House 3 CYCOM RHAD
+5382 killhouse Guild1_House 3 CYCOM RHAD
+5382 killhouse Pacific_House 3 CYCOM RHAD
+5442 killhouse Guild3_House 3 CYCOM RHAD
+5442 killhouse Guild1_House 3 CYCOM RHAD
+5442 killhouse Chinese_House 3 CYCOM RHAD
+5442 strikeobj CAAIRP 151 184 2 all
+5502 killhouse UnitedStates_House 3 CYCOM RHAD
+5502 killhouse Guild1_House 3 CYCOM RHAD
+5502 killhouse USSR_House 3 CYCOM RHAD
+5562 killhouse Guild1_House 3 CYCOM RHAD
+5562 killhouse UnitedStates_House 3 CYCOM RHAD
+5622 killhouse Guild3_House 3 CYCOM RHAD
+5622 killhouse UnitedStates_House 3 CYCOM RHAD
+5622 killhouse Guild1_House 3 CYCOM RHAD
+5682 killhouse Guild3_House 3 CYCOM RHAD
+5682 killhouse Guild1_House 3 CYCOM RHAD
+5712 strikeobj FABARR 139 148 2 all
+5742 killhouse Guild3_House 3 CYCOM RHAD
+5742 killhouse UnitedStates_House 3 CYCOM RHAD
+5742 killhouse Guild1_House 3 CYCOM RHAD
+5802 killhouse Guild1_House 3 CYCOM RHAD
+5862 killhouse UnitedStates_House 3 CYCOM RHAD
+5862 killhouse Guild1_House 3 CYCOM RHAD
+5982 killhouse Guild3_House 3 CYCOM RHAD
+5982 killhouse UnitedStates_House 3 CYCOM RHAD
+5982 killhouse USSR_House 3 CYCOM RHAD
+5982 killhouse Guild1_House 3 CYCOM RHAD
+6042 killhouse Guild3_House 3 CYCOM RHAD
+6042 killhouse Guild1_House 3 CYCOM RHAD
+6042 killhouse UnitedStates_House 3 CYCOM RHAD
+6102 killhouse UnitedStates_House 3 CYCOM RHAD
+6102 killhouse Guild1_House 3 CYCOM RHAD
+6162 killhouse Guild1_House 3 CYCOM RHAD
+6162 strikeobj FABARR 139 148 2 all
+6222 killhouse USSR_House 3 CYCOM RHAD
+6222 killhouse UnitedStates_House 3 CYCOM RHAD
+6282 killhouse Guild3_House 3 CYCOM RHAD
+6282 killhouse UnitedStates_House 3 CYCOM RHAD
+6402 killhouse Guild3_House 3 CYCOM RHAD
+6402 killhouse UnitedStates_House 3 CYCOM RHAD
+6402 killhouse USSR_House 3 CYCOM RHAD
+6462 killhouse UnitedStates_House 3 CYCOM RHAD
+6582 killhouse Guild3_House 3 CYCOM RHAD
+6582 killhouse Guild1_House 3 CYCOM RHAD
+6612 strikeobj FABARR 139 148 2 all
+6642 killhouse Guild3_House 3 CYCOM RHAD
+6642 killhouse UnitedStates_House 3 CYCOM RHAD
+6762 killhouse Guild3_House 3 CYCOM RHAD
+6762 killhouse UnitedStates_House 3 CYCOM RHAD
+6762 killhouse Europeans_House 3 CYCOM RHAD
+6822 killhouse Guild3_House 3 CYCOM RHAD
+6822 killhouse Chinese_House 3 CYCOM RHAD
+6882 killhouse UnitedStates_House 3 CYCOM RHAD
+6882 killhouse Chinese_House 3 CYCOM RHAD
+7002 killhouse Guild1_House 3 CYCOM RHAD
+7002 killhouse UnitedStates_House 3 CYCOM RHAD
+7062 killhouse Guild1_House 3 CYCOM RHAD
+7062 killhouse Chinese_House 3 CYCOM RHAD
+7062 killhouse UnitedStates_House 3 CYCOM RHAD
+7062 strikeobj FAWEAP 133 128 2 all
+7122 killhouse Guild3_House 3 CYCOM RHAD
+7182 killhouse USSR_House 3 CYCOM RHAD
+7182 killhouse UnitedStates_House 3 CYCOM RHAD
+7242 killhouse Chinese_House 3 CYCOM RHAD
+7242 killhouse UnitedStates_House 3 CYCOM RHAD
+7242 killhouse USSR_House 3 CYCOM RHAD
+7302 killhouse Guild3_House 3 CYCOM RHAD
+7302 killhouse Chinese_House 3 CYCOM RHAD
+7302 killhouse UnitedStates_House 3 CYCOM RHAD
+7362 killhouse Guild3_House 3 CYCOM RHAD
+7362 killhouse UnitedStates_House 3 CYCOM RHAD
+7362 killhouse USSR_House 3 CYCOM RHAD
+7422 killhouse Chinese_House 3 CYCOM RHAD
+7422 killhouse UnitedStates_House 3 CYCOM RHAD
+7512 strikeobj FAWEAP 133 128 2 all
+7542 killhouse UnitedStates_House 3 CYCOM RHAD
+7602 killhouse Chinese_House 3 CYCOM RHAD
+7662 killhouse Guild3_House 3 CYCOM RHAD
+7662 killhouse UnitedStates_House 3 CYCOM RHAD
+7722 killhouse Chinese_House 3 CYCOM RHAD
+7782 killhouse Chinese_House 3 CYCOM RHAD
+7782 killhouse UnitedStates_House 3 CYCOM RHAD
+7782 killhouse Pacific_House 3 CYCOM RHAD
+7902 killhouse Guild3_House 3 CYCOM RHAD
+7902 killhouse Chinese_House 3 CYCOM RHAD
+7902 killhouse UnitedStates_House 3 CYCOM RHAD
+7962 killhouse Guild3_House 3 CYCOM RHAD
+7962 killhouse UnitedStates_House 3 CYCOM RHAD
+7962 killhouse Guild1_House 3 CYCOM RHAD
+7962 strikeobj FAWEAP 133 128 2 all
+8082 killhouse Chinese_House 3 CYCOM RHAD
+8082 killhouse UnitedStates_House 3 CYCOM RHAD
+8202 killhouse Guild3_House 3 CYCOM RHAD
+8202 killhouse UnitedStates_House 3 CYCOM RHAD
+8202 killhouse Europeans_House 3 CYCOM RHAD
+8262 killhouse USSR_House 3 CYCOM RHAD
+8262 killhouse Chinese_House 3 CYCOM RHAD
+8322 killhouse Guild3_House 3 CYCOM RHAD
+8322 killhouse UnitedStates_House 3 CYCOM RHAD
+8322 killhouse Europeans_House 3 CYCOM RHAD
+8322 killhouse Pacific_House 3 CYCOM RHAD
+8412 strikeobj FAWEAP 133 128 2 all
+8442 killhouse Guild3_House 3 CYCOM RHAD
+8442 killhouse Chinese_House 3 CYCOM RHAD
+8442 killhouse UnitedStates_House 3 CYCOM RHAD
+8442 killhouse Europeans_House 3 CYCOM RHAD
+8502 killhouse Guild3_House 3 CYCOM RHAD
+8562 killhouse Chinese_House 3 CYCOM RHAD
+8562 killhouse UnitedStates_House 3 CYCOM RHAD
+8562 killhouse Europeans_House 3 CYCOM RHAD
+8622 killhouse Guild3_House 3 CYCOM RHAD
+8682 killhouse Guild1_House 3 CYCOM RHAD
+8682 killhouse UnitedStates_House 3 CYCOM RHAD
+8682 killhouse Europeans_House 3 CYCOM RHAD
+8742 killhouse Guild3_House 3 CYCOM RHAD
+8742 killhouse Chinese_House 3 CYCOM RHAD
+8742 killhouse UnitedStates_House 3 CYCOM RHAD
+8802 killhouse Guild1_House 3 CYCOM RHAD
+8802 killhouse Europeans_House 3 CYCOM RHAD
+8862 killhouse UnitedStates_House 3 CYCOM RHAD
+8862 strikeobj FAWEAP 133 128 2 all
+8922 killhouse Chinese_House 3 CYCOM RHAD
+8922 killhouse Europeans_House 3 CYCOM RHAD
+8982 killhouse UnitedStates_House 3 CYCOM RHAD
+8982 killhouse Europeans_House 3 CYCOM RHAD
+8982 killhouse Guild1_House 3 CYCOM RHAD
+9042 killhouse Guild3_House 3 CYCOM RHAD
+9102 killhouse UnitedStates_House 3 CYCOM RHAD
+9102 killhouse Chinese_House 3 CYCOM RHAD
+9102 killhouse Europeans_House 3 CYCOM RHAD
+9162 killhouse Guild3_House 3 CYCOM RHAD
+9162 killhouse USSR_House 3 CYCOM RHAD
+9162 killhouse Guild1_House 3 CYCOM RHAD
+9222 killhouse Chinese_House 3 CYCOM RHAD
+9222 killhouse UnitedStates_House 3 CYCOM RHAD
+9222 killhouse Europeans_House 3 CYCOM RHAD
+9282 killhouse Guild3_House 3 CYCOM RHAD
+9282 killhouse Chinese_House 3 CYCOM RHAD
+9312 strikeobj FAWEAP 133 128 2 all
+9342 killhouse UnitedStates_House 3 CYCOM RHAD
+9342 killhouse Europeans_House 3 CYCOM RHAD
+9402 killhouse Chinese_House 3 CYCOM RHAD
+9462 killhouse UnitedStates_House 3 CYCOM RHAD
+9462 killhouse Europeans_House 3 CYCOM RHAD
+9522 killhouse UnitedStates_House 3 CYCOM RHAD
+9582 killhouse Guild3_House 3 CYCOM RHAD
+9582 killhouse Chinese_House 3 CYCOM RHAD
+9582 killhouse UnitedStates_House 3 CYCOM RHAD
+9582 killhouse Europeans_House 3 CYCOM RHAD
+9642 killhouse UnitedStates_House 3 CYCOM RHAD
+9702 killhouse Guild3_House 3 CYCOM RHAD
+9702 killhouse Chinese_House 3 CYCOM RHAD
+9702 killhouse Europeans_House 3 CYCOM RHAD
+9762 killhouse Chinese_House 3 CYCOM RHAD
+9762 killhouse UnitedStates_House 3 CYCOM RHAD
+9762 strikeobj FAWEAP 133 128 2 all
+9822 killhouse Europeans_House 3 CYCOM RHAD
+9882 killhouse Guild3_House 3 CYCOM RHAD
+9882 killhouse UnitedStates_House 3 CYCOM RHAD
+9882 killhouse Europeans_House 3 CYCOM RHAD
+9942 killhouse Chinese_House 3 CYCOM RHAD
+10002 killhouse Guild3_House 3 CYCOM RHAD
+10002 killhouse UnitedStates_House 3 CYCOM RHAD
+10002 killhouse Europeans_House 3 CYCOM RHAD
+10002 killhouse Guild1_House 3 CYCOM RHAD
+10032 strikeobj FABARR 139 148 2 all
+10062 killhouse USSR_House 3 CYCOM RHAD
+10122 killhouse Guild3_House 3 CYCOM RHAD
+10122 killhouse USSR_House 3 CYCOM RHAD
+10122 killhouse Chinese_House 3 CYCOM RHAD
+10122 killhouse UnitedStates_House 3 CYCOM RHAD
+10122 killhouse Europeans_House 3 CYCOM RHAD
+10242 killhouse Guild3_House 3 CYCOM RHAD
+10242 killhouse Chinese_House 3 CYCOM RHAD
+10242 killhouse UnitedStates_House 3 CYCOM RHAD
+10242 killhouse Europeans_House 3 CYCOM RHAD
+10362 killhouse UnitedStates_House 3 CYCOM RHAD
+10362 killhouse Europeans_House 3 CYCOM RHAD
+10422 killhouse Guild3_House 3 CYCOM RHAD
+10422 killhouse UnitedStates_House 3 CYCOM RHAD
+10422 killhouse Chinese_House 3 CYCOM RHAD
+10482 killhouse Europeans_House 3 CYCOM RHAD
+10482 strikeobj FABARR 139 148 2 all
+10542 killhouse UnitedStates_House 3 CYCOM RHAD
+10602 killhouse Chinese_House 3 CYCOM RHAD
+10602 killhouse Europeans_House 3 CYCOM RHAD
+10662 killhouse Guild3_House 3 CYCOM RHAD
+10662 killhouse UnitedStates_House 3 CYCOM RHAD
+10662 killhouse Europeans_House 3 CYCOM RHAD
+10722 killhouse Guild3_House 3 CYCOM RHAD
+10722 killhouse Chinese_House 3 CYCOM RHAD
+10782 killhouse Guild3_House 3 CYCOM RHAD
+10782 killhouse Chinese_House 3 CYCOM RHAD
+10782 killhouse UnitedStates_House 3 CYCOM RHAD
+10782 killhouse Europeans_House 3 CYCOM RHAD
+10842 killhouse UnitedStates_House 3 CYCOM RHAD
+10902 killhouse Guild3_House 3 CYCOM RHAD
+10902 killhouse UnitedStates_House 3 CYCOM RHAD
+10902 killhouse Europeans_House 3 CYCOM RHAD
+10932 strikeobj FABARR 139 148 2 all
+10962 killhouse Guild3_House 3 CYCOM RHAD
+10962 killhouse Chinese_House 3 CYCOM RHAD
+10962 killhouse USSR_House 3 CYCOM RHAD
+11022 killhouse USSR_House 3 CYCOM RHAD
+11022 killhouse UnitedStates_House 3 CYCOM RHAD
+11022 killhouse Europeans_House 3 CYCOM RHAD
+11082 killhouse Chinese_House 3 CYCOM RHAD
+11112 strikeobj FABARR 139 157 2 all
+11142 killhouse UnitedStates_House 3 CYCOM RHAD
+11142 killhouse Europeans_House 3 CYCOM RHAD
+11202 killhouse Chinese_House 3 CYCOM RHAD
+11262 killhouse Guild3_House 3 CYCOM RHAD
+11262 killhouse Chinese_House 3 CYCOM RHAD
+11262 killhouse UnitedStates_House 3 CYCOM RHAD
+11262 killhouse Europeans_House 3 CYCOM RHAD
+11322 killhouse Guild3_House 3 CYCOM RHAD
+11322 killhouse UnitedStates_House 3 CYCOM RHAD
+11382 killhouse Europeans_House 3 CYCOM RHAD
+11382 strikeobj FABARR 139 148 2 all
+11442 killhouse Chinese_House 3 CYCOM RHAD
+11442 killhouse UnitedStates_House 3 CYCOM RHAD
+11502 killhouse Europeans_House 3 CYCOM RHAD
+11562 killhouse Guild3_House 3 CYCOM RHAD
+11562 killhouse UnitedStates_House 3 CYCOM RHAD
+11562 killhouse Europeans_House 3 CYCOM RHAD
+11622 killhouse Chinese_House 3 CYCOM RHAD
+11682 killhouse Chinese_House 3 CYCOM RHAD
+11682 killhouse UnitedStates_House 3 CYCOM RHAD
+11682 killhouse Europeans_House 3 CYCOM RHAD
+11742 killhouse UnitedStates_House 3 CYCOM RHAD
+11802 killhouse Guild3_House 3 CYCOM RHAD
+11802 killhouse Chinese_House 3 CYCOM RHAD
+11802 killhouse UnitedStates_House 3 CYCOM RHAD
+11802 killhouse Europeans_House 3 CYCOM RHAD
+11832 strikeobj FABARR 139 148 2 all
+11862 killhouse Guild3_House 3 CYCOM RHAD
+11862 killhouse USSR_House 3 CYCOM RHAD
+11922 killhouse USSR_House 3 CYCOM RHAD
+11922 killhouse Chinese_House 3 CYCOM RHAD
+11922 killhouse UnitedStates_House 3 CYCOM RHAD
+11922 killhouse Europeans_House 3 CYCOM RHAD
+11982 killhouse Guild1_House 3 CYCOM RHAD
+12042 killhouse UnitedStates_House 3 CYCOM RHAD
+12042 killhouse Europeans_House 3 CYCOM RHAD
+12102 killhouse Guild3_House 3 CYCOM RHAD
+12102 killhouse Chinese_House 3 CYCOM RHAD
+12102 killhouse UnitedStates_House 3 CYCOM RHAD
+12162 killhouse Chinese_House 3 CYCOM RHAD
+12162 killhouse UnitedStates_House 3 CYCOM RHAD
+12162 killhouse Europeans_House 3 CYCOM RHAD
+12222 killhouse Guild3_House 3 CYCOM RHAD
+12222 killhouse UnitedStates_House 3 CYCOM RHAD
+12282 killhouse Chinese_House 3 CYCOM RHAD
+12282 killhouse Europeans_House 3 CYCOM RHAD
+12282 killhouse Guild1_House 3 CYCOM RHAD
+12282 strikeobj FABARR 139 148 2 all
+12342 killhouse UnitedStates_House 3 CYCOM RHAD
+12342 killhouse Europeans_House 3 CYCOM RHAD
+12462 killhouse Guild3_House 3 CYCOM RHAD
+12462 killhouse Chinese_House 3 CYCOM RHAD
+12462 killhouse UnitedStates_House 3 CYCOM RHAD
+12462 killhouse Europeans_House 3 CYCOM RHAD
+12462 strikeobj FABARR 139 157 2 all
+12582 killhouse Guild3_House 3 CYCOM RHAD
+12582 killhouse UnitedStates_House 3 CYCOM RHAD
+12582 killhouse Europeans_House 3 CYCOM RHAD
+12642 killhouse Chinese_House 3 CYCOM RHAD
+12642 killhouse UnitedStates_House 3 CYCOM RHAD
+12702 killhouse Guild3_House 3 CYCOM RHAD
+12702 killhouse UnitedStates_House 3 CYCOM RHAD
+12702 killhouse Europeans_House 3 CYCOM RHAD
+12702 killhouse USSR_House 3 CYCOM RHAD
+12732 strikeobj FACNST 120 196 2 all
+12762 killhouse Chinese_House 3 CYCOM RHAD
+12822 killhouse UnitedStates_House 3 CYCOM RHAD
+12822 killhouse Europeans_House 3 CYCOM RHAD
+12882 killhouse Guild3_House 3 CYCOM RHAD
+12882 killhouse USSR_House 3 CYCOM RHAD
+12942 killhouse Guild3_House 3 CYCOM RHAD
+12942 killhouse Chinese_House 3 CYCOM RHAD
+12942 killhouse UnitedStates_House 3 CYCOM RHAD
+12942 killhouse Europeans_House 3 CYCOM RHAD
+13002 killhouse UnitedStates_House 3 CYCOM RHAD
+13002 killhouse Europeans_House 3 CYCOM RHAD
+13062 killhouse UnitedStates_House 3 CYCOM RHAD
+13062 killhouse Europeans_House 3 CYCOM RHAD
+13122 killhouse Guild3_House 3 CYCOM RHAD
+13122 killhouse Chinese_House 3 CYCOM RHAD
+13122 killhouse UnitedStates_House 3 CYCOM RHAD
+13182 killhouse Guild3_House 3 CYCOM RHAD
+13182 killhouse Europeans_House 3 CYCOM RHAD
+13182 strikeobj FACNST 120 196 2 all
+13242 killhouse UnitedStates_House 3 CYCOM RHAD
+13242 killhouse Europeans_House 3 CYCOM RHAD
+13272 strikeobj FAWEAP 140 141 2 all
+13302 killhouse Chinese_House 3 CYCOM RHAD
+13362 killhouse UnitedStates_House 3 CYCOM RHAD
+13362 killhouse Europeans_House 3 CYCOM RHAD
+13422 killhouse Guild3_House 3 CYCOM RHAD
+13482 killhouse UnitedStates_House 3 CYCOM RHAD
+13482 killhouse Chinese_House 3 CYCOM RHAD
+13482 killhouse Europeans_House 3 CYCOM RHAD
+13542 killhouse Guild3_House 3 CYCOM RHAD
+13602 killhouse Guild3_House 3 CYCOM RHAD
+13602 killhouse Chinese_House 3 CYCOM RHAD
+13602 killhouse UnitedStates_House 3 CYCOM RHAD
+13602 killhouse Europeans_House 3 CYCOM RHAD
+13722 killhouse Guild3_House 3 CYCOM RHAD
+13722 killhouse UnitedStates_House 3 CYCOM RHAD
+13722 killhouse Europeans_House 3 CYCOM RHAD
+13722 strikeobj FAWEAP 140 141 2 all
+13782 killhouse Guild3_House 3 CYCOM RHAD
+13782 killhouse USSR_House 3 CYCOM RHAD
+13782 killhouse Chinese_House 3 CYCOM RHAD
+13782 killhouse UnitedStates_House 3 CYCOM RHAD
+13812 strikeobj FABARR 132 144 2 all
+13842 killhouse Guild3_House 3 CYCOM RHAD
+13842 killhouse Europeans_House 3 CYCOM RHAD
+13902 killhouse UnitedStates_House 3 CYCOM RHAD
+13962 killhouse UnitedStates_House 3 CYCOM RHAD
+13962 killhouse Chinese_House 3 CYCOM RHAD
+13962 killhouse Europeans_House 3 CYCOM RHAD
+14022 killhouse Guild3_House 3 CYCOM RHAD
+14022 killhouse UnitedStates_House 3 CYCOM RHAD
+14022 killhouse Europeans_House 3 CYCOM RHAD
+14082 killhouse Guild3_House 3 CYCOM RHAD
+14082 strikeobj FAWEAP 138 158 2 all
+14142 killhouse Guild3_House 3 CYCOM RHAD
+14142 killhouse Chinese_House 3 CYCOM RHAD
+14142 killhouse UnitedStates_House 3 CYCOM RHAD
+14142 killhouse Europeans_House 3 CYCOM RHAD
+14202 killhouse Guild3_House 3 CYCOM RHAD
+14262 killhouse UnitedStates_House 3 CYCOM RHAD
+14262 killhouse Europeans_House 3 CYCOM RHAD
+14352 strikeobj FABARR 126 158 2 all
+14382 killhouse UnitedStates_House 3 CYCOM RHAD
+14382 killhouse Europeans_House 3 CYCOM RHAD
+14502 killhouse UnitedStates_House 3 CYCOM RHAD
+14502 killhouse Europeans_House 3 CYCOM RHAD
+14562 killhouse Guild3_House 3 CYCOM
+14622 killhouse UnitedStates_House 3 CYCOM
+14622 killhouse Europeans_House 3 CYCOM
+14622 killhouse Chinese_House 3 CYCOM
+14622 strikeobj FACNST 120 111 2 all
+14682 killhouse USSR_House 3 CYCOM
+14682 killhouse UnitedStates_House 3 CYCOM
+14742 killhouse Europeans_House 3 CYCOM
+14742 killhouse Chinese_House 3 CYCOM
+14742 killhouse USSR_House 3 CYCOM
+14802 killhouse UnitedStates_House 3 CYCOM
+14862 killhouse Europeans_House 3 CYCOM
+14862 killhouse Chinese_House 3 CYCOM
+14862 killhouse Guild3_House 3 CYCOM
+14892 strikeobj NAHAND 108 111 2 all
+14922 killhouse UnitedStates_House 3 CYCOM
+14922 killhouse Europeans_House 3 CYCOM
+14982 killhouse Guild1_House 3 CYCOM
+14983 waittrigger 01000553 3056
+14984 waittrigger 01000555 3225
+14985 waittrigger 01000557 3225
+14986 waittrigger 01000559 3225
+14987 waittrigger 01000561 3225
+14988 waittrigger 01000563 3270
+14989 waittrigger 01000567 3300
+17989 quit

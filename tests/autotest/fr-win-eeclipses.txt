@@ -1,0 +1,756 @@
+; Epsilon 25: LUNAR ECLIPSE [EECLIPSES] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-eeclipses.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EECLIPSES.MAP -Campaign -Width 640 -Height 480 -Seconds 850 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000268 near frame 26006, with no "wait timed out".
+0 requirefile EECLIPSES.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+840 select GRND
+840 command DeployObject
+840 strikeobj NAIRON 245 161 2 all
+1020 killhouse USSR_House 3
+1080 killhouse USSR_House 3
+1140 killhouse Latin_House 3
+1140 select GRND
+1140 command DeployObject
+1200 killhouse Latin_House 3
+1260 killhouse Latin_House 3
+1260 killhouse USSR_House 3
+1290 strikeobj NAIRON 245 161 2 all
+1320 killhouse USSR_House 3
+1380 killhouse Latin_House 3
+1380 killhouse USSR_House 3
+1440 killhouse Latin_House 3
+1440 killhouse USSR_House 3
+1440 select GRND
+1440 command DeployObject
+1500 killhouse Latin_House 3
+1620 killhouse Latin_House 3
+1620 killhouse USSR_House 3
+1650 strikeobj NAIRON 204 177 2 all
+1680 killhouse Latin_House 3
+1740 killhouse Latin_House 3
+1740 select GRND
+1740 command DeployObject
+1980 killhouse Latin_House 3
+2040 killhouse Latin_House 3
+2040 killhouse USSR_House 3
+2040 select GRND
+2040 command DeployObject
+2100 killhouse USSR_House 3
+2100 strikeobj NAIRON 204 177 2 all
+2160 killhouse USSR_House 3
+2220 killhouse USSR_House 3
+2280 killhouse USSR_House 3
+2280 killhouse Latin_House 3
+2340 killhouse USSR_House 3
+2340 select GRND
+2340 command DeployObject
+2400 killhouse USSR_House 3
+2460 killhouse USSR_House 3
+2460 killhouse Latin_House 3
+2460 strikeobj NAIRON 180 154 2 all
+2520 killhouse USSR_House 3
+2640 killhouse USSR_House 3
+2640 select GRND
+2640 command DeployObject
+2700 killhouse USSR_House 3
+2760 killhouse USSR_House 3
+2820 killhouse USSR_House 3
+2910 strikeobj NAIRON 180 154 2 all
+2940 killhouse USSR_House 3
+2940 select GRND
+2940 command DeployObject
+3060 killhouse Latin_House 3
+3120 killhouse USSR_House 3
+3120 killhouse Latin_House 3
+3180 killhouse USSR_House 3
+3240 killhouse USSR_House 3
+3240 select GRND
+3240 command DeployObject
+3270 strikeobj NAIRON 88 139 2 all
+3300 killhouse USSR_House 3
+3300 killhouse Latin_House 3
+3360 killhouse USSR_House 3
+3360 killhouse Latin_House 3
+3420 killhouse USSR_House 3
+3420 killhouse Chinese_House 3
+3480 killhouse USSR_House 3
+3540 killhouse USSR_House 3
+3540 killhouse Chinese_House 3
+3540 killhouse Latin_House 3
+3540 select GRND
+3540 command DeployObject
+3600 killhouse USSR_House 3
+3660 killhouse USSR_House 3
+3720 killhouse USSR_House 3
+3720 strikeobj NAIRON 88 139 2 all
+3780 killhouse USSR_House 3
+3780 killhouse Latin_House 3
+3840 killhouse USSR_House 3
+3840 select GRND
+3840 command DeployObject
+3900 killhouse USSR_House 3
+3900 killhouse Latin_House 3
+3960 killhouse USSR_House 3
+4020 killhouse USSR_House 3
+4080 killhouse USSR_House 3
+4080 killhouse Latin_House 3
+4140 killhouse USSR_House 3
+4140 select GRND
+4140 command DeployObject
+4170 strikeobj NAIRON 88 139 2 all
+4200 killhouse USSR_House 3
+4260 killhouse USSR_House 3
+4320 killhouse USSR_House 3
+4380 killhouse USSR_House 3
+4440 select GRND
+4440 command DeployObject
+4500 killhouse USSR_House 3
+4560 killhouse USSR_House 3
+4620 strikeobj NAIRON 116 261 2 all
+4740 select GRND
+4740 command DeployObject
+4800 killhouse USSR_House 3
+4800 killhouse Latin_House 3
+4860 killhouse USSR_House 3
+4920 killhouse USSR_House 3
+4920 killhouse Latin_House 3
+4980 killhouse USSR_House 3
+5040 killhouse USSR_House 3
+5040 select GRND
+5040 command DeployObject
+5070 strikeobj NAIRON 116 261 2 all
+5100 killhouse USSR_House 3
+5160 killhouse USSR_House 3
+5220 killhouse USSR_House 3
+5280 killhouse USSR_House 3
+5280 killhouse Latin_House 3
+5340 killhouse USSR_House 3
+5340 select GRND
+5340 command DeployObject
+5400 killhouse USSR_House 3
+5400 killhouse Latin_House 3
+5460 killhouse USSR_House 3
+5520 killhouse USSR_House 3
+5520 strikeobj NAIRON 116 261 2 all
+5580 killhouse USSR_House 3
+5640 killhouse USSR_House 3
+5640 killhouse Chinese_House 3
+5640 killhouse Latin_House 3
+5640 select GRND
+5640 command DeployObject
+5700 killhouse Chinese_House 3
+5760 killhouse Chinese_House 3
+5880 killhouse USSR_House 3
+5880 killhouse Chinese_House 3
+5940 killhouse Chinese_House 3
+5940 select GRND
+5940 command DeployObject
+5970 strikeobj NAIRON 116 261 2 all
+6000 killhouse USSR_House 3
+6001 waittrigger 01000133 3005
+6056 killhouse USSR_House 3
+6056 killhouse Chinese_House 3
+6056 killhouse Latin_House 3
+6056 move MWF 149 158
+6056 move MIND 149 158
+6056 move TELE 149 158
+6056 move BRUTE 149 158
+6056 move DEVOD 149 158
+6056 move DUNE 149 158
+6056 move YAHCR 149 158
+6056 move LTNK 149 158
+6056 move STALKER 149 158
+6056 move DEVO 149 158
+6056 move YENGINEER 149 158
+6056 move SMIN 149 158
+6116 killhouse USSR_House 3
+6176 killhouse Chinese_House 3
+6236 killhouse USSR_House 3
+6236 select GRND
+6236 command DeployObject
+6536 select GRND
+6536 command DeployObject
+6537 waittrigger 01000135 3100
+6557 killhouse USSR_House 3
+6557 killhouse Latin_House 3
+6587 strikeobj NAMISL2 156 139 2 all
+6617 killhouse Latin_House 3
+6677 killhouse USSR_House 3
+6737 select GRND
+6737 command DeployObject
+6738 waittrigger 01000139 3025
+6773 killhouse Latin_House 3
+6833 killhouse USSR_House 3
+6893 killhouse USSR_House 3
+6893 killhouse Latin_House 3
+6953 killhouse USSR_House 3
+6953 killhouse Latin_House 3
+7013 killhouse USSR_House 3
+7013 killhouse Latin_House 3
+7013 select GRND
+7013 command DeployObject
+7013 strikeobj NAMISL2 156 139 2 all
+7073 killhouse USSR_House 3
+7073 killhouse Latin_House 3
+7103 strikeobj NAMISL2 156 129 2 all
+7133 killhouse USSR_House 3
+7133 killhouse Latin_House 3
+7193 killhouse USSR_House 3
+7253 killhouse USSR_House 3
+7313 killhouse USSR_House 3
+7313 killhouse Latin_House 3
+7313 select GRND
+7313 command DeployObject
+7373 strikeobj NAMISL2 137 139 2 all
+7433 killhouse USSR_House 3
+7613 select GRND
+7613 command DeployObject
+7673 killhouse Latin_House 3
+7793 killhouse USSR_House 3
+7793 killhouse Chinese_House 3
+7823 strikeobj NAMISL2 137 139 2 all
+7853 killhouse Chinese_House 3
+7913 killhouse Chinese_House 3
+7913 select GRND
+7913 command DeployObject
+7913 strikeobj NAMISL2 137 129 2 all
+7973 killhouse USSR_House 3
+7974 waittrigger 01000323 3102
+7992 killhouse USSR_House 3
+8082 strikeobj NAPOWR 140 232 2 all
+8112 killhouse Chinese_House 3
+8112 select GRND
+8112 command DeployObject
+8172 killhouse Latin_House 3
+8232 killhouse USSR_House 3
+8232 killhouse Chinese_House 3
+8292 killhouse USSR_House 3
+8292 killhouse Chinese_House 3
+8292 killhouse Latin_House 3
+8352 killhouse Chinese_House 3
+8412 killhouse Chinese_House 3
+8412 select GRND
+8412 command DeployObject
+8532 strikeobj NAPOWR 140 232 2 all
+8592 killhouse Chinese_House 3
+8652 killhouse Chinese_House 3
+8712 killhouse USSR_House 3
+8712 killhouse Chinese_House 3
+8712 select GRND
+8712 command DeployObject
+8772 killhouse Chinese_House 3
+8832 killhouse USSR_House 3
+8832 killhouse Chinese_House 3
+8892 killhouse USSR_House 3
+8892 killhouse Chinese_House 3
+8892 killhouse Latin_House 3
+8982 strikeobj NAPOWR 140 232 2 all
+9012 killhouse Chinese_House 3
+9012 select GRND
+9012 command DeployObject
+9162 strikeobj TESLA 202 178 2 all
+9192 killhouse USSR_House 3
+9192 killhouse Chinese_House 3
+9252 killhouse Chinese_House 3
+9312 select GRND
+9312 command DeployObject
+9372 killhouse Chinese_House 3
+9432 strikeobj NAHAMM 202 144 2 all
+9552 killhouse Chinese_House 3
+9612 select GRND
+9612 command DeployObject
+9672 killhouse Latin_House 3
+9702 strikeobj NAFLAK 203 140 2 all
+9732 killhouse Chinese_House 3
+9852 killhouse USSR_House 3
+9852 killhouse Latin_House 3
+9912 killhouse USSR_House 3
+9912 killhouse Chinese_House 3
+9912 select GRND
+9912 command DeployObject
+9972 strikeobj NAGRUM 202 137 2 all
+10032 killhouse Latin_House 3
+10152 killhouse Chinese_House 3
+10212 killhouse Latin_House 3
+10212 select GRND
+10212 command DeployObject
+10242 strikeobj TESLA 201 127 2 all
+10392 killhouse Chinese_House 3
+10452 killhouse Chinese_House 3
+10512 select GRND
+10512 command DeployObject
+10512 strikeobj NASCOM 190 138 2 all
+10572 killhouse USSR_House 3
+10572 killhouse Chinese_House 3
+10572 killhouse Latin_House 3
+10752 killhouse Chinese_House 3
+10752 killhouse Latin_House 3
+10782 strikeobj NAFLAK 204 122 2 all
+10812 killhouse Chinese_House 3
+10812 select GRND
+10812 command DeployObject
+10872 killhouse Chinese_House 3
+10932 killhouse USSR_House 3
+10932 killhouse Latin_House 3
+11052 killhouse USSR_House 3
+11052 killhouse Chinese_House 3
+11052 killhouse Latin_House 3
+11052 strikeobj TESLA 188 126 2 all
+11112 killhouse USSR_House 3
+11112 select GRND
+11112 command DeployObject
+11232 killhouse USSR_House 3
+11232 killhouse Chinese_House 3
+11232 killhouse Latin_House 3
+11292 killhouse Chinese_House 3
+11292 killhouse Latin_House 3
+11322 strikeobj YAHADE 183 125 2 all
+11352 killhouse USSR_House 3
+11352 killhouse Latin_House 3
+11412 killhouse USSR_House 3
+11412 killhouse Chinese_House 3
+11412 select GRND
+11412 command DeployObject
+11472 killhouse Latin_House 3
+11532 killhouse USSR_House 3
+11592 strikeobj YAGGUN 181 133 2 all
+11652 killhouse USSR_House 3
+11712 killhouse USSR_House 3
+11712 select GRND
+11712 command DeployObject
+11772 killhouse Chinese_House 3
+11832 killhouse USSR_House 3
+11832 killhouse Chinese_House 3
+11862 strikeobj YABRCK 178 130 2 all
+11952 killhouse USSR_House 3
+12012 killhouse USSR_House 3
+12012 select GRND
+12012 command DeployObject
+12132 killhouse USSR_House 3
+12132 strikeobj YAPOWR 179 121 2 all
+12192 killhouse Chinese_House 3
+12252 killhouse Chinese_House 3
+12312 select GRND
+12312 command DeployObject
+12402 strikeobj YAPOWR 176 121 2 all
+12432 killhouse Chinese_House 3
+12492 killhouse Chinese_House 3
+12612 killhouse USSR_House 3
+12612 select GRND
+12612 command DeployObject
+12672 killhouse Latin_House 3
+12672 strikeobj TESLA 172 139 2 all
+12732 killhouse Chinese_House 3
+12732 killhouse Latin_House 3
+12792 killhouse Chinese_House 3
+12792 killhouse Latin_House 3
+12852 killhouse Latin_House 3
+12912 select GRND
+12912 command DeployObject
+12942 strikeobj NALASR 174 146 2 all
+12972 killhouse Latin_House 3
+13092 killhouse Chinese_House 3
+13152 killhouse Chinese_House 3
+13212 select GRND
+13212 command DeployObject
+13212 strikeobj TESLA 179 151 2 all
+13272 killhouse USSR_House 3
+13272 killhouse Chinese_House 3
+13482 strikeobj NADRON 172 154 2 all
+13512 killhouse Chinese_House 3
+13512 select GRND
+13512 command DeployObject
+13572 killhouse Latin_House 3
+13632 killhouse Chinese_House 3
+13752 strikeobj TESLA 179 158 2 all
+13812 select GRND
+13812 command DeployObject
+13932 killhouse USSR_House 3
+13932 killhouse Latin_House 3
+13992 killhouse USSR_House 3
+14022 strikeobj NARADR 176 162 2 all
+14052 killhouse USSR_House 3
+14112 killhouse USSR_House 3
+14112 killhouse Chinese_House 3
+14112 select GRND
+14112 command DeployObject
+14172 killhouse USSR_House 3
+14172 killhouse Latin_House 3
+14232 killhouse USSR_House 3
+14292 killhouse USSR_House 3
+14292 killhouse Chinese_House 3
+14292 killhouse Latin_House 3
+14292 strikeobj NAFLAK 185 164 2 all
+14352 killhouse USSR_House 3
+14352 killhouse Chinese_House 3
+14412 killhouse USSR_House 3
+14412 select GRND
+14412 command DeployObject
+14472 killhouse USSR_House 3
+14472 killhouse Chinese_House 3
+14532 killhouse USSR_House 3
+14532 killhouse Chinese_House 3
+14562 strikeobj NACLON2 189 153 2 all
+14592 killhouse USSR_House 3
+14652 killhouse USSR_House 3
+14712 killhouse USSR_House 3
+14712 select GRND
+14712 command DeployObject
+14772 killhouse USSR_House 3
+14772 killhouse Chinese_House 3
+14832 killhouse USSR_House 3
+14832 strikeobj NAGRUM 194 162 2 all
+14892 killhouse USSR_House 3
+14952 killhouse USSR_House 3
+15012 killhouse USSR_House 3
+15012 select GRND
+15012 command DeployObject
+15072 killhouse Chinese_House 3
+15072 killhouse USSR_House 3
+15102 strikeobj NAHAMM 197 176 2 all
+15132 killhouse Chinese_House 3
+15132 killhouse USSR_House 3
+15192 killhouse USSR_House 3
+15252 killhouse USSR_House 3
+15312 select GRND
+15312 command DeployObject
+15372 killhouse Chinese_House 3
+15372 killhouse USSR_House 3
+15372 strikeobj NARADR 205 172 2 all
+15432 killhouse Chinese_House 3
+15432 killhouse Latin_House 3
+15432 killhouse USSR_House 3
+15492 killhouse Chinese_House 3
+15492 killhouse USSR_House 3
+15552 killhouse Latin_House 3
+15612 killhouse USSR_House 3
+15612 select GRND
+15612 command DeployObject
+15613 waittrigger 01000141 3025
+15618 strikeobj TESLA 179 151 2 all
+15648 killhouse USSR_House 3
+15708 killhouse Latin_House 3
+15768 killhouse Chinese_House 3
+15768 killhouse Latin_House 3
+15828 killhouse Latin_House 3
+15828 killhouse USSR_House 3
+15829 waittrigger 01000143 3010
+15879 killhouse Chinese_House 3
+15879 select GRND
+15879 command DeployObject
+15879 strikeobj NAHOSP 166 152 2 all
+15939 killhouse USSR_House 3
+15999 killhouse Chinese_House 3
+16059 killhouse Chinese_House 3
+16119 killhouse Chinese_House 3
+16119 killhouse USSR_House 3
+16120 waittrigger 01000147 3010
+16140 strikeobj NALASR 162 146 2 all
+16170 select GRND
+16170 command DeployObject
+16230 killhouse Chinese_House 3
+16350 killhouse Chinese_House 3
+16350 killhouse USSR_House 3
+16410 killhouse Chinese_House 3
+16410 strikeobj NAFIST 163 161 2 all
+16470 killhouse Chinese_House 3
+16470 killhouse USSR_House 3
+16470 select GRND
+16470 command DeployObject
+16530 killhouse Chinese_House 3
+16531 waittrigger 01000149 3040
+16551 killhouse Chinese_House 3
+16551 killhouse USSR_House 3
+16611 killhouse USSR_House 3
+16641 strikeobj NALASR 162 146 2 all
+16731 select GRND
+16731 command DeployObject
+16732 waittrigger 01000151 3025
+16767 killhouse Chinese_House 3
+16827 killhouse USSR_House 3
+16887 strikeobj NALASR 159 163 2 all
+16888 waittrigger 01000153 3070
+16938 killhouse USSR_House 3
+16938 select GRND
+16938 command DeployObject
+16998 killhouse Latin_House 3
+17058 killhouse Chinese_House 3
+17058 killhouse Latin_House 3
+17058 killhouse USSR_House 3
+17088 strikeobj NAPOWR 155 158 2 all
+17089 waittrigger 01000155 3025
+17094 killhouse Latin_House 3
+17154 killhouse USSR_House 3
+17214 killhouse Chinese_House 3
+17214 select GRND
+17214 command DeployObject
+17274 killhouse Chinese_House 3
+17275 waittrigger 01000159 3040
+17295 killhouse Chinese_House 3
+17295 strikeobj NAPOWR 155 164 2 all
+17355 killhouse USSR_House 3
+17415 killhouse USSR_House 3
+17475 select GRND
+17475 command DeployObject
+17476 waittrigger 01000161 3025
+17511 killhouse USSR_House 3
+17541 strikeobj NAPOWR 151 158 2 all
+17571 killhouse USSR_House 3
+17631 killhouse Chinese_House 3
+17631 killhouse Latin_House 3
+17631 killhouse USSR_House 3
+17691 killhouse Chinese_House 3
+17691 killhouse USSR_House 3
+17692 waittrigger 01000163 3010
+17742 killhouse Chinese_House 3
+17742 killhouse USSR_House 3
+17742 select GRND
+17742 command DeployObject
+17802 killhouse USSR_House 3
+17802 strikeobj TESLA 150 152 2 all
+17862 killhouse USSR_House 3
+17863 waittrigger 01000165 3055
+17868 killhouse USSR_House 3
+17928 killhouse Chinese_House 3
+17928 killhouse USSR_House 3
+17928 fire PsychicBeaconSpecial 160 155
+17988 killhouse USSR_House 3
+17988 select GRND
+17988 command DeployObject
+18018 strikeobj NAPOWR 151 164 2 all
+18048 killhouse Chinese_House 3
+18048 killhouse USSR_House 3
+18108 killhouse Chinese_House 3
+18108 killhouse USSR_House 3
+18168 killhouse USSR_House 3
+18288 killhouse USSR_House 3
+18288 select GRND
+18288 command DeployObject
+18288 fire PsychicBeaconSpecial 160 157
+18288 strikeobj NAFLAK 151 145 2 all
+18348 killhouse USSR_House 3
+18408 killhouse USSR_House 3
+18558 strikeobj NANRCT 153 171 2 all
+18588 killhouse USSR_House 3
+18588 select GRND
+18588 command DeployObject
+18648 killhouse USSR_House 3
+18648 fire PsychicBeaconSpecial 158 155
+18768 killhouse USSR_House 3
+18828 strikeobj NALASR 162 146 2 all
+18888 killhouse USSR_House 3
+18888 select GRND
+18888 command DeployObject
+18948 killhouse Chinese_House 3
+19008 killhouse Chinese_House 3
+19008 killhouse USSR_House 3
+19008 fire PsychicBeaconSpecial 161 151
+19068 killhouse Chinese_House 3
+19068 killhouse USSR_House 3
+19098 strikeobj NAFLAK 151 140 2 all
+19128 killhouse USSR_House 3
+19188 select GRND
+19188 command DeployObject
+19248 killhouse Chinese_House 3
+19248 killhouse USSR_House 3
+19308 killhouse Chinese_House 3
+19368 killhouse Latin_House 3
+19368 killhouse Chinese_House 3
+19368 killhouse USSR_House 3
+19368 fire PsychicBeaconSpecial 156 154
+19368 strikeobj TESLA 143 159 2 all
+19428 killhouse Latin_House 3
+19488 killhouse Latin_House 3
+19488 killhouse Chinese_House 3
+19488 killhouse USSR_House 3
+19488 select GRND
+19488 command DeployObject
+19548 killhouse Latin_House 3
+19548 killhouse Chinese_House 3
+19548 killhouse USSR_House 3
+19608 killhouse Latin_House 3
+19638 strikeobj NAFLAK 139 159 2 all
+19668 killhouse Latin_House 3
+19728 killhouse Latin_House 3
+19728 killhouse Chinese_House 3
+19728 killhouse USSR_House 3
+19728 fire PsychicBeaconSpecial 147 156
+19788 killhouse Latin_House 3
+19788 killhouse USSR_House 3
+19788 select GRND
+19788 command DeployObject
+19848 killhouse Latin_House 3
+19848 killhouse USSR_House 3
+19908 killhouse Chinese_House 3
+19908 killhouse Latin_House 3
+19908 strikeobj NAFLAK 135 159 2 all
+19968 killhouse Latin_House 3
+19968 killhouse USSR_House 3
+20028 killhouse Latin_House 3
+20028 killhouse USSR_House 3
+20088 killhouse Chinese_House 3
+20088 select GRND
+20088 command DeployObject
+20088 fire PsychicBeaconSpecial 143 162
+20148 killhouse Chinese_House 3
+20148 killhouse USSR_House 3
+20178 strikeobj TESLA 149 146 2 all
+20268 killhouse USSR_House 3
+20328 killhouse Latin_House 3
+20388 killhouse Latin_House 3
+20388 killhouse Chinese_House 3
+20388 select GRND
+20388 command DeployObject
+20448 killhouse Chinese_House 3
+20448 killhouse USSR_House 3
+20448 fire PsychicBeaconSpecial 147 151
+20448 strikeobj NAFLAK 144 140 2 all
+20508 killhouse Latin_House 3
+20508 killhouse USSR_House 3
+20568 killhouse Latin_House 3
+20568 killhouse Chinese_House 3
+20568 killhouse USSR_House 3
+20628 killhouse USSR_House 3
+20688 killhouse USSR_House 3
+20688 select GRND
+20688 command DeployObject
+20718 strikeobj NALASR 133 146 2 all
+20748 killhouse Latin_House 3
+20748 killhouse Chinese_House 3
+20748 killhouse USSR_House 3
+20808 killhouse Latin_House 3
+20808 killhouse USSR_House 3
+20808 fire PsychicBeaconSpecial 143 149
+20868 killhouse USSR_House 3
+20928 killhouse Latin_House 3
+20928 killhouse USSR_House 3
+20988 killhouse USSR_House 3
+20988 select GRND
+20988 command DeployObject
+20988 strikeobj NAFLAK 144 131 2 all
+21048 killhouse Latin_House 3
+21048 killhouse USSR_House 3
+21108 killhouse USSR_House 3
+21168 killhouse USSR_House 3
+21168 fire PsychicBeaconSpecial 143 135
+21228 killhouse USSR_House 3
+21258 strikeobj NAFLAK 138 128 2 all
+21288 killhouse USSR_House 3
+21288 select GRND
+21288 command DeployObject
+21348 killhouse USSR_House 3
+21408 killhouse USSR_House 3
+21468 killhouse USSR_House 3
+21528 killhouse USSR_House 3
+21528 fire PsychicBeaconSpecial 141 140
+21528 strikeobj TESLA 128 140 2 all
+21588 killhouse Chinese_House 3
+21588 killhouse USSR_House 3
+21588 select GRND
+21588 command DeployObject
+21648 killhouse USSR_House 3
+21768 killhouse USSR_House 3
+21798 strikeobj NAFLAK 127 146 2 all
+21828 killhouse USSR_House 3
+21888 killhouse USSR_House 3
+21888 select GRND
+21888 command DeployObject
+21888 fire PsychicBeaconSpecial 135 137
+21948 killhouse USSR_House 3
+22008 killhouse USSR_House 3
+22068 killhouse USSR_House 3
+22068 strikeobj TESLA 135 127 2 all
+22188 killhouse Chinese_House 3
+22188 killhouse USSR_House 3
+22188 select GRND
+22188 command DeployObject
+22248 killhouse Chinese_House 3
+22248 fire PsychicBeaconSpecial 137 139
+22308 killhouse USSR_House 3
+22338 strikeobj NAHAMM 123 137 2 all
+22428 killhouse USSR_House 3
+22488 select GRND
+22488 command DeployObject
+22608 fire PsychicBeaconSpecial 135 132
+22608 strikeobj TESLA 133 122 2 all
+22728 killhouse USSR_House 3
+22788 select GRND
+22788 command DeployObject
+22848 killhouse USSR_House 3
+22878 strikeobj TESLA 138 122 2 all
+22968 killhouse USSR_House 3
+22968 fire PsychicBeaconSpecial 135 139
+23088 killhouse USSR_House 3
+23088 select GRND
+23088 command DeployObject
+23148 killhouse USSR_House 3
+23148 strikeobj NAEMPS 125 141 2 all
+23268 killhouse USSR_House 3
+23328 killhouse USSR_House 3
+23328 fire PsychicBeaconSpecial 135 140
+23388 killhouse USSR_House 3
+23388 select GRND
+23388 command DeployObject
+23418 strikeobj NAEMPS 131 121 2 all
+23448 killhouse Chinese_House 3
+23568 killhouse USSR_House 3
+23628 killhouse USSR_House 3
+23688 select GRND
+23688 command DeployObject
+23688 fire PsychicBeaconSpecial 134 133
+23688 strikeobj NALASR 143 121 2 all
+23748 killhouse USSR_House 3
+23928 killhouse USSR_House 3
+23958 strikeobj NAHAND 133 118 2 all
+23988 select GRND
+23988 command DeployObject
+24048 fire PsychicBeaconSpecial 138 125
+24108 killhouse USSR_House 3
+24228 killhouse USSR_House 3
+24228 strikeobj NAFLAK 139 115 2 all
+24288 killhouse Chinese_House 3
+24288 killhouse USSR_House 3
+24288 select GRND
+24288 command DeployObject
+24348 killhouse Chinese_House 3
+24348 killhouse USSR_House 3
+24408 killhouse Chinese_House 3
+24408 fire PsychicBeaconSpecial 139 115
+24468 killhouse USSR_House 3
+24498 strikeobj NANRCT 143 114 2 all
+24528 killhouse USSR_House 3
+24588 killhouse USSR_House 3
+24588 select GRND
+24588 command DeployObject
+24589 waittrigger 01000167 3101
+24608 killhouse USSR_House 3
+24668 killhouse USSR_House 3
+24668 strikeobj NAPOWR 141 111 2 all
+24728 killhouse Chinese_House 3
+24728 killhouse USSR_House 3
+24788 killhouse Chinese_House 3
+24788 killhouse USSR_House 3
+24788 select GRND
+24788 command DeployObject
+24848 killhouse Chinese_House 3
+24848 killhouse USSR_House 3
+24908 killhouse Chinese_House 3
+24908 killhouse USSR_House 3
+24938 strikeobj NAFLAK 148 114 2 all
+24939 waittrigger 01000171 3026
+24943 killhouse Chinese_House 3
+24943 killhouse USSR_House 3
+25003 killhouse USSR_House 3
+25063 killhouse USSR_House 3
+25063 select GRND
+25063 command DeployObject
+25123 killhouse Chinese_House 3
+25123 killhouse USSR_House 3
+25183 killhouse Chinese_House 3
+25183 strikeobj YAGNTC 146 108 2 all
+25184 waittrigger 01000268 3056
+28184 quit

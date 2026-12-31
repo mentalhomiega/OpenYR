@@ -1,0 +1,2405 @@
+; Foehn Rising Special Op: REFLECTION OF MAYA [FMOYE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fmoye.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FMOYE.MAP -Campaign -Width 640 -Height 480 -Seconds 3271 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CYCOM, LIBRA6, LIBRA7, LIBRA8, LIBRA9, UNDER.
+; CYCOM's health is set to 90 % where she has to enter a bunker that takes only the wounded.
+; Expected: "Game end: ... win" by 01000585 near frame 122866, with no "wait timed out".
+0 requirefile FMOYE.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+30 selectany CACRSS2 74 212
+8910 move CYCOM 238 114
+8940 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9000 forceshield CYCOM 200
+9000 forceshield UNDER 200
+9060 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9120 forceshield CYCOM 200
+9120 forceshield UNDER 200
+9120 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9120 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9240 forceshield CYCOM 200
+9240 forceshield UNDER 200
+9300 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9360 forceshield CYCOM 200
+9360 forceshield UNDER 200
+9360 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9420 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9480 forceshield CYCOM 200
+9480 forceshield UNDER 200
+9480 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9600 forceshield CYCOM 200
+9600 forceshield UNDER 200
+9660 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9720 forceshield CYCOM 200
+9720 forceshield UNDER 200
+9720 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9780 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9840 forceshield CYCOM 200
+9840 forceshield UNDER 200
+9900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+9960 forceshield CYCOM 200
+9960 forceshield UNDER 200
+9960 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10020 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10080 forceshield CYCOM 200
+10080 forceshield UNDER 200
+10080 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10140 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10200 forceshield CYCOM 200
+10200 forceshield UNDER 200
+10200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10320 forceshield CYCOM 200
+10320 forceshield UNDER 200
+10320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10440 forceshield CYCOM 200
+10440 forceshield UNDER 200
+10500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10560 forceshield CYCOM 200
+10560 forceshield UNDER 200
+10560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10620 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+10680 forceshield CYCOM 200
+10680 forceshield UNDER 200
+10800 forceshield CYCOM 200
+10800 forceshield UNDER 200
+11820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+11880 forceshield CYCOM 200
+12000 forceshield CYCOM 200
+12090 move CYCOM 286 164
+12120 forceshield CYCOM 200
+12240 forceshield CYCOM 200
+12240 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+12360 forceshield CYCOM 200
+12480 forceshield CYCOM 200
+12600 forceshield CYCOM 200
+12720 forceshield CYCOM 200
+12840 forceshield CYCOM 200
+12960 forceshield CYCOM 200
+13080 forceshield CYCOM 200
+13110 hurtany CYCOM 90
+13170 hurtany CYCOM 90
+13170 clickon CYCOM 285 165
+13230 hurtany CYCOM 90
+13290 hurtany CYCOM 90
+13320 forceshield CYCOM 200
+13350 hurtany CYCOM 90
+13410 hurtany CYCOM 90
+13440 forceshield CYCOM 200
+13470 hurtany CYCOM 90
+13500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+13530 hurtany CYCOM 90
+13530 move CYCOM 137 231
+13560 forceshield CYCOM 200
+13560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+13590 hurtany CYCOM 90
+13650 hurtany CYCOM 90
+13680 forceshield CYCOM 200
+13710 hurtany CYCOM 90
+13770 hurtany CYCOM 90
+13800 forceshield CYCOM 200
+13830 hurtany CYCOM 90
+13890 hurtany CYCOM 90
+13920 forceshield CYCOM 200
+13950 hurtany CYCOM 90
+14010 hurtany CYCOM 90
+14040 forceshield CYCOM 200
+14070 hurtany CYCOM 90
+14130 hurtany CYCOM 90
+14160 forceshield CYCOM 200
+14190 hurtany CYCOM 90
+14250 hurtany CYCOM 90
+14280 forceshield CYCOM 200
+14310 hurtany CYCOM 90
+14370 hurtany CYCOM 90
+14400 forceshield CYCOM 200
+14430 hurtany CYCOM 90
+14430 move CYCOM 297 252
+14490 hurtany CYCOM 90
+14520 forceshield CYCOM 200
+14550 hurtany CYCOM 90
+14640 forceshield CYCOM 200
+14760 forceshield CYCOM 200
+14880 forceshield CYCOM 200
+15000 forceshield CYCOM 200
+15060 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+15120 forceshield CYCOM 200
+15240 forceshield CYCOM 200
+15360 forceshield CYCOM 200
+15480 forceshield CYCOM 200
+15600 forceshield CYCOM 200
+15720 forceshield CYCOM 200
+15720 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+15780 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+15840 forceshield CYCOM 200
+15840 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+15900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+15960 forceshield CYCOM 200
+16080 forceshield CYCOM 200
+16140 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+16200 forceshield CYCOM 200
+16200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+16260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+16320 forceshield CYCOM 200
+16440 forceshield CYCOM 200
+16560 forceshield CYCOM 200
+16590 move CYCOM 271 243
+16680 forceshield CYCOM 200
+16800 forceshield CYCOM 200
+16920 forceshield CYCOM 200
+17040 forceshield CYCOM 200
+17160 forceshield CYCOM 200
+17220 move CYCOM 291 275
+17280 forceshield CYCOM 200
+17400 forceshield CYCOM 200
+17520 forceshield CYCOM 200
+17640 forceshield CYCOM 200
+17760 forceshield CYCOM 200
+17850 move CYCOM 137 229
+17880 forceshield CYCOM 200
+18000 forceshield CYCOM 200
+18120 forceshield CYCOM 200
+18240 forceshield CYCOM 200
+18360 forceshield CYCOM 200
+18480 forceshield CYCOM 200
+18480 move CYCOM 299 248
+18600 forceshield CYCOM 200
+18720 forceshield CYCOM 200
+18840 forceshield CYCOM 200
+18960 forceshield CYCOM 200
+19080 forceshield CYCOM 200
+19110 move CYCOM 273 239
+19200 forceshield CYCOM 200
+19320 forceshield CYCOM 200
+19320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+19440 forceshield CYCOM 200
+19560 forceshield CYCOM 200
+19680 forceshield CYCOM 200
+19740 move CYCOM 307 275
+19800 forceshield CYCOM 200
+19920 forceshield CYCOM 200
+20040 forceshield CYCOM 200
+20160 forceshield CYCOM 200
+20280 forceshield CYCOM 200
+20370 move CYCOM 299 250
+20400 forceshield CYCOM 200
+20520 forceshield CYCOM 200
+20640 forceshield CYCOM 200
+20760 forceshield CYCOM 200
+20880 forceshield CYCOM 200
+21000 forceshield CYCOM 200
+21000 move CYCOM 293 271
+21120 forceshield CYCOM 200
+21240 forceshield CYCOM 200
+21360 forceshield CYCOM 200
+21480 forceshield CYCOM 200
+21600 forceshield CYCOM 200
+21720 forceshield CYCOM 200
+21840 forceshield CYCOM 200
+21900 move CYCOM 137 230
+21960 forceshield CYCOM 200
+22080 forceshield CYCOM 200
+22200 forceshield CYCOM 200
+22320 forceshield CYCOM 200
+22440 forceshield CYCOM 200
+22530 move CYCOM 296 252
+22560 forceshield CYCOM 200
+22680 forceshield CYCOM 200
+22800 forceshield CYCOM 200
+22920 forceshield CYCOM 200
+23040 forceshield CYCOM 200
+23160 forceshield CYCOM 200
+23160 move CYCOM 275 239
+23280 forceshield CYCOM 200
+23400 forceshield CYCOM 200
+23520 forceshield CYCOM 200
+23640 forceshield CYCOM 200
+23760 forceshield CYCOM 200
+23790 move CYCOM 295 271
+23880 forceshield CYCOM 200
+24000 forceshield CYCOM 200
+24120 forceshield CYCOM 200
+24240 forceshield CYCOM 200
+24360 forceshield CYCOM 200
+24420 move CYCOM 308 272
+24480 forceshield CYCOM 200
+24600 forceshield CYCOM 200
+24720 forceshield CYCOM 200
+24840 forceshield CYCOM 200
+24960 forceshield CYCOM 200
+25080 forceshield CYCOM 200
+25200 forceshield CYCOM 200
+25320 forceshield CYCOM 200
+25440 forceshield CYCOM 200
+25560 forceshield CYCOM 200
+25590 move CYCOM 216 35
+25680 forceshield CYCOM 200
+25800 forceshield CYCOM 200
+25920 forceshield CYCOM 200
+26040 forceshield CYCOM 200
+26160 forceshield CYCOM 200
+26280 forceshield CYCOM 200
+26400 forceshield CYCOM 200
+26520 forceshield CYCOM 200
+26640 forceshield CYCOM 200
+26760 forceshield CYCOM 200
+26820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+26880 forceshield CYCOM 200
+27000 forceshield CYCOM 200
+27120 forceshield CYCOM 200
+27240 forceshield CYCOM 200
+27360 forceshield CYCOM 200
+27480 forceshield CYCOM 200
+27600 forceshield CYCOM 200
+27720 forceshield CYCOM 200
+27720 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+27840 forceshield CYCOM 200
+27840 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+27900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+27960 forceshield CYCOM 200
+27960 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28020 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28080 forceshield CYCOM 200
+28080 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28200 forceshield CYCOM 200
+28320 forceshield CYCOM 200
+28440 forceshield CYCOM 200
+28500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28560 forceshield CYCOM 200
+28560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28680 forceshield CYCOM 200
+28740 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28800 forceshield CYCOM 200
+28800 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28860 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+28920 forceshield CYCOM 200
+28980 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29040 forceshield CYCOM 200
+29100 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29160 forceshield CYCOM 200
+29220 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29280 forceshield CYCOM 200
+29340 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29400 forceshield CYCOM 200
+29400 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29460 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+29460 move CYCOM 137 231
+29520 forceshield CYCOM 200
+29520 forceshield UNDER 200
+29640 forceshield CYCOM 200
+29640 forceshield UNDER 200
+29760 forceshield CYCOM 200
+29760 forceshield UNDER 200
+29790 forceattack CYCOM 214 28 control
+29880 forceshield CYCOM 200
+29880 forceshield UNDER 200
+30000 forceshield CYCOM 200
+30000 forceshield UNDER 200
+30030 forceattack CYCOM 214 29 control
+30120 forceshield CYCOM 200
+30120 forceshield UNDER 200
+30240 forceshield CYCOM 200
+30240 forceshield UNDER 200
+30300 forceattack CYCOM 213 28 control
+30360 forceshield CYCOM 200
+30360 forceshield UNDER 200
+30480 forceshield CYCOM 200
+30480 forceshield UNDER 200
+30600 forceattack CYCOM 213 29 control
+30600 forceshield CYCOM 200
+30600 forceshield UNDER 200
+30720 forceshield CYCOM 200
+30720 forceshield UNDER 200
+30840 forceshield CYCOM 200
+30840 forceshield UNDER 200
+30900 forceattack CYCOM 213 30 control
+30960 forceshield CYCOM 200
+30960 forceshield UNDER 200
+31080 forceshield CYCOM 200
+31080 forceshield UNDER 200
+31200 forceshield CYCOM 200
+31200 forceshield UNDER 200
+31230 move UNDER 217 29
+31260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+31320 forceshield CYCOM 200
+31320 forceshield UNDER 200
+31440 forceshield CYCOM 200
+31440 forceshield UNDER 200
+31560 forceshield CYCOM 200
+31560 forceshield UNDER 200
+31620 forceattack CYCOM 194 24 control
+31680 forceshield CYCOM 200
+31680 forceshield UNDER 200
+31800 forceshield CYCOM 200
+31800 forceshield UNDER 200
+31920 forceshield CYCOM 200
+31920 forceshield UNDER 200
+31920 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+31980 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+32040 forceattack CYCOM 194 24 control
+32040 forceshield CYCOM 200
+32040 forceshield UNDER 200
+32100 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+32100 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+32160 forceshield CYCOM 200
+32160 forceshield UNDER 200
+32280 forceshield CYCOM 200
+32280 forceshield UNDER 200
+32400 forceshield CYCOM 200
+32400 forceshield UNDER 200
+32430 forceattack CYCOM 194 24 control
+32520 forceshield CYCOM 200
+32520 forceshield UNDER 200
+32640 forceshield CYCOM 200
+32640 forceshield UNDER 200
+32760 forceshield CYCOM 200
+32760 forceshield UNDER 200
+32820 forceattack CYCOM 194 24 control
+32880 forceshield CYCOM 200
+32880 forceshield UNDER 200
+33000 forceshield CYCOM 200
+33000 forceshield UNDER 200
+33120 forceshield CYCOM 200
+33120 forceshield UNDER 200
+33240 forceattack CYCOM 194 24 control
+33240 forceshield CYCOM 200
+33240 forceshield UNDER 200
+33360 forceshield CYCOM 200
+33360 forceshield UNDER 200
+33480 forceshield CYCOM 200
+33480 forceshield UNDER 200
+33600 forceshield CYCOM 200
+33600 forceshield UNDER 200
+33630 forceattack CYCOM 194 24 control
+33720 forceshield CYCOM 200
+33720 forceshield UNDER 200
+33840 forceshield CYCOM 200
+33840 forceshield UNDER 200
+33960 forceshield CYCOM 200
+33960 forceshield UNDER 200
+34020 forceattack CYCOM 194 24 control
+34080 forceshield CYCOM 200
+34080 forceshield UNDER 200
+34200 forceshield CYCOM 200
+34200 forceshield UNDER 200
+34320 forceshield CYCOM 200
+34320 forceshield UNDER 200
+34320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+34440 forceattack CYCOM 194 24 control
+34440 forceshield CYCOM 200
+34440 forceshield UNDER 200
+34560 forceshield CYCOM 200
+34560 forceshield UNDER 200
+34680 forceshield CYCOM 200
+34680 forceshield UNDER 200
+34800 forceshield CYCOM 200
+34800 forceshield UNDER 200
+34830 forceattack CYCOM 194 24 control
+34920 forceshield CYCOM 200
+34920 forceshield UNDER 200
+35040 forceshield CYCOM 200
+35040 forceshield UNDER 200
+35160 forceshield CYCOM 200
+35160 forceshield UNDER 200
+35220 forceattack CYCOM 194 24 control
+35280 forceshield CYCOM 200
+35280 forceshield UNDER 200
+35400 forceshield CYCOM 200
+35400 forceshield UNDER 200
+35520 forceshield CYCOM 200
+35520 forceshield UNDER 200
+35640 forceattack CYCOM 194 24 control
+35640 forceshield CYCOM 200
+35640 forceshield UNDER 200
+35760 forceshield CYCOM 200
+35760 forceshield UNDER 200
+35880 forceshield CYCOM 200
+35880 forceshield UNDER 200
+36000 forceshield CYCOM 200
+36000 forceshield UNDER 200
+36030 forceattack CYCOM 194 24 control
+36120 forceshield CYCOM 200
+36120 forceshield UNDER 200
+36240 forceshield CYCOM 200
+36240 forceshield UNDER 200
+36360 forceshield CYCOM 200
+36360 forceshield UNDER 200
+36420 forceattack CYCOM 284 90 control
+36480 forceshield CYCOM 200
+36480 forceshield UNDER 200
+36600 forceshield CYCOM 200
+36600 forceshield UNDER 200
+36840 forceattack CYCOM 284 90 control
+36840 forceshield CYCOM 200
+36840 forceshield UNDER 200
+36960 forceshield CYCOM 200
+36960 forceshield UNDER 200
+37080 forceshield CYCOM 200
+37080 forceshield UNDER 200
+37200 forceshield CYCOM 200
+37200 forceshield UNDER 200
+37230 forceattack CYCOM 284 90 control
+37320 forceshield CYCOM 200
+37320 forceshield UNDER 200
+37320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+37440 forceshield CYCOM 200
+37440 forceshield UNDER 200
+37560 forceshield CYCOM 200
+37560 forceshield UNDER 200
+37620 forceattack CYCOM 284 90 control
+37680 forceshield CYCOM 200
+37680 forceshield UNDER 200
+37800 forceshield CYCOM 200
+37800 forceshield UNDER 200
+37860 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+37920 forceshield CYCOM 200
+37920 forceshield UNDER 200
+37920 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+37980 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+38040 forceattack CYCOM 284 90 control
+38040 forceshield CYCOM 200
+38040 forceshield UNDER 200
+38100 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+38160 forceshield CYCOM 200
+38160 forceshield UNDER 200
+38280 forceshield CYCOM 200
+38280 forceshield UNDER 200
+38400 forceshield CYCOM 200
+38400 forceshield UNDER 200
+38430 forceattack CYCOM 284 90 control
+38520 forceshield CYCOM 200
+38520 forceshield UNDER 200
+38640 forceshield CYCOM 200
+38640 forceshield UNDER 200
+38760 forceshield CYCOM 200
+38760 forceshield UNDER 200
+38820 forceattack CYCOM 284 90 control
+38880 forceshield CYCOM 200
+38880 forceshield UNDER 200
+39000 forceshield CYCOM 200
+39000 forceshield UNDER 200
+39120 forceshield CYCOM 200
+39120 forceshield UNDER 200
+39240 forceattack CYCOM 284 90 control
+39240 forceshield CYCOM 200
+39240 forceshield UNDER 200
+39360 forceshield CYCOM 200
+39360 forceshield UNDER 200
+39480 forceshield CYCOM 200
+39480 forceshield UNDER 200
+39600 forceshield CYCOM 200
+39600 forceshield UNDER 200
+39630 forceattack CYCOM 284 90 control
+39720 forceshield CYCOM 200
+39720 forceshield UNDER 200
+39840 forceshield CYCOM 200
+39840 forceshield UNDER 200
+39960 forceshield CYCOM 200
+39960 forceshield UNDER 200
+40020 forceattack CYCOM 284 90 control
+40080 forceshield CYCOM 200
+40080 forceshield UNDER 200
+40200 forceshield CYCOM 200
+40200 forceshield UNDER 200
+40320 forceshield CYCOM 200
+40320 forceshield UNDER 200
+40440 forceattack CYCOM 284 90 control
+40440 forceshield CYCOM 200
+40440 forceshield UNDER 200
+40560 forceshield CYCOM 200
+40560 forceshield UNDER 200
+40680 forceshield CYCOM 200
+40680 forceshield UNDER 200
+40800 forceshield CYCOM 200
+40800 forceshield UNDER 200
+40830 forceattack CYCOM 284 90 control
+40920 forceshield CYCOM 200
+40920 forceshield UNDER 200
+41040 forceshield CYCOM 200
+41040 forceshield UNDER 200
+41160 forceshield CYCOM 200
+41160 forceshield UNDER 200
+41220 forceattack CYCOM 127 163 control
+41280 forceshield CYCOM 200
+41280 forceshield UNDER 200
+41400 forceshield CYCOM 200
+41400 forceshield UNDER 200
+41520 forceshield CYCOM 200
+41520 forceshield UNDER 200
+41640 forceattack CYCOM 127 163 control
+41640 forceshield CYCOM 200
+41640 forceshield UNDER 200
+41760 forceshield CYCOM 200
+41760 forceshield UNDER 200
+41820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+41880 forceshield CYCOM 200
+41880 forceshield UNDER 200
+42000 forceshield CYCOM 200
+42000 forceshield UNDER 200
+42000 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42030 forceattack CYCOM 127 163 control
+42060 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42120 forceshield CYCOM 200
+42120 forceshield UNDER 200
+42120 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42240 forceshield CYCOM 200
+42240 forceshield UNDER 200
+42240 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42300 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42360 forceshield CYCOM 200
+42360 forceshield UNDER 200
+42360 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42420 forceattack CYCOM 127 163 control
+42420 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42480 forceshield CYCOM 200
+42480 forceshield UNDER 200
+42600 forceshield CYCOM 200
+42600 forceshield UNDER 200
+42720 forceshield CYCOM 200
+42720 forceshield UNDER 200
+42840 forceattack CYCOM 127 163 control
+42840 forceshield CYCOM 200
+42840 forceshield UNDER 200
+42900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+42960 forceshield CYCOM 200
+42960 forceshield UNDER 200
+43020 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43080 forceshield CYCOM 200
+43080 forceshield UNDER 200
+43080 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43140 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43200 forceshield CYCOM 200
+43200 forceshield UNDER 200
+43200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43230 forceattack CYCOM 127 163 control
+43260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43320 forceshield CYCOM 200
+43320 forceshield UNDER 200
+43320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43380 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43440 forceshield CYCOM 200
+43440 forceshield UNDER 200
+43500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43560 forceshield CYCOM 200
+43560 forceshield UNDER 200
+43560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43620 forceattack CYCOM 127 163 control
+43620 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+43680 forceshield CYCOM 200
+43680 forceshield UNDER 200
+43800 forceshield CYCOM 200
+43800 forceshield UNDER 200
+43920 forceshield CYCOM 200
+43920 forceshield UNDER 200
+44040 forceattack CYCOM 127 163 control
+44040 forceshield CYCOM 200
+44040 forceshield UNDER 200
+44100 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+44100 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+44160 forceshield CYCOM 200
+44160 forceshield UNDER 200
+44160 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+44280 forceshield CYCOM 200
+44280 forceshield UNDER 200
+44400 forceshield CYCOM 200
+44400 forceshield UNDER 200
+44430 forceattack CYCOM 127 163 control
+44520 forceshield CYCOM 200
+44520 forceshield UNDER 200
+44640 forceshield CYCOM 200
+44640 forceshield UNDER 200
+44760 forceshield CYCOM 200
+44760 forceshield UNDER 200
+44820 forceattack CYCOM 127 163 control
+44880 forceshield CYCOM 200
+44880 forceshield UNDER 200
+45000 forceshield CYCOM 200
+45000 forceshield UNDER 200
+45120 forceshield CYCOM 200
+45120 forceshield UNDER 200
+45240 forceattack CYCOM 127 163 control
+45240 forceshield CYCOM 200
+45240 forceshield UNDER 200
+45360 forceshield CYCOM 200
+45360 forceshield UNDER 200
+45480 forceshield CYCOM 200
+45480 forceshield UNDER 200
+45600 forceshield CYCOM 200
+45600 forceshield UNDER 200
+45630 forceattack CYCOM 127 163 control
+45720 forceshield CYCOM 200
+45720 forceshield UNDER 200
+45840 forceshield CYCOM 200
+45840 forceshield UNDER 200
+45960 forceshield CYCOM 200
+45960 forceshield UNDER 200
+46020 forceattack CYCOM 127 163 control
+46080 forceshield CYCOM 200
+46080 forceshield UNDER 200
+46200 forceshield CYCOM 200
+46200 forceshield UNDER 200
+46320 forceshield CYCOM 200
+46320 forceshield UNDER 200
+46440 forceattack CYCOM 127 163 control
+46440 forceshield CYCOM 200
+46440 forceshield UNDER 200
+46560 forceshield CYCOM 200
+46560 forceshield UNDER 200
+46680 forceshield CYCOM 200
+46680 forceshield UNDER 200
+46800 forceshield CYCOM 200
+46800 forceshield UNDER 200
+46830 forceattack CYCOM 127 163 control
+46920 forceshield CYCOM 200
+46920 forceshield UNDER 200
+47040 forceshield CYCOM 200
+47040 forceshield UNDER 200
+47160 forceshield CYCOM 200
+47160 forceshield UNDER 200
+47220 forceattack CYCOM 127 163 control
+47280 forceshield CYCOM 200
+47280 forceshield UNDER 200
+47400 forceshield CYCOM 200
+47400 forceshield UNDER 200
+47520 forceshield CYCOM 200
+47520 forceshield UNDER 200
+47640 forceattack CYCOM 127 163 control
+47640 forceshield CYCOM 200
+47640 forceshield UNDER 200
+47760 forceshield CYCOM 200
+47760 forceshield UNDER 200
+47880 forceshield CYCOM 200
+47880 forceshield UNDER 200
+48000 forceshield CYCOM 200
+48000 forceshield UNDER 200
+48030 forceattack CYCOM 127 163 control
+48120 forceshield CYCOM 200
+48120 forceshield UNDER 200
+48240 forceshield CYCOM 200
+48240 forceshield UNDER 200
+48360 forceshield CYCOM 200
+48360 forceshield UNDER 200
+48420 forceattack CYCOM 127 163 control
+48480 forceshield CYCOM 200
+48480 forceshield UNDER 200
+48600 forceshield CYCOM 200
+48600 forceshield UNDER 200
+48720 forceshield CYCOM 200
+48720 forceshield UNDER 200
+48840 forceattack CYCOM 127 163 control
+48840 forceshield CYCOM 200
+48840 forceshield UNDER 200
+48960 forceshield CYCOM 200
+48960 forceshield UNDER 200
+49080 forceshield CYCOM 200
+49080 forceshield UNDER 200
+49200 forceshield CYCOM 200
+49200 forceshield UNDER 200
+49230 clickon CYCOM 145 114
+49320 forceshield UNDER 200
+49320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+49440 forceshield UNDER 200
+49440 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+49560 forceshield UNDER 200
+49680 forceshield UNDER 200
+49800 forceshield UNDER 200
+49860 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+49920 clickon CYCOM 145 114
+49920 forceshield UNDER 200
+49920 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+50040 forceshield UNDER 200
+50160 forceshield UNDER 200
+50280 forceshield UNDER 200
+50400 forceshield UNDER 200
+50520 forceshield UNDER 200
+50640 clickon CYCOM 145 114
+50640 forceshield UNDER 200
+50760 forceshield UNDER 200
+50880 forceshield UNDER 200
+51000 forceshield UNDER 200
+51120 forceshield UNDER 200
+51240 forceshield UNDER 200
+51330 clickon CYCOM 145 114
+51360 forceshield UNDER 200
+51480 forceshield UNDER 200
+51600 forceshield UNDER 200
+51720 forceshield UNDER 200
+51840 forceshield UNDER 200
+51960 forceshield UNDER 200
+52020 clickon CYCOM 145 114
+52080 forceshield UNDER 200
+52200 forceshield UNDER 200
+52320 forceshield UNDER 200
+52440 forceshield UNDER 200
+52560 forceshield UNDER 200
+52680 forceshield UNDER 200
+52740 clickon CYCOM 145 114
+52800 forceshield UNDER 200
+52920 forceshield UNDER 200
+53040 selectany NATUNE 296 262
+53040 command DeployObject
+53040 forceshield UNDER 200
+53100 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+53160 forceshield UNDER 200
+53190 selectany NATUNE 296 262
+53190 command DeployObject
+53280 forceshield UNDER 200
+53340 selectany NATUNE 296 262
+53340 command DeployObject
+53400 forceshield UNDER 200
+53460 where CYCOM
+53520 forceattack CYCOM 296 211 control
+53520 forceshield CYCOM 200
+53520 forceshield UNDER 200
+53580 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+53640 forceshield CYCOM 200
+53640 forceshield UNDER 200
+53760 forceshield CYCOM 200
+53760 forceshield UNDER 200
+53880 forceshield CYCOM 200
+53880 forceshield UNDER 200
+53940 forceattack CYCOM 296 211 control
+53940 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54000 forceshield CYCOM 200
+54000 forceshield UNDER 200
+54000 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54060 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54120 forceshield CYCOM 200
+54120 forceshield UNDER 200
+54120 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54180 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54240 forceshield CYCOM 200
+54240 forceshield UNDER 200
+54300 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54330 forceattack CYCOM 296 211 control
+54360 forceshield CYCOM 200
+54360 forceshield UNDER 200
+54420 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54480 forceshield CYCOM 200
+54480 forceshield UNDER 200
+54480 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54600 forceshield CYCOM 200
+54600 forceshield UNDER 200
+54600 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54720 forceattack CYCOM 296 211 control
+54720 forceshield CYCOM 200
+54720 forceshield UNDER 200
+54840 forceshield CYCOM 200
+54840 forceshield UNDER 200
+54840 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+54960 forceshield CYCOM 200
+54960 forceshield UNDER 200
+54960 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55080 forceshield CYCOM 200
+55080 forceshield UNDER 200
+55080 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55140 forceattack CYCOM 296 211 control
+55140 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55200 forceshield CYCOM 200
+55200 forceshield UNDER 200
+55200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55320 forceshield CYCOM 200
+55320 forceshield UNDER 200
+55320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55440 forceshield CYCOM 200
+55440 forceshield UNDER 200
+55530 forceattack CYCOM 296 211 control
+55560 forceshield CYCOM 200
+55560 forceshield UNDER 200
+55620 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+55680 forceshield CYCOM 200
+55680 forceshield UNDER 200
+55800 forceshield CYCOM 200
+55800 forceshield UNDER 200
+55920 forceattack CYCOM 296 211 control
+55920 forceshield CYCOM 200
+55920 forceshield UNDER 200
+56040 forceshield CYCOM 200
+56040 forceshield UNDER 200
+56160 forceshield CYCOM 200
+56160 forceshield UNDER 200
+56280 forceshield CYCOM 200
+56280 forceshield UNDER 200
+56340 forceattack CYCOM 296 211 control
+56400 forceshield CYCOM 200
+56400 forceshield UNDER 200
+56520 forceshield CYCOM 200
+56520 forceshield UNDER 200
+56640 forceshield CYCOM 200
+56640 forceshield UNDER 200
+56730 forceattack CYCOM 296 211 control
+56760 forceshield CYCOM 200
+56760 forceshield UNDER 200
+56820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+56880 forceshield CYCOM 200
+56880 forceshield UNDER 200
+57000 forceshield CYCOM 200
+57000 forceshield UNDER 200
+57120 forceattack CYCOM 296 211 control
+57120 forceshield CYCOM 200
+57120 forceshield UNDER 200
+57240 forceshield CYCOM 200
+57240 forceshield UNDER 200
+57360 forceshield CYCOM 200
+57360 forceshield UNDER 200
+57480 forceshield CYCOM 200
+57480 forceshield UNDER 200
+57540 forceattack CYCOM 296 211 control
+57600 forceshield CYCOM 200
+57600 forceshield UNDER 200
+57720 forceshield CYCOM 200
+57720 forceshield UNDER 200
+57840 forceshield CYCOM 200
+57840 forceshield UNDER 200
+57930 forceattack CYCOM 296 211 control
+57960 forceshield CYCOM 200
+57960 forceshield UNDER 200
+58020 forceattack CYCOM 211 242 control
+58080 forceshield CYCOM 200
+58080 forceshield UNDER 200
+58200 forceshield CYCOM 200
+58200 forceshield UNDER 200
+58320 forceshield CYCOM 200
+58320 forceshield UNDER 200
+58380 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+58440 forceattack CYCOM 211 242 control
+58440 forceshield CYCOM 200
+58440 forceshield UNDER 200
+58440 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+58560 forceshield CYCOM 200
+58560 forceshield UNDER 200
+58680 forceshield CYCOM 200
+58680 forceshield UNDER 200
+58800 forceshield CYCOM 200
+58800 forceshield UNDER 200
+58830 forceattack CYCOM 211 242 control
+58920 forceshield CYCOM 200
+58920 forceshield UNDER 200
+59040 forceshield CYCOM 200
+59040 forceshield UNDER 200
+59160 forceshield CYCOM 200
+59160 forceshield UNDER 200
+59220 forceattack CYCOM 211 242 control
+59280 forceshield CYCOM 200
+59280 forceshield UNDER 200
+59400 forceshield CYCOM 200
+59400 forceshield UNDER 200
+59520 forceshield CYCOM 200
+59520 forceshield UNDER 200
+59640 forceattack CYCOM 211 242 control
+59640 forceshield CYCOM 200
+59640 forceshield UNDER 200
+59760 forceshield CYCOM 200
+59760 forceshield UNDER 200
+59880 forceshield CYCOM 200
+59880 forceshield UNDER 200
+60000 forceshield CYCOM 200
+60000 forceshield UNDER 200
+60030 forceattack CYCOM 211 242 control
+60120 forceshield CYCOM 200
+60120 forceshield UNDER 200
+60240 forceshield CYCOM 200
+60240 forceshield UNDER 200
+60360 forceshield CYCOM 200
+60360 forceshield UNDER 200
+60420 forceattack CYCOM 211 242 control
+60480 forceshield CYCOM 200
+60480 forceshield UNDER 200
+60600 forceshield CYCOM 200
+60600 forceshield UNDER 200
+60720 forceshield CYCOM 200
+60720 forceshield UNDER 200
+60840 forceattack CYCOM 211 242 control
+60840 forceshield CYCOM 200
+60840 forceshield UNDER 200
+60960 forceshield CYCOM 200
+60960 forceshield UNDER 200
+61080 forceshield CYCOM 200
+61080 forceshield UNDER 200
+61200 forceshield CYCOM 200
+61200 forceshield UNDER 200
+61230 forceattack CYCOM 211 242 control
+61320 forceshield CYCOM 200
+61320 forceshield UNDER 200
+61440 forceshield CYCOM 200
+61440 forceshield UNDER 200
+61560 forceshield CYCOM 200
+61560 forceshield UNDER 200
+61620 forceattack CYCOM 211 242 control
+61680 forceshield CYCOM 200
+61680 forceshield UNDER 200
+61800 forceshield CYCOM 200
+61800 forceshield UNDER 200
+61920 forceshield CYCOM 200
+61920 forceshield UNDER 200
+62040 forceattack CYCOM 211 242 control
+62040 forceshield CYCOM 200
+62040 forceshield UNDER 200
+62160 forceshield CYCOM 200
+62160 forceshield UNDER 200
+62280 forceshield CYCOM 200
+62280 forceshield UNDER 200
+62400 forceshield CYCOM 200
+62400 forceshield UNDER 200
+62430 forceattack CYCOM 211 242 control
+62520 forceattack CYCOM 211 237 control
+62520 forceshield CYCOM 200
+62520 forceshield UNDER 200
+62640 forceshield CYCOM 200
+62640 forceshield UNDER 200
+62760 forceshield CYCOM 200
+62760 forceshield UNDER 200
+62880 forceshield CYCOM 200
+62880 forceshield UNDER 200
+62940 forceattack CYCOM 211 237 control
+63000 forceshield CYCOM 200
+63000 forceshield UNDER 200
+63120 forceshield CYCOM 200
+63120 forceshield UNDER 200
+63240 forceshield CYCOM 200
+63240 forceshield UNDER 200
+63330 forceattack CYCOM 211 237 control
+63360 forceshield CYCOM 200
+63360 forceshield UNDER 200
+63420 forceattack CYCOM 218 226 control
+63480 forceshield CYCOM 200
+63480 forceshield UNDER 200
+63600 forceshield CYCOM 200
+63600 forceshield UNDER 200
+63600 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+63720 forceshield CYCOM 200
+63720 forceshield UNDER 200
+63840 forceattack CYCOM 218 226 control
+63840 forceshield CYCOM 200
+63840 forceshield UNDER 200
+63960 forceshield CYCOM 200
+63960 forceshield UNDER 200
+64080 forceshield CYCOM 200
+64080 forceshield UNDER 200
+64200 forceshield CYCOM 200
+64200 forceshield UNDER 200
+64230 forceattack CYCOM 218 226 control
+64320 forceshield CYCOM 200
+64320 forceshield UNDER 200
+64320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+64440 forceshield CYCOM 200
+64440 forceshield UNDER 200
+64560 forceshield CYCOM 200
+64560 forceshield UNDER 200
+64620 forceattack CYCOM 218 226 control
+64680 forceshield CYCOM 200
+64680 forceshield UNDER 200
+64680 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+64800 forceshield CYCOM 200
+64800 forceshield UNDER 200
+64860 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+64920 forceshield CYCOM 200
+64920 forceshield UNDER 200
+65040 forceattack CYCOM 218 226 control
+65040 forceshield CYCOM 200
+65040 forceshield UNDER 200
+65160 forceshield CYCOM 200
+65160 forceshield UNDER 200
+65280 forceshield CYCOM 200
+65280 forceshield UNDER 200
+65400 forceshield CYCOM 200
+65400 forceshield UNDER 200
+65430 forceattack CYCOM 218 226 control
+65520 forceshield CYCOM 200
+65520 forceshield UNDER 200
+65640 forceshield CYCOM 200
+65640 forceshield UNDER 200
+65760 forceshield CYCOM 200
+65760 forceshield UNDER 200
+65820 forceattack CYCOM 218 226 control
+65880 forceshield CYCOM 200
+65880 forceshield UNDER 200
+66000 forceshield CYCOM 200
+66000 forceshield UNDER 200
+66120 forceshield CYCOM 200
+66120 forceshield UNDER 200
+66240 forceattack CYCOM 218 226 control
+66240 forceshield CYCOM 200
+66240 forceshield UNDER 200
+66360 forceshield CYCOM 200
+66360 forceshield UNDER 200
+66420 clickon CYCOM 296 262
+66480 forceshield UNDER 200
+66600 forceshield UNDER 200
+66720 forceshield UNDER 200
+66840 forceshield UNDER 200
+66840 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+66900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+66960 forceshield UNDER 200
+67080 forceshield UNDER 200
+67140 clickon CYCOM 296 262
+67200 forceshield UNDER 200
+67320 forceshield UNDER 200
+67440 forceshield UNDER 200
+67560 forceshield UNDER 200
+67680 forceshield UNDER 200
+67680 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+67800 forceshield UNDER 200
+67830 clickon CYCOM 296 262
+67920 forceshield UNDER 200
+68040 forceshield UNDER 200
+68160 forceshield UNDER 200
+68280 forceshield UNDER 200
+68400 forceshield UNDER 200
+68520 clickon CYCOM 296 262
+68520 forceshield UNDER 200
+68640 forceshield UNDER 200
+68760 forceshield UNDER 200
+68880 forceshield UNDER 200
+69000 forceshield UNDER 200
+69120 forceshield UNDER 200
+69240 clickon CYCOM 296 262
+69240 forceshield UNDER 200
+69360 forceshield UNDER 200
+69480 forceshield UNDER 200
+69600 forceshield UNDER 200
+69720 forceshield UNDER 200
+69840 forceshield UNDER 200
+69930 clickon CYCOM 296 262
+69960 forceshield UNDER 200
+70080 forceshield UNDER 200
+70200 forceshield UNDER 200
+70320 forceshield UNDER 200
+70440 forceshield UNDER 200
+70560 forceshield UNDER 200
+70620 clickon CYCOM 296 262
+70680 forceshield UNDER 200
+70800 forceshield UNDER 200
+70920 forceshield UNDER 200
+71040 forceshield UNDER 200
+71160 forceshield UNDER 200
+71280 forceshield UNDER 200
+71340 clickon CYCOM 296 262
+71400 forceshield UNDER 200
+71520 forceshield UNDER 200
+71640 forceshield UNDER 200
+71730 selectany NATUNE 145 114
+71730 command DeployObject
+71760 forceshield UNDER 200
+71820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+71880 selectany NATUNE 145 114
+71880 command DeployObject
+71880 forceshield UNDER 200
+72000 forceshield UNDER 200
+72030 selectany NATUNE 145 114
+72030 command DeployObject
+72120 forceshield UNDER 200
+72150 where CYCOM
+72240 forceattack CYCOM 115 113 control
+72240 forceshield CYCOM 200
+72240 forceshield UNDER 200
+72300 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+72360 forceshield CYCOM 200
+72360 forceshield UNDER 200
+72360 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+72480 forceshield CYCOM 200
+72480 forceshield UNDER 200
+72480 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+72540 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+72600 forceshield CYCOM 200
+72600 forceshield UNDER 200
+72630 forceattack CYCOM 115 113 control
+72720 forceshield CYCOM 200
+72720 forceshield UNDER 200
+72840 forceshield CYCOM 200
+72840 forceshield UNDER 200
+72960 forceshield CYCOM 200
+72960 forceshield UNDER 200
+73020 forceattack CYCOM 115 113 control
+73080 forceshield CYCOM 200
+73080 forceshield UNDER 200
+73140 forceattack CYCOM 106 116 control
+73200 forceattack CYCOM 115 113 control
+73200 forceshield CYCOM 200
+73200 forceshield UNDER 200
+73200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+73320 forceshield CYCOM 200
+73320 forceshield UNDER 200
+73440 forceshield CYCOM 200
+73440 forceshield UNDER 200
+73560 forceshield CYCOM 200
+73560 forceshield UNDER 200
+73680 forceshield CYCOM 200
+73680 forceshield UNDER 200
+73800 forceattack CYCOM 106 116 control
+73800 forceshield CYCOM 200
+73800 forceshield UNDER 200
+73860 forceattack CYCOM 115 113 control
+73920 forceshield CYCOM 200
+73920 forceshield UNDER 200
+74040 forceshield CYCOM 200
+74040 forceshield UNDER 200
+74160 forceshield CYCOM 200
+74160 forceshield UNDER 200
+74280 forceshield CYCOM 200
+74280 forceshield UNDER 200
+74400 forceshield CYCOM 200
+74400 forceshield UNDER 200
+74460 forceattack CYCOM 106 116 control
+74520 forceattack CYCOM 115 113 control
+74520 forceshield CYCOM 200
+74520 forceshield UNDER 200
+74640 forceshield CYCOM 200
+74640 forceshield UNDER 200
+74760 forceshield CYCOM 200
+74760 forceshield UNDER 200
+74880 forceshield CYCOM 200
+74880 forceshield UNDER 200
+75000 forceshield CYCOM 200
+75000 forceshield UNDER 200
+75120 forceattack CYCOM 106 116 control
+75120 forceshield CYCOM 200
+75120 forceshield UNDER 200
+75180 forceattack CYCOM 115 113 control
+75240 forceshield CYCOM 200
+75240 forceshield UNDER 200
+75360 forceshield CYCOM 200
+75360 forceshield UNDER 200
+75480 forceshield CYCOM 200
+75480 forceshield UNDER 200
+75600 forceshield CYCOM 200
+75600 forceshield UNDER 200
+75720 forceshield CYCOM 200
+75720 forceshield UNDER 200
+75780 forceattack CYCOM 227 114 control
+75840 forceshield CYCOM 200
+75840 forceshield UNDER 200
+75960 forceshield CYCOM 200
+75960 forceshield UNDER 200
+76080 forceshield CYCOM 200
+76080 forceshield UNDER 200
+76140 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76170 forceattack CYCOM 227 114 control
+76200 forceshield CYCOM 200
+76200 forceshield UNDER 200
+76200 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76320 forceshield CYCOM 200
+76320 forceshield UNDER 200
+76320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76380 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76440 forceshield CYCOM 200
+76440 forceshield UNDER 200
+76560 forceattack CYCOM 227 114 control
+76560 forceshield CYCOM 200
+76560 forceshield UNDER 200
+76680 forceshield CYCOM 200
+76680 forceshield UNDER 200
+76800 forceshield CYCOM 200
+76800 forceshield UNDER 200
+76860 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+76920 forceshield CYCOM 200
+76920 forceshield UNDER 200
+76980 forceattack CYCOM 227 114 control
+77040 forceshield CYCOM 200
+77040 forceshield UNDER 200
+77040 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+77160 forceshield CYCOM 200
+77160 forceshield UNDER 200
+77280 forceshield CYCOM 200
+77280 forceshield UNDER 200
+77370 forceattack CYCOM 227 114 control
+77400 forceshield CYCOM 200
+77400 forceshield UNDER 200
+77460 forceattack CYCOM 227 105 control
+77520 forceshield CYCOM 200
+77520 forceshield UNDER 200
+77640 forceshield CYCOM 200
+77640 forceshield UNDER 200
+77760 forceshield CYCOM 200
+77760 forceshield UNDER 200
+77880 forceattack CYCOM 227 105 control
+77880 forceshield CYCOM 200
+77880 forceshield UNDER 200
+78000 forceshield CYCOM 200
+78000 forceshield UNDER 200
+78120 forceshield CYCOM 200
+78120 forceshield UNDER 200
+78240 forceshield CYCOM 200
+78240 forceshield UNDER 200
+78270 forceattack CYCOM 227 105 control
+78360 forceattack CYCOM 252 105 control
+78360 forceshield CYCOM 200
+78360 forceshield UNDER 200
+78480 forceshield CYCOM 200
+78480 forceshield UNDER 200
+78600 forceshield CYCOM 200
+78600 forceshield UNDER 200
+78600 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+78720 forceshield CYCOM 200
+78720 forceshield UNDER 200
+78780 forceattack CYCOM 252 105 control
+78840 forceshield CYCOM 200
+78840 forceshield UNDER 200
+78960 forceshield CYCOM 200
+78960 forceshield UNDER 200
+79080 forceshield CYCOM 200
+79080 forceshield UNDER 200
+79170 forceattack CYCOM 252 105 control
+79200 forceshield CYCOM 200
+79200 forceshield UNDER 200
+79320 forceshield CYCOM 200
+79320 forceshield UNDER 200
+79320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+79440 forceshield CYCOM 200
+79440 forceshield UNDER 200
+79560 forceattack CYCOM 252 105 control
+79560 forceshield CYCOM 200
+79560 forceshield UNDER 200
+79680 forceattack CYCOM 252 114 control
+79680 forceshield CYCOM 200
+79680 forceshield UNDER 200
+79800 forceshield CYCOM 200
+79800 forceshield UNDER 200
+79920 forceshield CYCOM 200
+79920 forceshield UNDER 200
+80040 forceshield CYCOM 200
+80040 forceshield UNDER 200
+80070 forceattack CYCOM 252 114 control
+80160 forceshield CYCOM 200
+80160 forceshield UNDER 200
+80280 forceshield CYCOM 200
+80280 forceshield UNDER 200
+80400 forceshield CYCOM 200
+80400 forceshield UNDER 200
+80460 forceattack CYCOM 252 114 control
+80520 forceshield CYCOM 200
+80520 forceshield UNDER 200
+80580 forceattack CYCOM 252 105 control
+80640 forceshield CYCOM 200
+80640 forceshield UNDER 200
+80760 forceshield CYCOM 200
+80760 forceshield UNDER 200
+80880 forceshield CYCOM 200
+80880 forceshield UNDER 200
+80970 forceattack CYCOM 252 105 control
+81000 forceshield CYCOM 200
+81000 forceshield UNDER 200
+81120 forceshield CYCOM 200
+81120 forceshield UNDER 200
+81240 forceshield CYCOM 200
+81240 forceshield UNDER 200
+81360 forceattack CYCOM 252 105 control
+81360 forceshield CYCOM 200
+81360 forceshield UNDER 200
+81480 forceattack CYCOM 227 114 control
+81480 forceshield CYCOM 200
+81480 forceshield UNDER 200
+81600 forceshield CYCOM 200
+81600 forceshield UNDER 200
+81720 forceshield CYCOM 200
+81720 forceshield UNDER 200
+81840 forceshield CYCOM 200
+81840 forceshield UNDER 200
+81870 forceattack CYCOM 227 114 control
+81960 forceshield CYCOM 200
+81960 forceshield UNDER 200
+82080 forceshield CYCOM 200
+82080 forceshield UNDER 200
+82200 forceshield CYCOM 200
+82200 forceshield UNDER 200
+82260 forceattack CYCOM 227 114 control
+82320 forceshield CYCOM 200
+82320 forceshield UNDER 200
+82380 forceattack CYCOM 216 114 control
+82440 forceattack CYCOM 227 114 control
+82440 forceshield CYCOM 200
+82440 forceshield UNDER 200
+82560 forceshield CYCOM 200
+82560 forceshield UNDER 200
+82680 forceshield CYCOM 200
+82680 forceshield UNDER 200
+82800 forceshield CYCOM 200
+82800 forceshield UNDER 200
+82800 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+82920 forceshield CYCOM 200
+82920 forceshield UNDER 200
+83040 forceattack CYCOM 216 114 control
+83040 forceshield CYCOM 200
+83040 forceshield UNDER 200
+83100 forceattack CYCOM 227 114 control
+83160 forceshield CYCOM 200
+83160 forceshield UNDER 200
+83280 forceshield CYCOM 200
+83280 forceshield UNDER 200
+83400 forceshield CYCOM 200
+83400 forceshield UNDER 200
+83520 forceshield CYCOM 200
+83520 forceshield UNDER 200
+83640 forceshield CYCOM 200
+83640 forceshield UNDER 200
+83700 forceattack CYCOM 216 114 control
+83760 forceattack CYCOM 227 114 control
+83760 forceshield CYCOM 200
+83760 forceshield UNDER 200
+83880 forceshield CYCOM 200
+83880 forceshield UNDER 200
+84000 forceshield CYCOM 200
+84000 forceshield UNDER 200
+84120 forceshield CYCOM 200
+84120 forceshield UNDER 200
+84240 forceshield CYCOM 200
+84240 forceshield UNDER 200
+84360 forceattack CYCOM 216 114 control
+84360 forceshield CYCOM 200
+84360 forceshield UNDER 200
+84420 forceattack CYCOM 227 114 control
+84480 forceshield CYCOM 200
+84480 forceshield UNDER 200
+84600 forceshield CYCOM 200
+84600 forceshield UNDER 200
+84720 forceshield CYCOM 200
+84720 forceshield UNDER 200
+84840 forceshield CYCOM 200
+84840 forceshield UNDER 200
+84960 forceshield CYCOM 200
+84960 forceshield UNDER 200
+85020 forceattack CYCOM 216 114 control
+85080 forceattack CYCOM 227 114 control
+85080 forceshield CYCOM 200
+85080 forceshield UNDER 200
+85200 forceshield CYCOM 200
+85200 forceshield UNDER 200
+85320 forceshield CYCOM 200
+85320 forceshield UNDER 200
+85440 forceshield CYCOM 200
+85440 forceshield UNDER 200
+85560 forceshield CYCOM 200
+85560 forceshield UNDER 200
+85680 forceattack CYCOM 216 114 control
+85680 forceshield CYCOM 200
+85680 forceshield UNDER 200
+85740 forceattack CYCOM 227 114 control
+85800 forceshield CYCOM 200
+85800 forceshield UNDER 200
+85920 forceshield CYCOM 200
+85920 forceshield UNDER 200
+86040 forceshield CYCOM 200
+86040 forceshield UNDER 200
+86160 forceshield CYCOM 200
+86160 forceshield UNDER 200
+86280 forceshield CYCOM 200
+86280 forceshield UNDER 200
+86340 forceattack CYCOM 216 114 control
+86400 forceattack CYCOM 227 114 control
+86400 forceshield CYCOM 200
+86400 forceshield UNDER 200
+86520 forceshield CYCOM 200
+86520 forceshield UNDER 200
+86640 forceshield CYCOM 200
+86640 forceshield UNDER 200
+86760 forceshield CYCOM 200
+86760 forceshield UNDER 200
+86820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+86880 forceshield CYCOM 200
+86880 forceshield UNDER 200
+87000 forceattack CYCOM 216 114 control
+87000 forceshield CYCOM 200
+87000 forceshield UNDER 200
+87060 forceattack CYCOM 227 114 control
+87120 forceshield CYCOM 200
+87120 forceshield UNDER 200
+87240 forceshield CYCOM 200
+87240 forceshield UNDER 200
+87360 forceshield CYCOM 200
+87360 forceshield UNDER 200
+87480 forceshield CYCOM 200
+87480 forceshield UNDER 200
+87600 forceshield CYCOM 200
+87600 forceshield UNDER 200
+87660 forceattack CYCOM 216 114 control
+87720 forceattack CYCOM 227 114 control
+87720 forceshield CYCOM 200
+87720 forceshield UNDER 200
+87840 forceshield CYCOM 200
+87840 forceshield UNDER 200
+87960 forceshield CYCOM 200
+87960 forceshield UNDER 200
+88080 forceshield CYCOM 200
+88080 forceshield UNDER 200
+88200 forceshield CYCOM 200
+88200 forceshield UNDER 200
+88290 where CYCOM
+88320 forceshield CYCOM 200
+88320 forceshield UNDER 200
+88410 move CYCOM 271 241
+88440 forceshield CYCOM 200
+88440 forceshield UNDER 200
+88560 forceshield CYCOM 200
+88560 forceshield UNDER 200
+88680 forceshield CYCOM 200
+88680 forceshield UNDER 200
+88800 forceshield CYCOM 200
+88800 forceshield UNDER 200
+88920 forceshield CYCOM 200
+88920 forceshield UNDER 200
+89040 forceshield CYCOM 200
+89040 forceshield UNDER 200
+89160 forceshield CYCOM 200
+89160 forceshield UNDER 200
+89280 forceshield CYCOM 200
+89280 forceshield UNDER 200
+89400 forceshield CYCOM 200
+89400 forceshield UNDER 200
+89520 forceshield CYCOM 200
+89520 forceshield UNDER 200
+89640 forceshield CYCOM 200
+89640 forceshield UNDER 200
+89760 forceshield CYCOM 200
+89760 forceshield UNDER 200
+89880 forceshield CYCOM 200
+89880 forceshield UNDER 200
+90000 forceshield CYCOM 200
+90000 forceshield UNDER 200
+90120 forceshield CYCOM 200
+90120 forceshield UNDER 200
+90240 forceshield CYCOM 200
+90240 forceshield UNDER 200
+90360 forceshield CYCOM 200
+90360 forceshield UNDER 200
+90480 forceshield CYCOM 200
+90480 forceshield UNDER 200
+90600 forceshield CYCOM 200
+90600 forceshield UNDER 200
+90720 forceshield CYCOM 200
+90720 forceshield UNDER 200
+90840 forceshield CYCOM 200
+90840 forceshield UNDER 200
+90960 forceshield CYCOM 200
+90960 forceshield UNDER 200
+91080 forceshield CYCOM 200
+91080 forceshield UNDER 200
+91200 forceshield CYCOM 200
+91200 forceshield UNDER 200
+91320 forceshield CYCOM 200
+91320 forceshield UNDER 200
+91440 forceshield CYCOM 200
+91440 forceshield UNDER 200
+91560 forceshield CYCOM 200
+91560 forceshield UNDER 200
+91560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+91680 forceshield CYCOM 200
+91680 forceshield UNDER 200
+91740 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+91800 forceshield CYCOM 200
+91800 forceshield UNDER 200
+91920 forceshield CYCOM 200
+91920 forceshield UNDER 200
+92040 forceshield CYCOM 200
+92040 forceshield UNDER 200
+92160 forceshield CYCOM 200
+92160 forceshield UNDER 200
+92280 forceshield CYCOM 200
+92280 forceshield UNDER 200
+92400 forceshield CYCOM 200
+92400 forceshield UNDER 200
+92460 move CYCOM 291 273
+92520 forceshield CYCOM 200
+92520 forceshield UNDER 200
+92640 forceshield CYCOM 200
+92640 forceshield UNDER 200
+92760 forceshield CYCOM 200
+92760 forceshield UNDER 200
+92820 move CYCOM 309 272
+92880 forceshield CYCOM 200
+92880 forceshield UNDER 200
+93000 forceshield CYCOM 200
+93000 forceshield UNDER 200
+93120 forceshield CYCOM 200
+93120 forceshield UNDER 200
+93240 forceshield CYCOM 200
+93240 forceshield UNDER 200
+93360 forceshield CYCOM 200
+93360 forceshield UNDER 200
+93480 forceshield CYCOM 200
+93480 forceshield UNDER 200
+93600 forceshield CYCOM 200
+93600 forceshield UNDER 200
+93630 move CYCOM 328 247
+93720 forceshield CYCOM 200
+93720 forceshield UNDER 200
+93840 forceshield CYCOM 200
+93840 forceshield UNDER 200
+93960 forceshield CYCOM 200
+93960 forceshield UNDER 200
+94020 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94080 forceshield CYCOM 200
+94080 forceshield UNDER 200
+94200 forceshield CYCOM 200
+94200 forceshield LIBRA6 200
+94200 forceshield UNDER 200
+94200 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94320 forceshield CYCOM 200
+94320 forceshield LIBRA6 200
+94320 forceshield UNDER 200
+94320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94350 move LIBRA6 239 199
+94380 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94440 forceshield CYCOM 200
+94440 forceshield LIBRA6 200
+94440 forceshield UNDER 200
+94500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94560 forceshield CYCOM 200
+94560 forceshield LIBRA6 200
+94560 forceshield UNDER 200
+94560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94560 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94620 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94620 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94650 move LIBRA6 333 221
+94680 forceshield CYCOM 200
+94680 forceshield LIBRA6 200
+94680 forceshield UNDER 200
+94800 forceshield CYCOM 200
+94800 forceshield LIBRA6 200
+94800 forceshield UNDER 200
+94800 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94800 killhouse SCOMAF_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94800 killhouse SCOMAS_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+94920 forceshield CYCOM 200
+94920 forceshield LIBRA6 200
+94920 forceshield UNDER 200
+95040 forceshield CYCOM 200
+95040 forceshield LIBRA6 200
+95040 forceshield UNDER 200
+95130 move LIBRA6 333 221
+95160 forceshield CYCOM 200
+95160 forceshield LIBRA6 200
+95160 forceshield UNDER 200
+95280 forceshield CYCOM 200
+95280 forceshield LIBRA6 200
+95280 forceshield UNDER 200
+95400 forceshield CYCOM 200
+95400 forceshield LIBRA6 200
+95400 forceshield UNDER 200
+95520 forceshield CYCOM 200
+95520 forceshield LIBRA6 200
+95520 forceshield UNDER 200
+95640 move LIBRA6 333 221
+95640 forceshield CYCOM 200
+95640 forceshield LIBRA6 200
+95640 forceshield UNDER 200
+95760 forceshield CYCOM 200
+95760 forceshield LIBRA6 200
+95760 forceshield UNDER 200
+95820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+95880 forceshield CYCOM 200
+95880 forceshield LIBRA6 200
+95880 forceshield UNDER 200
+95880 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+96000 forceshield CYCOM 200
+96000 forceshield LIBRA6 200
+96000 forceshield UNDER 200
+96120 forceshield CYCOM 200
+96120 forceshield LIBRA6 200
+96120 forceshield UNDER 200
+96150 move LIBRA6 333 221
+96240 forceshield CYCOM 200
+96240 forceshield LIBRA6 200
+96240 forceshield UNDER 200
+96360 forceshield CYCOM 200
+96360 forceshield LIBRA6 200
+96360 forceshield UNDER 200
+96480 forceshield CYCOM 200
+96480 forceshield LIBRA6 200
+96480 forceshield UNDER 200
+96600 forceshield CYCOM 200
+96600 forceshield LIBRA6 200
+96600 forceshield UNDER 200
+96630 move LIBRA6 333 221
+96720 forceshield CYCOM 200
+96720 forceshield LIBRA6 200
+96720 forceshield UNDER 200
+96840 forceshield CYCOM 200
+96840 forceshield LIBRA6 200
+96840 forceshield UNDER 200
+96960 forceshield CYCOM 200
+96960 forceshield LIBRA6 200
+96960 forceshield UNDER 200
+97080 forceshield CYCOM 200
+97080 forceshield LIBRA6 200
+97080 forceshield UNDER 200
+97140 move LIBRA6 333 221
+97200 forceshield CYCOM 200
+97200 forceshield LIBRA6 200
+97200 forceshield UNDER 200
+97260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97320 forceshield CYCOM 200
+97320 forceshield LIBRA6 200
+97320 forceshield UNDER 200
+97320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97380 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97440 forceshield CYCOM 200
+97440 forceshield LIBRA6 200
+97440 forceshield UNDER 200
+97440 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97560 forceshield CYCOM 200
+97560 forceshield LIBRA6 200
+97560 forceshield UNDER 200
+97560 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97620 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+97650 move LIBRA6 333 221
+97680 forceshield CYCOM 200
+97680 forceshield LIBRA6 200
+97680 forceshield UNDER 200
+97800 forceshield CYCOM 200
+97800 forceshield LIBRA6 200
+97800 forceshield UNDER 200
+97920 forceshield CYCOM 200
+97920 forceshield LIBRA6 200
+97920 forceshield UNDER 200
+98040 forceshield CYCOM 200
+98040 forceshield LIBRA6 200
+98040 forceshield UNDER 200
+98130 move LIBRA6 333 221
+98160 forceshield CYCOM 200
+98160 forceshield LIBRA6 200
+98160 forceshield UNDER 200
+98280 forceshield CYCOM 200
+98280 forceshield LIBRA6 200
+98280 forceshield UNDER 200
+98400 forceshield CYCOM 200
+98400 forceshield LIBRA6 200
+98400 forceshield UNDER 200
+98400 move LIBRA6 239 197
+98520 forceshield CYCOM 200
+98520 forceshield LIBRA6 200
+98520 forceshield UNDER 200
+98640 move LIBRA6 333 221
+98640 forceshield CYCOM 200
+98640 forceshield LIBRA6 200
+98640 forceshield UNDER 200
+98760 forceshield CYCOM 200
+98760 forceshield LIBRA6 200
+98760 forceshield UNDER 200
+98880 forceshield CYCOM 200
+98880 forceshield LIBRA6 200
+98880 forceshield UNDER 200
+99000 forceshield CYCOM 200
+99000 forceshield LIBRA6 200
+99000 forceshield UNDER 200
+99120 forceshield CYCOM 200
+99120 forceshield LIBRA6 200
+99120 forceshield UNDER 200
+99150 move LIBRA6 333 221
+99240 forceshield CYCOM 200
+99240 forceshield LIBRA6 200
+99240 forceshield UNDER 200
+99360 forceshield CYCOM 200
+99360 forceshield LIBRA6 200
+99360 forceshield UNDER 200
+99480 forceshield CYCOM 200
+99480 forceshield LIBRA6 200
+99480 forceshield UNDER 200
+99600 forceshield CYCOM 200
+99600 forceshield LIBRA6 200
+99600 forceshield UNDER 200
+99630 move LIBRA6 333 221
+99720 forceshield CYCOM 200
+99720 forceshield LIBRA6 200
+99720 forceshield UNDER 200
+99840 forceshield CYCOM 200
+99840 forceshield LIBRA6 200
+99840 forceshield UNDER 200
+99960 forceshield CYCOM 200
+99960 forceshield LIBRA6 200
+99960 forceshield UNDER 200
+100080 forceshield CYCOM 200
+100080 forceshield LIBRA6 200
+100080 forceshield UNDER 200
+100140 move LIBRA6 333 221
+100200 forceshield CYCOM 200
+100200 forceshield LIBRA6 200
+100200 forceshield UNDER 200
+100320 forceshield CYCOM 200
+100320 forceshield LIBRA6 200
+100320 forceshield UNDER 200
+100440 forceshield CYCOM 200
+100440 forceshield LIBRA6 200
+100440 forceshield UNDER 200
+100560 forceshield CYCOM 200
+100560 forceshield LIBRA6 200
+100560 forceshield UNDER 200
+100650 move LIBRA6 333 221
+100680 forceshield CYCOM 200
+100680 forceshield LIBRA6 200
+100680 forceshield UNDER 200
+100800 forceshield CYCOM 200
+100800 forceshield LIBRA6 200
+100800 forceshield UNDER 200
+100920 forceshield CYCOM 200
+100920 forceshield LIBRA6 200
+100920 forceshield UNDER 200
+101040 forceshield CYCOM 200
+101040 forceshield LIBRA6 200
+101040 forceshield UNDER 200
+101130 move LIBRA6 333 221
+101160 forceshield CYCOM 200
+101160 forceshield LIBRA6 200
+101160 forceshield UNDER 200
+101280 forceshield CYCOM 200
+101280 forceshield UNDER 200
+101400 forceshield CYCOM 200
+101400 forceshield LIBRA7 200
+101400 forceshield UNDER 200
+101400 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101400 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101400 killhouse SCOMAB_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101460 move LIBRA7 327 147
+101490 move LIBRA7 335 148
+101520 forceshield CYCOM 200
+101520 forceshield LIBRA7 200
+101520 forceshield UNDER 200
+101520 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101580 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101640 move LIBRA6 333 221
+101640 forceshield CYCOM 200
+101640 forceshield LIBRA7 200
+101640 forceshield UNDER 200
+101760 forceshield CYCOM 200
+101760 forceshield LIBRA7 200
+101760 forceshield UNDER 200
+101760 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+101880 forceshield CYCOM 200
+101880 forceshield LIBRA7 200
+101880 forceshield UNDER 200
+102000 move LIBRA7 335 148
+102000 forceshield CYCOM 200
+102000 forceshield LIBRA7 200
+102000 forceshield UNDER 200
+102120 forceshield CYCOM 200
+102120 forceshield LIBRA7 200
+102120 forceshield UNDER 200
+102150 move LIBRA6 333 221
+102240 forceshield CYCOM 200
+102240 forceshield LIBRA7 200
+102240 forceshield UNDER 200
+102360 forceshield CYCOM 200
+102360 forceshield LIBRA7 200
+102360 forceshield UNDER 200
+102480 move LIBRA7 335 148
+102480 forceshield CYCOM 200
+102480 forceshield LIBRA7 200
+102480 forceshield UNDER 200
+102600 forceshield CYCOM 200
+102600 forceshield LIBRA7 200
+102600 forceshield UNDER 200
+102720 forceshield CYCOM 200
+102720 forceshield LIBRA7 200
+102720 forceshield UNDER 200
+102840 forceshield CYCOM 200
+102840 forceshield LIBRA7 200
+102840 forceshield UNDER 200
+102960 forceshield CYCOM 200
+102960 forceshield LIBRA7 200
+102960 forceshield UNDER 200
+102990 move LIBRA7 335 148
+103080 forceshield CYCOM 200
+103080 forceshield LIBRA7 200
+103080 forceshield UNDER 200
+103200 forceshield CYCOM 200
+103200 forceshield LIBRA7 200
+103200 forceshield UNDER 200
+103320 forceshield CYCOM 200
+103320 forceshield LIBRA7 200
+103320 forceshield UNDER 200
+103440 forceshield CYCOM 200
+103440 forceshield LIBRA7 200
+103440 forceshield UNDER 200
+103500 move LIBRA7 335 148
+103560 forceshield CYCOM 200
+103560 forceshield LIBRA7 200
+103560 forceshield UNDER 200
+103680 forceshield CYCOM 200
+103680 forceshield LIBRA7 200
+103680 forceshield UNDER 200
+103800 forceshield CYCOM 200
+103800 forceshield LIBRA7 200
+103800 forceshield UNDER 200
+103920 forceshield CYCOM 200
+103920 forceshield LIBRA7 200
+103920 forceshield UNDER 200
+103980 move LIBRA7 335 148
+104040 forceshield CYCOM 200
+104040 forceshield LIBRA7 200
+104040 forceshield UNDER 200
+104070 move LIBRA7 327 144
+104160 forceshield CYCOM 200
+104160 forceshield LIBRA7 200
+104160 forceshield UNDER 200
+104280 forceshield CYCOM 200
+104280 forceshield LIBRA7 200
+104280 forceshield UNDER 200
+104400 forceshield CYCOM 200
+104400 forceshield LIBRA7 200
+104400 forceshield UNDER 200
+104490 move LIBRA7 335 148
+104520 forceshield CYCOM 200
+104520 forceshield LIBRA7 200
+104520 forceshield UNDER 200
+104640 forceshield CYCOM 200
+104640 forceshield LIBRA7 200
+104640 forceshield UNDER 200
+104760 forceshield CYCOM 200
+104760 forceshield LIBRA7 200
+104760 forceshield UNDER 200
+104880 forceshield CYCOM 200
+104880 forceshield LIBRA7 200
+104880 forceshield UNDER 200
+105000 move LIBRA7 335 148
+105000 forceshield CYCOM 200
+105000 forceshield LIBRA7 200
+105000 forceshield UNDER 200
+105120 forceshield CYCOM 200
+105120 forceshield LIBRA7 200
+105120 forceshield UNDER 200
+105240 forceshield CYCOM 200
+105240 forceshield LIBRA7 200
+105240 forceshield UNDER 200
+105360 forceshield CYCOM 200
+105360 forceshield LIBRA7 200
+105360 forceshield UNDER 200
+105480 move LIBRA7 335 148
+105480 forceshield CYCOM 200
+105480 forceshield LIBRA7 200
+105480 forceshield UNDER 200
+105600 forceshield CYCOM 200
+105600 forceshield LIBRA7 200
+105600 forceshield UNDER 200
+105720 forceshield CYCOM 200
+105720 forceshield LIBRA7 200
+105720 forceshield UNDER 200
+105840 forceshield CYCOM 200
+105840 forceshield LIBRA7 200
+105840 forceshield UNDER 200
+105960 forceshield CYCOM 200
+105960 forceshield LIBRA7 200
+105960 forceshield UNDER 200
+105990 move LIBRA7 335 148
+106080 forceshield CYCOM 200
+106080 forceshield LIBRA7 200
+106080 forceshield UNDER 200
+106200 forceshield CYCOM 200
+106200 forceshield LIBRA7 200
+106200 forceshield UNDER 200
+106320 forceshield CYCOM 200
+106320 forceshield LIBRA7 200
+106320 forceshield UNDER 200
+106440 forceshield CYCOM 200
+106440 forceshield LIBRA7 200
+106440 forceshield UNDER 200
+106500 move LIBRA7 335 148
+106560 forceshield CYCOM 200
+106560 forceshield LIBRA7 200
+106560 forceshield UNDER 200
+106680 forceshield CYCOM 200
+106680 forceshield LIBRA7 200
+106680 forceshield UNDER 200
+106800 forceshield CYCOM 200
+106800 forceshield LIBRA7 200
+106800 forceshield UNDER 200
+106800 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+106920 forceshield CYCOM 200
+106920 forceshield LIBRA7 200
+106920 forceshield UNDER 200
+106920 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+106980 move LIBRA7 335 148
+107040 forceshield CYCOM 200
+107040 forceshield LIBRA7 200
+107040 forceshield UNDER 200
+107040 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+107160 forceshield CYCOM 200
+107160 forceshield LIBRA7 200
+107160 forceshield UNDER 200
+107220 move LIBRA7 338 144
+107280 forceshield CYCOM 200
+107280 forceshield LIBRA7 200
+107280 forceshield UNDER 200
+107400 forceshield CYCOM 200
+107400 forceshield LIBRA7 200
+107400 forceshield UNDER 200
+107490 move LIBRA7 335 148
+107520 forceshield CYCOM 200
+107520 forceshield LIBRA7 200
+107520 forceshield UNDER 200
+107640 forceshield CYCOM 200
+107640 forceshield LIBRA7 200
+107640 forceshield UNDER 200
+107760 forceshield CYCOM 200
+107760 forceshield LIBRA7 200
+107760 forceshield UNDER 200
+107880 forceshield CYCOM 200
+107880 forceshield LIBRA7 200
+107880 forceshield UNDER 200
+107940 move LIBRA7 338 146
+108000 move LIBRA7 335 148
+108000 forceshield CYCOM 200
+108000 forceshield LIBRA7 200
+108000 forceshield UNDER 200
+108120 forceshield CYCOM 200
+108120 forceshield LIBRA7 200
+108120 forceshield UNDER 200
+108240 forceshield CYCOM 200
+108240 forceshield LIBRA7 200
+108240 forceshield UNDER 200
+108360 forceshield CYCOM 200
+108360 forceshield LIBRA7 200
+108360 forceshield UNDER 200
+108480 move LIBRA7 335 148
+108480 forceshield CYCOM 200
+108480 forceshield LIBRA7 200
+108480 forceshield UNDER 200
+108570 move LIBRA7 335 148
+108600 forceshield CYCOM 200
+108600 forceshield LIBRA7 200
+108600 forceshield UNDER 200
+108720 forceshield CYCOM 200
+108720 forceshield LIBRA7 200
+108720 forceshield UNDER 200
+108840 forceshield CYCOM 200
+108840 forceshield LIBRA7 200
+108840 forceshield UNDER 200
+108930 move CYCOM 191 235
+108960 forceshield CYCOM 200
+108960 forceshield LIBRA7 200
+108960 forceshield UNDER 200
+108990 move LIBRA7 335 148
+109080 forceshield CYCOM 200
+109080 forceshield LIBRA7 200
+109080 forceshield UNDER 200
+109200 forceshield CYCOM 200
+109200 forceshield LIBRA7 200
+109200 forceshield UNDER 200
+109200 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+109320 forceshield CYCOM 200
+109320 forceshield LIBRA7 200
+109320 forceshield UNDER 200
+109320 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+109440 forceshield CYCOM 200
+109440 forceshield LIBRA7 200
+109440 forceshield UNDER 200
+109500 move LIBRA7 335 148
+109560 forceshield CYCOM 200
+109560 forceshield UNDER 200
+109680 forceshield CYCOM 200
+109680 forceshield LIBRA8 200
+109680 forceshield UNDER 200
+109680 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+109770 move LIBRA8 232 53
+109800 forceshield CYCOM 200
+109800 forceshield LIBRA8 200
+109800 forceshield UNDER 200
+109800 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+109860 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+109920 forceshield CYCOM 200
+109920 forceshield LIBRA8 200
+109920 forceshield UNDER 200
+109980 move LIBRA7 335 148
+109980 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+110040 forceshield CYCOM 200
+110040 forceshield LIBRA8 200
+110040 forceshield UNDER 200
+110160 forceshield CYCOM 200
+110160 forceshield LIBRA8 200
+110160 forceshield UNDER 200
+110250 move LIBRA8 232 53
+110280 forceshield CYCOM 200
+110280 forceshield LIBRA8 200
+110280 forceshield UNDER 200
+110400 forceshield CYCOM 200
+110400 forceshield LIBRA8 200
+110400 forceshield UNDER 200
+110520 forceshield CYCOM 200
+110520 forceshield LIBRA8 200
+110520 forceshield UNDER 200
+110640 forceshield CYCOM 200
+110640 forceshield LIBRA8 200
+110640 forceshield UNDER 200
+110760 move LIBRA8 232 53
+110760 forceshield CYCOM 200
+110760 forceshield LIBRA8 200
+110760 forceshield UNDER 200
+110820 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+110880 forceshield CYCOM 200
+110880 forceshield LIBRA8 200
+110880 forceshield UNDER 200
+110880 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+111000 forceshield CYCOM 200
+111000 forceshield LIBRA8 200
+111000 forceshield UNDER 200
+111120 forceshield CYCOM 200
+111120 forceshield LIBRA8 200
+111120 forceshield UNDER 200
+111240 forceshield CYCOM 200
+111240 forceshield LIBRA8 200
+111240 forceshield UNDER 200
+111270 move LIBRA8 232 53
+111360 forceshield CYCOM 200
+111360 forceshield LIBRA8 200
+111360 forceshield UNDER 200
+111480 forceshield CYCOM 200
+111480 forceshield LIBRA8 200
+111480 forceshield UNDER 200
+111600 forceshield CYCOM 200
+111600 forceshield LIBRA8 200
+111600 forceshield UNDER 200
+111720 forceshield CYCOM 200
+111720 forceshield LIBRA8 200
+111720 forceshield UNDER 200
+111750 move LIBRA8 232 53
+111840 forceshield CYCOM 200
+111840 forceshield LIBRA8 200
+111840 forceshield UNDER 200
+111900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+111960 forceshield CYCOM 200
+111960 forceshield LIBRA8 200
+111960 forceshield UNDER 200
+112080 forceshield CYCOM 200
+112080 forceshield LIBRA8 200
+112080 forceshield UNDER 200
+112170 move LIBRA8 228 47
+112200 forceshield CYCOM 200
+112200 forceshield LIBRA8 200
+112200 forceshield UNDER 200
+112260 move LIBRA8 232 53
+112320 forceshield CYCOM 200
+112320 forceshield LIBRA8 200
+112320 forceshield UNDER 200
+112440 forceshield CYCOM 200
+112440 forceshield LIBRA8 200
+112440 forceshield UNDER 200
+112500 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112560 forceshield CYCOM 200
+112560 forceshield LIBRA8 200
+112560 forceshield UNDER 200
+112620 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112680 forceshield CYCOM 200
+112680 forceshield LIBRA8 200
+112680 forceshield UNDER 200
+112680 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112740 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112770 move LIBRA8 232 53
+112800 forceshield CYCOM 200
+112800 forceshield LIBRA8 200
+112800 forceshield UNDER 200
+112800 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112890 move LIBRA8 233 53
+112920 forceshield CYCOM 200
+112920 forceshield LIBRA8 200
+112920 forceshield UNDER 200
+112980 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112980 killhouse SCOMAF_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112980 killhouse SCOMAS_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112980 killhouse SCOMAB_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+112980 move CYCOM 190 234
+113040 forceshield CYCOM 200
+113040 forceshield UNDER 200
+113040 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+113100 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+113160 forceshield CYCOM 200
+113160 forceshield LIBRA9 200
+113160 forceshield UNDER 200
+113250 move CYCOM 214 34
+113250 move LIBRA8 232 53
+113280 move LIBRA9 239 198
+113280 forceshield CYCOM 200
+113280 forceshield LIBRA9 200
+113280 forceshield UNDER 200
+113400 forceshield CYCOM 200
+113400 forceshield LIBRA9 200
+113400 forceshield UNDER 200
+113520 forceshield CYCOM 200
+113520 forceshield LIBRA9 200
+113520 forceshield UNDER 200
+113640 forceshield CYCOM 200
+113640 forceshield LIBRA9 200
+113640 forceshield UNDER 200
+113640 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+113730 move CYCOM 214 34
+113760 move LIBRA8 232 53
+113760 forceshield CYCOM 200
+113760 forceshield LIBRA9 200
+113760 forceshield UNDER 200
+113790 move LIBRA9 239 198
+113880 forceshield CYCOM 200
+113880 forceshield LIBRA9 200
+113880 forceshield UNDER 200
+114000 forceshield CYCOM 200
+114000 forceshield LIBRA9 200
+114000 forceshield UNDER 200
+114120 forceshield CYCOM 200
+114120 forceshield LIBRA9 200
+114120 forceshield UNDER 200
+114180 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+114240 move CYCOM 214 34
+114240 forceshield CYCOM 200
+114240 forceshield LIBRA9 200
+114240 forceshield UNDER 200
+114270 move LIBRA8 232 53
+114300 move LIBRA9 239 198
+114360 forceshield CYCOM 200
+114360 forceshield LIBRA9 200
+114360 forceshield UNDER 200
+114480 forceshield CYCOM 200
+114480 forceshield LIBRA9 200
+114480 forceshield UNDER 200
+114600 forceshield CYCOM 200
+114600 forceshield LIBRA9 200
+114600 forceshield UNDER 200
+114600 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+114720 forceshield CYCOM 200
+114720 forceshield LIBRA9 200
+114720 forceshield UNDER 200
+114750 move CYCOM 214 34
+114750 move LIBRA8 232 53
+114780 move LIBRA9 239 198
+114840 forceshield CYCOM 200
+114840 forceshield LIBRA9 200
+114840 forceshield UNDER 200
+114960 forceshield CYCOM 200
+114960 forceshield LIBRA9 200
+114960 forceshield UNDER 200
+115080 forceshield CYCOM 200
+115080 forceshield LIBRA9 200
+115080 forceshield UNDER 200
+115200 forceshield CYCOM 200
+115200 forceshield LIBRA9 200
+115200 forceshield UNDER 200
+115230 move CYCOM 214 34
+115260 move LIBRA8 232 53
+115260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+115290 move LIBRA9 239 198
+115320 forceshield CYCOM 200
+115320 forceshield LIBRA9 200
+115320 forceshield UNDER 200
+115440 forceshield CYCOM 200
+115440 forceshield LIBRA9 200
+115440 forceshield UNDER 200
+115560 forceshield CYCOM 200
+115560 forceshield LIBRA9 200
+115560 forceshield UNDER 200
+115680 forceshield CYCOM 200
+115680 forceshield LIBRA9 200
+115680 forceshield UNDER 200
+115740 move CYCOM 214 34
+115740 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+115770 move LIBRA8 232 53
+115800 move LIBRA9 239 198
+115800 forceshield CYCOM 200
+115800 forceshield LIBRA9 200
+115800 forceshield UNDER 200
+115800 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+115920 forceshield CYCOM 200
+115920 forceshield LIBRA9 200
+115920 forceshield UNDER 200
+116040 forceshield CYCOM 200
+116040 forceshield LIBRA9 200
+116040 forceshield UNDER 200
+116160 forceshield CYCOM 200
+116160 forceshield LIBRA9 200
+116160 forceshield UNDER 200
+116250 move CYCOM 214 34
+116250 move LIBRA8 232 53
+116280 move LIBRA9 239 198
+116280 forceshield CYCOM 200
+116280 forceshield LIBRA9 200
+116280 forceshield UNDER 200
+116400 forceshield CYCOM 200
+116400 forceshield LIBRA9 200
+116400 forceshield UNDER 200
+116520 forceshield CYCOM 200
+116520 forceshield LIBRA9 200
+116520 forceshield UNDER 200
+116640 forceshield CYCOM 200
+116640 forceshield LIBRA9 200
+116640 forceshield UNDER 200
+116730 move CYCOM 214 34
+116760 move LIBRA8 232 53
+116760 forceshield CYCOM 200
+116760 forceshield LIBRA9 200
+116760 forceshield UNDER 200
+116790 move LIBRA9 239 198
+116880 forceshield CYCOM 200
+116880 forceshield LIBRA9 200
+116880 forceshield UNDER 200
+117000 forceshield CYCOM 200
+117000 forceshield LIBRA9 200
+117000 forceshield UNDER 200
+117120 forceshield CYCOM 200
+117120 forceshield LIBRA9 200
+117120 forceshield UNDER 200
+117240 move CYCOM 214 34
+117240 forceshield CYCOM 200
+117240 forceshield LIBRA9 200
+117240 forceshield UNDER 200
+117270 move LIBRA8 232 53
+117300 move LIBRA9 239 198
+117360 forceshield CYCOM 200
+117360 forceshield LIBRA9 200
+117360 forceshield UNDER 200
+117480 forceshield CYCOM 200
+117480 forceshield LIBRA9 200
+117480 forceshield UNDER 200
+117600 forceshield CYCOM 200
+117600 forceshield LIBRA9 200
+117600 forceshield UNDER 200
+117720 forceshield CYCOM 200
+117720 forceshield LIBRA9 200
+117720 forceshield UNDER 200
+117720 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+117750 move LIBRA8 232 53
+117780 move LIBRA9 239 198
+117780 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+117840 forceshield CYCOM 200
+117840 forceshield LIBRA9 200
+117840 forceshield UNDER 200
+117840 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+117900 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+117960 forceshield CYCOM 200
+117960 forceshield LIBRA9 200
+117960 forceshield UNDER 200
+118080 forceshield CYCOM 200
+118080 forceshield LIBRA9 200
+118080 forceshield UNDER 200
+118260 move LIBRA8 232 53
+118290 move LIBRA9 239 198
+118770 move LIBRA8 232 53
+118800 move LIBRA9 239 198
+118860 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+118860 move CYCOM 191 235
+118920 forceshield CYCOM 200
+118920 forceshield LIBRA9 200
+118920 forceshield UNDER 200
+118920 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+119040 forceshield CYCOM 200
+119040 forceshield LIBRA9 200
+119040 forceshield UNDER 200
+119160 forceshield CYCOM 200
+119160 forceshield LIBRA9 200
+119160 forceshield UNDER 200
+119220 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+119250 move LIBRA8 232 53
+119280 move LIBRA9 239 198
+119280 forceshield CYCOM 200
+119280 forceshield LIBRA9 200
+119280 forceshield UNDER 200
+119340 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+119400 forceshield CYCOM 200
+119400 forceshield LIBRA9 200
+119400 forceshield UNDER 200
+119400 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+119520 forceshield CYCOM 200
+119520 forceshield LIBRA9 200
+119520 forceshield UNDER 200
+119640 forceshield CYCOM 200
+119640 forceshield LIBRA9 200
+119640 forceshield UNDER 200
+119760 move LIBRA8 232 53
+119760 forceshield CYCOM 200
+119760 forceshield LIBRA9 200
+119760 forceshield UNDER 200
+119790 move LIBRA9 239 198
+119880 forceshield CYCOM 200
+119880 forceshield LIBRA9 200
+119880 forceshield UNDER 200
+120000 forceshield CYCOM 200
+120000 forceshield LIBRA9 200
+120000 forceshield UNDER 200
+120000 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120120 forceshield CYCOM 200
+120120 forceshield LIBRA9 200
+120120 forceshield UNDER 200
+120180 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120240 forceshield CYCOM 200
+120240 forceshield LIBRA9 200
+120240 forceshield UNDER 200
+120270 move LIBRA8 232 53
+120270 move CYCOM 160 230
+120300 move LIBRA9 239 198
+120360 forceshield CYCOM 200
+120360 forceshield LIBRA9 200
+120360 forceshield UNDER 200
+120480 forceshield CYCOM 200
+120480 forceshield LIBRA9 200
+120480 forceshield UNDER 200
+120480 clickon CYCOM 261 68
+120480 clickon UNDER 261 68
+120570 move CYCOM 137 229
+120600 forceshield CYCOM 200
+120600 forceshield LIBRA9 200
+120600 forceshield UNDER 200
+120720 forceshield CYCOM 200
+120720 forceshield LIBRA9 200
+120720 forceshield UNDER 200
+120720 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120750 move LIBRA8 232 53
+120780 move LIBRA9 239 198
+120780 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120840 forceshield CYCOM 200
+120840 forceshield LIBRA9 200
+120840 forceshield UNDER 200
+120840 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120870 move CYCOM 160 230
+120900 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+120960 forceshield CYCOM 200
+120960 forceshield LIBRA9 200
+120960 forceshield UNDER 200
+121080 forceshield CYCOM 200
+121080 forceshield LIBRA9 200
+121080 forceshield UNDER 200
+121080 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121140 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121170 move CYCOM 137 229
+121200 forceshield CYCOM 200
+121200 forceshield LIBRA9 200
+121200 forceshield UNDER 200
+121200 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121260 move LIBRA8 232 53
+121260 killhouse PsiCorps_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121290 move LIBRA9 239 198
+121320 forceshield CYCOM 200
+121320 forceshield LIBRA9 200
+121320 forceshield UNDER 200
+121380 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121440 forceshield CYCOM 200
+121440 forceshield LIBRA9 200
+121440 forceshield UNDER 200
+121440 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121470 move CYCOM 160 230
+121500 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121560 forceshield CYCOM 200
+121560 forceshield LIBRA9 200
+121560 forceshield UNDER 200
+121650 clickon CYCOM 276 308
+121650 clickon UNDER 276 308
+121680 forceshield CYCOM 200
+121680 forceshield LIBRA9 200
+121680 forceshield UNDER 200
+121680 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121740 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121770 move CYCOM 137 229
+121800 move LIBRA9 239 198
+121800 forceshield CYCOM 200
+121800 forceshield LIBRA9 200
+121800 forceshield UNDER 200
+121800 killhouse Headquaters_House 3 CYCOM LIBRA6 LIBRA7 LIBRA8 LIBRA9
+121801 waittrigger 01000510 3074
+121997 move CYCOM 160 230
+121998 waittrigger 01000578 3030
+122178 move LIBRA9 239 198
+122268 move CYCOM 137 229
+122269 waittrigger 01000581 3030
+122270 waittrigger 01000583 3226
+122314 move CYCOM 160 230
+122434 move LIBRA9 239 198
+125434 quit

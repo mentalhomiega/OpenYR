@@ -1,0 +1,592 @@
+; Foehn 13: TALE OF AEOLUS [FAEOLUS] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-faeolus.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FAEOLUS.MAP -Campaign -Width 640 -Height 480 -Seconds 936 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000323 near frame 29443, with no "wait timed out".
+0 requirefile FAEOLUS.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+840 killhouse Latin_House 3
+840 killhouse PsiCorps_House 3
+840 strikeobj YAHIVE 259 287 2 all
+900 killhouse Latin_House 3
+1140 killhouse Latin_House 3
+1290 strikeobj YAHIVE 259 287 2 all
+1440 killhouse Latin_House 3
+1740 strikeobj YAHIVE 259 287 2 all
+2190 strikeobj YAHIVE 259 287 2 all
+2280 killhouse Latin_House 3
+2640 strikeobj YAHIVE 259 287 2 all
+2940 killhouse Neutral_House 3
+3090 strikeobj YAHIVE 259 287 2 all
+3180 killhouse Latin_House 3
+3540 strikeobj YAHIVE 259 287 2 all
+3900 strikeobj YAHIVE 136 271 2 all
+4020 killhouse Latin_House 3
+4350 strikeobj YAHIVE 136 271 2 all
+4800 strikeobj YAHIVE 136 271 2 all
+4920 killhouse Latin_House 3
+5250 strikeobj YAHIVE 136 271 2 all
+5700 strikeobj YAHIVE 136 271 2 all
+5760 killhouse Latin_House 3
+6060 killhouse Latin_House 3
+6060 strikeobj NAPSYB 163 90 2 all
+6120 killhouse Neutral_House 3
+6120 killhouse PS2_House 3
+6120 killhouse PsiCorps_House 3
+6120 killhouse Latin_House 3
+6180 killhouse Neutral_House 3
+6180 killhouse Latin_House 3
+6240 killhouse Neutral_House 3
+6240 killhouse PS2_House 3
+6240 killhouse PsiCorps_House 3
+6300 killhouse PS2_House 3
+6360 killhouse Neutral_House 3
+6360 killhouse PS2_House 3
+6360 killhouse Latin_House 3
+6420 killhouse Neutral_House 3
+6420 killhouse PS2_House 3
+6420 killhouse Latin_House 3
+6420 killhouse PsiCorps_House 3
+6480 killhouse Latin_House 3
+6480 killhouse Neutral_House 3
+6480 killhouse PS2_House 3
+6480 killhouse PsiCorps_House 3
+6510 strikeobj NAPSYB 163 90 2 all
+6540 killhouse Latin_House 3
+6540 killhouse PS2_House 3
+6540 killhouse PsiCorps_House 3
+6600 killhouse Neutral_House 3
+6600 killhouse PS2_House 3
+6600 killhouse Latin_House 3
+6660 killhouse Neutral_House 3
+6660 killhouse Latin_House 3
+6720 killhouse Latin_House 3
+6780 killhouse Neutral_House 3
+6780 killhouse Latin_House 3
+6840 killhouse PS2_House 3
+6840 killhouse Latin_House 3
+6960 killhouse Latin_House 3
+6960 killhouse PsiCorps_House 3
+6960 strikeobj NAPSYB 163 90 2 all
+7020 killhouse Latin_House 3
+7020 killhouse PsiCorps_House 3
+7080 killhouse Latin_House 3
+7080 killhouse PsiCorps_House 3
+7140 killhouse Latin_House 3
+7140 killhouse PsiCorps_House 3
+7200 killhouse Latin_House 3
+7200 killhouse PsiCorps_House 3
+7260 killhouse PsiCorps_House 3
+7320 killhouse PsiCorps_House 3
+7380 killhouse Latin_House 3
+7380 killhouse PsiCorps_House 3
+7410 strikeobj YAPOWRB 213 150 2 all
+7440 killhouse Latin_House 3
+7440 killhouse PsiCorps_House 3
+7500 killhouse PS2_House 3
+7560 killhouse PS2_House 3
+7620 killhouse PS2_House 3
+7680 killhouse Neutral_House 3
+7680 killhouse PS2_House 3
+7740 killhouse Neutral_House 3
+7860 killhouse Neutral_House 3
+7860 killhouse PS2_House 3
+7860 killhouse PsiCorps_House 3
+7860 strikeobj YAPOWRB 213 150 2 all
+7920 killhouse Neutral_House 3
+7920 killhouse PS2_House 3
+7920 killhouse PsiCorps_House 3
+7980 killhouse Neutral_House 3
+7980 killhouse PS2_House 3
+8040 killhouse Neutral_House 3
+8040 killhouse PS2_House 3
+8040 killhouse PsiCorps_House 3
+8100 killhouse Neutral_House 3
+8160 killhouse PsiCorps_House 3
+8220 killhouse Neutral_House 3
+8280 killhouse PS2_House 3
+8310 strikeobj YAPOWRB 213 150 2 all
+8340 killhouse PS2_House 3
+8400 killhouse PS2_House 3
+8400 strikeobj YAPSYT 209 157 2 all
+8460 killhouse PS2_House 3
+8520 killhouse Headquaters_House 3
+8520 killhouse PS2_House 3
+8520 killhouse ScorpionCell_House 3
+8580 killhouse PS2_House 3
+8640 killhouse Neutral_House 3
+8640 killhouse PS2_House 3
+8670 strikeobj YATECH 218 150 2 all
+8700 killhouse PS2_House 3
+8760 killhouse PS2_House 3
+8820 killhouse PS2_House 3
+8820 killhouse PsiCorps_House 3
+8880 killhouse PS2_House 3
+8940 killhouse PS2_House 3
+8940 strikeobj NACLON 212 157 2 all
+9000 killhouse PS2_House 3
+9060 killhouse PS2_House 3
+9120 killhouse PS2_House 3
+9180 killhouse PS2_House 3
+9210 strikeobj YAPOWRB 218 158 2 all
+9300 killhouse PS2_House 3
+9300 killhouse Neutral_House 3
+9300 killhouse PsiCorps_House 3
+9360 killhouse Neutral_House 3
+9360 killhouse PS2_House 3
+9360 killhouse PsiCorps_House 3
+9420 killhouse PS2_House 3
+9480 strikeobj YAPOWRB 218 161 2 all
+9600 killhouse PS2_House 3
+9660 killhouse PS2_House 3
+9750 strikeobj YAPOWRB 221 158 2 all
+9780 killhouse PS2_House 3
+9840 killhouse PS2_House 3
+9900 killhouse PS2_House 3
+9900 killhouse PsiCorps_House 3
+9960 killhouse PS2_House 3
+10020 killhouse PS2_House 3
+10020 strikeobj YAPSYT 224 151 2 all
+10080 killhouse PS2_House 3
+10140 killhouse PS2_House 3
+10290 strikeobj YAMPSI 220 160 2 all
+10380 killhouse PS2_House 3
+10440 killhouse PS2_House 3
+10500 killhouse PS2_House 3
+10560 killhouse PS2_House 3
+10560 strikeobj YABRCK 227 151 2 all
+10620 killhouse PS2_House 3
+10740 killhouse PS2_House 3
+10800 killhouse PS2_House 3
+10830 strikeobj YACNST 226 159 2 all
+10860 killhouse PS2_House 3
+10920 killhouse PS2_House 3
+10980 killhouse PS2_House 3
+11040 killhouse PS2_House 3
+11100 killhouse PS2_House 3
+11100 killhouse PsiCorps_House 3
+11100 strikeobj YAGGUN 231 158 2 all
+11160 killhouse PS2_House 3
+11370 strikeobj YAGGUN 231 163 2 all
+11400 killhouse PS2_House 3
+11460 killhouse PS2_House 3
+11520 killhouse PS2_House 3
+11580 killhouse PS2_House 3
+11640 killhouse PS2_House 3
+11640 strikeobj YAWEAP 225 169 2 all
+11700 killhouse PS2_House 3
+11760 killhouse PS2_House 3
+11820 killhouse PS2_House 3
+11880 killhouse PS2_House 3
+11910 strikeobj YAHADE 228 175 2 all
+12060 killhouse PsiCorps_House 3
+12120 killhouse PS2_House 3
+12180 killhouse PsiCorps_House 3
+12180 killhouse PS2_House 3
+12180 strikeobj YAGGUN 221 175 2 all
+12240 killhouse PS2_House 3
+12300 killhouse PsiCorps_House 3
+12360 killhouse PsiCorps_House 3
+12420 killhouse ScorpionCell_House 3
+12420 killhouse PsiCorps_House 3
+12450 strikeobj YAPSYT 217 180 2 all
+12480 killhouse PS2_House 3
+12540 killhouse PsiCorps_House 3
+12600 killhouse ScorpionCell_House 3
+12600 killhouse PS2_House 3
+12660 killhouse ScorpionCell_House 3
+12720 killhouse PS2_House 3
+12720 strikeobj YAAIRF 228 188 2 all
+12780 killhouse PS2_House 3
+12840 killhouse PsiCorps_House 3
+12960 killhouse PS2_House 3
+12960 killhouse PsiCorps_House 3
+12990 strikeobj YAGGUN 226 193 2 all
+13140 killhouse PS2_House 3
+13200 killhouse PS2_House 3
+13260 killhouse PS2_House 3
+13260 killhouse ScorpionCell_House 3
+13260 strikeobj YAGGUN 215 191 2 all
+13320 killhouse PS2_House 3
+13380 killhouse PS2_House 3
+13440 killhouse PS2_House 3
+13500 killhouse ScorpionCell_House 3
+13530 strikeobj NATBNK 229 195 2 all
+13560 killhouse ScorpionCell_House 3
+13560 killhouse PsiCorps_House 3
+13620 killhouse ScorpionCell_House 3
+13620 killhouse PsiCorps_House 3
+13680 killhouse PS2_House 3
+13680 killhouse ScorpionCell_House 3
+13740 killhouse ScorpionCell_House 3
+13740 killhouse PS2_House 3
+13740 killhouse PsiCorps_House 3
+13800 killhouse ScorpionCell_House 3
+13800 killhouse PS2_House 3
+13800 strikeobj YAPSYT 237 186 2 all
+13860 killhouse PS2_House 3
+13920 killhouse PS2_House 3
+13980 killhouse PS2_House 3
+14070 strikeobj YAYARD 248 182 2 all
+14160 killhouse PS2_House 3
+14220 killhouse PS2_House 3
+14280 killhouse PS2_House 3
+14280 killhouse PsiCorps_House 3
+14460 killhouse Neutral_House 3
+14520 strikeobj YAYARD 248 182 2 all
+14580 killhouse UnitedStates_House 3
+14580 killhouse PsiCorps_House 3
+14610 strikeobj GAPILL 275 168 2 all
+14640 killhouse UnitedStates_House 3
+14640 killhouse Neutral_House 3
+14700 killhouse UnitedStates_House 3
+14880 killhouse PsiCorps_House 3
+14880 killhouse UnitedStates_House 3
+15000 killhouse PsiCorps_House 3
+15060 strikeobj GAPILL 275 168 2 all
+15150 strikeobj GAPILL 287 168 2 all
+15180 killhouse PS2_House 3
+15240 killhouse ScorpionCell_House 3
+15240 killhouse PS2_House 3
+15300 killhouse ScorpionCell_House 3
+15300 killhouse PS2_House 3
+15360 killhouse ScorpionCell_House 3
+15360 killhouse PS2_House 3
+15420 killhouse ScorpionCell_House 3
+15420 killhouse PsiCorps_House 3
+15420 strikeobj YAYARD 197 160 2 all
+15480 killhouse ScorpionCell_House 3
+15720 killhouse PsiCorps_House 3
+15780 killhouse PsiCorps_House 3
+15840 killhouse PsiCorps_House 3
+15870 strikeobj YAYARD 197 160 2 all
+15900 killhouse ScorpionCell_House 3
+15900 killhouse PsiCorps_House 3
+15960 killhouse ScorpionCell_House 3
+16020 killhouse ScorpionCell_House 3
+16020 killhouse PsiCorps_House 3
+16080 killhouse PsiCorps_House 3
+16200 killhouse PsiCorps_House 3
+16260 killhouse PsiCorps_House 3
+16320 strikeobj YAYARD 197 160 2 all
+16380 killhouse ScorpionCell_House 3
+16500 capture FENGINEER 143 169 1
+16560 killhouse ScorpionCell_House 3
+16560 killhouse PsiCorps_House 3
+16620 killhouse PsiCorps_House 3
+16860 killhouse PsiCorps_House 3
+16920 killhouse PS2_House 3
+16920 killhouse PsiCorps_House 3
+16980 killhouse PsiCorps_House 3
+17130 capture FENGINEER 218 165 1
+17160 killhouse PS2_House 3
+17220 killhouse PsiCorps_House 3
+17280 killhouse PsiCorps_House 3
+17340 killhouse PS2_House 3
+17400 killhouse PS2_House 3
+17400 killhouse ScorpionCell_House 3
+17400 strikeobj NATBNK 139 132 2 all
+17460 killhouse PS2_House 3
+17460 killhouse PsiCorps_House 3
+17520 killhouse Headquaters_House 3
+17520 killhouse PS2_House 3
+17580 killhouse ScorpionCell_House 3
+17640 killhouse ScorpionCell_House 3
+17640 killhouse PS2_House 3
+17700 killhouse Headquaters_House 3
+17700 killhouse ScorpionCell_House 3
+17700 killhouse PS2_House 3
+17760 killhouse Headquaters_House 3
+17760 killhouse ScorpionCell_House 3
+17760 killhouse US2_House 3
+17760 killhouse PsiCorps_House 3
+17820 killhouse ScorpionCell_House 3
+17820 killhouse PsiCorps_House 3
+17850 strikeobj NATBNK 139 132 2 all
+17880 killhouse ScorpionCell_House 3
+17880 killhouse PS2_House 3
+17940 killhouse PsiCorps_House 3
+17940 killhouse ScorpionCell_House 3
+17940 killhouse PS2_House 3
+17940 strikeobj YAGGUN 140 121 2 all
+18000 killhouse PsiCorps_House 3
+18000 killhouse US2_House 3
+18000 killhouse Headquaters_House 3
+18000 killhouse PS2_House 3
+18060 killhouse PsiCorps_House 3
+18060 killhouse US2_House 3
+18120 killhouse PsiCorps_House 3
+18120 killhouse ScorpionCell_House 3
+18120 killhouse PS2_House 3
+18180 killhouse PsiCorps_House 3
+18210 strikeobj NACLON 137 120 2 all
+18240 killhouse PsiCorps_House 3
+18240 killhouse Headquaters_House 3
+18300 killhouse PsiCorps_House 3
+18300 killhouse ScorpionCell_House 3
+18360 killhouse PsiCorps_House 3
+18360 killhouse UnitedStates_House 3
+18360 killhouse US2_House 3
+18480 killhouse PsiCorps_House 3
+18480 killhouse UnitedStates_House 3
+18480 killhouse ScorpionCell_House 3
+18480 strikeobj YARAIL 135 127 2 all
+18540 killhouse PsiCorps_House 3
+18540 killhouse UnitedStates_House 3
+18600 killhouse PsiCorps_House 3
+18660 killhouse UnitedStates_House 3
+18720 killhouse PsiCorps_House 3
+18750 strikeobj YARAIL 135 134 2 all
+18840 killhouse PsiCorps_House 3
+18840 killhouse ScorpionCell_House 3
+18900 killhouse ScorpionCell_House 3
+18960 killhouse PsiCorps_House 3
+18960 killhouse ScorpionCell_House 3
+18960 killhouse PS2_House 3
+19020 strikeobj YAHADE 131 130 2 all
+19080 killhouse PsiCorps_House 3
+19140 killhouse PsiCorps_House 3
+19140 killhouse UnitedStates_House 3
+19200 killhouse PsiCorps_House 3
+19260 killhouse PsiCorps_House 3
+19260 killhouse UnitedStates_House 3
+19290 strikeobj YAGGUN 130 140 2 all
+19320 killhouse PsiCorps_House 3
+19380 killhouse PsiCorps_House 3
+19380 killhouse Neutral_House 3
+19500 killhouse PsiCorps_House 3
+19500 killhouse ScorpionCell_House 3
+19560 killhouse UnitedStates_House 3
+19560 killhouse ScorpionCell_House 3
+19560 strikeobj YAWEAP 127 136 2 all
+19620 killhouse PsiCorps_House 3
+19620 killhouse UnitedStates_House 3
+19620 killhouse ScorpionCell_House 3
+19680 killhouse PsiCorps_House 3
+19740 killhouse PsiCorps_House 3
+19740 killhouse UnitedStates_House 3
+19740 killhouse US2_House 3
+19830 strikeobj YAVULT 126 130 2 all
+19860 killhouse PsiCorps_House 3
+19920 killhouse ScorpionCell_House 3
+19980 killhouse PsiCorps_House 3
+20040 killhouse PsiCorps_House 3
+20100 killhouse PsiCorps_House 3
+20100 strikeobj NATBNK 121 143 2 all
+20160 killhouse PsiCorps_House 3
+20220 killhouse PsiCorps_House 3
+20280 killhouse UnitedStates_House 3
+20280 killhouse PsiCorps_House 3
+20280 killhouse ScorpionCell_House 3
+20370 strikeobj YAMPSI 118 137 2 all
+20400 killhouse PsiCorps_House 3
+20520 killhouse PsiCorps_House 3
+20580 killhouse PsiCorps_House 3
+20640 killhouse PsiCorps_House 3
+20640 strikeobj YAAIRF 121 146 2 all
+20760 killhouse PsiCorps_House 3
+20880 killhouse PsiCorps_House 3
+20910 strikeobj YAGGUN 125 151 2 all
+20940 killhouse PsiCorps_House 3
+21000 killhouse PsiCorps_House 3
+21000 killhouse ScorpionCell_House 3
+21060 killhouse PsiCorps_House 3
+21060 killhouse ScorpionCell_House 3
+21120 killhouse PsiCorps_House 3
+21180 killhouse PsiCorps_House 3
+21180 strikeobj YAHADE 112 153 2 all
+21300 killhouse PsiCorps_House 3
+21360 killhouse PsiCorps_House 3
+21420 killhouse PsiCorps_House 3
+21450 strikeobj YAPSYT 111 156 2 all
+21480 killhouse ScorpionCell_House 3
+21540 killhouse PsiCorps_House 3
+21540 killhouse ScorpionCell_House 3
+21660 killhouse PsiCorps_House 3
+21720 killhouse PsiCorps_House 3
+21720 killhouse ScorpionCell_House 3
+21720 strikeobj YAYARD 106 133 2 all
+21780 killhouse PsiCorps_House 3
+21840 killhouse PsiCorps_House 3
+21840 killhouse ScorpionCell_House 3
+21900 killhouse ScorpionCell_House 3
+21960 killhouse PsiCorps_House 3
+21990 strikeobj NAPSYB 240 299 2 all
+22020 killhouse PsiCorps_House 3
+22080 killhouse UnitedStates_House 3
+22080 killhouse PsiCorps_House 3
+22140 killhouse PsiCorps_House 3
+22200 killhouse PsiCorps_House 3
+22200 killhouse US2_House 3
+22260 killhouse PsiCorps_House 3
+22320 killhouse PsiCorps_House 3
+22440 killhouse PsiCorps_House 3
+22440 strikeobj NAPSYB 240 299 2 all
+22500 killhouse UnitedStates_House 3
+22560 killhouse PsiCorps_House 3
+22620 killhouse PsiCorps_House 3
+22620 killhouse Headquaters_House 3
+22620 killhouse US2_House 3
+22680 killhouse PsiCorps_House 3
+22680 killhouse Headquaters_House 3
+22740 killhouse PsiCorps_House 3
+22740 killhouse Headquaters_House 3
+22800 killhouse Headquaters_House 3
+22800 killhouse Neutral_House 3
+22860 killhouse PsiCorps_House 3
+22890 strikeobj NAPSYB 240 299 2 all
+22920 killhouse PsiCorps_House 3
+22980 killhouse PsiCorps_House 3
+23040 killhouse UnitedStates_House 3
+23040 killhouse Headquaters_House 3
+23100 killhouse UnitedStates_House 3
+23100 killhouse PsiCorps_House 3
+23160 killhouse UnitedStates_House 3
+23160 killhouse PsiCorps_House 3
+23160 killhouse US2_House 3
+23220 killhouse UnitedStates_House 3
+23220 killhouse PsiCorps_House 3
+23220 killhouse US2_House 3
+23280 killhouse UnitedStates_House 3
+23340 killhouse UnitedStates_House 3
+23340 killhouse PsiCorps_House 3
+23340 strikeobj NAPSYB 240 299 2 all
+23400 killhouse UnitedStates_House 3
+23400 killhouse PsiCorps_House 3
+23520 killhouse UnitedStates_House 3
+23520 killhouse PsiCorps_House 3
+23520 killhouse US2_House 3
+23580 killhouse PsiCorps_House 3
+23580 killhouse US2_House 3
+23580 killhouse Neutral_House 3
+23640 killhouse UnitedStates_House 3
+23640 killhouse PsiCorps_House 3
+23640 killhouse PS2_House 3
+23700 killhouse PsiCorps_House 3
+23700 killhouse PS2_House 3
+23760 killhouse UnitedStates_House 3
+23760 killhouse PsiCorps_House 3
+23790 strikeobj NAPSYB 240 299 2 all
+23820 killhouse UnitedStates_House 3
+23820 killhouse PsiCorps_House 3
+23880 killhouse UnitedStates_House 3
+23880 killhouse PsiCorps_House 3
+23940 killhouse Headquaters_House 3
+23940 killhouse PsiCorps_House 3
+23940 killhouse US2_House 3
+23940 killhouse Neutral_House 3
+23940 killhouse PS2_House 3
+23970 strikeobj YAHIVE 259 287 2 all
+24000 killhouse Headquaters_House 3
+24000 killhouse US2_House 3
+24000 killhouse PsiCorps_House 3
+24000 killhouse PS2_House 3
+24060 killhouse US2_House 3
+24120 killhouse PsiCorps_House 3
+24180 killhouse US2_House 3
+24180 killhouse PsiCorps_House 3
+24240 killhouse PsiCorps_House 3
+24300 killhouse US2_House 3
+24300 killhouse PsiCorps_House 3
+24360 killhouse PsiCorps_House 3
+24420 killhouse PsiCorps_House 3
+24420 killhouse US2_House 3
+24420 strikeobj YAHIVE 259 287 2 all
+24480 killhouse PsiCorps_House 3
+24540 killhouse US2_House 3
+24540 killhouse PsiCorps_House 3
+24600 killhouse US2_House 3
+24600 killhouse PsiCorps_House 3
+24660 killhouse US2_House 3
+24660 killhouse PsiCorps_House 3
+24690 strikeobj YAHIVE 136 271 2 all
+24720 killhouse PsiCorps_House 3
+24780 killhouse US2_House 3
+24780 killhouse PsiCorps_House 3
+24840 killhouse PsiCorps_House 3
+24840 killhouse US2_House 3
+24900 killhouse PsiCorps_House 3
+24960 killhouse PsiCorps_House 3
+24960 killhouse US2_House 3
+25020 killhouse PsiCorps_House 3
+25080 killhouse PsiCorps_House 3
+25080 killhouse US2_House 3
+25140 killhouse US2_House 3
+25140 strikeobj YAHIVE 136 271 2 all
+25200 killhouse PsiCorps_House 3
+25200 killhouse US2_House 3
+25260 killhouse PsiCorps_House 3
+25320 killhouse PsiCorps_House 3
+25320 killhouse US2_House 3
+25380 killhouse PsiCorps_House 3
+25440 killhouse PsiCorps_House 3
+25440 killhouse US2_House 3
+25500 killhouse PsiCorps_House 3
+25560 killhouse PsiCorps_House 3
+25560 killhouse US2_House 3
+25590 strikeobj YAHIVE 136 271 2 all
+25620 killhouse PsiCorps_House 3
+25680 killhouse US2_House 3
+25680 killhouse PsiCorps_House 3
+25740 killhouse PsiCorps_House 3
+25740 killhouse US2_House 3
+25800 killhouse PsiCorps_House 3
+25860 killhouse US2_House 3
+25860 killhouse PsiCorps_House 3
+25920 killhouse PsiCorps_House 3
+25980 killhouse US2_House 3
+26040 killhouse PsiCorps_House 3
+26040 strikeobj YAHIVE 136 271 2 all
+26100 killhouse US2_House 3
+26100 killhouse PsiCorps_House 3
+26160 killhouse US2_House 3
+26160 killhouse PsiCorps_House 3
+26220 killhouse PsiCorps_House 3
+26220 killhouse US2_House 3
+26280 killhouse PsiCorps_House 3
+26310 strikeobj YAHIVE 54 205 2 all
+26340 killhouse US2_House 3
+26340 killhouse PsiCorps_House 3
+26400 killhouse PsiCorps_House 3
+26400 killhouse PS2_House 3
+26460 killhouse US2_House 3
+26460 killhouse PS2_House 3
+26520 killhouse US2_House 3
+26580 killhouse PsiCorps_House 3
+26640 killhouse US2_House 3
+26640 killhouse PsiCorps_House 3
+26700 killhouse PsiCorps_House 3
+26760 killhouse PsiCorps_House 3
+26760 killhouse US2_House 3
+26760 strikeobj YAHIVE 54 205 2 all
+26820 killhouse US2_House 3
+26880 killhouse PsiCorps_House 3
+26880 killhouse US2_House 3
+26940 killhouse Headquaters_House 3
+26940 killhouse US2_House 3
+27000 killhouse PsiCorps_House 3
+27000 killhouse US2_House 3
+27060 killhouse PsiCorps_House 3
+27120 killhouse PsiCorps_House 3
+27120 killhouse US2_House 3
+27180 killhouse PsiCorps_House 3
+27210 strikeobj YAHIVE 54 205 2 all
+27240 killhouse PsiCorps_House 3
+27240 killhouse US2_House 3
+27360 killhouse US2_House 3
+27420 killhouse PsiCorps_House 3
+27420 killhouse US2_House 3
+27480 killhouse PsiCorps_House 3
+27480 killhouse US2_House 3
+27540 killhouse US2_House 3
+27540 killhouse PsiCorps_House 3
+27600 killhouse PsiCorps_House 3
+27601 waittrigger 01000300 3058
+27602 waittrigger 01000306 3255
+27603 waittrigger 01000310 3210
+27604 waittrigger 01000314 3255
+27605 waittrigger 01000318 3600
+27606 waittrigger 01000323 3375
+30606 quit

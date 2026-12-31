@@ -1,0 +1,838 @@
+; Trump 01: FOUNDING DAY [ATRUMP1] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-atrump1.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map ATRUMP1.MAP -Campaign -Width 640 -Height 480 -Seconds 1356 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: LIMO.
+; Expected: "Game end: ... win" by 01000927 near frame 46253, with no "wait timed out".
+0 requirefile ATRUMP1.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+3360 forceshield LIMO 200
+3360 killhouse Neutral_House 3 TRASH
+3360 killhouse USSR_House 3 TRASH
+3360 fire TrumpSpecial5 77 121
+3360 fire TrumpSpecial4 77 121
+3480 forceshield LIMO 200
+3600 forceshield LIMO 200
+3720 forceshield LIMO 200
+3720 killhouse USSR_House 3 TRASH
+3720 fire TrumpSpecial5 77 121
+3720 fire TrumpSpecial4 77 121
+3780 killhouse Neutral_House 3 TRASH
+3840 forceshield LIMO 200
+3960 forceshield LIMO 200
+4080 forceshield LIMO 200
+4080 fire TrumpSpecial5 77 121
+4080 fire TrumpSpecial4 77 121
+4200 forceshield LIMO 200
+4260 killhouse Neutral_House 3 TRASH
+4320 forceshield LIMO 200
+4440 forceshield LIMO 200
+4440 fire TrumpSpecial5 77 121
+4440 fire TrumpSpecial4 77 121
+4560 forceshield LIMO 200
+4680 forceshield LIMO 200
+4800 forceshield LIMO 200
+4800 fire TrumpSpecial5 77 121
+4800 fire TrumpSpecial4 77 121
+4920 forceshield LIMO 200
+5040 forceshield LIMO 200
+5160 forceshield LIMO 200
+5160 fire TrumpSpecial5 77 121
+5160 fire TrumpSpecial4 77 121
+5280 forceshield LIMO 200
+5400 forceshield LIMO 200
+5520 forceshield LIMO 200
+5520 fire TrumpSpecial5 77 121
+5520 fire TrumpSpecial4 77 121
+5640 forceshield LIMO 200
+5760 forceshield LIMO 200
+5880 forceshield LIMO 200
+5880 fire TrumpSpecial5 77 121
+5880 fire TrumpSpecial4 77 121
+6000 forceshield LIMO 200
+6001 waittrigger 01000178 3075
+6046 forceshield LIMO 200
+6166 forceshield LIMO 200
+6166 fire TrumpSpecial5 77 121
+6166 fire TrumpSpecial4 77 121
+6286 forceshield LIMO 200
+6406 forceshield LIMO 200
+6526 forceshield LIMO 200
+6526 fire TrumpSpecial5 77 121
+6646 forceshield LIMO 200
+6766 forceshield LIMO 200
+6886 forceshield LIMO 200
+6886 fire TrumpSpecial5 77 121
+7006 forceshield LIMO 200
+7066 killhouse Neutral_House 3 TRASH
+7126 forceshield LIMO 200
+7246 forceshield LIMO 200
+7246 fire TrumpSpecial5 77 121
+7366 forceshield LIMO 200
+7426 fire TrumpSpecial4 77 121
+7486 forceshield LIMO 200
+7606 forceshield LIMO 200
+7606 fire TrumpSpecial5 77 115
+7607 waittrigger 01000176 3030
+7697 forceshield LIMO 200
+7817 forceshield LIMO 200
+7937 forceshield LIMO 200
+7937 fire TrumpSpecial5 77 115
+8057 forceshield LIMO 200
+8177 forceshield LIMO 200
+8297 forceshield LIMO 200
+8297 fire TrumpSpecial5 77 115
+8417 forceshield LIMO 200
+8537 forceshield LIMO 200
+8657 forceshield LIMO 200
+8657 fire TrumpSpecial5 77 115
+8657 fire TrumpSpecial4 77 115
+8777 forceshield LIMO 200
+8777 killhouse Neutral_House 3 TRASH
+8897 forceshield LIMO 200
+9017 forceshield LIMO 200
+9017 fire TrumpSpecial5 80 115
+9137 forceshield LIMO 200
+9257 forceshield LIMO 200
+9257 killhouse Neutral_House 3 TRASH
+9377 forceshield LIMO 200
+9377 fire TrumpSpecial5 80 115
+9497 forceshield LIMO 200
+9617 forceshield LIMO 200
+9737 forceshield LIMO 200
+9737 fire TrumpSpecial5 80 115
+9857 forceshield LIMO 200
+9917 fire TrumpSpecial4 80 115
+9977 forceshield LIMO 200
+9977 killhouse PsiCorps_House 3 TRASH
+10097 forceshield LIMO 200
+10097 fire TrumpSpecial5 80 113
+10098 waittrigger 01000172 3090
+10128 forceshield LIMO 200
+10188 killhouse Neutral_House 3 TRASH
+10248 forceshield LIMO 200
+10368 forceshield LIMO 200
+10368 fire TrumpSpecial5 80 113
+10369 waittrigger 01000231 3030
+10459 forceshield LIMO 200
+10459 killhouse Neutral_House 3 TRASH
+10519 move HTNK 200 237
+10519 move FV 200 237
+10519 move E1 200 237
+10519 move ENGINEER 200 237
+10519 move CMIN 200 237
+10519 move GGI 200 237
+10519 move ETNK 200 237
+10519 move ROBO 200 237
+10519 move AHMV 200 237
+10519 move ABRM 200 237
+10519 move ENFO 200 237
+10519 move AERO 200 237
+10579 forceshield LIMO 200
+10639 killhouse Neutral_House 3 TRASH
+10699 forceshield LIMO 200
+10699 fire TrumpSpecial5 80 113
+10819 forceshield LIMO 200
+10939 forceshield LIMO 200
+11059 forceshield LIMO 200
+11059 fire TrumpSpecial5 80 113
+11059 fire TrumpSpecial4 80 113
+11179 forceshield LIMO 200
+11299 forceshield LIMO 200
+11419 forceshield LIMO 200
+11419 fire TrumpSpecial5 80 113
+11539 forceshield LIMO 200
+11539 killhouse Neutral_House 3 TRASH
+11659 forceshield LIMO 200
+11779 forceshield LIMO 200
+11779 fire TrumpSpecial5 80 113
+11899 forceshield LIMO 200
+12019 forceshield LIMO 200
+12139 forceshield LIMO 200
+12139 fire TrumpSpecial5 80 113
+12140 waittrigger 01000338 3113
+12147 forceshield LIMO 200
+12147 killhouse US1_House 3 TRASH
+12207 killhouse US1_House 3 TRASH
+12207 fire TrumpSpecial4 80 113
+12207 strikeobj GAAIRC 183 244 2 all
+12267 forceshield LIMO 200
+12267 killhouse Neutral_House 3 TRASH
+12267 killhouse US1_House 3 TRASH
+12327 killhouse Neutral_House 3 TRASH
+12327 killhouse US1_House 3 TRASH
+12387 forceshield LIMO 200
+12387 killhouse Neutral_House 3 TRASH
+12387 killhouse US1_House 3 TRASH
+12387 fire TrumpSpecial5 88 132
+12447 killhouse US1_House 3 TRASH
+12507 forceshield LIMO 200
+12507 killhouse US1_House 3 TRASH
+12567 killhouse US1_House 3 TRASH
+12627 forceshield LIMO 200
+12627 killhouse US1_House 3 TRASH
+12657 strikeobj GAAIRC 183 244 2 all
+12687 killhouse US1_House 3 TRASH
+12747 forceshield LIMO 200
+12747 killhouse US1_House 3 TRASH
+12747 fire TrumpSpecial5 115 153
+12807 killhouse US1_House 3 TRASH
+12867 forceshield LIMO 200
+12867 killhouse US1_House 3 TRASH
+12927 killhouse US1_House 3 TRASH
+12987 forceshield LIMO 200
+12987 killhouse US1_House 3 TRASH
+13047 killhouse US1_House 3 TRASH
+13107 forceshield LIMO 200
+13107 killhouse Neutral_House 3 TRASH
+13107 killhouse US1_House 3 TRASH
+13107 fire TrumpSpecial5 126 158
+13107 strikeobj GAAIRC 183 244 2 all
+13167 killhouse Neutral_House 3 TRASH
+13167 killhouse US1_House 3 TRASH
+13227 forceshield LIMO 200
+13227 killhouse US1_House 3 TRASH
+13287 killhouse US1_House 3 TRASH
+13347 forceshield LIMO 200
+13407 killhouse US1_House 3 TRASH
+13467 forceshield LIMO 200
+13467 killhouse US1_House 3 TRASH
+13467 fire TrumpSpecial4 135 169
+13527 killhouse US1_House 3 TRASH
+13557 strikeobj GAAIRC 183 244 2 all
+13587 forceshield LIMO 200
+13587 killhouse US1_House 3 TRASH
+13647 killhouse US1_House 3 TRASH
+13707 forceshield LIMO 200
+13767 killhouse US1_House 3 TRASH
+13827 forceshield LIMO 200
+13827 killhouse US1_House 3 TRASH
+13947 forceshield LIMO 200
+13947 killhouse US1_House 3 TRASH
+14007 killhouse US1_House 3 TRASH
+14007 strikeobj GAAIRC 183 244 2 all
+14067 forceshield LIMO 200
+14067 killhouse US1_House 3 TRASH
+14127 killhouse US1_House 3 TRASH
+14187 forceshield LIMO 200
+14187 killhouse US1_House 3 TRASH
+14247 killhouse US1_House 3 TRASH
+14307 forceshield LIMO 200
+14307 killhouse US1_House 3 TRASH
+14367 killhouse US1_House 3 TRASH
+14367 fire TrumpSpecial5 164 218
+14427 forceshield LIMO 200
+14427 killhouse US1_House 3 TRASH
+14457 strikeobj GAAIRC 183 244 2 all
+14487 killhouse US1_House 3 TRASH
+14547 forceshield LIMO 200
+14547 killhouse US1_House 3 TRASH
+14607 killhouse US1_House 3 TRASH
+14667 forceshield LIMO 200
+14667 killhouse US1_House 3 TRASH
+14727 killhouse US1_House 3 TRASH
+14727 fire TrumpSpecial4 169 215
+14787 forceshield LIMO 200
+14787 killhouse US1_House 3 TRASH
+14847 killhouse US1_House 3 TRASH
+14907 forceshield LIMO 200
+14907 killhouse US1_House 3 TRASH
+14907 strikeobj GAAIRC 183 244 2 all
+14967 killhouse US1_House 3 TRASH
+15027 forceshield LIMO 200
+15027 killhouse US1_House 3 TRASH
+15147 forceshield LIMO 200
+15147 killhouse US1_House 3 TRASH
+15207 killhouse US1_House 3 TRASH
+15267 forceshield LIMO 200
+15267 killhouse US1_House 3 TRASH
+15327 killhouse US1_House 3 TRASH
+15357 strikeobj GAAIRC 183 244 2 all
+15387 forceshield LIMO 200
+15387 killhouse US1_House 3 TRASH
+15447 killhouse US1_House 3 TRASH
+15507 forceshield LIMO 200
+15507 killhouse US1_House 3 TRASH
+15567 killhouse US1_House 3 TRASH
+15627 forceshield LIMO 200
+15627 killhouse US1_House 3 TRASH
+15627 fire TrumpSpecial5 170 142
+15687 killhouse US1_House 3 TRASH
+15747 forceshield LIMO 200
+15747 killhouse US1_House 3 TRASH
+15807 strikeobj GAAIRC 183 244 2 all
+15867 forceshield LIMO 200
+15867 killhouse US1_House 3 TRASH
+15927 killhouse US1_House 3 TRASH
+15987 forceshield LIMO 200
+15987 killhouse US1_House 3 TRASH
+15987 fire TrumpSpecial4 170 214
+15987 strikeobj GACNST 188 251 2 all
+16047 killhouse US1_House 3 TRASH
+16047 killhouse PsiCorps_House 3 TRASH
+16107 forceshield LIMO 200
+16107 killhouse US1_House 3 TRASH
+16107 killhouse PsiCorps_House 3 TRASH
+16167 killhouse US1_House 3 TRASH
+16167 killhouse PsiCorps_House 3 TRASH
+16227 forceshield LIMO 200
+16227 killhouse US1_House 3 TRASH
+16227 killhouse PsiCorps_House 3 TRASH
+16287 killhouse US1_House 3 TRASH
+16287 killhouse PsiCorps_House 3 TRASH
+16347 forceshield LIMO 200
+16347 killhouse US1_House 3 TRASH
+16347 killhouse PsiCorps_House 3 TRASH
+16407 killhouse US1_House 3 TRASH
+16437 strikeobj GACNST 188 251 2 all
+16467 forceshield LIMO 200
+16467 killhouse US1_House 3 TRASH
+16527 killhouse US1_House 3 TRASH
+16587 forceshield LIMO 200
+16587 killhouse US1_House 3 TRASH
+16587 killhouse PsiCorps_House 3 TRASH
+16647 killhouse US1_House 3 TRASH
+16707 forceshield LIMO 200
+16707 killhouse US1_House 3 TRASH
+16767 killhouse US1_House 3 TRASH
+16827 forceshield LIMO 200
+16827 killhouse US1_House 3 TRASH
+16827 killhouse PsiCorps_House 3 TRASH
+16887 killhouse US1_House 3 TRASH
+16887 fire TrumpSpecial5 170 144
+16887 strikeobj GACNST 188 251 2 all
+16947 forceshield LIMO 200
+16947 killhouse US1_House 3 TRASH
+17007 killhouse US1_House 3 TRASH
+17067 forceshield LIMO 200
+17067 strikeobj GAPILE 204 250 2 all
+17127 killhouse US1_House 3 TRASH
+17187 forceshield LIMO 200
+17187 killhouse US1_House 3 TRASH
+17247 killhouse US1_House 3 TRASH
+17247 fire TrumpSpecial4 172 210
+17307 forceshield LIMO 200
+17307 killhouse US1_House 3 TRASH
+17427 forceshield LIMO 200
+17517 strikeobj GAPILE 204 250 2 all
+17547 forceshield LIMO 200
+17607 killhouse US1_House 3 TRASH
+17607 strikeobj GAWEAP 204 254 2 all
+17667 forceshield LIMO 200
+17667 killhouse US1_House 3 TRASH
+17727 killhouse US1_House 3 TRASH
+17787 forceshield LIMO 200
+17907 forceshield LIMO 200
+17967 killhouse US1_House 3 TRASH
+18027 forceshield LIMO 200
+18057 strikeobj GAWEAP 204 254 2 all
+18087 killhouse US1_House 3 TRASH
+18147 forceshield LIMO 200
+18147 killhouse US1_House 3 TRASH
+18147 fire TrumpSpecial5 202 198
+18148 waittrigger 01000515 3016
+18252 forceshield LIMO 200
+18372 forceshield LIMO 200
+18402 fire TrumpSpecial9 215 200
+18492 forceshield LIMO 200
+18492 fire TrumpSpecial4 220 199
+18612 forceshield LIMO 200
+18732 forceshield LIMO 200
+18762 fire TrumpSpecial9 226 198
+18852 forceshield LIMO 200
+18972 forceshield LIMO 200
+19092 forceshield LIMO 200
+19122 fire TrumpSpecial9 235 226
+19212 forceshield LIMO 200
+19332 forceshield LIMO 200
+19392 fire TrumpSpecial5 236 223
+19452 forceshield LIMO 200
+19482 fire TrumpSpecial9 236 222
+19572 forceshield LIMO 200
+19692 forceshield LIMO 200
+19752 fire TrumpSpecial4 236 224
+19812 forceshield LIMO 200
+19842 fire TrumpSpecial9 236 224
+19932 forceshield LIMO 200
+20052 forceshield LIMO 200
+20172 forceshield LIMO 200
+20202 fire TrumpSpecial9 236 224
+20292 forceshield LIMO 200
+20412 forceshield LIMO 200
+20532 forceshield LIMO 200
+20562 fire TrumpSpecial9 236 224
+20652 forceshield LIMO 200
+20652 fire TrumpSpecial5 236 224
+20772 forceshield LIMO 200
+20892 forceshield LIMO 200
+20922 fire TrumpSpecial9 236 223
+21012 forceshield LIMO 200
+21012 fire TrumpSpecial4 236 223
+21132 forceshield LIMO 200
+21252 forceshield LIMO 200
+21282 fire TrumpSpecial9 236 223
+21372 forceshield LIMO 200
+21492 forceshield LIMO 200
+21612 forceshield LIMO 200
+21642 fire TrumpSpecial9 236 223
+21732 forceshield LIMO 200
+21852 forceshield LIMO 200
+21912 fire TrumpSpecial5 236 223
+21972 forceshield LIMO 200
+22002 fire TrumpSpecial9 236 223
+22092 forceshield LIMO 200
+22212 forceshield LIMO 200
+22272 fire TrumpSpecial4 236 223
+22332 forceshield LIMO 200
+22362 fire TrumpSpecial9 236 223
+22452 forceshield LIMO 200
+22572 forceshield LIMO 200
+22692 forceshield LIMO 200
+22722 fire TrumpSpecial9 236 223
+22812 forceshield LIMO 200
+22932 forceshield LIMO 200
+23052 forceshield LIMO 200
+23082 fire TrumpSpecial9 236 223
+23172 forceshield LIMO 200
+23172 fire TrumpSpecial5 236 223
+23292 forceshield LIMO 200
+23412 forceshield LIMO 200
+23442 fire TrumpSpecial9 236 222
+23532 forceshield LIMO 200
+23532 fire TrumpSpecial4 236 222
+23652 forceshield LIMO 200
+23772 forceshield LIMO 200
+23802 fire TrumpSpecial9 236 222
+23892 forceshield LIMO 200
+24012 forceshield LIMO 200
+24132 forceshield LIMO 200
+24162 fire TrumpSpecial9 236 222
+24252 forceshield LIMO 200
+24372 forceshield LIMO 200
+24432 fire TrumpSpecial5 236 222
+24492 forceshield LIMO 200
+24522 fire TrumpSpecial9 236 222
+24612 forceshield LIMO 200
+24732 forceshield LIMO 200
+24792 fire TrumpSpecial4 236 222
+24852 forceshield LIMO 200
+24882 fire TrumpSpecial9 236 222
+24972 forceshield LIMO 200
+25092 forceshield LIMO 200
+25212 forceshield LIMO 200
+25242 fire TrumpSpecial9 236 222
+25332 forceshield LIMO 200
+25452 forceshield LIMO 200
+25572 forceshield LIMO 200
+25602 fire TrumpSpecial9 236 222
+25692 forceshield LIMO 200
+25692 fire TrumpSpecial5 236 222
+25812 forceshield LIMO 200
+25932 forceshield LIMO 200
+25962 fire TrumpSpecial9 236 220
+26052 forceshield LIMO 200
+26052 fire TrumpSpecial4 236 220
+26172 forceshield LIMO 200
+26292 forceshield LIMO 200
+26322 fire TrumpSpecial9 236 220
+26412 forceshield LIMO 200
+26532 forceshield LIMO 200
+26652 forceshield LIMO 200
+26682 fire TrumpSpecial9 236 220
+26772 forceshield LIMO 200
+26892 forceshield LIMO 200
+26952 fire TrumpSpecial5 236 220
+27012 forceshield LIMO 200
+27042 fire TrumpSpecial9 236 220
+27132 forceshield LIMO 200
+27252 forceshield LIMO 200
+27312 fire TrumpSpecial4 236 220
+27372 forceshield LIMO 200
+27402 fire TrumpSpecial9 236 220
+27492 forceshield LIMO 200
+27612 forceshield LIMO 200
+27732 forceshield LIMO 200
+27762 fire TrumpSpecial9 235 226
+27852 forceshield LIMO 200
+27972 forceshield LIMO 200
+28092 forceshield LIMO 200
+28122 fire TrumpSpecial9 235 226
+28212 forceshield LIMO 200
+28212 fire TrumpSpecial5 235 226
+28332 forceshield LIMO 200
+28452 forceshield LIMO 200
+28482 fire TrumpSpecial9 235 226
+28572 forceshield LIMO 200
+28572 fire TrumpSpecial4 235 226
+28692 forceshield LIMO 200
+28812 forceshield LIMO 200
+28842 fire TrumpSpecial9 235 226
+28932 forceshield LIMO 200
+29052 forceshield LIMO 200
+29172 forceshield LIMO 200
+29202 fire TrumpSpecial9 235 226
+29292 forceshield LIMO 200
+29412 forceshield LIMO 200
+29472 fire TrumpSpecial5 235 222
+29532 forceshield LIMO 200
+29562 fire TrumpSpecial9 235 222
+29652 forceshield LIMO 200
+29772 forceshield LIMO 200
+29832 fire TrumpSpecial4 235 222
+29892 forceshield LIMO 200
+29922 fire TrumpSpecial9 235 222
+30012 forceshield LIMO 200
+30132 forceshield LIMO 200
+30252 forceshield LIMO 200
+30282 fire TrumpSpecial9 235 222
+30372 forceshield LIMO 200
+30492 forceshield LIMO 200
+30612 forceshield LIMO 200
+30642 fire TrumpSpecial9 235 222
+30732 forceshield LIMO 200
+30732 killhouse Neutral_House 3 TRASH
+30732 fire TrumpSpecial5 235 222
+30852 forceshield LIMO 200
+30972 forceshield LIMO 200
+31002 fire TrumpSpecial9 235 222
+31003 waittrigger 01000537 3038
+31055 forceshield LIMO 200
+31055 killhouse PsiCorps_House 3 TRASH
+31055 fire TrumpSpecial4 235 222
+31115 killhouse PsiCorps_House 3 TRASH
+31175 forceshield LIMO 200
+31175 killhouse PsiCorps_House 3 TRASH
+31235 killhouse PsiCorps_House 3 TRASH
+31295 forceshield LIMO 200
+31295 killhouse PsiCorps_House 3 TRASH
+31325 fire TrumpSpecial9 235 222
+31355 killhouse PsiCorps_House 3 TRASH
+31415 forceshield LIMO 200
+31535 forceshield LIMO 200
+31655 forceshield LIMO 200
+31685 fire TrumpSpecial9 235 222
+31775 forceshield LIMO 200
+31895 forceshield LIMO 200
+31896 waittrigger 01000611 3008
+31948 killhouse PsiCorps_House 3 TRASH
+31948 fire TrumpSpecial5 235 222
+32008 forceshield LIMO 200
+32008 killhouse PsiCorps_House 3 TRASH
+32038 fire TrumpSpecial9 235 222
+32068 killhouse PsiCorps_House 3 TRASH
+32128 forceshield LIMO 200
+32128 killhouse PsiCorps_House 3 TRASH
+32188 killhouse PsiCorps_House 3 TRASH
+32248 forceshield LIMO 200
+32248 killhouse PsiCorps_House 3 TRASH
+32308 killhouse PsiCorps_House 3 TRASH
+32308 fire TrumpSpecial4 235 222
+32368 forceshield LIMO 200
+32368 killhouse PsiCorps_House 3 TRASH
+32398 fire TrumpSpecial9 235 222
+32488 forceshield LIMO 200
+32488 killhouse PsiCorps_House 3 TRASH
+32608 forceshield LIMO 200
+32728 forceshield LIMO 200
+32758 fire TrumpSpecial9 235 222
+32759 waittrigger 01000613 3038
+32811 forceshield LIMO 200
+32811 killhouse PsiCorps_House 3 TRASH
+32871 killhouse PsiCorps_House 3 TRASH
+32931 forceshield LIMO 200
+32931 killhouse PsiCorps_House 3 TRASH
+32991 killhouse PsiCorps_House 3 TRASH
+33051 forceshield LIMO 200
+33051 killhouse PsiCorps_House 3 TRASH
+33081 fire TrumpSpecial9 235 222
+33111 killhouse PsiCorps_House 3 TRASH
+33171 forceshield LIMO 200
+33171 killhouse PsiCorps_House 3 TRASH
+33171 fire TrumpSpecial5 235 222
+33231 killhouse PsiCorps_House 3 TRASH
+33291 forceshield LIMO 200
+33291 killhouse PsiCorps_House 3 TRASH
+33351 killhouse PsiCorps_House 3 TRASH
+33411 forceshield LIMO 200
+33411 killhouse Neutral_House 3 TRASH
+33411 killhouse PsiCorps_House 3 TRASH
+33441 fire TrumpSpecial9 235 221
+33531 forceshield LIMO 200
+33531 killhouse PsiCorps_House 3 TRASH
+33531 fire TrumpSpecial4 235 221
+33591 killhouse PsiCorps_House 3 TRASH
+33651 forceshield LIMO 200
+33652 waittrigger 01000615 3008
+33704 killhouse PsiCorps_House 3 TRASH
+33764 forceshield LIMO 200
+33764 killhouse PsiCorps_House 3 TRASH
+33794 fire TrumpSpecial9 235 221
+33824 killhouse PsiCorps_House 3 TRASH
+33884 forceshield LIMO 200
+33884 killhouse PsiCorps_House 3 TRASH
+33944 killhouse PsiCorps_House 3 TRASH
+34004 forceshield LIMO 200
+34004 killhouse PsiCorps_House 3 TRASH
+34064 killhouse PsiCorps_House 3 TRASH
+34124 forceshield LIMO 200
+34124 killhouse PsiCorps_House 3 TRASH
+34154 fire TrumpSpecial9 235 221
+34184 killhouse PsiCorps_House 3 TRASH
+34244 forceshield LIMO 200
+34244 killhouse PsiCorps_House 3 TRASH
+34304 killhouse PsiCorps_House 3 TRASH
+34364 forceshield LIMO 200
+34364 killhouse PsiCorps_House 3 TRASH
+34424 killhouse PsiCorps_House 3 TRASH
+34424 fire TrumpSpecial5 235 221
+34484 forceshield LIMO 200
+34514 fire TrumpSpecial9 235 221
+34544 killhouse PsiCorps_House 3 TRASH
+34545 waittrigger 01000617 3008
+34597 forceshield LIMO 200
+34597 killhouse PsiCorps_House 3 TRASH
+34657 killhouse PsiCorps_House 3 TRASH
+34717 forceshield LIMO 200
+34717 killhouse PsiCorps_House 3 TRASH
+34777 killhouse PsiCorps_House 3 TRASH
+34777 fire TrumpSpecial4 235 221
+34837 forceshield LIMO 200
+34837 killhouse PsiCorps_House 3 TRASH
+34867 fire TrumpSpecial9 235 221
+34897 killhouse PsiCorps_House 3 TRASH
+34957 forceshield LIMO 200
+34957 killhouse PsiCorps_House 3 TRASH
+35017 killhouse PsiCorps_House 3 TRASH
+35077 forceshield LIMO 200
+35077 killhouse PsiCorps_House 3 TRASH
+35137 killhouse PsiCorps_House 3 TRASH
+35197 forceshield LIMO 200
+35197 killhouse PsiCorps_House 3 TRASH
+35227 fire TrumpSpecial9 235 221
+35257 killhouse PsiCorps_House 3 TRASH
+35317 forceshield LIMO 200
+35317 killhouse PsiCorps_House 3 TRASH
+35437 forceshield LIMO 200
+35437 killhouse PsiCorps_House 3 TRASH
+35438 waittrigger 01000619 3008
+35490 killhouse PsiCorps_House 3 TRASH
+35550 forceshield LIMO 200
+35550 killhouse PsiCorps_House 3 TRASH
+35580 fire TrumpSpecial9 235 221
+35610 killhouse PsiCorps_House 3 TRASH
+35670 forceshield LIMO 200
+35670 killhouse PsiCorps_House 3 TRASH
+35670 fire TrumpSpecial5 235 221
+35730 killhouse Neutral_House 3 TRASH
+35730 killhouse PsiCorps_House 3 TRASH
+35790 forceshield LIMO 200
+35790 killhouse PsiCorps_House 3 TRASH
+35850 killhouse PsiCorps_House 3 TRASH
+35910 forceshield LIMO 200
+35910 killhouse PsiCorps_House 3 TRASH
+35940 fire TrumpSpecial9 234 224
+36030 forceshield LIMO 200
+36030 fire TrumpSpecial4 234 224
+36090 killhouse PsiCorps_House 3 TRASH
+36150 forceshield LIMO 200
+36150 killhouse PsiCorps_House 3 TRASH
+36210 killhouse PsiCorps_House 3 TRASH
+36270 forceshield LIMO 200
+36270 killhouse PsiCorps_House 3 TRASH
+36300 fire TrumpSpecial9 234 224
+36301 waittrigger 01000679 3038
+36353 forceshield LIMO 200
+36353 killhouse PsiCorps_House 3 TRASH
+36413 killhouse PsiCorps_House 3 TRASH
+36473 forceshield LIMO 200
+36473 killhouse PsiCorps_House 3 TRASH
+36533 killhouse PsiCorps_House 3 TRASH
+36593 forceshield LIMO 200
+36593 killhouse PsiCorps_House 3 TRASH
+36623 fire TrumpSpecial9 234 224
+36653 killhouse PsiCorps_House 3 TRASH
+36713 forceshield LIMO 200
+36713 killhouse PsiCorps_House 3 TRASH
+36773 killhouse PsiCorps_House 3 TRASH
+36833 forceshield LIMO 200
+36833 killhouse PsiCorps_House 3 TRASH
+36893 killhouse PsiCorps_House 3 TRASH
+36893 fire TrumpSpecial5 234 224
+36953 forceshield LIMO 200
+36953 killhouse PsiCorps_House 3 TRASH
+36983 fire TrumpSpecial9 234 224
+37013 killhouse PsiCorps_House 3 TRASH
+37073 forceshield LIMO 200
+37073 killhouse PsiCorps_House 3 TRASH
+37133 killhouse PsiCorps_House 3 TRASH
+37193 forceshield LIMO 200
+37193 killhouse PsiCorps_House 3 TRASH
+37194 waittrigger 01000681 3008
+37246 killhouse PsiCorps_House 3 TRASH
+37246 fire TrumpSpecial4 234 224
+37306 forceshield LIMO 200
+37306 killhouse PsiCorps_House 3 TRASH
+37336 fire TrumpSpecial9 234 224
+37366 killhouse PsiCorps_House 3 TRASH
+37426 forceshield LIMO 200
+37426 killhouse PsiCorps_House 3 TRASH
+37486 killhouse PsiCorps_House 3 TRASH
+37546 forceshield LIMO 200
+37546 killhouse PsiCorps_House 3 TRASH
+37666 forceshield LIMO 200
+37666 killhouse PsiCorps_House 3 TRASH
+37696 fire TrumpSpecial9 234 224
+37786 forceshield LIMO 200
+37906 forceshield LIMO 200
+38026 forceshield LIMO 200
+38056 fire TrumpSpecial9 234 224
+38057 waittrigger 01000683 3038
+38109 forceshield LIMO 200
+38109 killhouse PsiCorps_House 3 TRASH
+38109 fire TrumpSpecial5 234 224
+38169 killhouse PsiCorps_House 3 TRASH
+38229 forceshield LIMO 200
+38229 killhouse PsiCorps_House 3 TRASH
+38289 killhouse PsiCorps_House 3 TRASH
+38349 forceshield LIMO 200
+38349 killhouse PsiCorps_House 3 TRASH
+38379 fire TrumpSpecial9 234 224
+38409 killhouse PsiCorps_House 3 TRASH
+38469 forceshield LIMO 200
+38469 killhouse PsiCorps_House 3 TRASH
+38469 fire TrumpSpecial4 234 224
+38529 killhouse PsiCorps_House 3 TRASH
+38589 forceshield LIMO 200
+38649 killhouse PsiCorps_House 3 TRASH
+38709 forceshield LIMO 200
+38739 fire TrumpSpecial9 234 224
+38829 forceshield LIMO 200
+38949 forceshield LIMO 200
+38950 waittrigger 01000685 3008
+39002 killhouse PsiCorps_House 3 TRASH
+39062 forceshield LIMO 200
+39062 killhouse PsiCorps_House 3 TRASH
+39092 fire TrumpSpecial9 234 224
+39122 killhouse PsiCorps_House 3 TRASH
+39182 forceshield LIMO 200
+39182 killhouse PsiCorps_House 3 TRASH
+39242 killhouse PsiCorps_House 3 TRASH
+39302 forceshield LIMO 200
+39302 killhouse PsiCorps_House 3 TRASH
+39362 fire TrumpSpecial5 206 252
+39422 forceshield LIMO 200
+39422 killhouse PsiCorps_House 3 TRASH
+39452 fire TrumpSpecial9 206 252
+39482 killhouse PsiCorps_House 3 TRASH
+39542 forceshield LIMO 200
+39542 killhouse PsiCorps_House 3 TRASH
+39602 killhouse PsiCorps_House 3 TRASH
+39662 forceshield LIMO 200
+39662 killhouse PsiCorps_House 3 TRASH
+39722 killhouse PsiCorps_House 3 TRASH
+39722 fire TrumpSpecial4 206 252
+39782 forceshield LIMO 200
+39812 fire TrumpSpecial9 206 252
+39842 killhouse PsiCorps_House 3 TRASH
+39843 waittrigger 01000687 3008
+39895 forceshield LIMO 200
+39895 killhouse PsiCorps_House 3 TRASH
+39955 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40015 forceshield LIMO 200
+40015 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40075 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40135 forceshield LIMO 200
+40165 fire TrumpSpecial9 234 224
+40195 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40255 forceshield LIMO 200
+40255 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40315 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40375 forceshield LIMO 200
+40495 forceshield LIMO 200
+40525 fire TrumpSpecial9 234 224
+40615 forceshield LIMO 200
+40615 fire TrumpSpecial5 234 224
+40735 forceshield LIMO 200
+40855 forceshield LIMO 200
+40885 fire TrumpSpecial9 234 224
+40886 waittrigger 01000247 3015
+40901 killhouse US3_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40901 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40961 forceshield LIMO 200
+40961 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+40961 fire TrumpSpecial4 221 208
+41081 forceshield LIMO 200
+41081 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41201 forceshield LIMO 200
+41231 fire TrumpSpecial9 221 208
+41321 forceshield LIMO 200
+41441 forceshield LIMO 200
+41441 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41501 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41561 forceshield LIMO 200
+41561 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41591 fire TrumpSpecial9 221 208
+41621 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41681 forceshield LIMO 200
+41741 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+41801 forceshield LIMO 200
+41861 fire TrumpSpecial5 219 206
+41921 forceshield LIMO 200
+41951 fire TrumpSpecial9 219 206
+42041 forceshield LIMO 200
+42101 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+42161 forceshield LIMO 200
+42161 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+42221 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+42221 fire TrumpSpecial4 219 206
+42281 forceshield LIMO 200
+42311 fire TrumpSpecial9 220 209
+42401 forceshield LIMO 200
+42461 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+42521 forceshield LIMO 200
+42521 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+42641 forceshield LIMO 200
+42671 fire TrumpSpecial9 216 211
+42761 forceshield LIMO 200
+42881 forceshield LIMO 200
+43001 forceshield LIMO 200
+43031 fire TrumpSpecial9 216 211
+43121 forceshield LIMO 200
+43121 fire TrumpSpecial5 216 211
+43241 forceshield LIMO 200
+43361 forceshield LIMO 200
+43391 fire TrumpSpecial9 218 215
+43481 forceshield LIMO 200
+43481 fire TrumpSpecial4 218 215
+43601 forceshield LIMO 200
+43661 killhouse PsiCorps_House 3 BRUTE DEVO DUNE HARP INIT KAMS MIND PSIMAN REAP2 STALKER TRACTOR TRASH YURI YURIPR
+43721 forceshield LIMO 200
+43751 fire TrumpSpecial9 218 215
+43841 forceshield LIMO 200
+43961 forceshield LIMO 200
+44081 forceshield LIMO 200
+44111 fire TrumpSpecial9 216 207
+44201 forceshield LIMO 200
+44321 forceshield LIMO 200
+44381 fire TrumpSpecial5 216 207
+44441 forceshield LIMO 200
+44471 fire TrumpSpecial9 216 207
+44561 forceshield LIMO 200
+44681 forceshield LIMO 200
+44741 fire TrumpSpecial4 216 207
+44801 forceshield LIMO 200
+44831 fire TrumpSpecial9 216 209
+44921 forceshield LIMO 200
+45041 forceshield LIMO 200
+45042 waittrigger 01000227 3105
+45057 forceshield LIMO 200
+45087 fire TrumpSpecial9 206 252
+45177 forceshield LIMO 200
+45177 killhouse PsiCorps_House 3 TRASH
+45297 forceshield LIMO 200
+45298 waittrigger 01000925 3053
+45365 forceshield LIMO 200
+45395 fire TrumpSpecial9 206 252
+48395 quit

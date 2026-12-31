@@ -1,0 +1,559 @@
+; Foehn 12: APOCALYPSE (Ending) [FAPOCA2] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fapoca2.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FAPOCA2.MAP -Campaign -Width 640 -Height 480 -Seconds 1755 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CAVHNG, STARDUSTB.
+; Expected: "Game end: ... win" by 01000843 near frame 62237, with no "wait timed out".
+0 requirefile FAPOCA2.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1 waittrigger 01000040 3225
+2 waittrigger 01000046 3285
+3 waittrigger 01000050 3330
+4 waittrigger 01000054 3300
+5 waittrigger 01000058 3420
+6 waittrigger 01000060 3225
+7 waittrigger 01000064 3300
+8 waittrigger 01000070 3300
+9 waittrigger 01000076 3270
+144 fire TimeFreezeSpecial 178 201
+144 fire TimeFreezeSpecial 178 201
+144 selectany CACRSS4 131 171
+144 strikeobj GAPILL 206 232 2 all
+174 killhouse Neutral_House 3 CAVHNG GAPILE
+174 killhouse Special_House 3 CAVHNG GAPILE
+174 killhouse Guild2_House 3 CAVHNG GAPILE
+175 waittrigger 01000127 3105
+400 fire TimeFreezeSpecial 140 150
+400 fire TimeFreezeSpecial 140 150
+490 strikeobj GAPILL 206 232 2 all
+760 fire TimeFreezeSpecial 139 178
+760 fire TimeFreezeSpecial 139 178
+940 strikeobj GAPILL 206 232 2 all
+1120 fire TimeFreezeSpecial 139 178
+1120 fire TimeFreezeSpecial 139 178
+1390 strikeobj GAPILL 206 232 2 all
+1480 fire TimeFreezeSpecial 139 178
+1480 fire TimeFreezeSpecial 139 178
+1840 fire TimeFreezeSpecial 139 178
+1840 fire TimeFreezeSpecial 139 178
+1840 strikeobj GAPILL 206 232 2 all
+2200 fire TimeFreezeSpecial 139 178
+2200 fire TimeFreezeSpecial 139 178
+2290 strikeobj GAPILL 206 232 2 all
+2560 fire TimeFreezeSpecial 139 178
+2560 fire TimeFreezeSpecial 139 178
+2740 strikeobj GAPILL 206 232 2 all
+2920 fire TimeFreezeSpecial 139 178
+2920 fire TimeFreezeSpecial 139 178
+3100 strikeobj ABRM 154 260 2 all
+3280 fire TimeFreezeSpecial 141 128
+3280 fire TimeFreezeSpecial 141 128
+3550 strikeobj ABRM 154 260 2 all
+3640 fire TimeFreezeSpecial 141 130
+3640 fire TimeFreezeSpecial 141 130
+4000 fire TimeFreezeSpecial 141 128
+4000 fire TimeFreezeSpecial 141 128
+4000 strikeobj ABRM 154 260 2 all
+4360 fire TimeFreezeSpecial 141 128
+4360 fire TimeFreezeSpecial 141 128
+4450 strikeobj ABRM 154 260 2 all
+4720 fire TimeFreezeSpecial 141 128
+4720 fire TimeFreezeSpecial 141 128
+4900 strikeobj ABRM 154 260 2 all
+5080 fire TimeFreezeSpecial 140 161
+5080 fire TimeFreezeSpecial 140 161
+5440 fire TimeFreezeSpecial 140 161
+5440 fire TimeFreezeSpecial 140 161
+5530 strikeobj GAPILE 132 106 2 all
+5531 waittrigger 01000228 3045
+5546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+5756 fire TimeFreezeSpecial 140 161
+5756 fire TimeFreezeSpecial 140 161
+6116 fire TimeFreezeSpecial 141 128
+6116 fire TimeFreezeSpecial 141 128
+6146 killhouse PsiCorps_House 3 CAVHNG GAPILE
+6476 fire TimeFreezeSpecial 140 161
+6476 fire TimeFreezeSpecial 140 161
+6746 killhouse PsiCorps_House 3 CAVHNG GAPILE
+6836 fire TimeFreezeSpecial 141 148
+6836 fire TimeFreezeSpecial 141 148
+7196 fire TimeFreezeSpecial 142 142
+7196 fire TimeFreezeSpecial 142 142
+7346 killhouse PsiCorps_House 3 CAVHNG GAPILE
+7556 fire TimeFreezeSpecial 141 148
+7556 fire TimeFreezeSpecial 141 148
+7916 fire TimeFreezeSpecial 141 148
+7916 fire TimeFreezeSpecial 141 148
+7946 killhouse PsiCorps_House 3 CAVHNG GAPILE
+8096 strikeobj GAPILE 132 106 2 all
+8276 fire TimeFreezeSpecial 141 148
+8276 fire TimeFreezeSpecial 141 148
+8546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+8546 strikeobj GAPILE 132 106 2 all
+8636 fire TimeFreezeSpecial 141 148
+8636 fire TimeFreezeSpecial 141 148
+8996 fire TimeFreezeSpecial 141 148
+8996 fire TimeFreezeSpecial 141 148
+8996 strikeobj GAPILE 132 106 2 all
+9356 fire TimeFreezeSpecial 141 148
+9356 fire TimeFreezeSpecial 141 148
+9446 strikeobj GAPILE 132 106 2 all
+9716 fire TimeFreezeSpecial 141 128
+9716 fire TimeFreezeSpecial 141 128
+9896 strikeobj GAPILE 132 106 2 all
+10046 killhouse PsiCorps_House 3 CAVHNG GAPILE
+10076 fire TimeFreezeSpecial 141 130
+10076 fire TimeFreezeSpecial 141 130
+10346 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+10346 strikeobj GAPILE 132 106 2 all
+10436 fire TimeFreezeSpecial 141 128
+10436 fire TimeFreezeSpecial 141 128
+10526 strikeobj GAAIRC 142 82 2 all
+10796 fire TimeFreezeSpecial 141 128
+10796 fire TimeFreezeSpecial 141 128
+10976 strikeobj GAAIRC 142 82 2 all
+11156 fire TimeFreezeSpecial 141 130
+11156 fire TimeFreezeSpecial 141 130
+11426 strikeobj GAAIRC 142 82 2 all
+11516 fire TimeFreezeSpecial 142 142
+11516 fire TimeFreezeSpecial 142 142
+11546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+11876 fire TimeFreezeSpecial 142 142
+11876 fire TimeFreezeSpecial 142 142
+11876 strikeobj GAAIRC 142 82 2 all
+12236 fire TimeFreezeSpecial 143 130
+12236 fire TimeFreezeSpecial 143 130
+12326 strikeobj GAAIRC 142 82 2 all
+12596 fire TimeFreezeSpecial 142 142
+12596 fire TimeFreezeSpecial 142 142
+12686 strikeobj NAPSYA 17 165 2 all
+12956 fire TimeFreezeSpecial 133 137
+12956 fire TimeFreezeSpecial 133 137
+13136 strikeobj NAPSYA 17 165 2 all
+13316 fire TimeFreezeSpecial 118 169
+13316 fire TimeFreezeSpecial 118 169
+13586 strikeobj GAPILL 142 269 2 all
+13676 fire TimeFreezeSpecial 106 178
+13676 fire TimeFreezeSpecial 106 178
+13766 killhouse Headquaters_House 3 CAVHNG GAPILE
+14036 fire TimeFreezeSpecial 97 176
+14036 fire TimeFreezeSpecial 97 176
+14036 strikeobj GAPILL 142 269 2 all
+14396 fire TimeFreezeSpecial 80 175
+14396 fire TimeFreezeSpecial 80 175
+14486 strikeobj GAPILL 142 269 2 all
+14546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+14546 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+14666 killhouse Headquaters_House 3 CAVHNG GAPILE
+14756 fire TimeFreezeSpecial 60 170
+14756 fire TimeFreezeSpecial 60 170
+14936 strikeobj GAPILL 142 269 2 all
+15116 fire TimeFreezeSpecial 43 166
+15116 fire TimeFreezeSpecial 43 166
+15386 strikeobj GAPILL 142 269 2 all
+15476 fire TimeFreezeSpecial 32 163
+15476 fire TimeFreezeSpecial 32 163
+15566 killhouse Headquaters_House 3 CAVHNG GAPILE
+15626 killhouse Headquaters_House 3 CAVHNG GAPILE
+15626 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+15806 killhouse PsiCorps_House 3 CAVHNG GAPILE
+15836 fire TimeFreezeSpecial 30 167
+15836 fire TimeFreezeSpecial 30 167
+15866 killhouse PsiCorps_House 3 CAVHNG GAPILE
+15926 killhouse PsiCorps_House 3 CAVHNG GAPILE
+15986 killhouse PsiCorps_House 3 CAVHNG GAPILE
+16046 killhouse PsiCorps_House 3 CAVHNG GAPILE
+16106 killhouse PsiCorps_House 3 CAVHNG GAPILE
+16166 killhouse PsiCorps_House 3 CAVHNG GAPILE
+16196 fire TimeFreezeSpecial 29 165
+16196 fire TimeFreezeSpecial 29 165
+16376 strikeobj NAPSYB 59 201 2 all
+16556 fire TimeFreezeSpecial 34 163
+16556 fire TimeFreezeSpecial 34 163
+16826 strikeobj NAPSYB 59 201 2 all
+16916 fire TimeFreezeSpecial 44 169
+16916 fire TimeFreezeSpecial 44 169
+17186 strikeobj NAPSYB 165 54 2 all
+17276 fire TimeFreezeSpecial 53 181
+17276 fire TimeFreezeSpecial 53 181
+17546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+17636 fire TimeFreezeSpecial 64 172
+17636 fire TimeFreezeSpecial 64 172
+17636 strikeobj NAPSYB 165 54 2 all
+17996 fire TimeFreezeSpecial 76 171
+17996 fire TimeFreezeSpecial 76 171
+18026 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18086 strikeobj NAPSYB 165 54 2 all
+18146 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18326 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18356 fire TimeFreezeSpecial 87 175
+18356 fire TimeFreezeSpecial 87 175
+18536 strikeobj NAPSYB 165 54 2 all
+18566 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18626 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18716 fire TimeFreezeSpecial 98 177
+18716 fire TimeFreezeSpecial 98 177
+18746 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18806 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18926 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18986 killhouse PsiCorps_House 3 CAVHNG GAPILE
+18986 strikeobj NAPSYB 165 54 2 all
+19046 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19076 fire TimeFreezeSpecial 110 160
+19076 fire TimeFreezeSpecial 110 160
+19166 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19286 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19406 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19436 fire TimeFreezeSpecial 119 155
+19436 fire TimeFreezeSpecial 119 155
+19436 strikeobj NAPSYB 165 54 2 all
+19466 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19466 killhouse Headquaters_House 3 CAVHNG GAPILE
+19526 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19586 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19646 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19706 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19766 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19796 fire TimeFreezeSpecial 126 148
+19796 fire TimeFreezeSpecial 126 148
+19886 killhouse PsiCorps_House 3 CAVHNG GAPILE
+19886 strikeobj NAPSYB 165 54 2 all
+19946 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20006 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20066 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20126 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20156 fire TimeFreezeSpecial 135 113
+20156 fire TimeFreezeSpecial 135 113
+20186 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20186 killhouse RU2_House 3 CAVHNG GAPILE
+20246 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20336 strikeobj NAPSYB 165 54 2 all
+20366 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20516 fire TimeFreezeSpecial 143 113
+20516 fire TimeFreezeSpecial 143 113
+20546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+20696 strikeobj GAPILE 132 106 2 all
+20876 fire TimeFreezeSpecial 150 84
+20876 fire TimeFreezeSpecial 150 84
+21146 strikeobj GAPILE 132 106 2 all
+21236 fire TimeFreezeSpecial 152 141
+21236 fire TimeFreezeSpecial 152 141
+21596 fire TimeFreezeSpecial 159 58
+21596 fire TimeFreezeSpecial 159 58
+21596 strikeobj GAPILE 132 106 2 all
+21956 fire TimeFreezeSpecial 161 63
+21956 fire TimeFreezeSpecial 161 63
+22046 strikeobj GAPILE 132 106 2 all
+22316 fire TimeFreezeSpecial 163 61
+22316 fire TimeFreezeSpecial 163 61
+22496 strikeobj GAPILE 132 106 2 all
+22646 killhouse PsiCorps_House 3 CAVHNG GAPILE
+22676 fire TimeFreezeSpecial 165 57
+22676 fire TimeFreezeSpecial 165 57
+23036 fire TimeFreezeSpecial 166 55
+23036 fire TimeFreezeSpecial 166 55
+23246 killhouse Headquaters_House 3 CAVHNG GAPILE
+23396 fire TimeFreezeSpecial 166 58
+23396 fire TimeFreezeSpecial 166 58
+23546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+23546 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+23756 fire TimeFreezeSpecial 166 55
+23756 fire TimeFreezeSpecial 166 55
+24116 fire TimeFreezeSpecial 166 52
+24116 fire TimeFreezeSpecial 166 52
+24476 fire TimeFreezeSpecial 166 55
+24476 fire TimeFreezeSpecial 166 55
+24686 killhouse RU2_House 3 CAVHNG GAPILE
+24836 fire TimeFreezeSpecial 166 55
+24836 fire TimeFreezeSpecial 166 55
+25196 fire TimeFreezeSpecial 166 56
+25196 fire TimeFreezeSpecial 166 56
+25556 fire TimeFreezeSpecial 166 56
+25556 fire TimeFreezeSpecial 166 56
+25586 killhouse PsiCorps_House 3 CAVHNG GAPILE
+25916 fire TimeFreezeSpecial 166 56
+25916 fire TimeFreezeSpecial 166 56
+26276 fire TimeFreezeSpecial 166 55
+26276 fire TimeFreezeSpecial 166 55
+26546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+26636 fire TimeFreezeSpecial 166 52
+26636 fire TimeFreezeSpecial 166 52
+26996 fire TimeFreezeSpecial 166 56
+26996 fire TimeFreezeSpecial 166 56
+27086 killhouse Headquaters_House 3 CAVHNG GAPILE
+27356 fire TimeFreezeSpecial 166 55
+27356 fire TimeFreezeSpecial 166 55
+27716 fire TimeFreezeSpecial 166 55
+27716 fire TimeFreezeSpecial 166 55
+27716 strikeobj ABRM 153 186 2 all
+28046 killhouse PsiCorps_House 3 CAVHNG GAPILE
+28076 fire TimeFreezeSpecial 166 56
+28076 fire TimeFreezeSpecial 166 56
+28166 strikeobj ABRM 153 186 2 all
+28436 fire TimeFreezeSpecial 166 55
+28436 fire TimeFreezeSpecial 166 55
+28616 strikeobj ABRM 153 186 2 all
+28796 fire TimeFreezeSpecial 166 52
+28796 fire TimeFreezeSpecial 166 52
+29066 strikeobj ABRM 153 186 2 all
+29156 fire TimeFreezeSpecial 166 52
+29156 fire TimeFreezeSpecial 166 52
+29186 killhouse RU2_House 3 CAVHNG GAPILE
+29366 killhouse PS2_House 3 CAVHNG GAPILE
+29516 fire TimeFreezeSpecial 166 56
+29516 fire TimeFreezeSpecial 166 56
+29516 strikeobj ABRM 153 186 2 all
+29546 killhouse PsiCorps_House 3 CAVHNG GAPILE
+29876 fire TimeFreezeSpecial 166 57
+29876 fire TimeFreezeSpecial 166 57
+29966 strikeobj ABRM 153 186 2 all
+30206 killhouse PsiCorps_House 3 CAVHNG GAPILE
+30236 fire TimeFreezeSpecial 166 56
+30236 fire TimeFreezeSpecial 166 56
+30416 strikeobj ABRM 153 186 2 all
+30596 fire TimeFreezeSpecial 166 56
+30596 fire TimeFreezeSpecial 166 56
+30866 killhouse PsiCorps_House 3 CAVHNG GAPILE
+30926 killhouse Headquaters_House 3 CAVHNG GAPILE
+30956 fire TimeFreezeSpecial 166 56
+30956 fire TimeFreezeSpecial 166 56
+31046 killhouse Headquaters_House 3 CAVHNG GAPILE
+31316 fire TimeFreezeSpecial 166 54
+31316 fire TimeFreezeSpecial 166 54
+31646 killhouse Headquaters_House 3 CAVHNG GAPILE
+31676 fire TimeFreezeSpecial 166 55
+31676 fire TimeFreezeSpecial 166 55
+32036 fire TimeFreezeSpecial 166 56
+32036 fire TimeFreezeSpecial 166 56
+32126 killhouse PsiCorps_House 3 CAVHNG GAPILE
+32246 killhouse Headquaters_House 3 CAVHNG GAPILE
+32396 fire TimeFreezeSpecial 166 57
+32396 fire TimeFreezeSpecial 166 57
+32397 waittrigger 01000028 3135
+32412 killhouse PsiCorps_House 3 CAVHNG GAPILE
+32412 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+32622 fire TimeFreezeSpecial 166 60
+32622 fire TimeFreezeSpecial 166 60
+32712 killhouse Headquaters_House 3 CAVHNG GAPILE
+32982 fire TimeFreezeSpecial 166 57
+32982 fire TimeFreezeSpecial 166 57
+33312 killhouse Headquaters_House 3 CAVHNG GAPILE
+33342 fire TimeFreezeSpecial 166 60
+33342 fire TimeFreezeSpecial 166 60
+33552 killhouse RU2_House 3 CAVHNG GAPILE
+33702 fire TimeFreezeSpecial 166 57
+33702 fire TimeFreezeSpecial 166 57
+33912 killhouse Headquaters_House 3 CAVHNG GAPILE
+34032 killhouse PsiCorps_House 3 CAVHNG GAPILE
+34062 fire TimeFreezeSpecial 166 56
+34062 fire TimeFreezeSpecial 166 56
+34422 fire TimeFreezeSpecial 166 57
+34422 fire TimeFreezeSpecial 166 57
+34512 killhouse Headquaters_House 3 CAVHNG GAPILE
+34632 killhouse Headquaters_House 3 CAVHNG GAPILE
+34782 fire TimeFreezeSpecial 166 60
+34782 fire TimeFreezeSpecial 166 60
+34962 strikeobj GAHPAD 152 82 2 all
+35112 killhouse Headquaters_House 3 CAVHNG GAPILE
+35142 fire TimeFreezeSpecial 166 60
+35142 fire TimeFreezeSpecial 166 60
+35412 killhouse PsiCorps_House 3 CAVHNG GAPILE
+35412 strikeobj GAHPAD 152 82 2 all
+35502 fire TimeFreezeSpecial 166 60
+35502 fire TimeFreezeSpecial 166 60
+35712 killhouse Headquaters_House 3 CAVHNG GAPILE
+35862 fire TimeFreezeSpecial 166 57
+35862 fire TimeFreezeSpecial 166 57
+35862 strikeobj GAHPAD 152 82 2 all
+36222 fire TimeFreezeSpecial 166 60
+36222 fire TimeFreezeSpecial 166 60
+36312 killhouse PsiCorps_House 3 CAVHNG GAPILE
+36312 killhouse Headquaters_House 3 CAVHNG GAPILE
+36312 strikeobj GAHPAD 152 82 2 all
+36582 fire TimeFreezeSpecial 166 58
+36582 fire TimeFreezeSpecial 166 58
+36762 strikeobj GAHPAD 152 82 2 all
+36912 killhouse PsiCorps_House 3 CAVHNG GAPILE
+36912 killhouse Headquaters_House 3 CAVHNG GAPILE
+36942 fire TimeFreezeSpecial 166 57
+36942 fire TimeFreezeSpecial 166 57
+37302 fire TimeFreezeSpecial 166 61
+37302 fire TimeFreezeSpecial 166 61
+37512 killhouse Headquaters_House 3 CAVHNG GAPILE
+37662 fire TimeFreezeSpecial 166 60
+37662 fire TimeFreezeSpecial 166 60
+37872 killhouse PsiCorps_House 3 CAVHNG GAPILE
+38022 fire TimeFreezeSpecial 166 60
+38022 fire TimeFreezeSpecial 166 60
+38052 killhouse RU2_House 3 CAVHNG GAPILE
+38112 killhouse Headquaters_House 3 CAVHNG GAPILE
+38232 killhouse PS2_House 3 CAVHNG GAPILE
+38382 fire TimeFreezeSpecial 166 61
+38382 fire TimeFreezeSpecial 166 61
+38412 killhouse PsiCorps_House 3 CAVHNG GAPILE
+38412 killhouse Headquaters_House 3 CAVHNG GAPILE
+38413 waittrigger 01000714 3285
+38428 killhouse Headquaters_House 3 CAVHNG GAPILE
+38458 fire TimeFreezeSpecial 166 59
+38458 fire TimeFreezeSpecial 166 59
+38459 waittrigger 01000716 3180
+38639 fire TimeFreezeSpecial 166 59
+38639 fire TimeFreezeSpecial 166 59
+38669 killhouse Latin_House 3 CAVHNG GAPILE
+38670 waittrigger 01000718 3120
+38730 killhouse Headquaters_House 3 CAVHNG GAPILE
+38880 fire TimeFreezeSpecial 166 57
+38880 fire TimeFreezeSpecial 166 57
+38881 waittrigger 01000720 3015
+38882 waittrigger 01000728 3225
+39002 fire TimeFreezeSpecial 166 60
+39002 fire TimeFreezeSpecial 166 60
+39092 killhouse Headquaters_House 3 CAVHNG GAPILE
+39093 waittrigger 01000734 3015
+39348 fire TimeFreezeSpecial 166 61
+39348 fire TimeFreezeSpecial 166 61
+39349 waittrigger 01000740 3075
+39604 killhouse Headquaters_House 3 CAVHNG GAPILE
+39634 fire TimeFreezeSpecial 166 59
+39634 fire TimeFreezeSpecial 166 59
+39635 waittrigger 01000744 3090
+39636 waittrigger 01000748 3210
+39696 fire TimeFreezeSpecial 166 62
+39696 fire TimeFreezeSpecial 166 62
+39697 waittrigger 01000752 3165
+39742 killhouse Headquaters_House 3 CAVHNG GAPILE
+39892 fire TimeFreezeSpecial 166 60
+39892 fire TimeFreezeSpecial 166 60
+39982 killhouse PsiCorps_House 3 CAVHNG GAPILE
+40042 killhouse PsiCorps_House 3 CAVHNG GAPILE
+40042 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+40222 killhouse PsiCorps_House 3 CAVHNG GAPILE
+40252 fire TimeFreezeSpecial 166 59
+40252 fire TimeFreezeSpecial 166 59
+40342 killhouse Headquaters_House 3 CAVHNG GAPILE
+40612 fire TimeFreezeSpecial 166 69
+40612 fire TimeFreezeSpecial 166 69
+40882 killhouse Headquaters_House 3 CAVHNG GAPILE
+40942 killhouse Headquaters_House 3 CAVHNG GAPILE
+40972 fire TimeFreezeSpecial 167 56
+41182 killhouse RU2_House 3 CAVHNG GAPILE
+41332 fire TimeFreezeSpecial 167 59
+41542 killhouse Headquaters_House 3 CAVHNG GAPILE
+41692 fire TimeFreezeSpecial 167 200
+41872 fire TimeFreezeSpecial 167 200
+42052 fire TimeFreezeSpecial 167 200
+42082 killhouse Headquaters_House 3 CAVHNG GAPILE
+42142 killhouse Headquaters_House 3 CAVHNG GAPILE
+42412 fire TimeFreezeSpecial 167 200
+42742 killhouse Headquaters_House 3 CAVHNG GAPILE
+42772 fire TimeFreezeSpecial 167 200
+43042 killhouse PsiCorps_House 3 CAVHNG GAPILE
+43132 fire TimeFreezeSpecial 167 200
+43132 fire TimeFreezeSpecial 167 200
+43342 killhouse Headquaters_House 3 CAVHNG GAPILE
+43342 killhouse Latin_House 3 CAVHNG GAPILE
+43492 fire TimeFreezeSpecial 167 200
+43852 fire TimeFreezeSpecial 167 200
+43942 killhouse Headquaters_House 3 CAVHNG GAPILE
+44122 killhouse PsiCorps_House 3 CAVHNG GAPILE
+44212 fire TimeFreezeSpecial 167 200
+44392 fire TimeFreezeSpecial 167 200
+44542 killhouse PsiCorps_House 3 CAVHNG GAPILE
+44542 killhouse Headquaters_House 3 CAVHNG GAPILE
+44572 fire TimeFreezeSpecial 167 200
+44722 killhouse Headquaters_House 3 CAVHNG GAPILE
+44932 fire TimeFreezeSpecial 167 200
+45142 killhouse Headquaters_House 3 CAVHNG GAPILE
+45262 killhouse PsiCorps_House 3 CAVHNG GAPILE
+45292 fire TimeFreezeSpecial 167 200
+45322 killhouse Headquaters_House 3 CAVHNG GAPILE
+45382 strikeobj ABRM 153 186 2 all
+45652 fire TimeFreezeSpecial 167 200
+45652 fire TimeFreezeSpecial 167 200
+45682 killhouse RU2_House 3 CAVHNG GAPILE
+45742 killhouse Headquaters_House 3 CAVHNG GAPILE
+45832 strikeobj ABRM 153 186 2 all
+45862 killhouse PS2_House 3 CAVHNG GAPILE
+46012 fire TimeFreezeSpecial 167 200
+46042 killhouse PsiCorps_House 3 CAVHNG GAPILE
+46282 strikeobj ABRM 153 186 2 all
+46342 killhouse Headquaters_House 3 CAVHNG GAPILE
+46372 fire TimeFreezeSpecial 167 200
+46732 fire TimeFreezeSpecial 167 200
+46732 strikeobj ABRM 153 186 2 all
+46912 fire TimeFreezeSpecial 167 200
+46942 killhouse Headquaters_House 3 CAVHNG GAPILE
+47092 fire TimeFreezeSpecial 167 200
+47182 strikeobj ABRM 153 186 2 all
+47452 fire TimeFreezeSpecial 167 200
+47542 killhouse Headquaters_House 3 CAVHNG GAPILE
+47812 fire TimeFreezeSpecial 167 200
+48142 killhouse Headquaters_House 3 CAVHNG GAPILE
+48172 fire TimeFreezeSpecial 167 200
+48172 fire TimeFreezeSpecial 167 200
+48532 fire TimeFreezeSpecial 167 200
+48562 killhouse Headquaters_House 3 CAVHNG GAPILE
+48742 killhouse Headquaters_House 3 CAVHNG GAPILE
+48892 fire TimeFreezeSpecial 167 200
+49042 killhouse PsiCorps_House 3 CAVHNG GAPILE
+49042 killhouse ScorpionCell_House 3 CAVHNG GAPILE
+49252 fire TimeFreezeSpecial 167 200
+49342 killhouse Headquaters_House 3 CAVHNG GAPILE
+49432 fire TimeFreezeSpecial 167 200
+49612 fire TimeFreezeSpecial 167 200
+49942 killhouse Headquaters_House 3 CAVHNG GAPILE
+49972 fire TimeFreezeSpecial 167 200
+50182 killhouse RU2_House 3 CAVHNG GAPILE
+50332 fire TimeFreezeSpecial 167 200
+50542 killhouse Headquaters_House 3 CAVHNG GAPILE
+50692 fire TimeFreezeSpecial 167 200
+50692 fire TimeFreezeSpecial 167 200
+51052 fire TimeFreezeSpecial 167 200
+51082 killhouse Headquaters_House 3 CAVHNG GAPILE
+51142 killhouse Headquaters_House 3 CAVHNG GAPILE
+51412 fire TimeFreezeSpecial 167 200
+51682 strikeobj GAPILE 132 106 2 all
+51742 killhouse Headquaters_House 3 CAVHNG GAPILE
+51772 fire TimeFreezeSpecial 167 200
+51952 fire TimeFreezeSpecial 167 200
+52042 killhouse PsiCorps_House 3 CAVHNG GAPILE
+52132 fire TimeFreezeSpecial 167 200
+52132 strikeobj GAPILE 132 106 2 all
+52342 killhouse Headquaters_House 3 CAVHNG GAPILE
+52492 fire TimeFreezeSpecial 167 200
+52582 strikeobj GAPILE 132 106 2 all
+52852 fire TimeFreezeSpecial 167 200
+52942 killhouse Headquaters_House 3 CAVHNG GAPILE
+53032 strikeobj GAPILE 132 106 2 all
+53033 waittrigger 01000812 3165
+53048 fire TimeFreezeSpecial 167 200
+53048 fire TimeFreezeSpecial 167 200
+53138 forceshield CAVHNG 200
+53258 forceshield CAVHNG 200
+53259 waittrigger 01000817 3030
+53349 forceshield CAVHNG 200
+53349 forceshield STARDUSTB 200
+53349 killhouse PsiCorps_House 3 CAVHNG GAPILE
+53349 killhouse Headquaters_House 3 CAVHNG GAPILE
+53379 fire TimeFreezeSpecial 167 200
+53469 forceshield CAVHNG 200
+53469 forceshield STARDUSTB 200
+53470 waittrigger 01000819 3015
+53575 forceshield CAVHNG 200
+53575 forceshield STARDUSTB 200
+53576 waittrigger 01000829 3272
+53577 waittrigger 01000833 3405
+53578 waittrigger 01000837 3360
+53579 waittrigger 01000839 3225
+53580 waittrigger 01001074 3225
+53581 waittrigger 01001078 3330
+53582 waittrigger 01001082 3240
+53583 waittrigger 01001086 3360
+53584 waittrigger 01001090 3360
+53585 waittrigger 01001094 3360
+53586 waittrigger 01001098 3330
+53587 waittrigger 01000841 3225
+53588 waittrigger 01000843 3375
+56588 quit

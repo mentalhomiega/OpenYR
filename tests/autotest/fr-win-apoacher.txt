@@ -1,0 +1,1012 @@
+; Foehn Rising Special Op: THE POACHER [APOACHER] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-apoacher.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map APOACHER.MAP -Campaign -Width 640 -Height 480 -Seconds 642 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: HIJACKER, LIONH, TANY.
+; Expected: "Game end: ... win" by 01000241 near frame 17705, with no "wait timed out".
+0 requirefile APOACHER.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+690 strikeobj NAPSYB3 170 98 2 all
+720 killhouse Europeans_House 3 LIONH NAPSYB3
+720 killhouse Headquaters_House 3 LIONH NAPSYB3
+720 killhouse PsiCorps_House 3 LIONH NAPSYB3
+780 killhouse PsiCorps_House 3 LIONH NAPSYB3
+840 forceshield TANY 200
+840 killhouse PsiCorps_House 3 LIONH NAPSYB3
+900 killhouse PsiCorps_House 3 LIONH NAPSYB3
+960 forceshield TANY 200
+960 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1020 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1080 forceshield TANY 200
+1080 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1140 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1140 strikeobj NAPSYB3 170 98 2 all
+1200 forceshield TANY 200
+1200 killhouse Europeans_House 3 LIONH NAPSYB3
+1200 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1260 killhouse Europeans_House 3 LIONH NAPSYB3
+1260 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1320 forceshield TANY 200
+1320 killhouse Europeans_House 3 LIONH NAPSYB3
+1320 killhouse Headquaters_House 3 LIONH NAPSYB3
+1320 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1380 killhouse Europeans_House 3 LIONH NAPSYB3
+1380 killhouse Headquaters_House 3 LIONH NAPSYB3
+1380 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1440 forceshield TANY 200
+1440 killhouse Headquaters_House 3 LIONH NAPSYB3
+1440 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1500 killhouse Europeans_House 3 LIONH NAPSYB3
+1500 killhouse Headquaters_House 3 LIONH NAPSYB3
+1500 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1560 forceshield TANY 200
+1560 killhouse Headquaters_House 3 LIONH NAPSYB3
+1560 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1590 strikeobj NAPSYB3 170 98 2 all
+1620 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1620 killhouse Headquaters_House 3 LIONH NAPSYB3
+1680 forceshield TANY 200
+1680 killhouse Headquaters_House 3 LIONH NAPSYB3
+1680 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1740 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1800 forceshield TANY 200
+1800 killhouse Headquaters_House 3 LIONH NAPSYB3
+1800 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1860 killhouse PsiCorps_House 3 LIONH NAPSYB3
+1860 killhouse Headquaters_House 3 LIONH NAPSYB3
+1861 waittrigger 01000100 3044
+1877 forceshield TANY 200
+1877 killhouse Headquaters_House 3 LIONH
+1877 killhouse PsiCorps_House 3 LIONH
+1877 produce CMIN
+1907 strikeobj YAPSIS 170 163 2 all
+1937 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+1937 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+1997 forceshield TANY 200
+1997 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2057 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2117 forceshield TANY 200
+2117 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2177 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2237 forceshield TANY 200
+2357 forceshield TANY 200
+2357 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2357 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+2357 strikeobj YAPSIS 170 163 2 all
+2477 forceshield TANY 200
+2477 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2537 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2597 forceshield TANY 200
+2597 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+2597 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2597 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+2657 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2657 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+2657 produce CMIN
+2717 forceshield TANY 200
+2717 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+2777 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+2807 strikeobj YAPSIS 170 163 2 all
+2837 forceshield TANY 200
+2897 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+2897 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+2957 forceshield TANY 200
+3017 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3017 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3077 forceshield TANY 200
+3077 strikeobj YAPSIS 63 152 2 all
+3137 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3137 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3197 forceshield TANY 200
+3197 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3257 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3317 forceshield TANY 200
+3317 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3317 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3377 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3377 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+3377 produce FORTRESS
+3437 forceshield TANY 200
+3437 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3437 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3437 produce THOR
+3497 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3497 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3527 strikeobj YAPSIS 63 152 2 all
+3557 forceshield TANY 200
+3557 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3557 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3557 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+3617 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3617 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3677 forceshield TANY 200
+3677 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3677 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3737 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3797 forceshield TANY 200
+3797 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3797 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3857 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3917 forceshield TANY 200
+3917 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3917 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+3977 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+3977 strikeobj YAPSIS 63 152 2 all
+4037 forceshield TANY 200
+4037 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4037 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4037 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+4097 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4097 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4097 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+4157 forceshield TANY 200
+4157 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4157 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4217 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4217 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4277 forceshield TANY 200
+4277 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4277 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4277 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4337 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4337 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4337 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4397 forceshield TANY 200
+4397 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4397 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4397 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4397 produce THOR
+4427 strikeobj YAPSIS 63 152 2 all
+4457 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4457 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4457 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4517 forceshield TANY 200
+4517 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4517 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4517 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4577 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4577 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4577 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4577 produce FORTRESS
+4637 forceshield TANY 200
+4637 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4637 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4637 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4697 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4697 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4697 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4757 forceshield TANY 200
+4757 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4757 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4757 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4817 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4817 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4877 forceshield TANY 200
+4877 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4877 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+4877 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+4877 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+4877 strikeobj YAPSIS 63 152 2 all
+4937 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4997 forceshield TANY 200
+4997 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+4997 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5057 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5117 forceshield TANY 200
+5117 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5117 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5177 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5177 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5237 forceshield TANY 200
+5237 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5237 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5297 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5297 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5357 forceshield TANY 200
+5357 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5357 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5357 produce THOR
+5357 produce RIOT
+5417 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5417 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5477 forceshield TANY 200
+5477 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5477 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5537 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5537 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5597 forceshield TANY 200
+5597 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5597 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5657 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5657 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5657 produce RIOT
+5717 forceshield TANY 200
+5717 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5717 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5717 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+5777 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5777 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5777 produce FORTRESS
+5837 forceshield TANY 200
+5837 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5837 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5837 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+5897 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5897 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5957 forceshield TANY 200
+5957 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+5957 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+5957 produce RIOT
+6017 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6017 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6077 forceshield TANY 200
+6077 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6077 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6137 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6137 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6197 forceshield TANY 200
+6197 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6197 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6197 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+6257 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6257 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6257 produce RIOT
+6317 forceshield TANY 200
+6317 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6317 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6317 produce THOR
+6377 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6377 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6437 forceshield TANY 200
+6437 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6437 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6497 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6497 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6497 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+6557 forceshield TANY 200
+6557 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6557 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6557 produce RIOT
+6617 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6617 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6677 forceshield HIJACKER 200
+6677 forceshield TANY 200
+6677 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6677 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6737 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6737 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6797 forceshield HIJACKER 200
+6797 forceshield TANY 200
+6797 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6797 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6857 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6857 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6857 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+6857 produce ENGINEER
+6917 forceshield HIJACKER 200
+6917 forceshield TANY 200
+6917 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6917 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6977 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+6977 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+6977 produce FORTRESS
+7037 forceshield HIJACKER 200
+7037 forceshield TANY 200
+7037 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7037 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7097 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7097 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7127 clickon HIJACKER 99 109
+7157 forceshield HIJACKER 200
+7157 forceshield TANY 200
+7157 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7157 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7217 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7217 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7277 forceshield HIJACKER 200
+7277 forceshield TANY 200
+7277 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7277 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7277 produce THOR
+7337 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7337 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7397 forceshield HIJACKER 200
+7397 forceshield TANY 200
+7397 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7397 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7457 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7457 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7517 forceshield HIJACKER 200
+7517 forceshield TANY 200
+7517 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7517 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7577 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7577 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7637 forceshield HIJACKER 200
+7637 forceshield TANY 200
+7637 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7637 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7697 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7697 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7757 forceshield HIJACKER 200
+7757 forceshield TANY 200
+7757 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7757 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7817 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7817 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7877 forceshield HIJACKER 200
+7877 forceshield TANY 200
+7877 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7877 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7937 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7937 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7997 forceshield HIJACKER 200
+7997 forceshield TANY 200
+7997 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+7997 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+7997 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+8057 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8057 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8057 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+8117 forceshield HIJACKER 200
+8117 forceshield TANY 200
+8117 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8117 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8177 clickon HIJACKER 89 175
+8177 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8177 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8177 produce FORTRESS
+8237 forceshield HIJACKER 200
+8237 forceshield TANY 200
+8237 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8237 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8237 produce THOR
+8237 produce ORCA
+8297 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8297 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8297 produce FORTRESS
+8357 forceshield HIJACKER 200
+8357 forceshield TANY 200
+8357 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8357 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8357 produce ORCA
+8417 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8417 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8417 produce FORTRESS
+8477 forceshield HIJACKER 200
+8477 forceshield TANY 200
+8477 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8477 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8477 produce ORCA
+8537 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8537 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8537 produce FORTRESS
+8597 forceshield HIJACKER 200
+8597 forceshield TANY 200
+8597 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8597 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8597 produce ORCA
+8657 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8657 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8657 produce FORTRESS
+8717 forceshield HIJACKER 200
+8717 forceshield TANY 200
+8717 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8717 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8717 produce ORCA
+8777 clickon HIJACKER 89 175
+8777 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8777 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8777 produce FORTRESS
+8837 forceshield HIJACKER 200
+8837 forceshield TANY 200
+8837 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8837 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8837 killhouse PSEU_House 3 LIONH YAAIRF YAPSIS
+8837 produce ORCA
+8897 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8897 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8897 produce FORTRESS
+8957 forceshield HIJACKER 200
+8957 forceshield TANY 200
+8957 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+8957 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+8957 produce ORCA
+9017 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9017 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9017 produce FORTRESS
+9077 forceshield HIJACKER 200
+9077 forceshield TANY 200
+9077 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9077 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9077 produce ORCA
+9137 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9137 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9137 produce FORTRESS
+9197 forceshield HIJACKER 200
+9197 forceshield TANY 200
+9197 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9197 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9197 produce THOR
+9197 produce ORCA
+9257 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9257 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9257 produce FORTRESS
+9317 forceshield HIJACKER 200
+9317 forceshield TANY 200
+9317 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9317 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9317 produce ORCA
+9377 clickon HIJACKER 89 175
+9377 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9377 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9377 produce FORTRESS
+9437 clickon HIJACKER 89 175
+9437 forceshield HIJACKER 200
+9437 forceshield TANY 200
+9437 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9437 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9437 produce ORCA
+9497 clickon HIJACKER 89 175
+9497 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9497 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9497 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+9497 produce FORTRESS
+9557 clickon HIJACKER 89 175
+9557 forceshield HIJACKER 200
+9557 forceshield TANY 200
+9557 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9557 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9557 produce ORCA
+9587 where HIJACKER
+9617 clickon HIJACKER 89 175
+9617 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9617 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9617 produce FORTRESS
+9677 clickon HIJACKER 89 175
+9677 forceshield HIJACKER 200
+9677 forceshield TANY 200
+9677 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9677 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9677 produce ORCA
+9737 clickon HIJACKER 89 175
+9737 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9737 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9737 produce FORTRESS
+9797 clickon HIJACKER 89 175
+9797 forceshield HIJACKER 200
+9797 forceshield TANY 200
+9797 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9797 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9797 produce ORCA
+9857 clickon HIJACKER 89 175
+9857 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9857 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9857 produce FORTRESS
+9887 where HIJACKER
+9917 clickon HIJACKER 89 175
+9917 forceshield HIJACKER 200
+9917 forceshield TANY 200
+9917 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9917 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9917 produce ORCA
+9917 clickon HIJACKER 99 109
+9977 clickon HIJACKER 89 175
+9977 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+9977 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+9977 produce FORTRESS
+10037 clickon HIJACKER 89 175
+10037 forceshield TANY 200
+10037 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10037 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10037 produce ORCA
+10097 clickon HIJACKER 89 175
+10097 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10097 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10097 produce FORTRESS
+10157 clickon HIJACKER 89 175
+10157 forceshield TANY 200
+10157 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10157 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10157 produce THOR
+10157 produce ORCA
+10187 where HIJACKER
+10217 clickon HIJACKER 89 175
+10217 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10217 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10217 produce FORTRESS
+10277 clickon HIJACKER 89 175
+10277 forceshield TANY 200
+10277 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10277 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10277 produce ORCA
+10337 clickon HIJACKER 89 175
+10337 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10337 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10337 produce FORTRESS
+10397 clickon HIJACKER 89 175
+10397 forceshield TANY 200
+10397 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10397 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10397 produce ORCA
+10457 clickon HIJACKER 89 175
+10457 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10457 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10457 produce FORTRESS
+10487 where HIJACKER
+10517 clickon HIJACKER 89 175
+10517 forceshield TANY 200
+10517 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10517 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10517 produce ORCA
+10577 clickon HIJACKER 89 175
+10577 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10577 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10577 produce FORTRESS
+10637 clickon HIJACKER 89 175
+10637 forceshield TANY 200
+10637 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10637 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10637 produce ORCA
+10697 clickon HIJACKER 89 175
+10697 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10697 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10697 produce FORTRESS
+10757 clickon HIJACKER 89 175
+10757 forceshield TANY 200
+10757 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10757 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10757 produce ORCA
+10787 where HIJACKER
+10817 clickon HIJACKER 89 175
+10817 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10817 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10817 produce FORTRESS
+10877 clickon HIJACKER 89 175
+10877 forceshield TANY 200
+10877 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10877 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10877 produce ORCA
+10937 clickon HIJACKER 89 175
+10937 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10937 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10937 produce FORTRESS
+10997 clickon HIJACKER 89 175
+10997 forceshield TANY 200
+10997 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+10997 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+10997 produce ORCA
+11057 clickon HIJACKER 89 175
+11057 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11057 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11057 produce FORTRESS
+11087 where HIJACKER
+11117 clickon HIJACKER 89 175
+11117 forceshield TANY 200
+11117 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11117 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11117 produce THOR
+11117 produce ORCA
+11177 clickon HIJACKER 89 175
+11177 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11177 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11177 produce FORTRESS
+11237 clickon HIJACKER 89 175
+11237 forceshield TANY 200
+11237 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11237 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11237 produce ORCA
+11297 clickon HIJACKER 89 175
+11297 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11297 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11297 produce FORTRESS
+11357 clickon HIJACKER 89 175
+11357 forceshield TANY 200
+11357 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11357 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11357 produce ORCA
+11357 move THOR 99 109
+11357 move HIJACKER 99 109
+11357 move RIOT 99 109
+11357 move AMEDIC 99 109
+11357 move ENFO 99 109
+11357 move TANY 99 109
+11357 move ENGINEER 99 109
+11387 where HIJACKER
+11417 clickon HIJACKER 89 175
+11417 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11417 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11417 produce FORTRESS
+11477 clickon HIJACKER 89 175
+11477 forceshield HIJACKER 200
+11477 forceshield TANY 200
+11477 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11477 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11477 produce ORCA
+11537 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11537 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11537 produce FORTRESS
+11567 clickon HIJACKER 85 175
+11597 forceshield HIJACKER 200
+11597 forceshield TANY 200
+11597 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11597 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11597 produce ORCA
+11657 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11657 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11657 produce FORTRESS
+11717 forceshield HIJACKER 200
+11717 forceshield TANY 200
+11717 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11717 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11717 produce ORCA
+11777 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11777 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11777 produce FORTRESS
+11837 forceshield HIJACKER 200
+11837 forceshield TANY 200
+11837 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11837 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11837 produce ORCA
+11867 clickon HIJACKER 85 175
+11897 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11897 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11897 produce FORTRESS
+11957 forceshield HIJACKER 200
+11957 forceshield TANY 200
+11957 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+11957 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+11957 produce ORCA
+12017 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12017 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12017 produce FORTRESS
+12077 forceshield HIJACKER 200
+12077 forceshield TANY 200
+12077 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12077 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12077 produce THOR
+12077 produce ORCA
+12137 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12137 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12137 produce FORTRESS
+12167 clickon HIJACKER 85 175
+12197 forceshield HIJACKER 200
+12197 forceshield TANY 200
+12197 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12197 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12197 produce ORCA
+12257 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12257 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12257 produce FORTRESS
+12317 forceshield HIJACKER 200
+12317 forceshield TANY 200
+12317 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12317 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12317 produce ORCA
+12377 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12377 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12377 produce FORTRESS
+12437 forceshield HIJACKER 200
+12437 forceshield TANY 200
+12437 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12437 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12437 produce ORCA
+12467 clickon HIJACKER 85 175
+12497 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12497 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12497 produce FORTRESS
+12557 forceshield HIJACKER 200
+12557 forceshield TANY 200
+12557 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12557 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12557 produce ORCA
+12617 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12617 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12617 produce FORTRESS
+12677 forceshield HIJACKER 200
+12677 forceshield TANY 200
+12677 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12677 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12677 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+12677 produce ORCA
+12737 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12737 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12737 produce FORTRESS
+12767 clickon HIJACKER 85 175
+12797 forceshield HIJACKER 200
+12797 forceshield TANY 200
+12797 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12797 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12797 produce ORCA
+12857 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12857 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12857 produce FORTRESS
+12917 forceshield HIJACKER 200
+12917 forceshield TANY 200
+12917 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12917 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12917 produce ORCA
+12977 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+12977 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+12977 produce FORTRESS
+13037 forceshield HIJACKER 200
+13037 forceshield TANY 200
+13037 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13037 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13067 clickon HIJACKER 85 175
+13097 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13097 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13157 forceshield HIJACKER 200
+13157 forceshield TANY 200
+13157 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13157 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13217 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13217 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13277 forceshield HIJACKER 200
+13277 forceshield TANY 200
+13277 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13277 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13337 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13337 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13367 clickon HIJACKER 85 175
+13397 forceshield HIJACKER 200
+13397 forceshield TANY 200
+13397 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13397 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13457 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13457 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13517 forceshield HIJACKER 200
+13517 forceshield TANY 200
+13517 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13517 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13577 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13577 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13637 forceshield HIJACKER 200
+13637 forceshield TANY 200
+13637 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13637 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13667 clickon HIJACKER 85 175
+13697 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13697 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13757 forceshield HIJACKER 200
+13757 forceshield TANY 200
+13757 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13757 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13817 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13817 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13877 forceshield HIJACKER 200
+13877 forceshield TANY 200
+13877 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13877 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13937 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13937 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+13997 forceshield HIJACKER 200
+13997 forceshield TANY 200
+13997 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+13997 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14057 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14057 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14117 forceshield HIJACKER 200
+14117 forceshield TANY 200
+14117 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14117 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14118 waittrigger 01000160 3030
+14148 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14148 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14208 forceshield HIJACKER 200
+14208 forceshield LIONH 200
+14208 forceshield TANY 200
+14208 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14208 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14268 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14268 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14328 forceshield HIJACKER 200
+14328 forceshield LIONH 200
+14328 forceshield TANY 200
+14328 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14328 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14388 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14388 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14388 strikeobj YAAIRF 78 148 2 all
+14448 forceshield HIJACKER 200
+14448 forceshield LIONH 200
+14448 forceshield TANY 200
+14448 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14448 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14508 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14508 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14568 forceshield HIJACKER 200
+14568 forceshield LIONH 200
+14568 forceshield TANY 200
+14568 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14568 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14628 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14628 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14688 forceshield HIJACKER 200
+14688 forceshield LIONH 200
+14688 forceshield TANY 200
+14688 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14688 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14748 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14748 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14808 forceshield HIJACKER 200
+14808 forceshield LIONH 200
+14808 forceshield TANY 200
+14808 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14808 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14838 strikeobj YAAIRF 78 148 2 all
+14868 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14868 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14928 forceshield HIJACKER 200
+14928 forceshield LIONH 200
+14928 forceshield TANY 200
+14928 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14928 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+14988 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+14988 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15048 forceshield HIJACKER 200
+15048 forceshield LIONH 200
+15048 forceshield TANY 200
+15048 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15048 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15108 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15108 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15168 forceshield HIJACKER 200
+15168 forceshield LIONH 200
+15168 forceshield TANY 200
+15168 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15168 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15198 strikeobj YAAIRF 72 148 2 all
+15228 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15228 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15288 forceshield HIJACKER 200
+15288 forceshield LIONH 200
+15288 forceshield TANY 200
+15288 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15288 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15348 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15348 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15408 forceshield HIJACKER 200
+15408 forceshield LIONH 200
+15408 forceshield TANY 200
+15408 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15408 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15468 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15468 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15468 strikeobj YAAIRF 158 174 2 all
+15528 forceshield HIJACKER 200
+15528 forceshield LIONH 200
+15528 forceshield TANY 200
+15528 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15528 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15588 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15648 forceshield HIJACKER 200
+15648 forceshield LIONH 200
+15648 forceshield TANY 200
+15648 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15648 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15708 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15708 killhouse ScorpionCell_House 3 LIONH YAAIRF YAPSIS
+15768 forceshield HIJACKER 200
+15768 forceshield LIONH 200
+15768 forceshield TANY 200
+15768 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15768 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15768 produce THOR
+15768 produce FORTRESS
+15828 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15828 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15828 select AMCV
+15828 command DeployObject
+15888 forceshield HIJACKER 200
+15888 forceshield LIONH 200
+15888 forceshield TANY 200
+15888 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+15918 strikeobj YAAIRF 158 174 2 all
+15948 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+15948 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16008 forceshield HIJACKER 200
+16008 forceshield LIONH 200
+16008 forceshield TANY 200
+16008 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16008 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16068 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16068 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16128 forceshield HIJACKER 200
+16128 forceshield LIONH 200
+16128 forceshield TANY 200
+16128 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16128 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16128 select AMCV
+16128 command DeployObject
+16188 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16188 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16248 forceshield HIJACKER 200
+16248 forceshield LIONH 200
+16248 forceshield TANY 200
+16248 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16248 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16308 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16308 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16368 forceshield HIJACKER 200
+16368 forceshield LIONH 200
+16368 forceshield TANY 200
+16368 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16368 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16368 strikeobj YAAIRF 158 174 2 all
+16428 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16428 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16428 select AMCV
+16428 command DeployObject
+16488 forceshield HIJACKER 200
+16488 forceshield LIONH 200
+16488 forceshield TANY 200
+16488 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16488 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16548 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16548 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16608 forceshield HIJACKER 200
+16608 forceshield LIONH 200
+16608 forceshield TANY 200
+16608 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16608 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16668 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16668 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16728 forceshield HIJACKER 200
+16728 forceshield LIONH 200
+16728 forceshield TANY 200
+16728 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16728 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16728 select AMCV
+16728 command DeployObject
+16788 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16788 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16818 strikeobj YAAIRF 158 181 2 all
+16848 forceshield HIJACKER 200
+16848 forceshield LIONH 200
+16848 forceshield TANY 200
+16848 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16848 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16908 killhouse PsiCorps_House 3 LIONH YAAIRF YAPSIS
+16908 killhouse Headquaters_House 3 LIONH YAAIRF YAPSIS
+16909 waittrigger 01000158 3020
+16949 forceshield HIJACKER 200
+16949 forceshield LIONH 200
+16949 forceshield TANY 200
+16949 killhouse PsiCorps_House 3 LIONH
+17009 select AMCV
+17009 command DeployObject
+17069 forceshield HIJACKER 200
+17069 forceshield LIONH 200
+17069 forceshield TANY 200
+17069 killhouse PsiCorps_House 3 LIONH
+17069 killhouse Headquaters_House 3 LIONH
+17129 killhouse Headquaters_House 3 LIONH
+17130 waittrigger 01000237 3020
+17170 forceshield HIJACKER 200
+17170 forceshield LIONH 200
+17170 forceshield TANY 200
+17170 killhouse PsiCorps_House 3 LIONH
+17170 killhouse Headquaters_House 3 LIONH
+17230 killhouse PsiCorps_House 3 LIONH
+17230 killhouse Headquaters_House 3 LIONH
+17290 forceshield HIJACKER 200
+17290 forceshield LIONH 200
+17290 forceshield TANY 200
+17290 killhouse PsiCorps_House 3 LIONH
+17290 killhouse Headquaters_House 3 LIONH
+17290 select AMCV
+17290 command DeployObject
+17350 killhouse PsiCorps_House 3 LIONH
+17350 killhouse Headquaters_House 3 LIONH
+17351 waittrigger 01000239 3005
+17406 forceshield HIJACKER 200
+17406 forceshield LIONH 200
+17406 forceshield TANY 200
+17406 killhouse PsiCorps_House 3 LIONH
+17406 killhouse Headquaters_House 3 LIONH
+17466 killhouse PsiCorps_House 3 LIONH
+17466 killhouse Headquaters_House 3 LIONH
+20466 quit

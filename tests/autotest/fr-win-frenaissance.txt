@@ -1,0 +1,1666 @@
+; Foehn 08: TIME AND WIND [FRENAISSANCE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-frenaissance.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FRENAISSANCE.MAP -Campaign -Width 640 -Height 480 -Seconds 2169 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: RHAD, SHAD, TANY, YUNRU.
+; Expected: "Game end: ... win" by 01000448 near frame 78780, with no "wait timed out".
+0 requirefile FRENAISSANCE.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+600 forceshield TANY 200
+600 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+600 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+630 move TANY 42 84
+630 move FENGINEER 42 85
+630 move KNIGHT 41 86
+720 forceshield TANY 200
+720 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+720 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+840 forceshield TANY 200
+840 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+840 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+900 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+960 forceshield TANY 200
+1080 forceshield TANY 200
+1140 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+1200 enter TANY 45 83
+1200 enter FENGINEER 45 83
+1200 forceshield TANY 200
+1500 enter FENGINEER 45 83
+1800 enter KNIGHT 45 83
+2700 move SHAD 104 118
+2700 forceshield SHAD 200
+2820 forceshield SHAD 200
+2820 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+2940 forceshield SHAD 200
+3000 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+3060 forceshield SHAD 200
+3060 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+3060 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+3180 forceshield SHAD 200
+3180 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+3240 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+3300 forceshield SHAD 200
+3420 forceshield SHAD 200
+3480 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+3540 forceshield SHAD 200
+3660 forceshield SHAD 200
+3720 unload 104 118
+3750 unload 103 119
+3780 forceshield SHAD 200
+3840 forceshield TANY 200
+3840 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+3840 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+3900 forceshield SHAD 200
+3960 forceshield TANY 200
+3960 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+4020 unload 104 118
+4020 forceshield SHAD 200
+4050 unload 103 119
+4080 forceshield TANY 200
+4140 forceshield SHAD 200
+4200 forceshield TANY 200
+4260 forceshield SHAD 200
+4320 unload 104 118
+4320 forceshield TANY 200
+4350 unload 103 119
+4380 forceshield SHAD 200
+4440 forceshield TANY 200
+4500 forceshield SHAD 200
+4560 forceshield TANY 200
+4620 unload 104 118
+4620 forceshield SHAD 200
+4650 unload 103 119
+4680 forceshield TANY 200
+4740 forceshield SHAD 200
+4800 forceshield TANY 200
+4860 forceshield SHAD 200
+4920 capture FENGINEER 107 112 1
+4920 forceshield TANY 200
+4980 forceshield SHAD 200
+4980 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+5040 forceshield TANY 200
+5040 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+5100 forceshield SHAD 200
+5100 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+5160 forceshield TANY 200
+5220 capture FENGINEER 107 112 1
+5220 forceshield SHAD 200
+5280 forceshield TANY 200
+5340 forceshield SHAD 200
+5400 forceshield TANY 200
+5520 forceshield TANY 200
+5580 killhouse Europeans_House 3 CATIME01 RHAD YUNRU
+5610 strikeobj NAPSYB 107 112 2 all
+5640 forceshield TANY 200
+5700 killhouse EU2_House 3 CATIME01 NAPSYB RHAD YUNRU
+5760 forceshield TANY 200
+5761 waittrigger 01000040 3015
+5806 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+5806 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+5806 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+5806 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+5806 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+5866 forceshield TANY 200
+5866 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+5926 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+5986 forceshield TANY 200
+6046 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6046 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+6047 waittrigger 01000044 3015
+6092 forceshield TANY 200
+6152 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6152 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+6212 forceshield TANY 200
+6212 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6272 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6332 forceshield TANY 200
+6332 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6332 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6333 waittrigger 01000048 3075
+6378 forceshield TANY 200
+6378 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6438 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+6498 forceshield TANY 200
+6558 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+6558 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6558 killhouse EU2_House 3 CATIME01 RHAD YUNRU
+6558 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6618 forceshield TANY 200
+6618 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+6738 forceshield TANY 200
+6738 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6738 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+6739 waittrigger 01000069 3015
+6784 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6784 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+6844 forceshield TANY 200
+6904 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6904 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+6964 forceshield TANY 200
+6964 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+6964 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+7024 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+7084 forceshield TANY 200
+7084 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+7084 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+7204 forceshield TANY 200
+7204 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+7204 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+7324 forceshield TANY 200
+7384 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+7444 forceshield TANY 200
+7444 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+7564 forceshield TANY 200
+7684 forceshield TANY 200
+7744 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+7804 forceshield TANY 200
+7804 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+7864 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+7924 forceshield TANY 200
+7924 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8044 forceshield TANY 200
+8044 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8164 forceshield TANY 200
+8284 forceshield TANY 200
+8344 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+8404 forceshield TANY 200
+8404 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+8464 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+8524 forceshield TANY 200
+8524 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+8524 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+8584 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8644 forceshield TANY 200
+8644 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8704 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8764 forceshield TANY 200
+8764 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8824 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8884 forceshield TANY 200
+8884 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+8944 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9004 forceshield TANY 200
+9004 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9064 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9124 forceshield TANY 200
+9124 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9184 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9244 forceshield TANY 200
+9364 forceshield TANY 200
+9364 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9424 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9484 forceshield TANY 200
+9544 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9604 forceshield TANY 200
+9664 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9724 forceshield TANY 200
+9784 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+9844 forceshield TANY 200
+9844 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9844 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+9904 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+9964 forceshield TANY 200
+9964 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10084 forceshield TANY 200
+10204 forceshield TANY 200
+10204 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10324 forceshield TANY 200
+10324 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+10444 forceshield TANY 200
+10504 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10564 forceshield TANY 200
+10624 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10684 forceshield TANY 200
+10744 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10804 forceshield TANY 200
+10864 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+10924 forceshield TANY 200
+10984 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+11044 forceshield TANY 200
+11164 forceshield TANY 200
+11284 forceshield TANY 200
+11284 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11344 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11404 forceshield TANY 200
+11524 forceshield TANY 200
+11644 forceshield TANY 200
+11644 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11704 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11764 forceshield TANY 200
+11764 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11884 forceshield TANY 200
+11884 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+11944 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12004 forceshield TANY 200
+12004 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12064 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12124 forceshield TANY 200
+12124 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12184 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+12184 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12244 forceshield TANY 200
+12244 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12244 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+12304 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12364 forceshield TANY 200
+12424 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12484 forceshield TANY 200
+12484 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12604 forceshield TANY 200
+12724 forceshield TANY 200
+12724 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12844 forceshield TANY 200
+12904 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+12964 forceshield TANY 200
+12964 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+13084 forceshield TANY 200
+13084 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+13204 forceshield TANY 200
+13204 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+13324 forceshield TANY 200
+13324 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+13444 forceshield TANY 200
+13504 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+13564 forceshield TANY 200
+13624 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+13624 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+13684 forceshield TANY 200
+13804 forceshield TANY 200
+13864 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+13924 forceshield TANY 200
+14044 forceshield TANY 200
+14044 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+14164 forceshield TANY 200
+14164 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+14164 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+14224 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+14284 forceshield TANY 200
+14284 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+14344 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+14344 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+14404 forceshield TANY 200
+14404 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+14524 forceshield TANY 200
+14644 forceshield TANY 200
+14644 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+14704 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+14764 forceshield TANY 200
+14824 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+14884 forceshield TANY 200
+14884 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15004 forceshield TANY 200
+15004 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15064 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15124 forceshield TANY 200
+15124 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+15124 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+15124 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15184 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+15184 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15244 forceshield TANY 200
+15244 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15304 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15364 forceshield TANY 200
+15364 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15484 forceshield TANY 200
+15485 waittrigger 01000093 3030
+15575 forceshield TANY 200
+15575 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15575 select FMCV
+15575 command DeployObject
+15635 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+15695 forceshield TANY 200
+15696 waittrigger 01000161 3015
+15801 forceshield TANY 200
+15861 select FMCV
+15861 command DeployObject
+15921 forceshield TANY 200
+16041 forceshield TANY 200
+16041 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+16161 forceshield RHAD 200
+16161 forceshield TANY 200
+16161 forceshield YUNRU 200
+16161 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+16161 select FMCV
+16161 command DeployObject
+16221 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+16281 forceshield TANY 200
+16401 forceshield TANY 200
+16461 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+16461 select FMCV
+16461 command DeployObject
+16521 forceshield TANY 200
+16521 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+16581 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+16641 forceshield TANY 200
+16641 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+16761 forceshield TANY 200
+16761 select FMCV
+16761 command DeployObject
+16881 forceshield TANY 200
+16881 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+16941 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17001 forceshield TANY 200
+17001 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17061 select FMCV
+17061 command DeployObject
+17121 forceshield TANY 200
+17181 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17241 forceshield TANY 200
+17301 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17361 forceshield TANY 200
+17361 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17361 select FMCV
+17361 command DeployObject
+17421 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17481 forceshield TANY 200
+17481 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17481 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17541 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+17541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17601 forceshield TANY 200
+17601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17661 select FMCV
+17661 command DeployObject
+17721 forceshield TANY 200
+17721 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+17781 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17841 forceshield TANY 200
+17841 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17841 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17901 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17901 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17961 forceshield TANY 200
+17961 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+17961 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+17961 select FMCV
+17961 command DeployObject
+18021 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+18021 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18021 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18081 forceshield TANY 200
+18081 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18081 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18141 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18201 forceshield TANY 200
+18201 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+18201 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18261 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+18261 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18261 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18261 select FMCV
+18261 command DeployObject
+18321 forceshield TANY 200
+18321 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+18321 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18381 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18441 forceshield TANY 200
+18441 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18501 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18561 forceshield TANY 200
+18561 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18561 select FMCV
+18561 command DeployObject
+18681 forceshield TANY 200
+18681 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+18741 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+18801 forceshield TANY 200
+18801 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18861 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18861 select FMCV
+18861 command DeployObject
+18921 forceshield TANY 200
+18921 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+18921 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+18981 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+19041 forceshield TANY 200
+19041 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19041 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+19101 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19101 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+19161 forceshield TANY 200
+19161 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19161 select FMCV
+19161 command DeployObject
+19221 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+19221 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19281 forceshield TANY 200
+19281 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+19281 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19341 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19401 forceshield TANY 200
+19461 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+19461 select FMCV
+19461 command DeployObject
+19521 forceshield TANY 200
+19521 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19581 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19641 forceshield TANY 200
+19641 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+19761 forceshield TANY 200
+19761 select FMCV
+19761 command DeployObject
+19881 forceshield TANY 200
+19941 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+19941 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20001 forceshield TANY 200
+20001 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20061 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20061 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20061 select FMCV
+20061 command DeployObject
+20121 forceshield TANY 200
+20121 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+20121 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20181 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20181 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20241 forceshield TANY 200
+20301 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20301 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20361 forceshield TANY 200
+20361 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20361 select FMCV
+20361 command DeployObject
+20421 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20421 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20481 forceshield TANY 200
+20481 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20541 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20601 forceshield TANY 200
+20601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20601 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20661 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20661 select FMCV
+20661 command DeployObject
+20721 forceshield TANY 200
+20721 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20721 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20781 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20781 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20841 forceshield TANY 200
+20841 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20901 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+20961 forceshield TANY 200
+20961 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+20961 select FMCV
+20961 command DeployObject
+21081 forceshield TANY 200
+21141 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+21201 forceshield TANY 200
+21201 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+21201 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+21261 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+21261 select FMCV
+21261 command DeployObject
+21321 forceshield TANY 200
+21321 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+21381 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+21441 forceshield TANY 200
+21501 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+21561 forceshield TANY 200
+21561 select FMCV
+21561 command DeployObject
+21681 forceshield TANY 200
+21801 forceshield TANY 200
+21861 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+21861 select FMCV
+21861 command DeployObject
+21921 forceshield TANY 200
+22041 forceshield TANY 200
+22041 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+22161 forceshield TANY 200
+22161 select FMCV
+22161 command DeployObject
+22281 forceshield TANY 200
+22341 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+22401 forceshield TANY 200
+22461 select FMCV
+22461 command DeployObject
+22521 forceshield TANY 200
+22641 forceshield TANY 200
+22761 forceshield TANY 200
+22761 select FMCV
+22761 command DeployObject
+22881 forceshield TANY 200
+23001 forceshield TANY 200
+23061 select FMCV
+23061 command DeployObject
+23121 forceshield TANY 200
+23241 forceshield TANY 200
+23361 forceshield TANY 200
+23361 select FMCV
+23361 command DeployObject
+23481 forceshield TANY 200
+23541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+23601 forceshield TANY 200
+23601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+23661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+23661 select FMCV
+23661 command DeployObject
+23721 forceshield TANY 200
+23781 killhouse Neutral_House 3 CATIME01 RHAD YUNRU
+23781 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+23841 forceshield TANY 200
+23961 forceshield TANY 200
+23961 select FMCV
+23961 command DeployObject
+24081 forceshield TANY 200
+24201 forceshield TANY 200
+24261 select FMCV
+24261 command DeployObject
+24321 forceshield TANY 200
+24321 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+24441 forceshield TANY 200
+24561 forceshield TANY 200
+24561 select FMCV
+24561 command DeployObject
+24681 forceshield TANY 200
+24801 forceshield TANY 200
+24861 select FMCV
+24861 command DeployObject
+24921 forceshield TANY 200
+25041 forceshield TANY 200
+25161 forceshield TANY 200
+25161 select FMCV
+25161 command DeployObject
+25281 forceshield TANY 200
+25401 forceshield TANY 200
+25461 select FMCV
+25461 command DeployObject
+25521 forceshield TANY 200
+25641 forceshield TANY 200
+25761 forceshield TANY 200
+25761 select FMCV
+25761 command DeployObject
+25881 forceshield TANY 200
+26001 forceshield TANY 200
+26061 select FMCV
+26061 command DeployObject
+26121 forceshield TANY 200
+26241 forceshield TANY 200
+26361 forceshield TANY 200
+26361 select FMCV
+26361 command DeployObject
+26481 forceshield TANY 200
+26541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+26601 forceshield TANY 200
+26601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+26661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+26661 select FMCV
+26661 command DeployObject
+26721 forceshield TANY 200
+26841 forceshield TANY 200
+26841 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+26901 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+26961 forceshield TANY 200
+26961 select FMCV
+26961 command DeployObject
+27081 forceshield TANY 200
+27081 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+27201 forceshield TANY 200
+27261 select FMCV
+27261 command DeployObject
+27321 forceshield TANY 200
+27441 forceshield TANY 200
+27441 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+27561 forceshield TANY 200
+27561 select FMCV
+27561 command DeployObject
+27681 forceshield TANY 200
+27801 forceshield TANY 200
+27861 select FMCV
+27861 command DeployObject
+27921 forceshield TANY 200
+28041 forceshield TANY 200
+28161 forceshield TANY 200
+28161 select FMCV
+28161 command DeployObject
+28281 forceshield TANY 200
+28401 forceshield TANY 200
+28461 select FMCV
+28461 command DeployObject
+28521 forceshield TANY 200
+28641 forceshield TANY 200
+28761 forceshield TANY 200
+28761 select FMCV
+28761 command DeployObject
+28881 forceshield TANY 200
+29001 forceshield TANY 200
+29061 select FMCV
+29061 command DeployObject
+29121 forceshield TANY 200
+29241 forceshield TANY 200
+29361 forceshield TANY 200
+29361 select FMCV
+29361 command DeployObject
+29481 forceshield TANY 200
+29541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+29601 forceshield TANY 200
+29601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+29661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+29661 select FMCV
+29661 command DeployObject
+29721 forceshield TANY 200
+29841 forceshield TANY 200
+29961 forceshield TANY 200
+29961 select FMCV
+29961 command DeployObject
+30081 forceshield TANY 200
+30201 forceshield TANY 200
+30261 select FMCV
+30261 command DeployObject
+30321 forceshield TANY 200
+30441 forceshield TANY 200
+30561 forceshield TANY 200
+30561 select FMCV
+30561 command DeployObject
+30621 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+30681 forceshield TANY 200
+30801 forceshield TANY 200
+30861 select FMCV
+30861 command DeployObject
+30921 forceshield TANY 200
+31041 forceshield TANY 200
+31041 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+31161 forceshield TANY 200
+31161 select FMCV
+31161 command DeployObject
+31281 forceshield TANY 200
+31341 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+31401 forceshield TANY 200
+31461 select FMCV
+31461 command DeployObject
+31521 forceshield TANY 200
+31641 forceshield TANY 200
+31761 forceshield TANY 200
+31761 select FMCV
+31761 command DeployObject
+31881 forceshield TANY 200
+32001 forceshield TANY 200
+32061 select FMCV
+32061 command DeployObject
+32121 forceshield TANY 200
+32241 forceshield TANY 200
+32361 forceshield TANY 200
+32361 select FMCV
+32361 command DeployObject
+32481 forceshield TANY 200
+32541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+32601 forceshield TANY 200
+32601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+32661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+32661 select FMCV
+32661 command DeployObject
+32721 forceshield TANY 200
+32841 forceshield TANY 200
+32961 forceshield TANY 200
+32961 select FMCV
+32961 command DeployObject
+33081 forceshield TANY 200
+33201 forceshield TANY 200
+33261 select FMCV
+33261 command DeployObject
+33321 forceshield TANY 200
+33441 forceshield TANY 200
+33561 forceshield TANY 200
+33561 select FMCV
+33561 command DeployObject
+33681 forceshield TANY 200
+33741 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+33801 forceshield TANY 200
+33861 select FMCV
+33861 command DeployObject
+33921 forceshield TANY 200
+34041 forceshield TANY 200
+34161 forceshield TANY 200
+34161 select FMCV
+34161 command DeployObject
+34281 forceshield TANY 200
+34401 forceshield TANY 200
+34461 select FMCV
+34461 command DeployObject
+34521 forceshield TANY 200
+34641 forceshield TANY 200
+34761 forceshield TANY 200
+34761 select FMCV
+34761 command DeployObject
+34881 forceshield TANY 200
+35001 forceshield TANY 200
+35061 select FMCV
+35061 command DeployObject
+35121 forceshield TANY 200
+35241 forceshield TANY 200
+35361 forceshield TANY 200
+35361 select FMCV
+35361 command DeployObject
+35481 forceshield TANY 200
+35541 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+35601 forceshield TANY 200
+35601 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+35661 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+35661 select FMCV
+35661 command DeployObject
+35721 forceshield TANY 200
+35781 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+35841 forceshield TANY 200
+35961 forceshield TANY 200
+35961 select FMCV
+35961 command DeployObject
+36081 forceshield TANY 200
+36201 forceshield TANY 200
+36261 select FMCV
+36261 command DeployObject
+36321 forceshield TANY 200
+36441 forceshield TANY 200
+36561 forceshield TANY 200
+36561 select FMCV
+36561 command DeployObject
+36681 forceshield TANY 200
+36801 forceshield TANY 200
+36861 select FMCV
+36861 command DeployObject
+36921 forceshield TANY 200
+36921 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+37041 forceshield TANY 200
+37161 forceshield TANY 200
+37161 select FMCV
+37161 command DeployObject
+37281 forceshield TANY 200
+37401 forceshield TANY 200
+37461 select FMCV
+37461 command DeployObject
+37521 forceshield TANY 200
+37641 forceshield TANY 200
+37642 waittrigger 01000307 3105
+37657 forceshield TANY 200
+37657 select FMCV
+37657 command DeployObject
+37777 forceshield TANY 200
+37897 forceshield TANY 200
+37957 select FMCV
+37957 command DeployObject
+38017 forceshield TANY 200
+38018 waittrigger 01000301 3075
+38063 forceshield TANY 200
+38063 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38123 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38183 forceshield TANY 200
+38183 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38183 select FMCV
+38183 command DeployObject
+38243 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38244 waittrigger 01000285 3060
+38244 forceshield TANY 200
+38244 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38304 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38304 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+38364 forceshield TANY 200
+38364 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38364 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+38424 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38424 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+38424 select FMCV
+38424 command DeployObject
+38425 waittrigger 01000289 3030
+38455 forceshield TANY 200
+38455 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+38455 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38515 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38575 forceshield TANY 200
+38575 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38576 waittrigger 01000293 3060
+38576 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38636 forceshield TANY 200
+38636 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38636 select FMCV
+38636 command DeployObject
+38696 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38756 forceshield TANY 200
+38756 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38757 waittrigger 01000297 3030
+38787 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38787 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+38847 forceshield TANY 200
+38847 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38907 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+38907 select FMCV
+38907 command DeployObject
+38967 forceshield TANY 200
+38967 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+39027 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+39087 forceshield TANY 200
+39087 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+39207 forceshield TANY 200
+39207 select FMCV
+39207 command DeployObject
+39208 waittrigger 01000311 3120
+39208 forceshield TANY 200
+39268 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+39328 forceshield TANY 200
+39328 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+39388 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+39388 select FMCV
+39388 command DeployObject
+39448 forceshield TANY 200
+39448 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+39448 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+39448 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+39568 forceshield TANY 200
+39568 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+39688 forceshield TANY 200
+39688 select FMCV
+39688 command DeployObject
+39808 forceshield TANY 200
+39808 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+39928 forceshield TANY 200
+39988 select FMCV
+39988 command DeployObject
+40048 forceshield TANY 200
+40168 forceshield TANY 200
+40288 forceshield TANY 200
+40288 select FMCV
+40288 command DeployObject
+40408 forceshield TANY 200
+40528 forceshield TANY 200
+40588 select FMCV
+40588 command DeployObject
+40648 forceshield TANY 200
+40768 forceshield TANY 200
+40888 forceshield TANY 200
+40888 select FMCV
+40888 command DeployObject
+41008 forceshield TANY 200
+41068 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+41128 forceshield TANY 200
+41128 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+41188 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+41188 select FMCV
+41188 command DeployObject
+41248 forceshield TANY 200
+41368 forceshield TANY 200
+41488 forceshield TANY 200
+41488 select FMCV
+41488 command DeployObject
+41608 forceshield TANY 200
+41728 forceshield TANY 200
+41788 select FMCV
+41788 command DeployObject
+41848 forceshield TANY 200
+41968 forceshield TANY 200
+42088 forceshield TANY 200
+42088 select FMCV
+42088 command DeployObject
+42208 forceshield TANY 200
+42328 forceshield TANY 200
+42388 select FMCV
+42388 command DeployObject
+42448 forceshield TANY 200
+42568 forceshield TANY 200
+42688 forceshield TANY 200
+42688 select FMCV
+42688 command DeployObject
+42748 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+42808 forceshield TANY 200
+42928 forceshield TANY 200
+42988 select FMCV
+42988 command DeployObject
+43048 forceshield TANY 200
+43168 forceshield TANY 200
+43168 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+43288 forceshield TANY 200
+43288 select FMCV
+43288 command DeployObject
+43408 forceshield TANY 200
+43528 forceshield TANY 200
+43588 select FMCV
+43588 command DeployObject
+43648 forceshield TANY 200
+43649 waittrigger 01000366 3060
+43769 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+43829 forceshield TANY 200
+43829 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+43829 select FMCV
+43829 command DeployObject
+43889 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+43889 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+43949 forceshield TANY 200
+44009 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+44009 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+44069 forceshield TANY 200
+44069 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+44069 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+44129 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+44129 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+44129 select FMCV
+44129 command DeployObject
+44189 forceshield TANY 200
+44189 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+44249 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+44309 forceshield TANY 200
+44429 forceshield TANY 200
+44429 select FMCV
+44429 command DeployObject
+44549 forceshield TANY 200
+44669 forceshield TANY 200
+44729 select FMCV
+44729 command DeployObject
+44789 forceshield TANY 200
+44909 forceshield TANY 200
+45029 forceshield TANY 200
+45029 select FMCV
+45029 command DeployObject
+45149 forceshield TANY 200
+45269 forceshield TANY 200
+45329 select FMCV
+45329 command DeployObject
+45389 forceshield TANY 200
+45390 waittrigger 01000372 3060
+45450 forceshield TANY 200
+45450 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+45510 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+45570 forceshield TANY 200
+45570 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+45570 select FMCV
+45570 command DeployObject
+45630 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+45690 forceshield TANY 200
+45750 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+45810 forceshield TANY 200
+45870 select FMCV
+45870 command DeployObject
+45930 forceshield TANY 200
+46050 forceshield TANY 200
+46170 forceshield TANY 200
+46170 select FMCV
+46170 command DeployObject
+46290 forceshield TANY 200
+46410 forceshield TANY 200
+46470 select FMCV
+46470 command DeployObject
+46530 forceshield TANY 200
+46650 forceshield TANY 200
+46770 forceshield TANY 200
+46770 select FMCV
+46770 command DeployObject
+46890 forceshield TANY 200
+46950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+47010 forceshield TANY 200
+47010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+47070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+47070 select FMCV
+47070 command DeployObject
+47130 forceshield TANY 200
+47250 forceshield TANY 200
+47370 forceshield TANY 200
+47370 select FMCV
+47370 command DeployObject
+47490 forceshield TANY 200
+47550 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+47610 forceshield TANY 200
+47670 select FMCV
+47670 command DeployObject
+47730 forceshield TANY 200
+47850 forceshield TANY 200
+47970 forceshield TANY 200
+47970 select FMCV
+47970 command DeployObject
+48090 forceshield TANY 200
+48150 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+48210 forceshield TANY 200
+48210 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+48270 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+48270 select FMCV
+48270 command DeployObject
+48330 forceshield TANY 200
+48330 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+48330 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+48450 forceshield TANY 200
+48450 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+48570 forceshield TANY 200
+48570 select FMCV
+48570 command DeployObject
+48690 forceshield TANY 200
+48690 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+48810 forceshield TANY 200
+48870 select FMCV
+48870 command DeployObject
+48930 forceshield TANY 200
+48930 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+49050 forceshield TANY 200
+49170 forceshield TANY 200
+49170 select FMCV
+49170 command DeployObject
+49290 forceshield TANY 200
+49410 forceshield TANY 200
+49470 select FMCV
+49470 command DeployObject
+49530 forceshield TANY 200
+49650 forceshield TANY 200
+49650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+49710 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+49770 forceshield TANY 200
+49770 select FMCV
+49770 command DeployObject
+49890 forceshield TANY 200
+49950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+50010 forceshield TANY 200
+50010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+50070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+50070 select FMCV
+50070 command DeployObject
+50130 forceshield TANY 200
+50250 forceshield TANY 200
+50370 forceshield TANY 200
+50370 select FMCV
+50370 command DeployObject
+50490 forceshield TANY 200
+50610 forceshield TANY 200
+50670 select FMCV
+50670 command DeployObject
+50730 forceshield TANY 200
+50850 forceshield TANY 200
+50970 forceshield TANY 200
+50970 select FMCV
+50970 command DeployObject
+51090 forceshield TANY 200
+51210 forceshield TANY 200
+51270 select FMCV
+51270 command DeployObject
+51330 forceshield TANY 200
+51450 forceshield TANY 200
+51570 forceshield TANY 200
+51570 select FMCV
+51570 command DeployObject
+51690 forceshield TANY 200
+51750 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+51810 forceshield TANY 200
+51810 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+51870 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+51870 select FMCV
+51870 command DeployObject
+51930 forceshield TANY 200
+51930 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+52050 forceshield TANY 200
+52050 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+52170 forceshield TANY 200
+52170 select FMCV
+52170 command DeployObject
+52290 forceshield TANY 200
+52410 forceshield TANY 200
+52470 select FMCV
+52470 command DeployObject
+52530 forceshield TANY 200
+52650 forceshield TANY 200
+52650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+52710 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+52770 forceshield TANY 200
+52770 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+52770 select FMCV
+52770 command DeployObject
+52830 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+52830 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+52890 forceshield TANY 200
+52950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+53010 forceshield TANY 200
+53010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+53070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+53070 select FMCV
+53070 command DeployObject
+53130 forceshield TANY 200
+53130 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+53190 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+53250 forceshield TANY 200
+53370 forceshield TANY 200
+53370 select FMCV
+53370 command DeployObject
+53490 forceshield TANY 200
+53610 forceshield TANY 200
+53670 select FMCV
+53670 command DeployObject
+53730 forceshield TANY 200
+53850 forceshield TANY 200
+53970 forceshield TANY 200
+53970 select FMCV
+53970 command DeployObject
+54090 forceshield TANY 200
+54210 forceshield TANY 200
+54270 select FMCV
+54270 command DeployObject
+54330 forceshield TANY 200
+54450 forceshield TANY 200
+54570 forceshield TANY 200
+54570 select FMCV
+54570 command DeployObject
+54690 forceshield TANY 200
+54810 forceshield TANY 200
+54870 select FMCV
+54870 command DeployObject
+54930 forceshield TANY 200
+55050 forceshield TANY 200
+55170 forceshield TANY 200
+55170 select FMCV
+55170 command DeployObject
+55230 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+55290 forceshield TANY 200
+55410 forceshield TANY 200
+55470 select FMCV
+55470 command DeployObject
+55530 forceshield TANY 200
+55650 forceshield TANY 200
+55650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+55710 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+55770 forceshield TANY 200
+55770 select FMCV
+55770 command DeployObject
+55890 forceshield TANY 200
+55950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+56010 forceshield TANY 200
+56010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+56070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+56070 select FMCV
+56070 command DeployObject
+56130 forceshield TANY 200
+56250 forceshield TANY 200
+56370 forceshield TANY 200
+56370 select FMCV
+56370 command DeployObject
+56490 forceshield TANY 200
+56550 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+56610 forceshield TANY 200
+56670 select FMCV
+56670 command DeployObject
+56730 forceshield TANY 200
+56850 forceshield TANY 200
+56970 forceshield TANY 200
+56970 select FMCV
+56970 command DeployObject
+57090 forceshield TANY 200
+57150 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+57210 forceshield TANY 200
+57210 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+57270 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+57270 select FMCV
+57270 command DeployObject
+57330 forceshield TANY 200
+57330 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+57330 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+57450 forceshield TANY 200
+57450 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+57570 forceshield TANY 200
+57570 select FMCV
+57570 command DeployObject
+57690 forceshield TANY 200
+57690 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+57810 forceshield TANY 200
+57870 select FMCV
+57870 command DeployObject
+57930 forceshield TANY 200
+58050 forceshield TANY 200
+58050 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+58110 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+58170 forceshield TANY 200
+58170 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+58170 select FMCV
+58170 command DeployObject
+58290 forceshield TANY 200
+58350 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+58410 forceshield TANY 200
+58470 select FMCV
+58470 command DeployObject
+58530 forceshield TANY 200
+58650 forceshield TANY 200
+58770 forceshield TANY 200
+58770 select FMCV
+58770 command DeployObject
+58890 forceshield TANY 200
+58950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+59010 forceshield TANY 200
+59010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+59070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+59070 select FMCV
+59070 command DeployObject
+59130 forceshield TANY 200
+59250 forceshield TANY 200
+59370 forceshield TANY 200
+59370 select FMCV
+59370 command DeployObject
+59490 forceshield TANY 200
+59610 forceshield TANY 200
+59670 select FMCV
+59670 command DeployObject
+59730 forceshield TANY 200
+59850 forceshield TANY 200
+59970 forceshield TANY 200
+59970 select FMCV
+59970 command DeployObject
+60090 forceshield TANY 200
+60210 forceshield TANY 200
+60270 select FMCV
+60270 command DeployObject
+60330 forceshield TANY 200
+60450 forceshield TANY 200
+60570 forceshield TANY 200
+60570 select FMCV
+60570 command DeployObject
+60690 forceshield TANY 200
+60810 forceshield TANY 200
+60870 select FMCV
+60870 command DeployObject
+60930 forceshield TANY 200
+61050 forceshield TANY 200
+61050 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+61170 forceshield TANY 200
+61170 select FMCV
+61170 command DeployObject
+61290 forceshield TANY 200
+61410 forceshield TANY 200
+61470 select FMCV
+61470 command DeployObject
+61530 forceshield TANY 200
+61530 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+61650 forceshield TANY 200
+61650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+61710 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+61770 forceshield TANY 200
+61770 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+61770 select FMCV
+61770 command DeployObject
+61830 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+61830 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+61890 forceshield TANY 200
+61950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+62010 forceshield TANY 200
+62010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+62070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+62070 select FMCV
+62070 command DeployObject
+62130 forceshield TANY 200
+62190 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+62250 forceshield TANY 200
+62370 forceshield TANY 200
+62370 select FMCV
+62370 command DeployObject
+62490 forceshield TANY 200
+62610 forceshield TANY 200
+62670 select FMCV
+62670 command DeployObject
+62730 forceshield TANY 200
+62850 forceshield TANY 200
+62970 forceshield TANY 200
+62970 select FMCV
+62970 command DeployObject
+63090 forceshield TANY 200
+63210 forceshield TANY 200
+63270 select FMCV
+63270 command DeployObject
+63330 forceshield TANY 200
+63450 forceshield TANY 200
+63570 forceshield TANY 200
+63570 select FMCV
+63570 command DeployObject
+63690 forceshield TANY 200
+63810 forceshield TANY 200
+63870 select FMCV
+63870 command DeployObject
+63930 forceshield TANY 200
+64050 forceshield TANY 200
+64170 forceshield TANY 200
+64170 select FMCV
+64170 command DeployObject
+64290 forceshield TANY 200
+64350 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+64410 forceshield TANY 200
+64410 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+64470 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+64470 select FMCV
+64470 command DeployObject
+64530 forceshield TANY 200
+64650 forceshield TANY 200
+64650 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+64770 forceshield TANY 200
+64770 select FMCV
+64770 command DeployObject
+64890 forceshield TANY 200
+64950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+65010 forceshield TANY 200
+65010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+65070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+65070 select FMCV
+65070 command DeployObject
+65130 forceshield TANY 200
+65250 forceshield TANY 200
+65370 forceshield TANY 200
+65370 select FMCV
+65370 command DeployObject
+65490 forceshield TANY 200
+65550 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+65610 forceshield TANY 200
+65670 select FMCV
+65670 command DeployObject
+65730 forceshield TANY 200
+65850 forceshield TANY 200
+65970 forceshield TANY 200
+65970 select FMCV
+65970 command DeployObject
+66090 forceshield TANY 200
+66150 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+66210 forceshield TANY 200
+66210 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+66270 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+66270 select FMCV
+66270 command DeployObject
+66330 forceshield TANY 200
+66330 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+66330 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+66450 forceshield TANY 200
+66450 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+66570 forceshield TANY 200
+66570 select FMCV
+66570 command DeployObject
+66630 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+66690 forceshield TANY 200
+66810 forceshield TANY 200
+66870 select FMCV
+66870 command DeployObject
+66930 forceshield TANY 200
+67050 forceshield TANY 200
+67170 forceshield TANY 200
+67170 select FMCV
+67170 command DeployObject
+67290 forceshield TANY 200
+67410 forceshield TANY 200
+67470 select FMCV
+67470 command DeployObject
+67530 forceshield TANY 200
+67650 forceshield TANY 200
+67650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+67710 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+67770 forceshield TANY 200
+67770 select FMCV
+67770 command DeployObject
+67830 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+67890 forceshield TANY 200
+67950 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+68010 forceshield TANY 200
+68010 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+68010 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+68070 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+68070 select FMCV
+68070 command DeployObject
+68130 forceshield TANY 200
+68250 forceshield TANY 200
+68370 forceshield TANY 200
+68370 select FMCV
+68370 command DeployObject
+68490 forceshield TANY 200
+68610 forceshield TANY 200
+68670 select FMCV
+68670 command DeployObject
+68730 forceshield TANY 200
+68850 forceshield TANY 200
+68970 forceshield TANY 200
+68970 select FMCV
+68970 command DeployObject
+69090 forceshield TANY 200
+69210 forceshield TANY 200
+69270 select FMCV
+69270 command DeployObject
+69330 forceshield TANY 200
+69450 forceshield TANY 200
+69570 forceshield TANY 200
+69570 select FMCV
+69570 command DeployObject
+69690 forceshield TANY 200
+69810 forceshield TANY 200
+69870 select FMCV
+69870 command DeployObject
+69930 forceshield TANY 200
+70050 forceshield TANY 200
+70050 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+70170 forceshield TANY 200
+70170 select FMCV
+70170 command DeployObject
+70290 forceshield TANY 200
+70410 forceshield TANY 200
+70470 select FMCV
+70470 command DeployObject
+70530 forceshield TANY 200
+70650 forceshield TANY 200
+70650 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+70650 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+70651 waittrigger 01000394 3015
+70696 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+70696 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+70756 forceshield TANY 200
+70756 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+70756 killhouse ScorpionCell_House 3 CATIME01 RHAD YUNRU
+70756 select FMCV
+70756 command DeployObject
+70816 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+70816 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+70876 forceshield RHAD 200
+70876 forceshield TANY 200
+70876 forceshield YUNRU 200
+70936 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+70996 forceshield RHAD 200
+70996 forceshield TANY 200
+70996 forceshield YUNRU 200
+70996 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+71056 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+71056 select FMCV
+71056 command DeployObject
+71116 forceshield RHAD 200
+71116 forceshield TANY 200
+71116 forceshield YUNRU 200
+71236 forceshield RHAD 200
+71236 forceshield TANY 200
+71236 forceshield YUNRU 200
+71356 forceshield RHAD 200
+71356 forceshield TANY 200
+71356 forceshield YUNRU 200
+71356 select FMCV
+71356 command DeployObject
+71476 forceshield RHAD 200
+71476 forceshield TANY 200
+71476 forceshield YUNRU 200
+71596 forceshield RHAD 200
+71596 forceshield TANY 200
+71596 forceshield YUNRU 200
+71656 select FMCV
+71656 command DeployObject
+71716 forceshield RHAD 200
+71716 forceshield TANY 200
+71716 forceshield YUNRU 200
+71836 forceshield RHAD 200
+71836 forceshield TANY 200
+71836 forceshield YUNRU 200
+71956 forceshield RHAD 200
+71956 forceshield TANY 200
+71956 forceshield YUNRU 200
+71956 select FMCV
+71956 command DeployObject
+72076 forceshield RHAD 200
+72076 forceshield TANY 200
+72076 forceshield YUNRU 200
+72196 forceshield RHAD 200
+72196 forceshield TANY 200
+72196 forceshield YUNRU 200
+72256 select FMCV
+72256 command DeployObject
+72316 forceshield RHAD 200
+72316 forceshield TANY 200
+72316 forceshield YUNRU 200
+72436 forceshield RHAD 200
+72436 forceshield TANY 200
+72436 forceshield YUNRU 200
+72556 forceshield RHAD 200
+72556 forceshield TANY 200
+72556 forceshield YUNRU 200
+72556 select FMCV
+72556 command DeployObject
+72557 waittrigger 01000400 3045
+72632 forceshield RHAD 200
+72632 forceshield TANY 200
+72632 forceshield YUNRU 200
+72752 forceshield RHAD 200
+72752 forceshield TANY 200
+72752 forceshield YUNRU 200
+72812 select FMCV
+72812 command DeployObject
+72872 forceshield RHAD 200
+72872 forceshield TANY 200
+72872 forceshield YUNRU 200
+72992 forceshield RHAD 200
+72992 forceshield TANY 200
+72992 forceshield YUNRU 200
+73112 forceshield RHAD 200
+73112 forceshield TANY 200
+73112 forceshield YUNRU 200
+73112 select FMCV
+73112 command DeployObject
+73232 forceshield RHAD 200
+73232 forceshield TANY 200
+73232 forceshield YUNRU 200
+73352 forceshield RHAD 200
+73352 forceshield TANY 200
+73352 forceshield YUNRU 200
+73412 select FMCV
+73412 command DeployObject
+73472 forceshield RHAD 200
+73472 forceshield TANY 200
+73472 forceshield YUNRU 200
+73592 forceshield RHAD 200
+73592 forceshield TANY 200
+73592 forceshield YUNRU 200
+73712 forceshield RHAD 200
+73712 forceshield TANY 200
+73712 forceshield YUNRU 200
+73712 select FMCV
+73712 command DeployObject
+73832 forceshield RHAD 200
+73832 forceshield TANY 200
+73832 forceshield YUNRU 200
+73952 forceshield RHAD 200
+73952 forceshield TANY 200
+73952 forceshield YUNRU 200
+74012 select FMCV
+74012 command DeployObject
+74072 forceshield RHAD 200
+74072 forceshield TANY 200
+74072 forceshield YUNRU 200
+74192 forceshield RHAD 200
+74192 forceshield TANY 200
+74192 forceshield YUNRU 200
+74312 forceshield RHAD 200
+74312 forceshield TANY 200
+74312 forceshield YUNRU 200
+74312 select FMCV
+74312 command DeployObject
+74432 forceshield RHAD 200
+74432 forceshield TANY 200
+74432 forceshield YUNRU 200
+74432 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+74492 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+74492 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+74552 forceshield RHAD 200
+74552 forceshield TANY 200
+74552 forceshield YUNRU 200
+74552 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+74612 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+74612 select FMCV
+74612 command DeployObject
+74672 forceshield RHAD 200
+74672 forceshield TANY 200
+74672 forceshield YUNRU 200
+74792 forceshield RHAD 200
+74792 forceshield TANY 200
+74792 forceshield YUNRU 200
+74912 forceshield RHAD 200
+74912 forceshield TANY 200
+74912 forceshield YUNRU 200
+74912 select FMCV
+74912 command DeployObject
+75032 forceshield RHAD 200
+75032 forceshield TANY 200
+75032 forceshield YUNRU 200
+75092 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75152 forceshield RHAD 200
+75152 forceshield TANY 200
+75152 forceshield YUNRU 200
+75152 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75212 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75212 killhouse PS2_House 3 CATIME01 RHAD YUNRU
+75212 select FMCV
+75212 command DeployObject
+75272 forceshield RHAD 200
+75272 forceshield TANY 200
+75272 forceshield YUNRU 200
+75272 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75332 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75392 forceshield RHAD 200
+75392 forceshield TANY 200
+75392 forceshield YUNRU 200
+75392 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75392 killhouse PsiCorps_House 3 CATIME01 RHAD YUNRU
+75512 forceshield RHAD 200
+75512 forceshield TANY 200
+75512 forceshield YUNRU 200
+75512 select FMCV
+75512 command DeployObject
+75632 forceshield RHAD 200
+75632 forceshield TANY 200
+75632 forceshield YUNRU 200
+75752 forceshield RHAD 200
+75752 forceshield TANY 200
+75752 forceshield YUNRU 200
+75812 select FMCV
+75812 command DeployObject
+75872 forceshield RHAD 200
+75872 forceshield TANY 200
+75872 forceshield YUNRU 200
+75932 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+75992 forceshield RHAD 200
+75992 forceshield TANY 200
+75992 forceshield YUNRU 200
+75992 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76052 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76112 forceshield RHAD 200
+76112 forceshield TANY 200
+76112 forceshield YUNRU 200
+76112 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76112 select FMCV
+76112 command DeployObject
+76232 forceshield RHAD 200
+76232 forceshield TANY 200
+76232 forceshield YUNRU 200
+76232 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76292 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76352 forceshield RHAD 200
+76352 forceshield TANY 200
+76352 forceshield YUNRU 200
+76412 select FMCV
+76412 command DeployObject
+76472 forceshield RHAD 200
+76472 forceshield TANY 200
+76472 forceshield YUNRU 200
+76592 forceshield RHAD 200
+76592 forceshield TANY 200
+76592 forceshield YUNRU 200
+76652 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76712 forceshield RHAD 200
+76712 forceshield TANY 200
+76712 forceshield YUNRU 200
+76712 killhouse USSR_House 3 CATIME01 RHAD YUNRU
+76712 select FMCV
+76712 command DeployObject
+76713 waittrigger 01000440 3045
+76714 waittrigger 01000442 3225
+76715 waittrigger 01000444 3225
+76716 waittrigger 01000446 3225
+76717 waittrigger 01000448 3450
+79717 quit

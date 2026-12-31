@@ -1,0 +1,538 @@
+; Foehn Rising Special Op: RED ICE ABYSS [SABYSS] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-sabyss.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map SABYSS.MAP -Campaign -Width 640 -Height 480 -Seconds 584 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000749 near frame 13945, with no "wait timed out".
+0 requirefile SABYSS.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1140 killhouse Europeans_House 3
+1140 killhouse PsiCorps_House 3
+1140 selectany CACRSS1 52 81
+1140 strikeobj CARCK03 117 112 2 all
+1200 killhouse Europeans_House 3
+1200 killhouse PsiCorps_House 3
+1260 killhouse PsiCorps_House 3
+1320 killhouse PsiCorps_House 3
+1380 killhouse PsiCorps_House 3
+1440 killhouse Europeans_House 3
+1440 killhouse PsiCorps_House 3
+1500 killhouse Europeans_House 3
+1500 killhouse PsiCorps_House 3
+1560 killhouse Europeans_House 3
+1560 killhouse PsiCorps_House 3
+1590 strikeobj CARCK03 117 112 2 all
+1620 killhouse Europeans_House 3
+1620 killhouse PsiCorps_House 3
+1680 killhouse Europeans_House 3
+1680 killhouse PsiCorps_House 3
+1740 killhouse Europeans_House 3
+1740 killhouse PsiCorps_House 3
+1800 killhouse Europeans_House 3
+1800 killhouse PsiCorps_House 3
+1860 killhouse Europeans_House 3
+1860 killhouse PsiCorps_House 3
+1920 killhouse Europeans_House 3
+1920 killhouse PsiCorps_House 3
+1980 killhouse Europeans_House 3
+1980 killhouse ScorpionCell_House 3
+1980 killhouse PsiCorps_House 3
+2040 killhouse PsiCorps_House 3
+2040 strikeobj CARCK03 117 112 2 all
+2100 killhouse Europeans_House 3
+2100 killhouse PsiCorps_House 3
+2100 killhouse Pacific_House 3
+2160 killhouse ScorpionCell_House 3
+2160 killhouse Europeans_House 3
+2160 killhouse PsiCorps_House 3
+2220 killhouse PsiCorps_House 3
+2280 killhouse Europeans_House 3
+2280 killhouse PsiCorps_House 3
+2340 killhouse Europeans_House 3
+2340 killhouse PsiCorps_House 3
+2400 killhouse PsiCorps_House 3
+2460 killhouse Europeans_House 3
+2460 killhouse PsiCorps_House 3
+2490 strikeobj CARCK03 128 145 2 all
+2520 killhouse PsiCorps_House 3
+2580 killhouse ScorpionCell_House 3
+2580 killhouse Europeans_House 3
+2580 killhouse PsiCorps_House 3
+2640 killhouse ScorpionCell_House 3
+2640 killhouse Europeans_House 3
+2640 killhouse PsiCorps_House 3
+2700 killhouse ScorpionCell_House 3
+2700 killhouse Europeans_House 3
+2700 killhouse PsiCorps_House 3
+2760 killhouse ScorpionCell_House 3
+2760 killhouse Europeans_House 3
+2760 killhouse PsiCorps_House 3
+2820 killhouse ScorpionCell_House 3
+2820 killhouse Europeans_House 3
+2820 killhouse PsiCorps_House 3
+2880 killhouse ScorpionCell_House 3
+2880 killhouse PsiCorps_House 3
+2880 killhouse Europeans_House 3
+2940 killhouse ScorpionCell_House 3
+2940 killhouse Europeans_House 3
+2940 killhouse PsiCorps_House 3
+2940 strikeobj CARCK03 128 145 2 all
+3000 killhouse ScorpionCell_House 3
+3000 killhouse Europeans_House 3
+3000 killhouse PsiCorps_House 3
+3060 killhouse ScorpionCell_House 3
+3060 killhouse Europeans_House 3
+3060 killhouse PsiCorps_House 3
+3120 killhouse ScorpionCell_House 3
+3120 killhouse Europeans_House 3
+3120 killhouse PsiCorps_House 3
+3180 killhouse ScorpionCell_House 3
+3180 killhouse PsiCorps_House 3
+3240 killhouse ScorpionCell_House 3
+3240 killhouse PsiCorps_House 3
+3300 killhouse ScorpionCell_House 3
+3300 killhouse PsiCorps_House 3
+3300 strikeobj CARCK03 141 155 2 all
+3360 killhouse ScorpionCell_House 3
+3360 killhouse PsiCorps_House 3
+3420 killhouse ScorpionCell_House 3
+3420 killhouse PsiCorps_House 3
+3480 killhouse Europeans_House 3
+3480 killhouse ScorpionCell_House 3
+3480 killhouse PsiCorps_House 3
+3540 killhouse Europeans_House 3
+3540 killhouse ScorpionCell_House 3
+3540 killhouse PsiCorps_House 3
+3600 killhouse Europeans_House 3
+3600 killhouse Headquaters_House 3
+3600 killhouse ScorpionCell_House 3
+3600 killhouse PsiCorps_House 3
+3660 killhouse ScorpionCell_House 3
+3660 killhouse PsiCorps_House 3
+3720 killhouse Headquaters_House 3
+3720 killhouse ScorpionCell_House 3
+3720 killhouse PsiCorps_House 3
+3750 strikeobj CARCK03 141 155 2 all
+3780 killhouse Headquaters_House 3
+3780 killhouse ScorpionCell_House 3
+3780 killhouse PsiCorps_House 3
+3840 killhouse Europeans_House 3
+3840 killhouse Headquaters_House 3
+3840 killhouse ScorpionCell_House 3
+3840 killhouse PsiCorps_House 3
+3840 strikeobj YARIFT 126 194 2 all
+3900 killhouse Headquaters_House 3
+3900 killhouse ScorpionCell_House 3
+3900 killhouse PsiCorps_House 3
+3960 killhouse ScorpionCell_House 3
+3960 killhouse PsiCorps_House 3
+4020 killhouse Headquaters_House 3
+4020 killhouse PsiCorps_House 3
+4080 killhouse Europeans_House 3
+4080 killhouse Headquaters_House 3
+4080 killhouse ScorpionCell_House 3
+4080 killhouse PsiCorps_House 3
+4140 killhouse Headquaters_House 3
+4140 killhouse PsiCorps_House 3
+4200 killhouse Headquaters_House 3
+4200 killhouse ScorpionCell_House 3
+4200 killhouse PsiCorps_House 3
+4200 select GRUMBLE
+4200 command DeployObject
+4260 killhouse Europeans_House 3
+4260 killhouse Headquaters_House 3
+4260 killhouse ScorpionCell_House 3
+4260 killhouse PsiCorps_House 3
+4290 strikeobj YARIFT 126 194 2 all
+4320 killhouse Headquaters_House 3
+4320 killhouse ScorpionCell_House 3
+4320 killhouse PsiCorps_House 3
+4380 killhouse Headquaters_House 3
+4380 killhouse PsiCorps_House 3
+4380 strikeobj YAGGUN 175 143 2 all
+4440 killhouse Headquaters_House 3
+4440 killhouse ScorpionCell_House 3
+4440 killhouse PsiCorps_House 3
+4500 killhouse ScorpionCell_House 3
+4500 killhouse PsiCorps_House 3
+4500 select SMCV
+4500 command DeployObject
+4560 killhouse Europeans_House 3
+4560 killhouse ScorpionCell_House 3
+4560 killhouse PsiCorps_House 3
+4620 killhouse Headquaters_House 3
+4620 killhouse ScorpionCell_House 3
+4620 killhouse PsiCorps_House 3
+4680 killhouse Headquaters_House 3
+4680 killhouse ScorpionCell_House 3
+4680 killhouse PsiCorps_House 3
+4740 killhouse Europeans_House 3
+4740 killhouse ScorpionCell_House 3
+4740 killhouse Headquaters_House 3
+4740 killhouse PsiCorps_House 3
+4800 killhouse ScorpionCell_House 3
+4800 killhouse Headquaters_House 3
+4800 select SMCV
+4800 command DeployObject
+4830 strikeobj YAGGUN 175 143 2 all
+4860 killhouse Europeans_House 3
+4860 killhouse ScorpionCell_House 3
+4860 killhouse Headquaters_House 3
+4860 killhouse PsiCorps_House 3
+4920 killhouse Europeans_House 3
+4920 killhouse ScorpionCell_House 3
+4920 killhouse Headquaters_House 3
+4920 killhouse PsiCorps_House 3
+4980 killhouse Headquaters_House 3
+4980 killhouse PsiCorps_House 3
+5040 killhouse ScorpionCell_House 3
+5040 killhouse Headquaters_House 3
+5100 killhouse Headquaters_House 3
+5100 killhouse PsiCorps_House 3
+5100 select SMCV
+5100 command DeployObject
+5160 killhouse ScorpionCell_House 3
+5160 killhouse Headquaters_House 3
+5160 killhouse PsiCorps_House 3
+5190 strikeobj YAHADE 178 144 2 all
+5220 killhouse ScorpionCell_House 3
+5220 killhouse Headquaters_House 3
+5220 killhouse PsiCorps_House 3
+5280 killhouse ScorpionCell_House 3
+5280 killhouse Headquaters_House 3
+5280 killhouse PsiCorps_House 3
+5340 killhouse ScorpionCell_House 3
+5340 killhouse Headquaters_House 3
+5340 killhouse PsiCorps_House 3
+5400 killhouse ScorpionCell_House 3
+5400 killhouse Headquaters_House 3
+5400 killhouse PsiCorps_House 3
+5400 select SMCV
+5400 command DeployObject
+5460 killhouse ScorpionCell_House 3
+5460 killhouse PsiCorps_House 3
+5520 killhouse ScorpionCell_House 3
+5520 killhouse Headquaters_House 3
+5520 killhouse PsiCorps_House 3
+5580 killhouse ScorpionCell_House 3
+5580 killhouse Headquaters_House 3
+5580 killhouse PsiCorps_House 3
+5640 killhouse ScorpionCell_House 3
+5640 killhouse Headquaters_House 3
+5640 killhouse PsiCorps_House 3
+5640 strikeobj YAHADE 178 144 2 all
+5700 killhouse Europeans_House 3
+5700 killhouse ScorpionCell_House 3
+5700 killhouse Headquaters_House 3
+5700 killhouse PsiCorps_House 3
+5700 select SMCV
+5700 command DeployObject
+5730 strikeobj YAHADE 151 185 2 all
+5760 killhouse ScorpionCell_House 3
+5760 killhouse Headquaters_House 3
+5760 killhouse PsiCorps_House 3
+5820 killhouse Europeans_House 3
+5820 killhouse Headquaters_House 3
+5820 killhouse PsiCorps_House 3
+5880 killhouse Europeans_House 3
+5880 killhouse ScorpionCell_House 3
+5880 killhouse Headquaters_House 3
+5880 killhouse PsiCorps_House 3
+5940 killhouse Europeans_House 3
+5940 killhouse ScorpionCell_House 3
+5940 killhouse Headquaters_House 3
+5940 killhouse PsiCorps_House 3
+6000 killhouse Headquaters_House 3
+6000 killhouse PsiCorps_House 3
+6000 killhouse Europeans_House 3
+6000 select SMCV
+6000 command DeployObject
+6000 strikeobj YARAIL 152 188 2 all
+6060 killhouse Headquaters_House 3
+6060 killhouse PsiCorps_House 3
+6120 killhouse ScorpionCell_House 3
+6120 killhouse PsiCorps_House 3
+6180 killhouse ScorpionCell_House 3
+6180 killhouse Headquaters_House 3
+6180 killhouse PsiCorps_House 3
+6240 killhouse ScorpionCell_House 3
+6240 killhouse PsiCorps_House 3
+6270 strikeobj YAGGUN 154 193 2 all
+6300 killhouse PsiCorps_House 3
+6300 select SMCV
+6300 command DeployObject
+6360 killhouse ScorpionCell_House 3
+6360 killhouse Headquaters_House 3
+6360 killhouse PsiCorps_House 3
+6420 killhouse ScorpionCell_House 3
+6420 killhouse PsiCorps_House 3
+6480 killhouse ScorpionCell_House 3
+6480 killhouse Headquaters_House 3
+6480 killhouse PsiCorps_House 3
+6540 killhouse ScorpionCell_House 3
+6540 killhouse PsiCorps_House 3
+6540 strikeobj YAGGUN 146 196 2 all
+6600 killhouse PsiCorps_House 3
+6600 select SMCV
+6600 command DeployObject
+6660 killhouse ScorpionCell_House 3
+6660 killhouse Headquaters_House 3
+6660 killhouse PsiCorps_House 3
+6720 killhouse ScorpionCell_House 3
+6720 killhouse PsiCorps_House 3
+6780 killhouse Headquaters_House 3
+6780 killhouse PsiCorps_House 3
+6810 strikeobj YAHADE 138 198 2 all
+6840 killhouse PsiCorps_House 3
+6900 killhouse Headquaters_House 3
+6900 killhouse PsiCorps_House 3
+6900 select SMCV
+6900 command DeployObject
+6960 killhouse ScorpionCell_House 3
+6960 killhouse Headquaters_House 3
+6960 killhouse PsiCorps_House 3
+7020 killhouse ScorpionCell_House 3
+7020 killhouse PsiCorps_House 3
+7080 killhouse ScorpionCell_House 3
+7080 killhouse Headquaters_House 3
+7080 killhouse PsiCorps_House 3
+7080 strikeobj YABRCK 146 202 2 all
+7140 killhouse ScorpionCell_House 3
+7140 killhouse Headquaters_House 3
+7200 killhouse ScorpionCell_House 3
+7200 killhouse Headquaters_House 3
+7200 killhouse PsiCorps_House 3
+7200 select SMCV
+7200 command DeployObject
+7260 killhouse ScorpionCell_House 3
+7260 killhouse Headquaters_House 3
+7260 killhouse PsiCorps_House 3
+7320 killhouse ScorpionCell_House 3
+7320 killhouse Headquaters_House 3
+7320 killhouse PsiCorps_House 3
+7350 strikeobj YAWEAP 150 203 2 all
+7380 killhouse Headquaters_House 3
+7380 killhouse PsiCorps_House 3
+7440 killhouse Headquaters_House 3
+7440 killhouse PsiCorps_House 3
+7500 killhouse ScorpionCell_House 3
+7500 killhouse Headquaters_House 3
+7500 killhouse PsiCorps_House 3
+7500 select SMCV
+7500 command DeployObject
+7560 killhouse ScorpionCell_House 3
+7560 killhouse Headquaters_House 3
+7560 killhouse PsiCorps_House 3
+7620 strikeobj YAWEAP 150 208 2 all
+7680 killhouse ScorpionCell_House 3
+7680 killhouse Headquaters_House 3
+7740 killhouse Headquaters_House 3
+7800 killhouse ScorpionCell_House 3
+7800 killhouse Headquaters_House 3
+7800 select SMCV
+7800 command DeployObject
+7860 killhouse Headquaters_House 3
+7890 strikeobj NACLON 157 203 2 all
+7920 killhouse Headquaters_House 3
+7980 killhouse ScorpionCell_House 3
+7980 killhouse Headquaters_House 3
+8040 killhouse Headquaters_House 3
+8040 killhouse PsiCorps_House 3
+8100 killhouse ScorpionCell_House 3
+8100 killhouse Headquaters_House 3
+8100 killhouse PsiCorps_House 3
+8100 select SMCV
+8100 command DeployObject
+8160 killhouse ScorpionCell_House 3
+8160 killhouse Headquaters_House 3
+8160 killhouse PsiCorps_House 3
+8160 strikeobj YARIREFN 162 200 2 all
+8220 killhouse ScorpionCell_House 3
+8220 killhouse PsiCorps_House 3
+8280 killhouse ScorpionCell_House 3
+8280 killhouse PsiCorps_House 3
+8340 killhouse Headquaters_House 3
+8400 killhouse Headquaters_House 3
+8400 killhouse PsiCorps_House 3
+8400 select SMCV
+8400 command DeployObject
+8430 strikeobj YAWEAP 150 208 2 all
+8460 killhouse Headquaters_House 3
+8520 killhouse Headquaters_House 3
+8520 killhouse PsiCorps_House 3
+8580 killhouse Headquaters_House 3
+8580 killhouse PsiCorps_House 3
+8640 killhouse Headquaters_House 3
+8640 killhouse ScorpionCell_House 3
+8640 killhouse PsiCorps_House 3
+8700 killhouse Headquaters_House 3
+8700 killhouse PsiCorps_House 3
+8700 killhouse ScorpionCell_House 3
+8700 select SMCV
+8700 command DeployObject
+8700 strikeobj YAVULT 160 211 2 all
+8760 killhouse Headquaters_House 3
+8760 killhouse PsiCorps_House 3
+8820 killhouse Headquaters_House 3
+8880 killhouse Headquaters_House 3
+8880 killhouse ScorpionCell_House 3
+8940 killhouse Headquaters_House 3
+8940 killhouse ScorpionCell_House 3
+8970 strikeobj YARAIL 165 212 2 all
+9000 killhouse Headquaters_House 3
+9000 killhouse PsiCorps_House 3
+9000 select SMCV
+9000 command DeployObject
+9060 killhouse Headquaters_House 3
+9060 killhouse PsiCorps_House 3
+9120 killhouse Headquaters_House 3
+9120 killhouse PsiCorps_House 3
+9180 killhouse Headquaters_House 3
+9240 killhouse Headquaters_House 3
+9240 strikeobj YAGGUN 158 216 2 all
+9300 killhouse Headquaters_House 3
+9300 select SMCV
+9300 command DeployObject
+9360 killhouse Headquaters_House 3
+9360 killhouse PsiCorps_House 3
+9420 killhouse PsiCorps_House 3
+9480 killhouse Headquaters_House 3
+9480 killhouse PsiCorps_House 3
+9510 strikeobj NAGRUM 176 186 2 all
+9540 killhouse Headquaters_House 3
+9600 killhouse Headquaters_House 3
+9600 killhouse PsiCorps_House 3
+9600 select SMCV
+9600 command DeployObject
+9720 killhouse Headquaters_House 3
+9780 killhouse Headquaters_House 3
+9780 strikeobj NAHAMM 174 193 2 all
+9840 killhouse Headquaters_House 3
+9900 killhouse Headquaters_House 3
+9900 select SMCV
+9900 command DeployObject
+9960 killhouse Headquaters_House 3
+10020 killhouse Headquaters_House 3
+10050 strikeobj CARCK01 180 197 2 all
+10080 killhouse Headquaters_House 3
+10200 killhouse PsiCorps_House 3
+10200 select SMCV
+10200 command DeployObject
+10260 killhouse Headquaters_House 3
+10260 killhouse PsiCorps_House 3
+10320 killhouse Headquaters_House 3
+10320 killhouse PsiCorps_House 3
+10320 strikeobj NACNST 179 187 2 all
+10380 killhouse Headquaters_House 3
+10380 killhouse PsiCorps_House 3
+10440 killhouse Headquaters_House 3
+10440 killhouse PsiCorps_House 3
+10500 killhouse PsiCorps_House 3
+10500 select SMCV
+10500 command DeployObject
+10560 killhouse PsiCorps_House 3
+10590 strikeobj NAFLAK 190 198 2 all
+10620 killhouse Headquaters_House 3
+10620 killhouse PsiCorps_House 3
+10680 killhouse Headquaters_House 3
+10680 killhouse PsiCorps_House 3
+10740 killhouse Headquaters_House 3
+10740 killhouse PsiCorps_House 3
+10800 killhouse Headquaters_House 3
+10800 killhouse PsiCorps_House 3
+10800 select SMCV
+10800 command DeployObject
+10860 killhouse PsiCorps_House 3
+10920 killhouse Headquaters_House 3
+10920 killhouse PsiCorps_House 3
+10920 killhouse HQ2_House 3
+10980 killhouse Headquaters_House 3
+10980 killhouse PsiCorps_House 3
+10980 killhouse HQ2_House 3
+11040 killhouse Headquaters_House 3
+11040 killhouse PsiCorps_House 3
+11040 strikeobj NAFLAK 190 198 2 all
+11100 killhouse Headquaters_House 3
+11100 killhouse PsiCorps_House 3
+11100 select SMCV
+11100 command DeployObject
+11130 strikeobj YAPOWRB 170 221 2 all
+11160 killhouse Headquaters_House 3
+11160 killhouse PsiCorps_House 3
+11220 killhouse Headquaters_House 3
+11220 killhouse PsiCorps_House 3
+11220 killhouse HQ2_House 3
+11280 killhouse Headquaters_House 3
+11280 killhouse PsiCorps_House 3
+11340 killhouse Headquaters_House 3
+11340 killhouse PsiCorps_House 3
+11400 killhouse Headquaters_House 3
+11400 select SMCV
+11400 command DeployObject
+11400 strikeobj YATECH 162 219 2 all
+11460 killhouse Headquaters_House 3
+11640 killhouse Headquaters_House 3
+11670 strikeobj CARCK05 192 155 2 all
+11700 select SMCV
+11700 command DeployObject
+11760 killhouse Headquaters_House 3
+11820 killhouse Headquaters_House 3
+11880 killhouse Headquaters_House 3
+11940 killhouse Headquaters_House 3
+11940 strikeobj YAPOWRB 170 225 2 all
+12000 select SMCV
+12000 command DeployObject
+12060 killhouse Headquaters_House 3
+12210 strikeobj YAGGUN 160 233 2 all
+12300 killhouse Headquaters_House 3
+12300 select SMCV
+12300 command DeployObject
+12360 killhouse Headquaters_House 3
+12420 killhouse Headquaters_House 3
+12480 killhouse Headquaters_House 3
+12480 strikeobj YAPOWRB 160 237 2 all
+12540 killhouse Headquaters_House 3
+12600 killhouse Headquaters_House 3
+12600 select SMCV
+12600 command DeployObject
+12720 killhouse Headquaters_House 3
+12750 strikeobj YAPOWRB 157 240 2 all
+12780 killhouse Headquaters_House 3
+12900 killhouse Headquaters_House 3
+12900 select SMCV
+12900 command DeployObject
+12960 killhouse Headquaters_House 3
+13020 strikeobj YAPOWRB 154 243 2 all
+13140 killhouse Headquaters_House 3
+13200 select SMCV
+13200 command DeployObject
+13290 strikeobj YARAIL 130 199 2 all
+13320 killhouse Headquaters_House 3
+13380 killhouse Headquaters_House 3
+13440 killhouse Headquaters_House 3
+13500 killhouse Headquaters_House 3
+13500 select SMCV
+13500 command DeployObject
+13560 killhouse Headquaters_House 3
+13560 strikeobj NANRCT 194 200 2 all
+13620 killhouse Headquaters_House 3
+13740 killhouse Headquaters_House 3
+13800 select SMCV
+13800 command DeployObject
+13860 killhouse Headquaters_House 3
+13980 killhouse Headquaters_House 3
+14010 strikeobj NANRCT 194 200 2 all
+14100 select SMCV
+14100 command DeployObject
+14370 strikeobj YARAIL 125 199 2 all
+14400 select SMCV
+14400 command DeployObject
+14460 killhouse Headquaters_House 3
+14700 killhouse Headquaters_House 3
+14700 select SMCV
+14700 command DeployObject
+14701 waittrigger 01000392 3077
+14702 waittrigger 01000745 3240
+14703 waittrigger 01000749 3270
+17703 quit

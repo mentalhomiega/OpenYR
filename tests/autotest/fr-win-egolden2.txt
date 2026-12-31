@@ -1,0 +1,1716 @@
+; Epsilon 26: GOLDEN MILLET DREAM [EGOLDEN2] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-egolden2.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EGOLDEN2.MAP -Campaign -Width 640 -Height 480 -Seconds 1232 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: GOTTER2, NAPSYA, YAAIRF, YABRCK, YACNST, YAWEAP.
+; Expected: "Game end: ... win" by 01000328 near frame 41297, with no "wait timed out".
+0 requirefile EGOLDEN2.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1 waittrigger 01000039 3301
+2 waittrigger 01000043 3300
+3 waittrigger 01000049 3450
+4 waittrigger 01000065 3300
+183 selectany CACRSS1 80 154
+213 forceshield YAAIRF 200
+213 forceshield YABRCK 200
+213 forceshield YACNST 200
+213 forceshield YAWEAP 200
+213 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+213 produce YARIREFN
+333 forceshield YAAIRF 200
+333 forceshield YABRCK 200
+333 forceshield YACNST 200
+333 forceshield YAWEAP 200
+453 forceshield YAAIRF 200
+453 forceshield YABRCK 200
+453 forceshield YACNST 200
+453 forceshield YAWEAP 200
+453 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+513 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+573 forceshield YAAIRF 200
+573 forceshield YABRCK 200
+573 forceshield YACNST 200
+573 forceshield YAWEAP 200
+573 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+573 place YAPOWR
+573 place YABRCK
+573 place YARIREFN
+573 place YAWEAP
+573 place YAPSIS
+573 place YAYARD
+573 place YAGRND
+573 place NACLON
+573 place YAAIRF
+573 place YAPPET
+573 place YAGNTC
+573 place YAVULT
+633 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+693 forceshield YAAIRF 200
+693 forceshield YABRCK 200
+693 forceshield YACNST 200
+693 forceshield YAWEAP 200
+723 produce YENGINEER
+813 forceshield YAAIRF 200
+813 forceshield YABRCK 200
+813 forceshield YACNST 200
+813 forceshield YAWEAP 200
+933 forceshield YAAIRF 200
+933 forceshield YABRCK 200
+933 forceshield YACNST 200
+933 forceshield YAWEAP 200
+993 capture YENGINEER 107 302 1
+1053 forceshield YAAIRF 200
+1053 forceshield YABRCK 200
+1053 forceshield YACNST 200
+1053 forceshield YAWEAP 200
+1173 forceshield YAAIRF 200
+1173 forceshield YABRCK 200
+1173 forceshield YACNST 200
+1173 forceshield YAWEAP 200
+1293 forceshield YAAIRF 200
+1293 forceshield YABRCK 200
+1293 forceshield YACNST 200
+1293 forceshield YAWEAP 200
+1413 forceshield YAAIRF 200
+1413 forceshield YABRCK 200
+1413 forceshield YACNST 200
+1413 forceshield YAWEAP 200
+1533 forceshield YAAIRF 200
+1533 forceshield YABRCK 200
+1533 forceshield YACNST 200
+1533 forceshield YAWEAP 200
+1653 forceshield YAAIRF 200
+1653 forceshield YABRCK 200
+1653 forceshield YACNST 200
+1653 forceshield YAWEAP 200
+1773 forceshield YAAIRF 200
+1773 forceshield YABRCK 200
+1773 forceshield YACNST 200
+1773 forceshield YAWEAP 200
+1893 forceshield YAAIRF 200
+1893 forceshield YABRCK 200
+1893 forceshield YACNST 200
+1893 forceshield YAWEAP 200
+2013 forceshield YAAIRF 200
+2013 forceshield YABRCK 200
+2013 forceshield YACNST 200
+2013 forceshield YAWEAP 200
+2133 forceshield YAAIRF 200
+2133 forceshield YABRCK 200
+2133 forceshield YACNST 200
+2133 forceshield YAWEAP 200
+2253 forceshield YAAIRF 200
+2253 forceshield YABRCK 200
+2253 forceshield YACNST 200
+2253 forceshield YAWEAP 200
+2373 forceshield YAAIRF 200
+2373 forceshield YABRCK 200
+2373 forceshield YACNST 200
+2373 forceshield YAWEAP 200
+2433 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+2433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+2493 forceshield YAAIRF 200
+2493 forceshield YABRCK 200
+2493 forceshield YACNST 200
+2493 forceshield YAWEAP 200
+2613 forceshield YAAIRF 200
+2613 forceshield YABRCK 200
+2613 forceshield YACNST 200
+2613 forceshield YAWEAP 200
+2733 forceshield YAAIRF 200
+2733 forceshield YABRCK 200
+2733 forceshield YACNST 200
+2733 forceshield YAWEAP 200
+2793 strikeobj YASPAT 158 242 2 all
+2853 forceshield YAAIRF 200
+2853 forceshield YABRCK 200
+2853 forceshield YACNST 200
+2853 forceshield YAWEAP 200
+2853 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+2913 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+2973 forceshield YAAIRF 200
+2973 forceshield YABRCK 200
+2973 forceshield YACNST 200
+2973 forceshield YAWEAP 200
+3093 forceshield YAAIRF 200
+3093 forceshield YABRCK 200
+3093 forceshield YACNST 200
+3093 forceshield YAWEAP 200
+3213 forceshield YAAIRF 200
+3213 forceshield YABRCK 200
+3213 forceshield YACNST 200
+3213 forceshield YAWEAP 200
+3243 strikeobj YASPAT 158 242 2 all
+3273 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3333 forceshield YAAIRF 200
+3333 forceshield YABRCK 200
+3333 forceshield YACNST 200
+3333 forceshield YAWEAP 200
+3393 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3453 forceshield YAAIRF 200
+3453 forceshield YABRCK 200
+3453 forceshield YACNST 200
+3453 forceshield YAWEAP 200
+3573 forceshield YAAIRF 200
+3573 forceshield YABRCK 200
+3573 forceshield YACNST 200
+3573 forceshield YAWEAP 200
+3693 forceshield YAAIRF 200
+3693 forceshield YABRCK 200
+3693 forceshield YACNST 200
+3693 forceshield YAWEAP 200
+3693 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3693 strikeobj YASPAT 158 242 2 all
+3813 forceshield YAAIRF 200
+3813 forceshield YABRCK 200
+3813 forceshield YACNST 200
+3813 forceshield YAWEAP 200
+3813 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3873 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3933 forceshield YAAIRF 200
+3933 forceshield YABRCK 200
+3933 forceshield YACNST 200
+3933 forceshield YAWEAP 200
+3933 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+3993 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+4053 forceshield YAAIRF 200
+4053 forceshield YABRCK 200
+4053 forceshield YACNST 200
+4053 forceshield YAWEAP 200
+4113 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+4143 strikeobj YASPAT 158 242 2 all
+4173 forceshield YAAIRF 200
+4173 forceshield YABRCK 200
+4173 forceshield YACNST 200
+4173 forceshield YAWEAP 200
+4293 forceshield YAAIRF 200
+4293 forceshield YABRCK 200
+4293 forceshield YACNST 200
+4293 forceshield YAWEAP 200
+4413 forceshield YAAIRF 200
+4413 forceshield YABRCK 200
+4413 forceshield YACNST 200
+4413 forceshield YAWEAP 200
+4533 forceshield YAAIRF 200
+4533 forceshield YABRCK 200
+4533 forceshield YACNST 200
+4533 forceshield YAWEAP 200
+4593 strikeobj YASPAT 158 242 2 all
+4653 forceshield YAAIRF 200
+4653 forceshield YABRCK 200
+4653 forceshield YACNST 200
+4653 forceshield YAWEAP 200
+4713 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+4773 forceshield YAAIRF 200
+4773 forceshield YABRCK 200
+4773 forceshield YACNST 200
+4773 forceshield YAWEAP 200
+4893 forceshield YAAIRF 200
+4893 forceshield YABRCK 200
+4893 forceshield YACNST 200
+4893 forceshield YAWEAP 200
+5013 forceshield YAAIRF 200
+5013 forceshield YABRCK 200
+5013 forceshield YACNST 200
+5013 forceshield YAWEAP 200
+5013 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5043 strikeobj YASPAT 158 242 2 all
+5073 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5133 forceshield YAAIRF 200
+5133 forceshield YABRCK 200
+5133 forceshield YACNST 200
+5133 forceshield YAWEAP 200
+5193 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5253 forceshield YAAIRF 200
+5253 forceshield YABRCK 200
+5253 forceshield YACNST 200
+5253 forceshield YAWEAP 200
+5373 forceshield YAAIRF 200
+5373 forceshield YABRCK 200
+5373 forceshield YACNST 200
+5373 forceshield YAWEAP 200
+5433 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5493 forceshield YAAIRF 200
+5493 forceshield YABRCK 200
+5493 forceshield YACNST 200
+5493 forceshield YAWEAP 200
+5493 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5493 strikeobj YASPAT 158 242 2 all
+5613 forceshield YAAIRF 200
+5613 forceshield YABRCK 200
+5613 forceshield YACNST 200
+5613 forceshield YAWEAP 200
+5613 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5733 forceshield YAAIRF 200
+5733 forceshield YABRCK 200
+5733 forceshield YACNST 200
+5733 forceshield YAWEAP 200
+5733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+5853 forceshield YAAIRF 200
+5853 forceshield YABRCK 200
+5853 forceshield YACNST 200
+5853 forceshield YAWEAP 200
+5973 forceshield YAAIRF 200
+5973 forceshield YABRCK 200
+5973 forceshield YACNST 200
+5973 forceshield YAWEAP 200
+5973 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6033 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6033 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6093 forceshield YAAIRF 200
+6093 forceshield YABRCK 200
+6093 forceshield YACNST 200
+6093 forceshield YAWEAP 200
+6093 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6123 capture YENGINEER 107 302 1
+6153 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6213 forceshield YAAIRF 200
+6213 forceshield YABRCK 200
+6213 forceshield YACNST 200
+6213 forceshield YAWEAP 200
+6213 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6333 forceshield YAAIRF 200
+6333 forceshield YABRCK 200
+6333 forceshield YACNST 200
+6333 forceshield YAWEAP 200
+6393 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6453 forceshield YAAIRF 200
+6453 forceshield YABRCK 200
+6453 forceshield YACNST 200
+6453 forceshield YAWEAP 200
+6573 forceshield YAAIRF 200
+6573 forceshield YABRCK 200
+6573 forceshield YACNST 200
+6573 forceshield YAWEAP 200
+6633 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6693 forceshield YAAIRF 200
+6693 forceshield YABRCK 200
+6693 forceshield YACNST 200
+6693 forceshield YAWEAP 200
+6813 forceshield YAAIRF 200
+6813 forceshield YABRCK 200
+6813 forceshield YACNST 200
+6813 forceshield YAWEAP 200
+6813 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6933 forceshield YAAIRF 200
+6933 forceshield YABRCK 200
+6933 forceshield YACNST 200
+6933 forceshield YAWEAP 200
+6933 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+6993 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7053 forceshield YAAIRF 200
+7053 forceshield YABRCK 200
+7053 forceshield YACNST 200
+7053 forceshield YAWEAP 200
+7053 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7173 forceshield YAAIRF 200
+7173 forceshield YABRCK 200
+7173 forceshield YACNST 200
+7173 forceshield YAWEAP 200
+7173 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7233 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7293 forceshield YAAIRF 200
+7293 forceshield YABRCK 200
+7293 forceshield YACNST 200
+7293 forceshield YAWEAP 200
+7293 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7353 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7413 forceshield YAAIRF 200
+7413 forceshield YABRCK 200
+7413 forceshield YACNST 200
+7413 forceshield YAWEAP 200
+7533 forceshield YAAIRF 200
+7533 forceshield YABRCK 200
+7533 forceshield YACNST 200
+7533 forceshield YAWEAP 200
+7533 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7653 forceshield YAAIRF 200
+7653 forceshield YABRCK 200
+7653 forceshield YACNST 200
+7653 forceshield YAWEAP 200
+7653 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7713 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7773 forceshield YAAIRF 200
+7773 forceshield YABRCK 200
+7773 forceshield YACNST 200
+7773 forceshield YAWEAP 200
+7833 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7833 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7893 forceshield YAAIRF 200
+7893 forceshield YABRCK 200
+7893 forceshield YACNST 200
+7893 forceshield YAWEAP 200
+7893 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+7953 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8013 forceshield YAAIRF 200
+8013 forceshield YABRCK 200
+8013 forceshield YACNST 200
+8013 forceshield YAWEAP 200
+8013 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8133 forceshield YAAIRF 200
+8133 forceshield YABRCK 200
+8133 forceshield YACNST 200
+8133 forceshield YAWEAP 200
+8253 forceshield YAAIRF 200
+8253 forceshield YABRCK 200
+8253 forceshield YACNST 200
+8253 forceshield YAWEAP 200
+8373 forceshield YAAIRF 200
+8373 forceshield YABRCK 200
+8373 forceshield YACNST 200
+8373 forceshield YAWEAP 200
+8373 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8493 forceshield YAAIRF 200
+8493 forceshield YABRCK 200
+8493 forceshield YACNST 200
+8493 forceshield YAWEAP 200
+8493 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8613 forceshield YAAIRF 200
+8613 forceshield YABRCK 200
+8613 forceshield YACNST 200
+8613 forceshield YAWEAP 200
+8613 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8733 forceshield YAAIRF 200
+8733 forceshield YABRCK 200
+8733 forceshield YACNST 200
+8733 forceshield YAWEAP 200
+8733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+8853 forceshield YAAIRF 200
+8853 forceshield YABRCK 200
+8853 forceshield YACNST 200
+8853 forceshield YAWEAP 200
+8973 forceshield YAAIRF 200
+8973 forceshield YABRCK 200
+8973 forceshield YACNST 200
+8973 forceshield YAWEAP 200
+8973 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9033 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9093 forceshield YAAIRF 200
+9093 forceshield YABRCK 200
+9093 forceshield YACNST 200
+9093 forceshield YAWEAP 200
+9093 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9093 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9153 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9213 forceshield YAAIRF 200
+9213 forceshield YABRCK 200
+9213 forceshield YACNST 200
+9213 forceshield YAWEAP 200
+9333 forceshield YAAIRF 200
+9333 forceshield YABRCK 200
+9333 forceshield YACNST 200
+9333 forceshield YAWEAP 200
+9393 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9453 forceshield YAAIRF 200
+9453 forceshield YABRCK 200
+9453 forceshield YACNST 200
+9453 forceshield YAWEAP 200
+9453 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9453 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9453 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9513 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9513 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9573 forceshield YAAIRF 200
+9573 forceshield YABRCK 200
+9573 forceshield YACNST 200
+9573 forceshield YAWEAP 200
+9573 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9573 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9693 forceshield YAAIRF 200
+9693 forceshield YABRCK 200
+9693 forceshield YACNST 200
+9693 forceshield YAWEAP 200
+9693 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9813 forceshield YAAIRF 200
+9813 forceshield YABRCK 200
+9813 forceshield YACNST 200
+9813 forceshield YAWEAP 200
+9813 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+9933 forceshield YAAIRF 200
+9933 forceshield YABRCK 200
+9933 forceshield YACNST 200
+9933 forceshield YAWEAP 200
+10053 forceshield YAAIRF 200
+10053 forceshield YABRCK 200
+10053 forceshield YACNST 200
+10053 forceshield YAWEAP 200
+10173 forceshield YAAIRF 200
+10173 forceshield YABRCK 200
+10173 forceshield YACNST 200
+10173 forceshield YAWEAP 200
+10173 clickon STALKER 107 302
+10173 clickon HARP 107 302
+10173 clickon INIT 107 302
+10293 forceshield YAAIRF 200
+10293 forceshield YABRCK 200
+10293 forceshield YACNST 200
+10293 forceshield YAWEAP 200
+10413 forceshield YAAIRF 200
+10413 forceshield YABRCK 200
+10413 forceshield YACNST 200
+10413 forceshield YAWEAP 200
+10533 forceshield YAAIRF 200
+10533 forceshield YABRCK 200
+10533 forceshield YACNST 200
+10533 forceshield YAWEAP 200
+10533 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+10653 forceshield YAAIRF 200
+10653 forceshield YABRCK 200
+10653 forceshield YACNST 200
+10653 forceshield YAWEAP 200
+10773 forceshield YAAIRF 200
+10773 forceshield YABRCK 200
+10773 forceshield YACNST 200
+10773 forceshield YAWEAP 200
+10893 forceshield YAAIRF 200
+10893 forceshield YABRCK 200
+10893 forceshield YACNST 200
+10893 forceshield YAWEAP 200
+11013 forceshield YAAIRF 200
+11013 forceshield YABRCK 200
+11013 forceshield YACNST 200
+11013 forceshield YAWEAP 200
+11073 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11133 forceshield YAAIRF 200
+11133 forceshield YABRCK 200
+11133 forceshield YACNST 200
+11133 forceshield YAWEAP 200
+11133 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11253 forceshield YAAIRF 200
+11253 forceshield YABRCK 200
+11253 forceshield YACNST 200
+11253 forceshield YAWEAP 200
+11373 forceshield YAAIRF 200
+11373 forceshield YABRCK 200
+11373 forceshield YACNST 200
+11373 forceshield YAWEAP 200
+11433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11433 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11493 forceshield YAAIRF 200
+11493 forceshield YABRCK 200
+11493 forceshield YACNST 200
+11493 forceshield YAWEAP 200
+11493 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11493 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11553 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11553 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11613 forceshield YAAIRF 200
+11613 forceshield YABRCK 200
+11613 forceshield YACNST 200
+11613 forceshield YAWEAP 200
+11733 forceshield YAAIRF 200
+11733 forceshield YABRCK 200
+11733 forceshield YACNST 200
+11733 forceshield YAWEAP 200
+11733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11853 forceshield YAAIRF 200
+11853 forceshield YABRCK 200
+11853 forceshield YACNST 200
+11853 forceshield YAWEAP 200
+11853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+11973 forceshield YAAIRF 200
+11973 forceshield YABRCK 200
+11973 forceshield YACNST 200
+11973 forceshield YAWEAP 200
+12093 forceshield YAAIRF 200
+12093 forceshield YABRCK 200
+12093 forceshield YACNST 200
+12093 forceshield YAWEAP 200
+12213 forceshield YAAIRF 200
+12213 forceshield YABRCK 200
+12213 forceshield YACNST 200
+12213 forceshield YAWEAP 200
+12333 forceshield YAAIRF 200
+12333 forceshield YABRCK 200
+12333 forceshield YACNST 200
+12333 forceshield YAWEAP 200
+12333 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+12333 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+12453 forceshield YAAIRF 200
+12453 forceshield YABRCK 200
+12453 forceshield YACNST 200
+12453 forceshield YAWEAP 200
+12573 forceshield YAAIRF 200
+12573 forceshield YABRCK 200
+12573 forceshield YACNST 200
+12573 forceshield YAWEAP 200
+12693 forceshield YAAIRF 200
+12693 forceshield YABRCK 200
+12693 forceshield YACNST 200
+12693 forceshield YAWEAP 200
+12753 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+12813 forceshield YAAIRF 200
+12813 forceshield YABRCK 200
+12813 forceshield YACNST 200
+12813 forceshield YAWEAP 200
+12933 forceshield YAAIRF 200
+12933 forceshield YABRCK 200
+12933 forceshield YACNST 200
+12933 forceshield YAWEAP 200
+13053 forceshield YAAIRF 200
+13053 forceshield YABRCK 200
+13053 forceshield YACNST 200
+13053 forceshield YAWEAP 200
+13173 forceshield YAAIRF 200
+13173 forceshield YABRCK 200
+13173 forceshield YACNST 200
+13173 forceshield YAWEAP 200
+13173 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+13233 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+13293 forceshield YAAIRF 200
+13293 forceshield YABRCK 200
+13293 forceshield YACNST 200
+13293 forceshield YAWEAP 200
+13413 forceshield YAAIRF 200
+13413 forceshield YABRCK 200
+13413 forceshield YACNST 200
+13413 forceshield YAWEAP 200
+13413 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+13533 forceshield YAAIRF 200
+13533 forceshield YABRCK 200
+13533 forceshield YACNST 200
+13533 forceshield YAWEAP 200
+13653 forceshield YAAIRF 200
+13653 forceshield YABRCK 200
+13653 forceshield YACNST 200
+13653 forceshield YAWEAP 200
+13773 forceshield YAAIRF 200
+13773 forceshield YABRCK 200
+13773 forceshield YACNST 200
+13773 forceshield YAWEAP 200
+13893 forceshield YAAIRF 200
+13893 forceshield YABRCK 200
+13893 forceshield YACNST 200
+13893 forceshield YAWEAP 200
+13893 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14013 forceshield YAAIRF 200
+14013 forceshield YABRCK 200
+14013 forceshield YACNST 200
+14013 forceshield YAWEAP 200
+14013 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14133 forceshield YAAIRF 200
+14133 forceshield YABRCK 200
+14133 forceshield YACNST 200
+14133 forceshield YAWEAP 200
+14223 capture YENGINEER 85 176 1
+14253 forceshield YAAIRF 200
+14253 forceshield YABRCK 200
+14253 forceshield YACNST 200
+14253 forceshield YAWEAP 200
+14373 forceshield YAAIRF 200
+14373 forceshield YABRCK 200
+14373 forceshield YACNST 200
+14373 forceshield YAWEAP 200
+14433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14493 forceshield YAAIRF 200
+14493 forceshield YABRCK 200
+14493 forceshield YACNST 200
+14493 forceshield YAWEAP 200
+14493 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14613 forceshield YAAIRF 200
+14613 forceshield YABRCK 200
+14613 forceshield YACNST 200
+14613 forceshield YAWEAP 200
+14673 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14733 forceshield YAAIRF 200
+14733 forceshield YABRCK 200
+14733 forceshield YACNST 200
+14733 forceshield YAWEAP 200
+14733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14853 forceshield YAAIRF 200
+14853 forceshield YABRCK 200
+14853 forceshield YACNST 200
+14853 forceshield YAWEAP 200
+14853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14913 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+14973 forceshield YAAIRF 200
+14973 forceshield YABRCK 200
+14973 forceshield YACNST 200
+14973 forceshield YAWEAP 200
+15093 forceshield YAAIRF 200
+15093 forceshield YABRCK 200
+15093 forceshield YACNST 200
+15093 forceshield YAWEAP 200
+15213 forceshield YAAIRF 200
+15213 forceshield YABRCK 200
+15213 forceshield YACNST 200
+15213 forceshield YAWEAP 200
+15213 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+15273 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+15333 forceshield YAAIRF 200
+15333 forceshield YABRCK 200
+15333 forceshield YACNST 200
+15333 forceshield YAWEAP 200
+15453 forceshield YAAIRF 200
+15453 forceshield YABRCK 200
+15453 forceshield YACNST 200
+15453 forceshield YAWEAP 200
+15573 forceshield YAAIRF 200
+15573 forceshield YABRCK 200
+15573 forceshield YACNST 200
+15573 forceshield YAWEAP 200
+15693 forceshield YAAIRF 200
+15693 forceshield YABRCK 200
+15693 forceshield YACNST 200
+15693 forceshield YAWEAP 200
+15813 forceshield YAAIRF 200
+15813 forceshield YABRCK 200
+15813 forceshield YACNST 200
+15813 forceshield YAWEAP 200
+15933 forceshield YAAIRF 200
+15933 forceshield YABRCK 200
+15933 forceshield YACNST 200
+15933 forceshield YAWEAP 200
+16053 forceshield YAAIRF 200
+16053 forceshield YABRCK 200
+16053 forceshield YACNST 200
+16053 forceshield YAWEAP 200
+16173 forceshield NAPSYA 200
+16173 forceshield YAAIRF 200
+16173 forceshield YABRCK 200
+16173 forceshield YACNST 200
+16173 forceshield YAWEAP 200
+16293 forceshield NAPSYA 200
+16293 forceshield YAAIRF 200
+16293 forceshield YABRCK 200
+16293 forceshield YACNST 200
+16293 forceshield YAWEAP 200
+16413 forceshield NAPSYA 200
+16413 forceshield YAAIRF 200
+16413 forceshield YABRCK 200
+16413 forceshield YACNST 200
+16413 forceshield YAWEAP 200
+16533 forceshield NAPSYA 200
+16533 forceshield YAAIRF 200
+16533 forceshield YABRCK 200
+16533 forceshield YACNST 200
+16533 forceshield YAWEAP 200
+16533 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+16533 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+16593 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+16653 forceshield NAPSYA 200
+16653 forceshield YAAIRF 200
+16653 forceshield YABRCK 200
+16653 forceshield YACNST 200
+16653 forceshield YAWEAP 200
+16653 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+16653 capture YENGINEER 85 176 1
+16773 forceshield NAPSYA 200
+16773 forceshield YAAIRF 200
+16773 forceshield YABRCK 200
+16773 forceshield YACNST 200
+16773 forceshield YAWEAP 200
+16833 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+16893 forceshield NAPSYA 200
+16893 forceshield YAAIRF 200
+16893 forceshield YABRCK 200
+16893 forceshield YACNST 200
+16893 forceshield YAWEAP 200
+17013 forceshield NAPSYA 200
+17013 forceshield YAAIRF 200
+17013 forceshield YABRCK 200
+17013 forceshield YACNST 200
+17013 forceshield YAWEAP 200
+17133 forceshield NAPSYA 200
+17133 forceshield YAAIRF 200
+17133 forceshield YABRCK 200
+17133 forceshield YACNST 200
+17133 forceshield YAWEAP 200
+17133 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17133 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17133 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17193 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17193 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17253 forceshield NAPSYA 200
+17253 forceshield YAAIRF 200
+17253 forceshield YABRCK 200
+17253 forceshield YACNST 200
+17253 forceshield YAWEAP 200
+17253 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17253 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17253 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17313 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17313 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17373 forceshield NAPSYA 200
+17373 forceshield YAAIRF 200
+17373 forceshield YABRCK 200
+17373 forceshield YACNST 200
+17373 forceshield YAWEAP 200
+17433 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17493 forceshield NAPSYA 200
+17493 forceshield YAAIRF 200
+17493 forceshield YABRCK 200
+17493 forceshield YACNST 200
+17493 forceshield YAWEAP 200
+17613 forceshield NAPSYA 200
+17613 forceshield YAAIRF 200
+17613 forceshield YABRCK 200
+17613 forceshield YACNST 200
+17613 forceshield YAWEAP 200
+17613 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17613 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17673 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17733 forceshield NAPSYA 200
+17733 forceshield YAAIRF 200
+17733 forceshield YABRCK 200
+17733 forceshield YACNST 200
+17733 forceshield YAWEAP 200
+17733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17793 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17853 forceshield NAPSYA 200
+17853 forceshield YAAIRF 200
+17853 forceshield YABRCK 200
+17853 forceshield YACNST 200
+17853 forceshield YAWEAP 200
+17853 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+17973 forceshield NAPSYA 200
+17973 forceshield YAAIRF 200
+17973 forceshield YABRCK 200
+17973 forceshield YACNST 200
+17973 forceshield YAWEAP 200
+18093 forceshield NAPSYA 200
+18093 forceshield YAAIRF 200
+18093 forceshield YABRCK 200
+18093 forceshield YACNST 200
+18093 forceshield YAWEAP 200
+18183 strikeobj YASPAT 158 242 2 all
+18213 forceshield NAPSYA 200
+18213 forceshield YAAIRF 200
+18213 forceshield YABRCK 200
+18213 forceshield YACNST 200
+18213 forceshield YAWEAP 200
+18333 forceshield NAPSYA 200
+18333 forceshield YAAIRF 200
+18333 forceshield YABRCK 200
+18333 forceshield YACNST 200
+18333 forceshield YAWEAP 200
+18453 forceshield NAPSYA 200
+18453 forceshield YAAIRF 200
+18453 forceshield YABRCK 200
+18453 forceshield YACNST 200
+18453 forceshield YAWEAP 200
+18573 forceshield NAPSYA 200
+18573 forceshield YAAIRF 200
+18573 forceshield YABRCK 200
+18573 forceshield YACNST 200
+18573 forceshield YAWEAP 200
+18633 strikeobj YASPAT 158 242 2 all
+18693 forceshield NAPSYA 200
+18693 forceshield YAAIRF 200
+18693 forceshield YABRCK 200
+18693 forceshield YACNST 200
+18693 forceshield YAWEAP 200
+18813 forceshield NAPSYA 200
+18813 forceshield YAAIRF 200
+18813 forceshield YABRCK 200
+18813 forceshield YACNST 200
+18813 forceshield YAWEAP 200
+18933 forceshield NAPSYA 200
+18933 forceshield YAAIRF 200
+18933 forceshield YABRCK 200
+18933 forceshield YACNST 200
+18933 forceshield YAWEAP 200
+18993 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+19053 forceshield NAPSYA 200
+19053 forceshield YAAIRF 200
+19053 forceshield YABRCK 200
+19053 forceshield YACNST 200
+19053 forceshield YAWEAP 200
+19083 strikeobj YASPAT 158 242 2 all
+19173 forceshield NAPSYA 200
+19173 forceshield YAAIRF 200
+19173 forceshield YABRCK 200
+19173 forceshield YACNST 200
+19173 forceshield YAWEAP 200
+19173 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+19173 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+19293 forceshield NAPSYA 200
+19293 forceshield YAAIRF 200
+19293 forceshield YABRCK 200
+19293 forceshield YACNST 200
+19293 forceshield YAWEAP 200
+19413 forceshield NAPSYA 200
+19413 forceshield YAAIRF 200
+19413 forceshield YABRCK 200
+19413 forceshield YACNST 200
+19413 forceshield YAWEAP 200
+19413 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+19533 forceshield NAPSYA 200
+19533 forceshield YAAIRF 200
+19533 forceshield YABRCK 200
+19533 forceshield YACNST 200
+19533 forceshield YAWEAP 200
+19533 strikeobj YASPAT 158 242 2 all
+19653 forceshield NAPSYA 200
+19653 forceshield YAAIRF 200
+19653 forceshield YABRCK 200
+19653 forceshield YACNST 200
+19653 forceshield YAWEAP 200
+19773 forceshield NAPSYA 200
+19773 forceshield YAAIRF 200
+19773 forceshield YABRCK 200
+19773 forceshield YACNST 200
+19773 forceshield YAWEAP 200
+19833 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+19893 forceshield NAPSYA 200
+19893 forceshield YAAIRF 200
+19893 forceshield YABRCK 200
+19893 forceshield YACNST 200
+19893 forceshield YAWEAP 200
+19983 strikeobj YASPAT 158 242 2 all
+20013 forceshield NAPSYA 200
+20013 forceshield YAAIRF 200
+20013 forceshield YABRCK 200
+20013 forceshield YACNST 200
+20013 forceshield YAWEAP 200
+20133 forceshield NAPSYA 200
+20133 forceshield YAAIRF 200
+20133 forceshield YABRCK 200
+20133 forceshield YACNST 200
+20133 forceshield YAWEAP 200
+20253 forceshield NAPSYA 200
+20253 forceshield YAAIRF 200
+20253 forceshield YABRCK 200
+20253 forceshield YACNST 200
+20253 forceshield YAWEAP 200
+20253 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20313 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20373 forceshield NAPSYA 200
+20373 forceshield YAAIRF 200
+20373 forceshield YABRCK 200
+20373 forceshield YACNST 200
+20373 forceshield YAWEAP 200
+20433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20493 forceshield NAPSYA 200
+20493 forceshield YAAIRF 200
+20493 forceshield YABRCK 200
+20493 forceshield YACNST 200
+20493 forceshield YAWEAP 200
+20493 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20553 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20613 forceshield NAPSYA 200
+20613 forceshield YAAIRF 200
+20613 forceshield YABRCK 200
+20613 forceshield YACNST 200
+20613 forceshield YAWEAP 200
+20673 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20733 forceshield NAPSYA 200
+20733 forceshield YAAIRF 200
+20733 forceshield YABRCK 200
+20733 forceshield YACNST 200
+20733 forceshield YAWEAP 200
+20733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20733 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20853 forceshield NAPSYA 200
+20853 forceshield YAAIRF 200
+20853 forceshield YABRCK 200
+20853 forceshield YACNST 200
+20853 forceshield YAWEAP 200
+20853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+20973 forceshield NAPSYA 200
+20973 forceshield YAAIRF 200
+20973 forceshield YABRCK 200
+20973 forceshield YACNST 200
+20973 forceshield YAWEAP 200
+21093 forceshield NAPSYA 200
+21093 forceshield YAAIRF 200
+21093 forceshield YABRCK 200
+21093 forceshield YACNST 200
+21093 forceshield YAWEAP 200
+21213 forceshield NAPSYA 200
+21213 forceshield YAAIRF 200
+21213 forceshield YABRCK 200
+21213 forceshield YACNST 200
+21213 forceshield YAWEAP 200
+21333 forceshield NAPSYA 200
+21333 forceshield YAAIRF 200
+21333 forceshield YABRCK 200
+21333 forceshield YACNST 200
+21333 forceshield YAWEAP 200
+21333 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+21453 forceshield NAPSYA 200
+21453 forceshield YAAIRF 200
+21453 forceshield YABRCK 200
+21453 forceshield YACNST 200
+21453 forceshield YAWEAP 200
+21513 capture YENGINEER 85 176 1
+21573 forceshield NAPSYA 200
+21573 forceshield YAAIRF 200
+21573 forceshield YABRCK 200
+21573 forceshield YACNST 200
+21573 forceshield YAWEAP 200
+21693 forceshield NAPSYA 200
+21693 forceshield YAAIRF 200
+21693 forceshield YABRCK 200
+21693 forceshield YACNST 200
+21693 forceshield YAWEAP 200
+21753 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+21813 forceshield NAPSYA 200
+21813 forceshield YAAIRF 200
+21813 forceshield YABRCK 200
+21813 forceshield YACNST 200
+21813 forceshield YAWEAP 200
+21933 forceshield NAPSYA 200
+21933 forceshield YAAIRF 200
+21933 forceshield YABRCK 200
+21933 forceshield YACNST 200
+21933 forceshield YAWEAP 200
+22053 forceshield NAPSYA 200
+22053 forceshield YAAIRF 200
+22053 forceshield YABRCK 200
+22053 forceshield YACNST 200
+22053 forceshield YAWEAP 200
+22173 forceshield NAPSYA 200
+22173 forceshield YAAIRF 200
+22173 forceshield YABRCK 200
+22173 forceshield YACNST 200
+22173 forceshield YAWEAP 200
+22293 forceshield NAPSYA 200
+22293 forceshield YAAIRF 200
+22293 forceshield YABRCK 200
+22293 forceshield YACNST 200
+22293 forceshield YAWEAP 200
+22413 forceshield NAPSYA 200
+22413 forceshield YAAIRF 200
+22413 forceshield YABRCK 200
+22413 forceshield YACNST 200
+22413 forceshield YAWEAP 200
+22473 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22533 forceshield NAPSYA 200
+22533 forceshield YAAIRF 200
+22533 forceshield YABRCK 200
+22533 forceshield YACNST 200
+22533 forceshield YAWEAP 200
+22533 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22593 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22653 forceshield NAPSYA 200
+22653 forceshield YAAIRF 200
+22653 forceshield YABRCK 200
+22653 forceshield YACNST 200
+22653 forceshield YAWEAP 200
+22653 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22713 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22773 forceshield NAPSYA 200
+22773 forceshield YAAIRF 200
+22773 forceshield YABRCK 200
+22773 forceshield YACNST 200
+22773 forceshield YAWEAP 200
+22833 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+22893 forceshield NAPSYA 200
+22893 forceshield YAAIRF 200
+22893 forceshield YABRCK 200
+22893 forceshield YACNST 200
+22893 forceshield YAWEAP 200
+23013 forceshield NAPSYA 200
+23013 forceshield YAAIRF 200
+23013 forceshield YABRCK 200
+23013 forceshield YACNST 200
+23013 forceshield YAWEAP 200
+23133 forceshield NAPSYA 200
+23133 forceshield YAAIRF 200
+23133 forceshield YABRCK 200
+23133 forceshield YACNST 200
+23133 forceshield YAWEAP 200
+23253 forceshield NAPSYA 200
+23253 forceshield YAAIRF 200
+23253 forceshield YABRCK 200
+23253 forceshield YACNST 200
+23253 forceshield YAWEAP 200
+23373 forceshield NAPSYA 200
+23373 forceshield YAAIRF 200
+23373 forceshield YABRCK 200
+23373 forceshield YACNST 200
+23373 forceshield YAWEAP 200
+23433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23493 forceshield NAPSYA 200
+23493 forceshield YAAIRF 200
+23493 forceshield YABRCK 200
+23493 forceshield YACNST 200
+23493 forceshield YAWEAP 200
+23493 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23553 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23553 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23613 forceshield NAPSYA 200
+23613 forceshield YAAIRF 200
+23613 forceshield YABRCK 200
+23613 forceshield YACNST 200
+23613 forceshield YAWEAP 200
+23673 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23733 forceshield NAPSYA 200
+23733 forceshield YAAIRF 200
+23733 forceshield YABRCK 200
+23733 forceshield YACNST 200
+23733 forceshield YAWEAP 200
+23733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23853 forceshield NAPSYA 200
+23853 forceshield YAAIRF 200
+23853 forceshield YABRCK 200
+23853 forceshield YACNST 200
+23853 forceshield YAWEAP 200
+23853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+23973 forceshield NAPSYA 200
+23973 forceshield YAAIRF 200
+23973 forceshield YABRCK 200
+23973 forceshield YACNST 200
+23973 forceshield YAWEAP 200
+24093 forceshield NAPSYA 200
+24093 forceshield YAAIRF 200
+24093 forceshield YABRCK 200
+24093 forceshield YACNST 200
+24093 forceshield YAWEAP 200
+24213 forceshield NAPSYA 200
+24213 forceshield YAAIRF 200
+24213 forceshield YABRCK 200
+24213 forceshield YACNST 200
+24213 forceshield YAWEAP 200
+24273 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+24333 forceshield NAPSYA 200
+24333 forceshield YAAIRF 200
+24333 forceshield YABRCK 200
+24333 forceshield YACNST 200
+24333 forceshield YAWEAP 200
+24333 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+24393 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+24393 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+24453 forceshield NAPSYA 200
+24453 forceshield YAAIRF 200
+24453 forceshield YABRCK 200
+24453 forceshield YACNST 200
+24453 forceshield YAWEAP 200
+24573 forceshield NAPSYA 200
+24573 forceshield YAAIRF 200
+24573 forceshield YABRCK 200
+24573 forceshield YACNST 200
+24573 forceshield YAWEAP 200
+24693 forceshield NAPSYA 200
+24693 forceshield YAAIRF 200
+24693 forceshield YABRCK 200
+24693 forceshield YACNST 200
+24693 forceshield YAWEAP 200
+24813 forceshield NAPSYA 200
+24813 forceshield YAAIRF 200
+24813 forceshield YABRCK 200
+24813 forceshield YACNST 200
+24813 forceshield YAWEAP 200
+24933 forceshield NAPSYA 200
+24933 forceshield YAAIRF 200
+24933 forceshield YABRCK 200
+24933 forceshield YACNST 200
+24933 forceshield YAWEAP 200
+25053 forceshield NAPSYA 200
+25053 forceshield YAAIRF 200
+25053 forceshield YABRCK 200
+25053 forceshield YACNST 200
+25053 forceshield YAWEAP 200
+25173 forceshield NAPSYA 200
+25173 forceshield YAAIRF 200
+25173 forceshield YABRCK 200
+25173 forceshield YACNST 200
+25173 forceshield YAWEAP 200
+25293 forceshield NAPSYA 200
+25293 forceshield YAAIRF 200
+25293 forceshield YABRCK 200
+25293 forceshield YACNST 200
+25293 forceshield YAWEAP 200
+25413 forceshield NAPSYA 200
+25413 forceshield YAAIRF 200
+25413 forceshield YABRCK 200
+25413 forceshield YACNST 200
+25413 forceshield YAWEAP 200
+25533 forceshield NAPSYA 200
+25533 forceshield YAAIRF 200
+25533 forceshield YABRCK 200
+25533 forceshield YACNST 200
+25533 forceshield YAWEAP 200
+25653 forceshield NAPSYA 200
+25653 forceshield YAAIRF 200
+25653 forceshield YABRCK 200
+25653 forceshield YACNST 200
+25653 forceshield YAWEAP 200
+25713 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+25773 forceshield NAPSYA 200
+25773 forceshield YAAIRF 200
+25773 forceshield YABRCK 200
+25773 forceshield YACNST 200
+25773 forceshield YAWEAP 200
+25833 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+25893 forceshield NAPSYA 200
+25893 forceshield YAAIRF 200
+25893 forceshield YABRCK 200
+25893 forceshield YACNST 200
+25893 forceshield YAWEAP 200
+26013 forceshield NAPSYA 200
+26013 forceshield YAAIRF 200
+26013 forceshield YABRCK 200
+26013 forceshield YACNST 200
+26013 forceshield YAWEAP 200
+26133 forceshield NAPSYA 200
+26133 forceshield YAAIRF 200
+26133 forceshield YABRCK 200
+26133 forceshield YACNST 200
+26133 forceshield YAWEAP 200
+26193 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26253 forceshield NAPSYA 200
+26253 forceshield YAAIRF 200
+26253 forceshield YABRCK 200
+26253 forceshield YACNST 200
+26253 forceshield YAWEAP 200
+26253 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26373 forceshield NAPSYA 200
+26373 forceshield YAAIRF 200
+26373 forceshield YABRCK 200
+26373 forceshield YACNST 200
+26373 forceshield YAWEAP 200
+26373 clickon STALKER 85 176
+26373 clickon YURIPR 85 176
+26373 clickon HARP 85 176
+26433 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26493 forceshield NAPSYA 200
+26493 forceshield YAAIRF 200
+26493 forceshield YABRCK 200
+26493 forceshield YACNST 200
+26493 forceshield YAWEAP 200
+26613 forceshield NAPSYA 200
+26613 forceshield YAAIRF 200
+26613 forceshield YABRCK 200
+26613 forceshield YACNST 200
+26613 forceshield YAWEAP 200
+26613 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26733 forceshield NAPSYA 200
+26733 forceshield YAAIRF 200
+26733 forceshield YABRCK 200
+26733 forceshield YACNST 200
+26733 forceshield YAWEAP 200
+26733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26853 forceshield NAPSYA 200
+26853 forceshield YAAIRF 200
+26853 forceshield YABRCK 200
+26853 forceshield YACNST 200
+26853 forceshield YAWEAP 200
+26853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+26973 forceshield NAPSYA 200
+26973 forceshield YAAIRF 200
+26973 forceshield YABRCK 200
+26973 forceshield YACNST 200
+26973 forceshield YAWEAP 200
+27093 forceshield NAPSYA 200
+27093 forceshield YAAIRF 200
+27093 forceshield YABRCK 200
+27093 forceshield YACNST 200
+27093 forceshield YAWEAP 200
+27213 forceshield NAPSYA 200
+27213 forceshield YAAIRF 200
+27213 forceshield YABRCK 200
+27213 forceshield YACNST 200
+27213 forceshield YAWEAP 200
+27333 forceshield NAPSYA 200
+27333 forceshield YAAIRF 200
+27333 forceshield YABRCK 200
+27333 forceshield YACNST 200
+27333 forceshield YAWEAP 200
+27453 forceshield NAPSYA 200
+27453 forceshield YAAIRF 200
+27453 forceshield YABRCK 200
+27453 forceshield YACNST 200
+27453 forceshield YAWEAP 200
+27573 forceshield NAPSYA 200
+27573 forceshield YAAIRF 200
+27573 forceshield YABRCK 200
+27573 forceshield YACNST 200
+27573 forceshield YAWEAP 200
+27633 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+27693 forceshield NAPSYA 200
+27693 forceshield YAAIRF 200
+27693 forceshield YABRCK 200
+27693 forceshield YACNST 200
+27693 forceshield YAWEAP 200
+27813 forceshield NAPSYA 200
+27813 forceshield YAAIRF 200
+27813 forceshield YABRCK 200
+27813 forceshield YACNST 200
+27813 forceshield YAWEAP 200
+27933 forceshield NAPSYA 200
+27933 forceshield YAAIRF 200
+27933 forceshield YABRCK 200
+27933 forceshield YACNST 200
+27933 forceshield YAWEAP 200
+27933 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+28053 forceshield NAPSYA 200
+28053 forceshield YAAIRF 200
+28053 forceshield YABRCK 200
+28053 forceshield YACNST 200
+28053 forceshield YAWEAP 200
+28113 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+28113 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+28173 forceshield NAPSYA 200
+28173 forceshield YAAIRF 200
+28173 forceshield YABRCK 200
+28173 forceshield YACNST 200
+28173 forceshield YAWEAP 200
+28293 forceshield NAPSYA 200
+28293 forceshield YAAIRF 200
+28293 forceshield YABRCK 200
+28293 forceshield YACNST 200
+28293 forceshield YAWEAP 200
+28413 forceshield NAPSYA 200
+28413 forceshield YAAIRF 200
+28413 forceshield YABRCK 200
+28413 forceshield YACNST 200
+28413 forceshield YAWEAP 200
+28413 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+28533 forceshield NAPSYA 200
+28533 forceshield YAAIRF 200
+28533 forceshield YABRCK 200
+28533 forceshield YACNST 200
+28533 forceshield YAWEAP 200
+28653 forceshield NAPSYA 200
+28653 forceshield YAAIRF 200
+28653 forceshield YABRCK 200
+28653 forceshield YACNST 200
+28653 forceshield YAWEAP 200
+28773 forceshield NAPSYA 200
+28773 forceshield YAAIRF 200
+28773 forceshield YABRCK 200
+28773 forceshield YACNST 200
+28773 forceshield YAWEAP 200
+28893 forceshield NAPSYA 200
+28893 forceshield YAAIRF 200
+28893 forceshield YABRCK 200
+28893 forceshield YACNST 200
+28893 forceshield YAWEAP 200
+29013 forceshield NAPSYA 200
+29013 forceshield YAAIRF 200
+29013 forceshield YABRCK 200
+29013 forceshield YACNST 200
+29013 forceshield YAWEAP 200
+29013 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29073 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29133 forceshield NAPSYA 200
+29133 forceshield YAAIRF 200
+29133 forceshield YABRCK 200
+29133 forceshield YACNST 200
+29133 forceshield YAWEAP 200
+29193 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29253 forceshield NAPSYA 200
+29253 forceshield YAAIRF 200
+29253 forceshield YABRCK 200
+29253 forceshield YACNST 200
+29253 forceshield YAWEAP 200
+29373 forceshield NAPSYA 200
+29373 forceshield YAAIRF 200
+29373 forceshield YABRCK 200
+29373 forceshield YACNST 200
+29373 forceshield YAWEAP 200
+29373 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29433 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29433 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29493 forceshield NAPSYA 200
+29493 forceshield YAAIRF 200
+29493 forceshield YABRCK 200
+29493 forceshield YACNST 200
+29493 forceshield YAWEAP 200
+29613 forceshield NAPSYA 200
+29613 forceshield YAAIRF 200
+29613 forceshield YABRCK 200
+29613 forceshield YACNST 200
+29613 forceshield YAWEAP 200
+29613 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29733 forceshield NAPSYA 200
+29733 forceshield YAAIRF 200
+29733 forceshield YABRCK 200
+29733 forceshield YACNST 200
+29733 forceshield YAWEAP 200
+29733 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29793 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29853 forceshield NAPSYA 200
+29853 forceshield YAAIRF 200
+29853 forceshield YABRCK 200
+29853 forceshield YACNST 200
+29853 forceshield YAWEAP 200
+29853 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29853 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+29973 forceshield NAPSYA 200
+29973 forceshield YAAIRF 200
+29973 forceshield YABRCK 200
+29973 forceshield YACNST 200
+29973 forceshield YAWEAP 200
+30093 forceshield NAPSYA 200
+30093 forceshield YAAIRF 200
+30093 forceshield YABRCK 200
+30093 forceshield YACNST 200
+30093 forceshield YAWEAP 200
+30153 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30213 forceshield NAPSYA 200
+30213 forceshield YAAIRF 200
+30213 forceshield YABRCK 200
+30213 forceshield YACNST 200
+30213 forceshield YAWEAP 200
+30213 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30273 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30333 forceshield NAPSYA 200
+30333 forceshield YAAIRF 200
+30333 forceshield YABRCK 200
+30333 forceshield YACNST 200
+30333 forceshield YAWEAP 200
+30333 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30333 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30453 forceshield NAPSYA 200
+30453 forceshield YAAIRF 200
+30453 forceshield YABRCK 200
+30453 forceshield YACNST 200
+30453 forceshield YAWEAP 200
+30453 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30513 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30573 forceshield NAPSYA 200
+30573 forceshield YAAIRF 200
+30573 forceshield YABRCK 200
+30573 forceshield YACNST 200
+30573 forceshield YAWEAP 200
+30573 killhouse Neutral_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30693 forceshield NAPSYA 200
+30693 forceshield YAAIRF 200
+30693 forceshield YABRCK 200
+30693 forceshield YACNST 200
+30693 forceshield YAWEAP 200
+30693 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30753 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+30813 forceshield NAPSYA 200
+30813 forceshield YAAIRF 200
+30813 forceshield YABRCK 200
+30813 forceshield YACNST 200
+30813 forceshield YAWEAP 200
+30933 forceshield NAPSYA 200
+30933 forceshield YAAIRF 200
+30933 forceshield YABRCK 200
+30933 forceshield YACNST 200
+30933 forceshield YAWEAP 200
+31053 forceshield NAPSYA 200
+31053 forceshield YAAIRF 200
+31053 forceshield YABRCK 200
+31053 forceshield YACNST 200
+31053 forceshield YAWEAP 200
+31113 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31173 forceshield NAPSYA 200
+31173 forceshield YAAIRF 200
+31173 forceshield YABRCK 200
+31173 forceshield YACNST 200
+31173 forceshield YAWEAP 200
+31233 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31233 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31233 capture YENGINEER 85 176 1
+31293 forceshield NAPSYA 200
+31293 forceshield YAAIRF 200
+31293 forceshield YABRCK 200
+31293 forceshield YACNST 200
+31293 forceshield YAWEAP 200
+31413 forceshield NAPSYA 200
+31413 forceshield YAAIRF 200
+31413 forceshield YABRCK 200
+31413 forceshield YACNST 200
+31413 forceshield YAWEAP 200
+31533 forceshield NAPSYA 200
+31533 forceshield YAAIRF 200
+31533 forceshield YABRCK 200
+31533 forceshield YACNST 200
+31533 forceshield YAWEAP 200
+31533 killhouse USSR_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31653 forceshield NAPSYA 200
+31653 forceshield YAAIRF 200
+31653 forceshield YABRCK 200
+31653 forceshield YACNST 200
+31653 forceshield YAWEAP 200
+31653 killhouse UnitedStates_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31773 forceshield NAPSYA 200
+31773 forceshield YAAIRF 200
+31773 forceshield YABRCK 200
+31773 forceshield YACNST 200
+31773 forceshield YAWEAP 200
+31833 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+31893 forceshield NAPSYA 200
+31893 forceshield YAAIRF 200
+31893 forceshield YABRCK 200
+31893 forceshield YACNST 200
+31893 forceshield YAWEAP 200
+32013 forceshield NAPSYA 200
+32013 forceshield YAAIRF 200
+32013 forceshield YABRCK 200
+32013 forceshield YACNST 200
+32013 forceshield YAWEAP 200
+32133 forceshield NAPSYA 200
+32133 forceshield YAAIRF 200
+32133 forceshield YABRCK 200
+32133 forceshield YACNST 200
+32133 forceshield YAWEAP 200
+32253 forceshield NAPSYA 200
+32253 forceshield YAAIRF 200
+32253 forceshield YABRCK 200
+32253 forceshield YACNST 200
+32253 forceshield YAWEAP 200
+32313 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+32373 forceshield NAPSYA 200
+32373 forceshield YAAIRF 200
+32373 forceshield YABRCK 200
+32373 forceshield YACNST 200
+32373 forceshield YAWEAP 200
+32493 forceshield NAPSYA 200
+32493 forceshield YAAIRF 200
+32493 forceshield YABRCK 200
+32493 forceshield YACNST 200
+32493 forceshield YAWEAP 200
+32613 forceshield NAPSYA 200
+32613 forceshield YAAIRF 200
+32613 forceshield YABRCK 200
+32613 forceshield YACNST 200
+32613 forceshield YAWEAP 200
+32613 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+32733 forceshield NAPSYA 200
+32733 forceshield YAAIRF 200
+32733 forceshield YABRCK 200
+32733 forceshield YACNST 200
+32733 forceshield YAWEAP 200
+32853 forceshield NAPSYA 200
+32853 forceshield YAAIRF 200
+32853 forceshield YABRCK 200
+32853 forceshield YACNST 200
+32853 forceshield YAWEAP 200
+32973 forceshield NAPSYA 200
+32973 forceshield YAAIRF 200
+32973 forceshield YABRCK 200
+32973 forceshield YACNST 200
+32973 forceshield YAWEAP 200
+33093 forceshield NAPSYA 200
+33093 forceshield YAAIRF 200
+33093 forceshield YABRCK 200
+33093 forceshield YACNST 200
+33093 forceshield YAWEAP 200
+33213 forceshield NAPSYA 200
+33213 forceshield YAAIRF 200
+33213 forceshield YABRCK 200
+33213 forceshield YACNST 200
+33213 forceshield YAWEAP 200
+33333 forceshield NAPSYA 200
+33333 forceshield YAAIRF 200
+33333 forceshield YABRCK 200
+33333 forceshield YACNST 200
+33333 forceshield YAWEAP 200
+33453 forceshield NAPSYA 200
+33453 forceshield YAAIRF 200
+33453 forceshield YABRCK 200
+33453 forceshield YACNST 200
+33453 forceshield YAWEAP 200
+33573 forceshield NAPSYA 200
+33573 forceshield YAAIRF 200
+33573 forceshield YABRCK 200
+33573 forceshield YACNST 200
+33573 forceshield YAWEAP 200
+33693 forceshield NAPSYA 200
+33693 forceshield YAAIRF 200
+33693 forceshield YABRCK 200
+33693 forceshield YACNST 200
+33693 forceshield YAWEAP 200
+33813 forceshield NAPSYA 200
+33813 forceshield YAAIRF 200
+33813 forceshield YABRCK 200
+33813 forceshield YACNST 200
+33813 forceshield YAWEAP 200
+33933 forceshield NAPSYA 200
+33933 forceshield YAAIRF 200
+33933 forceshield YABRCK 200
+33933 forceshield YACNST 200
+33933 forceshield YAWEAP 200
+33993 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+34053 forceshield NAPSYA 200
+34053 forceshield YAAIRF 200
+34053 forceshield YABRCK 200
+34053 forceshield YACNST 200
+34053 forceshield YAWEAP 200
+34053 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+34173 forceshield NAPSYA 200
+34173 forceshield YAAIRF 200
+34173 forceshield YABRCK 200
+34173 forceshield YACNST 200
+34173 forceshield YAWEAP 200
+34293 forceshield NAPSYA 200
+34293 forceshield YAAIRF 200
+34293 forceshield YABRCK 200
+34293 forceshield YACNST 200
+34293 forceshield YAWEAP 200
+34413 forceshield NAPSYA 200
+34413 forceshield YAAIRF 200
+34413 forceshield YABRCK 200
+34413 forceshield YACNST 200
+34413 forceshield YAWEAP 200
+34533 forceshield NAPSYA 200
+34533 forceshield YAAIRF 200
+34533 forceshield YABRCK 200
+34533 forceshield YACNST 200
+34533 forceshield YAWEAP 200
+34653 forceshield NAPSYA 200
+34653 forceshield YAAIRF 200
+34653 forceshield YABRCK 200
+34653 forceshield YACNST 200
+34653 forceshield YAWEAP 200
+34773 forceshield NAPSYA 200
+34773 forceshield YAAIRF 200
+34773 forceshield YABRCK 200
+34773 forceshield YACNST 200
+34773 forceshield YAWEAP 200
+34893 forceshield NAPSYA 200
+34893 forceshield YAAIRF 200
+34893 forceshield YABRCK 200
+34893 forceshield YACNST 200
+34893 forceshield YAWEAP 200
+34923 strikeobj YASPAT 158 242 2 all
+35013 forceshield NAPSYA 200
+35013 forceshield YAAIRF 200
+35013 forceshield YABRCK 200
+35013 forceshield YACNST 200
+35013 forceshield YAWEAP 200
+35133 forceshield NAPSYA 200
+35133 forceshield YAAIRF 200
+35133 forceshield YABRCK 200
+35133 forceshield YACNST 200
+35133 forceshield YAWEAP 200
+35253 forceshield NAPSYA 200
+35253 forceshield YAAIRF 200
+35253 forceshield YABRCK 200
+35253 forceshield YACNST 200
+35253 forceshield YAWEAP 200
+35373 forceshield NAPSYA 200
+35373 forceshield YAAIRF 200
+35373 forceshield YABRCK 200
+35373 forceshield YACNST 200
+35373 forceshield YAWEAP 200
+35373 strikeobj YASPAT 158 242 2 all
+35493 forceshield NAPSYA 200
+35493 forceshield YAAIRF 200
+35493 forceshield YABRCK 200
+35493 forceshield YACNST 200
+35493 forceshield YAWEAP 200
+35613 forceshield NAPSYA 200
+35613 forceshield YAAIRF 200
+35613 forceshield YABRCK 200
+35613 forceshield YACNST 200
+35613 forceshield YAWEAP 200
+35733 forceshield NAPSYA 200
+35733 forceshield YAAIRF 200
+35733 forceshield YABRCK 200
+35733 forceshield YACNST 200
+35733 forceshield YAWEAP 200
+35823 strikeobj YASPAT 158 242 2 all
+35853 forceshield NAPSYA 200
+35853 forceshield YAAIRF 200
+35853 forceshield YABRCK 200
+35853 forceshield YACNST 200
+35853 forceshield YAWEAP 200
+35973 forceshield NAPSYA 200
+35973 forceshield YAAIRF 200
+35973 forceshield YABRCK 200
+35973 forceshield YACNST 200
+35973 forceshield YAWEAP 200
+35973 killhouse Guild3_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36093 forceshield NAPSYA 200
+36093 forceshield YAAIRF 200
+36093 forceshield YABRCK 200
+36093 forceshield YACNST 200
+36093 forceshield YAWEAP 200
+36153 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36213 forceshield NAPSYA 200
+36213 forceshield YAAIRF 200
+36213 forceshield YABRCK 200
+36213 forceshield YACNST 200
+36213 forceshield YAWEAP 200
+36273 strikeobj YASPAT 158 242 2 all
+36274 waittrigger 01000193 3031
+36275 waittrigger 01000234 3225
+36276 waittrigger 01000238 3210
+36290 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36290 clickon YHVR 85 176
+36290 clickon GOTTER2 85 176
+36350 forceshield GOTTER2 200
+36350 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36410 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36470 forceshield GOTTER2 200
+36530 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36590 forceshield GOTTER2 200
+36710 forceshield GOTTER2 200
+36710 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36770 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36830 forceshield GOTTER2 200
+36830 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36830 move GOTTER2 108 302
+36830 move MIND 108 302
+36830 move SAVG 108 302
+36830 move SCRG 108 302
+36830 move DEVO 108 302
+36830 move YHVR 108 302
+36830 move STALKER 108 302
+36890 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+36950 forceshield GOTTER2 200
+36950 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+37010 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+37070 forceshield GOTTER2 200
+37070 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+37130 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+37190 forceshield GOTTER2 200
+37190 killhouse PF2_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+37310 forceshield GOTTER2 200
+37430 forceshield GOTTER2 200
+37550 forceshield GOTTER2 200
+37670 forceshield GOTTER2 200
+37790 forceshield GOTTER2 200
+37910 forceshield GOTTER2 200
+38030 forceshield GOTTER2 200
+38150 forceshield GOTTER2 200
+38270 forceshield GOTTER2 200
+38390 forceshield GOTTER2 200
+38510 forceshield GOTTER2 200
+38511 waittrigger 01000255 3016
+38555 select PCV
+38555 command DeployObject
+38615 forceshield GOTTER2 200
+38675 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+38735 forceshield GOTTER2 200
+38735 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+38855 forceshield GOTTER2 200
+38855 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+38855 select PCV
+38855 command DeployObject
+38915 produce YAPOWR
+38975 forceshield GOTTER2 200
+38975 forceshield YACNST 200
+38976 waittrigger 01000291 3032
+39004 place YAPOWR
+39004 place YABRCK
+39004 place YARIREFN
+39064 forceshield GOTTER2 200
+39064 forceshield YACNST 200
+39064 killhouse Guild1_House 3 FACNST NAPSYA YAAIRF YABRCK YACNST YAWEAP
+39064 produce YABRCK
+39124 place YAPOWR
+39124 place YABRCK
+39124 place YARIREFN
+39184 forceshield GOTTER2 200
+39184 forceshield YABRCK 200
+39184 forceshield YACNST 200
+39184 produce YARIREFN
+39304 forceshield GOTTER2 200
+39304 forceshield YABRCK 200
+39304 forceshield YACNST 200
+39305 waittrigger 01000328 3047
+42305 quit

@@ -1,0 +1,761 @@
+; Foehn 07: AWAKENING [FBACK] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fback.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBACK.MAP -Campaign -Width 640 -Height 480 -Seconds 1400 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CIV1, CIV4, CLAIR, DUPL, UNDER, YENGINEER.
+; Expected: "Game end: ... win" by 01000266 near frame 48017, with no "wait timed out".
+0 requirefile FBACK.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+2760 forceshield CLAIR 200
+2880 forceshield CLAIR 200
+3000 forceshield CLAIR 200
+3000 clickon CLAIR 101 121
+3120 forceshield CLAIR 200
+3240 forceshield CLAIR 200
+3360 forceshield CLAIR 200
+3480 forceshield CLAIR 200
+3600 forceshield CLAIR 200
+3720 forceshield CLAIR 200
+3840 forceshield CLAIR 200
+3960 forceshield CLAIR 200
+4080 forceshield CLAIR 200
+4200 forceshield CLAIR 200
+4320 forceshield CLAIR 200
+4440 forceshield CLAIR 200
+4560 forceshield CLAIR 200
+4680 forceshield CLAIR 200
+4800 forceshield CLAIR 200
+4890 clickon CLAIR 101 121
+4920 forceshield CLAIR 200
+5040 forceshield CLAIR 200
+5520 forceshield CLAIR 200
+5520 clickon CLAIR 174 136
+5640 forceshield CLAIR 200
+5760 forceshield CLAIR 200
+5880 forceshield CLAIR 200
+6000 forceshield CLAIR 200
+6120 forceshield CLAIR 200
+6240 forceshield CLAIR 200
+6360 forceshield CLAIR 200
+6480 forceshield CLAIR 200
+6600 forceshield CLAIR 200
+6720 forceshield CLAIR 200
+6840 forceshield CLAIR 200
+6960 forceshield CLAIR 200
+7080 forceshield CLAIR 200
+7200 forceshield CLAIR 200
+7320 forceshield CLAIR 200
+7440 forceshield CLAIR 200
+7560 forceshield CLAIR 200
+7680 forceshield CLAIR 200
+7800 forceshield CLAIR 200
+7920 forceshield CLAIR 200
+8040 forceshield CLAIR 200
+8160 forceshield CLAIR 200
+8280 forceshield CLAIR 200
+8400 forceshield CLAIR 200
+8400 clickon CLAIR 184 82
+8520 forceshield CLAIR 200
+8640 forceshield CLAIR 200
+8760 forceshield CLAIR 200
+8880 forceshield CLAIR 200
+9000 forceshield CLAIR 200
+9120 forceshield CLAIR 200
+9240 forceshield CLAIR 200
+9360 forceshield CLAIR 200
+9480 forceshield CLAIR 200
+9600 forceshield CLAIR 200
+9720 forceshield CLAIR 200
+9840 forceshield CLAIR 200
+9960 forceshield CLAIR 200
+10080 forceshield CLAIR 200
+10200 forceshield CLAIR 200
+10320 forceshield CLAIR 200
+10440 forceshield CLAIR 200
+10560 forceshield CLAIR 200
+10680 forceshield CLAIR 200
+10800 forceshield CLAIR 200
+10920 forceshield CLAIR 200
+11040 forceshield CLAIR 200
+11160 forceshield CLAIR 200
+11280 clickon CLAIR 184 82
+11280 forceshield CLAIR 200
+11340 clickon CLAIR 184 82
+11400 clickon CLAIR 184 82
+11400 forceshield CLAIR 200
+11460 clickon CLAIR 184 82
+11520 clickon CLAIR 184 82
+11520 forceshield CLAIR 200
+11580 clickon CLAIR 184 82
+11580 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+11640 clickon CLAIR 184 82
+11640 forceshield CLAIR 200
+11640 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+11640 clickon CLAIR 163 29
+11700 clickon CLAIR 184 82
+11760 clickon CLAIR 184 82
+11760 forceshield CLAIR 200
+11820 clickon CLAIR 184 82
+11880 clickon CLAIR 184 82
+11880 forceshield CLAIR 200
+11940 clickon CLAIR 184 82
+12000 clickon CLAIR 184 82
+12000 forceshield CLAIR 200
+12060 clickon CLAIR 184 82
+12120 clickon CLAIR 184 82
+12120 forceshield CLAIR 200
+12180 clickon CLAIR 184 82
+12240 clickon CLAIR 184 82
+12240 forceshield CLAIR 200
+12300 clickon CLAIR 184 82
+12360 clickon CLAIR 184 82
+12360 forceshield CLAIR 200
+12420 clickon CLAIR 184 82
+12480 clickon CLAIR 184 82
+12480 forceshield CLAIR 200
+12540 clickon CLAIR 184 82
+12600 clickon CLAIR 184 82
+12600 forceshield CLAIR 200
+12660 clickon CLAIR 184 82
+12720 clickon CLAIR 184 82
+12720 forceshield CLAIR 200
+12840 forceshield CLAIR 200
+12960 forceshield CLAIR 200
+13080 forceshield CLAIR 200
+13200 forceshield CLAIR 200
+13320 forceshield CLAIR 200
+13440 forceshield CLAIR 200
+13560 forceshield CLAIR 200
+13680 forceshield CLAIR 200
+13800 forceshield CLAIR 200
+13920 forceshield CLAIR 200
+14040 forceshield CLAIR 200
+14160 forceshield CLAIR 200
+14280 forceshield CLAIR 200
+14400 forceshield CLAIR 200
+14520 forceshield CLAIR 200
+14640 forceshield CLAIR 200
+14700 move CLAIR 163 29
+14760 forceshield CLAIR 200
+14820 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+14880 forceshield CLAIR 200
+14880 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+14940 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15000 forceshield CLAIR 200
+15000 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15060 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15120 forceshield CLAIR 200
+15180 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15180 killhouse UnitedStates_House 3 CIV1 CIV4 TELE
+15240 forceshield CLAIR 200
+15360 forceshield CLAIR 200
+15420 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15420 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+15480 forceshield CLAIR 200
+15480 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15480 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+15540 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15600 forceshield CLAIR 200
+15600 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15660 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15660 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+15720 forceshield CLAIR 200
+15720 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15780 killhouse UnitedStates_House 3 CIV1 CIV4 TELE
+15780 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+15840 forceshield CLAIR 200
+15900 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+15960 forceshield CLAIR 200
+15960 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+16020 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+16020 killhouse UnitedStates_House 3 CIV1 CIV4 TELE
+16020 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+16080 forceshield CLAIR 200
+16080 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+16080 killhouse UnitedStates_House 3 CIV1 CIV4 TELE
+16140 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+16200 forceshield CLAIR 200
+16200 killhouse ScorpionCell_House 3 CIV1 CIV4 TELE
+16320 forceshield CLAIR 200
+16320 move CLAIR 140 35
+16440 forceshield CLAIR 200
+16560 forceshield CLAIR 200
+16680 forceshield CLAIR 200
+16800 forceshield CLAIR 200
+16920 forceshield CLAIR 200
+17040 forceshield CLAIR 200
+17160 forceshield CLAIR 200
+17280 forceshield CLAIR 200
+17280 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+17400 forceshield CLAIR 200
+17520 forceshield CLAIR 200
+17640 forceshield CLAIR 200
+17640 killhouse UnitedStates_House 3 CIV1 CIV4 TELE
+17760 forceshield CLAIR 200
+17880 forceshield CLAIR 200
+18000 forceshield CLAIR 200
+18120 forceshield CLAIR 200
+18120 move CLAIR 136 34
+18300 move CLAIR 129 232
+18360 forceshield CLAIR 200
+18480 forceshield CLAIR 200
+18600 forceshield CLAIR 200
+18720 forceshield CLAIR 200
+18840 forceshield CLAIR 200
+18960 forceshield CLAIR 200
+19080 forceshield CLAIR 200
+19200 forceshield CLAIR 200
+19320 forceshield CLAIR 200
+19440 forceshield CLAIR 200
+19560 forceshield CLAIR 200
+19680 forceshield CLAIR 200
+19740 move CLAIR 128 233
+19800 forceshield CLAIR 200
+19920 forceshield CLAIR 200
+20040 forceshield CLAIR 200
+20160 forceshield CLAIR 200
+20280 forceshield CLAIR 200
+20400 forceshield CLAIR 200
+21120 forceshield CLAIR 200
+21120 forceshield DUPL 200
+21180 move DUPL 286 184
+21210 move CLAIR 286 184
+21240 forceshield CLAIR 200
+21240 forceshield DUPL 200
+21360 forceshield CLAIR 200
+21360 forceshield DUPL 200
+21480 forceshield CLAIR 200
+21480 forceshield DUPL 200
+21600 forceshield CLAIR 200
+21600 forceshield DUPL 200
+21660 killhouse Neutral_House 3 CIV1 CIV4 TELE
+21660 killhouse PS3_House 3 CIV1 CIV4 TELE
+21720 forceshield CLAIR 200
+21720 forceshield DUPL 200
+21720 killhouse PS3_House 3 CIV1 CIV4 TELE
+21780 killhouse PS3_House 3 CIV1 CIV4 TELE
+21840 forceshield CLAIR 200
+21840 forceshield DUPL 200
+21870 move DUPL 286 184
+21900 move CLAIR 286 184
+21960 forceshield CLAIR 200
+21960 forceshield DUPL 200
+22080 forceshield CLAIR 200
+22080 forceshield DUPL 200
+22200 forceshield CLAIR 200
+22200 forceshield DUPL 200
+22200 killhouse PS3_House 3 CIV1 CIV4 TELE
+22320 forceshield CLAIR 200
+22320 forceshield DUPL 200
+22440 forceshield CLAIR 200
+22440 forceshield DUPL 200
+22440 killhouse PS3_House 3 CIV1 CIV4 TELE
+22500 killhouse Neutral_House 3 CIV1 CIV4 TELE
+22560 forceshield CLAIR 200
+22560 forceshield DUPL 200
+22590 move DUPL 286 184
+22620 move CLAIR 286 184
+22680 forceshield CLAIR 200
+22680 forceshield DUPL 200
+23280 move DUPL 286 184
+23310 move CLAIR 286 184
+23790 move CIV4 202 193
+23790 move CIV1 202 193
+23820 killhouse Neutral_House 3 CIV1 CIV4 TELE
+23880 forceshield CIV1 200
+23880 forceshield CIV4 200
+23880 forceshield CLAIR 200
+23880 forceshield DUPL 200
+23970 move DUPL 286 184
+24000 move CLAIR 286 184
+24000 forceshield CIV1 200
+24000 forceshield CIV4 200
+24000 forceshield CLAIR 200
+24000 forceshield DUPL 200
+24120 forceshield CIV1 200
+24120 forceshield CIV4 200
+24120 forceshield CLAIR 200
+24120 forceshield DUPL 200
+24240 forceshield CIV1 200
+24240 forceshield CIV4 200
+24240 forceshield CLAIR 200
+24240 forceshield DUPL 200
+24360 forceshield CIV1 200
+24360 forceshield CIV4 200
+24360 forceshield CLAIR 200
+24360 forceshield DUPL 200
+24360 killhouse USSR_House 3 CIV1 CIV4 TELE
+24420 killhouse USSR_House 3 CIV1 CIV4 TELE
+24480 forceshield CIV1 200
+24480 forceshield CIV4 200
+24480 forceshield CLAIR 200
+24480 forceshield DUPL 200
+24480 killhouse USSR_House 3 CIV1 CIV4 TELE
+24540 killhouse PS3_House 3 CIV1 CIV4 TELE
+24600 forceshield CIV1 200
+24600 forceshield CIV4 200
+24600 forceshield CLAIR 200
+24600 forceshield DUPL 200
+24600 killhouse PS3_House 3 CIV1 CIV4 TELE
+24690 move DUPL 286 184
+24720 move CLAIR 286 184
+24720 forceshield CIV1 200
+24720 forceshield CIV4 200
+24720 forceshield CLAIR 200
+24720 forceshield DUPL 200
+24780 killhouse PS3_House 3 CIV1 CIV4 TELE
+24840 forceshield CIV1 200
+24840 forceshield CIV4 200
+24840 forceshield CLAIR 200
+24840 forceshield DUPL 200
+24840 killhouse PS3_House 3 CIV1 CIV4 TELE
+24960 forceshield CIV1 200
+24960 forceshield CIV4 200
+24960 forceshield CLAIR 200
+24960 forceshield DUPL 200
+25020 killhouse PS3_House 3 CIV1 CIV4 TELE
+25080 forceshield CIV1 200
+25080 forceshield CIV4 200
+25080 forceshield CLAIR 200
+25080 forceshield DUPL 200
+25200 forceshield CIV1 200
+25200 forceshield CIV4 200
+25200 forceshield CLAIR 200
+25200 forceshield DUPL 200
+25320 forceshield CIV1 200
+25320 forceshield CIV4 200
+25320 forceshield CLAIR 200
+25320 forceshield DUPL 200
+25380 move DUPL 286 184
+25410 move CLAIR 286 184
+25440 forceshield CIV1 200
+25440 forceshield CIV4 200
+25440 forceshield CLAIR 200
+25440 forceshield DUPL 200
+25500 killhouse PS3_House 3 CIV1 CIV4 TELE
+25560 forceshield CIV1 200
+25560 forceshield CIV4 200
+25560 forceshield CLAIR 200
+25560 forceshield DUPL 200
+25620 killhouse PS3_House 3 CIV1 CIV4 TELE
+25680 forceshield CIV1 200
+25680 forceshield CIV4 200
+25680 forceshield CLAIR 200
+25680 forceshield DUPL 200
+25680 killhouse PS3_House 3 CIV1 CIV4 TELE
+25800 forceshield CIV1 200
+25800 forceshield CIV4 200
+25800 forceshield CLAIR 200
+25800 forceshield DUPL 200
+25920 forceshield CIV1 200
+25920 forceshield CIV4 200
+25920 forceshield CLAIR 200
+25920 forceshield DUPL 200
+26040 forceshield CIV1 200
+26040 forceshield CIV4 200
+26040 forceshield CLAIR 200
+26040 forceshield DUPL 200
+26070 move DUPL 286 184
+26100 move CLAIR 286 184
+26160 forceshield CIV1 200
+26160 forceshield CIV4 200
+26160 forceshield CLAIR 200
+26160 forceshield DUPL 200
+26220 move CIV1 201 200
+26220 move CIV4 201 200
+26280 forceshield CIV1 200
+26280 forceshield CIV4 200
+26280 forceshield CLAIR 200
+26280 forceshield DUPL 200
+26340 killhouse PS3_House 3 CIV1 CIV4 TELE
+26790 move DUPL 286 184
+26820 move CLAIR 286 184
+27480 move DUPL 286 184
+27510 move CLAIR 286 184
+27540 killhouse PS2_House 3 CIV1 CIV4 TELE
+27540 move UNDER 134 271
+27600 forceshield UNDER 200
+27600 killhouse PS2_House 3 CIV1 CIV4 TELE
+27660 killhouse PS2_House 3 CIV1 CIV4 TELE
+27720 forceshield UNDER 200
+27720 killhouse PS2_House 3 CIV1 CIV4 TELE
+27780 killhouse PS2_House 3 CIV1 CIV4 TELE
+27840 forceshield UNDER 200
+27840 killhouse PS2_House 3 CIV1 CIV4 TELE
+27960 forceshield UNDER 200
+27960 killhouse PS2_House 3 CIV1 CIV4 TELE
+28020 killhouse PS2_House 3 CIV1 CIV4 TELE
+28080 forceshield UNDER 200
+28080 killhouse PS2_House 3 CIV1 CIV4 TELE
+28170 move DUPL 286 184
+28200 move CLAIR 286 184
+28200 forceshield UNDER 200
+28320 forceshield UNDER 200
+28440 forceshield UNDER 200
+28560 forceshield UNDER 200
+28620 killhouse PS2_House 3 CIV1 CIV4 TELE
+28680 forceshield UNDER 200
+28800 forceshield UNDER 200
+28800 killhouse PS2_House 3 CIV1 CIV4 TELE
+28860 killhouse PS2_House 3 CIV1 CIV4 TELE
+28890 move DUPL 286 184
+28920 move CLAIR 286 184
+28920 forceshield UNDER 200
+29220 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+29220 killhouse US2_House 3 CIV1 CIV4 TELE
+29220 strikeobj TELE 131 247 2 all
+29280 forceshield CLAIR 200
+29280 forceshield UNDER 200
+29400 forceshield CLAIR 200
+29400 forceshield UNDER 200
+29400 killhouse Headquaters_House 3 CIV1 CIV4 TELE
+29400 killhouse US2_House 3 CIV1 CIV4 TELE
+29520 forceshield CLAIR 200
+29520 forceshield UNDER 200
+29580 move DUPL 286 184
+29610 move CLAIR 286 184
+29640 forceshield CLAIR 200
+29640 forceshield UNDER 200
+29670 strikeobj TELE 128 247 2 all
+29760 forceshield CLAIR 200
+29760 forceshield UNDER 200
+29880 forceshield CLAIR 200
+29880 forceshield UNDER 200
+30000 forceshield CLAIR 200
+30000 forceshield UNDER 200
+30120 forceshield CLAIR 200
+30120 forceshield UNDER 200
+30120 strikeobj TELE 128 247 2 all
+30240 forceshield CLAIR 200
+30240 forceshield UNDER 200
+30360 forceshield CLAIR 200
+30360 forceshield UNDER 200
+30480 forceshield CLAIR 200
+30480 forceshield UNDER 200
+30570 strikeobj TELE 128 247 2 all
+30600 forceshield CLAIR 200
+30600 forceshield UNDER 200
+30720 forceshield CLAIR 200
+30720 forceshield UNDER 200
+30840 forceshield CLAIR 200
+30840 forceshield UNDER 200
+30960 forceshield CLAIR 200
+30960 forceshield UNDER 200
+31020 strikeobj TELE 128 247 2 all
+31080 forceshield CLAIR 200
+31080 forceshield UNDER 200
+31200 forceshield CLAIR 200
+31200 forceshield UNDER 200
+31320 forceshield CLAIR 200
+31320 forceshield UNDER 200
+31440 forceshield CLAIR 200
+31440 forceshield UNDER 200
+31470 strikeobj TELE 128 247 2 all
+31560 forceshield CLAIR 200
+31560 forceshield UNDER 200
+31680 forceshield CLAIR 200
+31680 forceshield UNDER 200
+31800 forceshield CLAIR 200
+31800 forceshield UNDER 200
+31920 forceshield CLAIR 200
+31920 forceshield UNDER 200
+31920 strikeobj TELE 128 247 2 all
+32040 forceshield CLAIR 200
+32040 forceshield UNDER 200
+32160 forceshield CLAIR 200
+32160 forceshield UNDER 200
+32280 forceshield CLAIR 200
+32280 forceshield UNDER 200
+32280 strikeobj TELE 131 247 2 all
+32400 forceshield CLAIR 200
+32400 forceshield UNDER 200
+32520 forceshield CLAIR 200
+32520 forceshield UNDER 200
+32640 forceshield CLAIR 200
+32640 forceshield UNDER 200
+32730 strikeobj TELE 128 247 2 all
+32760 forceshield CLAIR 200
+32760 forceshield UNDER 200
+32880 forceshield CLAIR 200
+32880 forceshield UNDER 200
+33000 forceshield CLAIR 200
+33000 forceshield UNDER 200
+33120 forceshield CLAIR 200
+33120 forceshield UNDER 200
+33180 strikeobj TELE 128 247 2 all
+33240 forceshield CLAIR 200
+33240 forceshield UNDER 200
+33360 forceshield CLAIR 200
+33360 forceshield UNDER 200
+33480 forceshield CLAIR 200
+33480 forceshield UNDER 200
+33600 forceshield CLAIR 200
+33600 forceshield UNDER 200
+33630 strikeobj TELE 128 247 2 all
+33720 forceshield CLAIR 200
+33720 forceshield UNDER 200
+33840 forceshield CLAIR 200
+33840 forceshield UNDER 200
+33960 forceshield CLAIR 200
+33960 forceshield UNDER 200
+34080 forceshield CLAIR 200
+34080 forceshield UNDER 200
+34080 strikeobj TELE 128 247 2 all
+34200 forceshield CLAIR 200
+34200 forceshield UNDER 200
+34320 forceshield CLAIR 200
+34320 forceshield UNDER 200
+34380 killhouse Headquaters_House 3 CIV1 CIV4
+34380 killhouse PS2_House 3 CIV1 CIV4
+34440 forceshield CLAIR 200
+34440 forceshield UNDER 200
+34440 move UNDER 175 252
+34560 forceshield CLAIR 200
+34560 forceshield UNDER 200
+34680 forceshield CLAIR 200
+34680 forceshield UNDER 200
+34800 forceshield CLAIR 200
+34800 forceshield UNDER 200
+34920 forceshield CLAIR 200
+34920 forceshield UNDER 200
+35040 forceshield CLAIR 200
+35040 forceshield UNDER 200
+35160 forceshield CLAIR 200
+35160 forceshield UNDER 200
+35280 forceshield CLAIR 200
+35280 forceshield UNDER 200
+35400 forceshield CLAIR 200
+35400 forceshield UNDER 200
+35460 killhouse PS2_House 3 CIV1 CIV4
+35520 forceshield CLAIR 200
+35520 forceshield UNDER 200
+35640 forceshield CLAIR 200
+35640 forceshield UNDER 200
+35640 killhouse PS2_House 3 CIV1 CIV4
+35730 forceshield YENGINEER 200
+35760 clickon YENGINEER 133 261
+35760 forceshield CLAIR 200
+35760 forceshield UNDER 200
+35760 forceshield YENGINEER 200
+35880 forceshield CLAIR 200
+35880 forceshield UNDER 200
+35880 forceshield YENGINEER 200
+36000 forceshield CLAIR 200
+36000 forceshield UNDER 200
+36000 forceshield YENGINEER 200
+36060 clickon YENGINEER 133 261
+36120 forceshield CLAIR 200
+36120 forceshield UNDER 200
+36120 forceshield YENGINEER 200
+36240 forceshield CLAIR 200
+36240 forceshield UNDER 200
+36240 forceshield YENGINEER 200
+36360 clickon YENGINEER 133 261
+36360 forceshield CLAIR 200
+36360 forceshield UNDER 200
+36360 forceshield YENGINEER 200
+36480 forceshield CLAIR 200
+36480 forceshield UNDER 200
+36480 forceshield YENGINEER 200
+36600 forceshield CLAIR 200
+36600 forceshield UNDER 200
+36600 forceshield YENGINEER 200
+36660 clickon YENGINEER 133 261
+36720 forceshield CLAIR 200
+36720 forceshield UNDER 200
+36720 forceshield YENGINEER 200
+36840 forceshield CLAIR 200
+36840 forceshield UNDER 200
+36840 forceshield YENGINEER 200
+36960 clickon YENGINEER 133 261
+36960 forceshield CLAIR 200
+36960 forceshield UNDER 200
+36960 forceshield YENGINEER 200
+37080 forceshield CLAIR 200
+37080 forceshield UNDER 200
+37080 forceshield YENGINEER 200
+37200 forceshield CLAIR 200
+37200 forceshield UNDER 200
+37200 forceshield YENGINEER 200
+37260 clickon YENGINEER 133 261
+37320 forceshield CLAIR 200
+37320 forceshield UNDER 200
+37440 forceshield CLAIR 200
+37440 forceshield UNDER 200
+37560 clickon YENGINEER 133 261
+37560 forceshield CLAIR 200
+37560 forceshield UNDER 200
+37680 forceshield CLAIR 200
+37680 forceshield UNDER 200
+37800 forceshield CLAIR 200
+37800 forceshield UNDER 200
+37860 clickon YENGINEER 133 261
+37920 forceshield CLAIR 200
+37920 forceshield UNDER 200
+38040 forceshield CLAIR 200
+38040 forceshield UNDER 200
+38160 forceshield CLAIR 200
+38160 forceshield UNDER 200
+38280 forceshield CLAIR 200
+38280 forceshield UNDER 200
+38400 forceshield CLAIR 200
+38400 forceshield UNDER 200
+38430 move UNDER 131 247
+38520 forceshield CLAIR 200
+38520 forceshield UNDER 200
+38640 forceshield CLAIR 200
+38640 forceshield UNDER 200
+38730 move UNDER 131 247
+38760 forceshield CLAIR 200
+38760 forceshield UNDER 200
+38880 forceshield CLAIR 200
+38880 forceshield UNDER 200
+39000 forceshield CLAIR 200
+39000 forceshield UNDER 200
+39030 move UNDER 131 247
+39120 forceshield CLAIR 200
+39120 forceshield UNDER 200
+39240 forceshield CLAIR 200
+39240 forceshield UNDER 200
+39330 move UNDER 131 247
+39360 forceshield CLAIR 200
+39360 forceshield UNDER 200
+39480 forceshield CLAIR 200
+39480 forceshield UNDER 200
+39600 forceshield CLAIR 200
+39600 forceshield UNDER 200
+39630 move UNDER 131 247
+39720 forceshield CLAIR 200
+39720 forceshield UNDER 200
+39840 forceshield CLAIR 200
+39840 forceshield UNDER 200
+39840 killhouse Headquaters_House 3 CIV1 CIV4
+39930 move UNDER 131 247
+39931 waittrigger 01000232 3061
+39960 move UNDER 133 249
+40080 strikeobj TELE 133 246 2 all
+40081 waittrigger 01000234 3076
+40185 move UNDER 133 249
+40305 strikeobj TELE 133 246 2 all
+40485 move UNDER 133 249
+40486 waittrigger 01000238 3046
+40560 strikeobj TELE 133 246 2 all
+40740 move UNDER 133 249
+40741 waittrigger 01000240 3046
+40815 strikeobj TELE 133 246 2 all
+40816 waittrigger 01000242 3151
+40845 move UNDER 133 249
+40965 strikeobj TELE 133 246 2 all
+41025 forceshield CLAIR 200
+41025 forceshield UNDER 200
+41025 killhouse PS2_House 3 CIV1 CIV4
+41145 move UNDER 133 249
+41145 forceshield CLAIR 200
+41145 forceshield UNDER 200
+41265 strikeobj TELE 133 246 2 all
+41265 forceshield CLAIR 200
+41265 forceshield UNDER 200
+41385 forceshield CLAIR 200
+41385 forceshield UNDER 200
+41505 forceshield CLAIR 200
+41505 forceshield UNDER 200
+41625 forceshield CLAIR 200
+41625 forceshield UNDER 200
+41745 forceshield CLAIR 200
+41745 forceshield UNDER 200
+41865 forceshield CLAIR 200
+41865 forceshield UNDER 200
+41895 strikeobj CAMISC0X 145 245 1 all UNDER
+41985 forceshield CLAIR 200
+41985 forceshield UNDER 200
+41985 killhouse PS2_House 3 CIV1 CIV4
+42045 killhouse PS2_House 3 CIV1 CIV4
+42075 strikeobj CAMISC0X 145 245 1 all UNDER
+42105 forceshield CLAIR 200
+42105 forceshield UNDER 200
+42225 forceshield CLAIR 200
+42225 forceshield UNDER 200
+42285 strikeobj CAMISC0X 145 245 1 all UNDER
+42345 forceshield CLAIR 200
+42345 forceshield UNDER 200
+42465 forceshield CLAIR 200
+42465 forceshield UNDER 200
+42495 strikeobj CAMISC0X 145 245 1 all UNDER
+42585 strikeobj CAMISC0X 145 249 1 all UNDER
+42585 forceshield CLAIR 200
+42585 forceshield UNDER 200
+42705 forceshield CLAIR 200
+42705 forceshield UNDER 200
+42795 strikeobj CAMISC0X 145 249 1 all UNDER
+42825 forceshield CLAIR 200
+42825 forceshield UNDER 200
+42945 forceshield CLAIR 200
+42945 forceshield UNDER 200
+42975 strikeobj CAMISC0X 145 249 1 all UNDER
+43065 forceshield CLAIR 200
+43065 forceshield UNDER 200
+43185 strikeobj CAMISC0X 145 249 1 all UNDER
+43185 forceshield CLAIR 200
+43185 forceshield UNDER 200
+43275 strikeobj CAMISC02 142 249 1 all UNDER
+43305 forceshield CLAIR 200
+43305 forceshield UNDER 200
+43425 forceshield CLAIR 200
+43425 forceshield UNDER 200
+43485 strikeobj CAMISC02 142 249 1 all UNDER
+43545 forceshield CLAIR 200
+43545 forceshield UNDER 200
+43665 forceshield CLAIR 200
+43665 forceshield UNDER 200
+43695 strikeobj CAMISC02 142 249 1 all UNDER
+43785 strikeobj CAMISC01 142 244 1 all UNDER
+43785 forceshield CLAIR 200
+43785 forceshield UNDER 200
+43905 forceshield CLAIR 200
+43905 forceshield UNDER 200
+43995 strikeobj CAMISC01 142 244 1 all UNDER
+44025 forceshield CLAIR 200
+44025 forceshield UNDER 200
+44145 forceshield CLAIR 200
+44145 forceshield UNDER 200
+44175 strikeobj CAMISC01 142 244 1 all UNDER
+44265 forceshield CLAIR 200
+44265 forceshield UNDER 200
+44385 forceshield CLAIR 200
+44385 forceshield UNDER 200
+44475 move CLAIR 163 248
+44505 forceshield CLAIR 200
+44505 forceshield UNDER 200
+44625 forceshield CLAIR 200
+44625 forceshield UNDER 200
+44745 forceshield CLAIR 200
+44745 forceshield UNDER 200
+44865 forceshield CLAIR 200
+44865 forceshield UNDER 200
+44985 forceshield CLAIR 200
+44985 forceshield UNDER 200
+45105 forceshield CLAIR 200
+45105 forceshield UNDER 200
+45225 forceshield CLAIR 200
+45225 forceshield UNDER 200
+45345 forceshield CLAIR 200
+45345 forceshield UNDER 200
+45465 forceshield CLAIR 200
+45465 forceshield UNDER 200
+45585 forceshield UNDER 200
+45705 forceshield UNDER 200
+45825 forceshield UNDER 200
+45885 clickon CLAIR 164 252
+45945 forceshield UNDER 200
+45945 killhouse PS4_House 3 CIV1 CIV4
+45946 waittrigger 01000246 3032
+45947 waittrigger 01000258 3225
+46230 clickon CLAIR 164 252
+46231 waittrigger 01000260 3017
+46232 waittrigger 01000262 3300
+46515 clickon CLAIR 164 252
+46516 waittrigger 01000264 3017
+46517 waittrigger 01000266 3450
+49517 quit

@@ -1,0 +1,355 @@
+; Foehn Rising Special Op: THE DARK MOMENTS [FDARK] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fdark.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FDARK.MAP -Campaign -Width 640 -Height 480 -Seconds 963 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000342 near frame 30542, with no "wait timed out".
+0 requirefile FDARK.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+990 clickon CLAIR 83 124
+1140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+1200 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+1500 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+1560 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+1680 killhouse MA_House 3 ARSO CLAIR YUNRU
+1740 killhouse MA_House 3 ARSO CLAIR YUNRU
+1800 killhouse MA_House 3 ARSO CLAIR YUNRU
+1980 killhouse MA_House 3 ARSO CLAIR YUNRU
+2220 killhouse MA_House 3 ARSO CLAIR YUNRU
+2280 killhouse MA_House 3 ARSO CLAIR YUNRU
+3690 move ROACH 163 84
+3690 move PROME 163 84
+3720 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+3780 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+3840 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+3900 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+3960 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+3960 killhouse MA_House 3 ARSO CLAIR YUNRU
+4020 killhouse MA_House 3 ARSO CLAIR YUNRU
+4140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+4200 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+4260 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+4320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+4560 killhouse MA_House 3 ARSO CLAIR YUNRU
+4620 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+4680 killhouse MA_House 3 ARSO CLAIR YUNRU
+4740 killhouse MA_House 3 ARSO CLAIR YUNRU
+4800 killhouse MA_House 3 ARSO CLAIR YUNRU
+4860 killhouse MA_House 3 ARSO CLAIR YUNRU
+5100 killhouse MA_House 3 ARSO CLAIR YUNRU
+5160 killhouse MA_House 3 ARSO CLAIR YUNRU
+5220 killhouse MA_House 3 ARSO CLAIR YUNRU
+5280 killhouse MA_House 3 ARSO CLAIR YUNRU
+5340 killhouse MA_House 3 ARSO CLAIR YUNRU
+5460 killhouse MA_House 3 ARSO CLAIR YUNRU
+5760 killhouse MA_House 3 ARSO CLAIR YUNRU
+5820 killhouse MA_House 3 ARSO CLAIR YUNRU
+6180 killhouse MA_House 3 ARSO CLAIR YUNRU
+6300 killhouse MA_House 3 ARSO CLAIR YUNRU
+6360 killhouse MA_House 3 ARSO CLAIR YUNRU
+6420 killhouse MA_House 3 ARSO CLAIR YUNRU
+6480 killhouse MA_House 3 ARSO CLAIR YUNRU
+6540 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+6600 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+6660 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+6900 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+6960 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7020 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7200 killhouse MA_House 3 ARSO CLAIR YUNRU
+7320 killhouse MA_House 3 ARSO CLAIR YUNRU
+7320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7380 killhouse MA_House 3 ARSO CLAIR YUNRU
+7380 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7440 killhouse MA_House 3 ARSO CLAIR YUNRU
+7500 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7560 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7620 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7680 killhouse MA_House 3 ARSO CLAIR YUNRU
+7680 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+7740 killhouse MA_House 3 ARSO CLAIR YUNRU
+7740 move ROACH 165 82
+7740 move KNIGHT 165 82
+7740 move COVE 165 82
+7740 move CTECH 165 82
+7740 move YUNRU 165 82
+7740 move BOBC 165 82
+7740 move ARMA 165 82
+7860 killhouse MA_House 3 ARSO CLAIR YUNRU
+7860 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+8640 killhouse MA_House 3 ARSO CLAIR YUNRU
+8700 killhouse MA_House 3 ARSO CLAIR YUNRU
+8760 killhouse MA_House 3 ARSO CLAIR YUNRU
+8820 killhouse MA_House 3 ARSO CLAIR YUNRU
+8880 killhouse MA_House 3 ARSO CLAIR YUNRU
+8940 killhouse MA_House 3 ARSO CLAIR YUNRU
+9000 killhouse MA_House 3 ARSO CLAIR YUNRU
+9060 killhouse MA_House 3 ARSO CLAIR YUNRU
+9120 killhouse MA_House 3 ARSO CLAIR YUNRU
+9180 killhouse MA_House 3 ARSO CLAIR YUNRU
+9240 killhouse MA_House 3 ARSO CLAIR YUNRU
+9300 killhouse MA_House 3 ARSO CLAIR YUNRU
+9360 killhouse MA_House 3 ARSO CLAIR YUNRU
+9420 killhouse MA_House 3 ARSO CLAIR YUNRU
+9420 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+9480 killhouse MA_House 3 ARSO CLAIR YUNRU
+9540 killhouse MA_House 3 ARSO CLAIR YUNRU
+9600 killhouse MA_House 3 ARSO CLAIR YUNRU
+9660 killhouse MA_House 3 ARSO CLAIR YUNRU
+9660 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+9720 killhouse MA_House 3 ARSO CLAIR YUNRU
+9780 killhouse MA_House 3 ARSO CLAIR YUNRU
+9780 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+9840 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+9900 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+9960 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10020 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10080 killhouse MA_House 3 ARSO CLAIR YUNRU
+10140 killhouse MA_House 3 ARSO CLAIR YUNRU
+10140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10200 killhouse MA_House 3 ARSO CLAIR YUNRU
+10260 killhouse MA_House 3 ARSO CLAIR YUNRU
+10320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10380 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10440 killhouse MA_House 3 ARSO CLAIR YUNRU
+10500 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10560 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10620 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10680 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10740 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10800 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10860 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10890 move KNIGHT 201 162
+10890 move COVE 201 162
+10890 move ROACH 201 162
+10890 move BOBC 201 162
+10890 move YUNRU 201 162
+10890 move CTECH 201 162
+10920 killhouse MA_House 3 ARSO CLAIR YUNRU
+10920 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+10980 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11040 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11100 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11160 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11220 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11280 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11340 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11400 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11460 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11520 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11580 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11640 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11700 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11760 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+11820 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12180 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12300 killhouse MA_House 3 ARSO CLAIR YUNRU
+12360 killhouse MA_House 3 ARSO CLAIR YUNRU
+12420 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12540 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12600 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12660 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12720 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12780 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+12870 move BOBC 163 83
+12870 move ROACH 163 83
+12870 move CTECH 163 83
+12870 move KNIGHT 163 83
+12870 move COVE 163 83
+12870 move YUNRU 163 83
+13200 killhouse MA_House 3 ARSO CLAIR YUNRU
+13200 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+13260 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+13320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+13440 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13500 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13740 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13800 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+13800 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13860 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13920 killhouse MRU_House 3 ARSO CLAIR YUNRU
+13980 killhouse MA_House 3 ARSO CLAIR YUNRU
+13980 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14040 killhouse MA_House 3 ARSO CLAIR YUNRU
+14040 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14100 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14160 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14160 killhouse Headquaters_House 3 ARSO CLAIR YUNRU
+14220 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14220 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14280 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14280 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14340 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14340 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14400 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14460 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14460 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14580 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14640 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14700 killhouse MRU_House 3 ARSO CLAIR YUNRU
+14760 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+14880 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+15120 killhouse MRU_House 3 ARSO CLAIR YUNRU
+15420 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+15900 killhouse MRU_House 3 ARSO CLAIR YUNRU
+15960 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+16200 killhouse MA_House 3 ARSO CLAIR YUNRU
+16500 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+16680 killhouse MRU_House 3 ARSO CLAIR YUNRU
+16980 killhouse MA_House 3 ARSO CLAIR YUNRU
+17040 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+17100 killhouse MA_House 3 ARSO CLAIR YUNRU
+17340 killhouse MA_House 3 ARSO CLAIR YUNRU
+19710 move E2 231 111
+19710 move FLAKT 231 111
+19710 move FLAMER 231 111
+19710 move SHK 231 111
+19710 move E1 231 111
+19710 move AMEDIC 231 111
+19710 move GGI 231 111
+19710 move GHOST 231 111
+19740 killhouse MRU_House 3 ARSO CLAIR YUNRU
+19740 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+19920 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+20100 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+20160 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+20220 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+20340 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+20520 killhouse MA_House 3 ARSO CLAIR YUNRU
+20700 killhouse MA_House 3 ARSO CLAIR YUNRU
+20940 killhouse MA_House 3 ARSO CLAIR YUNRU
+21240 killhouse MA_House 3 ARSO CLAIR YUNRU
+22380 killhouse MRU_House 3 ARSO CLAIR YUNRU
+22620 killhouse MA_House 3 ARSO CLAIR YUNRU
+23220 killhouse MA_House 3 ARSO CLAIR YUNRU
+23460 killhouse MA_House 3 ARSO CLAIR YUNRU
+23640 killhouse MA_House 3 ARSO CLAIR YUNRU
+23760 move GHOST 233 111
+23760 move GGI 233 111
+23760 move E2 233 111
+23760 move FLAKT 233 111
+23760 move FLAMER 233 111
+23760 move SHK 233 111
+23760 move E1 233 111
+23760 move AMEDIC 233 111
+24120 move GHOST 228 114
+24120 move GGI 228 114
+24120 move E2 228 114
+24120 move FLAKT 228 114
+24120 move FLAMER 228 114
+24120 move SHK 228 114
+24120 move E1 228 114
+24120 move AMEDIC 228 114
+24540 killhouse MA_House 3 ARSO CLAIR YUNRU
+24660 move GHOST 229 116
+24660 move GGI 229 116
+24660 move E2 229 116
+24660 move FLAKT 229 116
+24660 move FLAMER 229 116
+24660 move SHK 229 116
+24660 move E1 229 116
+24660 move AMEDIC 229 116
+25020 strikeobj NAPSYB 161 115 2 all
+25140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25200 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25260 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25380 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25440 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25470 strikeobj NAPSYB 161 115 2 all
+25560 killhouse MRU_House 3 ARSO CLAIR YUNRU
+25620 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25680 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25800 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25920 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+25920 strikeobj NAPSYB 161 115 2 all
+25980 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26100 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26220 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26340 killhouse MRU_House 3 ARSO CLAIR YUNRU
+26370 strikeobj NAPSYB 161 115 2 all
+26550 move YUNRU 105 60
+26580 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+26640 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+26640 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26700 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+26700 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26760 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+26820 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+26820 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+26940 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27060 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27120 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27120 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27240 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27360 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27360 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27420 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27420 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27480 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27480 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27600 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27660 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27660 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27720 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27720 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27840 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27900 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27900 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+27960 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+27960 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28020 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28020 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28080 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28080 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28140 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28140 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28200 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28200 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28260 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28260 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28320 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28320 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28380 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28380 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28440 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28500 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28500 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28560 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28560 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28620 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28620 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28680 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28740 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28740 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28800 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+28920 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+28920 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29100 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29160 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29220 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29280 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29400 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29460 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29460 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29520 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29520 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29580 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29580 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29640 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29700 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29700 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29760 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29820 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29820 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+29880 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29940 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+29940 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+30000 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+30060 killhouse UnitedStates_House 3 ARSO CLAIR YUNRU
+30060 killhouse PsiCorps_House 3 ARSO CLAIR YUNRU
+30061 waittrigger 01000334 3002
+30062 waittrigger 01000338 3270
+30063 waittrigger 01000342 3210
+33063 quit

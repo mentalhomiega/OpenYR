@@ -1,0 +1,146 @@
+; Epsilon 28: MENTAL OMEGA (Ending) [EMENTAL] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-emental.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EMENTAL.MAP -Campaign -Width 640 -Height 480 -Seconds 529 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000298 near frame 13177, with no "wait timed out".
+0 requirefile EMENTAL.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+300 killhouse Guild3_House 3
+360 killhouse Guild3_House 3
+360 killhouse Guild1_House 3
+420 killhouse Guild3_House 3
+420 killhouse Guild1_House 3
+450 strikeobj ROACH 336 188 2 all
+540 killhouse Guild3_House 3
+540 strikeobj KNIGHT 330 188 2 all
+600 killhouse Guild1_House 3
+660 killhouse Guild3_House 3
+660 killhouse Guild1_House 3
+720 killhouse Guild3_House 3
+720 killhouse Guild1_House 3
+780 killhouse Guild3_House 3
+810 strikeobj FAMSA 325 206 2 all
+840 killhouse Guild3_House 3
+900 killhouse Guild3_House 3
+900 killhouse Guild1_House 3
+960 killhouse Guild3_House 3
+1020 killhouse Guild3_House 3
+1080 killhouse Guild3_House 3
+1080 killhouse Guild1_House 3
+1080 strikeobj KNIGHT 305 196 2 all
+1140 killhouse Guild3_House 3
+1200 killhouse Guild3_House 3
+1200 killhouse Guild1_House 3
+1260 killhouse Guild3_House 3
+1350 strikeobj COVE 303 199 2 all
+1380 killhouse Guild3_House 3
+1440 killhouse Guild3_House 3
+1500 killhouse Guild3_House 3
+1620 strikeobj GASTAS 301 187 2 all
+1680 killhouse Guild3_House 3
+1740 killhouse Guild3_House 3
+1800 killhouse Guild3_House 3
+1860 killhouse Guild3_House 3
+1860 killhouse Guild1_House 3
+1890 strikeobj NASAM 300 181 2 all
+1920 killhouse Guild3_House 3
+1980 killhouse Guild1_House 3
+2040 killhouse Guild3_House 3
+2160 strikeobj ATESLA 298 182 2 all
+2220 killhouse Guild3_House 3
+2280 killhouse Guild3_House 3
+2280 killhouse Guild1_House 3
+2340 killhouse Guild3_House 3
+2400 killhouse Guild3_House 3
+2430 strikeobj GAPILL 295 189 2 all
+2460 killhouse Guild3_House 3
+2520 killhouse Guild3_House 3
+2580 killhouse Guild1_House 3
+2700 killhouse Guild3_House 3
+2700 strikeobj FARAIL 290 196 2 all
+2760 killhouse Guild3_House 3
+2970 strikeobj FARAIL 292 205 2 all
+3060 killhouse Guild3_House 3
+3120 killhouse Guild3_House 3
+3180 killhouse Guild3_House 3
+3240 killhouse Guild3_House 3
+3240 strikeobj GAPILL 284 204 2 all
+3300 killhouse Guild3_House 3
+3360 killhouse Guild3_House 3
+3420 killhouse Guild3_House 3
+3480 killhouse Guild3_House 3
+3510 strikeobj FACOMPAI 292 215 2 all
+3540 killhouse Guild3_House 3
+3600 killhouse Guild3_House 3
+3660 killhouse Guild3_House 3
+3720 killhouse Guild3_House 3
+3780 killhouse Guild3_House 3
+3780 strikeobj NAFLAK 302 221 2 all
+3840 killhouse Guild3_House 3
+3900 killhouse Guild3_House 3
+3960 killhouse Guild3_House 3
+4020 killhouse Guild3_House 3
+4050 strikeobj GAGUN 278 209 2 all
+4080 killhouse Guild3_House 3
+4140 killhouse Guild3_House 3
+4260 killhouse Guild3_House 3
+4320 killhouse Guild3_House 3
+4320 strikeobj GAPOWR 263 217 2 all
+4380 killhouse Guild3_House 3
+4500 killhouse Guild3_House 3
+4560 killhouse Guild3_House 3
+4590 strikeobj FACOMPAI 249 216 2 all
+4620 killhouse Guild3_House 3
+4680 killhouse Guild3_House 3
+4860 strikeobj FARAIL 240 204 2 all
+4980 killhouse Guild3_House 3
+5040 killhouse Guild3_House 3
+5100 killhouse Guild3_House 3
+5130 strikeobj FASONI 236 203 2 all
+5160 killhouse Guild3_House 3
+5280 killhouse Guild3_House 3
+5400 strikeobj FAAVAL 235 194 2 all
+5580 killhouse Guild3_House 3
+5640 killhouse Guild3_House 3
+5670 strikeobj FARAIL 233 195 2 all
+5940 strikeobj FAGUAR 235 184 2 all
+6060 killhouse Guild3_House 3
+6210 strikeobj FACOMPAI 227 191 2 all
+6240 killhouse Guild3_House 3
+6300 killhouse Guild3_House 3
+6360 killhouse Guild3_House 3
+6420 killhouse Guild3_House 3
+6480 killhouse Guild3_House 3
+6480 strikeobj AMDZJ 227 215 2 all
+6540 killhouse Guild3_House 3
+6600 killhouse Guild3_House 3
+6750 strikeobj KNIGHT 211 208 2 all
+6780 killhouse Guild3_House 3
+6900 killhouse Guild3_House 3
+6960 killhouse Guild3_House 3
+7080 killhouse Guild3_House 3
+7200 strikeobj KNIGHT 196 208 2 all
+7290 strikeobj FAGUAR 217 224 2 all
+7291 waittrigger 01000059 3022
+7299 killhouse Guild3_House 3
+7300 waittrigger 01000261 3517
+7301 waittrigger 01000263 3225
+7302 waittrigger 01000265 3270
+7303 waittrigger 01000267 3330
+7304 waittrigger 01000269 3225
+7305 waittrigger 01000271 3270
+7306 waittrigger 01000273 3330
+7307 waittrigger 01000275 3225
+7308 waittrigger 01000277 3225
+7309 waittrigger 01000279 3225
+7310 waittrigger 01000281 3300
+7311 waittrigger 01000217 3525
+7312 waittrigger 01000286 3300
+7313 waittrigger 01000288 3600
+7314 waittrigger 01000235 3450
+7315 waittrigger 01000290 3225
+7316 waittrigger 01000292 3225
+7317 waittrigger 01000294 3300
+10317 quit

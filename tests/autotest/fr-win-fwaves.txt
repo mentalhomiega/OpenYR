@@ -1,0 +1,1264 @@
+; Foehn 10: TEMPESTUOUS WAVES [FWAVES] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fwaves.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FWAVES.MAP -Campaign -Width 640 -Height 480 -Seconds 1199 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000298 near frame 39978, with no "wait timed out".
+0 requirefile FWAVES.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+900 killhouse ScorpionCell_House 3
+900 killhouse PsiCorps_House 3
+960 killhouse PsiCorps_House 3
+960 killhouse ScorpionCell_House 3
+1020 killhouse ScorpionCell_House 3
+1800 killhouse PsiCorps_House 3
+1860 killhouse PsiCorps_House 3
+1920 killhouse PsiCorps_House 3
+1950 strikeobj YAPSYT 151 174 2 all
+1980 killhouse PsiCorps_House 3
+2040 killhouse PsiCorps_House 3
+2100 killhouse PsiCorps_House 3
+2160 killhouse PsiCorps_House 3
+2220 killhouse PsiCorps_House 3
+2220 killhouse ScorpionCell_House 3
+2280 killhouse PsiCorps_House 3
+2280 killhouse ScorpionCell_House 3
+2400 strikeobj YAPSYT 151 174 2 all
+2460 killhouse PsiCorps_House 3
+2460 killhouse ScorpionCell_House 3
+2520 killhouse PsiCorps_House 3
+2520 killhouse ScorpionCell_House 3
+2580 killhouse PsiCorps_House 3
+2580 killhouse ScorpionCell_House 3
+2640 killhouse ScorpionCell_House 3
+2700 killhouse PsiCorps_House 3
+2700 killhouse ScorpionCell_House 3
+2760 killhouse PsiCorps_House 3
+2820 killhouse PsiCorps_House 3
+2820 killhouse ScorpionCell_House 3
+2850 strikeobj YAPSYT 151 174 2 all
+2880 killhouse PsiCorps_House 3
+2880 killhouse ScorpionCell_House 3
+2940 killhouse PsiCorps_House 3
+3000 killhouse PsiCorps_House 3
+3000 killhouse ScorpionCell_House 3
+3060 killhouse PsiCorps_House 3
+3060 killhouse ScorpionCell_House 3
+3120 killhouse PsiCorps_House 3
+3180 killhouse PsiCorps_House 3
+3180 killhouse ScorpionCell_House 3
+3240 killhouse PsiCorps_House 3
+3300 strikeobj YAPSYT 151 174 2 all
+3300 killhouse PsiCorps_House 3
+3360 killhouse PsiCorps_House 3
+3360 killhouse ScorpionCell_House 3
+3420 killhouse PsiCorps_House 3
+3450 strikeobj YAPSYT 148 159 2 all
+3540 killhouse PsiCorps_House 3
+3540 killhouse ScorpionCell_House 3
+3600 killhouse PsiCorps_House 3
+3660 killhouse PsiCorps_House 3
+3660 killhouse ScorpionCell_House 3
+3720 killhouse PsiCorps_House 3
+3720 killhouse ScorpionCell_House 3
+3840 killhouse PsiCorps_House 3
+3840 killhouse ScorpionCell_House 3
+3900 strikeobj YAPSYT 148 159 2 all
+3900 killhouse PsiCorps_House 3
+3960 killhouse PsiCorps_House 3
+3960 killhouse ScorpionCell_House 3
+4020 killhouse PsiCorps_House 3
+4020 killhouse ScorpionCell_House 3
+4080 killhouse ScorpionCell_House 3
+4200 killhouse PsiCorps_House 3
+4200 killhouse ScorpionCell_House 3
+4260 killhouse PsiCorps_House 3
+4260 killhouse ScorpionCell_House 3
+4350 strikeobj YAPSYT 148 159 2 all
+4380 killhouse PsiCorps_House 3
+4380 killhouse ScorpionCell_House 3
+4440 killhouse PsiCorps_House 3
+4500 killhouse PsiCorps_House 3
+4500 killhouse ScorpionCell_House 3
+4560 killhouse PsiCorps_House 3
+4620 killhouse PsiCorps_House 3
+4680 killhouse PsiCorps_House 3
+4680 killhouse ScorpionCell_House 3
+4740 killhouse PsiCorps_House 3
+4800 strikeobj YAPSYT 148 159 2 all
+4800 killhouse PsiCorps_House 3
+4860 killhouse ScorpionCell_House 3
+4920 killhouse PsiCorps_House 3
+4920 killhouse ScorpionCell_House 3
+4950 strikeobj YAPSYT 137 170 2 all
+4980 killhouse PsiCorps_House 3
+5040 killhouse PsiCorps_House 3
+5040 killhouse ScorpionCell_House 3
+5100 killhouse PsiCorps_House 3
+5220 killhouse ScorpionCell_House 3
+5280 killhouse PsiCorps_House 3
+5340 killhouse ScorpionCell_House 3
+5400 strikeobj YAPSYT 137 170 2 all
+5460 killhouse PsiCorps_House 3
+5520 killhouse ScorpionCell_House 3
+5640 killhouse PsiCorps_House 3
+5700 killhouse ScorpionCell_House 3
+5820 killhouse PsiCorps_House 3
+5850 strikeobj YAPSYT 137 170 2 all
+5880 killhouse PsiCorps_House 3
+5880 killhouse ScorpionCell_House 3
+5940 killhouse PsiCorps_House 3
+6000 killhouse PsiCorps_House 3
+6060 killhouse ScorpionCell_House 3
+6180 killhouse ScorpionCell_House 3
+6300 strikeobj YAPSYT 137 170 2 all
+6300 killhouse PsiCorps_House 3
+6360 killhouse PsiCorps_House 3
+6360 killhouse ScorpionCell_House 3
+6420 killhouse PsiCorps_House 3
+6450 strikeobj YAPSYT 129 155 2 all
+6480 killhouse PsiCorps_House 3
+6540 killhouse PsiCorps_House 3
+6540 killhouse ScorpionCell_House 3
+6600 killhouse PsiCorps_House 3
+6600 killhouse ScorpionCell_House 3
+6660 killhouse PsiCorps_House 3
+6720 killhouse PsiCorps_House 3
+6720 killhouse ScorpionCell_House 3
+6780 killhouse PsiCorps_House 3
+6900 strikeobj YAPSYT 129 155 2 all
+6900 killhouse PsiCorps_House 3
+6900 killhouse ScorpionCell_House 3
+6960 killhouse PsiCorps_House 3
+7020 killhouse ScorpionCell_House 3
+7050 move SEAT 153 174
+7140 killhouse PsiCorps_House 3
+7200 killhouse PsiCorps_House 3
+7200 killhouse ScorpionCell_House 3
+7260 killhouse PsiCorps_House 3
+7320 killhouse PsiCorps_House 3
+7350 strikeobj YAPSYT 129 155 2 all
+7380 killhouse ScorpionCell_House 3
+7440 killhouse PsiCorps_House 3
+7440 killhouse Headquaters_House 3
+7500 killhouse PsiCorps_House 3
+7560 killhouse ScorpionCell_House 3
+7560 killhouse Headquaters_House 3
+7620 killhouse PsiCorps_House 3
+7620 killhouse USSR_House 3
+7680 killhouse PsiCorps_House 3
+7740 killhouse ScorpionCell_House 3
+7800 strikeobj YAPSYT 129 155 2 all
+7800 killhouse ScorpionCell_House 3
+7800 killhouse PsiCorps_House 3
+7860 killhouse ScorpionCell_House 3
+7860 killhouse PsiCorps_House 3
+8040 killhouse ScorpionCell_House 3
+8100 move SEAT 131 176
+8160 killhouse ScorpionCell_House 3
+8220 killhouse ScorpionCell_House 3
+8400 killhouse ScorpionCell_House 3
+8580 killhouse ScorpionCell_House 3
+8700 killhouse ScorpionCell_House 3
+8880 killhouse ScorpionCell_House 3
+9000 killhouse ScorpionCell_House 3
+9060 killhouse ScorpionCell_House 3
+9240 killhouse ScorpionCell_House 3
+9300 select SEAT
+9330 command DeployObject
+9420 move AHVYBOT 128 180
+9420 move AHVYBOT2 128 180
+9420 move MEGA 126 180
+9420 move SHRAY 126 182
+9420 killhouse ScorpionCell_House 3
+9540 killhouse ScorpionCell_House 3
+9600 select SEAT
+9630 command DeployObject
+9660 select FMCV
+9660 command DeployObject
+9720 move AHVYBOT 128 180
+9720 move AHVYBOT2 128 180
+9720 move MEGA 126 180
+9720 move SHRAY 126 182
+9720 killhouse ScorpionCell_House 3
+9720 killhouse Neutral_House 3
+9900 select SEAT
+9900 killhouse ScorpionCell_House 3
+9930 command DeployObject
+9960 select FMCV
+9960 command DeployObject
+10020 move AHVYBOT 128 180
+10020 move AHVYBOT2 128 180
+10020 move MEGA 126 180
+10020 move SHRAY 126 182
+10080 killhouse ScorpionCell_House 3
+10200 select SEAT
+10230 command DeployObject
+10260 killhouse ScorpionCell_House 3
+10260 select FMCV
+10260 command DeployObject
+10320 move AHVYBOT 128 180
+10320 move AHVYBOT2 128 180
+10320 move MEGA 126 180
+10320 move SHRAY 126 182
+10380 killhouse ScorpionCell_House 3
+10380 killhouse PsiCorps_House 3
+10500 select SEAT
+10500 killhouse ScorpionCell_House 3
+10530 command DeployObject
+10560 killhouse ScorpionCell_House 3
+10560 select FMCV
+10560 command DeployObject
+10620 move AHVYBOT 128 180
+10620 move AHVYBOT2 128 180
+10620 move MEGA 126 180
+10620 move SHRAY 126 182
+10740 killhouse ScorpionCell_House 3
+10800 killhouse ScorpionCell_House 3
+10860 select FMCV
+10860 command DeployObject
+10920 move FMCV 141 171
+10920 move AHVYBOT 128 180
+10920 move AHVYBOT2 128 180
+10920 move MEGA 126 180
+10920 move SHRAY 126 182
+10920 killhouse ScorpionCell_House 3
+11040 killhouse ScorpionCell_House 3
+11100 killhouse ScorpionCell_House 3
+11160 select FMCV
+11160 command DeployObject
+11161 waittrigger 01000128 3021
+11200 move AHVYBOT 128 180
+11200 move AHVYBOT2 128 180
+11200 move MEGA 126 180
+11200 move SHRAY 126 182
+11200 killhouse ScorpionCell_House 3
+11200 produce FATRAP
+11260 killhouse USSR_House 3
+11320 killhouse ScorpionCell_House 3
+11320 killhouse USSR_House 3
+11380 killhouse ScorpionCell_House 3
+11380 killhouse Headquaters_House 3
+11440 killhouse Headquaters_House 3
+11500 select FMCV
+11500 killhouse UnitedStates_House 3
+11500 killhouse USSR_House 3
+11500 killhouse Headquaters_House 3
+11530 command DeployObject
+11560 killhouse ScorpionCell_House 3
+11560 killhouse USSR_House 3
+11560 killhouse Headquaters_House 3
+11620 killhouse ScorpionCell_House 3
+11680 killhouse ScorpionCell_House 3
+11680 killhouse Headquaters_House 3
+11740 killhouse ScorpionCell_House 3
+11800 move FMCV 140 170
+11800 killhouse ScorpionCell_House 3
+11920 killhouse ScorpionCell_House 3
+11920 place FATRAP
+11920 place FABARR
+11920 place FAREFN
+11980 produce FABARR
+12040 killhouse ScorpionCell_House 3
+12100 killhouse ScorpionCell_House 3
+12100 killhouse PsiCorps_House 3
+12160 killhouse ScorpionCell_House 3
+12190 select FMCV
+12220 command DeployObject
+12220 killhouse ScorpionCell_House 3
+12340 killhouse ScorpionCell_House 3
+12400 killhouse ScorpionCell_House 3
+12400 place FATRAP
+12400 place FABARR
+12400 place FAREFN
+12460 killhouse ScorpionCell_House 3
+12460 produce FAREFN
+12490 move FMCV 141 172
+12520 killhouse ScorpionCell_House 3
+12580 killhouse ScorpionCell_House 3
+12640 killhouse PsiCorps_House 3
+12760 killhouse ScorpionCell_House 3
+12880 select FMCV
+12880 killhouse ScorpionCell_House 3
+12880 killhouse USSR_House 3
+12910 command DeployObject
+12940 killhouse ScorpionCell_House 3
+12940 killhouse PsiCorps_House 3
+13000 killhouse Headquaters_House 3
+13060 killhouse ScorpionCell_House 3
+13240 killhouse ScorpionCell_House 3
+13420 killhouse ScorpionCell_House 3
+13480 killhouse Headquaters_House 3
+13480 place FATRAP
+13480 place FABARR
+13480 place FAREFN
+13480 place FABARR_D
+13480 strikeobj YAYARD 125 90 2 all
+13540 killhouse PsiCorps_House 3
+13540 produce FAYARD
+13600 killhouse ScorpionCell_House 3
+13600 killhouse PsiCorps_House 3
+13660 killhouse PsiCorps_House 3
+13660 killhouse USSR_House 3
+13720 killhouse PsiCorps_House 3
+13720 killhouse ScorpionCell_House 3
+13720 killhouse USSR_House 3
+13780 killhouse PsiCorps_House 3
+13780 killhouse USSR_House 3
+13840 killhouse PsiCorps_House 3
+13900 killhouse ScorpionCell_House 3
+13900 killhouse PsiCorps_House 3
+13900 killhouse Headquaters_House 3
+13930 strikeobj YAYARD 125 90 2 all
+13960 killhouse PsiCorps_House 3
+14020 killhouse PsiCorps_House 3
+14020 strikeobj YABRCK 132 147 2 all
+14080 killhouse ScorpionCell_House 3
+14080 killhouse Neutral_House 3
+14080 killhouse PsiCorps_House 3
+14140 killhouse PsiCorps_House 3
+14200 killhouse PsiCorps_House 3
+14260 killhouse PsiCorps_House 3
+14260 killhouse ScorpionCell_House 3
+14320 killhouse PsiCorps_House 3
+14380 killhouse PsiCorps_House 3
+14380 killhouse Neutral_House 3
+14380 place FATRAP
+14380 place FABARR
+14380 place FAREFN
+14380 place FAWEAP
+14380 place FAYARD
+14380 place FANANO
+14380 place FACYBR
+14380 place FACLDP
+14380 place FABARR_D
+14440 killhouse PsiCorps_House 3
+14440 killhouse ScorpionCell_House 3
+14440 produce FATRAP
+14470 strikeobj YABRCK 132 147 2 all
+14500 killhouse PsiCorps_House 3
+14500 killhouse Headquaters_House 3
+14560 killhouse PsiCorps_House 3
+14560 killhouse ScorpionCell_House 3
+14560 killhouse Headquaters_House 3
+14620 killhouse PsiCorps_House 3
+14620 killhouse Headquaters_House 3
+14740 killhouse PsiCorps_House 3
+14740 killhouse ScorpionCell_House 3
+14800 killhouse PsiCorps_House 3
+14920 killhouse PsiCorps_House 3
+14920 killhouse ScorpionCell_House 3
+14920 killhouse USSR_House 3
+14920 strikeobj YABRCK 132 147 2 all
+14980 killhouse PsiCorps_House 3
+14980 killhouse Headquaters_House 3
+15040 killhouse PsiCorps_House 3
+15100 killhouse ScorpionCell_House 3
+15100 killhouse PsiCorps_House 3
+15100 killhouse Headquaters_House 3
+15100 strikeobj YAYARD 122 110 2 all
+15160 killhouse PsiCorps_House 3
+15160 killhouse UnitedStates_House 3
+15160 place FATRAP
+15160 place FABARR
+15160 place FAREFN
+15160 place FAWEAP
+15160 place FAYARD
+15160 place FANANO
+15160 place FACYBR
+15160 place FACLDP
+15160 place FABARR_D
+15220 killhouse PsiCorps_House 3
+15220 killhouse UnitedStates_House 3
+15220 produce FATRAP
+15280 killhouse ScorpionCell_House 3
+15280 killhouse PsiCorps_House 3
+15340 killhouse ScorpionCell_House 3
+15340 killhouse PsiCorps_House 3
+15400 killhouse ScorpionCell_House 3
+15400 killhouse PsiCorps_House 3
+15400 killhouse USSR_House 3
+15520 killhouse PsiCorps_House 3
+15550 strikeobj YAYARD 122 110 2 all
+15580 killhouse ScorpionCell_House 3
+15640 killhouse PsiCorps_House 3
+15640 strikeobj GAYARD 96 94 2 all
+15700 killhouse PsiCorps_House 3
+15760 killhouse PsiCorps_House 3
+15760 killhouse ScorpionCell_House 3
+15820 killhouse PsiCorps_House 3
+15820 killhouse UnitedStates_House 3
+15880 killhouse PsiCorps_House 3
+15880 killhouse UnitedStates_House 3
+15880 killhouse USSR_House 3
+15940 killhouse UnitedStates_House 3
+15940 killhouse ScorpionCell_House 3
+15940 killhouse PsiCorps_House 3
+15940 place FATRAP
+15940 place FABARR
+15940 place FAREFN
+15940 place FAWEAP
+15940 place FAYARD
+15940 place FANANO
+15940 place FACYBR
+15940 place FACLDP
+15940 place FABARR_D
+16000 killhouse PsiCorps_House 3
+16000 killhouse UnitedStates_House 3
+16000 produce FACYBR
+16060 killhouse PsiCorps_House 3
+16060 killhouse UnitedStates_House 3
+16090 strikeobj GAYARD 96 94 2 all
+16120 killhouse PsiCorps_House 3
+16120 killhouse UnitedStates_House 3
+16120 killhouse ScorpionCell_House 3
+16180 killhouse PsiCorps_House 3
+16180 killhouse UnitedStates_House 3
+16180 killhouse Headquaters_House 3
+16240 killhouse ScorpionCell_House 3
+16240 killhouse PsiCorps_House 3
+16300 killhouse PsiCorps_House 3
+16360 killhouse PsiCorps_House 3
+16360 killhouse Headquaters_House 3
+16420 killhouse ScorpionCell_House 3
+16420 killhouse PsiCorps_House 3
+16450 strikeobj GAYARD 90 62 2 all
+16480 killhouse ScorpionCell_House 3
+16480 killhouse PsiCorps_House 3
+16480 killhouse Headquaters_House 3
+16540 killhouse UnitedStates_House 3
+16540 killhouse PsiCorps_House 3
+16600 killhouse UnitedStates_House 3
+16600 killhouse ScorpionCell_House 3
+16600 killhouse PsiCorps_House 3
+16600 killhouse Headquaters_House 3
+16660 killhouse UnitedStates_House 3
+16660 killhouse PsiCorps_House 3
+16720 killhouse UnitedStates_House 3
+16720 killhouse PsiCorps_House 3
+16780 killhouse ScorpionCell_House 3
+16780 killhouse PsiCorps_House 3
+16840 killhouse PsiCorps_House 3
+16900 killhouse PsiCorps_House 3
+16900 strikeobj GAYARD 90 62 2 all
+16960 killhouse ScorpionCell_House 3
+16960 killhouse PsiCorps_House 3
+16990 strikeobj GAPILE 74 86 2 all
+17020 killhouse PsiCorps_House 3
+17080 killhouse UnitedStates_House 3
+17080 killhouse ScorpionCell_House 3
+17080 killhouse PsiCorps_House 3
+17140 killhouse UnitedStates_House 3
+17140 killhouse PsiCorps_House 3
+17200 killhouse PsiCorps_House 3
+17200 killhouse USSR_House 3
+17260 killhouse UnitedStates_House 3
+17260 killhouse ScorpionCell_House 3
+17260 killhouse PsiCorps_House 3
+17260 killhouse USSR_House 3
+17260 place FATRAP
+17260 place FABARR
+17260 place FAREFN
+17260 place FAWEAP
+17260 place FAYARD
+17260 place FANANO
+17260 place FACYBR
+17260 place FACLDP
+17260 place FABARR_D
+17260 strikeobj GAWEAP 72 92 2 all
+17320 killhouse UnitedStates_House 3
+17320 killhouse PsiCorps_House 3
+17320 produce FAREFN
+17380 killhouse PsiCorps_House 3
+17440 killhouse ScorpionCell_House 3
+17440 killhouse PsiCorps_House 3
+17500 killhouse PsiCorps_House 3
+17530 strikeobj GAAIRC 73 97 2 all
+17560 killhouse UnitedStates_House 3
+17560 killhouse PsiCorps_House 3
+17620 killhouse UnitedStates_House 3
+17620 killhouse ScorpionCell_House 3
+17620 killhouse PsiCorps_House 3
+17680 killhouse PsiCorps_House 3
+17740 killhouse UnitedStates_House 3
+17740 killhouse ScorpionCell_House 3
+17800 killhouse UnitedStates_House 3
+17800 killhouse ScorpionCell_House 3
+17800 killhouse PsiCorps_House 3
+17800 strikeobj GAPILE 79 125 2 all
+17860 killhouse UnitedStates_House 3
+17860 killhouse PsiCorps_House 3
+17920 killhouse UnitedStates_House 3
+17920 killhouse ScorpionCell_House 3
+17920 killhouse PsiCorps_House 3
+17980 killhouse UnitedStates_House 3
+18040 killhouse PsiCorps_House 3
+18040 killhouse Headquaters_House 3
+18100 killhouse ScorpionCell_House 3
+18100 killhouse PsiCorps_House 3
+18100 killhouse USSR_House 3
+18100 killhouse Headquaters_House 3
+18160 killhouse UnitedStates_House 3
+18160 killhouse PsiCorps_House 3
+18220 killhouse PsiCorps_House 3
+18250 strikeobj GAPILE 79 125 2 all
+18280 killhouse ScorpionCell_House 3
+18280 killhouse PsiCorps_House 3
+18340 killhouse PsiCorps_House 3
+18340 place FATRAP
+18340 place FABARR
+18340 place FAREFN
+18340 place FAWEAP
+18340 place FAYARD
+18340 place FANANO
+18340 place FACYBR
+18340 place FACLDP
+18340 place FABARR_D
+18340 strikeobj YAAIRF 114 130 2 all
+18400 killhouse PsiCorps_House 3
+18460 killhouse ScorpionCell_House 3
+18460 killhouse PsiCorps_House 3
+18460 killhouse USSR_House 3
+18520 killhouse PsiCorps_House 3
+18520 killhouse Headquaters_House 3
+18580 killhouse PsiCorps_House 3
+18640 killhouse ScorpionCell_House 3
+18640 killhouse PsiCorps_House 3
+18700 killhouse PsiCorps_House 3
+18760 killhouse ScorpionCell_House 3
+18760 killhouse PsiCorps_House 3
+18790 strikeobj YAAIRF 114 130 2 all
+18820 killhouse PsiCorps_House 3
+18880 killhouse PsiCorps_House 3
+18880 strikeobj YAWEAP 124 129 2 all
+18940 killhouse ScorpionCell_House 3
+18940 killhouse PsiCorps_House 3
+19000 killhouse PsiCorps_House 3
+19060 killhouse PsiCorps_House 3
+19120 killhouse ScorpionCell_House 3
+19120 killhouse PsiCorps_House 3
+19150 strikeobj YACNST 130 131 2 all
+19180 killhouse PsiCorps_House 3
+19240 killhouse PsiCorps_House 3
+19300 killhouse ScorpionCell_House 3
+19300 killhouse PsiCorps_House 3
+19360 killhouse PsiCorps_House 3
+19420 killhouse Headquaters_House 3
+19420 strikeobj YABRCK 126 134 2 all
+19480 killhouse ScorpionCell_House 3
+19480 killhouse Headquaters_House 3
+19540 killhouse Headquaters_House 3
+19600 killhouse ScorpionCell_House 3
+19660 killhouse Headquaters_House 3
+19690 strikeobj YABRCK 132 147 2 all
+19780 killhouse ScorpionCell_House 3
+19960 killhouse ScorpionCell_House 3
+19960 killhouse USSR_House 3
+19960 strikeobj YAAIRF 69 138 2 all
+20020 killhouse USSR_House 3
+20080 killhouse USSR_House 3
+20140 killhouse ScorpionCell_House 3
+20200 killhouse Neutral_House 3
+20200 killhouse Headquaters_House 3
+20260 killhouse Neutral_House 3
+20320 killhouse ScorpionCell_House 3
+20380 killhouse USSR_House 3
+20410 strikeobj YAAIRF 69 138 2 all
+20440 killhouse ScorpionCell_House 3
+20440 killhouse PsiCorps_House 3
+20440 killhouse Headquaters_House 3
+20500 killhouse ScorpionCell_House 3
+20620 killhouse ScorpionCell_House 3
+20620 killhouse Headquaters_House 3
+20680 killhouse USSR_House 3
+20740 killhouse ScorpionCell_House 3
+20740 killhouse PsiCorps_House 3
+20740 killhouse Headquaters_House 3
+20741 waittrigger 01000211 3040
+20761 killhouse ScorpionCell_House 3
+20761 killhouse PsiCorps_House 3
+20761 killhouse Headquaters_House 3
+20761 killhouse USSR_House 3
+20821 killhouse ScorpionCell_House 3
+20821 killhouse Headquaters_House 3
+20821 strikeobj YAAIRF 112 119 2 all
+20941 killhouse ScorpionCell_House 3
+20941 killhouse Headquaters_House 3
+21001 killhouse USSR_House 3
+21001 killhouse ScorpionCell_House 3
+21061 killhouse Headquaters_House 3
+21121 killhouse ScorpionCell_House 3
+21121 killhouse Headquaters_House 3
+21181 killhouse Headquaters_House 3
+21241 killhouse UnitedStates_House 3
+21241 killhouse ScorpionCell_House 3
+21271 strikeobj GAPILE 70 177 2 all
+21301 killhouse PsiCorps_House 3
+21421 killhouse ScorpionCell_House 3
+21481 killhouse USSR_House 3
+21601 killhouse ScorpionCell_House 3
+21601 killhouse Neutral_House 3
+21721 killhouse Headquaters_House 3
+21721 strikeobj GAPILE 70 177 2 all
+21781 killhouse ScorpionCell_House 3
+21781 killhouse Headquaters_House 3
+21961 killhouse ScorpionCell_House 3
+22021 killhouse Neutral_House 3
+22021 killhouse Headquaters_House 3
+22081 killhouse ScorpionCell_House 3
+22081 killhouse PsiCorps_House 3
+22081 killhouse USSR_House 3
+22081 strikeobj YAWEAP 101 114 2 all
+22141 killhouse PsiCorps_House 3
+22201 killhouse USSR_House 3
+22261 killhouse ScorpionCell_House 3
+22351 strikeobj YABRCK 88 116 2 all
+22381 killhouse Headquaters_House 3
+22441 killhouse ScorpionCell_House 3
+22441 killhouse Headquaters_House 3
+22501 killhouse Headquaters_House 3
+22621 killhouse ScorpionCell_House 3
+22621 strikeobj GAAIRC 69 145 2 all
+22801 killhouse ScorpionCell_House 3
+22801 killhouse USSR_House 3
+22921 killhouse ScorpionCell_House 3
+23041 killhouse Headquaters_House 3
+23071 strikeobj GAAIRC 69 145 2 all
+23101 killhouse ScorpionCell_House 3
+23101 killhouse USSR_House 3
+23161 killhouse Headquaters_House 3
+23161 strikeobj YABRCK 36 126 2 all
+23281 killhouse ScorpionCell_House 3
+23281 killhouse USSR_House 3
+23341 killhouse Headquaters_House 3
+23341 killhouse USSR_House 3
+23401 killhouse USSR_House 3
+23401 killhouse Headquaters_House 3
+23461 killhouse Headquaters_House 3
+23461 killhouse ScorpionCell_House 3
+23461 killhouse USSR_House 3
+23521 killhouse USSR_House 3
+23581 killhouse Headquaters_House 3
+23581 killhouse ScorpionCell_House 3
+23581 killhouse USSR_House 3
+23611 strikeobj YABRCK 36 126 2 all
+23641 killhouse Headquaters_House 3
+23641 killhouse ScorpionCell_House 3
+23641 killhouse USSR_House 3
+23701 killhouse Headquaters_House 3
+23701 killhouse USSR_House 3
+23701 strikeobj YABRCK 55 148 2 all
+23761 killhouse Headquaters_House 3
+23761 killhouse ScorpionCell_House 3
+23761 killhouse USSR_House 3
+23821 killhouse ScorpionCell_House 3
+23821 killhouse Headquaters_House 3
+23821 killhouse USSR_House 3
+23881 killhouse Headquaters_House 3
+23881 killhouse USSR_House 3
+23941 killhouse ScorpionCell_House 3
+23941 killhouse Headquaters_House 3
+23941 killhouse USSR_House 3
+23971 strikeobj YABRCK 36 126 2 all
+24001 killhouse Headquaters_House 3
+24001 killhouse USSR_House 3
+24061 killhouse Headquaters_House 3
+24061 killhouse USSR_House 3
+24121 killhouse ScorpionCell_House 3
+24121 killhouse Headquaters_House 3
+24121 killhouse USSR_House 3
+24181 killhouse Headquaters_House 3
+24181 killhouse USSR_House 3
+24241 killhouse Headquaters_House 3
+24241 killhouse USSR_House 3
+24241 strikeobj YABRCK 55 148 2 all
+24301 killhouse Headquaters_House 3
+24301 killhouse ScorpionCell_House 3
+24301 killhouse USSR_House 3
+24361 killhouse Headquaters_House 3
+24361 killhouse USSR_House 3
+24421 killhouse Headquaters_House 3
+24421 killhouse USSR_House 3
+24481 killhouse Headquaters_House 3
+24481 killhouse ScorpionCell_House 3
+24481 killhouse USSR_House 3
+24511 strikeobj YABRCK 36 126 2 all
+24541 killhouse Headquaters_House 3
+24541 killhouse USSR_House 3
+24601 killhouse Headquaters_House 3
+24601 killhouse ScorpionCell_House 3
+24601 killhouse USSR_House 3
+24661 killhouse Headquaters_House 3
+24661 killhouse USSR_House 3
+24721 killhouse Headquaters_House 3
+24721 killhouse USSR_House 3
+24781 killhouse Headquaters_House 3
+24781 killhouse ScorpionCell_House 3
+24781 killhouse USSR_House 3
+24781 strikeobj YABRCK 55 148 2 all
+24841 killhouse Headquaters_House 3
+24841 killhouse USSR_House 3
+24901 killhouse Headquaters_House 3
+24901 killhouse USSR_House 3
+24961 killhouse Headquaters_House 3
+24961 killhouse ScorpionCell_House 3
+24961 killhouse USSR_House 3
+25021 killhouse Headquaters_House 3
+25021 killhouse USSR_House 3
+25051 strikeobj YABRCK 36 126 2 all
+25081 killhouse Headquaters_House 3
+25081 killhouse ScorpionCell_House 3
+25081 killhouse USSR_House 3
+25141 killhouse Headquaters_House 3
+25141 killhouse ScorpionCell_House 3
+25141 killhouse USSR_House 3
+25201 killhouse Headquaters_House 3
+25201 killhouse USSR_House 3
+25261 killhouse Headquaters_House 3
+25261 killhouse ScorpionCell_House 3
+25261 killhouse PsiCorps_House 3
+25261 killhouse USSR_House 3
+25321 killhouse Headquaters_House 3
+25321 killhouse ScorpionCell_House 3
+25321 killhouse USSR_House 3
+25321 strikeobj YABRCK 55 148 2 all
+25381 killhouse Headquaters_House 3
+25381 killhouse ScorpionCell_House 3
+25381 killhouse USSR_House 3
+25441 killhouse Headquaters_House 3
+25441 killhouse ScorpionCell_House 3
+25441 killhouse USSR_House 3
+25501 killhouse Headquaters_House 3
+25501 killhouse ScorpionCell_House 3
+25501 killhouse USSR_House 3
+25561 killhouse Headquaters_House 3
+25561 killhouse USSR_House 3
+25591 strikeobj YABRCK 36 126 2 all
+25621 killhouse Headquaters_House 3
+25621 killhouse ScorpionCell_House 3
+25621 killhouse USSR_House 3
+25681 killhouse Headquaters_House 3
+25681 killhouse ScorpionCell_House 3
+25681 killhouse USSR_House 3
+25741 killhouse Headquaters_House 3
+25741 killhouse USSR_House 3
+25801 killhouse Headquaters_House 3
+25801 killhouse ScorpionCell_House 3
+25801 killhouse USSR_House 3
+25861 killhouse Headquaters_House 3
+25861 killhouse USSR_House 3
+25861 strikeobj YABRCK 55 148 2 all
+25921 killhouse Headquaters_House 3
+25921 killhouse USSR_House 3
+25981 killhouse Headquaters_House 3
+25981 killhouse ScorpionCell_House 3
+25981 killhouse USSR_House 3
+26041 killhouse UnitedStates_House 3
+26041 killhouse Headquaters_House 3
+26041 killhouse USSR_House 3
+26101 killhouse Headquaters_House 3
+26101 killhouse USSR_House 3
+26131 strikeobj YABRCK 36 126 2 all
+26161 killhouse Headquaters_House 3
+26161 killhouse ScorpionCell_House 3
+26161 killhouse USSR_House 3
+26221 killhouse Headquaters_House 3
+26221 killhouse USSR_House 3
+26281 killhouse Headquaters_House 3
+26281 killhouse ScorpionCell_House 3
+26281 killhouse USSR_House 3
+26341 killhouse Headquaters_House 3
+26341 killhouse USSR_House 3
+26401 killhouse Headquaters_House 3
+26401 killhouse USSR_House 3
+26401 strikeobj YABRCK 55 148 2 all
+26461 killhouse Headquaters_House 3
+26461 killhouse ScorpionCell_House 3
+26461 killhouse USSR_House 3
+26521 killhouse Headquaters_House 3
+26521 killhouse USSR_House 3
+26581 killhouse USSR_House 3
+26641 killhouse Headquaters_House 3
+26641 killhouse ScorpionCell_House 3
+26641 killhouse USSR_House 3
+26671 strikeobj YABRCK 36 126 2 all
+26701 killhouse USSR_House 3
+26761 killhouse USSR_House 3
+26821 killhouse Headquaters_House 3
+26821 killhouse USSR_House 3
+26821 killhouse ScorpionCell_House 3
+26881 killhouse UnitedStates_House 3
+26881 killhouse Headquaters_House 3
+26881 killhouse USSR_House 3
+26941 killhouse Headquaters_House 3
+26941 killhouse USSR_House 3
+26941 strikeobj YABRCK 55 148 2 all
+27001 killhouse Headquaters_House 3
+27001 killhouse ScorpionCell_House 3
+27001 killhouse USSR_House 3
+27061 killhouse Headquaters_House 3
+27061 killhouse USSR_House 3
+27121 killhouse Headquaters_House 3
+27121 killhouse ScorpionCell_House 3
+27121 killhouse USSR_House 3
+27181 killhouse Headquaters_House 3
+27181 killhouse USSR_House 3
+27211 strikeobj YABRCK 36 126 2 all
+27241 killhouse Headquaters_House 3
+27241 killhouse PsiCorps_House 3
+27241 killhouse USSR_House 3
+27301 killhouse Headquaters_House 3
+27301 killhouse ScorpionCell_House 3
+27301 killhouse USSR_House 3
+27361 killhouse Headquaters_House 3
+27361 killhouse USSR_House 3
+27421 killhouse Headquaters_House 3
+27421 killhouse USSR_House 3
+27481 killhouse Headquaters_House 3
+27481 killhouse ScorpionCell_House 3
+27481 killhouse USSR_House 3
+27481 strikeobj YABRCK 55 148 2 all
+27541 killhouse Headquaters_House 3
+27541 killhouse USSR_House 3
+27601 killhouse USSR_House 3
+27661 killhouse ScorpionCell_House 3
+27661 killhouse USSR_House 3
+27721 killhouse Headquaters_House 3
+27721 killhouse USSR_House 3
+27751 strikeobj YABRCK 36 126 2 all
+27781 killhouse USSR_House 3
+27841 killhouse ScorpionCell_House 3
+27841 killhouse USSR_House 3
+27901 killhouse Headquaters_House 3
+27901 killhouse USSR_House 3
+27961 killhouse Headquaters_House 3
+27961 killhouse ScorpionCell_House 3
+27961 killhouse USSR_House 3
+28021 killhouse Headquaters_House 3
+28021 killhouse USSR_House 3
+28021 strikeobj YABRCK 55 148 2 all
+28081 killhouse Headquaters_House 3
+28081 killhouse USSR_House 3
+28141 killhouse Headquaters_House 3
+28141 killhouse ScorpionCell_House 3
+28141 killhouse USSR_House 3
+28201 killhouse Headquaters_House 3
+28201 killhouse USSR_House 3
+28261 killhouse Headquaters_House 3
+28261 killhouse USSR_House 3
+28291 strikeobj YABRCK 36 126 2 all
+28321 killhouse Headquaters_House 3
+28321 killhouse ScorpionCell_House 3
+28321 killhouse USSR_House 3
+28381 killhouse Headquaters_House 3
+28381 killhouse USSR_House 3
+28441 killhouse Headquaters_House 3
+28441 killhouse USSR_House 3
+28501 killhouse Headquaters_House 3
+28501 killhouse ScorpionCell_House 3
+28501 killhouse USSR_House 3
+28561 killhouse Headquaters_House 3
+28561 killhouse USSR_House 3
+28561 strikeobj YABRCK 55 148 2 all
+28621 killhouse Headquaters_House 3
+28621 killhouse USSR_House 3
+28681 killhouse Headquaters_House 3
+28681 killhouse ScorpionCell_House 3
+28681 killhouse USSR_House 3
+28741 killhouse Headquaters_House 3
+28741 killhouse USSR_House 3
+28801 killhouse ScorpionCell_House 3
+28801 killhouse USSR_House 3
+28831 strikeobj YABRCK 36 126 2 all
+28861 killhouse Headquaters_House 3
+28861 killhouse USSR_House 3
+28921 killhouse USSR_House 3
+28981 killhouse ScorpionCell_House 3
+28981 killhouse USSR_House 3
+29041 killhouse USSR_House 3
+29101 killhouse Headquaters_House 3
+29101 killhouse USSR_House 3
+29101 strikeobj YABRCK 55 148 2 all
+29161 killhouse Headquaters_House 3
+29161 killhouse ScorpionCell_House 3
+29161 killhouse USSR_House 3
+29221 killhouse Headquaters_House 3
+29221 killhouse USSR_House 3
+29281 killhouse Headquaters_House 3
+29281 killhouse USSR_House 3
+29341 killhouse Headquaters_House 3
+29341 killhouse ScorpionCell_House 3
+29341 killhouse USSR_House 3
+29371 strikeobj YABRCK 36 126 2 all
+29401 killhouse Headquaters_House 3
+29401 killhouse USSR_House 3
+29461 killhouse Headquaters_House 3
+29461 killhouse USSR_House 3
+29521 killhouse Headquaters_House 3
+29521 killhouse ScorpionCell_House 3
+29521 killhouse USSR_House 3
+29581 killhouse Headquaters_House 3
+29581 killhouse USSR_House 3
+29641 killhouse Headquaters_House 3
+29641 killhouse ScorpionCell_House 3
+29641 killhouse USSR_House 3
+29641 strikeobj YABRCK 55 148 2 all
+29701 killhouse Headquaters_House 3
+29701 killhouse USSR_House 3
+29761 killhouse Headquaters_House 3
+29761 killhouse ScorpionCell_House 3
+29761 killhouse USSR_House 3
+29821 killhouse Headquaters_House 3
+29821 killhouse ScorpionCell_House 3
+29821 killhouse USSR_House 3
+29881 killhouse Headquaters_House 3
+29881 killhouse USSR_House 3
+29911 strikeobj YABRCK 36 126 2 all
+29941 killhouse Headquaters_House 3
+29941 killhouse ScorpionCell_House 3
+29941 killhouse USSR_House 3
+30001 killhouse Headquaters_House 3
+30001 killhouse ScorpionCell_House 3
+30001 killhouse USSR_House 3
+30061 killhouse Headquaters_House 3
+30061 killhouse ScorpionCell_House 3
+30061 killhouse USSR_House 3
+30121 killhouse USSR_House 3
+30181 killhouse Headquaters_House 3
+30181 killhouse ScorpionCell_House 3
+30181 killhouse USSR_House 3
+30181 strikeobj YABRCK 55 148 2 all
+30241 killhouse Headquaters_House 3
+30241 killhouse USSR_House 3
+30301 killhouse Headquaters_House 3
+30301 killhouse ScorpionCell_House 3
+30301 killhouse USSR_House 3
+30361 killhouse Headquaters_House 3
+30361 killhouse ScorpionCell_House 3
+30361 killhouse USSR_House 3
+30421 killhouse Headquaters_House 3
+30421 killhouse USSR_House 3
+30451 strikeobj YABRCK 36 126 2 all
+30481 killhouse Headquaters_House 3
+30481 killhouse ScorpionCell_House 3
+30481 killhouse USSR_House 3
+30541 killhouse Headquaters_House 3
+30541 killhouse USSR_House 3
+30601 killhouse Headquaters_House 3
+30601 killhouse USSR_House 3
+30661 killhouse Headquaters_House 3
+30661 killhouse ScorpionCell_House 3
+30661 killhouse USSR_House 3
+30721 killhouse Headquaters_House 3
+30721 killhouse USSR_House 3
+30721 strikeobj YABRCK 55 148 2 all
+30781 killhouse Headquaters_House 3
+30781 killhouse USSR_House 3
+30841 killhouse Headquaters_House 3
+30841 killhouse ScorpionCell_House 3
+30841 killhouse USSR_House 3
+30901 killhouse Headquaters_House 3
+30901 killhouse USSR_House 3
+30961 killhouse USSR_House 3
+30991 strikeobj YABRCK 36 126 2 all
+31021 killhouse Headquaters_House 3
+31021 killhouse ScorpionCell_House 3
+31021 killhouse USSR_House 3
+31081 killhouse USSR_House 3
+31141 killhouse USSR_House 3
+31201 killhouse ScorpionCell_House 3
+31201 killhouse USSR_House 3
+31261 killhouse Headquaters_House 3
+31261 killhouse USSR_House 3
+31261 strikeobj YABRCK 55 148 2 all
+31321 killhouse Headquaters_House 3
+31321 killhouse ScorpionCell_House 3
+31321 killhouse USSR_House 3
+31381 killhouse Headquaters_House 3
+31381 killhouse USSR_House 3
+31441 killhouse Headquaters_House 3
+31441 killhouse USSR_House 3
+31501 killhouse Headquaters_House 3
+31501 killhouse ScorpionCell_House 3
+31501 killhouse USSR_House 3
+31531 strikeobj YABRCK 36 126 2 all
+31561 killhouse Headquaters_House 3
+31561 killhouse PsiCorps_House 3
+31561 killhouse USSR_House 3
+31621 killhouse Headquaters_House 3
+31621 killhouse USSR_House 3
+31681 killhouse Headquaters_House 3
+31681 killhouse ScorpionCell_House 3
+31681 killhouse USSR_House 3
+31741 killhouse Headquaters_House 3
+31741 killhouse USSR_House 3
+31801 killhouse Headquaters_House 3
+31801 killhouse USSR_House 3
+31801 strikeobj YABRCK 55 148 2 all
+31861 killhouse Headquaters_House 3
+31861 killhouse ScorpionCell_House 3
+31861 killhouse USSR_House 3
+31921 killhouse Headquaters_House 3
+31921 killhouse USSR_House 3
+31981 killhouse USSR_House 3
+32041 killhouse Headquaters_House 3
+32041 killhouse ScorpionCell_House 3
+32041 killhouse USSR_House 3
+32071 strikeobj YABRCK 36 126 2 all
+32101 killhouse Headquaters_House 3
+32101 killhouse USSR_House 3
+32161 killhouse ScorpionCell_House 3
+32161 killhouse USSR_House 3
+32221 killhouse USSR_House 3
+32281 killhouse USSR_House 3
+32341 killhouse Headquaters_House 3
+32341 killhouse ScorpionCell_House 3
+32341 killhouse USSR_House 3
+32341 strikeobj YABRCK 55 148 2 all
+32401 killhouse Headquaters_House 3
+32401 killhouse USSR_House 3
+32461 killhouse Headquaters_House 3
+32461 killhouse USSR_House 3
+32521 killhouse Headquaters_House 3
+32521 killhouse ScorpionCell_House 3
+32521 killhouse USSR_House 3
+32581 killhouse Headquaters_House 3
+32581 killhouse USSR_House 3
+32611 strikeobj YABRCK 36 126 2 all
+32641 killhouse Headquaters_House 3
+32641 killhouse USSR_House 3
+32701 killhouse Headquaters_House 3
+32701 killhouse ScorpionCell_House 3
+32701 killhouse USSR_House 3
+32761 killhouse Headquaters_House 3
+32761 killhouse USSR_House 3
+32821 killhouse Headquaters_House 3
+32821 killhouse USSR_House 3
+32881 killhouse Headquaters_House 3
+32881 killhouse ScorpionCell_House 3
+32881 killhouse USSR_House 3
+32881 strikeobj YABRCK 55 148 2 all
+32941 killhouse Headquaters_House 3
+32941 killhouse USSR_House 3
+33001 killhouse Headquaters_House 3
+33001 killhouse ScorpionCell_House 3
+33001 killhouse USSR_House 3
+33061 killhouse Headquaters_House 3
+33061 killhouse USSR_House 3
+33121 killhouse Headquaters_House 3
+33121 killhouse USSR_House 3
+33151 strikeobj YABRCK 36 126 2 all
+33181 killhouse Headquaters_House 3
+33181 killhouse ScorpionCell_House 3
+33181 killhouse USSR_House 3
+33241 killhouse USSR_House 3
+33301 killhouse USSR_House 3
+33361 killhouse ScorpionCell_House 3
+33361 killhouse USSR_House 3
+33421 killhouse USSR_House 3
+33421 strikeobj YABRCK 55 148 2 all
+33481 killhouse Headquaters_House 3
+33481 killhouse USSR_House 3
+33541 killhouse Headquaters_House 3
+33541 killhouse ScorpionCell_House 3
+33541 killhouse USSR_House 3
+33601 killhouse Headquaters_House 3
+33601 killhouse USSR_House 3
+33661 killhouse Headquaters_House 3
+33661 killhouse USSR_House 3
+33691 strikeobj YABRCK 36 126 2 all
+33721 killhouse Headquaters_House 3
+33721 killhouse ScorpionCell_House 3
+33721 killhouse USSR_House 3
+33781 killhouse Headquaters_House 3
+33781 killhouse USSR_House 3
+33841 killhouse Headquaters_House 3
+33841 killhouse ScorpionCell_House 3
+33841 killhouse USSR_House 3
+33901 killhouse Headquaters_House 3
+33901 killhouse USSR_House 3
+33961 killhouse Headquaters_House 3
+33961 killhouse USSR_House 3
+33961 strikeobj YABRCK 55 148 2 all
+34021 killhouse Headquaters_House 3
+34021 killhouse ScorpionCell_House 3
+34021 killhouse USSR_House 3
+34081 killhouse Headquaters_House 3
+34081 killhouse PsiCorps_House 3
+34081 killhouse USSR_House 3
+34141 killhouse Headquaters_House 3
+34141 killhouse USSR_House 3
+34201 killhouse Headquaters_House 3
+34201 killhouse ScorpionCell_House 3
+34201 killhouse USSR_House 3
+34231 strikeobj YABRCK 36 126 2 all
+34261 killhouse Headquaters_House 3
+34261 killhouse USSR_House 3
+34321 killhouse Headquaters_House 3
+34321 killhouse ScorpionCell_House 3
+34321 killhouse USSR_House 3
+34381 killhouse Headquaters_House 3
+34381 killhouse ScorpionCell_House 3
+34381 killhouse USSR_House 3
+34441 killhouse Headquaters_House 3
+34441 killhouse ScorpionCell_House 3
+34441 killhouse USSR_House 3
+34501 killhouse USSR_House 3
+34501 strikeobj YABRCK 55 148 2 all
+34561 killhouse Headquaters_House 3
+34561 killhouse ScorpionCell_House 3
+34561 killhouse USSR_House 3
+34621 killhouse Headquaters_House 3
+34621 killhouse ScorpionCell_House 3
+34621 killhouse USSR_House 3
+34681 killhouse ScorpionCell_House 3
+34681 killhouse USSR_House 3
+34741 killhouse Headquaters_House 3
+34741 killhouse ScorpionCell_House 3
+34741 killhouse USSR_House 3
+34771 strikeobj YABRCK 36 126 2 all
+34801 killhouse Headquaters_House 3
+34801 killhouse USSR_House 3
+34861 killhouse Headquaters_House 3
+34861 killhouse ScorpionCell_House 3
+34861 killhouse USSR_House 3
+34921 killhouse Headquaters_House 3
+34921 killhouse USSR_House 3
+34981 killhouse Headquaters_House 3
+34981 killhouse USSR_House 3
+35041 killhouse Headquaters_House 3
+35041 killhouse ScorpionCell_House 3
+35041 killhouse Neutral_House 3
+35041 killhouse USSR_House 3
+35041 strikeobj YABRCK 55 148 2 all
+35101 killhouse Headquaters_House 3
+35101 killhouse Neutral_House 3
+35101 killhouse USSR_House 3
+35161 killhouse Headquaters_House 3
+35161 killhouse USSR_House 3
+35221 killhouse Headquaters_House 3
+35221 killhouse ScorpionCell_House 3
+35221 killhouse USSR_House 3
+35281 killhouse Headquaters_House 3
+35281 killhouse USSR_House 3
+35311 strikeobj YAAIRF 43 155 2 all
+35341 killhouse Headquaters_House 3
+35341 killhouse USSR_House 3
+35401 killhouse Headquaters_House 3
+35401 killhouse ScorpionCell_House 3
+35401 killhouse USSR_House 3
+35461 killhouse Headquaters_House 3
+35461 killhouse USSR_House 3
+35521 killhouse Headquaters_House 3
+35521 killhouse ScorpionCell_House 3
+35521 killhouse USSR_House 3
+35581 killhouse Headquaters_House 3
+35581 killhouse USSR_House 3
+35581 strikeobj YABRCK 55 148 2 all
+35641 killhouse USSR_House 3
+35701 killhouse ScorpionCell_House 3
+35701 killhouse USSR_House 3
+35761 killhouse Headquaters_House 3
+35761 killhouse USSR_House 3
+35821 killhouse Headquaters_House 3
+35821 killhouse USSR_House 3
+35851 strikeobj YABRCK 36 126 2 all
+35881 killhouse Headquaters_House 3
+35881 killhouse ScorpionCell_House 3
+35881 killhouse USSR_House 3
+35941 killhouse Headquaters_House 3
+35941 killhouse USSR_House 3
+36001 killhouse Headquaters_House 3
+36001 killhouse USSR_House 3
+36061 killhouse Headquaters_House 3
+36061 killhouse ScorpionCell_House 3
+36061 killhouse USSR_House 3
+36121 killhouse Headquaters_House 3
+36121 killhouse USSR_House 3
+36121 strikeobj YACNST 27 116 2 all
+36181 killhouse Headquaters_House 3
+36181 killhouse USSR_House 3
+36241 killhouse Headquaters_House 3
+36241 killhouse ScorpionCell_House 3
+36241 killhouse USSR_House 3
+36301 killhouse Headquaters_House 3
+36301 killhouse USSR_House 3
+36361 killhouse Headquaters_House 3
+36361 killhouse ScorpionCell_House 3
+36361 killhouse USSR_House 3
+36421 killhouse Headquaters_House 3
+36421 killhouse USSR_House 3
+36481 killhouse Headquaters_House 3
+36481 killhouse USSR_House 3
+36541 killhouse Headquaters_House 3
+36541 killhouse ScorpionCell_House 3
+36541 killhouse USSR_House 3
+36571 strikeobj YACNST 27 116 2 all
+36601 killhouse Headquaters_House 3
+36601 killhouse USSR_House 3
+36661 killhouse Headquaters_House 3
+36661 killhouse USSR_House 3
+36661 strikeobj YABRCK 55 148 2 all
+36721 killhouse Headquaters_House 3
+36721 killhouse ScorpionCell_House 3
+36721 killhouse USSR_House 3
+36781 killhouse USSR_House 3
+36841 killhouse USSR_House 3
+36901 killhouse ScorpionCell_House 3
+36901 killhouse USSR_House 3
+36931 strikeobj YAAIRF 43 149 2 all
+36961 killhouse Headquaters_House 3
+36961 killhouse USSR_House 3
+37021 killhouse USSR_House 3
+37081 killhouse ScorpionCell_House 3
+37081 killhouse USSR_House 3
+37141 killhouse USSR_House 3
+37201 killhouse ScorpionCell_House 3
+37201 killhouse USSR_House 3
+37201 strikeobj GAWEAP 33 136 2 all
+37261 killhouse Headquaters_House 3
+37261 killhouse USSR_House 3
+37321 killhouse Headquaters_House 3
+37321 killhouse USSR_House 3
+37381 killhouse Headquaters_House 3
+37381 killhouse ScorpionCell_House 3
+37381 killhouse USSR_House 3
+37441 killhouse USSR_House 3
+37471 strikeobj YAAIRF 43 155 2 all
+37501 killhouse Headquaters_House 3
+37501 killhouse USSR_House 3
+37561 killhouse ScorpionCell_House 3
+37561 killhouse USSR_House 3
+37621 killhouse Headquaters_House 3
+37621 killhouse USSR_House 3
+37681 killhouse Headquaters_House 3
+37681 killhouse USSR_House 3
+37741 killhouse Headquaters_House 3
+37741 killhouse ScorpionCell_House 3
+37741 killhouse USSR_House 3
+37741 strikeobj GAPILE 33 146 2 all
+37801 killhouse Headquaters_House 3
+37801 killhouse USSR_House 3
+37861 killhouse USSR_House 3
+37921 killhouse ScorpionCell_House 3
+37921 killhouse PsiCorps_House 3
+37921 killhouse USSR_House 3
+37981 killhouse USSR_House 3
+38011 strikeobj YAWEAP 33 152 2 all
+38012 waittrigger 01000213 3018
+38024 killhouse Headquaters_House 3
+38024 killhouse ScorpionCell_House 3
+38024 killhouse USSR_House 3
+38084 killhouse USSR_House 3
+38144 killhouse USSR_House 3
+38204 killhouse Headquaters_House 3
+38204 killhouse ScorpionCell_House 3
+38204 killhouse USSR_House 3
+38205 waittrigger 01000205 3033
+38206 waittrigger 01000290 3375
+38207 waittrigger 01000292 3225
+38208 waittrigger 01000294 3300
+38209 waittrigger 01000296 3450
+38210 waittrigger 01000298 3225
+41210 quit

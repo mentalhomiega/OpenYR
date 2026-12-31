@@ -1,0 +1,409 @@
+; Foehn 16: TOMB OF MAYA (Finale) - Part III [FBURIAL3] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fburial3.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBURIAL3.MAP -Campaign -Width 640 -Height 480 -Seconds 614 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: NAPSYB2, STARDUSTBX.
+; Expected: "Game end: ... win" by 01000962 near frame 8962, with no "wait timed out".
+0 requirefile FBURIAL3.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+2250 fire TimeFreezeSpecial 122 117
+2250 strikeobj MODEV 198 198 2 all
+2280 forceshield NAPSYB2 200
+2280 forceshield STARDUSTBX 200
+2280 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2280 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2280 killhouse PS2_House 3 ARMR MODEV STARDUSTBX
+2280 killhouse PS3_House 3 ARMR MODEV STARDUSTBX
+2280 killhouse PS4_House 3 ARMR MODEV STARDUSTBX
+2340 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2340 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2400 forceshield NAPSYB2 200
+2400 forceshield STARDUSTBX 200
+2400 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2460 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2520 forceshield NAPSYB2 200
+2520 forceshield STARDUSTBX 200
+2580 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2580 produce FAREFN
+2610 fire TimeFreezeSpecial 137 114
+2640 forceshield NAPSYB2 200
+2640 forceshield STARDUSTBX 200
+2640 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2640 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2700 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2700 killhouse PsiCorps_House 3 ARMR MODEV STARDUSTBX
+2700 strikeobj MODEV 198 198 2 all
+2760 forceshield NAPSYB2 200
+2760 forceshield STARDUSTBX 200
+2760 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2820 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2880 forceshield NAPSYB2 200
+2880 forceshield STARDUSTBX 200
+2940 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+2970 fire TimeFreezeSpecial 147 125
+3000 forceshield NAPSYB2 200
+3000 forceshield STARDUSTBX 200
+3000 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3060 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3120 forceshield NAPSYB2 200
+3120 forceshield STARDUSTBX 200
+3120 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3150 strikeobj MODEV 198 198 2 all
+3180 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3180 place FATRAP
+3180 place FABARR
+3180 place FAREFN
+3180 place FAWEAP
+3180 place FAYARD
+3180 place FANANO
+3180 place FACYBR
+3180 place FACLDP
+3180 place FANANO_B
+3180 place FABARR_D
+3180 place FAHARB
+3180 place FAREPR
+3180 place FAELEV
+3180 place FABLST
+3240 forceshield NAPSYB2 200
+3240 forceshield STARDUSTBX 200
+3240 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3330 fire TimeFreezeSpecial 153 146
+3360 forceshield NAPSYB2 200
+3360 forceshield STARDUSTBX 200
+3360 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3480 forceshield NAPSYB2 200
+3480 forceshield STARDUSTBX 200
+3480 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3540 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3600 forceshield NAPSYB2 200
+3600 forceshield STARDUSTBX 200
+3600 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3600 strikeobj MODEV 198 198 2 all
+3690 fire TimeFreezeSpecial 166 161
+3720 forceshield NAPSYB2 200
+3720 forceshield STARDUSTBX 200
+3720 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3780 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3840 forceshield NAPSYB2 200
+3840 forceshield STARDUSTBX 200
+3840 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3900 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+3960 forceshield NAPSYB2 200
+3960 forceshield STARDUSTBX 200
+3960 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4020 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4050 fire TimeFreezeSpecial 178 128
+4050 strikeobj MODEV 198 198 2 all
+4080 forceshield NAPSYB2 200
+4080 forceshield STARDUSTBX 200
+4080 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4140 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4200 forceshield NAPSYB2 200
+4200 forceshield STARDUSTBX 200
+4200 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4260 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4320 forceshield NAPSYB2 200
+4320 forceshield STARDUSTBX 200
+4320 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4320 killhouse PS2_House 3 ARMR MODEV STARDUSTBX
+4380 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4410 fire TimeFreezeSpecial 188 138
+4440 forceshield NAPSYB2 200
+4440 forceshield STARDUSTBX 200
+4440 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4500 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4500 strikeobj MODEV 198 198 2 all
+4560 forceshield NAPSYB2 200
+4560 forceshield STARDUSTBX 200
+4560 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4620 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4680 forceshield NAPSYB2 200
+4680 forceshield STARDUSTBX 200
+4680 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4740 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4770 fire TimeFreezeSpecial 197 195
+4800 forceshield NAPSYB2 200
+4800 forceshield STARDUSTBX 200
+4800 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4860 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4920 forceshield NAPSYB2 200
+4920 forceshield STARDUSTBX 200
+4920 killhouse PS2_House 3 ARMR MODEV STARDUSTBX
+4920 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+4950 strikeobj MODEV 198 198 2 all
+4980 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+5040 forceshield NAPSYB2 200
+5040 forceshield STARDUSTBX 200
+5040 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+5100 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+5130 fire TimeFreezeSpecial 199 195
+5160 forceshield NAPSYB2 200
+5160 forceshield STARDUSTBX 200
+5160 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+5220 killhouse Headquaters_House 3 ARMR MODEV STARDUSTBX
+5221 waittrigger 01000683 3036
+5245 forceshield NAPSYB2 200
+5245 forceshield STARDUSTBX 200
+5245 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5305 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5365 forceshield NAPSYB2 200
+5365 forceshield STARDUSTBX 200
+5365 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5425 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5425 killhouse PS2_House 3 ARMR STARDUSTBX
+5455 fire TimeFreezeSpecial 201 193
+5485 forceshield NAPSYB2 200
+5485 forceshield STARDUSTBX 200
+5485 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5545 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5605 forceshield NAPSYB2 200
+5605 forceshield STARDUSTBX 200
+5605 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5665 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5725 forceshield NAPSYB2 200
+5725 forceshield STARDUSTBX 200
+5725 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5785 killhouse Headquaters_House 3 ARMR STARDUSTBX
+5815 fire TimeFreezeSpecial 201 194
+5845 forceshield NAPSYB2 200
+5845 forceshield STARDUSTBX 200
+5905 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+5905 strikeobj ARMR 191 188 2 all
+5965 forceshield NAPSYB2 200
+5965 forceshield STARDUSTBX 200
+5965 killhouse PS2_House 3 ARMR STARDUSTBX
+6025 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+6085 forceshield NAPSYB2 200
+6085 forceshield STARDUSTBX 200
+6085 killhouse PS2_House 3 ARMR STARDUSTBX
+6145 killhouse PS2_House 3 ARMR STARDUSTBX
+6175 fire TimeFreezeSpecial 197 192
+6205 forceshield NAPSYB2 200
+6205 forceshield STARDUSTBX 200
+6205 killhouse PS2_House 3 ARMR STARDUSTBX
+6265 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+6325 forceshield NAPSYB2 200
+6325 forceshield STARDUSTBX 200
+6325 killhouse PS2_House 3 ARMR STARDUSTBX
+6355 strikeobj ARMR 190 189 2 all
+6385 killhouse PS2_House 3 ARMR STARDUSTBX
+6385 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+6445 forceshield NAPSYB2 200
+6445 forceshield STARDUSTBX 200
+6505 killhouse PS2_House 3 ARMR STARDUSTBX
+6535 fire TimeFreezeSpecial 196 191
+6565 forceshield NAPSYB2 200
+6565 forceshield STARDUSTBX 200
+6565 killhouse PS2_House 3 ARMR STARDUSTBX
+6625 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+6685 forceshield NAPSYB2 200
+6685 forceshield STARDUSTBX 200
+6745 killhouse Headquaters_House 3 ARMR STARDUSTBX
+6745 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+6805 forceshield NAPSYB2 200
+6805 forceshield STARDUSTBX 200
+6805 strikeobj ARMR 191 189 2 all
+6895 fire TimeFreezeSpecial 196 191
+6925 forceshield NAPSYB2 200
+6925 forceshield STARDUSTBX 200
+7045 forceshield NAPSYB2 200
+7045 forceshield STARDUSTBX 200
+7045 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+7165 forceshield NAPSYB2 200
+7165 forceshield STARDUSTBX 200
+7255 fire TimeFreezeSpecial 196 189
+7255 strikeobj ARMR 191 189 2 all
+7285 forceshield NAPSYB2 200
+7285 forceshield STARDUSTBX 200
+7345 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+7405 forceshield NAPSYB2 200
+7405 forceshield STARDUSTBX 200
+7465 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+7525 forceshield NAPSYB2 200
+7525 forceshield STARDUSTBX 200
+7615 fire TimeFreezeSpecial 195 196
+7645 forceshield NAPSYB2 200
+7645 forceshield STARDUSTBX 200
+7705 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+7705 strikeobj ARMR 191 189 2 all
+7765 forceshield NAPSYB2 200
+7765 forceshield STARDUSTBX 200
+7825 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+7885 forceshield NAPSYB2 200
+7885 forceshield STARDUSTBX 200
+7975 fire TimeFreezeSpecial 195 192
+8005 forceshield NAPSYB2 200
+8005 forceshield STARDUSTBX 200
+8125 forceshield NAPSYB2 200
+8125 forceshield STARDUSTBX 200
+8125 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+8155 strikeobj ARMR 191 189 2 all
+8245 forceshield NAPSYB2 200
+8245 forceshield STARDUSTBX 200
+8335 fire TimeFreezeSpecial 193 193
+8365 forceshield NAPSYB2 200
+8365 forceshield STARDUSTBX 200
+8365 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+8485 forceshield NAPSYB2 200
+8485 forceshield STARDUSTBX 200
+8545 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+8605 forceshield NAPSYB2 200
+8605 forceshield STARDUSTBX 200
+8605 strikeobj ARMR 191 189 2 all
+8695 fire TimeFreezeSpecial 195 183
+8725 forceshield NAPSYB2 200
+8725 forceshield STARDUSTBX 200
+8785 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+8845 forceshield NAPSYB2 200
+8845 forceshield STARDUSTBX 200
+8905 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+8965 forceshield NAPSYB2 200
+8965 forceshield STARDUSTBX 200
+8965 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+9055 fire TimeFreezeSpecial 194 225
+9055 strikeobj ARMR 192 189 2 all
+9085 forceshield NAPSYB2 200
+9085 forceshield STARDUSTBX 200
+9085 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+9205 forceshield NAPSYB2 200
+9205 forceshield STARDUSTBX 200
+9325 forceshield NAPSYB2 200
+9325 forceshield STARDUSTBX 200
+9415 fire TimeFreezeSpecial 195 183
+9445 forceshield NAPSYB2 200
+9445 forceshield STARDUSTBX 200
+9505 strikeobj ARMR 192 189 2 all
+9565 forceshield NAPSYB2 200
+9565 forceshield STARDUSTBX 200
+9685 forceshield NAPSYB2 200
+9685 forceshield STARDUSTBX 200
+9775 fire TimeFreezeSpecial 195 184
+9805 forceshield NAPSYB2 200
+9805 forceshield STARDUSTBX 200
+9925 forceshield NAPSYB2 200
+9925 forceshield STARDUSTBX 200
+9955 strikeobj ARMR 192 189 2 all
+10045 forceshield NAPSYB2 200
+10045 forceshield STARDUSTBX 200
+10135 fire TimeFreezeSpecial 195 192
+10165 forceshield NAPSYB2 200
+10165 forceshield STARDUSTBX 200
+10285 forceshield NAPSYB2 200
+10285 forceshield STARDUSTBX 200
+10405 forceshield NAPSYB2 200
+10405 forceshield STARDUSTBX 200
+10405 strikeobj ARMR 192 189 2 all
+10495 fire TimeFreezeSpecial 195 192
+10525 forceshield NAPSYB2 200
+10525 forceshield STARDUSTBX 200
+10645 forceshield NAPSYB2 200
+10645 forceshield STARDUSTBX 200
+10765 forceshield NAPSYB2 200
+10765 forceshield STARDUSTBX 200
+10855 fire TimeFreezeSpecial 195 195
+10855 strikeobj ARMR 192 189 2 all
+10885 forceshield NAPSYB2 200
+10885 forceshield STARDUSTBX 200
+11005 forceshield NAPSYB2 200
+11005 forceshield STARDUSTBX 200
+11125 forceshield NAPSYB2 200
+11125 forceshield STARDUSTBX 200
+11215 fire TimeFreezeSpecial 195 195
+11245 forceshield NAPSYB2 200
+11245 forceshield STARDUSTBX 200
+11305 strikeobj ARMR 192 189 2 all
+11365 forceshield NAPSYB2 200
+11365 forceshield STARDUSTBX 200
+11485 forceshield NAPSYB2 200
+11485 forceshield STARDUSTBX 200
+11575 fire TimeFreezeSpecial 195 195
+11605 forceshield NAPSYB2 200
+11605 forceshield STARDUSTBX 200
+11725 forceshield NAPSYB2 200
+11725 forceshield STARDUSTBX 200
+11755 strikeobj ARMR 192 189 2 all
+11845 forceshield NAPSYB2 200
+11845 forceshield STARDUSTBX 200
+11935 fire TimeFreezeSpecial 195 195
+11965 forceshield NAPSYB2 200
+11965 forceshield STARDUSTBX 200
+12085 forceshield NAPSYB2 200
+12085 forceshield STARDUSTBX 200
+12205 forceshield NAPSYB2 200
+12205 forceshield STARDUSTBX 200
+12205 strikeobj ARMR 192 189 2 all
+12295 fire TimeFreezeSpecial 195 195
+12325 forceshield NAPSYB2 200
+12325 forceshield STARDUSTBX 200
+12445 forceshield NAPSYB2 200
+12445 forceshield STARDUSTBX 200
+12565 forceshield NAPSYB2 200
+12565 forceshield STARDUSTBX 200
+12655 fire TimeFreezeSpecial 195 196
+12655 strikeobj ARMR 192 189 2 all
+12685 forceshield NAPSYB2 200
+12685 forceshield STARDUSTBX 200
+12805 forceshield NAPSYB2 200
+12805 forceshield STARDUSTBX 200
+12925 forceshield NAPSYB2 200
+12925 forceshield STARDUSTBX 200
+13015 fire TimeFreezeSpecial 195 195
+13045 forceshield NAPSYB2 200
+13045 forceshield STARDUSTBX 200
+13105 strikeobj ARMR 192 189 2 all
+13165 forceshield NAPSYB2 200
+13165 forceshield STARDUSTBX 200
+13285 forceshield NAPSYB2 200
+13285 forceshield STARDUSTBX 200
+13375 fire TimeFreezeSpecial 195 195
+13405 forceshield NAPSYB2 200
+13405 forceshield STARDUSTBX 200
+13525 forceshield NAPSYB2 200
+13525 forceshield STARDUSTBX 200
+13555 strikeobj ARMR 192 189 2 all
+13645 forceshield NAPSYB2 200
+13645 forceshield STARDUSTBX 200
+13735 fire TimeFreezeSpecial 195 195
+13765 forceshield NAPSYB2 200
+13765 forceshield STARDUSTBX 200
+13885 forceshield NAPSYB2 200
+13885 forceshield STARDUSTBX 200
+14005 forceshield NAPSYB2 200
+14005 forceshield STARDUSTBX 200
+14005 strikeobj ARMR 192 189 2 all
+14095 fire TimeFreezeSpecial 195 195
+14125 forceshield NAPSYB2 200
+14125 forceshield STARDUSTBX 200
+14245 forceshield NAPSYB2 200
+14245 forceshield STARDUSTBX 200
+14365 forceshield NAPSYB2 200
+14365 forceshield STARDUSTBX 200
+14455 fire TimeFreezeSpecial 195 196
+14455 strikeobj ARMR 192 189 2 all
+14485 forceshield NAPSYB2 200
+14485 forceshield STARDUSTBX 200
+14605 forceshield NAPSYB2 200
+14605 forceshield STARDUSTBX 200
+14725 forceshield NAPSYB2 200
+14725 forceshield STARDUSTBX 200
+14815 fire TimeFreezeSpecial 195 196
+14845 forceshield NAPSYB2 200
+14845 forceshield STARDUSTBX 200
+14905 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+14905 strikeobj ARMR 192 189 2 all
+14965 forceshield NAPSYB2 200
+14965 forceshield STARDUSTBX 200
+15025 killhouse PsiCorps_House 3 ARMR STARDUSTBX
+15085 forceshield NAPSYB2 200
+15085 forceshield STARDUSTBX 200
+15086 waittrigger 01000940 3072
+15104 fire TimeFreezeSpecial 195 198
+15134 forceshield NAPSYB2 200
+15134 forceshield STARDUSTBX 200
+15135 waittrigger 01000950 3267
+15136 waittrigger 01000954 3300
+15137 waittrigger 01000958 3300
+15138 waittrigger 01000960 3225
+18138 quit

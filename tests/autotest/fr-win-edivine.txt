@@ -1,0 +1,1198 @@
+; Foehn Rising Special Op: DIVINE PUNISHMENT [EDIVINE] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-edivine.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map EDIVINE.MAP -Campaign -Width 640 -Height 480 -Seconds 1580 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: NAMISL, NAPSYA.
+; Expected: "Game end: ... win" by 01000565 near frame 55231, with no "wait timed out".
+0 requirefile EDIVINE.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+1 waittrigger 01000032 3210
+2 waittrigger 01000034 3300
+3 waittrigger 01000040 3300
+4 waittrigger 01000044 3330
+5 waittrigger 01000048 3240
+6 waittrigger 01000052 3360
+186 forceshield NAMISL 200
+186 forceshield NAPSYA 200
+186 killhouse Neutral_House 3 NAMISL NAPSYA
+187 waittrigger 01000056 3045
+262 forceshield NAMISL 200
+262 forceshield NAPSYA 200
+382 forceshield NAMISL 200
+382 forceshield NAPSYA 200
+502 forceshield NAMISL 200
+502 forceshield NAPSYA 200
+622 forceshield NAMISL 200
+622 forceshield NAPSYA 200
+742 forceshield NAMISL 200
+742 forceshield NAPSYA 200
+862 forceshield NAMISL 200
+862 forceshield NAPSYA 200
+982 forceshield NAMISL 200
+982 forceshield NAPSYA 200
+1102 forceshield NAMISL 200
+1102 forceshield NAPSYA 200
+1222 forceshield NAMISL 200
+1222 forceshield NAPSYA 200
+1282 strikeobj AMMOCRAT 172 162 2 all
+1342 forceshield NAMISL 200
+1342 forceshield NAPSYA 200
+1462 forceshield NAMISL 200
+1462 forceshield NAPSYA 200
+1582 forceshield NAMISL 200
+1582 forceshield NAPSYA 200
+1702 forceshield NAMISL 200
+1702 forceshield NAPSYA 200
+1732 strikeobj AMMOCRAT 172 162 2 all
+1822 forceshield NAMISL 200
+1822 forceshield NAPSYA 200
+1942 forceshield NAMISL 200
+1942 forceshield NAPSYA 200
+2062 forceshield NAMISL 200
+2062 forceshield NAPSYA 200
+2182 forceshield NAMISL 200
+2182 forceshield NAPSYA 200
+2182 strikeobj AMMOCRAT 172 162 2 all
+2302 forceshield NAMISL 200
+2302 forceshield NAPSYA 200
+2422 forceshield NAMISL 200
+2422 forceshield NAPSYA 200
+2542 forceshield NAMISL 200
+2542 forceshield NAPSYA 200
+2632 strikeobj AMMOCRAT 172 162 2 all
+2662 forceshield NAMISL 200
+2662 forceshield NAPSYA 200
+2782 forceshield NAMISL 200
+2782 forceshield NAPSYA 200
+2902 forceshield NAMISL 200
+2902 forceshield NAPSYA 200
+3022 forceshield NAMISL 200
+3022 forceshield NAPSYA 200
+3082 strikeobj AMMOCRAT 172 162 2 all
+3142 forceshield NAMISL 200
+3142 forceshield NAPSYA 200
+3262 forceshield NAMISL 200
+3262 forceshield NAPSYA 200
+3382 forceshield NAMISL 200
+3382 forceshield NAPSYA 200
+3502 forceshield NAMISL 200
+3502 forceshield NAPSYA 200
+3532 strikeobj AMMOCRAT 172 162 2 all
+3622 forceshield NAMISL 200
+3622 forceshield NAPSYA 200
+3742 forceshield NAMISL 200
+3742 forceshield NAPSYA 200
+3862 forceshield NAMISL 200
+3862 forceshield NAPSYA 200
+3982 forceshield NAMISL 200
+3982 forceshield NAPSYA 200
+3982 strikeobj AMMOCRAT 172 162 2 all
+4102 forceshield NAMISL 200
+4102 forceshield NAPSYA 200
+4222 forceshield NAMISL 200
+4222 forceshield NAPSYA 200
+4342 forceshield NAMISL 200
+4342 forceshield NAPSYA 200
+4342 strikeobj AMMOCRAT 171 155 2 all
+4462 forceshield NAMISL 200
+4462 forceshield NAPSYA 200
+4582 forceshield NAMISL 200
+4582 forceshield NAPSYA 200
+4702 forceshield NAMISL 200
+4702 forceshield NAPSYA 200
+4792 strikeobj AMMOCRAT 171 155 2 all
+4822 forceshield NAMISL 200
+4822 forceshield NAPSYA 200
+4942 forceshield NAMISL 200
+4942 forceshield NAPSYA 200
+5062 forceshield NAMISL 200
+5062 forceshield NAPSYA 200
+5182 forceshield NAMISL 200
+5182 forceshield NAPSYA 200
+5242 strikeobj AMMOCRAT 171 155 2 all
+5302 forceshield NAMISL 200
+5302 forceshield NAPSYA 200
+5422 forceshield NAMISL 200
+5422 forceshield NAPSYA 200
+5542 forceshield NAMISL 200
+5542 forceshield NAPSYA 200
+5662 forceshield NAMISL 200
+5662 forceshield NAPSYA 200
+5692 strikeobj AMMOCRAT 171 155 2 all
+5782 forceshield NAMISL 200
+5782 forceshield NAPSYA 200
+5902 forceshield NAMISL 200
+5902 forceshield NAPSYA 200
+6022 forceshield NAMISL 200
+6022 forceshield NAPSYA 200
+6142 forceshield NAMISL 200
+6142 forceshield NAPSYA 200
+6142 strikeobj AMMOCRAT 171 155 2 all
+6262 forceshield NAMISL 200
+6262 forceshield NAPSYA 200
+6382 forceshield NAMISL 200
+6382 forceshield NAPSYA 200
+6502 forceshield NAMISL 200
+6502 forceshield NAPSYA 200
+6502 strikeobj NAPSYB 145 221 2 all
+6622 forceshield NAMISL 200
+6622 forceshield NAPSYA 200
+6742 forceshield NAMISL 200
+6742 forceshield NAPSYA 200
+6862 forceshield NAMISL 200
+6862 forceshield NAPSYA 200
+6952 strikeobj NAPSYB 145 221 2 all
+6982 forceshield NAMISL 200
+6982 forceshield NAPSYA 200
+7102 forceshield NAMISL 200
+7102 forceshield NAPSYA 200
+7222 forceshield NAMISL 200
+7222 forceshield NAPSYA 200
+7342 forceshield NAMISL 200
+7342 forceshield NAPSYA 200
+7402 strikeobj NAPSYB 145 221 2 all
+7462 forceshield NAMISL 200
+7462 forceshield NAPSYA 200
+7582 forceshield NAMISL 200
+7582 forceshield NAPSYA 200
+7702 forceshield NAMISL 200
+7702 forceshield NAPSYA 200
+7822 forceshield NAMISL 200
+7822 forceshield NAPSYA 200
+7852 strikeobj NAPSYB 145 221 2 all
+7942 forceshield NAMISL 200
+7942 forceshield NAPSYA 200
+8062 forceshield NAMISL 200
+8062 forceshield NAPSYA 200
+8182 forceshield NAMISL 200
+8182 forceshield NAPSYA 200
+8302 forceshield NAMISL 200
+8302 forceshield NAPSYA 200
+8302 strikeobj NAPSYB 145 221 2 all
+8422 forceshield NAMISL 200
+8422 forceshield NAPSYA 200
+8542 forceshield NAMISL 200
+8542 forceshield NAPSYA 200
+8662 forceshield NAMISL 200
+8662 forceshield NAPSYA 200
+8752 strikeobj NAPSYB 145 221 2 all
+8782 forceshield NAMISL 200
+8782 forceshield NAPSYA 200
+8902 forceshield NAMISL 200
+8902 forceshield NAPSYA 200
+9022 forceshield NAMISL 200
+9022 forceshield NAPSYA 200
+9142 forceshield NAMISL 200
+9142 forceshield NAPSYA 200
+9202 strikeobj NAPSYB 145 221 2 all
+9262 forceshield NAMISL 200
+9262 forceshield NAPSYA 200
+9382 forceshield NAMISL 200
+9382 forceshield NAPSYA 200
+9502 forceshield NAMISL 200
+9502 forceshield NAPSYA 200
+9622 forceshield NAMISL 200
+9622 forceshield NAPSYA 200
+9742 forceshield NAMISL 200
+9742 forceshield NAPSYA 200
+9832 strikeobj NAPSYB 266 207 2 all
+9862 forceshield NAMISL 200
+9862 forceshield NAPSYA 200
+9982 forceshield NAMISL 200
+9982 forceshield NAPSYA 200
+10102 forceshield NAMISL 200
+10102 forceshield NAPSYA 200
+10222 forceshield NAMISL 200
+10222 forceshield NAPSYA 200
+10282 strikeobj NAPSYB 266 207 2 all
+10342 forceshield NAMISL 200
+10342 forceshield NAPSYA 200
+10462 forceshield NAMISL 200
+10462 forceshield NAPSYA 200
+10582 forceshield NAMISL 200
+10582 forceshield NAPSYA 200
+10702 forceshield NAMISL 200
+10702 forceshield NAPSYA 200
+10732 strikeobj NAPSYB 266 207 2 all
+10822 forceshield NAMISL 200
+10822 forceshield NAPSYA 200
+10942 forceshield NAMISL 200
+10942 forceshield NAPSYA 200
+11062 forceshield NAMISL 200
+11062 forceshield NAPSYA 200
+11063 waittrigger 01000134 3075
+11108 forceshield NAMISL 200
+11108 forceshield NAPSYA 200
+11108 killhouse Europeans_House 3 NAMISL NAPSYA
+11108 killhouse Guild3_House 3 NAMISL NAPSYA
+11168 killhouse Guild3_House 3 NAMISL NAPSYA
+11228 forceshield NAMISL 200
+11228 forceshield NAPSYA 200
+11228 killhouse Guild3_House 3 NAMISL NAPSYA
+11348 forceshield NAMISL 200
+11348 forceshield NAPSYA 200
+11468 forceshield NAMISL 200
+11468 forceshield NAPSYA 200
+11468 killhouse Guild3_House 3 NAMISL NAPSYA
+11588 forceshield NAMISL 200
+11588 forceshield NAPSYA 200
+11708 forceshield NAMISL 200
+11708 forceshield NAPSYA 200
+11828 forceshield NAMISL 200
+11828 forceshield NAPSYA 200
+11948 forceshield NAMISL 200
+11948 forceshield NAPSYA 200
+11949 waittrigger 01000136 3015
+11994 killhouse Guild3_House 3 NAMISL NAPSYA
+12054 forceshield NAMISL 200
+12054 forceshield NAPSYA 200
+12054 killhouse Guild3_House 3 NAMISL NAPSYA
+12114 killhouse Guild3_House 3 NAMISL NAPSYA
+12174 forceshield NAMISL 200
+12174 forceshield NAPSYA 200
+12174 killhouse Guild3_House 3 NAMISL NAPSYA
+12174 killhouse Europeans_House 3 NAMISL NAPSYA
+12234 killhouse Europeans_House 3 NAMISL NAPSYA
+12294 forceshield NAMISL 200
+12294 forceshield NAPSYA 200
+12294 killhouse Europeans_House 3 NAMISL NAPSYA
+12354 killhouse Europeans_House 3 NAMISL NAPSYA
+12414 forceshield NAMISL 200
+12414 forceshield NAPSYA 200
+12414 killhouse Europeans_House 3 NAMISL NAPSYA
+12474 killhouse Europeans_House 3 NAMISL NAPSYA
+12534 forceshield NAMISL 200
+12534 forceshield NAPSYA 200
+12594 killhouse Europeans_House 3 NAMISL NAPSYA
+12654 forceshield NAMISL 200
+12654 forceshield NAPSYA 200
+12654 killhouse Europeans_House 3 NAMISL NAPSYA
+12714 killhouse Europeans_House 3 NAMISL NAPSYA
+12774 forceshield NAMISL 200
+12774 forceshield NAPSYA 200
+12774 killhouse Europeans_House 3 NAMISL NAPSYA
+12834 killhouse Europeans_House 3 NAMISL NAPSYA
+12894 forceshield NAMISL 200
+12894 forceshield NAPSYA 200
+13014 forceshield NAMISL 200
+13014 forceshield NAPSYA 200
+13134 forceshield NAMISL 200
+13134 forceshield NAPSYA 200
+13135 waittrigger 01000138 3015
+13180 killhouse Guild3_House 3 NAMISL NAPSYA
+13240 forceshield NAMISL 200
+13240 forceshield NAPSYA 200
+13240 killhouse Guild3_House 3 NAMISL NAPSYA
+13300 killhouse Guild3_House 3 NAMISL NAPSYA
+13360 forceshield NAMISL 200
+13360 forceshield NAPSYA 200
+13360 killhouse Guild3_House 3 NAMISL NAPSYA
+13480 forceshield NAMISL 200
+13480 forceshield NAPSYA 200
+13540 killhouse Europeans_House 3 NAMISL NAPSYA
+13600 forceshield NAMISL 200
+13600 forceshield NAPSYA 200
+13720 forceshield NAMISL 200
+13720 forceshield NAPSYA 200
+13840 forceshield NAMISL 200
+13840 forceshield NAPSYA 200
+13960 forceshield NAMISL 200
+13960 forceshield NAPSYA 200
+14080 forceshield NAMISL 200
+14080 forceshield NAPSYA 200
+14140 strikeobj YAROCK 215 257 2 all
+14200 forceshield NAMISL 200
+14200 forceshield NAPSYA 200
+14320 forceshield NAMISL 200
+14320 forceshield NAPSYA 200
+14440 forceshield NAMISL 200
+14440 forceshield NAPSYA 200
+14560 forceshield NAMISL 200
+14560 forceshield NAPSYA 200
+14590 strikeobj YAROCK 215 257 2 all
+14680 forceshield NAMISL 200
+14680 forceshield NAPSYA 200
+14800 forceshield NAMISL 200
+14800 forceshield NAPSYA 200
+14920 forceshield NAMISL 200
+14920 forceshield NAPSYA 200
+14921 waittrigger 01000140 3015
+14966 killhouse Guild3_House 3 NAMISL NAPSYA
+15026 forceshield NAMISL 200
+15026 forceshield NAPSYA 200
+15026 killhouse Guild3_House 3 NAMISL NAPSYA
+15086 killhouse Guild3_House 3 NAMISL NAPSYA
+15146 forceshield NAMISL 200
+15146 forceshield NAPSYA 200
+15146 killhouse Guild3_House 3 NAMISL NAPSYA
+15266 forceshield NAMISL 200
+15266 forceshield NAPSYA 200
+15386 forceshield NAMISL 200
+15386 forceshield NAPSYA 200
+15506 forceshield NAMISL 200
+15506 forceshield NAPSYA 200
+15626 forceshield NAMISL 200
+15626 forceshield NAPSYA 200
+15746 forceshield NAMISL 200
+15746 forceshield NAPSYA 200
+15747 waittrigger 01000142 3075
+15792 forceshield NAMISL 200
+15792 forceshield NAPSYA 200
+15792 killhouse Guild3_House 3 NAMISL NAPSYA
+15912 forceshield NAMISL 200
+15912 forceshield NAPSYA 200
+16032 forceshield NAMISL 200
+16032 forceshield NAPSYA 200
+16152 forceshield NAMISL 200
+16152 forceshield NAPSYA 200
+16272 forceshield NAMISL 200
+16272 forceshield NAPSYA 200
+16392 forceshield NAMISL 200
+16392 forceshield NAPSYA 200
+16512 forceshield NAMISL 200
+16512 forceshield NAPSYA 200
+16632 forceshield NAMISL 200
+16632 forceshield NAPSYA 200
+16752 forceshield NAMISL 200
+16752 forceshield NAPSYA 200
+16752 strikeobj YAROCK 215 257 2 all
+16872 forceshield NAMISL 200
+16872 forceshield NAPSYA 200
+16992 forceshield NAMISL 200
+16992 forceshield NAPSYA 200
+17112 forceshield NAMISL 200
+17112 forceshield NAPSYA 200
+17232 forceshield NAMISL 200
+17232 forceshield NAPSYA 200
+17352 forceshield NAMISL 200
+17352 forceshield NAPSYA 200
+17382 strikeobj YAROCK 258 199 2 all
+17472 forceshield NAMISL 200
+17472 forceshield NAPSYA 200
+17592 forceshield NAMISL 200
+17592 forceshield NAPSYA 200
+17712 forceshield NAMISL 200
+17712 forceshield NAPSYA 200
+17832 forceshield NAMISL 200
+17832 forceshield NAPSYA 200
+17832 strikeobj YAROCK 258 199 2 all
+17952 forceshield NAMISL 200
+17952 forceshield NAPSYA 200
+18072 forceshield NAMISL 200
+18072 forceshield NAPSYA 200
+18192 forceshield NAMISL 200
+18192 forceshield NAPSYA 200
+18282 strikeobj YAROCK 258 199 2 all
+18312 forceshield NAMISL 200
+18312 forceshield NAPSYA 200
+18432 forceshield NAMISL 200
+18432 forceshield NAPSYA 200
+18552 forceshield NAMISL 200
+18552 forceshield NAPSYA 200
+18672 forceshield NAMISL 200
+18672 forceshield NAPSYA 200
+18732 strikeobj YAROCK 258 199 2 all
+18792 forceshield NAMISL 200
+18792 forceshield NAPSYA 200
+18912 forceshield NAMISL 200
+18912 forceshield NAPSYA 200
+19032 forceshield NAMISL 200
+19032 forceshield NAPSYA 200
+19152 forceshield NAMISL 200
+19152 forceshield NAPSYA 200
+19182 strikeobj YAROCK 258 199 2 all
+19272 forceshield NAMISL 200
+19272 forceshield NAPSYA 200
+19332 killhouse Guild2_House 3 NAMISL NAPSYA
+19392 forceshield NAMISL 200
+19392 forceshield NAPSYA 200
+19392 killhouse Guild2_House 3 NAMISL NAPSYA
+19512 forceshield NAMISL 200
+19512 forceshield NAPSYA 200
+19632 forceshield NAMISL 200
+19632 forceshield NAPSYA 200
+19632 strikeobj YAROCK 258 199 2 all
+19752 forceshield NAMISL 200
+19752 forceshield NAPSYA 200
+19872 forceshield NAMISL 200
+19872 forceshield NAPSYA 200
+19992 forceshield NAMISL 200
+19992 forceshield NAPSYA 200
+20082 strikeobj YAROCK 258 199 2 all
+20112 forceshield NAMISL 200
+20112 forceshield NAPSYA 200
+20232 forceshield NAMISL 200
+20232 forceshield NAPSYA 200
+20233 waittrigger 01000144 3015
+20278 killhouse Guild3_House 3 NAMISL NAPSYA
+20338 forceshield NAMISL 200
+20338 forceshield NAPSYA 200
+20458 forceshield NAMISL 200
+20458 forceshield NAPSYA 200
+20578 forceshield NAMISL 200
+20578 forceshield NAPSYA 200
+20698 forceshield NAMISL 200
+20698 forceshield NAPSYA 200
+20818 forceshield NAMISL 200
+20818 forceshield NAPSYA 200
+20938 forceshield NAMISL 200
+20938 forceshield NAPSYA 200
+21058 forceshield NAMISL 200
+21058 forceshield NAPSYA 200
+21059 waittrigger 01000146 3075
+21104 forceshield NAMISL 200
+21104 forceshield NAPSYA 200
+21104 killhouse Guild3_House 3 NAMISL NAPSYA
+21224 forceshield NAMISL 200
+21224 forceshield NAPSYA 200
+21344 forceshield NAMISL 200
+21344 forceshield NAPSYA 200
+21464 forceshield NAMISL 200
+21464 forceshield NAPSYA 200
+21584 forceshield NAMISL 200
+21584 forceshield NAPSYA 200
+21704 forceshield NAMISL 200
+21704 forceshield NAPSYA 200
+21824 forceshield NAMISL 200
+21824 forceshield NAPSYA 200
+21944 forceshield NAMISL 200
+21944 forceshield NAPSYA 200
+22064 forceshield NAMISL 200
+22064 forceshield NAPSYA 200
+22184 forceshield NAMISL 200
+22184 forceshield NAPSYA 200
+22185 waittrigger 01000148 3075
+22230 forceshield NAMISL 200
+22230 forceshield NAPSYA 200
+22230 killhouse Guild3_House 3 NAMISL NAPSYA
+22350 forceshield NAMISL 200
+22350 forceshield NAPSYA 200
+22470 forceshield NAMISL 200
+22470 forceshield NAPSYA 200
+22590 forceshield NAMISL 200
+22590 forceshield NAPSYA 200
+22710 forceshield NAMISL 200
+22710 forceshield NAPSYA 200
+22830 forceshield NAMISL 200
+22830 forceshield NAPSYA 200
+22950 forceshield NAMISL 200
+22950 forceshield NAPSYA 200
+23070 forceshield NAMISL 200
+23070 forceshield NAPSYA 200
+23190 forceshield NAMISL 200
+23190 forceshield NAPSYA 200
+23310 forceshield NAMISL 200
+23310 forceshield NAPSYA 200
+23430 forceshield NAMISL 200
+23430 forceshield NAPSYA 200
+23430 strikeobj NAPSYB 266 207 2 all
+23550 forceshield NAMISL 200
+23550 forceshield NAPSYA 200
+23670 forceshield NAMISL 200
+23670 forceshield NAPSYA 200
+23790 forceshield NAMISL 200
+23790 forceshield NAPSYA 200
+23880 strikeobj NAPSYB 266 207 2 all
+23910 forceshield NAMISL 200
+23910 forceshield NAPSYA 200
+23911 waittrigger 01000150 3075
+23956 forceshield NAMISL 200
+23956 forceshield NAPSYA 200
+23956 killhouse Guild3_House 3 NAMISL NAPSYA
+24076 forceshield NAMISL 200
+24076 forceshield NAPSYA 200
+24196 forceshield NAMISL 200
+24196 forceshield NAPSYA 200
+24316 forceshield NAMISL 200
+24316 forceshield NAPSYA 200
+24436 forceshield NAMISL 200
+24436 forceshield NAPSYA 200
+24556 forceshield NAMISL 200
+24556 forceshield NAPSYA 200
+24676 forceshield NAMISL 200
+24676 forceshield NAPSYA 200
+24796 forceshield NAMISL 200
+24796 forceshield NAPSYA 200
+24797 waittrigger 01000152 3015
+24842 killhouse Guild3_House 3 NAMISL NAPSYA
+24902 forceshield NAMISL 200
+24902 forceshield NAPSYA 200
+25022 forceshield NAMISL 200
+25022 forceshield NAPSYA 200
+25142 forceshield NAMISL 200
+25142 forceshield NAPSYA 200
+25262 forceshield NAMISL 200
+25262 forceshield NAPSYA 200
+25382 forceshield NAMISL 200
+25382 forceshield NAPSYA 200
+25502 forceshield NAMISL 200
+25502 forceshield NAPSYA 200
+25622 forceshield NAMISL 200
+25622 forceshield NAPSYA 200
+25742 forceshield NAMISL 200
+25742 forceshield NAPSYA 200
+25862 forceshield NAMISL 200
+25862 forceshield NAPSYA 200
+25862 strikeobj YAROCK 215 257 2 all
+25982 forceshield NAMISL 200
+25982 forceshield NAPSYA 200
+26102 forceshield NAMISL 200
+26102 forceshield NAPSYA 200
+26222 forceshield NAMISL 200
+26222 forceshield NAPSYA 200
+26312 strikeobj YAROCK 215 257 2 all
+26342 forceshield NAMISL 200
+26342 forceshield NAPSYA 200
+26462 forceshield NAMISL 200
+26462 forceshield NAPSYA 200
+26582 forceshield NAMISL 200
+26582 forceshield NAPSYA 200
+26702 forceshield NAMISL 200
+26702 forceshield NAPSYA 200
+26762 strikeobj YAROCK 215 257 2 all
+26822 forceshield NAMISL 200
+26822 forceshield NAPSYA 200
+26942 forceshield NAMISL 200
+26942 forceshield NAPSYA 200
+27062 forceshield NAMISL 200
+27062 forceshield NAPSYA 200
+27182 forceshield NAMISL 200
+27182 forceshield NAPSYA 200
+27212 strikeobj YAROCK 215 257 2 all
+27302 forceshield NAMISL 200
+27302 forceshield NAPSYA 200
+27422 forceshield NAMISL 200
+27422 forceshield NAPSYA 200
+27542 forceshield NAMISL 200
+27542 forceshield NAPSYA 200
+27662 forceshield NAMISL 200
+27662 forceshield NAPSYA 200
+27662 strikeobj YAROCK 215 257 2 all
+27782 forceshield NAMISL 200
+27782 forceshield NAPSYA 200
+27902 forceshield NAMISL 200
+27902 forceshield NAPSYA 200
+28022 forceshield NAMISL 200
+28022 forceshield NAPSYA 200
+28022 strikeobj NAPSYB 145 221 2 all
+28142 forceshield NAMISL 200
+28142 forceshield NAPSYA 200
+28262 forceshield NAMISL 200
+28262 forceshield NAPSYA 200
+28382 forceshield NAMISL 200
+28382 forceshield NAPSYA 200
+28472 strikeobj NAPSYB 145 221 2 all
+28502 forceshield NAMISL 200
+28502 forceshield NAPSYA 200
+28622 forceshield NAMISL 200
+28622 forceshield NAPSYA 200
+28742 forceshield NAMISL 200
+28742 forceshield NAPSYA 200
+28862 forceshield NAMISL 200
+28862 forceshield NAPSYA 200
+28922 strikeobj NAPSYB 145 221 2 all
+28982 forceshield NAMISL 200
+28982 forceshield NAPSYA 200
+29102 forceshield NAMISL 200
+29102 forceshield NAPSYA 200
+29222 forceshield NAMISL 200
+29222 forceshield NAPSYA 200
+29223 waittrigger 01000166 3075
+29268 forceshield NAMISL 200
+29268 forceshield NAPSYA 200
+29268 killhouse Guild3_House 3 NAMISL NAPSYA
+29388 forceshield NAMISL 200
+29388 forceshield NAPSYA 200
+29508 forceshield NAMISL 200
+29508 forceshield NAPSYA 200
+29508 killhouse Guild2_House 3 NAMISL NAPSYA
+29568 killhouse Guild2_House 3 NAMISL NAPSYA
+29628 forceshield NAMISL 200
+29628 forceshield NAPSYA 200
+29748 forceshield NAMISL 200
+29748 forceshield NAPSYA 200
+29868 forceshield NAMISL 200
+29868 forceshield NAPSYA 200
+29988 forceshield NAMISL 200
+29988 forceshield NAPSYA 200
+30108 forceshield NAMISL 200
+30108 forceshield NAPSYA 200
+30228 forceshield NAMISL 200
+30228 forceshield NAPSYA 200
+30348 forceshield NAMISL 200
+30348 forceshield NAPSYA 200
+30468 forceshield NAMISL 200
+30468 forceshield NAPSYA 200
+30588 forceshield NAMISL 200
+30588 forceshield NAPSYA 200
+30708 forceshield NAMISL 200
+30708 forceshield NAPSYA 200
+30828 forceshield NAMISL 200
+30828 forceshield NAPSYA 200
+30948 forceshield NAMISL 200
+30948 forceshield NAPSYA 200
+31068 forceshield NAMISL 200
+31068 forceshield NAPSYA 200
+31068 killhouse Guild1_House 3 NAMISL NAPSYA
+31128 killhouse Guild1_House 3 NAMISL NAPSYA
+31188 forceshield NAMISL 200
+31188 forceshield NAPSYA 200
+31308 forceshield NAMISL 200
+31308 forceshield NAPSYA 200
+31428 forceshield NAMISL 200
+31428 forceshield NAPSYA 200
+31548 forceshield NAMISL 200
+31548 forceshield NAPSYA 200
+31668 forceshield NAMISL 200
+31668 forceshield NAPSYA 200
+31788 forceshield NAMISL 200
+31788 forceshield NAPSYA 200
+31908 forceshield NAMISL 200
+31908 forceshield NAPSYA 200
+32028 forceshield NAMISL 200
+32028 forceshield NAPSYA 200
+32148 forceshield NAMISL 200
+32148 forceshield NAPSYA 200
+32148 killhouse Guild2_House 3 NAMISL NAPSYA
+32208 killhouse Guild2_House 3 NAMISL NAPSYA
+32268 forceshield NAMISL 200
+32268 forceshield NAPSYA 200
+32388 forceshield NAMISL 200
+32388 forceshield NAPSYA 200
+32508 forceshield NAMISL 200
+32508 forceshield NAPSYA 200
+32628 forceshield NAMISL 200
+32628 forceshield NAPSYA 200
+32748 forceshield NAMISL 200
+32748 forceshield NAPSYA 200
+32868 forceshield NAMISL 200
+32868 forceshield NAPSYA 200
+32868 killhouse Guild1_House 3 NAMISL NAPSYA
+32988 forceshield NAMISL 200
+32988 forceshield NAPSYA 200
+33108 forceshield NAMISL 200
+33108 forceshield NAPSYA 200
+33228 forceshield NAMISL 200
+33228 forceshield NAPSYA 200
+33348 forceshield NAMISL 200
+33348 forceshield NAPSYA 200
+33468 forceshield NAMISL 200
+33468 forceshield NAPSYA 200
+33588 forceshield NAMISL 200
+33588 forceshield NAPSYA 200
+33708 forceshield NAMISL 200
+33708 forceshield NAPSYA 200
+33828 forceshield NAMISL 200
+33828 forceshield NAPSYA 200
+33948 forceshield NAMISL 200
+33948 forceshield NAPSYA 200
+33978 strikeobj YAROCK 258 199 2 all
+34068 forceshield NAMISL 200
+34068 forceshield NAPSYA 200
+34188 forceshield NAMISL 200
+34188 forceshield NAPSYA 200
+34308 forceshield NAMISL 200
+34308 forceshield NAPSYA 200
+34428 forceshield NAMISL 200
+34428 forceshield NAPSYA 200
+34428 strikeobj YAROCK 258 199 2 all
+34548 forceshield NAMISL 200
+34548 forceshield NAPSYA 200
+34668 forceshield NAMISL 200
+34668 forceshield NAPSYA 200
+34668 killhouse Guild1_House 3 NAMISL NAPSYA
+34788 forceshield NAMISL 200
+34788 forceshield NAPSYA 200
+34788 killhouse Guild2_House 3 NAMISL NAPSYA
+34848 killhouse Guild2_House 3 NAMISL NAPSYA
+34878 strikeobj YAROCK 258 199 2 all
+34908 forceshield NAMISL 200
+34908 forceshield NAPSYA 200
+35028 forceshield NAMISL 200
+35028 forceshield NAPSYA 200
+35148 forceshield NAMISL 200
+35148 forceshield NAPSYA 200
+35268 forceshield NAMISL 200
+35268 forceshield NAPSYA 200
+35328 strikeobj YAROCK 258 199 2 all
+35388 forceshield NAMISL 200
+35388 forceshield NAPSYA 200
+35508 forceshield NAMISL 200
+35508 forceshield NAPSYA 200
+35628 forceshield NAMISL 200
+35628 forceshield NAPSYA 200
+35748 forceshield NAMISL 200
+35748 forceshield NAPSYA 200
+35778 strikeobj YAROCK 258 199 2 all
+35868 forceshield NAMISL 200
+35868 forceshield NAPSYA 200
+35988 forceshield NAMISL 200
+35988 forceshield NAPSYA 200
+36108 forceshield NAMISL 200
+36108 forceshield NAPSYA 200
+36228 forceshield NAMISL 200
+36228 forceshield NAPSYA 200
+36348 forceshield NAMISL 200
+36348 forceshield NAPSYA 200
+36468 forceshield NAMISL 200
+36468 forceshield NAPSYA 200
+36468 killhouse Guild1_House 3 NAMISL NAPSYA
+36588 forceshield NAMISL 200
+36588 forceshield NAPSYA 200
+36708 forceshield NAMISL 200
+36708 forceshield NAPSYA 200
+36768 strikeobj NAPSYB 266 207 2 all
+36828 forceshield NAMISL 200
+36828 forceshield NAPSYA 200
+36948 forceshield NAMISL 200
+36948 forceshield NAPSYA 200
+37068 forceshield NAMISL 200
+37068 forceshield NAPSYA 200
+37188 forceshield NAMISL 200
+37188 forceshield NAPSYA 200
+37218 strikeobj NAPSYB 266 207 2 all
+37308 forceshield NAMISL 200
+37308 forceshield NAPSYA 200
+37428 forceshield NAMISL 200
+37428 forceshield NAPSYA 200
+37428 killhouse Guild2_House 3 NAMISL NAPSYA
+37548 forceshield NAMISL 200
+37548 forceshield NAPSYA 200
+37668 forceshield NAMISL 200
+37668 forceshield NAPSYA 200
+37668 strikeobj NAPSYB 266 207 2 all
+37788 forceshield NAMISL 200
+37788 forceshield NAPSYA 200
+37908 forceshield NAMISL 200
+37908 forceshield NAPSYA 200
+38028 forceshield NAMISL 200
+38028 forceshield NAPSYA 200
+38118 strikeobj NAPSYB 266 207 2 all
+38148 forceshield NAMISL 200
+38148 forceshield NAPSYA 200
+38149 waittrigger 01000090 3075
+38194 forceshield NAMISL 200
+38194 forceshield NAPSYA 200
+38194 killhouse Guild3_House 3 NAMISL NAPSYA
+38194 killhouse Guild1_House 3 NAMISL NAPSYA
+38254 killhouse Guild3_House 3 NAMISL NAPSYA
+38254 killhouse Guild1_House 3 NAMISL NAPSYA
+38314 forceshield NAMISL 200
+38314 forceshield NAPSYA 200
+38314 killhouse Guild3_House 3 NAMISL NAPSYA
+38314 killhouse Guild1_House 3 NAMISL NAPSYA
+38374 killhouse Guild3_House 3 NAMISL NAPSYA
+38434 forceshield NAMISL 200
+38434 forceshield NAPSYA 200
+38434 killhouse Guild3_House 3 NAMISL NAPSYA
+38494 killhouse Guild3_House 3 NAMISL NAPSYA
+38554 forceshield NAMISL 200
+38554 forceshield NAPSYA 200
+38554 killhouse Guild1_House 3 NAMISL NAPSYA
+38674 forceshield NAMISL 200
+38674 forceshield NAPSYA 200
+38674 killhouse Guild1_House 3 NAMISL NAPSYA
+38734 killhouse Guild1_House 3 NAMISL NAPSYA
+38794 forceshield NAMISL 200
+38794 forceshield NAPSYA 200
+38794 killhouse Guild3_House 3 NAMISL NAPSYA
+38914 forceshield NAMISL 200
+38914 forceshield NAPSYA 200
+38914 killhouse Guild3_House 3 NAMISL NAPSYA
+38974 killhouse Guild3_House 3 NAMISL NAPSYA
+39034 forceshield NAMISL 200
+39034 forceshield NAPSYA 200
+39034 killhouse Guild3_House 3 NAMISL NAPSYA
+39094 killhouse Guild1_House 3 NAMISL NAPSYA
+39095 waittrigger 01000094 3030
+39125 forceshield NAMISL 200
+39125 forceshield NAPSYA 200
+39185 killhouse Guild1_House 3 NAMISL NAPSYA
+39245 forceshield NAMISL 200
+39245 forceshield NAPSYA 200
+39305 killhouse Guild1_House 3 NAMISL NAPSYA
+39305 killhouse Europeans_House 3 NAMISL NAPSYA
+39306 waittrigger 01000313 3016
+39350 forceshield NAMISL 200
+39350 forceshield NAPSYA 200
+39350 killhouse Europeans_House 3 NAMISL NAPSYA
+39410 killhouse Europeans_House 3 NAMISL NAPSYA
+39410 killhouse Guild3_House 3 NAMISL NAPSYA
+39470 forceshield NAMISL 200
+39470 forceshield NAPSYA 200
+39470 killhouse Europeans_House 3 NAMISL NAPSYA
+39470 killhouse Guild3_House 3 NAMISL NAPSYA
+39530 killhouse Europeans_House 3 NAMISL NAPSYA
+39530 killhouse Guild3_House 3 NAMISL NAPSYA
+39590 forceshield NAMISL 200
+39590 forceshield NAPSYA 200
+39590 killhouse Guild3_House 3 NAMISL NAPSYA
+39650 killhouse Europeans_House 3 NAMISL NAPSYA
+39650 killhouse Guild3_House 3 NAMISL NAPSYA
+39710 forceshield NAMISL 200
+39710 forceshield NAPSYA 200
+39710 killhouse Europeans_House 3 NAMISL NAPSYA
+39770 killhouse Guild2_House 3 NAMISL NAPSYA
+39830 forceshield NAMISL 200
+39830 forceshield NAPSYA 200
+39830 killhouse Europeans_House 3 NAMISL NAPSYA
+39890 killhouse Europeans_House 3 NAMISL NAPSYA
+39891 waittrigger 01000317 3016
+39935 forceshield NAMISL 200
+39935 forceshield NAPSYA 200
+39935 killhouse Europeans_House 3 NAMISL NAPSYA
+39995 killhouse Europeans_House 3 NAMISL NAPSYA
+40055 forceshield NAMISL 200
+40055 forceshield NAPSYA 200
+40055 killhouse Europeans_House 3 NAMISL NAPSYA
+40115 killhouse Europeans_House 3 NAMISL NAPSYA
+40175 forceshield NAMISL 200
+40175 forceshield NAPSYA 200
+40175 killhouse Europeans_House 3 NAMISL NAPSYA
+40295 forceshield NAMISL 200
+40295 forceshield NAPSYA 200
+40415 forceshield NAMISL 200
+40415 forceshield NAPSYA 200
+40475 killhouse Europeans_House 3 NAMISL NAPSYA
+40535 forceshield NAMISL 200
+40535 forceshield NAPSYA 200
+40535 killhouse Europeans_House 3 NAMISL NAPSYA
+40595 killhouse Europeans_House 3 NAMISL NAPSYA
+40595 killhouse Guild3_House 3 NAMISL NAPSYA
+40655 forceshield NAMISL 200
+40655 forceshield NAPSYA 200
+40655 killhouse Europeans_House 3 NAMISL NAPSYA
+40715 killhouse Europeans_House 3 NAMISL NAPSYA
+40775 forceshield NAMISL 200
+40775 forceshield NAPSYA 200
+40895 forceshield NAMISL 200
+40895 forceshield NAPSYA 200
+40895 killhouse Europeans_House 3 NAMISL NAPSYA
+41015 forceshield NAMISL 200
+41015 forceshield NAPSYA 200
+41075 killhouse Europeans_House 3 NAMISL NAPSYA
+41135 forceshield NAMISL 200
+41135 forceshield NAPSYA 200
+41135 killhouse Europeans_House 3 NAMISL NAPSYA
+41195 killhouse Europeans_House 3 NAMISL NAPSYA
+41195 killhouse Guild3_House 3 NAMISL NAPSYA
+41195 killhouse Guild2_House 3 NAMISL NAPSYA
+41255 forceshield NAMISL 200
+41255 forceshield NAPSYA 200
+41255 killhouse Europeans_House 3 NAMISL NAPSYA
+41255 killhouse Guild3_House 3 NAMISL NAPSYA
+41255 killhouse Guild2_House 3 NAMISL NAPSYA
+41315 killhouse Europeans_House 3 NAMISL NAPSYA
+41315 killhouse Guild3_House 3 NAMISL NAPSYA
+41315 killhouse Guild2_House 3 NAMISL NAPSYA
+41375 forceshield NAMISL 200
+41375 forceshield NAPSYA 200
+41375 killhouse Guild3_House 3 NAMISL NAPSYA
+41435 killhouse Guild3_House 3 NAMISL NAPSYA
+41495 forceshield NAMISL 200
+41495 forceshield NAPSYA 200
+41495 killhouse Europeans_House 3 NAMISL NAPSYA
+41555 killhouse Europeans_House 3 NAMISL NAPSYA
+41615 forceshield NAMISL 200
+41615 forceshield NAPSYA 200
+41675 killhouse Guild3_House 3 NAMISL NAPSYA
+41735 forceshield NAMISL 200
+41735 forceshield NAPSYA 200
+41735 killhouse Guild3_House 3 NAMISL NAPSYA
+41735 killhouse Europeans_House 3 NAMISL NAPSYA
+41795 killhouse Europeans_House 3 NAMISL NAPSYA
+41795 killhouse Guild3_House 3 NAMISL NAPSYA
+41855 forceshield NAMISL 200
+41855 forceshield NAPSYA 200
+41855 killhouse Guild3_House 3 NAMISL NAPSYA
+41855 killhouse Europeans_House 3 NAMISL NAPSYA
+41915 killhouse Europeans_House 3 NAMISL NAPSYA
+41915 killhouse Guild2_House 3 NAMISL NAPSYA
+41975 forceshield NAMISL 200
+41975 forceshield NAPSYA 200
+42095 forceshield NAMISL 200
+42095 forceshield NAPSYA 200
+42215 forceshield NAMISL 200
+42215 forceshield NAPSYA 200
+42215 killhouse Guild3_House 3 NAMISL NAPSYA
+42335 forceshield NAMISL 200
+42335 forceshield NAPSYA 200
+42395 killhouse Europeans_House 3 NAMISL NAPSYA
+42395 killhouse Guild2_House 3 NAMISL NAPSYA
+42455 forceshield NAMISL 200
+42455 forceshield NAPSYA 200
+42575 forceshield NAMISL 200
+42575 forceshield NAPSYA 200
+42575 killhouse Europeans_House 3 NAMISL NAPSYA
+42635 killhouse Guild2_House 3 NAMISL NAPSYA
+42695 forceshield NAMISL 200
+42695 forceshield NAPSYA 200
+42815 forceshield NAMISL 200
+42815 forceshield NAPSYA 200
+42875 killhouse Guild2_House 3 NAMISL NAPSYA
+42935 forceshield NAMISL 200
+42935 forceshield NAPSYA 200
+42935 killhouse Guild2_House 3 NAMISL NAPSYA
+42935 killhouse Guild3_House 3 NAMISL NAPSYA
+42995 killhouse Europeans_House 3 NAMISL NAPSYA
+42995 killhouse Guild3_House 3 NAMISL NAPSYA
+43055 forceshield NAMISL 200
+43055 forceshield NAPSYA 200
+43055 killhouse Guild3_House 3 NAMISL NAPSYA
+43115 killhouse Guild3_House 3 NAMISL NAPSYA
+43175 forceshield NAMISL 200
+43175 forceshield NAPSYA 200
+43175 killhouse Europeans_House 3 NAMISL NAPSYA
+43175 killhouse Guild3_House 3 NAMISL NAPSYA
+43235 killhouse Guild3_House 3 NAMISL NAPSYA
+43295 forceshield NAMISL 200
+43295 forceshield NAPSYA 200
+43415 forceshield NAMISL 200
+43415 forceshield NAPSYA 200
+43535 forceshield NAMISL 200
+43535 forceshield NAPSYA 200
+43655 forceshield NAMISL 200
+43655 forceshield NAPSYA 200
+43775 forceshield NAMISL 200
+43775 forceshield NAPSYA 200
+43895 forceshield NAMISL 200
+43895 forceshield NAPSYA 200
+43955 killhouse Guild3_House 3 NAMISL NAPSYA
+44015 forceshield NAMISL 200
+44015 forceshield NAPSYA 200
+44015 killhouse Guild3_House 3 NAMISL NAPSYA
+44075 killhouse Guild3_House 3 NAMISL NAPSYA
+44135 forceshield NAMISL 200
+44135 forceshield NAPSYA 200
+44135 killhouse Guild3_House 3 NAMISL NAPSYA
+44195 killhouse Guild2_House 3 NAMISL NAPSYA
+44255 forceshield NAMISL 200
+44255 forceshield NAPSYA 200
+44255 killhouse Guild2_House 3 NAMISL NAPSYA
+44315 killhouse Guild2_House 3 NAMISL NAPSYA
+44375 forceshield NAMISL 200
+44375 forceshield NAPSYA 200
+44495 forceshield NAMISL 200
+44495 forceshield NAPSYA 200
+44495 killhouse Guild3_House 3 NAMISL NAPSYA
+44615 forceshield NAMISL 200
+44615 forceshield NAPSYA 200
+44735 forceshield NAMISL 200
+44735 forceshield NAPSYA 200
+44735 killhouse Guild3_House 3 NAMISL NAPSYA
+44795 killhouse Guild3_House 3 NAMISL NAPSYA
+44855 forceshield NAMISL 200
+44855 forceshield NAPSYA 200
+44855 killhouse Guild3_House 3 NAMISL NAPSYA
+44915 killhouse Guild3_House 3 NAMISL NAPSYA
+44975 forceshield NAMISL 200
+44975 forceshield NAPSYA 200
+44975 killhouse Guild3_House 3 NAMISL NAPSYA
+44975 killhouse Guild2_House 3 NAMISL NAPSYA
+45035 killhouse Guild3_House 3 NAMISL NAPSYA
+45095 forceshield NAMISL 200
+45095 forceshield NAPSYA 200
+45215 forceshield NAMISL 200
+45215 forceshield NAPSYA 200
+45335 forceshield NAMISL 200
+45335 forceshield NAPSYA 200
+45395 killhouse Guild3_House 3 NAMISL NAPSYA
+45455 forceshield NAMISL 200
+45455 forceshield NAPSYA 200
+45575 forceshield NAMISL 200
+45575 forceshield NAPSYA 200
+45635 killhouse Guild2_House 3 NAMISL NAPSYA
+45695 forceshield NAMISL 200
+45695 forceshield NAPSYA 200
+45695 killhouse Guild2_House 3 NAMISL NAPSYA
+45815 forceshield NAMISL 200
+45815 forceshield NAPSYA 200
+45935 forceshield NAMISL 200
+45935 forceshield NAPSYA 200
+46055 forceshield NAMISL 200
+46055 forceshield NAPSYA 200
+46175 forceshield NAMISL 200
+46175 forceshield NAPSYA 200
+46175 killhouse Guild3_House 3 NAMISL NAPSYA
+46235 killhouse Guild3_House 3 NAMISL NAPSYA
+46295 forceshield NAMISL 200
+46295 forceshield NAPSYA 200
+46295 killhouse Guild3_House 3 NAMISL NAPSYA
+46355 killhouse Guild3_House 3 NAMISL NAPSYA
+46415 forceshield NAMISL 200
+46415 forceshield NAPSYA 200
+46535 forceshield NAMISL 200
+46535 forceshield NAPSYA 200
+46535 killhouse Guild3_House 3 NAMISL NAPSYA
+46595 killhouse Guild3_House 3 NAMISL NAPSYA
+46655 forceshield NAMISL 200
+46655 forceshield NAPSYA 200
+46655 killhouse Guild3_House 3 NAMISL NAPSYA
+46715 killhouse Guild3_House 3 NAMISL NAPSYA
+46775 forceshield NAMISL 200
+46775 forceshield NAPSYA 200
+46775 killhouse Guild3_House 3 NAMISL NAPSYA
+46835 killhouse Guild3_House 3 NAMISL NAPSYA
+46895 forceshield NAMISL 200
+46895 forceshield NAPSYA 200
+47015 forceshield NAMISL 200
+47015 forceshield NAPSYA 200
+47135 forceshield NAMISL 200
+47135 forceshield NAPSYA 200
+47135 killhouse Guild2_House 3 NAMISL NAPSYA
+47195 killhouse Guild2_House 3 NAMISL NAPSYA
+47195 killhouse Guild3_House 3 NAMISL NAPSYA
+47255 forceshield NAMISL 200
+47255 forceshield NAPSYA 200
+47255 killhouse Guild2_House 3 NAMISL NAPSYA
+47315 killhouse Guild2_House 3 NAMISL NAPSYA
+47375 forceshield NAMISL 200
+47375 forceshield NAPSYA 200
+47435 killhouse Guild2_House 3 NAMISL NAPSYA
+47495 forceshield NAMISL 200
+47495 forceshield NAPSYA 200
+47615 forceshield NAMISL 200
+47615 forceshield NAPSYA 200
+47615 killhouse Guild2_House 3 NAMISL NAPSYA
+47735 forceshield NAMISL 200
+47735 forceshield NAPSYA 200
+47855 forceshield NAMISL 200
+47855 forceshield NAPSYA 200
+47975 forceshield NAMISL 200
+47975 forceshield NAPSYA 200
+48095 forceshield NAMISL 200
+48095 forceshield NAPSYA 200
+48215 forceshield NAMISL 200
+48215 forceshield NAPSYA 200
+48335 forceshield NAMISL 200
+48335 forceshield NAPSYA 200
+48335 killhouse Guild3_House 3 NAMISL NAPSYA
+48395 killhouse Guild3_House 3 NAMISL NAPSYA
+48455 forceshield NAMISL 200
+48455 forceshield NAPSYA 200
+48455 killhouse Guild3_House 3 NAMISL NAPSYA
+48515 killhouse Guild3_House 3 NAMISL NAPSYA
+48575 forceshield NAMISL 200
+48575 forceshield NAPSYA 200
+48575 killhouse Guild3_House 3 NAMISL NAPSYA
+48635 killhouse Guild3_House 3 NAMISL NAPSYA
+48695 forceshield NAMISL 200
+48695 forceshield NAPSYA 200
+48815 forceshield NAMISL 200
+48815 forceshield NAPSYA 200
+48935 forceshield NAMISL 200
+48935 forceshield NAPSYA 200
+48936 waittrigger 01000331 3106
+48950 forceshield NAMISL 200
+48950 forceshield NAPSYA 200
+49010 killhouse Guild3_House 3 NAMISL NAPSYA
+49070 forceshield NAMISL 200
+49070 forceshield NAPSYA 200
+49070 killhouse Guild3_House 3 NAMISL NAPSYA
+49190 forceshield NAMISL 200
+49190 forceshield NAPSYA 200
+49310 forceshield NAMISL 200
+49310 forceshield NAPSYA 200
+49310 killhouse Guild2_House 3 NAMISL NAPSYA
+49430 forceshield NAMISL 200
+49430 forceshield NAPSYA 200
+49431 waittrigger 01000337 3031
+49520 forceshield NAMISL 200
+49520 forceshield NAPSYA 200
+49640 forceshield NAMISL 200
+49640 forceshield NAPSYA 200
+49641 waittrigger 01000343 3076
+49685 forceshield NAMISL 200
+49685 forceshield NAPSYA 200
+49805 forceshield NAMISL 200
+49805 forceshield NAPSYA 200
+49806 waittrigger 01000347 3091
+49835 forceshield NAMISL 200
+49835 forceshield NAPSYA 200
+49835 killhouse Guild3_House 3 NAMISL NAPSYA
+49895 killhouse Guild3_House 3 NAMISL NAPSYA
+49895 killhouse Guild2_House 3 NAMISL NAPSYA
+49955 forceshield NAMISL 200
+49955 forceshield NAPSYA 200
+49955 killhouse Guild3_House 3 NAMISL NAPSYA
+49955 killhouse Guild2_House 3 NAMISL NAPSYA
+50015 killhouse Guild3_House 3 NAMISL NAPSYA
+50015 killhouse Guild2_House 3 NAMISL NAPSYA
+50075 forceshield NAMISL 200
+50075 forceshield NAPSYA 200
+50075 killhouse Guild3_House 3 NAMISL NAPSYA
+50076 waittrigger 01000351 3031
+50105 killhouse Guild3_House 3 NAMISL NAPSYA
+50165 forceshield NAMISL 200
+50165 forceshield NAPSYA 200
+50285 forceshield NAMISL 200
+50285 forceshield NAPSYA 200
+50285 killhouse Special_House 3 NAMISL NAPSYA
+50285 killhouse Guild3_House 3 NAMISL NAPSYA
+50345 killhouse Special_House 3 NAMISL NAPSYA
+50345 killhouse Guild3_House 3 NAMISL NAPSYA
+50346 waittrigger 01000355 3031
+50375 forceshield NAMISL 200
+50375 forceshield NAPSYA 200
+50375 killhouse Special_House 3 NAMISL NAPSYA
+50375 killhouse Guild3_House 3 NAMISL NAPSYA
+50435 killhouse Special_House 3 NAMISL NAPSYA
+50435 killhouse Guild3_House 3 NAMISL NAPSYA
+50495 forceshield NAMISL 200
+50495 forceshield NAPSYA 200
+50495 killhouse Special_House 3 NAMISL NAPSYA
+50495 killhouse Guild3_House 3 NAMISL NAPSYA
+50615 forceshield NAMISL 200
+50615 forceshield NAPSYA 200
+50615 killhouse Special_House 3 NAMISL NAPSYA
+50616 waittrigger 01000359 3031
+50645 killhouse Special_House 3 NAMISL NAPSYA
+50705 forceshield NAMISL 200
+50705 forceshield NAPSYA 200
+50705 killhouse Special_House 3 NAMISL NAPSYA
+50765 killhouse Special_House 3 NAMISL NAPSYA
+50825 forceshield NAMISL 200
+50825 forceshield NAPSYA 200
+50826 waittrigger 01000361 3091
+50855 forceshield NAMISL 200
+50855 forceshield NAPSYA 200
+50975 forceshield NAMISL 200
+50975 forceshield NAPSYA 200
+50975 killhouse Special_House 3 NAMISL NAPSYA
+51035 killhouse Special_House 3 NAMISL NAPSYA
+51095 forceshield NAMISL 200
+51095 forceshield NAPSYA 200
+51095 killhouse Special_House 3 NAMISL NAPSYA
+51096 waittrigger 01000365 3031
+51125 killhouse Special_House 3 NAMISL NAPSYA
+51125 killhouse Guild2_House 3 NAMISL NAPSYA
+51185 forceshield NAMISL 200
+51185 forceshield NAPSYA 200
+51305 forceshield NAMISL 200
+51305 forceshield NAPSYA 200
+51305 killhouse Special_House 3 NAMISL NAPSYA
+51365 killhouse Special_House 3 NAMISL NAPSYA
+51366 waittrigger 01000371 3046
+51380 forceshield NAMISL 200
+51380 forceshield NAPSYA 200
+51380 killhouse Guild2_House 3 NAMISL NAPSYA
+51380 killhouse Guild3_House 3 NAMISL NAPSYA
+51380 killhouse Special_House 3 NAMISL NAPSYA
+51440 killhouse Guild3_House 3 NAMISL NAPSYA
+51440 killhouse Special_House 3 NAMISL NAPSYA
+51500 forceshield NAMISL 200
+51500 forceshield NAPSYA 200
+51500 killhouse Guild3_House 3 NAMISL NAPSYA
+51500 killhouse Special_House 3 NAMISL NAPSYA
+51560 killhouse Special_House 3 NAMISL NAPSYA
+51560 killhouse Guild1_House 3 NAMISL NAPSYA
+51560 killhouse Guild3_House 3 NAMISL NAPSYA
+51560 killhouse Guild2_House 3 NAMISL NAPSYA
+51620 forceshield NAMISL 200
+51620 killhouse Special_House 3 NAMISL NAPSYA
+51620 killhouse Guild2_House 3 NAMISL NAPSYA
+51621 waittrigger 01000559 3121
+51622 waittrigger 01000563 3270
+54622 quit
