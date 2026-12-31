@@ -1,0 +1,40 @@
+; In the modern menu style, Restate Briefing opens a window over the mission: its name, the whole text in one scrolling page, and Back,
+; which leads back to the pause menu. The keys scroll it and Escape closes it.
+; Expected: the text "Operation: Time Lapse" and "Objective 1:", "inside resume ... : 1" and "inside briefing ... : 1", no overflow beyond the "Difficulty: Normal" line of the game behind it, "ui problems 0" twice, "shown abort 1" after
+; Back and after Escape, and "wait done".
+; mission-briefing-buttons.txt checks the original page of the classic style.
+; With -Mods and the full path of tests\autotest\briefing-unicode-mod the text is Chinese; it must wrap inside the window and scroll.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/mission-briefing-window.txt -Campaign -Map ALL01UMD.MAP -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (text|inside|overflow|ui problems|shown|frame)|UISCRIPT waitfor|Exception"
+40 command Options
+ui waitfor briefing 60
+ui wait 500
+ui problems
+ui click briefing
+ui waitfor mission 20
+ui wait 800
+ui text #mission
+ui text #briefing .objective .label
+ui text #resume
+ui inside briefing reveal
+ui inside resume reveal
+ui overflow briefing
+ui shot mission-briefing-window
+ui key down
+ui key pagedown
+ui key end
+ui wait 500
+ui shot mission-briefing-window-end
+ui click resume
+ui waitfor abort 20
+ui wait 500
+ui shown abort
+ui click briefing
+ui waitfor mission 20
+ui wait 500
+ui key escape
+ui waitfor abort 20
+ui wait 500
+ui shown abort
+ui problems
+ui click resume
+60 quit

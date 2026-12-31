@@ -41,6 +41,7 @@
 #include "ui/screens/report/uireport.h"
 #include "ui/screens/netlobby/uinetlobby.h"
 #include "ui/screens/reconnect/uireconnect.h"
+#include "ui/screens/briefing/uibriefing.h"
 #include "ui/screens/restate/uirestate.h"
 #include "ui/screens/savegame/uisavegame.h"
 #include "ui/screens/scenario/uiscenario.h"
@@ -2682,6 +2683,23 @@ void Test_Restate_Presenter(void)
 		Drive(presenter, "resume");
 		Check(presenter.Result.has_value() && !presenter.ChoseVideo, "and Resume closes it");
 	}
+}
+
+
+void Test_Briefing_Rows(void)
+{
+	std::vector<UIBriefingRow> const rows = UI_Briefing_Rows(
+		"\r\n Story, line one. \n Line two.@@ Objective 1: Hold: the line \n Objective 2 & 3: Win\n1. First\n12) Second\n1995 was a year.\n2.5 tanks\nThe objective: none\nObjectives");
+	std::string shape;
+	for (UIBriefingRow const & row : rows) {
+		shape += (row.Opens ? "|" : "") + std::string(row.Objective ? "*" : "") + "[" + row.Label + "]" + row.Text + ";";
+	}
+	Check(shape == "[]Story, line one.;[]Line two.;|*[Objective 1:]Hold: the line;*[Objective 2 & 3:]Win;*[1.]First;*[12)]Second;[]1995 was a year.;[]2.5 tanks;[]The objective: none;*[]Objectives;",
+		"a briefing splits at its breaks, and only lines marked as objectives are taken for them");
+	Check(UI_Briefing_Rows(" \n@ ").empty(), "a blank briefing has no rows");
+
+	std::vector<UIBriefingRow> const chinese = UI_Briefing_Rows("\xE4\xBD\xA0\xE5\xA5\xBD\nna\xC3\xAFve \xD0\xBC\xD0\xB8\xD1\x80");
+	Check(chinese.size() == 2 && chinese[0].Unspaced && !chinese[1].Unspaced, "Chinese text may break anywhere, accented and Cyrillic text between words");
 }
 
 
@@ -8377,6 +8395,111 @@ void Test_Mission_Score_Screen(Rml::Context & context, CountingSystemInterfaceCl
 }
 
 
+void Test_Briefing_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
+{
+	std::filesystem::path const before = Enter_Style_Folder("briefing-modern", "modern");
+	int const problems = system.Problems;
+
+	std::string story = "First line of the story.\n\n";
+	for (int word = 0; word < 400; word++) {
+		story += "reinforcements ";
+	}
+	std::string unbroken;
+	for (int letter = 0; letter < 200; letter++) {
+		unbroken += "\xE4\xBD\xA0";
+	}
+
+	auto const state_of = [](std::string const & text, bool video) {
+		UIBriefingState state;
+		state.Mission = "Time Lapse";
+		state.Rows = UI_Briefing_Rows(text);
+		state.CloseCaption = "Back";
+		state.Video = video;
+		return(state);
+	};
+	auto const bottom = [](Rml::Element * element) {
+		return(element->GetAbsoluteOffset(Rml::BoxArea::Border).y + element->GetBox().GetSize(Rml::BoxArea::Border).y);
+	};
+
+	float short_height = 0.0f;
+	{
+		UIBriefingPresenterClass presenter(state_of("Short.\n\nObjective 1: Win.", false));
+		std::unique_ptr<UIViewClass> view = UI_Briefing_View(presenter);
+		Check(Rml(*view).Prepare(context), "the briefing prepares against the test context");
+		view->Show(true);
+		context.Update();
+		view->Placed();
+		Rml::ElementDocument * document = Rml(*view).Document();
+		short_height = document->GetElementById("reveal")->GetClientHeight();
+		Rml::ElementList marks;
+		document->QuerySelectorAll(marks, ".item.objective .label");
+		Check(marks.size() == 1, "an objective shows its mark");
+		Check(document->GetElementById("video") == nullptr || !document->GetElementById("video")->IsVisible(), "a mission without a movie offers none");
+		Press(context, Rml::Input::KI_RETURN);
+		presenter.Drain();
+		Check(presenter.Result.has_value() && !presenter.ChoseVideo, "Enter closes the briefing");
+		view->Release();
+		context.Update();
+	}
+
+	{
+		UIBriefingPresenterClass presenter(state_of(story + "\n" + unbroken + "\nObjective 1: " + unbroken, true));
+		std::unique_ptr<UIViewClass> view = UI_Briefing_View(presenter);
+		Rml(*view).Prepare(context);
+		view->Show(true);
+		context.Update();
+		view->Placed();
+		Rml::ElementDocument * document = Rml(*view).Document();
+		Rml::Element * const window = document->GetElementById("reveal");
+		Rml::Element * const text = document->GetElementById("briefing");
+		float const height = (float)context.GetDimensions().y;
+		float const top = window->GetAbsoluteOffset(Rml::BoxArea::Border).y;
+		Check(window->GetClientHeight() > short_height && top >= 0.0f && bottom(window) <= height && std::fabs(top - (height - bottom(window))) <= 2.0f,
+			"the window grows with its text, stays on the screen and stands in its middle");
+		Check(bottom(document->GetElementById("resume")) < bottom(window), "the buttons stand inside the window under a long text");
+		Check(text->GetScrollHeight() > text->GetClientHeight() && text->GetScrollWidth() <= text->GetClientWidth() + 1.0f,
+			"a long text scrolls down and never sideways, also without spaces");
+
+		Press(context, Rml::Input::KI_DOWN);
+		float const line = text->GetScrollTop();
+		Press(context, Rml::Input::KI_NEXT);
+		float const page = text->GetScrollTop();
+		Press(context, Rml::Input::KI_END);
+		float const end = text->GetScrollTop();
+		Press(context, Rml::Input::KI_HOME);
+		Check(line > 0.0f && line < 80.0f && page > line + 80.0f && end > page && text->GetScrollTop() == 0.0f, "the arrow, page, End and Home keys scroll the text");
+
+		Rml::Vector2f const middle = text->GetAbsoluteOffset(Rml::BoxArea::Border) + text->GetBox().GetSize(Rml::BoxArea::Border) * 0.5f;
+		context.ProcessMouseMove((int)middle.x, (int)middle.y, 0);
+		context.ProcessMouseWheel(Rml::Vector2f(0.0f, 1.0f), 0);
+		for (int pass = 0; pass < 20; pass++) {
+			std::this_thread::sleep_for(std::chrono::milliseconds(10));
+			context.Update();
+		}
+		Check(text->GetScrollTop() > 0.0f, "the mouse wheel scrolls the text");
+
+		Click(context, document->GetElementById("video"));
+		presenter.Drain();
+		Check(presenter.Result.has_value() && presenter.ChoseVideo, "the video button asks for the briefing movie");
+		view->Release();
+		context.Update();
+	}
+
+	UIBriefingPresenterClass escaped(state_of("Short.", false));
+	Drive(escaped, "video");
+	Check(!escaped.Result.has_value(), "a movie the mission lacks is not asked for");
+	Drive(escaped, "cancel");
+	Check(escaped.Result.has_value() && !escaped.ChoseVideo, "Escape closes the briefing");
+	Check(system.Problems == problems, "the briefing raises no RmlUi warning or error");
+
+	std::filesystem::path const folder = std::filesystem::current_path();
+	std::filesystem::current_path(before);
+	std::filesystem::remove_all(folder);
+	Rml::Factory::ClearStyleSheetCache();
+	Rml::Factory::ClearTemplateCache();
+}
+
+
 void Test_Score_Screen(Rml::Context & context, CountingSystemInterfaceClass & system)
 {
 	std::filesystem::path const before = Enter_Style_Folder("score-modern", "modern");
@@ -9395,6 +9518,7 @@ void Test_Documents(void)
 		Test_Save_Game_Screen(*context, system);
 		Test_Score_Screen(*context, system);
 		Test_Mission_Score_Screen(*context, system);
+		Test_Briefing_Screen(*context, system);
 		Test_Game_Options_Screen(*context, system);
 		Test_Message_Box_Screen(*context, system);
 		Test_Report_Screen(*context, system);
@@ -10867,6 +10991,7 @@ int main(void)
 	Test_Mission_Select_Presenter();
 	Test_Reconnect_Presenter();
 	Test_Restate_Presenter();
+	Test_Briefing_Rows();
 	Test_Strings();
 	Test_Documents();
 	Test_Fallback_Fonts();

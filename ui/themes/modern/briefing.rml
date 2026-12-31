@@ -1,0 +1,27 @@
+<!--
+	*************************************************************************
+	                              O P E N  T S
+	*************************************************************************
+	SPDX-License-Identifier: GPL-3.0-or-later
+	Copyright 2026 OpenTS contributors
+
+	See LICENSE.md for applicable additional terms and warranty disclaimers.
+-->
+<rml>
+<head>
+	<title>Briefing</title>
+	<link type="text/template" href="dialog.rml"/>
+	<link type="text/rcss" href="briefing.rcss"/>
+</head>
+<body class="dlg dlg-briefing" template="dialog" data-model="briefing">
+	<p id="title">Briefing</p>
+	<div id="mission" data-if="mission != ''">{{mission}}</div>
+	<div id="briefing" class="list scroll default-list"><div class="rows">
+		<div class="item" data-for="row : rows" data-class-objective="row.objective" data-class-opens="row.opens" data-class-unspaced="row.unspaced"><span class="label" data-if="row.label != ''">{{row.label}}</span><span class="text">{{row.text}}</span></div>
+	</div></div>
+	<div id="buttons">
+		<button id="resume" class="big primary" data-event-click="queue('ok')">{{closecaption}}</button>
+		<button id="video" class="big" data-if="video" data-event-click="queue('video')">[[TXT_VIDEO]]</button>
+	</div>
+</body>
+</rml>

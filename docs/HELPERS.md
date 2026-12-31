@@ -651,6 +651,7 @@ a default and returns it when the section or entry is missing.
 | `Mission_List_Load(path)`, `Mission_List_Parse(text)`, `Active_Mission_List_File()` | `missionlist.h`, `mods.h` | A mod's CnCNet client mission list (`INI\Battle.ini`, `INI\BattleClient.ini`): the headings, order, names and long descriptions the mission browser groups by, and the file the active mods give. |
 | `Mission_Groups_Load(path)`, `Mission_Groups_Parse(text)`, `Active_Mission_Groups_File()`, `Active_Mission_Epilogues()` | `missionlist.h`, `mods.h` | A mod's own grouping of its missions (`INI\MissionGroups.ini`): the headings, the map each mission sits under and the epilogue maps, which the Movies list offers. |
 | `UI_Mission_Browser_Paragraphs(text)` | `ui/screens/missionbrowser/uimissionbrowser.h` | Splits a briefing into trimmed paragraphs at its blank lines. |
+| `UI_Briefing_Rows(text)` | `ui/screens/briefing/uibriefing.h` | Splits a briefing into its lines, with the objectives marked. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
 
 ## Release names

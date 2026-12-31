@@ -35,6 +35,7 @@
 #include <RmlUi/Core/Property.h>
 #include <RmlUi/Core/StyleSheetContainer.h>
 #include <RmlUi/Core/Variant.h>
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -780,10 +781,11 @@ Rml::String UIRmlViewClass::Row_Text(Rml::Element * row)
 }
 
 
-// Scrolls a list with class scroll, whose rows are not picked, by a line, a page or to either end.
+// Scrolls a list with class scroll, whose rows are not picked, by a line, a page or to either end. A row of wrapped text
+// counts as no more than three lines of it.
 static bool Scroll_List(Rml::Element * list, Rml::ElementList const & rows, int key)
 {
-	float const line = rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y;
+	float const line = std::min(rows[0]->GetBox().GetSize(Rml::BoxArea::Border).y, rows[0]->GetLineHeight() * 3.0f);
 	float const page = list->GetClientHeight() - line;
 	float const top = list->GetScrollTop();
 	float wanted;
