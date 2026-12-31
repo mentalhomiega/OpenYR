@@ -1,0 +1,24 @@
+; The country list of a computer player has no Spectator, which only a person can pick.
+; Expected: "choose side1|Spectator: no such visible text", and "disabled team0 1" once the player is a spectator.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/room-computer-countries.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 90 -Filter "no such visible|AUTOTEST disabled|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor side1 60
+ui wait 1500
+ui click side1
+ui wait 600
+ui shot room-computer-countries
+ui choose side1|Spectator
+ui key escape
+ui wait 500
+ui click side0
+ui wait 600
+ui choose side0|Spectator
+ui wait 600
+ui disabled team0
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

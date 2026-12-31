@@ -38,8 +38,9 @@
 							<button class="name" data-attr-id="row.nameedit ? '' : 'name' + place" data-if="!row.nameedit" data-attr-tip="row.name" desc="Click to pick this player for the buttons above and below the list." data-style-color="row.color != '' ? row.color : '#cccccc'" data-event-click="queue('pick', place)">{{row.name}}</button>
 						</div>
 						<div class="col-side">
+							<!-- data-if does not hide an option: a drop-down gives each of its options a display of its own. -->
 							<select data-attr-id="row.edit ? 'side' + row.key : ''" data-if="row.edit" data-attrif-disabled="row.sidelock != ''" data-attr-tip="row.sidetip" data-attr-desc="row.sidelock != '' ? row.sidelock : 'The country of this player. Random picks one when the game starts.'" data-event-change="queue('slotside', place, ev.value)">
-								<option data-for="entry : sides" data-attr-value="it_index" data-if="it_index &lt; sides.size ? (row.computer ? !entry.watch : !entry.computeronly) : false" data-attrif-selected="it_index == row.side" data-attrif-disabled="it_index &lt; sides.size ? entry.disabled : false">{{entry.label}}</option>
+								<option data-for="entry : sides" data-attr-value="it_index" data-style-display="it_index &lt; sides.size ? ((row.computer ? !entry.watch : !entry.computeronly) ? 'block' : 'none') : 'none'" data-attrif-selected="it_index == row.side" data-attrif-disabled="it_index &lt; sides.size ? entry.disabled : false">{{entry.label}}</option>
 							</select>
 							<span class="value" data-if="!row.edit">{{row.sidename}}</span>
 						</div>
@@ -146,7 +147,7 @@
 				<option value="1" data-attrif-selected="computerstyle == 1">Rusher</option>
 				<option value="2" data-attrif-selected="computerstyle == 2">Defender</option>
 				<option value="3" data-attrif-selected="computerstyle == 3">Raider</option>
-				<option value="-2" data-if="!hasstyles" data-attrif-selected="computerstyle == -2">None</option>
+				<option value="-2" data-style-display="hasstyles ? 'none' : 'block'" data-attrif-selected="computerstyle == -2">None</option>
 			</select></div>
 			<div class="buttons">
 				<button id="computer-copy" class="mid" data-class-disabled="!cancopy" data-attr-desc="cancopy ? 'Gives every computer player the AI, the difficulty and the style of this one.' : 'Only one computer player.'" data-event-click="queue('computercopy')">Copy To All</button>
