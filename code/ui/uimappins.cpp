@@ -51,13 +51,13 @@ std::string Label_On(std::string const & css)
 
 UIMapPinSpot UI_Map_Pin_Spot(int number, int cell_x, int cell_y, int map_width, int local_x, int local_y, int local_width, int local_height)
 {
-	// The cell's place on the map's isometric grid, in half tiles, then in whole tiles from the picture's corner.
+	// The cell's place on the map's isometric grid, in half tiles, then the cell's centre in whole tiles from the picture's corner.
 	int const across = cell_x - cell_y + map_width - 1;
 	int const down = cell_x + cell_y - map_width - 1;
 
 	UIMapPinSpot spot;
 	spot.Number = number;
-	spot.X = local_width > 0 ? (across / 2.0f - local_x) / local_width : 0.5f;
+	spot.X = local_width > 0 ? ((across + 1) / 2.0f - local_x) / local_width : 0.5f;
 	spot.Y = local_height > 0 ? ((down + 1) / 2.0f - local_y) / local_height : 0.5f;
 	return(spot);
 }

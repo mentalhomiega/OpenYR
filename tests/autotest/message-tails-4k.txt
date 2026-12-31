@@ -1,0 +1,12 @@
+; The message list at 3840x2160, printed by the code: the tails of g, p and y stay visible above another line, whose background covered them.
+; Expected: windowred tails-first and tails-second are about as bright, and brighter than tails-none, the same rows beside the text.
+; Run: scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/message-tails-4k.txt -Width 3840 -Height 2160 -Seconds 120 -Filter "AUTOTEST windowred|AUTOTEST   messageline|Exception"
+100 message 900 gpygpygpygpygpy
+101 message 900 gpygpygpygpygpy
+102 message 900 mmm
+130 messagelines
+131 windowred tails-first 0 27 200 4
+132 windowred tails-second 0 55 200 4
+133 windowred tails-none 1200 27 200 4
+135 windowshot message-tails
+140 quit
