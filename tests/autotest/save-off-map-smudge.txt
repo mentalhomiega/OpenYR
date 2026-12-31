@@ -1,0 +1,9 @@
+; What lies on the stand-in cell for the cells outside the map lasts through a save and load. A crater of two by two cells at the edge of the map
+; lies partly on that cell, where the next blast at the edge finds it.
+; Expected: "savetrip edge: 40 frames after the save on frame 60 are the same", no line with "differs", and both "offmapcell frame 80" lines with
+; smudge 45. Before the fix the second line, which the loaded game writes, had smudge -1.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-off-map-smudge.txt -Seconds 120 -Uncapped -Filter "AUTOTEST savetrip [a-z]+:|AUTOTEST offmapcell|Exception"
+1 savetrip edge 60 40
+1 savetrip quit
+20 smudgeline CRATER12,118,61,0
+80 offmapcell contents
