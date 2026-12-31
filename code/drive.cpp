@@ -1130,10 +1130,13 @@ bool DriveLocomotionClass::While_Moving(bool just_started)
 
 					if (newcellptr->Overlay != OVERLAY_NONE) {
 						OverlayTypeClass * otype = OverlayTypes[newcellptr->Overlay];
-						if (IsRocking && (LinkedTo->TClass->IsCrusher || LinkedTo->Has_Ability(ABILITY_CRUSHER)) && otype->HeapID == OVERLAY_SANDBAG_WALL) {
-							LinkedTo->IsCrushing = true;
+						if (IsRocking && (LinkedTo->TClass->IsCrusher || LinkedTo->Has_Ability(ABILITY_CRUSHER)) && otype->IsWall) {
+							// Any wall tips the vehicle back and none slows it (0x4B19D8). A CrushSpeed below 1 slows it on sandbags.
+							if (otype->HeapID == OVERLAY_SANDBAG_WALL && Rule->CrushSpeed < 1.0) {
+								LinkedTo->IsCrushing = true;
+							}
 							if (LinkedTo->TClass->IsTiltsWhenCrushes) {
-								LinkedTo->RockingForwardsPerFrame = -0.02f;
+								LinkedTo->RockingForwardsPerFrame = -0.05f;
 							}
 						}
 					}
@@ -1639,9 +1642,14 @@ bool DriveLocomotionClass::Start_Of_Move(bool & stop_processing, bool retry, boo
 
 		/*
 		 * If the destination cell holds a crushable overlay, then remember to drive
-		 * straight through it rather than curving around.
+		 * straight through it rather than curving around. To a vehicle that crushes
+		 * everything a wall is such an overlay too (0x4B355F).
 		 */
-		if (destptr->Overlay != OVERLAY_NONE && cando == MOVE_OK && OverlayTypes[destptr->Overlay]->IsCrushable) {
+		bool const crushes_all = LinkedTo->TClass->MZone == MZONE_CRUSHER_ALL;
+		auto is_driven_over = [crushes_all](OverlayType overlay) {
+			return(OverlayTypes[overlay]->IsCrushable || (OverlayTypes[overlay]->IsWall && crushes_all));
+		};
+		if (destptr->Overlay != OVERLAY_NONE && cando == MOVE_OK && is_driven_over(destptr->Overlay)) {
 			crushable_dest = true;
 		}
 
@@ -1863,10 +1871,12 @@ bool DriveLocomotionClass::Start_Of_Move(bool & stop_processing, bool retry, boo
 		/*
 		 * If the cell that this unit would curve into contains a crushable
 		 * overlay (such as a fence), then don't curve. Instead, drive straight
-		 * through it and flag the unit as rocking from the crush.
+		 * through it and flag the unit as rocking from the crush (0x4B3FA0).
 		 */
-		CellClass const * adjcell;
-		if (nextface != FACING_NONE && (adjcell = &destptr->Adjacent_Cell(nextface)) != NULL && adjcell->Overlay != OVERLAY_NONE && OverlayTypes[adjcell->Overlay]->IsCrushable || crushable_dest) {
+		CellClass const * const adjcell = nextface != FACING_NONE ? &destptr->Adjacent_Cell(nextface) : NULL;
+		bool const crushes_adjacent = adjcell != NULL && adjcell->Overlay != OVERLAY_NONE
+			&& (is_driven_over(adjcell->Overlay) || (crushes_all && adjcell->Cell_Unit() != NULL));
+		if (crushes_adjacent || crushable_dest) {
 			nextface = facing;
 			IsRocking = true;
 		} else {
