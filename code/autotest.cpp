@@ -551,6 +551,8 @@ struct SaveTripType {
 	bool IsTargetsOnly = false;
 };
 std::deque<SaveTripType> SaveTrips;
+// Set by a "matchload" line: the script goes on once the match's save is loaded.
+bool IsMatchLoadAwaited = false;
 // Set by "savetrip quit": the run ends once every savetrip is done.
 bool QuitAfterSaveTrips = false;
 
@@ -10979,6 +10981,31 @@ static void Timedsave_Step(StepType const &)
 }
 
 
+// matchsave: asks every machine of a network match to save it on the same frame, as Save in the game menu does.
+static void Matchsave_Step(StepType const &)
+{
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SAVEGAME));
+}
+
+
+// matchload [place]: asks every machine to load a save of the network match, as the host's pick in the load list does. The saves
+// offered are counted from the newest, which is 0 and the one without a place. "matchload wait" is for the machines that did not
+// ask. The lines after either one run in the loaded game.
+static void Matchload_Step(StepType const & step)
+{
+	if (step.Argument == "wait") {
+		IsMatchLoadAwaited = true;
+		return;
+	}
+	SaveManager.Finish_Match_Save();
+	std::vector<MatchSaveType> const saves = SaveManager.Loadable_Match_Saves();
+	int const place = step.Argument_Int();
+	bool const asked = place >= 0 && place < (int)saves.size() && SaveManager.Multiplayer_Load_Request(saves[place].Slot);
+	IsMatchLoadAwaited = asked;
+	DebugString("AUTOTEST matchload %d: %d saves offered, %s\n", place, (int)saves.size(), asked ? "asked" : "refused");
+}
+
+
 // campaign [turn]: logs the running mission's campaign. With "turn" the first campaign of the list goes to its end before that,
 // so every other one has a new number, as when a mission pack is switched on or off. The mission keeps its campaign, and a load
 // reads the list again in its own order.
@@ -14185,6 +14212,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"savetrip", Savetrip_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
+		{"matchsave", Matchsave_Step},
+		{"matchload", Matchload_Step},
 		{"smudgeline", Smudgeline_Step},
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
@@ -15184,7 +15213,7 @@ void AutoTest_Frame(void)
 	}
 	Advance_Right_Drag();
 	Save_Trip_Before_Steps();
-	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
+	while (Next < Steps.size() && !IsMatchLoadAwaited && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {
@@ -15324,6 +15353,7 @@ void AutoTest_Frame(void)
 /// </summary>
 void AutoTest_Game_Loaded(void)
 {
+	IsMatchLoadAwaited = false;
 	if (SaveTrips.empty() || SaveTrips.front().Phase != SaveTripType::PhaseType::LOADING) {
 		return;
 	}

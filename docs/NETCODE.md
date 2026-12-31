@@ -657,7 +657,7 @@ After the scenario has loaded and before the connections are created, each machi
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
 | Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
 
-A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
+A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start. Copies under the test harness wait up to 15 seconds, because the steps they may play depend on every report.
 
 A player whose machine opens its network late may miss the others' reports, because an unanswered global packet is dropped after ten seconds. So each machine answers the first report it gets from a player with its own, and a report that arrives after the check is judged while the machine waits for the first frame, with the same message.
 
