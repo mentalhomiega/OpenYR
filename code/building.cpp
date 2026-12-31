@@ -3156,10 +3156,11 @@ void BuildingClass::Destroy_Docked_Objects(std::vector<TechnoClass *> const & do
 void BuildingClass::Start_Destroy_Anim(void)
 {
 	// A random DestroyAnim plays where the structure stood, in its house's colors or its Palette= (BuildingClass::Destroy, 0x4415F0).
+	// Its place is the structure's render coordinate (0x441D10), as the art of a DestroyAnim is drawn from the same corner as the structure.
 	if (Class->DestroyAnim.Count() > 0) {
 		AnimTypeClass const * type = Class->DestroyAnim.Pick(Scen->RandomNumber());
 		if (type != NULL) {
-			AnimClass * anim = new AnimClass(type, Center_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
+			AnimClass * anim = new AnimClass(type, Render_Coord(), 0, 1, ShapeFlags_Type(SHAPE_CENTER|SHAPE_WIN_REL), 0);
 			if (anim != NULL) {
 				anim->AlternativeDrawer = Remap_Converter();
 				anim->AlternativeBrightness = Apparent_Brightness();
