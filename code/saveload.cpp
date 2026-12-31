@@ -1902,9 +1902,9 @@ bool Reconcile_Players(void)
 		// A player who did not return leaves their house fighting on under the computer. An
 		// observer's house has nothing to hand over.
 		if (!seated && !housep->IsObserver) {
-			housep->IsHuman = false;
+			housep->AI_Takeover();
+			// A house without a construction yard still deploys its construction vehicle.
 			housep->IsStarted = true;
-			housep->IQ = Rule->MaxIQ;
 		}
 	}
 
