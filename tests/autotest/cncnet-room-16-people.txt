@@ -1,0 +1,38 @@
+; A CnCNet room of 16 people with long names: the host adds seats, then the 15 guests of the stand-in join. No row, name, status, chat line or note may be cut or lie over another.
+; Start the stand-in first, with the game build id (the "[CnCNet] Room build id" line in its debug log):
+;   python -I scripts/cncnet_irc_standin.py --port 16668 --bots 0 --game-version 9.3.5 --openyr-build "<build id>" --room-password test --guests 15
+; Run with -Menus and -Settings "[CnCNet]`nNativeLobby=yes`nAllowLiveServers=no`nServers=127.0.0.1:16668`nHostMap=XMP22S8.MAP`nNick=WM_Commander_01", in both menu styles at 1024x768, 1920x1080 and 3840x2160.
+; Expected: 16 seats of people and no computer player, "overflow total seats 0", and each row, name and status whole in the shots.
+; Manual: needs the local CnCNet stand-in started by hand (see above).
+ui waitfor backdrop
+ui wait 2000
+ui press Multiplayer
+ui wait 1500
+ui press CnCNet client
+ui wait 2500
+ui press Online lobby
+ui wait 6000
+ui set password test
+ui wait 500
+ui press Host Game
+ui waitfor go 60
+ui wait 1000
+ui click options-open
+ui wait 500
+ui set extra-seats 8
+ui wait 500
+ui shot room16-people-options
+ui click options-done
+ui wait 60000
+ui count #seats .seat:not(.open)
+ui count #seats .computer
+ui overflow seats
+ui shot room16-people-top
+ui drag seats 0 300 0.985 0.2
+ui wait 600
+ui shot room16-people-end
+ui press Close Room
+ui wait 2500
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

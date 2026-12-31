@@ -8,7 +8,7 @@
 	See LICENSE.md for applicable additional terms and warranty disclaimers.
 
 	The rows declared for a settings page in code/optionsettings.cpp, under their group headings, and
-	the game options a mod declares for the skirmish lobby (docs/LOBBY_MODES.md). A page links this file and injects the template named setting-rows where the rows go, with a
+	the match options of a room (UI_Room_Option_Columns), with those a mod declares (docs/LOBBY_MODES.md). A page links this file and injects the template named setting-rows where the rows go, with a
 	template element whose src is that name. Its model binds the rows as settingrows
 	(UI_Rml_Setting_Rows_Bind). A row names its own control in for: without it a label passes every click to the first control
 	inside it, shown or not. RmlUi reads a template's name from the first template tag in the

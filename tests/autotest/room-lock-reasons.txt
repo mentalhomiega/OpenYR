@@ -1,0 +1,72 @@
+; Every greyed control of the room says why it is off: the boxes of a spectator, the team boxes of a mode without teams, the buttons that have nothing
+; to work on, and Add Computer in a full room.
+; Expected: a reason after each "desc", such as "Not used by spectators.", "Set by the game mode." and "No free seats.", and never "(none)" or an
+; empty text; the boxes work again, with their usual hint, when the reason is gone.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/room-lock-reasons.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 150 -Settings "[Skirmish]<newline>Map=XMP03T4.MAP" -Filter "AUTOTEST (disabled|attr|text)|Exception"
+ui waitfor backdrop
+ui waitbutton Single Player 60
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor addcomputer 60
+ui wait 1500
+ui disabled team0
+ui attr #team0 desc
+ui attr #presetload desc
+ui attr #presetdelete desc
+ui click side0
+ui wait 600
+ui choose side0|Spectator
+ui wait 500
+ui disabled swatch0
+ui attr #swatch0 desc
+ui disabled team0
+ui attr #team0 desc
+ui disabled start0
+ui attr #start0 desc
+ui click side0
+ui wait 600
+ui choose side0|Random
+ui wait 500
+ui disabled team0
+ui attr #team0 desc
+ui click kind1
+ui wait 400
+ui disabled computer-copy
+ui attr #computer-copy desc
+ui disabled computer-style
+ui attr #computer-style desc
+ui click computer-done
+ui wait 400
+ui click remove
+ui wait 400
+ui disabled remove
+ui attr #remove desc
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui click addcomputer
+ui wait 800
+ui disabled addcomputer
+ui attr #addcomputer desc
+ui text #lobby-mode
+ui set lobby-mode 1
+ui wait 1000
+ui value lobby-mode
+ui disabled team0
+ui attr #team0 desc
+ui shot room-lock-reasons
+ui quit
+; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.
+30 quit

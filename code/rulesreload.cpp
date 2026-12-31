@@ -58,6 +58,7 @@ bool Reload_Rules(void)
 	RuleINI->Load(rules_again, false);
 	Drop_Stock_CraterLevel(*RuleINI);
 	Load_Mod_Overlays(ModOverlayType::RULES, *RuleINI);
+	Forget_Lobby_Rules();
 	Rule->AITargetTypeLists.clear();
 	Rule->AIScriptLists.clear();
 	Rule->Addition(*RuleINI);

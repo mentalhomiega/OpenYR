@@ -1807,10 +1807,10 @@ static bool In_System_Wait(StalledThreadType const & thread)
 /// </summary>
 static void Append_Wait_Lock(StallCaptureType const & capture, StalledThreadType const & thread, char const * prefix)
 {
-	StallLockType lock;
-	if (!In_System_Wait(thread) || !Stall_Find_Lock(thread, &lock)) {
+	if (!In_System_Wait(thread) || !thread.HasLock) {
 		return;
 	}
+	StallLockType const & lock = thread.Lock;
 
 	Exception_Printf("%sCritical section 0x" ADDRESS_FORMAT "%s: ", prefix, lock.Address,
 				lock.InProcessHeap ? " (process heap lock)" : "");
@@ -1819,15 +1819,40 @@ static void Append_Wait_Lock(StallCaptureType const & capture, StalledThreadType
 		Exception_Printf("free");
 	} else {
 		Exception_Printf("held by thread 0x%04X", lock.OwnerThread);
-		for (unsigned index = 0; index < capture.Count; index++) {
-			if (capture.Threads[index].Id == lock.OwnerThread && capture.Threads[index].Name[0] != '\0') {
-				Exception_Printf(" \"%s\"", capture.Threads[index].Name);
-			}
+		StalledThreadType const * const owner = Stall_Lock_Owner(capture, thread);
+		if (owner != NULL && owner->Name[0] != '\0') {
+			Exception_Printf(" \"%s\"", owner->Name);
 		}
 		Exception_Printf(", recursion %ld", lock.RecursionCount);
 	}
 
 	Exception_Printf(", %u waiting%s\r\n", lock.Waiters, lock.WakePending ? ", wake-up posted and not yet taken" : "");
+}
+
+
+/// <summary>
+/// Appends a thread's base priority and what the scheduler had it doing.
+/// </summary>
+static void Append_Scheduling(StalledThreadType const & thread)
+{
+	Exception_Printf("base priority %d, ", thread.BasePriority);
+	switch (thread.State) {
+		case StallThreadStateType::RUNNING:
+			Exception_Printf("running");
+			break;
+
+		case StallThreadStateType::READY:
+			Exception_Printf("ready to run, but without a processor");
+			break;
+
+		case StallThreadStateType::WAITING:
+			Exception_Printf("waiting");
+			break;
+
+		default:
+			Exception_Printf("state unknown");
+			break;
+	}
 }
 
 
@@ -1839,11 +1864,76 @@ static void Append_Thread_State(StalledThreadType const & thread)
 	if (thread.CpuMilliseconds != ULLONG_MAX) {
 		Exception_Printf("  CPU %I64u ms", thread.CpuMilliseconds);
 	}
+	if (thread.State != StallThreadStateType::UNKNOWN) {
+		Exception_Printf("  ");
+		Append_Scheduling(thread);
+	}
 	if (thread.SuspendCount > 0) {
 		Exception_Printf("  suspended (count %lu)", thread.SuspendCount);
 	} else if (In_System_Wait(thread)) {
 		Exception_Printf("  likely waiting (stopped in the system library)");
 	}
+}
+
+
+/// <summary>
+/// Returns the name of the process's priority class, as the Task Manager shows it.
+/// </summary>
+static char const * Priority_Class_Name(void)
+{
+	switch (GetPriorityClass(GetCurrentProcess())) {
+		case IDLE_PRIORITY_CLASS:			return("low");
+		case BELOW_NORMAL_PRIORITY_CLASS:	return("below normal");
+		case NORMAL_PRIORITY_CLASS:			return("normal");
+		case ABOVE_NORMAL_PRIORITY_CLASS:	return("above normal");
+		case HIGH_PRIORITY_CLASS:			return("high");
+		case REALTIME_PRIORITY_CLASS:		return("realtime");
+		default:							return("unknown");
+	}
+}
+
+
+/// <summary>
+/// Appends how busy the PC was, how the main thread stood, and the likely cause of the stall when one can be told.
+/// </summary>
+static void Append_Stall_Cause(StallCaptureType const & capture, ULONGLONG busy_milliseconds, ULONGLONG stalled_milliseconds)
+{
+	SYSTEM_INFO system;
+	GetSystemInfo(&system);
+	Exception_Printf("PC load     : ");
+	if (capture.BusyPercent != UINT_MAX) {
+		Exception_Printf("%u%% of %lu processors during the stall", capture.BusyPercent, system.dwNumberOfProcessors);
+	} else {
+		Exception_Printf("unknown, %lu processors", system.dwNumberOfProcessors);
+	}
+	if (capture.ReadyThreads != UINT_MAX) {
+		Exception_Printf(", %u threads ready to run, but without a processor", capture.ReadyThreads);
+	}
+	Exception_Printf("\r\nPriority    : %s; main thread ", Priority_Class_Name());
+	Append_Scheduling(capture.Threads[0]);
+	Exception_Printf("\r\n");
+	if (capture.LiftedThreads > 0) {
+		Exception_Printf("Raised      : %u threads of low priority, to normal, since the stall began\r\n", capture.LiftedThreads);
+	}
+
+	char const * cause = "not clear from the threads; see the call stack";
+	switch (Stall_Cause(capture, busy_milliseconds, stalled_milliseconds)) {
+		case StallCauseType::NO_PROCESSOR:
+			cause = "PC overloaded, the main thread got no processor";
+			break;
+
+		case StallCauseType::OWNER_NO_PROCESSOR:
+			cause = "PC overloaded, the thread that holds the lock got no processor";
+			break;
+
+		case StallCauseType::LOCK_HELD:
+			cause = "another thread holds the lock";
+			break;
+
+		default:
+			break;
+	}
+	Exception_Printf("Likely cause: %s\r\n", cause);
 }
 
 
@@ -1987,6 +2077,7 @@ bool Exception_Describe_Stall(StallCaptureType const * capture, ULONGLONG busy_m
 		Append_Wine_Host();
 
 		Append_Stall_Load(busy_milliseconds, stalled_milliseconds);
+		Append_Stall_Cause(*capture, busy_milliseconds, stalled_milliseconds);
 		Append_Stalled_Thread(*capture, symbols);
 		Append_Thread_List(*capture, symbols);
 	} __except (EXCEPTION_EXECUTE_HANDLER) {

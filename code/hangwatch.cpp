@@ -16,6 +16,7 @@
 #include "dbgprint.h"
 #include "except.h"
 #include "stallcapture.h"
+#include "threadlift.h"
 
 #include <algorithm>
 #include <climits>
@@ -28,7 +29,12 @@
 namespace {
 
 // How often the watchdog compares the beat counter with the value it saw last.
-constexpr DWORD HANG_POLL_MILLISECONDS = 200;
+constexpr DWORD HANG_POLL_MILLISECONDS = 50;
+
+// How long the main thread stands still before the threads of low priority are raised, and how often it is done again for
+// threads that have started since.
+constexpr ULONGLONG LIFT_AFTER_MILLISECONDS = 150;
+constexpr ULONGLONG LIFT_AGAIN_MILLISECONDS = 1000;
 
 constexpr unsigned int HANG_DEFAULT_SECONDS = 5;
 constexpr unsigned int HANG_MAX_SECONDS = 3600;
@@ -56,6 +62,12 @@ char Status[512];
 char Folder[MAX_PATH];
 
 
+ULONGLONG File_Time_Ticks(FILETIME const & time)
+{
+	return(((ULONGLONG)time.dwHighDateTime << 32) | time.dwLowDateTime);
+}
+
+
 /// <summary>
 /// Returns the processor time the main thread has used so far, or ULLONG_MAX when it cannot be read.
 /// </summary>
@@ -66,12 +78,42 @@ ULONGLONG Main_Thread_Cpu_Milliseconds(void)
 		return(ULLONG_MAX);
 	}
 
-	ULARGE_INTEGER k, u;
-	k.LowPart = kernel.dwLowDateTime;
-	k.HighPart = kernel.dwHighDateTime;
-	u.LowPart = user.dwLowDateTime;
-	u.HighPart = user.dwHighDateTime;
-	return((k.QuadPart + u.QuadPart) / 10000);
+	return((File_Time_Ticks(kernel) + File_Time_Ticks(user)) / 10000);
+}
+
+
+// The time all processors have spent since the PC started, and the part of it with nothing to run.
+struct SystemTimesType
+{
+	ULONGLONG Total;
+	ULONGLONG Idle;
+};
+
+
+SystemTimesType System_Times(void)
+{
+	FILETIME idle, kernel, user;
+	if (!GetSystemTimes(&idle, &kernel, &user)) {
+		return(SystemTimesType { 0, 0 });
+	}
+
+	// The kernel time includes the idle time.
+	return(SystemTimesType { File_Time_Ticks(kernel) + File_Time_Ticks(user), File_Time_Ticks(idle) });
+}
+
+
+/// <summary>
+/// Returns how busy all processors were since the given times, in percent, or UINT_MAX when unknown.
+/// </summary>
+unsigned System_Busy_Percent(SystemTimesType const & since)
+{
+	SystemTimesType const now = System_Times();
+	ULONGLONG const total = now.Total - since.Total;
+	ULONGLONG const idle = now.Idle - since.Idle;
+	if (since.Total == 0 || now.Total <= since.Total || idle > total) {
+		return(UINT_MAX);
+	}
+	return((unsigned)((total - idle) * 100 / total));
 }
 
 
@@ -80,13 +122,16 @@ ULONGLONG Main_Thread_Cpu_Milliseconds(void)
 /// </summary>
 /// <param name="stalled_milliseconds">How long the main thread has gone without a beat.</param>
 /// <param name="cpu_at_beat">The main thread's processor time at its last beat, or ULLONG_MAX when unknown.</param>
+/// <param name="system_at_beat">The PC's processor times at that beat.</param>
+/// <param name="lifted_threads">How many threads of low priority have been raised for the stall.</param>
 /// <remarks>
 /// The main thread may be stalled on the process heap lock, so nothing that can allocate runs while a thread
 /// is suspended. Each thread is held only while its registers and the top of its stack are copied into static
 /// storage. stall.txt is then written with raw addresses, and again with symbols once the symbol handler,
 /// which allocates, has run. The log lines wait for the raw stall.txt, because the logger allocates too.
 /// </remarks>
-void Report_Stall(ULONGLONG stalled_milliseconds, ULONGLONG cpu_at_beat)
+void Report_Stall(ULONGLONG stalled_milliseconds, ULONGLONG cpu_at_beat, SystemTimesType const & system_at_beat,
+					unsigned lifted_threads)
 {
 	int const header_length = snprintf(Report, sizeof(Report), "HANG: main thread stuck for %llu s\n",
 				stalled_milliseconds / 1000);
@@ -100,8 +145,12 @@ void Report_Stall(ULONGLONG stalled_milliseconds, ULONGLONG cpu_at_beat)
 		busy = cpu_now - cpu_at_beat;
 	}
 
+	unsigned const system_busy = System_Busy_Percent(system_at_beat);
+
 	Exception_Refresh_Module_Table();
 	Stall_Open_Threads(&Capture, HangWatchMainThread);
+	Capture.BusyPercent = system_busy;
+	Capture.LiftedThreads = lifted_threads;
 	Stall_Capture_Threads(&Capture);
 
 	bool const captured = Capture.Count > 0 && Capture.Threads[0].Id == HangWatchMainThread && Capture.Threads[0].Captured;
@@ -164,7 +213,8 @@ void Report_Stall(ULONGLONG stalled_milliseconds, ULONGLONG cpu_at_beat)
 
 
 /// <summary>
-/// Compares the main thread's beats with the last ones seen, and reports a stall once.
+/// Compares the main thread's beats with the last ones seen, raises the threads of low priority while it stands still,
+/// and reports a stall once.
 /// </summary>
 DWORD WINAPI Watch_Thread_Proc(LPVOID)
 {
@@ -172,8 +222,14 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 	ULONGLONG changed = GetTickCount64();
 	ULONGLONG stall_start = 0;
 	ULONGLONG cpu_at_beat = ULLONG_MAX;
+	SystemTimesType system_at_beat { 0, 0 };
+	ThreadLiftClass lift;
+	ULONGLONG lifted = 0;
 	bool armed = false;
 	bool reported = false;
+
+	// The thread sleeps nearly all the time, and it is needed most when the processors are busy.
+	SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
 
 	for (;;) {
 		Sleep(HANG_POLL_MILLISECONDS);
@@ -185,6 +241,8 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 		ULONGLONG const now = GetTickCount64();
 
 		if (beats != seen) {
+			lift.Restore();
+			lifted = 0;
 			if (reported) {
 				// Rounded, since stall_start is the poll that first saw the last beat, up to one poll late.
 				snprintf(Status, sizeof(Status), "HANG: main thread responded again after %llu s\n",
@@ -195,6 +253,7 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 			seen = beats;
 			changed = now;
 			cpu_at_beat = Main_Thread_Cpu_Milliseconds();
+			system_at_beat = System_Times();
 			armed = true;
 			continue;
 		}
@@ -207,6 +266,11 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 			continue;
 		}
 
+		if (now - changed >= LIFT_AFTER_MILLISECONDS && now - lifted >= LIFT_AGAIN_MILLISECONDS) {
+			lift.Lift();
+			lifted = now;
+		}
+
 		ULONGLONG limit = LimitMilliseconds;
 		if (HangWatchLoads.load(std::memory_order_relaxed) > 0) {
 			limit = std::max(limit, HANG_LOAD_LIMIT_MILLISECONDS);
@@ -217,7 +281,10 @@ DWORD WINAPI Watch_Thread_Proc(LPVOID)
 		}
 
 		stall_start = changed;
-		Report_Stall(now - changed, cpu_at_beat);
+		// Naming the addresses takes seconds of processor time, which is not worth more than the game's.
+		SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_NORMAL);
+		Report_Stall(now - changed, cpu_at_beat, system_at_beat, lift.Count());
+		SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST);
 		reported = true;
 		HangWatchReports.fetch_add(1);
 	}

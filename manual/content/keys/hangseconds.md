@@ -15,4 +15,6 @@ The game reads the value once, after its one-time initialization, so a change ta
 HangSeconds=10
 ```
 
+The same check raises the game's threads of low priority to normal while the main thread stands still for 0.15 seconds or longer, and puts them back when it goes on. Such a thread can hold a lock the main thread waits for and get no processor on a busy PC. The time for this is fixed, and `HangSeconds=0` turns it off too.
+
 The report, and the waits the check does not time, are on the [crash reports](/using/crash-reports/) page.
