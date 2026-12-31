@@ -967,6 +967,13 @@ int FootClass::Do_MISSION_CAPTURE(void)
 		}
 	}
 
+	// A garrison soldier whose structure takes nobody in, or cannot be reached, would stand on this mission for good. The Improved computer player sends it hunting.
+	bool const is_stranded = TarCom != NULL && NavCom == NULL && MissionQueue == MISSION_NONE && Mission == MISSION_CAPTURE;
+	if (is_stranded && inf != NULL && inf->Class->IsOccupier && House->Is_Improved_AI() && !House->Is_Advanced_AI()) {
+		Assign_Target(NULL);
+		Assign_Mission(MISSION_HUNT);
+	}
+
 	// A computer's object with no target goes hunting, except an Occupier=yes soldier, which stays on the Capture mission (0x4D4C14).
 	if (TarCom == NULL && !House->Is_Human_Player() && (inf == NULL || !inf->Class->IsOccupier)) {
 		Assign_Target(NULL);
