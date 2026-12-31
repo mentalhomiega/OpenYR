@@ -81,7 +81,8 @@ bool Load_Game(const char *file_name);
 bool Restore_Save_File(SaveFileClass & file);
 bool Load_Left_Game_Unplayable(void);
 void Load_Forget_Unplayable(void);
-bool Dump_Game_State(char const * path);
+bool Dump_Game_State(char const * path, bool traced = true);
+bool Compare_Game_State(char const * path, char const * report);
 
 // Where a part of the game state or an object record starts in a snapshot. For a part, Object is NULL and End is 0;
 // a part ends where the next one starts. An object record can hold other object records.

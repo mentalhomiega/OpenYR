@@ -329,7 +329,9 @@ void MapClass::Serialize(SaveStreamClass & stream)
 
 	Dump_Mark(stream, "Map crates");
 	stream.Serialize(Crates);
-	stream.Serialize(Redraws);
+	if (!stream.Is_Steady()) {
+		stream.Serialize(Redraws);
+	}
 	Dump_Mark(stream, "Map tagged cells");
 	stream.Serialize(TaggedCells);
 }

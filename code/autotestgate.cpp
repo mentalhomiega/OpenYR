@@ -91,7 +91,7 @@ static std::string_view const STATE_STEPS[] = {
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "globals", "saveparts", "savetime",
 	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "stallbusy", "loadstall", "exitstall", "rounding",
-	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
+	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "savetrip", "smudgeline",
 };
 
 

@@ -717,8 +717,11 @@ void AnimTypeClass::Serialize(SaveStreamClass & stream)
 
 	stream.Serialize(HeapID);
 	stream.Serialize(MiddleFrameIndex);
-	stream.Serialize(MiddleFrameWidth);
-	stream.Serialize(MiddleFrameHeight);
+	// Art fetched on demand is fetched and measured again after a load.
+	if (!stream.Is_Steady() || !IsDemandLoad) {
+		stream.Serialize(MiddleFrameWidth);
+		stream.Serialize(MiddleFrameHeight);
+	}
 	stream.Serialize(Damage);
 	stream.Serialize(DamageDelay);
 	stream.Serialize(Delay);

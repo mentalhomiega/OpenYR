@@ -520,6 +520,37 @@ int WaitBegan = 0;
 bool TriggerLog = false;
 std::map<TriggerTypeClass const *, int> TriggerSprings;
 
+// Where the script stands: the next step, the waits so far and how often each trigger has sprung, by the trigger type's ID.
+struct ScriptPlaceType {
+	std::size_t Next = 0;
+	int WaitShift = 0;
+	std::size_t WaitChecked = 0;
+	int WaitBegan = 0;
+	// The sidebar tab in view, which a save leaves out and a later click on a cameo needs.
+	int Tab = 0;
+	std::map<std::string, int> Springs;
+};
+
+// A savetrip line: play is saved at the frame, goes on for the span, and is played again from the save.
+struct SaveTripType {
+	enum class PhaseType {WAITING, PLAYED, LOADING, AGAIN};
+
+	std::string Name;
+	int Frame = 0;
+	int Span = 0;
+	int ExtraDump = 0;
+	PhaseType Phase = PhaseType::WAITING;
+	bool IsResumed = false;
+	ScriptPlaceType Place;
+	std::vector<SimStateHash> Hashes;
+	int Differing = 0;
+	int FirstDiffering = 0;
+	bool IsTargetsOnly = false;
+};
+std::deque<SaveTripType> SaveTrips;
+// Set by "savetrip quit": the run ends once every savetrip is done.
+bool QuitAfterSaveTrips = false;
+
 // How many springs of one trigger type are written to the log. waittrigger and triggercoverage count them all.
 int const MAX_LOGGED_SPRINGS = 10000;
 
@@ -2320,6 +2351,8 @@ static void Trigger_Action_Step(StepType const & step)
 // itself. The persistence is 0 (volatile, the default), 1 or 2, as a map's [Tags] gives it. The trigger has the actions of a tagactions step
 // just before it, or none; the log gets an AUTOTEST sprung line each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
+void Run(StepType const & step);
+static bool Write_Sync_Recording(char const * path);
 
 static void Tag_Event_Step(StepType const & step)
 {
@@ -2689,6 +2722,181 @@ bool Wait_Over(StepType const & step)
 		DebugString("AUTOTEST wait timed out: %s\n", step.Line.c_str());
 	}
 	return(true);
+}
+
+
+static ScriptPlaceType Script_Place(void)
+{
+	ScriptPlaceType place{Next, WaitShift, WaitChecked, WaitBegan, Map.ActiveTab, {}};
+	for (auto const & [type, springs] : TriggerSprings) {
+		place.Springs[type->Name()] = springs;
+	}
+	return(place);
+}
+
+
+static void Set_Script_Place(ScriptPlaceType const & place)
+{
+	Next = place.Next;
+	WaitShift = place.WaitShift;
+	WaitChecked = place.WaitChecked;
+	WaitBegan = place.WaitBegan;
+	TriggerSprings.clear();
+	for (TriggerTypeClass const * type : TriggerTypes) {
+		auto const found = place.Springs.find(type->Name());
+		if (found != place.Springs.end()) {
+			TriggerSprings[type] = found->second;
+		}
+	}
+}
+
+
+static std::string Save_Trip_File(SaveTripType const & trip, char const * ending)
+{
+	return(Saved_Game_Name((trip.Name + ending).c_str()));
+}
+
+
+// Writes what a later process needs to play on from the trip's save: the frames, the script's place and the hash of each frame.
+static void Write_Save_Trip(SaveTripType const & trip)
+{
+	std::ofstream file(Save_Trip_File(trip, ".trip"));
+	ScriptPlaceType const & place = trip.Place;
+	file << trip.Frame << ' ' << trip.Span << ' ' << place.Next << ' ' << place.WaitShift << ' ' << place.WaitChecked << ' ' << place.WaitBegan << ' ' << place.Tab << '\n';
+	file << place.Springs.size() << '\n';
+	for (auto const & [name, springs] : place.Springs) {
+		file << name << ' ' << springs << '\n';
+	}
+	file << trip.Hashes.size() << '\n';
+	for (SimStateHash const & hash : trip.Hashes) {
+		file << hash.State << ' ' << hash.Targets << '\n';
+	}
+}
+
+
+static bool Read_Save_Trip(SaveTripType & trip)
+{
+	std::ifstream file(Save_Trip_File(trip, ".trip"));
+	ScriptPlaceType & place = trip.Place;
+	std::size_t count = 0;
+	file >> trip.Frame >> trip.Span >> place.Next >> place.WaitShift >> place.WaitChecked >> place.WaitBegan >> place.Tab >> count;
+	for (std::size_t index = 0; file && index < count; index++) {
+		std::string name;
+		int springs = 0;
+		file >> name >> springs;
+		place.Springs[name] = springs;
+	}
+	file >> count;
+	for (std::size_t index = 0; file && index < count; index++) {
+		SimStateHash hash;
+		file >> hash.State >> hash.Targets;
+		trip.Hashes.push_back(hash);
+	}
+	return(!file.fail() && !trip.Hashes.empty());
+}
+
+
+static void Load_Save_Trip(SaveTripType & trip)
+{
+	CopyFileA(Save_Trip_File(trip, ".SAV").c_str(), Saved_Game_Name(SaveManager.Quick_Save_File().c_str()).c_str(), FALSE);
+	SpecialDialog = SDLG_QUICKLOAD;
+	trip.Phase = SaveTripType::PhaseType::LOADING;
+}
+
+
+// Writes the recent random draws, targets and missions beside a dump, when the syncrec step has switched the recorder on.
+static void Record_Save_Trip(std::string const & dump)
+{
+	if (SyncRecorder.Is_Recording()) {
+		Write_Sync_Recording((dump + ".rec").c_str());
+	}
+}
+
+
+// Keeps or compares the state of this frame for the savetrip at the front. Runs before the frame's steps.
+static void Save_Trip_Before_Steps(void)
+{
+	using PhaseType = SaveTripType::PhaseType;
+	if (SaveTrips.empty()) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	int const place = Frame - trip.Frame - 1;
+	bool const is_first_pass = trip.Phase == PhaseType::PLAYED;
+	if ((!is_first_pass && trip.Phase != PhaseType::AGAIN) || place < 0) {
+		return;
+	}
+
+	SimStateHash const hash = Compute_Sim_State_Hash();
+	if (is_first_pass) {
+		if (trip.Hashes.empty()) {
+			CopyFileA(Saved_Game_Name(SaveManager.Quick_Save_File().c_str()).c_str(), Save_Trip_File(trip, ".SAV").c_str(), FALSE);
+		}
+		trip.Hashes.push_back(hash);
+	} else if (place < (int)trip.Hashes.size() && (hash.State != trip.Hashes[place].State || hash.Targets != trip.Hashes[place].Targets)) {
+		if (trip.Differing++ == 0) {
+			trip.FirstDiffering = Frame;
+			trip.IsTargetsOnly = true;
+		}
+		trip.IsTargetsOnly = trip.IsTargetsOnly && hash.State == trip.Hashes[place].State;
+	}
+
+	if (!is_first_pass && place == 0 && Map.ActiveTab != trip.Place.Tab) {
+		Map.Set_Tab(trip.Place.Tab);
+	}
+
+	bool const is_last = place + 1 >= trip.Span;
+	if (place == 0 || is_last || Frame == trip.ExtraDump) {
+		std::string const point = place == 0 ? "first.dmp" : is_last ? "last.dmp" : "extra.dmp";
+		std::string const played = Save_Trip_File(trip, ("-played-" + point).c_str());
+		if (is_first_pass) {
+			Dump_Game_State(played.c_str(), false);
+			Record_Save_Trip(played);
+		} else {
+			std::string const own = Save_Trip_File(trip, ((trip.IsResumed ? "-fresh-" : "-loaded-") + point).c_str());
+			Record_Save_Trip(own);
+			if (!Compare_Game_State(played.c_str(), (own + ".txt").c_str())) {
+				DebugString("AUTOTEST savetrip %s: the state on frame %d differs, see %s.txt\n", trip.Name.c_str(), Frame, own.c_str());
+				Dump_Game_State(own.c_str(), false);
+			}
+		}
+	}
+	if (!is_last) {
+		return;
+	}
+	if (is_first_pass) {
+		Write_Save_Trip(trip);
+		Load_Save_Trip(trip);
+		return;
+	}
+	if (trip.Differing == 0) {
+		DebugString("AUTOTEST savetrip %s: %d frames after the save on frame %d are the same%s\n", trip.Name.c_str(), trip.Span, trip.Frame,
+			trip.IsResumed ? " in a new process" : "");
+	} else {
+		DebugString("AUTOTEST savetrip %s: DIFFERS from frame %d, in %d of the %d frames after the save on frame %d%s%s\n", trip.Name.c_str(),
+			trip.FirstDiffering, trip.Differing, trip.Span, trip.Frame, trip.IsTargetsOnly ? ", in targets alone" : "", trip.IsResumed ? " in a new process" : "");
+	}
+	SaveTrips.pop_front();
+	if (SaveTrips.empty() && QuitAfterSaveTrips) {
+		DebugString("AUTOTEST quit\n");
+		std::exit(0);
+	}
+}
+
+
+// Asks for the save of the savetrip at the front once its frame has come and a player could save. Runs after the frame's steps.
+static void Save_Trip_After_Steps(void)
+{
+	if (SaveTrips.empty()) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	if (trip.Phase == SaveTripType::PhaseType::WAITING && Frame >= trip.Frame && SaveManagerClass::Quick_Save_Allowed()) {
+		trip.Frame = Frame;
+		trip.Place = Script_Place();
+		trip.Phase = SaveTripType::PhaseType::PLAYED;
+		SaveManager.Request_Quick_Save();
+	}
 }
 
 
@@ -6500,9 +6708,14 @@ static void Gapcells_Step(StepType const & step)
 }
 
 
-// offmapcell: logs the location game logic has left the shared off-map cell at, which a destination or target on it points to.
-static void Offmapcell_Step(StepType const &)
+// offmapcell [contents]: logs the location game logic has left the shared off-map cell at, which a destination or target on it points to,
+// or the smudge, overlay and bridge mark that cell holds.
+static void Offmapcell_Step(StepType const & step)
 {
+	if (step.Argument == "contents") {
+		DebugString("AUTOTEST offmapcell frame %d smudge %d overlay %d bridge %d\n", Frame, (int)BlubCell.Smudge, (int)BlubCell.Overlay, (int)BlubCell.IsUnderBridge);
+		return;
+	}
 	Cell const location = Off_Map_Cell_Logic_Location();
 	DebugString("AUTOTEST offmapcell frame %d location %d,%d\n", Frame, (int)location.X, (int)location.Y);
 }
@@ -6861,8 +7074,8 @@ static void Airraid_Step(StepType const & step)
 	HouseClass * owner = at != std::string::npos ? Named_House(step.Argument.substr(at + 1)) : NULL;
 	int const count = step.Words.size() > 3 ? std::atoi(step.Words[3].c_str()) : 1;
 	int placed = 0;
-	for (int index = 0; type != NULL && owner != NULL && index < count; index++) {
-		Cell const home = Scen->Get_Waypoint_Cell((WAYPOINT)owner->SpawnWaypoint);
+	Cell const home = owner != NULL ? Scen->Get_Waypoint_Cell((WAYPOINT)owner->SpawnWaypoint) : CELL_NONE;
+	for (int index = 0; type != NULL && Map.In_Radar(home) && index < count; index++) {
 		TechnoClass * raider = Place_New(type, owner, Cell(home.X + index % 5 - 2, home.Y + index / 5 % 5 - 2));
 		if (raider != NULL) {
 			raider->Assign_Mission(MISSION_HUNT);
@@ -10757,6 +10970,36 @@ static void Missionsave_Step(StepType const & step)
 }
 
 
+// savetrip <name> <frame> <frames> [dump frame]: saves on that frame or the first one after it on which a player could save, plays the frames,
+// loads the save, takes the script back to where it stood, and plays the same frames again. Logs whether each had the same state hash.
+// savetrip <name> resume: plays them in a new process from the files the first one left, with the same script lines.
+// savetrip quit: ends the run once every savetrip is done.
+static void Savetrip_Step(StepType const & step)
+{
+	if (step.Argument == "quit") {
+		QuitAfterSaveTrips = true;
+		return;
+	}
+	SaveTripType trip;
+	trip.Name = step.Argument;
+	if (Word(step.Words, 3) != "resume") {
+		trip.Frame = std::max(Number(step.Words, 3, 0), Frame);
+		trip.Span = std::max(Number(step.Words, 4, 1), 1);
+		trip.ExtraDump = Number(step.Words, 5, 0);
+		SaveTrips.push_back(trip);
+		return;
+	}
+	trip.IsResumed = true;
+	if (!Read_Save_Trip(trip)) {
+		DebugString("AUTOTEST savetrip %s: no files of a first process\n", trip.Name.c_str());
+		return;
+	}
+	trip.ExtraDump = Number(step.Words, 4, 0);
+	Load_Save_Trip(trip);
+	SaveTrips.push_front(trip);
+}
+
+
 // refusedload: loads a copy of the quick save with one byte of its content changed, and logs whether the running game still
 // takes input after it was refused.
 static void Refusedload_Step(StepType const &)
@@ -12820,6 +13063,18 @@ static void Objectcrcs_Step(StepType const &)
 }
 
 
+static bool Write_Sync_Recording(char const * path)
+{
+	FILE * fp = std::fopen(path, "wt");
+	if (fp == NULL) {
+		return(false);
+	}
+	SyncRecorder.Print_All(fp, Sync_Engine_Names());
+	std::fclose(fp);
+	return(true);
+}
+
+
 // syncrec on|<path>: "on" starts the desync recorder's histories afresh and the outside-frame-logic check; a path writes the histories to that file.
 static void Syncrec_Step(StepType const & step)
 {
@@ -12829,12 +13084,7 @@ static void Syncrec_Step(StepType const & step)
 		Sync_Check_Outside_Logic(true);
 		DebugString("AUTOTEST syncrec on frame %d\n", Frame);
 	} else {
-		FILE * fp = std::fopen(step.Argument.c_str(), "wt");
-		if (fp != NULL) {
-			SyncRecorder.Print_All(fp, Sync_Engine_Names());
-			std::fclose(fp);
-		}
-		DebugString("AUTOTEST syncrec %s: %s\n", step.Argument.c_str(), fp != NULL ? "written" : "failed");
+		DebugString("AUTOTEST syncrec %s: %s\n", step.Argument.c_str(), Write_Sync_Recording(step.Argument.c_str()) ? "written" : "failed");
 	}
 }
 
@@ -13879,6 +14129,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"refusedload", Refusedload_Step},
 		{"loadfile", Loadfile_Step},
 		{"missionsave", Missionsave_Step},
+		{"savetrip", Savetrip_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
 		{"smudgeline", Smudgeline_Step},
@@ -14825,11 +15076,12 @@ void AutoTest_Frame(void)
 		warned_no_load_shot = true;
 		DebugString("AUTOTEST loadshot: no loading screen was shown before the game began, so no picture is saved. Start a skirmish or a campaign mission, or use -Menus and a ui flow that plays one\n");
 	}
-	if (StopAfterSteps && Next >= Steps.size() && !UIScript_Pending()) {
+	if (StopAfterSteps && Next >= Steps.size() && SaveTrips.empty() && !UIScript_Pending()) {
 		DebugString("AUTOTEST steps done\n");
 		std::exit(0);
 	}
 	Advance_Right_Drag();
+	Save_Trip_Before_Steps();
 	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
@@ -14855,6 +15107,7 @@ void AutoTest_Frame(void)
 			break;
 		}
 	}
+	Save_Trip_After_Steps();
 
 	C4_Watch_Frame();
 	if (!SoldierWatchType.empty()) {
@@ -14961,6 +15214,29 @@ void AutoTest_Frame(void)
 	}
 
 	AgentBridge_Frame();
+}
+
+
+/// <summary>
+/// Takes the script back to where it stood when the savetrip at the front was saved. Call once a saved game is in place.
+/// </summary>
+void AutoTest_Game_Loaded(void)
+{
+	if (SaveTrips.empty() || SaveTrips.front().Phase != SaveTripType::PhaseType::LOADING) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	Set_Script_Place(trip.Place);
+	trip.Phase = SaveTripType::PhaseType::AGAIN;
+
+	// A load switches the debug mode's cheats and the desync recorder off, so the lines that switched them are run again.
+	static char const * const switches[] = {"DebugInfiniteMoney", "DebugUnlockAll", "DebugInstantBuild", "DebugRevealMap", "DebugFullPower", "DebugInvulnerable"};
+	for (std::size_t index = 0; index < trip.Place.Next && index < Steps.size(); index++) {
+		bool const is_switch = Steps[index].Command == "command" && std::ranges::find(switches, Steps[index].Argument) != std::end(switches);
+		if (is_switch || (Steps[index].Command == "syncrec" && Steps[index].Argument == "on")) {
+			Run(Steps[index]);
+		}
+	}
 }
 
 

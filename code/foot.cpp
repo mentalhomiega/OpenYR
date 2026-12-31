@@ -258,7 +258,7 @@ FootClass::FootClass(HouseClass * house) :
 	NextWaypoint(0)
 {
 	std::fill(std::begin(Path), std::end(Path), FACING_NONE);
-	PlannedLeg.Invalidate();
+	PlannedLeg = TargetClass();
 	Feet.Add(this);
 	TeamPtrTracker.Add(this);
 }
