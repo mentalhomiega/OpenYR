@@ -19,8 +19,8 @@
 43 owns Africans NAWEAP
 50 houseunit NADEPT@Africans 60 41
 160 kill NACNST
+160 waitlog 3000 builds SMCV: no construction yard
 165 owns Africans NACNST
-170 waitlog 3000 builds SMCV: no construction yard
 180 waitowns Africans NACNST 1 8000
 181 owns Africans NACNST
 190 quit
