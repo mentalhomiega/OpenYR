@@ -35,7 +35,7 @@
 			<p id="hud-hint" class="movable-only">Drag a part of the HUD to move it and its corner handle to resize it. Tab picks the next part; then the arrow keys move it and + and - resize it.</p>
 			<p class="section">Layout</p>
 			<div id="presets">
-				<button data-for="preset : presets" data-attr-id="preset.id" data-class-current="preset.current" data-attr-desc="preset.description" data-event-click="queue('preset', it_index)"><span class="preset-name">{{preset.label}}</span><span class="preset-state">{{preset.current ? 'In use' : 'Apply'}}</span></button>
+				<button data-for="preset : presets" data-attr-id="preset.id" data-class-current="preset.current" data-attr-desc="preset.description" data-event-click="queue('preset', it_index)"><span class="preset-name">{{preset.label}}</span><span class="preset-state">{{preset.current ? presetstate : 'Apply'}}</span></button>
 			</div>
 			<p id="preset-note" class="note-line">{{presetnote}}</p>
 			<p id="style-note" class="note-line" data-if="stylenote != ''">{{stylenote}}</p>

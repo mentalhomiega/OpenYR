@@ -5232,9 +5232,10 @@ void Test_Hud_Settings_Presenter(void)
 
 		Drive(presenter, "preset", 1);
 		Check(!presenter.Style_Modern() && presenter.State.Presets[1].Current && presenter.State.StyleNote == "The classic sidebar takes over when you return to the main menu."
+			&& presenter.State.PresetState == "Chosen" && presenter.State.PresetNote == "Chosen: Classic sidebar."
 			&& presenter.Pending_Of(0).Scale == 100 && presenter.Pending_Of(0).OffsetX == 0, "a preset puts every element back and picks its interface style, which a game takes on at the menu");
 		Drive(presenter, "preset", 0);
-		Check(presenter.Style_Modern() && presenter.State.Presets[0].Current && presenter.State.StyleNote.empty(), "the other preset turns the style back");
+		Check(presenter.Style_Modern() && presenter.State.Presets[0].Current && presenter.State.StyleNote.empty() && presenter.State.PresetState == "In use", "the other preset turns the style back");
 
 		Drive(presenter, "offsetx", 30);
 		Drive(presenter, "cancel");

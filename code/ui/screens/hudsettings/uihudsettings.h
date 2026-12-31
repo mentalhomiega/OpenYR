@@ -179,6 +179,7 @@ struct UIHudSettingsState
 	bool Advanced = false;
 	std::vector<UIHudPresetEntry> Presets;
 	// "Modern compact", or a note that the layout is the player's own.
+	std::string PresetState;		// What the card of the pending layout says.
 	std::string PresetNote;
 	// Set in a game while the chosen interface style differs from the one shown.
 	std::string StyleNote;
