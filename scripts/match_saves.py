@@ -219,7 +219,8 @@ def segments_of(log):
         elif found := FRAME_LINE.search(line):
             segments[-1][0].setdefault(int(found[2]), {}).setdefault(found[1], []).append(found[3])
         elif found := HASH_LINE.search(line):
-            segments[-1][0].setdefault(int(found[1]), {}).setdefault('hash', []).append(found[2])
+            # The step writes its first line twice when its frame is one it repeats on.
+            segments[-1][0].setdefault(int(found[1]), {})['hash'] = [found[2]]
         elif found := SEAT_LINE.search(line):
             # Whose copy wrote the line is not part of what the copies share.
             segments[-1][1].append(found[1] + ' ' + found[2])
@@ -294,6 +295,7 @@ def play(case, number, launch, options, work):
         if refused < len(names):
             faults.append(f'{refused} of {len(names)} copies refused')
         return faults, f'{refused} copies refused'
+    leavers = [part.strip() for part in launch.get('leaves', '').split(',')]
     for name in names:
         if name not in logs:
             faults.append(f'{name}: no log, {ended[name]}')
@@ -303,7 +305,7 @@ def play(case, number, launch, options, work):
                 + (() if launch.getboolean('desync', False) else ('has gone out of sync',)):
             for line in [line for line in logs[name].splitlines() if bad in line][:2]:
                 faults.append(f'{name}: {line.strip()}')
-        for text in lines_of(launch.get('expect')):
+        for text in lines_of(launch.get('expect')) if name not in leavers else []:
             if not re.search(text, logs[name]):
                 faults.append(f'{name}: the log does not hold "{text}"')
     if len(logs) < 1:
@@ -312,7 +314,6 @@ def play(case, number, launch, options, work):
     parts = {name: segments_of(text) for name, text in logs.items()}
     first = next(name for name in parts if name not in launch.get('leaves', ''))
     summary = []
-    leavers = [part.strip() for part in launch.get('leaves', '').split(',')]
     for name in list(parts):
         if name in leavers:
             del parts[name]
