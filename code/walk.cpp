@@ -364,11 +364,15 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 						LinkedTo->BlockagePathDelay = Rule->BlockagePathDelay;
 					}
 
+					bool blocked = LinkedTo->IsToPathAroundBlockage && LinkedTo->BlockagePathDelay == 0;
+					if (blocked && Swap_With_Oncoming(cell)) {
+						return;
+					}
+
 					if (LinkedTo->PathDelay != 0) {
 						return;
 					}
 
-					bool blocked = LinkedTo->IsToPathAroundBlockage && LinkedTo->BlockagePathDelay == 0;
 					if (Path_Ahead_Put_Off(LinkedTo, DestinationCoord.As_Cell(), blocked ? 2 : 1, first_pass)) {
 						return;
 					}
@@ -555,6 +559,60 @@ void WalkLocomotionClass::Movement_AI(bool first_pass)
 			LinkedTo->IsNewNavCom = false;
 		}
 	}
+}
+
+
+/// <summary>
+/// Trades places with a soldier in the next cell that waits to come the other way.
+/// Two columns that meet in a passage one cell wide each wait for the other to move on, and stand there for good. The original
+/// has no way out of that, so this is for the Improved and the advanced computer player, whose teams and slaves nobody can
+/// send another way.
+/// </summary>
+/// <param name="cell">The next cell of the path, which soldiers fill.</param>
+/// <returns>bool; Have both soldiers set out for each other's spot?</returns>
+bool WalkLocomotionClass::Swap_With_Oncoming(Cell const & cell)
+{
+	InfantryClass * const soldier = dynamic_cast<InfantryClass *>(LinkedTo);
+	if (soldier == NULL || !soldier->House->Is_Improved_AI() || HeadToCoord != COORD_NONE) {
+		return(false);
+	}
+
+	Cell const own_cell = soldier->Get_Cell();
+	for (ObjectClass * object = Map[cell].Cell_Occupier(soldier->IsOnBridge); object != NULL; object = object->Next) {
+		if (object->RTTI != RTTI_INFANTRY) continue;
+
+		InfantryClass * const other = static_cast<InfantryClass *>(object);
+		WalkLocomotionClass * const walk = dynamic_cast<WalkLocomotionClass *>(other->Locomotion.get());
+		FacingType const dir = (FacingType)other->Path[0];
+		if (walk == NULL || other->House != soldier->House || !walk->Is_Moving() || walk->HeadToCoord != COORD_NONE
+			|| dir < FACING_FIRST || dir >= FACING_COUNT || Adjacent_Cell(other->Get_Coord(), dir).As_Cell() != own_cell
+			|| other->Is_Immobilized() || other->Can_Enter_Cell(&Map[own_cell], dir, other->Get_Cell_Height(), NULL, true) != MOVE_MOVING_BLOCK) {
+			continue;
+		}
+
+		Coord const spot = soldier->PositionCoord;
+		Coord const other_spot = other->PositionCoord;
+		soldier->Clear_Occupy_Bit(spot);
+		other->Clear_Occupy_Bit(other_spot);
+		Step_To_Spot(other_spot);
+		walk->Step_To_Spot(spot);
+		return(true);
+	}
+	return(false);
+}
+
+
+/// <summary>
+/// Claims a free spot in the next cell and sets out for it.
+/// </summary>
+void WalkLocomotionClass::Step_To_Spot(Coord const & spot)
+{
+	HeadToCoord = spot;
+	LinkedTo->Set_Occupy_Bit(spot);
+	IsReallyMoving = true;
+	Do_Turn(::Direction(LinkedTo->Center_Coord(), spot));
+	LinkedTo->Set_Speed(1.0);
+	LinkedTo->IsNewNavCom = false;
 }
 
 

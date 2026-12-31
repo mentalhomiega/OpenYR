@@ -273,6 +273,8 @@ With the [Improved Computer AI](/systems/ai-base-building/#the-computer-ai-optio
 
 The others go on with the script. In a team that is under way, the member that was hit does not follow a flyer that is out of its reach; with Classic it leaves the team's way to chase it.
 
+Soldiers that meet head-on in a passage one cell wide, with three on each cell, block each other. In the original game, and with Classic, both groups stand there until something else moves one of them. With Improved and Tactician, a soldier that has waited for [`BlockagePathDelay`](/keys/blockagepathdelay/) changes places with a soldier of the same player that wants to go the other way. This covers every soldier of the player, in a team or not, and the slaves of a slave miner.
+
 ## Leaving the map
 
 A team carries a mark recording that it has left the map. [Leaves map (team)](/mapping/events/tevent-leaves-map/) requires both that mark and an empty team. The two steps that delete an empty team, steps 2 and 7, spring the event before deleting it.
