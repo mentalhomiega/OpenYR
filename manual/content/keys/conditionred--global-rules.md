@@ -15,7 +15,7 @@ At or below this fraction of its maximum strength, an object's health bar and se
 - An airborne aircraft below the threshold trails `SGRYSMK1` smoke. The animation is fixed in the engine.
 - A computer house sells a damaged structure only while the structure is below the threshold. [When the computer repairs](/systems/repair/#when-the-computer-repairs) lists the other conditions.
 - An engineer targets an allied structure only while the structure is at or below the threshold.
-- Outside a campaign, with the multiplayer engineer option on, an engineer that enters an enemy structure above the threshold [damages it instead of capturing it](/systems/capture/#damaging-it-instead). A structure the Neutral house owns is captured as usual.
+- Outside a campaign, with the multiplayer engineer option on and the [capture level](/systems/capture/#damaging-it-instead) left at its default, an engineer that enters an enemy structure above the threshold [damages it instead of capturing it](/systems/capture/#damaging-it-instead). A structure the Neutral house owns is captured as usual.
 - An object at or below the threshold [starts to cloak](/systems/cloaking/#starting-a-cloak) only by chance, frame by frame.
 - Below the threshold, [`ConditionRedSparkingProbability`](/keys/conditionredsparkingprobability/) sets the chance of damage sparks.
 

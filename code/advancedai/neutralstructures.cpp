@@ -60,7 +60,8 @@ int NeutralStructuresClass::Value_Of(HouseClass const & house, KnowledgeClass co
 	constexpr int FAR_WITHOUT_MONEY = 35;
 
 	BuildingTypeClass const & type = *building.Class;
-	if (!building.IsActive || building.IsInLimbo || building.Strength <= 0 || !building.House->Class->IsMultiplayPassive || !type.IsCaptureable || !type.IsNeedsEngineer) {
+	if (!building.IsActive || building.IsInLimbo || building.Strength <= 0 || !building.House->Class->IsMultiplayPassive || !type.IsCaptureable || !type.IsNeedsEngineer
+		|| building.Engineer_Rule() != EngineerRules::RuleType::CAPTURE) {
 		return(0);
 	}
 	Cell const place = building.Get_Cell();

@@ -81,6 +81,7 @@ std::string Save_Bytes(INIClass const & ini)
 // diagnostics a load produced by taking the count before and after it.
 int Log_Lines(char const * needle)
 {
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	FILE * handle = std::fopen(Debug_Log_File_Name(), "rb");
 	if (handle == NULL) {
 		return(0);

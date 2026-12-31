@@ -958,6 +958,8 @@ class TechnoClass :	public RadioClass,
 		virtual bool Is_Players_Army(void) const override;
 		int Combat_Damage(int which=-1) const;
 		ThreatType Heal_Threats(void) const;
+		bool Heals_By_Verses(void) const;
+		bool Boards_Instead_Of_Healing(ObjectClass const * object) const;
 		bool Can_Heal(ObjectClass const * object) const;
 
 		Cell Nearby_Location(TechnoClass const * from=NULL) const;
@@ -1092,6 +1094,7 @@ class TechnoClass :	public RadioClass,
 		bool Weapon_Acquires(TechnoClass const * object, int which) const;
 		bool Range_Test_Reads_Line(int which) const;
 		bool Passes_Mirage_Roll(TechnoClass const * object) const;
+		bool May_Take_Structure(TechnoClass const * object) const;
 		bool Passes_After_Disguise_Roll(ThreatType method, TechnoClass const * object, bool engineer) const;
 		int Evaluate_Just_Cell(Cell const & cell) const;
 
@@ -1265,6 +1268,7 @@ class TechnoClass :	public RadioClass,
 
 		// Objects of this type log each hit they take as DAMAGETRACE lines (autotest `damagetrace`); NULL logs none.
 		static TechnoTypeClass const * TraceDamageType;
+		static bool TraceAllDamage;	// `damagetrace *`: every object does
 
 		static void Reset_Action_Line_Timer(void);
 

@@ -33,6 +33,7 @@
 #pragma once
 
 #include "builtype.h"
+#include "engineerrules.h"
 #include "rect.h"
 #include "techno.h"
 
@@ -568,6 +569,9 @@ class BuildingClass : public TechnoClass
 		void Sell_All_Upgrades(void);
 		HouseClass * Initial_Owner(void) const;
 		bool Is_Tech_Structure(void) const;
+		EngineerRules::RuleType Engineer_Rule(void) const;
+		int Engineer_Damage(void) const;
+		int Engineers_To_Capture(void) const;
 		virtual ObjectTypeClass const * Class_Of(void) const override;
 		virtual char const * Full_Name(void) const override;
 		virtual DirType Fire_Direction(void) const override;

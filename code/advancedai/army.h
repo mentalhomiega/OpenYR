@@ -98,6 +98,8 @@ class ArmyClass
 			stream.Serialize(Garrison);
 			stream.Serialize(OutOfReach);
 			stream.Serialize(OutOfReachFrame);
+			stream.Serialize(OutOfReachByAir);
+			stream.Serialize(OutOfReachByAirFrame);
 			stream.Serialize(Patients);
 			stream.Serialize(Plan);
 			stream.Serialize(PlanFrame);
@@ -217,6 +219,7 @@ class ArmyClass
 			bool IsSoft = false;					// Whether few guards count for more than anything else.
 		};
 
+		bool Is_Tried_In_Vain(SightingType const & sighting, bool is_flying) const;
 		bool Can_Hit_From_Land(SightingType const & sighting, int reach) const;
 
 		SoldiersType Reserve(HouseClass const & house) const;
@@ -279,6 +282,8 @@ class ArmyClass
 		std::vector<int> Garrison;		// Those who stay at the yards and factories of the base, by ID.
 		std::vector<int> OutOfReach;	// Enemy structures an attack could not hit, by ID.
 		int OutOfReachFrame = 0;		// When the last of them was added.
+		std::vector<int> OutOfReachByAir;	// The same for attacks by air.
+		int OutOfReachByAirFrame = 0;
 		std::vector<int> Patients;		// Those on the way to a depot or in it, by ID.
 		int Plan = -1;
 		int PlanFrame = 0;

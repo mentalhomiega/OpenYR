@@ -1291,11 +1291,15 @@ bool InfantryClass::Engineer_Arrival(TechnoClass * tech)
 			iscapturable = ((BuildingClass *)tech)->Class->IsCaptureable;
 		}
 
-		if (Session.Type != GAME_NORMAL && Session.Options.CrapEngineers && tech->HealthRatio > Rule->ConditionRed
-			&& tech->House->Class->HeapID != HouseTypeClass::From_Name("Neutral")) {
-			int maxdamage = tech->Strength - int(tech->TClass->MaxStrength * Rule->ConditionRed / 2);
-			int damage = std::min<double>((tech->TClass->MaxStrength) * ((1 - Rule->ConditionRed / 2) / 2), maxdamage);
-			tech->Take_Damage(damage, 0, Rule->C4Warhead, this, true);
+		if (tech->RTTI == RTTI_BUILDING && ((BuildingClass *)tech)->Engineer_Rule() != EngineerRules::RuleType::CAPTURE) {
+			int damage = ((BuildingClass *)tech)->Engineer_Damage();
+			if (damage > 0) {
+				tech->Take_Damage(damage, 0, Rule->C4Warhead, this, true);
+			}
+			// The blast of a structure that EngineerDamage destroys may have killed the engineer.
+			if (!IsActive) {
+				return(false);
+			}
 		} else if (iscapturable) {
 			// A building that is being sold or warped out cannot be taken, and the engineer lives.
 			if (tech->Mission == MISSION_DECONSTRUCTION || tech->IsBeingWarpedOut) {
@@ -3737,11 +3741,8 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 				} else {
 
 					if (bldg->Class->IsCaptureable) {
-						bool const always = Rule->IsEngineerAlwaysCaptureTech && bldg->Is_Tech_Structure();
-						if (!always && bldg->HealthRatio > Rule->EngineerCaptureLevel) {
-							return(ACTION_DAMAGE);
-						}
-						return(ACTION_CAPTURE);
+						// The Multi Engineer option of Yuri's Revenge has no pointer of its own.
+						return(bldg->Engineer_Rule() == EngineerRules::RuleType::CAPTURE_LEVEL ? ACTION_DAMAGE : ACTION_CAPTURE);
 					}
 				}
 			}
@@ -3775,8 +3776,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 				return(ACTION_GUARD_AREA);
 			}
 			const TechnoClass *tech = ::Dynamic_Cast<TechnoClass const *>(object);
-			bool boarding = !disallow_force && tech != NULL && tech->TClass->Max_Passengers() > 0
-				&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2));
+			bool const boarding = !disallow_force && Boards_Instead_Of_Healing(object);
 			if (!boarding && Can_Heal(object) && object->HealthRatio < Rule->ConditionGreen) {
 				return(object->RTTI == RTTI_INFANTRY ? ACTION_HEAL : ACTION_GREPAIR);
 			}

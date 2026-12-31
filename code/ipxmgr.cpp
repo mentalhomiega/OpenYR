@@ -481,6 +481,14 @@ void IPXManagerClass::Set_Timing (unsigned int retrydelta,
 }	/* end of Set_Timing */
 
 
+void IPXManagerClass::Set_Match_Waiting(bool waiting)
+{
+	for (int i = 0; i < NumConnections; i++) {
+		Connection[i]->Set_Match_Waiting(waiting);
+	}
+}
+
+
 /// <summary>
 /// Sets the timing for the global channel.
 /// This routine adjusts the retry and timeout behavior of the global (broadcast) channel

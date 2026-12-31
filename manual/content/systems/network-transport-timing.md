@@ -23,6 +23,10 @@ On a link that has an estimate, a packet that asks for an acknowledgement is sen
 
 A frame packet without commands gets no early copy, because the next frame packet replaces it.
 
+## Copies while the match waits
+
+While a player's game waits for another player, it sends each unacknowledged packet again 100 ms after the last copy, on every link that has an estimate. The retries below continue on their own schedule. This shortens a wait when several copies of one command were lost, because the player who sent that command soon has to wait too. The copies stop when the wait ends, and the wait for all players to load sends none.
+
 ## Retry timing
 
 A measured link's retry timeout is its smoothed round trip plus four times that round trip's variation, held between 100 and 4000 ms.

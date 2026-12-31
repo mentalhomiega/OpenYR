@@ -855,6 +855,7 @@ int ConnectionClass::Service_Send_Queue (void)
 			..................................................................*/
 			send_entry->LastTime = curtime;
 			send_entry->LastTimeMilliseconds = current_milliseconds;
+			send_entry->LastCopyMilliseconds = current_milliseconds;
 			if (send_entry->SendCount==0) {
 				send_entry->FirstTime = curtime;
 				send_entry->FirstTimeMilliseconds = current_milliseconds;
@@ -891,7 +892,12 @@ int ConnectionClass::Service_Send_Queue (void)
 		} else if (adaptive_timing && NetTiming::Early_Repeat_Is_Due(retransmit_state, current_milliseconds, send_entry->EarlyRepeats)) {
 			// The ACK of any copy is still timed from the first send, so a lost first copy adds at most the repeats' span.
 			Send (send_entry->Buffer, send_entry->BufLen, send_entry->ExtraBuffer, send_entry->ExtraLen);
+			send_entry->LastCopyMilliseconds = current_milliseconds;
 			send_entry->EarlyRepeats++;
+		} else if (adaptive_timing && MatchIsWaiting
+			&& NetTiming::Wait_Repeat_Is_Due(retransmit_state, current_milliseconds, send_entry->LastCopyMilliseconds)) {
+			Send (send_entry->Buffer, send_entry->BufLen, send_entry->ExtraBuffer, send_entry->ExtraLen);
+			send_entry->LastCopyMilliseconds = current_milliseconds;
 		}
 	}
 

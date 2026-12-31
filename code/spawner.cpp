@@ -504,6 +504,7 @@ static bool Spawner_Resume(bool & gameloaded)
 
 	// The file seats the same people again, so the network opens before the load.
 	if (type == GAME_INTERNET) {
+		Lobby_Colors_Widen(SpawnConfig.Humans_Need_Wide_Colors());
 		std::string fault;
 		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)) {
 			return(Spawner_Refuse("%s", fault.c_str()));
@@ -668,6 +669,7 @@ static SpawnerConfigClass Lobby_Launch_Config(LobbyChoiceType const & choice, ch
 /// </summary>
 void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * map, bool network)
 {
+	Session.Keep_Own_Switches();
 	SpawnerConfigClass const config = Lobby_Launch_Config(choice, map, network);
 	Spawner_Log_Unread(config);
 	ComputerAIChoiceType const ai = config.ComputerAI.has_value() ? ComputerAIChoiceType(*config.ComputerAI) : Session.Options.ComputerAI;
@@ -706,6 +708,7 @@ void Spawner_Commit_Stock_Mode(LobbyChoiceType const & choice)
 	if (Stock_Lobby_Mode(choice.Mode) < 0) {
 		return;
 	}
+	Session.Keep_Own_Switches();
 	Session.Options.LobbyChoice = choice.Mode;
 	MPModeType const mode = Stock_Mode_Rules(choice);
 	// The room shows Allies Allowed as on in such a mode, whatever the host's own choice for the other modes is.

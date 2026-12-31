@@ -551,10 +551,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		// The host's choice of whether people may watch; a mod's [Lobby] Spectators key overrides it.
 		bool SpectatorsHost = true;
 		// The host's own computer players, given back after a map that seats its own.
-		int OwnAIPlayers;
-		DiffType OwnAIDifficulty;
-		ComputerAIChoiceType OwnComputerAI;
-		ComputerSeatListType OwnComputerSeats;
+		RoomOwnComputersClass OwnComputers;
 		// The map, mode and fixed seats the room's limits were last made from.
 		std::string SeatLayout;
 		std::string ClosedReason;
@@ -575,12 +572,9 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 CnCNetRoomServiceClass::CnCNetRoomServiceClass(CnCNetSessionClass & session, CnCNetRoomClass room, UICnCNetRoomSetupType const & setup) :
 	Network(session),
 	TheRoom(std::move(room)),
-	Setup(setup),
-	OwnAIPlayers(Session.Options.AIPlayers),
-	OwnAIDifficulty(Session.Options.AIDifficulty),
-	OwnComputerAI(Session.Options.ComputerAI),
-	OwnComputerSeats(Session.ComputerSeats)
+	Setup(setup)
 {
+	OwnComputers.Note();
 	NextBroadcast = CnCNet_Clock() + CNCNET_GAME_BROADCAST_FIRST * 1000ull;
 	// What is left from before this room, such as an earlier lost connection, is not about it.
 	Network.Take_Room_Messages();
@@ -1485,10 +1479,7 @@ void CnCNetRoomServiceClass::Change_Setup(std::function<void(void)> const & chan
 {
 	bool const was_fixed = Room_Layout().Coop;
 	if (!was_fixed) {
-		OwnAIPlayers = Session.Options.AIPlayers;
-		OwnAIDifficulty = Session.Options.AIDifficulty;
-		OwnComputerAI = Session.Options.ComputerAI;
-		OwnComputerSeats = Session.ComputerSeats;
+		OwnComputers.Note();
 	}
 	change();
 	if (was_fixed && !Room_Layout().Coop) {
@@ -1502,10 +1493,7 @@ void CnCNetRoomServiceClass::Restore_Own_Computers(void)
 {
 	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	int const mode = Lobby_Mode_Of(Lobby_Choice());
-	Session.Options.AIPlayers = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly ? 0 : OwnAIPlayers;
-	Session.Options.AIDifficulty = OwnAIDifficulty;
-	Session.Options.ComputerAI = OwnComputerAI;
-	Session.ComputerSeats = OwnComputerSeats;
+	OwnComputers.Give_Back(mode >= 0 && lobby.Modes[mode].HumanPlayersOnly);
 }
 
 

@@ -53,6 +53,7 @@ char const * const FORCED_KEY = "Forced";
 constexpr uint64_t ABORT_WINDOW_MS = 60000;
 constexpr uint64_t FILES_CHECK_MS = 2000;
 constexpr uint64_t READY_ANSWER_MS = 15000;
+constexpr uint64_t NOTICE_SPACING_MS = 15000;
 constexpr std::size_t DECLINE_REASON_LIMIT = 160;
 // What a guest's report says while its copy of a match runs; it follows the guest's name.
 char const * const IN_MATCH = "is still in the last match";
@@ -274,8 +275,26 @@ void CnCNetRoomClass::Apply_Joined(IRCEventType const & event, bool here, bool o
 		CnCNetRoomPlayerType player;
 		player.Name = event.Nick;
 		if (Admit(player) && !Config.Notice.empty()) {
-			Outgoing.push_back({CnCNetRoomSendKind::SAY, Config.Channel, std::string(), Config.Notice, "notice:" + event.Nick});
+			IsNoticeDue = true;
+			Say_Notice(now);
 		}
+	}
+}
+
+
+/// <summary>
+/// Says the room's notice for whoever joined since it was last said. People who join one after another share a line, which comes early
+/// enough that nobody is removed for a missing hello before it.
+/// </summary>
+void CnCNetRoomClass::Say_Notice(uint64_t now)
+{
+	if (!IsNoticeDue || now < NextNotice) {
+		return;
+	}
+	IsNoticeDue = false;
+	if (PlayerList.size() > 1) {
+		Outgoing.push_back({CnCNetRoomSendKind::SAY, Config.Channel, std::string(), Config.Notice, "notice"});
+		NextNotice = now + NOTICE_SPACING_MS;
 	}
 }
 
@@ -738,6 +757,7 @@ void CnCNetRoomClass::Tick(uint64_t now)
 		Report_Files();
 	}
 	if (IsHost) {
+		Say_Notice(now);
 		std::vector<std::string> late;
 		for (PendingType const & pending : Pending) {
 			if (now - pending.JoinedAt >= Config.HelloTimeoutMS) {

@@ -219,7 +219,7 @@ The organic rule does not undo a team attack's [Quarry](/reference/enums/quarry/
 
 Two more rules apply after these, to infantry and vehicles:
 
-- A healing infantry or vehicle considers only damaged allies of the kinds it mends. An infantry mends infantry and a vehicle mends vehicles; [`Mechanic=yes`](/keys/mechanic/) switches that to vehicles and [`OmniHealer=yes`](/keys/omnihealer/) to both.
+- A healing infantry or vehicle considers only damaged allies of the kinds it mends. An infantry mends infantry and a vehicle mends vehicles; [`Mechanic=yes`](/keys/mechanic/) switches that to vehicles and [`OmniHealer=yes`](/keys/omnihealer/) to both. In a mod that uses Ares, a healer with neither key mends [both kinds, as far as its weapon's `Verses` allow](/systems/repair/#healing-weapons-in-ares-mods).
 - An engineer, whoever owns it, never considers infantry or vehicles.
 
 ## Why a candidate is rejected

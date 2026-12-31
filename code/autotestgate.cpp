@@ -52,7 +52,7 @@ static std::string_view const EVENT_STEPS[] = {
 	"moveonto", "attackmoveobject", "attackmovecell", "planmove", "planguard", "forceattack", "click", "windowclick", "commandbutton",
 	"windowdouble", "windowpress", "windowrelease", "windowcell", "windowobject", "xbutton", "mapclick", "spy", "fire",
 	"clickcell", "clickcameo", "cameopress", "rightdrag",
-	"hudclick", "huddrag", "windowrightclick", "takeover", "closewindow",
+	"hudclick", "huddrag", "windowrightclick", "takeover", "closewindow", "matchsave", "matchload",
 };
 
 static std::string_view const STATE_STEPS[] = {
@@ -86,7 +86,7 @@ static std::string_view const STATE_STEPS[] = {
 	"spots", "airstrike", "mapobjects", "where", "wherewalk", "queued", "canload", "turretcoord", "recoil", "unitrecoil", "rock",
 	"heights", "settilt", "statics", "enterprobe", "supers", "tabflash", "ambient", "trails", "ammo", "houses", "killcounts",
 	"powerreadout", "country", "census", "count", "owns", "sensors", "partsys", "bullets", "bulletrange", "bulletpalette", "radbeams",
-	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "aiscore", "aiorder", "aiknows", "aistyle", "startcheck", "team", "teamtrace", "damagetrace",
+	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "aiscore", "aiorder", "aiknows", "aistyle", "startcheck", "team", "teamtrace", "damagetrace", "animtrace", "fieldclear", "fielddisarm", "fieldstrike", "fieldstate",
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "giveup", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
 	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "globals", "saveparts", "savetime",

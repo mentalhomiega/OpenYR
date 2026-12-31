@@ -1,0 +1,18 @@
+; A campaign mission of Mental Omega, Hammer to Fall [AHAMMERFALL]: one engineer captures a whole enemy structure, although the rules set
+; EngineerDamage=34% and EngineerCaptureLevel=35%. The mission supplies one engineer, of the house Guild2 that the player controls, for the Latin airfield
+; (NASAIR) at 129,164, which the map places at full strength.
+; Forced: the player's units are invulnerable. The engineer created at 131,169 only shows the pointer.
+; Expected: the pointer is capture, no DAMAGETRACE line by ENGINEER appears, and NASAIR no longer belongs to Latin at frame 2400.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-engineers-campaign.txt -Mods MentalOmega -Map AHAMMERFALL.MAP -Campaign -Width 640 -Height 480 -Seconds 120 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (cursor|where)|AUTOTEST capture|DAMAGETRACE.*by ENGINEER|refused|Exception"
+0 command DebugInvulnerable
+20 reveal
+30 damagetrace NASAIR
+40 grantunit ENGINEER 131 169
+100 cursor ENGINEER 129 164
+710 forceshield ENGINEER 1700
+710 capture ENGINEER 129 164 9 control
+1010 capture ENGINEER 129 164 9 control
+1310 capture ENGINEER 129 164 9 control
+1500 where ENGINEER
+2400 where NASAIR
+2410 quit

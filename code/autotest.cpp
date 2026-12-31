@@ -559,6 +559,8 @@ struct SaveTripType {
 	bool IsTargetsOnly = false;
 };
 std::deque<SaveTripType> SaveTrips;
+// Set by a "matchload" line: the script goes on once the match's save is loaded.
+bool IsMatchLoadAwaited = false;
 // Set by "savetrip quit": the run ends once every savetrip is done.
 bool QuitAfterSaveTrips = false;
 
@@ -10696,11 +10698,100 @@ static void Detaillog_Step(StepType const & step)
 }
 
 
-// damagetrace <TypeID|->: logs each hit an object of that type takes, as DAMAGETRACE lines; `-` stops them.
+// damagetrace <TypeID|*|->: logs each hit an object of that type (`*` for any type) takes, as DAMAGETRACE lines; `-` stops them.
 static void Damagetrace_Step(StepType const & step)
 {
-	TechnoClass::TraceDamageType = step.Argument == "-" ? NULL : Find_Type(step.Argument);
-	DebugString("AUTOTEST damagetrace %s\n", TechnoClass::TraceDamageType != NULL ? TechnoClass::TraceDamageType->Name() : "off");
+	TechnoClass::TraceAllDamage = step.Argument == "*";
+	TechnoClass::TraceDamageType = step.Argument == "-" || step.Argument == "*" ? NULL : Find_Type(step.Argument);
+	DebugString("AUTOTEST damagetrace %s\n", TechnoClass::TraceAllDamage ? "*" : TechnoClass::TraceDamageType != NULL ? TechnoClass::TraceDamageType->Name() : "off");
+}
+
+
+// animtrace <0|1>: logs each animation that is made, with its frame, type, position and delay.
+static void Animtrace_Step(StepType const & step)
+{
+	AnimClass::TraceNew = step.Argument_Int() != 0;
+}
+
+
+// Whether the techno is on the map no more than `radius` cells from the cell a `field...` step names: <x> <y> <radius>.
+static bool Is_In_Field(TechnoClass const * techno, StepType const & step)
+{
+	Cell const at = techno->Center_Coord().As_Cell();
+	int const radius = Number(step.Words, 4, 0);
+	return(!techno->IsInLimbo && std::abs(at.X - step.Argument_Int()) <= radius && std::abs(at.Y - step.X) <= radius);
+}
+
+
+// fieldclear x y radius: takes every object within that many cells of the cell off the map, without killing it, and the projectiles too.
+static void Fieldclear_Step(StepType const & step)
+{
+	int removed = 0;
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
+		if (index < Technos.Count() && Is_In_Field(Technos[index], step)) {
+			Technos[index]->Delete_Me();
+			removed++;
+		}
+	}
+	for (int index = Bullets.Count() - 1; index >= 0; index--) {
+		Bullets[index]->Delete_Me();
+	}
+	DebugString("AUTOTEST   fieldclear %d\n", removed);
+}
+
+
+// fielddisarm x y radius: keeps the weapons of the objects there that are not the player's from firing, so a target stands still under fire.
+static void Fielddisarm_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->House != PlayerPtr && Is_In_Field(techno, step));},
+		[](TechnoClass * techno) {techno->WeaponsDisabledFrames = INT_MAX;});
+}
+
+
+// fieldstrike x y radius TypeID [friend]: the player's objects there attack the nearest object of the type there, with `friend` one of the
+// player's or of an ally. Writes what a click on it would do, the weapon each picks and its Can_Fire answer.
+static void Fieldstrike_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 5);
+	TechnoClass * target = Strike_Target(name, step.Argument_Int(), step.X, Number(step.Words, 4, 0), Word(step.Words, 6) == "friend");
+	if (target == NULL) {
+		DebugString("AUTOTEST   fieldstrike %s: none\n", name.c_str());
+		return;
+	}
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->House == PlayerPtr && techno != target && Is_In_Field(techno, step));},
+		[&](TechnoClass * techno) {
+			int const which = techno->What_Weapon_Should_I_Use(target);
+			WeaponTypeClass const * weapon = which >= 0 && techno->Get_Class_Weapon_Data(which) != NULL ? techno->Get_Class_Weapon_Data(which)->Weapon : NULL;
+			DebugString("AUTOTEST   fieldstrike %s at %s: action %d weapon %d %s canfire %d\n", techno->TClass->Name(), target->TClass->Name(), (int)techno->What_Action(target),
+				which, weapon != NULL ? weapon->Name() : "-", (int)techno->Can_Fire(target, which));
+			// The order goes through the event queue, as a click does, so an open-topped transport's passengers get the target too.
+			Give_Attack_Order(techno, target, true);
+		});
+}
+
+
+// fieldstate x y radius: writes one line per object within that many cells of the cell with the state a weapon or an ability can change.
+static void Fieldstate_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_In_Field(techno, step));},
+		[&](TechnoClass * techno) {
+			AttachedEffectsClass const & effects = techno->AttachedEffects;
+			FootClass * foot = techno->Is_Foot() ? static_cast<FootClass *>(techno) : NULL;
+			ObjectClass const * target = techno->TarCom != NULL ? techno->TarCom->As_ObjectClass() : NULL;
+			Coord const at = techno->Center_Coord();
+			DebugString("AUTOTEST   field frame %d id %d %s of %s at %d,%d height %d strength %d/%d mission %s target %s rank %d ammo %d gattling %d weapon %d passengers %d cloak %d disguise %s emp %d disabled %d berserk %d curtain %d warped %d warpedby %s controlledby %s perma %d parasite %s bomb %d paralysis %d drained %s magnet %d speed %d effects %d speed x%.3f armor x%.3f firepower x%.3f rof x%.3f cloakable %d from %s\n",
+				Frame, techno->ID, techno->TClass->Name(), techno->House->Class->Name(), at.As_Cell().X, at.As_Cell().Y, techno->HeightAGL, (int)techno->Strength, techno->TClass->MaxStrength,
+				MissionClass::Mission_Name(techno->Get_Mission()), target != NULL ? target->Class_Of()->Name() : (techno->TarCom != NULL ? "cell" : "-"), techno->Veterancy.Rank(), techno->Ammo,
+				techno->CurrentGattlingStage, techno->CurrentWeaponNumber, techno->Cargo.How_Many(), (int)techno->Cloak, techno->DisguiseType != NULL ? techno->DisguiseType->Name() : "-",
+				techno->StunDuration, techno->WeaponsDisabledFrames, techno->IsBerzerk ? techno->BerzerkDuration : 0, (int)techno->IronCurtainTimer, (int)techno->IsBeingWarpedOut,
+				techno->WarpedBy != NULL ? techno->WarpedBy->TClass->Name() : "-", techno->MindControlledBy != NULL ? techno->MindControlledBy->TClass->Name() : "-", (int)techno->IsPermaControlled,
+				techno->ParasiteEatingMe != NULL ? techno->ParasiteEatingMe->TClass->Name() : "-", (int)(techno->BombDetonateFrame != 0 && techno->BombHouse != NULL), foot != NULL ? (int)foot->ParalysisTimer : 0,
+				techno->DrainingMe != NULL ? techno->DrainingMe->TClass->Name() : "-", (int)techno->IsAttackedByLocomotor, foot != NULL ? foot->Current_Speed() : 0,
+				effects.Count(), effects.Speed_Multiplier(), effects.Armor_Multiplier(), effects.Firepower_Multiplier(), effects.ROF_Multiplier(), (int)effects.Is_Cloakable(), effects.Describe().c_str());
+		});
 }
 
 
@@ -11012,6 +11103,31 @@ static void Smudgeline_Step(StepType const & step)
 static void Timedsave_Step(StepType const &)
 {
 	SaveManager.Autosave.Arm();
+}
+
+
+// matchsave: asks every machine of a network match to save it on the same frame, as Save in the game menu does.
+static void Matchsave_Step(StepType const &)
+{
+	OutList.push_back(EventClass(PlayerPtr->HeapID, EventClass::SAVEGAME));
+}
+
+
+// matchload [place]: asks every machine to load a save of the network match, as the host's pick in the load list does. The saves
+// offered are counted from the newest, which is 0 and the one without a place. "matchload wait" is for the machines that did not
+// ask. The lines after either one run in the loaded game.
+static void Matchload_Step(StepType const & step)
+{
+	if (step.Argument == "wait") {
+		IsMatchLoadAwaited = true;
+		return;
+	}
+	SaveManager.Finish_Match_Save();
+	std::vector<MatchSaveType> const saves = SaveManager.Loadable_Match_Saves();
+	int const place = step.Argument_Int();
+	bool const asked = place >= 0 && place < (int)saves.size() && SaveManager.Multiplayer_Load_Request(saves[place].Slot);
+	IsMatchLoadAwaited = asked;
+	DebugString("AUTOTEST matchload %d: %d saves offered, %s\n", place, (int)saves.size(), asked ? "asked" : "refused");
 }
 
 
@@ -13469,6 +13585,7 @@ static void Orphanload_Step(StepType const & step)
 		DebugString("AUTOTEST orphanload: everything deleted\n");
 	}
 	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	_exit(0);
 }
 
@@ -14335,6 +14452,11 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"team", Team_Step},
 		{"teamtrace", Teamtrace_Step},
 		{"damagetrace", Damagetrace_Step},
+		{"animtrace", Animtrace_Step},
+		{"fieldclear", Fieldclear_Step},
+		{"fielddisarm", Fielddisarm_Step},
+		{"fieldstrike", Fieldstrike_Step},
+		{"fieldstate", Fieldstate_Step},
 		{"detaillog", Detaillog_Step},
 		{"buildtrace", Buildtrace_Step},
 		{"basenodecell", Basenodecell_Step},
@@ -14357,6 +14479,8 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"savetrip", Savetrip_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
+		{"matchsave", Matchsave_Step},
+		{"matchload", Matchload_Step},
 		{"smudgeline", Smudgeline_Step},
 		{"receivemap", Receive_Map_Step},
 		{"alphashapes", Alphashapes_Step},
@@ -15372,7 +15496,7 @@ void AutoTest_Frame(void)
 	}
 	Advance_Right_Drag();
 	Save_Trip_Before_Steps();
-	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
+	while (Next < Steps.size() && !IsMatchLoadAwaited && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
 			if (WaitChecked != Next) {
@@ -15517,6 +15641,7 @@ void AutoTest_Frame(void)
 /// </summary>
 void AutoTest_Game_Loaded(void)
 {
+	IsMatchLoadAwaited = false;
 	if (SaveTrips.empty() || SaveTrips.front().Phase != SaveTripType::PhaseType::LOADING) {
 		return;
 	}

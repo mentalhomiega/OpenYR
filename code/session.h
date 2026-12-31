@@ -601,8 +601,12 @@ class SessionClass
 		void One_Time(void);
 		void Init(void);
 
-		// Forgets the setup of the last match of this run that the next one may leave unsaid.
+		// Forgets the setup of the last match of this run that the next one may leave unsaid, and gives back the switches that
+		// Keep_Own_Switches noted.
 		void Forget_Last_Match(void);
+
+		// Notes the room's switches that a mode sets for its match alone (Allies Allowed and Bases), before the mode does.
+		void Keep_Own_Switches(void);
 
 		// Gives a mission the options its rules name and the player's own game speed, whatever a lobby last chose. Call it once
 		// the rules are read.
@@ -734,6 +738,13 @@ class SessionClass
 		ComputerSeatListType ComputerSeats;
 		// Set when a lobby seated the match's computer players: each is named after its AI and has the team the lobby gave it.
 		bool ComputersFromLobby = false;
+
+		// What the player chose for the switches the match's mode sets, from the start of the match until the next menu.
+		struct OwnSwitchesType {
+			bool AlliesAllowed;
+			bool Bases;
+		};
+		std::optional<OwnSwitchesType> OwnSwitches;
 
 		//.....................................................................
 		// Frame-sync'ing timing variables
