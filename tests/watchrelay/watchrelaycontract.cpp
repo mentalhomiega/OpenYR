@@ -479,7 +479,7 @@ void Check_Whole_Way(int loss_percent)
 	Check(anna.Has(3) && bert.Has(3), "what comes later reaches both");
 
 	std::vector<WatchStream::WatcherType> const people = match.List();
-	Check(people.size() == 2, "the match knows both");
+	Check(people.size() == 2 && people.front().Name == "Anna" && people.back().Name == "Bert", "the match knows both by the names the host's lobby let in");
 	match.Remove(people.back().ID);
 	Check(bert.Ends(WatchStream::ClientEnd::REMOVED) && Wait_For([&]() { return(host.Was_Removed("Bert")); }) && !host.Was_Removed("Anna"),
 		"a removed spectator is told, and the host's lobby knows it");

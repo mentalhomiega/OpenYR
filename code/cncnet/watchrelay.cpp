@@ -45,8 +45,6 @@ constexpr std::size_t WAITING_LIMIT = WatchStream::STREAM_LIMIT;
 constexpr std::chrono::milliseconds CONNECT_INTERVAL{2000};
 constexpr int CONNECT_TIME_MS = 200;
 
-// A spectator says no more than one Hello.
-constexpr std::size_t SPECTATOR_LIMIT = 2 * WatchStream::HELLO_LIMIT;
 
 // The most that one read of packed bytes may unpack to.
 constexpr std::size_t UNPACK_LIMIT = 32 * 1024 * 1024;
@@ -187,7 +185,8 @@ struct WatchRelayHostClass::ConnectionType
 	// From the spectator to the match, and from the match to the spectator.
 	Bytes ToMatch;
 	std::size_t ToMatchSent = 0;
-	std::size_t FromSpectator = 0;
+	WatchStream::SplitterClass Greeting;
+	bool HasGreeted = false;
 	Bytes ToLink;
 	std::size_t ToLinkSent = 0;
 
@@ -196,8 +195,44 @@ struct WatchRelayHostClass::ConnectionType
 	bool WasRemoved = false;
 
 	bool Pump(uint16_t match_port, Clock::time_point now);
+	bool Take_Greeting(Bytes const & arrived);
 	void Read_Match(void);
 };
+
+
+/// <summary>
+/// Hands the match the one message a spectator sends, Hello, once all of it is here. The match gets the name the chat network knows
+/// them by in place of the one in the message, so that nobody can appear under the name of somebody else.
+/// </summary>
+/// <returns>bool; Did the spectator keep to that?</returns>
+bool WatchRelayHostClass::ConnectionType::Take_Greeting(Bytes const & arrived)
+{
+	if (arrived.empty()) {
+		return(true);
+	}
+	if (HasGreeted) {
+		return(false);
+	}
+	Greeting.Add(reinterpret_cast<char const *>(arrived.data()), arrived.size());
+	WatchStream::MessageType type;
+	WatchStream::Bytes payload;
+	auto const limit = [](WatchStream::MessageType asked) { return(asked == WatchStream::MessageType::HELLO ? std::int64_t(WatchStream::HELLO_LIMIT) : -1); };
+	WatchStream::SplitterClass::ResultType const result = Greeting.Next(limit, type, payload);
+	if (result != WatchStream::SplitterClass::ResultType::MESSAGE) {
+		return(result == WatchStream::SplitterClass::ResultType::INCOMPLETE);
+	}
+	HasGreeted = true;
+
+	std::uint32_t revision = 0;
+	WatchStream::IdentityType identity;
+	std::string name;
+	if (Greeting.Held() != 0 || !WatchStream::Decode_Hello(payload, revision, identity, name)) {
+		return(false);
+	}
+	// The match answers a Hello of another revision itself.
+	WatchStream::Put_Message(ToMatch, type, revision == WatchStream::REVISION ? WatchStream::Encode_Hello(identity, Who) : payload);
+	return(true);
+}
 
 
 /// <summary>Moves what the match and the spectator have for each other, as far as it goes without waiting.</summary>
@@ -208,12 +243,9 @@ bool WatchRelayHostClass::ConnectionType::Pump(uint16_t match_port, Clock::time_
 		return(false);
 	}
 
-	Bytes const arrived = Link.Read();
-	FromSpectator += arrived.size();
-	if (FromSpectator > SPECTATOR_LIMIT) {
+	if (!Take_Greeting(Link.Read())) {
 		return(false);
 	}
-	ToMatch.insert(ToMatch.end(), arrived.begin(), arrived.end());
 
 	if (!Match.Is_Open() && !IsMatchOver && Link.Has_Heard() && now >= NextConnect) {
 		std::string error;
