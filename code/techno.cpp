@@ -2317,8 +2317,14 @@ bool TechnoClass::In_Range(AbstractClass * target, int which) const
 
 	Coord coord = Fire_Origin(target, weapon);
 
-	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	int bonus = 0;
+
+	// A garrison fires as far as its structure allows. The occupant weapon's Range and AirRangeBonus have no part in it (TechnoClass::InRange, 0x6F727A).
+	if (weapon != NULL && Is_Firing_Garrison()) {
+		bonus = static_cast<BuildingClass const *>(this)->Occupy_Range() * CELL_LEPTON_W - weapon->Range - (target->In_Air() ? TClass->AirRangeBonus : 0);
+	}
+
+	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	if (Is_Bunkered()) {
 		bonus += Rule->BunkerWeaponRangeBonus * CELL_LEPTON_W;
 	}
@@ -3600,11 +3606,9 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 			crange += 1 + TClass->AirRangeBonus / CELL_LEPTON;
 		}
 
-		// A garrison searches OccupyWeaponRange cells beyond half its narrower side, as
-		// BuildingClass::GetOccupyRangeBonus (0x458E00) and its caller work it out.
+		// A garrison searches one cell beyond its firing range (TechnoClass::GreatestThreat, 0x6F919F).
 		if (Is_Firing_Garrison()) {
-			BuildingTypeClass const * type = static_cast<BuildingClass const *>(this)->Class;
-			crange = std::min<int>(type->Width(), type->Height()) / 2 + 1 + Rule->OccupyWeaponRange;
+			crange = static_cast<BuildingClass const *>(this)->Occupy_Range() + 1;
 		}
 		Cell cell = coord.As_Cell();
 

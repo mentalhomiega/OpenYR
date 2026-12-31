@@ -82,7 +82,7 @@ While it has occupants and its health is above `ConditionYellow`, the idle and a
 
 A `CanOccupyFire=yes` structure with at least one occupant searches for targets and fires like a defense. Its owner can also order it to attack a target within range.
 
-Occupants take turns firing, in the order they moved in. Each shot uses the current occupant's [`OccupyWeapon`](/keys/occupyweapon/), or its [`EliteOccupyWeapon`](/keys/eliteoccupyweapon/) when that soldier is elite. An occupant whose type leaves that weapon unset fires its own primary weapon instead. The weapon's [`Range`](/keys/range/#scope-weapontype) limits how far the shot reaches.
+Occupants take turns firing, in the order they moved in. Each shot uses the current occupant's [`OccupyWeapon`](/keys/occupyweapon/), or its [`EliteOccupyWeapon`](/keys/eliteoccupyweapon/) when that soldier is elite. An occupant whose type leaves that weapon unset fires its own primary weapon instead. The weapon's [`Range`](/keys/range/#scope-weapontype) does not limit how far the shot reaches; `OccupyWeaponRange` below does.
 
 When an occupant is killed inside, the turn stays with the soldier that had it. If that was the dead one, the next in the order takes the turn, and the first one after the last.
 
@@ -90,7 +90,7 @@ Three `[CombatDamage]` settings change a garrison's fire:
 
 - [`OccupyDamageMultiplier`](/keys/occupydamagemultiplier/) multiplies the damage of every shot.
 - The delay between shots is the weapon's delay divided by the number of occupants, then divided by [`OccupyROFMultiplier`](/keys/occupyrofmultiplier/). More occupants fire faster.
-- [`OccupyWeaponRange`](/keys/occupyweaponrange/) sets how far the structure searches for targets.
+- [`OccupyWeaponRange`](/keys/occupyweaponrange/) sets, with the size of the foundation, how far the structure fires.
 
 Shots leave from the art entry's [`MuzzleFlash0`](/keys/muzzleflash0/) through `MuzzleFlash9`, one point per occupant. The weapon's [`OccupantAnim`](/keys/occupantanim/#scope-weapontype) plays at that point for each shot, drawn in front of the structure. A weapon without an `OccupantAnim` shows no animation for these shots, even when it has a regular `Anim`.
 
