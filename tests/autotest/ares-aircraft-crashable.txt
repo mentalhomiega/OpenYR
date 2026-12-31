@@ -1,0 +1,44 @@
+; Ares gives aircraft the Crashable key: with "no" an aircraft destroyed in the air explodes there and is gone. The overlay
+; turns Ares rules on and sets the key on the Harrier (ORCA). The Black Eagle (BEAG) has no such key and falls as before. The
+; Osprey (ASW) has the key and flies with a jumpjet locomotor. Mental Omega's Paradox Engine of the computer player is such an
+; aircraft: it hung in the air with no strength after its death, and Bottleneck [ABOTTLE] was then neither won nor lost.
+; A second Harrier is granted at frame 100. It has nowhere to land, so it crashes with its strength still full, and it falls as before.
+; Expected: before the hits one where line each; after them only the Black Eagle, with strength 0, until it has landed. The second
+; Harrier has where lines with strength 0 while it falls and none at frame 600.
+; Run: scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/ares-aircraft-crashable.txt -Map XMP08T2.MAP -Seconds 120 -Filter "AUTOTEST frame .* (log|where)|AUTOTEST   where|Exception"
+10 rules ares-aircraft-crashable.ini
+31 grantunit ORCA 86 66
+31 grantunit BEAG 83 66
+31 grantunit ASW 89 66
+35 move ORCA 86 60
+35 move BEAG 83 60
+35 move ASW 89 60
+70 where ORCA
+70 where BEAG
+70 where ASW
+71 hit ORCA:AP 9000
+71 hit BEAG:AP 9000
+71 hit ASW:AP 9000
+73 where ORCA
+73 where BEAG
+73 where ASW
+100 grantunit ORCA 86 66
+103 move ORCA 86 60
+120 where ORCA
+135 where ORCA
+150 where ORCA
+165 where ORCA
+180 where ORCA
+195 where ORCA
+210 where ORCA
+225 where ORCA
+240 where ORCA
+255 where ORCA
+270 where ORCA
+285 where ORCA
+300 log after the fall
+300 where ORCA
+300 where BEAG
+300 where ASW
+600 where ORCA
+610 quit
