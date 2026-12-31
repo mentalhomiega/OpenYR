@@ -11032,10 +11032,11 @@ void HouseClass::Recalc_Radar_Availability(void)
 			radar_on = RadarMode == RADAR_ALWAYS;
 		} else if (RadarMode == RADAR_FREE) {
 			radar_on = !IsRadarBlackout;
-		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout && Power >= Drain) {
+		} else if (!IonStormClass::Is_Ion_Storm_Active() && !IsRadarBlackout) {
+			// A scenario's free radar needs no power (0x508E44).
 			if (Scen->IsFreeRadar) {
 				radar_on = true;
-			} else {
+			} else if (Power >= Drain) {
 				for (int i = 0; i < Buildings.Count(); i++) {
 					BuildingClass * b = Buildings[i];
 					if (b && b->House == this && b->IsOn && b->Class->IsRadar && !b->IsInLimbo && b->IsDown && !b->Is_Radar_Jammed()) {

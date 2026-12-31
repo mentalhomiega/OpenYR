@@ -12,4 +12,4 @@ when_omitted:
 FreeRadar=yes
 ```
 
-The player has the radar map without owning a working [`Radar=yes`](/keys/radar/) structure. The radar map still goes off during an ion storm and while the player's house uses more power than it produces.
+The player has the radar map without owning a working [`Radar=yes`](/keys/radar/) structure. A shortage of power does not switch it off. The radar map still goes off during an ion storm and during a radar blackout.
