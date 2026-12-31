@@ -252,6 +252,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `ScenarioInitScope` | `globals.h` | Raises `ScenarioInit` until the scope ends, on every path out. |
 | `PerfScope(phase)` | `perfstat.h` | Times a phase. Costs one flag test while recording is off (neither `PerfLog` nor the performance overlay is on), and a phase already running in an outer scope adds nothing. |
 | `FileProbeScope` | `rawfile.h` | While alive, `RawFileClass::Is_Available` on this thread answers a name its folder lacks from one listing of the folder instead of opening the file. A write or delete through `RawFileClass` drops the listings. For a step that probes thousands of art names. |
+| `RoomOwnComputersClass` | `roomcomputers.h` | Notes the host's computer players before a co-op map seats its own, and gives them back. |
 | `HangWatchDialogScope`, `HangWatchLoadScope`, `HangWatchCounterScope<Counter>` | `hangwatch.h` | Hold the hang watchdog back during a native dialog or a scenario load. |
 | `EmissiveDrawScope(strength)` | `emissive.h` | Sets the emissive draw strength and restores the previous one. |
 | `PlanningRecordScope(recording)` | `planning.h` | While alive with `recording` true, the player's orders become planned orders. |
@@ -269,6 +270,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `DebugString(format, ...)` | `dbgprint.h` | printf-style line in the debug log, the debugger and the console. A message that starts a line is time-stamped. |
 | `DebugStringNoPrefix(format, ...)` | `dbgprint.h` | The same without the stamp, for continuing a line. |
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
+| `Debug_Log_Settle(wait_ms)` | `dbgprint.h` | Writes the lines the log's own thread has not written yet. Call it before reading the log file and before `TerminateProcess` or `_exit`. Windows only. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
 | `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |

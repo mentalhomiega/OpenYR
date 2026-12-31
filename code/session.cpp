@@ -2211,7 +2211,20 @@ void SessionClass::Forget_Last_Match(void)
 {
 	Clear_Vector(&Computers);
 	Options.Reset_Unoffered();
+	if (OwnSwitches.has_value()) {
+		Options.AlliesAllowed = OwnSwitches->AlliesAllowed;
+		Options.Bases = OwnSwitches->Bases;
+		OwnSwitches.reset();
+	}
 	MPMode_Clear_Current();
+}
+
+
+void SessionClass::Keep_Own_Switches(void)
+{
+	if (!OwnSwitches.has_value()) {
+		OwnSwitches = OwnSwitchesType{Options.AlliesAllowed != 0, Options.Bases != 0};
+	}
 }
 
 

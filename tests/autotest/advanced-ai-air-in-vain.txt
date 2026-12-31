@@ -1,0 +1,38 @@
+; An attack by air of the Advanced Computer AI cannot hurt the only enemy structure it knows, a GAPILE that advanced-ai-air-in-vain.ini makes
+; immune. The structure is then out of reach for attacks by air alone, and the ground army still goes for it.
+; Sixteen Apocalypse tanks (APOC) then join the army, which sets out within the 6 minutes that the mark lasts.
+; Expected with ComputerAI=Advanced: no "wait timed out" line. The first wait ends with "cannot reach GAPILE by air", the second with an attack over land on "a known target".
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/advanced-ai-air-in-vain.txt -AICountries 1 -Seconds 180 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "AUTOTEST wait timed out|AUTOTEST quit|Exception"
+5 rules advanced-ai-air-in-vain.ini
+10 command CenterBase
+20 reveal
+30 own GAPILE 62 46
+50 enemy HTNK 62 42
+210 enemy JUMPJET 46 100
+211 enemy JUMPJET 48 100
+212 enemy JUMPJET 50 100
+213 enemy JUMPJET 52 100
+214 enemy JUMPJET 46 102
+215 enemy JUMPJET 48 102
+216 enemy JUMPJET 50 102
+217 enemy JUMPJET 52 102
+4100 waitlog 12000 cannot reach GAPILE by air
+4110 kill JUMPJET
+4111 enemy APOC 46 104
+4112 enemy APOC 48 104
+4113 enemy APOC 50 104
+4114 enemy APOC 52 104
+4115 enemy APOC 46 106
+4116 enemy APOC 48 106
+4117 enemy APOC 50 106
+4118 enemy APOC 52 106
+4119 enemy APOC 46 108
+4120 enemy APOC 48 108
+4121 enemy APOC 50 108
+4122 enemy APOC 52 108
+4123 enemy APOC 46 110
+4124 enemy APOC 48 110
+4125 enemy APOC 50 110
+4126 enemy APOC 52 110
+4130 waitlog 5000 : a known target
+4140 quit

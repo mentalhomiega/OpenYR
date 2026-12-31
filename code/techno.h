@@ -1094,6 +1094,7 @@ class TechnoClass :	public RadioClass,
 		bool Weapon_Acquires(TechnoClass const * object, int which) const;
 		bool Range_Test_Reads_Line(int which) const;
 		bool Passes_Mirage_Roll(TechnoClass const * object) const;
+		bool May_Take_Structure(TechnoClass const * object) const;
 		bool Passes_After_Disguise_Roll(ThreatType method, TechnoClass const * object, bool engineer) const;
 		int Evaluate_Just_Cell(Cell const & cell) const;
 

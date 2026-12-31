@@ -1,0 +1,76 @@
+; A match in a mode that sets Allies Allowed or Bases must not change what the LAN room shows for them afterwards.
+; The script plays a skirmish, whose rules leave Allies Allowed off, and hosts a LAN room: it starts with Allies Allowed on. The host
+; turns it off, plays a match of Team Alliance (which needs it on) with a computer player, leaves it and hosts another room.
+; Expected: allies checked after the skirmish and allies not checked in the last room. A ticked box has an empty checked attribute and an
+; unticked one none. Before the fix the room kept what the last match had set.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/lan-allies-after-match.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Filter "AUTOTEST (attr|text)|after game|Exception" -Settings "[Skirmish]<newline>Map=XMP29U2.MAP"
+; Regress: capped
+; Regress: uncut
+ui waitfor backdrop 60
+ui waitbutton Single Player 60
+ui wait 1000
+ui press Single Player
+ui waitbutton Skirmish 60
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+60 log after game: the skirmish runs
+90 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor ok 120
+ui wait 1000
+ui click cancel
+ui waitfor backdrop
+ui waitbutton Back
+ui press Back
+ui wait 1000
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor swatch0 60
+ui wait 1500
+ui set lobby-mode 0
+ui wait 800
+ui click options-open
+ui wait 500
+ui attr #allies checked
+ui click allies
+ui wait 500
+ui attr #allies checked
+ui click options-done
+ui wait 500
+ui set lobby-mode 7
+ui wait 800
+ui click addcomputer
+ui wait 1000
+ui text #startnote
+ui click go
+ui wait 3000
+600 log after game: the LAN match runs
+620 command Options
+ui waitfor abort 120
+ui wait 500
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui wait 3000
+ui waitfor new 60
+ui click new
+ui waitfor swatch0 60
+ui wait 1500
+ui set lobby-mode 0
+ui wait 800
+ui click options-open
+ui wait 500
+ui attr #allies checked
+ui quit

@@ -13558,6 +13558,7 @@ static void Orphanload_Step(StepType const & step)
 		DebugString("AUTOTEST orphanload: everything deleted\n");
 	}
 	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	_exit(0);
 }
 

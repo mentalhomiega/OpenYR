@@ -1634,6 +1634,7 @@ bool Net2Remote_Connect(void)
 			}
 
 			if (Net2LobbyPhase == NET2_LOBBY_HOST) {
+				Lan_Lobby_Give_Back_Computers();
 				Unjoin_Game(CurGame);
 				JoinState = JOIN_NOTHING;
 				delete MultiplayerMapPreview;

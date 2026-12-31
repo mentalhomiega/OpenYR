@@ -40,6 +40,11 @@ void __cdecl DebugStringNoPrefix(_Printf_format_string_ char const * string, ...
 // another thread between them, then flushes the log to disk unless told not to. Returns false without writing when the logging lock stays busy for the wait.
 #if defined(_WIN32)
 bool Debug_Log_Block(char const * text, unsigned wait_milliseconds, bool flush = true);
+
+// A thread of its own writes the log file. This writes what it has not written yet: call it before the file is read and
+// before TerminateProcess or _exit. Returns false when something is left after the wait.
+constexpr unsigned LOG_SETTLE_WAIT_MILLISECONDS = 5000;
+bool Debug_Log_Settle(unsigned wait_milliseconds);
 #endif
 
 char const * Last_Error_Text(unsigned long error);

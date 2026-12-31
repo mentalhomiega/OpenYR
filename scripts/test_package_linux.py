@@ -12,7 +12,7 @@ import zipfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import package_linux
 
-FILES = list(package_linux.REQUIRED) + ["TESTERS.md", "README.txt", "Play.bat", "CnCNet setup.bat", "user/RA2MD.INI", "ui/a b.png"]
+FILES = list(package_linux.REQUIRED) + ["TESTERS.md", "README.txt", "Play.bat", "CnCNet setup.bat", "user/RA2MD.INI", "defaults/RA2MD.INI", "ui/a b.png"]
 
 
 class PackageLinuxTest(unittest.TestCase):

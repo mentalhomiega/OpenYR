@@ -5,7 +5,7 @@
     python scripts/package_linux.py <OpenYR-beta37.zip> [output folder]
 
 The programs are the ones of the zip, byte for byte, so Linux and Windows players can meet online. The archive leaves out
-the batch files and the user folder, so unpacking a newer one keeps settings and saves, and adds openyr.sh and LINUX.md.
+the batch files and the default settings, so unpacking a newer one keeps settings and saves, and adds openyr.sh and LINUX.md.
 The output folder is the zip's own when none is named. A .sha256 file goes beside the archive.
 """
 
@@ -22,7 +22,7 @@ REQUIRED = ("OpenYRGame.exe", "Language.dll", "OpenYR.exe", "content.ini", "OPEN
 
 
 def wanted(name):
-    return not name.lower().endswith(".bat") and name != "README.txt" and not name.startswith("user/")
+    return not name.lower().endswith(".bat") and name != "README.txt" and not name.startswith(("user/", "defaults/"))
 
 
 def read_zip(path):

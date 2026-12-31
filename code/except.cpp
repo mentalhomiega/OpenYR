@@ -50,6 +50,7 @@
 #if defined(_WIN32)
 
 #include "autotest.h"
+#include "dbgprint.h"
 #include "globals.h"
 #include "goptions.h"
 #include "hangwatch.h"
@@ -301,6 +302,7 @@ static void Show_Recursion_Notice(void);
 /// </remarks>
 [[noreturn]] static void Terminate_Now(void)
 {
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	TerminateProcess(GetCurrentProcess(), EXIT_FAILURE);
 	__assume(0);
 }
@@ -1445,6 +1447,7 @@ static bool Copy_Log_Tail(void)
 	if (RegisteredLogFile[0] == '\0') {
 		return(false);
 	}
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 
 	HANDLE const source = CreateFileA(RegisteredLogFile, GENERIC_READ,
 				FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
@@ -2462,6 +2465,7 @@ static LONG CALLBACK Exception_Filter(EXCEPTION_POINTERS * e_info)
 	// Another thread faulted while the first crash is being reported. Park it: the winner owns
 	// the exit, and letting this one run would race the report it is part of.
 	SuspendThread(GetCurrentThread());
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	ExitProcess(EXIT_FAILURE);
 
 	return(EXCEPTION_CONTINUE_SEARCH);

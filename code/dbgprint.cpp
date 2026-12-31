@@ -23,6 +23,7 @@
 #include <shellapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cerrno>
 #include <conio.h>
 #include <cstdarg>
@@ -46,6 +47,11 @@ static constexpr unsigned __int64 DEBUG_LOG_MAX_BYTES = 64ui64 * 1024ui64 * 1024
 static constexpr unsigned __int64 DEBUG_LOG_NOTICE_RESERVE = sizeof(DebugTruncationNotice) - 1;
 static constexpr unsigned __int64 DEBUG_LOG_BUDGET = DEBUG_LOG_MAX_BYTES - DEBUG_LOG_NOTICE_RESERVE;
 
+static constexpr unsigned __int64 LOG_QUEUE_BYTES = 1024 * 1024;
+static constexpr unsigned __int64 LOG_WRITE_MAX_BYTES = 64 * 1024;
+static constexpr DWORD LOG_RETRY_MILLISECONDS = 500;
+static constexpr unsigned LOG_EXIT_WAIT_MILLISECONDS = 30 * 1000;
+
 static SRWLOCK DebugLock = SRWLOCK_INIT;
 static DWORD DebugLockOwner = 0;
 static bool DebugInitDone = false;
@@ -56,6 +62,24 @@ static HANDLE DebugConsole = INVALID_HANDLE_VALUE;
 static char DebugDirectory[MAX_PATH];
 static char DebugFileName[MAX_PATH];
 static unsigned __int64 DebugBytesWritten = 0;
+static bool LogLimitReached = false;
+
+// Text on its way to the log file. Whoever holds DebugLock adds to it and whoever holds WriteLock takes from it, so a
+// thread that logs never waits for the disk unless the queue is full. Both counts only grow; the place in the queue is
+// the count modulo its size. A thread that holds DebugLock may take WriteLock, never the other way round.
+static char LogQueue[LOG_QUEUE_BYTES];
+static std::atomic<unsigned __int64> LogQueued {0};
+static std::atomic<unsigned __int64> LogWritten {0};
+static SRWLOCK WriteLock = SRWLOCK_INIT;
+
+// The last write failed, as on a full disk. The text stays queued and is tried again.
+static std::atomic<bool> LogWriteFailing {false};
+
+// Each caller writes its own text: the writer thread did not start, or the program is ending.
+static std::atomic<bool> LogWritesDirect {false};
+
+// Messages dropped because the queue was full while writes failed. Guarded by DebugLock.
+static unsigned LogMessagesDropped = 0;
 
 /// <summary>
 /// Reports whether the command line asks for the debug console. The game's own parser runs
@@ -231,6 +255,144 @@ static void Write_Banner_Locked(SYSTEMTIME const & started);
 
 
 /// <summary>
+/// Writes queued text to the log file until the queue is empty or a write fails. The caller holds WriteLock.
+/// </summary>
+/// <returns>True when nothing is left in the queue.</returns>
+static bool Write_Queue_Locked(void)
+{
+	unsigned __int64 written = LogWritten.load(std::memory_order_relaxed);
+	for (;;) {
+		unsigned __int64 const waiting = LogQueued.load(std::memory_order_acquire) - written;
+		if (waiting == 0) {
+			return(true);
+		}
+
+		unsigned __int64 const place = written % LOG_QUEUE_BYTES;
+		DWORD const length = (DWORD)std::min({waiting, LOG_QUEUE_BYTES - place, LOG_WRITE_MAX_BYTES});
+		DWORD actual = 0;
+		if (!WriteFile(DebugFile, LogQueue + place, length, &actual, NULL) || actual == 0) {
+			LogWriteFailing.store(true);
+			return(false);
+		}
+		LogWriteFailing.store(false);
+
+		written += actual;
+		LogWritten.store(written, std::memory_order_release);
+	}
+}
+
+
+static DWORD WINAPI Log_Writer_Proc(LPVOID)
+{
+	while (!LogWritesDirect.load()) {
+		AcquireSRWLockExclusive(&WriteLock);
+		bool const emptied = Write_Queue_Locked();
+		unsigned __int64 const written = LogWritten.load(std::memory_order_relaxed);
+		ReleaseSRWLockExclusive(&WriteLock);
+
+		if (emptied) {
+			LogQueued.wait(written);
+		} else {
+			Sleep(LOG_RETRY_MILLISECONDS);
+		}
+	}
+	return(0);
+}
+
+
+/// <summary>
+/// Writes what is queued as the program ends. The static objects destroyed after this, and anything that logs once the
+/// other threads are gone, write their own text.
+/// </summary>
+static void End_Log_Writer(void)
+{
+	LogWritesDirect.store(true);
+	Debug_Log_Settle(LOG_EXIT_WAIT_MILLISECONDS);
+}
+
+
+static void Start_Log_Writer(void)
+{
+	HANDLE const thread = CreateThread(NULL, 64 * 1024, Log_Writer_Proc, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+	if (thread == NULL) {
+		LogWritesDirect.store(true);
+		return;
+	}
+	CloseHandle(thread);
+	std::atexit(End_Log_Writer);
+}
+
+
+/// <summary>
+/// Adds text to the queue for the log file. The caller holds the logging lock.
+/// </summary>
+/// <remarks>
+/// With the queue full, the caller waits for the disk as it would without a queue. When writes fail, waiting would not
+/// help: the message is dropped, and a line in the log says how many were.
+/// </remarks>
+static void Queue_Text_Locked(char const * text, size_t length)
+{
+	auto const room = []() {
+		return(LOG_QUEUE_BYTES - (LogQueued.load(std::memory_order_relaxed) - LogWritten.load(std::memory_order_acquire)));
+	};
+
+	while (room() < length) {
+		if (LogWriteFailing.load()) {
+			LogMessagesDropped++;
+			return;
+		}
+		AcquireSRWLockExclusive(&WriteLock);
+		if (room() < length) {
+			Write_Queue_Locked();
+		}
+		ReleaseSRWLockExclusive(&WriteLock);
+	}
+
+	unsigned __int64 const queued = LogQueued.load(std::memory_order_relaxed);
+	size_t const place = size_t(queued % LOG_QUEUE_BYTES);
+	size_t const first = std::min(length, size_t(LOG_QUEUE_BYTES) - place);
+	memcpy(LogQueue + place, text, first);
+	memcpy(LogQueue, text + first, length - first);
+	LogQueued.store(queued + length, std::memory_order_release);
+
+	if (LogWritesDirect.load()) {
+		Debug_Log_Settle(LOG_EXIT_WAIT_MILLISECONDS);
+	} else {
+		LogQueued.notify_one();
+	}
+}
+
+
+/// <summary>
+/// Queues text for the log file while the file is under its size limit. The caller holds the logging lock.
+/// </summary>
+static void Write_File_Locked(char const * text, size_t length)
+{
+	if (DebugFile == INVALID_HANDLE_VALUE || LogLimitReached) {
+		return;
+	}
+
+	// The notice is paid for out of the reserve, so the file never passes its limit.
+	if (DebugBytesWritten + length > DEBUG_LOG_BUDGET) {
+		LogLimitReached = true;
+		Queue_Text_Locked(DebugTruncationNotice, (size_t)DEBUG_LOG_NOTICE_RESERVE);
+		return;
+	}
+	DebugBytesWritten += length;
+
+	if (LogMessagesDropped > 0 && !LogWriteFailing.load()) {
+		char notice[128];
+		int const notice_length = snprintf(notice, sizeof(notice), "\n*** %u messages are missing here: the log could not be written. ***\n",
+										LogMessagesDropped);
+		LogMessagesDropped = 0;
+		DebugBytesWritten += notice_length;
+		Queue_Text_Locked(notice, size_t(notice_length));
+	}
+	Queue_Text_Locked(text, length);
+}
+
+
+/// <summary>
 /// Prepares the log directory and this run's log file, then opens the console if this build
 /// or the command line asks for it. The caller holds the logging lock. A log that cannot be
 /// opened leaves the debugger and console sinks working.
@@ -284,6 +446,8 @@ static void Init_Locked(void)
 
 		if (DebugFile == INVALID_HANDLE_VALUE) {
 			DebugFileName[0] = '\0';
+		} else {
+			Start_Log_Writer();
 		}
 	}
 
@@ -305,20 +469,7 @@ static void Init_Locked(void)
 /// </summary>
 static void Write_Text_Locked(char const * text, size_t length)
 {
-	DWORD actual;
-
-	if (DebugFile != INVALID_HANDLE_VALUE) {
-
-		// The notice is paid for out of the reserve, so the file never passes its limit.
-		if (DebugBytesWritten + length > DEBUG_LOG_BUDGET) {
-			WriteFile(DebugFile, DebugTruncationNotice, (DWORD)DEBUG_LOG_NOTICE_RESERVE, &actual, NULL);
-			CloseHandle(DebugFile);
-			DebugFile = INVALID_HANDLE_VALUE;
-		} else {
-			WriteFile(DebugFile, text, (DWORD)length, &actual, NULL);
-			DebugBytesWritten += length;
-		}
-	}
+	Write_File_Locked(text, length);
 
 	// Reporting to a debugger that is not there costs an exception round trip per message,
 	// which is far more than the rest of this function put together.
@@ -327,6 +478,7 @@ static void Write_Text_Locked(char const * text, size_t length)
 	}
 
 	if (ConsoleActive && DebugConsole != INVALID_HANDLE_VALUE) {
+		DWORD actual;
 		WriteConsole(DebugConsole, text, (DWORD)length, &actual, NULL);
 	}
 }
@@ -668,14 +820,42 @@ bool Debug_Log_Block(char const * text, unsigned wait_milliseconds, bool flush)
 		}
 	}
 
-	if (flush && DebugFile != INVALID_HANDLE_VALUE) {
-		FlushFileBuffers(DebugFile);
-	}
-
 	DebugLockOwner = 0;
 	ReleaseSRWLockExclusive(&DebugLock);
 
+	if (flush && Debug_Log_Settle(wait_milliseconds) && DebugFile != INVALID_HANDLE_VALUE) {
+		FlushFileBuffers(DebugFile);
+	}
+
 	return(true);
+}
+
+
+/// <summary>
+/// Hands every message logged so far to the system, which writes it to the disk even when the process ends. Call it
+/// before the log file is read and before the process is ended without its exit handlers.
+/// </summary>
+/// <param name="wait_milliseconds">How long to wait for a write another thread is making.</param>
+/// <returns>False when something is still queued, because the disk did not answer or refused the write.</returns>
+/// <remarks>
+/// It never takes the logging lock, so the crash handler may call it while the thread that crashed holds that lock.
+/// </remarks>
+bool Debug_Log_Settle(unsigned wait_milliseconds)
+{
+	if (DebugFile == INVALID_HANDLE_VALUE) {
+		return(true);
+	}
+
+	ULONGLONG const deadline = GetTickCount64() + wait_milliseconds;
+	while (!TryAcquireSRWLockExclusive(&WriteLock)) {
+		if (GetTickCount64() >= deadline) {
+			return(false);
+		}
+		Sleep(1);
+	}
+	bool const emptied = Write_Queue_Locked();
+	ReleaseSRWLockExclusive(&WriteLock);
+	return(emptied);
 }
 
 

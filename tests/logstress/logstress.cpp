@@ -17,6 +17,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <string>
 #include <thread>
 #include <vector>
@@ -99,10 +101,160 @@ bool Line_Is_Intact(std::string const & raw)
 	return(false);
 }
 
+
+std::string Read_File(std::string const & path)
+{
+	std::ifstream file(path, std::ios::binary);
+	return(std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()));
+}
+
+
+int Count_Of(std::string const & text, std::string const & part)
+{
+	int count = 0;
+	for (std::string::size_type place = text.find(part); place != std::string::npos; place = text.find(part, place + part.size())) {
+		count++;
+	}
+	return(count);
+}
+
+
+// While the whole log file is locked, every write to it fails at once, as on a full disk.
+class LogFileLockClass
+{
+	public:
+		explicit LogFileLockClass(std::string const & path) :
+			File(CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL))
+		{
+			OVERLAPPED start = {};
+			IsLocked = LockFileEx(File, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, MAXDWORD, MAXDWORD, &start) != FALSE;
+		}
+		~LogFileLockClass(void) { CloseHandle(File); }
+
+		bool IsLocked = false;
+
+	private:
+		HANDLE File;
+};
+
+
+void Test_Refused_Writes(std::string const & log)
+{
+	{
+		LogFileLockClass const lock(log);
+		Check(lock.IsLocked, "log file locked against writes");
+		for (int message = 0; message < 100; message++) {
+			DebugString("refused short %d.\n", message);
+		}
+		Check(!Debug_Log_Settle(1000), "settling reports the refused write");
+	}
+	Check(Debug_Log_Settle(5000), "settling writes once the disk takes writes again");
+	std::string text = Read_File(log);
+	bool ordered = true;
+	std::string::size_type place = 0;
+	for (int message = 0; message < 100; message++) {
+		place = text.find("refused short " + std::to_string(message) + ".", place);
+		ordered = ordered && place != std::string::npos;
+	}
+	Check(ordered && Count_Of(text, "refused short ") == 100, "refused lines arrive later, once and in order");
+	Check(Count_Of(text, "messages are missing here") == 0, "nothing is reported missing while the queue had room");
+
+	std::string const filler(1000, 'x');
+	auto const before = std::chrono::steady_clock::now();
+	{
+		LogFileLockClass const lock(log);
+		for (int message = 0; message < 3000; message++) {
+			DebugString("refused long %d. %s\n", message, filler.c_str());
+		}
+	}
+	auto const spent = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - before).count();
+	Check(spent < 2000, "a full queue does not hold the caller while writes fail");
+	Debug_Log_Settle(5000);
+	DebugString("after the full disk\n");
+	Debug_Log_Settle(5000);
+	text = Read_File(log);
+	int const kept = Count_Of(text, "refused long ");
+	Check(kept > 900 && kept < 3000, "the queue keeps about 1 MB of refused text");
+	Check(text.find("\n*** " + std::to_string(3000 - kept) + " messages are missing here") != std::string::npos, "the log says how many messages are missing");
+	Check(text.find("after the full disk") > text.find("messages are missing here"), "logging goes on after the gap");
+}
+
+
+class LateLoggerClass
+{
+	public:
+		~LateLoggerClass(void) { if (IsActive) DebugString("child late line\n"); }
+		bool IsActive = false;
+};
+
+LateLoggerClass LateLogger;
+
+constexpr int CHILD_LINES = 2000;
+
+
+// The child of Test_Process_Ends: logs, then ends the way the test names.
+int Run_Child(std::string const & ending, char const * name_file)
+{
+	LateLogger.IsActive = true;
+	std::ofstream(name_file, std::ios::binary) << Debug_Log_File_Name();
+	for (int message = 0; message < CHILD_LINES; message++) {
+		DebugString("child line %d.\n", message);
+	}
+	if (ending == "settle") {
+		Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
+		TerminateProcess(GetCurrentProcess(), 0);
+	}
+	if (ending == "failfast") {
+		__fastfail(FAST_FAIL_FATAL_APP_EXIT);
+	}
+	if (ending == "killed") {
+		TerminateProcess(GetCurrentProcess(), 0);
+	}
+	return(0);
+}
+
+
+void Test_Process_Ends(std::string const & directory)
+{
+	char self[MAX_PATH];
+	GetModuleFileNameA(NULL, self, sizeof(self));
+	for (std::string const ending : {"return", "settle", "failfast", "killed"}) {
+		std::string const name_file = directory + "\\child-" + TestScratch::Run_Id() + ".txt";
+		std::string command = "\"" + std::string(self) + "\" child " + ending + " \"" + name_file + "\"";
+		STARTUPINFOA startup = {};
+		startup.cb = sizeof(startup);
+		PROCESS_INFORMATION process = {};
+		bool const started = CreateProcessA(NULL, command.data(), NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, NULL, &startup, &process) != FALSE;
+		if (started) {
+			WaitForSingleObject(process.hProcess, 60000);
+			CloseHandle(process.hThread);
+			CloseHandle(process.hProcess);
+		}
+		std::string const child_log = Read_File(name_file);
+		std::string const text = Read_File(child_log);
+		int const lines = Count_Of(text, "child line ");
+		char line[128];
+		std::snprintf(line, sizeof(line), "child ended by %s: %d of %d lines\n", ending.c_str(), lines, CHILD_LINES);
+		Say(line);
+		if (ending == "return" || ending == "settle") {
+			Check(lines == CHILD_LINES, "every line of an ended child is in its log");
+		}
+		if (ending == "return") {
+			Check(text.find("child late line") != std::string::npos, "a static object logs as the program ends");
+		}
+		DeleteFileA(name_file.c_str());
+		DeleteFileA(child_log.c_str());
+	}
+}
+
 }	// namespace
 
-int main(void)
+int main(int argc, char * argv[])
 {
+	if (argc == 4 && std::strcmp(argv[1], "child") == 0) {
+		return(Run_Child(argv[2], argv[3]));
+	}
+
 	std::string const directory = Log_Directory();
 	std::string const report_path = directory + "\\logstress-report.txt";
 
@@ -203,6 +355,7 @@ int main(void)
 	Check(p999_us <= 50000.0, "contended p99.9 call latency within 50 ms");
 
 	// Every line must have survived intact, and every message must be present.
+	Check(Debug_Log_Settle(30000), "the queue empties");
 	FILE * handle = std::fopen(log.c_str(), "rb");
 	Check(handle != NULL, "log readable while the game holds it open");
 
@@ -272,6 +425,9 @@ int main(void)
 	Say(counts);
 	Check(broken == 0, "no torn or interleaved lines");
 	Check(intact == (THREAD_COUNT + 1) * MESSAGES_PER_THREAD, "every message reached the log");
+
+	Test_Refused_Writes(log);
+	Test_Process_Ends(directory);
 
 	// Pruning must leave a file that is younger than the threshold alone.
 	// Named for this run: the Debug folder is shared, and another copy of this test prunes it too.
