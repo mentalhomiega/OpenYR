@@ -44,6 +44,9 @@ class RecruiterClass
 		// The type to make next, or NULL to make nothing now.
 		TechnoTypeClass const * Choose(HouseClass & house, KindType kind, ReachType reach) const;
 
+		// Whether the best type of one kind does clearly better than the best of the other, as the army stands now.
+		bool Prefers(HouseClass const & house, KindType kind, KindType other) const;
+
 		template<typename S>
 		void Serialize(S & stream)
 		{
@@ -83,6 +86,9 @@ class RecruiterClass
 			}
 		};
 
+		int Worth_Of_All(HouseClass const & house) const;
+		int Best_Value(HouseClass const & house, KindType kind) const;
+		bool Leaves_Money_To(HouseClass & house, KindType kind, KindType other) const;
 		int Experience_With(TechnoTypeClass const & type) const;
 
 		std::vector<RecordType> Records;

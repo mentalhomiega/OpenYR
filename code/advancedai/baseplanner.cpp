@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "advancedai/airules.h"
 #include "advancedai/knowledge.h"
+#include "advancedai/recruiter.h"
 #include "advancedai/style.h"
 #include "autotest.h"
 #include "building.h"
@@ -592,7 +593,7 @@ static BuildingTypeClass const * Next_Strike_Structure(HouseClass & house, Holdi
 /// <summary>
 /// Picks the next structure by need. The first need in the list that the house can do something about wins.
 /// </summary>
-BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval) const
+BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter) const
 {
 	HoldingsType holdings = Holdings(house);
 	int const money = house.Available_Money();
@@ -707,6 +708,10 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	} else if (money > AdvancedAIRules::WELL_OFF && !naval.IsMainForce) {
 		bool const is_ore_worth_it = money < AdvancedAIRules::ORE_IS_NOTHING;
 		want(vehicles.Count < 2, weapons, "second war factory, much money unspent", false);
+		if (recruiter.Prefers(house, RecruiterClass::VEHICLES, RecruiterClass::SOLDIERS)) {
+			want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
+			want(vehicles.Count < 4, weapons, "more war factories, vehicles do better", false);
+		}
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
 		first_defenses(1);
@@ -835,7 +840,7 @@ void BasePlannerClass::Note_No_Place(int type)
 /// <summary>
 /// Puts the next structure on the base plan. What the house lost is not rebuilt by itself: the plan starts from what stands now.
 /// </summary>
-void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval)
+void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge, NavalNeedType const & naval, RecruiterClass const & recruiter)
 {
 	HoldingsType const holdings = Holdings(house);
 	std::vector<int> yards = holdings.InProduction;
@@ -875,7 +880,7 @@ void BasePlannerClass::Plan(HouseClass & house, KnowledgeClass const & knowledge
 
 	IsStarted = true;
 	PlanFrame = Frame;
-	ChoiceType const choice = Choose(house, knowledge, naval);
+	ChoiceType const choice = Choose(house, knowledge, naval, recruiter);
 	Wanted = choice.Type;
 	IsUrgent = choice.IsUrgent;
 	if (choice.Reason == NULL) {

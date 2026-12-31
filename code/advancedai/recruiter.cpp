@@ -213,6 +213,56 @@ static bool Is_Top_Tier(TechnoTypeClass const & type)
 }
 
 
+// What the objects of all rated types are worth, in credits.
+int RecruiterClass::Worth_Of_All(HouseClass const & house) const
+{
+	int worth = 0;
+	for (std::vector<RankType> const & ranks : Ranks) {
+		for (RankType const & rank : ranks) {
+			worth += Count_Of(house, *rank.Type) * rank.Type->Raw_Cost();
+		}
+	}
+	return(worth);
+}
+
+
+// The value of the best type of a kind. Another object adds less the more of its type there are.
+int RecruiterClass::Best_Value(HouseClass const & house, KindType kind) const
+{
+	int const army_worth = std::max(1, Worth_Of_All(house));
+	int best = 0;
+	for (RankType const & rank : Ranks[kind]) {
+		int const share = static_cast<int>(Count_Of(house, *rank.Type) * 100LL * rank.Type->Raw_Cost() / army_worth);
+		best = std::max(best, rank.Value * 100 / (100 + share));
+	}
+	return(best);
+}
+
+
+bool RecruiterClass::Prefers(HouseClass const & house, KindType kind, KindType other) const
+{
+	constexpr int CLEARLY = 130;		// Percent.
+	return(Best_Value(house, kind) * 100LL > static_cast<long long>(Best_Value(house, other)) * CLEARLY);
+}
+
+
+/// <summary>
+/// Whether the factories of the other kind make better use of the money at hand, and will spend it soon.
+/// </summary>
+bool RecruiterClass::Leaves_Money_To(HouseClass & house, KindType kind, KindType other) const
+{
+	constexpr int SOON = 4 * TICKS_PER_MINUTE;
+	int const factories = other == VEHICLES ? house.UnitFactories : house.InfantryFactories;
+	if (factories == 0 || Ranks[other].empty() || !Prefers(house, other, kind)) {
+		return(false);
+	}
+	TechnoTypeClass const & type = *Ranks[other].front().Type;
+	int const frames = std::max(1, FactoryClass::Frames_For_Time(type.Time_To_Build_For(house)));
+	int const at_work = Rule->IsAllowParallelAIQueues ? factories : 1;
+	return(house.Available_Money() < static_cast<long long>(type.Raw_Cost()) * at_work * SOON / frames);
+}
+
+
 TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind, ReachType reach) const
 {
 	// More than this many only stand in each other's way.
@@ -267,9 +317,13 @@ TechnoTypeClass const * RecruiterClass::Choose(HouseClass & house, KindType kind
 		}
 	}
 
-	// Vehicles come first when money is short; soldiers are slower and die to every blast. A house that cannot spend its money takes both.
+	if ((kind == SOLDIERS && Leaves_Money_To(house, SOLDIERS, VEHICLES)) || (kind == VEHICLES && army_worth >= HEAVY_ARMY && Leaves_Money_To(house, VEHICLES, SOLDIERS))) {
+		return(NULL);
+	}
+	// Vehicles come first when money is short, unless the soldiers do clearly better: soldiers are slower and die to every blast. A house that
+	// cannot spend its money takes both.
 	int const most_soldiers = money > AdvancedAIRules::WELL_OFF ? 100 : money > 10000 ? 70 : 40;
-	if (kind == SOLDIERS && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
+	if (kind == SOLDIERS && !Prefers(house, SOLDIERS, VEHICLES) && house.UnitFactories > 0 && army_worth > 0 && (money < 1500 || soldiers_worth * 100 / army_worth > most_soldiers)) {
 		return(NULL);
 	}
 	if (kind == AIRCRAFT_KIND) {

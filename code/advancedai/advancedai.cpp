@@ -131,7 +131,7 @@ RecruiterClass::ReachType AdvancedAIClass::Reach_Wanted(void) const
 void AdvancedAIClass::Plan_Structure(void)
 {
 	PerfScope scope(PERF_FRAME_ADVANCED_AI);
-	Planner.Plan(House, Knowledge, {Fleet.Yards_Wanted(House.Available_Money()), Fleet.Is_Main_Force()});
+	Planner.Plan(House, Knowledge, {Fleet.Yards_Wanted(House.Available_Money()), Fleet.Is_Main_Force()}, Recruiter);
 }
 
 
