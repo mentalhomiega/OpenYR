@@ -5137,17 +5137,8 @@ ActionType BuildingClass::What_Action(Cell const & cell, bool check_fog, bool di
 		action = BASECLASS::What_Action(cell, check_fog, disallow_force);
 	}
 
-	// A naval factory's rally point may be on water: SetRallypoint searches with the amphibious zone, so the land test does not apply.
-	if (action == ACTION_RALLY_TO_POINT) {
-		if (Class->ToBuild != RTTI_AIRCRAFTTYPE && !Class->IsNaval) {
-			if (!Is_In_Same_Zone(cell)) {
-				action = ACTION_NOMOVE;
-			}
-			if (!Map[cell].IsUnderBridge && Map[cell].Passability != PASSABLE_LAND) {
-				action = ACTION_NOMOVE;
-			}
-		}
-	}
+	// A rally point keeps the move cursor over ground the building's units cannot reach, because the click takes the nearest
+	// cell they can (BuildingClass::MouseOverCell, 0x447540; SetRallypoint, 0x443860).
 
 	/*
 	**	Don't allow targeting of SAM sites, even if the CTRL key
