@@ -10938,6 +10938,17 @@ void TechnoClass::Stop_Gattling_Sound(void)
 }
 
 
+/// <summary>
+/// Puts a gattling weapon back to its first stage with no spin, as when the object goes inside a transport or structure.
+/// </summary>
+void TechnoClass::Reset_Gattling(void)
+{
+	CurrentGattlingStage = 0;
+	GattlingValue = 0;
+	Stop_Gattling_Sound();
+}
+
+
 void TechnoClass::Stop_Turret_Sound(void)
 {
 	TurretSound.Stop();
@@ -10964,9 +10975,7 @@ void TechnoClass::Gattling_Rate_Up(int frames)
 		Stop_Gattling_Sound();
 	} else if (TClass->IsGattlingCycle && last > 0 && CurrentGattlingStage == last && stages[last] <= value) {
 		// A cycling weapon that has finished its last stage starts over at the first, with its target kept.
-		CurrentGattlingStage = 0;
-		GattlingValue = 0;
-		Stop_Gattling_Sound();
+		Reset_Gattling();
 	}
 
 	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(CurrentGattlingStage * 2)->Weapon;
