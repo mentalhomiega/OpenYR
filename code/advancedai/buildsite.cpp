@@ -24,17 +24,20 @@
 #include "house.h"
 #include "houstype.h"
 #include "rules.h"
+#include "unit.h"
 
 #include <algorithm>
 #include <vector>
 
 
 static HomeGroundClass Ground_Of_Base;
+static bool IsForAdvancedAI = false;
 
 
 void AdvancedAISites::Survey(HouseClass const & house)
 {
 	Ground_Of_Base.Survey(house);
+	IsForAdvancedAI = house.Is_Advanced_AI();
 }
 
 
@@ -49,9 +52,38 @@ static bool Is_Open(Cell const & cell)
 }
 
 
+// Civilian vehicles never drive off, so one parked before a door closes it. Only the advanced computer player looks for them.
+static bool Is_Door_Open(Cell const & cell)
+{
+	UnitClass const * const parked = Is_Open(cell) ? Map[cell].Cell_Unit() : NULL;
+	return(Is_Open(cell) && (!IsForAdvancedAI || parked == NULL || !parked->House->Class->IsMultiplayPassive));
+}
+
+
 static bool Is_Buildable(Cell const & cell)
 {
 	return(Is_Open(cell) && Map[cell].Overlay == OVERLAY_NONE && Map[cell].Ramp == 0 && !Map[cell].Is_Bridge_Here() && !Map[cell].WasUnderBridge && Ground[Map[cell].Land_Type()].Build);
+}
+
+
+static bool Is_Shut_In(BuildingTypeClass const & type, Cell const & place)
+{
+	int const width = type.Width();
+	int const height = type.Height(false);
+
+	// Vehicles leave a factory to the east, and harvesters come to a refinery from there.
+	constexpr int DOOR = 3;
+	bool const is_refinery = Rule->BuildRefinery.Is_In_List(&type);
+	if ((type.IsWeaponsFactory && !type.IsNaval) || is_refinery) {
+		int const row = is_refinery ? place.Y + type.Height() / 2 : Coord(Coord(place) + type.ExitCoordinate).As_Cell().Y;
+		for (int x = place.X + width; x < place.X + width + DOOR; x++) {
+			if (!Is_Door_Open(Cell(x, row))) {
+				return(true);
+			}
+		}
+		return(false);
+	}
+	return(type.ToBuild == RTTI_INFANTRYTYPE && !Is_Open(Cell(place.X + (type.IsGDIBarracks ? 1 : width), place.Y + (type.IsYuriBarracks ? 1 : height))));
 }
 
 
@@ -66,18 +98,7 @@ bool AdvancedAISites::Is_In_The_Way(BuildingTypeClass const & type, Cell const &
 			}
 		}
 	}
-
-	// Vehicles leave a factory to the east, and harvesters come to a refinery from there.
-	constexpr int DOOR = 3;
-	bool const is_refinery = Rule->BuildRefinery.Is_In_List(&type);
-	if ((type.IsWeaponsFactory && !type.IsNaval) || is_refinery) {
-		int const row = is_refinery ? place.Y + type.Height() / 2 : Coord(Coord(place) + type.ExitCoordinate).As_Cell().Y;
-		for (int x = place.X + width; x < place.X + width + DOOR; x++) {
-			if (!Is_Open(Cell(x, row))) {
-				return(true);
-			}
-		}
-	} else if (type.ToBuild == RTTI_INFANTRYTYPE && !Is_Open(Cell(place.X + (type.IsGDIBarracks ? 1 : width), place.Y + (type.IsYuriBarracks ? 1 : height)))) {
+	if (Is_Shut_In(type, place)) {
 		return(true);
 	}
 
@@ -96,6 +117,13 @@ bool AdvancedAISites::Is_In_The_Way(BuildingTypeClass const & type, Cell const &
 		ring.push_back(Is_Open(Cell(place.X - 1, y)));
 	}
 	return(AdvancedAIRules::Stretches(ring) > 1);
+}
+
+
+// Whether the house can do little without the structure and has none of its kind.
+static bool Is_First_Of_Its_Kind(HouseClass const & house, BuildingTypeClass const & type)
+{
+	return((type.ToBuild == RTTI_UNITTYPE && !type.IsNaval && house.Factory_Count(RTTI_UNITTYPE) == 0) || (type.IsRefinery && house.BQuantity.Value(type.HeapID) <= 0));
 }
 
 
@@ -162,6 +190,13 @@ Cell AdvancedAISites::Tight_Place(HouseClass const & house, BuildingTypeClass co
 		if (!Is_In_The_Way(type, site.Place)) {
 			AUTOTEST_LOG("aireason %s squeezes %s in at %d,%d, frame %d\n", house.Class->Name(), type.Name(), site.Place.X, site.Place.Y, Frame);
 			return(site.Place);
+		}
+	}
+	if (IsForAdvancedAI && Is_First_Of_Its_Kind(house, type)) {
+		auto const site = std::find_if(sites.begin(), sites.end(), [&](SiteType const & each) { return(!Is_Shut_In(type, each.Place)); });
+		if (site != sites.end()) {
+			AUTOTEST_LOG("aireason %s puts its first %s in the way of units at %d,%d, frame %d\n", house.Class->Name(), type.Name(), site->Place.X, site->Place.Y, Frame);
+			return(site->Place);
 		}
 	}
 	AUTOTEST_LOG("aireason %s finds none of %d sites for %s: %d are free but in the way, frame %d\n", house.Class->Name(), static_cast<int>(tried),
