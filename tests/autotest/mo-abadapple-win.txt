@@ -1,9 +1,10 @@
 ; Mental Omega Allied 05 Bad Apple [ABADAPPLE] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-abadapple-win.txt -Mods MentalOmega -Map ABADAPPLE.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; Engineers take the power plants and the Psychic Beacon, and the army destroys the Soviet base.
+; Every Voyager at the landing place is unloaded, whichever cell it stopped on, or the engineers may stay aboard.
 ; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and LCRF is kept under a force shield.
-; Expected: "Game end: UnitedStates House win" near frame 88900 by trigger 01000352.
+; Expected: "Game end: UnitedStates House win" near frame 88800 by trigger 01000352.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -297,11 +298,19 @@
 14521 unload 139 73
 14521 unload 138 72
 14521 unload 138 74
+14521 unload 137 74
+14521 unload 139 74
+14521 unload 137 72
+14521 unload 139 72
 14522 unload 138 73
 14522 unload 137 73
 14522 unload 139 73
 14522 unload 138 74
 14522 unload 138 72
+14522 unload 137 74
+14522 unload 139 74
+14522 unload 137 72
+14522 unload 139 72
 14522 killhouse HostileTF_House 3
 14522 killhouse Chinese_House 3
 14522 killhouse PsiCorps_House 3
@@ -314,6 +323,10 @@
 14722 unload 139 73
 14722 unload 138 74
 14722 unload 138 72
+14722 unload 137 74
+14722 unload 139 74
+14722 unload 137 72
+14722 unload 139 72
 14722 killhouse HostileTF_House 3
 14722 killhouse Chinese_House 3
 14722 killhouse PsiCorps_House 3
