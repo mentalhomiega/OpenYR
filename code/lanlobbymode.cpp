@@ -34,6 +34,7 @@ namespace
 LobbyChoiceType HostChoice;
 LobbyChoiceType GuestChoice;
 std::string GuestProblem;
+RoomOwnComputersClass OwnComputers;
 
 }
 
@@ -65,6 +66,9 @@ void Lan_Lobby_Settle_Host(bool opening)
 		Net2_Set_Map(index);
 	}
 	if (lobby.Modes[mode].HumanPlayersOnly) {
+		if (Lan_Lobby_Layout(true).Coop && !OwnComputers.Is_Noted()) {
+			OwnComputers.Note();
+		}
 		Session.Options.AIPlayers = 0;
 	}
 }
@@ -78,11 +82,22 @@ LobbyLayoutType Lan_Lobby_Layout(bool host)
 }
 
 
+void Lan_Lobby_Give_Back_Computers(void)
+{
+	OwnComputers.Give_Back(false);
+}
+
+
 bool Lan_Lobby_Settle_Seats(void)
 {
 	LobbyLayoutType const layout = Lan_Lobby_Layout(true);
 	if (!layout.Coop) {
-		return(false);
+		LobbyDeclarationsClass const & lobby = Match_Lobby(true);
+		int const mode = lobby.Find_Mode(HostChoice.Mode);
+		return(OwnComputers.Give_Back(mode >= 0 && lobby.Modes[mode].HumanPlayersOnly));
+	}
+	if (!OwnComputers.Is_Noted()) {
+		OwnComputers.Note();
 	}
 	Mod_Lobby_Settle_Computers(layout);
 

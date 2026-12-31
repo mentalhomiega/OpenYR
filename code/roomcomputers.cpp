@@ -132,6 +132,30 @@ void Room_Computers_Draw(ComputerSeatListType & seats, unsigned int seed, Comput
 }
 
 
+void RoomOwnComputersClass::Note(void)
+{
+	IsNoted = true;
+	Players = Session.Options.AIPlayers;
+	Difficulty = Session.Options.AIDifficulty;
+	AI = Session.Options.ComputerAI;
+	Seats = Session.ComputerSeats;
+}
+
+
+bool RoomOwnComputersClass::Give_Back(bool humans_only)
+{
+	if (!IsNoted) {
+		return(false);
+	}
+	IsNoted = false;
+	Session.Options.AIPlayers = humans_only ? 0 : Players;
+	Session.Options.AIDifficulty = Difficulty;
+	Session.Options.ComputerAI = AI;
+	Session.ComputerSeats = Seats;
+	return(true);
+}
+
+
 void Room_Computers_Seat_Session(ComputerSeatLimitsType const & limits)
 {
 	Clear_Vector(&Session.Computers);

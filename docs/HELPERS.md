@@ -249,6 +249,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `ScenarioInitScope` | `globals.h` | Raises `ScenarioInit` until the scope ends, on every path out. |
 | `PerfScope(phase)` | `perfstat.h` | Times a phase. Costs one flag test while recording is off (neither `PerfLog` nor the performance overlay is on), and a phase already running in an outer scope adds nothing. |
 | `FileProbeScope` | `rawfile.h` | While alive, `RawFileClass::Is_Available` on this thread answers a name its folder lacks from one listing of the folder instead of opening the file. A write or delete through `RawFileClass` drops the listings. For a step that probes thousands of art names. |
+| `RoomOwnComputersClass` | `roomcomputers.h` | Notes the host's computer players before a co-op map seats its own, and gives them back. |
 | `HangWatchDialogScope`, `HangWatchLoadScope`, `HangWatchCounterScope<Counter>` | `hangwatch.h` | Hold the hang watchdog back during a native dialog or a scenario load. |
 | `EmissiveDrawScope(strength)` | `emissive.h` | Sets the emissive draw strength and restores the previous one. |
 | `PlanningRecordScope(recording)` | `planning.h` | While alive with `recording` true, the player's orders become planned orders. |
