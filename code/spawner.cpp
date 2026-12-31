@@ -504,6 +504,7 @@ static bool Spawner_Resume(bool & gameloaded)
 
 	// The file seats the same people again, so the network opens before the load.
 	if (type == GAME_INTERNET) {
+		Lobby_Colors_Widen(SpawnConfig.Humans_Need_Wide_Colors());
 		std::string fault;
 		if (!SpawnConfig.Is_Playable(HouseTypes.Count(), Lobby_Color_Count(), fault)) {
 			return(Spawner_Refuse("%s", fault.c_str()));

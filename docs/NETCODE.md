@@ -495,7 +495,7 @@ The load request carries the frame and the checksum, and each machine loads its 
 
 **How many are kept.** The lobbies' matches offer the five newest timed saves (`AutosaveClass::SLOT_COUNT`; `AutoSaveKeep=5` in the room's launch file). A sixth file stays for a machine a few frames behind. A launch file without `AutoSaveKeep` keeps every save, because the CnCNet client lists `SVGM_nnn.NET` from 000 on without gaps.
 
-A match cannot be resumed from the LAN lobby or a room after everyone has left it: `NET_LOADGAME` is read but nothing sends it, and a launch file refuses a save of a LAN match. A saved match can only be loaded while its players are still connected.
+A match cannot be resumed from the LAN lobby or a room after everyone has left it: `NET_LOADGAME` is read but nothing sends it, and a launch file refuses a save of a LAN match. A saved match can only be loaded while its players are still connected. A match that a launch file started is resumed by a launch file with `LoadSaveGame=yes`. A player who is missing from the loaded match leaves their house to the computer, as `HouseClass::AI_Takeover` sets it up.
 
 **What a save costs.** The match stands still for 17 to 23 ms in a large Yuri's Revenge match and for 28 to 39 ms in Mental Omega. In Beta 37.3 the same saves took about five times as long. Measured in Release on a Ryzen 5 5600X (2026-12-29), on `XMP22S8.MAP` with eight players:
 
@@ -657,7 +657,7 @@ After the scenario has loaded and before the connections are created, each machi
 | Game data | Which of the rules, art and AI files differ, when the mods are the same |
 | Development switches | Whether the autotest harness is active, and whether `OPENYR_PATH_AHEAD` forces paths ahead on or off. Both change what a copy does and neither is part of the match's identity, so every player must have the same ones. The netsync runner starts both copies the same way. The message carries them as a `Switches` word after the mod signature; a build without it sends a shorter message and counts as no report |
 
-A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start.
+A player who sent no report, as every build before this check does, is logged as unknown and does not stop the match. The wait for that report is at most two seconds, so an older build adds that delay to every start. Copies under the test harness wait up to 15 seconds, because the steps they may play depend on every report.
 
 A player whose machine opens its network late may miss the others' reports, because an unanswered global packet is dropped after ten seconds. So each machine answers the first report it gets from a player with its own, and a report that arrives after the check is judged while the machine waits for the first frame, with the same message.
 

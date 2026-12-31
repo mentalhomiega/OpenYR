@@ -412,3 +412,19 @@ int Custom_Color_Scheme_Index(unsigned int packed)
 
 	return(lit);
 }
+
+
+/// <summary>
+/// Gives the color that Custom_Color_Scheme_Index built a scheme for.
+/// </summary>
+/// <param name="index">The index into the color scheme list.</param>
+/// <returns>Returns with the packed color, or zero for a scheme the rules define.</returns>
+unsigned int Custom_Color_Of_Scheme(int index)
+{
+	unsigned int value = 0;
+	if (index < 0 || index >= ColorSchemes.Count() || ColorSchemes[index]->Name == NULL
+		|| std::sscanf(ColorSchemes[index]->Name, "Custom%6X", &value) != 1) {
+		return(0);
+	}
+	return(PLAYER_COLOR_CUSTOM_FLAG | value);
+}
