@@ -162,6 +162,7 @@
 #include "ui/hud/uihud.h"
 #include "ui/uishell.h"
 #include "ui/uitheme.h"
+#include "ui/uiuserini.h"
 #include "unit.h"
 #include "unittype.h"
 #include "vanim.h"
@@ -639,8 +640,7 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 		// The player's settings are read before the mods are installed, so that their Mods= is
 		// known and no mod can supply a settings file of its own.
-		CDFileClass *cfile = new CDFileClass(DeploymentConfig.SettingsFile.c_str());
-		ConfigINI.Load(*cfile, false);
+		UI_User_Ini_Load(ConfigINI, DeploymentConfig.SettingsFile.c_str());
 		Init_Player_Mods(ConfigINI.Get_String("Options", "Mods", DeploymentConfig.Mods.c_str()));
 		// A mod with no Type in its mod.ini takes the kind the data files give it, which the campaign lists need.
 		if (std::any_of(Active_Mods().begin(), Active_Mods().end(), [](ModClass const & mod) { return(!mod.Declared); })) {
@@ -803,9 +803,6 @@ int CALLBACK WinMain ( HINSTANCE instance , HINSTANCE , char * , int )
 
 			ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
 		}
-
-		cfile->Close();
-		delete cfile;
 
 		DebugString("Main_Game\n");
 
