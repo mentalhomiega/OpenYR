@@ -1,0 +1,20 @@
+; A transport that stands on a structure's cell, or that is being warped out, takes nobody aboard (the CAN_LOAD case of the UnitClass radio handler,
+; 0x737430). One Amphibious Transport stands on a service depot at 61,41 and one on open ground at 66,48. Each action line asks what a click of the GI
+; on one of them would do.
+; Expected: Enter for the one on open ground at frames 70 and 91. No Enter for the one on the depot at frame 71, or for the one being warped out at 81.
+; Before the fix all four lines said Enter.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/transport-on-structure-refuses.txt -Seconds 120 -Uncapped -Filter "AUTOTEST   (action|where)|AUTOTEST warpout|Exception"
+30 command CenterBase
+35 reveal
+40 own GADEPT 60 40
+41 own SAPC 61 41
+42 own SAPC 66 48
+43 own E1 66 42
+60 where SAPC
+70 action E1 66 48
+71 action E1 61 41
+80 warpout SAPC 1
+81 action E1 66 48
+90 warpout SAPC 0
+91 action E1 66 48
+100 quit

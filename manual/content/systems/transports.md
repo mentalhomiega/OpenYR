@@ -50,11 +50,12 @@ PipScale=Passengers      ; draws one pip per unit of space in the hold
 When a player points infantry or a vehicle at an allied transport, the result is the first of these that applies:
 
 1. The transport is moving, or it is on a team whose type does not set [`Loadable=yes`](/keys/loadable/). The passenger gets the cannot-enter cursor.
-2. The passenger is a vehicle and the transport sets [`IsVehicleTransport=no`](/keys/isvehicletransport/). No enter order is offered, and the cursor shows what it would over any other allied object.
-3. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures), or is a mind controller holding objects and the transport is a vehicle. The passenger gets the cannot-enter cursor.
-4. The passenger's type is kept out by [`Passengers.Allowed`](/keys/passengers.allowed/) or [`Passengers.Disallowed`](/keys/passengers.disallowed/). The passenger gets the cannot-enter cursor.
-5. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard, or minus the number aboard, each new passenger taking one place, with [`Passengers.BySize=no`](/keys/passengers.bysize/). A passenger that fails either test gets the cannot-enter cursor.
-6. Otherwise, the passenger can board.
+2. The transport is a vehicle that stands on a structure, such as a service depot, or that is being warped out. No enter order is offered.
+3. The passenger is a vehicle and the transport sets [`IsVehicleTransport=no`](/keys/isvehicletransport/). No enter order is offered, and the cursor shows what it would over any other allied object.
+4. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures), or is a mind controller holding objects and the transport is a vehicle. The passenger gets the cannot-enter cursor.
+5. The passenger's type is kept out by [`Passengers.Allowed`](/keys/passengers.allowed/) or [`Passengers.Disallowed`](/keys/passengers.disallowed/). The passenger gets the cannot-enter cursor.
+6. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard, or minus the number aboard, each new passenger taking one place, with [`Passengers.BySize=no`](/keys/passengers.bysize/). A passenger that fails either test gets the cannot-enter cursor.
+7. Otherwise, the passenger can board.
 
 A transport with [`NoManualEnter=yes`](/keys/nomanualenter/) offers no enter cursor at all.
 
