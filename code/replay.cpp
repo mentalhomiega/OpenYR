@@ -830,7 +830,7 @@ bool Put_Back_Beside(BesideType const & beside)
 	Session.FrameSendRate = beside.FrameSendRate;
 	Session.MaxAhead = beside.MaxAhead;
 	Session.DesiredFrameRate = beside.DesiredFrameRate;
-	Options.GameSpeed = beside.GameSpeed;
+	Options.Play_Match_At(beside.GameSpeed);
 	Watch_Stats_Put_Back(beside.Counts);
 	Beacons.Put_Back(beside.Beacons);
 	SimStateHash const hash = Compute_Sim_State_Hash();
@@ -925,7 +925,7 @@ bool Restore_Snapshot(int frame)
 bool Restart_Match(void)
 {
 	Session.Options = StartOptions;
-	Options.GameSpeed = Start.GameSpeed;
+	Options.Play_Match_At(Start.GameSpeed);
 	// The match that is taken down draws random numbers, so it has to be gone before the generator gets its seed.
 	Clear_Scenario();
 	Init_Random();
