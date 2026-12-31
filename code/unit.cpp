@@ -4739,6 +4739,11 @@ int UnitClass::Do_MISSION_HARVEST(void)
 			if (Class->IsTeleporter && NavCom != NULL && Find_Docking_Bay(Class->Dock, false, true) != NULL) {
 				Assign_Destination(NULL);
 			}
+			// A soldier on the waiting place beside the refinery would keep the harvester from asking for its turn. The Improved and the advanced
+			// computer player's asks from where it stands. In the original it waits until the place is free.
+			if (NavCom != NULL && House->Is_Improved_AI() && !Locomotion->Is_Moving_Now() && Distance(NavCom) < 3 * CELL_LEPTON) {
+				Assign_Destination(NULL);
+			}
 			if (NavCom == NULL) {
 				BuildingClass * freebay = Find_Docking_Bay(Class->Dock, false, true);
 
