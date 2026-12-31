@@ -741,6 +741,7 @@ class BuildingClass : public TechnoClass
 		bool Can_Be_Occupied_By(InfantryClass const * infantry) const;
 		bool Can_Occupy_Fire(void) const;
 		void Occupy(InfantryClass * infantry);
+		int Occupy_Range(void) const;
 		void Eject_Occupants(bool const keep_unplaced = false, bool const hunt = false);
 		void Kill_Occupants(TechnoClass * assaulter);
 		bool Pass_Damage_To_Occupant(int damage, int distance, WarheadTypeClass const * warhead, TechnoClass * source, HouseClass * sourcehouse);
@@ -921,6 +922,7 @@ class BuildingClass : public TechnoClass
 void Adjust_House_Power(HouseClass * house);
 BuildingClass * Find_Unit_Repair_Facility(HouseClass * house, TechnoClass * obj);
 BuildingClass const * Linked_Building_Underfoot(TechnoClass const * unit);
+bool Is_On_Own_Weapons_Factory(TechnoClass const * unit);
 void Cloak_Cell_Occupiers(CellClass * cellptr);
 
 

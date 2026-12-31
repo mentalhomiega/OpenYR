@@ -1,0 +1,59 @@
+; A vehicle that still stands in the war factory it has radio contact with takes no damage (UnitClass::ReceiveDamage, 0x737CBB). A Rhino is
+; built at a Soviet War Factory and hit every 15 frames.
+; Expected: the hits while it stands on 62,21 or 63,21, inside the factory, take 0 and leave it at 400. The hits after it has left, on 65,21, take 20 each.
+; Before the fix every hit took 20, also inside.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/war-factory-vehicle-protected.txt -Seconds 120 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST   (hit|where)|AUTOTEST produce|Exception"
+30 command CenterBase
+30 command DebugInfiniteMoney
+31 command DebugUnlockAll
+32 command DebugInstantBuild
+35 reveal
+40 own NAPOWR 56 40
+43 own NAWEAP 60 20
+50 view 64 24
+60 produce HTNK
+70 hit HTNK:AP@NAWEAP 20
+70 where HTNK
+85 hit HTNK:AP@NAWEAP 20
+85 where HTNK
+100 hit HTNK:AP@NAWEAP 20
+100 where HTNK
+115 hit HTNK:AP@NAWEAP 20
+115 where HTNK
+130 hit HTNK:AP@NAWEAP 20
+130 where HTNK
+145 hit HTNK:AP@NAWEAP 20
+145 where HTNK
+160 hit HTNK:AP@NAWEAP 20
+160 where HTNK
+175 hit HTNK:AP@NAWEAP 20
+175 where HTNK
+190 hit HTNK:AP@NAWEAP 20
+190 where HTNK
+205 hit HTNK:AP@NAWEAP 20
+205 where HTNK
+220 hit HTNK:AP@NAWEAP 20
+220 where HTNK
+235 hit HTNK:AP@NAWEAP 20
+235 where HTNK
+250 hit HTNK:AP@NAWEAP 20
+250 where HTNK
+265 hit HTNK:AP@NAWEAP 20
+265 where HTNK
+280 hit HTNK:AP@NAWEAP 20
+280 where HTNK
+295 hit HTNK:AP@NAWEAP 20
+295 where HTNK
+310 hit HTNK:AP@NAWEAP 20
+310 where HTNK
+325 hit HTNK:AP@NAWEAP 20
+325 where HTNK
+340 hit HTNK:AP@NAWEAP 20
+340 where HTNK
+355 hit HTNK:AP@NAWEAP 20
+355 where HTNK
+370 hit HTNK:AP@NAWEAP 20
+370 where HTNK
+385 hit HTNK:AP@NAWEAP 20
+385 where HTNK
+400 quit

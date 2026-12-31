@@ -1,0 +1,21 @@
+; A Gattling Tank loses its spin when it goes into a transport (the cell arrival of a vehicle, 0x739EC0). It spins up on a power plant, then boards
+; an Amphibious Transport and is unloaded again. The rules overlay makes the spin fall slowly, so there is some left when it boards.
+; Expected: "spin 0 stage 0" at frames 320, inside, and 360, outside. Before the fix the spin was 96 inside and went on from there outside.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/gattling-resets-in-transport.txt -Seconds 120 -Uncapped -Filter "AUTOTEST   (gattling|unit|where)|AUTOTEST enter|YTNK|Exception"
+5 rules gattling-resets-in-transport.ini
+30 command CenterBase
+35 reveal
+40 own YTNK 62 40
+41 own SAPC 62 43
+42 enemy GAPOWR 65 38
+60 strike YTNK 65 38
+200 gattling YTNK
+201 enter YTNK 62 43
+240 gattling YTNK
+280 gattling YTNK
+320 gattling YTNK
+321 listhouse player
+330 unload 62 43
+360 gattling YTNK
+400 gattling YTNK
+410 quit

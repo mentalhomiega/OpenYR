@@ -13,7 +13,7 @@ A [`JumpJet=yes`](/keys/jumpjet/) or [`BalloonHover=yes`](/keys/balloonhover/) v
 
 A weapons factory lets out one object at a time. While it is unloading, it hands the next object to another structure of the same type and house that is idle and producing nothing, and that structure lets the object out. If no such structure is free, the attempt is temporarily blocked. [Leaving the factory](/systems/production/#leaving-the-factory) covers what a blocked attempt does to the order.
 
-A vehicle still in radio contact with a weapons factory starts only a queued move or enter order. Any other queued order waits until that contact ends.
+A vehicle still in radio contact with a weapons factory starts only a queued move or enter order. Any other queued order waits until that contact ends. While such a vehicle stands on the factory it takes no damage, and no healing either. Only a hit that ignores defenses still counts, such as the one that destroys a defeated house.
 
 A structure with [`Naval=yes`](/keys/naval/) does not use the door sequence for the ships it builds. It releases each ship onto a water cell.
 

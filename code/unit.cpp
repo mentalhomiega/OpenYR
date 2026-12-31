@@ -1316,6 +1316,8 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		case RADIO_CAN_LOAD:
 			if (Class->Max_Passengers() == 0 || from == NULL || !House->Is_Ally(from)) return(RADIO_STATIC);
 			if (from->RTTI == RTTI_UNIT && !Class->IsVehicleTransport) return(RADIO_STATIC);
+			// A transport that is being warped out or stands on a structure's cell takes nobody aboard (UnitClass radio handler, 0x737430).
+			if (IsBeingWarpedOut || Map[Get_Cell()].Cell_Building() != NULL) return(RADIO_STATIC);
 			// A vehicle with a parasite inside it may not board (UnitClass radio handler, 0x737602).
 			if (from->Is_Foot() && ((FootClass *)from)->ParasiteEatingMe != NULL) return(RADIO_STATIC);
 			// A mind controller holding units may not board either (0x737602).

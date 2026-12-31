@@ -10738,6 +10738,16 @@ bool BuildingClass::Can_Occupy_Fire(void) const
 
 
 /// <summary>
+/// How far a garrison fires, in cells: OccupyWeaponRange beyond half the narrower side of the foundation
+/// (BuildingClass::GetOccupyRangeBonus, 0x458E00).
+/// </summary>
+int BuildingClass::Occupy_Range(void) const
+{
+	return(std::min<int>(Class->Width(), Class->Height()) / 2 + Rule->OccupyWeaponRange);
+}
+
+
+/// <summary>
 /// Takes the soldier inside. The soldier leaves the map until the garrison is ejected.
 /// </summary>
 void BuildingClass::Occupy(InfantryClass * infantry)
@@ -13478,6 +13488,16 @@ BuildingClass const * Linked_Building_Underfoot(TechnoClass const * unit)
 		return(NULL);
 	}
 	return(building);
+}
+
+
+/// <summary>
+/// Whether the object is a vehicle that stands in the war factory it is still radio-linked to.
+/// </summary>
+bool Is_On_Own_Weapons_Factory(TechnoClass const * unit)
+{
+	BuildingClass const * factory = Linked_Building_Underfoot(unit);
+	return(factory != NULL && factory->Class->IsWeaponsFactory);
 }
 
 

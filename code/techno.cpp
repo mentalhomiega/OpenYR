@@ -2317,8 +2317,14 @@ bool TechnoClass::In_Range(AbstractClass * target, int which) const
 
 	Coord coord = Fire_Origin(target, weapon);
 
-	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	int bonus = 0;
+
+	// A garrison fires as far as its structure allows. The occupant weapon's Range and AirRangeBonus have no part in it (TechnoClass::InRange, 0x6F727A).
+	if (weapon != NULL && Is_Firing_Garrison()) {
+		bonus = static_cast<BuildingClass const *>(this)->Occupy_Range() * CELL_LEPTON_W - weapon->Range - (target->In_Air() ? TClass->AirRangeBonus : 0);
+	}
+
+	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	if (Is_Bunkered()) {
 		bonus += Rule->BunkerWeaponRangeBonus * CELL_LEPTON_W;
 	}
@@ -3600,11 +3606,9 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 			crange += 1 + TClass->AirRangeBonus / CELL_LEPTON;
 		}
 
-		// A garrison searches OccupyWeaponRange cells beyond half its narrower side, as
-		// BuildingClass::GetOccupyRangeBonus (0x458E00) and its caller work it out.
+		// A garrison searches one cell beyond its firing range (TechnoClass::GreatestThreat, 0x6F919F).
 		if (Is_Firing_Garrison()) {
-			BuildingTypeClass const * type = static_cast<BuildingClass const *>(this)->Class;
-			crange = std::min<int>(type->Width(), type->Height()) / 2 + 1 + Rule->OccupyWeaponRange;
+			crange = static_cast<BuildingClass const *>(this)->Occupy_Range() + 1;
 		}
 		Cell cell = coord.As_Cell();
 
@@ -8282,7 +8286,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	}
 
 	// A warping-out object takes no unforced damage, healing included; a forced hit still applies (TechnoClass::ReceiveDamage, 0x701900).
-	if (IsBeingWarpedOut && !forced) {
+	// The same goes for a vehicle still inside the war factory that built it (UnitClass::ReceiveDamage, 0x737CBB).
+	if ((IsBeingWarpedOut || Is_On_Own_Weapons_Factory(this)) && !forced) {
 		damage = 0;
 		return(true);
 	}
@@ -10933,6 +10938,17 @@ void TechnoClass::Stop_Gattling_Sound(void)
 }
 
 
+/// <summary>
+/// Puts a gattling weapon back to its first stage with no spin, as when the object goes inside a transport or structure.
+/// </summary>
+void TechnoClass::Reset_Gattling(void)
+{
+	CurrentGattlingStage = 0;
+	GattlingValue = 0;
+	Stop_Gattling_Sound();
+}
+
+
 void TechnoClass::Stop_Turret_Sound(void)
 {
 	TurretSound.Stop();
@@ -10959,9 +10975,7 @@ void TechnoClass::Gattling_Rate_Up(int frames)
 		Stop_Gattling_Sound();
 	} else if (TClass->IsGattlingCycle && last > 0 && CurrentGattlingStage == last && stages[last] <= value) {
 		// A cycling weapon that has finished its last stage starts over at the first, with its target kept.
-		CurrentGattlingStage = 0;
-		GattlingValue = 0;
-		Stop_Gattling_Sound();
+		Reset_Gattling();
 	}
 
 	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(CurrentGattlingStage * 2)->Weapon;

@@ -70,6 +70,8 @@ A line in the firer's house color joins the firer to each object it holds. The l
 
 When the firer is destroyed or removed from the game, every object it holds goes back to the house it was taken from. Each one loses its ring, plays its [`MindClearedSound`](/keys/mindclearedsound/) and leaves its team, and a unit returning to a computer house does what [the computer decides](#what-a-computer-does-with-a-unit). A firer inside a transport keeps what it holds.
 
+When the house an object was taken from is defeated while the firer still holds it, the object goes back to the first house whose country is on the `Civilian` side instead. In a game with no such house, the object is destroyed with the rest of the defeated house.
+
 The firer also lets go of everything when a [temporal weapon](/systems/temporal-weapons/) starts to warp it, when a drain weapon starts to drain it, or, for a structure, when it drops out of service, as in low power. A single object goes back when a [`RemoveMindControl=yes`](/keys/removemindcontrol/) warhead hits it, or when it is farther from its firer than the firer's [`MindControlRangeLimit`](/keys/mindcontrolrangelimit/).
 
 When the [psychic dominator](/systems/superweapons/#psychic-dominator) takes a unit under mind control, the unit is let go in the same way before it joins the dominator's house. Nothing can take it over after that.

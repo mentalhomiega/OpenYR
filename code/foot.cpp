@@ -6282,6 +6282,8 @@ ActionType FootClass::Transport_Enter_Action(ObjectClass const * object, ActionT
 /// <param name="transport">The transport that takes this object aboard.</param>
 void FootClass::Board_Transport(TechnoClass * transport)
 {
+	// A gattling weapon has to spin up again after the ride (the cell arrival of vehicles, 0x739EC0).
+	Reset_Gattling();
 	Limbo();
 	transport->Cargo.Attach(this);
 	if (transport->TClass->IsGunner && transport->Cargo.How_Many() == 1) {

@@ -1,0 +1,25 @@
+; A garrison fires OccupyWeaponRange cells (5) beyond half the shorter side of its structure (TechnoClass::InRange, 0x6F727A;
+; BuildingClass::GetOccupyRangeBonus, 0x458E00). The occupant weapon's Range (UCPara, 6) has no part in it. One GI each sits in a 1x1 house (CALOND05),
+; a 2x2 Battle Bunker (NABNKR) and a 4x4 office (CARUS01), and lineoffire asks about cells on both sides of each limit.
+; Expected: "inrange 1" for CALOND05 at 65,40, NABNKR at 66,48 and CARUS01 at 68,57, and "inrange 0" for 66,40, 67,48 and 69,57.
+; Before the fix CALOND05 also reached 66,40 and CARUS01 did not reach 68,57.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/garrison-range-by-size.txt -Seconds 120 -Uncapped -Filter "AUTOTEST   (garrison|lineoffire)|AUTOTEST occupy|Exception"
+10 command CenterBase
+20 reveal
+30 own CALOND05 60 40
+31 own NABNKR 60 48
+32 own CARUS01 60 56
+40 own E1 52 40
+41 own E1 52 41
+42 own E1 52 42
+50 occupy E1 60 40
+51 occupy E1 60 48
+52 occupy E1 60 56
+60 garrisons
+61 lineoffire CALOND05 65 40
+62 lineoffire CALOND05 66 40
+63 lineoffire NABNKR 66 48
+64 lineoffire NABNKR 67 48
+65 lineoffire CARUS01 68 57
+66 lineoffire CARUS01 69 57
+70 quit

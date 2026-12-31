@@ -60,6 +60,7 @@ The stage follows the weapon's spin, a number that starts at `0`:
 - The weapon moves up from stage *K* once the spin reaches the threshold `Stage`*K*, and back down to stage *K* once the spin falls below it.
 - The spin rises by [`RateUp`](/keys/rateup/) a frame, but only while it is below the threshold of the last stage.
 - The spin falls by [`RateDown`](/keys/ratedown/) a frame, never below `0`. With `RateDown=0`, it drops to `0` at once.
+- The spin is `0` again when the vehicle goes into a transport.
 
 [`WeaponStages`](/keys/weaponstages/) sets the number of stages, up to 6. The thresholds [`Stage1`](/keys/stage1/) to `Stage6` are read only for an `IsGattling=yes` type with `WeaponStages` of 2 or more, and a threshold left unset is `0`. An elite object uses [`EliteStage1`](/keys/elitestage1/) to `EliteStage6` instead.
 
