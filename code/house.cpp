@@ -9715,6 +9715,21 @@ int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, C
 
 
 /// <summary>
+/// Does a soldier or vehicle stand where the structure would go?
+/// </summary>
+static bool Is_Site_Occupied(BuildingTypeClass const & type, Cell const & site)
+{
+	for (Cell const * offset = type.Occupy_List(true); *offset != REFRESH_EOL; offset++) {
+		ObjectClass const * const occupier = Map[site + *offset].Cell_Occupier();
+		if (occupier != NULL && occupier->Is_Foot()) {
+			return(true);
+		}
+	}
+	return(false);
+}
+
+
+/// <summary>
 /// Determines where a structure should be placed within the computer's base.
 /// This routine ranks the cells the base occupies with a weight function supplied by the
 /// caller, then works outward from the best of them looking for a spot that is clear, level
@@ -9792,6 +9807,9 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 	// The Improved Computer AI and the advanced one keep the ways through the base open. The Improved one takes a site in the way when there is no other.
 	bool const keeps_lanes = Is_Improved_AI();
 	Cell site_in_the_way(0, 0);
+
+	// Troops that do not leave the site block the structure for good, so these two look for a site without troops first.
+	Cell site_with_troops(0, 0);
 	if (keeps_lanes) {
 		AdvancedAISites::Survey(*this);
 	}
@@ -9874,10 +9892,15 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 					if (Map.Is_Area_Available(rect, this) && buildingtype->Legal_Placement(pos, this) &&
 						abs(base_height - Map[pos].Height) < 3 && Can_Build_Here(buildingtype, pos)) {
-						if (!keeps_lanes || !AdvancedAISites::Is_In_The_Way(*buildingtype, pos)) {
+						bool const in_the_way = keeps_lanes && AdvancedAISites::Is_In_The_Way(*buildingtype, pos);
+						bool const occupied = keeps_lanes && Is_Site_Occupied(*buildingtype, pos);
+						if (!in_the_way && !occupied) {
 							return(pos);
 						}
-						if (site_in_the_way == Cell(0, 0) && !Is_Advanced_AI()) {
+						if (!in_the_way && site_with_troops == Cell(0, 0)) {
+							site_with_troops = pos;
+						}
+						if (in_the_way && site_in_the_way == Cell(0, 0) && !Is_Advanced_AI()) {
 							site_in_the_way = pos;
 						}
 					}
@@ -9892,6 +9915,9 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 
 	if (!keeps_lanes) {
 		return(Cell(0, 0));
+	}
+	if (site_with_troops != Cell(0, 0)) {
+		return(site_with_troops);
 	}
 	Cell const tight = AdvancedAISites::Tight_Place(*this, *buildingtype, func, context);
 	return(tight != Cell(0, 0) ? tight : site_in_the_way);
