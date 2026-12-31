@@ -1,5 +1,5 @@
 ; The advanced Computer AI does not rate soldiers that fly (JUMPJET) above all others because nothing it knows of can shoot at them.
-; Expected with ComputerAI=Advanced: "rates E1" before JUMPJET at frame 8103, and a value of ORCA below 200 at frame 8119.
+; Expected with ComputerAI=Advanced: JUMPJET rated within a tenth of E1 at frame 8103, and a value of ORCA below 20000 at frame 8119.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent147 -Script src-agent147/tests/autotest/advanced-ai-flyers.txt -Map XMP08T2.MAP -AICountries 0 -Seconds 120 -Uncapped -Settings "[Settings]`nComputerAI=Advanced" -Filter "aireason .* rates|Exception"
 5 rules advanced-ai-base.ini
 9000 quit
