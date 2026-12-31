@@ -14678,8 +14678,9 @@ void TechnoClass::Iron_Tint_AI(void)
 
 /// <summary>
 /// Fills a new transport, bunker or reactor with the passengers its type's InitialPayload.Types names, as many of each
-/// as InitialPayload.Nums says (Ares). A passenger that does not fit is dropped, as is a type that is neither a soldier
-/// nor a vehicle or that carries a payload of its own.
+/// as InitialPayload.Nums says (Ares), up to its Passengers or MaxNumberOccupants. The Size of a passenger and the
+/// transport's SizeLimit are not checked. A type that is neither a soldier nor a vehicle or that carries a payload of
+/// its own is dropped.
 /// </summary>
 void TechnoClass::Create_Initial_Payload(void)
 {
@@ -14713,7 +14714,10 @@ void TechnoClass::Create_Initial_Payload(void)
 			if (garrison && (type->RTTI != RTTI_INFANTRYTYPE || building->Occupants.Count() >= building->Class->MaxNumberOccupants)) {
 				break;
 			}
-			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE || Cargo.How_Many() >= TClass->Max_Passengers())) {
+			if (!garrison && Cargo.How_Many() >= TClass->Max_Passengers()) {
+				break;
+			}
+			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE)) {
 				break;
 			}
 
@@ -14730,10 +14734,6 @@ void TechnoClass::Create_Initial_Payload(void)
 				Cargo.Attach(passenger);
 				passenger->House->Tracking_Absorb(passenger);
 			} else {
-				if (!Can_Fit_Passenger(passenger)) {
-					delete passenger;
-					break;
-				}
 				Cargo.Attach(passenger);
 				passenger->Hidden();
 				if (TClass->IsGunner && Cargo.How_Many() == 1) {
