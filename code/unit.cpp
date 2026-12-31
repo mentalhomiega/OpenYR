@@ -8421,7 +8421,8 @@ int UnitClass::Simple_Deploy_AI(void)
 				}
 				return(5);
 			}
-			if (Locomotion->Is_Moving()) {
+			// Undeploy waits for nothing. A jumpjet that has landed to deploy keeps its own cell as its destination, and counts as moving for good.
+			if (!IsSimpleDeployed && Locomotion->Is_Moving()) {
 				return(5);
 			}
 			if (Class->DeployingAnim != NULL) {
