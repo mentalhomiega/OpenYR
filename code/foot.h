@@ -730,6 +730,7 @@ class FootClass : public TechnoClass
 		bool Enter_Battle_Bunker(void);
 		bool Garrison_Structure(void);
 		bool Retry_Structure_Entry(void);
+		void Retry_Stopped_Walk(void);
 		double Threat_Avoidance_Value(void) const;
 
 		/*

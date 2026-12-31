@@ -735,6 +735,8 @@ int FootClass::Do_MISSION_MOVE(void)
 		return(1);
 	}
 
+	Retry_Stopped_Walk();
+
 	// A move order scans for no target. Opportunity fire scans on the move in TechnoClass::AI (0x6F9E50).
 	return(Current_Mission_Control().Normal_Delay() + Random_Pick(0, 2));
 }
@@ -1182,6 +1184,21 @@ bool FootClass::Garrison_Structure(void)
 		Head_For_Garrison(this, best);
 	}
 	return(best != NULL);
+}
+
+
+/// <summary>
+/// Sets a computer player's soldier or vehicle on its way again when it stands still with a destination. A path search
+/// that fails, in a crowd for one, stops the locomotor for good and leaves the destination in place. The original has no
+/// such second try, so this is for the Improved and the advanced computer player.
+/// </summary>
+void FootClass::Retry_Stopped_Walk(void)
+{
+	bool const stopped = NavCom != NULL && !Locomotion->Is_Moving() && PathDelay == 0;
+	if (stopped && RTTI != RTTI_AIRCRAFT && !In_Radio_Contact() && !IsTethered && House->Is_Improved_AI()) {
+		AbstractClass * const destination = NavCom;
+		Assign_Destination(destination);
+	}
 }
 
 
@@ -2340,6 +2357,9 @@ int FootClass::Do_MISSION_GUARD_AREA(void)
 	}
 
 	if (ArchiveTarget != NULL) {
+		if (TarCom == NULL) {
+			Retry_Stopped_Walk();
+		}
 		if (!IsFiring && NavCom == NULL && Distance(ArchiveTarget) > maxrange) {
 			Assign_Target(NULL);
 			Assign_Destination(ArchiveTarget);

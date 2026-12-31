@@ -1,0 +1,11 @@
+; Two Improved computer players on Switchback Ridge of Mental Omega, whose Infiltrators leave a base full of soldiers.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/computer-ai-walk-on.txt -SpawnIni src-agent138/tests/autotest/computer-ai-walk-on-spawn.ini -Mods MentalOmega -Seconds 200 -Uncapped -Filter "aiunits frame|aiunit .* INTRUDER|Exception"
+; Expected: no INTRUDER with a nav cell and "moving 0" stands on the same cell in two listings. Before the fix a path search that failed once ended the walk,
+; and two of them stood at 56,79 and 67,87 with a nav cell to the end of the match.
+7200 aiunits
+8100 aiunits
+9000 aiunits
+9900 aiunits
+10800 aiunits
+11700 aiunits
+11710 quit
