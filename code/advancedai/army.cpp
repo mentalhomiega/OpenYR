@@ -1193,7 +1193,7 @@ TechnoTypeClass const * ArmyClass::Engineer_To_Train(HouseClass & house) const
 /// </summary>
 TechnoTypeClass const * ArmyClass::Hunter_To_Train(HouseClass & house) const
 {
-	constexpr int MOST_HUNTERS = 6;
+	constexpr int MOST_HUNTERS = 3;
 	constexpr int DEAREST = 400;
 
 	if (!IsInCommand || house.Available_Money() < POOR) {
