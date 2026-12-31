@@ -2,6 +2,7 @@
 title: Measure theater animations in every game
 category: fix
 release: 0.2.0
+targets: []
 credit: [MentalHomiega]
 ---
 

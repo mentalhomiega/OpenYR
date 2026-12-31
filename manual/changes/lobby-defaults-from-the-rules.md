@@ -2,6 +2,10 @@
 title: Offer the default lobby options after any map
 category: fix
 release: 0.2.0
+targets:
+- type: system
+  id: skirmish-setup
+  effect: changed
 credit: [MentalHomiega]
 ---
 

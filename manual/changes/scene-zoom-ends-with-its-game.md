@@ -2,6 +2,10 @@
 title: End the zoom of a scripted scene with its game
 category: fix
 release: 0.2.0
+targets:
+- type: system
+  id: map-zoom
+  effect: changed
 credit: [MentalHomiega]
 ---
 

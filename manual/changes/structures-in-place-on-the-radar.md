@@ -2,6 +2,7 @@
 title: Put structures in the right place on the modern radar
 category: fix
 release: 0.2.0
+targets: []
 credit: [MentalHomiega]
 ---
 

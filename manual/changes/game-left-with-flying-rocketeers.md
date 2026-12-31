@@ -2,6 +2,10 @@
 title: Keep a game left with flying Rocketeers out of the next match
 category: fix
 release: 0.2.0
+targets:
+- type: system
+  id: network-synchronization
+  effect: changed
 credit: [MentalHomiega]
 ---
 

@@ -1347,6 +1347,9 @@ void Clear_Scenario(void)
 	// A zoom kept for a scripted scene does not outlive the scenario it belongs to.
 	Forget_Scene_View_Zoom();
 	Forget_Chrono_Screen_Effect();
+	// It holds a frame of this game, which would keep the order lines on for as long in the next one. gamemd leaves it.
+	TechnoClass::ActionLineTimer = 0;
+	TechnoClass::ActionLineTimer.Stop();
 	LayerFade_Clear();
 	Path_Ahead_Clear();
 	RenderScene_Reset();

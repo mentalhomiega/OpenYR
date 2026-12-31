@@ -2,6 +2,10 @@
 title: Hide cloaked enemies and enemy pips in games started from the menus
 category: fix
 release: 0.2.0
+targets:
+- type: system
+  id: observers
+  effect: changed
 credit: [MentalHomiega]
 ---
 
