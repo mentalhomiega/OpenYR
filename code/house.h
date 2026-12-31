@@ -859,6 +859,9 @@ class HouseClass : public AbstractClass
 		*/
 		HousesType Enemy;
 
+		// The house that Enemy, an index into Houses, stands for; NULL when there is none.
+		HouseClass * Enemy_House(void) const;
+
 		/*
 		 * The enemy that a trigger action set for good (Phobos): a house, NO_FORCED_ENEMY when the anger decides, or
 		 * NEVER_AN_ENEMY.

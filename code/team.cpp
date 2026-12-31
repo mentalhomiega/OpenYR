@@ -2611,7 +2611,7 @@ void TeamClass::Gather_At(CellClass * cell)
 /// </summary>
 CellClass * TeamClass::Enemy_Base_Gather_Cell(FootClass * leader, int extra_cells)
 {
-	HouseClass * enemy = leader != NULL ? House_From_HousesType(leader->House->Enemy) : NULL;
+	HouseClass * enemy = leader != NULL ? leader->House->Enemy_House() : NULL;
 	if (enemy == NULL || enemy->Center == Coord(0, 0, 0)) {
 		return(NULL);
 	}
@@ -2655,7 +2655,7 @@ void TeamClass::TMission_GATHER_AT_BASE(TeamMissionClass * mission, bool first_t
 			return;
 		}
 		Coord home = leader->House->Center;
-		HouseClass * enemy = House_From_HousesType(leader->House->Enemy);
+		HouseClass * enemy = leader->House->Enemy_House();
 		Coord toward = enemy != NULL ? enemy->Center : home;
 		Gather_At(Gather_Cell(leader, home, toward, Rule->Friendly_Distance() + mission->Data.Value));
 	}
@@ -2868,8 +2868,7 @@ static BuildingClass * Script_Line_Building(TeamClass & team, TeamMissionClass c
 	if (btype == NULL) {
 		return(NULL);
 	}
-	HouseClass * const enemy = unit.House->Enemy != HOUSE_NONE ? Houses[unit.House->Enemy] : NULL;
-	return(Pick_Building_With_Property(btype, enemy, &unit, TargetPropertyType((unsigned short)mission.Data.Prop), team.Class->OnlyTargetHouseEnemy));
+	return(Pick_Building_With_Property(btype, unit.House->Enemy_House(), &unit, TargetPropertyType((unsigned short)mission.Data.Prop), team.Class->OnlyTargetHouseEnemy));
 }
 
 
