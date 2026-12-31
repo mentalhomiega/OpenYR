@@ -266,6 +266,7 @@ bool TechnoClass::ActionLines = true;
 bool TechnoClass::DrainsExist = false;
 bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
+bool TechnoClass::TraceAllDamage = false;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
 TechnoClass * TechnoClass::TalkBubbleOwner = NULL;
@@ -8503,7 +8504,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	int const raw_damage = damage;
 	int const strength_before = Strength;
-	bool const traced = TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
+	bool const traced = TraceAllDamage || TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
 	double const armor_before = traced ? AttachedEffects.Armor_Multiplier() : 1.0;
 	auto trace = [&](char const * outcome) {
 		if (traced) {
