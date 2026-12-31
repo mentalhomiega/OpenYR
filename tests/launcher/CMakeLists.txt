@@ -28,6 +28,9 @@ opents_add_test(LauncherContentTests
     DEFINITIONS "SHIPPED_CONTENT_INI=\"${CMAKE_SOURCE_DIR}/tools/launcher/content.ini\"" "SHIPPED_MODLIST_INI=\"${CMAKE_SOURCE_DIR}/tools/launcher/modlist.ini\""
     LIBRARIES OpenYRLauncherContent advapi32 shell32 ole32 uuid
 )
+# The launcher's dialogs come along in a Debug build, which keeps unused functions. They need the common controls of the
+# launcher's manifest: without it Windows stops the test at its start with a message box, and the test never ends.
+target_sources(LauncherContentTests PRIVATE "${CMAKE_SOURCE_DIR}/tools/launcher/launcher.manifest")
 
 add_dependencies(LauncherTests OpenYRLauncher OpenYRSetup)
 
