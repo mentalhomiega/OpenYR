@@ -13,7 +13,9 @@ keys:
   - ConditionRed
   - Crewed
   - Engineer
+  - EngineerAlwaysCaptureTech
   - EngineerCaptureLevel
+  - EngineerDamage
   - Infiltrate
   - Spyable
   - SpyPowerBlackout
@@ -74,8 +76,8 @@ An `IsMobileWar=yes` structure therefore always reaches these rules, and any oth
 | A [`BridgeRepairHut=yes`](/keys/bridgerepairhut/) type | The repair cursor when a bridge near it can be repaired, the refusal cursor otherwise |
 | An allied structure at full [`Strength`](/keys/strength/#scope-aircrafttype) | The refusal cursor |
 | An allied structure below full strength | The repair cursor |
-| A non-allied [`Capturable=yes`](/keys/capturable/) structure whose strength fraction is above [`EngineerCaptureLevel`](/keys/engineercapturelevel/) | The damage action, which shows the detonate cursor or the one [`[MouseCursors]`](/systems/superweapons/#named-cursors) defines as `EngineerDamage` |
-| A non-allied `Capturable=yes` structure at or below that fraction | The enter cursor |
+| A non-allied [`Capturable=yes`](/keys/capturable/) structure that is too strong to be captured by the rule of [`EngineerCaptureLevel`](/keys/engineercapturelevel/) | The damage action, which shows the detonate cursor or the one [`[MouseCursors]`](/systems/superweapons/#named-cursors) defines as `EngineerDamage` |
+| Any other non-allied `Capturable=yes` structure | The enter cursor |
 
 Full strength means exactly maximum strength, so the repair cursor appears as soon as an allied structure loses one point. An occupiable structure whose owner's country sets [`MultiplayPassive=yes`](/keys/multiplaypassive/), as the stock `Neutral` country does, counts as allied in the table unless it is being warped out.
 
@@ -83,8 +85,8 @@ Two cases get no cursor from these rules: a structure that failed either group a
 
 The shared rule shows the no-move cursor instead when the soldier cannot walk up to the structure. That happens when no cell next to the structure's footprint is in the soldier's [movement zone](/glossary/#movement-zone), as with a naval yard that no land route reaches.
 
-:::caution[The capture threshold changes only the cursor]
-`EngineerCaptureLevel` chooses between the enter cursor and the damage action. A click on either one, or on the repair cursor, gives the same capture order. When the engineer arrives, the structure's current flags decide what happens, not the cursor the player saw. At `EngineerCaptureLevel=1` the damage action never appears, because a structure's strength fraction never rises above `1`.
+:::note[The arrival decides]
+A click on the enter cursor, the damage action or the repair cursor gives the same capture order. The strength the structure has when the engineer arrives decides what happens, by the rule in [Damaging it instead](#damaging-it-instead), not the cursor the player saw. The `ConditionRed` form of that rule shows no damage action: the pointer stays the enter cursor, as in Yuri's Revenge.
 :::
 
 With fog of war on, an engineer over a cell holding a fogged structure record gets a cursor that ignores ownership, strength and `Capturable`. A bridge repair hut gives the repair or refusal cursor, and any `Repairable=yes` type gives the enter cursor. The click itself does not use this rule: it gives whatever order the cell would give without the fogged record, so it never issues a capture or bridge repair order.
@@ -167,30 +169,47 @@ The engineer's position decides the kind of repair. A rail bridge tile anywhere 
 
 ### Capturing a non-allied structure
 
-An engineer that reaches a non-allied `Capturable=yes` structure takes it. An occupiable structure of a [`MultiplayPassive=yes`](/keys/multiplaypassive/) country is [restored](#restoring-an-allied-structure) instead, and the [damage](#damaging-it-instead) branch does not apply to it. On a capture, the structure's entered trigger springs again, and the losing house is marked as robbed. The soldier's tag moves onto the structure if it is transferable. Ownership then changes, which springs the entered trigger a third time, and infantry heading into the cell scatter.
+An engineer that reaches a non-allied `Capturable=yes` structure takes it, unless the structure is [too strong](#damaging-it-instead). An occupiable structure of a [`MultiplayPassive=yes`](/keys/multiplaypassive/) country is [restored](#restoring-an-allied-structure) instead, and the [damage](#damaging-it-instead) branch does not apply to it. On a capture, the structure's entered trigger springs again, and the losing house is marked as robbed. The soldier's tag moves onto the structure if it is transferable. Ownership then changes, which springs the entered trigger a third time, and infantry heading into the cell scatter.
 
 The robbed mark is what the [Thieved by...](/mapping/events/tevent-thieved/) trigger event tests. Only this capture sets it; a stolen vehicle does not. Nothing clears it, so once a house loses one structure to an engineer, the mark stays for the rest of the match. A trigger that uses this event still [never fires](/systems/trigger-springing/#four-events-that-cannot-be-reached), and no other part of the game reads the mark.
 
 ### Damaging it instead
 
-An engineer damages a non-allied structure instead of taking it when **all of** these hold:
+Outside a campaign an engineer may damage a non-allied structure instead of taking it. Which rule decides depends on the Multi Engineer option (`MultiEngineer` in a [spawn file](/formats/spawn-ini/)) and on whether the rules change [`EngineerCaptureLevel`](/keys/engineercapturelevel/) from `1` or [`EngineerDamage`](/keys/engineerdamage/) from `0`:
 
-- the game is not a campaign game;
-- the multiplayer engineer option is on (`MultiEngineer` in a [spawn file](/formats/spawn-ini/));
-- the structure's strength fraction is above [`ConditionRed`](/keys/conditionred/);
-- the structure does not belong to the `Neutral` house;
-- the structure is not an occupiable structure of a [`MultiplayPassive=yes`](/keys/multiplaypassive/) country.
+| Game | Both keys at their defaults, as in the stock rules | Either key changed |
+| --- | --- | --- |
+| Campaign | One engineer captures | One engineer captures |
+| Any other game, option off | One engineer captures | One engineer captures |
+| Any other game, option on | `ConditionRed` decides | The capture level decides |
 
-A single engineer therefore takes a `Capturable=yes` `Neutral` structure at any strength, as it does with the option off.
+A cooperative map played by several people is not a campaign game here. The cooperative maps of Mental Omega set `EngineerCaptureLevel=100%`, so one engineer captures on them.
 
-This branch does not read `Capturable`, so it also damages a structure the engineer could never take.
+:::note[The campaign exemption is our reading]
+Yuri's Revenge skips its own Multi Engineer rule in a campaign, and the missions of Mental Omega supply single engineers for enemy structures at full strength. The Ares pages on these keys do not mention campaigns.
+:::
+
+Under both rules an occupiable structure of a [`MultiplayPassive=yes`](/keys/multiplaypassive/) country is [restored](#restoring-an-allied-structure) and never damaged. Neither rule reads `Capturable`, so an engineer also damages a structure he could never take, although no cursor offers a player that order.
+
+The damage uses [`C4Warhead`](/keys/c4warhead/) and credits the engineer, so the structure's triggers and its owner see him as the attacker. It is forced damage: the warhead's effectiveness against the structure's armor, the house and object armor biases, the veteran armor bonus and [`Immune=yes`](/keys/immune/) do not reduce it. No soldier can walk into a structure that is under the Iron Curtain or being warped out, so an engineer waits beside it. A structure that is being sold is damaged like any other, but it cannot be captured, and an engineer who could otherwise capture it walks away from it. The engineer is used up by the damage, and the structure's entered trigger springs as it does on a capture.
+
+#### The capture level
+
+A structure whose strength fraction is above `EngineerCaptureLevel` loses `EngineerDamage` of its maximum strength, and one at or below the level is captured. Two kinds of structure are captured at any strength:
+
+- a tech structure, unless [`EngineerAlwaysCaptureTech=no`](/keys/engineeralwayscapturetech/);
+- a [deployed vehicle](#an-engineer-over-a-structure), which is taken as a vehicle.
+
+With `EngineerCaptureLevel=35%` and `EngineerDamage=34%`, the values of Mental Omega, a structure at full strength goes to 66%, then to 32%, and the third engineer captures it. An `EngineerDamage` above the level can destroy the structure instead.
+
+#### The ConditionRed rule
+
+This is the rule of Yuri's Revenge. A structure whose strength fraction is above [`ConditionRed`](/keys/conditionred/) is damaged, unless it belongs to the `Neutral` house, whose structures one engineer takes at any strength.
 
 ```text title="damage one engineer deals"
 damage = min(Strength − MaxStrength × ConditionRed / 2,
              MaxStrength × (1 − ConditionRed / 2) / 2)
 ```
-
-The damage uses [`C4Warhead`](/keys/c4warhead/) and credits the engineer. It is forced damage, so the warhead's effectiveness against the structure's armor, the house and object armor biases, the veteran armor bonus and [`Immune=yes`](/keys/immune/) do not reduce it.
 
 With `ConditionRed=0.5`, each engineer removes at most 37.5% of maximum strength, and damage stops once the structure is at or below half strength:
 
@@ -357,7 +376,3 @@ A computer house aims engineers through [target selection](/systems/target-selec
 An engineer does not scan for targets on plain guard. A computer-owned engineer that takes damage on guard or area guard switches to hunt.
 
 The guard and area guard changes keep the soldier's current destination. A computer saboteur whose destination is a cell can therefore run the sabotage mission and reach that cell. It then sets off three explosions centered on itself, each dealing [`BridgeStrength`](/keys/bridgestrength/) damage with `C4Warhead`. No player order produces this, because no cursor gives the sabotage order over a cell.
-
-## Settings without effect
-
-[`EngineerDamage`](/keys/engineerdamage/) is read from `[General]`, but nothing in play uses the value, so setting it changes nothing.

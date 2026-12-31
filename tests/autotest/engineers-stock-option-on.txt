@@ -1,0 +1,26 @@
+; The Multi Engineer option with the stock rules, which leave EngineerCaptureLevel at 1 and EngineerDamage at 0: the ConditionRed rule of Yuri's Revenge
+; (InfantryClass cell arrival, 0x519630) stays in force. An engineer takes 43.75% of the full strength, but no more than leaves 12.5%.
+; Expected: the pointer is capture throughout. GAPOWR (750) loses 328 to each of two engineers and is the player's at frame 800; the neutral derrick falls to one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/engineers-stock-option-on.txt -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Settings "[Settings]<newline>MultiEngineer=yes" -Filter "AUTOTEST   (cursor|where)|AUTOTEST (capture|loss)|DAMAGETRACE|refused|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+30 damagetrace GAPOWR
+40 enemy GAPOWR 66 40
+41 neutral CAOILD 60 34
+42 own ENGINEER 58 35
+43 own ENGINEER 62 40
+44 own ENGINEER 60 40
+45 own ENGINEER 58 40
+100 cursor ENGINEER 66 40
+101 cursor ENGINEER 60 34
+110 capture ENGINEER 60 34 1
+400 where CAOILD
+410 capture ENGINEER 66 40
+530 where GAPOWR
+531 cursor ENGINEER 66 40
+575 where GAPOWR
+576 cursor ENGINEER 66 40
+800 where GAPOWR
+801 where ENGINEER
+810 quit

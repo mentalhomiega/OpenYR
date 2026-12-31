@@ -14220,6 +14220,45 @@ bool BuildingClass::Is_Tech_Structure(void) const
 
 
 /// <summary>
+/// Tells whether an engineer of an enemy may capture the structure now, and the rule that stops it. The pointer, the engineer that
+/// arrives and the computer players all ask here.
+/// </summary>
+/// <returns>CAPTURE when one engineer is enough at the strength the structure has. Any other rule means that the engineer damages it.</returns>
+EngineerRules::RuleType BuildingClass::Engineer_Rule(void) const
+{
+	using EngineerRules::RuleType;
+
+	RuleType const rule = EngineerRules::Rule_Of_Match(Session.Type == GAME_NORMAL, Session.Options.CrapEngineers, Rule->EngineerCaptureLevel, Rule->EngineerDamage);
+	bool is_exempt = false;
+	if (rule == RuleType::CAPTURE_LEVEL) {
+		// A deployed vehicle is taken as a vehicle is, whatever its strength.
+		is_exempt = (Rule->IsEngineerAlwaysCaptureTech && Is_Tech_Structure()) || Considered_Vehicle();
+	} else if (rule == RuleType::CONDITION_RED) {
+		is_exempt = House->Class->HeapID == HouseTypeClass::From_Name("Neutral");
+	}
+	return(!is_exempt && EngineerRules::Is_Too_Sound(rule, HealthRatio, Rule->EngineerCaptureLevel, Rule->ConditionRed) ? rule : RuleType::CAPTURE);
+}
+
+
+/// <summary>
+/// Returns the strength an engineer takes off the structure when Engineer_Rule does not let it capture.
+/// </summary>
+int BuildingClass::Engineer_Damage(void) const
+{
+	return(EngineerRules::Damage_Dealt(Engineer_Rule(), Strength, Class->MaxStrength, Rule->EngineerDamage, Rule->ConditionRed));
+}
+
+
+/// <summary>
+/// Returns how many engineers it takes to capture the structure at the strength it has, or 0 when engineers alone cannot.
+/// </summary>
+int BuildingClass::Engineers_To_Capture(void) const
+{
+	return(EngineerRules::Engineers_Needed(Engineer_Rule(), Strength, Class->MaxStrength, Rule->EngineerCaptureLevel, Rule->EngineerDamage, Rule->ConditionRed));
+}
+
+
+/// <summary>
 /// Sells this building along with everything plugged into it.
 /// Every upgrade is refunded and removed before the building itself is sold back, so the
 /// owner is not shortchanged for the plugs he paid for.

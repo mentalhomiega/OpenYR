@@ -1393,7 +1393,7 @@ Bounty.Value=200
 | [`EMEffectPulse`](../manual/content/keys/emeffectpulse--global-rules.md) | no when the rules declare any armor type in an Ares `[ArmorTypes]` section, otherwise yes | Whether a warhead with `EMEffect=yes` and no `EMP.Duration=` makes the stock electromagnetic pulse where it hits. | OpenYR |
 | [`EnemyInsignia`](../manual/content/keys/enemyinsignia.md) | `yes` | Whether players not allied with an object's owner see its rank insignia, unless the type decides. | Ares, Phobos |
 | [`EnemyWrench`](../manual/content/keys/enemywrench.md) | `yes` | With no, only a structure's owner, its allies and observers see the repair wrench over it. | Ares |
-| [`EngineerAlwaysCaptureTech`](../manual/content/keys/engineeralwayscapturetech.md) | `yes` | With yes, a player's engineer shows the enter cursor over a tech structure whatever its strength. | Ares |
+| [`EngineerAlwaysCaptureTech`](../manual/content/keys/engineeralwayscapturetech.md) | `yes` | With yes, an engineer captures a tech structure whatever its strength. | Ares |
 | [`Explodes.KillPassengers`](../manual/content/keys/explodes.killpassengers--global-rules.md) | `yes` | Whether exploding objects kill their passengers, for types that do not say. | Phobos |
 | [`ExtendedAircraftMissions`](../manual/content/keys/extendedaircraftmissions--global-rules.md) | `no` | Whether aircraft types use the extended flight behaviour, for types that do not say. | Phobos |
 | [`ExtendedAircraftMissions.UnlandDamage`](../manual/content/keys/extendedaircraftmissions.unlanddamage--global-rules.md) | `-1` | The damage an aircraft takes every four frames with no dock to land at, for types that do not say. | Phobos |

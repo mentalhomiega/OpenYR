@@ -1,0 +1,29 @@
+; Engineers against a sound structure in Mental Omega, which sets EngineerDamage=34% and EngineerCaptureLevel=35% and has the Multi Engineer option on.
+; The neutral oil derrick (CAOILD) is a tech structure, so one engineer takes it at full strength. The enemy power plant (GAPOWR) takes three engineers.
+; Expected: the pointer over the derrick is capture. Over GAPOWR it is damage at first and after the first engineer, and capture after the second.
+; Two DAMAGETRACE lines with the attacker ENGINEER; the power plant (750) falls to 66%, then to 32%, and is the player's at frame 800.
+; The three engineers walk close behind each other, since the computer player repairs the power plant between them.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-engineers-damage.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Settings "[Settings]<newline>MultiEngineer=yes" -Filter "AUTOTEST   (cursor|where)|AUTOTEST (capture|loss)|DAMAGETRACE|refused|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+30 damagetrace GAPOWR
+40 enemy GAPOWR 66 40
+41 neutral CAOILD 60 34
+42 own ENGINEER 58 35
+43 own ENGINEER 62 40
+44 own ENGINEER 62 41
+45 own ENGINEER 61 40
+46 own ENGINEER 58 40
+100 cursor ENGINEER 66 40
+101 cursor ENGINEER 60 34
+110 capture ENGINEER 60 34 1
+400 where CAOILD
+410 capture ENGINEER 66 40 3
+486 where GAPOWR
+487 cursor ENGINEER 66 40
+500 where GAPOWR
+501 cursor ENGINEER 66 40
+800 where GAPOWR
+801 where ENGINEER
+810 quit
