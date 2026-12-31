@@ -1228,10 +1228,8 @@ bool Step_Text(Rml::Context * context, UIStepType const & step, long long)
 }
 
 
-// "id" moves the mouse to the middle of the element without pressing, so the hover state and the pages' tip lines follow
-// as they do for a player's pointer.
-// "id [fx fy]" moves the pointer to the middle of the element, or to a point given as fractions of its box, which may lie
-// outside it, as the open list of a drop-down does.
+// "id [fx fy]" moves the pointer without pressing to the middle of the element, or to a point given as fractions of its box, which
+// may lie outside it, as the open list of a drop-down does. The hover state and the tip lines follow as for a player.
 bool Step_Hover(Rml::Context * context, UIStepType const & step, long long now)
 {
 	std::istringstream fields(step.Argument);
