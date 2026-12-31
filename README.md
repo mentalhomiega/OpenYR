@@ -17,8 +17,8 @@ Arts, and it contains no game assets: you need your own copy of Yuri's Revenge t
 ## What you can play
 
 - Skirmish on the original maps, with up to 16 players. Computer players build bases, field
-  teams and use superweapons, and each one can play as the original does or with one of our two
-  other computer AIs.
+  teams and use superweapons. Each one plays as the original does (Classic) or uses one of our two
+  other computer AIs, Improved and Tactician.
 - The Yuri's Revenge and Red Alert 2 campaigns, under Single Player > Campaign.
 - Matches with other people from the Multiplayer menu, over a local network or CnCNet. The
   CnCNet lobby built into the game is experimental. It and LAN games seat up to 16 players;

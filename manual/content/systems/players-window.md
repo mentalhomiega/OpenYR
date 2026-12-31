@@ -42,7 +42,7 @@ A player who left reads Left. When a computer plays on for them, the tip of that
 
 ## Spectators
 
-On the machine that hosts a LAN match with [Late Spectators](/systems/observers/) on, a Spectators group under the players lists the people who watch the running match, each with the name they gave and their network address. Remove ends that person's view for the rest of the match. The players notice nothing of it. The other players do not see the group.
+On the machine that hosts a LAN or CnCNet match with [Late Spectators](/systems/observers/#watching-a-running-match) on, a Spectators group under the players lists the people who watch the running match. On a LAN each has the name they gave and their network address, and in a CnCNet match only their CnCNet name. Remove ends that person's view for the rest of the match. The players notice nothing of it. The other players do not see the group.
 
 ## Changing an alliance
 
