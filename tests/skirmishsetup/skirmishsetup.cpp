@@ -13,7 +13,9 @@
 // hold falls back to Random, and clashing colors or starts are resolved. Needs no game data.
 
 #include "ui/screens/skirmish/uiskirmish.h"
+#include "ui/uimappins.h"
 
+#include <cmath>
 #include <cstdio>
 #include <string>
 #include <utility>
@@ -242,6 +244,15 @@ int main(void)
 		presenter.State.Layout.ForceBases = false;
 		presenter.Execute(UIIntent{"bases", 0, ""});
 		Check(!presenter.State.Bases, "the bases switch works in another mode");
+	}
+
+	// A pin stands on the centre of its start cell, so the pins of two starts that mirror each other mirror each other too.
+	{
+		UIMapPinSpot const left = UI_Map_Pin_Spot(1, 60, 90, 100, 2, 4, 96, 92);
+		UIMapPinSpot const right = UI_Map_Pin_Spot(2, 90, 60, 100, 2, 4, 96, 92);
+		Check(std::fabs(left.X - 33.0f / 96.0f) < 0.0001f, "a pin stands on the centre of its cell across");
+		Check(std::fabs(left.Y - 21.0f / 92.0f) < 0.0001f, "a pin stands on the centre of its cell down");
+		Check(std::fabs(left.X + right.X - 1.0f) < 0.0001f && left.Y == right.Y, "mirrored starts have mirrored pins");
 	}
 
 	std::printf("skirmishsetup: %d checks, %d failures\n", Checked, Failures);
