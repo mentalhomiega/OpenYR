@@ -144,7 +144,7 @@ class OptionsClass {
 		void Load_HDR_Output(void);
 		void Load_Seen_Movies(void);
 		void Save_Seen_Movies(void) const;
-		void Save_Settings(void);
+		bool Save_Settings(void);
 
 		void Set(void);
 

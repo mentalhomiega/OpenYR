@@ -949,7 +949,7 @@ void OptionsClass::Load_HDR_Output(void)
  *   07/03/1996 JLB : Revamped and tightened up.                                               *
  *   07/30/1996 JLB : Handles hotkeys.                                                         *
  *=============================================================================================*/
-void OptionsClass::Save_Settings (void)
+bool OptionsClass::Save_Settings (void)
 {
 	DebugString("Saving game settings\n");
 
@@ -1034,7 +1034,7 @@ void OptionsClass::Save_Settings (void)
 	/*
 	**	Write the INI data out to a file.
 	*/
-	ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false);
+	return(ConfigINI.Save_Replacing(DeploymentConfig.SettingsFile.c_str(), false));
 }
 
 

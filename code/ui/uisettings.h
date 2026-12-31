@@ -36,3 +36,6 @@ void UI_Settings_Run(UISettingsTab first);
 /// sheets stay read, so the screen and its tabs open faster during a match.
 /// </summary>
 void UI_Settings_Warm(void);
+
+/// <summary>Writes the settings file and tells the player when it could not be written.</summary>
+void UI_Settings_Save(void);

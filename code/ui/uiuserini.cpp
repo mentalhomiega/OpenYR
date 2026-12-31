@@ -42,3 +42,11 @@ bool UI_User_Ini_Save(CCINIClass const & ini, char const * name)
 {
 	return(ini.Save_Replacing(name, false));
 }
+
+
+void UI_User_Ini_Tell_Unsaved(char const * name)
+{
+	std::string const text = "This file could not be saved, so the changes last until the game closes:\n" + CDFileClass::Write_Path_For(name)
+		+ "\nCheck that the folder can be written to and that the disk has space.";
+	WWMessageBox().Process(text.c_str(), TXT_OK);
+}

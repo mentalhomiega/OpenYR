@@ -10,9 +10,11 @@
 #include "always.h"
 
 #include "_command.h"
+#include "_deploymentconfig.h"
 #include "_ui.h"
 #include "cdfile.h"
 #include "command.h"
+#include "deploymentconfig.h"
 #include "globals.h"
 #include "goptions.h"
 #include "init.h"
@@ -25,6 +27,7 @@
 #include "ui/screens/keyboard/uikeyboard.h"
 #include "ui/uienginehost.h"
 #include "ui/uishell.h"
+#include "ui/uiuserini.h"
 #include "ui/uiview.h"
 #include "vector.h"
 
@@ -59,7 +62,9 @@ class UIKeyboardEngineServiceClass : public UIKeyboardServiceClass
 			HotkeyDoublePressMs = keys.DoublePressMs;
 			HotkeyHoldMs = keys.HoldMs;
 			Apply_Hotkeys();
-			Save_Hotkeys();
+			if (!Save_Hotkeys()) {
+				UI_User_Ini_Tell_Unsaved(DeploymentConfig.KeyboardFile.c_str());
+			}
 			if (Options.MinimapRightClick != minimap_right_click) {
 				Options.MinimapRightClick = minimap_right_click;
 				Options.Save_Settings();

@@ -21,3 +21,6 @@ bool UI_User_Ini_Load(CCINIClass & ini, char const * name);
 
 /// Writes ini to the named file of the user folder in one piece, so a crash keeps the old file. Returns whether it was written.
 bool UI_User_Ini_Save(CCINIClass const & ini, char const * name);
+
+/// Tells the player that the named file of the user folder was not saved, with its path.
+void UI_User_Ini_Tell_Unsaved(char const * name);
