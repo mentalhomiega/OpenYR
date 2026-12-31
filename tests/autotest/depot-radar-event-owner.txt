@@ -1,0 +1,30 @@
+; An enemy Service Depot (GADEPT) at 60,22 repairs an enemy Grizzly (MTNK), and later the player's own depot at 60,44 repairs the
+; player's Grizzly. gamemd (BuildingClass::Mission_Repair, 0x44B780, the test at 0x44BD96) raises the repair radar event for a depot
+; of the local player only. Before the fix the enemy's repair also drew a box on the player's radar, and the space bar jumped to it.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/depot-radar-event-owner.txt -Map XMP29U2.MAP -Seconds 150 -Filter "AUTOTEST|Exception"
+; Expected: no radar event while the enemy's Grizzly is repaired, and one event of kind 8 at the own depot after the own Grizzly is.
+30 command CenterBase
+300 enemy GADEPT 60 22
+302 enemy MTNK 60 28
+304 reveal
+310 hurtany MTNK 80
+312 radarevents
+320 enter MTNK 60 22 enemy
+500 radarevents
+600 radarevents
+650 where MTNK
+700 radarevents
+800 radarevents
+900 radarevents
+1000 where MTNK
+1010 own GADEPT 60 44
+1012 own MTNK 60 50
+1014 hurtany MTNK 80 player
+1020 enter MTNK 60 44
+1200 radarevents
+1300 radarevents
+1400 radarevents
+1500 radarevents
+1600 radarevents
+1610 where MTNK
+1620 quit
