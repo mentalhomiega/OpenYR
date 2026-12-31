@@ -80,7 +80,17 @@ bool CCToolTip::Update(ToolTipText * text)
 			}
 			if (bar.Is_Valid()) {
 				text->Pos.X = std::clamp(text->Pos.X - text->TextWidth / 2, 0, std::max(0, int(ScreenTacticalRect.Width) - text->TextWidth - HUD_TIP_PADDING * 2));
-				text->Pos.Y = std::max(0, bar.Y - text->TextHeight - HUD_TIP_PADDING - HUD_MARGIN);
+				int const height = text->TextHeight + HUD_TIP_PADDING;
+				text->Pos.Y = std::max(0, bar.Y - height - HUD_MARGIN);
+
+				// A tooltip that would cover the timers goes above them, where there is room.
+				HudPlacement const timers = Hud_Drawn_Place(HUD_TIMERS);
+				Rect const plates(timers.Box.X - HUD_TIP_PADDING, timers.Box.Y, timers.Box.Width + HUD_TIP_PADDING * 2, timers.Box.Height);
+				Rect const tip(text->Pos.X, text->Pos.Y, text->TextWidth + HUD_TIP_PADDING * 2, height);
+				int const above = plates.Y - height - HUD_TIP_PADDING;
+				if (timers.Visible && timers.Box.Is_Valid() && tip.Is_Overlapping(plates) && above >= 0) {
+					text->Pos.Y = above;
+				}
 				return(true);
 			}
 			trect = &ScreenTacticalRect;
