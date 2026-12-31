@@ -1,6 +1,8 @@
 ; The Replays page of the modern menus: the list has room for the names of two players and each heading stands over its column.
 ; Expected: #reveal is 720 wide and centred, #heads and #replays share their left edge, and the picture shows Map, Players, Date,
 ; Length and Result each over its column. Record a match first (RecordReplays=yes) to see rows.
+; A name too long for its column ends in three dots: both style lines give ellipsis, and the attr line gives the names of the first
+; replay in full, for the tooltip, or no element without a recording.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/replays-list-layout.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 60 -Filter "AUTOTEST box|UISCRIPT|Exception"
 ui waitfor backdrop
 ui waitbutton Replays 60
@@ -10,6 +12,9 @@ ui wait 1500
 ui box reveal
 ui box heads
 ui box replays
+ui style #heads .map text-overflow
+ui style #heads .players text-overflow
+ui attr #replays .players tip
 ui shot replays-layout
 ui quit
 ; Without -Menus (as regress runs it) no menu step runs and a game starts; this step ends that game at once.

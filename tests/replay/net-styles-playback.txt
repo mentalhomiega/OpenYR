@@ -1,0 +1,9 @@
+; Plays back net-styles.rep, which net-styles-record.txt wrote in a network match, on one machine. The styles are not in the recording, so
+; this script sets them again on the same frame. A step that changes the match runs in a replay, where no other player's game can differ.
+; Copy the file from the Replays folder of a side's user directory (build/<build>-netsync-a-user) into the Replays folder of the autotest
+; user directory first.
+; Expected: "aistyle Russians Rusher frame 1", no "refused" line, and "REPLAY result: MATCH".
+; Run: scripts/run_autotest.ps1 -Script src-agent139/tests/replay/net-styles-playback.txt -Build agent139 -Uncapped -Seconds 300 -Filter "REPLAY|aistyle|refused|Exception"
+0 playreplay net-styles.rep
+1 aistyle #2 Rusher
+1 aistyle #3 Raider

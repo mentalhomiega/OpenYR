@@ -325,16 +325,19 @@ void UIHudSettingsPresenterClass::Refresh_Presets(void)
 	}
 
 	bool const modern = Style_Modern();
-	std::string note = std::string("In use: your own layout, in the ") + (modern ? "modern" : "classic") + " interface style.";
+	// A match keeps the style it started with, so another one is chosen but not in use until the match ends.
+	bool const waits = State.InGame && modern != Service.Running_Modern();
+	State.PresetState = waits ? "Chosen" : "In use";
+	std::string note = State.PresetState + ": your own layout, in the " + (modern ? "modern" : "classic") + " interface style.";
 	for (std::size_t index = 0; index < PresetTypes.size(); index++) {
 		State.Presets[index].Current = defaults && PresetTypes[index].Modern == modern;
 		if (State.Presets[index].Current) {
-			note = "In use: " + PresetTypes[index].Label + ".";
+			note = State.PresetState + ": " + PresetTypes[index].Label + ".";
 		}
 	}
 	State.PresetNote = note;
 	State.StyleNote.clear();
-	if (State.InGame && modern != Service.Running_Modern()) {
+	if (waits) {
 		State.StyleNote = modern ? "The modern interface takes over when you return to the main menu." : "The classic sidebar takes over when you return to the main menu.";
 	}
 }
@@ -940,7 +943,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			if (Data.Changed) {
 				Data.Changed = false;
 				Dirty({"settingrows", "framework", "parts", "hudsize", "messagesize", "art", "elements", "selected", "name", "reason", "description", "status", "snap", "advanced", "presets",
-					"presetnote", "stylenote"});
+					"presetstate", "presetnote", "stylenote"});
 			}
 			if (Data.PreviewChanged) {
 				Data.PreviewChanged = false;
@@ -993,6 +996,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 			return(model.Bind("elements", &state.Elements)
 				&& model.Bind("boxes", &state.Boxes)
 				&& model.Bind("presets", &state.Presets)
+				&& model.Bind("presetstate", &state.PresetState)
 				&& model.Bind("presetnote", &state.PresetNote)
 				&& model.Bind("stylenote", &state.StyleNote)
 				&& model.Bind("framework", &state.Framework)
@@ -1015,7 +1019,7 @@ class UIHudSettingsViewClass : public UIRmlViewClass
 		virtual void Loaded(void) override
 		{
 			// Captured, so that a release over a control that stops the event still ends the drag.
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 		}
 
 		virtual void ProcessEvent(Rml::Event & event) override

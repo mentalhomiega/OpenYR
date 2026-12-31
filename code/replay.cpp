@@ -868,7 +868,7 @@ bool Restart_Match(void)
 
 /// <summary>
 /// Puts the match at a frame before the target of the skip, from where it runs on to the target. The watcher keeps the place they
-/// look at, the zoom and the player whose view they have.
+/// look at, the zoom, the player whose view they have and an open radar.
 /// </summary>
 void Make_Jump(void)
 {
@@ -876,6 +876,7 @@ void Make_Jump(void)
 	int const from = Frame;
 	int const watched = Watched_House() != NULL ? Watched_House()->HeapID : -1;
 	Point2D const view = TacticalMap->Get_Tactical_Position();
+	bool const had_radar = Map.Is_Radar_Tactical();
 	if (Scen->IsInputLocked) {
 		Unlock_Scenario_Input();
 	}
@@ -906,6 +907,9 @@ void Make_Jump(void)
 	SkipBegin = Frame;
 	Watch_Set_View(watched >= 0 && watched < Houses.Count() ? Houses[watched] : NULL);
 	TacticalMap->Set_Tactical_Position(view);
+	if (had_radar) {
+		Map.Show_Map_Now();
+	}
 	DebugString("REPLAY jump from frame %d to the %s of frame %d in %.1f ms\n", from, IsFromSnapshot ? "snapshot" : "start", Frame, (Monotonic_Nanoseconds() - begin) / 1e6);
 }
 

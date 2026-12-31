@@ -69,6 +69,9 @@ bool AutoTest_Desync_Continue(void);
 // and windowclick steps; it starts away from the screen's edges.
 void AutoTest_Cursor_Position(int & x, int & y);
 bool AutoTest_Load(char const * filename);
+// Carries out one script line without a frame number at once, for the agent bridge. False for a line that names no step or
+// a wait, which only a script can hold.
+bool AutoTest_Run_Line(std::string const & line);
 // True while a windowshot or windowdark step waits for its capture; the main loop then runs no game frame and
 // calls this again next time round.
 bool AutoTest_Capture_Hold(void);
@@ -81,6 +84,9 @@ void AutoTest_Game_Over(bool won);
 
 // Ends a run whose script has requirera2 when the mission was read without Red Alert 2 house numbering.
 void AutoTest_Require_RA2_Numbering(bool numbered);
+
+// Ends a run as skipped, with exit code 0, when a file its script names with requirefile is not installed.
+void AutoTest_Require_Files(void);
 
 // True once a won mission carried on under continuewin, or a lost one under continuelose, and for the
 // rest of the run. The score screen then takes its default instead of waiting for a click, because
@@ -116,6 +122,8 @@ void AutoTest_Frame_Dump(char const * argument);
 void AutoTest_Frame_Dump_Present(void);
 // Draws the pictures the film step wants of this game frame. True when it did, and the frame then needs no wait and no other redraw.
 bool AutoTest_Film_Frame(void);
+// Whether the script asks for game frames without drawing (the skiprender step).
+bool AutoTest_Skip_Render(void);
 // Every map draw calls this before it draws, for the drawnpath step.
 void AutoTest_Note_Map_Draw(void);
 void AutoTest_Load_Pace(void);
@@ -144,3 +152,4 @@ void AutoTest_Note_Built(HouseClass const * house, int rtti);
 // Forgets the trigger springs, production counts and tagged objects of the scenario that is being cleared, because
 // their keys are pointers that a later scenario may reuse.
 void AutoTest_Scenario_Cleared(void);
+void AutoTest_Game_Loaded(void);

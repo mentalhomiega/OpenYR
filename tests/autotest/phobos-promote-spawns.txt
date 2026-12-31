@@ -1,0 +1,25 @@
+; Promote.IncludeSpawns (Phobos): spawned aircraft take their spawner's rank when theirs is lower. The rules file gives three tanks
+; two aircraft each: MTNK (yes) carries HORNET, HTNK (no) ORCA and LTNK, which does not set the key, BEAG with the [General] value yes.
+; Expected: at 60 every aircraft is a rookie. At 100 the tanks are elite: the HORNET and BEAG lines show rank 2 and the ORCA lines rank 0.
+; At 200 the tanks are rookies again and the aircraft keep the rank they had.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/phobos-promote-spawns.txt -Uncapped -StopAfterSteps -Seconds 120 -Filter "AUTOTEST   veterancy|Exception"
+0 rules phobos-promote-spawns.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 60 36
+41 own HTNK 64 36
+42 own LTNK 68 36
+60 veterancy HORNET
+60 veterancy ORCA
+60 veterancy BEAG
+70 rank MTNK 2
+70 rank HTNK 2
+70 rank LTNK 2
+100 veterancy HORNET
+100 veterancy ORCA
+100 veterancy BEAG
+150 rank MTNK 0
+150 rank LTNK 0
+200 veterancy HORNET
+200 veterancy BEAG
+210 quit

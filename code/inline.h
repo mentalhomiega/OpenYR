@@ -508,7 +508,7 @@ inline DirType Random_Dir(int min, int max)
 
 	Ugh dir;
 
-	dir.LoWord = 0;
+	dir.UInt = 0;
 	dir.HiByte = Scen->RandomNumber();
 
 	DirType d;

@@ -252,6 +252,7 @@
 #include <cctype>
 #include <chrono>
 #include <cmath>
+#include <crtdbg.h>
 #include <cstdint>
 #include <cstdio>
 #include <deque>
@@ -501,6 +502,8 @@ bool BoxAnswer = false;
 bool PostGameContinue = false;
 // Set by a requirera2 line; the run then ends if the mission was read without Red Alert 2 house numbering.
 bool RequireRA2 = false;
+// The files named by requirefile lines; the run ends as skipped when one of them is not installed.
+std::vector<std::string> RequiredFiles;
 
 // Frames a wait step waits for its condition when its line gives no timeout.
 int const Wait_Default_Timeout = 3000;
@@ -519,6 +522,37 @@ int WaitBegan = 0;
 // Whether each trigger spring is logged, and how many times each trigger type has sprung this run.
 bool TriggerLog = false;
 std::map<TriggerTypeClass const *, int> TriggerSprings;
+
+// Where the script stands: the next step, the waits so far and how often each trigger has sprung, by the trigger type's ID.
+struct ScriptPlaceType {
+	std::size_t Next = 0;
+	int WaitShift = 0;
+	std::size_t WaitChecked = 0;
+	int WaitBegan = 0;
+	// The sidebar tab in view, which a save leaves out and a later click on a cameo needs.
+	int Tab = 0;
+	std::map<std::string, int> Springs;
+};
+
+// A savetrip line: play is saved at the frame, goes on for the span, and is played again from the save.
+struct SaveTripType {
+	enum class PhaseType {WAITING, PLAYED, LOADING, AGAIN};
+
+	std::string Name;
+	int Frame = 0;
+	int Span = 0;
+	int ExtraDump = 0;
+	PhaseType Phase = PhaseType::WAITING;
+	bool IsResumed = false;
+	ScriptPlaceType Place;
+	std::vector<SimStateHash> Hashes;
+	int Differing = 0;
+	int FirstDiffering = 0;
+	bool IsTargetsOnly = false;
+};
+std::deque<SaveTripType> SaveTrips;
+// Set by "savetrip quit": the run ends once every savetrip is done.
+bool QuitAfterSaveTrips = false;
 
 // How many springs of one trigger type are written to the log. waittrigger and triggercoverage count them all.
 int const MAX_LOGGED_SPRINGS = 10000;
@@ -2320,6 +2354,8 @@ static void Trigger_Action_Step(StepType const & step)
 // itself. The persistence is 0 (volatile, the default), 1 or 2, as a map's [Tags] gives it. The trigger has the actions of a tagactions step
 // just before it, or none; the log gets an AUTOTEST sprung line each time it springs.
 std::string Word(std::vector<std::string> const & words, std::size_t index);
+void Run(StepType const & step);
+static bool Write_Sync_Recording(char const * path);
 
 static void Tag_Event_Step(StepType const & step)
 {
@@ -2689,6 +2725,181 @@ bool Wait_Over(StepType const & step)
 		DebugString("AUTOTEST wait timed out: %s\n", step.Line.c_str());
 	}
 	return(true);
+}
+
+
+static ScriptPlaceType Script_Place(void)
+{
+	ScriptPlaceType place{Next, WaitShift, WaitChecked, WaitBegan, Map.ActiveTab, {}};
+	for (auto const & [type, springs] : TriggerSprings) {
+		place.Springs[type->Name()] = springs;
+	}
+	return(place);
+}
+
+
+static void Set_Script_Place(ScriptPlaceType const & place)
+{
+	Next = place.Next;
+	WaitShift = place.WaitShift;
+	WaitChecked = place.WaitChecked;
+	WaitBegan = place.WaitBegan;
+	TriggerSprings.clear();
+	for (TriggerTypeClass const * type : TriggerTypes) {
+		auto const found = place.Springs.find(type->Name());
+		if (found != place.Springs.end()) {
+			TriggerSprings[type] = found->second;
+		}
+	}
+}
+
+
+static std::string Save_Trip_File(SaveTripType const & trip, char const * ending)
+{
+	return(Saved_Game_Name((trip.Name + ending).c_str()));
+}
+
+
+// Writes what a later process needs to play on from the trip's save: the frames, the script's place and the hash of each frame.
+static void Write_Save_Trip(SaveTripType const & trip)
+{
+	std::ofstream file(Save_Trip_File(trip, ".trip"));
+	ScriptPlaceType const & place = trip.Place;
+	file << trip.Frame << ' ' << trip.Span << ' ' << place.Next << ' ' << place.WaitShift << ' ' << place.WaitChecked << ' ' << place.WaitBegan << ' ' << place.Tab << '\n';
+	file << place.Springs.size() << '\n';
+	for (auto const & [name, springs] : place.Springs) {
+		file << name << ' ' << springs << '\n';
+	}
+	file << trip.Hashes.size() << '\n';
+	for (SimStateHash const & hash : trip.Hashes) {
+		file << hash.State << ' ' << hash.Targets << '\n';
+	}
+}
+
+
+static bool Read_Save_Trip(SaveTripType & trip)
+{
+	std::ifstream file(Save_Trip_File(trip, ".trip"));
+	ScriptPlaceType & place = trip.Place;
+	std::size_t count = 0;
+	file >> trip.Frame >> trip.Span >> place.Next >> place.WaitShift >> place.WaitChecked >> place.WaitBegan >> place.Tab >> count;
+	for (std::size_t index = 0; file && index < count; index++) {
+		std::string name;
+		int springs = 0;
+		file >> name >> springs;
+		place.Springs[name] = springs;
+	}
+	file >> count;
+	for (std::size_t index = 0; file && index < count; index++) {
+		SimStateHash hash;
+		file >> hash.State >> hash.Targets;
+		trip.Hashes.push_back(hash);
+	}
+	return(!file.fail() && !trip.Hashes.empty());
+}
+
+
+static void Load_Save_Trip(SaveTripType & trip)
+{
+	CopyFileA(Save_Trip_File(trip, ".SAV").c_str(), Saved_Game_Name(SaveManager.Quick_Save_File().c_str()).c_str(), FALSE);
+	SpecialDialog = SDLG_QUICKLOAD;
+	trip.Phase = SaveTripType::PhaseType::LOADING;
+}
+
+
+// Writes the recent random draws, targets and missions beside a dump, when the syncrec step has switched the recorder on.
+static void Record_Save_Trip(std::string const & dump)
+{
+	if (SyncRecorder.Is_Recording()) {
+		Write_Sync_Recording((dump + ".rec").c_str());
+	}
+}
+
+
+// Keeps or compares the state of this frame for the savetrip at the front. Runs before the frame's steps.
+static void Save_Trip_Before_Steps(void)
+{
+	using PhaseType = SaveTripType::PhaseType;
+	if (SaveTrips.empty()) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	int const place = Frame - trip.Frame - 1;
+	bool const is_first_pass = trip.Phase == PhaseType::PLAYED;
+	if ((!is_first_pass && trip.Phase != PhaseType::AGAIN) || place < 0) {
+		return;
+	}
+
+	SimStateHash const hash = Compute_Sim_State_Hash();
+	if (is_first_pass) {
+		if (trip.Hashes.empty()) {
+			CopyFileA(Saved_Game_Name(SaveManager.Quick_Save_File().c_str()).c_str(), Save_Trip_File(trip, ".SAV").c_str(), FALSE);
+		}
+		trip.Hashes.push_back(hash);
+	} else if (place < (int)trip.Hashes.size() && (hash.State != trip.Hashes[place].State || hash.Targets != trip.Hashes[place].Targets)) {
+		if (trip.Differing++ == 0) {
+			trip.FirstDiffering = Frame;
+			trip.IsTargetsOnly = true;
+		}
+		trip.IsTargetsOnly = trip.IsTargetsOnly && hash.State == trip.Hashes[place].State;
+	}
+
+	if (!is_first_pass && place == 0 && Map.ActiveTab != trip.Place.Tab) {
+		Map.Set_Tab(trip.Place.Tab);
+	}
+
+	bool const is_last = place + 1 >= trip.Span;
+	if (place == 0 || is_last || Frame == trip.ExtraDump) {
+		std::string const point = place == 0 ? "first.dmp" : is_last ? "last.dmp" : "extra.dmp";
+		std::string const played = Save_Trip_File(trip, ("-played-" + point).c_str());
+		if (is_first_pass) {
+			Dump_Game_State(played.c_str(), false);
+			Record_Save_Trip(played);
+		} else {
+			std::string const own = Save_Trip_File(trip, ((trip.IsResumed ? "-fresh-" : "-loaded-") + point).c_str());
+			Record_Save_Trip(own);
+			if (!Compare_Game_State(played.c_str(), (own + ".txt").c_str())) {
+				DebugString("AUTOTEST savetrip %s: the state on frame %d differs, see %s.txt\n", trip.Name.c_str(), Frame, own.c_str());
+				Dump_Game_State(own.c_str(), false);
+			}
+		}
+	}
+	if (!is_last) {
+		return;
+	}
+	if (is_first_pass) {
+		Write_Save_Trip(trip);
+		Load_Save_Trip(trip);
+		return;
+	}
+	if (trip.Differing == 0) {
+		DebugString("AUTOTEST savetrip %s: %d frames after the save on frame %d are the same%s\n", trip.Name.c_str(), trip.Span, trip.Frame,
+			trip.IsResumed ? " in a new process" : "");
+	} else {
+		DebugString("AUTOTEST savetrip %s: DIFFERS from frame %d, in %d of the %d frames after the save on frame %d%s%s\n", trip.Name.c_str(),
+			trip.FirstDiffering, trip.Differing, trip.Span, trip.Frame, trip.IsTargetsOnly ? ", in targets alone" : "", trip.IsResumed ? " in a new process" : "");
+	}
+	SaveTrips.pop_front();
+	if (SaveTrips.empty() && QuitAfterSaveTrips) {
+		DebugString("AUTOTEST quit\n");
+		std::exit(0);
+	}
+}
+
+
+// Asks for the save of the savetrip at the front once its frame has come and a player could save. Runs after the frame's steps.
+static void Save_Trip_After_Steps(void)
+{
+	if (SaveTrips.empty()) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	if (trip.Phase == SaveTripType::PhaseType::WAITING && Frame >= trip.Frame && SaveManagerClass::Quick_Save_Allowed()) {
+		trip.Frame = Frame;
+		trip.Place = Script_Place();
+		trip.Phase = SaveTripType::PhaseType::PLAYED;
+		SaveManager.Request_Quick_Save();
+	}
 }
 
 
@@ -4404,6 +4615,15 @@ static void Chrono_Step(StepType const & step)
 }
 
 
+// skiprender <0|1>: 1 runs the game frames without drawing them.
+static bool SkipRenderWanted = false;
+
+static void Skiprender_Step(StepType const & step)
+{
+	SkipRenderWanted = step.Argument_Int() != 0;
+}
+
+
 // hotkey <key>: the command the key is bound to, given as a virtual-key code or a letter.
 static void Hotkey_Step(StepType const & step)
 {
@@ -5377,12 +5597,12 @@ static void Psychiclines_Step(StepType const &)
 }
 
 
-// selectany <TypeID>: adds every object of that type to the selection whoever owns it, as a click on a visible enemy does, and
-// writes whether each one took the selection.
+// selectany <TypeID> [x y]: adds every object of that type to the selection whoever owns it, or only the one on the cell, as a
+// click on a visible enemy does, and writes whether each one took the selection.
 static void Selectany_Step(StepType const & step)
 {
 	For_Technos(
-		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0);},
+		[&](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0 && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0 && (step.X == 0 || techno->Get_Cell() == Cell(step.X, step.Y)));},
 		[&](TechnoClass * techno) {
 			bool const selected = techno->Select();
 			DebugString("AUTOTEST   selectany %s of %s at %d,%d: selected %d\n", techno->TClass->Name(), techno->House->Class->Name(), techno->Get_Cell().X, techno->Get_Cell().Y, (int)selected);
@@ -5840,6 +6060,37 @@ static void Listhouse_Step(StepType const & step)
 		DebugString("AUTOTEST   listhouse %s summary: active land units %d naval units %d infantry %d; objects live %d limbo %d; owned counts units %d infantry %d\n",
 			owner->Class->Name(), land, naval, infantry, live, limbo, owner->CurUnits, owner->CurInfantry);
 	}
+}
+
+
+// mapobjects: writes every object on the map in short form, several to a line, each as its type, rtti, cell and strength, with an
+// i after an insignificant one. A line names the house of its objects, and a last line says how many there were.
+static void Mapobjects_Step(StepType const &)
+{
+	constexpr std::size_t line_length = 700;
+	std::map<HouseClass const *, std::string> lines;
+	int count = 0;
+	auto const write = [](HouseClass const * house, std::string & line) {
+		DebugString("AUTOTEST   mapobjects %s:%s\n", house->Class->Name(), line.c_str());
+		line.clear();
+	};
+	For_Technos(
+		[](TechnoClass * techno) {return(!techno->IsInLimbo && techno->Strength > 0);},
+		[&](TechnoClass * techno) {
+			std::string & line = lines[techno->House];
+			line += std::string(" ") + techno->TClass->Name() + "/" + std::to_string((int)techno->What_Am_I()) + "/" + std::to_string((int)techno->Get_Cell().X) + ","
+				+ std::to_string((int)techno->Get_Cell().Y) + "/" + std::to_string(techno->Strength) + (techno->TClass->IsInsignificant ? "i" : "");
+			count++;
+			if (line.size() >= line_length) {
+				write(techno->House, line);
+			}
+		});
+	for (auto & [house, line] : lines) {
+		if (!line.empty()) {
+			write(house, line);
+		}
+	}
+	DebugString("AUTOTEST   mapobjects done: %d objects\n", count);
 }
 
 
@@ -6500,9 +6751,14 @@ static void Gapcells_Step(StepType const & step)
 }
 
 
-// offmapcell: logs the location game logic has left the shared off-map cell at, which a destination or target on it points to.
-static void Offmapcell_Step(StepType const &)
+// offmapcell [contents]: logs the location game logic has left the shared off-map cell at, which a destination or target on it points to,
+// or the smudge, overlay and bridge mark that cell holds.
+static void Offmapcell_Step(StepType const & step)
 {
+	if (step.Argument == "contents") {
+		DebugString("AUTOTEST offmapcell frame %d smudge %d overlay %d bridge %d\n", Frame, (int)BlubCell.Smudge, (int)BlubCell.Overlay, (int)BlubCell.IsUnderBridge);
+		return;
+	}
 	Cell const location = Off_Map_Cell_Logic_Location();
 	DebugString("AUTOTEST offmapcell frame %d location %d,%d\n", Frame, (int)location.X, (int)location.Y);
 }
@@ -6580,6 +6836,7 @@ static void Enter_Step(StepType const & step)
 {
 	bool const enemy_enters = Word(step.Words, 5) == "enemy";
 	bool const ally_enters = Word(step.Words, 5) == "ally";
+	int const within = Word(step.Words, 5) == "within" ? std::atoi(Word(step.Words, 6).c_str()) : -1;
 	TechnoClass * building = Map[Cell(step.X, step.Y)].Cell_Building();
 	if (building == NULL) {
 		building = Map[Cell(step.X, step.Y)].Cell_Unit();
@@ -6589,7 +6846,8 @@ static void Enter_Step(StepType const & step)
 		TechnoClass * techno = Technos[index];
 		bool const owned = enemy_enters ? (techno->House != PlayerPtr && !techno->House->Is_Ally(PlayerPtr)) :
 			ally_enters ? (techno->House != PlayerPtr && techno->House->Is_Ally(PlayerPtr)) : techno->House == PlayerPtr;
-		if (techno->Is_Foot() && owned && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
+		bool const near_enough = within < 0 || Gamemd_Distance(techno->Center_Coord(), building->Center_Coord()) <= within * CELL_LEPTON;
+		if (techno->Is_Foot() && owned && near_enough && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			// The order a click on the structure gives (FootClass::Active_Click_With ACTION_ENTER), which starts the radio contact a transport needs.
 			techno->Player_Assign_Mission(MISSION_ENTER, NULL, building);
 		}
@@ -6861,8 +7119,8 @@ static void Airraid_Step(StepType const & step)
 	HouseClass * owner = at != std::string::npos ? Named_House(step.Argument.substr(at + 1)) : NULL;
 	int const count = step.Words.size() > 3 ? std::atoi(step.Words[3].c_str()) : 1;
 	int placed = 0;
-	for (int index = 0; type != NULL && owner != NULL && index < count; index++) {
-		Cell const home = Scen->Get_Waypoint_Cell((WAYPOINT)owner->SpawnWaypoint);
+	Cell const home = owner != NULL ? Scen->Get_Waypoint_Cell((WAYPOINT)owner->SpawnWaypoint) : CELL_NONE;
+	for (int index = 0; type != NULL && Map.In_Radar(home) && index < count; index++) {
 		TechnoClass * raider = Place_New(type, owner, Cell(home.X + index % 5 - 2, home.Y + index / 5 % 5 - 2));
 		if (raider != NULL) {
 			raider->Assign_Mission(MISSION_HUNT);
@@ -8047,6 +8305,7 @@ static void Usersettings_Step(StepType const & step)
 		&& (!has_working_copy || CompareFileTime(&before.ftLastWriteTime, &after.ftLastWriteTime) == 0);
 	DebugString("AUTOTEST   usersettings: in user directory %d, reads back %d, temporary left %d, working copy untouched %d\n",
 		landed ? 1 : 0, readback.Get_Int("Options", "ScrollRate", -1) == wanted ? 1 : 0, leftover ? 1 : 0, working_untouched ? 1 : 0);
+	DebugString("AUTOTEST   usersettings: game speed %d saved, %d played\n", readback.Get_Int("Options", "GameSpeed", -1), Options.GameSpeed);
 
 	DeleteFileA(target.c_str());
 	RemoveDirectoryA(directory.c_str());
@@ -8286,7 +8545,7 @@ static void Variables_Step(StepType const &)
 }
 
 
-// killhouse <House> [1|2|3]: (an underscore stands for a space in the name) destroys the buildings (1), the units, infantry and aircraft (2) or everything (0, the default) that house owns, as a player's attack would. Kind 3 leaves out the objects on cells the player cannot see.
+// killhouse <House> [1|2|3] [TypeID...]: (an underscore stands for a space in the name) destroys the buildings (1), the units, infantry and aircraft (2) or everything (0, the default) that house owns, as a player's attack would. Kind 3 leaves out the objects on cells the player cannot see. The types named after the kind are spared.
 static void Killhouse_Step(StepType const & step)
 {
 	HouseClass * victim = Named_House(step.Argument);
@@ -8301,6 +8560,7 @@ static void Killhouse_Step(StepType const & step)
 		if (kinds == 2 && building) continue;
 		// Kind 3 is a player's sweep: the units, infantry and aircraft on cells the player can see now.
 		if (kinds == 3 && (building || !Map[techno->Get_Cell()].IsVisible[PlayerPtr])) continue;
+		if (step.Words.size() > 4 && std::find(step.Words.begin() + 4, step.Words.end(), techno->TClass->Name()) != step.Words.end()) continue;
 		Destroy_Techno(techno, attacker);
 		killed++;
 	}
@@ -10761,6 +11021,36 @@ static void Missionsave_Step(StepType const & step)
 }
 
 
+// savetrip <name> <frame> <frames> [dump frame]: saves on that frame or the first one after it on which a player could save, plays the frames,
+// loads the save, takes the script back to where it stood, and plays the same frames again. Logs whether each had the same state hash.
+// savetrip <name> resume: plays them in a new process from the files the first one left, with the same script lines.
+// savetrip quit: ends the run once every savetrip is done.
+static void Savetrip_Step(StepType const & step)
+{
+	if (step.Argument == "quit") {
+		QuitAfterSaveTrips = true;
+		return;
+	}
+	SaveTripType trip;
+	trip.Name = step.Argument;
+	if (Word(step.Words, 3) != "resume") {
+		trip.Frame = std::max(Number(step.Words, 3, 0), Frame);
+		trip.Span = std::max(Number(step.Words, 4, 1), 1);
+		trip.ExtraDump = Number(step.Words, 5, 0);
+		SaveTrips.push_back(trip);
+		return;
+	}
+	trip.IsResumed = true;
+	if (!Read_Save_Trip(trip)) {
+		DebugString("AUTOTEST savetrip %s: no files of a first process\n", trip.Name.c_str());
+		return;
+	}
+	trip.ExtraDump = Number(step.Words, 4, 0);
+	Load_Save_Trip(trip);
+	SaveTrips.push_front(trip);
+}
+
+
 // refusedload: loads a copy of the quick save with one byte of its content changed, and logs whether the running game still
 // takes input after it was refused.
 static void Refusedload_Step(StepType const &)
@@ -12824,6 +13114,18 @@ static void Objectcrcs_Step(StepType const &)
 }
 
 
+static bool Write_Sync_Recording(char const * path)
+{
+	FILE * fp = std::fopen(path, "wt");
+	if (fp == NULL) {
+		return(false);
+	}
+	SyncRecorder.Print_All(fp, Sync_Engine_Names());
+	std::fclose(fp);
+	return(true);
+}
+
+
 // syncrec on|<path>: "on" starts the desync recorder's histories afresh and the outside-frame-logic check; a path writes the histories to that file.
 static void Syncrec_Step(StepType const & step)
 {
@@ -12833,12 +13135,7 @@ static void Syncrec_Step(StepType const & step)
 		Sync_Check_Outside_Logic(true);
 		DebugString("AUTOTEST syncrec on frame %d\n", Frame);
 	} else {
-		FILE * fp = std::fopen(step.Argument.c_str(), "wt");
-		if (fp != NULL) {
-			SyncRecorder.Print_All(fp, Sync_Engine_Names());
-			std::fclose(fp);
-		}
-		DebugString("AUTOTEST syncrec %s: %s\n", step.Argument.c_str(), fp != NULL ? "written" : "failed");
+		DebugString("AUTOTEST syncrec %s: %s\n", step.Argument.c_str(), Write_Sync_Recording(step.Argument.c_str()) ? "written" : "failed");
 	}
 }
 
@@ -13478,6 +13775,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"canbuild", Can_Build_Step},
 		{"bridgeoptions", [](StepType const &) {AutoTest_Log_Bridge_Options();}},
 		{"chrono", Chrono_Step},
+		{"skiprender", Skiprender_Step},
 		{"hotkey", Hotkey_Step},
 		{"key", [](StepType const & step) {Send_Key(step, ScriptReceiver::KEYBOARD);}},
 		{"hold", [](StepType const & step) {Hold_Key(step, true);}},
@@ -13595,6 +13893,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"missiontimer", Mission_Timer_Step},
 		{"allies", Allies_Step},
 		{"listhouse", Listhouse_Step},
+		{"mapobjects", Mapobjects_Step},
 		{"soldierwatch", Soldierwatch_Step},
 		{"loadwatch", Loadwatch_Step},
 		{"allhunt", Allhunt_Step},
@@ -13883,6 +14182,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"refusedload", Refusedload_Step},
 		{"loadfile", Loadfile_Step},
 		{"missionsave", Missionsave_Step},
+		{"savetrip", Savetrip_Step},
 		{"campaign", Campaign_Step},
 		{"timedsave", Timedsave_Step},
 		{"smudgeline", Smudgeline_Step},
@@ -14052,8 +14352,8 @@ void Run(StepType const & step)
 {
 	DebugString("AUTOTEST frame %d: %s %s\n", Frame, step.Command.c_str(), step.Argument.c_str());
 
-	// A network game with no other player, such as one the lansession step makes, cannot fall out of sync.
-	bool const has_peers = Network_Game() && Session.Players.Count() > 1;
+	// A network game with no other player, such as one the lansession step makes or the replay of a match, cannot fall out of sync.
+	bool const has_peers = Session.Has_Peers() && Session.Players.Count() > 1;
 	if (AutoTest_Step_Refused(step.Command, has_peers, Peers_Harness_Agreed())) {
 		DebugString("AUTOTEST refused %s: it can change or show this copy only, and not every player of this network game runs the harness\n", step.Command.c_str());
 		return;
@@ -14331,6 +14631,13 @@ bool AutoTest_Film_Frame(void)
 		FilmCount++;
 	}
 	return(true);
+}
+
+
+// Whether the script asks for game frames without drawing (the skiprender step).
+bool AutoTest_Skip_Render(void)
+{
+	return(SkipRenderWanted);
 }
 
 
@@ -14647,6 +14954,10 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 		RequireRA2 = true;
 		return(true);
 	}
+	if (std::strcmp(command, "requirefile") == 0) {
+		RequiredFiles.push_back(text);
+		return(true);
+	}
 	// continuewin, continuelose and keepscore are kept when the script is read, so they need no step.
 	if (std::strcmp(command, "continuewin") == 0) {
 		ContinueAfterWin = true;
@@ -14665,6 +14976,34 @@ static bool Apply_Load_Time_Command(char const * command, std::string const & te
 
 
 /// <summary>
+/// Reads one script line, a frame number and a command with its arguments, into a step.
+/// </summary>
+/// <returns>False for a line with no frame number or no command.</returns>
+static bool Step_From_Line(char const * line, StepType & step)
+{
+	char command[64] = "";
+	char argument[256] = "";
+	int frame = 0;
+	int x = 0;
+	int y = 0;
+	if (std::sscanf(line, "%d %63s %255s %d %d", &frame, command, argument, &x, &y) < 2) {
+		return(false);
+	}
+	std::string text = argument;
+	// A rules step's path and a log line's text are the rest of the line, so they may hold spaces.
+	if (Takes_Rest_Of_Line(command)) {
+		char const * rest = std::strstr(line, command) + std::strlen(command);
+		text = rest + std::strspn(rest, " \t");
+		text.resize(Trim_End_Chars(text, TRIM_SPACE_TAB_EOL).size());
+	}
+	std::string source = line;
+	source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
+	step = StepType{frame, command, text, x, y, source, Line_Words(source)};
+	return(true);
+}
+
+
+/// <summary>
 /// Adds the steps of a script file, in file order. An include step adds the steps of the script it names, read as a
 /// step's input path is, in its place; includes nest at most four deep.
 /// </summary>
@@ -14678,43 +15017,52 @@ static bool Read_Script(char const * filename, int depth)
 
 	char line[512];
 	while (std::fgets(line, sizeof(line), file) != NULL) {
-		char command[64] = "";
-		char argument[256] = "";
-		int frame = 0;
-		int x = 0;
-		int y = 0;
 		// A menu step has no frame, since the menus run before any game does.
 		if (std::strncmp(line, "ui ", 3) == 0) {
 			Add_UI_Script_Line(line);
 			continue;
 		}
-		if (line[0] == ';' || std::sscanf(line, "%d %63s %255s %d %d", &frame, command, argument, &x, &y) < 2) {
+		StepType step;
+		if (line[0] == ';' || !Step_From_Line(line, step)) {
 			continue;
 		}
-		std::string text = argument;
-		// A rules step's path and a log line's text are the rest of the line, so they may hold spaces.
-		if (Takes_Rest_Of_Line(command)) {
-			char const * rest = std::strstr(line, command) + std::strlen(command);
-			text = rest + std::strspn(rest, " \t");
-			text.resize(Trim_End_Chars(text, TRIM_SPACE_TAB_EOL).size());
-		}
-		if (std::strcmp(command, "include") == 0) {
-			std::string const included = AutoTest_Input_Path(text);
+		if (step.Command == "include") {
+			std::string const included = AutoTest_Input_Path(step.Argument);
 			if (depth >= 4 || !Read_Script(included.c_str(), depth + 1)) {
-				DebugString("AUTOTEST include %s: cannot be read\n", text.c_str());
+				DebugString("AUTOTEST include %s: cannot be read\n", step.Argument.c_str());
 			}
 			continue;
 		}
-		ReadingFrame = frame;
-		if (Apply_Load_Time_Command(command, text)) {
+		ReadingFrame = step.Frame;
+		if (Apply_Load_Time_Command(step.Command.c_str(), step.Argument)) {
 			continue;
 		}
-		std::string source = line;
-		source.resize(Trim_End_Chars(source, TRIM_SPACE_TAB_EOL).size());
-		Steps.push_back(StepType{frame, command, text, x, y, source, Line_Words(source)});
+		Steps.push_back(step);
 	}
 	std::fclose(file);
 	return(true);
+}
+
+
+bool AutoTest_Run_Line(std::string const & line)
+{
+	StepType step;
+	if (!Active || PlayerPtr == NULL || !Step_From_Line((std::to_string(Frame) + " " + line).c_str(), step) || Is_Wait_Command(step.Command)) {
+		return(false);
+	}
+	Run(step);
+	return(true);
+}
+
+
+// A failed assertion of a Debug build goes to stderr and into a crash report. The C runtime would show a message box and wait for an answer.
+static void Report_Assertions_Without_A_Box(void)
+{
+	_set_error_mode(_OUT_TO_STDERR);
+	for (int kind : {_CRT_ERROR, _CRT_ASSERT}) {
+		_CrtSetReportMode(kind, _CRTDBG_MODE_FILE);
+		_CrtSetReportFile(kind, _CRTDBG_FILE_STDERR);
+	}
 }
 
 
@@ -14729,6 +15077,7 @@ bool AutoTest_Load(char const * filename)
 		return(false);
 	}
 	Active = true;
+	Report_Assertions_Without_A_Box();
 	return(true);
 }
 
@@ -14829,11 +15178,12 @@ void AutoTest_Frame(void)
 		warned_no_load_shot = true;
 		DebugString("AUTOTEST loadshot: no loading screen was shown before the game began, so no picture is saved. Start a skirmish or a campaign mission, or use -Menus and a ui flow that plays one\n");
 	}
-	if (StopAfterSteps && Next >= Steps.size() && !UIScript_Pending()) {
+	if (StopAfterSteps && Next >= Steps.size() && SaveTrips.empty() && !UIScript_Pending()) {
 		DebugString("AUTOTEST steps done\n");
 		std::exit(0);
 	}
 	Advance_Right_Drag();
+	Save_Trip_Before_Steps();
 	while (Next < Steps.size() && (Steps[Next].Frame + WaitShift <= Frame || Is_Next_Game_Awaited())) {
 		StepType const & step = Steps[Next];
 		if (Is_Wait_Command(step.Command)) {
@@ -14859,6 +15209,7 @@ void AutoTest_Frame(void)
 			break;
 		}
 	}
+	Save_Trip_After_Steps();
 
 	C4_Watch_Frame();
 	if (!SoldierWatchType.empty()) {
@@ -14968,6 +15319,29 @@ void AutoTest_Frame(void)
 }
 
 
+/// <summary>
+/// Takes the script back to where it stood when the savetrip at the front was saved. Call once a saved game is in place.
+/// </summary>
+void AutoTest_Game_Loaded(void)
+{
+	if (SaveTrips.empty() || SaveTrips.front().Phase != SaveTripType::PhaseType::LOADING) {
+		return;
+	}
+	SaveTripType & trip = SaveTrips.front();
+	Set_Script_Place(trip.Place);
+	trip.Phase = SaveTripType::PhaseType::AGAIN;
+
+	// A load switches the debug mode's cheats and the desync recorder off, so the lines that switched them are run again.
+	static char const * const switches[] = {"DebugInfiniteMoney", "DebugUnlockAll", "DebugInstantBuild", "DebugRevealMap", "DebugFullPower", "DebugInvulnerable"};
+	for (std::size_t index = 0; index < trip.Place.Next && index < Steps.size(); index++) {
+		bool const is_switch = Steps[index].Command == "command" && std::ranges::find(switches, Steps[index].Argument) != std::end(switches);
+		if (is_switch || (Steps[index].Command == "syncrec" && Steps[index].Argument == "on")) {
+			Run(Steps[index]);
+		}
+	}
+}
+
+
 void AutoTest_Scenario_Cleared(void)
 {
 	TriggerSprings.clear();
@@ -15047,6 +15421,20 @@ void AutoTest_Require_RA2_Numbering(bool numbered)
 	}
 	DebugString("AUTOTEST error: %s is a Red Alert 2 mission, but its house numbers were not converted (no Red Alert 2 campaign entry, or the RA2Rules file is missing); run with -Mods tests/autotest/ra2-campaigns\n", Scen->ScenarioName);
 	std::exit(EXIT_FAILURE);
+}
+
+
+void AutoTest_Require_Files(void)
+{
+	if (!Active) {
+		return;
+	}
+	for (std::string const & name : RequiredFiles) {
+		if (!CCFileClass(name.c_str()).Is_Available()) {
+			DebugString("AUTOTEST skipped: the file %s is not installed\n", name.c_str());
+			std::exit(EXIT_SUCCESS);
+		}
+	}
 }
 
 

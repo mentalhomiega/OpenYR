@@ -1600,6 +1600,18 @@ bool LoadScreenClass::Begin_Campaign(char const * scenario, CCINIClass const * m
 }
 
 
+static void Play_Loading_Theme(char const * name)
+{
+	ThemeType const theme = Theme.From_Name(name);
+	if (theme == THEME_NONE) {
+		DebugString("Loading screen: the theme %s is not in the theme list\n", name);
+		return;
+	}
+	DebugString("Loading screen: playing the theme %s\n", name);
+	Theme.Play_Song(theme);
+}
+
+
 /// <summary>
 /// Plays the loading theme of the local player's country, else of the country's side, while a
 /// match's loading screen is up. A match with neither theme, or a player watching, leaves the
@@ -1622,13 +1634,23 @@ void LoadScreenClass::Play_Theme(void)
 	if (name.empty()) {
 		return;
 	}
-	ThemeType const theme = Theme.From_Name(name.c_str());
-	if (theme == THEME_NONE) {
-		DebugString("Loading screen: the theme %s is not in the theme list\n", name.c_str());
+	Play_Loading_Theme(name.c_str());
+}
+
+
+void LoadScreenClass::Play_Start_Theme(std::string const & name)
+{
+	if (!name.empty()) {
+		if (stricmp(name.c_str(), "none") != 0) {
+			Play_Loading_Theme(name.c_str());
+		}
 		return;
 	}
-	DebugString("Loading screen: playing the theme %s\n", name.c_str());
-	Theme.Play_Song(theme);
+	// gamemd plays this theme while any scenario loads (Start_Scenario, 0x683AB0).
+	ThemeType const theme = Theme.From_Name("LOADING");
+	if (theme != THEME_NONE) {
+		Theme.Play_Song(theme);
+	}
 }
 
 

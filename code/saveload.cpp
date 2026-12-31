@@ -65,6 +65,7 @@
 #include "anim.h"
 #include "animtype.h"
 #include "armortypes.h"
+#include "autotest.h"
 #include "blight.h"
 #include "building.h"
 #include "builtype.h"
@@ -165,7 +166,10 @@
 #include <chrono>
 
 #include <cstdio>
+#include <fstream>
 #include <functional>
+#include <iterator>
+#include <map>
 #include <memory>
 #include <new>
 #include <optional>
@@ -1331,14 +1335,15 @@ bool Snapshot_Game_State(std::vector<unsigned char> & content, std::vector<SaveR
 /// dumps of games in the same state are the same bytes, so comparing dumps taken at the same
 /// frame shows which object differs. The game itself is left as it was.
 /// </summary>
+/// <param name="traced">Is the .trc file wanted? It is sixteen times as large as the state.</param>
 /// <returns>bool; Were the files written?</returns>
-bool Dump_Game_State(char const * path)
+bool Dump_Game_State(char const * path, bool traced)
 {
 	std::vector<unsigned char> content;
 	std::vector<SaveRecordMark> records;
 	std::vector<SaveTraceEntry> trace;
 
-	if (!Snapshot_Game_State(content, records, &trace)) {
+	if (!Snapshot_Game_State(content, records, traced ? &trace : nullptr)) {
 		return(false);
 	}
 
@@ -1359,6 +1364,9 @@ bool Dump_Game_State(char const * path)
 	}
 	std::fclose(file);
 
+	if (!traced) {
+		return(written);
+	}
 	std::string const tracepath = std::string(path) + ".trc";
 	file = std::fopen(tracepath.c_str(), "w");
 	if (file == nullptr) {
@@ -1370,6 +1378,127 @@ bool Dump_Game_State(char const * path)
 	}
 	std::fclose(file);
 	return(written);
+}
+
+
+// Where each record of a dumped state starts and ends, named by its class and its place among the records of that class.
+static std::map<std::pair<std::string, int>, std::pair<std::size_t, std::size_t>> Dumped_Records(std::vector<std::pair<std::size_t, std::string>> const & starts, std::size_t size)
+{
+	std::map<std::pair<std::string, int>, std::pair<std::size_t, std::size_t>> records;
+	std::map<std::string, int> counts;
+	for (std::size_t index = 0; index < starts.size(); index++) {
+		std::string const & name = starts[index].second;
+		records[{name, counts[name]++}] = {starts[index].first, index + 1 < starts.size() ? starts[index + 1].first : size};
+	}
+	return(records);
+}
+
+
+static std::string Dump_Name(SaveRecordMark const & record)
+{
+	return((record.Object == nullptr ? "section " : "") + std::string(record.Name));
+}
+
+
+/// <summary>
+/// Compares the game state with the one that Dump_Game_State wrote to the file at path. When they differ, the report gets
+/// a line for each class and source line that saved a differing value: how many objects differ there, the class, the source line,
+/// the first of those objects and the start of both values. An object whose record has another length is compared up to its first difference.
+/// </summary>
+/// <returns>bool; Is the state the same?</returns>
+bool Compare_Game_State(char const * path, char const * report)
+{
+	std::vector<unsigned char> now;
+	std::vector<SaveRecordMark> marks;
+	std::ifstream file(path, std::ios::binary);
+	std::vector<unsigned char> const then((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+	if (!Snapshot_Game_State(now, marks, nullptr) || then == now) {
+		return(then == now);
+	}
+
+	std::vector<SaveTraceEntry> trace;
+	Snapshot_Game_State(now, marks, &trace);
+	std::vector<std::pair<std::size_t, std::string>> starts;
+	for (SaveRecordMark const & mark : marks) {
+		starts.emplace_back(mark.Offset, Dump_Name(mark));
+	}
+	auto const new_records = Dumped_Records(starts, now.size());
+
+	starts.clear();
+	std::ifstream index_file(std::string(path) + ".idx");
+	std::string line;
+	while (std::getline(index_file, line)) {
+		std::size_t const space = line.find(' ');
+		if (space != std::string::npos) {
+			starts.emplace_back(std::strtoull(line.c_str(), nullptr, 10), line.substr(space + 1));
+		}
+	}
+	auto const old_records = Dumped_Records(starts, then.size());
+
+	struct Difference
+	{
+		int Count = 0;
+		std::string Sample;
+	};
+	std::map<std::string, Difference> differences;
+	auto const note = [&differences](std::string const & where, std::string const & sample) {
+		Difference & difference = differences[where];
+		if (difference.Count++ == 0) {
+			difference.Sample = sample;
+		}
+	};
+	auto const hex = [](std::vector<unsigned char> const & bytes, std::size_t from, std::size_t to) {
+		std::string text;
+		char digits[4];
+		for (std::size_t at = from; at < std::min({to, from + 12, bytes.size()}); at++) {
+			std::snprintf(digits, sizeof(digits), "%02x", bytes[at]);
+			text += digits;
+		}
+		return(text);
+	};
+
+	for (auto const & [key, span] : new_records) {
+		std::string const number = "#" + std::to_string(key.second);
+		auto const old = old_records.find(key);
+		if (old == old_records.end()) {
+			note(key.first + " | only after", number);
+			continue;
+		}
+		auto const [start, end] = span;
+		auto const [old_start, old_end] = old->second;
+		bool const same_length = end - start == old_end - old_start;
+		if (same_length && std::equal(now.begin() + start, now.begin() + end, then.begin() + old_start)) {
+			continue;
+		}
+		auto entry = std::lower_bound(trace.begin(), trace.end(), start, [](SaveTraceEntry const & left, std::size_t offset) {return(left.Offset < offset);});
+		for (; entry != trace.end() && entry->Offset < end; ++entry) {
+			std::size_t const from = entry->Offset;
+			std::size_t const to = std::next(entry) != trace.end() ? std::min<std::size_t>(std::next(entry)->Offset, end) : end;
+			std::size_t const old_from = old_start + (from - start);
+			std::size_t const old_to = old_from + (to - from);
+			if (old_to <= then.size() && std::equal(now.begin() + from, now.begin() + to, then.begin() + old_from)) {
+				continue;
+			}
+			bool const part = entry->MemberFile != nullptr;
+			note(key.first + " | " + (part ? entry->MemberFile : entry->File) + ":" + std::to_string(part ? entry->MemberLine : entry->Line) + (same_length ? "" : " length"),
+				number + " " + hex(then, old_from, old_to) + " / " + hex(now, from, to));
+			// The record's own length comes first and always differs.
+			if (!same_length && from >= start + sizeof(ClassID) + sizeof(unsigned int)) {
+				break;
+			}
+		}
+	}
+	for (auto const & [key, span] : old_records) {
+		if (new_records.find(key) == new_records.end()) {
+			note(key.first + " | only before", "#" + std::to_string(key.second));
+		}
+	}
+
+	std::ofstream out(report);
+	for (auto const & [where, difference] : differences) {
+		out << difference.Count << " | " << where << " | " << difference.Sample << '\n';
+	}
+	return(false);
 }
 
 
@@ -1577,6 +1706,7 @@ bool Load_Game(const char *file_name)
 	Spawner_Resume_Stock_Mode();
 
 	DebugString("LOADING GAME [%s] - Complete\n", file_name);
+	AutoTest_Game_Loaded();
 	DebugString("Load took %lld ms with %u file probes opened\n\n",
 		(long long)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - load_start).count(), File_Probe_Open_Count() - probes_before);
 	return(true);

@@ -1,0 +1,33 @@
+; The advanced Computer AI may have one Tanya (TANY). It decides on her while it has no barracks, then gets three at once. Only one of them trains her.
+; Expected with ComputerAI=Advanced: one "makes TANY" line and one TANY in every "where" from frame 1200 on.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/advanced-ai-build-limit.txt -AICountries 0 -Seconds 90 -Uncapped -Settings "[Settings]`nComputerAI=Advanced`nCredits=40000" -Filter "aireason .* makes|where TANY of|Exception"
+5 rules advanced-ai-base.ini
+10 command CenterBase
+20 reveal
+591 enemy GAAIRC 58 100
+592 enemy GATECH 62 96
+593 enemy GAPOWR 62 100
+594 enemy GAPOWR 62 103
+595 enemy GAPOWR 65 103
+596 kill GAPILE
+600 enemy MTNK 50 104
+601 enemy MTNK 51 104
+602 enemy MTNK 52 104
+603 enemy MTNK 53 104
+604 enemy MTNK 50 106
+605 enemy MTNK 51 106
+606 enemy MTNK 52 106
+607 enemy MTNK 53 106
+608 enemy MTNK 54 106
+900 enemy GAPILE 58 91
+900 enemy GAPILE 48 92
+900 enemy GAPILE 54 88
+905 where TANY
+950 where TANY
+1000 where TANY
+1200 where TANY
+1400 where TANY
+1600 where TANY
+2000 where TANY
+3000 where TANY
+3010 quit

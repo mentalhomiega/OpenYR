@@ -76,6 +76,9 @@ class VeterancyClass
 		// Sets the experience to the start of a rank: 0 rookie, 1 veteran, 2 elite.
 		void Set_Rank(int rank);
 
+		// Raises the experience to another object's when it has less.
+		void Raise_To(VeterancyClass const & other);
+
 		/*
 		 * I/O.
 		 */

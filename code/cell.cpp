@@ -2401,7 +2401,7 @@ void CellClass::Draw_Overlay(Point2D const & xpoint, Rect const & cliprect)
 			return;
 		}
 
-		// Yuri's Revenge draws ore in the theater palette, lit per cell; this draws it unlit.
+		// Ore is drawn in the theater palette at full brightness, as in Yuri's Revenge (CellClass::DrawOverlay), so it stays bright in the dark.
 		if (Ramp != RAMP_NONE) {
 			Draw_Shape(*LogicalSurface, *TerrainDrawer, tibshape, OverlayData, point, cliprect, (ShapeFlags_Type)(SHAPE_CENTER | SHAPE_WIN_REL | SHAPE_ALPHA | SHAPE_ZWRITE), 0, -2 - yoffset, ZGRAD_GROUND, NORMAL_LIGHT, SlopeZShapes[Ramp - 1]);
 		} else {
@@ -4530,6 +4530,15 @@ void CellClass::Serialize(SaveStreamClass & stream)
 		return;
 	}
 
+	Serialize_Contents(stream);
+}
+
+
+/// <summary>
+/// Lists what lies and stands on this cell and how it looks, without its number and place. The off-map cell is saved by this alone.
+/// </summary>
+void CellClass::Serialize_Contents(SaveStreamClass & stream)
+{
 	/*
 	 * The snapshot list is built only once something standing here has been fogged over,
 	 * so whether the cell has one at all travels ahead of its contents.

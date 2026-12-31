@@ -1,0 +1,2447 @@
+; Foehn 16: TOMB OF MAYA (Finale) - Part II [FBURIAL2] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-fburial2.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map FBURIAL2.MAP -Campaign -Width 640 -Height 480 -Seconds 2289 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Kept under a force shield by the test: CYCOM, UNDER, YHVR.
+; Expected: "Game end: ... win" by 01000710 near frame 83598, with no "wait timed out".
+0 requirefile FBURIAL2.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+450 strikeobj YADYNA 306 181 2 all
+480 forceshield CYCOM 200
+480 forceshield UNDER 200
+480 killhouse Headquaters_House 3 YADYNA
+600 forceshield CYCOM 200
+600 forceshield UNDER 200
+600 killhouse Headquaters_House 3 YADYNA
+660 killhouse Headquaters_House 3 YADYNA
+720 forceshield CYCOM 200
+720 forceshield UNDER 200
+780 killhouse Headquaters_House 3 YADYNA
+840 forceshield CYCOM 200
+840 forceshield UNDER 200
+900 strikeobj YADYNA 306 181 2 all
+960 forceshield CYCOM 200
+960 forceshield UNDER 200
+1080 forceshield CYCOM 200
+1080 forceshield UNDER 200
+1080 killhouse LIBSP_House 3 YADYNA
+1140 killhouse Headquaters_House 3 YADYNA
+1200 forceshield CYCOM 200
+1200 forceshield UNDER 200
+1320 forceshield CYCOM 200
+1320 forceshield UNDER 200
+1320 killhouse Headquaters_House 3 YADYNA
+1350 strikeobj YADYNA 306 181 2 all
+1440 forceshield CYCOM 200
+1440 forceshield UNDER 200
+1440 killhouse Headquaters_House 3 YADYNA
+1560 forceshield CYCOM 200
+1560 forceshield UNDER 200
+1620 killhouse Headquaters_House 3 YADYNA
+1680 forceshield CYCOM 200
+1680 forceshield UNDER 200
+1680 killhouse Headquaters_House 3 YADYNA
+1740 killhouse Headquaters_House 3 YADYNA
+1800 forceshield CYCOM 200
+1800 forceshield UNDER 200
+1800 strikeobj YADYNA 306 181 2 all
+1920 forceshield CYCOM 200
+1920 forceshield UNDER 200
+1920 killhouse Headquaters_House 3 YADYNA
+1921 waittrigger 01000222 3042
+1939 killhouse Headquaters_House 3 YADYNA
+1999 forceshield CYCOM 200
+1999 forceshield UNDER 200
+2059 killhouse Headquaters_House 3 YADYNA
+2119 forceshield CYCOM 200
+2119 forceshield UNDER 200
+2119 killhouse Headquaters_House 3 YADYNA
+2209 strikeobj YADYNA 306 181 2 all
+2239 forceshield CYCOM 200
+2239 forceshield UNDER 200
+2299 killhouse Headquaters_House 3 YADYNA
+2359 forceshield CYCOM 200
+2359 forceshield UNDER 200
+2479 forceshield CYCOM 200
+2479 forceshield UNDER 200
+2599 forceshield CYCOM 200
+2599 forceshield UNDER 200
+2659 killhouse Headquaters_House 3 YADYNA
+2659 strikeobj YADYNA 306 181 2 all
+2719 forceshield CYCOM 200
+2719 forceshield UNDER 200
+2839 forceshield CYCOM 200
+2839 forceshield UNDER 200
+2839 killhouse Headquaters_House 3 YADYNA
+2959 forceshield CYCOM 200
+2959 forceshield UNDER 200
+3079 forceshield CYCOM 200
+3079 forceshield UNDER 200
+3109 strikeobj YADYNA 306 181 2 all
+3199 forceshield CYCOM 200
+3199 forceshield UNDER 200
+3199 killhouse Headquaters_House 3 YADYNA
+3259 killhouse Headquaters_House 3 YADYNA
+3319 forceshield CYCOM 200
+3319 forceshield UNDER 200
+3319 killhouse Headquaters_House 3 YADYNA
+3439 forceshield CYCOM 200
+3439 forceshield UNDER 200
+3499 killhouse Headquaters_House 3 YADYNA
+3559 forceshield CYCOM 200
+3559 forceshield UNDER 200
+3559 strikeobj YADYNA 306 181 2 all
+3679 forceshield CYCOM 200
+3679 forceshield UNDER 200
+3679 killhouse Headquaters_House 3 YADYNA
+3799 forceshield CYCOM 200
+3799 forceshield UNDER 200
+3799 killhouse Headquaters_House 3 YADYNA
+3919 forceshield CYCOM 200
+3919 forceshield UNDER 200
+3919 killhouse Headquaters_House 3 YADYNA
+3979 killhouse Headquaters_House 3 YADYNA
+4009 strikeobj YADYNA 306 181 2 all
+4039 forceshield CYCOM 200
+4039 forceshield UNDER 200
+4039 killhouse Headquaters_House 3 YADYNA
+4040 waittrigger 01000244 3057
+4043 killhouse Headquaters_House 3 YADYNA
+4103 forceshield CYCOM 200
+4103 forceshield UNDER 200
+4103 killhouse Headquaters_House 3 YADYNA
+4163 killhouse Headquaters_House 3 YADYNA
+4223 forceshield CYCOM 200
+4223 forceshield UNDER 200
+4223 killhouse Headquaters_House 3 YADYNA
+4283 killhouse Headquaters_House 3 YADYNA
+4284 waittrigger 01000248 3057
+4287 forceshield CYCOM 200
+4287 forceshield UNDER 200
+4287 killhouse Headquaters_House 3 YADYNA
+4347 killhouse Headquaters_House 3 YADYNA
+4347 strikeobj YADYNA 306 181 2 all
+4407 forceshield CYCOM 200
+4407 forceshield UNDER 200
+4407 killhouse Headquaters_House 3 YADYNA
+4527 forceshield CYCOM 200
+4527 forceshield UNDER 200
+4527 killhouse Headquaters_House 3 YADYNA
+4587 killhouse Headquaters_House 3 YADYNA
+4647 forceshield CYCOM 200
+4647 forceshield UNDER 200
+4647 killhouse Headquaters_House 3 YADYNA
+4707 killhouse Headquaters_House 3 YADYNA
+4767 forceshield CYCOM 200
+4767 forceshield UNDER 200
+4767 killhouse Headquaters_House 3 YADYNA
+4797 strikeobj YADYNA 306 181 2 all
+4827 killhouse Headquaters_House 3 YADYNA
+4887 forceshield CYCOM 200
+4887 forceshield UNDER 200
+4887 killhouse Headquaters_House 3 YADYNA
+4947 killhouse Headquaters_House 3 YADYNA
+5007 forceshield CYCOM 200
+5007 forceshield UNDER 200
+5067 killhouse Headquaters_House 3 YADYNA
+5127 forceshield CYCOM 200
+5127 forceshield UNDER 200
+5127 killhouse Headquaters_House 3 YADYNA
+5187 killhouse Headquaters_House 3 YADYNA
+5247 forceshield CYCOM 200
+5247 forceshield UNDER 200
+5247 strikeobj YADYNA 306 181 2 all
+5367 forceshield CYCOM 200
+5367 forceshield UNDER 200
+5427 killhouse Headquaters_House 3 YADYNA
+5487 forceshield CYCOM 200
+5487 forceshield UNDER 200
+5607 forceshield CYCOM 200
+5607 forceshield UNDER 200
+5697 strikeobj YADYNA 306 181 2 all
+5727 forceshield CYCOM 200
+5727 forceshield UNDER 200
+5847 forceshield CYCOM 200
+5847 forceshield UNDER 200
+5967 forceshield CYCOM 200
+5967 forceshield UNDER 200
+6087 forceshield CYCOM 200
+6087 forceshield UNDER 200
+6147 strikeobj YADYNA 306 181 2 all
+6207 forceshield CYCOM 200
+6207 forceshield UNDER 200
+6207 killhouse Headquaters_House 3 YADYNA
+6267 killhouse Headquaters_House 3 YADYNA
+6327 forceshield CYCOM 200
+6327 forceshield UNDER 200
+6327 killhouse Headquaters_House 3 YADYNA
+6447 forceshield CYCOM 200
+6447 forceshield UNDER 200
+6567 forceshield CYCOM 200
+6567 forceshield UNDER 200
+6597 strikeobj YADYNA 306 181 2 all
+6687 forceshield CYCOM 200
+6687 forceshield UNDER 200
+6807 forceshield CYCOM 200
+6807 forceshield UNDER 200
+6927 forceshield CYCOM 200
+6927 forceshield UNDER 200
+6957 move MACHA 302 265
+6957 move GHTNK 302 265
+6957 move HUNTR 302 265
+6957 move RAIL 302 265
+6957 move CYCOM 302 265
+6957 move UNDER 302 265
+7047 forceshield CYCOM 200
+7047 forceshield UNDER 200
+7047 killhouse Headquaters_House 3 YADYNA
+7107 killhouse Headquaters_House 3 YADYNA
+7167 forceshield CYCOM 200
+7167 forceshield UNDER 200
+7167 killhouse Headquaters_House 3 YADYNA
+7287 forceshield CYCOM 200
+7287 forceshield UNDER 200
+7287 killhouse Headquaters_House 3 YADYNA
+7347 killhouse Headquaters_House 3 YADYNA
+7407 forceshield CYCOM 200
+7407 forceshield UNDER 200
+7407 killhouse Headquaters_House 3 YADYNA
+7467 killhouse Headquaters_House 3 YADYNA
+7527 forceshield CYCOM 200
+7527 forceshield UNDER 200
+7527 killhouse Headquaters_House 3 YADYNA
+7647 forceshield CYCOM 200
+7647 forceshield UNDER 200
+7647 killhouse Headquaters_House 3 YADYNA
+7767 forceshield CYCOM 200
+7767 forceshield UNDER 200
+7767 killhouse Headquaters_House 3 YADYNA
+7827 killhouse Headquaters_House 3 YADYNA
+7887 forceshield CYCOM 200
+7887 forceshield UNDER 200
+7887 killhouse Headquaters_House 3 YADYNA
+8007 forceshield CYCOM 200
+8007 forceshield UNDER 200
+8127 forceshield CYCOM 200
+8127 forceshield UNDER 200
+8127 killhouse Headquaters_House 3 YADYNA
+8187 killhouse Headquaters_House 3 YADYNA
+8247 forceshield CYCOM 200
+8247 forceshield UNDER 200
+8247 killhouse Headquaters_House 3 YADYNA
+8367 forceshield CYCOM 200
+8367 forceshield UNDER 200
+8367 killhouse Headquaters_House 3 YADYNA
+8487 forceshield CYCOM 200
+8487 forceshield UNDER 200
+8607 forceshield CYCOM 200
+8607 forceshield UNDER 200
+8607 killhouse Headquaters_House 3 YADYNA
+8727 forceshield CYCOM 200
+8727 forceshield UNDER 200
+8847 forceshield CYCOM 200
+8847 forceshield UNDER 200
+8847 killhouse Headquaters_House 3 YADYNA
+8907 killhouse Headquaters_House 3 YADYNA
+8967 forceshield CYCOM 200
+8967 forceshield UNDER 200
+9087 forceshield CYCOM 200
+9087 forceshield UNDER 200
+9147 killhouse Headquaters_House 3 YADYNA
+9207 forceshield CYCOM 200
+9207 forceshield UNDER 200
+9327 forceshield CYCOM 200
+9327 forceshield UNDER 200
+9447 forceshield CYCOM 200
+9447 forceshield UNDER 200
+9567 forceshield CYCOM 200
+9567 forceshield UNDER 200
+9567 select FMCV
+9567 command DeployObject
+9627 killhouse Headquaters_House 3 YADYNA
+9687 forceshield CYCOM 200
+9687 forceshield UNDER 200
+9687 killhouse Headquaters_House 3 YADYNA
+9747 killhouse Headquaters_House 3 YADYNA
+9747 move MACHA 363 196
+9747 move GHTNK 363 196
+9747 move CYCOM 363 196
+9747 move UNDER 363 196
+9747 move HUNTR 363 196
+9747 move RAIL 363 196
+9747 move AHVYBOT 363 196
+9747 move AHVYBOT2 363 196
+9747 move FMCV 363 196
+9807 forceshield CYCOM 200
+9807 forceshield UNDER 200
+9867 select FMCV
+9867 command DeployObject
+9927 forceshield CYCOM 200
+9927 forceshield UNDER 200
+9987 killhouse Headquaters_House 3 YADYNA
+10047 forceshield CYCOM 200
+10047 forceshield UNDER 200
+10047 killhouse Headquaters_House 3 YADYNA
+10107 killhouse Headquaters_House 3 YADYNA
+10167 forceshield CYCOM 200
+10167 forceshield UNDER 200
+10167 killhouse Headquaters_House 3 YADYNA
+10167 select FMCV
+10167 command DeployObject
+10227 killhouse Headquaters_House 3 YADYNA
+10287 forceshield CYCOM 200
+10287 forceshield UNDER 200
+10377 strikeobj YABOLT 296 249 2 all
+10407 forceshield CYCOM 200
+10407 forceshield UNDER 200
+10467 select FMCV
+10467 command DeployObject
+10527 forceshield CYCOM 200
+10527 forceshield UNDER 200
+10647 forceshield CYCOM 200
+10647 forceshield UNDER 200
+10647 killhouse Headquaters_House 3 YADYNA
+10767 forceshield CYCOM 200
+10767 forceshield UNDER 200
+10767 killhouse Headquaters_House 3 YADYNA
+10767 select FMCV
+10767 command DeployObject
+10827 strikeobj YABOLT 296 249 2 all
+10887 forceshield CYCOM 200
+10887 forceshield UNDER 200
+10947 killhouse Headquaters_House 3 YADYNA
+11007 forceshield CYCOM 200
+11007 forceshield UNDER 200
+11067 killhouse Headquaters_House 3 YADYNA
+11067 select FMCV
+11067 command DeployObject
+11127 forceshield CYCOM 200
+11127 forceshield UNDER 200
+11127 killhouse Headquaters_House 3 YADYNA
+11187 killhouse Headquaters_House 3 YADYNA
+11247 forceshield CYCOM 200
+11247 forceshield UNDER 200
+11277 strikeobj YABOLT 296 249 2 all
+11367 forceshield CYCOM 200
+11367 forceshield UNDER 200
+11367 select FMCV
+11367 command DeployObject
+11487 forceshield CYCOM 200
+11487 forceshield UNDER 200
+11607 forceshield CYCOM 200
+11607 forceshield UNDER 200
+11667 select FMCV
+11667 command DeployObject
+11727 forceshield CYCOM 200
+11727 forceshield UNDER 200
+11727 strikeobj YABOLT 296 249 2 all
+11847 forceshield CYCOM 200
+11847 forceshield UNDER 200
+11967 forceshield CYCOM 200
+11967 forceshield UNDER 200
+11967 select FMCV
+11967 command DeployObject
+12027 produce FABARR
+12087 forceshield CYCOM 200
+12087 forceshield UNDER 200
+12087 killhouse Headquaters_House 3 YADYNA
+12147 place FATRAP
+12147 place FABARR
+12147 place FAREFN
+12177 strikeobj YABOLT 296 249 2 all
+12207 forceshield CYCOM 200
+12207 forceshield UNDER 200
+12207 produce FAREFN
+12327 forceshield CYCOM 200
+12327 forceshield UNDER 200
+12447 forceshield CYCOM 200
+12447 forceshield UNDER 200
+12507 place FATRAP
+12507 place FABARR
+12507 place FAREFN
+12507 place FABARR_D
+12567 forceshield CYCOM 200
+12567 forceshield UNDER 200
+12567 produce FATRAP
+12627 killhouse Headquaters_House 3 YADYNA
+12627 strikeobj YABOLT 296 249 2 all
+12687 forceshield CYCOM 200
+12687 forceshield UNDER 200
+12747 place FATRAP
+12747 place FABARR
+12747 place FAREFN
+12747 place FABARR_D
+12807 forceshield CYCOM 200
+12807 forceshield UNDER 200
+12807 produce FAWEAP
+12927 forceshield CYCOM 200
+12927 forceshield UNDER 200
+13047 forceshield CYCOM 200
+13047 forceshield UNDER 200
+13047 killhouse Headquaters_House 3 YADYNA
+13077 strikeobj YABOLT 296 249 2 all
+13167 forceshield CYCOM 200
+13167 forceshield UNDER 200
+13167 place FATRAP
+13167 place FABARR
+13167 place FAREFN
+13167 place FAWEAP
+13167 place FANANO
+13167 place FACYBR
+13167 place FACLDP
+13167 place FABARR_D
+13227 produce FACYBR
+13227 produce NMIN
+13287 forceshield CYCOM 200
+13287 forceshield UNDER 200
+13407 forceshield CYCOM 200
+13407 forceshield UNDER 200
+13407 killhouse Headquaters_House 3 YADYNA
+13467 killhouse Headquaters_House 3 YADYNA
+13527 forceshield CYCOM 200
+13527 forceshield UNDER 200
+13527 strikeobj YABOLT 296 249 2 all
+13587 killhouse Headquaters_House 3 YADYNA
+13587 place FATRAP
+13587 place FABARR
+13587 place FAREFN
+13587 place FAWEAP
+13587 place FANANO
+13587 place FACYBR
+13587 place FACLDP
+13587 place FABARR_D
+13647 forceshield CYCOM 200
+13647 forceshield UNDER 200
+13647 killhouse Headquaters_House 3 YADYNA
+13647 produce FAREFN
+13707 killhouse Headquaters_House 3 YADYNA
+13767 forceshield CYCOM 200
+13767 forceshield UNDER 200
+13767 killhouse Headquaters_House 3 YADYNA
+13887 forceshield CYCOM 200
+13887 forceshield UNDER 200
+13887 killhouse Headquaters_House 3 YADYNA
+13947 killhouse Headquaters_House 3 YADYNA
+13947 place FATRAP
+13947 place FABARR
+13947 place FAREFN
+13947 place FAWEAP
+13947 place FANANO
+13947 place FACYBR
+13947 place FACLDP
+13947 place FABARR_D
+13977 strikeobj YABOLT 296 249 2 all
+14007 forceshield CYCOM 200
+14007 forceshield UNDER 200
+14007 killhouse Headquaters_House 3 YADYNA
+14127 forceshield CYCOM 200
+14127 forceshield UNDER 200
+14247 forceshield CYCOM 200
+14247 forceshield UNDER 200
+14247 killhouse Headquaters_House 3 YADYNA
+14307 killhouse Headquaters_House 3 YADYNA
+14367 forceshield CYCOM 200
+14367 forceshield UNDER 200
+14367 killhouse Headquaters_House 3 YADYNA
+14427 killhouse Headquaters_House 3 YADYNA
+14427 strikeobj YABOLT 296 249 2 all
+14487 forceshield CYCOM 200
+14487 forceshield UNDER 200
+14607 forceshield CYCOM 200
+14607 forceshield UNDER 200
+14607 killhouse Headquaters_House 3 YADYNA
+14727 forceshield CYCOM 200
+14727 forceshield UNDER 200
+14787 killhouse Headquaters_House 3 YADYNA
+14847 forceshield CYCOM 200
+14847 forceshield UNDER 200
+14877 strikeobj YABOLT 296 249 2 all
+14967 forceshield CYCOM 200
+14967 forceshield UNDER 200
+14967 killhouse Headquaters_House 3 YADYNA
+15087 forceshield CYCOM 200
+15087 forceshield UNDER 200
+15207 forceshield CYCOM 200
+15207 forceshield UNDER 200
+15327 forceshield CYCOM 200
+15327 forceshield UNDER 200
+15327 strikeobj YABOLT 296 249 2 all
+15447 forceshield CYCOM 200
+15447 forceshield UNDER 200
+15567 forceshield CYCOM 200
+15567 forceshield UNDER 200
+15627 killhouse Headquaters_House 3 YADYNA
+15687 forceshield CYCOM 200
+15687 forceshield UNDER 200
+15687 killhouse Headquaters_House 3 YADYNA
+15747 killhouse Headquaters_House 3 YADYNA
+15777 strikeobj YABOLT 296 249 2 all
+15807 forceshield CYCOM 200
+15807 forceshield UNDER 200
+15807 killhouse Headquaters_House 3 YADYNA
+15867 killhouse Headquaters_House 3 YADYNA
+15927 forceshield CYCOM 200
+15927 forceshield UNDER 200
+16047 forceshield CYCOM 200
+16047 forceshield UNDER 200
+16167 forceshield CYCOM 200
+16167 forceshield UNDER 200
+16167 killhouse Headquaters_House 3 YADYNA
+16227 killhouse Headquaters_House 3 YADYNA
+16227 strikeobj YABOLT 296 249 2 all
+16287 forceshield CYCOM 200
+16287 forceshield UNDER 200
+16347 killhouse Headquaters_House 3 YADYNA
+16407 forceshield CYCOM 200
+16407 forceshield UNDER 200
+16407 killhouse Headquaters_House 3 YADYNA
+16497 move SSCORP 349 201
+16497 move AHVYBOT2 349 201
+16497 move AHVYBOT 349 201
+16497 move MEGA 349 201
+16497 move ARCH 349 201
+16497 move RAIL 349 201
+16497 move GHTNK 349 201
+16497 move MACHA 349 201
+16497 move CYCOM 349 201
+16497 move UNDER 349 201
+16497 move KINGS 349 201
+16497 move BANE_N 349 201
+16527 forceshield CYCOM 200
+16527 forceshield UNDER 200
+16527 killhouse Headquaters_House 3 YADYNA
+16587 killhouse Headquaters_House 3 YADYNA
+16647 forceshield CYCOM 200
+16647 forceshield UNDER 200
+16647 killhouse Headquaters_House 3 YADYNA
+16767 forceshield CYCOM 200
+16767 forceshield UNDER 200
+16767 killhouse Headquaters_House 3 YADYNA
+16827 killhouse Headquaters_House 3 YADYNA
+16887 forceshield CYCOM 200
+16887 forceshield UNDER 200
+16887 killhouse Headquaters_House 3 YADYNA
+16947 killhouse Headquaters_House 3 YADYNA
+17007 forceshield CYCOM 200
+17007 forceshield UNDER 200
+17007 killhouse RAHNHQ1_House 3 YADYNA
+17037 move SYNC_N 127 153
+17037 move NMIN 127 153
+17037 move BANE_N 127 153
+17037 move RAIL 127 153
+17037 move AHVYBOT 127 153
+17037 move AHVYBOT2 127 153
+17037 move PROME 127 153
+17037 move ARCH 127 153
+17037 move KINGS 127 153
+17037 move MACHA 127 153
+17037 move SSCORP 127 153
+17037 move MEGA 127 153
+17067 killhouse Headquaters_House 3 YADYNA
+17127 forceshield CYCOM 200
+17127 forceshield UNDER 200
+17127 killhouse RAHNHQ1_House 3 YADYNA
+17187 killhouse Headquaters_House 3 YADYNA
+17217 strikeobj NACLON 280 144 2 all
+17247 forceshield CYCOM 200
+17247 forceshield UNDER 200
+17367 forceshield CYCOM 200
+17367 forceshield UNDER 200
+17367 killhouse Headquaters_House 3 YADYNA
+17367 killhouse RAHNHQ1_House 3 YADYNA
+17427 killhouse Headquaters_House 3 YADYNA
+17427 killhouse RAHNHQ1_House 3 YADYNA
+17487 forceshield CYCOM 200
+17487 forceshield UNDER 200
+17487 killhouse Headquaters_House 3 YADYNA
+17487 killhouse Latin_House 3 YADYNA
+17547 killhouse Headquaters_House 3 YADYNA
+17547 killhouse Latin_House 3 YADYNA
+17607 forceshield CYCOM 200
+17607 forceshield UNDER 200
+17607 killhouse Headquaters_House 3 YADYNA
+17607 killhouse Latin_House 3 YADYNA
+17667 killhouse RAHNHQ1_House 3 YADYNA
+17667 strikeobj NACLON 280 144 2 all
+17727 forceshield CYCOM 200
+17727 forceshield UNDER 200
+17847 forceshield CYCOM 200
+17847 forceshield UNDER 200
+17847 killhouse Headquaters_House 3 YADYNA
+17847 strikeobj NACLON 276 144 2 all
+17907 killhouse Headquaters_House 3 YADYNA
+17907 killhouse Latin_House 3 YADYNA
+17967 forceshield CYCOM 200
+17967 forceshield UNDER 200
+17967 killhouse Latin_House 3 YADYNA
+18027 killhouse Latin_House 3 YADYNA
+18087 forceshield CYCOM 200
+18087 forceshield UNDER 200
+18117 strikeobj NACLON 280 141 2 all
+18147 killhouse Headquaters_House 3 YADYNA
+18207 forceshield CYCOM 200
+18207 forceshield UNDER 200
+18267 killhouse RAHNHQ1_House 3 YADYNA
+18327 forceshield CYCOM 200
+18327 forceshield UNDER 200
+18387 strikeobj NACLON 276 141 2 all
+18447 forceshield CYCOM 200
+18447 forceshield UNDER 200
+18567 forceshield CYCOM 200
+18567 forceshield UNDER 200
+18627 killhouse Latin_House 3 YADYNA
+18657 strikeobj NACLON 274 113 2 all
+18687 forceshield CYCOM 200
+18687 forceshield UNDER 200
+18687 killhouse Latin_House 3 YADYNA
+18747 killhouse Headquaters_House 3 YADYNA
+18807 forceshield CYCOM 200
+18807 forceshield UNDER 200
+18807 killhouse Headquaters_House 3 YADYNA
+18867 killhouse Headquaters_House 3 YADYNA
+18927 forceshield CYCOM 200
+18927 forceshield UNDER 200
+18987 killhouse Headquaters_House 3 YADYNA
+19047 forceshield CYCOM 200
+19047 forceshield UNDER 200
+19047 killhouse Headquaters_House 3 YADYNA
+19107 killhouse Headquaters_House 3 YADYNA
+19107 strikeobj NACLON 274 113 2 all
+19167 forceshield CYCOM 200
+19167 forceshield UNDER 200
+19167 killhouse Headquaters_House 3 YADYNA
+19287 forceshield CYCOM 200
+19287 forceshield UNDER 200
+19287 killhouse Headquaters_House 3 YADYNA
+19407 forceshield CYCOM 200
+19407 forceshield UNDER 200
+19407 killhouse Headquaters_House 3 YADYNA
+19467 killhouse Headquaters_House 3 YADYNA
+19467 strikeobj NACLON 274 109 2 all
+19527 forceshield CYCOM 200
+19527 forceshield UNDER 200
+19527 killhouse Headquaters_House 3 YADYNA
+19527 killhouse Latin_House 3 YADYNA
+19587 killhouse Headquaters_House 3 YADYNA
+19587 killhouse Latin_House 3 YADYNA
+19647 forceshield CYCOM 200
+19647 forceshield UNDER 200
+19707 killhouse Headquaters_House 3 YADYNA
+19707 killhouse Latin_House 3 YADYNA
+19737 strikeobj NACLON 274 106 2 all
+19767 forceshield CYCOM 200
+19767 forceshield UNDER 200
+19767 killhouse Headquaters_House 3 YADYNA
+19767 killhouse Latin_House 3 YADYNA
+19827 killhouse Headquaters_House 3 YADYNA
+19827 strikeobj NAPSYB 122 164 2 all
+19887 forceshield CYCOM 200
+19887 forceshield UNDER 200
+19887 killhouse Headquaters_House 3 YADYNA
+19887 killhouse Latin_House 3 YADYNA
+19947 killhouse Headquaters_House 3 YADYNA
+20007 forceshield CYCOM 200
+20007 forceshield UNDER 200
+20007 killhouse Headquaters_House 3 YADYNA
+20067 killhouse Headquaters_House 3 YADYNA
+20127 forceshield CYCOM 200
+20127 forceshield UNDER 200
+20127 killhouse Headquaters_House 3 YADYNA
+20187 killhouse Headquaters_House 3 YADYNA
+20247 forceshield CYCOM 200
+20247 forceshield UNDER 200
+20247 killhouse Headquaters_House 3 YADYNA
+20277 strikeobj NAPSYB 122 164 2 all
+20307 killhouse Headquaters_House 3 YADYNA
+20367 forceshield CYCOM 200
+20367 forceshield UNDER 200
+20367 killhouse Headquaters_House 3 YADYNA
+20427 killhouse Latin_House 3 YADYNA
+20487 forceshield CYCOM 200
+20487 forceshield UNDER 200
+20487 killhouse Headquaters_House 3 YADYNA
+20487 killhouse Latin_House 3 YADYNA
+20547 killhouse Headquaters_House 3 YADYNA
+20607 forceshield CYCOM 200
+20607 forceshield UNDER 200
+20607 killhouse Headquaters_House 3 YADYNA
+20607 killhouse Latin_House 3 YADYNA
+20667 killhouse Headquaters_House 3 YADYNA
+20667 killhouse Latin_House 3 YADYNA
+20727 forceshield CYCOM 200
+20727 forceshield UNDER 200
+20727 killhouse Headquaters_House 3 YADYNA
+20727 strikeobj NAPSYB 122 164 2 all
+20847 forceshield CYCOM 200
+20847 forceshield UNDER 200
+20847 killhouse Latin_House 3 YADYNA
+20907 killhouse Latin_House 3 YADYNA
+20967 forceshield CYCOM 200
+20967 forceshield UNDER 200
+21087 forceshield CYCOM 200
+21087 forceshield UNDER 200
+21087 killhouse Headquaters_House 3 YADYNA
+21147 killhouse Headquaters_House 3 YADYNA
+21177 strikeobj NAPSYB 122 164 2 all
+21207 forceshield CYCOM 200
+21207 forceshield UNDER 200
+21207 killhouse Headquaters_House 3 YADYNA
+21267 killhouse Headquaters_House 3 YADYNA
+21327 forceshield CYCOM 200
+21327 forceshield UNDER 200
+21327 killhouse Headquaters_House 3 YADYNA
+21327 killhouse Latin_House 3 YADYNA
+21387 killhouse Headquaters_House 3 YADYNA
+21387 killhouse Latin_House 3 YADYNA
+21447 forceshield CYCOM 200
+21447 forceshield UNDER 200
+21507 killhouse Latin_House 3 YADYNA
+21567 forceshield CYCOM 200
+21567 forceshield UNDER 200
+21567 killhouse Latin_House 3 YADYNA
+21627 killhouse Latin_House 3 YADYNA
+21627 strikeobj NAPSYB 122 164 2 all
+21687 forceshield CYCOM 200
+21687 forceshield UNDER 200
+21687 killhouse Latin_House 3 YADYNA
+21807 forceshield CYCOM 200
+21807 forceshield UNDER 200
+21927 forceshield CYCOM 200
+21927 forceshield UNDER 200
+21927 killhouse Headquaters_House 3 YADYNA
+21987 killhouse Latin_House 3 YADYNA
+22047 forceshield CYCOM 200
+22047 forceshield UNDER 200
+22077 strikeobj NAPSYB 122 164 2 all
+22107 killhouse Latin_House 3 YADYNA
+22167 forceshield CYCOM 200
+22167 forceshield UNDER 200
+22167 killhouse Latin_House 3 YADYNA
+22227 killhouse Headquaters_House 3 YADYNA
+22227 killhouse Latin_House 3 YADYNA
+22287 forceshield CYCOM 200
+22287 forceshield UNDER 200
+22287 killhouse Latin_House 3 YADYNA
+22347 killhouse Headquaters_House 3 YADYNA
+22347 killhouse Latin_House 3 YADYNA
+22407 forceshield CYCOM 200
+22407 forceshield UNDER 200
+22407 killhouse Latin_House 3 YADYNA
+22467 killhouse Headquaters_House 3 YADYNA
+22527 forceshield CYCOM 200
+22527 forceshield UNDER 200
+22527 killhouse Headquaters_House 3 YADYNA
+22527 strikeobj NAPSYB 122 164 2 all
+22617 strikeobj NAPSYA 154 78 2 all
+22647 forceshield CYCOM 200
+22647 forceshield UNDER 200
+22767 forceshield CYCOM 200
+22767 forceshield UNDER 200
+22767 killhouse Headquaters_House 3 YADYNA
+22767 killhouse Latin_House 3 YADYNA
+22827 killhouse Latin_House 3 YADYNA
+22887 forceshield CYCOM 200
+22887 forceshield UNDER 200
+23007 forceshield CYCOM 200
+23007 forceshield UNDER 200
+23067 produce FENGINEER
+23127 forceshield CYCOM 200
+23127 forceshield UNDER 200
+23127 killhouse Latin_House 3 YADYNA
+23187 killhouse Latin_House 3 YADYNA
+23247 forceshield CYCOM 200
+23247 forceshield UNDER 200
+23247 killhouse Latin_House 3 YADYNA
+23337 move RAIL 211 262
+23337 move KINGS 211 262
+23337 move BANE_N 211 262
+23337 move AHVYBOT2 211 262
+23337 move AHVYBOT 211 262
+23337 move MACHA 211 262
+23337 move ARCH 211 262
+23337 move MEGA 211 262
+23367 forceshield CYCOM 200
+23367 forceshield UNDER 200
+23487 forceshield CYCOM 200
+23487 forceshield UNDER 200
+23487 killhouse Latin_House 3 YADYNA
+23607 forceshield CYCOM 200
+23607 forceshield UNDER 200
+23667 killhouse Latin_House 3 YADYNA
+23727 forceshield CYCOM 200
+23727 forceshield UNDER 200
+23727 killhouse Latin_House 3 YADYNA
+23847 forceshield CYCOM 200
+23847 forceshield UNDER 200
+23907 killhouse Headquaters_House 3 YADYNA
+23907 killhouse Latin_House 3 YADYNA
+23967 forceshield CYCOM 200
+23967 forceshield UNDER 200
+23967 killhouse Latin_House 3 YADYNA
+24027 killhouse Latin_House 3 YADYNA
+24087 forceshield CYCOM 200
+24087 forceshield UNDER 200
+24087 killhouse Latin_House 3 YADYNA
+24147 killhouse Latin_House 3 YADYNA
+24207 forceshield CYCOM 200
+24207 forceshield UNDER 200
+24267 killhouse Headquaters_House 3 YADYNA
+24267 killhouse Latin_House 3 YADYNA
+24327 forceshield CYCOM 200
+24327 forceshield UNDER 200
+24327 killhouse Headquaters_House 3 YADYNA
+24327 killhouse RAHNHQ1_House 3 YADYNA
+24447 forceshield CYCOM 200
+24447 forceshield UNDER 200
+24567 forceshield CYCOM 200
+24567 forceshield UNDER 200
+24567 killhouse Latin_House 3 YADYNA
+24627 killhouse Headquaters_House 3 YADYNA
+24627 killhouse Latin_House 3 YADYNA
+24687 forceshield CYCOM 200
+24687 forceshield UNDER 200
+24687 killhouse Latin_House 3 YADYNA
+24807 forceshield CYCOM 200
+24807 forceshield UNDER 200
+24927 forceshield CYCOM 200
+24927 forceshield UNDER 200
+24927 killhouse Latin_House 3 YADYNA
+24987 killhouse Latin_House 3 YADYNA
+25047 forceshield CYCOM 200
+25047 forceshield UNDER 200
+25107 killhouse Latin_House 3 YADYNA
+25167 forceshield CYCOM 200
+25167 forceshield UNDER 200
+25167 killhouse Headquaters_House 3 YADYNA
+25227 killhouse Headquaters_House 3 YADYNA
+25287 forceshield CYCOM 200
+25287 forceshield UNDER 200
+25407 forceshield CYCOM 200
+25407 forceshield UNDER 200
+25407 killhouse Headquaters_House 3 YADYNA
+25467 killhouse Latin_House 3 YADYNA
+25527 forceshield CYCOM 200
+25527 forceshield UNDER 200
+25527 killhouse Latin_House 3 YADYNA
+25587 killhouse Latin_House 3 YADYNA
+25647 forceshield CYCOM 200
+25647 forceshield UNDER 200
+25647 killhouse Headquaters_House 3 YADYNA
+25767 forceshield CYCOM 200
+25767 forceshield UNDER 200
+25827 killhouse Latin_House 3 YADYNA
+25887 forceshield CYCOM 200
+25887 forceshield UNDER 200
+25887 killhouse Latin_House 3 YADYNA
+25947 killhouse Latin_House 3 YADYNA
+26007 forceshield CYCOM 200
+26007 forceshield UNDER 200
+26007 killhouse Latin_House 3 YADYNA
+26127 forceshield CYCOM 200
+26127 forceshield UNDER 200
+26187 killhouse Headquaters_House 3 YADYNA
+26247 forceshield CYCOM 200
+26247 forceshield UNDER 200
+26367 forceshield CYCOM 200
+26367 forceshield UNDER 200
+26367 killhouse Latin_House 3 YADYNA
+26427 killhouse Headquaters_House 3 YADYNA
+26427 killhouse Latin_House 3 YADYNA
+26487 forceshield CYCOM 200
+26487 forceshield UNDER 200
+26487 killhouse Latin_House 3 YADYNA
+26607 forceshield CYCOM 200
+26607 forceshield UNDER 200
+26607 killhouse Headquaters_House 3 YADYNA
+26727 forceshield CYCOM 200
+26727 forceshield UNDER 200
+26727 killhouse Latin_House 3 YADYNA
+26787 killhouse Headquaters_House 3 YADYNA
+26847 forceshield CYCOM 200
+26847 forceshield UNDER 200
+26847 killhouse Headquaters_House 3 YADYNA
+26967 forceshield CYCOM 200
+26967 forceshield UNDER 200
+26967 killhouse Latin_House 3 YADYNA
+27027 killhouse Headquaters_House 3 YADYNA
+27027 killhouse Latin_House 3 YADYNA
+27087 forceshield CYCOM 200
+27087 forceshield UNDER 200
+27087 killhouse Latin_House 3 YADYNA
+27207 forceshield CYCOM 200
+27207 forceshield UNDER 200
+27267 killhouse Latin_House 3 YADYNA
+27327 forceshield CYCOM 200
+27327 forceshield UNDER 200
+27327 killhouse Latin_House 3 YADYNA
+27387 killhouse Headquaters_House 3 YADYNA
+27387 killhouse Latin_House 3 YADYNA
+27387 capture FENGINEER 211 262 1
+27447 forceshield CYCOM 200
+27447 forceshield UNDER 200
+27447 killhouse Latin_House 3 YADYNA
+27507 killhouse Headquaters_House 3 YADYNA
+27567 forceshield CYCOM 200
+27567 forceshield UNDER 200
+27627 killhouse Latin_House 3 YADYNA
+27687 forceshield CYCOM 200
+27687 forceshield UNDER 200
+27747 killhouse Latin_House 3 YADYNA
+27807 forceshield CYCOM 200
+27807 forceshield UNDER 200
+27807 killhouse Latin_House 3 YADYNA
+27867 killhouse Headquaters_House 3 YADYNA
+27927 forceshield CYCOM 200
+27927 forceshield UNDER 200
+27927 killhouse Headquaters_House 3 YADYNA
+28017 move PROME 227 49
+28017 move SSCORP 227 49
+28017 move SYNC_N 227 49
+28017 move UNDER 227 49
+28017 move CYCOM 227 49
+28017 move RAIL 227 49
+28017 move BANE_N 227 49
+28017 move KINGS 227 49
+28017 move NMIN 227 49
+28017 move FENGINEER 227 49
+28017 move ARCH 227 49
+28017 move AHVYBOT2 227 49
+28047 forceshield CYCOM 200
+28047 forceshield UNDER 200
+28107 killhouse Latin_House 3 YADYNA
+28167 forceshield CYCOM 200
+28167 forceshield UNDER 200
+28167 killhouse Latin_House 3 YADYNA
+28227 killhouse Headquaters_House 3 YADYNA
+28227 killhouse Latin_House 3 YADYNA
+28287 forceshield CYCOM 200
+28287 forceshield UNDER 200
+28287 killhouse Latin_House 3 YADYNA
+28347 killhouse Latin_House 3 YADYNA
+28407 forceshield CYCOM 200
+28407 forceshield UNDER 200
+28407 killhouse Headquaters_House 3 YADYNA
+28467 killhouse Headquaters_House 3 YADYNA
+28527 forceshield CYCOM 200
+28527 forceshield UNDER 200
+28527 killhouse Latin_House 3 YADYNA
+28587 killhouse Headquaters_House 3 YADYNA
+28587 killhouse Latin_House 3 YADYNA
+28647 forceshield CYCOM 200
+28647 forceshield UNDER 200
+28647 killhouse Latin_House 3 YADYNA
+28707 killhouse Latin_House 3 YADYNA
+28767 forceshield CYCOM 200
+28767 forceshield UNDER 200
+28767 killhouse Headquaters_House 3 YADYNA
+28827 killhouse Headquaters_House 3 YADYNA
+28887 forceshield CYCOM 200
+28887 forceshield UNDER 200
+28887 killhouse Headquaters_House 3 YADYNA
+28947 killhouse Headquaters_House 3 YADYNA
+29007 forceshield CYCOM 200
+29007 forceshield UNDER 200
+29007 killhouse Headquaters_House 3 YADYNA
+29067 killhouse Headquaters_House 3 YADYNA
+29067 killhouse Latin_House 3 YADYNA
+29127 forceshield CYCOM 200
+29127 forceshield UNDER 200
+29127 killhouse Headquaters_House 3 YADYNA
+29127 killhouse Latin_House 3 YADYNA
+29187 killhouse Headquaters_House 3 YADYNA
+29187 killhouse Latin_House 3 YADYNA
+29247 forceshield CYCOM 200
+29247 forceshield UNDER 200
+29307 killhouse Headquaters_House 3 YADYNA
+29367 forceshield CYCOM 200
+29367 forceshield UNDER 200
+29367 killhouse Headquaters_House 3 YADYNA
+29427 killhouse Headquaters_House 3 YADYNA
+29427 killhouse Latin_House 3 YADYNA
+29487 forceshield CYCOM 200
+29487 forceshield UNDER 200
+29487 killhouse Headquaters_House 3 YADYNA
+29487 killhouse Latin_House 3 YADYNA
+29547 killhouse Latin_House 3 YADYNA
+29547 move SSCORP 239 96
+29547 move BANE_N 239 96
+29547 move RAIL 239 96
+29547 move SYNC_N 239 96
+29547 move UNDER 239 96
+29547 move KINGS 239 96
+29547 move PROME 239 96
+29547 move CYCOM 239 96
+29547 move ARCH 239 96
+29547 move AHVYBOT2 239 96
+29547 move NMIN 239 96
+29547 move MEGA 239 96
+29607 forceshield CYCOM 200
+29607 forceshield UNDER 200
+29607 killhouse Latin_House 3 YADYNA
+29727 forceshield CYCOM 200
+29727 forceshield UNDER 200
+29847 forceshield CYCOM 200
+29847 forceshield UNDER 200
+29907 killhouse Headquaters_House 3 YADYNA
+29967 forceshield CYCOM 200
+29967 forceshield UNDER 200
+29967 killhouse Latin_House 3 YADYNA
+30027 killhouse Headquaters_House 3 YADYNA
+30027 killhouse Latin_House 3 YADYNA
+30087 forceshield CYCOM 200
+30087 forceshield UNDER 200
+30087 killhouse Latin_House 3 YADYNA
+30147 killhouse Headquaters_House 3 YADYNA
+30147 killhouse Latin_House 3 YADYNA
+30207 forceshield CYCOM 200
+30207 forceshield UNDER 200
+30327 forceshield CYCOM 200
+30327 forceshield UNDER 200
+30327 killhouse Latin_House 3 YADYNA
+30357 move AHVYBOT 169 214
+30357 move AHVYBOT2 169 214
+30357 move KINGS 169 214
+30357 move RAIL 169 214
+30357 move MACHA 169 214
+30357 move ARCH 169 214
+30357 move NMIN 169 214
+30357 move FENGINEER 169 214
+30357 move MEGA 169 214
+30357 move BANE_N 169 214
+30357 move SSCORP 169 214
+30357 move SYNC_N 169 214
+30387 killhouse Latin_House 3 YADYNA
+30447 forceshield CYCOM 200
+30447 forceshield UNDER 200
+30447 killhouse Latin_House 3 YADYNA
+30507 killhouse Headquaters_House 3 YADYNA
+30507 killhouse Latin_House 3 YADYNA
+30567 forceshield CYCOM 200
+30567 forceshield UNDER 200
+30567 killhouse Headquaters_House 3 YADYNA
+30627 killhouse Headquaters_House 3 YADYNA
+30687 forceshield CYCOM 200
+30687 forceshield UNDER 200
+30807 forceshield CYCOM 200
+30807 forceshield UNDER 200
+30867 killhouse Latin_House 3 YADYNA
+30927 forceshield CYCOM 200
+30927 forceshield UNDER 200
+30927 killhouse Latin_House 3 YADYNA
+30987 killhouse Latin_House 3 YADYNA
+31047 forceshield CYCOM 200
+31047 forceshield UNDER 200
+31167 forceshield CYCOM 200
+31167 forceshield UNDER 200
+31227 killhouse Latin_House 3 YADYNA
+31287 forceshield CYCOM 200
+31287 forceshield UNDER 200
+31287 killhouse Latin_House 3 YADYNA
+31347 killhouse Headquaters_House 3 YADYNA
+31407 forceshield CYCOM 200
+31407 forceshield UNDER 200
+31527 forceshield CYCOM 200
+31527 forceshield UNDER 200
+31647 forceshield CYCOM 200
+31647 forceshield UNDER 200
+31707 killhouse Headquaters_House 3 YADYNA
+31767 forceshield CYCOM 200
+31767 forceshield UNDER 200
+31767 killhouse Latin_House 3 YADYNA
+31827 killhouse Latin_House 3 YADYNA
+31887 forceshield CYCOM 200
+31887 forceshield UNDER 200
+31887 killhouse Headquaters_House 3 YADYNA
+31887 killhouse Latin_House 3 YADYNA
+32007 forceshield CYCOM 200
+32007 forceshield UNDER 200
+32007 killhouse Headquaters_House 3 YADYNA
+32127 forceshield CYCOM 200
+32127 forceshield UNDER 200
+32127 killhouse Headquaters_House 3 YADYNA
+32127 killhouse Latin_House 3 YADYNA
+32187 killhouse Latin_House 3 YADYNA
+32247 forceshield CYCOM 200
+32247 forceshield UNDER 200
+32367 forceshield CYCOM 200
+32367 forceshield UNDER 200
+32427 killhouse Latin_House 3 YADYNA
+32487 forceshield CYCOM 200
+32487 forceshield UNDER 200
+32487 killhouse Latin_House 3 YADYNA
+32607 forceshield CYCOM 200
+32607 forceshield UNDER 200
+32607 capture FENGINEER 211 262 1
+32667 killhouse Latin_House 3 YADYNA
+32727 forceshield CYCOM 200
+32727 forceshield UNDER 200
+32727 killhouse Latin_House 3 YADYNA
+32787 killhouse Latin_House 3 YADYNA
+32847 forceshield CYCOM 200
+32847 forceshield UNDER 200
+32967 forceshield CYCOM 200
+32967 forceshield UNDER 200
+33027 killhouse Latin_House 3 YADYNA
+33087 forceshield CYCOM 200
+33087 forceshield UNDER 200
+33087 killhouse Latin_House 3 YADYNA
+33207 forceshield CYCOM 200
+33207 forceshield UNDER 200
+33237 move MEGA 298 145
+33237 move AHVYBOT 298 145
+33237 move MACHA 298 145
+33237 move BANE_N 298 145
+33237 move RAIL 298 145
+33237 move PROME 298 145
+33237 move CYCOM 298 145
+33237 move UNDER 298 145
+33237 move KINGS 298 145
+33237 move ARCH 298 145
+33237 move AHVYBOT2 298 145
+33237 move SSCORP 298 145
+33267 killhouse Headquaters_House 3 YADYNA
+33327 forceshield CYCOM 200
+33327 forceshield UNDER 200
+33327 killhouse Headquaters_House 3 YADYNA
+33447 forceshield CYCOM 200
+33447 forceshield UNDER 200
+33507 move MACHA 327 217
+33507 move AHVYBOT 327 217
+33507 move MEGA 327 217
+33507 move NMIN 327 217
+33507 move SYNC_N 327 217
+33507 move AHVYBOT2 327 217
+33507 move SSCORP 327 217
+33507 move KINGS 327 217
+33507 move CYCOM 327 217
+33507 move UNDER 327 217
+33507 move BANE_N 327 217
+33507 move RAIL 327 217
+33567 forceshield CYCOM 200
+33567 forceshield UNDER 200
+33567 killhouse Latin_House 3 YADYNA
+33627 killhouse Headquaters_House 3 YADYNA
+33627 killhouse Latin_House 3 YADYNA
+33687 forceshield CYCOM 200
+33687 forceshield UNDER 200
+33687 killhouse Latin_House 3 YADYNA
+33807 forceshield CYCOM 200
+33807 forceshield UNDER 200
+33927 forceshield CYCOM 200
+33927 forceshield UNDER 200
+33927 killhouse Latin_House 3 YADYNA
+33987 killhouse Latin_House 3 YADYNA
+34047 forceshield CYCOM 200
+34047 forceshield UNDER 200
+34167 forceshield CYCOM 200
+34167 forceshield UNDER 200
+34227 killhouse Latin_House 3 YADYNA
+34287 forceshield CYCOM 200
+34287 forceshield UNDER 200
+34287 killhouse Latin_House 3 YADYNA
+34347 killhouse Latin_House 3 YADYNA
+34407 forceshield CYCOM 200
+34407 forceshield UNDER 200
+34467 killhouse Latin_House 3 YADYNA
+34527 forceshield CYCOM 200
+34527 forceshield UNDER 200
+34527 killhouse Latin_House 3 YADYNA
+34587 killhouse Latin_House 3 YADYNA
+34647 forceshield CYCOM 200
+34647 forceshield UNDER 200
+34707 killhouse Headquaters_House 3 YADYNA
+34767 forceshield CYCOM 200
+34767 forceshield UNDER 200
+34827 killhouse Latin_House 3 YADYNA
+34887 forceshield CYCOM 200
+34887 forceshield UNDER 200
+34887 killhouse Latin_House 3 YADYNA
+35007 forceshield CYCOM 200
+35007 forceshield UNDER 200
+35067 killhouse Headquaters_House 3 YADYNA
+35127 forceshield CYCOM 200
+35127 forceshield UNDER 200
+35247 forceshield CYCOM 200
+35247 forceshield UNDER 200
+35367 forceshield CYCOM 200
+35367 forceshield UNDER 200
+35367 killhouse Latin_House 3 YADYNA
+35427 killhouse Latin_House 3 YADYNA
+35487 forceshield CYCOM 200
+35487 forceshield UNDER 200
+35487 killhouse Latin_House 3 YADYNA
+35607 forceshield CYCOM 200
+35607 forceshield UNDER 200
+35727 forceshield CYCOM 200
+35727 forceshield UNDER 200
+35727 killhouse Latin_House 3 YADYNA
+35787 killhouse Latin_House 3 YADYNA
+35847 forceshield CYCOM 200
+35847 forceshield UNDER 200
+35847 killhouse Headquaters_House 3 YADYNA
+35937 move MACHA 328 217
+35937 move MEGA 328 217
+35937 move CYCOM 328 217
+35937 move UNDER 328 217
+35937 move KINGS 328 217
+35937 move RAIL 328 217
+35937 move BANE_N 328 217
+35937 move AHVYBOT 328 217
+35937 move ARCH 328 217
+35937 move PROME 328 217
+35937 move NMIN 328 217
+35937 move SSCORP 328 217
+35967 forceshield CYCOM 200
+35967 forceshield UNDER 200
+35967 killhouse Headquaters_House 3 YADYNA
+36027 killhouse Headquaters_House 3 YADYNA
+36087 forceshield CYCOM 200
+36087 forceshield UNDER 200
+36147 killhouse Latin_House 3 YADYNA
+36207 forceshield CYCOM 200
+36207 forceshield UNDER 200
+36207 killhouse Latin_House 3 YADYNA
+36267 killhouse Latin_House 3 YADYNA
+36327 forceshield CYCOM 200
+36327 forceshield UNDER 200
+36327 killhouse Latin_House 3 YADYNA
+36387 killhouse Latin_House 3 YADYNA
+36447 forceshield CYCOM 200
+36447 forceshield UNDER 200
+36507 killhouse Latin_House 3 YADYNA
+36567 forceshield CYCOM 200
+36567 forceshield UNDER 200
+36567 killhouse Latin_House 3 YADYNA
+36627 killhouse Latin_House 3 YADYNA
+36687 forceshield CYCOM 200
+36687 forceshield UNDER 200
+36687 killhouse Latin_House 3 YADYNA
+36747 killhouse Latin_House 3 YADYNA
+36807 forceshield CYCOM 200
+36807 forceshield UNDER 200
+36867 killhouse Latin_House 3 YADYNA
+36927 forceshield CYCOM 200
+36927 forceshield UNDER 200
+36927 killhouse Latin_House 3 YADYNA
+36987 killhouse Latin_House 3 YADYNA
+37047 forceshield CYCOM 200
+37047 forceshield UNDER 200
+37047 killhouse Latin_House 3 YADYNA
+37107 killhouse Latin_House 3 YADYNA
+37167 forceshield CYCOM 200
+37167 forceshield UNDER 200
+37167 killhouse Latin_House 3 YADYNA
+37197 clickon CYCOM 211 262
+37197 clickon UNDER 211 262
+37197 clickon RAIL 211 262
+37287 forceshield CYCOM 200
+37287 forceshield UNDER 200
+37407 forceshield CYCOM 200
+37407 forceshield UNDER 200
+37407 killhouse Headquaters_House 3 YADYNA
+37527 forceshield CYCOM 200
+37527 forceshield UNDER 200
+37527 killhouse Latin_House 3 YADYNA
+37587 killhouse Latin_House 3 YADYNA
+37647 forceshield CYCOM 200
+37647 forceshield UNDER 200
+37647 killhouse Latin_House 3 YADYNA
+37767 forceshield CYCOM 200
+37767 forceshield UNDER 200
+37827 move MEGA 214 225
+37827 move CYCOM 214 225
+37827 move MACHA 214 225
+37827 move UNDER 214 225
+37827 move AHVYBOT 214 225
+37827 move SYNC_N 214 225
+37827 move KINGS 214 225
+37827 move RAIL 214 225
+37827 move NMIN 214 225
+37827 move BANE_N 214 225
+37827 move SSCORP 214 225
+37827 move PROME 214 225
+37887 forceshield CYCOM 200
+37887 forceshield UNDER 200
+37947 killhouse Latin_House 3 YADYNA
+38007 forceshield CYCOM 200
+38007 forceshield UNDER 200
+38007 killhouse Latin_House 3 YADYNA
+38067 killhouse Headquaters_House 3 YADYNA
+38067 killhouse Latin_House 3 YADYNA
+38127 forceshield CYCOM 200
+38127 forceshield UNDER 200
+38127 killhouse Headquaters_House 3 YADYNA
+38247 forceshield CYCOM 200
+38247 forceshield UNDER 200
+38307 killhouse Headquaters_House 3 YADYNA
+38367 forceshield CYCOM 200
+38367 forceshield UNDER 200
+38427 killhouse Latin_House 3 YADYNA
+38457 strikeobj NAPSYA 322 244 2 all
+38487 forceshield CYCOM 200
+38487 forceshield UNDER 200
+38487 killhouse Headquaters_House 3 YADYNA
+38487 killhouse Latin_House 3 YADYNA
+38607 forceshield CYCOM 200
+38607 forceshield UNDER 200
+38667 killhouse Headquaters_House 3 YADYNA
+38727 forceshield CYCOM 200
+38727 forceshield UNDER 200
+38727 killhouse Headquaters_House 3 YADYNA
+38847 forceshield CYCOM 200
+38847 forceshield UNDER 200
+38907 strikeobj NAPSYA 322 244 2 all
+38967 forceshield CYCOM 200
+38967 forceshield UNDER 200
+38967 killhouse Latin_House 3 YADYNA
+39087 forceshield CYCOM 200
+39087 forceshield UNDER 200
+39207 forceshield CYCOM 200
+39207 forceshield UNDER 200
+39267 move SYNC_N 170 139
+39267 move NMIN 170 139
+39267 move FENGINEER 170 139
+39267 move MACHA 170 139
+39267 move AHVYBOT 170 139
+39267 move CYCOM 170 139
+39267 move MEGA 170 139
+39267 move UNDER 170 139
+39267 move RAIL 170 139
+39267 move BANE_N 170 139
+39267 move PROME 170 139
+39267 move KINGS 170 139
+39327 forceshield CYCOM 200
+39327 forceshield UNDER 200
+39327 killhouse Latin_House 3 YADYNA
+39387 killhouse Latin_House 3 YADYNA
+39447 forceshield CYCOM 200
+39447 forceshield UNDER 200
+39507 killhouse RAHNHQ1_House 3 YADYNA
+39567 forceshield CYCOM 200
+39567 forceshield UNDER 200
+39687 forceshield CYCOM 200
+39687 forceshield UNDER 200
+39807 forceshield CYCOM 200
+39807 forceshield UNDER 200
+39867 killhouse Latin_House 3 YADYNA
+39927 forceshield CYCOM 200
+39927 forceshield UNDER 200
+40047 forceshield CYCOM 200
+40047 forceshield UNDER 200
+40107 killhouse Headquaters_House 3 YADYNA
+40107 killhouse RAHNHQ1_House 3 YADYNA
+40167 forceshield CYCOM 200
+40167 forceshield UNDER 200
+40227 killhouse Latin_House 3 YADYNA
+40257 move SYNC_N 210 198
+40257 move RAIL 210 198
+40257 move SSCORP 210 198
+40257 move BANE_N 210 198
+40257 move MACHA 210 198
+40257 move PROME 210 198
+40257 move AHVYBOT 210 198
+40257 move AHVYBOT2 210 198
+40257 move ARCH 210 198
+40257 move CYCOM 210 198
+40257 move MEGA 210 198
+40257 move UNDER 210 198
+40287 forceshield CYCOM 200
+40287 forceshield UNDER 200
+40287 killhouse Latin_House 3 YADYNA
+40347 killhouse Headquaters_House 3 YADYNA
+40407 forceshield CYCOM 200
+40407 forceshield UNDER 200
+40407 killhouse Headquaters_House 3 YADYNA
+40467 killhouse Headquaters_House 3 YADYNA
+40527 forceshield CYCOM 200
+40527 forceshield UNDER 200
+40647 forceshield CYCOM 200
+40647 forceshield UNDER 200
+40767 forceshield CYCOM 200
+40767 forceshield UNDER 200
+40767 killhouse Latin_House 3 YADYNA
+40887 forceshield CYCOM 200
+40887 forceshield UNDER 200
+41007 forceshield CYCOM 200
+41007 forceshield UNDER 200
+41067 killhouse Headquaters_House 3 YADYNA
+41127 forceshield CYCOM 200
+41127 forceshield UNDER 200
+41127 killhouse Latin_House 3 YADYNA
+41187 killhouse Latin_House 3 YADYNA
+41247 forceshield CYCOM 200
+41247 forceshield UNDER 200
+41367 forceshield CYCOM 200
+41367 forceshield UNDER 200
+41367 killhouse Headquaters_House 3 YADYNA
+41367 killhouse Latin_House 3 YADYNA
+41427 killhouse Headquaters_House 3 YADYNA
+41427 killhouse Latin_House 3 YADYNA
+41487 forceshield CYCOM 200
+41487 forceshield UNDER 200
+41487 killhouse Latin_House 3 YADYNA
+41607 forceshield CYCOM 200
+41607 forceshield UNDER 200
+41667 killhouse Latin_House 3 YADYNA
+41727 forceshield CYCOM 200
+41727 forceshield UNDER 200
+41847 forceshield CYCOM 200
+41847 forceshield UNDER 200
+41967 forceshield CYCOM 200
+41967 forceshield UNDER 200
+42027 killhouse Latin_House 3 YADYNA
+42087 forceshield CYCOM 200
+42087 forceshield UNDER 200
+42087 killhouse Latin_House 3 YADYNA
+42147 killhouse Latin_House 3 YADYNA
+42207 forceshield CYCOM 200
+42207 forceshield UNDER 200
+42207 killhouse Latin_House 3 YADYNA
+42267 killhouse Latin_House 3 YADYNA
+42327 forceshield CYCOM 200
+42327 forceshield UNDER 200
+42447 forceshield CYCOM 200
+42447 forceshield UNDER 200
+42567 forceshield CYCOM 200
+42567 forceshield UNDER 200
+42567 killhouse Latin_House 3 YADYNA
+42627 killhouse Headquaters_House 3 YADYNA
+42687 forceshield CYCOM 200
+42687 forceshield UNDER 200
+42747 killhouse RAHNHQ1_House 3 YADYNA
+42777 enter AHVYBOT 212 197 within 6
+42777 enter SSCORP 212 197 within 6
+42807 enter PROME 212 197 within 6
+42807 forceshield CYCOM 200
+42807 forceshield UNDER 200
+42807 killhouse Headquaters_House 3 YADYNA
+42837 enter SYNC_N 212 197 within 6
+42837 enter RAIL 212 197 within 6
+42867 enter NMIN 212 197 within 6
+42897 enter MACHA 212 197 within 6
+42897 enter GHTNK 212 197 within 6
+42927 enter ARCH 212 197 within 6
+42927 forceshield CYCOM 200
+42927 forceshield UNDER 200
+42927 killhouse Latin_House 3 YADYNA
+42987 killhouse Latin_House 3 YADYNA
+43047 forceshield CYCOM 200
+43047 forceshield UNDER 200
+43047 killhouse Latin_House 3 YADYNA
+43077 enter AHVYBOT 212 197 within 6
+43077 enter SSCORP 212 197 within 6
+43107 enter PROME 212 197 within 6
+43107 killhouse Latin_House 3 YADYNA
+43137 enter SYNC_N 212 197 within 6
+43137 enter RAIL 212 197 within 6
+43167 enter NMIN 212 197 within 6
+43167 forceshield CYCOM 200
+43167 forceshield UNDER 200
+43167 killhouse Latin_House 3 YADYNA
+43197 enter MACHA 212 197 within 6
+43197 enter GHTNK 212 197 within 6
+43227 enter ARCH 212 197 within 6
+43227 killhouse Latin_House 3 YADYNA
+43287 forceshield CYCOM 200
+43287 forceshield UNDER 200
+43377 enter AHVYBOT 212 197 within 6
+43377 enter SSCORP 212 197 within 6
+43407 enter PROME 212 197 within 6
+43407 forceshield CYCOM 200
+43407 forceshield UNDER 200
+43437 enter SYNC_N 212 197 within 6
+43437 enter RAIL 212 197 within 6
+43467 enter NMIN 212 197 within 6
+43467 killhouse Latin_House 3 YADYNA
+43497 enter MACHA 212 197 within 6
+43497 enter GHTNK 212 197 within 6
+43527 enter ARCH 212 197 within 6
+43527 forceshield CYCOM 200
+43527 forceshield UNDER 200
+43647 forceshield CYCOM 200
+43647 forceshield UNDER 200
+43677 enter AHVYBOT 212 197 within 6
+43677 enter SSCORP 212 197 within 6
+43707 enter PROME 212 197 within 6
+43737 enter SYNC_N 212 197 within 6
+43737 enter RAIL 212 197 within 6
+43767 enter NMIN 212 197 within 6
+43767 forceshield CYCOM 200
+43767 forceshield UNDER 200
+43797 enter MACHA 212 197 within 6
+43797 enter GHTNK 212 197 within 6
+43827 enter ARCH 212 197 within 6
+43827 killhouse Latin_House 3 YADYNA
+43887 forceshield CYCOM 200
+43887 forceshield UNDER 200
+43887 killhouse Latin_House 3 YADYNA
+43977 enter AHVYBOT 212 197 within 6
+43977 enter SSCORP 212 197 within 6
+44007 enter PROME 212 197 within 6
+44007 forceshield CYCOM 200
+44007 forceshield UNDER 200
+44037 enter SYNC_N 212 197 within 6
+44037 enter RAIL 212 197 within 6
+44067 enter NMIN 212 197 within 6
+44067 killhouse Headquaters_House 3 YADYNA
+44097 enter MACHA 212 197 within 6
+44097 enter GHTNK 212 197 within 6
+44127 enter ARCH 212 197 within 6
+44127 forceshield CYCOM 200
+44127 forceshield UNDER 200
+44127 killhouse Headquaters_House 3 YADYNA
+44247 forceshield CYCOM 200
+44247 forceshield UNDER 200
+44277 enter AHVYBOT 212 197 within 6
+44277 enter SSCORP 212 197 within 6
+44307 enter PROME 212 197 within 6
+44337 enter SYNC_N 212 197 within 6
+44337 enter RAIL 212 197 within 6
+44367 enter NMIN 212 197 within 6
+44367 forceshield CYCOM 200
+44367 forceshield UNDER 200
+44367 killhouse Latin_House 3 YADYNA
+44397 enter MACHA 212 197 within 6
+44397 enter GHTNK 212 197 within 6
+44427 enter ARCH 212 197 within 6
+44487 forceshield CYCOM 200
+44487 forceshield UNDER 200
+44577 enter AHVYBOT 212 197 within 6
+44577 enter SSCORP 212 197 within 6
+44607 enter PROME 212 197 within 6
+44607 forceshield CYCOM 200
+44607 forceshield UNDER 200
+44637 enter SYNC_N 212 197 within 6
+44637 enter RAIL 212 197 within 6
+44667 enter NMIN 212 197 within 6
+44697 enter MACHA 212 197 within 6
+44697 enter GHTNK 212 197 within 6
+44727 enter ARCH 212 197 within 6
+44727 forceshield CYCOM 200
+44727 forceshield UNDER 200
+44727 killhouse Latin_House 3 YADYNA
+44787 killhouse Latin_House 3 YADYNA
+44847 forceshield CYCOM 200
+44847 forceshield UNDER 200
+44847 killhouse Headquaters_House 3 YADYNA
+44877 enter AHVYBOT 212 197 within 6
+44877 enter SSCORP 212 197 within 6
+44907 enter PROME 212 197 within 6
+44937 enter SYNC_N 212 197 within 6
+44937 enter RAIL 212 197 within 6
+44967 enter NMIN 212 197 within 6
+44967 forceshield CYCOM 200
+44967 forceshield UNDER 200
+44997 enter MACHA 212 197 within 6
+44997 enter GHTNK 212 197 within 6
+45027 enter ARCH 212 197 within 6
+45087 forceshield CYCOM 200
+45087 forceshield UNDER 200
+45177 enter AHVYBOT 212 197 within 6
+45177 enter SSCORP 212 197 within 6
+45207 enter PROME 212 197 within 6
+45207 forceshield CYCOM 200
+45207 forceshield UNDER 200
+45237 enter SYNC_N 212 197 within 6
+45237 enter RAIL 212 197 within 6
+45267 enter NMIN 212 197 within 6
+45267 killhouse Latin_House 3 YADYNA
+45297 enter MACHA 212 197 within 6
+45297 enter GHTNK 212 197 within 6
+45327 enter ARCH 212 197 within 6
+45327 forceshield CYCOM 200
+45327 forceshield UNDER 200
+45447 forceshield CYCOM 200
+45447 forceshield UNDER 200
+45477 enter AHVYBOT 212 197 within 6
+45477 enter SSCORP 212 197 within 6
+45507 enter PROME 212 197 within 6
+45507 killhouse Headquaters_House 3 YADYNA
+45537 enter SYNC_N 212 197 within 6
+45537 enter RAIL 212 197 within 6
+45567 enter NMIN 212 197 within 6
+45567 forceshield CYCOM 200
+45567 forceshield UNDER 200
+45597 enter MACHA 212 197 within 6
+45597 enter GHTNK 212 197 within 6
+45627 enter ARCH 212 197 within 6
+45627 killhouse Latin_House 3 YADYNA
+45687 forceshield CYCOM 200
+45687 forceshield UNDER 200
+45687 killhouse Latin_House 3 YADYNA
+45807 forceshield CYCOM 200
+45807 forceshield UNDER 200
+45927 forceshield CYCOM 200
+45927 forceshield UNDER 200
+46047 forceshield CYCOM 200
+46047 forceshield UNDER 200
+46167 forceshield CYCOM 200
+46167 forceshield UNDER 200
+46167 killhouse Latin_House 3 YADYNA
+46287 forceshield CYCOM 200
+46287 forceshield UNDER 200
+46407 forceshield CYCOM 200
+46407 forceshield UNDER 200
+46437 move YHVR 302 187
+46437 forceshield YHVR 200
+46527 forceshield CYCOM 200
+46527 forceshield UNDER 200
+46527 killhouse Latin_House 3 YADYNA
+46557 forceshield YHVR 200
+46587 killhouse Latin_House 3 YADYNA
+46647 forceshield CYCOM 200
+46647 forceshield UNDER 200
+46677 forceshield YHVR 200
+46767 forceshield CYCOM 200
+46767 forceshield UNDER 200
+46767 killhouse Headquaters_House 3 YADYNA
+46797 forceshield YHVR 200
+46827 killhouse Headquaters_House 3 YADYNA
+46887 forceshield CYCOM 200
+46887 forceshield UNDER 200
+46917 forceshield YHVR 200
+47007 forceshield CYCOM 200
+47007 forceshield UNDER 200
+47037 forceshield YHVR 200
+47067 killhouse Headquaters_House 3 YADYNA
+47067 killhouse Latin_House 3 YADYNA
+47127 forceshield CYCOM 200
+47127 forceshield UNDER 200
+47127 killhouse Headquaters_House 3 YADYNA
+47157 forceshield YHVR 200
+47247 forceshield CYCOM 200
+47247 forceshield UNDER 200
+47277 forceshield YHVR 200
+47367 forceshield CYCOM 200
+47367 forceshield UNDER 200
+47397 forceshield YHVR 200
+47427 killhouse Latin_House 3 YADYNA
+47487 forceshield CYCOM 200
+47487 forceshield UNDER 200
+47487 killhouse Latin_House 3 YADYNA
+47517 forceshield YHVR 200
+47607 forceshield CYCOM 200
+47607 forceshield UNDER 200
+47637 forceshield YHVR 200
+47727 forceshield CYCOM 200
+47727 forceshield UNDER 200
+47757 forceshield YHVR 200
+47847 forceshield CYCOM 200
+47847 forceshield UNDER 200
+47877 forceshield YHVR 200
+47967 forceshield CYCOM 200
+47967 forceshield UNDER 200
+47967 killhouse Latin_House 3 YADYNA
+47997 forceshield YHVR 200
+48087 forceshield CYCOM 200
+48087 forceshield UNDER 200
+48117 forceshield YHVR 200
+48207 forceshield CYCOM 200
+48207 forceshield UNDER 200
+48207 killhouse Headquaters_House 3 YADYNA
+48237 forceshield YHVR 200
+48327 forceshield CYCOM 200
+48327 forceshield UNDER 200
+48327 killhouse Latin_House 3 YADYNA
+48357 forceshield YHVR 200
+48387 killhouse Latin_House 3 YADYNA
+48447 forceshield CYCOM 200
+48447 forceshield UNDER 200
+48477 forceshield YHVR 200
+48537 unload 302 187
+48567 forceshield CYCOM 200
+48567 forceshield UNDER 200
+48597 forceshield YHVR 200
+48687 forceshield CYCOM 200
+48687 forceshield UNDER 200
+48717 forceshield YHVR 200
+48807 forceshield CYCOM 200
+48807 forceshield UNDER 200
+48837 forceshield YHVR 200
+48837 unload 302 187
+48867 killhouse Latin_House 3 YADYNA
+48927 forceshield CYCOM 200
+48927 forceshield UNDER 200
+48957 forceshield YHVR 200
+49047 forceshield CYCOM 200
+49047 forceshield UNDER 200
+49077 forceshield YHVR 200
+49137 unload 302 187
+49167 forceshield CYCOM 200
+49167 forceshield UNDER 200
+49197 forceshield YHVR 200
+49227 killhouse Latin_House 3 YADYNA
+49287 forceshield CYCOM 200
+49287 forceshield UNDER 200
+49287 killhouse Latin_House 3 YADYNA
+49317 forceshield YHVR 200
+49347 killhouse Headquaters_House 3 YADYNA
+49407 forceshield CYCOM 200
+49407 forceshield UNDER 200
+49437 forceshield YHVR 200
+49437 unload 302 187
+49467 killhouse Headquaters_House 3 YADYNA
+49527 forceshield CYCOM 200
+49527 forceshield UNDER 200
+49527 killhouse Headquaters_House 3 YADYNA
+49557 forceshield YHVR 200
+49647 forceshield CYCOM 200
+49647 forceshield UNDER 200
+49677 forceshield YHVR 200
+49737 unload 302 187
+49767 forceshield CYCOM 200
+49767 forceshield UNDER 200
+49767 killhouse Latin_House 3 YADYNA
+49797 forceshield YHVR 200
+49887 forceshield CYCOM 200
+49887 forceshield UNDER 200
+49917 forceshield YHVR 200
+49947 strikeobj YADYNA 306 181 3 land SSCORP
+49977 strikeobj YADYNA 306 181 3 land AHVYBOT
+50007 forceshield CYCOM 200
+50007 forceshield UNDER 200
+50037 forceshield YHVR 200
+50037 unload 302 187
+50067 killhouse Headquaters_House 3 YADYNA
+50127 forceshield CYCOM 200
+50127 forceshield UNDER 200
+50127 killhouse Latin_House 3 YADYNA
+50157 forceshield YHVR 200
+50187 killhouse Latin_House 3 YADYNA
+50247 strikeobj YADYNA 306 181 3 land SSCORP
+50247 forceshield CYCOM 200
+50247 forceshield UNDER 200
+50277 strikeobj YADYNA 306 181 3 land AHVYBOT
+50277 forceshield YHVR 200
+50337 unload 302 187
+50367 forceshield CYCOM 200
+50367 forceshield UNDER 200
+50397 forceshield YHVR 200
+50487 forceshield CYCOM 200
+50487 forceshield UNDER 200
+50547 strikeobj YADYNA 306 181 3 land SSCORP
+50577 strikeobj YADYNA 306 181 3 land AHVYBOT
+50607 forceshield CYCOM 200
+50607 forceshield UNDER 200
+50667 killhouse Latin_House 3 YADYNA
+50727 forceshield CYCOM 200
+50727 forceshield UNDER 200
+50847 strikeobj YADYNA 306 181 3 land SSCORP
+50847 forceshield CYCOM 200
+50847 forceshield UNDER 200
+50877 strikeobj YADYNA 306 181 3 land AHVYBOT
+50907 killhouse Headquaters_House 3 YADYNA
+50967 forceshield CYCOM 200
+50967 forceshield UNDER 200
+51027 killhouse Latin_House 3 YADYNA
+51087 forceshield CYCOM 200
+51087 forceshield UNDER 200
+51087 killhouse Latin_House 3 YADYNA
+51147 strikeobj YADYNA 306 181 3 land SSCORP
+51177 strikeobj YADYNA 306 181 3 land AHVYBOT
+51207 forceshield CYCOM 200
+51207 forceshield UNDER 200
+51327 forceshield CYCOM 200
+51327 forceshield UNDER 200
+51447 strikeobj YADYNA 306 181 3 land SSCORP
+51447 forceshield CYCOM 200
+51447 forceshield UNDER 200
+51477 strikeobj YADYNA 306 181 3 land AHVYBOT
+51567 forceshield CYCOM 200
+51567 forceshield UNDER 200
+51567 killhouse Latin_House 3 YADYNA
+51627 killhouse Headquaters_House 3 YADYNA
+51687 forceshield CYCOM 200
+51687 forceshield UNDER 200
+51747 strikeobj YADYNA 306 181 3 land SSCORP
+51777 strikeobj YADYNA 306 181 3 land AHVYBOT
+51807 forceshield CYCOM 200
+51807 forceshield UNDER 200
+51927 forceshield CYCOM 200
+51927 forceshield UNDER 200
+51927 killhouse Latin_House 3 YADYNA
+51987 killhouse Latin_House 3 YADYNA
+52047 strikeobj YADYNA 306 181 3 land SSCORP
+52047 forceshield CYCOM 200
+52047 forceshield UNDER 200
+52077 strikeobj YADYNA 306 181 3 land AHVYBOT
+52167 forceshield CYCOM 200
+52167 forceshield UNDER 200
+52167 killhouse Headquaters_House 3 YADYNA
+52227 killhouse Headquaters_House 3 YADYNA
+52287 forceshield CYCOM 200
+52287 forceshield UNDER 200
+52347 strikeobj YADYNA 306 181 3 land SSCORP
+52377 strikeobj YADYNA 306 181 3 land AHVYBOT
+52407 forceshield CYCOM 200
+52407 forceshield UNDER 200
+52467 killhouse Latin_House 3 YADYNA
+52527 forceshield CYCOM 200
+52527 forceshield UNDER 200
+52647 strikeobj YADYNA 306 181 3 land SSCORP
+52647 forceshield CYCOM 200
+52647 forceshield UNDER 200
+52677 strikeobj YADYNA 306 181 3 land AHVYBOT
+52767 forceshield CYCOM 200
+52767 forceshield UNDER 200
+52827 killhouse Latin_House 3 YADYNA
+52887 forceshield CYCOM 200
+52887 forceshield UNDER 200
+52887 killhouse Latin_House 3 YADYNA
+52947 strikeobj YADYNA 306 181 3 land SSCORP
+52977 strikeobj YADYNA 306 181 3 land AHVYBOT
+53007 forceshield CYCOM 200
+53007 forceshield UNDER 200
+53067 killhouse Headquaters_House 3 YADYNA
+53127 forceshield CYCOM 200
+53127 forceshield UNDER 200
+53247 strikeobj YADYNA 306 181 3 land SSCORP
+53247 forceshield CYCOM 200
+53247 forceshield UNDER 200
+53277 strikeobj YADYNA 306 181 3 land AHVYBOT
+53367 forceshield CYCOM 200
+53367 forceshield UNDER 200
+53367 killhouse Latin_House 3 YADYNA
+53487 forceshield CYCOM 200
+53487 forceshield UNDER 200
+53547 strikeobj YADYNA 306 181 3 land SSCORP
+53577 strikeobj YADYNA 306 181 3 land AHVYBOT
+53607 forceshield CYCOM 200
+53607 forceshield UNDER 200
+53607 killhouse Headquaters_House 3 YADYNA
+53727 forceshield CYCOM 200
+53727 forceshield UNDER 200
+53727 killhouse Latin_House 3 YADYNA
+53787 killhouse Latin_House 3 YADYNA
+53847 strikeobj YADYNA 306 181 3 land SSCORP
+53847 forceshield CYCOM 200
+53847 forceshield UNDER 200
+53847 killhouse Headquaters_House 3 YADYNA
+53877 strikeobj YADYNA 306 181 3 land AHVYBOT
+53967 forceshield CYCOM 200
+53967 forceshield UNDER 200
+54087 forceshield CYCOM 200
+54087 forceshield UNDER 200
+54147 strikeobj YADYNA 306 181 3 land SSCORP
+54177 strikeobj YADYNA 306 181 3 land AHVYBOT
+54207 forceshield CYCOM 200
+54207 forceshield UNDER 200
+54267 killhouse Latin_House 3 YADYNA
+54327 forceshield CYCOM 200
+54327 forceshield UNDER 200
+54447 strikeobj YADYNA 306 181 3 land SSCORP
+54447 forceshield CYCOM 200
+54447 forceshield UNDER 200
+54477 strikeobj YADYNA 306 181 3 land AHVYBOT
+54567 forceshield CYCOM 200
+54567 forceshield UNDER 200
+54627 killhouse Latin_House 3 YADYNA
+54687 forceshield CYCOM 200
+54687 forceshield UNDER 200
+54687 killhouse Latin_House 3 YADYNA
+54747 strikeobj YADYNA 306 181 3 land SSCORP
+54777 strikeobj YADYNA 306 181 3 land AHVYBOT
+54807 forceshield CYCOM 200
+54807 forceshield UNDER 200
+54867 killhouse Headquaters_House 3 YADYNA
+54927 forceshield CYCOM 200
+54927 forceshield UNDER 200
+54927 killhouse Headquaters_House 3 YADYNA
+55047 strikeobj YADYNA 306 181 3 land SSCORP
+55047 forceshield CYCOM 200
+55047 forceshield UNDER 200
+55077 strikeobj YADYNA 306 181 3 land AHVYBOT
+55078 waittrigger 01000449 3052
+55116 forceshield CYCOM 200
+55116 forceshield UNDER 200
+55116 killhouse Headquaters_House 3
+55236 forceshield CYCOM 200
+55236 forceshield UNDER 200
+55296 strikeobj YADYNA 306 181 3 land SSCORP
+55326 strikeobj YADYNA 306 181 3 land AHVYBOT
+55596 strikeobj YADYNA 306 181 3 land SSCORP
+55626 strikeobj YADYNA 306 181 3 land AHVYBOT
+55656 killhouse Headquaters_House 3
+55716 forceshield CYCOM 200
+55716 forceshield UNDER 200
+55836 forceshield CYCOM 200
+55836 forceshield UNDER 200
+55896 strikeobj YADYNA 306 181 3 land SSCORP
+55926 strikeobj YADYNA 306 181 3 land AHVYBOT
+55956 forceshield CYCOM 200
+55956 forceshield UNDER 200
+56016 killhouse Headquaters_House 3
+56076 forceshield CYCOM 200
+56076 forceshield UNDER 200
+56076 killhouse Headquaters_House 3
+56196 strikeobj YADYNA 306 181 3 land SSCORP
+56196 move CYCOM 209 197
+56196 move UNDER 208 197
+56196 forceshield CYCOM 200
+56196 forceshield UNDER 200
+56226 strikeobj YADYNA 306 181 3 land AHVYBOT
+56226 move YHVR 212 197
+56316 forceshield CYCOM 200
+56316 forceshield UNDER 200
+56436 forceshield CYCOM 200
+56436 forceshield UNDER 200
+56556 forceshield CYCOM 200
+56556 forceshield UNDER 200
+56676 forceshield CYCOM 200
+56676 forceshield UNDER 200
+56796 forceshield CYCOM 200
+56796 forceshield UNDER 200
+56826 move YHVR 212 197
+56916 forceshield CYCOM 200
+56916 forceshield UNDER 200
+57036 forceshield CYCOM 200
+57036 forceshield UNDER 200
+57096 move CYCOM 209 197
+57096 move UNDER 208 197
+57156 forceshield CYCOM 200
+57156 forceshield UNDER 200
+57276 forceshield CYCOM 200
+57276 forceshield UNDER 200
+57396 forceshield CYCOM 200
+57396 forceshield UNDER 200
+57426 move YHVR 212 197
+57516 forceshield CYCOM 200
+57516 forceshield UNDER 200
+57516 killhouse Headquaters_House 3
+57636 forceshield CYCOM 200
+57636 forceshield UNDER 200
+57756 forceshield CYCOM 200
+57756 forceshield UNDER 200
+57876 forceshield CYCOM 200
+57876 forceshield UNDER 200
+57996 move CYCOM 209 197
+57996 move UNDER 208 197
+57996 forceshield CYCOM 200
+57996 forceshield UNDER 200
+58026 move YHVR 212 197
+58116 forceshield CYCOM 200
+58116 forceshield UNDER 200
+58236 forceshield CYCOM 200
+58236 forceshield UNDER 200
+58296 killhouse Headquaters_House 3
+58356 forceshield CYCOM 200
+58356 forceshield UNDER 200
+58476 forceshield CYCOM 200
+58476 forceshield UNDER 200
+58596 forceshield CYCOM 200
+58596 forceshield UNDER 200
+58626 move YHVR 212 197
+58716 forceshield CYCOM 200
+58716 forceshield UNDER 200
+58836 forceshield CYCOM 200
+58836 forceshield UNDER 200
+58896 move CYCOM 209 197
+58896 move UNDER 208 197
+58956 forceshield CYCOM 200
+58956 forceshield UNDER 200
+59016 killhouse Headquaters_House 3
+59076 forceshield CYCOM 200
+59076 forceshield UNDER 200
+59196 forceshield CYCOM 200
+59196 forceshield UNDER 200
+59226 move YHVR 212 197
+59316 forceshield CYCOM 200
+59316 forceshield UNDER 200
+59436 forceshield CYCOM 200
+59436 forceshield UNDER 200
+59556 forceshield CYCOM 200
+59556 forceshield UNDER 200
+59676 forceshield CYCOM 200
+59676 forceshield UNDER 200
+59796 move CYCOM 209 197
+59796 move UNDER 208 197
+59796 forceshield CYCOM 200
+59796 forceshield UNDER 200
+59826 move YHVR 212 197
+59916 forceshield CYCOM 200
+59916 forceshield UNDER 200
+60036 forceshield CYCOM 200
+60036 forceshield UNDER 200
+60156 forceshield CYCOM 200
+60156 forceshield UNDER 200
+60216 killhouse Headquaters_House 3
+60276 forceshield CYCOM 200
+60276 forceshield UNDER 200
+60396 forceshield CYCOM 200
+60396 forceshield UNDER 200
+60426 move YHVR 212 197
+60516 forceshield CYCOM 200
+60516 forceshield UNDER 200
+60576 killhouse Headquaters_House 3
+60636 forceshield CYCOM 200
+60636 forceshield UNDER 200
+60696 move CYCOM 209 197
+60696 move UNDER 208 197
+60756 forceshield CYCOM 200
+60756 forceshield UNDER 200
+60876 forceshield CYCOM 200
+60876 forceshield UNDER 200
+60996 forceshield CYCOM 200
+60996 forceshield UNDER 200
+61026 move YHVR 212 197
+61116 forceshield CYCOM 200
+61116 forceshield UNDER 200
+61236 forceshield CYCOM 200
+61236 forceshield UNDER 200
+61356 forceshield CYCOM 200
+61356 forceshield UNDER 200
+61476 forceshield CYCOM 200
+61476 forceshield UNDER 200
+61596 move CYCOM 209 197
+61596 move UNDER 208 197
+61596 forceshield CYCOM 200
+61596 forceshield UNDER 200
+61956 enter CYCOM 212 197 within 10
+62016 killhouse Headquaters_House 3
+62106 enter UNDER 212 197 within 10
+62256 enter CYCOM 212 197 within 10
+62406 enter UNDER 212 197 within 10
+62556 enter CYCOM 212 197 within 10
+62706 enter UNDER 212 197 within 10
+62796 killhouse Headquaters_House 3
+62856 enter CYCOM 212 197 within 10
+62916 killhouse Headquaters_House 3
+63006 enter UNDER 212 197 within 10
+63156 enter CYCOM 212 197 within 10
+63306 enter UNDER 212 197 within 10
+63456 enter CYCOM 212 197 within 10
+63606 enter UNDER 212 197 within 10
+63756 enter CYCOM 212 197 within 10
+63906 enter UNDER 212 197 within 10
+64056 enter CYCOM 212 197 within 10
+64206 enter UNDER 212 197 within 10
+64356 enter CYCOM 212 197 within 10
+64506 enter UNDER 212 197 within 10
+64956 move YHVR 257 198
+64956 forceshield YHVR 200
+65016 killhouse Headquaters_House 3
+65076 forceshield YHVR 200
+65076 killhouse Headquaters_House 3
+65196 forceshield YHVR 200
+65316 forceshield YHVR 200
+65436 forceshield YHVR 200
+65556 forceshield YHVR 200
+65616 killhouse Headquaters_House 3
+65676 forceshield YHVR 200
+65796 forceshield YHVR 200
+65916 forceshield YHVR 200
+66036 forceshield YHVR 200
+66156 forceshield YHVR 200
+66276 forceshield YHVR 200
+66396 forceshield YHVR 200
+66516 forceshield YHVR 200
+66636 forceshield YHVR 200
+66756 forceshield YHVR 200
+66756 unload 257 198
+66876 forceshield YHVR 200
+66876 forceshield CYCOM 200
+66876 forceshield UNDER 200
+66996 forceshield YHVR 200
+66996 forceshield CYCOM 200
+66996 forceshield UNDER 200
+67056 unload 257 198
+67116 forceshield YHVR 200
+67116 forceshield CYCOM 200
+67116 forceshield UNDER 200
+67146 move CYCOM 219 198
+67206 move UNDER 219 198
+67236 forceshield YHVR 200
+67236 forceshield CYCOM 200
+67236 forceshield UNDER 200
+67296 killhouse Headquaters_House 3
+67356 forceshield YHVR 200
+67356 unload 257 198
+67356 forceshield CYCOM 200
+67356 forceshield UNDER 200
+67476 forceshield YHVR 200
+67476 forceshield CYCOM 200
+67476 forceshield UNDER 200
+67477 waittrigger 01000517 3052
+67545 forceshield YHVR 200
+67605 where CYCOM
+67605 unload 257 198
+67605 move CYCOM 219 198
+67665 move UNDER 219 198
+67665 forceshield YHVR 200
+67665 forceshield CYCOM 200
+67665 forceshield UNDER 200
+67666 waittrigger 01000543 3067
+67719 forceshield YHVR 200
+67719 forceshield CYCOM 200
+67719 forceshield UNDER 200
+67839 forceshield YHVR 200
+67839 unload 257 198
+67839 forceshield CYCOM 200
+67839 forceshield UNDER 200
+67959 forceshield YHVR 200
+67959 forceshield CYCOM 200
+67959 forceshield UNDER 200
+68049 move CYCOM 219 198
+68079 move UNDER 219 198
+68079 forceshield CYCOM 200
+68079 forceshield UNDER 200
+68139 unload 257 198
+68199 forceshield CYCOM 200
+68199 forceshield UNDER 200
+68319 forceshield CYCOM 200
+68319 forceshield UNDER 200
+68439 unload 257 198
+68439 forceshield CYCOM 200
+68439 forceshield UNDER 200
+68529 move CYCOM 219 198
+68559 forceshield CYCOM 200
+68559 forceshield UNDER 200
+68589 move UNDER 219 198
+68679 forceshield CYCOM 200
+68679 forceshield UNDER 200
+68739 unload 257 198
+68799 forceshield CYCOM 200
+68799 forceshield UNDER 200
+68919 forceshield CYCOM 200
+68919 forceshield UNDER 200
+69039 unload 257 198
+69039 move CYCOM 219 198
+69039 forceshield CYCOM 200
+69039 forceshield UNDER 200
+69099 move UNDER 219 198
+69159 forceshield CYCOM 200
+69159 forceshield UNDER 200
+69279 forceshield CYCOM 200
+69279 forceshield UNDER 200
+69339 unload 257 198
+69399 forceshield CYCOM 200
+69399 forceshield UNDER 200
+69519 forceshield CYCOM 200
+69519 forceshield UNDER 200
+69549 move CYCOM 219 198
+69579 move UNDER 219 198
+69639 unload 257 198
+69639 forceshield CYCOM 200
+69639 forceshield UNDER 200
+69759 forceshield CYCOM 200
+69759 forceshield UNDER 200
+69879 forceshield CYCOM 200
+69879 forceshield UNDER 200
+69939 unload 257 198
+69999 forceshield CYCOM 200
+69999 forceshield UNDER 200
+70029 move CYCOM 219 198
+70089 move UNDER 219 198
+70119 forceshield CYCOM 200
+70119 forceshield UNDER 200
+70239 forceshield CYCOM 200
+70239 forceshield UNDER 200
+70359 forceshield CYCOM 200
+70359 forceshield UNDER 200
+70479 forceshield CYCOM 200
+70479 forceshield UNDER 200
+70539 move CYCOM 219 198
+70599 move UNDER 219 198
+70599 forceshield CYCOM 200
+70599 forceshield UNDER 200
+70719 forceshield CYCOM 200
+70719 forceshield UNDER 200
+70839 forceshield CYCOM 200
+70839 forceshield UNDER 200
+70959 forceshield CYCOM 200
+70959 forceshield UNDER 200
+71049 move CYCOM 219 198
+71079 move UNDER 219 198
+71079 forceshield CYCOM 200
+71079 forceshield UNDER 200
+71199 forceshield CYCOM 200
+71199 forceshield UNDER 200
+71319 forceshield CYCOM 200
+71319 forceshield UNDER 200
+71439 forceshield CYCOM 200
+71439 forceshield UNDER 200
+71529 move CYCOM 219 198
+71559 forceshield CYCOM 200
+71559 forceshield UNDER 200
+71589 move UNDER 219 198
+71679 forceshield CYCOM 200
+71679 forceshield UNDER 200
+71799 forceshield CYCOM 200
+71799 forceshield UNDER 200
+71919 forceshield CYCOM 200
+71919 forceshield UNDER 200
+72039 move CYCOM 219 198
+72039 forceshield CYCOM 200
+72039 forceshield UNDER 200
+72099 move UNDER 219 198
+72159 forceshield CYCOM 200
+72159 forceshield UNDER 200
+72279 forceshield CYCOM 200
+72279 forceshield UNDER 200
+72399 forceshield CYCOM 200
+72399 forceshield UNDER 200
+72519 forceshield CYCOM 200
+72519 forceshield UNDER 200
+72549 move CYCOM 219 198
+72579 move UNDER 219 198
+72639 forceshield CYCOM 200
+72639 forceshield UNDER 200
+72759 forceshield CYCOM 200
+72759 forceshield UNDER 200
+72879 forceshield CYCOM 200
+72879 forceshield UNDER 200
+72999 forceshield CYCOM 200
+72999 forceshield UNDER 200
+73029 move CYCOM 219 198
+73089 move UNDER 219 198
+73119 forceshield CYCOM 200
+73119 forceshield UNDER 200
+73239 forceshield CYCOM 200
+73239 forceshield UNDER 200
+73359 forceshield CYCOM 200
+73359 forceshield UNDER 200
+73479 forceshield CYCOM 200
+73479 forceshield UNDER 200
+73539 move CYCOM 219 198
+73599 move UNDER 219 198
+73599 forceshield CYCOM 200
+73599 forceshield UNDER 200
+73719 forceshield CYCOM 200
+73719 forceshield UNDER 200
+73839 forceshield CYCOM 200
+73839 forceshield UNDER 200
+73959 forceshield CYCOM 200
+73959 forceshield UNDER 200
+74049 move CYCOM 219 198
+74079 move UNDER 219 198
+74079 forceshield CYCOM 200
+74079 forceshield UNDER 200
+74199 forceshield CYCOM 200
+74199 forceshield UNDER 200
+74319 forceshield CYCOM 200
+74319 forceshield UNDER 200
+74439 forceshield CYCOM 200
+74439 forceshield UNDER 200
+74529 move CYCOM 219 198
+74559 forceshield CYCOM 200
+74559 forceshield UNDER 200
+74589 move UNDER 219 198
+74679 forceshield CYCOM 200
+74679 forceshield UNDER 200
+74799 forceshield CYCOM 200
+74799 forceshield UNDER 200
+74919 forceshield CYCOM 200
+74919 forceshield UNDER 200
+75039 move CYCOM 219 198
+75039 forceshield CYCOM 200
+75039 forceshield UNDER 200
+75099 move UNDER 219 198
+75159 forceshield CYCOM 200
+75159 forceshield UNDER 200
+75279 forceshield CYCOM 200
+75279 forceshield UNDER 200
+75399 forceshield CYCOM 200
+75399 forceshield UNDER 200
+75519 forceshield CYCOM 200
+75519 forceshield UNDER 200
+75549 move CYCOM 219 198
+75579 move UNDER 219 198
+75639 forceshield CYCOM 200
+75639 forceshield UNDER 200
+75759 forceshield CYCOM 200
+75759 forceshield UNDER 200
+75879 forceshield CYCOM 200
+75879 forceshield UNDER 200
+75999 forceshield CYCOM 200
+75999 forceshield UNDER 200
+76029 move CYCOM 219 198
+76089 move UNDER 219 198
+76119 forceshield CYCOM 200
+76119 forceshield UNDER 200
+76239 forceshield CYCOM 200
+76239 forceshield UNDER 200
+76359 forceshield CYCOM 200
+76359 forceshield UNDER 200
+76479 forceshield CYCOM 200
+76479 forceshield UNDER 200
+76539 move CYCOM 219 198
+76599 move UNDER 219 198
+76599 forceshield CYCOM 200
+76599 forceshield UNDER 200
+76719 forceshield CYCOM 200
+76719 forceshield UNDER 200
+76839 forceshield CYCOM 200
+76839 forceshield UNDER 200
+76959 forceshield CYCOM 200
+76959 forceshield UNDER 200
+77049 move CYCOM 219 198
+77079 move UNDER 219 198
+77079 forceshield CYCOM 200
+77079 forceshield UNDER 200
+77199 forceshield CYCOM 200
+77199 forceshield UNDER 200
+77319 forceshield CYCOM 200
+77319 forceshield UNDER 200
+77439 forceshield CYCOM 200
+77439 forceshield UNDER 200
+77529 move CYCOM 219 198
+77559 forceshield CYCOM 200
+77559 forceshield UNDER 200
+77679 forceshield CYCOM 200
+77679 forceshield UNDER 200
+77799 forceshield CYCOM 200
+77799 forceshield UNDER 200
+77919 forceshield CYCOM 200
+77919 forceshield UNDER 200
+78039 forceshield CYCOM 200
+78039 forceshield UNDER 200
+78039 move UNDER 85 176
+78039 move CYCOM 85 176
+78159 forceshield CYCOM 200
+78159 forceshield UNDER 200
+78279 forceshield CYCOM 200
+78279 forceshield UNDER 200
+78399 forceshield CYCOM 200
+78399 forceshield UNDER 200
+78459 killhouse HQSP1_House 3
+78519 forceshield CYCOM 200
+78519 forceshield UNDER 200
+78520 waittrigger 01000545 3041
+78539 killhouse HQSP1_House 3
+78599 forceshield CYCOM 200
+78599 forceshield UNDER 200
+78599 killhouse HQSP1_House 3
+78629 move CYCOM 67 181
+78629 move UNDER 67 181
+78719 forceshield CYCOM 200
+78719 forceshield UNDER 200
+78839 forceshield CYCOM 200
+78839 forceshield UNDER 200
+78959 forceshield CYCOM 200
+78959 forceshield UNDER 200
+79079 forceshield CYCOM 200
+79079 forceshield UNDER 200
+79199 forceshield CYCOM 200
+79199 forceshield UNDER 200
+79319 forceshield CYCOM 200
+79319 forceshield UNDER 200
+79439 forceshield CYCOM 200
+79439 forceshield UNDER 200
+79559 forceshield CYCOM 200
+79559 forceshield UNDER 200
+79619 move UNDER 65 181
+79619 move CYCOM 65 181
+79679 forceshield CYCOM 200
+79679 forceshield UNDER 200
+79799 forceshield CYCOM 200
+79799 forceshield UNDER 200
+79919 forceshield CYCOM 200
+79919 forceshield UNDER 200
+79920 waittrigger 01000554 3111
+79921 waittrigger 01000558 3300
+79922 waittrigger 01000560 3225
+79946 killhouse HQSP1_House 3
+79946 killhouse RAHNHQ1_House 3
+79946 strikeobj LIBRA 42 201 2 all
+80006 forceshield CYCOM 200
+80006 forceshield UNDER 200
+80006 killhouse RAHNHQ1_House 3 LIBRA
+80066 killhouse HQSP1_House 3 LIBRA
+80066 killhouse RAHNHQ1_House 3 LIBRA
+80126 forceshield CYCOM 200
+80126 forceshield UNDER 200
+80126 killhouse HQSP1_House 3 LIBRA
+80126 killhouse RAHNHQ1_House 3 LIBRA
+80186 killhouse RAHNHQ1_House 3 LIBRA
+80216 strikeobj LIBRA 64 204 2 all
+80246 forceshield CYCOM 200
+80246 forceshield UNDER 200
+80306 killhouse RAHNHQ1_House 3 LIBRA
+80366 forceshield CYCOM 200
+80366 forceshield UNDER 200
+80366 killhouse RAHNHQ1_House 3 LIBRA
+80426 killhouse RAHNHQ1_House 3 LIBRA
+80427 waittrigger 01000688 3025
+80462 forceshield CYCOM 200
+80462 forceshield UNDER 200
+80462 killhouse RAHNHQ1_House 3
+80462 strikeobj YADYNA 37 205 2 all
+80522 killhouse RAHNHQ1_House 3 YADYNA
+80582 forceshield CYCOM 200
+80582 forceshield UNDER 200
+80582 killhouse RAHNHQ1_House 3 YADYNA
+80642 killhouse RAHNHQ1_House 3 YADYNA
+80642 killhouse HQSP1_House 3 YADYNA
+80702 forceshield CYCOM 200
+80702 forceshield UNDER 200
+80702 killhouse HQSP1_House 3 YADYNA
+80702 killhouse RAHNHQ1_House 3 YADYNA
+80703 waittrigger 01000673 3022
+80741 killhouse RAHNHQ1_House 3
+80741 killhouse HQSP1_House 3
+80801 forceshield CYCOM 200
+80801 forceshield UNDER 200
+80801 killhouse RAHNHQ1_House 3
+80861 killhouse RAHNHQ1_House 3
+80921 forceshield CYCOM 200
+80921 forceshield UNDER 200
+80921 killhouse RAHNHQ1_House 3
+80922 waittrigger 01000694 3007
+80975 killhouse RAHNHQ1_House 3
+81035 forceshield CYCOM 200
+81035 forceshield UNDER 200
+81035 killhouse RAHNHQ1_House 3
+81095 killhouse RAHNHQ1_House 3
+81155 forceshield CYCOM 200
+81155 forceshield UNDER 200
+81155 move UNDER 20 205
+81155 move CYCOM 20 205
+81215 killhouse HQSP1_House 3
+81215 killhouse RAHNHQ1_House 3
+81275 forceshield CYCOM 200
+81275 forceshield UNDER 200
+81275 killhouse HQSP1_House 3
+81275 killhouse RAHNHQ1_House 3
+81335 killhouse HQSP1_House 3
+81335 killhouse RAHNHQ1_House 3
+81395 forceshield CYCOM 200
+81395 forceshield UNDER 200
+81395 killhouse HQSP1_House 3
+81396 waittrigger 01000704 3048
+81468 forceshield CYCOM 200
+81468 forceshield UNDER 200
+81468 move CYCOM 199 384
+81468 move UNDER 199 384
+81588 forceshield CYCOM 200
+81588 forceshield UNDER 200
+81588 killhouse RAHNHQ1_House 3
+81648 killhouse RAHNHQ1_House 3
+81708 forceshield CYCOM 200
+81708 forceshield UNDER 200
+81708 killhouse RAHNHQ1_House 3
+81709 waittrigger 01000708 3018
+81751 killhouse RAHNHQ1_House 3
+81811 forceshield CYCOM 200
+81811 forceshield UNDER 200
+81811 killhouse RAHNHQ1_House 3
+81871 killhouse RAHNHQ1_House 3
+81931 forceshield CYCOM 200
+81931 forceshield UNDER 200
+81931 killhouse RAHNHQ1_House 3
+81991 killhouse RAHNHQ1_House 3
+82051 forceshield CYCOM 200
+82051 forceshield UNDER 200
+82051 killhouse RAHNHQ1_House 3
+82052 waittrigger 01000718 3018
+82094 killhouse RAHNHQ1_House 3
+82154 forceshield CYCOM 200
+82154 forceshield UNDER 200
+82154 killhouse RAHNHQ1_House 3
+82214 killhouse RAHNHQ1_House 3
+82274 forceshield CYCOM 200
+82274 forceshield UNDER 200
+82275 waittrigger 01000710 3108
+85275 quit

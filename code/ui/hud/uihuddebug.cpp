@@ -245,7 +245,7 @@ class UIHudDebugClass : public UIHudElementClass
 		virtual void Loaded(void) override
 		{
 			UIHudElementClass::Loaded();
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 			for (UIHudPictureClass & picture : Pictures) {
 				picture.Attach(Surface_Element(picture.Id));
 			}

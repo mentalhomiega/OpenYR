@@ -2523,7 +2523,10 @@ void BuildingTypeClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(RubbleDestroyedOwner);
 	stream.Serialize(RubbleDestroyedStrength);
 	stream.Serialize(RubbleDestroyedAnim);
-	stream.Serialize(TheaterImageFile);
+	// A load names the art file of every type; a new game leaves out a type whose art it has not looked for.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(TheaterImageFile);
+	}
 }
 
 

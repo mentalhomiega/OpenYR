@@ -63,7 +63,7 @@ To give each side its own version of a picture or font, put a copy in each side'
 
 ## Side style sheets
 
-While a side is the player's, every screen also takes the rules in `side-<name>.rcss`, where `<name>` is the side's name from `[Sides]` in lower case. The sheet is applied after the screen's own style sheets, so its rule wins over a shipped rule with an equally specific selector. A side with no such file keeps the shipped look. The game ships `side-gdi.rcss` and `side-nod.rcss`, which color the objectives screen's text green and red.
+While a side is the player's, every screen also takes the rules in `side-<name>.rcss`, where `<name>` is the side's name from `[Sides]` in lower case. The sheet is applied after the screen's own style sheets, so its rule wins over a shipped rule with an equally specific selector. A side with no such file keeps the shipped look. The game ships `side-gdi.rcss` and `side-nod.rcss`, which color the text of the classic style's briefing page green and red.
 
 The player's side is set when a scenario is read or a saved game loads. It is cleared when the match ends and the menus return, so no side sheet applies in the menus. The menu battle that runs behind the title menus is played as a side too, but it is no match, so the menus over it take no side sheet either.
 
@@ -72,6 +72,10 @@ The sheet is found like any other file here, so a side's own archive can carry i
 ## The Credits screen
 
 The modern main menu has a Credits entry beside Options; the classic menu style lists Credits under Movies & Credits. Its Original Credits button plays the [game's own credit roll](/systems/movies-and-credits/#original-credits). The screen is `credits.rml`, a scrolling list that reads its text from `credits.ini`, so a build can change the names it thanks without a rebuild. The list scrolls with the mouse wheel, the scroll bar, and the arrow, Page Up, Page Down, Home and End keys. A list in any document gets that key behavior, instead of picking rows, when it has the class `scroll`.
+
+## The briefing window
+
+The modern menu style shows a mission's briefing in `briefing.rml`, a window over the mission, and before the mission starts when the mission opens with its written briefing. The classic menu style shows it on `restate.rml`, a page of its own in the side's color. A mod that restyles the briefing for both menu styles replaces both style sheets, `briefing.rcss` and `restate.rcss`.
 
 ## Strings
 
@@ -87,7 +91,7 @@ These screens are documents:
 - the skirmish setup, the map chooser and the random map generator
 - the network lobbies
 - the load, save and delete lists
-- the in-game options, the abort question and the objectives screen
+- the in-game options, the abort question and the mission briefing
 - the out-of-sync screen and the [reconnect dialog](/systems/reconnect-dialog/)
 - the message boxes, and the notices shown while a game saves or loads
 

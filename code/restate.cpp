@@ -20,11 +20,13 @@
 #include "csf.h"
 #include "dbgprint.h"
 #include "globals.h"
+#include "goptions.h"
 #include "keyboard.h"
 #include "movie.h"
 #include "restate.h"
 #include "scenario.h"
 #include "theme.h"
+#include "ui/screens/briefing/uibriefing.h"
 #include "ui/screens/restate/uirestate.h"
 
 #include <cstdio>
@@ -103,6 +105,22 @@ static std::string Page_Text(std::string const & briefing)
 }
 
 
+// Shows the text in the page of the menu style in force. The modern page stands over the mission in progress; the original
+// one replaces it, so the mission does not count as running meanwhile.
+static bool Show_Text(ScenarioClass const & scen, std::string const & text, bool video)
+{
+	if (!Options.IsClassicMenus) {
+		return(UI_Briefing_Dialog(scen.Description, text, video, !ScenarioActive));
+	}
+
+	bool const was_active = ScenarioActive;
+	ScenarioActive = false;
+	bool const chose_video = UI_Restate_Mission(text.c_str(), video);
+	ScenarioActive = was_active;
+	return(chose_video);
+}
+
+
 /***********************************************************************************************
  * Restate_Mission -- Handles restating the mission objective.                                 *
  *                                                                                             *
@@ -135,14 +153,14 @@ void Restate_Mission(ScenarioClass * scen, bool skip_blank)
 	}
 	std::string const text = Page_Text(briefing);
 
-	bool save_started = ScenarioActive;
-	ScenarioActive = false;
-	if (UI_Restate_Mission(text.c_str(), scen->BriefMovie != VQ_NONE)) {
+	if (Show_Text(*scen, text, scen->BriefMovie != VQ_NONE)) {
+		bool const was_active = ScenarioActive;
+		ScenarioActive = false;
 		Theme.Pause();
 		Play_Movie(scen->BriefMovie, THEME_NONE, 1, 1);
 		Theme.Resume();
+		ScenarioActive = was_active;
 	}
-	ScenarioActive = save_started;
 	Keyboard->Clear();
 }
 
@@ -154,11 +172,6 @@ void Show_Mission_Briefing(ScenarioClass * scen)
 		return;
 	}
 
-	std::string const text = Page_Text(Briefing_Text(scen));
-
-	bool save_started = ScenarioActive;
-	ScenarioActive = false;
-	UI_Restate_Mission(text.c_str(), false);
-	ScenarioActive = save_started;
+	Show_Text(*scen, Page_Text(Briefing_Text(scen)), false);
 	Keyboard->Clear();
 }

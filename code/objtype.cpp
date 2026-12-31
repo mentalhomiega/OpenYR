@@ -722,7 +722,10 @@ void ObjectTypeClass::Serialize(SaveStreamClass & stream)
 	// Voxel -- the voxel model and its motion data, loaded on demand.
 	// AuxVoxel
 	// AuxVoxel2
-	stream.Serialize(MaxSize);
+	// Fetching the art sets the size, so it depends on what was drawn.
+	if (!stream.Is_Steady()) {
+		stream.Serialize(MaxSize);
+	}
 	stream.Serialize(CrushSound);
 	stream.Serialize(AmbientSound);
 	stream.Serialize(IsUseLineTrail);

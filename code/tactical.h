@@ -556,6 +556,9 @@ void Forget_Chrono_Screen_Effect(void);
 // Tells whether the chronoshift screen effect runs at the current frame. The answer does not wait for the effect to be drawn.
 bool Chrono_Screen_Effect_Is_Running(void);
 
+// Ends the effect when its time is up, once a game frame, whether or not the frame is drawn.
+void Chrono_Screen_Effect_AI(void);
+
 // Whether the input is locked by the effect, which gives it back when it ends.
 bool Chrono_Screen_Effect_Locks_Input(void);
 

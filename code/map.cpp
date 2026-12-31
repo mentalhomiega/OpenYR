@@ -76,6 +76,7 @@
 #include "ccrand.h"
 #include "cell.h"
 #include "cellrecords.h"
+#include "computerai.h"
 #include "conquer.h"
 #include "dbgprint.h"
 #include "foot.h"
@@ -329,7 +330,9 @@ void MapClass::Serialize(SaveStreamClass & stream)
 
 	Dump_Mark(stream, "Map crates");
 	stream.Serialize(Crates);
-	stream.Serialize(Redraws);
+	if (!stream.Is_Steady()) {
+		stream.Serialize(Redraws);
+	}
 	Dump_Mark(stream, "Map tagged cells");
 	stream.Serialize(TaggedCells);
 }
@@ -866,7 +869,8 @@ void Reset_Off_Map_Cell_Location(void)
 /// <summary>
 /// Saves or loads the off-map cell's location as game logic left it, so a destination or target
 /// saved on that cell points at the same place after a load. A save made during a frame's logic
-/// keeps the location logic has reached so far.
+/// keeps the location logic has reached so far. The cell's number goes with it, since checksums name a target by its number,
+/// and so do its contents: a blast at the map's edge leaves a smudge on this cell, and the next one there reads it.
 /// </summary>
 void Serialize_Off_Map_Cell_Location(SaveStreamClass & stream)
 {
@@ -875,6 +879,10 @@ void Serialize_Off_Map_Cell_Location(SaveStreamClass & stream)
 	if (stream.Is_Loading()) {
 		BlubCellLogicLocation = location;
 		BlubCellInFrameLogic = false;
+	}
+	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		stream.Serialize(BlubCell.ID);
+		BlubCell.Serialize_Contents(stream);
 	}
 }
 

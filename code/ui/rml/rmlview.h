@@ -21,6 +21,7 @@
 #include <RmlUi/Core/DataModelHandle.h>
 #include <RmlUi/Core/DataTypeRegister.h>
 #include <RmlUi/Core/EventListener.h>
+#include <RmlUi/Core/ID.h>
 #include <RmlUi/Core/Types.h>
 #include <map>
 #include <vector>
@@ -66,6 +67,9 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		virtual void Loaded(void) {}
 		virtual void ProcessEvent(Rml::Event & event) override;
 		void Queue(char const * name, int value = 0, char const * text = nullptr);
+		// Sends the element's events of the kind to this view until Release. The document outlives the view, so a listener added
+		// to an element directly would be called after the view is gone.
+		void Listen(Rml::Element & element, Rml::EventId id, bool capture = false);
 		// Marks each of the bound variables as changed, so the document redraws what shows them.
 		void Dirty(std::initializer_list<char const *> names);
 		// Sets the image on the surface element with the id and stores the image's generation in shown. Nothing
@@ -123,7 +127,15 @@ class UIRmlViewClass : public Rml::EventListener, public UIViewClass
 		void Serve_Focus_Description(void);
 		void Describe_Pointed(Rml::Element * element);
 
+		struct Listened
+		{
+			Rml::ObserverPtr<Rml::Element> Element;
+			Rml::EventId Id;
+			bool Capture;
+		};
+
 		UIPresenterClass & Owner;
+		std::vector<Listened> Listening;
 		Rml::Context * Host = nullptr;
 		UIShellClass * Shell = nullptr;
 		Rml::ElementDocument * Doc = nullptr;

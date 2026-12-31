@@ -1,0 +1,808 @@
+; Foehn Rising Special Op: WINGS OF LIBERTY [ALIBERTY] won by orders: no trigger is run and nothing is granted.
+; Needs the Mental Omega files in game\Mods\MentalOmega and the Foehn Rising pack in mods\FoehnRising; without the pack the run ends as skipped.
+; Manual: takes up to 15 minutes and follows exact frames; run the group fr-win- before a release and after changes to the computer player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent141 -Script src-agent141/tests/autotest/fr-win-aliberty.txt -Mods MentalOmega,src-agent141/../mods/FoehnRising -Map ALIBERTY.MAP -Campaign -Width 640 -Height 480 -Seconds 734 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST (game over|skipped)|Game end:|timed out|Exception"
+; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles, soldiers and aircraft they can see, while structures fall to their own fire.
+; Expected: "Game end: ... win" by 01000252 near frame 21387, with no "wait timed out".
+0 requirefile ALIBERTY.MAP
+0 triggerlog 1
+0 detaillog 0
+0 command DebugInvulnerable
+660 killhouse PS_House 3
+660 killhouse PS1_House 3
+660 killhouse Neutral_House 3
+660 killhouse PsiCorps_House 3
+660 strikeobj YACNST 130 99 2 all
+750 strikeobj NAPSYA 300 165 2 all
+840 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+840 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+1140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+1200 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+1200 strikeobj NAPSYA 300 165 2 all
+1440 killhouse PS_House 3 YAAIRF YABRCK YACNST YAWEAP
+1650 strikeobj NAPSYA 300 165 2 all
+1740 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2100 strikeobj NAPSYA 300 165 2 all
+2220 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2220 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2220 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+2220 produce CMIN
+2220 produce FORTRESS
+2280 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+2280 strikeobj YACNST 130 99 2 all
+2340 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2340 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2340 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+2400 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2400 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+2460 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2460 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2520 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2520 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2580 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2640 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2640 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2700 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2700 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2730 strikeobj YACNST 130 99 2 all
+2760 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2820 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+2820 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2820 select AMCV
+2820 command DeployObject
+2880 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+2880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+2940 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3000 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3120 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3120 select AMCV
+3120 command DeployObject
+3180 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3180 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3180 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3180 strikeobj YACNST 130 99 2 all
+3240 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3240 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3360 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3360 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3360 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3360 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3420 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3420 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3420 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3420 select AMCV
+3420 command DeployObject
+3480 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3480 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3480 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3600 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3630 strikeobj YACNST 130 99 2 all
+3660 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3660 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3660 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3720 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3720 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3720 select AMCV
+3720 command DeployObject
+3780 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+3780 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3780 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3840 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+3900 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+3960 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+3960 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4020 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4020 select AMCV
+4020 command DeployObject
+4080 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4080 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4080 strikeobj YACNST 130 99 2 all
+4140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4140 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4200 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4200 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4200 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4260 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4260 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4320 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4320 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4320 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4320 select AMCV
+4320 command DeployObject
+4380 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4380 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4440 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4440 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4500 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4500 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4530 strikeobj YACNST 130 99 2 all
+4560 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4560 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4620 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4620 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4620 select AMCV
+4620 command DeployObject
+4680 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4680 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4740 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4740 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4740 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4800 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4800 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4860 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+4860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4920 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+4920 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4920 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4920 select AMCV
+4920 command DeployObject
+4980 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+4980 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+4980 strikeobj YACNST 169 167 2 all
+5040 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5040 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5040 killhouse PS1_House 3 YAAIRF YABRCK YACNST YAWEAP
+5100 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5100 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5160 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5160 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5220 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5220 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5220 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5220 select AMCV
+5220 command DeployObject
+5280 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5340 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5340 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5400 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5430 strikeobj YACNST 169 167 2 all
+5460 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5460 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5520 select AMCV
+5520 command DeployObject
+5520 strikeobj YACNST 51 179 2 all
+5580 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5640 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5640 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5700 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5700 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5700 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5760 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5760 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5760 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5820 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5820 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5820 select AMCV
+5820 command DeployObject
+5880 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5880 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+5940 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+5940 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+5970 strikeobj YACNST 51 179 2 all
+6000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6000 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6000 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6060 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6060 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6120 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6120 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6120 select AMCV
+6120 command DeployObject
+6180 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6180 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6180 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6240 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6240 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6240 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6300 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6300 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6300 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6360 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6420 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6420 select AMCV
+6420 command DeployObject
+6420 strikeobj YACNST 51 179 2 all
+6480 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6480 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6480 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6540 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6540 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6600 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6600 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6600 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6660 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+6660 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6660 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6660 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6720 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6720 select AMCV
+6720 command DeployObject
+6780 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6780 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6780 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+6840 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6870 strikeobj YACNST 51 179 2 all
+6900 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6900 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+6960 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+6960 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7020 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7020 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7020 select AMCV
+7020 command DeployObject
+7080 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7140 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7200 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7200 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+7200 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7260 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7320 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+7320 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7320 select AMCV
+7320 command DeployObject
+7410 strikeobj YAWEAP 166 161 2 all
+7440 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7440 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+7440 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+7500 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7560 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7560 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7620 select AMCV
+7620 command DeployObject
+7740 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+7800 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7800 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7860 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+7860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+7860 strikeobj YAWEAP 166 161 2 all
+7920 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7920 select AMCV
+7920 command DeployObject
+7980 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+7980 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8040 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8040 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8100 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8100 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8160 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8220 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8220 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8220 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+8220 select AMCV
+8220 command DeployObject
+8220 strikeobj YAWEAP 205 229 2 all
+8280 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8280 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8280 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8340 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8400 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8400 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8460 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8460 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8460 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8520 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8520 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8520 select AMCV
+8520 command DeployObject
+8580 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8580 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8580 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8640 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8640 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8640 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8670 strikeobj YAWEAP 205 229 2 all
+8700 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8700 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8700 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8760 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8760 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8820 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8820 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8820 select AMCV
+8820 command DeployObject
+8880 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8880 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+8880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+8940 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+8940 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9000 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9060 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9060 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9060 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+9060 produce BASS
+9060 produce FORTRESS
+9120 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9120 select AMCV
+9120 command DeployObject
+9120 strikeobj YAWEAP 205 229 2 all
+9180 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9180 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9240 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9300 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9300 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9300 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9360 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9360 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9360 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9420 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9420 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9420 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9420 select AMCV
+9420 command DeployObject
+9480 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9480 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9540 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9540 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9540 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9570 strikeobj YAWEAP 205 229 2 all
+9600 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9660 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9660 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9720 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9720 select AMCV
+9720 command DeployObject
+9780 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9840 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9840 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+9840 produce BASS
+9840 strikeobj YAWEAP 121 107 2 all
+9900 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9900 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9900 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+9960 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+9960 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+9960 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10020 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10020 select AMCV
+10020 command DeployObject
+10080 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10080 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10080 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10140 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10200 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10260 produce FORTRESS
+10290 strikeobj YAWEAP 121 107 2 all
+10320 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10320 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10320 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+10320 select AMCV
+10320 command DeployObject
+10440 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10500 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10500 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+10560 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10620 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10620 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10620 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+10620 select AMCV
+10620 command DeployObject
+10620 produce BASS
+10680 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10680 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10740 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10740 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10740 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10740 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+10740 strikeobj YAWEAP 121 107 2 all
+10800 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10860 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10860 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10920 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+10920 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+10920 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+10920 select AMCV
+10920 command DeployObject
+10980 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11040 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11040 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11040 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+11100 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11100 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11160 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11160 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11160 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+11190 strikeobj YAWEAP 121 107 2 all
+11220 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11220 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11220 select AMCV
+11220 command DeployObject
+11280 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11280 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11340 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11340 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11340 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11340 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+11400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11400 produce BASS
+11460 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11460 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11460 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+11520 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11520 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11520 select AMCV
+11520 command DeployObject
+11580 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11580 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11580 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11640 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11640 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11640 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+11640 strikeobj YAWEAP 121 107 2 all
+11700 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11700 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11700 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11730 strikeobj YAWEAP 121 91 2 all
+11760 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11760 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11820 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11820 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11820 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11820 select AMCV
+11820 command DeployObject
+11880 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+11880 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+11940 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+11940 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12000 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12000 strikeobj YAWEAP 54 232 2 all
+12060 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12060 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12060 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12120 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12120 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12120 produce GAREFN
+12180 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12180 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12300 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12300 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12300 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12360 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12360 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12360 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12420 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12420 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12420 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12450 strikeobj YAWEAP 54 232 2 all
+12480 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12480 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12480 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12540 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12540 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12540 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12600 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12600 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12660 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12660 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12660 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12720 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12720 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12720 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12720 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12780 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+12780 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+12780 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+12840 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+12900 strikeobj YAWEAP 54 232 2 all
+12960 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13020 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13080 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13080 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13080 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13140 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13140 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13200 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13200 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13260 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13260 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13320 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13320 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13380 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13380 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13440 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13440 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13440 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13440 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13440 strikeobj YAWEAP 54 232 2 all
+13500 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13500 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13500 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13500 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13500 place GAPOWR
+13500 place GAPILE
+13500 place GAREFN
+13500 place GAWEAP
+13500 place GAAIRC
+13500 place GADEPO
+13500 place GAOREP
+13500 place GAMERC
+13500 place GATECH
+13500 place GAHPAD
+13500 place GACLAB
+13500 place GAWEAT
+13560 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13560 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13560 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13620 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13620 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13680 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13680 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13740 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13740 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13800 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13800 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13800 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13800 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13860 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+13860 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13890 strikeobj YAWEAP 54 232 2 all
+13920 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13920 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+13980 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+13980 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+13980 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14040 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14040 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14040 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14100 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14100 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14160 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14220 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14220 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14220 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14250 strikeobj YAWEAP 47 232 2 all
+14280 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14280 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14340 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14340 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14400 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14400 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14460 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14460 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14460 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14520 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14520 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14520 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14520 strikeobj YAWEAP 47 215 2 all
+14580 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14640 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14640 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14700 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14700 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14700 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14760 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14760 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14760 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14820 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+14820 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14820 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14940 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+14940 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+14940 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+14970 strikeobj YAWEAP 47 215 2 all
+15000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+15000 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15060 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+15060 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15060 strikeobj YAWEAP 39 215 2 all
+15120 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15180 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15240 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15300 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15330 strikeobj YAWEAP 41 204 2 all
+15360 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15360 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15420 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15480 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15480 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+15540 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15540 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+15600 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15600 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+15660 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15660 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15720 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15720 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15780 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15840 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15840 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15870 strikeobj YABRCK 89 183 2 all
+15900 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+15960 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+15960 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16020 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16080 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16080 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16080 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16140 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16140 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16200 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16200 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16260 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16260 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16320 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16320 strikeobj YABRCK 89 183 2 all
+16380 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16380 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16380 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16410 strikeobj YABRCK 58 183 2 all
+16440 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16500 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16500 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16500 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16500 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16560 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16560 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16560 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16620 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16620 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16620 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16680 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16680 strikeobj YABRCK 140 108 2 all
+16740 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16740 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16740 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16740 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16800 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16860 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16860 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+16920 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+16920 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+16920 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16980 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+16980 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17040 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17040 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17040 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17100 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17100 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17130 strikeobj YABRCK 140 108 2 all
+17160 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17160 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17160 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17160 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17220 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17220 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17280 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17280 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17340 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17340 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17340 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17400 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17400 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17400 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17460 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17460 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17460 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17520 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17520 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+17580 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+17580 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17580 strikeobj YABRCK 140 108 2 all
+17640 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17640 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17700 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17760 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17760 strikeobj YABRCK 140 93 2 all
+17820 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17820 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17880 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+17940 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+17940 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18000 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18000 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18030 strikeobj YABRCK 152 79 2 all
+18060 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18060 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18060 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18120 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18180 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18180 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18240 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18240 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18300 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18300 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18300 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18360 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18420 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18420 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18480 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18480 strikeobj YABRCK 152 79 2 all
+18540 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18540 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18540 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18570 strikeobj YABRCK 152 75 2 all
+18600 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18600 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18660 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18720 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18720 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18780 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+18780 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18840 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18900 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18960 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+18960 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+18960 killhouse Headquaters_House 3 YAAIRF YABRCK YACNST YAWEAP
+19020 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+19020 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19080 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+19080 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19110 strikeobj YAAIRF 172 186 2 all
+19140 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19200 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+19200 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+19200 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19260 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19320 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+19320 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19560 strikeobj YAAIRF 172 186 2 all
+19800 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+19860 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+19920 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+19980 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+20010 strikeobj YAAIRF 172 186 2 all
+20400 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+20400 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+20460 killhouse PsiCorps_House 3 YAAIRF YABRCK YACNST YAWEAP
+20460 strikeobj YAAIRF 172 186 2 all
+20520 killhouse Neutral_House 3 YAAIRF YABRCK YACNST YAWEAP
+20520 killhouse ScorpionCell_House 3 YAAIRF YABRCK YACNST YAWEAP
+20521 waittrigger 01000238 3027
+20554 killhouse PsiCorps_House 3
+20554 killhouse ScorpionCell_House 3
+20614 killhouse Neutral_House 3
+20614 killhouse PsiCorps_House 3
+20614 killhouse ScorpionCell_House 3
+20614 killhouse Headquaters_House 3
+20674 killhouse Neutral_House 3
+20674 killhouse Headquaters_House 3
+20734 killhouse Neutral_House 3
+20794 killhouse Headquaters_House 3
+20795 waittrigger 01000248 3027
+20888 killhouse Headquaters_House 3
+21008 killhouse PsiCorps_House 3
+21009 waittrigger 01000250 3012
+21010 waittrigger 01000252 3225
+24010 quit

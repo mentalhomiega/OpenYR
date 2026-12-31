@@ -1,0 +1,10 @@
+; The light of an alpha lamp stays on after a save and load. The mod is the one of alpha-lamp-cell-redraw.txt, which brings the picture of the light.
+; Expected: "savetrip lamp: 60 frames after the save on frame 60 are the same", no line with "differs", and alphashapes 1 twice. Before the fix each load
+; switched off every light: the state differed on frames 61 and 120 and the second alphashapes line read 0.
+; Regress: uncut
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-alpha-lamp.txt -Mods src-agent142/tests/autotest/alpha-lamp-cell-redraw -AIPlayers 0 -Seconds 90 -Uncapped -Filter "AUTOTEST +(alphashapes|savetrip [a-z]+:)|AUTOTEST quit|Exception"
+1 savetrip lamp 60 60
+1 savetrip quit
+10 view 80 40
+20 own TSTLAMP 80 40
+100 alphashapes
