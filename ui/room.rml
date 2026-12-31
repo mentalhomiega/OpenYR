@@ -195,7 +195,7 @@
 					<span class="info-line">{{pickrgb}}</span>
 					<span class="info-line">{{pickhsv}}</span>
 					<span class="info-line">{{picknear}}</span>
-					<span class="info-line">Unit remap ramp</span>
+					<span class="info-line">Unit shades</span>
 					<div id="picker-ramp"><span class="ramp-step" data-for="step : pickramp" data-style-background-color="step.color"></span></div>
 				</div>
 			</div>
