@@ -9686,6 +9686,32 @@ int HouseClass::Base_Cell_Weight_By_Defense_Coverage(HouseClass const & house, C
 
 
 /// <summary>
+/// Picks open water near the base for a naval structure, no further from the first construction yard than
+/// AINavalYardAdjacency (0x5060B0).
+/// </summary>
+/// <returns>Returns with the cell to build upon, or Cell(0,0) if there is none.</returns>
+Cell HouseClass::Where_To_Place_Naval_Structure(BuildingTypeClass const & buildingtype)
+{
+	if (Is_Advanced_AI() && AdvancedAI != nullptr) {
+		return(AdvancedAI->Place_For_Yard(buildingtype));
+	}
+	BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
+	if (yard == NULL) {
+		yard = &buildingtype;
+	}
+	Point2D const size(yard->Width() + 2, yard->Height(false) + 2);
+	Cell const site = Map.Nearby_Location(Center.As_Cell(), SPEED_FLOAT, -1, MZONE_NORMAL, false, size, false, false, false, true, Cell(0, 0));
+	if (site == Cell(0, 0)) {
+		return(Cell(0, 0));
+	}
+	if (ConYards.Count() > 0 && (ConYards[0]->Center_Coord() - Coord(site)).Gamemd_Length() > Rule->AINavalYardAdjacency * CELL_LEPTON_W) {
+		return(Cell(0, 0));
+	}
+	return(site);
+}
+
+
+/// <summary>
 /// Determines where a structure should be placed within the computer's base.
 /// This routine ranks the cells the base occupies with a weight function supplied by the
 /// caller, then works outward from the best of them looking for a spot that is clear, level
@@ -9703,25 +9729,8 @@ Cell HouseClass::Where_To_Place_Building(BuildingTypeClass *buildingtype, int (*
 	int i;
 	DynamicVectorClass<Cell> sorted_cells;
 
-	// A naval structure goes on open water near the base, no further from the first construction yard
-	// than AINavalYardAdjacency (0x5060B0).
 	if (buildingtype->IsNaval) {
-		if (Is_Advanced_AI() && AdvancedAI != nullptr) {
-			return(AdvancedAI->Place_For_Yard(*buildingtype));
-		}
-		BuildingTypeClass const * yard = Get_First_Acted(Rule->Shipyard);
-		if (yard == NULL) {
-			yard = buildingtype;
-		}
-		Point2D const size(yard->Width() + 2, yard->Height(false) + 2);
-		Cell const site = Map.Nearby_Location(Center.As_Cell(), SPEED_FLOAT, -1, MZONE_NORMAL, false, size, false, false, false, true, Cell(0, 0));
-		if (site == Cell(0, 0)) {
-			return(Cell(0, 0));
-		}
-		if (ConYards.Count() > 0 && (ConYards[0]->Center_Coord() - Coord(site)).Gamemd_Length() > Rule->AINavalYardAdjacency * CELL_LEPTON_W) {
-			return(Cell(0, 0));
-		}
-		return(site);
+		return(Where_To_Place_Naval_Structure(*buildingtype));
 	}
 
 	if (Base.PlacementCenter == Cell(0, 0)) {
