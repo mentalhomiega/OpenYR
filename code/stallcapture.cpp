@@ -187,6 +187,7 @@ void Stall_Open_Threads(StallCaptureType * capture, DWORD main_thread_id)
 	capture->Omitted = 0;
 	capture->ReadyThreads = UINT_MAX;
 	capture->BusyPercent = UINT_MAX;
+	capture->LiftedThreads = 0;
 
 	HANDLE const snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
 	if (snapshot == INVALID_HANDLE_VALUE) {

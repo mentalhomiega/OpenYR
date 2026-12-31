@@ -274,6 +274,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `Slow_Draw_Note(event, detail)`, `Slow_Draw_Note_Upload(bytes)` | `slowdraw.h` | Notes an event that can make one draw far slower than the others (a software fallback, a redraw of the whole tile layer, a large upload, a full atlas, a new texture) for the slow sample log, which the `slowdraws` and `drawstats` autotest steps turn on. Costs one flag test while the log is off. |
 | `PerfRing<T>`, `Perf_Summarise`, `Perf_Average_Worst`, `Perf_Newest_Since` | `perfring.h` | A fixed-size ring of the newest values, and the average, nearest-rank 99th percentile and worst of its newest part. |
 | `Log_Unresolved_House(section, key, name)` | `house.h` | One load-warning line for a scenario house name that resolves to no live house, with the section and key that name it. |
+| `ThreadLiftClass` | `threadlift.h` | Raises the process's threads of low priority to normal and puts them back, without using the process heap. |
 | `Hang_Watchdog_Beat()` | `hangwatch.h` | Call from a message pump; only beats from the main thread count. |
 | `Pe_Debug_Id(image, text, size)`, `Pe_Debug_Key(image, text, size)` | `stallcapture.h` | The GUID and age of a loaded image's pdb, as report text or as a symbol store folder name. |
 

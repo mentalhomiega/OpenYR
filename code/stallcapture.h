@@ -80,6 +80,8 @@ struct StallCaptureType
 	unsigned ReadyThreads;
 	// How busy all processors were since the last beat, in percent, or UINT_MAX when unknown. The watchdog sets it.
 	unsigned BusyPercent;
+	// How many threads of low priority had been raised for the stall. The watchdog sets it.
+	unsigned LiftedThreads;
 	StalledThreadType Threads[STALL_MAX_THREADS];
 	// Backing store for the Threads' stack copies: the main thread's is the larger.
 	unsigned char MainStack[STALL_MAIN_STACK_BYTES];

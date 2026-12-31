@@ -1912,6 +1912,9 @@ static void Append_Stall_Cause(StallCaptureType const & capture, ULONGLONG busy_
 	Exception_Printf("\r\nPriority    : %s; main thread ", Priority_Class_Name());
 	Append_Scheduling(capture.Threads[0]);
 	Exception_Printf("\r\n");
+	if (capture.LiftedThreads > 0) {
+		Exception_Printf("Raised      : %u threads of low priority, to normal, since the stall began\r\n", capture.LiftedThreads);
+	}
 
 	char const * cause = "not clear from the threads; see the call stack";
 	switch (Stall_Cause(capture, busy_milliseconds, stalled_milliseconds)) {
