@@ -15,6 +15,7 @@
 
 #include <tlhelp32.h>
 
+#include <climits>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -133,6 +134,17 @@ DWORD WINAPI Enter_Section(LPVOID parameter)
 }
 
 
+DWORD WINAPI Allocate_From_Process_Heap(LPVOID parameter)
+{
+	auto * const worker = (Worker *)parameter;
+	SetEvent(worker->Ready);
+	WaitForSingleObject(worker->Release, 10000);
+	// Blocks this large are not served without the heap's lock.
+	HeapFree(GetProcessHeap(), 0, HeapAlloc(GetProcessHeap(), 0, 200000));
+	return(0);
+}
+
+
 void Test_Capture(void)
 {
 	static StallCaptureType capture;
@@ -212,9 +224,8 @@ void Test_Lock(void)
 	Stall_Open_Threads(&capture, worker.Id);
 	Stall_Capture_Threads(&capture);
 
-	StallLockType lock;
-	memset(&lock, 0, sizeof(lock));
-	bool const found = Stall_Find_Lock(capture.Threads[0], &lock);
+	StallLockType const lock = capture.Threads[0].Lock;
+	bool const found = capture.Threads[0].HasLock;
 	Check(found, "the section a thread waits on is found on its stack");
 	Check(found && lock.Address == (DWORD_PTR)&section, "it is the section the thread entered");
 	Check(found && !lock.Free && lock.OwnerThread == GetCurrentThreadId(), "its owner is the thread that holds it");
@@ -229,6 +240,67 @@ void Test_Lock(void)
 	CloseHandle(worker.Ready);
 	CloseHandle(worker.Release);
 	DeleteCriticalSection(&section);
+}
+
+
+void Test_Heap_Lock_Owner(void)
+{
+	static StallCaptureType capture;
+
+	// The process heap is locked here, so the worker waits in its allocation until it is unlocked.
+	Worker worker;
+	HANDLE const thread = CreateThread(NULL, 0, Allocate_From_Process_Heap, &worker, 0, &worker.Id);
+	WaitForSingleObject(worker.Ready, 10000);
+	HeapLock(GetProcessHeap());
+	SetEvent(worker.Release);
+	Sleep(300);
+	Stall_Open_Threads(&capture, worker.Id);
+	Stall_Capture_Threads(&capture);
+	HeapUnlock(GetProcessHeap());
+
+	StalledThreadType const & first = capture.Threads[0];
+	Check(first.State == StallThreadStateType::WAITING, "a thread that waits for the heap is seen waiting");
+	Check(first.BasePriority > 0, "its base priority is read");
+	Check(first.HasLock && first.Lock.InProcessHeap && !first.Lock.Free, "the process heap's lock is told from others");
+	Check(first.HasLock && first.Lock.OwnerThread == GetCurrentThreadId(), "its state is the one during the wait, not the one after it");
+	Check(capture.ReadyThreads != UINT_MAX, "the threads without a processor are counted");
+
+	Stall_Close_Threads(&capture);
+	WaitForSingleObject(thread, 10000);
+	CloseHandle(thread);
+	CloseHandle(worker.Ready);
+	CloseHandle(worker.Release);
+}
+
+
+void Test_Cause(void)
+{
+	static StallCaptureType capture;
+	capture.Count = 2;
+	StalledThreadType & first = capture.Threads[0];
+	StalledThreadType & second = capture.Threads[1];
+	first.Id = 100;
+	second.Id = 200;
+
+	first.State = StallThreadStateType::READY;
+	Check(Stall_Cause(capture, 0, 5000) == StallCauseType::NO_PROCESSOR, "a ready thread that used no time got no processor");
+	Check(Stall_Cause(capture, 4900, 5000) == StallCauseType::UNKNOWN, "a ready thread that used the time was computing");
+	Check(Stall_Cause(capture, ULLONG_MAX, 5000) == StallCauseType::UNKNOWN, "nothing is said when the time is unknown");
+
+	first.State = StallThreadStateType::WAITING;
+	Check(Stall_Cause(capture, 0, 5000) == StallCauseType::UNKNOWN, "a wait on no lock has no known cause");
+
+	first.HasLock = true;
+	first.Lock.OwnerThread = 200;
+	second.State = StallThreadStateType::READY;
+	Check(Stall_Cause(capture, 0, 5000) == StallCauseType::OWNER_NO_PROCESSOR, "a lock whose owner is ready waits for a processor");
+	Check(Stall_Lock_Owner(capture, first) == &second, "the owner is found among the threads");
+
+	second.State = StallThreadStateType::WAITING;
+	Check(Stall_Cause(capture, 0, 5000) == StallCauseType::LOCK_HELD, "a lock whose owner waits is held");
+
+	first.Lock.Free = true;
+	Check(Stall_Cause(capture, 0, 5000) == StallCauseType::UNKNOWN, "a free lock is no cause");
 }
 
 
@@ -316,6 +388,8 @@ int main(void)
 	Test_Capture();
 	Test_Suspended_Thread();
 	Test_Lock();
+	Test_Heap_Lock_Owner();
+	Test_Cause();
 	Test_Heap_Locked();
 
 	std::printf("%s\n", Failures == 0 ? "all passed" : "FAILURES");

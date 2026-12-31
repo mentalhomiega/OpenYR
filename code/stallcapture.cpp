@@ -18,6 +18,9 @@
 #if defined(_WIN32)
 
 #include <tlhelp32.h>
+#include <winternl.h>
+
+#pragma comment(lib, "ntdll.lib")
 
 namespace {
 
@@ -27,8 +30,22 @@ constexpr unsigned LOCK_SEARCH_WORDS = 48;
 // A recursion count above this is a stray word, not a lock that one thread has entered that often.
 constexpr LONG LOCK_MAX_RECURSION = 4096;
 
+// More waiting threads than this is a stray word too.
+constexpr unsigned LOCK_MAX_WAITERS = 4096;
+
 // The process heap's lock lives in its first page, so a lock that close to the heap handle is the heap's.
 constexpr DWORD_PTR HEAP_HEADER_BYTES = 0x1000;
+
+// The room for the list of every thread on the PC: the first size tried, and the largest.
+constexpr SIZE_T THREAD_TABLE_BYTES = 2 * 1024 * 1024;
+constexpr SIZE_T THREAD_TABLE_MAX_BYTES = 32 * 1024 * 1024;
+
+// The scheduler's states of a thread (KTHREAD_STATE) that the report tells apart.
+constexpr ULONG SCHEDULER_READY = 1;
+constexpr ULONG SCHEDULER_RUNNING = 2;
+constexpr ULONG SCHEDULER_STANDBY = 3;
+constexpr ULONG SCHEDULER_WAITING = 5;
+constexpr ULONG SCHEDULER_DEFERRED_READY = 7;
 
 ULONGLONG Thread_Cpu_Milliseconds(HANDLE thread)
 {
@@ -88,6 +105,78 @@ bool Read_Own_Memory(void const * address, void * buffer, SIZE_T size, SIZE_T * 
 	return(ok != FALSE && count == size);
 }
 
+
+StallThreadStateType Thread_State(ULONG state)
+{
+	switch (state) {
+		case SCHEDULER_READY:
+		case SCHEDULER_DEFERRED_READY:
+			return(StallThreadStateType::READY);
+
+		case SCHEDULER_RUNNING:
+		case SCHEDULER_STANDBY:
+			return(StallThreadStateType::RUNNING);
+
+		case SCHEDULER_WAITING:
+			return(StallThreadStateType::WAITING);
+
+		default:
+			return(StallThreadStateType::UNKNOWN);
+	}
+}
+
+
+/// <summary>
+/// Notes what the scheduler has each opened thread doing, and counts the threads of the PC that wait for a processor.
+/// </summary>
+/// <remarks>The list of threads goes into pages of its own, since the process heap may be what the game is stuck on.</remarks>
+void Read_Thread_States(StallCaptureType * capture)
+{
+	void * table = NULL;
+	NTSTATUS status = -1;
+	for (SIZE_T size = THREAD_TABLE_BYTES; size <= THREAD_TABLE_MAX_BYTES; size *= 2) {
+		table = VirtualAlloc(NULL, size, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+		if (table == NULL) {
+			return;
+		}
+		status = NtQuerySystemInformation(SystemProcessInformation, table, (ULONG)size, NULL);
+		if (NT_SUCCESS(status)) {
+			break;
+		}
+		VirtualFree(table, 0, MEM_RELEASE);
+		table = NULL;
+	}
+	if (table == NULL) {
+		return;
+	}
+
+	capture->ReadyThreads = 0;
+	DWORD const self = GetCurrentProcessId();
+	for (auto const * process = (SYSTEM_PROCESS_INFORMATION const *)table; ;
+				process = (SYSTEM_PROCESS_INFORMATION const *)((BYTE const *)process + process->NextEntryOffset)) {
+		// The idle process, number 0, has a thread for each processor that is always ready.
+		DWORD const id = (DWORD)(DWORD_PTR)process->UniqueProcessId;
+		auto const * const threads = (SYSTEM_THREAD_INFORMATION const *)(process + 1);
+		for (ULONG number = 0; id != 0 && number < process->NumberOfThreads; number++) {
+			StallThreadStateType const state = Thread_State(threads[number].ThreadState);
+			capture->ReadyThreads += (state == StallThreadStateType::READY) ? 1 : 0;
+
+			for (unsigned index = 0; id == self && index < capture->Count; index++) {
+				if (capture->Threads[index].Id == (DWORD)(DWORD_PTR)threads[number].ClientId.UniqueThread) {
+					capture->Threads[index].State = state;
+					capture->Threads[index].BasePriority = (int)threads[number].BasePriority;
+				}
+			}
+		}
+
+		if (process->NextEntryOffset == 0) {
+			break;
+		}
+	}
+
+	VirtualFree(table, 0, MEM_RELEASE);
+}
+
 }
 
 
@@ -96,6 +185,8 @@ void Stall_Open_Threads(StallCaptureType * capture, DWORD main_thread_id)
 	memset(&capture->Threads, 0, sizeof(capture->Threads));
 	capture->Count = 0;
 	capture->Omitted = 0;
+	capture->ReadyThreads = UINT_MAX;
+	capture->BusyPercent = UINT_MAX;
 
 	HANDLE const snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
 	if (snapshot == INVALID_HANDLE_VALUE) {
@@ -148,6 +239,8 @@ void Stall_Open_Threads(StallCaptureType * capture, DWORD main_thread_id)
 		thread.StackBytes = (index == 0) ? capture->MainStack : capture->OtherStacks[index];
 		thread.StackCapacity = (index == 0) ? sizeof(capture->MainStack) : STALL_STACK_BYTES;
 	}
+
+	Read_Thread_States(capture);
 }
 
 
@@ -191,6 +284,7 @@ void Stall_Capture_Threads(StallCaptureType * capture)
 				}
 			}
 			thread.Captured = true;
+			thread.HasLock = Stall_Find_Lock(thread, &thread.Lock);
 		}
 
 		ResumeThread(thread.Handle);
@@ -244,24 +338,64 @@ bool Stall_Find_Lock(StalledThreadType const & thread, StallLockType * lock)
 			continue;
 		}
 
+		// The owner is a thread's number, so a full pointer there is a stray word as well.
 		bool const free = (section.LockCount & 1) != 0;
-		if (section.RecursionCount < 0 || section.RecursionCount > LOCK_MAX_RECURSION
-					|| (free ? section.RecursionCount != 0 : section.RecursionCount == 0)) {
+		DWORD_PTR const owner = (DWORD_PTR)section.OwningThread;
+		unsigned const waiters = (unsigned)((~section.LockCount >> 2) & 0x3FFFFFFF);
+		if (section.RecursionCount < 0 || section.RecursionCount > LOCK_MAX_RECURSION || waiters > LOCK_MAX_WAITERS
+					|| owner > MAXDWORD || owner == thread.Id || (free ? section.RecursionCount != 0 : (section.RecursionCount == 0 || owner == 0))) {
 			continue;
 		}
 
 		lock->Address = candidate;
 		lock->LockCount = section.LockCount;
 		lock->RecursionCount = section.RecursionCount;
-		lock->OwnerThread = (DWORD)(DWORD_PTR)section.OwningThread;
+		lock->OwnerThread = (DWORD)owner;
 		lock->Free = free;
-		lock->Waiters = (unsigned)((~section.LockCount >> 2) & 0x3FFFFFFF);
+		lock->Waiters = waiters;
 		lock->WakePending = ((~section.LockCount >> 1) & 1) != 0;
 		lock->InProcessHeap = candidate >= heap && candidate - heap < HEAP_HEADER_BYTES;
 		return(true);
 	}
 
 	return(false);
+}
+
+
+StalledThreadType const * Stall_Lock_Owner(StallCaptureType const & capture, StalledThreadType const & thread)
+{
+	if (!thread.HasLock || thread.Lock.Free) {
+		return(NULL);
+	}
+
+	for (unsigned index = 0; index < capture.Count; index++) {
+		if (capture.Threads[index].Id == thread.Lock.OwnerThread) {
+			return(&capture.Threads[index]);
+		}
+	}
+	return(NULL);
+}
+
+
+StallCauseType Stall_Cause(StallCaptureType const & capture, ULONGLONG busy_milliseconds, ULONGLONG stalled_milliseconds)
+{
+	if (capture.Count == 0) {
+		return(StallCauseType::UNKNOWN);
+	}
+
+	StalledThreadType const & thread = capture.Threads[0];
+	if (thread.State == StallThreadStateType::READY) {
+		// A thread that computes is ready now and then as well, so it must have had little processor time.
+		bool const starved = busy_milliseconds != ULLONG_MAX && busy_milliseconds < stalled_milliseconds / 2;
+		return(starved ? StallCauseType::NO_PROCESSOR : StallCauseType::UNKNOWN);
+	}
+
+	if (thread.State != StallThreadStateType::WAITING || !thread.HasLock || thread.Lock.Free) {
+		return(StallCauseType::UNKNOWN);
+	}
+
+	StalledThreadType const * const owner = Stall_Lock_Owner(capture, thread);
+	return(owner != NULL && owner->State == StallThreadStateType::READY ? StallCauseType::OWNER_NO_PROCESSOR : StallCauseType::LOCK_HELD);
 }
 
 
