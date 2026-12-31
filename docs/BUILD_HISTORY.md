@@ -1,7 +1,91 @@
 # Build history
 
-What changed in each play-test build before Beta 37.4, newest first. Current notes are in
+What changed in each play-test build before Beta 38, newest first. Current notes are in
 [TESTERS.md](TESTERS.md). An entry describes its own build, and later builds may have changed it.
+
+## New in Beta 37.5
+
+A hotfix. Every player in a match needs 37.5; it does not play with 37.4. Replays play only in the build
+that recorded them.
+
+The battle behind the title menu no longer reaches into a real game:
+
+- Games started from the menus kept the view of the battle's spectator. Cloaked enemies showed as shadows,
+  enemy units showed their marks under the pointer, and the radar worked without a radar structure. Loading
+  a save from such a game corrects it.
+- A LAN match could go out of sync at its start when Rocketeers were flying in the battle. The same fault
+  changed how a skirmish played out.
+- The skirmish screen could open with the game speed, short game, redeploy and superweapon options of the
+  battle's map. The credits limit could come from that map too.
+- Order lines stay on screen for their usual moment at the start of a game.
+- A zoom or screen effect that a mission had set ends with the mission.
+
+Units and structures:
+
+- A selection box and Select View select everything they hold, as in the original. Engineers, miners and
+  MCVs were left out when combat units were in the box. The setting Combat units first on the Debug tab
+  brings that back. It is off after the update, also for players who had it on.
+- Holding T and clicking a unit or structure selects all of its type.
+- Garrisoned soldiers stay inside when the side that owns them changes. Allied 05: Bad Apple needs this.
+- Structures that a superweapon delivers build up first, as in Mental Omega.
+- Smoke and other particles have their right colors.
+- The modern radar no longer leaves out a structure in sight.
+- Closing the Keyboard page of the settings no longer leaves the game open to a crash.
+
+## New in Beta 37.4
+
+A hotfix. Every player in a match needs 37.4; it does not play with 37.3. Replays play only in the build
+that recorded them.
+
+Missions:
+
+- Campaign computer players build on past a structure that finds no place.
+- Missions allow building next to an ally's construction yard, as the original does.
+- Maps that name a country of their own start its houses, teams and triggers.
+- Reinforcements come out of a structure on the cell the map gives.
+- In Mental Omega missions, a superweapon whose structure is switched off waits until it is switched on.
+
+Freezes and crashes:
+
+- Fixed freezes when a transport with a Cyclops Walker inside is destroyed, and at the end of a full
+  tunnel.
+- Fixed crashes with a vehicle turned back at a tunnel, an empty INI file, and mission packs that hold a
+  map without a `[Basic]` section.
+- Fixed false freeze reports from closing the game and from the Windows file window.
+
+Units and weapons:
+
+- Player units no longer open fire by themselves on buildings that pose no threat.
+- Select Combatants (P) picks the units the original picks. It left out attack dogs, Crazy Ivans and Terror
+  Drones, and Mental Omega's Duplicants, Bloaticks and Deviatresses.
+- Holding Ctrl and Shift no longer blocks the waypoint key, so attack-moves can be planned.
+- Soldiers in a Bio Reactor come out when it is destroyed.
+- A homing missile keeps its height until it is close to a Kirov or another flying target.
+- A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
+- Mental Omega: a Robot Tank that comes back from water to land no longer runs out of shots for good.
+- Mental Omega: Shrikes, Dybbuks and the Kingsnake's drone fight aircraft, soldiers leave a sold or
+  destroyed Medic Bunker, the Huntress boards transports, and Chrono Legionnaires earn experience once
+  for each kill.
+
+Graphics:
+
+- Many sonic waves, magnetic beams and shockwaves at once, and range rings, no longer slow the game down.
+- The graphics card draws the map in the classic interface too. Large battles run several times faster
+  there, at about the speed of the modern interface.
+- The classic interface no longer flickers while it zooms.
+- Strong explosions shake the map again, not only the interface.
+- Mental Omega's shells have their own colors, and messages have the color of their player.
+- Fixed glows left behind by the Chronolift, cut-off sinking cruisers, the nuclear missile's jump at
+  launch and the outline of the emblem on the score screen.
+
+Menus and multiplayer:
+
+- The mission list opens much faster with a large mission pack.
+- The Mods page knows the mission pack Foehn Rising. The known issues list what does not work yet.
+- A match no longer refuses players who installed the same mod with different OpenYR builds.
+- A LAN match waits until every player has the latest options before it starts.
+- When online players do not run the same game, all of them are told what differs.
+- Crash and freeze reports hold the log of the match they are about.
 
 ## New in Beta 37.3
 
@@ -629,8 +713,8 @@ Every player in a match needs 37; it does not play with 36.x.
   their glow setting; the menu background pans smoothly.
 - Lighting and random maps: map lighting and generated maps now follow Yuri's Revenge
   (missing `[Lighting]` values, ion storm and Dominator lighting, `RMGMD.INI`).
-- Interface: drag selection works below the bottom panel; the command bar Beacon button
-  works; canceling Settings restores the sidebar rows; Reset updates the defense range option.
+- Interface: drag selection works below the bottom panel. The command bar Beacon button
+  works. Canceling Settings restores the sidebar rows. Reset updates the defense range option.
 - Fixes: crashes from zoomed-out screenshots and out-of-range `GameSpeed` values.
 - Modding: new `ParadropInUsableArea=` and `BodyFrameFromIdle=` keys; `Emissive=` now applies
   to laser and bolt weapons.
