@@ -9,4 +9,4 @@ targets:
 credit: [MentalHomiega]
 ---
 
-On a start with little room the Tactician built no war factory, and so no vehicles, when every place for it narrowed a way through the base. Its first war factory and its first refinery now take such a place when there is no other, as long as vehicles can leave them. It also counts parked civilian vehicles as obstacles before a door.
+On a start with little room the Tactician built no war factory, and so no vehicles, when every place for it narrowed a way through the base. Its first war factory and its first refinery now take such a place when there is no other, as long as vehicles can leave them. It also counts parked civilian vehicles as obstacles before a door and on the place itself, where it waited in vain for them to leave and built nothing else.

@@ -52,11 +52,18 @@ static bool Is_Open(Cell const & cell)
 }
 
 
-// Civilian vehicles never drive off, so one parked before a door closes it. Only the advanced computer player looks for them.
+// Civilian vehicles never drive off, so one parked before a door closes it, and nothing can be built where one stands. Only the advanced
+// computer player looks for them.
+static bool Is_Parked_On(Cell const & cell)
+{
+	UnitClass const * const parked = IsForAdvancedAI && Map.In_Local_Radar(cell) ? Map[cell].Cell_Unit() : NULL;
+	return(parked != NULL && parked->House->Class->IsMultiplayPassive);
+}
+
+
 static bool Is_Door_Open(Cell const & cell)
 {
-	UnitClass const * const parked = Is_Open(cell) ? Map[cell].Cell_Unit() : NULL;
-	return(Is_Open(cell) && (!IsForAdvancedAI || parked == NULL || !parked->House->Class->IsMultiplayPassive));
+	return(Is_Open(cell) && !Is_Parked_On(cell));
 }
 
 
@@ -93,7 +100,7 @@ bool AdvancedAISites::Is_In_The_Way(BuildingTypeClass const & type, Cell const &
 	int const height = type.Height(false);
 	for (int y = place.Y; y < place.Y + height; y++) {
 		for (int x = place.X; x < place.X + width; x++) {
-			if (Ground_Of_Base.Is_Lane(Cell(x, y))) {
+			if (Ground_Of_Base.Is_Lane(Cell(x, y)) || Is_Parked_On(Cell(x, y))) {
 				return(true);
 			}
 		}
@@ -167,7 +174,7 @@ Cell AdvancedAISites::Tight_Place(HouseClass const & house, BuildingTypeClass co
 		for (int y = place.Y; y < place.Y + height; y++) {
 			for (int x = place.X; x < place.X + width; x++) {
 				Cell const cell(x, y);
-				if (!Is_Buildable(cell) || Map[cell].Height != Map[place].Height) {
+				if (!Is_Buildable(cell) || Is_Parked_On(cell) || Map[cell].Height != Map[place].Height) {
 					return(true);
 				}
 			}
