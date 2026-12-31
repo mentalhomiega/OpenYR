@@ -209,7 +209,9 @@
 
 #include <algorithm>
 #include <limits>
+#include <map>
 #include <numeric>
+#include <tuple>
 #include <vector>
 
 
@@ -12620,8 +12622,8 @@ void BuildingClass::Serialize(SaveStreamClass & stream)
 
 
 /// <summary>
-/// Enters this building in the target tracker under the identity it was saved with, and
-/// lets go of the light source it was tinting the terrain with.
+/// Enters this building in the target tracker under the identity it was saved with. Post_Load_Game finds its light
+/// source again.
 /// </summary>
 void BuildingClass::Post_Load(void)
 {
@@ -12634,10 +12636,45 @@ void BuildingClass::Post_Load(void)
 
 
 /// <summary>
-/// Lists the repair depots of a loaded game. A saved building is made without its type, so its constructor cannot.
+/// Gives each building of a loaded game its light back. A save holds the lights and the buildings, but not which light is whose.
+/// </summary>
+static void Reattach_Building_Lights(void)
+{
+	std::map<std::tuple<int, int, int>, std::vector<BuildingClass *>> unlit;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass * building = Buildings[index];
+		if (building->Class->LightIntensity != 0 && building->LightSource == NULL) {
+			Coord const center = building->Center_Coord();
+			unlit[{center.X, center.Y, center.Z}].push_back(building);
+		}
+	}
+
+	for (int index = 0; index < LightSources.Count(); index++) {
+		LightSourceClass * light = LightSources[index];
+		auto const found = unlit.find({light->Position.X, light->Position.Y, light->Position.Z});
+		if (found == unlit.end()) {
+			continue;
+		}
+		// The light of radiation can lie on the same spot, so the light must also be the one the building's type makes.
+		for (BuildingClass * building : found->second) {
+			BuildingTypeClass const & type = *building->Class;
+			if (building->LightSource == NULL && light->Visibility == type.LightVisibility && light->Intensity == type.LightIntensity
+				&& light->RedTint == type.LightRedTint && light->GreenTint == type.LightGreenTint && light->BlueTint == type.LightBlueTint) {
+				building->LightSource = light;
+				break;
+			}
+		}
+	}
+}
+
+
+/// <summary>
+/// Lists the repair depots of a loaded game and gives the buildings their lights. A saved building is made without its type, so its constructor cannot.
 /// </summary>
 void BuildingClass::Post_Load_Game(void)
 {
+	Reattach_Building_Lights();
+
 	UnitRepairFacilities.Clear();
 	for (int index = 0; index < Buildings.Count(); index++) {
 		if (Buildings[index]->Class->IsCanUnitRepair) {

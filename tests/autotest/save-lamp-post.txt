@@ -1,0 +1,9 @@
+; The light of a lamp post goes out when the post is destroyed after a save and load.
+; Expected: "savetrip post: 100 frames after the save on frame 60 are the same", and no line with "differs". Before the fix a loaded post had lost its light:
+; the ground stayed lit where it had stood, so the state differed on frame 160.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent142 -Script src-agent142/tests/autotest/save-lamp-post.txt -Seconds 120 -Uncapped -Filter "AUTOTEST savetrip [a-z]+:|Exception"
+1 savetrip post 60 100
+1 savetrip quit
+10 view 52 40
+20 own GALITE 52 40
+100 kill GALITE 1
