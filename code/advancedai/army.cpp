@@ -1112,6 +1112,10 @@ void ArmyClass::Defend(HouseClass & house, KnowledgeClass const & knowledge)
 }
 
 
+// How long vehicles wait for a Chronosphere without being told again.
+constexpr int SPHERE_WAIT = 12 * TICKS_PER_SECOND;
+
+
 // Keeps soldiers in their places at the rally point.
 void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int strength)
 {
@@ -1121,6 +1125,15 @@ void ArmyClass::Stand_By(HouseClass const & house, SoldiersType soldiers, int st
 		// The attacks need orders too.
 		if (OrdersLeft <= Rule->AdvancedAIOrders / 2) {
 			return;
+		}
+		auto const sphere = std::lower_bound(SphereGroup.begin(), SphereGroup.end(), static_cast<int>(soldier->ID));
+		if (Frame - SphereFrame < SPHERE_WAIT && sphere != SphereGroup.end() && *sphere == static_cast<int>(soldier->ID)) {
+			int const number = static_cast<int>(sphere - SphereGroup.begin());
+			Cell const slot(SpherePlace.X + number % 3 - 1, SpherePlace.Y + number / 3 - 1);
+			if (soldier->Get_Cell() != slot) {
+				Go(*soldier, slot, false);
+			}
+			continue;
 		}
 		Cell const place = Place_In_Line(*soldier, Rally, Front, strength, &HomeGround);
 		if (Holds_Dug_In(house, *soldier)) {
@@ -2270,4 +2283,75 @@ void ArmyClass::Fly(HouseClass & house, KnowledgeClass const & knowledge)
 			Go(*craft, choice->Place, true);
 		}
 	}
+}
+
+
+// Whether a chronosphere takes it along and leaves it alive.
+static bool Goes_By_Sphere(TechnoClass const & techno)
+{
+	return(techno.RTTI == RTTI_UNIT && !techno.TClass->Is_Flyer() && !techno.TClass->IsOrganic && techno.TClass->IsChronoshiftAllowed && techno.TClass->IsWarpable && !techno.Is_Iron_Curtained());
+}
+
+
+bool ArmyClass::Shift_To_Battle(HouseClass const & house, Cell & from, Cell & to)
+{
+	constexpr int FAR_OFF = 30;				// Nearer battles are reached soon enough.
+	constexpr int LEAST = 2500;			// Credits.
+	constexpr std::size_t MOST = 9;
+
+	SquadType * battle = NULL;
+	Cell middle(0, 0);
+	for (SquadType & squad : Squads) {
+		Cell const place = Middle_Of(Soldiers_Of(house, squad.Members));
+		if (!squad.IsFlying && squad.Stage != StageType::WITHDRAW && !squad.Members.empty() && Cells_Between(place, Rally) >= FAR_OFF) {
+			battle = &squad;
+			middle = place;
+			break;
+		}
+	}
+	if (battle == NULL) {
+		return(false);
+	}
+
+	// They close up side by side on the way of the attack, so that they are ready for its battle.
+	SoldiersType group = Reserve(house);
+	std::erase_if(group, [](FootClass const * soldier) { return(!Goes_By_Sphere(*soldier)); });
+	std::sort(group.begin(), group.end(), [](FootClass const * left, FootClass const * right) {
+		return(left->TClass->Raw_Cost() != right->TClass->Raw_Cost() ? left->TClass->Raw_Cost() > right->TClass->Raw_Cost() : left->ID < right->ID);
+	});
+	group.resize(std::min(group.size(), MOST));
+	if (Worth_Of(group) < LEAST) {
+		return(false);
+	}
+	if (SphereGroup.empty() || Frame - SphereFrame >= SPHERE_WAIT) {
+		Cell const corner = Map.Nearby_Location(Fallback_Place(house), SPEED_TRACK, Map.Get_Cell_Zone(Rally, MZONE_NORMAL, false), MZONE_NORMAL, false, Point2D(3, 3));
+		if (corner == Cell(0, 0)) {
+			return(false);
+		}
+		SpherePlace = Cell(corner.X + 1, corner.Y + 1);
+	}
+	SphereGroup = IDs_Of(group);
+	SphereFrame = Frame;
+	if (battle->Stage != StageType::ASSAULT && battle->Stage != StageType::BOMBARD) {
+		return(false);
+	}
+	auto const is_there = [&](TechnoClass const & techno) { return(std::abs(techno.Get_Cell().X - SpherePlace.X) <= 1 && std::abs(techno.Get_Cell().Y - SpherePlace.Y) <= 1); };
+	std::erase_if(group, [&](FootClass const * soldier) { return(!is_there(*soldier)); });
+	if (Worth_Of(group) < LEAST || group.size() * 3 < SphereGroup.size() * 2) {
+		return(false);
+	}
+	int const zone = Map.Get_Cell_Zone(middle, MZONE_NORMAL, Map[middle].Is_Bridge_Here());
+	Cell const corner = Map.Nearby_Location(middle, SPEED_TRACK, zone, MZONE_NORMAL, false, Point2D(3, 3));
+	from = SpherePlace;
+	to = Cell(corner.X + 1, corner.Y + 1);
+	if (corner == Cell(0, 0) || Cells_Between(to, middle) > BATTLE) {
+		return(false);
+	}
+	AUTOTEST_LOG("aireason %s chronoshifts %d vehicles worth %d from %d,%d to the battle at %d,%d, frame %d\n", house.Class->Name(), (int)group.size(), Worth_Of(group), from.X, from.Y, to.X, to.Y, Frame);
+	for (FootClass const * soldier : group) {
+		battle->Members.insert(std::lower_bound(battle->Members.begin(), battle->Members.end(), static_cast<int>(soldier->ID)), soldier->ID);
+		battle->Strength++;
+	}
+	SphereGroup.clear();
+	return(true);
 }

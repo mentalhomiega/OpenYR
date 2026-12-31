@@ -20,6 +20,8 @@
 class HouseClass;
 class TechnoClass;
 class TechnoTypeClass;
+class SuperClass;
+class SuperWeaponTypeClass;
 
 
 // The computer player behind ComputerAIType::ADVANCED: one object for each house that plays it. It gets no extra money, speed or sight.
@@ -45,6 +47,9 @@ class AdvancedAIClass
 
 		// Where to aim a superweapon, or CELL_NONE to hold it.
 		Cell Place_To_Aim(AdvancedAITargets::AimType aim) const;
+		// The same for a power that helps its own soldiers.
+		Cell Place_To_Support(SuperWeaponTypeClass const & power) const;
+		void Chronoshift(SuperClass const & sphere);
 		HouseClass * Main_Enemy(HouseClass * present) const {return(AdvancedAITargets::Main_Enemy(House, Knowledge, present));}
 
 		void Shot_By(TechnoClass const & shooter) {Knowledge.Shot_By(House, shooter);}

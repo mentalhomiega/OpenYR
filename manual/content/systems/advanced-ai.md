@@ -36,8 +36,6 @@ Decisions about the base, the units, the attacks, the superweapons and the main 
 
 The main enemy is the one with the most known structures, those near the base before others, and stays the same until another is clearly ahead.
 
-The Iron Curtain goes to the place among its own vehicles in a fight where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it.
-
 ## The base
 
 The next structure is the first of these needs that is not met. The house builds a missing prerequisite first.
@@ -110,6 +108,23 @@ The army gathers at a rally point in front of the base, on open ground within 10
 - Soldiers that fly attack as a group of their own. Only enemies that can shoot at aircraft count in their odds and on their way.
 - Engineers follow the attacks of plans that ask for them, and take factories and refineries that no enemy guards.
 - Vehicles of 700 credits or more go to a depot when they are down to 45 percent of their strength, four at a time.
+
+## Superweapons and support powers
+
+Every power is aimed by what it does and what the house has seen, not by its name.
+
+| Power | Where the house uses it |
+| --- | --- |
+| Nuclear missile, lightning storm and others with the `SW.AITargeting` of these | Where a blast destroys the most that is known, structures above all. |
+| Psychic Dominator, Genetic Mutator | The most valuable crowd of enemy units or soldiers in sight now. |
+| Iron Curtain | Its own vehicles in a fight, where it covers the most of them, once they are worth more than 1,700 credits. Soldiers there count against it with twice their price, as they do not survive it. |
+| Powers with `SW.AITargeting=IronCurtain`, such as the Rage Inductor and the Kinetic Barrier in Mental Omega | Its own soldiers or vehicles in a fight, whichever the power affects, where its area covers the most of them. |
+| Force Shield | Its most expensive structure below 60 percent of its strength, when known enemies worth 3,000 credits are within 9 cells. |
+| Chronosphere | Up to nine vehicles of the reserve worth 2,500 credits or more. They close up side by side while an attack is 30 cells or more from home, and are sent into it when it strikes. |
+| Paradrops | Beside the known enemy structure with the least guard. |
+| Spy planes, psychic reveals | The part of the enemies' ground that was out of sight the longest. |
+
+Powers with `SW.AITargeting=None` are left alone, as their author asks for it.
 
 ## Weapons that hit friends
 

@@ -11526,6 +11526,10 @@ void HouseClass::AI_Super_Weapons(void)
 					}
 
 					case SUPER_FORCE_SHIELD: {
+						if (Leads_Own_Army()) {
+							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::HOME));
+							break;
+						}
 						// Wanted over the defensive cell, for AISuperDefenseFrames after it was set, unless a second cell is fixed (HouseClass::AI_TryFireSW).
 						Cell cell = PreferredDefensiveCell2;
 						if (cell == CELL_NONE) {
@@ -11542,6 +11546,12 @@ void HouseClass::AI_Super_Weapons(void)
 						// The other computer players leave it to their teams, which the advanced one does without.
 						if (Leads_Own_Army()) {
 							Fire_Super_At(super, AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::SHIELD));
+						}
+						break;
+
+					case SUPER_CHRONOSPHERE:
+						if (Leads_Own_Army()) {
+							AdvancedAI->Chronoshift(*super);
 						}
 						break;
 
@@ -12976,9 +12986,18 @@ bool HouseClass::Pick_Super_Target(SuperClass const * super, Cell & cell, bool b
 	switch (mode) {
 		case AITarget::Default:
 		case AITarget::None:
-		case AITarget::IronCurtain:
-		case AITarget::ForceShield:
 			return(false);
+
+		case AITarget::IronCurtain:
+			// Help for soldiers in a fight. The other computer players leave it to their teams.
+			if (!Leads_Own_Army() || super->Class->Type == SUPER_CHRONOSPHERE) return(false);
+			cell = AdvancedAI->Place_To_Support(*super->Class);
+			break;
+
+		case AITarget::ForceShield:
+			if (!Leads_Own_Army()) return(false);
+			cell = AdvancedAI->Place_To_Aim(AdvancedAITargets::AimType::HOME);
+			break;
 
 		case AITarget::Nuke:
 		case AITarget::MultiMissile:

@@ -16,11 +16,13 @@
 #include "advancedai/airules.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/roles.h"
+#include "building.h"
 #include "builtype.h"
 #include "globals.h"
 #include "house.h"
 #include "rules.h"
 #include "scenario.h"
+#include "suprtype.h"
 #include "techno.h"
 #include "techtype.h"
 #include "waypoint.hh"
@@ -171,6 +173,62 @@ static Cell Place_To_Shield(HouseClass const & house)
 }
 
 
+Cell Place_To_Support(HouseClass const & house, SuperWeaponTypeClass const & power, int reach, bool takes_infantry, bool takes_units)
+{
+	std::vector<std::pair<Cell, int>> fighters;
+	for (int index = 0; index < Technos.Count(); index++) {
+		TechnoClass const & techno = *Technos[index];
+		bool const is_taken = techno.RTTI == RTTI_INFANTRY ? takes_infantry : techno.RTTI == RTTI_UNIT && takes_units;
+		if (is_taken && techno.House == &house && techno.IsActive && !techno.IsInLimbo && techno.TarCom != NULL && AdvancedAIRoles::Is_Fighter(*techno.TClass)
+			&& Cells_Between(techno.Get_Cell(), techno.TarCom->Center_Coord().As_Cell()) <= FIGHT) {
+			fighters.emplace_back(techno.Get_Cell(), techno.TClass->Raw_Cost());
+		}
+	}
+	Cell best_place = CELL_NONE;
+	int best = std::max(LEAST_COVERED, 1000 * std::min(reach, 5));
+	for (auto const & [place, price] : fighters) {
+		int worth = 0;
+		for (auto const & [other, value] : fighters) {
+			worth += Cells_Between(other, place) <= reach ? value : 0;
+		}
+		if (worth > best && power.Can_Fire_At(&house, place, NULL)) {
+			best = worth;
+			best_place = place;
+		}
+	}
+	return(best_place);
+}
+
+
+// The structures enemies are at: the most expensive ones around a damaged one that makes things or that others depend on.
+static Cell Place_At_Home(HouseClass const & house, KnowledgeClass const & knowledge)
+{
+	constexpr int DAMAGED = 60;
+	constexpr int LEAST_PRICE = 1500;
+	constexpr int LEAST_ENEMIES = 3000;
+	constexpr int CLOSE_BY = 9;
+
+	Cell best_place = CELL_NONE;
+	int best = LEAST_PRICE - 1;
+	for (int index = 0; index < Buildings.Count(); index++) {
+		BuildingClass const & building = *Buildings[index];
+		if (building.House != &house || !building.IsActive || building.IsInLimbo || building.Is_Iron_Curtained() || building.Class->Raw_Cost() <= best || building.Strength * 100 > building.Class->MaxStrength * DAMAGED || building.Class->IsBaseDefense) {
+			continue;
+		}
+		Cell const place = building.Center_Coord().As_Cell();
+		int enemies = 0;
+		for (SightingType const & sighting : knowledge.Sightings()) {
+			enemies += !sighting.Is_Building() && sighting.Is_Armed() && sighting.IsPlaceKnown && Frame - sighting.SeenFrame <= NOW && Cells_Between(sighting.Place, place) <= CLOSE_BY ? sighting.Worth() : 0;
+		}
+		if (enemies >= LEAST_ENEMIES) {
+			best = building.Class->Raw_Cost();
+			best_place = place;
+		}
+	}
+	return(best_place);
+}
+
+
 Cell Place_To_Aim(HouseClass const & house, KnowledgeClass const & knowledge, AimType aim)
 {
 	auto const is_unit_there = [](SightingType const & sighting) {
@@ -199,6 +257,9 @@ Cell Place_To_Aim(HouseClass const & house, KnowledgeClass const & knowledge, Ai
 
 		case AimType::REVEAL:
 			return(Place_To_Reveal(house, knowledge));
+
+		case AimType::HOME:
+			return(Place_At_Home(house, knowledge));
 
 		case AimType::SHIELD:
 			return(Place_To_Shield(house));
