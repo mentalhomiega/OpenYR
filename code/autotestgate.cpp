@@ -30,7 +30,7 @@ static std::string_view const VIEW_STEPS[] = {
 	"dirtyarea", "hoverat", "pips", "pickat", "schemes", "lobbycolors", "detaillog", "cameos", "queuestate",
 	"prereqs", "selected", "fullname", "combatfirst", "record", "film", "fps", "sounds", "firelog", "logicailog", "audiocapture",
 	"audiodump", "volume", "soundmix", "duckeffects", "playsound", "music", "movie", "radarmovie", "ranking", "skipscore",
-	"zoomlevel", "gpumemory", "layercheck", "layerpaint", "layerpainted", "layerdrop", "layerkeep", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
+	"zoomlevel", "carriedover", "gpumemory", "layercheck", "layerpaint", "layerpainted", "layerdrop", "layerkeep", "gpufallbacks", "devicelost", "devicestate", "minimised", "texturecheck", "mapbuffers",
 	"spareplanes", "zoom", "interfacescale", "wheel", "viewstate", "shellmaps", "options", "windowshot",
 	"blendshot", "blendprobe", "drawnpath", "windowcompare", "windowdark", "windowred", "laserpin", "glideclock",
 	"overlaypresent", "scriptedzoom", "defencerange", "flyingtexts", "sidebarcounters", "supportpowerstab", "cameoplates",
@@ -89,7 +89,7 @@ static std::string_view const STATE_STEPS[] = {
 	"radlevel", "quantity", "effects", "seq", "plan", "aisummary", "aiscore", "aiorder", "aiknows", "aistyle", "startcheck", "team", "teamtrace", "damagetrace",
 	"buildtrace", "basenodecell", "teams", "banims", "banimstate", "poweronline", "bshape", "bshadow", "infstate", "unitstate",
 	"rockerlink", "playanim", "forgetarmors", "blackout", "emp", "defeat", "houseobjects", "shortgame", "computerai", "aidefense", "airteams", "groundteams", "losslog", "matchoptions",
-	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "saveparts", "savetime",
+	"observer", "anims", "alphashapes", "leftovers", "selectowners", "wall", "ewall", "holdmove", "dump", "lansession", "orphanload", "sceneheight", "statedump", "globals", "saveparts", "savetime",
 	"gamespeed", "speedorder", "classicspeeds", "framelength", "syncrec", "stall", "stallbusy", "loadstall", "exitstall", "rounding",
 	"skipids", "ordercount", "loseorders", "desynccontinue", "oldsave", "refusedload", "campaign", "receivemap", "timedsave", "loadfile", "missionsave", "smudgeline",
 };

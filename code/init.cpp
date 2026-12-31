@@ -1073,6 +1073,7 @@ restart:
 	PlayerAborts = false;
 	Session.ObiWan = false;
 	Session.Forget_Last_Match();
+	Options.Give_Back_Game_Speed();
 	Debug_Cheats_Reset();
 #ifdef _DEBUG
 	Debug_Unshroud = false;
@@ -1473,12 +1474,6 @@ restart:
 
 		if (Session.Type != GAME_NORMAL) {
 			Session.PlayerHouse = (HousesType)Session.Players[0]->Player.House;
-		}
-
-		// A mission has its superweapons, and builds off an ally as the rules say, whatever a lobby last chose.
-		if (Session.Type == GAME_NORMAL) {
-			Session.Options.SWAllowed = true;
-			Session.Options.BuildOffAlly = Rule->IsMPBuildOffAlly;
 		}
 
 		Replay_Note_Menu_Match();

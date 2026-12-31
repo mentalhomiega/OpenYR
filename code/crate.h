@@ -41,7 +41,7 @@
 class CrateClass {
 	public:
 		CrateClass(void) : Location(0,0) {}
-		void Init(void) {Make_Invalid();}
+		void Init(void) {Make_Invalid();Timer = 0;Timer.Stop();}
 		bool Create_Crate(Cell const & cell);
 		bool Is_Here(Cell const & cell) const {return(Is_Valid() && cell == Location);}
 		bool Remove_It(void);

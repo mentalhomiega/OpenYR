@@ -26,21 +26,22 @@
 /// </summary>
 static UIRoomOptions Rules_Options(UIRoomSetup const & setup)
 {
+	RulesClass const & rules = Lobby_Rules();
 	UIRoomOptions options;
-	options.Bases = Rule->IsMPBasesOn;
-	options.Crates = Rule->IsMPCrates;
-	options.ShortGame = Rule->IsMPShortGame;
-	options.Allies = Rule->AllyChangeAllowed;
-	options.FogOfWar = Rule->IsMPFogOfWar;
-	options.Bridges = Rule->IsMPBridgeDestruction;
-	options.MultiEngineer = Rule->IsMPMultiEngineer;
-	options.Redeploy = Rule->IsMPMCVRedeploys;
-	options.SuperWeapons = Rule->IsMPSuperWeapons;
-	options.BuildOffAlly = Rule->IsMPBuildOffAlly;
-	options.GameSpeed = OptionsClass::Slider_From_Speed(Rule->MPGameSpeed);
-	options.Credits = std::max(setup.CreditsMin, std::min(Rule->MPMoney, setup.CreditsMax));
-	options.UnitCount = std::clamp(Rule->MPUnitCount, setup.UnitCountMin, setup.UnitCountMax);
-	options.TechLevel = std::clamp(Rule->MPBuildLevel, 1, static_cast<int>(MPLAYER_BUILD_LEVEL_MAX));
+	options.Bases = rules.IsMPBasesOn;
+	options.Crates = rules.IsMPCrates;
+	options.ShortGame = rules.IsMPShortGame;
+	options.Allies = rules.AllyChangeAllowed;
+	options.FogOfWar = rules.IsMPFogOfWar;
+	options.Bridges = rules.IsMPBridgeDestruction;
+	options.MultiEngineer = rules.IsMPMultiEngineer;
+	options.Redeploy = rules.IsMPMCVRedeploys;
+	options.SuperWeapons = rules.IsMPSuperWeapons;
+	options.BuildOffAlly = rules.IsMPBuildOffAlly;
+	options.GameSpeed = OptionsClass::Slider_From_Speed(rules.MPGameSpeed);
+	options.Credits = std::max(setup.CreditsMin, std::min(rules.MPMoney, setup.CreditsMax));
+	options.UnitCount = std::clamp(rules.MPUnitCount, setup.UnitCountMin, setup.UnitCountMax);
+	options.TechLevel = std::clamp(rules.MPBuildLevel, 1, static_cast<int>(MPLAYER_BUILD_LEVEL_MAX));
 	return(options);
 }
 
@@ -48,7 +49,7 @@ static UIRoomOptions Rules_Options(UIRoomSetup const & setup)
 void UI_Room_Read_Session(UIRoomSetup & setup, int credits_min, int credits_step)
 {
 	setup.CreditsMin = credits_min;
-	setup.CreditsMax = Rule->MPMaxMoney;
+	setup.CreditsMax = Lobby_Rules().MPMaxMoney;
 	setup.CreditsStep = credits_step;
 	setup.UnitCountMin = SessionClass::CountMin[1];
 	setup.UnitCountMax = SessionClass::CountMax[1];

@@ -1,0 +1,7 @@
+; Every structure has its place on the radar measured on the picture the radar draws. The modern panel lays its radar out again once the map is read, which
+; changes the scale. Expected: every "carriedover" line says "misplaced blips 0". Before the fix it was 80 of the 80 structures of this map.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/structure-radar-places.txt -Map XMP03T4.MAP -Seconds 60 -Uncapped -Settings "[Options]<newline>InterfaceStyle=Modern" -Filter "AUTOTEST carriedover|Exception"
+0 continuelose
+2 carriedover
+100 carriedover
+110 quit

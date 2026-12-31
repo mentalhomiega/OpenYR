@@ -103,6 +103,7 @@
 #include "ovrlight.h"
 #include "particle.h"
 #include "partsys.h"
+#include "pathahead.h"
 #include "persist.h"
 #include "psystype.h"
 #include "ptype.h"
@@ -557,6 +558,17 @@ void Print_Heap_CRCs(FILE * fp)
 #undef HEAP_ROWS
 }
 
+static bool Save_Session_Options(SaveStreamClass & stream)
+{
+	GameOptionsType options = Session.Options;
+	// A skirmish goes on at the speed it was saved at, which its player may have changed since the lobby.
+	if (Session.Type == GAME_SKIRMISH) {
+		options.GameSpeed = Options.GameSpeed;
+	}
+	return(options.Save(stream));
+}
+
+
 /***********************************************************************************************
  * Put_All -- Store all save game data to the pipe.                                            *
  *                                                                                             *
@@ -675,7 +687,7 @@ static std::vector<SaveSection> Save_Sections(bool divide)
 	 * the save is the only place a resume can find them.
 	 */
 	if (Session.Type != GAME_NORMAL) {
-		sections.push_back({"Session.Options", [](SaveStreamClass & stream) {return(Session.Options.Save(stream));}});
+		sections.push_back({"Session.Options", Save_Session_Options});
 	}
 
 	sections.push_back({"Object order", [](SaveStreamClass & stream) {ObjectOrder order = Object_Order_Copy(); stream.Serialize(order); return(!stream.Was_Error());}});
@@ -1416,6 +1428,20 @@ static bool Restore_State(SaveFileClass & file, SaveVersionInfo & info)
 		DebugString("\t***** FAILED! (%s)\n", unresolved.c_str());
 		Forget_Failed_Load_Objects();
 		return(false);
+	}
+
+	// A mission's save has no lobby options, so they are set as when the mission began. A launch file and a replay set
+	// their own.
+	if (!Spawner_Is_Active() && !Session.Play) {
+		if (Session.Type == GAME_NORMAL) {
+			Session.Forget_Last_Match();
+		} else if (Session.Type == GAME_SKIRMISH) {
+			Options.Play_Match_At(Session.Options.GameSpeed);
+		}
+	}
+	if (Session.Type == GAME_NORMAL) {
+		Session.Set_Mission_Options();
+		Path_Ahead_Choose_Rule();
 	}
 
 	/*

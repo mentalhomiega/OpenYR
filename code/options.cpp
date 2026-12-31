@@ -210,6 +210,7 @@ void OptionsClass::Save_Seen_Movies(void) const
 OptionsClass::OptionsClass(void) :
 	Difficulty(DIFF_NORMAL),
 	GameSpeed(3),
+	OwnGameSpeed(-1),
 	ScrollRate(3),
 	SoundVolume(.7f),
 	VoiceVolume(1.0f),
@@ -956,7 +957,7 @@ void OptionsClass::Save_Settings (void)
 	**	Save Options settings
 	*/
 	ConfigINI.Put_Int("Options", "SettingsRevision", SETTINGS_REVISION);
-	ConfigINI.Put_Int("Options", "GameSpeed", GameSpeed);
+	ConfigINI.Put_Int("Options", "GameSpeed", OwnGameSpeed >= 0 ? OwnGameSpeed : GameSpeed);
 	ConfigINI.Put_Int("Options", "Difficulty", Difficulty);
 	ConfigINI.Put_String("Options", "LastMission", LastMission.c_str());
 	ConfigINI.Put_Int("Options", "ScrollMethod", ScrollMethod);
@@ -1067,6 +1068,28 @@ void OptionsClass::Set(void)
 	Set_Custom_Music(CustomMusic);
 	Map.Toggle_Cameo_Text(SidebarCameoText);
 	TechnoClass::Set_Action_Lines(ActionLines);
+}
+
+
+/// <summary>
+/// Plays the match that is starting at the speed its lobby set. The player's own speed is kept for the missions after it
+/// and is the one saved with the settings.
+/// </summary>
+void OptionsClass::Play_Match_At(int speed)
+{
+	if (OwnGameSpeed < 0) {
+		OwnGameSpeed = GameSpeed;
+	}
+	GameSpeed = speed;
+}
+
+
+void OptionsClass::Give_Back_Game_Speed(void)
+{
+	if (OwnGameSpeed >= 0) {
+		GameSpeed = OwnGameSpeed;
+	}
+	OwnGameSpeed = -1;
 }
 
 

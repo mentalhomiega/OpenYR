@@ -673,7 +673,7 @@ void Spawner_Commit_Lobby_Choice(LobbyChoiceType const & choice, char const * ma
 			UTF8::Copy(Session.Computers[seat]->Name, sizeof(Session.Computers[seat]->Name), Computer_AI_Name(ai.For_Seat(seat)));
 		}
 	}
-	Options.GameSpeed = config.GameSpeed;
+	Options.Play_Match_At(config.GameSpeed);
 
 	bool found = false;
 	MPMode_Load();

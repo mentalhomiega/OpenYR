@@ -308,7 +308,8 @@ void AnimTypeClass::Init(TheaterType theater)
 	} else {
 		for (index = ANIM_FIRST; index < AnimTypes.Count(); index++) {
 			AnimTypeClass * anim = AnimTypes[index];
-			if (anim->IsNewTheater && anim->ImageData == NULL) {
+			// The art.ini values are read again for each game, so the frame counts the image fills in are too.
+			if (anim->IsNewTheater) {
 				anim->Load_Image(theater);
 				anim->Set_Middle_Frame();
 			}

@@ -1,0 +1,73 @@
+; A mission plays at the player's own game speed after a skirmish at another speed. The skirmish of the lobby below runs at Slowest (6); the mission after it
+; must run at the GameSpeed of the settings (1), as the first "pace" and "carriedover" lines of the mission say. The mission also has its superweapons, building
+; beside allies and bases as the rules say, although the lobby turned them off. The mission is then saved, a second skirmish is started and the save is loaded
+; from it: the lines after the load must be those of the mission again. The save of the skirmish plays at the skirmish's speed after the mission was loaded.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent129 -Script src-agent129/tests/autotest/mission-keeps-own-speed.txt -Menus -MenuStyle Modern -Mods src-agent129/tests/autotest/match-leftovers -Width 1280 -Height 720 -Seconds 300 -Uncapped -Settings "[Skirmish]<newline>Map=XMP03T4.MAP<newline>Units=5<newline>Credits=10000<newline>Tech=10<newline>Speed=0<newline>Bases=0<newline>Crates=1<newline>Bridges=1<newline>Redeploy=1<newline>ShortGame=0<newline>SuperWeapons=0<newline>BuildOffAlly=0<newline>Slot1=0,2,0,0,0,0<newline>Slot2=4,8,1,1,0,0" -Filter "AUTOTEST (pace|carriedover|loadfile)|Exception"
+0 continuelose
+10 pace
+10 carriedover
+20 command QuickSave
+30 command Options
+30 waitgame 100000
+10 pace
+10 carriedover
+20 command QuickSave
+30 command Options
+30 waitgame 100000
+10 pace
+10 carriedover
+20 loadfile QUICKSAVE.SAV
+30 pace
+30 carriedover
+40 loadfile QUICKSAVE_SKIRMISH.SAV
+50 pace
+50 carriedover
+60 quit
+ui waitfor backdrop 90
+ui wait 3000
+ui waitbutton Single Player 90
+ui wait 700
+ui press Single Player
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2500
+ui click cancel
+ui wait 1500
+ui waitbutton Campaign 60
+ui wait 500
+ui press Campaign
+ui waitfor missions 90
+ui wait 1200
+ui choose Leftovers test
+ui wait 800
+ui press Start
+ui waitfor more 60
+ui briefing
+ui waitfor abort 200
+ui wait 700
+ui click abort
+ui wait 1000
+ui waitfor abort
+ui click abort
+ui waitfor backdrop 60
+ui wait 2500
+ui waitbutton Single Player 90
+ui wait 700
+ui press Single Player
+ui waitbutton Skirmish 60
+ui wait 500
+ui press Skirmish
+ui waitfor ok 60
+ui wait 1500
+ui click ok

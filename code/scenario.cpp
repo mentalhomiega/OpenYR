@@ -1353,6 +1353,10 @@ void Clear_Scenario(void)
 
 	// A zoom kept for a scripted scene does not outlive the scenario it belongs to.
 	Forget_Scene_View_Zoom();
+	Forget_Chrono_Screen_Effect();
+	// It holds a frame of this game, which would keep the order lines on for as long in the next one. gamemd leaves it.
+	TechnoClass::ActionLineTimer = 0;
+	TechnoClass::ActionLineTimer.Stop();
 	LayerFade_Clear();
 	Path_Ahead_Clear();
 	RenderScene_Reset();
@@ -1365,6 +1369,10 @@ void Clear_Scenario(void)
 	int index;
 
 	Scen->UniqueID = 1000 * 1000;
+
+	// The objects of the game taken down draw random numbers as they go. The next game already has its seed, so its
+	// numbers are put back once they are gone.
+	Random2Class const random = Scen->RandomNumber;
 
 	PlayerPtr = NULL;
 	Watch_View_Reset();
@@ -1451,6 +1459,8 @@ void Clear_Scenario(void)
 
 	TiberiumClass::Deinit_Tiberium_Spread_System();
 	TiberiumClass::Deinit_Tiberium_Growth_System();
+
+	Scen->RandomNumber = random;
 
 	/*
 	**	Call everyone's Init routine, except the Map's; for the Map, only call
@@ -2650,6 +2660,9 @@ ScenarioState Read_Scenario_INI(CCINIClass const & ini, bool is_mapgen)
 	Rule->Addition(ini);
 	Limit_RA2_Player_Types(ini);
 	DebugString("Finished Rule->Addition() with scenario overrides\n");
+	if (Session.Type == GAME_NORMAL) {
+		Session.Set_Mission_Options();
+	}
 	HouseTypeClass::Prepare_RA2_Numbering(ini);
 	AutoTest_Require_RA2_Numbering(HouseTypeClass::RA2_Numbering_Loaded());
 	MapParse::Begin_Map(Scen->ScenarioName, Log_Map_Problem);

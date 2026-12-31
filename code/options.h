@@ -154,6 +154,11 @@ class OptionsClass {
 		*/
 		int GameSpeed;
 
+		// The player's own GameSpeed while a match plays at the speed of its lobby, and -1 otherwise.
+		int OwnGameSpeed;
+		void Play_Match_At(int speed);
+		void Give_Back_Game_Speed(void);
+
 		// A campaign or skirmish runs at gamemd's own solo frame lengths: 62.5 to 10.4 frames a second, a campaign
 		// always at 31.25, with no speed slider. Off, it uses the frame rates of a network game, at any game speed.
 		bool ClassicGameSpeeds;

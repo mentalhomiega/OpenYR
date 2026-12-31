@@ -780,7 +780,7 @@ void CnCNetRoomServiceClass::Take_Options(std::map<std::string, std::string> con
 	Session.ComputerSeats = CnCNet_Computer_Seats(values);
 	options.UnitCount = CnCNet_Option_Number(values, CNCNET_OPTION_UNIT_COUNT, options.UnitCount, CNCNET_MIN_UNIT_COUNT, CNCNET_MAX_UNIT_COUNT);
 	BuildLevel = CnCNet_Option_Number(values, CNCNET_OPTION_TECH_LEVEL, BuildLevel, CNCNET_MIN_TECH_LEVEL, MPLAYER_BUILD_LEVEL_MAX);
-	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Rule->MPMaxMoney));
+	options.Credits = CnCNet_Option_Number(values, CNCNET_OPTION_CREDITS, options.Credits, CNCNET_MIN_CREDITS, std::max(CNCNET_MIN_CREDITS, Lobby_Rules().MPMaxMoney));
 
 	std::string const before = GuestLobby.To_Text();
 	GuestLobby = LobbyChoiceType();
@@ -1771,7 +1771,7 @@ std::string CnCNetRoomServiceClass::Play_Match(void)
 	char policy[32];
 	ConfigINI.Get_String("CnCNet", "TimingPolicy", "Adaptive", policy, sizeof(policy));
 	bool const adaptive = _stricmp(policy, "Gamemd") != 0;
-	CnCNetRuleLimitsType const limits{Rule->MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
+	CnCNetRuleLimitsType const limits{Lobby_Rules().MPMaxMoney, MPLAYER_BUILD_LEVEL_MAX};
 	CnCNetLobbyLaunchType const lobby = Lobby_Launch(options, match);
 	if (!lobby.Mode.empty()) {
 		DebugString("[CnCNet] Match in the declared game mode %s with %d launch keys.\n", lobby.Mode.c_str(), static_cast<int>(lobby.Keys.size()));
