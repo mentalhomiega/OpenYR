@@ -3936,7 +3936,10 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 			Begin_Anim(BANIM_PRODUCTION, Is_Damaged_Art());
 		}
 
-		if (((FootClass *)base)->NavCom != NULL) {
+		// A soldier that warps already has the rally point as its destination and goes straight to it (0x444CCB). An order to
+		// the exit cell would take the rally point's place.
+		bool const warps_to_rally = base->TClass->IsTeleporter && ((FootClass *)base)->NavCom != NULL;
+		if (((FootClass *)base)->NavCom != NULL && !warps_to_rally) {
 			base->ArchiveTarget = ((FootClass *)base)->NavCom;
 		}
 
@@ -3947,8 +3950,8 @@ int BuildingClass::Exit_Infantry(TechnoClass * base)
 		}
 
 		base->Assign_Mission(MISSION_MOVE);
-		if (flying_jumpjet == NULL) {
-		base->Assign_Destination(&Map[exitcell]);
+		if (flying_jumpjet == NULL && !warps_to_rally) {
+			base->Assign_Destination(&Map[exitcell]);
 		}
 
 		/*

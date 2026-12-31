@@ -1,0 +1,32 @@
+; Two Chrono Legionnaires (CLEG, Teleporter=yes) produced one after the other at a player's Allied Barracks (GAPILE) with its rally
+; point at 70,50. gamemd's BuildingClass::KickOutUnit (0x443C60, the Teleporter test at 0x444CCB) gives a soldier that warps no order
+; to the exit cell, so it keeps the rally point as its destination. Before the fix the exit cell took the rally point's place and the
+; soldier stayed in front of the barracks.
+; Run: scripts/run_autotest.ps1 -Build agent128 -Script src-agent128/tests/autotest/teleporter-barracks-rally.txt -Map XMP29U2.MAP -Seconds 200 -Uncapped -Filter "AUTOTEST|Exception"
+; Expected: both soldiers end on 70,50. Before the fix both ended beside the barracks (57,42).
+20 rules teleporter-barracks-rally.ini
+30 reveal
+40 own GAPOWR 56 43
+41 own GACNST 60 40
+42 own AMRADR 52 36
+43 own GAPILE 56 40
+44 own GATECH 64 36
+50 clickcell GAPILE 70 50
+52 rallyof GAPILE
+60 produce CLEG
+100 where CLEG
+150 where CLEG
+200 where CLEG
+250 where CLEG
+300 where CLEG
+350 where CLEG
+400 where CLEG
+450 where CLEG
+500 where CLEG
+550 where CLEG
+600 where CLEG
+610 produce CLEG
+800 where CLEG
+1000 where CLEG
+1200 where CLEG
+1210 quit
