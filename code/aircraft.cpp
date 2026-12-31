@@ -4827,6 +4827,12 @@ bool AircraftClass::Crash(TechnoClass * source)
 		return(false);
 	}
 
+	// Ares gives aircraft the Crashable key: with "no" one that is destroyed explodes in the air and is gone. One that still has
+	// strength, such as one with nowhere to land, crashes as ever.
+	if (Strength == 0 && !Class->IsCrashable && Are_Ares_Rules()) {
+		return(false);
+	}
+
 	if (HeightAGL > 0) {
 		if (Strength > 0) {
 			if (!Spring_First_Damaged(source)) {

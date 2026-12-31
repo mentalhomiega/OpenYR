@@ -2150,6 +2150,7 @@ void ArmyClass::Assault(HouseClass & house, KnowledgeClass const & knowledge, Sq
 
 /// <summary>
 /// Keeps the engineers of an attack behind it, and sends each into a factory or refinery the attack has reached once no enemy stands beside it.
+/// Where one engineer only damages a structure, as many go as it takes; with too few of them they wait until the attack has damaged it enough.
 /// </summary>
 void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & knowledge, SquadType const & squad, SoldiersType const & engineers, Cell const & middle)
 {
@@ -2165,10 +2166,12 @@ void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & 
 			taken.push_back(engineer->TarCom);
 		}
 	}
+	int free = static_cast<int>(engineers.size() - taken.size());
 	for (FootClass * engineer : engineers) {
 		if (is_capturing(*engineer)) {
 			continue;
 		}
+		int const at_hand = free--;
 		BuildingClass * choice = NULL;
 		int best = 0;
 		for (SightingType const & sighting : knowledge.Sightings()) {
@@ -2184,7 +2187,12 @@ void ArmyClass::Lead_Engineers(HouseClass const & house, KnowledgeClass const & 
 				return(!other.Is_Building() && other.Is_Armed() && other.IsPlaceKnown && Frame - other.SeenFrame <= 3 * TICKS_PER_SECOND && Cells_Between(other.Place, sighting.Place) <= BESIDE);
 			});
 			BuildingClass * const building = is_held ? NULL : Building_By_ID(sighting.ID);
-			if (building != NULL && !building->IsInLimbo && !house.Is_Ally(building) && std::find(taken.begin(), taken.end(), building) == taken.end()) {
+			if (building == NULL || building->IsInLimbo || house.Is_Ally(building)) {
+				continue;
+			}
+			int const under_way = static_cast<int>(std::count(taken.begin(), taken.end(), building));
+			int const needed = building->Engineers_To_Capture();
+			if (under_way < needed && needed - under_way <= at_hand) {
 				choice = building;
 				best = value * 100 / (distance + 10);
 			}

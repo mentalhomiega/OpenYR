@@ -1,0 +1,23 @@
+; An Amphibious Transport (SAPC, Hover locomotor) is on its way along a row when a Landing Craft (LCRF) is put down on its path. The first
+; pass of gamemd's hover step forgets the blocked cell before it stops (0x515758), so that cell stays marked as occupied. A Grizzly Tank
+; (MTNK) sent there afterwards heads for a free cell beside it. A computer team could gather for ever around a cell that wrongly counted
+; as free: every member was sent onto the vehicle that stood there.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/hover-blocked-keeps-cell.txt -Seconds 60 -Filter "AUTOTEST   where|Exception"
+; Expected: "where MTNK ... nav" names a cell beside 63,30, not 63,30 itself.
+30 command CenterBase
+35 reveal
+41 grantunit SAPC 57 30
+42 grantunit MTNK 52 30
+200 where SAPC
+210 move SAPC 72 30
+214 grantunit LCRF 63 30
+215 where SAPC
+220 where LCRF
+300 where SAPC
+400 where SAPC
+401 where LCRF
+402 move MTNK 63 30
+403 where MTNK
+410 where MTNK
+700 where MTNK
+701 quit

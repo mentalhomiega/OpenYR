@@ -3422,14 +3422,14 @@ class RulesClass
 
 		/*
 		 * This is the health ratio at or below which an engineer captures a building
-		 * rather than merely damaging it. Above it, the engineer gets a damage cursor.
+		 * rather than merely damaging it (BuildingClass::Engineer_Rule).
 		 */
 		float EngineerCaptureLevel;
 
-		/// Unused
+		// The part of its full strength a building above EngineerCaptureLevel loses to an engineer.
 		float EngineerDamage;
 
-		// EngineerAlwaysCaptureTech (Ares): a tech structure gets the capture cursor whatever its health.
+		// EngineerAlwaysCaptureTech (Ares): an engineer captures a tech structure whatever its health.
 		bool IsEngineerAlwaysCaptureTech;
 
 		// RepairStopOnInsufficientFunds (Ares): with false, a human player's structure out of money keeps repair on and resumes once paid.

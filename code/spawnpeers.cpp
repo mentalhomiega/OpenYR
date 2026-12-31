@@ -36,6 +36,9 @@
 // reports, so this is the longest delay such a player costs a match.
 static constexpr unsigned PEER_WAIT_TICKS = 2 * TIMER_SECOND;
 
+// How long copies under the test harness wait for them.
+static constexpr unsigned PEER_HARNESS_WAIT_TICKS = 15 * TIMER_SECOND;
+
 // How long a machine that ends the start keeps its network open so that its own report is delivered.
 static constexpr unsigned PEER_LINGER_TICKS = 3 * TIMER_SECOND;
 
@@ -235,7 +238,9 @@ bool Peers_Verify(void)
 
 	// The reports go out as the connections open and are long since in on a normal start, so this
 	// waits only for a player who is slow or whose build does not report at all.
-	CDTimerClass<SystemTimerClass> timer = PEER_WAIT_TICKS;
+	// Copies under the harness wait longer, since the steps they may play depend on every report.
+	bool const is_harness = (LocalFacts.Switches & PeerCheck::SWITCH_HARNESS) != 0;
+	CDTimerClass<SystemTimerClass> timer = is_harness ? PEER_HARNESS_WAIT_TICKS : PEER_WAIT_TICKS;
 	while (Awaiting_Report() && timer > 0) {
 		Call_Back();
 		Sleep(20);

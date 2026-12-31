@@ -1,17 +1,22 @@
 ---
 key: EngineerCaptureLevel
-summary: The fraction of maximum strength at or below which an engineer's cursor over a non-allied structure is the enter cursor.
-see_also: ["system:capture"]
+summary: The fraction of maximum strength at or below which an engineer captures an enemy structure instead of damaging it.
+see_also: ["system:capture", EngineerDamage, EngineerAlwaysCaptureTech]
 when_omitted:
   kind: value
   value: "1"
 ---
 
-Over a non-allied `Capturable=yes` structure that [the engineer cursor rules](/systems/capture/#an-engineer-over-a-structure) cover, the value changes only the cursor a player's engineer shows:
+An engineer that enters a non-allied structure captures it when the structure's strength is at or below this fraction of its maximum. Above it, the structure loses [`EngineerDamage`](/keys/engineerdamage/) of its maximum strength and keeps its owner. The engineer is used up either way.
 
-- at or below this fraction of the structure's maximum strength, the enter cursor;
-- above it, the detonate cursor, or the cursor [`[MouseCursors]`](/systems/superweapons/#named-cursors) defines as `EngineerDamage`.
+The value applies outside a campaign while the Multi Engineer option is on. In a campaign, and with the option off, one engineer captures a structure at any strength. [Damaging it instead](/systems/capture/#damaging-it-instead) lists every combination and the structures that are exempt.
 
-The click gives the same capture order either way. Whether the engineer captures or damages the structure on arrival depends on the structure and the game, not on this key, as [Walking in](/systems/capture/#walking-in) explains.
+The pointer of a player's engineer follows the same rule. Over a structure that the engineer can capture now, it is the enter cursor; over one that he only damages, it is the detonate cursor, or the cursor [`[MouseCursors]`](/systems/superweapons/#named-cursors) defines as `EngineerDamage`.
 
-At `1`, every such structure shows the enter cursor, because strength never exceeds its maximum. A lower value makes a healthier structure show the detonate cursor. At `0.5`, for example, the enter cursor appears only once the structure is at or below half strength.
+```ini title="rulesmd.ini"
+[General]
+EngineerCaptureLevel=35%
+EngineerDamage=34%
+```
+
+With these values three engineers take a structure at full strength: the first leaves it at 66%, the second at 32%, and the third captures it.

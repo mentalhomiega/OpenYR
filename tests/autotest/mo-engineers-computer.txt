@@ -1,0 +1,15 @@
+; Three engineers of a computer player with the attack order go for a sound power plant (GAPOWR) of the player in Mental Omega, as a team's engineers do.
+; Expected: two DAMAGETRACE lines with the attacker ENGINEER, and then a line that the computer player captures the power plant, which it sells later.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-engineers-computer.txt -Mods MentalOmega -Country 0 -AICountries 5 -Uncapped -Seconds 120 -Settings "[Settings]<newline>MultiEngineer=yes" -Filter "AUTOTEST   (cursor|where)|AUTOTEST (capture|loss)|DAMAGETRACE|refused|Exception"
+5 losslog 1
+10 command CenterBase
+20 reveal
+30 damagetrace GAPOWR
+40 own GAPOWR 66 40
+42 enemy ENGINEER 62 40
+43 enemy ENGINEER 61 41
+44 enemy ENGINEER 60 42
+60 settarget ENGINEER 66 40 computer attack
+245 where GAPOWR
+246 where ENGINEER
+250 quit

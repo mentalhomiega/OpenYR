@@ -186,6 +186,7 @@
 #include "rules.h"
 #include "savestream.h"
 #include "scenario.h"
+#include "playercolor.h"
 #include "scheme.h"
 #include "session.h"
 #include "side.h"
@@ -8608,6 +8609,9 @@ bool HouseClass::Load(SaveStreamClass & stream)
 	if (CustomColor != 0) {
 		Scheme = Custom_Color_Scheme_Index(CustomColor);
 		Initialize_Radar_Color();
+	} else if (Scheme >= ColorSchemes.Count()) {
+		// Saves before COMPUTER_AI_REVISION hold no color for a built scheme, only the shade the radar shows.
+		Scheme = Custom_Color_Scheme_Index(Player_Color_From_RGB(RemapColorRGB));
 	}
 
 	return(true);
@@ -8844,6 +8848,12 @@ void HouseClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(SpawnWaypoint);
 	stream.Serialize(IsLowPowerAnnounced);
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
+		// The lobby's added colors are drawn in schemes the session builds, which another session numbers otherwise or lacks.
+		unsigned int built_color = Custom_Color_Of_Scheme(Scheme);
+		stream.Serialize(built_color);
+		if (stream.Is_Loading() && built_color != 0) {
+			Scheme = Custom_Color_Scheme_Index(built_color);
+		}
 		stream.Serialize(ComputerAI);
 		stream.Serialize(PlayStyle);
 		if (stream.Is_Loading()) {

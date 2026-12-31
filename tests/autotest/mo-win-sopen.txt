@@ -1,9 +1,9 @@
 ; Mental Omega Soviet 10: The Lunatic [SOPEN] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
-; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-win-sopen.txt -Mods MentalOmega -Map SOPEN.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mo-win-sopen.txt -Mods MentalOmega -Map SOPEN.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
 ; The force destroys the reactors that shield the Psychic Beacon, and Volkov boards the transport.
-; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and ZEP is kept under a force shield.
-; Expected: "Game end: USSR House win" near frame 26100 by trigger 01000099.
+; Forced: the player's units are invulnerable, the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire and ZEP is kept under a force shield without a gap.
+; Expected: "Game end: USSR House win" near frame 27050 by trigger 01000099.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -12,7 +12,7 @@
 910 killhouse UnitedStates_House 3
 910 killhouse Guild1_House 3
 910 killhouse Guild2_House 3
-910 forceshield ZEP 200
+910 forceshield ZEP 5200
 910 strikeobj NAPOWR 56 118 1 all
 940 waitgone NAPOWR 56 118 1 900
 941 killhouse Chinese_House 3
@@ -20,7 +20,7 @@
 941 killhouse UnitedStates_House 3
 941 killhouse Guild1_House 3
 941 killhouse Guild2_House 3
-941 forceshield ZEP 200
+941 forceshield ZEP 5200
 941 strikeobj NAPOWR 56 118 1 all
 971 waitgone NAPOWR 56 118 1 900
 972 killhouse Chinese_House 3
@@ -28,7 +28,7 @@
 972 killhouse UnitedStates_House 3
 972 killhouse Guild1_House 3
 972 killhouse Guild2_House 3
-972 forceshield ZEP 200
+972 forceshield ZEP 5200
 972 strikeobj NAPOWR 56 118 1 all
 1002 waitgone NAPOWR 56 118 1 900
 1003 killhouse Chinese_House 3
@@ -36,7 +36,7 @@
 1003 killhouse UnitedStates_House 3
 1003 killhouse Guild1_House 3
 1003 killhouse Guild2_House 3
-1003 forceshield ZEP 200
+1003 forceshield ZEP 5200
 1003 strikeobj NAPOWR 56 118 1 all
 1033 waitgone NAPOWR 56 118 1 900
 1034 killhouse Chinese_House 3
@@ -44,7 +44,7 @@
 1034 killhouse UnitedStates_House 3
 1034 killhouse Guild1_House 3
 1034 killhouse Guild2_House 3
-1034 forceshield ZEP 200
+1034 forceshield ZEP 5200
 1034 strikeobj NAPOWR 52 120 1 all
 1064 waitgone NAPOWR 52 120 1 900
 1065 killhouse Chinese_House 3
@@ -52,7 +52,7 @@
 1065 killhouse UnitedStates_House 3
 1065 killhouse Guild1_House 3
 1065 killhouse Guild2_House 3
-1065 forceshield ZEP 200
+1065 forceshield ZEP 5200
 1065 strikeobj NAPOWR 52 120 1 all
 1095 waitgone NAPOWR 52 120 1 900
 1096 killhouse Chinese_House 3
@@ -60,7 +60,7 @@
 1096 killhouse UnitedStates_House 3
 1096 killhouse Guild1_House 3
 1096 killhouse Guild2_House 3
-1096 forceshield ZEP 200
+1096 forceshield ZEP 5200
 1096 strikeobj NAPOWR 52 120 1 all
 1126 waitgone NAPOWR 52 120 1 900
 1127 killhouse Chinese_House 3
@@ -68,7 +68,7 @@
 1127 killhouse UnitedStates_House 3
 1127 killhouse Guild1_House 3
 1127 killhouse Guild2_House 3
-1127 forceshield ZEP 200
+1127 forceshield ZEP 5200
 1127 strikeobj NAPOWR 52 120 1 all
 1157 waitgone NAPOWR 52 120 1 900
 1158 killhouse Chinese_House 3
@@ -76,7 +76,7 @@
 1158 killhouse UnitedStates_House 3
 1158 killhouse Guild1_House 3
 1158 killhouse Guild2_House 3
-1158 forceshield ZEP 200
+1158 forceshield ZEP 5200
 1158 strikeobj NAPOWR 52 123 1 all
 1188 waitgone NAPOWR 52 123 1 900
 1189 killhouse Chinese_House 3
@@ -84,7 +84,7 @@
 1189 killhouse UnitedStates_House 3
 1189 killhouse Guild1_House 3
 1189 killhouse Guild2_House 3
-1189 forceshield ZEP 200
+1189 forceshield ZEP 5200
 1189 strikeobj NAPOWR 52 123 1 all
 1219 waitgone NAPOWR 52 123 1 900
 1220 killhouse Chinese_House 3
@@ -92,7 +92,7 @@
 1220 killhouse UnitedStates_House 3
 1220 killhouse Guild1_House 3
 1220 killhouse Guild2_House 3
-1220 forceshield ZEP 200
+1220 forceshield ZEP 5200
 1220 strikeobj NAPOWR 52 123 1 all
 1250 waitgone NAPOWR 52 123 1 900
 1251 killhouse Chinese_House 3
@@ -100,7 +100,7 @@
 1251 killhouse UnitedStates_House 3
 1251 killhouse Guild1_House 3
 1251 killhouse Guild2_House 3
-1251 forceshield ZEP 200
+1251 forceshield ZEP 5200
 1251 strikeobj NAPOWR 52 123 1 all
 1281 waitgone NAPOWR 52 123 1 900
 1282 killhouse Chinese_House 3
@@ -108,7 +108,7 @@
 1282 killhouse UnitedStates_House 3
 1282 killhouse Guild1_House 3
 1282 killhouse Guild2_House 3
-1282 forceshield ZEP 200
+1282 forceshield ZEP 5200
 1282 strikeobj NAPOWR 52 115 1 all
 1312 waitgone NAPOWR 52 115 1 900
 1313 killhouse Chinese_House 3
@@ -116,7 +116,7 @@
 1313 killhouse UnitedStates_House 3
 1313 killhouse Guild1_House 3
 1313 killhouse Guild2_House 3
-1313 forceshield ZEP 200
+1313 forceshield ZEP 5200
 1313 strikeobj NAPOWR 52 115 1 all
 1343 waitgone NAPOWR 52 115 1 900
 1344 killhouse Chinese_House 3
@@ -124,7 +124,7 @@
 1344 killhouse UnitedStates_House 3
 1344 killhouse Guild1_House 3
 1344 killhouse Guild2_House 3
-1344 forceshield ZEP 200
+1344 forceshield ZEP 5200
 1344 strikeobj NAPOWR 52 115 1 all
 1374 waitgone NAPOWR 52 115 1 900
 1375 killhouse Chinese_House 3
@@ -132,7 +132,7 @@
 1375 killhouse UnitedStates_House 3
 1375 killhouse Guild1_House 3
 1375 killhouse Guild2_House 3
-1375 forceshield ZEP 200
+1375 forceshield ZEP 5200
 1375 strikeobj NAPOWR 52 115 1 all
 1405 waitgone NAPOWR 52 115 1 900
 1406 killhouse Chinese_House 3
@@ -140,7 +140,7 @@
 1406 killhouse UnitedStates_House 3
 1406 killhouse Guild1_House 3
 1406 killhouse Guild2_House 3
-1406 forceshield ZEP 200
+1406 forceshield ZEP 5200
 1406 strikeobj NAPOWR 48 118 1 all
 1436 waitgone NAPOWR 48 118 1 900
 1437 killhouse Chinese_House 3
@@ -148,7 +148,7 @@
 1437 killhouse UnitedStates_House 3
 1437 killhouse Guild1_House 3
 1437 killhouse Guild2_House 3
-1437 forceshield ZEP 200
+1437 forceshield ZEP 5200
 1437 strikeobj NAPOWR 48 118 1 all
 1467 waitgone NAPOWR 48 118 1 900
 1468 killhouse Chinese_House 3
@@ -156,7 +156,7 @@
 1468 killhouse UnitedStates_House 3
 1468 killhouse Guild1_House 3
 1468 killhouse Guild2_House 3
-1468 forceshield ZEP 200
+1468 forceshield ZEP 5200
 1468 strikeobj NAPOWR 48 118 1 all
 1498 waitgone NAPOWR 48 118 1 900
 1499 killhouse Chinese_House 3
@@ -164,7 +164,7 @@
 1499 killhouse UnitedStates_House 3
 1499 killhouse Guild1_House 3
 1499 killhouse Guild2_House 3
-1499 forceshield ZEP 200
+1499 forceshield ZEP 5200
 1499 strikeobj NAPOWR 48 118 1 all
 1529 waitgone NAPOWR 48 118 1 900
 1531 killhouse Chinese_House 3
@@ -172,7 +172,7 @@
 1531 killhouse UnitedStates_House 3
 1531 killhouse Guild1_House 3
 1531 killhouse Guild2_House 3
-1531 forceshield ZEP 200
+1531 forceshield ZEP 5200
 1531 strikeobj NAPOWR 60 100 300 all
 1532 waitgone NAPOWR 60 100 300 800
 1533 killhouse Chinese_House 3
@@ -180,7 +180,7 @@
 1533 killhouse UnitedStates_House 3
 1533 killhouse Guild1_House 3
 1533 killhouse Guild2_House 3
-1533 forceshield ZEP 200
+1533 forceshield ZEP 5200
 1533 strikeobj NAPOWR 60 100 300 all
 1534 waitgone NAPOWR 60 100 300 800
 1535 killhouse Chinese_House 3
@@ -188,7 +188,7 @@
 1535 killhouse UnitedStates_House 3
 1535 killhouse Guild1_House 3
 1535 killhouse Guild2_House 3
-1535 forceshield ZEP 200
+1535 forceshield ZEP 5200
 1535 strikeobj NAPOWR 60 100 300 all
 1536 waitgone NAPOWR 60 100 300 800
 1537 killhouse Chinese_House 3
@@ -196,7 +196,7 @@
 1537 killhouse UnitedStates_House 3
 1537 killhouse Guild1_House 3
 1537 killhouse Guild2_House 3
-1537 forceshield ZEP 200
+1537 forceshield ZEP 5200
 1537 strikeobj NAPOWR 60 100 300 all
 1538 waitgone NAPOWR 60 100 300 800
 1539 killhouse Chinese_House 3
@@ -204,7 +204,7 @@
 1539 killhouse UnitedStates_House 3
 1539 killhouse Guild1_House 3
 1539 killhouse Guild2_House 3
-1539 forceshield ZEP 200
+1539 forceshield ZEP 5200
 1539 strikeobj NAPOWR 60 100 300 all
 1540 waitgone NAPOWR 60 100 300 800
 1541 killhouse Chinese_House 3
@@ -212,7 +212,7 @@
 1541 killhouse UnitedStates_House 3
 1541 killhouse Guild1_House 3
 1541 killhouse Guild2_House 3
-1541 forceshield ZEP 200
+1541 forceshield ZEP 5200
 1541 strikeobj NAPOWR 60 100 300 all
 1542 waitgone NAPOWR 60 100 300 800
 1543 killhouse Chinese_House 3
@@ -220,7 +220,7 @@
 1543 killhouse UnitedStates_House 3
 1543 killhouse Guild1_House 3
 1543 killhouse Guild2_House 3
-1543 forceshield ZEP 200
+1543 forceshield ZEP 5200
 1543 strikeobj NAPOWR 60 100 300 all
 1544 waitgone NAPOWR 60 100 300 800
 1545 killhouse Chinese_House 3
@@ -228,7 +228,7 @@
 1545 killhouse UnitedStates_House 3
 1545 killhouse Guild1_House 3
 1545 killhouse Guild2_House 3
-1545 forceshield ZEP 200
+1545 forceshield ZEP 5200
 1545 strikeobj NAPOWR 60 100 300 all
 1546 waitgone NAPOWR 60 100 300 800
 1548 waittrigger 01000086 500
@@ -239,154 +239,154 @@
 1551 killhouse UnitedStates_House 3
 1551 killhouse Guild1_House 3
 1551 killhouse Guild2_House 3
-1551 forceshield ZEP 400
+1551 forceshield ZEP 5200
 2151 planmove VOLKOV 86 168
 2151 killhouse Chinese_House 3
 2151 killhouse Pacific_House 3
 2151 killhouse UnitedStates_House 3
 2151 killhouse Guild1_House 3
 2151 killhouse Guild2_House 3
-2151 forceshield ZEP 400
+2151 forceshield ZEP 5200
 2751 planmove VOLKOV 86 168
 2751 killhouse Chinese_House 3
 2751 killhouse Pacific_House 3
 2751 killhouse UnitedStates_House 3
 2751 killhouse Guild1_House 3
 2751 killhouse Guild2_House 3
-2751 forceshield ZEP 400
+2751 forceshield ZEP 5200
 3351 planmove VOLKOV 86 168
 3351 killhouse Chinese_House 3
 3351 killhouse Pacific_House 3
 3351 killhouse UnitedStates_House 3
 3351 killhouse Guild1_House 3
 3351 killhouse Guild2_House 3
-3351 forceshield ZEP 400
+3351 forceshield ZEP 5200
 3951 planmove VOLKOV 86 168
 3951 killhouse Chinese_House 3
 3951 killhouse Pacific_House 3
 3951 killhouse UnitedStates_House 3
 3951 killhouse Guild1_House 3
 3951 killhouse Guild2_House 3
-3951 forceshield ZEP 400
+3951 forceshield ZEP 5200
 4551 planmove VOLKOV 86 168
 4551 killhouse Chinese_House 3
 4551 killhouse Pacific_House 3
 4551 killhouse UnitedStates_House 3
 4551 killhouse Guild1_House 3
 4551 killhouse Guild2_House 3
-4551 forceshield ZEP 400
+4551 forceshield ZEP 5200
 5151 planmove VOLKOV 86 168
 5151 killhouse Chinese_House 3
 5151 killhouse Pacific_House 3
 5151 killhouse UnitedStates_House 3
 5151 killhouse Guild1_House 3
 5151 killhouse Guild2_House 3
-5151 forceshield ZEP 400
+5151 forceshield ZEP 5200
 5751 planmove VOLKOV 86 168
 5751 killhouse Chinese_House 3
 5751 killhouse Pacific_House 3
 5751 killhouse UnitedStates_House 3
 5751 killhouse Guild1_House 3
 5751 killhouse Guild2_House 3
-5751 forceshield ZEP 400
+5751 forceshield ZEP 5200
 6351 planmove VOLKOV 86 168
 6351 killhouse Chinese_House 3
 6351 killhouse Pacific_House 3
 6351 killhouse UnitedStates_House 3
 6351 killhouse Guild1_House 3
 6351 killhouse Guild2_House 3
-6351 forceshield ZEP 400
+6351 forceshield ZEP 5200
 6951 planmove VOLKOV 86 168
 6951 killhouse Chinese_House 3
 6951 killhouse Pacific_House 3
 6951 killhouse UnitedStates_House 3
 6951 killhouse Guild1_House 3
 6951 killhouse Guild2_House 3
-6951 forceshield ZEP 400
+6951 forceshield ZEP 5200
 7551 killhouse Chinese_House 3
 7551 killhouse Pacific_House 3
 7551 killhouse UnitedStates_House 3
 7551 killhouse Guild1_House 3
 7551 killhouse Guild2_House 3
-7551 forceshield ZEP 400
+7551 forceshield ZEP 5200
 8151 killhouse Chinese_House 3
 8151 killhouse Pacific_House 3
 8151 killhouse UnitedStates_House 3
 8151 killhouse Guild1_House 3
 8151 killhouse Guild2_House 3
-8151 forceshield ZEP 400
+8151 forceshield ZEP 5200
 8751 killhouse Chinese_House 3
 8751 killhouse Pacific_House 3
 8751 killhouse UnitedStates_House 3
 8751 killhouse Guild1_House 3
 8751 killhouse Guild2_House 3
-8751 forceshield ZEP 400
+8751 forceshield ZEP 5200
 9351 killhouse Chinese_House 3
 9351 killhouse Pacific_House 3
 9351 killhouse UnitedStates_House 3
 9351 killhouse Guild1_House 3
 9351 killhouse Guild2_House 3
-9351 forceshield ZEP 400
+9351 forceshield ZEP 5200
 9951 killhouse Chinese_House 3
 9951 killhouse Pacific_House 3
 9951 killhouse UnitedStates_House 3
 9951 killhouse Guild1_House 3
 9951 killhouse Guild2_House 3
-9951 forceshield ZEP 400
+9951 forceshield ZEP 5200
 10551 killhouse Chinese_House 3
 10551 killhouse Pacific_House 3
 10551 killhouse UnitedStates_House 3
 10551 killhouse Guild1_House 3
 10551 killhouse Guild2_House 3
-10551 forceshield ZEP 400
+10551 forceshield ZEP 5200
 11151 killhouse Chinese_House 3
 11151 killhouse Pacific_House 3
 11151 killhouse UnitedStates_House 3
 11151 killhouse Guild1_House 3
 11151 killhouse Guild2_House 3
-11151 forceshield ZEP 400
+11151 forceshield ZEP 5200
 11751 killhouse Chinese_House 3
 11751 killhouse Pacific_House 3
 11751 killhouse UnitedStates_House 3
 11751 killhouse Guild1_House 3
 11751 killhouse Guild2_House 3
-11751 forceshield ZEP 400
+11751 forceshield ZEP 5200
 12351 killhouse Chinese_House 3
 12351 killhouse Pacific_House 3
 12351 killhouse UnitedStates_House 3
 12351 killhouse Guild1_House 3
 12351 killhouse Guild2_House 3
-12351 forceshield ZEP 400
+12351 forceshield ZEP 5200
 12951 killhouse Chinese_House 3
 12951 killhouse Pacific_House 3
 12951 killhouse UnitedStates_House 3
 12951 killhouse Guild1_House 3
 12951 killhouse Guild2_House 3
-12951 forceshield ZEP 400
+12951 forceshield ZEP 5200
 13551 killhouse Chinese_House 3
 13551 killhouse Pacific_House 3
 13551 killhouse UnitedStates_House 3
 13551 killhouse Guild1_House 3
 13551 killhouse Guild2_House 3
-13551 forceshield ZEP 400
+13551 forceshield ZEP 5200
 14151 killhouse Chinese_House 3
 14151 killhouse Pacific_House 3
 14151 killhouse UnitedStates_House 3
 14151 killhouse Guild1_House 3
 14151 killhouse Guild2_House 3
-14151 forceshield ZEP 400
+14151 forceshield ZEP 5200
 14751 killhouse Chinese_House 3
 14751 killhouse Pacific_House 3
 14751 killhouse UnitedStates_House 3
 14751 killhouse Guild1_House 3
 14751 killhouse Guild2_House 3
-14751 forceshield ZEP 400
+14751 forceshield ZEP 5200
 15351 killhouse Chinese_House 3
 15351 killhouse Pacific_House 3
 15351 killhouse UnitedStates_House 3
 15351 killhouse Guild1_House 3
 15351 killhouse Guild2_House 3
-15351 forceshield ZEP 400
+15351 forceshield ZEP 5200
 15551 waittrigger 01000095 4000
 15552 enter VOLKOV 85 173
 15552 killhouse Chinese_House 3
@@ -394,70 +394,70 @@
 15552 killhouse UnitedStates_House 3
 15552 killhouse Guild1_House 3
 15552 killhouse Guild2_House 3
-15552 forceshield ZEP 400
+15552 forceshield ZEP 5200
 15852 enter VOLKOV 85 173
 15852 killhouse Chinese_House 3
 15852 killhouse Pacific_House 3
 15852 killhouse UnitedStates_House 3
 15852 killhouse Guild1_House 3
 15852 killhouse Guild2_House 3
-15852 forceshield ZEP 400
+15852 forceshield ZEP 5200
 16152 enter VOLKOV 85 173
 16152 killhouse Chinese_House 3
 16152 killhouse Pacific_House 3
 16152 killhouse UnitedStates_House 3
 16152 killhouse Guild1_House 3
 16152 killhouse Guild2_House 3
-16152 forceshield ZEP 400
+16152 forceshield ZEP 5200
 16452 enter VOLKOV 85 173
 16452 killhouse Chinese_House 3
 16452 killhouse Pacific_House 3
 16452 killhouse UnitedStates_House 3
 16452 killhouse Guild1_House 3
 16452 killhouse Guild2_House 3
-16452 forceshield ZEP 400
+16452 forceshield ZEP 5200
 16752 enter VOLKOV 85 173
 16752 killhouse Chinese_House 3
 16752 killhouse Pacific_House 3
 16752 killhouse UnitedStates_House 3
 16752 killhouse Guild1_House 3
 16752 killhouse Guild2_House 3
-16752 forceshield ZEP 400
+16752 forceshield ZEP 5200
 17052 enter VOLKOV 85 173
 17052 killhouse Chinese_House 3
 17052 killhouse Pacific_House 3
 17052 killhouse UnitedStates_House 3
 17052 killhouse Guild1_House 3
 17052 killhouse Guild2_House 3
-17052 forceshield ZEP 400
+17052 forceshield ZEP 5200
 17352 enter VOLKOV 85 173
 17352 killhouse Chinese_House 3
 17352 killhouse Pacific_House 3
 17352 killhouse UnitedStates_House 3
 17352 killhouse Guild1_House 3
 17352 killhouse Guild2_House 3
-17352 forceshield ZEP 400
+17352 forceshield ZEP 5200
 17652 enter VOLKOV 85 173
 17652 killhouse Chinese_House 3
 17652 killhouse Pacific_House 3
 17652 killhouse UnitedStates_House 3
 17652 killhouse Guild1_House 3
 17652 killhouse Guild2_House 3
-17652 forceshield ZEP 400
+17652 forceshield ZEP 5200
 17952 enter VOLKOV 85 173
 17952 killhouse Chinese_House 3
 17952 killhouse Pacific_House 3
 17952 killhouse UnitedStates_House 3
 17952 killhouse Guild1_House 3
 17952 killhouse Guild2_House 3
-17952 forceshield ZEP 400
+17952 forceshield ZEP 5200
 18252 enter VOLKOV 85 173
 18252 killhouse Chinese_House 3
 18252 killhouse Pacific_House 3
 18252 killhouse UnitedStates_House 3
 18252 killhouse Guild1_House 3
 18252 killhouse Guild2_House 3
-18252 forceshield ZEP 400
+18252 forceshield ZEP 5200
 18552 waittrigger 01000097 2000
 18553 waittrigger 01000099 2000
 18855 quit

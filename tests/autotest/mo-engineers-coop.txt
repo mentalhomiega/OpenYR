@@ -1,0 +1,15 @@
+; A co-op map of Mental Omega, Cyborg [coop_scyber] in the mode Co-Op Medium, with the Multi Engineer option on, as the client of Mental Omega sets it.
+; The map code of the mode sets EngineerCaptureLevel=100%, so one engineer captures a whole power plant (GAPOWR) of an enemy.
+; Expected: the pointer is capture, no DAMAGETRACE line appears, and "AUTOTEST capture GAPOWR" with its full strength at frame 500.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/mo-engineers-coop.txt -SpawnIni src-agent125/tests/autotest/mo-engineers-coop.ini -Mods MentalOmega -Width 640 -Height 480 -Seconds 90 -Uncapped -Filter "AUTOTEST   (cursor|where|usable)|AUTOTEST (capture|matchoptions)|DAMAGETRACE|refused|Exception"
+10 matchoptions
+20 reveal
+30 damagetrace GAPOWR
+40 houseunit GAPOWR@Chinese 147 103
+50 own SENGINEER 146 107
+51 forceshield SENGINEER 900
+100 cursor SENGINEER 147 103
+101 capture SENGINEER 147 103 1
+500 where GAPOWR
+501 where SENGINEER
+510 quit
