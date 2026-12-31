@@ -56,7 +56,7 @@ class LineTrailClass
 
 		struct PlaceType {
 			Coord Position;
-			int Value;
+			int Value = 0;
 		};
 
 		RGBClass Color;

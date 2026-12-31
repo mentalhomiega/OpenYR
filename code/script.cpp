@@ -75,11 +75,12 @@ void ScriptClass::Compute_CRC(CRCEngine &crc) const
 /// This routine is used by the team logic to discover what orders it should be carrying
 /// out at this moment.
 /// </summary>
-/// <returns>Returns with the current team mission. If the script has not been started, a
-/// TMISSION_NONE mission is returned.</returns>
+/// <returns>Returns with the current team mission. If the script has not been started, or a
+/// jump left it past its last line until the team's next update, a TMISSION_NONE mission is
+/// returned.</returns>
 TeamMissionClass ScriptClass::Get_Current_Mission(void) const
 {
-	if (CurrentLineNumber == -1) {
+	if (CurrentLineNumber < 0 || CurrentLineNumber >= Class->MissionCount) {
 		return(TeamMissionClass(TMISSION_NONE, 0));
 	}
 

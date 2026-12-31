@@ -347,6 +347,7 @@ class CnCNetRoomClass
 		void Send_Channel_Limit(void);
 		void Player_Left(std::string const & nick);
 		void Forget_Pending(std::string const & nick);
+		void Say_Notice(uint64_t now);
 		void Refuse(std::string const & nick, std::string const & reason);
 		void Seat_Joiner(CnCNetRoomPlayerType player);
 		bool Admit(CnCNetRoomPlayerType const & player);
@@ -374,6 +375,8 @@ class CnCNetRoomClass
 		uint64_t JoinedAt = 0;
 		std::vector<CnCNetRoomPlayerType> PlayerList;
 		std::vector<PendingType> Pending;
+		bool IsNoticeDue = false;       // Someone joined whom the notice has not reached.
+		uint64_t NextNotice = 0;
 		std::vector<WaitingType> Waiting;
 		uint64_t Now = 0;
 		uint32_t PieceSet = 0;

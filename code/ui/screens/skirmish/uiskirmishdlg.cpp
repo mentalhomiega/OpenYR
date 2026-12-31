@@ -476,7 +476,8 @@ static void Commit(UISkirmishState const & state)
 	}
 
 	UI_Room_Write_Session(state);
-	// A skirmish has no switch for this and keeps the rules' own answer.
+	// A skirmish has no switch for this and keeps the rules' own answer. The LAN and online rooms keep theirs.
+	Session.Keep_Own_Switches();
 	Session.Options.AlliesAllowed = Lobby_Rules().AlliesAllowed;
 	Options.Play_Match_At(Session.Options.GameSpeed);
 

@@ -1316,6 +1316,8 @@ RadioMessageType UnitClass::Receive_Message(RadioClass * from, RadioMessageType 
 		case RADIO_CAN_LOAD:
 			if (Class->Max_Passengers() == 0 || from == NULL || !House->Is_Ally(from)) return(RADIO_STATIC);
 			if (from->RTTI == RTTI_UNIT && !Class->IsVehicleTransport) return(RADIO_STATIC);
+			// A transport that is being warped out or stands on a structure's cell takes nobody aboard (UnitClass radio handler, 0x737430).
+			if (IsBeingWarpedOut || Map[Get_Cell()].Cell_Building() != NULL) return(RADIO_STATIC);
 			// A vehicle with a parasite inside it may not board (UnitClass radio handler, 0x737602).
 			if (from->Is_Foot() && ((FootClass *)from)->ParasiteEatingMe != NULL) return(RADIO_STATIC);
 			// A mind controller holding units may not board either (0x737602).
@@ -5513,7 +5515,10 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 	// A repairing vehicle that can deploy keeps its deploy verdict over itself.
 	bool deploying = object == this && (action == ACTION_SELF || action == ACTION_NO_DEPLOY);
 
-	if (Combat_Damage() < 0 && House->Is_Player_Control()) {
+	// Force-move outranks a healing vehicle's offer over a transport, as it does a healing soldier's (Ares).
+	bool const boarding = Are_Ares_Rules() && !disallow_force && House->Is_Ally(object) && Boards_Instead_Of_Healing(object);
+
+	if (Combat_Damage() < 0 && House->Is_Player_Control() && !boarding) {
 		if (House->Is_Ally(object)) {
 			if (Can_Heal(object) && object != this && object->Not_Underground()) {
 				if ( object->RTTI != RTTI_AIRCRAFT || Map[object->Center_Coord()].Cell_Building() == NULL) {
@@ -5524,8 +5529,9 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 			} else if ( object->RTTI != RTTI_BUILDING && !deploying ) {
 				action = ACTION_SELECT;
 			}
-		} else {
-			action = ACTION_ATTACK_SUPPORT;
+		} else if (!deploying) {
+			// Nothing it can do there, which ends as the no-move cursor (UnitClass::MouseOverObject, 0x73FD50).
+			action = ACTION_NONE;
 		}
 	}
 
@@ -5556,8 +5562,7 @@ ActionType UnitClass::What_Action(ObjectClass const * object, bool disallow_forc
 		action = ACTION_NONE;
 	}
 
-
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 

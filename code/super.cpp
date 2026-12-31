@@ -126,7 +126,8 @@ SuperClass::SuperClass(void) :
 	IsOneTime(false),
 	IsReady(false),
 	IsSuspended(false),
-	ChargeDrainState(SUSPENDED)
+	ChargeDrainState(SUSPENDED),
+	OldStage(-1)
 {
 	SuperWeapons.Add(this);
 	AbstractTypePtrTracker.Add(this);

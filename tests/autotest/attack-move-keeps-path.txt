@@ -1,0 +1,29 @@
+; A soldier on an attack-move keeps its path when a look for targets finds nobody. The look dropped the path, so the soldier searched a new one
+; for almost every step, and on some maps it turned back and forth between two cells for good.
+; Expected: no "crowd left" line shows "next -1", which is a path without a next step. Before the change about one line in five did.
+; Run: scripts/run_autotest.ps1 -Build agent151 -Script src-agent151/tests/autotest/attack-move-keeps-path.txt -Mods src-agent151/tests/autotest/gap-shroud -Campaign -Map GAPSHROUD.MAP -Uncapped -Seconds 90 -Filter "crowd left|xception"
+ui briefing
+20 crowd place 35 56 1 E1
+25 crowd order 95 56
+30 attackmovecell E1 95 56
+60 crowd left 0
+67 crowd left 0
+74 crowd left 0
+81 crowd left 0
+88 crowd left 0
+95 crowd left 0
+102 crowd left 0
+109 crowd left 0
+116 crowd left 0
+123 crowd left 0
+130 crowd left 0
+137 crowd left 0
+144 crowd left 0
+151 crowd left 0
+158 crowd left 0
+165 crowd left 0
+172 crowd left 0
+179 crowd left 0
+186 crowd left 0
+193 crowd left 0
+210 quit

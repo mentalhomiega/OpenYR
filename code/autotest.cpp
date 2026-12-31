@@ -3622,20 +3622,24 @@ static void Rocket_Step(StepType const & step)
 }
 
 // cursor <TypeID> x y: writes the action and the mouse shape (its MouseCursorType number) that hovering
-// over the object on that cell shows for the player's first object of that type.
+// over the object on that cell shows for the player's first object of that type. With "hover" the cell is taken as the
+// pointer finds it: its ground when nothing stands there, and hidden when it lies under shroud.
 static void Cursor_Step(StepType const & step)
 {
 	Cell const cell(step.X, step.Y);
-	ObjectClass * target = Map[cell].Cell_Occupier();
-	for (int index = 0; target != NULL && index < Technos.Count(); index++) {
+	bool const hover = Word(step.Words, 5) == "hover";
+	bool const shadow = hover && Map.Is_Shrouded(Map[cell].Center_Coord());
+	ObjectClass * target = shadow ? NULL : Map[cell].Cell_Occupier();
+	for (int index = 0; (hover || target != NULL) && index < Technos.Count(); index++) {
 		TechnoClass * techno = Technos[index];
 		if (techno->House == PlayerPtr && !techno->IsInLimbo && stricmp(techno->TClass->Name(), step.Argument.c_str()) == 0) {
 			// The probed object is the only selection, so the action is the one its cursor shows.
 			Unselect_All();
 			techno->Select();
-			ActionType const action = techno->What_Action(target, false);
-			Map.Mouse_Left_Up(cell, false, target, action, false);
-			DebugString("AUTOTEST   cursor %s on %s: action %s mouse %d\n", techno->TClass->Name(), target->Class_Of()->Name(), ActionName[action], (int)Map.Get_Mouse_Shape());
+			ActionType const action = target != NULL ? techno->What_Action(target, false) : techno->What_Action(cell, true, false);
+			Map.Mouse_Left_Up(cell, shadow, target, action, false);
+			char const * const name = target != NULL ? target->Class_Of()->Name() : (shadow ? "shroud" : "ground");
+			DebugString("AUTOTEST   cursor %s on %s: action %s mouse %d\n", techno->TClass->Name(), name, ActionName[action], (int)Map.Get_Mouse_Shape());
 			Unselect_All();
 			return;
 		}
@@ -4486,10 +4490,13 @@ static void Drawdigest_Step(StepType const & step)
 // shape: writes the mouse shape the map shows now, as the last hover set it (MouseType numbers, MOUSE_CAN_ATTACK is 21),
 // with the first frame of its cursor entry and the frames the loaded cursor sheet holds; the sheet has no art at a frame past its count.
 // shown is the shape on screen, which an override such as the panel's normal pointer can differ from.
-static void Shape_Step(StepType const &)
+static void Shape_Step(StepType const & step)
 {
 	MouseType const shape = Map.Get_Mouse_Shape();
 	DebugString("AUTOTEST   shape %d frame %d sheet frames %d shown %d\n", (int)shape, Map.Get_Mouse_Start_Frame(shape), MouseClass::MouseShapes != NULL ? MouseClass::MouseShapes->Get_Count() : -1, (int)Map.Get_Displayed_Mouse_Shape());
+	if (step.Argument == "rate") {
+		DebugString("AUTOTEST   shape %d rate %d\n", (int)shape, MouseClass::Frame_Rate(shape));
+	}
 }
 
 
@@ -10710,11 +10717,100 @@ static void Detaillog_Step(StepType const & step)
 }
 
 
-// damagetrace <TypeID|->: logs each hit an object of that type takes, as DAMAGETRACE lines; `-` stops them.
+// damagetrace <TypeID|*|->: logs each hit an object of that type (`*` for any type) takes, as DAMAGETRACE lines; `-` stops them.
 static void Damagetrace_Step(StepType const & step)
 {
-	TechnoClass::TraceDamageType = step.Argument == "-" ? NULL : Find_Type(step.Argument);
-	DebugString("AUTOTEST damagetrace %s\n", TechnoClass::TraceDamageType != NULL ? TechnoClass::TraceDamageType->Name() : "off");
+	TechnoClass::TraceAllDamage = step.Argument == "*";
+	TechnoClass::TraceDamageType = step.Argument == "-" || step.Argument == "*" ? NULL : Find_Type(step.Argument);
+	DebugString("AUTOTEST damagetrace %s\n", TechnoClass::TraceAllDamage ? "*" : TechnoClass::TraceDamageType != NULL ? TechnoClass::TraceDamageType->Name() : "off");
+}
+
+
+// animtrace <0|1>: logs each animation that is made, with its frame, type, position and delay.
+static void Animtrace_Step(StepType const & step)
+{
+	AnimClass::TraceNew = step.Argument_Int() != 0;
+}
+
+
+// Whether the techno is on the map no more than `radius` cells from the cell a `field...` step names: <x> <y> <radius>.
+static bool Is_In_Field(TechnoClass const * techno, StepType const & step)
+{
+	Cell const at = techno->Center_Coord().As_Cell();
+	int const radius = Number(step.Words, 4, 0);
+	return(!techno->IsInLimbo && std::abs(at.X - step.Argument_Int()) <= radius && std::abs(at.Y - step.X) <= radius);
+}
+
+
+// fieldclear x y radius: takes every object within that many cells of the cell off the map, without killing it, and the projectiles too.
+static void Fieldclear_Step(StepType const & step)
+{
+	int removed = 0;
+	for (int index = Technos.Count() - 1; index >= 0; index--) {
+		if (index < Technos.Count() && Is_In_Field(Technos[index], step)) {
+			Technos[index]->Delete_Me();
+			removed++;
+		}
+	}
+	for (int index = Bullets.Count() - 1; index >= 0; index--) {
+		Bullets[index]->Delete_Me();
+	}
+	DebugString("AUTOTEST   fieldclear %d\n", removed);
+}
+
+
+// fielddisarm x y radius: keeps the weapons of the objects there that are not the player's from firing, so a target stands still under fire.
+static void Fielddisarm_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->House != PlayerPtr && Is_In_Field(techno, step));},
+		[](TechnoClass * techno) {techno->WeaponsDisabledFrames = INT_MAX;});
+}
+
+
+// fieldstrike x y radius TypeID [friend]: the player's objects there attack the nearest object of the type there, with `friend` one of the
+// player's or of an ally. Writes what a click on it would do, the weapon each picks and its Can_Fire answer.
+static void Fieldstrike_Step(StepType const & step)
+{
+	std::string const name = Word(step.Words, 5);
+	TechnoClass * target = Strike_Target(name, step.Argument_Int(), step.X, Number(step.Words, 4, 0), Word(step.Words, 6) == "friend");
+	if (target == NULL) {
+		DebugString("AUTOTEST   fieldstrike %s: none\n", name.c_str());
+		return;
+	}
+	For_Technos(
+		[&](TechnoClass const * techno) {return(techno->House == PlayerPtr && techno != target && Is_In_Field(techno, step));},
+		[&](TechnoClass * techno) {
+			int const which = techno->What_Weapon_Should_I_Use(target);
+			WeaponTypeClass const * weapon = which >= 0 && techno->Get_Class_Weapon_Data(which) != NULL ? techno->Get_Class_Weapon_Data(which)->Weapon : NULL;
+			DebugString("AUTOTEST   fieldstrike %s at %s: action %d weapon %d %s canfire %d\n", techno->TClass->Name(), target->TClass->Name(), (int)techno->What_Action(target),
+				which, weapon != NULL ? weapon->Name() : "-", (int)techno->Can_Fire(target, which));
+			// The order goes through the event queue, as a click does, so an open-topped transport's passengers get the target too.
+			Give_Attack_Order(techno, target, true);
+		});
+}
+
+
+// fieldstate x y radius: writes one line per object within that many cells of the cell with the state a weapon or an ability can change.
+static void Fieldstate_Step(StepType const & step)
+{
+	For_Technos(
+		[&](TechnoClass const * techno) {return(Is_In_Field(techno, step));},
+		[&](TechnoClass * techno) {
+			AttachedEffectsClass const & effects = techno->AttachedEffects;
+			FootClass * foot = techno->Is_Foot() ? static_cast<FootClass *>(techno) : NULL;
+			ObjectClass const * target = techno->TarCom != NULL ? techno->TarCom->As_ObjectClass() : NULL;
+			Coord const at = techno->Center_Coord();
+			DebugString("AUTOTEST   field frame %d id %d %s of %s at %d,%d height %d strength %d/%d mission %s target %s rank %d ammo %d gattling %d weapon %d passengers %d cloak %d disguise %s emp %d disabled %d berserk %d curtain %d warped %d warpedby %s controlledby %s perma %d parasite %s bomb %d paralysis %d drained %s magnet %d speed %d effects %d speed x%.3f armor x%.3f firepower x%.3f rof x%.3f cloakable %d from %s\n",
+				Frame, techno->ID, techno->TClass->Name(), techno->House->Class->Name(), at.As_Cell().X, at.As_Cell().Y, techno->HeightAGL, (int)techno->Strength, techno->TClass->MaxStrength,
+				MissionClass::Mission_Name(techno->Get_Mission()), target != NULL ? target->Class_Of()->Name() : (techno->TarCom != NULL ? "cell" : "-"), techno->Veterancy.Rank(), techno->Ammo,
+				techno->CurrentGattlingStage, techno->CurrentWeaponNumber, techno->Cargo.How_Many(), (int)techno->Cloak, techno->DisguiseType != NULL ? techno->DisguiseType->Name() : "-",
+				techno->StunDuration, techno->WeaponsDisabledFrames, techno->IsBerzerk ? techno->BerzerkDuration : 0, (int)techno->IronCurtainTimer, (int)techno->IsBeingWarpedOut,
+				techno->WarpedBy != NULL ? techno->WarpedBy->TClass->Name() : "-", techno->MindControlledBy != NULL ? techno->MindControlledBy->TClass->Name() : "-", (int)techno->IsPermaControlled,
+				techno->ParasiteEatingMe != NULL ? techno->ParasiteEatingMe->TClass->Name() : "-", (int)(techno->BombDetonateFrame != 0 && techno->BombHouse != NULL), foot != NULL ? (int)foot->ParalysisTimer : 0,
+				techno->DrainingMe != NULL ? techno->DrainingMe->TClass->Name() : "-", (int)techno->IsAttackedByLocomotor, foot != NULL ? foot->Current_Speed() : 0,
+				effects.Count(), effects.Speed_Multiplier(), effects.Armor_Multiplier(), effects.Firepower_Multiplier(), effects.ROF_Multiplier(), (int)effects.Is_Cloakable(), effects.Describe().c_str());
+		});
 }
 
 
@@ -12940,6 +13036,128 @@ static void Perfwindow_Step(StepType const & step)
 }
 
 
+// The units that the crowd steps put on the map, by their ID, and what they were last ordered to do.
+struct CrowdOrder {
+	std::vector<int> Members;
+	Cell Goal = CELL_NONE;
+	int Frame = 0;
+	double PerfMark = 0.0;
+};
+static CrowdOrder _Crowd;
+
+
+static bool Is_In_Crowd(TechnoClass const * techno)
+{
+	return(techno->Is_Foot() && std::find(_Crowd.Members.begin(), _Crowd.Members.end(), techno->Fetch_ID()) != _Crowd.Members.end());
+}
+
+
+// crowd place x y <count> [types]: puts that many of the player's units on the free cells nearest to x,y that lead to it, one to a
+// cell, taking the types of the comma-separated list in turn.
+static void Crowd_Place(StepType const & step)
+{
+	Cell const center(step.X, step.Y);
+	int const count = Number(step.Words, 5, 10);
+	std::string const list = step.Words.size() > 6 ? step.Words[6] : "E1,MTNK,E2,HTNK,DOG,FV";
+	std::vector<TechnoTypeClass const *> types;
+	for (std::size_t at = 0; at <= list.size();) {
+		std::size_t const end = std::min(list.find(',', at), list.size());
+		if (TechnoTypeClass const * type = Find_Type(list.substr(at, end - at))) {
+			types.push_back(type);
+		}
+		at = end + 1;
+	}
+
+	_Crowd.Members.clear();
+	int const MAX_RADIUS = 40;
+	for (int radius = 0; radius <= MAX_RADIUS && !types.empty(); radius++) {
+		for (int y = -radius; y <= radius; y++) {
+			for (int x = -radius; x <= radius; x += abs(y) == radius || radius == 0 ? 1 : 2 * radius) {
+				if ((int)_Crowd.Members.size() >= count) break;
+				Cell const cell(center.X + x, center.Y + y);
+				TechnoTypeClass const * type = types[_Crowd.Members.size() % types.size()];
+				if (!Map.In_Local_Radar(cell) || Map[cell].IsUnderBridge || Map[cell].Cell_Occupier() != NULL
+					|| Ground[Map[cell].Land_Type()].Cost[type->Speed] == 0 || !Map.Is_Same_Cell_Zone(cell, center, type->MZone)) {
+					continue;
+				}
+				TechnoClass * const unit = Place_New(type, PlayerPtr, cell);
+				if (unit != NULL) {
+					unit->Assign_Mission(MISSION_GUARD);
+					_Crowd.Members.push_back(unit->Fetch_ID());
+				}
+			}
+		}
+	}
+	DebugString("AUTOTEST   crowd place at %d,%d: %d of %d units\n", center.X, center.Y, (int)_Crowd.Members.size(), count);
+}
+
+
+// crowd report [radius]: counts the crowd's units that stand within the radius (cells) of the goal, those that move and those that
+// stand elsewhere. crowd left [radius] also writes a line for each unit that has not arrived.
+static void Crowd_Report(StepType const & step)
+{
+	int const radius = Number(step.Words, 3, 6);
+	bool const is_listed = step.Argument == "left";
+	int alive = 0;
+	int arrived = 0;
+	int moving = 0;
+	int close = 0;
+	For_Technos(Is_In_Crowd, [&](TechnoClass * techno) {
+		FootClass * const foot = static_cast<FootClass *>(techno);
+		Cell const cell = foot->Get_Cell();
+		int const distance = std::max(abs(cell.X - _Crowd.Goal.X), abs(cell.Y - _Crowd.Goal.Y));
+		bool const is_moving = foot->NavCom != NULL || foot->Locomotion->Is_Moving();
+		alive++;
+		close += distance <= radius;
+		if (is_moving) {
+			moving++;
+		} else if (distance <= radius) {
+			arrived++;
+		}
+		if (is_listed && (is_moving || distance > radius)) {
+			Cell const nav = foot->NavCom != NULL ? foot->NavCom->Destination_Coord().As_Cell() : CELL_NONE;
+			DebugString("AUTOTEST   crowd left %s at %d,%d distance %d mission %s nav %d,%d moving %d speed %d zone %d next %d retry %d wait %d blocked %d\n",
+				foot->TClass->Name(), cell.X, cell.Y, distance, MissionClass::Mission_Name(foot->Get_Mission()), nav.X, nav.Y,
+				(int)foot->Locomotion->Is_Moving(), (int)(foot->Speed * 100.0), (int)foot->Is_In_Same_Zone(_Crowd.Goal), (int)foot->Path[0],
+				foot->TryTryAgain, (int)foot->PathDelay, (int)foot->IsToPathAroundBlockage);
+		}
+	});
+	DebugString("AUTOTEST   crowd after %d: alive %d of %d, arrived %d, near %d, moving %d, stopped elsewhere %d\n", Frame - _Crowd.Frame, alive,
+		(int)_Crowd.Members.size(), arrived, close, moving, alive - arrived - moving);
+
+	int const frames = Perf_Newest_Since(Perf_Domain_Times(PERF_DOMAIN_FRAME), _Crowd.PerfMark);
+	PerfWindowSummary const path = Perf_Average_Worst(Perf_Phase_History(PERF_FRAME_PATHFIND), frames);
+	DebugString("AUTOTEST   crowdtime frames %d path search average %.3f ms worst %.3f ms\n", frames, path.Average, path.Worst);
+	_Crowd.PerfMark = Monotonic_Nanoseconds() / 1e6;
+}
+
+
+// crowd <place|order|report|left>: moves a large group of units and says how it fares. crowd order x y sends each unit where a click on
+// that cell would.
+static void Crowd_Step(StepType const & step)
+{
+	if (step.Argument == "place") {
+		Crowd_Place(step);
+	} else if (step.Argument == "order") {
+		Perf_Set_User(PERF_USER_WINDOW, true);
+		_Crowd.Goal = Cell(step.X, step.Y);
+		_Crowd.Frame = Frame;
+		_Crowd.PerfMark = Monotonic_Nanoseconds() / 1e6;
+		int orders = 0;
+		For_Technos(Is_In_Crowd, [&](TechnoClass * techno) {
+			Cell const cell = static_cast<FootClass *>(techno)->Move_Order(_Crowd.Goal, false);
+			if (cell != CELL_NONE) {
+				techno->Player_Assign_Mission(MISSION_MOVE, NULL, &Map[cell]);
+				orders++;
+			}
+		});
+		DebugString("AUTOTEST   crowd order to %d,%d: %d orders\n", _Crowd.Goal.X, _Crowd.Goal.Y, orders);
+	} else {
+		Crowd_Report(step);
+	}
+}
+
+
 // gamespeed <0-6>: sets the game speed option, as the options slider does in a solo game. Only the pacing and the animation delay tables read it.
 static void Gamespeed_Step(StepType const & step)
 {
@@ -13361,6 +13579,7 @@ static void Orphanload_Step(StepType const & step)
 		DebugString("AUTOTEST orphanload: everything deleted\n");
 	}
 	// The rest of this frame would use what the load tore down, so the run ends here, without the exit handlers that would walk it.
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	_exit(0);
 }
 
@@ -14228,6 +14447,11 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"team", Team_Step},
 		{"teamtrace", Teamtrace_Step},
 		{"damagetrace", Damagetrace_Step},
+		{"animtrace", Animtrace_Step},
+		{"fieldclear", Fieldclear_Step},
+		{"fielddisarm", Fielddisarm_Step},
+		{"fieldstrike", Fieldstrike_Step},
+		{"fieldstate", Fieldstate_Step},
 		{"detaillog", Detaillog_Step},
 		{"buildtrace", Buildtrace_Step},
 		{"basenodecell", Basenodecell_Step},
@@ -14364,6 +14588,7 @@ static std::unordered_map<std::string_view, void (*)(StepType const &)> const & 
 		{"perflog", Perflog_Step},
 		{"perfoverlay", Perfoverlay_Step},
 		{"perfwindow", Perfwindow_Step},
+		{"crowd", Crowd_Step},
 		{"slowdraws", Slowdraws_Step},
 		{"drawstats", Drawstats_Step},
 		{"drawevents", Drawevents_Step},

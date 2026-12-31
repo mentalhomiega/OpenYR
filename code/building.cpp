@@ -5156,7 +5156,7 @@ ActionType BuildingClass::What_Action(ObjectClass const * object, bool disallow_
 		}
 	}
 
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 
@@ -5190,17 +5190,8 @@ ActionType BuildingClass::What_Action(Cell const & cell, bool check_fog, bool di
 		action = BASECLASS::What_Action(cell, check_fog, disallow_force);
 	}
 
-	// A naval factory's rally point may be on water: SetRallypoint searches with the amphibious zone, so the land test does not apply.
-	if (action == ACTION_RALLY_TO_POINT) {
-		if (Class->ToBuild != RTTI_AIRCRAFTTYPE && !Class->IsNaval) {
-			if (!Is_In_Same_Zone(cell)) {
-				action = ACTION_NOMOVE;
-			}
-			if (!Map[cell].IsUnderBridge && Map[cell].Passability != PASSABLE_LAND) {
-				action = ACTION_NOMOVE;
-			}
-		}
-	}
+	// A rally point keeps the move cursor over ground the building's units cannot reach, because the click takes the nearest
+	// cell they can (BuildingClass::MouseOverCell, 0x447540; SetRallypoint, 0x443860).
 
 	/*
 	**	Don't allow targeting of SAM sites, even if the CTRL key
@@ -10794,6 +10785,16 @@ bool BuildingClass::Can_Occupy_Fire(void) const
 
 
 /// <summary>
+/// How far a garrison fires, in cells: OccupyWeaponRange beyond half the narrower side of the foundation
+/// (BuildingClass::GetOccupyRangeBonus, 0x458E00).
+/// </summary>
+int BuildingClass::Occupy_Range(void) const
+{
+	return(std::min<int>(Class->Width(), Class->Height()) / 2 + Rule->OccupyWeaponRange);
+}
+
+
+/// <summary>
 /// Takes the soldier inside. The soldier leaves the map until the garrison is ejected.
 /// </summary>
 void BuildingClass::Occupy(InfantryClass * infantry)
@@ -13538,6 +13539,16 @@ BuildingClass const * Linked_Building_Underfoot(TechnoClass const * unit)
 
 
 /// <summary>
+/// Whether the object is a vehicle that stands in the war factory it is still radio-linked to.
+/// </summary>
+bool Is_On_Own_Weapons_Factory(TechnoClass const * unit)
+{
+	BuildingClass const * factory = Linked_Building_Underfoot(unit);
+	return(factory != NULL && factory->Class->IsWeaponsFactory);
+}
+
+
+/// <summary>
 /// Finds the nearest repair facility that will take the object.
 /// Only facilities belonging to the specified house and willing to accept the object over
 /// the radio are considered, and only those close enough to be worth the trip.
@@ -14823,8 +14834,8 @@ bool BuildingClass::Is_Prism_Firer(void) const
 
 /// <summary>
 /// Counts the infantry charging this structure (the list BuildingClass::Overpowerers holds in
-/// gamemd): those targeting it with an ElectricAssault second weapon whose house is this
-/// structure's or an ally of it.
+/// gamemd): those targeting it from within range with an ElectricAssault second weapon whose
+/// house is this structure's or an ally of it.
 /// </summary>
 int BuildingClass::Overpowerer_Count(void) const
 {
@@ -14833,7 +14844,11 @@ int BuildingClass::Overpowerer_Count(void) const
 			return(false);
 		}
 		WeaponTypeClass const * weapon = infantry->Get_Class_Weapon_Data(1)->Weapon;
-		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->IsElectricAssault && (infantry->House == House || infantry->House->Is_Ally(House)));
+		if (weapon == NULL || weapon->WarheadPtr == NULL || !weapon->WarheadPtr->IsElectricAssault || (infantry->House != House && !infantry->House->Is_Ally(House))) {
+			return(false);
+		}
+		// gamemd lists a soldier once its charge arrives (BulletClass::Detonate, 0x469210), so one on its way or one whose weapon the armor refuses is not counted.
+		return(weapon->WarheadPtr->Can_Force_Fire(Class->Armor) && infantry->In_Range(const_cast<BuildingClass *>(this), 1));
 	};
 
 	// Only infantry overpower, and Infantry holds the same soldiers as Technos.

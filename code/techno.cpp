@@ -266,6 +266,7 @@ bool TechnoClass::ActionLines = true;
 bool TechnoClass::DrainsExist = false;
 bool TechnoClass::AirstrikesExist = false;
 TechnoTypeClass const * TechnoClass::TraceDamageType = NULL;
+bool TechnoClass::TraceAllDamage = false;
 
 TalkType TechnoClass::TalkBubbleType = TALK_NONE;
 TechnoClass * TechnoClass::TalkBubbleOwner = NULL;
@@ -862,13 +863,23 @@ int TechnoClass::Combat_Damage(int which) const
 /// <returns>ThreatType; What kinds of object should a healer of this type look for?</returns>
 ThreatType TechnoClass::Heal_Threats(void) const
 {
-	if (TClass->IsOmniHealer) {
+	if (TClass->IsOmniHealer || Heals_By_Verses()) {
 		return(ThreatType(THREAT_INFANTRY|THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	if (TClass->IsMechanic || RTTI != RTTI_INFANTRY) {
 		return(ThreatType(THREAT_VEHICLES|THREAT_ALLIES));
 	}
 	return(ThreatType(THREAT_INFANTRY|THREAT_ALLIES));
+}
+
+
+/// <summary>
+/// Do the Verses of this soldier's or vehicle's healing weapon decide which objects it mends, whatever their kind (Ares)?
+/// A type that sets Mechanic or OmniHealer names the kinds itself.
+/// </summary>
+bool TechnoClass::Heals_By_Verses(void) const
+{
+	return(Are_Ares_Rules() && (RTTI == RTTI_INFANTRY || RTTI == RTTI_UNIT) && !TClass->IsMechanic && !TClass->IsOmniHealer);
 }
 
 
@@ -885,6 +896,16 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(false);
 	}
 
+	if (Heals_By_Verses() && object->Is_Techno()) {
+		// An aircraft is mended on the ground alone.
+		if (object->RTTI == RTTI_AIRCRAFT && !object->Considered_Vehicle()) {
+			return(false);
+		}
+		TechnoClass const * patient = static_cast<TechnoClass const *>(object);
+		WeaponTypeClass const * weapon = Get_Class_Weapon_Data(What_Weapon_Should_I_Use((AbstractClass *)object))->Weapon;
+		return(weapon != NULL && weapon->WarheadPtr != NULL && weapon->WarheadPtr->Can_Force_Fire(patient->Targeting_Armor(weapon->WarheadPtr)));
+	}
+
 	ThreatType threats = Heal_Threats();
 	if ((threats & THREAT_INFANTRY) && object->RTTI == RTTI_INFANTRY) {
 		return(true);
@@ -893,6 +914,18 @@ bool TechnoClass::Can_Heal(ObjectClass const * object) const
 		return(true);
 	}
 	return(false);
+}
+
+
+/// <summary>
+/// Does the player hold a force-move key over a transport, so that a healer boards it in place of mending it?
+/// </summary>
+/// <param name="object">The object under the cursor.</param>
+bool TechnoClass::Boards_Instead_Of_Healing(ObjectClass const * object) const
+{
+	TechnoClass const * techno = Dynamic_Cast<TechnoClass const *>(object);
+	return(techno != NULL && techno->TClass->Max_Passengers() > 0
+		&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2)));
 }
 
 
@@ -2317,8 +2350,14 @@ bool TechnoClass::In_Range(AbstractClass * target, int which) const
 
 	Coord coord = Fire_Origin(target, weapon);
 
-	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	int bonus = 0;
+
+	// A garrison fires as far as its structure allows. The occupant weapon's Range and AirRangeBonus have no part in it (TechnoClass::InRange, 0x6F727A).
+	if (weapon != NULL && Is_Firing_Garrison()) {
+		bonus = static_cast<BuildingClass const *>(this)->Occupy_Range() * CELL_LEPTON_W - weapon->Range - (target->In_Air() ? TClass->AirRangeBonus : 0);
+	}
+
+	// A bunkered vehicle and a passenger of an open-topped transport reach farther (TechnoClass::InRange, 0x6F72A2).
 	if (Is_Bunkered()) {
 		bonus += Rule->BunkerWeaponRangeBonus * CELL_LEPTON_W;
 	}
@@ -2721,6 +2760,25 @@ bool TechnoClass::Range_Test_Reads_Line(int which) const
 }
 
 
+/// <summary>
+/// Whether a soldier of a computer house in a multiplayer game can take a structure by capture or occupation, which makes an
+/// insignificant structure of a neutral house a target for it (TechnoClass::Evaluate_Object, 0x6F838E).
+/// </summary>
+bool TechnoClass::May_Take_Structure(TechnoClass const * object) const
+{
+	if (House->Is_Human_Player() || Session.Type == GAME_NORMAL || RTTI != RTTI_INFANTRY || object->RTTI != RTTI_BUILDING) {
+		return(false);
+	}
+	InfantryClass const * const infantry = static_cast<InfantryClass const *>(this);
+	// A team that defends the base leaves them alone (0x6F82C5 and 0x6F83E4).
+	if (infantry->Team != NULL && infantry->Team->Class->IsBaseDefense) {
+		return(false);
+	}
+	BuildingClass const * const building = static_cast<BuildingClass const *>(object);
+	return((building->Class->IsNeedsEngineer && infantry->Class->IsEngineer && building->House != House) || building->Can_Be_Occupied_By(infantry));
+}
+
+
 bool TechnoClass::Passes_Before_Disguise_Roll(ThreatType method, int mask, int range, TechnoClass const * object, int zone, bool engineer, std::optional<int> & object_index) const
 {
 	// Most candidates of a scan near a base are allies, so they are refused ahead of the other tests.
@@ -2888,20 +2946,12 @@ bool TechnoClass::Passes_Candidate_Tests(ThreatType method, int mask, int range,
 
 	/*
 	**	An insignificant unit is no automatic target for any house. An insignificant building of a passive
-	**	house is one only for a computer house's infantry in a multiplayer game that can capture or occupy it
-	**	(TechnoClass::Evaluate_Object, 0x6F7CA0).
+	**	house is one only for infantry that may take it (TechnoClass::Evaluate_Object, 0x6F7CA0).
 	*/
 	if (object->TClass->IsInsignificant && object->MindControlledBy == NULL
-		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)) {
-		bool capturable = false;
-		if (!House->Is_Human_Player() && Session.Type != GAME_NORMAL && RTTI == RTTI_INFANTRY && object->RTTI == RTTI_BUILDING) {
-			BuildingClass const * building = static_cast<BuildingClass const *>(object);
-			capturable = (((BuildingTypeClass const *)object->TClass)->IsNeedsEngineer && ((InfantryClass const *)this)->Class->IsEngineer && object->House != House)
-				|| building->Can_Be_Occupied_By((InfantryClass const *)this);
-		}
-		if (!capturable) {
-			return(false);
-		}
+		&& (object->RTTI != RTTI_BUILDING || object->House->Class->IsMultiplayPassive) && !Is_Repelled_Civilian(object)
+		&& !May_Take_Structure(object)) {
+		return(false);
 	}
 
 	/*
@@ -3600,11 +3650,9 @@ AbstractClass * TechnoClass::Greatest_Threat_Scan(ThreatType method, Coord const
 			crange += 1 + TClass->AirRangeBonus / CELL_LEPTON;
 		}
 
-		// A garrison searches OccupyWeaponRange cells beyond half its narrower side, as
-		// BuildingClass::GetOccupyRangeBonus (0x458E00) and its caller work it out.
+		// A garrison searches one cell beyond its firing range (TechnoClass::GreatestThreat, 0x6F919F).
 		if (Is_Firing_Garrison()) {
-			BuildingTypeClass const * type = static_cast<BuildingClass const *>(this)->Class;
-			crange = std::min<int>(type->Width(), type->Height()) / 2 + 1 + Rule->OccupyWeaponRange;
+			crange = static_cast<BuildingClass const *>(this)->Occupy_Range() + 1;
 		}
 		Cell cell = coord.As_Cell();
 
@@ -7249,6 +7297,25 @@ ActionType TechnoClass::What_Action(ObjectClass const * object, bool disallow_fo
 }
 
 
+/// <summary>
+/// The last step of the action over an object: an attack on an Immune=yes object becomes the no-move action, and the
+/// no-move action over a vehicle disguised as a tree becomes a move, so the cursor does not give the vehicle away
+/// (the ends of 0x51E3B0, 0x73FD50 and 0x417CC0).
+/// </summary>
+/// <param name="object">The object under the cursor.</param>
+/// <param name="action">The action decided so far.</param>
+ActionType TechnoClass::Refuse_Immune_Target(ObjectClass const & object, ActionType action) const
+{
+	if (action == ACTION_ATTACK && object.Class_Of() != NULL && object.Class_Of()->IsImmune) {
+		return(ACTION_NOMOVE);
+	}
+	if (action == ACTION_NOMOVE && Is_Foot() && object.RTTI == RTTI_UNIT && static_cast<UnitClass const &>(object).Is_Disguised_As(House)) {
+		return(ACTION_MOVE);
+	}
+	return(action);
+}
+
+
 /***********************************************************************************************
  * TechnoClass::What_Action -- Determines action to perform if cell is clicked on.             *
  *                                                                                             *
@@ -8287,7 +8354,8 @@ bool TechnoClass::Apply_Damage_Modifiers(int & damage, int distance, WarheadType
 	}
 
 	// A warping-out object takes no unforced damage, healing included; a forced hit still applies (TechnoClass::ReceiveDamage, 0x701900).
-	if (IsBeingWarpedOut && !forced) {
+	// The same goes for a vehicle still inside the war factory that built it (UnitClass::ReceiveDamage, 0x737CBB).
+	if ((IsBeingWarpedOut || Is_On_Own_Weapons_Factory(this)) && !forced) {
 		damage = 0;
 		return(true);
 	}
@@ -8508,7 +8576,7 @@ ResultType TechnoClass::Take_Damage(int & damage, int distance, WarheadTypeClass
 
 	int const raw_damage = damage;
 	int const strength_before = Strength;
-	bool const traced = TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
+	bool const traced = TraceAllDamage || TraceDamageType != NULL && (TClass == TraceDamageType || (source != NULL && source->TClass == TraceDamageType));
 	double const armor_before = traced ? AttachedEffects.Armor_Multiplier() : 1.0;
 	auto trace = [&](char const * outcome) {
 		if (traced) {
@@ -10944,6 +11012,17 @@ void TechnoClass::Stop_Gattling_Sound(void)
 }
 
 
+/// <summary>
+/// Puts a gattling weapon back to its first stage with no spin, as when the object goes inside a transport or structure.
+/// </summary>
+void TechnoClass::Reset_Gattling(void)
+{
+	CurrentGattlingStage = 0;
+	GattlingValue = 0;
+	Stop_Gattling_Sound();
+}
+
+
 void TechnoClass::Stop_Turret_Sound(void)
 {
 	TurretSound.Stop();
@@ -10970,9 +11049,7 @@ void TechnoClass::Gattling_Rate_Up(int frames)
 		Stop_Gattling_Sound();
 	} else if (TClass->IsGattlingCycle && last > 0 && CurrentGattlingStage == last && stages[last] <= value) {
 		// A cycling weapon that has finished its last stage starts over at the first, with its target kept.
-		CurrentGattlingStage = 0;
-		GattlingValue = 0;
-		Stop_Gattling_Sound();
+		Reset_Gattling();
 	}
 
 	WeaponTypeClass const * weapon = Get_Class_Weapon_Data(CurrentGattlingStage * 2)->Weapon;
@@ -12412,7 +12489,15 @@ bool TechnoClass::Target_Something_Nearby(Coord const & coord, ThreatType threat
 	if (TarCom == NULL && SlaveOwner == NULL) {
 		Perf_Count(PERF_COUNT_SCAN_TARGETING);
 		AbstractClass * best = Greatest_Threat(threat, coord, false);
-		Assign_Target(TClass->IsDistributedFire ? Distributed_Target() : best);
+		if (TClass->IsDistributedFire) {
+			best = Distributed_Target();
+		}
+
+		// A scan that finds nothing assigns nothing (0x709957). InfantryClass::Assign_Target drops the path, and a soldier
+		// that searches a new one after every scan can turn back and forth between two cells for good.
+		if (best != NULL) {
+			Assign_Target(best);
+		}
 
 		// A target chosen by a scan that takes the estimate (TechnoClass::TargetAndEstimateDamage, 0x709820) takes this
 		// object's estimated damage at once, unless the weapon is inaccurate. A DistributedFire object takes no estimate.
@@ -14656,8 +14741,9 @@ void TechnoClass::Iron_Tint_AI(void)
 
 /// <summary>
 /// Fills a new transport, bunker or reactor with the passengers its type's InitialPayload.Types names, as many of each
-/// as InitialPayload.Nums says (Ares). A passenger that does not fit is dropped, as is a type that is neither a soldier
-/// nor a vehicle or that carries a payload of its own.
+/// as InitialPayload.Nums says (Ares), up to its Passengers or MaxNumberOccupants. The Size of a passenger and the
+/// transport's SizeLimit are not checked. A type that is neither a soldier nor a vehicle or that carries a payload of
+/// its own is dropped.
 /// </summary>
 void TechnoClass::Create_Initial_Payload(void)
 {
@@ -14691,7 +14777,10 @@ void TechnoClass::Create_Initial_Payload(void)
 			if (garrison && (type->RTTI != RTTI_INFANTRYTYPE || building->Occupants.Count() >= building->Class->MaxNumberOccupants)) {
 				break;
 			}
-			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE || Cargo.How_Many() >= TClass->Max_Passengers())) {
+			if (!garrison && Cargo.How_Many() >= TClass->Max_Passengers()) {
+				break;
+			}
+			if (building != NULL && !garrison && (!building->Class->IsInfantryAbsorb || type->RTTI != RTTI_INFANTRYTYPE)) {
 				break;
 			}
 
@@ -14708,10 +14797,6 @@ void TechnoClass::Create_Initial_Payload(void)
 				Cargo.Attach(passenger);
 				passenger->House->Tracking_Absorb(passenger);
 			} else {
-				if (!Can_Fit_Passenger(passenger)) {
-					delete passenger;
-					break;
-				}
 				Cargo.Attach(passenger);
 				passenger->Hidden();
 				if (TClass->IsGunner && Cargo.How_Many() == 1) {

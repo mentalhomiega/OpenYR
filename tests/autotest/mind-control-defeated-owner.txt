@@ -1,0 +1,17 @@
+; A unit under mind control whose former house is defeated goes to the Civilian house once it is let go (HouseClass::DestroyAll, 0x4FC6D0, and
+; 0x472330). The player's Yuri takes a computer's Grizzly at frame 57, the computer house is defeated at frame 160 and Yuri dies at frame 180.
+; Expected: the Grizzly lives on under the player at frame 170, then "mind control released MTNK to Neutral", and at frame 200 it belongs to Neutral.
+; Before the fix it went back to the defeated house and hunted the player.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent139 -Script src-agent139/tests/autotest/mind-control-defeated-owner.txt -Seconds 120 -Uncapped -AIPlayers 2 -Filter "AUTOTEST   where|AUTOTEST (defeat|houseobjects)|mind control|Exception"
+30 command CenterBase
+35 reveal
+38 houseobjects #1
+40 enemy MTNK 64 36
+41 own YURI 64 40
+50 strike YURI 64 36
+150 where MTNK
+160 defeat #1
+170 where MTNK
+180 kill YURI 1
+200 where MTNK
+210 quit

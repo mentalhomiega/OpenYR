@@ -4236,9 +4236,8 @@ enum DestroyScope
 /// <summary>
 /// Does a destroy-all pass of the given scope take this techno from the house? The original
 /// owner decides, so a unit that another house's mind control holds still counts for the house
-/// it was taken from. Only the defeat pass takes objects in limbo (passengers and the like)
-/// and spares a unit that another house's mind control still holds, as gamemd's DestroyAll
-/// (0x4FC6D0) does.
+/// it was taken from. Only the defeat pass takes objects in limbo (passengers and the like),
+/// as gamemd's DestroyAll (0x4FC6D0) does.
 /// </summary>
 /// <returns>bool; Is the techno one of the house's objects this pass takes?</returns>
 static bool Is_Destroy_Target(TechnoClass * techno, HouseClass const * house, DestroyScope scope)
@@ -4250,10 +4249,6 @@ static bool Is_Destroy_Target(TechnoClass * techno, HouseClass const * house, De
 
 	switch (scope) {
 		case DESTROY_SCOPE_EVERYTHING:
-			if (techno->House != house && techno->MindControlledBy != NULL && techno->MindControlledBy->CaptureManager
-				&& techno->MindControlledBy->CaptureManager->Holds(techno)) {
-				return(false);
-			}
 			return(true);
 
 		case DESTROY_SCOPE_BUILDINGS:
@@ -4270,6 +4265,21 @@ static bool Is_Destroy_Target(TechnoClass * techno, HouseClass const * house, De
 
 
 /// <summary>
+/// Spares a unit of a defeated house that another house's mind control still holds: the Civilian-side house becomes
+/// the one that gets it back when it is freed. Without such a house the unit is not spared (0x472330).
+/// </summary>
+/// <returns>bool; Was the unit spared?</returns>
+static bool Leave_To_Civilians(TechnoClass * techno, HouseClass const * house)
+{
+	if (techno->House == house || techno->Original_Owner() != house || techno->MindControlledBy == NULL || !techno->MindControlledBy->CaptureManager) {
+		return(false);
+	}
+	HouseClass * const civilians = Civilian_House();
+	return(civilians != NULL && techno->MindControlledBy->CaptureManager->Set_Original_Owner(techno, civilians));
+}
+
+
+/// <summary>
 /// Hits every object of the house that the scope selects with one shot of its own strength from
 /// the C4 warhead, in the order of the technos list. A hit that leaves the object standing does
 /// not repeat in the same pass.
@@ -4281,7 +4291,8 @@ static void Destroy_Selected(HouseClass * house, DestroyScope scope)
 
 	while (index < Technos.Count()) {
 		TechnoClass * techno = Technos[index];
-		if (techno == last || !Is_Destroy_Target(techno, house, scope)) {
+		bool const spared = scope == DESTROY_SCOPE_EVERYTHING && Leave_To_Civilians(techno, house);
+		if (techno == last || spared || !Is_Destroy_Target(techno, house, scope)) {
 			index++;
 			continue;
 		}

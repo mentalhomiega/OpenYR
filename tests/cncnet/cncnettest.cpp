@@ -1297,6 +1297,21 @@ void Test_Room_Notice(void)
 	host.Apply(Room_Event(IRCEventKind::KICKED, "Host", ROOM, std::string(), "Stock"), 20200);
 	Check(host.Can_Start(), "room notice: the host can start once the silent joiner has left");
 
+	CnCNetRoomClass busy = CnCNetRoomClass::Host(config, {{"Map", "Lake"}}, 0);
+	busy.Apply(Room_Event(IRCEventKind::JOINED, "Host", ROOM), 0);
+	int lines = 0;
+	for (int guest = 0; guest < 5; guest++) {
+		busy.Apply(Room_Event(IRCEventKind::JOINED, "Guest" + std::to_string(guest), ROOM), 1000 + guest * 500);
+		lines += Said(busy.Take_Outgoing(), config.Notice) ? 1 : 0;
+	}
+	Check(lines == 1, "room notice: people who join one after another do not each bring a line");
+	busy.Tick(1000 + 14000);
+	Check(!Said(busy.Take_Outgoing(), config.Notice), "room notice: the next line waits");
+	busy.Tick(1000 + 15000);
+	Check(Said(busy.Take_Outgoing(), config.Notice), "room notice: those who joined since hear it before their hello timeout ends");
+	busy.Tick(1000 + 40000);
+	Check(!Said(busy.Take_Outgoing(), config.Notice), "room notice: nobody new, no line");
+
 	CnCNetRoomConfigType tiny = Room_Config("Host", "b1");
 	tiny.Limits.MaxPlayers = 2;
 	CnCNetRoomClass crowded = CnCNetRoomClass::Host(tiny, {{"Map", "Lake"}, {"Spectators", "0"}}, 0);

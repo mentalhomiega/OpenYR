@@ -1,0 +1,40 @@
+; The host of a LAN room adds two computer players and turns to a co-op map, whose own computer seat takes their place. The next map
+; that seats none gives the host's two back, and so does the next room after the first is closed on the co-op map.
+; Expected: in order, count #seats .computer 2, 1, 2, 1 and 2. Before the fix the last map kept the co-op map's.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent134 -Script src-agent134/tests/autotest/lan-coop-own-computers.txt -Menus -MenuStyle Modern -Width 1280 -Height 720 -Seconds 120 -Mods src-agent134/tests/autotest/cncnet-room-coop -Filter "AUTOTEST (count|text)|Exception"
+ui waitfor backdrop
+ui waitbutton Multiplayer 60
+ui press Multiplayer
+ui waitbutton Local network (LAN) 60
+ui press Local network (LAN)
+ui waitfor new 60
+ui click new
+ui waitfor lobby-mode 60
+ui set lobby-mode 0
+ui wait 1500
+ui click addcomputer
+ui wait 500
+ui click addcomputer
+ui wait 800
+ui count #seats .computer
+ui set lobby-mode 1
+ui wait 1500
+ui text #mapname
+ui count #seats .computer
+ui set lobby-mode 0
+ui wait 1500
+ui text #mapname
+ui count #seats .computer
+ui set lobby-mode 1
+ui wait 1500
+ui count #seats .computer
+ui click cancel
+ui wait 1500
+ui waitfor new 60
+ui click new
+ui waitfor lobby-mode 60
+ui wait 1000
+ui set lobby-mode 0
+ui wait 1500
+ui count #seats .computer
+ui quit

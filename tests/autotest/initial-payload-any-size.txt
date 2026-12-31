@@ -1,0 +1,13 @@
+; InitialPayload (Ares) with the overlay initial-payload-any-size.ini. Ares fills a transport up to its Passengers and leaves Size and
+; SizeLimit to the mod, as Mental Omega's Draco Drone Tank (DRACO) needs for the Autoturret (DRACOD) it leaves behind.
+; Expected: "passengers 1" for the Grizzly at frame 60, not 0 and not 3, and a Nighthawk of the player at frame 150 after
+; the Grizzly is destroyed. Before the fix the tank was empty and left nothing.
+; Run: scripts/run_autotest.ps1 -Build agent145 -Script src-agent145/tests/autotest/initial-payload-any-size.txt -Seconds 40 -Filter "AUTOTEST   field|Exception"
+10 rules initial-payload-any-size.ini
+30 command CenterBase
+35 reveal
+40 own MTNK 56 13
+60 fieldstate 56 13 3
+70 damage MTNK 1000
+150 fieldstate 56 13 6
+160 quit

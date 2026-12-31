@@ -343,9 +343,9 @@ TActionClass::TActionClass(void) :
 	Tag(NULL),
 	Extra(0),
 	TriggerRect(0,0,0,0),
-	EffectLocation(0)
+	EffectLocation(0),
+	Text()
 {
-	Text[0] = '\0';
 	Actions.Add(this);
 	HeapID = Actions.ID(this);
 

@@ -50,17 +50,18 @@ PipScale=Passengers      ; draws one pip per unit of space in the hold
 When a player points infantry or a vehicle at an allied transport, the result is the first of these that applies:
 
 1. The transport is moving, or it is on a team whose type does not set [`Loadable=yes`](/keys/loadable/). The passenger gets the cannot-enter cursor.
-2. The passenger is a vehicle and the transport sets [`IsVehicleTransport=no`](/keys/isvehicletransport/). No enter order is offered, and the cursor shows what it would over any other allied object.
-3. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures), or is a mind controller holding objects and the transport is a vehicle. The passenger gets the cannot-enter cursor.
-4. The passenger's type is kept out by [`Passengers.Allowed`](/keys/passengers.allowed/) or [`Passengers.Disallowed`](/keys/passengers.disallowed/). The passenger gets the cannot-enter cursor.
-5. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard, or minus the number aboard, each new passenger taking one place, with [`Passengers.BySize=no`](/keys/passengers.bysize/). A passenger that fails either test gets the cannot-enter cursor.
-6. Otherwise, the passenger can board.
+2. The transport is a vehicle that stands on a structure, such as a service depot, or that is being warped out. No enter order is offered.
+3. The passenger is a vehicle and the transport sets [`IsVehicleTransport=no`](/keys/isvehicletransport/). No enter order is offered, and the cursor shows what it would over any other allied object.
+4. The passenger is under [mind control](/systems/mind-control/#going-into-transports-and-structures), or is a mind controller holding objects and the transport is a vehicle. The passenger gets the cannot-enter cursor.
+5. The passenger's type is kept out by [`Passengers.Allowed`](/keys/passengers.allowed/) or [`Passengers.Disallowed`](/keys/passengers.disallowed/). The passenger gets the cannot-enter cursor.
+6. The passenger does not fit. Its [`Size`](/keys/size/) must be no larger than the transport's [`SizeLimit`](/keys/sizelimit/), and no larger than the space left in the hold. The space left is `Passengers` minus the `Size` of everyone already aboard, or minus the number aboard, each new passenger taking one place, with [`Passengers.BySize=no`](/keys/passengers.bysize/). A passenger that fails either test gets the cannot-enter cursor.
+7. Otherwise, the passenger can board.
 
 A transport with [`NoManualEnter=yes`](/keys/nomanualenter/) offers no enter cursor at all.
 
 A soldier with [`Mechanic=yes`](/keys/mechanic/) or [`OmniHealer=yes`](/keys/omnihealer/), pointed at a damaged transport, offers to repair it. Hold force-move to board the transport instead.
 
-A vehicle with a repair weapon offers to repair a damaged vehicle transport even while force-move is held, so it cannot be ordered aboard one.
+A vehicle with a repair weapon offers to repair a damaged vehicle transport even while force-move is held, so it cannot be ordered aboard one. In a mod that uses Ares, force-move withdraws its offer too.
 
 A computer team loading onto its transport repeats the `IsVehicleTransport`, type-list and size tests, and does not send a member under mind control toward the transport.
 
@@ -77,7 +78,7 @@ An idle vehicle transport that stands where its passenger cannot walk to drives 
 
 Several passengers can be sent to a transport that has room for only one of them. Only those that still fit when they arrive get in.
 
-A passenger that passes is taken off the map into the hold. An infantry passenger that is refused steps aside and stands guard.
+A passenger that passes is taken off the map into the hold. A [gattling weapon](/systems/gattling-weapons/) goes back to its first stage as its vehicle goes in. An infantry passenger that is refused steps aside and stands guard.
 
 ## Unloading
 

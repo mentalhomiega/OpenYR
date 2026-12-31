@@ -87,7 +87,13 @@ class MouseClass: public ScrollClass
 		*/
 		static MouseType Find_Cursor(char const * name);
 		static void Read_Cursors(CCINIClass const & ini);
-		static void Forget_Cursors(void) {CustomNames.clear(); CustomControl.clear();}
+		static void Forget_Cursors(void) {CustomNames.clear(); CustomControl.clear(); StockReplacement.fill(0);}
+
+		// The time between two frames of a cursor, or 0 for a still one.
+		static int Frame_Rate(MouseType mouse);
+
+		// The cursor that [MouseCursors] defines under this name, or the fallback when no rules file defines it.
+		static MouseType Rules_Cursor(char const * name, MouseType fallback);
 
 		// The InfantryHeal cursor of [MouseCursors], or the Ares default (frame 355, centred) when no rules file defines it.
 		static MouseType Infantry_Heal_Cursor(void);
@@ -131,6 +137,9 @@ class MouseClass: public ScrollClass
 		*/
 		static std::vector<MouseStruct> CustomControl;
 		static std::vector<std::string> CustomNames;
+
+		// For each stock cursor, 1 more than the element of CustomControl that [MouseCursors] replaces it with, or 0.
+		static std::array<int, MOUSE_COUNT> StockReplacement;
 		static MouseStruct const & Control_For(MouseType mouse);
 
 	public:

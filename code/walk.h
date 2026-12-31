@@ -67,6 +67,9 @@ class WalkLocomotionClass : public LocomotionClass, public IPiggyback
 		bool Mark_Head_To(Coord const & coord);
 
 	private:
+		bool Swap_With_Oncoming(Cell const & cell);
+		void Step_To_Spot(Coord const & spot);
+
 		/*
 		 * This is the ultimate coordinate that the infantry is walking to. However many cells
 		 * of path it takes to get there, this is where the unit will end up.

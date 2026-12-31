@@ -49,8 +49,8 @@ ExtraColorType const EXTRA_COLORS[PLAYER_COLOR_LISTED_MAX - PLAYER_COLOR_SEATS] 
 	{255, 239, 99, "Yellow", "STT:PlayerColorLime", "Yellow"},
 	{8, 195, 90, "Green", "STT:PlayerColorTeal", "Emerald"},
 	{189, 85, 0, "Red", "STT:PlayerColorBrown", "Brown"},
-	{128, 128, 128, "Grey", "STT:PlayerColorCharcoal", "Grey"},
-	{255, 255, 255, "LightGrey", "", "Light Grey"},
+	{128, 128, 128, "Grey", "STT:PlayerColorCharcoal", "Gray"},
+	{255, 255, 255, "LightGrey", "", "Light Gray"},
 	{40, 70, 170, "DarkBlue", "", "Dark Blue"},
 };
 

@@ -239,9 +239,9 @@ TEventClass::TEventClass(void) :
 	Team(NULL),
 	TechnoType(NULL),
 	IsTechnoTypeResolved(false),
+	TechnoName(),
 	TriggeringHouse(HOUSE_NONE)
 {
-	TechnoName[0] = '\0';
 	Events.Add(this);
 	HeapID = Events.ID(this);
 

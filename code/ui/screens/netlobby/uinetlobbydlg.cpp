@@ -427,10 +427,10 @@ static std::string Host_Start_Problem(std::string const & note, int starts, Seat
 		std::string const names = Force_Start_Names(waiting);
 		std::string const blocked = Net2_Cannot_Play();
 		if (!blocked.empty()) {
-			return("Waiting for " + names + " to press Accept. Force start is off: " + blocked + " cannot play this match yet. The map or game mode files are missing, or there is no connection to another player.");
+			return("Waiting for " + names + " to press Accept. Force Start is off: " + blocked + " cannot play this match yet. The map or game mode files are missing, or there is no connection to another player.");
 		}
 		can_force = true;
-		return("Waiting for " + names + " to press Accept. Force start goes ahead without them.");
+		return("Waiting for " + names + " to press Accept. Force Start goes ahead without them.");
 	}
 	return(note);
 }
@@ -894,7 +894,7 @@ UINetChoice UI_Net_Lobby_Run(void)
 	// The host agreed to start without the players the question named. A start without somebody it did not name does not
 	// go ahead: the lobby shows the new list and the host presses again.
 	if (presenter.Choice == UI_NET_GO && !Force_Start_Covers(presenter.Forced, Net2_Unaccepted())) {
-		PMessagePrintf(-1, "The players who are not ready changed, so the match did not start. Press Force start again.");
+		PMessagePrintf(-1, "The players who are not ready changed, so the match did not start. Press Force Start again.");
 		return(UI_NET_NONE);
 	}
 	return(presenter.Choice);

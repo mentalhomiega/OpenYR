@@ -72,11 +72,7 @@ bool TemporalClass::Can_Warp_Target(TechnoClass const * target) const
 	if (target == nullptr || !target->Is_Warpable() || target->Is_Iron_Curtained()) {
 		return(false);
 	}
-	BuildingClass const * factory = Linked_Building_Underfoot(target);
-	if (factory != nullptr && factory->Class->IsWeaponsFactory) {
-		return(false);
-	}
-	return(true);
+	return(!Is_On_Own_Weapons_Factory(target));
 }
 
 

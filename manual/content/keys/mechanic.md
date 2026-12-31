@@ -23,6 +23,8 @@ A healer takes these patients:
 
 A vehicle, for this purpose, is a driven vehicle other than a [`NonVehicle=yes`](/keys/nonvehicle/) type, an aircraft on the ground, or a structure with [`UndeploysInto`](/keys/undeploysinto/) set other than a construction yard. An ordinary structure, an airborne aircraft, and any object not allied to the healer are never patients.
 
+In a mod that uses Ares, a healer with neither key takes [every kind its weapon's `Verses` allow](/systems/repair/#healing-weapons-in-ares-mods).
+
 The key applies to both the cursor and the [automatic scan](/systems/target-selection/). A mechanic offers the repair cursor over a damaged allied vehicle, walks to one it finds while guarding, and keeps repairing it until it is undamaged. Holding force-move over an allied transport withdraws the repair offer, so the player can still order the mechanic aboard a damaged transport.
 
 Only infantry use the key. It does not change [what a healing shot does on arrival](/systems/warheads/#healing).

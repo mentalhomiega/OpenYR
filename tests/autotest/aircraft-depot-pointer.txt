@@ -1,0 +1,12 @@
+; An aircraft over a structure that repairs units (GADEPT) that is not in its Dock list shows the refused enter pointer
+; (AircraftClass::MouseOverObject, 0x417CC0). Before, the pointer was enter and the click sent the aircraft there.
+; Expected: the Orca, whose Dock lists GAAIRC and AMRADR, shows NoEnter with mouse 26 over the depot and Enter over the Air Force Command.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/aircraft-depot-pointer.txt -Seconds 60 -Country 0 -Filter "AUTOTEST   (cursor|shape|swaim|deployed|rallyof|bullet|cameo)|refused|Exception"
+30 command CenterBase
+35 reveal
+40 own ORCA 66 38
+41 own GADEPT 56 22
+41 own GAAIRC 62 22
+100 cursor ORCA 56 22
+100 cursor ORCA 62 22
+110 quit

@@ -46,7 +46,7 @@ An observer does not appear on the [score screen](/systems/multiplayer-score-scr
 
 An observer's house is still an observer after a [saved game](/formats/save-games/) is loaded. A launch file that resumes a network game's save must mark the same seats as watching, or the game refuses to load the save.
 
-An observer owns nothing, and a defeated player's objects are destroyed when the defeat is accepted. The [Destroy all of...](/mapping/actions/taction-house-destroy-all/) action describes what that takes. Mind control is the exception. A unit the defeated player holds keeps the defeated player as its owner, and a unit another house holds from the defeated player survives under that house.
+An observer owns nothing, and a defeated player's objects are destroyed when the defeat is accepted. The [Destroy all of...](/mapping/actions/taction-house-destroy-all/) action describes what that takes. Mind control is the exception. A unit the defeated player holds keeps the defeated player as its owner, and a unit another house holds from the defeated player survives under that house and [goes to the Civilian house](/systems/mind-control/#letting-go) once it is let go.
 
 ## The whole map
 

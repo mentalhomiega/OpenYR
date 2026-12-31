@@ -1,6 +1,6 @@
 # OpenYR play-test notes
 
-Beta 37.4 (experimental), 30 December 2026
+Beta 38 (experimental)
 
 OpenYR is an open-source rebuild of the Red Alert 2: Yuri's Revenge engine. It plays Yuri's Revenge
 with a higher frame rate, map zoom, new menus and larger matches. It contains no game files, so you
@@ -12,9 +12,11 @@ differently from the original game.
 
 - [Install](#install)
 - [Start playing](#start-playing)
+- [What changed in Beta 38](#what-changed-in-beta-38)
 - [What to try](#what-to-try)
-- [Known issues](#known-issues)
+- [Multiplayer](#multiplayer)
 - [Reporting a problem](#reporting-a-problem)
+- [Known issues](#known-issues)
 
 ## Install
 
@@ -80,8 +82,8 @@ Start OpenYR from the Start Menu or the desktop shortcut.
 - Campaign: Single Player > Campaign lists every mission. Pick one, set the difficulty and press
   Start.
 - Skirmish: Single Player > Skirmish. Every player is a row. Press Add Computer for a computer player,
-  then set its difficulty and its AI: Classic plays as the original does, Improved is the original with
-  its blind spots fixed, and Tactician plans its own base, army and attacks.
+  then click its Status button to set its AI, difficulty and style. Game Options opens the options of the
+  match, and Changed Options lists those that differ from the default.
 - Other people: Multiplayer in the main menu; see [Multiplayer](#multiplayer).
 - Mods: install and turn on a mod under Options > Mods, then restart. If a mod comes in parts,
   install the full download first, then each patch or music zip with Add files. You can also put a mod in
@@ -125,19 +127,120 @@ Accessibility, Performance and Mods.
   Cyrillic and Greek from a font on your computer instead of question marks. It applies at the next
   start.
 
+## What changed in Beta 38
+
+Every player in a match needs Beta 38. It does not play with 37.5. Saves from Beta 36.3 to 37.5 load.
+Replays play only in the build that recorded them.
+
+Computer players:
+
+- Each computer player has an AI. Classic, the default, plays as the original does. Improved is the
+  original with blind spots fixed. Tactician plans its own base, army and attacks.
+- Improved defends against aircraft, picks its defenses by what its enemies own and keeps its factories
+  busy.
+- Tactician scouts, attacks with a gathered army, guards against engineers, takes oil derricks, uses
+  heroes, spies, ships and superweapons, and moves to new ore.
+- Tactician has a style: Balanced, Rusher, Defender or Raider. Random picks one in each match.
+- No AI gets extra money, faster building or a view of the whole map.
+- Computer players are named after their AI. Missions and co-op maps always play Classic.
+
+Match room:
+
+- Skirmish, LAN and online rooms share one screen with a row for each player.
+- A window for each computer player sets its AI, difficulty and style, and Copy To All gives them to every
+  computer player.
+- Game Options opens a window with the options and a Defaults button. Changed Options lists what differs
+  from the default, for guests too.
+- An Accept counts only for the options it was given for.
+- A LAN match starts with the last settings of the room, and a map goes to several guests at once.
+- LAN rooms list every player when the names are long, and say who left and why.
+
+Watching and replays:
+
+- The host of an online room can switch on Late Spectators, as on a LAN. Up to four people with the
+  password can watch the running match, three minutes behind.
+- A replay no longer stops once a minute to keep a state to go back to.
+- The spectator's table shows how often each player moves the camera.
+- Going back in a replay keeps the radar open.
+
+Missions:
+
+- Maps can use the trigger actions, events and script lines of Phobos, except its banners, and the
+  remaining trigger events of Ares. The mission pack Foehn Rising needs them.
+- A mission briefing opens in a window over the mission, with the objectives set apart.
+- A theme plays while a mission loads.
+- The free radar of a mission stays on while power is low.
+- A superweapon keeps its aim when another one fires by itself.
+- A mission loaded after a skirmish keeps its superweapons.
+- A computer team gathers at the base of its own main enemy.
+
+Speed:
+
+- Large battles, and long searches for a way, take less work. The heaviest missions of Foehn Rising gain
+  the most.
+- A redraw of the whole view, as after a change of the map's light, takes about half as long.
+- Automatic saves stop the game for less time.
+- A command lost on the way holds up an online match for less time.
+- Large mods start faster, and the map list opens quickly with many loose maps.
+
+Units and structures, as in the original:
+
+- Aircraft choose the weapon that suits their target. Mental Omega's Harriers no longer circle over
+  soldiers and structures without firing.
+- Fighters fire from the edge of their range, and a strafing run fires every shot.
+- An aircraft finished without a free pad is refunded.
+- Units that hover or teleport follow all their waypoints.
+- A click with Shift held sets the rally point of several factories. Chrono Legionnaires warp to it.
+- Rocketeers, Nighthawks, Chrono Legionnaires and Chrono Miners collect the crate they arrive on.
+- Healed soldiers and repaired ships leave through the front.
+- The units and structures of a player who surrenders are destroyed at once.
+- Harvested ore fields grow back more slowly.
+- Repairs at enemy depots no longer show on the radar, and income text stays hidden under the shroud.
+- A paralyzed vehicle no longer blocks the war factory after an EMP.
+
+Interface:
+
+- The announcer waits 5 seconds before it repeats a line.
+- The Keyboard page has Import and Export, and a Minimap right click switch that moves the view.
+- The Interface page has Reset to defaults.
+- Superweapon timers have a solid plate behind them.
+- The color picker marks the colors other players have.
+- A message says when the settings or keys cannot be saved. A damaged settings file is kept.
+- Combat units first is switched off once for everybody who updates from Beta 37.4 or earlier. A
+  selection box then selects all it holds. The switch is on the Debug tab.
+
+Saves and freezes:
+
+- A loaded game keeps its lights, colors, routes, trails, EM pulses and sidebar tab.
+- A short stall no longer turns into a frozen game while its report is written.
+- Fixed freezes on a busy computer during redraws and automatic saves.
+
+Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
+
 ## What to try
 
-- Skirmish with several computer players, teams, start positions and colors. Does an open drop-down
-  list draw over the rows below it?
-- Play against each computer AI, and against several at once. Say which AI and difficulty it was when a
-  computer player stands still, runs out of money or attacks in an odd way.
+Please try these first. They are new in Beta 38:
+
+- Play a skirmish against each AI: Classic, Improved and Tactician. If a computer player stands still, runs
+  out of money or attacks in an odd way, tell us its AI, difficulty and style.
+- Set up a match in a skirmish, LAN or online room. Open the Game Options window and the window of a
+  computer player, as host and as guest.
+- Switch on Late Spectators in an online room and let somebody watch after the start. Tell us whether it
+  connects and whether the players notice anything.
+- Watch a replay to its end and move back and ahead on the timeline, also while it is paused. Does the match
+  still look right after it?
+- Play missions of Foehn Rising. Tell us about any objective, timer or reinforcement that does not come.
+- Open Restate Briefing in missions of different campaigns. Is all of the text there?
+- Load a save from an earlier beta, and save and load in the middle of a battle.
+
+After these:
+
+- Skirmish with several computer players, teams, start positions and colors.
 - Play against a computer Yuri. Does it build up, attack and keep mining?
 - Play campaign missions through. Tell us about any objective, timer, reinforcement or scripted event
   that comes at the wrong time or not at all.
 - Complete an objective in a mission, lose it and load the last save from the Mission Failed window.
 - Host a LAN or online match with teams and start positions, and open the Players window in it.
-- Open the drop-down lists in a room with the mouse, above all a mod's own options.
-- Switch on Late Spectators in a LAN or CnCNet room and let somebody join to watch after the start.
 - Order several hundred units at once, and move the map along fences and walls.
 - Harrier and Black Eagle attacks, landing after an airfield is destroyed, and ore unloading.
 - Building and infantry animations that look stuck, flicker or play at the wrong time.
@@ -145,8 +248,6 @@ Accessibility, Performance and Mods.
 - Loading screens at your normal resolution, and your own custom maps.
 - To add a downloaded map, press Open Maps Folder on the Select Map screen, put the .yrm or .mpr
   file there, then open Skirmish or LAN again.
-- Go back and ahead in a replay on the timeline, also while it is paused and after it has ended. Does the
-  match still look right after it?
 - The intro and campaign briefing movies. We decode them ourselves, so report stutter, lost sound or
   wrong colors.
 - The sidebar with Graphics > Modern interface on and off.
@@ -162,9 +263,10 @@ two they are and who has to update.
 ### Local network
 
 Choose Multiplayer > Local network (LAN). A match seats up to 16 players, computer players included.
-The host adds computer players with Add Computer, past the starts of the map as well. Choose Spectator as your country to
-watch. If someone has joined but not pressed Accept, the host's Start reads Force Start. A match
-needs two sides: Start stays off while everyone is on one team and there is no computer player.
+The host adds computer players with Add Computer, past the starts of the map as well. Choose Spectator
+as your country to watch. If someone has joined but not pressed Accept, the host's Start reads Force
+Start. A match needs two sides: Start stays off while everyone is on one team and there is no computer
+player.
 
 Up to four people can also watch a match that is already running, or more when the host switches on
 Unlimited under Spectators.
@@ -186,9 +288,9 @@ test it. Our games show as normal Yuri's Revenge games in the CnCNet lists.
 
 1. In the main menu, choose Multiplayer, then Online lobby. The first connection takes a few seconds.
    Your name is at the top. Type another and press Enter to change it.
-2. To host, type a password, which the lobby requires for now, press Host Game and choose a map. Tell your friends your
-   nickname and the password. Press Start when everyone has accepted. It stays off while everyone
-   is on one team and there is no computer player.
+2. To host, type a password, which the lobby requires for now, press Host Game and choose a map. Tell
+   your friends your nickname and the password. Press Start when everyone has accepted. It stays off
+   while everyone is on one team and there is no computer player.
 3. To join, type the password, pick the host's game and press Join. A new game can
    take up to 30 seconds to show in the list. Set your country, color, team and start position, and
    press Accept.
@@ -206,8 +308,8 @@ of four are those of a local network, and the host's Players window can remove a
 and we have tested it on one PC only, so tell us whether it connects, how long it takes and whether the
 players notice anything.
 
-The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room seats
-up to 16 players.
+The lobby and the room both have chat. Double-click a name in the lobby for a private message. A room
+seats up to 16 players.
 
 ### CnCNet client
 
@@ -293,46 +395,11 @@ ScreenWidth=1920
 ScreenHeight=1080
 ```
 
-## Known issues
-
-These are the known issues of Beta 37.4.
-
-Not finished:
-
-- Most of Yuri's Revenge's rules are read, but not every setting. If a unit, weapon or superweapon
-  behaves differently from the original, tell us its name and what it should do.
-- The classic menus are hidden until we rework them.
-- Start positions on a random map are not numbered in the lobby.
-
-Mental Omega:
-
-- Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
-  have not played one online since. If a match goes out of sync, send us the report from every player.
-- Some missions are not confirmed winnable: Soviet 23: Fatal Impact [SFATAL], Allied 05: Bad Apple
-  [ABADAPPLE], Epsilon 13: The Conqueror [EDILEMMA] and the Special Op Obstinate [AOBST].
-- Some missions of the pack Foehn Rising cannot be finished yet. A later build brings the
-  trigger actions they need.
-- Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
-  The map's own timers cause it, in the original too. Restart the mission.
-- Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
-- We have not seen two players win co-op Blut Royale on Normal in our own tests.
-- Epsilon 22: Unthinkable [ETOTAL] is harder than before, because all of the enemy's landings now arrive.
-
-Other problems:
-
-- A piece of cliff can vanish for a moment and then draw again. If it still happens, send a screenshot
-  with the map name.
-- After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
-  in our Discord instead.
-- Saves from Beta 36.3 to 37.3 load. Older saves do not.
-- A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
-  play.
-
 ## Reporting a problem
 
 With the modern menus, press Escape in the game and choose Report Problem. The result screen after a
-match has the same button. The classic menus have neither button. In both, the game opens the same window by itself after a crash, freeze or out-of-sync match. Type what
-went wrong, then:
+match has the same button. The classic menus have neither button. In both, the game opens the same
+window by itself after a crash, freeze or out-of-sync match. Type what went wrong, then:
 
 - Send uploads the zip to us, and the window says whether it arrived. The game can go on meanwhile. If
   our server does not answer, the zip goes through Cloudflare to a private channel of our Discord.
@@ -351,68 +418,11 @@ With each problem, tell us:
 
 - what you did, step by step, and the map or mission;
 - what you expected and what happened;
-- the version text at the bottom left of the title menu, such as `Beta 37.4 (a1b2c3d, x64)`.
+- the version text at the bottom left of the title menu, such as `Beta 38 (a1b2c3d, x64)`.
 
 Attach a screenshot if you can, and the zip from Report Problem. Without the zip, attach the newest
 file in the `Debug` folder next to `OpenYRGame.exe`, and after a crash the newest folder in
 `Exceptions` beside it.
-
-## What changed in Beta 37.4
-
-A hotfix. Every player in a match needs 37.4; it does not play with 37.3. Replays play only in the build
-that recorded them.
-
-Missions:
-
-- Campaign computer players build on past a structure that finds no place.
-- Missions allow building next to an ally's construction yard, as the original does.
-- Maps that name a country of their own start its houses, teams and triggers.
-- Reinforcements come out of a structure on the cell the map gives.
-- In Mental Omega missions, a superweapon whose structure is switched off waits until it is switched on.
-
-Freezes and crashes:
-
-- Fixed freezes when a transport with a Cyclops Walker inside is destroyed, and at the end of a full
-  tunnel.
-- Fixed crashes with a vehicle turned back at a tunnel, an empty INI file, and mission packs that hold a
-  map without a `[Basic]` section.
-- Fixed false freeze reports from closing the game and from the Windows file window.
-
-Units and weapons:
-
-- Player units no longer open fire by themselves on buildings that pose no threat.
-- Select Combatants (P) picks the units the original picks. It left out attack dogs, Crazy Ivans and Terror
-  Drones, and Mental Omega's Duplicants, Bloaticks and Deviatresses.
-- Holding Ctrl and Shift no longer blocks the waypoint key, so attack-moves can be planned.
-- Soldiers in a Bio Reactor come out when it is destroyed.
-- A homing missile keeps its height until it is close to a Kirov or another flying target.
-- A hovering vehicle hit by an EMP in the war factory's door no longer blocks it.
-- Mental Omega: a Robot Tank that comes back from water to land no longer runs out of shots for good.
-- Mental Omega: Shrikes, Dybbuks and the Kingsnake's drone fight aircraft, soldiers leave a sold or
-  destroyed Medic Bunker, the Huntress boards transports, and Chrono Legionnaires earn experience once
-  for each kill.
-
-Graphics:
-
-- Many sonic waves, magnetic beams and shockwaves at once, and range rings, no longer slow the game down.
-- The graphics card draws the map in the classic interface too. Large battles run several times faster
-  there, at about the speed of the modern interface.
-- The classic interface no longer flickers while it zooms.
-- Strong explosions shake the map again, not only the interface.
-- Mental Omega's shells have their own colors, and messages have the color of their player.
-- Fixed glows left behind by the Chronolift, cut-off sinking cruisers, the nuclear missile's jump at
-  launch and the outline of the emblem on the score screen.
-
-Menus and multiplayer:
-
-- The mission list opens much faster with a large mission pack.
-- The Mods page knows the mission pack Foehn Rising. The known issues list what does not work yet.
-- A match no longer refuses players who installed the same mod with different OpenYR builds.
-- A LAN match waits until every player has the latest options before it starts.
-- When online players do not run the same game, all of them are told what differs.
-- Crash and freeze reports hold the log of the match they are about.
-
-Changes in earlier builds are in the [build history](https://github.com/mentalhomiega/OpenYR/blob/modern/docs/BUILD_HISTORY.md).
 
 ## Report form
 
@@ -449,3 +459,39 @@ Copy the first part once, and the problem part once for each problem.
 - What worked well:
 - What felt wrong or different from the original:
 - What you would most like next:
+
+## Known issues
+
+These are the known issues of Beta 38.
+
+Not finished:
+
+- Watching an online match has run on one PC only, never over the real CnCNet servers.
+- Tactician does not send its army in transports, and does not settle or take structures on other islands.
+- Most of Yuri's Revenge's rules are read, but not every setting. If a unit, weapon or superweapon
+  behaves differently from the original, tell us its name and what it should do.
+- The classic menus are hidden until we rework them.
+- Start positions on a random map are not numbered in the lobby.
+
+Mental Omega:
+
+- Soviet 23: Fatal Impact [SFATAL] is not confirmed winnable.
+- Our test scripts win the missions of Foehn Rising with units that cannot be destroyed. We have not
+  played them all by hand.
+- Online matches with a Foehn player went out of sync in Beta 37. We fixed the causes we found, but
+  have not played one online since. If a match goes out of sync, send us the report from every player.
+- Co-op Attack on Buggy can stop moving forward in about one match in twenty, more often on Mental.
+  The map's own timers cause it, in the original too. Restart the mission.
+- Co-op missions need two people. They cannot be won with a computer partner, as in Mental Omega itself.
+- Epsilon 22: Unthinkable [ETOTAL] is harder since Beta 37.1, because all of the enemy's landings now
+  arrive.
+
+Other problems:
+
+- A piece of cliff can vanish for a moment and then draw again. If it still happens, send a screenshot
+  with the map name.
+- After Send, the window may say that the report could not be sent. Press Copy there and paste the zip
+  in our Discord instead.
+- Saves older than Beta 36.3 do not load.
+- A 32-bit OpenYR (Beta 34.1 and earlier) cannot join a game with this build, and its replays do not
+  play.

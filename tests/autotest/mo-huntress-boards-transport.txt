@@ -8,13 +8,13 @@
 45 own HUNTR 48 41
 46 own SEAT 50 42
 47 own LCRF 54 45
-48 own STING 48 46
+48 own STING 54 40
 49 enemy LCRF 60 50
 50 emp 3000 60 50
 60 reveal
 70 cursor HUNTR 50 42
 71 cursor HUNTR 54 45
-72 cursor HUNTR 48 46
+72 cursor HUNTR 54 40
 73 cursor HUNTR 60 50
 80 clickon HUNTR 50 42
 400 where HUNTR

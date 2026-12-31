@@ -126,6 +126,9 @@
 #include <unordered_map>
 
 
+bool AnimClass::TraceNew = false;
+
+
 namespace {
 
 // What the alternative drawer of an animation was made from: the place of a scheme in ColorSchemes, or -1 for no drawer,
@@ -215,6 +218,9 @@ AnimClass::AnimClass(AnimTypeClass const * type, Coord const & coord, int timede
 	}
 	Anims.Add(this);
 	IsActive = true;
+	if (TraceNew) {
+		DebugString("AUTOTEST animnew frame %d %s at %d,%d,%d delay %d\n", (int)Frame, Class->Name(), coord.X, coord.Y, coord.Z, timedelay);
+	}
 
 	YSortAdjust = Class->YSortAdjust;
 
@@ -338,7 +344,13 @@ AnimClass::AnimClass(void) :
 	IsBouncing(false),
 	IsAttachedToCell(false),
 	IsToDeleteOnOverpass(false),
-	StartSoundVoc(VOC_NONE)
+	StartSoundVoc(VOC_NONE),
+	FlamingGuyRetries(0),
+	TranslucencyLevel(0),
+	ShapeFlags(SHAPE_NORMAL),
+	IsInert(false),
+	IsFogged(false),
+	IsFlamingGuyEnd(false)
 {
 	Anims.Add(this);
 	IsActive = true;

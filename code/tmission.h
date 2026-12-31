@@ -40,7 +40,7 @@ inline bool Move_To_Cell_Is_Wide(bool key_set, bool key_value, int declared_armo
 class TeamMissionClass
 {
 	public:
-		TeamMissionClass(void) {}
+		TeamMissionClass(void) : Mission(TMISSION_NONE) { Data.Value = 0; }
 		TeamMissionClass(TeamMissionType mission, int data) : Mission(mission) { Data.Value = data; }
 
 		void Fill_In(char const * entry);

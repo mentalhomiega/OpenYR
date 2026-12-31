@@ -551,10 +551,7 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 		// The host's choice of whether people may watch; a mod's [Lobby] Spectators key overrides it.
 		bool SpectatorsHost = true;
 		// The host's own computer players, given back after a map that seats its own.
-		int OwnAIPlayers;
-		DiffType OwnAIDifficulty;
-		ComputerAIChoiceType OwnComputerAI;
-		ComputerSeatListType OwnComputerSeats;
+		RoomOwnComputersClass OwnComputers;
 		// The map, mode and fixed seats the room's limits were last made from.
 		std::string SeatLayout;
 		std::string ClosedReason;
@@ -575,12 +572,9 @@ class CnCNetRoomServiceClass : public UINetLobbyServiceClass
 CnCNetRoomServiceClass::CnCNetRoomServiceClass(CnCNetSessionClass & session, CnCNetRoomClass room, UICnCNetRoomSetupType const & setup) :
 	Network(session),
 	TheRoom(std::move(room)),
-	Setup(setup),
-	OwnAIPlayers(Session.Options.AIPlayers),
-	OwnAIDifficulty(Session.Options.AIDifficulty),
-	OwnComputerAI(Session.Options.ComputerAI),
-	OwnComputerSeats(Session.ComputerSeats)
+	Setup(setup)
 {
+	OwnComputers.Note();
 	NextBroadcast = CnCNet_Clock() + CNCNET_GAME_BROADCAST_FIRST * 1000ull;
 	// What is left from before this room, such as an earlier lost connection, is not about it.
 	Network.Take_Room_Messages();
@@ -1258,13 +1252,13 @@ std::string CnCNetRoomServiceClass::Start_Note(CnCNetRoomPlayerType const * self
 		std::string const waiting = unready.size() > 3 ? "Waiting for " + std::to_string(unready.size()) + " players to get ready."
 			: "Waiting for " + list(unready) + " to get ready.";
 		std::string const why = Force_Block();
-		return(waiting + (why.empty() ? " Force start goes ahead without them." : " Force start is off: " + why));
+		return(waiting + (why.empty() ? " Force Start goes ahead without them." : " Force Start is off: " + why));
 	}
 	if (!TheRoom.Sides_Note().empty()) {
 		return(TheRoom.Sides_Note());
 	}
 	if (Match_Size() == 0) {
-		return("Nobody is set to play. Put a player on a side, or add a computer player.");
+		return("Everyone in the room is a spectator. At least one player has to pick a country, or the host adds a computer player.");
 	}
 	if (Match_Size() > Map_Player_Limit()) {
 		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or start more on open ground with Extra Seats in the game options.");
@@ -1485,10 +1479,7 @@ void CnCNetRoomServiceClass::Change_Setup(std::function<void(void)> const & chan
 {
 	bool const was_fixed = Room_Layout().Coop;
 	if (!was_fixed) {
-		OwnAIPlayers = Session.Options.AIPlayers;
-		OwnAIDifficulty = Session.Options.AIDifficulty;
-		OwnComputerAI = Session.Options.ComputerAI;
-		OwnComputerSeats = Session.ComputerSeats;
+		OwnComputers.Note();
 	}
 	change();
 	if (was_fixed && !Room_Layout().Coop) {
@@ -1502,10 +1493,7 @@ void CnCNetRoomServiceClass::Restore_Own_Computers(void)
 {
 	LobbyDeclarationsClass const & lobby = Match_Lobby(true);
 	int const mode = Lobby_Mode_Of(Lobby_Choice());
-	Session.Options.AIPlayers = mode >= 0 && lobby.Modes[mode].HumanPlayersOnly ? 0 : OwnAIPlayers;
-	Session.Options.AIDifficulty = OwnAIDifficulty;
-	Session.Options.ComputerAI = OwnComputerAI;
-	Session.ComputerSeats = OwnComputerSeats;
+	OwnComputers.Give_Back(mode >= 0 && lobby.Modes[mode].HumanPlayersOnly);
 }
 
 
@@ -1566,7 +1554,7 @@ std::string CnCNetRoomServiceClass::Force_Block(void) const
 		if (!TheRoom.Sides_Note().empty()) {
 			return(TheRoom.Sides_Note());
 		}
-		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or add seats in the game options.");
+		return("This map holds " + std::to_string(Map_Player_Limit()) + " players. Remove players, or raise Extra Seats in the game options.");
 	}
 	return(std::string());
 }

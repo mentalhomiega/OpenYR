@@ -586,6 +586,7 @@ void Report_Problem(void)
 
 	std::vector<ReportFileType> files;
 	std::string session_key;
+	Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 	Report_Add_File(files, fs::path(Debug_Log_File_Name()));
 	ReportKind kind = Report_Add_Run_Folders(files, Exceptions_Folder(), RunStart, std::time(nullptr));
 	for (fs::path const & path : RunDesyncPaths) {
@@ -613,6 +614,7 @@ void Report_After_Match(void)
 
 	if (!PendingDesyncPath.empty()) {
 		std::vector<ReportFileType> files;
+		Debug_Log_Settle(LOG_SETTLE_WAIT_MILLISECONDS);
 		for (fs::path const path : { fs::path(PendingDesyncPath), fs::path(Debug_Log_File_Name()) }) {
 			ReportFileType file;
 			if (Report_File_Entry(path, file)) {

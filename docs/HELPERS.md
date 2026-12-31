@@ -222,6 +222,9 @@ fixed-point class.
 | `Waypoint_To_Name(n)`, `Waypoint_From_Name(text)` | `waypoint.h` | Between a waypoint number and its letter label (`A`, `AA`, `AAA` for 702). |
 | `Spawn_House_Waypoint(name)`, `Spawn_House_Waypoint(house, house_type_count)` | `spawnhouse.h` | Start waypoint 0 to 7 of a `Spawn1`..`Spawn8` house, or -1. A number 50 to 57 is a house type, not a position, when that many types exist. |
 | `Screen_To_View_Point`, `View_To_Screen_Point`, `Screen_To_View_Offset`, `View_To_Screen_Offset` | `viewzoom.h` | Between screen pixels and the zoomed tactical view. Do not scale by hand. |
+| `AdvancedAIRules::Cells_Between(from, to)` | `advancedai/airules.h` | Distance in cells without a square root, never above the true one by more than a twelfth. Also takes four plain numbers, for code tested without the game. |
+| `RouteMapClass` | `advancedai/routemap.h` | The map in blocks of 8 by 8 cells: what ground units can reach, and the way of a group around known enemy fire. |
+| `Is_Gap_Hiding(cell, house)` | `gapshroud.h` | Whether an enemy's working gap generator keeps the cell from a house that has no object looking at it. |
 
 ## Iteration over game objects
 
@@ -249,6 +252,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `ScenarioInitScope` | `globals.h` | Raises `ScenarioInit` until the scope ends, on every path out. |
 | `PerfScope(phase)` | `perfstat.h` | Times a phase. Costs one flag test while recording is off (neither `PerfLog` nor the performance overlay is on), and a phase already running in an outer scope adds nothing. |
 | `FileProbeScope` | `rawfile.h` | While alive, `RawFileClass::Is_Available` on this thread answers a name its folder lacks from one listing of the folder instead of opening the file. A write or delete through `RawFileClass` drops the listings. For a step that probes thousands of art names. |
+| `RoomOwnComputersClass` | `roomcomputers.h` | Notes the host's computer players before a co-op map seats its own, and gives them back. |
 | `HangWatchDialogScope`, `HangWatchLoadScope`, `HangWatchCounterScope<Counter>` | `hangwatch.h` | Hold the hang watchdog back during a native dialog or a scenario load. |
 | `EmissiveDrawScope(strength)` | `emissive.h` | Sets the emissive draw strength and restores the previous one. |
 | `PlanningRecordScope(recording)` | `planning.h` | While alive with `recording` true, the player's orders become planned orders. |
@@ -266,6 +270,7 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `DebugString(format, ...)` | `dbgprint.h` | printf-style line in the debug log, the debugger and the console. A message that starts a line is time-stamped. |
 | `DebugStringNoPrefix(format, ...)` | `dbgprint.h` | The same without the stamp, for continuing a line. |
 | `Debug_Log_Block(text, wait_ms, flush)` | `dbgprint.h` | Writes whole lines under one lock and flushes unless `flush` is false. Windows only; returns false when the lock stays busy. |
+| `Debug_Log_Settle(wait_ms)` | `dbgprint.h` | Writes the lines the log's own thread has not written yet. Call it before reading the log file and before `TerminateProcess` or `_exit`. Windows only. |
 | `Last_Error_Text(error)` | `dbgprint.h` | Text of a Windows error code, in a per-thread buffer that the next call overwrites. |
 | `AUTOTEST_LOG(...)` | `autotest.h` | `DebugString` with an `AUTOTEST ` prefix, only in an unattended run. Its arguments are not evaluated otherwise, so they may follow pointers that exist only in a test. |
 | `AutoTest_Write_Line(format, ...)` | `autotest.h` | Writes an `AUTOTEST ` line that a `waitlog` step can wait for. `AUTOTEST_LOG` uses it; call it directly for a line with a switch of its own, such as `loss`. |
@@ -278,6 +283,8 @@ Each of these is not copyable. Declare it as a local and let the scope end.
 | `ThreadLiftClass` | `threadlift.h` | Raises the process's threads of low priority to normal and puts them back, without using the process heap. |
 | `Hang_Watchdog_Beat()` | `hangwatch.h` | Call from a message pump; only beats from the main thread count. |
 | `Pe_Debug_Id(image, text, size)`, `Pe_Debug_Key(image, text, size)` | `stallcapture.h` | The GUID and age of a loaded image's pdb, as report text or as a symbol store folder name. |
+| `Dump_Game_State(path)`, `Compare_Game_State(path, report)` | `saveload.h` | Writes the state a save holds to a file, and reports where the running game differs from such a file. |
+| `Frame_Pipe_Open(name, waitms)`, `Frame_Pipe_Write(data, size)`, `Frame_Pipe_Close()` | `framepipe.h` | Hands pictures to another program over a named pipe, such as an encoder. A window capture with the path `FRAME_PIPE_CAPTURE` goes there. |
 
 ## INI reading
 
@@ -406,6 +413,7 @@ a default and returns it when the section or entry is missing.
 | `SaveStreamClass::Visit_Pointers(visitor, context)` | `savestream.h` | Makes a saving stream hand every pointer to a game object to the visitor, with the `Serialize` call that named it, and write addresses in place of swizzle identities. Use it to list what an object points at or to compare two states of one object; never write such a stream to a file. |
 | `SaveStreamClass::Set_Shared(shared)`, `Serialize_Local(value)` | `savestream.h` | With sharing on, a stream leaves out every value passed to `Serialize_Local`, such as a sound number, which may differ between two players with the same rules. `RulesClass::Match_Checksum` uses it. |
 | `Set_Ref(holder, slot, value)`, `Referrer_Added`, `Referrer_Removed`, `Referrers_Removed(holder, list)`, `Referrer_Moved` | `referrers.h` | Store a pointer to a game object in a member the holder's `Detach` clears. Every such store in a unit, soldier, aircraft, building, bullet or animation goes through `Set_Ref`; a list member calls `Referrer_Added` and `Referrer_Removed` beside its own add and erase ([PERFORMANCE.md](PERFORMANCE.md#referrer-lists)). |
+| `Scheme_Drawer_Source(drawer, filename)` | `custompalette.h` | The color scheme and palette file a converter in house colors was built from, to save in place of the converter. `Palette_Scheme_Drawer` makes it again. |
 
 ## UI screens
 
@@ -432,6 +440,8 @@ a default and returns it when the section or entry is missing.
 | `Text_Scheme(scheme)` | `scheme.h` | The scheme of the same name to print text in, which a lightning storm or a dark map does not dim. `Simple_Text_Print` and `Scheme_Text_RGB` use it already. |
 | `Scheme_Text_RGB(scheme)`, `Scheme_Entry_RGB(scheme, entry)` | `playerdisplay.h` | The RGB a colour scheme prints plain text in, or draws a palette entry in, at the display's pixel format. `UI_Color_CSS(rgb)` (`ui/screens/colorpick/uicolorpick.h`) writes it as a style colour. `UI_Color_Readable(css)` lightens a style colour until text in it can be read on a dark panel. |
 | `UI_Report_Dialog(state, service)` | `ui/screens/report/uireport.h` | The report window: a text field, the files of the zip, where the report stands, and Send, Copy, Open Folder and Close, which call the service. |
+| `UI_Briefing_Dialog(mission, text, video, starting)` | `ui/screens/briefing/uibriefing.h` | Shows a mission's briefing in the modern menu style, over the game or before the mission starts. True when the player asked for the movie. |
+| `UI_Bind_Color_Picker(model, picker, names)` | `ui/screens/colorpick/uicolorpickview.h` | Binds the color picker of `ui/room.rml` to a screen's data model. |
 
 ## Lobby and network
 
@@ -453,6 +463,9 @@ a default and returns it when the section or entry is missing.
 | `Lobby_Alert_Decide(case)`, `LobbyAlertGateClass`, `Lobby_Line_Names(line, name)`, `UI_Lobby_Alert(event)`, `UILobbyCuesClass` | `lobbyalerts.h`, `ui/uilobbysounds.h` | What a lobby event earns (a sound, a flashing taskbar button) from who caused it, the window focus, the Lobby alerts setting and the 500 ms gap; whether a chat line names the player; the watcher that turns a lobby screen's players, chat and start into events. Shared by the LAN lobby and the CnCNet room and lobby chat. |
 | `Show_Random_Map_Preview()` | `netshare.h` | Shows a random map's picture as the dialog preview. |
 | `Report_Addresses(setting)`, `Report_Send_In_Turn(addresses, post)` | `report/reportupload.h` | The report receivers in order, and one send that moves on to the next after no answer or 5xx. The game and the launcher both use them. |
+| `UI_Room_Level_Name(level)`, `UI_Room_Team_Name(team)` | `ui/screens/room/uiroom.h` | The text of a difficulty and of a team in the match room. |
+| `UI_Net_Fill_Seats(state, seats, numbered_starts, people)`, `UI_Net_Fill_Late_Spectators(state, people, may_lift_limit)` | `ui/screens/netlobby/uinetlobby.h` | Fill the seats and the late spectators' switches of a LAN or CnCNet room from the session. |
+| `Room_Sides_Problem(player_teams, watching)` | `spectators.h` | Why the teams of a room cannot start a match, as a sentence for the player, or empty when they can. |
 
 ## Sound, messages and speech
 
@@ -573,6 +586,9 @@ a default and returns it when the section or entry is missing.
 | `Show_Airstrike_Recharge_Cue()` | `techno.h` | Whether the player sees the airstrike recharge cue: the `[AudioVisual] AirstrikeRechargeCue` force, else the player's option. |
 | `Opposite_Difficulty(d)`, `Computer_Difficulty_Name(d)` | `diff.hh` | The computer difficulty paired with a human one, and its lobby name. |
 | `Key_Bits(shift, ctrl, alt)`, `Key_Bits_From_Window(mods)` | `keyboard.h` | The `WWKEY_*_BIT` modifier bits. |
+| `Show_Trigger_Text(message)` | `taction.h` | Shows a trigger's text on screen as the text trigger action does. |
+| `Phobos_Order(member, mission)` | `phobosteamtarget.h` | Orders an object to a mission and starts it at once. |
+| `Camera_Note_Jump()`, `Camera_Note_Scroll()` | `cameramoves.h` | Count a camera move of the player, for the spectator's table. Call them where a new way to move the view is added. |
 
 ## Type tests and casts
 
@@ -619,6 +635,10 @@ a default and returns it when the section or entry is missing.
 | `house->Owned_Count(type)`, `house->Active_Count(type)` | `house.h` | How many objects of a type the house owns, in limbo or not and Insignificant ones included, or how many it has out of limbo. Each is one counter read, so use them instead of walking `Technos`. |
 | `building->Is_Powered_On()`, `house->Has_Working_Building(types)` | `building.h`, `house.h` | Whether a structure is switched on, powered and neither being built nor sold, and whether a house owns such a structure of one of the listed types. |
 | `tag->Has_Event(event)` | `tag.h` | Whether a trigger on the tag waits on the event. Offer a new event only to tags that wait on it, so other triggers spring as before. |
+| `AdvancedAIForces::Takes_Orders(house, techno)` | `advancedai/forces.h` | Whether an object of the house is on the map and does what it is told. |
+| `AdvancedAIForces::Worth_Of(soldiers)`, `Force_Of(soldiers)`, `Middle_Of(soldiers)`, `Count_Near(soldiers, cell, radius)`, `Known_Army_Worth(knowledge)` | `advancedai/forces.h` | Worth, make-up, middle and number of a group of units, and the worth of the enemy army Tactician knows of. |
+| `AdvancedAIBlasts::Is_Unwise(shooter, target)` | `advancedai/blast.h` | Whether an area shot would take more from the shooter's own side than the target is worth. |
+| `Phobos_Team_Leader(team)`, `Phobos_Is_Available(techno)`, `Phobos_Near_Distance(team)` | `phobosteamtarget.h` | The member that picks a team's targets, whether an object can act on the map, and the distance that counts as near. |
 
 ## Client settings
 
@@ -658,6 +678,9 @@ a default and returns it when the section or entry is missing.
 | `UI_Mission_Browser_Paragraphs(text)` | `ui/screens/missionbrowser/uimissionbrowser.h` | Splits a briefing into trimmed paragraphs at its blank lines. |
 | `UI_Briefing_Rows(text)` | `ui/screens/briefing/uibriefing.h` | Splits a briefing into its lines, with the objectives marked. |
 | `Enum_Name(table, value, fallback)`, `Enum_From_Name(table, text, fallback)` | `nametable.h` | Name of an enum value from a table of file names, and the reverse. Each also takes a `std::span`. |
+| `Setting_Screen_Size(size, smallest, fallback)` | `optionsettings.h` | A screen or window size from the settings file, or the fallback when no screen can have it. |
+| `Export_Hotkeys(path, keys)`, `Import_Hotkeys(path, keys)` | `init.h` | Write and read a key bindings file. The import returns what is wrong with the file, or empty. |
+| `Hotkey_File_Problem(sections, commands)` | `keybindings.h` | The check behind the import, without the game. |
 
 ## Release names
 

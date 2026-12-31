@@ -1,17 +1,17 @@
 ---
 key: OccupyWeaponRange
-summary: How far a garrisoned structure searches for targets, in cells.
+summary: "How far a garrisoned structure fires, in cells beyond half the shorter side of its foundation."
 see_also: [OccupyDamageMultiplier, OccupyROFMultiplier, CanOccupyFire, Range, "system:garrisons"]
 when_omitted:
   kind: value
   value: "5"
 ---
 
-A [`CanOccupyFire=yes`](/keys/canoccupyfire/) structure with occupants searches the cells around it for targets. The search reaches this many cells, plus one, plus half the shorter side of its foundation rounded down. It takes the place of the search distance the weapon's range would give.
+A [`CanOccupyFire=yes`](/keys/canoccupyfire/) structure with occupants fires this many cells far, plus half the shorter side of its foundation rounded down. The distance counts from the center of the structure. With the default of `5`, a structure of 1x1 cells reaches 5 cells, one of 2x2 or 3x3 cells reaches 6, and one of 4x4 cells reaches 7.
 
 ```ini title="rulesmd.ini"
 [CombatDamage]
 OccupyWeaponRange=6
 ```
 
-The search only finds targets. A target must still be within the occupant weapon's [`Range`](/keys/range/#scope-weapontype) to be fired on, so a value larger than the weapons' reach gains nothing. A smaller value keeps the structure from noticing targets its weapons could reach.
+This distance takes the place of the occupant weapon's [`Range`](/keys/range/#scope-weapontype) and of the structure's [`AirRangeBonus`](/keys/airrangebonus/). The weapon's [`MinimumRange`](/keys/minimumrange/) still applies, and a weapon with `Range=-2` still reaches everything. The structure looks for targets one cell farther than it fires.

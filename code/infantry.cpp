@@ -3702,20 +3702,6 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 		return(ACTION_DISARM_BOMB);
 	}
 
-	if (Is_Garrison_Click(this, object, disallow_force)) {
-		return(ACTION_CAPTURE);
-	}
-
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && House->Is_Ally(object)) {
-		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0). The enter and refuse answers
-		// belong to allied structures only, so an enemy grinder stays an ordinary target and the attack order stands.
-		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
-	}
-
-	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && House->Is_Ally(object)) {
-		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
-	}
-
 	/*
 	**	If this is an engineer/renovator, we have to make some adjustments.
 	**	If the cursor is over an enemy building, return action-none.  If it's
@@ -3723,7 +3709,9 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 	**	renovate it.
 	**	However, abort the whole thing if the building is a barrel or mine.
 	*/
-	if (Class->IsEngineer && object->RTTI == RTTI_BUILDING && House->Is_Player_Control()) {
+	// These rules come before the garrison, grinder and reactor rules, so an engineer repairs a damaged reactor or grinder
+	// and does not enter it (InfantryClass::MouseOverObject, 0x51E3B0). A tunnel entrance of Ares still takes it in.
+	if (Class->IsEngineer && object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && !((BuildingClass const *)object)->Class->Is_Tunnel_Entrance()) {
 		BuildingClass const * bldg = (BuildingClass *)object;
 		if (!bldg->Considered_Vehicle() || bldg->Class->IsMobileWar) {
 			if (bldg->Class->IsRepairable || bldg->Class->IsMobileWar) {
@@ -3740,6 +3728,9 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 						return(ACTION_ENTER);
 					}
 					if (bldg->HealthRatio == Rule->ConditionGreen) {
+						if (bldg->Class->IsGrinding) {
+							return(bldg->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
+						}
 						return(ACTION_NO_GREPAIR);
 					}
 					return(ACTION_GREPAIR);
@@ -3758,6 +3749,25 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 
 	}
 
+	if (Is_Garrison_Click(this, object, disallow_force)) {
+		return(ACTION_CAPTURE);
+	}
+
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->IsGrinding && House->Is_Ally(object)) {
+		// Over an allied grinder gamemd shows the refused cursor (InfantryClass::MouseOverObject, 0x51E3B0). The enter and refuse answers
+		// belong to allied structures only, so an enemy grinder stays an ordinary target and the attack order stands.
+		return(((BuildingClass const *)object)->House == House ? ACTION_ENTER : ACTION_NO_ENTER);
+	}
+
+	if (object->RTTI == RTTI_BUILDING && House->Is_Player_Control() && ((BuildingClass const *)object)->Class->Absorbs_Infantry() && House->Is_Ally(object)) {
+		return(((BuildingClass const *)object)->Can_Absorb(this) ? ACTION_ENTER : ACTION_NO_ENTER);
+	}
+
+	// An engineer's weapon only defuses bombs, so an engineer attacks nothing, not even with the force-fire key (InfantryClass::MouseOverObject, 0x51E3B0).
+	if (Class->IsEngineer && action == ACTION_ATTACK) {
+		return(ACTION_NOMOVE);
+	}
+
 	// Force-move outranks a healer's offer over a transport, and is the only way to board one.
 	if (Combat_Damage() < 0 && House->Is_Player_Control() && (object != this || !Class->IsNoSelfGuardArea)) {
 		if (House->Is_Ally(object)) {
@@ -3765,8 +3775,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 				return(ACTION_GUARD_AREA);
 			}
 			const TechnoClass *tech = ::Dynamic_Cast<TechnoClass const *>(object);
-			bool boarding = !disallow_force && tech != NULL && tech->TClass->Max_Passengers() > 0
-				&& (Keyboard->Down(Options.KeyForceMove1) || Keyboard->Down(Options.KeyForceMove2));
+			bool const boarding = !disallow_force && Boards_Instead_Of_Healing(object);
 			if (!boarding && Can_Heal(object) && object->HealthRatio < Rule->ConditionGreen) {
 				return(object->RTTI == RTTI_INFANTRY ? ACTION_HEAL : ACTION_GREPAIR);
 			}
@@ -3965,7 +3974,7 @@ ActionType InfantryClass::What_Action(ObjectClass const * object, bool disallow_
 	*/
 	if (House->Is_Player_Control() && action == ACTION_NONE) action = ACTION_NOMOVE;
 
-	return(action);
+	return(Refuse_Immune_Target(*object, action));
 }
 
 

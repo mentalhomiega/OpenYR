@@ -45,7 +45,7 @@ Division by `0` leaves the variable as it was.
 | `504` | `P2` variable, `P3` operation, `P4` second variable, `P5` and `P6` `1` when the first and the second are global | Changes a variable by another one. |
 | `505` | `P3` super weapon, `P4` house, `P5` and `P6` cell | Fires a super weapon at a cell. |
 | `506` | `P3` super weapon, `P4` house, `P5` waypoint number | Fires a super weapon at a waypoint. |
-| `510` | `P3` `1` or `0` | Turns MCV Repacks on or off for the rest of the match. The lobby option stays as it was. In a campaign a construction yard still cannot move. |
+| `510` | `P3` `1` or `0` | Turns Re-Deployable MCV on or off for the rest of the match. The lobby option stays as it was. In a campaign a construction yard still cannot move. |
 | `511` | `P1` `-10`, `P2` structure type or `<All>`, `P3` house, `P7` waypoint | Turns the house's structures back into their vehicles, which drive to the waypoint. |
 | `512` | `P3` index of the follower in `[Units]` | Has that vehicle follow the vehicle the trigger is attached to. |
 | `513` | `P3` form, `P4` base or variable, `P5` `1` to count up | Changes how the mission timer is written. The timer itself runs as before. |
