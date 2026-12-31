@@ -1,0 +1,26 @@
+; The advanced Computer AI takes a sound war factory (GAWEAP) of the player with the engineer values of Mental Omega: it sends three engineers into it.
+; One of its four engineers takes a derrick.
+; Expected with ComputerAI=Advanced: three "sends an engineer into GAWEAP" lines. Before the rule was known to it, it sent one.
+; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent125 -Script src-agent125/tests/autotest/advanced-ai-engineers-level.txt -AICountries 5 -Seconds 90 -Uncapped -Settings "[Settings]<newline>ComputerAI=Advanced<newline>MultiEngineer=yes" -Filter "sends an engineer|where GAWEAP|DAMAGETRACE|capture|Exception"
+5 rules advanced-ai-engineers-level.ini
+10 command CenterBase
+20 reveal
+25 damagetrace GAWEAP
+30 enemy HTNK 60 40
+31 enemy HTNK 62 40
+32 enemy HTNK 64 40
+33 enemy HTNK 60 42
+34 enemy HTNK 62 42
+35 enemy HTNK 64 42
+36 enemy ENGINEER 61 38
+37 enemy ENGINEER 63 38
+38 enemy ENGINEER 65 38
+39 enemy ENGINEER 59 38
+1410 kill E1 1
+1411 own GAPILE 62 74
+1412 kill AMCV 1
+1482 own GAWEAP 68 54
+1498 where ENGINEER
+1520 where ENGINEER
+2000 where GAWEAP
+2010 quit
