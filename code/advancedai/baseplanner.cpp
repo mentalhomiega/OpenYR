@@ -585,6 +585,16 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 	bool const is_quiet = !is_threatened && lost == 0 && minutes < QUIET_MINUTES;
 	auto first_defenses = [&](int count) { guard(!is_quiet && holdings.Defenses < count, "first defenses"); };
 
+	// What the best types it cannot make yet need, when enough money is left to make them then.
+	auto unlock = [&](void) {
+		for (RecruiterClass::KindType kind : {RecruiterClass::VEHICLES, RecruiterClass::SOLDIERS}) {
+			for (TechnoTypeClass const * type : recruiter.Better_Types(kind)) {
+				BuildingTypeClass const * const next = choice.Reason == NULL ? Missing_Step_To(house, *type, holdings) : NULL;
+				want(next != NULL && money > next->Raw_Cost() * 3, next, "for better units", false);
+			}
+		}
+	};
+
 	want(short_of_power, short_of_power ? house.AI_Power_Structure() : NULL, "short of power", true);
 	want(barracks == 0 && money > 5000, house.Get_First_Acted(Rule->BuildBarracks), "no barracks, money at hand", false);
 	guard(is_threatened && holdings.Defenses < 2 && money > 3000, "enemies near the base");
@@ -606,6 +616,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		auto plants = [&](int count) { want(vehicles.Count < count, weapons, "more war factories, much money unspent", false); };
 		camps(2);
 		first_defenses(1);
+		unlock();
 		camps(3);
 		plants(2);
 		if (base_unit != NULL && !house.Can_Build_By_The_Rules(*base_unit)) {
@@ -631,6 +642,7 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		}
 		want(soldiers.Count < 2, camp, "second barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(2, refineries_wanted), refinery, "ore to harvest", false);
+		unlock();
 		first_defenses(1);
 		want(soldiers.Count < 3, camp, "more barracks, much money unspent", false);
 		want(is_ore_worth_it && refineries < std::min(3, refineries_wanted), refinery, "ore to harvest", false);
@@ -640,6 +652,9 @@ BasePlannerClass::ChoiceType BasePlannerClass::Choose(HouseClass & house, Knowle
 		}
 		want(soldiers.Count < 4 && soldiers.Are_Busy(), camp, "more barracks, much money unspent", false);
 		want(vehicles.Count < 3 && vehicles.Are_Busy(), weapons, "more war factories, much money unspent", false);
+	}
+	if (refineries >= std::min(2, refineries_wanted) && vehicles.Count > 0) {
+		unlock();
 	}
 	// Money does not limit them, and a yard is done with one long before the next factory.
 	first_defenses(is_rich ? 4 : std::min(2, defenses_wanted));

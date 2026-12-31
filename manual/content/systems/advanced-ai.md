@@ -56,6 +56,8 @@ With more than 12,000 credits, the house lacks factories to spend them in. After
 
 Under [`AllowParallelAIQueues=no`](/keys/allowparallelaiqueues/), which Mental Omega sets, one factory of a kind works at a time and each further one makes it faster. A house with more than 30,000 credits then builds up to eight barracks and seven war factories, with the radar, the technology center, four defenses and what the MCV needs in between.
 
+When a type the house cannot make yet is rated 25 percent better than the best one it can, the structures that type needs come early, as soon as it has a war factory and two refineries and three times their price at hand. With more than 12,000 credits they come before the first defense or the third barracks.
+
 It keeps one harvester more for each refinery than [`HarvestersPerRefinery`](/keys/harvestersperrefinery/) gives a Hard computer player, except with more than 100,000 credits. It makes no more than one harvester for each 2,000 credits of ore in reach, though always two.
 
 With more than 30,000 credits come what the MCV needs, four defenses, four war factories, the radar, the technology center and a structure with a superweapon that strikes the enemy after that.

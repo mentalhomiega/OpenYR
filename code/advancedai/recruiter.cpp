@@ -16,6 +16,7 @@
 #include "_rules.h"
 #include "advancedai/army.h"
 #include "advancedai/attackplan.h"
+#include "advancedai/buildsteps.h"
 #include "advancedai/knowledge.h"
 #include "advancedai/airules.h"
 #include "advancedai/roles.h"
@@ -144,6 +145,46 @@ int RecruiterClass::Experience_With(TechnoTypeClass const & type) const
 }
 
 
+// How well a type trades for its price and build time, by its weapons and by what became of it in this match.
+int RecruiterClass::Value_Of(HouseClass & house, TechnoTypeClass const & type, ForceList const & enemies) const
+{
+	int const trade = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
+	return(AdvancedAIRules::Trade_For_Time(trade, type.Raw_Cost(), house.Available_Money(), FactoryClass::Frames_For_Time(type.Time_To_Build_For(house))));
+}
+
+
+/// <summary>
+/// Notes the types that further structures of the house's side would unlock and that would do clearly better than the best one it can make now.
+/// </summary>
+void RecruiterClass::Look_Ahead(HouseClass & house, ForceList const & enemies, KindType kind)
+{
+	constexpr long long CLEARLY = 125;		// Percent.
+	constexpr std::size_t MOST = 3;
+
+	std::vector<TechnoTypeClass const *> & better = BetterTypes[kind];
+	better.clear();
+	if (Ranks[kind].empty()) {
+		return;
+	}
+	int const present = Ranks[kind].front().Value;
+	AdvancedAIBuildSteps::HoldingsType const holdings = AdvancedAIBuildSteps::Holdings(house);
+	std::vector<RankType> hopes;
+	For_Each_Type(kind, [&](TechnoTypeClass const & type) {
+		if (type.IsNaval || AdvancedAIRoles::Is_Champion(type) || !AdvancedAIRoles::Is_Fighter(type) || house.Can_Build(&type, false, false) != 1 || house.Can_Build_By_The_Rules(type) || AdvancedAIBuildSteps::Missing_Step_To(house, type, holdings) == NULL) {
+			return;
+		}
+		int const value = Value_Of(house, type, enemies);
+		if (value * 100LL >= present * CLEARLY) {
+			hopes.push_back({&type, value, false});
+		}
+	});
+	std::stable_sort(hopes.begin(), hopes.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
+	for (std::size_t index = 0; index < std::min(hopes.size(), MOST); index++) {
+		better.push_back(hopes[index].Type);
+	}
+}
+
+
 void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, AttackPlanType const * plan, KindType kind, ReachType reach)
 {
 	bool const wants_reach = reach == ReachType::DISTANT;
@@ -154,8 +195,7 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 		if (type.IsNaval != (kind == SHIPS) || (kind == SHIPS && reach == ReachType::ANY && !AdvancedAIRoles::Is_Ship(type)) || (kind == SHIPS && type.Max_Passengers() > 0) || !AdvancedAIRoles::Is_Fighter(type) || !house.Can_Build_By_The_Rules(type)) {
 			return;
 		}
-		int value = AdvancedAIRoles::Trade_Value(type, enemies) * Experience_With(type) / 100;
-		value = AdvancedAIRules::Trade_For_Time(value, type.Raw_Cost(), house.Available_Money(), FactoryClass::Frames_For_Time(type.Time_To_Build_For(house)));
+		int value = Value_Of(house, type, enemies);
 		if (plan != NULL) {
 			int extra = 0;
 			for (int role = 0; role < static_cast<int>(RoleType::COUNT); role++) {
@@ -178,6 +218,9 @@ void RecruiterClass::Rank(HouseClass & house, KnowledgeClass const & knowledge, 
 		std::erase_if(ranks, [](RankType const & rank) { return(rank.Value == 0); });
 	}
 	std::stable_sort(ranks.begin(), ranks.end(), [](RankType const & left, RankType const & right) { return(left.Value > right.Value); });
+	if (kind == VEHICLES || kind == SOLDIERS) {
+		Look_Ahead(house, enemies, kind);
+	}
 	if (AutoTest_Active() && Frame % TICKS_PER_MINUTE < 6 * TICKS_PER_SECOND && !ranks.empty()) {
 		std::string best;
 		for (std::size_t index = 0; index < ranks.size() && index < 5; index++) {
