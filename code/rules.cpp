@@ -3584,13 +3584,15 @@ void RulesClass::Save(SaveStreamClass & stream)
 
 /// <summary>
 /// Reads the values a save leaves out from the rules files and the map again, as the start of the game did. No save says
-/// which powerups a crate may give on water, and one older than revision 191 holds no TiberiumSpreadFix=.
+/// which powerups a crate may give on water, and one older than revision 191 holds no TiberiumSpreadFix= and no lists of
+/// the Phobos script lines.
 /// </summary>
 void RulesClass::Read_Left_Out_Of_Saves(void)
 {
 	auto const read = [this](CCINIClass const & ini) {
 		Powerups(ini);
 		IsTiberiumSpreadFix = ini.Get_Bool("General", "TiberiumSpreadFix", IsTiberiumSpreadFix);
+		Team_Script_Lists(ini);
 	};
 	bool const expansion = Addon_Enabled(ADDON_FIRESTORM);
 	if (RuleINI != NULL) {
@@ -4288,7 +4290,7 @@ void RulesClass::Serialize(SaveStreamClass & stream)
 	stream.Serialize(AIIonCannonTempleValue);
 	stream.Serialize(AIIonCannonTechCenterValue);
 	stream.Serialize(AIAlternateProductionCreditCutoff);
-	// An earlier save holds no lists; Load keeps those in force.
+	// Load has read them from the rules for an earlier save.
 	if (stream.Revision() >= COMPUTER_AI_REVISION) {
 		stream.Serialize(AITargetTypeLists);
 		stream.Serialize(AIScriptLists);
