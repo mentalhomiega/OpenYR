@@ -186,6 +186,7 @@ class ConnectionClass
 		unsigned int Time_Out (void) { return(Timeout); }
 		void Set_TimeOut (unsigned int t) { Timeout = t;}
 		unsigned int Max_Packet_Len (void) { return(MaxPacketLen); }
+		void Set_Match_Waiting(bool waiting) {MatchIsWaiting = waiting;}
 		void Reset_Round_Trip_Time(void) {RoundTripEstimator.Reset();}
 		std::optional<NetTiming::Milliseconds> Smoothed_Round_Trip_MS(void) const;
 		static const char * Command_Name(int command);
@@ -301,6 +302,7 @@ class ConnectionClass
 		NetTiming::MillisecondClock const *MillisecondTime;
 		NetTiming::RttEstimator RoundTripEstimator;
 		bool IsBad = false;
+		bool MatchIsWaiting = false; // unacknowledged packets are repeated at WAIT_REPEAT_INTERVAL
 
 		/*.....................................................................
 		Running totals of # of packets we send & receive which require an ACK,

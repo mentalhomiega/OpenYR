@@ -30,6 +30,8 @@ namespace NetTiming
 	// A packet that no ACK has answered yet is sent again this often, up to EARLY_REPEATS times, before its RTO.
 	constexpr Milliseconds EARLY_REPEAT_INTERVAL = 50;
 	constexpr unsigned int EARLY_REPEATS = 3;
+	// While the match waits for a player, no unacknowledged packet stays unsent for longer than this.
+	constexpr Milliseconds WAIT_REPEAT_INTERVAL = 100;
 	// A packet's backoff stops doubling here, or at its first RTO when that is longer.
 	constexpr Milliseconds MAXIMUM_BACKOFF_DELAY = 200;
 	constexpr Milliseconds MINIMUM_CONNECTION_TIMEOUT = 2000;
@@ -100,6 +102,7 @@ namespace NetTiming
 	bool Retransmit_Is_Due(Milliseconds last_send, Milliseconds now, Milliseconds base_rto,
 		unsigned int prior_retransmissions, Milliseconds maximum_delay = MAXIMUM_RTO);
 	bool Early_Repeat_Is_Due(RetransmitState const & state, Milliseconds now, unsigned int early_repeats);
+	bool Wait_Repeat_Is_Due(RetransmitState const & state, Milliseconds now, Milliseconds last_copy);
 	RetryDecision Evaluate_Retry(RetransmitState const & state, Milliseconds now, Milliseconds current_rto, Milliseconds connection_timeout,
 		bool timeout_enabled, bool adaptive);
 

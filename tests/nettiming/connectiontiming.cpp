@@ -201,6 +201,52 @@ namespace
 	}
 
 
+	// Sends one packet into an outage and returns how many datagrams went out before the link came back.
+	unsigned int Sends_In_Outage(ConnectionFixture & fixture, bool waiting, NetTiming::Milliseconds outage)
+	{
+		int payload = 100;
+		unsigned int const before = fixture.Transport.Sent;
+		fixture.First.Set_Match_Waiting(waiting);
+		fixture.Transport.Connected = false;
+		fixture.First.Send_Packet(&payload, sizeof(payload), true);
+		fixture.Service();
+		fixture.Advance_To(fixture.Clock.Now() + outage);
+		fixture.Transport.Connected = true;
+		return(fixture.Transport.Sent - before);
+	}
+
+
+	void Test_Wait_Copies(void)
+	{
+		constexpr NetTiming::Milliseconds OUTAGE = 1950;
+		unsigned int sends[2];
+		int resends[2];
+		for (int waiting = 0; waiting < 2; waiting++) {
+			ConnectionFixture fixture(4);
+			fixture.Transport.OneWayDelay = 125;
+			int payload = 1;
+			fixture.First.Send_Packet(&payload, sizeof(payload), true);
+			fixture.Service();
+			fixture.Advance_To(2000);
+			int const resends_before = fixture.First.Num_Resends();
+
+			sends[waiting] = Sends_In_Outage(fixture, waiting != 0, OUTAGE);
+			resends[waiting] = fixture.First.Num_Resends() - resends_before;
+			std::size_t const received = fixture.Second.Received.size();
+			fixture.Advance_To(fixture.Clock.Now() + NetTiming::WAIT_REPEAT_INTERVAL + fixture.Transport.OneWayDelay);
+			if (waiting) {
+				Expect("a waiting match gets the packet one interval after an outage", fixture.Second.Received.size() == received + 1);
+			}
+			fixture.Advance_To(fixture.Clock.Now() + 2000);
+			Expect("the packet is delivered once", fixture.Second.Received.size() == received + 1);
+			Expect("the packet leaves the queue", fixture.First.Queue->Num_Send() == 0);
+		}
+		Expect("a waiting match repeats the packet at least once an interval", sends[1] >= OUTAGE / NetTiming::WAIT_REPEAT_INTERVAL);
+		Expect("a match that does not wait keeps the slower retries", sends[0] < sends[1]);
+		Expect("wait copies leave the retry schedule as it is", resends[0] == resends[1]);
+	}
+
+
 	void Test_Early_Copies(void)
 	{
 		// A 10 ms link acknowledges a packet before its first early copy is due.
@@ -267,6 +313,7 @@ int main(void)
 	Test_Saturated_Outage_Recovery(32);
 	Test_Latency_Increase();
 	Test_Early_Copies();
+	Test_Wait_Copies();
 
 	if (Failures != 0) {
 		std::cerr << Failures << " connection timing checks failed\n";

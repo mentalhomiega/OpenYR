@@ -313,13 +313,14 @@ A packet with orders asks for an acknowledgement and is sent again until one arr
 
 - Early copies: on a link with a round-trip estimate, the packet is sent again 50, 100 and 150 ms after the first send, until it is acknowledged or its first retry is due (`EARLY_REPEAT_INTERVAL`, `EARLY_REPEATS`). A link that answers within 50 ms sends none.
 - Retries: the first retry comes one RTO after the first send. The wait then doubles up to 200 ms, or stays at the first RTO when that is longer (`MAXIMUM_BACKOFF_DELAY`).
+- Copies during a wait: while `Wait_For_Players` waits in a match, the machine sends each unacknowledged packet again 100 ms after its last copy (`WAIT_REPEAT_INTERVAL`), whatever the RTO is. The machine whose order was lost soon waits as well, because the machine that lacks the order stops.
 - Reminder: a waiting machine repeats its frame-sync packet every 100 ms, so two machines that wait for each other after a dropout go on soon after it ends.
 
-An early copy does not count as a retransmission for the round-trip estimate, or a link slower than 50 ms would never be measured again. The estimate is timed from the first send, so a lost first copy adds at most 150 ms to that one sample.
+An early copy or a copy during a wait does not count as a retransmission for the round-trip estimate, and does not move the retries. Otherwise a link slower than 50 ms would never be measured again. The estimate is timed from the first send, so a lost first copy adds at most 150 ms to that one sample outside a wait, and at most the first RTO during one.
 
 The packet format is unchanged, and the receiver already acknowledged and dropped a second copy. A machine's early copies shorten the waits of the other players.
 
-Measured with two copies on one PC, `XMP29U2`, speed 0, FSR 3, the measured look-ahead, 65 s, and an order every 10 to 40 frames from each side. The dropout row loses every packet for 0.4 s in every 5 s, and ran 45 s before and 55 s after. The Mental Omega row is `XMP22S8` with six computer players and 75 s. Waits are those of 16 ms or more from frame 60, of both players. Traffic is what one player sends to the other, with IP and UDP headers. Each row is one run, and the sum of the waits differed by more than a factor of two between some repeated runs. About eight other games ran on the computer during every "after" run and during the "before" runs of the last two links, which can only add waits.
+The table was measured before the copies during a wait were added, with two copies on one PC, `XMP29U2`, speed 0, FSR 3, the measured look-ahead, 65 s, and an order every 10 to 40 frames from each side. The dropout row loses every packet for 0.4 s in every 5 s, and ran 45 s before and 55 s after. The Mental Omega row is `XMP22S8` with six computer players and 75 s. Waits are those of 16 ms or more from frame 60, of both players. Traffic is what one player sends to the other, with IP and UDP headers. Each row is one run, and the sum of the waits differed by more than a factor of two between some repeated runs. About eight other games ran on the computer during every "after" run and during the "before" runs of the last two links, which can only add waits.
 
 | Relay, each way | Build | Waits | Of 50 ms or more | Longest | Sum | Traffic |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -337,6 +338,25 @@ Measured with two copies on one PC, `XMP29U2`, speed 0, FSR 3, the measured look
 | | after | 54 | 14 | 130 ms | 2.1 s | 1.3 kB/s |
 
 Every run stayed in sync. Trial builds on the 125 ms link, one run each, waited as long as before with no early copies, up to 1408 ms with one and up to 783 ms with two. The shorter backoff and the faster reminder made no clear difference there; they shorten the pause after a dropout. We have not measured a match between two PCs.
+
+The copies during a wait shorten the rare long waits. Measured with the same map and settings, 65 s a run. In the forced row the relay dropped the first six copies of every tenth order and nothing else; the other rows add up runs with the same relay seeds. Three matches ran at a time.
+
+| Relay, each way | Build | Runs | Waits of 50 ms or more | Of 400 ms or more | Longest | Sum | Traffic |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 125 ± 50 ms, six copies lost | before | 1 | 48 | 39 | 1566 ms | 43.8 s | 1.8 kB/s |
+| | after | 1 | 57 | 18 | 849 ms | 20.2 s | 2.4 kB/s |
+| 125 ± 50 ms, 30% loss | before | 3 | 185 | 6 | 787 ms | 26.9 s | 2.2 kB/s |
+| | after | 3 | 178 | 3 | 512 ms | 25.4 s | 2.5 kB/s |
+| 125 ± 50 ms, 15% loss | before | 5 | 70 | 0 | 146 ms | 10.9 s | 2.4 kB/s |
+| | after | 5 | 40 | 0 | 210 ms | 7.0 s | 2.5 kB/s |
+| 30 ± 5 ms, 10% loss | before | 2 | 24 | 0 | 111 ms | 3.1 s | 1.9 kB/s |
+| | after | 2 | 18 | 0 | 124 ms | 3.3 s | 1.9 kB/s |
+| 50 ± 15 ms, 5% loss | before | 2 | 4 | 0 | 85 ms | 0.5 s | 2.1 kB/s |
+| | after | 2 | 3 | 0 | 52 ms | 0.4 s | 2.1 kB/s |
+| 40 ± 5 ms, 2% loss | before | 2 | 2 | 0 | 59 ms | 0.5 s | 1.8 kB/s |
+| | after | 2 | 1 | 0 | 54 ms | 0.2 s | 1.8 kB/s |
+
+In the forced row, the average wait for a lost order went from 1123 to 428 ms, counting waits of 200 ms or more. An interval of 200 ms gave 617 ms. The five runs at 15% loss had no wait long enough to show a gain. Every run stayed in sync.
 
 We also tried letting a machine go on while a missing order is not due yet, which `Can_Advance` could work out from the last frame at which no order was missing. With early copies it made no consistent difference: at 10% loss the sum of the waits was 0.7 s with it and 2.1 s without it in one pair of runs, and 1.2 s and 0.8 s in another. It is not built.
 

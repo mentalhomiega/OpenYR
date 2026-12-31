@@ -62,6 +62,7 @@ struct SendQueueType {
 	// The adaptive retry works in milliseconds; FirstTime and LastTime above stay in ticks.
 	unsigned int FirstTimeMilliseconds = 0;
 	unsigned int LastTimeMilliseconds = 0;
+	unsigned int LastCopyMilliseconds = 0; // when any copy was last sent, retry or not
 	unsigned int RetransmitTimeoutMilliseconds = 0; // the RTO in force at the first transmission
 	unsigned int SendCount;        // # of times this packet has been sent
 	unsigned int EarlyRepeats = 0; // # of copies sent before the first retry, not counted in SendCount
