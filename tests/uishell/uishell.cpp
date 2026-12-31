@@ -4436,6 +4436,29 @@ void Test_Keyboard_Screen(Rml::Context & context, CountingSystemInterfaceClass &
 		view->Release();
 		context.Update();
 	}
+
+	{
+		RecordingKeyboardServiceClass service;
+		UIKeyboardPresenterClass presenter(service, Keyboard_Fixture());
+		std::unique_ptr<UIViewClass> view = UI_Keyboard_View(presenter);
+
+		Check(Rml(*view).Prepare(context), "a third keyboard view prepares");
+		view->Show(true);
+		context.Update();
+		Rml::Element * capture = Rml(*view).Document()->GetElementById("capture");
+		presenter.Drain();
+		view->Release();
+
+		// The document is destroyed at the next update, after the view may be gone.
+		if (capture != nullptr) {
+			Rml::Dictionary key;
+			key["key_identifier"] = (int)Rml::Input::KI_ESCAPE;
+			capture->DispatchEvent(Rml::EventId::Keydown, key);
+		}
+		Check(capture != nullptr && !presenter.Has_Pending(), "a released keyboard view hears no more keys from its capture box");
+		view.reset();
+		context.Update();
+	}
 }
 
 

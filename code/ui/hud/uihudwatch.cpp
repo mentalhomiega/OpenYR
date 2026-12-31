@@ -311,7 +311,7 @@ class UIHudWatchClass : public UIHudElementClass
 		virtual void Loaded(void) override
 		{
 			UIHudElementClass::Loaded();
-			Document()->AddEventListener(Rml::EventId::Mouseup, this, true);
+			Listen(*Document(), Rml::EventId::Mouseup, true);
 			Radar.Attach(Surface_Element(Radar.Id));
 			Watch.Forget();
 		}
