@@ -1,9 +1,9 @@
 ; Mental Omega Allied 16: Ghost Hunt [AGHOST] won by orders: no trigger is run and nothing is granted.
 ; Needs the Mental Omega files in game\Mods\MentalOmega.
 ; Run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_autotest.ps1 -Build agent138 -Script src-agent138/tests/autotest/mo-ghost-win.txt -Mods MentalOmega -Map AGHOST.MAP -Campaign -Width 640 -Height 480 -Seconds 1800 -Uncapped -Settings "[Options]<newline>DebugMode=yes" -Filter "AUTOTEST game over|Game end:|Exception"
-; A saboteur opens the way for the MCV, the player builds a base, and his tanks destroy the Psychic Amplifier, the Scorpion Cell base. The last objective, the Shadows, falls to the sweep of the test, not to his fire.
+; A saboteur opens the way for the MCV and takes it wherever it stands, since it may step aside under fire; the player builds a base, and his tanks destroy the Psychic Amplifier, the Scorpion Cell base. The last objective, the Shadows, falls to the sweep of the test, not to his fire.
 ; Forced: the player's units are invulnerable and the test itself (killhouse, kind 3) destroys the enemy vehicles and soldiers they can see, while structures fall to their own fire.
-; Expected: "Game end: UnitedStates House win" near frame 41500 by trigger 01000205.
+; Expected: "Game end: UnitedStates House win" near frame 42500 by trigger 01000205.
 1 triggerlog 1
 2 detaillog 0
 3 command DebugInvulnerable
@@ -67,7 +67,7 @@
 1065 produce ETNK
 1065 strikeobj YAGATE_B 88 62 1 all GHOST
 1095 waitgone YAGATE_B 88 62 1 900
-1096 clickon SENGINEER 85 63
+1096 clickon SENGINEER 85 63 AMCV
 1096 killhouse ScorpionCell_House 3
 1096 killhouse Europeans_House 3
 1096 killhouse Headquaters_House 3
@@ -76,7 +76,7 @@
 1096 produce ABRM
 1096 place ETNK
 1096 produce ETNK
-1396 clickon SENGINEER 85 63
+1396 clickon SENGINEER 85 63 AMCV
 1396 killhouse ScorpionCell_House 3
 1396 killhouse Europeans_House 3
 1396 killhouse Headquaters_House 3
@@ -85,7 +85,7 @@
 1396 produce ABRM
 1396 place ETNK
 1396 produce ETNK
-1696 clickon SENGINEER 85 63
+1696 clickon SENGINEER 85 63 AMCV
 1696 killhouse ScorpionCell_House 3
 1696 killhouse Europeans_House 3
 1696 killhouse Headquaters_House 3
@@ -94,7 +94,7 @@
 1696 produce ABRM
 1696 place ETNK
 1696 produce ETNK
-1996 clickon SENGINEER 85 63
+1996 clickon SENGINEER 85 63 AMCV
 1996 killhouse ScorpionCell_House 3
 1996 killhouse Europeans_House 3
 1996 killhouse Headquaters_House 3
@@ -103,7 +103,7 @@
 1996 produce ABRM
 1996 place ETNK
 1996 produce ETNK
-2296 clickon SENGINEER 85 63
+2296 clickon SENGINEER 85 63 AMCV
 2296 killhouse ScorpionCell_House 3
 2296 killhouse Europeans_House 3
 2296 killhouse Headquaters_House 3
@@ -112,7 +112,7 @@
 2296 produce ABRM
 2296 place ETNK
 2296 produce ETNK
-2596 clickon SENGINEER 85 63
+2596 clickon SENGINEER 85 63 AMCV
 2596 killhouse ScorpionCell_House 3
 2596 killhouse Europeans_House 3
 2596 killhouse Headquaters_House 3
@@ -121,7 +121,7 @@
 2596 produce ABRM
 2596 place ETNK
 2596 produce ETNK
-2896 clickon SENGINEER 85 63
+2896 clickon SENGINEER 85 63 AMCV
 2896 killhouse ScorpionCell_House 3
 2896 killhouse Europeans_House 3
 2896 killhouse Headquaters_House 3
@@ -130,7 +130,7 @@
 2896 produce ABRM
 2896 place ETNK
 2896 produce ETNK
-3196 clickon SENGINEER 85 63
+3196 clickon SENGINEER 85 63 AMCV
 3196 killhouse ScorpionCell_House 3
 3196 killhouse Europeans_House 3
 3196 killhouse Headquaters_House 3
@@ -139,7 +139,7 @@
 3196 produce ABRM
 3196 place ETNK
 3196 produce ETNK
-3496 clickon SENGINEER 85 63
+3496 clickon SENGINEER 85 63 AMCV
 3496 killhouse ScorpionCell_House 3
 3496 killhouse Europeans_House 3
 3496 killhouse Headquaters_House 3
@@ -148,7 +148,7 @@
 3496 produce ABRM
 3496 place ETNK
 3496 produce ETNK
-3796 clickon SENGINEER 85 63
+3796 clickon SENGINEER 85 63 AMCV
 3796 killhouse ScorpionCell_House 3
 3796 killhouse Europeans_House 3
 3796 killhouse Headquaters_House 3
@@ -157,7 +157,7 @@
 3796 produce ABRM
 3796 place ETNK
 3796 produce ETNK
-4096 clickon SENGINEER 85 63
+4096 clickon SENGINEER 85 63 AMCV
 4096 killhouse ScorpionCell_House 3
 4096 killhouse Europeans_House 3
 4096 killhouse Headquaters_House 3
@@ -166,7 +166,7 @@
 4096 produce ABRM
 4096 place ETNK
 4096 produce ETNK
-4396 clickon SENGINEER 85 63
+4396 clickon SENGINEER 85 63 AMCV
 4396 killhouse ScorpionCell_House 3
 4396 killhouse Europeans_House 3
 4396 killhouse Headquaters_House 3
@@ -175,7 +175,7 @@
 4396 produce ABRM
 4396 place ETNK
 4396 produce ETNK
-4696 clickon SENGINEER 85 63
+4696 clickon SENGINEER 85 63 AMCV
 4696 killhouse ScorpionCell_House 3
 4696 killhouse Europeans_House 3
 4696 killhouse Headquaters_House 3
@@ -184,7 +184,7 @@
 4696 produce ABRM
 4696 place ETNK
 4696 produce ETNK
-4996 clickon SENGINEER 85 63
+4996 clickon SENGINEER 85 63 AMCV
 4996 killhouse ScorpionCell_House 3
 4996 killhouse Europeans_House 3
 4996 killhouse Headquaters_House 3
@@ -193,7 +193,7 @@
 4996 produce ABRM
 4996 place ETNK
 4996 produce ETNK
-5296 clickon SENGINEER 85 63
+5296 clickon SENGINEER 85 63 AMCV
 5296 killhouse ScorpionCell_House 3
 5296 killhouse Europeans_House 3
 5296 killhouse Headquaters_House 3
@@ -202,7 +202,7 @@
 5296 produce ABRM
 5296 place ETNK
 5296 produce ETNK
-5596 clickon SENGINEER 85 63
+5596 clickon SENGINEER 85 63 AMCV
 5596 killhouse ScorpionCell_House 3
 5596 killhouse Europeans_House 3
 5596 killhouse Headquaters_House 3
@@ -211,7 +211,7 @@
 5596 produce ABRM
 5596 place ETNK
 5596 produce ETNK
-5896 clickon SENGINEER 85 63
+5896 clickon SENGINEER 85 63 AMCV
 5896 killhouse ScorpionCell_House 3
 5896 killhouse Europeans_House 3
 5896 killhouse Headquaters_House 3
